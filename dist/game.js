@@ -73,8 +73,8 @@ function context(){
   if(pending){
     if(!pending.valid)return ['!',pending.error];
     if(skill.id==='move')return ['↗',`Đi ${pending.route.length.toFixed(1)} m · Còn ${(hero.move-pending.route.length).toFixed(1)} m.`];
-    if(skill.kind==='trap')return [skill.icon,`Đặt bẫy · 3 lượt của ${hero.name} · ${skill.cost} năng lượng.`];
-    if(skill.radius){const count=living().filter(unit=>dist(unit,pending.point)<=skill.radius).length;return [skill.icon,`${count} mục tiêu · R: ${skill.radius} m · ${skill.cost} năng lượng.`];}
+    if(skill.kind==='trap'){const range=finalDamageRange(damageRange(skill,hero),{});return [skill.icon,`Bẫy ${range.min}–${range.max} sát thương cơ bản · 3 lượt người tạo · ${skill.cost} năng lượng.`];}
+    if(skill.radius){const targets=living().filter(unit=>dist(unit,pending.point)<=skill.radius);const ranges=targets.length?targets.map(unit=>previewDamage(skill,unit)):[finalDamageRange(damageRange(skill,hero),{})];const low=Math.min(...ranges.map(range=>range.min)),high=Math.max(...ranges.map(range=>range.max));return [skill.icon,`${targets.length} mục tiêu · ${low}–${high} sát thương / mục tiêu · R: ${skill.radius} m · ${skill.cost} năng lượng.`];}
     if(skill.kind==='self'||skill.kind==='buff'){
       const heal=healingRange(skill,hero),regen=skill.regen?healingRange(skill.regen,hero):null;
       const effect=skill.healing||skill.healHP?`Hồi ${heal.min}–${heal.max} Máu${regen?` · ${regen.min}–${regen.max} / lượt × ${skill.regen.turns}`:''}`:skill.shieldHP?`Tạo ${Math.floor((hero.maxhp*skill.shieldHP+hero.ap*(skill.shieldAP||0))*(hero.classId==='Paladin'&&hero.level>=15?1.2:1))} khiên · 1 lượt người tạo`:skill.extraMove?`Thêm ${skill.extraMove} m trong lượt`:skill.guard?`Giảm ${skill.guard*100}% sát thương · 1 lượt`:skill.manaGain?`Hồi ${skill.manaGain} năng lượng`:skill.ambush?'Đòn kế tiếp có sơ hở':skill.aura?`${STATUS_LABELS[skill.aura.type]} · R: ${skill.aura.radius} m · ${skill.aura.turns} lượt người tạo`:skill.name;

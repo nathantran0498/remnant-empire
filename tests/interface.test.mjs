@@ -195,3 +195,14 @@ test('a critical skill applies the confirmed total 125% and floors before intege
     assert.match($('#log').textContent,/1 chí mạng/);
   }finally{dom.window.close();}
 });
+
+test('AOE confirmation displays a damage interval as well as radius and affected count',async()=>{
+  const {dom,$,ready}=setup({classId:'Wizard',level:10});
+  try{
+    await ready();$('#open-tree').click();$('[data-equip="wizard-meteor"][data-slot="0"]').click();$('#close-tree').click();
+    $('[data-id="wizard-meteor"]').click();$('[data-unit="guard"]').click();$('[data-unit="guard"]').click();
+    assert.equal($('#action-popover').hidden,false);
+    assert.match($('#popover-detail').textContent,/\d+–\d+ sát thương \/ mục tiêu/);
+    assert.match($('#popover-detail').textContent,/R: 2.5 m/);
+  }finally{dom.window.close();}
+});
