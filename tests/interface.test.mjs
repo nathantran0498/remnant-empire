@@ -1,183 +1,117 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import {runInContext} from 'node:vm';
-import {JSDOM} from 'jsdom';
+import {setup,until} from './helpers.mjs';
 
-function setup(){
-  const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
-  const dom=new JSDOM(html,{runScripts:'outside-only',url:'https://game.example/'});
-  const {window}=dom;
-  const bounds={left:100,top:100,width:900,height:360};
-  const $=selector=>window.document.querySelector(selector);
-  $('#battle').getContext=()=>({});
-  $('#battle').getBoundingClientRect=()=>bounds;
-  $('#field').getBoundingClientRect=()=>bounds;
-  let now=0;
-  Object.defineProperty(window.performance,'now',{value:()=>now});
-  window.requestAnimationFrame=callback=>setImmediate(()=>{now+=10000;callback(now);});
-  const schedule=window.setTimeout.bind(window);
-  window.setTimeout=(callback,ms)=>schedule(callback,Math.min(ms,2));
-  const source=readFileSync(new URL('../dist/game.js',import.meta.url),'utf8')
-    .replace('buildTerrain();init();requestAnimationFrame(frame);','init();');
-  runInContext(source,dom.getInternalVMContext());
-  const clickMap=(x,y)=>$('#battle').dispatchEvent(new window.MouseEvent('click',{bubbles:true,clientX:250+x*30,clientY:100+y*30}));
-  return {dom,$,clickMap};
-}
-
-async function until(predicate){
-  for(let i=0;i<150;i++){if(predicate())return;await new Promise(resolve=>setTimeout(resolve,5));}
-  assert.fail('Interface did not finish the requested action.');
-}
-
-test('clicking hero, movement, AOE, enemy turns and restart through DOM controls',async()=>{
-  const {dom,$,clickMap}=setup();
-  try{
-    assert.equal(dom.window.document.querySelectorAll('.skill').length,6);
-    const heroButton=$('[data-unit="hero"]');
-    assert.equal(heroButton.style.left,'285px');
-    heroButton.click();
-    assert.equal($('#hero-menu').hidden,false);
-    $('#menu-move').click();
-    assert.match($('#context-text').textContent,/Chọn vị trí trống/);
-    // The map is letterboxed: only its displayed image accepts coordinates.
-    $('#battle').dispatchEvent(new dom.window.MouseEvent('click',{clientX:110,clientY:200}));
-    assert.equal($('#confirm').hidden,true);
-    clickMap(6,7.5);
-    assert.equal($('#action-popover').hidden,true);
-    assert.equal($('#confirm').hidden,true);
-    assert.match($('#move-state').textContent,/5\.0 \/ 5/);
-    clickMap(6,7.5);
-    assert.equal($('#action-popover').hidden,false);
-    assert.equal($('#confirm').hidden,false);
-    assert.equal($('#confirm').disabled,false);
-    $('#confirm').click();
-    await until(()=>$('#move-state').textContent.includes('3.5')&&!$('#end-turn').disabled);
-    assert.match($('#action-state').textContent,/1\/1/);
-    $('[data-id="meteor"]').click();
-    $('[data-unit="guard"]').click();
-    assert.match($('#context-text').textContent,/1 mục tiêu/);
-    assert.equal($('#action-popover').hidden,true);
-    $('[data-unit="guard"]').click();
-    assert.equal($('#action-popover').hidden,false);
-    $('#confirm').click();
-    await until(()=>!$('#end-turn').disabled&&$('#hero-mp').textContent==='0 / 6');
-    assert.match($('#target-panel').textContent,/24 \/ 52/);
-    assert.equal($('[data-id="meteor"]').disabled,true);
-    $('#end-turn').click();
-    await until(()=>$('#round').textContent==='02'&&!$('#end-turn').disabled);
-    assert.equal($('#hero-mp').textContent,'2 / 6');
-    assert.match($('#move-state').textContent,/5\.0 \/ 5/);
-    assert.match($('#log').textContent,/tấn công Kael/);
-    $('#restart').click();
-    assert.equal($('#round').textContent,'01');
-    assert.equal($('#hero-hp').textContent,'140 / 140');
-    assert.equal($('#hero-mp').textContent,'4 / 6');
+test('creation requires a valid name and offers all six classes',()=>{
+  const {dom,$,submit}=setup({create:false});try{
+    assert.equal($('#character-screen').hidden,false);assert.equal(dom.window.document.querySelectorAll('[data-class]').length,6);
+    submit('Fighter',1,' ');assert.match($('#character-error').textContent,/2–24/);assert.equal($('#character-screen').hidden,false);
+    submit('Wizard',1,'<img onerror=x>');assert.equal($('#character-screen').hidden,false);
+    submit('Rogue',1,'  Kiếm   Ảnh  ');assert.equal($('#character-screen').hidden,true);assert.equal($('#hero-name').textContent,'Kiếm Ảnh');assert.match($('#hero-class-label').textContent,/Rogue/);
+  }finally{dom.window.close();}
+});
+for(const classId of ['Fighter','Paladin','Rogue','Ranger','Warlock','Wizard'])test(`${classId} loads its stats and unique skills; selecting self never opens an ability menu`,()=>{
+  const {dom,$,rules}=setup({classId});try{
+    const stats=rules.statsFor(classId,1);assert.equal($('#hero-hp').textContent,`${stats.hp} / ${stats.hp}`);assert.equal($('#hero-mp').textContent,'4 / 6');assert.match($('#move-state').textContent,new RegExp(`${stats.move} m$`));
+    assert.ok($(`[data-id="${rules.CLASSES[classId].skills[0].id}"]`));assert.equal($('#hero-menu'),null);
+    $('[data-unit="hero"]').click();assert.equal($('#action-popover').hidden,true);assert.match($('#target-panel').textContent,new RegExp(classId));assert.equal($('#hero-mp').textContent,'4 / 6');
   }finally{dom.window.close();}
 });
 
-test('canvas selection fallback opens the hero menu without an overlay hit',()=>{
-  const {dom,$,clickMap}=setup();
-  try{clickMap(4.5,7);assert.equal($('#hero-menu').hidden,false);}
-  finally{dom.window.close();}
-});
-
-test('target labels select on the first click and the same stable button opens a local menu on the second',()=>{
-  const {dom,$}=setup();
-  try{
-    $('[data-id="meteor"]').click();
-    const guard=$('[data-unit="guard"]');
-    guard.querySelector('.unit-name').click();
-    assert.equal(guard,$('[data-unit="guard"]'));
-    assert.equal(guard.getAttribute('aria-pressed'),'true');
-    assert.equal($('#action-popover').hidden,true);
-    assert.equal($('#hero-mp').textContent,'4 / 6');
-    guard.click();
-    assert.equal($('#action-popover').hidden,false);
-    assert.equal($('#popover-target').textContent,'Gã giữ cổng');
-    assert.equal($('#confirm').closest('#action-popover'),$('#action-popover'));
-    assert.equal($('#action-popover').closest('#field'),$('#field'));
-    assert.ok(parseFloat($('#action-popover').style.left)>100);
-    $('[data-unit="mage"]').click();
-    assert.equal($('#action-popover').hidden,true);
-    assert.equal($('[data-unit="mage"]').getAttribute('aria-pressed'),'true');
-    assert.equal(guard.getAttribute('aria-pressed'),'false');
-    $('[data-unit="mage"]').click();
-    assert.equal($('#popover-target').textContent,'Pháp sư lưu đày');
-    assert.equal($('#confirm').disabled,true); // Outside the 8 m range.
-    $('#cancel').click();
-    assert.equal($('#action-popover').hidden,true);
-    assert.equal($('#hero-mp').textContent,'4 / 6');
+test('movement retains two-click local confirmation and costs no Action',async()=>{
+  const {dom,$,clickMap}=setup();try{
+    $('[data-id="move"]').click();clickMap(6,7.5);assert.equal($('#action-popover').hidden,true);clickMap(6.03,7.5);assert.equal($('#action-popover').hidden,false);
+    $('#confirm').click();await until(()=>!$('#end-turn').disabled);assert.match($('#move-state').textContent,/3\.5 \/ 5/);assert.match($('#action-state').textContent,/1\/1/);assert.equal($('#hero-mp').textContent,'4 / 6');
   }finally{dom.window.close();}
 });
 
-test('self-cast skills open immediately; cancelling spends nothing and confirming spends only Bonus Action',async()=>{
-  const {dom,$}=setup();
-  try{
-    $('[data-id="shield"]').click();
-    assert.equal($('#action-popover').hidden,false);
-    assert.equal($('#popover-target').textContent,'Kael');
-    assert.ok($('#popover-resource .bonus-diamond'));
-    $('#cancel').click();
-    assert.equal($('#hero-mp').textContent,'4 / 6');
-    assert.match($('#bonus-state').textContent,/1\/1/);
-    $('[data-id="shield"]').click();
-    $('#confirm').click();
-    await until(()=>!$('#end-turn').disabled);
-    assert.equal($('#hero-mp').textContent,'1 / 6');
-    assert.match($('#hero-hp').textContent,/\+35/);
-    assert.ok($('#bonus-state .bonus-diamond.is-spent'));
-    assert.equal($('#action-state .action-circle').classList.contains('is-spent'),false);
-    assert.equal($('#action-popover').hidden,true);
+test('stable target labels select on one click and open confirmation on repeat',async()=>{
+  const {dom,$,act}=setup({classId:'Wizard'});try{
+    await act('move',{x:8,y:7.5});$('[data-id="wizard-fire"]').click();const guard=$('[data-unit="guard"]');guard.querySelector('.unit-name').click();assert.equal(guard,$('[data-unit="guard"]'));assert.equal(guard.getAttribute('aria-pressed'),'true');assert.equal($('#action-popover').hidden,true);
+    guard.click();assert.equal($('#action-popover').hidden,false);assert.equal($('#confirm').disabled,false);assert.equal($('#popover-target').textContent,'Gã giữ cổng');$('#cancel').click();assert.equal($('#hero-mp').textContent,'4 / 6');
   }finally{dom.window.close();}
 });
 
-test('a new destination resets confirmation; repeat clicks allow pointer jitter without changing the selected point',()=>{
-  const {dom,$,clickMap}=setup();
-  try{
-    $('[data-id="move"]').click();
-    clickMap(6,7.5);
-    clickMap(6.03,7.5);
-    assert.equal($('#action-popover').hidden,false);
-    assert.match($('#popover-detail').textContent,/1\.5 m/);
-    clickMap(6.5,7.5);
-    assert.equal($('#action-popover').hidden,true);
-    clickMap(6.5,7.5);
-    assert.equal($('#action-popover').hidden,false);
-    assert.match($('#popover-detail').textContent,/2\.0 m/);
-    assert.match($('#move-state').textContent,/5\.0 \/ 5/);
-    $('#cancel').click();
-    assert.equal($('#action-popover').hidden,true);
-    assert.match($('#move-state').textContent,/5\.0 \/ 5/);
+test('self skills open immediately and cancel without spending resources',async()=>{
+  const {dom,$,act}=setup({classId:'Paladin'});try{
+    $('[data-id="paladin-shield"]').click();assert.equal($('#action-popover').hidden,false);assert.equal($('#popover-target').textContent,'Astra');assert.ok($('#popover-resource .bonus-diamond'));$('#cancel').click();assert.equal($('#hero-mp').textContent,'4 / 6');
+    await act('paladin-shield');assert.equal($('#hero-mp').textContent,'1 / 6');assert.match($('#hero-hp').textContent,/\+30/);assert.ok($('#bonus-state .is-spent'));assert.equal($('#action-state .action-circle').classList.contains('is-spent'),false);
   }finally{dom.window.close();}
 });
 
-test('blocked destinations explain the failure and cannot be confirmed',()=>{
-  const {dom,$,clickMap}=setup();
-  try{
-    $('[data-id="move"]').click();
-    clickMap(8.5,4);clickMap(8.5,4);
-    assert.equal($('#action-popover').hidden,false);
-    assert.equal($('#confirm').disabled,true);
-    assert.match($('#popover-detail').textContent,/bị chặn/);
-    $('#confirm').click();
-    assert.match($('#move-state').textContent,/5\.0 \/ 5/);
+test('blocked movement is disabled, and a new point clears confirmation',()=>{
+  const {dom,$,clickMap}=setup();try{
+    $('[data-id="move"]').click();clickMap(8.5,4);clickMap(8.5,4);assert.equal($('#confirm').disabled,true);assert.match($('#popover-detail').textContent,/bị chặn/);
+    clickMap(6,7.5);assert.equal($('#action-popover').hidden,true);clickMap(6,7.5);assert.equal($('#confirm').disabled,false);$('#cancel').click();assert.match($('#move-state').textContent,/5\.0 \/ 5/);
   }finally{dom.window.close();}
 });
 
-test('skills identify action costs by shape and accessible name',()=>{
-  const {dom,$}=setup();
+test('skill tree previews growth, equips an unlocked ultimate, and locks changes after first action',async()=>{
+  const {dom,$,act,window}=setup({classId:'Wizard',level:10});try{
+    $('#open-tree').click();assert.equal($('#tree-dialog').open,true);assert.equal(window.document.querySelectorAll('.tree-branch').length,3);assert.ok($('[data-equip="wizard-meteor"][data-slot="0"]'));
+    $('[data-equip="wizard-meteor"][data-slot="0"]').click();assert.ok($('[data-id="wizard-meteor"]'));
+    $('#tree-preview-level').value='20';$('#tree-preview-level').dispatchEvent(new window.Event('change'));assert.match($('#tree-stats').textContent,/84\.9/);assert.match($('#hero-class-label').textContent,/Lv\.10/);
+    $('#close-tree').click();await act('move',{x:6,y:7.5});$('#open-tree').click();assert.equal($('[data-equip="wizard-fire"][data-slot="0"]').disabled,true);assert.match($('#tree-equip-note').textContent,/Đang giao tranh/);
+  }finally{dom.window.close();}
+});
+
+test('Ranger traps trigger during enemy movement, including a large animation time step',async()=>{
+  const {dom,$,act}=setup({classId:'Ranger'});try{
+    await act('ranger-snare',{x:9.5,y:6.9});assert.match($('#log').textContent,/đặt Bẫy kẹp/);$('#end-turn').click();await until(()=>$('#round').textContent==='02'&&!$('#end-turn').disabled);
+    assert.match($('#log').textContent,/kích hoạt Bẫy kẹp/);$('[data-unit="guard"]').click();assert.match($('#target-panel').textContent,/22 \/ 38/);
+  }finally{dom.window.close();}
+});
+
+test('Wizard fire applies burn and frost consumes it for a stronger hit preview',async()=>{
+  const {dom,$,act}=setup({classId:'Wizard',level:5});try{
+    await act('move',{x:8,y:7.5});await act('wizard-fire','guard');assert.match($('#target-panel').textContent,/Cháy/);$('#end-turn').click();await until(()=>$('#round').textContent==='02'&&!$('#end-turn').disabled);
+    $('[data-id="wizard-frost"]').click();$('[data-unit="guard"]').click();if($('#action-popover').hidden)$('[data-unit="guard"]').click();assert.equal($('#confirm').disabled,false);assert.match($('#popover-detail').textContent,/Khoảng/);
+    $('#confirm').click();await until(()=>!$('#end-turn').disabled||!$('#result').hidden);assert.match($('#log').textContent,/Băng tiễn/);
+  }finally{dom.window.close();}
+});
+
+test('Warlock blood armor pays HP directly and remains nonlethal',async()=>{
+  const {dom,$,act}=setup({classId:'Warlock'});try{
+    await act('warlock-armor');assert.equal($('#hero-hp').textContent,'103 / 110 +33');assert.equal($('#hero-mp').textContent,'1 / 6');assert.match($('#bonus-state').textContent,/0\/1/);
+  }finally{dom.window.close();}
+});
+
+test('saved character can be continued without silently replacing the entered name',()=>{
+  const saved={name:'Người Lữ Hành',classId:'Ranger',level:5,xp:80,loadout:['ranger-shot','ranger-snare','ranger-retreat']};
+  const {dom,$}=setup({create:false,saved});try{
+    assert.equal($('#continue-character').hidden,false);$('#continue-character').click();assert.equal($('#hero-name').textContent,saved.name);assert.match($('#hero-class-label').textContent,/Ranger · Lv\.5/);assert.match($('#hero-xp').textContent,/80/);
+  }finally{dom.window.close();}
+});
+
+test('a complete victory grants XP once, levels up, and applies growth in the next battle',async()=>{
+  const saved={name:'Astra',classId:'Wizard',level:1,xp:100,loadout:['wizard-fire','wizard-shield']};
+  const {dom,$,act,window}=setup({create:false,saved});
+  const nextTurn=async()=>{$('#end-turn').click();await until(()=>!$('#end-turn').disabled||!$('#result').hidden);};
   try{
-    for(const id of ['attack','fire','meteor']){
-      const icon=$(`[data-id="${id}"] .skill-resource .action-circle`);
-      assert.equal(icon.getAttribute('aria-label'),'Action');
-      assert.doesNotMatch($(`[data-id="${id}"] small`).textContent,/Action|Bonus/);
-    }
-    for(const id of ['shield','potion']){
-      const icon=$(`[data-id="${id}"] .skill-resource .bonus-diamond`);
-      assert.equal(icon.getAttribute('aria-label'),'Bonus Action');
-      assert.doesNotMatch($(`[data-id="${id}"] small`).textContent,/Action|Bonus/);
-    }
-    assert.equal($('[data-id="move"] .resource-icon'),null);
+    $('#continue-character').click();
+    await act('move',{x:8,y:7.5});await act('wizard-fire','guard');await nextTurn();
+    await act('potion');await act('wizard-fire','guard');await nextTurn();
+    await act('potion');await act('attack','archer');await nextTurn();
+    await act('wizard-fire','archer');await nextTurn();
+    await act('potion');await act('attack','mage');await nextTurn();
+    await act('wizard-fire','mage');
+    assert.equal($('#result').hidden,false);assert.match($('#result-title').textContent,/giải phóng/);
+    assert.match($('#result-text').textContent,/Lên cấp 2/);
+    const progress=JSON.parse(window.localStorage.getItem('remnant-character-v4'));
+    assert.equal(progress.level,2);assert.equal(progress.xp,20);
+    $('#next-battle').click();assert.equal($('#hero-hp').textContent,'94 / 94');assert.match($('#hero-class-label').textContent,/Lv\.2/);assert.equal($('#hero-mp').textContent,'4 / 6');
+    assert.equal(JSON.parse(window.localStorage.getItem('remnant-character-v4')).xp,20);
+  }finally{dom.window.close();}
+});
+
+test('Paladin stun skips a turn and short-term resolve prevents repeated stuns',async()=>{
+  const {dom,$,act}=setup({classId:'Paladin',level:10});
+  try{
+    $('#open-tree').click();$('[data-equip="paladin-verdict"][data-slot="0"]').click();$('#close-tree').click();
+    await act('move',{x:9,y:7.5});$('#end-turn').click();await until(()=>$('#round').textContent==='02'&&!$('#end-turn').disabled);
+    await act('paladin-bash','guard');assert.match($('#target-panel').textContent,/Choáng/);
+    $('#end-turn').click();await until(()=>$('#round').textContent==='03'&&!$('#end-turn').disabled);assert.match($('#log').textContent,/bị choáng, bỏ lượt/);
+    await act('paladin-verdict','guard');assert.match($('#log').textContent,/đang kháng choáng/);
+    assert.doesNotMatch($('#target-panel').textContent,/Choáng 1/);
   }finally{dom.window.close();}
 });

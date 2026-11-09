@@ -1,0 +1,25 @@
+import {readFileSync} from 'node:fs';
+import {runInContext} from 'node:vm';
+import {JSDOM} from 'jsdom';
+import assert from 'node:assert/strict';
+export function setup({classId='Fighter',level=1,name='Astra',create=true,saved=null}={}){
+  const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
+  const dom=new JSDOM(html,{runScripts:'outside-only',url:'https://game.example/'}),{window}=dom;
+  const $=selector=>window.document.querySelector(selector),bounds={left:100,top:100,width:900,height:360};
+  window.HTMLCanvasElement.prototype.getContext=()=>new Proxy({createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})},{get:(target,key)=>key in target?target[key]:()=>{}});
+  $('#battle').getBoundingClientRect=()=>bounds;$('#field').getBoundingClientRect=()=>bounds;
+  window.HTMLDialogElement.prototype.showModal=function(){this.open=true;};window.HTMLDialogElement.prototype.close=function(){this.open=false;};
+  let now=0;Object.defineProperty(window.performance,'now',{value:()=>now});
+  window.requestAnimationFrame=callback=>callback.name==='frame'?0:setImmediate(()=>{now+=10000;callback(now);});
+  const schedule=window.setTimeout.bind(window);window.setTimeout=(callback,ms)=>schedule(callback,Math.min(ms,2));
+  window.Math.random=()=>.99;
+  if(saved)window.localStorage.setItem('remnant-character-v4',JSON.stringify(saved));
+  for(const file of ['classes.js','game.js'])runInContext(readFileSync(new URL(`../dist/${file}`,import.meta.url),'utf8'),dom.getInternalVMContext());
+  function submit(id=classId,lv=level,characterName=name){$(`[data-class="${id}"]`).click();$('#character-level').value=String(lv);$('#character-level').dispatchEvent(new window.Event('change'));$('#character-name').value=characterName;$('#character-form').dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));}
+  if(create)submit();
+  const clickMap=(x,y)=>$('#battle').dispatchEvent(new window.MouseEvent('click',{bubbles:true,clientX:250+x*30,clientY:100+y*30}));
+  const pointOf=id=>{const node=$(`[data-unit="${id}"]`);return {x:(parseFloat(node.style.left)-150)/30,y:(parseFloat(node.style.top)-5)/30};};
+  async function act(id,target){const skill=$(`[data-id="${id}"]`);assert.ok(skill,`Missing skill ${id}`);assert.equal(skill.disabled,false,`${id} unavailable: ${skill.title}`);skill.click();if(typeof target==='string'){const unit=$(`[data-unit="${target}"]`);unit.click();if($('#action-popover').hidden)unit.click();}else if(target){clickMap(target.x,target.y);if($('#action-popover').hidden)clickMap(target.x,target.y);}assert.equal($('#confirm').hidden,false);assert.equal($('#confirm').disabled,false,$('#popover-detail').textContent);$('#confirm').click();await until(()=>!$('#end-turn').disabled||!$('#result').hidden);}
+  return {dom,window,$,clickMap,pointOf,submit,act,rules:window.RemnantRules};
+}
+export async function until(predicate){for(let index=0;index<500;index++){if(predicate())return;await new Promise(resolve=>setTimeout(resolve,5));}assert.fail('Interface did not finish the requested action.');}
