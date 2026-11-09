@@ -1,0 +1,14 @@
+{
+  "name": "remnant-of-the-empire",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check dist/game.js",
+    "test": "node --test tests/interface.test.mjs",
+    "build:standalone": "node scripts/build-standalone.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "26.1.0"
+  }
+}

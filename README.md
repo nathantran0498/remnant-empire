@@ -2,6 +2,10 @@
 
 Bản thử RPG chiến thuật theo lượt chạy trực tiếp trong trình duyệt, sử dụng HTML, CSS, JavaScript và Canvas 2D. Không cần cài thư viện hoặc chạy bước build.
 
+## Chơi bằng một tệp HTML
+
+Tải `dist/Remnant-of-the-Empire.html` về máy rồi mở bằng trình duyệt. Tệp này chứa toàn bộ giao diện, mã game và hình vẽ; không cần máy chủ, mạng hoặc cài đặt thư viện.
+
 ## Chạy trên máy
 
 Cần Python 3 và trình duyệt hiện đại:
@@ -51,3 +55,16 @@ Nếu có Node.js:
 ```sh
 node --check dist/game.js
 ```
+
+## Phát triển và kiểm tra giao diện
+
+Các thư viện kiểm thử chỉ dùng khi phát triển, không cần để chơi game:
+
+```sh
+npm ci
+npm test
+npm run check
+npm run build:standalone
+```
+
+Kiểm thử DOM kiểm tra chuỗi bấm nhân vật → di chuyển → xác nhận, chọn AOE → chọn địch → thi triển, lượt địch và chơi lại. Sau khi sửa mã hoặc CSS, chạy `build:standalone` để cập nhật bản HTML độc lập.
