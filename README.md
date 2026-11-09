@@ -53,6 +53,7 @@ dist/
   style.css                   Bố cục responsive, nút nền sáng
   classes.js                  Dữ liệu 6 class, tăng trưởng, kỹ năng và công thức
   progression.js              Độ hiếm, affix, hiệu ứng core, cộng chỉ số và điểm kỹ năng
+  ui.js                       Tooltip, danh sách chọn, hộp thoại và điều phối lớp nổi
   menus.js                    Thanh điều hướng, nhân vật, trang bị, cây kỹ năng và bubble
   game.js                     Chiến đấu, đường đi, trạng thái, AI và hoạt ảnh
   Remnant-of-the-Empire.html   Bản HTML độc lập được tạo từ các tệp trên
@@ -107,3 +108,14 @@ Bản đồ 20 × 12 m, một nhân vật và ba địch tăng chỉ số theo c
 - Mỗi hiệu ứng bất lợi từ kỹ năng có xác suất riêng sau khi trúng, kể cả AOE, bẫy và hào quang. Đạn lửa có 40% Thiêu Đốt ở bậc 1, tăng 5 điểm % mỗi bậc. Các dòng đặc biệt trang bị giữ tỷ lệ 2–5% riêng.
 - Chính xác và Né tránh dùng đúng tỷ lệ đối kháng, không áp giới hạn ngầm 5%–98%. Giao diện không hiển thị công thức.
 - Chọn mục tiêu chỉ giữ vòng tròn vàng dưới chân; bỏ viền hộp, nền sáng và dấu chọn trước tên. Vùng bấm vẫn giữ nguyên kích thước.
+
+### Nhận diện pop-up và bubble v0.9
+
+[Bảng rà soát toàn bộ lớp nổi và quy ước giao diện](docs/UI_SURFACES.md).
+
+- Không dùng thuộc tính title để tạo tooltip mặc định. Nút kỹ năng, trạng thái bị khóa, chỉ số, Action/Bonus, thứ tự lượt và tên đơn vị dùng tooltip của game.
+- Bộ chọn cấp dùng combobox/listbox riêng; phần select dữ liệu được ẩn hoàn toàn, không mở menu của trình duyệt.
+- Tooltip, trang bị, cây kỹ năng, xác nhận, hướng dẫn, hiệu ứng, thông báo và kết quả dùng cùng bảng màu xanh rừng–vàng cổ–kem, chữ Be Vietnam Pro/Cormorant Garamond. Hiệu ứng giữ sắc đỏ/xanh lá theo bất lợi/có lợi.
+- Nút kỹ năng bị khóa vẫn đọc được thông tin và lý do bằng hover, bàn phím hoặc chạm. Tooltip không thêm một bước xác nhận cho hành động đang khả dụng.
+- Esc đóng lớp nổi trên cùng; hộp hướng dẫn giữ vòng Tab và trả focus khi đóng. Bubble không mất khi nâng/gắn kỹ năng hoặc trang bị bên trong; bấm ngoài để đóng thông tin. Tooltip và danh sách chọn được giữ trong giới hạn màn hình.
+- Form đặt tên dùng thông báo lỗi riêng; không dùng alert/confirm/prompt hoặc bong bóng kiểm tra form của trình duyệt.

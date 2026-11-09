@@ -5,7 +5,7 @@ import {setup,until} from './helpers.mjs';
 test('cooldown 1 blocks the next whole player turn and becomes ready on the following turn',async()=>{
   const {dom,$,act}=setup({classId:'Wizard'});try{
     await act('move',{x:8,y:7.5});await act('wizard-fire','guard');
-    assert.equal($('[data-id="wizard-fire"]').dataset.cooldown,'1');assert.match($('[data-id="wizard-fire"]').title,/hồi sau 1 lượt/);
+    assert.equal($('[data-id="wizard-fire"]').dataset.cooldown,'1');assert.match($('[data-id="wizard-fire"]').dataset.tooltipNote,/hồi sau 1 lượt/);
     $('#end-turn').click();await until(()=>!$('#end-turn').disabled);
     assert.equal($('[data-id="wizard-fire"]').disabled,true);assert.equal($('[data-id="wizard-fire"]').dataset.cooldown,'1');assert.equal($('[data-id="attack"]').disabled,false);
     $('#end-turn').click();await until(()=>!$('#end-turn').disabled);
@@ -19,7 +19,7 @@ test('multi-turn cooldown display and availability agree through four blocked ow
     assert.equal($('[data-id="warlock-armor"]').dataset.cooldown,'4');
     for(const remaining of [4,3,2,1]){
       $('#end-turn').click();await until(()=>!$('#end-turn').disabled);
-      const button=$('[data-id="warlock-armor"]');assert.equal(button.dataset.cooldown,String(remaining));assert.equal(button.disabled,true);assert.match(button.textContent,new RegExp(`Hồi ${remaining} lượt`));assert.match(button.title,new RegExp(`hồi sau ${remaining} lượt`));
+      const button=$('[data-id="warlock-armor"]');assert.equal(button.dataset.cooldown,String(remaining));assert.equal(button.disabled,true);assert.match(button.textContent,new RegExp(`Hồi ${remaining} lượt`));assert.match(button.dataset.tooltipNote,new RegExp(`hồi sau ${remaining} lượt`));
     }
     $('#end-turn').click();await until(()=>!$('#end-turn').disabled);assert.equal($('[data-id="warlock-armor"]').disabled,false);assert.equal($('[data-id="warlock-armor"]').dataset.cooldown,'0');
     const zero=rules.createCooldown(2,0);assert.equal(rules.cooldownRemaining(zero,2),0);
