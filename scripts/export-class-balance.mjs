@@ -1,8 +1,8 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
-const sandbox={};runInNewContext(readFileSync(new URL('../dist/classes.js',import.meta.url),'utf8'),sandbox);
+const sandbox={};for(const file of ['classes','progression'])runInNewContext(readFileSync(new URL(`../dist/${file}.js`,import.meta.url),'utf8'),sandbox);
 const {CLASSES,STAT_SCHEMA,statsFor,skillList,skillInfo,damageRange,finalDamageRange}=sandbox.RemnantRules;
-const lines=['# Remnant of the Empire — Luật chỉ số, kỹ năng và hiệu ứng v0.7','',
+const lines=['# Remnant of the Empire — Luật chỉ số, kỹ năng và hiệu ứng v0.8','',
 'Tài liệu được sinh từ dữ liệu đang chạy trong `dist/classes.js`. Đây là bộ cân bằng PvE để chơi thử, chưa phải kiểm chứng cân bằng PvP.','',
 '## Mười bốn chỉ số','', '| Chỉ số | Ý nghĩa |','|---|---|'];
 for(const [,label,description] of STAT_SCHEMA)lines.push(`| ${label} | ${description} |`);
@@ -18,9 +18,9 @@ lines.push('','| Class | Chí mạng | Sát thương chí mạng cơ bản | Gi�
 for(const [id,cls] of Object.entries(CLASSES)){const stats=statsFor(id,1);lines.push(`| ${id} | ${stats.critChance}% | ${stats.critDamage}% tổng | ${stats.damageReduction}% (+${cls.growth.damageReduction}/cấp) | ${cls.range} m |`);}
 lines.push('','## Chính xác và Né tránh','',
 '- Chính xác và Né tránh là điểm, không phải tỷ lệ % độc lập.',
-'- Xác suất trúng = Chính xác người đánh / (Chính xác người đánh + Né tránh mục tiêu), giới hạn 5%–98%. Ví dụ 80 Chính xác đối đầu 20 Né tránh cho 80% trúng.',
+'- Xác suất trúng = Chính xác người đánh / (Chính xác người đánh + Né tránh mục tiêu); không áp trần/sàn xác suất ngầm. Ví dụ 80 Chính xác đối đầu 20 Né tránh cho 80% trúng.',
 '- Đòn trực tiếp kiểm tra trúng một lần cho mỗi mục tiêu, kể cả AOE và bẫy. Trượt/né không gây sát thương, không áp hiệu ứng và không hút máu; vẫn tiêu hao hành động, năng lượng và hồi chiêu.',
-'- Hồi máu/buff không kiểm tra Chính xác. Sát thương theo thời gian đã áp thành công không kiểm tra Né tránh lại.',
+'- Hiệu ứng bất lợi của kỹ năng có lần kiểm tra xác suất riêng sau khi trúng; trúng gây sát thương không đảm bảo áp hiệu ứng. AOE/bẫy kiểm tra riêng cho từng địch; hào quang thuần hiệu ứng cũng kiểm tra Chính xác trước, rồi mới kiểm tra xác suất hiệu ứng. Mỗi bậc kỹ năng tăng 5 điểm % xác suất, tối đa 95%. Hồi máu/buff có lợi không kiểm tra Chính xác. Sát thương theo thời gian đã áp thành công không kiểm tra Né tránh lại.',
 '- Chí mạng kiểm tra sau khi trúng, chỉ áp dụng đòn trực tiếp đơn mục tiêu; không áp dụng AOE, bẫy hoặc sát thương định kỳ trong bản thử.','',
 '## Sát thương có khoảng tối thiểu–tối đa','',
 '- Mọi kỹ năng gây sát thương có hai đầu mút tối thiểu và tối đa, dựa trên Sức mạnh hoặc Nội lực. Mỗi lần gây sát thương có một loại xác định: Vật lý, Phép hoặc Chuẩn. Class có bộ kỹ năng vật lý và phép, không có loại sát thương hỗn hợp.',
@@ -42,7 +42,7 @@ lines.push('','## Chính xác và Né tránh','',
 '- Trận mới bắt đầu đầy Năng lượng theo class. Ở đầu mỗi lượt của nhân vật, hồi đúng lượng Nội năng, không vượt Năng lượng tối đa. Năng lượng dư giữ sang lượt sau; có thể có phần thập phân.',
 '- Nhanh nhẹn quyết định thứ tự hành động: cao hơn đi trước; hòa điểm giữ thứ tự ổn định, ưu tiên người chơi khi hòa. Thứ tự được xếp lại đầu mỗi vòng.',
 '- Tốc độ là ngân sách mét di chuyển riêng, làm mới đầu lượt. Nhanh nhẹn không cộng thêm mét. Làm chậm giảm ngân sách này, bất động/choáng chặn di chuyển.',
-'- Có 1 Action và 1 Bonus Action mỗi lượt. Có thể chia di chuyển trước và sau hành động. Cooldown tính theo lượt riêng của người dùng.','',
+'- Có 1 Action và 1 Bonus Action mỗi lượt. Có thể chia di chuyển trước và sau hành động. Cooldown tính theo số lượt riêng trọn vẹn phải chờ sau lượt sử dụng. Ví dụ hồi 1: dùng lượt T1, không dùng được T2, dùng lại từ T3. Hồi N chặn T2 tới T(N+1), sẵn sàng ở T(N+2). Lượt địch không làm giảm bộ đếm; hồi 0 không thêm lượt chờ.','',
 '## Thời lượng theo người gây hiệu ứng','',
 'Mỗi hiệu ứng lưu người tạo và bộ đếm lượt riêng của người đó. Không giảm ngay khi áp dụng và không giảm khi người bị tác động kết thúc lượt. Chỉ khi bắt đầu lượt kế tiếp của người tạo, hiệu ứng mới giảm 1. Thời điểm gây sát thương tách riêng: các core DOT tick ở đầu lượt nạn nhân; hồi phục và nguyền theo hệ số tick ở đầu lượt người tạo.','',
 'Ví dụ A gây Choáng 3 lượt lên B trong lượt A1:','',
@@ -65,5 +65,11 @@ for(const [id,cls] of Object.entries(CLASSES)){
   lines.push('',`**Cấp 15:** Học Tinh thông trong cây; mỗi bậc tăng dần hiệu quả nội tại.`,'',`**Cấp 20:** Học Di sản đế chế trong cây. Xem dữ liệu bậc chi tiết trong dist/progression.js.`,'','Các khoảng dưới đây dùng chỉ số cuối ở cấp mở khóa kỹ năng, trước phòng thủ của mục tiêu.','');
   for(const skill of cls.skills){const stats=statsFor(id,skill.level);lines.push(`### ${skill.name} · Lv.${skill.level} · ${skill.branch}`,'',skillInfo(skill,stats),'',`Tiêu hao ${skill.type==='bonus'?'Bonus Action':'Action'} · ${skill.cost} Năng lượng · Hồi ${skill.cd} lượt.`,'');}
 }
+lines.push('## Xác suất hiệu ứng kỹ năng','', '| Class | Kỹ năng | Hiệu ứng | Bậc 1 | Bậc 5 |','|---|---|---|---:|---:|');
+for(const [id,cls] of Object.entries(CLASSES))for(const skill of cls.skills)for(const key of ['status','trapStatus','aura'])if(skill[key]){
+  const fifth=sandbox.RemnantProgression.abilityFor({classId:id,level:20,ranks:{}},skill.id,5);
+  lines.push(`| ${id} | ${skill.name} | ${sandbox.RemnantRules.STATUS_LABELS[skill[key].type]} | ${skill[key].chance}% | ${fifth[key].chance}% |`);
+}
+lines.push('','Xác suất trong bảng là có điều kiện sau khi trúng; không cộng vào Chính xác. Dòng đặc biệt trang bị vẫn giữ tỷ lệ 2–5% riêng, không được cộng thêm tỷ lệ từ nâng bậc kỹ năng.','');
 writeFileSync(new URL('../docs/CLASS_BALANCE.md',import.meta.url),lines.join('\n'));
 console.log('Updated docs/CLASS_BALANCE.md for 14 attributes, ranged skills and source-turn timing.');

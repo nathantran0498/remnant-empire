@@ -1,4 +1,4 @@
-# Nhân vật, trang bị và cây kỹ năng — v0.7
+# Nhân vật, trang bị và cây kỹ năng — v0.8
 
 Quy tắc chạy trong `dist/progression.js`; giao diện trong `dist/menus.js`. Đây là dữ liệu và tài liệu được lưu trong repository để dùng lại khi phát triển, không phải bộ nhớ tài khoản ChatGPT.
 
@@ -75,7 +75,7 @@ Mỗi bậc huấn luyện sau bậc 1 tăng thêm 20% giá trị thưởng củ
 
 Giữ khóa cũ `remnant-character-v4` để tiếp tục nhận bản lưu trước đây, thêm phiên bản schema 6 với `ranks` và `equipment`. Tên, class, cấp, XP được giữ; kỹ năng/trang bị được kiểm tra lại theo class, cấp, điểm và điều kiện. Kỹ năng cũ không còn thỏa điều kiện cần học lại bằng điểm được tính lại. Mỗi lần học, gắn kỹ năng hoặc thay đồ đều tự lưu. Không có cơ chế respec trong bản này.
 
-## Hiển thị chiến đấu và thông tin bậc — v0.7
+## Hiển thị chiến đấu và thông tin bậc — v0.8
 
 Tên nhân vật/địch trên bản đồ là chữ không có nền hộp, vẫn giữ vùng bấm lớn và thao tác chọn mục tiêu một lần. Các số sát thương nổi không chặn chuột: Vật lý đỏ, Phép xanh dương, Chuẩn trắng. Chí mạng ưu tiên màu cam và độ đậm 800 so với 500 của số thường. Sát thương Chuẩn bỏ qua Giáp, Kháng phép, Thế thủ và Bảo hộ; chỉ Giảm thương giảm lượng sát thương, khiên vẫn hấp thụ trước Máu.
 
@@ -84,3 +84,11 @@ Class có khả năng vật lý và phép nghĩa là có cả hai loại kỹ n�
 Thông tin mục tiêu chia hiệu ứng thành chip Bất lợi (đỏ, chữ trắng) và Có lợi (xanh lá, chữ trắng). Hover, lấy nét hoặc bấm chip để đọc tác dụng, nguồn gây, thời lượng còn lại và đồng hồ giảm lượt.
 
 Bubble kỹ năng giữ cùng cây DOM khi rê chuột giữa icon, bậc và dấu + của một ô. Chỉ rời hẳn ô mới lên lịch đóng, vào ô mới hoặc bubble sẽ hủy lịch trước. Thông tin so sánh tính bằng dữ liệu bậc thực: lượng khiên, hồi phục, tiện ích và các mốc Tinh thông/Di sản đều có giá trị hiện tại và kế tiếp riêng; kỹ năng chưa học xem trước bậc 1 và 2.
+
+## Điều chỉnh hồi chiêu và xác suất — v0.8
+
+Hồi N lượt chặn đủ N lượt riêng kế tiếp sau lượt dùng; hồi 1 dùng ở T1, chờ T2, sẵn sàng T3. Nút kỹ năng, lời giải thích và điều kiện dùng lấy cùng bộ đếm. Thời lượng hiệu ứng tiếp tục theo người tạo như trước, tách riêng khỏi hồi chiêu.
+
+Các hiệu ứng bất lợi từ kỹ năng đều có tỷ lệ riêng, chỉ xét sau kiểm tra Chính xác thành công. Mỗi mục tiêu AOE/bẫy kiểm tra độc lập; hào quang thuần khống chế có cả kiểm tra Chính xác và xác suất hiệu ứng. Đạn lửa bắt đầu ở 40%, nâng bậc tăng 5 điểm % mỗi lần. Dòng trang bị 2–5% không bị thay đổi. Xem bảng xác suất trong CLASS_BALANCE.md.
+
+Chỉ vòng tròn vàng dưới chân đánh dấu mục tiêu; không có khung viền, nền hộp hoặc dấu chỉ trước tên. Vùng bấm và thao tác hai lần để xác nhận vẫn giữ nguyên.

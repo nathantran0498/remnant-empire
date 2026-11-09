@@ -120,6 +120,15 @@
     if(skill.status?.coreEffect==='burn')skill.description=skill.description.replace(/cháy[^.]*\./i,'Thiêu Đốt: đầu lượt mục tiêu mất 1% Máu tối đa, trong 2 lượt của người thi triển.');
     if(skill.trapStatus?.coreEffect==='bleed')skill.description='Bẫy gây sát thương vật lý và Chảy Máu 2 lượt: đầu lượt mục tiêu nhận sát thương vật lý bằng 4% Máu tối đa. Bẫy tồn tại 3 lượt của người đặt, tối đa 2 bẫy.';
   }
+  const SKILL_EFFECT_CHANCES={
+    'fighter-break':60,
+    'paladin-smite':45,'paladin-bash':45,'paladin-chain':50,'paladin-aura':65,'paladin-verdict':55,
+    'rogue-expose':65,'rogue-knives':50,
+    'ranger-snare':70,'ranger-thorns':55,'ranger-rain':45,
+    'warlock-curse':50,'warlock-chain':50,
+    'wizard-fire':40,'wizard-frost':50,'wizard-fireball':45,'wizard-nova':40
+  };
+  for(const cls of Object.values(CLASSES))for(const skill of cls.skills)for(const key of ['status','trapStatus','aura'])if(skill[key])Object.assign(skill[key],{chance:SKILL_EFFECT_CHANCES[skill.id]??50,chancePerRank:5});
   function wording(text=''){return text.replace(/\bAD\b/g,'Sức mạnh').replace(/\bAP\b/g,'Nội lực').replace(/HP/g,'Máu').replace(/mana/gi,'năng lượng');}
   function scaleFormula(formula,factor){if(typeof formula==='number')return formula*factor;return Object.fromEntries(Object.entries(formula).map(([key,value])=>[legacyKeys[key]||key,value*factor]));}
   function rangedFormula(formula){if(!formula)return undefined;if(formula.min!==undefined&&formula.max!==undefined)return {min:typeof formula.min==='number'?formula.min:scaleFormula(formula.min,1),max:typeof formula.max==='number'?formula.max:scaleFormula(formula.max,1)};return {min:scaleFormula(formula,.9),max:scaleFormula(formula,1.1)};}
@@ -151,7 +160,10 @@
     return {min:resolve(range.min),max:resolve(range.max)};
   }
   function rollInt(min,max,random=Math.random){min=Math.floor(min);max=Math.max(min,Math.floor(max));return min+Math.floor(Math.max(0,Math.min(.999999999999,random()))*(max-min+1));}
-  function hitChance(attacker,target){const accuracy=Math.max(.01,attacker.accuracy||1),evasion=Math.max(.01,target.evasion||1);return Math.max(.05,Math.min(.98,accuracy/(accuracy+evasion)));}
+  function hitChance(attacker,target){const accuracy=Math.max(0,Number(attacker.accuracy)||0),evasion=Math.max(0,Number(target.evasion)||0);return accuracy+evasion>0?accuracy/(accuracy+evasion):0;}
+  function statusSucceeds(status,random=Math.random){return !!status&&random()*100<Math.max(0,Math.min(100,status.chance??50));}
+  function createCooldown(turn,turns){const duration=Math.max(0,Math.floor(turns||0));return {duration,readyTurn:turn+duration+(duration?1:0)};}
+  function cooldownRemaining(cooldown,turn){return cooldown?Math.max(0,Math.min(cooldown.duration,cooldown.readyTurn-turn)):0;}
   function healingRange(skill,stats){if(skill.healing)return {min:Math.max(1,Math.floor(coefficient(skill.healing.min,stats))),max:Math.max(1,Math.floor(coefficient(skill.healing.max,stats)))};const middle=(stats.maxhp||stats.health||stats.hp)*(skill.healHP||0)+(skill.healFlat||0);return {min:Math.max(1,Math.floor(middle*.9)),max:Math.max(1,Math.floor(middle*1.1))};}
   function targetAllowed(skill,source,target,distance){if(skill.kind==='buff')return target.team===source.team&&(target.id===source.id?!!skill.canSelf:distance<=skill.range);if(skill.kind==='self')return target.id===source.id;return target.team!==source.team&&distance<=skill.range;}
   function createTimedEffect(source,definition){return {...definition,sourceId:source.id,sourceName:source.name,lastSourceTurn:source.turnCount||0,turns:Math.max(1,Math.floor(definition.turns||1))};}
@@ -182,7 +194,15 @@
     const type=damageTypeOf(skill);if(type){const label=DAMAGE_TYPES[type].label.toLowerCase();effect=`Gây ${Math.max(1,Math.floor(raw.min[type]))}–${Math.max(1,Math.floor(raw.max[type]))} sát thương ${label} khi trúng.`;}
     if(skill.shieldHP){const shield=Math.max(1,Math.floor(((stats.maxhp||stats.health||stats.hp)*skill.shieldHP+(stats.innerPower||stats.ap||0)*(skill.shieldAP||0))*(skill.shieldMultiplier||1)));effect=`Tạo ${shield} khiên hấp thụ sát thương đến đầu lượt tiếp theo của người thi triển.`;}
     if(skill.healing||skill.healHP){const heal=healingRange(skill,stats);const regen=skill.regen?healingRange(skill.regen,stats):null;effect=`Hồi ${heal.min}–${heal.max} Máu.${regen?` Hồi thêm ${regen.min}–${regen.max} Máu ở đầu ${skill.regen.turns} lượt kế tiếp của người thi triển.`:''}`;}
-    const timed=skill.status?` ${STATUS_LABELS[skill.status.type]||skill.status.type}: ${skill.status.turns} lượt của người tạo.`:'';return `${skill.name} — Kỹ năng Chủ động — ${target} — ${range}: ${effect}${skill.description&&effect!==skill.description&&!skill.shieldHP?` ${skill.description}`:''}${skill.shieldHP&&skill.hpCost?` Đổi ${skill.hpCost*100}% Máu tối đa; không thể tự hạ mình.`:''}${timed}`;
+    const statuses=[skill.status,skill.trapStatus,skill.aura].filter(Boolean);
+    const timed=statuses.map(status=>{
+      const name=STATUS_LABELS[status.type]||status.type,core=root.RemnantProgression?.CORE_EFFECTS[status.coreEffect];
+      let details=core?core.description.replace(/ trong 1 lượt của người gây hiệu ứng/g,''):status.power?`Giảm ${round2(status.power*100)}% ${status.type==='shred'?'Giáp':'quãng đường di chuyển'}.`:status.type==='stun'?'Không thể di chuyển hoặc thao tác.':status.type==='root'?'Không thể di chuyển; vẫn có thể thao tác trong tầm.':status.type==='exposed'?'Rogue có thể khai thác sơ hở.':'';
+      if(status.type==='curse'){const dot=damageRange(status,stats);details=`Nhận ${Math.max(1,Math.floor(dot.min.magic))}–${Math.max(1,Math.floor(dot.max.magic))} sát thương phép ở đầu lượt của người gây hiệu ứng.`;}
+      return `${status.chance??50}% xác suất gây ${name} sau khi trúng, trong ${status.turns} lượt của người tạo.${details?` ${details}`:''}`;
+    }).join(' ');
+    if(skill.aura)effect=`Tác động riêng lên từng địch trong bán kính ${skill.aura.radius} m.`;
+    return `${skill.name} — Kỹ năng Chủ động — ${target} — ${range}: ${effect}${skill.description&&effect!==skill.description&&!skill.shieldHP&&!statuses.length?` ${skill.description}`:''}${skill.shieldHP&&skill.hpCost?` Đổi ${skill.hpCost*100}% Máu tối đa; không thể tự hạ mình.`:''}${timed?` ${timed}`:''}${skill.kind==='trap'?' Bẫy tồn tại 3 lượt của người đặt; tối đa 2 bẫy.':''}${skill.element==='ice'?' Trúng địch đang Thiêu Đốt sẽ kích hoạt Giao thoa nguyên tố.':''}`;
   }
-  root.RemnantRules={DAMAGE_TYPES,damageTypeOf,damageAppearance,CLASSES,STAT_SCHEMA,statsFor,coefficient,rawDamage,damageRange,mitigate,finalDamageRange,rollInt,hitChance,healingRange,targetAllowed,createTimedEffect,advanceSourceTurn,turnOrder,skillInfo,skillList,defaultLoadout,xpRequired,clampLevel,STATUS_LABELS,round2};
+  root.RemnantRules={SKILL_EFFECT_CHANCES,statusSucceeds,createCooldown,cooldownRemaining,DAMAGE_TYPES,damageTypeOf,damageAppearance,CLASSES,STAT_SCHEMA,statsFor,coefficient,rawDamage,damageRange,mitigate,finalDamageRange,rollInt,hitChance,healingRange,targetAllowed,createTimedEffect,advanceSourceTurn,turnOrder,skillInfo,skillList,defaultLoadout,xpRequired,clampLevel,STATUS_LABELS,round2};
 })(globalThis);

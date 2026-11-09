@@ -84,7 +84,7 @@ Bản đồ 20 × 12 m, một nhân vật và ba địch tăng chỉ số theo c
 
 Đây là nền cân bằng PvE để chơi thử; chưa kiểm chứng cân bằng PvP. Cửa hàng, hệ thống rơi đồ/kinh tế, boss, chiến dịch nhiều bản đồ và đồng bộ tài khoản chưa triển khai.
 
-## Quy ước chỉ số và hiệu ứng v0.7
+## Quy ước chỉ số và hiệu ứng v0.8
 
 - Sức mạnh, Nội lực, Giáp, Kháng phép, Chính xác, Né tránh, Máu, Năng lượng, Nội năng, Nhanh nhẹn, Tốc độ, Tỉ lệ chí mạng, Sát thương chí mạng, Giảm thương đều có trong bảng nhân vật.
 - Hồi phục dùng được lên bản thân hoặc đồng đội trong 3 m (`S/3 m`); bản đồ hiện chỉ có một nhân vật người chơi.
@@ -100,3 +100,10 @@ Bản đồ 20 × 12 m, một nhân vật và ba địch tăng chỉ số theo c
 - Paladin và Warlock có cả kỹ năng vật lý lẫn phép trong bộ; mỗi kỹ năng có một loại sát thương chính. Sát thương phép phụ của Paladin là lần sát thương riêng.
 - Hiệu ứng có lợi/bất lợi là các chip xanh lá/đỏ, chữ trắng. Hover/lấy nét/bấm để xem tác dụng, người gây và số lượt còn lại.
 - Bubble cây kỹ năng giữ ổn định khi đi qua các phần của cùng ô. So sánh bậc tính trực tiếp lượng khiên, tiện ích và bị động Tinh thông/Di sản, kèm xem trước bậc 1→2 của kỹ năng chưa học.
+
+### Hồi chiêu, hiệu ứng và chọn mục tiêu v0.8
+
+- Hồi N lượt nghĩa là bỏ qua N lượt riêng trọn vẹn sau lượt dùng kỹ năng. Hồi 1: dùng ở T1, chờ T2, dùng lại ở T3. Số lượt trên nút và điều kiện dùng chung một bộ đếm; lượt địch không rút ngắn thời gian chờ.
+- Mỗi hiệu ứng bất lợi từ kỹ năng có xác suất riêng sau khi trúng, kể cả AOE, bẫy và hào quang. Đạn lửa có 40% Thiêu Đốt ở bậc 1, tăng 5 điểm % mỗi bậc. Các dòng đặc biệt trang bị giữ tỷ lệ 2–5% riêng.
+- Chính xác và Né tránh dùng đúng tỷ lệ đối kháng, không áp giới hạn ngầm 5%–98%. Giao diện không hiển thị công thức.
+- Chọn mục tiêu chỉ giữ vòng tròn vàng dưới chân; bỏ viền hộp, nền sáng và dấu chọn trước tên. Vùng bấm vẫn giữ nguyên kích thước.

@@ -140,6 +140,7 @@
     if(skill.shieldHP)skill.shieldMultiplier=profile.classId==='Paladin'?1+.04*masteryRank(profile,15):1;
     if(skill.status&&(skill.status.physical||skill.status.magic)){skill.status={...skill.status};for(const key of ['physical','magic'])if(skill.status[key])skill.status[key]=scaleObject(skill.status[key],factor);}
     if(skill.trapStatus&&(skill.trapStatus.physical||skill.trapStatus.magic)){skill.trapStatus={...skill.trapStatus};for(const key of ['physical','magic'])if(skill.trapStatus[key])skill.trapStatus[key]=scaleObject(skill.trapStatus[key],factor);}
+    for(const key of ['status','trapStatus','aura'])if(skill[key])skill[key]={...skill[key],chance:Math.min(95,(skill[key].chance??50)+(skill[key].chancePerRank||0)*(rank-1))};
     if(profile.classId==='Fighter'&&id==='fighter-wind'&&masteryRank(profile,20)){skill.cd--;const extra=1+.04*(masteryRank(profile,20)-1);skill.healing=scaleObject(skill.healing,extra);skill.regen={...skill.regen,healing:scaleObject(skill.regen.healing,extra)};}
     if(profile.classId==='Wizard'&&skill.radius&&masteryRank(profile,20)){skill.cost=Math.max(1,skill.cost-1);if(skill.magic)skill.magic=scaleObject(skill.magic,1+.03*(masteryRank(profile,20)-1));}
     return {...skill,rank};

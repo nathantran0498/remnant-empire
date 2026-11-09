@@ -62,8 +62,8 @@ test('Ranger traps trigger during enemy movement, including a large animation ti
 });
 
 test('Wizard fire applies burn and frost consumes it for a stronger hit preview',async()=>{
-  const {dom,$,act}=setup({classId:'Wizard',level:5});try{
-    await act('move',{x:8,y:7.5});await act('wizard-fire','guard');assert.match($('#target-panel').textContent,/Thiêu Đốt/);$('#end-turn').click();await until(()=>$('#round').textContent==='02'&&!$('#end-turn').disabled);
+  const {dom,$,act,window}=setup({classId:'Wizard',level:5});try{
+    await act('move',{x:8,y:7.5});const rolls=[.5,.5,.5,0];window.Math.random=()=>rolls.shift()??.5;await act('wizard-fire','guard');assert.match($('#target-panel').textContent,/Thiêu Đốt/);$('#end-turn').click();await until(()=>$('#round').textContent==='02'&&!$('#end-turn').disabled);
     $('[data-id="wizard-frost"]').click();$('[data-unit="guard"]').click();if($('#action-popover').hidden)$('[data-unit="guard"]').click();assert.equal($('#confirm').disabled,false);assert.match($('#popover-detail').textContent,/\d+–\d+/);
     $('#confirm').click();await until(()=>!$('#end-turn').disabled||!$('#result').hidden);assert.match($('#log').textContent,/Băng tiễn/);
   }finally{dom.window.close();}
@@ -84,16 +84,15 @@ test('saved character can be continued without silently replacing the entered na
 
 test('a complete victory grants XP once, levels up, and applies growth in the next battle',async()=>{
   const saved={name:'Astra',classId:'Wizard',level:1,xp:100,loadout:['wizard-fire','wizard-shield']};
-  const {dom,$,act,window}=setup({create:false,saved});
+  const {dom,$,act,window,rules}=setup({create:false,saved});
   const nextTurn=async()=>{$('#end-turn').click();await until(()=>!$('#end-turn').disabled||!$('#result').hidden);};
   try{
+    // Fixed damage isolates progression rewards from class balance and proc RNG.
+    rules.CLASSES.Wizard.basic={magic:{min:{base:50},max:{base:50}},damageType:'magic'};
     $('#continue-character').click();
-    await act('move',{x:8,y:7.5});await act('wizard-fire','guard');await nextTurn();
-    await act('potion');await act('wizard-fire','guard');await nextTurn();
+    await act('move',{x:8,y:7.5});await act('attack','guard');await nextTurn();
     await act('potion');await act('attack','archer');await nextTurn();
-    await act('wizard-fire','archer');await nextTurn();
-    await act('potion');await act('attack','mage');await nextTurn();
-    await act('wizard-fire','mage');
+    await act('potion');await act('attack','mage');
     assert.equal($('#result').hidden,false);assert.match($('#result-title').textContent,/giải phóng/);
     assert.match($('#result-text').textContent,/Lên cấp 2/);
     const progress=JSON.parse(window.localStorage.getItem('remnant-character-v4'));
@@ -104,11 +103,11 @@ test('a complete victory grants XP once, levels up, and applies growth in the ne
 });
 
 test('Paladin stun skips a turn and short-term resolve prevents repeated stuns',async()=>{
-  const {dom,$,act,ready,learnNode,assign}=setup({classId:'Paladin',level:15,battle:false});
+  const {dom,$,act,ready,learnNode,assign,window}=setup({classId:'Paladin',level:15,battle:false});
   try{
     learnNode('paladin-verdict');assign('paladin-verdict',0);assign('paladin-bash',2);await ready();
     await act('move',{x:9,y:7.5});$('#end-turn').click();await until(()=>$('#round').textContent==='02'&&!$('#end-turn').disabled);
-    await act('paladin-bash','guard');assert.match($('#target-panel').textContent,/Choáng/);
+    const rolls=[.5,.5,.5,0];window.Math.random=()=>rolls.shift()??.5;await act('paladin-bash','guard');assert.match($('#target-panel').textContent,/Choáng/);
     $('#end-turn').click();await until(()=>$('#round').textContent==='03'&&!$('#end-turn').disabled);assert.match($('#log').textContent,/bị choáng, bỏ lượt/);
     await act('paladin-verdict','guard');assert.match($('#log').textContent,/đang kháng choáng/);
     assert.doesNotMatch($('#target-panel').textContent,/Choáng 1/);

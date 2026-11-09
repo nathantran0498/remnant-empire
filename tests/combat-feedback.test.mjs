@@ -22,7 +22,7 @@ test('Paladin physical attack and holy on-hit magic appear as two separate damag
   const {dom,$,window,ready,act,learnNode,assign}=setup({classId:'Paladin',level:20,battle:false});let capture;
   try{
     learnNode('Paladin-mastery20');assign('paladin-smite',0);await ready();await act('move',{x:9,y:7.5});$('#end-turn').click();await until(()=>!$('#end-turn').disabled);
-    capture=captureDamage(window,$('#damage-numbers'));await act('paladin-smite','guard');
+    capture=captureDamage(window,$('#damage-numbers'));const rolls=[.5,.5,.5,0];window.Math.random=()=>rolls.shift()??.5;await act('paladin-smite','guard');
     const numbers=capture.records.filter(n=>n.dataset.damageUnit==='guard');assert.deepEqual(numbers.map(n=>n.dataset.damageType),['physical','magic']);
   }finally{capture?.close();dom.window.close();}
 });
@@ -35,13 +35,13 @@ test('beneficial and harmful chips expose source, exact remaining duration and e
   }finally{fighter.dom.window.close();}
   const wizard=setup({classId:'Wizard'});
   try{
-    await wizard.act('move',{x:8,y:7.5});await wizard.act('wizard-fire','guard');const chip=wizard.$('[data-effect="burn"]');assert.ok(chip.classList.contains('effect-negative'));
+    await wizard.act('move',{x:8,y:7.5});const rolls=[.5,.5,.5,0];wizard.window.Math.random=()=>rolls.shift()??.5;await wizard.act('wizard-fire','guard');const chip=wizard.$('[data-effect="burn"]');assert.ok(chip.classList.contains('effect-negative'));
     chip.focus();assert.equal(wizard.$('#effect-bubble').hidden,false);assert.match(wizard.$('#effect-bubble').textContent,/1% Máu tối đa/);assert.match(wizard.$('#effect-bubble').textContent,/Còn 2 lượt/);
     wizard.$('#end-turn').click();await until(()=>!wizard.$('#end-turn').disabled);wizard.$('[data-unit="guard"]').click();wizard.$('[data-effect="burn"]').focus();assert.match(wizard.$('#effect-bubble').textContent,/Còn 1 lượt/);
   }finally{wizard.dom.window.close();}
 });
 test('battlefield name labels have no background, border or box shadow while keeping one-click target selection',async()=>{
   const {dom,$,window,ready}=setup({classId:'Wizard',standalone:true});try{
-    await ready();for(const id of ['hero','guard']){const button=$(`[data-unit="${id}"]`);button.click();const style=window.getComputedStyle(button.querySelector('.unit-name'));assert.equal(style.backgroundColor,'rgba(0, 0, 0, 0)');assert.equal(style.borderTopWidth,'0px');assert.equal(style.boxShadow,'none');assert.equal(button.getAttribute('aria-pressed'),'true');}
+    await ready();for(const id of ['hero','guard']){const button=$(`[data-unit="${id}"]`);button.click();const style=window.getComputedStyle(button.querySelector('.unit-name'));assert.equal(style.backgroundColor,'rgba(0, 0, 0, 0)');assert.equal(style.borderTopWidth,'0px');assert.equal(style.boxShadow,'none');assert.equal(button.getAttribute('aria-pressed'),'true');const hitArea=window.getComputedStyle(button);assert.equal(hitArea.backgroundColor,'rgba(0, 0, 0, 0)');assert.equal(hitArea.borderTopColor,'rgba(0, 0, 0, 0)');assert.equal(hitArea.boxShadow,'none');}
   }finally{dom.window.close();}
 });

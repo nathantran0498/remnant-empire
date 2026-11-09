@@ -1,4 +1,4 @@
-# Remnant of the Empire — Luật chỉ số, kỹ năng và hiệu ứng v0.7
+# Remnant of the Empire — Luật chỉ số, kỹ năng và hiệu ứng v0.8
 
 Tài liệu được sinh từ dữ liệu đang chạy trong `dist/classes.js`. Đây là bộ cân bằng PvE để chơi thử, chưa phải kiểm chứng cân bằng PvP.
 
@@ -59,9 +59,9 @@ Số trong ngoặc là tăng mỗi cấp. Bảng dùng chỉ số cuối cấp 1
 ## Chính xác và Né tránh
 
 - Chính xác và Né tránh là điểm, không phải tỷ lệ % độc lập.
-- Xác suất trúng = Chính xác người đánh / (Chính xác người đánh + Né tránh mục tiêu), giới hạn 5%–98%. Ví dụ 80 Chính xác đối đầu 20 Né tránh cho 80% trúng.
+- Xác suất trúng = Chính xác người đánh / (Chính xác người đánh + Né tránh mục tiêu); không áp trần/sàn xác suất ngầm. Ví dụ 80 Chính xác đối đầu 20 Né tránh cho 80% trúng.
 - Đòn trực tiếp kiểm tra trúng một lần cho mỗi mục tiêu, kể cả AOE và bẫy. Trượt/né không gây sát thương, không áp hiệu ứng và không hút máu; vẫn tiêu hao hành động, năng lượng và hồi chiêu.
-- Hồi máu/buff không kiểm tra Chính xác. Sát thương theo thời gian đã áp thành công không kiểm tra Né tránh lại.
+- Hiệu ứng bất lợi của kỹ năng có lần kiểm tra xác suất riêng sau khi trúng; trúng gây sát thương không đảm bảo áp hiệu ứng. AOE/bẫy kiểm tra riêng cho từng địch; hào quang thuần hiệu ứng cũng kiểm tra Chính xác trước, rồi mới kiểm tra xác suất hiệu ứng. Mỗi bậc kỹ năng tăng 5 điểm % xác suất, tối đa 95%. Hồi máu/buff có lợi không kiểm tra Chính xác. Sát thương theo thời gian đã áp thành công không kiểm tra Né tránh lại.
 - Chí mạng kiểm tra sau khi trúng, chỉ áp dụng đòn trực tiếp đơn mục tiêu; không áp dụng AOE, bẫy hoặc sát thương định kỳ trong bản thử.
 
 ## Sát thương có khoảng tối thiểu–tối đa
@@ -89,7 +89,7 @@ Số trong ngoặc là tăng mỗi cấp. Bảng dùng chỉ số cuối cấp 1
 - Trận mới bắt đầu đầy Năng lượng theo class. Ở đầu mỗi lượt của nhân vật, hồi đúng lượng Nội năng, không vượt Năng lượng tối đa. Năng lượng dư giữ sang lượt sau; có thể có phần thập phân.
 - Nhanh nhẹn quyết định thứ tự hành động: cao hơn đi trước; hòa điểm giữ thứ tự ổn định, ưu tiên người chơi khi hòa. Thứ tự được xếp lại đầu mỗi vòng.
 - Tốc độ là ngân sách mét di chuyển riêng, làm mới đầu lượt. Nhanh nhẹn không cộng thêm mét. Làm chậm giảm ngân sách này, bất động/choáng chặn di chuyển.
-- Có 1 Action và 1 Bonus Action mỗi lượt. Có thể chia di chuyển trước và sau hành động. Cooldown tính theo lượt riêng của người dùng.
+- Có 1 Action và 1 Bonus Action mỗi lượt. Có thể chia di chuyển trước và sau hành động. Cooldown tính theo số lượt riêng trọn vẹn phải chờ sau lượt sử dụng. Ví dụ hồi 1: dùng lượt T1, không dùng được T2, dùng lại từ T3. Hồi N chặn T2 tới T(N+1), sẵn sàng ở T(N+2). Lượt địch không làm giảm bộ đếm; hồi 0 không thêm lượt chờ.
 
 ## Thời lượng theo người gây hiệu ứng
 
@@ -163,7 +163,7 @@ Tiêu hao Action · 3 Năng lượng · Hồi 3 lượt.
 
 ### Phá giáp · Lv.10 · Đấu kiếm
 
-Phá giáp — Kỹ năng Chủ động — Chọn mục tiêu — 1.6 m: Gây 48–59 sát thương vật lý khi trúng. Giảm 25% giáp vật lý của mục tiêu trong 2 lượt. Phá giáp: 2 lượt của người tạo.
+Phá giáp — Kỹ năng Chủ động — Chọn mục tiêu — 1.6 m: Gây 48–59 sát thương vật lý khi trúng. 60% xác suất gây Phá giáp sau khi trúng, trong 2 lượt của người tạo. Giảm 25% Giáp.
 
 Tiêu hao Action · 3 Năng lượng · Hồi 3 lượt.
 
@@ -190,7 +190,7 @@ Các khoảng dưới đây dùng chỉ số cuối ở cấp mở khóa kỹ n�
 
 ### Trừng phạt · Lv.1 · Thánh chiến
 
-Trừng phạt — Kỹ năng Chủ động — Chọn mục tiêu — 1.6 m: Gây 19–23 sát thương vật lý khi trúng. Sát thương vật lý, làm chậm di chuyển 25% trong 2 lượt. Chậm: 2 lượt của người tạo.
+Trừng phạt — Kỹ năng Chủ động — Chọn mục tiêu — 1.6 m: Gây 19–23 sát thương vật lý khi trúng. 45% xác suất gây Chậm sau khi trúng, trong 2 lượt của người tạo. Giảm 25% quãng đường di chuyển.
 
 Tiêu hao Action · 2 Năng lượng · Hồi 1 lượt.
 
@@ -202,25 +202,25 @@ Tiêu hao Bonus Action · 3 Năng lượng · Hồi 4 lượt.
 
 ### Khiên chấn · Lv.5 · Phán quyết
 
-Khiên chấn — Kỹ năng Chủ động — Chọn mục tiêu — 1.6 m: Gây 25–31 sát thương vật lý khi trúng. Làm choáng 1 lượt. Địch được kháng choáng ngắn hạn sau khi trúng. Choáng: 1 lượt của người tạo.
+Khiên chấn — Kỹ năng Chủ động — Chọn mục tiêu — 1.6 m: Gây 25–31 sát thương vật lý khi trúng. 45% xác suất gây Choáng sau khi trúng, trong 1 lượt của người tạo. Không thể di chuyển hoặc thao tác.
 
 Tiêu hao Action · 3 Năng lượng · Hồi 4 lượt.
 
 ### Xiềng thánh · Lv.10 · Phán quyết
 
-Xiềng thánh — Kỹ năng Chủ động — Chọn mục tiêu — 4 m: Gây 21–26 sát thương phép khi trúng. Bất động 1 lượt; địch vẫn được tấn công nếu đủ tầm. Bất động: 1 lượt của người tạo.
+Xiềng thánh — Kỹ năng Chủ động — Chọn mục tiêu — 4 m: Gây 21–26 sát thương phép khi trúng. 50% xác suất gây Bất động sau khi trúng, trong 1 lượt của người tạo. Không thể di chuyển; vẫn có thể thao tác trong tầm.
 
 Tiêu hao Action · 3 Năng lượng · Hồi 3 lượt.
 
 ### Hào quang ràng buộc · Lv.10 · Bảo hộ
 
-Hào quang ràng buộc — Kỹ năng Chủ động — Buff — S: Làm chậm di chuyển 40% địch trong 2,5 m, kéo dài 2 lượt.
+Hào quang ràng buộc — Kỹ năng Chủ động — Buff — S: Tác động riêng lên từng địch trong bán kính 2.5 m. 65% xác suất gây Chậm sau khi trúng, trong 2 lượt của người tạo. Giảm 40% quãng đường di chuyển.
 
 Tiêu hao Bonus Action · 4 Năng lượng · Hồi 5 lượt.
 
 ### Phán quyết · Lv.15 · Thánh chiến
 
-Phán quyết — Kỹ năng Chủ động — Chọn mục tiêu — 1.6 m: Gây 66–81 sát thương phép khi trúng. Đòn phép mạnh và choáng 1 lượt; tuân theo kháng choáng. Choáng: 1 lượt của người tạo.
+Phán quyết — Kỹ năng Chủ động — Chọn mục tiêu — 1.6 m: Gây 66–81 sát thương phép khi trúng. 55% xác suất gây Choáng sau khi trúng, trong 1 lượt của người tạo. Không thể di chuyển hoặc thao tác.
 
 Tiêu hao Action · 5 Năng lượng · Hồi 5 lượt.
 
@@ -241,7 +241,7 @@ Các khoảng dưới đây dùng chỉ số cuối ở cấp mở khóa kỹ n�
 
 ### Vạch sơ hở · Lv.1 · Sơ hở
 
-Vạch sơ hở — Kỹ năng Chủ động — Chọn mục tiêu — 1.6 m: Gây 22–27 sát thương vật lý khi trúng. Gây sát thương và đánh dấu sơ hở trong 2 lượt. Sơ hở: 2 lượt của người tạo.
+Vạch sơ hở — Kỹ năng Chủ động — Chọn mục tiêu — 1.6 m: Gây 22–27 sát thương vật lý khi trúng. 65% xác suất gây Sơ hở sau khi trúng, trong 2 lượt của người tạo. Rogue có thể khai thác sơ hở.
 
 Tiêu hao Action · 2 Năng lượng · Hồi 1 lượt.
 
@@ -265,7 +265,7 @@ Tiêu hao Action · 3 Năng lượng · Hồi 3 lượt.
 
 ### Mưa dao · Lv.10 · Sơ hở
 
-Mưa dao — Kỹ năng Chủ động — AoE — 5 m/R: 1.7 m: Gây 32–40 sát thương vật lý khi trúng. Đánh vùng nhỏ bằng sát thương vật lý và tạo sơ hở 1 lượt. Sơ hở: 1 lượt của người tạo.
+Mưa dao — Kỹ năng Chủ động — AoE — 5 m/R: 1.7 m: Gây 32–40 sát thương vật lý khi trúng. 50% xác suất gây Sơ hở sau khi trúng, trong 1 lượt của người tạo. Rogue có thể khai thác sơ hở.
 
 Tiêu hao Action · 3 Năng lượng · Hồi 4 lượt.
 
@@ -298,7 +298,7 @@ Tiêu hao Action · 2 Năng lượng · Hồi 1 lượt.
 
 ### Bẫy kẹp · Lv.1 · Cạm bẫy
 
-Bẫy kẹp — Kỹ năng Chủ động — Bẫy — 6 m/R: 1 m: Gây 15–18 sát thương vật lý khi trúng. Đặt trên đất trống, tồn tại 3 vòng. Địch đi qua bị sát thương và dừng di chuyển. Tối đa 2 bẫy.
+Bẫy kẹp — Kỹ năng Chủ động — Bẫy — 6 m/R: 1 m: Gây 15–18 sát thương vật lý khi trúng. 70% xác suất gây Bất động sau khi trúng, trong 1 lượt của người tạo. Không thể di chuyển; vẫn có thể thao tác trong tầm. Bẫy tồn tại 3 lượt của người đặt; tối đa 2 bẫy.
 
 Tiêu hao Action · 2 Năng lượng · Hồi 3 lượt.
 
@@ -310,7 +310,7 @@ Tiêu hao Bonus Action · 2 Năng lượng · Hồi 3 lượt.
 
 ### Bẫy gai · Lv.10 · Cạm bẫy
 
-Bẫy gai — Kỹ năng Chủ động — Bẫy — 6 m/R: 1 m: Gây 36–44 sát thương vật lý khi trúng. Bẫy gây sát thương vật lý và Chảy Máu 2 lượt: đầu lượt mục tiêu nhận sát thương vật lý bằng 4% Máu tối đa. Bẫy tồn tại 3 lượt của người đặt, tối đa 2 bẫy.
+Bẫy gai — Kỹ năng Chủ động — Bẫy — 6 m/R: 1 m: Gây 36–44 sát thương vật lý khi trúng. 55% xác suất gây Chảy Máu sau khi trúng, trong 2 lượt của người tạo. Đầu lượt nạn nhân nhận sát thương vật lý bằng 4% Máu tối đa, chịu Giáp và Giảm thương. Bẫy tồn tại 3 lượt của người đặt; tối đa 2 bẫy.
 
 Tiêu hao Action · 3 Năng lượng · Hồi 3 lượt.
 
@@ -322,7 +322,7 @@ Tiêu hao Action · 3 Năng lượng · Hồi 3 lượt.
 
 ### Mưa tên · Lv.15 · Thiện xạ
 
-Mưa tên — Kỹ năng Chủ động — AoE — 10 m/R: 2.5 m: Gây 51–63 sát thương vật lý khi trúng. Mưa tên trong bán kính 2,5 m; làm chậm 30% trong 2 lượt. Chậm: 2 lượt của người tạo.
+Mưa tên — Kỹ năng Chủ động — AoE — 10 m/R: 2.5 m: Gây 51–63 sát thương vật lý khi trúng. 45% xác suất gây Chậm sau khi trúng, trong 2 lượt của người tạo. Giảm 30% quãng đường di chuyển.
 
 Tiêu hao Action · 5 Năng lượng · Hồi 5 lượt.
 
@@ -361,13 +361,13 @@ Tiêu hao Bonus Action · 0 Năng lượng · Hồi 4 lượt.
 
 ### Bùng nổ nguyền · Lv.10 · Nguyền rủa
 
-Bùng nổ nguyền — Kỹ năng Chủ động — AoE — 6 m/R: 2 m: Gây 29–35 sát thương phép khi trúng. Sát thương phép theo vùng và lời nguyền gây sát thương phép ở đầu lượt người tạo trong 2 lượt. Nguyền: 2 lượt của người tạo.
+Bùng nổ nguyền — Kỹ năng Chủ động — AoE — 6 m/R: 2 m: Gây 29–35 sát thương phép khi trúng. 50% xác suất gây Nguyền sau khi trúng, trong 2 lượt của người tạo. Nhận 6–7 sát thương phép ở đầu lượt của người gây hiệu ứng.
 
 Tiêu hao Action · 4 Năng lượng · Hồi 3 lượt.
 
 ### Xiềng linh hồn · Lv.10 · Hư không
 
-Xiềng linh hồn — Kỹ năng Chủ động — Chọn mục tiêu — 5 m: Gây 26–32 sát thương vật lý khi trúng. Đòn vật lý, bất động mục tiêu 1 lượt. Bất động: 1 lượt của người tạo.
+Xiềng linh hồn — Kỹ năng Chủ động — Chọn mục tiêu — 5 m: Gây 26–32 sát thương vật lý khi trúng. 50% xác suất gây Bất động sau khi trúng, trong 1 lượt của người tạo. Không thể di chuyển; vẫn có thể thao tác trong tầm.
 
 Tiêu hao Action · 3 Năng lượng · Hồi 4 lượt.
 
@@ -394,7 +394,7 @@ Các khoảng dưới đây dùng chỉ số cuối ở cấp mở khóa kỹ n�
 
 ### Đạn lửa · Lv.1 · Hỏa thuật
 
-Đạn lửa — Kỹ năng Chủ động — Chọn mục tiêu — 10 m: Gây 22–27 sát thương phép khi trúng. Gây sát thương phép và Thiêu Đốt: đầu lượt mục tiêu mất 1% Máu tối đa, trong 2 lượt của người thi triển. Cháy áp lại làm mới, không cộng dồn. Cháy: 2 lượt của người tạo.
+Đạn lửa — Kỹ năng Chủ động — Chọn mục tiêu — 10 m: Gây 22–27 sát thương phép khi trúng. 40% xác suất gây Thiêu Đốt sau khi trúng, trong 2 lượt của người tạo. Đầu lượt nạn nhân mất 1% Máu tối đa; bỏ qua Giáp và Kháng phép, vẫn chịu Giảm thương.
 
 Tiêu hao Action · 2 Năng lượng · Hồi 1 lượt.
 
@@ -406,19 +406,19 @@ Tiêu hao Bonus Action · 3 Năng lượng · Hồi 4 lượt.
 
 ### Băng tiễn · Lv.5 · Băng thuật
 
-Băng tiễn — Kỹ năng Chủ động — Chọn mục tiêu — 10 m: Gây 31–38 sát thương phép khi trúng. Làm chậm 40% trong 2 lượt. Kích hoạt Giao thoa nguyên tố lên địch đang cháy. Chậm: 2 lượt của người tạo.
+Băng tiễn — Kỹ năng Chủ động — Chọn mục tiêu — 10 m: Gây 31–38 sát thương phép khi trúng. 50% xác suất gây Chậm sau khi trúng, trong 2 lượt của người tạo. Giảm 40% quãng đường di chuyển. Trúng địch đang Thiêu Đốt sẽ kích hoạt Giao thoa nguyên tố.
 
 Tiêu hao Action · 3 Năng lượng · Hồi 2 lượt.
 
 ### Hỏa cầu · Lv.10 · Hỏa thuật
 
-Hỏa cầu — Kỹ năng Chủ động — AoE — 9 m/R: 2.3 m: Gây 33–41 sát thương phép khi trúng. Sát thương phép theo vùng và Thiêu Đốt: đầu lượt mục tiêu mất 1% Máu tối đa, trong 2 lượt của người thi triển. Cháy: 2 lượt của người tạo.
+Hỏa cầu — Kỹ năng Chủ động — AoE — 9 m/R: 2.3 m: Gây 33–41 sát thương phép khi trúng. 45% xác suất gây Thiêu Đốt sau khi trúng, trong 2 lượt của người tạo. Đầu lượt nạn nhân mất 1% Máu tối đa; bỏ qua Giáp và Kháng phép, vẫn chịu Giảm thương.
 
 Tiêu hao Action · 4 Năng lượng · Hồi 3 lượt.
 
 ### Vòng băng · Lv.10 · Băng thuật
 
-Vòng băng — Kỹ năng Chủ động — AoE — 9 m/R: 2 m: Gây 24–29 sát thương phép khi trúng. Phép băng theo vùng, bất động địch 1 lượt. Bất động: 1 lượt của người tạo.
+Vòng băng — Kỹ năng Chủ động — AoE — 9 m/R: 2 m: Gây 24–29 sát thương phép khi trúng. 40% xác suất gây Bất động sau khi trúng, trong 1 lượt của người tạo. Không thể di chuyển; vẫn có thể thao tác trong tầm. Trúng địch đang Thiêu Đốt sẽ kích hoạt Giao thoa nguyên tố.
 
 Tiêu hao Action · 4 Năng lượng · Hồi 4 lượt.
 
@@ -427,3 +427,27 @@ Tiêu hao Action · 4 Năng lượng · Hồi 4 lượt.
 Thiên thạch — Kỹ năng Chủ động — AoE — 10 m/R: 2.5 m: Gây 74–91 sát thương phép khi trúng. Sát thương phép lớn theo vùng; có thể vượt vật cản.
 
 Tiêu hao Action · 5 Năng lượng · Hồi 5 lượt.
+
+## Xác suất hiệu ứng kỹ năng
+
+| Class | Kỹ năng | Hiệu ứng | Bậc 1 | Bậc 5 |
+|---|---|---|---:|---:|
+| Fighter | Phá giáp | Phá giáp | 60% | 80% |
+| Paladin | Trừng phạt | Chậm | 45% | 65% |
+| Paladin | Khiên chấn | Choáng | 45% | 65% |
+| Paladin | Xiềng thánh | Bất động | 50% | 70% |
+| Paladin | Hào quang ràng buộc | Chậm | 65% | 85% |
+| Paladin | Phán quyết | Choáng | 55% | 75% |
+| Rogue | Vạch sơ hở | Sơ hở | 65% | 85% |
+| Rogue | Mưa dao | Sơ hở | 50% | 70% |
+| Ranger | Bẫy kẹp | Bất động | 70% | 90% |
+| Ranger | Bẫy gai | Chảy Máu | 55% | 75% |
+| Ranger | Mưa tên | Chậm | 45% | 65% |
+| Warlock | Bùng nổ nguyền | Nguyền | 50% | 70% |
+| Warlock | Xiềng linh hồn | Bất động | 50% | 70% |
+| Wizard | Đạn lửa | Thiêu Đốt | 40% | 60% |
+| Wizard | Băng tiễn | Chậm | 50% | 70% |
+| Wizard | Hỏa cầu | Thiêu Đốt | 45% | 65% |
+| Wizard | Vòng băng | Bất động | 40% | 60% |
+
+Xác suất trong bảng là có điều kiện sau khi trúng; không cộng vào Chính xác. Dòng đặc biệt trang bị vẫn giữ tỷ lệ 2–5% riêng, không được cộng thêm tỷ lệ từ nâng bậc kỹ năng.

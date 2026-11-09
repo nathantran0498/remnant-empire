@@ -63,7 +63,7 @@ test('accuracy and evasion form a single opposed hit chance',()=>{
   const ordinary=hitChance({accuracy:80},{evasion:20});assert.equal(ordinary,.8);
   assert.ok(hitChance({accuracy:100},{evasion:20})>ordinary);
   assert.ok(hitChance({accuracy:80},{evasion:40})<ordinary);
-  assert.equal(hitChance({accuracy:100000},{evasion:1}),.98);
+  assert.equal(hitChance({accuracy:100000},{evasion:1}),100000/100001);assert.equal(hitChance({accuracy:1},{evasion:100000}),1/100001);
 });
 
 test('random bounds are inclusive and direct healing supports self or allies in 3 metres',()=>{
