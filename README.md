@@ -8,7 +8,7 @@ Nhập tên nhân vật, chọn **Fighter, Paladin, Rogue, Ranger, Warlock hoặ
 
 Mỗi class có nội tại, 3 nhánh kỹ năng, 6 kỹ năng chủ động mở theo cấp, và nâng nội tại ở cấp 15/20. Xem **Chỉ số & Cây kỹ năng** để xem tăng trưởng tới cấp 20 và chọn 3 kỹ năng mang vào trận. Di chuyển, đánh thường, bình máu và nội tại luôn có. Đổi bộ kỹ năng trước khi thực hiện hành động đầu tiên hoặc khi trận đã kết thúc.
 
-[Chỉ số nền, tăng trưởng, công thức và toàn bộ cây kỹ năng](docs/CLASS_BALANCE.md).
+[14 chỉ số, khoảng sát thương, thời lượng theo người tạo và toàn bộ cây kỹ năng](docs/CLASS_BALANCE.md).
 
 ## Chơi bằng một tệp HTML
 
@@ -33,7 +33,7 @@ Mở http://localhost:5173. Trên Windows có thể thay `python3` bằng `py`.
 - Bấm bản thân chỉ xem thông tin, không mở menu kỹ năng. Kỹ năng tự dùng mở xác nhận trên nhân vật ngay khi chọn ở thanh dưới.
 - AOE xem trước vùng ảnh hưởng. Bẫy Ranger đặt trên đất trống và kích hoạt khi địch đi qua; tối đa 2 bẫy tồn tại 3 vòng.
 - Hình tròn xanh trên nút kỹ năng là **Action**; hình thoi cam là **Bonus Action**. Biểu tượng rỗng trong thanh tài nguyên thể hiện hành động đã dùng.
-- **Kết thúc lượt** để từng địch suy nghĩ, di chuyển và tấn công. Có tốc độ ×2.
+- **Kết thúc lượt** để các đơn vị tiếp theo hành động. Nhanh nhẹn cao đi trước; Tốc độ là ngân sách mét riêng. Có tốc độ ×2.
 - Chiến thắng nhận XP; chọn **Trận tiếp theo** để áp dụng cấp và kỹ năng mới.
 - **Đổi nhân vật** mở lại màn hình tạo nhân vật; **Trở lại trận** giữ nguyên trận hiện tại.
 
@@ -72,6 +72,14 @@ Kiểm thử gồm tạo tên/class, chỉ số sáu class, chọn mục tiêu, 
 
 ## Phạm vi
 
-Bản đồ 20 × 12 m, một nhân vật và ba địch tăng chỉ số theo cấp. Trận mới hồi đầy HP và khởi đầu 4 mana; hồi 2 từ lượt thứ hai, tối đa 6. Mỗi lượt có 1 Action và 1 Bonus Action. Đòn hợp lệ luôn trúng trong bản thử, có chí mạng; sát thương vật lý và phép tính kháng riêng. Có khiên, hồi máu, choáng, bất động, làm chậm, phá giáp, sơ hở, cháy, chảy máu và nguyền.
+Bản đồ 20 × 12 m, một nhân vật và ba địch tăng chỉ số theo cấp. Trận mới hồi đầy Máu và Năng lượng theo class. Đầu mỗi lượt, hồi đúng Nội năng, không vượt Năng lượng tối đa. Mỗi lượt có 1 Action và 1 Bonus Action. Chính xác đối kháng Né tránh bằng một lần kiểm tra trúng. Kỹ năng có khoảng sát thương tối thiểu–tối đa; chí mạng cơ bản gây tổng 125%. Giáp, Kháng phép và Giảm thương áp dụng trước khi làm tròn xuống một lần; đòn trúng tối thiểu 1 sát thương. Có khiên, hồi máu, choáng, bất động, làm chậm, phá giáp, sơ hở, cháy, chảy máu và nguyền.
 
 Đây là nền cân bằng PvE để chơi thử; chưa kiểm chứng cân bằng PvP. Cửa hàng, trang bị, boss, chiến dịch nhiều bản đồ và đồng bộ tài khoản chưa triển khai.
+
+## Quy ước chỉ số và hiệu ứng v0.5
+
+- Sức mạnh, Nội lực, Giáp, Kháng phép, Chính xác, Né tránh, Máu, Năng lượng, Nội năng, Nhanh nhẹn, Tốc độ, Tỉ lệ chí mạng, Sát thương chí mạng, Giảm thương đều có trong bảng nhân vật.
+- Hồi phục dùng được lên bản thân hoặc đồng đội trong 3 m (`S/3 m`); bản đồ hiện chỉ có một nhân vật người chơi.
+- Hiệu ứng lưu người tạo. Chỉ đầu lượt kế tiếp của người tạo mới tick rồi giảm thời lượng; lượt của người nhận không giảm bộ đếm. Tự hồi phục 3 lượt có 3 lần tick ở 3 lượt kế tiếp, không trừ ngay khi thi triển.
+- Nhanh nhẹn quyết định thứ tự lượt; Tốc độ quyết định quãng đường tối đa. Chính xác và Né tránh là điểm đối kháng, không phải hai tỷ lệ phần trăm độc lập.
+- Nhân vật lưu từ v0.4 vẫn tiếp tục được, với chỉ số tính lại theo bộ luật mới.

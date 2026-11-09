@@ -1,6 +1,7 @@
 (function(root){
   'use strict';
-  const ability=(id,name,level,branch,options)=>({id,name,level,branch,cost:2,cd:2,type:'action',kind:'enemy',range:1.6,icon:'⚔',...options});
+  const legacyKeys={hp:'health',ad:'strength',ap:'innerPower',resist:'magicResist'};
+  const ability=(id,name,level,branch,options)=>({id,name,level,branch,cost:2,cd:2,type:'action',kind:'enemy',range:1.6,icon:'⚔',...normalizeDefinition(options)});
   const CLASSES={
     Fighter:{icon:'⚔',color:'#b58b53',role:'Đấu sĩ cận chiến',summary:'Tay đôi bền bỉ, sát thương vật lý ổn định. Mạnh khi cô lập một đối thủ.',weakness:'Tầm đánh ngắn; cần tiếp cận trước khi gây sát thương.',
       base:{hp:116,ad:24,ap:0,armor:14,resist:10},growth:{hp:11,ad:2.8,ap:0,armor:1.6,resist:1.2},move:5,range:1.6,crit:8,
@@ -75,26 +76,99 @@
         ability('wizard-meteor','Thiên thạch',10,'Tinh tú',{kind:'area',range:10,radius:2.5,magic:{ap:1.2},cost:5,cd:5,overWalls:true,icon:'☄',description:'Sát thương phép lớn theo vùng; có thể vượt vật cản.'})
       ]}
   };
+  const STAT_SCHEMA=[
+    ['strength','Sức mạnh','Tăng sát thương vật lý.'],['innerPower','Nội lực','Tăng sát thương phép.'],
+    ['armor','Giáp','Giảm sát thương vật lý phải chịu.'],['magicResist','Kháng phép','Giảm sát thương phép phải chịu.'],
+    ['accuracy','Chính xác','Điểm chính xác đối kháng với Né tránh của mục tiêu.'],['evasion','Né tránh','Điểm né tránh đối kháng với Chính xác của người đánh.'],
+    ['health','Máu','Lượng máu tối đa. Về 0 thì bị hạ gục.'],['energy','Năng lượng','Năng lượng tối đa dùng để thi triển kỹ năng.'],
+    ['internalEnergy','Nội năng','Năng lượng hồi ở đầu mỗi lượt của nhân vật.'],['agility','Nhanh nhẹn','Ưu tiên thứ tự hành động; cao hơn đi trước.'],
+    ['speed','Tốc độ','Số mét tối đa di chuyển mỗi lượt.'],['critChance','Tỉ lệ chí mạng','Xác suất đòn trực tiếp đơn mục tiêu chí mạng.'],
+    ['critDamage','Sát thương chí mạng','Tổng sát thương khi chí mạng; mặc định 125%.'],['damageReduction','Giảm thương','Giảm toàn bộ sát thương sau giáp và kháng phép.']
+  ];
+  const profiles={
+    Fighter:{accuracy:85,evasion:10,energy:6,internalEnergy:2,agility:10,speed:5,critChance:8,damageReduction:2,growth:{accuracy:1.5,evasion:.4,energy:.1,internalEnergy:.02,agility:.5,speed:.02,damageReduction:.05}},
+    Paladin:{accuracy:82,evasion:8,energy:7,internalEnergy:2,agility:8,speed:4.5,critChance:5,damageReduction:4,growth:{accuracy:1.3,evasion:.3,energy:.1,internalEnergy:.02,agility:.4,speed:.015,damageReduction:.08}},
+    Rogue:{accuracy:90,evasion:22,energy:6,internalEnergy:2,agility:15,speed:6,critChance:15,damageReduction:1,growth:{accuracy:1.7,evasion:.8,energy:.1,internalEnergy:.02,agility:.7,speed:.03,damageReduction:.03}},
+    Ranger:{accuracy:92,evasion:16,energy:6,internalEnergy:2,agility:12,speed:5.5,critChance:10,damageReduction:1,growth:{accuracy:1.8,evasion:.6,energy:.1,internalEnergy:.02,agility:.55,speed:.025,damageReduction:.03}},
+    Warlock:{accuracy:84,evasion:12,energy:7,internalEnergy:2.1,agility:9,speed:5,critChance:5,damageReduction:2,growth:{accuracy:1.4,evasion:.4,energy:.15,internalEnergy:.03,agility:.45,speed:.02,damageReduction:.05}},
+    Wizard:{accuracy:86,evasion:12,energy:8,internalEnergy:2.4,agility:11,speed:5,critChance:5,damageReduction:1,growth:{accuracy:1.6,evasion:.5,energy:.2,internalEnergy:.04,agility:.5,speed:.02,damageReduction:.03}}
+  };
+  for(const [id,cls] of Object.entries(CLASSES)){
+    const extra=profiles[id];
+    cls.base=Object.fromEntries(Object.entries(cls.base).map(([key,value])=>[legacyKeys[key]||key,Math.max(1,value)]));
+    cls.growth=Object.fromEntries(Object.entries(cls.growth).map(([key,value])=>[legacyKeys[key]||key,value]));
+    Object.assign(cls.base,Object.fromEntries(Object.entries(extra).filter(([key])=>key!=='growth')),{critDamage:125});
+    Object.assign(cls.growth,extra.growth,{critChance:0,critDamage:0});
+    cls.basic=normalizeDefinition(cls.basic);
+    cls.passive=wording(cls.passive);cls.mastery15=wording(cls.mastery15);cls.mastery20=wording(cls.mastery20);
+    cls.passives=[];
+  }
+  CLASSES.Fighter.base.strength=19;
+  CLASSES.Fighter.passives=[{id:'fighter-strength',name:'Cường lực',level:1,activation:'passive',target:'self',bonus:{strength:5},description:'Bản thân tăng vĩnh viễn 5 Sức mạnh.'}];
+  const recovery=CLASSES.Fighter.skills.find(skill=>skill.id==='fighter-wind');
+  Object.assign(recovery,{name:'Hồi phục',kind:'buff',canSelf:true,range:3,healHP:0,healFlat:0,healing:{min:{base:12,health:.05},max:{base:18,health:.05}},regen:{turns:3,healing:{min:{health:.03},max:{health:.04}}},description:'Hồi máu cho bản thân hoặc đồng đội trong 3 m; sau đó hồi phục định kỳ trong 3 lượt của người thi triển.'});
+  CLASSES.Rogue.mastery20='Sát thương chí mạng tăng từ tổng 125% lên tổng 150%.';
+  function wording(text=''){return text.replace(/\bAD\b/g,'Sức mạnh').replace(/\bAP\b/g,'Nội lực').replace(/HP/g,'Máu').replace(/mana/gi,'năng lượng');}
+  function scaleFormula(formula,factor){if(typeof formula==='number')return formula*factor;return Object.fromEntries(Object.entries(formula).map(([key,value])=>[legacyKeys[key]||key,value*factor]));}
+  function rangedFormula(formula){if(!formula)return undefined;if(formula.min!==undefined&&formula.max!==undefined)return {min:typeof formula.min==='number'?formula.min:scaleFormula(formula.min,1),max:typeof formula.max==='number'?formula.max:scaleFormula(formula.max,1)};return {min:scaleFormula(formula,.9),max:scaleFormula(formula,1.1)};}
+  function normalizeDefinition(definition){const result={...definition};if(result.physical)result.physical=rangedFormula(result.physical);if(result.magic)result.magic=rangedFormula(result.magic);if(result.status)result.status=normalizeDefinition(result.status);if(result.trapStatus)result.trapStatus=normalizeDefinition(result.trapStatus);result.description=wording(result.description);return result;}
   const clampLevel=level=>Math.max(1,Math.min(20,Math.floor(Number(level)||1)));
+  const round2=value=>Math.round(value*100)/100;
   function statsFor(id,level=1){
     const cls=Object.hasOwn(CLASSES,id)?CLASSES[id]:null;if(!cls)throw Error('Class không hợp lệ.');
     level=clampLevel(level);const stats={};
-    for(const key of Object.keys(cls.base))stats[key]=Math.round((cls.base[key]+cls.growth[key]*(level-1))*10)/10;
-    return {...stats,hp:Math.round(stats.hp),move:cls.move,range:cls.range,crit:cls.crit,critDamage:id==='Rogue'&&level>=20?1.75:1.5,maxMana:6,manaRegen:2,level};
+    for(const [key,value] of Object.entries(cls.base))stats[key]=round2(value+(cls.growth[key]||0)*(level-1));
+    for(const passive of cls.passives)if(passive.level<=level)for(const [key,bonus] of Object.entries(passive.bonus))stats[key]+=bonus;
+    stats.health=Math.max(1,Math.floor(stats.health));stats.energy=Math.max(1,Math.floor(stats.energy));
+    stats.critDamage=id==='Rogue'&&level>=20?150:125;
+    return {...stats,level,range:cls.range,hp:stats.health,ad:stats.strength,ap:stats.innerPower,resist:stats.magicResist,move:stats.speed,crit:stats.critChance,maxMana:stats.energy,manaRegen:stats.internalEnergy};
   }
-  function coefficient(formula,stats){return formula?Math.max(0,(formula.base||0)+(formula.ad||0)*stats.ad+(formula.ap||0)*stats.ap+(formula.hp||0)*(stats.maxhp||stats.hp)):0;}
-  function rawDamage(skill,stats){return {physical:coefficient(skill.physical,stats),magic:coefficient(skill.magic,stats)};}
+  function coefficient(formula,stats){if(!formula)return 0;if(typeof formula==='number')return formula;return Math.max(0,(formula.base||0)+(formula.strength||formula.ad||0)*(stats.strength??stats.ad??1)+(formula.innerPower||formula.ap||0)*(stats.innerPower??stats.ap??1)+(formula.health||formula.hp||0)*(stats.maxhp||stats.health||stats.hp));}
+  function damageRange(skill,stats){const one=(formula,edge)=>coefficient(formula?.[edge]??formula,stats);return {min:{physical:one(skill.physical,'min'),magic:one(skill.magic,'min')},max:{physical:one(skill.physical,'max'),magic:one(skill.magic,'max')}};}
+  function rawDamage(skill,stats){const range=damageRange(skill,stats);return {physical:(range.min.physical+range.max.physical)/2,magic:(range.min.magic+range.max.magic)/2};}
   function mitigate(parts,target,ignoreArmor=0){
     const armor=Math.max(0,(target.armor||0)*(1-(target.statuses?.shred?.power||0))*(1-ignoreArmor));
-    const resist=Math.max(0,target.resist||0);
-    return parts.physical*100/(100+armor)+parts.magic*100/(100+resist);
+    const resist=Math.max(0,target.magicResist??target.resist??0);
+    const physical=parts.physical*(target.classId==='Paladin'&&target.shield>0?.92:1);
+    const reduction=1-Math.max(0,Math.min(100,target.damageReduction||0))/100;
+    return (physical*100/(100+armor)+parts.magic*100/(100+resist))*reduction*(1-Math.max(0,Math.min(.95,target.guard||0)));
   }
-  function scaledSkill(skill,id,level){
-    return {...skill,cost:Math.max(0,skill.cost-(id==='Wizard'&&level>=20&&skill.radius?1:0)),cd:Math.max(0,skill.cd-(id==='Fighter'&&level>=20&&skill.id==='fighter-wind'?1:0))};
+  function finalDamageRange(range,target,ignoreArmor=0,criticalMultiplier=1){
+    const resolve=parts=>{if(parts.physical+parts.magic<=0)return 0;return Math.max(1,Math.floor(mitigate({physical:parts.physical*criticalMultiplier,magic:parts.magic*criticalMultiplier},target,ignoreArmor)));};
+    return {min:resolve(range.min),max:resolve(range.max)};
   }
+  function rollInt(min,max,random=Math.random){min=Math.floor(min);max=Math.max(min,Math.floor(max));return min+Math.floor(Math.max(0,Math.min(.999999999999,random()))*(max-min+1));}
+  function hitChance(attacker,target){const accuracy=Math.max(.01,attacker.accuracy||1),evasion=Math.max(.01,target.evasion||1);return Math.max(.05,Math.min(.98,accuracy/(accuracy+evasion)));}
+  function healingRange(skill,stats){if(skill.healing)return {min:Math.max(1,Math.floor(coefficient(skill.healing.min,stats))),max:Math.max(1,Math.floor(coefficient(skill.healing.max,stats)))};const middle=(stats.maxhp||stats.health||stats.hp)*(skill.healHP||0)+(skill.healFlat||0);return {min:Math.max(1,Math.floor(middle*.9)),max:Math.max(1,Math.floor(middle*1.1))};}
+  function targetAllowed(skill,source,target,distance){if(skill.kind==='buff')return target.team===source.team&&(target.id===source.id?!!skill.canSelf:distance<=skill.range);if(skill.kind==='self')return target.id===source.id;return target.team!==source.team&&distance<=skill.range;}
+  function createTimedEffect(source,definition){return {...definition,sourceId:source.id,sourceName:source.name,lastSourceTurn:source.turnCount||0,turns:Math.max(1,Math.floor(definition.turns||1))};}
+  function advanceSourceTurn(source,actors,{tick=()=>{},expire=()=>{}}={}){
+    source.turnCount=(source.turnCount||0)+1;
+    for(const target of actors)for(const group of ['statuses','buffs']){
+      for(const [key,effect] of Object.entries(target[group]||{})){
+        if(effect.sourceId!==source.id||effect.lastSourceTurn>=source.turnCount)continue;
+        effect.lastSourceTurn=source.turnCount;
+        if(target.hp>0)tick(target,key,effect,group);
+        effect.turns--;
+        if(effect.turns<=0){delete target[group][key];expire(target,key,effect,group);}
+      }
+    }
+    return source.turnCount;
+  }
+  function turnOrder(actors){return actors.map((actor,index)=>({actor,index})).sort((a,b)=>(b.actor.agility||1)-(a.actor.agility||1)||a.index-b.index).map(item=>item.actor);}
+  function scaledSkill(skill,id,level){return {...skill,cost:Math.max(0,skill.cost-(id==='Wizard'&&level>=20&&skill.radius?1:0)),cd:Math.max(0,skill.cd-(id==='Fighter'&&level>=20&&skill.id==='fighter-wind'?1:0))};}
   function skillList(id,level){return CLASSES[id].skills.map(skill=>scaledSkill(skill,id,level));}
   function defaultLoadout(id,level){return skillList(id,level).filter(skill=>skill.level<=level).slice(0,3).map(skill=>skill.id);}
   function xpRequired(level){return level>=20?0:180+45*(level-1);}
-  const STATUS_LABELS={slow:'Chậm',root:'Bất động',stun:'Choáng',exposed:'Sơ hở',shred:'Phá giáp',burn:'Cháy',bleed:'Chảy máu',curse:'Nguyền'};
-  root.RemnantRules={CLASSES,statsFor,coefficient,rawDamage,mitigate,skillList,defaultLoadout,xpRequired,clampLevel,STATUS_LABELS};
+  const STATUS_LABELS={slow:'Chậm',root:'Bất động',stun:'Choáng',exposed:'Sơ hở',shred:'Phá giáp',burn:'Cháy',bleed:'Chảy máu',curse:'Nguyền',regen:'Hồi phục',resolve:'Kháng choáng',shield:'Khiên',guard:'Thế thủ',ambush:'Phục kích'};
+  function skillInfo(skill,stats){
+    if(skill.activation==='passive')return `${skill.name} — Kỹ năng Bị động — Bản thân: ${skill.description}`;
+    const target=skill.kind==='trap'?'Bẫy':skill.radius?'AoE':skill.kind==='self'||skill.kind==='buff'?'Buff':'Chọn mục tiêu';
+    const range=skill.kind==='buff'?`S/${skill.range} m`:skill.kind==='self'?`S${skill.radius?`/R: ${skill.radius} m`:''}`:`${skill.range} m${skill.radius?`/R: ${skill.radius} m`:''}`;
+    const raw=damageRange(skill,stats);let effect=skill.description||'';
+    if(raw.max.physical+raw.max.magic>0){const label=(a,b)=>`${Math.max(1,Math.floor(a))}–${Math.max(1,Math.floor(b))}`;effect=raw.max.physical&&raw.max.magic?`Gây ${label(raw.min.physical+raw.min.magic,raw.max.physical+raw.max.magic)} sát thương hỗn hợp khi trúng.`:`Gây ${label(raw.min.physical||raw.min.magic,raw.max.physical||raw.max.magic)} sát thương ${raw.max.physical?'vật lý':'phép'} khi trúng.`;}
+    if(skill.healing||skill.healHP){const heal=healingRange(skill,stats);const regen=skill.regen?healingRange(skill.regen,stats):null;effect=`Hồi ${heal.min}–${heal.max} Máu.${regen?` Hồi thêm ${regen.min}–${regen.max} Máu ở đầu ${skill.regen.turns} lượt kế tiếp của người thi triển.`:''}`;}
+    const timed=skill.status?` ${STATUS_LABELS[skill.status.type]||skill.status.type}: ${skill.status.turns} lượt của người tạo.`:'';return `${skill.name} — Kỹ năng Chủ động — ${target} — ${range}: ${effect}${skill.description&&effect!==skill.description?` ${skill.description}`:''}${timed}`;
+  }
+  root.RemnantRules={CLASSES,STAT_SCHEMA,statsFor,coefficient,rawDamage,damageRange,mitigate,finalDamageRange,rollInt,hitChance,healingRange,targetAllowed,createTimedEffect,advanceSourceTurn,turnOrder,skillInfo,skillList,defaultLoadout,xpRequired,clampLevel,STATUS_LABELS,round2};
 })(globalThis);
