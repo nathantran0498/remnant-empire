@@ -25,12 +25,19 @@ test('all classes expose 14 named attributes, with positive core stats and disti
 });
 
 test('damage types use their own resistance before universal damage reduction',()=>{
-  assert.equal(mitigate({physical:10,magic:10},{armor:100,magicResist:0,damageReduction:0}),15);
-  assert.equal(mitigate({physical:10,magic:10},{armor:0,magicResist:100,damageReduction:20}),12);
+  assert.equal(mitigate({physical:10},{armor:100,magicResist:0,damageReduction:0}),5);
+  assert.equal(mitigate({magic:10},{armor:100,magicResist:0,damageReduction:0}),10);
+  assert.equal(mitigate({magic:10},{armor:0,magicResist:100,damageReduction:20}),4);
+  assert.equal(mitigate({true:100},{armor:10000,magicResist:10000,damageReduction:20,guard:.95,shield:500,classId:'Paladin'}),80);
   assert.ok(mitigate({physical:100,magic:0},{armor:100,magicResist:0},.4)>50);
   for(const id of ['Fighter','Rogue','Ranger'])assert.equal(rawDamage(CLASSES[id].basic,statsFor(id,20)).magic,0);
   assert.equal(rawDamage(CLASSES.Wizard.basic,statsFor('Wizard',20)).physical,0);
-  const hybrid=rawDamage(CLASSES.Warlock.basic,statsFor('Warlock',20));assert.ok(hybrid.physical>0&&hybrid.magic>0);
+  for(const id of Object.keys(CLASSES))for(const skill of [CLASSES[id].basic,...CLASSES[id].skills]){
+    const damage=rawDamage(skill,statsFor(id,20));assert.ok(Object.values(damage).filter(value=>value>0).length<=1,`${id} ${skill.id||'basic'} has one damage type per event.`);
+  }
+  for(const id of ['Paladin','Warlock']){
+    assert.ok(CLASSES[id].skills.some(skill=>skill.physical));assert.ok(CLASSES[id].skills.some(skill=>skill.magic));
+  }
 });
 
 test('all damaging skills have ordered min/max intervals and roll positive floor integers',()=>{

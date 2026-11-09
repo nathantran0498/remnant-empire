@@ -2,7 +2,7 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 const sandbox={};runInNewContext(readFileSync(new URL('../dist/classes.js',import.meta.url),'utf8'),sandbox);
 const {CLASSES,STAT_SCHEMA,statsFor,skillList,skillInfo,damageRange,finalDamageRange}=sandbox.RemnantRules;
-const lines=['# Remnant of the Empire — Luật chỉ số, kỹ năng và hiệu ứng v0.6','',
+const lines=['# Remnant of the Empire — Luật chỉ số, kỹ năng và hiệu ứng v0.7','',
 'Tài liệu được sinh từ dữ liệu đang chạy trong `dist/classes.js`. Đây là bộ cân bằng PvE để chơi thử, chưa phải kiểm chứng cân bằng PvP.','',
 '## Mười bốn chỉ số','', '| Chỉ số | Ý nghĩa |','|---|---|'];
 for(const [,label,description] of STAT_SCHEMA)lines.push(`| ${label} | ${description} |`);
@@ -23,11 +23,11 @@ lines.push('','## Chính xác và Né tránh','',
 '- Hồi máu/buff không kiểm tra Chính xác. Sát thương theo thời gian đã áp thành công không kiểm tra Né tránh lại.',
 '- Chí mạng kiểm tra sau khi trúng, chỉ áp dụng đòn trực tiếp đơn mục tiêu; không áp dụng AOE, bẫy hoặc sát thương định kỳ trong bản thử.','',
 '## Sát thương có khoảng tối thiểu–tối đa','',
-'- Mọi kỹ năng gây sát thương có hai đầu mút tối thiểu và tối đa, dựa trên Sức mạnh hoặc Nội lực. Hai phần của kỹ năng hỗn hợp tính riêng, cùng nằm trong khoảng min/max đã khai báo.',
+'- Mọi kỹ năng gây sát thương có hai đầu mút tối thiểu và tối đa, dựa trên Sức mạnh hoặc Nội lực. Mỗi lần gây sát thương có một loại xác định: Vật lý, Phép hoặc Chuẩn. Class có bộ kỹ năng vật lý và phép, không có loại sát thương hỗn hợp.',
 '- Đầu mút vật lý sau Giáp = vật lý × 100 / (100 + Giáp). Đầu mút phép sau Kháng phép = phép × 100 / (100 + Kháng phép). Bỏ qua giáp và phá giáp áp dụng trước công thức này.',
-'- Chí mạng nhân cả hai đầu mút với hệ số tổng 125% (hoặc hệ số đã nâng của nhân vật). Cộng vật lý và phép; áp dụng Giảm thương toàn bộ cùng các hiệu ứng giảm thương khác; sau đó làm tròn xuống **một lần**.',
+'- Chí mạng nhân cả hai đầu mút với hệ số tổng 125% (hoặc hệ số đã nâng của nhân vật). Áp dụng phòng thủ theo đúng loại, rồi Giảm thương và các giảm trừ phù hợp; sau đó làm tròn xuống **một lần**. Sát thương Chuẩn chỉ chịu Giảm thương, bỏ qua Giáp, Kháng phép, Thế thủ và Bảo hộ.',
 '- Chọn một số nguyên ngẫu nhiên từ đầu mút tối thiểu tới tối đa sau giảm trừ, bao gồm cả hai đầu. Đòn trúng gây ít nhất 1 sát thương. Không làm tròn riêng từng phần trước khi cộng.',
-'- Giảm thương áp dụng cả sát thương vật lý, phép, bẫy và sát thương theo thời gian. Thế thủ và giảm thương riêng của Bảo hộ nhân tiếp với lượng sát thương còn lại.',
+'- Giảm thương áp dụng cả sát thương vật lý, phép, bẫy và sát thương theo thời gian. Thế thủ và giảm thương riêng của Bảo hộ không giảm sát thương Chuẩn.',
 '- Khiên hấp thụ sát thương trước Máu. Máu thực mất giới hạn ở lượng Máu còn lại; hút máu không tính phần bị khiên hấp thụ hoặc phần dư khi kết liễu.',
 '- Né là không phát sinh lần sát thương, không phải một đòn có số sát thương dương bằng 0. Toàn bộ số sát thương hiển thị là số nguyên dương.',
 '- Bảng cây kỹ năng hiển thị khoảng cơ bản trước phòng thủ và nội tại theo tình huống. Menu xác nhận trên mục tiêu hiển thị khoảng sau phòng thủ/nội tại và trước chí mạng, cùng xác suất trúng.','',

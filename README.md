@@ -84,7 +84,7 @@ Bản đồ 20 × 12 m, một nhân vật và ba địch tăng chỉ số theo c
 
 Đây là nền cân bằng PvE để chơi thử; chưa kiểm chứng cân bằng PvP. Cửa hàng, hệ thống rơi đồ/kinh tế, boss, chiến dịch nhiều bản đồ và đồng bộ tài khoản chưa triển khai.
 
-## Quy ước chỉ số và hiệu ứng v0.6
+## Quy ước chỉ số và hiệu ứng v0.7
 
 - Sức mạnh, Nội lực, Giáp, Kháng phép, Chính xác, Né tránh, Máu, Năng lượng, Nội năng, Nhanh nhẹn, Tốc độ, Tỉ lệ chí mạng, Sát thương chí mạng, Giảm thương đều có trong bảng nhân vật.
 - Hồi phục dùng được lên bản thân hoặc đồng đội trong 3 m (`S/3 m`); bản đồ hiện chỉ có một nhân vật người chơi.
@@ -92,3 +92,11 @@ Bản đồ 20 × 12 m, một nhân vật và ba địch tăng chỉ số theo c
 - Nhanh nhẹn quyết định thứ tự lượt; Tốc độ quyết định quãng đường tối đa. Chính xác và Né tránh là điểm đối kháng, không phải hai tỷ lệ phần trăm độc lập.
 - Nhân vật cũ tiếp tục được; điểm và kỹ năng được kiểm tra lại theo luật mới. Trang bị, bậc kỹ năng và bộ kỹ năng tự lưu cục bộ.
 - Dòng đặc biệt tính chung vào số dòng thêm theo độ hiếm, tối đa một dòng đặc biệt mỗi món. Phần trăm tăng cùng chỉ số được cộng, không nhân dây chuyền.
+
+### Hiển thị chiến đấu v0.7
+
+- Tên trên chiến trường không có nền hộp; vùng chọn nhân vật vẫn lớn.
+- Có ba loại sát thương: Vật lý (đỏ), Phép (xanh dương), Chuẩn (trắng). Chí mạng cam, đậm hơn. Chuẩn chỉ giảm bởi Giảm thương; khiên có thể hấp thụ trước Máu.
+- Paladin và Warlock có cả kỹ năng vật lý lẫn phép trong bộ; mỗi kỹ năng có một loại sát thương chính. Sát thương phép phụ của Paladin là lần sát thương riêng.
+- Hiệu ứng có lợi/bất lợi là các chip xanh lá/đỏ, chữ trắng. Hover/lấy nét/bấm để xem tác dụng, người gây và số lượt còn lại.
+- Bubble cây kỹ năng giữ ổn định khi đi qua các phần của cùng ô. So sánh bậc tính trực tiếp lượng khiên, tiện ích và bị động Tinh thông/Di sản, kèm xem trước bậc 1→2 của kỹ năng chưa học.

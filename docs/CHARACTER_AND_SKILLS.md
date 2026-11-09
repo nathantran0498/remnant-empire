@@ -1,4 +1,4 @@
-# Nhân vật, trang bị và cây kỹ năng — v0.6
+# Nhân vật, trang bị và cây kỹ năng — v0.7
 
 Quy tắc chạy trong `dist/progression.js`; giao diện trong `dist/menus.js`. Đây là dữ liệu và tài liệu được lưu trong repository để dùng lại khi phát triển, không phải bộ nhớ tài khoản ChatGPT.
 
@@ -66,7 +66,7 @@ Chủ động gây sát thương/hồi phục/khiên tăng 12% hệ số mỗi b
 | Paladin | +12 Máu, +2 Giáp | Khiên, choáng, bất động, thánh thuật |
 | Rogue | +3 Né tránh, +1 Nhanh nhẹn | Sơ hở, cơ động, kết liễu, chí mạng |
 | Ranger | +5 Chính xác, +2 Sức mạnh | Cự ly, bẫy, xuyên giáp, mưa tên |
-| Warlock | +2 Nội lực, +8 Máu | Hỗn hợp, huyết giáp, chuyển hóa, hút máu |
+| Warlock | +2 Nội lực, +8 Máu | Bộ kỹ năng vật lý/phép, huyết giáp, chuyển hóa, hút máu |
 | Wizard | +4 Nội lực, +0,2 Nội năng | Đơn mục tiêu/AOE tầm xa, lửa và băng |
 
 Mỗi bậc huấn luyện sau bậc 1 tăng thêm 20% giá trị thưởng của bậc 1. Cường lực +5 có sẵn của Fighter tách riêng khỏi Cường lực nâng cao trong cây. Mọi bonus được tính lại, không cộng lặp vào bản lưu.
@@ -74,3 +74,13 @@ Mỗi bậc huấn luyện sau bậc 1 tăng thêm 20% giá trị thưởng củ
 ## Lưu tiến trình
 
 Giữ khóa cũ `remnant-character-v4` để tiếp tục nhận bản lưu trước đây, thêm phiên bản schema 6 với `ranks` và `equipment`. Tên, class, cấp, XP được giữ; kỹ năng/trang bị được kiểm tra lại theo class, cấp, điểm và điều kiện. Kỹ năng cũ không còn thỏa điều kiện cần học lại bằng điểm được tính lại. Mỗi lần học, gắn kỹ năng hoặc thay đồ đều tự lưu. Không có cơ chế respec trong bản này.
+
+## Hiển thị chiến đấu và thông tin bậc — v0.7
+
+Tên nhân vật/địch trên bản đồ là chữ không có nền hộp, vẫn giữ vùng bấm lớn và thao tác chọn mục tiêu một lần. Các số sát thương nổi không chặn chuột: Vật lý đỏ, Phép xanh dương, Chuẩn trắng. Chí mạng ưu tiên màu cam và độ đậm 800 so với 500 của số thường. Sát thương Chuẩn bỏ qua Giáp, Kháng phép, Thế thủ và Bảo hộ; chỉ Giảm thương giảm lượng sát thương, khiên vẫn hấp thụ trước Máu.
+
+Class có khả năng vật lý và phép nghĩa là có cả hai loại kỹ năng trong bộ. Mỗi kỹ năng gây một loại sát thương chính; không có loại sát thương hỗn hợp. Hiệu ứng phép phụ của Paladin gây một lần sát thương riêng, hiển thị số xanh độc lập với đòn vật lý.
+
+Thông tin mục tiêu chia hiệu ứng thành chip Bất lợi (đỏ, chữ trắng) và Có lợi (xanh lá, chữ trắng). Hover, lấy nét hoặc bấm chip để đọc tác dụng, nguồn gây, thời lượng còn lại và đồng hồ giảm lượt.
+
+Bubble kỹ năng giữ cùng cây DOM khi rê chuột giữa icon, bậc và dấu + của một ô. Chỉ rời hẳn ô mới lên lịch đóng, vào ô mới hoặc bubble sẽ hủy lịch trước. Thông tin so sánh tính bằng dữ liệu bậc thực: lượng khiên, hồi phục, tiện ích và các mốc Tinh thông/Di sản đều có giá trị hiện tại và kế tiếp riêng; kỹ năng chưa học xem trước bậc 1 và 2.

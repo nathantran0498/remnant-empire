@@ -1,4 +1,4 @@
-# Remnant of the Empire — Luật chỉ số, kỹ năng và hiệu ứng v0.6
+# Remnant of the Empire — Luật chỉ số, kỹ năng và hiệu ứng v0.7
 
 Tài liệu được sinh từ dữ liệu đang chạy trong `dist/classes.js`. Đây là bộ cân bằng PvE để chơi thử, chưa phải kiểm chứng cân bằng PvP.
 
@@ -66,11 +66,11 @@ Số trong ngoặc là tăng mỗi cấp. Bảng dùng chỉ số cuối cấp 1
 
 ## Sát thương có khoảng tối thiểu–tối đa
 
-- Mọi kỹ năng gây sát thương có hai đầu mút tối thiểu và tối đa, dựa trên Sức mạnh hoặc Nội lực. Hai phần của kỹ năng hỗn hợp tính riêng, cùng nằm trong khoảng min/max đã khai báo.
+- Mọi kỹ năng gây sát thương có hai đầu mút tối thiểu và tối đa, dựa trên Sức mạnh hoặc Nội lực. Mỗi lần gây sát thương có một loại xác định: Vật lý, Phép hoặc Chuẩn. Class có bộ kỹ năng vật lý và phép, không có loại sát thương hỗn hợp.
 - Đầu mút vật lý sau Giáp = vật lý × 100 / (100 + Giáp). Đầu mút phép sau Kháng phép = phép × 100 / (100 + Kháng phép). Bỏ qua giáp và phá giáp áp dụng trước công thức này.
-- Chí mạng nhân cả hai đầu mút với hệ số tổng 125% (hoặc hệ số đã nâng của nhân vật). Cộng vật lý và phép; áp dụng Giảm thương toàn bộ cùng các hiệu ứng giảm thương khác; sau đó làm tròn xuống **một lần**.
+- Chí mạng nhân cả hai đầu mút với hệ số tổng 125% (hoặc hệ số đã nâng của nhân vật). Áp dụng phòng thủ theo đúng loại, rồi Giảm thương và các giảm trừ phù hợp; sau đó làm tròn xuống **một lần**. Sát thương Chuẩn chỉ chịu Giảm thương, bỏ qua Giáp, Kháng phép, Thế thủ và Bảo hộ.
 - Chọn một số nguyên ngẫu nhiên từ đầu mút tối thiểu tới tối đa sau giảm trừ, bao gồm cả hai đầu. Đòn trúng gây ít nhất 1 sát thương. Không làm tròn riêng từng phần trước khi cộng.
-- Giảm thương áp dụng cả sát thương vật lý, phép, bẫy và sát thương theo thời gian. Thế thủ và giảm thương riêng của Bảo hộ nhân tiếp với lượng sát thương còn lại.
+- Giảm thương áp dụng cả sát thương vật lý, phép, bẫy và sát thương theo thời gian. Thế thủ và giảm thương riêng của Bảo hộ không giảm sát thương Chuẩn.
 - Khiên hấp thụ sát thương trước Máu. Máu thực mất giới hạn ở lượng Máu còn lại; hút máu không tính phần bị khiên hấp thụ hoặc phần dư khi kết liễu.
 - Né là không phát sinh lần sát thương, không phải một đòn có số sát thương dương bằng 0. Toàn bộ số sát thương hiển thị là số nguyên dương.
 - Bảng cây kỹ năng hiển thị khoảng cơ bản trước phòng thủ và nội tại theo tình huống. Menu xác nhận trên mục tiêu hiển thị khoảng sau phòng thủ/nội tại và trước chí mạng, cùng xác suất trúng.
@@ -151,7 +151,7 @@ Tiêu hao Bonus Action · 3 Năng lượng · Hồi 4 lượt.
 
 ### Thế thủ · Lv.5 · Bền bỉ
 
-Thế thủ — Kỹ năng Chủ động — Buff — S: Giảm 25% sát thương nhận đến đầu lượt tiếp theo.
+Thế thủ — Kỹ năng Chủ động — Buff — S: Giảm 25% sát thương Vật lý và Phép nhận đến đầu lượt tiếp theo.
 
 Tiêu hao Bonus Action · 2 Năng lượng · Hồi 3 lượt.
 
@@ -190,25 +190,25 @@ Các khoảng dưới đây dùng chỉ số cuối ở cấp mở khóa kỹ n�
 
 ### Trừng phạt · Lv.1 · Thánh chiến
 
-Trừng phạt — Kỹ năng Chủ động — Chọn mục tiêu — 1.6 m: Gây 19–23 sát thương hỗn hợp khi trúng. Sát thương hỗn hợp, làm chậm di chuyển 25% trong 2 lượt. Chậm: 2 lượt của người tạo.
+Trừng phạt — Kỹ năng Chủ động — Chọn mục tiêu — 1.6 m: Gây 19–23 sát thương vật lý khi trúng. Sát thương vật lý, làm chậm di chuyển 25% trong 2 lượt. Chậm: 2 lượt của người tạo.
 
 Tiêu hao Action · 2 Năng lượng · Hồi 1 lượt.
 
 ### Khiên thánh · Lv.1 · Bảo hộ
 
-Khiên thánh — Kỹ năng Chủ động — Buff — S: Tạo khiên bằng 20% Máu tối đa + 50% Nội lực đến đầu lượt sau.
+Khiên thánh — Kỹ năng Chủ động — Buff — S: Tạo 30 khiên hấp thụ sát thương đến đầu lượt tiếp theo của người thi triển.
 
 Tiêu hao Bonus Action · 3 Năng lượng · Hồi 4 lượt.
 
 ### Khiên chấn · Lv.5 · Phán quyết
 
-Khiên chấn — Kỹ năng Chủ động — Chọn mục tiêu — 1.6 m: Gây 24–30 sát thương hỗn hợp khi trúng. Làm choáng 1 lượt. Địch được kháng choáng ngắn hạn sau khi trúng. Choáng: 1 lượt của người tạo.
+Khiên chấn — Kỹ năng Chủ động — Chọn mục tiêu — 1.6 m: Gây 25–31 sát thương vật lý khi trúng. Làm choáng 1 lượt. Địch được kháng choáng ngắn hạn sau khi trúng. Choáng: 1 lượt của người tạo.
 
 Tiêu hao Action · 3 Năng lượng · Hồi 4 lượt.
 
 ### Xiềng thánh · Lv.10 · Phán quyết
 
-Xiềng thánh — Kỹ năng Chủ động — Chọn mục tiêu — 4 m: Gây 8–10 sát thương phép khi trúng. Bất động 1 lượt; địch vẫn được tấn công nếu đủ tầm. Bất động: 1 lượt của người tạo.
+Xiềng thánh — Kỹ năng Chủ động — Chọn mục tiêu — 4 m: Gây 21–26 sát thương phép khi trúng. Bất động 1 lượt; địch vẫn được tấn công nếu đủ tầm. Bất động: 1 lượt của người tạo.
 
 Tiêu hao Action · 3 Năng lượng · Hồi 3 lượt.
 
@@ -220,7 +220,7 @@ Tiêu hao Bonus Action · 4 Năng lượng · Hồi 5 lượt.
 
 ### Phán quyết · Lv.15 · Thánh chiến
 
-Phán quyết — Kỹ năng Chủ động — Chọn mục tiêu — 1.6 m: Gây 71–87 sát thương hỗn hợp khi trúng. Đòn hỗn hợp mạnh và choáng 1 lượt; tuân theo kháng choáng. Choáng: 1 lượt của người tạo.
+Phán quyết — Kỹ năng Chủ động — Chọn mục tiêu — 1.6 m: Gây 66–81 sát thương phép khi trúng. Đòn phép mạnh và choáng 1 lượt; tuân theo kháng choáng. Choáng: 1 lượt của người tạo.
 
 Tiêu hao Action · 5 Năng lượng · Hồi 5 lượt.
 
@@ -328,7 +328,7 @@ Tiêu hao Action · 5 Năng lượng · Hồi 5 lượt.
 
 ## Warlock — Pháp sư duy trì giao tranh
 
-Đánh hỗn hợp tầm gần và trung, nguyền rủa và hút máu để trụ lại.
+Có kỹ năng vật lý và phép ở tầm gần–trung, nguyền rủa và hút máu để trụ lại.
 
 **Điểm yếu:** Tầm ngắn hơn Wizard; phải chịu rủi ro khi đổi HP lấy giáp hoặc mana.
 
@@ -343,13 +343,13 @@ Các khoảng dưới đây dùng chỉ số cuối ở cấp mở khóa kỹ n�
 
 ### Hút sinh lực · Lv.1 · Huyết ước
 
-Hút sinh lực — Kỹ năng Chủ động — Chọn mục tiêu — 6 m: Gây 17–21 sát thương hỗn hợp khi trúng. Gây sát thương hỗn hợp; hồi 45% sát thương Máu thực gây, tối đa 20% Máu mỗi lần dùng.
+Hút sinh lực — Kỹ năng Chủ động — Chọn mục tiêu — 6 m: Gây 17–21 sát thương phép khi trúng. Gây sát thương phép; hồi 45% sát thương Máu thực gây, tối đa 20% Máu mỗi lần dùng.
 
 Tiêu hao Action · 2 Năng lượng · Hồi 1 lượt.
 
 ### Huyết giáp · Lv.1 · Huyết ước
 
-Huyết giáp — Kỹ năng Chủ động — Buff — S: Đổi 6% Máu tối đa lấy khiên bằng 30% Máu tối đa. Không thể tự hạ mình.
+Huyết giáp — Kỹ năng Chủ động — Buff — S: Tạo 33 khiên hấp thụ sát thương đến đầu lượt tiếp theo của người thi triển. Đổi 6% Máu tối đa; không thể tự hạ mình.
 
 Tiêu hao Bonus Action · 3 Năng lượng · Hồi 4 lượt.
 
@@ -361,19 +361,19 @@ Tiêu hao Bonus Action · 0 Năng lượng · Hồi 4 lượt.
 
 ### Bùng nổ nguyền · Lv.10 · Nguyền rủa
 
-Bùng nổ nguyền — Kỹ năng Chủ động — AoE — 6 m/R: 2 m: Gây 28–35 sát thương hỗn hợp khi trúng. Sát thương hỗn hợp theo vùng và lời nguyền gây sát thương phép cuối lượt trong 2 lượt. Nguyền: 2 lượt của người tạo.
+Bùng nổ nguyền — Kỹ năng Chủ động — AoE — 6 m/R: 2 m: Gây 29–35 sát thương phép khi trúng. Sát thương phép theo vùng và lời nguyền gây sát thương phép ở đầu lượt người tạo trong 2 lượt. Nguyền: 2 lượt của người tạo.
 
 Tiêu hao Action · 4 Năng lượng · Hồi 3 lượt.
 
 ### Xiềng linh hồn · Lv.10 · Hư không
 
-Xiềng linh hồn — Kỹ năng Chủ động — Chọn mục tiêu — 5 m: Gây 27–33 sát thương hỗn hợp khi trúng. Đòn hỗn hợp, bất động mục tiêu 1 lượt. Bất động: 1 lượt của người tạo.
+Xiềng linh hồn — Kỹ năng Chủ động — Chọn mục tiêu — 5 m: Gây 26–32 sát thương vật lý khi trúng. Đòn vật lý, bất động mục tiêu 1 lượt. Bất động: 1 lượt của người tạo.
 
 Tiêu hao Action · 3 Năng lượng · Hồi 4 lượt.
 
 ### Thu hoạch · Lv.15 · Hư không
 
-Thu hoạch — Kỹ năng Chủ động — AoE — 5 m/R: 2 m: Gây 55–68 sát thương hỗn hợp khi trúng. Hút sinh lực theo vùng; hồi 35% sát thương Máu thực gây, tối đa 20% Máu mỗi lần dùng.
+Thu hoạch — Kỹ năng Chủ động — AoE — 5 m/R: 2 m: Gây 56–68 sát thương phép khi trúng. Hút sinh lực theo vùng; hồi 35% sát thương Máu thực gây, tối đa 20% Máu mỗi lần dùng.
 
 Tiêu hao Action · 5 Năng lượng · Hồi 5 lượt.
 
@@ -400,7 +400,7 @@ Tiêu hao Action · 2 Năng lượng · Hồi 1 lượt.
 
 ### Lá chắn ma thuật · Lv.1 · Tinh tú
 
-Lá chắn ma thuật — Kỹ năng Chủ động — Buff — S: Tạo khiên bằng 20% Máu tối đa + 30% Nội lực đến đầu lượt sau.
+Lá chắn ma thuật — Kỹ năng Chủ động — Buff — S: Tạo 25 khiên hấp thụ sát thương đến đầu lượt tiếp theo của người thi triển.
 
 Tiêu hao Bonus Action · 3 Năng lượng · Hồi 4 lượt.
 

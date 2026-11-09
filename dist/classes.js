@@ -1,5 +1,9 @@
 (function(root){
   'use strict';
+  const DAMAGE_TYPES={physical:{label:'Vật lý',color:'#f16d68'},magic:{label:'Phép',color:'#70b6ff'},true:{label:'Chuẩn',color:'#ffffff'}};
+  function damageTypeOf(skill){return skill.damageType||['physical','magic','true'].find(type=>!!skill[type])||null;}
+  function damageAppearance(type,critical=false){return {color:critical?'#ffab45':DAMAGE_TYPES[type]?.color||DAMAGE_TYPES.physical.color,weight:critical?800:500};}
+
   const legacyKeys={hp:'health',ad:'strength',ap:'innerPower',resist:'magicResist'};
   const ability=(id,name,level,branch,options)=>({id,name,level,branch,cost:2,cd:2,type:'action',kind:'enemy',range:1.6,icon:'⚔',...normalizeDefinition(options)});
   const CLASSES={
@@ -10,7 +14,7 @@
       skills:[
         ability('fighter-strike','Đòn quyết đấu',1,'Đấu kiếm',{physical:{ad:1.2},cd:0,description:'Đòn vật lý mạnh, hiệu quả trong giao tranh một đối một.'}),
         ability('fighter-wind','Hồi sức',1,'Bền bỉ',{type:'bonus',kind:'self',range:0,cost:3,cd:4,icon:'✚',healHP:.18,healFlat:4,description:'Hồi 18% HP tối đa + 4 HP.'}),
-        ability('fighter-guard','Thế thủ',3,'Bền bỉ',{type:'bonus',kind:'self',range:0,cd:3,icon:'◇',guard:.25,description:'Giảm 25% sát thương nhận đến đầu lượt tiếp theo.'}),
+        ability('fighter-guard','Thế thủ',3,'Bền bỉ',{type:'bonus',kind:'self',range:0,cd:3,icon:'◇',guard:.25,description:'Giảm 25% sát thương Vật lý và Phép nhận đến đầu lượt tiếp theo.'}),
         ability('fighter-sweep','Quét kiếm',5,'Chiến trận',{kind:'self',range:0,radius:2,physical:{ad:.85},cost:3,cd:3,icon:'◉',description:'Gây sát thương vật lý cho địch trong 2 m quanh bạn.'}),
         ability('fighter-break','Phá giáp',7,'Đấu kiếm',{physical:{ad:1.1},cost:3,cd:3,status:{type:'shred',turns:2,power:.25},description:'Giảm 25% giáp vật lý của mục tiêu trong 2 lượt.'}),
         ability('fighter-duel','Huyết chiến',10,'Chiến trận',{physical:{ad:1.8},cost:5,cd:5,drain:.2,description:'Đòn tay đôi mạnh; hồi 20% sát thương HP thực gây, tối đa 20% HP của bạn.'})
@@ -20,12 +24,12 @@
       basic:{physical:{ad:.95}},branches:['Thánh chiến','Bảo hộ','Phán quyết'],passive:'Bảo hộ: khi còn khiên, giảm thêm 8% sát thương vật lý nhận vào.',
       mastery15:'Khiên thánh tạo thêm 20% khiên.',mastery20:'Lần khống chế đầu mỗi lượt gây thêm 25% AP sát thương phép.',
       skills:[
-        ability('paladin-smite','Trừng phạt',1,'Thánh chiến',{physical:{ad:.9},magic:{ap:.7},cd:1,status:{type:'slow',turns:2,power:.25},description:'Sát thương hỗn hợp, làm chậm di chuyển 25% trong 2 lượt.'}),
+        ability('paladin-smite','Trừng phạt',1,'Thánh chiến',{physical:{ad:1.2},cd:1,status:{type:'slow',turns:2,power:.25},description:'Sát thương vật lý, làm chậm di chuyển 25% trong 2 lượt.'}),
         ability('paladin-shield','Khiên thánh',1,'Bảo hộ',{type:'bonus',kind:'self',range:0,cost:3,cd:4,icon:'◇',shieldHP:.2,shieldAP:.5,description:'Tạo khiên bằng 20% HP tối đa + 50% AP đến đầu lượt sau.'}),
-        ability('paladin-bash','Khiên chấn',3,'Phán quyết',{physical:{ad:.8},magic:{ap:.6},cost:3,cd:4,status:{type:'stun',turns:1},description:'Làm choáng 1 lượt. Địch được kháng choáng ngắn hạn sau khi trúng.'}),
-        ability('paladin-chain','Xiềng thánh',5,'Phán quyết',{range:4,magic:{ap:.6},cost:3,cd:3,status:{type:'root',turns:1},icon:'⌘',description:'Bất động 1 lượt; địch vẫn được tấn công nếu đủ tầm.'}),
+        ability('paladin-bash','Khiên chấn',3,'Phán quyết',{physical:{ad:1.1},cost:3,cd:4,status:{type:'stun',turns:1},description:'Làm choáng 1 lượt. Địch được kháng choáng ngắn hạn sau khi trúng.'}),
+        ability('paladin-chain','Xiềng thánh',5,'Phán quyết',{range:4,magic:{ap:1.5},cost:3,cd:3,status:{type:'root',turns:1},icon:'⌘',description:'Bất động 1 lượt; địch vẫn được tấn công nếu đủ tầm.'}),
         ability('paladin-aura','Hào quang ràng buộc',7,'Bảo hộ',{type:'bonus',kind:'self',range:0,cost:4,cd:5,aura:{radius:2.5,type:'slow',turns:2,power:.4},icon:'◌',description:'Làm chậm di chuyển 40% địch trong 2,5 m, kéo dài 2 lượt.'}),
-        ability('paladin-verdict','Phán quyết',10,'Thánh chiến',{physical:{ad:1.2},magic:{ap:1.2},cost:5,cd:5,status:{type:'stun',turns:1},description:'Đòn hỗn hợp mạnh và choáng 1 lượt; tuân theo kháng choáng.'})
+        ability('paladin-verdict','Phán quyết',10,'Thánh chiến',{magic:{ap:3.6},cost:5,cd:5,status:{type:'stun',turns:1},description:'Đòn phép mạnh và choáng 1 lượt; tuân theo kháng choáng.'})
       ]},
     Rogue:{icon:'◈',color:'#aa9bba',role:'Cơ động và kết liễu',summary:'Áp sát nhanh, khai thác sơ hở và kết liễu mục tiêu yếu máu.',weakness:'Ít HP và kháng; mất ưu thế khi không tạo được sơ hở.',
       base:{hp:94,ad:25,ap:0,armor:8,resist:8},growth:{hp:8.5,ad:3,ap:0,armor:1,resist:1},move:6,range:1.5,crit:15,
@@ -51,17 +55,17 @@
         ability('ranger-pierce','Xuyên giáp',7,'Thiện xạ',{range:10,physical:{ad:1.1},ignoreArmor:.4,cost:3,cd:3,icon:'➶',description:'Bỏ qua 40% giáp vật lý của mục tiêu.'}),
         ability('ranger-rain','Mưa tên',10,'Thiện xạ',{kind:'area',range:10,radius:2.5,physical:{ad:.95},cost:5,cd:5,status:{type:'slow',turns:2,power:.3},icon:'✣',description:'Mưa tên trong bán kính 2,5 m; làm chậm 30% trong 2 lượt.'})
       ]},
-    Warlock:{icon:'☽',color:'#ac82a8',role:'Pháp sư duy trì giao tranh',summary:'Đánh hỗn hợp tầm gần và trung, nguyền rủa và hút máu để trụ lại.',weakness:'Tầm ngắn hơn Wizard; phải chịu rủi ro khi đổi HP lấy giáp hoặc mana.',
+    Warlock:{icon:'☽',color:'#ac82a8',role:'Pháp sư duy trì giao tranh',summary:'Có kỹ năng vật lý và phép ở tầm gần–trung, nguyền rủa và hút máu để trụ lại.',weakness:'Tầm ngắn hơn Wizard; phải chịu rủi ro khi đổi HP lấy giáp hoặc mana.',
       base:{hp:110,ad:12,ap:17,armor:11,resist:14},growth:{hp:10,ad:1.4,ap:2.1,armor:1.2,resist:1.5},move:5,range:6,crit:5,
-      basic:{physical:{ad:.55},magic:{ap:.65}},branches:['Huyết ước','Nguyền rủa','Hư không'],passive:'Hấp huyết: hồi 10% sát thương HP thực gây, tối đa 8% HP tối đa mỗi lượt của bạn; không tính sát thương vào khiên hay phần dư khi kết liễu.',
+      basic:{magic:{ap:1.05}},branches:['Huyết ước','Nguyền rủa','Hư không'],passive:'Hấp huyết: hồi 10% sát thương HP thực gây, tối đa 8% HP tối đa mỗi lượt của bạn; không tính sát thương vào khiên hay phần dư khi kết liễu.',
       mastery15:'Hấp huyết tăng từ 10% lên 14%.',mastery20:'Giới hạn Hấp huyết tăng từ 8% lên 10% HP mỗi lượt.',
       skills:[
-        ability('warlock-drain','Hút sinh lực',1,'Huyết ước',{range:6,physical:{ad:.4},magic:{ap:.85},drain:.45,cd:1,icon:'☽',description:'Gây sát thương hỗn hợp; hồi 45% sát thương HP thực gây, tối đa 20% HP mỗi lần dùng.'}),
+        ability('warlock-drain','Hút sinh lực',1,'Huyết ước',{range:6,magic:{ap:1.15},drain:.45,cd:1,icon:'☽',description:'Gây sát thương phép; hồi 45% sát thương HP thực gây, tối đa 20% HP mỗi lần dùng.'}),
         ability('warlock-armor','Huyết giáp',1,'Huyết ước',{type:'bonus',kind:'self',range:0,cost:3,cd:4,hpCost:.06,shieldHP:.3,icon:'◇',description:'Đổi 6% HP tối đa lấy khiên bằng 30% HP tối đa. Không thể tự hạ mình.'}),
         ability('warlock-convert','Chuyển hóa',3,'Huyết ước',{type:'bonus',kind:'self',range:0,cost:0,cd:4,hpCost:.08,manaGain:2,icon:'↻',description:'Đổi 8% HP tối đa lấy 2 mana. Không thể tự hạ mình.'}),
-        ability('warlock-curse','Bùng nổ nguyền',5,'Nguyền rủa',{kind:'area',range:6,radius:2,physical:{ad:.35},magic:{ap:.65},cost:4,cd:3,status:{type:'curse',turns:2,magic:{ap:.2}},icon:'◉',description:'Sát thương hỗn hợp theo vùng và lời nguyền gây sát thương phép cuối lượt trong 2 lượt.'}),
-        ability('warlock-chain','Xiềng linh hồn',7,'Hư không',{range:5,physical:{ad:.5},magic:{ap:.5},cost:3,cd:4,status:{type:'root',turns:1},icon:'⌘',description:'Đòn hỗn hợp, bất động mục tiêu 1 lượt.'}),
-        ability('warlock-harvest','Thu hoạch',10,'Hư không',{kind:'area',range:5,radius:2,physical:{ad:.5},magic:{ap:1},drain:.35,cost:5,cd:5,icon:'☽',description:'Hút sinh lực theo vùng; hồi 35% sát thương HP thực gây, tối đa 20% HP mỗi lần dùng.'})
+        ability('warlock-curse','Bùng nổ nguyền',5,'Nguyền rủa',{kind:'area',range:6,radius:2,magic:{ap:.9},cost:4,cd:3,status:{type:'curse',turns:2,magic:{ap:.2}},icon:'◉',description:'Sát thương phép theo vùng và lời nguyền gây sát thương phép ở đầu lượt người tạo trong 2 lượt.'}),
+        ability('warlock-chain','Xiềng linh hồn',7,'Hư không',{range:5,physical:{ad:1.2},cost:3,cd:4,status:{type:'root',turns:1},icon:'⌘',description:'Đòn vật lý, bất động mục tiêu 1 lượt.'}),
+        ability('warlock-harvest','Thu hoạch',10,'Hư không',{kind:'area',range:5,radius:2,magic:{ap:1.35},drain:.35,cost:5,cd:5,icon:'☽',description:'Hút sinh lực theo vùng; hồi 35% sát thương HP thực gây, tối đa 20% HP mỗi lần dùng.'})
       ]},
     Wizard:{icon:'✧',color:'#7da8bb',role:'Pháp sư tầm xa',summary:'Phép đơn mục tiêu, AOE mạnh và tương tác lửa–băng ở cự ly xa.',weakness:'HP và giáp vật lý thấp; kỹ năng AOE tốn mana và có hồi chiêu.',
       base:{hp:86,ad:0,ap:26,armor:6,resist:13},growth:{hp:8,ad:0,ap:3.1,armor:.8,resist:1.5},move:5,range:10,crit:5,
@@ -119,7 +123,7 @@
   function wording(text=''){return text.replace(/\bAD\b/g,'Sức mạnh').replace(/\bAP\b/g,'Nội lực').replace(/HP/g,'Máu').replace(/mana/gi,'năng lượng');}
   function scaleFormula(formula,factor){if(typeof formula==='number')return formula*factor;return Object.fromEntries(Object.entries(formula).map(([key,value])=>[legacyKeys[key]||key,value*factor]));}
   function rangedFormula(formula){if(!formula)return undefined;if(formula.min!==undefined&&formula.max!==undefined)return {min:typeof formula.min==='number'?formula.min:scaleFormula(formula.min,1),max:typeof formula.max==='number'?formula.max:scaleFormula(formula.max,1)};return {min:scaleFormula(formula,.9),max:scaleFormula(formula,1.1)};}
-  function normalizeDefinition(definition){const result={...definition};if(result.physical)result.physical=rangedFormula(result.physical);if(result.magic)result.magic=rangedFormula(result.magic);if(result.status)result.status=normalizeDefinition(result.status);if(result.trapStatus)result.trapStatus=normalizeDefinition(result.trapStatus);result.description=wording(result.description);return result;}
+  function normalizeDefinition(definition){const result={...definition};if(result.physical)result.physical=rangedFormula(result.physical);if(result.magic)result.magic=rangedFormula(result.magic);if(result.true)result.true=rangedFormula(result.true);if(result.physical||result.magic||result.true)result.damageType=damageTypeOf(result);if(result.status)result.status=normalizeDefinition(result.status);if(result.trapStatus)result.trapStatus=normalizeDefinition(result.trapStatus);result.description=wording(result.description);return result;}
   const clampLevel=level=>Math.max(1,Math.min(20,Math.floor(Number(level)||1)));
   const round2=value=>Math.round(value*100)/100;
   function statsFor(id,level=1){
@@ -132,17 +136,18 @@
     return {...stats,level,range:cls.range,hp:stats.health,ad:stats.strength,ap:stats.innerPower,resist:stats.magicResist,move:stats.speed,crit:stats.critChance,maxMana:stats.energy,manaRegen:stats.internalEnergy};
   }
   function coefficient(formula,stats){if(!formula)return 0;if(typeof formula==='number')return formula;return Math.max(0,(formula.base||0)+(formula.strength||formula.ad||0)*(stats.strength??stats.ad??1)+(formula.innerPower||formula.ap||0)*(stats.innerPower??stats.ap??1)+(formula.health||formula.hp||0)*(stats.maxhp||stats.health||stats.hp));}
-  function damageRange(skill,stats){const one=(formula,edge)=>coefficient(formula?.[edge]??formula,stats);return {min:{physical:one(skill.physical,'min'),magic:one(skill.magic,'min')},max:{physical:one(skill.physical,'max'),magic:one(skill.magic,'max')}};}
-  function rawDamage(skill,stats){const range=damageRange(skill,stats);return {physical:(range.min.physical+range.max.physical)/2,magic:(range.min.magic+range.max.magic)/2};}
+  function damageRange(skill,stats){const one=(formula,edge)=>coefficient(formula?.[edge]??formula,stats);return Object.fromEntries(['min','max'].map(edge=>[edge,Object.fromEntries(Object.keys(DAMAGE_TYPES).map(type=>[type,one(skill[type],edge)]))]));}
+  function rawDamage(skill,stats){const range=damageRange(skill,stats);return Object.fromEntries(Object.keys(DAMAGE_TYPES).map(type=>[type,(range.min[type]+range.max[type])/2]));}
   function mitigate(parts,target,ignoreArmor=0){
     const armor=Math.max(0,(target.armor||0)*(1-Math.max(target.statuses?.shred?.power||0,target.statuses?.armorBreak?.power||0))*(1-ignoreArmor));
     const resist=Math.max(0,(target.magicResist??target.resist??0)*(1-(target.statuses?.resistBreak?.power||0)));
-    const physical=parts.physical*(target.classId==='Paladin'&&target.shield>0?.92:1);
+    const physical=(parts.physical||0)*(target.classId==='Paladin'&&target.shield>0?.92:1);
     const reduction=1-Math.max(0,Math.min(100,target.damageReduction||0))/100;
-    return (physical*100/(100+armor)+parts.magic*100/(100+resist))*reduction*(1-Math.max(0,Math.min(.95,target.guard||0)));
+    const ordinary=(physical*100/(100+armor)+(parts.magic||0)*100/(100+resist))*(1-Math.max(0,Math.min(.95,target.guard||0)));
+    return (ordinary+(parts.true||0))*reduction;
   }
   function finalDamageRange(range,target,ignoreArmor=0,criticalMultiplier=1){
-    const resolve=parts=>{if(parts.physical+parts.magic<=0)return 0;return Math.max(1,Math.floor(mitigate({physical:parts.physical*criticalMultiplier,magic:parts.magic*criticalMultiplier},target,ignoreArmor)));};
+    const resolve=parts=>{if(!Object.keys(DAMAGE_TYPES).some(type=>(parts[type]||0)>0))return 0;return Math.max(1,Math.floor(mitigate(Object.fromEntries(Object.keys(DAMAGE_TYPES).map(type=>[type,(parts[type]||0)*criticalMultiplier])),target,ignoreArmor)));};
     return {min:resolve(range.min),max:resolve(range.max)};
   }
   function rollInt(min,max,random=Math.random){min=Math.floor(min);max=Math.max(min,Math.floor(max));return min+Math.floor(Math.max(0,Math.min(.999999999999,random()))*(max-min+1));}
@@ -174,9 +179,10 @@
     const target=skill.kind==='trap'?'Bẫy':skill.radius?'AoE':skill.kind==='self'||skill.kind==='buff'?'Buff':'Chọn mục tiêu';
     const range=skill.kind==='buff'?`S/${skill.range} m`:skill.kind==='self'?`S${skill.radius?`/R: ${skill.radius} m`:''}`:`${skill.range} m${skill.radius?`/R: ${skill.radius} m`:''}`;
     const raw=damageRange(skill,stats);let effect=skill.description||'';
-    if(raw.max.physical+raw.max.magic>0){const label=(a,b)=>`${Math.max(1,Math.floor(a))}–${Math.max(1,Math.floor(b))}`;effect=raw.max.physical&&raw.max.magic?`Gây ${label(raw.min.physical+raw.min.magic,raw.max.physical+raw.max.magic)} sát thương hỗn hợp khi trúng.`:`Gây ${label(raw.min.physical||raw.min.magic,raw.max.physical||raw.max.magic)} sát thương ${raw.max.physical?'vật lý':'phép'} khi trúng.`;}
+    const type=damageTypeOf(skill);if(type){const label=DAMAGE_TYPES[type].label.toLowerCase();effect=`Gây ${Math.max(1,Math.floor(raw.min[type]))}–${Math.max(1,Math.floor(raw.max[type]))} sát thương ${label} khi trúng.`;}
+    if(skill.shieldHP){const shield=Math.max(1,Math.floor(((stats.maxhp||stats.health||stats.hp)*skill.shieldHP+(stats.innerPower||stats.ap||0)*(skill.shieldAP||0))*(skill.shieldMultiplier||1)));effect=`Tạo ${shield} khiên hấp thụ sát thương đến đầu lượt tiếp theo của người thi triển.`;}
     if(skill.healing||skill.healHP){const heal=healingRange(skill,stats);const regen=skill.regen?healingRange(skill.regen,stats):null;effect=`Hồi ${heal.min}–${heal.max} Máu.${regen?` Hồi thêm ${regen.min}–${regen.max} Máu ở đầu ${skill.regen.turns} lượt kế tiếp của người thi triển.`:''}`;}
-    const timed=skill.status?` ${STATUS_LABELS[skill.status.type]||skill.status.type}: ${skill.status.turns} lượt của người tạo.`:'';return `${skill.name} — Kỹ năng Chủ động — ${target} — ${range}: ${effect}${skill.description&&effect!==skill.description?` ${skill.description}`:''}${timed}`;
+    const timed=skill.status?` ${STATUS_LABELS[skill.status.type]||skill.status.type}: ${skill.status.turns} lượt của người tạo.`:'';return `${skill.name} — Kỹ năng Chủ động — ${target} — ${range}: ${effect}${skill.description&&effect!==skill.description&&!skill.shieldHP?` ${skill.description}`:''}${skill.shieldHP&&skill.hpCost?` Đổi ${skill.hpCost*100}% Máu tối đa; không thể tự hạ mình.`:''}${timed}`;
   }
-  root.RemnantRules={CLASSES,STAT_SCHEMA,statsFor,coefficient,rawDamage,damageRange,mitigate,finalDamageRange,rollInt,hitChance,healingRange,targetAllowed,createTimedEffect,advanceSourceTurn,turnOrder,skillInfo,skillList,defaultLoadout,xpRequired,clampLevel,STATUS_LABELS,round2};
+  root.RemnantRules={DAMAGE_TYPES,damageTypeOf,damageAppearance,CLASSES,STAT_SCHEMA,statsFor,coefficient,rawDamage,damageRange,mitigate,finalDamageRange,rollInt,hitChance,healingRange,targetAllowed,createTimedEffect,advanceSourceTurn,turnOrder,skillInfo,skillList,defaultLoadout,xpRequired,clampLevel,STATUS_LABELS,round2};
 })(globalThis);

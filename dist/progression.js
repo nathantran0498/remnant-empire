@@ -104,17 +104,40 @@
     return {...stats,hp:stats.health,ad:stats.strength,ap:stats.innerPower,resist:stats.magicResist,move:stats.speed,crit:stats.critChance,maxMana:stats.energy,manaRegen:stats.internalEnergy};
   }
   function scaleObject(value,factor){if(typeof value==='number')return value*factor;return Object.fromEntries(Object.entries(value).map(([key,part])=>[key,scaleObject(part,factor)]));}
+  function passiveDescription(profile,node,rank){
+    const n=value=>Number(value.toFixed(2));
+    if(node.bonus)return Object.entries(node.bonus).map(([key,value])=>`+${n(value*(1+.2*(rank-1)))} ${labels[key]}`).join(' · ')+'. Cộng vĩnh viễn khi đã học.';
+    const tier=node.id.endsWith('mastery15')?15:20;
+    const descriptions=tier===15?{
+      Fighter:`Đấu tay đôi tăng tổng sát thương vật lý thêm ${n(12+.8*rank)}% khi chỉ có một địch trong 2 m.`,
+      Paladin:`Khiên thánh tạo thêm ${4*rank}% lượng khiên.`,
+      Rogue:`Khai thác sơ hở tăng sát thương vật lý thêm tổng ${25+2*rank}%, một đòn đơn mục tiêu mỗi lượt.`,
+      Ranger:`Cự ly tối ưu tăng 10% sát thương vật lý từ khoảng cách ${n(5-.2*rank)} m trở lên.`,
+      Warlock:`Hấp huyết hồi ${n(10+.8*rank)}% Máu thực gây. Giới hạn hồi mỗi lượt do Di sản quyết định.`,
+      Wizard:`Phép băng tiêu thụ Thiêu Đốt để gây thêm sát thương phép bằng ${25+4*rank}% Nội lực.`
+    }:{
+      Fighter:`Hồi phục giảm hồi chiêu từ 4 xuống 3 lượt và tăng thêm ${4*(rank-1)}% lượng hồi máu.`,
+      Paladin:`Lần khống chế đầu mỗi lượt gây thêm một lần sát thương phép bằng ${5*rank}% Nội lực.`,
+      Rogue:`Sát thương chí mạng cơ bản đạt tổng ${125+5*rank}% trước các bonus trang bị.`,
+      Ranger:`Bẫy tăng thêm ${5*rank}% sát thương trực tiếp.`,
+      Warlock:`Hấp huyết được hồi tối đa ${n(8+.4*rank)}% Máu tối đa mỗi lượt của bạn.`,
+      Wizard:`Kỹ năng AOE giảm 1 Năng lượng, tối thiểu 1; sát thương AOE tăng thêm ${3*(rank-1)}%.`
+    };
+    return descriptions[profile.classId];
+  }
   function abilityFor(profile,id,previewRank){
     const node=nodesFor(profile.classId).find(n=>n.id===id);if(!node||node.activation!=='active')return null;
     const skill={...node},rank=Math.max(1,previewRank??rankOf(profile,id)),factor=1+.12*(rank-1);
-    for(const key of ['physical','magic','healing'])if(skill[key])skill[key]=scaleObject(skill[key],factor);
+    for(const key of ['physical','magic','true','healing'])if(skill[key])skill[key]=scaleObject(skill[key],factor);
     if(skill.regen)skill.regen={...skill.regen,healing:scaleObject(skill.regen.healing,factor)};
     for(const key of ['shieldHP','shieldAP','healHP','healFlat','executeAD'])if(skill[key])skill[key]*=factor;
+    if(skill.executeAD)skill.description=`Thêm ${R.round2(skill.executeAD*100)}% Sức mạnh nếu mục tiêu còn không quá ${skill.executeThreshold*100}% Máu. Không giết tức thì.`;
     if(skill.extraMove){skill.extraMove+=.5*(rank-1);skill.description=`Thêm ${skill.extraMove} m di chuyển trong lượt hiện tại.`;}
-    if(skill.guard){skill.guard+=.025*(rank-1);skill.description=`Giảm ${R.round2(skill.guard*100)}% sát thương nhận đến đầu lượt tiếp theo của người dùng.`;}
+    if(skill.guard){skill.guard+=.025*(rank-1);skill.description=`Giảm ${R.round2(skill.guard*100)}% sát thương Vật lý và Phép nhận đến đầu lượt tiếp theo của người dùng.`;}
     if(skill.manaGain){skill.manaGain+=.5*(rank-1);skill.description=`Đổi ${skill.hpCost*100}% Máu tối đa lấy ${skill.manaGain} Năng lượng. Không thể tự hạ mình.`;}
     if(skill.ambush){skill.ambushDamage=.05*(rank-1);skill.description=`Đòn đơn mục tiêu kế tiếp trong lượt được xem là đánh vào sơ hở.${rank>1?` Đòn đó tăng thêm ${R.round2(skill.ambushDamage*100)}% sát thương vật lý.`:''}`;}
     if(skill.aura){skill.aura={...skill.aura,power:skill.aura.power+.025*(rank-1)};skill.description=`Làm chậm ${R.round2(skill.aura.power*100)}% địch trong ${skill.aura.radius} m, trong ${skill.aura.turns} lượt của người thi triển.`;}
+    if(skill.shieldHP)skill.shieldMultiplier=profile.classId==='Paladin'?1+.04*masteryRank(profile,15):1;
     if(skill.status&&(skill.status.physical||skill.status.magic)){skill.status={...skill.status};for(const key of ['physical','magic'])if(skill.status[key])skill.status[key]=scaleObject(skill.status[key],factor);}
     if(skill.trapStatus&&(skill.trapStatus.physical||skill.trapStatus.magic)){skill.trapStatus={...skill.trapStatus};for(const key of ['physical','magic'])if(skill.trapStatus[key])skill.trapStatus[key]=scaleObject(skill.trapStatus[key],factor);}
     if(profile.classId==='Fighter'&&id==='fighter-wind'&&masteryRank(profile,20)){skill.cd--;const extra=1+.04*(masteryRank(profile,20)-1);skill.healing=scaleObject(skill.healing,extra);skill.regen={...skill.regen,healing:scaleObject(skill.regen.healing,extra)};}
@@ -126,5 +149,19 @@
   const affixText=affix=>`+${affix.value}% ${labels[affix.stat]}`;
   function specialText(special){const effect=CORE_EFFECTS[special.effect];return `${special.chance}% ${effect.trigger==='receivedHit'?'khi bị đánh trúng':'khi đánh trúng'}: ${effect.description}`;}
   function coreStatus(effectId,source,options={}){const effect=CORE_EFFECTS[effectId];if(!effect?.status)return null;return R.createTimedEffect(source,{...effect,type:effect.status,coreEffect:effectId,...options});}
-  root.RemnantProgression={RARITIES,SLOTS,RATE_KEYS,labels,AFFIX_POOL,CORE_EFFECTS,createItem,inventoryFor,compatible,inventoryInSlot,equippedItems,nodesFor,rankOf,masteryRank,spentPoints,skillPoints,learnReason,learn,normalizeProgress,sumStats,characterStats,abilityFor,learnedSkills,formatStat,affixText,specialText,coreStatus,training};
+  function effectDetails(type,effect,unit){
+    const percent=value=>`${R.round2((value||0)*100)}%`;
+    const descriptions={
+      slow:`Giảm ${percent(effect.power)} quãng đường di chuyển mỗi lượt.`,root:'Không thể di chuyển; vẫn được đánh thường và thi triển kỹ năng nếu đủ tầm.',stun:'Không thể di chuyển hoặc dùng Action và Bonus Action.',
+      exposed:'Bị đánh dấu sơ hở; Rogue có thể tăng sát thương vật lý cho một đòn đơn mục tiêu mỗi lượt.',shred:`Giảm ${percent(effect.power)} Giáp.`,
+      shield:`Còn ${Math.max(0,Math.floor(unit.shield||0))} khiên hấp thụ sát thương trước Máu.`,guard:`Giảm thêm ${percent(unit.guard||effect.power)} sát thương Vật lý và Phép nhận vào; không giảm sát thương Chuẩn.`,
+      ambush:`Đòn đơn mục tiêu kế tiếp được xem là đánh vào sơ hở${effect.damageBonus?` và tăng thêm ${percent(effect.damageBonus)} sát thương vật lý`:''}.`,
+      resolve:'Miễn nhiễm Choáng trong thời gian hiệu lực.',regen:`Hồi ${effect.healing?.min||0}–${effect.healing?.max||0} Máu ở đầu lượt của người thi triển.`
+    };
+    let description=descriptions[type];
+    if(effect.coreEffect)description=CORE_EFFECTS[effect.coreEffect].description.replace(/ trong 1 lượt của người gây hiệu ứng/g,'');
+    if(type==='curse'&&effect.range){const range=R.finalDamageRange(effect.range,unit);description=`Nhận ${range.min}–${range.max} sát thương Phép ở đầu lượt của người gây hiệu ứng.`;}
+    return {name:R.STATUS_LABELS[type]||type,description:description||'Hiệu ứng đang có hiệu lực.',turns:Math.max(0,effect.turns),source:effect.sourceName||effect.sourceId||'Không rõ'};
+  }
+  root.RemnantProgression={effectDetails,passiveDescription,RARITIES,SLOTS,RATE_KEYS,labels,AFFIX_POOL,CORE_EFFECTS,createItem,inventoryFor,compatible,inventoryInSlot,equippedItems,nodesFor,rankOf,masteryRank,spentPoints,skillPoints,learnReason,learn,normalizeProgress,sumStats,characterStats,abilityFor,learnedSkills,formatStat,affixText,specialText,coreStatus,training};
 })(globalThis);

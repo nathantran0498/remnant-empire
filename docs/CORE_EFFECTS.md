@@ -31,7 +31,7 @@ Dòng đặc biệt có xác suất 2–5% mỗi lần đủ điều kiện và 
 - Câm Lặng chặn kỹ năng chủ động, vẫn cho phép đánh thường, di chuyển và dùng vật phẩm.
 - Bệnh Tật chặn chữa trực tiếp, hồi phục định kỳ, hút máu class và hút máu toàn phần.
 - Phản Chấn dựa trên Máu thực mất, tách lại vật lý/phép của đòn vừa nhận; sát thương phản lại chịu phòng thủ của người tấn công. Không phản tiếp, không kích hoạt dòng đánh trúng hoặc hút máu, tránh vòng lặp.
-- Thiêu Đốt chưa được chỉ định loại sát thương trong yêu cầu; bản thử dùng sát thương bỏ qua Giáp/Kháng phép, vẫn chịu Giảm thương và khiên. Có thể điều chỉnh tập trung tại registry/engine.
+- Thiêu Đốt gây sát thương Chuẩn: chỉ chịu Giảm thương, bỏ qua Giáp, Kháng phép, Thế thủ và Bảo hộ; khiên vẫn có thể hấp thụ sát thương trước Máu.
 - Hồi Năng Lượng tính đúng 10% phần đang thiếu, có thể hồi số lẻ; không vượt tối đa.
 - Đòn né không kích hoạt dòng đánh trúng. Mỗi món tự kiểm tra xác suất, mỗi mục tiêu AOE kiểm tra riêng. DOT và phản sát thương không kích hoạt thêm dòng đánh trúng.
 - Các lần sát thương được làm tròn xuống, tối thiểu 1 nếu gây sát thương; không hiển thị sát thương 0.
