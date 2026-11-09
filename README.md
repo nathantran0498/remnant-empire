@@ -20,14 +20,14 @@ Mở http://localhost:5173. Trên Windows có thể thay `python3` bằng `py`.
 
 ## Điều khiển
 
-- Bấm Kael, chọn **Di chuyển**, bấm vị trí trống và xác nhận. Đường đi tự vòng qua chướng ngại; tổng quãng đường tối đa 5 m mỗi lượt.
-- Chọn kỹ năng rồi chọn địch, hoặc chọn địch trước để xem thông tin.
-- **Thiên thạch** cho phép chọn tâm và xem trước vùng ảnh hưởng bán kính 2,5 m.
-- **Khiên phù văn** và **Bình hồi máu** sử dụng Bonus Action.
+- Bấm Kael, chọn **Di chuyển**, bấm vị trí trống để chọn, bấm lại điểm đó để mở menu ngay tại điểm đến, rồi chọn **✓ Xác nhận**. Đường đi tự vòng qua chướng ngại; tổng quãng đường tối đa 5 m mỗi lượt.
+- Chọn kỹ năng, bấm vào địch hoặc bảng tên để chọn; bấm lại mục tiêu để mở menu **✓ Xác nhận / ✕ Hủy** trên đầu mục tiêu. Cũng có thể chọn địch trước rồi chọn kỹ năng.
+- **Thiên thạch** cho phép bấm đặt tâm và xem trước vùng ảnh hưởng bán kính 2,5 m; bấm lại tâm hoặc địch đang chọn để mở menu xác nhận.
+- **Khiên phù văn** và **Bình hồi máu** mở menu xác nhận trên Kael ngay khi chọn. Hình tròn xanh lá trên nút kỹ năng là Action; hình thoi cam là Bonus Action. Biểu tượng rỗng trong thanh tài nguyên thể hiện hành động đã dùng.
 - **Kết thúc lượt** để từng địch suy nghĩ, di chuyển và tấn công.
 - Dùng nút **Tốc độ ×2**, **Chơi lại** hoặc **Hướng dẫn** khi cần.
 
-Phím tắt: **1–6** chọn hành động, **M** di chuyển, **Enter** xác nhận, **Esc** hủy. **Space** kết thúc lượt khi không có nút đang được lấy nét.
+Phím tắt: **1–6** chọn hành động, **M** di chuyển, **Enter** mở menu xác nhận (bấm tiếp để thi triển), **Esc** hủy. **Space** kết thúc lượt khi không có nút đang được lấy nét.
 
 ## Cấu trúc
 

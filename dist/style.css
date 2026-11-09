@@ -9,3 +9,64 @@
 }
 @media(max-width:950px){.combat-column{display:flex;flex-direction:column}.command-panel{order:-1;margin:0 0 12px}.map-hint{max-width:70%}.context-bar{position:sticky;bottom:0;z-index:5;box-shadow:0 -5px 20px #0c1c1770}}
 @media(max-height:700px) and (min-width:951px){main{min-height:530px}.topbar{height:52px}main{height:calc(100dvh - 52px);padding-top:10px}.page-title{margin-bottom:8px}.eyebrow{font-size:7px}h1{font-size:26px}.initiative{flex-basis:46px;height:46px}.command-panel{padding:7px 10px}.skill{min-height:73px}.player-identity>strong span{display:none}}
+
+/* Bright control surfaces with dark labels; map hit areas stay transparent. */
+button:not(.unit-button){background:#e9dfc7;color:#243124;border:1px solid #b8a781;opacity:1}
+button:not(.unit-button):hover:not(:disabled){background:#fff3d5;color:#172719;border-color:#d6b568}
+button:not(.unit-button):disabled{background:#d4d6c8;color:#56604f;border-color:#9ba38d;opacity:1}
+.topbar nav button{align-self:center;height:auto;padding:9px 13px;border-radius:4px}
+.topbar nav button span{border-color:#8e987c;color:#34402c}
+.hero-menu{background:#f1e8d3;border-color:#bca77d;z-index:30;padding:7px}
+.hero-menu button{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;border-radius:4px}
+.hero-menu button:last-child{margin-bottom:0}
+.hero-menu button:hover{background:#fff3d5;color:#172719}
+.skills .skill{background:#e9dfc7;color:#243124;border-color:#b8a781;opacity:1}
+.skills .skill:hover:not(:disabled){background:#fff2cd;color:#172719;border-color:#c59c42}
+.skills .skill.selected{background:#f5dda0;color:#213019;border:2px solid #b78b35;box-shadow:inset 0 -2px #a67b24;padding-top:7px}
+.skills .skill:disabled{background:#cfd3c4;color:#525e4d;opacity:1;border-color:#96a087}
+.skills .skill .skill-icon{color:#594a2b}
+.skills .skill[data-id=fire] .skill-icon,.skills .skill[data-id=meteor] .skill-icon{color:#8e3f20}
+.skills .skill[data-id=shield] .skill-icon{color:#245850}
+.skills .skill[data-id=potion] .skill-icon{color:#385b28}
+.skills .skill .key,.skills .skill small{color:#4b5744;font-weight:500}
+.skills .skill strong{font-size:10px;font-weight:600}
+.skills .skill small{font-size:9px;line-height:1.4}
+.skill-resource{position:absolute;right:7px;top:7px;display:flex}
+.resource-icon{display:inline-block;width:12px;height:12px;flex:0 0 12px;vertical-align:middle;box-sizing:border-box}
+.action-circle{background:#2ca14b;border:1.5px solid #176d30;border-radius:50%}
+.bonus-diamond{background:#ed9532;border:1.5px solid #98530a;border-radius:1px;transform:rotate(45deg);width:10px;height:10px;flex-basis:10px;margin:1px}
+.resource-icon.is-spent{background:transparent;border-color:#9ba78c;border-style:dashed}
+.action-resources .resource-icon{display:inline-block;gap:0}
+.action-resources{color:#d1dcc2;font-size:10px}
+.action-resources .spent{color:#b5bfa9}
+.close{width:32px;height:32px;display:grid;place-items:center;border-radius:5px;line-height:1}
+button kbd{color:#3a462f;border-color:#919b7c}
+.end-turn small{color:#3e492e}
+/* The active rule must preserve this transform: moving it on pointerdown loses clicks. */
+.unit-button{background:transparent;border:2px solid transparent;border-radius:9px;transform:translate(-50%,-100%);transition:background .12s,border-color .12s;touch-action:manipulation}
+.unit-button:not(:disabled):active{transform:translate(-50%,-100%)}
+.unit-button:hover,.unit-button:focus-visible{background:#f7e7af1f;border-color:#f4e2a39c;outline:none}
+.unit-button.is-selected{background:#f5dda026;border-color:#ffe099;box-shadow:0 0 0 2px #18352290}
+.unit-name{position:absolute;left:50%;top:0;transform:translateX(-50%);display:block;width:max-content;max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#eadfc8;color:#283323;border:1px solid #bca27a;border-radius:4px;padding:4px 7px;font:600 10px/1.25 'Be Vietnam Pro',sans-serif;box-shadow:0 2px 7px #10241a66;pointer-events:auto}
+.unit-button.is-hero .unit-name{background:#d5e8c8;border-color:#88aa70}
+.unit-button.is-selected .unit-name{background:#ffe5a6;border-color:#b78427;color:#26301c}
+.unit-button.is-selected .unit-name::before{content:'⌖ ';font-weight:700}
+.action-popover{position:absolute;z-index:25;width:224px;max-width:calc(100% - 16px);transform:translateX(-50%);padding:10px;background:#f3ebd8;color:#263222;border:1px solid #b49b67;border-radius:7px;box-shadow:0 8px 24px #091e16a8;pointer-events:auto}
+.action-popover::after{content:'';position:absolute;left:var(--arrow-x,50%);bottom:-7px;width:12px;height:12px;background:#f3ebd8;border-right:1px solid #b49b67;border-bottom:1px solid #b49b67;transform:translateX(-50%) rotate(45deg);pointer-events:none}
+.action-popover[data-placement=below]::after{top:-7px;bottom:auto;transform:translateX(-50%) rotate(225deg)}
+.popover-heading{display:flex;justify-content:space-between;align-items:center;gap:9px}
+.popover-heading strong{font-size:12px}
+#popover-resource{display:flex;padding:2px}
+#popover-target{font-size:10px;margin-top:5px;color:#47523c}
+#popover-detail{font-size:10px;line-height:1.5;margin-top:4px;color:#47523c}
+.action-popover.invalid #popover-detail{color:#8e341d}
+.popover-buttons{display:flex;gap:7px;margin-top:9px}
+.action-popover #confirm,.action-popover #cancel{display:flex;align-items:center;justify-content:center;gap:5px;padding:8px 10px;border-radius:4px;font-size:11px;font-weight:600;min-height:36px}
+.action-popover #confirm{flex:1;background:#cfe1b7;color:#1d3d1c;border-color:#85a866}
+.action-popover #confirm:hover:not(:disabled){background:#e0f0c7}
+.action-popover #confirm:disabled{background:#d3d3c5;color:#606753;border-color:#a8ad97}
+.action-popover #cancel{background:#f0d8c5;color:#66351f;border-color:#c69c7e}
+.action-popover #cancel:hover{background:#ffe7d4}
+.popover-buttons button span{font-size:17px;line-height:1}
+@media(min-width:951px){.action-resources{font-size:8px}.skills .skill strong{font-size:9px}.skills .skill small{font-size:8px}}
+@media(max-width:600px){.skills .skill strong{font-size:8px;white-space:normal;line-height:1.4}.skills .skill small{font-size:8px}.skill-resource{right:4px;top:5px}.resource-icon{width:11px;height:11px;flex-basis:11px}.bonus-diamond{width:9px;height:9px;flex-basis:9px}.topbar nav button{padding:7px 8px;font-size:9px}.action-popover{width:210px}.unit-name{font-size:9px;max-width:125px;padding:3px 5px}}
