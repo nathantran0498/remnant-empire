@@ -2,12 +2,12 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 const sandbox={};runInNewContext(readFileSync(new URL('../dist/classes.js',import.meta.url),'utf8'),sandbox);
 const {CLASSES,STAT_SCHEMA,statsFor,skillList,skillInfo,damageRange,finalDamageRange}=sandbox.RemnantRules;
-const lines=['# Remnant of the Empire — Luật chỉ số, kỹ năng và hiệu ứng v0.5','',
+const lines=['# Remnant of the Empire — Luật chỉ số, kỹ năng và hiệu ứng v0.6','',
 'Tài liệu được sinh từ dữ liệu đang chạy trong `dist/classes.js`. Đây là bộ cân bằng PvE để chơi thử, chưa phải kiểm chứng cân bằng PvP.','',
 '## Mười bốn chỉ số','', '| Chỉ số | Ý nghĩa |','|---|---|'];
 for(const [,label,description] of STAT_SCHEMA)lines.push(`| ${label} | ${description} |`);
-lines.push('','Mười một chỉ số cơ bản luôn dương. Máu tối đa và Năng lượng tối đa là số nguyên; Máu/Năng lượng hiện tại có thể về 0. Các chỉ số khác giữ tối đa hai chữ số thập phân. Cấp giới hạn 20.','',
-'Giá trị theo cấp = nền + tăng trưởng × (cấp − 1). Cường lực của Fighter cộng vĩnh viễn 5 Sức mạnh, đã tính vào chỉ số cuối. Sát thương chí mạng mặc định **tổng 125%**: đòn 100 khi chí mạng gây 125 trước giảm trừ, không phải 225. Tinh thông Rogue ở cấp 20 nâng tổng hệ số lên 150%.','',
+lines.push('','Mười một chỉ số cơ bản luôn dương. Máu tối đa và Năng lượng tối đa là số nguyên; Máu/Năng lượng hiện tại có thể về 0. Nội bộ giữ độ chính xác tối đa hai chữ số thập phân; bảng nhân vật hiển thị các chỉ số không phải tỷ lệ bằng số nguyên làm tròn xuống, tỷ lệ có một chữ số thập phân. Cấp giới hạn 20.','',
+'Giá trị theo cấp = nền + tăng trưởng × (cấp − 1). Cường lực của Fighter cộng vĩnh viễn 5 Sức mạnh, đã tính vào chỉ số cuối. Sát thương chí mạng mặc định **tổng 125%**: đòn 100 khi chí mạng gây 125 trước giảm trừ, không phải 225. Di sản Rogue học ở cấp 20 tăng 5 điểm % mỗi bậc, đạt tổng cơ bản 150% ở bậc 5.','',
 '## Nền và tăng trưởng theo class','',
 'Số trong ngoặc là tăng mỗi cấp. Bảng dùng chỉ số cuối cấp 1, đã cộng nội tại vĩnh viễn. Chỉ số năng lượng tối đa làm tròn xuống khi lên cấp.','',
 '| Class | Máu | Sức mạnh | Nội lực | Giáp | Kháng phép |','|---|---:|---:|---:|---:|---:|');
@@ -35,7 +35,7 @@ lines.push('','## Chính xác và Né tránh','',
 '- Định dạng: Tên — Kỹ năng Chủ động/Bị động — Chọn mục tiêu/AoE/Buff/Bẫy — Tầm dùng: nội dung và khoảng giá trị.',
 '- `1.5 m`: khoảng cách tối đa từ người thi triển tới mục tiêu. `8 m/R: 3 m`: chọn tâm trong 8 m, vùng tròn bán kính 3 m.',
 '- `S/3 m`: dùng được lên bản thân hoặc đồng đội trong tối đa 3 m. Không chữa cho địch. `S`: chỉ bản thân. `S/R: 2 m`: lấy bản thân làm tâm.',
-'- Kỹ năng Chủ động dùng Action (hình tròn xanh) hoặc Bonus Action (hình thoi cam) như biểu tượng trên nút. Kỹ năng Bị động luôn có hiệu lực khi đủ cấp và không cần thao tác.',
+'- Kỹ năng Chủ động dùng Action (hình tròn xanh) hoặc Bonus Action (hình thoi cam) như biểu tượng trên nút. Kỹ năng Bị động của cây chỉ có hiệu lực sau khi học; nội tại class luôn có và không cần thao tác.',
 '- Tất cả kỹ năng và buff trên đơn vị khác cần đường nhìn, trừ kỹ năng ghi vượt vật cản như Thiên thạch.',
 '- Có 3 ô kỹ năng chủ động; Di chuyển, đánh thường, bình hồi máu và nội tại luôn có. Đổi bộ kỹ năng trước giao tranh hoặc sau khi trận kết thúc.','',
 '## Năng lượng, Nhanh nhẹn và Tốc độ','',
@@ -44,25 +44,25 @@ lines.push('','## Chính xác và Né tránh','',
 '- Tốc độ là ngân sách mét di chuyển riêng, làm mới đầu lượt. Nhanh nhẹn không cộng thêm mét. Làm chậm giảm ngân sách này, bất động/choáng chặn di chuyển.',
 '- Có 1 Action và 1 Bonus Action mỗi lượt. Có thể chia di chuyển trước và sau hành động. Cooldown tính theo lượt riêng của người dùng.','',
 '## Thời lượng theo người gây hiệu ứng','',
-'Mỗi hiệu ứng lưu người tạo và bộ đếm lượt riêng của người đó. Không giảm ngay khi áp dụng và không giảm khi người bị tác động kết thúc lượt. Chỉ khi bắt đầu lượt kế tiếp của người tạo, hiệu ứng mới tick rồi giảm 1.','',
+'Mỗi hiệu ứng lưu người tạo và bộ đếm lượt riêng của người đó. Không giảm ngay khi áp dụng và không giảm khi người bị tác động kết thúc lượt. Chỉ khi bắt đầu lượt kế tiếp của người tạo, hiệu ứng mới giảm 1. Thời điểm gây sát thương tách riêng: các core DOT tick ở đầu lượt nạn nhân; hồi phục và nguyền theo hệ số tick ở đầu lượt người tạo.','',
 'Ví dụ A gây Choáng 3 lượt lên B trong lượt A1:','',
 '| Mốc | Choáng còn lại |','|---|---:|','| A1 vừa áp dụng | 3 |','| B hành động/bỏ lượt | 3 |','| Đầu A2 | 2 |','| B hành động/bỏ lượt | 2 |','| Đầu A3 | 1 |','| Đầu A4 | Hết |','',
 '- Tự buff hồi phục 3 lượt: vừa dùng còn 3; đầu lượt sau hồi lần 1 rồi còn 2; đầu lượt sau nữa hồi lần 2 rồi còn 1; đầu lượt kế tiếp hồi lần 3 và hết. Phần hồi tức thì, nếu có, tách riêng.',
 '- Buff lên đồng đội vẫn đếm theo người thi triển, không theo đồng đội nhận buff.',
-'- Cháy, chảy máu và nguyền gây sát thương ở đầu lượt người tạo, rồi giảm thời lượng. Hồi phục định kỳ tick cùng cách này.',
+'- Thiêu Đốt/Trúng Độc/Chảy Máu dùng registry core, gây sát thương ở đầu lượt nạn nhân trong khi hiệu ứng còn hiệu lực. Nguyền riêng của Warlock và Hồi phục định kỳ tick ở đầu lượt người tạo.',
 '- Áp lại cùng loại làm mới thời lượng và đổi sang nguồn mới; không cộng dồn vô hạn. Hiệu ứng của các người tạo khác nhau không bị trừ chung mỗi lượt bất kỳ.',
 '- Nếu người tạo bị hạ, slot lượt đã xếp của họ vẫn cập nhật đồng hồ hiệu ứng để các trạng thái tự hết; đơn vị bị hạ không được di chuyển hoặc hành động.',
 '- Choáng bỏ hành động và di chuyển. Kháng choáng là buff riêng, đếm theo lượt của chính người được bảo vệ. Bất động chỉ chặn di chuyển.',
 '- Bẫy tối đa 2, tồn tại 3 lượt của Ranger; kiểm tra cả đoạn đường để không bỏ sót khi hoạt ảnh nhảy khung. Bẫy bị tiêu thụ dù địch né được cú kích hoạt.','',
 '## Tăng cấp và phạm vi','',
 '- XP thắng trận = 100 + 30 × (cấp − 1); cần lên cấp = 180 + 45 × (cấp − 1). Giữ phần dư và nhận thưởng một lần mỗi trận. Cấp tối đa 20.',
-'- Tên, class, cấp, XP và bộ kỹ năng lưu cục bộ trên thiết bị. Nhân vật đã lưu từ v0.4 vẫn dùng được; chỉ số được tính lại bằng luật v0.5.',
+'- Tên, class, cấp, XP, bậc kỹ năng, bộ kỹ năng và trang bị lưu cục bộ trên thiết bị. Bản lưu cũ được chuyển đổi, giữ nhân vật và các kỹ năng còn thỏa điều kiện; điểm chưa dùng được tính lại.',
 '- Bản thử có một người chơi và ba địch. Bộ chọn mục tiêu buff hỗ trợ điều kiện đồng đội/S/3 m; bản đồ hiện chưa thêm đội hình đồng minh hoặc nhiều người chơi.',
-'- Cửa hàng, trang bị, boss và chiến dịch nhiều bản đồ chưa được triển khai trong bản thử này.','');
+'- Trang bị và cây kỹ năng đã có giao diện riêng. Cửa hàng, túi đồ đầy đủ, boss và chiến dịch nhiều bản đồ là các bước sau. Xem [trang bị và cây kỹ năng](CHARACTER_AND_SKILLS.md), [hiệu ứng core](CORE_EFFECTS.md).','');
 for(const [id,cls] of Object.entries(CLASSES)){
   lines.push(`## ${id} — ${cls.role}`,'',cls.summary,'',`**Điểm yếu:** ${cls.weakness}`,'',`**Nội tại:** ${cls.passive}`,'');
   for(const passive of cls.passives)lines.push(`- ${skillInfo(passive,statsFor(id,1))}`);
-  lines.push('',`**Cấp 15:** ${cls.mastery15}`,'',`**Cấp 20:** ${cls.mastery20}`,'','Các khoảng dưới đây dùng chỉ số cuối ở cấp mở khóa kỹ năng, trước phòng thủ của mục tiêu.','');
+  lines.push('',`**Cấp 15:** Học Tinh thông trong cây; mỗi bậc tăng dần hiệu quả nội tại.`,'',`**Cấp 20:** Học Di sản đế chế trong cây. Xem dữ liệu bậc chi tiết trong dist/progression.js.`,'','Các khoảng dưới đây dùng chỉ số cuối ở cấp mở khóa kỹ năng, trước phòng thủ của mục tiêu.','');
   for(const skill of cls.skills){const stats=statsFor(id,skill.level);lines.push(`### ${skill.name} · Lv.${skill.level} · ${skill.branch}`,'',skillInfo(skill,stats),'',`Tiêu hao ${skill.type==='bonus'?'Bonus Action':'Action'} · ${skill.cost} Năng lượng · Hồi ${skill.cd} lượt.`,'');}
 }
 writeFileSync(new URL('../docs/CLASS_BALANCE.md',import.meta.url),lines.join('\n'));

@@ -1,4 +1,4 @@
-# Remnant of the Empire — Luật chỉ số, kỹ năng và hiệu ứng v0.5
+# Remnant of the Empire — Luật chỉ số, kỹ năng và hiệu ứng v0.6
 
 Tài liệu được sinh từ dữ liệu đang chạy trong `dist/classes.js`. Đây là bộ cân bằng PvE để chơi thử, chưa phải kiểm chứng cân bằng PvP.
 
@@ -21,9 +21,9 @@ Tài liệu được sinh từ dữ liệu đang chạy trong `dist/classes.js`.
 | Sát thương chí mạng | Tổng sát thương khi chí mạng; mặc định 125%. |
 | Giảm thương | Giảm toàn bộ sát thương sau giáp và kháng phép. |
 
-Mười một chỉ số cơ bản luôn dương. Máu tối đa và Năng lượng tối đa là số nguyên; Máu/Năng lượng hiện tại có thể về 0. Các chỉ số khác giữ tối đa hai chữ số thập phân. Cấp giới hạn 20.
+Mười một chỉ số cơ bản luôn dương. Máu tối đa và Năng lượng tối đa là số nguyên; Máu/Năng lượng hiện tại có thể về 0. Nội bộ giữ độ chính xác tối đa hai chữ số thập phân; bảng nhân vật hiển thị các chỉ số không phải tỷ lệ bằng số nguyên làm tròn xuống, tỷ lệ có một chữ số thập phân. Cấp giới hạn 20.
 
-Giá trị theo cấp = nền + tăng trưởng × (cấp − 1). Cường lực của Fighter cộng vĩnh viễn 5 Sức mạnh, đã tính vào chỉ số cuối. Sát thương chí mạng mặc định **tổng 125%**: đòn 100 khi chí mạng gây 125 trước giảm trừ, không phải 225. Tinh thông Rogue ở cấp 20 nâng tổng hệ số lên 150%.
+Giá trị theo cấp = nền + tăng trưởng × (cấp − 1). Cường lực của Fighter cộng vĩnh viễn 5 Sức mạnh, đã tính vào chỉ số cuối. Sát thương chí mạng mặc định **tổng 125%**: đòn 100 khi chí mạng gây 125 trước giảm trừ, không phải 225. Di sản Rogue học ở cấp 20 tăng 5 điểm % mỗi bậc, đạt tổng cơ bản 150% ở bậc 5.
 
 ## Nền và tăng trưởng theo class
 
@@ -80,7 +80,7 @@ Số trong ngoặc là tăng mỗi cấp. Bảng dùng chỉ số cuối cấp 1
 - Định dạng: Tên — Kỹ năng Chủ động/Bị động — Chọn mục tiêu/AoE/Buff/Bẫy — Tầm dùng: nội dung và khoảng giá trị.
 - `1.5 m`: khoảng cách tối đa từ người thi triển tới mục tiêu. `8 m/R: 3 m`: chọn tâm trong 8 m, vùng tròn bán kính 3 m.
 - `S/3 m`: dùng được lên bản thân hoặc đồng đội trong tối đa 3 m. Không chữa cho địch. `S`: chỉ bản thân. `S/R: 2 m`: lấy bản thân làm tâm.
-- Kỹ năng Chủ động dùng Action (hình tròn xanh) hoặc Bonus Action (hình thoi cam) như biểu tượng trên nút. Kỹ năng Bị động luôn có hiệu lực khi đủ cấp và không cần thao tác.
+- Kỹ năng Chủ động dùng Action (hình tròn xanh) hoặc Bonus Action (hình thoi cam) như biểu tượng trên nút. Kỹ năng Bị động của cây chỉ có hiệu lực sau khi học; nội tại class luôn có và không cần thao tác.
 - Tất cả kỹ năng và buff trên đơn vị khác cần đường nhìn, trừ kỹ năng ghi vượt vật cản như Thiên thạch.
 - Có 3 ô kỹ năng chủ động; Di chuyển, đánh thường, bình hồi máu và nội tại luôn có. Đổi bộ kỹ năng trước giao tranh hoặc sau khi trận kết thúc.
 
@@ -93,7 +93,7 @@ Số trong ngoặc là tăng mỗi cấp. Bảng dùng chỉ số cuối cấp 1
 
 ## Thời lượng theo người gây hiệu ứng
 
-Mỗi hiệu ứng lưu người tạo và bộ đếm lượt riêng của người đó. Không giảm ngay khi áp dụng và không giảm khi người bị tác động kết thúc lượt. Chỉ khi bắt đầu lượt kế tiếp của người tạo, hiệu ứng mới tick rồi giảm 1.
+Mỗi hiệu ứng lưu người tạo và bộ đếm lượt riêng của người đó. Không giảm ngay khi áp dụng và không giảm khi người bị tác động kết thúc lượt. Chỉ khi bắt đầu lượt kế tiếp của người tạo, hiệu ứng mới giảm 1. Thời điểm gây sát thương tách riêng: các core DOT tick ở đầu lượt nạn nhân; hồi phục và nguyền theo hệ số tick ở đầu lượt người tạo.
 
 Ví dụ A gây Choáng 3 lượt lên B trong lượt A1:
 
@@ -108,7 +108,7 @@ Ví dụ A gây Choáng 3 lượt lên B trong lượt A1:
 
 - Tự buff hồi phục 3 lượt: vừa dùng còn 3; đầu lượt sau hồi lần 1 rồi còn 2; đầu lượt sau nữa hồi lần 2 rồi còn 1; đầu lượt kế tiếp hồi lần 3 và hết. Phần hồi tức thì, nếu có, tách riêng.
 - Buff lên đồng đội vẫn đếm theo người thi triển, không theo đồng đội nhận buff.
-- Cháy, chảy máu và nguyền gây sát thương ở đầu lượt người tạo, rồi giảm thời lượng. Hồi phục định kỳ tick cùng cách này.
+- Thiêu Đốt/Trúng Độc/Chảy Máu dùng registry core, gây sát thương ở đầu lượt nạn nhân trong khi hiệu ứng còn hiệu lực. Nguyền riêng của Warlock và Hồi phục định kỳ tick ở đầu lượt người tạo.
 - Áp lại cùng loại làm mới thời lượng và đổi sang nguồn mới; không cộng dồn vô hạn. Hiệu ứng của các người tạo khác nhau không bị trừ chung mỗi lượt bất kỳ.
 - Nếu người tạo bị hạ, slot lượt đã xếp của họ vẫn cập nhật đồng hồ hiệu ứng để các trạng thái tự hết; đơn vị bị hạ không được di chuyển hoặc hành động.
 - Choáng bỏ hành động và di chuyển. Kháng choáng là buff riêng, đếm theo lượt của chính người được bảo vệ. Bất động chỉ chặn di chuyển.
@@ -117,9 +117,9 @@ Ví dụ A gây Choáng 3 lượt lên B trong lượt A1:
 ## Tăng cấp và phạm vi
 
 - XP thắng trận = 100 + 30 × (cấp − 1); cần lên cấp = 180 + 45 × (cấp − 1). Giữ phần dư và nhận thưởng một lần mỗi trận. Cấp tối đa 20.
-- Tên, class, cấp, XP và bộ kỹ năng lưu cục bộ trên thiết bị. Nhân vật đã lưu từ v0.4 vẫn dùng được; chỉ số được tính lại bằng luật v0.5.
+- Tên, class, cấp, XP, bậc kỹ năng, bộ kỹ năng và trang bị lưu cục bộ trên thiết bị. Bản lưu cũ được chuyển đổi, giữ nhân vật và các kỹ năng còn thỏa điều kiện; điểm chưa dùng được tính lại.
 - Bản thử có một người chơi và ba địch. Bộ chọn mục tiêu buff hỗ trợ điều kiện đồng đội/S/3 m; bản đồ hiện chưa thêm đội hình đồng minh hoặc nhiều người chơi.
-- Cửa hàng, trang bị, boss và chiến dịch nhiều bản đồ chưa được triển khai trong bản thử này.
+- Trang bị và cây kỹ năng đã có giao diện riêng. Cửa hàng, túi đồ đầy đủ, boss và chiến dịch nhiều bản đồ là các bước sau. Xem [trang bị và cây kỹ năng](CHARACTER_AND_SKILLS.md), [hiệu ứng core](CORE_EFFECTS.md).
 
 ## Fighter — Đấu sĩ cận chiến
 
@@ -131,9 +131,9 @@ Tay đôi bền bỉ, sát thương vật lý ổn định. Mạnh khi cô lập
 
 - Cường lực — Kỹ năng Bị động — Bản thân: Bản thân tăng vĩnh viễn 5 Sức mạnh.
 
-**Cấp 15:** Đấu tay đôi tăng từ 12% lên 16%.
+**Cấp 15:** Học Tinh thông trong cây; mỗi bậc tăng dần hiệu quả nội tại.
 
-**Cấp 20:** Hồi sức giảm 1 lượt hồi chiêu.
+**Cấp 20:** Học Di sản đế chế trong cây. Xem dữ liệu bậc chi tiết trong dist/progression.js.
 
 Các khoảng dưới đây dùng chỉ số cuối ở cấp mở khóa kỹ năng, trước phòng thủ của mục tiêu.
 
@@ -149,27 +149,27 @@ Hồi phục — Kỹ năng Chủ động — Buff — S/3 m: Hồi 17–23 Máu
 
 Tiêu hao Bonus Action · 3 Năng lượng · Hồi 4 lượt.
 
-### Thế thủ · Lv.3 · Bền bỉ
+### Thế thủ · Lv.5 · Bền bỉ
 
 Thế thủ — Kỹ năng Chủ động — Buff — S: Giảm 25% sát thương nhận đến đầu lượt tiếp theo.
 
 Tiêu hao Bonus Action · 2 Năng lượng · Hồi 3 lượt.
 
-### Quét kiếm · Lv.5 · Chiến trận
+### Quét kiếm · Lv.10 · Chiến trận
 
-Quét kiếm — Kỹ năng Chủ động — AoE — S/R: 2 m: Gây 26–32 sát thương vật lý khi trúng. Gây sát thương vật lý cho địch trong 2 m quanh bạn.
-
-Tiêu hao Action · 3 Năng lượng · Hồi 3 lượt.
-
-### Phá giáp · Lv.7 · Đấu kiếm
-
-Phá giáp — Kỹ năng Chủ động — Chọn mục tiêu — 1.6 m: Gây 40–49 sát thương vật lý khi trúng. Giảm 25% giáp vật lý của mục tiêu trong 2 lượt. Phá giáp: 2 lượt của người tạo.
+Quét kiếm — Kỹ năng Chủ động — AoE — S/R: 2 m: Gây 37–46 sát thương vật lý khi trúng. Gây sát thương vật lý cho địch trong 2 m quanh bạn.
 
 Tiêu hao Action · 3 Năng lượng · Hồi 3 lượt.
 
-### Huyết chiến · Lv.10 · Chiến trận
+### Phá giáp · Lv.10 · Đấu kiếm
 
-Huyết chiến — Kỹ năng Chủ động — Chọn mục tiêu — 1.6 m: Gây 79–97 sát thương vật lý khi trúng. Đòn tay đôi mạnh; hồi 20% sát thương Máu thực gây, tối đa 20% Máu của bạn.
+Phá giáp — Kỹ năng Chủ động — Chọn mục tiêu — 1.6 m: Gây 48–59 sát thương vật lý khi trúng. Giảm 25% giáp vật lý của mục tiêu trong 2 lượt. Phá giáp: 2 lượt của người tạo.
+
+Tiêu hao Action · 3 Năng lượng · Hồi 3 lượt.
+
+### Huyết chiến · Lv.15 · Chiến trận
+
+Huyết chiến — Kỹ năng Chủ động — Chọn mục tiêu — 1.6 m: Gây 102–125 sát thương vật lý khi trúng. Đòn tay đôi mạnh; hồi 20% sát thương Máu thực gây, tối đa 20% Máu của bạn.
 
 Tiêu hao Action · 5 Năng lượng · Hồi 5 lượt.
 
@@ -182,9 +182,9 @@ Chống chịu cao, ghìm chân và làm choáng. Kết hợp vũ khí với th�
 **Nội tại:** Bảo hộ: khi còn khiên, giảm thêm 8% sát thương vật lý nhận vào.
 
 
-**Cấp 15:** Khiên thánh tạo thêm 20% khiên.
+**Cấp 15:** Học Tinh thông trong cây; mỗi bậc tăng dần hiệu quả nội tại.
 
-**Cấp 20:** Lần khống chế đầu mỗi lượt gây thêm 25% Nội lực sát thương phép.
+**Cấp 20:** Học Di sản đế chế trong cây. Xem dữ liệu bậc chi tiết trong dist/progression.js.
 
 Các khoảng dưới đây dùng chỉ số cuối ở cấp mở khóa kỹ năng, trước phòng thủ của mục tiêu.
 
@@ -200,27 +200,27 @@ Khiên thánh — Kỹ năng Chủ động — Buff — S: Tạo khiên bằng 2
 
 Tiêu hao Bonus Action · 3 Năng lượng · Hồi 4 lượt.
 
-### Khiên chấn · Lv.3 · Phán quyết
+### Khiên chấn · Lv.5 · Phán quyết
 
-Khiên chấn — Kỹ năng Chủ động — Chọn mục tiêu — 1.6 m: Gây 21–25 sát thương hỗn hợp khi trúng. Làm choáng 1 lượt. Địch được kháng choáng ngắn hạn sau khi trúng. Choáng: 1 lượt của người tạo.
+Khiên chấn — Kỹ năng Chủ động — Chọn mục tiêu — 1.6 m: Gây 24–30 sát thương hỗn hợp khi trúng. Làm choáng 1 lượt. Địch được kháng choáng ngắn hạn sau khi trúng. Choáng: 1 lượt của người tạo.
 
 Tiêu hao Action · 3 Năng lượng · Hồi 4 lượt.
 
-### Xiềng thánh · Lv.5 · Phán quyết
+### Xiềng thánh · Lv.10 · Phán quyết
 
-Xiềng thánh — Kỹ năng Chủ động — Chọn mục tiêu — 4 m: Gây 6–7 sát thương phép khi trúng. Bất động 1 lượt; địch vẫn được tấn công nếu đủ tầm. Bất động: 1 lượt của người tạo.
+Xiềng thánh — Kỹ năng Chủ động — Chọn mục tiêu — 4 m: Gây 8–10 sát thương phép khi trúng. Bất động 1 lượt; địch vẫn được tấn công nếu đủ tầm. Bất động: 1 lượt của người tạo.
 
 Tiêu hao Action · 3 Năng lượng · Hồi 3 lượt.
 
-### Hào quang ràng buộc · Lv.7 · Bảo hộ
+### Hào quang ràng buộc · Lv.10 · Bảo hộ
 
 Hào quang ràng buộc — Kỹ năng Chủ động — Buff — S: Làm chậm di chuyển 40% địch trong 2,5 m, kéo dài 2 lượt.
 
 Tiêu hao Bonus Action · 4 Năng lượng · Hồi 5 lượt.
 
-### Phán quyết · Lv.10 · Thánh chiến
+### Phán quyết · Lv.15 · Thánh chiến
 
-Phán quyết — Kỹ năng Chủ động — Chọn mục tiêu — 1.6 m: Gây 56–68 sát thương hỗn hợp khi trúng. Đòn hỗn hợp mạnh và choáng 1 lượt; tuân theo kháng choáng. Choáng: 1 lượt của người tạo.
+Phán quyết — Kỹ năng Chủ động — Chọn mục tiêu — 1.6 m: Gây 71–87 sát thương hỗn hợp khi trúng. Đòn hỗn hợp mạnh và choáng 1 lượt; tuân theo kháng choáng. Choáng: 1 lượt của người tạo.
 
 Tiêu hao Action · 5 Năng lượng · Hồi 5 lượt.
 
@@ -233,9 +233,9 @@ Tiêu hao Action · 5 Năng lượng · Hồi 5 lượt.
 **Nội tại:** Khai thác sơ hở: một đòn đơn mục tiêu mỗi lượt được +25% sát thương vật lý lên địch bị đánh dấu, khống chế hoặc còn ≤35% Máu.
 
 
-**Cấp 15:** Khai thác sơ hở tăng từ 25% lên 35%.
+**Cấp 15:** Học Tinh thông trong cây; mỗi bậc tăng dần hiệu quả nội tại.
 
-**Cấp 20:** Sát thương chí mạng tăng từ tổng 125% lên tổng 150%.
+**Cấp 20:** Học Di sản đế chế trong cây. Xem dữ liệu bậc chi tiết trong dist/progression.js.
 
 Các khoảng dưới đây dùng chỉ số cuối ở cấp mở khóa kỹ năng, trước phòng thủ của mục tiêu.
 
@@ -251,27 +251,27 @@ Phục kích — Kỹ năng Chủ động — Buff — S: Đòn đơn mục tiê
 
 Tiêu hao Bonus Action · 2 Năng lượng · Hồi 3 lượt.
 
-### Bước bóng · Lv.3 · Cơ động
+### Bước bóng · Lv.5 · Cơ động
 
 Bước bóng — Kỹ năng Chủ động — Buff — S: Thêm 2 m di chuyển trong lượt hiện tại.
 
 Tiêu hao Bonus Action · 2 Năng lượng · Hồi 3 lượt.
 
-### Kết liễu · Lv.5 · Ám sát
+### Kết liễu · Lv.10 · Ám sát
 
-Kết liễu — Kỹ năng Chủ động — Chọn mục tiêu — 1.5 m: Gây 41–50 sát thương vật lý khi trúng. Thêm 55% Sức mạnh nếu mục tiêu đang còn ≤35% Máu. Không giết tức thì.
+Kết liễu — Kỹ năng Chủ động — Chọn mục tiêu — 1.5 m: Gây 58–71 sát thương vật lý khi trúng. Thêm 55% Sức mạnh nếu mục tiêu đang còn ≤35% Máu. Không giết tức thì.
 
 Tiêu hao Action · 3 Năng lượng · Hồi 3 lượt.
 
-### Mưa dao · Lv.7 · Sơ hở
+### Mưa dao · Lv.10 · Sơ hở
 
-Mưa dao — Kỹ năng Chủ động — AoE — 5 m/R: 1.7 m: Gây 27–33 sát thương vật lý khi trúng. Đánh vùng nhỏ bằng sát thương vật lý và tạo sơ hở 1 lượt. Sơ hở: 1 lượt của người tạo.
+Mưa dao — Kỹ năng Chủ động — AoE — 5 m/R: 1.7 m: Gây 32–40 sát thương vật lý khi trúng. Đánh vùng nhỏ bằng sát thương vật lý và tạo sơ hở 1 lượt. Sơ hở: 1 lượt của người tạo.
 
 Tiêu hao Action · 3 Năng lượng · Hồi 4 lượt.
 
-### Ám sát · Lv.10 · Ám sát
+### Ám sát · Lv.15 · Ám sát
 
-Ám sát — Kỹ năng Chủ động — Chọn mục tiêu — 2 m: Gây 74–91 sát thương vật lý khi trúng. Đòn bùng nổ, thêm 100% Sức mạnh khi mục tiêu còn ≤35% Máu.
+Ám sát — Kỹ năng Chủ động — Chọn mục tiêu — 2 m: Gây 96–117 sát thương vật lý khi trúng. Đòn bùng nổ, thêm 100% Sức mạnh khi mục tiêu còn ≤35% Máu.
 
 Tiêu hao Action · 5 Năng lượng · Hồi 5 lượt.
 
@@ -284,9 +284,9 @@ Giữ cự ly, bắn vật lý tầm xa và đặt bẫy chặn đường áp s�
 **Nội tại:** Cự ly tối ưu: +10% sát thương vật lý trực tiếp ở cự ly ≥5 m; −20% dưới 2 m. Bẫy không chịu phạt cự ly.
 
 
-**Cấp 15:** Cự ly tối ưu kích hoạt từ 4 m.
+**Cấp 15:** Học Tinh thông trong cây; mỗi bậc tăng dần hiệu quả nội tại.
 
-**Cấp 20:** Bẫy gây thêm 25% sát thương.
+**Cấp 20:** Học Di sản đế chế trong cây. Xem dữ liệu bậc chi tiết trong dist/progression.js.
 
 Các khoảng dưới đây dùng chỉ số cuối ở cấp mở khóa kỹ năng, trước phòng thủ của mục tiêu.
 
@@ -302,27 +302,27 @@ Bẫy kẹp — Kỹ năng Chủ động — Bẫy — 6 m/R: 1 m: Gây 15–18 
 
 Tiêu hao Action · 2 Năng lượng · Hồi 3 lượt.
 
-### Lùi chiến thuật · Lv.3 · Sinh tồn
+### Lùi chiến thuật · Lv.5 · Sinh tồn
 
 Lùi chiến thuật — Kỹ năng Chủ động — Buff — S: Thêm 2 m di chuyển trong lượt để giữ cự ly.
 
 Tiêu hao Bonus Action · 2 Năng lượng · Hồi 3 lượt.
 
-### Bẫy gai · Lv.5 · Cạm bẫy
+### Bẫy gai · Lv.10 · Cạm bẫy
 
-Bẫy gai — Kỹ năng Chủ động — Bẫy — 6 m/R: 1 m: Gây 25–31 sát thương vật lý khi trúng. Bẫy gây sát thương vật lý, chảy máu 2 lượt; tồn tại 3 vòng, chung giới hạn 2 bẫy.
-
-Tiêu hao Action · 3 Năng lượng · Hồi 3 lượt.
-
-### Xuyên giáp · Lv.7 · Thiện xạ
-
-Xuyên giáp — Kỹ năng Chủ động — Chọn mục tiêu — 10 m: Gây 38–47 sát thương vật lý khi trúng. Bỏ qua 40% giáp vật lý của mục tiêu.
+Bẫy gai — Kỹ năng Chủ động — Bẫy — 6 m/R: 1 m: Gây 36–44 sát thương vật lý khi trúng. Bẫy gây sát thương vật lý và Chảy Máu 2 lượt: đầu lượt mục tiêu nhận sát thương vật lý bằng 4% Máu tối đa. Bẫy tồn tại 3 lượt của người đặt, tối đa 2 bẫy.
 
 Tiêu hao Action · 3 Năng lượng · Hồi 3 lượt.
 
-### Mưa tên · Lv.10 · Thiện xạ
+### Xuyên giáp · Lv.10 · Thiện xạ
 
-Mưa tên — Kỹ năng Chủ động — AoE — 10 m/R: 2.5 m: Gây 40–49 sát thương vật lý khi trúng. Mưa tên trong bán kính 2,5 m; làm chậm 30% trong 2 lượt. Chậm: 2 lượt của người tạo.
+Xuyên giáp — Kỹ năng Chủ động — Chọn mục tiêu — 10 m: Gây 46–57 sát thương vật lý khi trúng. Bỏ qua 40% giáp vật lý của mục tiêu.
+
+Tiêu hao Action · 3 Năng lượng · Hồi 3 lượt.
+
+### Mưa tên · Lv.15 · Thiện xạ
+
+Mưa tên — Kỹ năng Chủ động — AoE — 10 m/R: 2.5 m: Gây 51–63 sát thương vật lý khi trúng. Mưa tên trong bán kính 2,5 m; làm chậm 30% trong 2 lượt. Chậm: 2 lượt của người tạo.
 
 Tiêu hao Action · 5 Năng lượng · Hồi 5 lượt.
 
@@ -335,9 +335,9 @@ Tiêu hao Action · 5 Năng lượng · Hồi 5 lượt.
 **Nội tại:** Hấp huyết: hồi 10% sát thương Máu thực gây, tối đa 8% Máu tối đa mỗi lượt của bạn; không tính sát thương vào khiên hay phần dư khi kết liễu.
 
 
-**Cấp 15:** Hấp huyết tăng từ 10% lên 14%.
+**Cấp 15:** Học Tinh thông trong cây; mỗi bậc tăng dần hiệu quả nội tại.
 
-**Cấp 20:** Giới hạn Hấp huyết tăng từ 8% lên 10% Máu mỗi lượt.
+**Cấp 20:** Học Di sản đế chế trong cây. Xem dữ liệu bậc chi tiết trong dist/progression.js.
 
 Các khoảng dưới đây dùng chỉ số cuối ở cấp mở khóa kỹ năng, trước phòng thủ của mục tiêu.
 
@@ -353,27 +353,27 @@ Huyết giáp — Kỹ năng Chủ động — Buff — S: Đổi 6% Máu tối 
 
 Tiêu hao Bonus Action · 3 Năng lượng · Hồi 4 lượt.
 
-### Chuyển hóa · Lv.3 · Huyết ước
+### Chuyển hóa · Lv.5 · Huyết ước
 
 Chuyển hóa — Kỹ năng Chủ động — Buff — S: Đổi 8% Máu tối đa lấy 2 năng lượng. Không thể tự hạ mình.
 
 Tiêu hao Bonus Action · 0 Năng lượng · Hồi 4 lượt.
 
-### Bùng nổ nguyền · Lv.5 · Nguyền rủa
+### Bùng nổ nguyền · Lv.10 · Nguyền rủa
 
-Bùng nổ nguyền — Kỹ năng Chủ động — AoE — 6 m/R: 2 m: Gây 20–24 sát thương hỗn hợp khi trúng. Sát thương hỗn hợp theo vùng và lời nguyền gây sát thương phép cuối lượt trong 2 lượt. Nguyền: 2 lượt của người tạo.
+Bùng nổ nguyền — Kỹ năng Chủ động — AoE — 6 m/R: 2 m: Gây 28–35 sát thương hỗn hợp khi trúng. Sát thương hỗn hợp theo vùng và lời nguyền gây sát thương phép cuối lượt trong 2 lượt. Nguyền: 2 lượt của người tạo.
 
 Tiêu hao Action · 4 Năng lượng · Hồi 3 lượt.
 
-### Xiềng linh hồn · Lv.7 · Hư không
+### Xiềng linh hồn · Lv.10 · Hư không
 
-Xiềng linh hồn — Kỹ năng Chủ động — Chọn mục tiêu — 5 m: Gây 22–27 sát thương hỗn hợp khi trúng. Đòn hỗn hợp, bất động mục tiêu 1 lượt. Bất động: 1 lượt của người tạo.
+Xiềng linh hồn — Kỹ năng Chủ động — Chọn mục tiêu — 5 m: Gây 27–33 sát thương hỗn hợp khi trúng. Đòn hỗn hợp, bất động mục tiêu 1 lượt. Bất động: 1 lượt của người tạo.
 
 Tiêu hao Action · 3 Năng lượng · Hồi 4 lượt.
 
-### Thu hoạch · Lv.10 · Hư không
+### Thu hoạch · Lv.15 · Hư không
 
-Thu hoạch — Kỹ năng Chủ động — AoE — 5 m/R: 2 m: Gây 43–53 sát thương hỗn hợp khi trúng. Hút sinh lực theo vùng; hồi 35% sát thương Máu thực gây, tối đa 20% Máu mỗi lần dùng.
+Thu hoạch — Kỹ năng Chủ động — AoE — 5 m/R: 2 m: Gây 55–68 sát thương hỗn hợp khi trúng. Hút sinh lực theo vùng; hồi 35% sát thương Máu thực gây, tối đa 20% Máu mỗi lần dùng.
 
 Tiêu hao Action · 5 Năng lượng · Hồi 5 lượt.
 
@@ -386,15 +386,15 @@ Phép đơn mục tiêu, AOE mạnh và tương tác lửa–băng ở cự ly x
 **Nội tại:** Giao thoa nguyên tố: phép băng trúng địch đang cháy sẽ tiêu thụ cháy, gây thêm 25% Nội lực sát thương phép.
 
 
-**Cấp 15:** Giao thoa nguyên tố tăng từ 25% lên 45% Nội lực.
+**Cấp 15:** Học Tinh thông trong cây; mỗi bậc tăng dần hiệu quả nội tại.
 
-**Cấp 20:** Kỹ năng AOE giảm 1 năng lượng, tối thiểu 1.
+**Cấp 20:** Học Di sản đế chế trong cây. Xem dữ liệu bậc chi tiết trong dist/progression.js.
 
 Các khoảng dưới đây dùng chỉ số cuối ở cấp mở khóa kỹ năng, trước phòng thủ của mục tiêu.
 
 ### Đạn lửa · Lv.1 · Hỏa thuật
 
-Đạn lửa — Kỹ năng Chủ động — Chọn mục tiêu — 10 m: Gây 22–27 sát thương phép khi trúng. Gây sát thương phép và cháy 2 lượt. Cháy áp lại làm mới, không cộng dồn. Cháy: 2 lượt của người tạo.
+Đạn lửa — Kỹ năng Chủ động — Chọn mục tiêu — 10 m: Gây 22–27 sát thương phép khi trúng. Gây sát thương phép và Thiêu Đốt: đầu lượt mục tiêu mất 1% Máu tối đa, trong 2 lượt của người thi triển. Cháy áp lại làm mới, không cộng dồn. Cháy: 2 lượt của người tạo.
 
 Tiêu hao Action · 2 Năng lượng · Hồi 1 lượt.
 
@@ -404,26 +404,26 @@ Lá chắn ma thuật — Kỹ năng Chủ động — Buff — S: Tạo khiên 
 
 Tiêu hao Bonus Action · 3 Năng lượng · Hồi 4 lượt.
 
-### Băng tiễn · Lv.3 · Băng thuật
+### Băng tiễn · Lv.5 · Băng thuật
 
-Băng tiễn — Kỹ năng Chủ động — Chọn mục tiêu — 10 m: Gây 26–31 sát thương phép khi trúng. Làm chậm 40% trong 2 lượt. Kích hoạt Giao thoa nguyên tố lên địch đang cháy. Chậm: 2 lượt của người tạo.
+Băng tiễn — Kỹ năng Chủ động — Chọn mục tiêu — 10 m: Gây 31–38 sát thương phép khi trúng. Làm chậm 40% trong 2 lượt. Kích hoạt Giao thoa nguyên tố lên địch đang cháy. Chậm: 2 lượt của người tạo.
 
 Tiêu hao Action · 3 Năng lượng · Hồi 2 lượt.
 
-### Hỏa cầu · Lv.5 · Hỏa thuật
+### Hỏa cầu · Lv.10 · Hỏa thuật
 
-Hỏa cầu — Kỹ năng Chủ động — AoE — 9 m/R: 2.3 m: Gây 24–29 sát thương phép khi trúng. Sát thương phép theo vùng và cháy 2 lượt. Cháy: 2 lượt của người tạo.
+Hỏa cầu — Kỹ năng Chủ động — AoE — 9 m/R: 2.3 m: Gây 33–41 sát thương phép khi trúng. Sát thương phép theo vùng và Thiêu Đốt: đầu lượt mục tiêu mất 1% Máu tối đa, trong 2 lượt của người thi triển. Cháy: 2 lượt của người tạo.
 
 Tiêu hao Action · 4 Năng lượng · Hồi 3 lượt.
 
-### Vòng băng · Lv.7 · Băng thuật
+### Vòng băng · Lv.10 · Băng thuật
 
-Vòng băng — Kỹ năng Chủ động — AoE — 9 m/R: 2 m: Gây 20–24 sát thương phép khi trúng. Phép băng theo vùng, bất động địch 1 lượt. Bất động: 1 lượt của người tạo.
+Vòng băng — Kỹ năng Chủ động — AoE — 9 m/R: 2 m: Gây 24–29 sát thương phép khi trúng. Phép băng theo vùng, bất động địch 1 lượt. Bất động: 1 lượt của người tạo.
 
 Tiêu hao Action · 4 Năng lượng · Hồi 4 lượt.
 
-### Thiên thạch · Lv.10 · Tinh tú
+### Thiên thạch · Lv.15 · Tinh tú
 
-Thiên thạch — Kỹ năng Chủ động — AoE — 10 m/R: 2.5 m: Gây 58–71 sát thương phép khi trúng. Sát thương phép lớn theo vùng; có thể vượt vật cản.
+Thiên thạch — Kỹ năng Chủ động — AoE — 10 m/R: 2.5 m: Gây 74–91 sát thương phép khi trúng. Sát thương phép lớn theo vùng; có thể vượt vật cản.
 
 Tiêu hao Action · 5 Năng lượng · Hồi 5 lượt.

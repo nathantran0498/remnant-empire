@@ -13,7 +13,7 @@ test('all classes expose 14 named attributes, with positive core stats and disti
       const stats=statsFor(id,level);
       for(const [key] of STAT_SCHEMA.slice(0,11))assert.ok(stats[key]>0,`${id} Lv.${level} ${key}`);
       assert.ok(stats.critChance>0&&stats.critChance<=100);assert.ok(stats.damageReduction>=0);
-      assert.equal(stats.critDamage,id==='Rogue'&&level===20?150:125);
+      assert.equal(stats.critDamage,125);
       assert.ok(defaultLoadout(id,level).length<=3);
       for(const skill of skillList(id,level)){assert.ok(skill.cost<=stats.energy);assert.ok(cls.branches.includes(skill.branch));}
     }
@@ -113,9 +113,9 @@ test('agility determines initiative independently of metres of movement',()=>{
   assert.deepEqual(Array.from(turnOrder([highSpeed,highAgility,tie]),actor=>actor.id),['fast-order','tie','slow-order']);
 });
 
-test('masteries preserve class resource advantages and the new critical baseline',()=>{
-  assert.equal(skillList('Wizard',20).find(skill=>skill.id==='wizard-meteor').cost,4);
-  assert.equal(skillList('Fighter',20).find(skill=>skill.id==='fighter-wind').cd,3);
-  assert.equal(statsFor('Rogue',20).critDamage,150);assert.equal(statsFor('Rogue',19).critDamage,125);
+test('level alone does not grant unlearned masteries or change the critical baseline',()=>{
+  assert.equal(skillList('Wizard',20).find(skill=>skill.id==='wizard-meteor').cost,5);
+  assert.equal(skillList('Fighter',20).find(skill=>skill.id==='fighter-wind').cd,4);
+  assert.equal(statsFor('Rogue',20).critDamage,125);assert.equal(statsFor('Rogue',19).critDamage,125);
   assert.equal(xpRequired(1),180);assert.equal(xpRequired(20),0);
 });

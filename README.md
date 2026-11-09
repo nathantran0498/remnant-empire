@@ -6,7 +6,13 @@ Bản thử RPG chiến thuật theo lượt chạy trong trình duyệt, sử d
 
 Nhập tên nhân vật, chọn **Fighter, Paladin, Rogue, Ranger, Warlock hoặc Wizard**, rồi bấm **Bắt đầu hành trình**. Cấp mặc định là 1; có thể chọn cấp thử nghiệm 5/10/15/20 để so sánh tăng trưởng. Tên, class, bộ kỹ năng, cấp và XP được lưu cục bộ trên thiết bị; nút Tiếp tục khôi phục nhân vật đã lưu.
 
-Mỗi class có nội tại, 3 nhánh kỹ năng, 6 kỹ năng chủ động mở theo cấp, và nâng nội tại ở cấp 15/20. Xem **Chỉ số & Cây kỹ năng** để xem tăng trưởng tới cấp 20 và chọn 3 kỹ năng mang vào trận. Di chuyển, đánh thường, bình máu và nội tại luôn có. Đổi bộ kỹ năng trước khi thực hiện hành động đầu tiên hoặc khi trận đã kết thúc.
+Sau khi tạo hoặc tiếp tục, game mở **Nhân vật**. Thanh bên trái cố định gồm **Nhân vật / Kỹ năng / Túi đồ / Cửa hàng**; chọn **Vào chiến trường** khi chuẩn bị xong. Hai màn hình Nhân vật và Kỹ năng đã hoàn thiện; Túi đồ đầy đủ và Cửa hàng là bước sau.
+
+**Nhân vật:** bấm một trong 7 ô trang bị để lọc đồ theo slot/class, bấm món đồ để mở bubble bên cạnh rồi chọn Trang bị/Tháo. Đồ đang mặc đứng đầu, đánh dấu chấm xanh trên icon. Bảng chỉ số cập nhật ngay, số thường làm tròn xuống, tỷ lệ có một chữ số thập phân. Có bộ đồ mẫu đủ sáu độ hiếm để thử.
+
+**Kỹ năng:** chỉ hiện cây của class hiện tại, biểu tượng vuông, bubble khi hover/lấy nét/bấm, nút + góc dưới phải. Hai kỹ năng khởi đầu miễn phí bậc 1; mỗi cấp nhận 1 điểm, mỗi kỹ năng tối đa bậc 5. Các mốc 5/10/15/20 có 1–2 kỹ năng mới, có điều kiện học trước. Bấm kỹ năng đã học để gắn vào 3 ô mang theo. Di chuyển, đánh thường, bình máu và nội tại class luôn có. Đổi đồ/học kỹ năng trước trận hoặc sau khi kết thúc trận.
+
+[Quy tắc trang bị và cây kỹ năng](docs/CHARACTER_AND_SKILLS.md) · [Registry hiệu ứng core dùng chung](docs/CORE_EFFECTS.md).
 
 [14 chỉ số, khoảng sát thương, thời lượng theo người tạo và toàn bộ cây kỹ năng](docs/CLASS_BALANCE.md).
 
@@ -46,6 +52,8 @@ dist/
   index.html                  Giao diện, tạo nhân vật và cây kỹ năng
   style.css                   Bố cục responsive, nút nền sáng
   classes.js                  Dữ liệu 6 class, tăng trưởng, kỹ năng và công thức
+  progression.js              Độ hiếm, affix, hiệu ứng core, cộng chỉ số và điểm kỹ năng
+  menus.js                    Thanh điều hướng, nhân vật, trang bị, cây kỹ năng và bubble
   game.js                     Chiến đấu, đường đi, trạng thái, AI và hoạt ảnh
   Remnant-of-the-Empire.html   Bản HTML độc lập được tạo từ các tệp trên
 docs/CLASS_BALANCE.md          Bảng cân bằng sinh từ dữ liệu class
@@ -68,18 +76,19 @@ npm run build:standalone
 node scripts/export-class-balance.mjs
 ```
 
-Kiểm thử gồm tạo tên/class, chỉ số sáu class, chọn mục tiêu, xác nhận tại chỗ, kỹ năng tự dùng, bẫy cắt đường di chuyển, lửa–băng, HP chuyển hóa, trang bị kỹ năng, lưu/tiếp tục và công thức kháng/tăng trưởng.
+Kiểm thử gồm tạo tên/class, chỉ số sáu class, chọn mục tiêu, xác nhận tại chỗ, bẫy cắt đường di chuyển, lửa–băng, HP chuyển hóa, thắng trận/lên cấp, độ hiếm, giới hạn dòng thường/đặc biệt, cộng phần trăm, lọc/thay/tháo trang bị, bubble, bậc/điểm/điều kiện kỹ năng và lưu/tiếp tục. Các hiệu ứng trang bị có kiểm thử kích hoạt và thời điểm tick.
 
 ## Phạm vi
 
 Bản đồ 20 × 12 m, một nhân vật và ba địch tăng chỉ số theo cấp. Trận mới hồi đầy Máu và Năng lượng theo class. Đầu mỗi lượt, hồi đúng Nội năng, không vượt Năng lượng tối đa. Mỗi lượt có 1 Action và 1 Bonus Action. Chính xác đối kháng Né tránh bằng một lần kiểm tra trúng. Kỹ năng có khoảng sát thương tối thiểu–tối đa; chí mạng cơ bản gây tổng 125%. Giáp, Kháng phép và Giảm thương áp dụng trước khi làm tròn xuống một lần; đòn trúng tối thiểu 1 sát thương. Có khiên, hồi máu, choáng, bất động, làm chậm, phá giáp, sơ hở, cháy, chảy máu và nguyền.
 
-Đây là nền cân bằng PvE để chơi thử; chưa kiểm chứng cân bằng PvP. Cửa hàng, trang bị, boss, chiến dịch nhiều bản đồ và đồng bộ tài khoản chưa triển khai.
+Đây là nền cân bằng PvE để chơi thử; chưa kiểm chứng cân bằng PvP. Cửa hàng, hệ thống rơi đồ/kinh tế, boss, chiến dịch nhiều bản đồ và đồng bộ tài khoản chưa triển khai.
 
-## Quy ước chỉ số và hiệu ứng v0.5
+## Quy ước chỉ số và hiệu ứng v0.6
 
 - Sức mạnh, Nội lực, Giáp, Kháng phép, Chính xác, Né tránh, Máu, Năng lượng, Nội năng, Nhanh nhẹn, Tốc độ, Tỉ lệ chí mạng, Sát thương chí mạng, Giảm thương đều có trong bảng nhân vật.
 - Hồi phục dùng được lên bản thân hoặc đồng đội trong 3 m (`S/3 m`); bản đồ hiện chỉ có một nhân vật người chơi.
-- Hiệu ứng lưu người tạo. Chỉ đầu lượt kế tiếp của người tạo mới tick rồi giảm thời lượng; lượt của người nhận không giảm bộ đếm. Tự hồi phục 3 lượt có 3 lần tick ở 3 lượt kế tiếp, không trừ ngay khi thi triển.
+- Hiệu ứng lưu người tạo. Đầu lượt kế tiếp của người tạo giảm thời lượng; lượt người nhận không giảm bộ đếm. Core Trúng Độc/Chảy Máu/Thiêu Đốt gây sát thương ở đầu lượt nạn nhân khi trạng thái còn hiệu lực. Tự hồi phục 3 lượt có 3 lần tick ở 3 lượt kế tiếp của người tạo, không trừ ngay khi thi triển.
 - Nhanh nhẹn quyết định thứ tự lượt; Tốc độ quyết định quãng đường tối đa. Chính xác và Né tránh là điểm đối kháng, không phải hai tỷ lệ phần trăm độc lập.
-- Nhân vật lưu từ v0.4 vẫn tiếp tục được, với chỉ số tính lại theo bộ luật mới.
+- Nhân vật cũ tiếp tục được; điểm và kỹ năng được kiểm tra lại theo luật mới. Trang bị, bậc kỹ năng và bộ kỹ năng tự lưu cục bộ.
+- Dòng đặc biệt tính chung vào số dòng thêm theo độ hiếm, tối đa một dòng đặc biệt mỗi món. Phần trăm tăng cùng chỉ số được cộng, không nhân dây chuyền.

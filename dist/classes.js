@@ -100,6 +100,7 @@
     Object.assign(cls.base,Object.fromEntries(Object.entries(extra).filter(([key])=>key!=='growth')),{critDamage:125});
     Object.assign(cls.growth,extra.growth,{critChance:0,critDamage:0});
     cls.basic=normalizeDefinition(cls.basic);
+    cls.skills.forEach((skill,index)=>skill.level=[1,1,5,10,10,15][index]);
     cls.passive=wording(cls.passive);cls.mastery15=wording(cls.mastery15);cls.mastery20=wording(cls.mastery20);
     cls.passives=[];
   }
@@ -108,6 +109,13 @@
   const recovery=CLASSES.Fighter.skills.find(skill=>skill.id==='fighter-wind');
   Object.assign(recovery,{name:'Hồi phục',kind:'buff',canSelf:true,range:3,healHP:0,healFlat:0,healing:{min:{base:12,health:.05},max:{base:18,health:.05}},regen:{turns:3,healing:{min:{health:.03},max:{health:.04}}},description:'Hồi máu cho bản thân hoặc đồng đội trong 3 m; sau đó hồi phục định kỳ trong 3 lượt của người thi triển.'});
   CLASSES.Rogue.mastery20='Sát thương chí mạng tăng từ tổng 125% lên tổng 150%.';
+  // Skills and equipment share the same core burning/bleeding semantics.
+  for(const cls of Object.values(CLASSES))for(const skill of cls.skills){
+    if(skill.status?.type==='burn')skill.status={type:'burn',coreEffect:'burn',turns:skill.status.turns};
+    if(skill.trapStatus?.type==='bleed')skill.trapStatus={type:'bleed',coreEffect:'bleed',turns:skill.trapStatus.turns};
+    if(skill.status?.coreEffect==='burn')skill.description=skill.description.replace(/cháy[^.]*\./i,'Thiêu Đốt: đầu lượt mục tiêu mất 1% Máu tối đa, trong 2 lượt của người thi triển.');
+    if(skill.trapStatus?.coreEffect==='bleed')skill.description='Bẫy gây sát thương vật lý và Chảy Máu 2 lượt: đầu lượt mục tiêu nhận sát thương vật lý bằng 4% Máu tối đa. Bẫy tồn tại 3 lượt của người đặt, tối đa 2 bẫy.';
+  }
   function wording(text=''){return text.replace(/\bAD\b/g,'Sức mạnh').replace(/\bAP\b/g,'Nội lực').replace(/HP/g,'Máu').replace(/mana/gi,'năng lượng');}
   function scaleFormula(formula,factor){if(typeof formula==='number')return formula*factor;return Object.fromEntries(Object.entries(formula).map(([key,value])=>[legacyKeys[key]||key,value*factor]));}
   function rangedFormula(formula){if(!formula)return undefined;if(formula.min!==undefined&&formula.max!==undefined)return {min:typeof formula.min==='number'?formula.min:scaleFormula(formula.min,1),max:typeof formula.max==='number'?formula.max:scaleFormula(formula.max,1)};return {min:scaleFormula(formula,.9),max:scaleFormula(formula,1.1)};}
@@ -120,15 +128,15 @@
     for(const [key,value] of Object.entries(cls.base))stats[key]=round2(value+(cls.growth[key]||0)*(level-1));
     for(const passive of cls.passives)if(passive.level<=level)for(const [key,bonus] of Object.entries(passive.bonus))stats[key]+=bonus;
     stats.health=Math.max(1,Math.floor(stats.health));stats.energy=Math.max(1,Math.floor(stats.energy));
-    stats.critDamage=id==='Rogue'&&level>=20?150:125;
+    stats.critDamage=125;
     return {...stats,level,range:cls.range,hp:stats.health,ad:stats.strength,ap:stats.innerPower,resist:stats.magicResist,move:stats.speed,crit:stats.critChance,maxMana:stats.energy,manaRegen:stats.internalEnergy};
   }
   function coefficient(formula,stats){if(!formula)return 0;if(typeof formula==='number')return formula;return Math.max(0,(formula.base||0)+(formula.strength||formula.ad||0)*(stats.strength??stats.ad??1)+(formula.innerPower||formula.ap||0)*(stats.innerPower??stats.ap??1)+(formula.health||formula.hp||0)*(stats.maxhp||stats.health||stats.hp));}
   function damageRange(skill,stats){const one=(formula,edge)=>coefficient(formula?.[edge]??formula,stats);return {min:{physical:one(skill.physical,'min'),magic:one(skill.magic,'min')},max:{physical:one(skill.physical,'max'),magic:one(skill.magic,'max')}};}
   function rawDamage(skill,stats){const range=damageRange(skill,stats);return {physical:(range.min.physical+range.max.physical)/2,magic:(range.min.magic+range.max.magic)/2};}
   function mitigate(parts,target,ignoreArmor=0){
-    const armor=Math.max(0,(target.armor||0)*(1-(target.statuses?.shred?.power||0))*(1-ignoreArmor));
-    const resist=Math.max(0,target.magicResist??target.resist??0);
+    const armor=Math.max(0,(target.armor||0)*(1-Math.max(target.statuses?.shred?.power||0,target.statuses?.armorBreak?.power||0))*(1-ignoreArmor));
+    const resist=Math.max(0,(target.magicResist??target.resist??0)*(1-(target.statuses?.resistBreak?.power||0)));
     const physical=parts.physical*(target.classId==='Paladin'&&target.shield>0?.92:1);
     const reduction=1-Math.max(0,Math.min(100,target.damageReduction||0))/100;
     return (physical*100/(100+armor)+parts.magic*100/(100+resist))*reduction*(1-Math.max(0,Math.min(.95,target.guard||0)));
@@ -156,7 +164,7 @@
     return source.turnCount;
   }
   function turnOrder(actors){return actors.map((actor,index)=>({actor,index})).sort((a,b)=>(b.actor.agility||1)-(a.actor.agility||1)||a.index-b.index).map(item=>item.actor);}
-  function scaledSkill(skill,id,level){return {...skill,cost:Math.max(0,skill.cost-(id==='Wizard'&&level>=20&&skill.radius?1:0)),cd:Math.max(0,skill.cd-(id==='Fighter'&&level>=20&&skill.id==='fighter-wind'?1:0))};}
+  function scaledSkill(skill){return {...skill};}
   function skillList(id,level){return CLASSES[id].skills.map(skill=>scaledSkill(skill,id,level));}
   function defaultLoadout(id,level){return skillList(id,level).filter(skill=>skill.level<=level).slice(0,3).map(skill=>skill.id);}
   function xpRequired(level){return level>=20?0:180+45*(level-1);}

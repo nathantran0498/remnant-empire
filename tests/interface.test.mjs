@@ -46,12 +46,11 @@ test('blocked movement is disabled, and a new point clears confirmation',async()
   }finally{dom.window.close();}
 });
 
-test('skill tree previews growth, equips an unlocked ultimate, and locks changes after first action',async()=>{
-  const {dom,$,act,window,ready}=setup({classId:'Wizard',level:10});try{await ready();
-    $('#open-tree').click();assert.equal($('#tree-dialog').open,true);assert.equal(window.document.querySelectorAll('.tree-branch').length,3);assert.ok($('[data-equip="wizard-meteor"][data-slot="0"]'));
-    $('[data-equip="wizard-meteor"][data-slot="0"]').click();assert.ok($('[data-id="wizard-meteor"]'));
-    $('#tree-preview-level').value='20';$('#tree-preview-level').dispatchEvent(new window.Event('change'));assert.match($('#tree-stats').textContent,/84\.9/);assert.match($('#hero-class-label').textContent,/Lv\.10/);
-    $('#close-tree').click();await act('move',{x:6,y:7.5});$('#open-tree').click();assert.equal($('[data-equip="wizard-fire"][data-slot="0"]').disabled,true);assert.match($('#tree-equip-note').textContent,/Đang giao tranh/);
+test('learned ultimate can be equipped before combat and the skill workspace is read-only during combat',async()=>{
+  const {dom,$,act,assign,learnNode,ready}=setup({classId:'Wizard',level:15,battle:false});try{
+    learnNode('wizard-meteor');assign('wizard-meteor',0);assert.ok($('[data-id="wizard-meteor"]'));
+    await ready();await act('move',{x:6,y:7.5});$('#open-tree').click();assert.equal($('#skills-view').hidden,false);
+    $('[data-talent="wizard-fire"]').click();assert.equal($('[data-assign="wizard-fire"][data-slot="0"]').disabled,true);
   }finally{dom.window.close();}
 });
 
@@ -64,7 +63,7 @@ test('Ranger traps trigger during enemy movement, including a large animation ti
 
 test('Wizard fire applies burn and frost consumes it for a stronger hit preview',async()=>{
   const {dom,$,act}=setup({classId:'Wizard',level:5});try{
-    await act('move',{x:8,y:7.5});await act('wizard-fire','guard');assert.match($('#target-panel').textContent,/Cháy/);$('#end-turn').click();await until(()=>$('#round').textContent==='02'&&!$('#end-turn').disabled);
+    await act('move',{x:8,y:7.5});await act('wizard-fire','guard');assert.match($('#target-panel').textContent,/Thiêu Đốt/);$('#end-turn').click();await until(()=>$('#round').textContent==='02'&&!$('#end-turn').disabled);
     $('[data-id="wizard-frost"]').click();$('[data-unit="guard"]').click();if($('#action-popover').hidden)$('[data-unit="guard"]').click();assert.equal($('#confirm').disabled,false);assert.match($('#popover-detail').textContent,/\d+–\d+/);
     $('#confirm').click();await until(()=>!$('#end-turn').disabled||!$('#result').hidden);assert.match($('#log').textContent,/Băng tiễn/);
   }finally{dom.window.close();}
@@ -105,9 +104,9 @@ test('a complete victory grants XP once, levels up, and applies growth in the ne
 });
 
 test('Paladin stun skips a turn and short-term resolve prevents repeated stuns',async()=>{
-  const {dom,$,act,ready}=setup({classId:'Paladin',level:10});
+  const {dom,$,act,ready,learnNode,assign}=setup({classId:'Paladin',level:15,battle:false});
   try{
-    await ready();$('#open-tree').click();$('[data-equip="paladin-verdict"][data-slot="0"]').click();$('#close-tree').click();
+    learnNode('paladin-verdict');assign('paladin-verdict',0);assign('paladin-bash',2);await ready();
     await act('move',{x:9,y:7.5});$('#end-turn').click();await until(()=>$('#round').textContent==='02'&&!$('#end-turn').disabled);
     await act('paladin-bash','guard');assert.match($('#target-panel').textContent,/Choáng/);
     $('#end-turn').click();await until(()=>$('#round').textContent==='03'&&!$('#end-turn').disabled);assert.match($('#log').textContent,/bị choáng, bỏ lượt/);
@@ -116,17 +115,15 @@ test('Paladin stun skips a turn and short-term resolve prevents repeated stuns',
   }finally{dom.window.close();}
 });
 
-test('the character sheet displays all fourteen attributes and concrete active/passive skill information',async()=>{
-  const {dom,$,ready,window}=setup({classId:'Fighter'});
+test('character stats and talent bubbles show all attributes plus concrete active/passive information',()=>{
+  const {dom,$,window}=setup({classId:'Fighter',battle:false});
   try{
-    await ready();$('#open-tree').click();
-    const cells=[...window.document.querySelectorAll('#tree-stats .class-stat-grid>div')];
-    assert.equal(cells.length,14);
-    for(const label of ['Sức mạnh','Nội lực','Chính xác','Né tránh','Năng lượng','Nội năng','Nhanh nhẹn','Tốc độ','Sát thương chí mạng','Giảm thương'])assert.match($('#tree-stats').textContent,new RegExp(label));
-    assert.match($('#tree-stats').textContent,/125%/);
-    assert.match($('#tree-loadout').textContent,/Cường lực — Kỹ năng Bị động.*5 Sức mạnh/);
-    assert.match($('#skill-tree').textContent,/Kỹ năng Chủ động — Buff — S\/3 m/);
-    assert.match($('#skill-tree').textContent,/\d+–\d+ sát thương vật lý/);
+    const cells=[...window.document.querySelectorAll('#character-stats [data-stat]')];assert.equal(cells.length,15);
+    for(const label of ['Sức mạnh','Nội lực','Chính xác','Né tránh','Năng lượng','Nội năng','Nhanh nhẹn','Tốc độ','Sát thương chí mạng','Giảm thương'])assert.match($('#character-stats').textContent,new RegExp(label));
+    assert.match($('#character-stats').textContent,/125\.0%/);$('[data-view="skills"]').click();
+    assert.match($('#tree-innate').textContent,/Cường lực — Kỹ năng Bị động.*5 Sức mạnh/);
+    $('[data-talent="fighter-wind"]').click();assert.match($('#skill-bubble').textContent,/Kỹ năng Chủ động — Buff — S\/3 m/);
+    $('[data-talent="fighter-strike"]').click();assert.match($('#skill-bubble').textContent,/\d+–\d+ sát thương vật lý/);
   }finally{dom.window.close();}
 });
 
@@ -163,7 +160,7 @@ test('an evaded skill spends its action but deals no damage and applies no burn'
     await act('move',{x:8,y:7.5});window.Math.random=()=>.99999;
     await act('wizard-fire','guard');
     assert.match($('#target-panel').textContent,/38 \/ 38/);
-    assert.doesNotMatch($('#target-panel').textContent,/Cháy/);
+    assert.doesNotMatch($('#target-panel').textContent,/Thiêu Đốt/);
     assert.match($('#log').textContent,/né được Đạn lửa/);
     assert.doesNotMatch($('#log').textContent,/0 sát thương/);
     assert.match($('#action-state').textContent,/0\/1/);
@@ -197,9 +194,9 @@ test('a critical skill applies the confirmed total 125% and floors before intege
 });
 
 test('AOE confirmation displays a damage interval as well as radius and affected count',async()=>{
-  const {dom,$,ready}=setup({classId:'Wizard',level:10});
+  const {dom,$,ready,learnNode,assign}=setup({classId:'Wizard',level:15,battle:false});
   try{
-    await ready();$('#open-tree').click();$('[data-equip="wizard-meteor"][data-slot="0"]').click();$('#close-tree').click();
+    learnNode('wizard-meteor');assign('wizard-meteor',0);await ready();
     $('[data-id="wizard-meteor"]').click();$('[data-unit="guard"]').click();$('[data-unit="guard"]').click();
     assert.equal($('#action-popover').hidden,false);
     assert.match($('#popover-detail').textContent,/\d+–\d+ sát thương \/ mục tiêu/);
