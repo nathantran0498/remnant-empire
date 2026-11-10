@@ -21,3 +21,5 @@ V0.13: thanh sáu ô kỹ năng chỉ icon/phím, bốn ô thuốc nhỏ, cooldo
 V0.13.1: khung điều khiển là dock mờ trong `#field`, căn giữa sát đáy. Dùng một grid riêng cho vật phẩm / chỉ số / kỹ năng, không kế thừa bố cục flex ngang cũ. Ô kỹ năng khoảng44px, vật phẩm32px; màn nhỏ nút kết thúc lượt chuyển xuống hàng riêng.
 
 V0.13.2: `arena-status` dùng một cột: tên/avatar, Máu, Năng lượng, hàng Action/Bonus/di chuyển. Không tái sử dụng `player-summary`/`portrait` cũ; mỗi thanh là grid nhãn/thanh/số, các tài nguyên hành động wrap độc lập.
+
+V0.13.3: mọi ô kỹ năng dùng biểu tượng chi phí góc dưới trái; số lượng thuốc chuyển góc dưới phải. Ô kỹ năng mục tiêu có cooldown góc trên phải từ đồng hồ lượt/cooldown của chính đơn vị đó. Hai rail hiệu ứng nhân vật chính độc lập selection, buff trái/debuff phải ngoài dock, cùng renderer và hover/focus/click với chip mục tiêu. Màn hẹp chuyển hai rail lên ngoài cạnh trên, vẫn chia trái/phải. Không có hiệu ứng thì ẩn nhóm tương ứng.

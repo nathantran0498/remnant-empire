@@ -237,3 +237,33 @@ body{padding-left:var(--nav-width)}
   #field #skills .skill-icon{font-size:19px}
   #field .arena-actions{column-gap:9px}
 }
+
+/* Shared action costs: bottom-left, away from shortcut and cooldown corners. */
+#field #skills .skill-resource,#field .battle-items .skill-resource,#field .target-skill .skill-resource{
+  position:absolute;left:4px;right:auto;top:auto;bottom:4px;display:flex;line-height:0;
+}
+#field .battle-items .item-count{left:auto;right:4px}
+#field .target-skill{position:relative;min-width:0}
+#field .target-skill .skill-resource .resource-icon{width:8px;height:8px;flex:0 0 8px}
+#field .target-kit{padding-top:5px;padding-right:5px}
+#field .target-skill .cooldown-badge{position:absolute;top:-5px;right:-5px;left:auto;bottom:auto}
+/* These rails sit outside the translucent player dock and stay independent of selection. */
+#field .hero-effect-rail{
+  position:absolute;top:52px;bottom:auto;width:144px;max-height:150px;
+  overflow:auto;scrollbar-width:thin;scrollbar-color:#a49260 #203625;
+}
+#field .hero-buff-rail{right:calc(100% + 8px);left:auto}
+#field .hero-debuff-rail{left:calc(100% + 8px);right:auto}
+#field .hero-effect-rail .target-effects{margin:0}
+#field .hero-effect-rail .target-effects>small{display:none}
+#field .hero-effect-rail .effect-tags{display:flex;flex-direction:column;align-items:stretch;gap:5px}
+#field .hero-effect-rail .effect-tag{display:flex;justify-content:space-between;gap:7px;width:100%;min-height:29px;padding:4px 5px 4px 8px;box-shadow:0 3px 9px #071d1466}
+#field .hero-effect-rail .effect-name{font-size:10px;line-height:1.4}
+#field .hero-effect-rail .effect-turns{flex:0 0 21px;width:21px;height:21px;font-size:10px}
+@media(max-width:1000px){
+  #field .hero-effect-rail{top:auto;bottom:calc(100% + 8px);width:calc(50% - 4px);max-height:100px}
+  #field .hero-buff-rail{left:0;right:auto}
+  #field .hero-debuff-rail{right:0;left:auto}
+}
+#field #skills .skill-resource .resource-icon{width:8px;height:8px;flex:0 0 8px}
+#field .battle-items .skill-resource .resource-icon{width:7px;height:7px;flex:0 0 7px}
