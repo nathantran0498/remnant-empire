@@ -1,6 +1,6 @@
 # Remnant of the Empire
 
-Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.12.1.
+Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.12.2.
 
 ## Chơi
 
@@ -54,7 +54,7 @@ Giới hạn: hai bản đồ khám phá 72×40m, đấu trường 20×12m với
 
 V0.11.1 sửa đồng bộ Tốc độ/di chuyển, preview sát thương khi có buff và hướng chiêu rỗng; năng lượng dùng thanh đặc, chip hiệu ứng chiến đấu chỉ có tên + số lượt, hover có thông số. [Báo cáo rà soát kỹ năng](docs/SKILL_AUDIT.md).
 
-## Thám hiểm · v0.12.1
+## Thám hiểm · v0.12.2
 
 Bấm **THÁM HIỂM** để mở danh sách địa điểm bên phải. Mỗi thẻ có hình đại diện, tên và cấp quái. Chọn Thành Solgaard hoặc Rừng rậm Irrowa. Khung khám phá phủ phần màn hình bên phải thanh điều hướng, bản đồ72×40m gấp12 lần diện tích đấu trường.
 
@@ -68,7 +68,7 @@ Bấm **THÁM HIỂM** để mở danh sách địa điểm bên phải. Mỗi t
 
 Tài nguyên, nhóm đã thắng, địa điểm và vị trí được lưu cùng nhân vật trên thiết bị. Chưa có hồi sinh nhóm quái/tài nguyên; mỗi combat khởi tạo đầy Máu/Năng lượng và ba bình như bản thử trước. NPC thành chưa mở dịch vụ. Chi tiết: [Thế giới khám phá](docs/EXPLORATION.md).
 
-## XP và trở lại arena · v0.12.1
+## XP và trở lại arena · v0.12.2
 
 XP lên cấp L→L+1: **100 +45 × (L−1 +floor(L/10))**. XP mỗi quái cấp M: **max(1, floor(4×√M))**. Thưởng cả nhóm là tổng từng quái, chỉ nhận khi thắng. Chưa có điều chỉnh theo chênh lệch cấp. Trần hiện tại vẫn cấp30; XP dư trong save cũ được quy đổi qua các mốc mới khi tải, không mất XP hoặc dữ liệu trang bị/túi.
 
