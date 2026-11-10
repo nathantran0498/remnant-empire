@@ -14,7 +14,7 @@ export function setup({classId='Fighter',level=1,name='Astra',create=true,saved=
   const schedule=window.setTimeout.bind(window);window.setTimeout=(callback,ms)=>schedule(callback,Math.min(ms,2));
   window.Math.random=()=>.5;
   if(saved)window.localStorage.setItem('remnant-character-v4',JSON.stringify(saved));
-  const sources=standalone?[...window.document.querySelectorAll('script')].map(script=>script.textContent):['effects.js','classes.js','skills.js','progression.js','combat.js','ui.js','menus.js','game.js'].map(file=>readFileSync(new URL(`../dist/${file}`,import.meta.url),'utf8'));
+  const sources=standalone?[...window.document.querySelectorAll('script')].map(script=>script.textContent):['effects.js','classes.js','skills.js','progression.js','combat.js','ui.js','menus.js','world-data.js','exploration.js','game.js'].map(file=>readFileSync(new URL(`../dist/${file}`,import.meta.url),'utf8'));
   for(const source of sources)runInContext(source,dom.getInternalVMContext());
   function submit(id=classId,lv=level,characterName=name){$(`[data-class="${id}"]`).click();$('#character-level').value=String(lv);$('#character-level').dispatchEvent(new window.Event('change'));$('#character-name').value=characterName;$('#character-form').dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));}
   function learnNode(id,rank=1){
@@ -25,10 +25,10 @@ export function setup({classId='Fighter',level=1,name='Astra',create=true,saved=
     while(window.RemnantProgression.rankOf(progress,id)<rank){const plus=$(`[data-talent="${id}"] [data-learn]`);assert.equal(plus.disabled,false,plus.dataset.unavailableReason);plus.click();progress=JSON.parse(window.localStorage.getItem('remnant-character-v4'));}
   }
   function assign(id,slot=0){$('[data-view="skills"]').click();$(`[data-talent="${id}"]`).click();$(`[data-assign="${id}"][data-slot="${slot}"]`).click();}
-  if(create){submit();if(battle&&!learned.length)learnNode(window.RemnantRules.CLASSES[classId].skills[0].id);for(const id of learned)learnNode(id);if(battle)$('[data-view="battle"]').click();}
+  if(create){submit();if(battle&&!learned.length)learnNode(window.RemnantRules.CLASSES[classId].skills[0].id);for(const id of learned)learnNode(id);if(battle)dom.window.RemnantGame.navigate('battle');}
   const clickMap=(x,y)=>$('#battle').dispatchEvent(new window.MouseEvent('click',{bubbles:true,clientX:250+x*30,clientY:100+y*30}));
   const pointOf=id=>{const node=$(`[data-unit="${id}"]`);return {x:(parseFloat(node.style.left)-150)/30,y:(parseFloat(node.style.top)-5)/30};};
-  const ready=()=>{if($('#battle-view').hidden)$('[data-view="battle"]').click();return until(()=>!$('#end-turn').disabled||!$('#result').hidden);};
+  const ready=()=>{if($('#battle-view').hidden)dom.window.RemnantGame.navigate('battle');return until(()=>!$('#end-turn').disabled||!$('#result').hidden);};
   async function act(id,target){await ready();const skill=$(`[data-id="${id}"]`);assert.ok(skill,`Missing skill ${id}`);assert.equal(skill.disabled,false,`${id} unavailable: ${skill.dataset.tooltipNote||skill.dataset.tooltip}`);skill.click();if(typeof target==='string'){const unit=$(`[data-unit="${target}"]`);unit.click();if($('#action-popover').hidden)unit.click();}else if(target){clickMap(target.x,target.y);if($('#action-popover').hidden)clickMap(target.x,target.y);}assert.equal($('#confirm').hidden,false);assert.equal($('#confirm').disabled,false,$('#popover-detail').textContent);$('#confirm').click();await until(()=>!$('#end-turn').disabled||!$('#result').hidden);}
   return {dom,window,$,clickMap,pointOf,submit,act,ready,learnNode,assign,rules:window.RemnantRules,progression:window.RemnantProgression};
 }

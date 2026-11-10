@@ -1,6 +1,6 @@
 # Remnant of the Empire
 
-Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.11.1.
+Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.12.0.
 
 ## Chơi
 
@@ -10,7 +10,7 @@ Nhập tên, chọn Fighter / Paladin / Rogue / Ranger / Warlock / Wizard. Cấp
 
 Nhân vật mới cấp 1 có **1 điểm kỹ năng**, chưa học sẵn kỹ năng nào. Vào **Kỹ năng**, chọn một trong hai kỹ năng cấp 1 và bấm +. Mỗi cấp thêm một điểm; mỗi bậc tốn một điểm, tối đa bậc 5. Bị động trong cây chỉ có tác dụng sau khi học; không còn nội tại class có sẵn. Có 11 nút mỗi class, trải qua bảy mốc cấp 1–30. Cấp lẻ nối dọc theo hai cột cố định; cấp 10/20/30 đứng giữa, không yêu cầu prerequisite. Ba ô chủ động mang theo trận được gắn riêng; đánh thường, di chuyển và bình máu luôn sẵn có.
 
-Thanh trái cố định: **Nhân vật / Kỹ năng / Túi đồ / Cửa hàng**, thêm nút Vào chiến trường. Túi đồ toàn bộ và Cửa hàng hiện vẫn là màn hình dự kiến; danh sách trang bị theo slot/class đã dùng được trong trang Nhân vật. Thay đồ/học điểm trước hoặc sau trận; không sửa giữa giao tranh.
+Thanh trái cố định: **Nhân vật / Kỹ năng / Túi đồ / Cửa hàng**, thêm nút THÁM HIỂM. Túi đồ hiển thị nguyên liệu đã thu thập; danh sách trang bị theo slot/class nằm ở trang Nhân vật. Cửa hàng hiện là màn hình dự kiến. Thay đồ/học điểm trước hoặc sau trận; không sửa giữa giao tranh.
 
 ## Điều khiển
 
@@ -50,6 +50,20 @@ npm run build:standalone
 
 Không cần thư viện runtime. Các mô-đun tách effects → classes → skills → progression → combat → ui → menus → game. `build:standalone` nhúng toàn bộ vào một HTML, dùng sans-serif hệ thống khi offline.
 
-Giới hạn: một trận mẫu 20×12m, ba địch; chưa có chiến dịch, shop thật hoặc hệ thống đồ rơi. Bộ kiểm thử model/DOM kiểm tra hành vi; không thay thế kiểm thử hình ảnh trên trình duyệt.
+Giới hạn: hai bản đồ khám phá 72×40m, đấu trường 20×12m với 1–3 đối thủ/nhóm; chưa có chiến dịch, shop thật hoặc hệ thống đồ rơi trang bị. Bộ kiểm thử model/DOM kiểm tra hành vi; không thay thế kiểm thử hình ảnh trên trình duyệt.
 
 V0.11.1 sửa đồng bộ Tốc độ/di chuyển, preview sát thương khi có buff và hướng chiêu rỗng; năng lượng dùng thanh đặc, chip hiệu ứng chiến đấu chỉ có tên + số lượt, hover có thông số. [Báo cáo rà soát kỹ năng](docs/SKILL_AUDIT.md).
+
+## Thám hiểm · v0.12.0
+
+Bấm **THÁM HIỂM** để mở danh sách địa điểm bên phải. Mỗi thẻ có hình đại diện, tên và cấp quái. Chọn Thành Solgaard hoặc Rừng rậm Irrowa. Khung khám phá phủ phần màn hình bên phải thanh điều hướng, bản đồ72×40m gấp12 lần diện tích đấu trường.
+
+- Chuột trái: đi tới điểm trống, tự vòng vật cản. Bấm NPC/tài nguyên/nhóm địch để tự tới gần và tương tác. Không giới hạn mét theo lượt ngoài khám phá.
+- Rê sát viền: kéo camera từ từ. **Về nhân vật** đưa camera về chỗ đang đứng.
+- **M / Bản đồ**: bản đồ nhỏ; NPC là chấm vàng, hover hiện tên, bấm để tìm đường tới NPC. Chấm đỏ là nhóm địch, hình thoi xanh là bạn.
+- Solgaard có tường thành/cổng ở Bắc–Đông–Nam–Tây, bốn tháp góc, nhà gạch đổ nát; ba NPC: Thầy thuốc Harrington, Thợ rèn Arch, Tu sĩ Von Swarzer. Hội thoại hiện thông báo nội dung đang khóa.
+- Irrowa có10 nhóm quái cố địnhLv1–5, 12 que gỗ,6 mỏ đá,6 mỏ đồng. Nhặt/khai thác mỗi điểm nhận1–3 đơn vị, lưu ngay vào Túi đồ. Mỗi điểm thu thập một lần.
+- Bấm nhóm địch, xem danh sách tên/level/Máu/Giáp/Kháng phép/tầm, chọn Chiến đấu hoặc Quay lại. Combat chuyển sang đấu trường riêng và dùng đúng đối thủ đã xem.
+- Thắng nhận XP một lần, nhóm biến mất khỏi bản đồ. **Trở lại thám hiểm** quay về vị trí vừa rời; thua có thể thử lại hoặc về bản đồ. Không đổi khu khi trận chưa kết thúc.
+
+Tài nguyên, nhóm đã thắng, địa điểm và vị trí được lưu cùng nhân vật trên thiết bị. Chưa có hồi sinh nhóm quái/tài nguyên; mỗi combat khởi tạo đầy Máu/Năng lượng và ba bình như bản thử trước. NPC thành chưa mở dịch vụ. Chi tiết: [Thế giới khám phá](docs/EXPLORATION.md).

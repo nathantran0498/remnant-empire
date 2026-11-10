@@ -1,0 +1,27 @@
+# Thế giới khám phá · v0.12.0
+
+Luồng người chơi: Tạo/Tiếp tục → Nhân vật → THÁM HIỂM → chọn địa điểm ở panel phải → đi tự do → NPC/tài nguyên/nhóm địch → xem trước → đấu trường riêng → thưởng XP và trở về bản đồ.
+
+## Bản đồ
+
+Mỗi khu72×40m, diện tích2880m² so với đấu trường240m²: lớn12 lần. Bản đồ lớn được vẽ Canvas theo viewport, không kéo giãn đấu trường cũ. Camera tự giới hạn trong bản đồ, kéo ở bốn cạnh khi hover; nút Về nhân vật để định tâm. Tìm đường A* lưới0.5m, không cắt góc hoặc đi xuyên thân cây, nhà/tường/tháp; có kiểm tra từng đoạn để tránh lướt qua vật cản giữa hai ô. Va chạm tra theo ô không gian để giữ tìm đường nhanh.
+
+**Solgaard:** tường thành chia bốn cổng chính ở giữa các cạnh; bốn tháp ở góc hình chữ nhật;12 cụm nhà gạch hỏng và đường giao giữa thành. Ba NPC nằm ở khu có thể đến được, đánh dấu vàng trên minimap. Bấm NPC tự đến gần và mở dialogue; hiện chỉ có “Nội dung hiện đang khóa.” Không có quái trong thành.
+
+**Irrowa:** rừng, đường đất, dòng nước nông mang tính trang trí; cây có va chạm thân.10 nhóm quái có1–3 thành viên, cấp1–5. Sói/cướp/cung thủ/pháp sư có bộ chỉ số theo cấp riêng, không tăng theo cấp người chơi. Mỗi nhóm hiển thị thành viên và thông số trước khi vào trận. Bản đồ có12 điểm gỗ,6 mỏ đá,6 mỏ đồng. Đá xám nhạt; đồng có nền xám và vân nâu. Mỗi điểm cho1–3 tài nguyên và chỉ nhận một lần.
+
+Bản đồ nhỏ bằng M có NPC chấm vàng/tooltip tên, nhóm địch chấm đỏ, nhân vật hình thoi xanh và viền camera. M chỉ là bản đồ nhỏ ở khám phá; trong đấu trường vẫn là chọn Di chuyển. Bản đồ nhỏ và dialogue tạm dừng di chuyển; đổi trang dừng đường đi. Mở bản đồ nhỏ không dịch chuyển nhân vật.
+
+## Combat và tiến trình
+
+Giữ engine Action/Bonus, mét, kỹ năng/hiệu ứng/hồi chiêu của v0.11.1. Nhóm trên bản đồ truyền đúng thành viên/cấp sang arena20×12m. Nhóm có tối đa3 địch, bộ đếm hạ gục theo số địch thật. Sói có hình vẽ riêng và AI cận chiến.
+
+Thưởng = tổng15 +25×cấp của từng địch. Thắng đánh dấu nhóm trước khi lưu XP và chỉ thưởng một lần. Trở lại đúng vị trí khám phá trước trận. Thua giữ nhóm, có thể thử lại hoặc quay về. Không đổi khu khi trận chưa xong. Trang bị/skill chỉ sửa trước/sau combat như trước. Combat mẫu vẫn nạp đầy Máu/Năng lượng và ba bình khi khởi tạo, chưa có hệ thống hao mòn xuyên trận.
+
+Profile lưu `world.version=1`, zoneId, vị trí từng khu, materials wood/stone/copper, collected IDs, defeated IDs. Lọc ID không hợp lệ, trùng lặp, vị trí mắc vật cản và số lượng âm khi tải. Resource/chiến thắng lưu ngay; vị trí lưu theo nhịp và khi đổi trang/pagehide. Không có backend hoặc chia sẻ tiến trình giữa thiết bị. Điểm tài nguyên/quái chưa respawn trong bản thử.
+
+## Kiểm chứng
+
+Kiểm tra cổng/tháp, kích thước, đường đến mọi NPC/nhóm địch/tài nguyên, đoạn đường không xuyên vật cản, số lượng1–3 và chống nhặt lặp, giữ túi qua Continue, mở/đóng khu vực và dialogue, marker NPC/tooltip trên minimap, camera ở viền, tên/cấp đối thủ đúng trong arena, XP chỉ nhận một lần và nhóm biến mất khi trở lại. Giữ bộ kiểm thử combat trước và kiểm tra bản HTML offline có đầy đủ mô-đun.
+
+Môi trường xem thử trình duyệt hiện không mở được relay cổng4173. Bộ kiểm tra model/DOM không xác nhận hình ảnh và hiệu năng trên mọi thiết bị; cần playtest trình duyệt thực tế sau bản thử này.

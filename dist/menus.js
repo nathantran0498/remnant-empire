@@ -9,14 +9,15 @@
     const profile=()=>bridge.profile();
     const itemName=item=>`<span class="rarity-name" style="--rarity:${rarityOf(item).color}">${esc(item.name)}</span>`;
     function identity(){const p=profile(),cls=R.CLASSES[p.classId];return `<div class="workspace-identity"><span class="identity-seal" style="--class-color:${cls.color}">${cls.icon}</span><div><span class="eyebrow">HỒ SƠ NHÂN VẬT</span><h1>${esc(p.name)}</h1><p>${p.classId} <span>·</span> Cấp ${p.level} <span>·</span> ${cls.role}</p></div><div class="profile-progress"><b>${p.level===30?'Cấp tối đa':`${p.xp} / ${R.xpRequired(p.level)} XP`}</b><span class="xp-track"><i style="width:${p.level===30?100:p.xp/R.xpRequired(p.level)*100}%"></i></span><small>${P.skillPoints(p)} điểm kỹ năng chưa dùng</small></div></div>`;}
-    function refresh(){if(!profile())return;const p=profile();$('#nav-avatar').textContent=R.CLASSES[p.classId].icon;$('#nav-name').textContent=p.name;$('#nav-class').textContent=`${p.classId} · Lv.${p.level}`;$('#nav-points').textContent=P.skillPoints(p);$('#nav-points').hidden=!P.skillPoints(p);if(view==='character')renderCharacter();if(view==='skills')renderSkills();}
+    function refresh(){if(!profile())return;const p=profile();$('#nav-avatar').textContent=R.CLASSES[p.classId].icon;$('#nav-name').textContent=p.name;$('#nav-class').textContent=`${p.classId} · Lv.${p.level}`;$('#nav-points').textContent=P.skillPoints(p);$('#nav-points').hidden=!P.skillPoints(p);if(view==='character')renderCharacter();if(view==='skills')renderSkills();if(view==='inventory')bridge.inventoryOpened?.();}
     function show(next){
       if(!profile())return;
+      if(bridge.canNavigate&&!bridge.canNavigate(next))return;
       if(bridge.busy()){bridge.notify('Hãy chờ hành động hiện tại kết thúc.');return;}
       closeSkill();view=next;
-      for(const id of ['character','skills','inventory','shop','battle'])$('#'+id+'-view').hidden=id!==next;
+      for(const id of ['character','skills','inventory','shop','battle','exploration'])$('#'+id+'-view').hidden=id!==next;
       document.querySelectorAll('[data-view]').forEach(button=>{button.classList.toggle('nav-current',button.dataset.view===next);button.setAttribute('aria-current',button.dataset.view===next?'page':'false');});
-      $('#active-location').textContent={character:'Nhân vật',skills:'Kỹ năng',inventory:'Túi đồ',shop:'Cửa hàng',battle:'Chiến trường'}[next];
+      $('#active-location').textContent={character:'Nhân vật',skills:'Kỹ năng',inventory:'Túi đồ',shop:'Cửa hàng',battle:'Chiến trường',exploration:'Thám hiểm'}[next];
       bridge.viewChanged(next);refresh();
       if(next==='battle')bridge.enterBattle();
     }

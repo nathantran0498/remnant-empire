@@ -54,7 +54,7 @@ test('workspace has no enemy actions before entering combat, and combat blocks r
     await new Promise(r=>setTimeout(r,20));assert.doesNotMatch($('#log').textContent,/di chuyển\.|tấn công/);
     await ready();$('#open-tree').click();assert.equal($('#skills-view').hidden,false);assert.equal($('[data-talent="wizard-fire"] [data-learn]').disabled,true);
     $('[data-view="character"]').click();const id='Wizard-weapon-Common-0';$(`[data-item="${id}"]`).click();assert.equal($('[data-toggle-equipment]').disabled,true);
-    $('[data-view="battle"]').click();await until(()=>!$('#end-turn').disabled);assert.equal($('#battle-view').hidden,false);
+    dom.window.RemnantGame.navigate('battle');await until(()=>!$('#end-turn').disabled);assert.equal($('#battle-view').hidden,false);
   }finally{dom.window.close();}
 });
 test('the single HTML file contains the complete character and skills workspace without external scripts or styles',()=>{
