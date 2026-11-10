@@ -24,3 +24,22 @@ test('equipment procs share definitions, heal actual HP damage, restore missing 
  for(const effect of ['freeze','poison','bleed','burn','armorBreak','resistBreak','silence','disease']){const {C,E,a,b,ctx}=harness();a.equipmentItems=[{special:{effect,chance:100}}];C.attack(a,b,a.basic,ctx);assert.ok(b.statuses[effect],effect);assert.equal(b.statuses[effect].sourceId,a.id);assert.equal(b.statuses[effect].name,E.DEFINITIONS[effect].name);}
  const {C,a,b,ctx,events}=harness();a.hp=1;a.omniVamp=5;a.mana=0;a.equipmentItems=[{special:{effect:'energyRestore',chance:100}},{special:{effect:'reflect',chance:100}}];b.equipmentItems=[{special:{effect:'reflect',chance:100}}];const r=C.attack(a,b,a.basic,ctx);assert.ok(events.some(e=>e.event==='heal'&&e.target===a));assert.equal(a.mana,a.maxMana*.1);assert.ok(events.filter(e=>e.amount).length<=3);assert.ok(r.hpDamage>0);
 });
+
+test('movement buffs share the real speed stat, respect slow/root and expire without compounding',()=>{
+ const {C,R,a,b,ctx,skill}=harness('Rogue');C.startTurn(a,ctx);C.resolveCast(a,skill('rogue-step'),[],ctx);assert.equal(R.effectiveStat(a,'speed'),6);C.endTurn(a,ctx);C.startTurn(a,ctx);assert.equal(R.effectiveStat(a,'speed'),9);assert.equal(a.maxMove,9);assert.equal(a.move,9);a.statuses.slow={power:.5};assert.equal(R.effectiveStat(a,'speed'),4.5);delete a.statuses.slow;C.endTurn(a,ctx);C.startTurn(a,ctx);assert.equal(a.move,6);
+ a.move=4;C.applyEffect(b,a,{type:'slow',turns:2,chance:100,power:.5},ctx);assert.equal(a.maxMove,3);assert.equal(a.move,1);C.applyEffect(b,a,{type:'root',turns:2,chance:100},ctx);C.resolveCast(a,{extraMove:3},[],ctx);assert.equal(a.move,0);assert.equal(R.effectiveStat(a,'speed'),0);
+});
+test('buffed damage preview equals resolved non-critical damage and never consumes a buff during preview',()=>{
+ for(const [classId,id] of [['Rogue','rogue-assassinate'],['Paladin','paladin-verdict'],['Wizard','wizard-fire']]){const {C,a,b,ctx,skill}=harness(classId);ctx.random=()=>0;a.baseStats.critChance=0;b.hp=300;a.buffs.nextStrike={power:.15};a.statuses.weakness={power:.15};a.passives.trueOnHit=.02;C.applyEffect(a,a,{type:'divineBlessing',turns:3,amount:16},ctx);const preview=C.previewAttack(a,b,skill(id));assert.ok(a.buffs.nextStrike);const result=C.attack(a,b,skill(id),ctx);assert.equal(result.damage,preview.min,id);assert.equal(a.buffs.nextStrike,undefined);}
+});
+test('all 66 skill nodes apply their advertised damage, buffs, healing, shields or learned passives at every rank',()=>{
+ const base=harness(),ids=Object.keys(base.R.CLASSES);let checked=0;
+ for(const classId of ids)for(const node of base.P.nodesFor(classId))for(let rank=1;rank<=5;rank++){
+  const {C,R,P,p,a,b,ctx,skill}=harness(classId);ctx.random=()=>0;a.baseStats.critChance=0;a.hp=Math.floor(a.maxhp/2);const resolved=skill(node.id,rank),before=a.hp;
+  if(node.activation==='passive'){const buy=id=>{const n=P.nodesFor(classId).find(n=>n.id===id);for(const [required] of n.prereqs)if(!P.rankOf(p,required))buy(required);assert.ok(P.learn(p,id));};for(let n=0;n<rank;n++)buy(node.id);const stats=P.characterStats(p);for(const key of Object.keys(resolved.bonus||{}))assert.ok(stats[key]>R.statsFor(classId,30)[key]);for(const key of Object.keys(resolved.passive||{}))assert.equal(stats.passiveFlags[key],resolved.passive[key]);}
+  else if(resolved.kind==='zone'){C.applyEffect(a,b,resolved.zoneStatus,ctx);assert.ok(b.statuses[resolved.zoneStatus.type]);}
+  else{const result=C.resolveCast(a,resolved,[b],ctx);if(R.damageTypeOf(resolved)){assert.equal(result.hits,1,node.id);assert.ok(b.hp<b.maxhp,node.id);}if(resolved.healing)assert.ok(a.hp>before,node.id);if(resolved.shieldFlat||resolved.shieldHealth||resolved.shieldPerHit)assert.ok(a.shield>0,node.id);if(resolved.regen)assert.ok(a.buffs.regen);for(const e of resolved.buffs||[])assert.ok(a.buffs[e.type],node.id);for(const e of [resolved.status,resolved.trapStatus,resolved.aura].filter(Boolean))if(e.type==='knockback')assert.ok(b.pendingKnockback);else assert.ok(b.statuses[e.type],node.id);}
+  checked++;
+ }
+ assert.equal(checked,330);
+});

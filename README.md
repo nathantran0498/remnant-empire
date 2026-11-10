@@ -1,6 +1,6 @@
 # Remnant of the Empire
 
-Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.11.0.
+Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.11.1.
 
 ## Chơi
 
@@ -51,3 +51,5 @@ npm run build:standalone
 Không cần thư viện runtime. Các mô-đun tách effects → classes → skills → progression → combat → ui → menus → game. `build:standalone` nhúng toàn bộ vào một HTML, dùng sans-serif hệ thống khi offline.
 
 Giới hạn: một trận mẫu 20×12m, ba địch; chưa có chiến dịch, shop thật hoặc hệ thống đồ rơi. Bộ kiểm thử model/DOM kiểm tra hành vi; không thay thế kiểm thử hình ảnh trên trình duyệt.
+
+V0.11.1 sửa đồng bộ Tốc độ/di chuyển, preview sát thương khi có buff và hướng chiêu rỗng; năng lượng dùng thanh đặc, chip hiệu ứng chiến đấu chỉ có tên + số lượt, hover có thông số. [Báo cáo rà soát kỹ năng](docs/SKILL_AUDIT.md).

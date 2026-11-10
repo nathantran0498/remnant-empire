@@ -42,3 +42,5 @@ test('class roles retain distinct bulk, burst, accuracy and sustainable pools ac
  for(const lv of [1,10,20,30]){const all=Object.fromEntries(Object.keys(R.CLASSES).map(id=>[id,R.statsFor(id,lv)]));assert.ok(all.Paladin.health>all.Fighter.health);assert.ok(all.Fighter.armor>all.Rogue.armor);assert.ok(all.Wizard.health<all.Warlock.health);assert.ok(all.Rogue.evasion>all.Ranger.evasion);assert.ok(all.Ranger.accuracy>all.Rogue.accuracy);assert.ok(all.Wizard.innerPower>all.Warlock.innerPower);assert.ok(all.Warlock.internalEnergy>all.Fighter.internalEnergy);}
  const rogue=P.normalizeProgress({classId:'Rogue',level:30}),fighter=P.normalizeProgress({classId:'Fighter',level:30});const r=R.damageRange(P.abilityFor(rogue,'rogue-assassinate',5),P.characterStats(rogue));const f=R.damageRange(P.abilityFor(fighter,'fighter-strike',5),P.characterStats(fighter));assert.ok(r.max.physical>f.max.physical);
 });
+
+test('zero-length directional aim never includes any target, even across the battlefield',()=>{for(const shape of ['line','cone'])assert.equal(R.affected({shape,range:5,width:1,angle:Math.PI/3},{x:0,y:0},{x:0,y:0},[{x:1,y:0},{x:100,y:100}]).length,0);});

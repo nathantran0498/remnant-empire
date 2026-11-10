@@ -13,3 +13,5 @@ Esc đóng lớp đang đọc trước (định nghĩa → tooltip/dropdown/help
 Từ v0.10.1, bỏ toàn bộ diễn giải trong ngoặc sau tên hiệu ứng; giữ tên gạch chân và thời lượng cạnh tên. Diễn giải chi tiết nằm trong bubble. Khiên Ảo hiển thị số điểm và số lượt trực tiếp (ví dụ: Khiên Ảo 30 điểm trong 2 lượt); bubble chỉ mô tả lớp máu ảo chống đỡ sát thương, không lặp số điểm/thời lượng. Chip Khiên Ảo trên mục tiêu hiện giá trị còn lại và số lượt bên cạnh.
 
 Từ v0.10.2, mọi bubble hiệu ứng chỉ mô tả cơ chế chung, không chứa giá trị, xác suất hoặc số lượt. Toàn bộ thông số được hiển thị cạnh tên hiệu ứng trong mô tả kỹ năng và chip mục tiêu, không dùng ngoặc; áp dụng cùng một renderer cho sáu class, cả bậc hiện tại và kế tiếp.
+
+V0.11.1: riêng chip hiệu ứng trong chiến đấu chỉ có tên và ô vuông số lượt; hover hiện lại toàn bộ thông số, nguồn và thời lượng theo yêu cầu mới. Cây kỹ năng giữ cách hiển thị thông số bên cạnh tên. Thanh Năng lượng là thanh đặc tương tự Máu.
