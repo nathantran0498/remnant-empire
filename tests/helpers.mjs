@@ -14,7 +14,7 @@ export function setup({classId='Fighter',level=1,name='Astra',create=true,saved=
   const schedule=window.setTimeout.bind(window);window.setTimeout=(callback,ms)=>schedule(callback,Math.min(ms,2));
   window.Math.random=()=>.5;
   if(saved)window.localStorage.setItem('remnant-character-v4',JSON.stringify(saved));
-  const sources=standalone?[...window.document.querySelectorAll('script')].map(script=>script.textContent):['effects.js','classes.js','skills.js','progression.js','combat.js','ui.js','menus.js','world-data.js','exploration.js','game.js'].map(file=>readFileSync(new URL(`../dist/${file}`,import.meta.url),'utf8'));
+  const sources=standalone?[...window.document.querySelectorAll('script')].map(script=>script.textContent):['effects.js','classes.js','skills.js','progression.js','economy.js','combat.js','npc-skills.js','ui.js','menus.js','world-data.js','exploration.js','game.js'].map(file=>readFileSync(new URL(`../dist/${file}`,import.meta.url),'utf8'));
   for(const source of sources)runInContext(source,dom.getInternalVMContext());
   function submit(id=classId,lv=level,characterName=name){$(`[data-class="${id}"]`).click();$('#character-level').value=String(lv);$('#character-level').dispatchEvent(new window.Event('change'));$('#character-name').value=characterName;$('#character-form').dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));}
   function learnNode(id,rank=1){

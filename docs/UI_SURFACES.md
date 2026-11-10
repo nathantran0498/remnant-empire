@@ -6,7 +6,7 @@ Tooltip game, bubble trang bị, bubble kỹ năng, bubble hiệu ứng, xác nh
 
 Tên kỹ năng nằm riêng ở tiêu đề; bên dưới là loại, cách dùng, tầm/bán kính, tài nguyên, giá Năng lượng/CD. Body chỉ ghi kết quả hiện tại, không nhắc lại tên/loại/tầm và không ghi công thức lên cấp. So sánh bậc tiếp theo dùng cùng renderer. Nếu sát thương bậc thấp làm tròn về cùng một số, hiện lưu ý làm tròn; không thay scaling trong file.
 
-Cụm sát thương Vật lý đỏ, Phép xanh, Chuẩn trắng đậm. Hiệu ứng có gạch chân chấm; hover, focus hoặc chạm mở bubble riêng từ registry trung tâm. Bubble nhỏ không thay thế DOM của bubble kỹ năng cha. Skill bubble hủy timer khi chuyển qua phần tử con/di chuyển vào bubble, tránh chập chờn. Nút i trong thanh chiến đấu ghim nội dung để đọc hoặc chạm hiệu ứng.
+Cụm sát thương Vật lý đỏ, Phép xanh, Chuẩn trắng đậm. Hiệu ứng có gạch chân chấm; hover, focus hoặc chạm mở bubble riêng từ registry trung tâm. Bubble nhỏ không thay thế DOM của bubble kỹ năng cha. Skill bubble hủy timer khi chuyển qua phần tử con/di chuyển vào bubble, tránh chập chờn. Khung ô kỹ năng hỗ trợ focus rồi Enter/Space để ghim nội dung; tooltip có hiệu ứng cho phép rê vào để đọc bubble con.
 
 Esc đóng lớp đang đọc trước (định nghĩa → tooltip/dropdown/help → thông tin → xác nhận hành động). Các nút sẵn có nền sáng/chữ tối, các chip bất lợi đỏ/chữ trắng, có lợi xanh/chữ trắng. Chỉ vòng vàng dưới chân khi chọn đơn vị; tên trên chiến trường không có box. Hit area DOM giữ nguyên qua render để lần bấm tiếp theo chọn đúng đối tượng.
 
@@ -15,3 +15,5 @@ Từ v0.10.1, bỏ toàn bộ diễn giải trong ngoặc sau tên hiệu ứng;
 Từ v0.10.2, mọi bubble hiệu ứng chỉ mô tả cơ chế chung, không chứa giá trị, xác suất hoặc số lượt. Toàn bộ thông số được hiển thị cạnh tên hiệu ứng trong mô tả kỹ năng và chip mục tiêu, không dùng ngoặc; áp dụng cùng một renderer cho sáu class, cả bậc hiện tại và kế tiếp.
 
 V0.11.1: riêng chip hiệu ứng trong chiến đấu chỉ có tên và ô vuông số lượt; hover hiện lại toàn bộ thông số, nguồn và thời lượng theo yêu cầu mới. Cây kỹ năng giữ cách hiển thị thông số bên cạnh tên. Thanh Năng lượng là thanh đặc tương tự Máu.
+
+V0.13: thanh sáu ô kỹ năng chỉ icon/phím, bốn ô thuốc nhỏ, cooldown hình tròn; khối mục tiêu cố định trong arena ẩn hoàn toàn khi bỏ chọn. Avatar/skill/shop dùng cùng tooltip game, các mô tả chiến đấu không có bậc kế tiếp.

@@ -67,6 +67,6 @@ test('the single HTML file contains the complete character and skills workspace 
 });
 test('assigning a starting ability to empty slot 3 preserves the selected slot when saving and continuing',()=>{
   const first=setup({classId:'Rogue',battle:false});let saved;
-  try{first.learnNode('rogue-dagger');first.assign('rogue-dagger',2);saved=JSON.parse(first.window.localStorage.getItem('remnant-character-v4'));assert.deepEqual(saved.loadout,[null,null,'rogue-dagger']);assert.match(first.$('#skill-loadout').children[2].textContent,/Phi Đao/);}finally{first.dom.window.close();}
+  try{first.learnNode('rogue-dagger');first.assign('rogue-dagger',2);saved=JSON.parse(first.window.localStorage.getItem('remnant-character-v4'));assert.deepEqual(saved.loadout,[null,null,'rogue-dagger',null]);assert.match(first.$('#skill-loadout').children[2].textContent,/Phi Đao/);}finally{first.dom.window.close();}
   const next=setup({create:false,saved,battle:false});try{next.$('#continue-character').click();const restored=JSON.parse(next.window.localStorage.getItem('remnant-character-v4'));assert.deepEqual(restored.loadout,saved.loadout);next.$('[data-view="skills"]').click();assert.match(next.$('#skill-loadout').children[0].textContent,/Ô trống/);assert.match(next.$('#skill-loadout').children[2].textContent,/Phi Đao/);}finally{next.dom.window.close();}
 });

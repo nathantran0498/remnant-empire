@@ -4,7 +4,7 @@ Không có nội tại có sẵn. Bộ chỉ số gốc đã cân lại theo vai
 
 Tạo nhân vật hiển thị: Sức mạnh / Nội lực / Giáp; Kháng phép / Máu / Năng lượng; Tốc độ / Chính xác / Né tránh. Tốc độ cố định. Tốc độ và mọi chỉ số thường hiển thị làm tròn xuống; nội bộ giữ số lẻ để tính chính xác. Tỷ lệ hiển thị một chữ số thập phân.
 
-Một điểm tại cấp1, thêm một mỗi cấp, tối đa cấp30. Không học sẵn cả hai kỹ năng cấp1. Mỗi lần + tốn1 điểm, tối đa bậc5; kiểm tra cấp và prerequisite. Các bị động mua bằng điểm áp dụng vĩnh viễn đúng bậc, không tự nhận theo cấp. Chỉ có cây class hiện tại; 11 nút ở cấp1/5/10/15/20/25/30. Chủ động được gắn vào ba ô riêng, học mới tự gắn ô trống đầu tiên. Không tự lấp lại ô trống khi tải save.
+Một điểm tại cấp1, thêm một mỗi cấp, tối đa cấp30. Không học sẵn cả hai kỹ năng cấp1. Mỗi lần + tốn1 điểm, tối đa bậc5; kiểm tra cấp và prerequisite. Các bị động mua bằng điểm áp dụng vĩnh viễn đúng bậc, không tự nhận theo cấp. Chỉ có cây class hiện tại; 11 nút ở cấp1/5/10/15/20/25/30. Chủ động được gắn vào bốn ô riêng, học mới tự gắn ô trống đầu tiên. Không tự lấp lại ô trống khi tải save.
 
 Save trước v10 được hoàn điểm vì cây mới thay đổi toàn bộ. Giữ tên/class/cấp/XP và đồ hợp lệ; reset rank/loadout. Hiện thông báo trong game. Save mới replay các lần học với ngân sách điểm/cấp/prerequisite để chặn dữ liệu không hợp lệ.
 

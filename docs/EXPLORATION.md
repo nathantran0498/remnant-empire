@@ -1,4 +1,4 @@
-# Thế giới khám phá · v0.12.0
+# Thế giới khám phá · v0.13.0
 
 Luồng người chơi: Tạo/Tiếp tục → Nhân vật → THÁM HIỂM → chọn địa điểm ở panel phải → đi tự do → NPC/tài nguyên/nhóm địch → xem trước → đấu trường riêng → thưởng XP và trở về bản đồ.
 
@@ -6,9 +6,9 @@ Luồng người chơi: Tạo/Tiếp tục → Nhân vật → THÁM HIỂM → 
 
 Mỗi khu72×40m, diện tích2880m² so với đấu trường240m²: lớn12 lần. Bản đồ lớn được vẽ Canvas theo viewport, không kéo giãn đấu trường cũ. Camera tự giới hạn trong bản đồ, kéo ở bốn cạnh khi hover; nút Về nhân vật để định tâm. Tìm đường A* lưới0.5m, không cắt góc hoặc đi xuyên thân cây, nhà/tường/tháp; có kiểm tra từng đoạn để tránh lướt qua vật cản giữa hai ô. Va chạm tra theo ô không gian để giữ tìm đường nhanh.
 
-**Solgaard:** tường thành chia bốn cổng chính ở giữa các cạnh; bốn tháp ở góc hình chữ nhật;12 cụm nhà gạch hỏng và đường giao giữa thành. Ba NPC nằm ở khu có thể đến được, đánh dấu vàng trên minimap. Bấm NPC tự đến gần và mở dialogue; hiện chỉ có “Nội dung hiện đang khóa.” Không có quái trong thành.
+**Solgaard:** tường thành chia bốn cổng chính ở giữa các cạnh; bốn tháp ở góc hình chữ nhật;12 cụm nhà gạch hỏng và đường giao giữa thành. Ba NPC nằm ở khu có thể đến được, đánh dấu vàng trên minimap. Bấm NPC tự đến gần và mở dialogue; Harrington mở menu mua/bán/thoát; hai NPC khác hiện “Nội dung hiện đang khóa.” Không có quái trong thành.
 
-**Irrowa:** rừng, đường đất, dòng nước nông mang tính trang trí; cây có va chạm thân.10 nhóm quái có1–3 thành viên, cấp1–5. Sói/cướp/cung thủ/pháp sư có bộ chỉ số theo cấp riêng, không tăng theo cấp người chơi. Mỗi nhóm hiển thị thành viên và thông số trước khi vào trận. Bản đồ có12 điểm gỗ,6 mỏ đá,6 mỏ đồng. Đá xám nhạt; đồng có nền xám và vân nâu. Mỗi điểm cho1–3 tài nguyên và chỉ nhận một lần.
+**Irrowa:** rừng, đường đất, dòng nước nông mang tính trang trí; cây có va chạm thân.6–10 nhóm quái có1–3 thành viên, cấp1–5. Sói/cướp/cung thủ/pháp sư có bộ chỉ số theo cấp riêng, không tăng theo cấp người chơi. Mỗi nhóm hiển thị thành viên và thông số trước khi vào trận. Bản đồ có8–16 điểm gỗ,4–8 mỏ đá,3–7 mỏ đồng. Đá xám nhạt; đồng có nền xám và vân nâu. Mỗi điểm cho1–3 tài nguyên và chỉ nhận một lần.
 
 Bản đồ nhỏ bằng M có NPC chấm vàng/tooltip tên, nhóm địch chấm đỏ, nhân vật hình thoi xanh và viền camera. M chỉ là bản đồ nhỏ ở khám phá; trong đấu trường vẫn là chọn Di chuyển. Bản đồ nhỏ và dialogue tạm dừng di chuyển; đổi trang dừng đường đi. Mở bản đồ nhỏ không dịch chuyển nhân vật.
 
@@ -16,9 +16,9 @@ Bản đồ nhỏ bằng M có NPC chấm vàng/tooltip tên, nhóm địch ch�
 
 Giữ engine Action/Bonus, mét, kỹ năng/hiệu ứng/hồi chiêu của v0.11.1. Nhóm trên bản đồ truyền đúng thành viên/cấp sang arena20×12m. Nhóm có tối đa3 địch, bộ đếm hạ gục theo số địch thật. Sói có hình vẽ riêng và AI cận chiến.
 
-Từ v0.12.1, thưởng = tổng max(1, floor(4 × √cấp)) của từng địch. Thắng đánh dấu nhóm trước khi lưu XP và chỉ thưởng một lần. Trở lại đúng vị trí khám phá trước trận. Thua giữ nhóm, có thể thử lại hoặc quay về. Không đổi khu khi trận chưa xong. Khi mở Nhân vật/Kỹ năng/Túi đồ/Cửa hàng trong combat, thanh cố định có nút Quay lại trận chiến để trở về đúng arena mà không khởi tạo lại. Trang bị/skill chỉ sửa trước/sau combat như trước. Combat mẫu vẫn nạp đầy Máu/Năng lượng và ba bình khi khởi tạo, chưa có hệ thống hao mòn xuyên trận.
+Từ v0.12.1, thưởng = tổng max(1, floor(4 × √cấp)) của từng địch. Thắng nhận thêm Relz theo tổng2+3×cấp từng địch, đánh dấu nhóm trước khi lưu XP và chỉ thưởng một lần. Trở lại đúng vị trí khám phá trước trận. Thua giữ nhóm, có thể thử lại hoặc quay về. Không đổi khu khi trận chưa xong. Khi mở Nhân vật/Kỹ năng/Túi đồ/Cửa hàng trong combat, thanh cố định có nút Quay lại trận chiến để trở về đúng arena mà không khởi tạo lại. Trang bị/skill chỉ sửa trước/sau combat như trước. Combat mẫu vẫn nạp đầy Máu/Năng lượng khi khởi tạo; thuốc dùng số lượng sở hữu, không cấp miễn phí theo trận, chưa có hệ thống hao mòn xuyên trận.
 
-Profile lưu `world.version=1`, zoneId, vị trí từng khu, materials wood/stone/copper, collected IDs, defeated IDs. Lọc ID không hợp lệ, trùng lặp, vị trí mắc vật cản và số lượng âm khi tải. Resource/chiến thắng lưu ngay; vị trí lưu theo nhịp và khi đổi trang/pagehide. Không có backend hoặc chia sẻ tiến trình giữa thiết bị. Điểm tài nguyên/quái chưa respawn trong bản thử.
+Profile lưu `world.version=2`, zoneId, seed và vị trí từng khu, materials wood/stone/copper, collected IDs, defeated IDs. Lọc ID không hợp lệ, trùng lặp, vị trí mắc vật cản và số lượng âm khi tải. Resource/chiến thắng lưu ngay; vị trí lưu theo nhịp và khi đổi trang/pagehide. Không có backend hoặc chia sẻ tiến trình giữa thiết bị. Chỉ chuyển sang khu khác rồi trở lại mới sinh seed/layout/spawn/count mới và reset collected/defeated; vật phẩm/Relz giữ nguyên. Quay về từ arena hoặc menu và tải lại cùng lượt không làm mới. Seed0 giữ layout cũ cho save cũ đến lần đổi khu đầu tiên.
 
 ## Kiểm chứng
 

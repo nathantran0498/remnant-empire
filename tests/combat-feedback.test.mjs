@@ -29,7 +29,7 @@ test('Paladin physical attack and holy on-hit magic appear as two separate damag
 test('beneficial and harmful chips expose source, exact remaining duration and effect on hover/focus',async()=>{
   const fighter=setup({classId:'Fighter',learned:['fighter-wind']});
   try{
-    await fighter.act('fighter-wind');fighter.$('[data-unit="hero"]').click();const chip=fighter.$('[data-effect="regen"]');assert.ok(chip.classList.contains('effect-positive'));
+    await fighter.act('fighter-wind');fighter.$('[data-unit="hero"]').getAttribute('aria-pressed')==='true'||fighter.$('[data-unit="hero"]').click();const chip=fighter.$('[data-effect="regen"]');assert.ok(chip.classList.contains('effect-positive'));
     chip.dispatchEvent(new fighter.window.MouseEvent('mouseover',{bubbles:true}));assert.equal(fighter.$('#effect-bubble').hidden,false);assert.match(fighter.$('#effect-bubble').textContent,/Hồi Máu/);assert.match(fighter.$('#effect-bubble').textContent,/3–5 Máu mỗi lượt/);assert.equal(chip.textContent,'Hồi Phục3');
     chip.dispatchEvent(new fighter.window.MouseEvent('mouseout',{bubbles:true,relatedTarget:fighter.$('#target-panel')}));assert.equal(fighter.$('#effect-bubble').hidden,true);
   }finally{fighter.dom.window.close();}
@@ -37,7 +37,7 @@ test('beneficial and harmful chips expose source, exact remaining duration and e
   try{
     await wizard.act('move',{x:8,y:7.5});const rolls=[.5,.5,.5,0];wizard.window.Math.random=()=>rolls.shift()??.5;await wizard.act('wizard-fire','guard');const chip=wizard.$('[data-effect="burn"]');assert.ok(chip.classList.contains('effect-negative'));
     chip.focus();assert.equal(wizard.$('#effect-bubble').hidden,false);assert.match(wizard.$('#effect-bubble').textContent,/4% Máu tối đa/);assert.equal(chip.textContent,'Thiêu Đốt2');
-    wizard.$('#end-turn').click();await until(()=>!wizard.$('#end-turn').disabled);wizard.$('[data-unit="guard"]').click();wizard.$('[data-effect="burn"]').focus();assert.equal(wizard.$('[data-effect="burn"] .effect-turns').textContent,'2');
+    wizard.$('#end-turn').click();await until(()=>!wizard.$('#end-turn').disabled);wizard.$('[data-unit="guard"]').getAttribute('aria-pressed')==='true'||wizard.$('[data-unit="guard"]').click();wizard.$('[data-effect="burn"]').focus();assert.equal(wizard.$('[data-effect="burn"] .effect-turns').textContent,'2');
   }finally{wizard.dom.window.close();}
 });
 test('battlefield name labels have no background, border or box shadow while keeping one-click target selection',async()=>{
