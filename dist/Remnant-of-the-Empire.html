@@ -143,6 +143,8 @@ body{padding-left:var(--nav-width)}
 .compact-stats{grid-template-columns:repeat(3,minmax(0,1fr))!important}.compact-stats>div{min-width:0}.compact-stats small{font-size:10px}.compact-stats span{font-size:8px}
 .skill-meta-chips{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0;color:#d5dfc8;font-size:10px}.skill-meta-chips>span{border:1px solid #86946b66;border-radius:4px;padding:3px 6px}.skill-damage{font-weight:600}.skill-damage-physical{color:#ff8e88}.skill-damage-magic{color:#85c1ff}.skill-damage-true{color:#fff;font-weight:800}
 .effect-reference{text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;cursor:help;color:#f3dfab;display:inline}.effect-reference:focus-visible{outline:2px solid #d8bd7e;outline-offset:2px}.definition-bubble{position:fixed;z-index:195;max-width:330px;background:linear-gradient(135deg,var(--popup-bg-top),var(--popup-bg));border:1px solid var(--popup-edge);box-shadow:var(--popup-shadow);color:var(--popup-ink);border-radius:8px;padding:14px 16px;font:11px/1.85 var(--popup-font);pointer-events:auto}.definition-bubble strong{display:block;font-size:13px;margin-bottom:7px}.definition-bubble p{margin:0;white-space:pre-line}.skill-info{position:absolute;right:3px;bottom:2px;width:20px;height:20px;min-height:0;padding:0;border-radius:50%;font-size:11px;z-index:2}.game-tooltip-content{font-size:11px;line-height:1.85}.game-tooltip-content p{margin:8px 0}.stat-group-label{margin:14px 0 5px;font-size:9px;color:#c3ceb3;letter-spacing:.5px}
+
+.target-effects .effect-tag{white-space:normal;max-width:100%;text-align:left;flex-wrap:wrap}.effect-tag>span:not(.sr-only){white-space:nowrap}
 </style>
 </head>
 <body>
@@ -151,9 +153,9 @@ body{padding-left:var(--nav-width)}
 <div class="nav-player"><span id="nav-avatar">♜</span><strong id="nav-name">Người lữ hành</strong><small id="nav-class">Chọn nhân vật để bắt đầu</small></div>
 <div class="nav-section-label">HÀNH TRÌNH CỦA BẠN</div>
 <nav class="nav-pages"><button data-view="character" class="nav-current"><span>♟</span>Nhân vật</button><button data-view="skills"><span>✦</span>Kỹ năng <b id="nav-points" hidden></b></button><button data-view="inventory"><span>▣</span>Túi đồ</button><button data-view="shop"><span>⚖</span>Cửa hàng</button></nav>
-<div class="nav-bottom"><button data-view="battle">⚔ <span>Vào chiến trường</span> →</button><small>THẠCH LÂM · CHƯƠNG I</small><span class="nav-version">BẢN THỬ NGHIỆM · v0.10.1</span></div>
+<div class="nav-bottom"><button data-view="battle">⚔ <span>Vào chiến trường</span> →</button><small>THẠCH LÂM · CHƯƠNG I</small><span class="nav-version">BẢN THỬ NGHIỆM · v0.10.2</span></div>
 </aside>
-<header class="topbar"><a class="brand" href="./" aria-label="Remnant of the Empire"><span class="brand-mark">♜</span><span>REMNANT<small>OF THE EMPIRE</small></span></a><nav><span class="nav-active" id="active-location">Nhân vật</span><button id="guide">Hướng dẫn <span>?</span></button></nav><div class="build"><i></i> BẢN THỬ NGHIỆM <span>v0.10.1</span></div></header>
+<header class="topbar"><a class="brand" href="./" aria-label="Remnant of the Empire"><span class="brand-mark">♜</span><span>REMNANT<small>OF THE EMPIRE</small></span></a><nav><span class="nav-active" id="active-location">Nhân vật</span><button id="guide">Hướng dẫn <span>?</span></button></nav><div class="build"><i></i> BẢN THỬ NGHIỆM <span>v0.10.2</span></div></header>
 <section id="character-view" class="workspace-view" aria-label="Nhân vật" hidden>
 <div class="workspace-topline"><span class="eyebrow">HÀNH TRÌNH / NHÂN VẬT</span><button id="workspace-change-character">Đổi nhân vật ↗</button></div>
 <div id="character-heading"></div>
@@ -204,44 +206,36 @@ const D={
 };
 const number=x=>Number(Number(x||0).toFixed(2)),pct=x=>number(x*100)+'%';
 function resolve(spec){const id=typeof spec==='string'?spec:spec.type||spec.coreEffect||spec.effect,base=D[id];if(!base)throw Error('Hiệu ứng không hợp lệ: '+id);const e={...base,...(typeof spec==='string'?{}:spec),type:id};if(base.fixedDamage){e.damageType=base.damageType;e.healthRatio=base.healthRatio;}return e;}
-function describe(spec){const e=resolve(spec),n=number;switch(e.type){
- case 'slow':return `Giảm ${pct(e.power)} Tốc độ di chuyển.`;
- case 'root':return 'Không thể di chuyển; vẫn có thể đánh thường và sử dụng kỹ năng trong tầm.';
- case 'stun':case 'freeze':return 'Không thể di chuyển hoặc sử dụng Action và Bonus Action.';
- case 'bleed':case 'burn':case 'poison':return `Đầu lượt nạn nhân nhận sát thương ${e.damageType==='true'?'Chuẩn':'Phép'} bằng ${pct(e.healthRatio)} Máu tối đa.${e.damageType==='true'?' Chỉ Giảm thương làm giảm lượng sát thương.':' Kháng phép và Giảm thương có thể giảm sát thương.'}`;
- case 'armorBreak':return `Giảm ${pct(e.power)} Giáp.`;
- case 'resistBreak':return `Giảm ${pct(e.power)} Kháng phép.`;
- case 'silence':return 'Không thể dùng kỹ năng chủ động; vẫn được đánh thường, di chuyển và dùng vật phẩm.';
- case 'disease':return 'Không thể hồi máu hoặc nhận hồi máu, bao gồm hút máu.';
- case 'accuracyDown':return `Giảm ${n(e.amount)} Chính xác, không thể làm chỉ số này xuống dưới 5.`;
- case 'blind':return `Giảm ${pct(e.power)} Chính xác.`;
- case 'offBalance':return `Giảm ${pct(e.power)} Né tránh.`;
- case 'chill':return `Giảm ${pct(e.power)} lượng hồi máu nhận vào; không giảm Khiên Ảo.`;
- case 'paralysis':return 'Không thể sử dụng Bonus Action; vẫn được di chuyển và dùng Action.';
- case 'weakness':return `Giảm ${pct(e.power)} sát thương gây ra và tăng ${pct(e.power)} sát thương nhận vào.`;
- case 'divineDot':return `Đầu lượt nạn nhân nhận ${Math.max(1,Math.floor(e.dotAmount||0))} sát thương Phép, chịu Kháng phép và Giảm thương.`;
- case 'knockback':return `Đẩy mục tiêu ra xa ${n(e.distance)} m; dừng trước vật cản hoặc đơn vị khác.`;
- case 'regen':return `Hồi ${e.healing?.min||0}–${e.healing?.max||0} Máu ở đầu lượt của người thi triển.`;
- case 'shield':return 'Nhận một lớp máu ảo giúp chống đỡ một lượng sát thương nhất định trước khi mất Máu.';
- case 'armorWard':return `Tăng ${pct(e.power)} Giáp và Kháng phép.`;
- case 'endurance':return `Mỗi lớp tăng ${pct(e.power)} Giáp và Kháng phép; hiện có ${e.stacks||1} lớp. Thời lượng không làm mới khi cộng lớp; sau khi hết phải chờ 2 lượt trước khi tích lũy lại.`;
- case 'counter':return `${n(e.chance)}% xác suất phản công bằng một đòn đánh thường khi bị đánh trúng bởi kẻ địch trong 1,5 m. Không tạo chuỗi phản công.`;
- case 'evasionBuff':return `Tăng ${n(e.amount)} Né tránh.`;
- case 'nextMove':return `Tăng ${n(e.amount)} m di chuyển trong lượt kế tiếp.`;
- case 'nextStrike':return `Đòn đánh/kỹ năng đơn mục tiêu kế tiếp tăng ${pct(e.power)} sát thương. Hiệu lực được dùng khi ra đòn.`;
- case 'enchant':return `Tăng ${n(e.critBonus)} điểm % Sát thương chí mạng. Khi đánh trúng có ${e.procChance||45}% xác suất gây Suy Yếu trong ${e.debuffTurns||2} lượt.`;
- case 'mirage':return `Mỗi lần đánh trúng hoặc né thành công nhận thêm ${n(e.amount)} Chính xác và ${n(e.amount)} Né tránh; hiện có ${e.stacks||0} lớp. Các lớp mất khi Biến Ảnh kết thúc.`;
- case 'iceArmor':return `Khi bị đánh trúng, phản lại ${Math.max(1,Math.floor(e.reflectAmount||0))} sát thương Phép. Không kích hoạt phản sát thương tiếp.`;
- case 'divineBlessing':return `Đòn đánh và kỹ năng đơn mục tiêu đánh trúng gây thêm ${n(e.amount)} sát thương Phép.`;
- case 'damageWard':return `Tăng ${n(e.amount)} điểm % Giảm thương.`;
- case 'arcaneMastery':return `Tăng ${pct(e.power)} Nội lực; mỗi kỹ năng chủ động đã học tốn thêm ${e.extraCost||1} Năng lượng. Đánh thường và vật phẩm không chịu phụ phí.`;
- case 'precision':return `Tăng ${n(e.accuracy)} Chính xác và ${n(e.critBonus)} điểm % Tỉ lệ chí mạng.`;
- case 'reflect':return 'Khi bị đánh trúng, phản 15% Máu thực mất bằng cùng loại sát thương; không kích hoạt chuỗi phản lại.';
- case 'energyRestore':return 'Khi đánh trúng, hồi 10% Năng lượng đang thiếu.';
- default:return 'Hiệu ứng đang có hiệu lực.';
+const GENERAL={
+ slow:'Giảm khả năng di chuyển.',root:'Không thể di chuyển; vẫn có thể đánh thường và dùng kỹ năng trong tầm.',stun:'Không thể di chuyển hoặc sử dụng Action và Bonus Action.',freeze:'Không thể di chuyển hoặc sử dụng Action và Bonus Action.',
+ bleed:'Nhận sát thương Chuẩn theo Máu tối đa ở đầu lượt nạn nhân; bỏ qua Giáp và Kháng phép, chịu Giảm thương.',burn:'Nhận sát thương Phép theo Máu tối đa ở đầu lượt nạn nhân; chịu Kháng phép và Giảm thương.',poison:'Nhận sát thương Phép theo Máu tối đa ở đầu lượt nạn nhân; chịu Kháng phép và Giảm thương.',
+ armorBreak:'Giảm Giáp.',resistBreak:'Giảm Kháng phép.',silence:'Không thể dùng kỹ năng chủ động; vẫn được đánh thường, di chuyển và dùng vật phẩm.',disease:'Không thể hồi máu hoặc nhận hồi máu, bao gồm hút máu.',accuracyDown:'Giảm Chính xác, có giới hạn tối thiểu.',blind:'Giảm Chính xác.',offBalance:'Giảm Né tránh.',chill:'Giảm lượng hồi máu nhận vào; không giảm Khiên Ảo.',paralysis:'Không thể sử dụng Bonus Action; vẫn được di chuyển và dùng Action.',weakness:'Giảm sát thương gây ra và tăng sát thương nhận vào.',divineDot:'Nhận sát thương Phép ở đầu lượt nạn nhân; chịu Kháng phép và Giảm thương.',knockback:'Đẩy mục tiêu ra xa; dừng trước vật cản hoặc đơn vị khác.',
+ regen:'Hồi Máu ở đầu lượt của người thi triển.',shield:'Nhận một lớp máu ảo giúp chống đỡ một lượng sát thương nhất định trước khi mất Máu.',armorWard:'Tăng Giáp và Kháng phép.',endurance:'Tích lũy Giáp và Kháng phép khi bị đánh trúng. Cộng lớp không làm mới thời lượng; sau khi hết cần chờ hồi trước khi tích lũy lại.',counter:'Có khả năng phản công bằng đòn đánh thường khi bị đánh trúng trong phạm vi cận chiến. Không tạo chuỗi phản công.',evasionBuff:'Tăng Né tránh.',nextMove:'Tăng quãng đường di chuyển trong lượt kế tiếp.',nextStrike:'Tăng sát thương của đòn đánh hoặc kỹ năng đơn mục tiêu kế tiếp; tiêu hao khi ra đòn.',enchant:'Tăng Sát thương chí mạng và cho phép gây Suy Yếu khi đánh trúng. Suy Yếu giảm sát thương gây ra và tăng sát thương nhận vào.',mirage:'Mỗi lần đánh trúng hoặc né thành công tích lũy Chính xác và Né tránh. Các lớp mất khi hiệu ứng kết thúc.',iceArmor:'Phản sát thương Phép khi bị đánh trúng; không kích hoạt chuỗi phản sát thương.',divineBlessing:'Đòn đánh và kỹ năng đơn mục tiêu đánh trúng gây thêm sát thương Phép.',damageWard:'Giảm toàn bộ sát thương nhận vào.',arcaneMastery:'Tăng Nội lực, đồng thời tăng giá Năng lượng của các kỹ năng chủ động đã học; đánh thường và vật phẩm không chịu phụ phí.',precision:'Tăng Chính xác và Tỉ lệ chí mạng.',reflect:'Phản lại một phần Máu thực mất bằng cùng loại sát thương; không tạo chuỗi phản lại.',energyRestore:'Hồi một phần Năng lượng đang thiếu khi đánh trúng.'
+};
+function describe(spec){return GENERAL[resolve(spec).type];}
+function details(spec){const e=resolve(spec),n=number;switch(e.type){
+ case 'slow':return `−${pct(e.power)} Tốc độ`;
+ case 'bleed':case 'burn':case 'poison':return `${pct(e.healthRatio)} Máu tối đa mỗi lượt, sát thương ${e.damageType==='true'?'Chuẩn':'Phép'}`;
+ case 'armorBreak':return `−${pct(e.power)} Giáp`;case 'resistBreak':return `−${pct(e.power)} Kháng phép`;
+ case 'accuracyDown':return `−${Math.floor(e.amount)} Chính xác, tối thiểu 5`;case 'blind':return `−${pct(e.power)} Chính xác`;case 'offBalance':return `−${pct(e.power)} Né tránh`;case 'chill':return `−${pct(e.power)} hồi Máu nhận vào`;
+ case 'weakness':return `−${pct(e.power)} sát thương gây ra, +${pct(e.power)} sát thương nhận vào`;
+ case 'divineDot':return `${Math.max(1,Math.floor(e.dotAmount||0))} sát thương Phép mỗi lượt`;case 'knockback':return `${n(e.distance)} m`;
+ case 'regen':return `${e.healing?.min||0}–${e.healing?.max||0} Máu mỗi lượt`;case 'shield':return `${Math.max(0,Math.floor(e.amount||0))} điểm`;
+ case 'armorWard':return `+${pct(e.power)} Giáp và Kháng phép`;
+ case 'endurance':return `+${pct(e.power)} Giáp và Kháng phép mỗi lớp · ${e.stacks||1} lớp · Hồi 2 lượt sau khi hết`;
+ case 'counter':return `${n(e.chance)}% phản công · Tầm 1.5 m`;
+ case 'evasionBuff':return `+${Math.floor(e.amount)} Né tránh`;case 'nextMove':return `+${n(e.amount)} m`;case 'nextStrike':return `+${pct(e.power)} sát thương`;
+ case 'enchant':return `+${n(e.critBonus)} điểm % Sát thương chí mạng · ${e.procChance||45}% gây Suy Yếu trong ${e.debuffTurns||2} lượt, −15% sát thương gây ra và +15% sát thương nhận vào`;
+ case 'mirage':return `+${Math.floor(e.amount)} Chính xác và Né tránh mỗi lớp · ${e.stacks||0} lớp`;
+ case 'iceArmor':return `${Math.max(1,Math.floor(e.reflectAmount||0))} sát thương Phép phản lại`;
+ case 'divineBlessing':return `+${Math.floor(e.amount)} sát thương Phép mỗi đòn đơn mục tiêu`;case 'damageWard':return `+${n(e.amount)} điểm % Giảm thương`;
+ case 'arcaneMastery':return `+${pct(e.power)} Nội lực · +${e.extraCost||1} Năng lượng mỗi kỹ năng chủ động`;
+ case 'precision':return `+${Math.floor(e.accuracy)} Chính xác · +${n(e.critBonus)} điểm % Tỉ lệ chí mạng`;
+ case 'reflect':return `${pct(e.ratio)} sát thương vừa nhận`;case 'energyRestore':return `${pct(e.ratio)} Năng lượng đang thiếu`;
+ default:return '';
 }}
 function info(spec){const e=resolve(spec);return {name:e.name,description:describe(e),turns:Math.max(0,e.turns||0),source:e.sourceName||e.sourceId||'người gây hiệu ứng'};}
-root.RemnantEffects={DEFINITIONS:D,resolve,describe,info};
+root.RemnantEffects={DEFINITIONS:D,resolve,describe,details,info};
 })(globalThis);
 </script><script>(function(root){
 'use strict';
@@ -296,8 +290,8 @@ function targetAllowed(skill,source,target,distance){return skill.kind==='buff'?
 function isArea(skill){return !!(skill.radius||skill.shape);}
 function affected(skill,source,point,actors){if(skill.shape){const dx=point.x-source.x,dy=point.y-source.y,n=Math.hypot(dx,dy)||1,ux=dx/n,uy=dy/n;return actors.filter(t=>{const x=t.x-source.x,y=t.y-source.y,projection=x*ux+y*uy;if(skill.shape==='line')return projection>=0&&projection<=skill.range&&Math.abs(x*uy-y*ux)<=skill.width/2;const d=Math.hypot(x,y);return d<=skill.range&&projection/Math.max(d,.001)>=Math.cos(skill.angle/2);});}return actors.filter(t=>Math.hypot(t.x-point.x,t.y-point.y)<=skill.radius);}
 function effectPrepared(spec,stats){const e=E.resolve(spec);if(e.type==='divineDot')e.dotAmount=.1*effectiveStat(stats,'strength')+.1*effectiveStat(stats,'innerPower');if(e.type==='iceArmor')e.reflectAmount=e.scale*effectiveStat(stats,'innerPower');return e;}
-function definitionLink(e){const description=E.describe(e)+(e.type!=='shield'&&e.turns?`\nThời lượng: ${e.turns} lượt. Giảm 1 ở cuối lượt kế tiếp của người gây hiệu ứng.`:'');return `<span class="effect-reference" tabindex="0" role="button" data-definition-title="${escapeHTML(e.name)}" data-definition="${escapeHTML(description)}">${escapeHTML(e.name)}</span>`;}
-function effectReference(spec,stats){const e=effectPrepared(spec,stats);return `${definitionLink(e)}${e.type==='shield'?` ${Math.max(0,Math.floor(e.amount||0))} điểm`:''}${e.turns?` trong ${e.turns} lượt`:''}`;}
+function definitionLink(e){return `<span class="effect-reference" tabindex="0" role="button" data-definition-title="${escapeHTML(e.name)}" data-definition="${escapeHTML(E.describe(e))}">${escapeHTML(e.name)}</span>`;}
+function effectReference(spec,stats){const e=effectPrepared(spec,stats);let values=escapeHTML(E.details(e));if(e.type==='enchant')values=values.replace('Suy Yếu',definitionLink(effectPrepared({type:'weakness',power:.15},stats)));return e.type==='enchant'?`${definitionLink(e)} trong ${e.turns} lượt${values?` — ${values}`:''}`:`${definitionLink(e)}${values?` — ${values}`:''}${e.turns?` trong ${e.turns} lượt`:''}`;}
 
 function skillMetadata(skill){const active=skill.activation!=='passive',method=skill.shape==='line'?'Định hướng · Đường thẳng':skill.shape==='cone'?'Định hướng · Hình nón':skill.kind==='trap'?'Đặt bẫy':skill.kind==='zone'?'Đặt vùng':skill.kind==='buff'?'Bản thân / Đồng đội':skill.kind==='self'?(skill.radius?'Bản thân · AoE':'Bản thân'):skill.radius?'Chọn mục tiêu · AoE':skill.teleportToTarget?'Chọn mục tiêu · Dịch chuyển':'Chọn mục tiêu';const range=skill.kind==='buff'?`S / ${skill.range} m`:skill.kind==='self'?(skill.radius?`R: ${skill.radius} m`:'S'): `${skill.range||0} m${skill.radius?` / R: ${skill.radius} m`:''}`;return {activation:active?'Chủ động':'Bị động',method:active?method:'Vĩnh viễn sau khi học',range:active?range:'',resource:skill.type==='bonus'?'Bonus Action':'Action',cost:skill.cost||0,cd:skill.cd||0};}
 function skillMetaHTML(skill){const m=skillMetadata(skill);return `<div class="skill-meta-chips"><span>${m.activation}</span><span>${m.method}${skill.teleport?' · Dịch chuyển':''}</span>${m.range?`<span>${m.range}</span>`:''}</div>${skill.activation!=='passive'?`<div class="skill-cost-line"><i class="resource-icon ${skill.type==='bonus'?'bonus-diamond':'action-circle'}"></i>${m.cost} Năng lượng · Hồi ${m.cd} lượt</div>`:''}`;}
@@ -480,7 +474,7 @@ const learnedSkills=p=>nodesFor(p.classId).filter(n=>n.activation==='active'&&ra
 function passiveDescription(skill,stats){const parts=[];for(const [key,value] of Object.entries(skill.bonus||{}))parts.push(`Tăng ${RATE_KEYS.has(key)?value.toFixed(1)+' điểm %':value} ${labels[key]}.`);if(skill.passive?.endurance)parts.push(`Khi bị đánh trúng, nhận ${R.effectReference({type:'endurance',turns:2,power:skill.passive.endurance,stacks:1},stats)}.`);if(skill.passive?.healingBonus)parts.push(`Lượng hồi Máu và Khiên Ảo nhận vào tăng ${(skill.passive.healingBonus*100).toFixed(1)}%.`);if(skill.passive?.trueOnHit){const amount=Math.max(1,Math.floor(R.effectiveStat(stats,'strength')*skill.passive.trueOnHit));parts.push(`Đánh thường và kỹ năng gây thêm ${R.skillBodyHTML?`<span class="skill-damage skill-damage-true">${amount} sát thương chuẩn</span>`:amount+' sát thương Chuẩn'} khi trúng.`);}return parts.map(x=>`<p>${x}</p>`).join('');}
 const formatStat=(key,value)=>RATE_KEYS.has(key)?`${Math.max(0,value||0).toFixed(1)}%`:`${Math.max(1,Math.floor(value||0))}${key==='speed'?' m':''}`;
 const affixText=a=>`+${a.value}% ${labels[a.stat]}`;
-function specialText(s){const e=CORE_EFFECTS[s.effect];return `${s.chance}% ${e.trigger==='receivedHit'?'khi bị đánh trúng':'khi đánh trúng'}: ${e.description}`;}
+function specialText(s){const e=CORE_EFFECTS[s.effect];return `${s.chance}% ${e.trigger==='receivedHit'?'khi bị đánh trúng':'khi đánh trúng'}: ${e.description}${E.details(e)?' '+E.details(e)+'.':''}${e.turns?` Hiệu lực ${e.turns} lượt.`:''}`;}
 function coreStatus(id,source,options={}){return R.createTimedEffect(source,{...CORE_EFFECTS[id],...options,type:id});}
 function effectDetails(type,effect,unit){const e={...effect,type};if(type==='shield')e.amount=unit.shield||0;if(type==='iceArmor')e.reflectAmount=e.scale*R.effectiveStat(unit,'innerPower');return E.info(e);}
 root.RemnantProgression={RARITIES,SLOTS,RATE_KEYS,labels,AFFIX_POOL,CORE_EFFECTS,createItem,inventoryFor,compatible,inventoryInSlot,equippedItems,nodesFor,rankOf,spentPoints,skillPoints,learnReason,learn,normalizeProgress,sumStats,characterStats,abilityFor,learnedSkills,passiveFlags,passiveDescription,formatStat,affixText,specialText,coreStatus,effectDetails};
@@ -893,9 +887,10 @@ function renderUI(){if(!hero)return;globalThis.RemnantUI.hideTooltip();$('#round
 }
 function statusText(unit){return [...Object.entries(unit.statuses||{}),...Object.entries(unit.buffs||{})].map(([type,status])=>`${STATUS_LABELS[type]||type} ${status.turns} (${status.sourceName||status.sourceId})`).join(' · ');}
 function renderTarget(){hideEffectBubble();const unit=selected?.hp>0?selected:null;if(!unit){$('#target-panel').innerHTML='<div class="panel-heading"><span>⌖</span> THÔNG TIN MỤC TIÊU</div><p class="target-tip">Bấm nhân vật hoặc bảng tên để xem chỉ số. Chọn kỹ năng ở thanh dưới để ra lệnh.</p>';return;}const isHero=unit===hero;$('#target-panel').innerHTML=`<div class="panel-heading"><span>⌖</span> ${isHero?'NHÂN VẬT CỦA BẠN':'THÔNG TIN MỤC TIÊU'}</div><div class="target-top"><div class="target-icon">${unit.icon}</div><div><h3>${escapeHTML(unit.name)}</h3><small>${isHero?hero.classId:unit.role} · Lv.${unit.level}</small></div></div><div class="target-health"><div><span>Sinh lực</span><span>${unit.hp} / ${unit.maxhp}</span></div><div class="meter"><i style="width:${unit.hp/unit.maxhp*100}%"></i></div></div><div class="target-stats"><span>Giáp <b>${Math.floor(R.effectiveStat(unit,'armor'))}</b></span><span>Kháng phép <b>${Math.floor(R.effectiveStat(unit,'magicResist'))}</b></span></div><div class="target-stats"><span>Chính xác <b>${Math.floor(R.effectiveStat(unit,'accuracy'))}</b></span><span>Né tránh <b>${Math.floor(R.effectiveStat(unit,'evasion'))}</b></span></div><div class="target-stats"><span>Nhanh nhẹn <b>${Math.floor(unit.agility)}</b></span><span>Tốc độ <b>${Math.floor(unit.speed)} m</b></span></div><div class="intent"><small>${isHero?'TRẠNG THÁI':'Ý ĐỊNH'}</small><span>${isHero?`${hero.move.toFixed(1)} m còn lại · ${hero.mana} năng lượng`:unit.statuses.freeze?'Đang Đóng Băng, sẽ bỏ lượt':unit.statuses.stun?'Đang choáng, sẽ bỏ lượt':unit.statuses.root?'Không thể di chuyển; vẫn tấn công nếu đủ tầm':dist(unit,hero)<=unit.range&&lineOfSight(unit,hero)?`Chuẩn bị tấn công · ${unit.damageType==='magic'?'Phép':'Vật lý'} · Tầm ${unit.range} m`:'Áp sát để tìm mục tiêu trong tầm'}</span></div>${renderEffectChips(unit)}`;}
+function effectForDisplay(type,effect,unit){return {...effect,type,...(type==='shield'?{amount:unit.shield||0}:{}),...(type==='iceArmor'?{reflectAmount:effect.scale*R.effectiveStat(unit,'innerPower')}: {})};}
 function renderEffectChips(unit){
   const groups=[['statuses','Bất lợi','negative'],['buffs','Có lợi','positive']];
-  const content=groups.filter(([group])=>Object.keys(unit[group]||{}).length).map(([group,label,kind])=>`<section class="target-effects"><small>${label}</small><div class="effect-tags">${Object.entries(unit[group]).map(([type,effect])=>`<button class="effect-tag effect-${kind}" data-effect="${type}" data-effect-group="${group}" data-effect-unit="${unit.id}" aria-describedby="effect-bubble">${escapeHTML(STATUS_LABELS[type]||type)}${type==='shield'?` ${Math.max(0,Math.floor(unit.shield||0))} điểm`:''} <span>${effect.turns}${type==='shield'?' lượt':''}</span><span class="sr-only"> (${escapeHTML(effect.sourceName||effect.sourceId)})</span></button>`).join('')}</div></section>`).join('');
+  const content=groups.filter(([group])=>Object.keys(unit[group]||{}).length).map(([group,label,kind])=>`<section class="target-effects"><small>${label}</small><div class="effect-tags">${Object.entries(unit[group]).map(([type,effect])=>`<button class="effect-tag effect-${kind}" data-effect="${type}" data-effect-group="${group}" data-effect-unit="${unit.id}" aria-describedby="effect-bubble">${escapeHTML(STATUS_LABELS[type]||type)}${globalThis.RemnantEffects.details(effectForDisplay(type,effect,unit))?` — ${escapeHTML(globalThis.RemnantEffects.details(effectForDisplay(type,effect,unit)))}`:''} <span>${effect.turns} lượt</span><span class="sr-only"> (${escapeHTML(effect.sourceName||effect.sourceId)})</span></button>`).join('')}</div></section>`).join('');
   return content||'<p class="target-tip">Không có hiệu ứng đang tác động.</p>';
 }
 function hideEffectBubble(){effectPinned=false;$('#effect-bubble').hidden=true;}
@@ -903,7 +898,7 @@ function showEffectBubble(button,pin=false){
   const unit=units().find(u=>u.id===button.dataset.effectUnit),effect=unit?.[button.dataset.effectGroup]?.[button.dataset.effect];if(!effect)return;
   globalThis.RemnantUI.announcePopup('effect-bubble');
   const info=P.effectDetails(button.dataset.effect,effect,unit),bubble=$('#effect-bubble'),positive=button.dataset.effectGroup==='buffs';effectPinned=pin;
-  bubble.className=`effect-bubble ${positive?'effect-positive':'effect-negative'}`;bubble.innerHTML=`<strong>${escapeHTML(info.name)}</strong><p>${escapeHTML(info.description)}</p>${button.dataset.effect==='shield'?'':`<div>Còn <b>${info.turns} lượt</b> · Nguồn: ${escapeHTML(info.source)}</div><small>Giảm 1 ở cuối lượt kế tiếp của ${escapeHTML(info.source)}.</small>`}`;bubble.hidden=false;
+  bubble.className=`effect-bubble ${positive?'effect-positive':'effect-negative'}`;bubble.innerHTML=`<strong>${escapeHTML(info.name)}</strong><p>${escapeHTML(info.description)}</p>`;bubble.hidden=false;
   const rect=button.getBoundingClientRect(),width=Math.min(310,innerWidth-24);bubble.style.width=width+'px';const height=bubble.offsetHeight||170;
   bubble.style.left=Math.max(12,Math.min(rect.left,innerWidth-width-12))+'px';bubble.style.top=Math.max(12,Math.min(rect.top-height-10,innerHeight-height-12))+'px';
 }

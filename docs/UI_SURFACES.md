@@ -11,3 +11,5 @@ Cụm sát thương Vật lý đỏ, Phép xanh, Chuẩn trắng đậm. Hiệu 
 Esc đóng lớp đang đọc trước (định nghĩa → tooltip/dropdown/help → thông tin → xác nhận hành động). Các nút sẵn có nền sáng/chữ tối, các chip bất lợi đỏ/chữ trắng, có lợi xanh/chữ trắng. Chỉ vòng vàng dưới chân khi chọn đơn vị; tên trên chiến trường không có box. Hit area DOM giữ nguyên qua render để lần bấm tiếp theo chọn đúng đối tượng.
 
 Từ v0.10.1, bỏ toàn bộ diễn giải trong ngoặc sau tên hiệu ứng; giữ tên gạch chân và thời lượng cạnh tên. Diễn giải chi tiết nằm trong bubble. Khiên Ảo hiển thị số điểm và số lượt trực tiếp (ví dụ: Khiên Ảo 30 điểm trong 2 lượt); bubble chỉ mô tả lớp máu ảo chống đỡ sát thương, không lặp số điểm/thời lượng. Chip Khiên Ảo trên mục tiêu hiện giá trị còn lại và số lượt bên cạnh.
+
+Từ v0.10.2, mọi bubble hiệu ứng chỉ mô tả cơ chế chung, không chứa giá trị, xác suất hoặc số lượt. Toàn bộ thông số được hiển thị cạnh tên hiệu ứng trong mô tả kỹ năng và chip mục tiêu, không dùng ngoặc; áp dụng cùng một renderer cho sáu class, cả bậc hiện tại và kế tiếp.
