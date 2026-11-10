@@ -1,37 +1,46 @@
-# Hiệu ứng core — Remnant of the Empire
+# Registry hiệu ứng · v0.10
 
-Nguồn chuẩn được lưu trong `dist/progression.js`, registry `RemnantProgression.CORE_EFFECTS`. Kỹ năng dùng `status: {coreEffect: "freeze", turns: 1}` hoặc `trapStatus` tương tự; trang bị dùng `special: {effect: "freeze", chance: 3}`. Các kỹ năng Thiêu Đốt và Chảy Máu hiện đã dùng chung registry này.
+Nguồn chuẩn: dist/effects.js. Kỹ năng và trang bị cùng gọi resolve/describe/info; UI không có định nghĩa riêng. Thông số hiệu ứng (cường độ, thời lượng, xác suất) được truyền từ kỹ năng/trang bị; cùng tên phải có cùng quy tắc. Burn và Bleed cố định loại/tỉ lệ theo file mới, không cho caller override.
 
-Dòng đặc biệt có xác suất 2–5% mỗi lần đủ điều kiện và **tính chung** vào giới hạn dòng thêm của độ hiếm. Mỗi món tối đa một dòng đặc biệt; Common/Uncommon không có dòng thêm. Giảm Giáp và giảm Kháng phép là hai biến thể của cùng nhóm, mỗi biến thể chiếm một dòng.
+Thời lượng trừ ở cuối lượt nguồn kế tiếp, không trừ cuối lượt tạo. Bất lợi đỏ/chữ trắng, có lợi xanh/chữ trắng. Tooltip hiện nguồn, số lượt và mô tả thật.
 
-| ID | Hiệu ứng | Kích hoạt | Nội dung |
-|---|---|---|---|
-| freeze | Đóng Băng | Khi đánh trúng | Không thể di chuyển, dùng Action hoặc Bonus Action trong 1 lượt của người gây hiệu ứng. |
-| poison | Trúng Độc | Khi đánh trúng | Đầu lượt nạn nhân nhận sát thương phép bằng 4% Máu tối đa, chịu Kháng phép và Giảm thương. |
-| bleed | Chảy Máu | Khi đánh trúng | Đầu lượt nạn nhân nhận sát thương vật lý bằng 4% Máu tối đa, chịu Giáp và Giảm thương. |
-| burn | Thiêu Đốt | Khi đánh trúng | Đầu lượt nạn nhân mất 1% Máu tối đa; bỏ qua Giáp và Kháng phép, vẫn chịu Giảm thương. |
-| armorBreak | Ăn Mòn Giáp | Khi đánh trúng | Giảm 10% Giáp của mục tiêu trong 1 lượt của người gây hiệu ứng. |
-| resistBreak | Ăn Mòn Kháng Phép | Khi đánh trúng | Giảm 10% Kháng phép của mục tiêu trong 1 lượt của người gây hiệu ứng. |
-| reflect | Phản Chấn | Khi bị đánh trúng | Khi bị đánh trúng, phản 15% sát thương thực mất Máu, giữ loại sát thương; không kích hoạt phản chấn tiếp. |
-| silence | Câm Lặng | Khi đánh trúng | Không thể dùng kỹ năng chủ động ngoài đánh thường trong 1 lượt của người gây hiệu ứng; vẫn di chuyển và dùng vật phẩm. |
-| disease | Bệnh Tật | Khi đánh trúng | Không thể hồi máu hoặc nhận hồi máu, bao gồm hút máu, trong 1 lượt của người gây hiệu ứng. |
-| energyRestore | Hồi Năng Lượng | Khi đánh trúng | Hồi ngay 10% Năng lượng đang thiếu khi đánh trúng. |
+| ID | Tên | Quy tắc mặc định |
+|---|---|---|
+|slow|Làm Chậm|Giảm 50% Tốc độ di chuyển.|
+|root|Bất Động|Không thể di chuyển; vẫn có thể đánh thường và sử dụng kỹ năng trong tầm.|
+|stun|Choáng|Không thể di chuyển hoặc sử dụng Action và Bonus Action.|
+|freeze|Đóng Băng|Không thể di chuyển hoặc sử dụng Action và Bonus Action.|
+|bleed|Chảy Máu|Đầu lượt nạn nhân nhận sát thương Chuẩn bằng 2% Máu tối đa. Chỉ Giảm thương làm giảm lượng sát thương.|
+|burn|Thiêu Đốt|Đầu lượt nạn nhân nhận sát thương Phép bằng 4% Máu tối đa. Kháng phép và Giảm thương có thể giảm sát thương.|
+|poison|Trúng Độc|Đầu lượt nạn nhân nhận sát thương Phép bằng 4% Máu tối đa. Kháng phép và Giảm thương có thể giảm sát thương.|
+|armorBreak|Phá Giáp|Giảm 25% Giáp.|
+|resistBreak|Ăn Mòn Kháng Phép|Giảm 10% Kháng phép.|
+|silence|Câm Lặng|Không thể dùng kỹ năng chủ động; vẫn được đánh thường, di chuyển và dùng vật phẩm.|
+|disease|Bệnh Tật|Không thể hồi máu hoặc nhận hồi máu, bao gồm hút máu.|
+|accuracyDown|Uy Áp|Giảm 10 Chính xác, không thể làm chỉ số này xuống dưới 5.|
+|blind|Mù|Giảm 25% Chính xác.|
+|offBalance|Mất Thăng Bằng|Giảm 25% Né tránh.|
+|chill|Tê Cóng|Giảm 40% lượng hồi máu nhận vào; không giảm Khiên Ảo.|
+|paralysis|Tê Liệt|Không thể sử dụng Bonus Action; vẫn được di chuyển và dùng Action.|
+|weakness|Suy Yếu|Giảm 15% sát thương gây ra và tăng 15% sát thương nhận vào.|
+|divineDot|Thiên Phạt|Đầu lượt nạn nhân nhận 10 sát thương Phép, chịu Kháng phép và Giảm thương.|
+|knockback|Đẩy Lùi|Đẩy mục tiêu ra xa 1.5 m; dừng trước vật cản hoặc đơn vị khác.|
+|regen|Hồi Phục|Hồi 3–5 Máu ở đầu lượt của người thi triển.|
+|shield|Khiên Ảo|Hấp thụ 30 sát thương trước khi mất Máu.|
+|armorWard|Kim Giáp|Tăng 15% Giáp và Kháng phép.|
+|endurance|Bền Bỉ|Mỗi lớp tăng 5% Giáp và Kháng phép; hiện có 1 lớp. Thời lượng không làm mới khi cộng lớp; sau khi hết phải chờ 2 lượt trước khi tích lũy lại.|
+|counter|Phản Đòn|35% xác suất phản công bằng một đòn đánh thường khi bị đánh trúng bởi kẻ địch trong 1,5 m. Không tạo chuỗi phản công.|
+|evasionBuff|Thoắt Ẩn Thoắt Hiện|Tăng 15 Né tránh.|
+|nextMove|Bước Chân Đạo Tặc|Tăng 3 m di chuyển trong lượt kế tiếp.|
+|nextStrike|Tập Kích|Đòn đánh/kỹ năng đơn mục tiêu kế tiếp tăng 15% sát thương. Hiệu lực được dùng khi ra đòn.|
+|enchant|Dao Cường Hoá|Tăng 10 điểm % Sát thương chí mạng. Khi đánh trúng có 45% xác suất gây Suy Yếu trong 2 lượt.|
+|mirage|Biến Ảnh|Mỗi lần đánh trúng hoặc né thành công nhận thêm 4 Chính xác và 4 Né tránh; hiện có 0 lớp. Các lớp mất khi Biến Ảnh kết thúc.|
+|iceArmor|Băng Giáp|Khi bị đánh trúng, phản lại 10 sát thương Phép. Không kích hoạt phản sát thương tiếp.|
+|divineBlessing|Thần Phúc|Đòn đánh và kỹ năng đơn mục tiêu đánh trúng gây thêm 16 sát thương Phép.|
+|damageWard|Thánh Quang Bảo Hộ|Tăng 10 điểm % Giảm thương.|
+|arcaneMastery|Thuật Pháp Tinh Thông|Tăng 20% Nội lực; mỗi kỹ năng chủ động đã học tốn thêm 1 Năng lượng. Đánh thường và vật phẩm không chịu phụ phí.|
+|precision|Mắt Ưng|Tăng 10 Chính xác và 5 điểm % Tỉ lệ chí mạng.|
+|reflect|Phản Chấn|Khi bị đánh trúng, phản 15% Máu thực mất bằng cùng loại sát thương; không kích hoạt chuỗi phản lại.|
+|energyRestore|Hồi Năng Lượng|Khi đánh trúng, hồi 10% Năng lượng đang thiếu.|
 
-## Đồng hồ thời lượng và thời điểm tick
-
-- Hiệu ứng thời hạn lưu `sourceId`, `sourceName`, `lastSourceTurn`, `turns`. Không trừ ngay khi áp dụng. Trừ 1 ở đầu lượt kế tiếp của người gây hiệu ứng, theo yêu cầu chung; không trừ cuối lượt nạn nhân.
-- Trúng Độc, Chảy Máu, Thiêu Đốt có `tickOn: targetStart`: gây sát thương ở đầu lượt nạn nhân khi trạng thái còn hiệu lực. Đây là đồng hồ tick riêng, không thay đổi đồng hồ thời lượng theo người tạo. Hiệu ứng được áp sau đầu lượt nạn nhân không gây DOT ngược về đầu lượt đã qua.
-- Dòng đặc biệt trang bị có thời lượng 1 lượt nguồn. Kỹ năng có thể khai báo thời lượng riêng nhưng dùng cùng tác dụng core; Lửa của Wizard và Bẫy gai của Ranger hiện kéo dài 2 lượt nguồn.
-- Áp lại cùng loại làm mới thời lượng/nguồn, không cộng dồn vô hạn. Phá giáp của kỹ năng và ăn mòn giáp dùng mức giảm mạnh nhất, không nhân giảm nhiều lần.
-- Hồi phục định kỳ của Fighter và lời nguyền riêng của Warlock vẫn tick ở đầu lượt người tạo; chúng không phải DOT theo % Máu trong registry này.
-
-## Quy ước triển khai
-
-- Đóng Băng bỏ cả di chuyển và thao tác như Choáng. Khi kích hoạt từ bẫy giữa đường đi, dừng chuyển động và chặn phần tấn công còn lại của địch.
-- Câm Lặng chặn kỹ năng chủ động, vẫn cho phép đánh thường, di chuyển và dùng vật phẩm.
-- Bệnh Tật chặn chữa trực tiếp, hồi phục định kỳ, hút máu class và hút máu toàn phần.
-- Phản Chấn dựa trên Máu thực mất, tách lại vật lý/phép của đòn vừa nhận; sát thương phản lại chịu phòng thủ của người tấn công. Không phản tiếp, không kích hoạt dòng đánh trúng hoặc hút máu, tránh vòng lặp.
-- Thiêu Đốt gây sát thương Chuẩn: chỉ chịu Giảm thương, bỏ qua Giáp, Kháng phép, Thế thủ và Bảo hộ; khiên vẫn có thể hấp thụ sát thương trước Máu.
-- Hồi Năng Lượng tính đúng 10% phần đang thiếu, có thể hồi số lẻ; không vượt tối đa.
-- Đòn né không kích hoạt dòng đánh trúng. Mỗi món tự kiểm tra xác suất, mỗi mục tiêu AOE kiểm tra riêng. DOT và phản sát thương không kích hoạt thêm dòng đánh trúng.
-- Các lần sát thương được làm tròn xuống, tối thiểu 1 nếu gây sát thương; không hiển thị sát thương 0.
+Các giá trị minh họa trong bảng không phải giá trị bắt buộc của mọi kỹ năng. Trang bị có xác suất2–5%, tối đa một hiệu ứng đặc biệt/món, tính trong tổng dòng phụ. Burn: Phép4% Máu tối đa; Bleed: Chuẩn2%; Poison: Phép4%. Hút máu tính trên Máu thực gây; phản sát thương và phản công không tạo chuỗi vô hạn.

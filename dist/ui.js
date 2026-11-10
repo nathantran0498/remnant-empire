@@ -29,7 +29,7 @@
     if(activeAnchor===anchor&&!tooltip.hidden){tooltipPinned=tooltipPinned||pin;tooltip.dataset.pinned=String(tooltipPinned);return;}
     hideTooltip();activeAnchor=anchor;tooltipPinned=pin;
     const host=anchor.closest('dialog[open]')||document.body;if(tooltip.parentElement!==host)host.append(tooltip);
-    $('#game-tooltip-heading').textContent=anchor.dataset.tooltipHeading||'Thông tin';$('#game-tooltip-content').textContent=anchor.dataset.tooltip;
+    $('#game-tooltip-heading').textContent=anchor.dataset.tooltipHeading||'Thông tin';const content=$('#game-tooltip-content');if(anchor.dataset.tooltipHtml)content.innerHTML=anchor.dataset.tooltipHtml;else content.textContent=anchor.dataset.tooltip;
     $('#game-tooltip-note').textContent=anchor.dataset.tooltipNote||'';$('#game-tooltip-note').hidden=!anchor.dataset.tooltipNote;
     attachDescription(anchor);tooltip.dataset.pinned=String(tooltipPinned);tooltip.hidden=false;placeTooltip();
   }
@@ -91,14 +91,14 @@
   help.addEventListener('click',event=>{if(event.target!==help)return;const rect=help.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)closeModal(help);});
 
   document.addEventListener('mouseover',event=>{const anchor=tooltipAnchor(event.target);if(anchor&&!anchor.contains(event.relatedTarget))showTooltip(anchor);});
-  document.addEventListener('mouseout',event=>{const anchor=tooltipAnchor(event.target);if(anchor&&!anchor.contains(event.relatedTarget)&&!tooltip.contains(event.relatedTarget)&&!tooltipPinned)scheduleTooltipClose();});
+  document.addEventListener('mouseout',event=>{const anchor=tooltipAnchor(event.target);if(anchor&&!anchor.contains(event.relatedTarget)&&!tooltip.contains(event.relatedTarget)&&!definition.contains(event.relatedTarget)&&!tooltipPinned)scheduleTooltipClose();});
   document.addEventListener('focusin',event=>{const anchor=tooltipAnchor(event.target);if(anchor)showTooltip(anchor);});
-  document.addEventListener('focusout',event=>{if(activeAnchor&&!activeAnchor.contains(event.relatedTarget)&&!tooltip.contains(event.relatedTarget)&&!tooltipPinned)scheduleTooltipClose();});
-  tooltip.addEventListener('mouseenter',()=>clearTimeout(tooltipTimer));tooltip.addEventListener('mouseleave',event=>{if(!activeAnchor?.contains(event.relatedTarget)&&!tooltipPinned)scheduleTooltipClose();});
-  document.addEventListener('pointerdown',event=>{lastPointer=event.pointerType||'mouse';if(!event.target.closest('#game-tooltip'))hideTooltip();},true);
+  document.addEventListener('focusout',event=>{if(activeAnchor&&!activeAnchor.contains(event.relatedTarget)&&!tooltip.contains(event.relatedTarget)&&!definition.contains(event.relatedTarget)&&!tooltipPinned)scheduleTooltipClose();});
+  tooltip.addEventListener('mouseenter',()=>clearTimeout(tooltipTimer));tooltip.addEventListener('mouseleave',event=>{if(!activeAnchor?.contains(event.relatedTarget)&&!definition.contains(event.relatedTarget)&&!tooltipPinned)scheduleTooltipClose();});
+  document.addEventListener('pointerdown',event=>{lastPointer=event.pointerType||'mouse';if(!event.target.closest('#game-tooltip,#definition-bubble'))hideTooltip();},true);
   document.addEventListener('click',event=>{
     if(openSelect&&!openSelect.trigger.contains(event.target)&&!openSelect.list.contains(event.target))closeSelect();
-    if(tooltip.contains(event.target))return;
+    if(tooltip.contains(event.target)||event.target.closest('.skill-info,.effect-reference,#definition-bubble'))return;
     const anchors={'equipment-bubble':'[data-item]','skill-bubble':'[data-talent]','effect-bubble':'[data-effect]'};
     for(const [id,selector] of Object.entries(anchors))if(!$('#'+id).hidden&&!$('#'+id).contains(event.target)&&!event.target.closest(selector))surfaces.get(id)?.();
     const anchor=tooltipAnchor(event.target);
@@ -113,14 +113,26 @@
       closeSelect();if(!help.open)return;const controls=[...help.querySelectorAll('button:not(:disabled),[href],input:not([type="hidden"]),[tabindex="0"]')].filter(node=>!hidden(node));
       const first=controls[0],last=controls.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}return;
     }
-    if(event.key!=='Escape')return;let handled=true;
+    if(event.key!=='Escape')return;if(!definition.hidden){hideDefinition();event.preventDefault();event.stopImmediatePropagation();return;}let handled=true;
     if(openSelect)closeSelect(true);else if(!tooltip.hidden)hideTooltip();else if(help.open)closeModal(help);else{
       const id=[...surfaceOrder].reverse().find(name=>!hidden($('#'+name)));if(id)surfaces.get(id)?.(true);else handled=false;
     }
     if(handled){event.preventDefault();event.stopImmediatePropagation();}
   },true);
-  addEventListener('resize',()=>{hideTooltip();placeSelect();});addEventListener('scroll',event=>{if(tooltip.contains(event.target))return;hideTooltip();placeSelect();},true);
+  addEventListener('resize',()=>{hideTooltip();placeSelect();});addEventListener('scroll',event=>{if(tooltip.contains(event.target)||event.target.closest('.skill-info,.effect-reference,#definition-bubble'))return;hideTooltip();placeSelect();},true);
   new MutationObserver(()=>{if(activeAnchor&&hidden(activeAnchor))hideTooltip();if(openSelect&&hidden(openSelect.trigger))closeSelect();}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','open']});
+  const definition=document.createElement('div');definition.id='definition-bubble';definition.className='definition-bubble';definition.hidden=true;definition.setAttribute('role','tooltip');document.body.append(definition);
+  let definitionAnchor=null,definitionTimer=null;
+  function hideDefinition(){clearTimeout(definitionTimer);if(definitionAnchor)definitionAnchor.removeAttribute('aria-describedby');definitionAnchor=null;definition.hidden=true;}
+  function showDefinition(anchor){clearTimeout(definitionTimer);definitionAnchor=anchor;definition.replaceChildren();const title=document.createElement('strong'),body=document.createElement('p');title.textContent=anchor.dataset.definitionTitle;body.textContent=anchor.dataset.definition;definition.append(title,body);definition.hidden=false;anchor.setAttribute('aria-describedby','definition-bubble');const rect=anchor.getBoundingClientRect(),width=Math.min(330,innerWidth-24);definition.style.width=width+'px';const height=Math.min(definition.offsetHeight||190,innerHeight-24);definition.style.left=Math.max(12,Math.min(rect.left,innerWidth-width-12))+'px';definition.style.top=Math.max(12,Math.min(rect.bottom+8+height<innerHeight?rect.bottom+8:rect.top-height-8,innerHeight-height-12))+'px';}
+  document.addEventListener('mouseover',event=>{const anchor=event.target.closest('.effect-reference');if(anchor&&!anchor.contains(event.relatedTarget))showDefinition(anchor);});
+  document.addEventListener('mouseout',event=>{if(event.target.closest('.effect-reference')&&!definition.contains(event.relatedTarget))definitionTimer=setTimeout(hideDefinition,180);});
+  document.addEventListener('focusin',event=>{const anchor=event.target.closest('.effect-reference');if(anchor)showDefinition(anchor);});
+  document.addEventListener('focusout',event=>{if(event.target.closest('.effect-reference')&&!definition.contains(event.relatedTarget))definitionTimer=setTimeout(hideDefinition,180);});
+  document.addEventListener('click',event=>{const anchor=event.target.closest('.effect-reference');if(anchor){showDefinition(anchor);return;}if(!definition.contains(event.target))hideDefinition();},true);
+  definition.addEventListener('mouseenter',()=>{clearTimeout(definitionTimer);clearTimeout(tooltipTimer);document.dispatchEvent(new CustomEvent('remnant-definition-enter'));});definition.addEventListener('mouseleave',event=>{hideDefinition();if(!tooltip.contains(event.relatedTarget)&&!definition.contains(event.relatedTarget)&&!tooltipPinned)scheduleTooltipClose();document.dispatchEvent(new CustomEvent('remnant-definition-leave',{detail:event.relatedTarget}));});
+  new MutationObserver(()=>{if(definitionAnchor&&hidden(definitionAnchor))hideDefinition();}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+  addEventListener('resize',hideDefinition);addEventListener('scroll',event=>{if(!event.target.closest?.('#definition-bubble,#skill-bubble,#game-tooltip'))hideDefinition();},true);
   mountSelect('character-level');
   root.RemnantUI={hideTooltip,showTooltip,syncSelect,registerPopup,announcePopup,openModal,closeModal};
 })(globalThis);

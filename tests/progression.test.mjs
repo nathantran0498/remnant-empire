@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
-const context={};for(const file of ['classes','progression'])runInNewContext(readFileSync(new URL(`../dist/${file}.js`,import.meta.url),'utf8'),context);
+const context={};for(const file of ['effects','classes','skills','progression','combat'])runInNewContext(readFileSync(new URL(`../dist/${file}.js`,import.meta.url),'utf8'),context);
 const P=context.RemnantProgression,R=context.RemnantRules;
 const make=(classId='Fighter',level=1)=>P.normalizeProgress({name:'Astra',classId,level,xp:0});
 const plain=value=>JSON.parse(JSON.stringify(value));
@@ -32,49 +32,24 @@ test('class restrictions and save validation reject a foreign weapon and a misma
   assert.deepEqual(plain(P.normalizeProgress(p).equipment),{});
   for(const slot of P.SLOTS)assert.equal(P.inventoryInSlot(p,slot.id).length,6);
 });
-test('one point per level, free starting abilities, prerequisites, rank 5 cap, and save replay cannot overspend',()=>{
-  const p=make('Wizard',5);assert.equal(P.skillPoints(p),5);assert.equal(P.rankOf(p,'wizard-fire'),1);assert.equal(P.rankOf(p,'wizard-shield'),1);
-  assert.equal(P.learn(p,'wizard-meteor'),false);for(let i=0;i<4;i++)assert.equal(P.learn(p,'wizard-fire'),true);
-  assert.equal(P.rankOf(p,'wizard-fire'),5);assert.equal(P.learn(p,'wizard-fire'),false);assert.equal(P.skillPoints(p),1);
-  assert.equal(P.learn(p,'Wizard-training'),true);assert.equal(P.skillPoints(p),0);assert.equal(P.learn(p,'wizard-frost'),false);
-  const invalid=P.normalizeProgress({...p,level:1,ranks:Object.fromEntries(P.nodesFor('Wizard').map(n=>[n.id,5]))});
-  assert.ok(P.spentPoints(invalid)<=1);assert.equal(P.rankOf(invalid,'wizard-meteor'),0);assert.equal(P.rankOf(invalid,'Wizard-training'),0);
+test('level 1 starts with exactly one point and neither starting skill learned; learning one spends it',()=>{
+ for(const id of Object.keys(R.CLASSES)){const p=make(id),first=P.nodesFor(id)[0],second=P.nodesFor(id)[1];assert.equal(P.skillPoints(p),1);assert.equal(P.rankOf(p,first.id),0);assert.equal(P.rankOf(p,second.id),0);assert.ok(P.learn(p,second.id));assert.equal(P.skillPoints(p),0);assert.equal(P.learn(p,first.id),false);assert.equal(p.loadout[0],second.id);}
 });
-test('every class has only one or two new nodes at each five-level milestone and all ranks scale real abilities',()=>{
-  for(const classId of Object.keys(R.CLASSES)){
-    const p=make(classId,20),nodes=P.nodesFor(classId);assert.equal(nodes.length,9);
-    for(const level of [1,5,10,15,20]){const count=nodes.filter(n=>n.level===level).length;assert.ok(count>=1&&count<=2);}
-    const active=nodes.find(n=>n.activation==='active'),one=P.abilityFor(p,active.id,1),five=P.abilityFor(p,active.id,5),stats=P.characterStats(p);
-    assert.equal(one.cost,five.cost);assert.equal(one.cd,five.cd);
-    const a=R.rawDamage(one,stats),b=R.rawDamage(five,stats);assert.ok(b.physical+b.magic>a.physical+a.magic);
-    const training=nodes.find(n=>n.bonus);p.ranks[training.id]=1;
-    const raised=P.characterStats(p);assert.ok(Object.keys(training.bonus).some(key=>raised[key]>stats[key]));
-  }
+test('rank cap, prerequisites, point budget and save replay resist overspending',()=>{
+ const p=make('Wizard',5);assert.equal(P.learn(p,'wizard-frost'),false);for(let n=0;n<5;n++)assert.ok(P.learn(p,'wizard-fire'));assert.equal(P.learn(p,'wizard-fire'),false);assert.equal(P.skillPoints(p),0);assert.equal(P.learn(p,'wizard-frost'),false);
+ const restored=P.normalizeProgress({...p,level:1,ranks:Object.fromEntries(P.nodesFor('Wizard').map(n=>[n.id,5]))});assert.ok(P.spentPoints(restored)<=1);assert.equal(P.rankOf(restored,'wizard-meteor'),0);
 });
-test('canonical core effects preserve source-owned duration and target-start periodic policy for use by skills or gear',()=>{
-  const source={id:'hero',name:'Astra',turnCount:3},target={hp:100,statuses:{},buffs:{}};
-  for(const id of ['freeze','poison','bleed','burn','armorBreak','resistBreak','silence','disease']){
-    const effect=P.coreStatus(id,source);assert.equal(effect.sourceId,'hero');assert.equal(effect.turns,1);assert.equal(effect.lastSourceTurn,3);assert.equal(effect.coreEffect,id);
-    if(['poison','bleed','burn'].includes(id))assert.equal(effect.tickOn,'targetStart');
-    target.statuses[effect.type]=effect;
-  }
-  R.advanceSourceTurn(source,[target]);assert.equal(Object.keys(target.statuses).length,0);
-  assert.equal(P.CORE_EFFECTS.poison.healthRatio,.04);assert.equal(P.CORE_EFFECTS.bleed.damageType,'physical');assert.equal(P.CORE_EFFECTS.burn.healthRatio,.01);assert.equal(P.CORE_EFFECTS.reflect.ratio,.15);assert.equal(P.CORE_EFFECTS.energyRestore.ratio,.1);
+test('level30 tree has 11 nodes, one or two at every milestone; no innate stat passive',()=>{
+ for(const id of Object.keys(R.CLASSES)){const p=make(id,30),base=R.statsFor(id,30),stats=P.characterStats(p);assert.equal(P.nodesFor(id).length,11);for(const lv of [1,5,10,15,20,25,30]){const count=P.nodesFor(id).filter(n=>n.level===lv).length;assert.ok(count>=1&&count<=2);}assert.equal(stats.strength,base.strength);assert.equal(stats.innerPower,base.innerPower);assert.equal(stats.damageReduction,0);assert.equal(stats.omniVamp,0);}
 });
-test('stat display floors positive points and meters, while all percentages use exactly one decimal',()=>{
-  assert.equal(P.formatStat('strength',115.99),'115');assert.equal(P.formatStat('speed',5.99),'5 m');
-  for(const key of P.RATE_KEYS)assert.match(P.formatStat(key,12.38),/^12\.4%$/);
-  assert.equal(P.formatStat('omniVamp',0),'0.0%');
+test('learned passives alone grant permanent Strength, Inner Power, health, regeneration and Paladin DR',()=>{
+ const cases=[['Fighter','fighter-wind','fighter-strength','strength',5],['Wizard','wizard-shield','wizard-inner-fire','innerPower',5],['Paladin','paladin-shield','paladin-blessing','health',20]];
+ for(const [id,required,passive,key,delta] of cases){const p=make(id,30),before=P.characterStats(p)[key];P.learn(p,required);P.learn(p,passive);assert.equal(P.characterStats(p)[key],before+delta);assert.equal(P.characterStats(P.normalizeProgress(p))[key],before+delta);}
+ const p=make('Paladin',30);for(const id of ['paladin-shield','paladin-blessing','paladin-resilience'])assert.ok(P.learn(p,id));assert.equal(P.characterStats(p).damageReduction,.5);
 });
-test('utility abilities improve by rank without making crowd-control last longer',()=>{
-  for(const [classId,id,key] of [['Rogue','rogue-step','extraMove'],['Rogue','rogue-ambush','ambushDamage'],['Fighter','fighter-guard','guard'],['Warlock','warlock-convert','manaGain']]){
-    const p=make(classId,20);assert.ok(P.abilityFor(p,id,5)[key]>P.abilityFor(p,id,1)[key]);
-  }
-  const p=make('Paladin',20);assert.ok(P.abilityFor(p,'paladin-aura',5).aura.power>P.abilityFor(p,'paladin-aura',1).aura.power);assert.equal(P.abilityFor(p,'paladin-bash',5).status.turns,1);
+test('old saves refund all old skills and preserve identity, XP and compatible gear; new saves keep exact nullable loadout',()=>{
+ const old={version:6,name:'Astra',classId:'Rogue',level:15,xp:12,ranks:{'rogue-expose':5},loadout:['rogue-expose','rogue-ambush'],equipment:{weapon:'Rogue-weapon-Epic-0'}},p=P.normalizeProgress(old);assert.equal(p.refundedSkills,true);assert.equal(p.xp,12);assert.equal(p.equipment.weapon,old.equipment.weapon);assert.equal(P.skillPoints(p),15);assert.deepEqual(plain(p.loadout),[null,null,null]);P.learn(p,'rogue-dagger');p.loadout=[null,null,'rogue-dagger'];assert.deepEqual(plain(P.normalizeProgress(p).loadout),[null,null,'rogue-dagger']);
 });
-test('learned capstone ranks apply critical and resource advantages instead of granting them from level alone',()=>{
-  function buy(p,id,rank=1){const node=P.nodesFor(p.classId).find(n=>n.id===id);for(const [required,n] of node.prereqs)buy(p,required,n);while(P.rankOf(p,id)<rank)assert.equal(P.learn(p,id),true,P.learnReason(p,node));}
-  const rogue=make('Rogue',20);assert.equal(P.characterStats(rogue).critDamage,125);buy(rogue,'Rogue-mastery20',5);assert.equal(P.characterStats(rogue).critDamage,150);
-  const wizard=make('Wizard',20);assert.equal(P.abilityFor(wizard,'wizard-meteor').cost,5);buy(wizard,'Wizard-mastery20');assert.equal(P.abilityFor(wizard,'wizard-meteor').cost,4);
-  const fighter=make('Fighter',20);assert.equal(P.abilityFor(fighter,'fighter-wind').cd,4);buy(fighter,'Fighter-mastery20');assert.equal(P.abilityFor(fighter,'fighter-wind').cd,3);
+test('stat display floors ordinary values and uses one decimal for percentages; equipment is the source of OmniVamp',()=>{
+ assert.equal(P.formatStat('strength',115.99),'115');assert.equal(P.formatStat('speed',5.99),'5 m');for(const key of P.RATE_KEYS)assert.equal(P.formatStat(key,12.38),'12.4%');assert.equal(P.formatStat('omniVamp',0),'0.0%');const p=make();p.equipment.necklace='Fighter-necklace-Common-0';assert.equal(P.characterStats(p).damageReduction,1);
 });

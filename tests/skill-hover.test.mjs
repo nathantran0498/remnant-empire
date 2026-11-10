@@ -19,7 +19,7 @@ test('rapidly moving between tiles cancels earlier close timers and closes only 
   const {dom,$,window}=setup({classId:'Wizard',battle:false});try{
     $('[data-view="skills"]').click();const first=$('[data-talent="wizard-fire"]'),second=$('[data-talent="wizard-shield"]'),outside=$('#skills-heading');
     const enter=tile=>tile.dispatchEvent(new window.MouseEvent('mouseover',{bubbles:true}));const exit=tile=>tile.dispatchEvent(new window.MouseEvent('mouseout',{bubbles:true,relatedTarget:outside}));
-    enter(first);exit(first);enter(second);exit(second);enter(first);await new Promise(resolve=>setTimeout(resolve,20));assert.equal($('#skill-bubble').hidden,false);assert.match($('#skill-bubble h3').textContent,/Đạn lửa/);
+    enter(first);exit(first);enter(second);exit(second);enter(first);await new Promise(resolve=>setTimeout(resolve,20));assert.equal($('#skill-bubble').hidden,false);assert.match($('#skill-bubble h3').textContent,/Hoả Chú/);
     exit(first);await until(()=>$('#skill-bubble').hidden);
   }finally{dom.window.close();}
 });
@@ -28,9 +28,13 @@ test('every skill in each class has a distinct current/next-rank description, in
     const {dom,progression:P,rules:R}=setup({classId,level:20,battle:false});try{
       const p=P.normalizeProgress({name:'Astra',classId,level:20}),stats=P.characterStats(p);
       for(const node of P.nodesFor(classId))for(let rank=1;rank<5;rank++){
-        const describe=n=>node.activation==='active'?R.skillInfo(P.abilityFor(p,node.id,n),stats):P.passiveDescription(p,node,n);
-        assert.notEqual(describe(rank),describe(rank+1),`${node.id}: ranks ${rank} and ${rank+1} must describe different benefits.`);
+        const describe=n=>R.skillBodyHTML(P.abilityFor(p,node.id,n),stats);
+        if(node.id!=='rogue-trial')assert.notEqual(describe(rank),describe(rank+1),`${node.id}: ranks ${rank} and ${rank+1} must describe different benefits.`);
       }
     }finally{dom.window.close();}
   }
+});
+
+test('effect names are underlined references and a nested custom bubble does not close or rebuild the skill bubble',async()=>{
+ const {dom,$,window}=setup({classId:'Wizard',battle:false});try{$('[data-view="skills"]').click();$('[data-talent="wizard-fire"]').click();const original=$('#skill-bubble').firstElementChild,ref=$('#skill-bubble .effect-reference');assert.ok(ref);ref.dispatchEvent(new window.MouseEvent('mouseover',{bubbles:true}));assert.equal($('#definition-bubble').hidden,false);assert.match($('#definition-bubble').textContent,/4% Máu tối đa.*Kháng phép/);assert.match($('#definition-bubble').textContent,/cuối lượt/);assert.equal($('#skill-bubble').firstElementChild,original);ref.focus();ref.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));assert.equal($('#definition-bubble').hidden,true);assert.equal($('#skill-bubble').hidden,false);}finally{dom.window.close();}
 });

@@ -29,24 +29,24 @@ test('selecting a slot filters the bag, equipment bubble equips live, equipped i
 });
 test('the square talent tree contains only current-class nodes, shows hover details, spends points once, and enforces prerequisites and maximum rank',()=>{
   const {dom,$,window,learnNode}=setup({classId:'Wizard',level:10,battle:false});try{
-    $('[data-view="skills"]').click();const all=[...window.document.querySelectorAll('[data-talent]')];assert.equal(all.length,9);for(const tile of all)assert.match(tile.dataset.talent,/^[Ww]izard/);
-    const fire=$('[data-talent="wizard-fire"]');fire.dispatchEvent(new window.MouseEvent('mouseover',{bubbles:true}));assert.equal($('#skill-bubble').hidden,false);assert.match($('#skill-bubble').textContent,/Kỹ năng Chủ động.*\d+–\d+ sát thương phép/);assert.match($('#skill-bubble').textContent,/Năng lượng/);
-    assert.equal($('[data-talent="wizard-fireball"] [data-learn]').disabled,true);assert.equal($('#points-available').textContent,'10');
-    $('[data-talent="wizard-fire"] [data-learn]').click();assert.equal($('#points-available').textContent,'9');assert.equal($('[data-talent="wizard-fireball"] [data-learn]').disabled,false);
-    learnNode('wizard-fire',5);assert.equal($('#points-available').textContent,'6');assert.equal($('[data-talent="wizard-fire"] [data-learn]').disabled,true);
-    learnNode('wizard-fireball');assert.equal($('#points-available').textContent,'5');assert.match($('#skill-loadout').textContent,/Hỏa cầu/);
-    $('[data-talent="wizard-fireball"]').click();$('[data-assign="wizard-fireball"][data-slot="0"]').click();assert.match($('#skill-loadout').firstElementChild.textContent,/Hỏa cầu/);
+    $('[data-view="skills"]').click();const all=[...window.document.querySelectorAll('[data-talent]')];assert.equal(all.length,11);for(const tile of all)assert.match(tile.dataset.talent,/^[Ww]izard/);
+    const fire=$('[data-talent="wizard-fire"]');fire.dispatchEvent(new window.MouseEvent('mouseover',{bubbles:true}));assert.equal($('#skill-bubble').hidden,false);assert.match($('#skill-bubble').textContent,/Chủ động.*\d+–\d+ sát thương phép/);assert.match($('#skill-bubble').textContent,/Năng lượng/);
+    assert.equal($('[data-talent="wizard-frost"] [data-learn]').disabled,true);assert.equal($('#points-available').textContent,'10');
+    $('[data-talent="wizard-fire"] [data-learn]').click();assert.equal($('#points-available').textContent,'9');assert.equal($('[data-talent="wizard-frost"] [data-learn]').disabled,false);
+    learnNode('wizard-fire',5);assert.equal($('#points-available').textContent,'5');assert.equal($('[data-talent="wizard-fire"] [data-learn]').disabled,true);
+    learnNode('wizard-frost');assert.equal($('#points-available').textContent,'4');assert.match($('#skill-loadout').textContent,/Băng Chú/);
+    $('[data-talent="wizard-frost"]').click();$('[data-assign="wizard-frost"][data-slot="0"]').click();assert.match($('#skill-loadout').firstElementChild.textContent,/Băng Chú/);
     window.document.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));assert.equal($('#skill-bubble').hidden,true);
   }finally{dom.window.close();}
 });
 test('equipment, ranks, points, and loadout survive Continue without multiplying bonuses',()=>{
   const first=setup({classId:'Paladin',level:5,battle:false});let saved;
-  try{first.learnNode('Paladin-training',2);first.$('[data-view="character"]').click();const id='Paladin-armor-Legendary-0';first.$('[data-equipment-slot="armor"]').click();first.$(`[data-item="${id}"]`).click();first.$(`[data-toggle-equipment="${id}"]`).click();saved=JSON.parse(first.window.localStorage.getItem('remnant-character-v4'));}finally{first.dom.window.close();}
+  try{first.learnNode('paladin-blessing',2);first.$('[data-view="character"]').click();const id='Paladin-armor-Legendary-0';first.$('[data-equipment-slot="armor"]').click();first.$(`[data-item="${id}"]`).click();first.$(`[data-toggle-equipment="${id}"]`).click();saved=JSON.parse(first.window.localStorage.getItem('remnant-character-v4'));}finally{first.dom.window.close();}
   const {dom,$,window,progression:P}=setup({create:false,saved,battle:false});try{
     $('#continue-character').click();const restored=JSON.parse(window.localStorage.getItem('remnant-character-v4'));
     assert.deepEqual(restored.equipment,saved.equipment);assert.deepEqual(restored.ranks,saved.ranks);assert.deepEqual(restored.loadout,saved.loadout);
     for(const key of ['health','armor','strength'])assert.equal($(`[data-stat="${key}"]`).textContent,P.formatStat(key,P.characterStats(saved)[key]));
-    $('[data-view="skills"]').click();assert.equal($('#points-available').textContent,'3');
+    $('[data-view="skills"]').click();assert.equal($('#points-available').textContent,'2');
   }finally{dom.window.close();}
 });
 test('workspace has no enemy actions before entering combat, and combat blocks respec/equipment changes',async()=>{
@@ -61,12 +61,12 @@ test('the single HTML file contains the complete character and skills workspace 
   const {dom,$,window}=setup({classId:'Ranger',level:5,battle:false,standalone:true});try{
     assert.equal(window.document.querySelectorAll('script[src],link[rel="stylesheet"]').length,0);assert.equal($('#character-view').hidden,false);
     assert.match($('style').textContent,/^:root\{/);assert.ok(window.document.styleSheets[0].cssRules.length>100,'Standalone CSS must parse, including the original theme variables.');
-    $('[data-view="skills"]').click();assert.equal(window.document.querySelectorAll('[data-talent]').length,9);assert.equal($('#points-available').textContent,'5');
-    $('[data-talent="ranger-retreat"] [data-learn]').click();assert.equal($('#points-available').textContent,'4');
+    $('[data-view="skills"]').click();assert.equal(window.document.querySelectorAll('[data-talent]').length,11);assert.equal($('#points-available').textContent,'5');
+    $(' [data-talent="ranger-shot"] [data-learn]').click();assert.equal($('#points-available').textContent,'4');
   }finally{dom.window.close();}
 });
 test('assigning a starting ability to empty slot 3 preserves the selected slot when saving and continuing',()=>{
   const first=setup({classId:'Rogue',battle:false});let saved;
-  try{first.assign('rogue-expose',2);saved=JSON.parse(first.window.localStorage.getItem('remnant-character-v4'));assert.deepEqual(saved.loadout,[null,'rogue-ambush','rogue-expose']);assert.match(first.$('#skill-loadout').children[2].textContent,/Vạch sơ hở/);}finally{first.dom.window.close();}
-  const next=setup({create:false,saved,battle:false});try{next.$('#continue-character').click();const restored=JSON.parse(next.window.localStorage.getItem('remnant-character-v4'));assert.deepEqual(restored.loadout,saved.loadout);next.$('[data-view="skills"]').click();assert.match(next.$('#skill-loadout').children[0].textContent,/Ô trống/);assert.match(next.$('#skill-loadout').children[2].textContent,/Vạch sơ hở/);}finally{next.dom.window.close();}
+  try{first.learnNode('rogue-dagger');first.assign('rogue-dagger',2);saved=JSON.parse(first.window.localStorage.getItem('remnant-character-v4'));assert.deepEqual(saved.loadout,[null,null,'rogue-dagger']);assert.match(first.$('#skill-loadout').children[2].textContent,/Phi Đao/);}finally{first.dom.window.close();}
+  const next=setup({create:false,saved,battle:false});try{next.$('#continue-character').click();const restored=JSON.parse(next.window.localStorage.getItem('remnant-character-v4'));assert.deepEqual(restored.loadout,saved.loadout);next.$('[data-view="skills"]').click();assert.match(next.$('#skill-loadout').children[0].textContent,/Ô trống/);assert.match(next.$('#skill-loadout').children[2].textContent,/Phi Đao/);}finally{next.dom.window.close();}
 });
