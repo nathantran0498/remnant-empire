@@ -13,8 +13,8 @@ test('typed mitigation and total 125% crit have one final floor and no armor red
  for(const x of [0,.5,.999999]){const n=R.rollInt(1.2,4.9,()=>x);assert.ok(Number.isInteger(n)&&n>=1&&n<=4);}
 });
 test('direct skills add Strength or Inner Power once; explicit basic/secondary scaling remains separate',()=>{
- const s={strength:100,innerPower:80};const f=R.CLASSES.Fighter.skills[0],w=R.CLASSES.Wizard.skills[0];assert.equal(R.damageRange(f,s).min.physical,104);assert.equal(R.damageRange(w,s).min.magic,86);
- assert.equal(R.damageRange(R.CLASSES.Paladin.basic,s).min.physical,160);assert.equal(R.damageRange(R.CLASSES.Paladin.basic,s).min.magic,0);
+ const s={strength:100,innerPower:80};const f=R.CLASSES.Fighter.skills[0],w=R.CLASSES.Wizard.skills[0];assert.equal(R.damageRange(f,s).min.physical,106);assert.equal(R.damageRange(w,s).min.magic,87);
+ assert.equal(R.damageRange(R.CLASSES.Paladin.basic,s).min.physical,115);assert.equal(R.damageRange(R.CLASSES.Paladin.basic,s).min.magic,0);
  for(const id of ['Fighter','Rogue','Ranger'])for(const n of R.CLASSES[id].skills)if(R.damageTypeOf(n))assert.equal(R.damageTypeOf(n),'physical');
  for(const id of ['Paladin','Warlock'])assert.deepEqual(new Set(R.CLASSES[id].skills.map(R.damageTypeOf).filter(Boolean)),new Set(['physical','magic']));
 });
@@ -33,4 +33,12 @@ test('circle, line and cone share exact preview/hit geometry',()=>{
 });
 test('all skills have metadata separated from body, concrete rank progression and typed final damage text',()=>{
  for(const id of Object.keys(R.CLASSES)){const p=P.normalizeProgress({version:10,classId:id,level:30}),stats=P.characterStats(p);for(const node of P.nodesFor(id)){const body=r=>R.skillBodyHTML(P.abilityFor(p,node.id,r),stats);for(let rank=1;rank<5;rank++){if(node.id==='rogue-trial')assert.ok(node.at(rank+1).passive.trueOnHit>node.at(rank).passive.trueOnHit);else assert.notEqual(body(rank),body(rank+1),node.id)};assert.doesNotMatch(body(1),/Kỹ năng Chủ động|Kỹ năng Bị động|Sức mạnh.*\+|công thức/);const type=R.damageTypeOf(node);if(type)assert.match(body(1),new RegExp(`skill-damage-${type}`));assert.match(R.skillMetaHTML(node),/Chủ động|Bị động/);}}
+});
+
+test('prerequisites only link consecutive odd tiers in one fixed column; even tiers are independent',()=>{
+ for(const id of Object.keys(R.CLASSES)){const nodes=P.nodesFor(id);for(const node of nodes){if(node.level%2===0){assert.equal(node.prereqs.length,0);assert.equal(node.column,null);continue;}for(const [parent] of node.prereqs){const from=nodes.find(n=>n.id===parent);assert.equal(from.column,node.column);assert.ok(from.level<node.level);assert.equal(nodes.filter(n=>n.level%2&&n.column===node.column&&n.level>from.level&&n.level<node.level).length,0);}}for(const lv of [1,5,15,25])assert.deepEqual(plain(nodes.filter(n=>n.level===lv).map(n=>n.column).sort()),[0,1]);}
+});
+test('class roles retain distinct bulk, burst, accuracy and sustainable pools across progression',()=>{
+ for(const lv of [1,10,20,30]){const all=Object.fromEntries(Object.keys(R.CLASSES).map(id=>[id,R.statsFor(id,lv)]));assert.ok(all.Paladin.health>all.Fighter.health);assert.ok(all.Fighter.armor>all.Rogue.armor);assert.ok(all.Wizard.health<all.Warlock.health);assert.ok(all.Rogue.evasion>all.Ranger.evasion);assert.ok(all.Ranger.accuracy>all.Rogue.accuracy);assert.ok(all.Wizard.innerPower>all.Warlock.innerPower);assert.ok(all.Warlock.internalEnergy>all.Fighter.internalEnergy);}
+ const rogue=P.normalizeProgress({classId:'Rogue',level:30}),fighter=P.normalizeProgress({classId:'Fighter',level:30});const r=R.damageRange(P.abilityFor(rogue,'rogue-assassinate',5),P.characterStats(rogue));const f=R.damageRange(P.abilityFor(fighter,'fighter-strike',5),P.characterStats(fighter));assert.ok(r.max.physical>f.max.physical);
 });

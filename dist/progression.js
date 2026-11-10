@@ -50,6 +50,7 @@ function learn(p,id){const node=nodesFor(p.classId).find(n=>n.id===id);if(learnR
 function normalizeProgress(value){const p={...value,version:10,level:R.clampLevel(value.level),ranks:{},equipment:{},loadout:[null,null,null]};const desired=value.version===10?value.ranks||{}:{};
  if(value.version!==10&&(Object.keys(value.ranks||{}).length||(value.loadout||[]).some(Boolean)))p.refundedSkills=true;
  for(let pass=0;pass<5;pass++)for(const node of nodesFor(p.classId))if(rankOf(p,node.id)<Math.min(5,Math.floor(Number(desired[node.id])||0)))learn(p,node.id);
+ if(value.version===10&&Object.entries(desired).some(([id,rank])=>rankOf(p,id)<Math.min(5,Math.max(0,Number(rank)||0))))p.refundedSkills=true;
  const seen=new Set();p.loadout=[0,1,2].map(i=>{const id=value.loadout?.[i];if(seen.has(id)||!rankOf(p,id)||!nodesFor(p.classId).some(n=>n.id===id&&n.activation==='active'))return null;seen.add(id);return id;});
  for(const [slot,id] of Object.entries(value.equipment||{})){const item=inventoryFor(p.classId).find(i=>i.id===id);if(item&&compatible(item,p,slot))p.equipment[slot]=id;}
  return p;

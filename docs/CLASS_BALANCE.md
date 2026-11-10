@@ -1,456 +1,233 @@
-# Class và cây kỹ năng · v0.10
+# Cân bằng và cây kỹ năng · v0.11.0
 
-Fighter/Paladin/Rogue/Wizard theo file mới. Ranger/Warlock là đề xuất, có nhãn trong game. Các giá trị dưới đây minh họa bậc1 với chỉ số gốc cấp1, chưa có trang bị hay bị động. Trong game số luôn tính lại theo nhân vật hiện tại.
+Bản này thay thế số liệu v0.10. Tên và cơ chế kỹ năng giữ theo tài liệu; chỉ số, sát thương, hồi Máu và Khiên được hiệu chỉnh theo yêu cầu mới.
 
-## Các chỗ file chưa quy định
+## Cây kỹ năng
 
-- Phá Giáp Fighter: xác suất đề xuất35%, giữ cố định; bậc tăng sát thương theo file.
-- Mũi Tên Đoạt Mệnh: tăng3–3 sát thương gốc/bậc; kết liễu sau đòn gây mất Máu, không áp dụng Boss/Miniboss.
-- Thần Phúc: đề xuất3 lượt.
-- Suy Yếu từ Dao Cường Hoá: đề xuất2 lượt.
-- Hoả Hoàn: đề xuất +4–4 sát thương gốc và +5 điểm% xác suất/bậc.
-- Đường thẳng rộng1.2m, nón60°. Dịch chuyển không dùng ngân sách mét, yêu cầu điểm trống. Đẩy lùi dừng trước vật cản/đơn vị.
-- Hiệu Triệu có hiệu lực100% sau kiểm tra Chính xác; vùng Hồ Nước Độc áp dụng100% khi vào vùng, mỗi địch một lần/vùng (kể cả đang đứng trong vùng lúc tạo).
-- Ranger: đánh thường85–100% Sức mạnh, Warlock:75–90% Nội lực. Các kỹ năng riêng phía dưới là đề xuất hoàn chỉnh.
-- Năng lượng Rogue tăng0.12/cấp để đủ8 Năng lượng dùng Ám Sát ngay cấp20.
+Hai cột cố định ở cấp1/5/15/25. Mỗi kỹ năng ở mốc lẻ yêu cầu bậc1 của kỹ năng ngay trước đó trong cùng cột; không có nối chéo. Cấp10/20/30 độc lập, không có prerequisite; đặt giữa hai cột để đường nối không đi xuyên qua nút độc lập. Giữ nguyên điểm/cấp, giới hạn bậc5. Save cũ giữ kỹ năng còn hợp lệ; điểm của kỹ năng không đáp ứng điều kiện mới được hoàn lại và bỏ khỏi ô mang theo.
 
-## Sát thương và lượt
+## Mục tiêu cân bằng
 
-Chỉ có Vật lý/Phép/Chuẩn; class hỗn hợp có các kỹ năng thuộc hai loại riêng, không có loại “hỗn hợp”. Mặc định sát thương trực tiếp cộng Sức mạnh hoặc Nội lực một lần. Ngoại lệ theo file: đánh thường theo hệ số, phần Phép phụ Thần Phạt, Thiên Phạt theo lượt, đòn kết liễu, Thần Phúc/Đòn Thử Thách và Băng Giáp dùng scaling được nêu riêng. Nội năng chỉ hồi Năng lượng.
+| Class | Lợi thế | Đánh đổi |
+|---|---|---|
+|Fighter|Sức mạnh, đòn thường và Giáp tốt; hồi phục tăng theo Máu|Phải áp sát, ít công cụ tầm xa|
+|Paladin|Máu/giáp/kháng cao nhất, Khiên tăng theo Máu và khống chế|Đòn thường giảm tỷ lệ Nội lực, sát thương thấp hơn lớp chuyên công|
+|Rogue|Nhanh, né tốt, Ám Sát có đợt sát thương lớn|Máu/giáp thấp, kỹ năng dồn sát thương có hồi chiêu dài|
+|Ranger|Chính xác cao nhất, đánh xa và bẫy|Đòn thường thấp hơn Fighter, sát thương vùng giảm so với chiêu đơn|
+|Warlock|Máu khá, hồi năng lượng tốt, có hút sinh lực chủ động|Nội lực thấp hơn Wizard, kỹ năng Vật lý cần đầu tư Sức mạnh|
+|Wizard|Nội lực cao nhất, đòn phép đơn và AOE|Máu/Giáp thấp nhất, đòn thường yếu hơn phép chủ động|
 
-ACC=Chính xác/(Chính xác+Né tránh). Đòn trượt không gây sát thương/hiệu ứng. Hiệu ứng kèm đòn có roll riêng; AOE roll theo từng mục tiêu. Vật lý chịu Giáp, Phép chịu Kháng phép, Chuẩn bỏ qua cả hai; tất cả chịu Giảm thương. Crit cơ bản tổng125%. Mỗi sự kiện sát thương làm tròn xuống, dương tối thiểu1. Sát thương Phép phụ hiện thành sự kiện riêng màu xanh.
+Không thay xác suất, thời lượng, cường độ khống chế hoặc tăng/giảm chỉ số, hút Máu, sát thương theo % Máu hay ngưỡng kết liễu. Giữ nguyên giá Năng lượng và hồi chiêu. Năng lượng và Nội năng tăng để giảm cảnh phải đánh thường nhiều lượt giữa trận; mọi kỹ năng dùng được ngay ở cấp mở. Tốc độ không tăng theo cấp, crit cơ bản tổng125%, Giảm thương/Hút máu không có gốc.
 
-DOT ở đầu lượt nạn nhân; HoT ở đầu lượt nguồn. Bộ đếm chỉ trừ ở cuối lượt nguồn tiếp theo, bỏ qua cuối lượt vừa tạo. Ví dụ A1 gây burn2: cuối A1=2; B1 nhận DOT, cuối B1=2; đầu A2=2; cuối A2=1; B2 nhận DOT; cuối A3 hết. CD1 chặn toàn bộ lượt tiếp theo. Đơn vị bị hạ vẫn giữ vị trí trong đồng hồ lượt để hiệu ứng họ tạo có thể hết; không tiếp tục tác động lên mục tiêu đã bị hạ.
+Đòn trực tiếp vẫn cộng toàn bộ Sức mạnh hoặc Nội lực. Điều chỉnh phần sát thương gốc/bậc của từng kỹ năng: chiêu dồn đơn mục tiêu tăng mạnh hơn chiêu vùng; không dùng cùng một hệ số nhân cho cả bộ. Đánh thường: Fighter90–110% Sức mạnh; Paladin75–95% Sức mạnh +50% Nội lực; Rogue85–105%; Ranger80–95%; Warlock80–95% Nội lực; Wizard70–85%.
 
-## Bộ chỉ số gốc và tăng trưởng
+Hồi Phục Fighter: gốc12–18, +3 mỗi bậc và6% Máu tối đa của người thi triển; HoT gốc2–4, +1 mỗi bậc và1% Máu tối đa của người thi triển. Khiên Thánh: gốc16, +6/bậc và12% Máu; Huyết Giáp: gốc12, +5/bậc và10% Máu. Các công thức chỉ là tài liệu cân bằng; game hiển thị số cuối.
 
-| Class | Máu | Sức mạnh | Nội lực | Giáp | Kháng phép | Chính xác | Né tránh | Năng lượng | Nội năng | Nhanh nhẹn | Tốc độ cố định | Crit |
+## Chỉ số gốc và tăng trưởng
+
+|Class|Máu|Sức mạnh|Nội lực|Giáp|Kháng phép|Chính xác|Né tránh|Năng lượng|Nội năng|Nhanh nhẹn|Tốc độ|Tỉ lệ chí mạng|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-|Fighter|116|24|1|14|10|85|10|6|2|10|5|8|
-|Paladin|132|18|8|18|16|82|8|7|2|8|4.5|5|
-|Rogue|94|25|1|8|8|90|22|6|2|15|6|15|
-|Ranger|102|23|1|9|9|92|16|6|2|12|5.5|10|
-|Warlock|110|12|17|11|14|84|12|7|2.1|9|5|5|
-|Wizard|86|1|26|6|13|86|12|8|2.4|11|5|5|
+|Fighter|118|25|1|16|11|90|12|7|2.2|10|5|8|
+|Paladin|138|17|10|20|18|84|8|8|2.3|8|4.5|5|
+|Rogue|94|24|1|8|8|94|24|8|2.4|15|6|15|
+|Ranger|104|22|1|10|10|98|18|8|2.5|12|5.5|10|
+|Warlock|114|14|20|12|15|88|14|10|3|10|5|5|
+|Wizard|88|1|25|6|13|92|12|11|3.2|11|5|5|
 
-| Class | +Máu | +Sức mạnh | +Nội lực | +Giáp | +Kháng phép | +Chính xác | +Né tránh | +Năng lượng | +Nội năng | +Nhanh nhẹn |
+Mức tăng mỗi cấp:
+
+|Class|Máu|Sức mạnh|Nội lực|Giáp|Kháng phép|Chính xác|Né tránh|Năng lượng|Nội năng|Nhanh nhẹn|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-|Fighter|11|2.8|0|1.6|1.2|0.8|0.2|0.1|0.02|0.5|
-|Paladin|12|2|0.9|1.9|1.6|0.7|0.15|0.1|0.02|0.4|
-|Rogue|8.5|3|0|1|1|0.9|0.35|0.12|0.02|0.7|
-|Ranger|9|2.7|0|1.1|1.1|1|0.25|0.1|0.02|0.55|
-|Warlock|10|1.4|2.1|1.2|1.5|0.8|0.2|0.15|0.03|0.45|
-|Wizard|8|0|3.1|0.8|1.5|0.9|0.2|0.2|0.04|0.5|
-
-## Fighter
-
-### Lv1 · Đoạn Trảm
-
-Chủ động · Chọn mục tiêu · 1.5 m · 2NL · Action · CD1.
-
-Gây 28–31 sát thương vật lý khi trúng.
-
-### Lv1 · Hồi Phục
-
-Chủ động · Bản thân / Đồng đội · S / 3 m · 3NL · Bonus Action · CD3.
-
-Hồi 15–23 Máu.Nhận Hồi Phục (Hồi 3–5 Máu ở đầu lượt của người thi triển. · 3 lượt).
-
-### Lv5 · Kim Giáp
-
-Chủ động · Bản thân · S · 3NL · Action · CD5. Cần Đoạn Trảm bậc1.
-
-Nhận Kim Giáp (Tăng 15% Giáp và Kháng phép. · 2 lượt).
-
-### Lv5 · Cường Lực
-
-Bị động · Vĩnh viễn sau khi học. Cần Hồi Phục bậc1.
-
-Tăng 5 Sức mạnh.
-
-### Lv10 · Lạc Huyết Trảm
-
-Chủ động · Chọn mục tiêu · 1.5 m · 5NL · Action · CD5.
-
-Gây 33–38 sát thương vật lý khi trúng. 25% xác suất gây Chảy Máu (Đầu lượt nạn nhân nhận sát thương Chuẩn bằng 2% Máu tối đa. Chỉ Giảm thương làm giảm lượng sát thương. · 3 lượt) khi trúng.
-
-### Lv15 · Bán Nguyệt Trảm
-
-Chủ động · Bản thân · AoE · R: 2 m · 2NL · Action · CD2. Cần Kim Giáp bậc1.
-
-Gây 34–40 sát thương vật lý khi trúng.
-
-### Lv15 · Hiệu Triệu
-
-Chủ động · Bản thân · AoE · R: 3 m · 4NL · Bonus Action · CD3. Cần Cường Lực bậc1.
-
-100% xác suất gây Uy Áp (Giảm 10 Chính xác, không thể làm chỉ số này xuống dưới 5. · 2 lượt) khi trúng.
-
-### Lv20 · Bền Bỉ
-
-Bị động · Vĩnh viễn sau khi học.
-
-Khi bị đánh trúng, nhận Bền Bỉ (Mỗi lớp tăng 5% Giáp và Kháng phép; hiện có 1 lớp. Thời lượng không làm mới khi cộng lớp; sau khi hết phải chờ 2 lượt trước khi tích lũy lại. · 2 lượt).
-
-### Lv25 · Phá Giáp
-
-Chủ động · Chọn mục tiêu · 1.5 m · 4NL · Action · CD4. Cần Bán Nguyệt Trảm bậc1.
-
-Gây 38–45 sát thương vật lý khi trúng. 35% xác suất gây Phá Giáp (Giảm 25% Giáp. · 2 lượt) khi trúng.
-
-### Lv25 · Phản Đòn
-
-Chủ động · Bản thân · S · 6NL · Bonus Action · CD6. Cần Hiệu Triệu bậc1.
-
-Nhận Phản Đòn (35% xác suất phản công bằng một đòn đánh thường khi bị đánh trúng bởi kẻ địch trong 1,5 m. Không tạo chuỗi phản công. · 3 lượt).
-
-### Lv30 · Địa Chấn
-
-Chủ động · Định hướng · Đường thẳng · 5 m · 5NL · Action · CD4.
-
-Gây 40–46 sát thương vật lý khi trúng. 35% xác suất gây Đẩy Lùi (Đẩy mục tiêu ra xa 1.5 m; dừng trước vật cản hoặc đơn vị khác.) khi trúng.
-
-
-## Paladin
-
-### Lv1 · Trừng Phạt
-
-Chủ động · Chọn mục tiêu · 1.5 m · 2NL · Action · CD1.
-
-Gây 22–25 sát thương vật lý khi trúng. 20% xác suất gây Làm Chậm (Giảm 50% Tốc độ di chuyển. · 1 lượt) khi trúng.
-
-### Lv1 · Khiên Thánh
-
-Chủ động · Bản thân · S · 3NL · Bonus Action · CD3.
-
-Nhận Khiên Ảo (Hấp thụ 30 sát thương trước khi mất Máu. · 2 lượt).
-
-### Lv5 · Khiên Chấn
-
-Chủ động · Chọn mục tiêu · 1.5 m · 3NL · Action · CD1. Cần Trừng Phạt bậc1.
-
-Gây 14–18 sát thương phép khi trúng. 20% xác suất gây Choáng (Không thể di chuyển hoặc sử dụng Action và Bonus Action. · 1 lượt) khi trúng.
-
-### Lv5 · Chúc Phúc
-
-Bị động · Vĩnh viễn sau khi học. Cần Khiên Thánh bậc1.
-
-Tăng 20 Máu.
-
-### Lv10 · Thiên Phạt
-
-Chủ động · Chọn mục tiêu · 1.5 m · 4NL · Action · CD5.
-
-Gây 20–24 sát thương phép khi trúng. 40% xác suất gây Thiên Phạt (Đầu lượt nạn nhân nhận 2 sát thương Phép, chịu Kháng phép và Giảm thương. · 2 lượt) khi trúng.
-
-### Lv15 · Thiên Giáng
-
-Chủ động · Chọn mục tiêu · AoE · 4 m / R: 2.5 m · 5NL · Action · CD5. Cần Khiên Chấn bậc1.
-
-Gây 30–37 sát thương vật lý khi trúng. 35% xác suất gây Mất Thăng Bằng (Giảm 25% Né tránh. · 2 lượt) khi trúng. Dịch chuyển tới vị trí hợp lệ, không tiêu hao quãng đường di chuyển.
-
-### Lv15 · Thiên Kháng
-
-Bị động · Vĩnh viễn sau khi học. Cần Chúc Phúc bậc1.
-
-Tăng 0.5 điểm % Giảm thương.
-
-### Lv20 · Thần Phạt
-
-Chủ động · Chọn mục tiêu · 1.5 m · 6NL · Action · CD4.
-
-Gây 32–40 sát thương vật lý khi trúng. Gây thêm 4 sát thương phép.45% xác suất gây Mù (Giảm 25% Chính xác. · 1 lượt) khi trúng.
-
-### Lv25 · Thần Phúc
-
-Chủ động · Bản thân · S · 5NL · Bonus Action · CD6. Cần Thiên Giáng bậc1.
-
-Nhận Thần Phúc (Đòn đánh và kỹ năng đơn mục tiêu đánh trúng gây thêm 16 sát thương Phép. · 3 lượt).
-
-### Lv25 · Chúc Phúc Cường Hoá
-
-Bị động · Vĩnh viễn sau khi học. Cần Thiên Kháng bậc1.
-
-Lượng hồi Máu và Khiên Ảo nhận vào tăng 15.0%.
-
-### Lv30 · Chiến Thần Quang Phá
-
-Chủ động · Bản thân · AoE · R: 2.5 m · 7NL · Action · CD5.
-
-Gây 27–36 sát thương phép khi trúng. Nhận Thánh Quang Bảo Hộ (Tăng 10 điểm % Giảm thương. · 2 lượt).45% xác suất gây Làm Chậm (Giảm 50% Tốc độ di chuyển. · 2 lượt) khi trúng.
-
-
-## Rogue
-
-### Lv1 · Phi Đao
-
-Chủ động · Chọn mục tiêu · 3 m · 2NL · Action · CD1.
-
-Gây 28–33 sát thương vật lý khi trúng.
-
-### Lv1 · Thoắt Ẩn Thoắt Hiện
-
-Chủ động · Bản thân · S · 3NL · Bonus Action · CD4.
-
-Nhận Thoắt Ẩn Thoắt Hiện (Tăng 15 Né tránh. · 2 lượt).
-
-### Lv5 · Mũi Tên Đoạt Mệnh
-
-Chủ động · Chọn mục tiêu · 3 m · 4NL · Action · CD4. Cần Phi Đao bậc1.
-
-Gây 31–38 sát thương vật lý khi trúng. Nếu đòn này làm mục tiêu còn 14 Máu hoặc ít hơn, kết liễu ngay bằng sát thương Chuẩn. Không kết liễu Miniboss/Boss.
-
-### Lv5 · Lưỡi Dao Sắc Bén
-
-Bị động · Vĩnh viễn sau khi học. Cần Thoắt Ẩn Thoắt Hiện bậc1.
-
-Tăng 3.0 điểm % Tỉ lệ chí mạng.
-
-### Lv10 · Bước Chân Đạo Tặc
-
-Chủ động · Bản thân · S · 6NL · Bonus Action · CD4.
-
-Nhận Bước Chân Đạo Tặc (Tăng 3 m di chuyển trong lượt kế tiếp. · 1 lượt).Nhận Tập Kích (Đòn đánh/kỹ năng đơn mục tiêu kế tiếp tăng 15% sát thương. Hiệu lực được dùng khi ra đòn. · 1 lượt).
-
-### Lv15 · Đâm Lén
-
-Chủ động · Chọn mục tiêu · 1.5 m · 5NL · Action · CD4. Cần Mũi Tên Đoạt Mệnh bậc1.
-
-Gây 35–44 sát thương vật lý khi trúng. Kèm phần sát thương theo 7% Máu tối đa của mục tiêu; chọn địch để xem tổng sát thương.
-
-### Lv15 · Dao Cường Hoá
-
-Chủ động · Bản thân · S · 5NL · Bonus Action · CD6. Cần Lưỡi Dao Sắc Bén bậc1.
-
-Nhận Dao Cường Hoá (Tăng 10 điểm % Sát thương chí mạng. Khi đánh trúng có 45% xác suất gây Suy Yếu trong 2 lượt. · 3 lượt).
-
-### Lv20 · Ám Sát
-
-Chủ động · Chọn mục tiêu · Dịch chuyển · 6 m · 8NL · Action · CD5.
-
-Gây 41–51 sát thương vật lý khi trúng. Khi địch dưới 35% Máu, sát thương thành 51–63 sát thương vật lý.Dịch chuyển tới vị trí hợp lệ, không tiêu hao quãng đường di chuyển.
-
-### Lv25 · Đòn Thử Thách
-
-Bị động · Vĩnh viễn sau khi học. Cần Đâm Lén bậc1.
-
-Đánh thường và kỹ năng gây thêm 1 sát thương chuẩn khi trúng.
-
-### Lv25 · Biến Ảnh
-
-Chủ động · Bản thân · S · 7NL · Action · CD5.
-
-Nhận Biến Ảnh (Mỗi lần đánh trúng hoặc né thành công nhận thêm 4 Chính xác và 4 Né tránh; hiện có 0 lớp. Các lớp mất khi Biến Ảnh kết thúc. · 2 lượt).
-
-### Lv30 · Phi Đao Tử Thần
-
-Chủ động · Bản thân · AoE · R: 3.5 m · 7NL · Action · CD5.
-
-Gây 40–49 sát thương vật lý khi trúng. Mỗi địch trúng nhận 1 Khiên Ảo trong 2 lượt.
-
-
-## Ranger · đề xuất
-
-### Lv1 · Xạ Kích
-
-Chủ động · Chọn mục tiêu · 8 m · 2NL · Action · CD1.
-
-Gây 27–31 sát thương vật lý khi trúng.
-
-### Lv1 · Bẫy Kẹp
-
-Chủ động · Đặt bẫy · 6 m / R: 1 m · 3NL · Action · CD3.
-
-Gây 26–30 sát thương vật lý khi trúng. 35% xác suất gây Bất Động (Không thể di chuyển; vẫn có thể đánh thường và sử dụng kỹ năng trong tầm. · 1 lượt) khi trúng. Bẫy tồn tại 3 lượt; tối đa 2 bẫy.
-
-### Lv5 · Lùi Chiến Thuật
-
-Chủ động · Bản thân · S · 3NL · Bonus Action · CD3. Cần Xạ Kích bậc1.
-
-Thêm 2 m di chuyển trong lượt này.
-
-### Lv5 · Tâm Nhãn
-
-Bị động · Vĩnh viễn sau khi học. Cần Bẫy Kẹp bậc1.
-
-Tăng 5 Chính xác.
-
-### Lv10 · Xuyên Giáp
-
-Chủ động · Chọn mục tiêu · 8 m · 4NL · Action · CD4.
-
-Gây 31–37 sát thương vật lý khi trúng. Bỏ qua 25% Giáp của mục tiêu.
-
-### Lv15 · Bẫy Gai
-
-Chủ động · Đặt bẫy · 6 m / R: 1.2 m · 4NL · Action · CD4. Cần Bẫy Kẹp bậc1.
-
-Gây 32–38 sát thương vật lý khi trúng. 35% xác suất gây Chảy Máu (Đầu lượt nạn nhân nhận sát thương Chuẩn bằng 2% Máu tối đa. Chỉ Giảm thương làm giảm lượng sát thương. · 2 lượt) khi trúng. Bẫy tồn tại 3 lượt; tối đa 2 bẫy.
-
-### Lv15 · Mắt Ưng
-
-Chủ động · Bản thân · S · 4NL · Bonus Action · CD5. Cần Tâm Nhãn bậc1.
-
-Nhận Mắt Ưng (Tăng 10 Chính xác và 5 điểm % Tỉ lệ chí mạng. · 2 lượt).
-
-### Lv20 · Mưa Tên
-
-Chủ động · Chọn mục tiêu · AoE · 8 m / R: 3 m · 6NL · Action · CD5.
-
-Gây 37–46 sát thương vật lý khi trúng. 30% xác suất gây Làm Chậm (Giảm 50% Tốc độ di chuyển. · 2 lượt) khi trúng.
-
-### Lv25 · Sinh Tồn Hoang Dã
-
-Bị động · Vĩnh viễn sau khi học. Cần Lùi Chiến Thuật bậc1.
-
-Tăng 12 Máu.Tăng 2 Né tránh.
-
-### Lv25 · Tiễn Phong
-
-Chủ động · Định hướng · Đường thẳng · 8 m · 6NL · Action · CD4. Cần Mắt Ưng bậc1.
-
-Gây 40–50 sát thương vật lý khi trúng. 35% xác suất gây Mất Thăng Bằng (Giảm 25% Né tránh. · 2 lượt) khi trúng.
-
-### Lv30 · Bão Tiễn
-
-Chủ động · Chọn mục tiêu · AoE · 8 m / R: 3.5 m · 7NL · Action · CD5.
-
-Gây 44–54 sát thương vật lý khi trúng. 30% xác suất gây Bất Động (Không thể di chuyển; vẫn có thể đánh thường và sử dụng kỹ năng trong tầm. · 1 lượt) khi trúng.
-
-
-## Warlock · đề xuất
-
-### Lv1 · Hút Sinh Lực
-
-Chủ động · Chọn mục tiêu · 4 m · 3NL · Action · CD1.
-
-Gây 22–26 sát thương phép khi trúng. Hồi 25% Máu thực gây, tối đa 22 Máu mỗi lần.
-
-### Lv1 · Huyết Giáp
-
-Chủ động · Bản thân · S · 3NL · Bonus Action · CD3.
-
-Nhận Khiên Ảo (Hấp thụ 28 sát thương trước khi mất Máu. · 2 lượt).Tiêu hao 6 Máu; không thể tự hạ gục.
-
-### Lv5 · Xiềng Huyết
-
-Chủ động · Chọn mục tiêu · 4 m · 3NL · Action · CD3. Cần Hút Sinh Lực bậc1.
-
-Gây 19–24 sát thương vật lý khi trúng. 25% xác suất gây Bất Động (Không thể di chuyển; vẫn có thể đánh thường và sử dụng kỹ năng trong tầm. · 1 lượt) khi trúng.
-
-### Lv5 · Huyết Ước
-
-Bị động · Vĩnh viễn sau khi học. Cần Huyết Giáp bậc1.
-
-Tăng 16 Máu.Tăng 1 Năng lượng.
-
-### Lv10 · Lời Nguyền Bệnh Tật
-
-Chủ động · Chọn mục tiêu · 5 m · 4NL · Action · CD4.
-
-Gây 26–32 sát thương phép khi trúng. 30% xác suất gây Bệnh Tật (Không thể hồi máu hoặc nhận hồi máu, bao gồm hút máu. · 2 lượt) khi trúng.
-
-### Lv15 · Thu Hoạch
-
-Chủ động · Bản thân · AoE · R: 2.5 m · 5NL · Action · CD4. Cần Xiềng Huyết bậc1.
-
-Gây 29–37 sát thương phép khi trúng. Hồi 25% Máu thực gây, tối đa 22 Máu mỗi lần.
-
-### Lv15 · Chuyển Hoá
-
-Chủ động · Bản thân · S · 0NL · Bonus Action · CD4. Cần Huyết Ước bậc1.
-
-Tiêu hao 5 Máu; không thể tự hạ gục.Hồi 3 Năng lượng.
-
-### Lv20 · Nhật Thực
-
-Chủ động · Chọn mục tiêu · AoE · 5 m / R: 3 m · 6NL · Action · CD5.
-
-Gây 32–41 sát thương phép khi trúng. 35% xác suất gây Câm Lặng (Không thể dùng kỹ năng chủ động; vẫn được đánh thường, di chuyển và dùng vật phẩm. · 1 lượt) khi trúng.
-
-### Lv25 · Tinh Thông Hắc Thuật
-
-Bị động · Vĩnh viễn sau khi học. Cần Thu Hoạch bậc1.
-
-Tăng 4 Nội lực.Tăng 3 Kháng phép.
-
-### Lv25 · Liềm Hư Không
-
-Chủ động · Chọn mục tiêu · 4 m · 6NL · Action · CD4. Cần Chuyển Hoá bậc1.
-
-Gây 30–38 sát thương vật lý khi trúng. 35% xác suất gây Phá Giáp (Giảm 25% Giáp. · 2 lượt) khi trúng.
-
-### Lv30 · Đại Nạn Huyết Nguyệt
-
-Chủ động · Bản thân · AoE · R: 3.5 m · 7NL · Action · CD5.
-
-Gây 39–51 sát thương phép khi trúng. Hồi 20% Máu thực gây, tối đa 22 Máu mỗi lần.40% xác suất gây Suy Yếu (Giảm 15% sát thương gây ra và tăng 15% sát thương nhận vào. · 2 lượt) khi trúng.
-
-
-## Wizard
-
-### Lv1 · Hoả Chú
-
-Chủ động · Chọn mục tiêu · 6 m · 3NL · Action · CD1.
-
-Gây 32–36 sát thương phép khi trúng. 25% xác suất gây Thiêu Đốt (Đầu lượt nạn nhân nhận sát thương Phép bằng 4% Máu tối đa. Kháng phép và Giảm thương có thể giảm sát thương. · 2 lượt) khi trúng.
-
-### Lv1 · Băng Giáp
-
-Chủ động · Bản thân · S · 3NL · Bonus Action · CD4.
-
-Nhận Băng Giáp (Khi bị đánh trúng, phản lại 6 sát thương Phép. Không kích hoạt phản sát thương tiếp. · 2 lượt).
-
-### Lv5 · Băng Chú
-
-Chủ động · Chọn mục tiêu · AoE · 6 m / R: 2.5 m · 3NL · Action · CD3. Cần Hoả Chú bậc1.
-
-Gây 33–39 sát thương phép khi trúng. 35% xác suất gây Tê Cóng (Giảm 40% lượng hồi máu nhận vào; không giảm Khiên Ảo. · 2 lượt) khi trúng.
-
-### Lv5 · Nội Hoả
-
-Bị động · Vĩnh viễn sau khi học. Cần Băng Giáp bậc1.
-
-Tăng 5 Nội lực.Tăng 1 Năng lượng.
-
-### Lv10 · Thiên Thạch
-
-Chủ động · Chọn mục tiêu · AoE · 5 m / R: 3.5 m · 5NL · Action · CD4.
-
-Gây 34–41 sát thương phép khi trúng. 30% xác suất gây Choáng (Không thể di chuyển hoặc sử dụng Action và Bonus Action. · 1 lượt) khi trúng.
-
-### Lv15 · Điện Kích
-
-Chủ động · Chọn mục tiêu · 6 m · 5NL · Action · CD3.
-
-Gây 37–46 sát thương phép khi trúng. 35% xác suất gây Tê Liệt (Không thể sử dụng Bonus Action; vẫn được di chuyển và dùng Action. · 1 lượt) khi trúng.
-
-### Lv15 · Hồ Nước Độc
-
-Chủ động · Đặt vùng · 5 m / R: 3 m · 4NL · Action · CD3.
-
-100% xác suất gây Ăn Mòn Kháng Phép (Giảm 25% Kháng phép. · 2 lượt) khi địch bước vào vùng.Vùng tồn tại 1 lượt; mỗi địch chịu hiệu ứng một lần từ vùng này.
-
-### Lv20 · Hoả Hoàn
-
-Chủ động · Chọn mục tiêu · AoE · 6 m / R: 3.5 m · 7NL · Action · CD5.
-
-Gây 41–52 sát thương phép khi trúng. 45% xác suất gây Thiêu Đốt (Đầu lượt nạn nhân nhận sát thương Phép bằng 4% Máu tối đa. Kháng phép và Giảm thương có thể giảm sát thương. · 2 lượt) khi trúng.
-
-### Lv25 · Cuồng Phong
-
-Chủ động · Định hướng · Hình nón · 3.5 m · 7NL · Action · CD5.
-
-Gây 44–58 sát thương phép khi trúng. 40% xác suất gây Đẩy Lùi (Đẩy mục tiêu ra xa 1 m; dừng trước vật cản hoặc đơn vị khác.) khi trúng.
-
-### Lv25 · Thông Khí
-
-Bị động · Vĩnh viễn sau khi học.
-
-Tăng 1 Nội năng.
-
-### Lv30 · Thuật Pháp Tinh Thông
-
-Chủ động · Bản thân · S · 7NL · Bonus Action · CD5.
-
-Nhận Thuật Pháp Tinh Thông (Tăng 20% Nội lực; mỗi kỹ năng chủ động đã học tốn thêm 1 Năng lượng. Đánh thường và vật phẩm không chịu phụ phí. · 2 lượt).
+|Fighter|10.5|2.8|0|1.65|1.2|0.7|0.2|0.15|0.04|0.45|
+|Paladin|12.5|1.8|0.8|1.9|1.7|0.65|0.15|0.2|0.05|0.35|
+|Rogue|8.5|2.7|0|1|1|0.85|0.35|0.18|0.04|0.6|
+|Ranger|9|2.5|0|1.1|1.1|0.9|0.3|0.18|0.05|0.5|
+|Warlock|10|1.7|2.3|1.2|1.5|0.75|0.25|0.25|0.07|0.4|
+|Wizard|8|0|2.9|0.8|1.5|0.8|0.2|0.3|0.08|0.45|
+
+## Mốc kiểm tra không trang bị, chưa học bị động
+
+Máu hiệu dụng Vật lý = Máu × hệ số Giáp. Đây là đối chiếu số liệu, không phải tỷ lệ thắng PvP hay mô phỏng đầy đủ di chuyển/AI. Cân bằng còn cần playtest theo đội hình và trang bị.
+
+|Class|Cấp|Máu|Máu hiệu dụng VL|Máu hiệu dụng Phép|Đánh thường trung bình trước giảm trừ|Năng lượng|Hồi mỗi lượt|
+|---|---:|---:|---:|---:|---:|---:|---:|
+|Fighter|1|118|136|130|25|7|2.2|
+|Paladin|1|138|165|162|19|8|2.3|
+|Rogue|1|94|101|101|22|8|2.4|
+|Ranger|1|104|114|114|19|8|2.5|
+|Warlock|1|114|127|131|17|10|3|
+|Wizard|1|88|93|99|19|11|3.2|
+|Fighter|15|265|368|338|64|9|2.76|
+|Paladin|15|313|458|443|46|10|3|
+|Rogue|15|213|259|259|58|10|2.96|
+|Ranger|15|230|288|288|49|10|3.2|
+|Warlock|15|254|327|345|45|13|3.98|
+|Wizard|15|200|234|268|50|15|4.32|
+|Fighter|30|422|691|615|106|11|3.36|
+|Paladin|30|500|875|836|75|13|3.75|
+|Rogue|30|340|465|465|97|13|3.56|
+|Ranger|30|365|517|517|82|13|3.95|
+|Warlock|30|404|593|640|75|17|5.03|
+|Wizard|30|320|413|500|84|19|5.52|
+
+## Cây Fighter
+
+|Cấp|Cột|Kỹ năng|Yêu cầu|
+|---|---|---|---|
+|1|1|Đoạn Trảm|Không|
+|1|2|Hồi Phục|Không|
+|5|1|Kim Giáp|Đoạn Trảm bậc1|
+|5|2|Cường Lực|Hồi Phục bậc1|
+|10|Giữa|Lạc Huyết Trảm|Không|
+|15|1|Bán Nguyệt Trảm|Kim Giáp bậc1|
+|15|2|Hiệu Triệu|Cường Lực bậc1|
+|20|Giữa|Bền Bỉ|Không|
+|25|1|Phá Giáp|Bán Nguyệt Trảm bậc1|
+|25|2|Phản Đòn|Hiệu Triệu bậc1|
+|30|Giữa|Địa Chấn|Không|
+
+Sát thương trực tiếp ở cấp mở khóa, chưa có trang bị/bị động, trước giảm trừ/chí mạng:
+
+|Kỹ năng|Bậc1|Bậc5|Loại|
+|---|---:|---:|---|
+|Đoạn Trảm|31–35|45–49|Vật lý|
+|Lạc Huyết Trảm|62–69|80–87|Vật lý|
+|Bán Nguyệt Trảm|72–77|84–89|Vật lý|
+|Phá Giáp|110–119|134–143|Vật lý|
+|Địa Chấn|121–129|141–149|Vật lý|
+
+## Cây Paladin
+
+|Cấp|Cột|Kỹ năng|Yêu cầu|
+|---|---|---|---|
+|1|1|Trừng Phạt|Không|
+|1|2|Khiên Thánh|Không|
+|5|1|Khiên Chấn|Trừng Phạt bậc1|
+|5|2|Chúc Phúc|Khiên Thánh bậc1|
+|10|Giữa|Thiên Phạt|Không|
+|15|1|Thiên Giáng|Khiên Chấn bậc1|
+|15|2|Thiên Kháng|Chúc Phúc bậc1|
+|20|Giữa|Thần Phạt|Không|
+|25|1|Thần Phúc|Thiên Giáng bậc1|
+|25|2|Chúc Phúc Cường Hoá|Thiên Kháng bậc1|
+|30|Giữa|Chiến Thần Quang Phá|Không|
+
+Sát thương trực tiếp ở cấp mở khóa, chưa có trang bị/bị động, trước giảm trừ/chí mạng:
+
+|Kỹ năng|Bậc1|Bậc5|Loại|
+|---|---:|---:|---|
+|Trừng Phạt|21–25|33–37|Vật lý|
+|Khiên Chấn|19–24|31–36|Phép|
+|Thiên Phạt|29–35|45–51|Phép|
+|Thiên Giáng|51–57|65–71|Vật lý|
+|Thần Phạt|65–74|85–94|Vật lý|
+|Chiến Thần Quang Phá|46–54|62–70|Phép|
+
+## Cây Rogue
+
+|Cấp|Cột|Kỹ năng|Yêu cầu|
+|---|---|---|---|
+|1|1|Phi Đao|Không|
+|1|2|Thoắt Ẩn Thoắt Hiện|Không|
+|5|1|Mũi Tên Đoạt Mệnh|Phi Đao bậc1|
+|5|2|Lưỡi Dao Sắc Bén|Thoắt Ẩn Thoắt Hiện bậc1|
+|10|Giữa|Bước Chân Đạo Tặc|Không|
+|15|1|Đâm Lén|Mũi Tên Đoạt Mệnh bậc1|
+|15|2|Dao Cường Hoá|Lưỡi Dao Sắc Bén bậc1|
+|20|Giữa|Ám Sát|Không|
+|25|1|Đòn Thử Thách|Đâm Lén bậc1|
+|25|2|Biến Ảnh|Dao Cường Hoá bậc1|
+|30|Giữa|Phi Đao Tử Thần|Không|
+
+Sát thương trực tiếp ở cấp mở khóa, chưa có trang bị/bị động, trước giảm trừ/chí mạng:
+
+|Kỹ năng|Bậc1|Bậc5|Loại|
+|---|---:|---:|---|
+|Phi Đao|29–34|41–46|Vật lý|
+|Mũi Tên Đoạt Mệnh|44–51|60–67|Vật lý|
+|Đâm Lén|75–83|95–103|Vật lý|
+|Ám Sát|99–111|127–139|Vật lý|
+|Phi Đao Tử Thần|114–122|130–138|Vật lý|
+
+## Cây Ranger
+
+|Cấp|Cột|Kỹ năng|Yêu cầu|
+|---|---|---|---|
+|1|1|Xạ Kích|Không|
+|1|2|Bẫy Kẹp|Không|
+|5|2|Lùi Chiến Thuật|Bẫy Kẹp bậc1|
+|5|1|Tâm Nhãn|Xạ Kích bậc1|
+|10|Giữa|Xuyên Giáp|Không|
+|15|2|Bẫy Gai|Lùi Chiến Thuật bậc1|
+|15|1|Mắt Ưng|Tâm Nhãn bậc1|
+|20|Giữa|Mưa Tên|Không|
+|25|2|Sinh Tồn Hoang Dã|Bẫy Gai bậc1|
+|25|1|Tiễn Phong|Mắt Ưng bậc1|
+|30|Giữa|Bão Tiễn|Không|
+
+Sát thương trực tiếp ở cấp mở khóa, chưa có trang bị/bị động, trước giảm trừ/chí mạng:
+
+|Kỹ năng|Bậc1|Bậc5|Loại|
+|---|---:|---:|---|
+|Xạ Kích|26–31|38–43|Vật lý|
+|Bẫy Kẹp|26–31|38–43|Vật lý|
+|Xuyên Giáp|58–66|78–86|Vật lý|
+|Bẫy Gai|65–72|81–88|Vật lý|
+|Mưa Tên|79–86|93–100|Vật lý|
+|Tiễn Phong|98–107|120–129|Vật lý|
+|Bão Tiễn|108–117|126–135|Vật lý|
+
+## Cây Warlock
+
+|Cấp|Cột|Kỹ năng|Yêu cầu|
+|---|---|---|---|
+|1|1|Hút Sinh Lực|Không|
+|1|2|Huyết Giáp|Không|
+|5|1|Xiềng Huyết|Hút Sinh Lực bậc1|
+|5|2|Huyết Ước|Huyết Giáp bậc1|
+|10|Giữa|Lời Nguyền Bệnh Tật|Không|
+|15|1|Thu Hoạch|Xiềng Huyết bậc1|
+|15|2|Chuyển Hoá|Huyết Ước bậc1|
+|20|Giữa|Nhật Thực|Không|
+|25|1|Tinh Thông Hắc Thuật|Thu Hoạch bậc1|
+|25|2|Liềm Hư Không|Chuyển Hoá bậc1|
+|30|Giữa|Đại Nạn Huyết Nguyệt|Không|
+
+Sát thương trực tiếp ở cấp mở khóa, chưa có trang bị/bị động, trước giảm trừ/chí mạng:
+
+|Kỹ năng|Bậc1|Bậc5|Loại|
+|---|---:|---:|---|
+|Hút Sinh Lực|25–30|37–42|Phép|
+|Xiềng Huyết|30–37|46–53|Vật lý|
+|Lời Nguyền Bệnh Tật|51–58|67–74|Phép|
+|Thu Hoạch|60–67|72–79|Phép|
+|Nhật Thực|74–82|90–98|Phép|
+|Liềm Hư Không|74–84|98–108|Vật lý|
+|Đại Nạn Huyết Nguyệt|100–110|120–130|Phép|
+
+## Cây Wizard
+
+|Cấp|Cột|Kỹ năng|Yêu cầu|
+|---|---|---|---|
+|1|1|Hoả Chú|Không|
+|1|2|Băng Giáp|Không|
+|5|1|Băng Chú|Hoả Chú bậc1|
+|5|2|Nội Hoả|Băng Giáp bậc1|
+|10|Giữa|Thiên Thạch|Không|
+|15|1|Điện Kích|Băng Chú bậc1|
+|15|2|Hồ Nước Độc|Nội Hoả bậc1|
+|20|Giữa|Hoả Hoàn|Không|
+|25|1|Cuồng Phong|Điện Kích bậc1|
+|25|2|Thông Khí|Hồ Nước Độc bậc1|
+|30|Giữa|Thuật Pháp Tinh Thông|Không|
+
+Sát thương trực tiếp ở cấp mở khóa, chưa có trang bị/bị động, trước giảm trừ/chí mạng:
+
+|Kỹ năng|Bậc1|Bậc5|Loại|
+|---|---:|---:|---|
+|Hoả Chú|32–37|48–53|Phép|
+|Băng Chú|41–47|53–59|Phép|
+|Thiên Thạch|63–72|83–92|Phép|
+|Điện Kích|82–93|106–117|Phép|
+|Hoả Hoàn|94–104|114–124|Phép|
+|Cuồng Phong|110–121|134–145|Phép|

@@ -26,3 +26,5 @@ Tối đa một dòng đặc biệt/món, tính chung số dòng phụ. Đồ m�
 Rare/Epic: % chỉ số thông thường5–15, critChance5–15, critDamage10–20. Legendary/Mythic: % thường10–20, critChance10–20, critDamage15–30. Nhanh nhẹn10–20%; hút máu toàn phần2–5%. Dòng đặc biệt2–5% kích hoạt, dùng registry effects.js giống kỹ năng.
 
 Giới hạn kỹ thuật: critChance tối đa100%, Giảm thương tối đa95%. Hút máu hồi theo Máu thực gây, không hồi từ phần khiên hấp thụ hay overkill; Bệnh Tật chặn hồi. Dây chuyền mẫu có Giảm thương ở chỉ số chính.
+
+V0.11 cân lại chỉ số, sát thương, hồi Máu và Khiên theo CLASS_BALANCE.md. Hai cột prerequisite cố định tại cấp1/5/15/25; các cấp10/20/30 tự do, nằm giữa. Save v10 giữ rank hợp lệ, hoàn điểm của rank không đáp ứng nhánh mới. Tốc độ, thông số hiệu ứng và giá/hồi chiêu kỹ năng được giữ.

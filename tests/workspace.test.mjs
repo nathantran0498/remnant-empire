@@ -22,7 +22,7 @@ test('selecting a slot filters the bag, equipment bubble equips live, equipped i
     assert.equal(saved().equipment.weapon,id);assert.equal($('#equipment-list').firstElementChild.dataset.item,id);assert.ok($(`[data-item="${id}"] .item-avatar .equipped-dot`));
     assert.equal($('[data-stat="strength"]').textContent,P.formatStat('strength',P.characterStats(saved()).strength));assert.notEqual($('[data-stat="strength"]').textContent,base);
     const second='Fighter-weapon-Common-0';$(`[data-item="${second}"]`).click();$(`[data-toggle-equipment="${second}"]`).click();assert.equal($('#equipment-list').firstElementChild.dataset.item,second);assert.equal($(`[data-item="${id}"] .equipped-dot`),null);
-    assert.equal($('[data-stat="strength"]').textContent,'34');
+    assert.equal($('[data-stat="strength"]').textContent,'35');
     $(`[data-toggle-equipment="${second}"]`).click();assert.equal($('[data-stat="strength"]').textContent,base);assert.equal(saved().equipment.weapon,undefined);
     $('[data-equipment-slot="boots"]').click();assert.equal($('#equipment-bubble').hidden,true);for(const node of window.document.querySelectorAll('[data-item]'))assert.match(node.dataset.item,/Fighter-boots-/);
   }finally{dom.window.close();}

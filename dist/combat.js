@@ -54,7 +54,7 @@ function attack(source,target,skill,ctx,{reaction=false}={}){
 }
 function utility(source,skill,target,ctx){if(skill.healing){const r=R.healingRange(skill,source);heal(target,R.rollInt(r.min,r.max,rand(ctx)),ctx);}else if(skill.healHP||skill.healFlat){const r=R.healingRange(skill,source);heal(target,R.rollInt(r.min,r.max,rand(ctx)),ctx);}
  if(skill.regen)applyEffect(source,target,{type:'regen',turns:skill.regen.turns,healing:R.healingRange(skill.regen,source)},ctx);
- if(skill.shieldFlat)shield(source,target,skill.shieldFlat,skill.shieldTurns,ctx);
+ if(skill.shieldFlat||skill.shieldHealth)shield(source,target,R.shieldAmount(skill,source),skill.shieldTurns,ctx);
  for(const buff of skill.buffs||[])applyEffect(source,target,buff,ctx);
  if(skill.extraMove){source.move+=skill.extraMove;source.maxMove+=skill.extraMove;}
  if(skill.manaGain)source.mana=R.round2(Math.min(source.maxMana,source.mana+skill.manaGain));

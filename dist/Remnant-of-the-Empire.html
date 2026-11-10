@@ -145,6 +145,10 @@ body{padding-left:var(--nav-width)}
 .effect-reference{text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;cursor:help;color:#f3dfab;display:inline}.effect-reference:focus-visible{outline:2px solid #d8bd7e;outline-offset:2px}.definition-bubble{position:fixed;z-index:195;max-width:330px;background:linear-gradient(135deg,var(--popup-bg-top),var(--popup-bg));border:1px solid var(--popup-edge);box-shadow:var(--popup-shadow);color:var(--popup-ink);border-radius:8px;padding:14px 16px;font:11px/1.85 var(--popup-font);pointer-events:auto}.definition-bubble strong{display:block;font-size:13px;margin-bottom:7px}.definition-bubble p{margin:0;white-space:pre-line}.skill-info{position:absolute;right:3px;bottom:2px;width:20px;height:20px;min-height:0;padding:0;border-radius:50%;font-size:11px;z-index:2}.game-tooltip-content{font-size:11px;line-height:1.85}.game-tooltip-content p{margin:8px 0}.stat-group-label{margin:14px 0 5px;font-size:9px;color:#c3ceb3;letter-spacing:.5px}
 
 .target-effects .effect-tag{white-space:normal;max-width:100%;text-align:left;flex-wrap:wrap}.effect-tag>span:not(.sr-only){white-space:nowrap}
+
+/* Fixed columns keep prerequisite links vertical at every breakpoint. */
+.tier-nodes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;justify-items:center;align-items:start}.talent-wrap{grid-row:1;max-width:100%}.talent-tier{grid-template-columns:50px minmax(0,1fr)}
+@media(max-width:390px){.talent-tier{grid-template-columns:36px minmax(0,1fr);gap:4px}.tier-nodes{column-gap:4px}.talent-wrap{width:77px}}
 </style>
 </head>
 <body>
@@ -153,9 +157,9 @@ body{padding-left:var(--nav-width)}
 <div class="nav-player"><span id="nav-avatar">♜</span><strong id="nav-name">Người lữ hành</strong><small id="nav-class">Chọn nhân vật để bắt đầu</small></div>
 <div class="nav-section-label">HÀNH TRÌNH CỦA BẠN</div>
 <nav class="nav-pages"><button data-view="character" class="nav-current"><span>♟</span>Nhân vật</button><button data-view="skills"><span>✦</span>Kỹ năng <b id="nav-points" hidden></b></button><button data-view="inventory"><span>▣</span>Túi đồ</button><button data-view="shop"><span>⚖</span>Cửa hàng</button></nav>
-<div class="nav-bottom"><button data-view="battle">⚔ <span>Vào chiến trường</span> →</button><small>THẠCH LÂM · CHƯƠNG I</small><span class="nav-version">BẢN THỬ NGHIỆM · v0.10.2</span></div>
+<div class="nav-bottom"><button data-view="battle">⚔ <span>Vào chiến trường</span> →</button><small>THẠCH LÂM · CHƯƠNG I</small><span class="nav-version">BẢN THỬ NGHIỆM · v0.11.0</span></div>
 </aside>
-<header class="topbar"><a class="brand" href="./" aria-label="Remnant of the Empire"><span class="brand-mark">♜</span><span>REMNANT<small>OF THE EMPIRE</small></span></a><nav><span class="nav-active" id="active-location">Nhân vật</span><button id="guide">Hướng dẫn <span>?</span></button></nav><div class="build"><i></i> BẢN THỬ NGHIỆM <span>v0.10.2</span></div></header>
+<header class="topbar"><a class="brand" href="./" aria-label="Remnant of the Empire"><span class="brand-mark">♜</span><span>REMNANT<small>OF THE EMPIRE</small></span></a><nav><span class="nav-active" id="active-location">Nhân vật</span><button id="guide">Hướng dẫn <span>?</span></button></nav><div class="build"><i></i> BẢN THỬ NGHIỆM <span>v0.11.0</span></div></header>
 <section id="character-view" class="workspace-view" aria-label="Nhân vật" hidden>
 <div class="workspace-topline"><span class="eyebrow">HÀNH TRÌNH / NHÂN VẬT</span><button id="workspace-change-character">Đổi nhân vật ↗</button></div>
 <div id="character-heading"></div>
@@ -245,12 +249,12 @@ const EXTRA_STATS=[['damageReduction','Giảm thương','Nhận từ trang bị 
 const CREATION_STATS=['strength','innerPower','armor','magicResist','health','energy','speed','accuracy','evasion'];
 const CLASSES={};
 const data={
- Fighter:{icon:'⚔',color:'#b58b53',role:'Đấu sĩ cận chiến',summary:'Sát thương Vật lý, giáp chiến và phản công.',weakness:'Cần áp sát; tầm kỹ năng ngắn.',branches:['Kiếm thuật','Bảo hộ','Chiến trận'],base:[116,24,1,14,10,85,10,6,2,10,5,8],growth:[11,2.8,0,1.6,1.2,.8,.2,.1,.02,.5]},
- Paladin:{icon:'♜',color:'#c4b779',role:'Hộ vệ và khống chế',summary:'Chống chịu, khiên và các kỹ năng Vật lý/Phép.',weakness:'Di chuyển chậm; quản lý năng lượng để khống chế.',branches:['Thánh chiến','Chúc phúc','Thần thuật'],base:[132,18,8,18,16,82,8,7,2,8,4.5,5],growth:[12,2,.9,1.9,1.6,.7,.15,.1,.02,.4]},
- Rogue:{icon:'◈',color:'#aa9bba',role:'Cơ động và kết liễu',summary:'Né tránh, di chuyển và đòn kết liễu Vật lý.',weakness:'Máu và phòng thủ thấp.',branches:['Ám khí','Ảnh thuật','Ám sát'],base:[94,25,1,8,8,90,22,6,2,15,6,15],growth:[8.5,3,0,1,1,.9,.35,.12,.02,.7]},
- Ranger:{icon:'➶',color:'#91b278',role:'Thiện xạ và cạm bẫy',summary:'Bộ đề xuất: bắn Vật lý tầm xa, bẫy và kiểm soát cự ly.',weakness:'Cần giữ khoảng cách và đường nhìn.',branches:['Thiện xạ','Cạm bẫy','Sinh tồn'],proposed:true,base:[102,23,1,9,9,92,16,6,2,12,5.5,10],growth:[9,2.7,0,1.1,1.1,1,.25,.1,.02,.55]},
- Warlock:{icon:'☽',color:'#ac82a8',role:'Pháp sư duy trì giao tranh',summary:'Bộ đề xuất: kỹ năng Vật lý/Phép tầm gần–trung và hồi phục chủ động.',weakness:'Phải cân nhắc đổi Máu lấy tài nguyên.',branches:['Huyết ước','Nguyền rủa','Hư không'],proposed:true,base:[110,12,17,11,14,84,12,7,2.1,9,5,5],growth:[10,1.4,2.1,1.2,1.5,.8,.2,.15,.03,.45]},
- Wizard:{icon:'✧',color:'#7da8bb',role:'Pháp sư tầm xa',summary:'Phép đơn mục tiêu, vùng ảnh hưởng và hiệu ứng nguyên tố.',weakness:'Ít Máu và Giáp; kỹ năng mạnh tốn nhiều năng lượng.',branches:['Nguyên tố','Bảo hộ','Thuật pháp'],base:[86,1,26,6,13,86,12,8,2.4,11,5,5],growth:[8,0,3.1,.8,1.5,.9,.2,.2,.04,.5]}
+ Fighter:{icon:'⚔',color:'#b58b53',role:'Đấu sĩ cận chiến',summary:'Sát thương Vật lý, giáp chiến và phản công.',weakness:'Cần áp sát; tầm kỹ năng ngắn.',branches:['Kiếm thuật','Bảo hộ','Chiến trận'],base:[118,25,1,16,11,90,12,7,2.2,10,5,8],growth:[10.5,2.8,0,1.65,1.2,0.7,0.2,0.15,0.04,0.45]},
+ Paladin:{icon:'♜',color:'#c4b779',role:'Hộ vệ và khống chế',summary:'Chống chịu, khiên và các kỹ năng Vật lý/Phép.',weakness:'Di chuyển chậm; quản lý năng lượng để khống chế.',branches:['Thánh chiến','Chúc phúc','Thần thuật'],base:[138,17,10,20,18,84,8,8,2.3,8,4.5,5],growth:[12.5,1.8,0.8,1.9,1.7,0.65,0.15,0.2,0.05,0.35]},
+ Rogue:{icon:'◈',color:'#aa9bba',role:'Cơ động và kết liễu',summary:'Né tránh, di chuyển và đòn kết liễu Vật lý.',weakness:'Máu và phòng thủ thấp.',branches:['Ám khí','Ảnh thuật','Ám sát'],base:[94,24,1,8,8,94,24,8,2.4,15,6,15],growth:[8.5,2.7,0,1,1,0.85,0.35,0.18,0.04,0.6]},
+ Ranger:{icon:'➶',color:'#91b278',role:'Thiện xạ và cạm bẫy',summary:'Bộ đề xuất: bắn Vật lý tầm xa, bẫy và kiểm soát cự ly.',weakness:'Cần giữ khoảng cách và đường nhìn.',branches:['Thiện xạ','Cạm bẫy','Sinh tồn'],proposed:true,base:[104,22,1,10,10,98,18,8,2.5,12,5.5,10],growth:[9,2.5,0,1.1,1.1,0.9,0.3,0.18,0.05,0.5]},
+ Warlock:{icon:'☽',color:'#ac82a8',role:'Pháp sư duy trì giao tranh',summary:'Bộ đề xuất: kỹ năng Vật lý/Phép tầm gần–trung và hồi phục chủ động.',weakness:'Phải cân nhắc đổi Máu lấy tài nguyên.',branches:['Huyết ước','Nguyền rủa','Hư không'],proposed:true,base:[114,14,20,12,15,88,14,10,3,10,5,5],growth:[10,1.7,2.3,1.2,1.5,0.75,0.25,0.25,0.07,0.4]},
+ Wizard:{icon:'✧',color:'#7da8bb',role:'Pháp sư tầm xa',summary:'Phép đơn mục tiêu, vùng ảnh hưởng và hiệu ứng nguyên tố.',weakness:'Ít Máu và Giáp; kỹ năng mạnh tốn nhiều năng lượng.',branches:['Nguyên tố','Bảo hộ','Thuật pháp'],base:[88,1,25,6,13,92,12,11,3.2,11,5,5],growth:[8,0,2.9,0.8,1.5,0.8,0.2,0.3,0.08,0.45]}
 };
 const keys=['health','strength','innerPower','armor','magicResist','accuracy','evasion','energy','internalEnergy','agility','speed','critChance'];
 const growthKeys=keys.slice(0,10);
@@ -285,6 +289,7 @@ function createTimedEffect(source,definition){return {...E.resolve(definition),s
 function beginSourceTurn(source,actors,{tick=()=>{}}={}){source.turnCount=(source.turnCount||0)+1;for(const target of actors)for(const [key,e] of Object.entries(target.buffs||{}))if(e.sourceId===source.id&&e.tickOn==='sourceStart'&&e.lastSourceTick<source.turnCount&&target.hp>0){e.lastSourceTick=source.turnCount;tick(target,key,e,'buffs');}return source.turnCount;}
 function endSourceTurn(source,actors,{expire=()=>{}}={}){for(const target of actors)for(const group of ['statuses','buffs'])for(const [key,e] of Object.entries(target[group]||{})){if(e.sourceId!==source.id||e.createdSourceTurn>=source.turnCount||e.lastSourceEndTurn>=source.turnCount)continue;e.lastSourceEndTurn=source.turnCount;e.turns--;if(e.turns<=0){delete target[group][key];expire(target,key,e,group);}}}
 function turnOrder(actors){return actors.map((actor,index)=>({actor,index})).sort((a,b)=>effectiveStat(b.actor,'agility')-effectiveStat(a.actor,'agility')||a.index-b.index).map(x=>x.actor);}
+function shieldAmount(skill,stats){return (skill.shieldFlat||0)+(skill.shieldHealth||0)*(stats.maxhp||stats.health||stats.hp);}
 function healingRange(skill,stats){const h=skill.healing;if(h)return {min:Math.max(1,Math.floor(coefficient(h.min,stats))),max:Math.max(1,Math.floor(coefficient(h.max,stats)))};const n=(stats.maxhp||stats.health||stats.hp)*(skill.healHP||0)+(skill.healFlat||0);return {min:Math.max(1,Math.floor(n*.9)),max:Math.max(1,Math.floor(n*1.1))};}
 function targetAllowed(skill,source,target,distance){return skill.kind==='buff'?source.team===target.team&&(source.id===target.id?!!skill.canSelf:distance<=skill.range):skill.kind==='self'?source.id===target.id:source.team!==target.team&&distance<=skill.range;}
 function isArea(skill){return !!(skill.radius||skill.shape);}
@@ -303,7 +308,7 @@ function skillBodyHTML(skill,stats,target=null){const out=[],type=damageTypeOf(s
  if(skill.bonusBelow)out.push(`Khi địch dưới ${skill.bonusBelow.threshold*100}% Máu, sát thương thành ${damageHTML(type,range.min[type]*(1+skill.bonusBelow.power),range.max[type]*(1+skill.bonusBelow.power))}.`);
  if(skill.healing||skill.healHP||skill.healFlat){const h=healingRange(skill,stats);out.push(`Hồi ${h.min}–${h.max} Máu.`);}
  if(skill.regen)out.push(`Nhận ${effectReference({...skill.regen,type:'regen',healing:healingRange(skill.regen,stats)},stats)}.`);
- if(skill.shieldFlat)out.push(`Nhận ${effectReference({type:'shield',turns:skill.shieldTurns,amount:Math.floor(skill.shieldFlat*(1+(stats.healingBonus||0))+1e-9)},stats)}.`);
+ if(skill.shieldFlat||skill.shieldHealth)out.push(`Nhận ${effectReference({type:'shield',turns:skill.shieldTurns,amount:Math.floor(shieldAmount(skill,stats)*(1+(stats.healingBonus||0))+1e-9)},stats)}.`);
  if(skill.hpCost)out.push(`Tiêu hao ${Math.max(1,Math.floor((stats.maxhp||stats.health)*skill.hpCost))} Máu; không thể tự hạ gục.`);
  if(skill.extraMove)out.push(`Thêm ${skill.extraMove} m di chuyển trong lượt này.`);
  if(skill.ignoreArmor)out.push(`Bỏ qua ${round2(skill.ignoreArmor*100)}% Giáp của mục tiêu.`);
@@ -319,7 +324,7 @@ function skillInfo(skill,stats,target){return skillBodyHTML(skill,stats,target).
 const STATUS_LABELS=Object.fromEntries(Object.entries(E.DEFINITIONS).map(([id,e])=>[id,e.name]));
 function skillList(id,level){return CLASSES[id].skills.map(s=>({...s}));}
 function xpRequired(level){return level>=MAX_LEVEL?0:180+45*(level-1);}
-root.RemnantRules={MAX_LEVEL,CLASSES,STAT_SCHEMA,EXTRA_STATS,CREATION_STATS,DAMAGE_TYPES,escapeHTML,round2,clampLevel,statsFor,aliases,effectiveStat,coefficient,damageTypeOf,damageRange,rawDamage,mitigate,finalDamageRange,damageAppearance,rollInt,hitChance,statusSucceeds,createCooldown,cooldownRemaining,createTimedEffect,beginSourceTurn,endSourceTurn,turnOrder,healingRange,targetAllowed,isArea,affected,effectPrepared,effectReference,skillMetadata,skillMetaHTML,skillBodyHTML,skillInfo,STATUS_LABELS,skillList,xpRequired,defaultLoadout:()=>[]};
+root.RemnantRules={MAX_LEVEL,CLASSES,STAT_SCHEMA,EXTRA_STATS,CREATION_STATS,DAMAGE_TYPES,escapeHTML,round2,clampLevel,statsFor,aliases,effectiveStat,coefficient,damageTypeOf,damageRange,rawDamage,mitigate,finalDamageRange,damageAppearance,rollInt,hitChance,statusSucceeds,createCooldown,cooldownRemaining,createTimedEffect,beginSourceTurn,endSourceTurn,turnOrder,shieldAmount,healingRange,targetAllowed,isArea,affected,effectPrepared,effectReference,skillMetadata,skillMetaHTML,skillBodyHTML,skillInfo,STATUS_LABELS,skillList,xpRequired,defaultLoadout:()=>[]};
 })(globalThis);
 </script><script>(function(root){
 'use strict';
@@ -328,81 +333,86 @@ const damage=(type,min,max)=>({damageType:type,[type]:{min:{base:min,[type==='ph
 const status=(type,turns,chance,extras={})=>({type,turns,chance,...extras});
 function add(cls,id,name,level,branch,meta,at,required=[]){const s={id,name,level,branch:C[cls].branches[branch],activation:'active',type:'action',kind:'enemy',range:1.5,cost:2,cd:1,icon:C[cls].icon,prereqs:required.map(x=>[x,1]),...meta,...at(1),at};C[cls].skills.push(s);return s;}
 const A=add,P=(cls,id,name,level,branch,at,required=[])=>A(cls,id,name,level,branch,{activation:'passive',cost:0,cd:0,kind:'passive',icon:'✦'},at,required);
-C.Fighter.basic={damageType:'physical',physical:{min:{strength:.8},max:{strength:1}}};
-C.Paladin.basic={damageType:'physical',physical:{min:{strength:.8,innerPower:1},max:{strength:1,innerPower:1}}};
+C.Fighter.basic={damageType:'physical',physical:{min:{strength:.9},max:{strength:1.1}}};
+C.Paladin.basic={damageType:'physical',physical:{min:{strength:.75,innerPower:.5},max:{strength:.95,innerPower:.5}}};
 C.Rogue.basic={damageType:'physical',physical:{min:{strength:.85},max:{strength:1.05}}};
-C.Wizard.basic={damageType:'magic',magic:{min:{innerPower:.75},max:{innerPower:.9}}};
-C.Ranger.basic={damageType:'physical',physical:{min:{strength:.85},max:{strength:1}}};
-C.Warlock.basic={damageType:'magic',magic:{min:{innerPower:.75},max:{innerPower:.9}}};
-// Four class trees transcribed from the attached specification. Rank values are resolved before display.
-A('Fighter','fighter-strike','Đoạn Trảm',1,0,{},r=>damage('physical',4+2*(r-1),7+2*(r-1)));
-A('Fighter','fighter-wind','Hồi Phục',1,1,{kind:'buff',canSelf:true,range:3,type:'bonus',cost:3,cd:3,icon:'✚'},r=>({healing:{min:15+4*(r-1),max:23+4*(r-1)},regen:{turns:3,healing:{min:3+(r-1),max:5+(r-1)}}}));
+C.Wizard.basic={damageType:'magic',magic:{min:{innerPower:.7},max:{innerPower:.85}}};
+C.Ranger.basic={damageType:'physical',physical:{min:{strength:.8},max:{strength:.95}}};
+C.Warlock.basic={damageType:'magic',magic:{min:{innerPower:.8},max:{innerPower:.95}}};
+// Skill identities follow the specification; numerical damage/healing/shields are tuned in v0.11.
+A('Fighter','fighter-strike','Đoạn Trảm',1,0,{},r=>damage('physical',6+3.5*(r-1),10+3.5*(r-1)));
+A('Fighter','fighter-wind','Hồi Phục',1,1,{kind:'buff',canSelf:true,range:3,type:'bonus',cost:3,cd:3,icon:'✚'},r=>({healing:{min:{base:12+3*(r-1),health:.06},max:{base:18+3*(r-1),health:.06}},regen:{turns:3,healing:{min:{base:2+(r-1),health:.01},max:{base:4+(r-1),health:.01}}}}));
 A('Fighter','fighter-golden','Kim Giáp',5,1,{kind:'self',range:0,cost:3,cd:5,icon:'◇'},r=>({buffs:[{type:'armorWard',turns:2,power:.15+.05*(r-1)}]}),['fighter-strike']);
 P('Fighter','fighter-strength','Cường Lực',5,0,r=>({bonus:{strength:5*r}}),['fighter-wind']);
-A('Fighter','fighter-bleed','Lạc Huyết Trảm',10,0,{cost:5,cd:5},r=>({...damage('physical',9+3*(r-1),14+3*(r-1)),status:status('bleed',3,25+5*(r-1))}));
-A('Fighter','fighter-sweep','Bán Nguyệt Trảm',15,2,{kind:'self',range:0,radius:2,cost:2,cd:2,icon:'◉'},r=>damage('physical',10+2*(r-1),16+2*(r-1)),['fighter-golden']);
+A('Fighter','fighter-bleed','Lạc Huyết Trảm',10,0,{cost:5,cd:5},r=>({...damage('physical',12+4.5*(r-1),19+4.5*(r-1)),status:status('bleed',3,25+5*(r-1))}));
+A('Fighter','fighter-sweep','Bán Nguyệt Trảm',15,2,{kind:'self',range:0,radius:2,cost:2,cd:2,icon:'◉'},r=>damage('physical',8+3*(r-1),13+3*(r-1)),['fighter-golden']);
 A('Fighter','fighter-rally','Hiệu Triệu',15,2,{kind:'self',range:0,radius:3,type:'bonus',cost:4,cd:3,icon:'⚑'},r=>({aura:status('accuracyDown',2,100,{amount:10+5*(r-1)})}),['fighter-strength']);
 P('Fighter','fighter-endurance','Bền Bỉ',20,1,r=>({passive:{endurance:.05+.025*(r-1)}}));
-A('Fighter','fighter-break','Phá Giáp',25,0,{cost:4,cd:4},r=>({...damage('physical',14+3*(r-1),21+3*(r-1)),status:status('armorBreak',2,35,{power:.25})}),['fighter-sweep']);
+A('Fighter','fighter-break','Phá Giáp',25,0,{cost:4,cd:4},r=>({...damage('physical',18+6*(r-1),27+6*(r-1)),status:status('armorBreak',2,35,{power:.25})}),['fighter-sweep']);
 A('Fighter','fighter-counter','Phản Đòn',25,1,{kind:'self',range:0,type:'bonus',cost:6,cd:6},r=>({buffs:[{type:'counter',turns:3,chance:35+5*(r-1)}]}),['fighter-rally']);
-A('Fighter','fighter-quake','Địa Chấn',30,2,{kind:'area',shape:'line',range:5,width:1.2,cost:5,cd:4,icon:'≋'},r=>({...damage('physical',16+3*(r-1),22+3*(r-1)),status:status('knockback',0,35+5*(r-1),{distance:1.5})}));
-A('Paladin','paladin-smite','Trừng Phạt',1,0,{},r=>({...damage('physical',4+2*(r-1),7+2*(r-1)),status:status('slow',1,20+5*(r-1),{power:.5})}));
-A('Paladin','paladin-shield','Khiên Thánh',1,1,{kind:'self',range:0,type:'bonus',cost:3,cd:3,icon:'◇'},r=>({shieldFlat:30+10*(r-1),shieldTurns:2}));
-A('Paladin','paladin-bash','Khiên Chấn',5,0,{cost:3,cd:1},r=>({...damage('magic',6+2*(r-1),10+2*(r-1)),status:status('stun',1,20+5*(r-1))}),['paladin-smite']);
+A('Fighter','fighter-quake','Địa Chấn',30,2,{kind:'area',shape:'line',range:5,width:1.2,cost:5,cd:4,icon:'≋'},r=>({...damage('physical',15+5*(r-1),23+5*(r-1)),status:status('knockback',0,35+5*(r-1),{distance:1.5})}));
+A('Paladin','paladin-smite','Trừng Phạt',1,0,{},r=>({...damage('physical',4+3*(r-1),8+3*(r-1)),status:status('slow',1,20+5*(r-1),{power:.5})}));
+A('Paladin','paladin-shield','Khiên Thánh',1,1,{kind:'self',range:0,type:'bonus',cost:3,cd:3,icon:'◇'},r=>({shieldFlat:16+6*(r-1),shieldHealth:.12,shieldTurns:2}));
+A('Paladin','paladin-bash','Khiên Chấn',5,0,{cost:3,cd:1},r=>({...damage('magic',6+3*(r-1),11+3*(r-1)),status:status('stun',1,20+5*(r-1))}),['paladin-smite']);
 P('Paladin','paladin-blessing','Chúc Phúc',5,1,r=>({bonus:{health:20*r}}),['paladin-shield']);
-A('Paladin','paladin-judgment','Thiên Phạt',10,2,{cost:4,cd:5},r=>({...damage('magic',12+3*(r-1),16+3*(r-1)),status:status('divineDot',2,40+5*(r-1))}));
-A('Paladin','paladin-leap','Thiên Giáng',15,0,{kind:'area',range:4,radius:2.5,teleport:true,overWalls:true,cost:5,cd:5,icon:'✦'},r=>({...damage('physical',12+3*(r-1),19+3*(r-1)),status:status('offBalance',2,35+5*(r-1),{power:.25})}),['paladin-bash']);
+A('Paladin','paladin-judgment','Thiên Phạt',10,2,{cost:4,cd:5},r=>({...damage('magic',12+4*(r-1),18+4*(r-1)),status:status('divineDot',2,40+5*(r-1))}));
+A('Paladin','paladin-leap','Thiên Giáng',15,0,{kind:'area',range:4,radius:2.5,teleport:true,overWalls:true,cost:5,cd:5,icon:'✦'},r=>({...damage('physical',9+3.5*(r-1),15+3.5*(r-1)),status:status('offBalance',2,35+5*(r-1),{power:.25})}),['paladin-bash']);
 P('Paladin','paladin-resilience','Thiên Kháng',15,1,r=>({bonus:{damageReduction:.5*r}}),['paladin-blessing']);
-A('Paladin','paladin-verdict','Thần Phạt',20,2,{cost:6,cd:4},r=>({...damage('physical',14+3*(r-1),22+3*(r-1)),secondary:{type:'magic',min:{innerPower:.5+.05*(r-1)},max:{innerPower:.5+.05*(r-1)}},status:status('blind',1,45+5*(r-1),{power:.25})}));
+A('Paladin','paladin-verdict','Thần Phạt',20,2,{cost:6,cd:4},r=>({...damage('physical',14+5*(r-1),23+5*(r-1)),secondary:{type:'magic',min:{innerPower:.5+.05*(r-1)},max:{innerPower:.5+.05*(r-1)}},status:status('blind',1,45+5*(r-1),{power:.25})}));
 A('Paladin','paladin-divine-blessing','Thần Phúc',25,2,{kind:'self',range:0,type:'bonus',cost:5,cd:6},r=>({buffs:[{type:'divineBlessing',turns:3,amount:16+8*(r-1)}]}),['paladin-leap']);
 P('Paladin','paladin-amplify','Chúc Phúc Cường Hoá',25,1,r=>({passive:{healingBonus:.15+.025*(r-1)}}),['paladin-resilience']);
-A('Paladin','paladin-radiance','Chiến Thần Quang Phá',30,2,{kind:'self',range:0,radius:2.5,cost:7,cd:5,icon:'☀'},r=>({...damage('magic',19+3*(r-1),28+3*(r-1)),status:status('slow',2,45+5*(r-1),{power:.5}),buffs:[{type:'damageWard',turns:2,amount:10+2.5*(r-1)}]}));
-A('Rogue','rogue-dagger','Phi Đao',1,0,{range:3,icon:'➶'},r=>damage('physical',3+2*(r-1),8+2*(r-1)));
+A('Paladin','paladin-radiance','Chiến Thần Quang Phá',30,2,{kind:'self',range:0,radius:2.5,cost:7,cd:5,icon:'☀'},r=>({...damage('magic',13+4*(r-1),21+4*(r-1)),status:status('slow',2,45+5*(r-1),{power:.5}),buffs:[{type:'damageWard',turns:2,amount:10+2.5*(r-1)}]}));
+A('Rogue','rogue-dagger','Phi Đao',1,0,{range:3,icon:'➶'},r=>damage('physical',5+3*(r-1),10+3*(r-1)));
 A('Rogue','rogue-evasion','Thoắt Ẩn Thoắt Hiện',1,1,{kind:'self',range:0,type:'bonus',cost:3,cd:4,icon:'◈'},r=>({buffs:[{type:'evasionBuff',turns:2,amount:15+5*(r-1)}]}));
-A('Rogue','rogue-finisher','Mũi Tên Đoạt Mệnh',5,0,{range:3,cost:4,cd:4,icon:'➶'},r=>({...damage('physical',6+3*(r-1),13+3*(r-1)),executeThreshold:.15}),['rogue-dagger']);
+A('Rogue','rogue-finisher','Mũi Tên Đoạt Mệnh',5,0,{range:3,cost:4,cd:4,icon:'➶'},r=>({...damage('physical',10+4*(r-1),17+4*(r-1)),executeThreshold:.15}),['rogue-dagger']);
 P('Rogue','rogue-keen','Lưỡi Dao Sắc Bén',5,0,r=>({bonus:{critChance:3*r}}),['rogue-evasion']);
 A('Rogue','rogue-step','Bước Chân Đạo Tặc',10,1,{kind:'self',range:0,type:'bonus',cost:6,cd:4,icon:'↗'},r=>({buffs:[{type:'nextMove',turns:1,amount:3},{type:'nextStrike',turns:1,power:.15+.05*(r-1)}]}));
-A('Rogue','rogue-backstab','Đâm Lén',15,2,{cost:5,cd:4},r=>({...damage('physical',10+3*(r-1),19+3*(r-1)),targetHealthDamage:.07+.005*(r-1)}),['rogue-finisher']);
+A('Rogue','rogue-backstab','Đâm Lén',15,2,{cost:5,cd:4},r=>({...damage('physical',14+5*(r-1),22+5*(r-1)),targetHealthDamage:.07+.005*(r-1)}),['rogue-finisher']);
 A('Rogue','rogue-enchant','Dao Cường Hoá',15,1,{kind:'self',range:0,type:'bonus',cost:5,cd:6},r=>({buffs:[{type:'enchant',turns:3,critBonus:10+5*(r-1),procChance:45,debuffTurns:2}]}),['rogue-keen']);
-A('Rogue','rogue-assassinate','Ám Sát',20,2,{range:6,teleportToTarget:true,overWalls:true,cost:8,cd:5,icon:'✦'},r=>({...damage('physical',16+4*(r-1),26+4*(r-1)),bonusBelow:{threshold:.35,power:.25}}));
+A('Rogue','rogue-assassinate','Ám Sát',20,2,{range:6,teleportToTarget:true,overWalls:true,cost:8,cd:5,icon:'✦'},r=>({...damage('physical',24+7*(r-1),36+7*(r-1)),bonusBelow:{threshold:.35,power:.25}}));
 P('Rogue','rogue-trial','Đòn Thử Thách',25,2,r=>({passive:{trueOnHit:.01+.005*(r-1)}}),['rogue-backstab']);
 A('Rogue','rogue-mirage','Biến Ảnh',25,1,{kind:'self',range:0,cost:7,cd:5,icon:'◈'},r=>({buffs:[{type:'mirage',turns:2,amount:4+2*(r-1),stacks:0}]}));
-A('Rogue','rogue-storm','Phi Đao Tử Thần',30,0,{kind:'self',range:0,radius:3.5,cost:7,cd:5,icon:'✣'},r=>({...damage('physical',15+5*(r-1),24+5*(r-1)),shieldPerHit:.02+.005*(r-1)}));
-A('Wizard','wizard-fire','Hoả Chú',1,0,{range:6,cost:3,cd:1,icon:'♨'},r=>({...damage('magic',6+3*(r-1),10+3*(r-1)),status:status('burn',2,25+5*(r-1))}));
+A('Rogue','rogue-storm','Phi Đao Tử Thần',30,0,{kind:'self',range:0,radius:3.5,cost:7,cd:5,icon:'✣'},r=>({...damage('physical',12+4*(r-1),20+4*(r-1)),shieldPerHit:.02+.005*(r-1)}));
+A('Wizard','wizard-fire','Hoả Chú',1,0,{range:6,cost:3,cd:1,icon:'♨'},r=>({...damage('magic',7+4*(r-1),12+4*(r-1)),status:status('burn',2,25+5*(r-1))}));
 A('Wizard','wizard-shield','Băng Giáp',1,1,{kind:'self',range:0,type:'bonus',cost:3,cd:4,icon:'❄'},r=>({buffs:[{type:'iceArmor',turns:2,scale:.25+.05*(r-1)}]}));
-A('Wizard','wizard-frost','Băng Chú',5,0,{kind:'area',range:6,radius:2.5,cost:3,cd:3,icon:'❄'},r=>({...damage('magic',7+3*(r-1),13+3*(r-1)),status:status('chill',2,35+5*(r-1),{power:.4})}),['wizard-fire']);
+A('Wizard','wizard-frost','Băng Chú',5,0,{kind:'area',range:6,radius:2.5,cost:3,cd:3,icon:'❄'},r=>({...damage('magic',5+3*(r-1),11+3*(r-1)),status:status('chill',2,35+5*(r-1),{power:.4})}),['wizard-fire']);
 P('Wizard','wizard-inner-fire','Nội Hoả',5,0,r=>({bonus:{innerPower:5*r,energy:r}}),['wizard-shield']);
-A('Wizard','wizard-meteor','Thiên Thạch',10,2,{kind:'area',range:5,radius:3.5,cost:5,cd:4,icon:'☄',overWalls:true},r=>({...damage('magic',8+4*(r-1),15+4*(r-1)),status:status('stun',1,30+5*(r-1))}));
-A('Wizard','wizard-shock','Điện Kích',15,0,{range:6,cost:5,cd:3,icon:'ϟ'},r=>({...damage('magic',11+4*(r-1),20+4*(r-1)),status:status('paralysis',1,35+5*(r-1))}));
+A('Wizard','wizard-meteor','Thiên Thạch',10,2,{kind:'area',range:5,radius:3.5,cost:5,cd:4,icon:'☄',overWalls:true},r=>({...damage('magic',12+5*(r-1),21+5*(r-1)),status:status('stun',1,30+5*(r-1))}));
+A('Wizard','wizard-shock','Điện Kích',15,0,{range:6,cost:5,cd:3,icon:'ϟ'},r=>({...damage('magic',17+6*(r-1),28+6*(r-1)),status:status('paralysis',1,35+5*(r-1))}));
 A('Wizard','wizard-poison-pool','Hồ Nước Độc',15,2,{kind:'zone',range:5,radius:3,cost:4,cd:3,icon:'◉'},r=>({zoneTurns:1,zoneStatus:status('resistBreak',2,100,{power:.25+.05*(r-1)})}));
-A('Wizard','wizard-fireball','Hoả Hoàn',20,0,{kind:'area',range:6,radius:3.5,cost:7,cd:5,icon:'♨'},r=>({...damage('magic',15+4*(r-1),26+4*(r-1)),status:status('burn',2,45+5*(r-1))}));
-A('Wizard','wizard-gale','Cuồng Phong',25,2,{kind:'area',shape:'cone',range:3.5,angle:Math.PI/3,cost:7,cd:5,icon:'≋'},r=>({...damage('magic',18+5*(r-1),32+5*(r-1)),status:status('knockback',0,40+5*(r-1),{distance:1})}));
+A('Wizard','wizard-fireball','Hoả Hoàn',20,0,{kind:'area',range:6,radius:3.5,cost:7,cd:5,icon:'♨'},r=>({...damage('magic',14+5*(r-1),24+5*(r-1)),status:status('burn',2,45+5*(r-1))}));
+A('Wizard','wizard-gale','Cuồng Phong',25,2,{kind:'area',shape:'cone',range:3.5,angle:Math.PI/3,cost:7,cd:5,icon:'≋'},r=>({...damage('magic',16+6*(r-1),27+6*(r-1)),status:status('knockback',0,40+5*(r-1),{distance:1})}));
 P('Wizard','wizard-breath','Thông Khí',25,1,r=>({bonus:{internalEnergy:1+.5*(r-1)}}));
 A('Wizard','wizard-mastery','Thuật Pháp Tinh Thông',30,1,{kind:'self',range:0,type:'bonus',cost:7,cd:5},r=>({buffs:[{type:'arcaneMastery',turns:2,power:.2+.025*(r-1),extraCost:1}]}));
 // Proposed Ranger tree: ranged physical damage, predictable trap placement and limited control.
-A('Ranger','ranger-shot','Xạ Kích',1,0,{range:8,icon:'➶'},r=>damage('physical',4+2*(r-1),8+2*(r-1)));
-A('Ranger','ranger-snare','Bẫy Kẹp',1,1,{kind:'trap',range:6,radius:1,cost:3,cd:3,icon:'⌘'},r=>({...damage('physical',3+2*(r-1),7+2*(r-1)),trapStatus:status('root',1,35+5*(r-1))}));
+A('Ranger','ranger-shot','Xạ Kích',1,0,{range:8,icon:'➶'},r=>damage('physical',4+3*(r-1),9+3*(r-1)));
+A('Ranger','ranger-snare','Bẫy Kẹp',1,1,{kind:'trap',range:6,radius:1,cost:3,cd:3,icon:'⌘'},r=>({...damage('physical',4+3*(r-1),9+3*(r-1)),trapStatus:status('root',1,35+5*(r-1))}));
 A('Ranger','ranger-retreat','Lùi Chiến Thuật',5,2,{kind:'self',range:0,type:'bonus',cost:3,cd:3,icon:'↗'},r=>({extraMove:2+.5*(r-1)}),['ranger-shot']);
 P('Ranger','ranger-focus','Tâm Nhãn',5,0,r=>({bonus:{accuracy:5*r}}),['ranger-snare']);
-A('Ranger','ranger-pierce','Xuyên Giáp',10,0,{range:8,cost:4,cd:4,icon:'➶'},r=>({...damage('physical',8+3*(r-1),14+3*(r-1)),ignoreArmor:.25+.05*(r-1)}));
-A('Ranger','ranger-thorns','Bẫy Gai',15,1,{kind:'trap',range:6,radius:1.2,cost:4,cd:4,icon:'✣'},r=>({...damage('physical',9+3*(r-1),15+3*(r-1)),trapStatus:status('bleed',2,35+5*(r-1))}),['ranger-snare']);
+A('Ranger','ranger-pierce','Xuyên Giáp',10,0,{range:8,cost:4,cd:4,icon:'➶'},r=>({...damage('physical',14+5*(r-1),22+5*(r-1)),ignoreArmor:.25+.05*(r-1)}));
+A('Ranger','ranger-thorns','Bẫy Gai',15,1,{kind:'trap',range:6,radius:1.2,cost:4,cd:4,icon:'✣'},r=>({...damage('physical',8+4*(r-1),15+4*(r-1)),trapStatus:status('bleed',2,35+5*(r-1))}),['ranger-snare']);
 A('Ranger','ranger-hawkeye','Mắt Ưng',15,0,{kind:'self',range:0,type:'bonus',cost:4,cd:5},r=>({buffs:[{type:'precision',turns:2,accuracy:10+5*(r-1),critBonus:5+2.5*(r-1)}]}),['ranger-focus']);
-A('Ranger','ranger-rain','Mưa Tên',20,0,{kind:'area',range:8,radius:3,cost:6,cd:5,icon:'✣'},r=>({...damage('physical',14+4*(r-1),23+4*(r-1)),status:status('slow',2,30+5*(r-1),{power:.5})}));
+A('Ranger','ranger-rain','Mưa Tên',20,0,{kind:'area',range:8,radius:3,cost:6,cd:5,icon:'✣'},r=>({...damage('physical',10+3.5*(r-1),17+3.5*(r-1)),status:status('slow',2,30+5*(r-1),{power:.5})}));
 P('Ranger','ranger-survival','Sinh Tồn Hoang Dã',25,2,r=>({bonus:{health:12*r,evasion:2*r}}),['ranger-retreat']);
-A('Ranger','ranger-volley','Tiễn Phong',25,0,{kind:'area',shape:'line',range:8,width:1.2,cost:6,cd:4,icon:'➶'},r=>({...damage('physical',17+4*(r-1),27+4*(r-1)),status:status('offBalance',2,35+5*(r-1),{power:.25})}),['ranger-hawkeye']);
-A('Ranger','ranger-tempest','Bão Tiễn',30,0,{kind:'area',range:8,radius:3.5,cost:7,cd:5,icon:'✣'},r=>({...damage('physical',21+5*(r-1),31+5*(r-1)),status:status('root',1,30+5*(r-1))}));
+A('Ranger','ranger-volley','Tiễn Phong',25,0,{kind:'area',shape:'line',range:8,width:1.2,cost:6,cd:4,icon:'➶'},r=>({...damage('physical',16+5.5*(r-1),25+5.5*(r-1)),status:status('offBalance',2,35+5*(r-1),{power:.25})}),['ranger-hawkeye']);
+A('Ranger','ranger-tempest','Bão Tiễn',30,0,{kind:'area',range:8,radius:3.5,cost:7,cd:5,icon:'✣'},r=>({...damage('physical',14+4.5*(r-1),23+4.5*(r-1)),status:status('root',1,30+5*(r-1))}));
 // Proposed Warlock tree: short/mid-range physical and magic abilities with explicit self sustain.
-A('Warlock','warlock-drain','Hút Sinh Lực',1,0,{range:4,cost:3,cd:1,icon:'☽'},r=>({...damage('magic',5+2*(r-1),9+2*(r-1)),drain:.25+.05*(r-1),drainCap:.2}));
-A('Warlock','warlock-armor','Huyết Giáp',1,0,{kind:'self',range:0,type:'bonus',cost:3,cd:3,icon:'◇'},r=>({hpCost:.06,shieldFlat:28+8*(r-1),shieldTurns:2}));
-A('Warlock','warlock-chain','Xiềng Huyết',5,2,{range:4,cost:3,cd:3,icon:'⌘'},r=>({...damage('physical',7+3*(r-1),12+3*(r-1)),status:status('root',1,25+5*(r-1))}),['warlock-drain']);
+A('Warlock','warlock-drain','Hút Sinh Lực',1,0,{range:4,cost:3,cd:1,icon:'☽'},r=>({...damage('magic',5+3*(r-1),10+3*(r-1)),drain:.25+.05*(r-1),drainCap:.2}));
+A('Warlock','warlock-armor','Huyết Giáp',1,0,{kind:'self',range:0,type:'bonus',cost:3,cd:3,icon:'◇'},r=>({hpCost:.06,shieldFlat:12+5*(r-1),shieldHealth:.10,shieldTurns:2}));
+A('Warlock','warlock-chain','Xiềng Huyết',5,2,{range:4,cost:3,cd:3,icon:'⌘'},r=>({...damage('physical',10+4*(r-1),17+4*(r-1)),status:status('root',1,25+5*(r-1))}),['warlock-drain']);
 P('Warlock','warlock-covenant','Huyết Ước',5,0,r=>({bonus:{health:16*r,energy:r}}),['warlock-armor']);
-A('Warlock','warlock-curse','Lời Nguyền Bệnh Tật',10,1,{range:5,cost:4,cd:4},r=>({...damage('magic',9+3*(r-1),15+3*(r-1)),status:status('disease',2,30+5*(r-1))}));
-A('Warlock','warlock-harvest','Thu Hoạch',15,0,{kind:'self',range:0,radius:2.5,cost:5,cd:4,icon:'☽'},r=>({...damage('magic',12+3*(r-1),20+3*(r-1)),drain:.25+.05*(r-1),drainCap:.2}),['warlock-chain']);
+A('Warlock','warlock-curse','Lời Nguyền Bệnh Tật',10,1,{range:5,cost:4,cd:4},r=>({...damage('magic',11+4*(r-1),18+4*(r-1)),status:status('disease',2,30+5*(r-1))}));
+A('Warlock','warlock-harvest','Thu Hoạch',15,0,{kind:'self',range:0,radius:2.5,cost:5,cd:4,icon:'☽'},r=>({...damage('magic',8+3*(r-1),15+3*(r-1)),drain:.25+.05*(r-1),drainCap:.2}),['warlock-chain']);
 A('Warlock','warlock-convert','Chuyển Hoá',15,0,{kind:'self',range:0,type:'bonus',cost:0,cd:4,icon:'↻'},r=>({hpCost:.05,manaGain:3+(r-1)}),['warlock-covenant']);
-A('Warlock','warlock-eclipse','Nhật Thực',20,1,{kind:'area',range:5,radius:3,cost:6,cd:5,icon:'◉'},r=>({...damage('magic',15+4*(r-1),24+4*(r-1)),status:status('silence',1,35+5*(r-1))}));
+A('Warlock','warlock-eclipse','Nhật Thực',20,1,{kind:'area',range:5,radius:3,cost:6,cd:5,icon:'◉'},r=>({...damage('magic',11+4*(r-1),19+4*(r-1)),status:status('silence',1,35+5*(r-1))}));
 P('Warlock','warlock-mastery','Tinh Thông Hắc Thuật',25,2,r=>({bonus:{innerPower:4*r,magicResist:3*r}}),['warlock-harvest']);
-A('Warlock','warlock-sunder','Liềm Hư Không',25,2,{range:4,cost:6,cd:4},r=>({...damage('physical',18+4*(r-1),26+4*(r-1)),status:status('armorBreak',2,35+5*(r-1),{power:.25})}),['warlock-convert']);
-A('Warlock','warlock-apocalypse','Đại Nạn Huyết Nguyệt',30,1,{kind:'self',range:0,radius:3.5,cost:7,cd:5,icon:'☽'},r=>({...damage('magic',22+5*(r-1),34+5*(r-1)),status:status('weakness',2,40+5*(r-1),{power:.15}),drain:.2,drainCap:.2}));
+A('Warlock','warlock-sunder','Liềm Hư Không',25,2,{range:4,cost:6,cd:4},r=>({...damage('physical',20+6*(r-1),30+6*(r-1)),status:status('armorBreak',2,35+5*(r-1),{power:.25})}),['warlock-convert']);
+A('Warlock','warlock-apocalypse','Đại Nạn Huyết Nguyệt',30,1,{kind:'self',range:0,radius:3.5,cost:7,cd:5,icon:'☽'},r=>({...damage('magic',14+5*(r-1),24+5*(r-1)),status:status('weakness',2,40+5*(r-1),{power:.15}),drain:.2,drainCap:.2}));
+const columns={Ranger:{'ranger-focus':0,'ranger-retreat':1,'ranger-hawkeye':0,'ranger-thorns':1,'ranger-volley':0,'ranger-survival':1}};
+for(const [classId,c] of Object.entries(C)){
+ const previous=[null,null];
+ for(const level of [1,5,10,15,20,25,30]){const row=c.skills.filter(n=>n.level===level);row.forEach((n,index)=>{n.column=columns[classId]?.[n.id]??(row.length===1?0:index);if(level%2===0){n.column=null;n.prereqs=[];return;}n.prereqs=previous[n.column]?[[previous[n.column],1]]:[];previous[n.column]=n.id;});}
+}
 for(const c of Object.values(C)){c.skills.sort((a,b)=>a.level-b.level);c.passives=c.skills.filter(s=>s.activation==='passive');}
 root.RemnantSkillCatalog={damage};
 })(globalThis);
@@ -458,6 +468,7 @@ function learn(p,id){const node=nodesFor(p.classId).find(n=>n.id===id);if(learnR
 function normalizeProgress(value){const p={...value,version:10,level:R.clampLevel(value.level),ranks:{},equipment:{},loadout:[null,null,null]};const desired=value.version===10?value.ranks||{}:{};
  if(value.version!==10&&(Object.keys(value.ranks||{}).length||(value.loadout||[]).some(Boolean)))p.refundedSkills=true;
  for(let pass=0;pass<5;pass++)for(const node of nodesFor(p.classId))if(rankOf(p,node.id)<Math.min(5,Math.floor(Number(desired[node.id])||0)))learn(p,node.id);
+ if(value.version===10&&Object.entries(desired).some(([id,rank])=>rankOf(p,id)<Math.min(5,Math.max(0,Number(rank)||0))))p.refundedSkills=true;
  const seen=new Set();p.loadout=[0,1,2].map(i=>{const id=value.loadout?.[i];if(seen.has(id)||!rankOf(p,id)||!nodesFor(p.classId).some(n=>n.id===id&&n.activation==='active'))return null;seen.add(id);return id;});
  for(const [slot,id] of Object.entries(value.equipment||{})){const item=inventoryFor(p.classId).find(i=>i.id===id);if(item&&compatible(item,p,slot))p.equipment[slot]=id;}
  return p;
@@ -535,7 +546,7 @@ function attack(source,target,skill,ctx,{reaction=false}={}){
 }
 function utility(source,skill,target,ctx){if(skill.healing){const r=R.healingRange(skill,source);heal(target,R.rollInt(r.min,r.max,rand(ctx)),ctx);}else if(skill.healHP||skill.healFlat){const r=R.healingRange(skill,source);heal(target,R.rollInt(r.min,r.max,rand(ctx)),ctx);}
  if(skill.regen)applyEffect(source,target,{type:'regen',turns:skill.regen.turns,healing:R.healingRange(skill.regen,source)},ctx);
- if(skill.shieldFlat)shield(source,target,skill.shieldFlat,skill.shieldTurns,ctx);
+ if(skill.shieldFlat||skill.shieldHealth)shield(source,target,R.shieldAmount(skill,source),skill.shieldTurns,ctx);
  for(const buff of skill.buffs||[])applyEffect(source,target,buff,ctx);
  if(skill.extraMove){source.move+=skill.extraMove;source.maxMove+=skill.extraMove;}
  if(skill.manaGain)source.mana=R.round2(Math.min(source.maxMana,source.mana+skill.manaGain));
@@ -744,13 +755,13 @@ root.RemnantCombat={makeActor,heal,damage,shield,applyEffect,startTurn,endTurn,a
       $('#skills-heading').innerHTML=identity();$('#points-available').textContent=P.skillPoints(p);$('#skills-class-title').textContent=`Cây kỹ năng ${p.classId}`;
       $('#skill-branches').innerHTML=cls.branches.map(branch=>`<span>${branch}</span>`).join('');
       $('#skill-loadout').innerHTML=[0,1,2].map((index)=>{const node=nodes.find(n=>n.id===p.loadout[index]);return `<div class="loadout-slot"><span>${index+1}</span><b>${node?`${node.icon} ${node.name}`:'Ô trống'}</b><small>${node?`Bậc ${P.rankOf(p,node.id)} / 5`:'Học kỹ năng để gắn vào ô'}</small></div>`;}).join('');
-      $('#talent-tiers').innerHTML=[1,5,10,15,20,25,30].map(level=>`<section class="talent-tier ${p.level<level?'tier-locked':''}"><div class="tier-label"><b>LV.${String(level).padStart(2,'0')}</b><small>${level===1?'Khởi đầu':level===20?'Di sản':level===15?'Tinh thông':'Phát triển'}</small></div><div class="tier-nodes">${nodes.filter(n=>n.level===level).map(node=>{const rank=P.rankOf(p,node.id),reason=P.learnReason(p,node),locked=p.level<node.level||node.prereqs.some(([id,r])=>P.rankOf(p,id)<r),equipped=p.loadout.includes(node.id);return `<div class="talent-wrap"><small class="talent-branch">${node.branch}</small><div class="talent-node ${locked?'talent-locked':''} ${rank?'talent-learned':''} ${equipped?'talent-equipped':''}" data-talent="${node.id}" tabindex="0" role="button" aria-label="${esc(node.name)}, bậc ${rank} trên 5${locked?', Chưa đủ điều kiện':''}" aria-describedby="skill-bubble"><span class="talent-icon" aria-hidden="true">${node.icon}</span><span class="talent-kind">${node.activation==='passive'?'∞':node.type==='bonus'?'<i class="resource-icon bonus-diamond"></i>':'<i class="resource-icon action-circle"></i>'}</span><span class="talent-rank">${rank}/5</span><button class="talent-plus" data-learn="${node.id}" ${reason||!bridge.canEdit()?'disabled':''} aria-label="${rank?'Nâng':'Học'} ${esc(node.name)}" data-unavailable-reason="${esc(reason||(!bridge.canEdit()?'Kết thúc giao tranh để nâng kỹ năng.':'Dùng 1 điểm kỹ năng'))}">${rank===5?'✓':'+'}</button></div><b class="talent-name">${node.name}</b></div>`;}).join('')}</div></section>`).join('');
+      $('#talent-tiers').innerHTML=[1,5,10,15,20,25,30].map(level=>`<section class="talent-tier ${p.level<level?'tier-locked':''}"><div class="tier-label"><b>LV.${String(level).padStart(2,'0')}</b><small>${level===1?'Khởi đầu':level===20?'Di sản':level===15?'Tinh thông':'Phát triển'}</small></div><div class="tier-nodes">${nodes.filter(n=>n.level===level).map(node=>{const rank=P.rankOf(p,node.id),reason=P.learnReason(p,node),locked=p.level<node.level||node.prereqs.some(([id,r])=>P.rankOf(p,id)<r),equipped=p.loadout.includes(node.id);return `<div class="talent-wrap" style="grid-column:${node.column===null?'1 / -1':node.column+1}"><small class="talent-branch">${node.branch}</small><div class="talent-node ${locked?'talent-locked':''} ${rank?'talent-learned':''} ${equipped?'talent-equipped':''}" data-talent="${node.id}" tabindex="0" role="button" aria-label="${esc(node.name)}, bậc ${rank} trên 5${locked?', Chưa đủ điều kiện':''}" aria-describedby="skill-bubble"><span class="talent-icon" aria-hidden="true">${node.icon}</span><span class="talent-kind">${node.activation==='passive'?'∞':node.type==='bonus'?'<i class="resource-icon bonus-diamond"></i>':'<i class="resource-icon action-circle"></i>'}</span><span class="talent-rank">${rank}/5</span><button class="talent-plus" data-learn="${node.id}" ${reason||!bridge.canEdit()?'disabled':''} aria-label="${rank?'Nâng':'Học'} ${esc(node.name)}" data-unavailable-reason="${esc(reason||(!bridge.canEdit()?'Kết thúc giao tranh để nâng kỹ năng.':'Dùng 1 điểm kỹ năng'))}">${rank===5?'✓':'+'}</button></div><b class="talent-name">${node.name}</b></div>`;}).join('')}</div></section>`).join('');
       $('#tree-innate').innerHTML=`<span class="detail-label">HỌC BẰNG ĐIỂM KỸ NĂNG</span><p>Khởi đầu có 1 điểm. Mỗi cấp nhận thêm 1 điểm; mỗi kỹ năng tối đa bậc 5. Bị động chỉ có tác dụng khi đã học.</p>${cls.proposed?'<p>Ranger / Warlock: bộ kỹ năng đề xuất, có thể tiếp tục điều chỉnh.</p>':''}`;
       requestAnimationFrame(drawConnections);
     }
     function drawConnections(){
       if(view!=='skills')return;const parent=$('#talent-canvas'),rect=parent.getBoundingClientRect(),svg=$('#talent-connections'),p=profile();
-      const lines=[];for(const node of P.nodesFor(p.classId))for(const [required] of node.prereqs){const a=$(`[data-talent="${required}"]`)?.getBoundingClientRect(),b=$(`[data-talent="${node.id}"]`)?.getBoundingClientRect();if(!a||!b)continue;const x1=a.left+a.width/2-rect.left,y1=a.bottom-rect.top,x2=b.left+b.width/2-rect.left,y2=b.top-rect.top,mid=(y1+y2)/2;lines.push(`<path class="${P.rankOf(p,required)?'path-learned':''}" d="M${x1},${y1} C${x1},${mid} ${x2},${mid} ${x2},${y2}"/>`);}
+      const lines=[];for(const node of P.nodesFor(p.classId))for(const [required] of node.prereqs){const a=$(`[data-talent="${required}"]`)?.getBoundingClientRect(),b=$(`[data-talent="${node.id}"]`)?.getBoundingClientRect();if(!a||!b)continue;const x1=a.left+a.width/2-rect.left,y1=a.bottom-rect.top,y2=b.top-rect.top;lines.push(`<path class="${P.rankOf(p,required)?'path-learned':''}" d="M${x1},${y1} L${x1},${y2}"/>`);}
       svg.setAttribute('viewBox',`0 0 ${Math.max(1,rect.width)} ${Math.max(1,rect.height)}`);svg.innerHTML=lines.join('');
     }
     function skillDescription(node,rank){const p=profile();return R.skillBodyHTML(P.abilityFor(p,node.id,rank),P.characterStats(p));}

@@ -21,21 +21,21 @@ for(const classId of ['Fighter','Paladin','Rogue','Ranger','Warlock','Wizard'])t
 test('movement retains two-click local confirmation and costs no Action',async()=>{
   const {dom,$,clickMap,ready}=setup();try{await ready();
     $('[data-id="move"]').click();clickMap(6,7.5);assert.equal($('#action-popover').hidden,true);clickMap(6.03,7.5);assert.equal($('#action-popover').hidden,false);
-    $('#confirm').click();await until(()=>!$('#end-turn').disabled);assert.match($('#move-state').textContent,/3\.5 \/ 5/);assert.match($('#action-state').textContent,/1\/1/);assert.equal($('#hero-mp').textContent,'6 / 6');
+    $('#confirm').click();await until(()=>!$('#end-turn').disabled);assert.match($('#move-state').textContent,/3\.5 \/ 5/);assert.match($('#action-state').textContent,/1\/1/);assert.equal($('#hero-mp').textContent,'7 / 7');
   }finally{dom.window.close();}
 });
 
 test('stable target labels select on one click and open confirmation on repeat',async()=>{
   const {dom,$,act}=setup({classId:'Wizard'});try{
     await act('move',{x:8,y:7.5});$('[data-id="wizard-fire"]').click();const guard=$('[data-unit="guard"]');guard.querySelector('.unit-name').click();assert.equal(guard,$('[data-unit="guard"]'));assert.equal(guard.getAttribute('aria-pressed'),'true');assert.equal($('#action-popover').hidden,true);
-    guard.click();assert.equal($('#action-popover').hidden,false);assert.equal($('#confirm').disabled,false);assert.equal($('#popover-target').textContent,'Gã giữ cổng');$('#cancel').click();assert.equal($('#hero-mp').textContent,'8 / 8');
+    guard.click();assert.equal($('#action-popover').hidden,false);assert.equal($('#confirm').disabled,false);assert.equal($('#popover-target').textContent,'Gã giữ cổng');$('#cancel').click();assert.equal($('#hero-mp').textContent,'11 / 11');
   }finally{dom.window.close();}
 });
 
 test('self skills open immediately and cancel without spending resources',async()=>{
   const {dom,$,act,ready}=setup({classId:'Paladin',learned:['paladin-shield']});try{await ready();
-    $('[data-id="paladin-shield"]').click();assert.equal($('#action-popover').hidden,false);assert.equal($('#popover-target').textContent,'Astra');assert.ok($('#popover-resource .bonus-diamond'));$('#cancel').click();assert.equal($('#hero-mp').textContent,'7 / 7');
-    await act('paladin-shield');assert.equal($('#hero-mp').textContent,'4 / 7');assert.match($('#hero-hp').textContent,/\+30/);assert.ok($('#bonus-state .is-spent'));assert.equal($('#action-state .action-circle').classList.contains('is-spent'),false);
+    $('[data-id="paladin-shield"]').click();assert.equal($('#action-popover').hidden,false);assert.equal($('#popover-target').textContent,'Astra');assert.ok($('#popover-resource .bonus-diamond'));$('#cancel').click();assert.equal($('#hero-mp').textContent,'8 / 8');
+    await act('paladin-shield');assert.equal($('#hero-mp').textContent,'5 / 8');assert.match($('#hero-hp').textContent,/\+32/);assert.ok($('#bonus-state .is-spent'));assert.equal($('#action-state .action-circle').classList.contains('is-spent'),false);
   }finally{dom.window.close();}
 });
 
@@ -64,7 +64,7 @@ test('Ranger traps trigger during enemy movement, including a large animation ti
 
 test('Warlock blood armor pays HP directly and remains nonlethal',async()=>{
   const {dom,$,act}=setup({classId:'Warlock',learned:['warlock-armor']});try{
-    await act('warlock-armor');assert.equal($('#hero-hp').textContent,'104 / 110 +28');assert.equal($('#hero-mp').textContent,'4 / 7');assert.match($('#bonus-state').textContent,/0\/1/);
+    await act('warlock-armor');assert.equal($('#hero-hp').textContent,'108 / 114 +23');assert.equal($('#hero-mp').textContent,'7 / 10');assert.match($('#bonus-state').textContent,/0\/1/);
   }finally{dom.window.close();}
 });
 
@@ -90,7 +90,7 @@ test('a complete victory grants XP once, levels up, and applies growth in the ne
     assert.match($('#result-text').textContent,/Lên cấp 2/);
     const progress=JSON.parse(window.localStorage.getItem('remnant-character-v4'));
     assert.equal(progress.level,2);assert.equal(progress.xp,20);
-    $('#next-battle').click();assert.equal($('#hero-hp').textContent,'94 / 94');assert.match($('#hero-class-label').textContent,/Lv\.2/);assert.equal($('#hero-mp').textContent,'8 / 8');
+    $('#next-battle').click();assert.equal($('#hero-hp').textContent,'96 / 96');assert.match($('#hero-class-label').textContent,/Lv\.2/);assert.equal($('#hero-mp').textContent,'11 / 11');
     assert.equal(JSON.parse(window.localStorage.getItem('remnant-character-v4')).xp,20);
   }finally{dom.window.close();}
 });
@@ -111,13 +111,13 @@ test('character stats and talent bubbles show all attributes plus concrete activ
 test('Internal Energy replenishes the class-specific pool only when its own turn starts',async()=>{
   const {dom,$,ready,act}=setup({classId:'Warlock',learned:['warlock-armor']});
   try{
-    await ready();assert.equal($('#hero-mp').textContent,'7 / 7');
-    await act('warlock-armor');assert.equal($('#hero-mp').textContent,'4 / 7');
+    await ready();assert.equal($('#hero-mp').textContent,'10 / 10');
+    await act('warlock-armor');assert.equal($('#hero-mp').textContent,'7 / 10');
     $('#end-turn').click();await until(()=>!$('#end-turn').disabled);
-    assert.equal($('#hero-mp').textContent,'6.1 / 7');
-    assert.match($('#log').textContent,/Nội năng hồi 2.1 năng lượng/);
+    assert.equal($('#hero-mp').textContent,'10 / 10');
+    assert.match($('#log').textContent,/Nội năng hồi 3 năng lượng/);
     $('#end-turn').click();await until(()=>!$('#end-turn').disabled);
-    assert.equal($('#hero-mp').textContent,'7 / 7');
+    assert.equal($('#hero-mp').textContent,'10 / 10');
   }finally{dom.window.close();}
 });
 
@@ -143,7 +143,7 @@ test('healing cannot target an enemy even when it is in casting range',async()=>
     $('[data-unit="guard"]').click();$('[data-unit="guard"]').click();
     assert.equal($('#confirm').disabled,true);
     assert.match($('#popover-detail').textContent,/đồng đội/);
-    assert.equal($('#hero-mp').textContent,'6 / 6');
+    assert.equal($('#hero-mp').textContent,'7 / 7');
   }finally{dom.window.close();}
 });
 

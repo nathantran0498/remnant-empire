@@ -1,6 +1,6 @@
 # Remnant of the Empire
 
-Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.10.2.
+Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.11.0.
 
 ## Chơi
 
@@ -8,7 +8,7 @@ Mở `dist/Remnant-of-the-Empire.html` bằng trình duyệt để chơi offline
 
 Nhập tên, chọn Fighter / Paladin / Rogue / Ranger / Warlock / Wizard. Cấp mặc định 1, có các cấp thử 5/10/15/20/25/30. Game mở trang Nhân vật trước khi vào chiến trường. Bảng tạo nhân vật có chín chỉ số theo lưới 3×3; Tốc độ cố định theo class, Chính xác và Né tránh tăng nhẹ theo cấp.
 
-Nhân vật mới cấp 1 có **1 điểm kỹ năng**, chưa học sẵn kỹ năng nào. Vào **Kỹ năng**, chọn một trong hai kỹ năng cấp 1 và bấm +. Mỗi cấp thêm một điểm; mỗi bậc tốn một điểm, tối đa bậc 5. Bị động trong cây chỉ có tác dụng sau khi học; không còn nội tại class có sẵn. Có 11 nút mỗi class, trải qua bảy mốc cấp 1–30. Ba ô chủ động mang theo trận được gắn riêng; đánh thường, di chuyển và bình máu luôn sẵn có.
+Nhân vật mới cấp 1 có **1 điểm kỹ năng**, chưa học sẵn kỹ năng nào. Vào **Kỹ năng**, chọn một trong hai kỹ năng cấp 1 và bấm +. Mỗi cấp thêm một điểm; mỗi bậc tốn một điểm, tối đa bậc 5. Bị động trong cây chỉ có tác dụng sau khi học; không còn nội tại class có sẵn. Có 11 nút mỗi class, trải qua bảy mốc cấp 1–30. Cấp lẻ nối dọc theo hai cột cố định; cấp 10/20/30 đứng giữa, không yêu cầu prerequisite. Ba ô chủ động mang theo trận được gắn riêng; đánh thường, di chuyển và bình máu luôn sẵn có.
 
 Thanh trái cố định: **Nhân vật / Kỹ năng / Túi đồ / Cửa hàng**, thêm nút Vào chiến trường. Túi đồ toàn bộ và Cửa hàng hiện vẫn là màn hình dự kiến; danh sách trang bị theo slot/class đã dùng được trong trang Nhân vật. Thay đồ/học điểm trước hoặc sau trận; không sửa giữa giao tranh.
 
@@ -28,7 +28,7 @@ Sát thương Phép dùng **Nội lực**; **Nội năng** hồi năng lượng 
 
 Hiệu ứng chỉ giảm lượt ở **cuối lượt kế tiếp của nguồn**. A1 gây Thiêu Đốt2 lên B: cuối A1 còn2, đầu/cuối B1 còn2, đầu A2 còn2, cuối A2 còn1. DOT gây sát thương ở đầu lượt nạn nhân; HoT hồi ở đầu lượt nguồn. CD1 chặn nguyên lượt kế tiếp, hồi ở lượt sau đó.
 
-Save cũ giữ tên/class/cấp/XP/trang bị, hoàn lại toàn bộ điểm kỹ năng để học cây mới. Save v10 giữ nguyên bậc và vị trí ba ô đã gắn. Lưu cục bộ bằng localStorage; không đồng bộ tài khoản.
+Save trước v10 giữ tên/class/cấp/XP/trang bị và hoàn lại toàn bộ điểm kỹ năng. Save v10 được giữ các kỹ năng còn hợp lệ với nhánh mới, hoàn điểm cho kỹ năng không đạt prerequisite mới. Save v10 giữ nguyên bậc và vị trí ba ô đã gắn. Lưu cục bộ bằng localStorage; không đồng bộ tài khoản.
 
 ## Dữ liệu và đề xuất
 
