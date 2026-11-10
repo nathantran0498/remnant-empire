@@ -5,7 +5,7 @@ import {setup,until} from './helpers.mjs';
 test('hero buffs and debuffs stay on their own external rails, expose hover details without selection and reset cleanly',async()=>{
  const h=setup({classId:'Paladin',learned:['paladin-shield']});try{
   await h.ready();assert.equal(h.$('#hero-buffs').hidden,true);assert.equal(h.$('#hero-debuffs').hidden,true);
-  await h.act('move',{x:8,y:7.5});await h.act('paladin-shield');h.$('.target-close').click();
+  await h.act('move',{x:8,y:7.5});await h.act('paladin-shield');
   assert.equal(h.$('#target-panel').hidden,true);assert.equal(h.$('#hero-buffs').hidden,false);
   const shield=h.$('#hero-buffs [data-effect="shield"]');assert.ok(shield.classList.contains('effect-positive'));assert.equal(shield.querySelector('.effect-turns').textContent,'2');
   shield.dispatchEvent(new h.window.MouseEvent('mouseover',{bubbles:true}));assert.equal(h.$('#effect-bubble').hidden,false);assert.match(h.$('#effect-bubble').textContent,/Khiên Ảo.*27 điểm/);

@@ -23,3 +23,5 @@ V0.13.1: khung điều khiển là dock mờ trong `#field`, căn giữa sát đ
 V0.13.2: `arena-status` dùng một cột: tên/avatar, Máu, Năng lượng, hàng Action/Bonus/di chuyển. Không tái sử dụng `player-summary`/`portrait` cũ; mỗi thanh là grid nhãn/thanh/số, các tài nguyên hành động wrap độc lập.
 
 V0.13.3: mọi ô kỹ năng dùng biểu tượng chi phí góc dưới trái; số lượng thuốc chuyển góc dưới phải. Ô kỹ năng mục tiêu có cooldown góc trên phải từ đồng hồ lượt/cooldown của chính đơn vị đó. Hai rail hiệu ứng nhân vật chính độc lập selection, buff trái/debuff phải ngoài dock, cùng renderer và hover/focus/click với chip mục tiêu. Màn hẹp chuyển hai rail lên ngoài cạnh trên, vẫn chia trái/phải. Không có hiệu ứng thì ẩn nhóm tương ứng.
+
+V0.14.2: nhân vật chính không mở bubble mục tiêu hoặc tooltip nhân vật trên chiến trường. Nút/hit-area tự thân bị vô hiệu hóa ngoài lúc đang chọn self/buff tự dùng được; khi chọn self, bật vòng chỉ báo và xác nhận tại nhân vật, không mở bảng mục tiêu. Kỹ năng chọn vùng vẫn chọn đất tại tọa độ đó mà không chọn nhân vật.

@@ -42,6 +42,6 @@ test('beneficial and harmful chips expose source, exact remaining duration and e
 });
 test('battlefield name labels have no background, border or box shadow while keeping one-click target selection',async()=>{
   const {dom,$,window,ready}=setup({classId:'Wizard',standalone:true});try{
-    await ready();for(const id of ['hero','guard']){const button=$(`[data-unit="${id}"]`);button.click();const style=window.getComputedStyle(button.querySelector('.unit-name'));assert.equal(style.backgroundColor,'rgba(0, 0, 0, 0)');assert.equal(style.borderTopWidth,'0px');assert.equal(style.boxShadow,'none');assert.equal(button.getAttribute('aria-pressed'),'true');const hitArea=window.getComputedStyle(button);assert.equal(hitArea.backgroundColor,'rgba(0, 0, 0, 0)');assert.equal(hitArea.borderTopColor,'rgba(0, 0, 0, 0)');assert.equal(hitArea.boxShadow,'none');}
+    await ready();for(const id of ['hero','guard']){const button=$(`[data-unit="${id}"]`);button.click();const style=window.getComputedStyle(button.querySelector('.unit-name'));assert.equal(style.backgroundColor,'rgba(0, 0, 0, 0)');assert.equal(style.borderTopWidth,'0px');assert.equal(style.boxShadow,'none');assert.equal(button.getAttribute('aria-pressed'),id==='hero'?'false':'true');assert.equal(button.disabled,id==='hero');const hitArea=window.getComputedStyle(button);assert.equal(hitArea.backgroundColor,'rgba(0, 0, 0, 0)');assert.equal(hitArea.borderTopColor,'rgba(0, 0, 0, 0)');assert.equal(hitArea.boxShadow,'none');}
   }finally{dom.window.close();}
 });

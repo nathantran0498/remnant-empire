@@ -285,3 +285,5 @@ body{padding-left:var(--nav-width)}
 .creator-wrap .creator-brand{margin:0 0 16px;line-height:0}
 .creator-brand .game-logo{width:min(360px,100%);height:auto}
 @media(max-width:720px){.creator-brand .game-logo{width:min(280px,100%)}.creator-wrap .creator-brand{margin-bottom:13px}.nav-wordmark .game-logo{max-width:58px}}
+
+#unit-buttons .unit-button.is-hero:disabled{pointer-events:none;cursor:default}

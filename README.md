@@ -1,6 +1,6 @@
 # Remnant of the Empire
 
-Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.14.1.
+Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.14.2.
 
 ## Chơi
 
@@ -16,7 +16,7 @@ Thanh trái cố định: **Nhân vật / Kỹ năng / Túi đồ / Cửa hàng*
 
 - Chọn Di chuyển rồi bấm điểm trống; bấm lại điểm đó để mở ✓ / ✕ tại điểm đến. Đường đi vòng vật cản và trừ đúng quãng đường. Không tốn Action.
 - Chọn kỹ năng, bấm mục tiêu rồi bấm lại để xác nhận ngay trên mục tiêu. Có thể chọn đối tượng trước khi chọn kỹ năng.
-- Kỹ năng tự dùng mở xác nhận trên nhân vật ngay khi chọn. Bấm bản thân chỉ xem thông tin, không mở danh sách kỹ năng.
+- Kỹ năng tự dùng mở xác nhận trên nhân vật ngay khi chọn. Nhân vật chính không mở bảng thông tin khi bấm; dùng thông tin ở dock dưới.
 - Vùng tròn, đường thẳng và hình nón có xem trước cùng phạm vi dùng để tính trúng. Dịch chuyển cần điểm hạ cánh trống; đẩy lùi dừng trước vật cản/đơn vị.
 - Tròn xanh là Action, thoi cam là Bonus Action. Kỹ năng chỉ dùng biểu tượng tài nguyên và giá Năng lượng.
 - Hover ô kỹ năng để đọc; lấy nét khung ô rồi Enter/Space để ghim thông tin. Tên hiệu ứng gạch chân mở bubble giải thích chung. Các tooltip, dropdown và thông báo dùng giao diện game.
@@ -93,3 +93,5 @@ V0.13.4: rê chuột, lấy nét hoặc chọn trang bị để xem trước ch�
 V0.14.0: Máu/Sức mạnh/Nội lực gốc Lv1 giảm khoảng30%, Chính xác giảm75%, giữ chỉ số tối thiểu1 và tăng trưởng cũ. Tốc độ cố định: Rogue8m; Fighter/Ranger/Warlock7m; Paladin/Wizard6m. Cập nhật sáu mô tả class và bỏ dòng phụ thống kê dưới lưới đăng ký. Phòng thủ mới dùng thuộc tính của đúng nguồn gây sát thương; cùng một phép tính cho damage và preview, cả DOT/phản đòn. Xem [bảng cân bằng](docs/CLASS_BALANCE.md). Thiết kế logo PNG nền trong suốt: [remnant-logo.png](dist/assets/remnant-logo.png).
 
 V0.14.1: dùng logo Remnant of the Empire / Đế Chế Hoang Tàn trên màn hình tạo nhân vật và nhận diện điều hướng. Logo tự co theo khung, giữ tỷ lệ; bản HTML offline nhúng ảnh một lần và dùng lại cho mọi vị trí.
+
+V0.14.2: không chọn nhân vật chính để xem bảng mục tiêu. Chỉ bật tương tác với bản thân khi đang chọn kỹ năng tự dùng/buff tự dùng được; mở xác nhận và vòng chỉ báo, không mở bảng thông tin. Chọn địch vẫn bình thường; hiệu ứng của bạn luôn ở hai rail ngoài dock.
