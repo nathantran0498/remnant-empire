@@ -19,3 +19,5 @@ V0.11.1: riêng chip hiệu ứng trong chiến đấu chỉ có tên và ô vu�
 V0.13: thanh sáu ô kỹ năng chỉ icon/phím, bốn ô thuốc nhỏ, cooldown hình tròn; khối mục tiêu cố định trong arena ẩn hoàn toàn khi bỏ chọn. Avatar/skill/shop dùng cùng tooltip game, các mô tả chiến đấu không có bậc kế tiếp.
 
 V0.13.1: khung điều khiển là dock mờ trong `#field`, căn giữa sát đáy. Dùng một grid riêng cho vật phẩm / chỉ số / kỹ năng, không kế thừa bố cục flex ngang cũ. Ô kỹ năng khoảng44px, vật phẩm32px; màn nhỏ nút kết thúc lượt chuyển xuống hàng riêng.
+
+V0.13.2: `arena-status` dùng một cột: tên/avatar, Máu, Năng lượng, hàng Action/Bonus/di chuyển. Không tái sử dụng `player-summary`/`portrait` cũ; mỗi thanh là grid nhãn/thanh/số, các tài nguyên hành động wrap độc lập.
