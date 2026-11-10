@@ -1,6 +1,6 @@
 # Remnant of the Empire
 
-Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.14.0.
+Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.14.1.
 
 ## Chơi
 
@@ -91,3 +91,5 @@ V0.13.3: biểu tượng Action/Bonus nằm góc dưới trái ô kỹ năng c�
 V0.13.4: rê chuột, lấy nét hoặc chọn trang bị để xem trước chênh lệch trên bảng chỉ số. Mũi tên xanh/đỏ và số nhỏ nằm trái giá trị hiện tại. So sánh tính lại tổng chỉ số khi thay đúng slot, bao gồm chỉ số gốc, bị động, các món khác và cộng dồn%; không thay nhân vật/save cho tới khi Trang bị. Chỉ hiện khác biệt sau làm tròn theo đúng định dạng bảng; tỷ lệ một chữ số thập phân.
 
 V0.14.0: Máu/Sức mạnh/Nội lực gốc Lv1 giảm khoảng30%, Chính xác giảm75%, giữ chỉ số tối thiểu1 và tăng trưởng cũ. Tốc độ cố định: Rogue8m; Fighter/Ranger/Warlock7m; Paladin/Wizard6m. Cập nhật sáu mô tả class và bỏ dòng phụ thống kê dưới lưới đăng ký. Phòng thủ mới dùng thuộc tính của đúng nguồn gây sát thương; cùng một phép tính cho damage và preview, cả DOT/phản đòn. Xem [bảng cân bằng](docs/CLASS_BALANCE.md). Thiết kế logo PNG nền trong suốt: [remnant-logo.png](dist/assets/remnant-logo.png).
+
+V0.14.1: dùng logo Remnant of the Empire / Đế Chế Hoang Tàn trên màn hình tạo nhân vật và nhận diện điều hướng. Logo tự co theo khung, giữ tỷ lệ; bản HTML offline nhúng ảnh một lần và dùng lại cho mọi vị trí.

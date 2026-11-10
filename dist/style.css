@@ -276,3 +276,12 @@ body{padding-left:var(--nav-width)}
 #character-stats .stat-increase{color:#8cdda2}
 #character-stats .stat-decrease{color:#ff9b99}
 #character-stats .stat-delta>span{font-size:11px;line-height:1}
+
+/* One consistent logo asset, preserving its proportions at every brand placement. */
+.game-logo{display:block;height:auto;object-fit:contain}
+.nav-wordmark{line-height:0}
+.nav-wordmark .game-logo{width:100%;max-width:190px;margin:0 auto}
+.topbar .brand .game-logo{width:104px;max-height:52px}
+.creator-wrap .creator-brand{margin:0 0 16px;line-height:0}
+.creator-brand .game-logo{width:min(360px,100%);height:auto}
+@media(max-width:720px){.creator-brand .game-logo{width:min(280px,100%)}.creator-wrap .creator-brand{margin-bottom:13px}.nav-wordmark .game-logo{max-width:58px}}
