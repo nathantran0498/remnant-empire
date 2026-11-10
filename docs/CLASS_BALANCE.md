@@ -1,6 +1,6 @@
-# Cân bằng và cây kỹ năng · v0.11.0
+# Cân bằng và cây kỹ năng · v0.14.0
 
-Bản này thay thế số liệu v0.10. Tên và cơ chế kỹ năng giữ theo tài liệu; chỉ số, sát thương, hồi Máu và Khiên được hiệu chỉnh theo yêu cầu mới.
+Bản này thay thế số liệu chỉ số gốc v0.11. Máu/Sức mạnh/Nội lực Lv1 giảm khoảng30%, Chính xác Lv1 giảm75% so với mốc cũ, làm tròn gần nhất và tối thiểu1. Tăng trưởng mỗi cấp giữ nguyên. Tên và cơ chế kỹ năng giữ theo tài liệu; chỉ số, sát thương, hồi Máu và Khiên được hiệu chỉnh theo yêu cầu mới.
 
 ## Cây kỹ năng
 
@@ -27,12 +27,12 @@ Hồi Phục Fighter: gốc12–18, +3 mỗi bậc và6% Máu tối đa của ng
 
 |Class|Máu|Sức mạnh|Nội lực|Giáp|Kháng phép|Chính xác|Né tránh|Năng lượng|Nội năng|Nhanh nhẹn|Tốc độ|Tỉ lệ chí mạng|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-|Fighter|118|25|1|16|11|90|12|7|2.2|10|5|8|
-|Paladin|138|17|10|20|18|84|8|8|2.3|8|4.5|5|
-|Rogue|94|24|1|8|8|94|24|8|2.4|15|6|15|
-|Ranger|104|22|1|10|10|98|18|8|2.5|12|5.5|10|
-|Warlock|114|14|20|12|15|88|14|10|3|10|5|5|
-|Wizard|88|1|25|6|13|92|12|11|3.2|11|5|5|
+|Fighter|83|18|1|16|11|23|12|7|2.2|10|7|8|
+|Paladin|97|12|7|20|18|21|8|8|2.3|8|6|5|
+|Rogue|66|17|1|8|8|24|24|8|2.4|15|8|15|
+|Ranger|73|15|1|10|10|25|18|8|2.5|12|7|10|
+|Warlock|80|10|14|12|15|22|14|10|3|10|7|5|
+|Wizard|62|1|18|6|13|23|12|11|3.2|11|6|5|
 
 Mức tăng mỗi cấp:
 
@@ -47,44 +47,50 @@ Mức tăng mỗi cấp:
 
 ## Mốc kiểm tra không trang bị, chưa học bị động
 
-Máu hiệu dụng Vật lý = Máu × hệ số Giáp. Đây là đối chiếu số liệu, không phải tỷ lệ thắng PvP hay mô phỏng đầy đủ di chuyển/AI. Cân bằng còn cần playtest theo đội hình và trang bị.
+Không còn một giá trị Máu hiệu dụng cố định chỉ dựa vào Giáp/Kháng phép: hiệu quả phòng thủ còn phụ thuộc Sức mạnh/Nội lực của người gây sát thương. Bảng dưới ghi chỉ số thật và sát thương đánh thường trước giảm trừ để đối chiếu; không phải mô phỏng tỷ lệ thắng.
 
-|Class|Cấp|Máu|Máu hiệu dụng VL|Máu hiệu dụng Phép|Đánh thường trung bình trước giảm trừ|Năng lượng|Hồi mỗi lượt|
+|Class|Cấp|Máu|Giáp|Kháng phép|Đánh thường trước giảm trừ|Năng lượng|Hồi mỗi lượt|
 |---|---:|---:|---:|---:|---:|---:|---:|
-|Fighter|1|118|136|130|25|7|2.2|
-|Paladin|1|138|165|162|19|8|2.3|
-|Rogue|1|94|101|101|22|8|2.4|
-|Ranger|1|104|114|114|19|8|2.5|
-|Warlock|1|114|127|131|17|10|3|
-|Wizard|1|88|93|99|19|11|3.2|
-|Fighter|15|265|368|338|64|9|2.76|
-|Paladin|15|313|458|443|46|10|3|
-|Rogue|15|213|259|259|58|10|2.96|
-|Ranger|15|230|288|288|49|10|3.2|
-|Warlock|15|254|327|345|45|13|3.98|
-|Wizard|15|200|234|268|50|15|4.32|
-|Fighter|30|422|691|615|106|11|3.36|
-|Paladin|30|500|875|836|75|13|3.75|
-|Rogue|30|340|465|465|97|13|3.56|
-|Ranger|30|365|517|517|82|13|3.95|
-|Warlock|30|404|593|640|75|17|5.03|
-|Wizard|30|320|413|500|84|19|5.52|
+|Fighter|1|83|16|11|16–19|7|2.2|
+|Paladin|1|97|20|18|12–14|8|2.3|
+|Rogue|1|66|8|8|14–17|8|2.4|
+|Ranger|1|73|10|10|12–14|8|2.5|
+|Warlock|1|80|12|15|11–13|10|3|
+|Wizard|1|62|6|13|12–15|11|3.2|
+|Fighter|15|230|39.1|27.8|51–62|9|2.76|
+|Paladin|15|272|46.6|41.8|37–44|10|3|
+|Rogue|15|185|22|22|46–57|10|2.96|
+|Ranger|15|199|25.4|25.4|40–47|10|3.2|
+|Warlock|15|220|28.8|36|36–43|13|3.98|
+|Wizard|15|174|17.2|34|41–49|15|4.32|
+|Fighter|30|387|63.85|45.8|89–109|11|3.36|
+|Paladin|30|459|75.1|67.3|63–76|13|3.75|
+|Rogue|30|312|37|37|81–100|13|3.56|
+|Ranger|30|334|41.9|41.9|70–83|13|3.95|
+|Warlock|30|370|46.8|58.5|64–76|17|5.03|
+|Wizard|30|294|29.2|56.5|71–86|19|5.52|
+
+## Công thức phòng thủ nội bộ
+
+Vật lý × Sức mạnh nguồn / (Sức mạnh nguồn + Giáp đích). Phép × Nội lực nguồn / (Nội lực nguồn + Kháng phép đích). Bỏ qua Giáp và các thay đổi chỉ số áp dụng trước khi tính hiệu quả. Sau đó áp dụng Giảm thương%; Chuẩn bỏ qua Giáp/Kháng phép. Chí mạng nhân sát thương, không nhân thuộc tính dùng trong mẫu số. Làm tròn xuống ở kết quả cuối, tối thiểu1 khi có sát thương. Ví dụ120 sát thương Vật lý, Sức mạnh100, Giáp50 cho80 trước Giảm thương%. Công thức này không xuất hiện trong giao diện người chơi.
+
+Đòn trực tiếp, bẫy, sát thương phụ, DOT, phản sát thương và preview đều truyền đúng người gây sát thương. DOT dùng chỉ số hiện tại của nguồn nếu nguồn còn trong trận; khi nguồn không còn trong danh sách, dùng bản ghi chỉ số lúc áp hiệu ứng. Phản sát thương lấy chỉ số của người phản đòn, không lấy chỉ số của đòn đánh ban đầu.
 
 ## Cây Fighter
 
 |Cấp|Cột|Kỹ năng|Yêu cầu|
 |---|---|---|---|
-|1|1|Đoạn Trảm|Không|
+|1|1|Đoạn Trảm|24–28|38–42|Vật lý|
 |1|2|Hồi Phục|Không|
 |5|1|Kim Giáp|Đoạn Trảm bậc1|
 |5|2|Cường Lực|Hồi Phục bậc1|
-|10|Giữa|Lạc Huyết Trảm|Không|
-|15|1|Bán Nguyệt Trảm|Kim Giáp bậc1|
+|10|Giữa|Lạc Huyết Trảm|55–62|73–80|Vật lý|
+|15|1|Bán Nguyệt Trảm|65–70|77–82|Vật lý|
 |15|2|Hiệu Triệu|Cường Lực bậc1|
 |20|Giữa|Bền Bỉ|Không|
-|25|1|Phá Giáp|Bán Nguyệt Trảm bậc1|
+|25|1|Phá Giáp|103–112|127–136|Vật lý|
 |25|2|Phản Đòn|Hiệu Triệu bậc1|
-|30|Giữa|Địa Chấn|Không|
+|30|Giữa|Địa Chấn|114–122|134–142|Vật lý|
 
 Sát thương trực tiếp ở cấp mở khóa, chưa có trang bị/bị động, trước giảm trừ/chí mạng:
 
@@ -100,17 +106,17 @@ Sát thương trực tiếp ở cấp mở khóa, chưa có trang bị/bị đ�
 
 |Cấp|Cột|Kỹ năng|Yêu cầu|
 |---|---|---|---|
-|1|1|Trừng Phạt|Không|
+|1|1|Trừng Phạt|16–20|28–32|Vật lý|
 |1|2|Khiên Thánh|Không|
-|5|1|Khiên Chấn|Trừng Phạt bậc1|
+|5|1|Khiên Chấn|16–21|28–33|Phép|
 |5|2|Chúc Phúc|Khiên Thánh bậc1|
-|10|Giữa|Thiên Phạt|Không|
-|15|1|Thiên Giáng|Khiên Chấn bậc1|
+|10|Giữa|Thiên Phạt|26–32|42–48|Phép|
+|15|1|Thiên Giáng|46–52|60–66|Vật lý|
 |15|2|Thiên Kháng|Chúc Phúc bậc1|
-|20|Giữa|Thần Phạt|Không|
+|20|Giữa|Thần Phạt|60–69|80–89|Vật lý|
 |25|1|Thần Phúc|Thiên Giáng bậc1|
 |25|2|Chúc Phúc Cường Hoá|Thiên Kháng bậc1|
-|30|Giữa|Chiến Thần Quang Phá|Không|
+|30|Giữa|Chiến Thần Quang Phá|43–51|59–67|Phép|
 
 Sát thương trực tiếp ở cấp mở khóa, chưa có trang bị/bị động, trước giảm trừ/chí mạng:
 
@@ -127,17 +133,17 @@ Sát thương trực tiếp ở cấp mở khóa, chưa có trang bị/bị đ�
 
 |Cấp|Cột|Kỹ năng|Yêu cầu|
 |---|---|---|---|
-|1|1|Phi Đao|Không|
+|1|1|Phi Đao|22–27|34–39|Vật lý|
 |1|2|Thoắt Ẩn Thoắt Hiện|Không|
-|5|1|Mũi Tên Đoạt Mệnh|Phi Đao bậc1|
+|5|1|Mũi Tên Đoạt Mệnh|37–44|53–60|Vật lý|
 |5|2|Lưỡi Dao Sắc Bén|Thoắt Ẩn Thoắt Hiện bậc1|
 |10|Giữa|Bước Chân Đạo Tặc|Không|
-|15|1|Đâm Lén|Mũi Tên Đoạt Mệnh bậc1|
+|15|1|Đâm Lén|68–76|88–96|Vật lý|
 |15|2|Dao Cường Hoá|Lưỡi Dao Sắc Bén bậc1|
-|20|Giữa|Ám Sát|Không|
+|20|Giữa|Ám Sát|92–104|120–132|Vật lý|
 |25|1|Đòn Thử Thách|Đâm Lén bậc1|
 |25|2|Biến Ảnh|Dao Cường Hoá bậc1|
-|30|Giữa|Phi Đao Tử Thần|Không|
+|30|Giữa|Phi Đao Tử Thần|107–115|123–131|Vật lý|
 
 Sát thương trực tiếp ở cấp mở khóa, chưa có trang bị/bị động, trước giảm trừ/chí mạng:
 
@@ -153,17 +159,17 @@ Sát thương trực tiếp ở cấp mở khóa, chưa có trang bị/bị đ�
 
 |Cấp|Cột|Kỹ năng|Yêu cầu|
 |---|---|---|---|
-|1|1|Xạ Kích|Không|
-|1|2|Bẫy Kẹp|Không|
+|1|1|Xạ Kích|19–24|31–36|Vật lý|
+|1|2|Bẫy Kẹp|19–24|31–36|Vật lý|
 |5|2|Lùi Chiến Thuật|Bẫy Kẹp bậc1|
 |5|1|Tâm Nhãn|Xạ Kích bậc1|
-|10|Giữa|Xuyên Giáp|Không|
-|15|2|Bẫy Gai|Lùi Chiến Thuật bậc1|
+|10|Giữa|Xuyên Giáp|51–59|71–79|Vật lý|
+|15|2|Bẫy Gai|58–65|74–81|Vật lý|
 |15|1|Mắt Ưng|Tâm Nhãn bậc1|
-|20|Giữa|Mưa Tên|Không|
+|20|Giữa|Mưa Tên|72–79|86–93|Vật lý|
 |25|2|Sinh Tồn Hoang Dã|Bẫy Gai bậc1|
-|25|1|Tiễn Phong|Mắt Ưng bậc1|
-|30|Giữa|Bão Tiễn|Không|
+|25|1|Tiễn Phong|91–100|113–122|Vật lý|
+|30|Giữa|Bão Tiễn|101–110|119–128|Vật lý|
 
 Sát thương trực tiếp ở cấp mở khóa, chưa có trang bị/bị động, trước giảm trừ/chí mạng:
 
@@ -181,17 +187,17 @@ Sát thương trực tiếp ở cấp mở khóa, chưa có trang bị/bị đ�
 
 |Cấp|Cột|Kỹ năng|Yêu cầu|
 |---|---|---|---|
-|1|1|Hút Sinh Lực|Không|
+|1|1|Hút Sinh Lực|19–24|31–36|Phép|
 |1|2|Huyết Giáp|Không|
-|5|1|Xiềng Huyết|Hút Sinh Lực bậc1|
+|5|1|Xiềng Huyết|26–33|42–49|Vật lý|
 |5|2|Huyết Ước|Huyết Giáp bậc1|
-|10|Giữa|Lời Nguyền Bệnh Tật|Không|
-|15|1|Thu Hoạch|Xiềng Huyết bậc1|
+|10|Giữa|Lời Nguyền Bệnh Tật|45–52|61–68|Phép|
+|15|1|Thu Hoạch|54–61|66–73|Phép|
 |15|2|Chuyển Hoá|Huyết Ước bậc1|
-|20|Giữa|Nhật Thực|Không|
+|20|Giữa|Nhật Thực|68–76|84–92|Phép|
 |25|1|Tinh Thông Hắc Thuật|Thu Hoạch bậc1|
-|25|2|Liềm Hư Không|Chuyển Hoá bậc1|
-|30|Giữa|Đại Nạn Huyết Nguyệt|Không|
+|25|2|Liềm Hư Không|70–80|94–104|Vật lý|
+|30|Giữa|Đại Nạn Huyết Nguyệt|94–104|114–124|Phép|
 
 Sát thương trực tiếp ở cấp mở khóa, chưa có trang bị/bị động, trước giảm trừ/chí mạng:
 
@@ -209,15 +215,15 @@ Sát thương trực tiếp ở cấp mở khóa, chưa có trang bị/bị đ�
 
 |Cấp|Cột|Kỹ năng|Yêu cầu|
 |---|---|---|---|
-|1|1|Hoả Chú|Không|
+|1|1|Hoả Chú|25–30|41–46|Phép|
 |1|2|Băng Giáp|Không|
-|5|1|Băng Chú|Hoả Chú bậc1|
+|5|1|Băng Chú|34–40|46–52|Phép|
 |5|2|Nội Hoả|Băng Giáp bậc1|
-|10|Giữa|Thiên Thạch|Không|
-|15|1|Điện Kích|Băng Chú bậc1|
+|10|Giữa|Thiên Thạch|56–65|76–85|Phép|
+|15|1|Điện Kích|75–86|99–110|Phép|
 |15|2|Hồ Nước Độc|Nội Hoả bậc1|
-|20|Giữa|Hoả Hoàn|Không|
-|25|1|Cuồng Phong|Điện Kích bậc1|
+|20|Giữa|Hoả Hoàn|87–97|107–117|Phép|
+|25|1|Cuồng Phong|103–114|127–138|Phép|
 |25|2|Thông Khí|Hồ Nước Độc bậc1|
 |30|Giữa|Thuật Pháp Tinh Thông|Không|
 

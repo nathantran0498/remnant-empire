@@ -30,7 +30,7 @@ test('beneficial and harmful chips expose source, exact remaining duration and e
   const fighter=setup({classId:'Fighter',learned:['fighter-wind']});
   try{
     await fighter.act('fighter-wind');fighter.$('[data-unit="hero"]').getAttribute('aria-pressed')==='true'||fighter.$('[data-unit="hero"]').click();const chip=fighter.$('[data-effect="regen"]');assert.ok(chip.classList.contains('effect-positive'));
-    chip.dispatchEvent(new fighter.window.MouseEvent('mouseover',{bubbles:true}));assert.equal(fighter.$('#effect-bubble').hidden,false);assert.match(fighter.$('#effect-bubble').textContent,/Hồi Máu/);assert.match(fighter.$('#effect-bubble').textContent,/3–5 Máu mỗi lượt/);assert.equal(chip.textContent,'Hồi Phục3');
+    chip.dispatchEvent(new fighter.window.MouseEvent('mouseover',{bubbles:true}));assert.equal(fighter.$('#effect-bubble').hidden,false);assert.match(fighter.$('#effect-bubble').textContent,/Hồi Máu/);assert.match(fighter.$('#effect-bubble').textContent,/2–4 Máu mỗi lượt/);assert.equal(chip.textContent,'Hồi Phục3');
     chip.dispatchEvent(new fighter.window.MouseEvent('mouseout',{bubbles:true,relatedTarget:fighter.$('#target-panel')}));assert.equal(fighter.$('#effect-bubble').hidden,true);
   }finally{fighter.dom.window.close();}
   const wizard=setup({classId:'Wizard'});

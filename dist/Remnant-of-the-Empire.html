@@ -289,9 +289,9 @@ body{padding-left:var(--nav-width)}
 <div class="nav-player"><span id="nav-avatar">♜</span><strong id="nav-name">Người lữ hành</strong><small id="nav-class">Chọn nhân vật để bắt đầu</small></div>
 <div class="nav-section-label">HÀNH TRÌNH CỦA BẠN</div>
 <nav class="nav-pages"><button data-view="character" class="nav-current"><span>♟</span>Nhân vật</button><button data-view="skills"><span>✦</span>Kỹ năng <b id="nav-points" hidden></b></button><button data-view="inventory"><span>▣</span>Túi đồ</button><button data-view="shop"><span>⚖</span>Cửa hàng</button></nav>
-<div class="nav-bottom"><button id="explore-button" class="explore-launch">⌖ <span>THÁM HIỂM</span> →</button><small>THẠCH LÂM · CHƯƠNG I</small><span class="nav-version">BẢN THỬ NGHIỆM · v0.13.4</span></div>
+<div class="nav-bottom"><button id="explore-button" class="explore-launch">⌖ <span>THÁM HIỂM</span> →</button><small>THẠCH LÂM · CHƯƠNG I</small><span class="nav-version">BẢN THỬ NGHIỆM · v0.14.0</span></div>
 </aside>
-<header class="topbar"><a class="brand" href="./" aria-label="Remnant of the Empire"><span class="brand-mark">♜</span><span>REMNANT<small>OF THE EMPIRE</small></span></a><nav><span class="nav-active" id="active-location">Nhân vật</span><button id="guide">Hướng dẫn <span>?</span></button></nav><div class="build"><i></i> BẢN THỬ NGHIỆM <span>v0.13.4</span></div></header>
+<header class="topbar"><a class="brand" href="./" aria-label="Remnant of the Empire"><span class="brand-mark">♜</span><span>REMNANT<small>OF THE EMPIRE</small></span></a><nav><span class="nav-active" id="active-location">Nhân vật</span><button id="guide">Hướng dẫn <span>?</span></button></nav><div class="build"><i></i> BẢN THỬ NGHIỆM <span>v0.14.0</span></div></header>
 <div id="battle-return-bar" class="battle-return-bar" hidden><span id="battle-return-status">Trận chiến đang diễn ra</span><button id="resume-battle">← Quay lại trận chiến</button></div>
 <section id="character-view" class="workspace-view" aria-label="Nhân vật" hidden>
 <div class="workspace-topline"><span class="eyebrow">HÀNH TRÌNH / NHÂN VẬT</span><button id="workspace-change-character">Đổi nhân vật ↗</button></div>
@@ -385,12 +385,12 @@ const EXTRA_STATS=[['damageReduction','Giảm thương','Nhận từ trang bị 
 const CREATION_STATS=['strength','innerPower','armor','magicResist','health','energy','speed','accuracy','evasion'];
 const CLASSES={};
 const data={
- Fighter:{icon:'⚔',color:'#b58b53',role:'Đấu sĩ cận chiến',summary:'Sát thương Vật lý, giáp chiến và phản công.',weakness:'Cần áp sát; tầm kỹ năng ngắn.',branches:['Kiếm thuật','Bảo hộ','Chiến trận'],base:[118,25,1,16,11,90,12,7,2.2,10,5,8],growth:[10.5,2.8,0,1.65,1.2,0.7,0.2,0.15,0.04,0.45]},
- Paladin:{icon:'♜',color:'#c4b779',role:'Hộ vệ và khống chế',summary:'Chống chịu, khiên và các kỹ năng Vật lý/Phép.',weakness:'Di chuyển chậm; quản lý năng lượng để khống chế.',branches:['Thánh chiến','Chúc phúc','Thần thuật'],base:[138,17,10,20,18,84,8,8,2.3,8,4.5,5],growth:[12.5,1.8,0.8,1.9,1.7,0.65,0.15,0.2,0.05,0.35]},
- Rogue:{icon:'◈',color:'#aa9bba',role:'Cơ động và kết liễu',summary:'Né tránh, di chuyển và đòn kết liễu Vật lý.',weakness:'Máu và phòng thủ thấp.',branches:['Ám khí','Ảnh thuật','Ám sát'],base:[94,24,1,8,8,94,24,8,2.4,15,6,15],growth:[8.5,2.7,0,1,1,0.85,0.35,0.18,0.04,0.6]},
- Ranger:{icon:'➶',color:'#91b278',role:'Thiện xạ và cạm bẫy',summary:'Bộ đề xuất: bắn Vật lý tầm xa, bẫy và kiểm soát cự ly.',weakness:'Cần giữ khoảng cách và đường nhìn.',branches:['Thiện xạ','Cạm bẫy','Sinh tồn'],proposed:true,base:[104,22,1,10,10,98,18,8,2.5,12,5.5,10],growth:[9,2.5,0,1.1,1.1,0.9,0.3,0.18,0.05,0.5]},
- Warlock:{icon:'☽',color:'#ac82a8',role:'Pháp sư duy trì giao tranh',summary:'Bộ đề xuất: kỹ năng Vật lý/Phép tầm gần–trung và hồi phục chủ động.',weakness:'Phải cân nhắc đổi Máu lấy tài nguyên.',branches:['Huyết ước','Nguyền rủa','Hư không'],proposed:true,base:[114,14,20,12,15,88,14,10,3,10,5,5],growth:[10,1.7,2.3,1.2,1.5,0.75,0.25,0.25,0.07,0.4]},
- Wizard:{icon:'✧',color:'#7da8bb',role:'Pháp sư tầm xa',summary:'Phép đơn mục tiêu, vùng ảnh hưởng và hiệu ứng nguyên tố.',weakness:'Ít Máu và Giáp; kỹ năng mạnh tốn nhiều năng lượng.',branches:['Nguyên tố','Bảo hộ','Thuật pháp'],base:[88,1,25,6,13,92,12,11,3.2,11,5,5],growth:[8,0,2.9,0.8,1.5,0.8,0.2,0.3,0.08,0.45]}
+ Fighter:{icon:'⚔',color:'#b58b53',role:'Đấu sĩ cận chiến',summary:'Đấu sĩ tay đôi, cân bằng giữa công - thủ',weakness:'Cần áp sát; tầm kỹ năng ngắn.',branches:['Kiếm thuật','Bảo hộ','Chiến trận'],base:[83,18,1,16,11,23,12,7,2.2,10,7,8],growth:[10.5,2.8,0,1.65,1.2,0.7,0.2,0.15,0.04,0.45]},
+ Paladin:{icon:'♜',color:'#c4b779',role:'Hộ vệ và khống chế',summary:'Đỡ đòn và gây hiệu ứng khống chế bất lợi',weakness:'Di chuyển chậm; quản lý năng lượng để khống chế.',branches:['Thánh chiến','Chúc phúc','Thần thuật'],base:[97,12,7,20,18,21,8,8,2.3,8,6,5],growth:[12.5,1.8,0.8,1.9,1.7,0.65,0.15,0.2,0.05,0.35]},
+ Rogue:{icon:'◈',color:'#aa9bba',role:'Cơ động và kết liễu',summary:'Sát thủ thầm lặng, kết liễu kẻ địch sơ hở',weakness:'Máu và phòng thủ thấp.',branches:['Ám khí','Ảnh thuật','Ám sát'],base:[66,17,1,8,8,24,24,8,2.4,15,8,15],growth:[8.5,2.7,0,1,1,0.85,0.35,0.18,0.04,0.6]},
+ Ranger:{icon:'➶',color:'#91b278',role:'Thiện xạ và cạm bẫy',summary:'Đối chiến tầm xa và cạm bẫy',weakness:'Cần giữ khoảng cách và đường nhìn.',branches:['Thiện xạ','Cạm bẫy','Sinh tồn'],proposed:true,base:[73,15,1,10,10,25,18,8,2.5,12,7,10],growth:[9,2.5,0,1.1,1.1,0.9,0.3,0.18,0.05,0.5]},
+ Warlock:{icon:'☽',color:'#ac82a8',role:'Pháp sư duy trì giao tranh',summary:'Khả năng duy trì giao tranh cao',weakness:'Phải cân nhắc đổi Máu lấy tài nguyên.',branches:['Huyết ước','Nguyền rủa','Hư không'],proposed:true,base:[80,10,14,12,15,22,14,10,3,10,7,5],growth:[10,1.7,2.3,1.2,1.5,0.75,0.25,0.25,0.07,0.4]},
+ Wizard:{icon:'✧',color:'#7da8bb',role:'Pháp sư tầm xa',summary:'Pháp sư tầm xa, sử dụng nguyên tố chiến đấu',weakness:'Ít Máu và Giáp; kỹ năng mạnh tốn nhiều năng lượng.',branches:['Nguyên tố','Bảo hộ','Thuật pháp'],base:[62,1,18,6,13,23,12,11,3.2,11,6,5],growth:[8,0,2.9,0.8,1.5,0.8,0.2,0.3,0.08,0.45]}
 };
 const keys=['health','strength','innerPower','armor','magicResist','accuracy','evasion','energy','internalEnergy','agility','speed','critChance'];
 const growthKeys=keys.slice(0,10);
@@ -416,15 +416,20 @@ function damageRange(skill,stats,target){const r={min:{physical:0,magic:0,true:0
 function attackMultiplier(source,skill,target){const single=!isArea(skill)&&skill.kind!=='trap';return (1-(source.statuses?.weakness?.power||0))*(1+(single?source.buffs?.nextStrike?.power||0:0))*(skill.bonusBelow&&target&&target.hp<target.maxhp*skill.bonusBelow.threshold?1+skill.bonusBelow.power:1);}
 function projectedDamageRange(skill,source,target){const range=damageRange(skill,source,target),mult=attackMultiplier(source,skill,target);for(const edge of ['min','max'])for(const type of Object.keys(DAMAGE_TYPES))range[edge][type]*=mult;return range;}
 function rawDamage(skill,s,target){const r=damageRange(skill,s,target);return Object.fromEntries(Object.keys(DAMAGE_TYPES).map(k=>[k,(r.min[k]+r.max[k])/2]));}
-function mitigate(parts,target,ignoreArmor=0){const armor=effectiveStat(target,'armor')*(1-ignoreArmor),mr=effectiveStat(target,'magicResist'),dr=1-effectiveStat(target,'damageReduction')/100,weak=1+(target.statuses?.weakness?.power||0);return ((parts.physical||0)*100/(100+armor)+(parts.magic||0)*100/(100+mr)+(parts.true||0))*dr*weak;}
-function finalDamageRange(r,target,ignore=0,crit=1){const calc=p=>{const scaled=Object.fromEntries(Object.keys(DAMAGE_TYPES).map(k=>[k,(p[k]||0)*crit]));return Object.values(scaled).some(x=>x>0)?Math.max(1,Math.floor(mitigate(scaled,target,ignore)+1e-9)):0;};return {min:calc(r.min),max:calc(r.max)};}
+function mitigate(parts,source,target,ignoreArmor=0){
+ const strength=effectiveStat(source,'strength'),power=effectiveStat(source,'innerPower');
+ const armor=effectiveStat(target,'armor')*(1-Math.max(0,Math.min(1,ignoreArmor))),mr=effectiveStat(target,'magicResist');
+ const dr=1-effectiveStat(target,'damageReduction')/100,weak=1+(target.statuses?.weakness?.power||0);
+ return ((parts.physical||0)*strength/(strength+armor)+(parts.magic||0)*power/(power+mr)+(parts.true||0))*dr*weak;
+}
+function finalDamageRange(r,source,target,ignore=0,crit=1){const calc=p=>{const scaled=Object.fromEntries(Object.keys(DAMAGE_TYPES).map(k=>[k,(p[k]||0)*crit]));return Object.values(scaled).some(x=>x>0)?Math.max(1,Math.floor(mitigate(scaled,source,target,ignore)+1e-9)):0;};return {min:calc(r.min),max:calc(r.max)};}
 function damageAppearance(type,critical=false){return {color:critical?'#ffab45':DAMAGE_TYPES[type]?.color||'#fff',weight:critical||type==='true'?800:500};}
 function rollInt(min,max,random=Math.random){min=Math.floor(min);max=Math.max(min,Math.floor(max));return min+Math.floor(Math.max(0,Math.min(.999999999999,random()))*(max-min+1));}
 function hitChance(a,b){const acc=effectiveStat(a,'accuracy'),eva=effectiveStat(b,'evasion');return acc/(acc+eva);}
 function statusSucceeds(status,random=Math.random){return !!status&&random()*100<Math.max(0,Math.min(100,status.chance??100));}
 function createCooldown(turn,turns){const duration=Math.max(0,Math.floor(turns||0));return {duration,readyTurn:turn+duration+(duration?1:0)};}
 function cooldownRemaining(c,turn){return c?Math.max(0,Math.min(c.duration,c.readyTurn-turn)):0;}
-function createTimedEffect(source,definition){return {...E.resolve(definition),sourceId:source.id,sourceName:source.name,createdSourceTurn:source.turnCount||0,lastSourceEndTurn:source.turnCount||0,lastSourceTick:source.turnCount||0};}
+function createTimedEffect(source,definition){return {...E.resolve(definition),sourceId:source.id,sourceName:source.name,sourceOffense:{strength:effectiveStat(source,'strength'),innerPower:effectiveStat(source,'innerPower')},createdSourceTurn:source.turnCount||0,lastSourceEndTurn:source.turnCount||0,lastSourceTick:source.turnCount||0};}
 function beginSourceTurn(source,actors,{tick=()=>{}}={}){source.turnCount=(source.turnCount||0)+1;for(const target of actors)for(const [key,e] of Object.entries(target.buffs||{}))if(e.sourceId===source.id&&e.tickOn==='sourceStart'&&e.lastSourceTick<source.turnCount&&target.hp>0){e.lastSourceTick=source.turnCount;tick(target,key,e,'buffs');}return source.turnCount;}
 function endSourceTurn(source,actors,{expire=()=>{}}={}){for(const target of actors)for(const group of ['statuses','buffs'])for(const [key,e] of Object.entries(target[group]||{})){if(e.sourceId!==source.id||e.createdSourceTurn>=source.turnCount||e.lastSourceEndTurn>=source.turnCount)continue;e.lastSourceEndTurn=source.turnCount;e.turns--;if(e.turns<=0){delete target[group][key];expire(target,key,e,group);}}}
 function turnOrder(actors){return actors.map((actor,index)=>({actor,index})).sort((a,b)=>effectiveStat(b.actor,'agility')-effectiveStat(a.actor,'agility')||a.index-b.index).map(x=>x.actor);}
@@ -674,7 +679,7 @@ function applyEffect(source,target,spec,ctx,{roll=true}={}){if(target.hp<=0)retu
  if(['slow','root','stun','freeze'].includes(e.type)){target.maxMove=R.effectiveStat(target,'speed');target.move=Math.max(0,target.maxMove-spentMove);}if(['stun','freeze'].includes(e.type)){target.action=false;target.bonus=false;}if(e.type==='paralysis')target.bonus=false;
  return true;
 }
-function tickEffect(unit,e,ctx){if(e.healthRatio||e.type==='divineDot'){const amount=e.healthRatio?unit.maxhp*e.healthRatio:e.dotAmount;const source=actors(ctx).find(a=>a.id===e.sourceId),part={[e.damageType]:amount*(1-(source?.statuses.weakness?.power||0))},total=R.finalDamageRange({min:part,max:part},unit).min;damage(unit,total,{type:e.damageType,source},ctx);log(ctx,`${unit.name} chịu ${total} sát thương ${e.name} ở đầu lượt.`);}}
+function tickEffect(unit,e,ctx){if(e.healthRatio||e.type==='divineDot'){const amount=e.healthRatio?unit.maxhp*e.healthRatio:e.dotAmount;const source=actors(ctx).find(a=>a.id===e.sourceId)||e.sourceOffense||{strength:1,innerPower:1},part={[e.damageType]:amount*(1-(source.statuses?.weakness?.power||0))},total=R.finalDamageRange({min:part,max:part},source,unit).min;damage(unit,total,{type:e.damageType,source},ctx);log(ctx,`${unit.name} chịu ${total} sát thương ${e.name} ở đầu lượt.`);}}
 function startTurn(actor,ctx){
  for(const e of Object.values(actor.statuses))if(e.tickOn==='targetStart'&&actor.hp>0)tickEffect(actor,e,ctx);
  R.beginSourceTurn(actor,actors(ctx),{tick(unit,key,e){if(key==='regen'){const amount=R.rollInt(e.healing.min,e.healing.max,rand(ctx));heal(unit,amount,ctx);}}});
@@ -687,9 +692,9 @@ function addMirage(actor){if(actor.buffs.mirage)actor.buffs.mirage.stacks++;}
 function afterReceived(source,target,actualByType,ctx,reaction){
  if(target.passives.endurance&&target.hp>0&&R.cooldownRemaining(target.passiveCooldowns.endurance,target.turnCount)===0){if(target.buffs.endurance)target.buffs.endurance.stacks++;else applyEffect(target,target,{type:'endurance',turns:2,power:target.passives.endurance,stacks:1},ctx);}
  if(reaction)return;
- if(source.hp>0&&target.buffs.iceArmor){const part={magic:R.effectiveStat(target,'innerPower')*target.buffs.iceArmor.scale},n=R.finalDamageRange({min:part,max:part},source).min;damage(source,n,{source:target,type:'magic'},ctx);}
+ if(source.hp>0&&target.buffs.iceArmor){const part={magic:R.effectiveStat(target,'innerPower')*target.buffs.iceArmor.scale},n=R.finalDamageRange({min:part,max:part},target,source).min;damage(source,n,{source:target,type:'magic'},ctx);}
  const actual=Object.values(actualByType).reduce((a,b)=>a+b,0);
- for(const item of target.equipmentItems)if(source.hp>0&&actual>0&&item.special?.effect==='reflect'&&rand(ctx)()*100<item.special.chance){for(const [type,value] of Object.entries(actualByType))if(value>0){const part={[type]:value*.15},n=R.finalDamageRange({min:part,max:part},source).min;damage(source,n,{source:target,type},ctx);}}
+ for(const item of target.equipmentItems)if(source.hp>0&&actual>0&&item.special?.effect==='reflect'&&rand(ctx)()*100<item.special.chance){for(const [type,value] of Object.entries(actualByType))if(value>0){const part={[type]:value*.15},n=R.finalDamageRange({min:part,max:part},target,source).min;damage(source,n,{source:target,type},ctx);}}
  const counter=target.buffs.counter;if(source.hp>0&&target.hp>0&&counter&&Math.hypot(source.x-target.x,source.y-target.y)<=1.5&&rand(ctx)()*100<counter.chance){emit(ctx,'counter',{source:target,target:source});attack(target,source,target.basic,ctx,{reaction:true});}
 }
 function gearHit(source,target,actual,ctx){if(actual>0&&source.hp>0)heal(source,actual*(source.omniVamp||0)/100,ctx);
@@ -701,12 +706,12 @@ function attack(source,target,skill,ctx,{reaction=false}={}){
  if(rand(ctx)()>=R.hitChance(source,target)){addMirage(target);emit(ctx,'miss',{target});log(ctx,`${target.name} né được ${skill.name||'đòn đánh'}.`);return {hit:false,damage:0,hpDamage:0};}
  const critical=single&&rand(ctx)()*100<R.effectiveStat(source,'critChance');
  const range=R.damageRange(skill,source,target);for(const edge of ['min','max'])for(const type of Object.keys(R.DAMAGE_TYPES))range[edge][type]*=mult;
- const resolved=R.finalDamageRange(range,target,skill.ignoreArmor||0,critical?R.effectiveStat(source,'critDamage')/100:1),n=R.rollInt(resolved.min,resolved.max,rand(ctx)),type=R.damageTypeOf(skill),actualByType={physical:0,magic:0,true:0};
+ const resolved=R.finalDamageRange(range,source,target,skill.ignoreArmor||0,critical?R.effectiveStat(source,'critDamage')/100:1),n=R.rollInt(resolved.min,resolved.max,rand(ctx)),type=R.damageTypeOf(skill),actualByType={physical:0,magic:0,true:0};
  let total=n,actual=damage(target,n,{source,type,critical},ctx);actualByType[type]+=actual;
- if(skill.secondary&&target.hp>0){const p={min:{[skill.secondary.type]:R.coefficient(skill.secondary.min,source)*mult},max:{[skill.secondary.type]:R.coefficient(skill.secondary.max,source)*mult}},r=R.finalDamageRange(p,target,0,critical?R.effectiveStat(source,'critDamage')/100:1),m=R.rollInt(r.min,r.max,rand(ctx)),a=damage(target,m,{source,type:skill.secondary.type,critical},ctx);total+=m;actual+=a;actualByType[skill.secondary.type]+=a;}
+ if(skill.secondary&&target.hp>0){const p={min:{[skill.secondary.type]:R.coefficient(skill.secondary.min,source)*mult},max:{[skill.secondary.type]:R.coefficient(skill.secondary.max,source)*mult}},r=R.finalDamageRange(p,source,target,0,critical?R.effectiveStat(source,'critDamage')/100:1),m=R.rollInt(r.min,r.max,rand(ctx)),a=damage(target,m,{source,type:skill.secondary.type,critical},ctx);total+=m;actual+=a;actualByType[skill.secondary.type]+=a;}
  if(actual>0&&skill.executeThreshold&&target.hp>0&&target.hp<source.maxhp*skill.executeThreshold&&!['boss','miniboss'].includes(target.rank)){const m=target.hp,a=damage(target,m,{source,type:'true'},ctx);total+=m;actual+=a;actualByType.true+=a;log(ctx,`${source.name} kết liễu ${target.name}.`);}
- if(target.hp>0&&source.passives.trueOnHit){const part={true:R.effectiveStat(source,'strength')*source.passives.trueOnHit*mult},m=R.finalDamageRange({min:part,max:part},target).min,a=damage(target,m,{source,type:'true'},ctx);total+=m;actual+=a;actualByType.true+=a;}
- if(target.hp>0&&single&&source.buffs.divineBlessing){const part={magic:source.buffs.divineBlessing.amount*mult},m=R.finalDamageRange({min:part,max:part},target).min,a=damage(target,m,{source,type:'magic'},ctx);total+=m;actual+=a;actualByType.magic+=a;}
+ if(target.hp>0&&source.passives.trueOnHit){const part={true:R.effectiveStat(source,'strength')*source.passives.trueOnHit*mult},m=R.finalDamageRange({min:part,max:part},source,target).min,a=damage(target,m,{source,type:'true'},ctx);total+=m;actual+=a;actualByType.true+=a;}
+ if(target.hp>0&&single&&source.buffs.divineBlessing){const part={magic:source.buffs.divineBlessing.amount*mult},m=R.finalDamageRange({min:part,max:part},source,target).min,a=damage(target,m,{source,type:'magic'},ctx);total+=m;actual+=a;actualByType.magic+=a;}
  addMirage(source);if(skill.status)applyEffect(source,target,skill.status,ctx);if(skill.trapStatus)applyEffect(source,target,skill.trapStatus,ctx);
  if(source.buffs.enchant&&target.hp>0)applyEffect(source,target,{type:'weakness',turns:source.buffs.enchant.debuffTurns||2,chance:source.buffs.enchant.procChance||45,power:.15},ctx);
  gearHit(source,target,actual,ctx);afterReceived(source,target,actualByType,ctx,reaction);
@@ -724,9 +729,9 @@ function resolveCast(source,skill,targets,ctx,recipient=source){const results=[]
  if(source.hp>0){utility(source,skill,recipient,ctx);const actual=results.reduce((n,r)=>n+r.hpDamage,0);if(skill.drain)heal(source,Math.min(source.maxhp*(skill.drainCap||1),actual*skill.drain),ctx);if(skill.shieldPerHit){const hits=results.filter(r=>r.hit).length;if(hits)shield(source,source,source.maxhp*skill.shieldPerHit*hits,2,ctx);}}
  return {results,hits:results.filter(r=>r.hit).length,damage:results.reduce((n,r)=>n+r.damage,0),hpDamage:results.reduce((n,r)=>n+r.hpDamage,0),criticals:results.filter(r=>r.critical).length};
 }
-function previewAttack(source,target,skill){const range=R.projectedDamageRange(skill,source,target),primary=R.finalDamageRange(range,target,skill.ignoreArmor||0),mult=R.attackMultiplier(source,skill,target);const result={...primary};
- if(skill.secondary){const r={min:{[skill.secondary.type]:R.coefficient(skill.secondary.min,source)*mult},max:{[skill.secondary.type]:R.coefficient(skill.secondary.max,source)*mult}},extra=R.finalDamageRange(r,target);result.min+=extra.min;result.max+=extra.max;}
- const single=!R.isArea(skill)&&skill.kind!=='trap';for(const [type,raw] of [['true',R.effectiveStat(source,'strength')*(source.passives?.trueOnHit||source.passiveFlags?.trueOnHit||0)],['magic',single?source.buffs?.divineBlessing?.amount||0:0]])if(raw){const p={[type]:raw*mult},amount=R.finalDamageRange({min:p,max:p},target).min;result.min+=amount;result.max+=amount;}
+function previewAttack(source,target,skill){const range=R.projectedDamageRange(skill,source,target),primary=R.finalDamageRange(range,source,target,skill.ignoreArmor||0),mult=R.attackMultiplier(source,skill,target);const result={...primary};
+ if(skill.secondary){const r={min:{[skill.secondary.type]:R.coefficient(skill.secondary.min,source)*mult},max:{[skill.secondary.type]:R.coefficient(skill.secondary.max,source)*mult}},extra=R.finalDamageRange(r,source,target);result.min+=extra.min;result.max+=extra.max;}
+ const single=!R.isArea(skill)&&skill.kind!=='trap';for(const [type,raw] of [['true',R.effectiveStat(source,'strength')*(source.passives?.trueOnHit||source.passiveFlags?.trueOnHit||0)],['magic',single?source.buffs?.divineBlessing?.amount||0:0]])if(raw){const p={[type]:raw*mult},amount=R.finalDamageRange({min:p,max:p},source,target).min;result.min+=amount;result.max+=amount;}
  return result;
 }
 function skillCost(actor,skill){return (skill.cost||0)+(actor.buffs.arcaneMastery&&skill.activation==='active'?actor.buffs.arcaneMastery.extraCost||1:0);}
@@ -1152,7 +1157,7 @@ function saveProfile(){try{localStorage.setItem('remnant-character-v4',JSON.stri
 function pretty(value){return Number(value.toFixed(2)).toString();}
 function statMarkup(stats,cls,compact=false){
   const visible=compact?R.CREATION_STATS.map(key=>STAT_SCHEMA.find(([id])=>id===key)):STAT_SCHEMA;
-  return `<div class="class-stat-grid ${compact?'compact-stats':'full-stats'}">${visible.map(([key,label,help])=>`<div data-tooltip="${help}" data-tooltip-heading="${label}" tabindex="0" data-tooltip-static><small>${label}</small><b>${P.formatStat(key,stats[key])}</b><span>${cls.growth[key]?`+${cls.growth[key]} / cấp`:key==='speed'?'Cố định theo class':key==='critDamage'?'Tổng khi chí mạng':key==='accuracy'||key==='evasion'?'Điểm đối kháng':'Chỉ số cơ bản'}</span></div>`).join('')}</div><div class="stat-foot">Năng lượng ${stats.energy} · Nội năng ${stats.internalEnergy} / lượt · Nhanh nhẹn ${stats.agility} · Tầm đánh ${stats.range} m<br>Chính xác / Né tránh là điểm; sát thương chí mạng là tổng ${stats.critDamage}%.</div>`;
+  return `<div class="class-stat-grid ${compact?'compact-stats':'full-stats'}">${visible.map(([key,label,help])=>`<div data-tooltip="${help}" data-tooltip-heading="${label}" tabindex="0" data-tooltip-static><small>${label}</small><b>${P.formatStat(key,stats[key])}</b><span>${cls.growth[key]?`+${cls.growth[key]} / cấp`:key==='speed'?'Cố định theo class':key==='critDamage'?'Tổng khi chí mạng':key==='accuracy'||key==='evasion'?'Điểm đối kháng':'Chỉ số cơ bản'}</span></div>`).join('')}</div>`;
 }
 function renderClassCards(){
   globalThis.RemnantUI.syncSelect('character-level');

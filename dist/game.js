@@ -36,7 +36,7 @@ function saveProfile(){try{localStorage.setItem('remnant-character-v4',JSON.stri
 function pretty(value){return Number(value.toFixed(2)).toString();}
 function statMarkup(stats,cls,compact=false){
   const visible=compact?R.CREATION_STATS.map(key=>STAT_SCHEMA.find(([id])=>id===key)):STAT_SCHEMA;
-  return `<div class="class-stat-grid ${compact?'compact-stats':'full-stats'}">${visible.map(([key,label,help])=>`<div data-tooltip="${help}" data-tooltip-heading="${label}" tabindex="0" data-tooltip-static><small>${label}</small><b>${P.formatStat(key,stats[key])}</b><span>${cls.growth[key]?`+${cls.growth[key]} / cấp`:key==='speed'?'Cố định theo class':key==='critDamage'?'Tổng khi chí mạng':key==='accuracy'||key==='evasion'?'Điểm đối kháng':'Chỉ số cơ bản'}</span></div>`).join('')}</div><div class="stat-foot">Năng lượng ${stats.energy} · Nội năng ${stats.internalEnergy} / lượt · Nhanh nhẹn ${stats.agility} · Tầm đánh ${stats.range} m<br>Chính xác / Né tránh là điểm; sát thương chí mạng là tổng ${stats.critDamage}%.</div>`;
+  return `<div class="class-stat-grid ${compact?'compact-stats':'full-stats'}">${visible.map(([key,label,help])=>`<div data-tooltip="${help}" data-tooltip-heading="${label}" tabindex="0" data-tooltip-static><small>${label}</small><b>${P.formatStat(key,stats[key])}</b><span>${cls.growth[key]?`+${cls.growth[key]} / cấp`:key==='speed'?'Cố định theo class':key==='critDamage'?'Tổng khi chí mạng':key==='accuracy'||key==='evasion'?'Điểm đối kháng':'Chỉ số cơ bản'}</span></div>`).join('')}</div>`;
 }
 function renderClassCards(){
   globalThis.RemnantUI.syncSelect('character-level');

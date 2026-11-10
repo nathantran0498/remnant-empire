@@ -8,8 +8,8 @@ test('six classes have 13 core stats, nine creation stats, fixed speed and modes
  assert.equal(R.clampLevel(100),30);assert.equal(R.xpRequired(30),0);
 });
 test('typed mitigation and total 125% crit have one final floor and no armor reduction on true damage',()=>{
- assert.equal(R.mitigate({physical:100},{armor:100}),50);assert.equal(R.mitigate({magic:100},{magicResist:100,damageReduction:20}),40);assert.equal(R.mitigate({true:100},{armor:10000,magicResist:10000,damageReduction:20}),80);
- const exact=n=>({min:{physical:n},max:{physical:n}});assert.equal(R.finalDamageRange(exact(100),{},0,1.25).min,125);assert.equal(R.finalDamageRange(exact(10.99),{},0,1.25).min,13);assert.equal(R.finalDamageRange(exact(.1),{armor:10000}).min,1);
+ assert.equal(R.mitigate({physical:100},{strength:100},{armor:100}),50);assert.equal(R.mitigate({magic:100},{innerPower:100},{magicResist:100,damageReduction:20}),40);assert.equal(R.mitigate({true:100},{strength:1,innerPower:1},{armor:10000,magicResist:10000,damageReduction:20}),80);
+ const exact=n=>({min:{physical:n},max:{physical:n}});assert.equal(R.finalDamageRange(exact(100),{strength:100},{},0,1.25).min,125);assert.equal(R.finalDamageRange(exact(10.99),{strength:100},{},0,1.25).min,13);assert.equal(R.finalDamageRange(exact(.1),{strength:1},{armor:10000}).min,1);
  for(const x of [0,.5,.999999]){const n=R.rollInt(1.2,4.9,()=>x);assert.ok(Number.isInteger(n)&&n>=1&&n<=4);}
 });
 test('direct skills add Strength or Inner Power once; explicit basic/secondary scaling remains separate',()=>{
@@ -19,7 +19,7 @@ test('direct skills add Strength or Inner Power once; explicit basic/secondary s
  for(const id of ['Paladin','Warlock'])assert.deepEqual(new Set(R.CLASSES[id].skills.map(R.damageTypeOf).filter(Boolean)),new Set(['physical','magic']));
 });
 test('every damaging skill resolves ordered positive integer damage through all five ranks',()=>{
- for(const id of Object.keys(R.CLASSES)){const p=P.normalizeProgress({version:10,classId:id,level:30}),s=P.characterStats(p);for(const node of P.nodesFor(id))for(let rank=1;rank<=5;rank++){const skill=P.abilityFor(p,node.id,rank);if(!R.damageTypeOf(skill))continue;const range=R.finalDamageRange(R.damageRange(skill,s,{maxhp:1000}),{armor:30,magicResist:20,damageReduction:10});assert.ok(range.min>0&&range.max>=range.min,`${node.id} ${rank}`);assert.ok(Number.isInteger(range.min));}}
+ for(const id of Object.keys(R.CLASSES)){const p=P.normalizeProgress({version:10,classId:id,level:30}),s=P.characterStats(p);for(const node of P.nodesFor(id))for(let rank=1;rank<=5;rank++){const skill=P.abilityFor(p,node.id,rank);if(!R.damageTypeOf(skill))continue;const range=R.finalDamageRange(R.damageRange(skill,s,{maxhp:1000}),s,{armor:30,magicResist:20,damageReduction:10});assert.ok(range.min>0&&range.max>=range.min,`${node.id} ${rank}`);assert.ok(Number.isInteger(range.min));}}
 });
 test('accuracy is ACC/(ACC+EVA), with independent status probabilities',()=>{
  assert.equal(R.hitChance({accuracy:30},{evasion:70}),.3);assert.equal(R.hitChance({accuracy:100},{evasion:0}),1);assert.equal(R.statusSucceeds({chance:25},()=>.249),true);assert.equal(R.statusSucceeds({chance:25},()=>.25),false);
