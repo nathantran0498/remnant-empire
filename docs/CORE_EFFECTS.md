@@ -26,7 +26,7 @@ Thời lượng trừ ở cuối lượt nguồn kế tiếp, không trừ cuố
 |divineDot|Thiên Phạt|Đầu lượt nạn nhân nhận 10 sát thương Phép, chịu Kháng phép và Giảm thương.|
 |knockback|Đẩy Lùi|Đẩy mục tiêu ra xa 1.5 m; dừng trước vật cản hoặc đơn vị khác.|
 |regen|Hồi Phục|Hồi 3–5 Máu ở đầu lượt của người thi triển.|
-|shield|Khiên Ảo|Hấp thụ 30 sát thương trước khi mất Máu.|
+|shield|Khiên Ảo|Nhận một lớp máu ảo giúp chống đỡ một lượng sát thương nhất định trước khi mất Máu.|
 |armorWard|Kim Giáp|Tăng 15% Giáp và Kháng phép.|
 |endurance|Bền Bỉ|Mỗi lớp tăng 5% Giáp và Kháng phép; hiện có 1 lớp. Thời lượng không làm mới khi cộng lớp; sau khi hết phải chờ 2 lượt trước khi tích lũy lại.|
 |counter|Phản Đòn|35% xác suất phản công bằng một đòn đánh thường khi bị đánh trúng bởi kẻ địch trong 1,5 m. Không tạo chuỗi phản công.|

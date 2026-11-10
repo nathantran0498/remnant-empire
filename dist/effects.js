@@ -28,7 +28,7 @@ function describe(spec){const e=resolve(spec),n=number;switch(e.type){
  case 'divineDot':return `Đầu lượt nạn nhân nhận ${Math.max(1,Math.floor(e.dotAmount||0))} sát thương Phép, chịu Kháng phép và Giảm thương.`;
  case 'knockback':return `Đẩy mục tiêu ra xa ${n(e.distance)} m; dừng trước vật cản hoặc đơn vị khác.`;
  case 'regen':return `Hồi ${e.healing?.min||0}–${e.healing?.max||0} Máu ở đầu lượt của người thi triển.`;
- case 'shield':return `Hấp thụ ${Math.floor(e.amount||0)} sát thương trước khi mất Máu.`;
+ case 'shield':return 'Nhận một lớp máu ảo giúp chống đỡ một lượng sát thương nhất định trước khi mất Máu.';
  case 'armorWard':return `Tăng ${pct(e.power)} Giáp và Kháng phép.`;
  case 'endurance':return `Mỗi lớp tăng ${pct(e.power)} Giáp và Kháng phép; hiện có ${e.stacks||1} lớp. Thời lượng không làm mới khi cộng lớp; sau khi hết phải chờ 2 lượt trước khi tích lũy lại.`;
  case 'counter':return `${n(e.chance)}% xác suất phản công bằng một đòn đánh thường khi bị đánh trúng bởi kẻ địch trong 1,5 m. Không tạo chuỗi phản công.`;
