@@ -169,6 +169,80 @@ body{padding-left:var(--nav-width)}
 .game-tooltip:has(.effect-reference){pointer-events:auto}.target-skill:focus-visible,.shop-avatar:focus-visible{outline:2px solid #e6c681;outline-offset:3px}
 
 .result-overlay{z-index:80}.action-popover{z-index:90}
+
+/* Arena dock: one compact stack inside the map, including landscape layouts. */
+#field .command-panel{
+  position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:30;
+  display:grid;grid-template-columns:minmax(0,1fr);gap:8px;
+  width:min(424px,calc(100% - 24px));max-width:none;min-width:0;
+  margin:0;padding:12px;order:initial;flex:none;
+  background:linear-gradient(145deg,#263d2bd6,#11271bbf);
+  border:1px solid #d9cb9566;border-radius:12px;
+  box-shadow:0 8px 28px #06150cc4,inset 0 1px #f4e7bd1c;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+#field .command-panel .skill{background:#e9dfc7;color:#243124;border-color:#b8a781;opacity:1}
+#field .command-panel .skill:hover:not(:disabled){background:#fff2cd;border-color:#c59c42}
+#field .command-panel .skill.selected{background:#f5dda0;border-color:#b78b35}
+#field .command-panel .skill:disabled{background:#c7cdbd;color:#4b5744;border-color:#96a087;opacity:1}
+#field .command-panel .skill .skill-icon{color:#594a2b}
+#field #hero-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#field .battle-items{display:grid;grid-template-columns:repeat(4,32px);justify-content:center;gap:7px;margin:0;min-width:0}
+#field .battle-items .skill-slot{width:32px;min-width:0}
+#field .battle-items .skill,#field .battle-item-empty{width:32px;height:32px;min-height:0;margin:0;padding:0;border-radius:5px}
+#field .battle-items .skill-icon{font-size:18px;height:auto;line-height:1;margin:0}
+#field .battle-items .key,#field .battle-item-empty small{font-size:8px;left:3px;top:2px}
+#field .battle-items .item-count{left:3px;bottom:2px;font-size:9px;line-height:1}
+#field .battle-items .skill-resource{right:3px;bottom:3px;top:auto}
+#field .battle-items .resource-icon{width:6px;height:6px}
+#field .battle-item-empty{font-size:19px}
+#field .player-summary{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:9px;width:auto;min-width:0;flex:none;margin:0;padding:0;border:0}
+#field .portrait{width:30px;height:35px;min-width:0;border-radius:5px}
+#field .portrait #portrait-icon{font-size:23px}
+#field .portrait #hero-level-badge{font-size:8px;padding:0 3px;bottom:-3px;right:-3px}
+#field .player-identity{width:auto;min-width:0}
+#field .player-identity>strong{font-size:10px;margin:0 0 4px;line-height:1.2}
+#field #hero-name{font-size:10px}
+#field #hero-class-label{display:none}
+#field .resource-line{gap:5px;margin-top:4px}
+#field .resource-line>b{min-width:48px;font-size:8px;white-space:nowrap}
+#field .resource-label{width:15px;font-size:8px}
+#field .resource-line .meter{min-width:0;height:5px}
+#field .action-resources{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;width:auto;margin:0;font-size:8px;line-height:1.2}
+#field .action-resources>span{gap:5px;white-space:nowrap}
+#field .action-resources .resource-icon{width:8px;height:8px}
+#field .action-resources b{font-size:10px}
+#field .command-bottom{display:grid;grid-template-columns:minmax(0,1fr) 88px;align-items:center;gap:12px;min-width:0;width:100%;flex:none}
+#field #skills{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;justify-content:center;width:100%;min-width:0;flex:none}
+#field #skills .skill-slot{display:block;min-width:0;width:100%}
+#field #skills .skill{display:grid;place-items:center;width:100%;height:auto;aspect-ratio:1;min-height:0;margin:0;padding:0;border-radius:5px}
+#field #skills .skill-icon{height:auto;font-size:23px;line-height:1;margin:0}
+#field #skills .key{left:3px;top:2px;font-size:8px}
+#field #skills .skill-resource{right:4px;bottom:4px;top:auto;line-height:0}
+#field #skills .resource-icon{width:7px;height:7px}
+#field .cooldown-badge{width:20px;height:20px;top:-5px;right:-5px;border-width:1px;font-size:10px}
+#field #end-turn{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;width:88px;min-width:0;height:42px;min-height:0;margin:0;padding:4px;border-radius:5px}
+#field #end-turn>span{font-size:9px;white-space:nowrap}
+#field #end-turn small{font-size:8px;margin:0}
+#field #end-turn small b{font-size:11px;margin-left:4px}
+#field .map-label{top:17px;bottom:auto}
+#field .arena-target{max-height:calc(100% - 200px)}
+@media(max-width:600px){
+  #field .command-panel{width:min(350px,calc(100% - 16px));bottom:8px;padding:9px;gap:7px}
+  #field .command-bottom{grid-template-columns:minmax(0,1fr);gap:7px}
+  #field #skills{gap:7px;max-width:290px;justify-self:center}
+  #field #skills .skill-icon{font-size:21px}
+  #field #end-turn{width:100%;height:27px;flex-direction:row;gap:12px}
+  #field .player-summary{grid-template-columns:minmax(0,1fr) auto;gap:7px}
+  #field .player-summary>.portrait{display:none}
+  #field .arena-target{max-height:calc(100% - 218px)}
+}
+@media(max-width:380px){
+  #field .command-panel{padding:8px;gap:6px}
+  #field #skills{gap:6px}
+  #field #skills .skill-icon{font-size:19px}
+  #field .action-resources{font-size:7px}
+}
 </style>
 </head>
 <body>
@@ -177,9 +251,9 @@ body{padding-left:var(--nav-width)}
 <div class="nav-player"><span id="nav-avatar">♜</span><strong id="nav-name">Người lữ hành</strong><small id="nav-class">Chọn nhân vật để bắt đầu</small></div>
 <div class="nav-section-label">HÀNH TRÌNH CỦA BẠN</div>
 <nav class="nav-pages"><button data-view="character" class="nav-current"><span>♟</span>Nhân vật</button><button data-view="skills"><span>✦</span>Kỹ năng <b id="nav-points" hidden></b></button><button data-view="inventory"><span>▣</span>Túi đồ</button><button data-view="shop"><span>⚖</span>Cửa hàng</button></nav>
-<div class="nav-bottom"><button id="explore-button" class="explore-launch">⌖ <span>THÁM HIỂM</span> →</button><small>THẠCH LÂM · CHƯƠNG I</small><span class="nav-version">BẢN THỬ NGHIỆM · v0.13.0</span></div>
+<div class="nav-bottom"><button id="explore-button" class="explore-launch">⌖ <span>THÁM HIỂM</span> →</button><small>THẠCH LÂM · CHƯƠNG I</small><span class="nav-version">BẢN THỬ NGHIỆM · v0.13.1</span></div>
 </aside>
-<header class="topbar"><a class="brand" href="./" aria-label="Remnant of the Empire"><span class="brand-mark">♜</span><span>REMNANT<small>OF THE EMPIRE</small></span></a><nav><span class="nav-active" id="active-location">Nhân vật</span><button id="guide">Hướng dẫn <span>?</span></button></nav><div class="build"><i></i> BẢN THỬ NGHIỆM <span>v0.13.0</span></div></header>
+<header class="topbar"><a class="brand" href="./" aria-label="Remnant of the Empire"><span class="brand-mark">♜</span><span>REMNANT<small>OF THE EMPIRE</small></span></a><nav><span class="nav-active" id="active-location">Nhân vật</span><button id="guide">Hướng dẫn <span>?</span></button></nav><div class="build"><i></i> BẢN THỬ NGHIỆM <span>v0.13.1</span></div></header>
 <div id="battle-return-bar" class="battle-return-bar" hidden><span id="battle-return-status">Trận chiến đang diễn ra</span><button id="resume-battle">← Quay lại trận chiến</button></div>
 <section id="character-view" class="workspace-view" aria-label="Nhân vật" hidden>
 <div class="workspace-topline"><span class="eyebrow">HÀNH TRÌNH / NHÂN VẬT</span><button id="workspace-change-character">Đổi nhân vật ↗</button></div>
@@ -208,9 +282,9 @@ body{padding-left:var(--nav-width)}
 <section class="page-title"><div><div class="eyebrow">CHƯƠNG I <span>/</span> RỪNG TÀN TRO</div><h1>Tàn tích Thạch Lâm<span>Giao tranh 01</span></h1></div><div class="head-tools"><button class="quiet" id="leave-battle">Rời chiến đấu</button><button class="quiet" id="return-exploration" hidden>← Trở lại bản đồ</button><button class="quiet" id="character-menu">Đổi nhân vật</button><button class="quiet" id="open-tree">Kỹ năng</button><button class="quiet" id="speed">◷ <span>Tốc độ ×1</span></button><button class="quiet" id="restart">↻ Chơi lại</button></div></section>
 <div class="game-layout"><section class="combat-column">
 <div class="initiative"><div class="round-label"><small>VÒNG</small><strong id="round">01</strong></div><div class="turns" id="turns"></div><span class="turn-caption" id="phase">Lượt của bạn</span></div>
-<div class="battlefield" id="field"><section class="target panel arena-target" id="target-panel" hidden></section><canvas id="battle" width="1200" height="720" aria-label="Bản đồ chiến đấu 20 × 12 mét"></canvas><div id="unit-buttons"></div><div id="damage-numbers" aria-live="polite" aria-label="Sát thương trên chiến trường"></div><div class="map-label"><span class="live-dot"></span> THẠCH LÂM · 20 × 12 m</div><div class="map-scale"><span></span>2 m</div><div class="compass">N<span>↑</span></div><div class="map-hint" id="map-hint">Chọn Di chuyển hoặc kỹ năng ở thanh dưới để bắt đầu.</div><div class="action-popover" id="action-popover" role="group" aria-label="Xác nhận hành động tại mục tiêu" hidden><div class="popover-heading"><strong id="popover-title"></strong><span id="popover-resource"></span></div><div id="popover-target"></div><div id="popover-detail" aria-live="polite"></div><div class="popover-buttons"><button id="confirm" aria-label="Xác nhận hành động" hidden><span aria-hidden="true">✓</span> Xác nhận</button><button id="cancel" aria-label="Hủy hành động" hidden><span aria-hidden="true">✕</span> Hủy</button></div></div><div class="result-overlay" id="result" hidden><div class="result-icon">✧</div><div class="eyebrow">GIAO TRANH KẾT THÚC</div><h2 id="result-title"></h2><p id="result-text"></p><div class="result-buttons"><button id="next-battle">Trận tiếp theo →</button><button id="again">Chơi lại giao tranh ↻</button></div></div></div>
+<div class="battlefield" id="field"><section class="target panel arena-target" id="target-panel" hidden></section><canvas id="battle" width="1200" height="720" aria-label="Bản đồ chiến đấu 20 × 12 mét"></canvas><div id="unit-buttons"></div><div id="damage-numbers" aria-live="polite" aria-label="Sát thương trên chiến trường"></div><div class="map-label"><span class="live-dot"></span> THẠCH LÂM · 20 × 12 m</div><div class="map-scale"><span></span>2 m</div><div class="compass">N<span>↑</span></div><div class="map-hint" id="map-hint">Chọn Di chuyển hoặc kỹ năng ở thanh dưới để bắt đầu.</div><div class="action-popover" id="action-popover" role="group" aria-label="Xác nhận hành động tại mục tiêu" hidden><div class="popover-heading"><strong id="popover-title"></strong><span id="popover-resource"></span></div><div id="popover-target"></div><div id="popover-detail" aria-live="polite"></div><div class="popover-buttons"><button id="confirm" aria-label="Xác nhận hành động" hidden><span aria-hidden="true">✓</span> Xác nhận</button><button id="cancel" aria-label="Hủy hành động" hidden><span aria-hidden="true">✕</span> Hủy</button></div></div><section class="command-panel" aria-label="Điều khiển chiến đấu"><div id="battle-items" class="battle-items"></div><div class="player-summary"><div class="portrait"><span id="portrait-icon">♜</span><span id="hero-level-badge">1</span></div><div class="player-identity"><strong><span id="hero-name">Nhân vật</span><span id="hero-class-label"></span></strong><div class="resource-line"><span class="resource-label">Máu</span><div class="meter hp"><i id="hero-hp-fill"></i></div><b id="hero-hp"></b></div><div class="resource-line"><span class="resource-label mana-color" data-tooltip="Năng lượng hiện tại và tối đa để sử dụng kỹ năng." data-tooltip-heading="Năng lượng" tabindex="0" data-tooltip-static>NL</span><div id="mana-meter" class="meter mana" role="progressbar" aria-label="Năng lượng" aria-valuemin="0"><i id="hero-mp-fill"></i></div><b id="hero-mp"></b></div></div><div class="action-resources"><span id="action-state"></span><span id="bonus-state"></span><span id="move-state"></span></div></div><div class="command-bottom"><div class="skills" id="skills"></div><button class="end-turn" id="end-turn"><span>Kết thúc lượt</span><small>SPACE <b>→</b></small></button></div></section><div class="result-overlay" id="result" hidden><div class="result-icon">✧</div><div class="eyebrow">GIAO TRANH KẾT THÚC</div><h2 id="result-title"></h2><p id="result-text"></p><div class="result-buttons"><button id="next-battle">Trận tiếp theo →</button><button id="again">Chơi lại giao tranh ↻</button></div></div></div>
 <div class="context-bar"><div><span class="context-symbol" id="context-symbol">✧</span><span id="context-text">Khảo sát chiến trường. Chọn hành động của bạn.</span></div></div>
-<section class="command-panel"><div id="battle-items" class="battle-items"></div><div class="player-summary"><div class="portrait"><span id="portrait-icon">♜</span><span id="hero-level-badge">1</span></div><div class="player-identity"><strong><span id="hero-name">Nhân vật</span><span id="hero-class-label"></span></strong><div class="resource-line"><span class="resource-label">Máu</span><div class="meter hp"><i id="hero-hp-fill"></i></div><b id="hero-hp"></b></div><div class="resource-line"><span class="resource-label mana-color" data-tooltip="Năng lượng hiện tại và tối đa để sử dụng kỹ năng." data-tooltip-heading="Năng lượng" tabindex="0" data-tooltip-static>NL</span><div id="mana-meter" class="meter mana" role="progressbar" aria-label="Năng lượng" aria-valuemin="0"><i id="hero-mp-fill"></i></div><b id="hero-mp"></b></div></div><div class="action-resources"><span id="action-state"></span><span id="bonus-state"></span><span id="move-state"></span></div></div><div class="command-bottom"><div class="skills" id="skills"></div><button class="end-turn" id="end-turn"><span>Kết thúc lượt</span><small>SPACE <b>→</b></small></button></div></section>
+
 <div class="bottom-note"><span><i class="cyan-dot"></i> Bạn <i class="red-dot"></i> Địch <i class="gold-dot"></i> Vật cản</span><span><kbd>1–6</kbd> Kỹ năng <kbd>7–0</kbd> Vật phẩm <kbd>M</kbd> Di chuyển <kbd>Esc</kbd> Hủy</span></div>
 </section></div><div class="sr-only" aria-hidden="true"><span id="kill-count"></span><i id="kill-fill"></i><span id="hero-xp"></span></div><div id="log" class="sr-only" role="log" aria-live="polite"></div>
 </main><div class="toast" id="toast" role="status"></div>

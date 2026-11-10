@@ -164,3 +164,77 @@ body{padding-left:var(--nav-width)}
 .game-tooltip:has(.effect-reference){pointer-events:auto}.target-skill:focus-visible,.shop-avatar:focus-visible{outline:2px solid #e6c681;outline-offset:3px}
 
 .result-overlay{z-index:80}.action-popover{z-index:90}
+
+/* Arena dock: one compact stack inside the map, including landscape layouts. */
+#field .command-panel{
+  position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:30;
+  display:grid;grid-template-columns:minmax(0,1fr);gap:8px;
+  width:min(424px,calc(100% - 24px));max-width:none;min-width:0;
+  margin:0;padding:12px;order:initial;flex:none;
+  background:linear-gradient(145deg,#263d2bd6,#11271bbf);
+  border:1px solid #d9cb9566;border-radius:12px;
+  box-shadow:0 8px 28px #06150cc4,inset 0 1px #f4e7bd1c;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+#field .command-panel .skill{background:#e9dfc7;color:#243124;border-color:#b8a781;opacity:1}
+#field .command-panel .skill:hover:not(:disabled){background:#fff2cd;border-color:#c59c42}
+#field .command-panel .skill.selected{background:#f5dda0;border-color:#b78b35}
+#field .command-panel .skill:disabled{background:#c7cdbd;color:#4b5744;border-color:#96a087;opacity:1}
+#field .command-panel .skill .skill-icon{color:#594a2b}
+#field #hero-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#field .battle-items{display:grid;grid-template-columns:repeat(4,32px);justify-content:center;gap:7px;margin:0;min-width:0}
+#field .battle-items .skill-slot{width:32px;min-width:0}
+#field .battle-items .skill,#field .battle-item-empty{width:32px;height:32px;min-height:0;margin:0;padding:0;border-radius:5px}
+#field .battle-items .skill-icon{font-size:18px;height:auto;line-height:1;margin:0}
+#field .battle-items .key,#field .battle-item-empty small{font-size:8px;left:3px;top:2px}
+#field .battle-items .item-count{left:3px;bottom:2px;font-size:9px;line-height:1}
+#field .battle-items .skill-resource{right:3px;bottom:3px;top:auto}
+#field .battle-items .resource-icon{width:6px;height:6px}
+#field .battle-item-empty{font-size:19px}
+#field .player-summary{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:9px;width:auto;min-width:0;flex:none;margin:0;padding:0;border:0}
+#field .portrait{width:30px;height:35px;min-width:0;border-radius:5px}
+#field .portrait #portrait-icon{font-size:23px}
+#field .portrait #hero-level-badge{font-size:8px;padding:0 3px;bottom:-3px;right:-3px}
+#field .player-identity{width:auto;min-width:0}
+#field .player-identity>strong{font-size:10px;margin:0 0 4px;line-height:1.2}
+#field #hero-name{font-size:10px}
+#field #hero-class-label{display:none}
+#field .resource-line{gap:5px;margin-top:4px}
+#field .resource-line>b{min-width:48px;font-size:8px;white-space:nowrap}
+#field .resource-label{width:15px;font-size:8px}
+#field .resource-line .meter{min-width:0;height:5px}
+#field .action-resources{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;width:auto;margin:0;font-size:8px;line-height:1.2}
+#field .action-resources>span{gap:5px;white-space:nowrap}
+#field .action-resources .resource-icon{width:8px;height:8px}
+#field .action-resources b{font-size:10px}
+#field .command-bottom{display:grid;grid-template-columns:minmax(0,1fr) 88px;align-items:center;gap:12px;min-width:0;width:100%;flex:none}
+#field #skills{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;justify-content:center;width:100%;min-width:0;flex:none}
+#field #skills .skill-slot{display:block;min-width:0;width:100%}
+#field #skills .skill{display:grid;place-items:center;width:100%;height:auto;aspect-ratio:1;min-height:0;margin:0;padding:0;border-radius:5px}
+#field #skills .skill-icon{height:auto;font-size:23px;line-height:1;margin:0}
+#field #skills .key{left:3px;top:2px;font-size:8px}
+#field #skills .skill-resource{right:4px;bottom:4px;top:auto;line-height:0}
+#field #skills .resource-icon{width:7px;height:7px}
+#field .cooldown-badge{width:20px;height:20px;top:-5px;right:-5px;border-width:1px;font-size:10px}
+#field #end-turn{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;width:88px;min-width:0;height:42px;min-height:0;margin:0;padding:4px;border-radius:5px}
+#field #end-turn>span{font-size:9px;white-space:nowrap}
+#field #end-turn small{font-size:8px;margin:0}
+#field #end-turn small b{font-size:11px;margin-left:4px}
+#field .map-label{top:17px;bottom:auto}
+#field .arena-target{max-height:calc(100% - 200px)}
+@media(max-width:600px){
+  #field .command-panel{width:min(350px,calc(100% - 16px));bottom:8px;padding:9px;gap:7px}
+  #field .command-bottom{grid-template-columns:minmax(0,1fr);gap:7px}
+  #field #skills{gap:7px;max-width:290px;justify-self:center}
+  #field #skills .skill-icon{font-size:21px}
+  #field #end-turn{width:100%;height:27px;flex-direction:row;gap:12px}
+  #field .player-summary{grid-template-columns:minmax(0,1fr) auto;gap:7px}
+  #field .player-summary>.portrait{display:none}
+  #field .arena-target{max-height:calc(100% - 218px)}
+}
+@media(max-width:380px){
+  #field .command-panel{padding:8px;gap:6px}
+  #field #skills{gap:6px}
+  #field #skills .skill-icon{font-size:19px}
+  #field .action-resources{font-size:7px}
+}

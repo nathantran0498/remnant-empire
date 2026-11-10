@@ -1,6 +1,6 @@
 # Remnant of the Empire
 
-Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.13.0.
+Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.13.1.
 
 ## Chơi
 
@@ -81,3 +81,5 @@ Hai thuốc đều **15 Relz**: Tiểu hoàn đan hồi12–24 Máu; Tiểu linh
 Kinh tế tạm cho bản thử:100 Relz ban đầu (save cũ nhận một lần), thưởng mỗi địch =2+3×cấp; bán thuốc7 Relz, gỗ1/đá2/đồng4. Giá bán trang bị Common/Uncommon/Rare/Epic/Legendary/Mythic lần lượt5/8/15/30/60/120. Không bán được trang bị đang mặc, mỗi trang bị bán một lần. Relz hiển thị dấu phẩy hàng nghìn ở góc trên phải Túi đồ.
 
 Arena trải rộng ngang khung thám hiểm; bỏ sidebar nhật ký/mục tiêu. Chọn đơn vị mở khối thông tin cố định góc trên trái: Máu/Năng lượng/hiệu ứng/bốn kỹ năng; hover avatar xem chỉ số. Bấm lại đơn vị khi không chọn thao tác hoặc nút× để bỏ chọn. Thanh dưới có bốn ô thuốc nhỏ → tài nguyên → sáu ô thao tác: Di chuyển1, đánh thường2, bốn kỹ năng3–6. Tooltip chỉ có bậc hiện tại, CD hiện trong vòng tròn ở góc ô. Mỗi loại địch có bốn kỹ năng và thực sự dùng Action/Bonus, Năng lượng, cooldown; hiệu ứng theo cùng registry/đồng hồ nguồn. **Rời chiến đấu** trở về đúng lượt thám hiểm, không thưởng và không đánh dấu nhóm bị hạ, hủy xử lý/hoạt ảnh trận cũ.
+
+V0.13.1: thanh điều khiển nằm bên trong arena, sát cạnh dưới, nền xanh bóng mờ. Các ô kỹ năng thu nhỏ còn khoảng44px, ô vật phẩm32px; bố cục tự xuống hàng trên màn hẹp và ghi đè các quy tắc landscape cũ gây chồng ô.

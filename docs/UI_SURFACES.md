@@ -17,3 +17,5 @@ Từ v0.10.2, mọi bubble hiệu ứng chỉ mô tả cơ chế chung, không c
 V0.11.1: riêng chip hiệu ứng trong chiến đấu chỉ có tên và ô vuông số lượt; hover hiện lại toàn bộ thông số, nguồn và thời lượng theo yêu cầu mới. Cây kỹ năng giữ cách hiển thị thông số bên cạnh tên. Thanh Năng lượng là thanh đặc tương tự Máu.
 
 V0.13: thanh sáu ô kỹ năng chỉ icon/phím, bốn ô thuốc nhỏ, cooldown hình tròn; khối mục tiêu cố định trong arena ẩn hoàn toàn khi bỏ chọn. Avatar/skill/shop dùng cùng tooltip game, các mô tả chiến đấu không có bậc kế tiếp.
+
+V0.13.1: khung điều khiển là dock mờ trong `#field`, căn giữa sát đáy. Dùng một grid riêng cho vật phẩm / chỉ số / kỹ năng, không kế thừa bố cục flex ngang cũ. Ô kỹ năng khoảng44px, vật phẩm32px; màn nhỏ nút kết thúc lượt chuyển xuống hàng riêng.
