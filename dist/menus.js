@@ -21,10 +21,20 @@
       bridge.viewChanged(next);refresh();
       if(next==='battle')bridge.enterBattle();
     }
+    function renderCharacterStats(candidateId=itemId){
+      const p=profile();if(!p)return;
+      const stats=P.characterStats(p),candidate=P.inventoryInSlot(p,slot).find(item=>item.id===candidateId);
+      const after=candidate&&p.equipment[slot]!==candidate.id?P.characterStats({...p,equipment:{...p.equipment,[slot]:candidate.id}}):null;
+      $('#character-stats').innerHTML=[...R.STAT_SCHEMA,...R.EXTRA_STATS].map(([key,label,help])=>{
+        const rate=P.RATE_KEYS.has(key),before=Number.parseFloat(P.formatStat(key,stats[key])),next=after?Number.parseFloat(P.formatStat(key,after[key])):before;
+        const delta=Number((next-before).toFixed(rate?1:0)),amount=Math.abs(delta).toFixed(rate?1:0),unit=rate?'%':key==='speed'?' m':'';
+        const change=delta?`<span class="stat-delta ${delta>0?'stat-increase':'stat-decrease'}" data-stat-change="${key}" data-change="${delta}" aria-label="${delta>0?'Tăng':'Giảm'} ${amount}${rate?' điểm %':unit} ${label}; sau trang bị ${P.formatStat(key,after[key])}"><span aria-hidden="true">${delta>0?'↑':'↓'}</span> ${amount}${unit}</span>`:'';
+        return `${key==='damageReduction'?'<p class="stat-group-label">BỔ SUNG TỪ TRANG BỊ / KỸ NĂNG</p>':''}<div class="stat-row" data-tooltip="${esc(help)}" data-tooltip-heading="${label}" tabindex="0" data-tooltip-static><span class="stat-label">${label}</span>${change}<b data-stat="${key}">${P.formatStat(key,stats[key])}</b></div>`;
+      }).join('');
+    }
     function renderCharacter(){
-      const p=profile(),stats=P.characterStats(p),items=P.equippedItems(p),cls=R.CLASSES[p.classId];
+      const p=profile(),items=P.equippedItems(p),cls=R.CLASSES[p.classId];
       $('#character-heading').innerHTML=identity();
-      $('#character-stats').innerHTML=[...R.STAT_SCHEMA,...R.EXTRA_STATS].map(([key,label,help])=>`${key==='damageReduction'?'<p class="stat-group-label">BỔ SUNG TỪ TRANG BỊ / KỸ NĂNG</p>':''}<div class="stat-row" data-tooltip="${esc(help)}" data-tooltip-heading="${label}" tabindex="0" data-tooltip-static><span>${label}</span><b data-stat="${key}">${P.formatStat(key,stats[key])}</b></div>`).join('');
       $('#doll-class-icon').textContent=cls.icon;$('#doll-class').textContent=p.classId;$('#doll-caption').textContent=cls.role;
       $('#equipment-slots').innerHTML=P.SLOTS.map(s=>{const item=items.find(i=>i.slot===s.id);return `<button class="equipment-slot ${slot===s.id?'slot-selected':''} ${item?'slot-filled':''}" data-equipment-slot="${s.id}" aria-pressed="${slot===s.id}" aria-label="${s.name}: ${item?esc(item.name):'Chưa trang bị'}"><span class="slot-icon" style="--rarity:${item?rarityOf(item).color:'#788c74'}">${s.icon}${item?'<i class="equipped-dot" aria-label="Đang trang bị"></i>':''}</span><span><b>${s.name}</b><small>${item?itemName(item):'Chưa trang bị'}</small></span></button>`;}).join('');
       $('#equipment-count').textContent=`${items.length} / ${P.SLOTS.length} ô đã trang bị`;
@@ -34,6 +44,7 @@
       const p=profile(),all=P.inventoryInSlot(p,slot),current=all.find(i=>i.id===itemId),slotInfo=P.SLOTS.find(s=>s.id===slot);
       $('#equipment-list-title').textContent=slotInfo.name;$('#equipment-list-count').textContent=`${all.length} phù hợp · ${p.classId}`;
       $('#equipment-list').innerHTML=all.map(item=>{const equipped=p.equipment[slot]===item.id;return `<button class="inventory-item ${item.id===itemId?'item-selected':''}" data-item="${item.id}" aria-pressed="${item.id===itemId}" aria-label="${esc(item.name)} ${item.rarity}${equipped?', Đang trang bị':''}"><span class="item-avatar" style="--rarity:${rarityOf(item).color}">${itemIcon(item)}${equipped?'<i class="equipped-dot" aria-label="Đang trang bị"></i>':''}</span><span class="item-summary">${itemName(item)}<small>${item.rarity} <span>·</span> ${Object.entries(item.primary).map(([key,value])=>`${P.labels[key]} ${Math.floor(value)}`).join(' · ')}</small></span><span class="item-chevron">${equipped?'✓':'›'}</span></button>`;}).join('');
+      renderCharacterStats(current?.id);
       const bubble=$('#equipment-bubble');bubble.hidden=!current;
       if(!current){$('#equipment-empty').hidden=false;return;}
       $('#equipment-empty').hidden=true;
@@ -82,6 +93,10 @@
     document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>show(button.dataset.view)));
     $('#equipment-slots').addEventListener('click',event=>{const button=event.target.closest('[data-equipment-slot]');if(!button)return;slot=button.dataset.equipmentSlot;itemId=null;renderCharacter();});
     $('#equipment-list').addEventListener('click',event=>{const button=event.target.closest('[data-item]');if(!button)return;itemId=button.dataset.item;renderInventory();});
+    $('#equipment-list').addEventListener('mouseover',event=>{const button=event.target.closest('[data-item]');if(button&&!button.contains(event.relatedTarget))renderCharacterStats(button.dataset.item);});
+    $('#equipment-list').addEventListener('mouseout',event=>{if(!$('#equipment-list').contains(event.relatedTarget))renderCharacterStats();});
+    $('#equipment-list').addEventListener('focusin',event=>{const button=event.target.closest('[data-item]');if(button)renderCharacterStats(button.dataset.item);});
+    $('#equipment-list').addEventListener('focusout',event=>{if(!$('#equipment-list').contains(event.relatedTarget))renderCharacterStats();});
     $('#equipment-bubble').addEventListener('click',event=>{event.stopPropagation();if(event.target.closest('[data-close-item]')){itemId=null;renderInventory();}const button=event.target.closest('[data-toggle-equipment]');if(button)toggleEquipment(button.dataset.toggleEquipment);});
     $('#talent-tiers').addEventListener('click',event=>{const plus=event.target.closest('[data-learn]');if(plus){event.stopPropagation();return learnSkill(plus.dataset.learn);}const tile=event.target.closest('[data-talent]');if(tile)openSkill(tile.dataset.talent,tile,true);});
     $('#talent-tiers').addEventListener('mouseover',event=>{const tile=event.target.closest('[data-talent]');if(tile&&!tile.contains(event.relatedTarget))openSkill(tile.dataset.talent,tile);});

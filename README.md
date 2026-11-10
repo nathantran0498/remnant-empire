@@ -1,6 +1,6 @@
 # Remnant of the Empire
 
-Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.13.3.
+Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.13.4.
 
 ## Chơi
 
@@ -87,3 +87,5 @@ V0.13.1: thanh điều khiển nằm bên trong arena, sát cạnh dưới, nề
 V0.13.2: tách phần tên/Máu/Năng lượng/tài nguyên thành các hàng độc lập với class CSS riêng. Sửa avatar bị ẩn ở desktop khiến tên và thanh chỉ số rơi vào cột30px; Action/Bonus/di chuyển tự xuống hàng khi thiếu chỗ.
 
 V0.13.3: biểu tượng Action/Bonus nằm góc dưới trái ô kỹ năng của bạn và mục tiêu, cooldown mục tiêu ở góc trên phải theo đồng hồ của đơn vị. Buff của bạn nằm ngoài sát trái dock, debuff ngoài sát phải, luôn hiện dù đang chọn địch; chip dùng chung tên/số lượt và hover chi tiết với bảng mục tiêu. Trên màn hẹp hai nhóm chuyển lên ngoài cạnh trên, giữ có lợi trái / bất lợi phải để không bị cắt khỏi map.
+
+V0.13.4: rê chuột, lấy nét hoặc chọn trang bị để xem trước chênh lệch trên bảng chỉ số. Mũi tên xanh/đỏ và số nhỏ nằm trái giá trị hiện tại. So sánh tính lại tổng chỉ số khi thay đúng slot, bao gồm chỉ số gốc, bị động, các món khác và cộng dồn%; không thay nhân vật/save cho tới khi Trang bị. Chỉ hiện khác biệt sau làm tròn theo đúng định dạng bảng; tỷ lệ một chữ số thập phân.
