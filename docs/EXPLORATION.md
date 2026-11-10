@@ -16,7 +16,7 @@ Bản đồ nhỏ bằng M có NPC chấm vàng/tooltip tên, nhóm địch ch�
 
 Giữ engine Action/Bonus, mét, kỹ năng/hiệu ứng/hồi chiêu của v0.11.1. Nhóm trên bản đồ truyền đúng thành viên/cấp sang arena20×12m. Nhóm có tối đa3 địch, bộ đếm hạ gục theo số địch thật. Sói có hình vẽ riêng và AI cận chiến.
 
-Thưởng = tổng15 +25×cấp của từng địch. Thắng đánh dấu nhóm trước khi lưu XP và chỉ thưởng một lần. Trở lại đúng vị trí khám phá trước trận. Thua giữ nhóm, có thể thử lại hoặc quay về. Không đổi khu khi trận chưa xong. Trang bị/skill chỉ sửa trước/sau combat như trước. Combat mẫu vẫn nạp đầy Máu/Năng lượng và ba bình khi khởi tạo, chưa có hệ thống hao mòn xuyên trận.
+Từ v0.12.1, thưởng = tổng max(1, floor(4 × √cấp)) của từng địch. Thắng đánh dấu nhóm trước khi lưu XP và chỉ thưởng một lần. Trở lại đúng vị trí khám phá trước trận. Thua giữ nhóm, có thể thử lại hoặc quay về. Không đổi khu khi trận chưa xong. Khi mở Nhân vật/Kỹ năng/Túi đồ/Cửa hàng trong combat, thanh cố định có nút Quay lại trận chiến để trở về đúng arena mà không khởi tạo lại. Trang bị/skill chỉ sửa trước/sau combat như trước. Combat mẫu vẫn nạp đầy Máu/Năng lượng và ba bình khi khởi tạo, chưa có hệ thống hao mòn xuyên trận.
 
 Profile lưu `world.version=1`, zoneId, vị trí từng khu, materials wood/stone/copper, collected IDs, defeated IDs. Lọc ID không hợp lệ, trùng lặp, vị trí mắc vật cản và số lượng âm khi tải. Resource/chiến thắng lưu ngay; vị trí lưu theo nhịp và khi đổi trang/pagehide. Không có backend hoặc chia sẻ tiến trình giữa thiết bị. Điểm tài nguyên/quái chưa respawn trong bản thử.
 

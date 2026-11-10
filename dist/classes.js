@@ -83,6 +83,8 @@ function skillBodyHTML(skill,stats,target=null){const out=[],type=damageTypeOf(s
 function skillInfo(skill,stats,target){return skillBodyHTML(skill,stats,target).replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>');}
 const STATUS_LABELS=Object.fromEntries(Object.entries(E.DEFINITIONS).map(([id,e])=>[id,e.name]));
 function skillList(id,level){return CLASSES[id].skills.map(s=>({...s}));}
-function xpRequired(level){return level>=MAX_LEVEL?0:180+45*(level-1);}
-root.RemnantRules={MAX_LEVEL,CLASSES,STAT_SCHEMA,EXTRA_STATS,CREATION_STATS,DAMAGE_TYPES,escapeHTML,round2,clampLevel,statsFor,aliases,effectiveStat,coefficient,damageTypeOf,damageRange,attackMultiplier,projectedDamageRange,rawDamage,mitigate,finalDamageRange,damageAppearance,rollInt,hitChance,statusSucceeds,createCooldown,cooldownRemaining,createTimedEffect,beginSourceTurn,endSourceTurn,turnOrder,shieldAmount,healingRange,targetAllowed,isArea,affected,effectPrepared,effectReference,skillMetadata,skillMetaHTML,skillBodyHTML,skillInfo,STATUS_LABELS,skillList,xpRequired,defaultLoadout:()=>[]};
+function xpThreshold(level){const lv=Math.max(1,Math.floor(Number(level)||1));return 100+45*(lv-1+Math.floor(lv/10));}
+function xpRequired(level){return level>=MAX_LEVEL?0:xpThreshold(level);}
+function xpForMonster(level){const lv=Math.max(0,Math.floor(Number(level)||0));return Math.max(1,Math.floor(4*Math.sqrt(lv)));}
+root.RemnantRules={MAX_LEVEL,CLASSES,STAT_SCHEMA,EXTRA_STATS,CREATION_STATS,DAMAGE_TYPES,escapeHTML,round2,clampLevel,statsFor,aliases,effectiveStat,coefficient,damageTypeOf,damageRange,attackMultiplier,projectedDamageRange,rawDamage,mitigate,finalDamageRange,damageAppearance,rollInt,hitChance,statusSucceeds,createCooldown,cooldownRemaining,createTimedEffect,beginSourceTurn,endSourceTurn,turnOrder,shieldAmount,healingRange,targetAllowed,isArea,affected,effectPrepared,effectReference,skillMetadata,skillMetaHTML,skillBodyHTML,skillInfo,STATUS_LABELS,skillList,xpThreshold,xpRequired,xpForMonster,defaultLoadout:()=>[]};
 })(globalThis);

@@ -76,7 +76,7 @@ test('saved character can be continued without silently replacing the entered na
 });
 
 test('a complete victory grants XP once, levels up, and applies growth in the next battle',async()=>{
-  const saved={name:'Astra',classId:'Wizard',level:1,xp:100,loadout:['wizard-fire','wizard-shield']};
+  const saved={name:'Astra',classId:'Wizard',level:1,xp:90,loadout:['wizard-fire','wizard-shield']};
   const {dom,$,act,window,rules}=setup({create:false,saved});
   const nextTurn=async()=>{$('#end-turn').click();await until(()=>!$('#end-turn').disabled||!$('#result').hidden);};
   try{
@@ -89,9 +89,9 @@ test('a complete victory grants XP once, levels up, and applies growth in the ne
     assert.equal($('#result').hidden,false);assert.match($('#result-title').textContent,/giải phóng/);
     assert.match($('#result-text').textContent,/Lên cấp 2/);
     const progress=JSON.parse(window.localStorage.getItem('remnant-character-v4'));
-    assert.equal(progress.level,2);assert.equal(progress.xp,20);
+    assert.equal(progress.level,2);assert.equal(progress.xp,2);
     $('#next-battle').click();assert.equal($('#hero-hp').textContent,'96 / 96');assert.match($('#hero-class-label').textContent,/Lv\.2/);assert.equal($('#hero-mp').textContent,'11 / 11');
-    assert.equal(JSON.parse(window.localStorage.getItem('remnant-character-v4')).xp,20);
+    assert.equal(JSON.parse(window.localStorage.getItem('remnant-character-v4')).xp,2);
   }finally{dom.window.close();}
 });
 
