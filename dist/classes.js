@@ -23,7 +23,7 @@ function aliases(s){return {...s,hp:s.health,ad:s.strength,ap:s.innerPower,resis
 function statsFor(id,level=1){if(!CLASSES[id])throw Error('Class không hợp lệ');level=clampLevel(level);const c=CLASSES[id],s={};for(const [k,v] of Object.entries(c.base))s[k]=round2(v+(c.growth[k]||0)*(level-1));s.health=Math.floor(s.health);s.energy=Math.floor(s.energy);return aliases({...s,level,range:c.range,classId:id});}
 function effectiveStat(actor,key){let value=actor.baseStats?.[key]??actor[key]??({health:actor.maxhp,magicResist:actor.resist}[key])??0;const b=actor.buffs||{},s=actor.statuses||{};
  if(['armor','magicResist'].includes(key))value*=1+(b.armorWard?.power||0)+(b.endurance?.power||0)*(b.endurance?.stacks||0);
- if(key==='speed'){value=(value+(b.nextMove&&actor.turnCount>b.nextMove.createdSourceTurn?b.nextMove.amount:0))*(1-(s.slow?.power||0))+(actor.turnMoveBonus||0);if(s.root||s.stun||s.freeze)value=0;}
+ if(key==='speed'){value=(value+(b.nextMove?.amount||0))*(1-(s.slow?.power||0))+(actor.turnMoveBonus||0);if(s.root||s.stun||s.freeze)value=0;}
  if(key==='innerPower')value*=1+(b.arcaneMastery?.power||0);
  if(key==='evasion')value=(value+(b.evasionBuff?.amount||0)+(b.mirage?.amount||0)*(b.mirage?.stacks||0))*(1-(s.offBalance?.power||0));
  if(key==='accuracy'){value=(value+(b.precision?.accuracy||0)+(b.mirage?.amount||0)*(b.mirage?.stacks||0))*(1-(s.blind?.power||0));if(s.accuracyDown)value=Math.max(5,value-s.accuracyDown.amount);}

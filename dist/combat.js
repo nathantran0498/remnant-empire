@@ -11,7 +11,7 @@ function applyEffect(source,target,spec,ctx,{roll=true}={}){if(target.hp<=0)retu
  if(e.type==='knockback'){target.pendingKnockback=e.distance;emit(ctx,'effect',{source,target,effect:e});return true;}
  const spentMove=Math.max(0,target.maxMove-target.move),effect=R.createTimedEffect(source,e),group=e.polarity==='positive'?'buffs':'statuses';target[group][e.type]=effect;
  emit(ctx,'effect',{source,target,effect});
- if(['slow','root','stun','freeze'].includes(e.type)){target.maxMove=R.effectiveStat(target,'speed');target.move=Math.max(0,target.maxMove-spentMove);}if(['stun','freeze'].includes(e.type)){target.action=false;target.bonus=false;}if(e.type==='paralysis')target.bonus=false;
+ if(['nextMove','slow','root','stun','freeze'].includes(e.type)){target.maxMove=R.effectiveStat(target,'speed');target.move=Math.max(0,target.maxMove-spentMove);}if(['stun','freeze'].includes(e.type)){target.action=false;target.bonus=false;}if(e.type==='paralysis')target.bonus=false;
  return true;
 }
 function tickEffect(unit,e,ctx){if(e.healthRatio||e.type==='divineDot'){const amount=e.healthRatio?unit.maxhp*e.healthRatio:e.dotAmount;const source=actors(ctx).find(a=>a.id===e.sourceId)||e.sourceOffense||{strength:1,innerPower:1},part={[e.damageType]:amount*(1-(source.statuses?.weakness?.power||0))},total=R.finalDamageRange({min:part,max:part},source,unit).min;damage(unit,total,{type:e.damageType,source,effect:e.type},ctx);log(ctx,`${unit.name} chịu ${total} sát thương ${e.name} ở đầu lượt.`);}}

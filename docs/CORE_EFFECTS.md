@@ -31,7 +31,7 @@ Thời lượng trừ ở cuối lượt nguồn kế tiếp, không trừ cuố
 |endurance|Bền Bỉ|Mỗi lớp tăng 5% Giáp và Kháng phép; hiện có 1 lớp. Thời lượng không làm mới khi cộng lớp; sau khi hết phải chờ 2 lượt trước khi tích lũy lại.|
 |counter|Phản Đòn|35% xác suất phản công bằng một đòn đánh thường khi bị đánh trúng bởi kẻ địch trong 1,5 m. Không tạo chuỗi phản công.|
 |evasionBuff|Thoắt Ẩn Thoắt Hiện|Tăng 15 Né tránh.|
-|nextMove|Bước Chân Đạo Tặc|Tăng 3 m di chuyển trong lượt kế tiếp.|
+|nextMove|Bước Chân Đạo Tặc|Tăng 3 m di chuyển ngay khi nhận hiệu ứng; giữ quy tắc thời lượng theo người thi triển.|
 |nextStrike|Tập Kích|Đòn đánh/kỹ năng đơn mục tiêu kế tiếp tăng 15% sát thương. Hiệu lực được dùng khi ra đòn.|
 |enchant|Dao Cường Hoá|Tăng 10 điểm % Sát thương chí mạng. Khi đánh trúng có 45% xác suất gây Suy Yếu trong 2 lượt.|
 |mirage|Biến Ảnh|Mỗi lần đánh trúng hoặc né thành công nhận thêm 4 Chính xác và 4 Né tránh; hiện có 0 lớp. Các lớp mất khi Biến Ảnh kết thúc.|
