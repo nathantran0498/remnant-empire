@@ -12,7 +12,7 @@
   }
   function placeTooltip(){
     if(!activeAnchor||hidden(activeAnchor))return hideTooltip();
-    const rect=activeAnchor.getBoundingClientRect(),width=Math.min(340,innerWidth-24);tooltip.style.width=width+'px';
+    const rect=activeAnchor.getBoundingClientRect(),width=Math.min(activeAnchor.dataset.tooltipStyle==='item'?330:340,innerWidth-24);tooltip.style.width=width+'px';
     const height=Math.min(tooltip.offsetHeight||180,innerHeight-24),below=rect.bottom+10+height<=innerHeight-12;
     tooltip.dataset.placement=below?'below':'above';tooltip.style.left=Math.max(12,Math.min(rect.left+rect.width/2-width/2,innerWidth-width-12))+'px';
     tooltip.style.top=Math.max(12,Math.min(below?rect.bottom+10:rect.top-height-10,innerHeight-height-12))+'px';
@@ -27,7 +27,7 @@
     clearTimeout(tooltipTimer);tooltipTimer=null;
     if(!anchor?.dataset.tooltip||hidden(anchor)||openSelect)return;
     if(activeAnchor===anchor&&!tooltip.hidden){tooltipPinned=tooltipPinned||pin;tooltip.dataset.pinned=String(tooltipPinned);return;}
-    hideTooltip();activeAnchor=anchor;tooltipPinned=pin;
+    hideTooltip();activeAnchor=anchor;tooltipPinned=pin;tooltip.classList.toggle('item-tooltip',anchor.dataset.tooltipStyle==='item');tooltip.classList.toggle('item-bubble',anchor.dataset.tooltipStyle==='item');
     const host=anchor.closest('dialog[open]')||document.body;if(tooltip.parentElement!==host)host.append(tooltip);
     $('#game-tooltip-heading').textContent=anchor.dataset.tooltipHeading||'Thông tin';const content=$('#game-tooltip-content');if(anchor.dataset.tooltipHtml)content.innerHTML=anchor.dataset.tooltipHtml;else content.textContent=anchor.dataset.tooltip;
     $('#game-tooltip-note').textContent=anchor.dataset.tooltipNote||'';$('#game-tooltip-note').hidden=!anchor.dataset.tooltipNote;

@@ -1,6 +1,6 @@
 # Remnant of the Empire
 
-Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.15.1.
+Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.15.2.
 
 ## Chơi
 
@@ -100,3 +100,5 @@ V0.14.2: không chọn nhân vật chính để xem bảng mục tiêu. Chỉ b�
 V0.15.0: XP từng quái gấp3; nhập75 mẫu trang bị từ ITEM.docx đến cấp30, mở shop Common của Arch với lọc bảy nhóm trang bị. Túi đồ thống nhất, theo dõi số lượng thực và giữ đồ hợp lệ từ save cũ. Nhẫn bảo thạch Lv25 theo xác nhận; Dây chuyền mã não giữ Lv20 như file. Cường hóa/Khảm nạm chưa mở.
 
 V0.15.1: Phản Đòn bậc1 tăng lên60% (giữ +5 điểm%/bậc); Đòn Thử Thách gây thêm sát thương Chuẩn bằng5% Sức mạnh, +2.5 điểm%/bậc; Biến Ảnh dùng Bonus Action. Tâm Nhãn +4 Chính xác/bậc; Sinh Tồn Hoang Dã thay tăng Máu/Né tránh bằng +3 điểm% sát thương chí mạng/bậc; Huyết Ước thay tăng Máu/Năng lượng bằng +0.5 điểm% Hút máu toàn phần/bậc. Bỏ ghi chú làm tròn trùng số khỏi bubble kỹ năng.
+
+V0.15.2: bubble vật phẩm trong shop/túi dùng cùng bố cục với trang Nhân vật: avatar, tên theo độ hiếm, thông tin loại/cấp/class, dòng chỉ số căn hai phía và nhóm chỉ số thêm/đặc biệt. Thuốc/nguyên liệu dùng cùng khung thông tin, giữ đúng thông số riêng.
