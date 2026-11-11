@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {setup} from './helpers.mjs';
 
 test('hover, keyboard focus and selection preview gear without equipping; closing or switching slots clears changes',()=>{
- const h=setup({battle:false});try{
+ const h=setup({demoGear:true,battle:false});try{
   const common='Fighter-weapon-Common-0',rare='Fighter-weapon-Rare-0',saved=h.window.localStorage.getItem('remnant-character-v4');
   h.$(`[data-item="${common}"]`).dispatchEvent(new h.window.MouseEvent('mouseover',{bubbles:true}));
   assert.equal(h.$('[data-stat="strength"]').textContent,'18');assert.equal(h.$('[data-stat-change="strength"]').dataset.change,'10');assert.ok(h.$('[data-stat-change="strength"]').classList.contains('stat-increase'));assert.match(h.$('[data-stat-change="strength"]').textContent,/↑ 10/);assert.equal(h.$('#equipment-bubble').hidden,true);assert.equal(h.window.localStorage.getItem('remnant-character-v4'),saved);
@@ -18,7 +18,7 @@ test('hover, keyboard focus and selection preview gear without equipping; closin
  }finally{h.dom.window.close();}
 });
 test('replacement preview accounts for removing old percentages, other equipment and displayed rounding, including one-decimal rates',()=>{
- const h=setup({battle:false});try{
+ const h=setup({demoGear:true,battle:false});try{
   const catalog=h.progression.inventoryFor('Fighter'),weapon=catalog.find(i=>i.id==='Fighter-weapon-Rare-0'),ring=catalog.find(i=>i.id==='Fighter-ring-Rare-0'),next=catalog.find(i=>i.id==='Fighter-weapon-Epic-0');
   weapon.primary={strength:10};weapon.affixes=[{stat:'strength',kind:'percent',value:10}];weapon.special=null;
   ring.primary={strength:5};ring.affixes=[{stat:'strength',kind:'percent',value:5}];ring.special=null;

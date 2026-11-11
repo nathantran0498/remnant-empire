@@ -30,3 +30,9 @@ Giới hạn kỹ thuật: critChance tối đa100%, Giảm thương tối đa95
 V0.11 cân lại chỉ số, sát thương, hồi Máu và Khiên theo CLASS_BALANCE.md. Hai cột prerequisite cố định tại cấp1/5/15/25; các cấp10/20/30 tự do, nằm giữa. Save v10 giữ rank hợp lệ, hoàn điểm của rank không đáp ứng nhánh mới. Tốc độ, thông số hiệu ứng và giá/hồi chiêu kỹ năng được giữ.
 
 V0.13.4: xem trước trang bị bằng hover/focus/chọn. Dòng chỉ số giữ giá trị đang áp dụng; bên trái hiện ↑ xanh hoặc ↓ đỏ kèm độ chênh nhỏ hơn. Tính tổng trước/sau bằng cùng bộ tính chỉ số của nhân vật, thay đúng slot và bỏ chỉ số món cũ, không chỉ trừ hai dòng gốc. Không đổi/save trang bị khi so sánh. Không hiện chênh nếu số sau định dạng không đổi; khi equip xong hoặc đóng/chuyển slot thì xóa preview. Chọn món đang mặc không hiện thay đổi.
+
+## Danh mục và túi đồ · v0.15.0
+
+Danh mục mới theo [ITEM.docx](EQUIPMENT_CATALOG.md), có yêu cầu cấp/class và75 mẫu. Nhân vật mới bắt đầu với túi trang bị rỗng; mua Common ở Arch. Bộ sinh sáu độ hiếm và pool phụ được giữ cho hệ thống đồ rơi về sau; shop không bán các độ hiếm khác.
+
+`gearCounts` là số lượng sở hữu, tách khỏi danh mục; một món đang mặc chiếm một đơn vị. Trang bị không thuộc túi, sai class hoặc thiếu cấp không được mặc và không cộng chỉ số. Save trước hệ thống sở hữu chuyển toàn bộ đồ mẫu chưa bán sang số lượng1, giữ món đang mặc; marker `inventoryVersion:1` ngăn chuyển đổi lại hoặc làm hồi sinh đồ đã bán. Đồ mới không tự được cấp khi migration.

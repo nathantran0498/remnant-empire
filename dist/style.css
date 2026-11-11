@@ -287,3 +287,23 @@ body{padding-left:var(--nav-width)}
 @media(max-width:720px){.creator-brand .game-logo{width:min(280px,100%)}.creator-wrap .creator-brand{margin-bottom:13px}.nav-wordmark .game-logo{max-width:58px}}
 
 #unit-buttons .unit-button.is-hero:disabled{pointer-events:none;cursor:default}
+
+/* Unified inventory and the smith's Common equipment stock. */
+.inventory-top{flex-wrap:wrap}.relz-wallet,.shop-wallet{padding:12px 14px;max-width:100%}
+.wallet-content{display:inline-flex;align-items:center;gap:8px;max-width:100%;white-space:nowrap}
+.wallet-content .coin-icon{width:22px;height:22px;flex:0 0 22px}
+.wallet-label{font-size:11px;font-weight:600;color:#e8d59e}
+.relz-wallet .wallet-digits,.shop-wallet .wallet-digits{display:inline;font-size:clamp(13px,1.5vw,18px);font-weight:700;margin:0;color:#f8e3a7;letter-spacing:.3px;font-variant-numeric:tabular-nums}
+.wallet-muted{opacity:.3}
+.inventory-filters,.shop-filters{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 18px}
+.inventory-filters button,.shop-filters button{padding:9px 13px;font-size:11px;border-radius:5px}
+.inventory-filters .filter-active,.shop-filters .filter-active{background:#f5dda0;border-color:#b78b35;box-shadow:inset 0 -2px #a67b24;font-weight:700}
+.inventory-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:24px}
+.bag-item{display:flex;flex-direction:column;align-items:center;gap:9px;min-width:0;padding:18px 12px;background:linear-gradient(145deg,#30452e,#1b3023);border:1px solid #7b8d62;border-radius:7px;text-align:center}
+.bag-avatar{position:relative;display:grid;place-items:center;width:68px;height:68px;background:linear-gradient(135deg,#56614a,#263b2c);border:1px solid var(--rarity);border-radius:6px;color:#ead9a9;font-size:35px;cursor:help}
+.bag-quantity{position:absolute;right:3px;bottom:3px;font-size:11px;line-height:1;padding:3px 5px;border-radius:3px;background:#14291fe8;color:#fff4cf;font-variant-numeric:tabular-nums}
+.bag-item>strong{font-size:12px;line-height:1.6;overflow-wrap:anywhere}.bag-item>small{font-size:10px;color:#c1ceb2}.bag-item>button{padding:8px 10px;border-radius:4px;font-size:10px;margin-top:auto}
+.bag-empty{grid-column:1/-1;color:#c3ceb3;padding:24px 0}.shop-avatar{border-color:var(--rarity,#ac9868)}
+@media(max-width:1000px){.inventory-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){.inventory-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.bag-item{padding:14px 8px}.bag-item>strong{font-size:11px}.inventory-filters,.shop-filters{gap:6px}.inventory-filters button,.shop-filters button{font-size:10px;padding:8px}.wallet-content{gap:6px}.wallet-content .coin-icon{width:19px;height:19px;flex-basis:19px}.wallet-label{font-size:10px}}
+@media(max-width:380px){.inventory-grid{grid-template-columns:1fr}}

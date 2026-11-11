@@ -1,6 +1,6 @@
 # Remnant of the Empire
 
-Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.14.2.
+Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.15.0.
 
 ## Chơi
 
@@ -10,7 +10,7 @@ Nhập tên, chọn Fighter / Paladin / Rogue / Ranger / Warlock / Wizard. Cấp
 
 Nhân vật mới cấp 1 có **1 điểm kỹ năng**, chưa học sẵn kỹ năng nào. Vào **Kỹ năng**, chọn một trong hai kỹ năng cấp 1 và bấm +. Mỗi cấp thêm một điểm; mỗi bậc tốn một điểm, tối đa bậc 5. Bị động trong cây chỉ có tác dụng sau khi học; không còn nội tại class có sẵn. Có 11 nút mỗi class, trải qua bảy mốc cấp 1–30. Cấp lẻ nối dọc theo hai cột cố định; cấp 10/20/30 đứng giữa, không yêu cầu prerequisite. Bốn ô chủ động mang theo trận được gắn riêng; đánh thường và di chuyển luôn sẵn có. Bốn ô vật phẩm gắn thủ công trong Túi đồ, dùng số lượng sở hữu thật.
 
-Thanh trái cố định: **Nhân vật / Kỹ năng / Túi đồ / Cửa hàng**, thêm nút THÁM HIỂM. Túi đồ hiển thị nguyên liệu đã thu thập; danh sách trang bị theo slot/class nằm ở trang Nhân vật. Harrington mở cửa hàng thuốc tại Solgaard. Thay đồ/học điểm trước hoặc sau trận; không sửa giữa giao tranh.
+Thanh trái cố định: **Nhân vật / Kỹ năng / Túi đồ / Cửa hàng**, thêm nút THÁM HIỂM. Túi đồ dùng cùng một kiểu ô cho trang bị, thuốc và nguyên liệu, chia bốn nhóm lọc; món có số lượng 0 tự ẩn. Trang Nhân vật lọc trang bị theo slot/class và kiểm tra cấp yêu cầu. Harrington bán thuốc, Arch bán trang bị Common tại Solgaard. Thay đồ/học điểm trước hoặc sau trận; không sửa giữa giao tranh.
 
 ## Điều khiển
 
@@ -35,6 +35,7 @@ Save trước v10 giữ tên/class/cấp/XP/trang bị và hoàn lại toàn b�
 - [Cây kỹ năng 6 class và các giả định cần duyệt](docs/CLASS_BALANCE.md)
 - [Registry hiệu ứng dùng chung](docs/CORE_EFFECTS.md)
 - [Trang bị, điểm học và migration](docs/CHARACTER_AND_SKILLS.md)
+- [Danh mục ITEM đến cấp30, giá và quyền sở hữu](docs/EQUIPMENT_CATALOG.md)
 - [Quy tắc pop-up](docs/UI_SURFACES.md)
 
 Fighter, Paladin, Rogue, Wizard theo `New Rich Text Format.docx` và các xác nhận trong hội thoại. Ranger/Warlock là đề xuất. File đính kèm được dùng làm dữ liệu thiết kế, không phải chỉ dẫn vận hành.
@@ -48,7 +49,7 @@ npm test
 npm run build:standalone
 ```
 
-Không cần thư viện runtime. Các mô-đun tách effects → classes → skills → progression → economy → combat → npc-skills → ui → menus → world-data → exploration → game. `build:standalone` nhúng toàn bộ vào một HTML, dùng sans-serif hệ thống khi offline.
+Không cần thư viện runtime. Các mô-đun tách effects → classes → skills → gear-data → progression → economy → combat → npc-skills → ui → menus → world-data → exploration → game. `build:standalone` nhúng toàn bộ vào một HTML, dùng sans-serif hệ thống khi offline.
 
 Giới hạn: hai bản đồ khám phá 72×40m, đấu trường 20×12m với 1–3 đối thủ/nhóm; chưa có chiến dịch hoặc hệ thống đồ rơi trang bị. Bộ kiểm thử model/DOM kiểm tra hành vi; không thay thế kiểm thử hình ảnh trên trình duyệt.
 
@@ -61,7 +62,7 @@ Bấm **THÁM HIỂM** để mở danh sách địa điểm bên phải. Mỗi t
 - Chuột trái: đi tới điểm trống, tự vòng vật cản. Bấm NPC/tài nguyên/nhóm địch để tự tới gần và tương tác. Không giới hạn mét theo lượt ngoài khám phá.
 - Rê sát viền: kéo camera từ từ. **Về nhân vật** đưa camera về chỗ đang đứng.
 - **M / Bản đồ**: bản đồ nhỏ; NPC là chấm vàng, hover hiện tên, bấm để tìm đường tới NPC. Chấm đỏ là nhóm địch, hình thoi xanh là bạn.
-- Solgaard có tường thành/cổng ở Bắc–Đông–Nam–Tây, bốn tháp góc, nhà gạch đổ nát; ba NPC: Thầy thuốc Harrington, Thợ rèn Arch, Tu sĩ Von Swarzer. Harrington bán thuốc; Arch và Von Swarzer vẫn khóa nội dung.
+- Solgaard có tường thành/cổng ở Bắc–Đông–Nam–Tây, bốn tháp góc, nhà gạch đổ nát; ba NPC: Thầy thuốc Harrington, Thợ rèn Arch, Tu sĩ Von Swarzer. Harrington bán thuốc; Arch mở Mua/Bán trang bị, Cường hóa/Khảm nạm hiện khóa; Von Swarzer vẫn khóa nội dung.
 - Irrowa có6–10 nhóm quái Lv1–5, 8–16 que gỗ,4–8 mỏ đá,3–7 mỏ đồng mỗi lượt thám hiểm. Nhặt/khai thác mỗi điểm nhận1–3 đơn vị, lưu ngay vào Túi đồ. Mỗi điểm thu thập một lần.
 - Bấm nhóm địch, xem danh sách tên/level/Máu/Giáp/Kháng phép/tầm, chọn Chiến đấu hoặc Quay lại. Combat chuyển sang đấu trường riêng và dùng đúng đối thủ đã xem.
 - Thắng nhận XP và Relz một lần, nhóm biến mất khỏi bản đồ. **Trở lại thám hiểm** quay về vị trí vừa rời; thua có thể thử lại hoặc về bản đồ. Không đổi khu khi trận chưa kết thúc.
@@ -70,7 +71,7 @@ Tài nguyên đã sở hữu, Relz, nhóm đã thắng, địa điểm và vị 
 
 ## XP và trở lại arena · v0.12.2
 
-XP lên cấp L→L+1: **100 +45 × (L−1 +floor(L/10))**. XP mỗi quái cấp M: **max(1, floor(4×√M))**. Thưởng cả nhóm là tổng từng quái, chỉ nhận khi thắng. Chưa có điều chỉnh theo chênh lệch cấp. Trần hiện tại vẫn cấp30; XP dư trong save cũ được quy đổi qua các mốc mới khi tải, không mất XP hoặc dữ liệu trang bị/túi.
+XP lên cấp L→L+1: **100 +45 × (L−1 +floor(L/10))**. XP mỗi quái cấp M từ v0.15: **3 × max(1, floor(4×√M))**, tức gấp3 phần thưởng đã làm tròn trước đây. Ví dụ Lv1=12, Lv5=24, Lv10=36, Lv20=51, Lv30=63 XP. XP đã lưu không nhân lại. Thưởng cả nhóm là tổng từng quái, chỉ nhận khi thắng. Chưa có điều chỉnh theo chênh lệch cấp. Trần hiện tại vẫn cấp30; XP dư trong save cũ được quy đổi qua các mốc mới khi tải, không mất XP hoặc dữ liệu trang bị/túi.
 
 Trong combat, mở bất kỳ menu bên trái sẽ có thanh cố định **Quay lại trận chiến**. Nút trở về đúng trận, giữ nguyên HP/Năng lượng/mét đã đi/lượt/hồi chiêu/đối thủ; không bắt đầu trận mới. Thám hiểm vẫn bị chặn khi combat chưa kết thúc, nhưng luôn có đường trở lại arena.
 
@@ -78,7 +79,7 @@ Trong combat, mở bất kỳ menu bên trái sẽ có thanh cố định **Quay
 
 Hai thuốc đều **15 Relz**: Tiểu hoàn đan hồi12–24 Máu; Tiểu linh lộ hồi1–2 Năng lượng. Cả hai dùng1 Bonus Action, không tốn Năng lượng. Mua ở Harrington → Túi đồ → chọn một trong bốn ô → Gắn thuốc. Hủy xác nhận không tiêu hao; xác nhận trừ1 vật phẩm và lưu ngay. Các ô cùng loại dùng chung chồng vật phẩm.
 
-Kinh tế tạm cho bản thử:100 Relz ban đầu (save cũ nhận một lần), thưởng mỗi địch =2+3×cấp; bán thuốc7 Relz, gỗ1/đá2/đồng4. Giá bán trang bị Common/Uncommon/Rare/Epic/Legendary/Mythic lần lượt5/8/15/30/60/120. Không bán được trang bị đang mặc, mỗi trang bị bán một lần. Relz hiển thị dấu phẩy hàng nghìn ở góc trên phải Túi đồ.
+Kinh tế tạm cho bản thử:100 Relz ban đầu (save cũ nhận một lần), thưởng mỗi địch =2+3×cấp; bán thuốc7 Relz, gỗ1/đá2/đồng4. Trang bị Common theo ITEM có giá mua15×(cấp yêu cầu+1), bán lại một nửa làm tròn xuống; đồ mẫu từ bản lưu cũ giữ giá bán5/8/15/30/60/120 theo độ hiếm. Bán từng đơn vị; nếu đang mặc thì giữ lại một đơn vị, vẫn bán được bản dư. Relz hiển thị icon đồng xu và12 chữ số có dấu phẩy ở góc trên phải Túi đồ, các vị trí0 đầu làm mờ; giới hạn999,999,999,999 Relz.
 
 Arena trải rộng ngang khung thám hiểm; bỏ sidebar nhật ký/mục tiêu. Chọn đơn vị mở khối thông tin cố định góc trên trái: Máu/Năng lượng/hiệu ứng/bốn kỹ năng; hover avatar xem chỉ số. Bấm lại đơn vị khi không chọn thao tác hoặc nút× để bỏ chọn. Thanh dưới có bốn ô thuốc nhỏ → tài nguyên → sáu ô thao tác: Di chuyển1, đánh thường2, bốn kỹ năng3–6. Tooltip chỉ có bậc hiện tại, CD hiện trong vòng tròn ở góc ô. Mỗi loại địch có bốn kỹ năng và thực sự dùng Action/Bonus, Năng lượng, cooldown; hiệu ứng theo cùng registry/đồng hồ nguồn. **Rời chiến đấu** trở về đúng lượt thám hiểm, không thưởng và không đánh dấu nhóm bị hạ, hủy xử lý/hoạt ảnh trận cũ.
 
@@ -95,3 +96,5 @@ V0.14.0: Máu/Sức mạnh/Nội lực gốc Lv1 giảm khoảng30%, Chính xác
 V0.14.1: dùng logo Remnant of the Empire / Đế Chế Hoang Tàn trên màn hình tạo nhân vật và nhận diện điều hướng. Logo tự co theo khung, giữ tỷ lệ; bản HTML offline nhúng ảnh một lần và dùng lại cho mọi vị trí.
 
 V0.14.2: không chọn nhân vật chính để xem bảng mục tiêu. Chỉ bật tương tác với bản thân khi đang chọn kỹ năng tự dùng/buff tự dùng được; mở xác nhận và vòng chỉ báo, không mở bảng thông tin. Chọn địch vẫn bình thường; hiệu ứng của bạn luôn ở hai rail ngoài dock.
+
+V0.15.0: XP từng quái gấp3; nhập75 mẫu trang bị từ ITEM.docx đến cấp30, mở shop Common của Arch với lọc bảy nhóm trang bị. Túi đồ thống nhất, theo dõi số lượng thực và giữ đồ hợp lệ từ save cũ. Nhẫn bảo thạch Lv25 theo xác nhận; Dây chuyền mã não giữ Lv20 như file. Cường hóa/Khảm nạm chưa mở.

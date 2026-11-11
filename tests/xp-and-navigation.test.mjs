@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {model} from './model.mjs';
 import {setup} from './helpers.mjs';
 const {R,P}=model();
-test('XP uses the agreed decade milestones and floor4sqrt monster rewards',()=>{
- for(const [lv,threshold,reward,kills] of [[1,100,4,25],[9,460,12,39],[10,550,12,46],[20,1045,17,62],[30,1540,21,74]]){assert.equal(R.xpThreshold(lv),threshold);assert.equal(R.xpForMonster(lv),reward);assert.equal(Math.ceil(threshold/reward),kills);}
- assert.equal(R.xpRequired(30),0);assert.equal(R.xpForMonster(0),1);assert.equal(R.xpForMonster(5),8);
+test('XP uses the agreed decade milestones and tripled floor4sqrt monster rewards',()=>{
+ for(const [lv,threshold,reward,kills] of [[1,100,12,9],[9,460,36,13],[10,550,36,16],[20,1045,51,21],[30,1540,63,25]]){assert.equal(R.xpThreshold(lv),threshold);assert.equal(R.xpForMonster(lv),reward);assert.equal(Math.ceil(threshold/reward),kills);}
+ assert.equal(R.xpRequired(30),0);assert.equal(R.xpForMonster(0),3);assert.equal(R.xpForMonster(5),24);
 });
 test('old saved XP carries through the new thresholds without loss and awards the appropriate skill budget',()=>{
  const p=P.normalizeProgress({version:10,classId:'Fighter',level:1,xp:280,ranks:{'fighter-strike':1},loadout:['fighter-strike',null,null],equipment:{weapon:'Fighter-weapon-Common-0'},world:{materials:{wood:2}}});
