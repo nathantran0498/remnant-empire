@@ -353,3 +353,13 @@ body{padding-left:var(--nav-width)}
 #field .arena-target .effect-tags{display:flex;flex-direction:row;flex-wrap:wrap;align-items:flex-start;gap:5px}
 #field .arena-target .effect-tag{width:auto;max-width:100%;flex:0 1 auto;min-width:0}
 #field .arena-target .effect-name{overflow-wrap:anywhere;white-space:normal}
+
+/* Skill reset beside the available-point orb. */
+.skill-point-tools{display:flex;align-items:center;gap:12px;flex-shrink:0}
+#skill-reset-control{display:inline-flex;border-radius:50%}
+.skill-reset-button{width:36px;height:36px;border-radius:50%;padding:8px;margin:0;display:grid;place-items:center;background:#e5d4a5;color:#283725;border:1px solid #b8a16a}
+.skill-reset-button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.skill-reset-button:disabled{opacity:.45;cursor:not-allowed}
+#skill-reset-control:focus-visible,.skill-reset-button:focus-visible{outline:2px solid #e2c57f;outline-offset:4px}
+.skill-reset-error{color:#ffd0b4!important;min-height:1.5em}
+@media(max-width:600px){.skill-point-tools{gap:7px}.skill-reset-button{width:32px;height:32px;padding:6px}}

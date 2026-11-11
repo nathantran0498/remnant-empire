@@ -1,6 +1,6 @@
 # Remnant of the Empire
 
-Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.18.3.
+Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.18.4.
 
 ## Chơi
 
@@ -145,3 +145,5 @@ V0.18.1: đồng bộ chip hiệu ứng nhân vật/đối thủ theo registry c
 V0.18.2: Bước Chân Đạo Tặc cộng ngay 3m vào Tốc độ và ngân sách di chuyển còn lại khi thi triển, giữ quãng đường đã tiêu hao, áp dụng Chậm/Bất Động và không cộng chồng khi làm mới. Đồng bộ tooltip, aura và khả năng di chuyển thực tế; giữ thời lượng hiệu ứng theo lượt người thi triển.
 
 V0.18.3: Bền Bỉ của Fighter tăng 1% Giáp và Kháng phép mỗi lớp ở bậc 1, thêm 0,5 điểm phần trăm mỗi bậc (1% / 1,5% / 2% / 2,5% / 3%).
+
+V0.18.4: nút mũi tên tròn bên trái điểm kỹ năng cho phép đặt lại toàn bộ điểm với phí 5,000 Relz. Xác nhận theo giao diện game, hoàn điểm đã cộng, tháo kỹ năng mang theo và cập nhật bị động/chỉ số ngay; không cho đặt lại khi đang giao tranh, thiếu tiền hoặc chưa cộng điểm.
