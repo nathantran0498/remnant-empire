@@ -170,8 +170,8 @@ body{padding-left:var(--nav-width)}
 
 .result-overlay{z-index:80}.action-popover{z-index:90}
 
-/* Arena dock: one compact stack inside the map, including landscape layouts. */
-#field .command-panel{
+/* Shared styling for the player combat controls. */
+#battle-view .command-panel{
   position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:30;
   display:grid;grid-template-columns:minmax(0,1fr);gap:8px;
   width:min(424px,calc(100% - 24px));max-width:none;min-width:0;
@@ -181,97 +181,79 @@ body{padding-left:var(--nav-width)}
   box-shadow:0 8px 28px #06150cc4,inset 0 1px #f4e7bd1c;
   backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
 }
-#field .command-panel .skill{background:#e9dfc7;color:#243124;border-color:#b8a781;opacity:1}
-#field .command-panel .skill:hover:not(:disabled){background:#fff2cd;border-color:#c59c42}
-#field .command-panel .skill.selected{background:#f5dda0;border-color:#b78b35}
-#field .command-panel .skill:disabled{background:#c7cdbd;color:#4b5744;border-color:#96a087;opacity:1}
-#field .command-panel .skill .skill-icon{color:#594a2b}
-#field #hero-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#field .battle-items{display:grid;grid-template-columns:repeat(4,32px);justify-content:center;gap:7px;margin:0;min-width:0}
-#field .battle-items .skill-slot{width:32px;min-width:0}
-#field .battle-items .skill,#field .battle-item-empty{width:32px;height:32px;min-height:0;margin:0;padding:0;border-radius:5px}
-#field .battle-items .skill-icon{font-size:18px;height:auto;line-height:1;margin:0}
-#field .battle-items .key,#field .battle-item-empty small{font-size:8px;left:3px;top:2px}
-#field .battle-items .item-count{left:3px;bottom:2px;font-size:9px;line-height:1}
-#field .battle-items .skill-resource{right:3px;bottom:3px;top:auto}
-#field .battle-items .resource-icon{width:6px;height:6px}
-#field .battle-item-empty{font-size:19px}
-#field .arena-status{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0;width:100%;margin:0;padding:0}
-#field .arena-identity-row{display:flex;align-items:center;gap:9px;min-width:0;min-height:28px}
-#field .arena-portrait{position:relative;display:grid;place-items:center;flex:0 0 25px;width:25px;height:28px;background:linear-gradient(135deg,#4b6653,#223e36);border:1px solid #73816a;border-radius:5px}
-#field .arena-portrait #portrait-icon{position:static;font-size:21px;line-height:1;color:#d7dfbf}
-#field .arena-portrait #hero-level-badge{position:absolute;right:-4px;bottom:-3px;font-size:8px;line-height:12px;padding:0 3px;background:#c6ad77;color:#202c22;border:1px solid #1a251f;border-radius:3px}
-#field .arena-identity-row #hero-name{display:block;flex:1;min-width:0;margin:0;padding:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f0e8ce;font-size:11px;font-weight:600;line-height:18px}
-#field .arena-identity-row #hero-class-label{display:none}
-#field .arena-resource-line{display:grid;grid-template-columns:60px minmax(20px,1fr) max-content;align-items:center;column-gap:7px;min-width:0;min-height:15px;margin:0;padding:0;line-height:15px}
-#field .arena-resource-label{display:block;min-width:0;margin:0;padding:0;color:#b7d3a8;font-size:9px;white-space:nowrap}
-#field .arena-resource-label.mana-color{color:#9dcde2}
-#field .arena-resource-line .meter{display:block;width:100%;min-width:0;height:6px;margin:0;border-radius:3px}
-#field .arena-resource-line>b{display:block;min-width:62px;margin:0;padding:0;color:#e2e8d8;text-align:right;font-size:9px;font-weight:500;line-height:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
-#field .arena-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px 12px;min-width:0;min-height:18px;margin:2px 0 0;padding:0;color:#d1dcc2;font-size:9px;line-height:16px}
-#field .arena-actions>span{display:inline-flex;flex:0 0 auto;align-items:center;gap:6px;min-height:18px;margin:0;white-space:nowrap}
-#field .arena-actions .resource-icon{display:inline-block;flex:0 0 8px;width:8px;height:8px;margin:0}
-#field .arena-actions .spent{color:#a9b4a0}
-#field .arena-actions b{font-size:11px;font-weight:400;line-height:16px}
-#field .command-bottom{display:grid;grid-template-columns:minmax(0,1fr) 88px;align-items:center;gap:12px;min-width:0;width:100%;flex:none}
-#field #skills{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;justify-content:center;width:100%;min-width:0;flex:none}
-#field #skills .skill-slot{display:block;min-width:0;width:100%}
-#field #skills .skill{display:grid;place-items:center;width:100%;height:auto;aspect-ratio:1;min-height:0;margin:0;padding:0;border-radius:5px}
-#field #skills .skill-icon{height:auto;font-size:23px;line-height:1;margin:0}
-#field #skills .key{left:3px;top:2px;font-size:8px}
-#field #skills .skill-resource{right:4px;bottom:4px;top:auto;line-height:0}
-#field #skills .resource-icon{width:7px;height:7px}
-#field .cooldown-badge{width:20px;height:20px;top:-5px;right:-5px;border-width:1px;font-size:10px}
-#field #end-turn{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;width:88px;min-width:0;height:42px;min-height:0;margin:0;padding:4px;border-radius:5px}
-#field #end-turn>span{font-size:9px;white-space:nowrap}
-#field #end-turn small{font-size:8px;margin:0}
-#field #end-turn small b{font-size:11px;margin-left:4px}
+#battle-view .command-panel .skill{background:#e9dfc7;color:#243124;border-color:#b8a781;opacity:1}
+#battle-view .command-panel .skill:hover:not(:disabled){background:#fff2cd;border-color:#c59c42}
+#battle-view .command-panel .skill.selected{background:#f5dda0;border-color:#b78b35}
+#battle-view .command-panel .skill:disabled{background:#c7cdbd;color:#4b5744;border-color:#96a087;opacity:1}
+#battle-view .command-panel .skill .skill-icon{color:#594a2b}
+#battle-view #hero-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#battle-view .battle-items{display:grid;grid-template-columns:repeat(4,32px);justify-content:center;gap:7px;margin:0;min-width:0}
+#battle-view .battle-items .skill-slot{width:32px;min-width:0}
+#battle-view .battle-items .skill,#battle-view .battle-item-empty{width:32px;height:32px;min-height:0;margin:0;padding:0;border-radius:5px}
+#battle-view .battle-items .skill-icon{font-size:18px;height:auto;line-height:1;margin:0}
+#battle-view .battle-items .key,#battle-view .battle-item-empty small{font-size:8px;left:3px;top:2px}
+#battle-view .battle-items .item-count{left:3px;bottom:2px;font-size:9px;line-height:1}
+#battle-view .battle-items .skill-resource{right:3px;bottom:3px;top:auto}
+#battle-view .battle-items .resource-icon{width:6px;height:6px}
+#battle-view .battle-item-empty{font-size:19px}
+#battle-view .arena-status{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0;width:100%;margin:0;padding:0}
+#battle-view .arena-identity-row{display:flex;align-items:center;gap:9px;min-width:0;min-height:28px}
+#battle-view .arena-portrait{position:relative;display:grid;place-items:center;flex:0 0 25px;width:25px;height:28px;background:linear-gradient(135deg,#4b6653,#223e36);border:1px solid #73816a;border-radius:5px}
+#battle-view .arena-portrait #portrait-icon{position:static;font-size:21px;line-height:1;color:#d7dfbf}
+#battle-view .arena-portrait #hero-level-badge{position:absolute;right:-4px;bottom:-3px;font-size:8px;line-height:12px;padding:0 3px;background:#c6ad77;color:#202c22;border:1px solid #1a251f;border-radius:3px}
+#battle-view .arena-identity-row #hero-name{display:block;flex:1;min-width:0;margin:0;padding:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f0e8ce;font-size:11px;font-weight:600;line-height:18px}
+#battle-view .arena-identity-row #hero-class-label{display:none}
+#battle-view .arena-resource-line{display:grid;grid-template-columns:60px minmax(20px,1fr) max-content;align-items:center;column-gap:7px;min-width:0;min-height:15px;margin:0;padding:0;line-height:15px}
+#battle-view .arena-resource-label{display:block;min-width:0;margin:0;padding:0;color:#b7d3a8;font-size:9px;white-space:nowrap}
+#battle-view .arena-resource-label.mana-color{color:#9dcde2}
+#battle-view .arena-resource-line .meter{display:block;width:100%;min-width:0;height:6px;margin:0;border-radius:3px}
+#battle-view .arena-resource-line>b{display:block;min-width:62px;margin:0;padding:0;color:#e2e8d8;text-align:right;font-size:9px;font-weight:500;line-height:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#battle-view .arena-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px 12px;min-width:0;min-height:18px;margin:2px 0 0;padding:0;color:#d1dcc2;font-size:9px;line-height:16px}
+#battle-view .arena-actions>span{display:inline-flex;flex:0 0 auto;align-items:center;gap:6px;min-height:18px;margin:0;white-space:nowrap}
+#battle-view .arena-actions .resource-icon{display:inline-block;flex:0 0 8px;width:8px;height:8px;margin:0}
+#battle-view .arena-actions .spent{color:#a9b4a0}
+#battle-view .arena-actions b{font-size:11px;font-weight:400;line-height:16px}
+#battle-view .command-bottom{display:grid;grid-template-columns:minmax(0,1fr) 88px;align-items:center;gap:12px;min-width:0;width:100%;flex:none}
+#battle-view #skills{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;justify-content:center;width:100%;min-width:0;flex:none}
+#battle-view #skills .skill-slot{display:block;min-width:0;width:100%}
+#battle-view #skills .skill{display:grid;place-items:center;width:100%;height:auto;aspect-ratio:1;min-height:0;margin:0;padding:0;border-radius:5px}
+#battle-view #skills .skill-icon{height:auto;font-size:23px;line-height:1;margin:0}
+#battle-view #skills .key{left:3px;top:2px;font-size:8px}
+#battle-view #skills .skill-resource{right:4px;bottom:4px;top:auto;line-height:0}
+#battle-view #skills .resource-icon{width:7px;height:7px}
+#battle-view .cooldown-badge{width:20px;height:20px;top:-5px;right:-5px;border-width:1px;font-size:10px}
+#battle-view #end-turn{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;width:88px;min-width:0;height:42px;min-height:0;margin:0;padding:4px;border-radius:5px}
+#battle-view #end-turn>span{font-size:9px;white-space:nowrap}
+#battle-view #end-turn small{font-size:8px;margin:0}
+#battle-view #end-turn small b{font-size:11px;margin-left:4px}
 #field .map-label{top:17px;bottom:auto}
 #field .arena-target{max-height:calc(100% - 242px)}
 @media(max-width:600px){
-  #field .command-panel{width:min(350px,calc(100% - 16px));bottom:8px;padding:9px;gap:7px}
-  #field .command-bottom{grid-template-columns:minmax(0,1fr);gap:7px}
-  #field #skills{gap:7px;max-width:290px;justify-self:center}
-  #field #skills .skill-icon{font-size:21px}
-  #field #end-turn{width:100%;height:27px;flex-direction:row;gap:12px}
+  #battle-view .command-panel{width:min(350px,calc(100% - 16px));bottom:8px;padding:9px;gap:7px}
+  #battle-view .command-bottom{grid-template-columns:minmax(0,1fr);gap:7px}
+  #battle-view #skills{gap:7px;max-width:290px;justify-self:center}
+  #battle-view #skills .skill-icon{font-size:21px}
+  #battle-view #end-turn{width:100%;height:27px;flex-direction:row;gap:12px}
   #field .arena-target{max-height:calc(100% - 270px)}
 }
 @media(max-width:380px){
-  #field .command-panel{padding:8px;gap:6px}
-  #field #skills{gap:6px}
-  #field #skills .skill-icon{font-size:19px}
-  #field .arena-actions{column-gap:9px}
+  #battle-view .command-panel{padding:8px;gap:6px}
+  #battle-view #skills{gap:6px}
+  #battle-view #skills .skill-icon{font-size:19px}
+  #battle-view .arena-actions{column-gap:9px}
 }
 
 /* Shared action costs: bottom-left, away from shortcut and cooldown corners. */
-#field #skills .skill-resource,#field .battle-items .skill-resource,#field .target-skill .skill-resource{
+#battle-view #skills .skill-resource,#battle-view .battle-items .skill-resource,#field .target-skill .skill-resource{
   position:absolute;left:4px;right:auto;top:auto;bottom:4px;display:flex;line-height:0;
 }
-#field .battle-items .item-count{left:auto;right:4px}
+#battle-view .battle-items .item-count{left:auto;right:4px}
 #field .target-skill{position:relative;min-width:0}
 #field .target-skill .skill-resource .resource-icon{width:8px;height:8px;flex:0 0 8px}
 #field .target-kit{padding-top:5px;padding-right:5px}
 #field .target-skill .cooldown-badge{position:absolute;top:-5px;right:-5px;left:auto;bottom:auto}
-/* These rails sit outside the translucent player dock and stay independent of selection. */
-#field .hero-effect-rail{
-  position:absolute;top:52px;bottom:auto;width:144px;max-height:150px;
-  overflow:auto;scrollbar-width:thin;scrollbar-color:#a49260 #203625;
-}
-#field .hero-buff-rail{right:calc(100% + 8px);left:auto}
-#field .hero-debuff-rail{left:calc(100% + 8px);right:auto}
-#field .hero-effect-rail .target-effects{margin:0}
-#field .hero-effect-rail .target-effects>small{display:none}
-#field .hero-effect-rail .effect-tags{display:flex;flex-direction:column;align-items:stretch;gap:5px}
-#field .hero-effect-rail .effect-tag{display:flex;justify-content:space-between;gap:7px;width:100%;min-height:29px;padding:4px 5px 4px 8px;box-shadow:0 3px 9px #071d1466}
-#field .hero-effect-rail .effect-name{font-size:10px;line-height:1.4}
-#field .hero-effect-rail .effect-turns{flex:0 0 21px;width:21px;height:21px;font-size:10px}
-@media(max-width:1000px){
-  #field .hero-effect-rail{top:auto;bottom:calc(100% + 8px);width:calc(50% - 4px);max-height:100px}
-  #field .hero-buff-rail{left:0;right:auto}
-  #field .hero-debuff-rail{right:0;left:auto}
-}
-#field #skills .skill-resource .resource-icon{width:8px;height:8px;flex:0 0 8px}
-#field .battle-items .skill-resource .resource-icon{width:7px;height:7px;flex:0 0 7px}
+#battle-view #skills .skill-resource .resource-icon{width:8px;height:8px;flex:0 0 8px}
+#battle-view .battle-items .skill-resource .resource-icon{width:7px;height:7px;flex:0 0 7px}
 
 /* Equipment previews keep the committed stat on the right, with a smaller delta immediately left. */
 #character-stats .stat-row{display:grid;grid-template-columns:minmax(0,1fr) max-content max-content;align-items:center;column-gap:8px}
@@ -369,7 +351,7 @@ body{padding-left:var(--nav-width)}
 .skill-reset-error{color:#ffd0b4!important;min-height:1.5em}
 @media(max-width:600px){.skill-point-tools{gap:7px}.skill-reset-button{width:32px;height:32px;padding:6px}}
 
-#field .arena-portrait{cursor:help}
+#battle-view .arena-portrait{cursor:help}
 
 .basic-attack-tier .tier-label{padding-top:33px}
 .basic-attack-label{position:absolute;bottom:5px;font-size:8px;letter-spacing:.5px;color:#4b593d}
@@ -381,6 +363,38 @@ main#battle-view{height:auto;min-height:0;padding-top:12px;padding-bottom:10px}
 #exploration-field{touch-action:none;user-select:none;-webkit-user-select:none}
 #exploration-canvas{touch-action:none}
 #exploration-field.map-dragging,#exploration-field.map-dragging *{cursor:grabbing!important}
+
+/* Player controls occupy their own column beside the arena. */
+#battle-view .game-layout{display:grid;grid-template-columns:minmax(0,1fr) 244px;gap:16px;align-items:start}
+#battle-view .combat-column{display:flex;flex-direction:column;min-width:0}
+#battle-view .combat-player-panel{position:relative;inset:auto;transform:none;z-index:30;display:flex;flex-direction:column;gap:10px;width:100%;max-width:none;min-width:0;height:var(--combat-side-height,calc(100dvh - 170px));max-height:var(--combat-side-height,calc(100dvh - 170px));margin:0;padding:12px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#a49260 #203625}
+#battle-view .arena-status{flex:0 0 auto;gap:9px}
+#battle-view .arena-portrait{width:36px;height:40px;flex-basis:36px}
+#battle-view .arena-portrait #portrait-icon{font-size:27px}
+#battle-view .arena-portrait #hero-level-badge{font-size:10px;line-height:14px}
+#battle-view .arena-identity-row{min-height:44px;gap:12px}
+#battle-view .arena-identity-row #hero-name{font-size:13px;line-height:20px}
+#battle-view .arena-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 8px;justify-content:stretch}
+#battle-view .arena-actions>span{justify-content:center}
+#battle-view #move-state{grid-column:1 / -1}
+#battle-view .command-bottom{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:10px;flex:0 0 auto}
+#battle-view #skills{grid-template-columns:repeat(2,56px);grid-auto-rows:56px;grid-auto-flow:row;justify-content:space-evenly;gap:8px;max-width:none}
+#battle-view #skills .skill{width:56px;height:56px;aspect-ratio:1}
+#battle-view #skills .skill-icon{font-size:27px}
+#battle-view #end-turn{width:100%;height:32px;flex-direction:row;gap:12px}
+#battle-view .hero-effects{flex:0 0 auto;margin-top:auto;padding-top:10px;border-top:1px solid #d9cb9533}
+#battle-view .hero-effects h3{font-size:9px;letter-spacing:1px;margin:0 0 8px;color:#d9c58c}
+#battle-view .hero-effect-rail{position:static;inset:auto;width:100%;max-height:none;overflow:visible}
+#battle-view .hero-effect-rail .target-effects{margin:8px 0 0}
+#battle-view .hero-effect-rail .target-effects>small{display:block;font-size:9px;margin-bottom:5px}
+#battle-view .hero-effect-rail .effect-tags{display:flex;flex-direction:row;flex-wrap:wrap;gap:5px}
+#battle-view .hero-effect-rail .effect-tag{max-width:100%;width:auto;min-height:25px;gap:6px;padding:3px 4px 3px 7px}
+#battle-view .hero-effect-rail .effect-name{font-size:9px;line-height:1.4}
+#battle-view .hero-effect-rail .effect-turns{flex:0 0 20px;width:20px;height:20px;font-size:9px}
+#hero-effects-empty{font-size:10px;line-height:1.6;color:#afbea5;margin:0}
+#field .arena-target{max-height:calc(100% - 32px)}
+@media(max-width:950px){#battle-view .game-layout{grid-template-columns:minmax(0,1fr)}#battle-view .combat-player-panel{height:auto;max-height:none;overflow:visible;max-width:360px;justify-self:end}}
+@media(max-height:700px) and (min-width:951px){#battle-view .combat-player-panel{gap:7px;padding:10px}#battle-view #skills{grid-template-columns:repeat(2,50px);grid-auto-rows:50px;gap:7px}#battle-view #skills .skill{width:50px;height:50px}}
 </style>
 </head>
 <body>
@@ -389,9 +403,9 @@ main#battle-view{height:auto;min-height:0;padding-top:12px;padding-bottom:10px}
 <div class="nav-player"><span id="nav-avatar">♜</span><strong id="nav-name">Người lữ hành</strong><small id="nav-class">Chọn nhân vật để bắt đầu</small></div>
 <div class="nav-section-label">HÀNH TRÌNH CỦA BẠN</div>
 <nav class="nav-pages"><button data-view="character" class="nav-current"><span>♟</span>Nhân vật</button><button data-view="skills"><span>✦</span>Kỹ năng <b id="nav-points" hidden></b></button><button data-view="inventory"><span>▣</span>Túi đồ</button><button data-view="quests"><span>!</span>Nhiệm vụ</button></nav>
-<div class="nav-bottom"><button id="explore-button" class="explore-launch">⌖ <span>THÁM HIỂM</span> →</button><small>THẠCH LÂM · CHƯƠNG I</small><span class="nav-version">BẢN THỬ NGHIỆM · v0.18.10</span></div>
+<div class="nav-bottom"><button id="explore-button" class="explore-launch">⌖ <span>THÁM HIỂM</span> →</button><small>THẠCH LÂM · CHƯƠNG I</small><span class="nav-version">BẢN THỬ NGHIỆM · v0.18.11</span></div>
 </aside>
-<header class="topbar"><div class="brand"><img class="game-logo" data-embedded-image="assets/remnant-logo.png" width="1774" height="887" alt="Remnant of the Empire — Đế Chế Hoang Tàn" decoding="async"></div><nav><span class="nav-active" id="active-location">Nhân vật</span><button id="guide">Hướng dẫn <span>?</span></button></nav><div class="build"><i></i> BẢN THỬ NGHIỆM <span>v0.18.10</span></div></header>
+<header class="topbar"><div class="brand"><img class="game-logo" data-embedded-image="assets/remnant-logo.png" width="1774" height="887" alt="Remnant of the Empire — Đế Chế Hoang Tàn" decoding="async"></div><nav><span class="nav-active" id="active-location">Nhân vật</span><button id="guide">Hướng dẫn <span>?</span></button></nav><div class="build"><i></i> BẢN THỬ NGHIỆM <span>v0.18.11</span></div></header>
 <div id="battle-return-bar" class="battle-return-bar" hidden><span id="battle-return-status">Trận chiến đang diễn ra</span><button id="resume-battle">← Quay lại trận chiến</button></div>
 <section id="character-view" class="workspace-view" aria-label="Nhân vật" hidden>
 <div class="workspace-topline"><span class="eyebrow">HÀNH TRÌNH / NHÂN VẬT</span><button id="workspace-change-character">Đổi nhân vật ↗</button></div>
@@ -422,13 +436,13 @@ main#battle-view{height:auto;min-height:0;padding-top:12px;padding-bottom:10px}
 <section class="page-title"><div><div class="eyebrow">CHƯƠNG I <span>/</span> RỪNG TÀN TRO</div><h1>Tàn tích Thạch Lâm<span>Giao tranh 01</span></h1></div><div class="head-tools"><button class="quiet" id="leave-battle">Rời chiến đấu</button><button class="quiet" id="return-exploration" hidden>← Trở lại bản đồ</button><button class="quiet" id="character-menu">Đổi nhân vật</button><button class="quiet" id="open-tree">Kỹ năng</button><button class="quiet" id="speed">◷ <span>Tốc độ ×1</span></button><button class="quiet" id="restart">↻ Chơi lại</button></div></section>
 <div class="game-layout"><section class="combat-column">
 <div class="initiative"><div class="round-label"><small>VÒNG</small><strong id="round">01</strong></div><div class="turns" id="turns"></div><span class="turn-caption" id="phase">Lượt của bạn</span></div>
-<div class="battlefield" id="field"><section class="target panel arena-target" id="target-panel" hidden></section><canvas id="battle" width="1200" height="720" aria-label="Bản đồ chiến đấu 20 × 12 mét"></canvas><div id="unit-buttons"></div><div id="damage-numbers" aria-live="polite" aria-label="Sát thương trên chiến trường"></div><div class="map-label"><span class="live-dot"></span> THẠCH LÂM · 20 × 12 m</div><div class="map-scale"><span></span>2 m</div><div class="compass">N<span>↑</span></div><div class="map-hint" id="map-hint">Chọn Di chuyển hoặc kỹ năng ở thanh dưới để bắt đầu.</div><div class="action-popover" id="action-popover" role="group" aria-label="Xác nhận hành động tại mục tiêu" hidden><div class="popover-heading"><strong id="popover-title"></strong><span id="popover-resource"></span></div><div id="popover-target"></div><div id="popover-detail" aria-live="polite"></div><div class="popover-buttons"><button id="confirm" aria-label="Xác nhận hành động" hidden><span aria-hidden="true">✓</span> Xác nhận</button><button id="cancel" aria-label="Hủy hành động" hidden><span aria-hidden="true">✕</span> Hủy</button></div></div><section class="command-panel" aria-label="Điều khiển chiến đấu"><aside id="hero-buffs" class="hero-effect-rail hero-buff-rail" aria-label="Hiệu ứng có lợi của bạn" hidden></aside><aside id="hero-debuffs" class="hero-effect-rail hero-debuff-rail" aria-label="Hiệu ứng bất lợi của bạn" hidden></aside><div id="battle-items" class="battle-items"></div><div class="arena-status"><div class="arena-identity-row"><div class="arena-portrait" tabindex="0" role="button" aria-label="Xem chỉ số thực tế trong trận" data-tooltip="Chỉ số thực tế trong trận" data-tooltip-heading="Chỉ số trong trận" data-tooltip-static><span id="portrait-icon">♜</span><span id="hero-level-badge">1</span></div><strong id="hero-name">Nhân vật</strong><span id="hero-class-label"></span></div><div class="arena-resource-line"><span class="arena-resource-label">Máu</span><div class="meter hp"><i id="hero-hp-fill"></i></div><b id="hero-hp"></b></div><div class="arena-resource-line"><span class="arena-resource-label mana-color" data-tooltip="Năng lượng hiện tại và tối đa để sử dụng kỹ năng." data-tooltip-heading="Năng lượng" tabindex="0" data-tooltip-static>Năng lượng</span><div id="mana-meter" class="meter mana" role="progressbar" aria-label="Năng lượng" aria-valuemin="0"><i id="hero-mp-fill"></i></div><b id="hero-mp"></b></div><div class="arena-actions"><span id="action-state"></span><span id="bonus-state"></span><span id="move-state"></span></div></div><div class="command-bottom"><div class="skills" id="skills"></div><button class="end-turn" id="end-turn"><span>Kết thúc lượt</span><small>SPACE <b>→</b></small></button></div></section><div class="result-overlay" id="result" hidden><div class="result-icon">✧</div><div class="eyebrow">GIAO TRANH KẾT THÚC</div><h2 id="result-title"></h2><p id="result-text"></p><div class="result-buttons"><button id="next-battle">Trận tiếp theo →</button><button id="again">Chơi lại giao tranh ↻</button></div></div></div>
+<div class="battlefield" id="field"><section class="target panel arena-target" id="target-panel" hidden></section><canvas id="battle" width="1200" height="720" aria-label="Bản đồ chiến đấu 20 × 12 mét"></canvas><div id="unit-buttons"></div><div id="damage-numbers" aria-live="polite" aria-label="Sát thương trên chiến trường"></div><div class="map-label"><span class="live-dot"></span> THẠCH LÂM · 20 × 12 m</div><div class="map-scale"><span></span>2 m</div><div class="compass">N<span>↑</span></div><div class="map-hint" id="map-hint">Chọn Di chuyển hoặc kỹ năng trong bảng nhân vật để bắt đầu.</div><div class="action-popover" id="action-popover" role="group" aria-label="Xác nhận hành động tại mục tiêu" hidden><div class="popover-heading"><strong id="popover-title"></strong><span id="popover-resource"></span></div><div id="popover-target"></div><div id="popover-detail" aria-live="polite"></div><div class="popover-buttons"><button id="confirm" aria-label="Xác nhận hành động" hidden><span aria-hidden="true">✓</span> Xác nhận</button><button id="cancel" aria-label="Hủy hành động" hidden><span aria-hidden="true">✕</span> Hủy</button></div></div><div class="result-overlay" id="result" hidden><div class="result-icon">✧</div><div class="eyebrow">GIAO TRANH KẾT THÚC</div><h2 id="result-title"></h2><p id="result-text"></p><div class="result-buttons"><button id="next-battle">Trận tiếp theo →</button><button id="again">Chơi lại giao tranh ↻</button></div></div></div>
 <div class="context-bar"><div><span class="context-symbol" id="context-symbol">✧</span><span id="context-text">Khảo sát chiến trường. Chọn hành động của bạn.</span></div></div>
 
 <div class="bottom-note"><span><i class="cyan-dot"></i> Bạn <i class="red-dot"></i> Địch <i class="gold-dot"></i> Vật cản</span><span><kbd>1–6</kbd> Kỹ năng <kbd>7–0</kbd> Vật phẩm <kbd>M</kbd> Di chuyển <kbd>Esc</kbd> Hủy</span></div>
-</section></div><div class="sr-only" aria-hidden="true"><span id="kill-count"></span><i id="kill-fill"></i><span id="hero-xp"></span></div><div id="log" class="sr-only" role="log" aria-live="polite"></div>
+</section><section class="command-panel combat-player-panel" aria-label="Điều khiển chiến đấu"><div class="arena-status"><div class="arena-identity-row"><div class="arena-portrait" tabindex="0" role="button" aria-label="Xem chỉ số thực tế trong trận" data-tooltip="Chỉ số thực tế trong trận" data-tooltip-heading="Chỉ số trong trận" data-tooltip-static><span id="portrait-icon">♜</span><span id="hero-level-badge">1</span></div><strong id="hero-name">Nhân vật</strong><span id="hero-class-label"></span></div><div class="arena-resource-line"><span class="arena-resource-label">Máu</span><div class="meter hp"><i id="hero-hp-fill"></i></div><b id="hero-hp"></b></div><div class="arena-resource-line"><span class="arena-resource-label mana-color" data-tooltip="Năng lượng hiện tại và tối đa để sử dụng kỹ năng." data-tooltip-heading="Năng lượng" tabindex="0" data-tooltip-static>Năng lượng</span><div id="mana-meter" class="meter mana" role="progressbar" aria-label="Năng lượng" aria-valuemin="0"><i id="hero-mp-fill"></i></div><b id="hero-mp"></b></div><div class="arena-actions"><span id="action-state"></span><span id="bonus-state"></span><span id="move-state"></span></div></div><div class="command-bottom"><div class="skills" id="skills" aria-label="Sáu thao tác chiến đấu"></div><div id="battle-items" class="battle-items"></div><button class="end-turn" id="end-turn"><span>Kết thúc lượt</span><small>SPACE <b>→</b></small></button></div><section class="hero-effects" aria-label="Hiệu ứng đang áp dụng"><h3>HIỆU ỨNG</h3><aside id="hero-buffs" class="hero-effect-rail hero-buff-rail" aria-label="Hiệu ứng có lợi của bạn" hidden></aside><aside id="hero-debuffs" class="hero-effect-rail hero-debuff-rail" aria-label="Hiệu ứng bất lợi của bạn" hidden></aside><p id="hero-effects-empty">Chưa có hiệu ứng.</p></section></section></div><div class="sr-only" aria-hidden="true"><span id="kill-count"></span><i id="kill-fill"></i><span id="hero-xp"></span></div><div id="log" class="sr-only" role="log" aria-live="polite"></div>
 </main><div class="toast" id="toast" role="status"></div>
-<dialog id="help" class="game-modal" aria-labelledby="help-title"><button class="close" id="close-help" aria-label="Đóng">×</button><div class="eyebrow">CẨM NANG CHIẾN TRƯỜNG</div><h2 id="help-title">Mỗi mét đều có ý nghĩa.</h2><p>Mỗi lượt bạn có <b>1 Action, 1 Bonus Action và quãng đường tùy class</b>. Bạn có thể chia nhỏ di chuyển trước và sau khi dùng kỹ năng.</p><p><b>Khi thám hiểm:</b> bấm trái để đi, giữ và kéo chuột trái để xem bản đồ; rê sát viền cũng kéo camera, bấm M xem bản đồ nhỏ. Bấm NPC để trò chuyện, tài nguyên để thu thập, nhóm địch để xem trước rồi chọn chiến đấu.</p><ol><li><b>Bấm nút Di chuyển ở thanh dưới</b>, bấm chọn điểm trống, bấm lại điểm đó rồi chọn ✓ Xác nhận. Đường đi tự vòng qua vật cản.</li><li>Chọn kỹ năng, bấm chọn địch rồi bấm lại địch để mở menu ✓ Xác nhận / ✕ Hủy ngay tại mục tiêu.</li><li><b>Kỹ năng AOE và bẫy</b>: rê chuột xem vùng ảnh hưởng, bấm chọn tâm, bấm lại để mở ✓ / ✕.</li><li><b>Khiên và thuốc</b> mở menu xác nhận trên nhân vật của bạn ngay khi chọn. Hình tròn xanh là Action; hình thoi cam là Bonus Action. Năng lượng khởi đầu đầy theo class; Nội năng hồi năng lượng ở đầu mỗi lượt.</li><li>Kết thúc lượt để địch hành động. Dùng ×2 nếu muốn hoạt ảnh nhanh hơn.</li></ol><p class="help-foot">Đòn thường và Hoả Chú cần đường nhìn; Thiên Thạch có thể vượt vật cản. Khiên có thời lượng riêng theo kỹ năng. Chính xác đối kháng Né tránh; chí mạng cơ bản gây tổng 125%. Giáp, Kháng phép và Giảm thương giảm sát thương; đòn trúng được làm tròn xuống, tối thiểu 1. Hiệu ứng giảm thời lượng ở cuối lượt kế tiếp của người tạo; không giảm ở cuối lượt vừa thi triển. Hồi chiêu không tính lượt vừa sử dụng: hồi 1 lượt nghĩa là chờ hết lượt kế tiếp của bạn. Hiệu ứng bất lợi từ kỹ năng có xác suất riêng sau khi đánh trúng. Chọn Nhân vật để thay trang bị và Kỹ năng để học/nâng bậc, gắn tối đa 4 kỹ năng trước trận. Khởi đầu có 1 điểm để chọn một kỹ năng cấp 1, mỗi cấp thêm 1 điểm, mỗi kỹ năng tối đa bậc 5. Bị động chỉ có tác dụng sau khi học. Thuốc mua ở Harrington, gắn thủ công vào bốn ô trong Túi đồ và dùng bằng Bonus Action.</p><button class="primary" id="start-help">Bắt đầu thám hiểm →</button></dialog>
+<dialog id="help" class="game-modal" aria-labelledby="help-title"><button class="close" id="close-help" aria-label="Đóng">×</button><div class="eyebrow">CẨM NANG CHIẾN TRƯỜNG</div><h2 id="help-title">Mỗi mét đều có ý nghĩa.</h2><p>Mỗi lượt bạn có <b>1 Action, 1 Bonus Action và quãng đường tùy class</b>. Bạn có thể chia nhỏ di chuyển trước và sau khi dùng kỹ năng.</p><p><b>Khi thám hiểm:</b> bấm trái để đi, giữ và kéo chuột trái để xem bản đồ; rê sát viền cũng kéo camera, bấm M xem bản đồ nhỏ. Bấm NPC để trò chuyện, tài nguyên để thu thập, nhóm địch để xem trước rồi chọn chiến đấu.</p><ol><li><b>Bấm nút Di chuyển trong bảng nhân vật</b>, bấm chọn điểm trống, bấm lại điểm đó rồi chọn ✓ Xác nhận. Đường đi tự vòng qua vật cản.</li><li>Chọn kỹ năng, bấm chọn địch rồi bấm lại địch để mở menu ✓ Xác nhận / ✕ Hủy ngay tại mục tiêu.</li><li><b>Kỹ năng AOE và bẫy</b>: rê chuột xem vùng ảnh hưởng, bấm chọn tâm, bấm lại để mở ✓ / ✕.</li><li><b>Khiên và thuốc</b> mở menu xác nhận trên nhân vật của bạn ngay khi chọn. Hình tròn xanh là Action; hình thoi cam là Bonus Action. Năng lượng khởi đầu đầy theo class; Nội năng hồi năng lượng ở đầu mỗi lượt.</li><li>Kết thúc lượt để địch hành động. Dùng ×2 nếu muốn hoạt ảnh nhanh hơn.</li></ol><p class="help-foot">Đòn thường và Hoả Chú cần đường nhìn; Thiên Thạch có thể vượt vật cản. Khiên có thời lượng riêng theo kỹ năng. Chính xác đối kháng Né tránh; chí mạng cơ bản gây tổng 125%. Giáp, Kháng phép và Giảm thương giảm sát thương; đòn trúng được làm tròn xuống, tối thiểu 1. Hiệu ứng giảm thời lượng ở cuối lượt kế tiếp của người tạo; không giảm ở cuối lượt vừa thi triển. Hồi chiêu không tính lượt vừa sử dụng: hồi 1 lượt nghĩa là chờ hết lượt kế tiếp của bạn. Hiệu ứng bất lợi từ kỹ năng có xác suất riêng sau khi đánh trúng. Chọn Nhân vật để thay trang bị và Kỹ năng để học/nâng bậc, gắn tối đa 4 kỹ năng trước trận. Khởi đầu có 1 điểm để chọn một kỹ năng cấp 1, mỗi cấp thêm 1 điểm, mỗi kỹ năng tối đa bậc 5. Bị động chỉ có tác dụng sau khi học. Thuốc mua ở Harrington, gắn thủ công vào bốn ô trong Túi đồ và dùng bằng Bonus Action.</p><button class="primary" id="start-help">Bắt đầu thám hiểm →</button></dialog>
 <section class="character-screen" id="character-screen" aria-label="Tạo nhân vật">
 <div class="creator-wrap"><h1 class="creator-brand"><img class="game-logo" data-embedded-image="assets/remnant-logo.png" width="1774" height="887" alt="Remnant of the Empire — Đế Chế Hoang Tàn" decoding="async" fetchpriority="high"></h1><div class="eyebrow">KHỞI ĐẦU HÀNH TRÌNH</div><p class="creator-intro">Đặt tên, chọn class và xây dựng cách chiến đấu của riêng bạn.</p>
 <form id="character-form" novalidate><div class="creator-fields"><label>Tên nhân vật<input id="character-name" name="characterName" maxlength="24" placeholder="Nhập tên nhân vật" autocomplete="off" spellcheck="false" autocorrect="off" required></label><div class="creator-level-field"><span id="character-level-label">Cấp thử nghiệm</span><select id="character-level" hidden tabindex="-1" aria-hidden="true"><option value="1">Cấp 1 · Khởi đầu</option><option value="5">Cấp 5</option><option value="10">Cấp 10</option><option value="15">Cấp 15</option><option value="20">Cấp 20</option><option value="25">Cấp 25</option><option value="30">Cấp 30</option></select><button type="button" class="game-select-trigger" id="character-level-trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="character-level-options" aria-labelledby="character-level-label character-level-value"><span id="character-level-value">Cấp 1 · Khởi đầu</span><span aria-hidden="true">⌄</span></button></div></div>
@@ -1479,7 +1493,7 @@ function previewDamage(skill,target){return C.previewAttack(hero,target,skill);}
 function context(){
  if(ended)return ['✧','Giao tranh kết thúc. Chọn Trận tiếp theo hoặc chơi lại.'];
  if(busy||turn!=='hero')return ['◷',`${units().find(u=>u.id===turn)?.name||'Địch'} đang hành động.`];
- if(!mode)return ['✧','Chọn Di chuyển hoặc kỹ năng ở thanh dưới. Bấm kẻ địch để xem thông tin.'];
+ if(!mode)return ['✧','Chọn Di chuyển hoặc kỹ năng trong bảng nhân vật. Bấm kẻ địch để xem thông tin.'];
  const skill=skillBy(mode);if(pending){if(!pending.valid)return ['!',pending.error];if(skill.id==='move')return ['↗',`Đi ${pending.route.length.toFixed(1)} m · Còn ${(hero.move-pending.route.length).toFixed(1)} m.`];
  const targets=R.isArea(skill)?R.affected(skill,hero,pending.point,living()):pending.target&&pending.target!==hero?[pending.target]:[];
  if(damageTypeOf(skill)&&skill.kind!=='trap'){const ranges=targets.map(t=>previewDamage(skill,t));return [skill.icon,`${targets.length} mục tiêu${skill.radius?` · R: ${skill.radius} m`:skill.shape?` · ${skill.shape==='line'?'Đường thẳng':'Hình nón'}`:''}${ranges.length?` · ${Math.min(...ranges.map(r=>r.min))}–${Math.max(...ranges.map(r=>r.max))} sát thương trước chí mạng`:''} · ${C.skillCost(hero,skill)} năng lượng.`];}
@@ -1492,9 +1506,9 @@ function renderUI(){if(!hero)return;const resume=resumeDestination();$('#battle-
   $('#turns').innerHTML=currentOrder.map((unit,index)=>`<div class="turn-token ${unit.id===turn?'current':''} ${unit.hp<=0?'dead':''}" data-tooltip="${escapeHTML(unit.name)} · ${unit.role} · Nhanh nhẹn ${Math.floor(unit.agility)}" data-tooltip-heading="Thứ tự hành động" tabindex="0"><span class="token-icon">${unit.icon}</span><span><b>${unit.id==='hero'?escapeHTML(unit.name):unit.role}</b><small>${unit.id==='hero'?hero.classId:`${index+1} · ĐỊCH`} · NN ${Math.floor(unit.agility)}</small></span></div>`).join('');$('#hero-hp').textContent=`${hero.hp} / ${hero.maxhp}${hero.shield?` +${hero.shield}`:''}`;$('#hero-hp-fill').style.width=hero.hp/hero.maxhp*100+'%';$('#hero-mp').textContent=`${pretty(hero.mana)} / ${hero.maxMana}`;$('#hero-mp-fill').style.width=clamp(hero.mana/hero.maxMana*100,0,100)+'%';$('#mana-meter').setAttribute('aria-valuenow',String(hero.mana));$('#mana-meter').setAttribute('aria-valuemax',String(hero.maxMana));$('#action-state').innerHTML=`${resourceIcon('action',hero.action)} Action ${hero.action?'1/1':'0/1'}`;$('#bonus-state').innerHTML=`${resourceIcon('bonus',hero.bonus)} Bonus ${hero.bonus?'1/1':'0/1'}`;$('#move-state').innerHTML=`<b>↗</b> ${hero.move.toFixed(1)} / ${pretty(hero.maxMove)} m`;$('#action-state').className=hero.action?'':'spent';$('#bonus-state').className=hero.bonus?'':'spent';
   $('#skills').innerHTML=skills.map((skill,index)=>skillCard(skill,index)).join('');
   $('#battle-items').innerHTML=itemAbilities.map((skill,index)=>skill?skillCard(skill,index,true):`<span class="battle-item-empty" tabindex="0" data-tooltip="Gắn thuốc vào ô ${index+1} trong Túi đồ." data-tooltip-heading="Ô vật phẩm ${index+1}">+<small>${index+1}</small></span>`).join('');
-  document.querySelectorAll('#skills [data-id],#battle-items [data-id]').forEach(button=>button.onclick=()=>setMode(button.dataset.id));$('#end-turn').disabled=busy||ended||!battleLaunched||activeView!=='battle'||turn!=='hero';const [icon,detail]=context();$('#context-symbol').textContent=icon;$('#context-text').textContent=pending&&!confirmOpen?`${detail} Bấm lại vị trí hoặc mục tiêu để mở ✓ / ✕.`:detail;$('#map-hint').textContent=busy||turn!=='hero'?'Địch đang thực hiện lượt…':pending&&!confirmOpen?'Đã chọn · Bấm lại để mở ✓ / ✕':mode?skillBy(mode).name:'Dùng các nút hành động ở thanh dưới';$('#map-hint').hidden=ended;const killed=enemies.filter(unit=>unit.hp<=0).length;$('#kill-count').textContent=`${killed} / ${enemies.length}`;$('#kill-fill').style.width=killed/enemies.length*100+'%';renderTarget();renderHeroEffects();renderUnitButtons();renderHeroCombatStats();renderActionPopover();scheduleArenaFit();
+  document.querySelectorAll('#skills [data-id],#battle-items [data-id]').forEach(button=>button.onclick=()=>setMode(button.dataset.id));$('#end-turn').disabled=busy||ended||!battleLaunched||activeView!=='battle'||turn!=='hero';const [icon,detail]=context();$('#context-symbol').textContent=icon;$('#context-text').textContent=pending&&!confirmOpen?`${detail} Bấm lại vị trí hoặc mục tiêu để mở ✓ / ✕.`:detail;$('#map-hint').textContent=busy||turn!=='hero'?'Địch đang thực hiện lượt…':pending&&!confirmOpen?'Đã chọn · Bấm lại để mở ✓ / ✕':mode?skillBy(mode).name:'Dùng các nút hành động trong bảng nhân vật';$('#map-hint').hidden=ended;const killed=enemies.filter(unit=>unit.hp<=0).length;$('#kill-count').textContent=`${killed} / ${enemies.length}`;$('#kill-fill').style.width=killed/enemies.length*100+'%';renderTarget();renderHeroEffects();renderUnitButtons();renderHeroCombatStats();renderActionPopover();scheduleArenaFit();
 }
-function scheduleArenaFit(){if(arenaResizeQueued)return;arenaResizeQueued=true;requestAnimationFrame(()=>{arenaResizeQueued=false;if(activeView!=='battle'||$('#battle-view').hidden)return;const main=$('#battle-view'),context=main.querySelector('.context-bar'),note=main.querySelector('.bottom-note'),footer=context.getBoundingClientRect().height+note.getBoundingClientRect().height+(parseFloat(getComputedStyle(note).marginTop)||0),available=innerHeight-field.getBoundingClientRect().top-footer-(parseFloat(getComputedStyle(main).paddingBottom)||0)-12,height=Math.floor(Math.max(0,Math.min(available,innerHeight-(innerWidth<=720?354:294))));if(field.style.getPropertyValue('--arena-height')!==height+'px')field.style.setProperty('--arena-height',height+'px');renderUnitButtons();if(confirmOpen)renderActionPopover();});}
+function scheduleArenaFit(){if(arenaResizeQueued)return;arenaResizeQueued=true;requestAnimationFrame(()=>{arenaResizeQueued=false;if(activeView!=='battle'||$('#battle-view').hidden)return;const main=$('#battle-view'),context=main.querySelector('.context-bar'),note=main.querySelector('.bottom-note'),footer=context.getBoundingClientRect().height+note.getBoundingClientRect().height+(parseFloat(getComputedStyle(note).marginTop)||0),available=innerHeight-field.getBoundingClientRect().top-footer-(parseFloat(getComputedStyle(main).paddingBottom)||0)-12,height=Math.floor(Math.max(0,Math.min(available,innerHeight-(innerWidth<=720?354:294))));const panel=$('.combat-player-panel'),sideHeight=Math.floor(Math.max(0,innerHeight-panel.getBoundingClientRect().top-(parseFloat(getComputedStyle(main).paddingBottom)||0)-12));panel.style.setProperty('--combat-side-height',sideHeight+'px');if(field.style.getPropertyValue('--arena-height')!==height+'px')field.style.setProperty('--arena-height',height+'px');renderUnitButtons();if(confirmOpen)renderActionPopover();});}
 function statusText(unit){return [...Object.entries(unit.statuses||{}),...Object.entries(unit.buffs||{})].map(([type,status])=>`${STATUS_LABELS[type]||type} ${status.turns} (${status.sourceName||status.sourceId})`).join(' · ');}
 function skillTooltip(skill,unit){return skill.activation==='item'?E.itemHTML(skill.itemId):skill.id==='move'?`<p>Di chuyển tối đa ${pretty(hero.maxMove)} m trong lượt; không tiêu hao Action.</p>`:R.skillMetaHTML({...skill,cost:C.skillCost(unit,skill)})+R.skillBodyHTML(skill,unit);}
 function skillCard(skill,index,item=false){if(!skill)return `<span class="skill-slot" tabindex="0" data-tooltip="Học và gắn kỹ năng ở menu Kỹ năng." data-tooltip-heading="Ô kỹ năng"><button class="skill empty-skill" disabled><span class="key">${index+1}</span><span class="skill-icon">+</span></button></span>`;const cd=cooldownRemaining(cooldowns[skill.id],hero.turnCount),available=canUse(skill),tip=`data-tooltip="${escapeHTML(skill.name)}" data-tooltip-heading="${escapeHTML(skill.name)}" data-tooltip-html="${escapeHTML(skillTooltip(skill,hero))}" data-tooltip-note="${escapeHTML(available?'':reason(skill))}"`;return `<span class="skill-slot ${item?'item-slot':''}" tabindex="0" ${tip}><button class="skill ${mode===skill.id?'selected':''}" data-id="${skill.id}" data-cooldown="${cd}" aria-label="${escapeHTML(skill.name)}" ${available?'':'disabled'} ${tip}><span class="key">${skill.key}</span><span class="skill-resource">${resourceIcon(skill.type,true,false)}</span><span class="skill-icon">${skill.icon}</span>${cd?`<span class="cooldown-badge">${cd}</span>`:''}${item?`<span class="item-count">${profile.consumables[skill.itemId]}</span>`:''}</button></span>`;}
@@ -1514,10 +1528,10 @@ function targetSkillCard(skill,unit){
 }
 function renderEffectGroups(host,unit,kinds){const entries=globalThis.RemnantEffects.visibleStates(unit).filter(e=>kinds.includes(e.polarity));for(const kind of kinds){const list=entries.filter(e=>e.polarity===kind);let section=host.querySelector(`[data-effect-polarity="${kind}"]`);if(!list.length){section?.remove();continue;}if(!section){section=document.createElement('section');section.className='target-effects';section.dataset.effectPolarity=kind;section.innerHTML=`<small>${kind==='positive'?'Có lợi':'Bất lợi'}</small><div class="effect-tags"></div>`;kind==='positive'?host.prepend(section):host.append(section);}const tags=section.querySelector('.effect-tags');for(const button of tags.querySelectorAll('[data-effect]'))if(!list.some(e=>e.type===button.dataset.effect&&e.group===button.dataset.effectGroup))button.remove();for(const entry of list){let button=[...tags.children].find(b=>b.dataset.effect===entry.type&&b.dataset.effectGroup===entry.group);if(!button){button=document.createElement('button');button.type='button';button.innerHTML='<span class="effect-name"></span><span class="effect-turns"></span>';tags.append(button);}button.className='effect-tag effect-'+kind;button.dataset.effect=entry.type;button.dataset.effectGroup=entry.group;button.dataset.effectUnit=unit.id;button.setAttribute('aria-describedby','effect-bubble');button.querySelector('.effect-name').textContent=entry.name;const count=button.querySelector('.effect-turns');count.textContent=entry.turns;count.setAttribute('aria-label',`Còn ${entry.turns} lượt`);}}
  let empty=host.querySelector('.target-tip');if(!entries.length&&kinds.length===2){if(!empty){empty=document.createElement('p');empty.className='target-tip';empty.textContent='Không có hiệu ứng đang tác động.';host.append(empty);}}else empty?.remove();return entries.length;}
-function renderHeroEffects(){for(const [id,kind]of [['hero-buffs','positive'],['hero-debuffs','negative']]){const rail=$('#'+id);rail.hidden=!renderEffectGroups(rail,hero,[kind]);if(rail.hidden&&rail.childNodes.length)rail.replaceChildren();}refreshEffectBubble();}
+function renderHeroEffects(){for(const [id,kind]of [['hero-buffs','positive'],['hero-debuffs','negative']]){const rail=$('#'+id);rail.hidden=!renderEffectGroups(rail,hero,[kind]);if(rail.hidden&&rail.childNodes.length)rail.replaceChildren();}$('#hero-effects-empty').hidden=!$('#hero-buffs').hidden||!$('#hero-debuffs').hidden;refreshEffectBubble();}
 function hideEffectBubble(){effectPinned=false;effectAnchor=null;$('#effect-bubble').hidden=true;}
 function showEffectBubble(button,pin=false,refresh=false){const unit=units().find(u=>u.id===button.dataset.effectUnit),entry=globalThis.RemnantEffects.visibleStates(unit).find(e=>e.type===button.dataset.effect&&e.group===button.dataset.effectGroup);if(!entry)return hideEffectBubble();if(!refresh)globalThis.RemnantUI.announcePopup('effect-bubble');const effect=entry.effect,info=P.effectDetails(entry.type,effect,unit),bubble=$('#effect-bubble');effectPinned=pin;effectAnchor={unit:unit.id,type:entry.type,group:entry.group};bubble.className=`effect-bubble effect-${entry.polarity}`;const html=`<strong>${escapeHTML(info.name)}</strong><p>${escapeHTML(info.description)}</p><p class="effect-values">${escapeHTML(globalThis.RemnantEffects.details(effectForDisplay(entry.type,effect,unit)))}</p><div>Còn <b>${entry.turns} lượt</b> · Nguồn: ${escapeHTML(info.source)}</div>`;syncHTML(bubble,html);bubble.hidden=false;const rect=button.getBoundingClientRect(),width=Math.min(310,innerWidth-24);bubble.style.width=width+'px';const height=bubble.offsetHeight||170;bubble.style.left=Math.max(12,Math.min(rect.left,innerWidth-width-12))+'px';bubble.style.top=Math.max(12,Math.min(rect.top-height-10,innerHeight-height-12))+'px';}
-function refreshEffectBubble(){if(activeView!=='battle'||!$('#character-screen').hidden)return hideEffectBubble();if(!effectAnchor)return;const button=[...field.querySelectorAll('[data-effect]')].find(b=>b.dataset.effectUnit===effectAnchor.unit&&b.dataset.effect===effectAnchor.type&&b.dataset.effectGroup===effectAnchor.group);if(!button)return hideEffectBubble();showEffectBubble(button,effectPinned,true);}
+function refreshEffectBubble(){if(activeView!=='battle'||!$('#character-screen').hidden)return hideEffectBubble();if(!effectAnchor)return;const button=[...$('#battle-view').querySelectorAll('[data-effect]')].find(b=>b.dataset.effectUnit===effectAnchor.unit&&b.dataset.effect===effectAnchor.type&&b.dataset.effectGroup===effectAnchor.group);if(!button)return hideEffectBubble();showEffectBubble(button,effectPinned,true);}
 function scheduleCombatInfo(){if(combatInfoQueued)return;combatInfoQueued=true;const token=epoch;queueMicrotask(()=>{combatInfoQueued=false;if(token!==epoch||!hero)return;renderTarget();renderHeroEffects();renderUnitButtons();renderHeroCombatStats();});}
 
 function renderUnitButtons(){const holder=$('#unit-buttons'),rect=mapBounds(),bounds=field.getBoundingClientRect(),alive=units().filter(unit=>unit.hp>0);holder.querySelectorAll('[data-unit]').forEach(button=>{if(!alive.some(unit=>unit.id===button.dataset.unit))button.remove();});for(const unit of alive){let button=holder.querySelector(`[data-unit="${unit.id}"]`);if(!button){button=document.createElement('button');button.type='button';button.className='unit-button';button.dataset.unit=unit.id;const name=document.createElement('span');name.className='unit-name';button.append(name);holder.append(button);}button.querySelector('.unit-name').textContent=`${unit.name}${globalThis.RemnantEffects.visibleStates(unit).length?' •':''}`;Object.assign(button.style,{left:`${rect.left-bounds.left+unit.x/MW*rect.width}px`,top:`${rect.top-bounds.top+unit.y/MH*rect.height+10*rect.scale}px`,width:`${Math.max(52,64*rect.scale)}px`,height:`${Math.max(68,116*rect.scale)}px`,zIndex:String(Math.round(unit.y*10))});button.disabled=unit===hero&&!canTargetHero();button.classList.toggle('is-self-target',unit===hero&&heroSelfTargeted());button.classList.toggle('is-selected',unit===hero?heroSelfTargeted():selected===unit);button.classList.toggle('is-hero',unit===hero);button.setAttribute('aria-pressed',String(unit===hero?heroSelfTargeted():selected===unit));button.setAttribute('aria-label',`${unit.name}, ${unit.hp} trên ${unit.maxhp} HP`);if(unit===hero){delete button.dataset.tooltip;delete button.dataset.tooltipHeading;continue;}button.dataset.tooltip=`${unit.hp}/${unit.maxhp} Máu${statusText(unit)?` · ${statusText(unit)}`:''}`;button.dataset.tooltipHeading=unit.name;}}
@@ -1639,17 +1653,19 @@ function frame(now){if(activeView!=='battle'){requestAnimationFrame(frame);retur
 field.addEventListener('pointermove',event=>{const skill=skillBy(mode),id=event.target.closest('[data-unit]')?.dataset.unit,unit=units().find(u=>u.id===id);hover=skill?.kind==='enemy'&&skill.radius&&unit&&unit!==hero?{x:unit.x,y:unit.y}:mapPoint(event);});field.addEventListener('pointerleave',()=>hover=null);
 canvas.addEventListener('click',event=>{if(!hero||busy||ended||turn!=='hero')return;const point=mapPoint(event);if(!point)return;const scale=Math.max(.2,mapBounds().scale),actor=units().filter(unit=>unit.hp>0).find(unit=>Math.abs(unit.x-point.x)<Math.max(.65,26/(S*scale))&&point.y>unit.y-Math.max(1.8,64/(S*scale))&&point.y<unit.y+.35);if(actor){const selectedSkill=skillBy(mode);if(actor===hero&&selectedSkill&&['area','trap','zone'].includes(selectedSkill.kind)){stageChoice(areaChoice(selectedSkill,point));return;}selectUnit(actor);return;}const skill=skillBy(mode);if(mode==='move'){const route=routeTo(point);stageChoice({kind:'move',point,route,valid:!!route&&route.length<=hero.move+.001,error:!route?'Vị trí bị chặn hoặc không có đường đi.':`Cần ${route.length.toFixed(1)} m; còn ${hero.move.toFixed(1)} m.`});}else if(skill&&['area','trap','zone'].includes(skill.kind))stageChoice(areaChoice(skill,point));else if(skill?.kind==='enemy')notify('Bấm vào địch hoặc bảng tên để chọn mục tiêu.');else if(skill?.kind==='self'||skill?.kind==='buff'){pending=selfChoice(skill);confirmOpen=true;renderUI();}else{selected=null;renderUI();}});
 $('#unit-buttons').addEventListener('click',event=>{const button=event.target.closest('[data-unit]');if(!button)return;event.stopPropagation();const unit=units().find(item=>item.id===button.dataset.unit);if(unit)selectUnit(unit);});
-field.addEventListener('mouseover',event=>{const button=event.target.closest('[data-effect]');if(button&&!button.contains(event.relatedTarget))showEffectBubble(button);});
-field.addEventListener('mouseout',event=>{const button=event.target.closest('[data-effect]');if(button&&!button.contains(event.relatedTarget)&&!effectPinned)hideEffectBubble();});
-field.addEventListener('focusin',event=>{const button=event.target.closest('[data-effect]');if(button)showEffectBubble(button);});
-field.addEventListener('focusout',event=>{if(!event.target.closest('[data-effect]')?.contains(event.relatedTarget))hideEffectBubble();});
-field.addEventListener('click',event=>{const button=event.target.closest('[data-effect]');if(button)showEffectBubble(button,true);});
+$('#battle-view').addEventListener('mouseover',event=>{const button=event.target.closest('[data-effect]');if(button&&!button.contains(event.relatedTarget))showEffectBubble(button);});
+$('#battle-view').addEventListener('mouseout',event=>{const button=event.target.closest('[data-effect]');if(button&&!button.contains(event.relatedTarget)&&!effectPinned)hideEffectBubble();});
+$('#battle-view').addEventListener('focusin',event=>{const button=event.target.closest('[data-effect]');if(button)showEffectBubble(button);});
+$('#battle-view').addEventListener('focusout',event=>{if(!event.target.closest('[data-effect]')?.contains(event.relatedTarget))hideEffectBubble();});
+$('#battle-view').addEventListener('click',event=>{const button=event.target.closest('[data-effect]');if(button)showEffectBubble(button,true);});
 document.addEventListener('click',event=>{if(!event.target.closest('[data-effect]'))hideEffectBubble();});
 document.addEventListener('keydown',event=>{if(event.key==='Escape')hideEffectBubble();});
 $('#action-popover').addEventListener('click',event=>event.stopPropagation());$('#confirm').addEventListener('click',execute);$('#cancel').addEventListener('click',resetChoice);$('#end-turn').addEventListener('click',endTurn);$('#restart').addEventListener('click',()=>{if(profile){init();notify('Đã bắt đầu lại giao tranh.');}});$('#again').addEventListener('click',init);$('#next-battle').addEventListener('click',()=>encounterContext?returnExploration():init());$('#speed').addEventListener('click',()=>{speed=speed===1?2:1;$('#speed span').textContent=`Tốc độ ×${speed}`;});$('#guide').addEventListener('click',()=>globalThis.RemnantUI.openModal($('#help'),$('#guide')));$('#close-help').addEventListener('click',()=>globalThis.RemnantUI.closeModal($('#help')));$('#start-help').addEventListener('click',()=>{globalThis.RemnantUI.closeModal($('#help'));openExploration();});$('#character-menu').addEventListener('click',showCreator);$('#close-creator').addEventListener('click',()=>{$('#character-screen').hidden=true;if(battleLaunched)menus.show('battle');});$('#character-level').addEventListener('change',renderClassCards);$('#open-tree').addEventListener('click',openTree);
 $('#character-form').addEventListener('submit',event=>{event.preventDefault();const name=normalizeName($('#character-name').value);if(!validName(name)){$('#character-error').textContent='Tên gồm 2–24 ký tự: chữ, số, dấu cách, gạch nối hoặc dấu nháy.';return;}const level=clampLevel($('#character-level').value);requestNewGame({version:10,name,classId:creationClass,level,xp:0,ranks:{},inventoryVersion:1,gearCounts:{},loadout:[null,null,null,null]});});$('#continue-character').addEventListener('click',()=>{const saved=savedProfile();if(saved)enterGame(saved);});
 document.addEventListener('keydown',event=>{if(!hero||!$('#character-screen').hidden||$('#help').open||activeView!=='battle'||['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;if(event.key==='Escape'){resetChoice();return;}if(event.key==='Enter'){if(document.activeElement.tagName==='BUTTON')return;event.preventDefault();if(pending&&!confirmOpen){confirmOpen=true;renderUI();}else execute();return;}if(event.code==='Space'&&document.activeElement.tagName!=='BUTTON'){event.preventDefault();endTurn();return;}if(event.key.toLowerCase()==='m')setMode('move');const skill=[...skills,...itemAbilities].find(item=>item?.key===event.key);if(skill)setMode(skill.id);});
-addEventListener('resize',scheduleArenaFit);globalThis.visualViewport?.addEventListener('resize',scheduleArenaFit);
+$('.combat-player-panel').addEventListener('scroll',hideEffectBubble,{passive:true});
+addEventListener('resize',scheduleArenaFit);globalThis.visualViewport?.$('.combat-player-panel').addEventListener('scroll',hideEffectBubble,{passive:true});
+addEventListener('resize',scheduleArenaFit);
 if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(scheduleArenaFit);for(const selector of ['.topbar','#battle-view .page-title','#battle-view .initiative','#battle-view .context-bar','#battle-view .bottom-note'])observer.observe($(selector));}
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{if(hero){renderUnitButtons();if(confirmOpen)renderActionPopover();}}).observe(field);
 globalThis.RemnantUI.registerPopup('effect-bubble',hideEffectBubble);globalThis.RemnantUI.registerPopup('action-popover',resetChoice);

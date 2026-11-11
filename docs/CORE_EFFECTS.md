@@ -50,3 +50,7 @@ Các giá trị minh họa trong bảng không phải giá trị bắt buộc c�
 Cả người chơi và NPC dùng `RemnantEffects.visibleStates`: lấy trạng thái hiện tại, phân loại theo registry, chỉ hiện hiệu ứng còn lượt; Mirages0 lớp vẫn là buff có thời hạn. Khiên hết điểm không hiện chip/aura. Bubble đối thủ có nhóm Có lợi trước, Bất lợi sau, mỗi nhóm flex hàng ngang tự wrap. Hai nhóm của người chơi giữ rail trái/phải. Tên + ô lượt ở chip; mô tả chung, thông số thực, nguồn và thời lượng ở hover.
 
 Cập nhật DOM giữ chip còn tồn tại để hover/focus không chập chờn. Core events được gom theo microtask để đọc trạng thái sau resolve, đồng bộ trước khi chờ hoạt ảnh kết thúc. Khi tiêu hao/hết hạn/mất mục tiêu hoặc rời arena, hover cũ đóng. Tập Kích là buff2 lượt tối đa, tiêu hao ở đòn/kỹ năng đơn tiếp theo ngay khi ra đòn; chip biến mất khi đã tiêu hao. Không đổi cơ chế hoặc đồng hồ nguồn của hiệu ứng.
+
+## Bảng nhân vật bên phải arena · v0.18.11
+
+Hiệu ứng của nhân vật chính nằm cuối bảng điều khiển bên phải bản đồ, dưới sáu ô thao tác (2 cột × 3 hàng), vật phẩm và nút kết thúc lượt. Có lợi ở trên, bất lợi ở dưới; chip xếp hàng ngang và xuống dòng, chỉ tên + ô số lượt. Hover/focus/bấm giữ bubble và cập nhật trạng thái trực tiếp; bỏ chọn đối thủ không làm mất nhóm hiệu ứng nhân vật. Không có hiệu ứng thì hiện thông báo trống. Toàn bộ bảng có thể cuộn khi vượt chiều cao viewport.

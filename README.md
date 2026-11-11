@@ -1,6 +1,6 @@
 # Remnant of the Empire
 
-Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.18.10.
+Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.18.11.
 
 ## Chơi
 
@@ -163,3 +163,5 @@ V0.18.8: arena giảm nhẹ chiều cao và đo phần còn lại của viewport
 V0.18.9: đổi Hồ Nước Độc thành Hồ Nước Ăn Mòn, giữ ID và cơ chế. Đổi hàng Lv5 Wizard: Nội Hoả ở cột Hoả Chú, Băng Chú ở cột Băng Giáp; các liên kết cấp sau tiếp tục cùng cột. Save đủ điều kiện giữ nguyên bậc/loadout; normalizer hoàn điểm các bậc cũ không còn đủ điều kiện, không thu phí Relz.
 
 V0.18.10: đặt Von Schwarzer tại (26,1; 14,6), Harrington (27,6; 26,3), Arch (45,2; 28,2). Tàn tích thành được dịch ngẫu nhiên chỉ khi không lấn vị trí NPC cố định, bảo đảm NPC đứng trên nền trống ở các lần ghé lại.
+
+V0.18.11: chuyển toàn bộ bảng nhân vật combat ra cột bên phải arena; ảnh/cấp/tên và thanh Máu/Năng lượng ở đầu, sáu thao tác xếp 2 cột × 3 hàng, giữ Action/Bonus, vật phẩm và kết thúc lượt. Hiệu ứng có lợi/bất lợi ở cuối bảng, chip tên + số lượt và hover cập nhật trực tiếp. Cột có chiều cao theo viewport và cuộn khi cần; màn hình hẹp xếp bảng dưới arena.
