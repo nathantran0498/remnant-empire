@@ -43,7 +43,7 @@ test('level30 tree has 11 nodes, one or two at every milestone; no innate stat p
  for(const id of Object.keys(R.CLASSES)){const p=make(id,30),base=R.statsFor(id,30),stats=P.characterStats(p);assert.equal(P.nodesFor(id).length,11);for(const lv of [1,5,10,15,20,25,30]){const count=P.nodesFor(id).filter(n=>n.level===lv).length;assert.ok(count>=1&&count<=2);}assert.equal(stats.strength,base.strength);assert.equal(stats.innerPower,base.innerPower);assert.equal(stats.damageReduction,0);assert.equal(stats.omniVamp,0);}
 });
 test('learned passives alone grant permanent Strength, Inner Power, health, regeneration and Paladin DR',()=>{
- const cases=[['Fighter','fighter-wind','fighter-strength','strength',5],['Wizard','wizard-shield','wizard-inner-fire','innerPower',5],['Paladin','paladin-shield','paladin-blessing','health',20]];
+ const cases=[['Fighter','fighter-wind','fighter-strength','strength',5],['Wizard','wizard-fire','wizard-inner-fire','innerPower',5],['Paladin','paladin-shield','paladin-blessing','health',20]];
  for(const [id,required,passive,key,delta] of cases){const p=make(id,30),before=P.characterStats(p)[key];P.learn(p,required);P.learn(p,passive);assert.equal(P.characterStats(p)[key],before+delta);assert.equal(P.characterStats(P.normalizeProgress(p))[key],before+delta);}
  const p=make('Paladin',30);for(const id of ['paladin-shield','paladin-blessing','paladin-resilience'])assert.ok(P.learn(p,id));assert.equal(P.characterStats(p).damageReduction,.5);
 });
@@ -52,4 +52,10 @@ test('old saves refund all old skills and preserve identity, XP and compatible g
 });
 test('stat display floors ordinary values and uses one decimal for percentages; equipment is the source of OmniVamp',()=>{
  assert.equal(P.formatStat('strength',115.99),'115');assert.equal(P.formatStat('speed',5.99),'5 m');for(const key of P.RATE_KEYS)assert.equal(P.formatStat(key,12.38),'12.4%');assert.equal(P.formatStat('omniVamp',0),'0.0%');const p=make();p.equipment.necklace='Fighter-necklace-Common-0';assert.equal(P.characterStats(p).damageReduction,1);
+});
+
+test('Wizard branch changes preserve valid learned builds and refund incompatible old ranks without charging Relz',()=>{
+ const old={version:10,inventoryVersion:1,classId:'Wizard',level:15,xp:12,relz:5800,ranks:{'wizard-fire':1,'wizard-frost':3,'wizard-shock':1},loadout:['wizard-fire','wizard-frost','wizard-shock',null]};
+ const refunded=P.normalizeProgress(old);assert.equal(refunded.refundedSkills,true);assert.equal(refunded.relz,5800);assert.equal(refunded.xp,12);assert.deepEqual(plain(refunded.ranks),{'wizard-fire':1});assert.equal(P.skillPoints(refunded),14);assert.deepEqual(plain(refunded.loadout),['wizard-fire',null,null,null]);assert.equal(P.learn(refunded,'wizard-frost'),false);assert.ok(P.learn(refunded,'wizard-shield'));assert.ok(P.learn(refunded,'wizard-frost'));
+ const valid={...old,ranks:{'wizard-fire':1,'wizard-shield':1,'wizard-frost':2,'wizard-inner-fire':2,'wizard-shock':1,'wizard-poison-pool':1},loadout:['wizard-fire','wizard-frost','wizard-shock','wizard-poison-pool']},restored=P.normalizeProgress(valid);assert.deepEqual(plain(restored.ranks),valid.ranks);assert.deepEqual(plain(restored.loadout),valid.loadout);assert.equal(restored.relz,5800);assert.equal(P.skillPoints(restored),7);
 });

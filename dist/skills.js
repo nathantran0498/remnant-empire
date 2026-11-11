@@ -48,11 +48,11 @@ A('Rogue','rogue-mirage','Biến Ảnh',25,1,{kind:'self',range:0,type:'bonus',c
 A('Rogue','rogue-storm','Phi Đao Tử Thần',30,0,{kind:'self',range:0,radius:1.7,cost:7,cd:5,icon:'✣'},r=>({...damage('physical',12+4*(r-1),20+4*(r-1)),shieldPerHit:.02+.005*(r-1)}));
 A('Wizard','wizard-fire','Hoả Chú',1,0,{range:4.5,cost:3,cd:1,icon:'♨'},r=>({...damage('magic',7+4*(r-1),12+4*(r-1)),status:status('burn',2,25+5*(r-1))}));
 A('Wizard','wizard-shield','Băng Giáp',1,1,{kind:'self',range:0,type:'bonus',cost:3,cd:4,icon:'❄'},r=>({buffs:[{type:'iceArmor',turns:2,scale:.25+.05*(r-1)}]}));
-A('Wizard','wizard-frost','Băng Chú',5,0,{kind:'enemy',range:4.5,radius:1.2,cost:3,cd:3,icon:'❄'},r=>({...damage('magic',5+3*(r-1),11+3*(r-1)),status:status('chill',2,35+5*(r-1),{power:.4})}),['wizard-fire']);
-P('Wizard','wizard-inner-fire','Nội Hoả',5,0,r=>({bonus:{innerPower:5*r,energy:r}}),['wizard-shield']);
+P('Wizard','wizard-inner-fire','Nội Hoả',5,0,r=>({bonus:{innerPower:5*r,energy:r}}),['wizard-fire']);
+A('Wizard','wizard-frost','Băng Chú',5,1,{kind:'enemy',range:4.5,radius:1.2,cost:3,cd:3,icon:'❄'},r=>({...damage('magic',5+3*(r-1),11+3*(r-1)),status:status('chill',2,35+5*(r-1),{power:.4})}),['wizard-shield']);
 A('Wizard','wizard-meteor','Thiên Thạch',10,2,{kind:'area',range:4.5,radius:1.5,cost:5,cd:4,icon:'☄',overWalls:true},r=>({...damage('magic',12+5*(r-1),21+5*(r-1)),status:status('stun',1,30+5*(r-1))}));
 A('Wizard','wizard-shock','Điện Kích',15,0,{range:4.5,cost:5,cd:3,icon:'ϟ'},r=>({...damage('magic',17+6*(r-1),28+6*(r-1)),status:status('paralysis',1,35+5*(r-1))}));
-A('Wizard','wizard-poison-pool','Hồ Nước Độc',15,2,{kind:'zone',range:4.5,radius:1.7,cost:4,cd:3,icon:'◉'},r=>({zoneTurns:1,zoneStatus:status('resistBreak',2,100,{power:.25+.05*(r-1)})}));
+A('Wizard','wizard-poison-pool','Hồ Nước Ăn Mòn',15,2,{kind:'zone',range:4.5,radius:1.7,cost:4,cd:3,icon:'◉'},r=>({zoneTurns:1,zoneStatus:status('resistBreak',2,100,{power:.25+.05*(r-1)})}));
 A('Wizard','wizard-fireball','Hoả Hoàn',20,0,{kind:'area',range:4.5,radius:1.5,cost:7,cd:5,icon:'♨'},r=>({...damage('magic',14+5*(r-1),24+5*(r-1)),status:status('burn',2,45+5*(r-1))}));
 A('Wizard','wizard-gale','Cuồng Phong',25,2,{kind:'area',shape:'cone',range:2.7,angle:Math.PI/3,cost:7,cd:5,icon:'≋'},r=>({...damage('magic',16+6*(r-1),27+6*(r-1)),status:status('knockback',0,40+5*(r-1),{distance:1})}));
 P('Wizard','wizard-breath','Thông Khí',25,1,r=>({bonus:{internalEnergy:1+.5*(r-1)}}));

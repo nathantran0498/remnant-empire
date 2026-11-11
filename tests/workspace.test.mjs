@@ -32,9 +32,9 @@ test('the square talent tree contains only current-class nodes, shows hover deta
     $('[data-view="skills"]').click();const all=[...window.document.querySelectorAll('[data-talent]:not([data-basic-attack])')];assert.equal(all.length,11);for(const tile of all)assert.match(tile.dataset.talent,/^[Ww]izard/);
     const fire=$('[data-talent="wizard-fire"]');fire.dispatchEvent(new window.MouseEvent('mouseover',{bubbles:true}));assert.equal($('#skill-bubble').hidden,false);assert.match($('#skill-bubble').textContent,/Chủ động.*\d+–\d+ sát thương phép/);assert.match($('#skill-bubble').textContent,/Năng lượng/);
     assert.equal($('[data-talent="wizard-frost"] [data-learn]').disabled,true);assert.equal($('#points-available').textContent,'10');
-    $('[data-talent="wizard-fire"] [data-learn]').click();assert.equal($('#points-available').textContent,'9');assert.equal($('[data-talent="wizard-frost"] [data-learn]').disabled,false);
+    $('[data-talent="wizard-fire"] [data-learn]').click();assert.equal($('#points-available').textContent,'9');assert.equal($('[data-talent="wizard-inner-fire"] [data-learn]').disabled,false);assert.equal($('[data-talent="wizard-frost"] [data-learn]').disabled,true);
     learnNode('wizard-fire',5);assert.equal($('#points-available').textContent,'5');assert.equal($('[data-talent="wizard-fire"] [data-learn]').disabled,true);
-    learnNode('wizard-frost');assert.equal($('#points-available').textContent,'4');assert.match($('#skill-loadout').textContent,/Băng Chú/);
+    learnNode('wizard-frost');assert.equal($('#points-available').textContent,'3');assert.match($('#skill-loadout').textContent,/Băng Chú/);
     $('[data-talent="wizard-frost"]').click();$('[data-assign="wizard-frost"][data-slot="0"]').click();assert.match($('#skill-loadout').firstElementChild.textContent,/Băng Chú/);
     window.document.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));assert.equal($('#skill-bubble').hidden,true);
   }finally{dom.window.close();}

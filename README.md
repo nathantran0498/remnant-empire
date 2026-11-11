@@ -1,6 +1,6 @@
 # Remnant of the Empire
 
-Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.18.8.
+Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.18.9.
 
 ## Chơi
 
@@ -159,3 +159,5 @@ V0.18.6: tầm cận chiến 1m cho đánh thường/kỹ năng cận chiến, g
 V0.18.7: thêm ô đòn đánh thường trên hai kỹ năng Lv1, có bubble xem sát thương hiện tại nhưng không cộng điểm/nâng bậc/gắn vào 4 ô kỹ năng học. Cây và arena dùng chung dữ liệu đòn thường. Tầm đánh thường: Fighter/Paladin/Rogue 1m; Ranger/Wizard 4,5m; Warlock 4m.
 
 V0.18.8: arena giảm nhẹ chiều cao và đo phần còn lại của viewport sau tiêu đề, thứ tự lượt và footer, bỏ sàn 430px gây tràn khung. Thám hiểm phân biệt bấm trái để đi với kéo trái từ 6px để pan camera; kéo không ra lệnh di chuyển/trò chuyện, giữ góc nhìn sau khi thả, hỗ trợ giới hạn bản đồ và nút về nhân vật. Hủy gesture khi đổi trang/địa điểm, mở dialog/minimap hoặc cửa sổ mất focus.
+
+V0.18.9: đổi Hồ Nước Độc thành Hồ Nước Ăn Mòn, giữ ID và cơ chế. Đổi hàng Lv5 Wizard: Nội Hoả ở cột Hoả Chú, Băng Chú ở cột Băng Giáp; các liên kết cấp sau tiếp tục cùng cột. Save đủ điều kiện giữ nguyên bậc/loadout; normalizer hoàn điểm các bậc cũ không còn đủ điều kiện, không thu phí Relz.

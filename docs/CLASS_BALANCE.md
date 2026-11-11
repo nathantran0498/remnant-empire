@@ -217,14 +217,14 @@ Sát thương trực tiếp ở cấp mở khóa, chưa có trang bị/bị đ�
 |---|---|---|---|
 |1|1|Hoả Chú|25–30|41–46|Phép|
 |1|2|Băng Giáp|Không|
-|5|1|Băng Chú|34–40|46–52|Phép|
-|5|2|Nội Hoả|Băng Giáp bậc1|
+|5|1|Nội Hoả|Hoả Chú bậc1|
+|5|2|Băng Chú|Băng Giáp bậc1|
 |10|Giữa|Thiên Thạch|56–65|76–85|Phép|
 |15|1|Điện Kích|75–86|99–110|Phép|
-|15|2|Hồ Nước Độc|Nội Hoả bậc1|
+|15|2|Hồ Nước Ăn Mòn|Băng Chú bậc1|
 |20|Giữa|Hoả Hoàn|87–97|107–117|Phép|
 |25|1|Cuồng Phong|103–114|127–138|Phép|
-|25|2|Thông Khí|Hồ Nước Độc bậc1|
+|25|2|Thông Khí|Hồ Nước Ăn Mòn bậc1|
 |30|Giữa|Thuật Pháp Tinh Thông|Không|
 
 Sát thương trực tiếp ở cấp mở khóa, chưa có trang bị/bị động, trước giảm trừ/chí mạng:
@@ -299,6 +299,10 @@ Tầm cận chiến gốc giảm từ 1,5m xuống 1m (đánh thường Fighter/
 |Điện Kích|Tầm 4.5m|
 |Hoả Hoàn|Tầm 4.5m / R 1.5m|
 |Cuồng Phong|Tầm 2.7m|
-|Hồ Nước Độc|Tầm 4.5m / R 1.7m|
+|Hồ Nước Ăn Mòn|Tầm 4.5m / R 1.7m|
 
 Địa Chấn giữ hình đường thẳng; Cuồng Phong giữ hình nón. Băng Chú yêu cầu chọn đối thủ làm tâm vùng, không chọn đất trống. Thiên Giáng kiểm tra điểm đáp trống trong 2,5m và gây sát thương quanh điểm đáp R1,2m.
+
+## Cây Wizard · v0.18.9
+
+Cột 1: Hoả Chú → Nội Hoả → Điện Kích → Cuồng Phong. Cột 2: Băng Giáp → Băng Chú → Hồ Nước Ăn Mòn → Thông Khí. Các mốc 10/20/30 độc lập như trước; liên kết tiên quyết tiếp tục thẳng theo cột.
