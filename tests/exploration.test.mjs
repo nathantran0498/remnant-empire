@@ -35,3 +35,7 @@ test('cancel encounter preserves exploration; victory uses exact zone enemies, a
  }finally{h.dom.window.close();}
 });
 test('both exploration modules are embedded in the offline build',()=>{const h=setup({battle:false,standalone:true});try{enter(h,'irrowa');assert.equal(h.$('#exploration-view').hidden,false);assert.ok(h.window.RemnantWorld);assert.equal(h.window.document.querySelectorAll('script[src]').length,0);}finally{h.dom.window.close();}});
+
+test('fixed city NPCs remain on free ground and approachable after randomized ruin layouts',()=>{
+ for(const seed of [0,3,5,7,11,15,42,517,94417]){const z=W.generateZone('solgaard',seed);for(const npc of z.npcs){assert.ok(W.walkable(z,npc),`${seed} ${npc.id} stands on free ground`);const path=W.approach(z,z.spawn,npc);assert.ok(path,`${seed} ${npc.id} remains approachable`);let from=z.spawn;for(const point of path){assert.ok(W.lineClear(z,from,point));from=point;}assert.ok(Math.hypot(from.x-npc.x,from.y-npc.y)<=1.6);}}
+});
