@@ -1,6 +1,6 @@
 # Remnant of the Empire
 
-Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.16.2.
+Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.17.0.
 
 ## Chơi
 
@@ -49,7 +49,7 @@ npm test
 npm run build:standalone
 ```
 
-Không cần thư viện runtime. Các mô-đun tách effects → classes → skills → gear-data → progression → economy → combat → npc-skills → ui → menus → world-data → quests → exploration → game. `build:standalone` nhúng toàn bộ vào một HTML, dùng sans-serif hệ thống khi offline.
+Không cần thư viện runtime. Các mô-đun tách effects → classes → skills → gear-data → progression → economy → combat → npc-skills → ui → menus → world-data → arenas → quests → exploration → game. `build:standalone` nhúng toàn bộ vào một HTML, dùng sans-serif hệ thống khi offline.
 
 Giới hạn: hai bản đồ khám phá 72×40m, đấu trường 20×12m với 1–3 đối thủ/nhóm; chưa có chiến dịch hoặc hệ thống đồ rơi trang bị. Bộ kiểm thử model/DOM kiểm tra hành vi; không thay thế kiểm thử hình ảnh trên trình duyệt.
 
@@ -57,7 +57,7 @@ V0.11.1 sửa đồng bộ Tốc độ/di chuyển, preview sát thương khi c�
 
 ## Thám hiểm · v0.13.0
 
-Bấm **THÁM HIỂM** để mở danh sách địa điểm bên phải. Mỗi thẻ có hình đại diện, tên và cấp quái. Chọn Thành Solgaard hoặc Rừng rậm Irrowa. Khung khám phá phủ phần màn hình bên phải thanh điều hướng, bản đồ72×40m gấp12 lần diện tích đấu trường.
+Bấm **THÁM HIỂM** để mở menu vùng đất ở giữa màn hình, với nền sau tối và mờ. Chọn SOLGAARD Lv1–15 rồi chọn Thành Solgaard hoặc Rừng Irrawa Lv1–5. Mỗi thẻ có hình đại diện, tên và cấp quái. Chọn Thành Solgaard hoặc Rừng Irrawa. Khung khám phá phủ phần màn hình bên phải thanh điều hướng, bản đồ72×40m gấp12 lần diện tích đấu trường.
 
 - Chuột trái: đi tới điểm trống, tự vòng vật cản. Bấm NPC/tài nguyên/nhóm địch để tự tới gần và tương tác. Không giới hạn mét theo lượt ngoài khám phá.
 - Rê sát viền: kéo camera từ từ. **Về nhân vật** đưa camera về chỗ đang đứng.
@@ -116,3 +116,9 @@ Tiến độ đếm từng đối thủ thực sự bị hạ sau khi nhận, k�
 V0.16.1: nhật ký ẩn nhiệm vụ chưa nhận và nhiệm vụ đã trả xong; nhiệm vụ lặp lại chỉ xuất hiện lại khi nhận lượt mới tại NPC. Giữ nguyên tiến độ của nhiệm vụ đã nhận.
 
 V0.16.2: logo ở thanh trái và thanh trên chỉ là hình nhận diện, không còn liên kết điều hướng hoặc tải lại trang khi bấm.
+
+## Chọn vùng và đấu trường · v0.17.0
+
+THÁM HIỂM/Địa điểm mở modal giữa màn hình, phủ nền tối và blur toàn game. Bước đầu có thẻ vùng **SOLGAARD Lv1–15**; bấm để xem hai địa điểm **Thành Solgaard** (an toàn) và **Rừng Irrawa** (Lv1–5). Có quay lại vùng, đóng bằng×/Esc/bấm nền ngoài; đang mở menu thì dừng di chuyển và camera, không đổi địa điểm cho tới khi chọn nơi đến. Bộ chọn vẫn tuân theo quy tắc reset khu trước đây.
+
+Combat trong rừng chọn ngẫu nhiên một trong3 đấu trường20×12m: **Đường mòn tàn tích** (nền cũ), **Trảng rừng Irrawa**, **Bờ suối Irrawa**. Hai nền mới có màu đất/cỏ, ánh sáng, cây, đá và thân cây đổ khác nhau; địa hình che chắn dùng chung cho di chuyển, tầm nhìn và AI. Suối cạn là bối cảnh có thể đi qua, đá/cây/thân cây là vật cản. Vị trí spawn giữ nguyên và đã kiểm tra đường đi đến mọi đối thủ. Mỗi encounter mới chọn một nền; mở menu/quay lại arena và thử lại giữ cùng nền để tránh đổi địa hình giữa trận. Combat thử ngoài bản đồ giữ đấu trường cũ.

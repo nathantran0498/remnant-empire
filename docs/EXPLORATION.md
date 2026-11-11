@@ -1,6 +1,6 @@
 # Thế giới khám phá · v0.13.0
 
-Luồng người chơi: Tạo/Tiếp tục → Nhân vật → THÁM HIỂM → chọn địa điểm ở panel phải → đi tự do → NPC/tài nguyên/nhóm địch → xem trước → đấu trường riêng → thưởng XP và trở về bản đồ.
+Luồng người chơi: Tạo/Tiếp tục → Nhân vật → THÁM HIỂM → chọn vùng SOLGAARD rồi địa điểm trong modal giữa màn hình → đi tự do → NPC/tài nguyên/nhóm địch → xem trước → đấu trường riêng → thưởng XP và trở về bản đồ.
 
 ## Bản đồ
 
@@ -27,3 +27,5 @@ Kiểm tra cổng/tháp, kích thước, đường đến mọi NPC/nhóm địc
 Môi trường xem thử trình duyệt hiện không mở được relay cổng4173. Bộ kiểm tra model/DOM không xác nhận hình ảnh và hiệu năng trên mọi thiết bị; cần playtest trình duyệt thực tế sau bản thử này.
 
 V0.16.0: Von Schwarzer giao nhiệm vụ phụ tuyến lặp lại Hiểm họa rừng Irrawa. Dấu!/? trên NPC/minimap dùng trạng thái nhiệm vụ trong profile, độc lập seed/reset bản đồ. Nhật ký trên navbar thay trang cửa hàng; shop NPC giữ nguyên. Nhận/trả tại NPC, chi tiết dùng cùng lớp world-dialog với hội thoại. Xem README mục Nhiệm vụ.
+
+V0.17.0: chọn vùng SOLGAARD Lv1–15 trước Thành Solgaard/Rừng Irrowa Lv1–5. Modal phủ nền tối/mờ, tạm dừng di chuyển/camera và giữ focus, có Back/Esc/bấm nền để đóng. Arena rừng ngẫu nhiên giữa nền cũ, Trảng rừng và Bờ suối; địa hình chặn di chuyển/tầm nhìn/AI theo đúng nền, giữ nguyên khi đổi menu hoặc thử lại. Chi tiết trong README.

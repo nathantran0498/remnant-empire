@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {model,plain} from './model.mjs';
 import {setup} from './helpers.mjs';
 const saved=h=>JSON.parse(h.window.localStorage.getItem('remnant-character-v4'));
-function enter(h,zone){h.$('#explore-button').click();h.$(`[data-zone="${zone}"]`).click();}
+function enter(h,zone){h.$('#explore-button').click();h.$('[data-region="solgaard"]').click();h.$(`[data-zone="${zone}"]`).click();}
 function talk(h){const world=h.window.RemnantGame.exploration;world.interact('von');for(let i=0;i<30;i++)world.step(1);assert.equal(h.$('#world-modal').hidden,false);h.$('[data-npc-quest="irrawaThreat"]').click();assert.equal(h.$('#quest-dialog').hidden,false);}
 
 test('hunt lifecycle counts only accepted matching targets in Irrowa, persists and permits no reaccept or duplicate claim',()=>{
