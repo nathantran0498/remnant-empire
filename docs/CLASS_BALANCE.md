@@ -237,3 +237,18 @@ Sát thương trực tiếp ở cấp mở khóa, chưa có trang bị/bị đ�
 |Điện Kích|82–93|106–117|Phép|
 |Hoả Hoàn|94–104|114–124|Phép|
 |Cuồng Phong|110–121|134–145|Phép|
+
+## Điều chỉnh kỹ năng · v0.15.1
+
+Warrior trong yêu cầu được áp dụng cho Fighter hiện tại. Các mức dưới đây lần lượt là bậc1–5; cấp nhân vật và prerequisite giữ nguyên. Sinh Tồn Hoang Dã và Huyết Ước thay thế bộ chỉ số cũ bằng chỉ số được yêu cầu.
+
+|Class|Kỹ năng|Bậc1 →5|
+|---|---|---|
+|Fighter|Phản Đòn|60 /65 /70 /75 /80% xác suất|
+|Rogue|Đòn Thử Thách|5 /7.5 /10 /12.5 /15% Sức mạnh thành sát thương Chuẩn cộng thêm|
+|Rogue|Biến Ảnh|Bonus Action ở mọi bậc|
+|Ranger|Tâm Nhãn|+4 /8 /12 /16 /20 Chính xác|
+|Ranger|Sinh Tồn Hoang Dã|+3 /6 /9 /12 /15 điểm% sát thương chí mạng tổng|
+|Warlock|Huyết Ước|+0.5 /1 /1.5 /2 /2.5 điểm% Hút máu toàn phần|
+
+Mô tả chỉ hiển thị giá trị hiện tại và bậc sau; không giải thích việc hai bậc trùng số do làm tròn. Các bị động đã học trong save dùng thông số mới khi tải, giữ nguyên bậc.

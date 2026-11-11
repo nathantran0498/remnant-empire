@@ -21,7 +21,7 @@ A('Fighter','fighter-sweep','Bán Nguyệt Trảm',15,2,{kind:'self',range:0,rad
 A('Fighter','fighter-rally','Hiệu Triệu',15,2,{kind:'self',range:0,radius:3,type:'bonus',cost:4,cd:3,icon:'⚑'},r=>({aura:status('accuracyDown',2,100,{amount:10+5*(r-1)})}),['fighter-strength']);
 P('Fighter','fighter-endurance','Bền Bỉ',20,1,r=>({passive:{endurance:.05+.025*(r-1)}}));
 A('Fighter','fighter-break','Phá Giáp',25,0,{cost:4,cd:4},r=>({...damage('physical',18+6*(r-1),27+6*(r-1)),status:status('armorBreak',2,35,{power:.25})}),['fighter-sweep']);
-A('Fighter','fighter-counter','Phản Đòn',25,1,{kind:'self',range:0,type:'bonus',cost:6,cd:6},r=>({buffs:[{type:'counter',turns:3,chance:35+5*(r-1)}]}),['fighter-rally']);
+A('Fighter','fighter-counter','Phản Đòn',25,1,{kind:'self',range:0,type:'bonus',cost:6,cd:6},r=>({buffs:[{type:'counter',turns:3,chance:60+5*(r-1)}]}),['fighter-rally']);
 A('Fighter','fighter-quake','Địa Chấn',30,2,{kind:'area',shape:'line',range:5,width:1.2,cost:5,cd:4,icon:'≋'},r=>({...damage('physical',15+5*(r-1),23+5*(r-1)),status:status('knockback',0,35+5*(r-1),{distance:1.5})}));
 A('Paladin','paladin-smite','Trừng Phạt',1,0,{},r=>({...damage('physical',4+3*(r-1),8+3*(r-1)),status:status('slow',1,20+5*(r-1),{power:.5})}));
 A('Paladin','paladin-shield','Khiên Thánh',1,1,{kind:'self',range:0,type:'bonus',cost:3,cd:3,icon:'◇'},r=>({shieldFlat:16+6*(r-1),shieldHealth:.12,shieldTurns:2}));
@@ -42,8 +42,8 @@ A('Rogue','rogue-step','Bước Chân Đạo Tặc',10,1,{kind:'self',range:0,ty
 A('Rogue','rogue-backstab','Đâm Lén',15,2,{cost:5,cd:4},r=>({...damage('physical',14+5*(r-1),22+5*(r-1)),targetHealthDamage:.07+.005*(r-1)}),['rogue-finisher']);
 A('Rogue','rogue-enchant','Dao Cường Hoá',15,1,{kind:'self',range:0,type:'bonus',cost:5,cd:6},r=>({buffs:[{type:'enchant',turns:3,critBonus:10+5*(r-1),procChance:45,debuffTurns:2}]}),['rogue-keen']);
 A('Rogue','rogue-assassinate','Ám Sát',20,2,{range:6,teleportToTarget:true,overWalls:true,cost:8,cd:5,icon:'✦'},r=>({...damage('physical',24+7*(r-1),36+7*(r-1)),bonusBelow:{threshold:.35,power:.25}}));
-P('Rogue','rogue-trial','Đòn Thử Thách',25,2,r=>({passive:{trueOnHit:.01+.005*(r-1)}}),['rogue-backstab']);
-A('Rogue','rogue-mirage','Biến Ảnh',25,1,{kind:'self',range:0,cost:7,cd:5,icon:'◈'},r=>({buffs:[{type:'mirage',turns:2,amount:4+2*(r-1),stacks:0}]}));
+P('Rogue','rogue-trial','Đòn Thử Thách',25,2,r=>({passive:{trueOnHit:.05+.025*(r-1)}}),['rogue-backstab']);
+A('Rogue','rogue-mirage','Biến Ảnh',25,1,{kind:'self',range:0,type:'bonus',cost:7,cd:5,icon:'◈'},r=>({buffs:[{type:'mirage',turns:2,amount:4+2*(r-1),stacks:0}]}));
 A('Rogue','rogue-storm','Phi Đao Tử Thần',30,0,{kind:'self',range:0,radius:3.5,cost:7,cd:5,icon:'✣'},r=>({...damage('physical',12+4*(r-1),20+4*(r-1)),shieldPerHit:.02+.005*(r-1)}));
 A('Wizard','wizard-fire','Hoả Chú',1,0,{range:6,cost:3,cd:1,icon:'♨'},r=>({...damage('magic',7+4*(r-1),12+4*(r-1)),status:status('burn',2,25+5*(r-1))}));
 A('Wizard','wizard-shield','Băng Giáp',1,1,{kind:'self',range:0,type:'bonus',cost:3,cd:4,icon:'❄'},r=>({buffs:[{type:'iceArmor',turns:2,scale:.25+.05*(r-1)}]}));
@@ -60,19 +60,19 @@ A('Wizard','wizard-mastery','Thuật Pháp Tinh Thông',30,1,{kind:'self',range:
 A('Ranger','ranger-shot','Xạ Kích',1,0,{range:8,icon:'➶'},r=>damage('physical',4+3*(r-1),9+3*(r-1)));
 A('Ranger','ranger-snare','Bẫy Kẹp',1,1,{kind:'trap',range:6,radius:1,cost:3,cd:3,icon:'⌘'},r=>({...damage('physical',4+3*(r-1),9+3*(r-1)),trapStatus:status('root',1,35+5*(r-1))}));
 A('Ranger','ranger-retreat','Lùi Chiến Thuật',5,2,{kind:'self',range:0,type:'bonus',cost:3,cd:3,icon:'↗'},r=>({extraMove:2+.5*(r-1)}),['ranger-shot']);
-P('Ranger','ranger-focus','Tâm Nhãn',5,0,r=>({bonus:{accuracy:5*r}}),['ranger-snare']);
+P('Ranger','ranger-focus','Tâm Nhãn',5,0,r=>({bonus:{accuracy:4*r}}),['ranger-snare']);
 A('Ranger','ranger-pierce','Xuyên Giáp',10,0,{range:8,cost:4,cd:4,icon:'➶'},r=>({...damage('physical',14+5*(r-1),22+5*(r-1)),ignoreArmor:.25+.05*(r-1)}));
 A('Ranger','ranger-thorns','Bẫy Gai',15,1,{kind:'trap',range:6,radius:1.2,cost:4,cd:4,icon:'✣'},r=>({...damage('physical',8+4*(r-1),15+4*(r-1)),trapStatus:status('bleed',2,35+5*(r-1))}),['ranger-snare']);
 A('Ranger','ranger-hawkeye','Mắt Ưng',15,0,{kind:'self',range:0,type:'bonus',cost:4,cd:5},r=>({buffs:[{type:'precision',turns:2,accuracy:10+5*(r-1),critBonus:5+2.5*(r-1)}]}),['ranger-focus']);
 A('Ranger','ranger-rain','Mưa Tên',20,0,{kind:'area',range:8,radius:3,cost:6,cd:5,icon:'✣'},r=>({...damage('physical',10+3.5*(r-1),17+3.5*(r-1)),status:status('slow',2,30+5*(r-1),{power:.5})}));
-P('Ranger','ranger-survival','Sinh Tồn Hoang Dã',25,2,r=>({bonus:{health:12*r,evasion:2*r}}),['ranger-retreat']);
+P('Ranger','ranger-survival','Sinh Tồn Hoang Dã',25,2,r=>({bonus:{critDamage:3*r}}),['ranger-retreat']);
 A('Ranger','ranger-volley','Tiễn Phong',25,0,{kind:'area',shape:'line',range:8,width:1.2,cost:6,cd:4,icon:'➶'},r=>({...damage('physical',16+5.5*(r-1),25+5.5*(r-1)),status:status('offBalance',2,35+5*(r-1),{power:.25})}),['ranger-hawkeye']);
 A('Ranger','ranger-tempest','Bão Tiễn',30,0,{kind:'area',range:8,radius:3.5,cost:7,cd:5,icon:'✣'},r=>({...damage('physical',14+4.5*(r-1),23+4.5*(r-1)),status:status('root',1,30+5*(r-1))}));
 // Proposed Warlock tree: short/mid-range physical and magic abilities with explicit self sustain.
 A('Warlock','warlock-drain','Hút Sinh Lực',1,0,{range:4,cost:3,cd:1,icon:'☽'},r=>({...damage('magic',5+3*(r-1),10+3*(r-1)),drain:.25+.05*(r-1),drainCap:.2}));
 A('Warlock','warlock-armor','Huyết Giáp',1,0,{kind:'self',range:0,type:'bonus',cost:3,cd:3,icon:'◇'},r=>({hpCost:.06,shieldFlat:12+5*(r-1),shieldHealth:.10,shieldTurns:2}));
 A('Warlock','warlock-chain','Xiềng Huyết',5,2,{range:4,cost:3,cd:3,icon:'⌘'},r=>({...damage('physical',10+4*(r-1),17+4*(r-1)),status:status('root',1,25+5*(r-1))}),['warlock-drain']);
-P('Warlock','warlock-covenant','Huyết Ước',5,0,r=>({bonus:{health:16*r,energy:r}}),['warlock-armor']);
+P('Warlock','warlock-covenant','Huyết Ước',5,0,r=>({bonus:{omniVamp:.5*r}}),['warlock-armor']);
 A('Warlock','warlock-curse','Lời Nguyền Bệnh Tật',10,1,{range:5,cost:4,cd:4},r=>({...damage('magic',11+4*(r-1),18+4*(r-1)),status:status('disease',2,30+5*(r-1))}));
 A('Warlock','warlock-harvest','Thu Hoạch',15,0,{kind:'self',range:0,radius:2.5,cost:5,cd:4,icon:'☽'},r=>({...damage('magic',8+3*(r-1),15+3*(r-1)),drain:.25+.05*(r-1),drainCap:.2}),['warlock-chain']);
 A('Warlock','warlock-convert','Chuyển Hoá',15,0,{kind:'self',range:0,type:'bonus',cost:0,cd:4,icon:'↻'},r=>({hpCost:.05,manaGain:3+(r-1)}),['warlock-covenant']);
