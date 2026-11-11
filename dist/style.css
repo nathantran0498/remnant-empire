@@ -368,3 +368,11 @@ body{padding-left:var(--nav-width)}
 
 .basic-attack-tier .tier-label{padding-top:33px}
 .basic-attack-label{position:absolute;bottom:5px;font-size:8px;letter-spacing:.5px;color:#4b593d}
+
+/* Keep the arena within the visible viewport, including its footer. */
+main#battle-view{height:auto;min-height:0;padding-top:12px;padding-bottom:10px}
+#field.battlefield{flex:none;height:var(--arena-height,calc(100dvh - 294px));min-height:0}
+@media(max-width:720px){#field.battlefield{height:var(--arena-height,calc(100dvh - 354px))}}
+#exploration-field{touch-action:none;user-select:none;-webkit-user-select:none}
+#exploration-canvas{touch-action:none}
+#exploration-field.map-dragging,#exploration-field.map-dragging *{cursor:grabbing!important}
