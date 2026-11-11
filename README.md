@@ -1,6 +1,6 @@
 # Remnant of the Empire
 
-Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.16.0.
+Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.16.1.
 
 ## Chơi
 
@@ -105,10 +105,12 @@ V0.15.2: bubble vật phẩm trong shop/túi dùng cùng bố cục với trang 
 
 ## Nhiệm vụ · v0.16.0
 
-Mục Cửa hàng trên thanh trái được thay bằng **Nhiệm vụ**. Mua/bán vẫn tại Harrington và Arch. Nhật ký chia chính tuyến/phụ tuyến, tối đa3 cột; bấm tên để đọc hội thoại, mục tiêu và phần thưởng theo cùng khung dialogue NPC. Hiện chưa có nhiệm vụ chính tuyến. Nhận/trả chỉ tại NPC giao, trang nhật ký chỉ xem chi tiết.
+Mục Cửa hàng trên thanh trái được thay bằng **Nhiệm vụ**. Mua/bán vẫn tại Harrington và Arch. Nhật ký chỉ liệt kê nhiệm vụ đã nhận (đang thực hiện hoặc chờ trả), chia chính tuyến/phụ tuyến, tối đa3 cột; bấm tên để đọc hội thoại, mục tiêu và phần thưởng theo cùng khung dialogue NPC. Hiện chưa có nhiệm vụ chính tuyến. Nhận/trả chỉ tại NPC giao, trang nhật ký chỉ xem chi tiết.
 
 Tu sĩ **Von Schwarzer** tại Solgaard giao **Hiểm họa rừng Irrawa**, nhiệm vụ phụ tuyến lặp lại: hạ5 đối thủ cùng loại trong rừng, nhận **150 Relz và300 XP** khi trở về trả. Lượt đầu săn Sói Irrowa; sau mỗi lần trả, lượt tiếp theo chọn một loại trong Sói/Cướp rừng/Cung thủ/Pháp sư đang có trong rừng. Loại mục tiêu giữ nguyên khi mở lại hội thoại hoặc tải save. Không nhận thêm khi đang thực hiện/chờ trả, không có nút hủy. Yêu cầu giữ nguyên trong suốt lượt nhiệm vụ.
 
 Dấu nhiệm vụ trên đầu NPC và minimap: chưa nhận ! (vàng chính tuyến, xanh da trời phụ tuyến), đang làm ? xám, đủ mục tiêu ? theo màu loại nhiệm vụ. NPC không có nhiệm vụ vẫn có chấm minimap cũ. Icon phần thưởng dạng ô vuông, hover hiển thị số Relz/XP cụ thể.
 
 Tiến độ đếm từng đối thủ thực sự bị hạ sau khi nhận, kể cả DOT/phản đòn; chỉ trong encounter rừng Irrowa và đúng loại. Không đếm trận mẫu ngoài bản đồ, không cộng lại cùng đối thủ trong cùng lần combat. Giữ số đã hạ khi rời/thua trận hoặc đổi bản đồ; thưởng chiến thắng và thưởng trả nhiệm vụ tách riêng. Lưu ngay khi tiến độ đổi; tải game giữ nguyên nhiệm vụ. XP trả nhiệm vụ dùng quy trình lên cấp hiện tại và Relz dùng giới hạn tiền hiện tại. Lần trả cũ không thể nhận thưởng lại.
+
+V0.16.1: nhật ký ẩn nhiệm vụ chưa nhận và nhiệm vụ đã trả xong; nhiệm vụ lặp lại chỉ xuất hiện lại khi nhận lượt mới tại NPC. Giữ nguyên tiến độ của nhiệm vụ đã nhận.
