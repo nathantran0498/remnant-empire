@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 export function setup({classId='Fighter',level=1,name='Astra',create=true,saved=null,battle=true,learned=[],standalone=false,demoGear=false}={}){
   const html=readFileSync(new URL(`../dist/${standalone?'Remnant-of-the-Empire.html':'index.html'}`,import.meta.url),'utf8');
   const dom=new JSDOM(html,{runScripts:'outside-only',url:'https://game.example/'}),{window}=dom;
+  Object.defineProperty(window,'visualViewport',{value:new window.EventTarget(),configurable:true});
   const $=selector=>window.document.querySelector(selector),bounds={left:100,top:100,width:900,height:360};
   window.HTMLCanvasElement.prototype.getContext=()=>new Proxy({createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})},{get:(target,key)=>key in target?target[key]:()=>{}});
   $('#battle').getBoundingClientRect=()=>bounds;$('#field').getBoundingClientRect=()=>bounds;
