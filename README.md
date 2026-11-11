@@ -1,6 +1,6 @@
 # Remnant of the Empire
 
-Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.16.1.
+Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.16.2.
 
 ## Chơi
 
@@ -114,3 +114,5 @@ Dấu nhiệm vụ trên đầu NPC và minimap: chưa nhận ! (vàng chính tu
 Tiến độ đếm từng đối thủ thực sự bị hạ sau khi nhận, kể cả DOT/phản đòn; chỉ trong encounter rừng Irrowa và đúng loại. Không đếm trận mẫu ngoài bản đồ, không cộng lại cùng đối thủ trong cùng lần combat. Giữ số đã hạ khi rời/thua trận hoặc đổi bản đồ; thưởng chiến thắng và thưởng trả nhiệm vụ tách riêng. Lưu ngay khi tiến độ đổi; tải game giữ nguyên nhiệm vụ. XP trả nhiệm vụ dùng quy trình lên cấp hiện tại và Relz dùng giới hạn tiền hiện tại. Lần trả cũ không thể nhận thưởng lại.
 
 V0.16.1: nhật ký ẩn nhiệm vụ chưa nhận và nhiệm vụ đã trả xong; nhiệm vụ lặp lại chỉ xuất hiện lại khi nhận lượt mới tại NPC. Giữ nguyên tiến độ của nhiệm vụ đã nhận.
+
+V0.16.2: logo ở thanh trái và thanh trên chỉ là hình nhận diện, không còn liên kết điều hướng hoặc tải lại trang khi bấm.
