@@ -1,6 +1,6 @@
 # Remnant of the Empire
 
-Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.15.2.
+Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.16.0.
 
 ## Chơi
 
@@ -10,7 +10,7 @@ Nhập tên, chọn Fighter / Paladin / Rogue / Ranger / Warlock / Wizard. Cấp
 
 Nhân vật mới cấp 1 có **1 điểm kỹ năng**, chưa học sẵn kỹ năng nào. Vào **Kỹ năng**, chọn một trong hai kỹ năng cấp 1 và bấm +. Mỗi cấp thêm một điểm; mỗi bậc tốn một điểm, tối đa bậc 5. Bị động trong cây chỉ có tác dụng sau khi học; không còn nội tại class có sẵn. Có 11 nút mỗi class, trải qua bảy mốc cấp 1–30. Cấp lẻ nối dọc theo hai cột cố định; cấp 10/20/30 đứng giữa, không yêu cầu prerequisite. Bốn ô chủ động mang theo trận được gắn riêng; đánh thường và di chuyển luôn sẵn có. Bốn ô vật phẩm gắn thủ công trong Túi đồ, dùng số lượng sở hữu thật.
 
-Thanh trái cố định: **Nhân vật / Kỹ năng / Túi đồ / Cửa hàng**, thêm nút THÁM HIỂM. Túi đồ dùng cùng một kiểu ô cho trang bị, thuốc và nguyên liệu, chia bốn nhóm lọc; món có số lượng 0 tự ẩn. Trang Nhân vật lọc trang bị theo slot/class và kiểm tra cấp yêu cầu. Harrington bán thuốc, Arch bán trang bị Common tại Solgaard. Thay đồ/học điểm trước hoặc sau trận; không sửa giữa giao tranh.
+Thanh trái cố định: **Nhân vật / Kỹ năng / Túi đồ / Nhiệm vụ**, thêm nút THÁM HIỂM. Túi đồ dùng cùng một kiểu ô cho trang bị, thuốc và nguyên liệu, chia bốn nhóm lọc; món có số lượng 0 tự ẩn. Trang Nhân vật lọc trang bị theo slot/class và kiểm tra cấp yêu cầu. Harrington bán thuốc, Arch bán trang bị Common tại Solgaard. Thay đồ/học điểm trước hoặc sau trận; không sửa giữa giao tranh.
 
 ## Điều khiển
 
@@ -49,7 +49,7 @@ npm test
 npm run build:standalone
 ```
 
-Không cần thư viện runtime. Các mô-đun tách effects → classes → skills → gear-data → progression → economy → combat → npc-skills → ui → menus → world-data → exploration → game. `build:standalone` nhúng toàn bộ vào một HTML, dùng sans-serif hệ thống khi offline.
+Không cần thư viện runtime. Các mô-đun tách effects → classes → skills → gear-data → progression → economy → combat → npc-skills → ui → menus → world-data → quests → exploration → game. `build:standalone` nhúng toàn bộ vào một HTML, dùng sans-serif hệ thống khi offline.
 
 Giới hạn: hai bản đồ khám phá 72×40m, đấu trường 20×12m với 1–3 đối thủ/nhóm; chưa có chiến dịch hoặc hệ thống đồ rơi trang bị. Bộ kiểm thử model/DOM kiểm tra hành vi; không thay thế kiểm thử hình ảnh trên trình duyệt.
 
@@ -62,7 +62,7 @@ Bấm **THÁM HIỂM** để mở danh sách địa điểm bên phải. Mỗi t
 - Chuột trái: đi tới điểm trống, tự vòng vật cản. Bấm NPC/tài nguyên/nhóm địch để tự tới gần và tương tác. Không giới hạn mét theo lượt ngoài khám phá.
 - Rê sát viền: kéo camera từ từ. **Về nhân vật** đưa camera về chỗ đang đứng.
 - **M / Bản đồ**: bản đồ nhỏ; NPC là chấm vàng, hover hiện tên, bấm để tìm đường tới NPC. Chấm đỏ là nhóm địch, hình thoi xanh là bạn.
-- Solgaard có tường thành/cổng ở Bắc–Đông–Nam–Tây, bốn tháp góc, nhà gạch đổ nát; ba NPC: Thầy thuốc Harrington, Thợ rèn Arch, Tu sĩ Von Swarzer. Harrington bán thuốc; Arch mở Mua/Bán trang bị, Cường hóa/Khảm nạm hiện khóa; Von Swarzer vẫn khóa nội dung.
+- Solgaard có tường thành/cổng ở Bắc–Đông–Nam–Tây, bốn tháp góc, nhà gạch đổ nát; ba NPC: Thầy thuốc Harrington, Thợ rèn Arch, Tu sĩ Von Schwarzer. Harrington bán thuốc; Arch mở Mua/Bán trang bị, Cường hóa/Khảm nạm hiện khóa; Von Schwarzer giao nhiệm vụ phụ tuyến.
 - Irrowa có6–10 nhóm quái Lv1–5, 8–16 que gỗ,4–8 mỏ đá,3–7 mỏ đồng mỗi lượt thám hiểm. Nhặt/khai thác mỗi điểm nhận1–3 đơn vị, lưu ngay vào Túi đồ. Mỗi điểm thu thập một lần.
 - Bấm nhóm địch, xem danh sách tên/level/Máu/Giáp/Kháng phép/tầm, chọn Chiến đấu hoặc Quay lại. Combat chuyển sang đấu trường riêng và dùng đúng đối thủ đã xem.
 - Thắng nhận XP và Relz một lần, nhóm biến mất khỏi bản đồ. **Trở lại thám hiểm** quay về vị trí vừa rời; thua có thể thử lại hoặc về bản đồ. Không đổi khu khi trận chưa kết thúc.
@@ -102,3 +102,13 @@ V0.15.0: XP từng quái gấp3; nhập75 mẫu trang bị từ ITEM.docx đến
 V0.15.1: Phản Đòn bậc1 tăng lên60% (giữ +5 điểm%/bậc); Đòn Thử Thách gây thêm sát thương Chuẩn bằng5% Sức mạnh, +2.5 điểm%/bậc; Biến Ảnh dùng Bonus Action. Tâm Nhãn +4 Chính xác/bậc; Sinh Tồn Hoang Dã thay tăng Máu/Né tránh bằng +3 điểm% sát thương chí mạng/bậc; Huyết Ước thay tăng Máu/Năng lượng bằng +0.5 điểm% Hút máu toàn phần/bậc. Bỏ ghi chú làm tròn trùng số khỏi bubble kỹ năng.
 
 V0.15.2: bubble vật phẩm trong shop/túi dùng cùng bố cục với trang Nhân vật: avatar, tên theo độ hiếm, thông tin loại/cấp/class, dòng chỉ số căn hai phía và nhóm chỉ số thêm/đặc biệt. Thuốc/nguyên liệu dùng cùng khung thông tin, giữ đúng thông số riêng.
+
+## Nhiệm vụ · v0.16.0
+
+Mục Cửa hàng trên thanh trái được thay bằng **Nhiệm vụ**. Mua/bán vẫn tại Harrington và Arch. Nhật ký chia chính tuyến/phụ tuyến, tối đa3 cột; bấm tên để đọc hội thoại, mục tiêu và phần thưởng theo cùng khung dialogue NPC. Hiện chưa có nhiệm vụ chính tuyến. Nhận/trả chỉ tại NPC giao, trang nhật ký chỉ xem chi tiết.
+
+Tu sĩ **Von Schwarzer** tại Solgaard giao **Hiểm họa rừng Irrawa**, nhiệm vụ phụ tuyến lặp lại: hạ5 đối thủ cùng loại trong rừng, nhận **150 Relz và300 XP** khi trở về trả. Lượt đầu săn Sói Irrowa; sau mỗi lần trả, lượt tiếp theo chọn một loại trong Sói/Cướp rừng/Cung thủ/Pháp sư đang có trong rừng. Loại mục tiêu giữ nguyên khi mở lại hội thoại hoặc tải save. Không nhận thêm khi đang thực hiện/chờ trả, không có nút hủy. Yêu cầu giữ nguyên trong suốt lượt nhiệm vụ.
+
+Dấu nhiệm vụ trên đầu NPC và minimap: chưa nhận ! (vàng chính tuyến, xanh da trời phụ tuyến), đang làm ? xám, đủ mục tiêu ? theo màu loại nhiệm vụ. NPC không có nhiệm vụ vẫn có chấm minimap cũ. Icon phần thưởng dạng ô vuông, hover hiển thị số Relz/XP cụ thể.
+
+Tiến độ đếm từng đối thủ thực sự bị hạ sau khi nhận, kể cả DOT/phản đòn; chỉ trong encounter rừng Irrowa và đúng loại. Không đếm trận mẫu ngoài bản đồ, không cộng lại cùng đối thủ trong cùng lần combat. Giữ số đã hạ khi rời/thua trận hoặc đổi bản đồ; thưởng chiến thắng và thưởng trả nhiệm vụ tách riêng. Lưu ngay khi tiến độ đổi; tải game giữ nguyên nhiệm vụ. XP trả nhiệm vụ dùng quy trình lên cấp hiện tại và Relz dùng giới hạn tiền hiện tại. Lần trả cũ không thể nhận thưởng lại.

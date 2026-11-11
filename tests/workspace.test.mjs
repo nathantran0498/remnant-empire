@@ -5,12 +5,12 @@ import {setup,until} from './helpers.mjs';
 test('the character page opens before combat with four persistent navigation destinations and formatted stats',()=>{
   const {dom,$,window}=setup({demoGear:true,classId:'Warlock',level:10,battle:false});try{
     assert.equal($('#character-view').hidden,false);assert.equal($('#battle-view').hidden,true);assert.equal($('#end-turn').disabled,true);
-    assert.deepEqual([...window.document.querySelectorAll('.nav-pages button')].map(b=>b.dataset.view),['character','skills','inventory','shop']);
+    assert.deepEqual([...window.document.querySelectorAll('.nav-pages button')].map(b=>b.dataset.view),['character','skills','inventory','quests']);
     const stats=[...window.document.querySelectorAll('[data-stat]')];assert.equal(stats.length,15);
     for(const cell of stats)assert.match(cell.textContent,window.RemnantProgression.RATE_KEYS.has(cell.dataset.stat)?/^\d+\.\d%$/:/^\d+( m)?$/);
     assert.match($('#character-heading').textContent,/Astra.*Warlock/);assert.equal(window.document.querySelectorAll('[data-equipment-slot]').length,7);
     assert.equal(window.document.querySelectorAll('[data-item]').length,6);
-    $('[data-view="inventory"]').click();assert.equal($('#inventory-view').hidden,false);$('[data-view="shop"]').click();assert.equal($('#shop-view').hidden,false);
+    $('[data-view="inventory"]').click();assert.equal($('#inventory-view').hidden,false);$('[data-view="quests"]').click();assert.equal($('#quests-view').hidden,false);
   }finally{dom.window.close();}
 });
 test('selecting a slot filters the bag, equipment bubble equips live, equipped item sorts first with a green dot, and removing reverses totals',()=>{

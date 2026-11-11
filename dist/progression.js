@@ -63,7 +63,7 @@ function normalizeProgress(value){const p={...value,version:10,level:R.clampLeve
  if(value.version===10&&Object.entries(desired).some(([id,rank])=>rankOf(p,id)<Math.min(5,Math.max(0,Number(rank)||0))))p.refundedSkills=true;
  const seen=new Set();p.loadout=[0,1,2,3].map(i=>{const id=value.loadout?.[i];if(seen.has(id)||!rankOf(p,id)||!nodesFor(p.classId).some(n=>n.id===id&&n.activation==='active'))return null;seen.add(id);return id;});
  for(const [slot,id] of Object.entries(value.equipment||{})){const item=inventoryFor(p.classId).find(i=>i.id===id);if(item&&!equipReason(item,p,slot))p.equipment[slot]=id;}
- return root.RemnantEconomy?root.RemnantEconomy.normalize(p):p;
+ if(root.RemnantEconomy)root.RemnantEconomy.normalize(p);if(root.RemnantQuests)root.RemnantQuests.normalize(p);return p;
 }
 function sumStats(base,items){const flat={},percent={},points={};for(const item of items){for(const [k,v] of Object.entries(item.primary))flat[k]=(flat[k]||0)+v;for(const a of item.affixes){const bucket=a.kind==='percent'?percent:points;bucket[a.stat]=(bucket[a.stat]||0)+a.value;}}
  const result={...base};for(const key of new Set([...Object.keys(base),...Object.keys(flat),...Object.keys(points)])){if(typeof base[key]!=='number'&&!Object.hasOwn(flat,key)&&!Object.hasOwn(points,key))continue;result[key]=R.round2(((base[key]||0)+(flat[key]||0))*(1+(percent[key]||0)/100)+(points[key]||0));}

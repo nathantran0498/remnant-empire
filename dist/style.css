@@ -317,3 +317,18 @@ body{padding-left:var(--nav-width)}
 .item-details .item-primary b{flex-shrink:0;text-align:right}
 .item-details .item-description{font-size:10px;line-height:1.9;color:#c4dbb0;margin:12px 0 0}
 @media(min-width:1550px){.game-tooltip.item-tooltip{padding:20px}}
+
+/* Quest journal and NPC dialogue reuse the world's game-themed modal surface. */
+.quest-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:20px 0 34px}
+.quest-card{min-height:96px;padding:20px 16px;border-radius:7px;text-align:left;font-size:13px;line-height:1.7}
+.quest-empty{grid-column:1/-1;color:#b8c9b0;font-size:12px;margin:0}
+#quest-dialog .quest-giver{color:#c5b7dc;font-weight:600}
+#quest-dialog h3{font-size:13px;margin:24px 0 12px;color:#e7d7a8}
+.quest-objective{display:flex;align-items:center;justify-content:space-between;gap:18px;background:#142c2266;border:1px solid #7d906366;border-radius:6px;padding:14px;font-size:12px;line-height:1.8}
+.quest-objective strong{flex-shrink:0;color:#e2ca89;font-variant-numeric:tabular-nums}.objective-done strong{color:#a4df9b}
+.quest-rewards{display:flex;gap:12px;flex-wrap:wrap}.quest-reward{width:62px;height:62px;display:grid;place-items:center;background:linear-gradient(135deg,#56614a,#263b2c);border:1px solid #ac9868;border-radius:6px;cursor:help}
+.quest-reward:focus-visible{outline:2px solid #e6c681;outline-offset:3px}.quest-coin{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#e7be58;border:3px double #80551f;box-shadow:inset 0 0 0 2px #fff0b4;color:#80551f;font-size:23px;font-weight:800}.quest-xp{color:#a9d8f4;font-size:16px;font-weight:800}
+.npc-quest-mark{position:absolute;top:-28px;left:50%;transform:translateX(-50%);font-size:33px;font-weight:900;line-height:1;text-shadow:0 2px 4px #071c15,0 0 7px #071c15;pointer-events:none}
+.mini-marker.mini-quest,.mini-marker.mini-quest:hover:not(:disabled){width:24px;height:28px;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--quest-color);font-size:27px;line-height:1;font-weight:900;text-shadow:0 1px 3px #10281c,0 0 4px #10281c}
+@media(max-width:1000px){.quest-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.quest-grid{grid-template-columns:1fr}.quest-objective{gap:10px;padding:12px}#quest-dialog .world-dialog-actions{flex-wrap:wrap}}
