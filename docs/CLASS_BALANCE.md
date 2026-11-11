@@ -269,3 +269,36 @@ Phần sát thương thêm được cộng trên sát thương chính hiện có
 Khiên Chấn/Thiên Phạt cộng phần theo Máu vào dải Phép trước giảm sát thương và làm tròn. Phần sát thương khác loại của 4 kỹ năng còn lại được tính độc lập, dùng Giáp hoặc Kháng phép tương ứng; tooltip hiện giá trị cuối theo chỉ số người thi triển, không ghi công thức. Giữ hiệu ứng, xác suất, tầm, chi phí, hồi chiêu và sát thương chính hiện có; Thần Phạt thay hệ số Phép cũ bằng hệ số mới.
 
 Khiên Thánh: hồi chiêu tăng từ 3 lên 4 lượt; dùng xong phải chờ hết 4 lượt kế tiếp của người thi triển.
+
+## Tầm và bán kính · v0.18.6
+
+Tầm cận chiến gốc giảm từ 1,5m xuống 1m (đánh thường Fighter/Paladin/Rogue, kỹ năng cận chiến, phản công và NPC cận chiến). Tầm đánh thường của class đánh xa giữ nguyên. Khoảng đẩy lùi không đổi.
+
+|Kỹ năng|Tầm / bán kính hiện tại|
+|---|---|
+|Hiệu Triệu|R 1.5m|
+|Bán Nguyệt Trảm|R 1.2m|
+|Địa Chấn|Tầm 2.7m|
+|Thiên Giáng|Tầm 2.5m / R 1.2m|
+|Chiến Thần Quang Phá|R 1.7m|
+|Ám Sát|Tầm 4.5m|
+|Phi Đao Tử Thần|R 1.7m|
+|Xạ Kích|Tầm 5m|
+|Bẫy Kẹp|Tầm 4m / R 1m|
+|Xuyên Giáp|Tầm 5m|
+|Bẫy Gai|Tầm 4m / R 1.2m|
+|Mưa Tên|Tầm 4.5m / R 1.4m|
+|Tiễn Phong|Tầm 5.5m|
+|Bão Tiễn|Tầm 5m / R 1.5m|
+|Thu Hoạch|R 1.6m|
+|Nhật Thực|R 1.8m|
+|Đại Nạn Huyết Nguyệt|R 2.2m|
+|Hoả Chú|Tầm 4.5m|
+|Băng Chú|Tầm 4.5m / R 1.2m|
+|Thiên Thạch|Tầm 4.5m / R 1.5m|
+|Điện Kích|Tầm 4.5m|
+|Hoả Hoàn|Tầm 4.5m / R 1.5m|
+|Cuồng Phong|Tầm 2.7m|
+|Hồ Nước Độc|Tầm 4.5m / R 1.7m|
+
+Địa Chấn giữ hình đường thẳng; Cuồng Phong giữ hình nón. Băng Chú yêu cầu chọn đối thủ làm tâm vùng, không chọn đất trống. Thiên Giáng kiểm tra điểm đáp trống trong 2,5m và gây sát thương quanh điểm đáp R1,2m.

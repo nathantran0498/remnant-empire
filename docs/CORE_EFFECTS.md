@@ -29,7 +29,7 @@ Thời lượng trừ ở cuối lượt nguồn kế tiếp, không trừ cuố
 |shield|Khiên Ảo|Nhận một lớp máu ảo giúp chống đỡ một lượng sát thương nhất định trước khi mất Máu.|
 |armorWard|Kim Giáp|Tăng 15% Giáp và Kháng phép.|
 |endurance|Bền Bỉ|Mỗi lớp tăng Giáp và Kháng phép: bậc 1 là 1%, mỗi bậc thêm 0,5 điểm phần trăm (bậc 5 là 3%); hiện có 1 lớp. Thời lượng không làm mới khi cộng lớp; sau khi hết phải chờ 2 lượt trước khi tích lũy lại.|
-|counter|Phản Đòn|35% xác suất phản công bằng một đòn đánh thường khi bị đánh trúng bởi kẻ địch trong 1,5 m. Không tạo chuỗi phản công.|
+|counter|Phản Đòn|Phản công bằng một đòn đánh thường khi bị đánh trúng bởi kẻ địch trong 1 m; xác suất theo bậc kỹ năng. Không tạo chuỗi phản công.|
 |evasionBuff|Thoắt Ẩn Thoắt Hiện|Tăng 15 Né tránh.|
 |nextMove|Bước Chân Đạo Tặc|Tăng 3 m di chuyển ngay khi nhận hiệu ứng; giữ quy tắc thời lượng theo người thi triển.|
 |nextStrike|Tập Kích|Đòn đánh/kỹ năng đơn mục tiêu kế tiếp tăng 15% sát thương. Hiệu lực được dùng khi ra đòn.|
