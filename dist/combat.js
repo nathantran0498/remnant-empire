@@ -4,35 +4,37 @@ const R=root.RemnantRules,E=root.RemnantEffects,P=root.RemnantProgression;
 const emit=(ctx,type,data)=>ctx.emit?.(type,data),log=(ctx,text)=>ctx.log?.(text),rand=ctx=>ctx.random||Math.random;
 const actors=ctx=>typeof ctx.actors==='function'?ctx.actors():ctx.actors||[];
 function makeActor(stats,extra={}){return {...stats,...extra,baseStats:{...stats},hp:extra.hp??stats.health,maxhp:stats.health,mana:extra.mana??stats.energy,maxMana:stats.energy,baseMove:stats.speed,move:stats.speed,maxMove:stats.speed,turnMoveBonus:0,shield:0,turnCount:0,action:true,bonus:true,statuses:{},buffs:{},passives:{...(stats.passiveFlags||{})},passiveCooldowns:{},cooldowns:{},equipmentItems:extra.equipmentItems||[]};}
-function heal(unit,amount,ctx){if(unit.hp<=0||unit.statuses.disease)return 0;const bonus=1+(unit.passives.healingBonus||0),chill=1-(unit.statuses.chill?.power||0),n=Math.max(0,Math.min(unit.maxhp-unit.hp,Math.floor(amount*bonus*chill+1e-9)));unit.hp+=n;if(n)emit(ctx,'heal',{target:unit,amount:n});return n;}
-function damage(unit,amount,{source=null,type='physical',critical=false}={},ctx){if(unit.hp<=0||amount<=0)return 0;const n=Math.max(1,Math.floor(amount)),absorbed=Math.min(unit.shield,n);unit.shield-=absorbed;const actual=Math.min(unit.hp,n-absorbed);unit.hp-=actual;if(actual||absorbed)emit(ctx,'damage',{source,target:unit,amount:actual,absorbed,type,critical});if(unit.hp===0)log(ctx,`${unit.name} đã bị hạ.`);return actual;}
+function heal(unit,amount,ctx,visual={}){if(unit.hp<=0||unit.statuses.disease)return 0;const bonus=1+(unit.passives.healingBonus||0),chill=1-(unit.statuses.chill?.power||0),n=Math.max(0,Math.min(unit.maxhp-unit.hp,Math.floor(amount*bonus*chill+1e-9)));unit.hp+=n;if(n)emit(ctx,'heal',{target:unit,amount:n,...visual});return n;}
+function damage(unit,amount,{source=null,type='physical',critical=false,effect=null}={},ctx){if(unit.hp<=0||amount<=0)return 0;const n=Math.max(1,Math.floor(amount)),absorbed=Math.min(unit.shield,n);unit.shield-=absorbed;const actual=Math.min(unit.hp,n-absorbed);unit.hp-=actual;if(actual||absorbed)emit(ctx,'damage',{source,target:unit,amount:actual,absorbed,type,critical,...(effect?{effect}:{})});if(unit.hp===0)log(ctx,`${unit.name} đã bị hạ.`);return actual;}
 function shield(source,target,amount,turns,ctx){const n=Math.max(1,Math.floor(amount*(1+(target.passives.healingBonus||0))+1e-9));target.shield+=n;target.buffs.shield=R.createTimedEffect(source,{type:'shield',turns,amount:target.shield});emit(ctx,'shield',{target,amount:n});return n;}
 function applyEffect(source,target,spec,ctx,{roll=true}={}){if(target.hp<=0)return false;const e=R.effectPrepared(spec,source);if(e.polarity==='negative'&&roll&&!R.statusSucceeds(e,rand(ctx))){log(ctx,`${target.name} không bị ${e.name}.`);return false;}
- if(e.type==='knockback'){target.pendingKnockback=e.distance;return true;}
+ if(e.type==='knockback'){target.pendingKnockback=e.distance;emit(ctx,'effect',{source,target,effect:e});return true;}
  const spentMove=Math.max(0,target.maxMove-target.move),effect=R.createTimedEffect(source,e),group=e.polarity==='positive'?'buffs':'statuses';target[group][e.type]=effect;
+ emit(ctx,'effect',{source,target,effect});
  if(['slow','root','stun','freeze'].includes(e.type)){target.maxMove=R.effectiveStat(target,'speed');target.move=Math.max(0,target.maxMove-spentMove);}if(['stun','freeze'].includes(e.type)){target.action=false;target.bonus=false;}if(e.type==='paralysis')target.bonus=false;
  return true;
 }
-function tickEffect(unit,e,ctx){if(e.healthRatio||e.type==='divineDot'){const amount=e.healthRatio?unit.maxhp*e.healthRatio:e.dotAmount;const source=actors(ctx).find(a=>a.id===e.sourceId)||e.sourceOffense||{strength:1,innerPower:1},part={[e.damageType]:amount*(1-(source.statuses?.weakness?.power||0))},total=R.finalDamageRange({min:part,max:part},source,unit).min;damage(unit,total,{type:e.damageType,source},ctx);log(ctx,`${unit.name} chịu ${total} sát thương ${e.name} ở đầu lượt.`);}}
+function tickEffect(unit,e,ctx){if(e.healthRatio||e.type==='divineDot'){const amount=e.healthRatio?unit.maxhp*e.healthRatio:e.dotAmount;const source=actors(ctx).find(a=>a.id===e.sourceId)||e.sourceOffense||{strength:1,innerPower:1},part={[e.damageType]:amount*(1-(source.statuses?.weakness?.power||0))},total=R.finalDamageRange({min:part,max:part},source,unit).min;damage(unit,total,{type:e.damageType,source,effect:e.type},ctx);log(ctx,`${unit.name} chịu ${total} sát thương ${e.name} ở đầu lượt.`);}}
+function restoreEnergy(unit,amount,ctx){const before=unit.mana;unit.mana=R.round2(Math.min(unit.maxMana,unit.mana+amount));const gained=R.round2(unit.mana-before);if(gained>0)emit(ctx,'energy',{target:unit,gained});return gained;}
 function startTurn(actor,ctx){
  for(const e of Object.values(actor.statuses))if(e.tickOn==='targetStart'&&actor.hp>0)tickEffect(actor,e,ctx);
- R.beginSourceTurn(actor,actors(ctx),{tick(unit,key,e){if(key==='regen'){const amount=R.rollInt(e.healing.min,e.healing.max,rand(ctx));heal(unit,amount,ctx);}}});
- actor.mana=R.round2(Math.min(actor.maxMana,actor.mana+R.effectiveStat(actor,'internalEnergy')));
+ R.beginSourceTurn(actor,actors(ctx),{tick(unit,key,e){if(key==='regen'){const amount=R.rollInt(e.healing.min,e.healing.max,rand(ctx));heal(unit,amount,ctx,{source:actor,kind:'regen'});}}});
+ restoreEnergy(actor,R.effectiveStat(actor,'internalEnergy'),ctx);
  actor.turnMoveBonus=0;const move=R.effectiveStat(actor,'speed');
  actor.maxMove=move;actor.move=move;actor.action=!(actor.statuses.stun||actor.statuses.freeze);actor.bonus=actor.action&&!actor.statuses.paralysis;
 }
 function endTurn(actor,ctx){R.endSourceTurn(actor,actors(ctx),{expire(unit,key,e){if(key==='shield')unit.shield=0;if(key==='endurance')unit.passiveCooldowns.endurance=R.createCooldown(unit.turnCount,2);emit(ctx,'expire',{target:unit,type:key,effect:e});}});}
 function addMirage(actor){if(actor.buffs.mirage)actor.buffs.mirage.stacks++;}
 function afterReceived(source,target,actualByType,ctx,reaction){
- if(target.passives.endurance&&target.hp>0&&R.cooldownRemaining(target.passiveCooldowns.endurance,target.turnCount)===0){if(target.buffs.endurance)target.buffs.endurance.stacks++;else applyEffect(target,target,{type:'endurance',turns:2,power:target.passives.endurance,stacks:1},ctx);}
+ if(target.passives.endurance&&target.hp>0&&R.cooldownRemaining(target.passiveCooldowns.endurance,target.turnCount)===0){if(target.buffs.endurance){target.buffs.endurance.stacks++;emit(ctx,'effect',{source:target,target,effect:target.buffs.endurance});}else applyEffect(target,target,{type:'endurance',turns:2,power:target.passives.endurance,stacks:1},ctx);}
  if(reaction)return;
- if(source.hp>0&&target.buffs.iceArmor){const part={magic:R.effectiveStat(target,'innerPower')*target.buffs.iceArmor.scale},n=R.finalDamageRange({min:part,max:part},target,source).min;damage(source,n,{source:target,type:'magic'},ctx);}
+ if(source.hp>0&&target.buffs.iceArmor){const part={magic:R.effectiveStat(target,'innerPower')*target.buffs.iceArmor.scale},n=R.finalDamageRange({min:part,max:part},target,source).min;damage(source,n,{source:target,type:'magic',effect:'iceArmor'},ctx);}
  const actual=Object.values(actualByType).reduce((a,b)=>a+b,0);
- for(const item of target.equipmentItems)if(source.hp>0&&actual>0&&item.special?.effect==='reflect'&&rand(ctx)()*100<item.special.chance){for(const [type,value] of Object.entries(actualByType))if(value>0){const part={[type]:value*.15},n=R.finalDamageRange({min:part,max:part},target,source).min;damage(source,n,{source:target,type},ctx);}}
+ for(const item of target.equipmentItems)if(source.hp>0&&actual>0&&item.special?.effect==='reflect'&&rand(ctx)()*100<item.special.chance){for(const [type,value] of Object.entries(actualByType))if(value>0){const part={[type]:value*.15},n=R.finalDamageRange({min:part,max:part},target,source).min;damage(source,n,{source:target,type,effect:'reflect'},ctx);}}
  const counter=target.buffs.counter;if(source.hp>0&&target.hp>0&&counter&&Math.hypot(source.x-target.x,source.y-target.y)<=1.5&&rand(ctx)()*100<counter.chance){emit(ctx,'counter',{source:target,target:source});attack(target,source,target.basic,ctx,{reaction:true});}
 }
-function gearHit(source,target,actual,ctx){if(actual>0&&source.hp>0)heal(source,actual*(source.omniVamp||0)/100,ctx);
- for(const item of source.equipmentItems){const s=item.special;if(!s||s.effect==='reflect'||rand(ctx)()*100>=s.chance)continue;if(s.effect==='energyRestore'){source.mana=R.round2(Math.min(source.maxMana,source.mana+(source.maxMana-source.mana)*.1));}else if(target.hp>0)applyEffect(source,target,{...P.CORE_EFFECTS[s.effect],type:s.effect},ctx,{roll:false});}
+function gearHit(source,target,actual,ctx){if(actual>0&&source.hp>0)heal(source,actual*(source.omniVamp||0)/100,ctx,{source:target,kind:'lifesteal'});
+ for(const item of source.equipmentItems){const s=item.special;if(!s||s.effect==='reflect'||rand(ctx)()*100>=s.chance)continue;if(s.effect==='energyRestore'){restoreEnergy(source,(source.maxMana-source.mana)*.1,ctx);}else if(target.hp>0)applyEffect(source,target,{...P.CORE_EFFECTS[s.effect],type:s.effect},ctx,{roll:false});}
 }
 function attack(source,target,skill,ctx,{reaction=false}={}){
  const single=!R.isArea(skill)&&skill.kind!=='trap';if(source.hp<=0||target?.hp<=0)return {hit:false,damage:0,hpDamage:0};
@@ -44,23 +46,23 @@ function attack(source,target,skill,ctx,{reaction=false}={}){
  let total=n,actual=damage(target,n,{source,type,critical},ctx);actualByType[type]+=actual;
  if(skill.secondary&&target.hp>0){const p={min:{[skill.secondary.type]:R.coefficient(skill.secondary.min,source)*mult},max:{[skill.secondary.type]:R.coefficient(skill.secondary.max,source)*mult}},r=R.finalDamageRange(p,source,target,0,critical?R.effectiveStat(source,'critDamage')/100:1),m=R.rollInt(r.min,r.max,rand(ctx)),a=damage(target,m,{source,type:skill.secondary.type,critical},ctx);total+=m;actual+=a;actualByType[skill.secondary.type]+=a;}
  if(actual>0&&skill.executeThreshold&&target.hp>0&&target.hp<source.maxhp*skill.executeThreshold&&!['boss','miniboss'].includes(target.rank)){const m=target.hp,a=damage(target,m,{source,type:'true'},ctx);total+=m;actual+=a;actualByType.true+=a;log(ctx,`${source.name} kết liễu ${target.name}.`);}
- if(target.hp>0&&source.passives.trueOnHit){const part={true:R.effectiveStat(source,'strength')*source.passives.trueOnHit*mult},m=R.finalDamageRange({min:part,max:part},source,target).min,a=damage(target,m,{source,type:'true'},ctx);total+=m;actual+=a;actualByType.true+=a;}
+ if(target.hp>0&&source.passives.trueOnHit){const part={true:R.effectiveStat(source,'strength')*source.passives.trueOnHit*mult},m=R.finalDamageRange({min:part,max:part},source,target).min,a=damage(target,m,{source,type:'true',effect:'trueOnHit'},ctx);total+=m;actual+=a;actualByType.true+=a;}
  if(target.hp>0&&single&&source.buffs.divineBlessing){const part={magic:source.buffs.divineBlessing.amount*mult},m=R.finalDamageRange({min:part,max:part},source,target).min,a=damage(target,m,{source,type:'magic'},ctx);total+=m;actual+=a;actualByType.magic+=a;}
  addMirage(source);if(skill.status)applyEffect(source,target,skill.status,ctx);if(skill.trapStatus)applyEffect(source,target,skill.trapStatus,ctx);
  if(source.buffs.enchant&&target.hp>0)applyEffect(source,target,{type:'weakness',turns:source.buffs.enchant.debuffTurns||2,chance:source.buffs.enchant.procChance||45,power:.15},ctx);
  gearHit(source,target,actual,ctx);afterReceived(source,target,actualByType,ctx,reaction);
  return {hit:true,damage:total,hpDamage:actual,critical,target};
 }
-function utility(source,skill,target,ctx){if(skill.healing){const r=R.healingRange(skill,source);heal(target,R.rollInt(r.min,r.max,rand(ctx)),ctx);}else if(skill.healHP||skill.healFlat){const r=R.healingRange(skill,source);heal(target,R.rollInt(r.min,r.max,rand(ctx)),ctx);}
- if(skill.manaRestore)source.mana=R.round2(Math.min(source.maxMana,source.mana+R.rollInt(skill.manaRestore.min,skill.manaRestore.max,rand(ctx))));
+function utility(source,skill,target,ctx){if(skill.healing){const r=R.healingRange(skill,source);heal(target,R.rollInt(r.min,r.max,rand(ctx)),ctx,{source,kind:'heal'});}else if(skill.healHP||skill.healFlat){const r=R.healingRange(skill,source);heal(target,R.rollInt(r.min,r.max,rand(ctx)),ctx,{source,kind:'heal'});}
+ if(skill.manaRestore)restoreEnergy(source,R.rollInt(skill.manaRestore.min,skill.manaRestore.max,rand(ctx)),ctx);
  if(skill.regen)applyEffect(source,target,{type:'regen',turns:skill.regen.turns,healing:R.healingRange(skill.regen,source)},ctx);
  if(skill.shieldFlat||skill.shieldHealth)shield(source,target,R.shieldAmount(skill,source),skill.shieldTurns,ctx);
  for(const buff of skill.buffs||[])applyEffect(source,target,buff,ctx);
  if(skill.extraMove){const before=R.effectiveStat(source,'speed');source.turnMoveBonus=(source.turnMoveBonus||0)+skill.extraMove;source.maxMove=R.effectiveStat(source,'speed');source.move+=source.maxMove-before;}
- if(skill.manaGain)source.mana=R.round2(Math.min(source.maxMana,source.mana+skill.manaGain));
+ if(skill.manaGain)restoreEnergy(source,skill.manaGain,ctx);
 }
 function resolveCast(source,skill,targets,ctx,recipient=source){const results=[];if(R.damageTypeOf(skill)){for(const target of targets){if(source.hp<=0)break;results.push(attack(source,target,skill,ctx));}}else if(skill.aura){for(const target of targets)if(rand(ctx)()<R.hitChance(source,target))applyEffect(source,target,skill.aura,ctx);else{emit(ctx,'miss',{target});log(ctx,`${target.name} né được ${skill.name}.`);}}
- if(source.hp>0){utility(source,skill,recipient,ctx);const actual=results.reduce((n,r)=>n+r.hpDamage,0);if(skill.drain)heal(source,Math.min(source.maxhp*(skill.drainCap||1),actual*skill.drain),ctx);if(skill.shieldPerHit){const hits=results.filter(r=>r.hit).length;if(hits)shield(source,source,source.maxhp*skill.shieldPerHit*hits,2,ctx);}}
+ if(source.hp>0){utility(source,skill,recipient,ctx);const actual=results.reduce((n,r)=>n+r.hpDamage,0);if(skill.drain)heal(source,Math.min(source.maxhp*(skill.drainCap||1),actual*skill.drain),ctx,{source:results.find(r=>r.hit)?.target,sources:results.filter(r=>r.hit&&r.hpDamage>0).map(r=>r.target),kind:'drain'});if(skill.shieldPerHit){const hits=results.filter(r=>r.hit).length;if(hits)shield(source,source,source.maxhp*skill.shieldPerHit*hits,2,ctx);}}
  return {results,hits:results.filter(r=>r.hit).length,damage:results.reduce((n,r)=>n+r.damage,0),hpDamage:results.reduce((n,r)=>n+r.hpDamage,0),criticals:results.filter(r=>r.critical).length};
 }
 function previewAttack(source,target,skill){const range=R.projectedDamageRange(skill,source,target),primary=R.finalDamageRange(range,source,target,skill.ignoreArmor||0),mult=R.attackMultiplier(source,skill,target);const result={...primary};

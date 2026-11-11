@@ -1,6 +1,6 @@
 # Remnant of the Empire
 
-Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.17.1.
+Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.18.0.
 
 ## Chơi
 
@@ -49,7 +49,7 @@ npm test
 npm run build:standalone
 ```
 
-Không cần thư viện runtime. Các mô-đun tách effects → classes → skills → gear-data → progression → economy → combat → npc-skills → ui → menus → world-data → arenas → quests → exploration → game. `build:standalone` nhúng toàn bộ vào một HTML, dùng sans-serif hệ thống khi offline.
+Không cần thư viện runtime. Các mô-đun tách effects → classes → skills → gear-data → progression → economy → combat → npc-skills → ui → menus → world-data → arenas → quests → exploration → vfx → game. `build:standalone` nhúng toàn bộ vào một HTML, dùng sans-serif hệ thống khi offline.
 
 Giới hạn: hai bản đồ khám phá 72×40m, đấu trường 20×12m với 1–3 đối thủ/nhóm; chưa có chiến dịch hoặc hệ thống đồ rơi trang bị. Bộ kiểm thử model/DOM kiểm tra hành vi; không thay thế kiểm thử hình ảnh trên trình duyệt.
 
@@ -124,3 +124,18 @@ THÁM HIỂM/Địa điểm mở modal giữa màn hình, phủ nền tối và 
 Combat trong rừng chọn ngẫu nhiên một trong3 đấu trường20×12m: **Đường mòn tàn tích** (nền cũ), **Trảng rừng Irrawa**, **Bờ suối Irrawa**. Hai nền mới có màu đất/cỏ, ánh sáng, cây, đá và thân cây đổ khác nhau; địa hình che chắn dùng chung cho di chuyển, tầm nhìn và AI. Suối cạn là bối cảnh có thể đi qua, đá/cây/thân cây là vật cản. Vị trí spawn giữ nguyên và đã kiểm tra đường đi đến mọi đối thủ. Mỗi encounter mới chọn một nền; mở menu/quay lại arena và thử lại giữ cùng nền để tránh đổi địa hình giữa trận. Combat thử ngoài bản đồ giữ đấu trường cũ.
 
 V0.17.1: thanh quay lại trong các trang Nhân vật/Kỹ năng/Túi đồ/Nhiệm vụ đưa thẳng về hoạt động hiện tại: thám hiểm ở đúng khu/vị trí/camera hoặc trận chiến đang chơi. Không mở lại bộ chọn vùng, không gọi đổi khu/reset seed và không khởi tạo lại arena. Nút hiện sau khi đã vào thám hiểm hoặc combat; tạo nhân vật mới xóa hoạt động cũ.
+
+## Hoạt ảnh kỹ năng và bảo vệ bản lưu · v0.18.0
+
+Toàn bộ66 nút cây kỹ năng có cấu hình hình ảnh; 53 chủ động có các pha chuẩn bị/đường bay hoặc ra đòn/va chạm phù hợp. Các bị động tăng chỉ số không tạo động tác thi triển; Bền Bỉ, hút máu, sát thương Chuẩn bổ sung và chí mạng hiện khi thực sự kích hoạt. Đòn thường tùy vũ khí/class, 12 chiêu riêng của bốn nhóm địch và hai thuốc cũng dùng bộ hiệu ứng này.
+
+- Fighter: vệt chém, kim giáp, sóng hô hiệu và địa chấn theo đường thẳng.
+- Paladin: khiên/thánh quang vàng, cột sáng, đòn giáng và vùng tỏa sáng.
+- Rogue: phi đao, đâm, khói/bóng ảnh, dịch chuyển và đao tỏa tròn.
+- Ranger: tên có thân/mũi/đuôi, tên xuyên, mưa tên; bẫy kẹp và bẫy gai có hình riêng.
+- Wizard: lửa/thiên thạch, tinh thể băng, sét, độc và gió theo hình nón.
+- Warlock: xích máu, lưỡi liềm, khiên huyết, nhật thực/huyết nguyệt, luồng hút máu từ mục tiêu về người thi triển.
+
+Phạm vi VFX lấy trực tiếp radius/range/width/angle của kỹ năng. Trượt không có va chạm trúng; trạng thái chỉ hiện khi proc thành công, DOT có nhịp riêng và aura biến mất khi hiệu ứng hết. Không dùng bộ RNG chiến đấu để vẽ hạt. Speed×2, hủy do rời/restart trận và prefers-reduced-motion được hỗ trợ. Thư viện runtime vẫn không có dependency; renderer Canvas thuần trong vfx.js. [Quy tắc hình ảnh](docs/VISUAL_EFFECTS.md).
+
+Khi bấm **Bắt đầu hành trình** để tạo nhân vật mới mà thiết bị đã có save, dialog theo nhận diện game yêu cầu chọn **Giữ save · Hủy** hoặc **Xóa save và bắt đầu mới**. Esc/bấm nền ngoài giữ nguyên save; chưa xác nhận thì không ghi đè. Bản lưu lỗi cũng được bảo vệ. Chơi lại trận chiến không xóa nhân vật và không dùng xác nhận xóa save này.
