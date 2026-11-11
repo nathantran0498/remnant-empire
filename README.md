@@ -1,6 +1,6 @@
 # Remnant of the Empire
 
-Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.18.2.
+Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.18.3.
 
 ## Chơi
 
@@ -143,3 +143,5 @@ Khi bấm **Bắt đầu hành trình** để tạo nhân vật mới mà thiế
 V0.18.1: đồng bộ chip hiệu ứng nhân vật/đối thủ theo registry core; đối thủ hiện Có lợi trên/Bất lợi dưới, mỗi nhóm hàng ngang tự xuống dòng. Chip chỉ tên + ô số lượt, hover giữ nguyên và cập nhật live giá trị/nguồn/thời lượng. Thay đổi combat được gom cập nhật ngay sau khi core resolve; không chờ hết hoạt ảnh. Bỏ chip hết lượt và Khiên Ảo đã cạn; aura khiên cạn cũng ẩn. Giữ hai rail riêng cho nhân vật chính. Tập Kích của sói hiện2 lượt khi chưa ra đòn và mất ngay khi đòn kế tiếp tiêu hao, kể cả đòn trượt; không giữ một buff đã tiêu hao chỉ để hiện số lượt. NPC có khoảng dừng ngắn sau tự buff để dễ quan sát.
 
 V0.18.2: Bước Chân Đạo Tặc cộng ngay 3m vào Tốc độ và ngân sách di chuyển còn lại khi thi triển, giữ quãng đường đã tiêu hao, áp dụng Chậm/Bất Động và không cộng chồng khi làm mới. Đồng bộ tooltip, aura và khả năng di chuyển thực tế; giữ thời lượng hiệu ứng theo lượt người thi triển.
+
+V0.18.3: Bền Bỉ của Fighter tăng 1% Giáp và Kháng phép mỗi lớp ở bậc 1, thêm 0,5 điểm phần trăm mỗi bậc (1% / 1,5% / 2% / 2,5% / 3%).
