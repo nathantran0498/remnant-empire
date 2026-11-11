@@ -171,7 +171,7 @@ body{padding-left:var(--nav-width)}
   display:grid;grid-template-columns:minmax(0,1fr);gap:8px;
   width:min(424px,calc(100% - 24px));max-width:none;min-width:0;
   margin:0;padding:12px;order:initial;flex:none;
-  background:linear-gradient(145deg,#263d2bd6,#11271bbf);
+  background:linear-gradient(145deg,#263d2b66,#11271b66);
   border:1px solid #d9cb9566;border-radius:12px;
   box-shadow:0 8px 28px #06150cc4,inset 0 1px #f4e7bd1c;
   backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
@@ -363,3 +363,5 @@ body{padding-left:var(--nav-width)}
 #skill-reset-control:focus-visible,.skill-reset-button:focus-visible{outline:2px solid #e2c57f;outline-offset:4px}
 .skill-reset-error{color:#ffd0b4!important;min-height:1.5em}
 @media(max-width:600px){.skill-point-tools{gap:7px}.skill-reset-button{width:32px;height:32px;padding:6px}}
+
+#field .arena-portrait{cursor:help}

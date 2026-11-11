@@ -1,6 +1,6 @@
 # Remnant of the Empire
 
-Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.18.4.
+Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.18.5.
 
 ## Chơi
 
@@ -147,3 +147,9 @@ V0.18.2: Bước Chân Đạo Tặc cộng ngay 3m vào Tốc độ và ngân s�
 V0.18.3: Bền Bỉ của Fighter tăng 1% Giáp và Kháng phép mỗi lớp ở bậc 1, thêm 0,5 điểm phần trăm mỗi bậc (1% / 1,5% / 2% / 2,5% / 3%).
 
 V0.18.4: nút mũi tên tròn bên trái điểm kỹ năng cho phép đặt lại toàn bộ điểm với phí 5,000 Relz. Xác nhận theo giao diện game, hoàn điểm đã cộng, tháo kỹ năng mang theo và cập nhật bị động/chỉ số ngay; không cho đặt lại khi đang giao tranh, thiếu tiền hoặc chưa cộng điểm.
+
+V0.18.5: cập nhật phần sát thương thêm của 6 kỹ năng Paladin theo bậc: Trừng Phạt 40–50% Nội lực (Phép); Khiên Chấn và Thiên Phạt 3–5% Máu tối đa bản thân (Phép); Thiên Giáng và Thần Phạt 45–55% Nội lực (Phép); Chiến Thần Quang Phá 35–45% Sức mạnh (Vật lý). Sát thương cùng loại được cộng vào dải hiện tại; phần khác loại có dòng riêng và giảm theo phòng thủ tương ứng.
+
+V0.18.5: hover/focus ảnh đại diện hoặc huy hiệu cấp trong arena để xem chỉ số hiệu dụng sau buff/debuff, cập nhật cả khi bubble đang mở. Bubble nhân vật chính không lặp lại Tốc độ vì đã có chỉ báo di chuyển bên ngoài; bubble đối thủ vẫn có chỉ số Tốc độ. Nền dock nhân vật dùng alpha 40%; giữ độ rõ của chữ, biểu tượng và thanh chỉ số.
+
+V0.18.5: Khiên Thánh có hồi chiêu 4 lượt (trước đây 3 lượt).

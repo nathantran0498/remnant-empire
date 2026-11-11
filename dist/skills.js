@@ -1,7 +1,8 @@
 (function(root){
 'use strict';
 const R=root.RemnantRules,C=R.CLASSES;
-const damage=(type,min,max)=>({damageType:type,[type]:{min:{base:min,[type==='physical'?'strength':'innerPower']:1},max:{base:max,[type==='physical'?'strength':'innerPower']:1}}});
+const damage=(type,min,max,extra={})=>({damageType:type,[type]:{min:{base:min,[type==='physical'?'strength':'innerPower']:1,...extra},max:{base:max,[type==='physical'?'strength':'innerPower']:1,...extra}}});
+const secondary=(type,stat,scale)=>({type,min:{[stat]:scale},max:{[stat]:scale}});
 const status=(type,turns,chance,extras={})=>({type,turns,chance,...extras});
 function add(cls,id,name,level,branch,meta,at,required=[]){const s={id,name,level,branch:C[cls].branches[branch],activation:'active',type:'action',kind:'enemy',range:1.5,cost:2,cd:1,icon:C[cls].icon,prereqs:required.map(x=>[x,1]),...meta,...at(1),at};C[cls].skills.push(s);return s;}
 const A=add,P=(cls,id,name,level,branch,at,required=[])=>A(cls,id,name,level,branch,{activation:'passive',cost:0,cd:0,kind:'passive',icon:'✦'},at,required);
@@ -23,17 +24,17 @@ P('Fighter','fighter-endurance','Bền Bỉ',20,1,r=>({passive:{endurance:.01+.0
 A('Fighter','fighter-break','Phá Giáp',25,0,{cost:4,cd:4},r=>({...damage('physical',18+6*(r-1),27+6*(r-1)),status:status('armorBreak',2,35,{power:.25})}),['fighter-sweep']);
 A('Fighter','fighter-counter','Phản Đòn',25,1,{kind:'self',range:0,type:'bonus',cost:6,cd:6},r=>({buffs:[{type:'counter',turns:3,chance:60+5*(r-1)}]}),['fighter-rally']);
 A('Fighter','fighter-quake','Địa Chấn',30,2,{kind:'area',shape:'line',range:5,width:1.2,cost:5,cd:4,icon:'≋'},r=>({...damage('physical',15+5*(r-1),23+5*(r-1)),status:status('knockback',0,35+5*(r-1),{distance:1.5})}));
-A('Paladin','paladin-smite','Trừng Phạt',1,0,{},r=>({...damage('physical',4+3*(r-1),8+3*(r-1)),status:status('slow',1,20+5*(r-1),{power:.5})}));
-A('Paladin','paladin-shield','Khiên Thánh',1,1,{kind:'self',range:0,type:'bonus',cost:3,cd:3,icon:'◇'},r=>({shieldFlat:16+6*(r-1),shieldHealth:.12,shieldTurns:2}));
-A('Paladin','paladin-bash','Khiên Chấn',5,0,{cost:3,cd:1},r=>({...damage('magic',6+3*(r-1),11+3*(r-1)),status:status('stun',1,20+5*(r-1))}),['paladin-smite']);
+A('Paladin','paladin-smite','Trừng Phạt',1,0,{},r=>({...damage('physical',4+3*(r-1),8+3*(r-1)),secondary:secondary('magic','innerPower',.4+.025*(r-1)),status:status('slow',1,20+5*(r-1),{power:.5})}));
+A('Paladin','paladin-shield','Khiên Thánh',1,1,{kind:'self',range:0,type:'bonus',cost:3,cd:4,icon:'◇'},r=>({shieldFlat:16+6*(r-1),shieldHealth:.12,shieldTurns:2}));
+A('Paladin','paladin-bash','Khiên Chấn',5,0,{cost:3,cd:1},r=>({...damage('magic',6+3*(r-1),11+3*(r-1),{health:.03+.005*(r-1)}),status:status('stun',1,20+5*(r-1))}),['paladin-smite']);
 P('Paladin','paladin-blessing','Chúc Phúc',5,1,r=>({bonus:{health:20*r}}),['paladin-shield']);
-A('Paladin','paladin-judgment','Thiên Phạt',10,2,{cost:4,cd:5},r=>({...damage('magic',12+4*(r-1),18+4*(r-1)),status:status('divineDot',2,40+5*(r-1))}));
-A('Paladin','paladin-leap','Thiên Giáng',15,0,{kind:'area',range:4,radius:2.5,teleport:true,overWalls:true,cost:5,cd:5,icon:'✦'},r=>({...damage('physical',9+3.5*(r-1),15+3.5*(r-1)),status:status('offBalance',2,35+5*(r-1),{power:.25})}),['paladin-bash']);
+A('Paladin','paladin-judgment','Thiên Phạt',10,2,{cost:4,cd:5},r=>({...damage('magic',12+4*(r-1),18+4*(r-1),{health:.03+.005*(r-1)}),status:status('divineDot',2,40+5*(r-1))}));
+A('Paladin','paladin-leap','Thiên Giáng',15,0,{kind:'area',range:4,radius:2.5,teleport:true,overWalls:true,cost:5,cd:5,icon:'✦'},r=>({...damage('physical',9+3.5*(r-1),15+3.5*(r-1)),secondary:secondary('magic','innerPower',.45+.025*(r-1)),status:status('offBalance',2,35+5*(r-1),{power:.25})}),['paladin-bash']);
 P('Paladin','paladin-resilience','Thiên Kháng',15,1,r=>({bonus:{damageReduction:.5*r}}),['paladin-blessing']);
-A('Paladin','paladin-verdict','Thần Phạt',20,2,{cost:6,cd:4},r=>({...damage('physical',14+5*(r-1),23+5*(r-1)),secondary:{type:'magic',min:{innerPower:.5+.05*(r-1)},max:{innerPower:.5+.05*(r-1)}},status:status('blind',1,45+5*(r-1),{power:.25})}));
+A('Paladin','paladin-verdict','Thần Phạt',20,2,{cost:6,cd:4},r=>({...damage('physical',14+5*(r-1),23+5*(r-1)),secondary:secondary('magic','innerPower',.45+.025*(r-1)),status:status('blind',1,45+5*(r-1),{power:.25})}));
 A('Paladin','paladin-divine-blessing','Thần Phúc',25,2,{kind:'self',range:0,type:'bonus',cost:5,cd:6},r=>({buffs:[{type:'divineBlessing',turns:3,amount:16+8*(r-1)}]}),['paladin-leap']);
 P('Paladin','paladin-amplify','Chúc Phúc Cường Hoá',25,1,r=>({passive:{healingBonus:.15+.025*(r-1)}}),['paladin-resilience']);
-A('Paladin','paladin-radiance','Chiến Thần Quang Phá',30,2,{kind:'self',range:0,radius:2.5,cost:7,cd:5,icon:'☀'},r=>({...damage('magic',13+4*(r-1),21+4*(r-1)),status:status('slow',2,45+5*(r-1),{power:.5}),buffs:[{type:'damageWard',turns:2,amount:10+2.5*(r-1)}]}));
+A('Paladin','paladin-radiance','Chiến Thần Quang Phá',30,2,{kind:'self',range:0,radius:2.5,cost:7,cd:5,icon:'☀'},r=>({...damage('magic',13+4*(r-1),21+4*(r-1)),secondary:secondary('physical','strength',.35+.025*(r-1)),status:status('slow',2,45+5*(r-1),{power:.5}),buffs:[{type:'damageWard',turns:2,amount:10+2.5*(r-1)}]}));
 A('Rogue','rogue-dagger','Phi Đao',1,0,{range:3,icon:'➶'},r=>damage('physical',5+3*(r-1),10+3*(r-1)));
 A('Rogue','rogue-evasion','Thoắt Ẩn Thoắt Hiện',1,1,{kind:'self',range:0,type:'bonus',cost:3,cd:4,icon:'◈'},r=>({buffs:[{type:'evasionBuff',turns:2,amount:15+5*(r-1)}]}));
 A('Rogue','rogue-finisher','Mũi Tên Đoạt Mệnh',5,0,{range:3,cost:4,cd:4,icon:'➶'},r=>({...damage('physical',10+4*(r-1),17+4*(r-1)),executeThreshold:.15}),['rogue-dagger']);

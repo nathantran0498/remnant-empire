@@ -5,7 +5,8 @@
   const tooltip=$('#game-tooltip');
   function hidden(node){return !node?.isConnected||!!node.closest('[hidden],dialog:not([open])');}
   function attachDescription(node){const ids=new Set((node.getAttribute('aria-describedby')||'').split(/\s+/).filter(Boolean));ids.add('game-tooltip');node.setAttribute('aria-describedby',[...ids].join(' '));}
-  function hideTooltip(){
+  function hideTooltip(preserveAnchor=null){
+    if(activeAnchor&&activeAnchor===preserveAnchor&&!hidden(activeAnchor))return;
     clearTimeout(tooltipTimer);tooltipTimer=null;
     if(activeAnchor){const ids=(activeAnchor.getAttribute('aria-describedby')||'').split(/\s+/).filter(id=>id&&id!=='game-tooltip');if(ids.length)activeAnchor.setAttribute('aria-describedby',ids.join(' '));else activeAnchor.removeAttribute('aria-describedby');}
     activeAnchor=null;tooltipPinned=false;tooltip.dataset.pinned='false';tooltip.hidden=true;
@@ -33,6 +34,7 @@
     $('#game-tooltip-note').textContent=anchor.dataset.tooltipNote||'';$('#game-tooltip-note').hidden=!anchor.dataset.tooltipNote;
     attachDescription(anchor);tooltip.dataset.pinned=String(tooltipPinned);tooltip.hidden=false;placeTooltip();
   }
+  function refreshTooltip(anchor){if(activeAnchor!==anchor||tooltip.hidden)return;$('#game-tooltip-heading').textContent=anchor.dataset.tooltipHeading||'Thông tin';const content=$('#game-tooltip-content');if(anchor.dataset.tooltipHtml){if(content.innerHTML!==anchor.dataset.tooltipHtml)content.innerHTML=anchor.dataset.tooltipHtml;}else content.textContent=anchor.dataset.tooltip;placeTooltip();}
   function scheduleTooltipClose(){clearTimeout(tooltipTimer);tooltipTimer=setTimeout(()=>{tooltipTimer=null;if(!tooltipPinned)hideTooltip();},160);}
   function registerPopup(id,close){surfaces.set(id,close);}
   function closeInfo(except){for(const [id,close] of surfaces)if(id!==except&&id!=='action-popover'&&!$('#'+id)?.hidden)close();}
@@ -134,5 +136,5 @@
   new MutationObserver(()=>{if(definitionAnchor&&hidden(definitionAnchor))hideDefinition();}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
   addEventListener('resize',hideDefinition);addEventListener('scroll',event=>{if(!event.target.closest?.('#definition-bubble,#skill-bubble,#game-tooltip'))hideDefinition();},true);
   mountSelect('character-level');
-  root.RemnantUI={hideTooltip,showTooltip,syncSelect,registerPopup,announcePopup,openModal,closeModal};
+  root.RemnantUI={hideTooltip,showTooltip,refreshTooltip,syncSelect,registerPopup,announcePopup,openModal,closeModal};
 })(globalThis);

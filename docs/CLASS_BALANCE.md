@@ -252,3 +252,20 @@ Warrior trong yêu cầu được áp dụng cho Fighter hiện tại. Các mứ
 |Warlock|Huyết Ước|+0.5 /1 /1.5 /2 /2.5 điểm% Hút máu toàn phần|
 
 Mô tả chỉ hiển thị giá trị hiện tại và bậc sau; không giải thích việc hai bậc trùng số do làm tròn. Các bị động đã học trong save dùng thông số mới khi tải, giữ nguyên bậc.
+
+## Cập nhật Paladin · v0.18.5
+
+Phần sát thương thêm được cộng trên sát thương chính hiện có. Các bảng số liệu cũ phía trên là mốc lịch sử, chưa bao gồm thay đổi này.
+
+|Kỹ năng|Loại sát thương thêm|Chỉ số nguồn|Bậc 1 → 5|
+|---|---|---|---|
+|Trừng Phạt|Phép|Nội lực|40% / 42,5% / 45% / 47,5% / 50%|
+|Khiên Chấn|Phép|Máu tối đa bản thân|3% / 3,5% / 4% / 4,5% / 5%|
+|Thiên Phạt|Phép|Máu tối đa bản thân|3% / 3,5% / 4% / 4,5% / 5%|
+|Thiên Giáng|Phép|Nội lực|45% / 47,5% / 50% / 52,5% / 55%|
+|Thần Phạt|Phép|Nội lực|45% / 47,5% / 50% / 52,5% / 55%|
+|Chiến Thần Quang Phá|Vật lý|Sức mạnh|35% / 37,5% / 40% / 42,5% / 45%|
+
+Khiên Chấn/Thiên Phạt cộng phần theo Máu vào dải Phép trước giảm sát thương và làm tròn. Phần sát thương khác loại của 4 kỹ năng còn lại được tính độc lập, dùng Giáp hoặc Kháng phép tương ứng; tooltip hiện giá trị cuối theo chỉ số người thi triển, không ghi công thức. Giữ hiệu ứng, xác suất, tầm, chi phí, hồi chiêu và sát thương chính hiện có; Thần Phạt thay hệ số Phép cũ bằng hệ số mới.
+
+Khiên Thánh: hồi chiêu tăng từ 3 lên 4 lượt; dùng xong phải chờ hết 4 lượt kế tiếp của người thi triển.
