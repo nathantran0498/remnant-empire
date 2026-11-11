@@ -84,7 +84,7 @@ test('a complete victory grants XP once, levels up, and applies growth in the ne
     rules.CLASSES.Wizard.basic={magic:{min:{base:100},max:{base:100}},damageType:'magic'};
     $('#continue-character').click();
     await act('move',{x:8,y:7.5});await act('attack','guard');await nextTurn();
-    await act('item-0');await act('attack','archer');await nextTurn();
+    await act('move',{x:10,y:7.5});await act('item-0');await act('attack','archer');await nextTurn();
     await act('item-0');await act('attack','mage');
     assert.equal($('#result').hidden,false);assert.match($('#result-title').textContent,/giải phóng/);
     assert.match($('#result-text').textContent,/Lên cấp 2/);

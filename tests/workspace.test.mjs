@@ -29,7 +29,7 @@ test('selecting a slot filters the bag, equipment bubble equips live, equipped i
 });
 test('the square talent tree contains only current-class nodes, shows hover details, spends points once, and enforces prerequisites and maximum rank',()=>{
   const {dom,$,window,learnNode}=setup({demoGear:true,classId:'Wizard',level:10,battle:false});try{
-    $('[data-view="skills"]').click();const all=[...window.document.querySelectorAll('[data-talent]')];assert.equal(all.length,11);for(const tile of all)assert.match(tile.dataset.talent,/^[Ww]izard/);
+    $('[data-view="skills"]').click();const all=[...window.document.querySelectorAll('[data-talent]:not([data-basic-attack])')];assert.equal(all.length,11);for(const tile of all)assert.match(tile.dataset.talent,/^[Ww]izard/);
     const fire=$('[data-talent="wizard-fire"]');fire.dispatchEvent(new window.MouseEvent('mouseover',{bubbles:true}));assert.equal($('#skill-bubble').hidden,false);assert.match($('#skill-bubble').textContent,/Chủ động.*\d+–\d+ sát thương phép/);assert.match($('#skill-bubble').textContent,/Năng lượng/);
     assert.equal($('[data-talent="wizard-frost"] [data-learn]').disabled,true);assert.equal($('#points-available').textContent,'10');
     $('[data-talent="wizard-fire"] [data-learn]').click();assert.equal($('#points-available').textContent,'9');assert.equal($('[data-talent="wizard-frost"] [data-learn]').disabled,false);
@@ -61,7 +61,7 @@ test('the single HTML file contains the complete character and skills workspace 
   const {dom,$,window}=setup({demoGear:true,classId:'Ranger',level:5,battle:false,standalone:true});try{
     assert.equal(window.document.querySelectorAll('script[src],link[rel="stylesheet"]').length,0);assert.equal($('#character-view').hidden,false);
     assert.match($('style').textContent,/^:root\{/);assert.ok(window.document.styleSheets[0].cssRules.length>100,'Standalone CSS must parse, including the original theme variables.');
-    $('[data-view="skills"]').click();assert.equal(window.document.querySelectorAll('[data-talent]').length,11);assert.equal($('#points-available').textContent,'5');
+    $('[data-view="skills"]').click();assert.equal(window.document.querySelectorAll('[data-talent]:not([data-basic-attack])').length,11);assert.equal($('#points-available').textContent,'5');
     $(' [data-talent="ranger-shot"] [data-learn]').click();assert.equal($('#points-available').textContent,'4');
   }finally{dom.window.close();}
 });

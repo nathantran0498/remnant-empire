@@ -365,3 +365,6 @@ body{padding-left:var(--nav-width)}
 @media(max-width:600px){.skill-point-tools{gap:7px}.skill-reset-button{width:32px;height:32px;padding:6px}}
 
 #field .arena-portrait{cursor:help}
+
+.basic-attack-tier .tier-label{padding-top:33px}
+.basic-attack-label{position:absolute;bottom:5px;font-size:8px;letter-spacing:.5px;color:#4b593d}
