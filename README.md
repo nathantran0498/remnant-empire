@@ -1,6 +1,6 @@
 # Remnant of the Empire
 
-Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.17.0.
+Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.17.1.
 
 ## Chơi
 
@@ -122,3 +122,5 @@ V0.16.2: logo ở thanh trái và thanh trên chỉ là hình nhận diện, kh�
 THÁM HIỂM/Địa điểm mở modal giữa màn hình, phủ nền tối và blur toàn game. Bước đầu có thẻ vùng **SOLGAARD Lv1–15**; bấm để xem hai địa điểm **Thành Solgaard** (an toàn) và **Rừng Irrawa** (Lv1–5). Có quay lại vùng, đóng bằng×/Esc/bấm nền ngoài; đang mở menu thì dừng di chuyển và camera, không đổi địa điểm cho tới khi chọn nơi đến. Bộ chọn vẫn tuân theo quy tắc reset khu trước đây.
 
 Combat trong rừng chọn ngẫu nhiên một trong3 đấu trường20×12m: **Đường mòn tàn tích** (nền cũ), **Trảng rừng Irrawa**, **Bờ suối Irrawa**. Hai nền mới có màu đất/cỏ, ánh sáng, cây, đá và thân cây đổ khác nhau; địa hình che chắn dùng chung cho di chuyển, tầm nhìn và AI. Suối cạn là bối cảnh có thể đi qua, đá/cây/thân cây là vật cản. Vị trí spawn giữ nguyên và đã kiểm tra đường đi đến mọi đối thủ. Mỗi encounter mới chọn một nền; mở menu/quay lại arena và thử lại giữ cùng nền để tránh đổi địa hình giữa trận. Combat thử ngoài bản đồ giữ đấu trường cũ.
+
+V0.17.1: thanh quay lại trong các trang Nhân vật/Kỹ năng/Túi đồ/Nhiệm vụ đưa thẳng về hoạt động hiện tại: thám hiểm ở đúng khu/vị trí/camera hoặc trận chiến đang chơi. Không mở lại bộ chọn vùng, không gọi đổi khu/reset seed và không khởi tạo lại arena. Nút hiện sau khi đã vào thám hiểm hoặc combat; tạo nhân vật mới xóa hoạt động cũ.
