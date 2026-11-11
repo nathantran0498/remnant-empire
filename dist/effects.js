@@ -39,5 +39,6 @@ function details(spec){const e=resolve(spec),n=number;switch(e.type){
  default:return '';
 }}
 function info(spec){const e=resolve(spec);return {name:e.name,description:describe(e),turns:Math.max(0,e.turns||0),source:e.sourceName||e.sourceId||'người gây hiệu ứng'};}
-root.RemnantEffects={DEFINITIONS:D,resolve,describe,details,info};
+function visibleStates(unit){if(!unit||unit.hp<=0)return [];const out=[];for(const group of ['buffs','statuses'])for(const [type,effect]of Object.entries(unit[group]||{})){if(!effect||typeof effect!=='object'||!Number.isFinite(Number(effect.turns))||effect.turns<=0||type==='shield'&&!(unit.shield>0))continue;const polarity=D[type]?.polarity||effect.polarity||(group==='buffs'?'positive':'negative');out.push({type,group,polarity,name:D[type]?.name||effect.name||type,turns:Math.floor(effect.turns),effect});}return out.sort((a,b)=>Number(a.polarity==='negative')-Number(b.polarity==='negative'));}
+root.RemnantEffects={DEFINITIONS:D,resolve,describe,details,info,visibleStates};
 })(globalThis);

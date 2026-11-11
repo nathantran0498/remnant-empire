@@ -1,6 +1,6 @@
 # Remnant of the Empire
 
-Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.18.0.
+Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.18.1.
 
 ## Chơi
 
@@ -139,3 +139,5 @@ Toàn bộ66 nút cây kỹ năng có cấu hình hình ảnh; 53 chủ động 
 Phạm vi VFX lấy trực tiếp radius/range/width/angle của kỹ năng. Trượt không có va chạm trúng; trạng thái chỉ hiện khi proc thành công, DOT có nhịp riêng và aura biến mất khi hiệu ứng hết. Không dùng bộ RNG chiến đấu để vẽ hạt. Speed×2, hủy do rời/restart trận và prefers-reduced-motion được hỗ trợ. Thư viện runtime vẫn không có dependency; renderer Canvas thuần trong vfx.js. [Quy tắc hình ảnh](docs/VISUAL_EFFECTS.md).
 
 Khi bấm **Bắt đầu hành trình** để tạo nhân vật mới mà thiết bị đã có save, dialog theo nhận diện game yêu cầu chọn **Giữ save · Hủy** hoặc **Xóa save và bắt đầu mới**. Esc/bấm nền ngoài giữ nguyên save; chưa xác nhận thì không ghi đè. Bản lưu lỗi cũng được bảo vệ. Chơi lại trận chiến không xóa nhân vật và không dùng xác nhận xóa save này.
+
+V0.18.1: đồng bộ chip hiệu ứng nhân vật/đối thủ theo registry core; đối thủ hiện Có lợi trên/Bất lợi dưới, mỗi nhóm hàng ngang tự xuống dòng. Chip chỉ tên + ô số lượt, hover giữ nguyên và cập nhật live giá trị/nguồn/thời lượng. Thay đổi combat được gom cập nhật ngay sau khi core resolve; không chờ hết hoạt ảnh. Bỏ chip hết lượt và Khiên Ảo đã cạn; aura khiên cạn cũng ẩn. Giữ hai rail riêng cho nhân vật chính. Tập Kích của sói hiện2 lượt khi chưa ra đòn và mất ngay khi đòn kế tiếp tiêu hao, kể cả đòn trượt; không giữ một buff đã tiêu hao chỉ để hiện số lượt. NPC có khoảng dừng ngắn sau tự buff để dễ quan sát.

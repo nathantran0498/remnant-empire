@@ -44,3 +44,9 @@ Thời lượng trừ ở cuối lượt nguồn kế tiếp, không trừ cuố
 |energyRestore|Hồi Năng Lượng|Khi đánh trúng, hồi 10% Năng lượng đang thiếu.|
 
 Các giá trị minh họa trong bảng không phải giá trị bắt buộc của mọi kỹ năng. Trang bị có xác suất2–5%, tối đa một hiệu ứng đặc biệt/món, tính trong tổng dòng phụ. Burn: Phép4% Máu tối đa; Bleed: Chuẩn2%; Poison: Phép4%. Hút máu tính trên Máu thực gây; phản sát thương và phản công không tạo chuỗi vô hạn.
+
+## Hiển thị chiến đấu · v0.18.1
+
+Cả người chơi và NPC dùng `RemnantEffects.visibleStates`: lấy trạng thái hiện tại, phân loại theo registry, chỉ hiện hiệu ứng còn lượt; Mirages0 lớp vẫn là buff có thời hạn. Khiên hết điểm không hiện chip/aura. Bubble đối thủ có nhóm Có lợi trước, Bất lợi sau, mỗi nhóm flex hàng ngang tự wrap. Hai nhóm của người chơi giữ rail trái/phải. Tên + ô lượt ở chip; mô tả chung, thông số thực, nguồn và thời lượng ở hover.
+
+Cập nhật DOM giữ chip còn tồn tại để hover/focus không chập chờn. Core events được gom theo microtask để đọc trạng thái sau resolve, đồng bộ trước khi chờ hoạt ảnh kết thúc. Khi tiêu hao/hết hạn/mất mục tiêu hoặc rời arena, hover cũ đóng. Tập Kích là buff2 lượt tối đa, tiêu hao ở đòn/kỹ năng đơn tiếp theo ngay khi ra đòn; chip biến mất khi đã tiêu hao. Không đổi cơ chế hoặc đồng hồ nguồn của hiệu ứng.

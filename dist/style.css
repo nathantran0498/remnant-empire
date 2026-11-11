@@ -343,3 +343,13 @@ body{padding-left:var(--nav-width)}
 .location-dialog .region-card .location-copy b{font-size:26px;letter-spacing:2px}.location-dialog .region-card .location-copy small{font-size:15px}
 .location-back{padding:9px 13px;font-size:11px;border-radius:5px;margin:6px 0 4px}
 @media(max-width:600px){.location-dialog{padding:30px 17px 20px}.location-dialog .location-card{gap:13px;min-height:112px}.location-dialog .location-art{min-height:90px}.location-dialog .location-copy b{font-size:14px}.location-dialog .location-copy small{font-size:10px}.location-dialog .region-card{min-height:150px}.location-dialog .region-card .location-art{min-height:120px}.location-dialog .region-card .location-copy b{font-size:19px;letter-spacing:1px}}
+
+/* Target effects: beneficial rows first, harmful rows below, with stable wrapping chips. */
+#field .arena-target .target-effect-groups{display:flex;flex-direction:column;gap:9px;margin-top:10px}
+#field .arena-target .target-effects{margin:0;min-width:0}
+#field .arena-target .target-effects>small{display:block;margin:0 0 5px;font-size:9px;font-weight:600}
+#field .arena-target [data-effect-polarity="positive"]>small{color:#b5e3bd}
+#field .arena-target [data-effect-polarity="negative"]>small{color:#f0b1b3}
+#field .arena-target .effect-tags{display:flex;flex-direction:row;flex-wrap:wrap;align-items:flex-start;gap:5px}
+#field .arena-target .effect-tag{width:auto;max-width:100%;flex:0 1 auto;min-width:0}
+#field .arena-target .effect-name{overflow-wrap:anywhere;white-space:normal}
