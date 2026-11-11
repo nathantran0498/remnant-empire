@@ -1,0 +1,10 @@
+import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+const dist=new URL('../dist/',import.meta.url),version=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8')).version;
+const modules=['effects','classes','skills','gear-data','progression','economy','combat','npc-skills','ui','menus','world-data','arenas','quests','exploration','vfx','game'];
+const js=modules.map(name=>`/* ${name}.js */\n${readFileSync(new URL(name+'.js',dist),'utf8')}`).join('\n;\n'),css=readFileSync(new URL('style.css',dist),'utf8');
+const name=(kind,content,ext)=>`assets/${kind}-${version}-${createHash('sha256').update(content).digest('hex').slice(0,12)}.${ext}`;
+const jsPath=name('game',js,'js'),cssPath=name('style',css,'css');mkdirSync(new URL('assets/',dist),{recursive:true});writeFileSync(new URL(jsPath,dist),js);writeFileSync(new URL(cssPath,dist),css);
+let html=readFileSync(new URL('index.html',dist),'utf8');html=html.replace(/<link[^>]+rel="stylesheet"[^>]+href="(?:style\.css[^"\s]*|assets\/style-[^"\s]+)"[^>]*>/,`<link rel="stylesheet" href="${cssPath}" data-game-style>`);
+let placed=false;html=html.replace(/<script[^>]+src="([^"?]+)(?:\?[^"\s]*)?"[^>]*><\/script>/g,(tag,file)=>{if(!modules.some(m=>file===m+'.js')&&!/^assets\/game-.*\.js$/.test(file))return tag;if(placed)return '';placed=true;return `<script defer src="${jsPath}" data-game-build="${version}"></script>`;});
+if(!placed)throw Error('Client script tag is missing.');writeFileSync(new URL('index.html',dist),html);console.log(`Built client ${version}: ${jsPath}, ${cssPath}`);

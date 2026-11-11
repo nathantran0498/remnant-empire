@@ -1,6 +1,6 @@
 # Remnant of the Empire
 
-Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.18.11.
+Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.18.12.
 
 ## Chơi
 
@@ -165,3 +165,5 @@ V0.18.9: đổi Hồ Nước Độc thành Hồ Nước Ăn Mòn, giữ ID và c
 V0.18.10: đặt Von Schwarzer tại (26,1; 14,6), Harrington (27,6; 26,3), Arch (45,2; 28,2). Tàn tích thành được dịch ngẫu nhiên chỉ khi không lấn vị trí NPC cố định, bảo đảm NPC đứng trên nền trống ở các lần ghé lại.
 
 V0.18.11: chuyển toàn bộ bảng nhân vật combat ra cột bên phải arena; ảnh/cấp/tên và thanh Máu/Năng lượng ở đầu, sáu thao tác xếp 2 cột × 3 hàng, giữ Action/Bonus, vật phẩm và kết thúc lượt. Hiệu ứng có lợi/bất lợi ở cuối bảng, chip tên + số lượt và hover cập nhật trực tiếp. Cột có chiều cao theo viewport và cuộn khi cần; màn hình hẹp xếp bảng dưới arena.
+
+V0.18.12: sửa khởi động khi HTML cũ trong cache chưa có combat-player-panel: nâng cấp DOM dock cũ trước khi gắn listener, giữ save và luồng chọn class. Bản phát hành mới dùng tên tệp CSS/JS chứa phiên bản và hash nội dung, giữ các tệp hash cũ để HTML đã cache luôn tải đúng bộ mã. build:standalone tự xây các tệp phát hành trước khi tạo bản offline.
