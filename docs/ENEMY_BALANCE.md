@@ -1,4 +1,4 @@
-# Quái và miniboss · v0.20.3
+# Quái và miniboss · v0.20.4
 
 Giữ nguyên chỉ số nhân vật, bậc kỹ năng, mốc XP và trang bị Common từ ITEM. Quái thường đơn lẻ là mức cơ bản; nhóm đông và miniboss tạo độ khó. Rừng vẫn sinh quái cố định Lv1–5, không tự tăng theo cấp người chơi. Đấu trường mẫu dùng cùng đường tăng trưởng vai trò ở cấp thực của người chơi, tới30, thay cho bảng Chính xác quá cao trước đây.
 
@@ -22,7 +22,7 @@ Mỗi seed rừng mới có một lần roll25%, tối đa1 miniboss; dùng roll
 
 Vargan Lv5 đi cùng2 Sói Irrowa Lv5, giữ đủ60 Máu và18.4 Sức mạnh mỗi hộ vệ. Máu Vargan bằng5 lần Sói Lv5 đơn lẻ; Sức mạnh, Giáp và Kháng phép bằng2.75 lần; lấy trực tiếp từ cùng hàm chỉ số, giữ tầm/di chuyển/Chính xác/Né tránh/Nhanh nhẹn/năng lượng riêng. Bộ kỹ năng: Nanh Xé Giáp1m, Gầm Chấn Động2m/R1.3m, Cuồng Săn tăng đòn tiếp theo và phòng thủ ngắn. Có rank `miniboss`, không bị ngưỡng kết liễu Rogue xử lý như quái thường. Map/minimap có nhận diện riêng, popup trước trận báo loại trận, thưởng XP và loot.
 
-Thắng toàn nhóm nhận102XP =54 từ miniboss (24×2.25) +24×2 từ hai hộ vệ,51 Relz theo công thức Relz hiện tại, và đúng1 trang bị từ miniboss. Chưa thắng cả nhóm thì chưa có thưởng chiến thắng. Chọn độ hiếm: Uncommon75%, Rare20%, Epic5%; sau đó chọn đều trong các mẫu ITEM Lv1–5 thuộc mọi class. Danh mục hiện chỉ có mốc1/5 trong khoảng này, không tạo thêm đồ ngoài ITEM hoặc trang sức yêu cầuLv10+. Đồ vào túi, có thể là đồ class khác, không tự mặc. Kết quả trận có icon và bubble đầy đủ.
+Thắng toàn nhóm nhận102XP =54 từ miniboss (24×2.25) +24×2 từ hai hộ vệ,51 Relz theo công thức Relz hiện tại, và ngẫu nhiên1–3 trang bị từ miniboss (mỗi số lượng có xác suất1/3, hộ vệ không tạo thêm lượt rơi trang bị). Chưa thắng cả nhóm thì chưa có thưởng chiến thắng. Mỗi món chọn độ hiếm độc lập: Uncommon75%, Rare20%, Epic5%; sau đó chọn đều trong các mẫu ITEM Lv1–5 thuộc mọi class. Danh mục hiện chỉ có mốc1/5 trong khoảng này, không tạo thêm đồ ngoài ITEM hoặc trang sức yêu cầuLv10+. Đồ vào túi, có thể là đồ class khác, không tự mặc; các lượt rơi có thể trùng và được cộng đủ số lượng. Kết quả trận có icon và bubble đầy đủ.
 
 Thua/rời trận không có thưởng; nhóm đã thắng bị xóa trên map, không thể nhận lại XP/đồ bằng tải lại, mở menu hoặc đánh lại arena. Phần thưởng đánh dấu cùng tiến trình trận và lưu vào profile thường/thử nghiệm tương ứng.
 
