@@ -409,9 +409,9 @@ main#battle-view{height:auto;min-height:0;padding-top:12px;padding-bottom:10px}
 <div class="nav-player"><span id="nav-avatar">♜</span><strong id="nav-name">Người lữ hành</strong><small id="nav-class">Chọn nhân vật để bắt đầu</small></div>
 <div class="nav-section-label">HÀNH TRÌNH CỦA BẠN</div>
 <nav class="nav-pages"><button data-view="character" class="nav-current"><span>♟</span>Nhân vật</button><button data-view="skills"><span>✦</span>Kỹ năng <b id="nav-points" hidden></b></button><button data-view="inventory"><span>▣</span>Túi đồ</button><button data-view="quests"><span>!</span>Nhiệm vụ</button></nav>
-<div class="nav-bottom"><button id="explore-button" class="explore-launch">⌖ <span>THÁM HIỂM</span> →</button><small>THẠCH LÂM · CHƯƠNG I</small><span class="nav-version">BẢN THỬ NGHIỆM · v0.19.0</span></div>
+<div class="nav-bottom"><button id="explore-button" class="explore-launch">⌖ <span>THÁM HIỂM</span> →</button><small>THẠCH LÂM · CHƯƠNG I</small><span class="nav-version">BẢN THỬ NGHIỆM · v0.19.1</span></div>
 </aside>
-<header class="topbar"><div class="brand"><img class="game-logo" data-embedded-image="assets/remnant-logo.png" width="1774" height="887" alt="Remnant of the Empire — Đế Chế Hoang Tàn" decoding="async"></div><nav><span class="nav-active" id="active-location">Nhân vật</span><button id="guide">Hướng dẫn <span>?</span></button></nav><div class="build"><i></i> BẢN THỬ NGHIỆM <span>v0.19.0</span></div></header>
+<header class="topbar"><div class="brand"><img class="game-logo" data-embedded-image="assets/remnant-logo.png" width="1774" height="887" alt="Remnant of the Empire — Đế Chế Hoang Tàn" decoding="async"></div><nav><span class="nav-active" id="active-location">Nhân vật</span><button id="guide">Hướng dẫn <span>?</span></button></nav><div class="build"><i></i> BẢN THỬ NGHIỆM <span>v0.19.1</span></div></header>
 <div id="battle-return-bar" class="battle-return-bar" hidden><span id="battle-return-status">Trận chiến đang diễn ra</span><button id="resume-battle">← Quay lại trận chiến</button></div>
 <section id="character-view" class="workspace-view" aria-label="Nhân vật" hidden>
 <div class="workspace-topline"><span class="eyebrow">HÀNH TRÌNH / NHÂN VẬT</span><button id="workspace-change-character">Đổi nhân vật ↗</button></div>
@@ -510,7 +510,7 @@ root.RemnantEffects={DEFINITIONS:D,resolve,describe,details,info,visibleStates};
 'use strict';
 const E=root.RemnantEffects,MAX_LEVEL=30;
 const STAT_SCHEMA=[['strength','Sức mạnh','Tăng sát thương Vật lý.'],['innerPower','Nội lực','Tăng sát thương Phép.'],['armor','Giáp','Giảm sát thương Vật lý.'],['magicResist','Kháng phép','Giảm sát thương Phép.'],['accuracy','Chính xác','Đối kháng với Né tránh.'],['evasion','Né tránh','Đối kháng với Chính xác.'],['health','Máu','Máu tối đa; về 0 sẽ bị hạ gục.'],['energy','Năng lượng','Năng lượng tối đa để dùng kỹ năng.'],['internalEnergy','Nội năng','Năng lượng hồi ở đầu lượt.'],['agility','Nhanh nhẹn','Ưu tiên thứ tự lượt.'],['speed','Tốc độ','Quãng đường mỗi lượt; không tăng theo cấp.'],['critChance','Tỉ lệ chí mạng','Xác suất chí mạng của đòn đơn mục tiêu.'],['critDamage','Sát thương chí mạng','Tổng sát thương khi chí mạng; cơ bản 125%.']];
-const EXTRA_STATS=[['damageReduction','Giảm thương','Nhận từ trang bị hoặc kỹ năng đã học, không có tăng trưởng gốc.'],['omniVamp','Hút máu toàn phần','Nhận từ trang bị; hồi theo Máu thực gây khi đánh trúng.']];
+const EXTRA_STATS=[['damageReduction','Giảm thương','Nhận từ trang bị hoặc kỹ năng đã học, không có tăng trưởng gốc.'],['omniVamp','Hút máu toàn phần','Hồi Máu theo sát thương thực gây ra của đòn đánh hoặc kỹ năng. Nếu trúng từ 2 mục tiêu trở lên, lượng hồi chỉ còn 33%; trúng 1 mục tiêu hồi đủ.']];
 const CREATION_STATS=['strength','innerPower','armor','magicResist','health','energy','speed','accuracy','evasion'];
 const CLASSES={};
 const data={
@@ -889,10 +889,15 @@ function afterReceived(source,target,actualByType,ctx,reaction){
  for(const item of target.equipmentItems)if(source.hp>0&&actual>0&&item.special?.effect==='reflect'&&rand(ctx)()*100<item.special.chance){for(const [type,value] of Object.entries(actualByType))if(value>0){const part={[type]:value*.15},n=R.finalDamageRange({min:part,max:part},target,source).min;damage(source,n,{source:target,type,effect:'reflect'},ctx);}}
  const counter=target.buffs.counter;if(source.hp>0&&target.hp>0&&counter&&Math.hypot(source.x-target.x,source.y-target.y)<=1&&rand(ctx)()*100<counter.chance){emit(ctx,'counter',{source:target,target:source});attack(target,source,target.basic,ctx,{reaction:true});}
 }
-function gearHit(source,target,actual,ctx){if(actual>0&&source.hp>0)heal(source,actual*(source.omniVamp||0)/100,ctx,{source:target,kind:'lifesteal'});
+function omniVamp(source,results,ctx){
+ const hits=results.filter(result=>result.hit),actual=hits.reduce((sum,result)=>sum+result.hpDamage,0);
+ const targets=[...new Set(hits.map(result=>result.target))],damaged=[...new Set(hits.filter(result=>result.hpDamage>0).map(result=>result.target))];
+ if(actual>0&&source.hp>0&&source.omniVamp>0)heal(source,actual*source.omniVamp/100*(targets.length>=2 ? .33 : 1),ctx,{source:damaged[0],sources:damaged,kind:'lifesteal'});
+}
+function gearHit(source,target,ctx){
  for(const item of source.equipmentItems){const s=item.special;if(!s||s.effect==='reflect'||rand(ctx)()*100>=s.chance)continue;if(s.effect==='energyRestore'){restoreEnergy(source,(source.maxMana-source.mana)*.1,ctx);}else if(target.hp>0)applyEffect(source,target,{...P.CORE_EFFECTS[s.effect],type:s.effect},ctx,{roll:false});}
 }
-function attack(source,target,skill,ctx,{reaction=false}={}){
+function attack(source,target,skill,ctx,{reaction=false,deferLifesteal=false}={}){
  const single=!R.isArea(skill)&&skill.kind!=='trap';if(source.hp<=0||target?.hp<=0)return {hit:false,damage:0,hpDamage:0};
  const next=single?source.buffs.nextStrike:null,mult=R.attackMultiplier(source,skill,target);if(single&&next)delete source.buffs.nextStrike;
  if(rand(ctx)()>=R.hitChance(source,target)){addMirage(target);emit(ctx,'miss',{target});log(ctx,`${target.name} né được ${skill.name||'đòn đánh'}.`);return {hit:false,damage:0,hpDamage:0};}
@@ -906,7 +911,7 @@ function attack(source,target,skill,ctx,{reaction=false}={}){
  if(target.hp>0&&single&&source.buffs.divineBlessing){const part={magic:source.buffs.divineBlessing.amount*mult},m=R.finalDamageRange({min:part,max:part},source,target).min,a=damage(target,m,{source,type:'magic'},ctx);total+=m;actual+=a;actualByType.magic+=a;}
  addMirage(source);if(skill.status)applyEffect(source,target,skill.status,ctx);if(skill.trapStatus)applyEffect(source,target,skill.trapStatus,ctx);
  if(source.buffs.enchant&&target.hp>0)applyEffect(source,target,{type:'weakness',turns:source.buffs.enchant.debuffTurns||2,chance:source.buffs.enchant.procChance||45,power:.15},ctx);
- gearHit(source,target,actual,ctx);afterReceived(source,target,actualByType,ctx,reaction);
+ gearHit(source,target,ctx);if(!deferLifesteal)omniVamp(source,[{hit:true,hpDamage:actual,target}],ctx);afterReceived(source,target,actualByType,ctx,reaction);
  return {hit:true,damage:total,hpDamage:actual,critical,target};
 }
 function utility(source,skill,target,ctx){if(skill.healing){const r=R.healingRange(skill,source);heal(target,R.rollInt(r.min,r.max,rand(ctx)),ctx,{source,kind:'heal'});}else if(skill.healHP||skill.healFlat){const r=R.healingRange(skill,source);heal(target,R.rollInt(r.min,r.max,rand(ctx)),ctx,{source,kind:'heal'});}
@@ -917,8 +922,8 @@ function utility(source,skill,target,ctx){if(skill.healing){const r=R.healingRan
  if(skill.extraMove){const before=R.effectiveStat(source,'speed');source.turnMoveBonus=(source.turnMoveBonus||0)+skill.extraMove;source.maxMove=R.effectiveStat(source,'speed');source.move+=source.maxMove-before;}
  if(skill.manaGain)restoreEnergy(source,skill.manaGain,ctx);
 }
-function resolveCast(source,skill,targets,ctx,recipient=source){const results=[];if(R.damageTypeOf(skill)){for(const target of targets){if(source.hp<=0)break;results.push(attack(source,target,skill,ctx));}}else if(skill.aura){for(const target of targets)if(rand(ctx)()<R.hitChance(source,target))applyEffect(source,target,skill.aura,ctx);else{emit(ctx,'miss',{target});log(ctx,`${target.name} né được ${skill.name}.`);}}
- if(source.hp>0){utility(source,skill,recipient,ctx);const actual=results.reduce((n,r)=>n+r.hpDamage,0);if(skill.drain)heal(source,actual*skill.drain,ctx,{source:results.find(r=>r.hit)?.target,sources:results.filter(r=>r.hit&&r.hpDamage>0).map(r=>r.target),kind:'drain'});if(skill.shieldPerHit){const hits=results.filter(r=>r.hit).length;if(hits)shield(source,source,source.maxhp*skill.shieldPerHit*hits,2,ctx);}}
+function resolveCast(source,skill,targets,ctx,recipient=source){const results=[],deferLifesteal=targets.length>1;if(R.damageTypeOf(skill)){for(const target of targets){if(source.hp<=0)break;results.push(attack(source,target,skill,ctx,{deferLifesteal}));}}else if(skill.aura){for(const target of targets)if(rand(ctx)()<R.hitChance(source,target))applyEffect(source,target,skill.aura,ctx);else{emit(ctx,'miss',{target});log(ctx,`${target.name} né được ${skill.name}.`);}}
+ if(source.hp>0){if(deferLifesteal)omniVamp(source,results,ctx);utility(source,skill,recipient,ctx);const actual=results.reduce((n,r)=>n+r.hpDamage,0);if(skill.drain)heal(source,actual*skill.drain,ctx,{source:results.find(r=>r.hit)?.target,sources:results.filter(r=>r.hit&&r.hpDamage>0).map(r=>r.target),kind:'drain'});if(skill.shieldPerHit){const hits=results.filter(r=>r.hit).length;if(hits)shield(source,source,source.maxhp*skill.shieldPerHit*hits,2,ctx);}}
  return {results,hits:results.filter(r=>r.hit).length,damage:results.reduce((n,r)=>n+r.damage,0),hpDamage:results.reduce((n,r)=>n+r.hpDamage,0),criticals:results.filter(r=>r.critical).length};
 }
 function previewAttack(source,target,skill){const range=R.projectedDamageRange(skill,source,target),primary=R.finalDamageRange(range,source,target,skill.ignoreArmor||0),mult=R.attackMultiplier(source,skill,target);const result={...primary};
@@ -1493,7 +1498,7 @@ const P=globalThis.RemnantProgression,R=globalThis.RemnantRules,C=globalThis.Rem
 const {DAMAGE_TYPES,damageTypeOf,damageAppearance,statusSucceeds,createCooldown,cooldownRemaining}=globalThis.RemnantRules;
 // Older cached documents used the player dock inside the battlefield.
 // Upgrade that markup before registering listeners for the current sidebar.
-function prepareCombatPanel(){const panel=$('.command-panel'),layout=$('#battle-view .game-layout');if(!panel||!layout)return;const legacy=!panel.classList.contains('combat-player-panel');panel.classList.add('combat-player-panel');if(panel.parentElement!==layout)layout.append(panel);let effects=panel.querySelector('.hero-effects');if(!effects){effects=document.createElement('section');effects.className='hero-effects';effects.setAttribute('aria-label','Hiệu ứng đang áp dụng');const title=document.createElement('h3');title.textContent='HIỆU ỨNG';effects.append(title);panel.append(effects);}for(const id of ['hero-buffs','hero-debuffs']){const rail=$('#'+id);if(rail&&rail.parentElement!==effects)effects.append(rail);}if(!$('#hero-effects-empty')){const empty=document.createElement('p');empty.id='hero-effects-empty';empty.textContent='Chưa có hiệu ứng.';effects.append(empty);}const items=$('#battle-items'),skills=$('#skills');if(items&&skills&&items.parentElement!==skills.parentElement)skills.after(items);if(legacy){const link=$('link[rel="stylesheet"]');if(link)link.href='style.css?v=0.19.0';}}
+function prepareCombatPanel(){const panel=$('.command-panel'),layout=$('#battle-view .game-layout');if(!panel||!layout)return;const legacy=!panel.classList.contains('combat-player-panel');panel.classList.add('combat-player-panel');if(panel.parentElement!==layout)layout.append(panel);let effects=panel.querySelector('.hero-effects');if(!effects){effects=document.createElement('section');effects.className='hero-effects';effects.setAttribute('aria-label','Hiệu ứng đang áp dụng');const title=document.createElement('h3');title.textContent='HIỆU ỨNG';effects.append(title);panel.append(effects);}for(const id of ['hero-buffs','hero-debuffs']){const rail=$('#'+id);if(rail&&rail.parentElement!==effects)effects.append(rail);}if(!$('#hero-effects-empty')){const empty=document.createElement('p');empty.id='hero-effects-empty';empty.textContent='Chưa có hiệu ứng.';effects.append(empty);}const items=$('#battle-items'),skills=$('#skills');if(items&&skills&&items.parentElement!==skills.parentElement)skills.after(items);if(legacy){const link=$('link[rel="stylesheet"]');if(link)link.href='style.css?v=0.19.1';}}
 prepareCombatPanel();
 // Also upgrade the old level-picker document when it loads current mutable scripts.
 function prepareTestServerUI(){
