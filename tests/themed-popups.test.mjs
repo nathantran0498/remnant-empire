@@ -66,7 +66,7 @@ test('help modal traps focus and Escape dismisses only the top surface before th
 });
 test('equipment and skill bubbles keep state after internal actions and close on outside click or Escape',()=>{
   const {dom,$,window}=setup({classId:'Wizard',level:5,battle:false,demoGear:true});try{
-    const item='Wizard-weapon-Common-0';$(`[data-item="${item}"]`).click();$('[data-toggle-equipment]').click();assert.equal($('#equipment-bubble').hidden,false);assert.match($('#equipment-bubble').textContent,/Đang trang bị/);
+    const item='gear-weapon-wizard-1-Common';$(`[data-item="${item}"]`).click();$('[data-toggle-equipment]').click();assert.equal($('#equipment-bubble').hidden,false);assert.match($('#equipment-bubble').textContent,/Đang trang bị/);
     $('#character-heading').click();assert.equal($('#equipment-bubble').hidden,true);$(`[data-item="${item}"]`).click();$('[data-toggle-equipment]').focus();key(window,window.document.activeElement,'Escape');assert.equal($('#equipment-bubble').hidden,true);assert.equal(window.document.activeElement.dataset.item,item);
     $('[data-view="skills"]').click();$('[data-talent="wizard-fire"]').click();$('#skill-bubble [data-learn]').click();assert.equal($('#skill-bubble').hidden,false);assert.match($('#skill-bubble').textContent,/Bậc 1\/5/);
     $('#skill-bubble [data-assign]').focus();key(window,window.document.activeElement,'Escape');assert.equal($('#skill-bubble').hidden,true);assert.equal(window.document.activeElement.dataset.talent,'wizard-fire');

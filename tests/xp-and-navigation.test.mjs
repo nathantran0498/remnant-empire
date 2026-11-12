@@ -9,7 +9,7 @@ test('XP uses the agreed decade milestones and tripled floor4sqrt monster reward
 });
 test('old saved XP carries through the new thresholds without loss and awards the appropriate skill budget',()=>{
  const p=P.normalizeProgress({version:10,classId:'Fighter',level:1,xp:280,ranks:{'fighter-strike':1},loadout:['fighter-strike',null,null],equipment:{weapon:'Fighter-weapon-Common-0'},world:{materials:{wood:2}}});
- assert.equal(p.level,3);assert.equal(p.xp,35);assert.equal(P.skillPoints(p),2);assert.equal(p.ranks['fighter-strike'],1);assert.equal(p.equipment.weapon,'Fighter-weapon-Common-0');assert.equal(p.world.materials.wood,2);assert.equal(P.normalizeProgress(p).xp,35);
+ assert.equal(p.level,3);assert.equal(p.xp,35);assert.equal(P.skillPoints(p),2);assert.equal(p.ranks['fighter-strike'],1);assert.equal(p.equipment.weapon,undefined);assert.equal(p.world.materials.wood,2);assert.equal(P.normalizeProgress(p).xp,35);
 });
 test('every sidebar menu offers return to the same ongoing arena without resetting combat state',async()=>{
  const h=setup({classId:'Wizard',level:5,battle:false});try{

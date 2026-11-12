@@ -17,14 +17,14 @@ test('selecting a slot filters the bag, equipment bubble equips live, equipped i
   const {dom,$,window,progression:P}=setup({demoGear:true,battle:false});try{
     const saved=()=>JSON.parse(window.localStorage.getItem('remnant-character-v4'));
     const base=$('[data-stat="strength"]').textContent;
-    $('[data-equipment-slot="weapon"]').click();const id='Fighter-weapon-Rare-0';$(`[data-item="${id}"]`).click();assert.equal($('#equipment-bubble').hidden,false);assert.match($('#equipment-bubble').textContent,/Rare/);assert.match($('#equipment-bubble').textContent,/CHỈ SỐ THÊM · 1 DÒNG/);
+    $('[data-equipment-slot="weapon"]').click();const id='gear-weapon-fighter-1-Rare';$(`[data-item="${id}"]`).click();assert.equal($('#equipment-bubble').hidden,false);assert.match($('#equipment-bubble').textContent,/Rare/);assert.match($('#equipment-bubble').textContent,/CHỈ SỐ THÊM · 1 DÒNG/);
     $(`[data-toggle-equipment="${id}"]`).click();
     assert.equal(saved().equipment.weapon,id);assert.equal($('#equipment-list').firstElementChild.dataset.item,id);assert.ok($(`[data-item="${id}"] .item-avatar .equipped-dot`));
     assert.equal($('[data-stat="strength"]').textContent,P.formatStat('strength',P.characterStats(saved()).strength));assert.notEqual($('[data-stat="strength"]').textContent,base);
-    const second='Fighter-weapon-Common-0';$(`[data-item="${second}"]`).click();$(`[data-toggle-equipment="${second}"]`).click();assert.equal($('#equipment-list').firstElementChild.dataset.item,second);assert.equal($(`[data-item="${id}"] .equipped-dot`),null);
-    assert.equal($('[data-stat="strength"]').textContent,'28');
+    const second='gear-weapon-fighter-1-Common';$(`[data-item="${second}"]`).click();$(`[data-toggle-equipment="${second}"]`).click();assert.equal($('#equipment-list').firstElementChild.dataset.item,second);assert.equal($(`[data-item="${id}"] .equipped-dot`),null);
+    assert.equal($('[data-stat="strength"]').textContent,'23');
     $(`[data-toggle-equipment="${second}"]`).click();assert.equal($('[data-stat="strength"]').textContent,base);assert.equal(saved().equipment.weapon,undefined);
-    $('[data-equipment-slot="boots"]').click();assert.equal($('#equipment-bubble').hidden,true);for(const node of window.document.querySelectorAll('[data-item]'))assert.match(node.dataset.item,/Fighter-boots-/);
+    $('[data-equipment-slot="boots"]').click();assert.equal($('#equipment-bubble').hidden,true);for(const node of window.document.querySelectorAll('[data-item]'))assert.match(node.dataset.item,/gear-boots-1-/);
   }finally{dom.window.close();}
 });
 test('the square talent tree contains only current-class nodes, shows hover details, spends points once, and enforces prerequisites and maximum rank',()=>{
@@ -41,7 +41,7 @@ test('the square talent tree contains only current-class nodes, shows hover deta
 });
 test('equipment, ranks, points, and loadout survive Continue without multiplying bonuses',()=>{
   const first=setup({demoGear:true,classId:'Paladin',level:5,battle:false});let saved;
-  try{first.learnNode('paladin-blessing',2);first.$('[data-view="character"]').click();const id='Paladin-armor-Legendary-0';first.$('[data-equipment-slot="armor"]').click();first.$(`[data-item="${id}"]`).click();first.$(`[data-toggle-equipment="${id}"]`).click();saved=JSON.parse(first.window.localStorage.getItem('remnant-character-v4'));}finally{first.dom.window.close();}
+  try{first.learnNode('paladin-blessing',2);first.$('[data-view="character"]').click();const id='gear-armor-heavy-1-Legendary';first.$('[data-equipment-slot="armor"]').click();first.$(`[data-item="${id}"]`).click();first.$(`[data-toggle-equipment="${id}"]`).click();saved=JSON.parse(first.window.localStorage.getItem('remnant-character-v4'));}finally{first.dom.window.close();}
   const {dom,$,window,progression:P}=setup({demoGear:true,create:false,saved,battle:false});try{
     $('#continue-character').click();const restored=JSON.parse(window.localStorage.getItem('remnant-character-v4'));
     assert.deepEqual(restored.equipment,saved.equipment);assert.deepEqual(restored.ranks,saved.ranks);assert.deepEqual(restored.loadout,saved.loadout);
@@ -53,7 +53,7 @@ test('workspace has no enemy actions before entering combat, and combat blocks r
   const {dom,$,ready}=setup({demoGear:true,classId:'Wizard',battle:false});try{
     await new Promise(r=>setTimeout(r,20));assert.doesNotMatch($('#log').textContent,/di chuyển\.|tấn công/);
     await ready();$('#open-tree').click();assert.equal($('#skills-view').hidden,false);assert.equal($('[data-talent="wizard-fire"] [data-learn]').disabled,true);
-    $('[data-view="character"]').click();const id='Wizard-weapon-Common-0';$(`[data-item="${id}"]`).click();assert.equal($('[data-toggle-equipment]').disabled,true);
+    $('[data-view="character"]').click();const id='gear-weapon-wizard-1-Common';$(`[data-item="${id}"]`).click();assert.equal($('[data-toggle-equipment]').disabled,true);
     dom.window.RemnantGame.navigate('battle');await until(()=>!$('#end-turn').disabled);assert.equal($('#battle-view').hidden,false);
   }finally{dom.window.close();}
 });

@@ -6,7 +6,7 @@ const P=globalThis.RemnantProgression,R=globalThis.RemnantRules,C=globalThis.Rem
 const {DAMAGE_TYPES,damageTypeOf,damageAppearance,statusSucceeds,createCooldown,cooldownRemaining}=globalThis.RemnantRules;
 // Older cached documents used the player dock inside the battlefield.
 // Upgrade that markup before registering listeners for the current sidebar.
-function prepareCombatPanel(){const panel=$('.command-panel'),layout=$('#battle-view .game-layout');if(!panel||!layout)return;const legacy=!panel.classList.contains('combat-player-panel');panel.classList.add('combat-player-panel');if(panel.parentElement!==layout)layout.append(panel);let effects=panel.querySelector('.hero-effects');if(!effects){effects=document.createElement('section');effects.className='hero-effects';effects.setAttribute('aria-label','Hiệu ứng đang áp dụng');const title=document.createElement('h3');title.textContent='HIỆU ỨNG';effects.append(title);panel.append(effects);}for(const id of ['hero-buffs','hero-debuffs']){const rail=$('#'+id);if(rail&&rail.parentElement!==effects)effects.append(rail);}if(!$('#hero-effects-empty')){const empty=document.createElement('p');empty.id='hero-effects-empty';empty.textContent='Chưa có hiệu ứng.';effects.append(empty);}const items=$('#battle-items'),skills=$('#skills');if(items&&skills&&items.parentElement!==skills.parentElement)skills.after(items);if(legacy){const link=$('link[rel="stylesheet"]');if(link)link.href='style.css?v=0.18.14';}}
+function prepareCombatPanel(){const panel=$('.command-panel'),layout=$('#battle-view .game-layout');if(!panel||!layout)return;const legacy=!panel.classList.contains('combat-player-panel');panel.classList.add('combat-player-panel');if(panel.parentElement!==layout)layout.append(panel);let effects=panel.querySelector('.hero-effects');if(!effects){effects=document.createElement('section');effects.className='hero-effects';effects.setAttribute('aria-label','Hiệu ứng đang áp dụng');const title=document.createElement('h3');title.textContent='HIỆU ỨNG';effects.append(title);panel.append(effects);}for(const id of ['hero-buffs','hero-debuffs']){const rail=$('#'+id);if(rail&&rail.parentElement!==effects)effects.append(rail);}if(!$('#hero-effects-empty')){const empty=document.createElement('p');empty.id='hero-effects-empty';empty.textContent='Chưa có hiệu ứng.';effects.append(empty);}const items=$('#battle-items'),skills=$('#skills');if(items&&skills&&items.parentElement!==skills.parentElement)skills.after(items);if(legacy){const link=$('link[rel="stylesheet"]');if(link)link.href='style.css?v=0.18.15';}}
 prepareCombatPanel();
 // Also upgrade the old level-picker document when it loads current mutable scripts.
 function prepareTestServerUI(){
@@ -17,6 +17,15 @@ function prepareTestServerUI(){
 }
 prepareTestServerUI();
 const NORMAL_SAVE='remnant-character-v4',TEST_SAVE='remnant-test-characters-v1';
+function purgeSavedEquipment(){
+ for(const key of [NORMAL_SAVE,TEST_SAVE])try{
+  const original=JSON.parse(localStorage.getItem(key));if(!original||typeof original!=='object'||Array.isArray(original))continue;
+  let cleaned;if(key===NORMAL_SAVE)cleaned=P.pruneEquipment(original);else{cleaned=Object.fromEntries(Object.entries(original).map(([id,p])=>[id,P.pruneEquipment(p)]));if(Object.entries(original).every(([id,p])=>cleaned[id]===p))continue;}
+  if(cleaned!==original)localStorage.setItem(key,JSON.stringify(cleaned));
+ }catch{/* Invalid or unavailable local saves must not prevent opening the game. */}
+}
+purgeSavedEquipment();
+
 // A local preview gate, not server authentication. Never persist the entered password.
 const TEST_PASSWORD_HASH='542e6bf764176809c68b4856943886d64e25dd6f0d1e19ab1635de900de29cf9';
 let testUnlocked=false,creatorTest=false,playingTest=false,passwordAttempt=0;

@@ -21,11 +21,11 @@ Bảy slot theo phiên bản hiện tại; lọc class và slot, bubble thông t
 | Legendary, cam |1.66|3|
 | Mythic, đỏ |1.93|4|
 
-Tối đa một dòng đặc biệt/món, tính chung số dòng phụ. Đồ mẫu được sinh cố định, không reroll khi mở menu. Các % tăng cùng chỉ số cộng tuyến tính (10%+5%=15%), các điểm % crit/DR/hút máu cộng trực tiếp. Chỉ số gốc cộng chỉ số chính của đồ và bị động đã học, rồi áp dụng tổng %; bảng chỉ hiện kết quả cuối.
+Tối đa một dòng đặc biệt/món, tính chung số dòng phụ. Dòng phụ của các biến thể ITEM được sinh cố định, không reroll khi mở menu. Các % tăng cùng chỉ số cộng tuyến tính (10%+5%=15%), các điểm % crit/DR/hút máu cộng trực tiếp. Chỉ số gốc cộng chỉ số chính của đồ và bị động đã học, rồi áp dụng tổng %; bảng chỉ hiện kết quả cuối.
 
 Rare/Epic: % chỉ số thông thường5–15, critChance5–15, critDamage10–20. Legendary/Mythic: % thường10–20, critChance10–20, critDamage15–30. Nhanh nhẹn10–20%; hút máu toàn phần2–5%. Dòng đặc biệt2–5% kích hoạt, dùng registry effects.js giống kỹ năng.
 
-Giới hạn kỹ thuật: critChance tối đa100%, Giảm thương tối đa95%. Hút máu hồi theo Máu thực gây, không hồi từ phần khiên hấp thụ hay overkill; Bệnh Tật chặn hồi. Dây chuyền mẫu có Giảm thương ở chỉ số chính.
+Giới hạn kỹ thuật: critChance tối đa100%, Giảm thương tối đa95%. Hút máu hồi theo Máu thực gây, không hồi từ phần khiên hấp thụ hay overkill; Bệnh Tật chặn hồi. Không còn dây chuyền mẫu ngoài ITEM có chỉ số Giảm thương.
 
 V0.11 cân lại chỉ số, sát thương, hồi Máu và Khiên theo CLASS_BALANCE.md. Hai cột prerequisite cố định tại cấp1/5/15/25; các cấp10/20/30 tự do, nằm giữa. Save v10 giữ rank hợp lệ, hoàn điểm của rank không đáp ứng nhánh mới. Tốc độ, thông số hiệu ứng và giá/hồi chiêu kỹ năng được giữ.
 
@@ -35,4 +35,4 @@ V0.13.4: xem trước trang bị bằng hover/focus/chọn. Dòng chỉ số gi�
 
 Danh mục mới theo [ITEM.docx](EQUIPMENT_CATALOG.md), có yêu cầu cấp/class và75 mẫu. Nhân vật mới bắt đầu với túi trang bị rỗng; mua Common ở Arch. Bộ sinh sáu độ hiếm và pool phụ được giữ cho hệ thống đồ rơi về sau; shop không bán các độ hiếm khác.
 
-`gearCounts` là số lượng sở hữu, tách khỏi danh mục; một món đang mặc chiếm một đơn vị. Trang bị không thuộc túi, sai class hoặc thiếu cấp không được mặc và không cộng chỉ số. Save trước hệ thống sở hữu chuyển toàn bộ đồ mẫu chưa bán sang số lượng1, giữ món đang mặc; marker `inventoryVersion:1` ngăn chuyển đổi lại hoặc làm hồi sinh đồ đã bán. Đồ mới không tự được cấp khi migration.
+`gearCounts` là số lượng sở hữu, tách khỏi danh mục; một món đang mặc chiếm một đơn vị. Trang bị không thuộc túi, sai class hoặc thiếu cấp không được mặc và không cộng chỉ số. Từ v0.18.15, toàn bộ đồ ngoài ITEM bị xóa khỏi cả túi và ô đang mặc trong save thường và mọi class thử nghiệm, không chuyển đổi hay hoàn tiền. Danh mục chỉ có 75 mẫu ITEM × 6 độ hiếm; không còn bộ sinh hoặc tự cấp đồ mẫu cũ. Các món ITEM đang sở hữu giữ nguyên số lượng, dòng phụ và điều kiện mặc.

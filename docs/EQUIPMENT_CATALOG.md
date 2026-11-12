@@ -1,12 +1,12 @@
-# Danh mục trang bị · v0.15.0
+# Danh mục trang bị · v0.18.15
 
 Nguồn thiết kế: `ITEM.docx` do người dùng đính kèm, dùng làm dữ liệu trang bị. Gồm75 mẫu Common, với các mốc cấp riêng cho từng nhóm; giữ đúng chỉ số file. Sáu độ hiếm dùng hệ số và số dòng phụ đã thống nhất; Arch chỉ bán Common.
 
 - Theo xác nhận: mục cuối Nhẫn sửa thành **Nhẫn bảo thạch**, loại Nhẫn, Lv25, +2 Năng lượng.
 - **Dây chuyền mã não vẫn Lv20**, +10 Nội lực / +2 Nội năng như file.
 - Giá Common = **15 × (cấp yêu cầu +1) Relz**; bán lại một nửa, làm tròn xuống. Giá theo từng món, không theo cấp nhân vật. Có thể mua trước đồ cấp cao, nhưng chỉ mặc khi đủ cấp và đúng class.
-- Mua làm tăng số lượng, bán trừ một đơn vị; giữ lại một đơn vị nếu đang mặc. Túi chỉ hiển thị món số lượng dương. Đồ mẫu từ save cũ giữ nguyên danh tính/chỉ số/giá bán cũ, không được shop bán lại.
-- Nhân vật mới không được cấp sẵn450 biến thể; danh mục không đồng nghĩa sở hữu. Save cũ chuyển các món mẫu chưa bán sang số lượng1, không tặng các mẫu mới.
+- Mua làm tăng số lượng, bán trừ một đơn vị; giữ lại một đơn vị nếu đang mặc. Túi chỉ hiển thị món số lượng dương. Chỉ 75 mẫu trong ITEM được dùng để tạo trang bị; mỗi mẫu có sáu độ hiếm.
+- Nhân vật mới không được cấp sẵn450 biến thể; danh mục không đồng nghĩa sở hữu. Theo yêu cầu xóa: khi tải game, đồ ngoài ITEM bị xóa khỏi túi và ô đang mặc trong save thường và toàn bộ save thử nghiệm. Không quy đổi thành trang bị hoặc tiền. Số lượng, chỉ số của đồ đúng file và các tiến trình khác giữ nguyên. Save cũ không tự được cấp lại đồ mẫu.
 
 ## Vũ khí
 

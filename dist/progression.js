@@ -19,27 +19,32 @@ const R=root.RemnantRules,E=root.RemnantEffects;
     {stat:'omniVamp',kind:'points',low:[2,5],high:[2,5]}];
 const CORE_EFFECTS={};
 for(const id of ['freeze','poison','bleed','burn','armorBreak','resistBreak','reflect','silence','disease','energyRestore']){const extra=id==='armorBreak'?{power:.1}:{};const e=E.resolve({type:id,...extra});CORE_EFFECTS[id]={...e,id,status:e.instant?null:id,turns:e.instant?0:1,trigger:id==='reflect'?'receivedHit':'hit',chanceRange:[2,5],description:E.describe(e)};}
-  const weaponNames={Fighter:'Trường kiếm',Paladin:'Chùy thánh',Rogue:'Song dao',Ranger:'Trường cung',Warlock:'Lưỡi hái huyết ước',Wizard:'Trượng tinh tú'};
-  const magicClasses=['Warlock','Wizard'];
   function seeded(seed){let n=2166136261;for(const char of seed)n=Math.imul(n^char.charCodeAt(0),16777619);return ()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;};}
-  function createItem(classId,slot,rarityId,serial=0){
-    const rarity=RARITIES.find(r=>r.id===rarityId);if(!rarity||!SLOTS.some(s=>s.id===slot)||!R.CLASSES[classId])throw Error('Trang bị không hợp lệ.');
-    const magic=magicClasses.includes(classId),stat=magic?'innerPower':'strength';
-    const primary={weapon:{[stat]:10},helmet:{magicResist:10},armor:{armor:10,health:20},gloves:{accuracy:10},boots:{evasion:10},ring:{[stat]:5},necklace:{health:30,energy:2,damageReduction:1}}[slot];
-    const id=`${classId}-${slot}-${rarityId}-${serial}`,random=seeded(id),pool=AFFIX_POOL.map(a=>({...a})),affixes=[];
+  function rollAffixes(seed,rarity){
+    const random=seeded(seed),pool=AFFIX_POOL.map(a=>({...a})),affixes=[];
     // One special, when rolled, consumes one of the rarity's extra-line slots.
     const specials=Object.keys(CORE_EFFECTS),hasSpecial=rarity.lines>0&&random()<.45;
     const special=hasSpecial?{effect:specials[Math.floor(random()*specials.length)],chance:R.rollInt(2,5,random)}:null;
-    for(let i=0;i<rarity.lines-Number(hasSpecial);i++){const index=Math.floor(random()*pool.length),affix=pool.splice(index,1)[0],[min,max]=['Legendary','Mythic'].includes(rarityId)?affix.high:affix.low;affixes.push({stat:affix.stat,kind:affix.kind,value:R.rollInt(min,max,random)});}
-    const group=['Fighter','Paladin'].includes(classId)?['Fighter','Paladin']:['Rogue','Ranger'].includes(classId)?['Rogue','Ranger']:magicClasses;
-    const classes=slot==='weapon'?[classId]:['helmet','armor','gloves','boots'].includes(slot)?group:Object.keys(R.CLASSES);
-    const name=slot==='weapon'?weaponNames[classId]:{helmet:'Mũ viễn chinh',armor:magic?'Áo choàng đế chế':group[0]==='Fighter'?'Giáp hộ vệ':'Áo da lữ hành',gloves:'Găng tàn tích',boots:'Giày viễn hành',ring:'Nhẫn di sản',necklace:'Dây chuyền tro tàn'}[slot];
-    return {id,name,slot,rarity:rarityId,classes,primary:Object.fromEntries(Object.entries(primary).map(([key,value])=>[key,R.round2(value*rarity.multiplier)])),affixes,special};
+    for(let i=0;i<rarity.lines-Number(hasSpecial);i++){const index=Math.floor(random()*pool.length),affix=pool.splice(index,1)[0],[min,max]=['Legendary','Mythic'].includes(rarity.id)?affix.high:affix.low;affixes.push({stat:affix.stat,kind:affix.kind,value:R.rollInt(min,max,random)});}
+    return {affixes,special};
   }
-  const catalogCache=new Map();
-  let standardCatalog=null;
-  function standardItems(){if(!standardCatalog)standardCatalog=(root.RemnantGear?.TEMPLATES||[]).flatMap((t,index)=>RARITIES.map(r=>{const rolled=createItem(t.classes[0],t.slot,r.id,index+1);return {...rolled,id:`gear-${t.id}-${r.id}`,templateId:t.id,name:t.name,classes:[...t.classes],requiredLevel:t.requiredLevel,price:t.price,primary:Object.fromEntries(Object.entries(t.primary).map(([k,v])=>[k,R.round2(v*r.multiplier)]))};}));return standardCatalog;}
-  function inventoryFor(classId){if(!catalogCache.has(classId)){const items=SLOTS.flatMap(slot=>RARITIES.map(r=>createItem(classId,slot.id,r.id)));const other=classId==='Wizard'?'Fighter':'Wizard';items.push(createItem(other,'weapon','Epic'));catalogCache.set(classId,[...items,...standardItems()]);}return catalogCache.get(classId);}
+  let standardCatalog=null,standardIds=null;
+  function standardItems(){if(!standardCatalog)standardCatalog=(root.RemnantGear?.TEMPLATES||[]).flatMap((t,index)=>RARITIES.map(r=>{
+    // Retain existing affix seeds so valid saved equipment keeps its exact stats.
+    const rolled=rollAffixes(`${t.classes[0]}-${t.slot}-${r.id}-${index+1}`,r);
+    return {...rolled,id:`gear-${t.id}-${r.id}`,templateId:t.id,name:t.name,slot:t.slot,rarity:r.id,classes:[...t.classes],requiredLevel:t.requiredLevel,price:t.price,primary:Object.fromEntries(Object.entries(t.primary).map(([k,v])=>[k,R.round2(v*r.multiplier)]))};
+  }));return standardCatalog;}
+  // ITEM is the only playable catalog; no prototype item generation or grants.
+  function inventoryFor(classId){return R.CLASSES[classId]?standardItems():[];}
+  function pruneEquipment(value){
+    if(!value||typeof value!=='object'||Array.isArray(value))return value;
+    if(!standardIds)standardIds=new Set(standardItems().map(item=>item.id));
+    const counts=Object.entries(value.gearCounts||{}),worn=Object.entries(value.equipment||{});
+    const keptCounts=counts.filter(([id])=>standardIds.has(id)),keptWorn=worn.filter(([,id])=>standardIds.has(id));
+    if(keptCounts.length===counts.length&&keptWorn.length===worn.length&&!Object.hasOwn(value,'soldEquipment'))return value;
+    const cleaned={...value,gearCounts:Object.fromEntries(keptCounts),equipment:Object.fromEntries(keptWorn)};
+    delete cleaned.soldEquipment;return cleaned;
+  }
   function compatible(item,profile,slot=item.slot){return item.slot===slot&&item.classes.includes(profile.classId);}
   function quantity(profile,id){return Math.max(0,Math.floor(Number(profile.gearCounts?.[id])||0));}
   function ownedItems(profile){return inventoryFor(profile.classId).filter(item=>quantity(profile,item.id)>0);}
@@ -55,10 +60,8 @@ function resetSkillReason(p){if(!spentPoints(p))return 'Chưa có điểm kỹ n
 function resetSkills(p){if(resetSkillReason(p))return false;p.relz-=SKILL_RESET_COST;p.ranks={};p.loadout=[null,null,null,null];return true;}
 function learnReason(p,node){if(!node)return 'Kỹ năng không thuộc class hiện tại.';if(rankOf(p,node.id)>=5)return 'Đã đạt bậc tối đa 5.';if(p.level<node.level)return `Cần cấp nhân vật ${node.level}.`;const missing=node.prereqs.filter(([id,r])=>rankOf(p,id)<r);if(missing.length)return 'Cần '+missing.map(([id,r])=>`${nodesFor(p.classId).find(n=>n.id===id).name} bậc ${r}`).join(', ')+'.';if(!skillPoints(p))return 'Không còn điểm kỹ năng.';return '';}
 function learn(p,id){const node=nodesFor(p.classId).find(n=>n.id===id);if(learnReason(p,node))return false;p.ranks[id]=rankOf(p,id)+1;if(node.activation==='active'&&!p.loadout.includes(id)){const i=p.loadout.findIndex(x=>!x);if(i>=0)p.loadout[i]=id;}return true;}
-function normalizeProgress(value){const p={...value,version:10,level:R.clampLevel(value.level),ranks:{},equipment:{},loadout:[null,null,null,null]};const desired=value.version===10?value.ranks||{}:{};
- const catalog=inventoryFor(p.classId),oldSold=Array.isArray(value.soldEquipment)?value.soldEquipment:[];p.gearCounts={};
- if(value.inventoryVersion!==1){for(const item of catalog)if(!item.templateId&&!oldSold.includes(item.id))p.gearCounts[item.id]=1;}
- else for(const item of catalog){const count=Math.max(0,Math.min(1e9,Math.floor(Number(value.gearCounts?.[item.id])||0)));if(count)p.gearCounts[item.id]=count;}
+function normalizeProgress(value){value=pruneEquipment(value);const p={...value,version:10,level:R.clampLevel(value.level),ranks:{},equipment:{},loadout:[null,null,null,null]};const desired=value.version===10?value.ranks||{}:{};
+ p.gearCounts={};for(const item of inventoryFor(p.classId)){const count=Math.max(0,Math.min(1e9,Math.floor(Number(value.gearCounts?.[item.id])||0)));if(count)p.gearCounts[item.id]=count;}
  p.inventoryVersion=1;
  p.xp=Math.max(0,Math.floor(Number(value.xp)||0));while(p.level<R.MAX_LEVEL&&p.xp>=R.xpRequired(p.level)){p.xp-=R.xpRequired(p.level);p.level++;}if(p.level===R.MAX_LEVEL)p.xp=0;
  if(value.version!==10&&(Object.keys(value.ranks||{}).length||(value.loadout||[]).some(Boolean)))p.refundedSkills=true;
@@ -83,5 +86,5 @@ const affixText=a=>`+${a.value}% ${labels[a.stat]}`;
 function specialText(s){const e=CORE_EFFECTS[s.effect];return `${s.chance}% ${e.trigger==='receivedHit'?'khi bị đánh trúng':'khi đánh trúng'}: ${e.description}${E.details(e)?' '+E.details(e)+'.':''}${e.turns?` Hiệu lực ${e.turns} lượt.`:''}`;}
 function coreStatus(id,source,options={}){return R.createTimedEffect(source,{...CORE_EFFECTS[id],...options,type:id});}
 function effectDetails(type,effect,unit){const e={...effect,type};if(type==='shield')e.amount=unit.shield||0;if(type==='iceArmor')e.reflectAmount=e.scale*R.effectiveStat(unit,'innerPower');return E.info(e);}
-root.RemnantProgression={RARITIES,SLOTS,RATE_KEYS,labels,AFFIX_POOL,CORE_EFFECTS,createItem,standardItems,inventoryFor,quantity,ownedItems,equipReason,compatible,inventoryInSlot,equippedItems,nodesFor,rankOf,spentPoints,skillPoints,SKILL_RESET_COST,resetSkillReason,resetSkills,learnReason,learn,normalizeProgress,sumStats,characterStats,abilityFor,learnedSkills,passiveFlags,passiveDescription,formatStat,affixText,specialText,coreStatus,effectDetails};
+root.RemnantProgression={RARITIES,SLOTS,RATE_KEYS,labels,AFFIX_POOL,CORE_EFFECTS,standardItems,pruneEquipment,inventoryFor,quantity,ownedItems,equipReason,compatible,inventoryInSlot,equippedItems,nodesFor,rankOf,spentPoints,skillPoints,SKILL_RESET_COST,resetSkillReason,resetSkills,learnReason,learn,normalizeProgress,sumStats,characterStats,abilityFor,learnedSkills,passiveFlags,passiveDescription,formatStat,affixText,specialText,coreStatus,effectDetails};
 })(globalThis);
