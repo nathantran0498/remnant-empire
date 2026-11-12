@@ -2,12 +2,12 @@
 'use strict';
 const R=root.RemnantRules,E=root.RemnantEffects;
   const RARITIES=[
-    {id:'Common',color:'#ffffff',multiplier:1,lines:0},
-    {id:'Uncommon',color:'#6ed88a',multiplier:1.10,lines:0},
-    {id:'Rare',color:'#65aaff',multiplier:1.21,lines:1},
-    {id:'Epic',color:'#c493ff',multiplier:1.42,lines:2},
-    {id:'Legendary',color:'#ffad53',multiplier:1.66,lines:3},
-    {id:'Mythic',color:'#ff7575',multiplier:1.93,lines:4}
+    {id:'Common',color:'#ffffff',multiplier:1,basicLines:0,specialLines:0,lines:0},
+    {id:'Uncommon',color:'#6ed88a',multiplier:1.10,basicLines:1,specialLines:0,lines:1},
+    {id:'Rare',color:'#65aaff',multiplier:1.21,basicLines:2,specialLines:0,lines:2},
+    {id:'Epic',color:'#c493ff',multiplier:1.42,basicLines:2,specialLines:1,lines:3},
+    {id:'Legendary',color:'#ffad53',multiplier:1.66,basicLines:3,specialLines:1,lines:4},
+    {id:'Mythic',color:'#ff7575',multiplier:1.93,basicLines:4,specialLines:1,lines:5}
   ];
   const SLOTS=[['weapon','Vũ khí','⚔'],['helmet','Mũ','♜'],['armor','Áo giáp','◈'],['gloves','Găng tay','✋'],['boots','Giày','♟'],['ring','Nhẫn','◉'],['necklace','Dây chuyền','◇']].map(([id,name,icon])=>({id,name,icon}));
   const RATE_KEYS=new Set(['critChance','critDamage','damageReduction','omniVamp']);
@@ -22,15 +22,15 @@ for(const id of ['freeze','poison','bleed','burn','armorBreak','resistBreak','re
   function seeded(seed){let n=2166136261;for(const char of seed)n=Math.imul(n^char.charCodeAt(0),16777619);return ()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;};}
   function rollAffixes(seed,rarity){
     const random=seeded(seed),pool=AFFIX_POOL.map(a=>({...a})),affixes=[];
-    // One special, when rolled, consumes one of the rarity's extra-line slots.
-    const specials=Object.keys(CORE_EFFECTS),hasSpecial=rarity.lines>0&&random()<.45;
+    // Basic affixes and the guaranteed Epic+ special have separate budgets.
+    const specials=Object.keys(CORE_EFFECTS),hasSpecial=rarity.specialLines===1;
     const special=hasSpecial?{effect:specials[Math.floor(random()*specials.length)],chance:R.rollInt(2,5,random)}:null;
-    for(let i=0;i<rarity.lines-Number(hasSpecial);i++){const index=Math.floor(random()*pool.length),affix=pool.splice(index,1)[0],[min,max]=['Legendary','Mythic'].includes(rarity.id)?affix.high:affix.low;affixes.push({stat:affix.stat,kind:affix.kind,value:R.rollInt(min,max,random)});}
+    for(let i=0;i<rarity.basicLines;i++){const index=Math.floor(random()*pool.length),affix=pool.splice(index,1)[0],[min,max]=['Legendary','Mythic'].includes(rarity.id)?affix.high:affix.low;affixes.push({stat:affix.stat,kind:affix.kind,value:R.rollInt(min,max,random)});}
     return {affixes,special};
   }
   let standardCatalog=null,standardIds=null;
   function standardItems(){if(!standardCatalog)standardCatalog=(root.RemnantGear?.TEMPLATES||[]).flatMap((t,index)=>RARITIES.map(r=>{
-    // Retain existing affix seeds so valid saved equipment keeps its exact stats.
+    // Fixed seeds keep affixes stable between menus; budgets follow rarity.
     const rolled=rollAffixes(`${t.classes[0]}-${t.slot}-${r.id}-${index+1}`,r);
     return {...rolled,id:`gear-${t.id}-${r.id}`,templateId:t.id,name:t.name,slot:t.slot,rarity:r.id,classes:[...t.classes],requiredLevel:t.requiredLevel,price:t.price,primary:Object.fromEntries(Object.entries(t.primary).map(([k,v])=>[k,R.round2(v*r.multiplier)]))};
   }));return standardCatalog;}

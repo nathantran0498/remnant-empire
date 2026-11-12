@@ -1,12 +1,12 @@
 # Remnant of the Empire
 
-Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.18.18.
+Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.19.0.
 
 ## Chơi
 
 Mở `dist/Remnant-of-the-Empire.html` bằng trình duyệt để chơi offline; không cần cài đặt. Hoặc phục vụ thư mục `dist` bằng máy chủ tĩnh. Bản hosted dùng cùng mã nguồn.
 
-Nhập tên, chọn Fighter / Paladin / Rogue / Ranger / Warlock / Wizard. Hành trình thường bắt đầu cấp 1. Nút **Server thử nghiệm** mở hộp mật khẩu theo giao diện game; sau khi mở khóa có thể chọn cả sáu class cấp 30. Mỗi class thử nghiệm có 999,999,999 Relz ban đầu, toàn bộ trang bị tương thích ở mọi cấp/độ hiếm, 30 điểm kỹ năng để tự xây build, và save riêng giữ trang bị/kỹ năng khi đổi class. Nút Đổi class/Chế độ thường nằm trên thanh thử nghiệm. Tải lại trang cần nhập lại mật khẩu. Đây là chế độ thử cục bộ của bản game tĩnh, không phải máy chủ xác thực; mật khẩu chỉ là cổng giao diện phía trình duyệt. Game mở trang Nhân vật trước khi vào chiến trường. Bảng tạo nhân vật có chín chỉ số theo lưới 3×3; Tốc độ cố định theo class, Chính xác và Né tránh tăng nhẹ theo cấp.
+Nhập tên, chọn Fighter / Paladin / Rogue / Ranger / Warlock / Wizard. Hành trình thường bắt đầu cấp 1. Nút **Server thử nghiệm** mở hộp mật khẩu theo giao diện game; sau khi mở khóa có thể chọn cả sáu class cấp 30. Mỗi class thử nghiệm có 999,999,999 Relz ban đầu, toàn bộ trang bị tương thích ở mọi cấp/độ hiếm, 30 điểm kỹ năng để tự xây build, và save riêng giữ trang bị/kỹ năng khi đổi class. Nút Đổi class/Chế độ thường nằm trên thanh thử nghiệm. Tải lại trang cần nhập lại mật khẩu. Đây là chế độ thử cục bộ của bản game tĩnh, không phải máy chủ xác thực; mật khẩu chỉ là cổng giao diện phía trình duyệt. Nhân vật mới xem opening rồi xuất hiện tại Solgaard52.0/20.3; có thể mở Nhân vật/Kỹ năng trước khi chiến đấu. Bảng tạo nhân vật có chín chỉ số theo lưới 3×3; Tốc độ cố định theo class, Chính xác và Né tránh tăng nhẹ theo cấp.
 
 Nhân vật mới cấp 1 có **1 điểm kỹ năng**, chưa học sẵn kỹ năng nào. Vào **Kỹ năng**, chọn một trong hai kỹ năng cấp 1 và bấm +. Mỗi cấp thêm một điểm; mỗi bậc tốn một điểm, tối đa bậc 5. Bị động trong cây chỉ có tác dụng sau khi học; không còn nội tại class có sẵn. Có 11 nút mỗi class, trải qua bảy mốc cấp 1–30. Cấp lẻ nối dọc theo hai cột cố định; cấp 10/20/30 đứng giữa, không yêu cầu prerequisite. Bốn ô chủ động mang theo trận được gắn riêng; đánh thường và di chuyển luôn sẵn có. Bốn ô vật phẩm gắn thủ công trong Túi đồ, dùng số lượng sở hữu thật.
 
@@ -62,7 +62,7 @@ Bấm **THÁM HIỂM** để mở menu vùng đất ở giữa màn hình, với
 - Chuột trái: đi tới điểm trống, tự vòng vật cản. Bấm NPC/tài nguyên/nhóm địch để tự tới gần và tương tác. Không giới hạn mét theo lượt ngoài khám phá.
 - Rê sát viền: kéo camera từ từ. **Về nhân vật** đưa camera về chỗ đang đứng.
 - **M / Bản đồ**: bản đồ nhỏ; NPC là chấm vàng, hover hiện tên, bấm để tìm đường tới NPC. Chấm đỏ là nhóm địch, hình thoi xanh là bạn.
-- Solgaard có tường thành/cổng ở Bắc–Đông–Nam–Tây, bốn tháp góc, nhà gạch đổ nát; ba NPC: Thầy thuốc Harrington, Thợ rèn Arch, Tu sĩ Von Schwarzer. Harrington bán thuốc; Arch mở Mua/Bán trang bị, Cường hóa/Khảm nạm hiện khóa; Von Schwarzer giao nhiệm vụ phụ tuyến.
+- Solgaard có tường thành/cổng ở Bắc–Đông–Nam–Tây, bốn tháp góc, nhà gạch đổ nát; năm NPC: Tướng Quân Cedric, Anderson, Thầy thuốc Harrington, Thợ rèn Arch, Tu sĩ Von Schwarzer. Harrington bán thuốc; Arch mở Mua/Bán trang bị, Cường hóa/Khảm nạm hiện khóa; Von Schwarzer giao nhiệm vụ phụ tuyến.
 - Irrowa có6–10 nhóm quái Lv1–5, 8–16 que gỗ,4–8 mỏ đá,3–7 mỏ đồng mỗi lượt thám hiểm. Nhặt/khai thác mỗi điểm nhận1–3 đơn vị, lưu ngay vào Túi đồ. Mỗi điểm thu thập một lần.
 - Bấm nhóm địch, xem danh sách tên/level/Máu/Giáp/Kháng phép/tầm, chọn Chiến đấu hoặc Quay lại. Combat chuyển sang đấu trường riêng và dùng đúng đối thủ đã xem.
 - Thắng nhận XP và Relz một lần, nhóm biến mất khỏi bản đồ. **Trở lại thám hiểm** quay về vị trí vừa rời; thua có thể thử lại hoặc về bản đồ. Không đổi khu khi trận chưa kết thúc.
@@ -179,3 +179,5 @@ V0.18.16: Dây chuyền mã não yêu cầu Lv30; giá Common 465 Relz theo côn
 V0.18.17: đồng bộ màu tên nhóm đối thủ trên bản đồ thám hiểm với màu tên đối thủ trong arena (#fff2dc).
 
 V0.18.18: bỏ trần hồi20% Máu tối đa/lần cho ba kỹ năng hút sinh lực của Warlock; giữ tỷ lệ hồi theo sát thương thực gây ra, đồng bộ description và cơ chế chiến đấu.
+
+V0.19.0: nhân vật thường mới đăng ký xem opening Tebacia gồm5 đoạn trong khung map tối, bấm để chuyển; lưu đoạn đang đọc khi tải lại. Kết thúc xuất hiện tại Solgaard52.0/20.3. Save cũ không tự phát lại hoặc đổi vị trí; hồ sơ thử nghiệm bỏ qua opening. Thêm Tướng Quân Cedric55.6/20.1 và Anderson6.1/16.8 cùng chuỗi chính tuyến [Nghĩa vụ người lính](docs/MAIN_QUEST_1.md). Trang bị đổi số dòng cơ bản/đặc biệt thành0/0,1/0,2/0,2/1,3/1,4/1 theo thứ tự Common→Mythic; Epic+ luôn có1 hiệu ứng đặc biệt.

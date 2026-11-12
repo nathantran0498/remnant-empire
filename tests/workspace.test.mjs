@@ -17,7 +17,7 @@ test('selecting a slot filters the bag, equipment bubble equips live, equipped i
   const {dom,$,window,progression:P}=setup({demoGear:true,battle:false});try{
     const saved=()=>JSON.parse(window.localStorage.getItem('remnant-character-v4'));
     const base=$('[data-stat="strength"]').textContent;
-    $('[data-equipment-slot="weapon"]').click();const id='gear-weapon-fighter-1-Rare';$(`[data-item="${id}"]`).click();assert.equal($('#equipment-bubble').hidden,false);assert.match($('#equipment-bubble').textContent,/Rare/);assert.match($('#equipment-bubble').textContent,/CHỈ SỐ THÊM · 1 DÒNG/);
+    $('[data-equipment-slot="weapon"]').click();const id='gear-weapon-fighter-1-Rare';$(`[data-item="${id}"]`).click();assert.equal($('#equipment-bubble').hidden,false);assert.match($('#equipment-bubble').textContent,/Rare/);assert.match($('#equipment-bubble').textContent,/CHỈ SỐ THÊM · 2 DÒNG/);
     $(`[data-toggle-equipment="${id}"]`).click();
     assert.equal(saved().equipment.weapon,id);assert.equal($('#equipment-list').firstElementChild.dataset.item,id);assert.ok($(`[data-item="${id}"] .item-avatar .equipped-dot`));
     assert.equal($('[data-stat="strength"]').textContent,P.formatStat('strength',P.characterStats(saved()).strength));assert.notEqual($('[data-stat="strength"]').textContent,base);

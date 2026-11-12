@@ -1,6 +1,6 @@
-# Danh mục trang bị · v0.18.16
+# Danh mục trang bị · v0.19.0
 
-Nguồn thiết kế: `ITEM.docx` do người dùng đính kèm, dùng làm dữ liệu trang bị. Gồm75 mẫu Common, với các mốc cấp riêng cho từng nhóm; giữ đúng chỉ số file. Sáu độ hiếm dùng hệ số và số dòng phụ đã thống nhất; Arch chỉ bán Common.
+Nguồn thiết kế: `ITEM.docx` do người dùng đính kèm, dùng làm dữ liệu trang bị. Gồm75 mẫu Common, với các mốc cấp riêng cho từng nhóm; giữ đúng chỉ số file. Sáu độ hiếm giữ hệ số gốc; số dòng cơ bản/đặc biệt từ v0.19.0 là Common0/0, Uncommon1/0, Rare2/0, Epic2/1, Legendary3/1, Mythic4/1; Arch chỉ bán Common.
 
 - Theo xác nhận: mục cuối Nhẫn sửa thành **Nhẫn bảo thạch**, loại Nhẫn, Lv25, +2 Năng lượng.
 - **Dây chuyền mã não Lv30** theo yêu cầu cập nhật; +10 Nội lực / +2 Nội năng.

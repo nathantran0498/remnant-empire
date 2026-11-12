@@ -8,11 +8,11 @@ const make=(classId='Fighter',level=1)=>P.normalizeProgress({name:'Astra',classI
 const plain=value=>JSON.parse(JSON.stringify(value));
 
 test('all six rarity multipliers scale original primary stats and keep the exact combined affix counts',()=>{
-  const multipliers=[1,1.1,1.21,1.42,1.66,1.93],counts=[0,0,1,2,3,4];
+  const multipliers=[1,1.1,1.21,1.42,1.66,1.93],counts=[0,1,2,3,4,5];
   const catalog=P.standardItems();
   for(const item of catalog){
     const index=P.RARITIES.findIndex(r=>r.id===item.rarity),rarity=P.RARITIES[index],common=catalog.find(i=>i.templateId===item.templateId&&i.rarity==='Common');
-    assert.equal(rarity.multiplier,multipliers[index]);assert.equal(item.affixes.length+Number(!!item.special),counts[index]);
+    assert.equal(rarity.multiplier,multipliers[index]);assert.equal(item.affixes.length+Number(!!item.special),counts[index]);assert.equal(item.affixes.length,[0,1,2,2,3,4][index]);assert.equal(Number(!!item.special),Number(index>=3));
     for(const [key,value] of Object.entries(common.primary))assert.equal(item.primary[key],R.round2(value*multipliers[index]));
     assert.equal(new Set(item.affixes.map(a=>a.stat)).size,item.affixes.length);
     for(const affix of item.affixes){const rule=P.AFFIX_POOL.find(r=>r.stat===affix.stat),[min,max]=index>=4?rule.high:rule.low;assert.equal(affix.kind,rule.kind);assert.ok(affix.value>=min&&affix.value<=max);}

@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs';
 import {runInContext} from 'node:vm';
 import {JSDOM} from 'jsdom';
 import assert from 'node:assert/strict';
-export function setup({classId='Fighter',level=1,name='Astra',create=true,saved=null,battle=true,learned=[],standalone=false,demoGear=false,testSaved=null}={}){
+export function setup({classId='Fighter',level=1,name='Astra',create=true,saved=null,battle=true,learned=[],standalone=false,demoGear=false,testSaved=null,playOpening=false}={}){
   const html=readFileSync(new URL(`../dist/${standalone?'Remnant-of-the-Empire.html':'index.html'}`,import.meta.url),'utf8');
   const dom=new JSDOM(html,{runScripts:'outside-only',url:'https://game.example/'}),{window}=dom;
   Object.defineProperty(window,'visualViewport',{value:new window.EventTarget(),configurable:true});
@@ -24,10 +24,12 @@ export function setup({classId='Fighter',level=1,name='Astra',create=true,saved=
     window.localStorage.setItem('remnant-character-v4',JSON.stringify({version:10,name,classId,level,xp:0,ranks:{},inventoryVersion:1,equipment:{},gearCounts:Object.fromEntries(catalog.filter(i=>templates.has(i.templateId)).map(i=>[i.id,1]))}));
   }
 
+  function finishOpening(){if(playOpening||$('#opening-scene')?.hidden!==false)return;for(let i=0;i<5&&!$('#opening-scene').hidden;i++)$('#opening-next').click();window.RemnantGame.navigate('character');}
+  $('#continue-character').addEventListener('click',finishOpening);$('#replace-saved-game').addEventListener('click',finishOpening);
   function submit(id=classId,lv=level,characterName=name){
     // High-level combat fixtures load a saved character; normal creation is always Lv1.
     if(lv>1){window.localStorage.setItem('remnant-character-v4',JSON.stringify({version:10,name:characterName,classId:id,level:lv,xp:0,ranks:{},inventoryVersion:1,gearCounts:{},loadout:[null,null,null,null]}));$('#continue-character').click();return;}
-    $(`[data-class="${id}"]`).click();$('#character-name').value=characterName;$('#character-form').dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));
+    $(`[data-class="${id}"]`).click();$('#character-name').value=characterName;$('#character-form').dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));finishOpening();
   }
   function learnNode(id,rank=1){
     $('[data-view="skills"]').click();
@@ -42,6 +44,6 @@ export function setup({classId='Fighter',level=1,name='Astra',create=true,saved=
   const pointOf=id=>{const node=$(`[data-unit="${id}"]`);return {x:(parseFloat(node.style.left)-150)/30,y:(parseFloat(node.style.top)-5)/30};};
   const ready=()=>{if($('#battle-view').hidden)dom.window.RemnantGame.navigate('battle');return until(()=>!$('#end-turn').disabled||!$('#result').hidden);};
   async function act(id,target){await ready();const skill=$(`[data-id="${id}"]`);assert.ok(skill,`Missing skill ${id}`);assert.equal(skill.disabled,false,`${id} unavailable: ${skill.dataset.tooltipNote||skill.dataset.tooltip}`);skill.click();if(typeof target==='string'){const unit=$(`[data-unit="${target}"]`);unit.click();if($('#action-popover').hidden)unit.click();}else if(target){clickMap(target.x,target.y);if($('#action-popover').hidden)clickMap(target.x,target.y);}assert.equal($('#confirm').hidden,false);assert.equal($('#confirm').disabled,false,$('#popover-detail').textContent);$('#confirm').click();await until(()=>!$('#end-turn').disabled||!$('#result').hidden);}
-  return {dom,window,$,clickMap,pointOf,submit,act,ready,learnNode,assign,rules:window.RemnantRules,progression:window.RemnantProgression};
+  return {dom,window,$,finishOpening,clickMap,pointOf,submit,act,ready,learnNode,assign,rules:window.RemnantRules,progression:window.RemnantProgression};
 }
 export async function until(predicate){for(let index=0;index<500;index++){if(predicate())return;await new Promise(resolve=>setTimeout(resolve,5));}assert.fail('Interface did not finish the requested action.');}

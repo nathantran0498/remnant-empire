@@ -19,8 +19,8 @@ test('every sidebar menu offers return to the same ongoing arena without resetti
  h.$('[data-view="character"]').click();h.$('#workspace-change-character').click();assert.equal(h.$('#close-creator').textContent,'Quay lại trận chiến');h.$('#close-creator').click();assert.equal(h.$('#battle-view').hidden,false);assert.equal(snapshot(),before);
  }finally{h.dom.window.close();}
 });
-test('return control is hidden before combat and works in the offline build',async()=>{
- const h=setup({battle:false,standalone:true});try{assert.equal(h.$('#battle-return-bar').hidden,true);h.window.RemnantGame.navigate('battle');await h.ready();h.$('[data-view="quests"]').click();assert.equal(h.$('#battle-return-bar').hidden,false);h.$('#resume-battle').click();assert.equal(h.$('#battle-view').hidden,false);assert.equal(h.$('#battle-return-bar').hidden,true);}finally{h.dom.window.close();}
+test('return control resumes Solgaard after the opening and works for combat in the offline build',async()=>{
+ const h=setup({battle:false,standalone:true});try{assert.equal(h.$('#battle-return-bar').hidden,false);assert.match(h.$('#resume-battle').textContent,/thám hiểm/);h.window.RemnantGame.navigate('battle');await h.ready();h.$('[data-view="quests"]').click();assert.equal(h.$('#battle-return-bar').hidden,false);h.$('#resume-battle').click();assert.equal(h.$('#battle-view').hidden,false);assert.equal(h.$('#battle-return-bar').hidden,true);}finally{h.dom.window.close();}
 });
 
 test('every sidebar menu resumes the current exploration zone without reopening locations or changing visit progress',()=>{

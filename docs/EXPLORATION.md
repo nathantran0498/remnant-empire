@@ -1,12 +1,12 @@
-# Thế giới khám phá · v0.13.0
+# Thế giới khám phá · v0.19.0
 
-Luồng người chơi: Tạo/Tiếp tục → Nhân vật → THÁM HIỂM → chọn vùng SOLGAARD rồi địa điểm trong modal giữa màn hình → đi tự do → NPC/tài nguyên/nhóm địch → xem trước → đấu trường riêng → thưởng XP và trở về bản đồ.
+Luồng người chơi mới: Tạo → opening5 đoạn → Solgaard52.0/20.3 → NPC/THÁM HIỂM. Tiếp tục save cũ → Nhân vật → THÁM HIỂM → chọn vùng SOLGAARD rồi địa điểm trong modal giữa màn hình → đi tự do → NPC/tài nguyên/nhóm địch → xem trước → đấu trường riêng → thưởng XP và trở về bản đồ.
 
 ## Bản đồ
 
 Mỗi khu72×40m, diện tích2880m² so với đấu trường240m²: lớn12 lần. Bản đồ lớn được vẽ Canvas theo viewport, không kéo giãn đấu trường cũ. Camera tự giới hạn trong bản đồ, kéo ở bốn cạnh khi hover; nút Về nhân vật để định tâm. Tìm đường A* lưới0.5m, không cắt góc hoặc đi xuyên thân cây, nhà/tường/tháp; có kiểm tra từng đoạn để tránh lướt qua vật cản giữa hai ô. Va chạm tra theo ô không gian để giữ tìm đường nhanh.
 
-**Solgaard:** tường thành chia bốn cổng chính ở giữa các cạnh; bốn tháp ở góc hình chữ nhật;12 cụm nhà gạch hỏng và đường giao giữa thành. Ba NPC nằm ở khu có thể đến được, đánh dấu vàng trên minimap. Bấm NPC tự đến gần và mở dialogue; Harrington mở menu mua/bán/thoát; hai NPC khác hiện “Nội dung hiện đang khóa.” Không có quái trong thành.
+**Solgaard:** tường thành chia bốn cổng chính ở giữa các cạnh; bốn tháp ở góc hình chữ nhật;12 cụm nhà gạch hỏng và đường giao giữa thành. Năm NPC nằm ở khu có thể đến được. Cedric55.6/20.1 và Anderson6.1/16.8 phục vụ chuỗi Nghĩa vụ người lính; Harrington bán thuốc, Arch mua/bán trang bị và nhận bàn giao chặng cuối; Von Schwarzer có nhiệm vụ phụ tuyến. Dấu nhiệm vụ thay chấm NPC trên map/minimap theo trạng thái. Không có quái trong thành.
 
 **Irrowa:** rừng, đường đất, dòng nước nông mang tính trang trí; cây có va chạm thân.6–10 nhóm quái có1–3 thành viên, cấp1–5. Sói/cướp/cung thủ/pháp sư có bộ chỉ số theo cấp riêng, không tăng theo cấp người chơi. Mỗi nhóm hiển thị thành viên và thông số trước khi vào trận. Bản đồ có8–16 điểm gỗ,4–8 mỏ đá,3–7 mỏ đồng. Đá xám nhạt; đồng có nền xám và vân nâu. Mỗi điểm cho1–3 tài nguyên và chỉ nhận một lần.
 

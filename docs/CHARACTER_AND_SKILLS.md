@@ -12,16 +12,16 @@ Save trước v10 được hoàn điểm vì cây mới thay đổi toàn bộ. 
 
 Bảy slot theo phiên bản hiện tại; lọc class và slot, bubble thông tin + Trang bị/Tháo. Món đang mặc đứng đầu, chấm tròn xanh góc phải icon. Số cuối cập nhật trực tiếp khi thay.
 
-| Độ hiếm | Hệ số chính | Tổng dòng phụ, kể cả đặc biệt |
-|---|---:|---:|
-| Common, trắng |1.00|0|
-| Uncommon, xanh lá |1.10|0|
-| Rare, xanh dương |1.21|1|
-| Epic, tím |1.42|2|
-| Legendary, cam |1.66|3|
-| Mythic, đỏ |1.93|4|
+| Độ hiếm | Hệ số chính | Dòng chỉ số cơ bản | Dòng hiệu ứng đặc biệt |
+|---|---:|---:|---:|
+| Common, trắng |1.00|0|0|
+| Uncommon, xanh lá |1.10|1|0|
+| Rare, xanh dương |1.21|2|0|
+| Epic, tím |1.42|2|1|
+| Legendary, cam |1.66|3|1|
+| Mythic, đỏ |1.93|4|1|
 
-Tối đa một dòng đặc biệt/món, tính chung số dòng phụ. Dòng phụ của các biến thể ITEM được sinh cố định, không reroll khi mở menu. Các % tăng cùng chỉ số cộng tuyến tính (10%+5%=15%), các điểm % crit/DR/hút máu cộng trực tiếp. Chỉ số gốc cộng chỉ số chính của đồ và bị động đã học, rồi áp dụng tổng %; bảng chỉ hiện kết quả cuối.
+Epic trở lên luôn có đúng một dòng đặc biệt, bên cạnh số dòng cơ bản. Common/Uncommon/Rare không có dòng đặc biệt. Dòng cơ bản Uncommon dùng cùng khoảng chỉ số với Rare/Epic. Dòng phụ được sinh cố định theo từng món, không reroll khi mở menu; các món đang sở hữu áp dụng ngân sách dòng mới. Các % tăng cùng chỉ số cộng tuyến tính (10%+5%=15%), các điểm % crit/DR/hút máu cộng trực tiếp. Chỉ số gốc cộng chỉ số chính của đồ và bị động đã học, rồi áp dụng tổng %; bảng chỉ hiện kết quả cuối.
 
 Rare/Epic: % chỉ số thông thường5–15, critChance5–15, critDamage10–20. Legendary/Mythic: % thường10–20, critChance10–20, critDamage15–30. Nhanh nhẹn10–20%; hút máu toàn phần2–5%. Dòng đặc biệt2–5% kích hoạt, dùng registry effects.js giống kỹ năng.
 
