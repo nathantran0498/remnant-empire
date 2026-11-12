@@ -1,4 +1,4 @@
-# Quái và miniboss · v0.20.0
+# Quái và miniboss · v0.20.1
 
 Giữ nguyên chỉ số nhân vật, bậc kỹ năng, mốc XP và trang bị Common từ ITEM. Quái thường đơn lẻ là mức cơ bản; nhóm đông và miniboss tạo độ khó. Rừng vẫn sinh quái cố định Lv1–5, không tự tăng theo cấp người chơi. Đấu trường mẫu dùng cùng đường tăng trưởng vai trò ở cấp thực của người chơi, tới30, thay cho bảng Chính xác quá cao trước đây.
 
@@ -28,6 +28,6 @@ Thua/rời trận không có thưởng; nhóm đã thắng bị xóa trên map, 
 
 ## Kiểm tra cân bằng
 
-Chạy `node scripts/simulate-enemy-balance.mjs` để kiểm tra lại. Đối chiếu6 class ở Lv1/5/15/30 với Common đúng cấp và build kỹ năng tự phân bổ và tối đa4 chiêu chủ động; mô phỏng100 seed mỗi cặp, không thuốc, không di chuyển/địa hình/bẫy, đứng áp sát. Đây là phép đo tham khảo giới hạn, không phải tỷ lệ thắng trong game thực. Đối thủ thường đơn lẻ hầu hết được cả6 class vượt qua; boss Lv5 có kết quả Fighter100%, Paladin100%, Rogue72%, Ranger52%, Warlock85%, Wizard40%. Chênh lệch phù hợp vai trò đấu sĩ/đỡ đòn so với class cần khoảng cách, khống chế, bẫy và thuốc. Các cuộc đánh nhóm cần kiểm tra thêm qua trải nghiệm thực tế.
+Chạy `node scripts/simulate-enemy-balance.mjs` để kiểm tra lại. Đối chiếu6 class ở Lv1/5/15/30 với Common đúng cấp và build kỹ năng tự phân bổ và tối đa4 chiêu chủ động; mô phỏng100 seed mỗi cặp, thứ tự lượt rollD20 + Nhanh nhẹn một lần đầu trận, không thuốc, không di chuyển/địa hình/bẫy, đứng áp sát. Đây là phép đo tham khảo giới hạn, không phải tỷ lệ thắng trong game thực. Đối thủ thường đơn lẻ hầu hết được cả6 class vượt qua; boss Lv5 có kết quả Fighter100%, Paladin100%, Rogue81%, Ranger52%, Warlock88%, Wizard45%. Chênh lệch phù hợp vai trò đấu sĩ/đỡ đòn so với class cần khoảng cách, khống chế, bẫy và thuốc. Các cuộc đánh nhóm cần kiểm tra thêm qua trải nghiệm thực tế.
 
 Kiểm thử tự động kiểm tra đường tăng trưởng, hit chance, burst không one-shot, tầm skill, mana/CD, phân bố spawn1000 seed, đường tới boss, trọng số loot và pool item, rank miễn kết liễu, trận thắng/thua thật, lưu thưởng và chặn nhận trùng. GitHub-only; không triển khai Sites.
