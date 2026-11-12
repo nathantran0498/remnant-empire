@@ -1,6 +1,6 @@
 # Remnant of the Empire
 
-Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.20.1.
+Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.20.2.
 
 ## Chơi
 
@@ -187,3 +187,6 @@ V0.19.1: Hút máu toàn phần cộng tổng Máu thực bị trừ của đòn
 V0.20.0: cân lại toàn bộ quái rừng và đấu trường mẫu theo vai trò, cấp1–30 và số lượng trong nhóm; giảm Chính xác quá cao, chuẩn hóa tầm cận chiến1m, cung4.5–5m, phép4–4.5m. Irrawa vẫn chỉ sinh quáiLv1–5, không tăng theo cấp người chơi. Thêm Vargan — Nanh Vương Irrowa, minibossLv5, có25% xuất hiện mỗi lượt sinh rừng. Thắng nhận54XP (2.25× quáiLv5),1 trang bịLv1–5 từ mọi class: Uncommon75%, Rare20%, Epic5%; không thưởng thêm khi tải lại hoặc đánh lại nhóm đã thắng. [Chi tiết cân bằng quái và loot](docs/ENEMY_BALANCE.md). Chỉ cập nhật GitHub.
 
 V0.20.1: bắt đầu mỗi trận, tất cả đơn vị rollD20 rồi cộng Nhanh nhẹn thực tế (làm tròn xuống như bảng chỉ số). Tổng giảm dần quyết định thứ tự; hòa tổng ưu tiên Nhanh nhẹn, vẫn hòa giữ thứ tự ổn định. Kết quả chỉ roll một lần/trận, không đổi khi sang vòng hoặc mở menu; chơi lại/trận mới roll lại. Thanh lượt hiển thị tổng và hover phép roll. Khối hiệu ứng nhân vật chính sát dưới Kết thúc lượt, bỏ khoảng giãn tự động. Chỉ cập nhật GitHub.
+
+
+V0.20.2: nhận vũ khí từ Arch kết thúc tuyến Nghĩa vụ người lính. Bỏ thẻ khỏi danh sách đang làm, thông báo hoàn thành tuyến và không hướng dẫn quay lại nhận/trả nhiệm vụ đã xong. Save đã nhận thưởng áp dụng ngay, không cấp lại thưởng. Chỉ cập nhật GitHub.
