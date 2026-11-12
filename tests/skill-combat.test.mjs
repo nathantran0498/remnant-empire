@@ -19,7 +19,7 @@ test('execute uses hero maxHP threshold, only after HP damage and excludes Boss/
 });
 test('Paladin Thần Phạt produces separate physical and magic events and applies no unlearned on-hit bonus',()=>{const {C,a,b,ctx,events,skill}=harness('Paladin');C.attack(a,b,skill('paladin-verdict'),ctx);const damage=events.filter(e=>e.amount&&e.target===b);assert.deepEqual(damage.map(e=>e.type),['physical','magic']);});
 test('arcane mastery updates final spell damage and charges only learned active spells',()=>{const {C,R,a,ctx,skill}=harness('Wizard');const fire=skill('wizard-fire'),before=R.damageRange(fire,a).min.magic;C.resolveCast(a,skill('wizard-mastery'),[],ctx);assert.ok(R.damageRange(fire,a).min.magic>before);assert.equal(C.skillCost(a,fire),4);assert.equal(C.skillCost(a,a.basic),0);assert.equal(C.skillCost(a,{id:'potion',cost:2}),2);});
-test('drain heals once per cast with cap; trueOnHit and divine blessing use their explicit flat/scaled exceptions',()=>{const {C,a,b,ctx,skill,events}=harness('Warlock');a.hp=1;C.resolveCast(a,skill('warlock-drain',5),[b],ctx);assert.ok(a.hp>1);assert.ok(a.hp<=1+Math.floor(a.maxhp*.2));a.passives.trueOnHit=.02;C.applyEffect(a,a,{type:'divineBlessing',turns:3,amount:16},ctx);events.length=0;C.attack(a,b,a.basic,ctx);assert.deepEqual(events.filter(e=>e.amount&&e.target===b).map(e=>e.type),['magic','true','magic']);});
+test('drain heals once per cast; trueOnHit and divine blessing use their explicit flat/scaled exceptions',()=>{const {C,a,b,ctx,skill,events}=harness('Warlock');a.hp=1;C.resolveCast(a,skill('warlock-drain',5),[b],ctx);assert.ok(a.hp>1);assert.equal(events.filter(e=>e.event==='heal'&&e.kind==='drain').length,1);a.passives.trueOnHit=.02;C.applyEffect(a,a,{type:'divineBlessing',turns:3,amount:16},ctx);events.length=0;C.attack(a,b,a.basic,ctx);assert.deepEqual(events.filter(e=>e.amount&&e.target===b).map(e=>e.type),['magic','true','magic']);});
 test('equipment procs share definitions, heal actual HP damage, restore missing energy and reflect without chains',()=>{
  for(const effect of ['freeze','poison','bleed','burn','armorBreak','resistBreak','silence','disease']){const {C,E,a,b,ctx}=harness();a.equipmentItems=[{special:{effect,chance:100}}];C.attack(a,b,a.basic,ctx);assert.ok(b.statuses[effect],effect);assert.equal(b.statuses[effect].sourceId,a.id);assert.equal(b.statuses[effect].name,E.DEFINITIONS[effect].name);}
  const {C,a,b,ctx,events}=harness();a.hp=1;a.omniVamp=5;a.mana=0;a.equipmentItems=[{special:{effect:'energyRestore',chance:100}},{special:{effect:'reflect',chance:100}}];b.equipmentItems=[{special:{effect:'reflect',chance:100}}];const r=C.attack(a,b,a.basic,ctx);assert.ok(events.some(e=>e.event==='heal'&&e.target===a));assert.equal(a.mana,a.maxMana*.1);assert.ok(events.filter(e=>e.amount).length<=3);assert.ok(r.hpDamage>0);
@@ -45,4 +45,18 @@ test('all 66 skill nodes apply their advertised damage, buffs, healing, shields 
   checked++;
  }
  assert.equal(checked,330);
+});
+
+
+test('all Warlock drain skills exceed the former 20% maxHP cap at every rank and heal once per cast',()=>{
+ for(const id of ['warlock-drain','warlock-harvest','warlock-apocalypse'])for(let rank=1;rank<=5;rank++){
+  const {C,R,a,b,ctx,events,actors,skill}=harness('Warlock');a.hp=1;a.maxhp=500;a.innerPower=a.baseStats.innerPower=1000;a.baseStats.critChance=0;ctx.random=()=>0;b.hp=b.maxhp=10000;
+  const ability=skill(id,rank),targets=[b];if(id!=='warlock-drain'){const other=C.makeActor({...b.baseStats,health:10000},{id:'other',name:'Other',team:'enemy',x:1,y:1});actors.push(other);targets.push(other);}
+  const result=C.resolveCast(a,ability,targets,ctx),healing=events.filter(e=>e.event==='heal'&&e.kind==='drain');assert.equal(result.hits,targets.length);assert.equal(healing.length,1);assert.equal(healing[0].amount,Math.min(499,Math.floor(result.hpDamage*ability.drain)));assert.ok(healing[0].amount>100,id+' rank '+rank);assert.equal(ability.drainCap,undefined);assert.match(R.skillBodyHTML(ability,a),/sát thương thực gây ra/);assert.doesNotMatch(R.skillBodyHTML(ability,a),/tối đa .*Máu mỗi lần/);
+ }
+});
+test('uncapped Warlock drain still excludes absorbed shields, overkill and misses and respects disease and maxHP',()=>{
+ for(const id of ['warlock-drain','warlock-harvest','warlock-apocalypse'])for(const state of ['shield','overkill','miss','disease','almost-full']){
+  const {C,a,b,ctx,skill}=harness('Warlock');a.hp=1;a.maxhp=500;a.innerPower=a.baseStats.innerPower=1000;a.baseStats.critChance=0;ctx.random=()=>0;b.hp=b.maxhp=10000;if(state==='shield')b.shield=100000;if(state==='overkill')b.hp=1;if(state==='miss'){ctx.random=()=>.99999;b.evasion=b.baseStats.evasion=10000;}if(state==='disease')C.applyEffect(b,a,{type:'disease',turns:1,chance:100},ctx);if(state==='almost-full')a.hp=499;const before=a.hp,ability=skill(id,5),result=C.resolveCast(a,ability,[b],ctx);assert.equal(a.hp-before,state==='disease'?0:Math.min(500-before,Math.floor(result.hpDamage*ability.drain)),id+' '+state);assert.ok(a.hp<=a.maxhp);if(state==='miss')assert.equal(result.hits,0);if(state==='shield')assert.equal(result.hpDamage,0);if(state==='overkill')assert.equal(result.hpDamage,1);
+ }
 });

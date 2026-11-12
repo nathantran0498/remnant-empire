@@ -70,17 +70,17 @@ P('Ranger','ranger-survival','Sinh Tồn Hoang Dã',25,2,r=>({bonus:{critDamage:
 A('Ranger','ranger-volley','Tiễn Phong',25,0,{kind:'area',shape:'line',range:5.5,width:1.2,cost:6,cd:4,icon:'➶'},r=>({...damage('physical',16+5.5*(r-1),25+5.5*(r-1)),status:status('offBalance',2,35+5*(r-1),{power:.25})}),['ranger-hawkeye']);
 A('Ranger','ranger-tempest','Bão Tiễn',30,0,{kind:'area',range:5,radius:1.5,cost:7,cd:5,icon:'✣'},r=>({...damage('physical',14+4.5*(r-1),23+4.5*(r-1)),status:status('root',1,30+5*(r-1))}));
 // Proposed Warlock tree: short/mid-range physical and magic abilities with explicit self sustain.
-A('Warlock','warlock-drain','Hút Sinh Lực',1,0,{range:4,cost:3,cd:1,icon:'☽'},r=>({...damage('magic',5+3*(r-1),10+3*(r-1)),drain:.25+.05*(r-1),drainCap:.2}));
+A('Warlock','warlock-drain','Hút Sinh Lực',1,0,{range:4,cost:3,cd:1,icon:'☽'},r=>({...damage('magic',5+3*(r-1),10+3*(r-1)),drain:.25+.05*(r-1)}));
 A('Warlock','warlock-armor','Huyết Giáp',1,0,{kind:'self',range:0,type:'bonus',cost:3,cd:3,icon:'◇'},r=>({hpCost:.06,shieldFlat:12+5*(r-1),shieldHealth:.10,shieldTurns:2}));
 A('Warlock','warlock-chain','Xiềng Huyết',5,2,{range:4,cost:3,cd:3,icon:'⌘'},r=>({...damage('physical',10+4*(r-1),17+4*(r-1)),status:status('root',1,25+5*(r-1))}),['warlock-drain']);
 P('Warlock','warlock-covenant','Huyết Ước',5,0,r=>({bonus:{omniVamp:.5*r}}),['warlock-armor']);
 A('Warlock','warlock-curse','Lời Nguyền Bệnh Tật',10,1,{range:5,cost:4,cd:4},r=>({...damage('magic',11+4*(r-1),18+4*(r-1)),status:status('disease',2,30+5*(r-1))}));
-A('Warlock','warlock-harvest','Thu Hoạch',15,0,{kind:'self',range:0,radius:1.6,cost:5,cd:4,icon:'☽'},r=>({...damage('magic',8+3*(r-1),15+3*(r-1)),drain:.25+.05*(r-1),drainCap:.2}),['warlock-chain']);
+A('Warlock','warlock-harvest','Thu Hoạch',15,0,{kind:'self',range:0,radius:1.6,cost:5,cd:4,icon:'☽'},r=>({...damage('magic',8+3*(r-1),15+3*(r-1)),drain:.25+.05*(r-1)}),['warlock-chain']);
 A('Warlock','warlock-convert','Chuyển Hoá',15,0,{kind:'self',range:0,type:'bonus',cost:0,cd:4,icon:'↻'},r=>({hpCost:.05,manaGain:3+(r-1)}),['warlock-covenant']);
 A('Warlock','warlock-eclipse','Nhật Thực',20,1,{kind:'area',range:5,radius:1.8,cost:6,cd:5,icon:'◉'},r=>({...damage('magic',11+4*(r-1),19+4*(r-1)),status:status('silence',1,35+5*(r-1))}));
 P('Warlock','warlock-mastery','Tinh Thông Hắc Thuật',25,2,r=>({bonus:{innerPower:4*r,magicResist:3*r}}),['warlock-harvest']);
 A('Warlock','warlock-sunder','Liềm Hư Không',25,2,{range:4,cost:6,cd:4},r=>({...damage('physical',20+6*(r-1),30+6*(r-1)),status:status('armorBreak',2,35+5*(r-1),{power:.25})}),['warlock-convert']);
-A('Warlock','warlock-apocalypse','Đại Nạn Huyết Nguyệt',30,1,{kind:'self',range:0,radius:2.2,cost:7,cd:5,icon:'☽'},r=>({...damage('magic',14+5*(r-1),24+5*(r-1)),status:status('weakness',2,40+5*(r-1),{power:.15}),drain:.2,drainCap:.2}));
+A('Warlock','warlock-apocalypse','Đại Nạn Huyết Nguyệt',30,1,{kind:'self',range:0,radius:2.2,cost:7,cd:5,icon:'☽'},r=>({...damage('magic',14+5*(r-1),24+5*(r-1)),status:status('weakness',2,40+5*(r-1),{power:.15}),drain:.2}));
 const columns={Ranger:{'ranger-focus':0,'ranger-retreat':1,'ranger-hawkeye':0,'ranger-thorns':1,'ranger-volley':0,'ranger-survival':1}};
 for(const [classId,c] of Object.entries(C)){
  const previous=[null,null];

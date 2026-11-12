@@ -80,7 +80,7 @@ function skillBodyHTML(skill,stats,target=null){const out=[],type=damageTypeOf(s
  if(skill.ignoreArmor)out.push(`Bỏ qua ${round2(skill.ignoreArmor*100)}% Giáp của mục tiêu.`);
  if(skill.shieldPerHit)out.push(`Mỗi địch trúng chiêu giúp bản thân nhận ${effectReference({type:'shield',turns:2,amount:Math.max(1,Math.floor((stats.maxhp||stats.health)*skill.shieldPerHit*(1+(stats.healingBonus||0))+1e-9))},stats)}.`);
  if(skill.manaGain)out.push(`Hồi ${skill.manaGain} Năng lượng.`);
- if(skill.drain)out.push(`Hồi ${round2(skill.drain*100)}% Máu thực gây${skill.drainCap?`, tối đa ${Math.floor((stats.maxhp||stats.health)*skill.drainCap)} Máu mỗi lần`:''}.`);
+ if(skill.drain)out.push(`Hồi Máu bằng ${round2(skill.drain*100)}% sát thương thực gây ra.`);
  for(const spec of skill.buffs||[])out.push(`Nhận ${effectReference(spec,stats)}.`);
  const bad=skill.status||skill.trapStatus||skill.aura||skill.zoneStatus;if(bad)out.push(`${bad.chance??100}% xác suất gây ${effectReference(bad,stats)}${skill.kind==='zone'?' khi địch bước vào vùng':' khi trúng'}.`);
  if(skill.kind==='trap')out.push('Bẫy tồn tại 3 lượt; tối đa 2 bẫy.');if(skill.kind==='zone')out.push(`Vùng tồn tại ${skill.zoneTurns} lượt; mỗi địch chịu hiệu ứng một lần từ vùng này.`);

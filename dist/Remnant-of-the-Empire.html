@@ -406,9 +406,9 @@ main#battle-view{height:auto;min-height:0;padding-top:12px;padding-bottom:10px}
 <div class="nav-player"><span id="nav-avatar">♜</span><strong id="nav-name">Người lữ hành</strong><small id="nav-class">Chọn nhân vật để bắt đầu</small></div>
 <div class="nav-section-label">HÀNH TRÌNH CỦA BẠN</div>
 <nav class="nav-pages"><button data-view="character" class="nav-current"><span>♟</span>Nhân vật</button><button data-view="skills"><span>✦</span>Kỹ năng <b id="nav-points" hidden></b></button><button data-view="inventory"><span>▣</span>Túi đồ</button><button data-view="quests"><span>!</span>Nhiệm vụ</button></nav>
-<div class="nav-bottom"><button id="explore-button" class="explore-launch">⌖ <span>THÁM HIỂM</span> →</button><small>THẠCH LÂM · CHƯƠNG I</small><span class="nav-version">BẢN THỬ NGHIỆM · v0.18.17</span></div>
+<div class="nav-bottom"><button id="explore-button" class="explore-launch">⌖ <span>THÁM HIỂM</span> →</button><small>THẠCH LÂM · CHƯƠNG I</small><span class="nav-version">BẢN THỬ NGHIỆM · v0.18.18</span></div>
 </aside>
-<header class="topbar"><div class="brand"><img class="game-logo" data-embedded-image="assets/remnant-logo.png" width="1774" height="887" alt="Remnant of the Empire — Đế Chế Hoang Tàn" decoding="async"></div><nav><span class="nav-active" id="active-location">Nhân vật</span><button id="guide">Hướng dẫn <span>?</span></button></nav><div class="build"><i></i> BẢN THỬ NGHIỆM <span>v0.18.17</span></div></header>
+<header class="topbar"><div class="brand"><img class="game-logo" data-embedded-image="assets/remnant-logo.png" width="1774" height="887" alt="Remnant of the Empire — Đế Chế Hoang Tàn" decoding="async"></div><nav><span class="nav-active" id="active-location">Nhân vật</span><button id="guide">Hướng dẫn <span>?</span></button></nav><div class="build"><i></i> BẢN THỬ NGHIỆM <span>v0.18.18</span></div></header>
 <div id="battle-return-bar" class="battle-return-bar" hidden><span id="battle-return-status">Trận chiến đang diễn ra</span><button id="resume-battle">← Quay lại trận chiến</button></div>
 <section id="character-view" class="workspace-view" aria-label="Nhân vật" hidden>
 <div class="workspace-topline"><span class="eyebrow">HÀNH TRÌNH / NHÂN VẬT</span><button id="workspace-change-character">Đổi nhân vật ↗</button></div>
@@ -585,7 +585,7 @@ function skillBodyHTML(skill,stats,target=null){const out=[],type=damageTypeOf(s
  if(skill.ignoreArmor)out.push(`Bỏ qua ${round2(skill.ignoreArmor*100)}% Giáp của mục tiêu.`);
  if(skill.shieldPerHit)out.push(`Mỗi địch trúng chiêu giúp bản thân nhận ${effectReference({type:'shield',turns:2,amount:Math.max(1,Math.floor((stats.maxhp||stats.health)*skill.shieldPerHit*(1+(stats.healingBonus||0))+1e-9))},stats)}.`);
  if(skill.manaGain)out.push(`Hồi ${skill.manaGain} Năng lượng.`);
- if(skill.drain)out.push(`Hồi ${round2(skill.drain*100)}% Máu thực gây${skill.drainCap?`, tối đa ${Math.floor((stats.maxhp||stats.health)*skill.drainCap)} Máu mỗi lần`:''}.`);
+ if(skill.drain)out.push(`Hồi Máu bằng ${round2(skill.drain*100)}% sát thương thực gây ra.`);
  for(const spec of skill.buffs||[])out.push(`Nhận ${effectReference(spec,stats)}.`);
  const bad=skill.status||skill.trapStatus||skill.aura||skill.zoneStatus;if(bad)out.push(`${bad.chance??100}% xác suất gây ${effectReference(bad,stats)}${skill.kind==='zone'?' khi địch bước vào vùng':' khi trúng'}.`);
  if(skill.kind==='trap')out.push('Bẫy tồn tại 3 lượt; tối đa 2 bẫy.');if(skill.kind==='zone')out.push(`Vùng tồn tại ${skill.zoneTurns} lượt; mỗi địch chịu hiệu ứng một lần từ vùng này.`);
@@ -674,17 +674,17 @@ P('Ranger','ranger-survival','Sinh Tồn Hoang Dã',25,2,r=>({bonus:{critDamage:
 A('Ranger','ranger-volley','Tiễn Phong',25,0,{kind:'area',shape:'line',range:5.5,width:1.2,cost:6,cd:4,icon:'➶'},r=>({...damage('physical',16+5.5*(r-1),25+5.5*(r-1)),status:status('offBalance',2,35+5*(r-1),{power:.25})}),['ranger-hawkeye']);
 A('Ranger','ranger-tempest','Bão Tiễn',30,0,{kind:'area',range:5,radius:1.5,cost:7,cd:5,icon:'✣'},r=>({...damage('physical',14+4.5*(r-1),23+4.5*(r-1)),status:status('root',1,30+5*(r-1))}));
 // Proposed Warlock tree: short/mid-range physical and magic abilities with explicit self sustain.
-A('Warlock','warlock-drain','Hút Sinh Lực',1,0,{range:4,cost:3,cd:1,icon:'☽'},r=>({...damage('magic',5+3*(r-1),10+3*(r-1)),drain:.25+.05*(r-1),drainCap:.2}));
+A('Warlock','warlock-drain','Hút Sinh Lực',1,0,{range:4,cost:3,cd:1,icon:'☽'},r=>({...damage('magic',5+3*(r-1),10+3*(r-1)),drain:.25+.05*(r-1)}));
 A('Warlock','warlock-armor','Huyết Giáp',1,0,{kind:'self',range:0,type:'bonus',cost:3,cd:3,icon:'◇'},r=>({hpCost:.06,shieldFlat:12+5*(r-1),shieldHealth:.10,shieldTurns:2}));
 A('Warlock','warlock-chain','Xiềng Huyết',5,2,{range:4,cost:3,cd:3,icon:'⌘'},r=>({...damage('physical',10+4*(r-1),17+4*(r-1)),status:status('root',1,25+5*(r-1))}),['warlock-drain']);
 P('Warlock','warlock-covenant','Huyết Ước',5,0,r=>({bonus:{omniVamp:.5*r}}),['warlock-armor']);
 A('Warlock','warlock-curse','Lời Nguyền Bệnh Tật',10,1,{range:5,cost:4,cd:4},r=>({...damage('magic',11+4*(r-1),18+4*(r-1)),status:status('disease',2,30+5*(r-1))}));
-A('Warlock','warlock-harvest','Thu Hoạch',15,0,{kind:'self',range:0,radius:1.6,cost:5,cd:4,icon:'☽'},r=>({...damage('magic',8+3*(r-1),15+3*(r-1)),drain:.25+.05*(r-1),drainCap:.2}),['warlock-chain']);
+A('Warlock','warlock-harvest','Thu Hoạch',15,0,{kind:'self',range:0,radius:1.6,cost:5,cd:4,icon:'☽'},r=>({...damage('magic',8+3*(r-1),15+3*(r-1)),drain:.25+.05*(r-1)}),['warlock-chain']);
 A('Warlock','warlock-convert','Chuyển Hoá',15,0,{kind:'self',range:0,type:'bonus',cost:0,cd:4,icon:'↻'},r=>({hpCost:.05,manaGain:3+(r-1)}),['warlock-covenant']);
 A('Warlock','warlock-eclipse','Nhật Thực',20,1,{kind:'area',range:5,radius:1.8,cost:6,cd:5,icon:'◉'},r=>({...damage('magic',11+4*(r-1),19+4*(r-1)),status:status('silence',1,35+5*(r-1))}));
 P('Warlock','warlock-mastery','Tinh Thông Hắc Thuật',25,2,r=>({bonus:{innerPower:4*r,magicResist:3*r}}),['warlock-harvest']);
 A('Warlock','warlock-sunder','Liềm Hư Không',25,2,{range:4,cost:6,cd:4},r=>({...damage('physical',20+6*(r-1),30+6*(r-1)),status:status('armorBreak',2,35+5*(r-1),{power:.25})}),['warlock-convert']);
-A('Warlock','warlock-apocalypse','Đại Nạn Huyết Nguyệt',30,1,{kind:'self',range:0,radius:2.2,cost:7,cd:5,icon:'☽'},r=>({...damage('magic',14+5*(r-1),24+5*(r-1)),status:status('weakness',2,40+5*(r-1),{power:.15}),drain:.2,drainCap:.2}));
+A('Warlock','warlock-apocalypse','Đại Nạn Huyết Nguyệt',30,1,{kind:'self',range:0,radius:2.2,cost:7,cd:5,icon:'☽'},r=>({...damage('magic',14+5*(r-1),24+5*(r-1)),status:status('weakness',2,40+5*(r-1),{power:.15}),drain:.2}));
 const columns={Ranger:{'ranger-focus':0,'ranger-retreat':1,'ranger-hawkeye':0,'ranger-thorns':1,'ranger-volley':0,'ranger-survival':1}};
 for(const [classId,c] of Object.entries(C)){
  const previous=[null,null];
@@ -915,7 +915,7 @@ function utility(source,skill,target,ctx){if(skill.healing){const r=R.healingRan
  if(skill.manaGain)restoreEnergy(source,skill.manaGain,ctx);
 }
 function resolveCast(source,skill,targets,ctx,recipient=source){const results=[];if(R.damageTypeOf(skill)){for(const target of targets){if(source.hp<=0)break;results.push(attack(source,target,skill,ctx));}}else if(skill.aura){for(const target of targets)if(rand(ctx)()<R.hitChance(source,target))applyEffect(source,target,skill.aura,ctx);else{emit(ctx,'miss',{target});log(ctx,`${target.name} né được ${skill.name}.`);}}
- if(source.hp>0){utility(source,skill,recipient,ctx);const actual=results.reduce((n,r)=>n+r.hpDamage,0);if(skill.drain)heal(source,Math.min(source.maxhp*(skill.drainCap||1),actual*skill.drain),ctx,{source:results.find(r=>r.hit)?.target,sources:results.filter(r=>r.hit&&r.hpDamage>0).map(r=>r.target),kind:'drain'});if(skill.shieldPerHit){const hits=results.filter(r=>r.hit).length;if(hits)shield(source,source,source.maxhp*skill.shieldPerHit*hits,2,ctx);}}
+ if(source.hp>0){utility(source,skill,recipient,ctx);const actual=results.reduce((n,r)=>n+r.hpDamage,0);if(skill.drain)heal(source,actual*skill.drain,ctx,{source:results.find(r=>r.hit)?.target,sources:results.filter(r=>r.hit&&r.hpDamage>0).map(r=>r.target),kind:'drain'});if(skill.shieldPerHit){const hits=results.filter(r=>r.hit).length;if(hits)shield(source,source,source.maxhp*skill.shieldPerHit*hits,2,ctx);}}
  return {results,hits:results.filter(r=>r.hit).length,damage:results.reduce((n,r)=>n+r.damage,0),hpDamage:results.reduce((n,r)=>n+r.hpDamage,0),criticals:results.filter(r=>r.critical).length};
 }
 function previewAttack(source,target,skill){const range=R.projectedDamageRange(skill,source,target),primary=R.finalDamageRange(range,source,target,skill.ignoreArmor||0),mult=R.attackMultiplier(source,skill,target);const result={...primary};
@@ -1461,7 +1461,7 @@ const P=globalThis.RemnantProgression,R=globalThis.RemnantRules,C=globalThis.Rem
 const {DAMAGE_TYPES,damageTypeOf,damageAppearance,statusSucceeds,createCooldown,cooldownRemaining}=globalThis.RemnantRules;
 // Older cached documents used the player dock inside the battlefield.
 // Upgrade that markup before registering listeners for the current sidebar.
-function prepareCombatPanel(){const panel=$('.command-panel'),layout=$('#battle-view .game-layout');if(!panel||!layout)return;const legacy=!panel.classList.contains('combat-player-panel');panel.classList.add('combat-player-panel');if(panel.parentElement!==layout)layout.append(panel);let effects=panel.querySelector('.hero-effects');if(!effects){effects=document.createElement('section');effects.className='hero-effects';effects.setAttribute('aria-label','Hiệu ứng đang áp dụng');const title=document.createElement('h3');title.textContent='HIỆU ỨNG';effects.append(title);panel.append(effects);}for(const id of ['hero-buffs','hero-debuffs']){const rail=$('#'+id);if(rail&&rail.parentElement!==effects)effects.append(rail);}if(!$('#hero-effects-empty')){const empty=document.createElement('p');empty.id='hero-effects-empty';empty.textContent='Chưa có hiệu ứng.';effects.append(empty);}const items=$('#battle-items'),skills=$('#skills');if(items&&skills&&items.parentElement!==skills.parentElement)skills.after(items);if(legacy){const link=$('link[rel="stylesheet"]');if(link)link.href='style.css?v=0.18.17';}}
+function prepareCombatPanel(){const panel=$('.command-panel'),layout=$('#battle-view .game-layout');if(!panel||!layout)return;const legacy=!panel.classList.contains('combat-player-panel');panel.classList.add('combat-player-panel');if(panel.parentElement!==layout)layout.append(panel);let effects=panel.querySelector('.hero-effects');if(!effects){effects=document.createElement('section');effects.className='hero-effects';effects.setAttribute('aria-label','Hiệu ứng đang áp dụng');const title=document.createElement('h3');title.textContent='HIỆU ỨNG';effects.append(title);panel.append(effects);}for(const id of ['hero-buffs','hero-debuffs']){const rail=$('#'+id);if(rail&&rail.parentElement!==effects)effects.append(rail);}if(!$('#hero-effects-empty')){const empty=document.createElement('p');empty.id='hero-effects-empty';empty.textContent='Chưa có hiệu ứng.';effects.append(empty);}const items=$('#battle-items'),skills=$('#skills');if(items&&skills&&items.parentElement!==skills.parentElement)skills.after(items);if(legacy){const link=$('link[rel="stylesheet"]');if(link)link.href='style.css?v=0.18.18';}}
 prepareCombatPanel();
 // Also upgrade the old level-picker document when it loads current mutable scripts.
 function prepareTestServerUI(){

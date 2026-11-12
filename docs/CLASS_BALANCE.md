@@ -306,3 +306,5 @@ Tầm cận chiến gốc giảm từ 1,5m xuống 1m (đánh thường Fighter/
 ## Cây Wizard · v0.18.9
 
 Cột 1: Hoả Chú → Nội Hoả → Điện Kích → Cuồng Phong. Cột 2: Băng Giáp → Băng Chú → Hồ Nước Ăn Mòn → Thông Khí. Các mốc 10/20/30 độc lập như trước; liên kết tiên quyết tiếp tục thẳng theo cột.
+
+V0.18.18: bỏ trần hồi 20% Máu tối đa/lần của Hút Sinh Lực, Thu Hoạch và Đại Nạn Huyết Nguyệt. Tỷ lệ hút giữ nguyên: hai chiêu đầu 25–45% theo bậc, Huyết Nguyệt20%; tính trên tổng Máu thực bị trừ của các địch trúng chiêu. Không tính khiên hoặc overkill, không hồi khi trượt; Bệnh Tật và giới hạn Máu tối đa vẫn áp dụng. Hút máu toàn phần giữ quy tắc riêng hiện tại.

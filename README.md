@@ -1,6 +1,6 @@
 # Remnant of the Empire
 
-Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.18.17.
+Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.18.18.
 
 ## Chơi
 
@@ -177,3 +177,5 @@ V0.18.15: xóa bộ trang bị mẫu ngoài ITEM gây trùng vũ khí Lv1. Chỉ
 V0.18.16: Dây chuyền mã não yêu cầu Lv30; giá Common 465 Relz theo công thức hiện tại. Giữ +10 Nội lực / +2 Nội năng và các biến thể độ hiếm.
 
 V0.18.17: đồng bộ màu tên nhóm đối thủ trên bản đồ thám hiểm với màu tên đối thủ trong arena (#fff2dc).
+
+V0.18.18: bỏ trần hồi20% Máu tối đa/lần cho ba kỹ năng hút sinh lực của Warlock; giữ tỷ lệ hồi theo sát thương thực gây ra, đồng bộ description và cơ chế chiến đấu.
