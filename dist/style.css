@@ -116,7 +116,7 @@ body{padding-left:var(--nav-width)}
 .talent-plus:disabled{pointer-events:none}
 /* Target selection is indicated by the gold ellipse drawn beneath the unit. */
 .unit-button,.unit-button:hover,.unit-button:focus-visible,.unit-button.is-selected{background:transparent;border-color:transparent;box-shadow:none;outline:none}
-.unit-button.is-selected .unit-name{color:#fff2dc}.unit-button.is-selected.is-hero .unit-name{color:#e1f6cc}.unit-button.is-selected .unit-name::before{content:none}
+.unit-button.is-selected .unit-name,.world-encounter .world-entity-label{color:#fff2dc}.unit-button.is-selected.is-hero .unit-name{color:#e1f6cc}.unit-button.is-selected .unit-name::before{content:none}
 .unit-button:focus-visible:not(.is-selected)::after{content:'';position:absolute;bottom:-1px;left:50%;width:50px;height:17px;transform:translateX(-50%);border:2px solid #e0c58b;border-radius:50%;pointer-events:none}
 
 /* Shared Remnant surfaces: forest green, aged gold, parchment controls. */
