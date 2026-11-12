@@ -135,6 +135,5 @@
   definition.addEventListener('mouseenter',()=>{clearTimeout(definitionTimer);clearTimeout(tooltipTimer);document.dispatchEvent(new CustomEvent('remnant-definition-enter'));});definition.addEventListener('mouseleave',event=>{hideDefinition();if(!tooltip.contains(event.relatedTarget)&&!definition.contains(event.relatedTarget)&&!tooltipPinned)scheduleTooltipClose();document.dispatchEvent(new CustomEvent('remnant-definition-leave',{detail:event.relatedTarget}));});
   new MutationObserver(()=>{if(definitionAnchor&&hidden(definitionAnchor))hideDefinition();}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
   addEventListener('resize',hideDefinition);addEventListener('scroll',event=>{if(!event.target.closest?.('#definition-bubble,#skill-bubble,#game-tooltip'))hideDefinition();},true);
-  mountSelect('character-level');
   root.RemnantUI={hideTooltip,showTooltip,refreshTooltip,syncSelect,registerPopup,announcePopup,openModal,closeModal};
 })(globalThis);

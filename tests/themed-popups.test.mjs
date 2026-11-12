@@ -45,14 +45,12 @@ test('touching an available action keeps the existing one-tap action flow withou
     $('#cancel').focus();const enter=new window.KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true});$('#cancel').dispatchEvent(enter);assert.equal(enter.defaultPrevented,false,'Enter must activate the focused Cancel button rather than the global cast shortcut.');assert.equal($('#hero-mp').textContent,'8 / 8');$('#cancel').click();assert.equal($('#action-popover').hidden,true);assert.equal($('#hero-mp').textContent,'8 / 8');
   }finally{dom.window.close();}
 });
-test('level selection is a themed listbox with keyboard selection, Escape, Tab and outside dismissal',()=>{
+test('test server uses a themed password dialog with focus trapping, Escape and outside dismissal',()=>{
   const {dom,$,window}=setup({create:false});try{
-    const trigger=$('#character-level-trigger'),list=$('#character-level-options');trigger.focus();trigger.click();assert.equal(list.hidden,false);assert.equal(list.querySelectorAll('[role="option"]').length,7);assert.equal(trigger.getAttribute('aria-expanded'),'true');
-    key(window,trigger,'ArrowDown');key(window,trigger,'Enter');assert.equal($('#character-level').value,'5');assert.match($('#character-level-value').textContent,/Cấp 5/);assert.match($('#class-preview').textContent,/Lv.5/);assert.equal(list.hidden,true);assert.equal(window.document.activeElement,trigger);
-    trigger.click();key(window,trigger,'End');key(window,trigger,'Enter');assert.equal($('#character-level').value,'30');assert.equal(list.querySelector('[aria-selected="true"]').dataset.value,'30');
-    trigger.click();key(window,trigger,'Escape');assert.equal(list.hidden,true);assert.equal(trigger.getAttribute('aria-expanded'),'false');
-    trigger.click();key(window,trigger,'Tab');assert.equal(list.hidden,true);
-    trigger.click();$('#character-name').click();assert.equal(list.hidden,true);assert.equal($('#character-level').hidden,true);
+    assert.equal($('#character-level'),null);const trigger=$('#test-server-button'),dialog=$('#test-server-dialog');trigger.click();assert.equal(dialog.hidden,false);assert.equal(window.document.activeElement,$('#test-server-password'));
+    key(window,$('#test-server-password'),'Tab',{shiftKey:true});assert.equal(window.document.activeElement,$('#unlock-test-server'));key(window,$('#unlock-test-server'),'Tab');assert.equal(window.document.activeElement,$('#test-server-password'));
+    $('#test-server-password').value='discard-me';key(window,$('#test-server-password'),'Escape');assert.equal(dialog.hidden,true);assert.equal($('#test-server-password').value,'');assert.equal(window.document.activeElement,trigger);
+    trigger.click();dialog.click();assert.equal(dialog.hidden,true);trigger.click();$('#cancel-test-server').click();assert.equal(dialog.hidden,true);assert.match($('#class-preview').textContent,/Lv.1/);
   }finally{dom.window.close();}
 });
 test('help modal traps focus and Escape dismisses only the top surface before the pending action',async()=>{
@@ -84,7 +82,7 @@ test('tooltip and dropdown stay within a small viewport and all primary popup fr
     // jsdom does not resolve CSS variables in border shorthands; verify the shared surface contract directly.
     const rule=[...window.document.styleSheets[0].cssRules].find(rule=>rule.selectorText?.includes('.game-tooltip,')&&rule.selectorText.includes('.action-popover'));
     assert.ok(rule);assert.match(rule.style.cssText,/var\(--popup-edge\)/);assert.match(rule.style.cssText,/var\(--popup-font\)/);
-    for(const selector of ['#game-tooltip','#skill-bubble','#equipment-bubble','#action-popover','#help','#character-level-options'])assert.ok($(selector).matches(rule.selectorText),selector);
+    for(const selector of ['#game-tooltip','#skill-bubble','#equipment-bubble','#action-popover','#help'])assert.ok($(selector).matches(rule.selectorText),selector);
   }finally{dom.window.close();}
 });
 test('all typography uses modern sans-serif including canvas, titles, tooltips and offline fallback',()=>{

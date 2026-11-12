@@ -1,12 +1,12 @@
 # Remnant of the Empire
 
-Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.18.13.
+Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.18.14.
 
 ## Chơi
 
 Mở `dist/Remnant-of-the-Empire.html` bằng trình duyệt để chơi offline; không cần cài đặt. Hoặc phục vụ thư mục `dist` bằng máy chủ tĩnh. Bản hosted dùng cùng mã nguồn.
 
-Nhập tên, chọn Fighter / Paladin / Rogue / Ranger / Warlock / Wizard. Cấp mặc định 1, có các cấp thử 5/10/15/20/25/30. Game mở trang Nhân vật trước khi vào chiến trường. Bảng tạo nhân vật có chín chỉ số theo lưới 3×3; Tốc độ cố định theo class, Chính xác và Né tránh tăng nhẹ theo cấp.
+Nhập tên, chọn Fighter / Paladin / Rogue / Ranger / Warlock / Wizard. Hành trình thường bắt đầu cấp 1. Nút **Server thử nghiệm** mở hộp mật khẩu theo giao diện game; sau khi mở khóa có thể chọn cả sáu class cấp 30. Mỗi class thử nghiệm có 999,999,999 Relz ban đầu, toàn bộ trang bị tương thích ở mọi cấp/độ hiếm, 30 điểm kỹ năng để tự xây build, và save riêng giữ trang bị/kỹ năng khi đổi class. Nút Đổi class/Chế độ thường nằm trên thanh thử nghiệm. Tải lại trang cần nhập lại mật khẩu. Đây là chế độ thử cục bộ của bản game tĩnh, không phải máy chủ xác thực; mật khẩu chỉ là cổng giao diện phía trình duyệt. Game mở trang Nhân vật trước khi vào chiến trường. Bảng tạo nhân vật có chín chỉ số theo lưới 3×3; Tốc độ cố định theo class, Chính xác và Né tránh tăng nhẹ theo cấp.
 
 Nhân vật mới cấp 1 có **1 điểm kỹ năng**, chưa học sẵn kỹ năng nào. Vào **Kỹ năng**, chọn một trong hai kỹ năng cấp 1 và bấm +. Mỗi cấp thêm một điểm; mỗi bậc tốn một điểm, tối đa bậc 5. Bị động trong cây chỉ có tác dụng sau khi học; không còn nội tại class có sẵn. Có 11 nút mỗi class, trải qua bảy mốc cấp 1–30. Cấp lẻ nối dọc theo hai cột cố định; cấp 10/20/30 đứng giữa, không yêu cầu prerequisite. Bốn ô chủ động mang theo trận được gắn riêng; đánh thường và di chuyển luôn sẵn có. Bốn ô vật phẩm gắn thủ công trong Túi đồ, dùng số lượng sở hữu thật.
 
@@ -169,3 +169,5 @@ V0.18.11: chuyển toàn bộ bảng nhân vật combat ra cột bên phải are
 V0.18.12: sửa khởi động khi HTML cũ trong cache chưa có combat-player-panel: nâng cấp DOM dock cũ trước khi gắn listener, giữ save và luồng chọn class. Bản phát hành mới dùng tên tệp CSS/JS chứa phiên bản và hash nội dung, giữ các tệp hash cũ để HTML đã cache luôn tải đúng bộ mã. build:standalone tự xây các tệp phát hành trước khi tạo bản offline.
 
 V0.18.13: sửa lỗi khởi tạo thực tế khi trình duyệt có VisualViewport: listener resize bị chèn nhầm thành lời gọi visualViewport.$ và dừng trước màn hình chọn class. Bổ sung VisualViewport EventTarget vào mô phỏng DOM, kiểm thử bản bundle phát hành và HTML cache cũ với API hiện diện, cùng kiểm thử resize từ VisualViewport.
+
+V0.18.14: thay dropdown cấp bằng chế độ thử nghiệm có mật khẩu; tách save thường và sáu hồ sơ thử class cấp 30, cấp tiền/trang bị ban đầu đầy đủ. Giữ tương thích tài liệu HTML cache cũ và bỏ chọn cấp cao khi tạo nhân vật thường.

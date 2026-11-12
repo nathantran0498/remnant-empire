@@ -17,7 +17,11 @@ export function setup({classId='Fighter',level=1,name='Astra',create=true,saved=
   if(saved||demoGear)window.localStorage.setItem('remnant-character-v4',JSON.stringify(saved||{version:10,name,classId,level,xp:0,ranks:{},equipment:{}}));
   const sources=standalone?[...window.document.querySelectorAll('script')].map(script=>script.textContent):['effects.js','classes.js','skills.js','gear-data.js','progression.js','economy.js','combat.js','npc-skills.js','ui.js','menus.js','world-data.js','arenas.js','quests.js','exploration.js','vfx.js','game.js'].map(file=>readFileSync(new URL(`../dist/${file}`,import.meta.url),'utf8'));
   for(const source of sources)runInContext(source,dom.getInternalVMContext());
-  function submit(id=classId,lv=level,characterName=name){$(`[data-class="${id}"]`).click();$('#character-level').value=String(lv);$('#character-level').dispatchEvent(new window.Event('change'));$('#character-name').value=characterName;$('#character-form').dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));}
+  function submit(id=classId,lv=level,characterName=name){
+    // High-level combat fixtures load a saved character; normal creation is always Lv1.
+    if(lv>1){window.localStorage.setItem('remnant-character-v4',JSON.stringify({version:10,name:characterName,classId:id,level:lv,xp:0,ranks:{},inventoryVersion:1,gearCounts:{},loadout:[null,null,null,null]}));$('#continue-character').click();return;}
+    $(`[data-class="${id}"]`).click();$('#character-name').value=characterName;$('#character-form').dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));
+  }
   function learnNode(id,rank=1){
     $('[data-view="skills"]').click();
     let progress=JSON.parse(window.localStorage.getItem('remnant-character-v4'));
