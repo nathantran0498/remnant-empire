@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {model,plain} from './model.mjs';
+import {setup,until} from './helpers.mjs';
+const progress=h=>JSON.parse(h.window.localStorage.getItem('remnant-character-v4'));
+
+test('enemy role curves scale through Lv30 without overwhelming hit rates or ordinary one-shots',()=>{
+ const {R,W,C,N}=model();for(const level of [1,5,15,30])for(const type of ['wolf','bandit','archer','shaman']){
+  const stats=W.enemyStats({type,level}),actor=C.makeActor(stats);actor.kit=N.kit(actor);assert.equal(stats.level,level);assert.ok(stats.health>0&&stats.internalEnergy>0);if(level>1)assert.ok(stats.health>W.enemyStats({type,level:level-1}).health);
+  for(const cls of Object.keys(R.CLASSES)){const hero=C.makeActor(R.statsFor(cls,level)),chance=R.hitChance(actor,hero);assert.ok(chance>=.3&&chance<=.85,`${type} Lv${level} vs ${cls}: ${chance}`);for(const skill of actor.kit.filter(s=>R.damageTypeOf(s))){const burst=C.previewAttack(actor,hero,skill).max;assert.ok(burst<hero.maxhp*.4,`${type} ${skill.name} Lv${level} cannot delete ${cls} in one ordinary hit`);}}
+ }
+ const solo=W.enemyStats({type:'bandit',level:5}),pack=W.enemyStats({type:'bandit',level:5},0,3);assert.ok(pack.health<solo.health);assert.ok(pack.damageScale<solo.damageScale);assert.equal(W.enemyStats({type:'alpha',level:5},0,3).damageScale,1);
+});
+test('NPC skills match short melee and player-scale ranged distances and retain real action, mana and cooldown costs',()=>{
+ const {W,C,N,R}=model();for(const level of [1,5,30])for(const type of ['wolf','bandit','archer','shaman','alpha']){const stats=W.enemyStats({type,level}),a=C.makeActor(stats),kit=N.kit(a);assert.equal(kit.length,4);assert.equal(kit[0].range,stats.range);for(const skill of kit){assert.ok(skill.cost<=stats.energy);assert.ok(['action','bonus'].includes(skill.type));if(skill.type==='action'){assert.ok(skill.range>0&&skill.range<=5);if(['wolf','bandit'].includes(type))assert.equal(skill.range,1);}assert.ok(R.skillBodyHTML(skill,a).length>0||skill.id==='attack');}}
+});
+test('miniboss has a stable 25% per-visit roll, stays reachable and is not rerolled by reload',()=>{
+ const {W}=model();let spawned=0;for(let seed=1;seed<=1000;seed++){const z=W.generateZone('irrowa',seed),bosses=z.encounters.filter(e=>e.miniboss);assert.ok(bosses.length<=1);assert.ok(z.encounters.filter(e=>!e.miniboss).length>=6&&z.encounters.filter(e=>!e.miniboss).length<=10);if(bosses.length){spawned++;const boss=bosses[0];assert.equal(boss.members.length,1);assert.equal(boss.members[0].level,5);if(seed<=60){assert.ok(W.walkable(z,boss));assert.ok(W.approach(z,z.spawn,boss));}assert.deepEqual(plain(W.getZone(W.normalize({zoneId:'irrowa',seeds:{irrowa:seed}}))),plain(z));}}
+ assert.ok(spawned>=220&&spawned<=280,`${spawned}/1000 should be close to 25%`);assert.equal(W.ZONES.solgaard.encounters.length,0);
+});
+test('Lv5 miniboss XP is exactly 2.25 times normal and its rank blocks Rogue execution',()=>{
+ const {W,R,C}=model(),stats=W.enemyStats({type:'alpha',level:5}),boss=C.makeActor(stats,{id:'boss',x:1,y:0}),a=C.makeActor(R.statsFor('Rogue',5),{id:'hero',x:0,y:0}),ctx={actors:[a,boss],random:()=>.5};assert.equal(W.enemyXP({type:'alpha',level:5}),54);assert.equal(W.enemyXP({type:'alpha',level:5}),R.xpForMonster(5)*2.25);assert.equal(stats.rank,'miniboss');boss.hp=10;C.attack(a,boss,{damageType:'physical',physical:{min:{base:1},max:{base:1}},executeThreshold:.9},ctx);assert.equal(boss.hp,9);
+});
+test('one loot piece is guaranteed with 75/20/5 rarity weights, Lv1–5 and all classes eligible',()=>{
+ const {Q,P}=model(),members=[{type:'alpha',level:5}],rarities=[[0,'Uncommon'],[.749999,'Uncommon'],[.75,'Rare'],[.949999,'Rare'],[.95,'Epic'],[.999999,'Epic']];for(const [roll,expected]of rarities){let call=0;const drop=Q.minibossDrops(members,()=>call++%2===0?roll:.5);assert.equal(drop.length,1);assert.equal(drop[0].amount,1);const item=P.standardItems().find(i=>i.id===drop[0].id);assert.equal(item.rarity,expected);assert.ok(item.requiredLevel>=1&&item.requiredLevel<=5);}
+ const pool=P.standardItems().filter(i=>i.rarity==='Uncommon'&&i.requiredLevel<=5),classes=new Set();for(let i=0;i<pool.length;i++){let call=0;const drop=Q.minibossDrops(members,()=>call++%2===0?0:(i+.1)/pool.length),item=P.standardItems().find(s=>s.id===drop[0].id);for(const cls of item.classes)classes.add(cls);}assert.equal(classes.size,6);assert.equal(Q.minibossDrops([{type:'wolf',level:5}],()=>0).length,0);assert.equal(Q.minibossDrops(members,()=>.5).length,1);
+});
+async function openBoss(h){h.$('#continue-character').click();h.window.RemnantGame.navigate('exploration');const w=h.window.RemnantGame.exploration;assert.ok(w.zone.encounters.some(e=>e.id==='alpha-5'));w.interact('alpha-5');for(let i=0;i<35;i++)w.step(1);assert.equal(h.$('#world-modal').hidden,false);assert.match(h.$('#world-modal-content').textContent,/MINIBOSS.*Vargan/);assert.match(h.$('#world-modal-content').textContent,/54 XP/);h.$('#world-fight').click();}
+const bossSave={version:10,inventoryVersion:1,name:'Astra',classId:'Wizard',level:5,xp:0,relz:100,ranks:{},gearCounts:{},world:{zoneId:'irrowa',seeds:{irrowa:2}}};
+test('winning the real miniboss combat awards54 XP and one visible saved drop; reload cannot claim it again',async()=>{
+ const h=setup({create:false,battle:false,saved:bossSave});let saved;try{h.rules.CLASSES.Wizard.basic={damageType:'magic',magic:{min:{base:10000},max:{base:10000}}};await openBoss(h);await h.ready();await h.act('move',{x:8,y:7.5});await h.act('attack','guard');await until(()=>!h.$('#result').hidden);saved=progress(h);assert.equal(saved.xp,54);assert.equal(saved.relz,117);assert.equal(Object.values(saved.gearCounts).reduce((a,b)=>a+b,0),1);assert.equal(h.$('#result-loot').hidden,false);assert.equal(h.window.document.querySelectorAll('.battle-loot-item').length,1);const card=h.$('.battle-loot-item');card.dispatchEvent(new h.window.MouseEvent('mouseover',{bubbles:true}));assert.match(h.$('#game-tooltip-content').textContent,/Uncommon/);assert.ok(saved.world.defeated.includes('alpha-5'));h.window.RemnantGame.launchEncounter({id:'alpha-5',zoneId:'irrowa'});assert.deepEqual(progress(h),saved);h.$('#next-battle').click();assert.equal(h.$('[data-world-entity="alpha-5"]'),null);}finally{h.dom.window.close();}
+ const next=setup({create:false,battle:false,saved});try{next.$('#continue-character').click();next.window.RemnantGame.navigate('exploration');assert.equal(next.$('[data-world-entity="alpha-5"]'),null);assert.equal(Object.values(progress(next).gearCounts).reduce((a,b)=>a+b,0),1);}finally{next.dom.window.close();}
+});
+test('losing to the miniboss does not grant XP, money or equipment',async()=>{
+ const h=setup({create:false,battle:false,saved:bossSave});try{h.rules.CLASSES.Wizard.base.health=1;h.rules.CLASSES.Wizard.growth.health=0;h.window.RemnantWorld.FOES.alpha.move=20;h.window.Math.random=()=>0;await openBoss(h);await until(()=>!h.$('#result').hidden);assert.match(h.$('#result-title').textContent,/gục ngã/);assert.equal(progress(h).xp,0);assert.equal(progress(h).relz,100);assert.equal(Object.keys(progress(h).gearCounts).length,0);assert.equal(h.$('#result-loot').hidden,true);assert.equal(progress(h).world.defeated.includes('alpha-5'),false);}finally{h.dom.window.close();}
+});

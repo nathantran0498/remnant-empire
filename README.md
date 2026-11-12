@@ -1,6 +1,6 @@
 # Remnant of the Empire
 
-Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.19.1.
+Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.20.0.
 
 ## Chơi
 
@@ -183,3 +183,5 @@ V0.18.18: bỏ trần hồi20% Máu tối đa/lần cho ba kỹ năng hút sinh 
 V0.19.0: nhân vật thường mới đăng ký xem opening Tebacia gồm5 đoạn trong khung map tối, bấm để chuyển; lưu đoạn đang đọc khi tải lại. Kết thúc xuất hiện tại Solgaard52.0/20.3. Save cũ không tự phát lại hoặc đổi vị trí; hồ sơ thử nghiệm bỏ qua opening. Thêm Tướng Quân Cedric55.6/20.1 và Anderson6.1/16.8 cùng chuỗi chính tuyến [Nghĩa vụ người lính](docs/MAIN_QUEST_1.md). Trang bị đổi số dòng cơ bản/đặc biệt thành0/0,1/0,2/0,2/1,3/1,4/1 theo thứ tự Common→Mythic; Epic+ luôn có1 hiệu ứng đặc biệt.
 
 V0.19.1: Hút máu toàn phần cộng tổng Máu thực bị trừ của đòn/kỹ năng rồi hồi một lần. Trúng từ2 mục tiêu khác nhau chỉ nhận33% lượng hút, trúng1 mục tiêu giữ100% kể cả AOE. Làm tròn sau khi cộng, không hút từ khiên/overkill hoặc đòn trượt. Hồi riêng từ kỹ năng Warlock giữ cơ chế độc lập. Chỉ đồng bộ GitHub theo yêu cầu, không triển khai Sites.
+
+V0.20.0: cân lại toàn bộ quái rừng và đấu trường mẫu theo vai trò, cấp1–30 và số lượng trong nhóm; giảm Chính xác quá cao, chuẩn hóa tầm cận chiến1m, cung4.5–5m, phép4–4.5m. Irrawa vẫn chỉ sinh quáiLv1–5, không tăng theo cấp người chơi. Thêm Vargan — Nanh Vương Irrowa, minibossLv5, có25% xuất hiện mỗi lượt sinh rừng. Thắng nhận54XP (2.25× quáiLv5),1 trang bịLv1–5 từ mọi class: Uncommon75%, Rare20%, Epic5%; không thưởng thêm khi tải lại hoặc đánh lại nhóm đã thắng. [Chi tiết cân bằng quái và loot](docs/ENEMY_BALANCE.md). Chỉ cập nhật GitHub.

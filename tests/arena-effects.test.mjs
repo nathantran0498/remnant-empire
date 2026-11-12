@@ -18,7 +18,7 @@ test('hero buffs and debuffs stay in their own sidebar groups, expose hover deta
 });
 test('enemy skill tiles show action types and actual per-enemy cooldowns; symbol hover preserves full skill description',async()=>{
  const h=setup({classId:'Wizard'});try{
-  await h.ready();h.$('[data-unit="archer"]').click();const aim=h.$('[data-skill-id="npc-archer-aim"]'),focus=h.$('[data-skill-id="npc-archer-focus"]'),basic=h.$('#target-panel [data-skill-id="attack"]');
+  await h.ready();await h.act('move',{x:8,y:7.5});h.$('#end-turn').click();await until(()=>h.$('#round').textContent==='02'&&!h.$('#end-turn').disabled);h.$('[data-unit="archer"]').click();const aim=h.$('[data-skill-id="npc-archer-aim"]'),focus=h.$('[data-skill-id="npc-archer-focus"]'),basic=h.$('#target-panel [data-skill-id="attack"]');
   assert.ok(aim.querySelector('.skill-resource .action-circle'));assert.ok(focus.querySelector('.skill-resource .bonus-diamond'));
   assert.equal(aim.dataset.cooldown,'2');assert.equal(aim.querySelector('.cooldown-badge').textContent,'2');assert.equal(focus.querySelector('.cooldown-badge').textContent,'3');assert.equal(basic.querySelector('.cooldown-badge'),null);
   aim.querySelector('.action-circle').dispatchEvent(new h.window.MouseEvent('mouseover',{bubbles:true}));assert.equal(h.$('#game-tooltip-heading').textContent,'Phát Bắn Nhắm');assert.match(h.$('#game-tooltip-content').textContent,/sát thương vật lý/);assert.doesNotMatch(h.$('#game-tooltip-content').textContent,/XEM TRƯỚC|BẬC KẾ TIẾP/);

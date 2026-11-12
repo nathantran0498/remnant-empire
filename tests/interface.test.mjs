@@ -28,7 +28,7 @@ test('movement retains two-click local confirmation and costs no Action',async()
 test('stable target labels select on one click and open confirmation on repeat',async()=>{
   const {dom,$,act}=setup({classId:'Wizard'});try{
     await act('move',{x:8,y:7.5});$('[data-id="wizard-fire"]').click();const guard=$('[data-unit="guard"]');guard.querySelector('.unit-name').click();assert.equal(guard,$('[data-unit="guard"]'));assert.equal(guard.getAttribute('aria-pressed'),'true');assert.equal($('#action-popover').hidden,true);
-    guard.click();assert.equal($('#action-popover').hidden,false);assert.equal($('#confirm').disabled,false);assert.equal($('#popover-target').textContent,'Gã giữ cổng');$('#cancel').click();assert.equal($('#hero-mp').textContent,'11 / 11');
+    guard.click();assert.equal($('#action-popover').hidden,false);assert.equal($('#confirm').disabled,false);assert.equal($('#popover-target').textContent,'Cướp rừng');$('#cancel').click();assert.equal($('#hero-mp').textContent,'11 / 11');
   }finally{dom.window.close();}
 });
 
@@ -57,7 +57,7 @@ test('learned ultimate can be equipped before combat and the skill workspace is 
 test('Ranger traps trigger during enemy movement, including a large animation time step',async()=>{
   const {dom,$,act}=setup({classId:'Ranger',learned:['ranger-snare']});try{
     await act('move',{x:6,y:7.5});await act('ranger-snare',{x:9.5,y:6.9});assert.match($('#log').textContent,/đặt Bẫy Kẹp/);$('#end-turn').click();await until(()=>$('#round').textContent==='02'&&!$('#end-turn').disabled);
-    assert.match($('#log').textContent,/kích hoạt Bẫy Kẹp/);$('[data-unit="guard"]').click();assert.match($('#target-panel').textContent,/\d+ \/ 38/);
+    assert.match($('#log').textContent,/kích hoạt Bẫy Kẹp/);$('[data-unit="guard"]').click();assert.match($('#target-panel').textContent,/\d+ \/ 31/);
   }finally{dom.window.close();}
 });
 
@@ -84,8 +84,8 @@ test('a complete victory grants XP once, levels up, and applies growth in the ne
     rules.CLASSES.Wizard.basic={magic:{min:{base:100},max:{base:100}},damageType:'magic'};
     $('#continue-character').click();
     await act('move',{x:8,y:7.5});await act('attack','guard');await nextTurn();
-    await act('move',{x:10,y:7.5});await act('item-0');await act('attack','archer');await nextTurn();
-    await act('item-0');await act('attack','mage');
+    await act('attack','archer');await nextTurn();
+    await act('attack','mage');
     assert.equal($('#result').hidden,false);assert.match($('#result-title').textContent,/giải phóng/);
     assert.match($('#result-text').textContent,/Lên cấp 2/);
     const progress=JSON.parse(window.localStorage.getItem('remnant-character-v4'));
@@ -127,7 +127,7 @@ test('an evaded skill spends its action but deals no damage and applies no burn'
   try{
     await act('move',{x:8,y:7.5});window.Math.random=()=>.99999;
     await act('wizard-fire','guard');
-    assert.match($('#target-panel').textContent,/38 \/ 38/);
+    assert.match($('#target-panel').textContent,/31 \/ 31/);
     assert.doesNotMatch($('#target-panel').textContent,/Thiêu Đốt/);
     assert.match($('#log').textContent,/né được Hoả Chú/);
     assert.doesNotMatch($('#log').textContent,/0 sát thương/);
@@ -153,9 +153,9 @@ test('a critical skill applies the confirmed total 125% and floors before intege
     await act('move',{x:8,y:7.5});
     const rolls=[0,0,0];window.Math.random=()=>rolls.shift()??.5;
     const skill=rules.skillList('Wizard',1).find(item=>item.id==='wizard-fire');
-    const range=rules.finalDamageRange(rules.damageRange(skill,rules.statsFor('Wizard',1)),rules.statsFor('Wizard',1),{armor:10,magicResist:6,damageReduction:0},0,1.25);
+    const range=rules.finalDamageRange(rules.damageRange(skill,rules.statsFor('Wizard',1)),rules.statsFor('Wizard',1),window.RemnantWorld.enemyStats({type:'bandit',level:1},0,3),0,1.25);
     await act('wizard-fire','guard');
-    assert.match($('#target-panel').textContent,new RegExp(`${38-range.min} \\/ 38`));
+    assert.match($('#target-panel').textContent,new RegExp(`${31-range.min} \\/ 31`));
     assert.match($('#log').textContent,new RegExp(`${range.min} sát thương`));
     assert.match($('#log').textContent,/1 chí mạng/);
   }finally{dom.window.close();}
