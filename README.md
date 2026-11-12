@@ -1,6 +1,6 @@
 # Remnant of the Empire
 
-Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.20.2.
+Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.20.3.
 
 ## Chơi
 
@@ -190,3 +190,6 @@ V0.20.1: bắt đầu mỗi trận, tất cả đơn vị rollD20 rồi cộng N
 
 
 V0.20.2: nhận vũ khí từ Arch kết thúc tuyến Nghĩa vụ người lính. Bỏ thẻ khỏi danh sách đang làm, thông báo hoàn thành tuyến và không hướng dẫn quay lại nhận/trả nhiệm vụ đã xong. Save đã nhận thưởng áp dụng ngay, không cấp lại thưởng. Chỉ cập nhật GitHub.
+
+
+V0.20.3: Vargan lấy chỉ số Sói Lv5 đơn lẻ làm mốc: Máu nhân5; Sức mạnh, Giáp và Kháng phép nhân2.75; giữ chỉ số phụ, tầm và di chuyển riêng. Đi cùng2 Sói Lv5 đủ chỉ số, không giảm theo nhóm. Cả nhóm nhận102 XP /51 Relz, vẫn chỉ1 lượt rơi trang bị từ miniboss, giữ xác suất xuất hiện25%. Chỉ cập nhật GitHub.
