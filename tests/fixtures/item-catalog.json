@@ -1,6 +1,6 @@
 {
   "source": "ITEM.docx",
-  "corrections": ["Mục cuối Nhẫn: Nhẫn bảo thạch, Nhẫn, Lv25, +2 Năng lượng (người dùng xác nhận)."],
+  "corrections": ["Dây chuyền mã não: Lv30 theo yêu cầu cập nhật của người dùng.", "Mục cuối Nhẫn: Nhẫn bảo thạch, Nhẫn, Lv25, +2 Năng lượng (người dùng xác nhận)."],
   "items": [
     {"name": "Kiếm tân thủ", "slot": "weapon", "requiredLevel": 1, "classes": ["Fighter"], "primary": {"strength": 5}},
     {"name": "Chùy tân thủ", "slot": "weapon", "requiredLevel": 1, "classes": ["Paladin"], "primary": {"strength": 4, "innerPower": 1}},
@@ -72,7 +72,7 @@
     {"name": "Dây chuyền lục thạch", "slot": "necklace", "requiredLevel": 20, "classes": ["Fighter", "Paladin", "Rogue", "Ranger", "Warlock", "Wizard"], "primary": {"strength": 6, "critChance": 0.5}},
     {"name": "Dây chuyền bảo thạch", "slot": "necklace", "requiredLevel": 20, "classes": ["Fighter", "Paladin", "Rogue", "Ranger", "Warlock", "Wizard"], "primary": {"innerPower": 6, "internalEnergy": 1}},
     {"name": "Dây chuyền bạch ngân", "slot": "necklace", "requiredLevel": 30, "classes": ["Fighter", "Paladin", "Rogue", "Ranger", "Warlock", "Wizard"], "primary": {"strength": 10, "critChance": 1}},
-    {"name": "Dây chuyền mã não", "slot": "necklace", "requiredLevel": 20, "classes": ["Fighter", "Paladin", "Rogue", "Ranger", "Warlock", "Wizard"], "primary": {"innerPower": 10, "internalEnergy": 2}},
+    {"name": "Dây chuyền mã não", "slot": "necklace", "requiredLevel": 30, "classes": ["Fighter", "Paladin", "Rogue", "Ranger", "Warlock", "Wizard"], "primary": {"innerPower": 10, "internalEnergy": 2}},
     {"name": "Nhẫn vỏ sò", "slot": "ring", "requiredLevel": 15, "classes": ["Fighter", "Paladin", "Rogue", "Ranger", "Warlock", "Wizard"], "primary": {"critDamage": 1}},
     {"name": "Nhẫn ngọc trai", "slot": "ring", "requiredLevel": 15, "classes": ["Fighter", "Paladin", "Rogue", "Ranger", "Warlock", "Wizard"], "primary": {"energy": 1}},
     {"name": "Nhẫn lục thạch", "slot": "ring", "requiredLevel": 25, "classes": ["Fighter", "Paladin", "Rogue", "Ranger", "Warlock", "Wizard"], "primary": {"critDamage": 2}},

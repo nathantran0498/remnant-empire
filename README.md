@@ -1,6 +1,6 @@
 # Remnant of the Empire
 
-Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.18.15.
+Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.18.16.
 
 ## Chơi
 
@@ -173,3 +173,5 @@ V0.18.13: sửa lỗi khởi tạo thực tế khi trình duyệt có VisualView
 V0.18.14: thay dropdown cấp bằng chế độ thử nghiệm có mật khẩu; tách save thường và sáu hồ sơ thử class cấp 30, cấp tiền/trang bị ban đầu đầy đủ. Giữ tương thích tài liệu HTML cache cũ và bỏ chọn cấp cao khi tạo nhân vật thường.
 
 V0.18.15: xóa bộ trang bị mẫu ngoài ITEM gây trùng vũ khí Lv1. Chỉ giữ75 mẫu ITEM/450 biến thể; dọn đồ ngoài file khỏi túi và ô đang mặc trong save thường và toàn bộ class thử nghiệm ngay khi tải trang, không quy đổi hoặc cấp thay thế. Trang bị đúng file giữ nguyên số lượng, chỉ số gốc/dòng phụ và giá. Đối chiếu đủ75 mẫu với dữ liệu trích từ ITEM.docx, bao gồm sửa Nhẫn bảo thạch đã được xác nhận.
+
+V0.18.16: Dây chuyền mã não yêu cầu Lv30; giá Common 465 Relz theo công thức hiện tại. Giữ +10 Nội lực / +2 Nội năng và các biến thể độ hiếm.
