@@ -400,3 +400,6 @@ main#battle-view{height:auto;min-height:0;padding-top:12px;padding-bottom:10px}
 .world-miniboss .world-entity-label small{color:#f2cf7c;font-weight:700}.mini-miniboss{width:14px;height:14px;border:2px solid #f2cf7c;box-shadow:0 0 9px #f2cf7c88}.result-loot{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:16px auto;width:min(380px,90%)}.battle-loot-item{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #b8a16a99;border-radius:7px;background:#162a22;text-align:left;cursor:help;max-width:100%}.battle-loot-item>span:last-child{font-size:12px;line-height:1.5}.battle-loot-item small{display:block;font-size:10px;color:#d1d9bf;margin-top:5px}.battle-loot-item:focus-visible{outline:2px solid #e8c67e;outline-offset:3px}
 
 #result{overflow:auto;justify-content:safe center}#result>*{flex-shrink:0}
+
+/* Locked exploration destinations retain game-themed hover explanations. */
+.location-card:disabled{filter:grayscale(1);opacity:.55;cursor:not-allowed}.locked-location:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:8px}
