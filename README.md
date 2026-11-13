@@ -1,6 +1,6 @@
 # Remnant of the Empire
 
-Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.21.0.
+Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.21.1.
 
 ## Chơi
 
@@ -199,3 +199,6 @@ V0.20.4: thắng nhóm miniboss nhận ngẫu nhiên1–3 trang bị, mỗi số
 
 
 V0.21.0: đánh thường cận chiến và kỹ năng chọn mục tiêu cận chiến của người chơi/NPC, kể cả phản đòn, về1.5m; giữ tầm đánh xa và kích thước AoE/dịch chuyển. SOLGAARD thêm Đầm lầy Taxorr Lv6–10, Dơi quỷ dị/Cá sấu nhiễm bệnh/Lâm tặc/Cây hắc ám với bộ4 chiêu riêng, tài nguyên Gỗ/Đá. Cỏ xanh tươi chuyển xanh thẫm, cây chết và vết loang tím; có2 arena Taxorr riêng. Cá Sấu Chúa Krokk Lv10 xuất hiện25%, đi cùng2 cá sấu Lv10; Máu5×, công/giáp/kháng2.75× cá sấu cùng cấp; rơi1–3 món Lv6–10 Uncommon75%/Rare20%/Epic5% mọi class. Thu thập/nhóm đã thắng lưu theo map hiện tại, rời địa điểm rồi quay lại sẽ reset. Chỉ cập nhật GitHub.
+
+
+V0.21.1: Thành Solgaard thêm Đầu bếp Rémy24.3/32.7, Mickey12.3/33.6, Quân y Ulricht10.2/34.5. Hiện trên map/minimap và mở hội thoại khóa theo nhận diện game; áp dụng cả save cũ và bản đồ sinh lại. Chỉ cập nhật GitHub.
