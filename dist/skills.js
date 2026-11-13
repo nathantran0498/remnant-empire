@@ -4,7 +4,7 @@ const R=root.RemnantRules,C=R.CLASSES;
 const damage=(type,min,max,extra={})=>({damageType:type,[type]:{min:{base:min,[type==='physical'?'strength':'innerPower']:1,...extra},max:{base:max,[type==='physical'?'strength':'innerPower']:1,...extra}}});
 const secondary=(type,stat,scale)=>({type,min:{[stat]:scale},max:{[stat]:scale}});
 const status=(type,turns,chance,extras={})=>({type,turns,chance,...extras});
-function add(cls,id,name,level,branch,meta,at,required=[]){const s={id,name,level,branch:C[cls].branches[branch],activation:'active',type:'action',kind:'enemy',range:1,cost:2,cd:1,icon:C[cls].icon,prereqs:required.map(x=>[x,1]),...meta,...at(1),at};C[cls].skills.push(s);return s;}
+function add(cls,id,name,level,branch,meta,at,required=[]){const s={id,name,level,branch:C[cls].branches[branch],activation:'active',type:'action',kind:'enemy',range:1.5,cost:2,cd:1,icon:C[cls].icon,prereqs:required.map(x=>[x,1]),...meta,...at(1),at};C[cls].skills.push(s);return s;}
 const A=add,P=(cls,id,name,level,branch,at,required=[])=>A(cls,id,name,level,branch,{activation:'passive',cost:0,cd:0,kind:'passive',icon:'✦'},at,required);
 C.Fighter.basic={damageType:'physical',physical:{min:{strength:.9},max:{strength:1.1}}};
 C.Paladin.basic={damageType:'physical',physical:{min:{strength:.75,innerPower:.5},max:{strength:.95,innerPower:.5}}};

@@ -15,7 +15,7 @@ const data={
 };
 const keys=['health','strength','innerPower','armor','magicResist','accuracy','evasion','energy','internalEnergy','agility','speed','critChance'];
 const growthKeys=keys.slice(0,10);
-for(const [id,c] of Object.entries(data)){const base=Object.fromEntries(keys.map((k,i)=>[k,c.base[i]]));Object.assign(base,{critDamage:125,damageReduction:0,omniVamp:0});const growth=Object.fromEntries(growthKeys.map((k,i)=>[k,c.growth[i]]));Object.assign(growth,{speed:0,critChance:0,critDamage:0,damageReduction:0,omniVamp:0});CLASSES[id]={...c,base,growth,skills:[],passives:[],passive:'',range:['Wizard','Ranger'].includes(id)?4.5:id==='Warlock'?4:1};}
+for(const [id,c] of Object.entries(data)){const base=Object.fromEntries(keys.map((k,i)=>[k,c.base[i]]));Object.assign(base,{critDamage:125,damageReduction:0,omniVamp:0});const growth=Object.fromEntries(growthKeys.map((k,i)=>[k,c.growth[i]]));Object.assign(growth,{speed:0,critChance:0,critDamage:0,damageReduction:0,omniVamp:0});CLASSES[id]={...c,base,growth,skills:[],passives:[],passive:'',range:['Wizard','Ranger'].includes(id)?4.5:id==='Warlock'?4:1.5};}
 const round2=x=>Math.round(x*100)/100,clampLevel=x=>Math.max(1,Math.min(MAX_LEVEL,Math.floor(Number(x)||1)));
 const DAMAGE_TYPES={physical:{label:'Vật lý',color:'#f16d68'},magic:{label:'Phép',color:'#70b6ff'},true:{label:'Chuẩn',color:'#ffffff'}};
 const escapeHTML=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

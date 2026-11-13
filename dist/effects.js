@@ -27,7 +27,7 @@ function details(spec){const e=resolve(spec),n=number;switch(e.type){
  case 'regen':return `${e.healing?.min||0}–${e.healing?.max||0} Máu mỗi lượt`;case 'shield':return `${Math.max(0,Math.floor(e.amount||0))} điểm`;
  case 'armorWard':return `+${pct(e.power)} Giáp và Kháng phép`;
  case 'endurance':return `+${pct(e.power)} Giáp và Kháng phép mỗi lớp · ${e.stacks||1} lớp · Hồi 2 lượt sau khi hết`;
- case 'counter':return `${n(e.chance)}% phản công · Tầm 1 m`;
+ case 'counter':return `${n(e.chance)}% phản công · Tầm 1.5 m`;
  case 'evasionBuff':return `+${Math.floor(e.amount)} Né tránh`;case 'nextMove':return `+${n(e.amount)} m`;case 'nextStrike':return `+${pct(e.power)} sát thương`;
  case 'enchant':return `+${n(e.critBonus)} điểm % Sát thương chí mạng · ${e.procChance||45}% gây Suy Yếu trong ${e.debuffTurns||2} lượt, −15% sát thương gây ra và +15% sát thương nhận vào`;
  case 'mirage':return `+${Math.floor(e.amount)} Chính xác và Né tránh mỗi lớp · ${e.stacks||0} lớp`;

@@ -270,9 +270,9 @@ Khiên Chấn/Thiên Phạt cộng phần theo Máu vào dải Phép trước gi
 
 Khiên Thánh: hồi chiêu tăng từ 3 lên 4 lượt; dùng xong phải chờ hết 4 lượt kế tiếp của người thi triển.
 
-## Tầm và bán kính · v0.18.6
+## Tầm và bán kính · v0.21.0
 
-Tầm cận chiến gốc giảm từ 1,5m xuống 1m (đánh thường Fighter/Paladin/Rogue, kỹ năng cận chiến, phản công và NPC cận chiến). Tầm đánh thường của class đánh xa giữ nguyên. Khoảng đẩy lùi không đổi.
+Tầm cận chiến gốc là 1,5m (đánh thường Fighter/Paladin/Rogue, kỹ năng cận chiến, phản công và NPC cận chiến). Tầm đánh thường Ranger/Wizard giữ4.5m, Warlock4m. Khoảng đẩy lùi không đổi.
 
 |Kỹ năng|Tầm / bán kính hiện tại|
 |---|---|
