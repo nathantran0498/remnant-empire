@@ -15,7 +15,7 @@ C.Warlock.basic={damageType:'magic',magic:{min:{innerPower:.8},max:{innerPower:.
 // Skill identities follow the specification; numerical damage/healing/shields are tuned in v0.11.
 A('Fighter','fighter-strike','Đoạn Trảm',1,0,{},r=>damage('physical',6+3.5*(r-1),10+3.5*(r-1)));
 A('Fighter','fighter-wind','Hồi Phục',1,1,{kind:'buff',canSelf:true,range:3,type:'bonus',cost:3,cd:3,icon:'✚'},r=>({healing:{min:{base:12+3*(r-1),health:.06},max:{base:18+3*(r-1),health:.06}},regen:{turns:3,healing:{min:{base:2+(r-1),health:.01},max:{base:4+(r-1),health:.01}}}}));
-A('Fighter','fighter-golden','Kim Giáp',5,1,{kind:'self',range:0,cost:3,cd:5,icon:'◇'},r=>({buffs:[{type:'armorWard',turns:2,power:.15+.05*(r-1)}]}),['fighter-strike']);
+A('Fighter','fighter-golden','Kim Giáp',5,1,{kind:'self',range:0,type:'bonus',cost:3,cd:5,icon:'◇'},r=>({buffs:[{type:'armorWard',turns:2,power:.15+.05*(r-1)}]}),['fighter-strike']);
 P('Fighter','fighter-strength','Cường Lực',5,0,r=>({bonus:{strength:5*r}}),['fighter-wind']);
 A('Fighter','fighter-bleed','Lạc Huyết Trảm',10,0,{cost:5,cd:5},r=>({...damage('physical',12+4.5*(r-1),19+4.5*(r-1)),status:status('bleed',3,25+5*(r-1))}));
 A('Fighter','fighter-sweep','Bán Nguyệt Trảm',15,2,{kind:'self',range:0,radius:1.2,cost:2,cd:2,icon:'◉'},r=>damage('physical',8+3*(r-1),13+3*(r-1)),['fighter-golden']);

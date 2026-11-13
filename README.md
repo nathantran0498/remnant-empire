@@ -1,6 +1,6 @@
 # Remnant of the Empire
 
-Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.22.0.
+Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.22.1.
 
 ## Chơi
 
@@ -205,3 +205,6 @@ V0.21.1: Thành Solgaard thêm Đầu bếp Rémy24.3/32.7, Mickey12.3/33.6, Qu�
 
 
 V0.22.0: thêm [chính tuyến2 — Tiếp tế cho Solgaard](docs/MAIN_QUEST_2.md), mở tại Arch sau khi nhận vũ khí cuối tuyến1. Nộp20 Gỗ/20 Đá dùng chung, thu5 Rìu Rỉ sét từ Lâm tặc Taxorr, báo cáo Anderson và gặp Rémy, thu10 Thịt Cá Sấu Taxorr. Phần thưởng tổng1050XP/600Relz/3 Tiểu linh lộ, Áo giáp và Mũ Uncommon Lv5 đúng class; drop nhiệm vụ35%/45% giữ ẩn và chỉ tính sau khi nhận. Taxorr cần đồng thời Lv6 và hoàn tất tuyến1: nút xám kèm bubble giải thích, chặn vào trực tiếp và đưa save chưa đủ điều kiện đang ở Taxorr về Solgaard. Chỉ cập nhật GitHub.
+
+
+V0.22.1: Kim Giáp của Fighter dùng Bonus Action; đồng bộ mô tả, biểu tượng tài nguyên và tiêu hao trong arena. Chỉ cập nhật GitHub.
