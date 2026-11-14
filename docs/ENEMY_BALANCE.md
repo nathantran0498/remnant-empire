@@ -1,4 +1,4 @@
-# Quái và miniboss · v0.21.0
+# Quái và miniboss · v0.22.2
 
 Giữ nguyên chỉ số nhân vật, bậc kỹ năng, mốc XP và trang bị Common từ ITEM. Quái thường đơn lẻ là mức cơ bản; nhóm đông và miniboss tạo độ khó. Rừng vẫn sinh quái cố định Lv1–5, không tự tăng theo cấp người chơi. Đấu trường mẫu dùng cùng đường tăng trưởng vai trò ở cấp thực của người chơi, tới30, thay cho bảng Chính xác quá cao trước đây.
 
@@ -40,3 +40,10 @@ Thêm vào SOLGAARD sau Rừng Irrawa. Dơi ưu tiên cơ động/hút máu; cá
 Krokk Lv10 lấy Cá sấu nhiễm bệnh Lv10 đơn lẻ làm mốc: Máu5×, Sức mạnh/Giáp/Kháng phép2.75×, giữ chỉ số phụ riêng. Spawn25% mỗi lần tạo map, hai hộ vệ cá sấu Lv10 đủ chỉ số. Cả nhóm153 XP và96 Relz;1–3 trang bị, độ hiếm75/20/5 như Vargan nhưng giới hạn yêu cầuLv6–10 (các mốc đúng file ITEM). Chưa thắng cả ba thì chưa nhận thưởng.
 
 Cả bản đồ và2 arena có cỏ chuyển xanh tươi sang xanh thẫm, gỗ chết, cành khô, vết loang tím; chỉ Gỗ và Đá, mỗi điểm1–3. Save cũ giữ Irrawa và mở thêm Taxorr. Gỗ và Đá ở Taxorr là cùng loại với Irrawa, cộng chung cùng số lượng trong túi. Tài nguyên/địch đã xử lý chỉ thuộc địa điểm hiện tại, không áp dụng nhầm sang map khác; nguyên liệu vẫn cộng chung vào túi.
+
+
+## Quy tắc bãi thú · v0.22.2
+
+Bãi thường có đại diện là Sói, Cá sấu hoặc Dơi luôn có3 cá thể cùng loại, cùng cấp với đại diện. Chuẩn hóa ở dữ liệu chung trước khi tính XP: popup, marker, arena và phần thưởng cùng dùng một đội hình. Ví dụ bãi Sói Lv1 có3 Sói,24 Máu mỗi con theo hệ số nhóm78%, tổng36XP/15Relz. Cá sấu Lv6 có3 cá sấu, không kèm Dơi. Bãi Dơi Lv6 có3 Dơi.
+
+Các nhóm có đại diện Cướp/Lâm tặc/Cây hắc ám/Pháp sư vẫn giữ phối hợp cũ. Vargan và Krokk là miniboss, tiếp tục đội hình1 thủ lĩnh +2 hộ vệ đã quy định, không sinh3 miniboss. Save đã hạ bãi giữ trạng thái; bãi chưa hạ nhận đội hình mới khi tải bản cập nhật.

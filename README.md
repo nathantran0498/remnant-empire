@@ -1,6 +1,6 @@
 # Remnant of the Empire
 
-Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.22.1.
+Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.22.2.
 
 ## Chơi
 
@@ -208,3 +208,6 @@ V0.22.0: thêm [chính tuyến2 — Tiếp tế cho Solgaard](docs/MAIN_QUEST_2.
 
 
 V0.22.1: Kim Giáp của Fighter dùng Bonus Action; đồng bộ mô tả, biểu tượng tài nguyên và tiêu hao trong arena. Chỉ cập nhật GitHub.
+
+
+V0.22.2: bãi thường có đại diện Sói/Cá sấu/Dơi luôn gồm3 quái đúng loại và cấp của đại diện. Áp dụng cho Irrawa/Taxorr, map gốc và các lần sinh lại; XP/Relz và chỉ số theo nhóm tính từ đội hình thực. Nhóm hỗn hợp có đại diện khác và đội hình miniboss giữ nguyên. Chỉ cập nhật GitHub.
