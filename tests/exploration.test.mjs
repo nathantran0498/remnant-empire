@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {setup,until} from './helpers.mjs';
+const plain=value=>JSON.parse(JSON.stringify(value));
 const sandbox={};for(const file of ['effects','classes','world-data'])runInNewContext(readFileSync(new URL(`../dist/${file}.js`,import.meta.url),'utf8'),sandbox);const W=sandbox.RemnantWorld;
 function walk(h,seconds=20){for(let i=0;i<seconds;i++)h.window.RemnantGame.exploration.step(1);}
 function enter(h,zone='solgaard'){h.$('#explore-button').click();h.$('[data-region="solgaard"]').click();h.$(`[data-zone="${zone}"]`).click();return h.window.RemnantGame.exploration;}
@@ -38,4 +39,8 @@ test('both exploration modules are embedded in the offline build',()=>{const h=s
 
 test('fixed city NPCs remain on free ground and approachable after randomized ruin layouts',()=>{
  for(const seed of [0,3,5,7,11,15,42,517,94417]){const z=W.generateZone('solgaard',seed);for(const npc of z.npcs){assert.ok(W.walkable(z,npc),`${seed} ${npc.id} stands on free ground`);const path=W.approach(z,z.spawn,npc);assert.ok(path,`${seed} ${npc.id} remains approachable`);let from=z.spawn;for(const point of path){assert.ok(W.lineClear(z,from,point));from=point;}assert.ok(Math.hypot(from.x-npc.x,from.y-npc.y)<=1.6);}}
+});
+
+test('each reset creates exactly9 Irrowa,9 Taxorr or7 Bolspock encounters including miniboss, with stable reloads and preserved materials',()=>{
+ for(const [id,count]of Object.entries({irrowa:9,taxorr:9,bolspock:7})){let state=W.normalize({zoneId:id,materials:{wood:21,stone:22,copper:3}}),signatures=new Set();assert.equal(W.ENCOUNTER_COUNTS[id],count);for(const roll of [0,0,.001,.1,.25,.5,.75,.999999]){const previous=state.seeds[id];state.collected=['old-node'];state.defeated=['old-group'];const z=W.regenerate(state,id,()=>roll);assert.notEqual(state.seeds[id],previous);assert.equal(z.encounters.length,count);assert.equal(new Set(z.encounters.map(e=>e.id)).size,count);assert.ok(z.encounters.filter(e=>e.miniboss).length<=1);assert.deepEqual(plain(state.materials),{wood:21,stone:22,copper:3});assert.deepEqual(plain(state.positions[id]),plain(z.spawn));assert.deepEqual(plain(state.collected),[]);assert.deepEqual(plain(state.defeated),[]);for(const e of z.encounters){assert.ok(W.walkable(z,e));assert.ok(W.approach(z,z.spawn,e),id+' '+state.seeds[id]+' '+e.id);}const first={irrowa:'wolves-1',taxorr:'taxorr-bats-6',bolspock:'bolspock-birds-11'}[id],last={irrowa:'chief-5',taxorr:'taxorr-heart-10',bolspock:'bolspock-front-17'}[id];assert.equal(z.encounters[0].id,first);assert.equal(z.encounters.at(-1).id,last);state.defeated=[first];state=W.normalize(plain(state));assert.deepEqual(plain(state.defeated),[first]);assert.deepEqual(plain(W.getZone(state)),plain(z));signatures.add(JSON.stringify(z.encounters));}assert.ok(signatures.size>1);}
 });

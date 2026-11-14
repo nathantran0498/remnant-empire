@@ -18,3 +18,6 @@ Quái thườngLv11–17; mỗi loại4 kỹ năng, dùng Action/Bonus, MP, hồ
 Racule có25% xuất hiện mỗi lượt sinh map, tối đa1. Máu5× và Sức mạnh/Giáp/Kháng phép2.75× Dơi Lv15 đơn lẻ. Giữ chỉ số phụ và bộ chiêu riêng. Cả nhóm191XP,141Relz. Thắng đủ3 mới thưởng; rời/thua không thưởng, tải lại không nhận lặp. Rơi1–3 món, mỗi món roll độc lập Uncommon75%/Common20%/Epic5%; chỉ mốc yêu cầuLv10 hoặc15 trong ITEM, mọi class, có thể trùng. Racule không rơi Rare.
 
 Camera, minimap, collider và lưới tìm đường dùng kích thước từng map; các map cũ vẫn72×40m. Biên đi được cách rìa0.5m. Nhóm quái/địa điểm cháy/địa hình được tạo lại khi rời vùng rồi quay lại; cùng seed giữ layout khi tải lại. Nguyên liệu/quest đã có vẫn dùng kho chung.
+
+
+V0.24.3: mỗi lượt reset có đúng7 bãi tổng cộng. Racule vẫn có25% xuất hiện; nếu có, chiếm1 trong7 bãi (6 thường +1 miniboss), không làm tăng tổng số bãi.

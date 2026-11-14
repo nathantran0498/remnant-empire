@@ -1,6 +1,6 @@
 # Remnant of the Empire
 
-Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.24.2.
+Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.24.3.
 
 ## Chơi
 
@@ -226,3 +226,6 @@ V0.24.1: cập nhật chính xác chỉ số gốc và tăng trưởng của9 ch
 
 
 V0.24.2: hệ số chỉ số chính so với Common: Uncommon+10%, Rare+15%, Epic+21%, Legendary+32%, Mythic+45%. Tăng tối thiểu so với Common theo bậc: flat+1/1/2/2/3, chỉ số phần trăm+0.1/0.1/0.2/0.2/0.3 điểm %. Giá trị trang bị tăng cùng hệ số, bán lại một nửa làm tròn xuống. Áp dụng cho đồ đang sở hữu/đang mặc khi mở bản mới; giữ dòng phụ và hiệu ứng. Chỉ cập nhật GitHub.
+
+
+V0.24.3: sau mỗi lần reset lượt thám hiểm, Irrowa có đúng9 bãi, Taxorr9 và Bolspock7. Tổng này tính cả miniboss: nếu roll25% xuất hiện, miniboss thay một bãi thường ở giữa; giữ bãi đầu/cuối và đội hộ vệ của boss. Vị trí, loại bãi được chọn và tài nguyên vẫn ngẫu nhiên; quay menu/tải lại không reset lượt hiện tại. Chỉ cập nhật GitHub.
