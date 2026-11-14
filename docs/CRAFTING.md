@@ -1,4 +1,4 @@
-# Lò chế tạo Arch · v0.25.0
+# Lò chế tạo Arch · v0.25.1
 
 Thay lựa chọn Cường hóa bằng **Chế tạo**. Popup dùng phong cách game, hai tab folder **Hợp thành / Chế tạo**, nút quay lại hội thoại Arch và Thoát. Mua, Bán và lựa chọn nhiệm vụ giữ nguyên; Khảm nạm tiếp tục khóa.
 
@@ -57,8 +57,15 @@ Phí chế tạo là **75% giá Common của đúng món và cấp trong shop**,
 - Gỗ3/Đá1 → Rare13.3%, Uncommon40%, Common46.7%; Gỗ3/Đá2 → Rare26.7%, Uncommon40%, Common33.3%; Gỗ3/Đá3 → Rare40%, Uncommon40%, Common20%.
 - Hai nguyên liệu cấp5 → Legendary40%, Epic32%, Rare16%, Uncommon8%, Common4%.
 
-Bảng tỷ lệ hiển thị một chữ số thập phân trước khi chế tạo. Hover tên độ hiếm xem đầy đủ chỉ số trang bị tương ứng theo catalog hiện hành; không hiển thị công thức tỷ lệ cho người chơi.
+Bảng tỷ lệ hiển thị một chữ số thập phân trước khi chế tạo. Hover tên độ hiếm xem chỉ số cơ bản cụ thể theo catalog hiện hành; chỉ số thêm chỉ ghi số dòng (Uncommon1, Rare2, Epic2, Legendary3), Epic/Legendary ghi thêm “1 chỉ số đặc biệt thêm”, không tiết lộ hiệu ứng hoặc giá trị ngẫu nhiên; không hiển thị công thức tỷ lệ cho người chơi.
 
 ## Lưu và túi đồ
 
 `world.materials` chứa nguyên liệu: `wood`, `stone`, `copper`, `hide`, `gem` và `industrial-{wood|stone|hide|gem}-{1..5}`. `MATERIALS` chứa cả nguyên liệu thô/công nghiệp; `RESOURCES` vẫn chỉ có ba loại xuất hiện trên bản đồ. Tải lại, đổi khu vực, nhận XP và tiếp tục nhân vật giữ nguyên nguyên liệu/đồ đã tạo. Túi đồ chỉ hiện số lượng dương, màu tên theo độ hiếm và bubble vật phẩm thống nhất. Chưa có giá bán Da/Ngọc và nguyên liệu công nghiệp, nên cửa hàng không liệt kê chúng trong đồ bán.
+
+
+## Chỉ số ngẫu nhiên và số dư Relz · v0.25.1
+
+Mỗi lần chế tạo đồ Uncommon trở lên chọn lại các dòng phụ và tối đa một dòng đặc biệt từ pool hiện hành, đúng số dòng và biên giá trị của độ hiếm. Chỉ số cơ bản vẫn lấy chính xác từ catalog. ID thành phẩm chứa số thứ tự và seed của lượt chọn; lưu/tải, mặc/tháo, so sánh, bán hoặc mở bubble không tạo lại kết quả. Các món có lượt chọn riêng hiện thành các ô riêng trong túi; Common không có dòng phụ nên vẫn cộng dồn cùng mẫu. Đồ cũ giữ nguyên.
+
+Bubble trước khi chế tạo chỉ hiện số dòng bổ sung. Sau khi tạo, bubble thành phẩm, Túi đồ và Nhân vật hiện đúng các dòng đã nhận. Hộp tiền có đồng xu và số Relz nằm ở góc trên phải lò rèn, dùng định dạng tiền chung và cập nhật ngay sau mỗi lần hợp thành/chế tạo.

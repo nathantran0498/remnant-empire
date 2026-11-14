@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.25.0**.
+Game RPG chiến thuật theo lượt · **v0.25.1**.
 
 ## Vào game
 
@@ -24,7 +24,8 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 
 | Phiên bản | Cập nhật tổng thể |
 |---|---|
-| **0.25.0** | Mở lò chế tạo Arch, hợp thành nguyên liệu, bổ sung nguyên liệu rơi từ quái và công thức trang bị. Rút gọn README. |
+| **0.25.1** | Giữ chỉ số cơ bản trong xem trước, ẩn nội dung dòng phụ, chọn ngẫu nhiên riêng mỗi món chế tạo và thêm số dư Relz ở lò rèn. |
+| 0.25.0 | Mở lò chế tạo Arch, hợp thành nguyên liệu, bổ sung nguyên liệu rơi từ quái và công thức trang bị. Rút gọn README. |
 | 0.24.6 | Giảm Sức mạnh cộng từ Cường Lực, giữ giới hạn năm bậc. |
 | 0.24.5 | Tách xác suất trúng đòn và xác suất gây hiệu ứng theo mô tả kỹ năng. |
 | 0.24.4 | Thanh Máu đổi màu theo lượng còn lại; đồng bộ thanh Năng lượng. |
