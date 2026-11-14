@@ -1,6 +1,6 @@
 # Remnant of the Empire
 
-Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.24.3.
+Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.24.4.
 
 ## Chơi
 
@@ -229,3 +229,6 @@ V0.24.2: hệ số chỉ số chính so với Common: Uncommon+10%, Rare+15%, Ep
 
 
 V0.24.3: sau mỗi lần reset lượt thám hiểm, Irrowa có đúng9 bãi, Taxorr9 và Bolspock7. Tổng này tính cả miniboss: nếu roll25% xuất hiện, miniboss thay một bãi thường ở giữa; giữ bãi đầu/cuối và đội hộ vệ của boss. Vị trí, loại bãi được chọn và tài nguyên vẫn ngẫu nhiên; quay menu/tải lại không reset lượt hiện tại. Chỉ cập nhật GitHub.
+
+
+V0.24.4: thanh Máu của người chơi/đồng minh/địch dùng màu theo tỷ lệ Máu thật: ≥75% xanh lá tươi, ≥50% xanh lá nhạt, ≥25% cam, <25% đỏ. Đồng bộ HUD, bubble mục tiêu và thanh trên đầu tất cả loại nhân vật; màu cập nhật khi mất/hồi Máu, không cộng Khiên vào tỷ lệ. Thanh Năng lượng của cả người chơi và mục tiêu dùng cùng gradient xanh dương ở mọi mức. Chỉ cập nhật GitHub.
