@@ -21,7 +21,10 @@ function kit(actor){
  if(kind==='mage')return [basic,hit('fire','Đốm Lửa Hoang','♨',4.5,3,2,2,4,{type:'burn',turns:2,chance:25}),{...hit('pulse','Xung Phép','◉',4,4,3,1,3,null,.9),kind:'area',radius:1.1},{id:'npc-mage-ward',name:'Màn Chắn Phép',icon:'◇',activation:'active',kind:'self',type:'bonus',range:0,cost:2,cd:3,shieldFlat:Math.floor((10+lv*2)*scale),shieldTurns:2}];
  return [basic,hit('slash','Chém Mạnh','⚔',1.5,3,2,2,4,null,1.05),hit('bash','Đòn Choáng','✦',1.5,3,3,1,2,{type:'stun',turns:1,chance:20},.85),buff('guard','Thế Thủ','♜',{type:'armorWard',turns:2,power:.15})];
 }
+// A Lv10 Fighter with ten learned ranks; uses the same class stats and skills as players.
+function companion(id){if(id!=='mickey')return null;const P=root.RemnantProgression,C=root.RemnantCombat,p={classId:'Fighter',level:10,ranks:{'fighter-strike':3,'fighter-wind':2,'fighter-golden':2,'fighter-strength':3},equipment:{}};
+ const actor=C.makeActor(P.characterStats(p),{id:'mickey',name:'Mickey',classId:'Fighter',role:'Warrior · Đồng minh',level:10,team:'hero',archetype:'guard',range:1.5,icon:R.CLASSES.Fighter.icon,x:3.5,y:7.5});actor.kit=[R.basicAttack('Fighter'),...['fighter-strike','fighter-wind','fighter-golden'].map(id=>P.abilityFor(p,id))];actor.basic=actor.kit[0];return actor;}
 function usable(actor,skill){return actor.hp>0&&!actor.statuses.stun&&!actor.statuses.freeze&&(!actor.statuses.silence||skill.id==='attack')&&(skill.type==='bonus'?actor.bonus&&!actor.statuses.paralysis:actor.action)&&actor.mana>=root.RemnantCombat.skillCost(actor,skill)&&!R.cooldownRemaining(actor.cooldowns?.[skill.id],actor.turnCount);}
 function spend(actor,skill){actor.mana=R.round2(actor.mana-root.RemnantCombat.skillCost(actor,skill));actor[skill.type==='bonus'?'bonus':'action']=false;if(skill.cd)actor.cooldowns[skill.id]=R.createCooldown(actor.turnCount,skill.cd);}
-root.RemnantNPCSkills={kit,usable,spend};
+root.RemnantNPCSkills={kit,companion,usable,spend};
 })(globalThis);

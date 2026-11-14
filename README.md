@@ -1,6 +1,6 @@
 # Remnant of the Empire
 
-Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.23.1.
+Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.24.0.
 
 ## Chơi
 
@@ -217,3 +217,6 @@ V0.23.0: [Hậu tuyến Bolspock](docs/BOLSPOCK.md) thuộc SOLGAARD,65×35m, m�
 
 
 V0.23.1: tăng xác suất rơi Thịt Cá Sấu trong nhiệm vụ Hương vị đầm lầy của Rémy từ45% lên50%. Áp dụng cho Cá sấu nhiễm bệnh và Krokk tại Taxorr khi đã nhận nhiệm vụ; giữ ẩn tỷ lệ trên giao diện. Chỉ cập nhật GitHub.
+
+
+V0.24.0: thêm [chính tuyến3 — Hiểm họa rừng sâu](docs/MAIN_QUEST_3.md), mở tại Cedric sau khi hoàn thành tuyến2 và đạtLv10. Năm chặng qua Mickey/Ulricht; Mickey Warrior Lv10 tự chiến đấu cùng người chơi trong các trận Vargan khi nhiệm vụ săn còn hoạt động. Thu3 Nấm Bào Tử Kì Dị từ Cây Hắc Ám Taxorr với20% ẩn, rồi chuyển Thuốc giảm đau cho Mickey. Tổng thưởng1185XP/705Relz/1 vũ khí Uncommon Lv10 đúng class/3 Tiểu Hoàn Đan. Chỉ cập nhật GitHub.

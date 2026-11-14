@@ -403,3 +403,6 @@ main#battle-view{height:auto;min-height:0;padding-top:12px;padding-bottom:10px}
 
 /* Locked exploration destinations retain game-themed hover explanations. */
 .location-card:disabled{filter:grayscale(1);opacity:.55;cursor:not-allowed}.locked-location:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:8px}
+
+/* Keep the initiative row within the map when a quest companion joins. */
+.turns{min-width:0;overflow-x:auto;scrollbar-width:thin}.turn-token{flex-shrink:0}
