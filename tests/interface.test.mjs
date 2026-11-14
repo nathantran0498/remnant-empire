@@ -122,7 +122,7 @@ test('Internal Energy replenishes the class-specific pool only when its own turn
 });
 
 
-test('an evaded skill spends its action but deals no damage and applies no burn',async()=>{
+test('an evaded Hoả Chú spends its action, deals no damage and applies no burn when its separate roll fails',async()=>{
   const {dom,$,act,window}=setup({classId:'Wizard'});
   try{
     await act('move',{x:8,y:7.5});window.Math.random=()=>.99999;

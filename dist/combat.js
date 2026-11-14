@@ -41,10 +41,11 @@ function omniVamp(source,results,ctx){
 function gearHit(source,target,ctx){
  for(const item of source.equipmentItems){const s=item.special;if(!s||s.effect==='reflect'||rand(ctx)()*100>=s.chance)continue;if(s.effect==='energyRestore'){restoreEnergy(source,(source.maxMana-source.mana)*.1,ctx);}else if(target.hp>0)applyEffect(source,target,{...P.CORE_EFFECTS[s.effect],type:s.effect},ctx,{roll:false});}
 }
+function attackEffects(source,target,skill,ctx,hit){for(const effect of [skill.status,skill.trapStatus])if(effect&&(hit||!R.effectRequiresHit(effect)))applyEffect(source,target,effect,ctx);}
 function attack(source,target,skill,ctx,{reaction=false,deferLifesteal=false}={}){
  const single=!R.isArea(skill)&&skill.kind!=='trap';if(source.hp<=0||target?.hp<=0)return {hit:false,damage:0,hpDamage:0};
  const next=single?source.buffs.nextStrike:null,mult=R.attackMultiplier(source,skill,target);if(single&&next)delete source.buffs.nextStrike;
- if(rand(ctx)()>=R.hitChance(source,target)){addMirage(target);emit(ctx,'miss',{target});log(ctx,`${target.name} né được ${skill.name||'đòn đánh'}.`);return {hit:false,damage:0,hpDamage:0};}
+ if(rand(ctx)()>=R.hitChance(source,target)){addMirage(target);emit(ctx,'miss',{target});log(ctx,`${target.name} né được ${skill.name||'đòn đánh'}.`);attackEffects(source,target,skill,ctx,false);return {hit:false,damage:0,hpDamage:0,target};}
  const critical=single&&rand(ctx)()*100<R.effectiveStat(source,'critChance');
  const range=R.damageRange(skill,source,target);for(const edge of ['min','max'])for(const type of Object.keys(R.DAMAGE_TYPES))range[edge][type]*=mult;
  const resolved=R.finalDamageRange(range,source,target,skill.ignoreArmor||0,critical?R.effectiveStat(source,'critDamage')/100:1),n=R.rollInt(resolved.min,resolved.max,rand(ctx)),type=R.damageTypeOf(skill),actualByType={physical:0,magic:0,true:0};
@@ -53,7 +54,7 @@ function attack(source,target,skill,ctx,{reaction=false,deferLifesteal=false}={}
  if(actual>0&&skill.executeThreshold&&target.hp>0&&target.hp<source.maxhp*skill.executeThreshold&&!['boss','miniboss'].includes(target.rank)){const m=target.hp,a=damage(target,m,{source,type:'true'},ctx);total+=m;actual+=a;actualByType.true+=a;log(ctx,`${source.name} kết liễu ${target.name}.`);}
  if(target.hp>0&&source.passives.trueOnHit){const part={true:R.effectiveStat(source,'strength')*source.passives.trueOnHit*mult},m=R.finalDamageRange({min:part,max:part},source,target).min,a=damage(target,m,{source,type:'true',effect:'trueOnHit'},ctx);total+=m;actual+=a;actualByType.true+=a;}
  if(target.hp>0&&single&&source.buffs.divineBlessing){const part={magic:source.buffs.divineBlessing.amount*mult},m=R.finalDamageRange({min:part,max:part},source,target).min,a=damage(target,m,{source,type:'magic'},ctx);total+=m;actual+=a;actualByType.magic+=a;}
- addMirage(source);if(skill.status)applyEffect(source,target,skill.status,ctx);if(skill.trapStatus)applyEffect(source,target,skill.trapStatus,ctx);
+ addMirage(source);attackEffects(source,target,skill,ctx,true);
  if(source.buffs.enchant&&target.hp>0)applyEffect(source,target,{type:'weakness',turns:source.buffs.enchant.debuffTurns||2,chance:source.buffs.enchant.procChance||45,power:.15},ctx);
  gearHit(source,target,ctx);if(!deferLifesteal)omniVamp(source,[{hit:true,hpDamage:actual,target}],ctx);afterReceived(source,target,actualByType,ctx,reaction);
  return {hit:true,damage:total,hpDamage:actual,critical,target};
@@ -66,7 +67,7 @@ function utility(source,skill,target,ctx){if(skill.healing){const r=R.healingRan
  if(skill.extraMove){const before=R.effectiveStat(source,'speed');source.turnMoveBonus=(source.turnMoveBonus||0)+skill.extraMove;source.maxMove=R.effectiveStat(source,'speed');source.move+=source.maxMove-before;}
  if(skill.manaGain)restoreEnergy(source,skill.manaGain,ctx);
 }
-function resolveCast(source,skill,targets,ctx,recipient=source){const results=[],deferLifesteal=targets.length>1;if(R.damageTypeOf(skill)){for(const target of targets){if(source.hp<=0)break;results.push(attack(source,target,skill,ctx,{deferLifesteal}));}}else if(skill.aura){for(const target of targets)if(rand(ctx)()<R.hitChance(source,target))applyEffect(source,target,skill.aura,ctx);else{emit(ctx,'miss',{target});log(ctx,`${target.name} né được ${skill.name}.`);}}
+function resolveCast(source,skill,targets,ctx,recipient=source){const results=[],deferLifesteal=targets.length>1;if(R.damageTypeOf(skill)){for(const target of targets){if(source.hp<=0)break;results.push(attack(source,target,skill,ctx,{deferLifesteal}));}}else if(skill.aura){for(const target of targets){if(source.hp<=0)break;if(target.hp<=0)continue;if(!R.effectRequiresHit(skill.aura)||rand(ctx)()<R.hitChance(source,target))applyEffect(source,target,skill.aura,ctx);else{addMirage(target);emit(ctx,'miss',{target});log(ctx,`${target.name} né được ${skill.name}.`);}}}
  if(source.hp>0){if(deferLifesteal)omniVamp(source,results,ctx);utility(source,skill,recipient,ctx);const actual=results.reduce((n,r)=>n+r.hpDamage,0);if(skill.drain)heal(source,actual*skill.drain,ctx,{source:results.find(r=>r.hit)?.target,sources:results.filter(r=>r.hit&&r.hpDamage>0).map(r=>r.target),kind:'drain'});if(skill.shieldPerHit){const hits=results.filter(r=>r.hit).length;if(hits)shield(source,source,source.maxhp*skill.shieldPerHit*hits,2,ctx);}}
  return {results,hits:results.filter(r=>r.hit).length,damage:results.reduce((n,r)=>n+r.damage,0),hpDamage:results.reduce((n,r)=>n+r.hpDamage,0),criticals:results.filter(r=>r.critical).length};
 }

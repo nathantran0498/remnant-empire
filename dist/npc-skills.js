@@ -3,7 +3,7 @@
 const R=root.RemnantRules;
 function kit(actor){
  const lv=actor.level||1,n=lv-1,kind=actor.rank==='miniboss'?(actor.archetype||'alpha'):actor.species==='wolf'?'wolf':actor.archetype||actor.id,type=actor.damageType||'physical',attr=type==='magic'?'innerPower':'strength',scale=actor.damageScale||1;
- const hit=(id,name,icon,range,cost,cd,min,max,status,coefficient=1)=>({id:`npc-${kind}-${id}`,name,icon,activation:'active',kind:'enemy',type:'action',range,cost,cd,damageType:type,[type]:{min:{[attr]:coefficient*scale,base:(min+.2*n)*scale},max:{[attr]:coefficient*scale,base:(max+.2*n)*scale}},...(status?{status}:{})});
+ const hit=(id,name,icon,range,cost,cd,min,max,status,coefficient=1)=>({id:`npc-${kind}-${id}`,name,icon,activation:'active',kind:'enemy',type:'action',range,cost,cd,damageType:type,[type]:{min:{[attr]:coefficient*scale,base:(min+.2*n)*scale},max:{[attr]:coefficient*scale,base:(max+.2*n)*scale}},...(status?{status:{requiresHit:true,...status}}:{})});
  const buff=(id,name,icon,e)=>({id:`npc-${kind}-${id}`,name,icon,activation:'active',kind:'self',type:'bonus',range:0,cost:2,cd:3,buffs:[e]});
  const basic={id:'attack',name:kind==='wolf'||kind==='alpha'?'Cắn xé':'Đánh thường',icon:actor.icon||'⚔',activation:'active',type:'action',cost:0,cd:0,kind:'enemy',range:actor.range||1.5,damageType:type,[type]:{min:{[attr]:.85*scale},max:{[attr]:1.05*scale}}};
  if(kind==='bird')return [basic,hit('peck','Mỏ Xé','➶',1.5,3,2,2,5,{type:'bleed',turns:2,chance:25}),hit('eyes','Mổ Mắt','◈',1.5,3,3,1,3,{type:'blind',turns:1,chance:25,power:.25},.85),buff('wings','Cánh Biến Dị','➶',{type:'evasionBuff',turns:2,amount:8})];

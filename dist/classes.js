@@ -48,7 +48,8 @@ function finalDamageRange(r,source,target,ignore=0,crit=1){const calc=p=>{const 
 function damageAppearance(type,critical=false){return {color:critical?'#ffab45':DAMAGE_TYPES[type]?.color||'#fff',weight:critical||type==='true'?800:500};}
 function rollInt(min,max,random=Math.random){min=Math.floor(min);max=Math.max(min,Math.floor(max));return min+Math.floor(Math.max(0,Math.min(.999999999999,random()))*(max-min+1));}
 function hitChance(a,b){const acc=effectiveStat(a,'accuracy'),eva=effectiveStat(b,'evasion');return acc/(acc+eva);}
-function statusSucceeds(status,random=Math.random){return !!status&&random()*100<Math.max(0,Math.min(100,status.chance??100));}
+function statusSucceeds(status,random=Math.random){if(!status)return false;const chance=Math.max(0,Math.min(100,status.chance??100));return chance>=100||chance>0&&random()*100<chance;}
+function effectRequiresHit(effect){return effect?.requiresHit===true;}
 function createCooldown(turn,turns){const duration=Math.max(0,Math.floor(turns||0));return {duration,readyTurn:turn+duration+(duration?1:0)};}
 function cooldownRemaining(c,turn){return c?Math.max(0,Math.min(c.duration,c.readyTurn-turn)):0;}
 function createTimedEffect(source,definition){return {...E.resolve(definition),sourceId:source.id,sourceName:source.name,sourceOffense:{strength:effectiveStat(source,'strength'),innerPower:effectiveStat(source,'innerPower')},createdSourceTurn:source.turnCount||0,lastSourceEndTurn:source.turnCount||0,lastSourceTick:source.turnCount||0};}
@@ -83,7 +84,7 @@ function skillBodyHTML(skill,stats,target=null){const out=[],type=damageTypeOf(s
  if(skill.manaGain)out.push(`Hồi ${skill.manaGain} Năng lượng.`);
  if(skill.drain)out.push(`Hồi Máu bằng ${round2(skill.drain*100)}% sát thương thực gây ra.`);
  for(const spec of skill.buffs||[])out.push(`Nhận ${effectReference(spec,stats)}.`);
- const bad=skill.status||skill.trapStatus||skill.aura||skill.zoneStatus;if(bad)out.push(`${bad.chance??100}% xác suất gây ${effectReference(bad,stats)}${skill.kind==='zone'?' khi địch bước vào vùng':' khi trúng'}.`);
+ const bad=skill.status||skill.trapStatus||skill.aura||skill.zoneStatus;if(bad)out.push(`${bad.chance??100}% xác suất gây ${effectReference(bad,stats)}${skill.kind==='zone'?' khi địch bước vào vùng':effectRequiresHit(bad)?' khi đánh trúng':''}.`);
  if(skill.kind==='trap')out.push('Bẫy tồn tại 3 lượt; tối đa 2 bẫy.');if(skill.kind==='zone')out.push(`Vùng tồn tại ${skill.zoneTurns} lượt; mỗi địch chịu hiệu ứng một lần từ vùng này.`);
  if(skill.teleport||skill.teleportToTarget)out.push('Dịch chuyển tới vị trí hợp lệ, không tiêu hao quãng đường di chuyển.');
  return out.map(x=>`<p>${x}</p>`).join('');}
@@ -93,5 +94,5 @@ function skillList(id,level){return CLASSES[id].skills.map(s=>({...s}));}
 function xpThreshold(level){const lv=Math.max(1,Math.floor(Number(level)||1));return 100+45*(lv-1+Math.floor(lv/10));}
 function xpRequired(level){return level>=MAX_LEVEL?0:xpThreshold(level);}
 function xpForMonster(level){const lv=Math.max(0,Math.floor(Number(level)||0));return 3*Math.max(1,Math.floor(4*Math.sqrt(lv)));}
-root.RemnantRules={MAX_LEVEL,CLASSES,STAT_SCHEMA,EXTRA_STATS,CREATION_STATS,DAMAGE_TYPES,escapeHTML,round2,clampLevel,basicAttack,statsFor,aliases,effectiveStat,coefficient,damageTypeOf,damageRange,attackMultiplier,projectedDamageRange,rawDamage,mitigate,finalDamageRange,damageAppearance,rollInt,hitChance,statusSucceeds,createCooldown,cooldownRemaining,createTimedEffect,beginSourceTurn,endSourceTurn,turnOrder,rollInitiative,shieldAmount,healingRange,targetAllowed,isArea,affected,effectPrepared,effectReference,skillMetadata,skillMetaHTML,skillBodyHTML,skillInfo,STATUS_LABELS,skillList,xpThreshold,xpRequired,xpForMonster,defaultLoadout:()=>[]};
+root.RemnantRules={MAX_LEVEL,CLASSES,STAT_SCHEMA,EXTRA_STATS,CREATION_STATS,DAMAGE_TYPES,escapeHTML,round2,clampLevel,basicAttack,statsFor,aliases,effectiveStat,coefficient,damageTypeOf,damageRange,attackMultiplier,projectedDamageRange,rawDamage,mitigate,finalDamageRange,damageAppearance,rollInt,hitChance,statusSucceeds,effectRequiresHit,createCooldown,cooldownRemaining,createTimedEffect,beginSourceTurn,endSourceTurn,turnOrder,rollInitiative,shieldAmount,healingRange,targetAllowed,isArea,affected,effectPrepared,effectReference,skillMetadata,skillMetaHTML,skillBodyHTML,skillInfo,STATUS_LABELS,skillList,xpThreshold,xpRequired,xpForMonster,defaultLoadout:()=>[]};
 })(globalThis);

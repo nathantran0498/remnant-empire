@@ -1,6 +1,6 @@
 # Remnant of the Empire
 
-Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.24.4.
+Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.24.5.
 
 ## Chơi
 
@@ -232,3 +232,6 @@ V0.24.3: sau mỗi lần reset lượt thám hiểm, Irrowa có đúng9 bãi, Ta
 
 
 V0.24.4: thanh Máu của người chơi/đồng minh/địch dùng màu theo tỷ lệ Máu thật: ≥75% xanh lá tươi, ≥50% xanh lá nhạt, ≥25% cam, <25% đỏ. Đồng bộ HUD, bubble mục tiêu và thanh trên đầu tất cả loại nhân vật; màu cập nhật khi mất/hồi Máu, không cộng Khiên vào tỷ lệ. Thanh Năng lượng của cả người chơi và mục tiêu dùng cùng gradient xanh dương ở mọi mức. Chỉ cập nhật GitHub.
+
+
+V0.24.5: tách roll hiệu ứng theo điều kiện trong mô tả. Hiệu ứng không yêu cầu trúng đòn chỉ roll theo%;100% luôn áp dụng, kể cả phần sát thương bị né. Hiệu ứng ghi “khi đánh trúng” phải qua Chính xác/Né tránh trước rồi mới roll%. Hiệu Triệu không còn bị né; bubble kỹ năng và hướng dẫn dùng cùng metadata requiresHit. Xem [quy tắc và phân loại](docs/EFFECT_APPLICATION.md). Chỉ cập nhật GitHub.
