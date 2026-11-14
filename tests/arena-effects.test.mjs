@@ -8,7 +8,7 @@ test('hero buffs and debuffs stay in their own sidebar groups, expose hover deta
   await h.act('move',{x:8,y:7.5});await h.act('paladin-shield');
   assert.equal(h.$('#target-panel').hidden,true);assert.equal(h.$('#hero-buffs').hidden,false);
   const shield=h.$('#hero-buffs [data-effect="shield"]');assert.ok(shield.classList.contains('effect-positive'));assert.equal(shield.querySelector('.effect-turns').textContent,'2');
-  shield.dispatchEvent(new h.window.MouseEvent('mouseover',{bubbles:true}));assert.equal(h.$('#effect-bubble').hidden,false);assert.match(h.$('#effect-bubble').textContent,/Khiên Ảo.*27 điểm/);
+  shield.dispatchEvent(new h.window.MouseEvent('mouseover',{bubbles:true}));assert.equal(h.$('#effect-bubble').hidden,false);assert.match(h.$('#effect-bubble').textContent,/Khiên Ảo.*25 điểm/);
   h.window.Math.random=()=>0;h.$('#end-turn').click();await until(()=>!h.$('#end-turn').disabled);
   assert.equal(h.$('#hero-debuffs').hidden,false);const burn=h.$('#hero-debuffs [data-effect="burn"]');assert.ok(burn);assert.ok(burn.classList.contains('effect-negative'));burn.focus();assert.equal(h.$('#effect-bubble').hidden,false);assert.match(h.$('#effect-bubble').textContent,/4% Máu tối đa/);
   h.$('[data-unit="guard"]').click();assert.equal(h.$('#hero-buffs').hidden,false);assert.equal(h.$('#hero-debuffs').hidden,false);

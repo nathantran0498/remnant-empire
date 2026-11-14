@@ -1,5 +1,7 @@
 # Cân bằng và cây kỹ năng · v0.14.0
 
+> Các bảng chỉ số và sát thương phía dưới là mốc lịch sử. Bộ chỉ số hiện tại từ v0.24.1 theo GIA Tang CHI SO.docx được ghi tại [Chỉ số nhân vật](CLASS_STATS.md).
+
 Bản này thay thế số liệu chỉ số gốc v0.11. Máu/Sức mạnh/Nội lực Lv1 giảm khoảng30%, Chính xác Lv1 giảm75% so với mốc cũ, làm tròn gần nhất và tối thiểu1. Tăng trưởng mỗi cấp giữ nguyên. Tên và cơ chế kỹ năng giữ theo tài liệu; chỉ số, sát thương, hồi Máu và Khiên được hiệu chỉnh theo yêu cầu mới.
 
 ## Cây kỹ năng

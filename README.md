@@ -1,6 +1,6 @@
 # Remnant of the Empire
 
-Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.24.0.
+Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.24.1.
 
 ## Chơi
 
@@ -220,3 +220,6 @@ V0.23.1: tăng xác suất rơi Thịt Cá Sấu trong nhiệm vụ Hương vị
 
 
 V0.24.0: thêm [chính tuyến3 — Hiểm họa rừng sâu](docs/MAIN_QUEST_3.md), mở tại Cedric sau khi hoàn thành tuyến2 và đạtLv10. Năm chặng qua Mickey/Ulricht; Mickey Warrior Lv10 tự chiến đấu cùng người chơi trong các trận Vargan khi nhiệm vụ săn còn hoạt động. Thu3 Nấm Bào Tử Kì Dị từ Cây Hắc Ám Taxorr với20% ẩn, rồi chuyển Thuốc giảm đau cho Mickey. Tổng thưởng1185XP/705Relz/1 vũ khí Uncommon Lv10 đúng class/3 Tiểu Hoàn Đan. Chỉ cập nhật GitHub.
+
+
+V0.24.1: cập nhật chính xác chỉ số gốc và tăng trưởng của9 chỉ số/6 class theo GIA Tang CHI SO.docx; xem [bảng hiện tại](docs/CLASS_STATS.md). Nhân vật đã lưu được tính lại khi mở bản mới, giữ cấp/XP/Relz/kỹ năng/trang bị/vật phẩm/nhiệm vụ và vị trí. Không cần tạo lại hoặc reset điểm. Chỉ cập nhật GitHub.
