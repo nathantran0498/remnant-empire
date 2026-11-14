@@ -38,3 +38,6 @@ V0.13.4: xem trước trang bị bằng hover/focus/chọn. Dòng chỉ số gi�
 Danh mục mới theo [ITEM.docx](EQUIPMENT_CATALOG.md), có yêu cầu cấp/class và75 mẫu. Nhân vật mới bắt đầu với túi trang bị rỗng; mua Common ở Arch. Bộ sinh sáu độ hiếm và pool phụ được giữ cho hệ thống đồ rơi về sau; shop không bán các độ hiếm khác.
 
 `gearCounts` là số lượng sở hữu, tách khỏi danh mục; một món đang mặc chiếm một đơn vị. Trang bị không thuộc túi, sai class hoặc thiếu cấp không được mặc và không cộng chỉ số. Từ v0.18.15, toàn bộ đồ ngoài ITEM bị xóa khỏi cả túi và ô đang mặc trong save thường và mọi class thử nghiệm, không chuyển đổi hay hoàn tiền. Danh mục chỉ có 75 mẫu ITEM × 6 độ hiếm; không còn bộ sinh hoặc tự cấp đồ mẫu cũ. Các món ITEM đang sở hữu giữ nguyên số lượng, dòng phụ và điều kiện mặc.
+
+
+V0.24.6: Cường Lực (Fighter) cộng2 Sức mạnh mỗi bậc: +2 / +4 / +6 / +8 / +10, tối đa5 bậc. Giữ điều kiện học, giá1 điểm/bậc và bậc trong save; bảng chỉ số và chiến đấu tự tính lại theo mức mới.

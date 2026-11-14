@@ -1,6 +1,6 @@
 # Remnant of the Empire
 
-Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.24.5.
+Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.24.6.
 
 ## Chơi
 
@@ -235,3 +235,6 @@ V0.24.4: thanh Máu của người chơi/đồng minh/địch dùng màu theo t�
 
 
 V0.24.5: tách roll hiệu ứng theo điều kiện trong mô tả. Hiệu ứng không yêu cầu trúng đòn chỉ roll theo%;100% luôn áp dụng, kể cả phần sát thương bị né. Hiệu ứng ghi “khi đánh trúng” phải qua Chính xác/Né tránh trước rồi mới roll%. Hiệu Triệu không còn bị né; bubble kỹ năng và hướng dẫn dùng cùng metadata requiresHit. Xem [quy tắc và phân loại](docs/EFFECT_APPLICATION.md). Chỉ cập nhật GitHub.
+
+
+V0.24.6: Cường Lực của Fighter cộng2 Sức mạnh mỗi bậc, tối đa5 bậc (+10). Giữ bậc đã học trong save và tự tính lại chỉ số: bậc4 cộng8 thay vì20. Mickey dùng cùng mức cộng mới. Chỉ cập nhật GitHub.
