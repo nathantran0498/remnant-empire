@@ -1,6 +1,6 @@
 # Remnant of the Empire
 
-Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.23.0.
+Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.23.1.
 
 ## Chơi
 
@@ -214,3 +214,6 @@ V0.22.2: bãi thường có đại diện Sói/Cá sấu/Dơi luôn gồm3 quái
 
 
 V0.23.0: [Hậu tuyến Bolspock](docs/BOLSPOCK.md) thuộc SOLGAARD,65×35m, mở riêng ởLv11. Bối cảnh chiến tranh u ám và các bãi lửa chuyển động;2 arena riêng. Ivan bị thương ngồi tựa đá tại điểm xuất hiện. Chim biến dị theo bầy1–3, Binh Sĩ Nhiễm Độc có nửa mặt tím tái theo nhóm1–2 hoặc2 lính kèm1 loại khác, Thuật Sư Hắc Ám có bộ chiêu riêng. Racule Lv15 đi cùng2 Dơi Quỷ Dị Lv15, spawn25%, rơi1–3 món Lv10 hoặc15 với Uncommon75%/Common20%/Epic5%, mọi class. Kích thước map áp dụng cho camera/minimap/đường đi/giới hạn vị trí. Chỉ cập nhật GitHub.
+
+
+V0.23.1: tăng xác suất rơi Thịt Cá Sấu trong nhiệm vụ Hương vị đầm lầy của Rémy từ45% lên50%. Áp dụng cho Cá sấu nhiễm bệnh và Krokk tại Taxorr khi đã nhận nhiệm vụ; giữ ẩn tỷ lệ trên giao diện. Chỉ cập nhật GitHub.
