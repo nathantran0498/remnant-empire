@@ -1,0 +1,64 @@
+# Lò chế tạo Arch · v0.25.0
+
+Thay lựa chọn Cường hóa bằng **Chế tạo**. Popup dùng phong cách game, hai tab folder **Hợp thành / Chế tạo**, nút quay lại hội thoại Arch và Thoát. Mua, Bán và lựa chọn nhiệm vụ giữ nguyên; Khảm nạm tiếp tục khóa.
+
+## Nguyên liệu và hợp thành
+
+| Nguyên liệu thô | Thành phẩm cấp 1 |
+|---|---|
+| 3 Que gỗ | 1 Gỗ công nghiệp cấp 1 |
+| 3 Đá | 1 Đá công nghiệp cấp 1 |
+| 3 Da thô | 1 Da cứng cấp 1 |
+| 3 Ngọc thạch thô | 1 Ngọc tinh chế cấp 1 |
+
+Mỗi ba nguyên liệu cùng loại, cùng cấp1–4 hợp thành một nguyên liệu loại đó ở cấp tiếp theo. Cấp1 / 2 / 3 / 4 / 5 tương ứng Common / Uncommon / Rare / Epic / Legendary. Cần243 nguyên liệu thô và121 lần hợp thành để tạo một nguyên liệu cấp5. Không hợp thành đồng hoặc cấp6, không trộn loại/cấp trong cùng một lần hợp thành.
+
+Mỗi lần hợp thành tốn **50 Relz**. Chọn công thức chỉ đưa ba nguyên liệu vào xem trước; bấm Hợp thành mới đồng thời trừ nguyên liệu, thu phí và thêm thành phẩm. Bỏ nguyên liệu, đổi tab, quay lại hoặc đóng popup không tiêu hao gì. Giá hiện ngay trên nút, không ghi thêm diễn giải về giá trong giao diện.
+
+## Nguyên liệu từ chiến thắng
+
+Mỗi đối thủ thuộc danh sách dưới đây cho1–3 nguyên liệu thô sau khi thắng trận. Roll riêng cho từng đối thủ, cộng dồn cùng loại thành một khối chiến lợi phẩm; không nhận lặp khi mở lại trận đã hoàn thành.
+
+| Loại quái | Khu vực | Nguyên liệu |
+|---|---|---|
+| Sói Irrowa | Rừng Irrowa | Da thô |
+| Cá sấu nhiễm bệnh / Dơi quỷ dị | Đầm lầy Taxorr | Da thô |
+| Chim biến dị | Hậu tuyến Bolspock | Da thô |
+| Pháp sư hoang dã | Rừng Irrowa | Ngọc thạch thô |
+| Cây hắc ám | Đầm lầy Taxorr | Ngọc thạch thô |
+| Thuật Sư Hắc Ám | Hậu tuyến Bolspock | Ngọc thạch thô |
+
+Miniboss không tự thêm loại rơi mới; đội hộ vệ đúng loại/khu vực vẫn rơi nguyên liệu. Đồ rơi hiển thị cùng trang bị sau trận, với bubble chung, rồi lưu vào Túi đồ. Bỏ trận hoặc thua không cấp chiến lợi phẩm.
+
+## Chế tạo trang bị
+
+Thanh công thức bên trái mở/thu gọn theo nhóm, cho chọn mọi class. Hiện có18 công thức từ catalog hiện hành, không bổ sung mẫu trang bị mới:
+
+| Nhóm | Cấp trang bị | Nguyên liệu |
+|---|---:|---|
+| Vũ khí (6 class) | 10 | 3 Gỗ công nghiệp + 3 Đá công nghiệp |
+| Mũ (3 nhóm giáp) | 10 | 2 Da cứng + 3 Đá công nghiệp |
+| Giáp (3 nhóm giáp) | 15 | 3 Da cứng + 4 Đá công nghiệp |
+| Găng tay | 15 | 3 Da cứng + 2 Gỗ công nghiệp |
+| Giày | 15 | 3 Da cứng + 2 Gỗ công nghiệp |
+| Nhẫn (2 loại) | 15 | 4 Ngọc tinh chế + 1 Đá công nghiệp |
+| Dây chuyền (2 loại) | 10 | 4 Ngọc tinh chế + 1 Đá công nghiệp |
+
+Các món chưa được người dùng ghi cấp lấy mốc sớm nhất từ Lv10 trở lên trong catalog: găng tay/giày/nhẫn Lv15, dây chuyền Lv10. Không suy diễn công thức cho cấp cao hơn. Người chơi chọn độc lập cấp1–5 của hai loại nguyên liệu. Luôn nhận một trang bị thuộc công thức đã chọn, không tự mặc; điều kiện mặc theo class/cấp giữ nguyên.
+
+Phí chế tạo là **75% giá Common của đúng món và cấp trong shop**, làm tròn xuống thành Relz nguyên; không thay đổi theo kết quả roll độ hiếm. Món Lv10 có giá Common165 → phí123; món Lv15 có giá Common240 → phí180. Giao diện chỉ ghi số tiền trên nút Chế tạo, không ghi công thức giá. Thiếu nguyên liệu/Relz, công thức không hợp lệ hoặc đầy ngăn thành phẩm không trừ đồ/tiền.
+
+## Tỷ lệ độ hiếm
+
+- Không ra độ hiếm cao hơn cấp nguyên liệu cao nhất; không ra Mythic.
+- Hai nguyên liệu cấp1 chỉ ra Common.
+- Với cấp cao nhất H>1, cấp thấp nhất L, tỷ lệ độ hiếm cao nhất là `40 × L / H` phần trăm. Cùng cấp đạt40%; lệch cấp giảm tỷ lệ. Đổi chỗ hai cấp nguyên liệu không thay tỷ lệ.
+- Phần còn lại phân bổ cho độ hiếm thấp hơn theo trọng số1,2,4,...; mỗi độ hiếm ngoài Common chặn tối đa40%, phần dư chuyển về Common. Tổng tỷ lệ luôn100%.
+- Gỗ3/Đá1 → Rare13.3%, Uncommon40%, Common46.7%; Gỗ3/Đá2 → Rare26.7%, Uncommon40%, Common33.3%; Gỗ3/Đá3 → Rare40%, Uncommon40%, Common20%.
+- Hai nguyên liệu cấp5 → Legendary40%, Epic32%, Rare16%, Uncommon8%, Common4%.
+
+Bảng tỷ lệ hiển thị một chữ số thập phân trước khi chế tạo. Hover tên độ hiếm xem đầy đủ chỉ số trang bị tương ứng theo catalog hiện hành; không hiển thị công thức tỷ lệ cho người chơi.
+
+## Lưu và túi đồ
+
+`world.materials` chứa nguyên liệu: `wood`, `stone`, `copper`, `hide`, `gem` và `industrial-{wood|stone|hide|gem}-{1..5}`. `MATERIALS` chứa cả nguyên liệu thô/công nghiệp; `RESOURCES` vẫn chỉ có ba loại xuất hiện trên bản đồ. Tải lại, đổi khu vực, nhận XP và tiếp tục nhân vật giữ nguyên nguyên liệu/đồ đã tạo. Túi đồ chỉ hiện số lượng dương, màu tên theo độ hiếm và bubble vật phẩm thống nhất. Chưa có giá bán Da/Ngọc và nguyên liệu công nghiệp, nên cửa hàng không liệt kê chúng trong đồ bán.
