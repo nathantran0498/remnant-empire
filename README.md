@@ -1,6 +1,6 @@
 # Remnant of the Empire
 
-Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.24.1.
+Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.24.2.
 
 ## Chơi
 
@@ -223,3 +223,6 @@ V0.24.0: thêm [chính tuyến3 — Hiểm họa rừng sâu](docs/MAIN_QUEST_3.
 
 
 V0.24.1: cập nhật chính xác chỉ số gốc và tăng trưởng của9 chỉ số/6 class theo GIA Tang CHI SO.docx; xem [bảng hiện tại](docs/CLASS_STATS.md). Nhân vật đã lưu được tính lại khi mở bản mới, giữ cấp/XP/Relz/kỹ năng/trang bị/vật phẩm/nhiệm vụ và vị trí. Không cần tạo lại hoặc reset điểm. Chỉ cập nhật GitHub.
+
+
+V0.24.2: hệ số chỉ số chính so với Common: Uncommon+10%, Rare+15%, Epic+21%, Legendary+32%, Mythic+45%. Tăng tối thiểu so với Common theo bậc: flat+1/1/2/2/3, chỉ số phần trăm+0.1/0.1/0.2/0.2/0.3 điểm %. Giá trị trang bị tăng cùng hệ số, bán lại một nửa làm tròn xuống. Áp dụng cho đồ đang sở hữu/đang mặc khi mở bản mới; giữ dòng phụ và hiệu ứng. Chỉ cập nhật GitHub.

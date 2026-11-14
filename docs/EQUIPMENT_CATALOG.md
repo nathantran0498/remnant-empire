@@ -118,3 +118,6 @@ Nguồn thiết kế: `ITEM.docx` do người dùng đính kèm, dùng làm dữ
 | Dây chuyền bạch ngân | 30 | Tất cả | +10 Sức mạnh; +1.0% Tỉ lệ chí mạng | 465 |
 | Dây chuyền mã não | 30 | Tất cả | +10 Nội lực; +2 Nội năng | 465 |
 
+
+
+V0.24.2: chỉ số chính và giá trị dùng hệ số Common×1/1.10/1.15/1.21/1.32/1.45. Chỉ số còn chịu mức tăng tối thiểu theo độ hiếm; xem [quy tắc chi tiết](CHARACTER_AND_SKILLS.md). Giá trị làm tròn xuống theo Relz, bán lại một nửa làm tròn xuống.

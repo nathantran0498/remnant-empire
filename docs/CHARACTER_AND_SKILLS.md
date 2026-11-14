@@ -12,14 +12,16 @@ Save trước v10 được hoàn điểm vì cây mới thay đổi toàn bộ. 
 
 Bảy slot theo phiên bản hiện tại; lọc class và slot, bubble thông tin + Trang bị/Tháo. Món đang mặc đứng đầu, chấm tròn xanh góc phải icon. Số cuối cập nhật trực tiếp khi thay.
 
-| Độ hiếm | Hệ số chính | Dòng chỉ số cơ bản | Dòng hiệu ứng đặc biệt |
-|---|---:|---:|---:|
-| Common, trắng |1.00|0|0|
-| Uncommon, xanh lá |1.10|1|0|
-| Rare, xanh dương |1.21|2|0|
-| Epic, tím |1.42|2|1|
-| Legendary, cam |1.66|3|1|
-| Mythic, đỏ |1.93|4|1|
+| Độ hiếm | Hệ số chính / giá trị | Tăng tối thiểu flat / % | Dòng chỉ số cơ bản | Dòng hiệu ứng đặc biệt |
+|---|---:|---:|---:|---:|
+| Common, trắng |1.00|0 / 0%|0|0|
+| Uncommon, xanh lá |1.10|+1 / +0.1%|1|0|
+| Rare, xanh dương |1.15|+1 / +0.1%|2|0|
+| Epic, tím |1.21|+2 / +0.2%|2|1|
+| Legendary, cam |1.32|+2 / +0.2%|3|1|
+| Mythic, đỏ |1.45|+3 / +0.3%|4|1|
+
+Hệ số chỉ số chính từ v0.24.2 lần lượt bằng Common ×1/1.10/1.15/1.21/1.32/1.45; tính trực tiếp từ Common. Mỗi chỉ số chính lấy max(Common × hệ số, Common + mức tăng tối thiểu), làm tròn hai chữ số trong dữ liệu. Flat dùng mức tăng điểm; critChance/critDamage/damageReduction/omniVamp dùng điểm phần trăm. Mức tăng tối thiểu tính trực tiếp từ Common, không cộng dồn qua các bậc. Giá trị trang bị = floor(giá Common × hệ số), giá bán lại = floor(giá trị / 2), không nhân hệ số thêm lần nữa. Shop Arch vẫn chỉ bán Common. Trang bị trong túi hoặc đang mặc được tính lại từ ID khi mở bản mới; dòng phụ và hiệu ứng cố định giữ nguyên.
 
 Epic trở lên luôn có đúng một dòng đặc biệt, bên cạnh số dòng cơ bản. Common/Uncommon/Rare không có dòng đặc biệt. Dòng cơ bản Uncommon dùng cùng khoảng chỉ số với Rare/Epic. Dòng phụ được sinh cố định theo từng món, không reroll khi mở menu; các món đang sở hữu áp dụng ngân sách dòng mới. Các % tăng cùng chỉ số cộng tuyến tính (10%+5%=15%), các điểm % crit/DR/hút máu cộng trực tiếp. Chỉ số gốc cộng chỉ số chính của đồ và bị động đã học, rồi áp dụng tổng %; bảng chỉ hiện kết quả cuối.
 

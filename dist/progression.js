@@ -2,12 +2,12 @@
 'use strict';
 const R=root.RemnantRules,E=root.RemnantEffects;
   const RARITIES=[
-    {id:'Common',color:'#ffffff',multiplier:1,basicLines:0,specialLines:0,lines:0},
-    {id:'Uncommon',color:'#6ed88a',multiplier:1.10,basicLines:1,specialLines:0,lines:1},
-    {id:'Rare',color:'#65aaff',multiplier:1.21,basicLines:2,specialLines:0,lines:2},
-    {id:'Epic',color:'#c493ff',multiplier:1.42,basicLines:2,specialLines:1,lines:3},
-    {id:'Legendary',color:'#ffad53',multiplier:1.66,basicLines:3,specialLines:1,lines:4},
-    {id:'Mythic',color:'#ff7575',multiplier:1.93,basicLines:4,specialLines:1,lines:5}
+    {id:'Common',color:'#ffffff',multiplier:1,minFlat:0,minRate:0,basicLines:0,specialLines:0,lines:0},
+    {id:'Uncommon',color:'#6ed88a',multiplier:1.10,minFlat:1,minRate:0.1,basicLines:1,specialLines:0,lines:1},
+    {id:'Rare',color:'#65aaff',multiplier:1.15,minFlat:1,minRate:0.1,basicLines:2,specialLines:0,lines:2},
+    {id:'Epic',color:'#c493ff',multiplier:1.21,minFlat:2,minRate:0.2,basicLines:2,specialLines:1,lines:3},
+    {id:'Legendary',color:'#ffad53',multiplier:1.32,minFlat:2,minRate:0.2,basicLines:3,specialLines:1,lines:4},
+    {id:'Mythic',color:'#ff7575',multiplier:1.45,minFlat:3,minRate:0.3,basicLines:4,specialLines:1,lines:5}
   ];
   const SLOTS=[['weapon','Vũ khí','⚔'],['helmet','Mũ','♜'],['armor','Áo giáp','◈'],['gloves','Găng tay','✋'],['boots','Giày','♟'],['ring','Nhẫn','◉'],['necklace','Dây chuyền','◇']].map(([id,name,icon])=>({id,name,icon}));
   const RATE_KEYS=new Set(['critChance','critDamage','damageReduction','omniVamp']);
@@ -32,7 +32,7 @@ for(const id of ['freeze','poison','bleed','burn','armorBreak','resistBreak','re
   function standardItems(){if(!standardCatalog)standardCatalog=(root.RemnantGear?.TEMPLATES||[]).flatMap((t,index)=>RARITIES.map(r=>{
     // Fixed seeds keep affixes stable between menus; budgets follow rarity.
     const rolled=rollAffixes(`${t.classes[0]}-${t.slot}-${r.id}-${index+1}`,r);
-    return {...rolled,id:`gear-${t.id}-${r.id}`,templateId:t.id,name:t.name,slot:t.slot,rarity:r.id,classes:[...t.classes],requiredLevel:t.requiredLevel,price:t.price,primary:Object.fromEntries(Object.entries(t.primary).map(([k,v])=>[k,R.round2(v*r.multiplier)]))};
+    return {...rolled,id:`gear-${t.id}-${r.id}`,templateId:t.id,name:t.name,slot:t.slot,rarity:r.id,classes:[...t.classes],requiredLevel:t.requiredLevel,price:Math.floor(t.price*r.multiplier),primary:Object.fromEntries(Object.entries(t.primary).map(([k,v])=>[k,R.round2(Math.max(v*r.multiplier,v+(RATE_KEYS.has(k)?r.minRate:r.minFlat)))]))};
   }));return standardCatalog;}
   // ITEM is the only playable catalog; no prototype item generation or grants.
   function inventoryFor(classId){return R.CLASSES[classId]?standardItems():[];}
