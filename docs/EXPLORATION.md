@@ -31,3 +31,6 @@ V0.16.0: Von Schwarzer giao nhiệm vụ phụ tuyến lặp lại Hiểm họa 
 V0.17.0: chọn vùng SOLGAARD Lv1–15 trước Thành Solgaard/Rừng Irrowa Lv1–5. Modal phủ nền tối/mờ, tạm dừng di chuyển/camera và giữ focus, có Back/Esc/bấm nền để đóng. Arena rừng ngẫu nhiên giữa nền cũ, Trảng rừng và Bờ suối; địa hình chặn di chuyển/tầm nhìn/AI theo đúng nền, giữ nguyên khi đổi menu hoặc thử lại. Chi tiết trong README.
 
 V0.17.1: khi đang thám hiểm rồi mở trang khác, thanh cố định có Quay lại thám hiểm cùng tên khu hiện tại. Quay lại trực tiếp giữ nguyên tọa độ, camera, seed, quái đã hạ và tài nguyên đã nhặt; không qua bộ chọn vùng/địa điểm. Trận chưa kết thúc ưu tiên Quay lại trận chiến; sau khi về bản đồ, thanh tiếp tục theo bản đồ hiện tại.
+
+
+V0.23.0: SOLGAARD thêm Hậu tuyến Bolspock65×35m, quáiLv11–17, mở ởLv11. Mỗi zone có kích thước riêng cho camera/minimap/đi lại. Xem [Bolspock](BOLSPOCK.md).

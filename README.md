@@ -1,6 +1,6 @@
 # Remnant of the Empire
 
-Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.22.2.
+Bản thử RPG chiến thuật theo lượt, chạy bằng HTML/CSS/JavaScript và Canvas 2D. Phiên bản 0.23.0.
 
 ## Chơi
 
@@ -57,7 +57,7 @@ V0.11.1 sửa đồng bộ Tốc độ/di chuyển, preview sát thương khi c�
 
 ## Thám hiểm · v0.13.0
 
-Bấm **THÁM HIỂM** để mở menu vùng đất ở giữa màn hình, với nền sau tối và mờ. Chọn SOLGAARD Lv1–15 rồi chọn Thành Solgaard hoặc Rừng Irrawa Lv1–5. Mỗi thẻ có hình đại diện, tên và cấp quái. Chọn Thành Solgaard hoặc Rừng Irrawa. Khung khám phá phủ phần màn hình bên phải thanh điều hướng, bản đồ72×40m gấp12 lần diện tích đấu trường.
+Bấm **THÁM HIỂM** để mở menu vùng đất ở giữa màn hình, với nền sau tối và mờ. Chọn SOLGAARD Lv1–17 để xem Thành Solgaard, Irrawa Lv1–5, Taxorr Lv6–10 và Hậu tuyến Bolspock Lv11–17. Mỗi thẻ có hình đại diện, tên và cấp quái. Chọn Thành Solgaard hoặc Rừng Irrawa. Khung khám phá phủ phần màn hình bên phải thanh điều hướng, bản đồ72×40m gấp12 lần diện tích đấu trường.
 
 - Chuột trái: đi tới điểm trống, tự vòng vật cản. Bấm NPC/tài nguyên/nhóm địch để tự tới gần và tương tác. Không giới hạn mét theo lượt ngoài khám phá.
 - Rê sát viền: kéo camera từ từ. **Về nhân vật** đưa camera về chỗ đang đứng.
@@ -211,3 +211,6 @@ V0.22.1: Kim Giáp của Fighter dùng Bonus Action; đồng bộ mô tả, bi�
 
 
 V0.22.2: bãi thường có đại diện Sói/Cá sấu/Dơi luôn gồm3 quái đúng loại và cấp của đại diện. Áp dụng cho Irrawa/Taxorr, map gốc và các lần sinh lại; XP/Relz và chỉ số theo nhóm tính từ đội hình thực. Nhóm hỗn hợp có đại diện khác và đội hình miniboss giữ nguyên. Chỉ cập nhật GitHub.
+
+
+V0.23.0: [Hậu tuyến Bolspock](docs/BOLSPOCK.md) thuộc SOLGAARD,65×35m, mở riêng ởLv11. Bối cảnh chiến tranh u ám và các bãi lửa chuyển động;2 arena riêng. Ivan bị thương ngồi tựa đá tại điểm xuất hiện. Chim biến dị theo bầy1–3, Binh Sĩ Nhiễm Độc có nửa mặt tím tái theo nhóm1–2 hoặc2 lính kèm1 loại khác, Thuật Sư Hắc Ám có bộ chiêu riêng. Racule Lv15 đi cùng2 Dơi Quỷ Dị Lv15, spawn25%, rơi1–3 món Lv10 hoặc15 với Uncommon75%/Common20%/Epic5%, mọi class. Kích thước map áp dụng cho camera/minimap/đường đi/giới hạn vị trí. Chỉ cập nhật GitHub.
