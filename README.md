@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.25.1**.
+Game RPG chiến thuật theo lượt · **v0.26.0**.
 
 ## Vào game
 
@@ -15,7 +15,7 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 - Sáu class: Fighter, Paladin, Rogue, Ranger, Warlock, Wizard; phát triển tới Lv30 với cây kỹ năng riêng.
 - Chiến đấu theo lượt, di chuyển theo mét, kỹ năng đơn mục tiêu/AoE, Action và Bonus Action.
 - Thám hiểm Solgaard, rừng Irrowa, đầm lầy Taxorr và hậu tuyến Bolspock; gặp NPC, thu thập tài nguyên, chiến đấu và săn miniboss.
-- Ba chuỗi nhiệm vụ chính tuyến, nhiệm vụ lặp lại và đồng minh NPC tham chiến.
+- Bốn chuỗi nhiệm vụ chính tuyến, nhiệm vụ lặp lại và đồng minh NPC tham chiến.
 - Trang bị tới Lv30, sáu độ hiếm, túi đồ, so sánh chỉ số và mua bán bằng Relz.
 - Lò rèn Arch: hợp thành bốn nhóm nguyên liệu tới cấp5 và chế tạo vũ khí/trang bị bằng nguyên liệu tự chọn.
 - Lưu tiến trình cục bộ; có thể chuyển qua các trang nhân vật rồi quay lại trận hoặc khu vực đang chơi.
@@ -24,7 +24,8 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 
 | Phiên bản | Cập nhật tổng thể |
 |---|---|
-| **0.25.1** | Giữ chỉ số cơ bản trong xem trước, ẩn nội dung dòng phụ, chọn ngẫu nhiên riêng mỗi món chế tạo và thêm số dư Relz ở lò rèn. |
+| **0.26.0** | Thêm chính tuyến 4 — Hỗ trợ Hậu tuyến, mười chặng nhiệm vụ và Ivan Paladin Lv15 đồng hành khi săn Krokk. |
+| 0.25.1 | Giữ chỉ số cơ bản trong xem trước, ẩn nội dung dòng phụ, chọn ngẫu nhiên riêng mỗi món chế tạo và thêm số dư Relz ở lò rèn. |
 | 0.25.0 | Mở lò chế tạo Arch, hợp thành nguyên liệu, bổ sung nguyên liệu rơi từ quái và công thức trang bị. Rút gọn README. |
 | 0.24.6 | Giảm Sức mạnh cộng từ Cường Lực, giữ giới hạn năm bậc. |
 | 0.24.5 | Tách xác suất trúng đòn và xác suất gây hiệu ứng theo mô tả kỹ năng. |
