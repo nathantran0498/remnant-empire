@@ -5,7 +5,7 @@ html=html.replace(/<script[^>]+src="([^"?]+)(?:\?[^"\s]*)?"[^>]*><\/script>/g,(_
 // Store each image once and reuse its data URL across the self-contained page.
 const images={};
 html=html.replace(/<img([^>]*?)src="(assets\/[^"?]+)(?:\?[^"\s]*)?"/g,(_,attributes,file)=>{
-  images[file]='data:image/png;base64,'+readFileSync(new URL('../dist/'+file,import.meta.url)).toString('base64');
+  images[file]='data:image/'+(file.endsWith('.webp')?'webp':'png')+';base64,'+readFileSync(new URL('../dist/'+file,import.meta.url)).toString('base64');
   return `<img${attributes}data-embedded-image="${file}"`;
 });
 if(Object.keys(images).length)html=html.replace('</body>',()=>`<script>(()=>{const images=${JSON.stringify(images)};document.querySelectorAll('[data-embedded-image]').forEach(img=>{img.src=images[img.dataset.embeddedImage];img.removeAttribute('data-embedded-image');});})();</script></body>`);

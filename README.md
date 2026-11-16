@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.28.0**.
+Game RPG chiến thuật theo lượt · **v0.29.0**.
 
 ## Vào game
 
@@ -24,7 +24,8 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 
 | Phiên bản | Cập nhật tổng thể |
 |---|---|
-| **0.28.0** | Làm mới hình trang bị, nguyên liệu, thuốc và vật phẩm nhiệm vụ với vật thể đơn giản trên nền gradient; đồng bộ túi đồ, shop, lò rèn, phần thưởng và ô thuốc combat. |
+| **0.29.0** | Thêm cổng dịch chuyển có vòng xoáy và gió sát đất, nối Solgaard, Irrawa, Taxorr và Bolspock; hiển thị cổng trên bản đồ nhỏ và giữ điều kiện mở vùng. |
+| 0.28.0 | Làm mới hình trang bị, nguyên liệu, thuốc và vật phẩm nhiệm vụ với vật thể đơn giản trên nền gradient; đồng bộ túi đồ, shop, lò rèn, phần thưởng và ô thuốc combat. |
 | 0.27.1 | Bỏ Bất Động khỏi Bộc Liệt Tiễn theo xác nhận; giữ bảng B1→B5 và dấu Xạ Kích tồn tại hết trận. |
 | 0.27.0 | Làm lại cây kỹ năng sáu class theo tài liệu mới, cập nhật cơ chế chiến đấu và bổ sung 72 hình đại diện kỹ năng. Giữ tiến trình save hiện tại. |
 | 0.26.0 | Thêm chính tuyến 4 — Hỗ trợ Hậu tuyến, mười chặng nhiệm vụ và Ivan Paladin Lv15 đồng hành khi săn Krokk. |
