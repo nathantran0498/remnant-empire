@@ -444,3 +444,36 @@ main#battle-view{height:auto;min-height:0;padding-top:12px;padding-bottom:10px}
 
 #battle-view #skills .skill .skill-icon:has(.move-art){position:absolute;inset:3px;height:auto;line-height:0;border-radius:3px;overflow:hidden}
 .move-art{display:block;width:100%;height:100%}
+
+/* Simple object illustrations, shared by all item surfaces and rarity variants. */
+.item-art{display:inline-block;flex:none;width:100%;height:100%;background-size:400% 400%;background-position:var(--item-x) var(--item-y);background-repeat:no-repeat;border-radius:inherit;vertical-align:middle;pointer-events:none;font-size:0;line-height:0}
+.item-atlas-01{background-image:url(item-atlas-01.webp)}
+.item-atlas-02{background-image:url(item-atlas-02.webp)}
+.item-atlas-03{background-image:url(item-atlas-03.webp)}
+.item-atlas-04{background-image:url(item-atlas-04.webp)}
+.item-atlas-05{background-image:url(item-atlas-05.webp)}
+.item-atlas-06{background-image:url(item-atlas-06.webp)}
+.item-atlas-07{background-image:url(item-atlas-07.webp)}
+
+.item-avatar:has(>.item-art),.slot-icon:has(>.item-art),.shop-avatar:has(>.item-art),.bag-avatar:has(>.item-art),.craft-material-icon:has(>.item-art),.craft-tree-icon:has(>.item-art),.quest-reward:has(>.item-art){position:relative;isolation:isolate}
+.item-avatar>.item-art,.slot-icon>.item-art,.shop-avatar>.item-art,.bag-avatar>.item-art,.craft-material-icon>.item-art,.craft-tree-icon>.item-art,.quest-reward>.item-art{position:absolute;inset:2px;width:auto;height:auto;border-radius:3px;z-index:0}
+.item-avatar:has(>.item-art){height:39px}
+.item-avatar.large:has(>.item-art){width:60px;height:60px;flex-basis:60px}
+.equipment-slot .slot-icon:has(>.item-art){width:36px;height:36px;flex-basis:36px}
+.equipped-dot{z-index:4}
+.bag-avatar .bag-quantity,.craft-material-icon small{z-index:2}
+.item-equip-slot>.item-art{display:block;width:min(54px,100%);height:auto;aspect-ratio:1;margin:0 auto 4px;border-radius:5px;border:1px solid #bca477}
+.craft-preview-art,.craft-result-art{display:inline-block;flex:none;width:28px;height:28px;vertical-align:middle;border:1px solid var(--rarity,#a99d78);border-radius:4px;overflow:hidden}
+.craft-chance-name{display:inline-flex;align-items:center;gap:8px}
+.craft-result-art{width:36px;height:36px;margin-right:5px}
+#battle-view .battle-items .skill-icon:has(.item-art){position:absolute;inset:2px;height:auto;line-height:0;border-radius:3px;overflow:hidden}
+#battle-view .battle-items .skill-resource,#battle-view .battle-items .key,#battle-view .battle-items .item-count{z-index:2;border-radius:3px;padding:2px 3px;background:#101b1ee6;color:#fff0ce;box-shadow:0 1px 3px #0008}
+#battle-view .battle-items .skill-resource{left:3px;top:3px;right:auto;bottom:auto}
+#battle-view .battle-items .key{left:auto;right:3px;top:3px;bottom:auto;font-size:8px}
+#battle-view .battle-items .item-count{right:3px;left:auto;bottom:3px;font-size:10px}
+#battle-view .battle-items .skill:disabled .item-art{filter:saturate(.65)}
+
+.craft-tree-content .craft-tree-icon:has(>.item-art){flex:0 0 36px;width:36px;height:36px;border:1px solid #ae9a6c;border-radius:5px}
+.craft-selected-materials .craft-material-icon small{color:#24372c;font-weight:700;line-height:1.2}
+#battle-view .battle-items .skill-slot{width:38px}
+#battle-view .battle-items .skill,#battle-view .battle-item-empty{width:38px;height:38px}

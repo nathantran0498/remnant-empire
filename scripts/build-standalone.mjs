@@ -1,6 +1,6 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 let html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
-html=html.replace(/<link[^>]+rel="stylesheet"[^>]+href="([^"?]+)(?:\?[^"\s]*)?"[^>]*>/g,(_,file)=>{const css=readFileSync(new URL('../dist/'+file,import.meta.url),'utf8').replace(/^@import\s+url\([^)]*\);\s*/,'').replace(/url\((skill-[a-z]+\.webp)\)/g,(_,asset)=>`url(data:image/webp;base64,${readFileSync(new URL('../dist/assets/'+asset,import.meta.url)).toString('base64')})`);return `<style>${css}</style>`;});
+html=html.replace(/<link[^>]+rel="stylesheet"[^>]+href="([^"?]+)(?:\?[^"\s]*)?"[^>]*>/g,(_,file)=>{const css=readFileSync(new URL('../dist/'+file,import.meta.url),'utf8').replace(/^@import\s+url\([^)]*\);\s*/,'').replace(/url\(((?:skill-[a-z]+|item-atlas-\d+)\.webp)\)/g,(_,asset)=>`url(data:image/webp;base64,${readFileSync(new URL('../dist/assets/'+asset,import.meta.url)).toString('base64')})`);return `<style>${css}</style>`;});
 html=html.replace(/<script[^>]+src="([^"?]+)(?:\?[^"\s]*)?"[^>]*><\/script>/g,(_,file)=>`<script>${readFileSync(new URL('../dist/'+file,import.meta.url),'utf8')}</script>`);
 // Store each image once and reuse its data URL across the self-contained page.
 const images={};
