@@ -1,0 +1,38 @@
+# Cây kỹ năng v0.27.0
+
+Nguồn: bản Word người chơi chỉnh sửa `Remnant-of-the-Empire_Cay-ky-nang_v0.26.0.docx`. Bản trích metadata và SHA-256 nguồn ở `tests/fixtures/skill-tree-v027.json`.
+
+## Phạm vi
+
+- 66 kỹ năng học bằng điểm và sáu đòn đánh thường. Cập nhật tên, năm bậc, sát thương, hồi phục, khiên, tài nguyên, hồi chiêu, tầm và vùng ảnh hưởng theo tài liệu.
+- Giữ ID kỹ năng, điểm đã học, prerequisite thẳng cột và loadout của save phiên bản 10. Chỉ số bị động được tính lại khi tải nhân vật; không cộng dồn vào save.
+- Hình đại diện mới: sáu atlas WebP, mỗi atlas 4×3 ô, gồm đòn đánh thường và 11 kỹ năng. Dùng chung ở cây, loadout, bubble và arena; bản HTML chứa đủ ảnh để mở offline.
+
+## Quy tắc đối chiếu
+
+Những chỗ mô tả B1 và bảng B1→B5 khác nhau dùng bảng làm chuẩn: Lạc Huyết Trảm 30→50%, Phản Đòn 70→90%, Thiên Phạt 12–17 ở B1, Bẫy Kẹp 4–9 ở B1, Đại Nạn Huyết Nguyệt 18–26 ở B1. Bộc Liệt Tiễn giữ Bất Động 30→50% theo bảng. Các thông số không đổi giữ giá trị hiện tại.
+
+Những chi tiết chưa định lượng trong file được thực hiện như sau:
+
+- Xạ Kích: tối đa năm lớp trên từng đối thủ, riêng theo người đặt dấu và tồn tại hết trận. Mỗi lớp cộng một sát thương Vật lý trước phòng thủ cho Nhất Tiễn và Chú Xạ Tiễn của người đó. Đòn hiện tại dùng số lớp có sẵn, sau khi trúng mới cộng lớp tiếp theo.
+- Lùi Chiến Thuật: chọn hướng/điểm đến, lướt tối đa quãng đường theo bậc, dừng trước vật cản hoặc đơn vị. Không dùng quãng đường di chuyển thường; Bất Động/Choáng/Đóng Băng ngăn lướt.
+- Bước Chân Đạo Tặc: +3m ngay trong lượt và đòn đánh/kỹ năng đơn mục tiêu tiếp theo bỏ qua 10→20% Giáp. Hiệu ứng xuyên giáp tiêu hao khi ra đòn, kể cả hụt; AoE không tiêu hao nó.
+- Đại Nạn Huyết Nguyệt không có bảng tăng hồi phục: giữ 15% và tối thiểu hai Máu mỗi mục tiêu trúng ở cả năm bậc.
+- Hồi phục tối thiểu của Warlock áp dụng cho mỗi đòn trúng, kể cả khi Khiên Ảo hấp thụ hết. Không hồi nếu hụt; Bệnh Tật vẫn ngăn hồi, Tê Cóng và Chuyển Hoá điều chỉnh lượng hồi. Hồi phục riêng của kỹ năng tách khỏi Hút máu toàn phần và quy tắc 33% khi trúng nhiều mục tiêu.
+
+## Các cơ chế đã nối với chiến đấu
+
+- Paladin và Warlock tính sát thương Vật lý/Phép bằng từng thành phần riêng, mỗi loại chịu đúng phòng thủ và hiện đúng màu.
+- Bán Nguyệt Trảm dùng hình bán nguyệt 180°, bán kính 1.8m; preview, chọn mục tiêu và VFX dùng cùng hình học.
+- Bền Bỉ và Biến Ảnh tối đa bốn lớp. Cộng lớp Bền Bỉ không gia hạn thời gian; giữ khoảng chờ hai lượt sau khi hết.
+- Đòn Thử Thách chỉ thêm sát thương Chuẩn cho đòn đơn mục tiêu. Khiên từ Phi Đao Tử Thần tính tối đa ba mục tiêu trúng.
+- Ưng Nhãn Thuật tăng tỷ lệ và sát thương chí mạng, không tăng Chính xác.
+- Chuyển Hoá tăng hồi Máu từ mọi nguồn; không tăng Khiên Ảo. Hấp Huyết Giáp bị khóa khi dưới 10% Máu.
+- Hiệu ứng ghi “khi đánh trúng” phải vượt qua roll Chính xác trước. Hiệu Triệu và vùng Hồ Nước Ăn Mòn vẫn độc lập với roll đòn đánh.
+- Chảy Máu từ Lạc Huyết Trảm/Bẫy Gai là 3% Máu tối đa sát thương Chuẩn mỗi lượt. Chảy Máu mặc định từ trang bị giữ 2%; thông tin cụ thể nằm cạnh tên hiệu ứng, bubble định nghĩa chỉ giải thích tác dụng chung.
+
+## Kiểm tra
+
+- Đối chiếu metadata 72 ô với tài liệu và các mốc sát thương ở cả năm bậc.
+- Kiểm thử xuyên giáp, cộng lớp, dấu theo chủ sở hữu, hồi phục tối thiểu, sát thương hỗn hợp, điều kiện Máu, lướt/vật cản/khống chế, hình bán nguyệt, hiển thị hiệu ứng và save hiện tại.
+- Kiểm tra Chromium cho cây kỹ năng, arena và bản HTML offline.

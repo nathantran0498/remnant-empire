@@ -414,3 +414,33 @@ main#battle-view{height:auto;min-height:0;padding-top:12px;padding-bottom:10px}
 .craft-price{margin:20px 0 10px;font-size:14px;font-weight:700;color:#f1d58c}.craft-price>span{color:#e6bf59;margin-right:5px}.craft-tree-content .craft-recipe{min-height:61px}.craft-tree-content .craft-tree-icon{display:block;flex:0 0 28px;width:28px;height:auto;border:0;border-radius:0;margin:0;font-size:25px}.craft-tree-content .craft-recipe>span:nth-child(2){display:block;width:auto;height:auto;border:0;border-radius:0;margin:0}.craft-recipe-list,.craft-equipment-tree{scrollbar-width:thin;scrollbar-color:#a99f78 #1b3025}.craft-folder-tabs span{font-size:13px}
 .craft-tier-pickers button{background:#d4ceb2;color:#26382d}.craft-tier-pickers button small{color:#455542}.craft-tier-pickers button[aria-pressed="true"]{background:#f0e1ae;color:#20382a}
 .craft-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;padding-right:18px}.craft-heading h2{margin-bottom:0}.craft-wallet{margin:0 0 0 auto;padding:10px 12px;max-width:100%}.craft-wallet .wallet-digits{font-size:16px;white-space:nowrap}.craft-wallet .wallet-content{gap:7px}.craft-wallet .coin-icon{width:24px;height:24px}.craft-wallet .wallet-label{font-size:11px}@media(max-width:640px){.craft-heading{padding-right:15px;gap:12px}.craft-wallet{padding:9px;flex-basis:auto}.craft-wallet .wallet-digits{font-size:14px}}
+
+/* Painted skill atlases: 4 columns × 3 rows, one shared asset per class. */
+.skill-art{display:inline-block;flex:none;width:100%;height:100%;background-size:400% 300%;background-position:var(--skill-x) var(--skill-y);background-repeat:no-repeat;vertical-align:middle;border-radius:inherit;pointer-events:none}
+.art-fighter{background-image:url(skill-fighter.webp)}
+.art-paladin{background-image:url(skill-paladin.webp)}
+.art-rogue{background-image:url(skill-rogue.webp)}
+.art-ranger{background-image:url(skill-ranger.webp)}
+.art-warlock{background-image:url(skill-warlock.webp)}
+.art-wizard{background-image:url(skill-wizard.webp)}
+.talent-node .talent-icon{position:absolute;inset:3px;border-radius:3px;overflow:hidden;line-height:0}
+.talent-node .talent-kind,.talent-node .talent-rank,.basic-attack-label{z-index:2;background:#0b141cdb;color:#f6e9c8;border-radius:3px;padding:3px 5px;box-shadow:0 1px 4px #0008}
+.talent-node .talent-kind{left:5px;top:5px;min-height:19px;align-items:center;justify-content:center}
+.talent-node .talent-rank{left:5px;bottom:5px;line-height:1.3}
+.talent-node.talent-locked .skill-art{filter:saturate(.3) brightness(.55)}
+.talent-node:not(.talent-locked):hover .skill-art{filter:brightness(1.13)}
+.talent-node .talent-plus{z-index:3}
+.skill-bubble h3 .skill-art{width:40px;height:40px;border:1px solid #b9a374;border-radius:5px;margin-right:5px;box-shadow:0 2px 6px #0006}
+.loadout-slot b{display:flex;align-items:center;gap:9px}
+.loadout-slot b .skill-art{width:34px;height:34px;border-radius:4px;border:1px solid #9a9462}
+#battle-view #skills .skill .skill-icon:has(.skill-art){position:absolute;inset:3px;height:auto;line-height:0;border-radius:3px;overflow:hidden}
+#battle-view #skills .skill .key,#battle-view #skills .skill-resource{z-index:2;background:#0b141ce6;color:#fff3d3;border-radius:3px;padding:3px 4px;box-shadow:0 1px 3px #0008}
+#battle-view #skills .skill .key{left:auto;right:4px;top:auto;bottom:4px;font-size:10px}
+#battle-view #skills .skill-resource{left:4px;top:4px;right:auto;bottom:auto}
+#battle-view #skills .skill.selected{border-color:#f2d38b;box-shadow:0 0 0 2px #e8ca8266,0 0 16px #b59b4e55}
+#battle-view #skills .skill:disabled .skill-art{filter:saturate(.5) brightness(.65)}
+.target-skill-icon:has(.skill-art){position:absolute;inset:3px;height:auto;line-height:0;border-radius:3px;overflow:hidden}
+.target-kit .skill-resource{z-index:2;background:#0b141cdb;border-radius:3px;padding:3px}
+
+#battle-view #skills .skill .skill-icon:has(.move-art){position:absolute;inset:3px;height:auto;line-height:0;border-radius:3px;overflow:hidden}
+.move-art{display:block;width:100%;height:100%}

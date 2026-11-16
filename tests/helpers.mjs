@@ -3,7 +3,9 @@ import {runInContext} from 'node:vm';
 import {JSDOM} from 'jsdom';
 import assert from 'node:assert/strict';
 export function setup({classId='Fighter',level=1,name='Astra',create=true,saved=null,battle=true,learned=[],standalone=false,demoGear=false,testSaved=null,playOpening=false}={}){
-  const html=readFileSync(new URL(`../dist/${standalone?'Remnant-of-the-Empire.html':'index.html'}`,import.meta.url),'utf8');
+  // JSDOM does not paint images; avoid repeatedly parsing multi-megabyte embedded atlas URLs.
+  // Offline assets are checked separately and rendered in Chromium.
+  const html=readFileSync(new URL(`../dist/${standalone?'Remnant-of-the-Empire.html':'index.html'}`,import.meta.url),'utf8').replace(/url\(data:image\/webp;base64,[^)]+\)/g,'url(about:blank)');
   const dom=new JSDOM(html,{runScripts:'outside-only',url:'https://game.example/'}),{window}=dom;
   Object.defineProperty(window,'visualViewport',{value:new window.EventTarget(),configurable:true});
   const $=selector=>window.document.querySelector(selector),bounds={left:100,top:100,width:900,height:360};

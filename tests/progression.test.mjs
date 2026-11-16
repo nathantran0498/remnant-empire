@@ -45,7 +45,7 @@ test('level30 tree has 11 nodes, one or two at every milestone; no innate stat p
  for(const id of Object.keys(R.CLASSES)){const p=make(id,30),base=R.statsFor(id,30),stats=P.characterStats(p);assert.equal(P.nodesFor(id).length,11);for(const lv of [1,5,10,15,20,25,30]){const count=P.nodesFor(id).filter(n=>n.level===lv).length;assert.ok(count>=1&&count<=2);}assert.equal(stats.strength,base.strength);assert.equal(stats.innerPower,base.innerPower);assert.equal(stats.damageReduction,0);assert.equal(stats.omniVamp,0);}
 });
 test('learned passives alone grant permanent Strength, Inner Power, health, regeneration and Paladin DR',()=>{
- const cases=[['Fighter','fighter-wind','fighter-strength','strength',2],['Wizard','wizard-fire','wizard-inner-fire','innerPower',5],['Paladin','paladin-shield','paladin-blessing','health',20]];
+ const cases=[['Fighter','fighter-wind','fighter-strength','strength',3],['Wizard','wizard-fire','wizard-inner-fire','innerPower',4],['Paladin','paladin-shield','paladin-blessing','health',12]];
  for(const [id,required,passive,key,delta] of cases){const p=make(id,30),before=P.characterStats(p)[key];P.learn(p,required);P.learn(p,passive);assert.equal(P.characterStats(p)[key],before+delta);assert.equal(P.characterStats(P.normalizeProgress(p))[key],before+delta);}
  const p=make('Paladin',30);for(const id of ['paladin-shield','paladin-blessing','paladin-resilience'])assert.ok(P.learn(p,id));assert.equal(P.characterStats(p).damageReduction,.5);
 });
@@ -53,10 +53,10 @@ test('Cuong Luc grants two Strength per rank, caps at five and preserves existin
  const p=make('Fighter',11),base=R.statsFor('Fighter',11).strength;
  assert.equal(P.learn(p,'fighter-strength'),false);assert.ok(P.learn(p,'fighter-wind'));
  for(let rank=1;rank<=5;rank++){
-  assert.ok(P.learn(p,'fighter-strength'));assert.equal(P.characterStats(p).strength,base+2*rank);
-  const restored=P.normalizeProgress(plain(p));assert.equal(P.rankOf(restored,'fighter-strength'),rank);assert.equal(P.characterStats(restored).strength,base+2*rank);assert.equal(P.spentPoints(restored),rank+1);assert.equal(restored.refundedSkills,undefined);
+  assert.ok(P.learn(p,'fighter-strength'));assert.equal(P.characterStats(p).strength,base+3*rank);
+  const restored=P.normalizeProgress(plain(p));assert.equal(P.rankOf(restored,'fighter-strength'),rank);assert.equal(P.characterStats(restored).strength,base+3*rank);assert.equal(P.spentPoints(restored),rank+1);assert.equal(restored.refundedSkills,undefined);
  }
- assert.equal(P.learn(p,'fighter-strength'),false);assert.equal(P.rankOf(p,'fighter-strength'),5);assert.equal(P.characterStats(p).strength,41);assert.equal(P.skillPoints(p),5);
+ assert.equal(P.learn(p,'fighter-strength'),false);assert.equal(P.rankOf(p,'fighter-strength'),5);assert.equal(P.characterStats(p).strength,46);assert.equal(P.skillPoints(p),5);
  p.relz=5000;assert.ok(P.resetSkills(p));assert.equal(P.characterStats(p).strength,base);assert.equal(P.skillPoints(p),11);
 });
 test('old saves refund all old skills and preserve identity and XP while removing prototype gear; new saves keep exact nullable loadout',()=>{

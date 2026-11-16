@@ -35,7 +35,7 @@ test('stable target labels select on one click and open confirmation on repeat',
 test('self skills open immediately and cancel without spending resources',async()=>{
   const {dom,$,act,ready}=setup({classId:'Paladin',learned:['paladin-shield']});try{await ready();
     $('[data-id="paladin-shield"]').click();assert.equal($('#action-popover').hidden,false);assert.equal($('#popover-target').textContent,'Astra');assert.ok($('#popover-resource .bonus-diamond'));$('#cancel').click();assert.equal($('#hero-mp').textContent,'6 / 6');
-    await act('paladin-shield');assert.equal($('#hero-mp').textContent,'3 / 6');assert.match($('#hero-hp').textContent,/\+25/);assert.ok($('#bonus-state .is-spent'));assert.equal($('#action-state .action-circle').classList.contains('is-spent'),false);
+    await act('paladin-shield');assert.equal($('#hero-mp').textContent,'3 / 6');assert.match($('#hero-hp').textContent,/\+16/);assert.ok($('#bonus-state .is-spent'));assert.equal($('#action-state .action-circle').classList.contains('is-spent'),false);
   }finally{dom.window.close();}
 });
 
@@ -64,7 +64,7 @@ test('Ranger traps trigger during enemy movement, including a large animation ti
 
 test('Warlock blood armor pays HP directly and remains nonlethal',async()=>{
   const {dom,$,act,ready}=setup({classId:'Warlock',learned:['warlock-armor']});try{
-    await ready();const before=Number($('#hero-hp').textContent.split(' / ')[0]);await act('warlock-armor');assert.equal($('#hero-hp').textContent,`${before-4} / 70 +19`);assert.equal($('#hero-mp').textContent,'5 / 8');assert.match($('#bonus-state').textContent,/0\/1/);
+    await ready();const before=Number($('#hero-hp').textContent.split(' / ')[0]);await act('warlock-armor');assert.equal($('#hero-hp').textContent,`${before-2} / 70 +20`);assert.equal($('#hero-mp').textContent,'5 / 8');assert.match($('#bonus-state').textContent,/0\/1/);
   }finally{dom.window.close();}
 });
 
@@ -122,14 +122,14 @@ test('Internal Energy replenishes the class-specific pool only when its own turn
 });
 
 
-test('an evaded Hoả Chú spends its action, deals no damage and applies no burn when its separate roll fails',async()=>{
+test('an evaded Hoả Cầu Thuật spends its action, deals no damage and applies no burn when its separate roll fails',async()=>{
   const {dom,$,act,window}=setup({classId:'Wizard'});
   try{
     await act('move',{x:8,y:7.5});window.Math.random=()=>.99999;
     await act('wizard-fire','guard');
     assert.match($('#target-panel').textContent,/31 \/ 31/);
     assert.doesNotMatch($('#target-panel').textContent,/Thiêu Đốt/);
-    assert.match($('#log').textContent,/né được Hoả Chú/);
+    assert.match($('#log').textContent,/né được Hoả Cầu Thuật/);
     assert.doesNotMatch($('#log').textContent,/0 sát thương/);
     assert.match($('#action-state').textContent,/0\/1/);
   }finally{dom.window.close();}
@@ -168,7 +168,7 @@ test('AOE confirmation displays a damage interval as well as radius and affected
     $('[data-id="wizard-meteor"]').click();$('[data-unit="guard"]').click();$('[data-unit="guard"]').click();
     assert.equal($('#action-popover').hidden,false);
     assert.match($('#popover-detail').textContent,/\d+–\d+ sát thương trước chí mạng/);
-    assert.match($('#popover-detail').textContent,/R: 1.5 m/);
+    assert.match($('#popover-detail').textContent,/R: 1.8 m/);
   }finally{dom.window.close();}
 });
 
@@ -184,8 +184,8 @@ test('Paladin teleport requires free landing, uses no movement budget and damage
 test('Rogue assassination lands beside target rather than on occupied target coordinates',async()=>{
  const {dom,$,ready,learnNode,assign,act,pointOf}=setup({classId:'Rogue',level:20,battle:false});try{learnNode('rogue-assassinate');assign('rogue-assassinate');await ready();await act('move',{x:7,y:7.5});const before=pointOf('guard');await act('rogue-assassinate','guard');const after=pointOf('hero'),d=Math.hypot(after.x-before.x,after.y-before.y);assert.ok(d>=.78&&d<=1.5);}finally{dom.window.close();}
 });
-test('poison zone applies MR loss immediately once, keeps source-owned duration and expires after next source end',async()=>{
- const {dom,$,window,learnNode,assign,act}=setup({classId:'Wizard',level:15,battle:false});try{learnNode('wizard-poison-pool');assign('wizard-poison-pool');await act('move',{x:7,y:7.5});await act('wizard-poison-pool',{x:9.7,y:6});($('[data-unit="guard"]').getAttribute('aria-pressed')==='true'||$('[data-unit="guard"]').click());assert.ok($('[data-effect="resistBreak"]'));assert.match($('#target-panel').textContent,/Ăn Mòn Kháng Phép/);assert.equal($('[data-effect="resistBreak"] .effect-turns').textContent,'2');$('#end-turn').click();await until(()=>!$('#end-turn').disabled);($('[data-unit="guard"]').getAttribute('aria-pressed')==='true'||$('[data-unit="guard"]').click());assert.equal($('[data-effect="resistBreak"] .effect-turns').textContent,'2');}finally{dom.window.close();}
+test('poison zone applies MR loss immediately once, keeps source-owned duration and keeps its two-turn zone lifetime',async()=>{
+ const {dom,$,window,learnNode,assign,act}=setup({classId:'Wizard',level:15,battle:false});try{learnNode('wizard-poison-pool');assign('wizard-poison-pool');await act('move',{x:7,y:7.5});await act('wizard-poison-pool',{x:9.7,y:6});($('[data-unit="guard"]').getAttribute('aria-pressed')==='true'||$('[data-unit="guard"]').click());assert.ok($('[data-effect="resistBreak"]'));assert.match($('#target-panel').textContent,/Giảm Kháng/);assert.equal($('[data-effect="resistBreak"] .effect-turns').textContent,'2');$('#end-turn').click();await until(()=>!$('#end-turn').disabled);($('[data-unit="guard"]').getAttribute('aria-pressed')==='true'||$('[data-unit="guard"]').click());assert.equal($('[data-effect="resistBreak"] .effect-turns').textContent,'2');}finally{dom.window.close();}
 });
 test('directional quake uses its line preview and animates successful knockback without spending enemy movement',async()=>{
  const {dom,$,window,learnNode,assign,act,pointOf}=setup({classId:'Fighter',level:30,battle:false});try{learnNode('fighter-quake');assign('fighter-quake');await act('move',{x:9,y:7});const before=pointOf('guard'),origin=pointOf('hero');window.Math.random=()=>0;await act('fighter-quake','guard');const after=pointOf('guard');assert.ok(Math.hypot(after.x-before.x,after.y-before.y)>.1);assert.ok(Math.hypot(after.x-origin.x,after.y-origin.y)>Math.hypot(before.x-origin.x,before.y-origin.y));assert.match($('#log').textContent,/Địa Chấn/);}finally{dom.window.close();}
@@ -198,7 +198,7 @@ test('Rogue step immediately displays and permits 11m, keeps source-owned durati
  const {dom,$,act,ready,pointOf}=setup({classId:'Rogue',level:10,learned:['rogue-step']});try{await ready();await act('rogue-step');assert.match($('#move-state').textContent,/11.0 \/ 11 m/);($('[data-unit="hero"]').getAttribute('aria-pressed')==='true'||$('[data-unit="hero"]').click());$('[data-effect="nextMove"]').focus();assert.match($('#effect-bubble').textContent,/ngay khi nhận hiệu ứng/);assert.doesNotMatch($('#effect-bubble').textContent,/lượt kế tiếp/);($('[data-unit="hero"]').getAttribute('aria-pressed')==='true'||$('[data-unit="hero"]').click());assert.equal($('#target-panel').hidden,true);assert.match($('[data-id="move"]').dataset.tooltipHtml,/11 m/);const start=pointOf('hero');await act('move',{x:14.5,y:10.8});assert.ok(Math.hypot(pointOf('hero').x-start.x,pointOf('hero').y-start.y)>8);$('#end-turn').click();await until(()=>!$('#end-turn').disabled);assert.match($('#move-state').textContent,/11.0 \/ 11 m/);$('#end-turn').click();await until(()=>!$('#end-turn').disabled);assert.match($('#move-state').textContent,/8.0 \/ 8 m/);}finally{dom.window.close();}
 });
 test('energy uses a single continuous bar and battle effects only show name plus a numeric turn box',async()=>{
- const {dom,$,act,ready}=setup({classId:'Paladin',learned:['paladin-shield']});try{await ready();assert.equal($('#mana-pips'),null);assert.equal($('#mana-meter').children.length,1);assert.equal($('#hero-mp-fill').style.width,'100%');await act('paladin-shield');assert.equal($('#hero-mp-fill').style.width,'50%');assert.equal($('#mana-meter').getAttribute('aria-valuenow'),'3');($('[data-unit="hero"]').getAttribute('aria-pressed')==='true'||$('[data-unit="hero"]').click());const chip=$('[data-effect="shield"]');assert.equal(chip.querySelector('.effect-name').textContent,'Khiên Ảo');assert.equal(chip.querySelector('.effect-turns').textContent,'2');assert.equal(chip.textContent,'Khiên Ảo2');chip.focus();assert.match($('#effect-bubble').textContent,/25 điểm/);assert.match($('#effect-bubble').textContent,/Còn 2 lượt/);}finally{dom.window.close();}
+ const {dom,$,act,ready}=setup({classId:'Paladin',learned:['paladin-shield']});try{await ready();assert.equal($('#mana-pips'),null);assert.equal($('#mana-meter').children.length,1);assert.equal($('#hero-mp-fill').style.width,'100%');await act('paladin-shield');assert.equal($('#hero-mp-fill').style.width,'50%');assert.equal($('#mana-meter').getAttribute('aria-valuenow'),'3');($('[data-unit="hero"]').getAttribute('aria-pressed')==='true'||$('[data-unit="hero"]').click());const chip=$('[data-effect="shield"]');assert.equal(chip.querySelector('.effect-name').textContent,'Khiên Ảo');assert.equal(chip.querySelector('.effect-turns').textContent,'2');assert.equal(chip.textContent,'Khiên Ảo2');chip.focus();assert.match($('#effect-bubble').textContent,/16 điểm/);assert.match($('#effect-bubble').textContent,/Còn 2 lượt/);}finally{dom.window.close();}
 });
 test('directional skills reject a zero-length aim without consuming resources',async()=>{
  const {dom,$,ready,learnNode,assign,clickMap,pointOf}=setup({classId:'Fighter',level:30,battle:false});try{learnNode('fighter-quake');assign('fighter-quake');await ready();const mana=$('#hero-mp').textContent;$('[data-id="fighter-quake"]').click();const origin=pointOf('hero');clickMap(origin.x,origin.y);clickMap(origin.x,origin.y);assert.equal($('#confirm').disabled,true);assert.match($('#popover-detail').textContent,/Chọn một hướng/);assert.equal($('#hero-mp').textContent,mana);}finally{dom.window.close();}

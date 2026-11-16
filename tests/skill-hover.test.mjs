@@ -19,7 +19,7 @@ test('rapidly moving between tiles cancels earlier close timers and closes only 
   const {dom,$,window}=setup({classId:'Wizard',battle:false});try{
     $('[data-view="skills"]').click();const first=$('[data-talent="wizard-fire"]'),second=$('[data-talent="wizard-shield"]'),outside=$('#skills-heading');
     const enter=tile=>tile.dispatchEvent(new window.MouseEvent('mouseover',{bubbles:true}));const exit=tile=>tile.dispatchEvent(new window.MouseEvent('mouseout',{bubbles:true,relatedTarget:outside}));
-    enter(first);exit(first);enter(second);exit(second);enter(first);await new Promise(resolve=>setTimeout(resolve,20));assert.equal($('#skill-bubble').hidden,false);assert.match($('#skill-bubble h3').textContent,/Hoả Chú/);
+    enter(first);exit(first);enter(second);exit(second);enter(first);await new Promise(resolve=>setTimeout(resolve,20));assert.equal($('#skill-bubble').hidden,false);assert.match($('#skill-bubble h3').textContent,/Hoả Cầu Thuật/);
     exit(first);await until(()=>$('#skill-bubble').hidden);
   }finally{dom.window.close();}
 });

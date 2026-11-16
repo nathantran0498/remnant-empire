@@ -14,9 +14,9 @@ test('typed mitigation and total 125% crit have one final floor and no armor red
 });
 test('direct skills add Strength or Inner Power once; explicit basic/secondary scaling remains separate',()=>{
  const s={strength:100,innerPower:80};const f=R.CLASSES.Fighter.skills[0],w=R.CLASSES.Wizard.skills[0];assert.equal(R.damageRange(f,s).min.physical,106);assert.equal(R.damageRange(w,s).min.magic,87);
- assert.equal(R.damageRange(R.CLASSES.Paladin.basic,s).min.physical,115);assert.equal(R.damageRange(R.CLASSES.Paladin.basic,s).min.magic,0);
+ assert.equal(R.damageRange(R.CLASSES.Paladin.basic,s).min.physical,75);assert.equal(R.damageRange(R.CLASSES.Paladin.basic,s).min.magic,0);
  for(const id of ['Fighter','Rogue','Ranger'])for(const n of R.CLASSES[id].skills)if(R.damageTypeOf(n))assert.equal(R.damageTypeOf(n),'physical');
- for(const id of ['Paladin','Warlock'])assert.deepEqual(new Set(R.CLASSES[id].skills.map(R.damageTypeOf).filter(Boolean)),new Set(['physical','magic']));
+ assert.deepEqual(new Set(R.CLASSES.Paladin.skills.map(R.damageTypeOf).filter(Boolean)),new Set(['physical','magic']));for(const node of R.CLASSES.Warlock.skills)if(R.damageTypeOf(node)){assert.equal(R.damageTypeOf(node),'magic');assert.equal(node.secondary.type,'physical');}
 });
 test('every damaging skill resolves ordered positive integer damage through all five ranks',()=>{
  for(const id of Object.keys(R.CLASSES)){const p=P.normalizeProgress({version:10,classId:id,level:30}),s=P.characterStats(p);for(const node of P.nodesFor(id))for(let rank=1;rank<=5;rank++){const skill=P.abilityFor(p,node.id,rank);if(!R.damageTypeOf(skill))continue;const range=R.finalDamageRange(R.damageRange(skill,s,{maxhp:1000}),s,{armor:30,magicResist:20,damageReduction:10});assert.ok(range.min>0&&range.max>=range.min,`${node.id} ${rank}`);assert.ok(Number.isInteger(range.min));}}
