@@ -457,9 +457,9 @@ main#battle-view{height:auto;min-height:0;padding-top:12px;padding-bottom:10px}
 <div class="nav-player"><span id="nav-avatar">♜</span><strong id="nav-name">Người lữ hành</strong><small id="nav-class">Chọn nhân vật để bắt đầu</small></div>
 <div class="nav-section-label">HÀNH TRÌNH CỦA BẠN</div>
 <nav class="nav-pages"><button data-view="character" class="nav-current"><span>♟</span>Nhân vật</button><button data-view="skills"><span>✦</span>Kỹ năng <b id="nav-points" hidden></b></button><button data-view="inventory"><span>▣</span>Túi đồ</button><button data-view="quests"><span>!</span>Nhiệm vụ</button></nav>
-<div class="nav-bottom"><button id="explore-button" class="explore-launch">⌖ <span>THÁM HIỂM</span> →</button><small>THẠCH LÂM · CHƯƠNG I</small><span class="nav-version">BẢN THỬ NGHIỆM · v0.27.0</span></div>
+<div class="nav-bottom"><button id="explore-button" class="explore-launch">⌖ <span>THÁM HIỂM</span> →</button><small>THẠCH LÂM · CHƯƠNG I</small><span class="nav-version">BẢN THỬ NGHIỆM · v0.27.1</span></div>
 </aside>
-<header class="topbar"><div class="brand"><img class="game-logo" data-embedded-image="assets/remnant-logo.png" width="1774" height="887" alt="Remnant of the Empire — Đế Chế Hoang Tàn" decoding="async"></div><nav><span class="nav-active" id="active-location">Nhân vật</span><button id="guide">Hướng dẫn <span>?</span></button></nav><div class="build"><i></i> BẢN THỬ NGHIỆM <span>v0.27.0</span></div></header>
+<header class="topbar"><div class="brand"><img class="game-logo" data-embedded-image="assets/remnant-logo.png" width="1774" height="887" alt="Remnant of the Empire — Đế Chế Hoang Tàn" decoding="async"></div><nav><span class="nav-active" id="active-location">Nhân vật</span><button id="guide">Hướng dẫn <span>?</span></button></nav><div class="build"><i></i> BẢN THỬ NGHIỆM <span>v0.27.1</span></div></header>
 <div id="battle-return-bar" class="battle-return-bar" hidden><span id="battle-return-status">Trận chiến đang diễn ra</span><button id="resume-battle">← Quay lại trận chiến</button></div>
 <section id="character-view" class="workspace-view" aria-label="Nhân vật" hidden>
 <div class="workspace-topline"><span class="eyebrow">HÀNH TRÌNH / NHÂN VẬT</span><button id="workspace-change-character">Đổi nhân vật ↗</button></div>
@@ -733,7 +733,7 @@ A('Ranger','ranger-hawkeye','Ưng Nhãn Thuật',15,0,{kind:'self',range:0,type:
 A('Ranger','ranger-rain','Nhất Vũ Tiễn',20,0,{kind:'area',range:4.5,radius:1.4,cost:6,cd:5,icon:'✣'},r=>({...damage('physical',13+3*(r-1),20+3*(r-1)),status:status('slow',2,30+5*(r-1),{power:.5})}));
 P('Ranger','ranger-survival','Đòn Chí Mạng',25,2,r=>({bonus:{critDamage:3*r}}));
 A('Ranger','ranger-volley','Tật Phong Tiễn',25,0,{kind:'area',shape:'line',range:5.5,width:1.2,cost:6,cd:6,icon:'➶'},r=>({...damage('physical',16+3*(r-1),24+3*(r-1)),status:status('offBalance',2,35+5*(r-1),{power:.25})}));
-A('Ranger','ranger-tempest','Bộc Liệt Tiễn',30,0,{kind:'enemy',range:4.5,radius:1.5,cost:7,cd:4,icon:'✣'},r=>({...damage('physical',14+4*(r-1),22+4*(r-1)),status:status('root',1,30+5*(r-1))}));
+A('Ranger','ranger-tempest','Bộc Liệt Tiễn',30,0,{kind:'enemy',range:4.5,radius:1.5,cost:7,cd:4,icon:'✣'},r=>damage('physical',14+4*(r-1),22+4*(r-1)));
 A('Warlock','warlock-drain','Hút Hồn',1,0,{range:4,cost:3,cd:1,icon:'☽'},r=>({...damage('magic',5+2*(r-1),[10,12,14,16,19][r-1]),secondary:secondary('physical','strength',.65+.025*(r-1)),drain:.1+.025*(r-1),drainMin:r}));
 A('Warlock','warlock-armor','Hấp Huyết Giáp',1,0,{kind:'self',range:0,type:'bonus',cost:3,cd:4,icon:'◇'},r=>({hpCost:.04,minHealthRatio:.1,shieldFlat:15+5*(r-1),shieldHealth:.08+.005*(r-1),shieldTurns:2}));
 A('Warlock','warlock-chain','Xiềng Xích Ma Quái',5,2,{range:4,cost:3,cd:3,icon:'⌘'},r=>({...damage('magic',8+3*(r-1),14+3*(r-1)),secondary:secondary('physical','strength',.65+.025*(r-1)),status:status('root',1,40+2.5*(r-1))}));

@@ -72,3 +72,14 @@ test('all names, unlock tiers, columns, action costs, cooldowns and ranges match
 test('Ranger mark chips show stack count rather than fabricated turns and explain the permanent duration on hover',async()=>{
  const h=setup({create:false,classId:'Ranger',level:30});try{const actors=capture(h);h.submit();await h.ready();const a=actors.get('hero'),b=actors.get('guard'),s=h.progression.abilityFor({classId:'Ranger'},'ranger-shot'),ctx={actors:[...actors.values()],random:()=>0};a.baseStats.critChance=0;b.hp=b.maxhp=10000;for(let i=0;i<3;i++)h.window.RemnantCombat.attack(a,b,s,ctx);h.$('[data-unit="guard"]').click();const chip=h.$('#target-panel [data-effect="shotMark"]');assert.ok(chip);assert.equal(chip.querySelector('.effect-name').textContent,'Xạ Kích');assert.equal(chip.querySelector('.effect-turns').textContent,'3');chip.focus();assert.match(h.$('#effect-bubble').textContent,/3 lớp.*Đến hết trận/);assert.doesNotMatch(h.$('#effect-bubble').textContent,/Còn 1 lượt/);}finally{h.window.close();}
 });
+
+
+test('Explosive Arrow damages every affected enemy but never roots at any rank, including guaranteed hits',()=>{
+ for(let rank=1;rank<=5;rank++){
+  const {C,R,a,b,ctx,actors,skill}=harness('Ranger');ctx.random=()=>0;a.baseStats.critChance=0;
+  const ability=skill('ranger-tempest',rank),targets=[b,...Array.from({length:2},(_,i)=>C.makeActor({...b.baseStats,health:1000},{id:'splash-'+i,team:'enemy'}))];actors.push(...targets.slice(1));
+  assert.equal(ability.status,undefined);assert.equal(ability.trapStatus,undefined);assert.doesNotMatch(R.skillBodyHTML(ability,a),/Bất Động|xác suất gây/);
+  const expected=C.previewAttack(a,b,ability).min,result=C.resolveCast(a,ability,targets,ctx);assert.equal(result.hits,3);assert.equal(result.damage,expected*3);
+  for(const target of targets){assert.ok(target.hp<target.maxhp);assert.equal(target.statuses.root,undefined);}
+ }
+});

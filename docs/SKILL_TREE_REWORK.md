@@ -1,4 +1,4 @@
-# Cây kỹ năng v0.27.0
+# Cây kỹ năng v0.27.1
 
 Nguồn: bản Word người chơi chỉnh sửa `Remnant-of-the-Empire_Cay-ky-nang_v0.26.0.docx`. Bản trích metadata và SHA-256 nguồn ở `tests/fixtures/skill-tree-v027.json`.
 
@@ -10,9 +10,9 @@ Nguồn: bản Word người chơi chỉnh sửa `Remnant-of-the-Empire_Cay-ky-n
 
 ## Quy tắc đối chiếu
 
-Những chỗ mô tả B1 và bảng B1→B5 khác nhau dùng bảng làm chuẩn: Lạc Huyết Trảm 30→50%, Phản Đòn 70→90%, Thiên Phạt 12–17 ở B1, Bẫy Kẹp 4–9 ở B1, Đại Nạn Huyết Nguyệt 18–26 ở B1. Bộc Liệt Tiễn giữ Bất Động 30→50% theo bảng. Các thông số không đổi giữ giá trị hiện tại.
+Những chỗ mô tả B1 và bảng B1→B5 khác nhau dùng bảng làm chuẩn: Lạc Huyết Trảm 30→50%, Phản Đòn 70→90%, Thiên Phạt 12–17 ở B1, Bẫy Kẹp 4–9 ở B1, Đại Nạn Huyết Nguyệt 18–26 ở B1. Theo xác nhận của người chơi, Bộc Liệt Tiễn bỏ Bất Động ở cả năm bậc, dù bảng trong file còn ghi hiệu ứng này. Các thông số không đổi giữ giá trị hiện tại.
 
-Những chi tiết chưa định lượng trong file được thực hiện như sau:
+Người chơi xác nhận dùng bảng B1→B5 khi mô tả lệch số liệu và giữ dấu Xạ Kích đến hết trận. Các chi tiết cơ chế được thực hiện như sau:
 
 - Xạ Kích: tối đa năm lớp trên từng đối thủ, riêng theo người đặt dấu và tồn tại hết trận. Mỗi lớp cộng một sát thương Vật lý trước phòng thủ cho Nhất Tiễn và Chú Xạ Tiễn của người đó. Đòn hiện tại dùng số lớp có sẵn, sau khi trúng mới cộng lớp tiếp theo.
 - Lùi Chiến Thuật: chọn hướng/điểm đến, lướt tối đa quãng đường theo bậc, dừng trước vật cản hoặc đơn vị. Không dùng quãng đường di chuyển thường; Bất Động/Choáng/Đóng Băng ngăn lướt.
