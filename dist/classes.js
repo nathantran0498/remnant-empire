@@ -20,7 +20,7 @@ const round2=x=>Math.round(x*100)/100,clampLevel=x=>Math.max(1,Math.min(MAX_LEVE
 const DAMAGE_TYPES={physical:{label:'Vật lý',color:'#f16d68'},magic:{label:'Phép',color:'#70b6ff'},true:{label:'Chuẩn',color:'#ffffff'}};
 const escapeHTML=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function aliases(s){return {...s,hp:s.health,ad:s.strength,ap:s.innerPower,resist:s.magicResist,move:s.speed,maxMana:s.energy,manaRegen:energyRegen(s),crit:s.critChance};}
-function energyRegen(actor){return round2(Math.max(0,effectiveStat(actor,'internalEnergy'))*.0033);}
+function energyRegen(actor){return round2(Math.max(0,effectiveStat(actor,'internalEnergy'))*.33);}
 function basicAttack(id){const cls=CLASSES[id];return {id:'attack',name:id==='Wizard'?'Tia phép':id==='Warlock'?'Xung hỗn mang':id==='Ranger'?'Bắn thường':'Đánh thường',icon:cls.icon,activation:'active',type:'action',kind:'enemy',cost:0,cd:0,range:cls.range,...cls.basic};}
 function statsFor(id,level=1){if(!CLASSES[id])throw Error('Class không hợp lệ');level=clampLevel(level);const c=CLASSES[id],s={};for(const [k,v] of Object.entries(c.base))s[k]=round2(v+(c.growth[k]||0)*(level-1));s.health=Math.floor(s.health);s.energy=Math.floor(s.energy);return aliases({...s,level,range:c.range,classId:id});}
 function effectiveStat(actor,key){let value=actor.baseStats?.[key]??actor[key]??({health:actor.maxhp,magicResist:actor.resist}[key])??0;const b=actor.buffs||{},s=actor.statuses||{};

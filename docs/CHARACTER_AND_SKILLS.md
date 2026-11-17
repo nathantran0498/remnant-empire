@@ -50,6 +50,6 @@ V0.24.6: Cường Lực (Fighter) cộng2 Sức mạnh mỗi bậc: +2 / +4 / +6
 - Giữ cấp, XP, danh tính, nhiệm vụ, vị trí thám hiểm và toàn bộ vật phẩm. Xóa ánh xạ trang bị đang mặc; không thay số lượng trong túi vì đồ đang mặc vẫn thuộc kho. Hoàn toàn bộ điểm bằng cách xóa bậc kỹ năng và bốn ô mang theo. Chỉ số và đòn đánh thường chuyển sang class mới; kỹ năng bị động cũ không còn áp dụng.
 - Không đổi class giữa giao tranh. Sau khi đổi có thể học và chọn kỹ năng mới; save dùng lại được cả ở bản web và HTML độc lập.
 
-## Hồi Năng lượng — v0.31.0
+## Hồi Năng lượng — v0.32.0
 
-Mỗi đầu lượt của một đơn vị: `round2(max(0, Nội năng thực tế) × 0.0033)`. Đây là 0.33%, không phải33%. Làm tròn lượng hồi mỗi lượt trước khi cộng và không vượt Năng lượng tối đa. Ví dụ100 Nội năng hồi0.33 Năng lượng,10 Nội năng hồi0.03,1.25 Nội năng hồi0.00. Không tích lũy phần lẻ đã bỏ sau làm tròn. Nội năng gốc/tăng cấp/trang bị và cách hiển thị số dương giữ nguyên. Áp dụng chung cho nhân vật, quái và đồng minh NPC; thuốc/kỹ năng hồi Năng lượng giữ giá trị riêng. `manaRegen` là lượng hồi sau quy đổi; nhật ký ghi lượng thực hồi, kể cả khi bị giới hạn bởi Năng lượng tối đa.
+Mỗi đầu lượt của một đơn vị: `round2(max(0, Nội năng thực tế) × 0.33)`. Đây là33% theo yêu cầu đã hiệu chỉnh. Làm tròn lượng hồi mỗi lượt đến hai chữ số thập phân trước khi cộng, không vượt Năng lượng tối đa. Ví dụ10 Nội năng hồi3.30 Năng lượng,100 Nội năng hồi33,1.25 Nội năng hồi0.41. Nội năng gốc/tăng cấp/trang bị và cách hiển thị số dương giữ nguyên. Áp dụng chung cho nhân vật, quái và đồng minh NPC; thuốc/kỹ năng hồi Năng lượng giữ giá trị riêng. `manaRegen` là lượng hồi sau quy đổi; nhật ký ghi lượng thực hồi.
