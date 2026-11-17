@@ -40,3 +40,8 @@ Người chơi xác nhận dùng bảng B1→B5 khi mô tả lệch số liệu 
 ## Điều chỉnh v0.30.3
 
 Huyết Ước Vĩnh Cửu vẫn tăng 0.5/1/1.5/2/2.5 điểm % Hút máu toàn phần; thêm mức hồi tối thiểu 1/1/2/2/3 Máu cho phần Hút máu toàn phần của mỗi đòn đánh thường/kỹ năng đơn mục tiêu trúng đích. Đây là mức sàn, không cộng thêm lên lượng hút máu đã tính. Tính một lần trên toàn bộ sát thương của đòn, gồm cả Vật lý và Phép; không áp dụng cho AoE, bẫy, DoT hoặc hụt đòn. Đòn trúng Khiên Ảo vẫn có mức tối thiểu. Hồi phục riêng của kỹ năng giữ kênh riêng; mức sàn vẫn chịu tăng/giảm hồi máu, Bệnh Tật và giới hạn Máu tối đa như các hồi phục tối thiểu Warlock hiện có. Chỉ số bị động được tính lại theo bậc đã học khi tải save hoặc đặt lại kỹ năng.
+
+
+## Hiệu chỉnh hồi Máu v0.30.4
+
+Đánh thường và kỹ năng đơn mục tiêu trúng đích nhận phần Hút máu toàn phần với mức sàn Huyết Ước, cộng riêng lượng hồi của chính kỹ năng. Hai phần được áp dụng ngay sau đòn trúng, trước sát thương phản đòn/phản lại; không hồi lại lần nữa khi kết thúc thi triển. Ví dụ Huyết Ước bậc5 và Hút Hồn bậc5 đánh trúng Khiên Ảo: hồi 3 + 5 = 8 Máu trước các điều chỉnh hồi phục và giới hạn Máu. Số nổi hiển thị tổng lượng Máu thực hồi cùng thời điểm, tránh hai số chồng lên nhau. Thanh Máu cập nhật ngay trong cùng nhịp xử lý, không chờ kết thúc hoạt ảnh. Giữ cách tính AoE và các điều kiện ngăn/giảm hồi Máu hiện có.

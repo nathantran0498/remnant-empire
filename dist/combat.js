@@ -39,6 +39,12 @@ function omniVamp(source,results,ctx,{single=false}={}){
  const minimum=single&&hits.length?(source.passives?.singleTargetVampMin||0):0,amount=Math.max(minimum,actual*Math.max(0,source.omniVamp||0)/100*(targets.length>=2 ? .33 : 1));
  if(source.hp>0&&amount>0)heal(source,amount,ctx,{source:damaged[0]||hits[0]?.target,sources:damaged.length?damaged:targets,kind:'lifesteal'});
 }
+function skillDrain(source,skill,results,ctx){
+ if(!skill.drain)return;
+ const hits=results.filter(result=>result.hit),actual=hits.reduce((sum,result)=>sum+result.hpDamage,0);
+ const amount=skill.drainMinPerTarget?hits.reduce((sum,result)=>sum+Math.max(result.hpDamage*skill.drain,skill.drainMin||0),0):hits.length?Math.max(actual*skill.drain,skill.drainMin||0):0;
+ if(amount>0)heal(source,amount,ctx,{source:hits[0]?.target,sources:hits.map(result=>result.target),kind:'drain'});
+}
 function gearHit(source,target,ctx){
  for(const item of source.equipmentItems){const s=item.special;if(!s||s.effect==='reflect'||rand(ctx)()*100>=s.chance)continue;if(s.effect==='energyRestore'){restoreEnergy(source,(source.maxMana-source.mana)*.1,ctx);}else if(target.hp>0)applyEffect(source,target,{...P.CORE_EFFECTS[s.effect],type:s.effect},ctx,{roll:false});}
 }
@@ -58,7 +64,7 @@ function attack(source,target,skill,ctx,{reaction=false,deferLifesteal=false}={}
  if(skill.appliesShotMark&&target.hp>0){const prev=target.statuses.shotMark,sources={...(prev?.sources||{})};sources[source.id]=Math.min(5,(sources[source.id]||0)+1);applyEffect(source,target,{type:'shotMark',turns:1,sources,stacks:Math.max(...Object.values(sources)),maxStacks:5,permanent:true},ctx,{roll:false});}
  addMirage(source);attackEffects(source,target,skill,ctx,true);
  if(source.buffs.enchant&&target.hp>0)applyEffect(source,target,{type:'weakness',turns:source.buffs.enchant.debuffTurns||2,chance:source.buffs.enchant.procChance||45,power:.15},ctx);
- gearHit(source,target,ctx);if(!deferLifesteal)omniVamp(source,[{hit:true,hpDamage:actual,target}],ctx,{single});afterReceived(source,target,actualByType,ctx,reaction);
+ gearHit(source,target,ctx);if(!deferLifesteal){const results=[{hit:true,hpDamage:actual,target}];omniVamp(source,results,ctx,{single});skillDrain(source,skill,results,ctx);}afterReceived(source,target,actualByType,ctx,reaction);
  return {hit:true,damage:total,hpDamage:actual,critical,target};
 }
 function utility(source,skill,target,ctx){if(skill.healing){const r=R.healingRange(skill,source);heal(target,R.rollInt(r.min,r.max,rand(ctx)),ctx,{source,kind:'heal'});}else if(skill.healHP||skill.healFlat){const r=R.healingRange(skill,source);heal(target,R.rollInt(r.min,r.max,rand(ctx)),ctx,{source,kind:'heal'});}
@@ -70,7 +76,7 @@ function utility(source,skill,target,ctx){if(skill.healing){const r=R.healingRan
  if(skill.manaGain)restoreEnergy(source,skill.manaGain,ctx);
 }
 function resolveCast(source,skill,targets,ctx,recipient=source){const results=[],deferLifesteal=targets.length>1;if(R.damageTypeOf(skill)){for(const target of targets){if(source.hp<=0)break;results.push(attack(source,target,skill,ctx,{deferLifesteal}));}}else if(skill.aura){for(const target of targets){if(source.hp<=0)break;if(target.hp<=0)continue;if(!R.effectRequiresHit(skill.aura)||rand(ctx)()<R.hitChance(source,target))applyEffect(source,target,skill.aura,ctx);else{addMirage(target);emit(ctx,'miss',{target});log(ctx,`${target.name} né được ${skill.name}.`);}}}
- if(source.hp>0){if(deferLifesteal)omniVamp(source,results,ctx);utility(source,skill,recipient,ctx);const actual=results.reduce((n,r)=>n+r.hpDamage,0);if(skill.drain){const hits=results.filter(r=>r.hit),amount=skill.drainMinPerTarget?hits.reduce((n,r)=>n+Math.max(r.hpDamage*skill.drain,skill.drainMin||0),0):hits.length?Math.max(actual*skill.drain,skill.drainMin||0):0;heal(source,amount,ctx,{source:results.find(r=>r.hit)?.target,sources:results.filter(r=>r.hit&&r.hpDamage>0).map(r=>r.target),kind:'drain'});}if(skill.shieldPerHit){const hits=Math.min(skill.shieldHitCap||Infinity,results.filter(r=>r.hit).length);if(hits)shield(source,source,source.maxhp*skill.shieldPerHit*hits,2,ctx);}}
+ if(source.hp>0){if(deferLifesteal)omniVamp(source,results,ctx);utility(source,skill,recipient,ctx);if(deferLifesteal)skillDrain(source,skill,results,ctx);if(skill.shieldPerHit){const hits=Math.min(skill.shieldHitCap||Infinity,results.filter(r=>r.hit).length);if(hits)shield(source,source,source.maxhp*skill.shieldPerHit*hits,2,ctx);}}
  return {results,hits:results.filter(r=>r.hit).length,damage:results.reduce((n,r)=>n+r.damage,0),hpDamage:results.reduce((n,r)=>n+r.hpDamage,0),criticals:results.filter(r=>r.critical).length};
 }
 function previewAttack(source,target,skill){const range=R.projectedDamageRange(skill,source,target),primary=R.finalDamageRange(range,source,target,R.armorIgnore(source,skill)),mult=R.attackMultiplier(source,skill,target);const result={...primary};
