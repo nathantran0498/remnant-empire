@@ -557,3 +557,5 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 
 .actor-art[data-actor-sheet="frontier"]{background-image:url(actor-frontier.webp)}
 .art-frontier{background-image:url(skill-frontier.webp)}
+
+.item-atlas-08{background-image:url(item-atlas-08.webp)}

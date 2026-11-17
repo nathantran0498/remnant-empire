@@ -22,3 +22,7 @@ Bản HTML độc lập nhúng toàn bộ atlas. Không thay ID, số lượng, 
 - Bao phủ toàn bộ danh mục và alias nhiệm vụ, xác nhận 450 biến thể trang bị cùng mẫu dùng đúng ảnh và mỗi atlas tồn tại trong bản HTML.
 - Đi qua các giao diện nhân vật, túi, shop, lò rèn, phần thưởng và thuốc arena với cả bản module và bản HTML.
 - Kiểm tra Chromium trên màn hình lớn, màn hình hẹp và khi ngắt mạng sau khi tải bản HTML tự chứa.
+
+## Bổ sung v0.33.0
+
+Thêm hai hình riêng cho Máu Nhiễm Độc và Thịt Chim Biến Dị của chính tuyến5 vào hai ô đầu atlas08. Giữ nguyên vị trí112 hình cũ; tổng114 hình được dùng trên tám atlas. Bubble vật phẩm mới dùng cùng bố cục với vật phẩm nhiệm vụ hiện có, không lộ xác suất rơi. Các ô còn lại của atlas08 chưa gắn vào vật phẩm.

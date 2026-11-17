@@ -5,8 +5,8 @@ import {model,plain} from './model.mjs';
 import {setup} from './helpers.mjs';
 
 test('every catalog item has explicit artwork, all rarity/crafted variants share the right template and quest aliases remain consistent',()=>{
- const {I,P,Q,W,J,R}=model(),artKeys=new Set(I.keys),cells=new Set();assert.equal(artKeys.size,112);
- for(const key of I.keys){const art=I.get(key);assert.ok(art);assert.ok(art.index>=0&&art.index<16);cells.add(`${art.atlas}:${art.index}`);assert.doesNotMatch(I.html(key),/data-item-art-fallback/);assert.match(I.html(key),/aria-hidden="true"/);}assert.equal(cells.size,112);
+ const {I,P,Q,W,J,R}=model(),artKeys=new Set(I.keys),cells=new Set();assert.equal(artKeys.size,114);
+ for(const key of I.keys){const art=I.get(key);assert.ok(art);assert.ok(art.index>=0&&art.index<16);cells.add(`${art.atlas}:${art.index}`);assert.doesNotMatch(I.html(key),/data-item-art-fallback/);assert.match(I.html(key),/aria-hidden="true"/);}assert.equal(cells.size,114);
  const gear=P.standardItems();assert.equal(gear.length,450);assert.equal(new Set(gear.map(i=>i.templateId)).size,75);for(const item of gear){assert.ok(I.get('gear:'+item.templateId));assert.equal(I.gear({...item,id:item.id+'~craft-42-12345678'}),I.gear(item));assert.ok(Q.gearHTML(item).includes(I.gear(item)));}
  for(const [id,material]of Object.entries(W.MATERIALS)){assert.ok(I.get('material:'+id));assert.ok(Q.materialDetails(id,material).includes(I.material(id)));}
  for(const id of Object.keys(Q.ITEMS)){assert.ok(I.get('consumable:'+id));assert.ok(Q.itemHTML(id).includes(I.consumable(id)));assert.equal(R.skillIconHTML(Q.ability({itemLoadout:[id]},0)),I.consumable(id));}
@@ -15,9 +15,9 @@ test('every catalog item has explicit artwork, all rarity/crafted variants share
  assert.match(I.html('missing-item'),/data-item-art-fallback/);
 });
 
-test('all seven atlases are WebP files and are embedded in the standalone HTML without external item-image references',()=>{
+test('all eight atlases are WebP files and are embedded in the standalone HTML without external item-image references',()=>{
  const html=readFileSync(new URL('../dist/Remnant-of-the-Empire.html',import.meta.url),'utf8');
- for(let i=1;i<=7;i++){const id=String(i).padStart(2,'0'),url=new URL(`../dist/assets/item-atlas-${id}.webp`,import.meta.url);assert.ok(existsSync(url));const bytes=readFileSync(url);assert.equal(bytes.toString('ascii',0,4),'RIFF');assert.equal(bytes.toString('ascii',8,12),'WEBP');assert.match(html,new RegExp(`\\.item-atlas-${id}\\{background-image:url\\(data:image/webp;base64,`));}
+ for(let i=1;i<=8;i++){const id=String(i).padStart(2,'0'),url=new URL(`../dist/assets/item-atlas-${id}.webp`,import.meta.url);assert.ok(existsSync(url));const bytes=readFileSync(url);assert.equal(bytes.toString('ascii',0,4),'RIFF');assert.equal(bytes.toString('ascii',8,12),'WEBP');assert.match(html,new RegExp(`\\.item-atlas-${id}\\{background-image:url\\(data:image/webp;base64,`));}
  assert.doesNotMatch(html,/url\(item-atlas-\d+\.webp\)/);
 });
 function fixture(){const {P,W,J}=model(),items=P.standardItems(),weapon=items.find(i=>i.templateId==='weapon-fighter-10'&&i.rarity==='Epic'),armor=items.find(i=>i.templateId==='armor-heavy-15'&&i.rarity==='Rare');const p=P.normalizeProgress({version:10,inventoryVersion:1,name:'Minh Hoạ',classId:'Fighter',level:30,relz:999999,ranks:{'fighter-strike':1},gearCounts:{[weapon.id]:2,[armor.id]:1},equipment:{weapon:weapon.id},consumables:{heal:5,energy:4},itemLoadout:['heal','energy',null,null],opening:{completed:true,index:4},world:W.normalize({zoneId:'solgaard',materials:Object.fromEntries(Object.keys(W.MATERIALS).map(id=>[id,12]))})});for(const id of [...J.CHAIN,...J.SUPPLY_CHAIN,...J.FOREST_CHAIN,...J.REAR_CHAIN.slice(0,4)])p.quests.entries[id]={status:'completed',completed:1,count:J.DEFINITIONS[id].required};p.quests.entries['rear-spores']={status:'active',count:2,completed:0};return {p:plain(p),weapon,armor};}

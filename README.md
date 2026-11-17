@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.32.0**.
+Game RPG chiến thuật theo lượt · **v0.33.0**.
 
 ## Vào game
 
@@ -16,7 +16,7 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 - Sáu class: Fighter, Paladin, Rogue, Ranger, Warlock, Wizard; phát triển tới Lv30 với cây kỹ năng riêng.
 - Chiến đấu theo lượt, di chuyển theo mét, kỹ năng đơn mục tiêu/AoE, Action và Bonus Action.
 - Thám hiểm Solgaard, rừng Irrowa, đầm lầy Taxorr, hậu tuyến Bolspock và Tiền đồn Biên giới; gặp NPC, thu thập tài nguyên, chiến đấu và săn miniboss.
-- Bốn chuỗi nhiệm vụ chính tuyến, nhiệm vụ lặp lại và đồng minh NPC tham chiến.
+- Năm chuỗi nhiệm vụ chính tuyến, nhiệm vụ lặp lại và đồng minh NPC tham chiến.
 - Trang bị tới Lv30, sáu độ hiếm, túi đồ, so sánh chỉ số và mua bán bằng Relz.
 - Lò rèn Arch: hợp thành bốn nhóm nguyên liệu tới cấp5 và chế tạo vũ khí/trang bị bằng nguyên liệu tự chọn.
 - Lưu tiến trình cục bộ; có thể chuyển qua các trang nhân vật rồi quay lại trận hoặc khu vực đang chơi.
@@ -25,7 +25,8 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 
 | Phiên bản | Cập nhật tổng thể |
 |---|---|
-| **0.32.0** | Mở Tiền đồn Biên giới 96×52m, cổng Bolspock hai chiều, quái Lv18–25, Đại Hùng Quái cùng hai hộ vệ, hai arena, hình/hoạt ảnh và vật liệu mới; phân bố lại tài nguyên bốn vùng; hồi Năng lượng bằng 33% Nội năng. |
+| **0.33.0** | Thêm chính tuyến 5 — Điều phối Hậu tuyến: tám chặng sau chuỗi4, điều tra binh sĩ/chim biến dị, mẫu máu/thịt có hình riêng, giải phóng Bolspock và thưởng 3,050 XP + 2,215 Relz. |
+| 0.32.0 | Mở Tiền đồn Biên giới 96×52m, cổng Bolspock hai chiều, quái Lv18–25, Đại Hùng Quái cùng hai hộ vệ, hai arena, hình/hoạt ảnh và vật liệu mới; phân bố lại tài nguyên bốn vùng; hồi Năng lượng bằng 33% Nội năng. |
 | 0.31.0 | Thêm đổi class, lưu lượt miễn phí và hoàn điểm/tháo trang bị; giảm hồi Năng lượng đầu lượt xuống 0.33% Nội năng, làm tròn hai chữ số thập phân. |
 | 0.30.4 | Sửa hồi Máu Warlock: cộng riêng Huyết Ước và hồi của kỹ năng ngay khi đánh trúng, trước phản đòn; gộp số hồi hiển thị và cập nhật thanh Máu ngay. |
 | 0.30.3 | Huyết Ước Vĩnh Cửu bổ sung hồi Máu tối thiểu 1/1/2/2/3 cho đòn đánh đơn mục tiêu trúng đích; áp dụng cho save hiện tại. |
