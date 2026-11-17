@@ -75,9 +75,15 @@ const skillPoints=p=>Math.max(0,p.level-spentPoints(p));
 const SKILL_RESET_COST=5000;
 function resetSkillReason(p){if(!spentPoints(p))return 'Chưa có điểm kỹ năng đã cộng để hoàn lại.';if(!Number.isFinite(p.relz)||p.relz<SKILL_RESET_COST)return 'Cần 5,000 Relz để đặt lại kỹ năng.';return '';}
 function resetSkills(p){if(resetSkillReason(p))return false;p.relz-=SKILL_RESET_COST;p.ranks={};p.loadout=[null,null,null,null];return true;}
+const CLASS_CHANGE_COST=10000;
+function classChanges(p){const n=Number(p.classChangeCount);return Number.isFinite(n)?Math.max(0,Math.min(Number.MAX_SAFE_INTEGER,Math.floor(n))):0;}
+function classChangeCost(p){return classChanges(p)>0?CLASS_CHANGE_COST:0;}
+function changeClassReason(p,classId){if(!Object.hasOwn(R.CLASSES,classId))return 'Hãy chọn class muốn chuyển sang.';if(classId===p.classId)return 'Bạn đang sử dụng class này.';if(classChangeCost(p)&&(!Number.isFinite(p.relz)||p.relz<CLASS_CHANGE_COST))return 'Cần 10,000 Relz để đổi class.';return '';}
+function changeClass(p,classId){if(changeClassReason(p,classId))return false;const cost=classChangeCost(p);p.relz-=cost;p.classChangeCount=Math.min(Number.MAX_SAFE_INTEGER,classChanges(p)+1);p.classId=classId;p.equipment={};p.ranks={};p.loadout=[null,null,null,null];return true;}
 function learnReason(p,node){if(!node)return 'Kỹ năng không thuộc class hiện tại.';if(rankOf(p,node.id)>=5)return 'Đã đạt bậc tối đa 5.';if(p.level<node.level)return `Cần cấp nhân vật ${node.level}.`;const missing=node.prereqs.filter(([id,r])=>rankOf(p,id)<r);if(missing.length)return 'Cần '+missing.map(([id,r])=>`${nodesFor(p.classId).find(n=>n.id===id).name} bậc ${r}`).join(', ')+'.';if(!skillPoints(p))return 'Không còn điểm kỹ năng.';return '';}
 function learn(p,id){const node=nodesFor(p.classId).find(n=>n.id===id);if(learnReason(p,node))return false;p.ranks[id]=rankOf(p,id)+1;if(node.activation==='active'&&!p.loadout.includes(id)){const i=p.loadout.findIndex(x=>!x);if(i>=0)p.loadout[i]=id;}return true;}
 function normalizeProgress(value){value=pruneEquipment(value);const p={...value,version:10,level:R.clampLevel(value.level),ranks:{},equipment:{},loadout:[null,null,null,null]};const desired=value.version===10?value.ranks||{}:{};
+ p.classChangeCount=classChanges(value);
  p.gearCounts={};for(const item of inventoryFor(p.classId,value)){const count=Math.max(0,Math.min(1e9,Math.floor(Number(value.gearCounts?.[item.id])||0)));if(count)p.gearCounts[item.id]=count;}
  if(Object.hasOwn(value,'craftSerial'))p.craftSerial=Math.max(0,Math.min(999999999,Math.floor(Number(value.craftSerial)||0)));
  p.inventoryVersion=1;
@@ -104,5 +110,5 @@ const affixText=a=>`+${a.value}% ${labels[a.stat]}`;
 function specialText(s){const e=CORE_EFFECTS[s.effect];return `${s.chance}% ${e.trigger==='receivedHit'?'khi bị đánh trúng':'khi đánh trúng'}: ${e.description}${E.details(e)?' '+E.details(e)+'.':''}${e.turns?` Hiệu lực ${e.turns} lượt.`:''}`;}
 function coreStatus(id,source,options={}){return R.createTimedEffect(source,{...CORE_EFFECTS[id],...options,type:id});}
 function effectDetails(type,effect,unit){const e={...effect,type};if(type==='shield')e.amount=unit.shield||0;if(type==='iceArmor')e.reflectAmount=e.scale*R.effectiveStat(unit,'innerPower');return E.info(e);}
-root.RemnantProgression={RARITIES,SLOTS,RATE_KEYS,labels,AFFIX_POOL,CORE_EFFECTS,standardItems,craftedItem,rollCraftedItem,pruneEquipment,inventoryFor,quantity,ownedItems,equipReason,compatible,inventoryInSlot,equippedItems,nodesFor,rankOf,spentPoints,skillPoints,SKILL_RESET_COST,resetSkillReason,resetSkills,learnReason,learn,normalizeProgress,sumStats,characterStats,abilityFor,learnedSkills,passiveFlags,passiveDescription,formatStat,affixText,specialText,coreStatus,effectDetails};
+root.RemnantProgression={RARITIES,SLOTS,RATE_KEYS,labels,AFFIX_POOL,CORE_EFFECTS,standardItems,craftedItem,rollCraftedItem,pruneEquipment,inventoryFor,quantity,ownedItems,equipReason,compatible,inventoryInSlot,equippedItems,nodesFor,rankOf,spentPoints,skillPoints,SKILL_RESET_COST,resetSkillReason,resetSkills,CLASS_CHANGE_COST,classChangeCost,changeClassReason,changeClass,learnReason,learn,normalizeProgress,sumStats,characterStats,abilityFor,learnedSkills,passiveFlags,passiveDescription,formatStat,affixText,specialText,coreStatus,effectDetails};
 })(globalThis);

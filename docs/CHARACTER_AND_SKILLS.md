@@ -41,3 +41,15 @@ Danh mục mới theo [ITEM.docx](EQUIPMENT_CATALOG.md), có yêu cầu cấp/cl
 
 
 V0.24.6: Cường Lực (Fighter) cộng2 Sức mạnh mỗi bậc: +2 / +4 / +6 / +8 / +10, tối đa5 bậc. Giữ điều kiện học, giá1 điểm/bậc và bậc trong save; bảng chỉ số và chiến đấu tự tính lại theo mức mới.
+
+
+## Đổi class — v0.31.0
+
+- Nút tròn hai mũi tên ở bên trái nút đặt lại kỹ năng. Hộp chọn sáu class dùng giao diện của game, hiển thị class hiện tại, chi phí, số dư và xác nhận.
+- Lần đổi thành công đầu tiên của mỗi nhân vật miễn phí; các lần sau mất 10,000 Relz. `classChangeCount` mặc định0 cho save cũ, lưu tăng sau mỗi lần thành công. Hủy, chọn class hiện tại, thiếu tiền hoặc thao tác không hợp lệ không tính lượt/không mất tiền. Đặt lại kỹ năng không khôi phục lượt miễn phí.
+- Giữ cấp, XP, danh tính, nhiệm vụ, vị trí thám hiểm và toàn bộ vật phẩm. Xóa ánh xạ trang bị đang mặc; không thay số lượng trong túi vì đồ đang mặc vẫn thuộc kho. Hoàn toàn bộ điểm bằng cách xóa bậc kỹ năng và bốn ô mang theo. Chỉ số và đòn đánh thường chuyển sang class mới; kỹ năng bị động cũ không còn áp dụng.
+- Không đổi class giữa giao tranh. Sau khi đổi có thể học và chọn kỹ năng mới; save dùng lại được cả ở bản web và HTML độc lập.
+
+## Hồi Năng lượng — v0.31.0
+
+Mỗi đầu lượt của một đơn vị: `round2(max(0, Nội năng thực tế) × 0.0033)`. Đây là 0.33%, không phải33%. Làm tròn lượng hồi mỗi lượt trước khi cộng và không vượt Năng lượng tối đa. Ví dụ100 Nội năng hồi0.33 Năng lượng,10 Nội năng hồi0.03,1.25 Nội năng hồi0.00. Không tích lũy phần lẻ đã bỏ sau làm tròn. Nội năng gốc/tăng cấp/trang bị và cách hiển thị số dương giữ nguyên. Áp dụng chung cho nhân vật, quái và đồng minh NPC; thuốc/kỹ năng hồi Năng lượng giữ giá trị riêng. `manaRegen` là lượng hồi sau quy đổi; nhật ký ghi lượng thực hồi, kể cả khi bị giới hạn bởi Năng lượng tối đa.

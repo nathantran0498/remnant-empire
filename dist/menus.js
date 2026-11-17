@@ -5,7 +5,10 @@
   const rarityOf=item=>P.RARITIES.find(r=>r.id===item.rarity);
   const itemIcon=item=>root.RemnantItemArt.gear(item);
   function createMenus(bridge){
-    let view='character',slot='weapon',itemId=null,skillId=null,pinned=false,hideTimer,suppressSkillFocus=false,pendingReset=null;
+    // Current scripts also support a cached document from before class switching.
+    if(!$('#change-class'))$('#skill-reset-control').insertAdjacentHTML('beforebegin',`<span id="class-change-control" tabindex="0" data-tooltip-heading="Đổi class" data-tooltip="Lần đầu miễn phí; các lần sau 10,000 Relz"><button id="change-class" class="skill-reset-button" type="button" aria-label="Đổi class" aria-haspopup="dialog" aria-controls="class-change-dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4"/></svg></button></span>`);
+    if(!$('#class-change-dialog'))document.body.insertAdjacentHTML('beforeend',`<div id="class-change-dialog" class="world-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="class-change-title" aria-describedby="class-change-description" hidden><div class="world-dialog class-change-dialog"><span class="eyebrow">PHÁT TRIỂN NHÂN VẬT</span><h2 id="class-change-title">Đổi class</h2><p id="class-change-current"></p><p id="class-change-description">Trang bị đang mặc được tháo về túi. Toàn bộ điểm kỹ năng được hoàn lại và các ô kỹ năng mang theo được xóa. Giữ nguyên cấp, XP, vật phẩm và tiến độ nhiệm vụ.</p><div id="class-change-grid" class="class-change-grid" aria-label="Chọn class mới"></div><div id="class-change-preview" class="class-change-preview" aria-live="polite"></div><p id="class-change-price"></p><div id="class-change-wallet" class="shop-wallet"></div><p id="class-change-error" class="skill-reset-error" role="status" aria-live="polite"></p><div class="world-dialog-actions"><button type="button" id="cancel-class-change">Hủy</button><button type="button" id="confirm-class-change" class="primary" disabled>Xác nhận đổi class</button></div></div></div>`);
+    let view='character',slot='weapon',itemId=null,skillId=null,pinned=false,hideTimer,suppressSkillFocus=false,pendingReset=null,pendingClassChange=null;
     const profile=()=>bridge.profile();
     const itemName=item=>`<span class="rarity-name" style="--rarity:${rarityOf(item).color}">${esc(item.name)}</span>`;
     function identity(){const p=profile(),cls=R.CLASSES[p.classId];return `<div class="workspace-identity"><span class="identity-seal" style="--class-color:${cls.color}">${(root.RemnantActors?.html(p)||R.CLASSES[p.classId].icon)}</span><div><span class="eyebrow">HỒ SƠ NHÂN VẬT</span><h1>${esc(p.name)}</h1><p>${p.classId} <span>·</span> Cấp ${p.level} <span>·</span> ${cls.role}</p></div><div class="profile-progress"><b>${p.level===30?'Cấp tối đa':`${p.xp} / ${R.xpRequired(p.level)} XP`}</b><span class="xp-track"><i style="width:${p.level===30?100:p.xp/R.xpRequired(p.level)*100}%"></i></span><small>${P.skillPoints(p)} điểm kỹ năng chưa dùng</small></div></div>`;}
@@ -14,7 +17,7 @@
       if(!profile())return;
       if(bridge.canNavigate&&!bridge.canNavigate(next))return;
       if(bridge.busy()){bridge.notify('Hãy chờ hành động hiện tại kết thúc.');return;}
-      closeSkill();closeSkillReset(false);view=next;
+      closeSkill();closeSkillReset(false);closeClassChange(false);view=next;
       for(const id of ['character','skills','inventory','quests','battle','exploration'])$('#'+id+'-view').hidden=id!==next;
       document.querySelectorAll('[data-view]').forEach(button=>{button.classList.toggle('nav-current',button.dataset.view===next);button.setAttribute('aria-current',button.dataset.view===next?'page':'false');});
       $('#active-location').textContent={character:'Nhân vật',skills:'Kỹ năng',inventory:'Túi đồ',quests:'Nhiệm vụ',battle:'Chiến trường',exploration:'Thám hiểm'}[next];
@@ -67,6 +70,8 @@
     function renderSkills(){
       const p=profile(),cls=R.CLASSES[p.classId],nodes=P.nodesFor(p.classId);
       const resetReason=!bridge.canEdit()?'Kết thúc giao tranh để đặt lại kỹ năng.':P.resetSkillReason(p);$('#reset-skills').disabled=!!resetReason;$('#skill-reset-control').dataset.tooltip='Hoàn lại toàn bộ điểm đã cộng · 5,000 Relz mỗi lần.'+(resetReason?' '+resetReason:'');
+      const classReason=!bridge.canEdit()?'Kết thúc giao tranh để đổi class.':P.classChangeCost(p)&&p.relz<P.CLASS_CHANGE_COST?'Cần 10,000 Relz để đổi class.':'';
+      $('#change-class').disabled=!!classReason;$('#class-change-control').dataset.tooltip=(P.classChangeCost(p)?'Đổi class · 10,000 Relz mỗi lần.':'Lần đổi class đầu tiên miễn phí. Các lần sau 10,000 Relz.')+(classReason?' '+classReason:'');
       $('#skills-heading').innerHTML=identity();$('#points-available').textContent=P.skillPoints(p);$('#skills-class-title').textContent=`Cây kỹ năng ${p.classId}`;
       $('#skill-branches').innerHTML=cls.branches.map(branch=>`<span>${branch}</span>`).join('');
       $('#skill-loadout').innerHTML=[0,1,2,3].map((index)=>{const node=nodes.find(n=>n.id===p.loadout[index]);return `<div class="loadout-slot"><span>${index+1}</span><b>${node?`${R.skillIconHTML(node)} ${node.name}`:'Ô trống'}</b><small>${node?`Bậc ${P.rankOf(p,node.id)} / 5`:'Học kỹ năng để gắn vào ô'}</small></div>`;}).join('');
@@ -96,6 +101,28 @@
     $('#reset-skills').addEventListener('click',requestSkillReset);$('#cancel-skill-reset').addEventListener('click',()=>closeSkillReset());$('#confirm-skill-reset').addEventListener('click',confirmSkillReset);$('#skill-reset-confirm').addEventListener('click',event=>{if(event.target===$('#skill-reset-confirm'))closeSkillReset();});
     document.addEventListener('keydown',event=>{if($('#skill-reset-confirm').hidden||event.key!=='Tab')return;const first=$('#cancel-skill-reset'),last=$('#confirm-skill-reset');if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}},true);
     globalThis.RemnantUI.registerPopup('skill-reset-confirm',closeSkillReset);
+    function closeClassChange(restore=true){const wasOpen=!$('#class-change-dialog').hidden;pendingClassChange=null;$('#class-change-dialog').hidden=true;if(restore&&wasOpen&&view==='skills')$('#change-class').focus();}
+    function renderClassChange(){
+      const p=profile(),choice=pendingClassChange?.selected,cost=P.classChangeCost(p);
+      $('#class-change-current').textContent=`${p.name} · ${p.classId} · Lv.${p.level} · ${P.spentPoints(p)} điểm đã cộng`;
+      $('#class-change-grid').innerHTML=Object.entries(R.CLASSES).map(([id,cls])=>`<button type="button" class="class-card class-change-option ${choice===id?'selected':''}" data-change-class="${id}" aria-pressed="${choice===id}" ${id===p.classId?'disabled':''}><span class="class-emblem">${root.RemnantActors?.html({classId:id},true)||cls.icon}</span><strong>${id}</strong><small>${id===p.classId?'Class hiện tại':cls.role}</small></button>`).join('');
+      $('#class-change-preview').textContent=choice?`${choice} · ${R.CLASSES[choice].summary} Sau khi đổi: ${p.level} điểm kỹ năng chưa dùng.`:'Chọn class muốn chuyển sang.';
+      $('#class-change-price').textContent=cost?'Chi phí lần này: 10,000 Relz.':'Lần đổi đầu tiên: Miễn phí. Các lần sau: 10,000 Relz.';
+      $('#class-change-wallet').innerHTML=root.RemnantEconomy.walletHTML(p.relz);
+      $('#confirm-class-change').textContent=cost?'Đổi class · 10,000 Relz':'Đổi class · Miễn phí';$('#confirm-class-change').disabled=!!P.changeClassReason(p,choice);
+    }
+    function requestClassChange(){const p=profile();if(view!=='skills'||!bridge.canEdit()||P.classChangeCost(p)&&p.relz<P.CLASS_CHANGE_COST)return;root.RemnantUI.announcePopup('class-change-dialog');pendingClassChange={profile:p,fromClass:p.classId,cost:P.classChangeCost(p),selected:null};$('#class-change-error').textContent='';renderClassChange();$('#class-change-dialog').hidden=false;$('#class-change-grid button:not(:disabled)').focus({preventScroll:true});$('.class-change-dialog').scrollTop=0;}
+    function confirmClassChange(){
+      const p=profile(),pending=pendingClassChange;if(!pending||pending.profile!==p||pending.fromClass!==p.classId||view!=='skills')return closeClassChange(false);
+      const reason=!bridge.canEdit()?'Kết thúc giao tranh để đổi class.':P.changeClassReason(p,pending.selected);if(reason){$('#class-change-error').textContent=reason;return;}
+      if(pending.cost!==P.classChangeCost(p)){pending.cost=P.classChangeCost(p);renderClassChange();$('#class-change-error').textContent='Chi phí đã thay đổi. Vui lòng kiểm tra và xác nhận lại.';return;}
+      const next=pending.selected,cost=pending.cost;if(!P.changeClass(p,next))return;closeClassChange(false);closeSkill();itemId=null;bridge.changed('class-change');refresh();$('#skill-update').textContent=`Đã chuyển sang ${next}. Hoàn lại toàn bộ điểm kỹ năng và tháo trang bị về túi.`;bridge.notify(`Đã đổi sang ${next} · ${cost?'−10,000 Relz':'Miễn phí'}.`);$('#class-change-control').focus();
+    }
+    $('#change-class').addEventListener('click',requestClassChange);$('#cancel-class-change').addEventListener('click',()=>closeClassChange());$('#confirm-class-change').addEventListener('click',confirmClassChange);
+    $('#class-change-grid').addEventListener('click',event=>{const button=event.target.closest('[data-change-class]');if(!pendingClassChange||!button||button.disabled)return;pendingClassChange.selected=button.dataset.changeClass;$('#class-change-error').textContent='';renderClassChange();$(`[data-change-class="${pendingClassChange.selected}"]`).focus();});
+    $('#class-change-dialog').addEventListener('click',event=>{if(event.target===$('#class-change-dialog'))closeClassChange();});
+    document.addEventListener('keydown',event=>{const dialog=$('#class-change-dialog');if(dialog.hidden||event.key!=='Tab')return;const buttons=[...dialog.querySelectorAll('button:not(:disabled)')],first=buttons[0],last=buttons.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}},true);
+    root.RemnantUI.registerPopup('class-change-dialog',closeClassChange);
     function learnSkill(id){if(!bridge.canEdit())return;const p=profile();if(!P.learn(p,id))return;bridge.changed('skill');refresh();$('#skill-update').textContent='Đã học hoặc nâng cấp kỹ năng. Còn '+P.skillPoints(p)+' điểm.';const tile=$(`[data-talent="${id}"]`);openSkill(id,tile,true,true);}
     document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>show(button.dataset.view)));
     $('#equipment-slots').addEventListener('click',event=>{const button=event.target.closest('[data-equipment-slot]');if(!button)return;slot=button.dataset.equipmentSlot;itemId=null;renderCharacter();});

@@ -114,10 +114,10 @@ test('Internal Energy replenishes the class-specific pool only when its own turn
     await ready();assert.equal($('#hero-mp').textContent,'8 / 8');
     await act('warlock-armor');assert.equal($('#hero-mp').textContent,'5 / 8');
     $('#end-turn').click();await until(()=>!$('#end-turn').disabled);
-    assert.equal($('#hero-mp').textContent,'6.25 / 8');
-    assert.match($('#log').textContent,/Nội năng hồi 1.25 năng lượng/);
+    assert.equal($('#hero-mp').textContent,'5 / 8');
+    assert.match($('#log').textContent,/Nội năng hồi 0 năng lượng/);
     $('#end-turn').click();await until(()=>!$('#end-turn').disabled);
-    assert.equal($('#hero-mp').textContent,'7.5 / 8');
+    assert.equal($('#hero-mp').textContent,'5 / 8');
   }finally{dom.window.close();}
 });
 

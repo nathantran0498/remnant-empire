@@ -541,3 +541,16 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 .art-raiders{background-image:url(skill-raiders.webp)}
 .art-cursed{background-image:url(skill-cursed.webp)}
 .art-lords{background-image:url(skill-lords.webp)}
+
+/* Change class beside skill reset, using the game's dialog and wallet. */
+#class-change-control{display:inline-flex;border-radius:50%}
+#class-change-control:focus-visible{outline:2px solid #e2c57f;outline-offset:4px}
+.class-change-dialog{width:min(740px,100%)}
+.class-change-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.class-change-option.class-card{min-height:132px;padding:10px;gap:4px}
+.class-change-option.class-card strong{font-size:18px}
+.class-change-option.class-card .class-emblem,.class-change-option.class-card .actor-full{height:68px}
+.class-change-option:disabled{opacity:.5;cursor:default}
+.class-change-preview{padding:12px;border:1px solid #71805a66;border-radius:5px;font-size:12px;line-height:1.8;color:#e5dec8;min-height:68px}
+#class-change-price{color:#f0d89e;font-weight:600}
+@media(max-width:600px){.talent-panel .workspace-panel-title{flex-wrap:wrap;align-items:flex-start}.skill-point-tools{margin-left:auto}.class-change-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.class-change-dialog .world-dialog-actions{flex-wrap:wrap}}

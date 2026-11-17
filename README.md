@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.30.4**.
+Game RPG chiến thuật theo lượt · **v0.31.0**.
 
 ## Vào game
 
@@ -12,6 +12,7 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 
 ## Tính năng chính
 
+- Đổi class trong cây kỹ năng: lần đầu miễn phí, sau đó 10,000 Relz; tự tháo trang bị và hoàn toàn bộ điểm.
 - Sáu class: Fighter, Paladin, Rogue, Ranger, Warlock, Wizard; phát triển tới Lv30 với cây kỹ năng riêng.
 - Chiến đấu theo lượt, di chuyển theo mét, kỹ năng đơn mục tiêu/AoE, Action và Bonus Action.
 - Thám hiểm Solgaard, rừng Irrowa, đầm lầy Taxorr và hậu tuyến Bolspock; gặp NPC, thu thập tài nguyên, chiến đấu và săn miniboss.
@@ -24,7 +25,8 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 
 | Phiên bản | Cập nhật tổng thể |
 |---|---|
-| **0.30.4** | Sửa hồi Máu Warlock: cộng riêng Huyết Ước và hồi của kỹ năng ngay khi đánh trúng, trước phản đòn; gộp số hồi hiển thị và cập nhật thanh Máu ngay. |
+| **0.31.0** | Thêm đổi class, lưu lượt miễn phí và hoàn điểm/tháo trang bị; giảm hồi Năng lượng đầu lượt xuống 0.33% Nội năng, làm tròn hai chữ số thập phân. |
+| 0.30.4 | Sửa hồi Máu Warlock: cộng riêng Huyết Ước và hồi của kỹ năng ngay khi đánh trúng, trước phản đòn; gộp số hồi hiển thị và cập nhật thanh Máu ngay. |
 | 0.30.3 | Huyết Ước Vĩnh Cửu bổ sung hồi Máu tối thiểu 1/1/2/2/3 cho đòn đánh đơn mục tiêu trúng đích; áp dụng cho save hiện tại. |
 | 0.30.2 | Sửa cổng Taxorr–Solgaard hai chiều cho save hiện có; bổ sung 56 hình kỹ năng cho toàn bộ quái và miniboss. |
 | 0.30.1 | Gắn cờ một nhiệm vụ chính tuyến và một phụ tuyến để theo dõi mục tiêu, tiến độ ngay trên bản đồ thám hiểm; lưu lựa chọn cùng save. |

@@ -19,7 +19,7 @@ function restoreEnergy(unit,amount,ctx){const before=unit.mana;unit.mana=R.round
 function startTurn(actor,ctx){
  for(const e of Object.values(actor.statuses))if(e.tickOn==='targetStart'&&actor.hp>0)tickEffect(actor,e,ctx);
  R.beginSourceTurn(actor,actors(ctx),{tick(unit,key,e){if(key==='regen'){const amount=R.rollInt(e.healing.min,e.healing.max,rand(ctx));heal(unit,amount,ctx,{source:actor,kind:'regen'});}}});
- restoreEnergy(actor,R.effectiveStat(actor,'internalEnergy'),ctx);
+ actor.manaRegen=R.energyRegen(actor);actor.lastEnergyRegen=restoreEnergy(actor,actor.manaRegen,ctx);
  actor.turnMoveBonus=0;const move=R.effectiveStat(actor,'speed');
  actor.maxMove=move;actor.move=move;actor.action=!(actor.statuses.stun||actor.statuses.freeze);actor.bonus=actor.action&&!actor.statuses.paralysis;
 }
