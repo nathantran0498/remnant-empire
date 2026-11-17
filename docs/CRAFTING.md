@@ -1,4 +1,4 @@
-# Lò chế tạo Arch · v0.25.1
+# Lò chế tạo Arch · v0.33.1
 
 Thay lựa chọn Cường hóa bằng **Chế tạo**. Popup dùng phong cách game, hai tab folder **Hợp thành / Chế tạo**, nút quay lại hội thoại Arch và Thoát. Mua, Bán và lựa chọn nhiệm vụ giữ nguyên; Khảm nạm tiếp tục khóa.
 
@@ -13,7 +13,7 @@ Thay lựa chọn Cường hóa bằng **Chế tạo**. Popup dùng phong cách 
 
 Mỗi ba nguyên liệu cùng loại, cùng cấp1–4 hợp thành một nguyên liệu loại đó ở cấp tiếp theo. Cấp1 / 2 / 3 / 4 / 5 tương ứng Common / Uncommon / Rare / Epic / Legendary. Cần243 nguyên liệu thô và121 lần hợp thành để tạo một nguyên liệu cấp5. Không hợp thành đồng hoặc cấp6, không trộn loại/cấp trong cùng một lần hợp thành.
 
-Mỗi lần hợp thành tốn **50 Relz**. Chọn công thức chỉ đưa ba nguyên liệu vào xem trước; bấm Hợp thành mới đồng thời trừ nguyên liệu, thu phí và thêm thành phẩm. Bỏ nguyên liệu, đổi tab, quay lại hoặc đóng popup không tiêu hao gì. Giá hiện ngay trên nút, không ghi thêm diễn giải về giá trong giao diện.
+Phí hợp thành tính theo cấp **thành phẩm**: cấp1 **5 Relz**, cấp2 **10 Relz**, cấp3 **15 Relz**, cấp4 **20 Relz**, cấp5 **30 Relz**. Áp dụng cho Gỗ, Đá, Da và Ngọc; tổng phí đi từ243 nguyên liệu thô tới1 nguyên liệu cấp5 là900 Relz. Chọn công thức chỉ đưa ba nguyên liệu vào xem trước; bấm Hợp thành mới đồng thời trừ nguyên liệu, thu phí và thêm thành phẩm. Bỏ nguyên liệu, đổi tab, quay lại hoặc đóng popup không tiêu hao gì. Giá hiện ngay trên nút, không ghi thêm diễn giải về giá trong giao diện.
 
 ## Nguyên liệu từ chiến thắng
 
@@ -64,7 +64,7 @@ Bảng tỷ lệ hiển thị một chữ số thập phân trước khi chế t
 `world.materials` chứa nguyên liệu: `wood`, `stone`, `copper`, `hide`, `gem` và `industrial-{wood|stone|hide|gem}-{1..5}`. `MATERIALS` chứa cả nguyên liệu thô/công nghiệp; `RESOURCES` vẫn chỉ có ba loại xuất hiện trên bản đồ. Tải lại, đổi khu vực, nhận XP và tiếp tục nhân vật giữ nguyên nguyên liệu/đồ đã tạo. Túi đồ chỉ hiện số lượng dương, màu tên theo độ hiếm và bubble vật phẩm thống nhất. Chưa có giá bán Da/Ngọc và nguyên liệu công nghiệp, nên cửa hàng không liệt kê chúng trong đồ bán.
 
 
-## Chỉ số ngẫu nhiên và số dư Relz · v0.25.1
+## Chỉ số ngẫu nhiên và số dư Relz · v0.33.1
 
 Mỗi lần chế tạo đồ Uncommon trở lên chọn lại các dòng phụ và tối đa một dòng đặc biệt từ pool hiện hành, đúng số dòng và biên giá trị của độ hiếm. Chỉ số cơ bản vẫn lấy chính xác từ catalog. ID thành phẩm chứa số thứ tự và seed của lượt chọn; lưu/tải, mặc/tháo, so sánh, bán hoặc mở bubble không tạo lại kết quả. Các món có lượt chọn riêng hiện thành các ô riêng trong túi; Common không có dòng phụ nên vẫn cộng dồn cùng mẫu. Đồ cũ giữ nguyên.
 

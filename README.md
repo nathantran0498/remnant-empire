@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.33.0**.
+Game RPG chiến thuật theo lượt · **v0.33.1**.
 
 ## Vào game
 
@@ -25,7 +25,8 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 
 | Phiên bản | Cập nhật tổng thể |
 |---|---|
-| **0.33.0** | Thêm chính tuyến 5 — Điều phối Hậu tuyến: tám chặng sau chuỗi4, điều tra binh sĩ/chim biến dị, mẫu máu/thịt có hình riêng, giải phóng Bolspock và thưởng 3,050 XP + 2,215 Relz. |
+| **0.33.1** | Giảm phí hợp thành theo cấp thành phẩm: Lv1–5 lần lượt5/10/15/20/30 Relz; đồng bộ giá hiển thị và thanh toán. |
+| 0.33.0 | Thêm chính tuyến 5 — Điều phối Hậu tuyến: tám chặng sau chuỗi4, điều tra binh sĩ/chim biến dị, mẫu máu/thịt có hình riêng, giải phóng Bolspock và thưởng 3,050 XP + 2,215 Relz. |
 | 0.32.0 | Mở Tiền đồn Biên giới 96×52m, cổng Bolspock hai chiều, quái Lv18–25, Đại Hùng Quái cùng hai hộ vệ, hai arena, hình/hoạt ảnh và vật liệu mới; phân bố lại tài nguyên bốn vùng; hồi Năng lượng bằng 33% Nội năng. |
 | 0.31.0 | Thêm đổi class, lưu lượt miễn phí và hoàn điểm/tháo trang bị; giảm hồi Năng lượng đầu lượt xuống 0.33% Nội năng, làm tròn hai chữ số thập phân. |
 | 0.30.4 | Sửa hồi Máu Warlock: cộng riêng Huyết Ước và hồi của kỹ năng ngay khi đánh trúng, trước phản đòn; gộp số hồi hiển thị và cập nhật thanh Máu ngay. |
