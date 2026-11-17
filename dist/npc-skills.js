@@ -1,8 +1,13 @@
 (function(root){
 'use strict';
 const R=root.RemnantRules;
-function kit(actor){
- const lv=actor.level||1,n=lv-1,kind=actor.rank==='miniboss'?(actor.archetype||'alpha'):actor.species==='wolf'?'wolf':actor.archetype||actor.id,type=actor.damageType||'physical',attr=type==='magic'?'innerPower':'strength',scale=actor.damageScale||1;
+// Four icons per kit: basic attack, two active skills, one support skill.
+const ART_GROUPS={wolf:['beasts',0],bat:['beasts',1],crocodile:['beasts',2],bird:['beasts',3],guard:['raiders',0],archer:['raiders',1],mage:['raiders',2],lumberjack:['raiders',3],darktree:['cursed',0],poisonSoldier:['cursed',1],darkSorcerer:['cursed',2],alpha:['lords',0],krokk:['lords',1],racule:['lords',2]};
+const ART_SHEETS={"beasts": {"rows": 4, "width": 1261, "height": 1247, "aspect": 1.0112269446672013}, "raiders": {"rows": 4, "width": 1448, "height": 1086, "aspect": 1.3333333333333333}, "cursed": {"rows": 3, "width": 1448, "height": 1086, "aspect": 1.0}, "lords": {"rows": 3, "width": 1448, "height": 1086, "aspect": 1.0}};
+function kindFor(actor){return actor.rank==='miniboss'?(actor.archetype||'alpha'):actor.species==='wolf'?'wolf':actor.archetype||actor.id;}
+function kit(actor){const kind=kindFor(actor),[atlas,row]=ART_GROUPS[kind]||ART_GROUPS.guard,sheet=ART_SHEETS[atlas];return buildKit(actor).map((skill,index)=>({...skill,art:{atlas,index:row*4+index,rows:sheet.rows,aspect:sheet.aspect}}));}
+function buildKit(actor){
+ const lv=actor.level||1,n=lv-1,kind=kindFor(actor),type=actor.damageType||'physical',attr=type==='magic'?'innerPower':'strength',scale=actor.damageScale||1;
  const hit=(id,name,icon,range,cost,cd,min,max,status,coefficient=1)=>({id:`npc-${kind}-${id}`,name,icon,activation:'active',kind:'enemy',type:'action',range,cost,cd,damageType:type,[type]:{min:{[attr]:coefficient*scale,base:(min+.2*n)*scale},max:{[attr]:coefficient*scale,base:(max+.2*n)*scale}},...(status?{status:{requiresHit:true,...status}}:{})});
  const buff=(id,name,icon,e)=>({id:`npc-${kind}-${id}`,name,icon,activation:'active',kind:'self',type:'bonus',range:0,cost:2,cd:3,buffs:[e]});
  const basic={id:'attack',name:kind==='wolf'||kind==='alpha'?'Cắn xé':'Đánh thường',icon:actor.icon||'⚔',activation:'active',type:'action',cost:0,cd:0,kind:'enemy',range:actor.range||1.5,damageType:type,[type]:{min:{[attr]:.85*scale},max:{[attr]:1.05*scale}}};
@@ -30,5 +35,5 @@ function companion(id){const build=COMPANIONS[id];if(!build)return null;const P=
  const actor=C.makeActor(P.characterStats(p),{id,name:build.name,classId:build.classId,role:build.role+' · Đồng minh',level:build.level,team:'hero',archetype:'guard',range:1.5,icon:R.CLASSES[build.classId].icon,x:3.5,y:7.5});actor.kit=[R.basicAttack(build.classId),...build.skills.map(id=>P.abilityFor(p,id))];actor.basic=actor.kit[0];return actor;}
 function usable(actor,skill){return actor.hp>0&&!actor.statuses.stun&&!actor.statuses.freeze&&(!actor.statuses.silence||skill.id==='attack')&&(skill.type==='bonus'?actor.bonus&&!actor.statuses.paralysis:actor.action)&&actor.mana>=root.RemnantCombat.skillCost(actor,skill)&&!R.cooldownRemaining(actor.cooldowns?.[skill.id],actor.turnCount);}
 function spend(actor,skill){actor.mana=R.round2(actor.mana-root.RemnantCombat.skillCost(actor,skill));actor[skill.type==='bonus'?'bonus':'action']=false;if(skill.cd)actor.cooldowns[skill.id]=R.createCooldown(actor.turnCount,skill.cd);}
-root.RemnantNPCSkills={kit,COMPANIONS,companion,usable,spend};
+root.RemnantNPCSkills= {kit,ART_GROUPS,ART_SHEETS,COMPANIONS,companion,usable,spend};
 })(globalThis);

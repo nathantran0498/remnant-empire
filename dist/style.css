@@ -416,7 +416,7 @@ main#battle-view{height:auto;min-height:0;padding-top:12px;padding-bottom:10px}
 .craft-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;padding-right:18px}.craft-heading h2{margin-bottom:0}.craft-wallet{margin:0 0 0 auto;padding:10px 12px;max-width:100%}.craft-wallet .wallet-digits{font-size:16px;white-space:nowrap}.craft-wallet .wallet-content{gap:7px}.craft-wallet .coin-icon{width:24px;height:24px}.craft-wallet .wallet-label{font-size:11px}@media(max-width:640px){.craft-heading{padding-right:15px;gap:12px}.craft-wallet{padding:9px;flex-basis:auto}.craft-wallet .wallet-digits{font-size:14px}}
 
 /* Painted skill atlases: 4 columns × 3 rows, one shared asset per class. */
-.skill-art{display:inline-block;flex:none;width:100%;height:100%;background-size:400% 300%;background-position:var(--skill-x) var(--skill-y);background-repeat:no-repeat;vertical-align:middle;border-radius:inherit;pointer-events:none}
+.skill-art{display:inline-block;flex:none;width:100%;height:100%;background-size:var(--skill-width,400%) var(--skill-height,300%);background-position:var(--skill-x) var(--skill-y);background-repeat:no-repeat;vertical-align:middle;border-radius:inherit;pointer-events:none}
 .art-fighter{background-image:url(skill-fighter.webp)}
 .art-paladin{background-image:url(skill-paladin.webp)}
 .art-rogue{background-image:url(skill-rogue.webp)}
@@ -535,3 +535,9 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 .tracked-return{font-size:10px;line-height:1.5;margin:7px 0 0;font-weight:600}
 .opening-active .world-quest-tracker{visibility:hidden}
 @media(max-width:600px){.world-quest-tracker{left:10px;top:10px;width:calc(100% - 20px);padding:10px 11px}.tracked-quest h3{font-size:11px;margin-bottom:5px}.tracked-quest li,.tracked-quest li b{font-size:10px}.tracked-quest+.tracked-quest{margin-top:9px;padding-top:9px}.exploration-field:has(.world-quest-tracker:not([hidden])) .world-compass{top:auto;bottom:55px;right:12px}}
+
+/* Every monster kit, including its basic attack, uses the same painted icon surface. */
+.art-beasts{background-image:url(skill-beasts.webp)}
+.art-raiders{background-image:url(skill-raiders.webp)}
+.art-cursed{background-image:url(skill-cursed.webp)}
+.art-lords{background-image:url(skill-lords.webp)}
