@@ -514,3 +514,24 @@ main#battle-view{height:auto;min-height:0;padding-top:12px;padding-bottom:10px}
 @media(max-width:600px){.class-card{min-height:145px}.class-card .class-emblem,.class-card .actor-full{height:65px}.class-preview h2 .actor-portrait{width:40px;height:46px}#doll-class-icon,#doll-class-icon .actor-full{height:126px}}
 .turn-token .token-icon{display:block;flex:0 0 28px;width:28px;height:30px;border-radius:3px}
 @media(max-width:600px){.turn-token .token-icon{flex-basis:25px;width:25px;height:25px}}
+
+/* One tracked quest of each type, with readable text over a 40% map panel. */
+.quest-entry{position:relative;min-width:0}
+.quest-entry .quest-card{width:100%;height:100%;padding-right:62px}
+.quest-flag-control{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:34px;height:36px;border-radius:5px}
+button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding:7px;border-radius:5px;background:#f6ecd4;color:#58624e;border:1px solid #a99b78}
+.quest-flag svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.quest-entry[data-quest-type="main"] button.quest-flag.is-tracked{color:#75500c;background:#ffe3a0;border-color:#ba8b32}
+.quest-entry[data-quest-type="side"] button.quest-flag.is-tracked{color:#205679;background:#c8eaff;border-color:#579ac4}
+.quest-flag.is-tracked svg{fill:currentColor;fill-opacity:.25}
+.world-quest-tracker{position:absolute;left:14px;top:14px;z-index:4;width:min(360px,calc(100% - 28px));pointer-events:none;background:rgba(9,20,16,.4);border:1px solid #d4d4aa33;border-radius:7px;padding:13px 15px;box-shadow:0 5px 18px #06100d22;text-shadow:0 1px 3px #07110ed9}
+.tracked-main{color:#f0cc64}.tracked-side{color:#77c8ff}
+.tracked-quest+.tracked-quest{margin-top:13px;padding-top:12px;border-top:1px solid #d7ddcf30}
+.tracked-type{display:block;font-size:9px;letter-spacing:1.2px;font-weight:700;line-height:1.5}
+.tracked-quest h3{font-size:12px;line-height:1.5;font-weight:700;margin:3px 0 7px;color:inherit}
+.tracked-quest ul{list-style:none;padding:0;margin:0;display:grid;gap:5px}
+.tracked-quest li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start;font-size:11px;line-height:1.55}
+.tracked-quest li b{white-space:nowrap;font-size:11px;font-variant-numeric:tabular-nums}
+.tracked-return{font-size:10px;line-height:1.5;margin:7px 0 0;font-weight:600}
+.opening-active .world-quest-tracker{visibility:hidden}
+@media(max-width:600px){.world-quest-tracker{left:10px;top:10px;width:calc(100% - 20px);padding:10px 11px}.tracked-quest h3{font-size:11px;margin-bottom:5px}.tracked-quest li,.tracked-quest li b{font-size:10px}.tracked-quest+.tracked-quest{margin-top:9px;padding-top:9px}.exploration-field:has(.world-quest-tracker:not([hidden])) .world-compass{top:auto;bottom:55px;right:12px}}
