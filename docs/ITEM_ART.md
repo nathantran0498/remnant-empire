@@ -26,3 +26,8 @@ Bản HTML độc lập nhúng toàn bộ atlas. Không thay ID, số lượng, 
 ## Bổ sung v0.33.0
 
 Thêm hai hình riêng cho Máu Nhiễm Độc và Thịt Chim Biến Dị của chính tuyến5 vào hai ô đầu atlas08. Giữ nguyên vị trí112 hình cũ; tổng114 hình được dùng trên tám atlas. Bubble vật phẩm mới dùng cùng bố cục với vật phẩm nhiệm vụ hiện có, không lộ xác suất rơi. Các ô còn lại của atlas08 chưa gắn vào vật phẩm.
+
+
+## Bổ sung v0.34.0
+
+Thêm bốn thuốc Thiết Hoàn Đan, Thiết Linh Lộ, Đồng Hoàn Đan, Đồng Linh Lộ ở hàng đầu atlas09. Giữ nguyên114 hình cũ; tổng118 hình được dùng trên chín atlas. Bình thuốc đỏ/xanh có viền kim loại sắt/đồng, cùng phong cách vật thể đơn giản trên nền gradient.

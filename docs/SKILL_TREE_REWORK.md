@@ -45,3 +45,10 @@ Huyết Ước Vĩnh Cửu vẫn tăng 0.5/1/1.5/2/2.5 điểm % Hút máu toàn
 ## Hiệu chỉnh hồi Máu v0.30.4
 
 Đánh thường và kỹ năng đơn mục tiêu trúng đích nhận phần Hút máu toàn phần với mức sàn Huyết Ước, cộng riêng lượng hồi của chính kỹ năng. Hai phần được áp dụng ngay sau đòn trúng, trước sát thương phản đòn/phản lại; không hồi lại lần nữa khi kết thúc thi triển. Ví dụ Huyết Ước bậc5 và Hút Hồn bậc5 đánh trúng Khiên Ảo: hồi 3 + 5 = 8 Máu trước các điều chỉnh hồi phục và giới hạn Máu. Số nổi hiển thị tổng lượng Máu thực hồi cùng thời điểm, tránh hai số chồng lên nhau. Thanh Máu cập nhật ngay trong cùng nhịp xử lý, không chờ kết thúc hoạt ảnh. Giữ cách tính AoE và các điều kiện ngăn/giảm hồi Máu hiện có.
+
+
+## Hồi máu Warlock v0.34.0
+
+Hồi riêng của kỹ năng tính trên tổng sát thương thực trừ vào Máu của tất cả mục tiêu trúng đòn, cộng cả các thành phần Vật lý/Phép/Chuẩn. Thu Thập Hắc Ám bậc1 hồi15% tổng sát thương này, giữ mức hồi tối thiểu đã ghi trong kỹ năng; không chịu hệ số giảm AoE. Hút máu toàn phần là khoản hồi riêng: giữ100% hiệu năng khi trúng1 mục tiêu, còn33% khi trúng từ2 mục tiêu. Đếm mục tiêu trúng, không đếm mục tiêu hụt hoặc đã chết; phần Khiên Ảo và sát thương vượt Máu còn lại không tạo sát thương thực để hút. Mỗi khoản cộng tổng trước khi làm tròn xuống; các điều chỉnh tăng/giảm hồi phục, Bệnh Tật và giới hạn Máu vẫn áp dụng.
+
+Toàn bộ sát thương AoE và hai khoản hồi được giải quyết trước phản đòn/phản sát thương, đồng nhất với đòn đơn mục tiêu; không hồi lại khi kết thúc hoạt ảnh.

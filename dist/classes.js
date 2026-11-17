@@ -2,7 +2,7 @@
 'use strict';
 const E=root.RemnantEffects,MAX_LEVEL=30;
 const STAT_SCHEMA=[['strength','Sức mạnh','Tăng sát thương Vật lý.'],['innerPower','Nội lực','Tăng sát thương Phép.'],['armor','Giáp','Giảm sát thương Vật lý.'],['magicResist','Kháng phép','Giảm sát thương Phép.'],['accuracy','Chính xác','Đối kháng với Né tránh.'],['evasion','Né tránh','Đối kháng với Chính xác.'],['health','Máu','Máu tối đa; về 0 sẽ bị hạ gục.'],['energy','Năng lượng','Năng lượng tối đa để dùng kỹ năng.'],['internalEnergy','Nội năng','Quyết định lượng Năng lượng hồi ở đầu lượt.'],['agility','Nhanh nhẹn','Ưu tiên thứ tự lượt.'],['speed','Tốc độ','Quãng đường mỗi lượt; không tăng theo cấp.'],['critChance','Tỉ lệ chí mạng','Xác suất chí mạng của đòn đơn mục tiêu.'],['critDamage','Sát thương chí mạng','Tổng sát thương khi chí mạng; cơ bản 125%.']];
-const EXTRA_STATS=[['damageReduction','Giảm thương','Nhận từ trang bị hoặc kỹ năng đã học, không có tăng trưởng gốc.'],['omniVamp','Hút máu toàn phần','Hồi Máu theo sát thương thực gây ra của đòn đánh hoặc kỹ năng. Nếu trúng từ 2 mục tiêu trở lên, lượng hồi chỉ còn 33%; trúng 1 mục tiêu hồi đủ.']];
+const EXTRA_STATS=[['damageReduction','Giảm thương','Nhận từ trang bị hoặc kỹ năng đã học, không có tăng trưởng gốc.'],['omniVamp','Hút máu toàn phần','Hồi Máu theo sát thương thực gây ra của đòn đánh hoặc kỹ năng. Trúng 1 mục tiêu hồi đủ; từ 2 mục tiêu trở lên, lượng hồi chỉ còn 33%.']];
 const CREATION_STATS=['strength','innerPower','armor','magicResist','health','energy','speed','accuracy','evasion'];
 const CLASSES={};
 const data={
@@ -88,7 +88,7 @@ function skillBodyHTML(skill,stats,target=null){const out=[],type=damageTypeOf(s
  if(skill.ignoreArmor)out.push(`Bỏ qua ${round2(skill.ignoreArmor*100)}% Giáp của mục tiêu.`);
  if(skill.shieldPerHit)out.push(`Mỗi địch trúng chiêu giúp bản thân nhận ${effectReference({type:'shield',turns:2,amount:Math.max(1,Math.floor((stats.maxhp||stats.health)*skill.shieldPerHit*(1+(stats.healingBonus||0))+1e-9))},stats)}.${skill.shieldHitCap?` Tối đa ${skill.shieldHitCap} mục tiêu mỗi lần dùng.`:''}`);
  if(skill.manaGain)out.push(`Hồi ${skill.manaGain} Năng lượng.`);
- if(skill.drain)out.push(`Hồi Máu bằng ${round2(skill.drain*100)}% sát thương thực gây ra.${skill.drainMin?` Tối thiểu ${skill.drainMin} Máu${skill.drainMinPerTarget?' mỗi mục tiêu trúng chiêu':' khi chiêu đánh trúng'}.`:''}`);
+ if(skill.drain)out.push(`Hồi Máu bằng ${round2(skill.drain*100)}% tổng sát thương thực gây ra.${skill.drainMin?` Tối thiểu ${skill.drainMin} Máu${skill.drainMinPerTarget?' mỗi mục tiêu trúng chiêu':' khi chiêu đánh trúng'}.`:''}`);
  for(const spec of skill.buffs||[])out.push(`Nhận ${effectReference(spec,stats)}.`);
  const bad=skill.status||skill.trapStatus||skill.aura||skill.zoneStatus;if(bad)out.push(`${bad.chance??100}% xác suất gây ${effectReference(bad,stats)}${skill.kind==='zone'?' khi địch bước vào vùng':effectRequiresHit(bad)?' khi đánh trúng':''}.`);
  if(skill.kind==='trap')out.push('Bẫy tồn tại 3 lượt.');if(skill.kind==='zone')out.push(`Vùng tồn tại ${skill.zoneTurns} lượt; mỗi địch chịu hiệu ứng một lần từ vùng này.`);
