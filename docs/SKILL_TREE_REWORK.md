@@ -36,3 +36,7 @@ Người chơi xác nhận dùng bảng B1→B5 khi mô tả lệch số liệu 
 - Đối chiếu metadata 72 ô với tài liệu và các mốc sát thương ở cả năm bậc.
 - Kiểm thử xuyên giáp, cộng lớp, dấu theo chủ sở hữu, hồi phục tối thiểu, sát thương hỗn hợp, điều kiện Máu, lướt/vật cản/khống chế, hình bán nguyệt, hiển thị hiệu ứng và save hiện tại.
 - Kiểm tra Chromium cho cây kỹ năng, arena và bản HTML offline.
+
+## Điều chỉnh v0.30.3
+
+Huyết Ước Vĩnh Cửu vẫn tăng 0.5/1/1.5/2/2.5 điểm % Hút máu toàn phần; thêm mức hồi tối thiểu 1/1/2/2/3 Máu cho phần Hút máu toàn phần của mỗi đòn đánh thường/kỹ năng đơn mục tiêu trúng đích. Đây là mức sàn, không cộng thêm lên lượng hút máu đã tính. Tính một lần trên toàn bộ sát thương của đòn, gồm cả Vật lý và Phép; không áp dụng cho AoE, bẫy, DoT hoặc hụt đòn. Đòn trúng Khiên Ảo vẫn có mức tối thiểu. Hồi phục riêng của kỹ năng giữ kênh riêng; mức sàn vẫn chịu tăng/giảm hồi máu, Bệnh Tật và giới hạn Máu tối đa như các hồi phục tối thiểu Warlock hiện có. Chỉ số bị động được tính lại theo bậc đã học khi tải save hoặc đặt lại kỹ năng.

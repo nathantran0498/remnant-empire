@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.30.2**.
+Game RPG chiến thuật theo lượt · **v0.30.3**.
 
 ## Vào game
 
@@ -24,7 +24,8 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 
 | Phiên bản | Cập nhật tổng thể |
 |---|---|
-| **0.30.2** | Sửa cổng Taxorr–Solgaard hai chiều cho save hiện có; bổ sung 56 hình kỹ năng cho toàn bộ quái và miniboss. |
+| **0.30.3** | Huyết Ước Vĩnh Cửu bổ sung hồi Máu tối thiểu 1/1/2/2/3 cho đòn đánh đơn mục tiêu trúng đích; áp dụng cho save hiện tại. |
+| 0.30.2 | Sửa cổng Taxorr–Solgaard hai chiều cho save hiện có; bổ sung 56 hình kỹ năng cho toàn bộ quái và miniboss. |
 | 0.30.1 | Gắn cờ một nhiệm vụ chính tuyến và một phụ tuyến để theo dõi mục tiêu, tiến độ ngay trên bản đồ thám hiểm; lưu lựa chọn cùng save. |
 | 0.30.0 | Nâng cấp đồ họa nhân vật, quái và NPC bằng sprite có chất liệu; thêm hướng trước/sau, bước đi, ra đòn, né và trúng đòn; bổ sung texture hiệu ứng, bóng mềm và vòng chọn theo kích thước; làm mới bốn vùng, toàn bộ arena và tài nguyên khớp Túi đồ. |
 | 0.29.0 | Thêm cổng dịch chuyển có vòng xoáy và gió sát đất, nối Solgaard, Irrawa, Taxorr và Bolspock; hiển thị cổng trên bản đồ nhỏ và giữ điều kiện mở vùng. |

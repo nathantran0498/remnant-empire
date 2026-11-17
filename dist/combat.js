@@ -33,10 +33,11 @@ function afterReceived(source,target,actualByType,ctx,reaction){
  for(const item of target.equipmentItems)if(source.hp>0&&actual>0&&item.special?.effect==='reflect'&&rand(ctx)()*100<item.special.chance){for(const [type,value] of Object.entries(actualByType))if(value>0){const part={[type]:value*.15},n=R.finalDamageRange({min:part,max:part},target,source).min;damage(source,n,{source:target,type,effect:'reflect'},ctx);}}
  const counter=target.buffs.counter;if(source.hp>0&&target.hp>0&&counter&&Math.hypot(source.x-target.x,source.y-target.y)<=1.5&&rand(ctx)()*100<counter.chance){emit(ctx,'counter',{source:target,target:source});attack(target,source,target.basic,ctx,{reaction:true});}
 }
-function omniVamp(source,results,ctx){
+function omniVamp(source,results,ctx,{single=false}={}){
  const hits=results.filter(result=>result.hit),actual=hits.reduce((sum,result)=>sum+result.hpDamage,0);
  const targets=[...new Set(hits.map(result=>result.target))],damaged=[...new Set(hits.filter(result=>result.hpDamage>0).map(result=>result.target))];
- if(actual>0&&source.hp>0&&source.omniVamp>0)heal(source,actual*source.omniVamp/100*(targets.length>=2 ? .33 : 1),ctx,{source:damaged[0],sources:damaged,kind:'lifesteal'});
+ const minimum=single&&hits.length?(source.passives?.singleTargetVampMin||0):0,amount=Math.max(minimum,actual*Math.max(0,source.omniVamp||0)/100*(targets.length>=2 ? .33 : 1));
+ if(source.hp>0&&amount>0)heal(source,amount,ctx,{source:damaged[0]||hits[0]?.target,sources:damaged.length?damaged:targets,kind:'lifesteal'});
 }
 function gearHit(source,target,ctx){
  for(const item of source.equipmentItems){const s=item.special;if(!s||s.effect==='reflect'||rand(ctx)()*100>=s.chance)continue;if(s.effect==='energyRestore'){restoreEnergy(source,(source.maxMana-source.mana)*.1,ctx);}else if(target.hp>0)applyEffect(source,target,{...P.CORE_EFFECTS[s.effect],type:s.effect},ctx,{roll:false});}
@@ -57,7 +58,7 @@ function attack(source,target,skill,ctx,{reaction=false,deferLifesteal=false}={}
  if(skill.appliesShotMark&&target.hp>0){const prev=target.statuses.shotMark,sources={...(prev?.sources||{})};sources[source.id]=Math.min(5,(sources[source.id]||0)+1);applyEffect(source,target,{type:'shotMark',turns:1,sources,stacks:Math.max(...Object.values(sources)),maxStacks:5,permanent:true},ctx,{roll:false});}
  addMirage(source);attackEffects(source,target,skill,ctx,true);
  if(source.buffs.enchant&&target.hp>0)applyEffect(source,target,{type:'weakness',turns:source.buffs.enchant.debuffTurns||2,chance:source.buffs.enchant.procChance||45,power:.15},ctx);
- gearHit(source,target,ctx);if(!deferLifesteal)omniVamp(source,[{hit:true,hpDamage:actual,target}],ctx);afterReceived(source,target,actualByType,ctx,reaction);
+ gearHit(source,target,ctx);if(!deferLifesteal)omniVamp(source,[{hit:true,hpDamage:actual,target}],ctx,{single});afterReceived(source,target,actualByType,ctx,reaction);
  return {hit:true,damage:total,hpDamage:actual,critical,target};
 }
 function utility(source,skill,target,ctx){if(skill.healing){const r=R.healingRange(skill,source);heal(target,R.rollInt(r.min,r.max,rand(ctx)),ctx,{source,kind:'heal'});}else if(skill.healHP||skill.healFlat){const r=R.healingRange(skill,source);heal(target,R.rollInt(r.min,r.max,rand(ctx)),ctx,{source,kind:'heal'});}

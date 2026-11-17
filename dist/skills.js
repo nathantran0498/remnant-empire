@@ -72,7 +72,7 @@ A('Ranger','ranger-tempest','Bộc Liệt Tiễn',30,0,{kind:'enemy',range:4.5,r
 A('Warlock','warlock-drain','Hút Hồn',1,0,{range:4,cost:3,cd:1,icon:'☽'},r=>({...damage('magic',5+2*(r-1),[10,12,14,16,19][r-1]),secondary:secondary('physical','strength',.65+.025*(r-1)),drain:.1+.025*(r-1),drainMin:r}));
 A('Warlock','warlock-armor','Hấp Huyết Giáp',1,0,{kind:'self',range:0,type:'bonus',cost:3,cd:4,icon:'◇'},r=>({hpCost:.04,minHealthRatio:.1,shieldFlat:15+5*(r-1),shieldHealth:.08+.005*(r-1),shieldTurns:2}));
 A('Warlock','warlock-chain','Xiềng Xích Ma Quái',5,2,{range:4,cost:3,cd:3,icon:'⌘'},r=>({...damage('magic',8+3*(r-1),14+3*(r-1)),secondary:secondary('physical','strength',.65+.025*(r-1)),status:status('root',1,40+2.5*(r-1))}));
-P('Warlock','warlock-covenant','Huyết Ước Vĩnh Cửu',5,0,r=>({bonus:{omniVamp:.5*r}}));
+P('Warlock','warlock-covenant','Huyết Ước Vĩnh Cửu',5,0,r=>({bonus:{omniVamp:.5*r},passive:{singleTargetVampMin:[1,1,2,2,3][r-1]}}));
 A('Warlock','warlock-curse','Lời Nguyền Quỷ Ám',10,1,{range:5,cost:4,cd:4},r=>({...damage('magic',11+3*(r-1),17+3*(r-1)),secondary:secondary('physical','strength',.65+.025*(r-1)),status:status('disease',2,30+5*(r-1))}));
 A('Warlock','warlock-harvest','Thu Thập Hắc Ám',15,0,{kind:'self',range:0,radius:1.8,cost:5,cd:4,icon:'☽'},r=>({...damage('magic',12+3*(r-1),19+3*(r-1)),secondary:secondary('physical','strength',.65+.025*(r-1)),drain:.15+.025*(r-1),drainMin:2+(r-1),drainMinPerTarget:true}));
 A('Warlock','warlock-convert','Chuyển Hoá',15,0,{kind:'self',range:0,type:'bonus',cost:0,cd:6,icon:'↻'},r=>({hpCost:.05,manaGain:[2,2,3,3,4][r-1],buffs:[{type:'healingAmp',turns:2,power:.25+.025*(r-1)}]}));
