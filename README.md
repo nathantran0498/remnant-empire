@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.34.0**.
+Game RPG chiến thuật theo lượt · **v0.35.0**.
 
 ## Vào game
 
@@ -25,7 +25,8 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 
 | Phiên bản | Cập nhật tổng thể |
 |---|---|
-| **0.34.0** | Thêm bốn thuốc Lv10/Lv30 tại Harrington; tách hồi máu kỹ năng Warlock khỏi Hút máu toàn phần, giữ ngưỡng giảm hiệu năng hút máu từ hai mục tiêu. |
+| **0.35.0** | Ba nhiệm vụ tuần hoàn tại Von Schwarzer, Mickey và Ivan, mở sau chính tuyến2/3/4; tiêu diệt5 quái bất kỳ đúng khu vực, cập nhật thưởng, giữ tiến độ save cũ và bổ sung thoại mặc định cho Rémy, Ulricht, Mickey. |
+| 0.34.0 | Thêm bốn thuốc Lv10/Lv30 tại Harrington; tách hồi máu kỹ năng Warlock khỏi Hút máu toàn phần, giữ ngưỡng giảm hiệu năng hút máu từ hai mục tiêu. |
 | 0.33.1 | Giảm phí hợp thành theo cấp thành phẩm: Lv1–5 lần lượt5/10/15/20/30 Relz; đồng bộ giá hiển thị và thanh toán. |
 | 0.33.0 | Thêm chính tuyến 5 — Điều phối Hậu tuyến: tám chặng sau chuỗi4, điều tra binh sĩ/chim biến dị, mẫu máu/thịt có hình riêng, giải phóng Bolspock và thưởng 3,050 XP + 2,215 Relz. |
 | 0.32.0 | Mở Tiền đồn Biên giới 96×52m, cổng Bolspock hai chiều, quái Lv18–25, Đại Hùng Quái cùng hai hộ vệ, hai arena, hình/hoạt ảnh và vật liệu mới; phân bố lại tài nguyên bốn vùng; hồi Năng lượng bằng 33% Nội năng. |

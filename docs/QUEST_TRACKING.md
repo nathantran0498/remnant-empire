@@ -8,6 +8,6 @@ Bảng ở góc trên trái, bên trong khung map thám hiểm, hiển thị t�
 
 Nền dùng `rgba(9,20,16,.4)`; chữ giữ nguyên độ rõ. Bảng không nhận thao tác chuột để người chơi vẫn bấm/giữ kéo bản đồ tại vùng đó. Các frame không đổi tiến độ không dựng lại DOM của bảng. Trên mobile, bảng vừa chiều ngang map và la bàn chuyển xuống dưới để tránh chồng. Opening không hiện bảng, arena không có bảng này.
 
-Lựa chọn lưu ở `profile.quests.tracked = {main: id|null, side: id|null}`; dữ liệu quest lên version 4. Save cũ không tự có cờ. Chuẩn hóa loại bỏ ID sai loại, không tồn tại, chưa nhận, đang khóa hoặc đã trả; vẫn giữ cờ ở trạng thái `ready`. Save thường và từng class trong server thử nghiệm dùng cùng trường trên profile riêng.
+Lựa chọn lưu ở `profile.quests.tracked = {main: id|null, side: id|null}`; dữ liệu quest hiện ở version5, bổ sung lưu tiến độ nhiệm vụ tuần hoàn bị tạm khóa theo chính tuyến. Save cũ không tự có cờ. Chuẩn hóa loại bỏ ID sai loại, không tồn tại, chưa nhận, đang khóa hoặc đã trả; vẫn giữ cờ ở trạng thái `ready`. Save thường và từng class trong server thử nghiệm dùng cùng trường trên profile riêng.
 
 Kiểm tra: bật/tắt/thay cờ độc lập; lưu/tải module và HTML; từng loại mục tiêu; thu thập tài nguyên thực; vòng đời nhận–hoàn thành–trả–nhận lại; opening; markup cache cũ; bố cục và màu thực tế trên Chromium desktop/mobile, cùng bản HTML sau khi ngắt mạng.
