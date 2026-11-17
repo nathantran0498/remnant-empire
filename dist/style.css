@@ -489,3 +489,28 @@ main#battle-view{height:auto;min-height:0;padding-top:12px;padding-bottom:10px}
 .mini-marker.mini-portal,.mini-marker.mini-portal:hover{width:22px;height:22px;min-width:22px;border:1px solid var(--portal-color,#8ce5cf);background:#102d29;color:var(--portal-color,#8ce5cf);box-shadow:0 0 9px #83e1ca44;font-size:19px;line-height:1;z-index:2}
 .mini-portal.portal-locked{box-shadow:none;filter:grayscale(1)}
 .mini-player{z-index:3}
+
+/* Painted 2D actors share their source with canvas sprites and offline art. */
+.actor-art{display:inline-block;flex-shrink:0;background-repeat:no-repeat;vertical-align:middle;pointer-events:none;image-rendering:auto}
+.actor-art[data-actor-sheet="heroes"]{background-image:url(actor-heroes.webp)}
+.actor-art[data-actor-sheet="hostiles"]{background-image:url(actor-hostiles.webp)}
+.actor-art[data-actor-sheet="foes"]{background-image:url(actor-foes.webp)}
+.actor-art[data-actor-sheet="npcs"]{background-image:url(actor-npcs.webp)}
+.actor-art[data-actor-sheet="wildlife"]{background-image:url(actor-wildlife.webp)}
+.actor-portrait{width:100%;height:100%;border-radius:inherit;min-width:0}
+.actor-full{height:100%;aspect-ratio:var(--actor-ratio);max-width:100%}
+#nav-avatar,.identity-seal,.target-icon,.token-icon{overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#79827666,#17251d)}
+#nav-avatar .actor-art,.identity-seal .actor-art,.target-icon .actor-art,.token-icon .actor-art{display:block;width:100%;height:100%}
+#portrait-icon{display:block;width:100%;height:100%;overflow:hidden;border-radius:4px}
+.class-card .class-emblem{display:flex;align-items:flex-end;justify-content:center;width:100%;height:84px;margin:0;background:radial-gradient(ellipse at 50% 70%,#c4b48120,transparent 65%)}
+.class-card{gap:7px;min-height:170px;padding-top:12px}
+.class-card .actor-full{height:84px}
+.class-preview h2{display:flex;align-items:center;gap:10px}
+.class-preview h2 .actor-portrait{width:52px;height:58px;border-radius:5px;background-color:#24352b}
+#doll-class-icon{display:flex;justify-content:center;align-items:flex-end;height:156px;width:100%;font-size:0;margin:0;z-index:1}
+#doll-class-icon .actor-full{height:156px;max-width:180px}
+.character-doll h3{margin:3px 0 0;z-index:1}.character-doll p{margin-top:4px;z-index:1}
+.world-dialog-portrait{overflow:hidden}.world-dialog-portrait>.actor-art{width:100%;height:100%;display:block}
+@media(max-width:600px){.class-card{min-height:145px}.class-card .class-emblem,.class-card .actor-full{height:65px}.class-preview h2 .actor-portrait{width:40px;height:46px}#doll-class-icon,#doll-class-icon .actor-full{height:126px}}
+.turn-token .token-icon{display:block;flex:0 0 28px;width:28px;height:30px;border-radius:3px}
+@media(max-width:600px){.turn-token .token-icon{flex-basis:25px;width:25px;height:25px}}
