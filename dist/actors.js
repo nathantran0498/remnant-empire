@@ -5,12 +5,14 @@ ATLAS.frontier={"width":1024,"height":1536,"cols":4,"rows":6,"rects":[[46,7,161,
 ATLAS.samaira={"width":1265,"height":1243,"cols":4,"rows":4,"rects":[[80,15,151,282,0,0,316,311],[374,14,165,284,316,0,316,311],[692,15,164,282,632,0,317,311],[961,24,278,272,949,0,316,311],[88,318,200,304,0,311,316,311],[373,318,232,304,316,311,316,311],[684,320,212,302,632,311,317,311],[951,327,293,295,949,311,316,311],[51,622,196,310,0,622,316,310],[354,622,208,310,316,622,316,310],[674,622,176,310,632,622,317,310],[959,622,290,310,949,622,316,310],[49,932,202,273,0,932,316,311],[344,932,204,277,316,932,316,311],[676,932,273,277,632,932,317,311],[949,932,296,277,949,932,316,311]]};
 ATLAS.sativa={"width":1536,"height":1024,"cols":4,"rows":2,"rects":[[84,13,248,466,0,0,384,512],[465,14,247,458,384,0,384,512],[839,14,313,469,768,0,384,512],[1152,4,338,508,1152,0,384,512],[67,524,248,473,0,512,384,512],[413,526,271,471,384,512,384,512],[788,525,364,472,768,512,384,512],[1152,512,340,486,1152,512,384,512]]};
 ATLAS.zagreus={"width":1774,"height":887,"cols":4,"rows":2,"rects":[[75,8,259,413,0,0,444,444],[473,10,286,409,444,0,443,444],[916,10,414,409,887,0,443,444],[1330,18,430,400,1330,0,444,444],[62,453,316,408,0,444,444,443],[478,453,332,408,444,444,443,443],[926,454,404,407,887,444,443,443],[1330,464,430,396,1330,444,444,443]]};
+ATLAS.robin={"width":1774,"height":887,"cols":4,"rows":2,"rects":[[61,10,259,422,0,0,444,444],[511,10,292,420,444,0,443,444],[962,10,295,420,887,0,443,444],[1340,24,422,406,1330,0,444,444],[63,451,267,423,0,444,444,443],[498,451,293,423,444,444,443,443],[948,450,382,424,887,444,443,443],[1330,465,432,405,1330,444,444,443]]};
 const CLASS_ROWS=['Fighter','Paladin','Rogue','Ranger','Warlock','Wizard'];
 const NPC_INDEX={harrington:0,arch:1,'von-schwarzer':2,cedric:3,remy:4,mickey:5,ulricht:6,ivan:7};
 const FOE_INDEX={wolf:0,alpha:1,crocodile:2,krokk:3,bat:4,racule:5,bird:6,darktree:7,guard:8,bandit:8,archer:9,mage:10,shaman:10,lumberjack:11,poisonSoldier:12,infected:12,darkSorcerer:13};
 const clamp=n=>Math.max(0,Math.min(1,n)),TAU=Math.PI*2;
 const reduced=()=>!!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 function identity(unit={}){
+ if(unit.companionId==='robin'||unit.classId==='Robin')return {sheet:'robin',index:unit.fxRear?4:0,frames:4};
  if(unit.companionId==='zagreus'||unit.classId==='Zagreus')return {sheet:'zagreus',index:unit.fxRear?4:0,frames:4};
  if(unit.companionId==='sativa'||unit.classId==='Sativa')return {sheet:'sativa',index:unit.fxRear?4:0,frames:4};
  if(unit.companionId==='samaira'||unit.classId==='Samaira')return {sheet:'samaira',index:unit.fxRear?4:0,frames:4};if(unit.species==='soulHound')return {sheet:'samaira',index:unit.fxRear?12:8,frames:4};

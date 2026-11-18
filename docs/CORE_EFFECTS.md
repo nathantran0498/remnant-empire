@@ -82,3 +82,12 @@ Cùng quy tắc thời lượng cuối lượt nguồn; bubble tên hiệu ứng
 - Va chạm Bão Tố: Đẩy Lùi lưu nguồn riêng; khi gặp một kẻ địch khác trên đường, cả hai nhận Choáng và sát thương Phép thêm, không roll trúng lần nữa. Không kích hoạt khi chạm vật cản/đồng minh.
 
 Bubble tên chỉ giải thích chung. Giá trị từng bậc, lượng phản theo Nội lực hiện tại, quãng đường và số lượt nằm ngoài phần diễn giải tên, cùng quy cách các hiệu ứng hiện có.
+
+## Hiệu ứng Robin (v0.39.0)
+
+- Cường Hóa (`empower`): cộng điểm% Tỉ lệ chí mạng.
+- Rình Rập (`stalk`): đòn kế tiếp thêm sát thương Phép theo Máu tối đa mục tiêu nếu trúng; tiêu hao khi ra đòn. Chỉ đao đầu tiên của Song Đao được hưởng.
+- Vết Thương Sâu (`deepWound`): DoT Chuẩn theo Máu tối đa, chịu Giảm thương; giảm điểm Chính xác. Mức chắc chắn ở mục tiêu yếu vẫn cần đòn trúng trước.
+- Ẩn Nấp (`hide`): tăng Né tránh theo%, giảm toàn bộ thành phần sát thương của đòn trúng đầu tiên. Tiêu hao lớp bảo vệ riêng; không mất buff Né tránh. DoT và đòn né không tiêu hao.
+
+Tên hiệu ứng dùng bubble diễn giải chung; giá trị/thời lượng hiện bên cạnh theo quy cách hiện có.

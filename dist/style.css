@@ -651,3 +651,6 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 
 /* Zagreus Aphelion */
 .art-zagreus{background-image:url(skill-zagreus.webp)}.companion-portrait-art.companion-portrait-zagreus{background-image:url(companion-zagreus.webp)}.actor-art[data-actor-sheet="zagreus"]{background-image:url(actor-zagreus.webp)}
+
+/* Robin Black */
+.art-robin{background-image:url(skill-robin.webp)}.companion-portrait-art.companion-portrait-robin{background-image:url(companion-robin.webp)}.actor-art[data-actor-sheet="robin"]{background-image:url(actor-robin.webp)}.volley-pick{font-size:10px;padding:5px 7px;margin:3px 4px 3px 0;border-radius:6px;background:#e8d8b5;color:#25382d}.volley-pick span{margin-left:5px;font-weight:800}

@@ -1,4 +1,6 @@
-# Đồng Hành — v0.36.0
+# Đồng Hành — v0.39.0
+
+Chỉ số hiện tại của cả bốn người nằm trong [bảng cân bằng v0.39.0](COMPANION_BALANCE.md), thay các bảng chỉ số lịch sử phía dưới. Cơ chế XP giữ nguyên.
 
 Giao diện Đồng Hành nằm ngay dưới Nhân vật. Danh sách dùng portrait, tối đa bốn ô mỗi hàng; đồng hành chưa mở khóa có màu xám. Nút Vào Đội/Rời Đội và chấm tròn xanh biểu thị một vị trí đồng hành duy nhất. Samaira Raven mở sẵn ở Lv1, chưa tự vào đội. Đội hình/kỹ năng được chỉnh ngoài giao tranh; không có trang bị riêng và không hiện đồng hành trên bản đồ thám hiểm.
 
@@ -131,3 +133,25 @@ Lôi Giáp roll một lần cho cả đòn, kể cả đòn gồm hai loại sá
 Đẩy lùi dừng trước biên, vật cản hoặc đơn vị sống, không tiêu hao di chuyển. Hiệu ứng va chạm chỉ có ở Bão Tố: cần thật sự va một địch khác cùng phe với kẻ bị đẩy; không kích hoạt khi chạm tường, đồng minh Zagreus hoặc đơn vị đã hạ. Choáng100% không roll ACC lần nữa, sát thương Phép thêm vẫn chịu Kháng phép và Giảm thương. Không tạo chuỗi va chạm.
 
 Portrait tóc bạc/áo choàng và giáp da đen/kiếm sét tím theo ảnh tham chiếu; atlas8 tư thế trước/sau; bảy icon riêng. VFX gồm đòn kiếm/sét tím, lôi giáp, lốc chuyển động và mưa hồi phục; bản HTML độc lập nhúng toàn bộ hình.
+
+## Robin Black — BÓNG MA TÓC ĐỎ
+
+Robin mở sẵn Lv1, một điểm học, bốn ô chủ động, một vị trí đồng hành chung. Chỉ số đã cân lại theo bảng v0.39, hệ số và cơ chế kỹ năng lấy từ COMPANION - Robin.docx.
+
+| Cấp | Kỹ năng | Tài nguyên | Tầm / hồi | Bậc1 → Bậc5 |
+|---|---|---|---|---|
+|1|Song Kiếm Tâm Linh|Action,0 NL|4.5m,0|85–105% Sức mạnh sát thương Vật lý, luôn có, không nâng bậc.|
+|1|Song Đao Huyết Thuật|Action,3 NL|Tối đa2 địch trong4m,2 lượt|Mỗi đao: cơ bản5–10/8–13/11–16/14–19/17–22 +100/102.5/105/107.5/110% Sức mạnh. Chọn một địch ném cả hai, hai địch chia mỗi người một đao.|
+|5|Bộ Pháp Phi Phàm|Bonus,3 NL|Đất trống2.5m,4 lượt|Dịch chuyển không tốn di chuyển, có thể qua vật cản; Cường Hóa2 lượt +3/6/9/12/15 điểm% chí mạng, Rình Rập2 lượt thêm8/8.5/9/9.5/10% Máu tối đa địch thành Phép ở đòn kế tiếp.|
+|10|Đường Kiếm Bóng Tối|Action,4 NL|1.8m,4 lượt|Cơ bản9–15/12–18/15–21/18–24/21–27 +100/102.5/105/107.5/110% Sức mạnh. Khi trúng30/32.5/35/37.5/40% Vết Thương Sâu2 lượt:4% Máu tối đa sát thương Chuẩn đầu lượt, giảm10 Chính xác, tối thiểu1. Địch trước đòn dưới30% Máu: tăng10/12.5/15/17.5/20% sát thương và đánh trúng chắc chắn gây hiệu ứng.|
+|15|Ẩn Nấp|Bonus,5 NL|Bản thân,6 lượt|Hai lượt: tăng15/17.5/20/22.5/25% Né tránh; đòn đầu tiên đánh trúng nhận vào giảm20/22.5/25/27.5/30% sát thương.|
+|20|Vũ Điệu Ma Pháp|Action,6 NL|Đất4m/R2.2m,5 lượt|Cơ bản15–21/19–25/23–29/27–33/31–37 +100/102.5/105/107.5/110% Sức mạnh; khi trúng35/37.5/40/42.5/45% Làm Chậm2 lượt, giảm50% Tốc độ.|
+|25|Lưỡi Đao Tử Thần|Bị động|Vĩnh viễn sau học|+3/6/9/12/15 điểm% Sát thương chí mạng.|
+
+Mỗi đao roll trúng/chí mạng riêng, sát thương cộng và hút máu tính từ toàn bộ kết quả. Cùng một địch không tính là hai mục tiêu để giảm Hút máu toàn phần; chỉ khi thực sự trúng hai địch mới giảm còn33%. Không chuyển đao thừa sang địch khác nếu mục tiêu đầu chết.
+
+Rình Rập tiêu hao ngay khi ra đòn, kể cả bị né; Song Đao chỉ áp dụng ở đao đầu tiên, theo xác nhận. Phép thêm chịu Kháng phép và Giảm thương. Cường Hóa vẫn giữ đủ thời lượng sau khi Rình Rập mất.
+
+Ẩn Nấp tăng Né tránh theo phần trăm điểm đang có. Lớp giảm thương áp dụng cả các thành phần Vật lý/Phép/Chuẩn thêm của một đòn trúng, chỉ tiêu hao một lần; đòn né hoặc DoT không dùng lớp bảo vệ. Né tránh vẫn tăng đến hết hai lượt sau khi đã giảm đòn đầu. Hiệu ứng có bubble chung và thông số riêng.
+
+Chọn Song Đao rồi bấm một hoặc hai địch; bấm lại địch đang chọn để mở menu xác nhận tại mục tiêu. Khung xác nhận có nút× ở từng tên để bỏ chọn; Hủy không tiêu hao Năng lượng/Action/hồi chiêu. Vòng chân đánh dấu cả hai người. Mỗi đao có tia bay riêng đến đúng mục tiêu. Robin có portrait theo tham chiếu,8 tư thế trước/sau và đủ7 icon đánh thường/kỹ năng.
