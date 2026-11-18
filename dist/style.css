@@ -656,3 +656,6 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 .art-robin{background-image:url(skill-robin.webp)}.companion-portrait-art.companion-portrait-robin{background-image:url(companion-robinportrait.webp)}.actor-art[data-actor-sheet="robin"]{background-image:url(actor-robin.webp)}.volley-pick{font-size:10px;padding:5px 7px;margin:3px 4px 3px 0;border-radius:6px;background:#e8d8b5;color:#25382d}.volley-pick span{margin-left:5px;font-weight:800}
 
 .companion-summary-icon .companion-portrait-robin{background-size:230%;background-position:50% 22%}
+
+.art-wrathnar{background-image:url(skill-wrathnar.webp)}.companion-portrait-art.companion-portrait-wrathnar{background-image:url(companion-wrathnar.png)}.actor-art[data-actor-sheet="wrathnar"]{background-image:url(actor-wrathnar.webp)}
+.companion-summary-icon .companion-portrait-wrathnar{background-size:210%;background-position:50% 21%}

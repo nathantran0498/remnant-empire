@@ -1,5 +1,7 @@
 # Đồng hành — cân bằng v0.39.0
 
+Wrathnar bổ sung ở v0.40.0 dùng bộ chỉ số trong tài liệu mới của người dùng; xem [WRATHNAR.md](WRATHNAR.md). Bảng hiệu chỉnh bên dưới áp dụng cho bốn đồng hành của v0.39.0.
+
 Các bảng dưới đây là chỉ số hiện tại, thay bộ chỉ số trong các tài liệu phiên bản trước. Dạng `gốc / tăng mỗi cấp`. Máu/Năng lượng tối đa làm tròn xuống; Tốc độ cố định. Chỉ số tính lại khi tải hồ sơ và tạo actor, không ghi bản chụp vào save.
 
 | Chỉ số | Samaira | Sativa | Zagreus | Robin |

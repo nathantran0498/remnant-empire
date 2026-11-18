@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.39.1**.
+Game RPG chiến thuật theo lượt · **v0.40.0**.
 
 ## Vào game
 
@@ -13,7 +13,7 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 ## Tính năng chính
 
 - Đổi class trong cây kỹ năng: lần đầu miễn phí, sau đó 10,000 Relz; tự tháo trang bị và hoàn toàn bộ điểm.
-- Đồng Hành Samaira Raven, Sativa Somniferum, Zagreus Aphelion và Robin Black: chọn vào đội, học/cài kỹ năng và điều khiển riêng trong combat; Quỷ Cẩu tự chiến đấu.
+- Đồng Hành Samaira Raven, Sativa Somniferum, Zagreus Aphelion, Robin Black và Wrathnar: chọn vào đội, học/cài kỹ năng và điều khiển riêng trong combat; Quỷ Cẩu tự chiến đấu.
 - Sáu class: Fighter, Paladin, Rogue, Ranger, Warlock, Wizard; phát triển tới Lv30 với cây kỹ năng riêng.
 - Chiến đấu theo lượt, di chuyển theo mét, kỹ năng đơn mục tiêu/AoE, Action và Bonus Action.
 - Thám hiểm Solgaard, rừng Irrowa, đầm lầy Taxorr, hậu tuyến Bolspock và Tiền đồn Biên giới; gặp NPC, thu thập tài nguyên, chiến đấu và săn miniboss.
@@ -26,6 +26,7 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 
 | Phiên bản | Cập nhật tổng thể |
 |---|---|
+| **0.40.0** | Thêm Wrathnar — Chiến Binh Công Lý, portrait gốc, hoạt ảnh chiến đấu và bộ kỹ năng theo tài liệu; miễn khống chế, ban phước, kéo mục tiêu, xuyên giáp và rìu định mệnh. |
 | **0.39.1** | Thay portrait Robin bằng ảnh WebP gốc được cung cấp và chỉnh khung chân dung. |
 | 0.39.0 | Thêm Robin Black và cơ chế chọn hai mục tiêu cho Song Đao; cân chỉ số bốn đồng hành quanh mốc85% nhân vật có bộ Common theo vai trò, áp dụng cho save cũ. Giữ nguyên XP. |
 | 0.38.0 | Thêm Zagreus Aphelion với kiếm sét, phản kích/đẩy lùi, hồi phục đồng đội và lốc gây va chạm; portrait, hoạt ảnh và đầy đủ icon kỹ năng. |

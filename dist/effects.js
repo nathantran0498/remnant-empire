@@ -1,6 +1,7 @@
 (function(root){
 'use strict';
 const D={
+ controlImmunity:{name:'Kháng Ma Thuật',polarity:'positive'},warriorBlessing:{name:'Ban Phước',polarity:'positive',accuracy:3,missingRatio:.04,minimum:6},pull:{name:'Kéo Về',polarity:'negative',meleeRange:1.5,instant:true},
  empower:{name:'Cường Hóa',polarity:'positive',critBonus:3},stalk:{name:'Rình Rập',polarity:'positive',healthRatio:.08},deepWound:{name:'Vết Thương Sâu',polarity:'negative',tickOn:'targetStart',damageType:'true',healthRatio:.04,accuracyLoss:10,fixedDamage:true},hide:{name:'Ẩn Nấp',polarity:'positive',evasionPercent:.15,firstHitReduction:.2,guardAvailable:true},
  electricShock:{name:'Sốc Điện',polarity:'negative',power:.25},thunderArmor:{name:'Lôi Giáp',polarity:'positive',chance:45,ratio:.25,scale:1.25,distance:1.5},stormStride:{name:'Phong Lôi Thác',polarity:'positive',amount:1},
  sativaCurse:{name:'Nguyền Rủa',polarity:'negative'},soulBind:{name:'Trói Hồn',polarity:'negative',healingRatio:.02,healingMin:2},parasite:{name:'Nấm Ký Sinh',polarity:'negative',power:.25},entangle:{name:'Trói Chân',polarity:'negative'},
@@ -16,6 +17,7 @@ const D={
 const number=x=>Number(Number(x||0).toFixed(2)),pct=x=>number(x*100)+'%';
 function resolve(spec){const id=typeof spec==='string'?spec:spec.type||spec.coreEffect||spec.effect,base=D[id];if(!base)throw Error('Hiệu ứng không hợp lệ: '+id);const e={...base,...(typeof spec==='string'?{}:spec),type:id};if(base.fixedDamage){e.damageType=base.damageType;e.healthRatio=e.healthRatioOverride??base.healthRatio;}return e;}
 const GENERAL={
+ controlImmunity:'Ngăn nhận mới các hiệu ứng khống chế di chuyển, hành động và câm lặng; không xóa hiệu ứng đã có và không miễn sát thương hay các bất lợi khác.',warriorBlessing:'Đòn đánh và kỹ năng đơn mục tiêu được tăng Chính xác và gây thêm sát thương Phép theo Máu đã mất của kẻ địch trước đòn đánh. Kỹ năng nhiều đao chỉ hưởng khi dồn vào một mục tiêu.',pull:'Kéo mục tiêu về tầm cận chiến của người thi triển; dừng trước vật cản hoặc đơn vị khác.',
  empower:'Tăng Tỉ lệ chí mạng.',stalk:'Đòn tấn công kế tiếp gây thêm sát thương Phép theo Máu tối đa mục tiêu nếu trúng. Tiêu hao khi ra đòn, kể cả bị né. Kỹ năng nhiều đao chỉ áp dụng cho đao đầu tiên.',deepWound:'Nhận sát thương Chuẩn theo Máu tối đa ở đầu lượt và giảm Chính xác. Sát thương chịu Giảm thương.',hide:'Tăng Né tránh. Giảm sát thương của đòn đánh trúng đầu tiên nhận vào; đòn né không tiêu hao lớp giảm sát thương. Tăng Né tránh vẫn còn sau khi lớp bảo vệ bị dùng.',
  electricShock:'Không thể sử dụng Bonus Action và giảm sát thương đòn đánh, kỹ năng tấn công gây ra.',thunderArmor:'Khi bị đánh trúng, có khả năng phản lại sát thương Phép và đẩy kẻ tấn công ra xa. Không kích hoạt chuỗi phản công.',stormStride:'Tăng quãng đường di chuyển ngay khi nhận hiệu ứng.',
  sativaCurse:'Khi đánh trúng người đặt lời nguyền, kẻ bị nguyền nhận sát thương Phép theo sát thương thực vừa gây ra, Máu tối đa của chính nó và Nội lực người đặt lời nguyền. Không kích hoạt chuỗi phản công.',soulBind:'Mỗi lần mất Máu do sát thương, hồi Máu cho người đặt liên kết theo Máu tối đa của người đó. Không hồi cho người đã bị hạ gục.',parasite:'Giảm Nội năng và tăng Năng lượng tiêu hao của kỹ năng chủ động. Không tăng giá đánh thường hoặc vật phẩm.',entangle:'Không thể di chuyển; vẫn có thể đánh thường và dùng kỹ năng trong tầm.',
@@ -27,6 +29,9 @@ const GENERAL={
 };
 function describe(spec){const e=resolve(spec);if(e.type==='precision'&&e.accuracy>0)return 'Tăng Chính xác và khả năng chí mạng.';return GENERAL[e.type];}
 function details(spec){const e=resolve(spec),n=number;switch(e.type){
+ case 'controlImmunity':return 'Miễn hiệu ứng khống chế mới';
+ case 'warriorBlessing':return `+${n(e.accuracy)} Chính xác cho đòn đơn mục tiêu · ${pct(e.missingRatio)} Máu đã mất của địch, tối thiểu ${n(e.minimum)} sát thương Phép thêm`;
+ case 'pull':return `Về tầm ${n(e.meleeRange)} m`;
  case 'empower':return `+${n(e.critBonus)} điểm % Tỉ lệ chí mạng`;
  case 'stalk':return `${pct(e.healthRatio)} Máu tối đa mục tiêu, sát thương Phép ở đòn kế tiếp`;
  case 'deepWound':return `${pct(e.healthRatio)} Máu tối đa, sát thương Chuẩn mỗi lượt · −${e.accuracyLoss} Chính xác`;
@@ -61,5 +66,6 @@ function details(spec){const e=resolve(spec),n=number;switch(e.type){
 }}
 function info(spec){const e=resolve(spec);return {name:e.name,description:describe(e),turns:Math.max(0,e.turns||0),source:e.sourceName||e.sourceId||'người gây hiệu ứng'};}
 function visibleStates(unit){if(!unit||unit.hp<=0)return [];const out=[];for(const group of ['buffs','statuses'])for(const [type,effect]of Object.entries(unit[group]||{})){if(!effect||typeof effect!=='object'||!Number.isFinite(Number(effect.turns))||effect.turns<=0||type==='shield'&&!(unit.shield>0))continue;const polarity=D[type]?.polarity||effect.polarity||(group==='buffs'?'positive':'negative');out.push({type,group,polarity,name:D[type]?.name||effect.name||type,turns:Math.floor(effect.turns),permanent:!!effect.permanent,stacks:effect.stacks,effect});}return out.sort((a,b)=>Number(a.polarity==='negative')-Number(b.polarity==='negative'));}
-root.RemnantEffects={DEFINITIONS:D,resolve,describe,details,info,visibleStates};
+const CONTROL_EFFECTS=new Set(['slow','root','entangle','stun','freeze','silence','paralysis','electricShock','knockback','pull']);
+root.RemnantEffects={CONTROL_EFFECTS,DEFINITIONS:D,resolve,describe,details,info,visibleStates};
 })(globalThis);
