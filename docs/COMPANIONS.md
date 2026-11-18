@@ -42,3 +42,8 @@ Samaira tham gia thứ tự lượt D20 + Nhanh nhẹn. Tới lượt Samaira, b
 Portrait và16 tư thế chiến đấu Samaira/Quỷ Cẩu tạo mới; Sam theo tham chiếu cuối: thiếu nữ tóc đỏ sẫm, trang phục đen–đỏ, không mũ, scimitar lửa xanh dài, súng lục và chó bông, chân đứng tự nhiên. Atlas kỹ năng có đầy đủ đánh thường, sáu kỹ năng học và Vuốt Quỷ Cẩu. Icon, hiệu ứng, bubble dùng cùng nhận diện game; HTML độc lập nhúng toàn bộ hình.
 
 Dữ liệu nằm trong `profile.companions = {version:1, activeId, roster}`. Save cũ tự thêm Samaira Lv1 và một điểm, không thay tiến độ/chỉ số của người chơi. Lưu riêng theo nhân vật/server thử nghiệm hiện có.
+
+
+## Giao diện v0.36.1
+
+Danh sách có tóm tắt người đang trong đội, trạng thái trên portrait và lối tắt vào hồ sơ. Hồ sơ đặt portrait/XP/chỉ số trong cột gọn; bên cạnh là bốn ô kỹ năng, danh sách kỹ năng có dấu bậc và khung chi tiết luôn cạnh danh sách. So sánh bậc tiếp theo có thể mở/thu gọn; gắn kỹ năng trực tiếp bằng nút Ô3–6. Đánh thường có thể bấm xem nhưng không nâng bậc. Sau khi học/gắn/đổi đội, giữ lựa chọn và focus thao tác. Màn hình nhỏ có tab Hồ sơ & chỉ số/Kỹ năng, hỗ trợ mũi tên và Home/End. Điều hướng chính dùng icon SVG cùng bộ, nền sáng/chữ tối, dấu chọn và focus rõ.

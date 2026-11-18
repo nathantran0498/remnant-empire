@@ -121,7 +121,7 @@
     }
     if(handled){event.preventDefault();event.stopImmediatePropagation();}
   },true);
-  addEventListener('resize',()=>{hideTooltip();placeSelect();});addEventListener('scroll',event=>{if(tooltip.contains(event.target)||event.target.closest('.skill-info,.effect-reference,#definition-bubble'))return;hideTooltip();placeSelect();},true);
+  addEventListener('resize',()=>{hideTooltip();placeSelect();});addEventListener('scroll',event=>{if(tooltip.contains(event.target)||event.target.closest?.('.skill-info,.effect-reference,#definition-bubble'))return;hideTooltip();placeSelect();},true);
   new MutationObserver(()=>{if(activeAnchor&&hidden(activeAnchor))hideTooltip();if(openSelect&&hidden(openSelect.trigger))closeSelect();}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','open']});
   const definition=document.createElement('div');definition.id='definition-bubble';definition.className='definition-bubble';definition.hidden=true;definition.setAttribute('role','tooltip');document.body.append(definition);
   let definitionAnchor=null,definitionTimer=null;
