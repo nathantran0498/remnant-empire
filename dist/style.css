@@ -599,7 +599,7 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 .companion-card{position:relative;min-width:0;border:1px solid #6b8060;border-radius:12px;overflow:hidden;background:#1d3429;box-shadow:0 7px 24px #06170f29;transition:border-color .18s,box-shadow .18s}
 .companion-card:hover{border-color:#b5b47b;box-shadow:0 9px 28px #06170f45}.companion-art-wrap{position:relative;overflow:hidden}
 #companions-view .companion-open{display:block;width:100%;padding:0;border:0;border-radius:0;background:#152a23}
-.companion-portrait-art{display:block;width:100%;height:100%;background-image:url(companion-samaira.webp);background-size:cover;background-position:50% 22%}
+.companion-portrait-art{display:block;width:100%;height:100%;background-image:url(companion-samairaportrait.png);background-size:cover;background-position:50% 22%}
 .companion-open .companion-portrait-art{aspect-ratio:4/5;height:auto;background-position:50% 12%;transition:transform .3s}.companion-open:hover .companion-portrait-art{transform:scale(1.025)}
 .companion-art-wrap::after{content:'';position:absolute;inset:55% 0 0;background:linear-gradient(transparent,#081a16aa);pointer-events:none}
 .companion-status{position:absolute;top:12px;left:12px;z-index:1;border:1px solid #b5c6a957;border-radius:20px;background:#122b24d9;color:#d4dfcd;padding:5px 9px;font-size:9px;font-weight:600;backdrop-filter:blur(8px)}.companion-status.in-party{color:#d6edce;border-color:#89ae7666}
@@ -647,10 +647,10 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 @media(max-width:600px){#companions-view .companion-inspector-back{display:inline-flex!important;margin-bottom:16px;font-size:10px;padding:7px 10px}}
 
 /* Sativa Somniferum */
-.art-sativa{background-image:url(skill-sativa.webp)}.companion-portrait-art.companion-portrait-sativa{background-image:url(companion-sativa.webp)}.actor-art[data-actor-sheet="sativa"]{background-image:url(actor-sativa.webp)}
+.art-sativa{background-image:url(skill-sativa.webp)}.companion-portrait-art.companion-portrait-sativa{background-image:url(companion-sativaportrait.png)}.actor-art[data-actor-sheet="sativa"]{background-image:url(actor-sativa.webp)}
 
 /* Zagreus Aphelion */
-.art-zagreus{background-image:url(skill-zagreus.webp)}.companion-portrait-art.companion-portrait-zagreus{background-image:url(companion-zagreus.webp)}.actor-art[data-actor-sheet="zagreus"]{background-image:url(actor-zagreus.webp)}
+.art-zagreus{background-image:url(skill-zagreus.webp)}.companion-portrait-art.companion-portrait-zagreus{background-image:url(companion-zagreusportrait.png)}.actor-art[data-actor-sheet="zagreus"]{background-image:url(actor-zagreus.webp)}
 
 /* Robin Black */
 .art-robin{background-image:url(skill-robin.webp)}.companion-portrait-art.companion-portrait-robin{background-image:url(companion-robinportrait.webp)}.actor-art[data-actor-sheet="robin"]{background-image:url(actor-robin.webp)}.volley-pick{font-size:10px;padding:5px 7px;margin:3px 4px 3px 0;border-radius:6px;background:#e8d8b5;color:#25382d}.volley-pick span{margin-left:5px;font-weight:800}
@@ -659,3 +659,6 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 
 .art-wrathnar{background-image:url(skill-wrathnar.webp)}.companion-portrait-art.companion-portrait-wrathnar{background-image:url(companion-wrathnar.png)}.actor-art[data-actor-sheet="wrathnar"]{background-image:url(actor-wrathnar.webp)}
 .companion-summary-icon .companion-portrait-wrathnar{background-size:210%;background-position:50% 21%}
+
+.companion-summary-icon .companion-portrait-samaira,.companion-summary-icon .companion-portrait-zagreus{background-size:230%;background-position:50% 4%}
+.companion-summary-icon .companion-portrait-sativa{background-size:230%;background-position:62% 4%}

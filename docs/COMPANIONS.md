@@ -53,7 +53,7 @@ Danh sách có tóm tắt người đang trong đội, trạng thái trên portr
 
 ## Cập nhật thăng tiến v0.36.2
 
-Bảng trên thay bộ chỉ số cũ theo ảnh SAMAIRA RAVEN mới. Phụ đề hiển thị THUYỀN TRƯỞNG LINH HỒN. Chỉ số tính lại từ cấp và bậc kỹ năng đã lưu khi tải game, không lưu bản chụp chỉ số gốc; giữ nguyên XP, cấp, kỹ năng và đội hình. Đòn đánh, kỹ năng, hồi Năng lượng và chỉ số Quỷ Cẩu tiếp tục tính từ các chỉ số mới. Tốc độ6.5m áp dụng ngay cho ngân sách di chuyển; Hào Hoa cộng thêm1.5m thành8m.
+Bảng trên thay bộ chỉ số cũ theo ảnh SAMAIRA RAVEN mới. Phụ đề hiện tại: BÔNG HỒNG TỬ THẦN (v0.40.1). Chỉ số tính lại từ cấp và bậc kỹ năng đã lưu khi tải game, không lưu bản chụp chỉ số gốc; giữ nguyên XP, cấp, kỹ năng và đội hình. Đòn đánh, kỹ năng, hồi Năng lượng và chỉ số Quỷ Cẩu tiếp tục tính từ các chỉ số mới. Tốc độ6.5m áp dụng ngay cho ngân sách di chuyển; Hào Hoa cộng thêm1.5m thành8m.
 
 
 ## Sativa Somniferum — v0.37.0

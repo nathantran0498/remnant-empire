@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.40.0**.
+Game RPG chiến thuật theo lượt · **v0.40.1**.
 
 ## Vào game
 
@@ -26,6 +26,7 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 
 | Phiên bản | Cập nhật tổng thể |
 |---|---|
+| **0.40.1** | Cập nhật portrait gốc của Samaira, Sativa và Zagreus; chỉnh khung ảnh đại diện trong đội hình và đổi danh hiệu Samaira thành BÔNG HỒNG TỬ THẦN. |
 | **0.40.0** | Thêm Wrathnar — Chiến Binh Công Lý, portrait gốc, hoạt ảnh chiến đấu và bộ kỹ năng theo tài liệu; miễn khống chế, ban phước, kéo mục tiêu, xuyên giáp và rìu định mệnh. |
 | **0.39.1** | Thay portrait Robin bằng ảnh WebP gốc được cung cấp và chỉnh khung chân dung. |
 | 0.39.0 | Thêm Robin Black và cơ chế chọn hai mục tiêu cho Song Đao; cân chỉ số bốn đồng hành quanh mốc85% nhân vật có bộ Common theo vai trò, áp dụng cho save cũ. Giữ nguyên XP. |
