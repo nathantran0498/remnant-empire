@@ -1,6 +1,7 @@
 (function(root){
 'use strict';
 const D={
+ electricShock:{name:'Sốc Điện',polarity:'negative',power:.25},thunderArmor:{name:'Lôi Giáp',polarity:'positive',chance:45,ratio:.25,scale:1.25,distance:1.5},stormStride:{name:'Phong Lôi Thác',polarity:'positive',amount:1},
  sativaCurse:{name:'Nguyền Rủa',polarity:'negative'},soulBind:{name:'Trói Hồn',polarity:'negative',healingRatio:.02,healingMin:2},parasite:{name:'Nấm Ký Sinh',polarity:'negative',power:.25},entangle:{name:'Trói Chân',polarity:'negative'},
  soulShock:{name:'Hoảng Hồn',polarity:'negative',power:.4},soulFire:{name:'Lửa Hồn',polarity:'negative',tickOn:'targetStart',damageType:'magic',healthRatio:.04,levelDamage:true,fixedDamage:true},flourish:{name:'Hào Hoa',polarity:'positive',amount:1.5,accuracy:7},
  slow:{name:'Làm Chậm',polarity:'negative',power:.5},root:{name:'Bất Động',polarity:'negative'},stun:{name:'Choáng',polarity:'negative'},freeze:{name:'Đóng Băng',polarity:'negative'},
@@ -14,6 +15,7 @@ const D={
 const number=x=>Number(Number(x||0).toFixed(2)),pct=x=>number(x*100)+'%';
 function resolve(spec){const id=typeof spec==='string'?spec:spec.type||spec.coreEffect||spec.effect,base=D[id];if(!base)throw Error('Hiệu ứng không hợp lệ: '+id);const e={...base,...(typeof spec==='string'?{}:spec),type:id};if(base.fixedDamage){e.damageType=base.damageType;e.healthRatio=e.healthRatioOverride??base.healthRatio;}return e;}
 const GENERAL={
+ electricShock:'Không thể sử dụng Bonus Action và giảm sát thương đòn đánh, kỹ năng tấn công gây ra.',thunderArmor:'Khi bị đánh trúng, có khả năng phản lại sát thương Phép và đẩy kẻ tấn công ra xa. Không kích hoạt chuỗi phản công.',stormStride:'Tăng quãng đường di chuyển ngay khi nhận hiệu ứng.',
  sativaCurse:'Khi đánh trúng người đặt lời nguyền, kẻ bị nguyền nhận sát thương Phép theo sát thương thực vừa gây ra, Máu tối đa của chính nó và Nội lực người đặt lời nguyền. Không kích hoạt chuỗi phản công.',soulBind:'Mỗi lần mất Máu do sát thương, hồi Máu cho người đặt liên kết theo Máu tối đa của người đó. Không hồi cho người đã bị hạ gục.',parasite:'Giảm Nội năng và tăng Năng lượng tiêu hao của kỹ năng chủ động. Không tăng giá đánh thường hoặc vật phẩm.',entangle:'Không thể di chuyển; vẫn có thể đánh thường và dùng kỹ năng trong tầm.',
  soulShock:'Giảm lượng hồi Máu và Khiên Ảo nhận vào.',soulFire:'Nhận sát thương Phép theo Máu tối đa và cấp của nạn nhân ở đầu lượt; chịu Kháng phép và Giảm thương.',flourish:'Tăng quãng đường di chuyển và Chính xác.',
  slow:'Giảm khả năng di chuyển.',root:'Không thể di chuyển; vẫn có thể đánh thường và dùng kỹ năng trong tầm.',stun:'Không thể di chuyển hoặc sử dụng Action và Bonus Action.',freeze:'Không thể di chuyển hoặc sử dụng Action và Bonus Action.',
@@ -23,6 +25,9 @@ const GENERAL={
 };
 function describe(spec){const e=resolve(spec);if(e.type==='precision'&&e.accuracy>0)return 'Tăng Chính xác và khả năng chí mạng.';return GENERAL[e.type];}
 function details(spec){const e=resolve(spec),n=number;switch(e.type){
+ case 'electricShock':return `Khóa Bonus Action · −${pct(e.power)} sát thương đòn đánh và kỹ năng`;
+ case 'thunderArmor':return `${n(e.chance)}% phản ${pct(e.ratio)} sát thương thực vừa nhận + ${Math.max(1,Math.floor(e.reflectAmount||0))} sát thương Phép · Đẩy lùi ${n(e.distance)} m`;
+ case 'stormStride':return `+${n(e.amount)} m`;
  case 'sativaCurse':return `${pct(e.ratio)} sát thương thực vừa gây ra + ${pct(e.retaliationHealth)} Máu tối đa kẻ tấn công + ${Math.max(1,Math.floor(e.retaliationAmount||0))} sát thương Phép`;
  case 'soulBind':return `Hồi ${pct(e.healingRatio)} Máu tối đa người đặt liên kết, tối thiểu ${e.healingMin} Máu mỗi lần`;
  case 'parasite':return `−${pct(e.power)} Nội năng · +${pct(e.power)} Năng lượng tiêu hao`;

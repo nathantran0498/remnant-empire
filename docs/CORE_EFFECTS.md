@@ -73,3 +73,12 @@ Mô tả hover giữ tác dụng chung; con số và thời lượng nằm ngoà
 - Nấm Ký Sinh (`parasite`): giảm Nội năng thực và tăng giá kỹ năng chủ động; đòn thường/vật phẩm không tăng giá.
 
 Cùng quy tắc thời lượng cuối lượt nguồn; bubble tên hiệu ứng chỉ giải thích tác dụng chung, số liệu và số lượt hiện bên cạnh/trong khung chi tiết.
+
+## Hiệu ứng Zagreus (v0.38.0)
+
+- Sốc Điện (`electricShock`): khóa Bonus Action, giảm sát thương tấn công Vật lý và Phép; không đổi DoT.
+- Lôi Giáp (`thunderArmor`): khi bị đánh trúng, roll chung phản Phép và đẩy lùi, một lần mỗi đòn; không phản chuỗi.
+- Phong Lôi Thác (`stormStride`): tăng di chuyển ngay khi nhận, giữ quãng đường đã đi; thời lượng theo nguồn.
+- Va chạm Bão Tố: Đẩy Lùi lưu nguồn riêng; khi gặp một kẻ địch khác trên đường, cả hai nhận Choáng và sát thương Phép thêm, không roll trúng lần nữa. Không kích hoạt khi chạm vật cản/đồng minh.
+
+Bubble tên chỉ giải thích chung. Giá trị từng bậc, lượng phản theo Nội lực hiện tại, quãng đường và số lượt nằm ngoài phần diễn giải tên, cùng quy cách các hiệu ứng hiện có.

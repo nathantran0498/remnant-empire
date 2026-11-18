@@ -92,3 +92,42 @@ Nấm Ký Sinh nhân Nội năng thực với phần còn lại, nên Hồi Năn
 Xuyên Kháng phép giảm Kháng phép hiệu dụng của mục tiêu theo phần trăm trước khi tính sát thương Phép; không ảnh hưởng Vật lý/Chuẩn. DoT ghi lại chỉ số nguồn để vẫn tính đúng khi nguồn đã rời trận. Bảng riêng Sativa và bubble combat có Xuyên Kháng phép; không thêm chỉ số này vào bảng trang bị hoặc class khác.
 
 Hình mới gồm portrait tóc đen/áo cổ cao/ma lực xanh ngọc theo ảnh tham chiếu,8 tư thế chiến đấu trước/sau (đứng, bước trái, bước phải, thi triển), và7 icon cho đánh thường/sáu kỹ năng. VFX xanh ngọc cho đạn phép, dây leo, nguyền rủa, liên kết và nấm; khung hiệu ứng/bubble chung của game. Bản HTML độc lập nhúng toàn bộ hình mới.
+
+## Zagreus Aphelion — v0.38.0
+
+CƠN THỊNH NỘ TALOS mở sẵn Lv1 cùng một điểm kỹ năng. Tiến trình XP, điểm học và bốn ô kỹ năng riêng; giữ đội hình và dữ liệu Samaira/Sativa từ save cũ. Vẫn chỉ mang một đồng hành, chỉ người trong đội nhận XP chiến đấu; không nhận XP nhiệm vụ. Đánh thường luôn sẵn, sáu kỹ năng học tối đa năm bậc theo các mốc cấp sau.
+
+| Chỉ số | Lv1 | Mỗi cấp |
+|---|---:|---:|
+| Sức mạnh |7|1.25|
+| Nội lực |4|0.35|
+| Giáp |10|1.2|
+| Kháng phép |7|1|
+| Máu |72|10|
+| Năng lượng |5|0.3|
+| Nội năng |1.2|0.15|
+| Chính xác |13|0.55|
+| Né tránh |11|0.45|
+| Tốc độ |6m|0|
+
+Các chỉ số không có trong Word dùng cùng mặc định hai đồng hành trước: Nhanh nhẹn10 cố định, chí mạng5%, sát thương chí mạng tổng125%, Giảm thương/Hút máu0. Không có nội tại miễn phí hoặc trang bị riêng. Máu/Năng lượng tối đa làm tròn xuống; hồi Năng lượng33% Nội năng, làm tròn hai chữ số.
+
+| Cấp | Kỹ năng | Tài nguyên | Tầm / hồi | Bậc1 → Bậc5 |
+|---|---|---|---|---|
+|1|Vung Đao|Action,0 NL|4.5m,0|70–100% Sức mạnh sát thương Vật lý +65% Nội lực sát thương Phép; không nâng bậc. Tầm theo Word.|
+|1|Sốc Điện|Action,2 NL|1.5m,2 lượt|Cơ bản4–7/6–9/8–11/10–13/12–15 +100% Sức mạnh; thêm65/70/75/80/85% Nội lực sát thương Phép. Khi trúng30% Sốc Điện1 lượt: khóa Bonus và giảm25% sát thương đòn đánh/kỹ năng.|
+|5|Thiểm Lôi Giáp|Bonus,3 NL|Bản thân,4 lượt|Lôi Giáp2 lượt;45/50/55/60/65% phản sát thương Phép bằng25% Máu thực vừa mất +125/127.5/130/132.5/135% Nội lực, kèm đẩy1.5m. Roll chung phản/đẩy theo xác nhận.|
+|10|Phong Lôi Kiếm|Action,4 NL|1.5m,5 lượt|Cơ bản8–13/11–16/14–19/17–22/20–25 +100% Sức mạnh; thêm75/77.5/80/82.5/85% Nội lực sát thương Phép. Đánh trúng nhận Phong Lôi Thác2 lượt, cộng ngay1/1/1.5/1.5/2m di chuyển.|
+|15|Hoán Vũ Hồi Xuân|Bonus,4 NL|Chọn vị trí4m/R2m,6 lượt|Hồi8/12/16/20/24 +6/7/8/9/10% Máu đã mất của từng đồng minh đứng trong vùng. Địch trong vùng chịu125/127.5/130/132.5/135% Nội lực sát thương Phép nếu trúng.|
+|20|Bão Tố Nổi Dậy|Action,5 NL|Hướng thẳng2.7m/rộng1.3m,4 lượt|Cơ bản14–20/17–23/20–26/23–29/26–32 +100% Sức mạnh; thêm75/77.5/80/82.5/85% Nội lực sát thương Phép. Khi trúng35/37.5/40/42.5/45% đẩy1.5m. Va địch khác: cả hai Choáng1 lượt và nhận thêm cùng hệ số Nội lực sát thương Phép.|
+|25|Huyết Thống Talos|Bị động|Vĩnh viễn sau học|Tăng2/4/6/8/10 Sức mạnh và Chính xác.|
+
+Mưa và lốc dùng vùng tác dụng đã xác nhận: mưa chỉ hồi người ở trong vòng tròn (kể cả Zagreus phải ở trong vùng); lốc đi đường thẳng, bỏ tiêu đề4m/R2.2m mâu thuẫn trong file. Lượng hồi tính riêng cho từng đồng minh, không hồi sinh và tuân thủ Bệnh Tật/giảm/tăng hồi phục, không chia theo số người. Preview xác nhận liệt kê số đồng minh và Máu hồi theo tình trạng hiện tại; không cần trúng địch để hồi đồng minh.
+
+Sát thương Vật lý và Phép của một đòn dùng cùng roll trúng/chí mạng, được giảm trừ và hiển thị riêng đúng màu. Sốc Điện chỉ roll sau đòn trúng, không tăng xác suất theo bậc; giảm phần sát thương tấn công, không thay sát thương DoT. Phong Lôi Thác cộng ngân sách ngay lượt thi triển, giữ khoảng cách đã đi, không cộng dồn khi áp lại. Tất cả thời lượng giảm cuối lượt nguồn, không giảm lượt vừa thi triển.
+
+Lôi Giáp roll một lần cho cả đòn, kể cả đòn gồm hai loại sát thương; phần25% lấy tổng Máu thực mất sau Khiên Ảo/giảm trừ. Đòn trúng Khiên Ảo vẫn có phần Nội lực. Đòn né không kích hoạt; không phản DoT hoặc phản công, không tạo chuỗi phản kích. Đẩy lùi lưu riêng nguồn và vị trí nguồn, nên địch bị đẩy ra xa Zagreus ngay cả khi đang ở lượt của chính kẻ địch.
+
+Đẩy lùi dừng trước biên, vật cản hoặc đơn vị sống, không tiêu hao di chuyển. Hiệu ứng va chạm chỉ có ở Bão Tố: cần thật sự va một địch khác cùng phe với kẻ bị đẩy; không kích hoạt khi chạm tường, đồng minh Zagreus hoặc đơn vị đã hạ. Choáng100% không roll ACC lần nữa, sát thương Phép thêm vẫn chịu Kháng phép và Giảm thương. Không tạo chuỗi va chạm.
+
+Portrait tóc bạc/áo choàng và giáp da đen/kiếm sét tím theo ảnh tham chiếu; atlas8 tư thế trước/sau; bảy icon riêng. VFX gồm đòn kiếm/sét tím, lôi giáp, lốc chuyển động và mưa hồi phục; bản HTML độc lập nhúng toàn bộ hình.
