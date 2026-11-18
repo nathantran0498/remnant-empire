@@ -7,6 +7,7 @@ ATLAS.sativa={"width":1536,"height":1024,"cols":4,"rows":2,"rects":[[84,13,248,4
 ATLAS.zagreus={"width":1774,"height":887,"cols":4,"rows":2,"rects":[[75,8,259,413,0,0,444,444],[473,10,286,409,444,0,443,444],[916,10,414,409,887,0,443,444],[1330,18,430,400,1330,0,444,444],[62,453,316,408,0,444,444,443],[478,453,332,408,444,444,443,443],[926,454,404,407,887,444,443,443],[1330,464,430,396,1330,444,444,443]]};
 ATLAS.robin={"width":1774,"height":887,"cols":4,"rows":2,"rects":[[61,10,259,422,0,0,444,444],[511,10,292,420,444,0,443,444],[962,10,295,420,887,0,443,444],[1340,24,422,406,1330,0,444,444],[63,451,267,423,0,444,444,443],[498,451,293,423,444,444,443,443],[948,450,382,424,887,444,443,443],[1330,465,432,405,1330,444,444,443]]};
 ATLAS.wrathnar={"width":1774,"height":887,"cols":4,"rows":2,"rects":[[56,11,317,418,0,0,444,444],[494,11,323,418,444,0,443,444],[934,10,329,418,887,0,443,444],[1345,57,421,369,1330,0,444,444],[73,453,295,417,0,444,444,443],[519,454,287,419,444,444,443,443],[965,456,308,417,887,444,443,443],[1357,451,377,419,1330,444,444,443]]};
+ATLAS.coach={"width":1774,"height":887,"cols":2,"rows":1,"rects":[[229,4,458,880,0,0,887,887],[1118,5,423,878,887,0,887,887]]};
 const CLASS_ROWS=['Fighter','Paladin','Rogue','Ranger','Warlock','Wizard'];
 const NPC_INDEX={harrington:0,arch:1,'von-schwarzer':2,cedric:3,remy:4,mickey:5,ulricht:6,ivan:7};
 const FOE_INDEX={wolf:0,alpha:1,crocodile:2,krokk:3,bat:4,racule:5,bird:6,darktree:7,guard:8,bandit:8,archer:9,mage:10,shaman:10,lumberjack:11,poisonSoldier:12,infected:12,darkSorcerer:13};
@@ -20,7 +21,7 @@ function identity(unit={}){
  if(unit.companionId==='samaira'||unit.classId==='Samaira')return {sheet:'samaira',index:unit.fxRear?4:0,frames:4};if(unit.species==='soulHound')return {sheet:'samaira',index:unit.fxRear?12:8,frames:4};
  if(unit.classId&&CLASS_ROWS.includes(unit.classId))return {sheet:unit.fxRear?'rear':'heroes',index:CLASS_ROWS.indexOf(unit.classId)*4,frames:4};
  const id=unit.foeType||unit.species||unit.archetype||unit.id;
- if(unit.kind==='npc'||unit.npc===true){if(unit.id==='anderson')return {sheet:'foes',index:14,frames:1};if(unit.id==='ivan'&&!unit.wounded)return {sheet:'heroes',index:4,frames:4};const key=unit.id==='von'?'von-schwarzer':unit.id;return {sheet:'npcs',index:NPC_INDEX[key]??2,frames:1};}
+ if(unit.kind==='npc'||unit.npc===true){if(unit.id==='coach-solgaard'||unit.id==='coach-frontier')return {sheet:'coach',index:unit.id==='coach-solgaard'?0:1,frames:1};if(unit.id==='anderson')return {sheet:'foes',index:14,frames:1};if(unit.id==='ivan'&&!unit.wounded)return {sheet:'heroes',index:4,frames:4};const key=unit.id==='von'?'von-schwarzer':unit.id;return {sheet:'npcs',index:NPC_INDEX[key]??2,frames:1};}
  const frontier=['frontierThief','frontierInfantry','frontierArcher','leopard','greatBear','bearCub'].indexOf(id);if(frontier>=0)return {sheet:'frontier',index:frontier*4,frames:4};
  const human={bandit:0,guard:0,archer:1,shaman:2,mage:2,lumberjack:3,poisonSoldier:4,infected:4,darkSorcerer:5}[id];if(human!==undefined)return {sheet:'hostiles',index:human*4,frames:4};
  const animal=['wolf','crocodile','bat','bird'].indexOf(id);

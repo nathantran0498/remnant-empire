@@ -12,11 +12,12 @@ const R=root.RemnantRules,E=root.RemnantEffects;
   const SLOTS=[['weapon','Vũ khí','⚔'],['helmet','Mũ','♜'],['armor','Áo giáp','◈'],['gloves','Găng tay','✋'],['boots','Giày','♟'],['ring','Nhẫn','◉'],['necklace','Dây chuyền','◇']].map(([id,name,icon])=>({id,name,icon}));
   const RATE_KEYS=new Set(['critChance','critDamage','damageReduction','omniVamp','magicPenetration','armorPenetration']);
   const labels=Object.fromEntries([...[...R.STAT_SCHEMA,...R.EXTRA_STATS].map(([key,name])=>[key,name]),['omniVamp','Hút máu toàn phần'],['magicPenetration','Xuyên Kháng phép'],['armorPenetration','Xuyên Giáp']]);
-  const AFFIX_POOL=[...['strength','innerPower','armor','magicResist','accuracy','evasion','health','energy','internalEnergy'].map(stat=>({stat,kind:'percent',low:[5,15],high:[10,20]})),
-    {stat:'agility',kind:'percent',low:[10,20],high:[10,20]},
-    {stat:'critChance',kind:'points',low:[5,15],high:[10,20]},
-    {stat:'critDamage',kind:'points',low:[10,20],high:[15,30]},
-    {stat:'omniVamp',kind:'points',low:[2,5],high:[2,5]}];
+  const AFFIX_POOL=[...['strength','innerPower','armor','magicResist','accuracy','evasion','health'].map(stat=>({stat,kind:'percent',low:[1,5],high:[3,7]})),
+    {stat:'critChance',kind:'points',low:[1,5],high:[3,7]},
+    {stat:'critDamage',kind:'points',precision:1,low:[2.5,7.5],high:[4,10]},
+    {stat:'agility',kind:'flat',low:[1,5],high:[3,7]},
+    {stat:'damageReduction',kind:'points',precision:1,low:[.5,2.5],high:[1,3.5]},
+    {stat:'omniVamp',kind:'points',precision:1,low:[.5,2.5],high:[1,3.5]}];
 const CORE_EFFECTS={};
 for(const id of ['freeze','poison','bleed','burn','armorBreak','resistBreak','reflect','silence','disease','energyRestore']){const extra=id==='armorBreak'?{power:.1}:{};const e=E.resolve({type:id,...extra});CORE_EFFECTS[id]={...e,id,status:e.instant?null:id,turns:e.instant?0:1,trigger:id==='reflect'?'receivedHit':'hit',chanceRange:[2,5],description:E.describe(e)};}
   function seeded(seed){let n=2166136261;for(const char of seed)n=Math.imul(n^char.charCodeAt(0),16777619);return ()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;};}
@@ -25,7 +26,7 @@ for(const id of ['freeze','poison','bleed','burn','armorBreak','resistBreak','re
     // Basic affixes and the guaranteed Epic+ special have separate budgets.
     const specials=Object.keys(CORE_EFFECTS),hasSpecial=rarity.specialLines===1;
     const special=hasSpecial?{effect:specials[Math.floor(random()*specials.length)],chance:R.rollInt(2,5,random)}:null;
-    for(let i=0;i<rarity.basicLines;i++){const index=Math.floor(random()*pool.length),affix=pool.splice(index,1)[0],[min,max]=['Legendary','Mythic'].includes(rarity.id)?affix.high:affix.low;affixes.push({stat:affix.stat,kind:affix.kind,value:R.rollInt(min,max,random)});}
+    for(let i=0;i<rarity.basicLines;i++){const index=Math.floor(random()*pool.length),affix=pool.splice(index,1)[0],[min,max]=['Legendary','Mythic'].includes(rarity.id)?affix.high:affix.low;const scale=10**(affix.precision||0);affixes.push({stat:affix.stat,kind:affix.kind,value:R.rollInt(Math.round(min*scale),Math.round(max*scale),random)/scale});}
     return {affixes,special};
   }
   let standardCatalog=null,standardIds=null;
@@ -106,7 +107,7 @@ function abilityFor(p,id,previewRank){const node=nodesFor(p.classId).find(n=>n.i
 const learnedSkills=p=>nodesFor(p.classId).filter(n=>n.activation==='active'&&rankOf(p,n.id)>0).map(n=>abilityFor(p,n.id));
 function passiveDescription(skill,stats){const parts=[];if(skill.passive?.singleTargetVampMin)parts.push(`Đánh thường và kỹ năng đơn mục tiêu khi đánh trúng hồi tối thiểu ${skill.passive.singleTargetVampMin} Máu từ Hút máu toàn phần, cộng riêng lượng hồi Máu của kỹ năng nếu có.`);for(const [key,value] of Object.entries(skill.bonus||{}))parts.push(`Tăng ${RATE_KEYS.has(key)?value.toFixed(1)+' điểm %':value} ${labels[key]}.`);if(skill.passive?.endurance)parts.push(`Khi bị đánh trúng, nhận ${R.effectReference({type:'endurance',turns:2,power:skill.passive.endurance,stacks:1,maxStacks:skill.passive.enduranceMaxStacks||4},stats)}.`);if(skill.passive?.healingBonus)parts.push(`Lượng hồi Máu và Khiên Ảo nhận vào tăng ${(skill.passive.healingBonus*100).toFixed(1)}%.`);if(skill.passive?.trueOnHit){const amount=Math.max(1,Math.floor(R.effectiveStat(stats,'strength')*skill.passive.trueOnHit));parts.push(`Đánh thường và kỹ năng${skill.passive.trueOnHitSingle?' đơn mục tiêu':''} gây thêm ${R.skillBodyHTML?`<span class="skill-damage skill-damage-true">${amount} sát thương chuẩn</span>`:amount+' sát thương Chuẩn'} khi trúng.`);}return parts.map(x=>`<p>${x}</p>`).join('');}
 const formatStat=(key,value)=>RATE_KEYS.has(key)?`${Math.max(0,value||0).toFixed(1)}%`:`${Math.max(1,Math.floor(value||0))}${key==='speed'?' m':''}`;
-const affixText=a=>`+${a.value}% ${labels[a.stat]}`;
+const affixText=a=>`+${['critDamage','damageReduction','omniVamp'].includes(a.stat)?Number(a.value).toFixed(1):a.value}${a.kind==='percent'||RATE_KEYS.has(a.stat)?'%':''} ${labels[a.stat]}`;
 function specialText(s){const e=CORE_EFFECTS[s.effect];return `${s.chance}% ${e.trigger==='receivedHit'?'khi bị đánh trúng':'khi đánh trúng'}: ${e.description}${E.details(e)?' '+E.details(e)+'.':''}${e.turns?` Hiệu lực ${e.turns} lượt.`:''}`;}
 function coreStatus(id,source,options={}){return R.createTimedEffect(source,{...CORE_EFFECTS[id],...options,type:id});}
 function effectDetails(type,effect,unit){const e={...effect,type};if(type==='shield')e.amount=unit.shield||0;if(type==='iceArmor')e.reflectAmount=e.scale*R.effectiveStat(unit,'innerPower');return E.info(e);}

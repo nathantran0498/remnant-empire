@@ -12,6 +12,11 @@ const PORTALS={
  bolspock:[{id:'portal-bolspock-irrowa',x:3.6,y:31.3,destination:'irrowa',arrivalPortalId:'portal-irrowa-bolspock',name:'Cổng về Rừng Irrawa',color:'#8ce5cf'},{id:'portal-bolspock-frontier',x:62.8,y:8.7,destination:'frontier',arrivalPortalId:'portal-frontier-bolspock',name:'Cổng tới Tiền đồn Biên giới',color:'#e9bd7f'}],
  frontier:[{id:'portal-frontier-bolspock',x:8,y:45,destination:'bolspock',arrivalPortalId:'portal-bolspock-frontier',name:'Cổng về Hậu tuyến Bolspock',color:'#efb285'}]
 };
+const COACHES={
+ 'coach-solgaard':{id:'coach-solgaard',name:'Xa Phu Thành Solgaard',zoneId:'solgaard',x:46.3,y:14.4,coach:true,icon:'⌖',color:'#b99c6d'},
+ 'coach-frontier':{id:'coach-frontier',name:'Xa Phu Biên giới',zoneId:'frontier',x:28.7,y:37.3,coach:true,icon:'⌖',color:'#a68777'}
+};
+function coachArrival(zone,id){const npc=zone.npcs.find(n=>n.id===id);if(!npc)return null;for(const radius of [1.2,1.5,1.8,2.1])for(let i=0;i<16;i++){const angle=Math.PI/2+i*Math.PI/8,p={x:root.RemnantRules.round2(npc.x+Math.cos(angle)*radius),y:root.RemnantRules.round2(npc.y+Math.sin(angle)*radius)};if(walkable(zone,p)&&zone.npcs.every(n=>Math.hypot(n.x-p.x,n.y-p.y)>=.8)&&lineClear(zone,npc,p))return p;}return null;}
 const RESOURCES={wood:{name:'Que gỗ',icon:'╱',color:'#a58655'},stone:{name:'Đá',icon:'◆',color:'#c2c8c7'},copper:{name:'Quặng đồng',icon:'◆',color:'#bda68f'}};
 // Crafting materials share the bag/save, but never spawn as gatherable map nodes.
 const MATERIAL_RARITIES=['Common','Uncommon','Rare','Epic','Legendary'];
@@ -61,6 +66,7 @@ const FRONTIER_MINIBOSS={id:'great-bear-25',name:'Đại Hùng Quái',x:80,y:14,
 const MINIBOSSES={irrowa:MINIBOSS,taxorr:TAXORR_MINIBOSS,bolspock:BOLSPOCK_MINIBOSS,frontier:FRONTIER_MINIBOSS};
 const RESOURCE_COUNTS={irrowa:{wood:[16,22],stone:[5,9],copper:[2,4]},taxorr:{wood:[6,10],stone:[16,22],copper:[1,2],copperChance:.35},bolspock:{wood:[8,12],stone:[8,12],equal:true},frontier:{wood:[3,5],stone:[3,5],copper:[1,2]}};
 const npcs=[{id:'cedric',name:'Tướng Quân Cedric',x:55.6,y:20.1,icon:'⚑',color:'#d2b76f'},{id:'anderson',name:'Anderson',x:6.1,y:16.8,icon:'⚔',color:'#8fa9b2'},{id:'harrington',name:'Thầy thuốc Harrington',x:27.6,y:26.3,icon:'✚',color:'#a6c5a1'},{id:'arch',name:'Thợ rèn Arch',x:45.2,y:28.2,icon:'⚒',color:'#c3a77f'},{id:'von',name:'Tu sĩ Von Schwarzer',x:26.1,y:14.6,icon:'✦',color:'#b9b1cb'},{id:'remy',name:'Đầu bếp Rémy',x:24.3,y:32.7,icon:'♨',color:'#e6d0a1'},{id:'mickey',name:'Mickey',x:12.3,y:33.6,icon:'♟',color:'#b5ad79'},{id:'ulricht',name:'Quân y Ulricht',x:10.2,y:34.5,icon:'✚',color:'#c3d7cc'}];
+npcs.push({...COACHES['coach-solgaard']});
 const groups=[['wolves-1','Dấu chân dưới tán cây',15,34,[member('wolf',1)]],['scouts-1','Toán cướp ven đường',28,31,[member('bandit',1),member('archer',1)]],['wolves-2','Bầy sói đói',20,23,[member('wolf',2),member('wolf',2)]],['ambush-2','Phục kích bên suối',39,32,[member('bandit',2),member('archer',2)]],['wolves-3','Tiếng tru trong sương',10,12,[member('wolf',3),member('wolf',3),member('wolf',3)]],['camp-3','Trại cướp bị bỏ quên',34,18,[member('bandit',3),member('shaman',3)]],['hunters-4','Những kẻ săn đêm',48,25,[member('bandit',4),member('archer',4),member('wolf',4)]],['ritual-4','Nghi lễ dưới tán rừng',47,10,[member('shaman',4),member('wolf',4)]],['chief-5','Thủ lĩnh Irrowa',62,9,[member('bandit',5),member('archer',5),member('shaman',5)]],['wolves-5','Bầy sói đầu đàn',61,32,[member('wolf',5),member('wolf',5),member('wolf',5)]]].map(encounter);
 const taxorrGroups=[
  ['taxorr-bats-6','Tiếng cánh trên bãi lầy',14,33,[member('bat',6)]],
@@ -103,7 +109,7 @@ const frontierCamp=[{x:8,y:33,w:5.8,h:3.6,type:'tent'},{x:18,y:40,w:6,h:3.8,type
 const frontierWall=[];for(let y=.7;y<52;y+=.7)if(Math.abs(y-FRONTIER_GATE.y)>2.25)frontierWall.push({x:frontierBoundary(y),y,r:.53,type:'palisade'});
 const frontierProps=[{x:FRONTIER_GATE.x,y:FRONTIER_GATE.y,type:'gate',size:4.5},{x:7,y:31,type:'grain',size:2},{x:22,y:46,type:'barrels',size:1.8}];
 const frontierGroups=[['thieves-18','Dao găm nơi biên giới','frontierThief',19],['thieves-20','Toán đạo tặc phục kích','frontierThief',20],['thieves-22','Bóng tối sau chiến lũy','frontierThief',22],['infantry-20','Đội bộ binh lạc lối','frontierInfantry',20],['infantry-22','Lưỡi kiếm nơi tiền đồn','frontierInfantry',22],['infantry-24','Bộ binh giữa tro tàn','frontierInfantry',24],['archers-19','Mũi tên nơi biên ải','frontierArcher',19],['archers-21','Xạ binh trên đường tiếp tế','frontierArcher',21],['leopards-22','Bầy báo săn hoang','leopard',22],['leopards-25','Nan vuốt miền biên giới','leopard',25]];
-ZONES.frontier={id:'frontier',name:'Tiền đồn Biên giới',subtitle:'Qua chiến lũy là chiến trường hoang tàn',width:96,height:52,spawn:{x:10,y:45},npcs:[],encounters:[],resources:[],obstacles:[...frontierCamp,...frontierWall],props:frontierProps,fires:[],gate:FRONTIER_GATE,road:[{x:10,y:45},{x:27,y:35},FRONTIER_GATE,{x:72,y:17},{x:94,y:12}],color:'#6f6653'};
+ZONES.frontier={id:'frontier',name:'Tiền đồn Biên giới',subtitle:'Qua chiến lũy là chiến trường hoang tàn',width:96,height:52,spawn:{x:10,y:45},npcs:[{...COACHES['coach-frontier']}],encounters:[],resources:[],obstacles:[...frontierCamp,...frontierWall],props:frontierProps,fires:[],gate:FRONTIER_GATE,road:[{x:10,y:45},{x:27,y:35},FRONTIER_GATE,{x:72,y:17},{x:94,y:12}],color:'#6f6653'};
 // Shared access thresholds and displayed monster bands. Encounter IDs remain stable for saves.
 for(const [id,[minLevel,maxLevel]]of Object.entries(ZONE_LEVELS))Object.assign(ZONES[id],{minLevel,maxLevel,levelLabel:`Quái Lv.${minLevel} – ${maxLevel}`});
 for(const [id,portals]of Object.entries(PORTALS))ZONES[id].portals=portals;
@@ -132,7 +138,7 @@ function generateBolspock(seed){
  return zone;
 }
 function generateFrontier(seed){
- const random=seeded(seed||817231),base=ZONES.frontier,n=(a,b)=>a+Math.floor(random()*(b-a+1)),zone={...base,spawn:{...base.spawn},npcs:[],encounters:[],resources:[],obstacles:base.obstacles.map(o=>({...o})),props:frontierProps.map(o=>({...o})),fires:[]},occupied=[zone.spawn,...base.portals,FRONTIER_GATE];
+ const random=seeded(seed||817231),base=ZONES.frontier,n=(a,b)=>a+Math.floor(random()*(b-a+1)),zone={...base,spawn:{...base.spawn},npcs:base.npcs.map(n=>({...n})),encounters:[],resources:[],obstacles:base.obstacles.map(o=>({...o})),props:frontierProps.map(o=>({...o})),fires:[]},occupied=[zone.spawn,...zone.npcs,...base.portals,FRONTIER_GATE];
  const outside=p=>p.x>frontierBoundary(p.y)+4;
  const place=(battle=false,spacing=3.4)=>{for(let tries=0;tries<1000;tries++){const p={x:4+random()*88,y:4+random()*44};if(battle&&!outside(p)||!walkable(zone,p)||occupied.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<spacing)||frontierCamp.some(o=>p.x>o.x-2&&p.x<o.x+o.w+2&&p.y>o.y-2&&p.y<o.y+o.h+2))continue;occupied.push(p);return p;}throw Error('Cannot place frontier entity');};
  for(const [id,name,type,level]of frontierGroups){const count=type==='leopard'?3:n(2,3),members=Array.from({length:count},()=>member(type,level)),e=encounter(['frontier-'+id,name,0,0,members]);zone.encounters.push({...e,...place(true)});}
@@ -162,5 +168,5 @@ function normalize(value={}){const state={version:2,zoneId:ZONES[value.zoneId]?v
 function collect(state,id,random=Math.random){const item=getZone(state).resources.find(r=>r.id===id);if(!item||state.collected.includes(id))return null;const amount=1+Math.floor(Math.max(0,Math.min(.999999,random()))*3);state.collected.push(id);state.materials[item.type]=Math.min(1e9,state.materials[item.type]+amount);return {type:item.type,amount,name:item.name};}
 Object.assign(ZONES.bolspock,generateBolspock(0));
 Object.assign(ZONES.frontier,generateFrontier(0));
-root.RemnantWorld={WIDTH,HEIGHT,STEP,ZONE_LEVELS,ENCOUNTER_COUNTS,RESOURCE_COUNTS,FRONTIER_GATE,frontierBoundary,REGIONS,PORTALS,portalArrival,RESOURCES,MATERIALS,MATERIAL_FAMILIES,FOES,ZONES,MINIBOSS,TAXORR_MINIBOSS,MINIBOSSES,BOLSPOCK_MINIBOSS,FRONTIER_MINIBOSS,dimensions,zoneAccess,enemyStats,enemyXP,walkable,lineClear,pathTo,approach,normalize,collect,getZone,generateZone,regenerate};
+root.RemnantWorld={WIDTH,HEIGHT,STEP,ZONE_LEVELS,ENCOUNTER_COUNTS,RESOURCE_COUNTS,FRONTIER_GATE,frontierBoundary,REGIONS,COACHES,coachArrival,PORTALS,portalArrival,RESOURCES,MATERIALS,MATERIAL_FAMILIES,FOES,ZONES,MINIBOSS,TAXORR_MINIBOSS,MINIBOSSES,BOLSPOCK_MINIBOSS,FRONTIER_MINIBOSS,dimensions,zoneAccess,enemyStats,enemyXP,walkable,lineClear,pathTo,approach,normalize,collect,getZone,generateZone,regenerate};
 })(globalThis);

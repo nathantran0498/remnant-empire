@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.41.1**.
+Game RPG chiến thuật theo lượt · **v0.42.0**.
 
 ## Vào game
 
@@ -8,7 +8,7 @@ Game RPG chiến thuật theo lượt · **v0.41.1**.
 2. Mở [dist/Remnant-of-the-Empire.html](dist/Remnant-of-the-Empire.html) bằng trình duyệt; không cần cài đặt.
 3. Nhập tên, chọn class và **Bắt đầu hành trình**. Sau phần mở đầu, nhân vật xuất hiện tại Solgaard; bấm điểm đến để di chuyển và đi qua các cổng để chuyển khu vực. Vào **Kỹ năng** để dùng điểm đầu tiên.
 
-Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt hiện tại. **Server thử nghiệm** có mật khẩu, cho thử các class Lv30 với save riêng.
+Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt hiện tại. **Server thử nghiệm** có mật khẩu, cho thử các class và Đồng Hành Lv30 với save riêng.
 
 ## Tính năng chính
 
@@ -20,12 +20,14 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 - Năm chuỗi nhiệm vụ chính tuyến, nhiệm vụ lặp lại và đồng minh NPC tham chiến.
 - Trang bị tới Lv30, sáu độ hiếm, túi đồ, so sánh chỉ số và mua bán bằng Relz.
 - Lò rèn Arch: hợp thành bốn nhóm nguyên liệu tới cấp5 và chế tạo vũ khí/trang bị bằng nguyên liệu tự chọn.
+- Xa Phu tại Solgaard và Tiền đồn: mua/bán Đá Hồi Thành, chọn điểm hồi thành, dịch chuyển theo cấp với giá50 Relz/lần.
 - Lưu tiến trình cục bộ; có thể chuyển qua các trang nhân vật rồi quay lại trận hoặc khu vực đang chơi.
 
 ## Cập nhật phiên bản
 
 | Phiên bản | Cập nhật tổng thể |
 |---|---|
+| **0.42.0** | Cân lại dòng chỉ số thêm cơ bản theo độ hiếm; Nhanh Nhẹn cộng điểm cố định, thêm Giảm thương và hỗ trợ bước0.1 cho các dòng tỷ lệ tương ứng. Áp dụng cho trang bị cũ, giữ số dòng và dòng đặc biệt. Đồng Hành trên server thử nghiệm luôn cấp tối đa; dấu nhiệm vụ được đặt cách đầu NPC. Thêm hai Xa Phu, dịch chuyển50 Relz và Đá Hồi Thành. |
 | **0.41.1** | Mở khu vực chỉ theo cấp, bỏ điều kiện nhiệm vụ. Dải quái: Irrawa1–5, Taxorr6–11, Bolspock12–18, Tiền đồn19–25; cập nhật cấp quái thực tế và cổng. |
 | **0.41.0** | Thêm bốn cấp Cuộn Sách Tri Thức, dùng tại hồ sơ để tăng XP Đồng Hành; quái thường và miniboss rơi sách cấp1–3, miniboss có tỷ lệ cấp2–3 cao hơn. Bỏ nút thám hiểm/menu chọn địa điểm, tiếp tục trực tiếp trên bản đồ và di chuyển qua cổng. |
 | **0.40.1** | Cập nhật portrait gốc của Samaira, Sativa và Zagreus; chỉnh khung ảnh đại diện trong đội hình và đổi danh hiệu Samaira thành BÔNG HỒNG TỬ THẦN. |
