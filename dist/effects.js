@@ -1,6 +1,7 @@
 (function(root){
 'use strict';
 const D={
+ soulShock:{name:'Hoảng Hồn',polarity:'negative',power:.4},soulFire:{name:'Lửa Hồn',polarity:'negative',tickOn:'targetStart',damageType:'magic',healthRatio:.04,levelDamage:true,fixedDamage:true},flourish:{name:'Hào Hoa',polarity:'positive',amount:1.5,accuracy:7},
  slow:{name:'Làm Chậm',polarity:'negative',power:.5},root:{name:'Bất Động',polarity:'negative'},stun:{name:'Choáng',polarity:'negative'},freeze:{name:'Đóng Băng',polarity:'negative'},
  bleed:{name:'Chảy Máu',polarity:'negative',tickOn:'targetStart',damageType:'true',healthRatio:.02,fixedDamage:true},burn:{name:'Thiêu Đốt',polarity:'negative',tickOn:'targetStart',damageType:'magic',healthRatio:.04,fixedDamage:true},poison:{name:'Trúng Độc',polarity:'negative',tickOn:'targetStart',damageType:'magic',healthRatio:.04,fixedDamage:true},
  armorBreak:{name:'Phá Giáp',polarity:'negative',power:.25},resistBreak:{name:'Giảm Kháng',polarity:'negative',power:.1},silence:{name:'Câm Lặng',polarity:'negative'},disease:{name:'Bệnh Tật',polarity:'negative'},
@@ -12,6 +13,7 @@ const D={
 const number=x=>Number(Number(x||0).toFixed(2)),pct=x=>number(x*100)+'%';
 function resolve(spec){const id=typeof spec==='string'?spec:spec.type||spec.coreEffect||spec.effect,base=D[id];if(!base)throw Error('Hiệu ứng không hợp lệ: '+id);const e={...base,...(typeof spec==='string'?{}:spec),type:id};if(base.fixedDamage){e.damageType=base.damageType;e.healthRatio=e.healthRatioOverride??base.healthRatio;}return e;}
 const GENERAL={
+ soulShock:'Giảm lượng hồi Máu và Khiên Ảo nhận vào.',soulFire:'Nhận sát thương Phép theo Máu tối đa và cấp của nạn nhân ở đầu lượt; chịu Kháng phép và Giảm thương.',flourish:'Tăng quãng đường di chuyển và Chính xác.',
  slow:'Giảm khả năng di chuyển.',root:'Không thể di chuyển; vẫn có thể đánh thường và dùng kỹ năng trong tầm.',stun:'Không thể di chuyển hoặc sử dụng Action và Bonus Action.',freeze:'Không thể di chuyển hoặc sử dụng Action và Bonus Action.',
  bleed:'Nhận sát thương Chuẩn theo Máu tối đa ở đầu lượt nạn nhân; bỏ qua Giáp và Kháng phép, chịu Giảm thương.',burn:'Nhận sát thương Phép theo Máu tối đa ở đầu lượt nạn nhân; chịu Kháng phép và Giảm thương.',poison:'Nhận sát thương Phép theo Máu tối đa ở đầu lượt nạn nhân; chịu Kháng phép và Giảm thương.',
  armorBreak:'Giảm Giáp.',resistBreak:'Giảm Kháng phép.',silence:'Không thể dùng kỹ năng chủ động; vẫn được đánh thường, di chuyển và dùng vật phẩm.',disease:'Không thể hồi máu hoặc nhận hồi máu, bao gồm hút máu.',accuracyDown:'Giảm Chính xác, có giới hạn tối thiểu.',blind:'Giảm Chính xác.',offBalance:'Giảm Né tránh.',wounded:'Giảm lượng hồi máu nhận vào; không giảm Khiên Ảo.',chill:'Giảm lượng hồi máu nhận vào; không giảm Khiên Ảo.',paralysis:'Không thể sử dụng Bonus Action; vẫn được di chuyển và dùng Action.',weakness:'Giảm sát thương gây ra và tăng sát thương nhận vào.',divineDot:'Nhận sát thương Phép ở đầu lượt nạn nhân; chịu Kháng phép và Giảm thương.',knockback:'Đẩy mục tiêu ra xa; dừng trước vật cản hoặc đơn vị khác.',
@@ -19,6 +21,7 @@ const GENERAL={
 };
 function describe(spec){const e=resolve(spec);if(e.type==='precision'&&e.accuracy>0)return 'Tăng Chính xác và khả năng chí mạng.';return GENERAL[e.type];}
 function details(spec){const e=resolve(spec),n=number;switch(e.type){
+ case 'soulShock':return `−${pct(e.power)} hồi Máu và Khiên Ảo nhận vào`;case 'soulFire':return `${pct(e.healthRatio)} Máu tối đa + cấp nạn nhân, sát thương Phép mỗi lượt`;case 'flourish':return `+${n(e.amount)} m · +${Math.floor(e.accuracy)} Chính xác`;
  case 'slow':return `−${pct(e.power)} Tốc độ`;
  case 'bleed':case 'burn':case 'poison':return `${pct(e.healthRatio)} Máu tối đa mỗi lượt, sát thương ${e.damageType==='true'?'Chuẩn':'Phép'}`;
  case 'armorBreak':return `−${pct(e.power)} Giáp`;case 'resistBreak':return `−${pct(e.power)} Kháng phép`;

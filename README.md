@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.35.0**.
+Game RPG chiến thuật theo lượt · **v0.36.0**.
 
 ## Vào game
 
@@ -13,6 +13,7 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 ## Tính năng chính
 
 - Đổi class trong cây kỹ năng: lần đầu miễn phí, sau đó 10,000 Relz; tự tháo trang bị và hoàn toàn bộ điểm.
+- Đồng Hành Samaira Raven: chọn vào đội, học/cài kỹ năng và điều khiển riêng trong combat; Quỷ Cẩu tự chiến đấu.
 - Sáu class: Fighter, Paladin, Rogue, Ranger, Warlock, Wizard; phát triển tới Lv30 với cây kỹ năng riêng.
 - Chiến đấu theo lượt, di chuyển theo mét, kỹ năng đơn mục tiêu/AoE, Action và Bonus Action.
 - Thám hiểm Solgaard, rừng Irrowa, đầm lầy Taxorr, hậu tuyến Bolspock và Tiền đồn Biên giới; gặp NPC, thu thập tài nguyên, chiến đấu và săn miniboss.
@@ -25,7 +26,8 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 
 | Phiên bản | Cập nhật tổng thể |
 |---|---|
-| **0.35.0** | Ba nhiệm vụ tuần hoàn tại Von Schwarzer, Mickey và Ivan, mở sau chính tuyến2/3/4; tiêu diệt5 quái bất kỳ đúng khu vực, cập nhật thưởng, giữ tiến độ save cũ và bổ sung thoại mặc định cho Rémy, Ulricht, Mickey. |
+| **0.36.0** | Thêm giao diện Đồng Hành và Samaira Raven: chỉ số/XP/cây kỹ năng riêng, chọn một đồng hành, điều khiển trong trận, triệu hồi Quỷ Cẩu; portrait, hình chiến đấu và icon kỹ năng mới. |
+| 0.35.0 | Ba nhiệm vụ tuần hoàn tại Von Schwarzer, Mickey và Ivan, mở sau chính tuyến2/3/4; tiêu diệt5 quái bất kỳ đúng khu vực, cập nhật thưởng, giữ tiến độ save cũ và bổ sung thoại mặc định cho Rémy, Ulricht, Mickey. |
 | 0.34.0 | Thêm bốn thuốc Lv10/Lv30 tại Harrington; tách hồi máu kỹ năng Warlock khỏi Hút máu toàn phần, giữ ngưỡng giảm hiệu năng hút máu từ hai mục tiêu. |
 | 0.33.1 | Giảm phí hợp thành theo cấp thành phẩm: Lv1–5 lần lượt5/10/15/20/30 Relz; đồng bộ giá hiển thị và thanh toán. |
 | 0.33.0 | Thêm chính tuyến 5 — Điều phối Hậu tuyến: tám chặng sau chuỗi4, điều tra binh sĩ/chim biến dị, mẫu máu/thịt có hình riêng, giải phóng Bolspock và thưởng 3,050 XP + 2,215 Relz. |

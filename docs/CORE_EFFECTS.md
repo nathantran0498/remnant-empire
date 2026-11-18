@@ -54,3 +54,12 @@ Cập nhật DOM giữ chip còn tồn tại để hover/focus không chập ch�
 ## Bảng nhân vật bên phải arena · v0.18.11
 
 Hiệu ứng của nhân vật chính nằm cuối bảng điều khiển bên phải bản đồ, dưới sáu ô thao tác (2 cột × 3 hàng), vật phẩm và nút kết thúc lượt. Có lợi ở trên, bất lợi ở dưới; chip xếp hàng ngang và xuống dòng, chỉ tên + ô số lượt. Hover/focus/bấm giữ bubble và cập nhật trạng thái trực tiếp; bỏ chọn đối thủ không làm mất nhóm hiệu ứng nhân vật. Không có hiệu ứng thì hiện thông báo trống. Toàn bộ bảng có thể cuộn khi vượt chiều cao viewport.
+
+
+## Hiệu ứng Đồng Hành v0.36.0
+
+- Hoảng Hồn: giảm hồi Máu và Khiên Ảo nhận vào; từng kỹ năng định nghĩa mức giảm và thời lượng.
+- Hào Hoa: tăng ngay quãng đường di chuyển còn lại/tối đa và Chính xác; thời lượng theo lượt nguồn.
+- Lửa Hồn: sát thương Phép ở đầu lượt nạn nhân, theo Máu tối đa và cấp nạn nhân; chịu Kháng phép/Giảm thương.
+
+Mô tả hover giữ tác dụng chung; con số và thời lượng nằm ngoài phần định nghĩa. Samaira dùng40% giảm hồi/Khiên, +1.5m di chuyển và7–15 Chính xác, Lửa Hồn4% Máu tối đa + cấp nạn nhân trong2 lượt. Chảy Máu của Quỷ Cẩu dùng3% Máu tối đa sát thương Chuẩn trong2 lượt.
