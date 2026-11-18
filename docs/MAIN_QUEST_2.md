@@ -16,4 +16,4 @@ Rìu chỉ rơi từ Lâm tặc tại Taxorr với xác suất35%; Thịt Cá S�
 
 Tổng thưởng tuyến2:1050XP,600Relz,3 Tiểu linh lộ, Áo giáp và Mũ Uncommon Lv5. Mũ chọn đúng class tương tự áo giáp. Không tự mặc. Trả chặng5 kết thúc tuyến, không tạo chặng mới hay trao thưởng lặp.
 
-Taxorr chỉ mở khi đạtLv6 và đã hoàn thành chính tuyến1. Hai điều kiện bắt buộc đồng thời. Nút bị xám khi chưa mở, hover/focus hiện bubble game cho biết điều kiện thiếu. Chặn đường vào trực tiếp và khởi chạy combat; save cũ đang ở Taxorr nhưng chưa đủ điều kiện được đưa về vị trí Solgaard đã lưu, giữ tiền/đồ/nguyên liệu/tiến trình nhiệm vụ. Mở khóa tuyến2 tại Arch chỉ cần hoàn thành tuyến1, không đòiLv6; chặng nguyên liệu có thể làm ở Irrawa.
+Từ v0.41.1, Taxorr chỉ yêu cầu Lv6, không cần hoàn thành nhiệm vụ. Người chơi đi tới qua cổng; cổng xám và bubble giải thích khi chưa đủ cấp. Chặn đường vào trực tiếp và khởi chạy combat; save cũ đang ở Taxorr nhưng chưa đủ điều kiện được đưa về vị trí Solgaard đã lưu, giữ tiền/đồ/nguyên liệu/tiến trình nhiệm vụ. Mở khóa tuyến2 tại Arch chỉ cần hoàn thành tuyến1, không đòiLv6; chặng nguyên liệu có thể làm ở Irrawa.

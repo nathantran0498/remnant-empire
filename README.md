@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.41.0**.
+Game RPG chiến thuật theo lượt · **v0.41.1**.
 
 ## Vào game
 
@@ -26,6 +26,7 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 
 | Phiên bản | Cập nhật tổng thể |
 |---|---|
+| **0.41.1** | Mở khu vực chỉ theo cấp, bỏ điều kiện nhiệm vụ. Dải quái: Irrawa1–5, Taxorr6–11, Bolspock12–18, Tiền đồn19–25; cập nhật cấp quái thực tế và cổng. |
 | **0.41.0** | Thêm bốn cấp Cuộn Sách Tri Thức, dùng tại hồ sơ để tăng XP Đồng Hành; quái thường và miniboss rơi sách cấp1–3, miniboss có tỷ lệ cấp2–3 cao hơn. Bỏ nút thám hiểm/menu chọn địa điểm, tiếp tục trực tiếp trên bản đồ và di chuyển qua cổng. |
 | **0.40.1** | Cập nhật portrait gốc của Samaira, Sativa và Zagreus; chỉnh khung ảnh đại diện trong đội hình và đổi danh hiệu Samaira thành BÔNG HỒNG TỬ THẦN. |
 | **0.40.0** | Thêm Wrathnar — Chiến Binh Công Lý, portrait gốc, hoạt ảnh chiến đấu và bộ kỹ năng theo tài liệu; miễn khống chế, ban phước, kéo mục tiêu, xuyên giáp và rìu định mệnh. |

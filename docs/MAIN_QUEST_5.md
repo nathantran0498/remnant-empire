@@ -1,6 +1,6 @@
 # Chính tuyến 5 — Điều phối Hậu tuyến · v0.33.0
 
-Mở tại **Tướng Quân Cedric ở Thành Solgaard** sau khi đã trả chặng cuối chính tuyến4. Không thêm điều kiện cấp mới; Bolspock giữ điều kiện vào map Lv11. Tám chặng nhận/trả tuần tự, không tự nhận và không đưa chuỗi5 vào nhật ký trước khi người chơi nhận chặng1. Thưởng mỗi chặng chỉ nhận một lần.
+Mở tại **Tướng Quân Cedric ở Thành Solgaard** sau khi đã trả chặng cuối chính tuyến4. Không thêm điều kiện cấp mới; Bolspock yêu cầu Lv12 theo mốc mở khu vực hiện hành. Tám chặng nhận/trả tuần tự, không tự nhận và không đưa chuỗi5 vào nhật ký trước khi người chơi nhận chặng1. Thưởng mỗi chặng chỉ nhận một lần.
 
 | Chặng | Nhận → Trả | Mục tiêu | Thưởng |
 |---|---|---|---|

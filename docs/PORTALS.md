@@ -13,7 +13,7 @@
 
 Bấm cổng để nhân vật đi tới gần và tự dịch chuyển; không có hộp xác nhận trung gian. Đi ngang qua cổng bằng lệnh di chuyển thường không kích hoạt cổng. Bốn tuyến khứ hồi đặt nhân vật cách cổng đối ứng khoảng 1.4m ở vị trí đi được. Cổng Taxorr–Solgaard được nối hai chiều; vào Taxorr sẽ xuất hiện gần cổng về, thay vì spawn ngẫu nhiên.
 
-Các cổng giữ nguyên điều kiện mở vùng: Taxorr cần Lv6 và hoàn thành chính tuyến 1; Bolspock cần Lv11; Tiền đồn cần Lv18. Cổng khóa có màu xám, tooltip và thông báo giải thích điều kiện. Điều kiện được kiểm tra khi bấm và khi nhân vật tới cổng. Cổng cũng xuất hiện bằng vòng tròn riêng trên bản đồ nhỏ M, tách khỏi dấu nhiệm vụ của NPC.
+Các cổng giữ nguyên điều kiện mở vùng: Irrawa cần Lv1; Taxorr cần Lv6; Bolspock cần Lv12; Tiền đồn cần Lv19. Không có yêu cầu hoàn thành nhiệm vụ. Cổng khóa có màu xám, tooltip và thông báo giải thích điều kiện. Điều kiện được kiểm tra khi bấm và khi nhân vật tới cổng. Cổng cũng xuất hiện bằng vòng tròn riêng trên bản đồ nhỏ M, tách khỏi dấu nhiệm vụ của NPC.
 
 Mỗi lần sang vùng khác làm mới lượt thám hiểm theo cơ chế hiện có: quái, tài nguyên và vị trí ngẫu nhiên được sinh lại, các nút đã nhặt/đánh bại được đặt lại; tài nguyên trong túi và tiến trình nhân vật vẫn được giữ. Cổng là mốc cố định và được dành khoảng trống trong quá trình sinh bản đồ.
 

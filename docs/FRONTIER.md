@@ -1,6 +1,6 @@
 # Tiền đồn Biên giới — v0.32.0
 
-Thuộc SOLGAARD, kích thước96×52m, mở ở Lv18. Cổng từ Bolspock tại62.8,8.7 nối tới cổng trong khu trại tại8,45; có đường về hai chiều và dấu trên M. Đến cổng sẽ đặt nhân vật ở vị trí đi được gần cổng đối ứng. Giữ tiến trình/túi khi sang vùng, làm mới quái và tài nguyên theo mỗi lượt thám hiểm như các map khác.
+Thuộc SOLGAARD, kích thước96×52m, mở ở Lv19. Cổng từ Bolspock tại62.8,8.7 nối tới cổng trong khu trại tại8,45; có đường về hai chiều và dấu trên M. Đến cổng sẽ đặt nhân vật ở vị trí đi được gần cổng đối ứng. Giữ tiến trình/túi khi sang vùng, làm mới quái và tài nguyên theo mỗi lượt thám hiểm như các map khác.
 
 Tường trại chạy chéo theo `x=24+0.7y`, có cổng đi bộ giữa map tại42.2,26. Phía trong có lán trại, lán cứu thương, nhà canh gác gạch cũ và đường đá ra cổng; phía ngoài có xe tiếp tế gãy, bánh xe, cây khô, hố nổ, lửa/khói, bao lương rách và thùng phuy. Tường, nhà, cây, xe và thùng có footprint va chạm. Bánh xe và mảnh vụn nhỏ trang trí mặt đất. Điểm xuất hiện quái nằm ngoài tường, các lối vào và tài nguyên giữ khoảng trống.
 

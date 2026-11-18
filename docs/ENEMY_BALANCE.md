@@ -33,7 +33,7 @@ Chạy `node scripts/simulate-enemy-balance.mjs` để kiểm tra lại. Đối 
 Kiểm thử tự động kiểm tra đường tăng trưởng, hit chance, burst không one-shot, tầm skill, mana/CD, phân bố spawn1000 seed, đường tới boss, trọng số loot và pool item, rank miễn kết liễu, trận thắng/thua thật, lưu thưởng và chặn nhận trùng. GitHub-only; không triển khai Sites.
 
 
-## Đầm lầy Taxorr Lv6–10
+## Đầm lầy Taxorr Lv6–11
 
 Thêm vào SOLGAARD sau Rừng Irrawa. Dơi ưu tiên cơ động/hút máu; cá sấu trâu, độc và Bệnh Tật; lâm tặc dùng rìu, Chảy Máu/Choáng; cây hắc ám dùng phép tầm4m, Bất Động/bào tử và khiên. Mỗi loại có4 chiêu, dùng mana, Action/Bonus và hồi chiêu bình thường. Quái thường trong nhóm vẫn dùng mức88%/78% Máu và sát thương gốc.
 

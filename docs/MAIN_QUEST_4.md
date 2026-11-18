@@ -1,6 +1,6 @@
 # Chính tuyến 4 — Hỗ trợ Hậu tuyến · v0.26.0
 
-Mở tại **Mickey ở Thành Solgaard** sau khi đã nhận thưởng chặng cuối chính tuyến3. Không thêm điều kiện cấp15 cho người chơi; Bolspock vẫn có điều kiện vào map Lv11 hiện hành. Nhiệm vụ không tự nhận hoặc hiện trong nhật ký trước khi nhận ở NPC. Mười chặng phải nhận và trả tuần tự, phần thưởng mỗi chặng chỉ nhận một lần.
+Mở tại **Mickey ở Thành Solgaard** sau khi đã nhận thưởng chặng cuối chính tuyến3. Không thêm điều kiện cấp15 cho người chơi; Bolspock yêu cầu Lv12 theo mốc mở khu vực hiện hành. Nhiệm vụ không tự nhận hoặc hiện trong nhật ký trước khi nhận ở NPC. Mười chặng phải nhận và trả tuần tự, phần thưởng mỗi chặng chỉ nhận một lần.
 
 | Chặng | Nhận → Trả | Yêu cầu | Thưởng |
 |---|---|---|---|

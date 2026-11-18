@@ -2,13 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {model,plain} from './model.mjs';
 const m=model(),{W,N,R,C,Q:E,Art:A,V}=m;
-test('frontier is a 96x52 Solgaard map with level18 access, a reciprocal Bolspock portal and an open diagonal camp gate',()=>{
- const z=W.ZONES.frontier;assert.deepEqual(plain(W.dimensions(z)),{width:96,height:52});assert.ok(W.REGIONS.solgaard.zones.includes('frontier'));assert.equal(W.zoneAccess({level:17},'frontier').allowed,false);assert.equal(W.zoneAccess({level:18},'frontier').allowed,true);
+test('frontier is a 96x52 Solgaard map with level19 access, a reciprocal Bolspock portal and an open diagonal camp gate',()=>{
+ const z=W.ZONES.frontier;assert.deepEqual(plain(W.dimensions(z)),{width:96,height:52});assert.ok(W.REGIONS.solgaard.zones.includes('frontier'));assert.equal(W.zoneAccess({level:18},'frontier').allowed,false);assert.equal(W.zoneAccess({level:19},'frontier').allowed,true);
  const out=W.PORTALS.bolspock.find(p=>p.destination==='frontier'),back=z.portals[0];assert.deepEqual(plain([out.x,out.y]),[62.8,8.7]);assert.equal(out.arrivalPortalId,back.id);assert.equal(back.arrivalPortalId,out.id);assert.equal(back.destination,'bolspock');assert.ok(W.walkable(z,W.FRONTIER_GATE));assert.ok(z.obstacles.filter(o=>o.type==='palisade').length>60);for(const type of ['tent','medicalTent','guardhouse'])assert.ok(z.obstacles.some(o=>o.type===type));assert.ok(z.road.length>=4);
  const from={x:36,y:26},to={x:49,y:26};assert.ok(W.lineClear(z,from,to));assert.equal(W.lineClear(z,{x:31,y:15},{x:39,y:15}),false);
 });
 test('random frontier visits keep every fight outside the camp and all targets reachable; leopard packs always contain three leopards',()=>{
- let bosses=0;const ranges={frontierThief:[18,22],frontierInfantry:[20,24],frontierArcher:[19,21],leopard:[22,25]};
+ let bosses=0;const ranges={frontierThief:[19,22],frontierInfantry:[20,24],frontierArcher:[19,21],leopard:[22,25]};
  for(let seed=0;seed<=120;seed++){const z=W.generateZone('frontier',seed);assert.equal(z.encounters.length,10);assert.equal(new Set(z.encounters.map(e=>e.id)).size,10);assert.ok(W.walkable(z,z.spawn));for(const e of z.encounters){assert.ok(e.x>W.frontierBoundary(e.y)+4);if(e.miniboss){bosses++;assert.deepEqual(Array.from(e.members,m=>[m.type,m.level]),[['greatBear',25],['bearCub',25],['bearCub',25]]);continue;}for(const member of e.members){const [min,max]=ranges[member.type];assert.ok(member.level>=min&&member.level<=max);}if(e.members[0].type==='leopard'){assert.equal(e.members.length,3);assert.ok(e.members.every(m=>m.type==='leopard'));}}
  for(const entity of [...z.encounters,...z.resources,...z.portals]){assert.ok(W.walkable(z,entity),`${seed} ${entity.id}`);if(seed<5)assert.ok(W.approach(z,z.spawn,entity),`${seed} ${entity.id} unreachable`);}assert.ok(z.fires.length>=5);assert.ok(z.props.some(p=>p.type==='grain'));assert.ok(z.props.some(p=>p.type==='wheel'));assert.ok(z.obstacles.some(p=>p.type==='wagon'));
  }

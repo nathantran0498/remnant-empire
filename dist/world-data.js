@@ -2,6 +2,7 @@
 'use strict';
 const WIDTH=72,HEIGHT=40,STEP=.5;
 const ENCOUNTER_COUNTS={irrowa:9,taxorr:9,bolspock:7,frontier:10};
+const ZONE_LEVELS={irrowa:[1,5],taxorr:[6,11],bolspock:[12,18],frontier:[19,25]};
 const REGIONS={solgaard:{id:'solgaard',name:'SOLGAARD',levelLabel:'Lv1–25',zones:['solgaard','irrowa','taxorr','bolspock','frontier']}};
 // Portals are fixed world landmarks; reset visits only regenerates encounters/resources.
 const PORTALS={
@@ -32,7 +33,7 @@ const FOES={
  poisonSoldier:{name:'Binh Sĩ Nhiễm Độc',icon:'⚔',role:'Cận chiến · Nhiễm độc',kind:'poisonSoldier',species:'infected',health:44,growth:9,strength:14,powerGrowth:2.6,range:1.5,move:5.5,armor:14,armorGrowth:1.35,magicResist:10,resistGrowth:1.1,accuracy:23,evasion:7,agility:10,energy:9,regen:2.2,type:'physical'},
  darkSorcerer:{name:'Thuật Sư Hắc Ám',icon:'☽',role:'Phép thuật · Nguyền rủa',kind:'darkSorcerer',species:'darkSorcerer',health:33,growth:7.5,strength:15,powerGrowth:2.8,range:4.5,move:5,armor:7,armorGrowth:.8,magicResist:14,resistGrowth:1.4,accuracy:24,evasion:9,agility:12,energy:12,regen:2.8,type:'magic'},
  racule:{name:'Dơi Ác Thần Racule',icon:'◭',role:'Miniboss · Ác thần đêm',kind:'racule',species:'bat',rank:'miniboss',bossLevel:15,lootMinLevel:10,lootMaxLevel:15,lootLevels:[10,15],lootTable:[{rarity:'Uncommon',weight:75},{rarity:'Common',weight:20},{rarity:'Epic',weight:5}],baseType:'bat',healthMultiplier:5,statMultiplier:2.75,range:1.5,move:8,accuracy:43,evasion:23,agility:24,energy:14,regen:3.2,type:'physical'},
- frontierThief:{name:'Đạo Tặc Biên giới',icon:'⚔',role:'Cơ động · Phá giáp',kind:'frontierThief',minLevel:18,maxLevel:22,health:37,growth:7.5,strength:13,powerGrowth:2.5,range:1.5,move:7,armor:9,armorGrowth:1,magicResist:10,resistGrowth:1.1,accuracy:25,evasion:17,agility:17,energy:12,regen:2.4,type:'physical'},
+ frontierThief:{name:'Đạo Tặc Biên giới',icon:'⚔',role:'Cơ động · Phá giáp',kind:'frontierThief',minLevel:19,maxLevel:22,health:37,growth:7.5,strength:13,powerGrowth:2.5,range:1.5,move:7,armor:9,armorGrowth:1,magicResist:10,resistGrowth:1.1,accuracy:25,evasion:17,agility:17,energy:12,regen:2.4,type:'physical'},
  frontierInfantry:{name:'Bộ Binh Biên giới',icon:'⚔',role:'Cận chiến · Đẩy lùi',kind:'frontierInfantry',minLevel:20,maxLevel:24,health:49,growth:9.5,strength:15,powerGrowth:2.7,range:1.5,move:5.5,armor:16,armorGrowth:1.5,magicResist:10,resistGrowth:1.1,accuracy:24,evasion:8,agility:10,energy:14,regen:2.5,type:'physical'},
  frontierArcher:{name:'Xạ Binh Biên giới',icon:'➶',role:'Tầm xa · Xuyên giáp',kind:'frontierArcher',minLevel:19,maxLevel:21,health:32,growth:7,strength:14,powerGrowth:2.5,range:4.5,move:6,armor:7,armorGrowth:.9,magicResist:10,resistGrowth:1.1,accuracy:28,evasion:14,agility:14,energy:13,regen:2.4,type:'physical'},
  leopard:{name:'Báo Đốm hoang',icon:'♞',role:'Thú săn mồi · Chảy máu',kind:'leopard',species:'leopard',minLevel:22,maxLevel:25,health:42,growth:8.5,strength:14,powerGrowth:2.65,range:1.5,move:8,armor:10,armorGrowth:1.1,magicResist:8,resistGrowth:.9,accuracy:26,evasion:19,agility:19,energy:12,regen:2.4,type:'physical'},
@@ -70,20 +71,20 @@ const taxorrGroups=[
  ['taxorr-fang-8','Đầm nước nhiễm bệnh',34,17,[member('crocodile',8),member('crocodile',8)]],
  ['taxorr-axes-9','Lâm tặc Taxorr',47,24,[member('lumberjack',9),member('darktree',9),member('bat',9)]],
  ['taxorr-grove-9','Lùm cây hắc ám',49,11,[member('darktree',9),member('crocodile',9)]],
- ['taxorr-heart-10','Trái tim đầm lầy',62,9,[member('darktree',10),member('lumberjack',10),member('crocodile',10)]],
+ ['taxorr-heart-10','Trái tim đầm lầy',62,9,[member('darktree',11),member('lumberjack',11),member('crocodile',11)]],
  ['taxorr-crocs-10','Bầy cá sấu bệnh',61,32,[member('crocodile',10),member('crocodile',10),member('bat',10)]]
 ].map(encounter);
 const bolspockGroups=[
- ['bolspock-birds-11','Tiếng cánh trên hậu tuyến',18,28,[member('bird',11)]],
- ['bolspock-soldiers-11','Toán lính tím tái',30,28,[member('poisonSoldier',11),member('poisonSoldier',11)]],
- ['bolspock-sorcerers-12','Lời nguyền trong tro',18,18,[member('darkSorcerer',12),member('poisonSoldier',12)]],
- ['bolspock-birds-13','Bầy chim dị dạng',39,27,[member('bird',13),member('bird',13),member('bird',13)]],
- ['bolspock-soldiers-13','Quân đoàn nhiễm độc',43,18,[member('poisonSoldier',13),member('poisonSoldier',13),member('bird',13)]],
- ['bolspock-sorcerers-14','Thuật trận hắc ám',31,15,[member('darkSorcerer',14)]],
- ['bolspock-birds-15','Cánh đen bên bãi cháy',14,8,[member('bird',15),member('bird',15)]],
- ['bolspock-soldiers-16','Đội tuần tra lạc lối',50,26,[member('poisonSoldier',16),member('poisonSoldier',16),member('darkSorcerer',16)]],
- ['bolspock-sorcerers-17','Ngọn lửa hắc thuật',51,9,[member('darkSorcerer',17),member('poisonSoldier',17),member('poisonSoldier',17)]],
- ['bolspock-front-17','Phòng tuyến thất thủ',58,18,[member('darkSorcerer',17),member('poisonSoldier',17),member('poisonSoldier',17)]]
+ ['bolspock-birds-11','Tiếng cánh trên hậu tuyến',18,28,[member('bird',12)]],
+ ['bolspock-soldiers-11','Toán lính tím tái',30,28,[member('poisonSoldier',12),member('poisonSoldier',12)]],
+ ['bolspock-sorcerers-12','Lời nguyền trong tro',18,18,[member('darkSorcerer',13),member('poisonSoldier',13)]],
+ ['bolspock-birds-13','Bầy chim dị dạng',39,27,[member('bird',14),member('bird',14),member('bird',14)]],
+ ['bolspock-soldiers-13','Quân đoàn nhiễm độc',43,18,[member('poisonSoldier',14),member('poisonSoldier',14),member('bird',14)]],
+ ['bolspock-sorcerers-14','Thuật trận hắc ám',31,15,[member('darkSorcerer',15)]],
+ ['bolspock-birds-15','Cánh đen bên bãi cháy',14,8,[member('bird',16),member('bird',16)]],
+ ['bolspock-soldiers-16','Đội tuần tra lạc lối',50,26,[member('poisonSoldier',17),member('poisonSoldier',17),member('darkSorcerer',17)]],
+ ['bolspock-sorcerers-17','Ngọn lửa hắc thuật',51,9,[member('darkSorcerer',18),member('poisonSoldier',18),member('poisonSoldier',18)]],
+ ['bolspock-front-17','Phòng tuyến thất thủ',58,18,[member('darkSorcerer',18),member('poisonSoldier',18),member('poisonSoldier',18)]]
 ].map(encounter);
 const bolspockSpawn={x:6,y:29.5},ivan={id:'ivan',name:'Phó chỉ huy Ivan',x:8,y:28.9,icon:'⚑',color:'#a6ac94',pose:'wounded',faction:'army'},ivanRock={x:8.5,y:27.9,r:.6,type:'rock'};
 const taxorrResources=[];for(const [type,count]of [['wood',8],['stone',18],['copper',1]])for(let i=0;i<count;i++)taxorrResources.push({id:`taxorr-${type}-${i}`,type,name:RESOURCES[type].name,icon:RESOURCES[type].icon,x:6+(i*11+(type==='stone'?5:type==='copper'?9:0))%61,y:6+(i*7)%29});
@@ -95,16 +96,18 @@ for(const y of [3,37]){wall(3,y,31,.65);wall(38,y,31,.65);}for(const x of [3,69]
 for(const x of [10,21,46,58])for(const y of [9,26])wall(x,y,5.5,5,'ruin');for(const [x,y]of [[10,18],[57,18],[25,5],[42,5]])wall(x,y,4.5,3.8,'ruin');
 const forest=[],rnd=seeded(94417),clearings=[{x:8,y:34},...PORTALS.irrowa,...groups,...resources];for(let i=0;i<220;i++){const x=1+rnd()*70,y=1+rnd()*38;if(clearings.some(p=>Math.hypot(p.x-x,p.y-y)<2.4)||Math.abs(y-(37-x*.4))<1.8)continue;forest.push({x,y,r:.45+rnd()*.35,type:'tree',variant:i%3});}
 const swamp=[],swampRnd=seeded(731903),swampClear=[{x:8,y:34},...PORTALS.taxorr,...taxorrGroups,...taxorrResources];for(let i=0;i<200;i++){const x=1+swampRnd()*70,y=1+swampRnd()*38;if(swampClear.some(p=>Math.hypot(p.x-x,p.y-y)<2.1)||Math.abs(y-(37-x*.4))<1.8)continue;swamp.push({x,y,r:.4+swampRnd()*.3,type:i%3===0?'deadTrunk':'deadTree',variant:i%3});}
-const ZONES={solgaard:{id:'solgaard',name:'Thành Solgaard',subtitle:'Thành cổ đổ nát',levelLabel:'Khu an toàn · Không có quái',spawn:{x:36,y:31},npcs,encounters:[],resources:[],obstacles:city,color:'#8e9275'},irrowa:{id:'irrowa',name:'Rừng Irrawa',subtitle:'Dưới những tán cây già',levelLabel:'Quái Lv.1 – 5',spawn:{x:8,y:34},npcs:[],encounters:groups,resources,obstacles:forest,color:'#64895c'},taxorr:{id:'taxorr',name:'Đầm lầy Taxorr',subtitle:'Rễ chết và dấu tích ô nhiễm',levelLabel:'Quái Lv.6 – 10',spawn:{x:8,y:34},npcs:[],encounters:taxorrGroups,resources:taxorrResources,obstacles:swamp,color:'#415c47'},bolspock:{id:'bolspock',name:'Hậu tuyến Bolspock',subtitle:'Tro tàn và chiến hỏa',levelLabel:'Quái Lv.11 – 17',width:65,height:35,spawn:bolspockSpawn,npcs:[ivan],encounters:bolspockGroups,resources:[],obstacles:[ivanRock],fires:[],color:'#484b46'}};
+const ZONES={solgaard:{id:'solgaard',name:'Thành Solgaard',subtitle:'Thành cổ đổ nát',levelLabel:'Khu an toàn · Không có quái',spawn:{x:36,y:31},npcs,encounters:[],resources:[],obstacles:city,color:'#8e9275'},irrowa:{id:'irrowa',name:'Rừng Irrawa',subtitle:'Dưới những tán cây già',spawn:{x:8,y:34},npcs:[],encounters:groups,resources,obstacles:forest,color:'#64895c'},taxorr:{id:'taxorr',name:'Đầm lầy Taxorr',subtitle:'Rễ chết và dấu tích ô nhiễm',spawn:{x:8,y:34},npcs:[],encounters:taxorrGroups,resources:taxorrResources,obstacles:swamp,color:'#415c47'},bolspock:{id:'bolspock',name:'Hậu tuyến Bolspock',subtitle:'Tro tàn và chiến hỏa',width:65,height:35,spawn:bolspockSpawn,npcs:[ivan],encounters:bolspockGroups,resources:[],obstacles:[ivanRock],fires:[],color:'#484b46'}};
 // The diagonal palisade divides a safe camp from the ruined frontier battlefield.
 const FRONTIER_GATE={x:42.2,y:26},frontierBoundary=y=>24+.7*y;
 const frontierCamp=[{x:8,y:33,w:5.8,h:3.6,type:'tent'},{x:18,y:40,w:6,h:3.8,type:'medicalTent'},{x:12,y:20,w:7.5,h:5.5,type:'guardhouse'},{x:26,y:40,w:5,h:3,type:'tent'},{x:4,y:25,w:5,h:3,type:'tent'}];
 const frontierWall=[];for(let y=.7;y<52;y+=.7)if(Math.abs(y-FRONTIER_GATE.y)>2.25)frontierWall.push({x:frontierBoundary(y),y,r:.53,type:'palisade'});
 const frontierProps=[{x:FRONTIER_GATE.x,y:FRONTIER_GATE.y,type:'gate',size:4.5},{x:7,y:31,type:'grain',size:2},{x:22,y:46,type:'barrels',size:1.8}];
-const frontierGroups=[['thieves-18','Dao găm nơi biên giới','frontierThief',18],['thieves-20','Toán đạo tặc phục kích','frontierThief',20],['thieves-22','Bóng tối sau chiến lũy','frontierThief',22],['infantry-20','Đội bộ binh lạc lối','frontierInfantry',20],['infantry-22','Lưỡi kiếm nơi tiền đồn','frontierInfantry',22],['infantry-24','Bộ binh giữa tro tàn','frontierInfantry',24],['archers-19','Mũi tên nơi biên ải','frontierArcher',19],['archers-21','Xạ binh trên đường tiếp tế','frontierArcher',21],['leopards-22','Bầy báo săn hoang','leopard',22],['leopards-25','Nan vuốt miền biên giới','leopard',25]];
-ZONES.frontier={id:'frontier',name:'Tiền đồn Biên giới',subtitle:'Qua chiến lũy là chiến trường hoang tàn',levelLabel:'Quái Lv.18 – 25',width:96,height:52,spawn:{x:10,y:45},npcs:[],encounters:[],resources:[],obstacles:[...frontierCamp,...frontierWall],props:frontierProps,fires:[],gate:FRONTIER_GATE,road:[{x:10,y:45},{x:27,y:35},FRONTIER_GATE,{x:72,y:17},{x:94,y:12}],color:'#6f6653'};
+const frontierGroups=[['thieves-18','Dao găm nơi biên giới','frontierThief',19],['thieves-20','Toán đạo tặc phục kích','frontierThief',20],['thieves-22','Bóng tối sau chiến lũy','frontierThief',22],['infantry-20','Đội bộ binh lạc lối','frontierInfantry',20],['infantry-22','Lưỡi kiếm nơi tiền đồn','frontierInfantry',22],['infantry-24','Bộ binh giữa tro tàn','frontierInfantry',24],['archers-19','Mũi tên nơi biên ải','frontierArcher',19],['archers-21','Xạ binh trên đường tiếp tế','frontierArcher',21],['leopards-22','Bầy báo săn hoang','leopard',22],['leopards-25','Nan vuốt miền biên giới','leopard',25]];
+ZONES.frontier={id:'frontier',name:'Tiền đồn Biên giới',subtitle:'Qua chiến lũy là chiến trường hoang tàn',width:96,height:52,spawn:{x:10,y:45},npcs:[],encounters:[],resources:[],obstacles:[...frontierCamp,...frontierWall],props:frontierProps,fires:[],gate:FRONTIER_GATE,road:[{x:10,y:45},{x:27,y:35},FRONTIER_GATE,{x:72,y:17},{x:94,y:12}],color:'#6f6653'};
+// Shared access thresholds and displayed monster bands. Encounter IDs remain stable for saves.
+for(const [id,[minLevel,maxLevel]]of Object.entries(ZONE_LEVELS))Object.assign(ZONES[id],{minLevel,maxLevel,levelLabel:`Quái Lv.${minLevel} – ${maxLevel}`});
 for(const [id,portals]of Object.entries(PORTALS))ZONES[id].portals=portals;
-function zoneAccess(profile,id){if(!ZONES[id])return {allowed:false,reason:'Địa điểm không tồn tại.'};if(id==='frontier')return {allowed:root.RemnantRules.clampLevel(profile?.level)>=18,reason:root.RemnantRules.clampLevel(profile?.level)>=18?'':'Cần đạt cấp 18.'};if(id==='bolspock')return {allowed:root.RemnantRules.clampLevel(profile?.level)>=11,reason:root.RemnantRules.clampLevel(profile?.level)>=11?'':'Cần đạt cấp 11.'};if(id!=='taxorr')return {allowed:true,reason:''};const missing=[];if(root.RemnantRules.clampLevel(profile?.level)<6)missing.push('đạt cấp 6');if(!profile||!root.RemnantQuests?.chainComplete(profile,'soldierDuty'))missing.push('hoàn thành chính tuyến 1');return {allowed:missing.length===0,reason:missing.length?'Cần '+missing.join(' và ')+'.':''};}
+function zoneAccess(profile,id){const zone=ZONES[id];if(!zone)return {allowed:false,reason:'Địa điểm không tồn tại.'};const required=zone.minLevel||1,allowed=root.RemnantRules.clampLevel(profile?.level)>=required;return {allowed,reason:allowed?'':`Cần đạt cấp ${required}.`};}
 const dimensions=zone=>({width:zone.width||WIDTH,height:zone.height||HEIGHT});
 const collisionCache=new WeakMap();
 function nearbyObstacles(zone,p){let cells=collisionCache.get(zone);if(!cells){cells=new Map();for(const o of zone.obstacles){const left=o.r?o.x-o.r-.28:o.x-.28,top=o.r?o.y-o.r-.28:o.y-.28,right=o.r?o.x+o.r+.28:o.x+o.w+.28,bottom=o.r?o.y+o.r+.28:o.y+o.h+.28;for(let y=Math.floor(top/2);y<=Math.floor(bottom/2);y++)for(let x=Math.floor(left/2);x<=Math.floor(right/2);x++){const key=x+','+y;if(!cells.has(key))cells.set(key,[]);cells.get(key).push(o);}}collisionCache.set(zone,cells);}return cells.get(Math.floor(p.x/2)+','+Math.floor(p.y/2))||[];}
@@ -159,5 +162,5 @@ function normalize(value={}){const state={version:2,zoneId:ZONES[value.zoneId]?v
 function collect(state,id,random=Math.random){const item=getZone(state).resources.find(r=>r.id===id);if(!item||state.collected.includes(id))return null;const amount=1+Math.floor(Math.max(0,Math.min(.999999,random()))*3);state.collected.push(id);state.materials[item.type]=Math.min(1e9,state.materials[item.type]+amount);return {type:item.type,amount,name:item.name};}
 Object.assign(ZONES.bolspock,generateBolspock(0));
 Object.assign(ZONES.frontier,generateFrontier(0));
-root.RemnantWorld={WIDTH,HEIGHT,STEP,ENCOUNTER_COUNTS,RESOURCE_COUNTS,FRONTIER_GATE,frontierBoundary,REGIONS,PORTALS,portalArrival,RESOURCES,MATERIALS,MATERIAL_FAMILIES,FOES,ZONES,MINIBOSS,TAXORR_MINIBOSS,MINIBOSSES,BOLSPOCK_MINIBOSS,FRONTIER_MINIBOSS,dimensions,zoneAccess,enemyStats,enemyXP,walkable,lineClear,pathTo,approach,normalize,collect,getZone,generateZone,regenerate};
+root.RemnantWorld={WIDTH,HEIGHT,STEP,ZONE_LEVELS,ENCOUNTER_COUNTS,RESOURCE_COUNTS,FRONTIER_GATE,frontierBoundary,REGIONS,PORTALS,portalArrival,RESOURCES,MATERIALS,MATERIAL_FAMILIES,FOES,ZONES,MINIBOSS,TAXORR_MINIBOSS,MINIBOSSES,BOLSPOCK_MINIBOSS,FRONTIER_MINIBOSS,dimensions,zoneAccess,enemyStats,enemyXP,walkable,lineClear,pathTo,approach,normalize,collect,getZone,generateZone,regenerate};
 })(globalThis);

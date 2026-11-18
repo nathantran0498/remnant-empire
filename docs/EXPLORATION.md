@@ -1,5 +1,8 @@
 # Thế giới khám phá · v0.19.0
 
+Hiện hành v0.41.1: khu vực chỉ yêu cầu cấp tối thiểu, không khóa theo nhiệm vụ. Dải quái Irrawa1–5, Taxorr6–11, Bolspock12–18, Tiền đồn19–25; cổng mở tương ứng ở cấp1/6/12/19. Dữ liệu chung ở `RemnantWorld.ZONE_LEVELS`; ID bãi quái giữ nguyên để tiếp tục save cũ.
+
+
 Luồng người chơi mới: Tạo → opening5 đoạn → Solgaard52.0/20.3 → NPC/THÁM HIỂM. Tiếp tục save cũ → Nhân vật → THÁM HIỂM → chọn vùng SOLGAARD rồi địa điểm trong modal giữa màn hình → đi tự do → NPC/tài nguyên/nhóm địch → xem trước → đấu trường riêng → thưởng XP và trở về bản đồ.
 
 ## Bản đồ
