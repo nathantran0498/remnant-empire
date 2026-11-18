@@ -12,7 +12,7 @@ Mở tại Thợ rèn Arch sau khi trả chặng cuối “Chuẩn bị chiến 
 
 Gỗ/Đá có sẵn được tính; chỉ trừ đúng20 mỗi loại khi trả thành công. Bán bớt khiến số lượng thiếu sẽ mất trạng thái sẵn sàng trả. Còn thừa nguyên liệu được giữ lại, Đồng không bị trừ. Gỗ/Đá ở hai map cùng loại và cộng chung trong túi.
 
-Rìu chỉ rơi từ Lâm tặc tại Taxorr với xác suất35%; Thịt Cá Sấu từ Cá sấu nhiễm bệnh hoặc Krokk tại Taxorr với xác suất50%. Mỗi quái hợp lệ bị hạ roll một lần, chỉ sau khi nhận chặng tương ứng và tối đa số lượng yêu cầu. Tỷ lệ không hiện trên giao diện. Vật phẩm nằm trong nhóm Nhiệm vụ, dùng bubble vật phẩm, không bán được và được thu hồi khi trả chặng; giữ khi rời trận/map hoặc tải lại.
+Rìu chỉ rơi từ Lâm tặc tại Taxorr với xác suất65%; Thịt Cá Sấu từ Cá sấu nhiễm bệnh hoặc Krokk tại Taxorr với xác suất65%. Mỗi quái hợp lệ bị hạ roll một lần, chỉ sau khi nhận chặng tương ứng và tối đa số lượng yêu cầu. Tỷ lệ không hiện trên giao diện. Vật phẩm nằm trong nhóm Nhiệm vụ, dùng bubble vật phẩm, không bán được và được thu hồi khi trả chặng; giữ khi rời trận/map hoặc tải lại.
 
 Tổng thưởng tuyến2:1050XP,600Relz,3 Tiểu linh lộ, Áo giáp và Mũ Uncommon Lv5. Mũ chọn đúng class tương tự áo giáp. Không tự mặc. Trả chặng5 kết thúc tuyến, không tạo chặng mới hay trao thưởng lặp.
 

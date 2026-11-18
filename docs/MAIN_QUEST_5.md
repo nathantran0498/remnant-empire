@@ -18,7 +18,7 @@ Tổng thưởng nhiệm vụ **3,050 XP và2,215 Relz**, không gồm XP/Relz/t
 ## Tiến độ và vật phẩm
 
 - Mục tiêu diệt quái chỉ tính sau khi nhận đúng chặng, đúng loại và đúng Bolspock. Chặng2,5 và hai bộ đếm của chặng8 độc lập, không dùng lại số giết ở chặng trước. Hai mục tiêu cuối đều phải đạt5; số vượt chỉ tiêu không tăng bộ đếm quá5.
-- Máu Nhiễm Độc có xác suất ẩn40% mỗi Binh Sĩ Nhiễm Độc bị hạ, chỉ khi chặng3 đang hoạt động và chưa đủ3 mẫu. Ngưỡng roll là `<0.4`. Không hiển thị tỷ lệ trong hội thoại, nhật ký, mục tiêu gắn cờ hoặc bubble vật phẩm.
+- Máu Nhiễm Độc có xác suất ẩn65% mỗi Binh Sĩ Nhiễm Độc bị hạ, chỉ khi chặng3 đang hoạt động và chưa đủ3 mẫu. Ngưỡng roll là `<0.65`. Không hiển thị tỷ lệ trong hội thoại, nhật ký, mục tiêu gắn cờ hoặc bubble vật phẩm.
 - Thịt Chim Biến Dị được Ivan đưa khi người chơi nhận chặng6, đúng1 mẫu; không phải vật phẩm rơi khi săn chim ở chặng5. Lưu qua tải lại và qua các vùng, biến mất sau khi trả cho Ulricht.
 - Cả hai là vật phẩm nhiệm vụ có ID và hình riêng, xuất hiện ở nhóm Nhiệm vụ/Tất cả trong Túi đồ. Không bán, hợp thành, ăn, gắn ô thuốc hoặc dùng trong combat. Mẫu máu cũng biến mất khỏi túi khi trả đúng chặng.
 - Nhiệm vụ dùng dấu !/? vàng/xám và minimap, các dialog và bubble của game, các ô thưởng XP/Relz có hover chi tiết. Có thể gắn cờ chặng đang nhận để theo dõi tiến độ trên map.

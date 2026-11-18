@@ -10,7 +10,7 @@ Mở tại Tướng Quân Cedric ở Thành Solgaard khi đã trả chặng cu�
 | Nấm bào tử kì dị | Ulricht → Ulricht | Thu 3 Nấm Bào Tử Kì Dị từ Cây Hắc Ám tại Taxorr | 385 XP, 190 Relz |
 | Mang thuốc về cho Mickey | Ulricht → Mickey | Nhận và chuyển Thuốc giảm đau | 100 XP, 75 Relz, 3 Tiểu Hoàn Đan |
 
-Nấm có xác suất 20% mỗi Cây Hắc Ám bị hạ tại Taxorr, chỉ khi đã nhận đúng chặng và chưa đủ 3. Xác suất không hiển thị trong game. Thuốc được cấp khi nhận chặng cuối, hiện trong Túi đồ/Nhiệm vụ và bị thu hồi khi trả cho Mickey. Nấm và Thuốc không bán, không gắn vào ô vật phẩm hoặc sử dụng trong combat. Tất cả vật phẩm nhiệm vụ biến mất sau khi trả đúng chặng; phần thưởng chỉ nhận một lần.
+Nấm có xác suất 65% mỗi Cây Hắc Ám bị hạ tại Taxorr, chỉ khi đã nhận đúng chặng và chưa đủ 3. Xác suất không hiển thị trong game. Thuốc được cấp khi nhận chặng cuối, hiện trong Túi đồ/Nhiệm vụ và bị thu hồi khi trả cho Mickey. Nấm và Thuốc không bán, không gắn vào ô vật phẩm hoặc sử dụng trong combat. Tất cả vật phẩm nhiệm vụ biến mất sau khi trả đúng chặng; phần thưởng chỉ nhận một lần.
 
 Mickey chỉ tham chiến khi chặng săn Vargan đang active và trận đấu thực sự ở Irrowa có Vargan. Không xuất hiện trước khi nhận, ở bãi thường, miniboss khác hoặc khi chặng đã ready/completed. Hạ Vargan bởi người chơi hoặc Mickey đều tính; hạ hộ vệ không tính. Sau khi Vargan bị hạ, Mickey ở lại hết trận hiện tại nhưng không tham gia trận tiếp theo, kể cả chưa trả nhiệm vụ. Nếu rời/thua trước khi hạ Vargan, Mickey vẫn tham gia lần thử sau.
 

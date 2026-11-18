@@ -19,7 +19,7 @@ Tổng thưởng nhiệm vụ: **2.850 XP và1.860 Relz**, chưa tính chiến l
 
 ## Tiến trình và vật phẩm
 
-- Ba chặng thu thập3/5/6 có xác suất40% mỗi đối thủ hợp lệ bị hạ. Chỉ tính đúng loại quái, đúng vùng và sau khi đã nhận chặng đó; chặn số lượng ở5. Không hiển thị tỷ lệ này trong hội thoại, nhật ký hoặc bubble vật phẩm.
+- Ba chặng thu thập3/5/6 có xác suất65% mỗi đối thủ hợp lệ bị hạ. Chỉ tính đúng loại quái, đúng vùng và sau khi đã nhận chặng đó; chặn số lượng ở5. Không hiển thị tỷ lệ này trong hội thoại, nhật ký hoặc bubble vật phẩm.
 - Mật báo và Nấm của chuỗi4 có ID nhiệm vụ riêng; vật phẩm đã thu/trả ở chuỗi1/3 không hoàn thành mục tiêu mới.
 - Thuốc Giảm Đau Cực Đại xuất hiện khi nhận chặng7, lưu trong nhóm Nhiệm vụ của Túi đồ và biến mất sau khi giao Ivan. Mật báo/Nấm/Mật cũng biến mất sau khi trả đúng chặng. Không bán, gắn vào ô thuốc hoặc dùng các vật phẩm nhiệm vụ trong trận.
 - Chặng8 theo dõi độc lập5 Cá sấu nhiễm bệnh và5 Dơi quỷ dị tại Taxorr; không tính Krokk hoặc Dơi ở Bolspock. Phải nhận chặng trước khi giết, không dùng số giết cũ. Mục tiêu trong giao diện ghi đúng Đầm lầy Taxorr.

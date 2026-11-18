@@ -21,7 +21,7 @@ Chỉ số không ghi trong tài liệu dùng chuẩn vai trò đỡ đòn: Nhan
 
 | Cấp | Tên | Tài nguyên | Năng lượng | Hồi | Tầm |
 |---|---|---|---:|---:|---|
-|1|Đại Phủ Trảm · luôn có|Action|0|0|4.5m theo file|
+|1|Đại Phủ Trảm · luôn có|Action|0|0|1.5m · Cận chiến|
 |1|Vũ Điệu Chiến Binh|Action|3|2|AoE quanh bản thân R2.4m|
 |5|Hộ Pháp Kim Cang|Bonus|3|4|Bản thân|
 |10|Thần Linh Ban Phước|Bonus|4|5|Bản thân/đồng minh3m|
