@@ -10,8 +10,8 @@ const R=root.RemnantRules,E=root.RemnantEffects;
     {id:'Mythic',color:'#ff7575',multiplier:1.45,minFlat:3,minRate:0.3,basicLines:4,specialLines:1,lines:5}
   ];
   const SLOTS=[['weapon','Vũ khí','⚔'],['helmet','Mũ','♜'],['armor','Áo giáp','◈'],['gloves','Găng tay','✋'],['boots','Giày','♟'],['ring','Nhẫn','◉'],['necklace','Dây chuyền','◇']].map(([id,name,icon])=>({id,name,icon}));
-  const RATE_KEYS=new Set(['critChance','critDamage','damageReduction','omniVamp']);
-  const labels=Object.fromEntries([...[...R.STAT_SCHEMA,...R.EXTRA_STATS].map(([key,name])=>[key,name]),['omniVamp','Hút máu toàn phần']]);
+  const RATE_KEYS=new Set(['critChance','critDamage','damageReduction','omniVamp','magicPenetration']);
+  const labels=Object.fromEntries([...[...R.STAT_SCHEMA,...R.EXTRA_STATS].map(([key,name])=>[key,name]),['omniVamp','Hút máu toàn phần'],['magicPenetration','Xuyên Kháng phép']]);
   const AFFIX_POOL=[...['strength','innerPower','armor','magicResist','accuracy','evasion','health','energy','internalEnergy'].map(stat=>({stat,kind:'percent',low:[5,15],high:[10,20]})),
     {stat:'agility',kind:'percent',low:[10,20],high:[10,20]},
     {stat:'critChance',kind:'points',low:[5,15],high:[10,20]},

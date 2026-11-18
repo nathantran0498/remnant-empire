@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.36.2**.
+Game RPG chiến thuật theo lượt · **v0.37.0**.
 
 ## Vào game
 
@@ -13,7 +13,7 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 ## Tính năng chính
 
 - Đổi class trong cây kỹ năng: lần đầu miễn phí, sau đó 10,000 Relz; tự tháo trang bị và hoàn toàn bộ điểm.
-- Đồng Hành Samaira Raven: chọn vào đội, học/cài kỹ năng và điều khiển riêng trong combat; Quỷ Cẩu tự chiến đấu.
+- Đồng Hành Samaira Raven và Sativa Somniferum: chọn vào đội, học/cài kỹ năng và điều khiển riêng trong combat; Quỷ Cẩu tự chiến đấu.
 - Sáu class: Fighter, Paladin, Rogue, Ranger, Warlock, Wizard; phát triển tới Lv30 với cây kỹ năng riêng.
 - Chiến đấu theo lượt, di chuyển theo mét, kỹ năng đơn mục tiêu/AoE, Action và Bonus Action.
 - Thám hiểm Solgaard, rừng Irrowa, đầm lầy Taxorr, hậu tuyến Bolspock và Tiền đồn Biên giới; gặp NPC, thu thập tài nguyên, chiến đấu và săn miniboss.
@@ -26,7 +26,8 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 
 | Phiên bản | Cập nhật tổng thể |
 |---|---|
-| **0.36.2** | Cập nhật chỉ số gốc/tăng trưởng Samaira theo bảng mới, áp dụng cho save hiện tại; Tốc độ6.5m và phụ đề THUYỀN TRƯỞNG LINH HỒN. |
+| **0.37.0** | Thêm Sativa Somniferum: chỉ số riêng, sáu kỹ năng, độc/nguyền rủa/liên kết linh hồn; portrait, hoạt ảnh chiến đấu và icon đầy đủ. Giữ tiến trình Samaira và một vị trí đồng hành. |
+| 0.36.2 | Cập nhật chỉ số gốc/tăng trưởng Samaira theo bảng mới, áp dụng cho save hiện tại; Tốc độ6.5m và phụ đề THUYỀN TRƯỞNG LINH HỒN. |
 | 0.36.1 | Trau chuốt trang Đồng Hành: hồ sơ gọn, thanh kỹ năng mang theo, khung xem kỹ năng bên cạnh, thao tác gắn ô trực tiếp và tab trên màn hình nhỏ; nâng cấp nút điều hướng với icon nét đồng bộ. |
 | 0.36.0 | Thêm giao diện Đồng Hành và Samaira Raven: chỉ số/XP/cây kỹ năng riêng, chọn một đồng hành, điều khiển trong trận, triệu hồi Quỷ Cẩu; portrait, hình chiến đấu và icon kỹ năng mới. |
 | 0.35.0 | Ba nhiệm vụ tuần hoàn tại Von Schwarzer, Mickey và Ivan, mở sau chính tuyến2/3/4; tiêu diệt5 quái bất kỳ đúng khu vực, cập nhật thưởng, giữ tiến độ save cũ và bổ sung thoại mặc định cho Rémy, Ulricht, Mickey. |

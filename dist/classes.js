@@ -25,13 +25,14 @@ function basicAttack(id){const cls=CLASSES[id];return {id:'attack',name:id==='Wi
 function statsFor(id,level=1){if(!CLASSES[id])throw Error('Class không hợp lệ');level=clampLevel(level);const c=CLASSES[id],s={};for(const [k,v] of Object.entries(c.base))s[k]=round2(v+(c.growth[k]||0)*(level-1));s.health=Math.floor(s.health);s.energy=Math.floor(s.energy);return aliases({...s,level,range:c.range,classId:id});}
 function effectiveStat(actor,key){let value=actor.baseStats?.[key]??actor[key]??({health:actor.maxhp,magicResist:actor.resist}[key])??0;const b=actor.buffs||{},s=actor.statuses||{};
  if(['armor','magicResist'].includes(key))value*=1+(b.armorWard?.power||0)+(b.endurance?.power||0)*(b.endurance?.stacks||0);
- if(key==='speed'){value=(value+(b.nextMove?.amount||0)+(b.flourish?.amount||0))*(1-(s.slow?.power||0))+(actor.turnMoveBonus||0);if(s.root||s.stun||s.freeze)value=0;}
+ if(key==='speed'){value=(value+(b.nextMove?.amount||0)+(b.flourish?.amount||0))*(1-(s.slow?.power||0))+(actor.turnMoveBonus||0);if(s.root||s.entangle||s.stun||s.freeze)value=0;}
+ if(key==='internalEnergy')value*=1-(s.parasite?.power||0);
  if(key==='innerPower')value*=1+(b.arcaneMastery?.power||0);
  if(key==='evasion')value=(value+(b.evasionBuff?.amount||0)+(b.mirage?.amount||0)*(b.mirage?.stacks||0))*(1-(s.offBalance?.power||0));
  if(key==='accuracy'){value=(value+(b.precision?.accuracy||0)+(b.flourish?.accuracy||0)+(b.mirage?.amount||0)*(b.mirage?.stacks||0))*(1-(s.blind?.power||0));if(s.accuracyDown)value=Math.max(5,value-s.accuracyDown.amount);}
  if(key==='critChance')value+=b.precision?.critBonus||0;if(key==='critDamage')value+=(b.enchant?.critBonus||0)+(b.precision?.critDamage||0);if(key==='damageReduction')value+=b.damageWard?.amount||0;
  if(key==='armor')value*=1-(s.armorBreak?.power||0);if(key==='magicResist')value*=1-(s.resistBreak?.power||0);
- return ['damageReduction','omniVamp','critChance','armor','magicResist','accuracy','evasion','speed'].includes(key)?Math.max(0,Math.min(key==='damageReduction'?95:key==='critChance'?100:Infinity,value)):Math.max(1,value);
+ return ['damageReduction','omniVamp','internalEnergy','magicPenetration','critChance','armor','magicResist','accuracy','evasion','speed'].includes(key)?Math.max(0,Math.min(key==='damageReduction'?95:key==='critChance'?100:Infinity,value)):Math.max(1,value);
 }
 function coefficient(f,s){if(!f)return 0;if(typeof f==='number')return f;return Math.max(0,(f.base||0)+(f.strength||0)*effectiveStat(s,'strength')+(f.innerPower||0)*effectiveStat(s,'innerPower')+(f.health||0)*(s.maxhp||s.health||s.hp||1));}
 function damageTypeOf(skill){return skill.damageType||Object.keys(DAMAGE_TYPES).find(type=>!!skill[type])||null;}
@@ -43,7 +44,7 @@ function projectedDamageRange(skill,source,target){const range=damageRange(skill
 function rawDamage(skill,s,target){const r=damageRange(skill,s,target);return Object.fromEntries(Object.keys(DAMAGE_TYPES).map(k=>[k,(r.min[k]+r.max[k])/2]));}
 function mitigate(parts,source,target,ignoreArmor=0){
  const strength=effectiveStat(source,'strength'),power=effectiveStat(source,'innerPower');
- const armor=effectiveStat(target,'armor')*(1-Math.max(0,Math.min(1,ignoreArmor))),mr=effectiveStat(target,'magicResist');
+ const armor=effectiveStat(target,'armor')*(1-Math.max(0,Math.min(1,ignoreArmor))),mr=effectiveStat(target,'magicResist')*(1-Math.max(0,Math.min(1,effectiveStat(source,'magicPenetration')/100)));
  const dr=1-effectiveStat(target,'damageReduction')/100,weak=1+(target.statuses?.weakness?.power||0);
  return ((parts.physical||0)*strength/(strength+armor)+(parts.magic||0)*power/(power+mr)+(parts.true||0))*dr*weak;
 }
@@ -55,7 +56,7 @@ function statusSucceeds(status,random=Math.random){if(!status)return false;const
 function effectRequiresHit(effect){return effect?.requiresHit===true;}
 function createCooldown(turn,turns){const duration=Math.max(0,Math.floor(turns||0));return {duration,readyTurn:turn+duration+(duration?1:0)};}
 function cooldownRemaining(c,turn){return c?Math.max(0,Math.min(c.duration,c.readyTurn-turn)):0;}
-function createTimedEffect(source,definition){return {...E.resolve(definition),sourceId:source.id,sourceName:source.name,sourceOffense:{strength:effectiveStat(source,'strength'),innerPower:effectiveStat(source,'innerPower')},createdSourceTurn:source.turnCount||0,lastSourceEndTurn:source.turnCount||0,lastSourceTick:source.turnCount||0};}
+function createTimedEffect(source,definition){return {...E.resolve(definition),sourceId:source.id,sourceName:source.name,sourceOffense:{strength:effectiveStat(source,'strength'),innerPower:effectiveStat(source,'innerPower'),magicPenetration:effectiveStat(source,'magicPenetration')},createdSourceTurn:source.turnCount||0,lastSourceEndTurn:source.turnCount||0,lastSourceTick:source.turnCount||0};}
 function beginSourceTurn(source,actors,{tick=()=>{}}={}){source.turnCount=(source.turnCount||0)+1;for(const target of actors)for(const [key,e] of Object.entries(target.buffs||{}))if(e.sourceId===source.id&&e.tickOn==='sourceStart'&&e.lastSourceTick<source.turnCount&&target.hp>0){e.lastSourceTick=source.turnCount;tick(target,key,e,'buffs');}return source.turnCount;}
 function endSourceTurn(source,actors,{expire=()=>{}}={}){for(const target of actors)for(const group of ['statuses','buffs'])for(const [key,e] of Object.entries(target[group]||{})){if(e.permanent||e.sourceId!==source.id||e.createdSourceTurn>=source.turnCount||e.lastSourceEndTurn>=source.turnCount)continue;e.lastSourceEndTurn=source.turnCount;e.turns--;if(e.turns<=0){delete target[group][key];expire(target,key,e,group);}}}
 function turnOrder(actors){const score=actor=>actor.initiative?.total??effectiveStat(actor,'agility'),agility=actor=>actor.initiative?.agility??effectiveStat(actor,'agility');return actors.map((actor,index)=>({actor,index})).sort((a,b)=>score(b.actor)-score(a.actor)||agility(b.actor)-agility(a.actor)||a.index-b.index).map(x=>x.actor);}
@@ -65,7 +66,7 @@ function healingRange(skill,stats){const h=skill.healing;if(h)return {min:Math.m
 function targetAllowed(skill,source,target,distance){return skill.kind==='buff'?source.team===target.team&&(source.id===target.id?!!skill.canSelf:distance<=skill.range):skill.kind==='self'?source.id===target.id:source.team!==target.team&&distance<=skill.range;}
 function isArea(skill){return !!(skill.radius||skill.shape);}
 function affected(skill,source,point,actors){if(skill.shape){const dx=point.x-source.x,dy=point.y-source.y,n=Math.hypot(dx,dy);if(n<1e-6)return [];const ux=dx/n,uy=dy/n;return actors.filter(t=>{const x=t.x-source.x,y=t.y-source.y,projection=x*ux+y*uy;if(skill.shape==='line')return projection>=0&&projection<=skill.range&&Math.abs(x*uy-y*ux)<=skill.width/2;const d=Math.hypot(x,y);return d<=(skill.length||skill.range)&&projection/Math.max(d,.001)>=Math.cos(skill.angle/2)-1e-9;});}return actors.filter(t=>Math.hypot(t.x-point.x,t.y-point.y)<=skill.radius);}
-function effectPrepared(spec,stats){const e=E.resolve(spec);if(e.type==='divineDot')e.dotAmount=.1*effectiveStat(stats,'strength')+.1*effectiveStat(stats,'innerPower');if(e.type==='iceArmor')e.reflectAmount=e.scale*effectiveStat(stats,'innerPower');return e;}
+function effectPrepared(spec,stats){const e=E.resolve(spec);if(e.type==='divineDot')e.dotAmount=.1*effectiveStat(stats,'strength')+.1*effectiveStat(stats,'innerPower');if(e.type==='sativaCurse')e.retaliationAmount=e.retaliationPower*effectiveStat(stats,'innerPower');if(e.type==='iceArmor')e.reflectAmount=e.scale*effectiveStat(stats,'innerPower');return e;}
 function definitionLink(e){return `<span class="effect-reference" tabindex="0" role="button" data-definition-title="${escapeHTML(e.name)}" data-definition="${escapeHTML(E.describe(e))}">${escapeHTML(e.name)}</span>`;}
 function effectReference(spec,stats){const e=effectPrepared(spec,stats);let values=escapeHTML(E.details(e));if(e.type==='enchant')values=values.replace('Suy Yếu',definitionLink(effectPrepared({type:'weakness',power:.15},stats)));return e.type==='enchant'?`${definitionLink(e)} trong ${e.turns} lượt${values?` — ${values}`:''}`:`${definitionLink(e)}${values?` — ${values}`:''}${e.turns?` trong ${e.turns} lượt`:''}`;}
 

@@ -63,3 +63,13 @@ Hiệu ứng của nhân vật chính nằm cuối bảng điều khiển bên p
 - Lửa Hồn: sát thương Phép ở đầu lượt nạn nhân, theo Máu tối đa và cấp nạn nhân; chịu Kháng phép/Giảm thương.
 
 Mô tả hover giữ tác dụng chung; con số và thời lượng nằm ngoài phần định nghĩa. Samaira dùng40% giảm hồi/Khiên, +1.5m di chuyển và7–15 Chính xác, Lửa Hồn4% Máu tối đa + cấp nạn nhân trong2 lượt. Chảy Máu của Quỷ Cẩu dùng3% Máu tối đa sát thương Chuẩn trong2 lượt.
+
+
+## Hiệu ứng Sativa (v0.37.0)
+
+- Trói Chân (`entangle`): không thể di chuyển, không khóa Action/Bonus; tương đương hạn chế di chuyển của Bất Động.
+- Nguyền Rủa (`sativaCurse`): đáp trả sát thương Phép khi nạn nhân đánh trúng người đặt; thông số từng bậc nằm cạnh tên hiệu ứng. Không phản chuỗi.
+- Trói Hồn (`soulBind`): sát thương gây mất Máu cho nạn nhân hồi Máu cho nguồn liên kết còn sống, tuân thủ cơ chế hồi phục chung.
+- Nấm Ký Sinh (`parasite`): giảm Nội năng thực và tăng giá kỹ năng chủ động; đòn thường/vật phẩm không tăng giá.
+
+Cùng quy tắc thời lượng cuối lượt nguồn; bubble tên hiệu ứng chỉ giải thích tác dụng chung, số liệu và số lượt hiện bên cạnh/trong khung chi tiết.

@@ -52,3 +52,43 @@ Danh sách có tóm tắt người đang trong đội, trạng thái trên portr
 ## Cập nhật thăng tiến v0.36.2
 
 Bảng trên thay bộ chỉ số cũ theo ảnh SAMAIRA RAVEN mới. Phụ đề hiển thị THUYỀN TRƯỞNG LINH HỒN. Chỉ số tính lại từ cấp và bậc kỹ năng đã lưu khi tải game, không lưu bản chụp chỉ số gốc; giữ nguyên XP, cấp, kỹ năng và đội hình. Đòn đánh, kỹ năng, hồi Năng lượng và chỉ số Quỷ Cẩu tiếp tục tính từ các chỉ số mới. Tốc độ6.5m áp dụng ngay cho ngân sách di chuyển; Hào Hoa cộng thêm1.5m thành8m.
+
+
+## Sativa Somniferum — v0.37.0
+
+DƯỢC SƯ KỲ BÍ mở sẵn ở Lv1 với một điểm kỹ năng, chưa tự vào đội. Save cũ thêm Sativa, giữ nguyên Samaira, đội hình và tiến trình người chơi. Hai người có cấp/XP, bậc và bốn ô kỹ năng riêng; chỉ một đồng hành được vào đội. XP chiến thắng trao nguyên lượng cho người được mang theo, không nhận XP nhiệm vụ. Các quy tắc năm bậc, học theo cấp, điều khiển riêng, lượt D20, cooldown và thời lượng theo cuối lượt nguồn áp dụng như Samaira.
+
+| Chỉ số | Lv1 | Mỗi cấp |
+|---|---:|---:|
+| Sức mạnh |1|0|
+| Nội lực |10|1.65|
+| Giáp |7|1.1|
+| Kháng phép |8|1.3|
+| Máu |65|9|
+| Năng lượng |6|0.35|
+| Nội năng |1.1|0.2|
+| Chính xác |16|0.6|
+| Né tránh |10|0.45|
+| Tốc độ |6m|0|
+
+Chỉ số còn thiếu theo cùng mặc định Samaira. Xuyên Kháng phép khởi đầu0%, chỉ tăng qua Bí Thuật Hắc Ám. Không có trang bị riêng hoặc nội tại miễn phí.
+
+| Cấp | Kỹ năng | Tài nguyên | Tầm / hồi | Bậc1 → Bậc5 |
+|---|---|---|---|---|
+|1|Ma Pháp Kỳ Bí|Action,0 NL|4.5m,0|80–105% Nội lực sát thương Phép; luôn có, không nâng bậc.|
+|1|Độc Chú|Action,2 NL|4.5m,2 lượt|Cơ bản3–7/5–9/7–11/9–13/11–15 +100% Nội lực;25/27.5/30/32.5/35% Trúng Độc2 lượt,4% Máu tối đa sát thương Phép đầu lượt nạn nhân, tối thiểu1 sau giảm trừ. Không ghi điều kiện đánh trúng nên hiệu ứng roll độc lập với ACC.|
+|5|Nguyền Rủa|Bonus,3 NL|4.5m,4 lượt|100% Nguyền Rủa2 lượt; khi kẻ bị nguyền đánh trúng Sativa, chịu sát thương Phép bằng25% Máu thực vừa gây mất +5/5.5/6/6.5/7% Máu tối đa của chính kẻ bị nguyền +30/32.5/35/37.5/40% Nội lực Sativa.|
+|10|Dây Leo Căm Hận|Action,4 NL|Đất4m/R2.2m,4 lượt|Cơ bản8–14/11–17/14–20/17–23/20–26 +100% Nội lực; khi trúng35/37.5/40/42.5/45% Trói Chân1 lượt.|
+|15|Trói Buộc Linh Hồn|Action,4 NL|4.5m,5 lượt|Cơ bản13–19/16–22/19–25/22–28/25–31 +100% Nội lực; khi trúng35/37.5/40/42.5/45% Trói Hồn2 lượt; mỗi lần mục tiêu mất Máu do sát thương, hồi2% Máu tối đa Sativa, tối thiểu2.|
+|20|Nấm Độc Ophyodiceps|Bonus,6 NL|4.5m,4 lượt|100% Nấm Ký Sinh2 lượt; giảm Nội năng và tăng giá Năng lượng kỹ năng25/27.5/30/32.5/35%.|
+|25|Bí Thuật Hắc Ám|Bị động|Vĩnh viễn sau học|Xuyên Kháng phép2/4/6/8/10%.|
+
+Nguyền Rủa và Nấm Ký Sinh là hiệu ứng độc lập100%, không kiểm tra ACC/Né tránh. Trói Chân/Trói Hồn chỉ roll sau đòn trúng. Nguyền Rủa chỉ đáp trả đòn đánh chủ động trúng đúng người đặt (Sativa), một lần mỗi đòn bất kể số thành phần sát thương; không đáp trả DoT, phản công hoặc tạo vòng lặp phản sát thương. Đòn trúng Khiên Ảo vẫn kích hoạt các phần Máu tối đa/Nội lực, phần25% chỉ lấy Máu thực mất. Sát thương phản chịu Kháng phép, Xuyên Kháng phép và Giảm thương theo quy tắc Phép.
+
+Trói Hồn kích hoạt từng sự kiện sát thương làm mất Máu, kể cả từ đồng đội, triệu hồi, phản sát thương, DoT và đòn kết liễu; không tính sát thương chỉ trừ Khiên Ảo. Chiêu vừa đặt liên kết chưa hồi từ đòn ban đầu. Hồi máu áp dụng Bệnh Tật, giảm/tăng hồi phục, giới hạn Máu tối đa và không hồi sinh; tách riêng Hút máu toàn phần. Mỗi thành phần sát thương riêng là một sự kiện.
+
+Nấm Ký Sinh nhân Nội năng thực với phần còn lại, nên Hồi Năng lượng vẫn bằng33% Nội năng đã giảm, làm tròn hai chữ số. Giá kỹ năng lấy giá gốc cộng phụ phí cố định hiện có rồi nhân hệ số Nấm; làm tròn hai chữ số. Không tăng giá di chuyển, đòn thường hoặc vật phẩm. NPC dùng cùng giá thực khi kiểm tra và tiêu hao.
+
+Xuyên Kháng phép giảm Kháng phép hiệu dụng của mục tiêu theo phần trăm trước khi tính sát thương Phép; không ảnh hưởng Vật lý/Chuẩn. DoT ghi lại chỉ số nguồn để vẫn tính đúng khi nguồn đã rời trận. Bảng riêng Sativa và bubble combat có Xuyên Kháng phép; không thêm chỉ số này vào bảng trang bị hoặc class khác.
+
+Hình mới gồm portrait tóc đen/áo cổ cao/ma lực xanh ngọc theo ảnh tham chiếu,8 tư thế chiến đấu trước/sau (đứng, bước trái, bước phải, thi triển), và7 icon cho đánh thường/sáu kỹ năng. VFX xanh ngọc cho đạn phép, dây leo, nguyền rủa, liên kết và nấm; khung hiệu ứng/bubble chung của game. Bản HTML độc lập nhúng toàn bộ hình mới.
