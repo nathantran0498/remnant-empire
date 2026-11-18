@@ -6,18 +6,18 @@ Giao diện Đồng Hành nằm ngay dưới Nhân vật. Danh sách dùng portr
 
 | Chỉ số | Lv1 | Mỗi cấp |
 |---|---:|---:|
-| Sức mạnh |10|1.35|
+| Sức mạnh |10|1.65|
 | Nội lực |1|0|
-| Giáp |7|0.65|
-| Kháng phép |9|0.9|
-| Máu |60|6|
-| Năng lượng |6|0.45|
-| Nội năng |1.1|0.15|
-| Chính xác |15|0.45|
-| Né tránh |12|0.4|
-| Tốc độ |6m|0|
+| Giáp |7|1.2|
+| Kháng phép |9|1.35|
+| Máu |60|9|
+| Năng lượng |5|0.35|
+| Nội năng |1.1|0.2|
+| Chính xác |15|0.6|
+| Né tránh |12|0.45|
+| Tốc độ |6.5m|0|
 
-Các chỉ số không có trong tài liệu tạm theo chuẩn: Nhanh nhẹn10 cố định, chí mạng5%, sát thương chí mạng tổng125%, Giảm thương/Hút máu0. Dữ liệu giữ phần thập phân; bảng chỉ số làm tròn xuống, phần trăm hiển thị một chữ số thập phân. Máu/Năng lượng tối đa làm tròn xuống theo quy tắc nhân vật hiện có. Hồi Năng lượng33% Nội năng đầu lượt.
+Các chỉ số không có trong tài liệu tạm theo chuẩn: Nhanh nhẹn10 cố định, chí mạng5%, sát thương chí mạng tổng125%, Giảm thương/Hút máu0. Dữ liệu giữ phần thập phân; bảng chỉ số làm tròn xuống (riêng Tốc độ giữ đúng6.5m), phần trăm hiển thị một chữ số thập phân. Máu/Năng lượng tối đa làm tròn xuống theo quy tắc nhân vật hiện có. Hồi Năng lượng33% Nội năng đầu lượt.
 
 Samaira có cấp và XP độc lập (tối đa30), dùng cùng mốc XP lên cấp người chơi. Chỉ đồng hành mang vào trận nhận đúng lượng XP chiến thắng của người chơi, kể cả bị hạ gục; không nhận XP nhiệm vụ, không chia XP với người chơi, không nhận lại khi kết quả trận đã được trả. Khởi đầu một điểm, mỗi cấp thêm một điểm; mỗi kỹ năng tối đa5 bậc. Kỹ năng bị động áp dụng luôn sau khi học; tối đa bốn kỹ năng chủ động theo thứ tự ô3–6. Đánh thường không tốn điểm và luôn có ở ô2.
 
@@ -47,3 +47,8 @@ Dữ liệu nằm trong `profile.companions = {version:1, activeId, roster}`. Sa
 ## Giao diện v0.36.1
 
 Danh sách có tóm tắt người đang trong đội, trạng thái trên portrait và lối tắt vào hồ sơ. Hồ sơ đặt portrait/XP/chỉ số trong cột gọn; bên cạnh là bốn ô kỹ năng, danh sách kỹ năng có dấu bậc và khung chi tiết luôn cạnh danh sách. So sánh bậc tiếp theo có thể mở/thu gọn; gắn kỹ năng trực tiếp bằng nút Ô3–6. Đánh thường có thể bấm xem nhưng không nâng bậc. Sau khi học/gắn/đổi đội, giữ lựa chọn và focus thao tác. Màn hình nhỏ có tab Hồ sơ & chỉ số/Kỹ năng, hỗ trợ mũi tên và Home/End. Điều hướng chính dùng icon SVG cùng bộ, nền sáng/chữ tối, dấu chọn và focus rõ.
+
+
+## Cập nhật thăng tiến v0.36.2
+
+Bảng trên thay bộ chỉ số cũ theo ảnh SAMAIRA RAVEN mới. Phụ đề hiển thị THUYỀN TRƯỞNG LINH HỒN. Chỉ số tính lại từ cấp và bậc kỹ năng đã lưu khi tải game, không lưu bản chụp chỉ số gốc; giữ nguyên XP, cấp, kỹ năng và đội hình. Đòn đánh, kỹ năng, hồi Năng lượng và chỉ số Quỷ Cẩu tiếp tục tính từ các chỉ số mới. Tốc độ6.5m áp dụng ngay cho ngân sách di chuyển; Hào Hoa cộng thêm1.5m thành8m.
