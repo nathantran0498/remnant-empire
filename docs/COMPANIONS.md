@@ -155,3 +155,8 @@ Rình Rập tiêu hao ngay khi ra đòn, kể cả bị né; Song Đao chỉ áp
 Ẩn Nấp tăng Né tránh theo phần trăm điểm đang có. Lớp giảm thương áp dụng cả các thành phần Vật lý/Phép/Chuẩn thêm của một đòn trúng, chỉ tiêu hao một lần; đòn né hoặc DoT không dùng lớp bảo vệ. Né tránh vẫn tăng đến hết hai lượt sau khi đã giảm đòn đầu. Hiệu ứng có bubble chung và thông số riêng.
 
 Chọn Song Đao rồi bấm một hoặc hai địch; bấm lại địch đang chọn để mở menu xác nhận tại mục tiêu. Khung xác nhận có nút× ở từng tên để bỏ chọn; Hủy không tiêu hao Năng lượng/Action/hồi chiêu. Vòng chân đánh dấu cả hai người. Mỗi đao có tia bay riêng đến đúng mục tiêu. Robin có portrait theo tham chiếu,8 tư thế trước/sau và đủ7 icon đánh thường/kỹ năng.
+
+
+## Portrait Robin — v0.39.1
+
+Dùng nguyên file `Crimson Dagger in the Ruined Cathedral.webp` do người chơi cung cấp,941×1672, tại `assets/companion-robinportrait.webp`. Khung chân dung nhỏ căn riêng để khuôn mặt rõ hơn. Bản HTML độc lập nhúng cùng file gốc.

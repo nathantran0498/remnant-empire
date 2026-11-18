@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.39.0**.
+Game RPG chiến thuật theo lượt · **v0.39.1**.
 
 ## Vào game
 
@@ -26,7 +26,8 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 
 | Phiên bản | Cập nhật tổng thể |
 |---|---|
-| **0.39.0** | Thêm Robin Black và cơ chế chọn hai mục tiêu cho Song Đao; cân chỉ số bốn đồng hành quanh mốc85% nhân vật có bộ Common theo vai trò, áp dụng cho save cũ. Giữ nguyên XP. |
+| **0.39.1** | Thay portrait Robin bằng ảnh WebP gốc được cung cấp và chỉnh khung chân dung. |
+| 0.39.0 | Thêm Robin Black và cơ chế chọn hai mục tiêu cho Song Đao; cân chỉ số bốn đồng hành quanh mốc85% nhân vật có bộ Common theo vai trò, áp dụng cho save cũ. Giữ nguyên XP. |
 | 0.38.0 | Thêm Zagreus Aphelion với kiếm sét, phản kích/đẩy lùi, hồi phục đồng đội và lốc gây va chạm; portrait, hoạt ảnh và đầy đủ icon kỹ năng. |
 | 0.37.0 | Thêm Sativa Somniferum: chỉ số riêng, sáu kỹ năng, độc/nguyền rủa/liên kết linh hồn; portrait, hoạt ảnh chiến đấu và icon đầy đủ. Giữ tiến trình Samaira và một vị trí đồng hành. |
 | 0.36.2 | Cập nhật chỉ số gốc/tăng trưởng Samaira theo bảng mới, áp dụng cho save hiện tại; Tốc độ6.5m và phụ đề THUYỀN TRƯỞNG LINH HỒN. |
