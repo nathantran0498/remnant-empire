@@ -1,7 +1,8 @@
+import {openLocations} from './helpers.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {setup,until} from './helpers.mjs';
-function enter(){const h=setup({battle:false});const rect={left:100,top:80,width:1200,height:720};h.$('#exploration-field').getBoundingClientRect=()=>rect;h.$('#exploration-canvas').getBoundingClientRect=()=>rect;h.$('#explore-button').click();h.$('[data-region="solgaard"]').click();h.$('[data-zone="solgaard"]').click();return {...h,x:h.window.RemnantGame.exploration,rect};}
+function enter(){const h=setup({battle:false});const rect={left:100,top:80,width:1200,height:720};h.$('#exploration-field').getBoundingClientRect=()=>rect;h.$('#exploration-canvas').getBoundingClientRect=()=>rect;openLocations(h);h.$('[data-region="solgaard"]').click();h.$('[data-zone="solgaard"]').click();return {...h,x:h.window.RemnantGame.exploration,rect};}
 function pointer(h,type,x,y,target=h.$('#exploration-canvas'),extra={}){const e=new h.window.MouseEvent(type,{clientX:x,clientY:y,button:0,buttons:type==='pointerup'?0:1,bubbles:true,cancelable:true,...extra});Object.defineProperty(e,'pointerId',{value:1});target.dispatchEvent(e);return e;}
 function click(h,x,y,target=h.$('#exploration-canvas')){target.dispatchEvent(new h.window.MouseEvent('click',{clientX:x,clientY:y,button:0,detail:1,bubbles:true,cancelable:true}));}
 const pos=h=>JSON.stringify(h.x.position);

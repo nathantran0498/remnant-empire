@@ -1,3 +1,4 @@
+import {openLocations} from './helpers.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
@@ -27,7 +28,7 @@ for(const standalone of [false,true])test(`item art stays consistent across char
  h.$('#continue-character').click();assert.ok(h.$(`[data-equipment-slot="weapon"] [data-item-art="gear:${weapon.templateId}"]`));assert.ok(h.$('[data-equipment-slot="weapon"] .equipped-dot'));
  h.$(`[data-item="${weapon.id}"]`).click();assert.ok(h.$(`#equipment-bubble [data-item-art="gear:${weapon.templateId}"]`));
  h.$('[data-view="inventory"]').click();for(const avatar of h.window.document.querySelectorAll('#inventory-grid .bag-avatar'))assert.ok(avatar.querySelector('.item-art'));assert.ok(h.$('[data-bag-item="quest:rear-strange-spore"] [data-item-art="quest:strange-spore"]'));assert.ok(h.$('#item-loadout [data-item-art="consumable:heal"]'));
- h.$('#explore-button').click();h.$('[data-region="solgaard"]').click();h.$('[data-zone="solgaard"]').click();walk(h,'harrington');h.$('[data-harrington="buy"]').click();assert.equal(h.window.document.querySelectorAll('.shop-avatar .item-art').length,6);const potion=h.$('.shop-avatar');potion.focus();assert.ok(h.$('#game-tooltip-content [data-item-art="consumable:heal"]'));h.$('#shop-exit').click();
+ openLocations(h);h.$('[data-region="solgaard"]').click();h.$('[data-zone="solgaard"]').click();walk(h,'harrington');h.$('[data-harrington="buy"]').click();assert.equal(h.window.document.querySelectorAll('.shop-avatar .item-art').length,6);const potion=h.$('.shop-avatar');potion.focus();assert.ok(h.$('#game-tooltip-content [data-item-art="consumable:heal"]'));h.$('#shop-exit').click();
  walk(h,'arch');h.$('[data-arch="buy"]').click();assert.equal(h.window.document.querySelectorAll('.shop-avatar .item-art').length,75);h.$('#shop-back').click();h.$('[data-arch="craft"]').click();h.$('[data-combine-recipe="industrial-wood-1"]').click();assert.ok(h.$('.craft-input-slot [data-item-art="material:wood"]'));assert.ok(h.$('.craft-output [data-item-art="material:industrial-wood-1"]'));
  h.$('[data-craft-tab="equipment"]').click();h.$('[data-equipment-recipe="weapon-fighter-10"]').click();assert.ok(h.$('.craft-chance-name [data-item-art="gear:weapon-fighter-10"]'));assert.ok(h.$('.craft-selected-materials [data-item-art="material:industrial-wood-1"]'));h.$('#craft-exit').click();
  walk(h,'von');h.$('[data-npc-quest="irrawaThreat"]').click();assert.ok(h.$('.quest-reward [data-item-art="reward:relz"]'));assert.ok(h.$('.quest-reward [data-item-art="reward:xp"]'));h.$('#close-quest-dialog').click();h.$('#close-world-modal').click();

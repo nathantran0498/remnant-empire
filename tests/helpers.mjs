@@ -49,3 +49,6 @@ export function setup({classId='Fighter',level=1,name='Astra',create=true,saved=
   return {dom,window,$,finishOpening,clickMap,pointOf,submit,act,ready,learnNode,assign,rules:window.RemnantRules,progression:window.RemnantProgression};
 }
 export async function until(predicate){for(let index=0;index<500;index++){if(predicate())return;await new Promise(resolve=>setTimeout(resolve,5));}assert.fail('Interface did not finish the requested action.');}
+
+// Programmatic location picker retained for old map fixtures; players travel through portals.
+export function openLocations(h){h.window.RemnantGame.navigate('exploration');if(!h.$('#exploration-view').hidden)h.window.RemnantGame.exploration.showLocations();}

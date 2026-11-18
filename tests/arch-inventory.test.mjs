@@ -1,10 +1,11 @@
+import {openLocations} from './helpers.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {model,plain} from './model.mjs';
 import {setup} from './helpers.mjs';
 const progress=h=>JSON.parse(h.window.localStorage.getItem('remnant-character-v4'));
 const fresh=(P,extra={})=>P.normalizeProgress({version:10,name:'Astra',classId:'Fighter',level:1,ranks:{},inventoryVersion:1,gearCounts:{},...extra});
-function arch(h){h.$('#explore-button').click();h.$('[data-region="solgaard"]').click();h.$('[data-zone="solgaard"]').click();h.window.RemnantGame.exploration.interact('arch');for(let i=0;i<30;i++)h.window.RemnantGame.exploration.step(1);}
+function arch(h){openLocations(h);h.$('[data-region="solgaard"]').click();h.$('[data-zone="solgaard"]').click();h.window.RemnantGame.exploration.interact('arch');for(let i=0;i<30;i++)h.window.RemnantGame.exploration.step(1);}
 
 test('ITEM catalog contains75 templates, all weapon tiers to30, exact hybrid stats and rarity line budgets',()=>{
  const {P}=model(),common=P.standardItems().filter(i=>i.rarity==='Common');assert.equal(common.length,75);assert.equal(P.standardItems().length,450);assert.equal(new Set(P.standardItems().map(i=>i.id)).size,450);

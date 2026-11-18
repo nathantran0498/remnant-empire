@@ -1,12 +1,12 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.40.1**.
+Game RPG chiến thuật theo lượt · **v0.41.0**.
 
 ## Vào game
 
 1. Trên GitHub, chọn **Code → Download ZIP** rồi giải nén.
 2. Mở [dist/Remnant-of-the-Empire.html](dist/Remnant-of-the-Empire.html) bằng trình duyệt; không cần cài đặt.
-3. Nhập tên, chọn class và **Bắt đầu hành trình**. Vào **Kỹ năng** để dùng điểm đầu tiên, sau đó chọn **THÁM HIỂM**.
+3. Nhập tên, chọn class và **Bắt đầu hành trình**. Sau phần mở đầu, nhân vật xuất hiện tại Solgaard; bấm điểm đến để di chuyển và đi qua các cổng để chuyển khu vực. Vào **Kỹ năng** để dùng điểm đầu tiên.
 
 Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt hiện tại. **Server thử nghiệm** có mật khẩu, cho thử các class Lv30 với save riêng.
 
@@ -26,6 +26,7 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 
 | Phiên bản | Cập nhật tổng thể |
 |---|---|
+| **0.41.0** | Thêm bốn cấp Cuộn Sách Tri Thức, dùng tại hồ sơ để tăng XP Đồng Hành; quái thường và miniboss rơi sách cấp1–3, miniboss có tỷ lệ cấp2–3 cao hơn. Bỏ nút thám hiểm/menu chọn địa điểm, tiếp tục trực tiếp trên bản đồ và di chuyển qua cổng. |
 | **0.40.1** | Cập nhật portrait gốc của Samaira, Sativa và Zagreus; chỉnh khung ảnh đại diện trong đội hình và đổi danh hiệu Samaira thành BÔNG HỒNG TỬ THẦN. |
 | **0.40.0** | Thêm Wrathnar — Chiến Binh Công Lý, portrait gốc, hoạt ảnh chiến đấu và bộ kỹ năng theo tài liệu; miễn khống chế, ban phước, kéo mục tiêu, xuyên giáp và rìu định mệnh. |
 | **0.39.1** | Thay portrait Robin bằng ảnh WebP gốc được cung cấp và chỉnh khung chân dung. |

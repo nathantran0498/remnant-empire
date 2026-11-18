@@ -1,10 +1,11 @@
+import {openLocations} from './helpers.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {model,plain} from './model.mjs';
 import {setup,until} from './helpers.mjs';
 const read=h=>JSON.parse(h.window.localStorage.getItem('remnant-character-v4'));
 function fixture(materials={}){const {P,W}=model();return plain(P.normalizeProgress({version:10,inventoryVersion:1,name:'Thợ Chế Tác',classId:'Fighter',level:11,xp:156,relz:500,ranks:{'fighter-wind':1},loadout:['fighter-wind',null,null,null],world:W.normalize({zoneId:'solgaard',materials}),opening:{completed:true,index:4}}));}
-function visit(h){h.$('#continue-character').click();h.$('#explore-button').click();h.$('[data-region="solgaard"]').click();h.$('[data-zone="solgaard"]').click();h.window.RemnantGame.exploration.interact('arch');for(let i=0;i<30;i++)h.window.RemnantGame.exploration.step(1);h.$('[data-arch="craft"]').click();}
+function visit(h){h.$('#continue-character').click();openLocations(h);h.$('[data-region="solgaard"]').click();h.$('[data-zone="solgaard"]').click();h.window.RemnantGame.exploration.interact('arch');for(let i=0;i<30;i++)h.window.RemnantGame.exploration.step(1);h.$('[data-arch="craft"]').click();}
 test('all four material families combine from raw to tier five at 3:1, with matching rarity and no mixed/copper/tier-six recipes',()=>{
  const {P,W,Q}=model();assert.equal(Q.COMBINE_RECIPES.length,20);assert.equal(Object.keys(W.RESOURCES).length,3);assert.equal(Object.keys(W.MATERIALS).length,25);
  for(const family of ['wood','stone','hide','gem']){const p=fixture({[family]:243});p.relz=10000;const before=plain(p);for(let tier=1;tier<=5;tier++){const id=`industrial-${family}-${tier}`,r=Q.COMBINE_RECIPES.find(x=>x.id===id);assert.equal(r.input,tier===1?family:`industrial-${family}-${tier-1}`);assert.equal(W.MATERIALS[id].rarity,['Common','Uncommon','Rare','Epic','Legendary'][tier-1]);for(let n=0;n<3**(5-tier);n++)assert.ok(Q.combine(p,id));assert.equal(p.world.materials[r.input],0);assert.equal(p.world.materials[r.output],3**(5-tier));}assert.equal(p.world.materials[`industrial-${family}-5`],1);assert.equal(p.relz,before.relz-900);for(const key of ['xp','level','ranks','equipment','consumables','quests'])assert.deepEqual(p[key],before[key],key);assert.deepEqual(plain(W.normalize(p.world).materials),p.world.materials);assert.deepEqual(plain(P.normalizeProgress(p).world.materials),p.world.materials);}
