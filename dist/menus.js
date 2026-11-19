@@ -113,7 +113,7 @@
     function renderClassChange(){
       const p=profile(),choice=pendingClassChange?.selected,cost=P.classChangeCost(p);
       $('#class-change-current').textContent=`${p.name} · ${p.classId} · Lv.${p.level} · ${P.spentPoints(p)} điểm đã cộng`;
-      $('#class-change-grid').innerHTML=Object.entries(R.CLASSES).map(([id,cls])=>`<button type="button" class="class-card class-change-option ${choice===id?'selected':''}" data-change-class="${id}" aria-pressed="${choice===id}" ${id===p.classId?'disabled':''}><span class="class-emblem">${root.RemnantActors?.html({classId:id},true)||cls.icon}</span><strong>${id}</strong><small>${id===p.classId?'Class hiện tại':cls.role}</small></button>`).join('');
+      $('#class-change-grid').innerHTML=Object.entries(R.CLASSES).map(([id,cls])=>`<button type="button" class="class-card class-change-option ${choice===id?'selected':''}" data-change-class="${id}" aria-pressed="${choice===id}" ${id===p.classId?'disabled':''}><span class="class-emblem">${root.RemnantActors?.html({classId:id,gender:p.gender},true)||cls.icon}</span><strong>${id}</strong><small>${id===p.classId?'Class hiện tại':cls.role}</small></button>`).join('');
       $('#class-change-preview').textContent=choice?`${choice} · ${R.CLASSES[choice].summary} Sau khi đổi: ${p.level} điểm kỹ năng chưa dùng.`:'Chọn class muốn chuyển sang.';
       $('#class-change-price').textContent=cost?'Chi phí lần này: 10,000 Relz.':'Lần đổi đầu tiên: Miễn phí. Các lần sau: 10,000 Relz.';
       $('#class-change-wallet').innerHTML=root.RemnantEconomy.walletHTML(p.relz);
