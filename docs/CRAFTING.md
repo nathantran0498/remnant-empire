@@ -1,4 +1,4 @@
-# Lò chế tạo Arch · v0.33.1
+# Lò chế tạo Arch · v0.43.2
 
 Thay lựa chọn Cường hóa bằng **Chế tạo**. Popup dùng phong cách game, hai tab folder **Hợp thành / Chế tạo**, nút quay lại hội thoại Arch và Thoát. Mua, Bán và lựa chọn nhiệm vụ giữ nguyên; Khảm nạm tiếp tục khóa.
 
@@ -32,30 +32,30 @@ Miniboss không tự thêm loại rơi mới; đội hộ vệ đúng loại/khu
 
 ## Chế tạo trang bị
 
-Thanh công thức bên trái mở/thu gọn theo nhóm, cho chọn mọi class. Hiện có18 công thức từ catalog hiện hành, không bổ sung mẫu trang bị mới:
+Thanh công thức bên trái mở/thu gọn theo nhóm, cho chọn mọi class. Hiện có36 công thức từ catalog hiện hành, không bổ sung mẫu trang bị mới:
 
 | Nhóm | Cấp trang bị | Nguyên liệu |
 |---|---:|---|
-| Vũ khí (6 class) | 10 | 3 Gỗ công nghiệp + 3 Đá công nghiệp |
-| Mũ (3 nhóm giáp) | 10 | 2 Da cứng + 3 Đá công nghiệp |
-| Giáp (3 nhóm giáp) | 15 | 3 Da cứng + 4 Đá công nghiệp |
-| Găng tay | 15 | 3 Da cứng + 2 Gỗ công nghiệp |
-| Giày | 15 | 3 Da cứng + 2 Gỗ công nghiệp |
-| Nhẫn (2 loại) | 15 | 4 Ngọc tinh chế + 1 Đá công nghiệp |
-| Dây chuyền (2 loại) | 10 | 4 Ngọc tinh chế + 1 Đá công nghiệp |
+| Vũ khí (6 class) | 10 / 20 | 3 Gỗ công nghiệp + 3 Đá công nghiệp |
+| Mũ (3 nhóm giáp) | 10 / 20 | 2 Da cứng + 3 Đá công nghiệp |
+| Giáp (3 nhóm giáp) | 15 / 25 | 3 Da cứng + 4 Đá công nghiệp |
+| Găng tay | 15 / 25 | 3 Da cứng + 2 Gỗ công nghiệp |
+| Giày | 15 / 25 | 3 Da cứng + 2 Gỗ công nghiệp |
+| Nhẫn (2 loại) | 15 / 25 | 4 Ngọc tinh chế + 1 Đá công nghiệp |
+| Dây chuyền (2 loại) | 10 / 20 | 4 Ngọc tinh chế + 1 Đá công nghiệp |
 
-Các món chưa được người dùng ghi cấp lấy mốc sớm nhất từ Lv10 trở lên trong catalog: găng tay/giày/nhẫn Lv15, dây chuyền Lv10. Không suy diễn công thức cho cấp cao hơn. Người chơi chọn độc lập cấp1–5 của hai loại nguyên liệu. Luôn nhận một trang bị thuộc công thức đã chọn, không tự mặc; điều kiện mặc theo class/cấp giữ nguyên.
+Các món chưa được người dùng ghi cấp lấy mốc sớm nhất từ Lv10 trở lên trong catalog: găng tay/giày/nhẫn Lv15, dây chuyền Lv10. Mốc Lv20 dùng cùng loại và số lượng nguyên liệu với Lv10; mốc Lv25 tương ứng Lv15. Chưa mở công thức Lv30. Người chơi chọn độc lập cấp1–5 của hai loại nguyên liệu. Luôn nhận một trang bị thuộc công thức đã chọn, không tự mặc; điều kiện mặc theo class/cấp giữ nguyên.
 
-Phí chế tạo là **75% giá Common của đúng món và cấp trong shop**, làm tròn xuống thành Relz nguyên; không thay đổi theo kết quả roll độ hiếm. Món Lv10 có giá Common165 → phí123; món Lv15 có giá Common240 → phí180. Giao diện chỉ ghi số tiền trên nút Chế tạo, không ghi công thức giá. Thiếu nguyên liệu/Relz, công thức không hợp lệ hoặc đầy ngăn thành phẩm không trừ đồ/tiền.
+Phí chế tạo là **75% giá Common của đúng món và cấp trong shop**, làm tròn xuống thành Relz nguyên; không thay đổi theo kết quả roll độ hiếm. Món Lv10 có giá Common165 → phí123; món Lv15 có giá Common240 → phí180; Lv20 phí236 và Lv25 phí292 Relz. Giao diện chỉ ghi số tiền trên nút Chế tạo, không ghi công thức giá. Thiếu nguyên liệu/Relz, công thức không hợp lệ hoặc đầy ngăn thành phẩm không trừ đồ/tiền.
 
 ## Tỷ lệ độ hiếm
 
 - Không ra độ hiếm cao hơn cấp nguyên liệu cao nhất; không ra Mythic.
 - Hai nguyên liệu cấp1 chỉ ra Common.
-- Với cấp cao nhất H>1, cấp thấp nhất L, tỷ lệ độ hiếm cao nhất là `40 × L / H` phần trăm. Cùng cấp đạt40%; lệch cấp giảm tỷ lệ. Đổi chỗ hai cấp nguyên liệu không thay tỷ lệ.
-- Phần còn lại phân bổ cho độ hiếm thấp hơn theo trọng số1,2,4,...; mỗi độ hiếm ngoài Common chặn tối đa40%, phần dư chuyển về Common. Tổng tỷ lệ luôn100%.
-- Gỗ3/Đá1 → Rare13.3%, Uncommon40%, Common46.7%; Gỗ3/Đá2 → Rare26.7%, Uncommon40%, Common33.3%; Gỗ3/Đá3 → Rare40%, Uncommon40%, Common20%.
-- Hai nguyên liệu cấp5 → Legendary40%, Epic32%, Rare16%, Uncommon8%, Common4%.
+- Với cấp cao nhất H>1, cấp thấp nhất L, tỷ lệ độ hiếm cao nhất là `65 × L / H` phần trăm. Cùng cấp đạt65%; lệch cấp giảm tỷ lệ. Đổi chỗ hai cấp nguyên liệu không thay tỷ lệ.
+- Phần còn lại phân bổ cho độ hiếm thấp hơn theo trọng số1,2,4,...; mỗi độ hiếm ngoài Common chặn tối đa65%, phần dư chuyển về Common. Tổng tỷ lệ luôn100%.
+- Gỗ3/Đá1 → Rare21.7%, Uncommon52.2%, Common26.1%; Gỗ3/Đá2 → Rare43.3%, Uncommon37.8%, Common18.9%; Gỗ3/Đá3 → Rare65%, Uncommon23.3%, Common11.7%.
+- Hai nguyên liệu cấp5 → Legendary65%, Epic18.7%, Rare9.3%, Uncommon4.7%, Common2.3%.
 
 Bảng tỷ lệ hiển thị một chữ số thập phân trước khi chế tạo. Hover tên độ hiếm xem chỉ số cơ bản cụ thể theo catalog hiện hành; chỉ số thêm chỉ ghi số dòng (Uncommon1, Rare2, Epic2, Legendary3), Epic/Legendary ghi thêm “1 chỉ số đặc biệt thêm”, không tiết lộ hiệu ứng hoặc giá trị ngẫu nhiên; không hiển thị công thức tỷ lệ cho người chơi.
 
@@ -69,3 +69,18 @@ Bảng tỷ lệ hiển thị một chữ số thập phân trước khi chế t
 Mỗi lần chế tạo đồ Uncommon trở lên chọn lại các dòng phụ và tối đa một dòng đặc biệt từ pool hiện hành, đúng số dòng và biên giá trị của độ hiếm. Chỉ số cơ bản vẫn lấy chính xác từ catalog. ID thành phẩm chứa số thứ tự và seed của lượt chọn; lưu/tải, mặc/tháo, so sánh, bán hoặc mở bubble không tạo lại kết quả. Các món có lượt chọn riêng hiện thành các ô riêng trong túi; Common không có dòng phụ nên vẫn cộng dồn cùng mẫu. Đồ cũ giữ nguyên.
 
 Bubble trước khi chế tạo chỉ hiện số dòng bổ sung. Sau khi tạo, bubble thành phẩm, Túi đồ và Nhân vật hiện đúng các dòng đã nhận. Hộp tiền có đồng xu và số Relz nằm ở góc trên phải lò rèn, dùng định dạng tiền chung và cập nhật ngay sau mỗi lần hợp thành/chế tạo.
+
+## Phân Giải Trang Bị · v0.43.2
+
+Menu Arch:1 Mua /2 Bán /3 Chế tạo /4 Phân Giải Trang Bị /5 Khảm nạm /6 Thoát. Giao diện phân giải có bộ lọc loại trang bị, danh sách có thanh cuộn, xem trước món/nguồn nguyên liệu có thể nhận, xác nhận và hủy theo giao diện game. Không thu Relz. Mỗi lần tiêu hao đúng1 trang bị, nhận đúng1 nguyên liệu; chọn đều giữa hai loại liên quan:
+
+| Trang bị | Có thể nhận1 trong2 loại |
+|---|---|
+|Vũ khí|Gỗ công nghiệp / Đá công nghiệp|
+|Mũ / Giáp|Da cứng / Đá công nghiệp|
+|Găng tay / Giày|Da cứng / Gỗ công nghiệp|
+|Nhẫn / Dây chuyền|Ngọc tinh chế / Đá công nghiệp|
+
+Cấp nguyên liệu theo **độ hiếm**, không theo cấp yêu cầu mặc: Common1 / Uncommon2 / Rare3 / Epic4 / Legendary5. Mythic **tạm không cho phân giải** theo lựa chọn người dùng. Không thêm nguyên liệu cấp6.
+
+Trang bị đang mặc được bảo vệ. Nếu có nhiều bản cùng ID, có thể phân giải bản dư và luôn giữ ít nhất1 bản đang mặc. Hỗ trợ đồ chế tạo có ID riêng, đồ mọi class và mọi cấp đã có trong túi. Xem trước, hủy, đổi nhóm hoặc đóng không trừ trang bị. Khi xác nhận, kiểm tra lại quyền sở hữu và sức chứa trước khi đồng thời trừ món/cộng nguyên liệu. Tiến độ, XP, tiền và bộ trang bị đang mặc giữ nguyên; kết quả được lưu và có trong nhóm Nguyên liệu của Túi đồ.

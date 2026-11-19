@@ -15,7 +15,7 @@ Mặt đất xanh xám, tro đen, cây cháy và các bãi lửa/khói chuyển 
 
 Quái thườngLv12–18; mỗi loại4 kỹ năng, dùng Action/Bonus, MP, hồi chiêu, công thức trúng và giảm sát thương chung. Nhóm thường vẫn dùng hệ số88%/78% theo2/3 đơn vị; hộ vệ miniboss giữ đủ chỉ số. Bầy Sói/Cá sấu/Dơi thường ở các map trước vẫn3 con; Chim mới dùng quy tắc riêng1–3.
 
-Racule có25% xuất hiện mỗi lượt sinh map, tối đa1. Máu5× và Sức mạnh/Giáp/Kháng phép2.75× Dơi Lv15 đơn lẻ. Giữ chỉ số phụ và bộ chiêu riêng. Cả nhóm191XP,141Relz. Thắng đủ3 mới thưởng; rời/thua không thưởng, tải lại không nhận lặp. Rơi1–3 món, mỗi món roll độc lập Uncommon75%/Common20%/Epic5%; chỉ mốc yêu cầuLv10 hoặc15 trong ITEM, mọi class, có thể trùng. Racule không rơi Rare.
+Racule có25% xuất hiện mỗi lượt sinh map, tối đa1. Máu5× và Sức mạnh/Giáp/Kháng phép2.75× Dơi Lv15 đơn lẻ. Giữ chỉ số phụ và bộ chiêu riêng. Cả nhóm191XP,141Relz. Thắng đủ3 mới thưởng; rời/thua không thưởng, tải lại không nhận lặp. Rơi2–4 món Uncommon–Legendary, mỗi món lấy bậc gần nhất không vượtLv15 của từng loại, mọi class; hộ vệ có lượt rơi trang bị quái thường riêng. Xem [cơ chế rơi trang bị](EQUIPMENT_DROPS.md).
 
 Camera, minimap, collider và lưới tìm đường dùng kích thước từng map; các map cũ vẫn72×40m. Biên đi được cách rìa0.5m. Nhóm quái/địa điểm cháy/địa hình được tạo lại khi rời vùng rồi quay lại; cùng seed giữ layout khi tải lại. Nguyên liệu/quest đã có vẫn dùng kho chung.
 

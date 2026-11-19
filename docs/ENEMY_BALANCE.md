@@ -22,7 +22,7 @@ Mỗi seed rừng mới có một lần roll25%, tối đa1 miniboss; dùng roll
 
 Vargan Lv5 đi cùng2 Sói Irrowa Lv5, giữ đủ60 Máu và18.4 Sức mạnh mỗi hộ vệ. Máu Vargan bằng5 lần Sói Lv5 đơn lẻ; Sức mạnh, Giáp và Kháng phép bằng2.75 lần; lấy trực tiếp từ cùng hàm chỉ số, giữ tầm/di chuyển/Chính xác/Né tránh/Nhanh nhẹn/năng lượng riêng. Bộ kỹ năng: Nanh Xé Giáp1.5m, Gầm Chấn Động2m/R1.3m, Cuồng Săn tăng đòn tiếp theo và phòng thủ ngắn. Có rank `miniboss`, không bị ngưỡng kết liễu Rogue xử lý như quái thường. Map/minimap có nhận diện riêng, popup trước trận báo loại trận, thưởng XP và loot.
 
-Thắng toàn nhóm nhận102XP =54 từ miniboss (24×2.25) +24×2 từ hai hộ vệ,51 Relz theo công thức Relz hiện tại, và ngẫu nhiên1–3 trang bị từ miniboss (mỗi số lượng có xác suất1/3, hộ vệ không tạo thêm lượt rơi trang bị). Chưa thắng cả nhóm thì chưa có thưởng chiến thắng. Mỗi món chọn độ hiếm độc lập: Uncommon75%, Rare20%, Epic5%; sau đó chọn đều trong các mẫu ITEM Lv1–5 thuộc mọi class. Danh mục hiện chỉ có mốc1/5 trong khoảng này, không tạo thêm đồ ngoài ITEM hoặc trang sức yêu cầuLv10+. Đồ vào túi, có thể là đồ class khác, không tự mặc; các lượt rơi có thể trùng và được cộng đủ số lượng. Kết quả trận có icon và bubble đầy đủ.
+Thắng toàn nhóm nhận102XP =54 từ miniboss (24×2.25) +24×2 từ hai hộ vệ,51 Relz. Vargan bảo đảm2–4 trang bị Uncommon–Legendary, theo bậc gần nhất không vượtLv5; mỗi hộ vệ có20% rơi thêm1 trang bị Common–Epic. Chưa thắng cả nhóm thì chưa nhận thưởng. Xem [cơ chế rơi trang bị](EQUIPMENT_DROPS.md).
 
 Thua/rời trận không có thưởng; nhóm đã thắng bị xóa trên map, không thể nhận lại XP/đồ bằng tải lại, mở menu hoặc đánh lại arena. Phần thưởng đánh dấu cùng tiến trình trận và lưu vào profile thường/thử nghiệm tương ứng.
 
@@ -37,7 +37,7 @@ Kiểm thử tự động kiểm tra đường tăng trưởng, hit chance, burs
 
 Thêm vào SOLGAARD sau Rừng Irrawa. Dơi ưu tiên cơ động/hút máu; cá sấu trâu, độc và Bệnh Tật; lâm tặc dùng rìu, Chảy Máu/Choáng; cây hắc ám dùng phép tầm4m, Bất Động/bào tử và khiên. Mỗi loại có4 chiêu, dùng mana, Action/Bonus và hồi chiêu bình thường. Quái thường trong nhóm vẫn dùng mức88%/78% Máu và sát thương gốc.
 
-Krokk Lv10 lấy Cá sấu nhiễm bệnh Lv10 đơn lẻ làm mốc: Máu5×, Sức mạnh/Giáp/Kháng phép2.75×, giữ chỉ số phụ riêng. Spawn25% mỗi lần tạo map, hai hộ vệ cá sấu Lv10 đủ chỉ số. Cả nhóm153 XP và96 Relz;1–3 trang bị, độ hiếm75/20/5 như Vargan nhưng giới hạn yêu cầuLv6–10 (các mốc đúng file ITEM). Chưa thắng cả ba thì chưa nhận thưởng.
+Krokk Lv10 lấy Cá sấu nhiễm bệnh Lv10 đơn lẻ làm mốc: Máu5×, Sức mạnh/Giáp/Kháng phép2.75×, giữ chỉ số phụ riêng. Spawn25% mỗi lần tạo map, hai hộ vệ cá sấu Lv10 đủ chỉ số. Cả nhóm153 XP và96 Relz;2–4 trang bị Uncommon–Legendary, bậc gần nhất của từng loại không vượtLv10; hộ vệ roll riêng như quái thường. Chưa thắng cả ba thì chưa nhận thưởng.
 
 Cả bản đồ và2 arena có cỏ chuyển xanh tươi sang xanh thẫm, gỗ chết, cành khô, vết loang tím; chỉ Gỗ và Đá, mỗi điểm1–3. Save cũ giữ Irrawa và mở thêm Taxorr. Gỗ và Đá ở Taxorr là cùng loại với Irrawa, cộng chung cùng số lượng trong túi. Tài nguyên/địch đã xử lý chỉ thuộc địa điểm hiện tại, không áp dụng nhầm sang map khác; nguyên liệu vẫn cộng chung vào túi.
 
