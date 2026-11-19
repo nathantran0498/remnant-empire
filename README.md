@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.47.0**.
+Game RPG chiến thuật theo lượt · **v0.47.1**.
 
 ## Vào game
 
@@ -27,6 +27,7 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 
 | Phiên bản | Cập nhật tổng thể |
 |---|---|
+| **0.47.1** | Đơn giản hóa Thủy Ấn Fleurdelys, thêm combo lướt/Thủy Lực; kiếm đi–về gây sát thương theo từng lần đánh; chọn đồng đội hồi sinh trực tiếp từ bảng bên phải. |
 | **0.47.0** | Thêm Fleurdelys — VŨ PHONG THẦN TỶ: avatar gốc, hoạt ảnh gió/nước, Thủy Ấn, kiếm đi–về, Sinh Lưu và hồi sinh đồng minh. |
 | **0.46.5** | Vẽ lại 7 icon Bruno theo phong cách kỹ năng của Robin/Wrathnar: tương phản mạnh, vệt chém, móc kéo và hiệu ứng chuyển động rõ hơn. |
 | **0.46.4** | Carlia giảm Nội lực gốc/tăng trưởng và sát thương kỹ năng; đánh thường 80–100% Nội lực. Làm mới toàn bộ 7 hình kỹ năng Bruno. |

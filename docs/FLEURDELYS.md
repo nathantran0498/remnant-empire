@@ -24,31 +24,28 @@ Chí mạng 5%, tổng sát thương chí mạng 125%; Giảm thương/Hút máu
 
 ## Kỹ năng
 
-Thủy Ma Kiếm luôn có: Action, 1.5m, không tốn Năng lượng/hồi chiêu. Gây 75–100% Nội lực sát thương Phép và 65% Sức mạnh sát thương Vật lý.
+Thủy Ma Kiếm luôn có: Action, 1.5m, không tốn Năng lượng/hồi chiêu. Gây 75–90% Nội lực sát thương Phép và 65% Sức mạnh sát thương Vật lý.
 
 Kỹ năng tấn công cộng 100% Nội lực cố định vào phần Phép; phần Vật lý riêng là 65/67.5/70/72.5/75% Sức mạnh theo bậc. Giáp và Kháng phép giảm riêng từng loại sát thương.
 
 | Cấp | Kỹ năng | Tài nguyên | Năng lượng / Hồi chiêu | Bậc 1 → 5 |
 |---|---|---|---|---|
-| 1 | Triều Kiếm | Action, địch 1.5m | 2 / 2 | Phép cơ bản 4–8 / 6–10 / 8–12 / 10–14 / 12–16; đánh trúng đặt Thủy Ấn 2 lượt. |
-| 5 | Vũ Phong Hồi Bộ | Bonus Action, lướt 2m | 3 / 4 | Ảnh Thủy ở điểm xuất phát 2 lượt, R 0.6/0.7/0.8/0.9/1m. Địch đứng trong hoặc đi qua nhận dấu một lần mỗi dư ảnh. Không tiêu hao di chuyển thường. |
-| 10 | Phong Liêm Trảm | Action, địch 1.5m | 3 / 3 | Phép cơ bản 6–10 / 9–13 / 12–16 / 15–19 / 18–22; tiêu hao dấu bằng hệ Phong, 30/35/40/45/50% Choáng 1 lượt nếu đã tiêu hao dấu. |
-| 15 | Lưỡi Kiếm Hồi Lưu | Action, đường thẳng 2.5 × 0.9m | 5 / 5 | Tổng Phép cơ bản 12–18 / 16–22 / 20–26 / 24–30 / 28–34. Mỗi lượt kiếm nhận một nửa cơ bản/hệ số. Đi hệ Thủy đặt dấu sau sát thương; về hệ Phong tiêu hao dấu và kéo 1m, dừng trước chướng ngại/đơn vị. |
+| 1 | Triều Kiếm | Action, địch 1.5m | 2 / 2 | Phép cơ bản 4–8 / 6–10 / 8–12 / 10–14 / 12–16. Kích hoạt dấu thêm 4/7/10/13/16 + 40/42.5/45/47.5/50% Nội lực sát thương Phép. |
+| 5 | Vũ Phong Hồi Bộ | Bonus Action, lướt 2.5m | 3 / 4 | Đánh thường kích hoạt dấu trong lượt vừa lướt hồi lại chiêu và nhận Thủy Lực 1 lượt: +3/6/9/12/15 Nội lực và điểm % Chí mạng. Không hoàn Năng lượng/Bonus Action; không tạo Ảnh Thủy. |
+| 10 | Phong Liêm Trảm | Action, địch 1.5m | 3 / 3 | Phép cơ bản 6–10 / 9–13 / 12–16 / 15–19 / 18–22. Kích hoạt dấu thêm 6/10/14/18/22 + 45/47.5/50/52.5/55% Nội lực sát thương Phép; 30/32.5/35/37.5/40% Choáng 1 lượt khi kích hoạt. |
+| 15 | Lưỡi Kiếm Hồi Lưu | Action, đường thẳng 2.5 × 0.9m | 5 / 5 | Tổng Phép cơ bản 12–18 / 16–22 / 20–26 / 24–30 / 28–34. Mỗi lượt kiếm một nửa cơ bản/hệ số, nhưng đều đặt/kích hoạt dấu. Mỗi lần kích hoạt thêm 6/10/14/18/22 + 45/47.5/50/52.5/55% Nội lực sát thương Phép. Không kéo địch. |
 | 20 | Thủy Phong Tái Sinh | Action, S/4m | 6 / 8 | Đồng minh sống nhận Sinh Lưu +4/5/6/7/8 điểm % Hút máu trong 3 lượt. Đồng minh đã ngã được hồi sinh 20/22.5/25/27.5/30% Máu, không kèm Sinh Lưu. |
 | 25 | Thủy Phong Giao Hòa | Bị động phải học | — | Tiêu hao dấu nhận Giao Hòa 2 lượt, mỗi lớp +1/2/3/4/5 Né tránh và +2/3/4/5/6 Kháng phép; tối đa 2 lớp. |
 
 ## Thủy Ấn
 
-Một dấu/địch, tồn tại 2 lượt người đặt. Đặt lại làm mới thời lượng và lấy bậc của kỹ năng đặt gần nhất. Chỉ đòn sát thương đánh trúng của chủ dấu tiêu hao; né tránh hoặc người khác đánh không tiêu hao.
+Nội tại của đòn thường luôn có: khi đánh thường hoặc dùng kỹ năng đơn thể đánh trúng, mục tiêu chưa mang dấu của Fleurdelys nhận Thủy Ấn 2 lượt. Đã có dấu thì kích hoạt và tiêu hao; không đặt lại trong cùng lần đánh. Đánh thường kích hoạt thêm 35% Nội lực sát thương Phép. Né tránh hoặc người khác đánh không tiêu hao dấu.
 
-| Đòn kích hoạt | Cơ bản B1→B5 | Nội lực hiện tại B1→B5 |
-|---|---|---|
-| Khác hệ Phong | 4 / 7 / 10 / 13 / 16 | 40 / 42.5 / 45 / 47.5 / 50% |
-| Hệ Phong | 8 / 14 / 20 / 26 / 32 | 60 / 65 / 70 / 75 / 80% |
+Dấu không có bậc riêng. Sát thương thêm phụ thuộc đòn/kỹ năng kích hoạt và bậc kỹ năng đó. Hai lượt kiếm Hồi Lưu cũng tuân theo đặt/kích hoạt: vào trận không có dấu thì lượt đi đặt, lượt về kích hoạt; đã có dấu thì lượt đi kích hoạt, lượt về đặt lại. Hai lượt kiểm tra trúng độc lập, sát thương và hiệu ứng xảy ra theo từng lượt hoạt ảnh. Sát thương kích hoạt chịu Kháng phép/Giảm thương, không kiểm tra trúng thêm và không bị chia đôi.
 
-Sát thương kích hoạt là Phép, không kiểm tra trúng thêm lần nữa, chịu Kháng phép/Giảm thương. Dấu cũ được tiêu hao trước khi đặt dấu mới; dấu vừa đặt không kích hoạt trên chính lượt kiếm đó. Lượt kiếm về có thể tiêu hao dấu do lượt đi đặt; sát thương dấu không bị chia đôi. Giao Hòa chỉ thêm tối đa một lớp trong cả lần thi triển, kể cả trúng nhiều địch/hai lượt kiếm; thêm lớp làm mới thời lượng chung.
+Giao Hòa thêm tối đa một lớp trong cả lần thi triển, kể cả trúng nhiều địch/hai lượt kiếm; thêm lớp làm mới thời lượng chung. Thủy Lực chỉ cộng sau đòn kích hoạt combo, không tăng ngược sát thương của chính đòn đó. Cửa sổ combo kết thúc khi hết lượt vừa lướt; đánh hụt hoặc đặt dấu mới không hồi chiêu.
 
-Hút máu tính một lần theo toàn bộ sát thương thực và số địch thực sự trúng của cả hai lượt kiếm: một địch 100% hiệu năng, từ hai địch 33%. Hồi sinh giữ Năng lượng/hồi chiêu/thứ tự lượt; không cấp lượt ngay; chọn vị trí trống gần thi thể nếu bị chiếm, không hồi sinh triệu hồi đã biến mất.
+Hút máu tính một lần theo toàn bộ sát thương thực và số địch thực sự trúng của cả hai lượt kiếm: một địch 100% hiệu năng, từ hai địch 33%. Có thể chọn thi thể trên bản đồ, bấm ô đồng đội hoặc danh sách mục tiêu khi đang dùng hồi sinh. Hồi sinh giữ Năng lượng/hồi chiêu/thứ tự lượt; không cấp lượt ngay; chọn vị trí trống gần thi thể nếu bị chiếm, không hồi sinh triệu hồi đã biến mất.
 
 ## Hình ảnh
 

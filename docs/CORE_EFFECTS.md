@@ -91,3 +91,10 @@ Bubble tên chỉ giải thích chung. Giá trị từng bậc, lượng phản 
 - Ẩn Nấp (`hide`): tăng Né tránh theo%, giảm toàn bộ thành phần sát thương của đòn trúng đầu tiên. Tiêu hao lớp bảo vệ riêng; không mất buff Né tránh. DoT và đòn né không tiêu hao.
 
 Tên hiệu ứng dùng bubble diễn giải chung; giá trị/thời lượng hiện bên cạnh theo quy cách hiện có.
+
+## Hiệu ứng Fleurdelys (v0.47.1)
+
+- Thủy Ấn (`waterMark`): 2 lượt nguồn. Đặt khi đòn thường/kỹ năng đơn thể đánh trúng mục tiêu chưa có dấu; có dấu thì kích hoạt và tiêu hao. Hồi Lưu xử lý từng lượt kiếm theo quy tắc này. Sát thương thêm thuộc kỹ năng kích hoạt, dấu không có bậc.
+- Thủy Lực (`tidalForce`): tăng Nội lực phẳng và điểm % Chí mạng trong 1 lượt nguồn, chỉ sau combo lướt → đánh thường kích hoạt dấu trong cùng lượt. Không cộng dồn.
+- Giao Hòa (`waterHarmony`): Né tránh/Kháng phép mỗi lớp, tối đa 2 lớp, một lớp mỗi đòn thường hoặc toàn bộ lần thi triển; nhận lớp làm mới 2 lượt.
+- Sinh Lưu (`lifeFlow`): tăng điểm % Hút máu trong 3 lượt, không cộng dồn.
