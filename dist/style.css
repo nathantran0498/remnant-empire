@@ -730,3 +730,14 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 .art-fleurdelys{background-image:url(skill-fleurdelys.webp)}.actor-art[data-actor-sheet="fleurdelys"]{background-image:url(actor-fleurdelys.webp)}.companion-portrait-art.companion-portrait-fleurdelys{background-image:url(companion-fleurdelys.webp);background-position:50% 30%}.companion-summary-icon .companion-portrait-fleurdelys{background-size:220%;background-position:50% 10%}.unit-button.is-revivable .unit-name{color:#a5dfec}.unit-button.is-revivable{opacity:.8}
 
 .revive-targets{display:grid;gap:5px;padding:8px;margin:6px 0;border:1px solid #d4c28b66;border-radius:8px;background:#173b3d99}.revive-targets[hidden]{display:none}.revive-targets>small{font-size:9px;color:#c4e9ef;line-height:1.4}.revive-targets button{display:grid;gap:2px;text-align:left;padding:6px 8px;background:#d9e8df;color:#153f43;font-size:11px}.revive-targets button small{font-size:9px}.revive-targets button[aria-pressed="true"]{background:#f5dfab}.revive-targets button:disabled{opacity:.45}
+
+/* Pointer targeting follows the sprite alpha on canvas; DOM labels never intercept terrain clicks. */
+#unit-buttons .unit-button,#unit-buttons .unit-name{pointer-events:none}
+#unit-buttons .unit-button:focus-visible::after{content:none}
+#turns .turn-token{font:inherit;text-align:left;cursor:pointer;background:#e4e4d2;color:#253a2f;border:1px solid #aeb997;flex-shrink:0}
+#turns .turn-token.current{background:#f0d898;color:#3c3619;border-color:#d4b77b}
+#turns .turn-token:hover:not(:disabled),#turns .turn-token:focus-visible{background:#fff0c8;border-color:#d4b77b;outline:none}
+#turns .turn-token:disabled{background:#c9d0bf;color:#5c6b54;border-color:#a3ad96;cursor:default}
+.world-resource .world-entity-label{color:#fff1b8;font-weight:600;text-shadow:0 1px 3px #07150c,0 0 5px #07150c,1px 0 2px #07150c,-1px 0 2px #07150c}
+
+#turns .turn-token small{color:#53634c}

@@ -25,3 +25,10 @@ V0.13.2: `arena-status` dùng một cột: tên/avatar, Máu, Năng lượng, h�
 V0.13.3: mọi ô kỹ năng dùng biểu tượng chi phí góc dưới trái; số lượng thuốc chuyển góc dưới phải. Ô kỹ năng mục tiêu có cooldown góc trên phải từ đồng hồ lượt/cooldown của chính đơn vị đó. Hai rail hiệu ứng nhân vật chính độc lập selection, buff trái/debuff phải ngoài dock, cùng renderer và hover/focus/click với chip mục tiêu. Màn hẹp chuyển hai rail lên ngoài cạnh trên, vẫn chia trái/phải. Không có hiệu ứng thì ẩn nhóm tương ứng.
 
 V0.14.2: nhân vật chính không mở bubble mục tiêu hoặc tooltip nhân vật trên chiến trường. Nút/hit-area tự thân bị vô hiệu hóa ngoài lúc đang chọn self/buff tự dùng được; khi chọn self, bật vòng chỉ báo và xác nhận tại nhân vật, không mở bảng mục tiêu. Kỹ năng chọn vùng vẫn chọn đất tại tọa độ đó mà không chọn nhân vật.
+
+## Chọn nhân vật và di chuyển trong arena (v0.47.2)
+
+- Khi đang chọn Di chuyển, mọi cú bấm lên bản đồ dùng tọa độ điểm đến, kể cả gần/trên sprite. Địa hình bị chặn vẫn báo không hợp lệ; không chuyển sang chọn đối thủ. Các nút thứ tự hành động và nút chọn đơn vị không chọn mục tiêu trong chế độ này.
+- Chuột/chạm chọn sprite theo alpha của đúng khung hoạt ảnh đang vẽ, có xét lật hướng, nghiêng người, bay và tư thế ngã. Tên, thanh Máu, bóng đổ, phần trong suốt và hộp DOM không bắt chọn. Các nhãn DOM không chặn cú bấm xuống canvas.
+- Thanh thứ tự hành động là nút có thể bấm hoặc dùng bàn phím để chọn từng đơn vị khi sprite chồng lên nhau. Hover/focus hiện vòng vàng dưới chân mà không chọn hoặc tiêu hao tài nguyên. Dùng lại quy trình chọn/lần hai xác nhận cho kỹ năng.
+- Tên tài nguyên trong thám hiểm dùng màu sáng #fff1b8 và bóng chữ tối; giữ cách hiện tên khi hover/focus hiện có.
