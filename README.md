@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.42.2**.
+Game RPG chiến thuật theo lượt · **v0.42.3**.
 
 ## Vào game
 
@@ -27,6 +27,7 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 
 | Phiên bản | Cập nhật tổng thể |
 |---|---|
+| **0.42.3** | Danh sách chọn trang bị ở trang Nhân vật có thanh cuộn riêng khi nhiều món; khung thông tin bám theo món khi cuộn. |
 | **0.42.2** | Danh sách Đồng Hành luôn sắp xếp theo tên A–Z, kể cả khi đổi đội hình hoặc quay lại từ hồ sơ. |
 | **0.42.1** | Đòn đánh thường Wrathnar chuyển về cận chiến1.5m; đồng bộ tỷ lệ rơi vật phẩm nhiệm vụ từ quái ở65%. |
 | **0.42.0** | Cân lại dòng chỉ số thêm cơ bản theo độ hiếm; Nhanh Nhẹn cộng điểm cố định, thêm Giảm thương và hỗ trợ bước0.1 cho các dòng tỷ lệ tương ứng. Áp dụng cho trang bị cũ, giữ số dòng và dòng đặc biệt. Đồng Hành trên server thử nghiệm luôn cấp tối đa; dấu nhiệm vụ được đặt cách đầu NPC. Thêm hai Xa Phu, dịch chuyển50 Relz và Đá Hồi Thành. |
