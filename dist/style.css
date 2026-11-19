@@ -676,3 +676,36 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 #equipment-list{max-height:min(520px,60dvh);overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#c4af79 #172b21;padding-right:6px}#equipment-list>.inventory-item{flex-shrink:0}#equipment-list::-webkit-scrollbar{width:8px}#equipment-list::-webkit-scrollbar-track{background:#172b21;border-radius:6px}#equipment-list::-webkit-scrollbar-thumb{background:#c4af79;border:2px solid #172b21;border-radius:6px}#equipment-list::-webkit-scrollbar-thumb:hover{background:#e3cd94}
 
 .world-questpoint-icon{display:block;margin:0 auto;color:#ffe39a;font-size:25px;line-height:1;text-shadow:0 0 10px #efc368}.world-questpoint .world-entity-label{color:#ffe39a;background:#13231dcc;border:1px solid #c5a85d66;border-radius:4px;padding:3px 7px}.mini-marker.mini-questpoint{background:#243d30;color:#ffe39a;width:19px;height:19px;border:1px solid #d0b36c;font-size:13px;line-height:17px}
+
+/* Guide: light paper, gold edging and navy ink. */
+#help{--guide-ink:#18375b;--guide-gold:#bb963f;width:min(960px,calc(100vw - 40px));height:min(660px,calc(100dvh - 40px));max-width:none;max-height:calc(100dvh - 40px);padding:0;overflow:hidden;background:#fff;color:var(--guide-ink);border:2px solid var(--guide-gold);border-radius:14px;box-shadow:0 28px 100px #030e224d;scrollbar-color:#bb963f #f4f6fa}
+#help[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#help::backdrop{background:#07152bb8;backdrop-filter:blur(6px)}
+#help .help-header{position:relative;padding:26px 30px 20px;border-bottom:1px solid #e7d7b0;background:#fff}
+#help .eyebrow{color:#294c72;font-size:9px;letter-spacing:2px}
+#help h2{margin:8px 0 7px;font-size:28px;line-height:1.25;color:var(--guide-ink)}
+#help #help-description{margin:0;color:#345578;font-size:12px;line-height:1.6}
+#help button.close{position:absolute;right:18px;top:18px;width:32px;height:32px;padding:0;border:1px solid #d4b66f;background:#fff;color:var(--guide-ink);border-radius:8px;font-size:22px;line-height:1}
+#help .help-layout{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:0}
+#help .help-tabs{display:flex;flex-direction:column;gap:7px;padding:20px 14px;overflow:auto;border-right:1px solid #e7d7b0;background:#f7f9fc;scrollbar-width:thin;scrollbar-color:#b89851 #f7f9fc}
+#help .help-tabs button{display:flex;align-items:center;gap:10px;flex-shrink:0;width:100%;padding:12px 11px;text-align:left;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--guide-ink);box-shadow:none;font-size:12px;line-height:1.5}
+#help .help-tabs button span{color:#496787;font-size:10px;font-weight:600}
+#help .help-tabs button b{color:inherit;font-size:inherit;font-weight:600}
+#help .help-tabs button:hover{background:#edf2f9;border-color:#d7e0eb;transform:none}
+#help .help-tabs button[aria-selected="true"]{background:#fcf4df;border-color:#c5a24f;box-shadow:inset 3px 0 #bb963f}
+#help .help-content{min-width:0;overflow-y:auto;overscroll-behavior:contain;padding:26px 32px;scrollbar-width:thin;scrollbar-color:#b89851 #f4f6fa}
+#help .help-content::-webkit-scrollbar{width:7px}
+#help .help-content::-webkit-scrollbar-thumb{background:#b89851;border:2px solid #fff;border-radius:5px}
+#help .help-section-label{display:block;margin-bottom:8px;font-size:10px;font-weight:600;color:#345578}
+#help .help-panel h3{margin:0 0 10px;font-size:21px;line-height:1.4;color:var(--guide-ink)}
+#help .help-panel .help-intro{margin:0 0 24px;color:#345578;font-size:12px;line-height:1.7}
+#help .help-panel ul{list-style:none;padding:0;margin:0;display:grid;gap:19px}
+#help .help-panel li{padding:0;margin:0;color:var(--guide-ink)}
+#help .help-panel li>b{display:block;margin-bottom:4px;color:var(--guide-ink);font-size:13px}
+#help .help-panel li p{margin:0;color:#24486d;font-size:12px;line-height:1.85}
+#help .help-panel .help-note{margin:24px 0 0;padding:13px 15px;border-left:3px solid #c5a24f;border-radius:0 6px 6px 0;background:#fcf7e9;color:#24486d;font-size:11px;line-height:1.8}
+#help .help-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 24px;border-top:1px solid #e7d7b0;background:#fff}
+#help .help-footer>span{font-size:10px;color:#345578}
+#help .help-footer .primary{padding:10px 25px;background:#fcf4df;color:var(--guide-ink);border:1px solid #bb963f;border-radius:7px;font-weight:700;box-shadow:none}
+#help button:focus-visible,#help .help-panel:focus-visible{outline:2px solid #234f81;outline-offset:3px}
+@media(max-width:600px){#help{width:calc(100vw - 20px);height:calc(100dvh - 24px);max-height:calc(100dvh - 24px);border-radius:10px}#help .help-header{padding:23px 18px 17px}#help h2{font-size:24px}#help #help-description{max-width:85%;font-size:11px}#help .help-layout{grid-template-columns:124px minmax(0,1fr)}#help .help-tabs{padding:13px 7px;gap:6px}#help .help-tabs button{padding:10px 8px;gap:6px;font-size:11px;flex-wrap:wrap}#help .help-tabs button span{font-size:9px}#help .help-tabs button b{flex-basis:100%}#help .help-content{padding:20px 15px}#help .help-panel h3{font-size:18px}#help .help-panel li>b{font-size:12px}#help .help-panel li p{font-size:11px}#help .help-footer{padding:13px 16px}#help .help-footer>span{max-width:145px;font-size:9px}}
