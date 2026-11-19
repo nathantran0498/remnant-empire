@@ -1,4 +1,4 @@
-# Lò chế tạo Arch · v0.43.3
+# Lò chế tạo Arch · v0.43.4
 
 Thay lựa chọn Cường hóa bằng **Chế tạo**. Popup dùng phong cách game, hai tab folder **Hợp thành / Chế tạo**, nút quay lại hội thoại Arch và Thoát. Mua, Bán và lựa chọn nhiệm vụ giữ nguyên; Khảm nạm tiếp tục khóa.
 
@@ -33,21 +33,21 @@ Miniboss không tự thêm loại rơi mới; đội hộ vệ đúng loại/khu
 
 ## Chế tạo trang bị
 
-Thanh công thức bên trái mở/thu gọn theo nhóm, cho chọn mọi class. Hiện có36 công thức từ catalog hiện hành, không bổ sung mẫu trang bị mới:
+Thanh công thức bên trái mở/thu gọn theo nhóm, cho chọn mọi class. Hiện có61 công thức từ catalog hiện hành, không bổ sung mẫu trang bị mới:
 
 | Nhóm | Cấp trang bị | Nguyên liệu |
 |---|---:|---|
-| Vũ khí (6 class) | 10 / 20 | 3 Gỗ công nghiệp + 3 Đá công nghiệp |
-| Mũ (3 nhóm giáp) | 10 / 20 | 2 Da cứng + 3 Đá công nghiệp |
-| Giáp (3 nhóm giáp) | 15 / 25 | 3 Da cứng + 4 Đá công nghiệp |
-| Găng tay | 15 / 25 | 3 Da cứng + 2 Gỗ công nghiệp |
-| Giày | 15 / 25 | 3 Da cứng + 2 Gỗ công nghiệp |
+| Vũ khí (6 class) | 5 / 10 / 20 / 30 | 3 Gỗ công nghiệp + 3 Đá công nghiệp |
+| Mũ (3 nhóm giáp) | 5 / 10 / 20 / 30 | 2 Da cứng + 3 Đá công nghiệp |
+| Giáp (3 nhóm giáp) | 5 / 15 / 25 | 3 Da cứng + 4 Đá công nghiệp |
+| Găng tay | 5 / 15 / 25 | 3 Da cứng + 2 Gỗ công nghiệp |
+| Giày | 5 / 15 / 25 | 3 Da cứng + 2 Gỗ công nghiệp |
 | Nhẫn (2 loại) | 15 / 25 | 4 Ngọc tinh chế + 1 Đá công nghiệp |
-| Dây chuyền (2 loại) | 10 / 20 | 4 Ngọc tinh chế + 1 Đá công nghiệp |
+| Dây chuyền (2 loại) | 10 / 20 / 30 | 4 Ngọc tinh chế + 1 Đá công nghiệp |
 
-Các món chưa được người dùng ghi cấp lấy mốc sớm nhất từ Lv10 trở lên trong catalog: găng tay/giày/nhẫn Lv15, dây chuyền Lv10. Mốc Lv20 dùng cùng loại và số lượng nguyên liệu với Lv10; mốc Lv25 tương ứng Lv15. Chưa mở công thức Lv30. Người chơi chọn độc lập cấp1–5 của hai loại nguyên liệu. Luôn nhận một trang bị thuộc công thức đã chọn, không tự mặc; điều kiện mặc theo class/cấp giữ nguyên.
+Các nhóm cấp **5–10 / 15–20 / 25–30** dùng chung loại và số lượng nguyên liệu theo từng slot trong bảng. Mở tất cả mẫu catalog có sẵn ở các mốc này, không chế tạo đồLv1 và không tự thêm mẫu/cấp mới. Người chơi chọn độc lập cấp1–5 của hai loại nguyên liệu. Luôn nhận một trang bị thuộc công thức đã chọn, không tự mặc; điều kiện mặc theo class/cấp giữ nguyên.
 
-Phí chế tạo là **75% giá Common của đúng món và cấp trong shop**, làm tròn xuống thành Relz nguyên; không thay đổi theo kết quả roll độ hiếm. Món Lv10 có giá Common165 → phí123; món Lv15 có giá Common240 → phí180; Lv20 phí236 và Lv25 phí292 Relz. Giao diện chỉ ghi số tiền trên nút Chế tạo, không ghi công thức giá. Thiếu nguyên liệu/Relz, công thức không hợp lệ hoặc đầy ngăn thành phẩm không trừ đồ/tiền.
+Phí chế tạo là **75% giá Common của đúng món và cấp trong shop**, làm tròn xuống thành Relz nguyên; không thay đổi theo kết quả roll độ hiếm. Món Lv5 phí67; Lv10 có giá Common165 → phí123; món Lv15 có giá Common240 → phí180; Lv20 phí236, Lv25 phí292 và Lv30 phí348 Relz. Giao diện chỉ ghi số tiền trên nút Chế tạo, không ghi công thức giá. Thiếu nguyên liệu/Relz, công thức không hợp lệ hoặc đầy ngăn thành phẩm không trừ đồ/tiền.
 
 ## Tỷ lệ độ hiếm
 

@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.43.3**.
+Game RPG chiến thuật theo lượt · **v0.43.4**.
 
 ## Vào game
 
@@ -27,6 +27,7 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 
 | Phiên bản | Cập nhật tổng thể |
 |---|---|
+| **0.43.4** | Đồng bộ công thức theo loại trang bị cho nhóm cấp5–10 /15–20 /25–30; mở đủ61 mẫu có sẵn tại lò rèn Arch. |
 | **0.43.3** | Thêm Thỏi Đồng cấp1–5: hợp thành3:1 từ Quặng đồng, có hình đại diện và lưu trong Túi đồ. |
 | **0.43.2** | Mở thêm công thức chế tạo trang bị Lv20–25, dùng cùng loại và lượng nguyên liệu như Lv10–15. Nâng tỷ lệ độ hiếm tương ứng tối đa từ40% lên65% và phân bổ lại các kết quả còn lại. Quái thường có20% rơi1 món tối đaEpic; Miniboss rơi2–4 món tối đaLegendary, theo bậc trang bị gần cấp quái. Thêm Phân Giải Trang Bị tại Arch, hoàn1 nguyên liệu theo loại/độ hiếm; Mythic tạm khóa. |
 | **0.43.1** | Làm mới Hướng dẫn: sáu nhóm tính năng chính, điều hướng bên trái và nội dung bên phải; giao diện nền trắng, viền vàng, chữ xanh dương đậm. |
