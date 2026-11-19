@@ -2,14 +2,14 @@
 
 Wrathnar bổ sung ở v0.40.0 dùng bộ chỉ số trong tài liệu mới của người dùng; xem [WRATHNAR.md](WRATHNAR.md). Bảng hiệu chỉnh bên dưới áp dụng cho bốn đồng hành của v0.39.0.
 
-Từ v0.46.1, Robin giữ Nội lực gốc 3, không tăng theo cấp.
+Từ v0.46.2, Robin giữ Nội lực gốc 1, không tăng theo cấp.
 
 Các bảng dưới đây là chỉ số hiện tại, thay bộ chỉ số trong các tài liệu phiên bản trước. Dạng `gốc / tăng mỗi cấp`. Máu/Năng lượng tối đa làm tròn xuống; Tốc độ cố định. Chỉ số tính lại khi tải hồ sơ và tạo actor, không ghi bản chụp vào save.
 
 | Chỉ số | Samaira | Sativa | Zagreus | Robin |
 |---|---:|---:|---:|---:|
 | Sức mạnh |14 / 2.1|1 / 0|9 / 1.5|14 / 2.2|
-| Nội lực |1 / 0|15 / 2.3|6 / 0.55|3 / 0|
+| Nội lực |1 / 0|15 / 2.3|6 / 0.55|1 / 0|
 | Giáp |10 / 1.3|7 / 0.9|14 / 2.1|8 / 1.1|
 | Kháng phép |11 / 1.4|13 / 1.75|9 / 1.4|8 / 1.1|
 | Máu |66 / 7|65 / 7|78 / 8.5|59 / 6.5|
