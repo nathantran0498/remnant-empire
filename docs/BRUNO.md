@@ -19,3 +19,5 @@ All active damage coefficients stay100% Strength across five ranks. All damage i
 ## Validation
 
 `tests/bruno.test.mjs` verifies the original portrait hash/embedded bytes, save compatibility, ranks, disarm hit/proc gating and player/AI restrictions, challenge/crit consumption, dodge cooldown caps, ray collisions/range/ally blocking, combo conditions, and actual hook/ground/flank combat in module and standalone builds. Chromium checks cover desktop/mobile, original avatar, actor textures, hook displacement, combo and disarm in both builds. Eight pose frames and seven VFX paths are checked for finite geometry and zero gameplay RNG consumption. Existing companion, actor, effect, combat and test-server regressions pass.
+
+In v0.46.4 all seven skill icons were repainted; the new `skill-brunorevised.webp` asset also invalidates old web caches. Portrait, combat poses and gameplay parameters are unchanged.

@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.46.3**.
+Game RPG chiến thuật theo lượt · **v0.46.4**.
 
 ## Vào game
 
@@ -27,6 +27,7 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 
 | Phiên bản | Cập nhật tổng thể |
 |---|---|
+| **0.46.4** | Carlia giảm Nội lực gốc/tăng trưởng và sát thương kỹ năng; đánh thường 80–100% Nội lực. Làm mới toàn bộ 7 hình kỹ năng Bruno. |
 | **0.46.3** | Dọn bundle phiên bản cũ và portrait đã thay thế; build tự dọn tệp cũ, thêm gói chơi offline/web gọn riêng. |
 | **0.46.2** | Nội lực gốc của Robin giảm về 1, không tăng theo cấp; áp dụng cho save hiện có. |
 | **0.46.1** | Robin không còn tăng Nội lực theo cấp; giữ Nội lực gốc 3 và tự tính lại cho save hiện có. |
