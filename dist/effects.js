@@ -1,6 +1,7 @@
 (function(root){
 'use strict';
 const D={
+ disarm:{name:'Giải Giới',polarity:'negative'},challenge:{name:'Thách Thức',polarity:'positive'},elation:{name:'Đắc Ý',polarity:'positive',critBonus:10},
  courage:{name:'Dũng Khí',polarity:'positive',power:.1},
  controlImmunity:{name:'Kháng Ma Thuật',polarity:'positive'},warriorBlessing:{name:'Ban Phước',polarity:'positive',accuracy:3,missingRatio:.04,minimum:6},pull:{name:'Kéo Về',polarity:'negative',meleeRange:1.5,instant:true},
  empower:{name:'Cường Hóa',polarity:'positive',critBonus:3},stalk:{name:'Rình Rập',polarity:'positive',healthRatio:.08},deepWound:{name:'Vết Thương Sâu',polarity:'negative',tickOn:'targetStart',damageType:'true',healthRatio:.04,accuracyLoss:10,fixedDamage:true},hide:{name:'Ẩn Nấp',polarity:'positive',evasionPercent:.15,firstHitReduction:.2,guardAvailable:true},
@@ -18,6 +19,7 @@ const D={
 const number=x=>Number(Number(x||0).toFixed(2)),pct=x=>number(x*100)+'%';
 function resolve(spec){const id=typeof spec==='string'?spec:spec.type||spec.coreEffect||spec.effect,base=D[id];if(!base)throw Error('Hiệu ứng không hợp lệ: '+id);const e={...base,...(typeof spec==='string'?{}:spec),type:id};if(base.fixedDamage){e.damageType=base.damageType;e.healthRatio=e.healthRatioOverride??base.healthRatio;}return e;}
 const GENERAL={
+ disarm:'Không thể đánh thường; vẫn có thể dùng kỹ năng, di chuyển và vật phẩm.',challenge:'Tăng Né tránh riêng trước đối thủ được đánh dấu. Né thành công đòn của đối thủ đó cho Đắc Ý. Không buộc đối thủ phải tấn công người thi triển.',elation:'Tăng Tỉ lệ chí mạng cho đòn đánh thường hoặc kỹ năng sát thương đơn mục tiêu kế tiếp; tiêu hao khi tung đòn, kể cả bị né. Không cộng dồn.',
  courage:'Tăng Sức mạnh và Nội lực. Hiệu ứng cùng tên không cộng dồn; thi triển lại làm mới thời lượng.',
  controlImmunity:'Ngăn nhận mới các hiệu ứng khống chế di chuyển, hành động và câm lặng; không xóa hiệu ứng đã có và không miễn sát thương hay các bất lợi khác.',warriorBlessing:'Đòn đánh và kỹ năng đơn mục tiêu được tăng Chính xác và gây thêm sát thương Phép theo Máu đã mất của kẻ địch trước đòn đánh. Kỹ năng nhiều đao chỉ hưởng khi dồn vào một mục tiêu.',pull:'Kéo mục tiêu về tầm cận chiến của người thi triển; dừng trước vật cản hoặc đơn vị khác.',
  empower:'Tăng Tỉ lệ chí mạng.',stalk:'Đòn tấn công kế tiếp gây thêm sát thương Phép theo Máu tối đa mục tiêu nếu trúng. Tiêu hao khi ra đòn, kể cả bị né. Kỹ năng nhiều đao chỉ áp dụng cho đao đầu tiên.',deepWound:'Nhận sát thương Chuẩn theo Máu tối đa ở đầu lượt và giảm Chính xác. Sát thương chịu Giảm thương.',hide:'Tăng Né tránh. Giảm sát thương của đòn đánh trúng đầu tiên nhận vào; đòn né không tiêu hao lớp giảm sát thương. Tăng Né tránh vẫn còn sau khi lớp bảo vệ bị dùng.',
@@ -31,6 +33,7 @@ const GENERAL={
 };
 function describe(spec){const e=resolve(spec);if(e.type==='precision'&&e.accuracy>0)return 'Tăng Chính xác và khả năng chí mạng.';return GENERAL[e.type];}
 function details(spec){const e=resolve(spec),n=number;switch(e.type){
+ case 'disarm':return 'Chặn đánh thường';case 'challenge':return `+${e.evasion} Né tránh trước ${e.targetName||'đối thủ đánh dấu'} · Né thành công nhận Đắc Ý +${e.critBonus} điểm % Tỉ lệ chí mạng`;case 'elation':return `+${e.critBonus} điểm % Tỉ lệ chí mạng ở đòn đơn mục tiêu kế tiếp`;
  case 'courage':return `+${pct(e.power)} Sức mạnh và Nội lực`;
  case 'controlImmunity':return 'Miễn hiệu ứng khống chế mới';
  case 'warriorBlessing':return `+${n(e.accuracy)} Chính xác cho đòn đơn mục tiêu · ${pct(e.missingRatio)} Máu đã mất của địch, tối thiểu ${n(e.minimum)} sát thương Phép thêm`;
@@ -69,6 +72,6 @@ function details(spec){const e=resolve(spec),n=number;switch(e.type){
 }}
 function info(spec){const e=resolve(spec);return {name:e.name,description:describe(e),turns:Math.max(0,e.turns||0),source:e.sourceName||e.sourceId||'người gây hiệu ứng'};}
 function visibleStates(unit){if(!unit||unit.hp<=0)return [];const out=[];for(const group of ['buffs','statuses'])for(const [type,effect]of Object.entries(unit[group]||{})){if(!effect||typeof effect!=='object'||!Number.isFinite(Number(effect.turns))||effect.turns<=0||type==='shield'&&!(unit.shield>0))continue;const polarity=D[type]?.polarity||effect.polarity||(group==='buffs'?'positive':'negative');out.push({type,group,polarity,name:D[type]?.name||effect.name||type,turns:Math.floor(effect.turns),permanent:!!effect.permanent,stacks:effect.stacks,effect});}return out.sort((a,b)=>Number(a.polarity==='negative')-Number(b.polarity==='negative'));}
-const CONTROL_EFFECTS=new Set(['slow','root','entangle','stun','freeze','silence','paralysis','electricShock','knockback','pull']);
+const CONTROL_EFFECTS=new Set(['disarm','slow','root','entangle','stun','freeze','silence','paralysis','electricShock','knockback','pull']);
 root.RemnantEffects={CONTROL_EFFECTS,DEFINITIONS:D,resolve,describe,details,info,visibleStates};
 })(globalThis);
