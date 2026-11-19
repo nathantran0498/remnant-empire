@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.44.1**.
+Game RPG chiến thuật theo lượt · **v0.44.2**.
 
 ## Vào game
 
@@ -27,6 +27,7 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 
 | Phiên bản | Cập nhật tổng thể |
 |---|---|
+| **0.44.2** | Cây kỹ năng xem trước dùng chỉ số nhân vật Lv1 chưa trang bị; vẫn thử được đầy đủ các bậc kỹ năng. |
 | **0.44.1** | Xem trước cây kỹ năng ngay khi chọn class: popup cuộn, thông tin từng bậc và cộng/trừ điểm mẫu. |
 | **0.44.0** | Chọn Nam/Nữ khi tạo nhân vật,12 chân dung class4:3 và48 tư thế chiến đấu nữ theo hướng trước/sau; lưu giới tính cùng nhân vật. |
 | **0.43.4** | Đồng bộ công thức theo loại trang bị cho nhóm cấp5–10 /15–20 /25–30; mở đủ61 mẫu có sẵn tại lò rèn Arch. |
