@@ -108,8 +108,28 @@ const FRONTIER_GATE={x:42.2,y:26},frontierBoundary=y=>24+.7*y;
 const frontierCamp=[{x:8,y:33,w:5.8,h:3.6,type:'tent'},{x:18,y:40,w:6,h:3.8,type:'medicalTent'},{x:12,y:20,w:7.5,h:5.5,type:'guardhouse'},{x:26,y:40,w:5,h:3,type:'tent'},{x:4,y:25,w:5,h:3,type:'tent'}];
 const frontierWall=[];for(let y=.7;y<52;y+=.7)if(Math.abs(y-FRONTIER_GATE.y)>2.25)frontierWall.push({x:frontierBoundary(y),y,r:.53,type:'palisade'});
 const frontierProps=[{x:FRONTIER_GATE.x,y:FRONTIER_GATE.y,type:'gate',size:4.5},{x:7,y:31,type:'grain',size:2},{x:22,y:46,type:'barrels',size:1.8}];
+const NPC_QUOTES={
+ cedric:'Tebacia đang trông cậy vào những người lính còn đứng vững.',anderson:'Cổng Tây vẫn đang được canh giữ. Hãy nói cho ta biết chỉ thị của tướng quân.',
+ von:'Khi bóng tối phủ xuống, một ngọn đèn nhỏ cũng có thể dẫn người lạc lối trở về.',harrington:'Đường ngoài thành chẳng mấy yên lành. Hãy mang theo thuốc trước khi lên đường.',arch:'Một vũ khí tốt sẽ giúp ngươi đi xa hơn trong đống tàn tích này.',remy:'Hy vọng ngoài tiền tuyến quân đội chúng ta vẫn có đủ lương thực',ulricht:'Dịch bệnh hoành hành quá, giá mà có phương thuốc để chữa trị căn bệnh kỳ lạ đó cho quân đội',mickey:'Nào, thử thách tiếp theo là gì đây?',ivan:'Hậu tuyến còn đứng vững thì những người ngoài tiền tuyến vẫn còn đường trở về.',
+ alaric:'Chừng nào chiến lũy này còn đứng vững, Solgaard vẫn còn một tấm khiên nơi biên cương.',elise:'Một bao lương đến đúng lúc có thể cứu cả một đội quân.',garrick:'Ta sẽ giữ cổng. Ngươi cứ lo phần đường ngoài kia.',oren:'Ta không hứa chữa được mọi vết thương, nhưng sẽ không bỏ mặc một ai.',lukas:'Đừng để sự yên lặng ngoài chiến lũy đánh lừa ngươi. Ta vẫn thấy những bóng đen di chuyển.',
+ 'coach-solgaard':'Đường dài luôn có chuyến xe chờ người lữ hành. Ngươi muốn đi đâu?','coach-frontier':'Đường dài luôn có chuyến xe chờ người lữ hành. Ngươi muốn đi đâu?'
+};
+const FRONTIER_NPCS=[
+ {id:'alaric',name:'Phó Chỉ huy Alaric',x:20.6,y:23,icon:'⚑',color:'#b4a77b',faction:'army',actorClass:'Paladin'},
+ {id:'elise',name:'Quân nhu Elise',x:25,y:43.5,icon:'▣',color:'#a9bd8f',faction:'army',actorClass:'Ranger'},
+ {id:'garrick',name:'Lính gác Garrick',x:35.5,y:24.5,icon:'⚔',color:'#a6b8a3',faction:'army',actorClass:'Fighter'},
+ {id:'oren',name:'Quân y Oren',x:16.5,y:43.5,icon:'✚',color:'#b7c4b8',faction:'army'},
+ {id:'lukas',name:'Trinh sát Lukas',x:23,y:31,icon:'➶',color:'#9eb58a',faction:'army',actorClass:'Rogue'}
+];
+const FRONTIER_QUEST_BOSS_POINT={x:82,y:15};
+const FRONTIER_QUEST_POINTS=[
+ ...[[52,32],[61,35],[72,32],[82,26],[63,17],[53,12]].map(([x,y],i)=>({id:'frontier-supply-'+(i+1),group:'supplies',name:'Kiện quân nhu '+(i+1),x,y,prop:'grain',action:'Thu hồi quân nhu',description:'Một kiện quân nhu còn nguyên vẹn cạnh xác xe tiếp tế. Có thể mang về cho Elise.'})),
+ ...[['Xe quân nhu cháy',58,23,'wagon','Lớp tro trên xe che giấu dấu niêm phong Tebacia và những đường vân tím.'],['Hố nổ có vệt tím',76,18,'crater','Chất tím đọng giữa hố nổ, giống dấu vết bám trên quân lệnh.'],['Chốt gác bỏ hoang',87,39,'rubble','Chốt gác bị bỏ lại vội vã. Dấu vết chất lạ kéo dài theo tuyến vận chuyển.']].map(([name,x,y,prop,description],i)=>({id:'frontier-investigate-'+(i+1),group:'investigate',name,x,y,prop,action:'Khảo sát',description})),
+ ...[[36,22],[40,28],[42,32]].map(([x,y],i)=>({id:'frontier-repair-'+(i+1),group:'repairs',name:'Chiến lũy hư hỏng '+(i+1),x,y,prop:'rubble',action:'Gia cố chiến lũy',description:'Gia cố điểm phòng thủ này bằng một Bộ Vật Tư Gia Cố do Elise cung cấp.'})),
+ ...[['Thân cây bị bẻ',65,9,'rubble','Thân cây bị bẻ gãy bởi sức mạnh khổng lồ. Trên vỏ cây còn hằn vết móng.'],['Xác xe bị nghiền',85,12,'wagon','Chiếc xe nặng bị nghiền nát. Dấu chân lớn hướng về phía doanh trại.'],['Dấu chân khổng lồ',79,44,'crater','Dấu chân sâu và rộng bất thường. Có cả dấu chân nhỏ hơn đi theo bên cạnh.']].map(([name,x,y,prop,description],i)=>({id:'frontier-track-'+(i+1),group:'tracks',name,x,y,prop,action:'Kiểm tra dấu vết',description}))
+];
 const frontierGroups=[['thieves-18','Dao găm nơi biên giới','frontierThief',19],['thieves-20','Toán đạo tặc phục kích','frontierThief',20],['thieves-22','Bóng tối sau chiến lũy','frontierThief',22],['infantry-20','Đội bộ binh lạc lối','frontierInfantry',20],['infantry-22','Lưỡi kiếm nơi tiền đồn','frontierInfantry',22],['infantry-24','Bộ binh giữa tro tàn','frontierInfantry',24],['archers-19','Mũi tên nơi biên ải','frontierArcher',19],['archers-21','Xạ binh trên đường tiếp tế','frontierArcher',21],['leopards-22','Bầy báo săn hoang','leopard',22],['leopards-25','Nan vuốt miền biên giới','leopard',25]];
-ZONES.frontier={id:'frontier',name:'Tiền đồn Biên giới',subtitle:'Qua chiến lũy là chiến trường hoang tàn',width:96,height:52,spawn:{x:10,y:45},npcs:[{...COACHES['coach-frontier']}],encounters:[],resources:[],obstacles:[...frontierCamp,...frontierWall],props:frontierProps,fires:[],gate:FRONTIER_GATE,road:[{x:10,y:45},{x:27,y:35},FRONTIER_GATE,{x:72,y:17},{x:94,y:12}],color:'#6f6653'};
+ZONES.frontier={id:'frontier',name:'Tiền đồn Biên giới',subtitle:'Qua chiến lũy là chiến trường hoang tàn',width:96,height:52,spawn:{x:10,y:45},npcs:[{...COACHES['coach-frontier']},...FRONTIER_NPCS],encounters:[],resources:[],obstacles:[...frontierCamp,...frontierWall],props:frontierProps,fires:[],gate:FRONTIER_GATE,road:[{x:10,y:45},{x:27,y:35},FRONTIER_GATE,{x:72,y:17},{x:94,y:12}],color:'#6f6653'};
 // Shared access thresholds and displayed monster bands. Encounter IDs remain stable for saves.
 for(const [id,[minLevel,maxLevel]]of Object.entries(ZONE_LEVELS))Object.assign(ZONES[id],{minLevel,maxLevel,levelLabel:`Quái Lv.${minLevel} – ${maxLevel}`});
 for(const [id,portals]of Object.entries(PORTALS))ZONES[id].portals=portals;
@@ -138,7 +158,7 @@ function generateBolspock(seed){
  return zone;
 }
 function generateFrontier(seed){
- const random=seeded(seed||817231),base=ZONES.frontier,n=(a,b)=>a+Math.floor(random()*(b-a+1)),zone={...base,spawn:{...base.spawn},npcs:base.npcs.map(n=>({...n})),encounters:[],resources:[],obstacles:base.obstacles.map(o=>({...o})),props:frontierProps.map(o=>({...o})),fires:[]},occupied=[zone.spawn,...zone.npcs,...base.portals,FRONTIER_GATE];
+ const random=seeded(seed||817231),base=ZONES.frontier,n=(a,b)=>a+Math.floor(random()*(b-a+1)),zone={...base,spawn:{...base.spawn},npcs:base.npcs.map(n=>({...n})),encounters:[],resources:[],obstacles:base.obstacles.map(o=>({...o})),props:frontierProps.map(o=>({...o})),fires:[]},occupied=[zone.spawn,...zone.npcs,...base.portals,FRONTIER_GATE,...FRONTIER_QUEST_POINTS,FRONTIER_QUEST_BOSS_POINT];
  const outside=p=>p.x>frontierBoundary(p.y)+4;
  const place=(battle=false,spacing=3.4)=>{for(let tries=0;tries<1000;tries++){const p={x:4+random()*88,y:4+random()*44};if(battle&&!outside(p)||!walkable(zone,p)||occupied.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<spacing)||frontierCamp.some(o=>p.x>o.x-2&&p.x<o.x+o.w+2&&p.y>o.y-2&&p.y<o.y+o.h+2))continue;occupied.push(p);return p;}throw Error('Cannot place frontier entity');};
  for(const [id,name,type,level]of frontierGroups){const count=type==='leopard'?3:n(2,3),members=Array.from({length:count},()=>member(type,level)),e=encounter(['frontier-'+id,name,0,0,members]);zone.encounters.push({...e,...place(true)});}
@@ -168,5 +188,5 @@ function normalize(value={}){const state={version:2,zoneId:ZONES[value.zoneId]?v
 function collect(state,id,random=Math.random){const item=getZone(state).resources.find(r=>r.id===id);if(!item||state.collected.includes(id))return null;const amount=1+Math.floor(Math.max(0,Math.min(.999999,random()))*3);state.collected.push(id);state.materials[item.type]=Math.min(1e9,state.materials[item.type]+amount);return {type:item.type,amount,name:item.name};}
 Object.assign(ZONES.bolspock,generateBolspock(0));
 Object.assign(ZONES.frontier,generateFrontier(0));
-root.RemnantWorld={WIDTH,HEIGHT,STEP,ZONE_LEVELS,ENCOUNTER_COUNTS,RESOURCE_COUNTS,FRONTIER_GATE,frontierBoundary,REGIONS,COACHES,coachArrival,PORTALS,portalArrival,RESOURCES,MATERIALS,MATERIAL_FAMILIES,FOES,ZONES,MINIBOSS,TAXORR_MINIBOSS,MINIBOSSES,BOLSPOCK_MINIBOSS,FRONTIER_MINIBOSS,dimensions,zoneAccess,enemyStats,enemyXP,walkable,lineClear,pathTo,approach,normalize,collect,getZone,generateZone,regenerate};
+root.RemnantWorld={WIDTH,HEIGHT,STEP,ZONE_LEVELS,ENCOUNTER_COUNTS,RESOURCE_COUNTS,NPC_QUOTES,FRONTIER_NPCS,FRONTIER_QUEST_POINTS,FRONTIER_QUEST_BOSS_POINT,FRONTIER_GATE,frontierBoundary,REGIONS,COACHES,coachArrival,PORTALS,portalArrival,RESOURCES,MATERIALS,MATERIAL_FAMILIES,FOES,ZONES,MINIBOSS,TAXORR_MINIBOSS,MINIBOSSES,BOLSPOCK_MINIBOSS,FRONTIER_MINIBOSS,dimensions,zoneAccess,enemyStats,enemyXP,walkable,lineClear,pathTo,approach,normalize,collect,getZone,generateZone,regenerate};
 })(globalThis);
