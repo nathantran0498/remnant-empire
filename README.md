@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.44.2**.
+Game RPG chiến thuật theo lượt · **v0.45.0**.
 
 ## Vào game
 
@@ -13,7 +13,7 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 ## Tính năng chính
 
 - Đổi class trong cây kỹ năng: lần đầu miễn phí, sau đó 10,000 Relz; tự tháo trang bị và hoàn toàn bộ điểm.
-- Đồng Hành Samaira Raven, Sativa Somniferum, Zagreus Aphelion, Robin Black và Wrathnar: chọn vào đội, học/cài kỹ năng và điều khiển riêng trong combat; Quỷ Cẩu tự chiến đấu.
+- Đồng Hành Samaira Raven, Sativa Somniferum, Zagreus Aphelion, Robin Black, Wrathnar và Carlia Toccata: chọn vào đội, học/cài kỹ năng và điều khiển riêng trong combat; Quỷ Cẩu tự chiến đấu.
 - Sáu class: Fighter, Paladin, Rogue, Ranger, Warlock, Wizard; phát triển tới Lv30 với cây kỹ năng riêng.
 - Chiến đấu theo lượt, di chuyển theo mét, kỹ năng đơn mục tiêu/AoE, Action và Bonus Action.
 - Thám hiểm Solgaard, rừng Irrowa, đầm lầy Taxorr, hậu tuyến Bolspock và Tiền đồn Biên giới; gặp NPC, thu thập tài nguyên, chiến đấu và săn miniboss.
@@ -27,6 +27,7 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 
 | Phiên bản | Cập nhật tổng thể |
 |---|---|
+| **0.45.0** | Thêm Carlia Toccata — TIẾNG ĐÀN MỘNG MƠ: avatar gốc, hoạt ảnh chiến đấu, kỹ năng hồi Máu, Khiên Ảo, buff đồng đội và thanh tẩy; sát thương luôn cộng 100% Nội lực. |
 | **0.44.2** | Cây kỹ năng xem trước dùng chỉ số nhân vật Lv1 chưa trang bị; vẫn thử được đầy đủ các bậc kỹ năng. |
 | **0.44.1** | Xem trước cây kỹ năng ngay khi chọn class: popup cuộn, thông tin từng bậc và cộng/trừ điểm mẫu. |
 | **0.44.0** | Chọn Nam/Nữ khi tạo nhân vật,12 chân dung class4:3 và48 tư thế chiến đấu nữ theo hướng trước/sau; lưu giới tính cùng nhân vật. |
