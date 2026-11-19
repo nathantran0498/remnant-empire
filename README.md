@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.46.2**.
+Game RPG chiến thuật theo lượt · **v0.46.3**.
 
 ## Vào game
 
@@ -27,6 +27,7 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 
 | Phiên bản | Cập nhật tổng thể |
 |---|---|
+| **0.46.3** | Dọn bundle phiên bản cũ và portrait đã thay thế; build tự dọn tệp cũ, thêm gói chơi offline/web gọn riêng. |
 | **0.46.2** | Nội lực gốc của Robin giảm về 1, không tăng theo cấp; áp dụng cho save hiện có. |
 | **0.46.1** | Robin không còn tăng Nội lực theo cấp; giữ Nội lực gốc 3 và tự tính lại cho save hiện có. |
 | **0.46.0** | Thêm Bruno — ĐẠO CHÍCH KIÊU NGẠO: avatar gốc, kỹ năng đổi vị trí, thách đấu, Giải Giới, dây móc 2.5m và combo kéo/chém; hình chiến đấu và icon riêng. |

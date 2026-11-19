@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync,readdirSync} from 'node:fs';
+import {inflateRawSync} from 'node:zlib';
+const root=new URL('../',import.meta.url),read=file=>readFileSync(new URL(file,root)),version=JSON.parse(read('package.json')).version;
+function unzip(bytes){const end=bytes.length-22;assert.equal(bytes.readUInt32LE(end),0x06054b50);const files=new Map();let pos=bytes.readUInt32LE(end+16);for(let n=0;n<bytes.readUInt16LE(end+10);n++){assert.equal(bytes.readUInt32LE(pos),0x02014b50);const len=bytes.readUInt16LE(pos+28),name=bytes.subarray(pos+46,pos+46+len).toString(),offset=bytes.readUInt32LE(pos+42),size=bytes.readUInt32LE(pos+20),start=offset+30+bytes.readUInt16LE(offset+26)+bytes.readUInt16LE(offset+28);assert.ok(!name.includes('..'));const raw=inflateRawSync(bytes.subarray(start,start+size));assert.equal(raw.length,bytes.readUInt32LE(pos+24));files.set(name,raw);pos+=46+len+bytes.readUInt16LE(pos+30)+bytes.readUInt16LE(pos+32);}return files;}
+test('clean release has only its current bundles and packages retain exact files without source/offline duplication',async()=>{
+ await import('../scripts/package-game.mjs');
+ const html=read('dist/index.html').toString(),js=html.match(/src="(assets\/game-[^"]+)"/)[1],css=html.match(/href="(assets\/style-[^"]+)"/)[1],bundles=readdirSync(new URL('dist/assets/',root)).filter(n=>/^(game|style)-.*\.(js|css)$/.test(n));assert.deepEqual(bundles.sort(),[js.slice(7),css.slice(7)].sort());
+ const offline=unzip(read(`releases/Remnant-of-the-Empire-v${version}-offline.zip`)),web=unzip(read(`releases/Remnant-of-the-Empire-v${version}-web.zip`));assert.deepEqual([...offline.keys()].sort(),['HUONG-DAN.txt','Remnant-of-the-Empire.html']);assert.deepEqual(offline.get('Remnant-of-the-Empire.html'),read('dist/Remnant-of-the-Empire.html'));assert.equal(web.has('Remnant-of-the-Empire.html'),false);assert.ok(web.has(js)&&web.has(css));assert.deepEqual(web.get('index.html'),read('dist/index.html'));for(const [name,raw]of web)if(name!=='HUONG-DAN.txt')assert.deepEqual(raw,read('dist/'+name));assert.ok([...web.keys()].every(n=>n==='index.html'||n==='HUONG-DAN.txt'||n.startsWith('assets/')));
+ for(const name of ['companion-samaira.webp','companion-sativa.webp','companion-zagreus.webp','companion-robin.webp'])assert.equal(web.has('assets/'+name),false);
+ const content=html+'\n'+web.get(css)+'\n'+web.get(js);for(const match of content.matchAll(/(?:src="|href="|url\()(assets\/[\w.-]+)(?:\?[^"\s)]*)?/g))assert.ok(web.has(match[1]),'Missing runtime asset '+match[1]);
+ for(const name of ['companion-carlia.webp','companion-bruno.webp','companion-robinportrait.webp','companion-wrathnar.png']){const bytes=read('dist/assets/'+name);assert.deepEqual(web.get('assets/'+name),bytes);assert.ok(offline.get('Remnant-of-the-Empire.html').includes(Buffer.from(bytes.toString('base64'))));}
+});
