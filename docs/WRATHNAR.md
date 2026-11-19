@@ -34,7 +34,7 @@ Mỗi kỹ năng tối đa5 bậc; dùng4 ô chủ động, bị động luôn �
 Các quy ước triển khai:
 
 - Kháng Ma Thuật ngăn khống chế mới: Choáng, Đóng Băng, Bất Động, Trói Chân, Làm Chậm, Câm Lặng, Tê Liệt, Sốc Điện, Đẩy Lùi và Kéo Về. Không tẩy hiệu ứng có sẵn; không miễn sát thương, độc, chảy máu hoặc giảm phòng thủ. Khiên Ảo có cùng thời lượng2 lượt.
-- Ban Phước tính sát thương thêm từ Máu đã mất của kẻ địch trước mỗi đòn, chịu Kháng phép/Giảm thương bình thường. Chính xác cộng riêng khi kiểm tra đòn đơn mục tiêu; không tăng Chính xác toàn cục cho AoE. Song đao dồn một địch được hưởng; chia hai địch không được hưởng.
+- Ban Phước tính sát thương thêm từ Máu đã mất của kẻ địch trước mỗi đòn, chịu Kháng phép/Giảm thương bình thường. Chính xác cộng vào chỉ số thực tế cho cả đánh thường và kỹ năng. Sát thương Phép thêm áp dụng từng địch, gồm AoE và kỹ năng chia nhiều mục tiêu.
 - Áp Chế chỉ roll kéo khi đánh trúng; kéo tới tầm cận chiến1.5m, dừng trước vật cản/đơn vị, không tiêu hao quãng đường của nạn nhân. Không kéo mục tiêu đã đứng trong tầm ra xa.
 - Nhát Rìu Định Mệnh xét Máu trước đòn: dưới35% chuyển sát thương chính sang Chuẩn, không phải kết liễu tức thì. Chỉ hạ gục mới xóa hồi chiêu, không hoàn Action hay Năng lượng; vẫn kiểm tra trúng và chịu Khiên Ảo/Giảm thương.
 - Xuyên Giáp cộng với phần bỏ qua Giáp của kỹ năng, giới hạn100%, chỉ tác động sát thương Vật lý. Lưu giá trị nguồn khi tạo hiệu ứng có thời lượng.

@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.47.2**.
+Game RPG chiến thuật theo lượt · **v0.48.0**.
 
 ## Vào game
 
@@ -27,6 +27,7 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 
 | Phiên bản | Cập nhật tổng thể |
 |---|---|
+| **0.48.0** | Cập nhật kỹ năng Carlia, Robin, Samaira, Sativa và Wrathnar; thêm các lợi thế có điều kiện trong combat. Đánh thường Robin/Zagreus về 1.5m. |
 | **0.47.2** | Di chuyển không bị chọn nhầm đối tượng; chọn đúng phần sprite hoặc qua thanh lượt, hover hiện vòng dưới chân; làm sáng tên tài nguyên trên bản đồ. |
 | **0.47.1** | Đơn giản hóa Thủy Ấn Fleurdelys, thêm combo lướt/Thủy Lực; kiếm đi–về gây sát thương theo từng lần đánh; chọn đồng đội hồi sinh trực tiếp từ bảng bên phải. |
 | **0.47.0** | Thêm Fleurdelys — VŨ PHONG THẦN TỶ: avatar gốc, hoạt ảnh gió/nước, Thủy Ấn, kiếm đi–về, Sinh Lưu và hồi sinh đồng minh. |
