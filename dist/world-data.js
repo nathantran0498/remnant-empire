@@ -20,9 +20,9 @@ function coachArrival(zone,id){const npc=zone.npcs.find(n=>n.id===id);if(!npc)re
 const RESOURCES={wood:{name:'Que gỗ',icon:'╱',color:'#a58655'},stone:{name:'Đá',icon:'◆',color:'#c2c8c7'},copper:{name:'Quặng đồng',icon:'◆',color:'#bda68f'}};
 // Crafting materials share the bag/save, but never spawn as gatherable map nodes.
 const MATERIAL_RARITIES=['Common','Uncommon','Rare','Epic','Legendary'];
-const MATERIAL_FAMILIES={wood:'Gỗ công nghiệp',stone:'Đá công nghiệp',hide:'Da cứng',gem:'Ngọc tinh chế'};
+const MATERIAL_FAMILIES={wood:'Gỗ công nghiệp',stone:'Đá công nghiệp',copper:'Thỏi Đồng',hide:'Da cứng',gem:'Ngọc tinh chế'};
 const MATERIALS={...RESOURCES,hide:{name:'Da thô',icon:'▱',color:'#c5976c'},gem:{name:'Ngọc thạch thô',icon:'◈',color:'#98c6cb'}};
-for(const [family,icon,color]of [['wood','▤','#bc9862'],['stone','⬡','#b7c6cb'],['hide','▱','#c5976c'],['gem','◈','#98c6cb']])for(let tier=1;tier<=5;tier++){const id=`industrial-${family}-${tier}`;MATERIALS[id]={id,family,tier,rarity:MATERIAL_RARITIES[tier-1],name:`${MATERIAL_FAMILIES[family]} cấp ${tier}`,icon,color};}
+for(const [family,icon,color]of [['wood','▤','#bc9862'],['stone','⬡','#b7c6cb'],['copper','▰','#ce8a5b'],['hide','▱','#c5976c'],['gem','◈','#98c6cb']])for(let tier=1;tier<=5;tier++){const id=`industrial-${family}-${tier}`;MATERIALS[id]={id,family,tier,rarity:MATERIAL_RARITIES[tier-1],name:`${MATERIAL_FAMILIES[family]} cấp ${tier}`,icon,color};}
 const FOES={
  wolf:{name:'Sói Irrowa',icon:'♞',role:'Thú săn mồi',kind:'guard',species:'wolf',health:32,growth:6.5,strength:10,powerGrowth:2.1,range:1.5,move:6,armor:7,armorGrowth:.9,magicResist:5,resistGrowth:.8,accuracy:19,evasion:12,agility:12,energy:6,regen:1.8,type:'physical'},
  bandit:{name:'Cướp rừng',icon:'⚔',role:'Cận chiến',kind:'guard',health:40,growth:8,strength:12,powerGrowth:2.3,range:1.5,move:5,armor:11,armorGrowth:1.2,magicResist:6,resistGrowth:.85,accuracy:21,evasion:7,agility:9,energy:6,regen:1.6,type:'physical'},
