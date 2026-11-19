@@ -18,7 +18,7 @@ Tầm cận chiến1.5m; cung thường4.5m, bắn nhắm5m, cản bước4m; ph
 
 ## Vargan — Nanh Vương Irrowa
 
-Mỗi seed rừng mới có một lần roll25%, tối đa1 miniboss; dùng roll riêng để giữ nguyên vị trí/số lượng quái thường và tài nguyên. Cùng seed luôn cho cùng kết quả, tải lại không reroll; đi khu khác rồi quay lại mới làm mới lượt thám hiểm. Seed0 của bản đồ legacy giữ layout cũ đến lần làm mới tiếp theo. Vị trí boss không chồng tài nguyên và được dọn cây sát chân để đến được.
+Từ v0.49.0, Vargan luôn xuất hiện ở (53.4, 29.8) khi không chờ hồi sinh. Thắng toàn nhóm bắt đầu đồng hồ 10 phút lưu trong save; đổi map hay đóng game không đặt lại đồng hồ. Các miniboss khác dùng chung quy tắc, xem [tọa độ và hồi sinh](MINIBOSS_RESPAWN.md).
 
 Vargan Lv5 đi cùng2 Sói Irrowa Lv5, giữ đủ60 Máu và18.4 Sức mạnh mỗi hộ vệ. Máu Vargan bằng5 lần Sói Lv5 đơn lẻ; Sức mạnh, Giáp và Kháng phép bằng2.75 lần; lấy trực tiếp từ cùng hàm chỉ số, giữ tầm/di chuyển/Chính xác/Né tránh/Nhanh nhẹn/năng lượng riêng. Bộ kỹ năng: Nanh Xé Giáp1.5m, Gầm Chấn Động2m/R1.3m, Cuồng Săn tăng đòn tiếp theo và phòng thủ ngắn. Có rank `miniboss`, không bị ngưỡng kết liễu Rogue xử lý như quái thường. Map/minimap có nhận diện riêng, popup trước trận báo loại trận, thưởng XP và loot.
 

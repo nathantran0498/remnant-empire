@@ -11,7 +11,7 @@ Mỗi khu72×40m, diện tích2880m² so với đấu trường240m²: lớn12 l
 
 **Solgaard:** tường thành chia bốn cổng chính ở giữa các cạnh; bốn tháp ở góc hình chữ nhật;12 cụm nhà gạch hỏng và đường giao giữa thành. Năm NPC nằm ở khu có thể đến được. Cedric55.6/20.1 và Anderson6.1/16.8 phục vụ chuỗi Nghĩa vụ người lính; Harrington bán thuốc, Arch mua/bán trang bị và nhận bàn giao chặng cuối; Von Schwarzer có nhiệm vụ phụ tuyến. Dấu nhiệm vụ thay chấm NPC trên map/minimap theo trạng thái. Không có quái trong thành.
 
-**Irrowa:** rừng, đường đất, dòng nước nông mang tính trang trí; cây có va chạm thân.9 bãi quái mỗi lần reset, tối đa1 bãi miniboss nằm trong tổng9; mỗi bãi có1–3 thành viên, cấp1–5. Sói/cướp/cung thủ/pháp sư có bộ chỉ số theo cấp riêng, không tăng theo cấp người chơi. Mỗi nhóm hiển thị thành viên và thông số trước khi vào trận. Bản đồ có8–16 điểm gỗ,4–8 mỏ đá,3–7 mỏ đồng. Đá xám nhạt; đồng có nền xám và vân nâu. Mỗi điểm cho1–3 tài nguyên và chỉ nhận một lần.
+**Irrowa:** rừng, đường đất, dòng nước nông mang tính trang trí; cây có va chạm thân.9 bãi quái mỗi lần reset, 1 vị trí miniboss cố định nằm trong tổng9, ẩn trong thời gian hồi sinh; mỗi bãi có1–3 thành viên, cấp1–5. Sói/cướp/cung thủ/pháp sư có bộ chỉ số theo cấp riêng, không tăng theo cấp người chơi. Mỗi nhóm hiển thị thành viên và thông số trước khi vào trận. Bản đồ có8–16 điểm gỗ,4–8 mỏ đá,3–7 mỏ đồng. Đá xám nhạt; đồng có nền xám và vân nâu. Mỗi điểm cho1–3 tài nguyên và chỉ nhận một lần.
 
 Bản đồ nhỏ bằng M có NPC chấm vàng/tooltip tên, nhóm địch chấm đỏ, nhân vật hình thoi xanh và viền camera. M chỉ là bản đồ nhỏ ở khám phá; trong đấu trường vẫn là chọn Di chuyển. Bản đồ nhỏ và dialogue tạm dừng di chuyển; đổi trang dừng đường đi. Mở bản đồ nhỏ không dịch chuyển nhân vật.
 
@@ -21,7 +21,7 @@ Giữ engine Action/Bonus, mét, kỹ năng/hiệu ứng/hồi chiêu của v0.1
 
 Từ v0.15.0, thưởng = tổng 3 × max(1, floor(4 × √cấp)) của từng địch, gấp3 phần thưởng cũ sau làm tròn. Thắng nhận thêm Relz theo tổng2+3×cấp từng địch, đánh dấu nhóm trước khi lưu XP và chỉ thưởng một lần. Trở lại đúng vị trí khám phá trước trận. Thua giữ nhóm, có thể thử lại hoặc quay về. Không đổi khu khi trận chưa xong. Khi mở Nhân vật/Kỹ năng/Túi đồ/Nhiệm vụ trong combat, thanh cố định có nút Quay lại trận chiến để trở về đúng arena mà không khởi tạo lại. Trang bị/skill chỉ sửa trước/sau combat như trước. Combat mẫu vẫn nạp đầy Máu/Năng lượng khi khởi tạo; thuốc dùng số lượng sở hữu, không cấp miễn phí theo trận, chưa có hệ thống hao mòn xuyên trận.
 
-Profile lưu `world.version=2`, zoneId, seed và vị trí từng khu, materials wood/stone/copper, collected IDs, defeated IDs. Lọc ID không hợp lệ, trùng lặp, vị trí mắc vật cản và số lượng âm khi tải. Resource/chiến thắng lưu ngay; vị trí lưu theo nhịp và khi đổi trang/pagehide. Không có backend hoặc chia sẻ tiến trình giữa thiết bị. Chỉ chuyển sang khu khác rồi trở lại mới sinh seed/layout/spawn mới và reset collected/defeated; vật phẩm/Relz giữ nguyên. Quay về từ arena hoặc menu và tải lại cùng lượt không làm mới. Seed0 giữ layout cũ cho save cũ đến lần đổi khu đầu tiên.
+Profile lưu `world.version=3`, zoneId, seed và vị trí từng khu, materials wood/stone/copper, collected IDs, defeated IDs. Lọc ID không hợp lệ, trùng lặp, vị trí mắc vật cản và số lượng âm khi tải. Resource/chiến thắng lưu ngay; vị trí lưu theo nhịp và khi đổi trang/pagehide. Không có backend hoặc chia sẻ tiến trình giữa thiết bị. Chỉ chuyển sang khu khác rồi trở lại mới sinh seed/layout/spawn mới và reset collected/defeated; vật phẩm/Relz giữ nguyên. Quay về từ arena hoặc menu và tải lại cùng lượt không làm mới. Seed0 giữ layout cũ cho save cũ đến lần đổi khu đầu tiên.
 
 ## Kiểm chứng
 
@@ -39,4 +39,8 @@ V0.17.1: khi đang thám hiểm rồi mở trang khác, thanh cố định có Q
 V0.23.0: SOLGAARD thêm Hậu tuyến Bolspock65×35m, quáiLv11–17, mở ởLv11. Mỗi zone có kích thước riêng cho camera/minimap/đi lại. Xem [Bolspock](BOLSPOCK.md).
 
 
-V0.24.3: số bãi sau reset cố định Irrowa9 / Taxorr9 / Bolspock7, bao gồm miniboss. Boss vẫn có25% xuất hiện, thay một bãi thường ở giữa thay vì cộng thêm; luôn giữ bãi đầu/cuối. Nhóm, vị trí, địa hình và tài nguyên tiếp tục sinh theo seed, cùng seed tải lại giữ nguyên lượt. Seed0 của Irrowa/Taxorr vẫn giữ bản đồ gốc cho save cũ đến lần reset đầu tiên.
+V0.24.3: số bãi sau reset cố định Irrowa9 / Taxorr9 / Bolspock7, bao gồm miniboss. Từ v0.49.0, boss luôn có ở tọa độ cố định khi không chờ hồi sinh, thay một bãi thường ở giữa thay vì cộng thêm; luôn giữ bãi đầu/cuối. Nhóm, vị trí, địa hình và tài nguyên tiếp tục sinh theo seed, cùng seed tải lại giữ nguyên lượt. Seed0 của Irrowa/Taxorr vẫn giữ bản đồ gốc cho save cũ đến lần reset đầu tiên.
+
+## Miniboss cố định — v0.49.0
+
+Vargan tại Irrowa (53.4, 29.8), Krokk tại Taxorr (58.9, 5.0), Racule tại Bolspock (57.1, 13.4), Đại Hùng Quái tại Tiền đồn (81.0, 34.9). Vương miện vàng được đặt trên sprite theo chiều cao từng loại. Thắng toàn nhóm lưu mốc hồi sinh tuyệt đối sau 10 phút trong `world.minibossRespawnAt`, độc lập với seed và danh sách bãi thường đã hạ. Thời gian ngoại tuyến được tính; rời/đổi map, tải lại hoặc mở menu không đặt lại đồng hồ. Khi hết thời gian, boss tự xuất hiện lại cả trên bản đồ và minimap đang mở. Bãi nhiệm vụ Đại Hùng Quái dùng chung boss và đồng hồ này, không tạo bản sao. Xem [chi tiết hồi sinh](MINIBOSS_RESPAWN.md).

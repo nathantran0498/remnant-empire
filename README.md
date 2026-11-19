@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.48.1**.
+Game RPG chiến thuật theo lượt · **v0.49.0**.
 
 ## Vào game
 
@@ -27,6 +27,7 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 
 | Phiên bản | Cập nhật tổng thể |
 |---|---|
+| **0.49.0** | Miniboss luôn có tại tọa độ cố định trên bốn map, có vương miện trên đầu; thắng trận bắt đầu hồi sinh 10 phút, lưu thời gian cả khi đổi map hoặc thoát game. |
 | **0.48.1** | Đồng Hành dùng chung bốn ô thuốc và số lượng trong Túi đồ với nhân vật chính; thuốc tác dụng và tiêu hao Bonus Action trên người đang dùng. |
 | **0.48.0** | Cập nhật kỹ năng Carlia, Robin, Samaira, Sativa và Wrathnar; thêm các lợi thế có điều kiện trong combat. Đánh thường Robin/Zagreus về 1.5m. |
 | **0.47.2** | Di chuyển không bị chọn nhầm đối tượng; chọn đúng phần sprite hoặc qua thanh lượt, hover hiện vòng dưới chân; làm sáng tên tài nguyên trên bản đồ. |
