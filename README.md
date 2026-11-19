@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.46.5**.
+Game RPG chiến thuật theo lượt · **v0.47.0**.
 
 ## Vào game
 
@@ -13,7 +13,7 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 ## Tính năng chính
 
 - Đổi class trong cây kỹ năng: lần đầu miễn phí, sau đó 10,000 Relz; tự tháo trang bị và hoàn toàn bộ điểm.
-- Đồng Hành Samaira Raven, Sativa Somniferum, Zagreus Aphelion, Robin Black, Wrathnar, Carlia Toccata và Bruno: chọn vào đội, học/cài kỹ năng và điều khiển riêng trong combat; Quỷ Cẩu tự chiến đấu.
+- Đồng Hành Samaira Raven, Sativa Somniferum, Zagreus Aphelion, Robin Black, Wrathnar, Carlia Toccata, Bruno và Fleurdelys: chọn vào đội, học/cài kỹ năng và điều khiển riêng trong combat; Quỷ Cẩu tự chiến đấu.
 - Sáu class: Fighter, Paladin, Rogue, Ranger, Warlock, Wizard; phát triển tới Lv30 với cây kỹ năng riêng.
 - Chiến đấu theo lượt, di chuyển theo mét, kỹ năng đơn mục tiêu/AoE, Action và Bonus Action.
 - Thám hiểm Solgaard, rừng Irrowa, đầm lầy Taxorr, hậu tuyến Bolspock và Tiền đồn Biên giới; gặp NPC, thu thập tài nguyên, chiến đấu và săn miniboss.
@@ -27,6 +27,7 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 
 | Phiên bản | Cập nhật tổng thể |
 |---|---|
+| **0.47.0** | Thêm Fleurdelys — VŨ PHONG THẦN TỶ: avatar gốc, hoạt ảnh gió/nước, Thủy Ấn, kiếm đi–về, Sinh Lưu và hồi sinh đồng minh. |
 | **0.46.5** | Vẽ lại 7 icon Bruno theo phong cách kỹ năng của Robin/Wrathnar: tương phản mạnh, vệt chém, móc kéo và hiệu ứng chuyển động rõ hơn. |
 | **0.46.4** | Carlia giảm Nội lực gốc/tăng trưởng và sát thương kỹ năng; đánh thường 80–100% Nội lực. Làm mới toàn bộ 7 hình kỹ năng Bruno. |
 | **0.46.3** | Dọn bundle phiên bản cũ và portrait đã thay thế; build tự dọn tệp cũ, thêm gói chơi offline/web gọn riêng. |

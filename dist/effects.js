@@ -1,6 +1,7 @@
 (function(root){
 'use strict';
 const D={
+ waterMark:{name:'Thủy Ấn',polarity:'negative',turns:2,rank:1},waterHarmony:{name:'Giao Hòa',polarity:'positive',stacks:1,maxStacks:2,evasion:1,magicResist:2},lifeFlow:{name:'Sinh Lưu',polarity:'positive',amount:4},waterAfterimage:{name:'Ảnh Thủy',polarity:'positive'},
  disarm:{name:'Giải Giới',polarity:'negative'},challenge:{name:'Thách Thức',polarity:'positive'},elation:{name:'Đắc Ý',polarity:'positive',critBonus:10},
  courage:{name:'Dũng Khí',polarity:'positive',power:.1},
  controlImmunity:{name:'Kháng Ma Thuật',polarity:'positive'},warriorBlessing:{name:'Ban Phước',polarity:'positive',accuracy:3,missingRatio:.04,minimum:6},pull:{name:'Kéo Về',polarity:'negative',meleeRange:1.5,instant:true},
@@ -19,6 +20,7 @@ const D={
 const number=x=>Number(Number(x||0).toFixed(2)),pct=x=>number(x*100)+'%';
 function resolve(spec){const id=typeof spec==='string'?spec:spec.type||spec.coreEffect||spec.effect,base=D[id];if(!base)throw Error('Hiệu ứng không hợp lệ: '+id);const e={...base,...(typeof spec==='string'?{}:spec),type:id};if(base.fixedDamage){e.damageType=base.damageType;e.healthRatio=e.healthRatioOverride??base.healthRatio;}return e;}
 const GENERAL={
+ waterMark:'Đòn đánh trúng tiếp theo của người đặt dấu gây thêm sát thương Phép và tiêu hao dấu. Đòn hệ Phong kích hoạt mạnh hơn. Đánh hụt giữ nguyên dấu; đặt lại làm mới thời lượng và bậc dấu.',waterHarmony:'Tăng Né tránh và Kháng phép theo số lớp. Nhận thêm lớp làm mới thời lượng chung.',lifeFlow:'Tăng Hút máu toàn phần. Hiệu ứng cùng tên không cộng dồn; thi triển lại làm mới thời lượng.',waterAfterimage:'Vùng dư ảnh đặt Thủy Ấn lên kẻ địch đứng trong hoặc đi qua, mỗi kẻ địch một lần cho mỗi dư ảnh. Không gây sát thương.',
  disarm:'Không thể đánh thường; vẫn có thể dùng kỹ năng, di chuyển và vật phẩm.',challenge:'Tăng Né tránh riêng trước đối thủ được đánh dấu. Né thành công đòn của đối thủ đó cho Đắc Ý. Không buộc đối thủ phải tấn công người thi triển.',elation:'Tăng Tỉ lệ chí mạng cho đòn đánh thường hoặc kỹ năng sát thương đơn mục tiêu kế tiếp; tiêu hao khi tung đòn, kể cả bị né. Không cộng dồn.',
  courage:'Tăng Sức mạnh và Nội lực. Hiệu ứng cùng tên không cộng dồn; thi triển lại làm mới thời lượng.',
  controlImmunity:'Ngăn nhận mới các hiệu ứng khống chế di chuyển, hành động và câm lặng; không xóa hiệu ứng đã có và không miễn sát thương hay các bất lợi khác.',warriorBlessing:'Đòn đánh và kỹ năng đơn mục tiêu được tăng Chính xác và gây thêm sát thương Phép theo Máu đã mất của kẻ địch trước đòn đánh. Kỹ năng nhiều đao chỉ hưởng khi dồn vào một mục tiêu.',pull:'Kéo mục tiêu về tầm cận chiến của người thi triển; dừng trước vật cản hoặc đơn vị khác.',
@@ -33,6 +35,7 @@ const GENERAL={
 };
 function describe(spec){const e=resolve(spec);if(e.type==='precision'&&e.accuracy>0)return 'Tăng Chính xác và khả năng chí mạng.';return GENERAL[e.type];}
 function details(spec){const e=resolve(spec),n=number;switch(e.type){
+ case 'waterMark':return `Bậc ${e.rank}${Number.isFinite(e.waterDamage)?` · Thêm ${e.waterDamage} sát thương Phép / hệ Phong ${e.windDamage} sát thương Phép`:''} · Tiêu hao khi người đặt dấu đánh trúng`;case 'waterHarmony':return `+${e.evasion*e.stacks} Né tránh · +${e.magicResist*e.stacks} Kháng phép · ${e.stacks}/2 lớp`;case 'lifeFlow':return `+${n(e.amount)} điểm % Hút máu toàn phần`;case 'waterAfterimage':return '';
  case 'disarm':return 'Chặn đánh thường';case 'challenge':return `+${e.evasion} Né tránh trước ${e.targetName||'đối thủ đánh dấu'} · Né thành công nhận Đắc Ý +${e.critBonus} điểm % Tỉ lệ chí mạng`;case 'elation':return `+${e.critBonus} điểm % Tỉ lệ chí mạng ở đòn đơn mục tiêu kế tiếp`;
  case 'courage':return `+${pct(e.power)} Sức mạnh và Nội lực`;
  case 'controlImmunity':return 'Miễn hiệu ứng khống chế mới';
