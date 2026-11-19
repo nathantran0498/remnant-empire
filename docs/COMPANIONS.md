@@ -4,6 +4,10 @@ Chỉ số hiện tại của cả bốn người nằm trong [bảng cân bằn
 
 Giao diện Đồng Hành nằm ngay dưới Nhân vật. Danh sách dùng portrait, tối đa bốn ô mỗi hàng; đồng hành chưa mở khóa có màu xám. Nút Vào Đội/Rời Đội và chấm tròn xanh biểu thị một vị trí đồng hành duy nhất. Samaira Raven mở sẵn ở Lv1, chưa tự vào đội. Đội hình/kỹ năng được chỉnh ngoài giao tranh; không có trang bị riêng và không hiện đồng hành trên bản đồ thám hiểm.
 
+## Thuốc dùng chung — v0.48.1
+
+Nhân vật chính và Đồng Hành dùng chung bốn ô vật phẩm đã cài trong Túi đồ, cùng số lượng thuốc. Phím 7/8/9/0 sử dụng ô tương ứng khi tới lượt người đang điều khiển. Thuốc hồi cho người dùng, tiêu hao Bonus Action của người đó; yêu cầu cấp, Máu/Năng lượng đầy, khống chế và Bệnh Tật xét theo người dùng. Hủy xác nhận không tiêu hao.
+
 ## Tiến trình Samaira
 
 | Chỉ số | Lv1 | Mỗi cấp |
