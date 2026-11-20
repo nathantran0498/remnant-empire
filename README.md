@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.51.0**.
+Game RPG chiến thuật theo lượt · **v0.51.1**.
 
 ## Vào game
 
@@ -27,6 +27,7 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 
 | Phiên bản | Cập nhật tổng thể |
 |---|---|
+| **0.51.1** | Bubble đối thủ hiện tỉ lệ đánh trúng theo chỉ số thực và kỹ năng đang chọn, phần trăm nguyên; kỹ năng thuần hiệu ứng chắc chắn hiện100%. Thêm badge điểm kỹ năng Đồng Hành ở thanh điều hướng và đánh dấu từng chân dung còn điểm. |
 | **0.51.0** | Thêm Anastasia Le Fay — THUẬT NỮ TÂM LINH: Đe Doạ/Điên Loạn, Quyến Rũ, bảo hộ né tránh và vùng tâm linh chặn vượt biên; giữ splashart gốc, có sprite và icon riêng. |
 | **0.50.0** | Thêm Cynthia Aphelion — HẠT SƯ KIÊU NỮ: Tâm Kiếm từ nội tại đánh thường, chọn nguồn thi triển, đẩy/kéo, tơ săn, hoán vị và Kẹp Kiếm; splashart gốc cùng sprite/icon riêng. |
 | **0.49.0** | Miniboss luôn có tại tọa độ cố định trên bốn map, có vương miện trên đầu; thắng trận bắt đầu hồi sinh 10 phút, lưu thời gian cả khi đổi map hoặc thoát game. |
