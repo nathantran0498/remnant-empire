@@ -2238,13 +2238,26 @@ function startOpening(){profile.world=globalThis.RemnantWorld.normalize(profile.
 function advanceOpening(){if(!openingActive)return;if(profile.opening.index<4){profile.opening.index++;renderOpening();saveProfile();return;}profile.opening.completed=true;openingActive=false;$('#opening-scene').hidden=true;lockOpeningUI(false);saveProfile();exploration.step(0);$('#exploration-field').focus();}
 function enterGame(nextProfile,{test=false}={}){if(test&&!testUnlocked)return;const next=normalizeProfile(nextProfile);if(!next)return;if(test){const party=CP.normalize(next);for(const s of Object.values(party.roster)){s.level=R.MAX_LEVEL;s.xp=0;s.unlocked=true;}CP.normalize(next);}playingTest=test;creatorTest=test;profile=next;$('#test-session-bar').hidden=!test;closeNewGamePrompt(false);const refunded=profile.refundedSkills;delete profile.refundedSkills;saveProfile();if(refunded)notify('Cây kỹ năng đã đổi: điểm cũ đã được hoàn lại. Hãy học và gắn kỹ năng mới.');$('#character-screen').hidden=true;battleLaunched=false;lastAdventure=null;encounterContext=null;exploration.reset();companionUI.reset();init();menus.reset();if(!test&&profile.opening?.completed===false)startOpening();else menus.show('exploration');}
 function buildSkills(){const basic=hero.companionId?CP.basic(hero.companionId):R.basicAttack(profile.classId);hero.basic=basic;if(!hero.companionId){const active=P.learnedSkills(profile);hero.activeSkills=[0,1,2,3].map(i=>active.find(skill=>skill.id===profile.loadout[i])||null);}skills=[{id:'move',name:'Di chuyển',icon:'↗',type:'move',kind:'move'},basic,...hero.activeSkills].map((skill,index)=>skill?{...skill,key:String(index+1)}:null);itemAbilities=[0,1,2,3].map(i=>{const item=E.ability(profile,i);return item?{...item,key:['7','8','9','0'][i]}:null;});}
+function placeAllies(){
+ // Reserve each accepted position before placing the next ally. Companions and quest NPCs share the same collision space.
+ const occupied=[mainHero,...enemies].filter(unit=>unit.hp>0);
+ for(const unit of allies){
+  const clear=(point,gap)=>free(point,unit,false)&&occupied.every(other=>dist(point,other)>=gap);
+  if(!clear(unit,.78)){
+   const preferred={x:unit.x,y:unit.y},candidates=[];
+   for(let y=.75;y<=MH-.55;y+=STEP)for(let x=.5;x<=MW-.45;x+=STEP){const point={x,y};if(clear(point,1.1))candidates.push(point);}
+   candidates.sort((a,b)=>dist(a,preferred)-dist(b,preferred));if(candidates.length)Object.assign(unit,candidates[0]);
+  }
+  occupied.push(unit);
+ }
+}
 function init(){
   if(!profile)return;epoch++;questKills=new Set();arena=A.get(encounterContext?.arenaId);obstacles=arena.obstacles;buildTerrain();$('#battle-view').dataset.arena=arena.id;const stats=P.characterStats(profile),cls=CLASSES[profile.classId];
   hero=C.makeActor(stats,{id:'hero',name:profile.name,classId:profile.classId,gender:profile.gender,role:cls.role,x:4.5,y:7.5,icon:cls.icon,team:'hero',equipmentItems:P.equippedItems(profile)});
   mainHero=hero;
   const makeEnemy=(member,index,count)=>{const stats=globalThis.RemnantWorld.enemyStats(member,index,count);return C.makeActor(stats,{...stats,team:'enemy'});};
   enemies=encounterContext?encounterContext.members.map((member,index)=>makeEnemy(member,index,encounterContext.members.length)):[{type:'bandit',level:hero.level},{type:'archer',level:hero.level},{type:'shaman',level:hero.level}].map((member,index)=>makeEnemy(member,index,3));
-  enemies.forEach(unit=>{unit.kit=N.kit(unit);unit.basic=unit.kit[0];});allies=Q.companions(profile,encounterContext).map(id=>N.companion(id)).filter(Boolean);const party=CP.normalize(profile);if(party.activeId){const companion=CP.makeActor(profile,party.activeId);if(companion)allies.push(companion);}
+  enemies.forEach(unit=>{unit.kit=N.kit(unit);unit.basic=unit.kit[0];});allies=Q.companions(profile,encounterContext).map(id=>N.companion(id)).filter(Boolean);const party=CP.normalize(profile);if(party.activeId){const companion=CP.makeActor(profile,party.activeId);if(companion)allies.push(companion);}placeAllies();
   $('#battle-view .page-title h1').textContent=encounterContext?.name||'Tàn tích Thạch Lâm';$('#battle-view .page-title .eyebrow').textContent=encounterContext?.zoneName||'CHƯƠNG I / RỪNG TÀN TRO';$('#field .map-label').textContent=(encounterContext?.zoneName||'THẠCH LÂM')+' · '+arena.name+' · 20 × 12m';$('#return-exploration').hidden=!encounterContext;$('#return-exploration').disabled=true;$('#next-battle').textContent=encounterContext?'Trở lại thám hiểm →':'Trận tiếp theo →';$('#again').hidden=false;$('#restart').hidden=false;$('#character-menu').hidden=!!encounterContext;
   round=1;currentOrder=battleLaunched?R.rollInitiative(units()):turnOrder(units());turnIndex=0;cycleRunning=false;turn=currentOrder[0].id;unitHoverId=null;mode=null;selected=null;pending=null;hover=null;nav=null;busy=false;ended=false;started=false;confirmOpen=false;effects=[];$('#damage-numbers').replaceChildren();traps=[];zones=[];logEntries=[];cooldowns=hero.cooldowns;$('#result').hidden=true;$('#result-loot').replaceChildren();$('#result-loot').hidden=true;buildSkills();
   if(battleLaunched)C.beginBattle(units(),currentOrder,combatContext);
@@ -2557,5 +2570,5 @@ document.addEventListener('click',event=>{if(openingActive&&!$('#opening-scene')
 document.addEventListener('keydown',event=>{if(!openingActive)return;event.preventDefault();event.stopImmediatePropagation();if(event.key==='Enter'||event.code==='Space'||event.key===' ')advanceOpening();else if(event.key==='Tab')$('#opening-next').focus();},true);
 buildTerrain();showCreator();requestAnimationFrame(frame);
 }
-function loadRemnantDependency(symbol,file,next){if(globalThis[symbol])return next();const loader=document.createElement('script');loader.src=file+'?v=0.51.1';loader.onload=next;document.head.append(loader);}
+function loadRemnantDependency(symbol,file,next){if(globalThis[symbol])return next();const loader=document.createElement('script');loader.src=file+'?v=0.51.2';loader.onload=next;document.head.append(loader);}
 loadRemnantDependency('RemnantCompanions','companions.js',()=>loadRemnantDependency('RemnantPsychic','psychic.js',()=>loadRemnantDependency('RemnantMind','mind.js',startRemnantGame)));
