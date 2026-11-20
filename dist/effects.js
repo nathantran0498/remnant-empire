@@ -1,6 +1,7 @@
 (function(root){
 'use strict';
 const D={
+ psychicSword:{name:'Tâm Kiếm',polarity:'positive',turns:3},psychicWire:{name:'Tơ Săn',polarity:'positive',turns:3},psychicPincer:{name:'Kẹp Kiếm',polarity:'positive'},
  deathblade:{name:'Lưỡi Đao Tử Thần',polarity:'positive'},houndBond:{name:'Nhanh Nhẹn',polarity:'positive'},darkArts:{name:'Bí Thuật Hắc Ám',polarity:'positive'},woundedRecovery:{name:'Đại Bản Cường Hóa',polarity:'positive'},
  waterMark:{name:'Thủy Ấn',polarity:'negative',turns:2},waterHarmony:{name:'Giao Hòa',polarity:'positive',stacks:1,maxStacks:2,evasion:1,magicResist:2},lifeFlow:{name:'Sinh Lưu',polarity:'positive',amount:4},tidalForce:{name:'Thủy Lực',polarity:'positive',amount:3,critBonus:3},
  disarm:{name:'Giải Giới',polarity:'negative'},challenge:{name:'Thách Thức',polarity:'positive'},elation:{name:'Đắc Ý',polarity:'positive',critBonus:10},
@@ -21,6 +22,7 @@ const D={
 const number=x=>Number(Number(x||0).toFixed(2)),pct=x=>number(x*100)+'%';
 function resolve(spec){const id=typeof spec==='string'?spec:spec.type||spec.coreEffect||spec.effect,base=D[id];if(!base)throw Error('Hiệu ứng không hợp lệ: '+id);const e={...base,...(typeof spec==='string'?{}:spec),type:id};if(base.fixedDamage){e.damageType=base.damageType;e.healthRatio=e.healthRatioOverride??base.healthRatio;}return e;}
 const GENERAL={
+ psychicSword:'Lưỡi kiếm ảo làm nguồn thi triển, điểm hoán vị và phối hợp cùng Cynthia.',psychicWire:'Đường tơ cố định kích hoạt lên đối thủ đầu tiên di chuyển hoặc bị đẩy/kéo cắt qua; biến mất sau một lần kích hoạt.',psychicPincer:'Đối thủ bị Cynthia và Tâm Kiếm kẹp từ hai phía, cho phép kỹ năng phù hợp nhận lợi thế tấn công.',
  deathblade:'Tăng sát thương của đòn đánh hoặc kỹ năng tấn công đầu tiên. Tiêu hao khi tung đòn, kể cả bị né; kỹ năng nhiều nhát hoặc nhiều mục tiêu hưởng trong cả lần thi triển.',houndBond:'Tăng Tỉ lệ chí mạng khi Quỷ Cẩu do bản thân triệu hồi còn cùng tham chiến.',darkArts:'Mỗi kẻ địch còn sống mang ít nhất một hiệu ứng bất lợi do bản thân gây ra cho một lớp tăng Nội lực. Mất lớp khi không còn bất lợi của bản thân trên kẻ địch đó.',woundedRecovery:'Tăng lượng hồi Máu nhận vào từ mọi nguồn theo các mốc Máu đã mất. Không tăng Khiên Ảo.',
  waterMark:'Đòn đánh thường hoặc kỹ năng phù hợp của người đặt dấu đánh trúng sẽ kích hoạt sát thương Phép thêm và tiêu hao dấu. Đòn đánh hụt giữ nguyên dấu.',waterHarmony:'Tăng Né tránh và Kháng phép theo số lớp. Nhận thêm lớp làm mới thời lượng chung.',lifeFlow:'Tăng Hút máu toàn phần. Hiệu ứng cùng tên không cộng dồn; thi triển lại làm mới thời lượng.',tidalForce:'Tăng Nội lực và Tỉ lệ chí mạng. Hiệu ứng cùng tên không cộng dồn; thi triển lại làm mới thời lượng.',
  disarm:'Không thể đánh thường; vẫn có thể dùng kỹ năng, di chuyển và vật phẩm.',challenge:'Tăng Né tránh riêng trước đối thủ được đánh dấu. Né thành công đòn của đối thủ đó cho Đắc Ý. Không buộc đối thủ phải tấn công người thi triển.',elation:'Tăng Tỉ lệ chí mạng cho đòn đánh thường hoặc kỹ năng sát thương đơn mục tiêu kế tiếp; tiêu hao khi tung đòn, kể cả bị né. Không cộng dồn.',
@@ -37,6 +39,7 @@ const GENERAL={
 };
 function describe(spec){const e=resolve(spec);if(e.type==='precision'&&e.accuracy>0)return 'Tăng Chính xác và khả năng chí mạng.';return GENERAL[e.type];}
 function details(spec){const e=resolve(spec),n=number;switch(e.type){
+ case 'psychicSword':return Number.isFinite(e.x)?`Vị trí ${n(e.x)}, ${n(e.y)} m`: "";case 'psychicWire':return e.a?`Dài ${n(Math.hypot(e.b.x-e.a.x,e.b.y-e.a.y))} m · 1 lần kích hoạt`: "";case 'psychicPincer':return "Tầm mỗi nguồn 1.5 m · Góc tối thiểu 120°";
  case 'waterMark':return 'Kích hoạt theo đòn đánh hoặc kỹ năng của người đặt dấu';case 'waterHarmony':return `+${e.evasion*e.stacks} Né tránh · +${e.magicResist*e.stacks} Kháng phép · ${e.stacks}/2 lớp`;case 'lifeFlow':return `+${n(e.amount)} điểm % Hút máu toàn phần`;case 'tidalForce':return `+${n(e.amount)} Nội lực · +${n(e.critBonus)} điểm % Tỉ lệ chí mạng`;
  case 'deathblade':return `+${pct(e.power)} sát thương cho lần tấn công đầu tiên`;case 'houndBond':return `+${n(e.amount)} điểm % Tỉ lệ chí mạng`;case 'darkArts':return `+${n(e.amount*e.stacks)} Nội lực · ${e.stacks}/3 lớp`;case 'woundedRecovery':return `+${pct(e.power)} hồi Máu nhận vào · ${e.stacks}/3 mốc`;
  case 'disarm':return 'Chặn đánh thường';case 'challenge':return `+${e.evasion} Né tránh trước ${e.targetName||'đối thủ đánh dấu'} · Né thành công nhận Đắc Ý +${e.critBonus} điểm % Tỉ lệ chí mạng`;case 'elation':return `+${e.critBonus} điểm % Tỉ lệ chí mạng ở đòn đơn mục tiêu kế tiếp`;

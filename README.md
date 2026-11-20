@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.49.0**.
+Game RPG chiến thuật theo lượt · **v0.50.0**.
 
 ## Vào game
 
@@ -13,7 +13,7 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 ## Tính năng chính
 
 - Đổi class trong cây kỹ năng: lần đầu miễn phí, sau đó 10,000 Relz; tự tháo trang bị và hoàn toàn bộ điểm.
-- Đồng Hành Samaira Raven, Sativa Somniferum, Zagreus Aphelion, Robin Black, Wrathnar, Carlia Toccata, Bruno và Fleurdelys: chọn vào đội, học/cài kỹ năng và điều khiển riêng trong combat; Quỷ Cẩu tự chiến đấu.
+- Đồng Hành Samaira Raven, Sativa Somniferum, Zagreus Aphelion, Robin Black, Wrathnar, Carlia Toccata, Bruno, Fleurdelys và Cynthia Aphelion: chọn vào đội, học/cài kỹ năng và điều khiển riêng trong combat; Quỷ Cẩu tự chiến đấu.
 - Sáu class: Fighter, Paladin, Rogue, Ranger, Warlock, Wizard; phát triển tới Lv30 với cây kỹ năng riêng.
 - Chiến đấu theo lượt, di chuyển theo mét, kỹ năng đơn mục tiêu/AoE, Action và Bonus Action.
 - Thám hiểm Solgaard, rừng Irrowa, đầm lầy Taxorr, hậu tuyến Bolspock và Tiền đồn Biên giới; gặp NPC, thu thập tài nguyên, chiến đấu và săn miniboss.
@@ -27,6 +27,7 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 
 | Phiên bản | Cập nhật tổng thể |
 |---|---|
+| **0.50.0** | Thêm Cynthia Aphelion — HẠT SƯ KIÊU NỮ: Tâm Kiếm từ nội tại đánh thường, chọn nguồn thi triển, đẩy/kéo, tơ săn, hoán vị và Kẹp Kiếm; splashart gốc cùng sprite/icon riêng. |
 | **0.49.0** | Miniboss luôn có tại tọa độ cố định trên bốn map, có vương miện trên đầu; thắng trận bắt đầu hồi sinh 10 phút, lưu thời gian cả khi đổi map hoặc thoát game. |
 | **0.48.1** | Đồng Hành dùng chung bốn ô thuốc và số lượng trong Túi đồ với nhân vật chính; thuốc tác dụng và tiêu hao Bonus Action trên người đang dùng. |
 | **0.48.0** | Cập nhật kỹ năng Carlia, Robin, Samaira, Sativa và Wrathnar; thêm các lợi thế có điều kiện trong combat. Đánh thường Robin/Zagreus về 1.5m. |

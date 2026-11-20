@@ -18,7 +18,7 @@ export function setup({classId='Fighter',level=1,name='Astra',create=true,saved=
   window.Math.random=()=>.5;
   if(saved||demoGear)window.localStorage.setItem('remnant-character-v4',JSON.stringify(saved||{version:10,name,classId,level,xp:0,ranks:{},equipment:{}}));
   if(testSaved)window.localStorage.setItem('remnant-test-characters-v1',JSON.stringify(testSaved));
-  const sources=standalone?[...window.document.querySelectorAll('script')].map(script=>script.textContent):['effects.js','classes.js','skills.js','gear-data.js','progression.js','economy.js','combat.js','npc-skills.js','companions.js','ui.js','menus.js','world-data.js','actors.js','world-art.js','arenas.js','quests.js','exploration.js','vfx.js','game.js'].map(file=>readFileSync(new URL(`../dist/${file}`,import.meta.url),'utf8'));
+  const sources=standalone?[...window.document.querySelectorAll('script')].map(script=>script.textContent):['effects.js','classes.js','skills.js','gear-data.js','progression.js','economy.js','combat.js','npc-skills.js','companions.js','psychic.js','ui.js','menus.js','world-data.js','actors.js','world-art.js','arenas.js','quests.js','exploration.js','vfx.js','game.js'].map(file=>readFileSync(new URL(`../dist/${file}`,import.meta.url),'utf8'));
   for(const source of sources)runInContext(source,dom.getInternalVMContext());
   if(demoGear&&!saved){
     const P=window.RemnantProgression,catalog=P.standardItems(),magic=['Warlock','Wizard'].includes(classId);
