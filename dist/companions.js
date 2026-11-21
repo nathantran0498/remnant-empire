@@ -74,7 +74,7 @@ const BRUNO_NODES=[
 const fleurStrike=(min,max,r)=>({damageType:'magic',magic:{min:{base:min,innerPower:1},max:{base:max,innerPower:1}},secondary:{type:'physical',min:{strength:.65+.025*(r-1)},max:{strength:.65+.025*(r-1)}}});
 const FLEURDELYS_NODES=[
  {id:'fleurdelys-tide',name:'Triều Kiếm',level:1,get:r=>({kind:'enemy',range:1.5,cost:2,cd:2,element:'water',...fleurStrike(4+2*(r-1),8+2*(r-1),r),waterMarkBonus:{base:4+3*(r-1),innerPower:.4+.025*(r-1)}})},
- {id:'fleurdelys-step',name:'Vũ Phong Hồi Bộ',level:5,get:r=>({kind:'dash',dash:true,range:2.5,type:'bonus',cost:3,cd:4,tidalStep:{amount:3*r,critBonus:3*r}})},
+ {id:'fleurdelys-step',name:'Vũ Phong Hồi Bộ',level:5,get:r=>({kind:'dash',dash:true,range:2.5,type:'bonus',cost:3,cd:5,tidalStep:{amount:3*r,critBonus:3*r}})},
  {id:'fleurdelys-wind',name:'Phong Liêm Trảm',level:10,get:r=>({kind:'enemy',range:1.5,cost:3,cd:3,element:'wind',...fleurStrike(6+3*(r-1),10+3*(r-1),r),waterMarkBonus:{base:6+4*(r-1),innerPower:.45+.025*(r-1)},waterMarkStun:30+2.5*(r-1)})},
  {id:'fleurdelys-reflux',name:'Lưỡi Kiếm Hồi Lưu',level:15,get:r=>({kind:'area',range:2.5,shape:'line',width:.9,cost:5,cd:5,...fleurStrike(12+4*(r-1),18+4*(r-1),r),returningBlade:true,waterMarkHits:true,waterMarkBonus:{base:6+4*(r-1),innerPower:.45+.025*(r-1)}})},
  {id:'fleurdelys-rebirth',name:'Thủy Phong Tái Sinh',level:20,get:r=>({kind:'buff',canSelf:true,range:4,cost:6,cd:8,revive:.2+.025*(r-1),lifeFlow:4+(r-1),buffTurns:3})},

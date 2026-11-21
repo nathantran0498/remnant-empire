@@ -31,7 +31,7 @@ Kỹ năng tấn công cộng 100% Nội lực cố định vào phần Phép; p
 | Cấp | Kỹ năng | Tài nguyên | Năng lượng / Hồi chiêu | Bậc 1 → 5 |
 |---|---|---|---|---|
 | 1 | Triều Kiếm | Action, địch 1.5m | 2 / 2 | Phép cơ bản 4–8 / 6–10 / 8–12 / 10–14 / 12–16. Kích hoạt dấu thêm 4/7/10/13/16 + 40/42.5/45/47.5/50% Nội lực sát thương Phép. |
-| 5 | Vũ Phong Hồi Bộ | Bonus Action, lướt 2.5m | 3 / 4 | Đánh thường kích hoạt dấu trong lượt vừa lướt hồi lại chiêu và nhận Thủy Lực 1 lượt: +3/6/9/12/15 Nội lực và điểm % Chí mạng. Không hoàn Năng lượng/Bonus Action; không tạo Ảnh Thủy. |
+| 5 | Vũ Phong Hồi Bộ | Bonus Action, lướt 2.5m | 3 / 5 | Nhận ngay Thủy Lực1 lượt sau khi lướt: +3/6/9/12/15 Nội lực và điểm % Chí mạng. Mỗi lần bản thân kích hoạt Thủy Ấn khi buff còn hiệu lực kéo dài thêm2 lượt; áp dụng cả đánh thường và kỹ năng, không hoàn hồi chiêu. |
 | 10 | Phong Liêm Trảm | Action, địch 1.5m | 3 / 3 | Phép cơ bản 6–10 / 9–13 / 12–16 / 15–19 / 18–22. Kích hoạt dấu thêm 6/10/14/18/22 + 45/47.5/50/52.5/55% Nội lực sát thương Phép; 30/32.5/35/37.5/40% Choáng 1 lượt khi kích hoạt. |
 | 15 | Lưỡi Kiếm Hồi Lưu | Action, đường thẳng 2.5 × 0.9m | 5 / 5 | Tổng Phép cơ bản 12–18 / 16–22 / 20–26 / 24–30 / 28–34. Mỗi lượt kiếm một nửa cơ bản/hệ số, nhưng đều đặt/kích hoạt dấu. Mỗi lần kích hoạt thêm 6/10/14/18/22 + 45/47.5/50/52.5/55% Nội lực sát thương Phép. Không kéo địch. |
 | 20 | Thủy Phong Tái Sinh | Action, S/4m | 6 / 8 | Đồng minh sống nhận Sinh Lưu +4/5/6/7/8 điểm % Hút máu trong 3 lượt. Đồng minh đã ngã được hồi sinh 20/22.5/25/27.5/30% Máu, không kèm Sinh Lưu. |
@@ -43,7 +43,7 @@ Nội tại của đòn thường luôn có: khi đánh thường hoặc dùng k
 
 Dấu không có bậc riêng. Sát thương thêm phụ thuộc đòn/kỹ năng kích hoạt và bậc kỹ năng đó. Hai lượt kiếm Hồi Lưu cũng tuân theo đặt/kích hoạt: vào trận không có dấu thì lượt đi đặt, lượt về kích hoạt; đã có dấu thì lượt đi kích hoạt, lượt về đặt lại. Hai lượt kiểm tra trúng độc lập, sát thương và hiệu ứng xảy ra theo từng lượt hoạt ảnh. Sát thương kích hoạt chịu Kháng phép/Giảm thương, không kiểm tra trúng thêm và không bị chia đôi.
 
-Giao Hòa thêm tối đa một lớp trong cả lần thi triển, kể cả trúng nhiều địch/hai lượt kiếm; thêm lớp làm mới thời lượng chung. Thủy Lực chỉ cộng sau đòn kích hoạt combo, không tăng ngược sát thương của chính đòn đó. Cửa sổ combo kết thúc khi hết lượt vừa lướt; đánh hụt hoặc đặt dấu mới không hồi chiêu.
+Giao Hòa thêm tối đa một lớp trong cả lần thi triển, kể cả trúng nhiều địch/hai lượt kiếm; thêm lớp làm mới thời lượng chung. Từ v0.51.5, Thủy Lực áp dụng ngay khi hoàn tất lướt và ảnh hưởng các đòn/kỹ năng sau đó. Kích hoạt Thủy Ấn của chính mình khi buff còn tồn tại cộng2 lượt cho mỗi dấu tiêu hao, kể cả ở lượt sau hoặc trong kiếm đi–về/nhiều mục tiêu. Gia hạn giữ đồng hồ nguồn cũ và không cộng thêm chỉ số. Đánh hụt, đặt dấu mới hoặc kích hoạt sau khi buff hết không gia hạn hay tạo lại buff. Không hoàn hồi chiêu, Năng lượng hoặc Bonus Action.
 
 Hút máu tính một lần theo toàn bộ sát thương thực và số địch thực sự trúng của cả hai lượt kiếm: một địch 100% hiệu năng, từ hai địch 33%. Có thể chọn thi thể trên bản đồ, bấm ô đồng đội hoặc danh sách mục tiêu khi đang dùng hồi sinh. Hồi sinh giữ Năng lượng/hồi chiêu/thứ tự lượt; không cấp lượt ngay; chọn vị trí trống gần thi thể nếu bị chiếm, không hồi sinh triệu hồi đã biến mất.
 
