@@ -792,8 +792,13 @@ const COMPANIONS={
  mickey:{name:'Mickey',classId:'Fighter',role:'Warrior',level:10,ranks:{'fighter-strike':3,'fighter-wind':2,'fighter-golden':2,'fighter-strength':3},skills:['fighter-strike','fighter-wind','fighter-golden']},
  ivan:{name:'Phó chỉ huy Ivan',classId:'Paladin',role:'Paladin',level:15,ranks:{'paladin-smite':4,'paladin-shield':4,'paladin-bash':3,'paladin-blessing':4},skills:['paladin-bash','paladin-smite','paladin-shield']}
 };
-function companion(id){const build=COMPANIONS[id];if(!build)return null;const P=root.RemnantProgression,C=root.RemnantCombat,p={classId:build.classId,level:build.level,ranks:build.ranks,equipment:{}};
- const actor=C.makeActor(P.characterStats(p),{id,name:build.name,classId:build.classId,role:build.role+' · Đồng minh',level:build.level,team:'hero',archetype:'guard',range:1.5,icon:R.CLASSES[build.classId].icon,x:3.5,y:7.5});actor.kit=[R.basicAttack(build.classId),...build.skills.map(id=>P.abilityFor(p,id))];actor.basic=actor.kit[0];return actor;}
+function companionEquipment(build){
+ const P=root.RemnantProgression,catalog=P.standardItems().filter(item=>item.rarity==='Uncommon'&&item.requiredLevel<=build.level&&item.classes.includes(build.classId));
+ // Both quest allies are physical fighters. Break accessory ties in favor of strength, then energy.
+ return P.SLOTS.map(slot=>catalog.filter(item=>item.slot===slot.id).sort((a,b)=>b.requiredLevel-a.requiredLevel||(b.primary.strength||0)-(a.primary.strength||0)||(b.primary.energy||0)-(a.primary.energy||0)||a.id.localeCompare(b.id))[0]).filter(Boolean);
+}
+function companion(id){const build=COMPANIONS[id];if(!build)return null;const P=root.RemnantProgression,C=root.RemnantCombat,items=companionEquipment(build),p={classId:build.classId,level:build.level,ranks:build.ranks,equipment:Object.fromEntries(items.map(item=>[item.slot,item.id])),gearCounts:Object.fromEntries(items.map(item=>[item.id,1]))};
+ const actor=C.makeActor(P.characterStats(p),{id,name:build.name,classId:build.classId,role:build.role+' · Đồng minh',level:build.level,team:'hero',equipmentItems:items,archetype:'guard',range:1.5,icon:R.CLASSES[build.classId].icon,x:3.5,y:7.5});actor.kit=[R.basicAttack(build.classId),...build.skills.map(id=>P.abilityFor(p,id))];actor.basic=actor.kit[0];return actor;}
 function usable(actor,skill){return !(skill.id==='attack'&&actor.statuses.disarm)&&actor.hp>0&&!actor.statuses.stun&&!actor.statuses.freeze&&(!actor.statuses.silence||skill.id==='attack')&&(skill.type==='bonus'?actor.bonus&&!actor.statuses.paralysis&&!actor.statuses.electricShock:actor.action)&&actor.mana>=root.RemnantCombat.skillCost(actor,skill)&&!R.cooldownRemaining(actor.cooldowns?.[skill.id],actor.turnCount);}
 function spend(actor,skill){actor.mana=R.round2(actor.mana-root.RemnantCombat.skillCost(actor,skill));actor[skill.type==='bonus'?'bonus':'action']=false;if(skill.cd)actor.cooldowns[skill.id]=R.createCooldown(actor.turnCount,skill.cd);}
 root.RemnantNPCSkills= {kit,ART_GROUPS,ART_SHEETS,COMPANIONS,companion,usable,spend};
@@ -2570,5 +2575,5 @@ document.addEventListener('click',event=>{if(openingActive&&!$('#opening-scene')
 document.addEventListener('keydown',event=>{if(!openingActive)return;event.preventDefault();event.stopImmediatePropagation();if(event.key==='Enter'||event.code==='Space'||event.key===' ')advanceOpening();else if(event.key==='Tab')$('#opening-next').focus();},true);
 buildTerrain();showCreator();requestAnimationFrame(frame);
 }
-function loadRemnantDependency(symbol,file,next){if(globalThis[symbol])return next();const loader=document.createElement('script');loader.src=file+'?v=0.51.2';loader.onload=next;document.head.append(loader);}
+function loadRemnantDependency(symbol,file,next){if(globalThis[symbol])return next();const loader=document.createElement('script');loader.src=file+'?v=0.51.3';loader.onload=next;document.head.append(loader);}
 loadRemnantDependency('RemnantCompanions','companions.js',()=>loadRemnantDependency('RemnantPsychic','psychic.js',()=>loadRemnantDependency('RemnantMind','mind.js',startRemnantGame)));
