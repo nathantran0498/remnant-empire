@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.51.3**.
+Game RPG chiến thuật theo lượt · **v0.51.4**.
 
 ## Vào game
 
@@ -27,6 +27,7 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 
 | Phiên bản | Cập nhật tổng thể |
 |---|---|
+| **0.51.4** | Cập nhật chỉ số Vargan, Krokk, Racule và Đại Hùng Quái theo bảng cân bằng mới; Racule có12.5% Hút máu toàn phần. |
 | **0.51.3** | Cập nhật chỉ số chiến đấu của Mickey và Ivan trong các nhiệm vụ hỗ trợ. |
 | **0.51.2** | Sửa companion và NPC nhiệm vụ chồng vị trí khi vào trận: tự chọn vị trí trống, tránh đồng minh, đối thủ và vật cản để không kẹt di chuyển. |
 | **0.51.1** | Bubble đối thủ hiện tỉ lệ đánh trúng theo chỉ số thực và kỹ năng đang chọn, phần trăm nguyên; kỹ năng thuần hiệu ứng chắc chắn hiện100%. Thêm badge điểm kỹ năng Đồng Hành ở thanh điều hướng và đánh dấu từng chân dung còn điểm. |

@@ -20,7 +20,7 @@ Tầm cận chiến1.5m; cung thường4.5m, bắn nhắm5m, cản bước4m; ph
 
 Từ v0.49.0, Vargan luôn xuất hiện ở (53.4, 29.8) khi không chờ hồi sinh. Thắng toàn nhóm bắt đầu đồng hồ 10 phút lưu trong save; đổi map hay đóng game không đặt lại đồng hồ. Các miniboss khác dùng chung quy tắc, xem [tọa độ và hồi sinh](MINIBOSS_RESPAWN.md).
 
-Vargan Lv5 đi cùng2 Sói Irrowa Lv5, giữ đủ60 Máu và18.4 Sức mạnh mỗi hộ vệ. Máu Vargan bằng5 lần Sói Lv5 đơn lẻ; Sức mạnh, Giáp và Kháng phép bằng2.75 lần; lấy trực tiếp từ cùng hàm chỉ số, giữ tầm/di chuyển/Chính xác/Né tránh/Nhanh nhẹn/năng lượng riêng. Bộ kỹ năng: Nanh Xé Giáp1.5m, Gầm Chấn Động2m/R1.3m, Cuồng Săn tăng đòn tiếp theo và phòng thủ ngắn. Có rank `miniboss`, không bị ngưỡng kết liễu Rogue xử lý như quái thường. Map/minimap có nhận diện riêng, popup trước trận báo loại trận, thưởng XP và loot.
+Vargan Lv5 đi cùng2 Sói Irrowa Lv5, giữ đủ60 Máu và18.4 Sức mạnh mỗi hộ vệ. Từ v0.51.4, Vargan dùng chỉ số cuối cùng theo [bảng miniboss](MINIBOSS_STATS.md):300 Máu,42 Sức mạnh,32 Giáp,20 Kháng phép; không nhân hệ số quái thường. Bộ kỹ năng: Nanh Xé Giáp1.5m, Gầm Chấn Động2m/R1.3m, Cuồng Săn tăng đòn tiếp theo và phòng thủ ngắn. Có rank `miniboss`, không bị ngưỡng kết liễu Rogue xử lý như quái thường. Map/minimap có nhận diện riêng, popup trước trận báo loại trận, thưởng XP và loot.
 
 Thắng toàn nhóm nhận102XP =54 từ miniboss (24×2.25) +24×2 từ hai hộ vệ,51 Relz. Vargan bảo đảm2–4 trang bị Uncommon–Legendary, theo bậc gần nhất không vượtLv5; mỗi hộ vệ có20% rơi thêm1 trang bị Common–Epic. Chưa thắng cả nhóm thì chưa nhận thưởng. Xem [cơ chế rơi trang bị](EQUIPMENT_DROPS.md).
 
@@ -37,7 +37,7 @@ Kiểm thử tự động kiểm tra đường tăng trưởng, hit chance, burs
 
 Thêm vào SOLGAARD sau Rừng Irrawa. Dơi ưu tiên cơ động/hút máu; cá sấu trâu, độc và Bệnh Tật; lâm tặc dùng rìu, Chảy Máu/Choáng; cây hắc ám dùng phép tầm4m, Bất Động/bào tử và khiên. Mỗi loại có4 chiêu, dùng mana, Action/Bonus và hồi chiêu bình thường. Quái thường trong nhóm vẫn dùng mức88%/78% Máu và sát thương gốc.
 
-Krokk Lv10 lấy Cá sấu nhiễm bệnh Lv10 đơn lẻ làm mốc: Máu5×, Sức mạnh/Giáp/Kháng phép2.75×, giữ chỉ số phụ riêng. Spawn25% mỗi lần tạo map, hai hộ vệ cá sấu Lv10 đủ chỉ số. Cả nhóm153 XP và96 Relz;2–4 trang bị Uncommon–Legendary, bậc gần nhất của từng loại không vượtLv10; hộ vệ roll riêng như quái thường. Chưa thắng cả ba thì chưa nhận thưởng.
+Từ v0.51.4, Krokk Lv10 dùng chỉ số cuối cùng theo [bảng miniboss](MINIBOSS_STATS.md):525 Máu,67 Sức mạnh,60 Giáp,32 Kháng phép. Xuất hiện cố định khi không chờ hồi sinh, đi cùng hai hộ vệ cá sấu Lv10 đủ chỉ số. Cả nhóm153 XP và96 Relz;2–4 trang bị Uncommon–Legendary, bậc gần nhất của từng loại không vượtLv10; hộ vệ roll riêng như quái thường. Chưa thắng cả ba thì chưa nhận thưởng.
 
 Cả bản đồ và2 arena có cỏ chuyển xanh tươi sang xanh thẫm, gỗ chết, cành khô, vết loang tím; chỉ Gỗ và Đá, mỗi điểm1–3. Save cũ giữ Irrawa và mở thêm Taxorr. Gỗ và Đá ở Taxorr là cùng loại với Irrawa, cộng chung cùng số lượng trong túi. Tài nguyên/địch đã xử lý chỉ thuộc địa điểm hiện tại, không áp dụng nhầm sang map khác; nguyên liệu vẫn cộng chung vào túi.
 

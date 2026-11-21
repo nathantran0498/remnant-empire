@@ -15,7 +15,7 @@ Mỗi lần tạo map có10 bãi, trong đó miniboss có25% thay một bãi. C�
 | Đại Hùng Quái |25|Nhảy vồ tối đa4m có50% Choáng1 lượt, chấn hống và tự tăng phòng thủ. Đi cùng2 Tiểu Hùng Quái Lv25 đầy đủ sức mạnh.|
 | Tiểu Hùng Quái |25|Vuốt gây Chảy Máu, húc đẩy lùi và tăng phòng thủ.|
 
-Đại Hùng Quái có Máu5 lần, Sức mạnh/Giáp/Kháng phép2.75 lần Tiểu Hùng Quái cùng cấp, theo quy cách miniboss đang dùng. XP riêng của boss2.25 lần quái cùng cấp, tổng nhóm255XP. Miniboss rơi2–4 trang bị Uncommon–Legendary, bậc gần nhất không vượtLv25 của từng loại; hộ vệ roll trang bị như quái thường. Xem [cơ chế rơi trang bị](EQUIPMENT_DROPS.md). Mỗi Hùng Quái roll độc lập80% rơi2–5 Da thô; không chia một lần roll cho cả đội.
+Từ v0.51.4, Đại Hùng Quái dùng chỉ số cuối cùng theo [bảng miniboss](MINIBOSS_STATS.md):965 Máu,110 Sức mạnh,70 Giáp,38 Kháng phép; không nhân hệ số Tiểu Hùng Quái. XP riêng của boss2.25 lần quái cùng cấp, tổng nhóm255XP. Miniboss rơi2–4 trang bị Uncommon–Legendary, bậc gần nhất không vượtLv25 của từng loại; hộ vệ roll trang bị như quái thường. Xem [cơ chế rơi trang bị](EQUIPMENT_DROPS.md). Mỗi Hùng Quái roll độc lập80% rơi2–5 Da thô; không chia một lần roll cho cả đội.
 
 Quái dùng Action/Bonus Action, Năng lượng, hồi chiêu và tỉ lệ trúng/roll hiệu ứng chung. Dịch chuyển/nhảy thực sự đổi vị trí đến ô trống sát mục tiêu trước khi đánh, không tiêu quãng đường di chuyển; kỹ năng không tự vượt giới hạn năng lượng. Nhảy có độ cao, tư thế tấn công và bóng tại mặt đất. Vết Thương Hở dùng định nghĩa hiệu ứng chung, tooltip chung, thời lượng theo nguồn; cộng với giảm hồi Máu Tê Cóng, tổng giảm tối đa100%, không giảm Khiên Ảo. Các hiệu ứng có “khi trúng” chỉ roll sau đòn trúng.
 

@@ -36,8 +36,8 @@ test('losing to the miniboss does not grant XP, money or equipment',async()=>{
 });
 
 
-test('Vargan derives 5x health and 2.75x attack/defence from a solo Lv5 wolf, with two full-strength escorts and safe spawns',()=>{
- const {W,A}=model(),wolf=W.enemyStats({type:'wolf',level:5}),boss=W.enemyStats(W.MINIBOSS.members[0],0,3);assert.equal(boss.health,300);assert.equal(boss.strength,50.6);assert.equal(boss.armor,29.15);assert.equal(boss.magicResist,22.55);assert.equal(boss.health,Math.floor(wolf.health*5));for(const key of ['strength','armor','magicResist'])assert.equal(boss[key],Math.round(wolf[key]*2.75*100)/100);assert.equal(boss.speed,6.5);assert.equal(boss.range,1.5);assert.equal(boss.damageScale,1);
+test('Vargan uses the authored Lv5 balance table, with two full-strength escorts and safe spawns',()=>{
+ const {W,A}=model(),wolf=W.enemyStats({type:'wolf',level:5}),boss=W.enemyStats(W.MINIBOSS.members[0],0,3);assert.equal(boss.health,300);assert.equal(boss.strength,42);assert.equal(boss.armor,32);assert.equal(boss.magicResist,20);assert.equal(boss.accuracy,25);assert.equal(boss.critChance,12.5);assert.equal(boss.speed,6.5);assert.equal(boss.range,1.5);assert.equal(boss.damageScale,1);
  const stats=W.MINIBOSS.members.map((m,i)=>W.enemyStats(m,i,3));for(const escort of stats.slice(1)){for(const key of ['level','health','strength','armor','magicResist','accuracy','evasion','energy','internalEnergy','agility','speed','range','damageScale'])assert.equal(escort[key],wolf[key]);assert.notEqual(escort.rank,'miniboss');}
  for(const layout of Object.values(A.LAYOUTS))for(let i=0;i<stats.length;i++){assert.ok(W.walkable(layout,stats[i]),layout.id+' spawn '+i);for(let j=0;j<i;j++)assert.ok(Math.hypot(stats[i].x-stats[j].x,stats[i].y-stats[j].y)>1);}
 });
