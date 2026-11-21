@@ -11,7 +11,7 @@ const cases=[
 ];
 function prepare(){const h=harness('Paladin');Object.assign(h.a.baseStats,{strength:200,innerPower:160,critChance:0});h.a.hp=70;h.a.maxhp=2000;Object.assign(h.b.baseStats,{armor:100,magicResist:240,damageReduction:20,evasion:20});h.b.hp=h.b.maxhp=100000;h.ctx.random=()=>0;return h;}
 // Calculate expectations independently of the game preview/mitigation helpers.
-const mitigate=(amount,type,crit=1)=>Math.max(1,Math.floor(amount*crit*(type==='physical'?200/300:160/400)*.8+1e-9));
+const mitigate=(amount,type,crit=1)=>{return Math.max(1,Math.floor(amount*(type==='physical'?200/300:amount/(amount+240))*.8*crit+1e-9));};
 test('all six Paladin skills use rank-scaled bonus damage, source maxHP and the matching defense; preview agrees with actual damage',()=>{
  for(const [id,type,lo,hi,growth,bonusType,stat,base,step]of cases)for(let rank=1;rank<=5;rank++){
   const {C,R,a,b,ctx,skill,events}=prepare(),s=skill(id,rank),source=stat==='health'?a.maxhp:a.baseStats[stat],bonus=source*(stat==='innerPower'?[.75,.75,.8,.8,.85][rank-1]:base+step*(rank-1)),primary=type==='physical'?200:160,same=type===bonusType,minRaw=lo+growth*(rank-1)+primary+(same?bonus:0),maxRaw=hi+growth*(rank-1)+primary+(same?bonus:0),extra=same?0:mitigate(bonus,bonusType),preview=C.previewAttack(a,b,s),result=C.attack(a,b,s,ctx),hits=events.filter(e=>e.event==='damage');

@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.51.5**.
+Game RPG chiến thuật theo lượt · **v0.51.6**.
 
 ## Vào game
 
@@ -27,6 +27,7 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 
 | Phiên bản | Cập nhật tổng thể |
 |---|---|
+| **0.51.6** | Giảm sát thương Phép theo lượng sát thương của từng đòn và Kháng phép; các hiệu ứng sát thương theo Máu không còn phụ thuộc Nội lực người gây khi tính giảm trừ. |
 | **0.51.5** | Vũ Phong Hồi Bộ nhận Thủy Lực ngay sau lướt; kích hoạt Thủy Ấn kéo dài buff thêm2 lượt. Hồi chiêu5 lượt, bỏ hoàn hồi chiêu. |
 | **0.51.4** | Cập nhật chỉ số Vargan, Krokk, Racule và Đại Hùng Quái theo bảng cân bằng mới; Racule có12.5% Hút máu toàn phần. |
 | **0.51.3** | Cập nhật chỉ số chiến đấu của Mickey và Ivan trong các nhiệm vụ hỗ trợ. |

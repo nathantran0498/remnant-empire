@@ -48,12 +48,12 @@ function armorIgnore(source,skill){return Math.min(1,(skill.ignoreArmor||0)+(!is
 function projectedDamageRange(skill,source,target){const range=damageRange(skill,source,target),mult=attackMultiplier(source,skill,target);for(const edge of ['min','max'])for(const type of Object.keys(DAMAGE_TYPES))range[edge][type]*=mult;return range;}
 function rawDamage(skill,s,target){const r=damageRange(skill,s,target);return Object.fromEntries(Object.keys(DAMAGE_TYPES).map(k=>[k,(r.min[k]+r.max[k])/2]));}
 function mitigate(parts,source,target,ignoreArmor=0){
- const strength=effectiveStat(source,'strength'),power=effectiveStat(source,'innerPower');
+ const strength=effectiveStat(source,'strength'),magic=Math.max(0,parts.magic||0);
  const armor=effectiveStat(target,'armor')*(1-Math.max(0,Math.min(1,ignoreArmor+effectiveStat(source,'armorPenetration')/100))),mr=effectiveStat(target,'magicResist')*(1-Math.max(0,Math.min(1,effectiveStat(source,'magicPenetration')/100)));
  const dr=1-effectiveStat(target,'damageReduction')/100,weak=1+(target.statuses?.weakness?.power||0);
- return ((parts.physical||0)*strength/(strength+armor)+(parts.magic||0)*power/(power+mr)+(parts.true||0))*dr*weak;
+ return ((parts.physical||0)*strength/(strength+armor)+(magic>0?magic*magic/(magic+mr):0)+(parts.true||0))*dr*weak;
 }
-function finalDamageRange(r,source,target,ignore=0,crit=1){const calc=p=>{const scaled=Object.fromEntries(Object.keys(DAMAGE_TYPES).map(k=>[k,(p[k]||0)*crit]));return Object.values(scaled).some(x=>x>0)?Math.max(1,Math.floor(mitigate(scaled,source,target,ignore)+1e-9)):0;};return {min:calc(r.min),max:calc(r.max)};}
+function finalDamageRange(r,source,target,ignore=0,crit=1,protection=1){const rangedMagic=r.min.magic!==r.max.magic,calc=p=>{const parts=Object.fromEntries(Object.keys(DAMAGE_TYPES).map(k=>[k,k==='magic'&&rangedMagic?(p[k]>0?Math.max(1,Math.floor(p[k])):0):p[k]||0]));return Object.values(parts).some(x=>x>0)?Math.max(1,Math.floor(mitigate(parts,source,target,ignore)*crit*protection+1e-9)):0;};return {min:calc(r.min),max:calc(r.max)};}
 function damageAppearance(type,critical=false){return {color:critical?'#ffab45':DAMAGE_TYPES[type]?.color||'#fff',weight:critical||type==='true'?800:500};}
 function rollInt(min,max,random=Math.random){min=Math.floor(min);max=Math.max(min,Math.floor(max));return min+Math.floor(Math.max(0,Math.min(.999999999999,random()))*(max-min+1));}
 function hitChance(a,b,accuracyBonus=0){const acc=effectiveStat(a,'accuracy')+accuracyBonus,eva=effectiveStat(b,'evasion')+(b.buffs?.challenge&&b.buffs.challenge.targetId===a.id?b.buffs.challenge.evasion:0);return acc/(acc+eva);}
