@@ -444,5 +444,5 @@ document.addEventListener('click',event=>{if(openingActive&&!$('#opening-scene')
 document.addEventListener('keydown',event=>{if(!openingActive)return;event.preventDefault();event.stopImmediatePropagation();if(event.key==='Enter'||event.code==='Space'||event.key===' ')advanceOpening();else if(event.key==='Tab')$('#opening-next').focus();},true);
 buildTerrain();showCreator();requestAnimationFrame(frame);
 }
-function loadRemnantDependency(symbol,file,next){if(globalThis[symbol])return next();const loader=document.createElement('script');loader.src=file+'?v=0.51.6';loader.onload=next;document.head.append(loader);}
+function loadRemnantDependency(symbol,file,next){if(globalThis[symbol])return next();const loader=document.createElement('script');loader.src=file+'?v=0.51.7';loader.onload=next;document.head.append(loader);}
 loadRemnantDependency('RemnantCompanions','companions.js',()=>loadRemnantDependency('RemnantPsychic','psychic.js',()=>loadRemnantDependency('RemnantMind','mind.js',startRemnantGame)));
