@@ -1,0 +1,51 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync,existsSync} from 'node:fs';
+import {model,plain} from './model.mjs';
+import {setup,until} from './helpers.mjs';
+const fixture=JSON.parse(readFileSync(new URL('./fixtures/item-catalog.json',import.meta.url),'utf8'));
+const art=JSON.parse(readFileSync(new URL('../docs/LEVEL60_GEAR_ART.json',import.meta.url),'utf8'));
+const saved=h=>JSON.parse(h.window.localStorage.getItem('remnant-character-v4'));
+test('Lv60 cap uses existing growth/XP rules and preserves Lv30 saves and companion builds',()=>{
+ const {R,P,CP}=model();assert.equal(R.MAX_LEVEL,60);assert.equal(R.clampLevel(999),60);assert.equal(R.xpRequired(30),1540);assert.equal(R.xpRequired(59),2935);assert.equal(R.xpRequired(60),0);
+ assert.equal(R.statsFor('Fighter',60).health,488);assert.equal(R.statsFor('Fighter',60).strength,124.1);assert.equal(R.statsFor('Wizard',60).innerPower,125.1);
+ const p=P.normalizeProgress({version:10,inventoryVersion:1,name:'Legacy',classId:'Fighter',level:30,xp:1539,relz:1234,ranks:{'fighter-strike':3},gearCounts:{'gear-weapon-fighter-30-Epic':1},equipment:{weapon:'gear-weapon-fighter-30-Epic'},companions:{activeId:'samaira',roster:{samaira:{level:30,xp:1539,ranks:{'samaira-shot':3},loadout:['samaira-shot']}}}});
+ assert.equal(p.level,30);assert.equal(p.xp,1539);assert.equal(p.relz,1234);assert.equal(p.ranks['fighter-strike'],3);assert.equal(p.equipment.weapon,'gear-weapon-fighter-30-Epic');
+ assert.equal(CP.gainXP(p,'samaira',12),1);assert.equal(p.companions.roster.samaira.level,31);assert.equal(p.companions.roster.samaira.xp,11);assert.equal(p.companions.roster.samaira.ranks['samaira-shot'],3);
+ p.companions.roster.samaira.level=59;p.companions.roster.samaira.xp=2934;CP.gainXP(p,'samaira',12);assert.equal(p.companions.roster.samaira.level,60);assert.equal(p.companions.roster.samaira.xp,0);
+ assert.equal(P.normalizeProgress({...plain(p),level:59,xp:2935}).level,60);
+});
+test('all 126 document Common definitions produce 756 correctly priced/scaled variants without changing legacy order',()=>{
+ const {P,R}=model(),items=P.standardItems(),common=items.filter(i=>i.rarity==='Common');assert.equal(items.length,756);assert.equal(common.length,126);assert.equal(new Set(items.map(i=>i.id)).size,756);
+ assert.deepEqual(plain(common.slice(0,75).map(i=>i.templateId)),fixture.legacyIds);
+ for(const expected of fixture.items){for(const rarity of P.RARITIES){const item=items.find(i=>i.templateId===expected.id&&i.rarity===rarity.id);assert.ok(item,expected.id);assert.equal(item.name,expected.name);assert.equal(item.requiredLevel,expected.requiredLevel);assert.deepEqual(plain(item.classes),expected.classes);assert.equal(item.price,Math.floor(15*(expected.requiredLevel+1)*rarity.multiplier));
+  const primary=Object.fromEntries(Object.entries(expected.primary).map(([key,value])=>[key,Math.round(Math.max(value*rarity.multiplier,value+(P.RATE_KEYS.has(key)?rarity.minRate:rarity.minFlat))*100)/100]));assert.deepEqual(plain(item.primary),primary,item.id);assert.equal(item.affixes.length,rarity.basicLines);assert.equal(Number(!!item.special),rarity.specialLines);
+ }}
+ const x=items.find(i=>i.templateId==='weapon-fighter-60'&&i.rarity==='Mythic');assert.equal(x.primary.strength,92.8);assert.equal(x.price,1326);
+ for(const id of Object.keys(R.CLASSES)){const levels=common.filter(i=>i.slot==='weapon'&&i.classes.includes(id)).map(i=>i.requiredLevel);assert.deepEqual([...levels].sort((a,b)=>a-b),[1,5,10,20,30,40,50,60]);}
+});
+test('revised legacy rings and necklaces use their existing save IDs and new Common stats',()=>{
+ const {P}=model(),p=P.normalizeProgress({version:10,inventoryVersion:1,classId:'Wizard',level:60,gearCounts:{'gear-necklace-agate-Common':1,'gear-ring-gem-Common':1},equipment:{necklace:'gear-necklace-agate-Common',ring:'gear-ring-gem-Common'}}),equipped=P.equippedItems(p);
+ assert.equal(equipped.find(i=>i.templateId==='necklace-agate').name,'Dây Chuyền Thiên Sa');assert.equal(equipped.find(i=>i.templateId==='necklace-agate').primary.internalEnergy,1);assert.equal(equipped.find(i=>i.templateId==='ring-gem').primary.energy,1.5);assert.equal(P.formatStat('internalEnergy',.5),'1');assert.equal(P.formatStat('critChance',1.55),'1.6%');assert.equal(P.formatStat('energy',1.5),'1');
+ assert.equal(P.standardItems().find(i=>i.templateId==='ring-green'&&i.rarity==='Common').primary.critDamage,1.5);
+ const weapon=P.standardItems().find(i=>i.templateId==='weapon-wizard-60'&&i.rarity==='Common');p.gearCounts[weapon.id]=1;assert.equal(P.equipReason(weapon,{...p,level:59},'weapon'),'Cần cấp nhân vật 60.');
+});
+test('new equipment art covers every template and keeps all rarity/crafted variants on one specific cell',()=>{
+ const {I,P}=model();assert.equal(I.keys.length,169);assert.equal(art.length,53);const cells=new Set();
+ for(const a of art){const actual=I.get(a.key);assert.equal(actual.atlas,a.atlas);assert.equal(actual.index,a.index);assert.equal(actual.premium,a.requiredLevel>=40);assert.ok(!cells.has(a.atlas+':'+a.index));cells.add(a.atlas+':'+a.index);assert.ok(existsSync(new URL('../dist/assets/item-atlas-'+a.atlas+'.webp',import.meta.url)));}
+ for(const item of P.standardItems()){assert.doesNotMatch(I.gear(item),/data-item-art-fallback/);assert.equal(I.gear(item),I.gear({...item,id:item.id+'~craft-9-deadbeef'}));if(item.requiredLevel>=40)assert.equal(I.get('gear:'+item.templateId).premium,true);}
+ const html=readFileSync(new URL('../dist/Remnant-of-the-Empire.html',import.meta.url),'utf8');for(let atlas=12;atlas<=15;atlas++){const bytes=readFileSync(new URL('../dist/assets/item-atlas-'+atlas+'.webp',import.meta.url));assert.ok(html.includes(bytes.toString('base64')));}
+});
+test('all 112 nonstarter recipes through Lv60 keep slot materials, 75% Common fee and persistence',()=>{
+ const {Q,P}=model();assert.equal(Q.craftRecipes().length,112);
+ for(const recipe of Q.craftRecipes())assert.equal(recipe.price,Math.floor(15*(recipe.level+1)*.75));
+ const id='weapon-fighter-60',p=P.normalizeProgress({version:10,inventoryVersion:1,classId:'Fighter',level:60,relz:1000,world:{materials:{'industrial-wood-5':3,'industrial-stone-5':3}}});assert.equal(Q.craftReason(p,id,5,5),'');
+ const crafted=Q.craft(p,id,5,5,()=>.99);assert.ok(crafted);assert.equal(crafted.requiredLevel,60);assert.equal(p.relz,314);assert.equal(p.world.materials['industrial-wood-5'],0);assert.equal(p.world.materials['industrial-stone-5'],0);assert.equal(P.quantity(P.normalizeProgress(plain(p)),crafted.id),1);
+});
+for(const standalone of [false,true])for(const level of [30,59])test(`combat XP crosses Lv${level} to ${level+1} and keeps companion progression (${standalone?'offline':'module'})`,async()=>{
+ const {R}=model(),raw={version:10,inventoryVersion:1,name:'Level test',classId:'Fighter',level,xp:R.xpRequired(level)-1,ranks:{},opening:{completed:true,index:4},companions:{activeId:'samaira',roster:{samaira:{level,xp:R.xpRequired(level)-1,ranks:{'samaira-shot':1},loadout:['samaira-shot']}}}},h=setup({create:false,battle:false,saved:raw,standalone});
+ try{const actors=[],C=h.window.RemnantCombat,make=C.makeActor;C.makeActor=(...args)=>{const a=make(...args);actors.push(a);return a;};h.$('#continue-character').click();const w=h.window.RemnantGame.exploration;w.enterZone('irrowa');const group={id:'level-cap-'+level,name:'Level XP',x:w.position.x,y:w.position.y,members:[{type:'wolf',level:1}],reward:12,zoneId:'irrowa'};w.zone.encounters.push(group);h.window.RemnantGame.launchEncounter(group);await h.ready();for(const enemy of actors.filter(a=>a.team==='enemy'))enemy.hp=0;h.$('#end-turn').click();await until(()=>!h.$('#result').hidden);const p=saved(h);assert.equal(p.level,level+1);assert.equal(p.xp,level===59?0:11);assert.equal(p.companions.roster.samaira.level,level+1);assert.equal(p.companions.roster.samaira.xp,level===59?0:11);h.$('[data-view="character"]').click();assert.equal(h.$('.profile-progress b').textContent.includes('Cấp tối đa'),level===59);h.$('[data-view="companions"]').click();h.$('[data-companion="samaira"]').click();assert.equal(h.$('.companion-progress').textContent.includes('Cấp tối đa'),level===59);}finally{h.dom.window.close();}
+});
+for(const standalone of [false,true])test(`Lv60 gear equips with real stats and themed item art (${standalone?'offline':'module'})`,()=>{
+ const raw={version:10,inventoryVersion:1,name:'Gear test',classId:'Fighter',level:60,ranks:{},gearCounts:{'gear-weapon-fighter-60-Mythic':1},opening:{completed:true,index:4}},h=setup({create:false,battle:false,saved:raw,standalone});try{h.$('#continue-character').click();h.$('[data-view="character"]').click();const card=h.$('[data-item="gear-weapon-fighter-60-Mythic"]');assert.ok(card);assert.ok(card.querySelector('[data-item-art="gear:weapon-fighter-60"]'));card.click();assert.ok(h.$('#equipment-bubble [data-item-art="gear:weapon-fighter-60"]'));assert.equal(h.$('#equipment-bubble .item-primary b').textContent,'+92');h.$('[data-toggle-equipment]').click();const p=saved(h);assert.equal(p.equipment.weapon,'gear-weapon-fighter-60-Mythic');assert.equal(h.$('[data-stat="strength"]').textContent,String(Math.floor(h.progression.characterStats(p).strength)));assert.match(h.$('.profile-progress').textContent,/Cấp tối đa/);}finally{h.dom.window.close();}
+});

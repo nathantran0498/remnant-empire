@@ -754,3 +754,9 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 .arena-target .target-hit-chance{margin:10px 0;padding:8px 10px;border:1px solid #c5ad7344;border-radius:5px;background:#dfcf9b0c}.target-hit-chance>div{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11px}.target-hit-chance b{color:#f4d688;font-size:15px;font-variant-numeric:tabular-nums}.target-hit-chance>small{display:block;margin-top:3px;font-size:9px;color:#b9c8b1;overflow-wrap:anywhere}
 
 .app-navigation .nav-pages #nav-companion-points{flex:0 0 auto;width:auto;min-width:20px;padding:0 5px;border-radius:999px}.companion-card.has-skill-points{border-color:#d1b66d;box-shadow:0 0 0 1px #e3c57619,0 7px 24px #06170f29}.companion-skill-alert{position:absolute;z-index:2;left:12px;bottom:14px;display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border:1px solid #f0d99a;border-radius:999px;background:#f0d894;color:#3d341e;font-size:10px;font-weight:700;box-shadow:0 2px 9px #071a1466;cursor:help}.companion-skill-alert i{font-style:normal}.has-skill-points .companion-card-footer>span:last-child{color:#f0d894;font-weight:600}@media(max-width:720px){.app-navigation .nav-pages #nav-companion-points{min-width:15px;padding:0 4px}.companion-skill-alert{left:8px;bottom:46px;padding:4px 6px;font-size:9px}}
+
+/* Lv35–60 equipment art: keep legacy atlas coordinates stable. */
+.item-atlas-12{background-image:url(item-atlas-12.webp)}
+.item-atlas-13{background-image:url(item-atlas-13.webp)}
+.item-atlas-14{background-image:url(item-atlas-14.webp)}
+.item-atlas-15{background-image:url(item-atlas-15.webp)}

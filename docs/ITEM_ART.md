@@ -31,3 +31,8 @@ Thêm hai hình riêng cho Máu Nhiễm Độc và Thịt Chim Biến Dị của
 ## Bổ sung v0.34.0
 
 Thêm bốn thuốc Thiết Hoàn Đan, Thiết Linh Lộ, Đồng Hoàn Đan, Đồng Linh Lộ ở hàng đầu atlas09. Giữ nguyên114 hình cũ; tổng118 hình được dùng trên chín atlas. Bình thuốc đỏ/xanh có viền kim loại sắt/đồng, cùng phong cách vật thể đơn giản trên nền gradient.
+
+
+## Lv1–60 · v0.52.0
+
+Thêm 53 hình riêng: 51 mẫu mới và hai dây chuyền Lv30 đổi tên. Dùng atlas12–15 WebP 4×4; giữ tọa độ mọi hình cũ trừ hai dây chuyền được thay có chủ đích. Manifest `LEVEL60_GEAR_ART.json` ghi chính xác item, atlas, ô và cờ hình cao cấp từ Lv40. Catalog có126 mẫu/756 biến thể; mọi giao diện dùng chung `RemnantItemArt`.

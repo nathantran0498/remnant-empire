@@ -87,3 +87,8 @@ Cấp nguyên liệu theo **độ hiếm**, không theo cấp yêu cầu mặc: 
 Trang bị đang mặc được bảo vệ. Nếu có nhiều bản cùng ID, có thể phân giải bản dư và luôn giữ ít nhất1 bản đang mặc. Hỗ trợ đồ chế tạo có ID riêng, đồ mọi class và mọi cấp đã có trong túi. Xem trước, hủy, đổi nhóm hoặc đóng không trừ trang bị. Khi xác nhận, kiểm tra lại quyền sở hữu và sức chứa trước khi đồng thời trừ món/cộng nguyên liệu. Tiến độ, XP, tiền và bộ trang bị đang mặc giữ nguyên; kết quả được lưu và có trong nhóm Nguyên liệu của Túi đồ.
 
 Thỏi Đồng cấp1–5 dùng cùng quy tắc hợp thành3:1, màu Common→Legendary, phí5/10/15/20/30 Relz theo cấp thành phẩm. Đồng thô dùng chính vật phẩm Quặng đồng đã thu thập; không sinh thêm loại thô khác. Có icon thỏi đồng trên nền gradient riêng theo cấp, dùng chung ở lò rèn, Túi đồ và bubble. Nguyên liệu mới được lưu/tải cùng túi hiện có; chưa thay công thức chế tạo/phân giải trang bị để tiêu hao hoặc trả Đồng.
+
+
+## Mở rộng Lv60 · v0.52.0
+
+Nhóm công thức thêm Lv35–40 / Lv45–50 / Lv55–60; chỉ mở mẫu thật trong catalog. Tổng112 công thức, giữ nguyên loại/số lượng nguyên liệu theo slot và phí floor(75% giá Common).

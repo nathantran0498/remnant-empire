@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.51.7**.
+Game RPG chiến thuật theo lượt · **v0.52.0**.
 
 ## Vào game
 
@@ -8,17 +8,17 @@ Game RPG chiến thuật theo lượt · **v0.51.7**.
 2. Mở [dist/Remnant-of-the-Empire.html](dist/Remnant-of-the-Empire.html) bằng trình duyệt; không cần cài đặt.
 3. Nhập tên, chọn class và **Bắt đầu hành trình**. Sau phần mở đầu, nhân vật xuất hiện tại Solgaard; bấm điểm đến để di chuyển và đi qua các cổng để chuyển khu vực. Vào **Kỹ năng** để dùng điểm đầu tiên.
 
-Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt hiện tại. **Server thử nghiệm** có mật khẩu, cho thử các class và Đồng Hành Lv30 với save riêng.
+Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt hiện tại. **Server thử nghiệm** có mật khẩu, cho thử các class và Đồng Hành Lv60 với save riêng.
 
 ## Tính năng chính
 
 - Đổi class trong cây kỹ năng: lần đầu miễn phí, sau đó 10,000 Relz; tự tháo trang bị và hoàn toàn bộ điểm.
 - Đồng Hành Samaira Raven, Sativa Somniferum, Zagreus Aphelion, Robin Black, Wrathnar, Carlia Toccata, Bruno, Fleurdelys, Cynthia Aphelion và Anastasia Le Fay: chọn vào đội, học/cài kỹ năng và điều khiển riêng trong combat; Quỷ Cẩu tự chiến đấu.
-- Sáu class: Fighter, Paladin, Rogue, Ranger, Warlock, Wizard; phát triển tới Lv30 với cây kỹ năng riêng.
+- Sáu class: Fighter, Paladin, Rogue, Ranger, Warlock, Wizard; phát triển tới Lv60 với cây kỹ năng riêng.
 - Chiến đấu theo lượt, di chuyển theo mét, kỹ năng đơn mục tiêu/AoE, Action và Bonus Action.
 - Thám hiểm Solgaard, rừng Irrowa, đầm lầy Taxorr, hậu tuyến Bolspock và Tiền đồn Biên giới; gặp NPC, thu thập tài nguyên, chiến đấu và săn miniboss.
 - Sáu chuỗi nhiệm vụ chính tuyến, nhiệm vụ lặp lại và đồng minh NPC tham chiến.
-- Trang bị tới Lv30, sáu độ hiếm, túi đồ, so sánh chỉ số và mua bán bằng Relz.
+- Trang bị tới Lv60, sáu độ hiếm, túi đồ, so sánh chỉ số và mua bán bằng Relz.
 - Lò rèn Arch: hợp thành bốn nhóm nguyên liệu tới cấp5 và chế tạo vũ khí/trang bị bằng nguyên liệu tự chọn.
 - Xa Phu tại Solgaard và Tiền đồn: mua/bán Đá Hồi Thành, chọn điểm hồi thành, dịch chuyển theo cấp với giá50 Relz/lần.
 - Lưu tiến trình cục bộ; có thể chuyển qua các trang nhân vật rồi quay lại trận hoặc khu vực đang chơi.
@@ -27,6 +27,7 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 
 | Phiên bản | Cập nhật tổng thể |
 |---|---|
+| **0.52.0** | Nâng giới hạn nhân vật và Đồng Hành lên Lv60; cập nhật 126 mẫu trang bị theo tài liệu mới, giá và độ hiếm đồng bộ; thêm hình riêng cho trang bị mới và mở rộng công thức chế tạo tới Lv60. |
 | **0.51.7** | Quỷ Cẩu có 110/115/120/125/130% Máu Samaira theo bậc; Vũ Phong Hồi Bộ tăng hồi chiêu lên 6 lượt. |
 | **0.51.6** | Giảm sát thương Phép theo lượng sát thương của từng đòn và Kháng phép; các hiệu ứng sát thương theo Máu không còn phụ thuộc Nội lực người gây khi tính giảm trừ. |
 | **0.51.5** | Vũ Phong Hồi Bộ nhận Thủy Lực ngay sau lướt; kích hoạt Thủy Ấn kéo dài buff thêm2 lượt. Hồi chiêu5 lượt, bỏ hoàn hồi chiêu. |
