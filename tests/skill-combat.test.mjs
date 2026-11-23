@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {harness} from './model.mjs';
+import {harness,plain} from './model.mjs';
 test('learned Endurance stacks without refreshing duration and waits two whole turns after expiry',()=>{
  const {C,R,a,b,ctx,skill}=harness();a.passives.endurance=skill('fighter-endurance').passive.endurance;C.startTurn(a,ctx);C.attack(b,a,b.basic||{damageType:'physical',physical:1},ctx);assert.equal(a.buffs.endurance.stacks,1);C.endTurn(a,ctx);C.startTurn(a,ctx);C.attack(b,a,{damageType:'physical',physical:1},ctx);assert.equal(a.buffs.endurance.stacks,2);assert.equal(a.buffs.endurance.turns,2);C.endTurn(a,ctx);assert.equal(a.buffs.endurance.turns,1);C.startTurn(a,ctx);C.endTurn(a,ctx);assert.equal(a.buffs.endurance,undefined);assert.equal(R.cooldownRemaining(a.passiveCooldowns.endurance,a.turnCount),2);for(let n=0;n<2;n++){C.startTurn(a,ctx);C.attack(b,a,{damageType:'physical',physical:1},ctx);assert.equal(a.buffs.endurance,undefined);C.endTurn(a,ctx);}C.startTurn(a,ctx);C.attack(b,a,{damageType:'physical',physical:1},ctx);assert.ok(a.buffs.endurance);
 });
@@ -35,16 +35,16 @@ test('Rogue step adds only the effective movement delta under slow and cannot by
 test('buffed damage preview equals resolved non-critical damage and never consumes a buff during preview',()=>{
  for(const [classId,id] of [['Rogue','rogue-assassinate'],['Paladin','paladin-verdict'],['Wizard','wizard-fire']]){const {C,a,b,ctx,skill}=harness(classId);ctx.random=()=>0;a.baseStats.critChance=0;b.hp=300;a.buffs.nextStrike={power:.15};a.statuses.weakness={power:.15};a.passives.trueOnHit=.02;C.applyEffect(a,a,{type:'divineBlessing',turns:3,amount:16},ctx);const preview=C.previewAttack(a,b,skill(id));assert.ok(a.buffs.nextStrike);const result=C.attack(a,b,skill(id),ctx);assert.equal(result.damage,preview.min,id);assert.equal(a.buffs.nextStrike,undefined);}
 });
-test('all 66 skill nodes apply their advertised damage, buffs, healing, shields or learned passives at every rank',()=>{
+test('all 93 skill nodes apply their advertised damage, buffs, healing, shields or learned passives at every rank',()=>{
  const base=harness(),ids=Object.keys(base.R.CLASSES);let checked=0;
  for(const classId of ids)for(const node of base.P.nodesFor(classId))for(let rank=1;rank<=5;rank++){
-  const {C,R,P,p,a,b,ctx,skill}=harness(classId);ctx.random=()=>0;a.baseStats.critChance=0;a.hp=Math.floor(a.maxhp/2);const resolved=skill(node.id,rank),before=a.hp;
-  if(node.activation==='passive'){const buy=id=>{const n=P.nodesFor(classId).find(n=>n.id===id);for(const [required] of n.prereqs)if(!P.rankOf(p,required))buy(required);assert.ok(P.learn(p,id));};for(let n=0;n<rank;n++)buy(node.id);const stats=P.characterStats(p);for(const key of Object.keys(resolved.bonus||{}))assert.ok(stats[key]>R.statsFor(classId,30)[key]);for(const key of Object.keys(resolved.passive||{}))assert.equal(stats.passiveFlags[key],resolved.passive[key]);}
+  const {C,R,P,p,a,b,ctx,skill}=harness(classId,60);ctx.random=()=>0;a.baseStats.critChance=0;a.hp=Math.floor(a.maxhp/2);const resolved=skill(node.id,rank),before=a.hp;
+  if(node.activation==='passive'){const buy=id=>{const n=P.nodesFor(classId).find(n=>n.id===id);for(const [required] of n.prereqs)if(!P.rankOf(p,required))buy(required);assert.ok(P.learn(p,id));};for(let n=0;n<rank;n++)buy(node.id);const stats=P.characterStats(p);for(const key of Object.keys(resolved.bonus||{}))assert.ok(stats[key]>R.statsFor(classId,30)[key]);for(const key of Object.keys(resolved.passive||{}))assert.deepEqual(plain(stats.passiveFlags[key]),plain(resolved.passive[key]));}
   else if(resolved.kind==='zone'){C.applyEffect(a,b,resolved.zoneStatus,ctx);assert.ok(b.statuses[resolved.zoneStatus.type]);}
-  else{const result=C.resolveCast(a,resolved,[b],ctx);if(R.damageTypeOf(resolved)){assert.equal(result.hits,1,node.id);assert.ok(b.hp<b.maxhp,node.id);}if(resolved.healing)assert.ok(a.hp>before,node.id);if(resolved.shieldFlat||resolved.shieldHealth||resolved.shieldPerHit)assert.ok(a.shield>0,node.id);if(resolved.regen)assert.ok(a.buffs.regen);for(const e of resolved.buffs||[])assert.ok(a.buffs[e.type],node.id);for(const e of [resolved.status,resolved.trapStatus,resolved.aura].filter(Boolean))if(e.type==='knockback')assert.ok(b.pendingKnockback);else assert.ok(b.statuses[e.type],node.id);}
+  else{const result=C.resolveCast(a,resolved,[b],ctx);if(R.damageTypeOf(resolved)){assert.equal(result.hits,resolved.strikes||1,node.id);assert.ok(b.hp<b.maxhp,node.id);}if(resolved.healing)assert.ok(a.hp>before,node.id);if(resolved.shieldFlat||resolved.shieldHealth||resolved.shieldPerHit)assert.ok(a.shield>0,node.id);if(resolved.regen)assert.ok(a.buffs.regen);for(const e of resolved.buffs||[])assert.ok(a.buffs[e.type],node.id);for(const e of [resolved.status,resolved.trapStatus,resolved.aura].filter(Boolean))if(e.type==='knockback')assert.ok(b.pendingKnockback);else assert.ok(b.statuses[e.type],node.id);}
   checked++;
  }
- assert.equal(checked,330);
+ assert.equal(checked,465);
 });
 
 

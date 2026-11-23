@@ -1,0 +1,610 @@
+{
+  "source": "Remnant-of-the-Empire_Cay-ky-nang_6-class_v0.51.7.docx",
+  "sha256": "6fc567eeb5b3f4080c02916574fbf345cc3c33a5054c4770d44d0ffc567ba06f",
+  "clarifications": {
+    "smokeRange": 3,
+    "domeRange": 4,
+    "dragonRadius": 1.5,
+    "prerequisiteColumns": "straight",
+    "rankTablePriority": true
+  },
+  "skills": [
+    {
+      "classId": "Fighter",
+      "name": "Vung Kiếm",
+      "level": 0,
+      "activation": "active",
+      "raw": "Vung Kiếm\nChủ động · Chọn mục tiêu · 1,5 m\n0 Năng lượng · 1 Action · Hồi 0 lượt\nSẵn có · Không nâng bậc\nGây 90–105% Sức mạnh sát thương Vật lý khi trúng.",
+      "cost": 0,
+      "type": "action",
+      "cd": 0
+    },
+    {
+      "classId": "Fighter",
+      "name": "Đoạn Trảm",
+      "level": 1,
+      "activation": "active",
+      "raw": "Đoạn Trảm\nChủ động · Chọn mục tiêu · 1,5 m\n2 Năng lượng · 1 Action · Hồi 1 lượt\nĐiều kiện: Không yêu cầu kỹ năng trước.\nHIỆU QUẢ Ở BẬC 1\nGây 6–10 + 100% Sức mạnh sát thương Vật lý khi trúng.\nTHÔNG SỐ THEO BẬC 1 → 5\nST Vật lý gốc: 6–10  /  9–13  /  12–16  /  15–19  /  18–22",
+      "cost": 2,
+      "type": "action",
+      "cd": 1
+    },
+    {
+      "classId": "Fighter",
+      "name": "Hồi Phục",
+      "level": 1,
+      "activation": "active",
+      "raw": "Hồi Phục\nChủ động · Bản thân / Đồng đội · S / 3 m\n3 Năng lượng · 1 Bonus Action · Hồi 3 lượt\nĐiều kiện: Không yêu cầu kỹ năng trước.\nHIỆU QUẢ Ở BẬC 1\nHồi cho đơn vị được chọn lượng Máu bằng 8–12 + 5% Máu tối đa bản thân.\nHồi Phục: hồi thêm lượng Máu bằng 2–4 + 1% Máu tối đa bản thân mỗi đầu lượt người thi triển, trong 3 lượt.\nTHÔNG SỐ THEO BẬC 1 → 5\nHồi Máu gốc: 8–12  /  10–14  /  12–16  /  14–18  /  16–20\nHồi Máu định kỳ gốc: 2–4  /  3–5  /  4–6  /  5–7  /  6–8",
+      "cost": 3,
+      "type": "bonus",
+      "cd": 3
+    },
+    {
+      "classId": "Fighter",
+      "name": "Kim Giáp",
+      "level": 5,
+      "activation": "active",
+      "raw": "Kim Giáp\nChủ động · Bản thân · S\n3 Năng lượng · 1 Bonus Action · Hồi 4 lượt\nĐiều kiện: Đoạn Trảm bậc 1\nHIỆU QUẢ Ở BẬC 1\nNhận Kim Giáp — +15% Giáp và Kháng phép trong 2 lượt.\nTHÔNG SỐ THEO BẬC 1 → 5\nGiáp / Kháng phép tăng: 15%  /  20%  /  25%  /  30%  /  35%",
+      "cost": 3,
+      "type": "bonus",
+      "cd": 4
+    },
+    {
+      "classId": "Fighter",
+      "name": "Cường Lực",
+      "level": 5,
+      "activation": "passive",
+      "raw": "Cường Lực\nBị động · Vĩnh viễn sau khi học\nĐiều kiện: Hồi Phục bậc 1\nHIỆU QUẢ Ở BẬC 1\nTăng vĩnh viễn 3 Sức mạnh.\nTHÔNG SỐ THEO BẬC 1 → 5\nSức mạnh: 3  /  6  /  9  /  12  /  15"
+    },
+    {
+      "classId": "Fighter",
+      "name": "Lạc Huyết Trảm",
+      "level": 10,
+      "activation": "active",
+      "raw": "Lạc Huyết Trảm\nChủ động · Chọn mục tiêu · 1,5 m\n5 Năng lượng · 1 Action · Hồi 4 lượt\nĐiều kiện: Không yêu cầu kỹ năng trước.\nHIỆU QUẢ Ở BẬC 1\nGây 12–17 + 100% Sức mạnh sát thương Vật lý khi trúng.\n30% xác suất gây Chảy Máu — 3% Máu tối đa mỗi lượt, sát thương Chuẩn trong 3 lượt khi đánh trúng.\nTHÔNG SỐ THEO BẬC 1 → 5\nST Vật lý gốc: 12–17  /  16–21  /  20–25  /  24–29  /  28–33\nChảy Máu · Xác suất: 30%  /  35%  /  40%  /  45%  /  50%",
+      "cost": 5,
+      "type": "action",
+      "cd": 4
+    },
+    {
+      "classId": "Fighter",
+      "name": "Bán Nguyệt Trảm",
+      "level": 15,
+      "activation": "active",
+      "raw": "Bán Nguyệt Trảm\nChủ động · Định hướng · Hình bán nguyệt · R: 1,8 m · Góc 180°\n2 Năng lượng · 1 Action · Hồi 3 lượt\nĐiều kiện: Kim Giáp bậc 1\nHIỆU QUẢ Ở BẬC 1\nGây 10–16 + 100% Sức mạnh sát thương Vật lý khi trúng.\nTHÔNG SỐ THEO BẬC 1 → 5\nST Vật lý gốc: 10–16  /  15–21  /  20–26  /  25–31  /  30–36",
+      "cost": 2,
+      "type": "action",
+      "cd": 3
+    },
+    {
+      "classId": "Fighter",
+      "name": "Hiệu Triệu",
+      "level": 15,
+      "activation": "active",
+      "raw": "Hiệu Triệu\nChủ động · Bản thân · AoE · R: 2 m\n4 Năng lượng · 1 Bonus Action · Hồi 4 lượt\nĐiều kiện: Cường Lực bậc 1\nHIỆU QUẢ Ở BẬC 1\n100% xác suất gây Uy Áp — −10 Chính xác, tối thiểu 5 trong 2 lượt.\nTHÔNG SỐ THEO BẬC 1 → 5\nChính xác giảm: 10  /  15  /  20  /  25  /  30",
+      "cost": 4,
+      "type": "bonus",
+      "cd": 4
+    },
+    {
+      "classId": "Fighter",
+      "name": "Bền Bỉ",
+      "level": 20,
+      "activation": "passive",
+      "raw": "Bền Bỉ\nBị động · Vĩnh viễn sau khi học\nĐiều kiện: Không yêu cầu kỹ năng trước.\nHIỆU QUẢ Ở BẬC 1\nKhi bị đánh trúng, nhận 1,5% Giáp và Kháng phép mỗi lớp Bền Bỉ trong 2 lượt. Tối đa 4 lớp. Cộng lớp không làm mới thời lượng; chờ 2 lượt sau khi hiệu ứng hết trước khi tích lũy lại.\nTHÔNG SỐ THEO BẬC 1 → 5\nGiáp / Kháng phép mỗi lớp: 1,5%  /  2%  /  2,5%  /  3%  /  3,5%"
+    },
+    {
+      "classId": "Fighter",
+      "name": "Trọng Kích",
+      "level": 25,
+      "activation": "active",
+      "raw": "Trọng Kích\nChủ động · Chọn mục tiêu · 1,5 m\n4 Năng lượng · 1 Action · Hồi 4 lượt\nĐiều kiện: Bán Nguyệt Trảm bậc 1\nHIỆU QUẢ Ở BẬC 1\nGây 16–23 + 100% Sức mạnh sát thương Vật lý khi trúng.\n35% xác suất gây Phá Giáp — −25% Giáp trong 2 lượt khi đánh trúng.\nTHÔNG SỐ THEO BẬC 1 → 5\nST Vật lý gốc: 16–23  /  21–28  /  26–33  /  31–38  /  36–43\nPhá Giáp · Xác suất: 35%  /  40%  /  45%  /  50%  /  55%",
+      "cost": 4,
+      "type": "action",
+      "cd": 4
+    },
+    {
+      "classId": "Fighter",
+      "name": "Phản Đòn",
+      "level": 25,
+      "activation": "active",
+      "raw": "Phản Đòn\nChủ động · Bản thân · S\n6 Năng lượng · 1 Bonus Action · Hồi 5 lượt\nĐiều kiện: Hiệu Triệu bậc 1\nHIỆU QUẢ Ở BẬC 1\nNhận Phản Đòn — 70% phản công · Tầm 1.5 m trong 2 lượt.\nTHÔNG SỐ THEO BẬC 1 → 5\nPhản Đòn · Xác suất: 70%  /  75%  /  80%  /  85%  /  90%",
+      "cost": 6,
+      "type": "bonus",
+      "cd": 5
+    },
+    {
+      "classId": "Fighter",
+      "name": "Địa Chấn",
+      "level": 30,
+      "activation": "active",
+      "raw": "Địa Chấn\nChủ động · Định hướng · Đường thẳng · Dài 2,7 m · Rộng 1,2 m\n5 Năng lượng · 1 Action · Hồi 4 lượt\nĐiều kiện: Không yêu cầu kỹ năng trước.\nHIỆU QUẢ Ở BẬC 1\nGây 15–23 + 100% Sức mạnh sát thương Vật lý khi trúng.\n35% xác suất gây Đẩy Lùi — 1.5 m khi đánh trúng.\nTHÔNG SỐ THEO BẬC 1 → 5\nST Vật lý gốc: 15–23  /  20–28  /  25–33  /  30–38  /  35–43\nĐẩy Lùi · Xác suất: 35%  /  40%  /  45%  /  50%  /  55%",
+      "cost": 5,
+      "type": "action",
+      "cd": 4
+    },
+    {
+      "classId": "Fighter",
+      "name": "Mặc Đình Trảm",
+      "level": 35,
+      "activation": "active",
+      "raw": "Mặc Đình Trảm\nChủ động · Chọn mục tiêu · 1,5 m \n4 Năng lượng · 1 Action · Hồi 2 lượt\nĐiều kiện: Trọng Kích bậc 1\nHIỆU QUẢ Ở BẬC 1\nGây 21-30 + 100% Sức mạnh sát thương Vật lý khi trúng.\nTHÔNG SỐ THEO BẬC 1 → 5\nST Vật lý gốc: 21-30 / 26-35 / 31-40 / 36-45 / 41-50 ",
+      "cost": 4,
+      "type": "action",
+      "cd": 2
+    },
+    {
+      "classId": "Fighter",
+      "name": "Hộ Thể Cương Khí",
+      "level": 35,
+      "activation": "active",
+      "raw": "Hộ Thể Cương Khí\nChủ động · Bản thân · S / R: 1.8m\n8 Năng lượng · 1 Bonus Action · Hồi 6 lượt\nĐiều kiện: Phản Đòn bậc 1\nHIỆU QUẢ Ở BẬC 1\nNhận Khiên Ảo bằng 18+6% Máu tối đa trong 2 lượt. Khi Khiên Ảo bị phá vỡ thay vì hết thời hạn, ngay lập tức gây 22+9% Máu tối đa thành Sát thương Phép lên các kẻ địch trong phạm vi bán kính 1.8m.\nTHÔNG SỐ THEO BẬC 1 → 5\nGiá trị Khiên gốc: 18 / 26 / 34 / 42 / 50\nGiá trị Khiên theo Máu tối đa: 6% / 6.5% / 7% / 7.5% / 8%\nST gốc: 22 / 30 / 38 / 46 / 54\nST theo Máu tối đa: 9% / 9.5% / 10% / 10.5% / 11%",
+      "cost": 8,
+      "type": "bonus",
+      "cd": 6
+    },
+    {
+      "classId": "Fighter",
+      "name": "Liên Kích",
+      "level": 40,
+      "activation": "passive",
+      "raw": "Liên Kích\nBị động · Vĩnh viễn sau khi học\nĐiều kiện: Không yêu cầu kỹ năng trước.\nHIỆU QUẢ Ở BẬC 1\nSau khi gây sát thương thành công bằng 1 đòn đánh thường/kỹ năng sử dụng Action, có thể sử dụng Bonus Action nếu còn để tấn công thêm 1 lần nữa bằng 1 đòn đánh thường, gây ST Vật lý bằng 60-75% Sức Mạnh.\nTHÔNG SỐ THEO BẬC 1 → 5\nST Vật lý theo Sức Mạnh: 60-75% / 65-80% / 70-85% / 75-90% / 80-95%"
+    },
+    {
+      "classId": "Fighter",
+      "name": "Hấp Huyết",
+      "level": 45,
+      "activation": "active",
+      "raw": "Hấp Huyết\nChủ động · Bản Thân · S \n7 Năng lượng · 1 Bonus Action · Hồi 5 lượt\nĐiều kiện: Mặc Đình Trảm bậc 1\nHIỆU QUẢ Ở BẬC 1\nNhận Hấp Huyết trong 2 lượt – Tăng 15% Hút máu toàn phần và 3% Giảm thương. \nTHÔNG SỐ THEO BẬC 1 → 5\nHút máu toàn phần: 15% / 17.5% / 20% / 22.5% / 25% \nGiảm Thương: 3% / 3.5% / 4% / 4.5% / 5%",
+      "cost": 7,
+      "type": "bonus",
+      "cd": 5
+    },
+    {
+      "classId": "Fighter",
+      "name": "Nộ Lôi Phá",
+      "level": 45,
+      "activation": "active",
+      "raw": "Nộ Lôi Phá\nChủ động · Chọn mục tiêu · 1,5 m \n6 Năng lượng · 1 Action · Hồi 4 lượt\nĐiều kiện: Trọng Kích bậc 1\nHIỆU QUẢ Ở BẬC 1\nGây 26-36 + 100% Sức mạnh sát thương Vật lý.\nKhi trúng:\nNhân vật có xác suất 45% nhận Cuồng Nộ 2 lượt: Tăng 12 Sức mạnh và 10% ST Chí mạng trong 2 lượt.\nKẻ địch có xác suất 45% nhận Lôi Phá 2 lượt: Giảm 15% Giáp và 15% Né tránh.\nTHÔNG SỐ THEO BẬC 1 → 5\nST Vật lý gốc: 26-36 / 32-42 / 38-48 / 44-54 / 50-60",
+      "cost": 6,
+      "type": "action",
+      "cd": 4
+    },
+    {
+      "classId": "Fighter",
+      "name": "Huyết Chiến Bát Phương",
+      "level": 50,
+      "activation": "active",
+      "raw": "Huyết Chiến Bát Phương\nChủ động · Bản Thân/AoE · R: 1,8 m \n8 Năng lượng · 1 Action · Hồi 5 lượt\nĐiều kiện: Không có\nHIỆU QUẢ Ở BẬC 1\nGây 35-44 + 100% Sức mạnh sát thương Vật lý khi trúng trong một bán kính quanh nhân vật. Mỗi kẻ địch trúng chiêu hồi lại 2% Máu đã mất (tối thiểu 3 Máu mỗi đơn vị, tối đa 6% Máu đã mất)\nTHÔNG SỐ THEO BẬC 1 → 5\nST Vật lý gốc: 35-44 / 41-50 / 47-56 / 53-62 / 59-68\nHồi máu theo Máu đã mất: 2% / 2.5% / 3% / 3.5% / 4%\nHồi máu tối thiểu: 3 / 4 / 5 / 6 / 7\nHồi máu theo Máu đã mất tối đa: 6% / 7.5% / 9% / 10.5% / 12%",
+      "cost": 8,
+      "type": "action",
+      "cd": 5
+    },
+    {
+      "classId": "Fighter",
+      "name": "Phá Quân Trảm",
+      "level": 55,
+      "activation": "active",
+      "raw": "Phá Quân Trảm\nChủ động · Chọn mục tiêu · 1,5 m \n10 Năng lượng · 1 Action · Hồi 4 lượt\nĐiều kiện: Hấp Huyết bậc 1\nHIỆU QUẢ Ở BẬC 1\nGây 45-56 + 100% Sức mạnh sát thương Vật lý. Khi trúng đòn có xác suất 35% xuyên 25% Giáp của đối phương và gây Chảy Máu trong 3 lượt – mỗi lượt gây ST Chuẩn bằng 4% Máu tối đa.\nTHÔNG SỐ THEO BẬC 1 → 5\nST Vật lý gốc: 45-56 / 52-63 / 59-70 / 66-77 / 73-84\nXác suất Xuyên Giáp và gây Chảy Máu: 35% / 37.5% / 40% / 42.5% / 45%",
+      "cost": 10,
+      "type": "action",
+      "cd": 4
+    },
+    {
+      "classId": "Fighter",
+      "name": "Kim Cang Bất Hoại",
+      "level": 55,
+      "activation": "passive",
+      "raw": "Kim Cang Bất Hoại\nKỹ năng Bị động\nĐiều kiện: Nộ Lôi Phá bậc 1\nHIỆU QUẢ Ở BẬC 1\nGiảm xác suất phải chịu hiệu ứng bất lợi từ các đòn đánh của địch đi 10%\nTHÔNG SỐ THEO BẬC 1 → 5\nTỉ lệ giảm Xác suất: 10% / 15% / 20% / 25% / 30%\n\n*Note: Cơ chế giảm xác suất – Ví dụ một đòn đánh có xác suất 20% gây hiệu ứng bất lợi, với 10% giảm xác suất, xác suất gây ra sẽ còn 20% x 0.9 = 18%, không phải 20%-10%=10%"
+    },
+    {
+      "classId": "Fighter",
+      "name": "Thiên Địa Quyết",
+      "level": 60,
+      "activation": "active",
+      "raw": "Thiên Địa Quyết\nChủ động · Bản Thân · S \n12 Năng lượng · 1 Bonus Action · Hồi 8 lượt\nĐiều kiện: Không có\nHIỆU QUẢ Ở BẬC 1\nTrong 3 lượt tiếp theo, nhận Thiên Địa Quyết - thêm 12 Điểm Sức Mạnh và Chính xác, 5% Tỉ lệ chí mạng và 15% Sát thương Chí Mạng. \nTHÔNG SỐ THEO BẬC 1 → 5\nTăng Sức Mạnh và Chính xác: 12 / 16 / 20 / 24 / 28\nTăng Tỉ lệ Chí mạng: 5% / 7.5% / 10% / 12.5% / 15%\nTăng ST Chí Mạng: 15% / 17.5% / 20% / 22.5% / 25%",
+      "cost": 12,
+      "type": "bonus",
+      "cd": 8
+    },
+    {
+      "classId": "Paladin",
+      "name": "Hạ Chùy",
+      "level": 0,
+      "activation": "active",
+      "raw": "Hạ Chùy\nChủ động · Chọn mục tiêu · 1,5 m\n0 Năng lượng · 1 Action · Hồi 0 lượt\nSẵn có · Không nâng bậc\nGây 75–95% Sức mạnh sát thương Vật lý khi trúng.\nGây thêm 75% Nội lực sát thương Phép.",
+      "cost": 0,
+      "type": "action",
+      "cd": 0
+    },
+    {
+      "classId": "Paladin",
+      "name": "Trừng Phạt",
+      "level": 1,
+      "activation": "active",
+      "raw": "Trừng Phạt\nChủ động · Chọn mục tiêu · 1,5 m\n2 Năng lượng · 1 Action · Hồi 1 lượt\nĐiều kiện: Không yêu cầu kỹ năng trước.\nHIỆU QUẢ Ở BẬC 1\nGây 4–8 + 100% Sức mạnh sát thương Vật lý khi trúng.\nGây thêm 75% Nội lực sát thương Phép.\n20% xác suất gây Làm Chậm — −50% Tốc độ trong 1 lượt khi đánh trúng.\nTHÔNG SỐ THEO BẬC 1 → 5\nST Vật lý gốc: 4–8  /  7–11  /  10–14  /  13–17  /  16–20\nST Phép thêm theo Nội lực: 75%  /  75%  /  80%  /  80%  /  85%\nLàm Chậm · Xác suất: 20%  /  25%  /  30%  /  35%  /  40%",
+      "cost": 2,
+      "type": "action",
+      "cd": 1
+    },
+    {
+      "classId": "Paladin",
+      "name": "Khiên Thánh",
+      "level": 1,
+      "activation": "active",
+      "raw": "Khiên Thánh\nChủ động · Bản thân · S\n3 Năng lượng · 1 Bonus Action · Hồi 4 lượt\nĐiều kiện: Không yêu cầu kỹ năng trước.\nHIỆU QUẢ Ở BẬC 1\nNhận Khiên Ảo hấp thụ lượng sát thương bằng 10 + 8% Máu tối đa bản thân, trong 2 lượt.\nTHÔNG SỐ THEO BẬC 1 → 5\nKhiên Ảo gốc: 10  /  16  /  22  /  28  /  34",
+      "cost": 3,
+      "type": "bonus",
+      "cd": 4
+    },
+    {
+      "classId": "Paladin",
+      "name": "Khiên Chấn",
+      "level": 5,
+      "activation": "active",
+      "raw": "Khiên Chấn\nChủ động · Chọn mục tiêu · 1,5 m\n3 Năng lượng · 1 Action · Hồi 1 lượt\nĐiều kiện: Trừng Phạt bậc 1\nHIỆU QUẢ Ở BẬC 1\nGây 8–13 + 100% Nội lực + 3% Máu tối đa bản thân sát thương Phép khi trúng.\n30% xác suất gây Choáng trong 1 lượt khi đánh trúng.\nTHÔNG SỐ THEO BẬC 1 → 5\nST Phép gốc: 8–13  /  10–15  /  12–17  /  14–19  /  16–21\nST Phép thêm theo Máu tối đa bản thân: 3%  /  3,5%  /  4%  /  4,5%  /  5%\nChoáng · Xác suất: 30%  /  35%  /  40%  /  45%  /  50%",
+      "cost": 3,
+      "type": "action",
+      "cd": 1
+    },
+    {
+      "classId": "Paladin",
+      "name": "Chúc Phúc",
+      "level": 5,
+      "activation": "passive",
+      "raw": "Chúc Phúc\nBị động · Vĩnh viễn sau khi học\nĐiều kiện: Khiên Thánh bậc 1\nHIỆU QUẢ Ở BẬC 1\nTăng vĩnh viễn 12 Máu tối đa bản thân.\nTHÔNG SỐ THEO BẬC 1 → 5\nMáu tối đa bản thân: 12  /  24  /  36  /  48  /  60"
+    },
+    {
+      "classId": "Paladin",
+      "name": "Thiên Phạt",
+      "level": 10,
+      "activation": "active",
+      "raw": "Thiên Phạt\nChủ động · Chọn mục tiêu · 1,5 m\n4 Năng lượng · 1 Action · Hồi 5 lượt\nĐiều kiện: Không yêu cầu kỹ năng trước.\nHIỆU QUẢ Ở BẬC 1\nGây 12–17 + 100% Nội lực + 3% Máu tối đa bản thân sát thương Phép khi trúng.\n30% xác suất gây Thiên Phạt — 10% Sức mạnh + 10% Nội lực sát thương Phép mỗi đầu lượt nạn nhân trong 2 lượt khi đánh trúng.\nTHÔNG SỐ THEO BẬC 1 → 5\nST Phép gốc: 12–17  /  15–20  /  18–23  /  21–26  /  24–29\nST Phép thêm theo Máu tối đa bản thân: 3%  /  3,5%  /  4%  /  4,5%  /  5%\nThiên Phạt · Xác suất: 30%  /  35%  /  40%  /  45%  /  50%",
+      "cost": 4,
+      "type": "action",
+      "cd": 5
+    },
+    {
+      "classId": "Paladin",
+      "name": "Thiên Giáng",
+      "level": 15,
+      "activation": "active",
+      "raw": "Thiên Giáng\nChủ động · Chọn vị trí · AoE · Dịch chuyển · 2,5 m / R: 1,7 m\n5 Năng lượng · 1 Action · Hồi 5 lượt\nĐiều kiện: Khiên Chấn bậc 1\nHIỆU QUẢ Ở BẬC 1\nGây 9–15 + 100% Sức mạnh sát thương Vật lý khi trúng.\nGây thêm 75% Nội lực sát thương Phép.\n35% xác suất gây Mất Thăng Bằng — −25% Né tránh trong 2 lượt khi đánh trúng.\nDịch chuyển tới vị trí hợp lệ, không tiêu hao quãng đường di chuyển.\nCó thể vượt vật cản khi chọn mục tiêu/vị trí hợp lệ.\nTHÔNG SỐ THEO BẬC 1 → 5\nST Vật lý gốc: 9–15  /  12–18  /  15–21  /  18–24  /  21–27\nST Phép thêm theo Nội lực: 75%  /  75%  /  80%  /  80%  /  85%\nMất Thăng Bằng · Xác suất: 35%  /  40%  /  45%  /  50%  /  55%",
+      "cost": 5,
+      "type": "action",
+      "cd": 5
+    },
+    {
+      "classId": "Paladin",
+      "name": "Thiên Kháng",
+      "level": 15,
+      "activation": "passive",
+      "raw": "Thiên Kháng\nBị động · Vĩnh viễn sau khi học\nĐiều kiện: Chúc Phúc bậc 1\nHIỆU QUẢ Ở BẬC 1\nTăng vĩnh viễn 0,5 điểm % Giảm thương.\nTHÔNG SỐ THEO BẬC 1 → 5\nGiảm thương: 0,5 điểm %  /  1 điểm %  /  1,5 điểm %  /  2 điểm %  /  2,5 điểm %"
+    },
+    {
+      "classId": "Paladin",
+      "name": "Thần Phạt",
+      "level": 20,
+      "activation": "active",
+      "raw": "Thần Phạt\nChủ động · Chọn mục tiêu · 1,5 m\n6 Năng lượng · 1 Action · Hồi 4 lượt\nĐiều kiện: Không yêu cầu kỹ năng trước.\nHIỆU QUẢ Ở BẬC 1\nGây 12–19 + 100% Sức mạnh sát thương Vật lý khi trúng.\nGây thêm 75% Nội lực sát thương Phép.\n45% xác suất gây Mù — −25% Chính xác trong 1 lượt khi đánh trúng.\nTHÔNG SỐ THEO BẬC 1 → 5\nST Vật lý gốc: 12–19  /  15–22  /  18–25  /  21–28  /  24–31\nST Phép thêm theo Nội lực: 75%  /  75%  /  80%  /  80%  /  85%\nMù · Xác suất: 45%  /  50%  /  55%  /  60%  /  65%",
+      "cost": 6,
+      "type": "action",
+      "cd": 4
+    },
+    {
+      "classId": "Paladin",
+      "name": "Thần Phúc",
+      "level": 25,
+      "activation": "active",
+      "raw": "Thần Phúc\nChủ động · Bản thân · S\n5 Năng lượng · 1 Bonus Action · Hồi 6 lượt\nĐiều kiện: Thiên Giáng bậc 1\nHIỆU QUẢ Ở BẬC 1\nNhận Thần Phúc — +16 sát thương Phép mỗi đòn đơn mục tiêu trong 3 lượt.\nTHÔNG SỐ THEO BẬC 1 → 5\nST Phép thêm mỗi đòn đơn mục tiêu: 16  /  24  /  32  /  40  /  48",
+      "cost": 5,
+      "type": "bonus",
+      "cd": 6
+    },
+    {
+      "classId": "Paladin",
+      "name": "Chúc Phúc Cường Hoá",
+      "level": 25,
+      "activation": "passive",
+      "raw": "Chúc Phúc Cường Hoá\nBị động · Vĩnh viễn sau khi học\nĐiều kiện: Thiên Kháng bậc 1\nHIỆU QUẢ Ở BẬC 1\nTăng 15% hiệu quả hồi Máu và Khiên Ảo nhận vào.\nTHÔNG SỐ THEO BẬC 1 → 5\nTăng hiệu quả hồi Máu / Khiên: 15%  /  17,5%  /  20%  /  22,5%  /  25%"
+    },
+    {
+      "classId": "Paladin",
+      "name": "Chiến Thần Quang Phá",
+      "level": 30,
+      "activation": "active",
+      "raw": "Chiến Thần Quang Phá\nChủ động · Bản thân · AoE · R: 1,7 m\n7 Năng lượng · 1 Action · Hồi 5 lượt\nĐiều kiện: Không yêu cầu kỹ năng trước.\nHIỆU QUẢ Ở BẬC 1\nGây 13–21 + 100% Nội lực + 4% Máu tối đa bản thân sát thương Phép khi trúng.\nNhận Thánh Quang Bảo Hộ — +10 điểm % Giảm thương trong 2 lượt.\n45% xác suất gây Làm Chậm — −50% Tốc độ trong 2 lượt khi đánh trúng.\nTHÔNG SỐ THEO BẬC 1 → 5\nST Phép gốc: 13–21  /  17–25  /  21–29  /  25–33  /  29–37\nST Phép thêm theo Máu tối đa bản thân: 4%  /  4,5%  /  5%  /  5,5%  /  6%\nLàm Chậm · Xác suất: 45%  /  50%  /  55%  /  60%  /  65%\nGiảm thương tăng: 10 điểm %  /  12,5 điểm %  /  15 điểm %  /  17,5 điểm %  /  20 điểm %",
+      "cost": 7,
+      "type": "action",
+      "cd": 5
+    },
+    {
+      "classId": "Paladin",
+      "name": "Trấn Thiên Chùy",
+      "level": 35,
+      "activation": "active",
+      "raw": "Trấn Thiên Chùy\nChủ động · Chọn mục tiêu · 1,5 m\n6 Năng lượng · 1 Action · Hồi 3 lượt\nĐiều kiện: Thần Phúc bậc 1.\nHIỆU QUẢ Ở BẬC 1\nGây 16-23 + 100% Sức mạnh sát thương Vật lý khi trúng.\nGây thêm 75% Nội lực sát thương Phép.\n45% xác suất gây Choáng và bị Giảm Kháng trong 1 lượt – Giảm 25% Kháng Phép\nTHÔNG SỐ THEO BẬC 1 → 5\nST Vật lý gốc: 16-23 / 20-27 / 24-31 / 28-35 / 32-39\nST Phép thêm theo Nội lực: 75%  /  75%  /  80%  /  80%  /  85%\nChoáng và Giảm Kháng · Xác suất: 45%  /  47.5%  /  50%  /  52.5%  /  55%",
+      "cost": 6,
+      "type": "action",
+      "cd": 3
+    },
+    {
+      "classId": "Paladin",
+      "name": "Hộ Pháp Linh Ấn",
+      "level": 35,
+      "activation": "active",
+      "raw": "Hộ Pháp Linh Ấn\nChủ động · Bản thân · S / R: 2m\n6 Năng lượng · 1 Bonus Action · Hồi 5 lượt\nĐiều kiện: Chúc Phúc Cường Hóa bậc 1\nHIỆU QUẢ Ở BẬC 1\nNhân vật và đồng minh trong phạm vi được nhận Hộ Pháp – Tăng 10% Giáp và Né tránh trong 2 lượt.\nTHÔNG SỐ THEO BẬC 1 → 5\nGiáp và Né Tránh tăng thêm: 10% / 12.5% / 15% / 17.5% / 20%",
+      "cost": 6,
+      "type": "bonus",
+      "cd": 5
+    },
+    {
+      "classId": "Paladin",
+      "name": "Thánh Dụ Hộ Tràng",
+      "level": 40,
+      "activation": "active",
+      "raw": "Thánh Dụ Hộ Tràng\nChủ động · Bản thân · AoE · R: 1,8 m\n8 Năng lượng · 1 Action · Hồi 6 lượt\nĐiều kiện: Không yêu cầu kỹ năng trước.\nHIỆU QUẢ Ở BẬC 1\nGây 20-29 + 100% Nội lực + 5% Máu tối đa bản thân sát thương Phép khi trúng. \nĐồng đội (ngoại trừ bản thân) trúng chiêu được hồi lại 6% Máu tối đa và nhận một lớp khiên bằng 16+5% Máu của Paladin trong 2 lượt\nKẻ địch trúng chiêu có xác suất 35% bị Mù – Giảm 25% Chính xác trong 1 lượt\nTHÔNG SỐ THEO BẬC 1 → 5\nST Phép gốc: 20-29 / 26-35 / 32-41 / 38-47 / 44-53\nST Phép thêm theo Máu tối đa bản thân: 5%  /  5,5%  /  6% / 6.5% / 7%\nHồi máu theo Máu tối đa: 6% / 6.5% / 7% / 7.5% / 8%\nKhiên Ảo: 16 + 5% Máu / 22 + 5.5% Máu / 28 + 6% Máu / 34 + 6.5% Máu / 40 + 7% Máu\nXác suất gây Mù: 35% / 37.5% / 40% / 42.5% / 45%",
+      "cost": 8,
+      "type": "action",
+      "cd": 6
+    },
+    {
+      "classId": "Paladin",
+      "name": "Thiên Quang Định Ấn",
+      "level": 45,
+      "activation": "active",
+      "raw": "Thiên Quang Định Ấn\nChủ động · Chọn mục tiêu · 1,5 m\n7 Năng lượng · 1 Action · Hồi 4 lượt\nĐiều kiện: Trấn Thiên Chùy bậc 1.\nHIỆU QUẢ Ở BẬC 1\nGây 29-37 + 100% Sức mạnh sát thương Vật lý khi trúng.\nGây thêm 75% Nội lực sát thương Phép.\nĐòn đánh trúng đặt Định Ấn lên đối thủ trong 2 lượt. Đòn đánh tiếp theo của đồng đội lên đối thủ được tăng 10% điểm Chính xác và nếu trúng sẽ chắc chắn Chí mạng.\nTHÔNG SỐ THEO BẬC 1 → 5\nST Vật lý gốc: 29-37 / 34-42 / 39-47 / 44-52 / 49-57\nTăng Chính xác: 10% / 12.5% / 15% / 17.5% / 20%",
+      "cost": 7,
+      "type": "action",
+      "cd": 4
+    },
+    {
+      "classId": "Paladin",
+      "name": "Tịnh Quang Tâm Pháp",
+      "level": 45,
+      "activation": "active",
+      "raw": "Tịnh Quang Tâm Pháp\nChủ động · Bản thân/Đồng đội · 2m\n9 Năng lượng · 1 Bonus Action · Hồi 6 lượt\nĐiều kiện: Hộ Pháp Linh Ấn bậc 1\nHIỆU QUẢ Ở BẬC 1\nLoại bỏ 1 trạng thái bất lợi ngẫu nhiên trên bản thân hoặc đồng minh, nhận Tịnh Quang trong 2 lượt - tăng 5% Giảm thương và tạo hiệu ứng miễn dịch hiệu ứng xấu.\nTHÔNG SỐ THEO BẬC 1 → 5\nGiảm thương tăng thêm: 5% / 7.5% / 10% / 12.5% / 15%",
+      "cost": 9,
+      "type": "bonus",
+      "cd": 6
+    },
+    {
+      "classId": "Paladin",
+      "name": "Thiên Ân Phổ Chiếu",
+      "level": 50,
+      "activation": "active",
+      "raw": "Thiên Ân Phổ Chiếu\nChủ động · Chọn mục tiêu – 1.5m / R: 2m\n9 Năng lượng · 1 Action · Hồi 5 lượt\nĐiều kiện: Không yêu cầu kỹ năng trước.\nHIỆU QUẢ Ở BẬC 1\nGây 32-41 + 100% Nội lực + 5.5% Máu tối đa bản thân sát thương Phép khi trúng. Đòn đánh trúng cho Paladin và đồng minh trong bán kính 2m hiệu ứng Phổ Chiếu - thêm 7.5% Giáp, Kháng phép và Né tránh trong 2 lượt\nKẻ địch trúng chiêu nếu đang có hiệu ứng bất lợi sẽ có xác suất 40% bị tăng thêm 1 lượt hứng chịu hiệu ứng ngẫu nhiên.\nTHÔNG SỐ THEO BẬC 1 → 5\nST Phép gốc: 32-41 / 38-47 / 44-53 / 50-59 / 56-65\nST Phép thêm theo Máu tối đa bản thân: 5,5%  /  6% / 6.5% / 7% / 7.5%\nTăng Giáp, Kháng Phép và Né tránh: 7.5% / 8% / 8.5% / 9% / 9.5%\nXác suất tăng 1 lượt hiệu ứng: 40% / 42.5% / 45% / 47.5% / 50%",
+      "cost": 9,
+      "type": "action",
+      "cd": 5
+    },
+    {
+      "classId": "Paladin",
+      "name": "Thần Uy Phán Quyết",
+      "level": 55,
+      "activation": "active",
+      "raw": "Thần Uy Phán Quyết\nChủ động · Chọn mục tiêu · 1,5 m\n8 Năng lượng · 1 Action · Hồi 4 lượt\nĐiều kiện: Thiên Quang Định Ấn bậc 1.\nHIỆU QUẢ Ở BẬC 1\nGây 40-50 + 100% Sức mạnh sát thương Vật lý khi trúng.\nGây thêm 80% Nội lực sát thương Phép.\n40% xác suất gây Câm lặng trong 2 lượt – Không thể sử dụng kỹ năng\nTHÔNG SỐ THEO BẬC 1 → 5\nST Vật lý gốc: 40-50 / 45-55 / 50-60 / 55-65 / 60-70\nST Phép thêm theo Nội lực: 80%  /  80%  /  85% / 85% / 90%\nXác suất Câm lặng: 40% / 42.5% / 45%  /  47.5%  /  50%",
+      "cost": 8,
+      "type": "action",
+      "cd": 4
+    },
+    {
+      "classId": "Paladin",
+      "name": "Cửu Thiên Hộ Giá",
+      "level": 55,
+      "activation": "active",
+      "raw": "Cửu Thiên Hộ Giá\nChủ động · Chọn vị trí · R: 1.7m\n10 Năng lượng · 1 Bonus Action · Hồi 8 lượt\nĐiều kiện: Tịnh Quang Tâm Pháp bậc 1\nHIỆU QUẢ Ở BẬC 1\nTạo một vùng bảo hộ trong 2 lượt, bản thân và đồng minh bên trong nếu bị tấn công từ một kẻ địch bên ngoài vùng sẽ nhận 50% ít sát thương hơn. \nTHÔNG SỐ THEO BẬC 1 → 5\nGiảm sát thương: 50% / 55% / 60% / 65% / 70%",
+      "cost": 10,
+      "type": "bonus",
+      "cd": 8
+    },
+    {
+      "classId": "Paladin",
+      "name": "Địa Chấn Long Uy",
+      "level": 60,
+      "activation": "active",
+      "raw": "Địa Chấn Long Uy\nChủ động · Chọn mục tiêu · 1,5 m\n12 Năng lượng · 1 Action · Hồi 8 lượt\nĐiều kiện: Không có\nHIỆU QUẢ Ở BẬC 1\nGây 38-48 + 100% Nội lực + 5.5% Máu tối đa bản thân sát thương Phép tại vị trí của bản thân lên một bán kính. Đòn đánh tạo thành một vùng Dư Chấn trong 2 lượt. Mỗi lượt của Paladin sau đó, nó gây Sát thương phép bằng 15-22 + 65% Nội lực + 4% Máu tối đa của kẻ địch. Khi gây sát thương thành công, đòn đánh gốc và Dư Chấn có xác suất 35% khiến kẻ địch bị Mất Thăng Bằng trong 1 lượt, giảm 25% Né tránh.\nTHÔNG SỐ THEO BẬC 1 → 5\nST Phép gốc: 40-50 / 45-55 / 50-60 / 55-65 / 60-70\nST Phép thêm theo Máu tối đa: 5.5% / 6% / 6.5% / 7% / 7.5%\nST Dư chấn Gốc: 15-22 / 19-26 / 23-30 / 27-34 / 31-38\nST Dư chấn thêm theo Máu tối đa của địch: 4% / 4.5% / 5% / 5.5% / 6%\nXác suất Mất Thăng Bằng: 35% / 37.5% / 40% / 42.5% / 45%",
+      "cost": 12,
+      "type": "action",
+      "cd": 8
+    },
+    {
+      "classId": "Rogue",
+      "name": "Đâm Dao",
+      "level": 0,
+      "activation": "active",
+      "raw": "Đâm Dao\nChủ động · Chọn mục tiêu · 1,5 m\n0 Năng lượng · 1 Action · Hồi 0 lượt\nSẵn có · Không nâng bậc\nGây 85–110% Sức mạnh sát thương Vật lý khi trúng.",
+      "cost": 0,
+      "type": "action",
+      "cd": 0
+    },
+    {
+      "classId": "Rogue",
+      "name": "Phi Đao",
+      "level": 1,
+      "activation": "active",
+      "raw": "Phi Đao\nChủ động · Chọn mục tiêu · 2,5 m\n2 Năng lượng · 1 Action · Hồi 1 lượt\nĐiều kiện: Không yêu cầu kỹ năng trước.\nHIỆU QUẢ Ở BẬC 1\nGây 5–10 + 100% Sức mạnh sát thương Vật lý khi trúng.\nTHÔNG SỐ THEO BẬC 1 → 5\nST Vật lý gốc: 5–10  /  8–13  /  11–16  /  14–19  /  17–22",
+      "cost": 2,
+      "type": "action",
+      "cd": 1
+    },
+    {
+      "classId": "Rogue",
+      "name": "Thoắt Ẩn Thoắt Hiện",
+      "level": 1,
+      "activation": "active",
+      "raw": "Thoắt Ẩn Thoắt Hiện\nChủ động · Bản thân · S\n3 Năng lượng · 1 Bonus Action · Hồi 4 lượt\nĐiều kiện: Không yêu cầu kỹ năng trước.\nHIỆU QUẢ Ở BẬC 1\nNhận Thoắt Ẩn Thoắt Hiện — +6 Né tránh trong 2 lượt.\nTHÔNG SỐ THEO BẬC 1 → 5\nNé tránh tăng: 6  /  9  /  12  /  15  /  18",
+      "cost": 3,
+      "type": "bonus",
+      "cd": 4
+    },
+    {
+      "classId": "Rogue",
+      "name": "Phi Tiêu Đoạt Mệnh",
+      "level": 5,
+      "activation": "active",
+      "raw": "Phi Tiêu Đoạt Mệnh\nChủ động · Chọn mục tiêu · 3 m\n4 Năng lượng · 1 Action · Hồi 4 lượt\nĐiều kiện: Phi Đao bậc 1\nHIỆU QUẢ Ở BẬC 1\nGây 10–16 + 100% Sức mạnh sát thương Vật lý khi trúng.\nNếu đòn này khiến Máu còn lại của mục tiêu nhỏ hơn 15% Máu tối đa bản thân, kết liễu bằng sát thương Chuẩn. Không kết liễu Miniboss/Boss.\nTHÔNG SỐ THEO BẬC 1 → 5\nST Vật lý gốc: 10–16  /  13–19  /  16–22  /  19–25  /  22–28",
+      "cost": 4,
+      "type": "action",
+      "cd": 4
+    },
+    {
+      "classId": "Rogue",
+      "name": "Lưỡi Dao Sắc Bén",
+      "level": 5,
+      "activation": "passive",
+      "raw": "Lưỡi Dao Sắc Bén\nBị động · Vĩnh viễn sau khi học\nĐiều kiện: Thoắt Ẩn Thoắt Hiện bậc 1\nHIỆU QUẢ Ở BẬC 1\nTăng vĩnh viễn 2 điểm % Tỉ lệ chí mạng.\nTHÔNG SỐ THEO BẬC 1 → 5\nTỉ lệ chí mạng: 2 điểm %  /  4 điểm %  /  6 điểm %  /  8 điểm %  /  10 điểm %"
+    },
+    {
+      "classId": "Rogue",
+      "name": "Bước Chân Đạo Tặc",
+      "level": 10,
+      "activation": "active",
+      "raw": "Bước Chân Đạo Tặc\nChủ động · Bản thân · S\n5 Năng lượng · 1 Bonus Action · Hồi 4 lượt\nĐiều kiện: Không yêu cầu kỹ năng trước.\nHIỆU QUẢ Ở BẬC 1\nNhận Bước Chân Đạo Tặc — +3 m di chuyển ngay khi thi triển trong 1 lượt.\nNhận Tập Kích Xuyên Giáp — Bỏ qua 10% Giáp ở đòn đơn mục tiêu kế tiếp trong 1 lượt.\nTHÔNG SỐ THEO BẬC 1 → 5\nTập Kích Xuyên Giáp · Cường độ: 10%  /  12,5%  /  15%  /  17,5%  /  20%",
+      "cost": 5,
+      "type": "bonus",
+      "cd": 4
+    },
+    {
+      "classId": "Rogue",
+      "name": "Đâm Lén",
+      "level": 15,
+      "activation": "active",
+      "raw": "Đâm Lén\nChủ động · Chọn mục tiêu · 1,5 m\n4 Năng lượng · 1 Action · Hồi 4 lượt\nĐiều kiện: Phi Tiêu Đoạt Mệnh bậc 1\nHIỆU QUẢ Ở BẬC 1\nGây 14–21 + 100% Sức mạnh + 5% Máu tối đa mục tiêu sát thương Vật lý khi trúng.\nTHÔNG SỐ THEO BẬC 1 → 5\nST Vật lý gốc: 14–21  /  17–24  /  20–27  /  23–30  /  26–33\nST theo Máu tối đa mục tiêu: 5%  /  5,5%  /  6%  /  6,5%  /  7%",
+      "cost": 4,
+      "type": "action",
+      "cd": 4
+    },
+    {
+      "classId": "Rogue",
+      "name": "Dao Cường Hoá",
+      "level": 15,
+      "activation": "active",
+      "raw": "Dao Cường Hoá\nChủ động · Bản thân · S\n5 Năng lượng · 1 Bonus Action · Hồi 6 lượt\nĐiều kiện: Lưỡi Dao Sắc Bén bậc 1\nHIỆU QUẢ Ở BẬC 1\nNhận Dao Cường Hoá — +10 điểm % Sát thương chí mạng · 45% gây Suy Yếu trong 2 lượt, −15% sát thương gây ra và +15% sát thương nhận vào trong 2 lượt.\nTHÔNG SỐ THEO BẬC 1 → 5\nSát thương chí mạng tăng: 10 điểm %  /  15 điểm %  /  20 điểm %  /  25 điểm %  /  30 điểm %",
+      "cost": 5,
+      "type": "bonus",
+      "cd": 6
+    },
+    {
+      "classId": "Rogue",
+      "name": "Ám Sát",
+      "level": 20,
+      "activation": "active",
+      "raw": "Ám Sát\nChủ động · Chọn mục tiêu · Dịch chuyển · 4,5 m\n6 Năng lượng · 1 Action · Hồi 6 lượt\nĐiều kiện: Không yêu cầu kỹ năng trước.\nHIỆU QUẢ Ở BẬC 1\nGây 18–26 + 100% Sức mạnh sát thương Vật lý khi trúng.\nTăng 25% sát thương khi mục tiêu còn dưới 35% Máu tối đa của nó.\nDịch chuyển tới vị trí hợp lệ, không tiêu hao quãng đường di chuyển.\nCó thể vượt vật cản khi chọn mục tiêu/vị trí hợp lệ.\nTHÔNG SỐ THEO BẬC 1 → 5\nST Vật lý gốc: 18–26  /  21–29  /  24–32  /  27–35  /  30–38",
+      "cost": 6,
+      "type": "action",
+      "cd": 6
+    },
+    {
+      "classId": "Rogue",
+      "name": "Đòn Thử Thách",
+      "level": 25,
+      "activation": "passive",
+      "raw": "Đòn Thử Thách\nBị động · Vĩnh viễn sau khi học\nĐiều kiện: Đâm Lén bậc 1\nHIỆU QUẢ Ở BẬC 1\nĐòn đánh thường hoặc kỹ năng đơn mục tiêu đánh trúng gây thêm 3% Sức mạnh sát thương Chuẩn.\nTHÔNG SỐ THEO BẬC 1 → 5\nST Chuẩn theo Sức mạnh: 3%  /  4,5%  /  6%  /  7,5%  /  9%"
+    },
+    {
+      "classId": "Rogue",
+      "name": "Biến Ảnh",
+      "level": 25,
+      "activation": "active",
+      "raw": "Biến Ảnh\nChủ động · Bản thân · S\n6 Năng lượng · 1 Bonus Action · Hồi 6 lượt\nĐiều kiện: Dao Cường Hoá bậc 1\nHIỆU QUẢ Ở BẬC 1\nNhận Biến Ảnh — +4 Chính xác và Né tránh mỗi lớp; tích lớp khi đánh trúng hoặc né thành công; tối đa 4 lớp trong 2 lượt.\nTHÔNG SỐ THEO BẬC 1 → 5\nChính xác / Né tránh tăng mỗi lớp: 4  /  5  /  6  /  7  /  8",
+      "cost": 6,
+      "type": "bonus",
+      "cd": 6
+    },
+    {
+      "classId": "Rogue",
+      "name": "Phi Đao Tử Thần",
+      "level": 30,
+      "activation": "active",
+      "raw": "Phi Đao Tử Thần\nChủ động · Bản thân · AoE · R: 1,7 m\n7 Năng lượng · 1 Action · Hồi 5 lượt\nĐiều kiện: Không yêu cầu kỹ năng trước.\nHIỆU QUẢ Ở BẬC 1\nGây 16–24 + 100% Sức mạnh sát thương Vật lý khi trúng.\nMỗi đối thủ trúng chiêu giúp bản thân nhận Khiên Ảo bằng 2% Máu tối đa bản thân, trong 2 lượt. Tối đa 3 mục tiêu mỗi lần dùng.\nTHÔNG SỐ THEO BẬC 1 → 5\nST Vật lý gốc: 16–24  /  19–27  /  22–30  /  25–33  /  28–36\nKhiên theo Máu bản thân / mục tiêu trúng: 2%  /  2,5%  /  3%  /  3,5%  /  4%",
+      "cost": 7,
+      "type": "action",
+      "cd": 5
+    },
+    {
+      "classId": "Rogue",
+      "name": "Trọng Thích Tiêu Dao",
+      "level": 35,
+      "activation": "active",
+      "raw": "Trọng Thích Tiêu Dao\nChủ động · Chọn mục tiêu · 1,5 m\n6 Năng lượng · 1 Action · Hồi 5 lượt\nĐiều kiện: Đòn Thử Thách bậc 1.\nHIỆU QUẢ Ở BẬC 1\nGây 21-29 + 100% Sức mạnh sát thương Vật lý khi trúng.\nVới mỗi hiệu ứng bất lợi đang tồn tại trên nạn nhân, sát thương khi trúng tăng thêm 10%, tối đa 30%.\nTHÔNG SỐ THEO BẬC 1 → 5\nST Vật lý gốc: 21-29 / 26-35 / 31-39 / 36-45 / 41-49",
+      "cost": 6,
+      "type": "action",
+      "cd": 5
+    },
+    {
+      "classId": "Rogue",
+      "name": "Tung Hỏa Mù",
+      "level": 35,
+      "activation": "active",
+      "raw": "Tung Hỏa Mù\nChủ động · Chọn vị trí/AoE · R: 1.8m\n6 Năng lượng · 1 Bonus Action · Hồi 6 lượt\nĐiều kiện: Biến Ảnh bậc 1\nHIỆU QUẢ Ở BẬC 1\nTung hỏa mù vào một vị trí đã chọn, gây Sát thương Vật lý bằng 65% Sức mạnh khi trúng. Kẻ địch trúng chiêu 100% bị hiệu ứng Cận Thị trong 2 lượt – Giảm 50% Tầm đánh của đòn đánh thường/kỹ năng nhưng không thể xuống dưới 1.5m\nTHÔNG SỐ THEO BẬC 1 → 5\nST Vật lý theo Sức mạnh: 65% / 70% / 75% / 80% / 85%",
+      "cost": 6,
+      "type": "bonus",
+      "cd": 6
+    },
+    {
+      "classId": "Rogue",
+      "name": "Thiên Cơ Huyền Bộ",
+      "level": 40,
+      "activation": "passive",
+      "raw": "Thiên Cơ Huyền Bộ\nBị động · Vĩnh viễn sau khi học\nĐiều kiện: Không có\nHIỆU QUẢ Ở BẬC 1\nSau khi thành công gây 1 hiệu ứng bất lợi hoặc tiêu diệt 1 kẻ địch, nhận 1 cộng dồn Thiên Cơ – Tăng 2% Xuyên giáp và 2% Tỉ lệ chí mạng, tối đa 5 cộng dồn (cộng dồn tồn tại đến hết combat)\nTHÔNG SỐ THEO BẬC 1 → 5\nXuyên Giáp và Chí Mạng mỗi cộng dồn: 2% / 2.5% / 3% / 3.5% / 4%"
+    },
+    {
+      "classId": "Rogue",
+      "name": "Liên Ảnh Song Kích",
+      "level": 45,
+      "activation": "active",
+      "raw": "Liên Ảnh Song Kích\nChủ động · Chọn mục tiêu · 2 m\n8 Năng lượng · 1 Action · Hồi 4 lượt\nĐiều kiện: Trọng Thích Tiêu Dao bậc 1.\nHIỆU QUẢ Ở BẬC 1\nNém 2 dao độc vào kẻ địch, mỗi dao gây 14-19 + 52.5% Sức mạnh sát thương Vật lý khi trúng. Nếu trúng cả 2 dao, kẻ địch 100% xác suất sẽ bị Trúng Độc 2 lượt – Mỗi lượt nhận sát thương Phép bằng 4% Máu tối đa. Nếu chỉ trúng 1 dao, xác suất giảm xuống còn 35%\nTHÔNG SỐ THEO BẬC 1 → 5\nST Vật lý gốc mỗi dao: 14-19 / 17-22 / 20-25 / 23-28 / 26-31\nXác suất Trúng Độc (trúng 1 dao): 35% / 37.5% / 40% / 42.5% / 45%",
+      "cost": 8,
+      "type": "action",
+      "cd": 4
+    },
+    {
+      "classId": "Rogue",
+      "name": "Hư Vô Bộ Pháp",
+      "level": 45,
+      "activation": "active",
+      "raw": "Hư Vô Bộ Pháp\nChủ động · Định Hướng · 1.8m\n8 Năng lượng · 1 Bonus Action · Hồi 6 lượt\nĐiều kiện: Tung Hỏa Mù bậc 1\nHIỆU QUẢ Ở BẬC 1\nLướt theo 1 hướng ở khoảng cách tối đa 1.8m. Đòn đánh tiếp theo ngay sau khi lướt nếu tấn công đối thủ thấp hơn 35% máu sẽ chắc chắn chí mạng và gây thêm Sát Thương Chuẩn bằng 4% Máu tối đa.\nTHÔNG SỐ THEO BẬC 1 → 5\nKhoảng cách lướt tối đa: 1.8m / 1.9m / 2.0m / 2.1m / 2.2m\nST Chuẩn thêm theo máu tối đa: 4% / 4.5% / 5% / 5.5% / 6%",
+      "cost": 8,
+      "type": "bonus",
+      "cd": 6
+    },
+    {
+      "classId": "Rogue",
+      "name": "Thiên La Phi Nhận",
+      "level": 50,
+      "activation": "active",
+      "raw": "Thiên La Phi Nhận\nChủ động · Định hướng/AoE · Hình nón: 100 độ – R: 1.8m\n10 Năng lượng · 1 Action · Hồi 5 lượt\nĐiều kiện: Không có.\nHIỆU QUẢ Ở BẬC 1\nNém phi tiêu theo hình quạt, gây 34-45 + 100% Sức mạnh Sát thương vật lý khi trúng. Kẻ địch trúng chiêu có xác suất 35% bị Làm Chậm và Phá Giáp 2 lượt – Giảm 50% Tốc độ và 25% Giáp. \nTHÔNG SỐ THEO BẬC 1 → 5\nST Vật lý gốc: 34-45 / 41-52 / 48-59 / 55-66 / 62-73\nXác suất Làm Chậm và Phá Giáp: 35% / 37.5% / 40% / 42.5% / 45%",
+      "cost": 10,
+      "type": "action",
+      "cd": 5
+    },
+    {
+      "classId": "Rogue",
+      "name": "Xuyên Tâm Bạo Phá",
+      "level": 55,
+      "activation": "active",
+      "raw": "Xuyên Tâm Bạo Phá\nChủ động · Chọn mục tiêu · 1.5 m\n11 Năng lượng · 1 Action · Hồi 6 lượt\nĐiều kiện: Thiên La Phi Nhận bậc 1.\nHIỆU QUẢ Ở BẬC 1\nTung một nhát chém chí tử gây 46-57 + 105% Sức mạnh ST Vật lý. Kẻ địch còn dưới 35% máu sẽ bị Trọng Thương trong 1 lượt – Giảm 40% Hồi Máu và Giáp Ảo nhận vào, tăng 20% Sát thương phải nhận. Kẻ địch bị kết liễu bằng kỹ năng này sẽ giảm 4 lượt hồi chiêu cho Xuyên Tâm Bạo Phá\nTHÔNG SỐ THEO BẬC 1 → 5\nST Vật lý gốc: 46-57 / 52-63 / 58-69 / 64-75 / 70-81",
+      "cost": 11,
+      "type": "action",
+      "cd": 6
+    },
+    {
+      "classId": "Rogue",
+      "name": "Phản Ánh Truy Mệnh",
+      "level": 55,
+      "activation": "passive",
+      "raw": "Phản Ánh Truy Mệnh\nBị Động\nĐiều kiện: Hư Vô Bộ Pháp bậc 1\nHIỆU QUẢ Ở BẬC 1\nMỗi khi né thành công một đòn đánh, phản lại bằng một phi dao với sát thương bằng 40-50% Sức mạnh khi trúng lên kẻ tấn công trong phạm vi tối đa 2.7m. \nTHÔNG SỐ THEO BẬC 1 → 5\nSát Thương của Phi dao theo Sức Mạnh: 40-50% / 45-55% / 50-60% / 55-65% / 60-70%"
+    },
+    {
+      "classId": "Rogue",
+      "name": "Tuyệt Mệnh Vô Tình",
+      "level": 60,
+      "activation": "active",
+      "raw": "Tuyệt Mệnh Vô Tình\nChủ động · Chọn mục tiêu · 1.8 m\n12 Năng lượng · 1 Bonus Action · Hồi 6 lượt\nĐiều kiện: Không có.\nHIỆU QUẢ Ở BẬC 1\nĐánh dấu Tuyệt Mệnh lên một kẻ địch trong 2 lượt – Mỗi đòn tấn công của nhân vật lên kẻ địch bị đánh dấu sẽ bỏ qua 15% Né Tránh của đối phương.\nĐồng thời, 10% của sát thương từ mọi nguồn lên kẻ địch được tích trữ, sau 2 lượt dấu Tuyệt Mệnh phát nổ, gây sát thương Phép bằng với lượng sát thương đã tích trữ.\nTHÔNG SỐ THEO BẬC 1 → 5\nBỏ qua Né tránh: 15% / 17.5% / 20% / 22.5% / 25%\nTích trữ Sát thương: 10% /12.5% / 15% / 17.5% / 20%",
+      "cost": 12,
+      "type": "bonus",
+      "cd": 6
+    }
+  ]
+}

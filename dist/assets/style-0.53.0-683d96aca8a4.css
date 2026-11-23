@@ -417,9 +417,9 @@ main#battle-view{height:auto;min-height:0;padding-top:12px;padding-bottom:10px}
 
 /* Painted skill atlases: 4 columns × 3 rows, one shared asset per class. */
 .skill-art{display:inline-block;flex:none;width:100%;height:100%;background-size:var(--skill-width,400%) var(--skill-height,300%);background-position:var(--skill-x) var(--skill-y);background-repeat:no-repeat;vertical-align:middle;border-radius:inherit;pointer-events:none}
-.art-fighter{background-image:url(skill-fighter.webp)}
-.art-paladin{background-image:url(skill-paladin.webp)}
-.art-rogue{background-image:url(skill-rogue.webp)}
+.art-fighter{background-image:url(skill-fighter.webp?v=0.53.0)}
+.art-paladin{background-image:url(skill-paladin.webp?v=0.53.0)}
+.art-rogue{background-image:url(skill-rogue.webp?v=0.53.0)}
 .art-ranger{background-image:url(skill-ranger.webp)}
 .art-warlock{background-image:url(skill-warlock.webp)}
 .art-wizard{background-image:url(skill-wizard.webp)}
@@ -760,3 +760,5 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 .item-atlas-13{background-image:url(item-atlas-13.webp)}
 .item-atlas-14{background-image:url(item-atlas-14.webp)}
 .item-atlas-15{background-image:url(item-atlas-15.webp)}
+
+.martial-controls{margin:6px 0}.martial-controls[hidden]{display:none}.martial-controls button{display:flex;width:100%;align-items:center;gap:7px;background:#e8dcb9;color:#18372c;padding:7px 9px;font-weight:700;border:1px solid #c6a75f;border-radius:7px}.martial-controls button>span{width:30px;height:30px;flex:none;overflow:hidden;border-radius:4px}.martial-controls small{font-size:9px;margin-left:auto}.martial-controls button:disabled{opacity:.5}

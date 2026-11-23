@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.52.0**.
+Game RPG chiến thuật theo lượt · **v0.53.0**.
 
 ## Vào game
 
@@ -27,6 +27,7 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 
 | Phiên bản | Cập nhật tổng thể |
 |---|---|
+| **0.53.0** | Mở rộng Fighter, Paladin, Rogue tới Lv60 theo tài liệu mới; 63 icon kỹ năng mới và hiệu ứng combat theo từng class; thêm các cơ chế khiên phát nổ, Liên Kích, vùng bảo hộ, Dư Chấn và Tuyệt Mệnh. |
 | **0.52.0** | Nâng giới hạn nhân vật và Đồng Hành lên Lv60; cập nhật 126 mẫu trang bị theo tài liệu mới, giá và độ hiếm đồng bộ; thêm hình riêng cho trang bị mới và mở rộng công thức chế tạo tới Lv60. |
 | **0.51.7** | Quỷ Cẩu có 110/115/120/125/130% Máu Samaira theo bậc; Vũ Phong Hồi Bộ tăng hồi chiêu lên 6 lượt. |
 | **0.51.6** | Giảm sát thương Phép theo lượng sát thương của từng đòn và Kháng phép; các hiệu ứng sát thương theo Máu không còn phụ thuộc Nội lực người gây khi tính giảm trừ. |

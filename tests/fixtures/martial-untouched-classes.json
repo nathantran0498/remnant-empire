@@ -1,0 +1,4107 @@
+{
+  "source": "v0.52.0 ea7b7f0",
+  "classes": {
+    "Ranger": {
+      "basic": {
+        "name": "Nhất Tiễn",
+        "damageType": "physical",
+        "physical": {
+          "min": {
+            "strength": 0.95
+          },
+          "max": {
+            "strength": 1.05
+          }
+        },
+        "usesShotMark": true,
+        "art": {
+          "atlas": "ranger",
+          "index": 0
+        }
+      },
+      "skills": [
+        {
+          "id": "ranger-shot",
+          "name": "Chú Xạ Tiễn",
+          "level": 1,
+          "branch": "Thiện xạ",
+          "activation": "active",
+          "type": "action",
+          "kind": "enemy",
+          "range": 4.5,
+          "cost": 2,
+          "cd": 1,
+          "icon": "➶",
+          "prereqs": [],
+          "damageType": "physical",
+          "physical": {
+            "min": {
+              "base": 3,
+              "strength": 1
+            },
+            "max": {
+              "base": 9,
+              "strength": 1
+            }
+          },
+          "appliesShotMark": true,
+          "usesShotMark": true,
+          "column": 0,
+          "art": {
+            "atlas": "ranger",
+            "index": 1
+          },
+          "ranks": [
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 3,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 9,
+                  "strength": 1
+                }
+              },
+              "appliesShotMark": true,
+              "usesShotMark": true
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 5,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 11,
+                  "strength": 1
+                }
+              },
+              "appliesShotMark": true,
+              "usesShotMark": true
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 7,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 13,
+                  "strength": 1
+                }
+              },
+              "appliesShotMark": true,
+              "usesShotMark": true
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 9,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 15,
+                  "strength": 1
+                }
+              },
+              "appliesShotMark": true,
+              "usesShotMark": true
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 11,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 17,
+                  "strength": 1
+                }
+              },
+              "appliesShotMark": true,
+              "usesShotMark": true
+            }
+          ]
+        },
+        {
+          "id": "ranger-snare",
+          "name": "Bẫy Kẹp",
+          "level": 1,
+          "branch": "Cạm bẫy",
+          "activation": "active",
+          "type": "action",
+          "kind": "trap",
+          "range": 4,
+          "cost": 4,
+          "cd": 3,
+          "icon": "⌘",
+          "prereqs": [],
+          "radius": 1,
+          "damageType": "physical",
+          "physical": {
+            "min": {
+              "base": 4,
+              "strength": 1
+            },
+            "max": {
+              "base": 9,
+              "strength": 1
+            }
+          },
+          "trapStatus": {
+            "type": "root",
+            "turns": 1,
+            "chance": 45,
+            "requiresHit": true
+          },
+          "column": 1,
+          "art": {
+            "atlas": "ranger",
+            "index": 2
+          },
+          "ranks": [
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 4,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 9,
+                  "strength": 1
+                }
+              },
+              "trapStatus": {
+                "type": "root",
+                "turns": 1,
+                "chance": 45,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 7,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 12,
+                  "strength": 1
+                }
+              },
+              "trapStatus": {
+                "type": "root",
+                "turns": 1,
+                "chance": 50,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 10,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 15,
+                  "strength": 1
+                }
+              },
+              "trapStatus": {
+                "type": "root",
+                "turns": 1,
+                "chance": 55,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 13,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 18,
+                  "strength": 1
+                }
+              },
+              "trapStatus": {
+                "type": "root",
+                "turns": 1,
+                "chance": 60,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 16,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 21,
+                  "strength": 1
+                }
+              },
+              "trapStatus": {
+                "type": "root",
+                "turns": 1,
+                "chance": 65,
+                "requiresHit": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "ranger-retreat",
+          "name": "Lùi Chiến Thuật",
+          "level": 5,
+          "branch": "Sinh tồn",
+          "activation": "active",
+          "type": "bonus",
+          "kind": "dash",
+          "range": 2,
+          "cost": 3,
+          "cd": 3,
+          "icon": "↗",
+          "prereqs": [
+            [
+              "ranger-snare",
+              1
+            ]
+          ],
+          "dash": true,
+          "column": 1,
+          "art": {
+            "atlas": "ranger",
+            "index": 3
+          },
+          "ranks": [
+            {
+              "range": 2,
+              "dash": true
+            },
+            {
+              "range": 2.5,
+              "dash": true
+            },
+            {
+              "range": 3,
+              "dash": true
+            },
+            {
+              "range": 3.5,
+              "dash": true
+            },
+            {
+              "range": 4,
+              "dash": true
+            }
+          ]
+        },
+        {
+          "id": "ranger-focus",
+          "name": "Tâm Nhãn",
+          "level": 5,
+          "branch": "Thiện xạ",
+          "activation": "passive",
+          "type": "action",
+          "kind": "passive",
+          "range": 1.5,
+          "cost": 0,
+          "cd": 0,
+          "icon": "✦",
+          "prereqs": [
+            [
+              "ranger-shot",
+              1
+            ]
+          ],
+          "bonus": {
+            "accuracy": 4
+          },
+          "column": 0,
+          "art": {
+            "atlas": "ranger",
+            "index": 4
+          },
+          "ranks": [
+            {
+              "bonus": {
+                "accuracy": 4
+              }
+            },
+            {
+              "bonus": {
+                "accuracy": 8
+              }
+            },
+            {
+              "bonus": {
+                "accuracy": 12
+              }
+            },
+            {
+              "bonus": {
+                "accuracy": 16
+              }
+            },
+            {
+              "bonus": {
+                "accuracy": 20
+              }
+            }
+          ]
+        },
+        {
+          "id": "ranger-pierce",
+          "name": "Xuyên Tâm Tiễn",
+          "level": 10,
+          "branch": "Thiện xạ",
+          "activation": "active",
+          "type": "action",
+          "kind": "enemy",
+          "range": 5,
+          "cost": 4,
+          "cd": 3,
+          "icon": "➶",
+          "prereqs": [],
+          "damageType": "physical",
+          "physical": {
+            "min": {
+              "base": 11,
+              "strength": 1
+            },
+            "max": {
+              "base": 17,
+              "strength": 1
+            }
+          },
+          "ignoreArmor": 0.15,
+          "column": null,
+          "art": {
+            "atlas": "ranger",
+            "index": 5
+          },
+          "ranks": [
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 11,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 17,
+                  "strength": 1
+                }
+              },
+              "ignoreArmor": 0.15
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 14,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 20,
+                  "strength": 1
+                }
+              },
+              "ignoreArmor": 0.175
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 17,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 23,
+                  "strength": 1
+                }
+              },
+              "ignoreArmor": 0.2
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 20,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 26,
+                  "strength": 1
+                }
+              },
+              "ignoreArmor": 0.225
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 23,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 29,
+                  "strength": 1
+                }
+              },
+              "ignoreArmor": 0.25
+            }
+          ]
+        },
+        {
+          "id": "ranger-thorns",
+          "name": "Bẫy Gai",
+          "level": 15,
+          "branch": "Cạm bẫy",
+          "activation": "active",
+          "type": "action",
+          "kind": "trap",
+          "range": 4,
+          "cost": 4,
+          "cd": 4,
+          "icon": "✣",
+          "prereqs": [
+            [
+              "ranger-retreat",
+              1
+            ]
+          ],
+          "radius": 1.2,
+          "damageType": "physical",
+          "physical": {
+            "min": {
+              "base": 10,
+              "strength": 1
+            },
+            "max": {
+              "base": 17,
+              "strength": 1
+            }
+          },
+          "trapStatus": {
+            "type": "bleed",
+            "turns": 2,
+            "chance": 45,
+            "requiresHit": true,
+            "healthRatioOverride": 0.03
+          },
+          "column": 1,
+          "art": {
+            "atlas": "ranger",
+            "index": 7
+          },
+          "ranks": [
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 10,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 17,
+                  "strength": 1
+                }
+              },
+              "trapStatus": {
+                "type": "bleed",
+                "turns": 2,
+                "chance": 45,
+                "requiresHit": true,
+                "healthRatioOverride": 0.03
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 13,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 20,
+                  "strength": 1
+                }
+              },
+              "trapStatus": {
+                "type": "bleed",
+                "turns": 2,
+                "chance": 50,
+                "requiresHit": true,
+                "healthRatioOverride": 0.03
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 16,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 23,
+                  "strength": 1
+                }
+              },
+              "trapStatus": {
+                "type": "bleed",
+                "turns": 2,
+                "chance": 55,
+                "requiresHit": true,
+                "healthRatioOverride": 0.03
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 19,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 26,
+                  "strength": 1
+                }
+              },
+              "trapStatus": {
+                "type": "bleed",
+                "turns": 2,
+                "chance": 60,
+                "requiresHit": true,
+                "healthRatioOverride": 0.03
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 22,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 29,
+                  "strength": 1
+                }
+              },
+              "trapStatus": {
+                "type": "bleed",
+                "turns": 2,
+                "chance": 65,
+                "requiresHit": true,
+                "healthRatioOverride": 0.03
+              }
+            }
+          ]
+        },
+        {
+          "id": "ranger-hawkeye",
+          "name": "Ưng Nhãn Thuật",
+          "level": 15,
+          "branch": "Thiện xạ",
+          "activation": "active",
+          "type": "bonus",
+          "kind": "self",
+          "range": 0,
+          "cost": 6,
+          "cd": 5,
+          "icon": "➶",
+          "prereqs": [
+            [
+              "ranger-focus",
+              1
+            ]
+          ],
+          "buffs": [
+            {
+              "type": "precision",
+              "turns": 2,
+              "accuracy": 0,
+              "critBonus": 5,
+              "critDamage": 10
+            }
+          ],
+          "column": 0,
+          "art": {
+            "atlas": "ranger",
+            "index": 6
+          },
+          "ranks": [
+            {
+              "buffs": [
+                {
+                  "type": "precision",
+                  "turns": 2,
+                  "accuracy": 0,
+                  "critBonus": 5,
+                  "critDamage": 10
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "precision",
+                  "turns": 2,
+                  "accuracy": 0,
+                  "critBonus": 7.5,
+                  "critDamage": 15
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "precision",
+                  "turns": 2,
+                  "accuracy": 0,
+                  "critBonus": 10,
+                  "critDamage": 20
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "precision",
+                  "turns": 2,
+                  "accuracy": 0,
+                  "critBonus": 12.5,
+                  "critDamage": 25
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "precision",
+                  "turns": 2,
+                  "accuracy": 0,
+                  "critBonus": 15,
+                  "critDamage": 30
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ranger-rain",
+          "name": "Nhất Vũ Tiễn",
+          "level": 20,
+          "branch": "Thiện xạ",
+          "activation": "active",
+          "type": "action",
+          "kind": "area",
+          "range": 4.5,
+          "cost": 6,
+          "cd": 5,
+          "icon": "✣",
+          "prereqs": [],
+          "radius": 1.4,
+          "damageType": "physical",
+          "physical": {
+            "min": {
+              "base": 13,
+              "strength": 1
+            },
+            "max": {
+              "base": 20,
+              "strength": 1
+            }
+          },
+          "status": {
+            "type": "slow",
+            "turns": 2,
+            "chance": 30,
+            "requiresHit": true,
+            "power": 0.5
+          },
+          "column": null,
+          "art": {
+            "atlas": "ranger",
+            "index": 8
+          },
+          "ranks": [
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 13,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 20,
+                  "strength": 1
+                }
+              },
+              "status": {
+                "type": "slow",
+                "turns": 2,
+                "chance": 30,
+                "requiresHit": true,
+                "power": 0.5
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 16,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 23,
+                  "strength": 1
+                }
+              },
+              "status": {
+                "type": "slow",
+                "turns": 2,
+                "chance": 35,
+                "requiresHit": true,
+                "power": 0.5
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 19,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 26,
+                  "strength": 1
+                }
+              },
+              "status": {
+                "type": "slow",
+                "turns": 2,
+                "chance": 40,
+                "requiresHit": true,
+                "power": 0.5
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 22,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 29,
+                  "strength": 1
+                }
+              },
+              "status": {
+                "type": "slow",
+                "turns": 2,
+                "chance": 45,
+                "requiresHit": true,
+                "power": 0.5
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 25,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 32,
+                  "strength": 1
+                }
+              },
+              "status": {
+                "type": "slow",
+                "turns": 2,
+                "chance": 50,
+                "requiresHit": true,
+                "power": 0.5
+              }
+            }
+          ]
+        },
+        {
+          "id": "ranger-survival",
+          "name": "Đòn Chí Mạng",
+          "level": 25,
+          "branch": "Sinh tồn",
+          "activation": "passive",
+          "type": "action",
+          "kind": "passive",
+          "range": 1.5,
+          "cost": 0,
+          "cd": 0,
+          "icon": "✦",
+          "prereqs": [
+            [
+              "ranger-thorns",
+              1
+            ]
+          ],
+          "bonus": {
+            "critDamage": 3
+          },
+          "column": 1,
+          "art": {
+            "atlas": "ranger",
+            "index": 10
+          },
+          "ranks": [
+            {
+              "bonus": {
+                "critDamage": 3
+              }
+            },
+            {
+              "bonus": {
+                "critDamage": 6
+              }
+            },
+            {
+              "bonus": {
+                "critDamage": 9
+              }
+            },
+            {
+              "bonus": {
+                "critDamage": 12
+              }
+            },
+            {
+              "bonus": {
+                "critDamage": 15
+              }
+            }
+          ]
+        },
+        {
+          "id": "ranger-volley",
+          "name": "Tật Phong Tiễn",
+          "level": 25,
+          "branch": "Thiện xạ",
+          "activation": "active",
+          "type": "action",
+          "kind": "area",
+          "range": 5.5,
+          "cost": 6,
+          "cd": 6,
+          "icon": "➶",
+          "prereqs": [
+            [
+              "ranger-hawkeye",
+              1
+            ]
+          ],
+          "shape": "line",
+          "width": 1.2,
+          "damageType": "physical",
+          "physical": {
+            "min": {
+              "base": 16,
+              "strength": 1
+            },
+            "max": {
+              "base": 24,
+              "strength": 1
+            }
+          },
+          "status": {
+            "type": "offBalance",
+            "turns": 2,
+            "chance": 35,
+            "requiresHit": true,
+            "power": 0.25
+          },
+          "column": 0,
+          "art": {
+            "atlas": "ranger",
+            "index": 9
+          },
+          "ranks": [
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 16,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 24,
+                  "strength": 1
+                }
+              },
+              "status": {
+                "type": "offBalance",
+                "turns": 2,
+                "chance": 35,
+                "requiresHit": true,
+                "power": 0.25
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 19,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 27,
+                  "strength": 1
+                }
+              },
+              "status": {
+                "type": "offBalance",
+                "turns": 2,
+                "chance": 40,
+                "requiresHit": true,
+                "power": 0.25
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 22,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 30,
+                  "strength": 1
+                }
+              },
+              "status": {
+                "type": "offBalance",
+                "turns": 2,
+                "chance": 45,
+                "requiresHit": true,
+                "power": 0.25
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 25,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 33,
+                  "strength": 1
+                }
+              },
+              "status": {
+                "type": "offBalance",
+                "turns": 2,
+                "chance": 50,
+                "requiresHit": true,
+                "power": 0.25
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 28,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 36,
+                  "strength": 1
+                }
+              },
+              "status": {
+                "type": "offBalance",
+                "turns": 2,
+                "chance": 55,
+                "requiresHit": true,
+                "power": 0.25
+              }
+            }
+          ]
+        },
+        {
+          "id": "ranger-tempest",
+          "name": "Bộc Liệt Tiễn",
+          "level": 30,
+          "branch": "Thiện xạ",
+          "activation": "active",
+          "type": "action",
+          "kind": "enemy",
+          "range": 4.5,
+          "cost": 7,
+          "cd": 4,
+          "icon": "✣",
+          "prereqs": [],
+          "radius": 1.5,
+          "damageType": "physical",
+          "physical": {
+            "min": {
+              "base": 14,
+              "strength": 1
+            },
+            "max": {
+              "base": 22,
+              "strength": 1
+            }
+          },
+          "column": null,
+          "art": {
+            "atlas": "ranger",
+            "index": 11
+          },
+          "ranks": [
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 14,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 22,
+                  "strength": 1
+                }
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 18,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 26,
+                  "strength": 1
+                }
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 22,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 30,
+                  "strength": 1
+                }
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 26,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 34,
+                  "strength": 1
+                }
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 30,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 38,
+                  "strength": 1
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "vfx": {
+        "ranger-shot": {
+          "style": "arrow",
+          "color": "#b4d18a"
+        },
+        "ranger-snare": {
+          "style": "snare",
+          "color": "#e5ddbd"
+        },
+        "ranger-retreat": {
+          "style": "step",
+          "color": "#b4d18a"
+        },
+        "ranger-focus": {
+          "style": "passive",
+          "color": "#b4d18a"
+        },
+        "ranger-pierce": {
+          "style": "piercing",
+          "color": "#8ddcf4"
+        },
+        "ranger-thorns": {
+          "style": "thorns",
+          "color": "#b4d18a"
+        },
+        "ranger-hawkeye": {
+          "style": "precision",
+          "color": "#b4d18a"
+        },
+        "ranger-rain": {
+          "style": "rain",
+          "color": "#b4d18a"
+        },
+        "ranger-survival": {
+          "style": "passive",
+          "color": "#b4d18a"
+        },
+        "ranger-volley": {
+          "style": "volley",
+          "color": "#e5ddbd"
+        },
+        "ranger-tempest": {
+          "style": "explosiveArrow",
+          "color": "#ff914b"
+        }
+      }
+    },
+    "Warlock": {
+      "basic": {
+        "name": "Xung Hỗn Mang",
+        "damageType": "magic",
+        "magic": {
+          "min": {
+            "innerPower": 0.75
+          },
+          "max": {
+            "innerPower": 0.9
+          }
+        },
+        "secondary": {
+          "type": "physical",
+          "min": {
+            "strength": 0.65
+          },
+          "max": {
+            "strength": 0.65
+          }
+        },
+        "art": {
+          "atlas": "warlock",
+          "index": 0
+        }
+      },
+      "skills": [
+        {
+          "id": "warlock-drain",
+          "name": "Hút Hồn",
+          "level": 1,
+          "branch": "Huyết ước",
+          "activation": "active",
+          "type": "action",
+          "kind": "enemy",
+          "range": 4,
+          "cost": 3,
+          "cd": 1,
+          "icon": "☽",
+          "prereqs": [],
+          "damageType": "magic",
+          "magic": {
+            "min": {
+              "base": 5,
+              "innerPower": 1
+            },
+            "max": {
+              "base": 10,
+              "innerPower": 1
+            }
+          },
+          "secondary": {
+            "type": "physical",
+            "min": {
+              "strength": 0.65
+            },
+            "max": {
+              "strength": 0.65
+            }
+          },
+          "drain": 0.1,
+          "drainMin": 1,
+          "column": 0,
+          "art": {
+            "atlas": "warlock",
+            "index": 1
+          },
+          "ranks": [
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 5,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 10,
+                  "innerPower": 1
+                }
+              },
+              "secondary": {
+                "type": "physical",
+                "min": {
+                  "strength": 0.65
+                },
+                "max": {
+                  "strength": 0.65
+                }
+              },
+              "drain": 0.1,
+              "drainMin": 1
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 7,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 12,
+                  "innerPower": 1
+                }
+              },
+              "secondary": {
+                "type": "physical",
+                "min": {
+                  "strength": 0.675
+                },
+                "max": {
+                  "strength": 0.675
+                }
+              },
+              "drain": 0.125,
+              "drainMin": 2
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 9,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 14,
+                  "innerPower": 1
+                }
+              },
+              "secondary": {
+                "type": "physical",
+                "min": {
+                  "strength": 0.7000000000000001
+                },
+                "max": {
+                  "strength": 0.7000000000000001
+                }
+              },
+              "drain": 0.15000000000000002,
+              "drainMin": 3
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 11,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 16,
+                  "innerPower": 1
+                }
+              },
+              "secondary": {
+                "type": "physical",
+                "min": {
+                  "strength": 0.7250000000000001
+                },
+                "max": {
+                  "strength": 0.7250000000000001
+                }
+              },
+              "drain": 0.17500000000000002,
+              "drainMin": 4
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 13,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 19,
+                  "innerPower": 1
+                }
+              },
+              "secondary": {
+                "type": "physical",
+                "min": {
+                  "strength": 0.75
+                },
+                "max": {
+                  "strength": 0.75
+                }
+              },
+              "drain": 0.2,
+              "drainMin": 5
+            }
+          ]
+        },
+        {
+          "id": "warlock-armor",
+          "name": "Hấp Huyết Giáp",
+          "level": 1,
+          "branch": "Huyết ước",
+          "activation": "active",
+          "type": "bonus",
+          "kind": "self",
+          "range": 0,
+          "cost": 3,
+          "cd": 4,
+          "icon": "◇",
+          "prereqs": [],
+          "hpCost": 0.04,
+          "minHealthRatio": 0.1,
+          "shieldFlat": 15,
+          "shieldHealth": 0.08,
+          "shieldTurns": 2,
+          "column": 1,
+          "art": {
+            "atlas": "warlock",
+            "index": 2
+          },
+          "ranks": [
+            {
+              "hpCost": 0.04,
+              "minHealthRatio": 0.1,
+              "shieldFlat": 15,
+              "shieldHealth": 0.08,
+              "shieldTurns": 2
+            },
+            {
+              "hpCost": 0.04,
+              "minHealthRatio": 0.1,
+              "shieldFlat": 20,
+              "shieldHealth": 0.085,
+              "shieldTurns": 2
+            },
+            {
+              "hpCost": 0.04,
+              "minHealthRatio": 0.1,
+              "shieldFlat": 25,
+              "shieldHealth": 0.09,
+              "shieldTurns": 2
+            },
+            {
+              "hpCost": 0.04,
+              "minHealthRatio": 0.1,
+              "shieldFlat": 30,
+              "shieldHealth": 0.095,
+              "shieldTurns": 2
+            },
+            {
+              "hpCost": 0.04,
+              "minHealthRatio": 0.1,
+              "shieldFlat": 35,
+              "shieldHealth": 0.1,
+              "shieldTurns": 2
+            }
+          ]
+        },
+        {
+          "id": "warlock-chain",
+          "name": "Xiềng Xích Ma Quái",
+          "level": 5,
+          "branch": "Hư không",
+          "activation": "active",
+          "type": "action",
+          "kind": "enemy",
+          "range": 4,
+          "cost": 3,
+          "cd": 3,
+          "icon": "⌘",
+          "prereqs": [
+            [
+              "warlock-drain",
+              1
+            ]
+          ],
+          "damageType": "magic",
+          "magic": {
+            "min": {
+              "base": 8,
+              "innerPower": 1
+            },
+            "max": {
+              "base": 14,
+              "innerPower": 1
+            }
+          },
+          "secondary": {
+            "type": "physical",
+            "min": {
+              "strength": 0.65
+            },
+            "max": {
+              "strength": 0.65
+            }
+          },
+          "status": {
+            "type": "root",
+            "turns": 1,
+            "chance": 40,
+            "requiresHit": true
+          },
+          "column": 0,
+          "art": {
+            "atlas": "warlock",
+            "index": 3
+          },
+          "ranks": [
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 8,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 14,
+                  "innerPower": 1
+                }
+              },
+              "secondary": {
+                "type": "physical",
+                "min": {
+                  "strength": 0.65
+                },
+                "max": {
+                  "strength": 0.65
+                }
+              },
+              "status": {
+                "type": "root",
+                "turns": 1,
+                "chance": 40,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 11,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 17,
+                  "innerPower": 1
+                }
+              },
+              "secondary": {
+                "type": "physical",
+                "min": {
+                  "strength": 0.675
+                },
+                "max": {
+                  "strength": 0.675
+                }
+              },
+              "status": {
+                "type": "root",
+                "turns": 1,
+                "chance": 42.5,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 14,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 20,
+                  "innerPower": 1
+                }
+              },
+              "secondary": {
+                "type": "physical",
+                "min": {
+                  "strength": 0.7000000000000001
+                },
+                "max": {
+                  "strength": 0.7000000000000001
+                }
+              },
+              "status": {
+                "type": "root",
+                "turns": 1,
+                "chance": 45,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 17,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 23,
+                  "innerPower": 1
+                }
+              },
+              "secondary": {
+                "type": "physical",
+                "min": {
+                  "strength": 0.7250000000000001
+                },
+                "max": {
+                  "strength": 0.7250000000000001
+                }
+              },
+              "status": {
+                "type": "root",
+                "turns": 1,
+                "chance": 47.5,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 20,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 26,
+                  "innerPower": 1
+                }
+              },
+              "secondary": {
+                "type": "physical",
+                "min": {
+                  "strength": 0.75
+                },
+                "max": {
+                  "strength": 0.75
+                }
+              },
+              "status": {
+                "type": "root",
+                "turns": 1,
+                "chance": 50,
+                "requiresHit": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "warlock-covenant",
+          "name": "Huyết Ước Vĩnh Cửu",
+          "level": 5,
+          "branch": "Huyết ước",
+          "activation": "passive",
+          "type": "action",
+          "kind": "passive",
+          "range": 1.5,
+          "cost": 0,
+          "cd": 0,
+          "icon": "✦",
+          "prereqs": [
+            [
+              "warlock-armor",
+              1
+            ]
+          ],
+          "bonus": {
+            "omniVamp": 0.5
+          },
+          "passive": {
+            "singleTargetVampMin": 1
+          },
+          "column": 1,
+          "art": {
+            "atlas": "warlock",
+            "index": 4
+          },
+          "ranks": [
+            {
+              "bonus": {
+                "omniVamp": 0.5
+              },
+              "passive": {
+                "singleTargetVampMin": 1
+              }
+            },
+            {
+              "bonus": {
+                "omniVamp": 1
+              },
+              "passive": {
+                "singleTargetVampMin": 1
+              }
+            },
+            {
+              "bonus": {
+                "omniVamp": 1.5
+              },
+              "passive": {
+                "singleTargetVampMin": 2
+              }
+            },
+            {
+              "bonus": {
+                "omniVamp": 2
+              },
+              "passive": {
+                "singleTargetVampMin": 2
+              }
+            },
+            {
+              "bonus": {
+                "omniVamp": 2.5
+              },
+              "passive": {
+                "singleTargetVampMin": 3
+              }
+            }
+          ]
+        },
+        {
+          "id": "warlock-curse",
+          "name": "Lời Nguyền Quỷ Ám",
+          "level": 10,
+          "branch": "Nguyền rủa",
+          "activation": "active",
+          "type": "action",
+          "kind": "enemy",
+          "range": 5,
+          "cost": 4,
+          "cd": 4,
+          "icon": "☽",
+          "prereqs": [],
+          "damageType": "magic",
+          "magic": {
+            "min": {
+              "base": 11,
+              "innerPower": 1
+            },
+            "max": {
+              "base": 17,
+              "innerPower": 1
+            }
+          },
+          "secondary": {
+            "type": "physical",
+            "min": {
+              "strength": 0.65
+            },
+            "max": {
+              "strength": 0.65
+            }
+          },
+          "status": {
+            "type": "disease",
+            "turns": 2,
+            "chance": 30,
+            "requiresHit": true
+          },
+          "column": null,
+          "art": {
+            "atlas": "warlock",
+            "index": 5
+          },
+          "ranks": [
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 11,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 17,
+                  "innerPower": 1
+                }
+              },
+              "secondary": {
+                "type": "physical",
+                "min": {
+                  "strength": 0.65
+                },
+                "max": {
+                  "strength": 0.65
+                }
+              },
+              "status": {
+                "type": "disease",
+                "turns": 2,
+                "chance": 30,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 14,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 20,
+                  "innerPower": 1
+                }
+              },
+              "secondary": {
+                "type": "physical",
+                "min": {
+                  "strength": 0.675
+                },
+                "max": {
+                  "strength": 0.675
+                }
+              },
+              "status": {
+                "type": "disease",
+                "turns": 2,
+                "chance": 35,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 17,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 23,
+                  "innerPower": 1
+                }
+              },
+              "secondary": {
+                "type": "physical",
+                "min": {
+                  "strength": 0.7000000000000001
+                },
+                "max": {
+                  "strength": 0.7000000000000001
+                }
+              },
+              "status": {
+                "type": "disease",
+                "turns": 2,
+                "chance": 40,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 20,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 26,
+                  "innerPower": 1
+                }
+              },
+              "secondary": {
+                "type": "physical",
+                "min": {
+                  "strength": 0.7250000000000001
+                },
+                "max": {
+                  "strength": 0.7250000000000001
+                }
+              },
+              "status": {
+                "type": "disease",
+                "turns": 2,
+                "chance": 45,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 23,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 29,
+                  "innerPower": 1
+                }
+              },
+              "secondary": {
+                "type": "physical",
+                "min": {
+                  "strength": 0.75
+                },
+                "max": {
+                  "strength": 0.75
+                }
+              },
+              "status": {
+                "type": "disease",
+                "turns": 2,
+                "chance": 50,
+                "requiresHit": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "warlock-harvest",
+          "name": "Thu Thập Hắc Ám",
+          "level": 15,
+          "branch": "Huyết ước",
+          "activation": "active",
+          "type": "action",
+          "kind": "self",
+          "range": 0,
+          "cost": 5,
+          "cd": 4,
+          "icon": "☽",
+          "prereqs": [
+            [
+              "warlock-chain",
+              1
+            ]
+          ],
+          "radius": 1.8,
+          "damageType": "magic",
+          "magic": {
+            "min": {
+              "base": 12,
+              "innerPower": 1
+            },
+            "max": {
+              "base": 19,
+              "innerPower": 1
+            }
+          },
+          "secondary": {
+            "type": "physical",
+            "min": {
+              "strength": 0.65
+            },
+            "max": {
+              "strength": 0.65
+            }
+          },
+          "drain": 0.15,
+          "drainMin": 2,
+          "drainMinPerTarget": true,
+          "column": 0,
+          "art": {
+            "atlas": "warlock",
+            "index": 6
+          },
+          "ranks": [
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 12,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 19,
+                  "innerPower": 1
+                }
+              },
+              "secondary": {
+                "type": "physical",
+                "min": {
+                  "strength": 0.65
+                },
+                "max": {
+                  "strength": 0.65
+                }
+              },
+              "drain": 0.15,
+              "drainMin": 2,
+              "drainMinPerTarget": true
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 15,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 22,
+                  "innerPower": 1
+                }
+              },
+              "secondary": {
+                "type": "physical",
+                "min": {
+                  "strength": 0.675
+                },
+                "max": {
+                  "strength": 0.675
+                }
+              },
+              "drain": 0.175,
+              "drainMin": 3,
+              "drainMinPerTarget": true
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 18,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 25,
+                  "innerPower": 1
+                }
+              },
+              "secondary": {
+                "type": "physical",
+                "min": {
+                  "strength": 0.7000000000000001
+                },
+                "max": {
+                  "strength": 0.7000000000000001
+                }
+              },
+              "drain": 0.2,
+              "drainMin": 4,
+              "drainMinPerTarget": true
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 21,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 28,
+                  "innerPower": 1
+                }
+              },
+              "secondary": {
+                "type": "physical",
+                "min": {
+                  "strength": 0.7250000000000001
+                },
+                "max": {
+                  "strength": 0.7250000000000001
+                }
+              },
+              "drain": 0.225,
+              "drainMin": 5,
+              "drainMinPerTarget": true
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 24,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 31,
+                  "innerPower": 1
+                }
+              },
+              "secondary": {
+                "type": "physical",
+                "min": {
+                  "strength": 0.75
+                },
+                "max": {
+                  "strength": 0.75
+                }
+              },
+              "drain": 0.25,
+              "drainMin": 6,
+              "drainMinPerTarget": true
+            }
+          ]
+        },
+        {
+          "id": "warlock-convert",
+          "name": "Chuyển Hoá",
+          "level": 15,
+          "branch": "Huyết ước",
+          "activation": "active",
+          "type": "bonus",
+          "kind": "self",
+          "range": 0,
+          "cost": 0,
+          "cd": 6,
+          "icon": "↻",
+          "prereqs": [
+            [
+              "warlock-covenant",
+              1
+            ]
+          ],
+          "hpCost": 0.05,
+          "manaGain": 2,
+          "buffs": [
+            {
+              "type": "healingAmp",
+              "turns": 2,
+              "power": 0.25
+            }
+          ],
+          "column": 1,
+          "art": {
+            "atlas": "warlock",
+            "index": 7
+          },
+          "ranks": [
+            {
+              "hpCost": 0.05,
+              "manaGain": 2,
+              "buffs": [
+                {
+                  "type": "healingAmp",
+                  "turns": 2,
+                  "power": 0.25
+                }
+              ]
+            },
+            {
+              "hpCost": 0.05,
+              "manaGain": 2,
+              "buffs": [
+                {
+                  "type": "healingAmp",
+                  "turns": 2,
+                  "power": 0.275
+                }
+              ]
+            },
+            {
+              "hpCost": 0.05,
+              "manaGain": 3,
+              "buffs": [
+                {
+                  "type": "healingAmp",
+                  "turns": 2,
+                  "power": 0.3
+                }
+              ]
+            },
+            {
+              "hpCost": 0.05,
+              "manaGain": 3,
+              "buffs": [
+                {
+                  "type": "healingAmp",
+                  "turns": 2,
+                  "power": 0.325
+                }
+              ]
+            },
+            {
+              "hpCost": 0.05,
+              "manaGain": 4,
+              "buffs": [
+                {
+                  "type": "healingAmp",
+                  "turns": 2,
+                  "power": 0.35
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "warlock-eclipse",
+          "name": "Nhật Thực",
+          "level": 20,
+          "branch": "Nguyền rủa",
+          "activation": "active",
+          "type": "action",
+          "kind": "area",
+          "range": 5,
+          "cost": 6,
+          "cd": 5,
+          "icon": "◉",
+          "prereqs": [],
+          "radius": 1.7,
+          "damageType": "magic",
+          "magic": {
+            "min": {
+              "base": 15,
+              "innerPower": 1
+            },
+            "max": {
+              "base": 22,
+              "innerPower": 1
+            }
+          },
+          "secondary": {
+            "type": "physical",
+            "min": {
+              "strength": 0.65
+            },
+            "max": {
+              "strength": 0.65
+            }
+          },
+          "status": {
+            "type": "silence",
+            "turns": 1,
+            "chance": 35,
+            "requiresHit": true
+          },
+          "column": null,
+          "art": {
+            "atlas": "warlock",
+            "index": 8
+          },
+          "ranks": [
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 15,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 22,
+                  "innerPower": 1
+                }
+              },
+              "secondary": {
+                "type": "physical",
+                "min": {
+                  "strength": 0.65
+                },
+                "max": {
+                  "strength": 0.65
+                }
+              },
+              "status": {
+                "type": "silence",
+                "turns": 1,
+                "chance": 35,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 18,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 25,
+                  "innerPower": 1
+                }
+              },
+              "secondary": {
+                "type": "physical",
+                "min": {
+                  "strength": 0.675
+                },
+                "max": {
+                  "strength": 0.675
+                }
+              },
+              "status": {
+                "type": "silence",
+                "turns": 1,
+                "chance": 40,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 21,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 28,
+                  "innerPower": 1
+                }
+              },
+              "secondary": {
+                "type": "physical",
+                "min": {
+                  "strength": 0.7000000000000001
+                },
+                "max": {
+                  "strength": 0.7000000000000001
+                }
+              },
+              "status": {
+                "type": "silence",
+                "turns": 1,
+                "chance": 45,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 24,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 31,
+                  "innerPower": 1
+                }
+              },
+              "secondary": {
+                "type": "physical",
+                "min": {
+                  "strength": 0.7250000000000001
+                },
+                "max": {
+                  "strength": 0.7250000000000001
+                }
+              },
+              "status": {
+                "type": "silence",
+                "turns": 1,
+                "chance": 50,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 27,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 34,
+                  "innerPower": 1
+                }
+              },
+              "secondary": {
+                "type": "physical",
+                "min": {
+                  "strength": 0.75
+                },
+                "max": {
+                  "strength": 0.75
+                }
+              },
+              "status": {
+                "type": "silence",
+                "turns": 1,
+                "chance": 55,
+                "requiresHit": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "warlock-mastery",
+          "name": "Hắc Thuật Kỳ Bí",
+          "level": 25,
+          "branch": "Hư không",
+          "activation": "passive",
+          "type": "action",
+          "kind": "passive",
+          "range": 1.5,
+          "cost": 0,
+          "cd": 0,
+          "icon": "✦",
+          "prereqs": [
+            [
+              "warlock-harvest",
+              1
+            ]
+          ],
+          "bonus": {
+            "innerPower": 3,
+            "magicResist": 3
+          },
+          "column": 0,
+          "art": {
+            "atlas": "warlock",
+            "index": 9
+          },
+          "ranks": [
+            {
+              "bonus": {
+                "innerPower": 3,
+                "magicResist": 3
+              }
+            },
+            {
+              "bonus": {
+                "innerPower": 6,
+                "magicResist": 6
+              }
+            },
+            {
+              "bonus": {
+                "innerPower": 9,
+                "magicResist": 9
+              }
+            },
+            {
+              "bonus": {
+                "innerPower": 12,
+                "magicResist": 12
+              }
+            },
+            {
+              "bonus": {
+                "innerPower": 15,
+                "magicResist": 15
+              }
+            }
+          ]
+        },
+        {
+          "id": "warlock-sunder",
+          "name": "Lưỡi Liềm Hư Không",
+          "level": 25,
+          "branch": "Hư không",
+          "activation": "active",
+          "type": "action",
+          "kind": "enemy",
+          "range": 4,
+          "cost": 6,
+          "cd": 4,
+          "icon": "☽",
+          "prereqs": [
+            [
+              "warlock-convert",
+              1
+            ]
+          ],
+          "damageType": "magic",
+          "magic": {
+            "min": {
+              "base": 17,
+              "innerPower": 1
+            },
+            "max": {
+              "base": 25,
+              "innerPower": 1
+            }
+          },
+          "secondary": {
+            "type": "physical",
+            "min": {
+              "strength": 0.65
+            },
+            "max": {
+              "strength": 0.65
+            }
+          },
+          "status": {
+            "type": "resistBreak",
+            "turns": 2,
+            "chance": 35,
+            "requiresHit": true,
+            "power": 0.25
+          },
+          "column": 1,
+          "art": {
+            "atlas": "warlock",
+            "index": 10
+          },
+          "ranks": [
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 17,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 25,
+                  "innerPower": 1
+                }
+              },
+              "secondary": {
+                "type": "physical",
+                "min": {
+                  "strength": 0.65
+                },
+                "max": {
+                  "strength": 0.65
+                }
+              },
+              "status": {
+                "type": "resistBreak",
+                "turns": 2,
+                "chance": 35,
+                "requiresHit": true,
+                "power": 0.25
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 20,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 28,
+                  "innerPower": 1
+                }
+              },
+              "secondary": {
+                "type": "physical",
+                "min": {
+                  "strength": 0.675
+                },
+                "max": {
+                  "strength": 0.675
+                }
+              },
+              "status": {
+                "type": "resistBreak",
+                "turns": 2,
+                "chance": 37.5,
+                "requiresHit": true,
+                "power": 0.25
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 23,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 31,
+                  "innerPower": 1
+                }
+              },
+              "secondary": {
+                "type": "physical",
+                "min": {
+                  "strength": 0.7000000000000001
+                },
+                "max": {
+                  "strength": 0.7000000000000001
+                }
+              },
+              "status": {
+                "type": "resistBreak",
+                "turns": 2,
+                "chance": 40,
+                "requiresHit": true,
+                "power": 0.25
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 26,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 34,
+                  "innerPower": 1
+                }
+              },
+              "secondary": {
+                "type": "physical",
+                "min": {
+                  "strength": 0.7250000000000001
+                },
+                "max": {
+                  "strength": 0.7250000000000001
+                }
+              },
+              "status": {
+                "type": "resistBreak",
+                "turns": 2,
+                "chance": 42.5,
+                "requiresHit": true,
+                "power": 0.25
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 29,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 37,
+                  "innerPower": 1
+                }
+              },
+              "secondary": {
+                "type": "physical",
+                "min": {
+                  "strength": 0.75
+                },
+                "max": {
+                  "strength": 0.75
+                }
+              },
+              "status": {
+                "type": "resistBreak",
+                "turns": 2,
+                "chance": 45,
+                "requiresHit": true,
+                "power": 0.25
+              }
+            }
+          ]
+        },
+        {
+          "id": "warlock-apocalypse",
+          "name": "Đại Nạn Huyết Nguyệt",
+          "level": 30,
+          "branch": "Nguyền rủa",
+          "activation": "active",
+          "type": "action",
+          "kind": "self",
+          "range": 0,
+          "cost": 7,
+          "cd": 6,
+          "icon": "☽",
+          "prereqs": [],
+          "radius": 2.2,
+          "damageType": "magic",
+          "magic": {
+            "min": {
+              "base": 18,
+              "innerPower": 1
+            },
+            "max": {
+              "base": 26,
+              "innerPower": 1
+            }
+          },
+          "secondary": {
+            "type": "physical",
+            "min": {
+              "strength": 0.65
+            },
+            "max": {
+              "strength": 0.65
+            }
+          },
+          "status": {
+            "type": "weakness",
+            "turns": 2,
+            "chance": 40,
+            "requiresHit": true,
+            "power": 0.15
+          },
+          "drain": 0.15,
+          "drainMin": 2,
+          "drainMinPerTarget": true,
+          "column": null,
+          "art": {
+            "atlas": "warlock",
+            "index": 11
+          },
+          "ranks": [
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 18,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 26,
+                  "innerPower": 1
+                }
+              },
+              "secondary": {
+                "type": "physical",
+                "min": {
+                  "strength": 0.65
+                },
+                "max": {
+                  "strength": 0.65
+                }
+              },
+              "status": {
+                "type": "weakness",
+                "turns": 2,
+                "chance": 40,
+                "requiresHit": true,
+                "power": 0.15
+              },
+              "drain": 0.15,
+              "drainMin": 2,
+              "drainMinPerTarget": true
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 21,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 29,
+                  "innerPower": 1
+                }
+              },
+              "secondary": {
+                "type": "physical",
+                "min": {
+                  "strength": 0.675
+                },
+                "max": {
+                  "strength": 0.675
+                }
+              },
+              "status": {
+                "type": "weakness",
+                "turns": 2,
+                "chance": 45,
+                "requiresHit": true,
+                "power": 0.15
+              },
+              "drain": 0.15,
+              "drainMin": 2,
+              "drainMinPerTarget": true
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 24,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 32,
+                  "innerPower": 1
+                }
+              },
+              "secondary": {
+                "type": "physical",
+                "min": {
+                  "strength": 0.7000000000000001
+                },
+                "max": {
+                  "strength": 0.7000000000000001
+                }
+              },
+              "status": {
+                "type": "weakness",
+                "turns": 2,
+                "chance": 50,
+                "requiresHit": true,
+                "power": 0.15
+              },
+              "drain": 0.15,
+              "drainMin": 2,
+              "drainMinPerTarget": true
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 27,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 35,
+                  "innerPower": 1
+                }
+              },
+              "secondary": {
+                "type": "physical",
+                "min": {
+                  "strength": 0.7250000000000001
+                },
+                "max": {
+                  "strength": 0.7250000000000001
+                }
+              },
+              "status": {
+                "type": "weakness",
+                "turns": 2,
+                "chance": 55,
+                "requiresHit": true,
+                "power": 0.15
+              },
+              "drain": 0.15,
+              "drainMin": 2,
+              "drainMinPerTarget": true
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 30,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 38,
+                  "innerPower": 1
+                }
+              },
+              "secondary": {
+                "type": "physical",
+                "min": {
+                  "strength": 0.75
+                },
+                "max": {
+                  "strength": 0.75
+                }
+              },
+              "status": {
+                "type": "weakness",
+                "turns": 2,
+                "chance": 60,
+                "requiresHit": true,
+                "power": 0.15
+              },
+              "drain": 0.15,
+              "drainMin": 2,
+              "drainMinPerTarget": true
+            }
+          ]
+        }
+      ],
+      "vfx": {
+        "warlock-drain": {
+          "style": "drain",
+          "color": "#db7897"
+        },
+        "warlock-armor": {
+          "style": "bloodshield",
+          "color": "#db7897"
+        },
+        "warlock-chain": {
+          "style": "chain",
+          "color": "#db7897"
+        },
+        "warlock-covenant": {
+          "style": "passive",
+          "color": "#db7897"
+        },
+        "warlock-curse": {
+          "style": "curse",
+          "color": "#96cf72"
+        },
+        "warlock-harvest": {
+          "style": "harvest",
+          "color": "#b998e8"
+        },
+        "warlock-convert": {
+          "style": "convert",
+          "color": "#8bc6ff"
+        },
+        "warlock-eclipse": {
+          "style": "eclipse",
+          "color": "#b998e8"
+        },
+        "warlock-mastery": {
+          "style": "passive",
+          "color": "#b998e8"
+        },
+        "warlock-sunder": {
+          "style": "scythe",
+          "color": "#db7897"
+        },
+        "warlock-apocalypse": {
+          "style": "bloodmoon",
+          "color": "#db7897"
+        }
+      }
+    },
+    "Wizard": {
+      "basic": {
+        "name": "Tia Phép",
+        "damageType": "magic",
+        "magic": {
+          "min": {
+            "innerPower": 0.8
+          },
+          "max": {
+            "innerPower": 1.05
+          }
+        },
+        "art": {
+          "atlas": "wizard",
+          "index": 0
+        }
+      },
+      "skills": [
+        {
+          "id": "wizard-fire",
+          "name": "Hoả Cầu Thuật",
+          "level": 1,
+          "branch": "Nguyên tố",
+          "activation": "active",
+          "type": "action",
+          "kind": "enemy",
+          "range": 4.5,
+          "cost": 2,
+          "cd": 1,
+          "icon": "♨",
+          "prereqs": [],
+          "damageType": "magic",
+          "magic": {
+            "min": {
+              "base": 7,
+              "innerPower": 1
+            },
+            "max": {
+              "base": 12,
+              "innerPower": 1
+            }
+          },
+          "status": {
+            "type": "burn",
+            "turns": 2,
+            "chance": 25,
+            "requiresHit": true
+          },
+          "column": 0,
+          "art": {
+            "atlas": "wizard",
+            "index": 1
+          },
+          "ranks": [
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 7,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 12,
+                  "innerPower": 1
+                }
+              },
+              "status": {
+                "type": "burn",
+                "turns": 2,
+                "chance": 25,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 9,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 14,
+                  "innerPower": 1
+                }
+              },
+              "status": {
+                "type": "burn",
+                "turns": 2,
+                "chance": 30,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 11,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 16,
+                  "innerPower": 1
+                }
+              },
+              "status": {
+                "type": "burn",
+                "turns": 2,
+                "chance": 35,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 13,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 18,
+                  "innerPower": 1
+                }
+              },
+              "status": {
+                "type": "burn",
+                "turns": 2,
+                "chance": 40,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 15,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 20,
+                  "innerPower": 1
+                }
+              },
+              "status": {
+                "type": "burn",
+                "turns": 2,
+                "chance": 45,
+                "requiresHit": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "wizard-shield",
+          "name": "Băng Giáp",
+          "level": 1,
+          "branch": "Bảo hộ",
+          "activation": "active",
+          "type": "bonus",
+          "kind": "self",
+          "range": 0,
+          "cost": 3,
+          "cd": 4,
+          "icon": "❄",
+          "prereqs": [],
+          "buffs": [
+            {
+              "type": "iceArmor",
+              "turns": 2,
+              "scale": 0.2
+            }
+          ],
+          "column": 1,
+          "art": {
+            "atlas": "wizard",
+            "index": 2
+          },
+          "ranks": [
+            {
+              "buffs": [
+                {
+                  "type": "iceArmor",
+                  "turns": 2,
+                  "scale": 0.2
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "iceArmor",
+                  "turns": 2,
+                  "scale": 0.225
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "iceArmor",
+                  "turns": 2,
+                  "scale": 0.25
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "iceArmor",
+                  "turns": 2,
+                  "scale": 0.275
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "iceArmor",
+                  "turns": 2,
+                  "scale": 0.30000000000000004
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wizard-inner-fire",
+          "name": "Nội Hoả",
+          "level": 5,
+          "branch": "Nguyên tố",
+          "activation": "passive",
+          "type": "action",
+          "kind": "passive",
+          "range": 1.5,
+          "cost": 0,
+          "cd": 0,
+          "icon": "✦",
+          "prereqs": [
+            [
+              "wizard-fire",
+              1
+            ]
+          ],
+          "bonus": {
+            "innerPower": 4
+          },
+          "column": 0,
+          "art": {
+            "atlas": "wizard",
+            "index": 3
+          },
+          "ranks": [
+            {
+              "bonus": {
+                "innerPower": 4
+              }
+            },
+            {
+              "bonus": {
+                "innerPower": 8
+              }
+            },
+            {
+              "bonus": {
+                "innerPower": 12
+              }
+            },
+            {
+              "bonus": {
+                "innerPower": 16
+              }
+            },
+            {
+              "bonus": {
+                "innerPower": 20
+              }
+            }
+          ]
+        },
+        {
+          "id": "wizard-frost",
+          "name": "Băng Chú",
+          "level": 5,
+          "branch": "Bảo hộ",
+          "activation": "active",
+          "type": "action",
+          "kind": "enemy",
+          "range": 4.5,
+          "cost": 3,
+          "cd": 3,
+          "icon": "❄",
+          "prereqs": [
+            [
+              "wizard-shield",
+              1
+            ]
+          ],
+          "radius": 1.2,
+          "damageType": "magic",
+          "magic": {
+            "min": {
+              "base": 8,
+              "innerPower": 1
+            },
+            "max": {
+              "base": 13,
+              "innerPower": 1
+            }
+          },
+          "status": {
+            "type": "chill",
+            "turns": 2,
+            "chance": 35,
+            "requiresHit": true,
+            "power": 0.4
+          },
+          "column": 1,
+          "art": {
+            "atlas": "wizard",
+            "index": 4
+          },
+          "ranks": [
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 8,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 13,
+                  "innerPower": 1
+                }
+              },
+              "status": {
+                "type": "chill",
+                "turns": 2,
+                "chance": 35,
+                "requiresHit": true,
+                "power": 0.4
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 11,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 16,
+                  "innerPower": 1
+                }
+              },
+              "status": {
+                "type": "chill",
+                "turns": 2,
+                "chance": 37.5,
+                "requiresHit": true,
+                "power": 0.4
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 14,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 19,
+                  "innerPower": 1
+                }
+              },
+              "status": {
+                "type": "chill",
+                "turns": 2,
+                "chance": 40,
+                "requiresHit": true,
+                "power": 0.4
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 17,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 22,
+                  "innerPower": 1
+                }
+              },
+              "status": {
+                "type": "chill",
+                "turns": 2,
+                "chance": 42.5,
+                "requiresHit": true,
+                "power": 0.4
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 20,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 25,
+                  "innerPower": 1
+                }
+              },
+              "status": {
+                "type": "chill",
+                "turns": 2,
+                "chance": 45,
+                "requiresHit": true,
+                "power": 0.4
+              }
+            }
+          ]
+        },
+        {
+          "id": "wizard-meteor",
+          "name": "Thiên Thạch",
+          "level": 10,
+          "branch": "Thuật pháp",
+          "activation": "active",
+          "type": "action",
+          "kind": "area",
+          "range": 4.5,
+          "cost": 5,
+          "cd": 4,
+          "icon": "☄",
+          "prereqs": [],
+          "radius": 1.8,
+          "overWalls": true,
+          "damageType": "magic",
+          "magic": {
+            "min": {
+              "base": 8,
+              "innerPower": 1
+            },
+            "max": {
+              "base": 14,
+              "innerPower": 1
+            }
+          },
+          "status": {
+            "type": "stun",
+            "turns": 1,
+            "chance": 30,
+            "requiresHit": true
+          },
+          "column": null,
+          "art": {
+            "atlas": "wizard",
+            "index": 5
+          },
+          "ranks": [
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 8,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 14,
+                  "innerPower": 1
+                }
+              },
+              "status": {
+                "type": "stun",
+                "turns": 1,
+                "chance": 30,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 11,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 17,
+                  "innerPower": 1
+                }
+              },
+              "status": {
+                "type": "stun",
+                "turns": 1,
+                "chance": 32.5,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 14,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 20,
+                  "innerPower": 1
+                }
+              },
+              "status": {
+                "type": "stun",
+                "turns": 1,
+                "chance": 35,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 17,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 23,
+                  "innerPower": 1
+                }
+              },
+              "status": {
+                "type": "stun",
+                "turns": 1,
+                "chance": 37.5,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 20,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 26,
+                  "innerPower": 1
+                }
+              },
+              "status": {
+                "type": "stun",
+                "turns": 1,
+                "chance": 40,
+                "requiresHit": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "wizard-shock",
+          "name": "Điện Kích",
+          "level": 15,
+          "branch": "Nguyên tố",
+          "activation": "active",
+          "type": "action",
+          "kind": "enemy",
+          "range": 4.5,
+          "cost": 5,
+          "cd": 3,
+          "icon": "ϟ",
+          "prereqs": [
+            [
+              "wizard-inner-fire",
+              1
+            ]
+          ],
+          "damageType": "magic",
+          "magic": {
+            "min": {
+              "base": 13,
+              "innerPower": 1
+            },
+            "max": {
+              "base": 20,
+              "innerPower": 1
+            }
+          },
+          "status": {
+            "type": "paralysis",
+            "turns": 1,
+            "chance": 30,
+            "requiresHit": true
+          },
+          "column": 0,
+          "art": {
+            "atlas": "wizard",
+            "index": 6
+          },
+          "ranks": [
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 13,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 20,
+                  "innerPower": 1
+                }
+              },
+              "status": {
+                "type": "paralysis",
+                "turns": 1,
+                "chance": 30,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 16,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 23,
+                  "innerPower": 1
+                }
+              },
+              "status": {
+                "type": "paralysis",
+                "turns": 1,
+                "chance": 32.5,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 19,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 26,
+                  "innerPower": 1
+                }
+              },
+              "status": {
+                "type": "paralysis",
+                "turns": 1,
+                "chance": 35,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 22,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 29,
+                  "innerPower": 1
+                }
+              },
+              "status": {
+                "type": "paralysis",
+                "turns": 1,
+                "chance": 37.5,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 25,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 32,
+                  "innerPower": 1
+                }
+              },
+              "status": {
+                "type": "paralysis",
+                "turns": 1,
+                "chance": 40,
+                "requiresHit": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "wizard-poison-pool",
+          "name": "Hồ Nước Ăn Mòn",
+          "level": 15,
+          "branch": "Thuật pháp",
+          "activation": "active",
+          "type": "action",
+          "kind": "zone",
+          "range": 4,
+          "cost": 4,
+          "cd": 5,
+          "icon": "◉",
+          "prereqs": [
+            [
+              "wizard-frost",
+              1
+            ]
+          ],
+          "radius": 2,
+          "zoneTurns": 2,
+          "zoneStatus": {
+            "type": "resistBreak",
+            "turns": 2,
+            "chance": 100,
+            "requiresHit": false,
+            "power": 0.25
+          },
+          "column": 1,
+          "art": {
+            "atlas": "wizard",
+            "index": 7
+          },
+          "ranks": [
+            {
+              "zoneTurns": 2,
+              "zoneStatus": {
+                "type": "resistBreak",
+                "turns": 2,
+                "chance": 100,
+                "requiresHit": false,
+                "power": 0.25
+              }
+            },
+            {
+              "zoneTurns": 2,
+              "zoneStatus": {
+                "type": "resistBreak",
+                "turns": 2,
+                "chance": 100,
+                "requiresHit": false,
+                "power": 0.3
+              }
+            },
+            {
+              "zoneTurns": 2,
+              "zoneStatus": {
+                "type": "resistBreak",
+                "turns": 2,
+                "chance": 100,
+                "requiresHit": false,
+                "power": 0.35
+              }
+            },
+            {
+              "zoneTurns": 2,
+              "zoneStatus": {
+                "type": "resistBreak",
+                "turns": 2,
+                "chance": 100,
+                "requiresHit": false,
+                "power": 0.4
+              }
+            },
+            {
+              "zoneTurns": 2,
+              "zoneStatus": {
+                "type": "resistBreak",
+                "turns": 2,
+                "chance": 100,
+                "requiresHit": false,
+                "power": 0.45
+              }
+            }
+          ]
+        },
+        {
+          "id": "wizard-fireball",
+          "name": "Hoả Hoàn",
+          "level": 20,
+          "branch": "Nguyên tố",
+          "activation": "active",
+          "type": "action",
+          "kind": "area",
+          "range": 4.5,
+          "cost": 7,
+          "cd": 4,
+          "icon": "♨",
+          "prereqs": [],
+          "radius": 1.5,
+          "damageType": "magic",
+          "magic": {
+            "min": {
+              "base": 14,
+              "innerPower": 1
+            },
+            "max": {
+              "base": 22,
+              "innerPower": 1
+            }
+          },
+          "status": {
+            "type": "burn",
+            "turns": 2,
+            "chance": 35,
+            "requiresHit": true
+          },
+          "column": null,
+          "art": {
+            "atlas": "wizard",
+            "index": 8
+          },
+          "ranks": [
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 14,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 22,
+                  "innerPower": 1
+                }
+              },
+              "status": {
+                "type": "burn",
+                "turns": 2,
+                "chance": 35,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 17,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 25,
+                  "innerPower": 1
+                }
+              },
+              "status": {
+                "type": "burn",
+                "turns": 2,
+                "chance": 37.5,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 20,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 28,
+                  "innerPower": 1
+                }
+              },
+              "status": {
+                "type": "burn",
+                "turns": 2,
+                "chance": 40,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 23,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 31,
+                  "innerPower": 1
+                }
+              },
+              "status": {
+                "type": "burn",
+                "turns": 2,
+                "chance": 42.5,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 26,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 34,
+                  "innerPower": 1
+                }
+              },
+              "status": {
+                "type": "burn",
+                "turns": 2,
+                "chance": 45,
+                "requiresHit": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "wizard-gale",
+          "name": "Cuồng Phong Quyết",
+          "level": 25,
+          "branch": "Thuật pháp",
+          "activation": "active",
+          "type": "action",
+          "kind": "area",
+          "range": 2.7,
+          "cost": 7,
+          "cd": 4,
+          "icon": "≋",
+          "prereqs": [
+            [
+              "wizard-shock",
+              1
+            ]
+          ],
+          "shape": "cone",
+          "angle": 1.0471975511965976,
+          "damageType": "magic",
+          "magic": {
+            "min": {
+              "base": 16,
+              "innerPower": 1
+            },
+            "max": {
+              "base": 24,
+              "innerPower": 1
+            }
+          },
+          "status": {
+            "type": "knockback",
+            "turns": 0,
+            "chance": 40,
+            "requiresHit": true,
+            "distance": 1
+          },
+          "column": 0,
+          "art": {
+            "atlas": "wizard",
+            "index": 9
+          },
+          "ranks": [
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 16,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 24,
+                  "innerPower": 1
+                }
+              },
+              "status": {
+                "type": "knockback",
+                "turns": 0,
+                "chance": 40,
+                "requiresHit": true,
+                "distance": 1
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 20,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 28,
+                  "innerPower": 1
+                }
+              },
+              "status": {
+                "type": "knockback",
+                "turns": 0,
+                "chance": 45,
+                "requiresHit": true,
+                "distance": 1
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 24,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 32,
+                  "innerPower": 1
+                }
+              },
+              "status": {
+                "type": "knockback",
+                "turns": 0,
+                "chance": 50,
+                "requiresHit": true,
+                "distance": 1
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 28,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 36,
+                  "innerPower": 1
+                }
+              },
+              "status": {
+                "type": "knockback",
+                "turns": 0,
+                "chance": 55,
+                "requiresHit": true,
+                "distance": 1
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 32,
+                  "innerPower": 1
+                },
+                "max": {
+                  "base": 40,
+                  "innerPower": 1
+                }
+              },
+              "status": {
+                "type": "knockback",
+                "turns": 0,
+                "chance": 60,
+                "requiresHit": true,
+                "distance": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "wizard-breath",
+          "name": "Khí Huyết Khai Thông",
+          "level": 25,
+          "branch": "Bảo hộ",
+          "activation": "passive",
+          "type": "action",
+          "kind": "passive",
+          "range": 1.5,
+          "cost": 0,
+          "cd": 0,
+          "icon": "✦",
+          "prereqs": [
+            [
+              "wizard-poison-pool",
+              1
+            ]
+          ],
+          "bonus": {
+            "internalEnergy": 0.5
+          },
+          "column": 1,
+          "art": {
+            "atlas": "wizard",
+            "index": 10
+          },
+          "ranks": [
+            {
+              "bonus": {
+                "internalEnergy": 0.5
+              }
+            },
+            {
+              "bonus": {
+                "internalEnergy": 0.75
+              }
+            },
+            {
+              "bonus": {
+                "internalEnergy": 1
+              }
+            },
+            {
+              "bonus": {
+                "internalEnergy": 1.25
+              }
+            },
+            {
+              "bonus": {
+                "internalEnergy": 1.5
+              }
+            }
+          ]
+        },
+        {
+          "id": "wizard-mastery",
+          "name": "Thuật Pháp Tinh Thông",
+          "level": 30,
+          "branch": "Bảo hộ",
+          "activation": "active",
+          "type": "bonus",
+          "kind": "self",
+          "range": 0,
+          "cost": 7,
+          "cd": 6,
+          "icon": "✧",
+          "prereqs": [],
+          "buffs": [
+            {
+              "type": "arcaneMastery",
+              "turns": 2,
+              "power": 0.2,
+              "extraCost": 1
+            }
+          ],
+          "column": null,
+          "art": {
+            "atlas": "wizard",
+            "index": 11
+          },
+          "ranks": [
+            {
+              "buffs": [
+                {
+                  "type": "arcaneMastery",
+                  "turns": 2,
+                  "power": 0.2,
+                  "extraCost": 1
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "arcaneMastery",
+                  "turns": 2,
+                  "power": 0.225,
+                  "extraCost": 1
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "arcaneMastery",
+                  "turns": 2,
+                  "power": 0.25,
+                  "extraCost": 1
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "arcaneMastery",
+                  "turns": 2,
+                  "power": 0.275,
+                  "extraCost": 1
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "arcaneMastery",
+                  "turns": 2,
+                  "power": 0.30000000000000004,
+                  "extraCost": 1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "vfx": {
+        "wizard-fire": {
+          "style": "firebolt",
+          "color": "#ff914b"
+        },
+        "wizard-shield": {
+          "style": "iceArmor",
+          "color": "#8ddcf4"
+        },
+        "wizard-frost": {
+          "style": "frost",
+          "color": "#8ddcf4"
+        },
+        "wizard-inner-fire": {
+          "style": "passive",
+          "color": "#ff914b"
+        },
+        "wizard-meteor": {
+          "style": "meteor",
+          "color": "#ff914b"
+        },
+        "wizard-shock": {
+          "style": "lightning",
+          "color": "#c1c7ff"
+        },
+        "wizard-poison-pool": {
+          "style": "poison",
+          "color": "#96cf72"
+        },
+        "wizard-fireball": {
+          "style": "fireball",
+          "color": "#ff914b"
+        },
+        "wizard-gale": {
+          "style": "gale",
+          "color": "#8ddcf4"
+        },
+        "wizard-breath": {
+          "style": "passive",
+          "color": "#8bc6ff"
+        },
+        "wizard-mastery": {
+          "style": "mastery",
+          "color": "#b998e8"
+        }
+      }
+    }
+  }
+}
