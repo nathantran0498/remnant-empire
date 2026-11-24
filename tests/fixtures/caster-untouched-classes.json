@@ -1,0 +1,7476 @@
+{
+  "baseline": "8496866 v0.53.0",
+  "classes": {
+    "Fighter": {
+      "basic": {
+        "name": "Vung Kiếm",
+        "damageType": "physical",
+        "physical": {
+          "min": {
+            "strength": 0.9
+          },
+          "max": {
+            "strength": 1.05
+          }
+        },
+        "art": {
+          "atlas": "fighter",
+          "index": 0,
+          "rows": 6
+        }
+      },
+      "skills": [
+        {
+          "id": "fighter-strike",
+          "name": "Đoạn Trảm",
+          "level": 1,
+          "branch": "Kiếm thuật",
+          "activation": "active",
+          "type": "action",
+          "kind": "enemy",
+          "range": 1.5,
+          "cost": 2,
+          "cd": 1,
+          "icon": "⚔",
+          "prereqs": [],
+          "damageType": "physical",
+          "physical": {
+            "min": {
+              "base": 6,
+              "strength": 1
+            },
+            "max": {
+              "base": 10,
+              "strength": 1
+            }
+          },
+          "column": 0,
+          "art": {
+            "atlas": "fighter",
+            "index": 1,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 6,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 10,
+                  "strength": 1
+                }
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 9,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 13,
+                  "strength": 1
+                }
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 12,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 16,
+                  "strength": 1
+                }
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 15,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 19,
+                  "strength": 1
+                }
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 18,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 22,
+                  "strength": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "fighter-wind",
+          "name": "Hồi Phục",
+          "level": 1,
+          "branch": "Bảo hộ",
+          "activation": "active",
+          "type": "bonus",
+          "kind": "buff",
+          "range": 3,
+          "cost": 3,
+          "cd": 3,
+          "icon": "✚",
+          "prereqs": [],
+          "canSelf": true,
+          "healing": {
+            "min": {
+              "base": 8,
+              "health": 0.05
+            },
+            "max": {
+              "base": 12,
+              "health": 0.05
+            }
+          },
+          "regen": {
+            "turns": 3,
+            "healing": {
+              "min": {
+                "base": 2,
+                "health": 0.01
+              },
+              "max": {
+                "base": 4,
+                "health": 0.01
+              }
+            }
+          },
+          "column": 1,
+          "art": {
+            "atlas": "fighter",
+            "index": 2,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "healing": {
+                "min": {
+                  "base": 8,
+                  "health": 0.05
+                },
+                "max": {
+                  "base": 12,
+                  "health": 0.05
+                }
+              },
+              "regen": {
+                "turns": 3,
+                "healing": {
+                  "min": {
+                    "base": 2,
+                    "health": 0.01
+                  },
+                  "max": {
+                    "base": 4,
+                    "health": 0.01
+                  }
+                }
+              }
+            },
+            {
+              "healing": {
+                "min": {
+                  "base": 10,
+                  "health": 0.05
+                },
+                "max": {
+                  "base": 14,
+                  "health": 0.05
+                }
+              },
+              "regen": {
+                "turns": 3,
+                "healing": {
+                  "min": {
+                    "base": 3,
+                    "health": 0.01
+                  },
+                  "max": {
+                    "base": 5,
+                    "health": 0.01
+                  }
+                }
+              }
+            },
+            {
+              "healing": {
+                "min": {
+                  "base": 12,
+                  "health": 0.05
+                },
+                "max": {
+                  "base": 16,
+                  "health": 0.05
+                }
+              },
+              "regen": {
+                "turns": 3,
+                "healing": {
+                  "min": {
+                    "base": 4,
+                    "health": 0.01
+                  },
+                  "max": {
+                    "base": 6,
+                    "health": 0.01
+                  }
+                }
+              }
+            },
+            {
+              "healing": {
+                "min": {
+                  "base": 14,
+                  "health": 0.05
+                },
+                "max": {
+                  "base": 18,
+                  "health": 0.05
+                }
+              },
+              "regen": {
+                "turns": 3,
+                "healing": {
+                  "min": {
+                    "base": 5,
+                    "health": 0.01
+                  },
+                  "max": {
+                    "base": 7,
+                    "health": 0.01
+                  }
+                }
+              }
+            },
+            {
+              "healing": {
+                "min": {
+                  "base": 16,
+                  "health": 0.05
+                },
+                "max": {
+                  "base": 20,
+                  "health": 0.05
+                }
+              },
+              "regen": {
+                "turns": 3,
+                "healing": {
+                  "min": {
+                    "base": 6,
+                    "health": 0.01
+                  },
+                  "max": {
+                    "base": 8,
+                    "health": 0.01
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "fighter-golden",
+          "name": "Kim Giáp",
+          "level": 5,
+          "branch": "Bảo hộ",
+          "activation": "active",
+          "type": "bonus",
+          "kind": "self",
+          "range": 0,
+          "cost": 3,
+          "cd": 4,
+          "icon": "◇",
+          "prereqs": [
+            [
+              "fighter-strike",
+              1
+            ]
+          ],
+          "buffs": [
+            {
+              "type": "armorWard",
+              "turns": 2,
+              "power": 0.15
+            }
+          ],
+          "column": 0,
+          "art": {
+            "atlas": "fighter",
+            "index": 3,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "buffs": [
+                {
+                  "type": "armorWard",
+                  "turns": 2,
+                  "power": 0.15
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "armorWard",
+                  "turns": 2,
+                  "power": 0.2
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "armorWard",
+                  "turns": 2,
+                  "power": 0.25
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "armorWard",
+                  "turns": 2,
+                  "power": 0.30000000000000004
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "armorWard",
+                  "turns": 2,
+                  "power": 0.35
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fighter-strength",
+          "name": "Cường Lực",
+          "level": 5,
+          "branch": "Kiếm thuật",
+          "activation": "passive",
+          "type": "action",
+          "kind": "passive",
+          "range": 1.5,
+          "cost": 0,
+          "cd": 0,
+          "icon": "✦",
+          "prereqs": [
+            [
+              "fighter-wind",
+              1
+            ]
+          ],
+          "bonus": {
+            "strength": 3
+          },
+          "column": 1,
+          "art": {
+            "atlas": "fighter",
+            "index": 4,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "bonus": {
+                "strength": 3
+              }
+            },
+            {
+              "bonus": {
+                "strength": 6
+              }
+            },
+            {
+              "bonus": {
+                "strength": 9
+              }
+            },
+            {
+              "bonus": {
+                "strength": 12
+              }
+            },
+            {
+              "bonus": {
+                "strength": 15
+              }
+            }
+          ]
+        },
+        {
+          "id": "fighter-bleed",
+          "name": "Lạc Huyết Trảm",
+          "level": 10,
+          "branch": "Kiếm thuật",
+          "activation": "active",
+          "type": "action",
+          "kind": "enemy",
+          "range": 1.5,
+          "cost": 5,
+          "cd": 4,
+          "icon": "⚔",
+          "prereqs": [],
+          "damageType": "physical",
+          "physical": {
+            "min": {
+              "base": 12,
+              "strength": 1
+            },
+            "max": {
+              "base": 17,
+              "strength": 1
+            }
+          },
+          "status": {
+            "type": "bleed",
+            "turns": 3,
+            "chance": 30,
+            "requiresHit": true,
+            "healthRatioOverride": 0.03
+          },
+          "column": null,
+          "art": {
+            "atlas": "fighter",
+            "index": 5,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 12,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 17,
+                  "strength": 1
+                }
+              },
+              "status": {
+                "type": "bleed",
+                "turns": 3,
+                "chance": 30,
+                "requiresHit": true,
+                "healthRatioOverride": 0.03
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 16,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 21,
+                  "strength": 1
+                }
+              },
+              "status": {
+                "type": "bleed",
+                "turns": 3,
+                "chance": 35,
+                "requiresHit": true,
+                "healthRatioOverride": 0.03
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 20,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 25,
+                  "strength": 1
+                }
+              },
+              "status": {
+                "type": "bleed",
+                "turns": 3,
+                "chance": 40,
+                "requiresHit": true,
+                "healthRatioOverride": 0.03
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 24,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 29,
+                  "strength": 1
+                }
+              },
+              "status": {
+                "type": "bleed",
+                "turns": 3,
+                "chance": 45,
+                "requiresHit": true,
+                "healthRatioOverride": 0.03
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 28,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 33,
+                  "strength": 1
+                }
+              },
+              "status": {
+                "type": "bleed",
+                "turns": 3,
+                "chance": 50,
+                "requiresHit": true,
+                "healthRatioOverride": 0.03
+              }
+            }
+          ]
+        },
+        {
+          "id": "fighter-sweep",
+          "name": "Bán Nguyệt Trảm",
+          "level": 15,
+          "branch": "Chiến trận",
+          "activation": "active",
+          "type": "action",
+          "kind": "area",
+          "range": 1.8,
+          "cost": 2,
+          "cd": 3,
+          "icon": "◉",
+          "prereqs": [
+            [
+              "fighter-golden",
+              1
+            ]
+          ],
+          "shape": "semicircle",
+          "angle": 3.141592653589793,
+          "radius": 1.8,
+          "damageType": "physical",
+          "physical": {
+            "min": {
+              "base": 10,
+              "strength": 1
+            },
+            "max": {
+              "base": 16,
+              "strength": 1
+            }
+          },
+          "column": 0,
+          "art": {
+            "atlas": "fighter",
+            "index": 6,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 10,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 16,
+                  "strength": 1
+                }
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 15,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 21,
+                  "strength": 1
+                }
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 20,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 26,
+                  "strength": 1
+                }
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 25,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 31,
+                  "strength": 1
+                }
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 30,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 36,
+                  "strength": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "fighter-rally",
+          "name": "Hiệu Triệu",
+          "level": 15,
+          "branch": "Chiến trận",
+          "activation": "active",
+          "type": "bonus",
+          "kind": "self",
+          "range": 0,
+          "cost": 4,
+          "cd": 4,
+          "icon": "⚑",
+          "prereqs": [
+            [
+              "fighter-strength",
+              1
+            ]
+          ],
+          "radius": 2,
+          "aura": {
+            "type": "accuracyDown",
+            "turns": 2,
+            "chance": 100,
+            "requiresHit": false,
+            "amount": 10
+          },
+          "column": 1,
+          "art": {
+            "atlas": "fighter",
+            "index": 7,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "aura": {
+                "type": "accuracyDown",
+                "turns": 2,
+                "chance": 100,
+                "requiresHit": false,
+                "amount": 10
+              }
+            },
+            {
+              "aura": {
+                "type": "accuracyDown",
+                "turns": 2,
+                "chance": 100,
+                "requiresHit": false,
+                "amount": 15
+              }
+            },
+            {
+              "aura": {
+                "type": "accuracyDown",
+                "turns": 2,
+                "chance": 100,
+                "requiresHit": false,
+                "amount": 20
+              }
+            },
+            {
+              "aura": {
+                "type": "accuracyDown",
+                "turns": 2,
+                "chance": 100,
+                "requiresHit": false,
+                "amount": 25
+              }
+            },
+            {
+              "aura": {
+                "type": "accuracyDown",
+                "turns": 2,
+                "chance": 100,
+                "requiresHit": false,
+                "amount": 30
+              }
+            }
+          ]
+        },
+        {
+          "id": "fighter-endurance",
+          "name": "Bền Bỉ",
+          "level": 20,
+          "branch": "Bảo hộ",
+          "activation": "passive",
+          "type": "action",
+          "kind": "passive",
+          "range": 1.5,
+          "cost": 0,
+          "cd": 0,
+          "icon": "✦",
+          "prereqs": [],
+          "passive": {
+            "endurance": 0.015,
+            "enduranceMaxStacks": 4
+          },
+          "column": null,
+          "art": {
+            "atlas": "fighter",
+            "index": 8,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "passive": {
+                "endurance": 0.015,
+                "enduranceMaxStacks": 4
+              }
+            },
+            {
+              "passive": {
+                "endurance": 0.02,
+                "enduranceMaxStacks": 4
+              }
+            },
+            {
+              "passive": {
+                "endurance": 0.025,
+                "enduranceMaxStacks": 4
+              }
+            },
+            {
+              "passive": {
+                "endurance": 0.03,
+                "enduranceMaxStacks": 4
+              }
+            },
+            {
+              "passive": {
+                "endurance": 0.035,
+                "enduranceMaxStacks": 4
+              }
+            }
+          ]
+        },
+        {
+          "id": "fighter-break",
+          "name": "Trọng Kích",
+          "level": 25,
+          "branch": "Kiếm thuật",
+          "activation": "active",
+          "type": "action",
+          "kind": "enemy",
+          "range": 1.5,
+          "cost": 4,
+          "cd": 4,
+          "icon": "⚔",
+          "prereqs": [
+            [
+              "fighter-sweep",
+              1
+            ]
+          ],
+          "damageType": "physical",
+          "physical": {
+            "min": {
+              "base": 16,
+              "strength": 1
+            },
+            "max": {
+              "base": 23,
+              "strength": 1
+            }
+          },
+          "status": {
+            "type": "armorBreak",
+            "turns": 2,
+            "chance": 35,
+            "requiresHit": true,
+            "power": 0.25
+          },
+          "column": 0,
+          "art": {
+            "atlas": "fighter",
+            "index": 9,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 16,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 23,
+                  "strength": 1
+                }
+              },
+              "status": {
+                "type": "armorBreak",
+                "turns": 2,
+                "chance": 35,
+                "requiresHit": true,
+                "power": 0.25
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 21,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 28,
+                  "strength": 1
+                }
+              },
+              "status": {
+                "type": "armorBreak",
+                "turns": 2,
+                "chance": 40,
+                "requiresHit": true,
+                "power": 0.25
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 26,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 33,
+                  "strength": 1
+                }
+              },
+              "status": {
+                "type": "armorBreak",
+                "turns": 2,
+                "chance": 45,
+                "requiresHit": true,
+                "power": 0.25
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 31,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 38,
+                  "strength": 1
+                }
+              },
+              "status": {
+                "type": "armorBreak",
+                "turns": 2,
+                "chance": 50,
+                "requiresHit": true,
+                "power": 0.25
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 36,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 43,
+                  "strength": 1
+                }
+              },
+              "status": {
+                "type": "armorBreak",
+                "turns": 2,
+                "chance": 55,
+                "requiresHit": true,
+                "power": 0.25
+              }
+            }
+          ]
+        },
+        {
+          "id": "fighter-counter",
+          "name": "Phản Đòn",
+          "level": 25,
+          "branch": "Bảo hộ",
+          "activation": "active",
+          "type": "bonus",
+          "kind": "self",
+          "range": 0,
+          "cost": 6,
+          "cd": 5,
+          "icon": "⚔",
+          "prereqs": [
+            [
+              "fighter-rally",
+              1
+            ]
+          ],
+          "buffs": [
+            {
+              "type": "counter",
+              "turns": 2,
+              "chance": 70
+            }
+          ],
+          "column": 1,
+          "art": {
+            "atlas": "fighter",
+            "index": 10,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "buffs": [
+                {
+                  "type": "counter",
+                  "turns": 2,
+                  "chance": 70
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "counter",
+                  "turns": 2,
+                  "chance": 75
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "counter",
+                  "turns": 2,
+                  "chance": 80
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "counter",
+                  "turns": 2,
+                  "chance": 85
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "counter",
+                  "turns": 2,
+                  "chance": 90
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fighter-quake",
+          "name": "Địa Chấn",
+          "level": 30,
+          "branch": "Chiến trận",
+          "activation": "active",
+          "type": "action",
+          "kind": "area",
+          "range": 2.7,
+          "cost": 5,
+          "cd": 4,
+          "icon": "≋",
+          "prereqs": [],
+          "shape": "line",
+          "width": 1.2,
+          "damageType": "physical",
+          "physical": {
+            "min": {
+              "base": 15,
+              "strength": 1
+            },
+            "max": {
+              "base": 23,
+              "strength": 1
+            }
+          },
+          "status": {
+            "type": "knockback",
+            "turns": 0,
+            "chance": 35,
+            "requiresHit": true,
+            "distance": 1.5
+          },
+          "column": null,
+          "art": {
+            "atlas": "fighter",
+            "index": 11,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 15,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 23,
+                  "strength": 1
+                }
+              },
+              "status": {
+                "type": "knockback",
+                "turns": 0,
+                "chance": 35,
+                "requiresHit": true,
+                "distance": 1.5
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 20,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 28,
+                  "strength": 1
+                }
+              },
+              "status": {
+                "type": "knockback",
+                "turns": 0,
+                "chance": 40,
+                "requiresHit": true,
+                "distance": 1.5
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 25,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 33,
+                  "strength": 1
+                }
+              },
+              "status": {
+                "type": "knockback",
+                "turns": 0,
+                "chance": 45,
+                "requiresHit": true,
+                "distance": 1.5
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 30,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 38,
+                  "strength": 1
+                }
+              },
+              "status": {
+                "type": "knockback",
+                "turns": 0,
+                "chance": 50,
+                "requiresHit": true,
+                "distance": 1.5
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 35,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 43,
+                  "strength": 1
+                }
+              },
+              "status": {
+                "type": "knockback",
+                "turns": 0,
+                "chance": 55,
+                "requiresHit": true,
+                "distance": 1.5
+              }
+            }
+          ]
+        },
+        {
+          "id": "fighter-dusk",
+          "name": "Mặc Đình Trảm",
+          "level": 35,
+          "branch": "Kiếm thuật",
+          "activation": "active",
+          "type": "action",
+          "kind": "enemy",
+          "range": 1.5,
+          "cost": 4,
+          "cd": 2,
+          "icon": "⚔",
+          "prereqs": [
+            [
+              "fighter-break",
+              1
+            ]
+          ],
+          "damageType": "physical",
+          "physical": {
+            "min": {
+              "base": 21,
+              "strength": 1
+            },
+            "max": {
+              "base": 30,
+              "strength": 1
+            }
+          },
+          "column": 0,
+          "art": {
+            "atlas": "fighter",
+            "index": 12,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 21,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 30,
+                  "strength": 1
+                }
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 26,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 35,
+                  "strength": 1
+                }
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 31,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 40,
+                  "strength": 1
+                }
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 36,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 45,
+                  "strength": 1
+                }
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 41,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 50,
+                  "strength": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "fighter-iron-aegis",
+          "name": "Hộ Thể Cương Khí",
+          "level": 35,
+          "branch": "Bảo hộ",
+          "activation": "active",
+          "type": "bonus",
+          "kind": "self",
+          "range": 0,
+          "cost": 8,
+          "cd": 6,
+          "icon": "⚔",
+          "prereqs": [
+            [
+              "fighter-counter",
+              1
+            ]
+          ],
+          "radius": 1.8,
+          "shieldFlat": 18,
+          "shieldHealth": 0.06,
+          "shieldTurns": 2,
+          "shieldBurst": {
+            "base": 22,
+            "health": 0.09,
+            "radius": 1.8
+          },
+          "column": 1,
+          "art": {
+            "atlas": "fighter",
+            "index": 13,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "shieldFlat": 18,
+              "shieldHealth": 0.06,
+              "shieldTurns": 2,
+              "shieldBurst": {
+                "base": 22,
+                "health": 0.09,
+                "radius": 1.8
+              }
+            },
+            {
+              "shieldFlat": 26,
+              "shieldHealth": 0.065,
+              "shieldTurns": 2,
+              "shieldBurst": {
+                "base": 30,
+                "health": 0.095,
+                "radius": 1.8
+              }
+            },
+            {
+              "shieldFlat": 34,
+              "shieldHealth": 0.06999999999999999,
+              "shieldTurns": 2,
+              "shieldBurst": {
+                "base": 38,
+                "health": 0.09999999999999999,
+                "radius": 1.8
+              }
+            },
+            {
+              "shieldFlat": 42,
+              "shieldHealth": 0.075,
+              "shieldTurns": 2,
+              "shieldBurst": {
+                "base": 46,
+                "health": 0.105,
+                "radius": 1.8
+              }
+            },
+            {
+              "shieldFlat": 50,
+              "shieldHealth": 0.08,
+              "shieldTurns": 2,
+              "shieldBurst": {
+                "base": 54,
+                "health": 0.11,
+                "radius": 1.8
+              }
+            }
+          ]
+        },
+        {
+          "id": "fighter-combination",
+          "name": "Liên Kích",
+          "level": 40,
+          "branch": "Kiếm thuật",
+          "activation": "passive",
+          "type": "action",
+          "kind": "passive",
+          "range": 1.5,
+          "cost": 0,
+          "cd": 0,
+          "icon": "✦",
+          "prereqs": [],
+          "passive": {
+            "combination": {
+              "min": 0.6,
+              "max": 0.75
+            }
+          },
+          "column": null,
+          "art": {
+            "atlas": "fighter",
+            "index": 14,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "passive": {
+                "combination": {
+                  "min": 0.6,
+                  "max": 0.75
+                }
+              }
+            },
+            {
+              "passive": {
+                "combination": {
+                  "min": 0.65,
+                  "max": 0.8
+                }
+              }
+            },
+            {
+              "passive": {
+                "combination": {
+                  "min": 0.7,
+                  "max": 0.85
+                }
+              }
+            },
+            {
+              "passive": {
+                "combination": {
+                  "min": 0.75,
+                  "max": 0.9
+                }
+              }
+            },
+            {
+              "passive": {
+                "combination": {
+                  "min": 0.8,
+                  "max": 0.95
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "fighter-blood-pact",
+          "name": "Hấp Huyết",
+          "level": 45,
+          "branch": "Kiếm thuật",
+          "activation": "active",
+          "type": "bonus",
+          "kind": "self",
+          "range": 0,
+          "cost": 7,
+          "cd": 5,
+          "icon": "⚔",
+          "prereqs": [
+            [
+              "fighter-dusk",
+              1
+            ]
+          ],
+          "buffs": [
+            {
+              "type": "bloodPact",
+              "turns": 2,
+              "statFlat": {
+                "omniVamp": 15,
+                "damageReduction": 3
+              }
+            }
+          ],
+          "column": 0,
+          "art": {
+            "atlas": "fighter",
+            "index": 15,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "buffs": [
+                {
+                  "type": "bloodPact",
+                  "turns": 2,
+                  "statFlat": {
+                    "omniVamp": 15,
+                    "damageReduction": 3
+                  }
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "bloodPact",
+                  "turns": 2,
+                  "statFlat": {
+                    "omniVamp": 17.5,
+                    "damageReduction": 3.5
+                  }
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "bloodPact",
+                  "turns": 2,
+                  "statFlat": {
+                    "omniVamp": 20,
+                    "damageReduction": 4
+                  }
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "bloodPact",
+                  "turns": 2,
+                  "statFlat": {
+                    "omniVamp": 22.5,
+                    "damageReduction": 4.5
+                  }
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "bloodPact",
+                  "turns": 2,
+                  "statFlat": {
+                    "omniVamp": 25,
+                    "damageReduction": 5
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fighter-thunderbreak",
+          "name": "Nộ Lôi Phá",
+          "level": 45,
+          "branch": "Bảo hộ",
+          "activation": "active",
+          "type": "action",
+          "kind": "enemy",
+          "range": 1.5,
+          "cost": 6,
+          "cd": 4,
+          "icon": "⚔",
+          "prereqs": [
+            [
+              "fighter-iron-aegis",
+              1
+            ]
+          ],
+          "damageType": "physical",
+          "physical": {
+            "min": {
+              "base": 26,
+              "strength": 1
+            },
+            "max": {
+              "base": 36,
+              "strength": 1
+            }
+          },
+          "onHitBuffs": [
+            {
+              "type": "battleRage",
+              "turns": 2,
+              "applicationChance": 45,
+              "statFlat": {
+                "strength": 12,
+                "critDamage": 10
+              }
+            }
+          ],
+          "status": {
+            "type": "thunderBreak",
+            "turns": 2,
+            "chance": 45,
+            "requiresHit": true,
+            "statPercent": {
+              "armor": -0.15,
+              "evasion": -0.15
+            }
+          },
+          "column": 1,
+          "art": {
+            "atlas": "fighter",
+            "index": 16,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 26,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 36,
+                  "strength": 1
+                }
+              },
+              "onHitBuffs": [
+                {
+                  "type": "battleRage",
+                  "turns": 2,
+                  "applicationChance": 45,
+                  "statFlat": {
+                    "strength": 12,
+                    "critDamage": 10
+                  }
+                }
+              ],
+              "status": {
+                "type": "thunderBreak",
+                "turns": 2,
+                "chance": 45,
+                "requiresHit": true,
+                "statPercent": {
+                  "armor": -0.15,
+                  "evasion": -0.15
+                }
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 32,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 42,
+                  "strength": 1
+                }
+              },
+              "onHitBuffs": [
+                {
+                  "type": "battleRage",
+                  "turns": 2,
+                  "applicationChance": 45,
+                  "statFlat": {
+                    "strength": 12,
+                    "critDamage": 10
+                  }
+                }
+              ],
+              "status": {
+                "type": "thunderBreak",
+                "turns": 2,
+                "chance": 45,
+                "requiresHit": true,
+                "statPercent": {
+                  "armor": -0.15,
+                  "evasion": -0.15
+                }
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 38,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 48,
+                  "strength": 1
+                }
+              },
+              "onHitBuffs": [
+                {
+                  "type": "battleRage",
+                  "turns": 2,
+                  "applicationChance": 45,
+                  "statFlat": {
+                    "strength": 12,
+                    "critDamage": 10
+                  }
+                }
+              ],
+              "status": {
+                "type": "thunderBreak",
+                "turns": 2,
+                "chance": 45,
+                "requiresHit": true,
+                "statPercent": {
+                  "armor": -0.15,
+                  "evasion": -0.15
+                }
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 44,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 54,
+                  "strength": 1
+                }
+              },
+              "onHitBuffs": [
+                {
+                  "type": "battleRage",
+                  "turns": 2,
+                  "applicationChance": 45,
+                  "statFlat": {
+                    "strength": 12,
+                    "critDamage": 10
+                  }
+                }
+              ],
+              "status": {
+                "type": "thunderBreak",
+                "turns": 2,
+                "chance": 45,
+                "requiresHit": true,
+                "statPercent": {
+                  "armor": -0.15,
+                  "evasion": -0.15
+                }
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 50,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 60,
+                  "strength": 1
+                }
+              },
+              "onHitBuffs": [
+                {
+                  "type": "battleRage",
+                  "turns": 2,
+                  "applicationChance": 45,
+                  "statFlat": {
+                    "strength": 12,
+                    "critDamage": 10
+                  }
+                }
+              ],
+              "status": {
+                "type": "thunderBreak",
+                "turns": 2,
+                "chance": 45,
+                "requiresHit": true,
+                "statPercent": {
+                  "armor": -0.15,
+                  "evasion": -0.15
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "fighter-bloodstorm",
+          "name": "Huyết Chiến Bát Phương",
+          "level": 50,
+          "branch": "Kiếm thuật",
+          "activation": "active",
+          "type": "action",
+          "kind": "self",
+          "range": 0,
+          "cost": 8,
+          "cd": 5,
+          "icon": "⚔",
+          "prereqs": [],
+          "radius": 1.8,
+          "damageType": "physical",
+          "physical": {
+            "min": {
+              "base": 35,
+              "strength": 1
+            },
+            "max": {
+              "base": 44,
+              "strength": 1
+            }
+          },
+          "missingHealPerHit": {
+            "ratio": 0.02,
+            "minimum": 3,
+            "cap": 0.06
+          },
+          "column": null,
+          "art": {
+            "atlas": "fighter",
+            "index": 17,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 35,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 44,
+                  "strength": 1
+                }
+              },
+              "missingHealPerHit": {
+                "ratio": 0.02,
+                "minimum": 3,
+                "cap": 0.06
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 41,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 50,
+                  "strength": 1
+                }
+              },
+              "missingHealPerHit": {
+                "ratio": 0.025,
+                "minimum": 4,
+                "cap": 0.075
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 47,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 56,
+                  "strength": 1
+                }
+              },
+              "missingHealPerHit": {
+                "ratio": 0.03,
+                "minimum": 5,
+                "cap": 0.09
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 53,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 62,
+                  "strength": 1
+                }
+              },
+              "missingHealPerHit": {
+                "ratio": 0.035,
+                "minimum": 6,
+                "cap": 0.105
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 59,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 68,
+                  "strength": 1
+                }
+              },
+              "missingHealPerHit": {
+                "ratio": 0.04,
+                "minimum": 7,
+                "cap": 0.12
+              }
+            }
+          ]
+        },
+        {
+          "id": "fighter-armybreaker",
+          "name": "Phá Quân Trảm",
+          "level": 55,
+          "branch": "Kiếm thuật",
+          "activation": "active",
+          "type": "action",
+          "kind": "enemy",
+          "range": 1.5,
+          "cost": 10,
+          "cd": 4,
+          "icon": "⚔",
+          "prereqs": [
+            [
+              "fighter-blood-pact",
+              1
+            ]
+          ],
+          "damageType": "physical",
+          "physical": {
+            "min": {
+              "base": 45,
+              "strength": 1
+            },
+            "max": {
+              "base": 56,
+              "strength": 1
+            }
+          },
+          "penetrationProc": {
+            "chance": 35,
+            "ignore": 0.25,
+            "status": {
+              "type": "bleed",
+              "turns": 3,
+              "healthRatioOverride": 0.04
+            }
+          },
+          "column": 0,
+          "art": {
+            "atlas": "fighter",
+            "index": 18,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 45,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 56,
+                  "strength": 1
+                }
+              },
+              "penetrationProc": {
+                "chance": 35,
+                "ignore": 0.25,
+                "status": {
+                  "type": "bleed",
+                  "turns": 3,
+                  "healthRatioOverride": 0.04
+                }
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 52,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 63,
+                  "strength": 1
+                }
+              },
+              "penetrationProc": {
+                "chance": 37.5,
+                "ignore": 0.25,
+                "status": {
+                  "type": "bleed",
+                  "turns": 3,
+                  "healthRatioOverride": 0.04
+                }
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 59,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 70,
+                  "strength": 1
+                }
+              },
+              "penetrationProc": {
+                "chance": 40,
+                "ignore": 0.25,
+                "status": {
+                  "type": "bleed",
+                  "turns": 3,
+                  "healthRatioOverride": 0.04
+                }
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 66,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 77,
+                  "strength": 1
+                }
+              },
+              "penetrationProc": {
+                "chance": 42.5,
+                "ignore": 0.25,
+                "status": {
+                  "type": "bleed",
+                  "turns": 3,
+                  "healthRatioOverride": 0.04
+                }
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 73,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 84,
+                  "strength": 1
+                }
+              },
+              "penetrationProc": {
+                "chance": 45,
+                "ignore": 0.25,
+                "status": {
+                  "type": "bleed",
+                  "turns": 3,
+                  "healthRatioOverride": 0.04
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "fighter-adamant",
+          "name": "Kim Cang Bất Hoại",
+          "level": 55,
+          "branch": "Bảo hộ",
+          "activation": "passive",
+          "type": "action",
+          "kind": "passive",
+          "range": 1.5,
+          "cost": 0,
+          "cd": 0,
+          "icon": "✦",
+          "prereqs": [
+            [
+              "fighter-thunderbreak",
+              1
+            ]
+          ],
+          "passive": {
+            "statusResistance": 0.1
+          },
+          "column": 1,
+          "art": {
+            "atlas": "fighter",
+            "index": 19,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "passive": {
+                "statusResistance": 0.1
+              }
+            },
+            {
+              "passive": {
+                "statusResistance": 0.15000000000000002
+              }
+            },
+            {
+              "passive": {
+                "statusResistance": 0.2
+              }
+            },
+            {
+              "passive": {
+                "statusResistance": 0.25
+              }
+            },
+            {
+              "passive": {
+                "statusResistance": 0.30000000000000004
+              }
+            }
+          ]
+        },
+        {
+          "id": "fighter-ascendance",
+          "name": "Thiên Địa Quyết",
+          "level": 60,
+          "branch": "Kiếm thuật",
+          "activation": "active",
+          "type": "bonus",
+          "kind": "self",
+          "range": 0,
+          "cost": 12,
+          "cd": 8,
+          "icon": "⚔",
+          "prereqs": [],
+          "buffs": [
+            {
+              "type": "ascendance",
+              "turns": 3,
+              "statFlat": {
+                "strength": 12,
+                "accuracy": 12,
+                "critChance": 5,
+                "critDamage": 15
+              }
+            }
+          ],
+          "column": null,
+          "art": {
+            "atlas": "fighter",
+            "index": 20,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "buffs": [
+                {
+                  "type": "ascendance",
+                  "turns": 3,
+                  "statFlat": {
+                    "strength": 12,
+                    "accuracy": 12,
+                    "critChance": 5,
+                    "critDamage": 15
+                  }
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "ascendance",
+                  "turns": 3,
+                  "statFlat": {
+                    "strength": 16,
+                    "accuracy": 16,
+                    "critChance": 7.5,
+                    "critDamage": 17.5
+                  }
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "ascendance",
+                  "turns": 3,
+                  "statFlat": {
+                    "strength": 20,
+                    "accuracy": 20,
+                    "critChance": 10,
+                    "critDamage": 20
+                  }
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "ascendance",
+                  "turns": 3,
+                  "statFlat": {
+                    "strength": 24,
+                    "accuracy": 24,
+                    "critChance": 12.5,
+                    "critDamage": 22.5
+                  }
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "ascendance",
+                  "turns": 3,
+                  "statFlat": {
+                    "strength": 28,
+                    "accuracy": 28,
+                    "critChance": 15,
+                    "critDamage": 25
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "vfx": {
+        "fighter-strike": {
+          "style": "heavy",
+          "color": "#e5ddbd"
+        },
+        "fighter-wind": {
+          "style": "heal",
+          "color": "#b6e4a0"
+        },
+        "fighter-golden": {
+          "style": "armor",
+          "color": "#f4cd77"
+        },
+        "fighter-strength": {
+          "style": "passive",
+          "color": "#e5ddbd"
+        },
+        "fighter-bleed": {
+          "style": "rend",
+          "color": "#db7897"
+        },
+        "fighter-sweep": {
+          "style": "cleave",
+          "color": "#e5ddbd"
+        },
+        "fighter-rally": {
+          "style": "warcry",
+          "color": "#f4cd77"
+        },
+        "fighter-endurance": {
+          "style": "passive",
+          "color": "#f4cd77"
+        },
+        "fighter-break": {
+          "style": "breaker",
+          "color": "#ff914b"
+        },
+        "fighter-counter": {
+          "style": "counter",
+          "color": "#f4cd77"
+        },
+        "fighter-quake": {
+          "style": "quake",
+          "color": "#f4cd77"
+        },
+        "fighter-dusk": {
+          "style": "heavy",
+          "color": "#e5ddbd"
+        },
+        "fighter-iron-aegis": {
+          "style": "shield",
+          "color": "#f4cd77"
+        },
+        "fighter-combination": {
+          "style": "passive",
+          "color": "#e5ddbd"
+        },
+        "fighter-combo": {
+          "style": "heavy",
+          "color": "#e5ddbd"
+        },
+        "fighter-blood-pact": {
+          "style": "bloodshield",
+          "color": "#db7897"
+        },
+        "fighter-thunderbreak": {
+          "style": "breaker",
+          "color": "#ff914b"
+        },
+        "fighter-bloodstorm": {
+          "style": "cleave",
+          "color": "#db7897"
+        },
+        "fighter-armybreaker": {
+          "style": "rend",
+          "color": "#db7897"
+        },
+        "fighter-adamant": {
+          "style": "passive",
+          "color": "#f4cd77"
+        },
+        "fighter-ascendance": {
+          "style": "warcry",
+          "color": "#f4cd77"
+        }
+      }
+    },
+    "Paladin": {
+      "basic": {
+        "name": "Hạ Chùy",
+        "damageType": "physical",
+        "physical": {
+          "min": {
+            "strength": 0.75
+          },
+          "max": {
+            "strength": 0.95
+          }
+        },
+        "secondary": {
+          "type": "magic",
+          "min": {
+            "innerPower": 0.75
+          },
+          "max": {
+            "innerPower": 0.75
+          }
+        },
+        "art": {
+          "atlas": "paladin",
+          "index": 0,
+          "rows": 6
+        }
+      },
+      "skills": [
+        {
+          "id": "paladin-smite",
+          "name": "Trừng Phạt",
+          "level": 1,
+          "branch": "Thánh chiến",
+          "activation": "active",
+          "type": "action",
+          "kind": "enemy",
+          "range": 1.5,
+          "cost": 2,
+          "cd": 1,
+          "icon": "♜",
+          "prereqs": [],
+          "damageType": "physical",
+          "physical": {
+            "min": {
+              "base": 4,
+              "strength": 1
+            },
+            "max": {
+              "base": 8,
+              "strength": 1
+            }
+          },
+          "secondary": {
+            "type": "magic",
+            "min": {
+              "innerPower": 0.75
+            },
+            "max": {
+              "innerPower": 0.75
+            }
+          },
+          "status": {
+            "type": "slow",
+            "turns": 1,
+            "chance": 20,
+            "requiresHit": true,
+            "power": 0.5
+          },
+          "column": 0,
+          "art": {
+            "atlas": "paladin",
+            "index": 1,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 4,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 8,
+                  "strength": 1
+                }
+              },
+              "secondary": {
+                "type": "magic",
+                "min": {
+                  "innerPower": 0.75
+                },
+                "max": {
+                  "innerPower": 0.75
+                }
+              },
+              "status": {
+                "type": "slow",
+                "turns": 1,
+                "chance": 20,
+                "requiresHit": true,
+                "power": 0.5
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 7,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 11,
+                  "strength": 1
+                }
+              },
+              "secondary": {
+                "type": "magic",
+                "min": {
+                  "innerPower": 0.75
+                },
+                "max": {
+                  "innerPower": 0.75
+                }
+              },
+              "status": {
+                "type": "slow",
+                "turns": 1,
+                "chance": 25,
+                "requiresHit": true,
+                "power": 0.5
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 10,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 14,
+                  "strength": 1
+                }
+              },
+              "secondary": {
+                "type": "magic",
+                "min": {
+                  "innerPower": 0.8
+                },
+                "max": {
+                  "innerPower": 0.8
+                }
+              },
+              "status": {
+                "type": "slow",
+                "turns": 1,
+                "chance": 30,
+                "requiresHit": true,
+                "power": 0.5
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 13,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 17,
+                  "strength": 1
+                }
+              },
+              "secondary": {
+                "type": "magic",
+                "min": {
+                  "innerPower": 0.8
+                },
+                "max": {
+                  "innerPower": 0.8
+                }
+              },
+              "status": {
+                "type": "slow",
+                "turns": 1,
+                "chance": 35,
+                "requiresHit": true,
+                "power": 0.5
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 16,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 20,
+                  "strength": 1
+                }
+              },
+              "secondary": {
+                "type": "magic",
+                "min": {
+                  "innerPower": 0.85
+                },
+                "max": {
+                  "innerPower": 0.85
+                }
+              },
+              "status": {
+                "type": "slow",
+                "turns": 1,
+                "chance": 40,
+                "requiresHit": true,
+                "power": 0.5
+              }
+            }
+          ]
+        },
+        {
+          "id": "paladin-shield",
+          "name": "Khiên Thánh",
+          "level": 1,
+          "branch": "Chúc phúc",
+          "activation": "active",
+          "type": "bonus",
+          "kind": "self",
+          "range": 0,
+          "cost": 3,
+          "cd": 4,
+          "icon": "◇",
+          "prereqs": [],
+          "shieldFlat": 10,
+          "shieldHealth": 0.08,
+          "shieldTurns": 2,
+          "column": 1,
+          "art": {
+            "atlas": "paladin",
+            "index": 2,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "shieldFlat": 10,
+              "shieldHealth": 0.08,
+              "shieldTurns": 2
+            },
+            {
+              "shieldFlat": 16,
+              "shieldHealth": 0.08,
+              "shieldTurns": 2
+            },
+            {
+              "shieldFlat": 22,
+              "shieldHealth": 0.08,
+              "shieldTurns": 2
+            },
+            {
+              "shieldFlat": 28,
+              "shieldHealth": 0.08,
+              "shieldTurns": 2
+            },
+            {
+              "shieldFlat": 34,
+              "shieldHealth": 0.08,
+              "shieldTurns": 2
+            }
+          ]
+        },
+        {
+          "id": "paladin-bash",
+          "name": "Khiên Chấn",
+          "level": 5,
+          "branch": "Thánh chiến",
+          "activation": "active",
+          "type": "action",
+          "kind": "enemy",
+          "range": 1.5,
+          "cost": 3,
+          "cd": 1,
+          "icon": "♜",
+          "prereqs": [
+            [
+              "paladin-smite",
+              1
+            ]
+          ],
+          "damageType": "magic",
+          "magic": {
+            "min": {
+              "base": 8,
+              "innerPower": 1,
+              "health": 0.03
+            },
+            "max": {
+              "base": 13,
+              "innerPower": 1,
+              "health": 0.03
+            }
+          },
+          "status": {
+            "type": "stun",
+            "turns": 1,
+            "chance": 30,
+            "requiresHit": true
+          },
+          "column": 0,
+          "art": {
+            "atlas": "paladin",
+            "index": 3,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 8,
+                  "innerPower": 1,
+                  "health": 0.03
+                },
+                "max": {
+                  "base": 13,
+                  "innerPower": 1,
+                  "health": 0.03
+                }
+              },
+              "status": {
+                "type": "stun",
+                "turns": 1,
+                "chance": 30,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 10,
+                  "innerPower": 1,
+                  "health": 0.034999999999999996
+                },
+                "max": {
+                  "base": 15,
+                  "innerPower": 1,
+                  "health": 0.034999999999999996
+                }
+              },
+              "status": {
+                "type": "stun",
+                "turns": 1,
+                "chance": 35,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 12,
+                  "innerPower": 1,
+                  "health": 0.04
+                },
+                "max": {
+                  "base": 17,
+                  "innerPower": 1,
+                  "health": 0.04
+                }
+              },
+              "status": {
+                "type": "stun",
+                "turns": 1,
+                "chance": 40,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 14,
+                  "innerPower": 1,
+                  "health": 0.045
+                },
+                "max": {
+                  "base": 19,
+                  "innerPower": 1,
+                  "health": 0.045
+                }
+              },
+              "status": {
+                "type": "stun",
+                "turns": 1,
+                "chance": 45,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 16,
+                  "innerPower": 1,
+                  "health": 0.05
+                },
+                "max": {
+                  "base": 21,
+                  "innerPower": 1,
+                  "health": 0.05
+                }
+              },
+              "status": {
+                "type": "stun",
+                "turns": 1,
+                "chance": 50,
+                "requiresHit": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "paladin-blessing",
+          "name": "Chúc Phúc",
+          "level": 5,
+          "branch": "Chúc phúc",
+          "activation": "passive",
+          "type": "action",
+          "kind": "passive",
+          "range": 1.5,
+          "cost": 0,
+          "cd": 0,
+          "icon": "✦",
+          "prereqs": [
+            [
+              "paladin-shield",
+              1
+            ]
+          ],
+          "bonus": {
+            "health": 12
+          },
+          "column": 1,
+          "art": {
+            "atlas": "paladin",
+            "index": 4,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "bonus": {
+                "health": 12
+              }
+            },
+            {
+              "bonus": {
+                "health": 24
+              }
+            },
+            {
+              "bonus": {
+                "health": 36
+              }
+            },
+            {
+              "bonus": {
+                "health": 48
+              }
+            },
+            {
+              "bonus": {
+                "health": 60
+              }
+            }
+          ]
+        },
+        {
+          "id": "paladin-judgment",
+          "name": "Thiên Phạt",
+          "level": 10,
+          "branch": "Thần thuật",
+          "activation": "active",
+          "type": "action",
+          "kind": "enemy",
+          "range": 1.5,
+          "cost": 4,
+          "cd": 5,
+          "icon": "♜",
+          "prereqs": [],
+          "damageType": "magic",
+          "magic": {
+            "min": {
+              "base": 12,
+              "innerPower": 1,
+              "health": 0.03
+            },
+            "max": {
+              "base": 17,
+              "innerPower": 1,
+              "health": 0.03
+            }
+          },
+          "status": {
+            "type": "divineDot",
+            "turns": 2,
+            "chance": 30,
+            "requiresHit": true
+          },
+          "column": null,
+          "art": {
+            "atlas": "paladin",
+            "index": 5,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 12,
+                  "innerPower": 1,
+                  "health": 0.03
+                },
+                "max": {
+                  "base": 17,
+                  "innerPower": 1,
+                  "health": 0.03
+                }
+              },
+              "status": {
+                "type": "divineDot",
+                "turns": 2,
+                "chance": 30,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 15,
+                  "innerPower": 1,
+                  "health": 0.034999999999999996
+                },
+                "max": {
+                  "base": 20,
+                  "innerPower": 1,
+                  "health": 0.034999999999999996
+                }
+              },
+              "status": {
+                "type": "divineDot",
+                "turns": 2,
+                "chance": 35,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 18,
+                  "innerPower": 1,
+                  "health": 0.04
+                },
+                "max": {
+                  "base": 23,
+                  "innerPower": 1,
+                  "health": 0.04
+                }
+              },
+              "status": {
+                "type": "divineDot",
+                "turns": 2,
+                "chance": 40,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 21,
+                  "innerPower": 1,
+                  "health": 0.045
+                },
+                "max": {
+                  "base": 26,
+                  "innerPower": 1,
+                  "health": 0.045
+                }
+              },
+              "status": {
+                "type": "divineDot",
+                "turns": 2,
+                "chance": 45,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 24,
+                  "innerPower": 1,
+                  "health": 0.05
+                },
+                "max": {
+                  "base": 29,
+                  "innerPower": 1,
+                  "health": 0.05
+                }
+              },
+              "status": {
+                "type": "divineDot",
+                "turns": 2,
+                "chance": 50,
+                "requiresHit": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "paladin-leap",
+          "name": "Thiên Giáng",
+          "level": 15,
+          "branch": "Thánh chiến",
+          "activation": "active",
+          "type": "action",
+          "kind": "area",
+          "range": 2.5,
+          "cost": 5,
+          "cd": 5,
+          "icon": "✦",
+          "prereqs": [
+            [
+              "paladin-bash",
+              1
+            ]
+          ],
+          "radius": 1.7,
+          "teleport": true,
+          "overWalls": true,
+          "damageType": "physical",
+          "physical": {
+            "min": {
+              "base": 9,
+              "strength": 1
+            },
+            "max": {
+              "base": 15,
+              "strength": 1
+            }
+          },
+          "secondary": {
+            "type": "magic",
+            "min": {
+              "innerPower": 0.75
+            },
+            "max": {
+              "innerPower": 0.75
+            }
+          },
+          "status": {
+            "type": "offBalance",
+            "turns": 2,
+            "chance": 35,
+            "requiresHit": true,
+            "power": 0.25
+          },
+          "column": 0,
+          "art": {
+            "atlas": "paladin",
+            "index": 6,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 9,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 15,
+                  "strength": 1
+                }
+              },
+              "secondary": {
+                "type": "magic",
+                "min": {
+                  "innerPower": 0.75
+                },
+                "max": {
+                  "innerPower": 0.75
+                }
+              },
+              "status": {
+                "type": "offBalance",
+                "turns": 2,
+                "chance": 35,
+                "requiresHit": true,
+                "power": 0.25
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 12,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 18,
+                  "strength": 1
+                }
+              },
+              "secondary": {
+                "type": "magic",
+                "min": {
+                  "innerPower": 0.75
+                },
+                "max": {
+                  "innerPower": 0.75
+                }
+              },
+              "status": {
+                "type": "offBalance",
+                "turns": 2,
+                "chance": 40,
+                "requiresHit": true,
+                "power": 0.25
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 15,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 21,
+                  "strength": 1
+                }
+              },
+              "secondary": {
+                "type": "magic",
+                "min": {
+                  "innerPower": 0.8
+                },
+                "max": {
+                  "innerPower": 0.8
+                }
+              },
+              "status": {
+                "type": "offBalance",
+                "turns": 2,
+                "chance": 45,
+                "requiresHit": true,
+                "power": 0.25
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 18,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 24,
+                  "strength": 1
+                }
+              },
+              "secondary": {
+                "type": "magic",
+                "min": {
+                  "innerPower": 0.8
+                },
+                "max": {
+                  "innerPower": 0.8
+                }
+              },
+              "status": {
+                "type": "offBalance",
+                "turns": 2,
+                "chance": 50,
+                "requiresHit": true,
+                "power": 0.25
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 21,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 27,
+                  "strength": 1
+                }
+              },
+              "secondary": {
+                "type": "magic",
+                "min": {
+                  "innerPower": 0.85
+                },
+                "max": {
+                  "innerPower": 0.85
+                }
+              },
+              "status": {
+                "type": "offBalance",
+                "turns": 2,
+                "chance": 55,
+                "requiresHit": true,
+                "power": 0.25
+              }
+            }
+          ]
+        },
+        {
+          "id": "paladin-resilience",
+          "name": "Thiên Kháng",
+          "level": 15,
+          "branch": "Chúc phúc",
+          "activation": "passive",
+          "type": "action",
+          "kind": "passive",
+          "range": 1.5,
+          "cost": 0,
+          "cd": 0,
+          "icon": "✦",
+          "prereqs": [
+            [
+              "paladin-blessing",
+              1
+            ]
+          ],
+          "bonus": {
+            "damageReduction": 0.5
+          },
+          "column": 1,
+          "art": {
+            "atlas": "paladin",
+            "index": 7,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "bonus": {
+                "damageReduction": 0.5
+              }
+            },
+            {
+              "bonus": {
+                "damageReduction": 1
+              }
+            },
+            {
+              "bonus": {
+                "damageReduction": 1.5
+              }
+            },
+            {
+              "bonus": {
+                "damageReduction": 2
+              }
+            },
+            {
+              "bonus": {
+                "damageReduction": 2.5
+              }
+            }
+          ]
+        },
+        {
+          "id": "paladin-verdict",
+          "name": "Thần Phạt",
+          "level": 20,
+          "branch": "Thần thuật",
+          "activation": "active",
+          "type": "action",
+          "kind": "enemy",
+          "range": 1.5,
+          "cost": 6,
+          "cd": 4,
+          "icon": "♜",
+          "prereqs": [],
+          "damageType": "physical",
+          "physical": {
+            "min": {
+              "base": 12,
+              "strength": 1
+            },
+            "max": {
+              "base": 19,
+              "strength": 1
+            }
+          },
+          "secondary": {
+            "type": "magic",
+            "min": {
+              "innerPower": 0.75
+            },
+            "max": {
+              "innerPower": 0.75
+            }
+          },
+          "status": {
+            "type": "blind",
+            "turns": 1,
+            "chance": 45,
+            "requiresHit": true,
+            "power": 0.25
+          },
+          "column": null,
+          "art": {
+            "atlas": "paladin",
+            "index": 8,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 12,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 19,
+                  "strength": 1
+                }
+              },
+              "secondary": {
+                "type": "magic",
+                "min": {
+                  "innerPower": 0.75
+                },
+                "max": {
+                  "innerPower": 0.75
+                }
+              },
+              "status": {
+                "type": "blind",
+                "turns": 1,
+                "chance": 45,
+                "requiresHit": true,
+                "power": 0.25
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 15,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 22,
+                  "strength": 1
+                }
+              },
+              "secondary": {
+                "type": "magic",
+                "min": {
+                  "innerPower": 0.75
+                },
+                "max": {
+                  "innerPower": 0.75
+                }
+              },
+              "status": {
+                "type": "blind",
+                "turns": 1,
+                "chance": 50,
+                "requiresHit": true,
+                "power": 0.25
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 18,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 25,
+                  "strength": 1
+                }
+              },
+              "secondary": {
+                "type": "magic",
+                "min": {
+                  "innerPower": 0.8
+                },
+                "max": {
+                  "innerPower": 0.8
+                }
+              },
+              "status": {
+                "type": "blind",
+                "turns": 1,
+                "chance": 55,
+                "requiresHit": true,
+                "power": 0.25
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 21,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 28,
+                  "strength": 1
+                }
+              },
+              "secondary": {
+                "type": "magic",
+                "min": {
+                  "innerPower": 0.8
+                },
+                "max": {
+                  "innerPower": 0.8
+                }
+              },
+              "status": {
+                "type": "blind",
+                "turns": 1,
+                "chance": 60,
+                "requiresHit": true,
+                "power": 0.25
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 24,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 31,
+                  "strength": 1
+                }
+              },
+              "secondary": {
+                "type": "magic",
+                "min": {
+                  "innerPower": 0.85
+                },
+                "max": {
+                  "innerPower": 0.85
+                }
+              },
+              "status": {
+                "type": "blind",
+                "turns": 1,
+                "chance": 65,
+                "requiresHit": true,
+                "power": 0.25
+              }
+            }
+          ]
+        },
+        {
+          "id": "paladin-divine-blessing",
+          "name": "Thần Phúc",
+          "level": 25,
+          "branch": "Thần thuật",
+          "activation": "active",
+          "type": "bonus",
+          "kind": "self",
+          "range": 0,
+          "cost": 5,
+          "cd": 6,
+          "icon": "♜",
+          "prereqs": [
+            [
+              "paladin-leap",
+              1
+            ]
+          ],
+          "buffs": [
+            {
+              "type": "divineBlessing",
+              "turns": 3,
+              "amount": 16
+            }
+          ],
+          "column": 0,
+          "art": {
+            "atlas": "paladin",
+            "index": 9,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "buffs": [
+                {
+                  "type": "divineBlessing",
+                  "turns": 3,
+                  "amount": 16
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "divineBlessing",
+                  "turns": 3,
+                  "amount": 24
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "divineBlessing",
+                  "turns": 3,
+                  "amount": 32
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "divineBlessing",
+                  "turns": 3,
+                  "amount": 40
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "divineBlessing",
+                  "turns": 3,
+                  "amount": 48
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "paladin-amplify",
+          "name": "Chúc Phúc Cường Hoá",
+          "level": 25,
+          "branch": "Chúc phúc",
+          "activation": "passive",
+          "type": "action",
+          "kind": "passive",
+          "range": 1.5,
+          "cost": 0,
+          "cd": 0,
+          "icon": "✦",
+          "prereqs": [
+            [
+              "paladin-resilience",
+              1
+            ]
+          ],
+          "passive": {
+            "healingBonus": 0.15
+          },
+          "column": 1,
+          "art": {
+            "atlas": "paladin",
+            "index": 10,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "passive": {
+                "healingBonus": 0.15
+              }
+            },
+            {
+              "passive": {
+                "healingBonus": 0.175
+              }
+            },
+            {
+              "passive": {
+                "healingBonus": 0.2
+              }
+            },
+            {
+              "passive": {
+                "healingBonus": 0.225
+              }
+            },
+            {
+              "passive": {
+                "healingBonus": 0.25
+              }
+            }
+          ]
+        },
+        {
+          "id": "paladin-radiance",
+          "name": "Chiến Thần Quang Phá",
+          "level": 30,
+          "branch": "Thần thuật",
+          "activation": "active",
+          "type": "action",
+          "kind": "self",
+          "range": 0,
+          "cost": 7,
+          "cd": 5,
+          "icon": "☀",
+          "prereqs": [],
+          "radius": 1.7,
+          "damageType": "magic",
+          "magic": {
+            "min": {
+              "base": 13,
+              "innerPower": 1,
+              "health": 0.04
+            },
+            "max": {
+              "base": 21,
+              "innerPower": 1,
+              "health": 0.04
+            }
+          },
+          "status": {
+            "type": "slow",
+            "turns": 2,
+            "chance": 45,
+            "requiresHit": true,
+            "power": 0.5
+          },
+          "buffs": [
+            {
+              "type": "damageWard",
+              "turns": 2,
+              "amount": 10
+            }
+          ],
+          "column": null,
+          "art": {
+            "atlas": "paladin",
+            "index": 11,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 13,
+                  "innerPower": 1,
+                  "health": 0.04
+                },
+                "max": {
+                  "base": 21,
+                  "innerPower": 1,
+                  "health": 0.04
+                }
+              },
+              "status": {
+                "type": "slow",
+                "turns": 2,
+                "chance": 45,
+                "requiresHit": true,
+                "power": 0.5
+              },
+              "buffs": [
+                {
+                  "type": "damageWard",
+                  "turns": 2,
+                  "amount": 10
+                }
+              ]
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 17,
+                  "innerPower": 1,
+                  "health": 0.045
+                },
+                "max": {
+                  "base": 25,
+                  "innerPower": 1,
+                  "health": 0.045
+                }
+              },
+              "status": {
+                "type": "slow",
+                "turns": 2,
+                "chance": 50,
+                "requiresHit": true,
+                "power": 0.5
+              },
+              "buffs": [
+                {
+                  "type": "damageWard",
+                  "turns": 2,
+                  "amount": 12.5
+                }
+              ]
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 21,
+                  "innerPower": 1,
+                  "health": 0.05
+                },
+                "max": {
+                  "base": 29,
+                  "innerPower": 1,
+                  "health": 0.05
+                }
+              },
+              "status": {
+                "type": "slow",
+                "turns": 2,
+                "chance": 55,
+                "requiresHit": true,
+                "power": 0.5
+              },
+              "buffs": [
+                {
+                  "type": "damageWard",
+                  "turns": 2,
+                  "amount": 15
+                }
+              ]
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 25,
+                  "innerPower": 1,
+                  "health": 0.055
+                },
+                "max": {
+                  "base": 33,
+                  "innerPower": 1,
+                  "health": 0.055
+                }
+              },
+              "status": {
+                "type": "slow",
+                "turns": 2,
+                "chance": 60,
+                "requiresHit": true,
+                "power": 0.5
+              },
+              "buffs": [
+                {
+                  "type": "damageWard",
+                  "turns": 2,
+                  "amount": 17.5
+                }
+              ]
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 29,
+                  "innerPower": 1,
+                  "health": 0.06
+                },
+                "max": {
+                  "base": 37,
+                  "innerPower": 1,
+                  "health": 0.06
+                }
+              },
+              "status": {
+                "type": "slow",
+                "turns": 2,
+                "chance": 65,
+                "requiresHit": true,
+                "power": 0.5
+              },
+              "buffs": [
+                {
+                  "type": "damageWard",
+                  "turns": 2,
+                  "amount": 20
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "paladin-heavenhammer",
+          "name": "Trấn Thiên Chùy",
+          "level": 35,
+          "branch": "Thánh chiến",
+          "activation": "active",
+          "type": "action",
+          "kind": "enemy",
+          "range": 1.5,
+          "cost": 6,
+          "cd": 3,
+          "icon": "♜",
+          "prereqs": [
+            [
+              "paladin-divine-blessing",
+              1
+            ]
+          ],
+          "damageType": "physical",
+          "physical": {
+            "min": {
+              "base": 16,
+              "strength": 1
+            },
+            "max": {
+              "base": 23,
+              "strength": 1
+            }
+          },
+          "secondary": {
+            "type": "magic",
+            "min": {
+              "innerPower": 0.75
+            },
+            "max": {
+              "innerPower": 0.75
+            }
+          },
+          "statusGroup": {
+            "chance": 45,
+            "effects": [
+              {
+                "type": "stun",
+                "turns": 1
+              },
+              {
+                "type": "resistBreak",
+                "turns": 1,
+                "power": 0.25
+              }
+            ]
+          },
+          "column": 0,
+          "art": {
+            "atlas": "paladin",
+            "index": 12,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 16,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 23,
+                  "strength": 1
+                }
+              },
+              "secondary": {
+                "type": "magic",
+                "min": {
+                  "innerPower": 0.75
+                },
+                "max": {
+                  "innerPower": 0.75
+                }
+              },
+              "statusGroup": {
+                "chance": 45,
+                "effects": [
+                  {
+                    "type": "stun",
+                    "turns": 1
+                  },
+                  {
+                    "type": "resistBreak",
+                    "turns": 1,
+                    "power": 0.25
+                  }
+                ]
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 20,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 27,
+                  "strength": 1
+                }
+              },
+              "secondary": {
+                "type": "magic",
+                "min": {
+                  "innerPower": 0.75
+                },
+                "max": {
+                  "innerPower": 0.75
+                }
+              },
+              "statusGroup": {
+                "chance": 47.5,
+                "effects": [
+                  {
+                    "type": "stun",
+                    "turns": 1
+                  },
+                  {
+                    "type": "resistBreak",
+                    "turns": 1,
+                    "power": 0.25
+                  }
+                ]
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 24,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 31,
+                  "strength": 1
+                }
+              },
+              "secondary": {
+                "type": "magic",
+                "min": {
+                  "innerPower": 0.8
+                },
+                "max": {
+                  "innerPower": 0.8
+                }
+              },
+              "statusGroup": {
+                "chance": 50,
+                "effects": [
+                  {
+                    "type": "stun",
+                    "turns": 1
+                  },
+                  {
+                    "type": "resistBreak",
+                    "turns": 1,
+                    "power": 0.25
+                  }
+                ]
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 28,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 35,
+                  "strength": 1
+                }
+              },
+              "secondary": {
+                "type": "magic",
+                "min": {
+                  "innerPower": 0.8
+                },
+                "max": {
+                  "innerPower": 0.8
+                }
+              },
+              "statusGroup": {
+                "chance": 52.5,
+                "effects": [
+                  {
+                    "type": "stun",
+                    "turns": 1
+                  },
+                  {
+                    "type": "resistBreak",
+                    "turns": 1,
+                    "power": 0.25
+                  }
+                ]
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 32,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 39,
+                  "strength": 1
+                }
+              },
+              "secondary": {
+                "type": "magic",
+                "min": {
+                  "innerPower": 0.85
+                },
+                "max": {
+                  "innerPower": 0.85
+                }
+              },
+              "statusGroup": {
+                "chance": 55,
+                "effects": [
+                  {
+                    "type": "stun",
+                    "turns": 1
+                  },
+                  {
+                    "type": "resistBreak",
+                    "turns": 1,
+                    "power": 0.25
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "paladin-protection-seal",
+          "name": "Hộ Pháp Linh Ấn",
+          "level": 35,
+          "branch": "Chúc phúc",
+          "activation": "active",
+          "type": "bonus",
+          "kind": "self",
+          "range": 0,
+          "cost": 6,
+          "cd": 5,
+          "icon": "♜",
+          "prereqs": [
+            [
+              "paladin-amplify",
+              1
+            ]
+          ],
+          "radius": 2,
+          "areaSupport": {
+            "radius": 2,
+            "center": "source",
+            "buff": {
+              "type": "guardianSeal",
+              "turns": 2,
+              "statPercent": {
+                "armor": 0.1,
+                "evasion": 0.1
+              }
+            }
+          },
+          "column": 1,
+          "art": {
+            "atlas": "paladin",
+            "index": 13,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "areaSupport": {
+                "radius": 2,
+                "center": "source",
+                "buff": {
+                  "type": "guardianSeal",
+                  "turns": 2,
+                  "statPercent": {
+                    "armor": 0.1,
+                    "evasion": 0.1
+                  }
+                }
+              }
+            },
+            {
+              "areaSupport": {
+                "radius": 2,
+                "center": "source",
+                "buff": {
+                  "type": "guardianSeal",
+                  "turns": 2,
+                  "statPercent": {
+                    "armor": 0.125,
+                    "evasion": 0.125
+                  }
+                }
+              }
+            },
+            {
+              "areaSupport": {
+                "radius": 2,
+                "center": "source",
+                "buff": {
+                  "type": "guardianSeal",
+                  "turns": 2,
+                  "statPercent": {
+                    "armor": 0.15000000000000002,
+                    "evasion": 0.15000000000000002
+                  }
+                }
+              }
+            },
+            {
+              "areaSupport": {
+                "radius": 2,
+                "center": "source",
+                "buff": {
+                  "type": "guardianSeal",
+                  "turns": 2,
+                  "statPercent": {
+                    "armor": 0.17500000000000002,
+                    "evasion": 0.17500000000000002
+                  }
+                }
+              }
+            },
+            {
+              "areaSupport": {
+                "radius": 2,
+                "center": "source",
+                "buff": {
+                  "type": "guardianSeal",
+                  "turns": 2,
+                  "statPercent": {
+                    "armor": 0.2,
+                    "evasion": 0.2
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "paladin-sanctuary",
+          "name": "Thánh Dụ Hộ Tràng",
+          "level": 40,
+          "branch": "Thánh chiến",
+          "activation": "active",
+          "type": "action",
+          "kind": "self",
+          "range": 0,
+          "cost": 8,
+          "cd": 6,
+          "icon": "♜",
+          "prereqs": [],
+          "radius": 1.8,
+          "damageType": "magic",
+          "magic": {
+            "min": {
+              "base": 20,
+              "innerPower": 1,
+              "health": 0.05
+            },
+            "max": {
+              "base": 29,
+              "innerPower": 1,
+              "health": 0.05
+            }
+          },
+          "status": {
+            "type": "blind",
+            "turns": 1,
+            "chance": 35,
+            "requiresHit": true,
+            "power": 0.25
+          },
+          "areaSupport": {
+            "radius": 1.8,
+            "center": "source",
+            "excludeSelf": true,
+            "healHealth": 0.06,
+            "shield": {
+              "flat": 16,
+              "health": 0.05,
+              "turns": 2
+            }
+          },
+          "column": null,
+          "art": {
+            "atlas": "paladin",
+            "index": 14,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 20,
+                  "innerPower": 1,
+                  "health": 0.05
+                },
+                "max": {
+                  "base": 29,
+                  "innerPower": 1,
+                  "health": 0.05
+                }
+              },
+              "status": {
+                "type": "blind",
+                "turns": 1,
+                "chance": 35,
+                "requiresHit": true,
+                "power": 0.25
+              },
+              "areaSupport": {
+                "radius": 1.8,
+                "center": "source",
+                "excludeSelf": true,
+                "healHealth": 0.06,
+                "shield": {
+                  "flat": 16,
+                  "health": 0.05,
+                  "turns": 2
+                }
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 26,
+                  "innerPower": 1,
+                  "health": 0.055
+                },
+                "max": {
+                  "base": 35,
+                  "innerPower": 1,
+                  "health": 0.055
+                }
+              },
+              "status": {
+                "type": "blind",
+                "turns": 1,
+                "chance": 37.5,
+                "requiresHit": true,
+                "power": 0.25
+              },
+              "areaSupport": {
+                "radius": 1.8,
+                "center": "source",
+                "excludeSelf": true,
+                "healHealth": 0.065,
+                "shield": {
+                  "flat": 22,
+                  "health": 0.055,
+                  "turns": 2
+                }
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 32,
+                  "innerPower": 1,
+                  "health": 0.060000000000000005
+                },
+                "max": {
+                  "base": 41,
+                  "innerPower": 1,
+                  "health": 0.060000000000000005
+                }
+              },
+              "status": {
+                "type": "blind",
+                "turns": 1,
+                "chance": 40,
+                "requiresHit": true,
+                "power": 0.25
+              },
+              "areaSupport": {
+                "radius": 1.8,
+                "center": "source",
+                "excludeSelf": true,
+                "healHealth": 0.06999999999999999,
+                "shield": {
+                  "flat": 28,
+                  "health": 0.060000000000000005,
+                  "turns": 2
+                }
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 38,
+                  "innerPower": 1,
+                  "health": 0.065
+                },
+                "max": {
+                  "base": 47,
+                  "innerPower": 1,
+                  "health": 0.065
+                }
+              },
+              "status": {
+                "type": "blind",
+                "turns": 1,
+                "chance": 42.5,
+                "requiresHit": true,
+                "power": 0.25
+              },
+              "areaSupport": {
+                "radius": 1.8,
+                "center": "source",
+                "excludeSelf": true,
+                "healHealth": 0.075,
+                "shield": {
+                  "flat": 34,
+                  "health": 0.065,
+                  "turns": 2
+                }
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 44,
+                  "innerPower": 1,
+                  "health": 0.07
+                },
+                "max": {
+                  "base": 53,
+                  "innerPower": 1,
+                  "health": 0.07
+                }
+              },
+              "status": {
+                "type": "blind",
+                "turns": 1,
+                "chance": 45,
+                "requiresHit": true,
+                "power": 0.25
+              },
+              "areaSupport": {
+                "radius": 1.8,
+                "center": "source",
+                "excludeSelf": true,
+                "healHealth": 0.08,
+                "shield": {
+                  "flat": 40,
+                  "health": 0.07,
+                  "turns": 2
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "paladin-edict",
+          "name": "Thiên Quang Định Ấn",
+          "level": 45,
+          "branch": "Thánh chiến",
+          "activation": "active",
+          "type": "action",
+          "kind": "enemy",
+          "range": 1.5,
+          "cost": 7,
+          "cd": 4,
+          "icon": "♜",
+          "prereqs": [
+            [
+              "paladin-heavenhammer",
+              1
+            ]
+          ],
+          "damageType": "physical",
+          "physical": {
+            "min": {
+              "base": 29,
+              "strength": 1
+            },
+            "max": {
+              "base": 37,
+              "strength": 1
+            }
+          },
+          "secondary": {
+            "type": "magic",
+            "min": {
+              "innerPower": 0.75
+            },
+            "max": {
+              "innerPower": 0.75
+            }
+          },
+          "status": {
+            "type": "holyEdict",
+            "turns": 2,
+            "chance": 100,
+            "requiresHit": true,
+            "power": 0.1
+          },
+          "column": 0,
+          "art": {
+            "atlas": "paladin",
+            "index": 15,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 29,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 37,
+                  "strength": 1
+                }
+              },
+              "secondary": {
+                "type": "magic",
+                "min": {
+                  "innerPower": 0.75
+                },
+                "max": {
+                  "innerPower": 0.75
+                }
+              },
+              "status": {
+                "type": "holyEdict",
+                "turns": 2,
+                "chance": 100,
+                "requiresHit": true,
+                "power": 0.1
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 34,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 42,
+                  "strength": 1
+                }
+              },
+              "secondary": {
+                "type": "magic",
+                "min": {
+                  "innerPower": 0.75
+                },
+                "max": {
+                  "innerPower": 0.75
+                }
+              },
+              "status": {
+                "type": "holyEdict",
+                "turns": 2,
+                "chance": 100,
+                "requiresHit": true,
+                "power": 0.125
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 39,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 47,
+                  "strength": 1
+                }
+              },
+              "secondary": {
+                "type": "magic",
+                "min": {
+                  "innerPower": 0.75
+                },
+                "max": {
+                  "innerPower": 0.75
+                }
+              },
+              "status": {
+                "type": "holyEdict",
+                "turns": 2,
+                "chance": 100,
+                "requiresHit": true,
+                "power": 0.15000000000000002
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 44,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 52,
+                  "strength": 1
+                }
+              },
+              "secondary": {
+                "type": "magic",
+                "min": {
+                  "innerPower": 0.75
+                },
+                "max": {
+                  "innerPower": 0.75
+                }
+              },
+              "status": {
+                "type": "holyEdict",
+                "turns": 2,
+                "chance": 100,
+                "requiresHit": true,
+                "power": 0.17500000000000002
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 49,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 57,
+                  "strength": 1
+                }
+              },
+              "secondary": {
+                "type": "magic",
+                "min": {
+                  "innerPower": 0.75
+                },
+                "max": {
+                  "innerPower": 0.75
+                }
+              },
+              "status": {
+                "type": "holyEdict",
+                "turns": 2,
+                "chance": 100,
+                "requiresHit": true,
+                "power": 0.2
+              }
+            }
+          ]
+        },
+        {
+          "id": "paladin-purelight",
+          "name": "Tịnh Quang Tâm Pháp",
+          "level": 45,
+          "branch": "Chúc phúc",
+          "activation": "active",
+          "type": "bonus",
+          "kind": "buff",
+          "range": 2,
+          "cost": 9,
+          "cd": 6,
+          "icon": "♜",
+          "prereqs": [
+            [
+              "paladin-protection-seal",
+              1
+            ]
+          ],
+          "canSelf": true,
+          "randomCleanse": true,
+          "buffs": [
+            {
+              "type": "pureLight",
+              "turns": 2,
+              "statFlat": {
+                "damageReduction": 5
+              }
+            }
+          ],
+          "column": 1,
+          "art": {
+            "atlas": "paladin",
+            "index": 16,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "randomCleanse": true,
+              "buffs": [
+                {
+                  "type": "pureLight",
+                  "turns": 2,
+                  "statFlat": {
+                    "damageReduction": 5
+                  }
+                }
+              ]
+            },
+            {
+              "randomCleanse": true,
+              "buffs": [
+                {
+                  "type": "pureLight",
+                  "turns": 2,
+                  "statFlat": {
+                    "damageReduction": 7.5
+                  }
+                }
+              ]
+            },
+            {
+              "randomCleanse": true,
+              "buffs": [
+                {
+                  "type": "pureLight",
+                  "turns": 2,
+                  "statFlat": {
+                    "damageReduction": 10
+                  }
+                }
+              ]
+            },
+            {
+              "randomCleanse": true,
+              "buffs": [
+                {
+                  "type": "pureLight",
+                  "turns": 2,
+                  "statFlat": {
+                    "damageReduction": 12.5
+                  }
+                }
+              ]
+            },
+            {
+              "randomCleanse": true,
+              "buffs": [
+                {
+                  "type": "pureLight",
+                  "turns": 2,
+                  "statFlat": {
+                    "damageReduction": 15
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "paladin-sunlight",
+          "name": "Thiên Ân Phổ Chiếu",
+          "level": 50,
+          "branch": "Thánh chiến",
+          "activation": "active",
+          "type": "action",
+          "kind": "enemy",
+          "range": 1.5,
+          "cost": 9,
+          "cd": 5,
+          "icon": "♜",
+          "prereqs": [],
+          "radius": 2,
+          "damageType": "magic",
+          "magic": {
+            "min": {
+              "base": 32,
+              "innerPower": 1,
+              "health": 0.055
+            },
+            "max": {
+              "base": 41,
+              "innerPower": 1,
+              "health": 0.055
+            }
+          },
+          "extendDebuffChance": 40,
+          "areaSupport": {
+            "radius": 2,
+            "center": "source",
+            "requiresHit": true,
+            "buff": {
+              "type": "sunlightWard",
+              "turns": 2,
+              "statPercent": {
+                "armor": 0.075,
+                "magicResist": 0.075,
+                "evasion": 0.075
+              }
+            }
+          },
+          "column": null,
+          "art": {
+            "atlas": "paladin",
+            "index": 17,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 32,
+                  "innerPower": 1,
+                  "health": 0.055
+                },
+                "max": {
+                  "base": 41,
+                  "innerPower": 1,
+                  "health": 0.055
+                }
+              },
+              "extendDebuffChance": 40,
+              "areaSupport": {
+                "radius": 2,
+                "center": "source",
+                "requiresHit": true,
+                "buff": {
+                  "type": "sunlightWard",
+                  "turns": 2,
+                  "statPercent": {
+                    "armor": 0.075,
+                    "magicResist": 0.075,
+                    "evasion": 0.075
+                  }
+                }
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 38,
+                  "innerPower": 1,
+                  "health": 0.06
+                },
+                "max": {
+                  "base": 47,
+                  "innerPower": 1,
+                  "health": 0.06
+                }
+              },
+              "extendDebuffChance": 42.5,
+              "areaSupport": {
+                "radius": 2,
+                "center": "source",
+                "requiresHit": true,
+                "buff": {
+                  "type": "sunlightWard",
+                  "turns": 2,
+                  "statPercent": {
+                    "armor": 0.08,
+                    "magicResist": 0.08,
+                    "evasion": 0.08
+                  }
+                }
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 44,
+                  "innerPower": 1,
+                  "health": 0.065
+                },
+                "max": {
+                  "base": 53,
+                  "innerPower": 1,
+                  "health": 0.065
+                }
+              },
+              "extendDebuffChance": 45,
+              "areaSupport": {
+                "radius": 2,
+                "center": "source",
+                "requiresHit": true,
+                "buff": {
+                  "type": "sunlightWard",
+                  "turns": 2,
+                  "statPercent": {
+                    "armor": 0.08499999999999999,
+                    "magicResist": 0.08499999999999999,
+                    "evasion": 0.08499999999999999
+                  }
+                }
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 50,
+                  "innerPower": 1,
+                  "health": 0.07
+                },
+                "max": {
+                  "base": 59,
+                  "innerPower": 1,
+                  "health": 0.07
+                }
+              },
+              "extendDebuffChance": 47.5,
+              "areaSupport": {
+                "radius": 2,
+                "center": "source",
+                "requiresHit": true,
+                "buff": {
+                  "type": "sunlightWard",
+                  "turns": 2,
+                  "statPercent": {
+                    "armor": 0.09,
+                    "magicResist": 0.09,
+                    "evasion": 0.09
+                  }
+                }
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 56,
+                  "innerPower": 1,
+                  "health": 0.075
+                },
+                "max": {
+                  "base": 65,
+                  "innerPower": 1,
+                  "health": 0.075
+                }
+              },
+              "extendDebuffChance": 50,
+              "areaSupport": {
+                "radius": 2,
+                "center": "source",
+                "requiresHit": true,
+                "buff": {
+                  "type": "sunlightWard",
+                  "turns": 2,
+                  "statPercent": {
+                    "armor": 0.095,
+                    "magicResist": 0.095,
+                    "evasion": 0.095
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "paladin-divine-sentence",
+          "name": "Thần Uy Phán Quyết",
+          "level": 55,
+          "branch": "Thánh chiến",
+          "activation": "active",
+          "type": "action",
+          "kind": "enemy",
+          "range": 1.5,
+          "cost": 8,
+          "cd": 4,
+          "icon": "♜",
+          "prereqs": [
+            [
+              "paladin-edict",
+              1
+            ]
+          ],
+          "damageType": "physical",
+          "physical": {
+            "min": {
+              "base": 40,
+              "strength": 1
+            },
+            "max": {
+              "base": 50,
+              "strength": 1
+            }
+          },
+          "secondary": {
+            "type": "magic",
+            "min": {
+              "innerPower": 0.8
+            },
+            "max": {
+              "innerPower": 0.8
+            }
+          },
+          "status": {
+            "type": "silence",
+            "turns": 2,
+            "chance": 40,
+            "requiresHit": true
+          },
+          "column": 0,
+          "art": {
+            "atlas": "paladin",
+            "index": 18,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 40,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 50,
+                  "strength": 1
+                }
+              },
+              "secondary": {
+                "type": "magic",
+                "min": {
+                  "innerPower": 0.8
+                },
+                "max": {
+                  "innerPower": 0.8
+                }
+              },
+              "status": {
+                "type": "silence",
+                "turns": 2,
+                "chance": 40,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 45,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 55,
+                  "strength": 1
+                }
+              },
+              "secondary": {
+                "type": "magic",
+                "min": {
+                  "innerPower": 0.8
+                },
+                "max": {
+                  "innerPower": 0.8
+                }
+              },
+              "status": {
+                "type": "silence",
+                "turns": 2,
+                "chance": 42.5,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 50,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 60,
+                  "strength": 1
+                }
+              },
+              "secondary": {
+                "type": "magic",
+                "min": {
+                  "innerPower": 0.85
+                },
+                "max": {
+                  "innerPower": 0.85
+                }
+              },
+              "status": {
+                "type": "silence",
+                "turns": 2,
+                "chance": 45,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 55,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 65,
+                  "strength": 1
+                }
+              },
+              "secondary": {
+                "type": "magic",
+                "min": {
+                  "innerPower": 0.85
+                },
+                "max": {
+                  "innerPower": 0.85
+                }
+              },
+              "status": {
+                "type": "silence",
+                "turns": 2,
+                "chance": 47.5,
+                "requiresHit": true
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 60,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 70,
+                  "strength": 1
+                }
+              },
+              "secondary": {
+                "type": "magic",
+                "min": {
+                  "innerPower": 0.9
+                },
+                "max": {
+                  "innerPower": 0.9
+                }
+              },
+              "status": {
+                "type": "silence",
+                "turns": 2,
+                "chance": 50,
+                "requiresHit": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "paladin-celestial-dome",
+          "name": "Cửu Thiên Hộ Giá",
+          "level": 55,
+          "branch": "Chúc phúc",
+          "activation": "active",
+          "type": "bonus",
+          "kind": "area",
+          "range": 4,
+          "cost": 10,
+          "cd": 8,
+          "icon": "♜",
+          "prereqs": [
+            [
+              "paladin-purelight",
+              1
+            ]
+          ],
+          "radius": 1.7,
+          "protectiveField": {
+            "turns": 2,
+            "radius": 1.7,
+            "reduction": 0.5
+          },
+          "column": 1,
+          "art": {
+            "atlas": "paladin",
+            "index": 19,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "protectiveField": {
+                "turns": 2,
+                "radius": 1.7,
+                "reduction": 0.5
+              }
+            },
+            {
+              "protectiveField": {
+                "turns": 2,
+                "radius": 1.7,
+                "reduction": 0.55
+              }
+            },
+            {
+              "protectiveField": {
+                "turns": 2,
+                "radius": 1.7,
+                "reduction": 0.6
+              }
+            },
+            {
+              "protectiveField": {
+                "turns": 2,
+                "radius": 1.7,
+                "reduction": 0.65
+              }
+            },
+            {
+              "protectiveField": {
+                "turns": 2,
+                "radius": 1.7,
+                "reduction": 0.7
+              }
+            }
+          ]
+        },
+        {
+          "id": "paladin-dragonquake",
+          "name": "Địa Chấn Long Uy",
+          "level": 60,
+          "branch": "Thánh chiến",
+          "activation": "active",
+          "type": "action",
+          "kind": "self",
+          "range": 0,
+          "cost": 12,
+          "cd": 8,
+          "icon": "♜",
+          "prereqs": [],
+          "radius": 1.5,
+          "damageType": "magic",
+          "magic": {
+            "min": {
+              "base": 40,
+              "innerPower": 1,
+              "health": 0.055
+            },
+            "max": {
+              "base": 50,
+              "innerPower": 1,
+              "health": 0.055
+            }
+          },
+          "status": {
+            "type": "offBalance",
+            "turns": 1,
+            "chance": 35,
+            "requiresHit": true,
+            "power": 0.25
+          },
+          "aftershock": {
+            "turns": 2,
+            "radius": 1.5,
+            "min": 15,
+            "max": 22,
+            "innerPower": 0.65,
+            "targetHealth": 0.04,
+            "chance": 35
+          },
+          "column": null,
+          "art": {
+            "atlas": "paladin",
+            "index": 20,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 40,
+                  "innerPower": 1,
+                  "health": 0.055
+                },
+                "max": {
+                  "base": 50,
+                  "innerPower": 1,
+                  "health": 0.055
+                }
+              },
+              "status": {
+                "type": "offBalance",
+                "turns": 1,
+                "chance": 35,
+                "requiresHit": true,
+                "power": 0.25
+              },
+              "aftershock": {
+                "turns": 2,
+                "radius": 1.5,
+                "min": 15,
+                "max": 22,
+                "innerPower": 0.65,
+                "targetHealth": 0.04,
+                "chance": 35
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 45,
+                  "innerPower": 1,
+                  "health": 0.06
+                },
+                "max": {
+                  "base": 55,
+                  "innerPower": 1,
+                  "health": 0.06
+                }
+              },
+              "status": {
+                "type": "offBalance",
+                "turns": 1,
+                "chance": 37.5,
+                "requiresHit": true,
+                "power": 0.25
+              },
+              "aftershock": {
+                "turns": 2,
+                "radius": 1.5,
+                "min": 19,
+                "max": 26,
+                "innerPower": 0.65,
+                "targetHealth": 0.045,
+                "chance": 37.5
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 50,
+                  "innerPower": 1,
+                  "health": 0.065
+                },
+                "max": {
+                  "base": 60,
+                  "innerPower": 1,
+                  "health": 0.065
+                }
+              },
+              "status": {
+                "type": "offBalance",
+                "turns": 1,
+                "chance": 40,
+                "requiresHit": true,
+                "power": 0.25
+              },
+              "aftershock": {
+                "turns": 2,
+                "radius": 1.5,
+                "min": 23,
+                "max": 30,
+                "innerPower": 0.65,
+                "targetHealth": 0.05,
+                "chance": 40
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 55,
+                  "innerPower": 1,
+                  "health": 0.07
+                },
+                "max": {
+                  "base": 65,
+                  "innerPower": 1,
+                  "health": 0.07
+                }
+              },
+              "status": {
+                "type": "offBalance",
+                "turns": 1,
+                "chance": 42.5,
+                "requiresHit": true,
+                "power": 0.25
+              },
+              "aftershock": {
+                "turns": 2,
+                "radius": 1.5,
+                "min": 27,
+                "max": 34,
+                "innerPower": 0.65,
+                "targetHealth": 0.055,
+                "chance": 42.5
+              }
+            },
+            {
+              "damageType": "magic",
+              "magic": {
+                "min": {
+                  "base": 60,
+                  "innerPower": 1,
+                  "health": 0.075
+                },
+                "max": {
+                  "base": 70,
+                  "innerPower": 1,
+                  "health": 0.075
+                }
+              },
+              "status": {
+                "type": "offBalance",
+                "turns": 1,
+                "chance": 45,
+                "requiresHit": true,
+                "power": 0.25
+              },
+              "aftershock": {
+                "turns": 2,
+                "radius": 1.5,
+                "min": 31,
+                "max": 38,
+                "innerPower": 0.65,
+                "targetHealth": 0.06,
+                "chance": 45
+              }
+            }
+          ]
+        }
+      ],
+      "vfx": {
+        "paladin-smite": {
+          "style": "hammer",
+          "color": "#f4cd77"
+        },
+        "paladin-shield": {
+          "style": "shield",
+          "color": "#f4cd77"
+        },
+        "paladin-bash": {
+          "style": "bash",
+          "color": "#f4cd77"
+        },
+        "paladin-blessing": {
+          "style": "passive",
+          "color": "#f4cd77"
+        },
+        "paladin-judgment": {
+          "style": "holybeam",
+          "color": "#f4cd77"
+        },
+        "paladin-leap": {
+          "style": "radiance",
+          "color": "#f4cd77"
+        },
+        "paladin-resilience": {
+          "style": "passive",
+          "color": "#f4cd77"
+        },
+        "paladin-verdict": {
+          "style": "verdict",
+          "color": "#f4cd77"
+        },
+        "paladin-divine-blessing": {
+          "style": "blessing",
+          "color": "#f4cd77"
+        },
+        "paladin-amplify": {
+          "style": "passive",
+          "color": "#f4cd77"
+        },
+        "paladin-radiance": {
+          "style": "radiance",
+          "color": "#f4cd77"
+        },
+        "paladin-heavenhammer": {
+          "style": "hammer",
+          "color": "#f4cd77"
+        },
+        "paladin-protection-seal": {
+          "style": "shield",
+          "color": "#f4cd77"
+        },
+        "paladin-sanctuary": {
+          "style": "radiance",
+          "color": "#f4cd77"
+        },
+        "paladin-edict": {
+          "style": "verdict",
+          "color": "#f4cd77"
+        },
+        "paladin-purelight": {
+          "style": "heal",
+          "color": "#f4cd77"
+        },
+        "paladin-sunlight": {
+          "style": "radiance",
+          "color": "#f4cd77"
+        },
+        "paladin-divine-sentence": {
+          "style": "hammer",
+          "color": "#f4cd77"
+        },
+        "paladin-celestial-dome": {
+          "style": "shield",
+          "color": "#f4cd77"
+        },
+        "paladin-dragonquake": {
+          "style": "quake",
+          "color": "#f4cd77"
+        },
+        "paladin-aftershock-hit": {
+          "style": "quake",
+          "color": "#f4cd77"
+        }
+      }
+    },
+    "Rogue": {
+      "basic": {
+        "name": "Đâm Dao",
+        "damageType": "physical",
+        "physical": {
+          "min": {
+            "strength": 0.85
+          },
+          "max": {
+            "strength": 1.1
+          }
+        },
+        "art": {
+          "atlas": "rogue",
+          "index": 0,
+          "rows": 6
+        }
+      },
+      "skills": [
+        {
+          "id": "rogue-dagger",
+          "name": "Phi Đao",
+          "level": 1,
+          "branch": "Ám khí",
+          "activation": "active",
+          "type": "action",
+          "kind": "enemy",
+          "range": 2.5,
+          "cost": 2,
+          "cd": 1,
+          "icon": "➶",
+          "prereqs": [],
+          "damageType": "physical",
+          "physical": {
+            "min": {
+              "base": 5,
+              "strength": 1
+            },
+            "max": {
+              "base": 10,
+              "strength": 1
+            }
+          },
+          "column": 0,
+          "art": {
+            "atlas": "rogue",
+            "index": 1,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 5,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 10,
+                  "strength": 1
+                }
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 8,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 13,
+                  "strength": 1
+                }
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 11,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 16,
+                  "strength": 1
+                }
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 14,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 19,
+                  "strength": 1
+                }
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 17,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 22,
+                  "strength": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "rogue-evasion",
+          "name": "Thoắt Ẩn Thoắt Hiện",
+          "level": 1,
+          "branch": "Ảnh thuật",
+          "activation": "active",
+          "type": "bonus",
+          "kind": "self",
+          "range": 0,
+          "cost": 3,
+          "cd": 4,
+          "icon": "◈",
+          "prereqs": [],
+          "buffs": [
+            {
+              "type": "evasionBuff",
+              "turns": 2,
+              "amount": 6
+            }
+          ],
+          "column": 1,
+          "art": {
+            "atlas": "rogue",
+            "index": 2,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "buffs": [
+                {
+                  "type": "evasionBuff",
+                  "turns": 2,
+                  "amount": 6
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "evasionBuff",
+                  "turns": 2,
+                  "amount": 9
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "evasionBuff",
+                  "turns": 2,
+                  "amount": 12
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "evasionBuff",
+                  "turns": 2,
+                  "amount": 15
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "evasionBuff",
+                  "turns": 2,
+                  "amount": 18
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rogue-finisher",
+          "name": "Phi Tiêu Đoạt Mệnh",
+          "level": 5,
+          "branch": "Ám khí",
+          "activation": "active",
+          "type": "action",
+          "kind": "enemy",
+          "range": 3,
+          "cost": 4,
+          "cd": 4,
+          "icon": "➶",
+          "prereqs": [
+            [
+              "rogue-dagger",
+              1
+            ]
+          ],
+          "damageType": "physical",
+          "physical": {
+            "min": {
+              "base": 10,
+              "strength": 1
+            },
+            "max": {
+              "base": 16,
+              "strength": 1
+            }
+          },
+          "executeThreshold": 0.15,
+          "column": 0,
+          "art": {
+            "atlas": "rogue",
+            "index": 3,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 10,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 16,
+                  "strength": 1
+                }
+              },
+              "executeThreshold": 0.15
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 13,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 19,
+                  "strength": 1
+                }
+              },
+              "executeThreshold": 0.15
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 16,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 22,
+                  "strength": 1
+                }
+              },
+              "executeThreshold": 0.15
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 19,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 25,
+                  "strength": 1
+                }
+              },
+              "executeThreshold": 0.15
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 22,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 28,
+                  "strength": 1
+                }
+              },
+              "executeThreshold": 0.15
+            }
+          ]
+        },
+        {
+          "id": "rogue-keen",
+          "name": "Lưỡi Dao Sắc Bén",
+          "level": 5,
+          "branch": "Ám khí",
+          "activation": "passive",
+          "type": "action",
+          "kind": "passive",
+          "range": 1.5,
+          "cost": 0,
+          "cd": 0,
+          "icon": "✦",
+          "prereqs": [
+            [
+              "rogue-evasion",
+              1
+            ]
+          ],
+          "bonus": {
+            "critChance": 2
+          },
+          "column": 1,
+          "art": {
+            "atlas": "rogue",
+            "index": 4,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "bonus": {
+                "critChance": 2
+              }
+            },
+            {
+              "bonus": {
+                "critChance": 4
+              }
+            },
+            {
+              "bonus": {
+                "critChance": 6
+              }
+            },
+            {
+              "bonus": {
+                "critChance": 8
+              }
+            },
+            {
+              "bonus": {
+                "critChance": 10
+              }
+            }
+          ]
+        },
+        {
+          "id": "rogue-step",
+          "name": "Bước Chân Đạo Tặc",
+          "level": 10,
+          "branch": "Ảnh thuật",
+          "activation": "active",
+          "type": "bonus",
+          "kind": "self",
+          "range": 0,
+          "cost": 5,
+          "cd": 4,
+          "icon": "↗",
+          "prereqs": [],
+          "buffs": [
+            {
+              "type": "nextMove",
+              "turns": 1,
+              "amount": 3
+            },
+            {
+              "type": "nextPierce",
+              "turns": 1,
+              "power": 0.1
+            }
+          ],
+          "column": null,
+          "art": {
+            "atlas": "rogue",
+            "index": 5,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "buffs": [
+                {
+                  "type": "nextMove",
+                  "turns": 1,
+                  "amount": 3
+                },
+                {
+                  "type": "nextPierce",
+                  "turns": 1,
+                  "power": 0.1
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "nextMove",
+                  "turns": 1,
+                  "amount": 3
+                },
+                {
+                  "type": "nextPierce",
+                  "turns": 1,
+                  "power": 0.125
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "nextMove",
+                  "turns": 1,
+                  "amount": 3
+                },
+                {
+                  "type": "nextPierce",
+                  "turns": 1,
+                  "power": 0.15000000000000002
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "nextMove",
+                  "turns": 1,
+                  "amount": 3
+                },
+                {
+                  "type": "nextPierce",
+                  "turns": 1,
+                  "power": 0.17500000000000002
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "nextMove",
+                  "turns": 1,
+                  "amount": 3
+                },
+                {
+                  "type": "nextPierce",
+                  "turns": 1,
+                  "power": 0.2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rogue-backstab",
+          "name": "Đâm Lén",
+          "level": 15,
+          "branch": "Ám sát",
+          "activation": "active",
+          "type": "action",
+          "kind": "enemy",
+          "range": 1.5,
+          "cost": 4,
+          "cd": 4,
+          "icon": "◈",
+          "prereqs": [
+            [
+              "rogue-finisher",
+              1
+            ]
+          ],
+          "damageType": "physical",
+          "physical": {
+            "min": {
+              "base": 14,
+              "strength": 1
+            },
+            "max": {
+              "base": 21,
+              "strength": 1
+            }
+          },
+          "targetHealthDamage": 0.05,
+          "column": 0,
+          "art": {
+            "atlas": "rogue",
+            "index": 6,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 14,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 21,
+                  "strength": 1
+                }
+              },
+              "targetHealthDamage": 0.05
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 17,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 24,
+                  "strength": 1
+                }
+              },
+              "targetHealthDamage": 0.055
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 20,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 27,
+                  "strength": 1
+                }
+              },
+              "targetHealthDamage": 0.060000000000000005
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 23,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 30,
+                  "strength": 1
+                }
+              },
+              "targetHealthDamage": 0.065
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 26,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 33,
+                  "strength": 1
+                }
+              },
+              "targetHealthDamage": 0.07
+            }
+          ]
+        },
+        {
+          "id": "rogue-enchant",
+          "name": "Dao Cường Hoá",
+          "level": 15,
+          "branch": "Ảnh thuật",
+          "activation": "active",
+          "type": "bonus",
+          "kind": "self",
+          "range": 0,
+          "cost": 5,
+          "cd": 6,
+          "icon": "◈",
+          "prereqs": [
+            [
+              "rogue-keen",
+              1
+            ]
+          ],
+          "buffs": [
+            {
+              "type": "enchant",
+              "turns": 2,
+              "critBonus": 10,
+              "procChance": 45,
+              "debuffTurns": 2
+            }
+          ],
+          "column": 1,
+          "art": {
+            "atlas": "rogue",
+            "index": 7,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "buffs": [
+                {
+                  "type": "enchant",
+                  "turns": 2,
+                  "critBonus": 10,
+                  "procChance": 45,
+                  "debuffTurns": 2
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "enchant",
+                  "turns": 2,
+                  "critBonus": 15,
+                  "procChance": 45,
+                  "debuffTurns": 2
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "enchant",
+                  "turns": 2,
+                  "critBonus": 20,
+                  "procChance": 45,
+                  "debuffTurns": 2
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "enchant",
+                  "turns": 2,
+                  "critBonus": 25,
+                  "procChance": 45,
+                  "debuffTurns": 2
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "enchant",
+                  "turns": 2,
+                  "critBonus": 30,
+                  "procChance": 45,
+                  "debuffTurns": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rogue-assassinate",
+          "name": "Ám Sát",
+          "level": 20,
+          "branch": "Ám sát",
+          "activation": "active",
+          "type": "action",
+          "kind": "enemy",
+          "range": 4.5,
+          "cost": 6,
+          "cd": 6,
+          "icon": "✦",
+          "prereqs": [],
+          "teleportToTarget": true,
+          "overWalls": true,
+          "damageType": "physical",
+          "physical": {
+            "min": {
+              "base": 18,
+              "strength": 1
+            },
+            "max": {
+              "base": 26,
+              "strength": 1
+            }
+          },
+          "bonusBelow": {
+            "threshold": 0.35,
+            "power": 0.25
+          },
+          "column": null,
+          "art": {
+            "atlas": "rogue",
+            "index": 8,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 18,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 26,
+                  "strength": 1
+                }
+              },
+              "bonusBelow": {
+                "threshold": 0.35,
+                "power": 0.25
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 21,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 29,
+                  "strength": 1
+                }
+              },
+              "bonusBelow": {
+                "threshold": 0.35,
+                "power": 0.25
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 24,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 32,
+                  "strength": 1
+                }
+              },
+              "bonusBelow": {
+                "threshold": 0.35,
+                "power": 0.25
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 27,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 35,
+                  "strength": 1
+                }
+              },
+              "bonusBelow": {
+                "threshold": 0.35,
+                "power": 0.25
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 30,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 38,
+                  "strength": 1
+                }
+              },
+              "bonusBelow": {
+                "threshold": 0.35,
+                "power": 0.25
+              }
+            }
+          ]
+        },
+        {
+          "id": "rogue-trial",
+          "name": "Đòn Thử Thách",
+          "level": 25,
+          "branch": "Ám sát",
+          "activation": "passive",
+          "type": "action",
+          "kind": "passive",
+          "range": 1.5,
+          "cost": 0,
+          "cd": 0,
+          "icon": "✦",
+          "prereqs": [
+            [
+              "rogue-backstab",
+              1
+            ]
+          ],
+          "passive": {
+            "trueOnHit": 0.03,
+            "trueOnHitSingle": true
+          },
+          "column": 0,
+          "art": {
+            "atlas": "rogue",
+            "index": 9,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "passive": {
+                "trueOnHit": 0.03,
+                "trueOnHitSingle": true
+              }
+            },
+            {
+              "passive": {
+                "trueOnHit": 0.045,
+                "trueOnHitSingle": true
+              }
+            },
+            {
+              "passive": {
+                "trueOnHit": 0.06,
+                "trueOnHitSingle": true
+              }
+            },
+            {
+              "passive": {
+                "trueOnHit": 0.075,
+                "trueOnHitSingle": true
+              }
+            },
+            {
+              "passive": {
+                "trueOnHit": 0.09,
+                "trueOnHitSingle": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "rogue-mirage",
+          "name": "Biến Ảnh",
+          "level": 25,
+          "branch": "Ảnh thuật",
+          "activation": "active",
+          "type": "bonus",
+          "kind": "self",
+          "range": 0,
+          "cost": 6,
+          "cd": 6,
+          "icon": "◈",
+          "prereqs": [
+            [
+              "rogue-enchant",
+              1
+            ]
+          ],
+          "buffs": [
+            {
+              "type": "mirage",
+              "turns": 2,
+              "amount": 4,
+              "stacks": 0,
+              "maxStacks": 4
+            }
+          ],
+          "column": 1,
+          "art": {
+            "atlas": "rogue",
+            "index": 10,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "buffs": [
+                {
+                  "type": "mirage",
+                  "turns": 2,
+                  "amount": 4,
+                  "stacks": 0,
+                  "maxStacks": 4
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "mirage",
+                  "turns": 2,
+                  "amount": 5,
+                  "stacks": 0,
+                  "maxStacks": 4
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "mirage",
+                  "turns": 2,
+                  "amount": 6,
+                  "stacks": 0,
+                  "maxStacks": 4
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "mirage",
+                  "turns": 2,
+                  "amount": 7,
+                  "stacks": 0,
+                  "maxStacks": 4
+                }
+              ]
+            },
+            {
+              "buffs": [
+                {
+                  "type": "mirage",
+                  "turns": 2,
+                  "amount": 8,
+                  "stacks": 0,
+                  "maxStacks": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rogue-storm",
+          "name": "Phi Đao Tử Thần",
+          "level": 30,
+          "branch": "Ám khí",
+          "activation": "active",
+          "type": "action",
+          "kind": "self",
+          "range": 0,
+          "cost": 7,
+          "cd": 5,
+          "icon": "✣",
+          "prereqs": [],
+          "radius": 1.7,
+          "damageType": "physical",
+          "physical": {
+            "min": {
+              "base": 16,
+              "strength": 1
+            },
+            "max": {
+              "base": 24,
+              "strength": 1
+            }
+          },
+          "shieldPerHit": 0.02,
+          "shieldHitCap": 3,
+          "column": null,
+          "art": {
+            "atlas": "rogue",
+            "index": 11,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 16,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 24,
+                  "strength": 1
+                }
+              },
+              "shieldPerHit": 0.02,
+              "shieldHitCap": 3
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 19,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 27,
+                  "strength": 1
+                }
+              },
+              "shieldPerHit": 0.025,
+              "shieldHitCap": 3
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 22,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 30,
+                  "strength": 1
+                }
+              },
+              "shieldPerHit": 0.03,
+              "shieldHitCap": 3
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 25,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 33,
+                  "strength": 1
+                }
+              },
+              "shieldPerHit": 0.035,
+              "shieldHitCap": 3
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 28,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 36,
+                  "strength": 1
+                }
+              },
+              "shieldPerHit": 0.04,
+              "shieldHitCap": 3
+            }
+          ]
+        },
+        {
+          "id": "rogue-opportunist",
+          "name": "Trọng Thích Tiêu Dao",
+          "level": 35,
+          "branch": "Ám khí",
+          "activation": "active",
+          "type": "action",
+          "kind": "enemy",
+          "range": 1.5,
+          "cost": 6,
+          "cd": 5,
+          "icon": "◈",
+          "prereqs": [
+            [
+              "rogue-trial",
+              1
+            ]
+          ],
+          "damageType": "physical",
+          "physical": {
+            "min": {
+              "base": 21,
+              "strength": 1
+            },
+            "max": {
+              "base": 29,
+              "strength": 1
+            }
+          },
+          "debuffDamage": {
+            "per": 0.1,
+            "max": 0.3
+          },
+          "column": 0,
+          "art": {
+            "atlas": "rogue",
+            "index": 12,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 21,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 29,
+                  "strength": 1
+                }
+              },
+              "debuffDamage": {
+                "per": 0.1,
+                "max": 0.3
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 26,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 35,
+                  "strength": 1
+                }
+              },
+              "debuffDamage": {
+                "per": 0.1,
+                "max": 0.3
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 31,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 39,
+                  "strength": 1
+                }
+              },
+              "debuffDamage": {
+                "per": 0.1,
+                "max": 0.3
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 36,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 45,
+                  "strength": 1
+                }
+              },
+              "debuffDamage": {
+                "per": 0.1,
+                "max": 0.3
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 41,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 49,
+                  "strength": 1
+                }
+              },
+              "debuffDamage": {
+                "per": 0.1,
+                "max": 0.3
+              }
+            }
+          ]
+        },
+        {
+          "id": "rogue-smoke",
+          "name": "Tung Hỏa Mù",
+          "level": 35,
+          "branch": "Ảnh thuật",
+          "activation": "active",
+          "type": "bonus",
+          "kind": "area",
+          "range": 3,
+          "cost": 6,
+          "cd": 6,
+          "icon": "◈",
+          "prereqs": [
+            [
+              "rogue-mirage",
+              1
+            ]
+          ],
+          "radius": 1.8,
+          "damageType": "physical",
+          "physical": {
+            "min": {
+              "strength": 0.65
+            },
+            "max": {
+              "strength": 0.65
+            }
+          },
+          "status": {
+            "type": "shortSight",
+            "turns": 2,
+            "chance": 100,
+            "requiresHit": true,
+            "power": 0.5
+          },
+          "column": 1,
+          "art": {
+            "atlas": "rogue",
+            "index": 13,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "strength": 0.65
+                },
+                "max": {
+                  "strength": 0.65
+                }
+              },
+              "status": {
+                "type": "shortSight",
+                "turns": 2,
+                "chance": 100,
+                "requiresHit": true,
+                "power": 0.5
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "strength": 0.7000000000000001
+                },
+                "max": {
+                  "strength": 0.7000000000000001
+                }
+              },
+              "status": {
+                "type": "shortSight",
+                "turns": 2,
+                "chance": 100,
+                "requiresHit": true,
+                "power": 0.5
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "strength": 0.75
+                },
+                "max": {
+                  "strength": 0.75
+                }
+              },
+              "status": {
+                "type": "shortSight",
+                "turns": 2,
+                "chance": 100,
+                "requiresHit": true,
+                "power": 0.5
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "strength": 0.8
+                },
+                "max": {
+                  "strength": 0.8
+                }
+              },
+              "status": {
+                "type": "shortSight",
+                "turns": 2,
+                "chance": 100,
+                "requiresHit": true,
+                "power": 0.5
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "strength": 0.8500000000000001
+                },
+                "max": {
+                  "strength": 0.8500000000000001
+                }
+              },
+              "status": {
+                "type": "shortSight",
+                "turns": 2,
+                "chance": 100,
+                "requiresHit": true,
+                "power": 0.5
+              }
+            }
+          ]
+        },
+        {
+          "id": "rogue-celestial-step",
+          "name": "Thiên Cơ Huyền Bộ",
+          "level": 40,
+          "branch": "Ám khí",
+          "activation": "passive",
+          "type": "action",
+          "kind": "passive",
+          "range": 1.5,
+          "cost": 0,
+          "cd": 0,
+          "icon": "✦",
+          "prereqs": [],
+          "passive": {
+            "celestialStep": 2
+          },
+          "column": null,
+          "art": {
+            "atlas": "rogue",
+            "index": 14,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "passive": {
+                "celestialStep": 2
+              }
+            },
+            {
+              "passive": {
+                "celestialStep": 2.5
+              }
+            },
+            {
+              "passive": {
+                "celestialStep": 3
+              }
+            },
+            {
+              "passive": {
+                "celestialStep": 3.5
+              }
+            },
+            {
+              "passive": {
+                "celestialStep": 4
+              }
+            }
+          ]
+        },
+        {
+          "id": "rogue-poison-twin",
+          "name": "Liên Ảnh Song Kích",
+          "level": 45,
+          "branch": "Ám khí",
+          "activation": "active",
+          "type": "action",
+          "kind": "enemy",
+          "range": 2,
+          "cost": 8,
+          "cd": 4,
+          "icon": "◈",
+          "prereqs": [
+            [
+              "rogue-opportunist",
+              1
+            ]
+          ],
+          "damageType": "physical",
+          "physical": {
+            "min": {
+              "base": 14,
+              "strength": 0.525
+            },
+            "max": {
+              "base": 19,
+              "strength": 0.525
+            }
+          },
+          "strikes": 2,
+          "poisonVolley": {
+            "chance": 35,
+            "turns": 2
+          },
+          "column": 0,
+          "art": {
+            "atlas": "rogue",
+            "index": 15,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 14,
+                  "strength": 0.525
+                },
+                "max": {
+                  "base": 19,
+                  "strength": 0.525
+                }
+              },
+              "strikes": 2,
+              "poisonVolley": {
+                "chance": 35,
+                "turns": 2
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 17,
+                  "strength": 0.525
+                },
+                "max": {
+                  "base": 22,
+                  "strength": 0.525
+                }
+              },
+              "strikes": 2,
+              "poisonVolley": {
+                "chance": 37.5,
+                "turns": 2
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 20,
+                  "strength": 0.525
+                },
+                "max": {
+                  "base": 25,
+                  "strength": 0.525
+                }
+              },
+              "strikes": 2,
+              "poisonVolley": {
+                "chance": 40,
+                "turns": 2
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 23,
+                  "strength": 0.525
+                },
+                "max": {
+                  "base": 28,
+                  "strength": 0.525
+                }
+              },
+              "strikes": 2,
+              "poisonVolley": {
+                "chance": 42.5,
+                "turns": 2
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 26,
+                  "strength": 0.525
+                },
+                "max": {
+                  "base": 31,
+                  "strength": 0.525
+                }
+              },
+              "strikes": 2,
+              "poisonVolley": {
+                "chance": 45,
+                "turns": 2
+              }
+            }
+          ]
+        },
+        {
+          "id": "rogue-void-step",
+          "name": "Hư Vô Bộ Pháp",
+          "level": 45,
+          "branch": "Ảnh thuật",
+          "activation": "active",
+          "type": "bonus",
+          "kind": "dash",
+          "range": 1.8,
+          "cost": 8,
+          "cd": 6,
+          "icon": "◈",
+          "prereqs": [
+            [
+              "rogue-smoke",
+              1
+            ]
+          ],
+          "dash": true,
+          "buffs": [
+            {
+              "type": "executionStep",
+              "turns": 1,
+              "threshold": 0.35,
+              "healthRatio": 0.04
+            }
+          ],
+          "column": 1,
+          "art": {
+            "atlas": "rogue",
+            "index": 16,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "range": 1.8,
+              "dash": true,
+              "buffs": [
+                {
+                  "type": "executionStep",
+                  "turns": 1,
+                  "threshold": 0.35,
+                  "healthRatio": 0.04
+                }
+              ]
+            },
+            {
+              "range": 1.9000000000000001,
+              "dash": true,
+              "buffs": [
+                {
+                  "type": "executionStep",
+                  "turns": 1,
+                  "threshold": 0.35,
+                  "healthRatio": 0.045
+                }
+              ]
+            },
+            {
+              "range": 2,
+              "dash": true,
+              "buffs": [
+                {
+                  "type": "executionStep",
+                  "turns": 1,
+                  "threshold": 0.35,
+                  "healthRatio": 0.05
+                }
+              ]
+            },
+            {
+              "range": 2.1,
+              "dash": true,
+              "buffs": [
+                {
+                  "type": "executionStep",
+                  "turns": 1,
+                  "threshold": 0.35,
+                  "healthRatio": 0.055
+                }
+              ]
+            },
+            {
+              "range": 2.2,
+              "dash": true,
+              "buffs": [
+                {
+                  "type": "executionStep",
+                  "turns": 1,
+                  "threshold": 0.35,
+                  "healthRatio": 0.06
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rogue-blade-fan",
+          "name": "Thiên La Phi Nhận",
+          "level": 50,
+          "branch": "Ám khí",
+          "activation": "active",
+          "type": "action",
+          "kind": "area",
+          "range": 1.8,
+          "cost": 10,
+          "cd": 5,
+          "icon": "◈",
+          "prereqs": [],
+          "shape": "cone",
+          "angle": 1.7453292519943295,
+          "radius": 1.8,
+          "damageType": "physical",
+          "physical": {
+            "min": {
+              "base": 34,
+              "strength": 1
+            },
+            "max": {
+              "base": 45,
+              "strength": 1
+            }
+          },
+          "statusGroup": {
+            "chance": 35,
+            "effects": [
+              {
+                "type": "slow",
+                "turns": 2,
+                "power": 0.5
+              },
+              {
+                "type": "armorBreak",
+                "turns": 2,
+                "power": 0.25
+              }
+            ]
+          },
+          "column": null,
+          "art": {
+            "atlas": "rogue",
+            "index": 17,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 34,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 45,
+                  "strength": 1
+                }
+              },
+              "statusGroup": {
+                "chance": 35,
+                "effects": [
+                  {
+                    "type": "slow",
+                    "turns": 2,
+                    "power": 0.5
+                  },
+                  {
+                    "type": "armorBreak",
+                    "turns": 2,
+                    "power": 0.25
+                  }
+                ]
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 41,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 52,
+                  "strength": 1
+                }
+              },
+              "statusGroup": {
+                "chance": 37.5,
+                "effects": [
+                  {
+                    "type": "slow",
+                    "turns": 2,
+                    "power": 0.5
+                  },
+                  {
+                    "type": "armorBreak",
+                    "turns": 2,
+                    "power": 0.25
+                  }
+                ]
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 48,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 59,
+                  "strength": 1
+                }
+              },
+              "statusGroup": {
+                "chance": 40,
+                "effects": [
+                  {
+                    "type": "slow",
+                    "turns": 2,
+                    "power": 0.5
+                  },
+                  {
+                    "type": "armorBreak",
+                    "turns": 2,
+                    "power": 0.25
+                  }
+                ]
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 55,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 66,
+                  "strength": 1
+                }
+              },
+              "statusGroup": {
+                "chance": 42.5,
+                "effects": [
+                  {
+                    "type": "slow",
+                    "turns": 2,
+                    "power": 0.5
+                  },
+                  {
+                    "type": "armorBreak",
+                    "turns": 2,
+                    "power": 0.25
+                  }
+                ]
+              }
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 62,
+                  "strength": 1
+                },
+                "max": {
+                  "base": 73,
+                  "strength": 1
+                }
+              },
+              "statusGroup": {
+                "chance": 45,
+                "effects": [
+                  {
+                    "type": "slow",
+                    "turns": 2,
+                    "power": 0.5
+                  },
+                  {
+                    "type": "armorBreak",
+                    "turns": 2,
+                    "power": 0.25
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "rogue-heartbreak",
+          "name": "Xuyên Tâm Bạo Phá",
+          "level": 55,
+          "branch": "Ám khí",
+          "activation": "active",
+          "type": "action",
+          "kind": "enemy",
+          "range": 1.5,
+          "cost": 11,
+          "cd": 6,
+          "icon": "◈",
+          "prereqs": [
+            [
+              "rogue-poison-twin",
+              1
+            ]
+          ],
+          "damageType": "physical",
+          "physical": {
+            "min": {
+              "base": 46,
+              "strength": 1.05
+            },
+            "max": {
+              "base": 57,
+              "strength": 1.05
+            }
+          },
+          "mortalWound": {
+            "threshold": 0.35
+          },
+          "killCooldownReduction": 4,
+          "column": 0,
+          "art": {
+            "atlas": "rogue",
+            "index": 18,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 46,
+                  "strength": 1.05
+                },
+                "max": {
+                  "base": 57,
+                  "strength": 1.05
+                }
+              },
+              "mortalWound": {
+                "threshold": 0.35
+              },
+              "killCooldownReduction": 4
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 52,
+                  "strength": 1.05
+                },
+                "max": {
+                  "base": 63,
+                  "strength": 1.05
+                }
+              },
+              "mortalWound": {
+                "threshold": 0.35
+              },
+              "killCooldownReduction": 4
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 58,
+                  "strength": 1.05
+                },
+                "max": {
+                  "base": 69,
+                  "strength": 1.05
+                }
+              },
+              "mortalWound": {
+                "threshold": 0.35
+              },
+              "killCooldownReduction": 4
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 64,
+                  "strength": 1.05
+                },
+                "max": {
+                  "base": 75,
+                  "strength": 1.05
+                }
+              },
+              "mortalWound": {
+                "threshold": 0.35
+              },
+              "killCooldownReduction": 4
+            },
+            {
+              "damageType": "physical",
+              "physical": {
+                "min": {
+                  "base": 70,
+                  "strength": 1.05
+                },
+                "max": {
+                  "base": 81,
+                  "strength": 1.05
+                }
+              },
+              "mortalWound": {
+                "threshold": 0.35
+              },
+              "killCooldownReduction": 4
+            }
+          ]
+        },
+        {
+          "id": "rogue-reprisal",
+          "name": "Phản Ánh Truy Mệnh",
+          "level": 55,
+          "branch": "Ảnh thuật",
+          "activation": "passive",
+          "type": "action",
+          "kind": "passive",
+          "range": 1.5,
+          "cost": 0,
+          "cd": 0,
+          "icon": "✦",
+          "prereqs": [
+            [
+              "rogue-void-step",
+              1
+            ]
+          ],
+          "passive": {
+            "dodgeDagger": {
+              "range": 2.7,
+              "min": 0.4,
+              "max": 0.5
+            }
+          },
+          "column": 1,
+          "art": {
+            "atlas": "rogue",
+            "index": 19,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "passive": {
+                "dodgeDagger": {
+                  "range": 2.7,
+                  "min": 0.4,
+                  "max": 0.5
+                }
+              }
+            },
+            {
+              "passive": {
+                "dodgeDagger": {
+                  "range": 2.7,
+                  "min": 0.45,
+                  "max": 0.55
+                }
+              }
+            },
+            {
+              "passive": {
+                "dodgeDagger": {
+                  "range": 2.7,
+                  "min": 0.5,
+                  "max": 0.6
+                }
+              }
+            },
+            {
+              "passive": {
+                "dodgeDagger": {
+                  "range": 2.7,
+                  "min": 0.55,
+                  "max": 0.65
+                }
+              }
+            },
+            {
+              "passive": {
+                "dodgeDagger": {
+                  "range": 2.7,
+                  "min": 0.6000000000000001,
+                  "max": 0.7
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "rogue-death-seal",
+          "name": "Tuyệt Mệnh Vô Tình",
+          "level": 60,
+          "branch": "Ám khí",
+          "activation": "active",
+          "type": "bonus",
+          "kind": "enemy",
+          "range": 1.8,
+          "cost": 12,
+          "cd": 6,
+          "icon": "◈",
+          "prereqs": [],
+          "aura": {
+            "type": "deathSeal",
+            "turns": 2,
+            "chance": 100,
+            "requiresHit": false,
+            "evasionIgnore": 0.15,
+            "ratio": 0.1,
+            "stored": 0
+          },
+          "column": null,
+          "art": {
+            "atlas": "rogue",
+            "index": 20,
+            "rows": 6
+          },
+          "ranks": [
+            {
+              "aura": {
+                "type": "deathSeal",
+                "turns": 2,
+                "chance": 100,
+                "requiresHit": false,
+                "evasionIgnore": 0.15,
+                "ratio": 0.1,
+                "stored": 0
+              }
+            },
+            {
+              "aura": {
+                "type": "deathSeal",
+                "turns": 2,
+                "chance": 100,
+                "requiresHit": false,
+                "evasionIgnore": 0.175,
+                "ratio": 0.125,
+                "stored": 0
+              }
+            },
+            {
+              "aura": {
+                "type": "deathSeal",
+                "turns": 2,
+                "chance": 100,
+                "requiresHit": false,
+                "evasionIgnore": 0.2,
+                "ratio": 0.15000000000000002,
+                "stored": 0
+              }
+            },
+            {
+              "aura": {
+                "type": "deathSeal",
+                "turns": 2,
+                "chance": 100,
+                "requiresHit": false,
+                "evasionIgnore": 0.225,
+                "ratio": 0.17500000000000002,
+                "stored": 0
+              }
+            },
+            {
+              "aura": {
+                "type": "deathSeal",
+                "turns": 2,
+                "chance": 100,
+                "requiresHit": false,
+                "evasionIgnore": 0.25,
+                "ratio": 0.2,
+                "stored": 0
+              }
+            }
+          ]
+        }
+      ],
+      "vfx": {
+        "rogue-dagger": {
+          "style": "dagger",
+          "color": "#e5ddbd"
+        },
+        "rogue-evasion": {
+          "style": "evade",
+          "color": "#b998e8"
+        },
+        "rogue-finisher": {
+          "style": "arrow",
+          "color": "#db7897"
+        },
+        "rogue-keen": {
+          "style": "passive",
+          "color": "#e5ddbd"
+        },
+        "rogue-step": {
+          "style": "step",
+          "color": "#b998e8"
+        },
+        "rogue-backstab": {
+          "style": "stab",
+          "color": "#e5ddbd"
+        },
+        "rogue-enchant": {
+          "style": "enchant",
+          "color": "#b998e8"
+        },
+        "rogue-assassinate": {
+          "style": "assassinate",
+          "color": "#b998e8"
+        },
+        "rogue-trial": {
+          "style": "passive",
+          "color": "#f2f1e2"
+        },
+        "rogue-mirage": {
+          "style": "mirage",
+          "color": "#b998e8"
+        },
+        "rogue-storm": {
+          "style": "daggerstorm",
+          "color": "#e5ddbd"
+        },
+        "rogue-opportunist": {
+          "style": "stab",
+          "color": "#b998e8"
+        },
+        "rogue-smoke": {
+          "style": "smoke",
+          "color": "#b998e8"
+        },
+        "rogue-celestial-step": {
+          "style": "passive",
+          "color": "#b998e8"
+        },
+        "rogue-poison-twin": {
+          "style": "dagger",
+          "color": "#96cf72"
+        },
+        "rogue-void-step": {
+          "style": "step",
+          "color": "#b998e8"
+        },
+        "rogue-blade-fan": {
+          "style": "daggerstorm",
+          "color": "#e5ddbd"
+        },
+        "rogue-heartbreak": {
+          "style": "assassinate",
+          "color": "#db7897"
+        },
+        "rogue-reprisal": {
+          "style": "passive",
+          "color": "#e5ddbd"
+        },
+        "rogue-reprisal-hit": {
+          "style": "dagger",
+          "color": "#e5ddbd"
+        },
+        "rogue-death-seal": {
+          "style": "curse",
+          "color": "#db7897"
+        }
+      }
+    }
+  }
+}

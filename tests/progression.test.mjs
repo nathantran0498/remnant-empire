@@ -42,7 +42,7 @@ test('rank cap, prerequisites, point budget and save replay resist overspending'
  const restored=P.normalizeProgress({...p,level:1,ranks:Object.fromEntries(P.nodesFor('Wizard').map(n=>[n.id,5]))});assert.ok(P.spentPoints(restored)<=1);assert.equal(P.rankOf(restored,'wizard-meteor'),0);
 });
 test('level30 tree has 11 nodes, one or two at every milestone; no innate stat passive',()=>{
- for(const id of Object.keys(R.CLASSES)){const p=make(id,30),base=R.statsFor(id,30),stats=P.characterStats(p);assert.equal(P.nodesFor(id).length,11);for(const lv of [1,5,10,15,20,25,30]){const count=P.nodesFor(id).filter(n=>n.level===lv).length;assert.ok(count>=1&&count<=2);}assert.equal(stats.strength,base.strength);assert.equal(stats.innerPower,base.innerPower);assert.equal(stats.damageReduction,0);assert.equal(stats.omniVamp,0);}
+ for(const id of Object.keys(R.CLASSES)){const p=make(id,30),base=R.statsFor(id,30),stats=P.characterStats(p);assert.equal(P.nodesFor(id).filter(n=>n.level<=30).length,11);for(const lv of [1,5,10,15,20,25,30]){const count=P.nodesFor(id).filter(n=>n.level===lv).length;assert.ok(count>=1&&count<=2);}assert.equal(stats.strength,base.strength);assert.equal(stats.innerPower,base.innerPower);assert.equal(stats.damageReduction,0);assert.equal(stats.omniVamp,0);}
 });
 test('learned passives alone grant permanent Strength, Inner Power, health, regeneration and Paladin DR',()=>{
  const cases=[['Fighter','fighter-wind','fighter-strength','strength',3],['Wizard','wizard-fire','wizard-inner-fire','innerPower',4],['Paladin','paladin-shield','paladin-blessing','health',12]];

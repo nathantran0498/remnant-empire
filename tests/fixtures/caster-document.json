@@ -1,0 +1,608 @@
+{
+  "source": "Word user upload file_00000000f178820682f7d0a338c3066b; metadata and B1–B5 tables extracted independently",
+  "skills": [
+    {
+      "classId": "Ranger",
+      "level": 0,
+      "name": "Nhất Tiễn",
+      "activation": "active",
+      "cost": 0,
+      "type": "action",
+      "cd": 0,
+      "table": ""
+    },
+    {
+      "classId": "Ranger",
+      "level": 1,
+      "name": "Chú Xạ Tiễn",
+      "activation": "active",
+      "cost": 2,
+      "type": "action",
+      "cd": 1,
+      "table": "ST Vật lý gốc: 3–9  /  5–11  /  7–13  /  9–15  /  11–17"
+    },
+    {
+      "classId": "Ranger",
+      "level": 1,
+      "name": "Bẫy Kẹp",
+      "activation": "active",
+      "cost": 4,
+      "type": "action",
+      "cd": 4,
+      "table": "ST Vật lý gốc: 4–9  /  7–12  /  10–15  /  13–18  /  16–21\nBất Động · Xác suất: 45%  /  50%  /  55%  /  60%  /  65%"
+    },
+    {
+      "classId": "Ranger",
+      "level": 5,
+      "name": "Tâm Nhãn",
+      "activation": "passive",
+      "table": "Chính xác: 4  /  8  /  12  /  16  /  20"
+    },
+    {
+      "classId": "Ranger",
+      "level": 5,
+      "name": "Lùi Chiến Thuật",
+      "activation": "active",
+      "cost": 3,
+      "type": "bonus",
+      "cd": 3,
+      "table": "Tầm sử dụng / quãng lướt: 2 m  /  2,5 m  /  3 m  /  3,5 m  /  4 m"
+    },
+    {
+      "classId": "Ranger",
+      "level": 10,
+      "name": "Xuyên Tâm Tiễn",
+      "activation": "active",
+      "cost": 4,
+      "type": "action",
+      "cd": 3,
+      "table": "ST Vật lý gốc: 11–17  /  14–20  /  17–23  /  20–26  /  23–29\nBỏ qua Giáp: 15%  /  17,5%  /  20%  /  22,5%  /  25%"
+    },
+    {
+      "classId": "Ranger",
+      "level": 15,
+      "name": "Ưng Nhãn Thuật",
+      "activation": "active",
+      "cost": 6,
+      "type": "bonus",
+      "cd": 5,
+      "table": "Tỉ lệ chí mạng tăng: 5 điểm %  /  7,5 điểm %  /  10 điểm %  /  12,5 điểm %  /  15 điểm %\nƯng Nhãn Thuật · Sát thương chí mạng tăng: 10 điểm %  /  15 điểm %  /  20 điểm %  /  25 điểm %  /  30 điểm %"
+    },
+    {
+      "classId": "Ranger",
+      "level": 15,
+      "name": "Bẫy Gai",
+      "activation": "active",
+      "cost": 4,
+      "type": "action",
+      "cd": 4,
+      "table": "ST Vật lý gốc: 10–17  /  13–20  /  16–23  /  19–26  /  22–29\nChảy Máu · Xác suất: 45%  /  50%  /  55%  /  60%  /  65%"
+    },
+    {
+      "classId": "Ranger",
+      "level": 20,
+      "name": "Nhất Vũ Tiễn",
+      "activation": "active",
+      "cost": 6,
+      "type": "action",
+      "cd": 5,
+      "table": "ST Vật lý gốc: 13–20  /  16–23  /  19–26  /  22–29  /  25–32\nLàm Chậm · Xác suất: 30%  /  35%  /  40%  /  45%  /  50%"
+    },
+    {
+      "classId": "Ranger",
+      "level": 25,
+      "name": "Tật Phong Tiễn",
+      "activation": "active",
+      "cost": 6,
+      "type": "action",
+      "cd": 6,
+      "table": "ST Vật lý gốc: 16–24  /  19–27  /  22–30  /  25–33  /  28–36\nMất Thăng Bằng · Xác suất: 35%  /  40%  /  45%  /  50%  /  55%"
+    },
+    {
+      "classId": "Ranger",
+      "level": 25,
+      "name": "Đòn Chí Mạng",
+      "activation": "passive",
+      "table": "Sát thương chí mạng: 3 điểm %  /  6 điểm %  /  9 điểm %  /  12 điểm %  /  15 điểm %"
+    },
+    {
+      "classId": "Ranger",
+      "level": 30,
+      "name": "Bộc Liệt Tiễn",
+      "activation": "active",
+      "cost": 7,
+      "type": "action",
+      "cd": 4,
+      "table": "ST Vật lý gốc: 14–22  /  18–26  /  22–30  /  26–34  /  30–38"
+    },
+    {
+      "classId": "Ranger",
+      "level": 35,
+      "name": "Nhị Trùng Tiễn",
+      "activation": "active",
+      "cost": 6,
+      "type": "action",
+      "cd": 5,
+      "table": "ST Vật lý gốc của tên thứ nhất: 12-20 / 17-25 / 22-30 / 27-35 / 32-40\nST Chuẩn gốc của tên thứ hai: 4-10 / 6-12 / 8-14 / 10-16 / 12-18"
+    },
+    {
+      "classId": "Ranger",
+      "level": 35,
+      "name": "Linh Động Truy Tinh",
+      "activation": "active",
+      "cost": 6,
+      "type": "bonus",
+      "cd": 6,
+      "table": "Tăng Xuyên Giáp: 15% / 20% / 25% / 30% / 35%\nTăng Hút Máu toàn phần: 3% / 4.5% / 6% / 7.5% / 9%"
+    },
+    {
+      "classId": "Ranger",
+      "level": 40,
+      "name": "Bẫy Độc",
+      "activation": "active",
+      "cost": 6,
+      "type": "action",
+      "cd": 5,
+      "table": "ST Vật lý gốc: 23-32 / 28-37 / 33-42 / 38-47 / 43-52\nTrúng Độc · Xác suất: 45%  /  50%  /  55%  /  60%  /  65%"
+    },
+    {
+      "classId": "Ranger",
+      "level": 45,
+      "name": "Khí Linh Huyết",
+      "activation": "passive",
+      "table": "Hồi máu theo máu đã mất & Máu tối thiểu: 2.5% (3) / 3% (3) / 3.5% (4) / 4% (4) / 4.5% (5)"
+    },
+    {
+      "classId": "Ranger",
+      "level": 45,
+      "name": "Điệp Vân Tàn Kích",
+      "activation": "active",
+      "cost": 8,
+      "type": "bonus",
+      "cd": 6,
+      "table": "ST Vật lý theo Sức mạnh: 65% / 70% / 75% / 80% / 85%\nST Vật lý theo Máu tối đa: 6% / 6.5% / 7% / 7.5% / 8%\nXác suất Ngạt Khói: 65% / 67.5% / 70% / 72.5% / 75%"
+    },
+    {
+      "classId": "Ranger",
+      "level": 50,
+      "name": "Mũi Tên Cuồng Nộ",
+      "activation": "active",
+      "cost": 9,
+      "type": "action",
+      "cd": 6,
+      "table": "ST Vật lý gốc: 31-42 / 36-47 / 41-52 / 46-57 / 51-62"
+    },
+    {
+      "classId": "Ranger",
+      "level": 55,
+      "name": "Phá Hồn Cung",
+      "activation": "active",
+      "cost": 10,
+      "type": "bonus",
+      "cd": 5,
+      "table": "Cướp Giáp và Năng lượng: 10% / 12.5% / 15% / 17.5% / 20% "
+    },
+    {
+      "classId": "Ranger",
+      "level": 55,
+      "name": "Tàn Hồn Cung",
+      "activation": "active",
+      "cost": 10,
+      "type": "bonus",
+      "cd": 5,
+      "table": "Cướp Chính xác và Né tránh: 10% / 12.5% / 15% / 17.5% / 20%"
+    },
+    {
+      "classId": "Ranger",
+      "level": 60,
+      "name": "Bá Vương Tiễn",
+      "activation": "active",
+      "cost": 12,
+      "type": "action",
+      "cd": 6,
+      "table": "ST Vật lý gốc: 39-50 / 45-56 / 51-62 / 57-68 / 63-74"
+    },
+    {
+      "classId": "Warlock",
+      "level": 0,
+      "name": "Xung Hỗn Mang",
+      "activation": "active",
+      "cost": 0,
+      "type": "action",
+      "cd": 0,
+      "table": ""
+    },
+    {
+      "classId": "Warlock",
+      "level": 1,
+      "name": "Hút Hồn",
+      "activation": "active",
+      "cost": 3,
+      "type": "action",
+      "cd": 2,
+      "table": "ST Phép gốc: 5–10  /  7–12  /  9–14  /  11–16  /  13–19\nST Vật lý thêm theo Sức mạnh: 65%  /  67,5%  /  70%  /  72,5%  /  75%\nHồi theo sát thương thực: 10%  /  12,5%  /  15%  /  17,5%  /  20%\nMáu hồi tối thiểu: 1  /  2  /  3  /  4  /  5"
+    },
+    {
+      "classId": "Warlock",
+      "level": 1,
+      "name": "Hấp Huyết Giáp",
+      "activation": "active",
+      "cost": 3,
+      "type": "bonus",
+      "cd": 4,
+      "table": "Khiên Ảo gốc: 15  /  20  /  25  /  30  /  35\nKhiên Ảo theo Máu bản thân: 8%  /  8,5%  /  9%  /  9,5%  /  10%"
+    },
+    {
+      "classId": "Warlock",
+      "level": 5,
+      "name": "Xiềng Xích Ma Quái",
+      "activation": "active",
+      "cost": 3,
+      "type": "action",
+      "cd": 3,
+      "table": "ST Phép gốc: 8–14  /  11–17  /  14–20  /  17–23  /  20–26\nST Vật lý thêm theo Sức mạnh: 65%  /  67,5%  /  70%  /  72,5%  /  75%\nBất Động · Xác suất: 40%  /  42,5%  /  45%  /  47,5%  /  50%"
+    },
+    {
+      "classId": "Warlock",
+      "level": 5,
+      "name": "Huyết Ước Vĩnh Cửu",
+      "activation": "passive",
+      "table": "Hút máu toàn phần: 0,5 điểm %  /  1 điểm %  /  1,5 điểm %  /  2 điểm %  /  2,5 điểm %\nHút máu tối thiểu khi đánh trúng đơn mục tiêu: 1  /  1  /  2  /  2  /  3"
+    },
+    {
+      "classId": "Warlock",
+      "level": 10,
+      "name": "Lời Nguyền Quỷ Ám",
+      "activation": "active",
+      "cost": 4,
+      "type": "action",
+      "cd": 4,
+      "table": "ST Phép gốc: 11–17  /  14–20  /  17–23  /  20–26  /  23–29\nST Vật lý thêm theo Sức mạnh: 65%  /  67,5%  /  70%  /  72,5%  /  75%\nBệnh Tật · Xác suất: 30%  /  35%  /  40%  /  45%  /  50%"
+    },
+    {
+      "classId": "Warlock",
+      "level": 15,
+      "name": "Thu Thập Hắc Ám",
+      "activation": "active",
+      "cost": 5,
+      "type": "action",
+      "cd": 4,
+      "table": "ST Phép gốc: 12–19  /  15–22  /  18–25  /  21–28  /  24–31\nST Vật lý thêm theo Sức mạnh: 65%  /  67,5%  /  70%  /  72,5%  /  75%\nHồi theo sát thương thực: 15%  /  17,5%  /  20%  /  22,5%  /  25%\nMáu hồi tối thiểu: 2  /  3  /  4  /  5  /  6"
+    },
+    {
+      "classId": "Warlock",
+      "level": 15,
+      "name": "Chuyển Hoá",
+      "activation": "active",
+      "cost": 0,
+      "type": "bonus",
+      "cd": 6,
+      "table": "Năng lượng hồi: 2  /  2  /  3  /  3  /  4\nChuyển Hoá · Cường độ: 25%  /  27,5%  /  30%  /  32,5%  /  35%"
+    },
+    {
+      "classId": "Warlock",
+      "level": 20,
+      "name": "Nhật Thực",
+      "activation": "active",
+      "cost": 6,
+      "type": "action",
+      "cd": 5,
+      "table": "ST Phép gốc: 15–22  /  18–25  /  21–28  /  24–31  /  27–34\nST Vật lý thêm theo Sức mạnh: 65%  /  67,5%  /  70%  /  72,5%  /  75%\nCâm Lặng · Xác suất: 35%  /  40%  /  45%  /  50%  /  55%"
+    },
+    {
+      "classId": "Warlock",
+      "level": 25,
+      "name": "Hắc Thuật Kỳ Bí",
+      "activation": "passive",
+      "table": "Nội lực: 3  /  6  /  9  /  12  /  15\nKháng phép: 2  /  4  /  6  /  8  /  10"
+    },
+    {
+      "classId": "Warlock",
+      "level": 25,
+      "name": "Lưỡi Liềm Hư Không",
+      "activation": "active",
+      "cost": 6,
+      "type": "action",
+      "cd": 4,
+      "table": "ST Phép gốc: 17–25  /  20–28  /  23–31  /  26–34  /  29–37\nST Vật lý thêm theo Sức mạnh: 65%  /  67,5%  /  70%  /  72,5%  /  75%\nGiảm Kháng · Xác suất: 35%  /  37,5%  /  40%  /  42,5%  /  45%"
+    },
+    {
+      "classId": "Warlock",
+      "level": 30,
+      "name": "Đại Nạn Huyết Nguyệt",
+      "activation": "active",
+      "cost": 7,
+      "type": "action",
+      "cd": 6,
+      "table": "ST Phép gốc: 18–26  /  21–29  /  24–32  /  27–35  /  30–38\nST Vật lý thêm theo Sức mạnh: 65%  /  67,5%  /  70%  /  72,5%  /  75%\nSuy Yếu · Xác suất: 40%  /  45%  /  50%  /  55%  /  60%"
+    },
+    {
+      "classId": "Warlock",
+      "level": 35,
+      "name": "Truy Hồn Quyết",
+      "activation": "active",
+      "cost": 5,
+      "type": "action",
+      "cd": 3,
+      "table": "ST Phép gốc: 22-28 / 26-32 / 30-36 / 34-40 / 38-44\nST Vật lý thêm theo Sức mạnh: 65%  /  67,5%  /  70%  /  72,5%  /  75%\nHồi theo sát thương thực: 15% / 17,5% / 20% / 22.5% / 25%\nMáu hồi tối thiểu: 3 / 3 / 4 / 4 / 5"
+    },
+    {
+      "classId": "Warlock",
+      "level": 35,
+      "name": "Dạ Quỷ Xuất Hồn",
+      "activation": "active",
+      "cost": 7,
+      "type": "action",
+      "cd": 5,
+      "table": "ST Phép gốc: 20-27 / 23-30 / 26-33 / 29-36 / 32-39\nHoảng Sợ · Xác suất: 35%  /  37,5%  /  40%  /  42,5%  /  45%"
+    },
+    {
+      "classId": "Warlock",
+      "level": 40,
+      "name": "Lưỡi Hái Đoạt Hồn",
+      "activation": "active",
+      "cost": 8,
+      "type": "action",
+      "cd": 6,
+      "table": "ST Phép gốc: 31-37 / 35-41 / 39-45 / 43-49 / 47-53\nST Vật lý thêm theo Sức mạnh: 70%  /  72,5%  /  75% / 77.5% / 80%\nHồi theo sát thương thực: 15% / 17,5% / 20% / 22.5% / 25%\nMáu hồi tối thiểu: 3 / 3 / 4 / 4 / 5"
+    },
+    {
+      "classId": "Warlock",
+      "level": 45,
+      "name": "Vỏ Bọc Hắc Ám",
+      "activation": "passive",
+      "table": "Tăng Giảm thương mỗi cộng dồn: 0.2% / 0.4% / 0.6% / 0.8% / 1%"
+    },
+    {
+      "classId": "Warlock",
+      "level": 45,
+      "name": "Lò Luyện Linh Hồn",
+      "activation": "active",
+      "cost": 8,
+      "type": "bonus",
+      "cd": 6,
+      "table": "ST Thêm của Luyện Hồn với mỗi 20% máu mất: 2% / 2.5% / 3% / 3.5% / 4%"
+    },
+    {
+      "classId": "Warlock",
+      "level": 50,
+      "name": "Nghịch Chuyển Càn Khôn",
+      "activation": "active",
+      "cost": 10,
+      "type": "action",
+      "cd": 5,
+      "table": "ST Phép gốc: 37-44 / 41-48 / 45-52 / 49-56 / 53-60\nST Vật lý thêm theo Sức mạnh: 70%  /  72,5%  /  75% / 77.5% / 80%\nLàm Chậm / Mất Thăng Bằng · Xác suất: 40%  /  45%  /  50%  /  55%  /  60%"
+    },
+    {
+      "classId": "Warlock",
+      "level": 55,
+      "name": "Vô Định Quyết",
+      "activation": "active",
+      "cost": 9,
+      "type": "action",
+      "cd": 3,
+      "table": "ST Phép gốc theo Nội lực: 125% / 127.5% / 130% / 132.5% / 135%\nXác suất thêm ST Chuẩn: 35% / 37.5% / 40% / 42.5% / 45%\nST Chuẩn theo Máu tối đa: 8% / 8.5% / 9% / 9.5% / 10%"
+    },
+    {
+      "classId": "Warlock",
+      "level": 55,
+      "name": "Hàng Ma Yểm Trấn",
+      "activation": "active",
+      "cost": 9,
+      "type": "bonus",
+      "cd": 5,
+      "table": "ST theo Nội lực: 65% / 70% / 75% / 80% / 85%\nST theo Máu đã mất: 8% / 8.5% / 9% / 9.5% / 10%"
+    },
+    {
+      "classId": "Warlock",
+      "level": 60,
+      "name": "Lời Nguyền Huyết Thực",
+      "activation": "active",
+      "cost": 12,
+      "type": "action",
+      "cd": 5,
+      "table": "ST Phép gốc: 43-50 / 48-55 / 53-60 / 58-65 / 63-70\nST Vật lý thêm theo Sức mạnh: 70%  /  72,5%  /  75% / 77.5% / 80%\nLàm Chậm / Mất Thăng Bằng · Xác suất: 40%  /  45%  /  50%  /  55%  /  60%"
+    },
+    {
+      "classId": "Wizard",
+      "level": 0,
+      "name": "Tia Phép",
+      "activation": "active",
+      "cost": 0,
+      "type": "action",
+      "cd": 0,
+      "table": ""
+    },
+    {
+      "classId": "Wizard",
+      "level": 1,
+      "name": "Hoả Cầu Thuật",
+      "activation": "active",
+      "cost": 2,
+      "type": "action",
+      "cd": 1,
+      "table": "ST Phép gốc: 7–12  /  9–14  /  11–16  /  13–18  /  15–20\nThiêu Đốt · Xác suất: 25%  /  30%  /  35%  /  40%  /  45%"
+    },
+    {
+      "classId": "Wizard",
+      "level": 1,
+      "name": "Băng Giáp",
+      "activation": "active",
+      "cost": 3,
+      "type": "bonus",
+      "cd": 4,
+      "table": "Băng Giáp · Phản ST Phép theo Nội lực: 20%  /  22,5%  /  25%  /  27,5%  /  30%"
+    },
+    {
+      "classId": "Wizard",
+      "level": 5,
+      "name": "Nội Hoả",
+      "activation": "passive",
+      "table": "Nội lực: 4  /  8  /  12  /  16  /  20"
+    },
+    {
+      "classId": "Wizard",
+      "level": 5,
+      "name": "Băng Chú",
+      "activation": "active",
+      "cost": 3,
+      "type": "action",
+      "cd": 3,
+      "table": "ST Phép gốc: 8–13  /  11–16  /  14–19  /  17–22  /  20–25\nTê Cóng · Xác suất: 35%  /  37,5%  /  40%  /  42,5%  /  45%"
+    },
+    {
+      "classId": "Wizard",
+      "level": 10,
+      "name": "Thiên Thạch",
+      "activation": "active",
+      "cost": 5,
+      "type": "action",
+      "cd": 4,
+      "table": "ST Phép gốc: 8–14  /  11–17  /  14–20  /  17–23  /  20–26\nChoáng · Xác suất: 30%  /  32,5%  /  35%  /  37,5%  /  40%"
+    },
+    {
+      "classId": "Wizard",
+      "level": 15,
+      "name": "Điện Kích",
+      "activation": "active",
+      "cost": 5,
+      "type": "action",
+      "cd": 3,
+      "table": "ST Phép gốc: 13–20  /  16–23  /  19–26  /  22–29  /  25–32\nTê Liệt · Xác suất: 30%  /  32,5%  /  35%  /  37,5%  /  40%"
+    },
+    {
+      "classId": "Wizard",
+      "level": 15,
+      "name": "Hồ Nước Ăn Mòn",
+      "activation": "active",
+      "cost": 4,
+      "type": "action",
+      "cd": 5,
+      "table": "Giảm Kháng · Cường độ: 25%  /  30%  /  35%  /  40%  /  45%"
+    },
+    {
+      "classId": "Wizard",
+      "level": 20,
+      "name": "Hoả Hoàn",
+      "activation": "active",
+      "cost": 7,
+      "type": "action",
+      "cd": 4,
+      "table": "ST Phép gốc: 14–22  /  17–25  /  20–28  /  23–31  /  26–34\nThiêu Đốt · Xác suất: 35%  /  37,5%  /  40%  /  42,5%  /  45%"
+    },
+    {
+      "classId": "Wizard",
+      "level": 25,
+      "name": "Cuồng Phong Quyết",
+      "activation": "active",
+      "cost": 7,
+      "type": "action",
+      "cd": 4,
+      "table": "ST Phép gốc: 16–24  /  20–28  /  24–32  /  28–36  /  32–40\nĐẩy Lùi · Xác suất: 40%  /  45%  /  50%  /  55%  /  60%"
+    },
+    {
+      "classId": "Wizard",
+      "level": 25,
+      "name": "Khí Huyết Khai Thông",
+      "activation": "passive",
+      "table": "Nội năng: 0,5  /  0,75  /  1  /  1,25  /  1,5"
+    },
+    {
+      "classId": "Wizard",
+      "level": 30,
+      "name": "Thuật Pháp Tinh Thông",
+      "activation": "active",
+      "cost": 7,
+      "type": "bonus",
+      "cd": 6,
+      "table": "Nội lực tăng: 20%  /  22,5%  /  25%  /  27,5%  /  30%"
+    },
+    {
+      "classId": "Wizard",
+      "level": 35,
+      "name": "Đại Hỏa Cầu",
+      "activation": "active",
+      "cost": 8,
+      "type": "action",
+      "cd": 4,
+      "table": "ST Phép gốc: 25-33 / 29-37 / 33-41 / 37-45 / 41-49\nThiêu Đốt · Xác suất: 40%  /  45%  /  50%  /  55%  /  60%"
+    },
+    {
+      "classId": "Wizard",
+      "level": 35,
+      "name": "Băng Phách",
+      "activation": "active",
+      "cost": 8,
+      "type": "action",
+      "cd": 4,
+      "table": "ST Phép gốc: 26-34 / 31-39 / 36-44 / 41-49 / 46-54 \nĐóng Băng / Tê Cóng · Xác suất: 35% / 37.5% / 40% / 42.5% / 45%"
+    },
+    {
+      "classId": "Wizard",
+      "level": 40,
+      "name": "Thân Pháp Gia Cường",
+      "activation": "active",
+      "cost": 8,
+      "type": "bonus",
+      "cd": 6,
+      "table": "Kháng Phép tăng: 15% / 17.5% / 20% / 22.5% / 25%\nGiảm thương tăng: 1% / 2% / 3% / 4% / 5%"
+    },
+    {
+      "classId": "Wizard",
+      "level": 45,
+      "name": "Hàng Ma Quyết",
+      "activation": "active",
+      "cost": 10,
+      "type": "action",
+      "cd": 3,
+      "table": "ST Phép gốc: 28-40 / 34-46 / 40-52 / 46-58 / 52-64\nXác suất Giảm Kháng / Hồi Năng lượng: 30% / 32.5% / 35% / 37.5% / 40%"
+    },
+    {
+      "classId": "Wizard",
+      "level": 45,
+      "name": "Toái Nha Thần Pháp",
+      "activation": "active",
+      "cost": 10,
+      "type": "action",
+      "cd": 6,
+      "table": "ST Phép theo Nội lực: 25%  /  27.5% / 30% / 32.5% / 35%"
+    },
+    {
+      "classId": "Wizard",
+      "level": 50,
+      "name": "Chấn Lôi Thuật",
+      "activation": "active",
+      "cost": 12,
+      "type": "action",
+      "cd": 6,
+      "table": "ST Phép gốc: 38-48 / 44-54 / 50-60 / 56-66 / 62-72\nTê Liệt / Giải Giới · Xác suất: 35%  /  37,5%  /  40% / 42.5% / 45%"
+    },
+    {
+      "classId": "Wizard",
+      "level": 55,
+      "name": "Ma Lực Vĩnh Cửu",
+      "activation": "passive",
+      "table": "Xuyên Kháng Phép mỗi cộng dồn: 2% / 2.5% / 3% / 3.5% / 4%"
+    },
+    {
+      "classId": "Wizard",
+      "level": 55,
+      "name": "Dịch Chuyển Phép Thuật",
+      "activation": "active",
+      "cost": 11,
+      "type": "bonus",
+      "cd": 6,
+      "table": "Khoảng cách dịch chuyển tối đa: 1.5m / 1.5m / 1.75m / 1.75m / 2m\nGiá trị Khiên Ảo gốc: 15 / 20 / 25 / 30 / 35\nGiá trị Khiên Ảo theo Năng lượng tối đa: 50% / 52.5% / 55% / 57.5% / 60%"
+    },
+    {
+      "classId": "Wizard",
+      "level": 60,
+      "name": "Kim Định Chân Thuật",
+      "activation": "active",
+      "cost": 14,
+      "type": "action",
+      "cd": 6,
+      "table": "ST Phép gốc: 48-60 / 54-66 / 60-72 / 66-78 / 72-84\nĐịnh Thân · Xác suất: 25% / 27.5% / 30% / 32.5% / 35%"
+    }
+  ]
+}

@@ -420,9 +420,9 @@ main#battle-view{height:auto;min-height:0;padding-top:12px;padding-bottom:10px}
 .art-fighter{background-image:url(skill-fighter.webp?v=0.53.0)}
 .art-paladin{background-image:url(skill-paladin.webp?v=0.53.0)}
 .art-rogue{background-image:url(skill-rogue.webp?v=0.53.0)}
-.art-ranger{background-image:url(skill-ranger.webp)}
-.art-warlock{background-image:url(skill-warlock.webp)}
-.art-wizard{background-image:url(skill-wizard.webp)}
+.art-ranger{background-image:url(skill-ranger.webp?v=0.54.0)}
+.art-warlock{background-image:url(skill-warlock.webp?v=0.54.0)}
+.art-wizard{background-image:url(skill-wizard.webp?v=0.54.0)}
 .talent-node .talent-icon{position:absolute;inset:3px;border-radius:3px;overflow:hidden;line-height:0}
 .talent-node .talent-kind,.talent-node .talent-rank,.basic-attack-label{z-index:2;background:#0b141cdb;color:#f6e9c8;border-radius:3px;padding:3px 5px;box-shadow:0 1px 4px #0008}
 .talent-node .talent-kind{left:5px;top:5px;min-height:19px;align-items:center;justify-content:center}

@@ -10,7 +10,7 @@ C.Fighter.basic={name:'Vung Kiếm',damageType:'physical',physical:{min:{strengt
 C.Paladin.basic={name:'Hạ Chùy',damageType:'physical',physical:{min:{strength:.75},max:{strength:.95}},secondary:secondary('magic','innerPower',.75)};
 C.Rogue.basic={name:'Đâm Dao',damageType:'physical',physical:{min:{strength:.85},max:{strength:1.1}}};
 C.Wizard.basic={name:'Tia Phép',damageType:'magic',magic:{min:{innerPower:.8},max:{innerPower:1.05}}};
-C.Ranger.basic={name:'Nhất Tiễn',damageType:'physical',physical:{min:{strength:.95},max:{strength:1.05}},usesShotMark:true};
+C.Ranger.basic={usesTwinMark:true,name:'Nhất Tiễn',damageType:'physical',physical:{min:{strength:.95},max:{strength:1.05}},usesShotMark:true};
 C.Warlock.basic={name:'Xung Hỗn Mang',damageType:'magic',magic:{min:{innerPower:.75},max:{innerPower:.9}},secondary:secondary('physical','strength',.65)};
 // v0.27 specification: uploaded editable skill tree; B1→B5 tables take precedence.
 // IDs remain stable so existing saves retain learned ranks and combat loadouts.
@@ -51,7 +51,7 @@ A('Wizard','wizard-fire','Hoả Cầu Thuật',1,0,{range:4.5,cost:2,cd:1,icon:'
 A('Wizard','wizard-shield','Băng Giáp',1,1,{kind:'self',range:0,type:'bonus',cost:3,cd:4,icon:'❄'},r=>({buffs:[{type:'iceArmor',turns:2,scale:.2+.025*(r-1)}]}));
 P('Wizard','wizard-inner-fire','Nội Hoả',5,0,r=>({bonus:{innerPower:4*r}}));
 A('Wizard','wizard-frost','Băng Chú',5,1,{kind:'enemy',range:4.5,radius:1.2,cost:3,cd:3,icon:'❄'},r=>({...damage('magic',8+3*(r-1),13+3*(r-1)),status:status('chill',2,35+2.5*(r-1),{power:.4})}));
-A('Wizard','wizard-meteor','Thiên Thạch',10,2,{kind:'area',range:4.5,radius:1.8,cost:5,cd:4,icon:'☄',overWalls:true},r=>({...damage('magic',8+3*(r-1),14+3*(r-1)),status:status('stun',1,30+2.5*(r-1))}));
+A('Wizard','wizard-meteor','Thiên Thạch',10,2,{kind:'area',range:4.5,radius:1.5,cost:5,cd:4,icon:'☄',overWalls:true},r=>({...damage('magic',8+3*(r-1),14+3*(r-1)),status:status('stun',1,30+2.5*(r-1))}));
 A('Wizard','wizard-shock','Điện Kích',15,0,{range:4.5,cost:5,cd:3,icon:'ϟ'},r=>({...damage('magic',13+3*(r-1),20+3*(r-1)),status:status('paralysis',1,30+2.5*(r-1))}));
 A('Wizard','wizard-poison-pool','Hồ Nước Ăn Mòn',15,2,{kind:'zone',range:4,radius:2,cost:4,cd:5,icon:'◉'},r=>({zoneTurns:2,zoneStatus:status('resistBreak',2,100,{requiresHit:false,power:.25+.05*(r-1)})}));
 A('Wizard','wizard-fireball','Hoả Hoàn',20,0,{kind:'area',range:4.5,radius:1.5,cost:7,cd:4,icon:'♨'},r=>({...damage('magic',14+3*(r-1),22+3*(r-1)),status:status('burn',2,35+2.5*(r-1))}));
@@ -59,25 +59,25 @@ A('Wizard','wizard-gale','Cuồng Phong Quyết',25,2,{kind:'area',shape:'cone',
 P('Wizard','wizard-breath','Khí Huyết Khai Thông',25,1,r=>({bonus:{internalEnergy:.5+.25*(r-1)}}));
 A('Wizard','wizard-mastery','Thuật Pháp Tinh Thông',30,1,{kind:'self',range:0,type:'bonus',cost:7,cd:6},r=>({buffs:[{type:'arcaneMastery',turns:2,power:.2+.025*(r-1),extraCost:1}]}));
 A('Ranger','ranger-shot','Chú Xạ Tiễn',1,0,{range:4.5,icon:'➶'},r=>({...damage('physical',3+2*(r-1),9+2*(r-1)),appliesShotMark:true,usesShotMark:true}));
-A('Ranger','ranger-snare','Bẫy Kẹp',1,1,{kind:'trap',range:4,radius:1,cost:4,cd:3,icon:'⌘'},r=>({...damage('physical',4+3*(r-1),9+3*(r-1)),trapStatus:status('root',1,45+5*(r-1))}));
+A('Ranger','ranger-snare','Bẫy Kẹp',1,1,{kind:'trap',trapTurns:2,range:4,radius:1,cost:4,cd:4,icon:'⌘'},r=>({...damage('physical',4+3*(r-1),9+3*(r-1)),trapStatus:status('root',1,45+5*(r-1))}));
 A('Ranger','ranger-retreat','Lùi Chiến Thuật',5,2,{kind:'dash',type:'bonus',cost:3,cd:3,icon:'↗'},r=>({range:2+.5*(r-1),dash:true}));
 P('Ranger','ranger-focus','Tâm Nhãn',5,0,r=>({bonus:{accuracy:4*r}}));
 A('Ranger','ranger-pierce','Xuyên Tâm Tiễn',10,0,{range:5,cost:4,cd:3,icon:'➶'},r=>({...damage('physical',11+3*(r-1),17+3*(r-1)),ignoreArmor:.15+.025*(r-1)}));
-A('Ranger','ranger-thorns','Bẫy Gai',15,1,{kind:'trap',range:4,radius:1.2,cost:4,cd:4,icon:'✣'},r=>({...damage('physical',10+3*(r-1),17+3*(r-1)),trapStatus:status('bleed',2,45+5*(r-1),{healthRatioOverride:.03})}));
+A('Ranger','ranger-thorns','Bẫy Gai',15,1,{kind:'trap',trapTurns:2,range:4,radius:1.2,cost:4,cd:4,icon:'✣'},r=>({...damage('physical',10+3*(r-1),17+3*(r-1)),trapStatus:status('bleed',2,45+5*(r-1),{healthRatioOverride:.03})}));
 A('Ranger','ranger-hawkeye','Ưng Nhãn Thuật',15,0,{kind:'self',range:0,type:'bonus',cost:6,cd:5},r=>({buffs:[{type:'precision',turns:2,accuracy:0,critBonus:5+2.5*(r-1),critDamage:10+5*(r-1)}]}));
 A('Ranger','ranger-rain','Nhất Vũ Tiễn',20,0,{kind:'area',range:4.5,radius:1.4,cost:6,cd:5,icon:'✣'},r=>({...damage('physical',13+3*(r-1),20+3*(r-1)),status:status('slow',2,30+5*(r-1),{power:.5})}));
 P('Ranger','ranger-survival','Đòn Chí Mạng',25,2,r=>({bonus:{critDamage:3*r}}));
 A('Ranger','ranger-volley','Tật Phong Tiễn',25,0,{kind:'area',shape:'line',range:5.5,width:1.2,cost:6,cd:6,icon:'➶'},r=>({...damage('physical',16+3*(r-1),24+3*(r-1)),status:status('offBalance',2,35+5*(r-1),{power:.25})}));
 A('Ranger','ranger-tempest','Bộc Liệt Tiễn',30,0,{kind:'enemy',range:4.5,radius:1.5,cost:7,cd:4,icon:'✣'},r=>damage('physical',14+4*(r-1),22+4*(r-1)));
-A('Warlock','warlock-drain','Hút Hồn',1,0,{range:4,cost:3,cd:1,icon:'☽'},r=>({...damage('magic',5+2*(r-1),[10,12,14,16,19][r-1]),secondary:secondary('physical','strength',.65+.025*(r-1)),drain:.1+.025*(r-1),drainMin:r}));
+A('Warlock','warlock-drain','Hút Hồn',1,0,{range:4,cost:3,cd:2,icon:'☽'},r=>({...damage('magic',5+2*(r-1),[10,12,14,16,19][r-1]),secondary:secondary('physical','strength',.65+.025*(r-1)),drain:.1+.025*(r-1),drainMin:r}));
 A('Warlock','warlock-armor','Hấp Huyết Giáp',1,0,{kind:'self',range:0,type:'bonus',cost:3,cd:4,icon:'◇'},r=>({hpCost:.04,minHealthRatio:.1,shieldFlat:15+5*(r-1),shieldHealth:.08+.005*(r-1),shieldTurns:2}));
 A('Warlock','warlock-chain','Xiềng Xích Ma Quái',5,2,{range:4,cost:3,cd:3,icon:'⌘'},r=>({...damage('magic',8+3*(r-1),14+3*(r-1)),secondary:secondary('physical','strength',.65+.025*(r-1)),status:status('root',1,40+2.5*(r-1))}));
 P('Warlock','warlock-covenant','Huyết Ước Vĩnh Cửu',5,0,r=>({bonus:{omniVamp:.5*r},passive:{singleTargetVampMin:[1,1,2,2,3][r-1]}}));
 A('Warlock','warlock-curse','Lời Nguyền Quỷ Ám',10,1,{range:5,cost:4,cd:4},r=>({...damage('magic',11+3*(r-1),17+3*(r-1)),secondary:secondary('physical','strength',.65+.025*(r-1)),status:status('disease',2,30+5*(r-1))}));
 A('Warlock','warlock-harvest','Thu Thập Hắc Ám',15,0,{kind:'self',range:0,radius:1.8,cost:5,cd:4,icon:'☽'},r=>({...damage('magic',12+3*(r-1),19+3*(r-1)),secondary:secondary('physical','strength',.65+.025*(r-1)),drain:.15+.025*(r-1),drainMin:2+(r-1),drainMinPerTarget:true}));
-A('Warlock','warlock-convert','Chuyển Hoá',15,0,{kind:'self',range:0,type:'bonus',cost:0,cd:6,icon:'↻'},r=>({hpCost:.05,manaGain:[2,2,3,3,4][r-1],buffs:[{type:'healingAmp',turns:2,power:.25+.025*(r-1)}]}));
+A('Warlock','warlock-convert','Chuyển Hoá',15,0,{kind:'self',range:0,type:'bonus',cost:0,cd:6,minHealthRatio:.1,icon:'↻'},r=>({hpCost:.05,manaGain:[2,2,3,3,4][r-1],buffs:[{type:'healingAmp',turns:2,power:.25+.025*(r-1)}]}));
 A('Warlock','warlock-eclipse','Nhật Thực',20,1,{kind:'area',range:5,radius:1.7,cost:6,cd:5,icon:'◉'},r=>({...damage('magic',15+3*(r-1),22+3*(r-1)),secondary:secondary('physical','strength',.65+.025*(r-1)),status:status('silence',1,35+5*(r-1))}));
-P('Warlock','warlock-mastery','Hắc Thuật Kỳ Bí',25,2,r=>({bonus:{innerPower:3*r,magicResist:3*r}}));
+P('Warlock','warlock-mastery','Hắc Thuật Kỳ Bí',25,2,r=>({bonus:{innerPower:3*r,magicResist:2*r}}));
 A('Warlock','warlock-sunder','Lưỡi Liềm Hư Không',25,2,{range:4,cost:6,cd:4},r=>({...damage('magic',17+3*(r-1),25+3*(r-1)),secondary:secondary('physical','strength',.65+.025*(r-1)),status:status('resistBreak',2,35+2.5*(r-1),{power:.25})}));
 A('Warlock','warlock-apocalypse','Đại Nạn Huyết Nguyệt',30,1,{kind:'self',range:0,radius:2.2,cost:7,cd:6,icon:'☽'},r=>({...damage('magic',18+3*(r-1),26+3*(r-1)),secondary:secondary('physical','strength',.65+.025*(r-1)),status:status('weakness',2,40+5*(r-1),{power:.15}),drain:.15,drainMin:2,drainMinPerTarget:true}));
 
@@ -110,12 +110,42 @@ A('Rogue','rogue-heartbreak','Xuyên Tâm Bạo Phá',55,0,{cost:11,cd:6},r=>({d
 P('Rogue','rogue-reprisal','Phản Ánh Truy Mệnh',55,1,r=>({passive:{dodgeDagger:{range:2.7,min:.4+.05*(r-1),max:.5+.05*(r-1)}}}));
 A('Rogue','rogue-death-seal','Tuyệt Mệnh Vô Tình',60,0,{range:1.8,type:'bonus',cost:12,cd:6},r=>({aura:{type:'deathSeal',turns:2,chance:100,requiresHit:false,evasionIgnore:.15+.025*(r-1),ratio:.1+.025*(r-1),stored:0}}));
 
-const rangerArt=['ranger-shot','ranger-snare','ranger-retreat','ranger-focus','ranger-pierce','ranger-hawkeye','ranger-thorns','ranger-rain','ranger-volley','ranger-survival','ranger-tempest'];
+
+// Completed Ranger / Warlock / Wizard document expansion.
+A('Ranger','ranger-twin','Nhị Trùng Tiễn',35,0,{range:4.5,cost:6,cd:5,strikes:2},r=>({...damage('physical',12+5*(r-1),20+5*(r-1)),rangerTwin:{trueMin:{base:4+2*(r-1),strength:.55},trueMax:{base:10+2*(r-1),strength:.55}},usesTwinMark:true}));
+A('Ranger','ranger-starpursuit','Linh Động Truy Tinh',35,1,{kind:'self',range:0,type:'bonus',cost:6,cd:6},r=>({buffs:[{type:'starPursuit',turns:2,statFlat:{armorPenetration:15+5*(r-1),omniVamp:3+1.5*(r-1)}}]}));
+A('Ranger','ranger-venomtrap','Bẫy Độc',40,0,{kind:'trap',trapTurns:2,range:4,radius:1.2,cost:6,cd:5},r=>({...damage('physical',23+5*(r-1),32+5*(r-1)),trapStatus:status('poison',2,45+5*(r-1)),onHitBuffs:[{type:'trapHaste',turns:1,amount:.5}]}));
+P('Ranger','ranger-bloodspirit','Khí Linh Huyết',45,0,r=>({passive:{bloodSpirit:{ratio:.025+.005*(r-1),minimum:[3,3,4,4,5][r-1]}}}));
+A('Ranger','ranger-smokecloud','Điệp Vân Tàn Kích',45,1,{kind:'area',range:2.5,radius:1.8,type:'bonus',cost:8,cd:6},r=>({casterField:{type:'rangerSmoke',turns:2,radius:1.8,damageType:'physical',physical:{min:{strength:.65+.05*(r-1)},max:{strength:.65+.05*(r-1)}},targetHealthDamage:.06+.005*(r-1),status:status('chokingSmoke',1,65+2.5*(r-1))}}));
+A('Ranger','ranger-ragearrow','Mũi Tên Cuồng Nộ',50,0,{range:4.5,cost:9,cd:6},r=>({...damage('physical',31+5*(r-1),42+5*(r-1)),onHitBuffs:[{type:'rangerFury',turns:2,statPercent:{strength:.25,accuracy:.15,armor:-.15,magicResist:-.15},statFlat:{critChance:15}}]}));
+A('Ranger','ranger-soulbreak','Phá Hồn Cung',55,0,{kind:'self',range:0,type:'bonus',cost:10,cd:5},r=>({buffs:[{type:'soulbreakCharge',turns:1,power:.1+.025*(r-1)}]}));
+A('Ranger','ranger-remnantbow','Tàn Hồn Cung',55,1,{kind:'self',range:0,type:'bonus',cost:10,cd:5},r=>({buffs:[{type:'remnantCharge',turns:1,power:.1+.025*(r-1)}]}));
+A('Ranger','ranger-sovereign','Bá Vương Tiễn',60,0,{range:4.5,cost:12,cd:6},r=>({...damage('physical',39+6*(r-1),50+6*(r-1)),ownedDebuffBonus:.15}));
+A('Warlock','warlock-soulpursuit','Truy Hồn Quyết',35,0,{range:4,cost:5,cd:3},r=>({...damage('magic',22+4*(r-1),28+4*(r-1)),secondary:secondary('physical','strength',.65+.025*(r-1)),drain:.15+.025*(r-1),drainMin:[3,3,4,4,5][r-1]}));
+A('Warlock','warlock-nightdemon','Dạ Quỷ Xuất Hồn',35,1,{kind:'area',shape:'cone',range:1.7,radius:1.7,angle:65*Math.PI/180,cost:7,cd:5},r=>({...damage('magic',20+3*(r-1),27+3*(r-1)),secondary:secondary('physical','strength',.7),status:status('fear',1,35+2.5*(r-1))}));
+A('Warlock','warlock-soulreaper','Lưỡi Hái Đoạt Hồn',40,0,{range:4,cost:8,cd:6},r=>({...damage('magic',31+4*(r-1),37+4*(r-1)),secondary:secondary('physical','strength',.7+.025*(r-1)),status:status('soulReap',2,40,{healingRatio:.15+.025*(r-1),healingMin:[3,3,4,4,5][r-1],reflectRatio:.15})}));
+P('Warlock','warlock-darkshroud','Vỏ Bọc Hắc Ám',45,0,r=>({passive:{darkShroud:.2*r}}));
+A('Warlock','warlock-soulfurnace','Lò Luyện Linh Hồn',45,1,{kind:'self',range:0,type:'bonus',cost:8,cd:6,hpCost:.05,minHealthRatio:.1},r=>({buffs:[{type:'soulFurnace',turns:2,power:.02+.005*(r-1),killHeal:.1}]}));
+A('Warlock','warlock-reversal','Nghịch Chuyển Càn Khôn',50,0,{kind:'self',range:0,radius:2,cost:10,cd:5},r=>({...damage('magic',37+4*(r-1),44+4*(r-1)),secondary:secondary('physical','strength',.7+.025*(r-1)),drain:.15,drainMin:3,drainMinPerTarget:true,statuses:[status('slow',1,40+5*(r-1),{power:.5}),status('offBalance',1,40+5*(r-1),{power:.25})]}));
+A('Warlock','warlock-indeterminate','Vô Định Quyết',55,0,{range:4,cost:9,cd:3,resetCooldownOnKill:true},r=>({damageType:'magic',magic:{min:{innerPower:1.25+.025*(r-1)},max:{innerPower:1.25+.025*(r-1)}},secondary:secondary('physical','strength',.75),trueProc:{chance:35+2.5*(r-1),health:.08+.005*(r-1)}}));
+A('Warlock','warlock-demonward','Hàng Ma Yểm Trấn',55,1,{kind:'area',range:3,radius:1.8,type:'bonus',cost:9,cd:5},r=>({casterField:{type:'demonWard',turns:2,radius:1.8,damageType:'magic',magic:{min:{innerPower:.65+.05*(r-1)},max:{innerPower:.65+.05*(r-1)}},targetMissingDamage:.08+.005*(r-1),status:status('disease',2,100)}}));
+A('Warlock','warlock-bloodeclipse','Lời Nguyền Huyết Thực',60,0,{range:3.5,cost:12,cd:5},r=>({...damage('magic',43+5*(r-1),50+5*(r-1)),secondary:secondary('physical','strength',.7+.025*(r-1)),anyDebuffBonus:.15,stealBuffChance:40+5*(r-1)}));
+A('Wizard','wizard-greatfire','Đại Hỏa Cầu',35,0,{kind:'area',range:3.7,radius:1.8,cost:8,cd:4},r=>({...damage('magic',25+4*(r-1),33+4*(r-1)),status:status('burn',2,40+5*(r-1))}));
+A('Wizard','wizard-iceprison','Băng Phách',35,1,{range:4.5,cost:8,cd:4},r=>({...damage('magic',26+5*(r-1),34+5*(r-1)),statuses:[status('freeze',1,35+2.5*(r-1)),status('chill',1,35+2.5*(r-1),{power:.4})]}));
+A('Wizard','wizard-fortified','Thân Pháp Gia Cường',40,0,{kind:'self',range:0,type:'bonus',cost:8,cd:6},r=>({buffs:[{type:'fortifiedMagic',turns:2,statPercent:{magicResist:.15+.025*(r-1)},statFlat:{damageReduction:r}}]}));
+A('Wizard','wizard-exorcism','Hàng Ma Quyết',45,0,{range:4.5,cost:10,cd:3},r=>({...damage('magic',28+6*(r-1),40+6*(r-1)),status:status('resistBreak',2,30+2.5*(r-1),{power:.25}),onHitEnergy:{chance:30+2.5*(r-1),missingRatio:.05}}));
+A('Wizard','wizard-fangshards','Toái Nha Thần Pháp',45,1,{kind:'area',shape:'line',range:2.2,width:1.2,cost:10,cd:6},r=>({damageType:'magic',magic:{min:{innerPower:.25+.025*(r-1)},max:{innerPower:.25+.025*(r-1)}},shardWaves:4}));
+A('Wizard','wizard-thundernova','Chấn Lôi Thuật',50,0,{kind:'enemy',range:4,radius:1.8,cost:12,cd:6},r=>({...damage('magic',38+6*(r-1),48+6*(r-1)),statuses:[status('paralysis',1,35+2.5*(r-1)),status('disarm',1,35+2.5*(r-1))]}));
+P('Wizard','wizard-eternalmana','Ma Lực Vĩnh Cửu',55,0,r=>({passive:{eternalMana:2+.5*(r-1)}}));
+A('Wizard','wizard-blink','Dịch Chuyển Phép Thuật',55,1,{kind:'area',range:1.5,type:'bonus',cost:11,cd:6,teleport:true,overWalls:true},r=>({range:[1.5,1.5,1.75,1.75,2][r-1],shieldFlat:15+5*(r-1),shieldMana:.5+.025*(r-1),shieldTurns:2}));
+A('Wizard','wizard-goldbind','Kim Định Chân Thuật',60,0,{range:4.5,cost:14,cd:6},r=>({...damage('magic',48+6*(r-1),60+6*(r-1)),status:status('goldBind',1,25+2.5*(r-1))}));
+
+const rangerArt=['ranger-shot','ranger-snare','ranger-retreat','ranger-focus','ranger-pierce','ranger-hawkeye','ranger-thorns','ranger-rain','ranger-volley','ranger-survival','ranger-tempest','ranger-twin','ranger-starpursuit','ranger-venomtrap','ranger-bloodspirit','ranger-smokecloud','ranger-ragearrow','ranger-soulbreak','ranger-remnantbow','ranger-sovereign'];
 const columns={Ranger:{'ranger-focus':0,'ranger-retreat':1,'ranger-hawkeye':0,'ranger-thorns':1,'ranger-volley':0,'ranger-survival':1}};
 for(const [classId,c] of Object.entries(C)){
  const previous=[null,null];
  for(const level of [...new Set(c.skills.map(n=>n.level))].sort((a,b)=>a-b)){const row=c.skills.filter(n=>n.level===level);row.forEach((n,index)=>{n.column=columns[classId]?.[n.id]??(row.length===1?0:index);if(level%2===0){n.column=null;n.prereqs=[];return;}n.prereqs=previous[n.column]?[[previous[n.column],1]]:[];previous[n.column]=n.id;});}
 }
-for(const [classId,c] of Object.entries(C)){c.basic.art={atlas:classId.toLowerCase(),index:0,...(['Fighter','Paladin','Rogue'].includes(classId)?{rows:6}:{})};c.skills.forEach((skill,index)=>{skill.art={atlas:classId.toLowerCase(),index:classId==='Ranger'?rangerArt.indexOf(skill.id)+1:index+1,...(['Fighter','Paladin','Rogue'].includes(classId)?{rows:6}:{})};});c.skills.sort((a,b)=>a.level-b.level);c.passives=c.skills.filter(s=>s.activation==='passive');}
+for(const [classId,c] of Object.entries(C)){c.basic.art={atlas:classId.toLowerCase(),index:0,rows:6};c.skills.forEach((skill,index)=>{skill.art={atlas:classId.toLowerCase(),index:classId==='Ranger'?rangerArt.indexOf(skill.id)+1:index+1,rows:6};});c.skills.sort((a,b)=>a.level-b.level);c.passives=c.skills.filter(s=>s.activation==='passive');}
 root.RemnantSkillCatalog={damage};
 })(globalThis);
