@@ -763,5 +763,12 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 
 .martial-controls{margin:6px 0}.martial-controls[hidden]{display:none}.martial-controls button{display:flex;width:100%;align-items:center;gap:7px;background:#e8dcb9;color:#18372c;padding:7px 9px;font-weight:700;border:1px solid #c6a75f;border-radius:7px}.martial-controls button>span{width:30px;height:30px;flex:none;overflow:hidden;border-radius:4px}.martial-controls small{font-size:9px;margin-left:auto}.martial-controls button:disabled{opacity:.5}
 
-/* Shared Mawles atlas: creature poses, skill portraits and waterfall landmark. */
-.actor-art[data-actor-sheet="mawles"],.art-mawles{background-image:url(actor-mawles.webp)}
+/* The first Mawles icon row is portraits. The other three are the foes' skills. */
+.actor-art[data-actor-sheet="mawles"]{background-image:url(actor-mawles.webp)}
+.art-mawles{background-image:url(skill-mawles.webp)}
+.mawles-portrait{background-size:400% 400%}
+.encounter-members>.encounter-member-with-skills{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;column-gap:10px;row-gap:6px}
+.encounter-member-with-skills .foe-avatar{width:46px;height:46px;border-radius:4px;grid-row:span 2}
+.encounter-skill-list{display:flex;flex-wrap:wrap;gap:5px;grid-column:2 / -1}
+.encounter-skill{display:block;width:32px;height:32px;border:1px solid #a3835877;border-radius:4px;line-height:0;cursor:help}
+.encounter-skill:focus-visible{outline:2px solid #e6c681;outline-offset:2px}

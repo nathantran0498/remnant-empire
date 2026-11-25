@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.55.2**.
+Game RPG chiến thuật theo lượt · **v0.55.3**.
 
 ## Vào game
 
@@ -27,6 +27,7 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 
 | Phiên bản | Cập nhật tổng thể |
 |---|---|
+| **0.55.3** | Thêm chân dung và 12 hình kỹ năng riêng của quái Mawles trong màn xem trước và arena. |
 | **0.55.2** | Giảm giật khi khám phá Mawles bằng cách lưu sẵn nền và cụm hoa, bỏ qua hoạt ảnh ngoài khung nhìn và giảm cập nhật giao diện thừa. |
 | **0.55.1** | Thu Mawles còn 85×48, phân bố lại cụm cây, bụi hoa, đá và thân cây đổ; giữ thác/hang, thêm dòng nước, bọt và gợn hồ lặp liên tục, dãy núi Bắc/cửa hang mới và 3 arena (tổng 5). |
 | **0.55.0** | Thêm Thung lũng Mawles 92×52, quái Lv26–32, hồ sen/thác nước và hai arena. Chính tuyến 7 qua Cedric và Mật thám Simon; cập nhật chỉ số, kỹ năng quái theo bảng mới, thêm Nhược Kháng, Thương Ngân và Báo Thù. |
