@@ -802,3 +802,22 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 [data-combat-name="boss"]{--combat-name:#ffb163;--combat-name-dark:#893906}
 [data-combat-name],#battle-view #hero-name[data-combat-name]{color:var(--combat-name)}
 #turns [data-combat-name],#combat-party-tabs [data-combat-name],#revive-targets [data-combat-name],.volley-pick [data-combat-name]{color:var(--combat-name-dark)}
+
+.training-heading{flex-wrap:wrap;margin-bottom:10px}
+.training-heading h2{margin-bottom:0;padding-right:0}
+.training-wallet{float:none;margin:0}
+.training-roster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:14px 0}
+.training-roster button{display:flex;align-items:center;gap:8px;min-width:0;padding:5px 8px;text-align:left;font-size:11px;line-height:1.4}
+.training-roster button[aria-pressed="true"]{background:#eed59a;border-color:#e0b75d;color:#352917}
+.training-portrait{display:block;width:30px;height:30px;flex:none;overflow:hidden;border-radius:4px}
+.training-portrait .companion-portrait-art{display:block;width:100%;height:100%;background-position:center 28%;background-size:cover}
+.training-workbench{padding:12px;margin:16px 0;border:1px solid #a38b574f;border-radius:7px;background:#10251c}
+.training-workbench h3{margin:0 0 6px;font-size:14px}
+.training-workbench .companion-progress{margin-bottom:10px}
+.training-packages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.training-packages button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 4px;line-height:1.35;font-size:11px}
+.training-packages small{font-size:9px}
+.training-confirm{margin-top:10px;padding:9px 10px;border:1px solid #b89b61;border-radius:5px;background:#393622}
+.training-confirm p{margin:0 0 8px;color:#f4dfad}
+.training-notice{margin:8px 0 0}
+.harrington-options:has(#open-companion-training)+[data-world-close]{margin-top:14px}

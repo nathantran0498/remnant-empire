@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.56.1**.
+Game RPG chiến thuật theo lượt · **v0.57.0**.
 
 ## Vào game
 
@@ -27,6 +27,7 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 
 | Phiên bản | Cập nhật tổng thể |
 |---|---|
+| **0.57.0** | Thêm nhiệm vụ và huấn luyện Đồng Hành tại Anderson từ Lv10. Giới hạn XP Đồng Hành theo cấp nhân vật chính. |
 | **0.56.1** | Phân màu tên trong combat theo đơn vị điều khiển được, đồng minh tự hành động, kẻ địch và boss. |
 | **0.56.0** | Thêm 20 chân dung quái và 17 chân dung NPC, đồng bộ màn xem trước bãi quái, thêm thống kê từng đơn vị sau trận và tăng nguyên liệu rơi từ quái Mawles, thêm Thô Mộc và Đàn Mộc. Lò rèn chế tạo tới Lv45 và bán tới Lv35. |
 | **0.55.3** | Thêm chân dung và 12 hình kỹ năng riêng của quái Mawles trong màn xem trước và arena. |

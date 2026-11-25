@@ -114,11 +114,46 @@ function learnReason(p,id){const n=nodeById(id);if(!n)return 'Kỹ năng không 
 function learn(p,id){if(learnReason(p,id))return false;const s=p.companions.roster[nodeById(id).ownerId];s.ranks[id]=(s.ranks[id]||0)+1;return true;}
 function assign(p,id,slot){const n=nodeById(id);if(!n)return false;const s=state(p,n.ownerId);if(!s.unlocked||slot<0||slot>3||!Number.isInteger(slot)||!s.ranks[id]||n.activation!=='active')return false;const prev=s.loadout.indexOf(id),old=s.loadout[slot];if(prev>=0)s.loadout[prev]=old;s.loadout[slot]=id;return true;}
 function setParty(p,id){normalize(p);if(id!==null&&(!Object.hasOwn(CATALOG,id)||!p.companions.roster[id].unlocked))return false;p.companions.activeId=id;return true;}
-function gainXP(p,id,amount){const s=state(p,id);if(!s?.unlocked)return 0;const before=s.level;s.xp+=integer(amount);normalize(p);return p.companions.roster[id].level-before;}
+function xpRoom(p,member){
+ const cap=R.clampLevel(p.level);
+ if(!member?.unlocked||member.level>cap||member.level===R.MAX_LEVEL)return 0;
+ let room=(cap===R.MAX_LEVEL?0:R.xpRequired(cap)-1)-member.xp;
+ for(let level=member.level;level<cap;level++)room+=R.xpRequired(level);
+ return Math.max(0,room);
+}
+function grantXP(p,id,amount){
+ const member=state(p,id),xp=Math.min(integer(amount),xpRoom(p,member));
+ if(!xp)return {xp:0,levels:0};
+ member.xp+=xp;
+ return {xp,levels:normalize(p).roster[id].level-member.level};
+}
+function gainXP(p,id,amount){return grantXP(p,id,amount).levels;}
+const TRAINING_MIN_LEVEL=10;
+const TRAINING_PACKAGES=[{cost:200,xp:100},{cost:500,xp:275},{cost:1000,xp:575}];
+function trainingOffer(p,id,xp){
+ const pack=TRAINING_PACKAGES.find(option=>option.xp===xp);
+ if(!pack)return null;
+ const member=state(p,id),cap=R.clampLevel(p.level);
+ const granted=Math.min(pack.xp,xpRoom(p,member));
+ let reason='';
+ if(cap<TRAINING_MIN_LEVEL)reason=`Cần đạt cấp ${TRAINING_MIN_LEVEL} để huấn luyện.`;
+ else if(!member?.unlocked)reason='Đồng Hành chưa mở khóa.';
+ else if(member.level===R.MAX_LEVEL)reason='Đồng Hành đã đạt cấp tối đa.';
+ else if(!granted)reason=`Đồng Hành đã chạm giới hạn XP của nhân vật chính Lv.${cap}.`;
+ else if(integer(p.relz,root.RemnantEconomy.MAX_RELZ)<pack.cost)reason='Không đủ Relz.';
+ return {...pack,granted,reason};
+}
+function train(p,id,xp){
+ const offer=trainingOffer(p,id,xp);
+ if(!offer||offer.reason)return null;
+ const result=grantXP(p,id,offer.granted);
+ p.relz=integer(p.relz,root.RemnantEconomy.MAX_RELZ)-offer.cost;
+ return result;
+}
 function makeActor(p,id='samaira'){const s=state(p,id);if(!s?.unlocked)return null;const d=CATALOG[id],a=C.makeActor(stats(p,id),{id:'companion-'+id,companionId:id,controllable:true,name:d.name,classId:id[0].toUpperCase()+id.slice(1),role:d.role,icon:d.icon||'⚓',team:'hero',x:3.2,y:7.5});a.basic=basic(id);a.activeSkills=s.loadout.map(key=>ability(p,key));a.kit=[a.basic,...a.activeSkills.filter(Boolean)];return a;}
 function summon(source,definition,point){const stat=key=>R.effectiveStat(source,key),a=C.makeActor({strength:stat('strength'),innerPower:stat('innerPower'),health:Math.max(1,Math.floor(source.maxhp*definition.health+1e-9)),armor:stat('armor')*definition.defense,magicResist:stat('magicResist')*definition.defense,accuracy:stat('accuracy')*definition.defense,evasion:stat('evasion')*definition.evasion,speed:6,agility:stat('agility'),energy:1,internalEnergy:0,critChance:stat('critChance'),critDamage:stat('critDamage'),damageReduction:0,omniVamp:0,level:source.level},{id:'summon-'+source.id,name:'Quỷ Cẩu',role:'Triệu hồi · Samaira',species:'soulHound',archetype:'guard',range:1.5,team:'hero',summonerId:source.id,summonTurns:definition.turns,createdSourceTurn:source.turnCount,x:point.x,y:point.y});a.basic={id:'attack',name:'Vuốt Quỷ Cẩu',activation:'active',type:'action',kind:'enemy',range:1.5,cost:0,cd:0,art:art(7),...physical(0,0,1),physical:{min:{base:stat('strength')*definition.min},max:{base:stat('strength')*definition.max}},status:{type:'bleed',turns:2,chance:definition.chance,requiresHit:true,healthRatioOverride:.03}};a.kit=[a.basic];return a;}
-function scrollUseReason(p,companionId,scrollId){const item=root.RemnantEconomy.KNOWLEDGE_SCROLLS[scrollId];if(!item)return 'Cuộn sách không hợp lệ.';if(!CATALOG[companionId])return 'Đồng hành không hợp lệ.';const s=state(p,companionId);if(!s.unlocked)return 'Đồng hành chưa mở khóa.';if(s.level>=R.MAX_LEVEL)return 'Đồng hành đã đạt cấp tối đa.';if(integer(p.knowledgeScrolls?.[scrollId])<1)return 'Đã hết cuộn sách.';return '';}
-function useScroll(p,companionId,scrollId){if(scrollUseReason(p,companionId,scrollId))return null;const item=root.RemnantEconomy.KNOWLEDGE_SCROLLS[scrollId];p.knowledgeScrolls[scrollId]--;const levels=gainXP(p,companionId,item.xp);return {xp:item.xp,levels};}
+function scrollUseReason(p,companionId,scrollId){const item=root.RemnantEconomy.KNOWLEDGE_SCROLLS[scrollId];if(!item)return 'Cuộn sách không hợp lệ.';if(!Object.hasOwn(CATALOG,companionId))return 'Đồng hành không hợp lệ.';const s=state(p,companionId);if(!s.unlocked)return 'Đồng hành chưa mở khóa.';if(s.level>=R.MAX_LEVEL)return 'Đồng hành đã đạt cấp tối đa.';if(!xpRoom(p,s))return 'Đồng Hành đã chạm giới hạn XP của nhân vật chính.';if(integer(p.knowledgeScrolls?.[scrollId])<1)return 'Đã hết cuộn sách.';return '';}
+function useScroll(p,companionId,scrollId){if(scrollUseReason(p,companionId,scrollId))return null;const item=root.RemnantEconomy.KNOWLEDGE_SCROLLS[scrollId];p.knowledgeScrolls[scrollId]--;return grantXP(p,companionId,item.xp);}
 function portrait(id='samaira'){const d=CATALOG[id];return `<span class="companion-portrait-art companion-portrait-${d.id}" role="img" aria-label="${d.name}"></span>`;}
 function createUI(bridge){
  const $=s=>root.document.querySelector(s);let detail=null,chosen=null,pane='profile',scrollNotice='';
@@ -128,6 +163,67 @@ function createUI(bridge){
  if(!$('#companions-view'))$('#character-view').insertAdjacentHTML('afterend','<section id="companions-view" class="workspace-view" aria-label="Đồng Hành" hidden><div id="companion-content"></div></section>');
  const tip=skill=>`data-tooltip-heading="${esc(skill.name)}" data-tooltip="${esc(skill.name)}" data-tooltip-html="${esc(R.skillMetaHTML(skill)+R.skillBodyHTML(skill,stats(bridge.profile(),skill.ownerId||detail||'samaira')))}"`;
  const progress=s=>`<div class="companion-progress"><div><span>Cấp ${s.level}</span><b>${s.level===R.MAX_LEVEL?'Cấp tối đa':`${s.xp} / ${R.xpRequired(s.level)} XP`}</b></div><span class="xp-track"><i style="width:${s.level===R.MAX_LEVEL?100:s.xp/R.xpRequired(s.level)*100}%"></i></span></div>`;
+ function training(host,onBack){
+  const E=root.RemnantEconomy;
+  const party=normalize(bridge.profile());
+  const roster=Object.values(CATALOG).filter(d=>party.roster[d.id].unlocked).sort((a,b)=>a.name.localeCompare(b.name,'vi'));
+  let selected=party.activeId||roster[0]?.id,pending=null,notice='';
+
+  function buy(xp){
+   const p=bridge.profile(),result=bridge.canEdit()&&train(p,selected,xp);
+   pending=null;
+   if(result){
+    const member=state(p,selected);
+    bridge.changed();
+    notice=`${CATALOG[selected].name} nhận ${E.format(result.xp)} XP${result.levels?` · Lên cấp ${member.level}`:''}.`;
+   }else notice='Không thể huấn luyện. Hãy kiểm tra Relz và giới hạn XP.';
+   render('#training-title');
+  }
+  function render(focus='#training-title'){
+   const p=bridge.profile(),member=selected?state(p,selected):null,canEdit=bridge.canEdit();
+   const offers=member?TRAINING_PACKAGES.map(({xp})=>trainingOffer(p,selected,xp)):[];
+   const confirmation=pending&&offers.find(offer=>offer.xp===pending);
+   const blocked=!canEdit?'Chỉ huấn luyện ngoài chiến đấu.':offers[0]?.granted===0?offers[0].reason:'';
+   host.innerHTML=`<div class="coach-heading training-heading"><div>
+    <span class="eyebrow">ANDERSON · THÀNH SOLGAARD</span><h2 id="training-title" tabindex="-1">Huấn luyện Đồng Hành</h2>
+   </div><div class="shop-wallet training-wallet">${E.walletHTML(p.relz)}</div></div>
+   ${member?`<p>Chọn Đồng Hành và gói XP. Giới hạn theo cấp nhân vật chính là Lv.${p.level}.</p>
+   <div class="training-roster" role="group" aria-label="Chọn Đồng Hành">${roster.map(d=>`<button type="button" data-training-companion="${d.id}" aria-pressed="${selected===d.id}">
+    <span class="training-portrait" aria-hidden="true">${portrait(d.id)}</span><span>${esc(d.name)}</span>
+   </button>`).join('')}</div>
+   <section class="training-workbench" aria-label="Gói huấn luyện">
+    <h3>${esc(CATALOG[selected].name)}</h3>${progress(member)}
+    <div class="training-packages">${offers.map(({xp,cost,granted,reason})=>`<button type="button" data-training-package="${xp}" ${reason||!canEdit?'disabled':''}>
+     <strong>+${xp} XP</strong><span>${E.format(cost)} Relz</span>
+     ${reason==='Không đủ Relz.'&&!blocked?`<small>${reason}</small>`:granted>0&&granted<xp?`<small>Thực nhận ${granted} XP</small>`:''}
+    </button>`).join('')}</div>
+    ${blocked?`<p>${esc(blocked)}</p>`:''}
+    ${confirmation?`<div class="training-confirm" role="group" aria-label="Xác nhận huấn luyện" tabindex="-1">
+     <p>Gói ${confirmation.xp} XP vượt giới hạn. ${esc(CATALOG[selected].name)} sẽ nhận <b>${confirmation.granted} XP</b> với giá <b>${E.format(confirmation.cost)} Relz</b>.</p>
+     <div class="world-dialog-actions"><button type="button" id="training-cancel">Hủy</button><button type="button" class="primary" id="training-confirm">Xác nhận</button></div>
+    </div>`:''}
+    ${notice?`<p class="training-notice" role="status">${esc(notice)}</p>`:''}
+   </section>`:'<p>Chưa có Đồng Hành nào mở khóa.</p>'}
+   <div class="world-dialog-actions"><button type="button" id="training-back">← Quay lại Anderson</button></div>`;
+   host.querySelectorAll('[data-training-companion]').forEach(button=>button.onclick=()=>{
+    selected=button.dataset.trainingCompanion;pending=null;notice='';render(`[data-training-companion="${selected}"]`);
+   });
+   host.querySelectorAll('[data-training-package]').forEach(button=>button.onclick=()=>{
+    const xp=Number(button.dataset.trainingPackage),offer=trainingOffer(bridge.profile(),selected,xp);
+    if(!offer||offer.reason||!bridge.canEdit())return;
+    if(offer.granted<xp){pending=xp;notice='';render('.training-confirm');}
+    else buy(xp);
+   });
+   const confirm=host.querySelector('#training-confirm');
+   if(confirm){
+    confirm.onclick=()=>buy(confirmation.xp);
+    host.querySelector('#training-cancel').onclick=()=>{pending=null;render(`[data-training-package="${confirmation.xp}"]`);};
+   }
+   host.querySelector('#training-back').onclick=onBack;
+   host.querySelector(focus)?.focus();
+  }
+  render();
+ }
  function scrolls(p,id,canEdit){const E=root.RemnantEconomy;return `<section class="companion-scrolls" aria-label="Cuộn Sách Tri Thức"><div class="companion-scroll-heading"><h3>Cuộn Sách Tri Thức</h3><span>XP Đồng Hành</span></div><div class="companion-scroll-grid">${Object.values(E.KNOWLEDGE_SCROLLS).map(item=>{const count=integer(p.knowledgeScrolls?.[item.id]),reason=!canEdit?'Kết thúc giao tranh để sử dụng.':scrollUseReason(p,id,item.id),color=root.RemnantProgression.RARITIES.find(r=>r.id===item.rarity).color;return `<span class="companion-scroll-wrap" data-scroll-entry="${item.id}" tabindex="0" data-tooltip-style="item" data-tooltip-heading="${esc(item.name)}" data-tooltip="${esc(item.name)}" data-tooltip-html="${esc(E.scrollDetails(item.id)+(reason?'<p>'+esc(reason)+'</p>':''))}"><button class="companion-scroll" data-companion-scroll="${item.id}" style="--rarity:${color}" aria-label="Dùng ${item.name}, +${item.xp} XP, có ${count}" ${reason?'disabled':''}><span class="companion-scroll-art">${root.RemnantItemArt.consumable(item.id)}<b>${count}</b><small>${item.tier}</small></span><strong>+${item.xp} XP</strong></button></span>`;}).join('')}</div><p class="companion-scroll-notice" role="status" aria-live="polite">${esc(scrollNotice)}</p></section>`;}
  function focus(selector){$('#companion-content').querySelector(selector)?.focus({preventScroll:true});}
  function changed(selector){bridge.changed();render();if(selector)focus(selector);}
@@ -162,7 +258,7 @@ function createUI(bridge){
   else if(slot){const index=Number(slot.dataset.companionSlot??slot.dataset.companionEquip);if(chosen&&bridge.canEdit()&&assign(p,chosen,index))changed(`[data-companion-slot="${index}"]`);else if(!chosen&&state(p,detail).loadout[index]){chosen=state(p,detail).loadout[index];render();focus(`[data-companion-slot="${index}"]`);}}
  });
  $('#companion-content').addEventListener('keydown',event=>{const tab=event.target.closest('[data-companion-tab]');if(tab&&['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();pane=event.key==='Home'?'profile':event.key==='End'?'skills':pane==='profile'?'skills':'profile';render();focus(`[data-companion-tab="${pane}"]`);}});
- return {render,reset(){detail=null;chosen=null;pane='profile';scrollNotice='';}};
+ return {render,training,reset(){detail=null;chosen=null;pane='profile';scrollNotice='';}};
 }
-root.RemnantCompanions={CATALOG,NODES,SATIVA_NODES,ZAGREUS_NODES,ROBIN_NODES,WRATHNAR_NODES,CARLIA_NODES,BRUNO_NODES,FLEURDELYS_NODES,CYNTHIA_NODES,ANASTASIA_NODES,nodesFor,statSchema,normalize,state,points,unspentPoints,stats,basic,ability,learnReason,learn,assign,setParty,gainXP,scrollUseReason,useScroll,makeActor,summon,portrait,createUI};
+root.RemnantCompanions={CATALOG,NODES,SATIVA_NODES,ZAGREUS_NODES,ROBIN_NODES,WRATHNAR_NODES,CARLIA_NODES,BRUNO_NODES,FLEURDELYS_NODES,CYNTHIA_NODES,ANASTASIA_NODES,nodesFor,statSchema,normalize,state,points,unspentPoints,stats,basic,ability,learnReason,learn,assign,setParty,gainXP,grantXP,TRAINING_MIN_LEVEL,trainingOffer,train,scrollUseReason,useScroll,makeActor,summon,portrait,createUI};
 })(globalThis);
