@@ -17,6 +17,19 @@ ATLAS.cynthia={"width":1774,"height":887,"cols":4,"rows":2,"rects":[[95,33,249,3
 ATLAS.anastasia={"width":1774,"height":887,"cols":4,"rows":2,"rects":[[91,6,233,428,0,0,444,444],[516,7,252,426,444,0,443,444],[968,7,252,425,887,0,443,444],[1386,7,302,426,1330,0,444,444],[91,450,225,425,0,444,444,443],[507,450,252,424,444,444,443,443],[955,450,262,424,887,444,443,443],[1380,450,326,425,1330,444,444,443]]};
 ATLAS.mawles={"width":1254,"height":1254,"cols":4,"rows":5,"rects":[[7,5,264,240,0,0,282,250],[302,7,255,234,296,0,281,250],[586,9,281,232,579,0,303,250],[889,10,363,233,883,0,371,250],[3,260,279,224,0,251,282,240],[283,266,304,215,283,251,304,240],[587,267,307,214,587,251,307,240],[895,264,356,216,895,251,359,240],[7,496,249,257,0,490,256,263],[260,523,282,230,260,503,282,250],[543,520,307,233,543,503,307,250],[851,523,401,227,851,503,403,250]]};
 const MAWLES_FOES=['flowerchomper','silverlion','monkey'];
+// Portrait cells run left to right, with four portraits per row.
+const FOE_PORTRAITS=[
+ 'wolf','bandit','archer','shaman',
+ 'alpha','bat','crocodile','lumberjack',
+ 'darktree','krokk','bird','poisonSoldier',
+ 'darkSorcerer','racule','frontierThief','frontierInfantry',
+ 'frontierArcher','leopard','bearCub','greatBear'
+];
+const NPC_PORTRAITS=[
+ 'cedric','anderson','harrington','arch','von','remy',
+ 'mickey','ulricht','coach-solgaard','ivan','coach-frontier','alaric',
+ 'elise','garrick','oren','lukas','simon'
+];
 const CLASS_ROWS=['Fighter','Paladin','Rogue','Ranger','Warlock','Wizard'];
 const NPC_INDEX={harrington:0,arch:1,'von-schwarzer':2,cedric:3,remy:4,mickey:5,ulricht:6,ivan:7};
 const FOE_INDEX={wolf:0,alpha:1,crocodile:2,krokk:3,bat:4,racule:5,bird:6,darktree:7,guard:8,bandit:8,archer:9,mage:10,shaman:10,lumberjack:11,poisonSoldier:12,infected:12,darkSorcerer:13};
@@ -95,11 +108,16 @@ function draw(g,unit,x,y,height,now=0,options={}){
  g.restore();return true;
 }
 function portraitHTML(unit={}){const row=CLASS_ROWS.indexOf(unit.classId);if(row<0)return '';const gender=unit.gender==='female'?'female':'male',index=row+(gender==='female'?6:0);return `<span class="actor-art actor-portrait class-portrait" data-actor-sheet="portraits" data-actor-id="${unit.classId}" data-portrait-gender="${gender}" data-portrait-index="${index}" aria-hidden="true" style="--portrait-x:${index%3*50}%;--portrait-y:${Math.floor(index/3)*100/3}%"></span>`;}
-function html(unit={},full=false){if(!full&&CLASS_ROWS.includes(unit.classId)&&['male','female'].includes(unit.gender))return portraitHTML(unit);
+function html(unit={},full=false){
  if(!full){
+  const npcIndex=NPC_PORTRAITS.indexOf(unit.id);
+  if(npcIndex>=0)return `<span class="actor-art actor-portrait npc-portrait" data-actor-sheet="npc-portraits" data-actor-id="${unit.id}" aria-hidden="true" style="background-position:${npcIndex%3*50}% ${Math.floor(npcIndex/3)*20}%"></span>`;
+  if(CLASS_ROWS.includes(unit.classId)&&['male','female'].includes(unit.gender))return portraitHTML(unit);
   const foeType=unit.foeType||unit.species;
   const column=MAWLES_FOES.indexOf(foeType);
   if(column>=0)return `<span class="actor-art actor-portrait art-mawles mawles-portrait" data-actor-sheet="mawles-portraits" data-actor-id="${foeType}" aria-hidden="true" style="background-position:${column*100/3}% 0%"></span>`;
+  const index=FOE_PORTRAITS.indexOf(foeType);
+  if(index>=0)return `<span class="actor-art actor-portrait foe-portrait" data-actor-sheet="foe-portraits" data-actor-id="${foeType}" aria-hidden="true" style="background-position:${index%4*100/3}% ${Math.floor(index/4)*25}%"></span>`;
  }
  const def=identity({...unit,fxRear:false}),{sheet,r}=crop(def);let [x,y,w,h]=r;if(!full){const id=unit.foeType||unit.species,wide=['wolf','alpha','crocodile','krokk','leopard','greatBear','bearCub','soulHound'].includes(id),flying=['bat','racule'].includes(id);if(wide||flying||id==='bird'||id==='darktree'){const size=Math.min(w,h*(wide?.65:.62)),center=x+w*(wide?.76:id==='bird'?.72:.5);x=Math.max(r[0],Math.min(r[0]+r[2]-size,center-size/2));w=size;y+=h*(id==='alpha'?.12:wide?.3:flying?.28:id==='bird'?.05:.25);h*=wide?.65:.6;}else{const center=x+w*.48;w=Math.min(w,h*.52);x=center-w/2;h*=.41;y+=r[3]*.015;}}
  const position=(start,total,size)=>total===size?0:start/(total-size)*100;

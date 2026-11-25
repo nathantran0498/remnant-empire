@@ -32,3 +32,12 @@ test('main chain 7 unlocks after 6 and level 26; every objective, turn-in, rewar
  for(const id of ['mawles-fur','mawles-stones','mawles-report'])assert.ok(m.I.get('quest:'+id));assert.equal(xp,6400);assert.ok(J.chainComplete(p,'mawlesResearch'));assert.equal(J.worldPoints(p,'mawles').length,0);
 });
 test('Mawles arenas are isolated from forests and all drops obey zone and level',()=>{for(const roll of [0,.999]){const id=m.A.chooseForZone('mawles',()=>roll);assert.ok(m.A.MAWLES_IDS.includes(id));assert.ok(!m.A.FOREST_IDS.includes(id));assert.equal(m.A.get(id).theme,'mawles');}assert.equal(m.Q.materialDrops([{type:'silverlion'}],'mawles',()=>0)[0].id,'hide');assert.equal(m.Q.materialDrops([{type:'flowerchomper'}],'mawles',()=>0)[0].id,'gem');assert.equal(m.Q.materialDrops([{type:'silverlion'}],'irrowa',()=>0).length,0);});
+
+test('each defeated Mawles creature always drops three to five units of its material',()=>{
+ for(const [roll,amount] of [[0,3],[.5,4],[.99999,5]]) {
+  const members=['silverlion','monkey','flowerchomper'].map(type=>({type}));
+  const drops=m.Q.materialDrops(members,'mawles',()=>roll);
+  assert.equal(drops.find(drop=>drop.id==='hide').amount,2*amount);
+  assert.equal(drops.find(drop=>drop.id==='gem').amount,amount);
+ }
+});

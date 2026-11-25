@@ -36,11 +36,20 @@ test('new equipment art covers every template and keeps all rarity/crafted varia
  for(const item of P.standardItems()){assert.doesNotMatch(I.gear(item),/data-item-art-fallback/);assert.equal(I.gear(item),I.gear({...item,id:item.id+'~craft-9-deadbeef'}));if(item.requiredLevel>=40)assert.equal(I.get('gear:'+item.templateId).premium,true);}
  const html=readFileSync(new URL('../dist/Remnant-of-the-Empire.html',import.meta.url),'utf8');for(let atlas=12;atlas<=15;atlas++){const bytes=readFileSync(new URL('../dist/assets/item-atlas-'+atlas+'.webp',import.meta.url));assert.ok(html.includes(bytes.toString('base64')));}
 });
-test('all 112 nonstarter recipes through Lv60 keep slot materials, 75% Common fee and persistence',()=>{
- const {Q,P}=model();assert.equal(Q.craftRecipes().length,112);
- for(const recipe of Q.craftRecipes())assert.equal(recipe.price,Math.floor(15*(recipe.level+1)*.75));
- const id='weapon-fighter-60',p=P.normalizeProgress({version:10,inventoryVersion:1,classId:'Fighter',level:60,relz:1000,world:{materials:{'industrial-wood-5':3,'industrial-stone-5':3}}});assert.equal(Q.craftReason(p,id,5,5),'');
- const crafted=Q.craft(p,id,5,5,()=>.99);assert.ok(crafted);assert.equal(crafted.requiredLevel,60);assert.equal(p.relz,314);assert.equal(p.world.materials['industrial-wood-5'],0);assert.equal(p.world.materials['industrial-stone-5'],0);assert.equal(P.quantity(P.normalizeProgress(plain(p)),crafted.id),1);
+test('Lv50–60 gear is neither crafted nor sold, and Arch sells Common gear through Lv35',()=>{
+ const {Q,P}=model(),p=P.normalizeProgress({version:10,inventoryVersion:1,classId:'Fighter',level:60,relz:10000,world:{materials:{'industrial-sandal-5':10,'industrial-copper-5':10}}});
+ const recipes=Q.craftRecipes();
+ assert.equal(recipes.length,86);
+ for(const recipe of recipes)assert.equal(recipe.price,Math.floor(15*(recipe.level+1)*.75));
+ assert.equal(Math.max(...recipes.map(recipe=>recipe.level)),45);
+ assert.ok(Q.buyGear(p,'gear-armor-heavy-35-Common'));
+ const before=plain(p);
+ for(const level of [40,50,60])assert.equal(Q.buyGear(p,`gear-weapon-fighter-${level}-Common`),false);
+ for(const id of ['weapon-fighter-50','armor-heavy-55','weapon-fighter-60']){
+  assert.match(Q.craftReason(p,id,5,5),/Chưa có công thức/);
+  assert.equal(Q.craft(p,id,5,5),null);
+ }
+ assert.deepEqual(plain(p),before);
 });
 for(const standalone of [false,true])for(const level of [30,59])test(`combat XP crosses Lv${level} to ${level+1} and keeps companion progression (${standalone?'offline':'module'})`,async()=>{
  const {R}=model(),raw={version:10,inventoryVersion:1,name:'Level test',classId:'Fighter',level,xp:R.xpRequired(level)-1,ranks:{},opening:{completed:true,index:4},companions:{activeId:'samaira',roster:{samaira:{level,xp:R.xpRequired(level)-1,ranks:{'samaira-shot':1},loadout:['samaira-shot']}}}},h=setup({create:false,battle:false,saved:raw,standalone});

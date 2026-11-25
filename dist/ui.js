@@ -85,11 +85,11 @@
   }
 
   function openModal(dialog,trigger=document.activeElement){
-    if(dialog.open)return;hideTooltip();closeSelect();closeInfo();lastModalTrigger=trigger;dialog.showModal();dialog.querySelector('button:not(:disabled)')?.focus();
+    if(dialog.open)return;hideTooltip();closeSelect();closeInfo();lastModalTrigger=trigger;dialog.showModal();dialog.addEventListener('close',restoreModalFocus,{once:true});dialog.querySelector('button:not(:disabled)')?.focus();
   }
   function closeModal(dialog){if(!dialog.open)return;dialog.close();}
   function restoreModalFocus(){hideTooltip();if(lastModalTrigger&&!hidden(lastModalTrigger))lastModalTrigger.focus();lastModalTrigger=null;}
-  const help=$('#help');help.addEventListener('close',restoreModalFocus);help.addEventListener('cancel',event=>{event.preventDefault();closeModal(help);});
+  const help=$('#help');help.addEventListener('cancel',event=>{event.preventDefault();closeModal(help);});
   const helpTabs=[...help.querySelectorAll('[data-help-topic]')];
   function selectHelpTopic(tab){for(const button of helpTabs){const selected=button===tab;button.setAttribute('aria-selected',String(selected));button.tabIndex=selected?0:-1;document.getElementById(button.getAttribute('aria-controls')).hidden=!selected;}const content=help.querySelector('.help-content');if(content)content.scrollTop=0;}
   for(const tab of helpTabs)tab.addEventListener('click',()=>selectHelpTopic(tab));
