@@ -10,7 +10,7 @@ const PORTALS={
  irrowa:[{id:'portal-irrowa-solgaard',x:5.7,y:35.4,destination:'solgaard',arrivalPortalId:'portal-solgaard-irrowa',name:'Cổng về Thành Solgaard',color:'#f0d49a'},{id:'portal-irrowa-bolspock',x:70.4,y:8.7,destination:'bolspock',arrivalPortalId:'portal-bolspock-irrowa',name:'Cổng tới Hậu tuyến Bolspock',color:'#efb285'}],
  taxorr:[{id:'portal-taxorr-solgaard',x:5.7,y:35.4,destination:'solgaard',arrivalPortalId:'portal-solgaard-taxorr',name:'Cổng về Thành Solgaard',color:'#f0d49a'}],
  bolspock:[{id:'portal-bolspock-irrowa',x:3.6,y:31.3,destination:'irrowa',arrivalPortalId:'portal-irrowa-bolspock',name:'Cổng về Rừng Irrawa',color:'#8ce5cf'},{id:'portal-bolspock-frontier',x:62.8,y:8.7,destination:'frontier',arrivalPortalId:'portal-frontier-bolspock',name:'Cổng tới Tiền đồn Biên giới',color:'#e9bd7f'}],
- mawles:[{id:'portal-mawles-solgaard',x:87,y:43,destination:'solgaard',arrivalPortalId:'portal-solgaard-mawles',name:'Cổng về Thành Solgaard',color:'#f0d49a'}],
+ mawles:[{id:'portal-mawles-solgaard',x:80,y:41,destination:'solgaard',arrivalPortalId:'portal-solgaard-mawles',name:'Cổng về Thành Solgaard',color:'#f0d49a'}],
  frontier:[{id:'portal-frontier-bolspock',x:8,y:45,destination:'bolspock',arrivalPortalId:'portal-bolspock-frontier',name:'Cổng về Hậu tuyến Bolspock',color:'#efb285'}]
 };
 const COACHES={
@@ -148,10 +148,12 @@ const MAWLES_QUEST_POINTS=[
  {id:'mawles-cave-trace',group:'cave',name:'Dấu vết trước cửa hang',x:43,y:7,prop:'crystal',action:'Khảo sát dấu vết',description:'Một vệt khoáng tím chạy sâu vào hang. Lối vào chưa an toàn; ghi lại dấu vết rồi báo Simon. Khu vực hang động sẽ được mở trong cập nhật sau.'}
 ];
 const MAWLES_CAVE={id:'mawles-cave',name:'Hang động sau thác',x:43,y:4.8,icon:'◈',color:'#c5c2e3',landmark:true,quote:'Gió lạnh vọng ra từ cửa hang. Lối vào hiện đang khóa.'};
-const mawlesRoad=[{x:88,y:43},{x:70,y:37},{x:48,y:30},{x:27,y:27},{x:20,y:20},{x:38,y:18},{x:44,y:8}];
+const mawlesRoad=[{x:82,y:41},{x:70,y:37},{x:48,y:30},{x:27,y:27},{x:20,y:20},{x:38,y:18},{x:44,y:8}];
 const mawlesFences=[];for(const [x,y,count]of [[57,37,7],[28,30,8],[45,22,6],[66,18,7]])for(let i=0;i<count;i++)mawlesFences.push({x:x+i*1.4,y,type:'twigFence',w:1.35,h:.15});
-ZONES.mawles={id:'mawles',name:'Thung lũng Mawles',subtitle:'Nắng vàng, hoa dại và bí mật dưới hồ sen',width:92,height:52,spawn:{x:85,y:43},color:'#86b668',npcs:[{id:'simon',faction:'army',name:'Mật thám Simon',x:77,y:39,icon:'⌕',color:'#9fbc94',actorClass:'Rogue'},MAWLES_CAVE],encounters:[],resources:[],obstacles:[{x:6,y:3.3,w:27,h:10.4,type:'lotusLake',ellipse:true},{x:4,y:.5,w:32,h:3,type:'cliff'},{x:5.2,y:7.5,r:1.1,type:'cliffBank'},{x:34.7,y:8,r:1.2,type:'cliffBank'},...mawlesFences],props:mawlesRoad.slice(1,-1).map((p,i)=>({...p,x:p.x-2,y:p.y+1.8,type:'antiqueLamp',size:2})),road:mawlesRoad,lake:{x:6,y:3.5,w:27,h:10},waterfall:{x:12,y:1,w:11,h:10.5}};
+ZONES.mawles={id:'mawles',name:'Thung lũng Mawles',subtitle:'Nắng vàng, hoa dại và bí mật dưới hồ sen',width:85,height:48,spawn:{x:78,y:41},color:'#86b668',npcs:[{id:'simon',faction:'army',name:'Mật thám Simon',x:77,y:39,icon:'⌕',color:'#9fbc94',actorClass:'Rogue'},MAWLES_CAVE],encounters:[],resources:[],obstacles:[{x:6,y:3.3,w:27,h:10.4,type:'lotusLake',ellipse:true},{x:4,y:.5,w:32,h:3,type:'cliff'},{x:5.2,y:7.5,r:1.1,type:'cliffBank'},{x:34.7,y:8,r:1.2,type:'cliffBank'},{x:.5,y:.5,w:84,h:3,type:'mountainWall'},...mawlesFences],props:mawlesRoad.slice(1,-1).map((p,i)=>({...p,x:p.x-2,y:p.y+1.8,type:'antiqueLamp',size:2})),road:mawlesRoad,lake:{x:6,y:3.5,w:27,h:10},waterfall:{x:12,y:1,w:11,h:10.5}};
 
+const MAWLES_BASE_OBSTACLES=ZONES.mawles.obstacles.map(o=>({...o}));
+const MAWLES_BASE_PROPS=ZONES.mawles.props.map(o=>({...o}));
 // Shared access thresholds and displayed monster bands. Encounter IDs remain stable for saves.
 for(const [id,[minLevel,maxLevel]]of Object.entries(ZONE_LEVELS))Object.assign(ZONES[id],{minLevel,maxLevel,levelLabel:`Quái Lv.${minLevel} – ${maxLevel}`});
 for(const [id,portals]of Object.entries(PORTALS))ZONES[id].portals=portals;
@@ -170,17 +172,27 @@ function approach(zone,from,target){if(Math.hypot(from.x-target.x,from.y-target.
 function portalArrival(zone,id){const portal=zone.portals?.find(p=>p.id===id);if(!portal)return {...zone.spawn};const {width,height}=dimensions(zone),angle=Math.atan2(height/2-portal.y,width/2-portal.x);for(const radius of [1.4,1.8,2.2])for(let i=0;i<16;i++){const a=angle+(i%2?-1:1)*Math.ceil(i/2)*Math.PI/8,p={x:portal.x+Math.cos(a)*radius,y:portal.y+Math.sin(a)*radius};if(walkable(zone,p)&&lineClear(zone,portal,p))return p;}return walkable(zone,portal)?{x:portal.x,y:portal.y}:{...zone.spawn};}
 
 function generateMawles(seed){
- const random=seeded(seed||266125),base=ZONES.mawles,n=(a,b)=>a+Math.floor(random()*(b-a+1)),zone={...base,npcs:base.npcs.map(p=>({...p})),spawn:{...base.spawn},encounters:[],resources:[],obstacles:base.obstacles.map(p=>({...p})),props:base.props.map(p=>({...p}))};
- const reserved=[zone.spawn,...zone.npcs,...zone.portals,...MAWLES_QUEST_POINTS],occupied=[...reserved],nearRoad=p=>zone.road.some((b,i)=>i&&segmentDistance(p,zone.road[i-1],b)<1.8);
- const place=()=>{for(let i=0;i<2500;i++){const p={x:5+random()*82,y:17+random()*31};if(!walkable(zone,p)||nearRoad(p)||occupied.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<3.4))continue;occupied.push(p);return p;}throw Error('Cannot place Mawles encounter');};
+ const random=seeded(seed||266125),base=ZONES.mawles,n=(a,b)=>a+Math.floor(random()*(b-a+1)),zone={...base,npcs:base.npcs.map(p=>({...p})),spawn:{...base.spawn},encounters:[],resources:[],obstacles:MAWLES_BASE_OBSTACLES.map(p=>({...p})),props:MAWLES_BASE_PROPS.map(p=>({...p}))},d=dimensions(zone);
+ const reserved=[zone.spawn,...zone.npcs,...zone.portals,...MAWLES_QUEST_POINTS],occupied=[...reserved],roadDistance=p=>Math.min(...zone.road.slice(1).map((b,i)=>segmentDistance(p,zone.road[i],b))),nearRoad=p=>roadDistance(p)<1.8;
+ const place=()=>{for(let i=0;i<2500;i++){const p={x:5+random()*(d.width-10),y:17+random()*(d.height-21)};if(!walkable(zone,p)||nearRoad(p)||occupied.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<3.4))continue;occupied.push(p);return p;}throw Error('Cannot place Mawles encounter');};
  for(let i=0;i<ENCOUNTER_COUNTS.mawles;i++){
   const type=i<4?'flowerchomper':i<7?'silverlion':'monkey',f=FOES[type],level=i===0?26:i===9?32:n(f.minLevel,f.maxLevel),count=type==='monkey'?2:n(2,3),members=Array.from({length:count},()=>member(type,level));
-  if(i===6){members.splice(0,members.length,member('silverlion',30),member('silverlion',30),member('monkey',30));}
+  if(i===6)members.splice(0,members.length,member('silverlion',30),member('silverlion',30),member('monkey',30));
   zone.encounters.push({...encounter(['mawles-pack-'+i,['Cánh sen biến dị','Bạch sư bên đồng hoa','Hầu gia trên triền núi'][type==='flowerchomper'?0:type==='silverlion'?1:2],0,0,members]),...place()});
  }
  for(const [type,range]of Object.entries(RESOURCE_COUNTS.mawles))for(let i=0,count=n(...range);i<count;i++)zone.resources.push({id:`mawles-${type}-${i}`,type,name:RESOURCES[type].name,icon:RESOURCES[type].icon,...place()});
- for(let i=0;i<160;i++){const p={x:2+random()*88,y:16+random()*33};if(!walkable(zone,p)||nearRoad(p)||occupied.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<2.4))continue;zone.obstacles.push({...p,r:.4+random()*.2,type:i%5===0?'rock':'tree',variant:i%3});}
- for(let i=0;i<280;i++){const p={x:1+random()*90,y:15+random()*35};if(!walkable(zone,p)||nearRoad(p))continue;zone.props.push({...p,type:i%4===0?'meadowGrass':'flowers',size:.45+random()*.5,variant:i%5});}
+ // Woodland islands, flowering undergrowth and rocky verges fill every quarter of the valley.
+ const groves=[[53,7],[67,10],[78,5],[58,18],[78,23],[63,28],[48,40],[68,43],[24,42],[10,33],[6,21],[43,29],[33,36]].map(([x,y],i)=>({x:x+(random()-.5)*2,y:y+(random()-.5)*2,r:3.7+i%3}));
+ const sample=()=>{if(random()<.78){const grove=groves[n(0,groves.length-1)],angle=random()*Math.PI*2,r=Math.sqrt(random())*grove.r;return {x:grove.x+Math.cos(angle)*r,y:grove.y+Math.sin(angle)*r};}return {x:2+random()*(d.width-4),y:2+random()*(d.height-4)};};
+ const protectedPoint=(p,verge=1.8)=>p.x<2||p.y<2||p.x>d.width-2||p.y>d.height-2||p.x<40&&p.y<16||roadDistance(p)<verge||reserved.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<3.4)||zone.encounters.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<3)||zone.resources.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<1.8);
+ const solids=[];
+ for(const [type,count]of [['tree',136],['rock',48],['log',26]])for(let i=0,tries=0;i<count&&tries<count*80;tries++){
+  const p=sample(),spacing=type==='rock'?1.15:type==='log'?1.85:1.6;if(protectedPoint(p)||type==='log'&&(p.x+2.3>d.width-.75||zone.resources.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<3))||!walkable(zone,p)||solids.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<spacing))continue;
+  const o=type==='log'?{...p,w:1.7+random()*.5,h:.55,type}:{...p,r:type==='rock'?.35+random()*.25:.38+random()*.2,type,variant:n(0,5),...(type==='tree'?{height:2.2+random()*1.5}:{})};
+  zone.obstacles.push(o);solids.push(p);collisionCache.delete(zone);i++;
+ }
+ for(let i=0,tries=0;i<190&&tries<3000;tries++){const p=sample();if(protectedPoint(p,1.25)||!walkable(zone,p))continue;zone.props.push({...p,type:i%3?'flowerBush':'shrub',size:.85+random()*.65,variant:i%5});i++;}
+ for(let i=0,tries=0;i<650&&tries<6000;tries++){const p=sample();if(protectedPoint(p,.95)||!walkable(zone,p))continue;zone.props.push({...p,type:i%5===0?'meadowGrass':'flowers',size:.6+random()*.65,variant:Math.floor(p.x/14+p.y/11)%5});i++;}
  collisionCache.delete(zone);return zone;
 }
 function segmentDistance(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy)));return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy);}
