@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.54.1**.
+Game RPG chiến thuật theo lượt · **v0.55.0**.
 
 ## Vào game
 
@@ -16,8 +16,8 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 - Đồng Hành Samaira Raven, Sativa Somniferum, Zagreus Aphelion, Robin Black, Wrathnar, Carlia Toccata, Bruno, Fleurdelys, Cynthia Aphelion và Anastasia Le Fay: chọn vào đội, học/cài kỹ năng và điều khiển riêng trong combat; Quỷ Cẩu tự chiến đấu.
 - Sáu class: Fighter, Paladin, Rogue, Ranger, Warlock, Wizard; phát triển tới Lv60 với cây kỹ năng riêng.
 - Chiến đấu theo lượt, di chuyển theo mét, kỹ năng đơn mục tiêu/AoE, Action và Bonus Action.
-- Thám hiểm Solgaard, rừng Irrowa, đầm lầy Taxorr, hậu tuyến Bolspock và Tiền đồn Biên giới; gặp NPC, thu thập tài nguyên, chiến đấu và săn miniboss.
-- Sáu chuỗi nhiệm vụ chính tuyến, nhiệm vụ lặp lại và đồng minh NPC tham chiến.
+- Thám hiểm Solgaard, rừng Irrowa, đầm lầy Taxorr, hậu tuyến Bolspock, Tiền đồn Biên giới và thung lũng Mawles; gặp NPC, thu thập tài nguyên, chiến đấu và săn miniboss.
+- Bảy chuỗi nhiệm vụ chính tuyến, nhiệm vụ lặp lại và đồng minh NPC tham chiến.
 - Trang bị tới Lv60, sáu độ hiếm, túi đồ, so sánh chỉ số và mua bán bằng Relz.
 - Lò rèn Arch: hợp thành bốn nhóm nguyên liệu tới cấp5 và chế tạo vũ khí/trang bị bằng nguyên liệu tự chọn.
 - Xa Phu tại Solgaard và Tiền đồn: mua/bán Đá Hồi Thành, chọn điểm hồi thành, dịch chuyển theo cấp với giá50 Relz/lần.
@@ -27,6 +27,7 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 
 | Phiên bản | Cập nhật tổng thể |
 |---|---|
+| **0.55.0** | Thêm Thung lũng Mawles 92×52, quái Lv26–32, hồ sen/thác nước và hai arena. Chính tuyến 7 qua Cedric và Mật thám Simon; cập nhật chỉ số, kỹ năng quái theo bảng mới, thêm Nhược Kháng, Thương Ngân và Báo Thù. |
 | **0.54.1** | Server thử nghiệm học sẵn toàn bộ kỹ năng bậc 5 cho cả sáu class và mọi Đồng Hành, tự cập nhật save thử nghiệm cũ và giữ kỹ năng đang mang theo. |
 | **0.54.0** | Hoàn thiện Ranger, Warlock, Wizard tới Lv60 theo tài liệu mới; làm mới 63 icon và hiệu ứng combat. Thêm Nhị Kích, vùng khói, cướp chỉ số/buff, Đoạt Hồn, Hoảng Sợ, bốn loạt mảnh vỡ và Định Thân; giữ điểm đã học và kỹ năng mang theo của save hiện tại. |
 | **0.53.0** | Mở rộng Fighter, Paladin, Rogue tới Lv60 theo tài liệu mới; 63 icon kỹ năng mới và hiệu ứng combat theo từng class; thêm các cơ chế khiên phát nổ, Liên Kích, vùng bảo hộ, Dư Chấn và Tuyệt Mệnh. |

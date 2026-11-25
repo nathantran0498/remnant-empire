@@ -4,10 +4,12 @@ const R=root.RemnantRules;
 // Four icons per kit: basic attack, two active skills, one support skill.
 const ART_GROUPS={wolf:['beasts',0],bat:['beasts',1],crocodile:['beasts',2],bird:['beasts',3],guard:['raiders',0],archer:['raiders',1],mage:['raiders',2],lumberjack:['raiders',3],darktree:['cursed',0],poisonSoldier:['cursed',1],darkSorcerer:['cursed',2],alpha:['lords',0],krokk:['lords',1],racule:['lords',2]};
 Object.assign(ART_GROUPS,{frontierThief:['frontier',0],frontierInfantry:['frontier',1],frontierArcher:['frontier',2],leopard:['frontier',3],greatBear:['frontier',4],bearCub:['frontier',5]});
+Object.assign(ART_GROUPS,{flowerchomper:['mawles',0],silverlion:['mawles',1],monkey:['mawles',2]});
 const ART_SHEETS={"beasts": {"rows": 4, "width": 1261, "height": 1247, "aspect": 1.0112269446672013}, "raiders": {"rows": 4, "width": 1448, "height": 1086, "aspect": 1.3333333333333333}, "cursed": {"rows": 3, "width": 1448, "height": 1086, "aspect": 1.0}, "lords": {"rows": 3, "width": 1448, "height": 1086, "aspect": 1.0}};
 ART_SHEETS.frontier={rows:6,width:1142,height:1377,aspect:1142*6/(1377*4)};
+ART_SHEETS.mawles={rows:5,width:1254,height:1254,aspect:1.25};
 function kindFor(actor){return actor.rank==='miniboss'?(actor.archetype||'alpha'):actor.species==='wolf'?'wolf':actor.archetype||actor.id;}
-function kit(actor){const kind=kindFor(actor),[atlas,row]=ART_GROUPS[kind]||ART_GROUPS.guard,sheet=ART_SHEETS[atlas];return buildKit(actor).map((skill,index)=>({...skill,art:{atlas,index:row*4+index,rows:sheet.rows,aspect:sheet.aspect}}));}
+function kit(actor){const kind=kindFor(actor),[atlas,row]=ART_GROUPS[kind]||ART_GROUPS.guard,sheet=ART_SHEETS[atlas];return reviseKit(actor,buildKit(actor)).map((skill,index)=>({...skill,art:{atlas,index:row*4+index,rows:sheet.rows,aspect:sheet.aspect,...(atlas==='mawles'&&root.RemnantActors?{rect:root.RemnantActors.ATLAS.mawles.rects[row*4+index].slice(0,4),sheetWidth:sheet.width,sheetHeight:sheet.height}: {})}}));}
 function buildKit(actor){
  const lv=actor.level||1,n=lv-1,kind=kindFor(actor),type=actor.damageType||'physical',attr=type==='magic'?'innerPower':'strength',scale=actor.damageScale||1;
  const hit=(id,name,icon,range,cost,cd,min,max,status,coefficient=1)=>({id:`npc-${kind}-${id}`,name,icon,activation:'active',kind:'enemy',type:'action',range,cost,cd,damageType:type,[type]:{min:{[attr]:coefficient*scale,base:(min+.2*n)*scale},max:{[attr]:coefficient*scale,base:(max+.2*n)*scale}},...(status?{status:{requiresHit:true,...status}}:{})});
@@ -34,6 +36,55 @@ function buildKit(actor){
  if(kind==='mage')return [basic,hit('fire','Đốm Lửa Hoang','♨',4.5,3,2,2,4,{type:'burn',turns:2,chance:25}),{...hit('pulse','Xung Phép','◉',4,4,3,1,3,null,.9),kind:'area',radius:1.1},{id:'npc-mage-ward',name:'Màn Chắn Phép',icon:'◇',activation:'active',kind:'self',type:'bonus',range:0,cost:2,cd:3,shieldFlat:Math.floor((10+lv*2)*scale),shieldTurns:2}];
  return [basic,hit('slash','Chém Mạnh','⚔',1.5,3,2,2,4,null,1.05),hit('bash','Đòn Choáng','✦',1.5,3,3,1,2,{type:'stun',turns:1,chance:20},.85),buff('guard','Thế Thủ','♜',{type:'armorWard',turns:2,power:.15})];
 }
+
+// Revised authored kits. Group damage scaling is applied once to damage, not to effects.
+function reviseKit(actor,skills){
+ const k=kindFor(actor),K=actor.damageScale||1,n=(actor.level||1)-1,t=actor.damageType||'physical',attr=t==='magic'?'innerPower':'strength';
+ const range=(i,lo,hi)=>{skills[i][t].min[attr]=lo*K;skills[i][t].max[attr]=hi*K;};
+ const support=(i,name,cost,cd,effects)=>Object.assign(skills[i],{name,cost,cd,buffs:effects});
+ if(k==='guard'){range(0,.9,1);skills[1].status={type:'armorBreak',turns:1,chance:15,power:.15,requiresHit:true};skills[2].status.chance=25;support(3,'Thế Thủ',2,3,[{type:'armorWard',name:'Thế Thủ',turns:2,power:.12}]);}
+ if(k==='archer'){skills[1].pierceProc={chance:25,power:.1};skills[3].buffs[0].name='Tập Trung';}
+ if(k==='mage'){range(2,.95,1.05);skills[3].cost=4;skills[3].cd=4;}
+ if(k==='wolf'){range(0,.875,1.025);support(3,'Tiếng Tru Săn Mồi',2,3,[{type:'preyStrike',turns:2,power:.12}]);}
+ if(k==='alpha'){skills[0].name='Nanh Vương';range(0,.925,1.075);support(3,'Cuồng Săn',4,4,[{type:'npcFury',name:'Cuồng Săn',turns:2,power:.2}]);}
+ if(k==='bat'){range(0,.825,1);skills[1].drain=.1;support(3,'Cánh Đêm',3,4,[{type:'evasionBuff',name:'Cánh Đêm',turns:2,amount:8}]);}
+ if(k==='crocodile'){range(0,.95,1.03);skills[0].status={type:'poison',turns:1,chance:10,requiresHit:true};support(3,'Da Sần',3,4,[{type:'npcStats',name:'Da Sần',turns:2,statPercent:{armor:.15}}]);}
+ if(k==='darktree'){range(0,.925,1.025);skills[2].cost=3;skills[3].cost=4;skills[3].cd=4;}
+ if(k==='lumberjack'){range(0,.95,1.05);skills[2].cd=4;support(3,'Cuồng Rìu',3,3,[{type:'preyStrike',name:'Cuồng Rìu',turns:2,power:.2}]);}
+ if(k==='krokk'){skills[2].cost=3;support(3,'Vảy Chúa Tể',4,4,[{type:'armorWard',name:'Vảy Chúa Tể',turns:2,power:.2}]);}
+ if(k==='bird')support(3,'Cánh Biến Dị',2,3,[{type:'evasionBuff',name:'Cánh Biến Dị',turns:2,amount:10}]);
+ if(k==='darkSorcerer'){delete skills[3].shieldFlat;support(3,'Màn Chắn',3,3,[{type:'npcStats',name:'Màn Chắn',turns:2,statPercent:{magicResist:.15,evasion:.15}}]);}
+ if(k==='poisonSoldier')support(3,'Thế Thủ',3,3,[{type:'npcStats',name:'Thế Thủ',turns:2,statPercent:{armor:.2}}]);
+ if(k==='racule'){range(2,.88,.95);skills[0].secondaryMissing={ratio:.04,minimum:2};support(3,'Cánh Đêm Bất Diệt',4,5,[{type:'npcStats',name:'Cánh Đêm Bất Diệt',turns:2,statFlat:{evasion:10,speed:.5,omniVamp:10}}]);}
+ if(k==='frontierArcher'){range(0,.875,1.1);skills[1].status={type:'armorBreak',turns:2,chance:25,power:.2,requiresHit:true};support(3,'Chí Mạng Tiễn',3,3,[{type:'precision',name:'Chí Mạng Tiễn',turns:2,accuracy:8,critBonus:10}]);}
+ if(k==='frontierInfantry'){range(0,.88,1.035);skills[1].name='Trảm Kích';range(2,.9,.925);support(3,'Giáp Thép',3,4,[{type:'npcStats',name:'Giáp Thép',turns:2,statPercent:{armor:.175,evasion:.175}}]);}
+ if(k==='frontierThief'){range(0,.95,1.075);skills[0].pierceProc={chance:20,power:.12};skills[1].cost=3;skills[2].cost=4;skills[2].status.chance=35;support(3,'Nhịp Độ Chết Người',4,4,[{type:'precision',name:'Nhịp Độ Chết Người',turns:2,accuracy:0,critBonus:10,critDamage:15}]);}
+ if(k==='leopard'){range(0,.9,1.05);support(3,'Bản Năng Săn Mồi',3,4,[{type:'npcPredator',turns:2,healthRatio:.06}]);}
+ if(k==='bearCub')support(3,'Ngửi Mùi Máu',4,3,[{type:'npcFury',name:'Cường Lực',turns:2,power:.1,executePower:.2}]);
+ if(k==='greatBear'){range(0,.93,1);skills[1].status.chance=30;range(2,.925,.925);support(3,'Bầy Gấu Hung Bạo',4,5,[{type:'npcStats',name:'Hung Bạo',turns:2,statPercent:{accuracy:.1},statFlat:{armorPenetration:12}}]);skills[3].npcAllies=true;skills[3].allySpecies=['greatBear','bearCub'];}
+ return ['flowerchomper','silverlion','monkey'].includes(k)?mawlesKit(actor):skills;
+}
+function mawlesKit(actor){const k=kindFor(actor),K=actor.damageScale||1,magic=k==='flowerchomper',t=magic?'magic':'physical',attr=magic?'innerPower':'strength';
+ const hit=(id,name,range,cost,cd,lo,hi,extra={})=>({id:id==='attack'?id:`npc-${k}-${id}`,name,icon:magic?'✿':k==='silverlion'?'♞':'➶',activation:'active',kind:'enemy',type:'action',damageType:t,range,cost,cd,[t]:{min:{[attr]:lo*K},max:{[attr]:hi*K}},...extra});
+ const bonus=(id,name,cost,cd,extra)=>({id:`npc-${k}-${id}`,name,icon:'✦',activation:'active',kind:'self',type:'bonus',range:0,cost,cd,...extra});
+ if(k==='flowerchomper')return [hit('attack','Hà Hoa Giảo',1.8,0,0,.925,1,{status:{type:'lotusWeakness',turns:2,chance:15,requiresHit:true,power:.03,maxStacks:4}}),hit('vines','Dây Leo Gai',2,3,2,.95,1.05,{kind:'area',shape:'cone',angle:65*Math.PI/180,status:{type:'thornScar',turns:2,chance:25,requiresHit:true}}),bonus('mirage','Huyễn Thảo',5,5,{npcHeal:{missingRatio:.12,minimum:5},range:3,npcAllyTarget:true,kind:'buff',buffs:[{type:'npcStats',name:'Huyễn Thảo',turns:2,statPercent:{magicResist:.12}}]}),hit('thorn','Độc Thứ',4,4,3,.975,1.075,{status:{type:'poison',turns:2,chance:25,requiresHit:true}})];
+ if(k==='silverlion')return [hit('attack','Bạch Sư Trảo',1.5,0,0,.85,1.05,{pierceProc:{chance:30,power:.175}}),hit('fang','Liệt Thú Nha',1.5,3,3,.875,1.075,{targetHealthDamage:.04*K,npcHitHeal:{flat:18,healthRatio:.04}}),bonus('pack','Bầy Đàn Thiện Chiến',4,4,{npcAllies:true,radius:2.2,buffs:[{type:'preyStrike',turns:2,power:.15}]}),{id:'npc-silverlion-vengeance',name:'Báo Thù',icon:'♞',activation:'passive',npcPassive:true,description:'Mỗi đồng minh bị hạ tăng vĩnh viễn 15% Sức mạnh và 10 điểm % Tỉ lệ chí mạng đến hết giao tranh.'}];
+ return [hit('attack','Phi Thạch',4,0,0,.85,1),hit('spear','Ném Lao Nhọn',4,2,2,.925,1.075,{status:{type:'armorBreak',turns:2,chance:25,power:.2,requiresHit:true}}),hit('banana','Đặc Sản Hầu Gia',4,4,3,.9,1,{status:{type:'offBalance',turns:2,chance:35,power:.2,requiresHit:true}}),bonus('stride','Thân Pháp Nhanh Nhẹn',4,4,{npcDash:2,buffs:[{type:'npcStats',name:'Thân Pháp',turns:2,statFlat:{speed:.5,critChance:10},statPercent:{evasion:.15}}]})];
+}
+function prepareAttack(source,target,skill,ctx,{preview=false}={}){if(!source.foeType)return skill;let out={...skill};if(out.pierceProc){out={...out,npcPierceBonus:(!preview&&(ctx.random||Math.random)()*100<out.pierceProc.chance?out.pierceProc.power:0)};}
+ if(out.secondaryMissing){const n=Math.max(out.secondaryMissing.minimum,(target.maxhp-target.hp)*out.secondaryMissing.ratio);out.secondary={type:'magic',min:n,max:n};}
+ if(source.buffs?.npcPredator)out.targetHealthDamage=(out.targetHealthDamage||0)+source.buffs.npcPredator.healthRatio*(source.damageScale||1);return out;}
+function onHit(source,target,skill,ctx){const C=root.RemnantCombat;if(source.buffs?.preyStrike)delete source.buffs.preyStrike;if(skill.npcHitHeal)C.heal(source,skill.npcHitHeal.flat+source.maxhp*skill.npcHitHeal.healthRatio,ctx,{source,kind:'skill'});}
+function afterDeath(dead,ctx){const all=typeof ctx.actors==='function'?ctx.actors():ctx.actors||[];for(const unit of all)if(unit!==dead&&unit.hp>0&&unit.team===dead.team&&unit.foeType==='silverlion'){const prev=unit.buffs.npcVengeance;root.RemnantCombat.applyEffect(unit,unit,{type:'npcVengeance',turns:1,permanent:true,displayCount:'∞',stacks:(prev?.stacks||0)+1,statPercent:{strength:.15*((prev?.stacks||0)+1)},statFlat:{critChance:10*((prev?.stacks||0)+1)}},ctx,{roll:false});}}
+function stat(actor,key,value){ if(key==='magicResist'&&actor.statuses?.lotusWeakness)value*=1-actor.statuses.lotusWeakness.power*actor.statuses.lotusWeakness.stacks;if(key==='accuracy'&&actor.statuses?.thornScar)value*=.88;return value;}
+function multiplier(source,skill,target){const fury=source.buffs?.npcFury;return (1+(source.buffs?.preyStrike?.power||0))*(1+(fury?(fury.executePower&&target?.hp<target.maxhp*.35?fury.executePower:fury.power):0));}
+function utility(source,skill,target,ctx){if(!skill.npcAllies&&!skill.npcAllyTarget&&!skill.npcDash)return false;const C=root.RemnantCombat,all=typeof ctx.actors==='function'?ctx.actors():ctx.actors||[];
+ const recipients=skill.npcAllies?all.filter(a=>a.hp>0&&a.team===source.team&&(!skill.radius||Math.hypot(a.x-source.x,a.y-source.y)<=skill.radius)&&(!skill.allySpecies||skill.allySpecies.includes(a.foeType))):[target||source];
+ for(const ally of recipients){if(skill.npcHeal)C.heal(ally,Math.max(skill.npcHeal.minimum,(ally.maxhp-ally.hp)*skill.npcHeal.missingRatio),ctx,{source,kind:'npcHeal'});for(const b of skill.buffs||[])C.applyEffect(source,ally,b,ctx);}return true;
+}
+function supportTarget(source,skill,all){if(!skill.npcAllyTarget)return source;return all.filter(a=>a.hp>0&&a.team===source.team&&Math.hypot(a.x-source.x,a.y-source.y)<=skill.range&&!a.statuses.disease).sort((a,b)=>a.hp/a.maxhp-b.hp/b.maxhp)[0]||source;}
+function body(skill,stats){if(!stats.foeType&&!skill.id.startsWith('npc-'))return '';const out=[];if(skill.description)out.push(R.escapeHTML(skill.description));if(skill.pierceProc)out.push(`${skill.pierceProc.chance}% xác suất bỏ qua ${R.round2(skill.pierceProc.power*100)}% Giáp khi đòn đánh trúng.`);if(skill.secondaryMissing)out.push(`Gây thêm sát thương Phép bằng ${skill.secondaryMissing.ratio*100}% Máu đã mất của mục tiêu, tối thiểu ${skill.secondaryMissing.minimum}.`);if(skill.npcHitHeal)out.push(`Khi đánh trúng hồi ${Math.floor(skill.npcHitHeal.flat+(stats.maxhp||stats.health)*skill.npcHitHeal.healthRatio)} Máu.`);if(skill.npcHeal)out.push(`Hồi ${skill.npcHeal.missingRatio*100}% Máu đã mất cho bản thân hoặc đồng minh trong ${skill.range}m, tối thiểu ${skill.npcHeal.minimum} Máu.`);if(skill.npcAllies)out.push(skill.allySpecies?'Áp dụng cho bản thân và Tiểu Hùng Quái còn sống.':`Áp dụng cho bản thân và đồng minh trong ${skill.radius}m.`);if(skill.npcDash)out.push(`Lướt tối đa ${skill.npcDash}m tới vị trí trống trước khi nhận hiệu ứng.`);return out.map(t=>'<p>'+t+'</p>').join('');}
+
 // Companions spend the same rank budget and use the same stats/skills as player classes.
 const COMPANIONS={
  mickey:{name:'Mickey',classId:'Fighter',role:'Warrior',level:10,ranks:{'fighter-strike':3,'fighter-wind':2,'fighter-golden':2,'fighter-strength':3},skills:['fighter-strike','fighter-wind','fighter-golden']},
@@ -46,7 +97,7 @@ function companionEquipment(build){
 }
 function companion(id){const build=COMPANIONS[id];if(!build)return null;const P=root.RemnantProgression,C=root.RemnantCombat,items=companionEquipment(build),p={classId:build.classId,level:build.level,ranks:build.ranks,equipment:Object.fromEntries(items.map(item=>[item.slot,item.id])),gearCounts:Object.fromEntries(items.map(item=>[item.id,1]))};
  const actor=C.makeActor(P.characterStats(p),{id,name:build.name,classId:build.classId,role:build.role+' · Đồng minh',level:build.level,team:'hero',equipmentItems:items,archetype:'guard',range:1.5,icon:R.CLASSES[build.classId].icon,x:3.5,y:7.5});actor.kit=[R.basicAttack(build.classId),...build.skills.map(id=>P.abilityFor(p,id))];actor.basic=actor.kit[0];return actor;}
-function usable(actor,skill){return !(skill.id==='attack'&&actor.statuses.disarm)&&actor.hp>0&&!actor.statuses.stun&&!actor.statuses.freeze&&(!actor.statuses.silence||skill.id==='attack')&&(skill.type==='bonus'?actor.bonus&&!actor.statuses.paralysis&&!actor.statuses.electricShock:actor.action)&&actor.mana>=root.RemnantCombat.skillCost(actor,skill)&&!R.cooldownRemaining(actor.cooldowns?.[skill.id],actor.turnCount);}
+function usable(actor,skill){return skill.activation!=='passive'&&!(skill.id==='attack'&&actor.statuses.disarm)&&actor.hp>0&&!actor.statuses.stun&&!actor.statuses.freeze&&(!actor.statuses.silence||skill.id==='attack')&&(skill.type==='bonus'?actor.bonus&&!actor.statuses.paralysis&&!actor.statuses.electricShock:actor.action)&&actor.mana>=root.RemnantCombat.skillCost(actor,skill)&&!R.cooldownRemaining(actor.cooldowns?.[skill.id],actor.turnCount);}
 function spend(actor,skill){actor.mana=R.round2(actor.mana-root.RemnantCombat.skillCost(actor,skill));actor[skill.type==='bonus'?'bonus':'action']=false;if(skill.cd)actor.cooldowns[skill.id]=R.createCooldown(actor.turnCount,skill.cd);}
-root.RemnantNPCSkills= {kit,ART_GROUPS,ART_SHEETS,COMPANIONS,companion,usable,spend};
+root.RemnantNPCSkills= {kit,prepareAttack,onHit,afterDeath,stat,multiplier,utility,supportTarget,body,ART_GROUPS,ART_SHEETS,COMPANIONS,companion,usable,spend};
 })(globalThis);
