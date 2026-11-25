@@ -11,8 +11,9 @@ test('Lv60 cap uses existing growth/XP rules and preserves Lv30 saves and compan
  assert.equal(R.statsFor('Fighter',60).health,488);assert.equal(R.statsFor('Fighter',60).strength,124.1);assert.equal(R.statsFor('Wizard',60).innerPower,125.1);
  const p=P.normalizeProgress({version:10,inventoryVersion:1,name:'Legacy',classId:'Fighter',level:30,xp:1539,relz:1234,ranks:{'fighter-strike':3},gearCounts:{'gear-weapon-fighter-30-Epic':1},equipment:{weapon:'gear-weapon-fighter-30-Epic'},companions:{activeId:'samaira',roster:{samaira:{level:30,xp:1539,ranks:{'samaira-shot':3},loadout:['samaira-shot']}}}});
  assert.equal(p.level,30);assert.equal(p.xp,1539);assert.equal(p.relz,1234);assert.equal(p.ranks['fighter-strike'],3);assert.equal(p.equipment.weapon,'gear-weapon-fighter-30-Epic');
- assert.equal(CP.gainXP(p,'samaira',12),1);assert.equal(p.companions.roster.samaira.level,31);assert.equal(p.companions.roster.samaira.xp,11);assert.equal(p.companions.roster.samaira.ranks['samaira-shot'],3);
- p.companions.roster.samaira.level=59;p.companions.roster.samaira.xp=2934;CP.gainXP(p,'samaira',12);assert.equal(p.companions.roster.samaira.level,60);assert.equal(p.companions.roster.samaira.xp,0);
+ assert.equal(CP.gainXP(p,'samaira',12),0);assert.equal(p.companions.roster.samaira.level,30);assert.equal(p.companions.roster.samaira.xp,1539);
+ p.level=31;assert.equal(CP.gainXP(p,'samaira',12),1);assert.equal(p.companions.roster.samaira.level,31);assert.equal(p.companions.roster.samaira.xp,11);assert.equal(p.companions.roster.samaira.ranks['samaira-shot'],3);
+ p.level=60;p.companions.roster.samaira.level=59;p.companions.roster.samaira.xp=2934;CP.gainXP(p,'samaira',12);assert.equal(p.companions.roster.samaira.level,60);assert.equal(p.companions.roster.samaira.xp,0);
  assert.equal(P.normalizeProgress({...plain(p),level:59,xp:2935}).level,60);
 });
 test('all 126 document Common definitions produce 756 correctly priced/scaled variants without changing legacy order',()=>{
