@@ -114,14 +114,17 @@ function balanceRegularEnemy(stats,baseHealth,groupIndex){
  };
 }
 
+const MINIBOSS_INTERNAL_ENERGY_MULTIPLIER=1.65;
+
 function enemyStats(member,index=0,encounterSize=1){
  const f=FOES[member.type]||FOES.bandit,level=f.rank==='miniboss'?f.bossLevel:root.RemnantRules.clampLevel(member.level),n=f.anchorLevel?Math.max(0,level-f.anchorLevel):level-1,tier=f.anchorLevel?0:Math.floor(n/5),boss=f.rank==='miniboss';
  const groupIndex=Math.max(0,Math.min(2,Math.floor(encounterSize||1)-1));
  const pack=boss||member.fullStrength?1:[1,.88,.78][groupIndex];
- // Miniboss values are final authored stats from the revised balance table.
+ // Minibosses use fixed stats with a separate Internal Energy multiplier.
  const baseHealth=boss?f.health:f.health+f.growth*n+(f.anchorLevel?0:.15*n*n);
  const health=Math.floor(baseHealth*pack),power=root.RemnantRules.round2(boss?f.strength:f.strength+f.powerGrowth*n+tier*1.5),armor=root.RemnantRules.round2(boss?f.armor:f.armor+f.armorGrowth*n+tier),resist=root.RemnantRules.round2(boss?f.magicResist:f.magicResist+f.resistGrowth*n+tier);
- const stats={id:['guard','archer','mage'][index]||'enemy-'+index,archetype:f.kind,foeType:member.type,species:f.species,rank:f.rank,name:f.name,role:f.role,icon:f.icon,level,health,hp:health,damage:power,damageScale:pack,strength:f.type==='physical'?power:1,innerPower:f.type==='magic'?power:1,armor,magicResist:resist,resist,accuracy:root.RemnantRules.round2(f.accuracy+(boss?0:(f.accuracyGrowth??.9)*n)),evasion:root.RemnantRules.round2(f.evasion+(boss?0:(f.evasionGrowth??.45)*n)),energy:Math.floor(f.energy+(boss?0:(f.energyGrowth??.15)*n)),internalEnergy:root.RemnantRules.round2(f.regen+(boss?0:(f.regenGrowth??.04)*n)),agility:root.RemnantRules.round2(f.agility+(boss?0:(f.agilityGrowth??.3)*n)),speed:f.move,move:f.move,range:f.range,critChance:f.critChance??(boss?8:5),critDamage:f.critDamage??125,damageReduction:0,...(f.omniVamp?{omniVamp:f.omniVamp}:{}),damageType:f.type,x:[10.5,15,15][index]||12,y:[5,8,3.8][index]||6};
+ const internalEnergy=root.RemnantRules.round2(boss?f.regen*MINIBOSS_INTERNAL_ENERGY_MULTIPLIER:f.regen+(f.regenGrowth??.04)*n);
+ const stats={id:['guard','archer','mage'][index]||'enemy-'+index,archetype:f.kind,foeType:member.type,species:f.species,rank:f.rank,name:f.name,role:f.role,icon:f.icon,level,health,hp:health,damage:power,damageScale:pack,strength:f.type==='physical'?power:1,innerPower:f.type==='magic'?power:1,armor,magicResist:resist,resist,accuracy:root.RemnantRules.round2(f.accuracy+(boss?0:(f.accuracyGrowth??.9)*n)),evasion:root.RemnantRules.round2(f.evasion+(boss?0:(f.evasionGrowth??.45)*n)),energy:Math.floor(f.energy+(boss?0:(f.energyGrowth??.15)*n)),internalEnergy,agility:root.RemnantRules.round2(f.agility+(boss?0:(f.agilityGrowth??.3)*n)),speed:f.move,move:f.move,range:f.range,critChance:f.critChance??(boss?8:5),critDamage:f.critDamage??125,damageReduction:0,...(f.omniVamp?{omniVamp:f.omniVamp}:{}),damageType:f.type,x:[10.5,15,15][index]||12,y:[5,8,3.8][index]||6};
  if(boss||f.rank==='boss'||member.fullStrength)return stats;
  if(level>=REGULAR_ENEMY_CURVE[0].level)return balanceRegularEnemy(stats,baseHealth,groupIndex);
  return EARLY_IRROWA_TYPES.has(member.type)?balanceEarlyIrrowa(stats,baseHealth,groupIndex):stats;

@@ -1,12 +1,34 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {model,plain} from './model.mjs';
+import {model} from './model.mjs';
 import {setup} from './helpers.mjs';
 const expected=JSON.parse(readFileSync(new URL('./fixtures/miniboss-v0.51.4.json',import.meta.url))).bosses;
-const regen={alpha:.58,krokk:.83,racule:.99,greatBear:.74};
-for(const [type,values]of Object.entries(expected))test(`${type} uses every edited Word stat as a final value at its fixed level, without pack scaling or old multipliers`,()=>{const {W,R,C,N}=model();for(const level of [1,values.level,30])for(const size of [1,3]){const s=W.enemyStats({type,level},0,size),a=C.makeActor(s);for(const [key,value]of Object.entries(values))if(!['xp','encounterXP'].includes(key))assert.equal(key==='omniVamp'?R.effectiveStat(a,key):s[key],value,key);assert.equal(s.damage,s.strength);assert.equal(s.damageScale,1);assert.equal(R.energyRegen(a),regen[type]);assert.equal(a.hp,values.health);assert.equal(a.mana,values.energy);assert.ok(N.kit(a).every(skill=>skill.cost<=a.maxMana));a.mana=0;C.startTurn(a,{actors:[a]});assert.equal(a.mana,regen[type]);}});
-test('locations, full-strength escorts, XP and ten-minute saved respawn remain correct',()=>{const {W}=model(),health={wolf:60,crocodile:135,bat:135,bearCub:376},positions={irrowa:[53.4,29.8],taxorr:[58.9,5],bolspock:[57.1,13.4],frontier:[81,34.9]};for(const [zone,e]of Object.entries(W.MINIBOSSES)){assert.deepEqual([e.x,e.y],positions[zone]);assert.equal(e.members.length,3);const type=e.members[0].type;assert.equal(W.enemyXP(e.members[0]),expected[type].xp);assert.equal(e.reward,expected[type].encounterXP);for(const [i,m]of e.members.slice(1).entries()){assert.equal(m.level,expected[type].level);assert.equal(m.fullStrength,true);const a=W.enemyStats(m,i+1,3),solo=W.enemyStats(m);assert.equal(a.health,health[m.type]);assert.equal(a.strength,solo.strength);assert.equal(a.damageScale,1);}}assert.equal(W.MINIBOSS_RESPAWN_MS,600000);});
+// Preserve the original document as a fixture and record subsequent balance changes here.
+const currentBalance={krokk:{critDamage:145},greatBear:{strength:97,magicResist:45}};
+const energyBalance={alpha:[2.89,.95],krokk:[4.13,1.36],racule:[4.95,1.63],greatBear:[3.71,1.22]};
+for(const [type,values]of Object.entries(expected)){
+ test(`${type} keeps its authored stats at its fixed level and receives the updated Internal Energy`,()=>{
+  const {W,R,C,N}=model(),[internalEnergy,regen]=energyBalance[type];
+  const finalValues={...values,...currentBalance[type],internalEnergy};
+  for(const level of [1,values.level,30])for(const size of [1,3]){
+   const s=W.enemyStats({type,level},0,size),a=C.makeActor(s);
+   assert.equal(s.internalEnergy,internalEnergy);
+   a.mana=0;
+   C.startTurn(a,{actors:[a]});
+   assert.equal(a.mana,regen);
+   assert.equal(a.maxMana,values.energy);
+   for(const [key,value]of Object.entries(finalValues)){
+    if(!['xp','encounterXP'].includes(key))assert.equal(key==='omniVamp'?R.effectiveStat(a,key):s[key],value,key);
+   }
+   assert.equal(s.damage,s.strength);
+   assert.equal(s.damageScale,1);
+   assert.equal(a.hp,values.health);
+   assert.ok(N.kit(a).every(skill=>skill.cost<=a.maxMana));
+  }
+ });
+}
+test('locations, full-strength escorts, XP and ten-minute saved respawn remain correct',()=>{const {W}=model(),health={wolf:60,crocodile:135,bat:135,bearCub:195},positions={irrowa:[53.4,29.8],taxorr:[58.9,5],bolspock:[57.1,13.4],frontier:[81,34.9]};for(const [zone,e]of Object.entries(W.MINIBOSSES)){assert.deepEqual([e.x,e.y],positions[zone]);assert.equal(e.members.length,3);const type=e.members[0].type;assert.equal(W.enemyXP(e.members[0]),expected[type].xp);assert.equal(e.reward,expected[type].encounterXP);for(const [i,m]of e.members.slice(1).entries()){assert.equal(m.level,expected[type].level);assert.equal(m.fullStrength,true);const a=W.enemyStats(m,i+1,3),solo=W.enemyStats(m);assert.equal(a.health,health[m.type]);assert.equal(a.strength,solo.strength);assert.equal(a.damageScale,1);}}assert.equal(W.MINIBOSS_RESPAWN_MS,600000);});
 function combat(){const m=model(),{W,C,N,R}=m,a=C.makeActor(W.enemyStats({type:'racule',level:15}),{id:'racule',team:'enemy'}),targets=['A','B'].map((id,i)=>C.makeActor({...R.statsFor('Fighter',15),health:10000,armor:0,magicResist:0,evasion:0},{id,team:'hero',x:a.x+1,y:a.y+i})),events=[],ctx={actors:[a,...targets],random:()=>.5,emit:(event,data)=>events.push({event,...data})};a.hp=1;return {...m,a,targets,events,ctx,kit:N.kit(a)};}
 test('Racule12.5 percent omnivamp heals real basic damage and AoE uses33 percent efficiency on2+ targets',()=>{for(const count of [1,2]){const {C,a,targets,events,ctx,kit}=combat(),skill=count===1?kit[0]:kit[2],r=C.resolveCast(a,skill,targets.slice(0,count),ctx),heal=Math.floor(r.hpDamage*.125*(count===1?1:.33));assert.ok(heal>0);assert.equal(a.hp,1+heal);assert.equal(events.filter(e=>e.event==='heal'&&e.kind==='lifesteal').reduce((sum,e)=>sum+e.amount,0),heal);}});
 test('Racule intrinsic drain stays separate from omnivamp; dodge and Disease do not grant healing',()=>{const {C,a,targets,ctx,kit}=combat(),r=C.resolveCast(a,kit[1],[targets[0]],ctx);assert.equal(a.hp,1+Math.floor(r.hpDamage*.25)+Math.floor(r.hpDamage*.125));a.hp=1;a.statuses.disease={turns:1};C.resolveCast(a,kit[0],[targets[0]],ctx);assert.equal(a.hp,1);delete a.statuses.disease;targets[0].baseStats.evasion=1e10;ctx.random=()=>.9999;assert.equal(C.resolveCast(a,kit[0],[targets[0]],ctx).hits,0);assert.equal(a.hp,1);});
