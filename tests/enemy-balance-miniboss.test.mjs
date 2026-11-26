@@ -68,6 +68,16 @@ test('later normal encounters increase their pressure within each species and ac
    previous=triple;
   }
  }
+ const tierSamples=[
+  ['crocodile',10,80,29.23,20.86,14.49],['crocodile',11,89,32.69,22.71,16.39],
+  ['frontierInfantry',20,175,54.25,42.87,34.17],['frontierInfantry',21,189,57.66,45.52,36.75],
+  ['monkey',30,262,90.9,56.88,63.71],['monkey',31,283,93.2,61.49,68.81],
+  ['bandit',60,893,173.87,120.6,87.27],
+ ];
+ for(const [type,level,...expected] of tierSamples){
+  const {health,damage,armor,magicResist}=W.enemyStats({type,level},0,3);
+  assert.deepEqual([health,damage,armor,magicResist],expected,type+' Lv'+level);
+ }
  const milestones=[['wolf',5],['crocodile',10],['poisonSoldier',17],['frontierInfantry',24],['silverlion',30],['bandit',60]];
  let previous;
  for(const [type,level]of milestones){

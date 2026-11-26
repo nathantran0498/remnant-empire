@@ -95,22 +95,26 @@ function balanceRegularEnemy(stats,baseHealth,groupIndex){
  const next=REGULAR_ENEMY_CURVE[index],previous=REGULAR_ENEMY_CURVE[Math.max(0,index-1)];
  const progress=index===0?0:(stats.level-previous.level)/(next.level-previous.level);
  const budget=key=>previous[key]+(next[key]-previous[key])*progress;
+ // Each level adds pressure in its own band, without a jump on crossing a tier.
+ const levelsInBand=(after,through)=>Math.max(0,Math.min(stats.level,through)-after);
+ const growth=levelsInBand(10,20)*.020+levelsInBand(20,30)*.024+Math.max(0,stats.level-30)*.010;
+ const scale=(value,weight)=>value*(1+weight*growth);
  // Keep the authored difference between roles within the budget for their level.
  const bound=(value,key,low,high)=>{
   const target=budget(key);
   return Math.min(target*high,Math.max(target*low,value));
  };
- const defense=value=>round2(bound(value*.90,'defense',.62,1.32));
+ const defense=value=>round2(scale(bound(value*.90,'defense',.62,1.32),.60));
  const groupFactor=key=>1-(1-budget(key))*groupIndex/2;
- const health=Math.floor(bound(baseHealth*.84,'health',.88,1.14)*groupFactor('packHealth'));
- const power=round2(bound(stats.damage*.79,'power',.85,1.08)),magicResist=defense(stats.magicResist);
+ const health=Math.floor(scale(bound(baseHealth*.84,'health',.88,1.14),1)*groupFactor('packHealth'));
+ const power=round2(scale(bound(stats.damage*.79,'power',.85,1.08),.46)),magicResist=defense(stats.magicResist);
  return {...stats,
   health,hp:health,damage:power,damageScale:round2(groupFactor('packDamage')),
   strength:stats.damageType==='physical'?power:stats.strength,
   innerPower:stats.damageType==='magic'?power:stats.innerPower,
   armor:defense(stats.armor),magicResist,resist:magicResist,
-  accuracy:round2(bound(stats.accuracy*.95,'accuracy',.85,1.10)),
-  evasion:round2(bound(stats.evasion*.92,'evasion',.55,1.28))
+  accuracy:round2(scale(bound(stats.accuracy*.95,'accuracy',.85,1.10),.12)),
+  evasion:round2(scale(bound(stats.evasion*.92,'evasion',.55,1.28),.08))
  };
 }
 
