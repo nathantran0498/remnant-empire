@@ -2005,11 +2005,35 @@ const member=(type,level)=>({type,level});
 function encounter([id,name,x,y,members]){const first=members[0],foe=FOES[first.type],pack=['wolf','crocodile','bat','leopard'].includes(foe.species)&&foe.rank!=='miniboss';const roster=pack?Array.from({length:3},()=>({...first})):members;return {id,name,x,y,members:roster,icon:foe.icon,reward:roster.reduce((sum,m)=>sum+enemyXP(m),0)};}
 
 function enemyXP(m){const boss=FOES[m.type]?.rank==='miniboss',level=boss?FOES[m.type].bossLevel:root.RemnantRules.clampLevel(m.level);return Math.floor(root.RemnantRules.xpForMonster(level)*(boss?2.25:1));}
+const EARLY_IRROWA_TYPES=new Set(['wolf','bandit','archer','shaman']);
+const EARLY_PACK_HEALTH=[1,.83,.70],EARLY_PACK_DAMAGE=[1,.81,.64];
+
+function balanceEarlyIrrowa(stats,baseHealth,groupIndex){
+ const progress=(stats.level-1)/4;
+ const scale=(value,atLevel1,atLevel5)=>root.RemnantRules.round2(value*(atLevel1+(atLevel5-atLevel1)*progress));
+ const health=Math.max(1,Math.floor(baseHealth*(.62+.20*progress)*EARLY_PACK_HEALTH[groupIndex]));
+ const power=scale(stats.damage,.64,.85),magicResist=scale(stats.magicResist,.62,.88);
+ return {...stats,
+  health,hp:health,damage:power,damageScale:EARLY_PACK_DAMAGE[groupIndex],
+  strength:stats.damageType==='physical'?power:stats.strength,
+  innerPower:stats.damageType==='magic'?power:stats.innerPower,
+  armor:scale(stats.armor,.62,.88),magicResist,resist:magicResist,
+  accuracy:scale(stats.accuracy,.63,.86),evasion:scale(stats.evasion,.45,.75),
+  agility:scale(stats.agility,.68,.93),energy:stats.energy-Math.round(2*(1-progress)),
+  internalEnergy:scale(stats.internalEnergy,.65,.92),critChance:2+3*progress
+ };
+}
+
 function enemyStats(member,index=0,encounterSize=1){
- const f=FOES[member.type]||FOES.bandit,level=f.rank==='miniboss'?f.bossLevel:root.RemnantRules.clampLevel(member.level),n=f.anchorLevel?Math.max(0,level-f.anchorLevel):level-1,tier=f.anchorLevel?0:Math.floor(n/5),boss=f.rank==='miniboss',pack=boss||member.fullStrength?1:[1,.88,.78][Math.max(0,Math.min(2,Math.floor(encounterSize||1)-1))];
+ const f=FOES[member.type]||FOES.bandit,level=f.rank==='miniboss'?f.bossLevel:root.RemnantRules.clampLevel(member.level),n=f.anchorLevel?Math.max(0,level-f.anchorLevel):level-1,tier=f.anchorLevel?0:Math.floor(n/5),boss=f.rank==='miniboss';
+ const groupIndex=Math.max(0,Math.min(2,Math.floor(encounterSize||1)-1));
+ const pack=boss||member.fullStrength?1:[1,.88,.78][groupIndex];
  // Miniboss values are final authored stats from the revised balance table.
- const health=Math.floor(boss?f.health:(f.health+f.growth*n+(f.anchorLevel?0:.15*n*n))*pack),power=root.RemnantRules.round2(boss?f.strength:f.strength+f.powerGrowth*n+tier*1.5),armor=root.RemnantRules.round2(boss?f.armor:f.armor+f.armorGrowth*n+tier),resist=root.RemnantRules.round2(boss?f.magicResist:f.magicResist+f.resistGrowth*n+tier);
- return {id:['guard','archer','mage'][index]||'enemy-'+index,archetype:f.kind,foeType:member.type,species:f.species,rank:f.rank,name:f.name,role:f.role,icon:f.icon,level,health,hp:health,damage:power,damageScale:pack,strength:f.type==='physical'?power:1,innerPower:f.type==='magic'?power:1,armor,magicResist:resist,resist,accuracy:root.RemnantRules.round2(f.accuracy+(boss?0:(f.accuracyGrowth??.9)*n)),evasion:root.RemnantRules.round2(f.evasion+(boss?0:(f.evasionGrowth??.45)*n)),energy:Math.floor(f.energy+(boss?0:(f.energyGrowth??.15)*n)),internalEnergy:root.RemnantRules.round2(f.regen+(boss?0:(f.regenGrowth??.04)*n)),agility:root.RemnantRules.round2(f.agility+(boss?0:(f.agilityGrowth??.3)*n)),speed:f.move,move:f.move,range:f.range,critChance:f.critChance??(boss?8:5),critDamage:f.critDamage??125,damageReduction:0,...(f.omniVamp?{omniVamp:f.omniVamp}:{}),damageType:f.type,x:[10.5,15,15][index]||12,y:[5,8,3.8][index]||6};
+ const baseHealth=boss?f.health:f.health+f.growth*n+(f.anchorLevel?0:.15*n*n);
+ const health=Math.floor(baseHealth*pack),power=root.RemnantRules.round2(boss?f.strength:f.strength+f.powerGrowth*n+tier*1.5),armor=root.RemnantRules.round2(boss?f.armor:f.armor+f.armorGrowth*n+tier),resist=root.RemnantRules.round2(boss?f.magicResist:f.magicResist+f.resistGrowth*n+tier);
+ const stats={id:['guard','archer','mage'][index]||'enemy-'+index,archetype:f.kind,foeType:member.type,species:f.species,rank:f.rank,name:f.name,role:f.role,icon:f.icon,level,health,hp:health,damage:power,damageScale:pack,strength:f.type==='physical'?power:1,innerPower:f.type==='magic'?power:1,armor,magicResist:resist,resist,accuracy:root.RemnantRules.round2(f.accuracy+(boss?0:(f.accuracyGrowth??.9)*n)),evasion:root.RemnantRules.round2(f.evasion+(boss?0:(f.evasionGrowth??.45)*n)),energy:Math.floor(f.energy+(boss?0:(f.energyGrowth??.15)*n)),internalEnergy:root.RemnantRules.round2(f.regen+(boss?0:(f.regenGrowth??.04)*n)),agility:root.RemnantRules.round2(f.agility+(boss?0:(f.agilityGrowth??.3)*n)),speed:f.move,move:f.move,range:f.range,critChance:f.critChance??(boss?8:5),critDamage:f.critDamage??125,damageReduction:0,...(f.omniVamp?{omniVamp:f.omniVamp}:{}),damageType:f.type,x:[10.5,15,15][index]||12,y:[5,8,3.8][index]||6};
+ // Full-strength escorts stay on the original curve so miniboss encounters keep their balance.
+ return level<=5&&!boss&&!member.fullStrength&&EARLY_IRROWA_TYPES.has(member.type)?balanceEarlyIrrowa(stats,baseHealth,groupIndex):stats;
 }
 const minibossMembers=[member('alpha',5),{...member('wolf',5),fullStrength:true},{...member('wolf',5),fullStrength:true}];
 const MINIBOSS={id:'alpha-5',name:'Vargan — Nanh Vương Irrowa',x:53.4,y:29.8,members:minibossMembers,icon:'♞',miniboss:true,reward:minibossMembers.reduce((sum,m)=>sum+enemyXP(m),0)};

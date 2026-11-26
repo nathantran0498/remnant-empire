@@ -11,11 +11,41 @@ test('enemy role curves scale through Lv30 without overwhelming hit rates or ord
  }
  const solo=W.enemyStats({type:'bandit',level:5}),pack=W.enemyStats({type:'bandit',level:5},0,3);assert.ok(pack.health<solo.health);assert.ok(pack.damageScale<solo.damageScale);assert.equal(W.enemyStats({type:'alpha',level:5},0,3).damageScale,1);
 });
+test('ordinary Irrawa packs ease solo Lv1 and increase pressure at every level through Lv5',()=>{
+ const {R,W,C,N}=model(),types=['wolf','bandit','archer','shaman'];
+ const growth=['health','damage','armor','magicResist','accuracy','evasion','internalEnergy','agility','critChance'];
+ for(const type of types){
+  const starter=W.FOES[type];
+  const fresh=W.enemyStats({type,level:1},0,3);
+  assert.ok(fresh.health<=starter.health*.45,type);
+  assert.ok(fresh.damage<starter.strength&&fresh.accuracy<starter.accuracy&&fresh.evasion<starter.evasion,type);
+  for(let level=1;level<=5;level++){
+   const member={type,level},solo=W.enemyStats(member,0,1),pair=W.enemyStats(member,0,2),pack=W.enemyStats(member,0,3);
+   assert.ok(solo.health>pair.health&&pair.health>pack.health,type);
+   assert.ok(solo.damageScale>pair.damageScale&&pair.damageScale>pack.damageScale,type);
+   assert.equal(pack.hp,pack.health);
+   assert.equal(pack[pack.damageType==='magic'?'innerPower':'strength'],pack.damage);
+   if(level>1){
+    const previous=W.enemyStats({type,level:level-1},0,3);
+    for(const key of growth)assert.ok(pack[key]>previous[key],type+' Lv'+level+' '+key);
+    assert.ok(pack.energy>=previous.energy,type);
+   }
+   const foe=C.makeActor(pack),kit=N.kit(foe);
+   assert.ok(kit.every(skill=>skill.cost<=foe.maxMana),type);
+   for(const classId of Object.keys(R.CLASSES)){
+    const hero=C.makeActor(R.statsFor(classId,level));
+    const maxBurst=Math.max(...kit.filter(skill=>R.damageTypeOf(skill)).map(skill=>C.previewAttack(foe,hero,skill).max));
+    assert.ok(maxBurst<=hero.maxhp*(level===1 ? .12 : .22),type+' Lv'+level+' vs '+classId+' burst '+maxBurst);
+   }
+  }
+ }
+ assert.deepEqual(Array.from({length:5},(_,i)=>W.enemyStats({type:'wolf',level:i+1},0,3).health),[13,18,22,28,34]);
+});
 test('NPC skills match short melee and player-scale ranged distances and retain real action, mana and cooldown costs',()=>{
  const {W,C,N,R}=model();for(const level of [1,5,30])for(const type of ['wolf','bandit','archer','shaman','alpha']){const stats=W.enemyStats({type,level}),a=C.makeActor(stats),kit=N.kit(a);assert.equal(kit.length,4);assert.equal(kit[0].range,stats.range);for(const skill of kit){assert.ok(skill.cost<=stats.energy);assert.ok(['action','bonus'].includes(skill.type));if(skill.type==='action'){assert.ok(skill.range>0&&skill.range<=5);if(['wolf','bandit'].includes(type))assert.equal(skill.range,1.5);}assert.ok(R.skillBodyHTML(skill,a).length>0||skill.id==='attack');}}
 });
 test('miniboss always spawns, stays reachable and keeps its fixed location through reloads',()=>{
- const {W}=model();let spawned=0;for(let seed=1;seed<=1000;seed++){const z=W.generateZone('irrowa',seed),bosses=z.encounters.filter(e=>e.miniboss);assert.equal(bosses.length,1);assert.ok(z.encounters.filter(e=>!e.miniboss).length>=6&&z.encounters.filter(e=>!e.miniboss).length<=10);if(bosses.length){spawned++;const boss=bosses[0];assert.equal(boss.members.length,3);assert.deepEqual(Array.from(boss.members,m=>m.type),['alpha','wolf','wolf']);assert.ok(boss.members.every(m=>m.level===5));assert.equal(boss.reward,102);if(seed<=60){assert.ok(W.walkable(z,boss));assert.ok(W.approach(z,z.spawn,boss));}assert.deepEqual(plain(W.getZone(W.normalize({zoneId:'irrowa',seeds:{irrowa:seed}}))),plain(z));}}
+ const {W}=model();let spawned=0;for(let seed=1;seed<=1000;seed++){const z=W.generateZone('irrowa',seed),bosses=z.encounters.filter(e=>e.miniboss);assert.equal(bosses.length,1);assert.equal(z.encounters.filter(e=>!e.miniboss).length,W.ENCOUNTER_COUNTS.irrowa-1);if(bosses.length){spawned++;const boss=bosses[0];assert.equal(boss.members.length,3);assert.deepEqual(Array.from(boss.members,m=>m.type),['alpha','wolf','wolf']);assert.ok(boss.members.every(m=>m.level===5));assert.equal(boss.reward,102);if(seed<=60){assert.ok(W.walkable(z,boss));assert.ok(W.approach(z,z.spawn,boss));}assert.deepEqual(plain(W.getZone(W.normalize({zoneId:'irrowa',seeds:{irrowa:seed}}))),plain(z));}}
  assert.equal(spawned,1000);assert.equal(W.ZONES.solgaard.encounters.length,0);
 });
 test('Lv5 miniboss XP is exactly 2.25 times normal and its rank blocks Rogue execution',()=>{
@@ -37,7 +67,7 @@ test('losing to the miniboss does not grant XP, money or equipment',async()=>{
 
 
 test('Vargan uses the authored Lv5 balance table, with two full-strength escorts and safe spawns',()=>{
- const {W,A}=model(),wolf=W.enemyStats({type:'wolf',level:5}),boss=W.enemyStats(W.MINIBOSS.members[0],0,3);assert.equal(boss.health,300);assert.equal(boss.strength,42);assert.equal(boss.armor,32);assert.equal(boss.magicResist,20);assert.equal(boss.accuracy,25);assert.equal(boss.critChance,12.5);assert.equal(boss.speed,6.5);assert.equal(boss.range,1.5);assert.equal(boss.damageScale,1);
+ const {W,A}=model(),wolf={level:5,health:60,strength:18.4,armor:10.6,magicResist:8.2,accuracy:22.6,evasion:13.8,energy:6,internalEnergy:1.96,agility:13.2,speed:6,range:1.5,damageScale:1},boss=W.enemyStats(W.MINIBOSS.members[0],0,3);assert.equal(boss.health,300);assert.equal(boss.strength,42);assert.equal(boss.armor,32);assert.equal(boss.magicResist,20);assert.equal(boss.accuracy,25);assert.equal(boss.critChance,12.5);assert.equal(boss.speed,6.5);assert.equal(boss.range,1.5);assert.equal(boss.damageScale,1);
  const stats=W.MINIBOSS.members.map((m,i)=>W.enemyStats(m,i,3));for(const escort of stats.slice(1)){for(const key of ['level','health','strength','armor','magicResist','accuracy','evasion','energy','internalEnergy','agility','speed','range','damageScale'])assert.equal(escort[key],wolf[key]);assert.notEqual(escort.rank,'miniboss');}
  for(const layout of Object.values(A.LAYOUTS))for(let i=0;i<stats.length;i++){assert.ok(W.walkable(layout,stats[i]),layout.id+' spawn '+i);for(let j=0;j<i;j++)assert.ok(Math.hypot(stats[i].x-stats[j].x,stats[i].y-stats[j].y)>1);}
 });
