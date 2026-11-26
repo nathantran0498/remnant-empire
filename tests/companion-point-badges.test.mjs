@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {model} from './model.mjs';
 import {setup} from './helpers.mjs';
-function fixture(){const {CP}=model(),roster=Object.fromEntries(Object.keys(CP.CATALOG).map(id=>[id,{unlocked:false,level:1,ranks:{}}]));roster.samaira={unlocked:true,level:1,xp:90,ranks:{}};roster.sativa={unlocked:true,level:1,ranks:{'sativa-poison':1}};return {version:10,inventoryVersion:1,name:'Astra',classId:'Fighter',level:1,ranks:{},opening:{completed:true,index:4},knowledgeScrolls:{'knowledge-scroll-1':1},companions:{roster,activeId:null}};}
+function fixture(){const {CP}=model(),roster=Object.fromEntries(Object.keys(CP.CATALOG).map(id=>[id,{unlocked:false,level:1,ranks:{}}]));roster.samaira={unlocked:true,level:1,xp:90,ranks:{}};roster.sativa={unlocked:true,level:1,ranks:{'sativa-poison':1}};return {version:10,inventoryVersion:1,name:'Astra',classId:'Fighter',level:2,ranks:{},opening:{completed:true,index:4},knowledgeScrolls:{'knowledge-scroll-1':1},companions:{roster,activeId:null}};}
 for(const standalone of [false,true])test(`companion reminders exclude locked/spent points, clear after learning and return after leveling (${standalone?'offline':'module'})`,()=>{
  const h=setup({create:false,battle:false,standalone,saved:fixture()});try{
   h.$('#continue-character').click();const badge=()=>h.$('#nav-companion-points');assert.equal(badge().textContent,'1');assert.equal(badge().hidden,false);assert.ok(h.$('.nav-pages [data-view="companions"] #nav-companion-points'));

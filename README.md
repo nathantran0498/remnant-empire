@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.57.1**.
+Game RPG chiến thuật theo lượt · **v0.58.0**.
 
 ## Vào game
 
@@ -27,6 +27,7 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 
 | Phiên bản | Cập nhật tổng thể |
 |---|---|
+| **0.58.0** | Đồng Hành mở khóa bằng Lệnh Bài Hiệu Triệu từ cuối Chính tuyến 1. Danh sách ưu tiên Đồng Hành đã mở. |
 | **0.57.1** | Tự gắn cờ nhiệm vụ vừa nhận khi ô theo dõi cùng loại đang trống. |
 | **0.57.0** | Thêm nhiệm vụ và huấn luyện Đồng Hành tại Anderson từ Lv10. Giới hạn XP Đồng Hành theo cấp nhân vật chính. |
 | **0.56.1** | Phân màu tên trong combat theo đơn vị điều khiển được, đồng minh tự hành động, kẻ địch và boss. |
