@@ -36,12 +36,28 @@ NPC.push(...[
 ].map(([kind,id,style,color])=>[`npc-${kind}-${id}`,style,color]));
 NPC.push(...[['flowerchomper','vines','thorns','nature'],['flowerchomper','mirage','heal','heal'],['flowerchomper','thorn','piercing','poison'],['silverlion','fang','fang','steel'],['silverlion','pack','howl','gold'],['silverlion','vengeance','passive','gold'],['monkey','spear','piercing','steel'],['monkey','banana','banana','gold'],['monkey','stride','step','nature']].map(([k,id,style,color])=>[`npc-${k}-${id}`,style,color]));
 const CATALOG=Object.fromEntries([...Object.values(GROUPS).flat(),...NPC].map(([id,style,color])=>[id,{style,color:COLORS[color]}]));
-const STATUS={npcStats:['blessing','nature'],preyStrike:['precision','gold'],npcFury:['warcry','gold'],npcPredator:['enchant','blood'],npcVengeance:['warcry','gold'],lotusWeakness:['curse','poison'],thornScar:['bleed','blood'],threat:['curse','ice'],madness:['curse','ice'],mindLock:['chain','ice'],charm:['enchant','ice'],mindVeil:['mirage','ice'],mindField:['shield','ice'],fieldSlow:['slow','ice'],psychicSword:['shield','shadow'],psychicWire:['chain','shadow'],psychicPincer:['enchant','shadow'],deathblade:['enchant','blood'],houndBond:['precision','ice'],darkArts:['curse','nature'],woundedRecovery:['heal','gold'],waterMark:['frost','ice'],waterHarmony:['shield','ice'],lifeFlow:['heal','ice'],tidalForce:['blessing','ice'],disarm:['broken','steel'],challenge:['precision','gold'],elation:['enchant','gold'],courage:['blessing','gold'],controlImmunity:['armor','gold'],warriorBlessing:['blessing','gold'],pull:['chain','gold'],empower:['enchant','blood'],stalk:['enchant','blood'],deepWound:['bleed','blood'],hide:['mirage','shadow'],electricShock:['lightning','storm'],thunderArmor:['armor','storm'],stormStride:['step','storm'],sativaCurse:['curse','poison'],soulBind:['chain','nature'],parasite:['poison','poison'],entangle:['root','nature'],soulShock:['broken','ice'],soulFire:['burn','ice'],flourish:['precision','ice'],wounded:['bleed','blood'],slow:['slow','ice'],root:['root','nature'],stun:['stun','gold'],freeze:['freeze','ice'],bleed:['bleed','blood'],burn:['burn','fire'],poison:['poison','poison'],armorBreak:['broken','fire'],resistBreak:['broken','shadow'],silence:['silence','shadow'],disease:['disease','poison'],accuracyDown:['blind','gold'],blind:['blind','shadow'],offBalance:['slow','steel'],chill:['freeze','ice'],paralysis:['lightning','storm'],weakness:['broken','shadow'],divineDot:['holybeam','gold'],knockback:['gale','steel'],regen:['heal','heal'],shield:['shield','ice'],armorWard:['armor','gold'],endurance:['armor','gold'],counter:['counter','gold'],evasionBuff:['evade','shadow'],nextMove:['step','shadow'],nextStrike:['enchant','blood'],nextPierce:['enchant','shadow'],healingAmp:['convert','blood'],shotMark:['precision','nature'],enchant:['enchant','shadow'],mirage:['mirage','shadow'],iceArmor:['iceArmor','ice'],divineBlessing:['blessing','gold'],damageWard:['radiance','gold'],arcaneMastery:['mastery','shadow'],precision:['precision','nature'],reflect:['counter','gold'],energyRestore:['energy','energy'],trueOnHit:['stab','white']};
+const COMPANION_FINAL={
+ 'anastasia-nightmare':{style:'curse',color:'#c592ff',cue:'mirror'},
+ 'bruno-escape':{style:'stab',color:'#f9c885',cue:'rope'},
+ 'carlia-lifeline':{style:'melody',color:'#ffe199',cue:'song'},
+ 'cynthia-sever':{style:'cleave',color:'#cbb0ff',cue:'sever'},
+ 'fleurdelys-tidewind':{style:'gale',color:'#88f9dc',cue:'surf'},
+ 'fleurdelys-mark-shield':{style:'shield',color:'#88f9dc',cue:'song'},
+ 'robin-bloodseal':{style:'cleave',color:'#ff7098',cue:'seal'},
+ 'samaira-hunt-order':{style:'piercing',color:'#84efff',cue:'hunt'},
+ 'samaira-commanded-pounce':{style:'claw',color:'#a7d6ff',cue:'pounce'},
+ 'sativa-spore-transfer':{style:'poison',color:'#77e8a3',cue:'spores'},
+ 'wrathnar-vanguard':{style:'shield',color:'#ffe49e',cue:'oath'},
+ 'zagreus-storm-ring':{style:'lightning',color:'#c5aaff',cue:'storm'},
+ 'zagreus-storm-hit':{style:'lightning',color:'#c5aaff',cue:'storm'}
+};
+Object.assign(CATALOG,COMPANION_FINAL);
+const STATUS={lifelineSong:['melody','heal'],vanguardOath:['shield','gold'],stormRing:['lightning','storm'],npcStats:['blessing','nature'],preyStrike:['precision','gold'],npcFury:['warcry','gold'],npcPredator:['enchant','blood'],npcVengeance:['warcry','gold'],lotusWeakness:['curse','poison'],thornScar:['bleed','blood'],threat:['curse','ice'],madness:['curse','ice'],mindLock:['chain','ice'],charm:['enchant','ice'],mindVeil:['mirage','ice'],mindField:['shield','ice'],fieldSlow:['slow','ice'],psychicSword:['shield','shadow'],psychicWire:['chain','shadow'],psychicPincer:['enchant','shadow'],deathblade:['enchant','blood'],houndBond:['precision','ice'],darkArts:['curse','nature'],woundedRecovery:['heal','gold'],waterMark:['frost','ice'],waterHarmony:['shield','ice'],lifeFlow:['heal','ice'],tidalForce:['blessing','ice'],disarm:['broken','steel'],challenge:['precision','gold'],elation:['enchant','gold'],courage:['blessing','gold'],controlImmunity:['armor','gold'],warriorBlessing:['blessing','gold'],pull:['chain','gold'],empower:['enchant','blood'],stalk:['enchant','blood'],deepWound:['bleed','blood'],hide:['mirage','shadow'],electricShock:['lightning','storm'],thunderArmor:['armor','storm'],stormStride:['step','storm'],sativaCurse:['curse','poison'],soulBind:['chain','nature'],parasite:['poison','poison'],entangle:['root','nature'],soulShock:['broken','ice'],soulFire:['burn','ice'],flourish:['precision','ice'],wounded:['bleed','blood'],slow:['slow','ice'],root:['root','nature'],stun:['stun','gold'],freeze:['freeze','ice'],bleed:['bleed','blood'],burn:['burn','fire'],poison:['poison','poison'],armorBreak:['broken','fire'],resistBreak:['broken','shadow'],silence:['silence','shadow'],disease:['disease','poison'],accuracyDown:['blind','gold'],blind:['blind','shadow'],offBalance:['slow','steel'],chill:['freeze','ice'],paralysis:['lightning','storm'],weakness:['broken','shadow'],divineDot:['holybeam','gold'],knockback:['gale','steel'],regen:['heal','heal'],shield:['shield','ice'],armorWard:['armor','gold'],endurance:['armor','gold'],counter:['counter','gold'],evasionBuff:['evade','shadow'],nextMove:['step','shadow'],nextStrike:['enchant','blood'],nextPierce:['enchant','shadow'],healingAmp:['convert','blood'],shotMark:['precision','nature'],enchant:['enchant','shadow'],mirage:['mirage','shadow'],iceArmor:['iceArmor','ice'],divineBlessing:['blessing','gold'],damageWard:['radiance','gold'],arcaneMastery:['mastery','shadow'],precision:['precision','nature'],reflect:['counter','gold'],energyRestore:['energy','energy'],trueOnHit:['stab','white']};
 Object.assign(STATUS,{combination:['counter','steel'],ironAegis:['shield','gold'],bloodPact:['bloodshield','blood'],battleRage:['warcry','fire'],thunderBreak:['broken','fire'],ascendance:['blessing','gold'],guardianSeal:['shield','gold'],holyEdict:['precision','gold'],pureLight:['heal','gold'],sunlightWard:['armor','gold'],celestialDome:['shield','gold'],dragonAftershock:['quake','gold'],shortSight:['blind','shadow'],celestialStep:['step','shadow'],executionStep:['enchant','blood'],mortalWound:['bleed','blood'],deathSeal:['curse','blood']});
 Object.assign(STATUS,{twinMark:['precision','nature'],starPursuit:['precision','nature'],trapHaste:['step','nature'],rangerSmoke:['blind','nature'],chokingSmoke:['blind','shadow'],rangerFury:['warcry','blood'],soulbreakCharge:['enchant','ice'],remnantCharge:['enchant','nature'],borrowedStats:['blessing','nature'],robbedStats:['broken','ice'],fear:['curse','shadow'],soulReap:['scythe','blood'],darkShroud:['armor','shadow'],soulFurnace:['bloodshield','blood'],demonWard:['curse','poison'],fortifiedMagic:['armor','ice'],fangBlood:['bleed','ice'],eternalMana:['mastery','ice'],goldBind:['chain','gold']});
 const MELEE=new Set(['heavy','rend','cleave','breaker','hammer','bash','verdict','stab','assassinate','claw','fang']),SUPPORT=new Set(['melody','heal','armor','shield','bloodshield','counter','warcry','blessing','evade','step','enchant','mirage','iceArmor','mastery','precision','convert','howl','energy']);
 const reduced=()=>!!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-function describe(skill,actor={}){let def=CATALOG[skill.id];if(skill.ownerId==='anastasia')def={style:skill.mindField?'shield':skill.mindCharm?'curse':skill.id==='anastasia-lock'?'chain':skill.id==='anastasia-veil'?'mirage':skill.id==='anastasia-push'?'gale':skill.activation==='passive'?'passive':'darkbolt',color:'#8ebaff'};if(skill.ownerId==='cynthia')def={style:skill.psychicForce?'gale':skill.psychicWire?'chain':skill.psychicSwap?'mirage':skill.activation==='passive'?'armor':skill.psychicPincer?'assassinate':'cleave',color:'#c5a5ff'};if(skill.ownerId==='fleurdelys')def={style:skill.returningBlade?'waterReflux':skill.tidalStep?'tidalDash':skill.revive?'heal':skill.element==='wind'?'gale':skill.activation==='passive'?'passive':'cleave',color:skill.element==='wind'?'#b7f2e2':'#6dcff3'};if(skill.ownerId==='bruno')def={style:skill.grapple?'chain':skill.challenge?'precision':skill.flank?'cleave':skill.hookCombo?'assassinate':skill.activation==='passive'?'passive':'stab',color:'#dfbf86'};if(skill.ownerId==='carlia')def={style:skill.id==='carlia-dissonance'?'sonicBurst':skill.id==='carlia-concerto'?'concerto':skill.id==='attack'?'musicBolt':'melody',color:skill.id==='carlia-serenity'?'#92e6b5':'#ebcd7c'};if(skill.ownerId==='wrathnar')def={style:{attack:'heavy','wrathnar-dance':'cleave','wrathnar-guard':'armor','wrathnar-blessing':'blessing','wrathnar-suppress':'chain','wrathnar-fate':'hammer','wrathnar-mastery':'passive'}[skill.id]||'heavy',color:'#e8c17a'};if(skill.ownerId==='robin')def={style:{attack:'cleave','robin-twin':'dagger','robin-step':'mirage','robin-darkblade':'assassinate','robin-hide':'evade','robin-dance':'daggerstorm','robin-deathblade':'passive'}[skill.id]||'dagger',color:'#f46783'};if(skill.ownerId==='zagreus')def={style:{attack:'cleave','zagreus-shock':'lightning','zagreus-armor':'armor','zagreus-windblade':'cleave','zagreus-rain':'healingRain','zagreus-storm':'stormVortex','zagreus-bloodline':'passive'}[skill.id]||'lightning',color:'#b598f3'};if(skill.ownerId==='sativa')def={style:{'attack':'darkbolt','sativa-poison':'firebolt','sativa-curse':'curse','sativa-vines':'chain','sativa-bind':'chain','sativa-parasite':'poison','sativa-dark':'passive'}[skill.id]||'arcane',color:'#69d9aa'};if(skill.ownerId==='samaira')def={style:{'samaira-shot':'piercing','samaira-rose':'precision','samaira-summon':'curse','samaira-slash':'cleave','samaira-burst':'fireball','samaira-agile':'passive'}[skill.id]||'arcane',color:'#77ebf1'};if(skill.dualAttack)def={style:actor.fxRanged?'arrow':'cleave',color:'#77ebf1'};if(actor.species==='soulHound')def={style:'claw',color:COLORS.shadow};if(!def&&skill.activation==='item')def={style:skill.healing?'heal':'energy',color:skill.healing?COLORS.heal:COLORS.energy};if(!def&&skill.id==='attack'){const role=actor.classId||actor.species||actor.archetype||actor.id;const v={flowerchomper:['fang','nature'],silverlion:['claw','steel'],monkey:['stone','steel'],Fighter:['heavy','steel'],Paladin:['hammer','gold'],Rogue:['stab','steel'],Ranger:['arrow','nature'],Wizard:['arcane','ice'],Warlock:['darkbolt','shadow'],frontierThief:['stab','steel'],frontierInfantry:['heavy','steel'],frontierArcher:['arrow','steel'],leopard:['fang','blood'],bear:['claw','steel'],greatBear:['claw','steel'],bearCub:['claw','steel'],wolf:['fang','blood'],bat:['fang','blood'],bird:['claw','steel'],infected:['heavy','poison'],darkSorcerer:['darkbolt','shadow'],crocodile:['fang','poison'],lumberjack:['heavy','steel'],darktree:['darkbolt','nature'],guard:['heavy','steel'],archer:['arrow','nature'],mage:['arcane','shadow']}[role]||['heavy','steel'];def={style:v[0],color:COLORS[v[1]]};}def=def||{style:skill.kind==='self'?'blessing':'arcane',color:COLORS.shadow};const casterFamily=Object.keys(CASTER_EXTRA).find(id=>skill.id?.startsWith(id.toLowerCase()+'-')||skill.id==='attack'&&actor.classId===id);const family=Object.keys(MARTIAL_EXTRA).find(id=>skill.id?.startsWith(id.toLowerCase()+'-')||skill.id==='attack'&&actor.classId===id);return {...def,...(casterFamily?{casterFamily,skillId:skill.id,variant:(GROUPS[casterFamily].findIndex(x=>x[0]===skill.id)+1)||0}:{}),...(family?{martialFamily:family,skillId:skill.id,variant:(GROUPS[family].findIndex(x=>x[0]===skill.id)+1)||0}:{}),passive:skill.activation==='passive',leap:!!skill.leap,radius:skill.radius||0,range:skill.range||0,width:skill.width||1,angle:skill.angle||Math.PI/3,shape:skill.shape||null,area:!!(skill.radius||skill.shape),self:skill.kind==='self'||skill.kind==='buff'||skill.activation==='item',ground:!!(skill.radius||skill.shape||['trap','zone'].includes(skill.kind))};}
+function describe(skill,actor={}){let def=CATALOG[skill.id];if(skill.ownerId==='anastasia')def={style:skill.mindField?'shield':skill.mindCharm?'curse':skill.id==='anastasia-lock'?'chain':skill.id==='anastasia-veil'?'mirage':skill.id==='anastasia-push'?'gale':skill.activation==='passive'?'passive':'darkbolt',color:'#8ebaff'};if(skill.ownerId==='cynthia')def={style:skill.psychicForce?'gale':skill.psychicWire?'chain':skill.psychicSwap?'mirage':skill.activation==='passive'?'armor':skill.psychicPincer?'assassinate':'cleave',color:'#c5a5ff'};if(skill.ownerId==='fleurdelys')def={style:skill.returningBlade?'waterReflux':skill.tidalStep?'tidalDash':skill.revive?'heal':skill.element==='wind'?'gale':skill.activation==='passive'?'passive':'cleave',color:skill.element==='wind'?'#b7f2e2':'#6dcff3'};if(skill.ownerId==='bruno')def={style:skill.grapple?'chain':skill.challenge?'precision':skill.flank?'cleave':skill.hookCombo?'assassinate':skill.activation==='passive'?'passive':'stab',color:'#dfbf86'};if(skill.ownerId==='carlia')def={style:skill.id==='carlia-dissonance'?'sonicBurst':skill.id==='carlia-concerto'?'concerto':skill.id==='attack'?'musicBolt':'melody',color:skill.id==='carlia-serenity'?'#92e6b5':'#ebcd7c'};if(skill.ownerId==='wrathnar')def={style:{attack:'heavy','wrathnar-dance':'cleave','wrathnar-guard':'armor','wrathnar-blessing':'blessing','wrathnar-suppress':'chain','wrathnar-fate':'hammer','wrathnar-mastery':'passive'}[skill.id]||'heavy',color:'#e8c17a'};if(skill.ownerId==='robin')def={style:{attack:'cleave','robin-twin':'dagger','robin-step':'mirage','robin-darkblade':'assassinate','robin-hide':'evade','robin-dance':'daggerstorm','robin-deathblade':'passive'}[skill.id]||'dagger',color:'#f46783'};if(skill.ownerId==='zagreus')def={style:{attack:'cleave','zagreus-shock':'lightning','zagreus-armor':'armor','zagreus-windblade':'cleave','zagreus-rain':'healingRain','zagreus-storm':'stormVortex','zagreus-bloodline':'passive'}[skill.id]||'lightning',color:'#b598f3'};if(skill.ownerId==='sativa')def={style:{'attack':'darkbolt','sativa-poison':'firebolt','sativa-curse':'curse','sativa-vines':'chain','sativa-bind':'chain','sativa-parasite':'poison','sativa-dark':'passive'}[skill.id]||'arcane',color:'#69d9aa'};if(skill.ownerId==='samaira')def={style:{'samaira-shot':'piercing','samaira-rose':'precision','samaira-summon':'curse','samaira-slash':'cleave','samaira-burst':'fireball','samaira-agile':'passive'}[skill.id]||'arcane',color:'#77ebf1'};if(skill.dualAttack)def={style:actor.fxRanged?'arrow':'cleave',color:'#77ebf1'};if(actor.species==='soulHound')def={style:'claw',color:COLORS.shadow};if(!def&&skill.activation==='item')def={style:skill.healing?'heal':'energy',color:skill.healing?COLORS.heal:COLORS.energy};if(!def&&skill.id==='attack'){const role=actor.classId||actor.species||actor.archetype||actor.id;const v={flowerchomper:['fang','nature'],silverlion:['claw','steel'],monkey:['stone','steel'],Fighter:['heavy','steel'],Paladin:['hammer','gold'],Rogue:['stab','steel'],Ranger:['arrow','nature'],Wizard:['arcane','ice'],Warlock:['darkbolt','shadow'],frontierThief:['stab','steel'],frontierInfantry:['heavy','steel'],frontierArcher:['arrow','steel'],leopard:['fang','blood'],bear:['claw','steel'],greatBear:['claw','steel'],bearCub:['claw','steel'],wolf:['fang','blood'],bat:['fang','blood'],bird:['claw','steel'],infected:['heavy','poison'],darkSorcerer:['darkbolt','shadow'],crocodile:['fang','poison'],lumberjack:['heavy','steel'],darktree:['darkbolt','nature'],guard:['heavy','steel'],archer:['arrow','nature'],mage:['arcane','shadow']}[role]||['heavy','steel'];def={style:v[0],color:COLORS[v[1]]};}def=COMPANION_FINAL[skill.id]||def||{style:skill.kind==='self'?'blessing':'arcane',color:COLORS.shadow};const casterFamily=Object.keys(CASTER_EXTRA).find(id=>skill.id?.startsWith(id.toLowerCase()+'-')||skill.id==='attack'&&actor.classId===id);const family=Object.keys(MARTIAL_EXTRA).find(id=>skill.id?.startsWith(id.toLowerCase()+'-')||skill.id==='attack'&&actor.classId===id);return {...def,...(casterFamily?{casterFamily,skillId:skill.id,variant:(GROUPS[casterFamily].findIndex(x=>x[0]===skill.id)+1)||0}:{}),...(family?{martialFamily:family,skillId:skill.id,variant:(GROUPS[family].findIndex(x=>x[0]===skill.id)+1)||0}:{}),passive:skill.activation==='passive',leap:!!skill.leap,radius:skill.radius||0,range:skill.range||0,width:skill.width||1,angle:skill.angle||Math.PI/3,shape:skill.shape||null,area:!!(skill.radius||skill.shape),self:skill.kind==='self'||skill.kind==='buff'||skill.activation==='item',ground:!!(skill.radius||skill.shape||['trap','zone'].includes(skill.kind))};}
 function duration(def,phase){const ms=phase==='cast'?240:phase==='impact'?(['meteor','bloodmoon','quake'].includes(def.style)?760:520):def.style==='meteor'?500:def.style==='lightning'?170:MELEE.has(def.style)?280:SUPPORT.has(def.style)?300:420;return reduced()?Math.min(ms,110):ms;}
 function entry(def,from,to,phase,now,speed=1){const point=(p,fallback)=>({x:Number.isFinite(p?.x)?p.x:Number.isFinite(fallback?.x)?fallback.x:0,y:Number.isFinite(p?.y)?p.y:Number.isFinite(fallback?.y)?fallback.y:0});return {...def,type:'skill-fx',phase,start:now,duration:duration(def,phase)/Math.max(.1,speed||1),a:point(from,to),b:point(to,from)};}
 function statusDef(type,actor={}){if(type.startsWith('threat:'))type='threat';if(['waterMark','waterHarmony','lifeFlow','tidalForce'].includes(type))return {style:type==='lifeFlow'?'heal':type==='tidalForce'?'blessing':type==='waterHarmony'?'shield':'frost',color:'#7fdbea',radius:0,range:0,area:false,self:true,ground:false};const d=STATUS[type]||['arcane','white'];if(['electricShock','thunderArmor','stormStride','stormCollision'].includes(type))return {style:type==='thunderArmor'?'armor':type==='stormStride'?'step':'lightning',color:'#b598f3',radius:0,range:0,area:false,self:true,ground:false};return {style:type==='shield'&&actor.classId==='Warlock'?'bloodshield':type==='shield'&&actor.classId==='Paladin'?'shield':d[0],color:type==='shield'&&(actor.archetype==='mage'||actor.id==='mage')?COLORS.shadow:type==='shield'&&actor.classId==='Warlock'?COLORS.blood:type==='shield'&&actor.classId==='Paladin'?COLORS.gold:COLORS[d[1]],radius:0,range:0,width:1,angle:Math.PI/3,area:false,self:true,ground:false};}
@@ -110,7 +126,99 @@ function cinematic(g,e,p,S){const art=root.RemnantActors;if(!art?.texture('effec
  }else if(e.phase==='transit'){art.fxTexture(g,10,ax,e.a.y*S,50,(1-p)*.3);art.fxTexture(g,10,bx,e.b.y*S,50,p*.3);}
  g.restore();
 }
-function render(g,e,progress,S=60){renderBase(g,e,progress,S);cinematic(g,e,clamp(progress),S);musicalFX(g,e,clamp(progress),S);martialFX(g,e,clamp(progress),S);casterFX(g,e,clamp(progress),S);}
+function companionFX(g,e,p,S){
+ if(!e.cue||reduced())return;
+ const ax=e.a.x*S,ay=e.a.y*S-32,bx=e.b.x*S,by=e.b.y*S-(e.ground?0:32);
+ const dx=bx-ax,dy=by-ay,x=ax+dx*p,y=ay+dy*p,a=Math.atan2(dy,dx),pulse=Math.sin(p*Math.PI);
+ g.save();g.globalAlpha=pulse;g.shadowColor=e.color;g.shadowBlur=12;
+ switch(e.cue){
+  case 'mirror':
+   for(let i=0;i<6;i++){const angle=i*TAU/6+p;shard(g,bx+Math.cos(angle)*(12+22*p),by+Math.sin(angle)*(12+22*p),11-p*3,e.color,angle);}
+   star(g,bx,by,17*pulse,'#e7cdff',4);
+   break;
+  case 'rope':
+   if(e.phase==='transit'){
+    line(g,ax,ay,bx,by,'#af8651',4);
+    line(g,ax,ay,bx,by,'#ffe5b8',1.5);
+    ring(g,bx,by+25,14,e.color,2);
+    motes(g,x,y,30,p,e.color,9);
+   }else star(g,bx,by,22*pulse,e.color,4);
+   break;
+  case 'song':
+   for(let i=0;i<5;i++){
+    const t=clamp(p-i*.11);ring(g,ax+dx*t,ay+dy*t+Math.sin(t*TAU)*18,3+i*.55,i%2?'#9ff4bc':e.color,2);
+   }
+   ellipse(g,bx,by+27,24+14*p,6+4*p,'#ffe0a455');
+   break;
+  case 'sever':
+   if(e.phase!=='cast'){
+    const width=e.width*S/2;
+    g.save();g.translate(ax,e.a.y*S);g.rotate(Math.atan2(e.b.y-e.a.y,e.b.x-e.a.x));
+    for(const side of [-1,1])line(g,0,side*width,e.range*S*p,side*width,side<0?'#88ceff':e.color,2.5);
+    line(g,0,0,e.range*S*p,0,'#ede7ff',4);
+    g.restore();
+   }
+   break;
+  case 'surf':
+   if(e.phase!=='cast'){
+    const radius=e.range*S*(.45+.55*p);
+    for(let i=0;i<3;i++){g.strokeStyle=i%2?'#b9fff1':'#62d1ff';g.lineWidth=4-i;g.beginPath();g.arc(ax,e.a.y*S,radius-i*6,a-e.angle/2,a+e.angle/2);g.stroke();}
+   }
+   break;
+  case 'seal':
+   ring(g,bx,by,17+11*p,e.color,2);
+   g.save();g.translate(bx,by);g.rotate(e.waveIndex%2?-1.0:.95);line(g,-32,0,32,0,'#ffb1b6',4);g.restore();
+   break;
+  case 'hunt':
+   if(e.phase==='travel'){
+    ellipse(g,x,y,9,5,'#d6fcff');
+    line(g,x-Math.cos(a)*29,y-Math.sin(a)*29,x,y,e.color,5);
+   }else motes(g,bx,by,43,p,e.color,12);
+   break;
+  case 'pounce':
+   for(const side of [-1,1]){g.strokeStyle=side<0?'#d7bfff':'#87ebff';g.lineWidth=3.5;g.beginPath();g.arc(bx,by+side*11,23,a+side*.5,a+Math.PI+side*.5);g.stroke();}
+   break;
+  case 'spores':
+   for(let i=0;i<12;i++){const t=clamp(p-i*.06),r=2+(i%3);ellipse(g,ax+dx*t+Math.sin(i*4.4)*p*20,ay+dy*t+Math.cos(i*3.5)*p*20,r,r,i%2?e.color:'#b0ff8a');}
+   break;
+  case 'oath':
+   line(g,ax,ay,bx,by,e.color,3);
+   shieldGlyph(g,x,y,10+8*p,e.color);
+   break;
+  case 'storm':
+   if(e.radius){ring(g,bx,e.b.y*S,e.radius*S,e.color,2+4*pulse);motes(g,bx,e.b.y*S,e.radius*S,p,'#eeecff',18);}
+   else star(g,bx,by,24*pulse,'#ece0ff',5);
+   break;
+ }
+ g.restore();
+}
+function companionFields(g,actors,now,S){
+ const byId=new Map(actors.map(unit=>[unit.id,unit])),phase=reduced()?0:now/1300;
+ g.save();
+ for(const unit of actors){
+  if(unit.hp<=0)continue;
+  const field=unit.buffs?.stormRing;
+  if(field){
+   const x=field.x*S,y=field.y*S,r=field.radius*S;
+   ellipse(g,x,y,r,r,'#32235a30');ring(g,x,y,r,'#bfaffb',2);
+   g.strokeStyle='#f1d6ff';g.lineWidth=1.6;
+   for(let i=0;i<10;i++){
+    const a=i*TAU/10+phase;
+    g.beginPath();g.moveTo(x+Math.cos(a)*r,y+Math.sin(a)*r);
+    g.lineTo(x+Math.cos(a+.035)*(r-6),y+Math.sin(a+.035)*(r-6));
+    g.lineTo(x+Math.cos(a+.065)*(r+4),y+Math.sin(a+.065)*(r+4));g.stroke();
+   }
+  }
+  for(const [type,color] of [['lifelineSong','#d1f8a866'],['vanguardOath','#ffdc9066']]){
+   const link=unit.buffs?.[type],owner=link&&byId.get(link.sourceId);
+   if(owner?.hp>0&&(type==='lifelineSong'||Math.hypot(unit.x-owner.x,unit.y-owner.y)<=link.range)){
+    g.setLineDash([5,6]);g.lineDashOffset=-phase*8;line(g,unit.x*S,unit.y*S-15,owner.x*S,owner.y*S-15,color,1.5);g.setLineDash([]);
+   }
+  }
+ }
+ g.restore();
+}
+function render(g,e,progress,S=60){renderBase(g,e,progress,S);cinematic(g,e,clamp(progress),S);musicalFX(g,e,clamp(progress),S);martialFX(g,e,clamp(progress),S);casterFX(g,e,clamp(progress),S);companionFX(g,e,clamp(progress),S);}
 
 function pose(unit,now,S=60){const dodge=Number.isFinite(unit.fxDodge)?clamp((now-unit.fxDodge)/260):0;if(dodge&&dodge<1)return {x:Math.sin(dodge*Math.PI)*11,y:0};const e=unit.fxCast;if(!e)return {x:0,y:0};const p=(now-e.start)/e.duration;if(p<0||p>1||reduced())return {x:0,y:0};const a=Math.atan2(e.point.y-unit.y,e.point.x-unit.x),n=Math.sin(p*Math.PI)*(MELEE.has(e.style)?7:3);return {x:Math.cos(a)*n,y:Math.sin(a)*n-(SUPPORT.has(e.style)?2:0)};}
 function actor(g,unit,now,S=60){if(unit.hp<=0)return;const x=unit.x*S,y=unit.y*S,phase=reduced()?0:now/1300;g.save();g.shadowBlur=6;for(const [id,e]of Object.entries(unit.buffs||{})){if(id==='shield'&&!(unit.shield>0))continue;const def=statusDef(e.type||id,unit);g.shadowColor=def.color;g.globalAlpha=.27+.12*Math.sin(phase*2);if(['shield','iceArmor','armorWard','damageWard','endurance'].includes(id)){g.strokeStyle=def.color;g.lineWidth=id==='shield'?2:1;g.beginPath();g.ellipse(x,y-28,31,40,0,0,TAU);g.stroke();if(id==='iceArmor')for(let i=0;i<5;i++)shard(g,x+Math.cos(i*TAU/5+phase*.2)*32,y-28+Math.sin(i*TAU/5+phase*.2)*39,6,def.color,i);}else if(id==='mirage'||id==='evasionBuff'){g.globalAlpha=.16;glyph(g,'mirage',x,y-35,14,def.color,phase);}else if(id==='regen'){for(let i=0;i<3;i++){const a=i*TAU/3+phase;ellipse(g,x+Math.cos(a)*23,y-22+Math.sin(a)*12,2,3,def.color);}}else if(id==='nextMove'){sigil(g,x,y,23,def.color,phase*.3);}else{g.globalAlpha=.38;glyph(g,def.style,x+28,y-32,8,def.color,phase);}}
@@ -162,5 +270,5 @@ function casterFX(g,e,p,S){if(!e.casterFamily||e.passive||reduced())return;const
  }
  g.restore();}
 
-root.RemnantVFX={CATALOG,STATUS,COLORS,describe,statusDef,duration,entry,render,pose,actor,ground,reduced};
+root.RemnantVFX={companionFields,CATALOG,STATUS,COLORS,describe,statusDef,duration,entry,render,pose,actor,ground,reduced};
 })(globalThis);

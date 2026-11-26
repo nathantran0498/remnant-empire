@@ -10,14 +10,26 @@ function sourcePoint(unit,skill){return skill.psychicOrigin&&skill.sourceMode===
 function consume(unit,ctx){const a=anchor(unit);if(!a)return false;delete unit.buffs.psychicSword;emit(ctx,'expire',{target:unit,type:'psychicSword',effect:a});return true;}
 function isPincer(unit,target,ctx={}){const a=usableAnchor(unit);if(!a||!target||ctx.lineClear&&(!ctx.lineClear(unit,target)||!ctx.lineClear(a,target)))return false;const d=distance(unit,target),e=distance(a,target);if(d<.05||e<.05||d>1.5+1e-9||e>1.5+1e-9)return false;return ((unit.x-target.x)*(a.x-target.x)+(unit.y-target.y)*(a.y-target.y))/(d*e)<=-.5+1e-9;}
 function previewSkill(unit,target,skill,ctx={}){if(skill.ownerId!=='cynthia'||skill.psychicPrepared)return skill;const origin=point(sourcePoint(unit,skill)),pincer=skill.psychicPincer&&isPincer(unit,target,ctx);return {...skill,castOrigin:origin,fromPsychic:!!(skill.psychicOrigin&&skill.sourceMode==='anchor'),pincerReady:!!pincer,guaranteedHit:!!pincer,ignoreArmor:pincer?.25:skill.ignoreArmor||0};}
-function release(unit,skill,targets,ctx){if(skill.psychicPrepared||!skill.ownerId?.startsWith('cynthia'))return skill;const from=skill.psychicOrigin&&skill.sourceMode==='anchor';if(from&&!usableAnchor(unit))return {...skill,psychicPrepared:true,psychicInvalid:true};const prepared={...previewSkill(unit,targets[0],skill,ctx),psychicPrepared:true};if(from||prepared.pincerReady)consume(unit,ctx);return prepared;}
+function release(unit,skill,targets,ctx){
+ if(skill.psychicSever&&!skill.psychicPrepared){
+  if(severReason(unit,ctx))return {...skill,psychicPrepared:true,psychicInvalid:true};
+  consume(unit,ctx);
+  return {...skill,psychicPrepared:true};
+ }
+ if(skill.psychicPrepared||!skill.ownerId?.startsWith('cynthia'))return skill;const from=skill.psychicOrigin&&skill.sourceMode==='anchor';if(from&&!usableAnchor(unit))return {...skill,psychicPrepared:true,psychicInvalid:true};const prepared={...previewSkill(unit,targets[0],skill,ctx),psychicPrepared:true};if(from||prepared.pincerReady)consume(unit,ctx);return prepared;}
 function create(unit,ctx,origin=unit){if(!unit.passives?.psychicSword||unit.hp<=0||anchor(unit))return false;return C.applyEffect(unit,unit,{type:'psychicSword',turns:3,...point(origin)},ctx,{roll:false});}
 function onHit(unit,target,skill,ctx){if(skill.psychicCreate&&!skill.fromPsychic)create(unit,ctx,skill.castOrigin||unit);if(skill.psychicForce&&target.hp>0){const pull=skill.forceMode==='pull';C.applyEffect(unit,target,{type:pull?'pull':'knockback',fixedDistance:pull?1:undefined,distance:1.5,origin:skill.castOrigin||point(unit)},ctx,{roll:false});}}
 function guardMultiplier(unit){return unit.passives?.psychicGuard&&usableAnchor(unit,1.5)&&unit.passiveCooldowns?.psychicGuardTurn!==unit.turnCount?1-unit.passives.psychicGuard:1;}
 function guard(unit,ctx){const multiplier=guardMultiplier(unit);if(multiplier<1){unit.passiveCooldowns.psychicGuardTurn=unit.turnCount;consume(unit,ctx);emit(ctx,'psychicGuard',{target:unit,power:1-multiplier});}return multiplier;}
 function wireReason(unit,ctx){const a=usableAnchor(unit,3);if(!a)return 'Cần Tâm Kiếm trong 3 m.';if(distance(unit,a)<.2)return 'Hãy di chuyển ra xa Tâm Kiếm để giăng tơ.';if(ctx.lineClear&&!ctx.lineClear(unit,a))return 'Đường tơ bị vật cản che khuất.';return '';}
 function swapReason(unit,ctx){const a=usableAnchor(unit,2.5);if(!a)return 'Cần Tâm Kiếm trong 2.5 m.';if(unit.statuses.root||unit.statuses.entangle||unit.statuses.freeze||unit.statuses.stun||R.effectiveStat(unit,'speed')===0)return 'Không thể hoán vị khi bị ngăn di chuyển.';if(distance(unit,a)<.05)return 'Tâm Kiếm đang cùng vị trí với bản thân.';if(ctx.moveAllowed&&!ctx.moveAllowed(unit,unit,a))return 'Không thể vượt Giới Hạn Tâm Linh.';if(ctx.terrainFree&&!ctx.terrainFree(a))return 'Vị trí Tâm Kiếm bị vật cản chặn.';if(all(ctx).some(u=>u!==unit&&u.hp>0&&distance(u,a)<.78))return 'Vị trí Tâm Kiếm đang bị chiếm.';return '';}
-function reason(unit,skill,ctx){return skill.psychicWire?wireReason(unit,ctx):skill.psychicSwap?swapReason(unit,ctx):'';}
+function severReason(unit,ctx){
+ const a=usableAnchor(unit,4);
+ if(!a)return 'Cần Tâm Kiếm trong 4 m.';
+ if(distance(unit,a)<.05)return 'Hãy di chuyển ra xa Tâm Kiếm.';
+ return ctx.lineClear&&!ctx.lineClear(unit,a)?'Đường nối với Tâm Kiếm bị vật cản chặn.':'';
+}
+function reason(unit,skill,ctx){return skill.psychicSever?severReason(unit,ctx):skill.psychicWire?wireReason(unit,ctx):skill.psychicSwap?swapReason(unit,ctx):'';}
 function utility(unit,skill,ctx){if(skill.psychicWire){if(wireReason(unit,ctx))return false;const a=anchor(unit);C.applyEffect(unit,unit,{type:'psychicWire',turns:skill.wireTurns,a:point(unit),b:point(a),skill:{...skill,kind:'trap',psychicWire:false,psychicPrepared:true}},ctx,{roll:false});}
  if(skill.psychicSwap){if(swapReason(unit,ctx))return false;const a=anchor(unit),from=point(unit),to=point(a);Object.assign(unit,to);Object.assign(a,from);emit(ctx,'psychicSwap',{target:unit,from,to});}return true;}
 function segmentHit(from,to,a,b){const dx=to.x-from.x,dy=to.y-from.y,sx=b.x-a.x,sy=b.y-a.y,den=dx*sy-dy*sx,length=sx*sx+sy*sy;if(Math.hypot(dx,dy)<1e-6||length<1e-8)return null;const cross=(from.x-a.x)*sy-(from.y-a.y)*sx,proj=((from.x-a.x)*sx+(from.y-a.y)*sy)/length;if(Math.abs(cross)/Math.sqrt(length)<.06&&proj>=0&&proj<=1)return 0;if(Math.abs(den)<1e-9)return null;const t=((a.x-from.x)*sy-(a.y-from.y)*sx)/den,u=((a.x-from.x)*dy-(a.y-from.y)*dx)/den;return t>=-1e-9&&t<=1+1e-9&&u>=-1e-9&&u<=1+1e-9?Math.max(0,t):null;}

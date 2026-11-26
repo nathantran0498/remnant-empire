@@ -829,3 +829,6 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 .companion-token-balance b{padding-left:7px;border-left:1px solid #9b844c66;color:#ffe5a8;font-size:13px}
 .companion-unlock-hint{margin:0 0 12px;color:#e8d7a7;font-size:11px;line-height:1.6}
 @media(max-width:600px){.companion-page-heading{flex-wrap:wrap}.companion-roster-meta{justify-content:flex-start}}
+
+.art-companionfinal{background-image:url(skill-companionfinal.webp)}
+#bruno-return-choice{width:100%;margin:5px 0 2px;padding:5px 8px;font-size:.75rem}

@@ -101,7 +101,24 @@ const ANASTASIA_NODES=[
 ].map((n,i)=>({...n,ownerId:'anastasia',icon:'◈',activation:n.activation||'active',art:{atlas:'anastasia',index:i+1,rows:2},prereqs:[]}));
 // v0.39 core budgets use complete Common equipment as the same-level reference.
 for(const n of NODES)n.ownerId='samaira';
-const nodesFor=id=>id==='anastasia'?ANASTASIA_NODES:id==='cynthia'?CYNTHIA_NODES:id==='fleurdelys'?FLEURDELYS_NODES:id==='bruno'?BRUNO_NODES:id==='carlia'?CARLIA_NODES:id==='wrathnar'?WRATHNAR_NODES:id==='sativa'?SATIVA_NODES:id==='zagreus'?ZAGREUS_NODES:id==='robin'?ROBIN_NODES:id==='samaira'?NODES:[],nodeById=id=>[...NODES,...SATIVA_NODES,...ZAGREUS_NODES,...ROBIN_NODES,...WRATHNAR_NODES,...CARLIA_NODES,...BRUNO_NODES,...FLEURDELYS_NODES,...CYNTHIA_NODES,...ANASTASIA_NODES].find(n=>n.id===id);
+const baseNodesFor=id=>id==='anastasia'?ANASTASIA_NODES:id==='cynthia'?CYNTHIA_NODES:id==='fleurdelys'?FLEURDELYS_NODES:id==='bruno'?BRUNO_NODES:id==='carlia'?CARLIA_NODES:id==='wrathnar'?WRATHNAR_NODES:id==='sativa'?SATIVA_NODES:id==='zagreus'?ZAGREUS_NODES:id==='robin'?ROBIN_NODES:id==='samaira'?NODES:[];
+const LV30_SKILLS=[
+ ['anastasia','nightmare','Phản Chiếu Ác Mộng',r=>({kind:'enemy',range:4.5,cost:5,cd:6,...mindStrike(14+3*r,18+3*r),nightmareEcho:{radius:1.8,targets:2}})],
+ ['bruno','escape','Đường Lui Của Đạo Chích',r=>({kind:'enemy',range:1.5,cost:4,cd:4,...physical(12+3*r,16+3*r),grappleReturn:2.5})],
+ ['carlia','lifeline','Hòa Tấu Hộ Mệnh',r=>({kind:'buff',range:4,type:'bonus',cost:5,cd:6,buffs:[{type:'lifelineSong',turns:2,flat:8+2*r,ratio:.04}]})],
+ ['cynthia','sever','Tâm Kiếm Khóa Lối',r=>({kind:'self',range:4,shape:'line',width:1,cost:5,cd:5,...cynthiaStrike(8+2*r,12+2*r,r+1),psychicSever:true,status:{type:'armorBreak',turns:1,power:.15,chance:100,requiresHit:true}})],
+ ['fleurdelys','tidewind','Phong Triều Luân Chuyển',r=>({kind:'area',range:2.8,shape:'cone',length:2.8,angle:65*Math.PI/180,cost:5,cd:5,element:'wind',...fleurStrike(8+2*r,12+2*r,r+1),waterMarkBonus:{base:6+4*r,innerPower:.45+.025*r},waterMarkCap:2,markShield:6+2*r})],
+ ['robin','bloodseal','Kết Ấn Huyết Ảnh',r=>({kind:'enemy',range:1.5,cost:4,cd:4,...physical(7+r,7+r,.45),strikes:2,bloodSeal:{threshold:.35,bonus:.15+.025*r}})],
+ ['samaira','hunt-order','Lệnh Săn Hồn',r=>({kind:'enemy',range:4.5,cost:4,cd:5,...physical(10+3*r,15+3*r),houndOrder:{range:1.5,scale:.45+.025*r}})],
+ ['sativa','spore-transfer','Vân Nấm Chuyển Độc',r=>({kind:'enemy',range:4.5,cost:5,cd:5,...mindStrike(10+2*r,14+2*r),sporeTransfer:{radius:1.8,targets:2,chance:50+5*r}})],
+ ['wrathnar','vanguard','Thệ Ước Tiên Phong',r=>({kind:'buff',range:3,type:'bonus',cost:4,cd:5,buffs:[{type:'vanguardOath',turns:2,range:3,ratio:.20+.025*r,shield:10+3*r,shieldRatio:.05}]})],
+ ['zagreus','storm-ring','Lôi Đài Dẫn Phong',r=>({kind:'area',range:3.5,radius:1.8,cost:5,cd:5,stormRing:{turns:2,base:10+3*r,scale:.75,slow:.25}})]
+];
+const lv30Nodes=Object.fromEntries(LV30_SKILLS.map(([ownerId,key,name,get],index)=>[
+ ownerId,{id:`${ownerId}-${key}`,name,ownerId,level:30,activation:'active',icon:CATALOG[ownerId].icon||'✦',art:{atlas:'companionfinal',index,rows:2,cols:5},prereqs:[],get:rank=>get(rank-1)}
+]));
+const nodesFor=id=>lv30Nodes[id]?[...baseNodesFor(id),lv30Nodes[id]]:baseNodesFor(id);
+const nodeById=id=>typeof id==='string'?nodesFor(id.split('-',1)[0]).find(n=>n.id===id):undefined;
 const statSchema=id=>[...R.STAT_SCHEMA,...R.EXTRA_STATS,...(id==='wrathnar'?[['armorPenetration','Xuyên Giáp','Bỏ qua một phần Giáp khi gây sát thương Vật lý.']]:[]),...(id==='sativa'?[['magicPenetration','Xuyên Kháng phép','Bỏ qua một phần Kháng phép khi gây sát thương Phép.']]:[])];
 const integer=(v,max=1e9)=>Math.min(max,Math.max(0,Math.floor(Number(v)||0)));
 function points(s){if(s.testServer===true)return 0;return Math.max(0,s.level-Object.values(s.ranks).reduce((sum,n)=>sum+n,0)-((s.basicRank??1)-1));}
@@ -231,6 +248,131 @@ function summon(source,definition,point){const stat=key=>R.effectiveStat(source,
 function scrollUseReason(p,companionId,scrollId){const item=root.RemnantEconomy.KNOWLEDGE_SCROLLS[scrollId];if(!item)return 'Cuộn sách không hợp lệ.';if(!Object.hasOwn(CATALOG,companionId))return 'Đồng hành không hợp lệ.';const s=state(p,companionId);if(!s.unlocked)return 'Đồng hành chưa mở khóa.';if(s.level>=R.MAX_LEVEL)return 'Đồng hành đã đạt cấp tối đa.';if(!xpRoom(p,s))return 'Đồng Hành đã chạm giới hạn XP của nhân vật chính.';if(integer(p.knowledgeScrolls?.[scrollId])<1)return 'Đã hết cuộn sách.';return '';}
 function useScroll(p,companionId,scrollId){if(scrollUseReason(p,companionId,scrollId))return null;const item=root.RemnantEconomy.KNOWLEDGE_SCROLLS[scrollId];p.knowledgeScrolls[scrollId]--;return grantXP(p,companionId,item.xp);}
 function portrait(id='samaira'){const d=CATALOG[id];return `<span class="companion-portrait-art companion-portrait-${d.id}" role="img" aria-label="${d.name}"></span>`;}
+const battleUnits=ctx=>typeof ctx.actors==='function'?ctx.actors():ctx.actors||[];
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const showSkillEffect=(ctx,skill,source,target,phase='impact')=>ctx.emit?.('companionSkillFX',{skill,source,target,phase});
+function neighbors(target,radius,ctx,include,limit){
+ return battleUnits(ctx).filter(unit=>unit!==target&&unit.hp>0&&include(unit)&&distance(unit,target)<=radius+1e-9)
+  .sort((a,b)=>distance(a,target)-distance(b,target)||String(a.id).localeCompare(String(b.id))).slice(0,limit);
+}
+function hitState(source,target,skill){
+ return {
+  nightmare:skill.nightmareEcho&&root.RemnantMind?.threat(source,target)?.stacks>0,
+  spore:skill.sporeTransfer&&['sativaCurse','parasite'].some(type=>target.statuses[type]?.sourceId===source.id)
+ };
+}
+function onHit(source,target,skill,state,ctx){
+ const enemy=unit=>unit.team!==source.team;
+ if(state.nightmare){
+  const mind=root.RemnantMind,{radius,targets}=skill.nightmareEcho;
+  for(const unit of neighbors(target,radius,ctx,u=>enemy(u)&&mind.threat(source,u)?.stacks>0,targets)){
+   mind.addThreat(source,unit,ctx);
+   showSkillEffect(ctx,skill,target,unit,'travel');
+  }
+ }
+ if(state.spore){
+  const {radius,targets,chance}=skill.sporeTransfer;
+  for(const unit of neighbors(target,radius,ctx,enemy,targets)){
+   if(C.applyEffect(source,unit,{type:'poison',turns:1,chance},ctx))showSkillEffect(ctx,skill,target,unit,'travel');
+  }
+ }
+}
+function markShield(source,skill,ctx){
+ if(!skill.markShield)return;
+ const [ally]=neighbors(source,Infinity,ctx,u=>u.team===source.team,1);
+ if(ally){
+  C.shield(source,ally,skill.markShield,1,ctx,{separate:true});
+  showSkillEffect(ctx,{id:'fleurdelys-mark-shield'},source,ally,'travel');
+ }
+}
+function houndFollowUp(source,skill,target,ctx){
+ if(!skill.houndOrder||target.hp<=0||source.hp<=0)return null;
+ const dog=battleUnits(ctx).find(u=>u.summonerId===source.id&&u.species==='soulHound'&&u.hp>0&&distance(u,target)<=skill.houndOrder.range+1e-9&&(!ctx.lineClear||ctx.lineClear(u,target)));
+ if(!dog)return null;
+ const n=R.effectiveStat(source,'strength')*skill.houndOrder.scale;
+ const pounce={...physical(n,n,0),id:'samaira-commanded-pounce',name:'Vồ Săn Hồn',kind:'enemy',activation:'active',type:'action'};
+ showSkillEffect(ctx,pounce,dog,target,'travel');
+ return C.attack(dog,target,pounce,ctx,{reaction:true});
+}
+function lifelineAfterHit(target,ctx){
+ const link=target.buffs?.lifelineSong;
+ if(!link||target.hp<=0||link.lastTurn===target.turnCount)return;
+ const owner=battleUnits(ctx).find(u=>u.id===link.sourceId&&u.hp>0);
+ if(!owner)return;
+ link.lastTurn=target.turnCount;
+ if(C.heal(target,(link.flat+(target.maxhp-target.hp)*link.ratio)*R.supportMultiplier(owner),ctx,{source:owner,kind:'lifeline'})){
+  showSkillEffect(ctx,{id:'carlia-lifeline'},owner,target,'travel');
+ }
+}
+function redirectDamage(target,amount,meta,ctx){
+ if(meta.redirected||amount<=0)return 0;
+ const strike=meta.strike;
+ let guard=strike?.vanguardGuard;
+ if(!guard){
+  const oath=target.buffs?.vanguardOath;
+  if(!oath)return 0;
+  const owner=battleUnits(ctx).find(u=>u.id===oath.sourceId&&u!==target&&u.hp>0&&distance(u,target)<=oath.range+1e-9);
+  if(!owner)return 0;
+  delete target.buffs.vanguardOath;
+  guard={owner,ratio:oath.ratio,seen:0,shared:0};
+  if(strike)strike.vanguardGuard=guard;
+  C.shield(owner,owner,oath.shield+owner.maxhp*oath.shieldRatio,1,ctx,{separate:true});
+  showSkillEffect(ctx,{id:'wrathnar-vanguard'},target,owner,'travel');
+ }
+ if(guard.owner.hp<=0)return 0;
+ guard.seen+=amount;
+ const diverted=Math.floor(guard.seen*guard.ratio+1e-9)-guard.shared;
+ guard.shared+=diverted;
+ if(diverted)C.damage(guard.owner,diverted,{source:meta.source,type:meta.type,effect:'vanguardOath',redirected:true},ctx);
+ return diverted;
+}
+function utility(source,skill,target,ctx){
+ if(skill.buffs?.some(e=>e.type==='lifelineSong'||e.type==='vanguardOath')){
+  if(!target||target===source||target.hp<=0||target.team!==source.team||distance(source,target)>skill.range+1e-9)return false;
+ }
+ if(!skill.stormRing)return;
+ const center=ctx.castPoint;
+ if(!Number.isFinite(center?.x)||!Number.isFinite(center.y)||distance(source,center)>skill.range+1e-9)return false;
+ return C.applyEffect(source,source,{type:'stormRing',...skill.stormRing,x:center.x,y:center.y,radius:skill.radius,skill},ctx,{roll:false});
+}
+function crossesRing(from,to,ring){
+ const dx=to.x-from.x,dy=to.y-from.y,x=from.x-ring.x,y=from.y-ring.y;
+ const a=dx*dx+dy*dy,b=x*dx+y*dy,c=x*x+y*y-ring.radius**2;
+ const discriminant=b*b-a*c;
+ if(a<1e-10||discriminant<=1e-10)return false;
+ const edge=Math.sqrt(discriminant);
+ return [(-b-edge)/a,(-b+edge)/a].some(t=>t>1e-8&&t<=1+1e-8);
+}
+function forcedStep(unit,from,ctx){
+ for(const source of battleUnits(ctx)){
+  const ring=source.buffs?.stormRing;
+  if(unit.hp<=0||source.hp<=0||source.team===unit.team||!ring||ring.lastTurn===source.turnCount||!crossesRing(from,unit,ring))continue;
+  ring.lastTurn=source.turnCount;
+  const part={magic:ring.base+R.effectiveStat(source,'innerPower')*ring.scale};
+  C.damage(unit,R.finalDamageRange({min:part,max:part},source,unit).min,{source,type:'magic',effect:'stormRing'},ctx);
+  if(unit.hp>0)C.applyEffect(source,unit,{type:'slow',turns:1,power:ring.slow,chance:100},ctx);
+  showSkillEffect(ctx,{id:'zagreus-storm-hit'},ring,unit,'travel');
+ }
+}
+function skillBody(skill,stats){
+ const ref=type=>R.effectNameHTML({type},stats),pct=n=>R.round2(n*100);
+ const link=skill.buffs?.find(e=>e.type==='lifelineSong'),oath=skill.buffs?.find(e=>e.type==='vanguardOath');
+ const clauses=[];
+ if(skill.nightmareEcho)clauses.push(`Đánh trúng mục tiêu đã có ${ref('threat')}: thêm 1 lớp lên tối đa 2 kẻ địch khác đã mang dấu của Anastasia trong 1.8 m. Đủ 3 lớp sẽ gây ${ref('madness')} trong 1 lượt.`);
+ if(skill.grappleReturn)clauses.push('Nếu đã dùng Dây Móc trong lượt này và chém trúng, có thể giật dây về vị trí bắn ban đầu trong 2.5 m nếu đường đi và điểm đáp còn trống.');
+ if(link)clauses.push(`Liên kết với đồng đội qua ${ref('lifelineSong')} trong 2 lượt. Mỗi chu kỳ lượt của đồng đội, lần đầu bị đánh trúng và còn sống sẽ hồi ${link.flat} + ${pct(link.ratio)}% Máu đã mất.`);
+ if(skill.psychicSever)clauses.push(`Tiêu hao ${ref('psychicSword')} để quét từ Cynthia tới kiếm. Chỉ các kẻ địch nằm dọc đoạn nối chịu đòn.`);
+ if(skill.markShield)clauses.push(`Kích hoạt tối đa ${skill.waterMarkCap} ${ref('waterMark')}. Mỗi lần kích hoạt tạo ${skill.markShield} ${ref('shield')} trong 1 lượt cho đồng đội gần Fleurdelys nhất.`);
+ if(skill.bloodSeal)clauses.push(`Kiểm tra trúng riêng cho hai nhát. Nếu nhát đầu trúng và mục tiêu còn dưới ${pct(skill.bloodSeal.threshold)}% Máu trước nhát thứ hai, nhát đó gây thêm ${pct(skill.bloodSeal.bonus)}% sát thương.`);
+ if(skill.houndOrder)clauses.push(`Khi bắn trúng và Quỷ Cẩu cách mục tiêu tối đa 1.5 m, nó vồ thêm một nhát có kiểm tra trúng riêng, gây ${Math.floor(R.effectiveStat(stats,'strength')*skill.houndOrder.scale)} sát thương Vật lý trước giảm trừ.`);
+ if(skill.sporeTransfer)clauses.push(`Đánh trúng địch đang chịu ${ref('sativaCurse')} hoặc ${ref('parasite')} của Sativa: ${skill.sporeTransfer.chance}% xác suất gây ${ref('poison')} trong 1 lượt cho từng mục tiêu trong tối đa 2 kẻ địch gần nhất trong 1.8 m.`);
+ if(oath)clauses.push(`Bảo hộ qua ${ref('vanguardOath')} trong 2 lượt. Khi đồng đội trong 3 m nhận sát thương, chuyển ${pct(oath.ratio)}% sát thương sau giảm trừ và Khiên sang Wrathnar. Trước đó, anh nhận ${Math.floor(oath.shield+oath.shieldRatio*(stats.maxhp||stats.health||0))} ${ref('shield')} trong 1 lượt. Kích hoạt một lần.`);
+ if(skill.stormRing){
+  const ring=skill.stormRing;
+  clauses.push(`Tạo ${ref('stormRing')} trong 2 lượt. Kẻ địch bị đẩy hoặc kéo qua rìa chịu ${Math.floor(ring.base+ring.scale*R.effectiveStat(stats,'innerPower'))} sát thương Phép trước giảm trừ và ${ref('slow')} 25% Tốc độ trong 1 lượt. Tối đa một lần mỗi lượt Zagreus.`);
+ }
+ return clauses.map(text=>`<p>${text}</p>`).join('');
+}
 function createUI(bridge){
  const $=s=>root.document.querySelector(s);let detail=null,chosen=null,pane='profile',scrollNotice='';
  const arrow='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>',backArrow='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7M7 12h13"/></svg>';
@@ -367,5 +509,5 @@ function createUI(bridge){
  $('#companion-content').addEventListener('keydown',event=>{const tab=event.target.closest('[data-companion-tab]');if(tab&&['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();pane=event.key==='Home'?'profile':event.key==='End'?'skills':pane==='profile'?'skills':'profile';render();focus(`[data-companion-tab="${pane}"]`);}});
  return {render,training,reset(){detail=null;chosen=null;pane='profile';scrollNotice='';}};
 }
-root.RemnantCompanions={MAX_SKILL_RANK,MAX_BASIC_RANK,CATALOG,NODES,SATIVA_NODES,ZAGREUS_NODES,ROBIN_NODES,WRATHNAR_NODES,CARLIA_NODES,BRUNO_NODES,FLEURDELYS_NODES,CYNTHIA_NODES,ANASTASIA_NODES,nodesFor,statSchema,normalize,state,points,unspentPoints,stats,basic,ability,learnReason,learn,assign,setParty,unlock,gainXP,grantXP,TRAINING_MIN_LEVEL,trainingOffer,train,scrollUseReason,useScroll,makeActor,summon,portrait,createUI};
+root.RemnantCompanions={MAX_SKILL_RANK,MAX_BASIC_RANK,CATALOG,NODES,SATIVA_NODES,ZAGREUS_NODES,ROBIN_NODES,WRATHNAR_NODES,CARLIA_NODES,BRUNO_NODES,FLEURDELYS_NODES,CYNTHIA_NODES,ANASTASIA_NODES,nodesFor,statSchema,normalize,state,points,unspentPoints,stats,basic,ability,learnReason,learn,assign,setParty,unlock,gainXP,grantXP,TRAINING_MIN_LEVEL,trainingOffer,train,scrollUseReason,useScroll,makeActor,summon,portrait,createUI,hitState,onHit,markShield,houndFollowUp,lifelineAfterHit,redirectDamage,utility,forcedStep,skillBody};
 })(globalThis);
