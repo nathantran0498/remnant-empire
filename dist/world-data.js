@@ -143,7 +143,7 @@ const bearMembers=[member('greatBear',25),{...member('bearCub',25),fullStrength:
 const FRONTIER_MINIBOSS={id:'great-bear-25',name:'Đại Hùng Quái',x:81,y:34.9,members:bearMembers,icon:'♟',miniboss:true,reward:bearMembers.reduce((sum,m)=>sum+enemyXP(m),0)};
 const MINIBOSSES={irrowa:MINIBOSS,taxorr:TAXORR_MINIBOSS,bolspock:BOLSPOCK_MINIBOSS,frontier:FRONTIER_MINIBOSS};
 const MINIBOSS_RESPAWN_MS=10*60*1000;
-const RESOURCE_COUNTS={irrowa:{wood:[16,22],stone:[5,9],copper:[2,4]},taxorr:{wood:[6,10],stone:[16,22],copper:[1,2],copperChance:.35},bolspock:{wood:[8,12],stone:[8,12],equal:true},frontier:{sandal:[3,5],stone:[3,5],copper:[1,2]},mawles:{sandal:[12,16],stone:[8,12],copper:[1,3]}};
+const RESOURCE_COUNTS={irrowa:{wood:[16,22],stone:[5,9],copper:[2,4]},taxorr:{wood:[6,10],stone:[16,22],copper:[1,2],copperChance:.35},bolspock:{wood:[8,12],stone:[8,12],equal:true},frontier:{sandal:[9,11],stone:[1,2],copper:[1,2]},mawles:{sandal:[4,7],stone:[1,2],copper:[18,22],wood:[1,2]}};
 const npcs=[{id:'cedric',name:'Tướng Quân Cedric',x:55.6,y:20.1,icon:'⚑',color:'#d2b76f'},{id:'anderson',name:'Anderson',x:6.1,y:16.8,icon:'⚔',color:'#8fa9b2'},{id:'harrington',name:'Thầy thuốc Harrington',x:27.6,y:26.3,icon:'✚',color:'#a6c5a1'},{id:'arch',name:'Thợ rèn Arch',x:45.2,y:28.2,icon:'⚒',color:'#c3a77f'},{id:'von',name:'Tu sĩ Von Schwarzer',x:26.1,y:14.6,icon:'✦',color:'#b9b1cb'},{id:'remy',name:'Đầu bếp Rémy',x:24.3,y:32.7,icon:'♨',color:'#e6d0a1'},{id:'mickey',name:'Mickey',x:12.3,y:33.6,icon:'♟',color:'#b5ad79'},{id:'ulricht',name:'Quân y Ulricht',x:10.2,y:34.5,icon:'✚',color:'#c3d7cc'}];
 npcs.push({...COACHES['coach-solgaard']});
 const groups=[['wolves-1','Dấu chân dưới tán cây',15,34,[member('wolf',1)]],['scouts-1','Toán cướp ven đường',28,31,[member('bandit',1),member('archer',1)]],['wolves-2','Bầy sói đói',20,23,[member('wolf',2),member('wolf',2)]],['ambush-2','Phục kích bên suối',39,32,[member('bandit',2),member('archer',2)]],['wolves-3','Tiếng tru trong sương',10,12,[member('wolf',3),member('wolf',3),member('wolf',3)]],['camp-3','Trại cướp bị bỏ quên',34,18,[member('bandit',3),member('shaman',3)]],['hunters-4','Những kẻ săn đêm',48,25,[member('bandit',4),member('archer',4),member('wolf',4)]],['ritual-4','Nghi lễ dưới tán rừng',47,10,[member('shaman',4),member('wolf',4)]],['chief-5','Thủ lĩnh Irrowa',62,9,[member('bandit',5),member('archer',5),member('shaman',5)]],['wolves-5','Bầy sói đầu đàn',61,32,[member('wolf',5),member('wolf',5),member('wolf',5)]]].map(encounter);
@@ -251,8 +251,9 @@ function generateMawles(seed){
   if(i===6)members.splice(0,members.length,member('silverlion',30),member('silverlion',30),member('monkey',30));
   zone.encounters.push({...encounter(['mawles-pack-'+i,['Cánh sen biến dị','Bạch sư bên đồng hoa','Hầu gia trên triền núi'][type==='flowerchomper'?0:type==='silverlion'?1:2],0,0,members]),...place()});
  }
- // Preserve node IDs when the resource changes so collected wood nodes in saved visits stay collected.
- for(const [type,range]of Object.entries(RESOURCE_COUNTS.mawles))for(let i=0,count=n(...range);i<count;i++)zone.resources.push({id:`mawles-${type==='sandal'?'wood':type}-${i}`,type,name:RESOURCES[type].name,icon:RESOURCES[type].icon,...place()});
+ // Thô Mộc retains the old wood IDs in saved visits.
+ const resourceIds={sandal:'wood',wood:'common-wood'};
+ for(const [type,range]of Object.entries(RESOURCE_COUNTS.mawles))for(let i=0,count=n(...range);i<count;i++)zone.resources.push({id:`mawles-${resourceIds[type]||type}-${i}`,type,name:RESOURCES[type].name,icon:RESOURCES[type].icon,...place()});
  // Woodland islands, flowering undergrowth and rocky verges fill every quarter of the valley.
  const groves=[[53,7],[67,10],[78,5],[58,18],[78,23],[63,28],[48,40],[68,43],[24,42],[10,33],[6,21],[43,29],[33,36]].map(([x,y],i)=>({x:x+(random()-.5)*2,y:y+(random()-.5)*2,r:3.7+i%3}));
  const sample=()=>{if(random()<.78){const grove=groves[n(0,groves.length-1)],angle=random()*Math.PI*2,r=Math.sqrt(random())*grove.r;return {x:grove.x+Math.cos(angle)*r,y:grove.y+Math.sin(angle)*r};}return {x:2+random()*(d.width-4),y:2+random()*(d.height-4)};};
