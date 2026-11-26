@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.58.1**.
+Game RPG chiến thuật theo lượt · **v0.58.2**.
 
 ## Vào game
 
@@ -27,6 +27,7 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 
 | Phiên bản | Cập nhật tổng thể |
 |---|---|
+| **0.58.2** | Tăng số bãi quái ở năm vùng và bảo đảm mỗi lần làm mới có đủ loại quái thường và cấp trong vùng. |
 | **0.58.1** | Sửa hiển thị tầm lướt Hư Vô Bộ Pháp. Đòn đánh thêm từ Liên Kích hồi 3 lượt. |
 | **0.58.0** | Đồng Hành mở khóa bằng Lệnh Bài Hiệu Triệu từ cuối Chính tuyến 1. Danh sách ưu tiên Đồng Hành đã mở. |
 | **0.57.1** | Tự gắn cờ nhiệm vụ vừa nhận khi ô theo dõi cùng loại đang trống. |

@@ -1948,7 +1948,9 @@ root.RemnantCaster={D,syncEnergy,twins,healed,fields,touch,blocksSight,sequenceC
 (function(root){
 'use strict';
 const WIDTH=72,HEIGHT=40,STEP=.5;
-const ENCOUNTER_COUNTS={irrowa:9,taxorr:9,bolspock:7,frontier:10,mawles:10};
+// Keep the original seeded layout, then add groups without moving saved entities.
+const BASE_ENCOUNTER_COUNTS={irrowa:9,taxorr:9,bolspock:7,mawles:10};
+const ENCOUNTER_COUNTS={irrowa:15,taxorr:16,bolspock:14,frontier:17,mawles:17};
 const ZONE_LEVELS={irrowa:[1,5],taxorr:[6,11],bolspock:[12,18],frontier:[19,25],mawles:[26,32]};
 const REGIONS={solgaard:{id:'solgaard',name:'SOLGAARD',levelLabel:'Lv1–32',zones:['solgaard','irrowa','taxorr','bolspock','frontier','mawles']}};
 // Portals are fixed world landmarks; reset visits only regenerates encounters/resources.
@@ -2122,7 +2124,7 @@ function generateMawles(seed){
  const random=seeded(seed||266125),base=ZONES.mawles,n=(a,b)=>a+Math.floor(random()*(b-a+1)),zone={...base,npcs:base.npcs.map(p=>({...p})),spawn:{...base.spawn},encounters:[],resources:[],obstacles:MAWLES_BASE_OBSTACLES.map(p=>({...p})),props:MAWLES_BASE_PROPS.map(p=>({...p}))},d=dimensions(zone);
  const reserved=[zone.spawn,...zone.npcs,...zone.portals,...MAWLES_QUEST_POINTS],occupied=[...reserved],roadDistance=p=>Math.min(...zone.road.slice(1).map((b,i)=>segmentDistance(p,zone.road[i],b))),nearRoad=p=>roadDistance(p)<1.8;
  const place=()=>{for(let i=0;i<2500;i++){const p={x:5+random()*(d.width-10),y:17+random()*(d.height-21)};if(!walkable(zone,p)||nearRoad(p)||occupied.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<3.4))continue;occupied.push(p);return p;}throw Error('Cannot place Mawles encounter');};
- for(let i=0;i<ENCOUNTER_COUNTS.mawles;i++){
+ for(let i=0;i<BASE_ENCOUNTER_COUNTS.mawles;i++){
   const type=i<4?'flowerchomper':i<7?'silverlion':'monkey',f=FOES[type],level=i===0?26:i===9?32:n(f.minLevel,f.maxLevel),count=type==='monkey'?2:n(2,3),members=Array.from({length:count},()=>member(type,level));
   if(i===6)members.splice(0,members.length,member('silverlion',30),member('silverlion',30),member('monkey',30));
   zone.encounters.push({...encounter(['mawles-pack-'+i,['Cánh sen biến dị','Bạch sư bên đồng hoa','Hầu gia trên triền núi'][type==='flowerchomper'?0:type==='silverlion'?1:2],0,0,members]),...place()});
@@ -2145,11 +2147,21 @@ function generateMawles(seed){
 }
 function segmentDistance(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy)));return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy);}
 
+function bolspockMembers(type,level,count,random){
+ if(type==='darkSorcerer')return [member(type,level),...Array.from({length:count-1},()=>member('poisonSoldier',level))];
+ const soldier=type==='poisonSoldier';
+ const members=Array.from({length:soldier?Math.min(2,count):count},()=>member(type,level));
+ if(soldier&&count===3)members.push(member(random()<.5?'bird':'darkSorcerer',level));
+ return members;
+}
 function generateBolspock(seed){
  const random=seeded(seed||940731),base=ZONES.bolspock,zone={...base,spawn:{...bolspockSpawn},npcs:[{...ivan}],encounters:[],resources:[],obstacles:[{...ivanRock}],fires:[]},n=(min,max)=>min+Math.floor(random()*(max-min+1)),occupied=[zone.spawn,ivan,MINIBOSSES.bolspock,...(base.portals||[])];
  const place=()=>{for(let tries=0;tries<500;tries++){const p={x:4+random()*57,y:4+random()*27};if(Math.hypot(p.x-zone.spawn.x,p.y-zone.spawn.y)<8||occupied.some(o=>Math.hypot(p.x-o.x,p.y-o.y)<3))continue;occupied.push(p);return p;}for(let y=4;y<32;y+=3)for(let x=12;x<62;x+=3){const p={x,y};if(occupied.every(o=>Math.hypot(x-o.x,y-o.y)>=3)){occupied.push(p);return p;}}throw Error('Cannot place Bolspock encounter');};
- const roster=[bolspockGroups[0],...bolspockGroups.slice(1,-1).map(g=>({g,order:random()})).sort((a,b)=>a.order-b.order).slice(0,ENCOUNTER_COUNTS.bolspock-2).map(o=>o.g),bolspockGroups.at(-1)];
- for(const group of roster){const first=group.members[0],count=n(1,3);let members;if(first.type==='bird')members=Array.from({length:count},()=>member('bird',first.level));else if(first.type==='poisonSoldier'){members=Array.from({length:Math.min(2,count)},()=>member('poisonSoldier',first.level));if(count===3)members.push(member(random()<.5?'bird':'darkSorcerer',first.level));}else members=[member('darkSorcerer',first.level),...Array.from({length:count-1},()=>member('poisonSoldier',first.level))];const e=encounter([group.id,group.name,0,0,members]);zone.encounters.push({...e,...place()});}
+ const roster=[bolspockGroups[0],...bolspockGroups.slice(1,-1).map(g=>({g,order:random()})).sort((a,b)=>a.order-b.order).slice(0,BASE_ENCOUNTER_COUNTS.bolspock-2).map(o=>o.g),bolspockGroups.at(-1)];
+ for(const group of roster){
+  const {type,level}=group.members[0],members=bolspockMembers(type,level,n(1,3),random);
+  zone.encounters.push({...encounter([group.id,group.name,0,0,members]),...place()});
+ }
  const resourcePairCount=n(...RESOURCE_COUNTS.bolspock.wood);for(const type of ['wood','stone'])for(let i=0,count=resourcePairCount;i<count;i++)zone.resources.push({id:`bolspock-${type}-${i}`,type,name:RESOURCES[type].name,icon:RESOURCES[type].icon,...place()});
  for(let i=0;i<135;i++){const p={x:1+random()*63,y:1+random()*33};if(occupied.some(o=>Math.hypot(p.x-o.x,p.y-o.y)<2.3)||Math.abs(p.y-(31-p.x*.4))<1.5)continue;zone.obstacles.push({...p,r:.35+random()*.3,type:i%4===0?'rock':i%3===0?'deadTrunk':'deadTree',variant:i%3});}
  for(let i=0,count=n(4,7);i<count;i++){const p=place();zone.fires.push({...p,r:.65+random()*.7});}
@@ -2174,14 +2186,86 @@ function installFixedMiniboss(zone){const boss=MINIBOSSES[zone.id];if(!boss)retu
 function minibossRemaining(state,id,now=Date.now()){return Math.max(0,(state.minibossRespawnAt?.[id]||0)-now);}
 function encounterAvailable(state,zoneId,encounter,now=Date.now()){return encounter.miniboss?!!MINIBOSSES[zoneId]&&minibossRemaining(state,zoneId,now)===0:!state.defeated.includes(encounter.id);}
 function defeatMiniboss(state,id,now=Date.now()){if(!MINIBOSSES[id]||minibossRemaining(state,id,now)>0)return false;state.minibossRespawnAt||={};state.minibossRespawnAt[id]=now+MINIBOSS_RESPAWN_MS;return true;}
+const ROAMING_TYPES={
+ irrowa:{wolf:1,bandit:1,archer:1,shaman:3},
+ taxorr:{bat:6,crocodile:6,lumberjack:7,darktree:7},
+ bolspock:{bird:12,poisonSoldier:12,darkSorcerer:13},
+ frontier:{frontierThief:19,frontierInfantry:20,frontierArcher:19,leopard:22},
+ mawles:{flowerchomper:26,silverlion:28,monkey:30}
+};
+
+function roamingMembers(type,level,id,random){
+ const [min,max]=id==='bolspock'?[1,3]:id==='irrowa'&&level<=2?[1,2]:[2,3];
+ const count=min+Math.floor(random()*(max-min+1));
+ if(id==='bolspock')return bolspockMembers(type,level,count,random);
+ return Array.from({length:type==='monkey'?2:count},()=>member(type,level));
+}
+
+function addRoamingEncounters(zone,seed){
+ const id=zone.id,types=ROAMING_TYPES[id];
+ if(!types)return zone;
+ const random=seeded((seed^0xb8cb25a7)>>>0),{width,height}=dimensions(zone);
+ const states=[];
+ for(const [type,min]of Object.entries(types)){
+  for(let level=min;level<=(FOES[type].maxLevel??zone.maxLevel);level++){
+   states.push({type,level,key:type+'-'+level,order:random()});
+  }
+ }
+ const reserved=[zone.spawn,...zone.npcs,...zone.portals,...(id==='frontier'?[FRONTIER_GATE,...FRONTIER_QUEST_POINTS,FRONTIER_QUEST_BOSS_POINT]:id==='mawles'?MAWLES_QUEST_POINTS:[])];
+ const levelCounts=new Map(),typeCounts=new Map(),usedPairs=new Set(),anchors=[zone.spawn];
+ const features=[...zone.resources,...(zone.fires||[])];
+ const count=(map,key)=>map.get(key)||0;
+ const register=({type,level})=>{
+  levelCounts.set(level,count(levelCounts,level)+1);
+  typeCounts.set(type,count(typeCounts,type)+1);
+  usedPairs.add(type+'-'+level);
+ };
+ for(const e of zone.encounters)if(!e.miniboss)register(e.members[0]);
+ function place(){
+  for(let tries=0;tries<1000;tries++){
+   const p={x:3+random()*(width-6),y:3+random()*(height-6)};
+   if(id==='frontier'&&p.x<=frontierBoundary(p.y)+4)continue;
+   if(id==='mawles'&&(p.y<17||zone.road.slice(1).some((end,i)=>segmentDistance(p,zone.road[i],end)<1.8)))continue;
+   if(reserved.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<3.8)||zone.encounters.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<4.2)||features.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<2.2))continue;
+   if(!walkable(zone,p))continue;
+   const distance=o=>Math.hypot(o.x-p.x,o.y-p.y);
+   const start=anchors.reduce((closest,anchor)=>distance(anchor)<distance(closest)?anchor:closest);
+   const route=approach(zone,start,p);
+   if(!route)continue;
+   if(route.length)anchors.push(route.at(-1));
+   return p;
+  }
+  throw Error('Cannot place roaming encounter in '+id);
+ }
+ // Cover gaps first, then add unused species/level combinations and balance repeated groups.
+ const priority=e=>4*Number(!count(levelCounts,e.level))+2*Number(!count(typeCounts,e.type))+Number(!usedPairs.has(e.key));
+ const additional=ENCOUNTER_COUNTS[id]-zone.encounters.length;
+ for(let i=0;i<additional;i++){
+  states.sort((a,b)=>priority(b)-priority(a)||count(typeCounts,a.type)-count(typeCounts,b.type)||count(levelCounts,a.level)-count(levelCounts,b.level)||a.order-b.order);
+  const pick=states[0],{type,level}=pick,p=place();
+  const groupId=id+'-roaming-'+i;
+  const name='Nhóm '+FOES[type].name;
+  const group=encounter([groupId,name,p.x,p.y,roamingMembers(type,level,id,random)]);
+  zone.encounters.push(group);
+  register(pick);
+ }
+ // Keep the original high-level group at the end of the Irrawa, Taxorr and Bolspock lists.
+ if(['irrowa','taxorr','bolspock'].includes(id)){
+  const index=zone.encounters.length-additional-1;
+  const [last]=zone.encounters.splice(index,1);
+  zone.encounters.push(last);
+ }
+ return zone;
+}
+
 const visits=new Map();
-function generateZone(id,seed){if(!seed)return ZONES[id];const key=id+':'+seed;if(visits.has(key))return visits.get(key);if(['bolspock','frontier','mawles'].includes(id)){const zone=id==='mawles'?generateMawles(seed):id==='frontier'?generateFrontier(seed):generateBolspock(seed);visits.set(key,zone);if(visits.size>20)visits.delete(visits.keys().next().value);return zone;}const random=seeded(seed),base=ZONES[id],zone={...base,npcs:base.npcs.map(n=>({...n})),encounters:[],resources:[],obstacles:[]};const n=(min,max)=>min+Math.floor(random()*(max-min+1));
+function generateZone(id,seed){if(!seed)return ZONES[id];const key=id+':'+seed;if(visits.has(key))return visits.get(key);if(['bolspock','frontier','mawles'].includes(id)){const zone=id==='mawles'?generateMawles(seed):id==='frontier'?generateFrontier(seed):generateBolspock(seed);addRoamingEncounters(zone,seed);visits.set(key,zone);if(visits.size>20)visits.delete(visits.keys().next().value);return zone;}const random=seeded(seed),base=ZONES[id],zone={...base,npcs:base.npcs.map(n=>({...n})),encounters:[],resources:[],obstacles:[]};const n=(min,max)=>min+Math.floor(random()*(max-min+1));
  if(id==='solgaard'){zone.obstacles=base.obstacles.map(o=>{if(o.type!=='ruin')return {...o};const moved={...o,x:o.x+(random()-.5)*1.4,y:o.y+(random()-.5)*1.4};return zone.npcs.some(p=>p.x>moved.x-.28&&p.x<moved.x+moved.w+.28&&p.y>moved.y-.28&&p.y<moved.y+moved.h+.28)?{...o}:moved;});zone.spawn=[{x:36,y:34},{x:36,y:6},{x:6,y:20},{x:66,y:20}][n(0,3)];}
  else{zone.spawn={x:4+random()*5,y:32+random()*4};const occupied=[zone.spawn,MINIBOSSES[id],...(base.portals||[])];const place=(near)=>{for(let attempt=0;attempt<300;attempt++){const point=near?{x:near.x+2+random()*3,y:near.y-1-random()*3}:{x:4+random()*64,y:4+random()*32};if(occupied.every(p=>Math.hypot(p.x-point.x,p.y-point.y)>2.3)){occupied.push(point);return point;}}const point={x:10+random()*50,y:5+random()*29};occupied.push(point);return point;};
- const roster=base.encounters.filter(e=>!e.miniboss),first=roster[0],last=roster.find(g=>g.id===(id==='taxorr'?'taxorr-heart-10':'chief-5'));const middle=roster.filter(g=>g!==first&&g!==last).map(g=>({g,order:random()})).sort((a,b)=>a.order-b.order).slice(0,ENCOUNTER_COUNTS[id]-2).map(x=>x.g);zone.encounters=[first,...middle,last].map((group,i)=>({...group,...place(i===0?zone.spawn:null),members:group.members.map(m=>({...m}))}));
+ const roster=BASE_FOREST_ROSTERS[id],first=roster[0],last=roster.find(g=>g.id===(id==='taxorr'?'taxorr-heart-10':'chief-5'));const middle=roster.filter(g=>g!==first&&g!==last).map(g=>({g,order:random()})).sort((a,b)=>a.order-b.order).slice(0,BASE_ENCOUNTER_COUNTS[id]-2).map(x=>x.g);zone.encounters=[first,...middle,last].map((group,i)=>({...group,...place(i===0?zone.spawn:null),members:group.members.map(m=>({...m}))}));
  for(const [type,[min,max]]of Object.entries(RESOURCE_COUNTS[id]).filter(([key])=>Object.hasOwn(RESOURCES,key)))for(let i=0,count=type==='copper'&&RESOURCE_COUNTS[id].copperChance&&random()>=RESOURCE_COUNTS[id].copperChance?0:n(min,max);i<count;i++)zone.resources.push({id:(id==='taxorr'?'taxorr-':'')+type+'-'+i,type,name:RESOURCES[type].name,icon:RESOURCES[type].icon,...place(i===0?zone.spawn:null)});
  for(let i=0;i<230;i++){const x=1+random()*70,y=1+random()*38;if(occupied.some(p=>Math.hypot(p.x-x,p.y-y)<2.1)||Math.abs(y-(37-x*.4))<1.5)continue;zone.obstacles.push({x,y,r:.45+random()*.35,type:id==='taxorr'?(i%3===0?'deadTrunk':'deadTree'):'tree',variant:i%3});}
- installFixedMiniboss(zone); }
+ installFixedMiniboss(zone);addRoamingEncounters(zone,seed); }
 
  visits.set(key,zone);if(visits.size>20)visits.delete(visits.keys().next().value);return zone;
 }
@@ -2193,6 +2277,8 @@ Object.assign(ZONES.bolspock,generateBolspock(0));
 Object.assign(ZONES.frontier,generateFrontier(0));
 Object.assign(ZONES.mawles,generateMawles(0));
 for(const id of ['irrowa','taxorr'])installFixedMiniboss(ZONES[id]);
+const BASE_FOREST_ROSTERS=Object.fromEntries(['irrowa','taxorr'].map(id=>[id,ZONES[id].encounters.filter(e=>!e.miniboss)]));
+for(const id of Object.keys(ROAMING_TYPES))addRoamingEncounters(ZONES[id],0);
 root.RemnantWorld={MINIBOSS_RESPAWN_MS,minibossRemaining,encounterAvailable,defeatMiniboss,WIDTH,HEIGHT,STEP,MAWLES_QUEST_POINTS,MAWLES_CAVE,ZONE_LEVELS,ENCOUNTER_COUNTS,RESOURCE_COUNTS,NPC_QUOTES,FRONTIER_NPCS,FRONTIER_QUEST_POINTS,FRONTIER_QUEST_BOSS_POINT,FRONTIER_GATE,frontierBoundary,REGIONS,COACHES,coachArrival,PORTALS,portalArrival,RESOURCES,MATERIALS,MATERIAL_FAMILIES,FOES,ZONES,MINIBOSS,TAXORR_MINIBOSS,MINIBOSSES,BOLSPOCK_MINIBOSS,FRONTIER_MINIBOSS,dimensions,zoneAccess,enemyStats,enemyXP,walkable,lineClear,pathTo,approach,normalize,collect,getZone,generateZone,regenerate};
 })(globalThis);
 
