@@ -190,7 +190,7 @@ const NPC_QUOTES={
 };
 const FRONTIER_NPCS=[
  {id:'alaric',name:'Phó Chỉ huy Alaric',x:20.6,y:23,icon:'⚑',color:'#b4a77b',faction:'army',actorClass:'Paladin'},
- {id:'elise',name:'Quân nhu Elise',x:25,y:43.5,icon:'▣',color:'#a9bd8f',faction:'army',actorClass:'Ranger'},
+ {id:'elise',name:'Quân nhu Elise',x:25,y:43.5,icon:'▣',color:'#a9bd8f',faction:'army'},
  {id:'garrick',name:'Lính gác Garrick',x:35.5,y:24.5,icon:'⚔',color:'#a6b8a3',faction:'army',actorClass:'Fighter'},
  {id:'oren',name:'Quân y Oren',x:16.5,y:43.5,icon:'✚',color:'#b7c4b8',faction:'army'},
  {id:'lukas',name:'Trinh sát Lukas',x:23,y:31,icon:'➶',color:'#9eb58a',faction:'army',actorClass:'Rogue'}

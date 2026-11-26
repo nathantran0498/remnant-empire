@@ -10,17 +10,62 @@ LAYOUTS['taxorr-mire']={id:'taxorr-mire',name:'Bãi lầy Taxorr',theme:'swamp',
 LAYOUTS['taxorr-roots']={id:'taxorr-roots',name:'Rễ chết Taxorr',theme:'swamp',seed:71039,obstacles:[{x:7.1,y:2.7,r:.65,type:'deadTree'},{x:12,y:10,r:.7,type:'deadTree'},{x:18.3,y:7.5,r:.7,type:'deadTree'},{x:2.1,y:10.2,r:.65,type:'deadTree'},{x:9.1,y:9.5,r:.55,type:'rock'},{x:11.4,y:2.2,r:.6,type:'rock'},{x:5.2,y:4.3,w:1.8,h:.5,type:'log'}]};
 LAYOUTS['bolspock-barricade']={id:'bolspock-barricade',name:'Chiến lũy Bolspock',theme:'war',seed:86121,obstacles:[{x:7.4,y:3,r:.6,type:'deadTree'},{x:11.6,y:9.8,r:.7,type:'rock'},{x:17.3,y:5.9,r:.75,type:'deadTree'},{x:2.6,y:2.3,r:.65,type:'rock'},{x:10.4,y:2.3,w:2.2,h:.45,type:'wall'},{x:6.7,y:9.6,r:.5,type:'deadTree'},{x:12,y:6.7,w:2.1,h:.55,type:'log'}],fires:[{x:3,y:10.4,r:.6},{x:10.9,y:2.5,r:.6},{x:18,y:2.2,r:.8},{x:17.7,y:10.3,r:.65}]};
 LAYOUTS['bolspock-embers']={id:'bolspock-embers',name:'Doanh trại rực lửa',theme:'war',seed:96717,obstacles:[{x:7.1,y:2.7,r:.65,type:'deadTree'},{x:12,y:10,r:.7,type:'deadTree'},{x:18.3,y:7.5,r:.7,type:'rock'},{x:2.1,y:10.2,r:.65,type:'rock'},{x:9.1,y:9.5,w:1.5,h:.4,type:'wall'},{x:11.4,y:2.2,r:.6,type:'rock'},{x:5.2,y:4.3,w:1.8,h:.5,type:'log'}],fires:[{x:5.8,y:4.3,r:.65},{x:15.5,y:10.5,r:.8},{x:18,y:3,r:.65},{x:2.2,y:1.4,r:.7}]};
-LAYOUTS['frontier-convoy']={id:'frontier-convoy',name:'Đoàn xe tiếp tế vỡ nát',theme:'frontier',seed:18725,obstacles:[{x:8,y:3.5,r:.9,type:'wagon',size:2.7},{x:12.2,y:8.8,r:.48,type:'barrels',size:1.4},{x:17.5,y:4,r:.6,type:'deadTree'},{x:3,y:2.5,r:.55,type:'rock'}],props:[{x:6,y:9.7,type:'wheel',size:1.1},{x:14,y:2.3,type:'grain',size:1.6},{x:10,y:6,type:'crater',size:2.2},{x:17,y:10,type:'rubble',size:1.8}],fires:[{x:2,y:10,r:.6},{x:16,y:2,r:.65},{x:18,y:9,r:.5}]};
-LAYOUTS['frontier-craters']={id:'frontier-craters',name:'Vành đai hố pháo',theme:'frontier',seed:25187,obstacles:[{x:7,y:2.8,r:.6,type:'deadTree'},{x:12.5,y:9.6,r:.85,type:'wagon',size:2.5},{x:17.5,y:7,r:.5,type:'barrels',size:1.4},{x:4,y:10,r:.55,type:'rock'}],props:[{x:9,y:6,type:'crater',size:2.5},{x:15,y:3,type:'crater',size:2},{x:3,y:3,type:'rubble',size:1.8},{x:14,y:11,type:'grain',size:1.8},{x:6,y:8,type:'wheel',size:1.1}],fires:[{x:2,y:1.8,r:.5},{x:10,y:10.8,r:.65},{x:18,y:2,r:.6}]};
+// Frontier atlas sprites stand on the front edge of their ground footprint.
+const frontierSolid=(type,x,front,w,h)=>({type,x:x-w/2,y:front-h,w,h});
+const crater=(x,y,size)=>({type:'crater',x,y,size,ground:true});
+LAYOUTS['frontier-convoy']={
+ id:'frontier-convoy',name:'Đoàn xe tiếp tế vỡ nát',theme:'frontier',seed:18725,
+ obstacles:[
+  frontierSolid('wagon',8,3.5,2.7,1.08),frontierSolid('barrels',12.2,8.8,1.4,.68),
+  frontierSolid('wheel',6,9.7,1.1,.45),frontierSolid('grain',14,2.3,1.6,.67),
+  frontierSolid('rubble',17,10,1.8,.82),{x:17.5,y:4,r:.6,type:'deadTree'},{x:3,y:2.5,r:.55,type:'rock'}
+ ],
+ props:[crater(10,6,2.2)],fires:[{x:2,y:10,r:.6},{x:16,y:2,r:.65},{x:18,y:9,r:.5}]
+};
+LAYOUTS['frontier-craters']={
+ id:'frontier-craters',name:'Vành đai hố pháo',theme:'frontier',seed:25187,
+ obstacles:[
+  frontierSolid('wagon',12.5,9.6,2.5,1.02),frontierSolid('barrels',17.5,7,1.4,.68),
+  frontierSolid('rubble',3,3,1.8,.82),frontierSolid('grain',14,11,1.8,.72),
+  frontierSolid('wheel',6,8,1.1,.45),{x:7,y:2.8,r:.6,type:'deadTree'},{x:4,y:10,r:.55,type:'rock'}
+ ],
+ props:[crater(9,6,2.5),crater(15,3,2)],fires:[{x:2,y:1.8,r:.5},{x:10,y:10.8,r:.65},{x:18,y:2,r:.6}]
+};
+LAYOUTS['frontier-breach']={
+ id:'frontier-breach',name:'Chiến lũy gãy',theme:'frontier',seed:36417,
+ road:[{x:0,y:9.5},{x:5,y:8},{x:10.5,y:6.5},{x:15.5,y:5.5},{x:20,y:4.8}],
+ obstacles:[
+  frontierSolid('palisade',6.8,5.2,2.4,.62),frontierSolid('palisade',10.1,3.9,2.5,.66),
+  frontierSolid('rubble',9.1,8.9,1.7,.76),frontierSolid('barrels',17.1,9.8,1.4,.68),
+  {x:18.2,y:5.9,r:.55,type:'deadTree'},{x:2.6,y:3.3,r:.53,type:'rock'}
+ ],
+ props:[crater(5.9,11,2.2),crater(13.4,7.3,1.8),crater(17.4,3.1,2.25)],
+ fires:[{x:6.9,y:4.7,r:.52},{x:12.7,y:1.8,r:.61},{x:18.7,y:9.9,r:.59}]
+};
+LAYOUTS['frontier-watchpost']={
+ id:'frontier-watchpost',name:'Trạm gác tro tàn',theme:'frontier',seed:40889,
+ road:[{x:0,y:6.4},{x:5,y:6.1},{x:9.4,y:6.6},{x:13.7,y:8.4},{x:20,y:9.7}],
+ obstacles:[
+  frontierSolid('guardhouse',8.4,4.8,2.8,1.12),frontierSolid('wagon',10.7,10.4,2.5,1.06),
+  frontierSolid('wheel',8.2,11,1.1,.45),frontierSolid('grain',16.75,3.1,1.5,.63),
+  frontierSolid('barrels',17.65,7.6,1.35,.67),{x:3,y:10,r:.53,type:'rock'}
+ ],
+ props:[crater(6.25,8.8,1.85),crater(13.3,3.1,2.25),crater(16.3,11,1.6)],
+ fires:[{x:6.9,y:3.2,r:.55},{x:10.6,y:9.9,r:.72},{x:18.4,y:3.4,r:.63}]
+};
 const MAWLES_IDS=['mawles-meadow','mawles-lotus','mawles-silverfall','mawles-wildgarden','mawles-sunstone'];
 LAYOUTS['mawles-meadow']={id:'mawles-meadow',name:'Đồng hoa Mawles',theme:'mawles',seed:26321,obstacles:[{x:6.5,y:2.8,r:.55,type:'tree'},{x:10.4,y:10.4,r:.6,type:'tree'},{x:16.8,y:3,r:.55,type:'rock'},{x:4.5,y:10,r:.45,type:'rock'}],props:[{x:2,y:3,type:'antiqueLamp',size:1.8},{x:9,y:10.5,type:'flowers',size:1.2},{x:16,y:1.8,type:'flowers',size:1.3}]};
 LAYOUTS['mawles-lotus']={id:'mawles-lotus',name:'Bờ hồ sen Mawles',theme:'mawles',seed:29612,obstacles:[{x:6,y:2.6,r:.55,type:'tree'},{x:11,y:9.8,r:.5,type:'rock'},{x:17.2,y:8.6,r:.6,type:'tree'}],props:[{x:2,y:2,type:'lotus',size:1.5},{x:15,y:2,type:'antiqueLamp',size:1.7},{x:5,y:9.5,type:'flowers',size:1}]};
 LAYOUTS['mawles-silverfall']={id:'mawles-silverfall',name:'Chân thác Ngân Lưu',theme:'mawles',meadowStyle:'waterfall',waterfallBackdrop:{x:.25,y:-.35,w:8.8,h:3.79},seed:31621,obstacles:[{x:.5,y:.45,w:7.7,h:2.4,type:'lotusLake'},{x:8.8,y:2.6,r:.5,type:'rock'},{x:12.6,y:9.8,r:.65,type:'rock'},{x:18.2,y:10.5,r:.5,type:'tree',height:2.7}],props:[{x:8.5,y:3.4,type:'flowerBush',size:1.1,variant:0},{x:2,y:10,type:'antiqueLamp',size:1.8},{x:9,y:10.7,type:'flowerBush',size:1.2,variant:2},{x:16.8,y:2,type:'shrub',size:1.2},{x:18.2,y:3.5,type:'flowers',size:1.3,variant:1},{x:1.2,y:9,type:'flowers',size:1.2,variant:0}]};
 LAYOUTS['mawles-wildgarden']={id:'mawles-wildgarden',name:'Vườn Hoa Lãng Quên',theme:'mawles',meadowStyle:'garden',seed:33781,obstacles:[{x:2,y:2.7,r:.5,type:'tree',height:3.3},{x:5.3,y:2.8,w:2.1,h:.18,type:'twigFence'},{x:12,y:9.7,w:2.8,h:.18,type:'twigFence'},{x:7.8,y:8.7,w:1.8,h:.55,type:'log'},{x:17.8,y:10.2,r:.5,type:'rock'}],props:[{x:4.7,y:3.3,type:'antiqueLamp',size:1.8},{x:15.5,y:10.7,type:'antiqueLamp',size:1.8},{x:5.4,y:3.5,type:'flowerBush',size:1.2,variant:1},{x:7.4,y:3.6,type:'flowerBush',size:1,variant:2},{x:12.1,y:10.7,type:'flowerBush',size:1.1,variant:0},{x:14,y:10.7,type:'flowerBush',size:1.2,variant:1},{x:18.2,y:2.2,type:'flowerBush',size:1.4,variant:2},{x:1.2,y:10.5,type:'shrub',size:1.2}]};
 LAYOUTS['mawles-sunstone']={id:'mawles-sunstone',name:'Bãi Đá Hoa Nắng',theme:'mawles',meadowStyle:'stone',seed:35117,obstacles:[{x:8,y:3.4,r:.7,type:'rock',variant:1},{x:12.5,y:8.7,r:.7,type:'rock'},{x:17.8,y:2.3,r:.45,type:'rock',variant:1},{x:5.5,y:9,w:1.8,h:.55,type:'log'},{x:1.7,y:2.5,r:.5,type:'tree',height:3},{x:18.4,y:10.6,r:.45,type:'tree',height:2.8}],props:[{x:7.1,y:3.8,type:'flowerBush',size:1,variant:0},{x:13.5,y:9.2,type:'flowerBush',size:1.2,variant:1},{x:18.5,y:3.1,type:'flowerBush',size:.95,variant:0},{x:5,y:10,type:'shrub',size:1.2},{x:4,y:2,type:'flowers',size:1.4,variant:0},{x:17,y:10.8,type:'flowers',size:1.2,variant:1}]};
-const FRONTIER_IDS=['frontier-convoy','frontier-craters'];
+const FRONTIER_IDS=Object.keys(LAYOUTS).filter(id=>LAYOUTS[id].theme==='frontier');
 const FOREST_IDS=Object.keys(LAYOUTS).filter(id=>!['swamp','war','frontier','mawles'].includes(LAYOUTS[id].theme)),SWAMP_IDS=Object.keys(LAYOUTS).filter(id=>LAYOUTS[id].theme==='swamp'),WAR_IDS=Object.keys(LAYOUTS).filter(id=>LAYOUTS[id].theme==='war');
-function get(id){const layout=LAYOUTS[id]||LAYOUTS[DEFAULT];return {...layout,obstacles:layout.obstacles.map(o=>({...o})),fires:(layout.fires||[]).map(f=>({...f})),props:(layout.props||[]).map(p=>({...p}))};}
+function get(id){const layout=LAYOUTS[id]||LAYOUTS[DEFAULT];return {...layout,...(layout.road?{road:layout.road.map(p=>({...p}))}:{}),obstacles:layout.obstacles.map(o=>({...o})),fires:(layout.fires||[]).map(f=>({...f})),props:(layout.props||[]).map(p=>({...p}))};}
+function blocksPoint(obstacles,p,padding=0){
+ return obstacles.some(o=>o.r?Math.hypot(p.x-o.x,p.y-o.y)<o.r+padding:
+  p.x>o.x-padding&&p.x<o.x+o.w+padding&&p.y>o.y-padding&&p.y<o.y+o.h+padding);
+}
 function choose(random=Math.random){const n=Number(random());return FOREST_IDS[Math.floor(Math.max(0,Math.min(.999999,Number.isFinite(n)?n:0))*FOREST_IDS.length)];}
 function chooseForZone(zoneId,random=Math.random){if(zoneId==='mawles')return MAWLES_IDS[root.RemnantRules.rollInt(0,MAWLES_IDS.length-1,random)];if(zoneId==='frontier')return FRONTIER_IDS[root.RemnantRules.rollInt(0,FRONTIER_IDS.length-1,random)];if(zoneId==='bolspock')return WAR_IDS[root.RemnantRules.rollInt(0,WAR_IDS.length-1,random)];if(zoneId!=='taxorr')return zoneId==='irrowa'?choose(random):DEFAULT;return SWAMP_IDS[root.RemnantRules.rollInt(0,SWAMP_IDS.length-1,random)];}
 function oval(g,x,y,rx,ry,color){g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill();}
@@ -39,5 +84,5 @@ function drawDeadTree(g,x,y,size=1,fallen=false){g.save();g.translate(x,y);g.sca
 function drawBoulder(g,x,y,size=1,r=.6){g.save();g.translate(x,y);g.scale(size,size);oval(g,.12,.13,r+.25,r*.38,'#10171870');g.fillStyle='#686e69';g.beginPath();g.moveTo(-r,.12);g.lineTo(-r*.7,-r*.7);g.lineTo(r*.35,-r*1.1);g.lineTo(r,-r*.35);g.lineTo(r*.85,.2);g.closePath();g.fill();g.fillStyle='#93978a';g.beginPath();g.moveTo(-r*.7,-r*.7);g.lineTo(r*.35,-r*1.1);g.lineTo(r*.15,-r*.15);g.closePath();g.fill();g.restore();}
 function drawWoundedIvan(g,x,y,size=1){g.save();g.translate(x,y);g.scale(size,size);oval(g,-.02,.15,.55,.19,'#10191799');g.strokeStyle='#343e35';g.lineWidth=.16;g.lineCap='round';g.beginPath();g.moveTo(.06,-.1);g.lineTo(-.33,-.04);g.lineTo(-.52,.16);g.moveTo(.1,-.09);g.lineTo(-.03,.13);g.lineTo(.18,.22);g.stroke();g.fillStyle='#7a8672';g.beginPath();g.moveTo(-.16,-.17);g.lineTo(-.02,-.78);g.lineTo(.32,-.78);g.lineTo(.29,-.14);g.closePath();g.fill();g.fillStyle='#8c4842';g.fillRect(-.02,-.42,.2,.17);g.strokeStyle='#c6ac89';g.lineWidth=.11;g.beginPath();g.moveTo(.28,-.64);g.lineTo(.31,-.39);g.lineTo(.02,-.37);g.moveTo(-.06,-.62);g.lineTo(-.33,-.28);g.lineTo(-.35,.04);g.stroke();oval(g,.01,-.37,.09,.065,'#d0b793');oval(g,.19,-.98,.18,.21,'#c7b18c');g.fillStyle='#929b80';g.fillRect(-.01,-1.18,.41,.12);g.fillStyle='#d6bc7a';g.fillRect(.15,-1.16,.06,.07);g.restore();}
 function drawWarFire(g,x,y,size=1,time=0){if(root.RemnantWorldArt?.fire(g,x,y,size,time))return;g.save();g.translate(x,y);g.scale(size,size);oval(g,0,.06,1.1,.52,'#161817b0');oval(g,0,-.02,.83,.34,'#803f244c');for(let i=0;i<3;i++){const xx=(i-1)*.32,w=.25+.04*Math.sin(time/180+i),h=.9+.2*Math.sin(time/130+i*2);g.fillStyle=i===1?'#ffb047':'#ed6c2c';g.beginPath();g.moveTo(xx-w,.03);g.quadraticCurveTo(xx-w*.6,-h*.5,xx+.1*Math.sin(time/180+i),-h);g.quadraticCurveTo(xx+w*.7,-h*.5,xx+w,.03);g.closePath();g.fill();g.fillStyle='#ffe1a0';g.beginPath();g.moveTo(xx-w*.5,.02);g.quadraticCurveTo(xx,-h*.8,xx+w*.45,.02);g.fill();}for(let i=0;i<3;i++){const t=((time/2500+i*.3)%1),xx=Math.sin(i+time/1200)*.15;oval(g,xx,-1-t*1.4,.3+t*.2,.22+t*.1,`rgba(31,30,35,${.3*(1-t)})`);}g.restore();}
-root.RemnantArenas={MAWLES_IDS,DEFAULT,LAYOUTS,FOREST_IDS,SWAMP_IDS,WAR_IDS,FRONTIER_IDS,get,choose,chooseForZone,drawCreature,drawDeadTree,drawBoulder,drawWoundedIvan,drawWarFire};
+root.RemnantArenas={MAWLES_IDS,DEFAULT,LAYOUTS,FOREST_IDS,SWAMP_IDS,WAR_IDS,FRONTIER_IDS,get,blocksPoint,choose,chooseForZone,drawCreature,drawDeadTree,drawBoulder,drawWoundedIvan,drawWarFire};
 })(globalThis);

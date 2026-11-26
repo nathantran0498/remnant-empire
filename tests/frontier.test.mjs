@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {model,plain} from './model.mjs';
+import {setup} from './helpers.mjs';
 const m=model(),{W,N,R,C,Q:E,Art:A,V}=m;
 test('frontier is a 96x52 Solgaard map with level19 access, a reciprocal Bolspock portal and an open diagonal camp gate',()=>{
  const z=W.ZONES.frontier;assert.deepEqual(plain(W.dimensions(z)),{width:96,height:52});assert.ok(W.REGIONS.solgaard.zones.includes('frontier'));assert.equal(W.zoneAccess({level:18},'frontier').allowed,false);assert.equal(W.zoneAccess({level:19},'frontier').allowed,true);
@@ -23,4 +24,90 @@ test('leopards and each bear roll their own bounded raw-hide drops; existing dro
  for(const [type,max,chance]of [['leopard',4,.75],['bearCub',5,.8],['greatBear',5,.8]]){assert.deepEqual(plain(E.materialDrops([{type}],'frontier',()=>0)),[{kind:'material',id:'hide',amount:2}]);const seq=[0,.99999];assert.equal(E.materialDrops([{type}],'frontier',()=>seq.shift())[0].amount,max);assert.deepEqual(plain(E.materialDrops([{type}],'frontier',()=>chance)),[]);assert.deepEqual(plain(E.materialDrops([{type}],'irrowa',()=>0)),[]);}
  const group=['greatBear','bearCub','bearCub'].map(type=>({type})),rolls=[.1,0,.9,.2,.999];assert.equal(E.materialDrops(group,'frontier',()=>rolls.shift())[0].amount,7);assert.equal(E.materialDrops([{type:'wolf'}],'irrowa',()=>.5)[0].amount,2);assert.ok(W.FRONTIER_MINIBOSS.members.length===3);
 });
-test('frontier selects only its two arena layouts and never leaks them into forest encounters',()=>{for(const roll of [0,.5,.9999]){const id=m.A.chooseForZone('frontier',()=>roll),a=m.A.get(id);assert.ok(m.A.FRONTIER_IDS.includes(id));assert.equal(a.theme,'frontier');assert.ok(a.props.some(p=>p.type==='crater'));assert.ok(a.fires.length>=3);assert.ok(!m.A.FOREST_IDS.includes(id));}});
+test('frontier selects four arena layouts only for Biên giới',()=>{
+ const {A}=m;
+ const ids=['frontier-convoy','frontier-craters','frontier-breach','frontier-watchpost'];
+ assert.deepEqual(plain(A.FRONTIER_IDS),ids);
+ for(const [i,id]of ids.entries()){
+  const a=A.get(id);
+  assert.equal(A.chooseForZone('frontier',()=>i/ids.length),id);
+  assert.equal(a.theme,'frontier');
+  assert.ok(a.props.some(p=>p.type==='crater'&&p.ground));
+  assert.ok(a.fires.length>=3);
+  assert.ok(!A.FOREST_IDS.includes(id));
+ }
+ assert.equal(A.chooseForZone('frontier',()=>.999999),ids.at(-1));
+});
+
+test('frontier solid footprints block movement and leave every combat spawn approachable',()=>{
+ const {A,W}=m,start={x:4.5,y:7.5};
+ const spawns=[start,{x:3.2,y:7.5},{x:10.5,y:5},{x:15,y:8},{x:15,y:3.8}];
+ for(const id of A.FRONTIER_IDS){
+  const a=A.get(id),zone={...a,width:20,height:12};
+  for(const o of a.obstacles){
+   const point=o.r?o:{x:o.x+o.w/2,y:o.y+o.h/2};
+   assert.equal(A.blocksPoint([o],point,.35),true,id+' '+o.type);
+  }
+  for(const point of [...spawns,...a.props]){
+   assert.equal(A.blocksPoint(a.obstacles,point,.35),false,id);
+   assert.ok(W.pathTo(zone,start,point),id+' '+point.x+' '+point.y);
+  }
+ }
+});
+
+test('an overlapping solid becomes translucent only for a living unit behind it',()=>{
+ const {A,WorldArt}=m;
+ for(const id of A.FRONTIER_IDS){
+  const obstacle=A.get(id).obstacles.find(o=>o.w>=2);
+  assert.ok(obstacle,id);
+  const actor={x:obstacle.x+obstacle.w/2,y:obstacle.y-.4,hp:10};
+  assert.equal(A.blocksPoint([obstacle],actor,.35),false);
+  assert.ok(WorldArt.frontierObstacleOpacity(obstacle,[actor])<.4,id);
+  assert.equal(WorldArt.frontierObstacleOpacity(obstacle,[{...actor,y:obstacle.y+obstacle.h+.5}]),1,id);
+  assert.equal(WorldArt.frontierObstacleOpacity(obstacle,[{...actor,x:obstacle.x-2}]),1,id);
+  assert.equal(WorldArt.frontierObstacleOpacity(obstacle,[{...actor,hp:0}]),1,id);
+ }
+});
+
+test('movement mode routes around a convoy wheel and can cross a crater',async()=>{
+ const saved={version:10,inventoryVersion:1,classId:'Fighter',name:'Astra',level:25,opening:{completed:true,index:4},world:{zoneId:'frontier'}};
+ const h=setup({create:false,battle:false,saved});
+ try{
+  const combat=h.window.RemnantCombat,makeActor=combat.makeActor;
+  let hero;
+  combat.makeActor=(...args)=>{
+   const actor=makeActor(...args);
+   if(actor.id==='hero')hero=actor;
+   return actor;
+  };
+  h.rules.CLASSES.Fighter.base.agility=10000;
+  h.$('#continue-character').click();
+  const game=h.window.RemnantGame;
+  const encounter=game.exploration.zone.encounters.find(group=>!group.miniboss);
+  h.window.Math.random=()=>0;
+  game.launchEncounter({...encounter,zoneId:'frontier'});
+  await h.ready();
+  assert.equal(game.arena.id,'frontier-convoy');
+  await h.act('move',{x:10,y:6});
+  assert.deepEqual([hero.x,hero.y],[10,6]);
+
+  hero.x=4.2;
+  hero.y=9.5;
+  hero.move=7;
+  h.$('[data-id="move"]').click();
+  h.clickMap(6,9.45);
+  h.clickMap(6,9.45);
+  assert.equal(h.$('#confirm').disabled,true);
+  assert.match(h.$('#popover-detail').textContent,/bị chặn/);
+  h.$('#cancel').click();
+  await h.act('move',{x:7.5,y:9.45});
+  assert.deepEqual([hero.x,hero.y],[7.5,9.45]);
+  assert.ok(7-hero.move>Math.hypot(7.5-4.2,9.45-9.5));
+ }finally{h.dom.window.close();}
+});
+
+test('Elise uses her own exploration sprite and the matching dialogue portrait',()=>{
+ const elise=W.ZONES.frontier.npcs.find(npc=>npc.id==='elise');
+ assert.equal(A.identity({...elise,kind:'npc'}).sheet,'elise');
+ assert.match(A.html(elise),/data-actor-sheet="npc-portraits" data-actor-id="elise"/);
+});

@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.58.4**
+Game RPG chiến thuật theo lượt · **v0.59.0**
 
 ## Vào game
 
@@ -19,6 +19,7 @@ Game RPG chiến thuật theo lượt · **v0.58.4**
 
 | Giai đoạn | Điểm nổi bật |
 |---|---|
+| **0.59** | Mở rộng arena Biên giới và đồng bộ vật cản với cách hiển thị trong trận. |
 | **0.57–0.58** | Mở khóa và huấn luyện Đồng Hành. Mở rộng phân bố bãi quái và cân bằng độ khó theo tiến trình trang bị và đội hình. |
 | **0.55–0.56** | Mở Thung lũng Mawles và Chính tuyến 7. Nâng cấp hình ảnh quái, NPC và màn tổng kết trận đấu. |
 | **0.52–0.54** | Nâng giới hạn lên Lv60, mở rộng danh mục trang bị và hoàn thiện cây kỹ năng của cả sáu class. |
