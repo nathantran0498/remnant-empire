@@ -41,6 +41,42 @@ test('ordinary Irrawa packs ease solo Lv1 and increase pressure at every level t
  }
  assert.deepEqual(Array.from({length:5},(_,i)=>W.enemyStats({type:'wolf',level:i+1},0,3).health),[13,18,22,28,34]);
 });
+test('later normal encounters increase their pressure within each species and across regional milestones',()=>{
+ const {W}=model();
+ const native=[
+  ['bat',6,11],['crocodile',6,11],['lumberjack',7,11],['darktree',7,11],
+  ['bird',12,18],['poisonSoldier',12,18],['darkSorcerer',13,18],
+  ['frontierThief',19,22],['frontierInfantry',20,24],['frontierArcher',19,21],['leopard',22,25],
+  ['flowerchomper',26,29],['silverlion',28,30],['monkey',30,32],['bandit',33,60]
+ ];
+ for(const [type,min,max]of native){
+  let previous;
+  for(let level=min;level<=max;level++){
+   const member={type,level};
+   const [single,pair,triple]=[1,2,3].map(count=>W.enemyStats(member,0,count));
+   assert.ok(single.health>pair.health&&pair.health>triple.health,type);
+   assert.ok(single.health<2*pair.health&&2*pair.health<3*triple.health,type);
+   assert.ok(triple.damageScale<pair.damageScale&&pair.damageScale<single.damageScale,type);
+   assert.ok(2*pair.damageScale<3*triple.damageScale,type);
+   assert.equal(triple.damage,single.damage);
+   if(previous){
+    for(const key of ['health','damage','armor','magicResist','accuracy','evasion','damageScale']){
+     assert.ok(triple[key]>=previous[key],type+' Lv'+level+' '+key);
+    }
+    assert.ok(triple.health>previous.health&&triple.damage>previous.damage,type+' Lv'+level);
+   }
+   previous=triple;
+  }
+ }
+ const milestones=[['wolf',5],['crocodile',10],['poisonSoldier',17],['frontierInfantry',24],['silverlion',30],['bandit',60]];
+ let previous;
+ for(const [type,level]of milestones){
+  const foe=W.enemyStats({type,level},0,3);
+  const pressure=foe.damage*foe.damageScale;
+  if(previous)assert.ok(foe.health>previous.health&&pressure>previous.pressure,type);
+  previous={health:foe.health,pressure};
+ }
+});
 test('NPC skills match short melee and player-scale ranged distances and retain real action, mana and cooldown costs',()=>{
  const {W,C,N,R}=model();for(const level of [1,5,30])for(const type of ['wolf','bandit','archer','shaman','alpha']){const stats=W.enemyStats({type,level}),a=C.makeActor(stats),kit=N.kit(a);assert.equal(kit.length,4);assert.equal(kit[0].range,stats.range);for(const skill of kit){assert.ok(skill.cost<=stats.energy);assert.ok(['action','bonus'].includes(skill.type));if(skill.type==='action'){assert.ok(skill.range>0&&skill.range<=5);if(['wolf','bandit'].includes(type))assert.equal(skill.range,1.5);}assert.ok(R.skillBodyHTML(skill,a).length>0||skill.id==='attack');}}
 });

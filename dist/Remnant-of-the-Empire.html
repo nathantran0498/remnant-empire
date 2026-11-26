@@ -874,9 +874,9 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 <div class="nav-player"><span id="nav-avatar">♜</span><strong id="nav-name">Người lữ hành</strong><small id="nav-class">Chọn nhân vật để bắt đầu</small></div>
 <div class="nav-section-label">HÀNH TRÌNH CỦA BẠN</div>
 <nav class="nav-pages"><button data-view="character" class="nav-current"><span>♟</span>Nhân vật</button><button data-view="skills"><span>✦</span>Kỹ năng <b id="nav-points" hidden></b></button><button data-view="inventory"><span>▣</span>Túi đồ</button><button data-view="quests"><span>!</span>Nhiệm vụ</button></nav>
-<div class="nav-bottom"><small>THẠCH LÂM · CHƯƠNG I</small><span class="nav-version">BẢN THỬ NGHIỆM · v0.58.3</span></div>
+<div class="nav-bottom"><small>THẠCH LÂM · CHƯƠNG I</small><span class="nav-version">BẢN THỬ NGHIỆM · v0.58.4</span></div>
 </aside>
-<header class="topbar"><div class="brand"><img class="game-logo" data-embedded-image="assets/remnant-logo.png" width="1774" height="887" alt="Remnant of the Empire — Đế Chế Hoang Tàn" decoding="async"></div><nav><span class="nav-active" id="active-location">Nhân vật</span><button id="guide">Hướng dẫn <span>?</span></button></nav><div class="build"><i></i> BẢN THỬ NGHIỆM <span>v0.58.3</span></div></header>
+<header class="topbar"><div class="brand"><img class="game-logo" data-embedded-image="assets/remnant-logo.png" width="1774" height="887" alt="Remnant of the Empire — Đế Chế Hoang Tàn" decoding="async"></div><nav><span class="nav-active" id="active-location">Nhân vật</span><button id="guide">Hướng dẫn <span>?</span></button></nav><div class="build"><i></i> BẢN THỬ NGHIỆM <span>v0.58.4</span></div></header>
 <div id="battle-return-bar" class="battle-return-bar" hidden><span id="battle-return-status">Trận chiến đang diễn ra</span><button id="resume-battle">← Quay lại trận chiến</button></div>
 <section id="character-view" class="workspace-view" aria-label="Nhân vật" hidden>
 <div class="workspace-topline"><span class="eyebrow">HÀNH TRÌNH / NHÂN VẬT</span><button id="workspace-change-character">Đổi nhân vật ↗</button></div>
@@ -1639,6 +1639,10 @@ function recallDetails(p){const target=recallTarget(p);return `<div class="item-
 const KNOWLEDGE_SCROLLS=Object.freeze(Object.fromEntries([10,25,50,100].map((xp,i)=>{const tier=i+1,id='knowledge-scroll-'+tier;return [id,Object.freeze({id,tier,xp,name:'Cuộn Sách Tri Thức cấp '+tier,rarity:['Common','Uncommon','Rare','Epic'][i]})];})));
 const SCROLL_DROP_RATES=Object.freeze({normal:Object.freeze([.15,.06,.02]),miniboss:Object.freeze([.15,.35,.20])});
 function scrollDrops(members,random=Math.random){const counts={};for(const member of members){const foe=root.RemnantWorld.FOES[member.type||member.foeType||member.id];if(!foe||foe.rank==='boss')continue;const rates=SCROLL_DROP_RATES[foe.rank==='miniboss'?'miniboss':'normal'],roll=Number(random());if(!Number.isFinite(roll)||roll<0||roll>=1)continue;let threshold=0;const index=rates.findIndex(chance=>(threshold+=chance)>roll);if(index>=0){const id='knowledge-scroll-'+(index+1);counts[id]=(counts[id]||0)+1;}}return Object.entries(counts).map(([id,amount])=>({kind:'scroll',id,amount}));}
+function addScrolls(p,id,amount){
+ if(!Object.hasOwn(KNOWLEDGE_SCROLLS,id))return;
+ p.knowledgeScrolls[id]=Math.min(MAX_COUNT,integer(p.knowledgeScrolls[id])+integer(amount));
+}
 function scrollDetails(id){const item=KNOWLEDGE_SCROLLS[id];if(!item)return '';const rarity=root.RemnantProgression.RARITIES.find(r=>r.id===item.rarity);return `<div class="item-details">${detailHeading(item.name,I.consumable(id),`${item.rarity} · Vật phẩm tiêu thụ`,rarity.color)}<div class="item-primary"><div><span>Kinh nghiệm Đồng Hành</span><b>+${item.xp} XP</b></div></div><p class="item-description">Dùng tại hồ sơ Đồng Hành. Mỗi lần sử dụng tiêu hao 1 cuộn.</p></div>`;}
 const MATERIAL_PRICES={wood:1,sandal:1,stone:2,copper:4};
 const COMBINE_COSTS=Object.freeze({1:5,2:10,3:15,4:20,5:30}),COMBINE_RECIPES=[];
@@ -1747,7 +1751,7 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const shopGroups={arch
   render();
  }
  return {inventory,shop,crafting,disassembly};}
-root.RemnantEconomy={COACH_FARE,RECALL_ITEM,COMPANION_TOKEN,awardStarterToken,companionTokenDetails,recallTarget,recallUseReason,coachTravelReason,recallDetails,KNOWLEDGE_SCROLLS,SCROLL_DROP_RATES,scrollDrops,scrollDetails,ITEMS,MATERIAL_PRICES,COMBINE_COSTS,COMBINE_RECIPES,combineReason,combine,CRAFT_RARITIES,CRAFT_LEVEL_GROUPS,CRAFT_COSTS,craftRecipes,weaponRecipes,DISASSEMBLY_TIERS,disassemblyMaterials,disassembleReason,disassemble,craftChances,craftReason,craft,MATERIAL_DROPS,materialDrops,materialDetails,MAX_RELZ,normalize,format,walletHTML,itemHTML,gearHTML,gearSellPrice,NORMAL_GEAR_DROP_CHANCE,NORMAL_LOOT,MINIBOSS_LOOT,equipmentDropPool,equipmentDrops,minibossDrops,minibossLootSummary,buy,buyGear,sell,itemUseReason,assign,ability,consume,reward,inventoryEntries,createUI};
+root.RemnantEconomy={COACH_FARE,RECALL_ITEM,COMPANION_TOKEN,awardStarterToken,companionTokenDetails,recallTarget,recallUseReason,coachTravelReason,recallDetails,KNOWLEDGE_SCROLLS,SCROLL_DROP_RATES,scrollDrops,addScrolls,scrollDetails,ITEMS,MATERIAL_PRICES,COMBINE_COSTS,COMBINE_RECIPES,combineReason,combine,CRAFT_RARITIES,CRAFT_LEVEL_GROUPS,CRAFT_COSTS,craftRecipes,weaponRecipes,DISASSEMBLY_TIERS,disassemblyMaterials,disassembleReason,disassemble,craftChances,craftReason,craft,MATERIAL_DROPS,materialDrops,materialDetails,MAX_RELZ,normalize,format,walletHTML,itemHTML,gearHTML,gearSellPrice,NORMAL_GEAR_DROP_CHANCE,NORMAL_LOOT,MINIBOSS_LOOT,equipmentDropPool,equipmentDrops,minibossDrops,minibossLootSummary,buy,buyGear,sell,itemUseReason,assign,ability,consume,reward,inventoryEntries,createUI};
 })(globalThis);
 
 ;
@@ -2958,6 +2962,43 @@ function balanceEarlyIrrowa(stats,baseHealth,groupIndex){
  };
 }
 
+// Fixed budgets for ordinary opponents, calibrated against Common gear and one companion.
+const REGULAR_ENEMY_CURVE=[
+ {level:6,health:64,power:21,defense:11,accuracy:23,evasion:10,packHealth:.71,packDamage:.64},
+ {level:11,health:105,power:32,defense:17,accuracy:27,evasion:12,packHealth:.73,packDamage:.66},
+ {level:15,health:133,power:38,defense:23,accuracy:31,evasion:14,packHealth:.74,packDamage:.67},
+ {level:20,health:169,power:46,defense:29,accuracy:35,evasion:16,packHealth:.76,packDamage:.69},
+ {level:25,health:212,power:58,defense:36,accuracy:40,evasion:20,packHealth:.78,packDamage:.70},
+ {level:26,health:234,power:64,defense:37,accuracy:41,evasion:21,packHealth:.79,packDamage:.71},
+ {level:32,health:270,power:73,defense:44,accuracy:46,evasion:24,packHealth:.81,packDamage:.73},
+ {level:60,health:530,power:143,defense:85,accuracy:72,evasion:42,packHealth:.85,packDamage:.76}
+];
+
+function balanceRegularEnemy(stats,baseHealth,groupIndex){
+ const {round2}=root.RemnantRules;
+ const index=REGULAR_ENEMY_CURVE.findIndex(point=>point.level>=stats.level);
+ const next=REGULAR_ENEMY_CURVE[index],previous=REGULAR_ENEMY_CURVE[Math.max(0,index-1)];
+ const progress=index===0?0:(stats.level-previous.level)/(next.level-previous.level);
+ const budget=key=>previous[key]+(next[key]-previous[key])*progress;
+ // Keep the authored difference between roles within the budget for their level.
+ const bound=(value,key,low,high)=>{
+  const target=budget(key);
+  return Math.min(target*high,Math.max(target*low,value));
+ };
+ const defense=value=>round2(bound(value*.90,'defense',.62,1.32));
+ const groupFactor=key=>1-(1-budget(key))*groupIndex/2;
+ const health=Math.floor(bound(baseHealth*.84,'health',.88,1.14)*groupFactor('packHealth'));
+ const power=round2(bound(stats.damage*.79,'power',.85,1.08)),magicResist=defense(stats.magicResist);
+ return {...stats,
+  health,hp:health,damage:power,damageScale:round2(groupFactor('packDamage')),
+  strength:stats.damageType==='physical'?power:stats.strength,
+  innerPower:stats.damageType==='magic'?power:stats.innerPower,
+  armor:defense(stats.armor),magicResist,resist:magicResist,
+  accuracy:round2(bound(stats.accuracy*.95,'accuracy',.85,1.10)),
+  evasion:round2(bound(stats.evasion*.92,'evasion',.55,1.28))
+ };
+}
+
 function enemyStats(member,index=0,encounterSize=1){
  const f=FOES[member.type]||FOES.bandit,level=f.rank==='miniboss'?f.bossLevel:root.RemnantRules.clampLevel(member.level),n=f.anchorLevel?Math.max(0,level-f.anchorLevel):level-1,tier=f.anchorLevel?0:Math.floor(n/5),boss=f.rank==='miniboss';
  const groupIndex=Math.max(0,Math.min(2,Math.floor(encounterSize||1)-1));
@@ -2966,8 +3007,9 @@ function enemyStats(member,index=0,encounterSize=1){
  const baseHealth=boss?f.health:f.health+f.growth*n+(f.anchorLevel?0:.15*n*n);
  const health=Math.floor(baseHealth*pack),power=root.RemnantRules.round2(boss?f.strength:f.strength+f.powerGrowth*n+tier*1.5),armor=root.RemnantRules.round2(boss?f.armor:f.armor+f.armorGrowth*n+tier),resist=root.RemnantRules.round2(boss?f.magicResist:f.magicResist+f.resistGrowth*n+tier);
  const stats={id:['guard','archer','mage'][index]||'enemy-'+index,archetype:f.kind,foeType:member.type,species:f.species,rank:f.rank,name:f.name,role:f.role,icon:f.icon,level,health,hp:health,damage:power,damageScale:pack,strength:f.type==='physical'?power:1,innerPower:f.type==='magic'?power:1,armor,magicResist:resist,resist,accuracy:root.RemnantRules.round2(f.accuracy+(boss?0:(f.accuracyGrowth??.9)*n)),evasion:root.RemnantRules.round2(f.evasion+(boss?0:(f.evasionGrowth??.45)*n)),energy:Math.floor(f.energy+(boss?0:(f.energyGrowth??.15)*n)),internalEnergy:root.RemnantRules.round2(f.regen+(boss?0:(f.regenGrowth??.04)*n)),agility:root.RemnantRules.round2(f.agility+(boss?0:(f.agilityGrowth??.3)*n)),speed:f.move,move:f.move,range:f.range,critChance:f.critChance??(boss?8:5),critDamage:f.critDamage??125,damageReduction:0,...(f.omniVamp?{omniVamp:f.omniVamp}:{}),damageType:f.type,x:[10.5,15,15][index]||12,y:[5,8,3.8][index]||6};
- // Full-strength escorts stay on the original curve so miniboss encounters keep their balance.
- return level<=5&&!boss&&!member.fullStrength&&EARLY_IRROWA_TYPES.has(member.type)?balanceEarlyIrrowa(stats,baseHealth,groupIndex):stats;
+ if(boss||f.rank==='boss'||member.fullStrength)return stats;
+ if(level>=REGULAR_ENEMY_CURVE[0].level)return balanceRegularEnemy(stats,baseHealth,groupIndex);
+ return EARLY_IRROWA_TYPES.has(member.type)?balanceEarlyIrrowa(stats,baseHealth,groupIndex):stats;
 }
 const minibossMembers=[member('alpha',5),{...member('wolf',5),fullStrength:true},{...member('wolf',5),fullStrength:true}];
 const MINIBOSS={id:'alpha-5',name:'Vargan — Nanh Vương Irrowa',x:53.4,y:29.8,members:minibossMembers,icon:'♞',miniboss:true,reward:minibossMembers.reduce((sum,m)=>sum+enemyXP(m),0)};
@@ -3674,7 +3716,7 @@ DEFINITIONS[TRAINING_QUEST]={
  objective:'Mở mục Huấn luyện Đồng Hành trong hội thoại với Anderson',
  intro:'Ta có thể huấn luyện những người đồng hành của ngươi tại Solgaard. Mở mục Huấn luyện Đồng Hành để chọn một người và xem các gói kinh nghiệm. Ngươi có thể xem trước khi quyết định trả phí.',
  readyText:'Ngươi đã biết cách chọn người và xem gói huấn luyện. Đồng Hành có thể lên ngang cấp ngươi. Khi một gói vượt giới hạn, ta sẽ báo trước lượng kinh nghiệm thực nhận.',
- rewards:[]
+ rewards:[{type:'xp',amount:50},{type:'relz',amount:50},{type:'scroll',id:'knowledge-scroll-1',amount:3}]
 };
 const chainFor=d=>CHAINS[d.chain],lastStage=d=>!!d.chain&&d.stage===chainFor(d).ids.length,nextStage=d=>d.chain?DEFINITIONS[chainFor(d).ids[d.stage]]:null;
 const COLORS={main:'#f0cc64',side:'#77c8ff',pending:'#a0a5a8'},TARGETS=['wolf','bandit','archer','shaman'];
@@ -3731,12 +3773,12 @@ function ivanRecovered(p){return state(p,'rear-route').completed>0;}
 function rewardHTML(rewards,p){
  const E=root.RemnantEconomy,I=root.RemnantItemArt;
  return `<div class="quest-rewards">${resolveRewards(rewards,p).map(r=>{
-  const money=r.type==='relz',xp=r.type==='xp',gear=r.type==='gear',token=r.type==='companionToken';
-  const item=token?E.COMPANION_TOKEN:gear?root.RemnantProgression.standardItems().find(i=>i.id===r.id):E.ITEMS[r.id];
+  const money=r.type==='relz',xp=r.type==='xp',gear=r.type==='gear',token=r.type==='companionToken',scroll=r.type==='scroll';
+  const item=token?E.COMPANION_TOKEN:gear?root.RemnantProgression.standardItems().find(i=>i.id===r.id):scroll?E.KNOWLEDGE_SCROLLS[r.id]:E.ITEMS[r.id];
   const name=money?'Relz':xp?'Kinh nghiệm':item.name;
   const html=money?`<p>Nhận <b>${E.format(r.amount)} Relz</b> khi trả nhiệm vụ.</p>`
    :xp?`<p>Nhận <b>${r.amount} XP</b> khi trả nhiệm vụ. XP được cộng vào tiến trình lên cấp.</p>`
-   :`<p>Phần thưởng: ${r.amount} ${esc(name)}.</p>`+(token?E.companionTokenDetails():gear?E.gearHTML(item):E.itemHTML(r.id));
+   :`<p>Phần thưởng: ${r.amount} ${esc(name)}.</p>`+(token?E.companionTokenDetails():gear?E.gearHTML(item):scroll?E.scrollDetails(r.id):E.itemHTML(r.id));
   const icon=money||xp?I.reward(r.type):gear?I.gear(item):I.consumable(item.id);
   return `<span class="quest-reward" tabindex="0" ${money||xp?'':'data-tooltip-style="item"'} data-tooltip="${esc(name)}" data-tooltip-heading="${esc(name)}" data-tooltip-html="${esc(html)}" aria-label="${esc(name)}">${icon}</span>`;
  }).join('')}</div>`;
@@ -4238,7 +4280,7 @@ const menus=globalThis.RemnantMenus.createMenus({profile:()=>profile,busy:()=>bu
   changed(kind){saveProfile();if(kind==='class-change'){const cls=CLASSES[profile.classId];Object.assign(mainHero,{classId:profile.classId,role:cls.role,icon:cls.icon,buffs:{},statuses:{},shield:0,turnMoveBonus:0});mainHero.cooldowns={};if(hero===mainHero)cooldowns=mainHero.cooldowns;traps=[];zones=[];selected=null;}refreshHeroStats();buildSkills();resetChoice();}
 });
 commerce=E.createUI({profile:()=>profile,recallReason:travelBlockReason,recallStone:useRecallStone,openCompanions:()=>menus.show('companions'),openEquipment:id=>menus.openEquipment(id),changed(){saveProfile();buildSkills();resetChoice();menus.refresh();}});
-questUI=Q.createUI({profile:()=>profile,notify,changed(){saveProfile();menus.refresh();},reward(rewards){for(const reward of rewards){if(reward.type==='relz')profile.relz=Math.min(E.MAX_RELZ,profile.relz+reward.amount);else if(reward.type==='item')profile.consumables[reward.id]=Math.min(1e9,(profile.consumables[reward.id]||0)+reward.amount);else if(reward.type==='companionToken')E.awardStarterToken(profile);else if(reward.type==='gear')profile.gearCounts[reward.id]=Math.min(1e9,(profile.gearCounts[reward.id]||0)+reward.amount);}gainXP(rewards.filter(r=>r.type==='xp').reduce((n,r)=>n+r.amount,0));refreshHeroStats();buildSkills();menus.refresh();}});
+questUI=Q.createUI({profile:()=>profile,notify,changed(){saveProfile();menus.refresh();},reward(rewards){for(const reward of rewards){if(reward.type==='relz')profile.relz=Math.min(E.MAX_RELZ,profile.relz+reward.amount);else if(reward.type==='item')profile.consumables[reward.id]=Math.min(1e9,(profile.consumables[reward.id]||0)+reward.amount);else if(reward.type==='companionToken')E.awardStarterToken(profile);else if(reward.type==='scroll')E.addScrolls(profile,reward.id,reward.amount);else if(reward.type==='gear')profile.gearCounts[reward.id]=Math.min(1e9,(profile.gearCounts[reward.id]||0)+reward.amount);}gainXP(rewards.filter(r=>r.type==='xp').reduce((n,r)=>n+r.amount,0));refreshHeroStats();buildSkills();menus.refresh();}});
 exploration=globalThis.RemnantExplorer.create({profile:()=>profile,travelReason:travelBlockReason,stats:()=>P.characterStats(profile),save:saveProfile,notify,inventory:()=>menus.show('inventory'),quest:(id,options)=>questUI.open(id,options),shop:(host,mode,back,exit,vendor)=>commerce.shop(host,mode,back,exit,vendor),crafting:(host,back,exit)=>commerce.crafting(host,back,exit),training:(host,back)=>companionUI.training(host,back),disassembly:(host,back,exit)=>commerce.disassembly(host,back,exit),inventoryChanged(){if(activeView==='inventory'){exploration.bag();commerce.inventory();}},fight:launchEncounter});
 function travelBlockReason(){return !profile?'Chưa có nhân vật.':openingActive?'Hãy hoàn thành phần mở đầu.':busy||battleLaunched&&!ended?'Chỉ dùng ngoài chiến đấu.':'';}
 function useRecallStone(){const reason=travelBlockReason();if(reason){notify(reason);return false;}if(!exploration.recall())return false;if(battleLaunched){encounterContext=null;battleLaunched=false;epoch++;init();}menus.show('exploration');menus.refresh();return true;}
@@ -4489,7 +4531,7 @@ function openBattleReport(){
  globalThis.RemnantUI.openModal($('#battle-report'),$('#open-battle-report'));
 }
 function renderBattleLoot(drops){const host=$('#result-loot');host.hidden=!drops.length;host.innerHTML=drops.map(drop=>{const scroll=drop.kind==='scroll',material=drop.kind==='material',item=scroll?E.KNOWLEDGE_SCROLLS[drop.id]:material?globalThis.RemnantWorld.MATERIALS[drop.id]:P.standardItems().find(i=>i.id===drop.id);if(!item)return '';const rarity=P.RARITIES.find(r=>r.id===(item.rarity||'Common')),icon=scroll?globalThis.RemnantItemArt.consumable(drop.id):material?globalThis.RemnantItemArt.material(drop.id):globalThis.RemnantItemArt.gear(item),details=scroll?E.scrollDetails(drop.id):material?E.materialDetails(drop.id,item):E.gearHTML(item);return `<div class="battle-loot-item" data-loot-kind="${scroll?'scroll':material?'material':'equipment'}" data-loot-id="${drop.id}" tabindex="0" data-tooltip-style="item" data-tooltip="${escapeHTML(item.name)}" data-tooltip-heading="${escapeHTML(item.name)}" data-tooltip-html="${escapeHTML(details)}"><span class="item-avatar" style="--rarity:${rarity.color}">${icon}</span><span style="color:${rarity.color}">${escapeHTML(item.name)}<small>${scroll?item.rarity+' · +'+item.xp+' XP Đồng Hành':material?'Nguyên liệu':item.rarity+' · Lv.'+item.requiredLevel} · ×${drop.amount}</small></span></div>`;}).join('');}
-function finishCheck(){if(ended)return true;if([mainHero,...allies.filter(a=>a.controllable)].some(a=>a.hp>0)&&living().length)return false;ended=true;busy=false;mode=null;pending=null;confirmOpen=false;const win=[mainHero,...allies.filter(a=>a.controllable)].some(a=>a.hp>0);$('#result').hidden=false;$('#next-battle').hidden=!win&&!encounterContext;$('#result-title').textContent=win?(encounterContext?.miniboss?`${encounterContext.name} đã bị đánh bại`:'Tàn tích đã được giải phóng'):`${mainHero.name} đã gục ngã`;$('#result-loot').replaceChildren();$('#result-loot').hidden=true;if(win){const firstWin=!encounterContext||exploration.complete(encounterContext.id),relz=firstWin?E.reward(encounterContext?.members||enemies):0;profile.relz=Math.min(E.MAX_RELZ,profile.relz+relz);const drops=firstWin&&encounterContext?E.equipmentDrops(encounterContext.members):[];for(const drop of drops)profile.gearCounts[drop.id]=Math.min(1e9,(profile.gearCounts[drop.id]||0)+drop.amount);const materials=firstWin&&encounterContext?E.materialDrops(encounterContext.members,encounterContext.zoneId):[];for(const drop of materials)profile.world.materials[drop.id]=Math.min(1e9,(profile.world.materials[drop.id]||0)+drop.amount);const scrolls=firstWin?E.scrollDrops(encounterContext?.members||enemies):[];for(const drop of scrolls)profile.knowledgeScrolls[drop.id]=Math.min(1e9,(profile.knowledgeScrolls[drop.id]||0)+drop.amount);renderBattleLoot([...drops,...materials,...scrolls]);const reward=firstWin?(encounterContext?.reward??enemies.reduce((sum,enemy)=>sum+R.xpForMonster(enemy.level),0)):0,levels=gainXP(reward),companionXP=allies.filter(a=>a.companionId).map(a=>({name:a.name,...CP.grantXP(profile,a.companionId,reward)}));saveProfile();$('#result-text').textContent=`+${reward} XP · +${E.format(relz)} Relz.${levels?` Lên cấp ${profile.level}! Chỉ số và kỹ năng mới áp dụng ở trận tiếp theo.`:' Tiếp tục giao tranh để mở kỹ năng mới.'}${companionXP.filter(a=>a.xp>0).map(a=>` ${a.name}: +${a.xp} XP${a.levels?' · Lên cấp!':''}.`).join('')}`;}else $('#result-text').textContent='Thử đổi vị trí, kỹ năng trang bị hoặc tận dụng bình máu.';if(encounterContext){$('#return-exploration').disabled=false;$('#again').hidden=win;$('#restart').hidden=win;}log(win?'Chiến thắng!':'Thất bại. Hãy thử lại.',true);renderUI();return true;}
+function finishCheck(){if(ended)return true;if([mainHero,...allies.filter(a=>a.controllable)].some(a=>a.hp>0)&&living().length)return false;ended=true;busy=false;mode=null;pending=null;confirmOpen=false;const win=[mainHero,...allies.filter(a=>a.controllable)].some(a=>a.hp>0);$('#result').hidden=false;$('#next-battle').hidden=!win&&!encounterContext;$('#result-title').textContent=win?(encounterContext?.miniboss?`${encounterContext.name} đã bị đánh bại`:'Tàn tích đã được giải phóng'):`${mainHero.name} đã gục ngã`;$('#result-loot').replaceChildren();$('#result-loot').hidden=true;if(win){const firstWin=!encounterContext||exploration.complete(encounterContext.id),relz=firstWin?E.reward(encounterContext?.members||enemies):0;profile.relz=Math.min(E.MAX_RELZ,profile.relz+relz);const drops=firstWin&&encounterContext?E.equipmentDrops(encounterContext.members):[];for(const drop of drops)profile.gearCounts[drop.id]=Math.min(1e9,(profile.gearCounts[drop.id]||0)+drop.amount);const materials=firstWin&&encounterContext?E.materialDrops(encounterContext.members,encounterContext.zoneId):[];for(const drop of materials)profile.world.materials[drop.id]=Math.min(1e9,(profile.world.materials[drop.id]||0)+drop.amount);const scrolls=firstWin?E.scrollDrops(encounterContext?.members||enemies):[];for(const drop of scrolls)E.addScrolls(profile,drop.id,drop.amount);renderBattleLoot([...drops,...materials,...scrolls]);const reward=firstWin?(encounterContext?.reward??enemies.reduce((sum,enemy)=>sum+R.xpForMonster(enemy.level),0)):0,levels=gainXP(reward),companionXP=allies.filter(a=>a.companionId).map(a=>({name:a.name,...CP.grantXP(profile,a.companionId,reward)}));saveProfile();$('#result-text').textContent=`+${reward} XP · +${E.format(relz)} Relz.${levels?` Lên cấp ${profile.level}! Chỉ số và kỹ năng mới áp dụng ở trận tiếp theo.`:' Tiếp tục giao tranh để mở kỹ năng mới.'}${companionXP.filter(a=>a.xp>0).map(a=>` ${a.name}: +${a.xp} XP${a.levels?' · Lên cấp!':''}.`).join('')}`;}else $('#result-text').textContent='Thử đổi vị trí, kỹ năng trang bị hoặc tận dụng bình máu.';if(encounterContext){$('#return-exploration').disabled=false;$('#again').hidden=win;$('#restart').hidden=win;}log(win?'Chiến thắng!':'Thất bại. Hãy thử lại.',true);renderUI();return true;}
 async function execute(){
  if(!pending||!confirmOpen||!pending.valid||busy||ended||turn!==hero?.id)return;
  let choice=pending;let skill=skillBy(mode);if(skill?.grapple){const fresh=areaChoice(skill,choice.aim||choice.point);if(!fresh.valid)return notify(fresh.error||'Không có điểm móc hợp lệ.');choice=fresh;}if(!canUse(skill))return notify(reason(skill));if(skill.kind==='enemy'&&choice.target&&!targetPending(skill,choice.target).valid)return notify('Mục tiêu không còn hợp lệ. Hãy chọn lại.');if(skill.kind==='buff'&&!targetPending(skill,choice.target).valid)return notify('Mục tiêu không còn hợp lệ. Hãy chọn lại.');if(skill.revive&&choice.target.hp<=0&&!C.revivePoint(hero,choice.target,combatContext))return notify('Không có vị trí trống để hồi sinh đồng minh.');if(skill.maxTargets){for(const target of choice.targets||[choice.target])if(!target||target.hp<=0||!targetPending(skill,target).valid)return notify('Một mục tiêu đã không còn hợp lệ. Hãy chọn lại.');}

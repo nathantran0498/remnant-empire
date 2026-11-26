@@ -72,7 +72,7 @@ test('one cap protects combat, training, scrolls and legacy progress',()=>{
  assert.equal(CP.state(ending).xp,0);
 });
 
-for(const standalone of [false,true])test(`Anderson opens a free tutorial and confirms only clipped training offers (${standalone?'offline':'modules'})`,()=>{
+for(const standalone of [false,true])test(`Anderson awards the tutorial once and confirms only clipped training offers (${standalone?'offline':'modules'})`,()=>{
  const {R}=model();
  const h=setup({create:false,battle:false,standalone,saved:profile(10,{level:10,xp:R.xpRequired(10)-26})});
  try{
@@ -88,25 +88,38 @@ for(const standalone of [false,true])test(`Anderson opens a free tutorial and co
   assert.deepEqual([...h.window.document.querySelectorAll('[data-training-package]')].map(node=>node.dataset.trainingPackage),['100','275','575']);
   h.$('#training-back').click();
   h.$(`[data-npc-quest="${quest}"]`).click();
-  h.$('#quest-claim').click();
-  assert.equal(read(h).quests.entries[quest].status,'completed');
-  assert.equal(read(h).relz,3000);
+  const rewards=[...h.window.document.querySelectorAll('.quest-reward')];
+  assert.equal(rewards.length,3);
+  assert.match(rewards[0].dataset.tooltipHtml,/50 XP/);
+  assert.match(rewards[1].dataset.tooltipHtml,/50 Relz/);
+  assert.match(rewards[2].dataset.tooltipHtml,/3 Cuộn Sách Tri Thức cấp 1/);
+  assert.ok(rewards[2].querySelector('[data-item-art="consumable:knowledge-scroll-1"]'));
+  const claim=h.$('#quest-claim');
+  claim.click();
+  assert.equal(h.$('#quest-claim'),null);
+  claim.click();
+  const completed=read(h);
+  assert.equal(completed.quests.entries[quest].status,'completed');
+  assert.equal(completed.relz,3050);
+  assert.equal(completed.xp,50);
+  assert.equal(completed.knowledgeScrolls['knowledge-scroll-1'],3);
+  assert.equal(completed.companions.roster.samaira.xp,R.xpRequired(10)-26);
   h.$('#quest-back').click();
   h.$('#open-companion-training').click();
   h.$('[data-training-package="275"]').click();
   assert.match(h.$('.training-confirm').textContent,/275 XP vượt giới hạn.*25 XP.*500 Relz/s);
-  assert.equal(read(h).relz,3000);
+  assert.equal(read(h).relz,3050);
   h.$('#training-cancel').click();
   assert.equal(h.$('.training-confirm'),null);
   h.$('[data-training-package="275"]').click();
   h.$('#training-confirm').click();
-  assert.equal(read(h).relz,2500);
+  assert.equal(read(h).relz,2550);
   assert.equal(read(h).companions.roster.samaira.xp,R.xpRequired(10)-1);
   assert.match(h.$('.training-notice').textContent,/nhận 25 XP/);
   assert.ok([...h.window.document.querySelectorAll('[data-training-package]')].every(button=>button.disabled));
   h.$('[data-training-companion="robin"]').click();
   h.$('[data-training-package="100"]').click();
-  assert.equal(read(h).relz,2300);
+  assert.equal(read(h).relz,2350);
   assert.equal(read(h).companions.roster.robin.level,2);
  }finally{h.window.close();}
 });

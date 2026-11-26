@@ -7,9 +7,25 @@ test('Mawles access, fixed entrances, seeded roster bands and reachable landmark
  for(let seed=0;seed<16;seed++){const zone=W.generateZone('mawles',seed);assert.equal(zone.encounters.length,17);assert.ok(zone.npcs.some(n=>n.id==='simon'));assert.ok(W.walkable(zone,W.portalArrival(zone,portal.arrivalPortalId)));for(const e of [...zone.encounters,...zone.resources,...zone.npcs,...W.MAWLES_QUEST_POINTS]){assert.ok(W.walkable(zone,e),`${seed} ${e.id} blocked`);if(seed<3)assert.ok(W.approach(zone,zone.spawn,e),`${seed} ${e.id} unreachable`);}for(const e of zone.encounters){assert.ok(e.members.length>=2&&e.members.length<=3);for(const member of e.members){const f=W.FOES[member.type];assert.ok(member.level>=f.minLevel&&member.level<=f.maxLevel);}}}
  const state=W.normalize({zoneId:'mawles',seeds:{mawles:321},positions:{mawles:{x:85,y:43}}});assert.equal(W.normalize(state).seeds.mawles,321);assert.equal(W.getZone(state).encounters[0].id,'mawles-pack-0');assert.notDeepEqual(plain(W.generateZone('mawles',1).encounters),plain(W.generateZone('mawles',2).encounters));
 });
-test('authored level anchors grow once, group scaling affects health/damage once, old corrections are preserved',()=>{
- for(const [type,level,hp,power,armor,mr,acc,eva]of [['flowerchomper',26,228,65,26,34,24,18],['flowerchomper',29,297,89,32.9,42.4,27.9,20.4],['silverlion',28,306,90,62,44,31,20],['silverlion',30,388,108,70.4,47,33.8,22],['monkey',30,257,116,50,56,31,26],['monkey',32,321,132,57.6,64.4,34.4,28.8]]){const a=W.enemyStats({type,level});for(const [key,v]of Object.entries({health:hp,damage:power,armor,magicResist:mr,accuracy:acc,evasion:eva}))assert.equal(a[key],v,`${type} ${level} ${key}`);const pack=W.enemyStats({type,level},0,3);assert.equal(pack.health,Math.floor(hp*.78));assert.equal(pack.damage,power);assert.equal(pack.damageScale,.78);const sk=N.kit(pack)[0];assert.equal(R.damageRange(sk,pack).max[pack.damageType],power*(type==='silverlion'?1.05:1)*.78);}
- assert.equal(W.enemyStats({type:'greatBear',level:25}).strength,97);assert.equal(W.enemyStats({type:'greatBear',level:25}).magicResist,45);assert.equal(W.enemyStats({type:'bearCub',level:25}).health,195);assert.equal(W.enemyStats({type:'bearCub',level:25}).accuracy,18);assert.equal(W.enemyStats({type:'krokk',level:10}).critDamage,145);
+test('Mawles keeps distinct roles and applies the new health and damage budget once per combatant',()=>{
+ const expected=[
+  ['flowerchomper',26,205,54.4,23.4,30.6,34.85,16.56,162,.71],
+  ['flowerchomper',29,249,70.31,29.61,38.16,36.98,18.77,199,.72],
+  ['silverlion',28,257,71.1,51.92,39.6,36.27,18.4,204,.72],
+  ['silverlion',30,294,75.6,55,42.3,37.68,20.24,236,.72],
+  ['monkey',30,227,75.6,45,50.4,37.68,23.92,182,.72],
+  ['monkey',32,269,78.84,51.84,57.96,39.1,26.5,218,.73]
+ ];
+ for(const [type,level,health,damage,armor,magicResist,accuracy,evasion,groupHealth,damageScale]of expected){
+  const member={type,level},single=W.enemyStats(member),pack=W.enemyStats(member,0,3);
+  for(const [key,value]of Object.entries({health,damage,armor,magicResist,accuracy,evasion}))assert.equal(single[key],value,type+' Lv'+level+' '+key);
+  assert.equal(pack.health,groupHealth);
+  assert.equal(pack.damage,damage);
+  assert.equal(pack.damageScale,damageScale);
+  const skill=N.kit(pack)[0],max=R.damageRange(skill,pack).max[pack.damageType];
+  assert.ok(Math.abs(max-damage*(type==='silverlion'?1.05:1)*damageScale)<1e-9);
+ }
+ assert.equal(W.enemyStats({type:'greatBear',level:25}).strength,97);assert.equal(W.enemyStats({type:'greatBear',level:25}).magicResist,45);const bearEscort=W.enemyStats(W.FRONTIER_MINIBOSS.members[1],1,3);assert.equal(bearEscort.health,195);assert.equal(bearEscort.accuracy,18);assert.equal(W.enemyStats({type:'krokk',level:10}).critDamage,145);
 });
 test('lotus weakness stacks on hit and refreshes; thorn scar ticks physical damage and lowers accuracy',()=>{const a=enemy('flowerchomper',26),b=enemy('silverlion',28,'b','hero'),ctx={actors:[a,b],random:()=>0};const skill=N.kit(a)[0];for(let i=0;i<6;i++)C.attack(a,b,skill,ctx);assert.equal(b.statuses.lotusWeakness.stacks,4);assert.equal(b.statuses.lotusWeakness.turns,2);assert.ok(Math.abs(R.effectiveStat(b,'magicResist')-b.magicResist*.88)<1e-9);
  C.applyEffect(a,b,{type:'thornScar',turns:2},ctx,{roll:false});assert.equal(R.effectiveStat(b,'accuracy'),b.accuracy*.88);const hp=b.hp;C.startTurn(b,ctx);assert.ok(b.hp<hp);const fresh=enemy('silverlion',28,'fresh','hero');C.attack(a,fresh,skill,{actors:[a,fresh],random:()=>.999});assert.ok(!fresh.statuses.lotusWeakness);

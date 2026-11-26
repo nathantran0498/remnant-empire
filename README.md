@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.58.3**.
+Game RPG chiến thuật theo lượt · **v0.58.4**.
 
 ## Vào game
 
@@ -27,6 +27,7 @@ Chọn **Tiếp tục** để chơi nhân vật đã lưu trên trình duyệt h
 
 | Phiên bản | Cập nhật tổng thể |
 |---|---|
+| **0.58.4** | Cân bằng quái thường từ Taxorr đến Mawles theo tiến trình trang bị Common và Đồng Hành. Độ khó tăng theo cấp và quy mô bãi. Nhiệm vụ hướng dẫn của Anderson thưởng 50 XP, 50 Relz và 3 Cuộn Sách Tri Thức cấp 1. |
 | **0.58.3** | Cân bằng lại quái thường Irrawa Lv1–5 cho solo. Đầu vùng dễ tiếp cận hơn và trang bị Common đúng bậc có thêm giá trị ở cuối vùng. |
 | **0.58.2** | Tăng số bãi quái ở năm vùng và bảo đảm mỗi lần làm mới có đủ loại quái thường và cấp trong vùng. |
 | **0.58.1** | Sửa hiển thị tầm lướt Hư Vô Bộ Pháp. Đòn đánh thêm từ Liên Kích hồi 3 lượt. |

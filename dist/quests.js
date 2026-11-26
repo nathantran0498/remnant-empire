@@ -106,7 +106,7 @@ DEFINITIONS[TRAINING_QUEST]={
  objective:'Mở mục Huấn luyện Đồng Hành trong hội thoại với Anderson',
  intro:'Ta có thể huấn luyện những người đồng hành của ngươi tại Solgaard. Mở mục Huấn luyện Đồng Hành để chọn một người và xem các gói kinh nghiệm. Ngươi có thể xem trước khi quyết định trả phí.',
  readyText:'Ngươi đã biết cách chọn người và xem gói huấn luyện. Đồng Hành có thể lên ngang cấp ngươi. Khi một gói vượt giới hạn, ta sẽ báo trước lượng kinh nghiệm thực nhận.',
- rewards:[]
+ rewards:[{type:'xp',amount:50},{type:'relz',amount:50},{type:'scroll',id:'knowledge-scroll-1',amount:3}]
 };
 const chainFor=d=>CHAINS[d.chain],lastStage=d=>!!d.chain&&d.stage===chainFor(d).ids.length,nextStage=d=>d.chain?DEFINITIONS[chainFor(d).ids[d.stage]]:null;
 const COLORS={main:'#f0cc64',side:'#77c8ff',pending:'#a0a5a8'},TARGETS=['wolf','bandit','archer','shaman'];
@@ -163,12 +163,12 @@ function ivanRecovered(p){return state(p,'rear-route').completed>0;}
 function rewardHTML(rewards,p){
  const E=root.RemnantEconomy,I=root.RemnantItemArt;
  return `<div class="quest-rewards">${resolveRewards(rewards,p).map(r=>{
-  const money=r.type==='relz',xp=r.type==='xp',gear=r.type==='gear',token=r.type==='companionToken';
-  const item=token?E.COMPANION_TOKEN:gear?root.RemnantProgression.standardItems().find(i=>i.id===r.id):E.ITEMS[r.id];
+  const money=r.type==='relz',xp=r.type==='xp',gear=r.type==='gear',token=r.type==='companionToken',scroll=r.type==='scroll';
+  const item=token?E.COMPANION_TOKEN:gear?root.RemnantProgression.standardItems().find(i=>i.id===r.id):scroll?E.KNOWLEDGE_SCROLLS[r.id]:E.ITEMS[r.id];
   const name=money?'Relz':xp?'Kinh nghiệm':item.name;
   const html=money?`<p>Nhận <b>${E.format(r.amount)} Relz</b> khi trả nhiệm vụ.</p>`
    :xp?`<p>Nhận <b>${r.amount} XP</b> khi trả nhiệm vụ. XP được cộng vào tiến trình lên cấp.</p>`
-   :`<p>Phần thưởng: ${r.amount} ${esc(name)}.</p>`+(token?E.companionTokenDetails():gear?E.gearHTML(item):E.itemHTML(r.id));
+   :`<p>Phần thưởng: ${r.amount} ${esc(name)}.</p>`+(token?E.companionTokenDetails():gear?E.gearHTML(item):scroll?E.scrollDetails(r.id):E.itemHTML(r.id));
   const icon=money||xp?I.reward(r.type):gear?I.gear(item):I.consumable(item.id);
   return `<span class="quest-reward" tabindex="0" ${money||xp?'':'data-tooltip-style="item"'} data-tooltip="${esc(name)}" data-tooltip-heading="${esc(name)}" data-tooltip-html="${esc(html)}" aria-label="${esc(name)}">${icon}</span>`;
  }).join('')}</div>`;
