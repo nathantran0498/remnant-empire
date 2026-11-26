@@ -31,13 +31,76 @@ test('dragon quake deals two source-start aftershocks at its fixed area; target 
 test('short sight halves ordinary/skill cast ranges once with 1.5m minimum and preserves AOE radius',()=>{const h=battle('Rogue');h.C.applyEffect(h.b,h.a,{type:'shortSight',turns:2,power:.5},h.ctx);const ranged={range:4.5,radius:2,kind:'enemy'};assert.equal(h.R.targetAllowed(ranged,h.a,h.b,2.5),false);assert.equal(h.R.targetAllowed(ranged,h.a,h.b,2.25),true);const skill=h.skill('rogue-smoke');assert.equal(skill.radius,1.8);assert.equal(h.R.targetAllowed(h.skill('rogue-heartbreak'),h.a,h.b,1.5),true);});
 test('opportunist caps damage at three existing debuffs and Thiên Cơ stacks on actual debuffs/kills only',()=>{const h=battle('Rogue');h.a.passives.celestialStep=4;h.C.applyEffect(h.a,h.b,{type:'slow',turns:2},h.ctx);h.C.applyEffect(h.a,h.b,{type:'blind',turns:2},h.ctx);h.C.applyEffect(h.a,h.b,{type:'armorBreak',turns:2},h.ctx);h.C.applyEffect(h.a,h.b,{type:'poison',turns:2},h.ctx);assert.equal(h.a.buffs.celestialStep.stacks,4);assert.equal(h.R.effectiveStat(h.a,'armorPenetration'),16);assert.equal(h.R.effectiveStat(h.a,'critChance'),16);const s=h.skill('rogue-opportunist');assert.equal(h.R.attackMultiplier(h.a,s,h.b),1.3);h.C.applyEffect(h.a,h.b,{type:'stun',turns:2,chance:0},h.ctx);assert.equal(h.a.buffs.celestialStep.stacks,4);h.C.damage(h.b,h.b.hp,{source:h.a},h.ctx);assert.equal(h.a.buffs.celestialStep.stacks,5);assert.equal(h.a.buffs.celestialStep.permanent,true);});
 test('poison twin rolls two independent attacks and checks poison once according to one-hit/two-hit outcome',()=>{const h=battle('Rogue');const r=cast(h,'rogue-poison-twin',5);assert.equal(r.hits,2);assert.equal(h.b.statuses.poison.turns,2);assert.equal(h.events.filter(e=>e.event==='effect'&&e.effect.type==='poison').length,1);const one=battle('Rogue');one.b.baseStats.evasion=one.a.baseStats.accuracy;const rolls=[.1,.99,.5,.99,.2];one.ctx.random=()=>rolls.shift()??.5;const result=cast(one,'rogue-poison-twin');assert.equal(result.hits,1);assert.ok(one.b.statuses.poison);});
+test('Hư Vô Bộ Pháp formats every rank with at most one decimal, including reduced range',()=>{
+ const h=battle('Rogue'),{R}=h;
+ const ranges=['1.8','1.9','2','2.1','2.2'];
+ for(const [index,range]of ranges.entries()){
+  const skill=h.skill('rogue-void-step',index+1);
+  assert.equal(R.skillMetadata(skill).range,range+' m');
+  assert.ok(R.skillBodyHTML(skill,h.a).includes('tối đa '+range+' m;'));
+ }
+ const reduced=h.skill('rogue-void-step',5);
+ const adjusted={...reduced,range:reduced.range*.75};
+ assert.equal(R.skillMetadata(adjusted).range,'1.7 m');
+ assert.ok(R.skillBodyHTML(adjusted,h.a).includes('tối đa 1.7 m;'));
+});
 test('void step consumes its next attack charge on miss; a low-health hit adds true damage and guarantees critical',()=>{for(const misses of [false,true]){const h=battle('Rogue');cast(h,'rogue-void-step',5,[]);assert.ok(h.a.buffs.executionStep);h.b.hp=200;h.b.baseStats.evasion=misses?100000:0;h.b.baseStats.armor=0;const r=h.C.attack(h.a,h.b,h.R.basicAttack('Rogue'),h.ctx);assert.equal(r.hit,!misses);assert.equal(h.a.buffs.executionStep,undefined);if(!misses){assert.equal(r.critical,true);assert.ok(h.events.some(e=>e.event==='damage'&&e.effect==='executionStep'&&e.type==='true'));}}});
 test('heartbreak applies severe wound and reduces its cooldown by four on kill; incoming healing/shields are reduced',()=>{const h=battle('Rogue');h.b.hp=300;cast(h,'rogue-heartbreak');assert.ok(h.b.statuses.mortalWound);const hp=h.b.hp;h.C.heal(h.b,100,h.ctx);assert.equal(h.b.hp-hp,60);h.C.shield(h.a,h.b,100,2,h.ctx);assert.equal(h.b.shield,60);const x=battle('Rogue');x.C.startTurn(x.a,x.ctx);x.b.hp=1;const s=x.skill('rogue-heartbreak');x.a.cooldowns[s.id]=x.R.createCooldown(x.a.turnCount,s.cd);cast(x,s.id);assert.equal(x.R.cooldownRemaining(x.a.cooldowns[s.id],x.a.turnCount),2);});
 test('dodge reprisal is limited by distance and cannot recursively trigger another reprisal',()=>{const h=battle('Rogue');h.a.passives.dodgeDagger={min:.4,max:.5,range:2.7};h.b.passives.dodgeDagger={min:.4,max:.5,range:2.7};h.a.baseStats.evasion=100000;h.b.baseStats.evasion=100000;const r=h.C.attack(h.b,h.a,h.R.basicAttack('Fighter'),h.ctx);assert.equal(r.hit,false);assert.equal(h.events.filter(e=>e.event==='counter').length,1);h.events.length=0;h.b.x=3;h.C.attack(h.b,h.a,h.R.basicAttack('Fighter'),h.ctx);assert.equal(h.events.filter(e=>e.event==='counter').length,0);});
 test('death seal lands independently of accuracy, stores actual HP loss from all sources and explodes on second later source-end',()=>{const h=battle('Rogue'),friend=ally(h);h.C.startTurn(h.a,h.ctx);h.b.baseStats.evasion=100000;cast(h,'rogue-death-seal');assert.ok(h.b.statuses.deathSeal);h.b.shield=20;h.C.damage(h.b,50,{source:friend},h.ctx);assert.equal(h.b.statuses.deathSeal.stored,3);h.C.damage(h.b,50,{source:h.a,type:'magic'},h.ctx);assert.equal(h.b.statuses.deathSeal.stored,8);h.C.endTurn(h.a,h.ctx);assert.equal(h.b.statuses.deathSeal.turns,2);h.C.startTurn(h.a,h.ctx);h.C.endTurn(h.a,h.ctx);assert.equal(h.b.statuses.deathSeal.turns,1);const before=h.b.hp;h.C.startTurn(h.a,h.ctx);h.C.endTurn(h.a,h.ctx);assert.equal(h.b.statuses.deathSeal,undefined);assert.equal(h.b.hp,before-8);assert.equal(h.events.filter(e=>e.event==='damage'&&e.effect==='deathSeal').length,1);});
 test('Fighter, Paladin and Rogue retain the full v0.53.0 five-rank kits, prerequisites, art and VFX',()=>{const {R,V}=model(),fixture=JSON.parse(readFileSync(new URL('./fixtures/caster-untouched-classes.json',import.meta.url),'utf8'));for(const [id,expected]of Object.entries(fixture.classes)){const c=R.CLASSES[id],actual={basic:c.basic,skills:c.skills.map(n=>({...n,ranks:[1,2,3,4,5].map(r=>n.at(r))})),vfx:Object.fromEntries(Object.entries(V.CATALOG).filter(([key])=>key.startsWith(id.toLowerCase()+'-')))};assert.deepEqual(plain(actual),expected,id);}});
 for(const standalone of [false,true])test(`full Lv60 trees render, high-rank skills can be equipped, every tooltip is valid (${standalone?'offline':'module'})`,()=>{const h=setup({classId:'Rogue',level:60,standalone,battle:false});try{h.$('[data-view="skills"]').click();assert.equal(h.window.document.querySelectorAll('.talent-tier:not(.basic-attack-tier)').length,13);h.learnNode('rogue-death-seal',5);h.assign('rogue-death-seal',0);assert.ok(h.$('[data-talent="rogue-death-seal"] [data-skill-art="rogue-20"]'));assert.match(h.$('#skill-bubble').textContent,/Tuyệt Mệnh|Tuyệt Mệnh Vô Tình/);assert.match(h.$('#skill-bubble').textContent,/20%/);assert.doesNotMatch(h.$('#skill-bubble').innerHTML,/NaN|undefined/);const p=JSON.parse(h.window.localStorage.getItem('remnant-character-v4'));assert.equal(p.ranks['rogue-death-seal'],5);assert.equal(p.loadout[0],'rogue-death-seal');assert.equal(h.window.RemnantRules.skillIconHTML(h.window.RemnantRules.basicAttack('Rogue')).includes('--skill-height:600%'),true);for(const c of ['fighter','paladin','rogue'])assert.ok(readFileSync(new URL('../dist/assets/skill-'+c+'.webp',import.meta.url)).length>20000);}finally{h.dom.window.close();}});
-for(const standalone of [false,true])test(`contextual Liên Kích consumes Bonus Action after a normal attack and does not add a loadout slot (${standalone?'offline':'module'})`,async()=>{const h=setup({create:false,classId:'Fighter',level:60,standalone,battle:false}),actors=new Map(),C=h.window.RemnantCombat,original=C.makeActor;C.makeActor=(...args)=>{const actor=original(...args);actors.set(actor.id,actor);return actor;};try{h.submit();h.learnNode('fighter-combination');h.window.RemnantGame.navigate('battle');await h.ready();const a=actors.get('hero'),b=actors.get('guard');b.x=a.x+1;b.y=a.y;b.hp=b.maxhp=10000;b.baseStats.evasion=0;h.window.RemnantGame.navigate('battle');assert.ok(h.$('#fighter-combo-button'));assert.equal(h.$('#fighter-combo-button').disabled,true);await h.act('attack','guard');assert.equal(h.$('#fighter-combo-button').disabled,false);await h.act('fighter-combo','guard');assert.equal(h.$('#fighter-combo-button').disabled,true);assert.equal(a.bonus,false);assert.equal(a.action,false);assert.equal(h.window.document.querySelectorAll('#skills [data-id],#skills .empty-skill').length,6);}finally{h.dom.window.close();}});
+for(const standalone of [false,true])test(`Liên Kích consumes Bonus Action and blocks the next three turns (${standalone?'offline':'modules'})`,async()=>{
+ const h=setup({create:false,classId:'Fighter',level:60,standalone,battle:false});
+ const actors=new Map(),C=h.window.RemnantCombat,original=C.makeActor;
+ C.makeActor=(...args)=>{
+  const actor=original(...args);
+  actors.set(actor.id,actor);
+  return actor;
+ };
+ const combo=()=>h.$('#fighter-combo-button');
+ try{
+  h.submit();
+  h.learnNode('fighter-combination');
+  h.$('[data-talent="fighter-combination"]').click();
+  assert.match(h.$('#skill-bubble').textContent,/Đòn đánh thêm hồi 3 lượt/);
+  h.window.RemnantGame.navigate('battle');
+  await h.ready();
+  const a=actors.get('hero'),b=actors.get('guard');
+  for(const unit of actors.values())if(unit.team==='enemy')unit.statuses.stun={permanent:true};
+  b.x=a.x+1;
+  b.y=a.y;
+  b.hp=b.maxhp=10000;
+  b.baseStats.evasion=0;
+  assert.equal(combo().disabled,true);
+  assert.match(combo().dataset.tooltipHtml,/Hồi 3 lượt/);
+  await h.act('attack','guard');
+  assert.equal(combo().disabled,false);
+  await h.act('fighter-combo','guard');
+  assert.equal(a.bonus,false);
+  assert.equal(a.action,false);
+  assert.equal(combo().disabled,true);
+  assert.equal(combo().dataset.cooldown,'3');
+  for(const remaining of [3,2,1]){
+   h.$('#end-turn').click();
+   await h.ready();
+   assert.equal(combo().dataset.cooldown,String(remaining));
+   assert.match(combo().textContent,new RegExp('Hồi sau '+remaining+' lượt'));
+   assert.equal(a.bonus,true);
+   await h.act('attack','guard');
+   assert.equal(combo().disabled,true);
+   assert.equal(a.comboReady,false);
+  }
+  h.$('#end-turn').click();
+  await h.ready();
+  assert.equal(combo().dataset.cooldown,'0');
+  assert.equal(combo().disabled,true);
+  await h.act('attack','guard');
+  assert.equal(combo().disabled,false);
+  assert.equal(h.window.document.querySelectorAll('#skills [data-id],#skills .empty-skill').length,6);
+ }finally{h.dom.window.close();}
+});
+
 test('names, unlocks, Action/Bonus, energy and cooldowns match every martial entry extracted independently from the Word document',()=>{const {R,P}=model(),fixture=JSON.parse(readFileSync(new URL('./fixtures/martial-document.json',import.meta.url),'utf8'));assert.equal(fixture.skills.length,63);for(const expected of fixture.skills){const node=expected.level===0?R.basicAttack(expected.classId):P.nodesFor(expected.classId).find(n=>n.name.normalize('NFC')===expected.name);assert.ok(node,expected.name);if(expected.level)assert.equal(node.level,expected.level,expected.name);for(const key of ['activation','cost','type','cd'])if(Object.hasOwn(expected,key))assert.equal(node[key],expected[key],expected.name+' '+key);}});
 test('iron aegis tracks its own shield layer even when older/newer shields also exist',()=>{const h=battle();h.C.shield(h.a,h.a,10,3,h.ctx);cast(h,'fighter-iron-aegis',1,[]);const own=h.a.buffs.ironAegis.remaining;h.C.shield(h.a,h.a,20,2,h.ctx);h.C.damage(h.a,10,{source:h.b},h.ctx);assert.equal(h.a.buffs.ironAegis.remaining,own);h.C.damage(h.a,own,{source:h.b},h.ctx);assert.equal(h.a.buffs.ironAegis,undefined);assert.equal(h.a.shield,20);assert.equal(h.events.filter(e=>e.event==='martialBurst').length,1);});
 test('all 63 martial icons are embedded in standalone and versioned in web CSS',()=>{const html=readFileSync(new URL('../dist/Remnant-of-the-Empire.html',import.meta.url),'utf8'),css=readFileSync(new URL('../dist/style.css',import.meta.url),'utf8');for(const cls of ['fighter','paladin','rogue']){const bytes=readFileSync(new URL('../dist/assets/skill-'+cls+'.webp',import.meta.url));assert.ok(html.includes(bytes.toString('base64')));assert.ok(css.includes('skill-'+cls+'.webp?v=0.53.0'));assert.ok(!html.includes('url(skill-'+cls+'.webp?v='));}});
