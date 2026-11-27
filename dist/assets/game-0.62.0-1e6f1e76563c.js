@@ -110,17 +110,17 @@ root.RemnantEffects={CONTROL_EFFECTS,DEFINITIONS:D,resolve,describe,details,info
 (function(root){
 'use strict';
 const E=root.RemnantEffects,MAX_LEVEL=60;
-const STAT_SCHEMA=[['strength','Sức mạnh','Tăng sát thương Vật lý.'],['innerPower','Nội lực','Tăng sát thương Phép.'],['armor','Giáp','Giảm sát thương Vật lý.'],['magicResist','Kháng phép','Giảm sát thương Phép.'],['accuracy','Chính xác','Đối kháng với Né tránh.'],['evasion','Né tránh','Đối kháng với Chính xác.'],['health','Máu','Máu tối đa; về 0 sẽ bị hạ gục.'],['energy','Năng lượng','Năng lượng tối đa để dùng kỹ năng.'],['internalEnergy','Nội năng','Quyết định lượng Năng lượng hồi ở đầu lượt.'],['agility','Nhanh nhẹn','Ưu tiên thứ tự lượt.'],['speed','Tốc độ','Quãng đường mỗi lượt; không tăng theo cấp.'],['critChance','Tỉ lệ chí mạng','Xác suất chí mạng của đòn đơn mục tiêu.'],['critDamage','Sát thương chí mạng','Tổng sát thương khi chí mạng; cơ bản 125%.']];
+const STAT_SCHEMA=[['strength','Sức mạnh','Tăng sát thương Vật lý.'],['innerPower','Nội lực','Tăng sát thương Phép.'],['armor','Giáp','Giảm sát thương Vật lý.'],['magicResist','Kháng phép','Giảm sát thương Phép.'],['accuracy','Chính xác','Đối kháng với Né tránh.'],['evasion','Né tránh','Đối kháng với Chính xác.'],['health','Máu','Máu tối đa; về 0 sẽ bị hạ gục.'],['energy','Năng lượng','Năng lượng tối đa để dùng kỹ năng.'],['internalEnergy','Nội năng','Mỗi đầu lượt hồi Năng lượng bằng 100% Nội năng.'],['agility','Nhanh nhẹn','Ưu tiên thứ tự lượt.'],['speed','Tốc độ','Quãng đường mỗi lượt; không tăng theo cấp.'],['critChance','Tỉ lệ chí mạng','Xác suất chí mạng của đòn đơn mục tiêu.'],['critDamage','Sát thương chí mạng','Tổng sát thương khi chí mạng; cơ bản 125%.']];
 const EXTRA_STATS=[['damageReduction','Giảm thương','Nhận từ trang bị hoặc kỹ năng đã học, không có tăng trưởng gốc.'],['omniVamp','Hút máu toàn phần','Hồi Máu theo sát thương thực gây ra của đòn đánh hoặc kỹ năng. Trúng 1 mục tiêu hồi đủ; từ 2 mục tiêu trở lên, lượng hồi chỉ còn 33%.']];
 const CREATION_STATS=['strength','innerPower','armor','magicResist','health','energy','speed','accuracy','evasion'];
 const CLASSES={};
 const data={
- Fighter:{icon:'⚔',color:'#b58b53',role:'Đấu sĩ cận chiến',summary:'Đấu sĩ tay đôi, cân bằng giữa công - thủ',weakness:'Cần áp sát; tầm kỹ năng ngắn.',branches:['Kiếm thuật','Bảo hộ','Chiến trận'],base:[75,12,1,12,9,18,9,6,1.25,10,7,8],growth:[7,1.9,0,1.35,0.9,0.55,0.3,0.35,0.25,0.45]},
- Paladin:{icon:'♜',color:'#c4b779',role:'Hộ vệ và khống chế',summary:'Đỡ đòn và gây hiệu ứng khống chế bất lợi',weakness:'Di chuyển chậm; quản lý năng lượng để khống chế.',branches:['Thánh chiến','Chúc phúc','Thần thuật'],base:[83,6,4,14,11,14,11,6,1.3,8,6,5],growth:[8,0.8,0.65,1.5,1.15,0.5,0.45,0.4,0.25,0.35]},
- Rogue:{icon:'◈',color:'#aa9bba',role:'Cơ động và kết liễu',summary:'Sát thủ thầm lặng, kết liễu kẻ địch sơ hở',weakness:'Máu và phòng thủ thấp.',branches:['Ám khí','Ảnh thuật','Ám sát'],base:[62,10,1,7,7,17,13,7,1.1,15,8,15],growth:[6,1.65,0,0.9,0.9,0.55,0.5,0.4,0.2,0.6]},
- Ranger:{icon:'➶',color:'#91b278',role:'Thiện xạ và cạm bẫy',summary:'Đối chiến tầm xa và cạm bẫy',weakness:'Cần giữ khoảng cách và đường nhìn.',branches:['Thiện xạ','Cạm bẫy','Sinh tồn'],proposed:true,base:[68,9,1,9,9,20,8,7,1.2,12,7,10],growth:[6,1.55,0,0.9,0.9,0.6,0.3,0.35,0.2,0.5]},
- Warlock:{icon:'☽',color:'#ac82a8',role:'Pháp sư duy trì giao tranh',summary:'Khả năng duy trì giao tranh cao',weakness:'Phải cân nhắc đổi Máu lấy tài nguyên.',branches:['Huyết ước','Nguyền rủa','Hư không'],proposed:true,base:[70,5,8,9,13,14,10,8,1.25,10,7,5],growth:[7,0.75,1.35,0.9,1.2,0.5,0.4,0.35,0.25,0.4]},
- Wizard:{icon:'✧',color:'#7da8bb',role:'Pháp sư tầm xa',summary:'Pháp sư tầm xa, sử dụng nguyên tố chiến đấu',weakness:'Ít Máu và Giáp; kỹ năng mạnh tốn nhiều năng lượng.',branches:['Nguyên tố','Bảo hộ','Thuật pháp'],base:[66,1,13,6,11,13,7,9,1.35,11,6,5],growth:[6,0,1.9,0.65,1.1,0.45,0.3,0.4,0.3,0.45]}
+ Fighter:{icon:'⚔',color:'#b58b53',role:'Đấu sĩ cận chiến',summary:'Đấu sĩ tay đôi, cân bằng giữa công - thủ',weakness:'Cần áp sát; tầm kỹ năng ngắn.',branches:['Kiếm thuật','Bảo hộ','Chiến trận'],base:[75,12,1,12,9,18,9,40,4,10,7,8],growth:[7,1.9,0,1.35,0.9,0.55,0.3,2.8,0.25,0.45]},
+ Paladin:{icon:'♜',color:'#c4b779',role:'Hộ vệ và khống chế',summary:'Đỡ đòn và gây hiệu ứng khống chế bất lợi',weakness:'Di chuyển chậm; quản lý năng lượng để khống chế.',branches:['Thánh chiến','Chúc phúc','Thần thuật'],base:[83,6,4,14,11,14,11,45,4,8,6,5],growth:[8,0.8,0.65,1.5,1.15,0.5,0.45,2.7,0.25,0.35]},
+ Rogue:{icon:'◈',color:'#aa9bba',role:'Cơ động và kết liễu',summary:'Sát thủ thầm lặng, kết liễu kẻ địch sơ hở',weakness:'Máu và phòng thủ thấp.',branches:['Ám khí','Ảnh thuật','Ám sát'],base:[62,10,1,7,7,17,13,40,4,15,8,15],growth:[6,1.65,0,0.9,0.9,0.55,0.5,2.8,0.25,0.6]},
+ Ranger:{icon:'➶',color:'#91b278',role:'Thiện xạ và cạm bẫy',summary:'Đối chiến tầm xa và cạm bẫy',weakness:'Cần giữ khoảng cách và đường nhìn.',branches:['Thiện xạ','Cạm bẫy','Sinh tồn'],proposed:true,base:[68,9,1,9,9,20,8,35,4,12,7,10],growth:[6,1.55,0,0.9,0.9,0.6,0.3,2.7,0.25,0.5]},
+ Warlock:{icon:'☽',color:'#ac82a8',role:'Pháp sư duy trì giao tranh',summary:'Khả năng duy trì giao tranh cao',weakness:'Phải cân nhắc đổi Máu lấy tài nguyên.',branches:['Huyết ước','Nguyền rủa','Hư không'],proposed:true,base:[70,5,8,9,13,14,10,42,4.5,10,7,5],growth:[7,0.75,1.35,0.9,1.2,0.5,0.4,3,0.25,0.4]},
+ Wizard:{icon:'✧',color:'#7da8bb',role:'Pháp sư tầm xa',summary:'Pháp sư tầm xa, sử dụng nguyên tố chiến đấu',weakness:'Ít Máu và Giáp; kỹ năng mạnh tốn nhiều năng lượng.',branches:['Nguyên tố','Bảo hộ','Thuật pháp'],base:[66,1,13,6,11,13,7,54,4.25,11,6,5],growth:[6,0,1.9,0.65,1.1,0.45,0.3,3.2,0.3,0.45]}
 };
 const keys=['health','strength','innerPower','armor','magicResist','accuracy','evasion','energy','internalEnergy','agility','speed','critChance'];
 const growthKeys=keys.slice(0,10);
@@ -129,7 +129,7 @@ const round2=x=>Math.round(x*100)/100,clampLevel=x=>Math.max(1,Math.min(MAX_LEVE
 const DAMAGE_TYPES={physical:{label:'Vật lý',color:'#f16d68'},magic:{label:'Phép',color:'#70b6ff'},true:{label:'Chuẩn',color:'#ffffff'}};
 const escapeHTML=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function aliases(s){return {...s,hp:s.health,ad:s.strength,ap:s.innerPower,resist:s.magicResist,move:s.speed,maxMana:s.energy,manaRegen:energyRegen(s),crit:s.critChance};}
-function energyRegen(actor){return round2(Math.max(0,effectiveStat(actor,'internalEnergy'))*.33);}
+function energyRegen(actor){return round2(Math.max(0,effectiveStat(actor,'internalEnergy')));}
 function basicAttack(id){const cls=CLASSES[id];return {id:'attack',name:id==='Wizard'?'Tia phép':id==='Warlock'?'Xung hỗn mang':id==='Ranger'?'Bắn thường':'Đánh thường',icon:cls.icon,activation:'active',type:'action',kind:'enemy',cost:0,cd:0,range:cls.range,...cls.basic};}
 function statsFor(id,level=1){if(!CLASSES[id])throw Error('Class không hợp lệ');level=clampLevel(level);const c=CLASSES[id],s={};for(const [k,v] of Object.entries(c.base))s[k]=round2(v+(c.growth[k]||0)*(level-1));s.health=Math.floor(s.health);s.energy=Math.floor(s.energy);return aliases({...s,level,range:c.range,classId:id});}
 function effectiveStat(actor,key){let value=actor.baseStats?.[key]??actor[key]??({health:actor.maxhp,magicResist:actor.resist}[key])??0;const b=actor.buffs||{},s=actor.statuses||{};
@@ -227,7 +227,7 @@ function skillBodyHTML(skill,stats,target=null){const out=[],type=damageTypeOf(d
  if(skill.extraMove)out.push(`Thêm ${skill.extraMove} m di chuyển trong lượt này.`);
  if(skill.ignoreArmor)out.push(`Bỏ qua ${round2(skill.ignoreArmor*100)}% Giáp của mục tiêu.`);
  if(skill.shieldPerHit)out.push(`Mỗi địch trúng chiêu giúp bản thân nhận ${effectReference({type:'shield',turns:2,amount:Math.max(1,Math.floor((stats.maxhp||stats.health)*skill.shieldPerHit*(1+(stats.healingBonus||0))+1e-9))},stats)}.${skill.shieldHitCap?` Tối đa ${skill.shieldHitCap} mục tiêu mỗi lần dùng.`:''}`);
- if(skill.manaGain)out.push(`Hồi ${skill.manaGain} Năng lượng.`);
+ if(skill.manaGainRatio)out.push(`Hồi ${round2(skill.manaGainRatio*100)}% Năng lượng tối đa.`);
  if(skill.drain)out.push(`Hồi Máu bằng ${round2(skill.drain*100)}% tổng sát thương thực gây ra.${skill.drainMin?` Tối thiểu ${skill.drainMin} Máu${skill.drainMinPerTarget?' mỗi mục tiêu trúng chiêu':' khi chiêu đánh trúng'}.`:''}`);
  for(const spec of skill.onHitBuffs||[])out.push(`Khi đánh trúng, ${spec.applicationChance!==undefined?spec.applicationChance+'% xác suất ':''}bản thân nhận ${effectReference(spec,stats)}.`);
  for(const spec of skill.buffs||[])if(!['lifelineSong','vanguardOath'].includes(spec.type))out.push(`Nhận ${effectReference(spec,stats)}.`);
@@ -266,131 +266,131 @@ C.Ranger.basic={usesTwinMark:true,name:'Nhất Tiễn',damageType:'physical',phy
 C.Warlock.basic={name:'Xung Hỗn Mang',damageType:'magic',magic:{min:{innerPower:.75},max:{innerPower:.9}},secondary:secondary('physical','strength',.65)};
 // v0.27 specification: uploaded editable skill tree; B1→B5 tables take precedence.
 // IDs remain stable so existing saves retain learned ranks and combat loadouts.
-A('Fighter','fighter-strike','Đoạn Trảm',1,0,{},r=>damage('physical',6+3*(r-1),10+3*(r-1)));
-A('Fighter','fighter-wind','Hồi Phục',1,1,{kind:'buff',canSelf:true,range:3,type:'bonus',cost:3,cd:3,icon:'✚'},r=>({healing:{min:{base:8+2*(r-1),health:.05},max:{base:12+2*(r-1),health:.05}},regen:{turns:3,healing:{min:{base:2+(r-1),health:.01},max:{base:4+(r-1),health:.01}}}}));
-A('Fighter','fighter-golden','Kim Giáp',5,1,{kind:'self',range:0,type:'bonus',cost:3,cd:4,icon:'◇'},r=>({buffs:[{type:'armorWard',turns:2,power:.15+.05*(r-1)}]}));
+A('Fighter','fighter-strike','Đoạn Trảm',1,0,{cost:12},r=>damage('physical',6+3*(r-1),10+3*(r-1)));
+A('Fighter','fighter-wind','Hồi Phục',1,1,{kind:'buff',canSelf:true,range:3,type:'bonus',cost:18,cd:3,icon:'✚'},r=>({healing:{min:{base:8+2*(r-1),health:.05},max:{base:12+2*(r-1),health:.05}},regen:{turns:3,healing:{min:{base:2+(r-1),health:.01},max:{base:4+(r-1),health:.01}}}}));
+A('Fighter','fighter-golden','Kim Giáp',5,1,{kind:'self',range:0,type:'bonus',cost:15,cd:4,icon:'◇'},r=>({buffs:[{type:'armorWard',turns:2,power:.15+.05*(r-1)}]}));
 P('Fighter','fighter-strength','Cường Lực',5,0,r=>({bonus:{strength:3*r}}));
-A('Fighter','fighter-bleed','Lạc Huyết Trảm',10,0,{cost:5,cd:4},r=>({...damage('physical',12+4*(r-1),17+4*(r-1)),status:status('bleed',3,30+5*(r-1),{healthRatioOverride:.03})}));
-A('Fighter','fighter-sweep','Bán Nguyệt Trảm',15,2,{kind:'area',shape:'semicircle',angle:Math.PI,range:1.8,radius:1.8,cost:2,cd:3,icon:'◉'},r=>damage('physical',10+5*(r-1),16+5*(r-1)));
-A('Fighter','fighter-rally','Hiệu Triệu',15,2,{kind:'self',range:0,radius:2,type:'bonus',cost:4,cd:4,icon:'⚑'},r=>({aura:status('accuracyDown',2,100,{requiresHit:false,amount:10+5*(r-1)})}));
+A('Fighter','fighter-bleed','Lạc Huyết Trảm',10,0,{cost:18,cd:4},r=>({...damage('physical',12+4*(r-1),17+4*(r-1)),status:status('bleed',3,30+5*(r-1),{healthRatioOverride:.03})}));
+A('Fighter','fighter-sweep','Bán Nguyệt Trảm',15,2,{kind:'area',shape:'semicircle',angle:Math.PI,range:1.8,radius:1.8,cost:22,cd:3,icon:'◉'},r=>damage('physical',10+5*(r-1),16+5*(r-1)));
+A('Fighter','fighter-rally','Hiệu Triệu',15,2,{kind:'self',range:0,radius:2,type:'bonus',cost:20,cd:4,icon:'⚑'},r=>({aura:status('accuracyDown',2,100,{requiresHit:false,amount:10+5*(r-1)})}));
 P('Fighter','fighter-endurance','Bền Bỉ',20,1,r=>({passive:{endurance:.015+.005*(r-1),enduranceMaxStacks:4}}));
-A('Fighter','fighter-break','Trọng Kích',25,0,{cost:4,cd:4},r=>({...damage('physical',16+5*(r-1),23+5*(r-1)),status:status('armorBreak',2,35+5*(r-1),{power:.25})}));
-A('Fighter','fighter-counter','Phản Đòn',25,1,{kind:'self',range:0,type:'bonus',cost:6,cd:5},r=>({buffs:[{type:'counter',turns:2,chance:70+5*(r-1)}]}));
-A('Fighter','fighter-quake','Địa Chấn',30,2,{kind:'area',shape:'line',range:2.7,width:1.2,cost:5,cd:4,icon:'≋'},r=>({...damage('physical',15+5*(r-1),23+5*(r-1)),status:status('knockback',0,35+5*(r-1),{distance:1.5})}));
-A('Paladin','paladin-smite','Trừng Phạt',1,0,{},r=>({...damage('physical',4+3*(r-1),8+3*(r-1)),secondary:secondary('magic','innerPower',[.75,.75,.8,.8,.85][r-1]),status:status('slow',1,20+5*(r-1),{power:.5})}));
-A('Paladin','paladin-shield','Khiên Thánh',1,1,{kind:'self',range:0,type:'bonus',cost:3,cd:4,icon:'◇'},r=>({shieldFlat:10+6*(r-1),shieldHealth:.08,shieldTurns:2}));
-A('Paladin','paladin-bash','Khiên Chấn',5,0,{cost:3,cd:1},r=>({...damage('magic',8+2*(r-1),13+2*(r-1),{health:.03+.005*(r-1)}),status:status('stun',1,30+5*(r-1))}));
+A('Fighter','fighter-break','Trọng Kích',25,0,{cost:24,cd:4},r=>({...damage('physical',16+5*(r-1),23+5*(r-1)),status:status('armorBreak',2,35+5*(r-1),{power:.25})}));
+A('Fighter','fighter-counter','Phản Đòn',25,1,{kind:'self',range:0,type:'bonus',cost:35,cd:5},r=>({buffs:[{type:'counter',turns:2,chance:70+5*(r-1)}]}));
+A('Fighter','fighter-quake','Địa Chấn',30,2,{kind:'area',shape:'line',range:2.7,width:1.2,cost:30,cd:4,icon:'≋'},r=>({...damage('physical',15+5*(r-1),23+5*(r-1)),status:status('knockback',0,35+5*(r-1),{distance:1.5})}));
+A('Paladin','paladin-smite','Trừng Phạt',1,0,{cost:14},r=>({...damage('physical',4+3*(r-1),8+3*(r-1)),secondary:secondary('magic','innerPower',[.75,.75,.8,.8,.85][r-1]),status:status('slow',1,20+5*(r-1),{power:.5})}));
+A('Paladin','paladin-shield','Khiên Thánh',1,1,{kind:'self',range:0,type:'bonus',cost:20,cd:4,icon:'◇'},r=>({shieldFlat:10+6*(r-1),shieldHealth:.08,shieldTurns:2}));
+A('Paladin','paladin-bash','Khiên Chấn',5,0,{cost:20,cd:1},r=>({...damage('magic',8+2*(r-1),13+2*(r-1),{health:.03+.005*(r-1)}),status:status('stun',1,30+5*(r-1))}));
 P('Paladin','paladin-blessing','Chúc Phúc',5,1,r=>({bonus:{health:12*r}}));
-A('Paladin','paladin-judgment','Thiên Phạt',10,2,{cost:4,cd:5},r=>({...damage('magic',12+3*(r-1),17+3*(r-1),{health:.03+.005*(r-1)}),status:status('divineDot',2,30+5*(r-1))}));
-A('Paladin','paladin-leap','Thiên Giáng',15,0,{kind:'area',range:2.5,radius:1.7,teleport:true,overWalls:true,cost:5,cd:5,icon:'✦'},r=>({...damage('physical',9+3*(r-1),15+3*(r-1)),secondary:secondary('magic','innerPower',[.75,.75,.8,.8,.85][r-1]),status:status('offBalance',2,35+5*(r-1),{power:.25})}));
+A('Paladin','paladin-judgment','Thiên Phạt',10,2,{cost:22,cd:5},r=>({...damage('magic',12+3*(r-1),17+3*(r-1),{health:.03+.005*(r-1)}),status:status('divineDot',2,30+5*(r-1))}));
+A('Paladin','paladin-leap','Thiên Giáng',15,0,{kind:'area',range:2.5,radius:1.7,teleport:true,overWalls:true,cost:28,cd:5,icon:'✦'},r=>({...damage('physical',9+3*(r-1),15+3*(r-1)),secondary:secondary('magic','innerPower',[.75,.75,.8,.8,.85][r-1]),status:status('offBalance',2,35+5*(r-1),{power:.25})}));
 P('Paladin','paladin-resilience','Thiên Kháng',15,1,r=>({bonus:{damageReduction:.5*r}}));
-A('Paladin','paladin-verdict','Thần Phạt',20,2,{cost:6,cd:4},r=>({...damage('physical',12+3*(r-1),19+3*(r-1)),secondary:secondary('magic','innerPower',[.75,.75,.8,.8,.85][r-1]),status:status('blind',1,45+5*(r-1),{power:.25})}));
-A('Paladin','paladin-divine-blessing','Thần Phúc',25,2,{kind:'self',range:0,type:'bonus',cost:5,cd:6},r=>({buffs:[{type:'divineBlessing',turns:3,amount:16+8*(r-1)}]}));
+A('Paladin','paladin-verdict','Thần Phạt',20,2,{cost:32,cd:4},r=>({...damage('physical',12+3*(r-1),19+3*(r-1)),secondary:secondary('magic','innerPower',[.75,.75,.8,.8,.85][r-1]),status:status('blind',1,45+5*(r-1),{power:.25})}));
+A('Paladin','paladin-divine-blessing','Thần Phúc',25,2,{kind:'self',range:0,type:'bonus',cost:30,cd:6},r=>({buffs:[{type:'divineBlessing',turns:3,amount:16+8*(r-1)}]}));
 P('Paladin','paladin-amplify','Chúc Phúc Cường Hoá',25,1,r=>({passive:{healingBonus:.15+.025*(r-1)}}));
-A('Paladin','paladin-radiance','Chiến Thần Quang Phá',30,2,{kind:'self',range:0,radius:1.7,cost:7,cd:5,icon:'☀'},r=>({...damage('magic',13+4*(r-1),21+4*(r-1),{health:.04+.005*(r-1)}),status:status('slow',2,45+5*(r-1),{power:.5}),buffs:[{type:'damageWard',turns:2,amount:10+2.5*(r-1)}]}));
-A('Rogue','rogue-dagger','Phi Đao',1,0,{range:2.5,icon:'➶'},r=>damage('physical',5+3*(r-1),10+3*(r-1)));
-A('Rogue','rogue-evasion','Thoắt Ẩn Thoắt Hiện',1,1,{kind:'self',range:0,type:'bonus',cost:3,cd:4,icon:'◈'},r=>({buffs:[{type:'evasionBuff',turns:2,amount:6+3*(r-1)}]}));
-A('Rogue','rogue-finisher','Phi Tiêu Đoạt Mệnh',5,0,{range:3,cost:4,cd:4,icon:'➶'},r=>({...damage('physical',10+3*(r-1),16+3*(r-1)),executeThreshold:.15}));
+A('Paladin','paladin-radiance','Chiến Thần Quang Phá',30,2,{kind:'self',range:0,radius:1.7,cost:42,cd:5,icon:'☀'},r=>({...damage('magic',13+4*(r-1),21+4*(r-1),{health:.04+.005*(r-1)}),status:status('slow',2,45+5*(r-1),{power:.5}),buffs:[{type:'damageWard',turns:2,amount:10+2.5*(r-1)}]}));
+A('Rogue','rogue-dagger','Phi Đao',1,0,{cost:8,range:2.5,icon:'➶'},r=>damage('physical',5+3*(r-1),10+3*(r-1)));
+A('Rogue','rogue-evasion','Thoắt Ẩn Thoắt Hiện',1,1,{kind:'self',range:0,type:'bonus',cost:15,cd:4,icon:'◈'},r=>({buffs:[{type:'evasionBuff',turns:2,amount:6+3*(r-1)}]}));
+A('Rogue','rogue-finisher','Phi Tiêu Đoạt Mệnh',5,0,{range:3,cost:24,cd:4,icon:'➶'},r=>({...damage('physical',10+3*(r-1),16+3*(r-1)),executeThreshold:.15}));
 P('Rogue','rogue-keen','Lưỡi Dao Sắc Bén',5,0,r=>({bonus:{critChance:2*r}}));
-A('Rogue','rogue-step','Bước Chân Đạo Tặc',10,1,{kind:'self',range:0,type:'bonus',cost:5,cd:4,icon:'↗'},r=>({buffs:[{type:'nextMove',turns:1,amount:3},{type:'nextPierce',turns:1,power:.1+.025*(r-1)}]}));
-A('Rogue','rogue-backstab','Đâm Lén',15,2,{cost:4,cd:4},r=>({...damage('physical',14+3*(r-1),21+3*(r-1)),targetHealthDamage:.05+.005*(r-1)}));
-A('Rogue','rogue-enchant','Dao Cường Hoá',15,1,{kind:'self',range:0,type:'bonus',cost:5,cd:6},r=>({buffs:[{type:'enchant',turns:2,critBonus:10+5*(r-1),procChance:45,debuffTurns:2}]}));
-A('Rogue','rogue-assassinate','Ám Sát',20,2,{range:4.5,teleportToTarget:true,overWalls:true,cost:6,cd:6,icon:'✦'},r=>({...damage('physical',18+3*(r-1),26+3*(r-1)),bonusBelow:{threshold:.35,power:.25}}));
+A('Rogue','rogue-step','Bước Chân Đạo Tặc',10,1,{kind:'self',range:0,type:'bonus',cost:20,cd:4,icon:'↗'},r=>({buffs:[{type:'nextMove',turns:1,amount:3},{type:'nextPierce',turns:1,power:.1+.025*(r-1)}]}));
+A('Rogue','rogue-backstab','Đâm Lén',15,2,{cost:27,cd:4},r=>({...damage('physical',14+3*(r-1),21+3*(r-1)),targetHealthDamage:.05+.005*(r-1)}));
+A('Rogue','rogue-enchant','Dao Cường Hoá',15,1,{kind:'self',range:0,type:'bonus',cost:25,cd:6},r=>({buffs:[{type:'enchant',turns:2,critBonus:10+5*(r-1),procChance:45,debuffTurns:2}]}));
+A('Rogue','rogue-assassinate','Ám Sát',20,2,{range:4.5,teleportToTarget:true,overWalls:true,cost:36,cd:6,icon:'✦'},r=>({...damage('physical',18+3*(r-1),26+3*(r-1)),bonusBelow:{threshold:.35,power:.25}}));
 P('Rogue','rogue-trial','Đòn Thử Thách',25,2,r=>({passive:{trueOnHit:.03+.015*(r-1),trueOnHitSingle:true}}));
-A('Rogue','rogue-mirage','Biến Ảnh',25,1,{kind:'self',range:0,type:'bonus',cost:6,cd:6,icon:'◈'},r=>({buffs:[{type:'mirage',turns:2,amount:4+(r-1),stacks:0,maxStacks:4}]}));
-A('Rogue','rogue-storm','Phi Đao Tử Thần',30,0,{kind:'self',range:0,radius:1.7,cost:7,cd:5,icon:'✣'},r=>({...damage('physical',16+3*(r-1),24+3*(r-1)),shieldPerHit:.02+.005*(r-1),shieldHitCap:3}));
-A('Wizard','wizard-fire','Hoả Cầu Thuật',1,0,{range:4.5,cost:2,cd:1,icon:'♨'},r=>({...damage('magic',7+2*(r-1),12+2*(r-1)),status:status('burn',2,25+5*(r-1))}));
-A('Wizard','wizard-shield','Băng Giáp',1,1,{kind:'self',range:0,type:'bonus',cost:3,cd:4,icon:'❄'},r=>({buffs:[{type:'iceArmor',turns:2,scale:.2+.025*(r-1)}]}));
+A('Rogue','rogue-mirage','Biến Ảnh',25,1,{kind:'self',range:0,type:'bonus',cost:40,cd:6,icon:'◈'},r=>({buffs:[{type:'mirage',turns:2,amount:4+(r-1),stacks:0,maxStacks:4}]}));
+A('Rogue','rogue-storm','Phi Đao Tử Thần',30,0,{kind:'self',range:0,radius:1.7,cost:42,cd:5,icon:'✣'},r=>({...damage('physical',16+3*(r-1),24+3*(r-1)),shieldPerHit:.02+.005*(r-1),shieldHitCap:3}));
+A('Wizard','wizard-fire','Hoả Cầu Thuật',1,0,{range:4.5,cost:14,cd:1,icon:'♨'},r=>({...damage('magic',7+2*(r-1),12+2*(r-1)),status:status('burn',2,25+5*(r-1))}));
+A('Wizard','wizard-shield','Băng Giáp',1,1,{kind:'self',range:0,type:'bonus',cost:12,cd:4,icon:'❄'},r=>({buffs:[{type:'iceArmor',turns:2,scale:.2+.025*(r-1)}]}));
 P('Wizard','wizard-inner-fire','Nội Hoả',5,0,r=>({bonus:{innerPower:4*r}}));
-A('Wizard','wizard-frost','Băng Chú',5,1,{kind:'enemy',range:4.5,radius:1.2,cost:3,cd:3,icon:'❄'},r=>({...damage('magic',8+3*(r-1),13+3*(r-1)),status:status('chill',2,35+2.5*(r-1),{power:.4})}));
-A('Wizard','wizard-meteor','Thiên Thạch',10,2,{kind:'area',range:4.5,radius:1.5,cost:5,cd:4,icon:'☄',overWalls:true},r=>({...damage('magic',8+3*(r-1),14+3*(r-1)),status:status('stun',1,30+2.5*(r-1))}));
-A('Wizard','wizard-shock','Điện Kích',15,0,{range:4.5,cost:5,cd:3,icon:'ϟ'},r=>({...damage('magic',13+3*(r-1),20+3*(r-1)),status:status('paralysis',1,30+2.5*(r-1))}));
-A('Wizard','wizard-poison-pool','Hồ Nước Ăn Mòn',15,2,{kind:'zone',range:4,radius:2,cost:4,cd:5,icon:'◉'},r=>({zoneTurns:2,zoneStatus:status('resistBreak',2,100,{requiresHit:false,power:.25+.05*(r-1)})}));
-A('Wizard','wizard-fireball','Hoả Hoàn',20,0,{kind:'area',range:4.5,radius:1.5,cost:7,cd:4,icon:'♨'},r=>({...damage('magic',14+3*(r-1),22+3*(r-1)),status:status('burn',2,35+2.5*(r-1))}));
-A('Wizard','wizard-gale','Cuồng Phong Quyết',25,2,{kind:'area',shape:'cone',range:2.7,angle:Math.PI/3,cost:7,cd:4,icon:'≋'},r=>({...damage('magic',16+4*(r-1),24+4*(r-1)),status:status('knockback',0,40+5*(r-1),{distance:1})}));
+A('Wizard','wizard-frost','Băng Chú',5,1,{kind:'enemy',range:4.5,radius:1.2,cost:20,cd:3,icon:'❄'},r=>({...damage('magic',8+3*(r-1),13+3*(r-1)),status:status('chill',2,35+2.5*(r-1),{power:.4})}));
+A('Wizard','wizard-meteor','Thiên Thạch',10,2,{kind:'area',range:4.5,radius:1.5,cost:26,cd:4,icon:'☄',overWalls:true},r=>({...damage('magic',8+3*(r-1),14+3*(r-1)),status:status('stun',1,30+2.5*(r-1))}));
+A('Wizard','wizard-shock','Điện Kích',15,0,{range:4.5,cost:30,cd:3,icon:'ϟ'},r=>({...damage('magic',13+3*(r-1),20+3*(r-1)),status:status('paralysis',1,30+2.5*(r-1))}));
+A('Wizard','wizard-poison-pool','Hồ Nước Ăn Mòn',15,2,{kind:'zone',range:4,radius:2,cost:27,cd:5,icon:'◉'},r=>({zoneTurns:2,zoneStatus:status('resistBreak',2,100,{requiresHit:false,power:.25+.05*(r-1)})}));
+A('Wizard','wizard-fireball','Hoả Hoàn',20,0,{kind:'area',range:4.5,radius:1.5,cost:35,cd:4,icon:'♨'},r=>({...damage('magic',14+3*(r-1),22+3*(r-1)),status:status('burn',2,35+2.5*(r-1))}));
+A('Wizard','wizard-gale','Cuồng Phong Quyết',25,2,{kind:'area',shape:'cone',range:2.7,angle:Math.PI/3,cost:46,cd:4,icon:'≋'},r=>({...damage('magic',16+4*(r-1),24+4*(r-1)),status:status('knockback',0,40+5*(r-1),{distance:1})}));
 P('Wizard','wizard-breath','Khí Huyết Khai Thông',25,1,r=>({bonus:{internalEnergy:.5+.25*(r-1)}}));
-A('Wizard','wizard-mastery','Thuật Pháp Tinh Thông',30,1,{kind:'self',range:0,type:'bonus',cost:7,cd:6},r=>({buffs:[{type:'arcaneMastery',turns:2,power:.2+.025*(r-1),extraCost:1}]}));
-A('Ranger','ranger-shot','Chú Xạ Tiễn',1,0,{range:4.5,icon:'➶'},r=>({...damage('physical',3+2*(r-1),9+2*(r-1)),appliesShotMark:true,usesShotMark:true}));
-A('Ranger','ranger-snare','Bẫy Kẹp',1,1,{kind:'trap',trapTurns:2,range:4,radius:1,cost:4,cd:4,icon:'⌘'},r=>({...damage('physical',4+3*(r-1),9+3*(r-1)),trapStatus:status('root',1,45+5*(r-1))}));
-A('Ranger','ranger-retreat','Lùi Chiến Thuật',5,2,{kind:'dash',type:'bonus',cost:3,cd:3,icon:'↗'},r=>({range:2+.5*(r-1),dash:true}));
+A('Wizard','wizard-mastery','Thuật Pháp Tinh Thông',30,1,{kind:'self',range:0,type:'bonus',cost:48,cd:6},r=>({buffs:[{type:'arcaneMastery',turns:2,power:.2+.025*(r-1),extraCost:1}]}));
+A('Ranger','ranger-shot','Chú Xạ Tiễn',1,0,{cost:2,range:4.5,icon:'➶'},r=>({...damage('physical',3+2*(r-1),9+2*(r-1)),appliesShotMark:true,usesShotMark:true}));
+A('Ranger','ranger-snare','Bẫy Kẹp',1,1,{kind:'trap',trapTurns:2,range:4,radius:1,cost:7,cd:4,icon:'⌘'},r=>({...damage('physical',4+3*(r-1),9+3*(r-1)),trapStatus:status('root',1,45+5*(r-1))}));
+A('Ranger','ranger-retreat','Lùi Chiến Thuật',5,2,{kind:'dash',type:'bonus',cost:11,cd:3,icon:'↗'},r=>({range:2+.5*(r-1),dash:true}));
 P('Ranger','ranger-focus','Tâm Nhãn',5,0,r=>({bonus:{accuracy:4*r}}));
-A('Ranger','ranger-pierce','Xuyên Tâm Tiễn',10,0,{range:5,cost:4,cd:3,icon:'➶'},r=>({...damage('physical',11+3*(r-1),17+3*(r-1)),ignoreArmor:.15+.025*(r-1)}));
-A('Ranger','ranger-thorns','Bẫy Gai',15,1,{kind:'trap',trapTurns:2,range:4,radius:1.2,cost:4,cd:4,icon:'✣'},r=>({...damage('physical',10+3*(r-1),17+3*(r-1)),trapStatus:status('bleed',2,45+5*(r-1),{healthRatioOverride:.03})}));
-A('Ranger','ranger-hawkeye','Ưng Nhãn Thuật',15,0,{kind:'self',range:0,type:'bonus',cost:6,cd:5},r=>({buffs:[{type:'precision',turns:2,accuracy:0,critBonus:5+2.5*(r-1),critDamage:10+5*(r-1)}]}));
-A('Ranger','ranger-rain','Nhất Vũ Tiễn',20,0,{kind:'area',range:4.5,radius:1.4,cost:6,cd:5,icon:'✣'},r=>({...damage('physical',13+3*(r-1),20+3*(r-1)),status:status('slow',2,30+5*(r-1),{power:.5})}));
+A('Ranger','ranger-pierce','Xuyên Tâm Tiễn',10,0,{range:5,cost:18,cd:3,icon:'➶'},r=>({...damage('physical',11+3*(r-1),17+3*(r-1)),ignoreArmor:.15+.025*(r-1)}));
+A('Ranger','ranger-thorns','Bẫy Gai',15,1,{kind:'trap',trapTurns:2,range:4,radius:1.2,cost:26,cd:4,icon:'✣'},r=>({...damage('physical',10+3*(r-1),17+3*(r-1)),trapStatus:status('bleed',2,45+5*(r-1),{healthRatioOverride:.03})}));
+A('Ranger','ranger-hawkeye','Ưng Nhãn Thuật',15,0,{kind:'self',range:0,type:'bonus',cost:22,cd:5},r=>({buffs:[{type:'precision',turns:2,accuracy:0,critBonus:5+2.5*(r-1),critDamage:10+5*(r-1)}]}));
+A('Ranger','ranger-rain','Nhất Vũ Tiễn',20,0,{kind:'area',range:4.5,radius:1.4,cost:30,cd:5,icon:'✣'},r=>({...damage('physical',13+3*(r-1),20+3*(r-1)),status:status('slow',2,30+5*(r-1),{power:.5})}));
 P('Ranger','ranger-survival','Đòn Chí Mạng',25,2,r=>({bonus:{critDamage:3*r}}));
-A('Ranger','ranger-volley','Tật Phong Tiễn',25,0,{kind:'area',shape:'line',range:5.5,width:1.2,cost:6,cd:6,icon:'➶'},r=>({...damage('physical',16+3*(r-1),24+3*(r-1)),status:status('offBalance',2,35+5*(r-1),{power:.25})}));
-A('Ranger','ranger-tempest','Bộc Liệt Tiễn',30,0,{kind:'enemy',range:4.5,radius:1.5,cost:7,cd:4,icon:'✣'},r=>damage('physical',14+4*(r-1),22+4*(r-1)));
-A('Warlock','warlock-drain','Hút Hồn',1,0,{range:4,cost:3,cd:2,icon:'☽'},r=>({...damage('magic',5+2*(r-1),[10,12,14,16,19][r-1]),secondary:secondary('physical','strength',.65+.025*(r-1)),drain:.1+.025*(r-1),drainMin:r}));
-A('Warlock','warlock-armor','Hấp Huyết Giáp',1,0,{kind:'self',range:0,type:'bonus',cost:3,cd:4,icon:'◇'},r=>({hpCost:.04,minHealthRatio:.1,shieldFlat:15+5*(r-1),shieldHealth:.08+.005*(r-1),shieldTurns:2}));
-A('Warlock','warlock-chain','Xiềng Xích Ma Quái',5,2,{range:4,cost:3,cd:3,icon:'⌘'},r=>({...damage('magic',8+3*(r-1),14+3*(r-1)),secondary:secondary('physical','strength',.65+.025*(r-1)),status:status('root',1,40+2.5*(r-1))}));
+A('Ranger','ranger-volley','Tật Phong Tiễn',25,0,{kind:'area',shape:'line',range:5.5,width:1.2,cost:32,cd:6,icon:'➶'},r=>({...damage('physical',16+3*(r-1),24+3*(r-1)),status:status('offBalance',2,35+5*(r-1),{power:.25})}));
+A('Ranger','ranger-tempest','Bộc Liệt Tiễn',30,0,{kind:'enemy',range:4.5,radius:1.5,cost:37,cd:4,icon:'✣'},r=>damage('physical',14+4*(r-1),22+4*(r-1)));
+A('Warlock','warlock-drain','Hút Hồn',1,0,{range:4,cost:14,cd:2,icon:'☽'},r=>({...damage('magic',5+2*(r-1),[10,12,14,16,19][r-1]),secondary:secondary('physical','strength',.65+.025*(r-1)),drain:.1+.025*(r-1),drainMin:r}));
+A('Warlock','warlock-armor','Hấp Huyết Giáp',1,0,{kind:'self',range:0,type:'bonus',cost:11,cd:4,icon:'◇'},r=>({hpCost:.04,minHealthRatio:.1,shieldFlat:15+5*(r-1),shieldHealth:.08+.005*(r-1),shieldTurns:2}));
+A('Warlock','warlock-chain','Xiềng Xích Ma Quái',5,2,{range:4,cost:19,cd:3,icon:'⌘'},r=>({...damage('magic',8+3*(r-1),14+3*(r-1)),secondary:secondary('physical','strength',.65+.025*(r-1)),status:status('root',1,40+2.5*(r-1))}));
 P('Warlock','warlock-covenant','Huyết Ước Vĩnh Cửu',5,0,r=>({bonus:{omniVamp:.5*r},passive:{singleTargetVampMin:[1,1,2,2,3][r-1]}}));
-A('Warlock','warlock-curse','Lời Nguyền Quỷ Ám',10,1,{range:5,cost:4,cd:4},r=>({...damage('magic',11+3*(r-1),17+3*(r-1)),secondary:secondary('physical','strength',.65+.025*(r-1)),status:status('disease',2,30+5*(r-1))}));
-A('Warlock','warlock-harvest','Thu Thập Hắc Ám',15,0,{kind:'self',range:0,radius:1.8,cost:5,cd:4,icon:'☽'},r=>({...damage('magic',12+3*(r-1),19+3*(r-1)),secondary:secondary('physical','strength',.65+.025*(r-1)),drain:.15+.025*(r-1),drainMin:2+(r-1),drainMinPerTarget:true}));
-A('Warlock','warlock-convert','Chuyển Hoá',15,0,{kind:'self',range:0,type:'bonus',cost:0,cd:6,minHealthRatio:.1,icon:'↻'},r=>({hpCost:.05,manaGain:[2,2,3,3,4][r-1],buffs:[{type:'healingAmp',turns:2,power:.25+.025*(r-1)}]}));
-A('Warlock','warlock-eclipse','Nhật Thực',20,1,{kind:'area',range:5,radius:1.7,cost:6,cd:5,icon:'◉'},r=>({...damage('magic',15+3*(r-1),22+3*(r-1)),secondary:secondary('physical','strength',.65+.025*(r-1)),status:status('silence',1,35+5*(r-1))}));
+A('Warlock','warlock-curse','Lời Nguyền Quỷ Ám',10,1,{range:5,cost:24,cd:4},r=>({...damage('magic',11+3*(r-1),17+3*(r-1)),secondary:secondary('physical','strength',.65+.025*(r-1)),status:status('disease',2,30+5*(r-1))}));
+A('Warlock','warlock-harvest','Thu Thập Hắc Ám',15,0,{kind:'self',range:0,radius:1.8,cost:28,cd:4,icon:'☽'},r=>({...damage('magic',12+3*(r-1),19+3*(r-1)),secondary:secondary('physical','strength',.65+.025*(r-1)),drain:.15+.025*(r-1),drainMin:2+(r-1),drainMinPerTarget:true}));
+A('Warlock','warlock-convert','Chuyển Hoá',15,0,{kind:'self',range:0,type:'bonus',cost:0,cd:6,minHealthRatio:.1,icon:'↻'},r=>({hpCost:.05,manaGainRatio:[.05,.055,.06,.065,.07][r-1],buffs:[{type:'healingAmp',turns:2,power:.25+.025*(r-1)}]}));
+A('Warlock','warlock-eclipse','Nhật Thực',20,1,{kind:'area',range:5,radius:1.7,cost:36,cd:5,icon:'◉'},r=>({...damage('magic',15+3*(r-1),22+3*(r-1)),secondary:secondary('physical','strength',.65+.025*(r-1)),status:status('silence',1,35+5*(r-1))}));
 P('Warlock','warlock-mastery','Hắc Thuật Kỳ Bí',25,2,r=>({bonus:{innerPower:3*r,magicResist:2*r}}));
-A('Warlock','warlock-sunder','Lưỡi Liềm Hư Không',25,2,{range:4,cost:6,cd:4},r=>({...damage('magic',17+3*(r-1),25+3*(r-1)),secondary:secondary('physical','strength',.65+.025*(r-1)),status:status('resistBreak',2,35+2.5*(r-1),{power:.25})}));
-A('Warlock','warlock-apocalypse','Đại Nạn Huyết Nguyệt',30,1,{kind:'self',range:0,radius:2.2,cost:7,cd:6,icon:'☽'},r=>({...damage('magic',18+3*(r-1),26+3*(r-1)),secondary:secondary('physical','strength',.65+.025*(r-1)),status:status('weakness',2,40+5*(r-1),{power:.15}),drain:.15,drainMin:2,drainMinPerTarget:true}));
+A('Warlock','warlock-sunder','Lưỡi Liềm Hư Không',25,2,{range:4,cost:40,cd:4},r=>({...damage('magic',17+3*(r-1),25+3*(r-1)),secondary:secondary('physical','strength',.65+.025*(r-1)),status:status('resistBreak',2,35+2.5*(r-1),{power:.25})}));
+A('Warlock','warlock-apocalypse','Đại Nạn Huyết Nguyệt',30,1,{kind:'self',range:0,radius:2.2,cost:48,cd:6,icon:'☽'},r=>({...damage('magic',18+3*(r-1),26+3*(r-1)),secondary:secondary('physical','strength',.65+.025*(r-1)),status:status('weakness',2,40+5*(r-1),{power:.15}),drain:.15,drainMin:2,drainMinPerTarget:true}));
 
 // Lv35–60: approved martial class expansion; other classes remain unchanged.
-A('Fighter','fighter-dusk','Mặc Đình Trảm',35,0,{cost:4,cd:2},r=>damage('physical',21+5*(r-1),30+5*(r-1)));
-A('Fighter','fighter-iron-aegis','Hộ Thể Cương Khí',35,1,{kind:'self',range:0,radius:1.8,type:'bonus',cost:8,cd:6},r=>({shieldFlat:18+8*(r-1),shieldHealth:.06+.005*(r-1),shieldTurns:2,shieldBurst:{base:22+8*(r-1),health:.09+.005*(r-1),radius:1.8}}));
+A('Fighter','fighter-dusk','Mặc Đình Trảm',35,0,{cost:36,cd:2},r=>damage('physical',21+5*(r-1),30+5*(r-1)));
+A('Fighter','fighter-iron-aegis','Hộ Thể Cương Khí',35,1,{kind:'self',range:0,radius:1.8,type:'bonus',cost:45,cd:6},r=>({shieldFlat:18+8*(r-1),shieldHealth:.06+.005*(r-1),shieldTurns:2,shieldBurst:{base:22+8*(r-1),health:.09+.005*(r-1),radius:1.8}}));
 P('Fighter','fighter-combination','Liên Kích',40,0,r=>({passive:{combination:{min:.6+.05*(r-1),max:.75+.05*(r-1)}}}));
-A('Fighter','fighter-blood-pact','Hấp Huyết',45,0,{kind:'self',range:0,type:'bonus',cost:7,cd:5},r=>({buffs:[{type:'bloodPact',turns:2,statFlat:{omniVamp:15+2.5*(r-1),damageReduction:3+.5*(r-1)}}]}));
-A('Fighter','fighter-thunderbreak','Nộ Lôi Phá',45,1,{cost:6,cd:4},r=>({...damage('physical',26+6*(r-1),36+6*(r-1)),onHitBuffs:[{type:'battleRage',turns:2,applicationChance:45,statFlat:{strength:12,critDamage:10}}],status:{type:'thunderBreak',turns:2,chance:45,requiresHit:true,statPercent:{armor:-.15,evasion:-.15}}}));
-A('Fighter','fighter-bloodstorm','Huyết Chiến Bát Phương',50,0,{kind:'self',range:0,radius:1.8,cost:8,cd:5},r=>({...damage('physical',35+6*(r-1),44+6*(r-1)),missingHealPerHit:{ratio:.02+.005*(r-1),minimum:3+(r-1),cap:.06+.015*(r-1)}}));
-A('Fighter','fighter-armybreaker','Phá Quân Trảm',55,0,{cost:10,cd:4},r=>({...damage('physical',45+7*(r-1),56+7*(r-1)),penetrationProc:{chance:35+2.5*(r-1),ignore:.25,status:{type:'bleed',turns:3,healthRatioOverride:.04}}}));
+A('Fighter','fighter-blood-pact','Hấp Huyết',45,0,{kind:'self',range:0,type:'bonus',cost:50,cd:5},r=>({buffs:[{type:'bloodPact',turns:2,statFlat:{omniVamp:15+2.5*(r-1),damageReduction:3+.5*(r-1)}}]}));
+A('Fighter','fighter-thunderbreak','Nộ Lôi Phá',45,1,{cost:45,cd:4},r=>({...damage('physical',26+6*(r-1),36+6*(r-1)),onHitBuffs:[{type:'battleRage',turns:2,applicationChance:45,statFlat:{strength:12,critDamage:10}}],status:{type:'thunderBreak',turns:2,chance:45,requiresHit:true,statPercent:{armor:-.15,evasion:-.15}}}));
+A('Fighter','fighter-bloodstorm','Huyết Chiến Bát Phương',50,0,{kind:'self',range:0,radius:1.8,cost:67,cd:5},r=>({...damage('physical',35+6*(r-1),44+6*(r-1)),missingHealPerHit:{ratio:.02+.005*(r-1),minimum:3+(r-1),cap:.06+.015*(r-1)}}));
+A('Fighter','fighter-armybreaker','Phá Quân Trảm',55,0,{cost:70,cd:4},r=>({...damage('physical',45+7*(r-1),56+7*(r-1)),penetrationProc:{chance:35+2.5*(r-1),ignore:.25,status:{type:'bleed',turns:3,healthRatioOverride:.04}}}));
 P('Fighter','fighter-adamant','Kim Cang Bất Hoại',55,1,r=>({passive:{statusResistance:.1+.05*(r-1)}}));
-A('Fighter','fighter-ascendance','Thiên Địa Quyết',60,0,{kind:'self',range:0,type:'bonus',cost:12,cd:8},r=>({buffs:[{type:'ascendance',turns:3,statFlat:{strength:12+4*(r-1),accuracy:12+4*(r-1),critChance:5+2.5*(r-1),critDamage:15+2.5*(r-1)}}]}));
-A('Paladin','paladin-heavenhammer','Trấn Thiên Chùy',35,0,{cost:6,cd:3},r=>({...damage('physical',16+4*(r-1),23+4*(r-1)),secondary:secondary('magic','innerPower',[.75,.75,.8,.8,.85][r-1]),statusGroup:{chance:45+2.5*(r-1),effects:[{type:'stun',turns:1},{type:'resistBreak',turns:1,power:.25}]}}));
-A('Paladin','paladin-protection-seal','Hộ Pháp Linh Ấn',35,1,{kind:'self',range:0,radius:2,type:'bonus',cost:6,cd:5},r=>({areaSupport:{radius:2,center:'source',buff:{type:'guardianSeal',turns:2,statPercent:{armor:.1+.025*(r-1),evasion:.1+.025*(r-1)}}}}));
-A('Paladin','paladin-sanctuary','Thánh Dụ Hộ Tràng',40,0,{kind:'self',range:0,radius:1.8,cost:8,cd:6},r=>({...damage('magic',20+6*(r-1),29+6*(r-1),{health:.05+.005*(r-1)}),status:status('blind',1,35+2.5*(r-1),{power:.25}),areaSupport:{radius:1.8,center:'source',excludeSelf:true,healHealth:.06+.005*(r-1),shield:{flat:16+6*(r-1),health:.05+.005*(r-1),turns:2}}}));
-A('Paladin','paladin-edict','Thiên Quang Định Ấn',45,0,{cost:7,cd:4},r=>({...damage('physical',29+5*(r-1),37+5*(r-1)),secondary:secondary('magic','innerPower',.75),status:{type:'holyEdict',turns:2,chance:100,requiresHit:true,power:.1+.025*(r-1)}}));
-A('Paladin','paladin-purelight','Tịnh Quang Tâm Pháp',45,1,{kind:'buff',canSelf:true,range:2,type:'bonus',cost:9,cd:6},r=>({randomCleanse:true,buffs:[{type:'pureLight',turns:2,statFlat:{damageReduction:5+2.5*(r-1)}}]}));
-A('Paladin','paladin-sunlight','Thiên Ân Phổ Chiếu',50,0,{kind:'enemy',range:1.5,radius:2,cost:9,cd:5},r=>({...damage('magic',32+6*(r-1),41+6*(r-1),{health:.055+.005*(r-1)}),extendDebuffChance:40+2.5*(r-1),areaSupport:{radius:2,center:'source',requiresHit:true,buff:{type:'sunlightWard',turns:2,statPercent:{armor:.075+.005*(r-1),magicResist:.075+.005*(r-1),evasion:.075+.005*(r-1)}}}}));
-A('Paladin','paladin-divine-sentence','Thần Uy Phán Quyết',55,0,{cost:8,cd:4},r=>({...damage('physical',40+5*(r-1),50+5*(r-1)),secondary:secondary('magic','innerPower',[.8,.8,.85,.85,.9][r-1]),status:status('silence',2,40+2.5*(r-1))}));
-A('Paladin','paladin-celestial-dome','Cửu Thiên Hộ Giá',55,1,{kind:'area',range:4,radius:1.7,type:'bonus',cost:10,cd:8},r=>({protectiveField:{turns:2,radius:1.7,reduction:.5+.05*(r-1)}}));
-A('Paladin','paladin-dragonquake','Địa Chấn Long Uy',60,0,{kind:'self',range:0,radius:1.5,cost:12,cd:8},r=>({...damage('magic',40+5*(r-1),50+5*(r-1),{health:.055+.005*(r-1)}),status:status('offBalance',1,35+2.5*(r-1),{power:.25}),aftershock:{turns:2,radius:1.5,min:15+4*(r-1),max:22+4*(r-1),innerPower:.65,targetHealth:.04+.005*(r-1),chance:35+2.5*(r-1)}}));
-A('Rogue','rogue-opportunist','Trọng Thích Tiêu Dao',35,0,{cost:6,cd:5},r=>({...damage('physical',[21,26,31,36,41][r-1],[29,35,39,45,49][r-1]),debuffDamage:{per:.1,max:.3}}));
-A('Rogue','rogue-smoke','Tung Hỏa Mù',35,1,{kind:'area',range:3,radius:1.8,type:'bonus',cost:6,cd:6},r=>({damageType:'physical',physical:{min:{strength:.65+.05*(r-1)},max:{strength:.65+.05*(r-1)}},status:{type:'shortSight',turns:2,chance:100,requiresHit:true,power:.5}}));
+A('Fighter','fighter-ascendance','Thiên Địa Quyết',60,0,{kind:'self',range:0,type:'bonus',cost:88,cd:8},r=>({buffs:[{type:'ascendance',turns:3,statFlat:{strength:12+4*(r-1),accuracy:12+4*(r-1),critChance:5+2.5*(r-1),critDamage:15+2.5*(r-1)}}]}));
+A('Paladin','paladin-heavenhammer','Trấn Thiên Chùy',35,0,{cost:46,cd:3},r=>({...damage('physical',16+4*(r-1),23+4*(r-1)),secondary:secondary('magic','innerPower',[.75,.75,.8,.8,.85][r-1]),statusGroup:{chance:45+2.5*(r-1),effects:[{type:'stun',turns:1},{type:'resistBreak',turns:1,power:.25}]}}));
+A('Paladin','paladin-protection-seal','Hộ Pháp Linh Ấn',35,1,{kind:'self',range:0,radius:2,type:'bonus',cost:48,cd:5},r=>({areaSupport:{radius:2,center:'source',buff:{type:'guardianSeal',turns:2,statPercent:{armor:.1+.025*(r-1),evasion:.1+.025*(r-1)}}}}));
+A('Paladin','paladin-sanctuary','Thánh Dụ Hộ Tràng',40,0,{kind:'self',range:0,radius:1.8,cost:55,cd:6},r=>({...damage('magic',20+6*(r-1),29+6*(r-1),{health:.05+.005*(r-1)}),status:status('blind',1,35+2.5*(r-1),{power:.25}),areaSupport:{radius:1.8,center:'source',excludeSelf:true,healHealth:.06+.005*(r-1),shield:{flat:16+6*(r-1),health:.05+.005*(r-1),turns:2}}}));
+A('Paladin','paladin-edict','Thiên Quang Định Ấn',45,0,{cost:68,cd:4},r=>({...damage('physical',29+5*(r-1),37+5*(r-1)),secondary:secondary('magic','innerPower',.75),status:{type:'holyEdict',turns:2,chance:100,requiresHit:true,power:.1+.025*(r-1)}}));
+A('Paladin','paladin-purelight','Tịnh Quang Tâm Pháp',45,1,{kind:'buff',canSelf:true,range:2,type:'bonus',cost:60,cd:6},r=>({randomCleanse:true,buffs:[{type:'pureLight',turns:2,statFlat:{damageReduction:5+2.5*(r-1)}}]}));
+A('Paladin','paladin-sunlight','Thiên Ân Phổ Chiếu',50,0,{kind:'enemy',range:1.5,radius:2,cost:81,cd:5},r=>({...damage('magic',32+6*(r-1),41+6*(r-1),{health:.055+.005*(r-1)}),extendDebuffChance:40+2.5*(r-1),areaSupport:{radius:2,center:'source',requiresHit:true,buff:{type:'sunlightWard',turns:2,statPercent:{armor:.075+.005*(r-1),magicResist:.075+.005*(r-1),evasion:.075+.005*(r-1)}}}}));
+A('Paladin','paladin-divine-sentence','Thần Uy Phán Quyết',55,0,{cost:89,cd:4},r=>({...damage('physical',40+5*(r-1),50+5*(r-1)),secondary:secondary('magic','innerPower',[.8,.8,.85,.85,.9][r-1]),status:status('silence',2,40+2.5*(r-1))}));
+A('Paladin','paladin-celestial-dome','Cửu Thiên Hộ Giá',55,1,{kind:'area',range:4,radius:1.7,type:'bonus',cost:87,cd:8},r=>({protectiveField:{turns:2,radius:1.7,reduction:.5+.05*(r-1)}}));
+A('Paladin','paladin-dragonquake','Địa Chấn Long Uy',60,0,{kind:'self',range:0,radius:1.5,cost:105,cd:8},r=>({...damage('magic',40+5*(r-1),50+5*(r-1),{health:.055+.005*(r-1)}),status:status('offBalance',1,35+2.5*(r-1),{power:.25}),aftershock:{turns:2,radius:1.5,min:15+4*(r-1),max:22+4*(r-1),innerPower:.65,targetHealth:.04+.005*(r-1),chance:35+2.5*(r-1)}}));
+A('Rogue','rogue-opportunist','Trọng Thích Tiêu Dao',35,0,{cost:49,cd:5},r=>({...damage('physical',[21,26,31,36,41][r-1],[29,35,39,45,49][r-1]),debuffDamage:{per:.1,max:.3}}));
+A('Rogue','rogue-smoke','Tung Hỏa Mù',35,1,{kind:'area',range:3,radius:1.8,type:'bonus',cost:40,cd:6},r=>({damageType:'physical',physical:{min:{strength:.65+.05*(r-1)},max:{strength:.65+.05*(r-1)}},status:{type:'shortSight',turns:2,chance:100,requiresHit:true,power:.5}}));
 P('Rogue','rogue-celestial-step','Thiên Cơ Huyền Bộ',40,0,r=>({passive:{celestialStep:2+.5*(r-1)}}));
-A('Rogue','rogue-poison-twin','Liên Ảnh Song Kích',45,0,{range:2,cost:8,cd:4},r=>({...damage('physical',14+3*(r-1),19+3*(r-1)),physical:{min:{base:14+3*(r-1),strength:.525},max:{base:19+3*(r-1),strength:.525}},strikes:2,poisonVolley:{chance:35+2.5*(r-1),turns:2}}));
-A('Rogue','rogue-void-step','Hư Vô Bộ Pháp',45,1,{kind:'dash',range:1.8,type:'bonus',cost:8,cd:6},r=>({range:1.8+.1*(r-1),dash:true,buffs:[{type:'executionStep',turns:1,threshold:.35,healthRatio:.04+.005*(r-1)}]}));
-A('Rogue','rogue-blade-fan','Thiên La Phi Nhận',50,0,{kind:'area',shape:'cone',angle:Math.PI*100/180,range:1.8,radius:1.8,cost:10,cd:5},r=>({...damage('physical',34+7*(r-1),45+7*(r-1)),statusGroup:{chance:35+2.5*(r-1),effects:[{type:'slow',turns:2,power:.5},{type:'armorBreak',turns:2,power:.25}]}}));
-A('Rogue','rogue-heartbreak','Xuyên Tâm Bạo Phá',55,0,{cost:11,cd:6},r=>({damageType:'physical',physical:{min:{base:46+6*(r-1),strength:1.05},max:{base:57+6*(r-1),strength:1.05}},mortalWound:{threshold:.35},killCooldownReduction:4}));
+A('Rogue','rogue-poison-twin','Liên Ảnh Song Kích',45,0,{range:2,cost:56,cd:4},r=>({...damage('physical',14+3*(r-1),19+3*(r-1)),physical:{min:{base:14+3*(r-1),strength:.525},max:{base:19+3*(r-1),strength:.525}},strikes:2,poisonVolley:{chance:35+2.5*(r-1),turns:2}}));
+A('Rogue','rogue-void-step','Hư Vô Bộ Pháp',45,1,{kind:'dash',range:1.8,type:'bonus',cost:70,cd:6},r=>({range:1.8+.1*(r-1),dash:true,buffs:[{type:'executionStep',turns:1,threshold:.35,healthRatio:.04+.005*(r-1)}]}));
+A('Rogue','rogue-blade-fan','Thiên La Phi Nhận',50,0,{kind:'area',shape:'cone',angle:Math.PI*100/180,range:1.8,radius:1.8,cost:65,cd:5},r=>({...damage('physical',34+7*(r-1),45+7*(r-1)),statusGroup:{chance:35+2.5*(r-1),effects:[{type:'slow',turns:2,power:.5},{type:'armorBreak',turns:2,power:.25}]}}));
+A('Rogue','rogue-heartbreak','Xuyên Tâm Bạo Phá',55,0,{cost:82,cd:6},r=>({damageType:'physical',physical:{min:{base:46+6*(r-1),strength:1.05},max:{base:57+6*(r-1),strength:1.05}},mortalWound:{threshold:.35},killCooldownReduction:4}));
 P('Rogue','rogue-reprisal','Phản Ánh Truy Mệnh',55,1,r=>({passive:{dodgeDagger:{range:2.7,min:.4+.05*(r-1),max:.5+.05*(r-1)}}}));
-A('Rogue','rogue-death-seal','Tuyệt Mệnh Vô Tình',60,0,{range:1.8,type:'bonus',cost:12,cd:6},r=>({aura:{type:'deathSeal',turns:2,chance:100,requiresHit:false,evasionIgnore:.15+.025*(r-1),ratio:.1+.025*(r-1),stored:0}}));
+A('Rogue','rogue-death-seal','Tuyệt Mệnh Vô Tình',60,0,{range:1.8,type:'bonus',cost:96,cd:6},r=>({aura:{type:'deathSeal',turns:2,chance:100,requiresHit:false,evasionIgnore:.15+.025*(r-1),ratio:.1+.025*(r-1),stored:0}}));
 
 
 // Completed Ranger / Warlock / Wizard document expansion.
-A('Ranger','ranger-twin','Nhị Trùng Tiễn',35,0,{range:4.5,cost:6,cd:5,strikes:2},r=>({...damage('physical',12+5*(r-1),20+5*(r-1)),rangerTwin:{trueMin:{base:4+2*(r-1),strength:.55},trueMax:{base:10+2*(r-1),strength:.55}},usesTwinMark:true}));
+A('Ranger','ranger-twin','Nhị Trùng Tiễn',35,0,{range:4.5,cost:45,cd:5,strikes:2},r=>({...damage('physical',12+5*(r-1),20+5*(r-1)),rangerTwin:{trueMin:{base:4+2*(r-1),strength:.55},trueMax:{base:10+2*(r-1),strength:.55}},usesTwinMark:true}));
 A('Ranger','ranger-starpursuit','Linh Động Truy Tinh',35,1,{kind:'self',range:0,type:'bonus',cost:6,cd:6},r=>({buffs:[{type:'starPursuit',turns:2,statFlat:{armorPenetration:15+5*(r-1),omniVamp:3+1.5*(r-1)}}]}));
-A('Ranger','ranger-venomtrap','Bẫy Độc',40,0,{kind:'trap',trapTurns:2,range:4,radius:1.2,cost:6,cd:5},r=>({...damage('physical',23+5*(r-1),32+5*(r-1)),trapStatus:status('poison',2,45+5*(r-1)),onHitBuffs:[{type:'trapHaste',turns:1,amount:.5}]}));
+A('Ranger','ranger-venomtrap','Bẫy Độc',40,0,{kind:'trap',trapTurns:2,range:4,radius:1.2,cost:56,cd:5},r=>({...damage('physical',23+5*(r-1),32+5*(r-1)),trapStatus:status('poison',2,45+5*(r-1)),onHitBuffs:[{type:'trapHaste',turns:1,amount:.5}]}));
 P('Ranger','ranger-bloodspirit','Khí Linh Huyết',45,0,r=>({passive:{bloodSpirit:{ratio:.025+.005*(r-1),minimum:[3,3,4,4,5][r-1]}}}));
-A('Ranger','ranger-smokecloud','Điệp Vân Tàn Kích',45,1,{kind:'area',range:2.5,radius:1.8,type:'bonus',cost:8,cd:6},r=>({casterField:{type:'rangerSmoke',turns:2,radius:1.8,damageType:'physical',physical:{min:{strength:.65+.05*(r-1)},max:{strength:.65+.05*(r-1)}},targetHealthDamage:.06+.005*(r-1),status:status('chokingSmoke',1,65+2.5*(r-1))}}));
-A('Ranger','ranger-ragearrow','Mũi Tên Cuồng Nộ',50,0,{range:4.5,cost:9,cd:6},r=>({...damage('physical',31+5*(r-1),42+5*(r-1)),onHitBuffs:[{type:'rangerFury',turns:2,statPercent:{strength:.25,accuracy:.15,armor:-.15,magicResist:-.15},statFlat:{critChance:15}}]}));
+A('Ranger','ranger-smokecloud','Điệp Vân Tàn Kích',45,1,{kind:'area',range:2.5,radius:1.8,type:'bonus',cost:54,cd:6},r=>({casterField:{type:'rangerSmoke',turns:2,radius:1.8,damageType:'physical',physical:{min:{strength:.65+.05*(r-1)},max:{strength:.65+.05*(r-1)}},targetHealthDamage:.06+.005*(r-1),status:status('chokingSmoke',1,65+2.5*(r-1))}}));
+A('Ranger','ranger-ragearrow','Mũi Tên Cuồng Nộ',50,0,{range:4.5,cost:64,cd:6},r=>({...damage('physical',31+5*(r-1),42+5*(r-1)),onHitBuffs:[{type:'rangerFury',turns:2,statPercent:{strength:.25,accuracy:.15,armor:-.15,magicResist:-.15},statFlat:{critChance:15}}]}));
 A('Ranger','ranger-soulbreak','Phá Hồn Cung',55,0,{kind:'self',range:0,type:'bonus',cost:10,cd:5},r=>({buffs:[{type:'soulbreakCharge',turns:1,power:.1+.025*(r-1)}]}));
-A('Ranger','ranger-remnantbow','Tàn Hồn Cung',55,1,{kind:'self',range:0,type:'bonus',cost:10,cd:5},r=>({buffs:[{type:'remnantCharge',turns:1,power:.1+.025*(r-1)}]}));
-A('Ranger','ranger-sovereign','Bá Vương Tiễn',60,0,{range:4.5,cost:12,cd:6},r=>({...damage('physical',39+6*(r-1),50+6*(r-1)),ownedDebuffBonus:.15}));
-A('Warlock','warlock-soulpursuit','Truy Hồn Quyết',35,0,{range:4,cost:5,cd:3},r=>({...damage('magic',22+4*(r-1),28+4*(r-1)),secondary:secondary('physical','strength',.65+.025*(r-1)),drain:.15+.025*(r-1),drainMin:[3,3,4,4,5][r-1]}));
-A('Warlock','warlock-nightdemon','Dạ Quỷ Xuất Hồn',35,1,{kind:'area',shape:'cone',range:1.7,radius:1.7,angle:65*Math.PI/180,cost:7,cd:5},r=>({...damage('magic',20+3*(r-1),27+3*(r-1)),secondary:secondary('physical','strength',.7),status:status('fear',1,35+2.5*(r-1))}));
-A('Warlock','warlock-soulreaper','Lưỡi Hái Đoạt Hồn',40,0,{range:4,cost:8,cd:6},r=>({...damage('magic',31+4*(r-1),37+4*(r-1)),secondary:secondary('physical','strength',.7+.025*(r-1)),status:status('soulReap',2,40,{healingRatio:.15+.025*(r-1),healingMin:[3,3,4,4,5][r-1],reflectRatio:.15})}));
+A('Ranger','ranger-remnantbow','Tàn Hồn Cung',55,1,{kind:'self',range:0,type:'bonus',cost:67,cd:5},r=>({buffs:[{type:'remnantCharge',turns:1,power:.1+.025*(r-1)}]}));
+A('Ranger','ranger-sovereign','Bá Vương Tiễn',60,0,{range:4.5,cost:85,cd:6},r=>({...damage('physical',39+6*(r-1),50+6*(r-1)),ownedDebuffBonus:.15}));
+A('Warlock','warlock-soulpursuit','Truy Hồn Quyết',35,0,{range:4,cost:55,cd:3},r=>({...damage('magic',22+4*(r-1),28+4*(r-1)),secondary:secondary('physical','strength',.65+.025*(r-1)),drain:.15+.025*(r-1),drainMin:[3,3,4,4,5][r-1]}));
+A('Warlock','warlock-nightdemon','Dạ Quỷ Xuất Hồn',35,1,{kind:'area',shape:'cone',range:1.7,radius:1.7,angle:65*Math.PI/180,cost:57,cd:5},r=>({...damage('magic',20+3*(r-1),27+3*(r-1)),secondary:secondary('physical','strength',.7),status:status('fear',1,35+2.5*(r-1))}));
+A('Warlock','warlock-soulreaper','Lưỡi Hái Đoạt Hồn',40,0,{range:4,cost:64,cd:6},r=>({...damage('magic',31+4*(r-1),37+4*(r-1)),secondary:secondary('physical','strength',.7+.025*(r-1)),status:status('soulReap',2,40,{healingRatio:.15+.025*(r-1),healingMin:[3,3,4,4,5][r-1],reflectRatio:.15})}));
 P('Warlock','warlock-darkshroud','Vỏ Bọc Hắc Ám',45,0,r=>({passive:{darkShroud:.2*r}}));
-A('Warlock','warlock-soulfurnace','Lò Luyện Linh Hồn',45,1,{kind:'self',range:0,type:'bonus',cost:8,cd:6,hpCost:.05,minHealthRatio:.1},r=>({buffs:[{type:'soulFurnace',turns:2,power:.02+.005*(r-1),killHeal:.1}]}));
-A('Warlock','warlock-reversal','Nghịch Chuyển Càn Khôn',50,0,{kind:'self',range:0,radius:2,cost:10,cd:5},r=>({...damage('magic',37+4*(r-1),44+4*(r-1)),secondary:secondary('physical','strength',.7+.025*(r-1)),drain:.15,drainMin:3,drainMinPerTarget:true,statuses:[status('slow',1,40+5*(r-1),{power:.5}),status('offBalance',1,40+5*(r-1),{power:.25})]}));
-A('Warlock','warlock-indeterminate','Vô Định Quyết',55,0,{range:4,cost:9,cd:3,resetCooldownOnKill:true},r=>({damageType:'magic',magic:{min:{innerPower:1.25+.025*(r-1)},max:{innerPower:1.25+.025*(r-1)}},secondary:secondary('physical','strength',.75),trueProc:{chance:35+2.5*(r-1),health:.08+.005*(r-1)}}));
-A('Warlock','warlock-demonward','Hàng Ma Yểm Trấn',55,1,{kind:'area',range:3,radius:1.8,type:'bonus',cost:9,cd:5},r=>({casterField:{type:'demonWard',turns:2,radius:1.8,damageType:'magic',magic:{min:{innerPower:.65+.05*(r-1)},max:{innerPower:.65+.05*(r-1)}},targetMissingDamage:.08+.005*(r-1),status:status('disease',2,100)}}));
-A('Warlock','warlock-bloodeclipse','Lời Nguyền Huyết Thực',60,0,{range:3.5,cost:12,cd:5},r=>({...damage('magic',43+5*(r-1),50+5*(r-1)),secondary:secondary('physical','strength',.7+.025*(r-1)),anyDebuffBonus:.15,stealBuffChance:40+5*(r-1)}));
-A('Wizard','wizard-greatfire','Đại Hỏa Cầu',35,0,{kind:'area',range:3.7,radius:1.8,cost:8,cd:4},r=>({...damage('magic',25+4*(r-1),33+4*(r-1)),status:status('burn',2,40+5*(r-1))}));
-A('Wizard','wizard-iceprison','Băng Phách',35,1,{range:4.5,cost:8,cd:4},r=>({...damage('magic',26+5*(r-1),34+5*(r-1)),statuses:[status('freeze',1,35+2.5*(r-1)),status('chill',1,35+2.5*(r-1),{power:.4})]}));
-A('Wizard','wizard-fortified','Thân Pháp Gia Cường',40,0,{kind:'self',range:0,type:'bonus',cost:8,cd:6},r=>({buffs:[{type:'fortifiedMagic',turns:2,statPercent:{magicResist:.15+.025*(r-1)},statFlat:{damageReduction:r}}]}));
-A('Wizard','wizard-exorcism','Hàng Ma Quyết',45,0,{range:4.5,cost:10,cd:3},r=>({...damage('magic',28+6*(r-1),40+6*(r-1)),status:status('resistBreak',2,30+2.5*(r-1),{power:.25}),onHitEnergy:{chance:30+2.5*(r-1),missingRatio:.05}}));
-A('Wizard','wizard-fangshards','Toái Nha Thần Pháp',45,1,{kind:'area',shape:'line',range:2.2,width:1.2,cost:10,cd:6},r=>({damageType:'magic',magic:{min:{innerPower:.25+.025*(r-1)},max:{innerPower:.25+.025*(r-1)}},shardWaves:4}));
-A('Wizard','wizard-thundernova','Chấn Lôi Thuật',50,0,{kind:'enemy',range:4,radius:1.8,cost:12,cd:6},r=>({...damage('magic',38+6*(r-1),48+6*(r-1)),statuses:[status('paralysis',1,35+2.5*(r-1)),status('disarm',1,35+2.5*(r-1))]}));
+A('Warlock','warlock-soulfurnace','Lò Luyện Linh Hồn',45,1,{kind:'self',range:0,type:'bonus',cost:70,cd:6,hpCost:.05,minHealthRatio:.1},r=>({buffs:[{type:'soulFurnace',turns:2,power:.02+.005*(r-1),killHeal:.1}]}));
+A('Warlock','warlock-reversal','Nghịch Chuyển Càn Khôn',50,0,{kind:'self',range:0,radius:2,cost:85,cd:5},r=>({...damage('magic',37+4*(r-1),44+4*(r-1)),secondary:secondary('physical','strength',.7+.025*(r-1)),drain:.15,drainMin:3,drainMinPerTarget:true,statuses:[status('slow',1,40+5*(r-1),{power:.5}),status('offBalance',1,40+5*(r-1),{power:.25})]}));
+A('Warlock','warlock-indeterminate','Vô Định Quyết',55,0,{range:4,cost:88,cd:3,resetCooldownOnKill:true},r=>({damageType:'magic',magic:{min:{innerPower:1.25+.025*(r-1)},max:{innerPower:1.25+.025*(r-1)}},secondary:secondary('physical','strength',.75),trueProc:{chance:35+2.5*(r-1),health:.08+.005*(r-1)}}));
+A('Warlock','warlock-demonward','Hàng Ma Yểm Trấn',55,1,{kind:'area',range:3,radius:1.8,type:'bonus',cost:90,cd:5},r=>({casterField:{type:'demonWard',turns:2,radius:1.8,damageType:'magic',magic:{min:{innerPower:.65+.05*(r-1)},max:{innerPower:.65+.05*(r-1)}},targetMissingDamage:.08+.005*(r-1),status:status('disease',2,100)}}));
+A('Warlock','warlock-bloodeclipse','Lời Nguyền Huyết Thực',60,0,{range:3.5,cost:102,cd:5},r=>({...damage('magic',43+5*(r-1),50+5*(r-1)),secondary:secondary('physical','strength',.7+.025*(r-1)),anyDebuffBonus:.15,stealBuffChance:40+5*(r-1)}));
+A('Wizard','wizard-greatfire','Đại Hỏa Cầu',35,0,{kind:'area',range:3.7,radius:1.8,cost:56,cd:4},r=>({...damage('magic',25+4*(r-1),33+4*(r-1)),status:status('burn',2,40+5*(r-1))}));
+A('Wizard','wizard-iceprison','Băng Phách',35,1,{range:4.5,cost:56,cd:4},r=>({...damage('magic',26+5*(r-1),34+5*(r-1)),statuses:[status('freeze',1,35+2.5*(r-1)),status('chill',1,35+2.5*(r-1),{power:.4})]}));
+A('Wizard','wizard-fortified','Thân Pháp Gia Cường',40,0,{kind:'self',range:0,type:'bonus',cost:60,cd:6},r=>({buffs:[{type:'fortifiedMagic',turns:2,statPercent:{magicResist:.15+.025*(r-1)},statFlat:{damageReduction:r}}]}));
+A('Wizard','wizard-exorcism','Hàng Ma Quyết',45,0,{range:4.5,cost:77,cd:3},r=>({...damage('magic',28+6*(r-1),40+6*(r-1)),status:status('resistBreak',2,30+2.5*(r-1),{power:.25}),onHitEnergy:{chance:30+2.5*(r-1),missingRatio:.05}}));
+A('Wizard','wizard-fangshards','Toái Nha Thần Pháp',45,1,{kind:'area',shape:'line',range:2.2,width:1.2,cost:72,cd:6},r=>({damageType:'magic',magic:{min:{innerPower:.25+.025*(r-1)},max:{innerPower:.25+.025*(r-1)}},shardWaves:4}));
+A('Wizard','wizard-thundernova','Chấn Lôi Thuật',50,0,{kind:'enemy',range:4,radius:1.8,cost:80,cd:6},r=>({...damage('magic',38+6*(r-1),48+6*(r-1)),statuses:[status('paralysis',1,35+2.5*(r-1)),status('disarm',1,35+2.5*(r-1))]}));
 P('Wizard','wizard-eternalmana','Ma Lực Vĩnh Cửu',55,0,r=>({passive:{eternalMana:2+.5*(r-1)}}));
-A('Wizard','wizard-blink','Dịch Chuyển Phép Thuật',55,1,{kind:'area',range:1.5,type:'bonus',cost:11,cd:6,teleport:true,overWalls:true},r=>({range:[1.5,1.5,1.75,1.75,2][r-1],shieldFlat:15+5*(r-1),shieldMana:.5+.025*(r-1),shieldTurns:2}));
-A('Wizard','wizard-goldbind','Kim Định Chân Thuật',60,0,{range:4.5,cost:14,cd:6},r=>({...damage('magic',48+6*(r-1),60+6*(r-1)),status:status('goldBind',1,25+2.5*(r-1))}));
+A('Wizard','wizard-blink','Dịch Chuyển Phép Thuật',55,1,{kind:'area',range:1.5,type:'bonus',cost:82,cd:6,teleport:true,overWalls:true},r=>({range:[1.5,1.5,1.75,1.75,2][r-1],shieldFlat:15+5*(r-1),shieldMana:.5+.025*(r-1),shieldTurns:2}));
+A('Wizard','wizard-goldbind','Kim Định Chân Thuật',60,0,{range:4.5,cost:108,cd:6},r=>({...damage('magic',48+6*(r-1),60+6*(r-1)),status:status('goldBind',1,25+2.5*(r-1))}));
 
 const rangerArt=['ranger-shot','ranger-snare','ranger-retreat','ranger-focus','ranger-pierce','ranger-hawkeye','ranger-thorns','ranger-rain','ranger-volley','ranger-survival','ranger-tempest','ranger-twin','ranger-starpursuit','ranger-venomtrap','ranger-bloodspirit','ranger-smokecloud','ranger-ragearrow','ranger-soulbreak','ranger-remnantbow','ranger-sovereign'];
 const columns={Ranger:{'ranger-focus':0,'ranger-retreat':1,'ranger-hawkeye':0,'ranger-thorns':1,'ranger-volley':0,'ranger-survival':1}};
@@ -462,11 +462,11 @@ const DEFINITIONS=[
  ["armor-cloth-5","Thanh đồng y","armor",5,["Warlock","Wizard"],{"armor":3,"magicResist":5}],
  ["armor-cloth-15","Tinh thiết y","armor",15,["Warlock","Wizard"],{"armor":5,"magicResist":9}],
  ["armor-cloth-25","Bạch ngân y","armor",25,["Warlock","Wizard"],{"armor":7,"magicResist":15}],
- ["helmet-cloth-1","Tân thủ quan","helmet",1,["Warlock","Wizard"],{"magicResist":2,"energy":1}],
- ["helmet-cloth-5","Thanh đồng quan","helmet",5,["Warlock","Wizard"],{"magicResist":4,"energy":1}],
- ["helmet-cloth-10","Tinh thiết quan","helmet",10,["Warlock","Wizard"],{"magicResist":6,"energy":2}],
- ["helmet-cloth-20","Bạch ngân quan","helmet",20,["Warlock","Wizard"],{"magicResist":10,"energy":3}],
- ["helmet-cloth-30","Bạch kim quan","helmet",30,["Warlock","Wizard"],{"magicResist":14,"energy":3}],
+ ["helmet-cloth-1","Tân thủ quan","helmet",1,["Warlock","Wizard"],{"magicResist":2,"energy":3}],
+ ["helmet-cloth-5","Thanh đồng quan","helmet",5,["Warlock","Wizard"],{"magicResist":4,"energy":5}],
+ ["helmet-cloth-10","Tinh thiết quan","helmet",10,["Warlock","Wizard"],{"magicResist":6,"energy":8}],
+ ["helmet-cloth-20","Bạch ngân quan","helmet",20,["Warlock","Wizard"],{"magicResist":10,"energy":12}],
+ ["helmet-cloth-30","Bạch kim quan","helmet",30,["Warlock","Wizard"],{"magicResist":14,"energy":17}],
  ["gloves-1","Găng tay tân thủ","gloves",1,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"accuracy":3}],
  ["gloves-5","Găng tay da thú","gloves",5,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"accuracy":7}],
  ["gloves-15","Găng tay tinh thiết","gloves",15,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"accuracy":11}],
@@ -476,15 +476,15 @@ const DEFINITIONS=[
  ["boots-15","Giày tinh thiết","boots",15,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"evasion":7}],
  ["boots-25","Giày bạch ngân","boots",25,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"evasion":10}],
  ["necklace-shell","Dây chuyền vỏ sò","necklace",10,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"strength":3,"critChance":0.5}],
- ["necklace-pearl","Dây chuyền ngọc trai","necklace",10,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"innerPower":3,"internalEnergy":0.5}],
+ ["necklace-pearl","Dây chuyền ngọc trai","necklace",10,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"innerPower":3,"internalEnergy":2}],
  ["necklace-green","Dây chuyền lục thạch","necklace",20,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"strength":6,"critChance":0.5}],
- ["necklace-gem","Dây chuyền bảo thạch","necklace",20,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"innerPower":6,"internalEnergy":0.5}],
+ ["necklace-gem","Dây chuyền bảo thạch","necklace",20,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"innerPower":6,"internalEnergy":2}],
  ["necklace-silver","Dây Chuyền Địa Hạt","necklace",30,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"strength":10,"critChance":1}],
- ["necklace-agate","Dây Chuyền Thiên Sa","necklace",30,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"innerPower":10,"internalEnergy":1}],
+ ["necklace-agate","Dây Chuyền Thiên Sa","necklace",30,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"innerPower":10,"internalEnergy":3}],
  ["ring-shell","Nhẫn vỏ sò","ring",15,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"critDamage":1}],
- ["ring-pearl","Nhẫn ngọc trai","ring",15,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"energy":1}],
+ ["ring-pearl","Nhẫn ngọc trai","ring",15,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"energy":3}],
  ["ring-green","Nhẫn lục thạch","ring",25,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"critDamage":1.5}],
- ["ring-gem","Nhẫn bảo thạch","ring",25,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"energy":1.5}],
+ ["ring-gem","Nhẫn bảo thạch","ring",25,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"energy":5}],
  ["weapon-fighter-40","Vọng Tinh Kiếm","weapon",40,["Fighter"],{"strength":40}],
  ["weapon-fighter-50","Huyễn Ảnh Ma Kiếm","weapon",50,["Fighter"],{"strength":52}],
  ["weapon-fighter-60","Xích Hồn Ma Kiếm","weapon",60,["Fighter"],{"strength":64}],
@@ -503,12 +503,12 @@ const DEFINITIONS=[
  ["weapon-wizard-40","Vọng Tinh Trượng","weapon",40,["Wizard"],{"innerPower":40}],
  ["weapon-wizard-50","Huyễn Ảnh Ma Trượng","weapon",50,["Wizard"],{"innerPower":52}],
  ["weapon-wizard-60","Xích Hồn Ma Trượng","weapon",60,["Wizard"],{"innerPower":64}],
- ["helmet-heavy-45","Vọng Tinh Khôi","helmet",45,["Fighter","Paladin"],{"armor":18,"health":46}],
- ["helmet-light-45","Vọng Tinh Mạo","helmet",45,["Rogue","Ranger"],{"armor":9,"magicResist":9}],
- ["helmet-cloth-45","Vọng Tinh Quan","helmet",45,["Warlock","Wizard"],{"magicResist":18,"energy":3}],
- ["helmet-heavy-55","Huyễn Ảnh Thần Khôi","helmet",55,["Fighter","Paladin"],{"armor":22,"health":48}],
- ["helmet-light-55","Huyễn Ảnh Kim Mạo","helmet",55,["Rogue","Ranger"],{"armor":11,"magicResist":11}],
- ["helmet-cloth-55","Huyễn Ảnh Vân Quan","helmet",55,["Warlock","Wizard"],{"magicResist":22,"energy":4}],
+ ["helmet-heavy-45","Vọng Tinh Khôi","helmet",40,["Fighter","Paladin"],{"armor":18,"health":46}],
+ ["helmet-light-45","Vọng Tinh Mạo","helmet",40,["Rogue","Ranger"],{"armor":9,"magicResist":9}],
+ ["helmet-cloth-45","Vọng Tinh Quan","helmet",40,["Warlock","Wizard"],{"magicResist":18,"energy":23}],
+ ["helmet-heavy-55","Huyễn Ảnh Thần Khôi","helmet",50,["Fighter","Paladin"],{"armor":22,"health":65}],
+ ["helmet-light-55","Huyễn Ảnh Kim Mạo","helmet",50,["Rogue","Ranger"],{"armor":11,"magicResist":11}],
+ ["helmet-cloth-55","Huyễn Ảnh Vân Quan","helmet",50,["Warlock","Wizard"],{"magicResist":22,"energy":30}],
  ["armor-heavy-35","Bạch Kim Khải","armor",35,["Fighter","Paladin"],{"armor":22,"magicResist":10}],
  ["armor-light-35","Bạch Kim Giáp","armor",35,["Rogue","Ranger"],{"armor":16,"magicResist":16}],
  ["armor-cloth-35","Bạch Kim Y","armor",35,["Warlock","Wizard"],{"armor":10,"magicResist":22}],
@@ -525,23 +525,26 @@ const DEFINITIONS=[
  ["boots-45","Giày Vọng Tinh","boots",45,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"evasion":18}],
  ["boots-55","Giày Huyễn Ảnh","boots",55,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"evasion":23}],
  ["ring-earth","Nhẫn Địa Hạt","ring",35,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"critDamage":2}],
- ["ring-sky","Nhẫn Thiên Sa","ring",35,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"energy":2}],
+ ["ring-sky","Nhẫn Thiên Sa","ring",35,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"energy":8}],
  ["ring-blood","Nhẫn Ngưng Huyết","ring",45,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"critDamage":2.5}],
- ["ring-vital","Nhẫn Tinh Khí","ring",45,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"energy":2.5}],
+ ["ring-vital","Nhẫn Tinh Khí","ring",45,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"energy":12}],
  ["ring-demonslayer","Nhẫn Đồ Ma","ring",55,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"critDamage":3}],
- ["ring-ward","Nhẫn Phục Yêu","ring",55,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"energy":3}],
+ ["ring-ward","Nhẫn Phục Yêu","ring",55,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"energy":17}],
  ["necklace-blood","Dây Chuyền Ngưng Huyết","necklace",40,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"strength":15,"critChance":1.5}],
- ["necklace-vital","Dây Chuyền Tinh Khí","necklace",40,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"innerPower":15,"internalEnergy":1.5}],
+ ["necklace-vital","Dây Chuyền Tinh Khí","necklace",40,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"innerPower":15,"internalEnergy":3}],
  ["necklace-demonslayer","Dây chuyền Đồ Ma","necklace",50,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"strength":21,"critChance":1.5}],
- ["necklace-ward","Dây Chuyền Phục Yêu","necklace",50,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"innerPower":21,"internalEnergy":1.5}],
+ ["necklace-ward","Dây Chuyền Phục Yêu","necklace",50,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"innerPower":21,"internalEnergy":4}],
  ["necklace-auspice","Dây chuyền Tường Thụy","necklace",60,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"strength":27,"critChance":2}],
- ["necklace-soul","Dây Chuyền Ma Phách","necklace",60,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"innerPower":27,"internalEnergy":2}],
+ ["necklace-soul","Dây Chuyền Ma Phách","necklace",60,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"innerPower":27,"internalEnergy":4}],
+ ["helmet-heavy-60","Xích Hồn Thần Khôi","helmet",60,["Fighter","Paladin"],{"armor":28,"health":84}],
+ ["helmet-light-60","Xích Hồn Kim Mạo","helmet",60,["Rogue","Ranger"],{"armor":14,"magicResist":14}],
+ ["helmet-cloth-60","Xích Hồn Vân Quan","helmet",60,["Warlock","Wizard"],{"magicResist":28,"energy":38}],
 ];
 for(const definition of DEFINITIONS)add(...definition);
 // Item illustrations share a stable atlas cell across rarities and crafted instances.
 // Keep this explicit order: adding catalog entries must never shift existing artwork.
 const LEGACY_ART_KEYS=["gear:weapon-fighter-1","gear:weapon-fighter-5","gear:weapon-fighter-10","gear:weapon-fighter-20","gear:weapon-fighter-30","gear:weapon-paladin-1","gear:weapon-paladin-5","gear:weapon-paladin-10","gear:weapon-paladin-20","gear:weapon-paladin-30","gear:weapon-rogue-1","gear:weapon-rogue-5","gear:weapon-rogue-10","gear:weapon-rogue-20","gear:weapon-rogue-30","gear:weapon-ranger-1","gear:weapon-ranger-5","gear:weapon-ranger-10","gear:weapon-ranger-20","gear:weapon-ranger-30","gear:weapon-warlock-1","gear:weapon-warlock-5","gear:weapon-warlock-10","gear:weapon-warlock-20","gear:weapon-warlock-30","gear:weapon-wizard-1","gear:weapon-wizard-5","gear:weapon-wizard-10","gear:weapon-wizard-20","gear:weapon-wizard-30","gear:armor-heavy-1","gear:armor-heavy-5","gear:armor-heavy-15","gear:armor-heavy-25","gear:helmet-heavy-1","gear:helmet-heavy-5","gear:helmet-heavy-10","gear:helmet-heavy-20","gear:helmet-heavy-30","gear:armor-light-1","gear:armor-light-5","gear:armor-light-15","gear:armor-light-25","gear:helmet-light-1","gear:helmet-light-5","gear:helmet-light-10","gear:helmet-light-20","gear:helmet-light-30","gear:armor-cloth-1","gear:armor-cloth-5","gear:armor-cloth-15","gear:armor-cloth-25","gear:helmet-cloth-1","gear:helmet-cloth-5","gear:helmet-cloth-10","gear:helmet-cloth-20","gear:helmet-cloth-30","gear:gloves-1","gear:gloves-5","gear:gloves-15","gear:gloves-25","gear:boots-1","gear:boots-5","gear:boots-15","gear:boots-25","gear:necklace-shell","gear:necklace-pearl","gear:necklace-green","gear:necklace-gem","gear:necklace-silver","gear:necklace-agate","gear:ring-shell","gear:ring-pearl","gear:ring-green","gear:ring-gem","material:wood","material:stone","material:copper","material:hide","material:gem","material:industrial-wood-1","material:industrial-wood-2","material:industrial-wood-3","material:industrial-wood-4","material:industrial-wood-5","material:industrial-stone-1","material:industrial-stone-2","material:industrial-stone-3","material:industrial-stone-4","material:industrial-stone-5","material:industrial-hide-1","material:industrial-hide-2","material:industrial-hide-3","material:industrial-hide-4","material:industrial-hide-5","material:industrial-gem-1","material:industrial-gem-2","material:industrial-gem-3","material:industrial-gem-4","material:industrial-gem-5","consumable:heal","consumable:energy","quest:intel-fragment","quest:rusty-axe","quest:crocodile-meat","quest:strange-spore","quest:pain-medicine","quest:mutant-bile","quest:max-pain-medicine","reward:relz","reward:xp","ui:bag","quest:infected-blood","quest:mutant-bird-meat","consumable:iron-heal","consumable:iron-energy","consumable:copper-heal","consumable:copper-energy"];
-const NEW_GEAR_ART=[{"key":"gear:weapon-fighter-40","atlas":"12","index":0,"premium":true},{"key":"gear:weapon-paladin-40","atlas":"12","index":1,"premium":true},{"key":"gear:weapon-rogue-40","atlas":"12","index":2,"premium":true},{"key":"gear:weapon-ranger-40","atlas":"12","index":3,"premium":true},{"key":"gear:weapon-warlock-40","atlas":"12","index":4,"premium":true},{"key":"gear:weapon-wizard-40","atlas":"12","index":5,"premium":true},{"key":"gear:weapon-fighter-50","atlas":"12","index":6,"premium":true},{"key":"gear:weapon-paladin-50","atlas":"12","index":7,"premium":true},{"key":"gear:weapon-rogue-50","atlas":"12","index":8,"premium":true},{"key":"gear:weapon-ranger-50","atlas":"12","index":9,"premium":true},{"key":"gear:weapon-warlock-50","atlas":"12","index":10,"premium":true},{"key":"gear:weapon-wizard-50","atlas":"12","index":11,"premium":true},{"key":"gear:weapon-fighter-60","atlas":"12","index":12,"premium":true},{"key":"gear:weapon-paladin-60","atlas":"12","index":13,"premium":true},{"key":"gear:weapon-rogue-60","atlas":"12","index":14,"premium":true},{"key":"gear:weapon-ranger-60","atlas":"12","index":15,"premium":true},{"key":"gear:weapon-warlock-60","atlas":"13","index":0,"premium":true},{"key":"gear:weapon-wizard-60","atlas":"13","index":1,"premium":true},{"key":"gear:helmet-heavy-45","atlas":"13","index":2,"premium":true},{"key":"gear:helmet-light-45","atlas":"13","index":3,"premium":true},{"key":"gear:helmet-cloth-45","atlas":"13","index":4,"premium":true},{"key":"gear:helmet-heavy-55","atlas":"13","index":5,"premium":true},{"key":"gear:helmet-light-55","atlas":"13","index":6,"premium":true},{"key":"gear:helmet-cloth-55","atlas":"13","index":7,"premium":true},{"key":"gear:armor-heavy-35","atlas":"13","index":8,"premium":false},{"key":"gear:armor-light-35","atlas":"13","index":9,"premium":false},{"key":"gear:armor-cloth-35","atlas":"13","index":10,"premium":false},{"key":"gear:armor-heavy-45","atlas":"13","index":11,"premium":true},{"key":"gear:armor-light-45","atlas":"13","index":12,"premium":true},{"key":"gear:armor-cloth-45","atlas":"13","index":13,"premium":true},{"key":"gear:armor-heavy-55","atlas":"13","index":14,"premium":true},{"key":"gear:armor-light-55","atlas":"13","index":15,"premium":true},{"key":"gear:armor-cloth-55","atlas":"14","index":0,"premium":true},{"key":"gear:gloves-35","atlas":"14","index":1,"premium":false},{"key":"gear:gloves-45","atlas":"14","index":2,"premium":true},{"key":"gear:gloves-55","atlas":"14","index":3,"premium":true},{"key":"gear:boots-35","atlas":"14","index":4,"premium":false},{"key":"gear:boots-45","atlas":"14","index":5,"premium":true},{"key":"gear:boots-55","atlas":"14","index":6,"premium":true},{"key":"gear:ring-earth","atlas":"14","index":7,"premium":false},{"key":"gear:ring-sky","atlas":"14","index":8,"premium":false},{"key":"gear:ring-blood","atlas":"14","index":9,"premium":true},{"key":"gear:ring-vital","atlas":"14","index":10,"premium":true},{"key":"gear:ring-demonslayer","atlas":"14","index":11,"premium":true},{"key":"gear:ring-ward","atlas":"14","index":12,"premium":true},{"key":"gear:necklace-silver","atlas":"14","index":13,"premium":false},{"key":"gear:necklace-agate","atlas":"14","index":14,"premium":false},{"key":"gear:necklace-blood","atlas":"14","index":15,"premium":true},{"key":"gear:necklace-vital","atlas":"15","index":0,"premium":true},{"key":"gear:necklace-demonslayer","atlas":"15","index":1,"premium":true},{"key":"gear:necklace-ward","atlas":"15","index":2,"premium":true},{"key":"gear:necklace-auspice","atlas":"15","index":3,"premium":true},{"key":"gear:necklace-soul","atlas":"15","index":4,"premium":true}];
+const NEW_GEAR_ART=[{"key":"gear:weapon-fighter-40","atlas":"12","index":0,"premium":true},{"key":"gear:weapon-paladin-40","atlas":"12","index":1,"premium":true},{"key":"gear:weapon-rogue-40","atlas":"12","index":2,"premium":true},{"key":"gear:weapon-ranger-40","atlas":"12","index":3,"premium":true},{"key":"gear:weapon-warlock-40","atlas":"12","index":4,"premium":true},{"key":"gear:weapon-wizard-40","atlas":"12","index":5,"premium":true},{"key":"gear:weapon-fighter-50","atlas":"12","index":6,"premium":true},{"key":"gear:weapon-paladin-50","atlas":"12","index":7,"premium":true},{"key":"gear:weapon-rogue-50","atlas":"12","index":8,"premium":true},{"key":"gear:weapon-ranger-50","atlas":"12","index":9,"premium":true},{"key":"gear:weapon-warlock-50","atlas":"12","index":10,"premium":true},{"key":"gear:weapon-wizard-50","atlas":"12","index":11,"premium":true},{"key":"gear:weapon-fighter-60","atlas":"12","index":12,"premium":true},{"key":"gear:weapon-paladin-60","atlas":"12","index":13,"premium":true},{"key":"gear:weapon-rogue-60","atlas":"12","index":14,"premium":true},{"key":"gear:weapon-ranger-60","atlas":"12","index":15,"premium":true},{"key":"gear:weapon-warlock-60","atlas":"13","index":0,"premium":true},{"key":"gear:weapon-wizard-60","atlas":"13","index":1,"premium":true},{"key":"gear:helmet-heavy-45","atlas":"13","index":2,"premium":true},{"key":"gear:helmet-light-45","atlas":"13","index":3,"premium":true},{"key":"gear:helmet-cloth-45","atlas":"13","index":4,"premium":true},{"key":"gear:helmet-heavy-55","atlas":"13","index":5,"premium":true},{"key":"gear:helmet-light-55","atlas":"13","index":6,"premium":true},{"key":"gear:helmet-cloth-55","atlas":"13","index":7,"premium":true},{"key":"gear:armor-heavy-35","atlas":"13","index":8,"premium":false},{"key":"gear:armor-light-35","atlas":"13","index":9,"premium":false},{"key":"gear:armor-cloth-35","atlas":"13","index":10,"premium":false},{"key":"gear:armor-heavy-45","atlas":"13","index":11,"premium":true},{"key":"gear:armor-light-45","atlas":"13","index":12,"premium":true},{"key":"gear:armor-cloth-45","atlas":"13","index":13,"premium":true},{"key":"gear:armor-heavy-55","atlas":"13","index":14,"premium":true},{"key":"gear:armor-light-55","atlas":"13","index":15,"premium":true},{"key":"gear:armor-cloth-55","atlas":"14","index":0,"premium":true},{"key":"gear:gloves-35","atlas":"14","index":1,"premium":false},{"key":"gear:gloves-45","atlas":"14","index":2,"premium":true},{"key":"gear:gloves-55","atlas":"14","index":3,"premium":true},{"key":"gear:boots-35","atlas":"14","index":4,"premium":false},{"key":"gear:boots-45","atlas":"14","index":5,"premium":true},{"key":"gear:boots-55","atlas":"14","index":6,"premium":true},{"key":"gear:ring-earth","atlas":"14","index":7,"premium":false},{"key":"gear:ring-sky","atlas":"14","index":8,"premium":false},{"key":"gear:ring-blood","atlas":"14","index":9,"premium":true},{"key":"gear:ring-vital","atlas":"14","index":10,"premium":true},{"key":"gear:ring-demonslayer","atlas":"14","index":11,"premium":true},{"key":"gear:ring-ward","atlas":"14","index":12,"premium":true},{"key":"gear:necklace-silver","atlas":"14","index":13,"premium":false},{"key":"gear:necklace-agate","atlas":"14","index":14,"premium":false},{"key":"gear:necklace-blood","atlas":"14","index":15,"premium":true},{"key":"gear:necklace-vital","atlas":"15","index":0,"premium":true},{"key":"gear:necklace-demonslayer","atlas":"15","index":1,"premium":true},{"key":"gear:necklace-ward","atlas":"15","index":2,"premium":true},{"key":"gear:necklace-auspice","atlas":"15","index":3,"premium":true},{"key":"gear:necklace-soul","atlas":"15","index":4,"premium":true},{"key":"gear:helmet-heavy-60","atlas":"16","index":0,"premium":true},{"key":"gear:helmet-light-60","atlas":"16","index":1,"premium":true},{"key":"gear:helmet-cloth-60","atlas":"16","index":2,"premium":true}];
 const ART_KEYS=[...LEGACY_ART_KEYS,...NEW_GEAR_ART.filter(a=>!LEGACY_ART_KEYS.includes(a.key)).map(a=>a.key)];
 const ART_ALIASES={'quest:mawles-fur':'material:hide','quest:mawles-stones':'material:gem','quest:mawles-report':'quest:intel-fragment','quest:frontier-supply':'ui:bag','quest:frontier-dispatch':'quest:intel-fragment','quest:frontier-fang':'material:hide','quest:frontier-repair-kit':'material:industrial-wood-1','quest:frontier-report':'quest:intel-fragment','quest:rear-intel-fragment':'quest:intel-fragment','quest:rear-strange-spore':'quest:strange-spore'};
 const ART_INDEX=new Map(LEGACY_ART_KEYS.map((key,index)=>[key,{key,atlas:String(Math.floor(index/16)+1).padStart(2,'0'),index:index%16}]));
@@ -686,12 +689,12 @@ root.RemnantProgression={RARITIES,SLOTS,RATE_KEYS,labels,AFFIX_POOL,CORE_EFFECTS
 (function(root){
 'use strict';
 const R=root.RemnantRules,I=root.RemnantItemArt,MAX_COUNT=1e9,MAX_RELZ=999999999999;
-const ITEMS={heal:{id:'heal',name:'Tiểu hoàn đan',icon:'✚',color:'#c86d68',price:15,sell:7,type:'bonus',healing:{min:12,max:24}},energy:{id:'energy',name:'Tiểu linh lộ',icon:'✧',color:'#75b2dc',price:15,sell:7,type:'bonus',manaRestore:{min:1,max:2}}};
+const ITEMS={heal:{id:'heal',name:'Tiểu hoàn đan',icon:'✚',color:'#c86d68',price:15,sell:7,type:'bonus',healing:{min:12,max:24}},energy:{id:'energy',name:'Tiểu linh lộ',icon:'✧',color:'#75b2dc',price:15,sell:7,type:'bonus',manaRestore:{min:6,max:12}}};
 Object.assign(ITEMS,{
  'iron-heal':{id:'iron-heal',name:'Thiết Hoàn Đan',requiredLevel:10,icon:'✚',color:'#c86d68',price:40,sell:20,type:'bonus',healing:{min:18,max:36}},
- 'iron-energy':{id:'iron-energy',name:'Thiết Linh Lộ',requiredLevel:10,icon:'✧',color:'#75b2dc',price:40,sell:20,type:'bonus',manaRestore:{min:1.5,max:3}},
+ 'iron-energy':{id:'iron-energy',name:'Thiết Linh Lộ',requiredLevel:10,icon:'✧',color:'#75b2dc',price:40,sell:20,type:'bonus',manaRestore:{min:9,max:18}},
  'copper-heal':{id:'copper-heal',name:'Đồng Hoàn Đan',requiredLevel:30,icon:'✚',color:'#c86d68',price:90,sell:45,type:'bonus',healing:{min:27,max:54}},
- 'copper-energy':{id:'copper-energy',name:'Đồng Linh Lộ',requiredLevel:30,icon:'✧',color:'#75b2dc',price:90,sell:45,type:'bonus',manaRestore:{min:2.2,max:4.5}}
+ 'copper-energy':{id:'copper-energy',name:'Đồng Linh Lộ',requiredLevel:30,icon:'✧',color:'#75b2dc',price:90,sell:45,type:'bonus',manaRestore:{min:12,max:24}}
 });
 const COACH_FARE=50,RECALL_ITEM={id:'recall-stone',name:'Đá Hồi Thành',rarity:'Common',price:50,sell:25};
 const COMPANION_TOKEN={id:'companion-sigil',name:'Lệnh Bài Hiệu Triệu'};
@@ -968,7 +971,7 @@ function utility(source,skill,target,ctx){if(root.RemnantNPCSkills?.utility(sour
  if(skill.shieldFlat||skill.shieldHealth||skill.shieldInnerPower)shield(source,target,R.shieldAmount(skill,source),skill.shieldTurns,ctx);
  for(const buff of skill.buffs||[])applyEffect(source,target,buff,ctx);
  if(skill.extraMove){const before=R.effectiveStat(source,'speed');source.turnMoveBonus=(source.turnMoveBonus||0)+skill.extraMove;source.maxMove=R.effectiveStat(source,'speed');source.move+=source.maxMove-before;}
- if(skill.manaGain)restoreEnergy(source,skill.manaGain,ctx);root.RemnantMartial?.utility(source,skill,target,ctx);
+ if(skill.manaGainRatio)restoreEnergy(source,R.effectiveStat(source,'energy')*skill.manaGainRatio,ctx);root.RemnantMartial?.utility(source,skill,target,ctx);
 }
 function areaHealingAmount(skill,target,source=target){if(skill.areaHealing?.healing){const r=R.healingRange(skill.areaHealing,source);return {min:r.min,max:r.max};}return Math.max(0,Math.floor((skill.areaHealing?.base||0)+Math.max(0,target.maxhp-target.hp)*(skill.areaHealing?.missingRatio||0)+1e-9));}
 function areaHealingTargets(source,skill,point,ctx){const eligible=actors(ctx).filter(a=>a.team===source.team&&a.hp>0),targets=R.affected(skill,source,point,eligible);if(skill.areaHealing?.alwaysSelf&&source.hp>0&&!targets.includes(source))targets.push(source);return targets;}
@@ -1055,7 +1058,7 @@ function kindFor(actor){return actor.rank==='miniboss'?(actor.archetype||'alpha'
 function kit(actor){
  const kind=kindFor(actor),[atlas,row]=ART_GROUPS[kind]||ART_GROUPS.guard;
  const {rows,aspect}=ART_SHEETS[atlas];
- return reviseKit(actor,buildKit(actor)).map((skill,index)=>({...skill,art:{atlas,index:row*4+index,rows,aspect}}));
+ return reviseKit(actor,buildKit(actor)).map((skill,index)=>({...skill,cost:(skill.cost||0)*5,art:{atlas,index:row*4+index,rows,aspect}}));
 }
 function buildKit(actor){
  const lv=actor.level||1,n=lv-1,kind=kindFor(actor),type=actor.damageType||'physical',attr=type==='magic'?'innerPower':'strength',scale=actor.damageScale||1;
@@ -1129,7 +1132,6 @@ function utility(source,skill,target,ctx){if(!skill.npcAllies&&!skill.npcAllyTar
  const recipients=skill.npcAllies?all.filter(a=>a.hp>0&&a.team===source.team&&(!skill.radius||Math.hypot(a.x-source.x,a.y-source.y)<=skill.radius)&&(!skill.allySpecies||skill.allySpecies.includes(a.foeType))):[target||source];
  for(const ally of recipients){if(skill.npcHeal)C.heal(ally,Math.max(skill.npcHeal.minimum,(ally.maxhp-ally.hp)*skill.npcHeal.missingRatio),ctx,{source,kind:'npcHeal'});for(const b of skill.buffs||[])C.applyEffect(source,ally,b,ctx);}return true;
 }
-function supportTarget(source,skill,all){if(!skill.npcAllyTarget)return source;return all.filter(a=>a.hp>0&&a.team===source.team&&Math.hypot(a.x-source.x,a.y-source.y)<=skill.range&&!a.statuses.disease).sort((a,b)=>a.hp/a.maxhp-b.hp/b.maxhp)[0]||source;}
 function body(skill,stats){if(!stats.foeType&&!skill.id.startsWith('npc-'))return '';const out=[];if(skill.description)out.push(R.escapeHTML(skill.description));if(skill.pierceProc)out.push(`${skill.pierceProc.chance}% xác suất bỏ qua ${R.round2(skill.pierceProc.power*100)}% Giáp khi đòn đánh trúng.`);if(skill.secondaryMissing)out.push(`Gây thêm sát thương Phép bằng ${skill.secondaryMissing.ratio*100}% Máu đã mất của mục tiêu, tối thiểu ${skill.secondaryMissing.minimum}.`);if(skill.npcHitHeal)out.push(`Khi đánh trúng hồi ${Math.floor(skill.npcHitHeal.flat+(stats.maxhp||stats.health)*skill.npcHitHeal.healthRatio)} Máu.`);if(skill.npcHeal)out.push(`Hồi ${skill.npcHeal.missingRatio*100}% Máu đã mất cho bản thân hoặc đồng minh trong ${skill.range}m, tối thiểu ${skill.npcHeal.minimum} Máu.`);if(skill.npcAllies)out.push(skill.allySpecies?'Áp dụng cho bản thân và Tiểu Hùng Quái còn sống.':`Áp dụng cho bản thân và đồng minh trong ${skill.radius}m.`);if(skill.npcDash)out.push(`Lướt tối đa ${skill.npcDash}m tới vị trí trống trước khi nhận hiệu ứng.`);return out.map(t=>'<p>'+t+'</p>').join('');}
 
 // Companions spend the same rank budget and use the same stats/skills as player classes.
@@ -1144,9 +1146,98 @@ function companionEquipment(build){
 }
 function companion(id){const build=COMPANIONS[id];if(!build)return null;const P=root.RemnantProgression,C=root.RemnantCombat,items=companionEquipment(build),p={classId:build.classId,level:build.level,ranks:build.ranks,equipment:Object.fromEntries(items.map(item=>[item.slot,item.id])),gearCounts:Object.fromEntries(items.map(item=>[item.id,1]))};
  const actor=C.makeActor(P.characterStats(p),{id,name:build.name,classId:build.classId,role:build.role+' · Đồng minh',level:build.level,team:'hero',equipmentItems:items,archetype:'guard',range:1.5,icon:R.CLASSES[build.classId].icon,x:3.5,y:7.5});actor.kit=[R.basicAttack(build.classId),...build.skills.map(id=>P.abilityFor(p,id))];actor.basic=actor.kit[0];return actor;}
-function usable(actor,skill){return skill.activation!=='passive'&&!(skill.id==='attack'&&actor.statuses.disarm)&&actor.hp>0&&!actor.statuses.stun&&!actor.statuses.freeze&&(!actor.statuses.silence||skill.id==='attack')&&(skill.type==='bonus'?actor.bonus&&!actor.statuses.paralysis&&!actor.statuses.electricShock:actor.action)&&actor.mana>=root.RemnantCombat.skillCost(actor,skill)&&!R.cooldownRemaining(actor.cooldowns?.[skill.id],actor.turnCount);}
+function usable(actor,skill){return skill.activation!=='passive'&&!(skill.id==='attack'&&actor.statuses.disarm)&&actor.hp>0&&!incapacitated(actor)&&(!actor.statuses.silence||skill.id==='attack')&&(skill.type==='bonus'?actor.bonus&&!actor.statuses.paralysis&&!actor.statuses.electricShock:actor.action)&&actor.mana>=root.RemnantCombat.skillCost(actor,skill)&&!R.cooldownRemaining(actor.cooldowns?.[skill.id],actor.turnCount);}
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const incapacitated=unit=>unit.statuses.stun||unit.statuses.freeze||unit.statuses.goldBind;
+const canReposition=unit=>!incapacitated(unit)&&R.effectiveStat(unit,'speed')>0;
+const hostile=skill=>skill.kind==='enemy'||R.isArea(skill)&&!!skill.damageType;
+function actionSkills(unit){
+ return unit.kit.filter(skill=>skill.type==='action'&&hostile(skill)&&usable(unit,skill))
+  .map(skill=>root.RemnantMartial.skillFor(unit,skill));
+}
+function attackPlan(unit,observers,ctx,{visible,landingNear}){
+ const C=root.RemnantCombat,skills=actionSkills(unit);
+ const power=Math.max(7,R.effectiveStat(unit,unit.damageType==='magic'?'innerPower':'strength'));
+ const reserve=R.energyRegen(unit);
+ let best=null;
+ for(const skill of skills)for(const target of observers){
+  const gap=distance(unit,target);
+  const self=skill.kind==='self'&&R.isArea(skill);
+  if(gap>(self?skill.radius:skill.range)+1e-6||(!skill.overWalls&&!visible(unit,target)))continue;
+  const landing=skill.teleportToTarget&&canReposition(unit)?landingNear(target,unit,skill.range):null;
+  if(skill.teleportToTarget&&!landing)continue;
+  // Keep the actor identity for combat lookups. A teleported strike still uses the same target.
+  const point=self?unit:target;
+  const targets=R.isArea(skill)?R.affected(skill,landing||unit,point,observers):[target];
+  const cost=C.skillCost(unit,skill),affordability=cost/(Math.max(1,unit.mana)+reserve);
+  let score=0;
+  for(const victim of targets){
+   const chance=R.hitChance(unit,victim,skill.accuracyBonus||0);
+   const {min,max}=C.previewAttack(unit,victim,skill,ctx);
+   const average=(min+max)/2,health=victim.hp+(victim.shield||0);
+   score+=chance*(Math.min(health,average)/power*10);
+   if(max>=health)score+=chance*(min>=health?7:3);
+   for(const effect of [skill.status,...(skill.statuses||[])]){
+    if(!effect||victim.statuses[effect.type])continue;
+    const control=['stun','freeze','root','silence','slow','knockback'].includes(effect.type);
+    const disabled=incapacitated(victim);
+    const relevant=effect.type==='silence'?victim.mana>=reserve
+      :effect.type==='root'||effect.type==='slow'?distance(unit,victim)>1.6
+      :true;
+    const healthBlocked=effect.type==='disease'&&victim.hp/victim.maxhp>.8;
+    if(!healthBlocked&&relevant&&(!control||!disabled))score+=(effect.chance??100)/100*(effect.requiresHit===false?1:chance)*(control?5:3);
+   }
+   if((skill.drain||skill.npcHitHeal)&&unit.hp<unit.maxhp*.72&&!unit.statuses.disease)score+=chance*2.5;
+  }
+  // A gap closer has value even at ordinary damage. Save it when already in melee.
+  if(landing)score+=gap>(unit.basic?.range??unit.range)+.05?5.5:-3;
+  if(skill.id!=='attack'){
+   score-=.6+affordability*4+Math.max(0,cost-reserve)*.045;
+   if(unit.lastTacticalSkill===skill.id)score-=1.25;
+  }
+  if(targets.length&&(!best||score>best.score))best={skill,target,point,targets,landing,score};
+ }
+ return best;
+}
+function supportPlan(unit,all,enemies,attack,visible,dashFrom){
+ const C=root.RemnantCombat,near=Math.min(...enemies.map(target=>distance(unit,target)));
+ const threatened=enemies.some(target=>distance(unit,target)<=(target.basic?.range||target.range||1.5)+1.2&&visible(unit,target));
+ const ownHealth=unit.hp/unit.maxhp,candidateCost=attack?C.skillCost(unit,attack.skill):0;
+ let best=null;
+ for(const skill of unit.kit){
+  if(skill.type!=='bonus'||hostile(skill)||!usable(unit,skill))continue;
+  const potential=skill.npcAllyTarget||skill.kind==='buff'
+   ? all.filter(ally=>ally.hp>0&&ally.team===unit.team&&distance(unit,ally)<=skill.range&&(ally===unit||visible(unit,ally)))
+   : [unit];
+  for(const target of potential){
+   const cost=C.skillCost(unit,skill);
+   let value=0,point=null;
+   if((skill.npcHeal||skill.healing)&&!target.statuses.disease&&target.hp/target.maxhp<.72)value+=5+4*(1-target.hp/target.maxhp);
+   if(skill.shieldFlat&&!target.shield&&(threatened||ownHealth<.55))value+=ownHealth<.55?5.5:3.5;
+   const recipients=skill.npcAllies?all.filter(ally=>ally.team===unit.team&&ally.hp>0
+    &&(!skill.radius||distance(unit,ally)<=skill.radius)&&(!skill.allySpecies||skill.allySpecies.includes(ally.foeType))):[target];
+   for(const buff of skill.buffs||[]){
+    const fresh=recipients.filter(ally=>!ally.buffs[buff.type]);
+    if(!fresh.length)continue;
+    const offensive=['precision','nextStrike','preyStrike','npcFury','npcPredator'].includes(buff.type);
+    if(offensive&&attack&&attack.targets.some(victim=>victim.hp+(victim.shield||0)>C.previewAttack(unit,victim,unit.basic||skill).min))value+=3.7;
+    if(!offensive&&(threatened||near<3))value+=ownHealth<.6?4:2.8;
+    if(fresh.length>1&&(threatened||attack))value+=2*(fresh.length-1);
+   }
+   if(skill.npcDash&&canReposition(unit)&&near<2.2){
+    point=dashFrom(skill.npcDash);
+    if(!point)continue;
+    value+=4;
+   }else if(skill.npcDash)continue;
+   if(unit.mana-cost<candidateCost)value-=5.5;
+   value-=2.5*cost/Math.max(1,unit.mana)+Math.max(0,cost-R.energyRegen(unit))*.05;
+   if(value>1.25&&(!best||value>best.value))best={skill,target,point,value};
+  }
+ }
+ return best;
+}
 function spend(actor,skill){actor.mana=R.round2(actor.mana-root.RemnantCombat.skillCost(actor,skill));actor[skill.type==='bonus'?'bonus':'action']=false;if(skill.cd)actor.cooldowns[skill.id]=R.createCooldown(actor.turnCount,skill.cd);}
-root.RemnantNPCSkills= {kit,prepareAttack,onHit,afterDeath,stat,multiplier,utility,supportTarget,body,ART_GROUPS,ART_SHEETS,COMPANIONS,companion,usable,spend};
+root.RemnantNPCSkills= {kit,prepareAttack,onHit,afterDeath,stat,multiplier,utility,body,ART_GROUPS,ART_SHEETS,COMPANIONS,companion,usable,spend,actionSkills,attackPlan,supportPlan,canReposition};
 })(globalThis);
 
 ;
@@ -1156,116 +1247,116 @@ root.RemnantNPCSkills= {kit,prepareAttack,onHit,afterDeath,stat,multiplier,utili
 const R=root.RemnantRules,C=root.RemnantCombat,esc=R.escapeHTML;
 const MAX_SKILL_RANK=7,MAX_BASIC_RANK=5;
 const CATALOG={
- anastasia:{id:'anastasia',name:'Anastasia Le Fay',role:'THUẬT NỮ TÂM LINH',icon:'◈',color:'#99baff',portrait:'assets/companion-anastasia.webp',base:{strength:1,innerPower:13,armor:7,magicResist:10,health:62,energy:7,internalEnergy:1,accuracy:16,evasion:14,agility:11,speed:6,critChance:5,critDamage:125,damageReduction:0,omniVamp:0},growth:{strength:0,innerPower:2,armor:1,magicResist:1.25,health:6.5,energy:.45,internalEnergy:.1,accuracy:.7,evasion:.7,agility:.35}},
- cynthia:{id:'cynthia',name:'Cynthia Aphelion',role:'HẠT SƯ KIÊU NỮ',icon:'♧',color:'#c6adff',portrait:'assets/companion-cynthia.webp',base:{strength:12,innerPower:4,armor:9,magicResist:9,health:70,energy:7,internalEnergy:1.2,accuracy:16,evasion:8,agility:11,speed:6,critChance:5,critDamage:125,damageReduction:0,omniVamp:0},growth:{strength:2.05,innerPower:.5,armor:1.35,magicResist:1.35,health:7.5,energy:.35,internalEnergy:.18,accuracy:.7,evasion:.35,agility:.4}},
- fleurdelys:{id:'fleurdelys',name:'Fleurdelys',role:'VŨ PHONG THẦN TỶ',icon:'≈',color:'#8bdde8',portrait:'assets/companion-fleurdelys.webp',base:{strength:4,innerPower:10,armor:9,magicResist:11,health:69,energy:7,internalEnergy:1.25,accuracy:15,evasion:9,agility:11,speed:6.5,critChance:5,critDamage:125,damageReduction:0,omniVamp:0},growth:{strength:.85,innerPower:1.8,armor:1.1,magicResist:1.45,health:7,energy:.45,internalEnergy:.22,accuracy:.8,evasion:.6,agility:.4}},
- bruno:{id:'bruno',name:'Bruno',role:'ĐẠO CHÍCH KIÊU NGẠO',icon:'⚔',color:'#d7b579',portrait:'assets/companion-bruno.webp',base:{strength:14,innerPower:1,armor:7,magicResist:7,health:60,energy:6,internalEnergy:1.25,accuracy:19,evasion:16,agility:14,speed:6.5,critChance:5,critDamage:125,damageReduction:0,omniVamp:0},growth:{strength:2.1,innerPower:0,armor:1,magicResist:1,health:6.5,energy:.4,internalEnergy:.18,accuracy:.85,evasion:.8,agility:.5}},
- carlia:{id:'carlia',name:'Carlia Toccata',role:'TIẾNG ĐÀN MỘNG MƠ',icon:'♫',color:'#e5ca7c',portrait:'assets/companion-carlia.webp',base:{strength:1,innerPower:11,armor:6,magicResist:14,health:60,energy:8,internalEnergy:1.2,accuracy:16,evasion:10,speed:6.5,agility:10,critChance:5,critDamage:125,damageReduction:0,omniVamp:0},growth:{strength:0,innerPower:1.7,armor:.8,magicResist:1.85,health:6.5,energy:.5,internalEnergy:.22,accuracy:.78,evasion:.48,agility:.35}},
- samaira:{"id":"samaira","name":"Samaira Raven","role":"BÔNG HỒNG TỬ THẦN","color":"#7be0e1","portrait":"assets/companion-samairaportrait.png","base":{"strength":14,"innerPower":1,"armor":10,"magicResist":11,"health":66,"energy":6,"internalEnergy":1.35,"accuracy":20,"evasion":12,"speed":6.5,"agility":11,"critChance":5,"critDamage":125,"damageReduction":0,"omniVamp":0},"growth":{"strength":2.1,"innerPower":0,"armor":1.3,"magicResist":1.4,"health":7,"energy":0.4,"internalEnergy":0.19,"accuracy":0.9,"evasion":0.5,"agility":0.4}},
- sativa:{"id":"sativa","name":"Sativa Somniferum","role":"DƯỢC SƯ KỲ BÍ","icon":"✧","color":"#7cddaf","portrait":"assets/companion-sativaportrait.png","base":{"strength":1,"innerPower":15,"armor":7,"magicResist":13,"health":65,"energy":7,"internalEnergy":1.35,"accuracy":16,"evasion":10,"speed":6,"agility":10,"critChance":5,"critDamage":125,"damageReduction":0,"omniVamp":0,"magicPenetration":0},"growth":{"strength":0,"innerPower":2.3,"armor":0.9,"magicResist":1.75,"health":7,"energy":0.45,"internalEnergy":0.27,"accuracy":0.78,"evasion":0.48,"agility":0.35}},
- zagreus:{"id":"zagreus","name":"Zagreus Aphelion","role":"CƠN THỊNH NỘ TALOS","icon":"ϟ","color":"#bd9ff7","portrait":"assets/companion-zagreusportrait.png","base":{"strength":9,"innerPower":6,"armor":14,"magicResist":9,"health":78,"energy":6,"internalEnergy":1.3,"accuracy":16,"evasion":11,"speed":6,"agility":8,"critChance":5,"critDamage":125,"damageReduction":0,"omniVamp":0},"growth":{"strength":1.5,"innerPower":0.55,"armor":2.1,"magicResist":1.4,"health":8.5,"energy":0.4,"internalEnergy":0.22,"accuracy":0.8,"evasion":0.65,"agility":0.3}},
- wrathnar:{"id":"wrathnar","name":"Wrathnar","role":"CHIẾN BINH CÔNG LÝ","icon":"⚒","color":"#e4bd74","portrait":"assets/companion-wrathnar.png","base":{"strength":12,"innerPower":1,"armor":14,"magicResist":13,"health":82,"energy":6,"internalEnergy":1.25,"accuracy":9,"evasion":9,"speed":6,"agility":8,"critChance":5,"critDamage":125,"damageReduction":0,"omniVamp":0,"armorPenetration":0},"growth":{"strength":1.75,"innerPower":0,"armor":2.1,"magicResist":2.05,"health":8.7,"energy":0.4,"internalEnergy":0.18,"accuracy":0.6,"evasion":0.6,"agility":0.3}},
- robin:{"id":"robin","name":"Robin Black","role":"BÓNG MA TÓC ĐỎ","icon":"◈","color":"#ed8598","portrait":"assets/companion-robinportrait.webp","base":{"strength":14,"innerPower":1,"armor":8,"magicResist":8,"health":59,"energy":6,"internalEnergy":1.25,"accuracy":19,"evasion":15,"speed":7,"agility":13,"critChance":10,"critDamage":125,"damageReduction":0,"omniVamp":0},"growth":{"strength":2.2,"innerPower":0,"armor":1.1,"magicResist":1.1,"health":6.5,"energy":0.4,"internalEnergy":0.18,"accuracy":0.88,"evasion":0.75,"agility":0.5}}
+ anastasia:{id:'anastasia',name:'Anastasia Le Fay',role:'THUẬT NỮ TÂM LINH',icon:'◈',color:'#99baff',portrait:'assets/companion-anastasia.webp',base:{strength:1,innerPower:13,armor:7,magicResist:10,health:62,energy:40,internalEnergy:4,accuracy:16,evasion:14,agility:11,speed:6,critChance:5,critDamage:125,damageReduction:0,omniVamp:0},growth:{strength:0,innerPower:2,armor:1,magicResist:1.25,health:6.5,energy:2.8,internalEnergy:0.25,accuracy:.7,evasion:.7,agility:.35}},
+ cynthia:{id:'cynthia',name:'Cynthia Aphelion',role:'HẠT SƯ KIÊU NỮ',icon:'♧',color:'#c6adff',portrait:'assets/companion-cynthia.webp',base:{strength:12,innerPower:4,armor:9,magicResist:9,health:70,energy:45,internalEnergy:4,accuracy:16,evasion:8,agility:11,speed:6,critChance:5,critDamage:125,damageReduction:0,omniVamp:0},growth:{strength:2.05,innerPower:.5,armor:1.35,magicResist:1.35,health:7.5,energy:2.7,internalEnergy:0.25,accuracy:.7,evasion:.35,agility:.4}},
+ fleurdelys:{id:'fleurdelys',name:'Fleurdelys',role:'VŨ PHONG THẦN TỶ',icon:'≈',color:'#8bdde8',portrait:'assets/companion-fleurdelys.webp',base:{strength:4,innerPower:10,armor:9,magicResist:11,health:69,energy:40,internalEnergy:4,accuracy:15,evasion:9,agility:11,speed:6.5,critChance:5,critDamage:125,damageReduction:0,omniVamp:0},growth:{strength:.85,innerPower:1.8,armor:1.1,magicResist:1.45,health:7,energy:2.8,internalEnergy:0.25,accuracy:.8,evasion:.6,agility:.4}},
+ bruno:{id:'bruno',name:'Bruno',role:'ĐẠO CHÍCH KIÊU NGẠO',icon:'⚔',color:'#d7b579',portrait:'assets/companion-bruno.webp',base:{strength:14,innerPower:1,armor:7,magicResist:7,health:60,energy:40,internalEnergy:4,accuracy:19,evasion:16,agility:14,speed:6.5,critChance:5,critDamage:125,damageReduction:0,omniVamp:0},growth:{strength:2.1,innerPower:0,armor:1,magicResist:1,health:6.5,energy:2.8,internalEnergy:0.25,accuracy:.85,evasion:.8,agility:.5}},
+ carlia:{id:'carlia',name:'Carlia Toccata',role:'TIẾNG ĐÀN MỘNG MƠ',icon:'♫',color:'#e5ca7c',portrait:'assets/companion-carlia.webp',base:{strength:1,innerPower:11,armor:6,magicResist:14,health:60,energy:42,internalEnergy:4.5,accuracy:16,evasion:10,speed:6.5,agility:10,critChance:5,critDamage:125,damageReduction:0,omniVamp:0},growth:{strength:0,innerPower:1.7,armor:.8,magicResist:1.85,health:6.5,energy:3,internalEnergy:0.25,accuracy:.78,evasion:.48,agility:.35}},
+ samaira:{"id":"samaira","name":"Samaira Raven","role":"BÔNG HỒNG TỬ THẦN","color":"#7be0e1","portrait":"assets/companion-samairaportrait.png","base":{"strength":14,"innerPower":1,"armor":10,"magicResist":11,"health":66,"energy":35,"internalEnergy":4,"accuracy":20,"evasion":12,"speed":6.5,"agility":11,"critChance":5,"critDamage":125,"damageReduction":0,"omniVamp":0},"growth":{"strength":2.1,"innerPower":0,"armor":1.3,"magicResist":1.4,"health":7,"energy":2.7,"internalEnergy":0.25,"accuracy":0.9,"evasion":0.5,"agility":0.4}},
+ sativa:{"id":"sativa","name":"Sativa Somniferum","role":"DƯỢC SƯ KỲ BÍ","icon":"✧","color":"#7cddaf","portrait":"assets/companion-sativaportrait.png","base":{"strength":1,"innerPower":15,"armor":7,"magicResist":13,"health":65,"energy":54,"internalEnergy":4.25,"accuracy":16,"evasion":10,"speed":6,"agility":10,"critChance":5,"critDamage":125,"damageReduction":0,"omniVamp":0,"magicPenetration":0},"growth":{"strength":0,"innerPower":2.3,"armor":0.9,"magicResist":1.75,"health":7,"energy":3.2,"internalEnergy":0.3,"accuracy":0.78,"evasion":0.48,"agility":0.35}},
+ zagreus:{"id":"zagreus","name":"Zagreus Aphelion","role":"CƠN THỊNH NỘ TALOS","icon":"ϟ","color":"#bd9ff7","portrait":"assets/companion-zagreusportrait.png","base":{"strength":9,"innerPower":6,"armor":14,"magicResist":9,"health":78,"energy":40,"internalEnergy":4,"accuracy":16,"evasion":11,"speed":6,"agility":8,"critChance":5,"critDamage":125,"damageReduction":0,"omniVamp":0},"growth":{"strength":1.5,"innerPower":0.55,"armor":2.1,"magicResist":1.4,"health":8.5,"energy":2.8,"internalEnergy":0.25,"accuracy":0.8,"evasion":0.65,"agility":0.3}},
+ wrathnar:{"id":"wrathnar","name":"Wrathnar","role":"CHIẾN BINH CÔNG LÝ","icon":"⚒","color":"#e4bd74","portrait":"assets/companion-wrathnar.png","base":{"strength":12,"innerPower":1,"armor":14,"magicResist":13,"health":82,"energy":45,"internalEnergy":4,"accuracy":9,"evasion":9,"speed":6,"agility":8,"critChance":5,"critDamage":125,"damageReduction":0,"omniVamp":0,"armorPenetration":0},"growth":{"strength":1.75,"innerPower":0,"armor":2.1,"magicResist":2.05,"health":8.7,"energy":2.7,"internalEnergy":0.25,"accuracy":0.6,"evasion":0.6,"agility":0.3}},
+ robin:{"id":"robin","name":"Robin Black","role":"BÓNG MA TÓC ĐỎ","icon":"◈","color":"#ed8598","portrait":"assets/companion-robinportrait.webp","base":{"strength":14,"innerPower":1,"armor":8,"magicResist":8,"health":59,"energy":40,"internalEnergy":4,"accuracy":19,"evasion":15,"speed":7,"agility":13,"critChance":10,"critDamage":125,"damageReduction":0,"omniVamp":0},"growth":{"strength":2.2,"innerPower":0,"armor":1.1,"magicResist":1.1,"health":6.5,"energy":2.8,"internalEnergy":0.25,"accuracy":0.88,"evasion":0.75,"agility":0.5}}
 };
 const art=index=>({atlas:'samaira',index}),physical=(min,max,scale=1)=>({damageType:'physical',physical:{min:{base:min,strength:scale},max:{base:max,strength:scale}}});
 const NODES=[
- {id:'samaira-shot',name:'Hoàn Hồn Phá',level:1,icon:'✧',get:r=>({kind:'enemy',range:4.5,cost:2,cd:2,...physical(4+3*(r-1),7+3*(r-1)),status:{type:'soulShock',turns:2,chance:25+2.5*(r-1),requiresHit:true,power:.4}})},
- {id:'samaira-rose',name:'Bông Hồng Hào Hoa',level:5,icon:'❀',get:r=>({kind:'self',range:0,type:'bonus',cost:3,cd:4,buffs:[{type:'flourish',turns:2,amount:1.5,accuracy:7+2*(r-1)}]})},
- {id:'samaira-summon',name:'Triệu Hồi Quỷ Cẩu',level:10,icon:'♞',get:r=>({kind:'area',range:4,type:'bonus',cost:5,cd:10,summon:{rank:r,turns:4,health:[1.1,1.15,1.2,1.25,1.3,1.3,1.3][r-1],defense:[.75,.775,.8,.825,.85,.85,.85][r-1],evasion:[.5,.525,.55,.575,.6,.6,.6][r-1],min:[1.1,1.15,1.2,1.25,1.35,1.4,1.45][r-1],max:[1.25,1.3,1.4,1.45,1.55,1.6,1.65][r-1],chance:30+2.5*(r-1)}})},
- {id:'samaira-slash',name:'Trảm Hồn',level:15,icon:'☾',get:r=>({kind:'dash',dash:true,range:2,shape:'cone',length:1.8,angle:Math.PI/3,cost:4,cd:3,...physical(12+3*(r-1),17+3*(r-1),1.05),drain:.15+.025*(r-1)})},
- {id:'samaira-burst',name:'Đạn Bộc Phá',level:20,icon:'✦',get:r=>({kind:'enemy',range:4.5,radius:2,cost:4,cd:3,...physical([15,18,21,24,27,30,33][r-1],[21,24,27,29,32,35,38][r-1]),status:{type:'soulFire',turns:2,chance:30+2.5*(r-1),requiresHit:true,healthRatio:.04}})},
+ {id:'samaira-shot',name:'Hoàn Hồn Phá',level:1,icon:'✧',get:r=>({kind:'enemy',range:4.5,cost:12,cd:2,...physical(4+3*(r-1),7+3*(r-1)),status:{type:'soulShock',turns:2,chance:25+2.5*(r-1),requiresHit:true,power:.4}})},
+ {id:'samaira-rose',name:'Bông Hồng Hào Hoa',level:5,icon:'❀',get:r=>({kind:'self',range:0,type:'bonus',cost:16,cd:4,buffs:[{type:'flourish',turns:2,amount:1.5,accuracy:7+2*(r-1)}]})},
+ {id:'samaira-summon',name:'Triệu Hồi Quỷ Cẩu',level:10,icon:'♞',get:r=>({kind:'area',range:4,type:'bonus',cost:28,cd:10,summon:{rank:r,turns:4,health:[1.1,1.15,1.2,1.25,1.3,1.3,1.3][r-1],defense:[.75,.775,.8,.825,.85,.85,.85][r-1],evasion:[.5,.525,.55,.575,.6,.6,.6][r-1],min:[1.1,1.15,1.2,1.25,1.35,1.4,1.45][r-1],max:[1.25,1.3,1.4,1.45,1.55,1.6,1.65][r-1],chance:30+2.5*(r-1)}})},
+ {id:'samaira-slash',name:'Trảm Hồn',level:15,icon:'☾',get:r=>({kind:'dash',dash:true,range:2,shape:'cone',length:1.8,angle:Math.PI/3,cost:28,cd:3,...physical(12+3*(r-1),17+3*(r-1),1.05),drain:.15+.025*(r-1)})},
+ {id:'samaira-burst',name:'Đạn Bộc Phá',level:20,icon:'✦',get:r=>({kind:'enemy',range:4.5,radius:2,cost:36,cd:3,...physical([15,18,21,24,27,30,33][r-1],[21,24,27,29,32,35,38][r-1]),status:{type:'soulFire',turns:2,chance:30+2.5*(r-1),requiresHit:true,healthRatio:.04}})},
  {id:'samaira-agile',name:'Nhanh Nhẹn',level:25,activation:'passive',icon:'➶',get:r=>({bonus:{evasion:3*r},passive:{houndCrit:5+2.5*(r-1)}})}
 ].map((n,i)=>({...n,activation:n.activation||'active',art:art(i+1),prereqs:[]}));
 const SATIVA_NODES=[
- {id:'sativa-poison',name:'Độc Chú',level:1,get:r=>({kind:'enemy',range:4.5,cost:2,cd:2,damageType:'magic',magic:{min:{base:3+2*(r-1),innerPower:1},max:{base:7+2*(r-1),innerPower:1}},status:{type:'poison',turns:2,chance:25+2.5*(r-1)}})},
- {id:'sativa-curse',name:'Nguyền Rủa',level:5,get:r=>({kind:'enemy',range:4.5,type:'bonus',cost:3,cd:4,aura:{type:'sativaCurse',turns:2,chance:100,ratio:.25,retaliationHealth:.05+.005*(r-1),retaliationPower:.3+.025*(r-1)}})},
- {id:'sativa-vines',name:'Dây Leo Căm Hận',level:10,get:r=>({kind:'area',range:4,radius:2.2,cost:4,cd:4,damageType:'magic',magic:{min:{base:8+3*(r-1),innerPower:1},max:{base:14+3*(r-1),innerPower:1}},status:{type:'entangle',turns:1,chance:35+2.5*(r-1),requiresHit:true}})},
- {id:'sativa-bind',name:'Trói Buộc Linh Hồn',level:15,get:r=>({kind:'enemy',range:4.5,cost:4,cd:5,damageType:'magic',magic:{min:{base:13+3*(r-1),innerPower:1},max:{base:19+3*(r-1),innerPower:1}},status:{type:'soulBind',turns:2,chance:35+2.5*(r-1),requiresHit:true,healingRatio:.02,healingMin:2}})},
- {id:'sativa-parasite',name:'Nấm Độc Ophyodiceps',level:20,get:r=>({kind:'enemy',range:4.5,type:'bonus',cost:6,cd:4,aura:{type:'parasite',turns:2,chance:100,power:.25+.025*(r-1)}})},
+ {id:'sativa-poison',name:'Độc Chú',level:1,get:r=>({kind:'enemy',range:4.5,cost:14,cd:2,damageType:'magic',magic:{min:{base:3+2*(r-1),innerPower:1},max:{base:7+2*(r-1),innerPower:1}},status:{type:'poison',turns:2,chance:25+2.5*(r-1)}})},
+ {id:'sativa-curse',name:'Nguyền Rủa',level:5,get:r=>({kind:'enemy',range:4.5,type:'bonus',cost:19,cd:4,aura:{type:'sativaCurse',turns:2,chance:100,ratio:.25,retaliationHealth:.05+.005*(r-1),retaliationPower:.3+.025*(r-1)}})},
+ {id:'sativa-vines',name:'Dây Leo Căm Hận',level:10,get:r=>({kind:'area',range:4,radius:2.2,cost:26,cd:4,damageType:'magic',magic:{min:{base:8+3*(r-1),innerPower:1},max:{base:14+3*(r-1),innerPower:1}},status:{type:'entangle',turns:1,chance:35+2.5*(r-1),requiresHit:true}})},
+ {id:'sativa-bind',name:'Trói Buộc Linh Hồn',level:15,get:r=>({kind:'enemy',range:4.5,cost:32,cd:5,damageType:'magic',magic:{min:{base:13+3*(r-1),innerPower:1},max:{base:19+3*(r-1),innerPower:1}},status:{type:'soulBind',turns:2,chance:35+2.5*(r-1),requiresHit:true,healingRatio:.02,healingMin:2}})},
+ {id:'sativa-parasite',name:'Nấm Độc Ophyodiceps',level:20,get:r=>({kind:'enemy',range:4.5,type:'bonus',cost:44,cd:4,aura:{type:'parasite',turns:2,chance:100,power:.25+.025*(r-1)}})},
  {id:'sativa-dark',name:'Bí Thuật Hắc Ám',level:25,activation:'passive',get:r=>({bonus:{magicPenetration:2*r},passive:{darkArts:r}})}
 ].map((n,i)=>({...n,ownerId:'sativa',icon:'✧',activation:n.activation||'active',art:{atlas:'sativa',index:i+1},prereqs:[]}));
 const zagreusStrike=(min,max,scale)=>({...physical(min,max),secondary:{type:'magic',min:{innerPower:scale},max:{innerPower:scale}}});
 const ZAGREUS_NODES=[
- {id:'zagreus-shock',name:'Sốc Điện',level:1,get:r=>({kind:'enemy',range:1.5,cost:2,cd:2,...zagreusStrike(4+2*(r-1),7+2*(r-1),.65+.05*(r-1)),status:{type:'electricShock',turns:1,chance:30,requiresHit:true,power:.25}})},
- {id:'zagreus-armor',name:'Thiểm Lôi Giáp',level:5,get:r=>({kind:'self',range:0,type:'bonus',cost:3,cd:4,buffs:[{type:'thunderArmor',turns:2,chance:45+5*(r-1),ratio:.25,scale:1.25+.025*(r-1),distance:1.5}]})},
- {id:'zagreus-windblade',name:'Phong Lôi Kiếm',level:10,get:r=>({kind:'enemy',range:1.5,cost:4,cd:5,...zagreusStrike(8+3*(r-1),13+3*(r-1),.75+.025*(r-1)),onHitBuffs:[{type:'stormStride',turns:2,amount:[1,1,1.5,1.5,2,2,2.5][r-1]}]})},
- {id:'zagreus-rain',name:'Hoán Vũ Hồi Xuân',level:15,get:r=>({kind:'area',range:4,radius:2,type:'bonus',cost:4,cd:6,damageType:'magic',magic:{min:{innerPower:1.25+.025*(r-1)},max:{innerPower:1.25+.025*(r-1)}},areaHealing:{base:8+4*(r-1),missingRatio:.06+.01*(r-1)}})},
- {id:'zagreus-storm',name:'Bão Tố Nổi Dậy',level:20,get:r=>({kind:'area',range:2.7,shape:'line',width:1.3,cost:5,cd:4,...zagreusStrike(14+3*(r-1),20+3*(r-1),.75+.025*(r-1)),status:{type:'knockback',distance:1.5,chance:35+2.5*(r-1),requiresHit:true,collision:{stunTurns:1,innerScale:.75+.025*(r-1)}}})},
+ {id:'zagreus-shock',name:'Sốc Điện',level:1,get:r=>({kind:'enemy',range:1.5,cost:11,cd:2,...zagreusStrike(4+2*(r-1),7+2*(r-1),.65+.05*(r-1)),status:{type:'electricShock',turns:1,chance:30,requiresHit:true,power:.25}})},
+ {id:'zagreus-armor',name:'Thiểm Lôi Giáp',level:5,get:r=>({kind:'self',range:0,type:'bonus',cost:16,cd:4,buffs:[{type:'thunderArmor',turns:2,chance:45+5*(r-1),ratio:.25,scale:1.25+.025*(r-1),distance:1.5}]})},
+ {id:'zagreus-windblade',name:'Phong Lôi Kiếm',level:10,get:r=>({kind:'enemy',range:1.5,cost:22,cd:5,...zagreusStrike(8+3*(r-1),13+3*(r-1),.75+.025*(r-1)),onHitBuffs:[{type:'stormStride',turns:2,amount:[1,1,1.5,1.5,2,2,2.5][r-1]}]})},
+ {id:'zagreus-rain',name:'Hoán Vũ Hồi Xuân',level:15,get:r=>({kind:'area',range:4,radius:2,type:'bonus',cost:30,cd:6,damageType:'magic',magic:{min:{innerPower:1.25+.025*(r-1)},max:{innerPower:1.25+.025*(r-1)}},areaHealing:{base:8+4*(r-1),missingRatio:.06+.01*(r-1)}})},
+ {id:'zagreus-storm',name:'Bão Tố Nổi Dậy',level:20,get:r=>({kind:'area',range:2.7,shape:'line',width:1.3,cost:35,cd:4,...zagreusStrike(14+3*(r-1),20+3*(r-1),.75+.025*(r-1)),status:{type:'knockback',distance:1.5,chance:35+2.5*(r-1),requiresHit:true,collision:{stunTurns:1,innerScale:.75+.025*(r-1)}}})},
  {id:'zagreus-bloodline',name:'Huyết Thống Talos',level:25,activation:'passive',get:r=>({bonus:{accuracy:2*r,strength:2*r}})}
 ].map((n,i)=>({...n,ownerId:'zagreus',icon:'ϟ',activation:n.activation||'active',art:{atlas:'zagreus',index:i+1},prereqs:[]}));
 const ROBIN_NODES=[
- {id:'robin-twin',name:'Song Đao Huyết Thuật',level:1,get:r=>({kind:'enemy',range:4,maxTargets:2,projectiles:2,cost:3,cd:2,...physical(5+3*(r-1),10+3*(r-1),1+.025*(r-1))})},
- {id:'robin-step',name:'Bộ Pháp Phi Phàm',level:5,get:r=>({kind:'area',range:2.5,teleport:true,overWalls:true,type:'bonus',cost:3,cd:4,buffs:[{type:'empower',turns:2,critBonus:3*r},{type:'stalk',turns:2,healthRatio:.08+.005*(r-1)}]})},
- {id:'robin-darkblade',name:'Đường Kiếm Bóng Tối',level:10,get:r=>({kind:'enemy',range:1.8,cost:4,cd:4,...physical(9+3*(r-1),15+3*(r-1),1+.025*(r-1)),status:{type:'deepWound',turns:2,chance:30+2.5*(r-1),requiresHit:true,healthRatio:.04,accuracyLoss:10},bonusBelow:{threshold:.3,power:.1+.025*(r-1)},guaranteedStatusBelow:.3})},
- {id:'robin-hide',name:'Ẩn Nấp',level:15,get:r=>({kind:'self',range:0,type:'bonus',cost:5,cd:6,buffs:[{type:'hide',turns:2,evasionPercent:.15+.025*(r-1),firstHitReduction:.2+.025*(r-1),guardAvailable:true}]})},
- {id:'robin-dance',name:'Vũ Điệu Ma Pháp',level:20,get:r=>({kind:'area',range:4,radius:2.2,cost:6,cd:5,...physical(15+4*(r-1),21+4*(r-1),1+.025*(r-1)),status:{type:'slow',turns:2,chance:35+2.5*(r-1),requiresHit:true,power:.5}})},
+ {id:'robin-twin',name:'Song Đao Huyết Thuật',level:1,get:r=>({kind:'enemy',range:4,maxTargets:2,projectiles:2,cost:10,cd:2,...physical(5+3*(r-1),10+3*(r-1),1+.025*(r-1))})},
+ {id:'robin-step',name:'Bộ Pháp Phi Phàm',level:5,get:r=>({kind:'area',range:2.5,teleport:true,overWalls:true,type:'bonus',cost:13,cd:4,buffs:[{type:'empower',turns:2,critBonus:3*r},{type:'stalk',turns:2,healthRatio:.08+.005*(r-1)}]})},
+ {id:'robin-darkblade',name:'Đường Kiếm Bóng Tối',level:10,get:r=>({kind:'enemy',range:1.8,cost:21,cd:4,...physical(9+3*(r-1),15+3*(r-1),1+.025*(r-1)),status:{type:'deepWound',turns:2,chance:30+2.5*(r-1),requiresHit:true,healthRatio:.04,accuracyLoss:10},bonusBelow:{threshold:.3,power:.1+.025*(r-1)},guaranteedStatusBelow:.3})},
+ {id:'robin-hide',name:'Ẩn Nấp',level:15,get:r=>({kind:'self',range:0,type:'bonus',cost:25,cd:6,buffs:[{type:'hide',turns:2,evasionPercent:.15+.025*(r-1),firstHitReduction:.2+.025*(r-1),guardAvailable:true}]})},
+ {id:'robin-dance',name:'Vũ Điệu Ma Pháp',level:20,get:r=>({kind:'area',range:4,radius:2.2,cost:32,cd:5,...physical(15+4*(r-1),21+4*(r-1),1+.025*(r-1)),status:{type:'slow',turns:2,chance:35+2.5*(r-1),requiresHit:true,power:.5}})},
  {id:'robin-deathblade',name:'Lưỡi Đao Tử Thần',level:25,activation:'passive',get:r=>({bonus:{critDamage:3*r},passive:{deathblade:.15+.025*(r-1)}})}
 ].map((n,i)=>({...n,ownerId:'robin',icon:'✧',activation:n.activation||'active',art:{atlas:'robin',index:i+1},prereqs:[]}));
 const WRATHNAR_NODES=[
- {id:'wrathnar-dance',name:'Vũ Điệu Chiến Binh',level:1,get:r=>({kind:'self',range:0,radius:2.4,cost:3,cd:2,...physical(3+3*(r-1),8+3*(r-1)),status:{type:'armorBreak',turns:2,chance:25+2.5*(r-1),requiresHit:true,power:.25}})},
- {id:'wrathnar-guard',name:'Hộ Pháp Kim Cang',level:5,get:r=>({kind:'self',range:0,type:'bonus',cost:3,cd:4,buffs:[{type:'controlImmunity',turns:2}],shieldFlat:12+4*(r-1),shieldHealth:.07+.005*(r-1),shieldTurns:2})},
- {id:'wrathnar-blessing',name:'Thần Linh Ban Phước',level:10,get:r=>({kind:'buff',canSelf:true,range:3,type:'bonus',cost:4,cd:5,buffs:[{type:'warriorBlessing',turns:2,accuracy:3*r,missingRatio:.04+.01*(r-1),minimum:6+3*(r-1)}]})},
- {id:'wrathnar-suppress',name:'Áp Chế',level:15,get:r=>({kind:'area',range:2,shape:'cone',length:2,angle:65*Math.PI/180,cost:5,cd:4,...physical(11+4*(r-1),16+4*(r-1)),status:{type:'pull',meleeRange:1.5,chance:35+2.5*(r-1),requiresHit:true}})},
- {id:'wrathnar-fate',name:'Nhát Rìu Định Mệnh',level:20,get:r=>({kind:'enemy',range:2,teleportToTarget:true,leap:true,cost:6,cd:6,...physical(16+4*(r-1),22+4*(r-1)),trueDamageBelow:.35,resetCooldownOnKill:true})},
+ {id:'wrathnar-dance',name:'Vũ Điệu Chiến Binh',level:1,get:r=>({kind:'self',range:0,radius:2.4,cost:12,cd:2,...physical(3+3*(r-1),8+3*(r-1)),status:{type:'armorBreak',turns:2,chance:25+2.5*(r-1),requiresHit:true,power:.25}})},
+ {id:'wrathnar-guard',name:'Hộ Pháp Kim Cang',level:5,get:r=>({kind:'self',range:0,type:'bonus',cost:16,cd:4,buffs:[{type:'controlImmunity',turns:2}],shieldFlat:12+4*(r-1),shieldHealth:.07+.005*(r-1),shieldTurns:2})},
+ {id:'wrathnar-blessing',name:'Thần Linh Ban Phước',level:10,get:r=>({kind:'buff',canSelf:true,range:3,type:'bonus',cost:25,cd:5,buffs:[{type:'warriorBlessing',turns:2,accuracy:3*r,missingRatio:.04+.01*(r-1),minimum:6+3*(r-1)}]})},
+ {id:'wrathnar-suppress',name:'Áp Chế',level:15,get:r=>({kind:'area',range:2,shape:'cone',length:2,angle:65*Math.PI/180,cost:25,cd:4,...physical(11+4*(r-1),16+4*(r-1)),status:{type:'pull',meleeRange:1.5,chance:35+2.5*(r-1),requiresHit:true}})},
+ {id:'wrathnar-fate',name:'Nhát Rìu Định Mệnh',level:20,get:r=>({kind:'enemy',range:2,teleportToTarget:true,leap:true,cost:38,cd:6,...physical(16+4*(r-1),22+4*(r-1)),trueDamageBelow:.35,resetCooldownOnKill:true})},
  {id:'wrathnar-mastery',name:'Đại Bản Cường Hóa',level:25,activation:'passive',get:r=>({bonus:{armorPenetration:3*r},passive:{woundedRecovery:.02*r}})}
 ].map((n,i)=>({...n,ownerId:'wrathnar',icon:'⚒',activation:n.activation||'active',art:{atlas:'wrathnar',index:i+1},prereqs:[]}));
 const CARLIA_NODES=[
- {id:'carlia-dissonance',name:'Nghịch Âm',level:1,get:r=>({kind:'area',range:4.5,radius:1.5,cost:3,cd:3,damageType:'magic',magic:{min:{base:4+2*(r-1),innerPower:1},max:{base:7+2*(r-1),innerPower:1}},areaShield:{flat:4+2*(r-1),innerPower:.2,turns:2,requiresHit:true}})},
- {id:'carlia-courage',name:'Hòa Âm Dũng Khí',level:5,get:r=>({kind:'buff',canSelf:true,range:4,type:'bonus',cost:3,cd:4,buffs:[{type:'courage',turns:2,power:.1+.025*(r-1)}]})},
- {id:'carlia-serenity',name:'Khúc Nhạc An Lành',level:10,get:r=>({kind:'buff',canSelf:true,range:4,cost:2,cd:2,missingHeal:{flat:4*r,ratio:.04+.005*(r-1),threshold:.35,bonus:.5}})},
- {id:'carlia-shelter',name:'Điệp Khúc Chở Che',level:15,get:r=>({kind:'buff',canSelf:true,range:4,type:'bonus',cost:4,cd:5,shieldFlat:8+3*(r-1),shieldInnerPower:.35+.05*(r-1),shieldTurns:2,cleanse:1,cleanseAllTypes:true})},
- {id:'carlia-concerto',name:'Đại Hòa Tấu Mộng Mơ',level:20,get:r=>({kind:'area',range:4,radius:2,cost:6,cd:6,damageType:'magic',magic:{min:{base:8+2*(r-1),innerPower:1},max:{base:12+2*(r-1),innerPower:1}},areaHealing:{healing:{min:{base:6+2*(r-1),innerPower:.3+.025*(r-1)},max:{base:10+2*(r-1),innerPower:.3+.025*(r-1)}}}})},
+ {id:'carlia-dissonance',name:'Nghịch Âm',level:1,get:r=>({kind:'area',range:4.5,radius:1.5,cost:14,cd:3,damageType:'magic',magic:{min:{base:4+2*(r-1),innerPower:1},max:{base:7+2*(r-1),innerPower:1}},areaShield:{flat:4+2*(r-1),innerPower:.2,turns:2,requiresHit:true}})},
+ {id:'carlia-courage',name:'Hòa Âm Dũng Khí',level:5,get:r=>({kind:'buff',canSelf:true,range:4,type:'bonus',cost:25,cd:4,buffs:[{type:'courage',turns:2,power:.1+.025*(r-1)}]})},
+ {id:'carlia-serenity',name:'Khúc Nhạc An Lành',level:10,get:r=>({kind:'buff',canSelf:true,range:4,cost:20,cd:2,missingHeal:{flat:4*r,ratio:.04+.005*(r-1),threshold:.35,bonus:.5}})},
+ {id:'carlia-shelter',name:'Điệp Khúc Chở Che',level:15,get:r=>({kind:'buff',canSelf:true,range:4,type:'bonus',cost:32,cd:5,shieldFlat:8+3*(r-1),shieldInnerPower:.35+.05*(r-1),shieldTurns:2,cleanse:1,cleanseAllTypes:true})},
+ {id:'carlia-concerto',name:'Đại Hòa Tấu Mộng Mơ',level:20,get:r=>({kind:'area',range:4,radius:2,cost:41,cd:6,damageType:'magic',magic:{min:{base:8+2*(r-1),innerPower:1},max:{base:12+2*(r-1),innerPower:1}},areaHealing:{healing:{min:{base:6+2*(r-1),innerPower:.3+.025*(r-1)},max:{base:10+2*(r-1),innerPower:.3+.025*(r-1)}}}})},
  {id:'carlia-echo',name:'Dư Âm Dịu Dàng',level:25,activation:'passive',get:r=>({passive:{supportOutput:.03*r}})}
 ].map((n,i)=>({...n,ownerId:'carlia',icon:'♫',activation:n.activation||'active',art:{atlas:'carlia',index:i+1,rows:2},prereqs:[]}));
 const BRUNO_NODES=[
- {id:'bruno-flank',name:'Chém Xuyên Sườn',level:1,get:r=>({kind:'enemy',range:1.5,cost:2,cd:2,...physical(4+3*(r-1),8+3*(r-1)),flank:2.5})},
- {id:'bruno-challenge',name:'Canh Bạc Kiêu Ngạo',level:5,get:r=>({kind:'enemy',range:2.5,type:'bonus',cost:2,cd:4,challenge:{turns:2,evasion:4+2*(r-1),critBonus:10+5*(r-1)}})},
- {id:'bruno-disarm',name:'Cướp Nhịp',level:10,get:r=>({kind:'enemy',range:1.5,cost:3,cd:3,...physical(7+3*(r-1),11+3*(r-1)),status:{type:'disarm',turns:1,chance:30+2.5*(r-1),requiresHit:true}})},
- {id:'bruno-hook',name:'Dây Móc Đạo Chích',level:15,get:r=>({kind:'area',range:2.5,type:'bonus',cost:3,cd:4,...physical(3+2*(r-1),6+2*(r-1)),grapple:true})},
- {id:'bruno-heist',name:'Cú Cướp Ngoạn Mục',level:20,get:r=>({kind:'enemy',range:1.5,cost:5,cd:5,...physical(16+4*(r-1),22+4*(r-1)),hookCombo:{damage:6+3*(r-1),restoreMove:1}})},
+ {id:'bruno-flank',name:'Chém Xuyên Sườn',level:1,get:r=>({kind:'enemy',range:1.5,cost:10,cd:2,...physical(4+3*(r-1),8+3*(r-1)),flank:2.5})},
+ {id:'bruno-challenge',name:'Canh Bạc Kiêu Ngạo',level:5,get:r=>({kind:'enemy',range:2.5,type:'bonus',cost:15,cd:4,challenge:{turns:2,evasion:4+2*(r-1),critBonus:10+5*(r-1)}})},
+ {id:'bruno-disarm',name:'Cướp Nhịp',level:10,get:r=>({kind:'enemy',range:1.5,cost:25,cd:3,...physical(7+3*(r-1),11+3*(r-1)),status:{type:'disarm',turns:1,chance:30+2.5*(r-1),requiresHit:true}})},
+ {id:'bruno-hook',name:'Dây Móc Đạo Chích',level:15,get:r=>({kind:'area',range:2.5,type:'bonus',cost:32,cd:4,...physical(3+2*(r-1),6+2*(r-1)),grapple:true})},
+ {id:'bruno-heist',name:'Cú Cướp Ngoạn Mục',level:20,get:r=>({kind:'enemy',range:1.5,cost:38,cd:5,...physical(16+4*(r-1),22+4*(r-1)),hookCombo:{damage:6+3*(r-1),restoreMove:1}})},
  {id:'bruno-opportunity',name:'Kẻ Cắp Cơ Hội',level:25,activation:'passive',get:r=>({bonus:{evasion:2*r},passive:{hookOpportunity:true}})}
 ].map((n,i)=>({...n,ownerId:'bruno',icon:'⚔',activation:n.activation||'active',art:{atlas:'bruno',index:i+1,rows:2},prereqs:[]}));
 const fleurStrike=(min,max,r)=>({damageType:'magic',magic:{min:{base:min,innerPower:1},max:{base:max,innerPower:1}},secondary:{type:'physical',min:{strength:.65+.025*(r-1)},max:{strength:.65+.025*(r-1)}}});
 const FLEURDELYS_NODES=[
- {id:'fleurdelys-tide',name:'Triều Kiếm',level:1,get:r=>({kind:'enemy',range:1.5,cost:2,cd:2,element:'water',...fleurStrike(4+2*(r-1),8+2*(r-1),r),waterMarkBonus:{base:4+3*(r-1),innerPower:.4+.025*(r-1)}})},
- {id:'fleurdelys-step',name:'Vũ Phong Hồi Bộ',level:5,get:r=>({kind:'dash',dash:true,range:2.5,type:'bonus',cost:3,cd:6,tidalStep:{amount:3*r,critBonus:3*r}})},
- {id:'fleurdelys-wind',name:'Phong Liêm Trảm',level:10,get:r=>({kind:'enemy',range:1.5,cost:3,cd:3,element:'wind',...fleurStrike(6+3*(r-1),10+3*(r-1),r),waterMarkBonus:{base:6+4*(r-1),innerPower:.45+.025*(r-1)},waterMarkStun:30+2.5*(r-1)})},
- {id:'fleurdelys-reflux',name:'Lưỡi Kiếm Hồi Lưu',level:15,get:r=>({kind:'area',range:2.5,shape:'line',width:.9,cost:5,cd:5,...fleurStrike(12+4*(r-1),18+4*(r-1),r),returningBlade:true,waterMarkHits:true,waterMarkBonus:{base:6+4*(r-1),innerPower:.45+.025*(r-1)}})},
- {id:'fleurdelys-rebirth',name:'Thủy Phong Tái Sinh',level:20,get:r=>({kind:'buff',canSelf:true,range:4,cost:6,cd:8,revive:.2+.025*(r-1),lifeFlow:4+(r-1),buffTurns:3})},
+ {id:'fleurdelys-tide',name:'Triều Kiếm',level:1,get:r=>({kind:'enemy',range:1.5,cost:12,cd:2,element:'water',...fleurStrike(4+2*(r-1),8+2*(r-1),r),waterMarkBonus:{base:4+3*(r-1),innerPower:.4+.025*(r-1)}})},
+ {id:'fleurdelys-step',name:'Vũ Phong Hồi Bộ',level:5,get:r=>({kind:'dash',dash:true,range:2.5,type:'bonus',cost:15,cd:6,tidalStep:{amount:3*r,critBonus:3*r}})},
+ {id:'fleurdelys-wind',name:'Phong Liêm Trảm',level:10,get:r=>({kind:'enemy',range:1.5,cost:24,cd:3,element:'wind',...fleurStrike(6+3*(r-1),10+3*(r-1),r),waterMarkBonus:{base:6+4*(r-1),innerPower:.45+.025*(r-1)},waterMarkStun:30+2.5*(r-1)})},
+ {id:'fleurdelys-reflux',name:'Lưỡi Kiếm Hồi Lưu',level:15,get:r=>({kind:'area',range:2.5,shape:'line',width:.9,cost:30,cd:5,...fleurStrike(12+4*(r-1),18+4*(r-1),r),returningBlade:true,waterMarkHits:true,waterMarkBonus:{base:6+4*(r-1),innerPower:.45+.025*(r-1)}})},
+ {id:'fleurdelys-rebirth',name:'Thủy Phong Tái Sinh',level:20,get:r=>({kind:'buff',canSelf:true,range:4,cost:40,cd:8,revive:.2+.025*(r-1),lifeFlow:4+(r-1),buffTurns:3})},
  {id:'fleurdelys-harmony',name:'Thủy Phong Giao Hòa',level:25,activation:'passive',get:r=>({passive:{waterHarmony:{evasion:r,magicResist:r+1}}})}
 ].map((n,i)=>({...n,ownerId:'fleurdelys',icon:'≈',activation:n.activation||'active',art:{atlas:'fleurdelys',index:i+1,rows:2},prereqs:[]}));
 const cynthiaStrike=(min,max,r,strength=1)=>({...physical(min,max,strength),secondary:{type:'magic',min:{innerPower:.65+.025*(r-1)},max:{innerPower:.65+.025*(r-1)}}});
 const CYNTHIA_NODES=[
- {id:'cynthia-echo',name:'Lưu Ảnh Trảm',level:1,get:r=>({kind:'enemy',range:1.5,cost:2,cd:2,...cynthiaStrike(4+3*(r-1),8+3*(r-1),r),psychicCreate:true,psychicOrigin:true})},
- {id:'cynthia-force',name:'Tâm Lực Đảo Chiều',level:5,get:r=>({kind:'enemy',range:3,type:'bonus',cost:2,cd:3,damageType:'magic',magic:{min:{base:4+2*(r-1),innerPower:.65+.025*(r-1)},max:{base:7+2*(r-1),innerPower:.65+.025*(r-1)}},psychicOrigin:true,psychicForce:true})},
- {id:'cynthia-wire',name:'Tơ Săn Tâm Linh',level:10,get:r=>({kind:'self',range:3,type:'bonus',cost:3,cd:3,...cynthiaStrike(6+3*(r-1),10+3*(r-1),r,.5),psychicWire:true,wireTurns:3,trapStatus:{type:'root',turns:1,chance:30+2.5*(r-1),requiresHit:true}})},
- {id:'cynthia-swap',name:'Hoán Vị Tâm Kiếm',level:15,get:r=>({kind:'self',range:2.5,type:'bonus',cost:3,cd:4,psychicSwap:true,shieldFlat:4*r,shieldTurns:1})},
+ {id:'cynthia-echo',name:'Lưu Ảnh Trảm',level:1,get:r=>({kind:'enemy',range:1.5,cost:11,cd:2,...cynthiaStrike(4+3*(r-1),8+3*(r-1),r),psychicCreate:true,psychicOrigin:true})},
+ {id:'cynthia-force',name:'Tâm Lực Đảo Chiều',level:5,get:r=>({kind:'enemy',range:3,type:'bonus',cost:15,cd:3,damageType:'magic',magic:{min:{base:4+2*(r-1),innerPower:.65+.025*(r-1)},max:{base:7+2*(r-1),innerPower:.65+.025*(r-1)}},psychicOrigin:true,psychicForce:true})},
+ {id:'cynthia-wire',name:'Tơ Săn Tâm Linh',level:10,get:r=>({kind:'self',range:3,type:'bonus',cost:21,cd:3,...cynthiaStrike(6+3*(r-1),10+3*(r-1),r,.5),psychicWire:true,wireTurns:3,trapStatus:{type:'root',turns:1,chance:30+2.5*(r-1),requiresHit:true}})},
+ {id:'cynthia-swap',name:'Hoán Vị Tâm Kiếm',level:15,get:r=>({kind:'self',range:2.5,type:'bonus',cost:29,cd:4,psychicSwap:true,shieldFlat:4*r,shieldTurns:1})},
  {id:'cynthia-guard',name:'Linh Kiếm Hộ Chủ',level:20,activation:'passive',get:r=>({passive:{psychicGuard:.2+.05*(r-1)}})},
- {id:'cynthia-pincer',name:'Song Kiếm Khóa Mệnh',level:25,get:r=>({kind:'enemy',range:1.5,cost:5,cd:5,...cynthiaStrike(14+4*(r-1),20+4*(r-1),r),psychicPincer:true})}
+ {id:'cynthia-pincer',name:'Song Kiếm Khóa Mệnh',level:25,get:r=>({kind:'enemy',range:1.5,cost:39,cd:5,...cynthiaStrike(14+4*(r-1),20+4*(r-1),r),psychicPincer:true})}
 ].map((n,i)=>({...n,ownerId:'cynthia',icon:'♧',activation:n.activation||'active',art:{atlas:'cynthia',index:i+1,rows:2},prereqs:[]}));
 const mindStrike=(min,max)=>({damageType:'magic',magic:{min:{base:min,innerPower:1},max:{base:max,innerPower:1}}});
 const ANASTASIA_NODES=[
- {id:'anastasia-lock',name:'Khoá Tâm Trí',level:1,get:r=>({kind:'enemy',range:4.5,cost:2,cd:2,...mindStrike(4+2*(r-1),7+2*(r-1)),status:{type:'mindLock',turns:1,chance:35+2.5*(r-1),requiresHit:true,power:.15}})},
- {id:'anastasia-charm',name:'Quyến Rũ',level:5,get:r=>({kind:'enemy',range:4,cost:3,cd:3,...mindStrike(6+2*(r-1),10+2*(r-1)),mindCharm:{chance:30+2.5*(r-1),perThreat:10,madnessBonus:.1+.025*(r-1)}})},
- {id:'anastasia-veil',name:'Màn Che Tiềm Thức',level:10,get:r=>({kind:'self',range:0,type:'bonus',cost:2,cd:4,buffs:[{type:'mindVeil',turns:2,amount:3+r,refund:.4+.1*r,refundAvailable:true}]})},
- {id:'anastasia-prison',name:'Giới Hạn Tâm Linh',level:15,get:r=>({kind:'area',range:6,radius:5,cost:5,cd:7,mindField:{turns:2,radius:5,shieldFlat:4+4*r,shieldInner:.4,shieldTurns:2}})},
- {id:'anastasia-push',name:'Lực Đẩy Ma Quái',level:20,get:r=>({kind:'area',shape:'cone',range:2.7,length:2.7,angle:Math.PI/3,cost:4,cd:4,...mindStrike(10+3*(r-1),15+3*(r-1)),status:{type:'knockback',turns:1,distance:1,chance:35+2.5*(r-1),requiresHit:true}})},
+ {id:'anastasia-lock',name:'Khoá Tâm Trí',level:1,get:r=>({kind:'enemy',range:4.5,cost:12,cd:2,...mindStrike(4+2*(r-1),7+2*(r-1)),status:{type:'mindLock',turns:1,chance:35+2.5*(r-1),requiresHit:true,power:.15}})},
+ {id:'anastasia-charm',name:'Quyến Rũ',level:5,get:r=>({kind:'enemy',range:4,cost:20,cd:3,...mindStrike(6+2*(r-1),10+2*(r-1)),mindCharm:{chance:30+2.5*(r-1),perThreat:10,madnessBonus:.1+.025*(r-1)}})},
+ {id:'anastasia-veil',name:'Màn Che Tiềm Thức',level:10,get:r=>({kind:'self',range:0,type:'bonus',cost:22,cd:4,buffs:[{type:'mindVeil',turns:2,amount:3+r,refund:.4+.1*r,refundAvailable:true}]})},
+ {id:'anastasia-prison',name:'Giới Hạn Tâm Linh',level:15,get:r=>({kind:'area',range:6,radius:5,cost:35,cd:7,mindField:{turns:2,radius:5,shieldFlat:4+4*r,shieldInner:.4,shieldTurns:2}})},
+ {id:'anastasia-push',name:'Lực Đẩy Ma Quái',level:20,get:r=>({kind:'area',shape:'cone',range:2.7,length:2.7,angle:Math.PI/3,cost:40,cd:4,...mindStrike(10+3*(r-1),15+3*(r-1)),status:{type:'knockback',turns:1,distance:1,chance:35+2.5*(r-1),requiresHit:true}})},
  {id:'anastasia-echo',name:'Dư Âm Cuồng Loạn',level:25,activation:'passive',get:r=>({bonus:{internalEnergy:.25+.25*r},passive:{madnessEcho:{ratio:.055+.005*r,minimum:2*r}}})}
 ].map((n,i)=>({...n,ownerId:'anastasia',icon:'◈',activation:n.activation||'active',art:{atlas:'anastasia',index:i+1,rows:2},prereqs:[]}));
 // v0.39 core budgets use complete Common equipment as the same-level reference.
 for(const n of NODES)n.ownerId='samaira';
 const baseNodesFor=id=>id==='anastasia'?ANASTASIA_NODES:id==='cynthia'?CYNTHIA_NODES:id==='fleurdelys'?FLEURDELYS_NODES:id==='bruno'?BRUNO_NODES:id==='carlia'?CARLIA_NODES:id==='wrathnar'?WRATHNAR_NODES:id==='sativa'?SATIVA_NODES:id==='zagreus'?ZAGREUS_NODES:id==='robin'?ROBIN_NODES:id==='samaira'?NODES:[];
 const LV30_SKILLS=[
- ['anastasia','nightmare','Phản Chiếu Ác Mộng',r=>({kind:'enemy',range:4.5,cost:5,cd:6,...mindStrike(14+3*r,18+3*r),nightmareEcho:{radius:1.8,targets:2}})],
- ['bruno','escape','Đường Lui Của Đạo Chích',r=>({kind:'enemy',range:1.5,cost:4,cd:4,...physical(12+3*r,16+3*r),grappleReturn:2.5})],
- ['carlia','lifeline','Hòa Tấu Hộ Mệnh',r=>({kind:'buff',range:4,type:'bonus',cost:5,cd:6,buffs:[{type:'lifelineSong',turns:2,flat:8+2*r,ratio:.04}]})],
- ['cynthia','sever','Tâm Kiếm Khóa Lối',r=>({kind:'self',range:4,shape:'line',width:1,cost:5,cd:5,...cynthiaStrike(8+2*r,12+2*r,r+1),psychicSever:true,status:{type:'armorBreak',turns:1,power:.15,chance:100,requiresHit:true}})],
- ['fleurdelys','tidewind','Phong Triều Luân Chuyển',r=>({kind:'area',range:2.8,shape:'cone',length:2.8,angle:65*Math.PI/180,cost:5,cd:5,element:'wind',...fleurStrike(8+2*r,12+2*r,r+1),waterMarkBonus:{base:6+4*r,innerPower:.45+.025*r},waterMarkCap:2,markShield:6+2*r})],
- ['robin','bloodseal','Kết Ấn Huyết Ảnh',r=>({kind:'enemy',range:1.5,cost:4,cd:4,...physical(7+r,7+r,.45),strikes:2,bloodSeal:{threshold:.35,bonus:.15+.025*r}})],
- ['samaira','hunt-order','Lệnh Săn Hồn',r=>({kind:'enemy',range:4.5,cost:4,cd:5,...physical(10+3*r,15+3*r),houndOrder:{range:1.5,scale:.45+.025*r}})],
- ['sativa','spore-transfer','Vân Nấm Chuyển Độc',r=>({kind:'enemy',range:4.5,cost:5,cd:5,...mindStrike(10+2*r,14+2*r),sporeTransfer:{radius:1.8,targets:2,chance:50+5*r}})],
- ['wrathnar','vanguard','Thệ Ước Tiên Phong',r=>({kind:'buff',range:3,type:'bonus',cost:4,cd:5,buffs:[{type:'vanguardOath',turns:2,range:3,ratio:.20+.025*r,shield:10+3*r,shieldRatio:.05}]})],
- ['zagreus','storm-ring','Lôi Đài Dẫn Phong',r=>({kind:'area',range:3.5,radius:1.8,cost:5,cd:5,stormRing:{turns:2,base:10+3*r,scale:.75,slow:.25}})]
+ ['anastasia','nightmare','Phản Chiếu Ác Mộng',r=>({kind:'enemy',range:4.5,cost:49,cd:6,...mindStrike(14+3*r,18+3*r),nightmareEcho:{radius:1.8,targets:2}})],
+ ['bruno','escape','Đường Lui Của Đạo Chích',r=>({kind:'enemy',range:1.5,cost:52,cd:4,...physical(12+3*r,16+3*r),grappleReturn:2.5})],
+ ['carlia','lifeline','Hòa Tấu Hộ Mệnh',r=>({kind:'buff',range:4,type:'bonus',cost:55,cd:6,buffs:[{type:'lifelineSong',turns:2,flat:8+2*r,ratio:.04}]})],
+ ['cynthia','sever','Tâm Kiếm Khóa Lối',r=>({kind:'self',range:4,shape:'line',width:1,cost:48,cd:5,...cynthiaStrike(8+2*r,12+2*r,r+1),psychicSever:true,status:{type:'armorBreak',turns:1,power:.15,chance:100,requiresHit:true}})],
+ ['fleurdelys','tidewind','Phong Triều Luân Chuyển',r=>({kind:'area',range:2.8,shape:'cone',length:2.8,angle:65*Math.PI/180,cost:49,cd:5,element:'wind',...fleurStrike(8+2*r,12+2*r,r+1),waterMarkBonus:{base:6+4*r,innerPower:.45+.025*r},waterMarkCap:2,markShield:6+2*r})],
+ ['robin','bloodseal','Kết Ấn Huyết Ảnh',r=>({kind:'enemy',range:1.5,cost:46,cd:4,...physical(7+r,7+r,.45),strikes:2,bloodSeal:{threshold:.35,bonus:.15+.025*r}})],
+ ['samaira','hunt-order','Lệnh Săn Hồn',r=>({kind:'enemy',range:4.5,cost:52,cd:5,...physical(10+3*r,15+3*r),houndOrder:{range:1.5,scale:.45+.025*r}})],
+ ['sativa','spore-transfer','Vân Nấm Chuyển Độc',r=>({kind:'enemy',range:4.5,cost:52,cd:5,...mindStrike(10+2*r,14+2*r),sporeTransfer:{radius:1.8,targets:2,chance:50+5*r}})],
+ ['wrathnar','vanguard','Thệ Ước Tiên Phong',r=>({kind:'buff',range:3,type:'bonus',cost:46,cd:5,buffs:[{type:'vanguardOath',turns:2,range:3,ratio:.20+.025*r,shield:10+3*r,shieldRatio:.05}]})],
+ ['zagreus','storm-ring','Lôi Đài Dẫn Phong',r=>({kind:'area',range:3.5,radius:1.8,cost:45,cd:5,stormRing:{turns:2,base:10+3*r,scale:.75,slow:.25}})]
 ];
 const lv30Nodes=Object.fromEntries(LV30_SKILLS.map(([ownerId,key,name,get],index)=>[
  ownerId,{id:`${ownerId}-${key}`,name,ownerId,level:30,activation:'active',icon:CATALOG[ownerId].icon||'✦',art:{atlas:'companionfinal',index,rows:2,cols:5},prereqs:[],get:rank=>get(rank-1)}
@@ -2317,8 +2408,8 @@ function balanceEarlyIrrowa(stats,baseHealth,groupIndex){
   innerPower:stats.damageType==='magic'?power:stats.innerPower,
   armor:scale(stats.armor,.62,.88),magicResist,resist:magicResist,
   accuracy:scale(stats.accuracy,.63,.86),evasion:scale(stats.evasion,.45,.75),
-  agility:scale(stats.agility,.68,.93),energy:stats.energy-Math.round(2*(1-progress)),
-  internalEnergy:scale(stats.internalEnergy,.65,.92),critChance:2+3*progress
+  agility:scale(stats.agility,.68,.93),energy:stats.energy-Math.round(10*(1-progress)),
+  internalEnergy:Math.max(1,Math.round(scale(stats.internalEnergy,.65,.92))),critChance:2+3*progress
  };
 }
 
@@ -2372,8 +2463,9 @@ function enemyStats(member,index=0,encounterSize=1){
  // Minibosses use fixed stats with a separate Internal Energy multiplier.
  const baseHealth=boss?f.health:f.health+f.growth*n+(f.anchorLevel?0:.15*n*n);
  const health=Math.floor(baseHealth*pack),power=root.RemnantRules.round2(boss?f.strength:f.strength+f.powerGrowth*n+tier*1.5),armor=root.RemnantRules.round2(boss?f.armor:f.armor+f.armorGrowth*n+tier),resist=root.RemnantRules.round2(boss?f.magicResist:f.magicResist+f.resistGrowth*n+tier);
- const internalEnergy=root.RemnantRules.round2(boss?f.regen*MINIBOSS_INTERNAL_ENERGY_MULTIPLIER:f.regen+(f.regenGrowth??.04)*n);
- const stats={id:['guard','archer','mage'][index]||'enemy-'+index,archetype:f.kind,foeType:member.type,species:f.species,rank:f.rank,name:f.name,role:f.role,icon:f.icon,level,health,hp:health,damage:power,damageScale:pack,strength:f.type==='physical'?power:1,innerPower:f.type==='magic'?power:1,armor,magicResist:resist,resist,accuracy:root.RemnantRules.round2(f.accuracy+(boss?0:(f.accuracyGrowth??.9)*n)),evasion:root.RemnantRules.round2(f.evasion+(boss?0:(f.evasionGrowth??.45)*n)),energy:Math.floor(f.energy+(boss?0:(f.energyGrowth??.15)*n)),internalEnergy,agility:root.RemnantRules.round2(f.agility+(boss?0:(f.agilityGrowth??.3)*n)),speed:f.move,move:f.move,range:f.range,critChance:f.critChance??(boss?8:5),critDamage:f.critDamage??125,damageReduction:0,...(f.omniVamp?{omniVamp:f.omniVamp}:{}),damageType:f.type,x:[10.5,15,15][index]||12,y:[5,8,3.8][index]||6};
+ const internalEnergy=Math.max(1,Math.round(1.5*(boss?f.regen*MINIBOSS_INTERNAL_ENERGY_MULTIPLIER:f.regen+(f.regenGrowth??.04)*n)));
+ const energy=Math.round(boss?6*f.energy:5*(f.energy+(f.energyGrowth??.15)*n));
+ const stats={id:['guard','archer','mage'][index]||'enemy-'+index,archetype:f.kind,foeType:member.type,species:f.species,rank:f.rank,name:f.name,role:f.role,icon:f.icon,level,health,hp:health,damage:power,damageScale:pack,strength:f.type==='physical'?power:1,innerPower:f.type==='magic'?power:1,armor,magicResist:resist,resist,accuracy:root.RemnantRules.round2(f.accuracy+(boss?0:(f.accuracyGrowth??.9)*n)),evasion:root.RemnantRules.round2(f.evasion+(boss?0:(f.evasionGrowth??.45)*n)),energy,internalEnergy,agility:root.RemnantRules.round2(f.agility+(boss?0:(f.agilityGrowth??.3)*n)),speed:f.move,move:f.move,range:f.range,critChance:f.critChance??(boss?8:5),critDamage:f.critDamage??125,damageReduction:0,...(f.omniVamp?{omniVamp:f.omniVamp}:{}),damageType:f.type,x:[10.5,15,15][index]||12,y:[5,8,3.8][index]||6};
  if(boss||f.rank==='boss'||member.fullStrength)return stats;
  if(level>=REGULAR_ENEMY_CURVE[0].level)return balanceRegularEnemy(stats,baseHealth,groupIndex);
  return EARLY_IRROWA_TYPES.has(member.type)?balanceEarlyIrrowa(stats,baseHealth,groupIndex):stats;
@@ -3885,6 +3977,7 @@ function closeNewGamePrompt(restore=true){$('#new-game-confirm').hidden=true;pen
 function requestNewGame(next){if(!hasSavedGame())return enterGame(next);pendingNewProfile=next;const old=savedProfile();$('#new-game-description').textContent=old?`Bản lưu hiện tại: ${old.name} · ${old.classId} · Lv.${old.level}.`:'Đã có một bản lưu trên thiết bị này.';globalThis.RemnantUI.announcePopup('new-game-confirm');$('#new-game-confirm').hidden=false;$('#keep-saved-game').focus();}
 function saveProfile(){try{if(profile)Q.normalize(profile);if(playingTest){const profiles=testProfiles();profiles[profile.classId]=profile;localStorage.setItem(TEST_SAVE,JSON.stringify(profiles));}else localStorage.setItem(NORMAL_SAVE,JSON.stringify(profile));}catch{/* Private/offline browsers can still play without persistent storage. */}}
 function healthBarColor(hp,maxhp){const ratio=maxhp>0?hp/maxhp:0;return ratio>=.75?'#22c55e':ratio>=.5?'#86efac':ratio>=.25?'#f59e0b':'#ef4444';}
+const energyDisplay=value=>Math.max(0,Math.floor(value||0));
 function pretty(value){return Number(value.toFixed(2)).toString();}
 function statMarkup(stats,cls,compact=false){
   const visible=compact?R.CREATION_STATS.map(key=>STAT_SCHEMA.find(([id])=>id===key)):STAT_SCHEMA;
@@ -3999,7 +4092,7 @@ function context(){
 }
 function skillDescription(skill){if(skill.id==='move')return `${pretty(hero.maxMove)} m / lượt`;if(skill.activation==='item')return `Còn ${profile.consumables[skill.itemId]}`;return `${C.skillCost(hero,skill)} NL · ${skill.kind==='buff'?`S/${skill.range} m`:skill.kind==='self'?'S':`${skill.range} m`}`;}
 function resumeDestination(){if(battleLaunched&&!ended)return 'battle';if(lastAdventure==='exploration'&&exploration?.currentZone)return 'exploration';return battleLaunched?'battle':null;}
-function renderHeroVitals(){$('#hero-hp').textContent=`${hero.hp} / ${hero.maxhp}${hero.shield?` +${hero.shield}`:''}`;$('#hero-hp-fill').style.width=hero.hp/hero.maxhp*100+'%';$('#hero-hp-fill').style.background=healthBarColor(hero.hp,hero.maxhp);$('#hero-mp').textContent=`${pretty(hero.mana)} / ${hero.maxMana}`;$('#hero-mp-fill').style.width=clamp(hero.mana/hero.maxMana*100,0,100)+'%';$('#mana-meter').setAttribute('aria-valuenow',String(hero.mana));$('#mana-meter').setAttribute('aria-valuemax',String(hero.maxMana));}
+function renderHeroVitals(){$('#hero-hp').textContent=`${hero.hp} / ${hero.maxhp}${hero.shield?` +${hero.shield}`:''}`;$('#hero-hp-fill').style.width=hero.hp/hero.maxhp*100+'%';$('#hero-hp-fill').style.background=healthBarColor(hero.hp,hero.maxhp);$('#hero-mp').textContent=`${energyDisplay(hero.mana)} / ${energyDisplay(hero.maxMana)}`;$('#hero-mp-fill').style.width=clamp(hero.mana/hero.maxMana*100,0,100)+'%';$('#mana-meter').setAttribute('aria-valuenow',String(energyDisplay(hero.mana)));$('#mana-meter').setAttribute('aria-valuemax',String(energyDisplay(hero.maxMana)));}
 function renderUI(){if(!hero)return;C.syncCompanionPassives(combatContext);const resume=resumeDestination();$('#battle-return-bar').hidden=!resume||activeView===resume;$('#battle-return-status').textContent=resume==='exploration'?`Thám hiểm ${exploration.zone.name} · Vị trí hiện tại được giữ`:ended?'Trận chiến đã kết thúc · Có thể quay lại xem kết quả':'Trận chiến đang diễn ra · Tiến trình vẫn được giữ';$('#resume-battle').textContent=resume==='exploration'?'← Quay lại thám hiểm':'← Quay lại trận chiến';globalThis.RemnantUI.hideTooltip($('.arena-portrait'));$('#round').textContent=String(round).padStart(2,'0');$('#phase').textContent=ended?'Kết thúc':busy||turn!==hero?.id?'Đang hành động…':'Lượt của bạn';$('#hero-name').textContent=hero.name;$('#hero-name').dataset.combatName=combatNameKind(hero);$('#hero-class-label').textContent=`${hero.classId} · Lv.${hero.level}`;$('#hero-level-badge').textContent=hero.level;$('#portrait-icon').innerHTML=(globalThis.RemnantActors?.html(hero)||hero.icon);$('#hero-xp').textContent=hero.companionId?`${hero.level} · ${CP.state(profile,hero.companionId).xp} XP`:profile.level>=R.MAX_LEVEL?`Cấp ${R.MAX_LEVEL} · Đã đạt giới hạn`:`Lv.${profile.level} · ${profile.xp} / ${xpRequired(profile.level)} XP`;
   $('#turns').innerHTML=currentOrder.map((unit,index)=>`<button type="button" class="turn-token ${unit.id===turn?'current':''} ${unit.hp<=0?'dead':''}" data-team="${unit.team}" aria-label="Chọn ${escapeHTML(unit.name)}" aria-pressed="${selected===unit||unit===hero&&heroSelfTargeted()}" ${mode==='move'?'disabled':''} data-initiative-unit="${unit.id}" data-initiative-roll="${unit.initiative?.roll??''}" data-initiative-total="${unit.initiative?.total??''}" data-tooltip="${escapeHTML(unit.name)} · ${unit.role} · ${unit.initiative?`D20 ${unit.initiative.roll} + Nhanh nhẹn ${unit.initiative.agility} = ${unit.initiative.total}`:`Nhanh nhẹn ${Math.floor(unit.agility)} · Roll khi bắt đầu trận`}" data-tooltip-heading="Thứ tự hành động" tabindex="0"><span class="token-icon">${(globalThis.RemnantActors?.html(unit)||unit.icon)}</span><span><b data-combat-name="${combatNameKind(unit)}">${escapeHTML(unit.name)}</b><small>${unit.id==='hero'?mainHero.classId:unit.team==='hero'?`Lv.${unit.level} · ĐỒNG MINH`:`${index+1} · ĐỊCH`} · ${unit.initiative?`Tổng ${unit.initiative.total}`:`NN ${Math.floor(unit.agility)}`}</small></span></button>`).join('');renderHeroVitals();$('#action-state').innerHTML=`${resourceIcon('action',hero.action)} Action ${hero.action?'1/1':'0/1'}`;$('#bonus-state').innerHTML=`${resourceIcon('bonus',hero.bonus)} Bonus ${hero.bonus?'1/1':'0/1'}`;$('#move-state').innerHTML=`<b>↗</b> ${hero.move.toFixed(1)} / ${pretty(hero.maxMove)} m`;$('#action-state').className=hero.action?'':'spent';$('#bonus-state').className=hero.bonus?'':'spent';
   renderPartyTabs();renderPsychicControls();renderMartialControls();$('#battle-items').hidden=false;
@@ -4012,7 +4105,7 @@ function statusText(unit){return [...Object.entries(unit.statuses||{}),...Object
 function skillTooltip(skill,unit){skill=globalThis.RemnantMartial.skillFor(unit,skill);return skill.activation==='item'?E.itemHTML(skill.itemId):skill.id==='move'?`<p>Di chuyển tối đa ${pretty(hero.maxMove)} m trong lượt; không tiêu hao Action.</p>`:R.skillMetaHTML({...skill,cost:C.skillCost(unit,skill)})+R.skillBodyHTML(skill,unit);}
 function skillCard(skill,index,item=false){if(!skill)return `<span class="skill-slot" tabindex="0" data-tooltip="Học và gắn kỹ năng ở menu Kỹ năng." data-tooltip-heading="Ô kỹ năng"><button class="skill empty-skill" disabled><span class="key">${index+1}</span><span class="skill-icon">+</span></button></span>`;const cd=cooldownRemaining(cooldowns[skill.id],hero.turnCount),available=canUse(skill),tip=`data-tooltip="${escapeHTML(skill.name)}" data-tooltip-heading="${escapeHTML(skill.name)}" data-tooltip-html="${escapeHTML(skillTooltip(skill,hero))}" data-tooltip-note="${escapeHTML(available?'':reason(skill))}"`;return `<span class="skill-slot ${item?'item-slot':''}" tabindex="0" ${tip}><button class="skill ${mode===skill.id?'selected':''}" data-id="${skill.id}" data-cooldown="${cd}" aria-label="${escapeHTML(skill.name)}" ${available?'':'disabled'} ${tip}><span class="key">${skill.key}</span><span class="skill-resource">${resourceIcon(skill.type,true,false)}</span><span class="skill-icon">${R.skillIconHTML(skill)}</span>${cd?`<span class="cooldown-badge">${cd}</span>`:''}${item?`<span class="item-count">${profile.consumables[skill.itemId]}</span>`:''}</button></span>`;}
 function syncHTML(node,html){if(node.innerHTML!==html)node.innerHTML=html;}
-function combatStatsHTML(unit,{includeSpeed=true}={}){return (unit.companionId?CP.statSchema(unit.companionId):[...STAT_SCHEMA,...R.EXTRA_STATS]).filter(([key])=>includeSpeed||key!=='speed').map(([key,label])=>{const value=R.effectiveStat(unit,key),formatted=P.RATE_KEYS.has(key)?P.formatStat(key,value):`${Math.max(0,Math.floor(value))}${key==='speed'?' m':''}`;return `<div class="target-stat-row" data-combat-stat="${key}"><span>${label}</span><b>${formatted}</b></div>`;}).join('');}
+function combatStatsHTML(unit,{includeSpeed=true}={}){return (unit.companionId?CP.statSchema(unit.companionId):[...STAT_SCHEMA,...R.EXTRA_STATS]).filter(([key])=>includeSpeed||key!=='speed').map(([key,label])=>{const value=R.effectiveStat(unit,key),formatted=P.RATE_KEYS.has(key)||key==='energy'||key==='internalEnergy'?P.formatStat(key,value):`${Math.max(0,Math.floor(value))}${key==='speed'?' m':''}`;return `<div class="target-stat-row" data-combat-stat="${key}"><span>${label}</span><b>${formatted}</b></div>`;}).join('');}
 function renderHeroCombatStats(){const portrait=$('.arena-portrait');portrait.dataset.tooltipHeading=`${hero.name} · ${hero.classId} · Lv.${hero.level}`;portrait.dataset.tooltipHtml=combatStatsHTML(hero,{includeSpeed:false});globalThis.RemnantUI.refreshTooltip(portrait);}
 function targetHitInfo(unit){
  const chosen=skillBy(mode),skill=chosen&&(R.damageTypeOf(chosen)||chosen.casterField||chosen.aura||chosen.zoneStatus||chosen.mindField)?chosen:skillBy('attack'),effect=skill.aura||skill.zoneStatus;
@@ -4024,7 +4117,7 @@ function targetHitInfo(unit){
 function renderTarget(){const panel=$('#target-panel'),unit=selected!==hero&&(selected?.hp>0||skillBy(mode)?.revive&&selected?.team===hero?.team)?selected:null;panel.hidden=!unit;if(!unit){if(panel.childNodes.length)panel.replaceChildren();delete panel.dataset.targetId;return;}
  if(panel.dataset.targetId!==unit.id){panel.dataset.targetId=unit.id;panel.innerHTML=`<div class="target-top"><span class="target-icon" tabindex="0" data-tooltip="Chỉ số hiện tại"></span><div><h3></h3><small></small></div><button class="target-close" aria-label="Bỏ chọn mục tiêu">×</button></div><div class="target-health"><div><span>Máu</span><span data-target-hp></span></div><div class="meter hp"><i></i></div></div><div class="target-health"><div><span>Năng lượng</span><span data-target-mana></span></div><div class="meter mana"><i></i></div></div><div class="target-resource"></div><div class="target-hit-chance"><div><span>Tỉ lệ đánh trúng</span><b data-target-hit-chance></b></div><small data-target-hit-skill></small></div><div class="target-effect-groups"></div><div class="target-kit"></div>`;panel.querySelector('.target-close').onclick=()=>{selected=null;renderUI();};}
  const hit=panel.querySelector('.target-hit-chance');hit.hidden=unit.team===hero.team;if(!hit.hidden){const info=targetHitInfo(unit);hit.querySelector('[data-target-hit-chance]').textContent=info.percent+'%';hit.querySelector('[data-target-hit-skill]').textContent=info.skill.name;}
- const icon=panel.querySelector('.target-icon');icon.innerHTML=(globalThis.RemnantActors?.html(unit)||unit.icon);icon.dataset.tooltipHeading=unit.name;icon.dataset.tooltipHtml=combatStatsHTML(unit);globalThis.RemnantUI.refreshTooltip(icon);const name=panel.querySelector('h3');name.textContent=unit.name;name.dataset.combatName=combatNameKind(unit);panel.querySelector('.target-top small').textContent=`${unit.role} · Lv.${unit.level}`;panel.querySelector('[data-target-hp]').textContent=`${unit.hp} / ${unit.maxhp}${unit.shield?` +${unit.shield}`:''}`;panel.querySelector('.meter.hp i').style.width=unit.hp/unit.maxhp*100+'%';panel.querySelector('.meter.hp i').style.background=healthBarColor(unit.hp,unit.maxhp);panel.querySelector('[data-target-mana]').textContent=`${pretty(unit.mana)} / ${unit.maxMana}`;panel.querySelector('.meter.mana i').style.width=unit.mana/unit.maxMana*100+'%';syncHTML(panel.querySelector('.target-resource'),resourceIcon('action',unit.action)+resourceIcon('bonus',unit.bonus));renderEffectGroups(panel.querySelector('.target-effect-groups'),unit,['positive','negative']);syncHTML(panel.querySelector('.target-kit'),Array.from({length:4},(_,i)=>targetSkillCard(unit.kit?.[i],unit)).join(''));
+ const icon=panel.querySelector('.target-icon');icon.innerHTML=(globalThis.RemnantActors?.html(unit)||unit.icon);icon.dataset.tooltipHeading=unit.name;icon.dataset.tooltipHtml=combatStatsHTML(unit);globalThis.RemnantUI.refreshTooltip(icon);const name=panel.querySelector('h3');name.textContent=unit.name;name.dataset.combatName=combatNameKind(unit);panel.querySelector('.target-top small').textContent=`${unit.role} · Lv.${unit.level}`;panel.querySelector('[data-target-hp]').textContent=`${unit.hp} / ${unit.maxhp}${unit.shield?` +${unit.shield}`:''}`;panel.querySelector('.meter.hp i').style.width=unit.hp/unit.maxhp*100+'%';panel.querySelector('.meter.hp i').style.background=healthBarColor(unit.hp,unit.maxhp);panel.querySelector('[data-target-mana]').textContent=`${energyDisplay(unit.mana)} / ${energyDisplay(unit.maxMana)}`;panel.querySelector('.meter.mana i').style.width=unit.mana/unit.maxMana*100+'%';syncHTML(panel.querySelector('.target-resource'),resourceIcon('action',unit.action)+resourceIcon('bonus',unit.bonus));renderEffectGroups(panel.querySelector('.target-effect-groups'),unit,['positive','negative']);syncHTML(panel.querySelector('.target-kit'),Array.from({length:4},(_,i)=>targetSkillCard(unit.kit?.[i],unit)).join(''));
 }
 
 function effectForDisplay(type,effect,unit){return {...effect,type:effect.type||type,...(type==='shield'?{amount:unit.shield||0}:{}),...(type==='thunderArmor'?{reflectAmount:effect.scale*R.effectiveStat(unit,'innerPower')}: {}),...(type==='iceArmor'?{reflectAmount:effect.scale*R.effectiveStat(unit,'innerPower')}: {}),...(type==='sativaCurse'?{retaliationAmount:effect.retaliationPower*R.effectiveStat(units().find(a=>a.id===effect.sourceId)||effect.sourceOffense||{},'innerPower')}: {})};}
@@ -4168,11 +4261,78 @@ async function execute(){
  }
  if(token!==epoch)return;await delay(skill.id==='move'?160:Math.min(V.duration(V.describe(skill,hero),'impact'),380));if(token!==epoch)return;busy=false;resetChoice();if(!finishCheck()&&hero.hp>0&&(hero.statuses.madness||hero.statuses.fear)){busy=true;await (hero.statuses.fear?fearAction(hero,token):madnessAction(hero,token));if(token!==epoch)return;finishActorTurn(hero);turnIndex++;await runTurnCycle(token);return;}if(!finishCheck()&&hero.hp<=0){finishActorTurn(hero);turnIndex++;await runTurnCycle(token);}
 }
-function bestEnemyMove(unit,target){const budget=unit.move,effectiveRange=globalThis.RemnantMartial.skillFor(unit,unit.basic||{range:unit.range}).range;if(budget<=0)return null;const map=navigate(unit),candidates=[];for(let index=0;index<map.costs.length;index++){const cost=map.costs[index];if(cost<.05||cost>budget)continue;const point={x:index%map.nx*STEP,y:Math.floor(index/map.nx)*STEP},distance=dist(point,target),visible=lineOfSight(point,target);const score=(unit.archetype||unit.id)==='guard'?distance+cost*.025:(distance<=effectiveRange&&visible?0:12)+Math.abs(distance-Math.min(5.5,effectiveRange))*.3+cost*.08;candidates.push({point,score});}candidates.sort((a,b)=>a.score-b.score);for(const candidate of candidates.slice(0,30)){const route=routeTo(candidate.point,map);if(route&&route.length<=budget+.001)return route;}return null;}
+// Spend movement on a clear firing line or make progress toward one beyond this turn's budget.
+function bestEnemyMove(unit,targets,attack){
+ if(unit.move<.05||!N.canReposition(unit)||!targets.length)return null;
+ const skills=N.actionSkills(unit).filter(skill=>!skill.teleportToTarget);
+ const basicRange=unit.basic?.range??unit.range,ranged=basicRange>=3;
+ const maxRange=Math.max(basicRange,...skills.map(skill=>skill.kind==='self'?skill.radius:skill.range));
+ const safeDistance=ranged?Math.min(basicRange-.3,3.25):0;
+ const gap=point=>Math.min(...targets.map(target=>dist(point,target)));
+ const exposure=point=>targets.reduce((sum,target)=>{
+  const range=target.basic?.range??target.range??1.5;
+  const safe=range<3?safeDistance:Math.min(safeDistance,2.1);
+  return sum+Math.max(0,safe-dist(point,target));
+ },0);
+ if(attack&&(attack.landing||!ranged||exposure(unit)<.1))return null;
+ if(!skills.length)return null;
+ const canAttack=(point,target)=>skills.some(skill=>{
+  const range=skill.kind==='self'?skill.radius:skill.range;
+  return dist(point,target)<=range+.001&&(skill.overWalls||lineOfSight(point,target));
+ });
+ const value=(point,target,cost)=>cost*.19+(ranged?exposure(point)*5+Math.abs(dist(point,target)-(basicRange-.35))*.45:0);
+ const map=navigate(unit),open=[],later=[];
+ for(let i=0;i<map.costs.length;i++){
+  const cost=map.costs[i];
+  if(!Number.isFinite(cost)||cost<.05)continue;
+  const point={x:i%map.nx*STEP,y:Math.floor(i/map.nx)*STEP};
+  if(gap(point)>maxRange+.001)continue;
+  const usable=targets.filter(target=>canAttack(point,target));
+  if(!usable.length)continue;
+  const score=Math.min(...usable.map(target=>value(point,target,cost)));
+  (cost<=unit.move+.001?open:later).push({point,score});
+ }
+ const current=attack?value(unit,attack.target,0):Infinity;
+ for(const option of open.sort((a,b)=>a.score-b.score)){
+  if(option.score>=current-.15)break;
+  const route=routeTo(option.point,map);
+  if(route&&route.length<=unit.move+.001)return route;
+ }
+ if(attack)return null; // Preserve an attack already in range if the retreat is blocked.
+ for(const option of later.sort((a,b)=>a.score-b.score).slice(0,20)){
+  const route=routeTo(option.point,map);
+  if(!route)continue;
+  const path=[route.path[0]];
+  let length=0;
+  for(const point of route.path.slice(1)){
+   const from=path.at(-1),step=dist(from,point);
+   if(length+step>unit.move){
+    const ratio=(unit.move-length)/step;
+    const end={x:from.x+(point.x-from.x)*ratio,y:from.y+(point.y-from.y)*ratio};
+    if(lineFree(from,end,unit)){path.push(end);length=unit.move;}
+    break;
+   }
+   path.push(point);length+=step;
+  }
+  if(length>.05)return {path,length};
+ }
+ return null;
+}
+function enemyDashPoint(unit,targets,budget,attack){
+ const safety=p=>Math.min(...targets.map(target=>dist(p,target)));
+ let best=null,score=safety(unit)+.2;
+ for(const length of [budget,budget*.75,budget*.5])for(let i=0;i<16;i++){
+  const angle=i*Math.PI/8,point={x:unit.x+Math.cos(angle)*length,y:unit.y+Math.sin(angle)*length};
+  const value=safety(point);
+  const preservesAttack=!attack||targets.some(target=>dist(point,target)<=attack.skill.range
+   &&(attack.skill.overWalls||lineOfSight(point,target)));
+  if(value>score&&preservesAttack&&free(point,unit)&&lineFree(unit,point,unit)){best=point;score=value;}
+ }
+ return best;
+}
 function beginActorTurn(actor){C.startTurn(actor,combatContext);}
 function finishActorTurn(actor){C.endTurn(actor,combatContext);expireSummons(actor);C.syncCompanionPassives(combatContext);traps=traps.filter(t=>t.sourceId!==actor.id||t.expiresOnEndTurn>actor.turnCount);zones=zones.filter(t=>t.sourceId!==actor.id||t.expiresOnEndTurn>actor.turnCount);}
 const opponents=unit=>units().filter(target=>target.team!==unit.team&&target.hp>0&&!M.protectedTarget(unit,target));
-function autoTarget(unit){return opponents(unit).sort((a,b)=>dist(unit,a)-dist(unit,b))[0];}
 async function fearAction(unit,token){renderUI();await delay(300);if(token!==epoch||unit.hp<=0||unit.statuses.goldBind||unit.statuses.stun||unit.statuses.freeze||unit.move<.05)return;const effect=unit.statuses.fear,source=units().find(a=>a.id===effect.sourceId)||effect.origin;if(!source)return;const map=navigate(unit),candidates=[];for(let i=0;i<map.costs.length;i++){const cost=map.costs[i];if(cost<.05||cost>unit.move+.001)continue;const point={x:i%map.nx*STEP,y:Math.floor(i/map.nx)*STEP};if(dist(point,source)>dist(unit,source)+.05)candidates.push({point,score:dist(point,source)-cost*.01});}candidates.sort((a,b)=>b.score-a.score);for(const item of candidates.slice(0,40)){const route=routeTo(item.point,map);if(!route||route.length>unit.move+.001)continue;unit.move=Math.max(0,unit.move-route.length);await animateMove(unit,route.path,token);break;}log(`${unit.name} Hoảng Sợ, chạy ra xa người gây hiệu ứng.`);}
 async function madnessAction(unit,token){
  renderUI();await delay(420);if(token!==epoch||unit.hp<=0||unit.statuses.stun||unit.statuses.freeze||unit.statuses.goldBind)return;
@@ -4191,15 +4351,53 @@ async function madnessAction(unit,token){
 async function automaticAction(unit,token){
  renderUI();await delay(420);if(token!==epoch)return;
  if(unit.statuses.stun||unit.statuses.freeze||unit.statuses.goldBind){log(`${unit.name} không thể thao tác.`);return;}
- const bonus=unit.kit.find(skill=>skill.type==='bonus'&&N.usable(unit,skill)&&unit.mana-C.skillCost(unit,skill)>=2&&!(skill.buffs||[]).some(b=>unit.buffs[b.type])&&(!skill.shieldFlat||!unit.shield)&&(!skill.healing||unit.hp<unit.maxhp*.65&&!unit.statuses.disease));
- if(bonus){const recipient=N.supportTarget(unit,bonus,units());N.spend(unit,bonus);if(bonus.npcDash&&R.effectiveStat(unit,'speed')>0){const away=autoTarget(unit);if(away){const direction={x:unit.x-away.x,y:unit.y-away.y},length=Math.hypot(direction.x,direction.y)||1;for(const distance of [bonus.npcDash,1.5,1,.5]){const point={x:unit.x+direction.x/length*distance,y:unit.y+direction.y/length*distance};if(free(point,unit)&&lineOfSight(unit,point)){await playTransit(unit,{...bonus,teleport:true},point,token);if(token!==epoch)return;Object.assign(unit,point);break;}}}}await playSkill(unit,bonus,recipient,token);if(token!==epoch)return;C.resolveCast(unit,bonus,[],combatContext,recipient);log(`${unit.name} dùng ${bonus.name}.`);renderUI();await delay(280);if(token!==epoch)return;}
- const target=autoTarget(unit);if(!target)return;
- const options=unit.kit.filter(skill=>skill.type==='action'&&N.usable(unit,skill)).map(skill=>globalThis.RemnantMartial.skillFor(unit,skill));
- const available=skill=>dist(unit,target)<=skill.range&&(skill.overWalls||lineOfSight(unit,target))&&(!skill.teleportToTarget||!!landingNear(target,unit,skill.range));const choose=()=>options.find(skill=>skill.id!=='attack'&&available(skill))||options.find(available);
- let skill=choose();if(!skill){const route=bestEnemyMove(unit,target);if(route){unit.move=Math.max(0,unit.move-route.length);await animateMove(unit,route.path,token);if(token!==epoch)return;log(`${unit.name} di chuyển.`);}skill=choose();}
- if(!skill||unit.hp<=0||target.hp<=0||unit.statuses.freeze||unit.statuses.stun||unit.statuses.goldBind)return;
- const landing=skill.teleportToTarget?landingNear(target,unit,skill.range):null;if(skill.teleportToTarget&&!landing)return;N.spend(unit,skill);renderUI();if(landing){await playTransit(unit,skill,landing,token);if(token!==epoch)return;unit.x=landing.x;unit.y=landing.y;M.sync(combatContext);renderUnitButtons();}await playSkill(unit,skill,target,token);if(token!==epoch)return;
- const targets=R.isArea(skill)?R.affected(skill,unit,target,opponents(unit)):[target],result=C.resolveCast(unit,skill,targets,combatContext);skillImpact(unit,skill,target,result);log(`${unit.name} dùng ${skill.name}: ${result.damage} sát thương.`);await resolveKnockbacks(unit,token);if(token!==epoch)return;await delay(Math.min(V.duration(V.describe(skill,unit),'impact'),360));
+ let targets=opponents(unit);
+ if(!targets.length)return;
+ const plan=()=>N.attackPlan(unit,targets,combatContext,{visible:lineOfSight,landingNear});
+ let attack=plan();
+ const route=bestEnemyMove(unit,targets,attack);
+ if(route){
+  unit.move=Math.max(0,unit.move-route.length);
+  await animateMove(unit,route.path,token);
+  if(token!==epoch||unit.hp<=0)return;
+  log(`${unit.name} di chuyển.`);
+  targets=opponents(unit);attack=plan();
+ }
+ if(!targets.length)return;
+ const support=N.supportPlan(unit,units(),targets,attack,lineOfSight,range=>enemyDashPoint(unit,targets,range,attack));
+ if(support){
+  const {skill,target,point}=support;
+  N.spend(unit,skill);
+  if(point){
+   await playTransit(unit,{...skill,teleport:true},point,token);
+   if(token!==epoch)return;
+   Object.assign(unit,point);M.sync(combatContext);renderUnitButtons();
+  }
+  await playSkill(unit,skill,target,token);
+  if(token!==epoch)return;
+  C.resolveCast(unit,skill,[],combatContext,target);
+  log(`${unit.name} dùng ${skill.name}.`);
+  renderUI();await delay(280);
+  if(token!==epoch)return;
+  targets=opponents(unit);attack=plan();
+ }
+ if(!attack||unit.hp<=0)return;
+ const {skill,point,landing}=attack;
+ N.spend(unit,skill);renderUI();
+ if(landing){
+  await playTransit(unit,skill,landing,token);
+  if(token!==epoch)return;
+  Object.assign(unit,landing);M.sync(combatContext);renderUnitButtons();
+ }
+ await playSkill(unit,skill,point,token);
+ if(token!==epoch)return;
+ const result=C.resolveCast(unit,skill,attack.targets,{...combatContext,castPoint:point});
+ unit.lastTacticalSkill=skill.id;
+ skillImpact(unit,skill,point,result);
+ log(`${unit.name} dùng ${skill.name}: ${result.damage} sát thương.`);
+ await resolveKnockbacks(unit,token);
+ if(token!==epoch)return;
+ await delay(Math.min(V.duration(V.describe(skill,unit),'impact'),360));
 }
 function isControlled(actor){return actor===mainHero||!!actor?.controllable;}
 function combatNameKind(unit){

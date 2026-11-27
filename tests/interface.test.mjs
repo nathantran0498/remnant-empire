@@ -21,21 +21,21 @@ for(const classId of ['Fighter','Paladin','Rogue','Ranger','Warlock','Wizard'])t
 test('movement retains two-click local confirmation and costs no Action',async()=>{
   const {dom,$,clickMap,ready}=setup();try{await ready();
     $('[data-id="move"]').click();clickMap(6,7.5);assert.equal($('#action-popover').hidden,true);clickMap(6.03,7.5);assert.equal($('#action-popover').hidden,false);
-    $('#confirm').click();await until(()=>!$('#end-turn').disabled);assert.match($('#move-state').textContent,/5\.5 \/ 7/);assert.match($('#action-state').textContent,/1\/1/);assert.equal($('#hero-mp').textContent,'6 / 6');
+    $('#confirm').click();await until(()=>!$('#end-turn').disabled);assert.match($('#move-state').textContent,/5\.5 \/ 7/);assert.match($('#action-state').textContent,/1\/1/);assert.equal($('#hero-mp').textContent,'40 / 40');
   }finally{dom.window.close();}
 });
 
 test('stable target labels select on one click and open confirmation on repeat',async()=>{
   const {dom,$,act}=setup({classId:'Wizard'});try{
     await act('move',{x:8,y:7.5});$('[data-id="wizard-fire"]').click();const guard=$('[data-unit="guard"]');guard.querySelector('.unit-name').click();assert.equal(guard,$('[data-unit="guard"]'));assert.equal(guard.getAttribute('aria-pressed'),'true');assert.equal($('#action-popover').hidden,true);
-    guard.click();assert.equal($('#action-popover').hidden,false);assert.equal($('#confirm').disabled,false);assert.equal($('#popover-target').textContent,'Cướp rừng');$('#cancel').click();assert.equal($('#hero-mp').textContent,'9 / 9');
+    guard.click();assert.equal($('#action-popover').hidden,false);assert.equal($('#confirm').disabled,false);assert.equal($('#popover-target').textContent,'Cướp rừng');$('#cancel').click();assert.equal($('#hero-mp').textContent,'54 / 54');
   }finally{dom.window.close();}
 });
 
 test('self skills open immediately and cancel without spending resources',async()=>{
   const {dom,$,act,ready}=setup({classId:'Paladin',learned:['paladin-shield']});try{await ready();
-    $('[data-id="paladin-shield"]').click();assert.equal($('#action-popover').hidden,false);assert.equal($('#popover-target').textContent,'Astra');assert.ok($('#popover-resource .bonus-diamond'));$('#cancel').click();assert.equal($('#hero-mp').textContent,'6 / 6');
-    await act('paladin-shield');assert.equal($('#hero-mp').textContent,'3 / 6');assert.match($('#hero-hp').textContent,/\+16/);assert.ok($('#bonus-state .is-spent'));assert.equal($('#action-state .action-circle').classList.contains('is-spent'),false);
+    $('[data-id="paladin-shield"]').click();assert.equal($('#action-popover').hidden,false);assert.equal($('#popover-target').textContent,'Astra');assert.ok($('#popover-resource .bonus-diamond'));$('#cancel').click();assert.equal($('#hero-mp').textContent,'40 / 40');
+    await act('paladin-shield');assert.equal($('#hero-mp').textContent,'25 / 45');assert.match($('#hero-hp').textContent,/\+16/);assert.ok($('#bonus-state .is-spent'));assert.equal($('#action-state .action-circle').classList.contains('is-spent'),false);
   }finally{dom.window.close();}
 });
 
@@ -64,7 +64,7 @@ test('Ranger traps trigger during enemy movement, including a large animation ti
 
 test('Warlock blood armor pays HP directly and remains nonlethal',async()=>{
   const {dom,$,act,ready}=setup({classId:'Warlock',learned:['warlock-armor']});try{
-    await ready();const before=Number($('#hero-hp').textContent.split(' / ')[0]);await act('warlock-armor');assert.equal($('#hero-hp').textContent,`${before-2} / 70 +20`);assert.equal($('#hero-mp').textContent,'5 / 8');assert.match($('#bonus-state').textContent,/0\/1/);
+    await ready();const before=Number($('#hero-hp').textContent.split(' / ')[0]);await act('warlock-armor');assert.equal($('#hero-hp').textContent,`${before-2} / 70 +20`);assert.equal($('#hero-mp').textContent,'31 / 42');assert.match($('#bonus-state').textContent,/0\/1/);
   }finally{dom.window.close();}
 });
 
@@ -90,7 +90,7 @@ test('a complete victory grants XP once, levels up, and applies growth in the ne
     assert.match($('#result-text').textContent,/Lên cấp 2/);
     const progress=JSON.parse(window.localStorage.getItem('remnant-character-v4'));
     assert.equal(progress.level,2);assert.equal(progress.xp,26);
-    $('#next-battle').click();assert.equal($('#hero-hp').textContent,'72 / 72');assert.match($('#hero-class-label').textContent,/Lv\.2/);assert.equal($('#hero-mp').textContent,'9 / 9');
+    $('#next-battle').click();assert.equal($('#hero-hp').textContent,'72 / 72');assert.match($('#hero-class-label').textContent,/Lv\.2/);assert.equal($('#hero-mp').textContent,'57 / 57');
     assert.equal(JSON.parse(window.localStorage.getItem('remnant-character-v4')).xp,26);
   }finally{dom.window.close();}
 });
@@ -111,13 +111,13 @@ test('character stats and talent bubbles show all attributes plus concrete activ
 test('Internal Energy replenishes the class-specific pool only when its own turn starts',async()=>{
   const {dom,$,ready,act}=setup({classId:'Warlock',learned:['warlock-armor']});
   try{
-    await ready();assert.equal($('#hero-mp').textContent,'8 / 8');
-    await act('warlock-armor');assert.equal($('#hero-mp').textContent,'5 / 8');
+    await ready();assert.equal($('#hero-mp').textContent,'42 / 42');
+    await act('warlock-armor');assert.equal($('#hero-mp').textContent,'31 / 42');
     $('#end-turn').click();await until(()=>!$('#end-turn').disabled);
-    assert.equal($('#hero-mp').textContent,'5.41 / 8');
-    assert.match($('#log').textContent,/Nội năng hồi 0.41 năng lượng/);
+    assert.equal($('#hero-mp').textContent,'35 / 42');
+    assert.match($('#log').textContent,/Nội năng hồi 4.5 năng lượng/);
     $('#end-turn').click();await until(()=>!$('#end-turn').disabled);
-    assert.equal($('#hero-mp').textContent,'5.82 / 8');
+    assert.equal($('#hero-mp').textContent,'40 / 42');
   }finally{dom.window.close();}
 });
 
@@ -143,7 +143,7 @@ test('healing cannot target an enemy even when it is in casting range',async()=>
     $('[data-unit="guard"]').click();$('[data-unit="guard"]').click();
     assert.equal($('#confirm').disabled,true);
     assert.match($('#popover-detail').textContent,/đồng đội/);
-    assert.equal($('#hero-mp').textContent,'6 / 6');
+    assert.equal($('#hero-mp').textContent,'40 / 40');
   }finally{dom.window.close();}
 });
 
@@ -198,7 +198,7 @@ test('Rogue step immediately displays and permits 11m, keeps source-owned durati
  const {dom,$,act,ready,pointOf}=setup({classId:'Rogue',level:10,learned:['rogue-step']});try{await ready();await act('rogue-step');assert.match($('#move-state').textContent,/11.0 \/ 11 m/);($('[data-unit="hero"]').getAttribute('aria-pressed')==='true'||$('[data-unit="hero"]').click());$('[data-effect="nextMove"]').focus();assert.match($('#effect-bubble').textContent,/ngay khi nhận hiệu ứng/);assert.doesNotMatch($('#effect-bubble').textContent,/lượt kế tiếp/);($('[data-unit="hero"]').getAttribute('aria-pressed')==='true'||$('[data-unit="hero"]').click());assert.equal($('#target-panel').hidden,true);assert.match($('[data-id="move"]').dataset.tooltipHtml,/11 m/);const start=pointOf('hero');await act('move',{x:14.5,y:10.8});assert.ok(Math.hypot(pointOf('hero').x-start.x,pointOf('hero').y-start.y)>8);$('#end-turn').click();await until(()=>!$('#end-turn').disabled);assert.match($('#move-state').textContent,/11.0 \/ 11 m/);$('#end-turn').click();await until(()=>!$('#end-turn').disabled);assert.match($('#move-state').textContent,/8.0 \/ 8 m/);}finally{dom.window.close();}
 });
 test('energy uses a single continuous bar and battle effects only show name plus a numeric turn box',async()=>{
- const {dom,$,act,ready}=setup({classId:'Paladin',learned:['paladin-shield']});try{await ready();assert.equal($('#mana-pips'),null);assert.equal($('#mana-meter').children.length,1);assert.equal($('#hero-mp-fill').style.width,'100%');await act('paladin-shield');assert.equal($('#hero-mp-fill').style.width,'50%');assert.equal($('#mana-meter').getAttribute('aria-valuenow'),'3');($('[data-unit="hero"]').getAttribute('aria-pressed')==='true'||$('[data-unit="hero"]').click());const chip=$('[data-effect="shield"]');assert.equal(chip.querySelector('.effect-name').textContent,'Khiên Ảo');assert.equal(chip.querySelector('.effect-turns').textContent,'2');assert.equal(chip.textContent,'Khiên Ảo2');chip.focus();assert.match($('#effect-bubble').textContent,/16 điểm/);assert.match($('#effect-bubble').textContent,/Còn 2 lượt/);}finally{dom.window.close();}
+ const {dom,$,act,ready}=setup({classId:'Paladin',learned:['paladin-shield']});try{await ready();assert.equal($('#mana-pips'),null);assert.equal($('#mana-meter').children.length,1);assert.equal($('#hero-mp-fill').style.width,'100%');await act('paladin-shield');assert.equal($('#hero-mp-fill').style.width,'55.55555555555556%');assert.equal($('#mana-meter').getAttribute('aria-valuenow'),'25');($('[data-unit="hero"]').getAttribute('aria-pressed')==='true'||$('[data-unit="hero"]').click());const chip=$('[data-effect="shield"]');assert.equal(chip.querySelector('.effect-name').textContent,'Khiên Ảo');assert.equal(chip.querySelector('.effect-turns').textContent,'2');assert.equal(chip.textContent,'Khiên Ảo2');chip.focus();assert.match($('#effect-bubble').textContent,/16 điểm/);assert.match($('#effect-bubble').textContent,/Còn 2 lượt/);}finally{dom.window.close();}
 });
 test('directional skills reject a zero-length aim without consuming resources',async()=>{
  const {dom,$,ready,learnNode,assign,clickMap,pointOf}=setup({classId:'Fighter',level:30,battle:false});try{learnNode('fighter-quake');assign('fighter-quake');await ready();const mana=$('#hero-mp').textContent;$('[data-id="fighter-quake"]').click();const origin=pointOf('hero');clickMap(origin.x,origin.y);clickMap(origin.x,origin.y);assert.equal($('#confirm').disabled,true);assert.match($('#popover-detail').textContent,/Chọn một hướng/);assert.equal($('#hero-mp').textContent,mana);}finally{dom.window.close();}

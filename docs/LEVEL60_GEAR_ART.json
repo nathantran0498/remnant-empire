@@ -149,7 +149,7 @@
     "index": 2,
     "premium": true,
     "name": "Vọng Tinh Khôi",
-    "requiredLevel": 45
+    "requiredLevel": 40
   },
   {
     "key": "gear:helmet-light-45",
@@ -157,7 +157,7 @@
     "index": 3,
     "premium": true,
     "name": "Vọng Tinh Mạo",
-    "requiredLevel": 45
+    "requiredLevel": 40
   },
   {
     "key": "gear:helmet-cloth-45",
@@ -165,7 +165,7 @@
     "index": 4,
     "premium": true,
     "name": "Vọng Tinh Quan",
-    "requiredLevel": 45
+    "requiredLevel": 40
   },
   {
     "key": "gear:helmet-heavy-55",
@@ -173,7 +173,7 @@
     "index": 5,
     "premium": true,
     "name": "Huyễn Ảnh Thần Khôi",
-    "requiredLevel": 55
+    "requiredLevel": 50
   },
   {
     "key": "gear:helmet-light-55",
@@ -181,7 +181,7 @@
     "index": 6,
     "premium": true,
     "name": "Huyễn Ảnh Kim Mạo",
-    "requiredLevel": 55
+    "requiredLevel": 50
   },
   {
     "key": "gear:helmet-cloth-55",
@@ -189,7 +189,7 @@
     "index": 7,
     "premium": true,
     "name": "Huyễn Ảnh Vân Quan",
-    "requiredLevel": 55
+    "requiredLevel": 50
   },
   {
     "key": "gear:armor-heavy-35",
@@ -421,6 +421,30 @@
     "index": 4,
     "premium": true,
     "name": "Dây Chuyền Ma Phách",
+    "requiredLevel": 60
+  },
+  {
+    "key": "gear:helmet-heavy-60",
+    "atlas": "16",
+    "index": 0,
+    "premium": true,
+    "name": "Xích Hồn Thần Khôi",
+    "requiredLevel": 60
+  },
+  {
+    "key": "gear:helmet-light-60",
+    "atlas": "16",
+    "index": 1,
+    "premium": true,
+    "name": "Xích Hồn Kim Mạo",
+    "requiredLevel": 60
+  },
+  {
+    "key": "gear:helmet-cloth-60",
+    "atlas": "16",
+    "index": 2,
+    "premium": true,
+    "name": "Xích Hồn Vân Quan",
     "requiredLevel": 60
   }
 ]

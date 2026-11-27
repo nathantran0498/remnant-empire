@@ -16,8 +16,8 @@ test('Lv60 cap uses existing growth/XP rules and preserves Lv30 saves and compan
  p.level=60;p.companions.roster.samaira.level=59;p.companions.roster.samaira.xp=2934;CP.gainXP(p,'samaira',12);assert.equal(p.companions.roster.samaira.level,60);assert.equal(p.companions.roster.samaira.xp,0);
  assert.equal(P.normalizeProgress({...plain(p),level:59,xp:2935}).level,60);
 });
-test('all 126 document Common definitions produce 756 correctly priced/scaled variants without changing legacy order',()=>{
- const {P,R}=model(),items=P.standardItems(),common=items.filter(i=>i.rarity==='Common');assert.equal(items.length,756);assert.equal(common.length,126);assert.equal(new Set(items.map(i=>i.id)).size,756);
+test('all 129 document Common definitions produce 774 correctly priced/scaled variants without changing legacy order',()=>{
+ const {P,R}=model(),items=P.standardItems(),common=items.filter(i=>i.rarity==='Common');assert.equal(items.length,774);assert.equal(common.length,129);assert.equal(new Set(items.map(i=>i.id)).size,774);
  assert.deepEqual(plain(common.slice(0,75).map(i=>i.templateId)),fixture.legacyIds);
  for(const expected of fixture.items){for(const rarity of P.RARITIES){const item=items.find(i=>i.templateId===expected.id&&i.rarity===rarity.id);assert.ok(item,expected.id);assert.equal(item.name,expected.name);assert.equal(item.requiredLevel,expected.requiredLevel);assert.deepEqual(plain(item.classes),expected.classes);assert.equal(item.price,Math.floor(15*(expected.requiredLevel+1)*rarity.multiplier));
   const primary=Object.fromEntries(Object.entries(expected.primary).map(([key,value])=>[key,Math.round(Math.max(value*rarity.multiplier,value+(P.RATE_KEYS.has(key)?rarity.minRate:rarity.minFlat))*100)/100]));assert.deepEqual(plain(item.primary),primary,item.id);assert.equal(item.affixes.length,rarity.basicLines);assert.equal(Number(!!item.special),rarity.specialLines);
@@ -27,15 +27,15 @@ test('all 126 document Common definitions produce 756 correctly priced/scaled va
 });
 test('revised legacy rings and necklaces use their existing save IDs and new Common stats',()=>{
  const {P}=model(),p=P.normalizeProgress({version:10,inventoryVersion:1,classId:'Wizard',level:60,gearCounts:{'gear-necklace-agate-Common':1,'gear-ring-gem-Common':1},equipment:{necklace:'gear-necklace-agate-Common',ring:'gear-ring-gem-Common'}}),equipped=P.equippedItems(p);
- assert.equal(equipped.find(i=>i.templateId==='necklace-agate').name,'Dây Chuyền Thiên Sa');assert.equal(equipped.find(i=>i.templateId==='necklace-agate').primary.internalEnergy,1);assert.equal(equipped.find(i=>i.templateId==='ring-gem').primary.energy,1.5);assert.equal(P.formatStat('internalEnergy',.5),'1');assert.equal(P.formatStat('critChance',1.55),'1.6%');assert.equal(P.formatStat('energy',1.5),'1');
+ assert.equal(equipped.find(i=>i.templateId==='necklace-agate').name,'Dây Chuyền Thiên Sa');assert.equal(equipped.find(i=>i.templateId==='necklace-agate').primary.internalEnergy,3);assert.equal(equipped.find(i=>i.templateId==='ring-gem').primary.energy,5);assert.equal(P.formatStat('internalEnergy',.5),'1');assert.equal(P.formatStat('critChance',1.55),'1.6%');assert.equal(P.formatStat('energy',1.5),'1');
  assert.equal(P.standardItems().find(i=>i.templateId==='ring-green'&&i.rarity==='Common').primary.critDamage,1.5);
  const weapon=P.standardItems().find(i=>i.templateId==='weapon-wizard-60'&&i.rarity==='Common');p.gearCounts[weapon.id]=1;assert.equal(P.equipReason(weapon,{...p,level:59},'weapon'),'Cần cấp nhân vật 60.');
 });
 test('new equipment art covers every template and keeps all rarity/crafted variants on one specific cell',()=>{
- const {I,P}=model();assert.equal(I.keys.length,169);assert.equal(art.length,53);const cells=new Set();
+ const {I,P}=model();assert.equal(I.keys.length,172);assert.equal(art.length,56);const cells=new Set();
  for(const a of art){const actual=I.get(a.key);assert.equal(actual.atlas,a.atlas);assert.equal(actual.index,a.index);assert.equal(actual.premium,a.requiredLevel>=40);assert.ok(!cells.has(a.atlas+':'+a.index));cells.add(a.atlas+':'+a.index);assert.ok(existsSync(new URL('../dist/assets/item-atlas-'+a.atlas+'.webp',import.meta.url)));}
  for(const item of P.standardItems()){assert.doesNotMatch(I.gear(item),/data-item-art-fallback/);assert.equal(I.gear(item),I.gear({...item,id:item.id+'~craft-9-deadbeef'}));if(item.requiredLevel>=40)assert.equal(I.get('gear:'+item.templateId).premium,true);}
- const html=readFileSync(new URL('../dist/Remnant-of-the-Empire.html',import.meta.url),'utf8');for(let atlas=12;atlas<=15;atlas++){const bytes=readFileSync(new URL('../dist/assets/item-atlas-'+atlas+'.webp',import.meta.url));assert.ok(html.includes(bytes.toString('base64')));}
+ const html=readFileSync(new URL('../dist/Remnant-of-the-Empire.html',import.meta.url),'utf8');for(let atlas=12;atlas<=16;atlas++){const bytes=readFileSync(new URL('../dist/assets/item-atlas-'+atlas+'.webp',import.meta.url));assert.ok(html.includes(bytes.toString('base64')));}
 });
 test('Lv50–60 gear is neither crafted nor sold, and Arch sells Common gear through Lv35',()=>{
  const {Q,P}=model(),p=P.normalizeProgress({version:10,inventoryVersion:1,classId:'Fighter',level:60,relz:10000,world:{materials:{'industrial-sandal-5':10,'industrial-copper-5':10}}});

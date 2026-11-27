@@ -139,7 +139,7 @@ function utility(source,skill,target,ctx){if(root.RemnantNPCSkills?.utility(sour
  if(skill.shieldFlat||skill.shieldHealth||skill.shieldInnerPower)shield(source,target,R.shieldAmount(skill,source),skill.shieldTurns,ctx);
  for(const buff of skill.buffs||[])applyEffect(source,target,buff,ctx);
  if(skill.extraMove){const before=R.effectiveStat(source,'speed');source.turnMoveBonus=(source.turnMoveBonus||0)+skill.extraMove;source.maxMove=R.effectiveStat(source,'speed');source.move+=source.maxMove-before;}
- if(skill.manaGain)restoreEnergy(source,skill.manaGain,ctx);root.RemnantMartial?.utility(source,skill,target,ctx);
+ if(skill.manaGainRatio)restoreEnergy(source,R.effectiveStat(source,'energy')*skill.manaGainRatio,ctx);root.RemnantMartial?.utility(source,skill,target,ctx);
 }
 function areaHealingAmount(skill,target,source=target){if(skill.areaHealing?.healing){const r=R.healingRange(skill.areaHealing,source);return {min:r.min,max:r.max};}return Math.max(0,Math.floor((skill.areaHealing?.base||0)+Math.max(0,target.maxhp-target.hp)*(skill.areaHealing?.missingRatio||0)+1e-9));}
 function areaHealingTargets(source,skill,point,ctx){const eligible=actors(ctx).filter(a=>a.team===source.team&&a.hp>0),targets=R.affected(skill,source,point,eligible);if(skill.areaHealing?.alwaysSelf&&source.hp>0&&!targets.includes(source))targets.push(source);return targets;}

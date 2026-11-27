@@ -34,7 +34,7 @@ test('disabled combat skills expose their description and cooldown in a themed k
   const {dom,$,window,act}=setup({classId:'Wizard'});try{
     await act('move',{x:8,y:7.5});await act('wizard-fire','guard');const card=$('[data-id="wizard-fire"]').parentElement;
     card.focus();assert.equal($('#game-tooltip').hidden,false);assert.match($('#game-tooltip-content').textContent,/25% xác suất/);assert.match($('#game-tooltip-note').textContent,/hồi sau 1 lượt/);
-    key(window,card,' ',{code:'Space'});assert.equal($('#end-turn').disabled,false);assert.equal($('#round').textContent,'01');assert.equal($('#hero-mp').textContent,'7 / 9');
+    key(window,card,' ',{code:'Space'});assert.equal($('#end-turn').disabled,false);assert.equal($('#round').textContent,'01');assert.equal($('#hero-mp').textContent,'40 / 54');
     key(window,card,'Escape');assert.equal($('#game-tooltip').hidden,true);assert.equal($('[data-id="wizard-fire"]').disabled,true);
     touch(window,card);assert.equal($('#game-tooltip').hidden,false);$('#phase').click();assert.equal($('#game-tooltip').hidden,true);
   }finally{dom.window.close();}
@@ -42,7 +42,7 @@ test('disabled combat skills expose their description and cooldown in a themed k
 test('touching an available action keeps the existing one-tap action flow without an extra tooltip',async()=>{
   const {dom,$,window,ready}=setup({classId:'Paladin',learned:['paladin-shield']});try{
     await ready();touch(window,$('[data-id="paladin-shield"]'));assert.equal($('#action-popover').hidden,false);assert.equal($('#game-tooltip').hidden,true);assert.equal($('#popover-title').textContent,'Khiên Thánh');
-    $('#cancel').focus();const enter=new window.KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true});$('#cancel').dispatchEvent(enter);assert.equal(enter.defaultPrevented,false,'Enter must activate the focused Cancel button rather than the global cast shortcut.');assert.equal($('#hero-mp').textContent,'6 / 6');$('#cancel').click();assert.equal($('#action-popover').hidden,true);assert.equal($('#hero-mp').textContent,'6 / 6');
+    $('#cancel').focus();const enter=new window.KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true});$('#cancel').dispatchEvent(enter);assert.equal(enter.defaultPrevented,false,'Enter must activate the focused Cancel button rather than the global cast shortcut.');assert.equal($('#hero-mp').textContent,'45 / 45');$('#cancel').click();assert.equal($('#action-popover').hidden,true);assert.equal($('#hero-mp').textContent,'45 / 45');
   }finally{dom.window.close();}
 });
 test('test server uses a themed password dialog with focus trapping, Escape and outside dismissal',()=>{

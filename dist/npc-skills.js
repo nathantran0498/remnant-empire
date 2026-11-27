@@ -12,7 +12,7 @@ function kindFor(actor){return actor.rank==='miniboss'?(actor.archetype||'alpha'
 function kit(actor){
  const kind=kindFor(actor),[atlas,row]=ART_GROUPS[kind]||ART_GROUPS.guard;
  const {rows,aspect}=ART_SHEETS[atlas];
- return reviseKit(actor,buildKit(actor)).map((skill,index)=>({...skill,art:{atlas,index:row*4+index,rows,aspect}}));
+ return reviseKit(actor,buildKit(actor)).map((skill,index)=>({...skill,cost:(skill.cost||0)*5,art:{atlas,index:row*4+index,rows,aspect}}));
 }
 function buildKit(actor){
  const lv=actor.level||1,n=lv-1,kind=kindFor(actor),type=actor.damageType||'physical',attr=type==='magic'?'innerPower':'strength',scale=actor.damageScale||1;
@@ -86,7 +86,6 @@ function utility(source,skill,target,ctx){if(!skill.npcAllies&&!skill.npcAllyTar
  const recipients=skill.npcAllies?all.filter(a=>a.hp>0&&a.team===source.team&&(!skill.radius||Math.hypot(a.x-source.x,a.y-source.y)<=skill.radius)&&(!skill.allySpecies||skill.allySpecies.includes(a.foeType))):[target||source];
  for(const ally of recipients){if(skill.npcHeal)C.heal(ally,Math.max(skill.npcHeal.minimum,(ally.maxhp-ally.hp)*skill.npcHeal.missingRatio),ctx,{source,kind:'npcHeal'});for(const b of skill.buffs||[])C.applyEffect(source,ally,b,ctx);}return true;
 }
-function supportTarget(source,skill,all){if(!skill.npcAllyTarget)return source;return all.filter(a=>a.hp>0&&a.team===source.team&&Math.hypot(a.x-source.x,a.y-source.y)<=skill.range&&!a.statuses.disease).sort((a,b)=>a.hp/a.maxhp-b.hp/b.maxhp)[0]||source;}
 function body(skill,stats){if(!stats.foeType&&!skill.id.startsWith('npc-'))return '';const out=[];if(skill.description)out.push(R.escapeHTML(skill.description));if(skill.pierceProc)out.push(`${skill.pierceProc.chance}% xác suất bỏ qua ${R.round2(skill.pierceProc.power*100)}% Giáp khi đòn đánh trúng.`);if(skill.secondaryMissing)out.push(`Gây thêm sát thương Phép bằng ${skill.secondaryMissing.ratio*100}% Máu đã mất của mục tiêu, tối thiểu ${skill.secondaryMissing.minimum}.`);if(skill.npcHitHeal)out.push(`Khi đánh trúng hồi ${Math.floor(skill.npcHitHeal.flat+(stats.maxhp||stats.health)*skill.npcHitHeal.healthRatio)} Máu.`);if(skill.npcHeal)out.push(`Hồi ${skill.npcHeal.missingRatio*100}% Máu đã mất cho bản thân hoặc đồng minh trong ${skill.range}m, tối thiểu ${skill.npcHeal.minimum} Máu.`);if(skill.npcAllies)out.push(skill.allySpecies?'Áp dụng cho bản thân và Tiểu Hùng Quái còn sống.':`Áp dụng cho bản thân và đồng minh trong ${skill.radius}m.`);if(skill.npcDash)out.push(`Lướt tối đa ${skill.npcDash}m tới vị trí trống trước khi nhận hiệu ứng.`);return out.map(t=>'<p>'+t+'</p>').join('');}
 
 // Companions spend the same rank budget and use the same stats/skills as player classes.
@@ -101,7 +100,96 @@ function companionEquipment(build){
 }
 function companion(id){const build=COMPANIONS[id];if(!build)return null;const P=root.RemnantProgression,C=root.RemnantCombat,items=companionEquipment(build),p={classId:build.classId,level:build.level,ranks:build.ranks,equipment:Object.fromEntries(items.map(item=>[item.slot,item.id])),gearCounts:Object.fromEntries(items.map(item=>[item.id,1]))};
  const actor=C.makeActor(P.characterStats(p),{id,name:build.name,classId:build.classId,role:build.role+' · Đồng minh',level:build.level,team:'hero',equipmentItems:items,archetype:'guard',range:1.5,icon:R.CLASSES[build.classId].icon,x:3.5,y:7.5});actor.kit=[R.basicAttack(build.classId),...build.skills.map(id=>P.abilityFor(p,id))];actor.basic=actor.kit[0];return actor;}
-function usable(actor,skill){return skill.activation!=='passive'&&!(skill.id==='attack'&&actor.statuses.disarm)&&actor.hp>0&&!actor.statuses.stun&&!actor.statuses.freeze&&(!actor.statuses.silence||skill.id==='attack')&&(skill.type==='bonus'?actor.bonus&&!actor.statuses.paralysis&&!actor.statuses.electricShock:actor.action)&&actor.mana>=root.RemnantCombat.skillCost(actor,skill)&&!R.cooldownRemaining(actor.cooldowns?.[skill.id],actor.turnCount);}
+function usable(actor,skill){return skill.activation!=='passive'&&!(skill.id==='attack'&&actor.statuses.disarm)&&actor.hp>0&&!incapacitated(actor)&&(!actor.statuses.silence||skill.id==='attack')&&(skill.type==='bonus'?actor.bonus&&!actor.statuses.paralysis&&!actor.statuses.electricShock:actor.action)&&actor.mana>=root.RemnantCombat.skillCost(actor,skill)&&!R.cooldownRemaining(actor.cooldowns?.[skill.id],actor.turnCount);}
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const incapacitated=unit=>unit.statuses.stun||unit.statuses.freeze||unit.statuses.goldBind;
+const canReposition=unit=>!incapacitated(unit)&&R.effectiveStat(unit,'speed')>0;
+const hostile=skill=>skill.kind==='enemy'||R.isArea(skill)&&!!skill.damageType;
+function actionSkills(unit){
+ return unit.kit.filter(skill=>skill.type==='action'&&hostile(skill)&&usable(unit,skill))
+  .map(skill=>root.RemnantMartial.skillFor(unit,skill));
+}
+function attackPlan(unit,observers,ctx,{visible,landingNear}){
+ const C=root.RemnantCombat,skills=actionSkills(unit);
+ const power=Math.max(7,R.effectiveStat(unit,unit.damageType==='magic'?'innerPower':'strength'));
+ const reserve=R.energyRegen(unit);
+ let best=null;
+ for(const skill of skills)for(const target of observers){
+  const gap=distance(unit,target);
+  const self=skill.kind==='self'&&R.isArea(skill);
+  if(gap>(self?skill.radius:skill.range)+1e-6||(!skill.overWalls&&!visible(unit,target)))continue;
+  const landing=skill.teleportToTarget&&canReposition(unit)?landingNear(target,unit,skill.range):null;
+  if(skill.teleportToTarget&&!landing)continue;
+  // Keep the actor identity for combat lookups. A teleported strike still uses the same target.
+  const point=self?unit:target;
+  const targets=R.isArea(skill)?R.affected(skill,landing||unit,point,observers):[target];
+  const cost=C.skillCost(unit,skill),affordability=cost/(Math.max(1,unit.mana)+reserve);
+  let score=0;
+  for(const victim of targets){
+   const chance=R.hitChance(unit,victim,skill.accuracyBonus||0);
+   const {min,max}=C.previewAttack(unit,victim,skill,ctx);
+   const average=(min+max)/2,health=victim.hp+(victim.shield||0);
+   score+=chance*(Math.min(health,average)/power*10);
+   if(max>=health)score+=chance*(min>=health?7:3);
+   for(const effect of [skill.status,...(skill.statuses||[])]){
+    if(!effect||victim.statuses[effect.type])continue;
+    const control=['stun','freeze','root','silence','slow','knockback'].includes(effect.type);
+    const disabled=incapacitated(victim);
+    const relevant=effect.type==='silence'?victim.mana>=reserve
+      :effect.type==='root'||effect.type==='slow'?distance(unit,victim)>1.6
+      :true;
+    const healthBlocked=effect.type==='disease'&&victim.hp/victim.maxhp>.8;
+    if(!healthBlocked&&relevant&&(!control||!disabled))score+=(effect.chance??100)/100*(effect.requiresHit===false?1:chance)*(control?5:3);
+   }
+   if((skill.drain||skill.npcHitHeal)&&unit.hp<unit.maxhp*.72&&!unit.statuses.disease)score+=chance*2.5;
+  }
+  // A gap closer has value even at ordinary damage. Save it when already in melee.
+  if(landing)score+=gap>(unit.basic?.range??unit.range)+.05?5.5:-3;
+  if(skill.id!=='attack'){
+   score-=.6+affordability*4+Math.max(0,cost-reserve)*.045;
+   if(unit.lastTacticalSkill===skill.id)score-=1.25;
+  }
+  if(targets.length&&(!best||score>best.score))best={skill,target,point,targets,landing,score};
+ }
+ return best;
+}
+function supportPlan(unit,all,enemies,attack,visible,dashFrom){
+ const C=root.RemnantCombat,near=Math.min(...enemies.map(target=>distance(unit,target)));
+ const threatened=enemies.some(target=>distance(unit,target)<=(target.basic?.range||target.range||1.5)+1.2&&visible(unit,target));
+ const ownHealth=unit.hp/unit.maxhp,candidateCost=attack?C.skillCost(unit,attack.skill):0;
+ let best=null;
+ for(const skill of unit.kit){
+  if(skill.type!=='bonus'||hostile(skill)||!usable(unit,skill))continue;
+  const potential=skill.npcAllyTarget||skill.kind==='buff'
+   ? all.filter(ally=>ally.hp>0&&ally.team===unit.team&&distance(unit,ally)<=skill.range&&(ally===unit||visible(unit,ally)))
+   : [unit];
+  for(const target of potential){
+   const cost=C.skillCost(unit,skill);
+   let value=0,point=null;
+   if((skill.npcHeal||skill.healing)&&!target.statuses.disease&&target.hp/target.maxhp<.72)value+=5+4*(1-target.hp/target.maxhp);
+   if(skill.shieldFlat&&!target.shield&&(threatened||ownHealth<.55))value+=ownHealth<.55?5.5:3.5;
+   const recipients=skill.npcAllies?all.filter(ally=>ally.team===unit.team&&ally.hp>0
+    &&(!skill.radius||distance(unit,ally)<=skill.radius)&&(!skill.allySpecies||skill.allySpecies.includes(ally.foeType))):[target];
+   for(const buff of skill.buffs||[]){
+    const fresh=recipients.filter(ally=>!ally.buffs[buff.type]);
+    if(!fresh.length)continue;
+    const offensive=['precision','nextStrike','preyStrike','npcFury','npcPredator'].includes(buff.type);
+    if(offensive&&attack&&attack.targets.some(victim=>victim.hp+(victim.shield||0)>C.previewAttack(unit,victim,unit.basic||skill).min))value+=3.7;
+    if(!offensive&&(threatened||near<3))value+=ownHealth<.6?4:2.8;
+    if(fresh.length>1&&(threatened||attack))value+=2*(fresh.length-1);
+   }
+   if(skill.npcDash&&canReposition(unit)&&near<2.2){
+    point=dashFrom(skill.npcDash);
+    if(!point)continue;
+    value+=4;
+   }else if(skill.npcDash)continue;
+   if(unit.mana-cost<candidateCost)value-=5.5;
+   value-=2.5*cost/Math.max(1,unit.mana)+Math.max(0,cost-R.energyRegen(unit))*.05;
+   if(value>1.25&&(!best||value>best.value))best={skill,target,point,value};
+  }
+ }
+ return best;
+}
 function spend(actor,skill){actor.mana=R.round2(actor.mana-root.RemnantCombat.skillCost(actor,skill));actor[skill.type==='bonus'?'bonus':'action']=false;if(skill.cd)actor.cooldowns[skill.id]=R.createCooldown(actor.turnCount,skill.cd);}
-root.RemnantNPCSkills= {kit,prepareAttack,onHit,afterDeath,stat,multiplier,utility,supportTarget,body,ART_GROUPS,ART_SHEETS,COMPANIONS,companion,usable,spend};
+root.RemnantNPCSkills= {kit,prepareAttack,onHit,afterDeath,stat,multiplier,utility,body,ART_GROUPS,ART_SHEETS,COMPANIONS,companion,usable,spend,actionSkills,attackPlan,supportPlan,canReposition};
 })(globalThis);

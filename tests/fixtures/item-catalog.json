@@ -851,7 +851,7 @@
       ],
       "primary": {
         "magicResist": 2,
-        "energy": 1
+        "energy": 3
       },
       "price": 30
     },
@@ -866,7 +866,7 @@
       ],
       "primary": {
         "magicResist": 4,
-        "energy": 1
+        "energy": 5
       },
       "price": 90
     },
@@ -881,7 +881,7 @@
       ],
       "primary": {
         "magicResist": 6,
-        "energy": 2
+        "energy": 8
       },
       "price": 165
     },
@@ -896,7 +896,7 @@
       ],
       "primary": {
         "magicResist": 10,
-        "energy": 3
+        "energy": 12
       },
       "price": 315
     },
@@ -911,7 +911,7 @@
       ],
       "primary": {
         "magicResist": 14,
-        "energy": 3
+        "energy": 17
       },
       "price": 465
     },
@@ -1093,7 +1093,7 @@
       ],
       "primary": {
         "innerPower": 3,
-        "internalEnergy": 0.5
+        "internalEnergy": 2
       },
       "price": 165
     },
@@ -1131,7 +1131,7 @@
       ],
       "primary": {
         "innerPower": 6,
-        "internalEnergy": 0.5
+        "internalEnergy": 2
       },
       "price": 315
     },
@@ -1169,7 +1169,7 @@
       ],
       "primary": {
         "innerPower": 10,
-        "internalEnergy": 1
+        "internalEnergy": 3
       },
       "price": 465
     },
@@ -1205,7 +1205,7 @@
         "Wizard"
       ],
       "primary": {
-        "energy": 1
+        "energy": 3
       },
       "price": 240
     },
@@ -1241,7 +1241,7 @@
         "Wizard"
       ],
       "primary": {
-        "energy": 1.5
+        "energy": 5
       },
       "price": 390
     },
@@ -1489,7 +1489,7 @@
       "id": "helmet-heavy-45",
       "name": "Vọng Tinh Khôi",
       "slot": "helmet",
-      "requiredLevel": 45,
+      "requiredLevel": 40,
       "classes": [
         "Fighter",
         "Paladin"
@@ -1504,7 +1504,7 @@
       "id": "helmet-light-45",
       "name": "Vọng Tinh Mạo",
       "slot": "helmet",
-      "requiredLevel": 45,
+      "requiredLevel": 40,
       "classes": [
         "Rogue",
         "Ranger"
@@ -1519,14 +1519,14 @@
       "id": "helmet-cloth-45",
       "name": "Vọng Tinh Quan",
       "slot": "helmet",
-      "requiredLevel": 45,
+      "requiredLevel": 40,
       "classes": [
         "Warlock",
         "Wizard"
       ],
       "primary": {
         "magicResist": 18,
-        "energy": 3
+        "energy": 23
       },
       "price": 690
     },
@@ -1534,14 +1534,14 @@
       "id": "helmet-heavy-55",
       "name": "Huyễn Ảnh Thần Khôi",
       "slot": "helmet",
-      "requiredLevel": 55,
+      "requiredLevel": 50,
       "classes": [
         "Fighter",
         "Paladin"
       ],
       "primary": {
         "armor": 22,
-        "health": 48
+        "health": 65
       },
       "price": 840
     },
@@ -1549,7 +1549,7 @@
       "id": "helmet-light-55",
       "name": "Huyễn Ảnh Kim Mạo",
       "slot": "helmet",
-      "requiredLevel": 55,
+      "requiredLevel": 50,
       "classes": [
         "Rogue",
         "Ranger"
@@ -1564,14 +1564,14 @@
       "id": "helmet-cloth-55",
       "name": "Huyễn Ảnh Vân Quan",
       "slot": "helmet",
-      "requiredLevel": 55,
+      "requiredLevel": 50,
       "classes": [
         "Warlock",
         "Wizard"
       ],
       "primary": {
         "magicResist": 22,
-        "energy": 4
+        "energy": 30
       },
       "price": 840
     },
@@ -1850,7 +1850,7 @@
         "Wizard"
       ],
       "primary": {
-        "energy": 2
+        "energy": 8
       },
       "price": 540
     },
@@ -1886,7 +1886,7 @@
         "Wizard"
       ],
       "primary": {
-        "energy": 2.5
+        "energy": 12
       },
       "price": 690
     },
@@ -1922,7 +1922,7 @@
         "Wizard"
       ],
       "primary": {
-        "energy": 3
+        "energy": 17
       },
       "price": 840
     },
@@ -1960,7 +1960,7 @@
       ],
       "primary": {
         "innerPower": 15,
-        "internalEnergy": 1.5
+        "internalEnergy": 3
       },
       "price": 615
     },
@@ -1998,7 +1998,7 @@
       ],
       "primary": {
         "innerPower": 21,
-        "internalEnergy": 1.5
+        "internalEnergy": 4
       },
       "price": 765
     },
@@ -2036,9 +2036,51 @@
       ],
       "primary": {
         "innerPower": 27,
-        "internalEnergy": 2
+        "internalEnergy": 4
       },
       "price": 915
+    },
+    {
+      "id": "helmet-heavy-60",
+      "name": "Xích Hồn Thần Khôi",
+      "slot": "helmet",
+      "requiredLevel": 60,
+      "classes": [
+        "Fighter",
+        "Paladin"
+      ],
+      "primary": {
+        "armor": 28,
+        "health": 84
+      }
+    },
+    {
+      "id": "helmet-light-60",
+      "name": "Xích Hồn Kim Mạo",
+      "slot": "helmet",
+      "requiredLevel": 60,
+      "classes": [
+        "Rogue",
+        "Ranger"
+      ],
+      "primary": {
+        "armor": 14,
+        "magicResist": 14
+      }
+    },
+    {
+      "id": "helmet-cloth-60",
+      "name": "Xích Hồn Vân Quan",
+      "slot": "helmet",
+      "requiredLevel": 60,
+      "classes": [
+        "Warlock",
+        "Wizard"
+      ],
+      "primary": {
+        "magicResist": 28,
+        "energy": 38
+      }
     }
   ]
 }

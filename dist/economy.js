@@ -1,12 +1,12 @@
 (function(root){
 'use strict';
 const R=root.RemnantRules,I=root.RemnantItemArt,MAX_COUNT=1e9,MAX_RELZ=999999999999;
-const ITEMS={heal:{id:'heal',name:'Tiểu hoàn đan',icon:'✚',color:'#c86d68',price:15,sell:7,type:'bonus',healing:{min:12,max:24}},energy:{id:'energy',name:'Tiểu linh lộ',icon:'✧',color:'#75b2dc',price:15,sell:7,type:'bonus',manaRestore:{min:1,max:2}}};
+const ITEMS={heal:{id:'heal',name:'Tiểu hoàn đan',icon:'✚',color:'#c86d68',price:15,sell:7,type:'bonus',healing:{min:12,max:24}},energy:{id:'energy',name:'Tiểu linh lộ',icon:'✧',color:'#75b2dc',price:15,sell:7,type:'bonus',manaRestore:{min:6,max:12}}};
 Object.assign(ITEMS,{
  'iron-heal':{id:'iron-heal',name:'Thiết Hoàn Đan',requiredLevel:10,icon:'✚',color:'#c86d68',price:40,sell:20,type:'bonus',healing:{min:18,max:36}},
- 'iron-energy':{id:'iron-energy',name:'Thiết Linh Lộ',requiredLevel:10,icon:'✧',color:'#75b2dc',price:40,sell:20,type:'bonus',manaRestore:{min:1.5,max:3}},
+ 'iron-energy':{id:'iron-energy',name:'Thiết Linh Lộ',requiredLevel:10,icon:'✧',color:'#75b2dc',price:40,sell:20,type:'bonus',manaRestore:{min:9,max:18}},
  'copper-heal':{id:'copper-heal',name:'Đồng Hoàn Đan',requiredLevel:30,icon:'✚',color:'#c86d68',price:90,sell:45,type:'bonus',healing:{min:27,max:54}},
- 'copper-energy':{id:'copper-energy',name:'Đồng Linh Lộ',requiredLevel:30,icon:'✧',color:'#75b2dc',price:90,sell:45,type:'bonus',manaRestore:{min:2.2,max:4.5}}
+ 'copper-energy':{id:'copper-energy',name:'Đồng Linh Lộ',requiredLevel:30,icon:'✧',color:'#75b2dc',price:90,sell:45,type:'bonus',manaRestore:{min:12,max:24}}
 });
 const COACH_FARE=50,RECALL_ITEM={id:'recall-stone',name:'Đá Hồi Thành',rarity:'Common',price:50,sell:25};
 const COMPANION_TOKEN={id:'companion-sigil',name:'Lệnh Bài Hiệu Triệu'};
