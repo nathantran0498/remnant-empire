@@ -76,6 +76,23 @@ LAYOUTS['cave-veins']={
   {type:'caveCrystal',x:12.8,y:1.7,variant:0}],
  cavePools:[{x:9,y:.8,w:5,h:1.2},{x:2.3,y:9.8,w:3.6,h:1.5}]
 };
+const DEEP_CAVE_IDS=['cave-amethyst','cave-copper-vault'];
+LAYOUTS['cave-amethyst']={id:'cave-amethyst',name:'Khoang Tử Tinh',theme:'cave',deepCave:true,seed:36147,
+ obstacles:[{type:'caveSpire',x:8.1,y:4.5,r:1,size:2,variant:1},
+  {type:'caveSpire',x:13.2,y:9.5,r:1.1,size:2.3,variant:1},{type:'caveSpire',x:17.6,y:6.1,r:.85,size:1.7,variant:0},
+  {type:'caveWall',x:1.8,y:1.1,w:5.3,h:1.5},{type:'caveWall',x:13.5,y:1.3,w:3.1,h:1.15}],
+ props:[{type:'caveCrystal',x:3.2,y:3.2,size:1.55,variant:0},{type:'caveCrystal',x:10.2,y:10.7,size:1.5,variant:1},
+  {type:'caveCrystal',x:19,y:3.3,size:1.35,variant:1}],
+ cavePools:[{x:1,y:9.5,w:3.8,h:1.85},{x:16.6,y:9.2,w:3,h:2.1}]
+};
+LAYOUTS['cave-copper-vault']={id:'cave-copper-vault',name:'Hành Lang Mạch Đồng',theme:'cave',deepCave:true,seed:38273,
+ obstacles:[{type:'caveSpire',x:6.7,y:9.1,r:1,size:2,variant:0},
+  {type:'caveSpire',x:12.9,y:4,r:1.15,size:2.3,variant:1},{type:'caveSpire',x:17.4,y:8.6,r:.9,size:1.8,variant:1},
+  {type:'caveWall',x:6.5,y:1.1,w:4.4,h:1.3},{type:'caveWall',x:9.7,y:9.6,w:4.7,h:1.1}],
+ props:[{type:'caveCrystal',x:3,y:4,size:1.45,variant:1},{type:'caveCrystal',x:9.3,y:3.5,size:1.25,variant:0},
+  {type:'caveCrystal',x:15.6,y:10.8,size:1.55,variant:0}],
+ cavePools:[{x:.9,y:1.2,w:4.1,h:1.6},{x:15.8,y:1,w:3.65,h:1.5}]
+};
 const FRONTIER_IDS=Object.keys(LAYOUTS).filter(id=>LAYOUTS[id].theme==='frontier');
 const FOREST_IDS=Object.keys(LAYOUTS).filter(id=>!['swamp','war','frontier','mawles','cave'].includes(LAYOUTS[id].theme)),SWAMP_IDS=Object.keys(LAYOUTS).filter(id=>LAYOUTS[id].theme==='swamp'),WAR_IDS=Object.keys(LAYOUTS).filter(id=>LAYOUTS[id].theme==='war');
 function get(id){const layout=LAYOUTS[id]||LAYOUTS[DEFAULT];return {...layout,...(layout.road?{road:layout.road.map(p=>({...p}))}:{}),obstacles:layout.obstacles.map(o=>({...o})),fires:(layout.fires||[]).map(f=>({...f})),props:(layout.props||[]).map(p=>({...p}))};}
@@ -84,7 +101,7 @@ function blocksPoint(obstacles,p,padding=0){
   p.x>o.x-padding&&p.x<o.x+o.w+padding&&p.y>o.y-padding&&p.y<o.y+o.h+padding);
 }
 function choose(random=Math.random){const n=Number(random());return FOREST_IDS[Math.floor(Math.max(0,Math.min(.999999,Number.isFinite(n)?n:0))*FOREST_IDS.length)];}
-function chooseForZone(zoneId,random=Math.random){if(zoneId==='mawles-cave')return CAVE_IDS[root.RemnantRules.rollInt(0,CAVE_IDS.length-1,random)];if(zoneId==='mawles')return MAWLES_IDS[root.RemnantRules.rollInt(0,MAWLES_IDS.length-1,random)];if(zoneId==='frontier')return FRONTIER_IDS[root.RemnantRules.rollInt(0,FRONTIER_IDS.length-1,random)];if(zoneId==='bolspock')return WAR_IDS[root.RemnantRules.rollInt(0,WAR_IDS.length-1,random)];if(zoneId!=='taxorr')return zoneId==='irrowa'?choose(random):DEFAULT;return SWAMP_IDS[root.RemnantRules.rollInt(0,SWAMP_IDS.length-1,random)];}
+function chooseForZone(zoneId,random=Math.random){if(zoneId==='mawles-cave-depths')return DEEP_CAVE_IDS[root.RemnantRules.rollInt(0,DEEP_CAVE_IDS.length-1,random)];if(zoneId==='mawles-cave')return CAVE_IDS[root.RemnantRules.rollInt(0,CAVE_IDS.length-1,random)];if(zoneId==='mawles')return MAWLES_IDS[root.RemnantRules.rollInt(0,MAWLES_IDS.length-1,random)];if(zoneId==='frontier')return FRONTIER_IDS[root.RemnantRules.rollInt(0,FRONTIER_IDS.length-1,random)];if(zoneId==='bolspock')return WAR_IDS[root.RemnantRules.rollInt(0,WAR_IDS.length-1,random)];if(zoneId!=='taxorr')return zoneId==='irrowa'?choose(random):DEFAULT;return SWAMP_IDS[root.RemnantRules.rollInt(0,SWAMP_IDS.length-1,random)];}
 function oval(g,x,y,rx,ry,color){g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill();}
 // Shared creature art in map metres and arena pixels, without UI or hit geometry.
 function drawCreature(g,species,x,y,size=1,time=0,boss=false){

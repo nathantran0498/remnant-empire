@@ -835,5 +835,8 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 .item-atlas-16{background-image:url(item-atlas-16.webp)}
 
 .actor-art[data-actor-sheet="venom"]{background-image:url(actor-venom.webp)}
-.actor-art[data-actor-id="caveApe"]{filter:grayscale(1) brightness(.76) contrast(1.14)}
+.actor-art[data-actor-sheet="arachnids"]{background-image:url(actor-arachnids.webp)}
+.actor-art[data-actor-sheet="mawles"][data-actor-id="caveApe"]{filter:grayscale(1) brightness(.76) contrast(1.14)}
+.actor-art.cave-portrait{background-image:url(foe-cave-portraits.webp);background-size:200% 200%}
 .art-cave{background-image:url(skill-cave.webp)}
+.art-deepcave{background-image:url(skill-deepcave.webp)}

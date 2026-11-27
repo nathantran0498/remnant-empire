@@ -3,9 +3,9 @@
 const WIDTH=72,HEIGHT=40,STEP=.5;
 // Keep the original seeded layout, then add groups without moving saved entities.
 const BASE_ENCOUNTER_COUNTS={irrowa:9,taxorr:9,bolspock:7,mawles:10};
-const ENCOUNTER_COUNTS={irrowa:15,taxorr:16,bolspock:14,frontier:17,mawles:17,'mawles-cave':9};
-const ZONE_LEVELS={irrowa:[1,5],taxorr:[6,11],bolspock:[12,18],frontier:[19,25],mawles:[26,32],'mawles-cave':[31,34]};
-const REGIONS={solgaard:{id:'solgaard',name:'SOLGAARD',levelLabel:'Lv1–34',zones:['solgaard','irrowa','taxorr','bolspock','frontier','mawles']}};
+const ENCOUNTER_COUNTS={irrowa:15,taxorr:16,bolspock:14,frontier:17,mawles:17,'mawles-cave':9,'mawles-cave-depths':11};
+const ZONE_LEVELS={irrowa:[1,5],taxorr:[6,11],bolspock:[12,18],frontier:[19,25],mawles:[26,32],'mawles-cave':[31,34],'mawles-cave-depths':[33,38]};
+const REGIONS={solgaard:{id:'solgaard',name:'SOLGAARD',levelLabel:'Lv1–38',zones:['solgaard','irrowa','taxorr','bolspock','frontier','mawles']}};
 // Portals are fixed world landmarks; reset visits only regenerates encounters/resources.
 const PORTALS={
  solgaard:[{id:'portal-solgaard-mawles',x:3.3,y:20.1,destination:'mawles',arrivalPortalId:'portal-mawles-solgaard',name:'Lối tới Thung lũng Mawles',color:'#c8e8a1'},{id:'portal-solgaard-taxorr',x:35.9,y:38.1,destination:'taxorr',arrivalPortalId:'portal-taxorr-solgaard',name:'Cổng tới Đầm lầy Taxorr',color:'#c2a4ee'},{id:'portal-solgaard-irrowa',x:69.2,y:19.6,destination:'irrowa',arrivalPortalId:'portal-irrowa-solgaard',name:'Cổng tới Rừng Irrawa',color:'#8ce5cf'}],
@@ -14,7 +14,9 @@ const PORTALS={
  bolspock:[{id:'portal-bolspock-irrowa',x:3.6,y:31.3,destination:'irrowa',arrivalPortalId:'portal-irrowa-bolspock',name:'Cổng về Rừng Irrawa',color:'#8ce5cf'},{id:'portal-bolspock-frontier',x:62.8,y:8.7,destination:'frontier',arrivalPortalId:'portal-frontier-bolspock',name:'Cổng tới Tiền đồn Biên giới',color:'#e9bd7f'}],
  mawles:[{id:'portal-mawles-solgaard',x:80,y:41,destination:'solgaard',arrivalPortalId:'portal-solgaard-mawles',name:'Cổng về Thành Solgaard',color:'#f0d49a'},
   {id:'portal-mawles-cave',x:43,y:6.1,destination:'mawles-cave',arrivalPortalId:'portal-cave-mawles',name:'Thủy Động Mawles tầng 1',color:'#90e6df'}],
- 'mawles-cave':[{id:'portal-cave-mawles',x:3.3,y:26,destination:'mawles',arrivalPortalId:'portal-mawles-cave',name:'Lối về Thung lũng Mawles',color:'#d8e2b4'}],
+ 'mawles-cave':[{id:'portal-cave-mawles',x:3.3,y:26,destination:'mawles',arrivalPortalId:'portal-mawles-cave',name:'Lối về Thung lũng Mawles',color:'#d8e2b4'},
+  {id:'portal-cave-depths',x:44,y:27.3,destination:'mawles-cave-depths',arrivalPortalId:'portal-depths-cave',name:'Lối lên Thủy Động Mawles tầng 2',color:'#c3adf6'}],
+ 'mawles-cave-depths':[{id:'portal-depths-cave',x:4.3,y:27.7,destination:'mawles-cave',arrivalPortalId:'portal-cave-depths',name:'Lối về Thủy Động Mawles tầng 1',color:'#90e6df'}],
  frontier:[{id:'portal-frontier-bolspock',x:8,y:45,destination:'bolspock',arrivalPortalId:'portal-bolspock-frontier',name:'Cổng về Hậu tuyến Bolspock',color:'#efb285'}]
 };
 const COACHES={
@@ -59,7 +61,9 @@ Object.assign(FOES,{
 Object.assign(FOES,{
  venomCobra:{name:'Độc Khổng Xà',icon:'◈',role:'Tầm xa · Độc phép',kind:'venomCobra',species:'venomCobra',anchorLevel:31,minLevel:31,maxLevel:33,health:222,growth:18,strength:88,powerGrowth:7,armor:30,armorGrowth:2,magicResist:52,resistGrowth:3.2,accuracy:45,evasion:23,energy:11,regen:4.2,agility:24,move:5.6,range:4.5,type:'magic'},
  caveApe:{name:'Thủy Động Hầu',icon:'✦',role:'Cận chiến · Chấn động',kind:'caveApe',species:'caveApe',anchorLevel:32,minLevel:32,maxLevel:34,health:313,growth:23,strength:97,powerGrowth:7,armor:56,armorGrowth:3,magicResist:39,resistGrowth:2,accuracy:48,evasion:21,energy:10,regen:3.7,agility:24,move:6.5,range:1.5,type:'physical'},
- caveBear:{name:'Hùng Quái',icon:'♟',role:'Cận chiến · Chống chịu',kind:'caveBear',species:'caveBear',anchorLevel:33,minLevel:33,maxLevel:34,health:440,growth:28,strength:76,powerGrowth:5,armor:69,armorGrowth:3.8,magicResist:47,resistGrowth:2.4,accuracy:44,evasion:18,energy:10,regen:3.8,agility:16,move:5.5,range:1.5,type:'physical',healthWeight:1.16,powerWeight:.9}
+ caveBear:{name:'Hùng Quái',icon:'♟',role:'Cận chiến · Chống chịu',kind:'caveBear',species:'caveBear',anchorLevel:33,minLevel:33,maxLevel:34,health:440,growth:28,strength:76,powerGrowth:5,armor:69,armorGrowth:3.8,magicResist:47,resistGrowth:2.4,accuracy:44,evasion:18,energy:10,regen:3.8,agility:16,move:5.5,range:1.5,type:'physical',healthWeight:1.16,powerWeight:.9},
+ venomSpider:{name:'Độc Tri Thù',icon:'✦',role:'Phép thuật · Tơ độc và áp sát',kind:'venomSpider',species:'venomSpider',anchorLevel:35,minLevel:35,maxLevel:37,health:308,growth:24,strength:107,powerGrowth:6,armor:45,armorGrowth:2.7,magicResist:59,resistGrowth:3.4,accuracy:50,evasion:28,energy:12,regen:4.7,agility:28,move:6.1,range:3.8,type:'magic',healthWeight:.94},
+ venomScorpion:{name:'Độc Hạt Tử',icon:'◆',role:'Cận chiến · Phép thuật và Làm Chậm',kind:'venomScorpion',species:'venomScorpion',anchorLevel:37,minLevel:37,maxLevel:38,health:400,growth:30,strength:115,powerGrowth:6,armor:68,armorGrowth:3.6,magicResist:52,resistGrowth:2.8,accuracy:53,evasion:17,energy:11,regen:4.4,agility:20,move:5.8,range:1.5,type:'magic',healthWeight:1.08}
 });
 const member=(type,level)=>({type,level});
 function encounter([id,name,x,y,members]){const first=members[0],foe=FOES[first.type],pack=['wolf','crocodile','bat','leopard'].includes(foe.species)&&foe.rank!=='miniboss';const roster=pack?Array.from({length:3},()=>({...first})):members;return {id,name,x,y,members:roster,icon:foe.icon,reward:roster.reduce((sum,m)=>sum+enemyXP(m),0)};}
@@ -233,6 +237,7 @@ ZONES.mawles={id:'mawles',name:'Thung lũng Mawles',subtitle:'Nắng vàng, hoa 
 
 const caveWall=(x,y,w,h)=>({x,y,w,h,type:'caveWall'});
 const cavePool=(x,y,w,h)=>({x,y,w,h,type:'cavePool',ellipse:true});
+const caveSpire=(x,y,r,variant)=>({x,y,r,variant,size:r*1.8,type:'caveSpire'});
 const CAVE_WALLS=[
  caveWall(0,0,54,1.55),caveWall(0,28.5,54,1.5),caveWall(0,1.55,1.8,26.95),caveWall(52.6,1.55,1.4,26.95),
  caveWall(12.2,1.55,2.75,8),caveWall(12.2,13.8,2.75,6.8),caveWall(24.2,10.3,2.9,18.2),
@@ -242,13 +247,28 @@ const CAVE_WALLS=[
 ];
 ZONES['mawles-cave']={
  id:'mawles-cave',name:'Thủy Động Mawles tầng 1',subtitle:'Mạch nước lạnh chảy qua những vách đá vôi',
- width:54,height:30,spawn:{x:5.4,y:25.8},color:'#478e8f',npcs:[],encounters:[],resources:[],
+ cave:true,width:54,height:30,spawn:{x:5.4,y:25.8},color:'#478e8f',npcs:[],encounters:[],resources:[],
  obstacles:[...CAVE_WALLS,cavePool(8.6,21.6,2.8,3),cavePool(17.2,2.2,4.7,3),
   cavePool(29.3,23.8,4.4,3.2),cavePool(42.2,2.55,5.8,3.4),cavePool(48.9,21.9,2.7,4)],
  props:[[4.5,23],[10.6,9.2],[15.6,8],[17,20.7],[23,13.3],[23,26.9],[29,3.6],[34.7,15.5],
-  [38.6,20],[44,15.6],[44,26],[49.7,7.6],[51.55,17.9]].map(([x,y],i)=>({x,y,type:'caveCrystal',variant:i%5}))
+  [38.6,20],[44,15.6],[43.2,25.5],[49.7,7.6],[51.55,17.9]].map(([x,y],i)=>({x,y,type:'caveCrystal',variant:i%5}))
 };
 RESOURCE_COUNTS['mawles-cave']={copper:[2,3],stone:[3,5]};
+ZONES['mawles-cave-depths']={
+ id:'mawles-cave-depths',name:'Thủy Động Mawles tầng 2',subtitle:'Mạch đồng và những cột tinh thể tím trong các khoang đá',
+ cave:true,deepCave:true,width:60,height:34,spawn:{x:6,y:27.1},color:'#7069a1',npcs:[],encounters:[],resources:[],
+ obstacles:[caveWall(0,0,60,1.7),caveWall(0,32.4,60,1.6),caveWall(0,1.7,1.8,30.7),caveWall(58.3,1.7,1.7,30.7),
+  caveWall(15.5,1.7,2.5,9.7),caveWall(14.3,23.1,2.3,9.3),caveWall(1.8,17.7,9.2,2.1),
+  caveWall(24.5,12.1,10.5,2.1),caveWall(31,24.2,8.8,2.1),caveWall(41.8,1.7,2.4,8),
+  caveWall(49,18.9,2.5,7.3),caveWall(40.4,29.5,8.1,2.9),
+  cavePool(3.6,4,6.6,4.1),cavePool(24,27.4,4.8,3.6),cavePool(38.5,17,5.1,4.2),cavePool(51.8,4.8,4.4,3.7),
+  caveSpire(12.4,10.3,1.1,1),caveSpire(23,20.1,1.45,1),caveSpire(34.6,19.7,1.3,0),
+  caveSpire(38.2,7,1.2,1),caveSpire(45.9,13.7,1.4,1),caveSpire(47.6,23.3,1.1,0),caveSpire(55.3,24.7,1.25,1)],
+ props:[[4.3,10.4,1.3],[6.3,21.3,1.55],[11.8,28.3,1.45],[18.6,5.2,1.55],[20,21.7,1.3],[22.7,10.5,1.5],
+  [25.5,3.9,1.4],[28,15.4,1.5],[32,9.2,1.2],[34,28.1,1.65],[39.7,11.8,1.4],[41.9,22.4,1.45],
+  [45.3,31.5,1.25],[47.8,4,1.55],[52.4,17.8,1.35],[56.1,11,1.5],[56.4,31,1.6]].map(([x,y,size],i)=>({x,y,size,type:'caveCrystal',variant:i%2}))
+};
+RESOURCE_COUNTS['mawles-cave-depths']={copper:[6,9],stone:[2,4]};
 
 const MAWLES_BASE_OBSTACLES=ZONES.mawles.obstacles.map(o=>({...o}));
 const MAWLES_BASE_PROPS=ZONES.mawles.props.map(o=>({...o}));
@@ -302,20 +322,31 @@ const CAVE_ENCOUNTERS=[
 ];
 const CAVE_RESOURCE_SITES=[[6,20.3],[10.6,4.8],[11,13.7],[16.8,18.1],[22.5,6.5],[22.5,20.5],
  [28,8.6],[34,16],[35.8,25.2],[41.3,18.1],[48.7,7.3],[49.9,19.1]];
-function generateCave(seed){
- const random=seeded(seed||31434),base=ZONES['mawles-cave'],zone={...base,encounters:[],resources:[]};
+const DEPTHS_ENCOUNTERS=[
+ ['caveBear',33,9,25.7,1],['caveBear',34,9.5,13.6,2],['venomSpider',35,19.9,25.5,2],
+ ['venomSpider',35,21,8.6,1],['venomSpider',36,29,18.2,2],['venomSpider',36,30,6.2,2],
+ ['venomSpider',37,38,12,2],['venomSpider',37,45,25.7,2],['venomScorpion',37,47,7.3,2],
+ ['venomScorpion',38,54.5,13.7,2],['venomScorpion',38,54.1,29.5,3]
+];
+const DEPTHS_RESOURCE_SITES=[[5.7,22.6],[4.2,12.9],[11.7,6.4],[12.6,22.1],[11.7,30.3],[18.5,14.8],
+ [20.2,31],[24.9,7],[26.2,17.4],[28.8,22.1],[31.5,3.8],[35.8,15.9],[37,28.5],[43.8,11.4],
+ [45.8,21.1],[50.2,11.3],[54.7,19.4],[56.1,27.3]];
+function generateCave(id,seed){
+ const base=ZONES[id],deep=base.deepCave,random=seeded(seed||(deep?33338:31434)),zone={...base,encounters:[],resources:[]};
+ const encounters=deep?DEPTHS_ENCOUNTERS:CAVE_ENCOUNTERS,resourceSites=deep?DEPTHS_RESOURCE_SITES:CAVE_RESOURCE_SITES;
+ const prefix=deep?'cave-depths':'cave';
  const position=(x,y)=>{const point={x:x+(random()-.5)*.9,y:y+(random()-.5)*.9};return walkable(zone,point)?point:{x,y};};
- for(const [i,[type,level,x,y,count]] of CAVE_ENCOUNTERS.entries()){
+ for(const [i,[type,level,x,y,count]] of encounters.entries()){
   const p=position(x,y),extra=i>0&&count<(type==='caveBear'?2:3)&&random()<.45?1:0;
   const members=Array.from({length:count+extra},()=>member(type,level));
-  zone.encounters.push(encounter([`cave-pack-${i}`,'Nhóm '+FOES[type].name,p.x,p.y,members]));
+  zone.encounters.push(encounter([`${prefix}-pack-${i}`,'Nhóm '+FOES[type].name,p.x,p.y,members]));
  }
- const sites=CAVE_RESOURCE_SITES.map(site=>({site,order:random()})).sort((a,b)=>a.order-b.order);
+ const sites=resourceSites.map(site=>({site,order:random()})).sort((a,b)=>a.order-b.order);
  for(const [type,[min,max]] of Object.entries(RESOURCE_COUNTS[zone.id])){
   const count=min+Math.floor(random()*(max-min+1));
   for(let i=0;i<count;i++){
    const {site}=sites.pop();
-   zone.resources.push({id:`cave-${type}-${i}`,type,name:RESOURCES[type].name,icon:RESOURCES[type].icon,...position(...site)});
+   zone.resources.push({id:`${prefix}-${type}-${i}`,type,name:RESOURCES[type].name,icon:RESOURCES[type].icon,...position(...site)});
   }
  }
  return zone;
@@ -434,7 +465,9 @@ function addRoamingEncounters(zone,seed){
 }
 
 const visits=new Map();
-function generateZone(id,seed){if(!seed)return ZONES[id];const key=id+':'+seed;if(visits.has(key))return visits.get(key);if(['bolspock','frontier','mawles','mawles-cave'].includes(id)){const zone=id==='mawles-cave'?generateCave(seed):id==='mawles'?generateMawles(seed):id==='frontier'?generateFrontier(seed):generateBolspock(seed);addRoamingEncounters(zone,seed);visits.set(key,zone);if(visits.size>20)visits.delete(visits.keys().next().value);return zone;}const random=seeded(seed),base=ZONES[id],zone={...base,npcs:base.npcs.map(n=>({...n})),encounters:[],resources:[],obstacles:[]};const n=(min,max)=>min+Math.floor(random()*(max-min+1));
+const zoneGenerators={bolspock:generateBolspock,frontier:generateFrontier,mawles:generateMawles,
+ 'mawles-cave':seed=>generateCave('mawles-cave',seed),'mawles-cave-depths':seed=>generateCave('mawles-cave-depths',seed)};
+function generateZone(id,seed){if(!seed)return ZONES[id];const key=id+':'+seed;if(visits.has(key))return visits.get(key);if(zoneGenerators[id]){const zone=zoneGenerators[id](seed);addRoamingEncounters(zone,seed);visits.set(key,zone);if(visits.size>20)visits.delete(visits.keys().next().value);return zone;}const random=seeded(seed),base=ZONES[id],zone={...base,npcs:base.npcs.map(n=>({...n})),encounters:[],resources:[],obstacles:[]};const n=(min,max)=>min+Math.floor(random()*(max-min+1));
  if(id==='solgaard'){zone.obstacles=base.obstacles.map(o=>{if(o.type!=='ruin')return {...o};const moved={...o,x:o.x+(random()-.5)*1.4,y:o.y+(random()-.5)*1.4};return zone.npcs.some(p=>p.x>moved.x-.28&&p.x<moved.x+moved.w+.28&&p.y>moved.y-.28&&p.y<moved.y+moved.h+.28)?{...o}:moved;});zone.spawn=[{x:36,y:34},{x:36,y:6},{x:6,y:20},{x:66,y:20}][n(0,3)];}
  else{zone.spawn={x:4+random()*5,y:32+random()*4};const occupied=[zone.spawn,MINIBOSSES[id],...(base.portals||[])];const place=(near)=>{for(let attempt=0;attempt<300;attempt++){const point=near?{x:near.x+2+random()*3,y:near.y-1-random()*3}:{x:4+random()*64,y:4+random()*32};if(occupied.every(p=>Math.hypot(p.x-point.x,p.y-point.y)>2.3)){occupied.push(point);return point;}}const point={x:10+random()*50,y:5+random()*29};occupied.push(point);return point;};
  const roster=BASE_FOREST_ROSTERS[id],first=roster[0],last=roster.find(g=>g.id===(id==='taxorr'?'taxorr-heart-10':'chief-5'));const middle=roster.filter(g=>g!==first&&g!==last).map(g=>({g,order:random()})).sort((a,b)=>a.order-b.order).slice(0,BASE_ENCOUNTER_COUNTS[id]-2).map(x=>x.g);zone.encounters=[first,...middle,last].map((group,i)=>({...group,...place(i===0?zone.spawn:null),members:group.members.map(m=>({...m}))}));
@@ -448,10 +481,7 @@ const getZone=(state,id=state.zoneId)=>generateZone(id,state.seeds?.[id]||0);
 function regenerate(state,id,random=Math.random){let seed=1+Math.floor(random()*4294967294);if(seed===state.seeds[id])seed=(seed%4294967294)+1;state.seeds[id]=seed;const zone=getZone(state,id);state.positions[id]={...zone.spawn};state.collected=[];state.defeated=[];return zone;}
 function normalize(value={}){const state={version:3,zoneId:ZONES[value.zoneId]?value.zoneId:'solgaard',seeds:{},positions:{},materials:{},collected:[],defeated:[],minibossRespawnAt:{}};for(const id of Object.keys(MINIBOSSES)){const at=Number(value.minibossRespawnAt?.[id]);if(Number.isFinite(at)&&at>0&&at<=8.64e15)state.minibossRespawnAt[id]=Math.floor(at);}for(const id of Object.keys(ZONES)){state.seeds[id]=Math.max(0,Math.floor(Number(value.seeds?.[id])||0))>>>0;const z=getZone(state,id),p=value.positions?.[id];state.positions[id]=p&&walkable(z,p)?{x:p.x,y:p.y}:{...z.spawn};}for(const key of Object.keys(MATERIALS))if(Object.hasOwn(RESOURCES,key)||Object.hasOwn(value.materials||{},key))state.materials[key]=Math.max(0,Math.min(1e9,Math.floor(Number(value.materials?.[key])||0)));const forest=getZone(state);state.collected=[...new Set((Array.isArray(value.collected)?value.collected:[]).filter(id=>forest.resources.some(r=>r.id===id)))];state.defeated=[...new Set((Array.isArray(value.defeated)?value.defeated:[]).filter(id=>forest.encounters.some(e=>e.id===id&&!e.miniboss)))];return state;}
 function collect(state,id,random=Math.random){const item=getZone(state).resources.find(r=>r.id===id);if(!item||state.collected.includes(id))return null;const amount=1+Math.floor(Math.max(0,Math.min(.999999,random()))*3);state.collected.push(id);state.materials[item.type]=Math.min(1e9,state.materials[item.type]+amount);return {type:item.type,amount,name:item.name};}
-Object.assign(ZONES.bolspock,generateBolspock(0));
-Object.assign(ZONES.frontier,generateFrontier(0));
-Object.assign(ZONES.mawles,generateMawles(0));
-Object.assign(ZONES['mawles-cave'],generateCave(0));
+for(const [id,generate] of Object.entries(zoneGenerators))Object.assign(ZONES[id],generate(0));
 for(const id of ['irrowa','taxorr'])installFixedMiniboss(ZONES[id]);
 const BASE_FOREST_ROSTERS=Object.fromEntries(['irrowa','taxorr'].map(id=>[id,ZONES[id].encounters.filter(e=>!e.miniboss)]));
 for(const id of Object.keys(ROAMING_TYPES))addRoamingEncounters(ZONES[id],0);

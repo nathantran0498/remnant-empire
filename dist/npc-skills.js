@@ -1,15 +1,17 @@
 (function(root){
 'use strict';
 const R=root.RemnantRules;
-// Four icons per kit: basic attack, two active skills, one support skill.
+// Four icons per kit, starting with the basic attack.
 const ART_GROUPS={wolf:['beasts',0],bat:['beasts',1],crocodile:['beasts',2],bird:['beasts',3],guard:['raiders',0],archer:['raiders',1],mage:['raiders',2],lumberjack:['raiders',3],darktree:['cursed',0],poisonSoldier:['cursed',1],darkSorcerer:['cursed',2],alpha:['lords',0],krokk:['lords',1],racule:['lords',2]};
 Object.assign(ART_GROUPS,{frontierThief:['frontier',0],frontierInfantry:['frontier',1],frontierArcher:['frontier',2],leopard:['frontier',3],greatBear:['frontier',4],bearCub:['frontier',5]});
 Object.assign(ART_GROUPS,{flowerchomper:['mawles',1],silverlion:['mawles',2],monkey:['mawles',3]});
 Object.assign(ART_GROUPS,{venomCobra:['cave',0],caveApe:['cave',1],caveBear:['cave',2]});
+Object.assign(ART_GROUPS,{venomSpider:['deepcave',0],venomScorpion:['deepcave',1]});
 const ART_SHEETS={"beasts": {"rows": 4, "width": 1261, "height": 1247, "aspect": 1.0112269446672013}, "raiders": {"rows": 4, "width": 1448, "height": 1086, "aspect": 1.3333333333333333}, "cursed": {"rows": 3, "width": 1448, "height": 1086, "aspect": 1.0}, "lords": {"rows": 3, "width": 1448, "height": 1086, "aspect": 1.0}};
 ART_SHEETS.frontier={rows:6,width:1142,height:1377,aspect:1142*6/(1377*4)};
 ART_SHEETS.mawles={rows:4,width:1024,height:1024,aspect:1};
 ART_SHEETS.cave={rows:3,width:1024,height:768,aspect:1};
+ART_SHEETS.deepcave={rows:2,width:768,height:384,aspect:1};
 function kindFor(actor){return actor.rank==='miniboss'?(actor.archetype||'alpha'):actor.species==='wolf'?'wolf':actor.archetype||actor.id;}
 function kit(actor){
  const kind=kindFor(actor),[atlas,row]=ART_GROUPS[kind]||ART_GROUPS.guard;
@@ -38,6 +40,19 @@ function buildKit(actor){
   hit('charge','Húc Vai Đá','✦',1.5,3,3,2,6,{type:'knockback',turns:0,chance:35,distance:1},.98),
   {...hit('roar','Hùng Hống','◉',1.5,4,4,1,4,{type:'weakness',turns:2,chance:40,power:.15},.8),kind:'area',radius:1.3},
   {...buff('pelt','Da Gấu Dày','◇',{type:'armorWard',turns:2,power:.16}),cost:3,cd:4}
+ ];
+ if(kind==='venomSpider')return [
+  {...basic,name:'Độc Châm'},
+  hit('web','Tơ Khóa Chân','✦',4.8,3,3,1,4,{type:'root',turns:1,chance:60},.68),
+  hit('spit','Phun Nọc','◈',4.4,4,3,3,6,{type:'poison',turns:2,chance:50},.94),
+  {...hit('lunge','Đu Tơ Vồ Mồi','◌',5.5,4,4,3,6,null,.96),teleportToTarget:true,leap:true,
+   description:'Đu tơ đến vị trí trống cạnh mục tiêu rồi tấn công.'}
+ ];
+ if(kind==='venomScorpion')return [
+  {...basic,name:'Kẹp Nọc',targetHealthDamage:.04},
+  hit('pinch','Càng Siết','✦',1.5,3,2,3,6,{type:'slow',turns:1,chance:60,power:.3},.98),
+  hit('sting','Chích Độc','◈',1.5,4,3,4,7,{type:'poison',turns:2,chance:55},1.04),
+  {...buff('shell','Giáp Mai Ngọc','◇',{type:'npcStats',name:'Giáp Mai Ngọc',turns:2,statPercent:{armor:.15,magicResist:.15}}),cost:3,cd:4}
  ];
  if(kind==='frontierThief')return [basic,{...hit('blink','Ảnh Bộ Đột Kích','◈',4.5,4,3,3,7,null,1),teleportToTarget:true,overWalls:true},hit('rend','Dao Găm Phá Giáp','⚔',1.5,3,2,3,6,{type:'armorBreak',turns:2,chance:45,power:.2},1.05),buff('veil','Màn Khói Biên Ải','◈',{type:'evasionBuff',turns:2,amount:9})];
  if(kind==='frontierInfantry')return [basic,hit('repel','Trảm Kích Đẩy Lùi','⚔',1.5,4,3,4,8,{type:'knockback',turns:0,chance:55,distance:1.5},1.05),{...hit('sweep','Hoành Kiếm','◉',1.5,3,2,2,5,null,.9),kind:'area',radius:1.2},buff('guard','Phòng Tuyến Thép','◇',{type:'armorWard',turns:2,power:.2})];
