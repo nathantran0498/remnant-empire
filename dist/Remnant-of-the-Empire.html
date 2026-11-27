@@ -887,9 +887,9 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 <div class="nav-player"><span id="nav-avatar">♜</span><strong id="nav-name">Người lữ hành</strong><small id="nav-class">Chọn nhân vật để bắt đầu</small></div>
 <div class="nav-section-label">HÀNH TRÌNH CỦA BẠN</div>
 <nav class="nav-pages"><button data-view="character" class="nav-current"><span>♟</span>Nhân vật</button><button data-view="skills"><span>✦</span>Kỹ năng <b id="nav-points" hidden></b></button><button data-view="inventory"><span>▣</span>Túi đồ</button><button data-view="quests"><span>!</span>Nhiệm vụ</button></nav>
-<div class="nav-bottom"><small>THẠCH LÂM · CHƯƠNG I</small><span class="nav-version">BẢN THỬ NGHIỆM · v0.63.0</span></div>
+<div class="nav-bottom"><small>THẠCH LÂM · CHƯƠNG I</small><span class="nav-version">BẢN THỬ NGHIỆM · v0.63.1</span></div>
 </aside>
-<header class="topbar"><div class="brand"><img class="game-logo" data-embedded-image="assets/remnant-logo.png" width="1774" height="887" alt="Remnant of the Empire — Đế Chế Hoang Tàn" decoding="async"></div><nav><span class="nav-active" id="active-location">Nhân vật</span><button id="guide">Hướng dẫn <span>?</span></button></nav><div class="build"><i></i> BẢN THỬ NGHIỆM <span>v0.63.0</span></div></header>
+<header class="topbar"><div class="brand"><img class="game-logo" data-embedded-image="assets/remnant-logo.png" width="1774" height="887" alt="Remnant of the Empire — Đế Chế Hoang Tàn" decoding="async"></div><nav><span class="nav-active" id="active-location">Nhân vật</span><button id="guide">Hướng dẫn <span>?</span></button></nav><div class="build"><i></i> BẢN THỬ NGHIỆM <span>v0.63.1</span></div></header>
 <div id="battle-return-bar" class="battle-return-bar" hidden><span id="battle-return-status">Trận chiến đang diễn ra</span><button id="resume-battle">← Quay lại trận chiến</button></div>
 <section id="character-view" class="workspace-view" aria-label="Nhân vật" hidden>
 <div class="workspace-topline"><span class="eyebrow">HÀNH TRÌNH / NHÂN VẬT</span><button id="workspace-change-character">Đổi nhân vật ↗</button></div>
@@ -5112,6 +5112,7 @@ async function unlockTestServer(event){event.preventDefault();if($('#unlock-test
 function returnToNormal(){if(busy){notify('Hãy chờ hành động hiện tại kết thúc.');return;}const saved=savedProfile();if(saved)enterGame(saved);else{showCreator();creatorTest=false;renderClassCards();}}
 const canvas=$('#battle'),ctx=canvas.getContext('2d'),field=$('#field');
 const W=1200,H=720,S=60,MW=20,MH=12,STEP=.25;
+const UNIT_SPACING=.78;
 let arena=A.get(A.DEFAULT),obstacles=arena.obstacles;
 let mainHero=null,hero=null,enemies=[],allies=[],profile=null,skills=[],round=1,turn='hero',mode=null,selected=null,pending=null,hover=null,nav=null,busy=false,ended=false,started=false,confirmOpen=false,logEntries=[],effects=[],traps=[],zones=[],speed=1,epoch=0,cooldowns={},itemAbilities=[],toastTimer,pendingNewProfile=null,creationClass='Fighter',creationGender='male',currentOrder=[],turnIndex=0,cycleRunning=false;
 let openingActive=false;
@@ -5197,16 +5198,26 @@ function startOpening(){profile.world=globalThis.RemnantWorld.normalize(profile.
 function advanceOpening(){if(!openingActive)return;if(profile.opening.index<4){profile.opening.index++;renderOpening();saveProfile();return;}profile.opening.completed=true;openingActive=false;$('#opening-scene').hidden=true;lockOpeningUI(false);saveProfile();exploration.step(0);$('#exploration-field').focus();}
 function enterGame(nextProfile,{test=false}={}){if(test&&!testUnlocked)return;const next=normalizeProfile(nextProfile,{test});if(!next)return;playingTest=test;creatorTest=test;profile=next;$('#test-session-bar').hidden=!test;closeNewGamePrompt(false);const refunded=profile.refundedSkills;delete profile.refundedSkills;saveProfile();if(refunded)notify('Cây kỹ năng đã đổi: điểm cũ đã được hoàn lại. Hãy học và gắn kỹ năng mới.');$('#character-screen').hidden=true;battleLaunched=false;lastAdventure=null;encounterContext=null;exploration.reset();companionUI.reset();init();menus.reset();if(!test&&profile.opening?.completed===false)startOpening();else menus.show('exploration');}
 function buildSkills(){const basic=hero.companionId?hero.basic:R.basicAttack(profile.classId);hero.basic=basic;if(!hero.companionId){const active=P.learnedSkills(profile);hero.activeSkills=[0,1,2,3].map(i=>active.find(skill=>skill.id===profile.loadout[i])||null);}skills=[{id:'move',name:'Di chuyển',icon:'↗',type:'move',kind:'move'},basic,...hero.activeSkills].map((skill,index)=>skill?{...skill,key:String(index+1)}:null);itemAbilities=[0,1,2,3].map(i=>{const item=E.ability(profile,i);return item?{...item,key:['7','8','9','0'][i]}:null;});}
-function placeAllies(){
- // Reserve each accepted position before placing the next ally. Companions and quest NPCs share the same collision space.
- const occupied=[mainHero,...enemies].filter(unit=>unit.hp>0);
- for(const unit of allies){
-  const clear=(point,gap)=>free(point,unit,false)&&occupied.every(other=>dist(point,other)>=gap);
-  if(!clear(unit,.78)){
-   const preferred={x:unit.x,y:unit.y},candidates=[];
-   for(let y=.75;y<=MH-.55;y+=STEP)for(let x=.5;x<=MW-.45;x+=STEP){const point={x,y};if(clear(point,1.1))candidates.push(point);}
-   candidates.sort((a,b)=>dist(a,preferred)-dist(b,preferred));if(candidates.length)Object.assign(unit,candidates[0]);
+function placeUnits(){
+ const occupied=[],displaced=[];
+ // Preserve authored positions that already work before relocating any blocked unit.
+ for(const unit of [mainHero,...enemies,...allies]){
+  if(unit.hp<=0)continue;
+  const valid=free(unit,null,false)&&occupied.every(other=>dist(unit,other)>=UNIT_SPACING);
+  (valid?occupied:displaced).push(unit);
+ }
+ for(const unit of displaced){
+  let closest=null,roomiest=null,closestDistance=Infinity,roomyDistance=Infinity;
+  for(let y=.75;y<=MH-.55;y+=STEP)for(let x=.5;x<=MW-.45;x+=STEP){
+   const point={x,y};
+   if(!free(point,null,false)||occupied.some(other=>dist(point,other)<UNIT_SPACING))continue;
+   const distance=dist(point,unit);
+   if(distance<closestDistance){closest=point;closestDistance=distance;}
+   if(distance<roomyDistance&&occupied.every(other=>dist(point,other)>=1.1)){roomiest=point;roomyDistance=distance;}
   }
+  const spawn=roomiest||closest;
+  if(!spawn)throw new Error(`Arena ${arena.id} has no open spawn for ${unit.id}`);
+  Object.assign(unit,spawn);
   occupied.push(unit);
  }
 }
@@ -5216,7 +5227,7 @@ function init(){
   mainHero=hero;
   const makeEnemy=(member,index,count)=>{const stats=globalThis.RemnantWorld.enemyStats(member,index,count);return C.makeActor(stats,{...stats,team:'enemy'});};
   enemies=encounterContext?encounterContext.members.map((member,index)=>makeEnemy(member,index,encounterContext.members.length)):[{type:'bandit',level:hero.level},{type:'archer',level:hero.level},{type:'shaman',level:hero.level}].map((member,index)=>makeEnemy(member,index,3));
-  enemies.forEach(unit=>{unit.kit=N.kit(unit);unit.basic=unit.kit[0];});allies=Q.companions(profile,encounterContext).map(id=>N.companion(id)).filter(Boolean);const party=CP.normalize(profile);if(party.activeId){const companion=CP.makeActor(profile,party.activeId);if(companion)allies.push(companion);}placeAllies();
+  enemies.forEach(unit=>{unit.kit=N.kit(unit);unit.basic=unit.kit[0];});allies=Q.companions(profile,encounterContext).map(id=>N.companion(id)).filter(Boolean);const party=CP.normalize(profile);if(party.activeId){const companion=CP.makeActor(profile,party.activeId);if(companion)allies.push(companion);}placeUnits();
   $('#battle-view .page-title h1').textContent=encounterContext?.name||'Tàn tích Thạch Lâm';$('#battle-view .page-title .eyebrow').textContent=encounterContext?.zoneName||'CHƯƠNG I / RỪNG TÀN TRO';$('#field .map-label').textContent=(encounterContext?.zoneName||'THẠCH LÂM')+' · '+arena.name+' · 20 × 12m';$('#return-exploration').hidden=!encounterContext;$('#return-exploration').disabled=true;$('#next-battle').textContent=encounterContext?'Tiếp tục thám hiểm →':'Trận tiếp theo →';$('#again').hidden=false;$('#restart').hidden=false;$('#character-menu').hidden=!!encounterContext;
   round=1;currentOrder=battleLaunched?R.rollInitiative(units()):turnOrder(units());turnIndex=0;cycleRunning=false;turn=currentOrder[0].id;unitHoverId=null;mode=null;selected=null;pending=null;hover=null;nav=null;busy=false;ended=false;started=false;confirmOpen=false;effects=[];$('#damage-numbers').replaceChildren();traps=[];zones=[];logEntries=[];cooldowns=hero.cooldowns;$('#result').hidden=true;$('#result-loot').replaceChildren();$('#result-loot').hidden=true;buildSkills();
   if(battleLaunched)C.beginBattle(units(),currentOrder,combatContext);
@@ -5645,7 +5656,7 @@ async function endTurn(){
 }
 function canEquip(){return hero&&(!battleLaunched||ended)&&!busy;}
 function openTree(){menus.show('skills');}
-function free(p,mover,includeUnits=true){if(mover&&!M.pointAllowed(mover,p,combatContext))return false;if(p.x<.45||p.x>MW-.45||p.y<.6||p.y>MH-.55)return false;if(A.blocksPoint(obstacles,p,.35))return false;return !includeUnits||!units().some(u=>u!==mover&&u.hp>0&&dist(p,u)<.78);}
+function free(p,mover,includeUnits=true){if(mover&&!M.pointAllowed(mover,p,combatContext))return false;if(p.x<.45||p.x>MW-.45||p.y<.6||p.y>MH-.55)return false;if(A.blocksPoint(obstacles,p,.35))return false;return !includeUnits||!units().some(u=>u!==mover&&u.hp>0&&dist(p,u)<UNIT_SPACING);}
 function lineFree(a,b,mover,unitsToo=true){if(!M.segmentAllowed(mover,a,b,combatContext))return false;const d=dist(a,b),n=Math.ceil(d/.1);for(let i=1;i<=n;i++){const p={x:a.x+(b.x-a.x)*i/n,y:a.y+(b.y-a.y)*i/n};if(!free(p,mover,unitsToo))return false;}return true;}
 function lineOfSight(a,b){if(globalThis.RemnantCaster.blocksSight(a,b,combatContext))return false;const n=Math.ceil(dist(a,b)/.12);for(let i=1;i<n;i++){const p={x:a.x+(b.x-a.x)*i/n,y:a.y+(b.y-a.y)*i/n};if(A.blocksPoint(obstacles,p))return false;}return true;}
 class Heap{constructor(){this.a=[];}push(v){let i=this.a.length;this.a.push(v);while(i){const p=(i-1)>>1;if(this.a[p][0]<=v[0])break;this.a[i]=this.a[p];i=p;}this.a[i]=v;}pop(){const top=this.a[0],v=this.a.pop();if(this.a.length){let i=0;while(i*2+1<this.a.length){let j=i*2+1;if(j+1<this.a.length&&this.a[j+1][0]<this.a[j][0])j++;if(this.a[j][0]>=v[0])break;this.a[i]=this.a[j];i=j;}this.a[i]=v;}return top;}get length(){return this.a.length;}}

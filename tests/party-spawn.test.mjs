@@ -18,3 +18,45 @@ for(const standalone of [false,true])for(const [npc,quest,zone,boss]of [['mickey
   const npcStart={x:ally.x,y:ally.y};for(let i=0;i<3&&ally.turnCount===0;i++){h.$('#end-turn').click();await h.ready();}assert.ok(ally.turnCount>0);assert.ok(Math.hypot(ally.x-npcStart.x,ally.y-npcStart.y)>.1);h.$('#restart').click();await h.ready();const freshCompanion=initial.find(a=>a.companionId==='samaira'),freshNPC=initial.find(a=>a.id===npc);assert.ok(Math.hypot(freshCompanion.x-freshNPC.x,freshCompanion.y-freshNPC.y)>=1.1);
  }finally{h.dom.window.close();}
 });
+
+for(const standalone of [false,true])test(`a cave encounter spawns outside rock walls and the enemy can act (${standalone?'offline':'web'})`,async()=>{
+ const zoneId='mawles-cave',arenaId='cave-veins';
+ const saved={version:10,inventoryVersion:1,name:'Astra',classId:'Wizard',level:34,ranks:{},
+  opening:{completed:true,index:4},world:{zoneId}};
+ const h=setup({create:false,battle:false,standalone,saved});
+ try{
+  const {RemnantGame:game,RemnantArenas:A,RemnantCombat:C}=h.window;
+  const begin=C.beginBattle;
+  let party;
+  C.beginBattle=(units,...args)=>{party=units;return begin(units,...args);};
+  A.chooseForZone=()=>arenaId;
+  h.rules.CLASSES.Wizard.base.agility=30000;
+  h.window.Math.random=()=>.01;
+  h.$('#continue-character').click();
+  const group=game.exploration.zone.encounters.find(e=>e.id==='cave-pack-0');
+  game.launchEncounter({...group,zoneId});
+  await h.ready();
+
+  assert.equal(game.arena.id,arenaId);
+  const blocked=A.blocksPoint(game.arena.obstacles,{x:10.5,y:5},.35);
+  assert.ok(blocked,'the original enemy slot is inside a rock wall');
+  const enemy=party.find(unit=>unit.team==='enemy');
+  const start={x:enemy.x,y:enemy.y};
+  assert.equal(A.blocksPoint(game.arena.obstacles,start,.35),false,'enemy spawns outside the wall');
+  h.$('[data-initiative-unit="'+enemy.id+'"]').click();
+  assert.match(h.$('#target-panel').textContent,/Độc Khổng Xà/);
+  await h.act('move',{x:9.5,y:7.5});
+  const health=enemy.hp;
+  await h.act('attack',enemy.id);
+  assert.ok(enemy.hp<health,'the player can hit the relocated enemy');
+
+  h.$('#restart').click();
+  await h.ready();
+  const freshEnemy=party.find(unit=>unit.team==='enemy');
+  assert.equal(A.blocksPoint(game.arena.obstacles,freshEnemy,.35),false,'restart also places the enemy safely');
+  h.$('#end-turn').click();
+  await h.ready();
+  assert.ok(freshEnemy.turnCount>0);
+  assert.ok(Math.hypot(freshEnemy.x-start.x,freshEnemy.y-start.y)>.1,'enemy can move from its spawn');
+ }finally{h.dom.window.close();}
+});
