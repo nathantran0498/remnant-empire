@@ -17,7 +17,7 @@ Mở tại Tướng Quân Cedric khi đã trả chặng cuối chính tuyến5 v
 |11. Đại Hùng giữa chiến trường|Alaric → Alaric|Hạ Đại Hùng Quái Lv25, cùng2 Tiểu Hùng Quái Lv25|650|600||
 |12. Biên cương còn đứng vững|Alaric → Cedric|Mang báo cáo và chứng cứ về Solgaard|300|300|Áo giáp Rare Lv25 đúng class hiện tại|
 
-Tổng thưởng nhiệm vụ4,800XP,3,375Relz. Từ Lv19,0XP cần6,630XP để đạtLv25. Tối thiểu các mục tiêu chiến đấu cho1,914XP, tổng6,714XP; thực tế tăng do số lần rơi vật phẩm, quái trong cùng bãi và trận trên đường. Kết thúc thường ởLv25 nếu bắt đầuLv19; không ép cấp nhân vật hay điều chỉnh XP theo cấp xuất phát. Không tính XP nhiệm vụ cho Đồng Hành.
+Tổng thưởng nhiệm vụ là 4.800 XP và 3.375 Relz. Theo bảng XP hiện tại, từ Lv19 với 0 XP cần 8.216 XP để đạt Lv25. Nếu chỉ nhận thưởng nhiệm vụ và 1.914 XP từ các mục tiêu chiến đấu tối thiểu, nhân vật đạt Lv24 với 78 XP. Số XP thực tế phụ thuộc vào số lần đánh để rơi vật phẩm và các trận trên đường. Đồng Hành nhận XP chiến đấu.
 
 ## Tiến độ và tương tác
 

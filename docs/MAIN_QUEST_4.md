@@ -15,7 +15,7 @@ Mở tại **Mickey ở Thành Solgaard** sau khi đã nhận thưởng chặng 
 | 9. Cùng Ivan hạ Cá Sấu Chúa | Ivan → Ivan | Cùng Ivan tiêu diệt Krokk ở Taxorr | 600 XP, 425 Relz |
 | 10. Báo cáo hậu tuyến an toàn | Ivan → Cedric | Về Solgaard báo cáo với Cedric | 125 XP, 80 Relz |
 
-Tổng thưởng nhiệm vụ: **2.850 XP và1.860 Relz**, chưa tính chiến lợi phẩm/XP từ quái. Chỉ tính thưởng nhiệm vụ, Lv15/0XP thành Lv18/390XP. Khi tính quái và đội hình đi kèm, ước lượng trước triển khai khoảngLv21; kết quả phụ thuộc bãi đánh và vận may rơi vật phẩm.
+Tổng thưởng nhiệm vụ: **2.850 XP và1.860 Relz**, chưa tính chiến lợi phẩm/XP từ quái. Theo bảng XP hiện tại, riêng thưởng nhiệm vụ đưa nhân vật từ Lv15 với 0 XP lên Lv18 với 18 XP. XP chiến đấu cộng thêm tùy bãi đánh và số trận cần để thu thập vật phẩm.
 
 ## Tiến trình và vật phẩm
 

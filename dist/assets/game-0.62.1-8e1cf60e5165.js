@@ -242,7 +242,16 @@ function skillIconHTML(skill){if(skill.activation==='item'&&root.RemnantItemArt)
 function skillInfo(skill,stats,target){return skillBodyHTML(skill,stats,target).replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>');}
 const STATUS_LABELS=Object.fromEntries(Object.entries(E.DEFINITIONS).map(([id,e])=>[id,e.name]));
 function skillList(id,level){return CLASSES[id].skills.map(s=>({...s}));}
-function xpThreshold(level){const lv=Math.max(1,Math.floor(Number(level)||1));return 100+45*(lv-1+Math.floor(lv/10));}
+function xpThreshold(level){
+ const current=clampLevel(level);
+ let xp=100,gap=45;
+ for(let lv=2;lv<=current;lv++){
+  const completedLevels=lv-1;
+  if(completedLevels%5===0)gap+=9+Math.floor(completedLevels/10);
+  xp+=gap;
+ }
+ return xp;
+}
 function xpRequired(level){return level>=MAX_LEVEL?0:xpThreshold(level);}
 function xpForMonster(level){const lv=Math.max(0,Math.floor(Number(level)||0));return 3*Math.max(1,Math.floor(4*Math.sqrt(lv)));}
 root.RemnantRules={MAX_LEVEL,CLASSES,STAT_SCHEMA,EXTRA_STATS,CREATION_STATS,DAMAGE_TYPES,escapeHTML,round2,formatDashRange,clampLevel,basicAttack,statsFor,aliases,energyRegen,effectiveStat,coefficient,damageTypeOf,damageSkillForTarget,damageRange,attackMultiplier,projectedDamageRange,rawDamage,mitigate,finalDamageRange,damageAppearance,rollInt,hitChance,statusSucceeds,effectRequiresHit,createCooldown,cooldownRemaining,createTimedEffect,beginSourceTurn,endSourceTurn,turnOrder,rollInitiative,supportMultiplier,shieldAmount,healingRange,missingHealAmount,missingHealthTiers,receivedHealingBonus,targetAllowed,isArea,affected,effectPrepared,effectNameHTML,effectReference,skillMetadata,skillMetaHTML,skillBodyHTML,skillIconHTML,shotMarkStacks,armorIgnore,skillInfo,STATUS_LABELS,skillList,xpThreshold,xpRequired,xpForMonster,defaultLoadout:()=>[]};

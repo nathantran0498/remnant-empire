@@ -53,3 +53,9 @@ V0.24.6: Cường Lực (Fighter) cộng2 Sức mạnh mỗi bậc: +2 / +4 / +6
 ## Hồi Năng lượng
 
 Đầu lượt, đơn vị hồi Năng lượng bằng 100% Nội năng hiệu dụng, tối đa tới khi đầy thanh. Game lưu phần lẻ tới hai chữ số thập phân. Chỉ số và thanh Năng lượng hiển thị theo số nguyên. Thuốc Tiểu linh lộ, Thiết Linh Lộ và Đồng Linh Lộ hồi lần lượt 6–12, 9–18 và 12–24 Năng lượng.
+
+## XP lên cấp
+
+Lv1 cần 100 XP để lên Lv2. Mỗi mốc XP là yêu cầu riêng của cấp hiện tại. Chênh lệch giữa hai mốc bắt đầu ở 45 XP và tăng khi sang nhóm mới gồm 5 cấp. Mức tăng chênh lệch là 9 XP ở Lv6, 10 XP ở Lv11 và Lv16, 11 XP ở Lv21 và Lv26, rồi tiếp tục cộng thêm 1 sau mỗi nhóm 10 cấp.
+
+Các mốc Lv10, Lv20, Lv30, Lv40, Lv50 và Lv59 lần lượt cần 550, 1.240, 2.145, 3.285, 4.680 và 6.176 XP. Công thức dùng chung cho nhân vật và Đồng Hành. Giới hạn cấp là 60. Save giữ cấp và XP đã tích lũy trong cấp hiện tại.

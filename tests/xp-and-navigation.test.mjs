@@ -4,9 +4,25 @@ import assert from 'node:assert/strict';
 import {model} from './model.mjs';
 import {setup} from './helpers.mjs';
 const {R,P}=model();
-test('XP uses the agreed decade milestones and tripled floor4sqrt monster rewards',()=>{
- for(const [lv,threshold,reward,kills] of [[1,100,12,9],[9,460,36,13],[10,550,36,16],[20,1045,51,21],[30,1540,63,25]]){assert.equal(R.xpThreshold(lv),threshold);assert.equal(R.xpForMonster(lv),reward);assert.equal(Math.ceil(threshold/reward),kills);}
- assert.equal(R.xpRequired(30),0);assert.equal(R.xpForMonster(0),3);assert.equal(R.xpForMonster(5),24);
+test('XP gaps increase every five levels and accelerate at each ten-level band',()=>{
+ for(const [lv,threshold,reward] of [[1,100,12],[5,280,24],[6,334,27],[10,550,36],[11,614,39],[20,1240,51],[30,2145,63],[40,3285,75],[50,4680,84],[59,6176,90]]){
+  assert.equal(R.xpRequired(lv),threshold);
+  assert.equal(R.xpForMonster(lv),reward);
+ }
+ const gaps=[45,54,64,74,85,96,108,120,133,146,160,174];
+ for(let lv=2;lv<R.MAX_LEVEL;lv++){
+  assert.equal(R.xpRequired(lv)-R.xpRequired(lv-1),gaps[Math.floor((lv-1)/5)],`Lv${lv}`);
+ }
+ assert.equal(R.xpRequired(R.MAX_LEVEL),0);
+ assert.equal(R.xpForMonster(0),3);
+});
+test('every legacy within-level XP value still fits the current threshold',()=>{
+ for(let level=1;level<R.MAX_LEVEL;level++){
+  const xp=100+45*(level-1+Math.floor(level/10))-1;
+  const p=P.normalizeProgress({version:10,classId:'Fighter',level,xp});
+  assert.equal(p.level,level);
+  assert.equal(p.xp,xp);
+ }
 });
 test('old saved XP carries through the new thresholds without loss and awards the appropriate skill budget',()=>{
  const p=P.normalizeProgress({version:10,classId:'Fighter',level:1,xp:280,ranks:{'fighter-strike':1},loadout:['fighter-strike',null,null],equipment:{weapon:'Fighter-weapon-Common-0'},world:{materials:{wood:2}}});
