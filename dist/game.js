@@ -579,7 +579,14 @@ function lineOfSight(a,b){if(globalThis.RemnantCaster.blocksSight(a,b,combatCont
 class Heap{constructor(){this.a=[];}push(v){let i=this.a.length;this.a.push(v);while(i){const p=(i-1)>>1;if(this.a[p][0]<=v[0])break;this.a[i]=this.a[p];i=p;}this.a[i]=v;}pop(){const top=this.a[0],v=this.a.pop();if(this.a.length){let i=0;while(i*2+1<this.a.length){let j=i*2+1;if(j+1<this.a.length&&this.a[j+1][0]<this.a[j][0])j++;if(this.a[j][0]>=v[0])break;this.a[i]=this.a[j];i=j;}this.a[i]=v;}return top;}get length(){return this.a.length;}}
 function navigate(unit){const nx=81,ny=49,count=nx*ny,costs=new Float64Array(count).fill(Infinity),prev=new Int32Array(count).fill(-1),valid=new Uint8Array(count);for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)valid[y*nx+x]=free({x:x*STEP,y:y*STEP},unit)?1:0;const sx=Math.round(unit.x/STEP),sy=Math.round(unit.y/STEP),start=sy*nx+sx;valid[start]=1;costs[start]=dist(unit,{x:sx*STEP,y:sy*STEP});const q=new Heap();q.push([costs[start],start]);while(q.length){const [d,i]=q.pop();if(d>costs[i]+1e-8)continue;const x=i%nx,y=Math.floor(i/nx);for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){const xx=x+dx,yy=y+dy;if(xx<0||xx>=nx||yy<0||yy>=ny)continue;const j=yy*nx+xx;if(!valid[j]||!M.segmentAllowed(unit,{x:x*STEP,y:y*STEP},{x:xx*STEP,y:yy*STEP},combatContext))continue;if(dx&&dy&&(!valid[y*nx+xx]||!valid[yy*nx+x]))continue;const nd=d+STEP*Math.hypot(dx,dy);if(nd<costs[j]-1e-8){costs[j]=nd;prev[j]=i;q.push([nd,j]);}}}return {nx,ny,costs,prev,start,unit};}
 function routeTo(p,n=nav){if(!n||!free(p,n.unit))return null;if(lineFree(n.unit,p,n.unit))return {path:[{x:n.unit.x,y:n.unit.y},p],length:dist(n.unit,p)};const x=Math.round(p.x/STEP),y=Math.round(p.y/STEP),idx=y*n.nx+x;if(!Number.isFinite(n.costs[idx]))return null;const nodes=[];let i=idx;while(i!==n.start&&i!==-1){nodes.push({x:(i%n.nx)*STEP,y:Math.floor(i/n.nx)*STEP});i=n.prev[i];}nodes.push({x:n.unit.x,y:n.unit.y});nodes.reverse();if(!lineFree(nodes[nodes.length-1],p,n.unit))return null;nodes.push(p);return {path:nodes,length:n.costs[idx]+dist(nodes[nodes.length-2],p)};}
-let terrain;function buildTerrain(){buildLegacyTerrain();terrain.artReady=!!globalThis.RemnantWorldArt?.arena(terrain.getContext('2d'),arena,S);}
+let terrain;
+function buildTerrain(){
+ if(arena.theme==='cave'){
+  terrain=document.createElement('canvas');
+  terrain.width=W;terrain.height=H;
+ }else buildLegacyTerrain();
+ terrain.artReady=!!globalThis.RemnantWorldArt?.arena(terrain.getContext('2d'),arena,S);
+}
 function buildLegacyTerrain(){terrain=document.createElement('canvas');terrain.width=W;terrain.height=H;const g=terrain.getContext('2d');if(arena.theme==='war'||arena.theme==='frontier'){buildWarTerrain(g);return;}if(arena.theme==='swamp'){buildSwampTerrain(g);return;}if(arena.theme!=='ruins'){buildForestTerrain(g);return;}let seed=7143;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};g.fillStyle='#354d36';g.fillRect(0,0,W,H);for(let i=0;i<13000;i++){const x=rnd()*W,y=rnd()*H;g.fillStyle=['#53704b16','#a2aa6520','#1e3e2c30','#83946516'][i%4];g.fillRect(x,y,rnd()*9+1,rnd()*3+1);}const path=g.createLinearGradient(0,H,1000,0);path.addColorStop(0,'#6b705248');path.addColorStop(.5,'#8d87625c');path.addColorStop(1,'#79775b40');g.strokeStyle=path;g.lineWidth=150;g.beginPath();g.moveTo(70,650);g.bezierCurveTo(370,500,650,450,1090,160);g.stroke();for(let y=2;y<12;y++){for(let x=2;x<19;x++){if(rnd()>.7)continue;const xx=x*60+rnd()*10,yy=y*60+rnd()*10;if(Math.abs(yy-(700-xx*.48))>140)continue;g.beginPath();g.moveTo(xx,yy);g.lineTo(xx+33+rnd()*17,yy-3);g.lineTo(xx+41,yy+20+rnd()*14);g.lineTo(xx+2,yy+31);g.closePath();g.fillStyle=['#89907122','#bac1a31b','#646d552c'][x%3];g.fill();g.strokeStyle='#253e3038';g.lineWidth=2;g.stroke();}}for(let i=0;i<130;i++){const x=rnd()*W,y=rnd()*H;g.strokeStyle='#9bac5d50';g.lineWidth=1;g.beginPath();g.moveTo(x,y);g.lineTo(x-3,y-6);g.moveTo(x,y);g.lineTo(x+3,y-7);g.stroke();}for(const [x,y] of [[1,1],[18,1],[1,10.7],[18.7,10.6]]){for(let i=0;i<9;i++){const xx=x*S+(rnd()-.5)*90,yy=y*S+(rnd()-.5)*65;g.fillStyle=i%2?'#1e3929':'#284832';g.beginPath();g.ellipse(xx,yy,25+rnd()*24,15+rnd()*15,0,0,Math.PI*2);g.fill();}}const vignette=g.createRadialGradient(600,360,180,600,360,700);vignette.addColorStop(0,'#071e1300');vignette.addColorStop(.7,'#10291c22');vignette.addColorStop(1,'#07190fe8');g.fillStyle=vignette;g.fillRect(0,0,W,H);g.strokeStyle='#9cad6944';g.lineWidth=2;g.strokeRect(29,32,W-58,H-62);for(const [x,y]of [[30,32],[W-30,32],[30,H-30],[W-30,H-30]]){g.fillStyle='#b4b57c80';g.fillRect(x-4,y-4,8,8);}}
 function ellipse(g,x,y,rx,ry,color){g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill();}
 function buildWarTerrain(g){let seed=arena.seed;const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;},sky=g.createLinearGradient(0,0,W,H);sky.addColorStop(0,'#464b42');sky.addColorStop(1,'#242e34');g.fillStyle=sky;g.fillRect(0,0,W,H);for(let i=0;i<11000;i++){g.fillStyle=['#beb09a1b','#101e293e','#a07b581a'][i%3];g.fillRect(random()*W,random()*H,2+random()*7,1+random()*3);}for(let i=0;i<23;i++){ellipse(g,random()*W,random()*H,16+random()*45,6+random()*18,'#151b1c50');}g.strokeStyle='#93816932';g.lineWidth=100;g.beginPath();g.moveTo(0,H*.85);g.bezierCurveTo(W*.3,H*.9,W*.6,H*.4,W,H*.25);g.stroke();for(const f of arena.fires)ellipse(g,f.x*S,f.y*S,f.r*S*1.5,f.r*S*.7,'#211915aa');const shade=g.createRadialGradient(W/2,H/2,140,W/2,H/2,730);shade.addColorStop(0,'#151b2300');shade.addColorStop(1,'#08121bd9');g.fillStyle=shade;g.fillRect(0,0,W,H);}
@@ -599,20 +606,22 @@ function drawRange(){if(!hero||turn!==hero?.id||busy||!mode)return;const skill=s
 function frame(now){
  if(activeView!=='battle'){requestAnimationFrame(frame);return;}
  const art=globalThis.RemnantWorldArt;
- if(!terrain.artReady&&art?.ready())buildTerrain();
+ if(!terrain.artReady&&(arena.theme==='cave'?art?.caveReady():art?.ready()))buildTerrain();
+ const bakedCave=arena.theme==='cave'&&terrain.artReady;
  ctx.clearRect(0,0,W,H);ctx.drawImage(terrain,0,0);
  art?.arenaMotion(ctx,arena,now,S);
- for(const prop of arena.props)if(prop.ground)art?.frontierProp(ctx,prop,S);
+ if(!bakedCave)for(const prop of arena.props)if(prop.ground)art?.frontierProp(ctx,prop,S);
  for(const f of arena.fires)A.drawWarFire(ctx,f.x*S,f.y*S,f.r*S,now);
  if(hero){
   const actors=units();
   trackMovingNames();drawRange();drawTraps();V.companionFields(ctx,actors,now,S);M.draw(ctx,combatContext,S,now);globalThis.RemnantMartial.draw(ctx,combatContext,S,now);
   Y.draw(ctx,actors,now,S,hero,skillBy(mode),pending,combatContext);
-  const drawables=[
-   ...arena.props.filter(prop=>!prop.ground).map(prop=>({y:prop.y,prop})),
-   ...obstacles.map(obstacle=>({y:obstacle.y+(obstacle.h||0),obstacle})),
-   ...actors.map(unit=>({y:unit.y,unit}))
-  ].sort((a,b)=>a.y-b.y);
+  const drawables=actors.map(unit=>({y:unit.y,unit}));
+  if(!bakedCave){
+   for(const prop of arena.props)if(!prop.ground)drawables.push({y:prop.y,prop});
+   for(const obstacle of obstacles)drawables.push({y:obstacle.y+(obstacle.h||0),obstacle});
+  }
+  drawables.sort((a,b)=>a.y-b.y||Number(!!a.unit)-Number(!!b.unit));
   for(const {prop,obstacle,unit} of drawables){
    if(prop)art?.frontierProp(ctx,prop,S);
    else if(unit)drawUnit(unit,now);

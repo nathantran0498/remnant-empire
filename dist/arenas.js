@@ -59,15 +59,32 @@ LAYOUTS['mawles-lotus']={id:'mawles-lotus',name:'Bờ hồ sen Mawles',theme:'ma
 LAYOUTS['mawles-silverfall']={id:'mawles-silverfall',name:'Chân thác Ngân Lưu',theme:'mawles',meadowStyle:'waterfall',waterfallBackdrop:{x:.25,y:-.35,w:8.8,h:3.79},seed:31621,obstacles:[{x:.5,y:.45,w:7.7,h:2.4,type:'lotusLake'},{x:8.8,y:2.6,r:.5,type:'rock'},{x:12.6,y:9.8,r:.65,type:'rock'},{x:18.2,y:10.5,r:.5,type:'tree',height:2.7}],props:[{x:8.5,y:3.4,type:'flowerBush',size:1.1,variant:0},{x:2,y:10,type:'antiqueLamp',size:1.8},{x:9,y:10.7,type:'flowerBush',size:1.2,variant:2},{x:16.8,y:2,type:'shrub',size:1.2},{x:18.2,y:3.5,type:'flowers',size:1.3,variant:1},{x:1.2,y:9,type:'flowers',size:1.2,variant:0}]};
 LAYOUTS['mawles-wildgarden']={id:'mawles-wildgarden',name:'Vườn Hoa Lãng Quên',theme:'mawles',meadowStyle:'garden',seed:33781,obstacles:[{x:2,y:2.7,r:.5,type:'tree',height:3.3},{x:5.3,y:2.8,w:2.1,h:.18,type:'twigFence'},{x:12,y:9.7,w:2.8,h:.18,type:'twigFence'},{x:7.8,y:8.7,w:1.8,h:.55,type:'log'},{x:17.8,y:10.2,r:.5,type:'rock'}],props:[{x:4.7,y:3.3,type:'antiqueLamp',size:1.8},{x:15.5,y:10.7,type:'antiqueLamp',size:1.8},{x:5.4,y:3.5,type:'flowerBush',size:1.2,variant:1},{x:7.4,y:3.6,type:'flowerBush',size:1,variant:2},{x:12.1,y:10.7,type:'flowerBush',size:1.1,variant:0},{x:14,y:10.7,type:'flowerBush',size:1.2,variant:1},{x:18.2,y:2.2,type:'flowerBush',size:1.4,variant:2},{x:1.2,y:10.5,type:'shrub',size:1.2}]};
 LAYOUTS['mawles-sunstone']={id:'mawles-sunstone',name:'Bãi Đá Hoa Nắng',theme:'mawles',meadowStyle:'stone',seed:35117,obstacles:[{x:8,y:3.4,r:.7,type:'rock',variant:1},{x:12.5,y:8.7,r:.7,type:'rock'},{x:17.8,y:2.3,r:.45,type:'rock',variant:1},{x:5.5,y:9,w:1.8,h:.55,type:'log'},{x:1.7,y:2.5,r:.5,type:'tree',height:3},{x:18.4,y:10.6,r:.45,type:'tree',height:2.8}],props:[{x:7.1,y:3.8,type:'flowerBush',size:1,variant:0},{x:13.5,y:9.2,type:'flowerBush',size:1.2,variant:1},{x:18.5,y:3.1,type:'flowerBush',size:.95,variant:0},{x:5,y:10,type:'shrub',size:1.2},{x:4,y:2,type:'flowers',size:1.4,variant:0},{x:17,y:10.8,type:'flowers',size:1.2,variant:1}]};
+const CAVE_IDS=['cave-grotto','cave-veins'];
+LAYOUTS['cave-grotto']={
+ id:'cave-grotto',name:'Lòng hang Lam Thạch',theme:'cave',seed:31431,
+ obstacles:[{type:'caveWall',x:7.4,y:1,w:2.5,h:2},{type:'caveWall',x:10.2,y:8.8,w:4.7,h:1.7},
+  {type:'caveWall',x:16.2,y:2.5,w:2.1,h:1.3},{type:'rock',x:4.9,y:9.8,r:.6}],
+ props:[{type:'caveCrystal',x:8.15,y:3.25,variant:1},{type:'caveCrystal',x:14.2,y:10.9,variant:3},
+  {type:'caveCrystal',x:18.7,y:3.8,variant:2}],
+ cavePools:[{x:2,y:1.15,w:3.8,h:1.6},{x:13.9,y:10.75,w:5,h:1}]
+};
+LAYOUTS['cave-veins']={
+ id:'cave-veins',name:'Mạch Nước Ánh Ngọc',theme:'cave',seed:34317,
+ obstacles:[{type:'caveWall',x:3.1,y:1.1,w:3.25,h:1.5},{type:'caveWall',x:9.4,y:4.3,w:1.5,h:1.15},
+  {type:'caveWall',x:15.6,y:9.1,w:3.1,h:1.4},{type:'rock',x:7.5,y:8.7,r:.6}],
+ props:[{type:'caveCrystal',x:5.2,y:2.9,variant:2},{type:'caveCrystal',x:16.5,y:10.9,variant:3},
+  {type:'caveCrystal',x:12.8,y:1.7,variant:0}],
+ cavePools:[{x:9,y:.8,w:5,h:1.2},{x:2.3,y:9.8,w:3.6,h:1.5}]
+};
 const FRONTIER_IDS=Object.keys(LAYOUTS).filter(id=>LAYOUTS[id].theme==='frontier');
-const FOREST_IDS=Object.keys(LAYOUTS).filter(id=>!['swamp','war','frontier','mawles'].includes(LAYOUTS[id].theme)),SWAMP_IDS=Object.keys(LAYOUTS).filter(id=>LAYOUTS[id].theme==='swamp'),WAR_IDS=Object.keys(LAYOUTS).filter(id=>LAYOUTS[id].theme==='war');
+const FOREST_IDS=Object.keys(LAYOUTS).filter(id=>!['swamp','war','frontier','mawles','cave'].includes(LAYOUTS[id].theme)),SWAMP_IDS=Object.keys(LAYOUTS).filter(id=>LAYOUTS[id].theme==='swamp'),WAR_IDS=Object.keys(LAYOUTS).filter(id=>LAYOUTS[id].theme==='war');
 function get(id){const layout=LAYOUTS[id]||LAYOUTS[DEFAULT];return {...layout,...(layout.road?{road:layout.road.map(p=>({...p}))}:{}),obstacles:layout.obstacles.map(o=>({...o})),fires:(layout.fires||[]).map(f=>({...f})),props:(layout.props||[]).map(p=>({...p}))};}
 function blocksPoint(obstacles,p,padding=0){
  return obstacles.some(o=>o.r?Math.hypot(p.x-o.x,p.y-o.y)<o.r+padding:
   p.x>o.x-padding&&p.x<o.x+o.w+padding&&p.y>o.y-padding&&p.y<o.y+o.h+padding);
 }
 function choose(random=Math.random){const n=Number(random());return FOREST_IDS[Math.floor(Math.max(0,Math.min(.999999,Number.isFinite(n)?n:0))*FOREST_IDS.length)];}
-function chooseForZone(zoneId,random=Math.random){if(zoneId==='mawles')return MAWLES_IDS[root.RemnantRules.rollInt(0,MAWLES_IDS.length-1,random)];if(zoneId==='frontier')return FRONTIER_IDS[root.RemnantRules.rollInt(0,FRONTIER_IDS.length-1,random)];if(zoneId==='bolspock')return WAR_IDS[root.RemnantRules.rollInt(0,WAR_IDS.length-1,random)];if(zoneId!=='taxorr')return zoneId==='irrowa'?choose(random):DEFAULT;return SWAMP_IDS[root.RemnantRules.rollInt(0,SWAMP_IDS.length-1,random)];}
+function chooseForZone(zoneId,random=Math.random){if(zoneId==='mawles-cave')return CAVE_IDS[root.RemnantRules.rollInt(0,CAVE_IDS.length-1,random)];if(zoneId==='mawles')return MAWLES_IDS[root.RemnantRules.rollInt(0,MAWLES_IDS.length-1,random)];if(zoneId==='frontier')return FRONTIER_IDS[root.RemnantRules.rollInt(0,FRONTIER_IDS.length-1,random)];if(zoneId==='bolspock')return WAR_IDS[root.RemnantRules.rollInt(0,WAR_IDS.length-1,random)];if(zoneId!=='taxorr')return zoneId==='irrowa'?choose(random):DEFAULT;return SWAMP_IDS[root.RemnantRules.rollInt(0,SWAMP_IDS.length-1,random)];}
 function oval(g,x,y,rx,ry,color){g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill();}
 // Shared creature art in map metres and arena pixels, without UI or hit geometry.
 function drawCreature(g,species,x,y,size=1,time=0,boss=false){
@@ -84,5 +101,5 @@ function drawDeadTree(g,x,y,size=1,fallen=false){g.save();g.translate(x,y);g.sca
 function drawBoulder(g,x,y,size=1,r=.6){g.save();g.translate(x,y);g.scale(size,size);oval(g,.12,.13,r+.25,r*.38,'#10171870');g.fillStyle='#686e69';g.beginPath();g.moveTo(-r,.12);g.lineTo(-r*.7,-r*.7);g.lineTo(r*.35,-r*1.1);g.lineTo(r,-r*.35);g.lineTo(r*.85,.2);g.closePath();g.fill();g.fillStyle='#93978a';g.beginPath();g.moveTo(-r*.7,-r*.7);g.lineTo(r*.35,-r*1.1);g.lineTo(r*.15,-r*.15);g.closePath();g.fill();g.restore();}
 function drawWoundedIvan(g,x,y,size=1){g.save();g.translate(x,y);g.scale(size,size);oval(g,-.02,.15,.55,.19,'#10191799');g.strokeStyle='#343e35';g.lineWidth=.16;g.lineCap='round';g.beginPath();g.moveTo(.06,-.1);g.lineTo(-.33,-.04);g.lineTo(-.52,.16);g.moveTo(.1,-.09);g.lineTo(-.03,.13);g.lineTo(.18,.22);g.stroke();g.fillStyle='#7a8672';g.beginPath();g.moveTo(-.16,-.17);g.lineTo(-.02,-.78);g.lineTo(.32,-.78);g.lineTo(.29,-.14);g.closePath();g.fill();g.fillStyle='#8c4842';g.fillRect(-.02,-.42,.2,.17);g.strokeStyle='#c6ac89';g.lineWidth=.11;g.beginPath();g.moveTo(.28,-.64);g.lineTo(.31,-.39);g.lineTo(.02,-.37);g.moveTo(-.06,-.62);g.lineTo(-.33,-.28);g.lineTo(-.35,.04);g.stroke();oval(g,.01,-.37,.09,.065,'#d0b793');oval(g,.19,-.98,.18,.21,'#c7b18c');g.fillStyle='#929b80';g.fillRect(-.01,-1.18,.41,.12);g.fillStyle='#d6bc7a';g.fillRect(.15,-1.16,.06,.07);g.restore();}
 function drawWarFire(g,x,y,size=1,time=0){if(root.RemnantWorldArt?.fire(g,x,y,size,time))return;g.save();g.translate(x,y);g.scale(size,size);oval(g,0,.06,1.1,.52,'#161817b0');oval(g,0,-.02,.83,.34,'#803f244c');for(let i=0;i<3;i++){const xx=(i-1)*.32,w=.25+.04*Math.sin(time/180+i),h=.9+.2*Math.sin(time/130+i*2);g.fillStyle=i===1?'#ffb047':'#ed6c2c';g.beginPath();g.moveTo(xx-w,.03);g.quadraticCurveTo(xx-w*.6,-h*.5,xx+.1*Math.sin(time/180+i),-h);g.quadraticCurveTo(xx+w*.7,-h*.5,xx+w,.03);g.closePath();g.fill();g.fillStyle='#ffe1a0';g.beginPath();g.moveTo(xx-w*.5,.02);g.quadraticCurveTo(xx,-h*.8,xx+w*.45,.02);g.fill();}for(let i=0;i<3;i++){const t=((time/2500+i*.3)%1),xx=Math.sin(i+time/1200)*.15;oval(g,xx,-1-t*1.4,.3+t*.2,.22+t*.1,`rgba(31,30,35,${.3*(1-t)})`);}g.restore();}
-root.RemnantArenas={MAWLES_IDS,DEFAULT,LAYOUTS,FOREST_IDS,SWAMP_IDS,WAR_IDS,FRONTIER_IDS,get,blocksPoint,choose,chooseForZone,drawCreature,drawDeadTree,drawBoulder,drawWoundedIvan,drawWarFire};
+root.RemnantArenas={MAWLES_IDS,CAVE_IDS,DEFAULT,LAYOUTS,FOREST_IDS,SWAMP_IDS,WAR_IDS,FRONTIER_IDS,get,blocksPoint,choose,chooseForZone,drawCreature,drawDeadTree,drawBoulder,drawWoundedIvan,drawWarFire};
 })(globalThis);
