@@ -550,6 +550,37 @@ const DEFINITIONS=[
  ["helmet-cloth-60","Xích Hồn Vân Quan","helmet",60,["Warlock","Wizard"],{"magicResist":28,"energy":38}],
 ];
 for(const definition of DEFINITIONS)add(...definition);
+
+// Isaac's sets have their own Mythic stat sheet and reuse the regular equipment art.
+const TOMB_SET_CLASSES=[
+ ['Fighter','Đấu Sĩ Nhuệ Ảnh','heavy',['Kiếm','Khôi','Khải','Uyển','Hài'],{strength:47},false],
+ ['Paladin','Kỵ Binh Huy Hoàng','heavy',['Chùy','Khôi','Khải','Uyển','Hài'],{strength:33,innerPower:14},true],
+ ['Rogue','Thích Khách Dạ Ma','light',['Đao','Mạo','Giáp','Sáo','Ngoa'],{strength:47},false],
+ ['Ranger','Xạ Thủ Nguyệt Ảnh','light',['Cung','Mạo','Giáp','Sáo','Ngoa'],{strength:47},false],
+ ['Warlock','Thuật Sĩ Kỳ Cảnh','cloth',['Thư','Quan','Y','Thủ','Lý'],{strength:14,innerPower:33},true],
+ ['Wizard','Pháp Sư Linh Động','cloth',['Trượng','Quan','Y','Thủ','Lý'],{innerPower:47},true]
+];
+const TOMB_SET_PROTECTION={
+ heavy:{helmet:{armor:22,health:57},armor:{armor:34,magicResist:16}},
+ light:{helmet:{armor:11,magicResist:11},armor:{armor:25,magicResist:25}},
+ cloth:{helmet:{magicResist:22,energy:26},armor:{armor:16,magicResist:34}}
+};
+const TOMB_SET_TEMPLATES=TOMB_SET_CLASSES.flatMap(([classId,setName,family,suffixes,weapon,magicJewelry])=>{
+ const classKey=classId.toLowerCase(),protection=TOMB_SET_PROTECTION[family];
+ const pieces=[
+  ['weapon',30,`weapon-${classKey}-30`,suffixes[0],weapon],
+  ['helmet',30,`helmet-${family}-30`,suffixes[1],protection.helmet],
+  ['armor',35,`armor-${family}-35`,suffixes[2],protection.armor],
+  ['gloves',35,'gloves-35',suffixes[3],{accuracy:33}],
+  ['boots',35,'boots-35',suffixes[4],{evasion:22}],
+  ['ring',35,magicJewelry?'ring-sky':'ring-earth','Giới',magicJewelry?{energy:13}:{critDamage:3.2}],
+  ['necklace',35,magicJewelry?'necklace-agate':'necklace-silver','Liên',magicJewelry?{innerPower:16,internalEnergy:7}:{strength:16,critChance:1.6}]
+ ];
+ return pieces.map(([slot,requiredLevel,artTemplateId,suffix,primary])=>({
+  id:`tomb-${classKey}-${slot}`,setId:classKey,setName,slot,requiredLevel,artTemplateId,
+  name:`${setName} ${suffix}`,classes:[classId],primary,price:15*(requiredLevel+1)
+ }));
+});
 // Item illustrations share a stable atlas cell across rarities and crafted instances.
 // Keep this explicit order: adding catalog entries must never shift existing artwork.
 const LEGACY_ART_KEYS=["gear:weapon-fighter-1","gear:weapon-fighter-5","gear:weapon-fighter-10","gear:weapon-fighter-20","gear:weapon-fighter-30","gear:weapon-paladin-1","gear:weapon-paladin-5","gear:weapon-paladin-10","gear:weapon-paladin-20","gear:weapon-paladin-30","gear:weapon-rogue-1","gear:weapon-rogue-5","gear:weapon-rogue-10","gear:weapon-rogue-20","gear:weapon-rogue-30","gear:weapon-ranger-1","gear:weapon-ranger-5","gear:weapon-ranger-10","gear:weapon-ranger-20","gear:weapon-ranger-30","gear:weapon-warlock-1","gear:weapon-warlock-5","gear:weapon-warlock-10","gear:weapon-warlock-20","gear:weapon-warlock-30","gear:weapon-wizard-1","gear:weapon-wizard-5","gear:weapon-wizard-10","gear:weapon-wizard-20","gear:weapon-wizard-30","gear:armor-heavy-1","gear:armor-heavy-5","gear:armor-heavy-15","gear:armor-heavy-25","gear:helmet-heavy-1","gear:helmet-heavy-5","gear:helmet-heavy-10","gear:helmet-heavy-20","gear:helmet-heavy-30","gear:armor-light-1","gear:armor-light-5","gear:armor-light-15","gear:armor-light-25","gear:helmet-light-1","gear:helmet-light-5","gear:helmet-light-10","gear:helmet-light-20","gear:helmet-light-30","gear:armor-cloth-1","gear:armor-cloth-5","gear:armor-cloth-15","gear:armor-cloth-25","gear:helmet-cloth-1","gear:helmet-cloth-5","gear:helmet-cloth-10","gear:helmet-cloth-20","gear:helmet-cloth-30","gear:gloves-1","gear:gloves-5","gear:gloves-15","gear:gloves-25","gear:boots-1","gear:boots-5","gear:boots-15","gear:boots-25","gear:necklace-shell","gear:necklace-pearl","gear:necklace-green","gear:necklace-gem","gear:necklace-silver","gear:necklace-agate","gear:ring-shell","gear:ring-pearl","gear:ring-green","gear:ring-gem","material:wood","material:stone","material:copper","material:hide","material:gem","material:industrial-wood-1","material:industrial-wood-2","material:industrial-wood-3","material:industrial-wood-4","material:industrial-wood-5","material:industrial-stone-1","material:industrial-stone-2","material:industrial-stone-3","material:industrial-stone-4","material:industrial-stone-5","material:industrial-hide-1","material:industrial-hide-2","material:industrial-hide-3","material:industrial-hide-4","material:industrial-hide-5","material:industrial-gem-1","material:industrial-gem-2","material:industrial-gem-3","material:industrial-gem-4","material:industrial-gem-5","consumable:heal","consumable:energy","quest:intel-fragment","quest:rusty-axe","quest:crocodile-meat","quest:strange-spore","quest:pain-medicine","quest:mutant-bile","quest:max-pain-medicine","reward:relz","reward:xp","ui:bag","quest:infected-blood","quest:mutant-bird-meat","consumable:iron-heal","consumable:iron-energy","consumable:copper-heal","consumable:copper-energy"];
@@ -571,8 +602,8 @@ for(let tier=1;tier<=5;tier++){
 }
 function artFor(key){return ART_INDEX.get(ART_ALIASES[key]||key)||null;}
 function itemArtHTML(key){const found=artFor(key);if(found?.kind==='companion-sigil')return `<span class="item-art item-companion-sigil" data-item-art="${found.key}" aria-hidden="true"></span>`;if(found?.kind==='tomb-token')return `<span class="item-art item-tomb-token" data-item-art="${found.key}" aria-hidden="true"></span>`;if(found?.kind==='raw-sandal')return `<span class="item-art item-sandal" data-item-art="${found.key}" aria-hidden="true"></span>`;if(found?.kind==='copper-ingot'){const backgrounds=['#334655','#264a36','#253e62','#463255','#67462e'];return `<span class="item-art item-copper-ingot" data-item-art="${found.key}" aria-hidden="true" style="--ingot-bg:${backgrounds[found.tier-1]}"><svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="34" cy="49" rx="25" ry="8" fill="#070b12" opacity=".35"/><path d="m15 24 28-9 13 11-29 12Z" fill="#e5a17a"/><path d="m27 38 29-12-3 17-27 11Z" fill="#a65336"/><path d="m15 24 12 14-1 16-14-15Z" fill="#c2734f"/><path d="m16 24 27-8 11 10-27 10Z" fill="#f2bc91" opacity=".6"/><path d="m15 24 12 14 29-12M27 38l-1 16" fill="none" stroke="#ffcca3" stroke-width="1.3"/><path d="m22 25 20-6m-11 26 17-7" stroke="#ffe0bb" opacity=".5" stroke-linecap="round"/><path d="m13 39 13 15 27-11" fill="none" stroke="#6c3224" stroke-width="1.2"/></svg></span>`;}const art=found||artFor('ui:bag');return `<span class="item-art item-atlas-${art.atlas}" data-item-art="${art.key}"${found?'':' data-item-art-fallback'} aria-hidden="true" style="--item-x:${art.index%4*100/3}%;--item-y:${Math.floor(art.index/4)*100/3}%"></span>`;}
-root.RemnantItemArt={keys:Object.freeze(ART_KEYS),aliases:Object.freeze(ART_ALIASES),get:artFor,html:itemArtHTML,gear:item=>itemArtHTML('gear:'+(item.templateId||item.id)),material:id=>itemArtHTML('material:'+id),consumable:id=>itemArtHTML('consumable:'+id),quest:id=>itemArtHTML('quest:'+id),reward:type=>itemArtHTML('reward:'+type)};
-root.RemnantGear={TEMPLATES};
+root.RemnantItemArt={keys:Object.freeze(ART_KEYS),aliases:Object.freeze(ART_ALIASES),get:artFor,html:itemArtHTML,gear:item=>itemArtHTML('gear:'+(item.artTemplateId||item.templateId||item.id)),material:id=>itemArtHTML('material:'+id),consumable:id=>itemArtHTML('consumable:'+id),quest:id=>itemArtHTML('quest:'+id),reward:type=>itemArtHTML('reward:'+type)};
+root.RemnantGear={TEMPLATES,TOMB_SET_TEMPLATES};
 })(globalThis);
 
 ;
@@ -608,13 +639,29 @@ for(const id of ['freeze','poison','bleed','burn','armorBreak','resistBreak','re
     for(let i=0;i<rarity.basicLines;i++){const index=Math.floor(random()*pool.length),affix=pool.splice(index,1)[0],[min,max]=['Legendary','Mythic'].includes(rarity.id)?affix.high:affix.low;const scale=10**(affix.precision||0);affixes.push({stat:affix.stat,kind:affix.kind,value:R.rollInt(Math.round(min*scale),Math.round(max*scale),random)/scale});}
     return {affixes,special};
   }
-  let standardCatalog=null,standardIds=null;
+  let standardCatalog=null,catalogIds=null;
   function standardItems(){if(!standardCatalog)standardCatalog=(root.RemnantGear?.TEMPLATES||[]).flatMap((t,index)=>RARITIES.map(r=>{
     // Fixed seeds keep affixes stable between menus; budgets follow rarity.
     const rolled=rollAffixes(`${t.classes[0]}-${t.slot}-${r.id}-${index+1}`,r);
     return {...rolled,id:`gear-${t.id}-${r.id}`,templateId:t.id,name:t.name,slot:t.slot,rarity:r.id,classes:[...t.classes],requiredLevel:t.requiredLevel,price:Math.floor(t.price*r.multiplier),primary:Object.fromEntries(Object.entries(t.primary).map(([k,v])=>[k,R.round2(Math.max(v*r.multiplier,v+(RATE_KEYS.has(k)?r.minRate:r.minFlat)))]))};
   }));return standardCatalog;}
-  // ITEM is the only playable catalog; no prototype item generation or grants.
+  const TOMB_SET_BONUSES=[
+    {count:2,kind:'percent',stats:['armor','magicResist'],value:2},
+    {count:4,kind:'percent',stats:['strength','innerPower'],value:2},
+    {count:6,kind:'percent',stats:['health','energy'],value:2},
+    {count:7,kind:'points',stats:['damageReduction'],value:2}
+  ];
+  let tombSetCatalog=null;
+  function tombSetItems(){
+    if(!tombSetCatalog){
+      const rarity=RARITIES.find(r=>r.id==='Mythic');
+      tombSetCatalog=root.RemnantGear.TOMB_SET_TEMPLATES.map(template=>({
+        ...template,...rollAffixes(template.id,rarity),id:`gear-${template.id}-${rarity.id}`,
+        templateId:template.id,rarity:rarity.id,price:Math.floor(template.price*rarity.multiplier)
+      }));
+    }
+    return tombSetCatalog;
+  }
   function craftedItem(id){
     if(typeof id!=='string')return null;
     const match=/^(gear-[a-z0-9-]+)~craft-([1-9][0-9]{0,8})-([0-9a-f]{8})$/i.exec(id);if(!match)return null;
@@ -631,12 +678,12 @@ for(const id of ['freeze','poison','bleed','burn','armorBreak','resistBreak','re
     const seed=Math.floor(Math.max(0,Math.min(.999999999,value))*4294967296).toString(16).padStart(8,'0');
     return craftedItem(`${base.id}~craft-${serial}-${seed}`);
   }
-  function inventoryFor(classId,profile){return R.CLASSES[classId]?[...standardItems(),...Object.keys(profile?.gearCounts||{}).map(craftedItem).filter(Boolean)]:[];}
+  function inventoryFor(classId,profile){return R.CLASSES[classId]?[...standardItems(),...tombSetItems(),...Object.keys(profile?.gearCounts||{}).map(craftedItem).filter(Boolean)]:[];}
   function pruneEquipment(value){
     if(!value||typeof value!=='object'||Array.isArray(value))return value;
-    if(!standardIds)standardIds=new Set(standardItems().map(item=>item.id));
+    if(!catalogIds)catalogIds=new Set([...standardItems(),...tombSetItems()].map(item=>item.id));
     const counts=Object.entries(value.gearCounts||{}),worn=Object.entries(value.equipment||{});
-    const valid=id=>standardIds.has(id)||!!craftedItem(id);
+    const valid=id=>catalogIds.has(id)||!!craftedItem(id);
     const keptCounts=counts.filter(([id])=>valid(id)),keptWorn=worn.filter(([,id])=>valid(id));
     if(keptCounts.length===counts.length&&keptWorn.length===worn.length&&!Object.hasOwn(value,'soldEquipment'))return value;
     const cleaned={...value,gearCounts:Object.fromEntries(keptCounts),equipment:Object.fromEntries(keptWorn)};
@@ -676,7 +723,21 @@ function normalizeProgress(value){value=pruneEquipment(value);const p={...value,
  for(const [slot,id] of Object.entries(value.equipment||{})){const item=inventoryFor(p.classId,p).find(i=>i.id===id);if(item&&!equipReason(item,p,slot))p.equipment[slot]=id;}
  if(root.RemnantCompanions)root.RemnantCompanions.normalize(p);if(root.RemnantEconomy)root.RemnantEconomy.normalize(p);if(root.RemnantQuests)root.RemnantQuests.normalize(p);return p;
 }
-function sumStats(base,items){const flat={},percent={},points={};for(const item of items){for(const [k,v] of Object.entries(item.primary))flat[k]=(flat[k]||0)+v;for(const a of item.affixes){const bucket=a.kind==='percent'?percent:points;bucket[a.stat]=(bucket[a.stat]||0)+a.value;}}
+function sumStats(base,items){
+ const flat={},percent={},points={},sets=new Map();
+ for(const item of items){
+  for(const [k,v] of Object.entries(item.primary))flat[k]=(flat[k]||0)+v;
+  for(const a of item.affixes){const bucket=a.kind==='percent'?percent:points;bucket[a.stat]=(bucket[a.stat]||0)+a.value;}
+  if(item.setId){
+   if(!sets.has(item.setId))sets.set(item.setId,new Set());
+   sets.get(item.setId).add(item.slot);
+  }
+ }
+ for(const slots of sets.values())for(const bonus of TOMB_SET_BONUSES){
+  if(slots.size<bonus.count)break;
+  const bucket=bonus.kind==='percent'?percent:points;
+  for(const stat of bonus.stats)bucket[stat]=(bucket[stat]||0)+bonus.value;
+ }
  const result={...base};for(const key of new Set([...Object.keys(base),...Object.keys(flat),...Object.keys(points)])){if(typeof base[key]!=='number'&&!Object.hasOwn(flat,key)&&!Object.hasOwn(points,key))continue;result[key]=R.round2(((base[key]||0)+(flat[key]||0))*(1+(percent[key]||0)/100)+(points[key]||0));}
  result.health=Math.max(1,Math.floor(result.health));result.energy=Math.max(1,Math.floor(result.energy));result.critChance=Math.min(100,result.critChance);result.damageReduction=Math.min(95,result.damageReduction||0);result.omniVamp=result.omniVamp||0;return result;
 }
@@ -691,7 +752,7 @@ const affixText=a=>`+${a.kind==='percent'||RATE_KEYS.has(a.stat)?Number(a.value)
 function specialText(s){const e=CORE_EFFECTS[s.effect];return `${s.chance}% ${e.trigger==='receivedHit'?'khi bị đánh trúng':'khi đánh trúng'}: ${e.description}${E.details(e)?' '+E.details(e)+'.':''}${e.turns?` Hiệu lực ${e.turns} lượt.`:''}`;}
 function coreStatus(id,source,options={}){return R.createTimedEffect(source,{...CORE_EFFECTS[id],...options,type:id});}
 function effectDetails(type,effect,unit){const e={...effect,type:effect.type||type};if(type==='shield')e.amount=unit.shield||0;if(type==='iceArmor')e.reflectAmount=e.scale*R.effectiveStat(unit,'innerPower');return E.info(e);}
-root.RemnantProgression={RARITIES,SLOTS,RATE_KEYS,labels,AFFIX_POOL,CORE_EFFECTS,standardItems,craftedItem,rollCraftedItem,pruneEquipment,inventoryFor,quantity,ownedItems,equipReason,compatible,inventoryInSlot,equippedItems,nodesFor,rankOf,spentPoints,skillPoints,SKILL_RESET_COST,resetSkillReason,resetSkills,CLASS_CHANGE_COST,classChangeCost,changeClassReason,changeClass,learnReason,learn,normalizeProgress,sumStats,characterStats,abilityFor,learnedSkills,passiveFlags,passiveDescription,formatStat,affixText,specialText,coreStatus,effectDetails};
+root.RemnantProgression={RARITIES,SLOTS,RATE_KEYS,labels,AFFIX_POOL,CORE_EFFECTS,standardItems,tombSetItems,TOMB_SET_BONUSES,craftedItem,rollCraftedItem,pruneEquipment,inventoryFor,quantity,ownedItems,equipReason,compatible,inventoryInSlot,equippedItems,nodesFor,rankOf,spentPoints,skillPoints,SKILL_RESET_COST,resetSkillReason,resetSkills,CLASS_CHANGE_COST,classChangeCost,changeClassReason,changeClass,learnReason,learn,normalizeProgress,sumStats,characterStats,abilityFor,learnedSkills,passiveFlags,passiveDescription,formatStat,affixText,specialText,coreStatus,effectDetails};
 })(globalThis);
 
 ;
@@ -761,7 +822,7 @@ const format=n=>integer(n,0,MAX_RELZ).toLocaleString('en-US');
 function walletHTML(n,id=''){n=integer(n,0,MAX_RELZ);const digits=String(n).padStart(12,'0'),first=n?12-String(n).length:12;let muted='',active='';for(let i=0;i<12;i++){const chunk=(i&&i%3===0?',':'')+digits[i];if(i<first)muted+=chunk;else active+=chunk;}return `<span class="wallet-content" role="img" aria-label="Relz ${format(n)}"><svg class="coin-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#e7be58" stroke="#a7782e" stroke-width="1.5"/><circle cx="12" cy="12" r="7.5" fill="none" stroke="#fff0b4"/><path d="M9 17V7h3.5a3 3 0 0 1 0 6H9m3-1 4 5" fill="none" stroke="#80551f" stroke-width="2"/></svg><span class="wallet-label">Relz</span><strong ${id?`id="${id}"`:''} class="wallet-digits" aria-hidden="true"><span class="wallet-muted">${muted}</span><span>${active}</span></strong></span>`;}
 function itemHTML(id){return ITEMS[id]?consumableDetails(id):'';}
 function detailHeading(name,icon,meta,color='#ffffff',equipped=false){return `<div class="item-detail-heading"><span class="item-avatar large" style="--rarity:${color}">${icon}${equipped?'<i class="equipped-dot" aria-label="Đang trang bị"></i>':''}</span><div><span class="rarity-name" style="--rarity:${color}">${R.escapeHTML(name)}</span><p>${meta}</p></div></div>`;}
-function gearHTML(item,{equipped=false,preview=false}={}){const P=root.RemnantProgression,slot=P.SLOTS.find(s=>s.id===item.slot),rarity=P.RARITIES.find(r=>r.id===item.rarity);return `<div class="item-details">${detailHeading(item.name,I.gear(item),`${item.rarity} · ${slot.name} · Lv.${item.requiredLevel||1}`,rarity.color,equipped)}<div class="item-class-rule">${item.classes.length===6?'Mọi class':item.classes.join(' / ')}</div><div class="item-primary">${Object.entries(item.primary).map(([key,value])=>`<div><span>${P.labels[key]}</span><b>+${P.formatStat(key,value)}</b></div>`).join('')}</div>${rarity.lines?`<div class="item-affixes"><span class="detail-label">CHỈ SỐ THÊM${preview?'':` · ${item.affixes.length+Number(!!item.special)} DÒNG`}</span>${preview?`<p>${rarity.basicLines} chỉ số thêm</p>${rarity.specialLines?'<div class="item-special"><p>1 chỉ số đặc biệt thêm</p></div>':''}`:`${item.affixes.map(affix=>`<p>${P.affixText(affix)}</p>`).join('')}${item.special?`<div class="item-special"><b>✦ ${P.CORE_EFFECTS[item.special.effect].name}</b><p>${P.specialText(item.special)}</p></div>`:''}`}</div>`:'<p class="no-affixes">Không có dòng chỉ số thêm.</p>'}</div>`;}
+function gearHTML(item,{equipped=false,preview=false}={}){const P=root.RemnantProgression,slot=P.SLOTS.find(s=>s.id===item.slot),rarity=P.RARITIES.find(r=>r.id===item.rarity);return `<div class="item-details">${detailHeading(item.name,I.gear(item),`${item.rarity} · ${slot.name} · Lv.${item.requiredLevel||1}`,rarity.color,equipped)}<div class="item-class-rule">${item.classes.length===6?'Mọi class':item.classes.join(' / ')}</div><div class="item-primary">${Object.entries(item.primary).map(([key,value])=>`<div><span>${P.labels[key]}</span><b>+${P.formatStat(key,value)}</b></div>`).join('')}</div>${rarity.lines?`<div class="item-affixes"><span class="detail-label">CHỈ SỐ THÊM${preview?'':` · ${item.affixes.length+Number(!!item.special)} DÒNG`}</span>${preview?`<p>${rarity.basicLines} chỉ số thêm</p>${rarity.specialLines?'<div class="item-special"><p>1 chỉ số đặc biệt thêm</p></div>':''}`:`${item.affixes.map(affix=>`<p>${P.affixText(affix)}</p>`).join('')}${item.special?`<div class="item-special"><b>✦ ${P.CORE_EFFECTS[item.special.effect].name}</b><p>${P.specialText(item.special)}</p></div>`:''}`}</div>`:'<p class="no-affixes">Không có dòng chỉ số thêm.</p>'}${item.setName?tombSetBonusesHTML(item.setName):''}</div>`;}
 function consumableDetails(id){const i=ITEMS[id];return `<div class="item-details">${detailHeading(i.name,avatar(id),`Common · Vật phẩm tiêu thụ · Bonus Action · Lv.${i.requiredLevel||1}`)}<div class="item-class-rule"><i class="resource-icon bonus-diamond"></i> Bản thân · Không tốn Năng lượng</div><div class="item-primary"><div><span>${i.healing?'Hồi phục':'Khôi phục'}</span><b>${i.healing?`${i.healing.min}–${i.healing.max} Máu`:`${i.manaRestore.min}–${i.manaRestore.max} Năng lượng`}</b></div></div><p class="item-description">Tiêu hao 1 vật phẩm khi xác nhận sử dụng.</p></div>`;}
 function materialDetails(id,r){const recipe=COMBINE_RECIPES.find(x=>x.output===id),input=recipe&&root.RemnantWorld.MATERIALS[recipe.input];return `<div class="item-details">${detailHeading(r.name,I.material(id),`${r.rarity||'Common'} · Nguyên liệu${r.tier?' chế tạo · Cấp '+r.tier:''}`,root.RemnantProgression.RARITIES.find(x=>x.id===(r.rarity||'Common')).color)}<div class="item-class-rule">${recipe?`Hợp thành tại lò rèn Arch từ 3 ${R.escapeHTML(input.name)}.`:R.escapeHTML(r.description||'Thu thập khi thám hiểm.')}</div>${r.tier?`<p class="item-description">${r.tier<5?'Dùng 3 nguyên liệu này để hợp thành nguyên liệu cùng loại cấp '+(r.tier+1)+'.':'Đã đạt cấp hợp thành tối đa 5.'}</p>`:''}${MATERIAL_PRICES[id]?`<div class="item-primary"><div><span>Giá bán / đơn vị</span><b>${MATERIAL_PRICES[id]} Relz</b></div></div>`:''}</div>`;}
 
@@ -784,6 +845,38 @@ function tombGear(level,grade,count,random){
 }
 function tombScrolls(count,min,max,random){return Array.from({length:count},()=>({kind:'scroll',id:'knowledge-scroll-'+R.rollInt(min,max,random),amount:1}));}
 function tombTokens(amount){return {kind:'material',id:root.RemnantWorld.TOMB_TOKEN,amount};}
+const TOMB_EXCHANGE_COSTS={
+ weapon:[30,'copper',2],helmet:[22,'hide',1],armor:[30,'sandal',2],
+ gloves:[18,'hide',1],boots:[18,'hide',1],ring:[12,'gem',1],necklace:[12,'gem',1]
+};
+function tombExchangeRequirements(item){
+ if(!item?.setId)return [];
+ const [tokens,family,amount]=TOMB_EXCHANGE_COSTS[item.slot];
+ return [{id:root.RemnantWorld.TOMB_TOKEN,amount:tokens},{id:`industrial-${family}-5`,amount}];
+}
+function tombExchangeReason(p,item){
+ if(!item)return 'Chọn một trang bị để đổi.';
+ if(root.RemnantProgression.quantity(p,item.id)>=MAX_COUNT)return 'Trang bị đã đạt số lượng tối đa trong Túi đồ.';
+ if(tombExchangeRequirements(item).some(({id,amount})=>integer(p.world?.materials?.[id])<amount))return 'Chưa đủ nguyên liệu để đổi.';
+ return '';
+}
+function exchangeTombGear(p,id){
+ const P=root.RemnantProgression,item=P.tombSetItems().find(item=>item.id===id);
+ if(tombExchangeReason(p,item))return null;
+ const materials=p.world.materials;
+ for(const {id,amount} of tombExchangeRequirements(item)){
+  const remaining=integer(materials[id])-amount;
+  if(remaining)materials[id]=remaining;
+  else delete materials[id];
+ }
+ p.gearCounts||={};
+ p.gearCounts[item.id]=P.quantity(p,item.id)+1;
+ return item;
+}
+function tombSetBonusesHTML(setName){
+ const P=root.RemnantProgression;
+ return `<div class="tomb-set-bonuses"><span class="detail-label">BỘ ${R.escapeHTML(setName.toLocaleUpperCase('vi'))}</span><ul>${P.TOMB_SET_BONUSES.map(bonus=>`<li><b>${bonus.count} món</b> +${bonus.value}% ${bonus.stats.map(stat=>P.labels[stat]).join(' và ')}</li>`).join('')}</ul></div>`;
+}
 function tombChestLoot(level,grade,random=Math.random){
  const gold=grade==='gold',roll=(min,max)=>R.rollInt(min,max,random),chest=gold?'gold':'silver';
  const relz=roll(...(gold?[210,360]:[65,135]));
@@ -862,6 +955,57 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const shopGroups={arch
  host.innerHTML=`<span class="eyebrow">${esc(merchant.toLocaleUpperCase('vi'))}</span><h2>${mode==='buy'?(coach?'Mua hàng':isArch?'Mua trang bị':'Mua thuốc'):'Bán đồ'}</h2><div class="shop-wallet">${walletHTML(p.relz)}</div><p>${mode==='buy'?(coach?'Vật dụng dành cho những chuyến đi.':isArch?'Trang bị Common · Chọn nhóm để xem danh sách.':'Thuốc dùng bằng Bonus Action. Gắn thuốc vào ô vật phẩm trong Túi đồ.'):'Giá bán mỗi đơn vị. Chỉ bán được số lượng chưa trang bị.'}</p>${coach?`<div class="shop-filters">${[['buy','Mua'],['sell','Bán']].map(([key,label])=>`<button data-coach-shop-mode="${key}" class="${mode===key?'filter-active':''}">${label}</button>`).join('')}</div>`:''}${isArch?`<div class="shop-filters">${[{id:'all',name:'Tất cả'},...P.SLOTS].map(s=>`<button data-shop-group="${s.id}" class="${group===s.id?'filter-active':''}" aria-pressed="${group===s.id}">${s.name}</button>`).join('')}</div>`:''}<div class="shop-list">${entries.map(i=>`<div class="shop-entry"><span class="shop-avatar" style="--rarity:${i.color||'#b8a781'}" ${tip(i)}>${i.icon}</span><div><b style="color:${i.color||'#f0e4c5'}">${esc(i.name)}</b>${i.requiredLevel?`<small>Lv.${i.requiredLevel} · ${i.classes?(i.classes.length===6?'Mọi class':i.classes.join(' / ')):'Thuốc'}</small>`:''}<small>${format(i.price)} Relz · Có ${i.count}</small><button data-trade="${i.key}" ${i.blocked||mode==='buy'&&p.relz<i.price?'disabled':''}>${i.blocked?'Đang trang bị':mode==='buy'?'Mua 1':'Bán 1'}</button></div></div>`).join('')||'<p>Không có vật phẩm trong nhóm này.</p>'}</div><div class="world-dialog-actions"><button id="shop-back">← Quay lại</button><button id="shop-exit">Thoát</button></div>`;
  host.querySelectorAll('[data-coach-shop-mode]').forEach(b=>b.onclick=()=>shop(host,b.dataset.coachShopMode,onBack,onExit,vendor));host.querySelectorAll('[data-shop-group]').forEach(b=>b.onclick=()=>{shopGroups[vendor]=b.dataset.shopGroup;shop(host,mode,onBack,onExit,vendor);});host.querySelectorAll('[data-trade]').forEach(b=>b.onclick=()=>{if(mode==='buy'?(isArch?buyGear(p,b.dataset.trade):buy(p,b.dataset.trade)):sell(p,b.dataset.trade)){bridge.changed();shop(host,mode,onBack,onExit,vendor);}});host.querySelector('#shop-back').onclick=onBack;host.querySelector('#shop-exit').onclick=onExit;
  }
+ function tombExchange(host,onBack,onExit){
+  const P=root.RemnantProgression,W=root.RemnantWorld,classes=Object.keys(R.CLASSES);
+  let classId=bridge.profile().classId,selectedId=null,notice='';
+  const focusTab=()=>`[data-tomb-class="${classId}"]`;
+  const focusItem=()=>`[data-tomb-gear="${selectedId}"]`;
+  function selectClass(id){classId=id;selectedId=null;notice='';render(focusTab());}
+  function render(focus){
+   const p=bridge.profile();
+   const items=P.tombSetItems().filter(item=>item.classes.includes(classId));
+   const selected=items.find(item=>item.id===selectedId),reason=tombExchangeReason(p,selected);
+   const costs=tombExchangeRequirements(selected).map(({id,amount})=>{
+    const material=W.MATERIALS[id],owned=integer(p.world?.materials?.[id]);
+    return `<div class="tomb-exchange-cost" data-tomb-cost="${id}" data-sufficient="${owned>=amount}"><span class="tomb-exchange-icon" ${tip({name:material.name,html:materialDetails(id,material)})}>${I.material(id)}</span><span>${esc(material.name)}<b aria-label="Có ${format(owned)}, cần ${amount}">${format(owned)} / ${amount}</b></span></div>`;
+   }).join('');
+   host.innerHTML=`<span class="eyebrow">NHÀ KHẢO CỔ ISAAC</span><h2>Đổi trang bị trấn phái</h2>
+    <div class="shop-filters tomb-exchange-tabs" role="tablist" aria-label="Class trang bị">${classes.map(id=>`<button id="tomb-class-${id}" class="${classId===id?'filter-active':''}" role="tab" aria-selected="${classId===id}" aria-controls="tomb-exchange-panel" tabindex="${classId===id?0:-1}" data-tomb-class="${id}">${id}</button>`).join('')}</div>
+    <section id="tomb-exchange-panel" role="tabpanel" aria-labelledby="tomb-class-${classId}">
+     <div class="tomb-exchange-grid">${items.map(item=>`<button class="tomb-exchange-piece" data-tomb-gear="${item.id}" aria-pressed="${item.id===selectedId}"><span class="tomb-exchange-icon">${I.gear(item)}</span><span><strong>${esc(item.name)}</strong><small>${P.SLOTS.find(slot=>slot.id===item.slot).name} · Lv.${item.requiredLevel}</small></span></button>`).join('')}</div>
+     <div class="tomb-exchange-terms">
+      ${selected?`<div class="tomb-exchange-heading"><h3>${esc(selected.name)}</h3><button id="tomb-exchange-details" ${tip({name:selected.name,html:gearHTML(selected)})}>Xem chỉ số</button></div><div class="tomb-exchange-costs" aria-label="Nguyên liệu đang có và cần để đổi">${costs}</div>`:''}
+      <div class="tomb-exchange-submit"><p role="status">${esc(notice||reason)}</p>${selected?`<button id="tomb-exchange-submit" class="primary" ${reason?'disabled':''}>Đổi trang bị</button>`:''}</div>
+     </div>
+    </section>
+    <div class="world-dialog-actions"><button id="tomb-exchange-back">← Quay lại</button><button id="tomb-exchange-exit">Thoát</button></div>`;
+   host.querySelectorAll('[data-tomb-class]').forEach(button=>{
+    button.onclick=()=>selectClass(button.dataset.tombClass);
+    button.onkeydown=event=>{
+     const index=classes.indexOf(classId);
+     const next={ArrowLeft:classes.at(index-1),ArrowRight:classes[(index+1)%classes.length],Home:classes[0],End:classes.at(-1)}[event.key];
+     if(!next)return;
+     event.preventDefault();selectClass(next);
+    };
+   });
+   host.querySelectorAll('[data-tomb-gear]').forEach(button=>button.onclick=()=>{
+    selectedId=button.dataset.tombGear;notice='';render(focusItem());
+   });
+   const details=host.querySelector('#tomb-exchange-details');
+   if(details)details.onclick=()=>root.RemnantUI.showTooltip(details,true);
+   const submit=host.querySelector('#tomb-exchange-submit');
+   if(submit)submit.onclick=()=>{
+    const latest=bridge.profile(),item=exchangeTombGear(latest,selectedId);
+    if(item){bridge.changed();notice=`Đã nhận ${item.name} trong Túi đồ.`;}
+    else notice='';
+    render(tombExchangeReason(latest,selected)?focusItem():'#tomb-exchange-submit');
+   };
+   host.querySelector('#tomb-exchange-back').onclick=onBack;
+   host.querySelector('#tomb-exchange-exit').onclick=onExit;
+   host.querySelector(focus)?.focus();
+  }
+  render(focusTab());
+ }
  function disassembly(host,onBack,onExit){
   const state={group:'all',selected:null,confirming:false,notice:'',result:null};
   function render(focus){const p=normalize(bridge.profile()),P=root.RemnantProgression,W=root.RemnantWorld,items=P.ownedItems(p).filter(i=>state.group==='all'||i.slot===state.group).sort((a,b)=>P.SLOTS.findIndex(s=>s.id===a.slot)-P.SLOTS.findIndex(s=>s.id===b.slot)||a.requiredLevel-b.requiredLevel||a.name.localeCompare(b.name,'vi')),item=items.find(i=>i.id===state.selected),reason=item?disassembleReason(p,item.id):'Chọn một trang bị trong túi.',outputs=item?disassemblyMaterials(item):[];
@@ -898,8 +1042,8 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const shopGroups={arch
   }
   render();
  }
- return {inventory,shop,crafting,disassembly};}
-root.RemnantEconomy={tombChestLoot,tombBattleLoot,grantLoot,lootHTML,COACH_FARE,RECALL_ITEM,COMPANION_TOKEN,awardStarterToken,companionTokenDetails,recallTarget,recallUseReason,coachTravelReason,recallDetails,KNOWLEDGE_SCROLLS,SCROLL_DROP_RATES,scrollDrops,addScrolls,scrollDetails,ITEMS,MATERIAL_PRICES,COMBINE_COSTS,COMBINE_RECIPES,combineReason,combine,CRAFT_RARITIES,CRAFT_LEVEL_GROUPS,CRAFT_COSTS,craftRecipes,weaponRecipes,DISASSEMBLY_TIERS,disassemblyMaterials,disassembleReason,disassemble,craftChances,craftReason,craft,MATERIAL_DROPS,materialDrops,materialDetails,MAX_RELZ,normalize,format,walletHTML,itemHTML,gearHTML,gearSellPrice,NORMAL_GEAR_DROP_CHANCE,NORMAL_LOOT,MINIBOSS_LOOT,equipmentDropPool,equipmentDrops,minibossDrops,minibossLootSummary,buy,buyGear,sell,itemUseReason,assign,ability,consume,reward,inventoryEntries,createUI};
+ return {inventory,shop,tombExchange,crafting,disassembly};}
+root.RemnantEconomy={tombChestLoot,tombBattleLoot,tombExchangeRequirements,exchangeTombGear,grantLoot,lootHTML,COACH_FARE,RECALL_ITEM,COMPANION_TOKEN,awardStarterToken,companionTokenDetails,recallTarget,recallUseReason,coachTravelReason,recallDetails,KNOWLEDGE_SCROLLS,SCROLL_DROP_RATES,scrollDrops,addScrolls,scrollDetails,ITEMS,MATERIAL_PRICES,COMBINE_COSTS,COMBINE_RECIPES,combineReason,combine,CRAFT_RARITIES,CRAFT_LEVEL_GROUPS,CRAFT_COSTS,craftRecipes,weaponRecipes,DISASSEMBLY_TIERS,disassemblyMaterials,disassembleReason,disassemble,craftChances,craftReason,craft,MATERIAL_DROPS,materialDrops,materialDetails,MAX_RELZ,normalize,format,walletHTML,itemHTML,gearHTML,gearSellPrice,NORMAL_GEAR_DROP_CHANCE,NORMAL_LOOT,MINIBOSS_LOOT,equipmentDropPool,equipmentDrops,minibossDrops,minibossLootSummary,buy,buyGear,sell,itemUseReason,assign,ability,consume,reward,inventoryEntries,createUI};
 })(globalThis);
 
 ;
@@ -2510,7 +2654,7 @@ const RESOURCES={wood:{name:'Que gỗ',icon:'╱',color:'#a58655'},sandal:{name:
 const MATERIAL_RARITIES=['Common','Uncommon','Rare','Epic','Legendary'];
 const MATERIAL_FAMILIES={wood:'Gỗ công nghiệp',sandal:'Đàn Mộc',stone:'Đá công nghiệp',copper:'Đồng Thỏi',hide:'Da cứng',gem:'Ngọc tinh chế'};
 const MATERIALS={...RESOURCES,hide:{name:'Da thô',icon:'▱',color:'#c5976c'},gem:{name:'Ngọc thạch thô',icon:'◈',color:'#98c6cb'}};
-MATERIALS[TOMB_TOKEN]={name:'Lệnh bài Cổ Mộ',icon:'✦',color:'#e6c681',rarity:'Rare',description:'Nhận từ rương và các trận thắng trong Cổ Mộ Lòng Hồ.'};
+MATERIALS[TOMB_TOKEN]={name:'Lệnh bài Cổ Mộ',icon:'✦',color:'#e6c681',rarity:'Rare',description:'Nhận từ rương và các trận thắng trong Cổ Mộ Lòng Hồ. Dùng để đổi trang bị trấn phái với Isaac.'};
 for(const [family,icon,color]of [['wood','▤','#bc9862'],['sandal','▤','#c19067'],['stone','⬡','#b7c6cb'],['copper','▰','#ce8a5b'],['hide','▱','#c5976c'],['gem','◈','#98c6cb']])for(let tier=1;tier<=5;tier++){const id=`industrial-${family}-${tier}`;MATERIALS[id]={id,family,tier,rarity:MATERIAL_RARITIES[tier-1],name:`${MATERIAL_FAMILIES[family]} cấp ${tier}`,icon,color};}
 const FOES={
  wolf:{name:'Sói Irrowa',icon:'♞',role:'Thú săn mồi',kind:'guard',species:'wolf',health:32,growth:6.5,strength:10,powerGrowth:2.1,range:1.5,move:6,armor:7,armorGrowth:.9,magicResist:5,resistGrowth:.8,accuracy:19,evasion:12,agility:12,energy:6,regen:1.8,type:'physical'},
@@ -4047,7 +4191,10 @@ function create(bridge){
   const inside=zone.tomb,cleared=inside&&zone.portals.length>0;
   const access=W.zoneAccess(bridge.profile(),W.TOMB_ID);
   body.parentElement.classList.remove('shop-wide');
-  body.innerHTML=`<div class="world-dialog-portrait" style="--npc-color:${npc.color}">${root.RemnantActors?.html({...npc,kind:'npc'})||npc.icon}</div><span class="eyebrow">CỔ MỘ LÒNG HỒ</span><h2>${esc(npc.name)}</h2><p>${esc(npc.quote)}</p><div class="harrington-options">${inside?'<button id="isaac-shop">Mua thuốc</button>':''}</div><div class="world-dialog-actions"><button data-world-close>Quay lại</button>${cleared?'':inside?'<button id="isaac-leave" class="primary">Kết thúc phụ bản sớm</button>':`<button id="isaac-enter" class="primary" ${access.allowed?'':'disabled'}>Vào Phụ bản${access.allowed?'':' · Cần Lv30'}</button>`}</div>`;
+  const options=inside?'<button id="isaac-shop">Mua thuốc</button>':`
+   <button id="isaac-enter" ${access.allowed?'':'disabled'}>1. Vào phụ bản${access.allowed?'':' · Cần Lv30'}</button>
+   <button id="isaac-exchange">2. Đổi trang bị</button>`;
+  body.innerHTML=`<div class="world-dialog-portrait" style="--npc-color:${npc.color}">${root.RemnantActors?.html({...npc,kind:'npc'})||npc.icon}</div><span class="eyebrow">CỔ MỘ LÒNG HỒ</span><h2>${esc(npc.name)}</h2><p>${esc(npc.quote)}</p><div class="harrington-options">${options}</div><div class="world-dialog-actions"><button data-world-close>Quay lại</button>${inside&&!cleared?'<button id="isaac-leave" class="primary">Kết thúc phụ bản sớm</button>':''}</div>`;
   if(!inside)addQuestOptions(body,npc);
   body.querySelector('[data-world-close]').onclick=closeModal;
   const shop=body.querySelector('#isaac-shop');
@@ -4055,6 +4202,11 @@ function create(bridge){
    body.parentElement.classList.add('shop-wide');
    bridge.shop(body,'buy',()=>isaacDialogue(body,npc),closeModal,W.ISAAC.id);
    body.querySelector('#shop-back').focus();
+  };
+  const exchange=body.querySelector('#isaac-exchange');
+  if(exchange)exchange.onclick=()=>{
+   body.parentElement.classList.add('shop-wide');
+   bridge.tombExchange(body,()=>{isaacDialogue(body,npc);body.querySelector('#isaac-exchange').focus();},closeModal);
   };
   const travel=(id,options)=>{
    const blocked=bridge.travelReason?.();if(blocked)return bridge.notify(blocked);
@@ -4591,7 +4743,7 @@ const menus=globalThis.RemnantMenus.createMenus({profile:()=>profile,busy:()=>bu
 });
 commerce=E.createUI({profile:()=>profile,recallReason:travelBlockReason,recallStone:useRecallStone,openCompanions:()=>menus.show('companions'),openEquipment:id=>menus.openEquipment(id),changed(){saveProfile();buildSkills();resetChoice();menus.refresh();}});
 questUI=Q.createUI({profile:()=>profile,notify,changed(){saveProfile();menus.refresh();},reward(rewards){for(const reward of rewards){if(reward.type==='relz')profile.relz=Math.min(E.MAX_RELZ,profile.relz+reward.amount);else if(reward.type==='item')profile.consumables[reward.id]=Math.min(1e9,(profile.consumables[reward.id]||0)+reward.amount);else if(reward.type==='companionToken')E.awardStarterToken(profile);else if(reward.type==='scroll')E.addScrolls(profile,reward.id,reward.amount);else if(reward.type==='gear')profile.gearCounts[reward.id]=Math.min(1e9,(profile.gearCounts[reward.id]||0)+reward.amount);}gainXP(rewards.filter(r=>r.type==='xp').reduce((n,r)=>n+r.amount,0));refreshHeroStats();buildSkills();menus.refresh();}});
-exploration=globalThis.RemnantExplorer.create({profile:()=>profile,travelReason:travelBlockReason,stats:()=>P.characterStats(profile),save:saveProfile,notify,inventory:()=>menus.show('inventory'),quest:(id,options)=>questUI.open(id,options),shop:(host,mode,back,exit,vendor)=>commerce.shop(host,mode,back,exit,vendor),crafting:(host,back,exit)=>commerce.crafting(host,back,exit),training:(host,back)=>companionUI.training(host,back),disassembly:(host,back,exit)=>commerce.disassembly(host,back,exit),inventoryChanged(){if(activeView==='inventory'){exploration.bag();commerce.inventory();}},fight:launchEncounter});
+exploration=globalThis.RemnantExplorer.create({profile:()=>profile,travelReason:travelBlockReason,stats:()=>P.characterStats(profile),save:saveProfile,notify,inventory:()=>menus.show('inventory'),quest:(id,options)=>questUI.open(id,options),shop:(host,mode,back,exit,vendor)=>commerce.shop(host,mode,back,exit,vendor),tombExchange:(host,back,exit)=>commerce.tombExchange(host,back,exit),crafting:(host,back,exit)=>commerce.crafting(host,back,exit),training:(host,back)=>companionUI.training(host,back),disassembly:(host,back,exit)=>commerce.disassembly(host,back,exit),inventoryChanged(){if(activeView==='inventory'){exploration.bag();commerce.inventory();}},fight:launchEncounter});
 function travelBlockReason(){return !profile?'Chưa có nhân vật.':openingActive?'Hãy hoàn thành phần mở đầu.':busy||battleLaunched&&!ended?'Chỉ dùng ngoài chiến đấu.':'';}
 function useRecallStone(){const reason=travelBlockReason();if(reason){notify(reason);return false;}if(!exploration.recall())return false;if(battleLaunched){encounterContext=null;battleLaunched=false;epoch++;init();}menus.show('exploration');menus.refresh();return true;}
 function launchEncounter(encounter){

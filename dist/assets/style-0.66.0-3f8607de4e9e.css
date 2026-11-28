@@ -847,3 +847,32 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 .art-tomb{background-image:url(skill-tomb.webp)}
 .actor-art[data-actor-sheet="tomb"]{background-image:url(actor-tomb.webp)}
 .actor-art.tomb-portrait{background-image:url(tomb-portraits.webp);background-size:400% 200%}
+
+.tomb-exchange-tabs{margin:16px 0 12px}
+.tomb-exchange-grid,.tomb-exchange-costs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tomb-exchange-piece,.tomb-exchange-cost{display:flex;align-items:center;min-width:0;gap:10px;padding:8px;text-align:left;border-radius:6px}
+#tomb-exchange-panel .tomb-exchange-piece{border:1px solid #ad9871;background:#e7dec7;color:#263329}
+#tomb-exchange-panel .tomb-exchange-piece:hover,#tomb-exchange-panel .tomb-exchange-piece[aria-pressed="true"]{background:#ffe3a0;border-color:#c69b45;box-shadow:inset 0 0 0 1px #b68932;transform:none}
+.tomb-exchange-piece strong{display:block;color:#862c37;font-size:.8rem;line-height:1.35}
+.tomb-exchange-piece small{display:block;margin-top:3px;color:#4b503b;font-size:.68rem}
+.tomb-exchange-icon{display:block;flex:0 0 42px;width:42px;height:42px;overflow:hidden;border:1px solid #a58d5c;border-radius:5px}
+.tomb-exchange-terms{margin-top:14px;padding:11px;border:1px solid #827450;border-radius:7px;background:#212a29}
+.tomb-exchange-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.tomb-exchange-heading h3{margin:0;font-size:.86rem;color:#f0deb0}
+.tomb-exchange-heading button{flex-shrink:0;padding:4px 8px;font-size:.7rem}
+.tomb-exchange-cost{border:1px solid #6f775e;background:#2a362d;color:#eee6d3;font-size:.75rem}
+.tomb-exchange-cost b{display:block;margin-top:3px;color:#abd89d;font-variant-numeric:tabular-nums}
+.tomb-exchange-cost[data-sufficient="false"] b{color:#ffb29c}
+.tomb-exchange-submit{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
+.tomb-exchange-submit p{margin:0}
+.tomb-exchange-submit button{flex-shrink:0}
+.tomb-set-bonuses{margin-top:12px;padding-top:9px;border-top:1px solid #bca47755}
+.tomb-set-bonuses ul{display:grid;gap:4px;list-style:none;padding:0;margin:5px 0 0;font-size:.72rem}
+.tomb-set-bonuses b{color:#f3d699;margin-right:4px}
+@media(max-width:540px){
+ .tomb-exchange-grid,.tomb-exchange-costs{gap:6px}
+ .tomb-exchange-piece,.tomb-exchange-cost{gap:6px;padding:5px}
+ .tomb-exchange-icon{flex-basis:32px;width:32px;height:32px}
+ .tomb-exchange-piece strong,.tomb-exchange-cost{font-size:.7rem}
+ .tomb-exchange-terms{padding:8px}
+}

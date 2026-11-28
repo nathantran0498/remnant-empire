@@ -29,13 +29,29 @@ for(const id of ['freeze','poison','bleed','burn','armorBreak','resistBreak','re
     for(let i=0;i<rarity.basicLines;i++){const index=Math.floor(random()*pool.length),affix=pool.splice(index,1)[0],[min,max]=['Legendary','Mythic'].includes(rarity.id)?affix.high:affix.low;const scale=10**(affix.precision||0);affixes.push({stat:affix.stat,kind:affix.kind,value:R.rollInt(Math.round(min*scale),Math.round(max*scale),random)/scale});}
     return {affixes,special};
   }
-  let standardCatalog=null,standardIds=null;
+  let standardCatalog=null,catalogIds=null;
   function standardItems(){if(!standardCatalog)standardCatalog=(root.RemnantGear?.TEMPLATES||[]).flatMap((t,index)=>RARITIES.map(r=>{
     // Fixed seeds keep affixes stable between menus; budgets follow rarity.
     const rolled=rollAffixes(`${t.classes[0]}-${t.slot}-${r.id}-${index+1}`,r);
     return {...rolled,id:`gear-${t.id}-${r.id}`,templateId:t.id,name:t.name,slot:t.slot,rarity:r.id,classes:[...t.classes],requiredLevel:t.requiredLevel,price:Math.floor(t.price*r.multiplier),primary:Object.fromEntries(Object.entries(t.primary).map(([k,v])=>[k,R.round2(Math.max(v*r.multiplier,v+(RATE_KEYS.has(k)?r.minRate:r.minFlat)))]))};
   }));return standardCatalog;}
-  // ITEM is the only playable catalog; no prototype item generation or grants.
+  const TOMB_SET_BONUSES=[
+    {count:2,kind:'percent',stats:['armor','magicResist'],value:2},
+    {count:4,kind:'percent',stats:['strength','innerPower'],value:2},
+    {count:6,kind:'percent',stats:['health','energy'],value:2},
+    {count:7,kind:'points',stats:['damageReduction'],value:2}
+  ];
+  let tombSetCatalog=null;
+  function tombSetItems(){
+    if(!tombSetCatalog){
+      const rarity=RARITIES.find(r=>r.id==='Mythic');
+      tombSetCatalog=root.RemnantGear.TOMB_SET_TEMPLATES.map(template=>({
+        ...template,...rollAffixes(template.id,rarity),id:`gear-${template.id}-${rarity.id}`,
+        templateId:template.id,rarity:rarity.id,price:Math.floor(template.price*rarity.multiplier)
+      }));
+    }
+    return tombSetCatalog;
+  }
   function craftedItem(id){
     if(typeof id!=='string')return null;
     const match=/^(gear-[a-z0-9-]+)~craft-([1-9][0-9]{0,8})-([0-9a-f]{8})$/i.exec(id);if(!match)return null;
@@ -52,12 +68,12 @@ for(const id of ['freeze','poison','bleed','burn','armorBreak','resistBreak','re
     const seed=Math.floor(Math.max(0,Math.min(.999999999,value))*4294967296).toString(16).padStart(8,'0');
     return craftedItem(`${base.id}~craft-${serial}-${seed}`);
   }
-  function inventoryFor(classId,profile){return R.CLASSES[classId]?[...standardItems(),...Object.keys(profile?.gearCounts||{}).map(craftedItem).filter(Boolean)]:[];}
+  function inventoryFor(classId,profile){return R.CLASSES[classId]?[...standardItems(),...tombSetItems(),...Object.keys(profile?.gearCounts||{}).map(craftedItem).filter(Boolean)]:[];}
   function pruneEquipment(value){
     if(!value||typeof value!=='object'||Array.isArray(value))return value;
-    if(!standardIds)standardIds=new Set(standardItems().map(item=>item.id));
+    if(!catalogIds)catalogIds=new Set([...standardItems(),...tombSetItems()].map(item=>item.id));
     const counts=Object.entries(value.gearCounts||{}),worn=Object.entries(value.equipment||{});
-    const valid=id=>standardIds.has(id)||!!craftedItem(id);
+    const valid=id=>catalogIds.has(id)||!!craftedItem(id);
     const keptCounts=counts.filter(([id])=>valid(id)),keptWorn=worn.filter(([,id])=>valid(id));
     if(keptCounts.length===counts.length&&keptWorn.length===worn.length&&!Object.hasOwn(value,'soldEquipment'))return value;
     const cleaned={...value,gearCounts:Object.fromEntries(keptCounts),equipment:Object.fromEntries(keptWorn)};
@@ -97,7 +113,21 @@ function normalizeProgress(value){value=pruneEquipment(value);const p={...value,
  for(const [slot,id] of Object.entries(value.equipment||{})){const item=inventoryFor(p.classId,p).find(i=>i.id===id);if(item&&!equipReason(item,p,slot))p.equipment[slot]=id;}
  if(root.RemnantCompanions)root.RemnantCompanions.normalize(p);if(root.RemnantEconomy)root.RemnantEconomy.normalize(p);if(root.RemnantQuests)root.RemnantQuests.normalize(p);return p;
 }
-function sumStats(base,items){const flat={},percent={},points={};for(const item of items){for(const [k,v] of Object.entries(item.primary))flat[k]=(flat[k]||0)+v;for(const a of item.affixes){const bucket=a.kind==='percent'?percent:points;bucket[a.stat]=(bucket[a.stat]||0)+a.value;}}
+function sumStats(base,items){
+ const flat={},percent={},points={},sets=new Map();
+ for(const item of items){
+  for(const [k,v] of Object.entries(item.primary))flat[k]=(flat[k]||0)+v;
+  for(const a of item.affixes){const bucket=a.kind==='percent'?percent:points;bucket[a.stat]=(bucket[a.stat]||0)+a.value;}
+  if(item.setId){
+   if(!sets.has(item.setId))sets.set(item.setId,new Set());
+   sets.get(item.setId).add(item.slot);
+  }
+ }
+ for(const slots of sets.values())for(const bonus of TOMB_SET_BONUSES){
+  if(slots.size<bonus.count)break;
+  const bucket=bonus.kind==='percent'?percent:points;
+  for(const stat of bonus.stats)bucket[stat]=(bucket[stat]||0)+bonus.value;
+ }
  const result={...base};for(const key of new Set([...Object.keys(base),...Object.keys(flat),...Object.keys(points)])){if(typeof base[key]!=='number'&&!Object.hasOwn(flat,key)&&!Object.hasOwn(points,key))continue;result[key]=R.round2(((base[key]||0)+(flat[key]||0))*(1+(percent[key]||0)/100)+(points[key]||0));}
  result.health=Math.max(1,Math.floor(result.health));result.energy=Math.max(1,Math.floor(result.energy));result.critChance=Math.min(100,result.critChance);result.damageReduction=Math.min(95,result.damageReduction||0);result.omniVamp=result.omniVamp||0;return result;
 }
@@ -112,5 +142,5 @@ const affixText=a=>`+${a.kind==='percent'||RATE_KEYS.has(a.stat)?Number(a.value)
 function specialText(s){const e=CORE_EFFECTS[s.effect];return `${s.chance}% ${e.trigger==='receivedHit'?'khi bị đánh trúng':'khi đánh trúng'}: ${e.description}${E.details(e)?' '+E.details(e)+'.':''}${e.turns?` Hiệu lực ${e.turns} lượt.`:''}`;}
 function coreStatus(id,source,options={}){return R.createTimedEffect(source,{...CORE_EFFECTS[id],...options,type:id});}
 function effectDetails(type,effect,unit){const e={...effect,type:effect.type||type};if(type==='shield')e.amount=unit.shield||0;if(type==='iceArmor')e.reflectAmount=e.scale*R.effectiveStat(unit,'innerPower');return E.info(e);}
-root.RemnantProgression={RARITIES,SLOTS,RATE_KEYS,labels,AFFIX_POOL,CORE_EFFECTS,standardItems,craftedItem,rollCraftedItem,pruneEquipment,inventoryFor,quantity,ownedItems,equipReason,compatible,inventoryInSlot,equippedItems,nodesFor,rankOf,spentPoints,skillPoints,SKILL_RESET_COST,resetSkillReason,resetSkills,CLASS_CHANGE_COST,classChangeCost,changeClassReason,changeClass,learnReason,learn,normalizeProgress,sumStats,characterStats,abilityFor,learnedSkills,passiveFlags,passiveDescription,formatStat,affixText,specialText,coreStatus,effectDetails};
+root.RemnantProgression={RARITIES,SLOTS,RATE_KEYS,labels,AFFIX_POOL,CORE_EFFECTS,standardItems,tombSetItems,TOMB_SET_BONUSES,craftedItem,rollCraftedItem,pruneEquipment,inventoryFor,quantity,ownedItems,equipReason,compatible,inventoryInSlot,equippedItems,nodesFor,rankOf,spentPoints,skillPoints,SKILL_RESET_COST,resetSkillReason,resetSkills,CLASS_CHANGE_COST,classChangeCost,changeClassReason,changeClass,learnReason,learn,normalizeProgress,sumStats,characterStats,abilityFor,learnedSkills,passiveFlags,passiveDescription,formatStat,affixText,specialText,coreStatus,effectDetails};
 })(globalThis);

@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.65.4**
+Game RPG chiến thuật theo lượt · **v0.66.0**
 
 ## Vào game
 
@@ -19,6 +19,7 @@ Game RPG chiến thuật theo lượt · **v0.65.4**
 
 | Giai đoạn | Điểm nổi bật |
 |---|---|
+| **0.66** | Isaac đổi Lệnh Bài Cổ Mộ và vật liệu cho sáu bộ trang bị trấn phái Mythic Lv30–35. |
 | **0.65** | Mở phụ bản Cổ Mộ Lòng Hồ từ Lv30 với sáu chốt giao tranh, trùm Tattankhamun và rương báu. |
 | **0.64** | Thêm Thủy Động Mawles tầng 2 dành cho Lv33–38, mạch đồng, quái mới và hai đấu trường tinh thể. |
 | **0.63** | Mở Thủy Động Mawles tầng 1, khu hang mê cung dành cho Lv31–34 với ba loài quái và hai đấu trường mới. |

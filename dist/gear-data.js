@@ -135,6 +135,37 @@ const DEFINITIONS=[
  ["helmet-cloth-60","Xích Hồn Vân Quan","helmet",60,["Warlock","Wizard"],{"magicResist":28,"energy":38}],
 ];
 for(const definition of DEFINITIONS)add(...definition);
+
+// Isaac's sets have their own Mythic stat sheet and reuse the regular equipment art.
+const TOMB_SET_CLASSES=[
+ ['Fighter','Đấu Sĩ Nhuệ Ảnh','heavy',['Kiếm','Khôi','Khải','Uyển','Hài'],{strength:47},false],
+ ['Paladin','Kỵ Binh Huy Hoàng','heavy',['Chùy','Khôi','Khải','Uyển','Hài'],{strength:33,innerPower:14},true],
+ ['Rogue','Thích Khách Dạ Ma','light',['Đao','Mạo','Giáp','Sáo','Ngoa'],{strength:47},false],
+ ['Ranger','Xạ Thủ Nguyệt Ảnh','light',['Cung','Mạo','Giáp','Sáo','Ngoa'],{strength:47},false],
+ ['Warlock','Thuật Sĩ Kỳ Cảnh','cloth',['Thư','Quan','Y','Thủ','Lý'],{strength:14,innerPower:33},true],
+ ['Wizard','Pháp Sư Linh Động','cloth',['Trượng','Quan','Y','Thủ','Lý'],{innerPower:47},true]
+];
+const TOMB_SET_PROTECTION={
+ heavy:{helmet:{armor:22,health:57},armor:{armor:34,magicResist:16}},
+ light:{helmet:{armor:11,magicResist:11},armor:{armor:25,magicResist:25}},
+ cloth:{helmet:{magicResist:22,energy:26},armor:{armor:16,magicResist:34}}
+};
+const TOMB_SET_TEMPLATES=TOMB_SET_CLASSES.flatMap(([classId,setName,family,suffixes,weapon,magicJewelry])=>{
+ const classKey=classId.toLowerCase(),protection=TOMB_SET_PROTECTION[family];
+ const pieces=[
+  ['weapon',30,`weapon-${classKey}-30`,suffixes[0],weapon],
+  ['helmet',30,`helmet-${family}-30`,suffixes[1],protection.helmet],
+  ['armor',35,`armor-${family}-35`,suffixes[2],protection.armor],
+  ['gloves',35,'gloves-35',suffixes[3],{accuracy:33}],
+  ['boots',35,'boots-35',suffixes[4],{evasion:22}],
+  ['ring',35,magicJewelry?'ring-sky':'ring-earth','Giới',magicJewelry?{energy:13}:{critDamage:3.2}],
+  ['necklace',35,magicJewelry?'necklace-agate':'necklace-silver','Liên',magicJewelry?{innerPower:16,internalEnergy:7}:{strength:16,critChance:1.6}]
+ ];
+ return pieces.map(([slot,requiredLevel,artTemplateId,suffix,primary])=>({
+  id:`tomb-${classKey}-${slot}`,setId:classKey,setName,slot,requiredLevel,artTemplateId,
+  name:`${setName} ${suffix}`,classes:[classId],primary,price:15*(requiredLevel+1)
+ }));
+});
 // Item illustrations share a stable atlas cell across rarities and crafted instances.
 // Keep this explicit order: adding catalog entries must never shift existing artwork.
 const LEGACY_ART_KEYS=["gear:weapon-fighter-1","gear:weapon-fighter-5","gear:weapon-fighter-10","gear:weapon-fighter-20","gear:weapon-fighter-30","gear:weapon-paladin-1","gear:weapon-paladin-5","gear:weapon-paladin-10","gear:weapon-paladin-20","gear:weapon-paladin-30","gear:weapon-rogue-1","gear:weapon-rogue-5","gear:weapon-rogue-10","gear:weapon-rogue-20","gear:weapon-rogue-30","gear:weapon-ranger-1","gear:weapon-ranger-5","gear:weapon-ranger-10","gear:weapon-ranger-20","gear:weapon-ranger-30","gear:weapon-warlock-1","gear:weapon-warlock-5","gear:weapon-warlock-10","gear:weapon-warlock-20","gear:weapon-warlock-30","gear:weapon-wizard-1","gear:weapon-wizard-5","gear:weapon-wizard-10","gear:weapon-wizard-20","gear:weapon-wizard-30","gear:armor-heavy-1","gear:armor-heavy-5","gear:armor-heavy-15","gear:armor-heavy-25","gear:helmet-heavy-1","gear:helmet-heavy-5","gear:helmet-heavy-10","gear:helmet-heavy-20","gear:helmet-heavy-30","gear:armor-light-1","gear:armor-light-5","gear:armor-light-15","gear:armor-light-25","gear:helmet-light-1","gear:helmet-light-5","gear:helmet-light-10","gear:helmet-light-20","gear:helmet-light-30","gear:armor-cloth-1","gear:armor-cloth-5","gear:armor-cloth-15","gear:armor-cloth-25","gear:helmet-cloth-1","gear:helmet-cloth-5","gear:helmet-cloth-10","gear:helmet-cloth-20","gear:helmet-cloth-30","gear:gloves-1","gear:gloves-5","gear:gloves-15","gear:gloves-25","gear:boots-1","gear:boots-5","gear:boots-15","gear:boots-25","gear:necklace-shell","gear:necklace-pearl","gear:necklace-green","gear:necklace-gem","gear:necklace-silver","gear:necklace-agate","gear:ring-shell","gear:ring-pearl","gear:ring-green","gear:ring-gem","material:wood","material:stone","material:copper","material:hide","material:gem","material:industrial-wood-1","material:industrial-wood-2","material:industrial-wood-3","material:industrial-wood-4","material:industrial-wood-5","material:industrial-stone-1","material:industrial-stone-2","material:industrial-stone-3","material:industrial-stone-4","material:industrial-stone-5","material:industrial-hide-1","material:industrial-hide-2","material:industrial-hide-3","material:industrial-hide-4","material:industrial-hide-5","material:industrial-gem-1","material:industrial-gem-2","material:industrial-gem-3","material:industrial-gem-4","material:industrial-gem-5","consumable:heal","consumable:energy","quest:intel-fragment","quest:rusty-axe","quest:crocodile-meat","quest:strange-spore","quest:pain-medicine","quest:mutant-bile","quest:max-pain-medicine","reward:relz","reward:xp","ui:bag","quest:infected-blood","quest:mutant-bird-meat","consumable:iron-heal","consumable:iron-energy","consumable:copper-heal","consumable:copper-energy"];
@@ -156,6 +187,6 @@ for(let tier=1;tier<=5;tier++){
 }
 function artFor(key){return ART_INDEX.get(ART_ALIASES[key]||key)||null;}
 function itemArtHTML(key){const found=artFor(key);if(found?.kind==='companion-sigil')return `<span class="item-art item-companion-sigil" data-item-art="${found.key}" aria-hidden="true"></span>`;if(found?.kind==='tomb-token')return `<span class="item-art item-tomb-token" data-item-art="${found.key}" aria-hidden="true"></span>`;if(found?.kind==='raw-sandal')return `<span class="item-art item-sandal" data-item-art="${found.key}" aria-hidden="true"></span>`;if(found?.kind==='copper-ingot'){const backgrounds=['#334655','#264a36','#253e62','#463255','#67462e'];return `<span class="item-art item-copper-ingot" data-item-art="${found.key}" aria-hidden="true" style="--ingot-bg:${backgrounds[found.tier-1]}"><svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="34" cy="49" rx="25" ry="8" fill="#070b12" opacity=".35"/><path d="m15 24 28-9 13 11-29 12Z" fill="#e5a17a"/><path d="m27 38 29-12-3 17-27 11Z" fill="#a65336"/><path d="m15 24 12 14-1 16-14-15Z" fill="#c2734f"/><path d="m16 24 27-8 11 10-27 10Z" fill="#f2bc91" opacity=".6"/><path d="m15 24 12 14 29-12M27 38l-1 16" fill="none" stroke="#ffcca3" stroke-width="1.3"/><path d="m22 25 20-6m-11 26 17-7" stroke="#ffe0bb" opacity=".5" stroke-linecap="round"/><path d="m13 39 13 15 27-11" fill="none" stroke="#6c3224" stroke-width="1.2"/></svg></span>`;}const art=found||artFor('ui:bag');return `<span class="item-art item-atlas-${art.atlas}" data-item-art="${art.key}"${found?'':' data-item-art-fallback'} aria-hidden="true" style="--item-x:${art.index%4*100/3}%;--item-y:${Math.floor(art.index/4)*100/3}%"></span>`;}
-root.RemnantItemArt={keys:Object.freeze(ART_KEYS),aliases:Object.freeze(ART_ALIASES),get:artFor,html:itemArtHTML,gear:item=>itemArtHTML('gear:'+(item.templateId||item.id)),material:id=>itemArtHTML('material:'+id),consumable:id=>itemArtHTML('consumable:'+id),quest:id=>itemArtHTML('quest:'+id),reward:type=>itemArtHTML('reward:'+type)};
-root.RemnantGear={TEMPLATES};
+root.RemnantItemArt={keys:Object.freeze(ART_KEYS),aliases:Object.freeze(ART_ALIASES),get:artFor,html:itemArtHTML,gear:item=>itemArtHTML('gear:'+(item.artTemplateId||item.templateId||item.id)),material:id=>itemArtHTML('material:'+id),consumable:id=>itemArtHTML('consumable:'+id),quest:id=>itemArtHTML('quest:'+id),reward:type=>itemArtHTML('reward:'+type)};
+root.RemnantGear={TEMPLATES,TOMB_SET_TEMPLATES};
 })(globalThis);
