@@ -10,6 +10,20 @@ const moveFixture=(id,loadout=[id+'-'+names[id]])=>({
  companions:{version:2,activeId:id,roster:{[id]:{unlocked:true,level:30,ranks:{[id+'-'+names[id]]:1,'bruno-hook':1},loadout}}}
 });
 const data=model();
+test('companions use even base cooldowns at every rank',()=>{
+ const {CP}=data;
+ const expected={'carlia-dissonance':2,'cynthia-sever':4,'anastasia-prison':6,'samaira-summon':10};
+ for(const id of Object.keys(CP.CATALOG)){
+  for(let rank=1;rank<=CP.MAX_BASIC_RANK;rank++)assert.equal(CP.basic(id,rank).cd,0,id);
+  for(const node of CP.nodesFor(id))for(let rank=1;rank<=CP.MAX_SKILL_RANK;rank++){
+   const skill=CP.ability({},node.id,rank);
+   const cooldown=skill.cd??0;
+   assert.equal(cooldown%2,0,node.id);
+   assert.equal(cooldown===0,skill.activation==='passive',node.id);
+   if(Object.hasOwn(expected,node.id))assert.equal(cooldown,expected[node.id],node.id);
+  }
+ }
+});
 function battle(id){
  const {R,P,C,CP}=data,p=P.normalizeProgress(moveFixture(id)),a=CP.makeActor(p,id),actors=[a],events=[];
  Object.assign(a,{x:0,y:0});
@@ -222,6 +236,7 @@ test('Cynthia selects her anchor directly, and the arena damages only the segmen
   assert.ok(t.hp<t.maxhp);
   assert.equal(beyond.hp,hp);
   assert.equal(a.buffs.psychicSword,undefined);
+  assert.equal(h.rules.cooldownRemaining(a.cooldowns['cynthia-sever'],a.turnCount),4);
  },true);
 });
 test('Bruno can use the optional return after a grounded grapple in the arena',async()=>{
