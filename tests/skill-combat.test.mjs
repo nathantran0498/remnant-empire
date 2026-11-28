@@ -1,6 +1,26 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {harness,plain} from './model.mjs';
+import {harness,model,plain} from './model.mjs';
+test('class cooldowns are even at every rank, and former one-turn skills wait two turns',()=>{
+ const {R,P}=model();
+ const expected={
+  Fighter:{'fighter-strike':2,'fighter-wind':2,'fighter-counter':4,'fighter-ascendance':8},
+  Paladin:{'paladin-smite':2,'paladin-bash':2,'paladin-radiance':4},
+  Rogue:{'rogue-dagger':2,'rogue-storm':4},
+  Ranger:{'ranger-shot':2,'ranger-pierce':2,'ranger-rain':4},
+  Warlock:{'warlock-chain':2,'warlock-eclipse':4,'warlock-apocalypse':6},
+  Wizard:{'wizard-fire':2,'wizard-frost':2,'wizard-poison-pool':4},
+ };
+ for(const [classId,cooldowns] of Object.entries(expected)){
+  assert.equal(R.basicAttack(classId).cd,0);
+  for(const node of P.nodesFor(classId))for(let rank=1;rank<=5;rank++){
+   const {cd}=P.abilityFor({classId},node.id,rank);
+   assert.equal(cd%2,0,node.id);
+   if(Object.hasOwn(cooldowns,node.id))assert.equal(cd,cooldowns[node.id],node.id);
+   assert.equal(cd===0,node.activation==='passive',node.id);
+  }
+ }
+});
 test('learned Endurance stacks without refreshing duration and waits two whole turns after expiry',()=>{
  const {C,R,a,b,ctx,skill}=harness();a.passives.endurance=skill('fighter-endurance').passive.endurance;C.startTurn(a,ctx);C.attack(b,a,b.basic||{damageType:'physical',physical:1},ctx);assert.equal(a.buffs.endurance.stacks,1);C.endTurn(a,ctx);C.startTurn(a,ctx);C.attack(b,a,{damageType:'physical',physical:1},ctx);assert.equal(a.buffs.endurance.stacks,2);assert.equal(a.buffs.endurance.turns,2);C.endTurn(a,ctx);assert.equal(a.buffs.endurance.turns,1);C.startTurn(a,ctx);C.endTurn(a,ctx);assert.equal(a.buffs.endurance,undefined);assert.equal(R.cooldownRemaining(a.passiveCooldowns.endurance,a.turnCount),2);for(let n=0;n<2;n++){C.startTurn(a,ctx);C.attack(b,a,{damageType:'physical',physical:1},ctx);assert.equal(a.buffs.endurance,undefined);C.endTurn(a,ctx);}C.startTurn(a,ctx);C.attack(b,a,{damageType:'physical',physical:1},ctx);assert.ok(a.buffs.endurance);
 });

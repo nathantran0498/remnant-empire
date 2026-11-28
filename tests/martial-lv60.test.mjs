@@ -50,7 +50,7 @@ test('dodge reprisal is limited by distance and cannot recursively trigger anoth
 test('death seal lands independently of accuracy, stores actual HP loss from all sources and explodes on second later source-end',()=>{const h=battle('Rogue'),friend=ally(h);h.C.startTurn(h.a,h.ctx);h.b.baseStats.evasion=100000;cast(h,'rogue-death-seal');assert.ok(h.b.statuses.deathSeal);h.b.shield=20;h.C.damage(h.b,50,{source:friend},h.ctx);assert.equal(h.b.statuses.deathSeal.stored,3);h.C.damage(h.b,50,{source:h.a,type:'magic'},h.ctx);assert.equal(h.b.statuses.deathSeal.stored,8);h.C.endTurn(h.a,h.ctx);assert.equal(h.b.statuses.deathSeal.turns,2);h.C.startTurn(h.a,h.ctx);h.C.endTurn(h.a,h.ctx);assert.equal(h.b.statuses.deathSeal.turns,1);const before=h.b.hp;h.C.startTurn(h.a,h.ctx);h.C.endTurn(h.a,h.ctx);assert.equal(h.b.statuses.deathSeal,undefined);assert.equal(h.b.hp,before-8);assert.equal(h.events.filter(e=>e.event==='damage'&&e.effect==='deathSeal').length,1);});
 test('Fighter, Paladin and Rogue retain the full v0.53.0 five-rank kits, prerequisites, art and VFX',()=>{const {R,V}=model(),fixture=JSON.parse(readFileSync(new URL('./fixtures/caster-untouched-classes.json',import.meta.url),'utf8'));for(const [id,expected]of Object.entries(fixture.classes)){const c=R.CLASSES[id],actual={basic:c.basic,skills:c.skills.map(n=>({...n,ranks:[1,2,3,4,5].map(r=>n.at(r))})),vfx:Object.fromEntries(Object.entries(V.CATALOG).filter(([key])=>key.startsWith(id.toLowerCase()+'-')))};assert.deepEqual(plain(actual),expected,id);}});
 for(const standalone of [false,true])test(`full Lv60 trees render, high-rank skills can be equipped, every tooltip is valid (${standalone?'offline':'module'})`,()=>{const h=setup({classId:'Rogue',level:60,standalone,battle:false});try{h.$('[data-view="skills"]').click();assert.equal(h.window.document.querySelectorAll('.talent-tier:not(.basic-attack-tier)').length,13);h.learnNode('rogue-death-seal',5);h.assign('rogue-death-seal',0);assert.ok(h.$('[data-talent="rogue-death-seal"] [data-skill-art="rogue-20"]'));assert.match(h.$('#skill-bubble').textContent,/Tuyệt Mệnh|Tuyệt Mệnh Vô Tình/);assert.match(h.$('#skill-bubble').textContent,/20%/);assert.doesNotMatch(h.$('#skill-bubble').innerHTML,/NaN|undefined/);const p=JSON.parse(h.window.localStorage.getItem('remnant-character-v4'));assert.equal(p.ranks['rogue-death-seal'],5);assert.equal(p.loadout[0],'rogue-death-seal');assert.equal(h.window.RemnantRules.skillIconHTML(h.window.RemnantRules.basicAttack('Rogue')).includes('--skill-height:600%'),true);for(const c of ['fighter','paladin','rogue'])assert.ok(readFileSync(new URL('../dist/assets/skill-'+c+'.webp',import.meta.url)).length>20000);}finally{h.dom.window.close();}});
-for(const standalone of [false,true])test(`Liên Kích consumes Bonus Action and blocks the next three turns (${standalone?'offline':'modules'})`,async()=>{
+for(const standalone of [false,true])test(`Liên Kích consumes Bonus Action and blocks the next two turns (${standalone?'offline':'modules'})`,async()=>{
  const h=setup({create:false,classId:'Fighter',level:60,standalone,battle:false});
  const actors=new Map(),C=h.window.RemnantCombat,original=C.makeActor;
  C.makeActor=(...args)=>{
@@ -63,7 +63,7 @@ for(const standalone of [false,true])test(`Liên Kích consumes Bonus Action and
   h.submit();
   h.learnNode('fighter-combination');
   h.$('[data-talent="fighter-combination"]').click();
-  assert.match(h.$('#skill-bubble').textContent,/Đòn đánh thêm hồi 3 lượt/);
+  assert.match(h.$('#skill-bubble').textContent,/Đòn đánh thêm hồi 2 lượt/);
   h.window.RemnantGame.navigate('battle');
   await h.ready();
   const a=actors.get('hero'),b=actors.get('guard');
@@ -73,15 +73,15 @@ for(const standalone of [false,true])test(`Liên Kích consumes Bonus Action and
   b.hp=b.maxhp=10000;
   b.baseStats.evasion=0;
   assert.equal(combo().disabled,true);
-  assert.match(combo().dataset.tooltipHtml,/Hồi 3 lượt/);
+  assert.match(combo().dataset.tooltipHtml,/Hồi 2 lượt/);
   await h.act('attack','guard');
   assert.equal(combo().disabled,false);
   await h.act('fighter-combo','guard');
   assert.equal(a.bonus,false);
   assert.equal(a.action,false);
   assert.equal(combo().disabled,true);
-  assert.equal(combo().dataset.cooldown,'3');
-  for(const remaining of [3,2,1]){
+  assert.equal(combo().dataset.cooldown,'2');
+  for(const remaining of [2,1]){
    h.$('#end-turn').click();
    await h.ready();
    assert.equal(combo().dataset.cooldown,String(remaining));
