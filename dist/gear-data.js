@@ -159,7 +159,7 @@ const TOMB_SET_TEMPLATES=TOMB_SET_CLASSES.flatMap(([classId,setName,family,suffi
   ['gloves',35,'gloves-35',suffixes[3],{accuracy:33}],
   ['boots',35,'boots-35',suffixes[4],{evasion:22}],
   ['ring',35,magicJewelry?'ring-sky':'ring-earth','Giới',magicJewelry?{energy:13}:{critDamage:3.2}],
-  ['necklace',35,magicJewelry?'necklace-agate':'necklace-silver','Liên',magicJewelry?{innerPower:16,internalEnergy:7}:{strength:16,critChance:1.6}]
+  ['necklace',30,magicJewelry?'necklace-agate':'necklace-silver','Liên',magicJewelry?{innerPower:16,internalEnergy:7}:{strength:16,critChance:1.6}]
  ];
  return pieces.map(([slot,requiredLevel,artTemplateId,suffix,primary])=>({
   id:`tomb-${classKey}-${slot}`,setId:classKey,setName,slot,requiredLevel,artTemplateId,

@@ -12,7 +12,7 @@ test('Isaac offers seven exclusive Lv30–35 Mythic pieces per class with regula
  for(const classId of Object.keys(R.CLASSES)){
   const set=items.filter(i=>i.classes[0]===classId);
   assert.deepEqual(plain(set.map(i=>i.slot)),plain(P.SLOTS.map(i=>i.id)));
-  assert.deepEqual(plain(set.map(i=>i.requiredLevel)),[30,30,35,35,35,35,35]);
+  assert.deepEqual(plain(set.map(i=>i.requiredLevel)),[30,30,35,35,35,35,30]);
   for(const item of set){
    assert.equal(item.rarity,'Mythic');
    assert.equal(item.affixes.length,4);
@@ -60,6 +60,29 @@ test('set thresholds apply once to equipped slots, persist, and drop when a piec
  assert.equal(full.damageReduction-partial.damageReduction-uncounted,2);
  assert.ok(P.equipReason(P.tombSetItems().find(i=>i.setId==='wizard'),p));
  assert.match(P.equipReason(set.find(i=>i.slot==='boots'),{...p,level:34}),/35/);
+ assert.equal(P.equipReason(set.find(i=>i.slot==='necklace'),{...p,level:30}),'');
+});
+
+test('each exchange rolls Mythic affixes from the same pool as crafting and keeps them on reload',()=>{
+ const {P,Q}=model(),offer=P.tombSetItems().find(i=>i.setId==='fighter'&&i.slot==='necklace');
+ const p=P.normalizeProgress({version:10,classId:'Fighter',level:30,world:{materials:{[token]:24,'industrial-gem-5':2}}});
+ const before=plain(p);
+ assert.equal(Q.exchangeTombGear(p,offer.id,()=>NaN),null);
+ assert.deepEqual(plain(p),before);
+ const first=Q.exchangeTombGear(p,offer.id,()=>.15);
+ const second=Q.exchangeTombGear(p,offer.id,()=>.85);
+ assert.ok(first&&second);
+ assert.notEqual(first.id,second.id);
+ assert.notDeepEqual(plain(first.affixes),plain(second.affixes));
+ assert.equal(p.world.materials[token],undefined);
+ p.equipment.necklace=second.id;
+ const saved=P.normalizeProgress(plain(p));
+ for(const item of [first,second]){
+  assert.equal(item.requiredLevel,30);
+  assert.deepEqual(plain(item.primary),plain(offer.primary));
+  assert.deepEqual(plain(P.ownedItems(saved).find(i=>i.id===item.id)),plain(item));
+ }
+ assert.equal(saved.equipment.necklace,second.id);
 });
 
 for(const standalone of [false,true])test(`Isaac's exchange validates both costs and updates materials and equipment (${standalone?'offline':'web'})`,()=>{
@@ -80,10 +103,16 @@ for(const standalone of [false,true])test(`Isaac's exchange validates both costs
   assert.equal(h.window.document.querySelectorAll('[data-tomb-gear]').length,7);
   assert.ok(h.$('[data-tomb-gear="gear-tomb-wizard-weapon-Mythic"]'));
   h.$('[data-tomb-class="Fighter"]').click();
-  const itemId='gear-tomb-fighter-weapon-Mythic';
-  h.$(`[data-tomb-gear="${itemId}"]`).click();
+  const offerId='gear-tomb-fighter-weapon-Mythic';
+  h.$(`[data-tomb-gear="${offerId}"]`).click();
   assert.equal(counts(token),'60 / 30');
   assert.equal(counts(copper),'2 / 2');
+  h.$('#tomb-exchange-details').click();
+  const preview=h.$('#game-tooltip-content');
+  assert.match(preview.querySelector('.item-primary').textContent,/Sức mạnh\+47/);
+  assert.match(preview.querySelector('.item-affixes').textContent,/CHỈ SỐ THÊM NGẪU NHIÊN.*4 chỉ số thêm.*1 chỉ số đặc biệt thêm/);
+  assert.equal(preview.querySelector('.item-special b'),null);
+  assert.ok(preview.querySelector('.tomb-set-bonuses'));
   const relz=saved().relz;
   h.$('#tomb-exchange-submit').click();
   assert.equal(counts(token),'30 / 30');
@@ -91,6 +120,7 @@ for(const standalone of [false,true])test(`Isaac's exchange validates both costs
   assert.ok(h.$('#tomb-exchange-submit').disabled);
   assert.equal(saved().world.materials[token],30);
   assert.equal(saved().world.materials[copper],undefined);
+  const itemId=Object.keys(saved().gearCounts).find(id=>h.progression.craftedItem(id)?.baseId===offerId);
   assert.equal(saved().gearCounts[itemId],1);
   assert.equal(saved().relz,relz);
   h.$('#tomb-exchange-back').click();
@@ -98,6 +128,8 @@ for(const standalone of [false,true])test(`Isaac's exchange validates both costs
   h.$('#world-modal [data-world-close]').click();
   G.navigate('inventory');
   h.$(`[data-inspect-gear="${itemId}"]`).click();
+  assert.match(h.$('#equipment-bubble .item-affixes').textContent,/5 DÒNG/);
+  assert.ok(h.$('#equipment-bubble .item-special b'));
   assert.match(h.$('#equipment-bubble .tomb-set-bonuses').textContent,/7 món.*Giảm thương/);
   h.$(`[data-toggle-equipment="${itemId}"]`).click();
   assert.equal(saved().equipment.weapon,itemId);

@@ -52,21 +52,25 @@ for(const id of ['freeze','poison','bleed','burn','armorBreak','resistBreak','re
     }
     return tombSetCatalog;
   }
+  function catalogItem(id){
+    const catalog=typeof id==='string'&&id.startsWith('gear-tomb-')?tombSetItems():standardItems();
+    return catalog.find(item=>item.id===id);
+  }
   function craftedItem(id){
     if(typeof id!=='string')return null;
     const match=/^(gear-[a-z0-9-]+)~craft-([1-9][0-9]{0,8})-([0-9a-f]{8})$/i.exec(id);if(!match)return null;
-    const base=standardItems().find(item=>item.id===match[1]);if(!base||base.rarity==='Common')return null;
+    const base=catalogItem(match[1]);if(!base||base.rarity==='Common')return null;
     const rarity=RARITIES.find(r=>r.id===base.rarity);
     return {...base,...rollAffixes(id,rarity),id,baseId:base.id,crafted:true,craftSerial:Number(match[2])};
   }
   function rollCraftedItem(profile,base,random=Math.random){
-    if(!base||!standardItems().some(i=>i.id===base.id))return null;
-    if(base.rarity==='Common')return base;
+    const item=catalogItem(base?.id);
+    if(!item||item.rarity==='Common')return item||null;
     const serial=Object.keys(profile.gearCounts||{}).reduce((highest,id)=>Math.max(highest,craftedItem(id)?.craftSerial||0),Math.max(0,Math.floor(Number(profile.craftSerial)||0)))+1;
     if(!Number.isSafeInteger(serial)||serial>999999999)return null;
     const value=Number(random());if(!Number.isFinite(value))return null;
     const seed=Math.floor(Math.max(0,Math.min(.999999999,value))*4294967296).toString(16).padStart(8,'0');
-    return craftedItem(`${base.id}~craft-${serial}-${seed}`);
+    return craftedItem(`${item.id}~craft-${serial}-${seed}`);
   }
   function inventoryFor(classId,profile){return R.CLASSES[classId]?[...standardItems(),...tombSetItems(),...Object.keys(profile?.gearCounts||{}).map(craftedItem).filter(Boolean)]:[];}
   function pruneEquipment(value){
