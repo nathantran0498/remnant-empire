@@ -6,7 +6,7 @@ const ISAAC={id:'isaac',name:'Nhà khảo cổ Isaac',x:39.8,y:7.3,icon:'⌖',co
 // Keep the original seeded layout, then add groups without moving saved entities.
 const BASE_ENCOUNTER_COUNTS={irrowa:9,taxorr:9,bolspock:7,mawles:10};
 const ENCOUNTER_COUNTS={irrowa:15,taxorr:16,bolspock:14,frontier:17,mawles:17,'mawles-cave':9,'mawles-cave-depths':11};
-const ZONE_LEVELS={irrowa:[1,5],taxorr:[6,11],bolspock:[12,18],frontier:[19,25],mawles:[26,32],'mawles-cave':[31,34],'mawles-cave-depths':[33,38],[TOMB_ID]:[30,60]};
+const ZONE_LEVELS={irrowa:[1,5],taxorr:[6,11],bolspock:[12,18],frontier:[19,25],mawles:[26,32],'mawles-cave':[31,34],'mawles-cave-depths':[33,38],[TOMB_ID]:[30,root.RemnantRules.MAX_LEVEL]};
 const REGIONS={solgaard:{id:'solgaard',name:'SOLGAARD',levelLabel:'Lv1–38',zones:['solgaard','irrowa','taxorr','bolspock','frontier','mawles']}};
 // Portals are fixed world landmarks; reset visits only regenerates encounters/resources.
 const PORTALS={
@@ -111,7 +111,8 @@ const REGULAR_ENEMY_CURVE=[
  {level:25,health:212,power:58,defense:36,accuracy:40,evasion:20,packHealth:.78,packDamage:.70},
  {level:26,health:234,power:64,defense:37,accuracy:41,evasion:21,packHealth:.79,packDamage:.71},
  {level:32,health:270,power:73,defense:44,accuracy:46,evasion:24,packHealth:.81,packDamage:.73},
- {level:60,health:530,power:143,defense:85,accuracy:72,evasion:42,packHealth:.85,packDamage:.76}
+ {level:60,health:530,power:143,defense:85,accuracy:72,evasion:42,packHealth:.85,packDamage:.76},
+ {level:65,health:576,power:155.5,defense:92.3,accuracy:76.6,evasion:45.2,packHealth:.857,packDamage:.765}
 ];
 
 function balanceRegularEnemy(stats,baseHealth,groupIndex){

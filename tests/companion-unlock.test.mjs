@@ -59,7 +59,7 @@ test('token consumption is one per locked companion; old rosters and test server
  assert.equal(legacy.companions.roster.robin.unlocked,false);
  assert.equal(CP.unlock(legacy,'samaira'),false);
  assert.equal(legacy.companionTokens,1);
- assert.ok(Object.values(P.normalizeProgress({classId:'Fighter',testServer:true}).companions.roster).every(s=>s.unlocked&&s.level===60));
+ assert.ok(Object.values(P.normalizeProgress({classId:'Fighter',testServer:true}).companions.roster).every(s=>s.unlocked&&s.level===65));
 });
 
 for(const standalone of [false,true])test(`Arch awards a single sigil and the chosen companion moves ahead of locked cards (${standalone?'offline':'modules'})`,()=>{

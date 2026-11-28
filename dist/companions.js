@@ -1,6 +1,6 @@
 (function(root){
 'use strict';
-const R=root.RemnantRules,C=root.RemnantCombat,esc=R.escapeHTML;
+const R=root.RemnantRules,C=root.RemnantCombat,G=root.RemnantCompanionGear,esc=R.escapeHTML;
 const MAX_SKILL_RANK=7,MAX_BASIC_RANK=5;
 const CATALOG={
  anastasia:{id:'anastasia',name:'Anastasia Le Fay',role:'THUẬT NỮ TÂM LINH',icon:'◈',color:'#99baff',portrait:'assets/companion-anastasia.webp',base:{strength:1,innerPower:13,armor:7,magicResist:10,health:62,energy:40,internalEnergy:4,accuracy:16,evasion:14,agility:11,speed:6,critChance:5,critDamage:125,damageReduction:0,omniVamp:0},growth:{strength:0,innerPower:2,armor:1,magicResist:1.25,health:6.5,energy:2.8,internalEnergy:0.25,accuracy:.7,evasion:.7,agility:.35}},
@@ -119,7 +119,7 @@ const lv30Nodes=Object.fromEntries(LV30_SKILLS.map(([ownerId,key,name,get],index
 ]));
 const nodesFor=id=>lv30Nodes[id]?[...baseNodesFor(id),lv30Nodes[id]]:baseNodesFor(id);
 const nodeById=id=>typeof id==='string'?nodesFor(id.split('-',1)[0]).find(n=>n.id===id):undefined;
-const statSchema=id=>[...R.STAT_SCHEMA,...R.EXTRA_STATS,...(id==='wrathnar'?[['armorPenetration','Xuyên Giáp','Bỏ qua một phần Giáp khi gây sát thương Vật lý.']]:[]),...(id==='sativa'?[['magicPenetration','Xuyên Kháng phép','Bỏ qua một phần Kháng phép khi gây sát thương Phép.']]:[])];
+const statSchema=id=>[...R.STAT_SCHEMA,...R.EXTRA_STATS,...(['wrathnar','robin'].includes(id)?[['armorPenetration','Xuyên Giáp','Bỏ qua một phần Giáp khi gây sát thương Vật lý.']]:[]),...(id==='sativa'?[['magicPenetration','Xuyên Kháng phép','Bỏ qua một phần Kháng phép khi gây sát thương Phép.']]:[])];
 const integer=(v,max=1e9)=>Math.min(max,Math.max(0,Math.floor(Number(v)||0)));
 function points(s){if(s.testServer===true)return 0;return Math.max(0,s.level-Object.values(s.ranks).reduce((sum,n)=>sum+n,0)-((s.basicRank??1)-1));}
 function normalize(p){
@@ -141,6 +141,7 @@ function normalize(p){
    s.level++;
   }
   if(s.level===R.MAX_LEVEL)s.xp=0;
+  s.gearRanks=G.normalize(id,old.gearRanks,s.level);
   for(const n of nodes){
    if(n.level<=s.level)s.ranks[n.id]=test?MAX_SKILL_RANK:Math.min(integer(old.ranks?.[n.id],MAX_SKILL_RANK),points(s));
   }
@@ -160,7 +161,7 @@ function normalize(p){
 }
 function unspentPoints(p){return Object.values(normalize(p).roster).reduce((sum,s)=>sum+(s.unlocked?points(s):0),0);}
 function state(p,id='samaira'){return normalize(p).roster[id];}
-function stats(p,id='samaira'){const s=state(p,id),d=CATALOG[id],out={};for(const [key,value]of Object.entries(d.base))out[key]=R.round2(value+(d.growth[key]||0)*(s.level-1));out.health=Math.floor(out.health);out.energy=Math.floor(out.energy);for(const n of nodesFor(id))if(s.ranks[n.id])for(const [key,value]of Object.entries(n.get(s.ranks[n.id]).bonus||{}))out[key]=(out[key]||0)+value;out.passiveFlags={};for(const n of nodesFor(id))if(s.ranks[n.id])Object.assign(out.passiveFlags,n.get(s.ranks[n.id]).passive||{});if(id==='fleurdelys')out.passiveFlags.waterImprint=true;if(id==='cynthia')out.passiveFlags.psychicSword=true;if(id==='anastasia')out.passiveFlags.mindThreat=true;out.level=s.level;return out;}
+function stats(p,id='samaira'){const s=state(p,id),d=CATALOG[id],out={};for(const [key,value]of Object.entries(d.base))out[key]=R.round2(value+(d.growth[key]||0)*(s.level-1));out.health=Math.floor(out.health);out.energy=Math.floor(out.energy);for(const n of nodesFor(id))if(s.ranks[n.id])for(const [key,value]of Object.entries(n.get(s.ranks[n.id]).bonus||{}))out[key]=(out[key]||0)+value;out.passiveFlags={};for(const n of nodesFor(id))if(s.ranks[n.id])Object.assign(out.passiveFlags,n.get(s.ranks[n.id]).passive||{});if(id==='fleurdelys')out.passiveFlags.waterImprint=true;if(id==='cynthia')out.passiveFlags.psychicSword=true;if(id==='anastasia')out.passiveFlags.mindThreat=true;G.applyStats(out,id,s.gearRanks);out.health=Math.floor(out.health);out.level=s.level;return out;}
 function basicDefinition(id){if(id==='anastasia')return {id:'attack',ownerId:'anastasia',name:'Tâm Chú',activation:'active',type:'action',kind:'enemy',range:4.5,cost:0,cd:0,mindBasic:true,art:{atlas:'anastasia',index:0,rows:2},damageType:'magic',magic:{min:{innerPower:.85},max:{innerPower:1}}};if(id==='cynthia')return {id:'attack',ownerId:'cynthia',name:'Kiếm Thuật Hạt Sư',activation:'active',type:'action',kind:'enemy',range:1.5,cost:0,cd:0,psychicBasic:true,psychicCreate:true,art:{atlas:'cynthia',index:0,rows:2},...cynthiaStrike(0,0,1),physical:{min:{strength:.8},max:{strength:1}}};if(id==='fleurdelys')return {id:'attack',ownerId:'fleurdelys',name:'Thủy Ma Kiếm',activation:'active',type:'action',kind:'enemy',range:1.5,cost:0,cd:0,element:'water',waterMarkBonus:{innerPower:.35},waterImprint:true,art:{atlas:'fleurdelys',index:0,rows:2},damageType:'magic',magic:{min:{innerPower:.75},max:{innerPower:.9}},secondary:{type:'physical',min:{strength:.65},max:{strength:.65}}};if(id==='bruno')return {id:'attack',ownerId:'bruno',name:'Vung Scimitar',activation:'active',type:'action',kind:'enemy',range:1.5,cost:0,cd:0,art:{atlas:'bruno',index:0,rows:2},...physical(0,0),physical:{min:{strength:.85},max:{strength:1.1}}};if(id==='carlia')return {id:'attack',ownerId:'carlia',name:'Âm Ba',icon:'♫',activation:'active',type:'action',kind:'enemy',range:4.5,cost:0,cd:0,art:{atlas:'carlia',index:0,rows:2},damageType:'magic',magic:{min:{innerPower:.8},max:{innerPower:1}}};if(id==='wrathnar')return {id:'attack',ownerId:'wrathnar',name:'Đại Phủ Trảm',icon:'⚒',activation:'active',type:'action',kind:'enemy',range:1.5,cost:0,cd:0,art:{atlas:'wrathnar',index:0},damageType:'physical',physical:{min:{strength:.8},max:{strength:1}}};if(id==='robin')return {id:'attack',ownerId:'robin',name:'Song Kiếm Tâm Linh',icon:'◈',activation:'active',type:'action',kind:'enemy',range:1.5,strikes:2,fullHitEnergy:.05,cost:0,cd:0,art:{atlas:'robin',index:0},damageType:'physical',physical:{min:{strength:.45},max:{strength:.55}}};if(id==='zagreus')return {id:'attack',ownerId:'zagreus',name:'Vung Đao',icon:'ϟ',activation:'active',type:'action',kind:'enemy',range:1.5,cost:0,cd:0,art:{atlas:'zagreus',index:0},damageType:'physical',physical:{min:{strength:.7},max:{strength:1}},secondary:{type:'magic',min:{innerPower:.65},max:{innerPower:.65}}};if(id==='sativa')return {id:'attack',ownerId:'sativa',icon:'✧',name:'Ma Pháp Kỳ Bí',activation:'active',type:'action',kind:'enemy',range:4.5,cost:0,cd:0,art:{atlas:'sativa',index:0},damageType:'magic',magic:{min:{innerPower:.8},max:{innerPower:1.05}}};return {id:'attack',name:'Vũ Khí Linh Hồn',activation:'active',type:'action',kind:'enemy',range:4.5,cost:0,cd:0,icon:'⚔',art:art(0),dualAttack:true,meleeRange:1.5,damageType:'physical',physical:{min:{strength:.85},max:{strength:1.05}},rangedPhysical:{min:{strength:.75},max:{strength:1}}};}
 function basic(id='samaira',rank=1){
  const skill=basicDefinition(id),r=Math.max(1,integer(rank,MAX_BASIC_RANK));
@@ -350,6 +351,8 @@ function forcedStep(unit,from,ctx){
   ring.lastTurn=source.turnCount;
   const part={magic:ring.base+R.effectiveStat(source,'innerPower')*ring.scale};
   C.damage(unit,R.finalDamageRange({min:part,max:part},source,unit).min,{source,type:'magic',effect:'stormRing'},ctx);
+  const gloves=G.spellProc(source,unit,ring.skill,ctx.random||Math.random);
+  if(gloves){const extra={magic:gloves};C.damage(unit,R.finalDamageRange({min:extra,max:extra},source,unit).min,{source,type:'magic',effect:'stormGloves'},ctx);}
   if(unit.hp>0)C.applyEffect(source,unit,{type:'slow',turns:1,power:ring.slow,chance:100},ctx);
   showSkillEffect(ctx,{id:'zagreus-storm-hit'},ring,unit,'travel');
  }
@@ -476,12 +479,13 @@ function createUI(bridge){
   const selected=nodesFor(detail).find(n=>n.id===chosen),equippable=selected?.activation==='active'&&(s.ranks[chosen]||0)>0;
   host.innerHTML=`
    <header class="companion-detail-heading"><button class="companion-back companion-secondary" data-companion-back>${backArrow}<span>Đồng Hành</span></button><div class="companion-heading-title"><h1>${d.name}</h1><p>${d.role}</p></div><span class="companion-heading-state ${active?'in-party':''}"><i></i>${active?'Đang trong đội':s.unlocked?'Chưa vào đội':'Chưa mở khóa'}</span></header>
-   <div class="companion-detail-tabs" role="tablist" aria-orientation="horizontal" aria-label="Nội dung đồng hành"><button role="tab" id="companion-tab-profile" data-companion-tab="profile" tabindex="${pane==='profile'?0:-1}" aria-controls="companion-profile" aria-selected="${pane==='profile'}">Hồ sơ & chỉ số</button><button role="tab" id="companion-tab-skills" data-companion-tab="skills" tabindex="${pane==='skills'?0:-1}" aria-controls="companion-workbench" aria-selected="${pane==='skills'}">Kỹ năng <span>${points(s)}</span></button></div>
+   <div class="companion-detail-tabs" role="tablist" aria-orientation="horizontal" aria-label="Nội dung đồng hành"><button role="tab" id="companion-tab-profile" data-companion-tab="profile" tabindex="${pane==='profile'?0:-1}" aria-controls="companion-profile" aria-selected="${pane==='profile'}">Hồ sơ & chỉ số</button><button role="tab" id="companion-tab-skills" data-companion-tab="skills" tabindex="${pane==='skills'?0:-1}" aria-controls="companion-workbench" aria-selected="${pane==='skills'}">Trang bị &amp; Kỹ năng <span>${points(s)}</span></button></div>
    <div class="companion-detail ${s.unlocked?'':'is-locked'}" data-companion-pane="${pane}">
    <div id="companion-profile" class="companion-profile">
    <section class="companion-splash">${portrait(detail)}<span class="companion-portrait-level">Lv.${s.level}</span>${s.unlocked?`<button data-party="${detail}" ${!can?'disabled':''}>${active?'Rời Đội':'Vào Đội'}</button>`:unlockButton(p,d,canEdit)}</section>
-   <section class="companion-stat-panel">${s.unlocked?'':`<p class="companion-unlock-hint">Cần 1 Lệnh Bài Hiệu Triệu để mở khóa. Đang có ${root.RemnantEconomy.format(p.companionTokens)}.</p>`}${progress(s)}${scrolls(p,detail,canEdit)}<div class="companion-panel-heading"><h2>Chỉ số hiện tại</h2><span>Đã gồm bị động</span></div><div class="companion-stat-grid">${statSchema(detail).map(([key,label,help])=>`<div class="stat-row" tabindex="0" data-tooltip-heading="${label}" data-tooltip="${esc(help)}"><span>${label}</span><b data-companion-stat="${key}">${key==='speed'?R.round2(values[key])+' m':root.RemnantProgression.formatStat(key,values[key])}</b></div>`).join('')}</div></section></div>
+   <section class="companion-stat-panel">${s.unlocked?'':`<p class="companion-unlock-hint">Cần 1 Lệnh Bài Hiệu Triệu để mở khóa. Đang có ${root.RemnantEconomy.format(p.companionTokens)}.</p>`}${progress(s)}${scrolls(p,detail,canEdit)}<div class="companion-panel-heading"><h2>Chỉ số hiện tại</h2><span>Gồm trang bị và bị động</span></div><div class="companion-stat-grid">${statSchema(detail).map(([key,label,help])=>`<div class="stat-row" tabindex="0" data-tooltip-heading="${label}" data-tooltip="${esc(help)}"><span>${label}</span><b data-companion-stat="${key}">${key==='speed'?R.round2(values[key])+' m':root.RemnantProgression.formatStat(key,values[key])}</b></div>`).join('')}</div></section></div>
    <section id="companion-workbench" class="companion-skills companion-workbench">
+   ${G.panel(p,detail,s,canEdit)}
    <div class="companion-panel-heading companion-workbench-heading"><h2>Kỹ năng</h2><span class="companion-points-label"><b class="companion-points">${points(s)}</b> điểm chưa dùng</span></div>
    <section class="companion-loadout-panel" aria-label="Kỹ năng mang theo"><div><h3>Mang vào chiến đấu</h3></div><div class="companion-loadout">${s.loadout.map((id,i)=>{const a=ability(p,id);return `<button data-companion-slot="${i}" class="${equippable?'can-equip':''}" aria-label="Ô ${i+3}: ${a?a.name:'Chưa gắn kỹ năng'}" ${a?tip(a):''} ${!can?'disabled':''}><span class="companion-slot-icon">${a?R.skillIconHTML(a):'<span class="companion-slot-plus">+</span>'}<small>${i+3}</small></span><span class="companion-slot-name">${a?a.name:'Ô trống'}</span></button>`;}).join('')}</div><p class="companion-loadout-hint ${equippable?'is-actionable':''}" aria-live="polite">${equippable?`Chọn ô 3–6 để gắn <b>${esc(selected.name)}</b>.`:''}</p></section>
    <div class="companion-learning-layout"><section class="companion-skill-list"><div class="companion-list-title"><h3>Cây kỹ năng</h3><span>Kỹ năng ${MAX_SKILL_RANK} bậc · Đòn thường ${MAX_BASIC_RANK} bậc</span></div><div class="companion-tree">${skillRow(p,detail,s,can)}${nodesFor(detail).map(n=>skillRow(p,detail,s,can,n)).join('')}</div></section>
@@ -502,6 +506,17 @@ function createUI(bridge){
  $('#companion-content').addEventListener('click',event=>{
   const p=bridge.profile(),scroll=event.target.closest('[data-companion-scroll]'),tree=event.target.closest('[data-companion-tree]'),open=event.target.closest('[data-companion]'),back=event.target.closest('[data-companion-back]'),tab=event.target.closest('[data-companion-tab]'),join=event.target.closest('[data-party]'),openLock=event.target.closest('[data-companion-unlock]'),learnButton=event.target.closest('[data-companion-learn]'),basicButton=event.target.closest('[data-companion-basic]'),skill=event.target.closest('[data-companion-skill]'),slot=event.target.closest('[data-companion-slot],[data-companion-equip]');
   if(scroll){if(!bridge.canEdit())return bridge.notify('Kết thúc giao tranh để sử dụng cuộn sách.');const result=useScroll(p,detail,scroll.dataset.companionScroll);if(result){scrollNotice=`+${result.xp} XP cho ${CATALOG[detail].name}${result.levels?` · Lên cấp ${state(p,detail).level}!`:''}`;changed('[data-scroll-entry="'+scroll.dataset.companionScroll+'"]');}}
+  else if(event.target.closest('[data-companion-gear-upgrade]')){
+   const itemId=event.target.closest('[data-companion-gear-upgrade]').dataset.companionGearUpgrade;
+   if(bridge.canEdit()&&G.upgrade(p,detail,itemId)){
+    root.RemnantUI.hideTooltip();
+    bridge.notify('Đã nâng '+G.items(detail).find(item=>item.id===itemId).name+'.');
+    changed(`[data-companion-gear-info="${itemId}"]`);
+   }
+  }
+  else if(event.target.closest('[data-companion-gear-info]')){
+   root.RemnantUI.showTooltip(event.target.closest('[data-companion-gear-info]'),true);
+  }
   else if(tree){const node=$('#companion-content').querySelector(chosen==='attack'?'[data-companion-basic]':`[data-companion-skill="${chosen}"]`);node?.focus({preventScroll:true});node?.scrollIntoView({block:'center',behavior:'auto'});}
   else if(open){detail=open.dataset.companion;scrollNotice='';chosen=null;pane='profile';render();focus('[data-companion-back]');}
   else if(back){const id=detail;detail=null;chosen=null;render();focus(`[data-companion="${id}"]`);}

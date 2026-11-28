@@ -876,3 +876,34 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
  .tomb-exchange-piece strong,.tomb-exchange-cost{font-size:.7rem}
  .tomb-exchange-terms{padding:8px}
 }
+
+/* Personal equipment sits with the companion's battle loadout. */
+.companion-gear-panel{margin-bottom:14px}
+.companion-gear-panel h2{margin:0 0 8px;font-size:15px;font-weight:650}
+.companion-gear-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.companion-gear-card{display:flex;flex-direction:column;min-width:0;padding:5px;border:1px solid #71846468;border-radius:7px;background:#293e30}
+#companions-view .companion-gear-info{display:flex;align-items:center;gap:7px;flex:1;min-width:0;padding:0;border:0;border-radius:5px;text-align:left;background:transparent;color:#f2e5c4;box-shadow:none}
+#companions-view .companion-gear-info:hover{background:#40503b;transform:none}
+.companion-gear-info strong,.companion-gear-info small{display:block;line-height:1.35;overflow-wrap:anywhere}
+.companion-gear-info strong{font-size:11px;font-weight:650}
+.companion-gear-info small{margin-top:4px;color:#d0c7a8;font-size:10px}
+.companion-gear-art{display:block;width:44px;height:44px;flex:none;overflow:hidden;border:1px solid #9d9369;border-radius:5px;background-position:var(--gear-x) var(--gear-y);background-repeat:no-repeat;background-size:300% 500%}
+.companion-gear-atlas-1{background-image:url(companion-gear-1.webp)}
+.companion-gear-atlas-2{background-image:url(companion-gear-2.webp)}
+#companions-view .companion-gear-upgrade{width:100%;margin-top:5px;padding:5px 3px;border-radius:4px;font-size:10px}
+.companion-gear-tip-heading{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.companion-gear-tip-heading strong,.companion-gear-tip-heading small{display:block}
+.companion-gear-tip-heading small,.companion-gear-details>small{color:#c6cbb4;font-size:10px}
+.companion-gear-details h4{margin:9px 0 3px;color:#ecd397;font-size:11px}
+.companion-gear-details p{margin:5px 0;line-height:1.6}
+.companion-gear-details .item-primary{margin:0}
+.companion-gear-details ul{display:grid;gap:4px;margin:5px 0;padding:0;list-style:none;font-size:11px}
+.companion-gear-details li{display:flex;justify-content:space-between;gap:10px}
+.companion-gear-details li b{white-space:nowrap;color:#c5e6b7}
+.companion-gear-details li.is-short b{color:#f2a794}
+@media(max-width:720px){
+ .companion-gear-grid{gap:6px}
+ #companions-view .companion-gear-info{flex-direction:column;justify-content:flex-start;text-align:center;gap:5px}
+ .companion-gear-info strong{font-size:10px}
+ .companion-gear-info small{font-size:9px}
+}

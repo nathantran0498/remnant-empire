@@ -5,6 +5,7 @@ const D={
  lifelineSong:{name:'Hộ Mệnh',polarity:'positive',turns:2},vanguardOath:{name:'Thệ Ước',polarity:'positive',turns:2},stormRing:{name:'Lôi Đài Dẫn Phong',polarity:'positive',turns:2},
  threat:{name:'Đe Doạ',polarity:'negative',turns:2},madness:{name:'Điên Loạn',polarity:'negative',turns:1},mindLock:{name:'Khoá Tâm Trí',polarity:'negative',power:.15},charm:{name:'Quyến Rũ',polarity:'negative',power:.15},mindVeil:{name:'Màn Che Tiềm Thức',polarity:'positive'},mindField:{name:'Giới Hạn Tâm Linh',polarity:'positive'},fieldSlow:{name:'Làm Chậm Tâm Linh',polarity:'negative',power:.5},
  psychicSword:{name:'Tâm Kiếm',polarity:'positive',turns:3},psychicWire:{name:'Tơ Săn',polarity:'positive',turns:3},psychicPincer:{name:'Kẹp Kiếm',polarity:'positive'},
+ soundColor:{name:'Âm Sắc',polarity:'positive'},hiddenBlades:{name:'Bao Ám Khí',polarity:'positive'},
  deathblade:{name:'Lưỡi Đao Tử Thần',polarity:'positive'},houndBond:{name:'Nhanh Nhẹn',polarity:'positive'},darkArts:{name:'Bí Thuật Hắc Ám',polarity:'positive'},woundedRecovery:{name:'Đại Bản Cường Hóa',polarity:'positive'},
  waterMark:{name:'Thủy Ấn',polarity:'negative',turns:2},waterHarmony:{name:'Giao Hòa',polarity:'positive',stacks:1,maxStacks:2,evasion:1,magicResist:2},lifeFlow:{name:'Sinh Lưu',polarity:'positive',amount:4},tidalForce:{name:'Thủy Lực',polarity:'positive',amount:3,critBonus:3},
  disarm:{name:'Giải Giới',polarity:'negative'},challenge:{name:'Thách Thức',polarity:'positive'},elation:{name:'Đắc Ý',polarity:'positive',critBonus:10},
@@ -31,6 +32,7 @@ const GENERAL={
  lifelineSong:'Hồi Máu khi đồng đội được liên kết sống sót sau một đòn đánh.',vanguardOath:'Wrathnar gánh một phần sát thương nhận vào thay cho đồng đội ở gần.',stormRing:'Vùng sấm sét đánh kẻ địch bị đẩy hoặc kéo qua rìa.',
  threat:'Tích lũy dấu ấn tâm linh của người gây hiệu ứng. Đủ lớp sẽ tiêu hao toàn bộ và gây Điên Loạn; thêm lớp làm mới thời lượng chung.',madness:'Di chuyển mất kiểm soát và tự đánh thường đơn vị gần nhất trong tầm, bất kể phe. Chỉ dùng Action đang có, không dùng kỹ năng hoặc vật phẩm; vẫn chịu khống chế khác.',mindLock:'Giảm Kháng phép và Chính xác.',charm:'Không thể tấn công người gây hiệu ứng và giảm sát thương gây ra. Không đổi phe; vẫn bị tác động bởi Điên Loạn.',mindVeil:'Tăng Né tránh. Lần né thành công đầu tiên trong mỗi lần thi triển hồi Năng lượng; lớp tăng Né tránh vẫn tiếp tục tồn tại.',mindField:'Vùng tâm linh cố định ngăn kẻ địch đi qua biên giới bằng di chuyển, đẩy/kéo hoặc dịch chuyển. Đồng minh và đòn đánh đi qua bình thường. Kẻ địch bên trong bị làm chậm; người tạo vùng nhận Khiên Ảo ở lần đầu vào vùng.',fieldSlow:'Giảm tốc độ khi đứng trong vùng tâm linh của đối thủ; mất ngay khi vùng kết thúc hoặc rời vùng.',
  psychicSword:'Lưỡi kiếm ảo làm nguồn thi triển, điểm hoán vị và phối hợp cùng Cynthia.',psychicWire:'Đường tơ cố định kích hoạt lên đối thủ đầu tiên di chuyển hoặc bị đẩy/kéo cắt qua; biến mất sau một lần kích hoạt.',psychicPincer:'Đối thủ bị Cynthia và Tâm Kiếm kẹp từ hai phía, cho phép kỹ năng phù hợp nhận lợi thế tấn công.',
+ soundColor:'Tích lớp khi gây sát thương. Đủ ba lớp, đòn đánh trúng kế tiếp tăng sát thương và hồi Năng lượng đã mất.',hiddenBlades:'Tăng Sát thương chí mạng trong lượt tiếp theo sau khi né thành công.',
  deathblade:'Tăng sát thương của đòn đánh hoặc kỹ năng tấn công đầu tiên. Tiêu hao khi tung đòn, kể cả bị né; kỹ năng nhiều nhát hoặc nhiều mục tiêu hưởng trong cả lần thi triển.',houndBond:'Tăng Tỉ lệ chí mạng khi Quỷ Cẩu do bản thân triệu hồi còn cùng tham chiến.',darkArts:'Mỗi kẻ địch còn sống mang ít nhất một hiệu ứng bất lợi do bản thân gây ra cho một lớp tăng Nội lực. Mất lớp khi không còn bất lợi của bản thân trên kẻ địch đó.',woundedRecovery:'Tăng lượng hồi Máu nhận vào từ mọi nguồn theo các mốc Máu đã mất. Không tăng Khiên Ảo.',
  waterMark:'Đòn đánh thường hoặc kỹ năng phù hợp của người đặt dấu đánh trúng sẽ kích hoạt sát thương Phép thêm và tiêu hao dấu. Đòn đánh hụt giữ nguyên dấu.',waterHarmony:'Tăng Né tránh và Kháng phép theo số lớp. Nhận thêm lớp làm mới thời lượng chung.',lifeFlow:'Tăng Hút máu toàn phần. Hiệu ứng cùng tên không cộng dồn; thi triển lại làm mới thời lượng.',tidalForce:'Tăng Nội lực và Tỉ lệ chí mạng. Kích hoạt Thủy Ấn của bản thân khi hiệu ứng còn tồn tại sẽ kéo dài thời lượng. Hiệu ứng cùng tên không cộng dồn chỉ số; thi triển lại làm mới thời lượng.',
  disarm:'Không thể đánh thường; vẫn có thể dùng kỹ năng, di chuyển và vật phẩm.',challenge:'Tăng Né tránh riêng trước đối thủ được đánh dấu. Né thành công đòn của đối thủ đó cho Đắc Ý. Không buộc đối thủ phải tấn công người thi triển.',elation:'Tăng Tỉ lệ chí mạng cho đòn đánh thường hoặc kỹ năng sát thương đơn mục tiêu kế tiếp; tiêu hao khi tung đòn, kể cả bị né. Không cộng dồn.',
@@ -63,6 +65,8 @@ function details(spec){const e=resolve(spec),n=number;switch(e.type){
  case 'waterMark':return 'Kích hoạt theo đòn đánh hoặc kỹ năng của người đặt dấu';case 'waterHarmony':return `+${e.evasion*e.stacks} Né tránh · +${e.magicResist*e.stacks} Kháng phép · ${e.stacks}/2 lớp`;case 'lifeFlow':return `+${n(e.amount)} điểm % Hút máu toàn phần`;case 'tidalForce':return `+${n(e.amount)} Nội lực · +${n(e.critBonus)} điểm % Tỉ lệ chí mạng`;
  case 'deathblade':return `+${pct(e.power)} sát thương cho lần tấn công đầu tiên`;case 'houndBond':return `+${n(e.amount)} điểm % Tỉ lệ chí mạng`;case 'darkArts':return `+${n(e.amount*e.stacks)} Nội lực · ${e.stacks}/3 lớp`;case 'woundedRecovery':return `+${pct(e.power)} hồi Máu nhận vào · ${e.stacks}/3 mốc`;
  case 'disarm':return 'Chặn đánh thường';case 'challenge':return `+${e.evasion} Né tránh trước ${e.targetName||'đối thủ đánh dấu'} · Né thành công nhận Đắc Ý +${e.critBonus} điểm % Tỉ lệ chí mạng`;case 'elation':return `+${e.critBonus} điểm % Tỉ lệ chí mạng ở đòn đơn mục tiêu kế tiếp`;
+ case 'soundColor':return `${e.stacks}/3 lớp · +${n(e.amount)}% sát thương và hồi ${n(e.amount)}% Năng lượng đã mất khi kích hoạt`;
+ case 'hiddenBlades':return `+${n(e.amount)} điểm % Sát thương chí mạng`;
  case 'courage':return `+${pct(e.power)} Sức mạnh và Nội lực`;
  case 'controlImmunity':return 'Miễn hiệu ứng khống chế mới';
  case 'warriorBlessing':return `+${n(e.accuracy)} Chính xác cho đòn đánh và kỹ năng · ${pct(e.missingRatio)} Máu đã mất của địch, tối thiểu ${n(e.minimum)} sát thương Phép thêm`;
@@ -109,7 +113,7 @@ root.RemnantEffects={CONTROL_EFFECTS,DEFINITIONS:D,resolve,describe,details,info
 /* classes.js */
 (function(root){
 'use strict';
-const E=root.RemnantEffects,MAX_LEVEL=60;
+const E=root.RemnantEffects,MAX_LEVEL=65;
 const STAT_SCHEMA=[['strength','Sức mạnh','Tăng sát thương Vật lý.'],['innerPower','Nội lực','Tăng sát thương Phép.'],['armor','Giáp','Giảm sát thương Vật lý.'],['magicResist','Kháng phép','Giảm sát thương Phép.'],['accuracy','Chính xác','Đối kháng với Né tránh.'],['evasion','Né tránh','Đối kháng với Chính xác.'],['health','Máu','Máu tối đa; về 0 sẽ bị hạ gục.'],['energy','Năng lượng','Năng lượng tối đa để dùng kỹ năng.'],['internalEnergy','Nội năng','Mỗi đầu lượt hồi Năng lượng bằng 100% Nội năng.'],['agility','Nhanh nhẹn','Ưu tiên thứ tự lượt.'],['speed','Tốc độ','Quãng đường mỗi lượt; không tăng theo cấp.'],['critChance','Tỉ lệ chí mạng','Xác suất chí mạng của đòn đơn mục tiêu.'],['critDamage','Sát thương chí mạng','Tổng sát thương khi chí mạng; cơ bản 125%.']];
 const EXTRA_STATS=[['damageReduction','Giảm thương','Nhận từ trang bị hoặc kỹ năng đã học, không có tăng trưởng gốc.'],['omniVamp','Hút máu toàn phần','Hồi Máu theo sát thương thực gây ra của đòn đánh hoặc kỹ năng. Trúng 1 mục tiêu hồi đủ; từ 2 mục tiêu trở lên, lượng hồi chỉ còn 33%.']];
 const CREATION_STATS=['strength','innerPower','armor','magicResist','health','energy','speed','accuracy','evasion'];
@@ -144,7 +148,7 @@ function effectiveStat(actor,key){let value=actor.baseStats?.[key]??actor[key]??
  if(key==='critChance')value+=(b.precision?.critBonus||0)+(b.empower?.critBonus||0)+(b.tidalForce?.critBonus||0)+(b.houndBond?.amount||0);if(key==='critDamage')value+=(b.enchant?.critBonus||0)+(b.precision?.critDamage||0);if(key==='damageReduction')value+=b.damageWard?.amount||0;
  if(key==='armor')value*=1-(s.armorBreak?.power||0);if(key==='magicResist')value*=1-(s.resistBreak?.power||0);
  if(['accuracy','magicResist'].includes(key)&&s.mindLock)value*=1-s.mindLock.power;
- value=root.RemnantMartial?.stat(actor,key,value)??value;value=root.RemnantNPCSkills?.stat(actor,key,value)??value;if(key==='speed'&&(s.root||s.entangle||s.stun||s.freeze||s.goldBind))value=0;
+ value=root.RemnantCompanionGear?.stat(actor,key,value)??value;value=root.RemnantMartial?.stat(actor,key,value)??value;value=root.RemnantNPCSkills?.stat(actor,key,value)??value;if(key==='speed'&&(s.root||s.entangle||s.stun||s.freeze||s.goldBind))value=0;
  if(Math.abs(value-Math.round(value))<1e-9)value=Math.round(value);
  return ['damageReduction','omniVamp','internalEnergy','magicPenetration','armorPenetration','critChance','armor','magicResist','accuracy','evasion','speed'].includes(key)?Math.max(0,Math.min(key==='damageReduction'?95:key==='critChance'?100:Infinity,value)):Math.max(1,value);
 }
@@ -152,7 +156,7 @@ function coefficient(f,s){if(!f)return 0;if(typeof f==='number')return f;return 
 function damageSkillForTarget(skill,target){return skill.physical&&skill.trueDamageBelow&&target&&target.hp<target.maxhp*skill.trueDamageBelow?{...skill,damageType:'true',true:skill.physical,physical:null}:skill;}
 function damageTypeOf(skill){return skill.damageType||Object.keys(DAMAGE_TYPES).find(type=>!!skill[type])||null;}
 function damageRange(skill,stats,target){skill=damageSkillForTarget(skill,target);if(skill.dualAttack&&target&&Math.hypot((stats.x||0)-(target.x||0),(stats.y||0)-(target.y||0))>skill.meleeRange)skill={...skill,physical:skill.rangedPhysical};const r={min:{physical:0,magic:0,true:0},max:{physical:0,magic:0,true:0}};for(const type of Object.keys(DAMAGE_TYPES))for(const edge of ['min','max'])r[edge][type]=coefficient(skill[type]?.[edge]??skill[type],stats);if(target&&skill.usesShotMark)for(const edge of ['min','max'])r[edge].physical+=shotMarkStacks(stats,target);if(target&&skill.usesTwinMark)for(const edge of ['min','max'])r[edge].physical+=skill.twinBonus??(root.RemnantCaster?.twins(stats,target)||0)*2;if(target&&skill.targetMissingDamage)for(const edge of ['min','max'])r[edge][skill.damageType]+=(target.maxhp-target.hp)*skill.targetMissingDamage;if(target&&skill.targetHealthDamage)for(const edge of ['min','max'])r[edge][skill.damageType]+=target.maxhp*skill.targetHealthDamage;if(skill.hookCombo&&target?.lastBrunoPull&&target.lastBrunoPull.sourceId===stats.id&&target.lastBrunoPull.turn===stats.turnCount)for(const edge of ['min','max'])r[edge].physical+=skill.hookCombo.damage;return r;}
-function attackMultiplier(source,skill,target){const single=!isArea(skill)&&skill.kind!=='trap';return (1-(source.statuses?.charm?.power||0))*(1-(source.statuses?.weakness?.power||0))*(1-(source.statuses?.electricShock?.power||0))*(1+(single?source.buffs?.nextStrike?.power||0:0))*(1+(skill.openingPower??source.buffs?.deathblade?.power??0))*(1+(skill.strikePower||0))*(root.RemnantMartial?.multiplier(source,skill,target)??1)*(skill.mindPower||1)*(root.RemnantNPCSkills?.multiplier(source,skill,target)??1)*(skill.bonusBelow&&target&&target.hp<target.maxhp*skill.bonusBelow.threshold?1+skill.bonusBelow.power:1);}
+function attackMultiplier(source,skill,target){const single=!isArea(skill)&&skill.kind!=='trap';return (1-(source.statuses?.charm?.power||0))*(1-(source.statuses?.weakness?.power||0))*(1-(source.statuses?.electricShock?.power||0))*(1+(single?source.buffs?.nextStrike?.power||0:0))*(1+(skill.openingPower??source.buffs?.deathblade?.power??0))*(1+(skill.strikePower||0))*(root.RemnantMartial?.multiplier(source,skill,target)??1)*(skill.mindPower||1)*(root.RemnantNPCSkills?.multiplier(source,skill,target)??1)*(root.RemnantCompanionGear?.multiplier(source,skill,target)??1)*(skill.bonusBelow&&target&&target.hp<target.maxhp*skill.bonusBelow.threshold?1+skill.bonusBelow.power:1);}
 function shotMarkStacks(source,target){return target?.statuses?.shotMark?.sources?.[source.id]||0;}
 function armorIgnore(source,skill){return Math.min(1,(skill.ignoreArmor||0)+(!isArea(skill)&&skill.kind!=='trap'?(source.buffs?.nextPierce?.power||0):0));}
 function projectedDamageRange(skill,source,target){const range=damageRange(skill,source,target),mult=attackMultiplier(source,skill,target);for(const edge of ['min','max'])for(const type of Object.keys(DAMAGE_TYPES))range[edge][type]*=mult;return range;}
@@ -197,7 +201,7 @@ function damageHTML(type,min,max){const label=DAMAGE_TYPES[type].label.toLowerCa
 function skillBodyHTML(skill,stats,target=null){const out=[],type=damageTypeOf(damageSkillForTarget(skill,target)),range=projectedDamageRange(skill,stats,target);if(skill.npcPassive)return root.RemnantNPCSkills.body(skill,stats);if(skill.activation==='passive')return root.RemnantProgression.passiveDescription(skill,stats)+(root.RemnantMind?.body(skill,stats,target)||'')+(root.RemnantMartial?.body(skill,stats,target)||'');
  if(skill.dualAttack){out.push(`Cận chiến tới 1.5 m: ${damageHTML('physical',coefficient(skill.physical.min,stats),coefficient(skill.physical.max,stats))}. Tầm xa trên 1.5 m tới 4.5 m: ${damageHTML('physical',coefficient(skill.rangedPhysical.min,stats),coefficient(skill.rangedPhysical.max,stats))}.`);}else if(type){const parts=Object.keys(DAMAGE_TYPES).filter(key=>key===type||range.max[key]>0);out.push(`Gây ${parts.map(key=>damageHTML(key,range.min[key],range.max[key])).join(' + ')} khi trúng.`);if(skill.targetHealthDamage&&!target)out.push(`Kèm phần sát thương theo ${round2(skill.targetHealthDamage*100)}% Máu tối đa của mục tiêu; chọn địch để xem tổng sát thương.`);}
  if(skill.waterImprint)out.push(`Nội tại: đòn đánh thường hoặc kỹ năng đơn thể đánh trúng đặt ${effectReference({type:'waterMark',turns:2},stats)} nếu mục tiêu chưa có dấu của bản thân. Đánh trúng mục tiêu đã mang dấu sẽ kích hoạt rồi tiêu hao dấu, không đặt lại trong cùng lần đánh.`);
- if(skill.waterMarkBonus){const extra=coefficient(skill.waterMarkBonus,stats);out.push(`Kích hoạt ${effectNameHTML({type:'waterMark'},stats)} gây thêm ${damageHTML('magic',extra,extra)}.`);}
+ if(skill.waterMarkBonus){const extra=root.RemnantCombat?.waterMarkDamage(stats,skill)??coefficient(skill.waterMarkBonus,stats);out.push(`Kích hoạt ${effectNameHTML({type:'waterMark'},stats)} gây thêm ${damageHTML('magic',extra,extra)}.`);}
  if(skill.waterMarkStun)out.push(`Khi đánh trúng và kích hoạt ${effectNameHTML({type:'waterMark'},stats)}, có ${skill.waterMarkStun}% gây ${effectReference({type:'stun',turns:1},stats)}.`);
  if(skill.ownerId==='fleurdelys'&&skill.kind==='enemy'&&skill.id!=='attack')out.push(`Đánh trúng mục tiêu chưa mang ${effectNameHTML({type:'waterMark'},stats)} của bản thân đặt dấu trong 2 lượt; có dấu thì kích hoạt rồi tiêu hao.`);
  if(skill.tidalStep)out.push(`Sau khi lướt tới vị trí trống, ngay lập tức nhận ${effectReference({type:'tidalForce',turns:1,...skill.tidalStep},stats)}. Mỗi lần bản thân kích hoạt ${effectNameHTML({type:'waterMark'},stats)} khi Thủy Lực còn hiệu lực sẽ kéo dài Thủy Lực thêm 2 lượt.`);
@@ -1058,6 +1062,7 @@ root.RemnantEconomy={tombChestLoot,tombBattleLoot,tombExchangeRequirements,excha
 (function(root){
 'use strict';
 const R=root.RemnantRules,E=root.RemnantEffects,P=root.RemnantProgression;
+const companionGear=()=>root.RemnantCompanionGear;
 const emit=(ctx,type,data)=>{syncCompanionPassives(ctx);ctx.emit?.(type,data);},log=(ctx,text)=>ctx.log?.(text),rand=ctx=>ctx.random||Math.random;
 let effectOrder=0;
 const actors=ctx=>typeof ctx.actors==='function'?ctx.actors():ctx.actors||[];
@@ -1084,7 +1089,7 @@ function damage(unit,amount,{source=null,type='physical',critical=false,effect=n
   if(layer.amount===0)delete unit.buffs[key];
  }
  const shared=root.RemnantCompanions?.redirectDamage(unit,n-absorbed,{source,type,strike,redirected},ctx)||0;
- const actual=Math.min(unit.hp,n-absorbed-shared);unit.hp-=actual;if(actual||absorbed)emit(ctx,'damage',{source,target:unit,amount:actual,absorbed,type,critical,...(effect?{effect}:{})});root.RemnantMartial?.afterDamage(unit,source,actual,absorbed,ctx,effect);if(actual>0&&unit.statuses.soulBind){const bind=unit.statuses.soulBind,owner=actors(ctx).find(a=>a.id===bind.sourceId);if(owner?.hp>0)heal(owner,Math.max(bind.healingMin,owner.maxhp*bind.healingRatio),ctx,{source:unit,healer:owner,kind:'soulBind'});}if(unit.hp===0){root.RemnantNPCSkills?.afterDeath(unit,ctx);}if(unit.hp===0)log(ctx,`${unit.name} đã bị hạ.`);return actual;}
+ const actual=Math.min(unit.hp,n-absorbed-shared);unit.hp-=actual;if(actual||absorbed)emit(ctx,'damage',{source,target:unit,amount:actual,absorbed,type,critical,...(effect?{effect}:{})});root.RemnantMartial?.afterDamage(unit,source,actual,absorbed,ctx,effect);if(actual>0&&unit.statuses.soulBind){const bind=unit.statuses.soulBind,owner=actors(ctx).find(a=>a.id===bind.sourceId);if(owner?.hp>0)heal(owner,Math.max(bind.healingMin,owner.maxhp*bind.healingRatio),ctx,{source:unit,healer:owner,kind:'soulBind'});}if(unit.hp===0){companionGear()?.defeated(unit,actors(ctx),ctx);root.RemnantNPCSkills?.afterDeath(unit,ctx);}if(unit.hp===0)log(ctx,`${unit.name} đã bị hạ.`);return actual;}
 function shield(source,target,amount,turns,ctx,{separate=false}={}){
  const n=Math.max(1,Math.floor(amount*(1+(target.passives.healingBonus||0))*(1-(target.statuses.soulShock?.power||0))*(target.statuses.mortalWound ? .6 : 1)+1e-9));
  target.shield+=n;
@@ -1103,12 +1108,12 @@ function applyEffect(source,target,spec,ctx,{roll=true}={}){if(target.hp<=0)retu
  if(e.statFlat?.speed||['nextMove','flourish','stormStride','trapHaste','chokingSmoke','fear','slow','root','entangle','stun','freeze','goldBind'].includes(e.type)){target.maxMove=R.effectiveStat(target,'speed');target.move=Math.max(0,target.maxMove-spentMove);}if(['stun','freeze','goldBind','fear'].includes(e.type)){target.action=false;target.bonus=false;}if(['paralysis','electricShock'].includes(e.type))target.bonus=false;
  return true;
 }
-function tickEffect(unit,e,ctx){if(e.healthRatio||e.type==='divineDot'){const amount=e.healthRatio?unit.maxhp*e.healthRatio+(e.levelDamage?(unit.level||1):0):e.dotAmount;const source=actors(ctx).find(a=>a.id===e.sourceId)||e.sourceOffense||{strength:1,innerPower:1},part={[e.damageType]:amount*(1-(source.statuses?.weakness?.power||0))},total=R.finalDamageRange({min:part,max:part},source,unit).min;damage(unit,total,{type:e.damageType,source,effect:e.type},ctx);log(ctx,`${unit.name} chịu ${total} sát thương ${e.name} ở đầu lượt.`);}}
+function tickEffect(unit,e,ctx){if(e.healthRatio||e.type==='divineDot'){const amount=e.healthRatio?unit.maxhp*e.healthRatio+(e.levelDamage?(unit.level||1):0):e.dotAmount;const source=actors(ctx).find(a=>a.id===e.sourceId)||e.sourceOffense||{strength:1,innerPower:1},part={[e.damageType]:amount*(1-(source.statuses?.weakness?.power||0))*(companionGear()?.afflictedMultiplier(source,unit)??1)},total=R.finalDamageRange({min:part,max:part},source,unit).min;damage(unit,total,{type:e.damageType,source,effect:e.type},ctx);log(ctx,`${unit.name} chịu ${total} sát thương ${e.name} ở đầu lượt.`);}}
 function restoreEnergy(unit,amount,ctx){root.RemnantCaster?.syncEnergy(unit);const before=unit.mana;unit.mana=R.round2(Math.min(unit.maxMana,unit.mana+amount));const gained=R.round2(unit.mana-before);if(gained>0)emit(ctx,'energy',{target:unit,gained});return gained;}
 function startTurn(actor,ctx){root.RemnantMind?.sync(ctx);syncCompanionPassives(ctx);
  for(const e of Object.values(actor.statuses))if(e.tickOn==='targetStart'&&actor.hp>0)tickEffect(actor,e,ctx);
  R.beginSourceTurn(actor,actors(ctx),{tick(unit,key,e){if(key==='regen'){const amount=R.rollInt(e.healing.min,e.healing.max,rand(ctx));heal(unit,amount,ctx,{source:actor,kind:'regen'});}}});
- root.RemnantMartial?.beginTurn(actor,ctx);actor.manaRegen=R.energyRegen(actor);actor.lastEnergyRegen=restoreEnergy(actor,actor.manaRegen,ctx);
+ root.RemnantMartial?.beginTurn(actor,ctx);companionGear()?.beginTurn(actor,ctx);actor.manaRegen=R.energyRegen(actor);actor.lastEnergyRegen=restoreEnergy(actor,actor.manaRegen,ctx);
  actor.controlSpentMove=0;actor.turnMoveBonus=0;const move=R.effectiveStat(actor,'speed');
  actor.maxMove=move;actor.move=move;if(actor.statuses.stun||actor.statuses.freeze||actor.statuses.goldBind||actor.statuses.fear)actor.controlAction=true;else delete actor.controlAction;if(actor.statuses.stun||actor.statuses.freeze||actor.statuses.goldBind||actor.statuses.fear||actor.statuses.paralysis||actor.statuses.electricShock)actor.controlBonus=true;else delete actor.controlBonus;actor.action=!(actor.statuses.stun||actor.statuses.freeze||actor.statuses.goldBind||actor.statuses.fear);actor.bonus=actor.action&&!actor.statuses.paralysis&&!actor.statuses.electricShock;
 }
@@ -1121,7 +1126,7 @@ function afterReceived(source,target,actualByType,ctx,reaction){
  if(source.hp>0&&target.buffs.iceArmor){const part={magic:R.effectiveStat(target,'innerPower')*target.buffs.iceArmor.scale},n=R.finalDamageRange({min:part,max:part},target,source).min;damage(source,n,{source:target,type:'magic',effect:'iceArmor'},ctx);}
  const actual=Object.values(actualByType).reduce((a,b)=>a+b,0);
  const armor=target.buffs.thunderArmor;if(source.hp>0&&armor&&rand(ctx)()*100<armor.chance){const part={magic:actual*armor.ratio+R.effectiveStat(target,'innerPower')*armor.scale},n=R.finalDamageRange({min:part,max:part},target,source).min;damage(source,n,{source:target,type:'magic',effect:'thunderArmor'},ctx);if(source.hp>0)applyEffect(target,source,{type:'knockback',distance:armor.distance},ctx,{roll:false});}
- const curse=source.statuses.sativaCurse;if(source.hp>0&&curse?.sourceId===target.id){const part={magic:actual*curse.ratio+source.maxhp*curse.retaliationHealth+R.effectiveStat(target,'innerPower')*curse.retaliationPower},n=R.finalDamageRange({min:part,max:part},target,source).min;damage(source,n,{source:target,type:'magic',effect:'sativaCurse'},ctx);}
+ const curse=source.statuses.sativaCurse;if(source.hp>0&&curse?.sourceId===target.id){const part={magic:(actual*curse.ratio+source.maxhp*curse.retaliationHealth+R.effectiveStat(target,'innerPower')*curse.retaliationPower)*(companionGear()?.afflictedMultiplier(target,source)??1)},n=R.finalDamageRange({min:part,max:part},target,source).min;damage(source,n,{source:target,type:'magic',effect:'sativaCurse'},ctx);}
  for(const item of target.equipmentItems)if(source.hp>0&&actual>0&&item.special?.effect==='reflect'&&rand(ctx)()*100<item.special.chance){for(const [type,value] of Object.entries(actualByType))if(value>0){const part={[type]:value*.15},n=R.finalDamageRange({min:part,max:part},target,source).min;damage(source,n,{source:target,type,effect:'reflect'},ctx);}}
  const counter=target.buffs.counter;if(source.hp>0&&target.hp>0&&counter&&Math.hypot(source.x-target.x,source.y-target.y)<=1.5&&rand(ctx)()*100<counter.chance){emit(ctx,'counter',{source:target,target:source});attack(target,source,target.basic,ctx,{reaction:true});}
 }
@@ -1140,7 +1145,7 @@ function skillDrain(source,skill,results,ctx){
 function gearHit(source,target,ctx){
  for(const item of source.equipmentItems){const s=item.special;if(!s||s.effect==='reflect'||rand(ctx)()*100>=s.chance)continue;if(s.effect==='energyRestore'){restoreEnergy(source,(source.maxMana-source.mana)*.1,ctx);}else if(target.hp>0)applyEffect(source,target,{...P.CORE_EFFECTS[s.effect],type:s.effect},ctx,{roll:false});}
 }
-function onDodge(source,target,ctx,reaction=false){root.RemnantMartial?.reactionDodge(source,target,ctx,reaction);root.RemnantMind?.dodge(target,ctx);const mark=target.buffs.challenge;if(mark?.targetId===source.id)applyEffect(target,target,{type:'elation',turns:2,critBonus:mark.critBonus},ctx);if(target.passives.hookOpportunity&&target.passiveCooldowns.hookOpportunityTurn!==target.turnCount){target.passiveCooldowns.hookOpportunityTurn=target.turnCount;const cd=target.cooldowns['bruno-hook'];if(cd)cd.readyTurn=Math.max(target.turnCount,cd.readyTurn-1);}}
+function onDodge(source,target,ctx,reaction=false){root.RemnantMartial?.reactionDodge(source,target,ctx,reaction);root.RemnantMind?.dodge(target,ctx);companionGear()?.dodged(target,ctx);const mark=target.buffs.challenge;if(mark?.targetId===source.id)applyEffect(target,target,{type:'elation',turns:2,critBonus:mark.critBonus},ctx);if(target.passives.hookOpportunity&&target.passiveCooldowns.hookOpportunityTurn!==target.turnCount){target.passiveCooldowns.hookOpportunityTurn=target.turnCount;const cd=target.cooldowns['bruno-hook'];if(cd)cd.readyTurn=Math.max(target.turnCount,cd.readyTurn-1);}}
 function attackEffects(source,target,skill,ctx,hit){for(const effect of [skill.status,skill.trapStatus,...(skill.statuses||[])])if(effect&&(hit||!R.effectRequiresHit(effect)))applyEffect(source,target,effect,ctx);}
 function rollAttackDamage(range,type,source,target,ignore,crit,protection,ctx){
  if(type==='magic'){
@@ -1154,6 +1159,7 @@ function attack(source,target,skill,ctx,{reaction=false,deferLifesteal=false,def
  skill=root.RemnantPsychic?.release(source,skill,[target],ctx)||skill;if(skill.psychicInvalid)return {hit:false,damage:0,hpDamage:0,target,blocked:true};skill=root.RemnantMartial?.release(source,skill)||skill;skill=releaseAttack(source,R.damageSkillForTarget(skill,target),ctx);if(skill.executionCharge)skill={...skill,executionEligible:target.hp<target.maxhp*skill.executionCharge.threshold};const elation=single?source.buffs.elation:null;if(single&&elation)delete source.buffs.elation;const blessing=source.buffs.warriorBlessing,blessingDamage=blessing?Math.max(blessing.minimum,(target.maxhp-target.hp)*blessing.missingRatio):0;
  if(skill.guaranteedStatusBelow&&target.hp<target.maxhp*skill.guaranteedStatusBelow)skill={...skill,status:{...skill.status,chance:100}};const stalk=source.buffs.stalk;if(stalk)delete source.buffs.stalk;
  const half=n=>skill.madnessAttack&&n>0?Math.max(1,Math.floor(n*.5)):n;
+ if(castState.soundColorEarned)skill={...skill,skipSoundColor:true};
  const initialIgnore=R.armorIgnore(source,skill),next=single?source.buffs.nextStrike:null,mult=R.attackMultiplier(source,skill,target);if(single&&next)delete source.buffs.nextStrike;if(single&&source.buffs.nextPierce)delete source.buffs.nextPierce;
  if(!skill.guaranteedHit&&rand(ctx)()>=R.hitChance(source,target)){addMirage(target);onDodge(source,target,ctx,reaction);root.RemnantMartial?.releaseEdict(source,target);emit(ctx,'miss',{target});log(ctx,`${target.name} né được ${skill.name||'đòn đánh'}.`);attackEffects(source,target,skill,ctx,false);return {hit:false,damage:0,hpDamage:0,target};}
  skill=root.RemnantNPCSkills?.prepareAttack(source,target,skill,ctx)||skill;skill=root.RemnantMartial?.hitPrep(source,target,skill,ctx)||skill;const ignore=Math.min(1,initialIgnore+(skill.npcPierceBonus||0)+(skill.procStatus?skill.ignoreArmor||0:0));const imprint=!!(source.passives.waterImprint||skill.waterImprint)&&(single||skill.waterMarkHits),consumedMark=skill.waterMarkBonus&&(castState.waterMarks||0)<(skill.waterMarkCap??Infinity)&&target.statuses.waterMark?.sourceId===source.id?target.statuses.waterMark:null;if(consumedMark)delete target.statuses.waterMark;
@@ -1172,12 +1178,17 @@ function attack(source,target,skill,ctx,{reaction=false,deferLifesteal=false,def
   if(source.passives.waterHarmony&&!castState.waterHarmony){castState.waterHarmony=true;const prev=source.buffs.waterHarmony;applyEffect(source,source,{type:'waterHarmony',turns:2,...source.passives.waterHarmony,stacks:Math.min(2,(prev?.stacks||0)+1)},ctx);}
   if(skill.waterMarkStun&&target.hp>0)applyEffect(source,target,{type:'stun',turns:1,chance:skill.waterMarkStun,requiresHit:true},ctx);
   const force=source.buffs.tidalForce;if(force?.turns>0){force.turns+=2;emit(ctx,'effect',{source,target:source,effect:force});}
+  const remark=companionGear()?.flags(source)?.remark;
+  if(remark&&target.hp>0&&rand(ctx)()*100<remark)applyEffect(source,target,{type:'waterMark',turns:2},ctx,{roll:false});
  }else if(imprint&&target.hp>0)applyEffect(source,target,{type:'waterMark',turns:2},ctx,{roll:false});
  if(stalk&&target.hp>0){const part={magic:target.maxhp*stalk.healthRatio*mult},m=half(R.finalDamageRange({min:part,max:part},source,target,0,crit,protection).min),a=deal(m,{type:'magic',critical,effect:'stalk'});total+=m;actual+=a;actualByType.magic+=a;}
  if(actual>0&&skill.executeThreshold&&target.hp>0&&target.hp<source.maxhp*skill.executeThreshold&&!['boss','miniboss'].includes(target.rank)){const m=half(target.hp),a=deal(m,{type:'true'});total+=m;actual+=a;actualByType.true+=a;log(ctx,`${source.name} kết liễu ${target.name}.`);}
  if(target.hp>0&&source.passives.trueOnHit&&(!source.passives.trueOnHitSingle||single)){const part={true:R.effectiveStat(source,'strength')*source.passives.trueOnHit*mult},m=half(R.finalDamageRange({min:part,max:part},source,target,0,1,protection).min),a=deal(m,{type:'true',effect:'trueOnHit'});total+=m;actual+=a;actualByType.true+=a;}
  if(target.hp>0&&single&&source.buffs.divineBlessing){const part={magic:source.buffs.divineBlessing.amount*mult},m=half(R.finalDamageRange({min:part,max:part},source,target,0,1,protection).min),a=deal(m,{type:'magic'});total+=m;actual+=a;actualByType.magic+=a;}
  if(blessing&&target.hp>0){const part={magic:blessingDamage*mult},m=half(R.finalDamageRange({min:part,max:part},source,target,0,1,protection).min),a=deal(m,{type:'magic',effect:'warriorBlessing'});total+=m;actual+=a;actualByType.magic+=a;}
+ const proc=companionGear()?.spellProc(source,target,skill,rand(ctx));
+ if(proc){const part={magic:proc},amount=half(R.finalDamageRange({min:part,max:part},source,target,0,1,protection).min),done=deal(amount,{type:'magic',effect:'stormGloves'});total+=amount;actual+=done;actualByType.magic+=done;}
+ if(total>0)companionGear()?.attackHit(source,castState,ctx);
  if(skill.appliesShotMark&&target.hp>0){const prev=target.statuses.shotMark,sources={...(prev?.sources||{})};sources[source.id]=Math.min(5,(sources[source.id]||0)+1);applyEffect(source,target,{type:'shotMark',turns:1,sources,stacks:Math.max(...Object.values(sources)),maxStacks:5,permanent:true},ctx,{roll:false});}
  const martialExtra=root.RemnantMartial?.extraDamage(source,target,skill,ctx)||0;total+=martialExtra;actual+=martialExtra;actualByType.true+=martialExtra;root.RemnantMartial?.onHit(source,target,skill,ctx);root.RemnantMind?.onHit(source,target,skill,ctx,castState);if(companionHit)root.RemnantCompanions.onHit(source,target,skill,companionHit,ctx);root.RemnantPsychic?.onHit(source,target,skill,ctx);addMirage(source);attackEffects(source,target,skill,ctx,true);if(source.hp>0)for(const buff of skill.onHitBuffs||[])applyEffect(source,source,buff,ctx);
  if(source.buffs.enchant&&target.hp>0)applyEffect(source,target,{type:'weakness',turns:source.buffs.enchant.debuffTurns||2,chance:source.buffs.enchant.procChance||45,power:.15},ctx);
@@ -1217,7 +1228,7 @@ function resolveCast(source,skill,targets,ctx,recipient=source){skill=root.Remna
  if(skill.houndOrder&&results[0]?.hit)root.RemnantCompanions?.houndFollowUp(source,skill,results[0].target,ctx);
  return {results,hits:results.filter(r=>r.hit).length,damage:results.reduce((n,r)=>n+r.damage,0),hpDamage:results.reduce((n,r)=>n+r.hpDamage,0),criticals:results.filter(r=>r.critical).length};
 }
-function waterMarkDamage(source,skill){return R.coefficient(skill.waterMarkBonus,source);}
+function waterMarkDamage(source,skill){return R.coefficient(skill.waterMarkBonus,source)*(1+(companionGear()?.flags(source)?.markPower||0));}
 function revivePoint(source,target,ctx={}){if(!target||target.hp>0||target.summonerId||target.team!==source.team||source.hp<=0||target===source)return null;const free=p=>(ctx.terrainFree?.(p)!==false)&&!actors(ctx).some(a=>a!==target&&a.hp>0&&Math.hypot(a.x-p.x,a.y-p.y)<.78);const origin={x:target.x,y:target.y};if(free(origin))return origin;for(let r=.1;r<=4;r+=.1){const count=Math.max(16,Math.ceil(2*Math.PI*r/.1));for(let i=0;i<count;i++){const p={x:origin.x+r*Math.cos(i*Math.PI*2/count),y:origin.y+r*Math.sin(i*Math.PI*2/count)};if(free(p))return p;}}return null;}
 function bladeTargets(source,skill,point,targets,ctx={}){const dx=point.x-source.x,dy=point.y-source.y,d=Math.hypot(dx,dy);if(d<1e-6)return [];let range=skill.range;for(let n=.025;n<=range;n+=.025)if(ctx.terrainFree?.({x:source.x+dx/d*n,y:source.y+dy/d*n})===false){range=Math.max(0,n-.025);break;}return R.affected({...skill,range},source,point,targets.filter(t=>t.hp>0));}
 function bladePass(skill,element){const half=f=>Object.fromEntries(Object.entries(f).map(([key,n])=>[key,n/2]));return {...skill,returningBlade:false,element,magic:{min:half(skill.magic.min),max:half(skill.magic.max)},secondary:{...skill.secondary,min:half(skill.secondary.min),max:half(skill.secondary.max)}};}
@@ -1535,10 +1546,231 @@ root.RemnantNPCSkills= {kit,prepareAttack,onHit,afterDeath,stat,multiplier,utili
 })(globalThis);
 
 ;
+/* companion-gear.js */
+(function(root){
+'use strict';
+const R=root.RemnantRules,esc=R.escapeHTML;
+const cost=(level,relz,...materials)=>({level,relz,materials});
+const plans=[
+ [cost(1,100,['stone',1,1]),cost(10,200,['stone',2,3]),cost(20,450,['stone',3,3]),cost(30,750,['copper',2,3]),cost(40,1000,['copper',3,3]),cost(50,1500,['copper',4,3]),cost(60,2000,['copper',5,3])],
+ [cost(5,150,['wood',1,1]),cost(15,250,['wood',2,3]),cost(25,500,['wood',3,3]),cost(35,850,['sandal',2,3]),cost(45,1200,['sandal',3,3]),cost(55,1675,['sandal',4,3]),cost(65,2250,['sandal',5,3])],
+ [[5,150,1,1],[15,250,2,2],[25,500,3,2],[35,850,3,4],[45,1200,4,2],[55,1675,4,4],[65,2250,5,2]]
+  .map(([level,relz,tier,amount])=>cost(level,relz,['hide',tier,amount],['gem',tier,amount]))
+];
+const sets={
+ anastasia:[
+  ['Dây Chuyền Ma Mị',{innerPower:2.5},{internalEnergy:.4}],
+  ['Áo Choàng Tâm Linh',{armor:2,magicResist:3}],
+  ['Vòng Tay Ác Mộng',null,null,{nightmare:2},r=>`Đánh thường gây thêm ${2*r}% sát thương, tăng thành ${3*r}% lên mục tiêu đang Điên Loạn.`]
+ ],
+ bruno:[
+  ['Dao Móc Linh Động',{strength:3},{critChance:.5}],
+  ['Phi Phong Đạo Chích',{armor:3}],
+  ['Mặt Nạ Hóa Trang',null,null,{duelist:2.5,nearbyHeal:.02},r=>`Đánh thường gây thêm ${R.round2(2.5*r)}% sát thương. Khi một kẻ địch trong bán kính 2.2 m bị hạ, hồi 2% Máu đã mất.`]
+ ],
+ carlia:[
+  ['Đàn Cổ Đại',{innerPower:2},null,{supportOutput:.02},r=>`Tăng ${2*r}% lượng hồi Máu và Khiên Ảo do kỹ năng tạo.`],
+  ['Trang Phục Tinh Linh',{magicResist:2.5,evasion:2.5}],
+  ['Vòng Cổ Âm Sắc',null,null,{tone:2},r=>`Mỗi đòn đánh thường hoặc lần thi triển kỹ năng gây sát thương thành công cộng 1 Âm Sắc. Đủ 3 lớp, lần đánh trúng kế tiếp gây thêm ${2*r}% sát thương và hồi ${2*r}% Năng lượng đã mất.`]
+ ],
+ cynthia:[
+  ['Nộ Sư Kiếm',{strength:3,innerPower:2}],
+  ['Hoàng Sư Mao Giáp',{armor:2.5,magicResist:2.5}],
+  ['Hạng Liên Kim Hống',null,null,{swordFocus:2},r=>`Khi có Tâm Kiếm, tăng ${2*r}% Chính xác và ${2*r} điểm % Tỉ lệ chí mạng.`]
+ ],
+ fleurdelys:[
+  ['Thủy Ma Kiếm',{innerPower:2.5},null,{markPower:.025},r=>`Tăng ${R.round2(2.5*r)}% sát thương từ Thủy Ấn.`],
+  ['Thủy Ngư Tâm Y',{magicResist:3,accuracy:3}],
+  ['Vương Miện Ngọc Nữ',null,null,{remark:2.5},r=>`Khi kích hoạt Thủy Ấn, có ${R.round2(2.5*r)}% xác suất đặt lại Thủy Ấn trên mục tiêu còn sống.`]
+ ],
+ robin:[
+  ['Song Đao Ma Quái',{strength:3},{armorPenetration:.5}],
+  ['Phi Phong Tử Thần',{evasion:3}],
+  ['Bao Ám Khí',null,null,{dodgeKit:1},r=>`Mỗi lần né thành công, hồi ${r}% Năng lượng đã mất và nhận thêm ${R.round2(1.5*r)} điểm % Sát thương chí mạng trong lượt kế tiếp.`]
+ ],
+ samaira:[
+  ['Vũ Khí Linh Hồn',{strength:3},{omniVamp:.5}],
+  ['Phục Trang Thuyền Trưởng',{armor:2.5,magicResist:2.5}],
+  ['Tiểu Cẩu Kỳ Lạ',null,{critDamage:2},null,r=>`Quỷ Cẩu cũng nhận ${2*r} điểm % Sát thương chí mạng từ món này.`]
+ ],
+ sativa:[
+  ['Độc Dược Tàn Quyển',{innerPower:3},{energy:.75}],
+  ['Áo Tà Thuật Sư',{magicResist:2.5},{internalEnergy:.25}],
+  ['Bình Độc Dược',null,null,{afflicted:2},r=>`Gây thêm ${2*r}% sát thương lên mục tiêu đang mang bất lợi do Sativa gây ra.`]
+ ],
+ wrathnar:[
+  ['Chiến Rìu Ngàn Cân',{strength:3}],
+  ['Hoàng Kim Chiến Giáp',{armor:2.5,health:2.5},null,{turnHeal:.005},r=>`Đầu lượt, hồi ${R.round2(.5*r)}% Máu đã mất.`],
+  ['Đầu Khôi Vinh Quang',null,{damageReduction:.25},{lowHealthWard:.25},r=>`Khi còn dưới 35% Máu, Giảm thương từ món này tăng thành ${R.round2(.5*r)}%.`]
+ ],
+ zagreus:[
+  ['Tử Tinh Lôi Kiếm',{strength:2.5,innerPower:1.5}],
+  ['Thiểm Lôi Giáp',{armor:2,magicResist:1.5}],
+  ['Găng Tay Pháp Thuật',null,null,{lightning:2.5},r=>`Đánh trúng bằng kỹ năng sát thương có ${R.round2(2.5*r)}% xác suất gây thêm sát thương Phép bằng 1% Máu tối đa mục tiêu.`]
+ ]
+};
+const itemsByOwner=Object.fromEntries(Object.entries(sets).map(([owner,defs],row)=>[
+ owner,defs.map(([name,percent,flat,flags,describe],slot)=>({
+  id:owner+'-'+(slot+1),name,percent,flat,flags,describe,plans:plans[slot],art:{atlas:Math.floor(row/5)+1,row:row%5,col:slot}
+ }))
+]));
+const items=id=>itemsByOwner[id]||[];
+function normalize(id,old,level){
+ return Object.fromEntries(items(id).map(item=>[
+  item.id,Math.max(0,Math.min(item.plans.filter(step=>step.level<=level).length,Math.floor(Number(old?.[item.id])||0)))
+ ]));
+}
+function applyStats(stats,owner,ranks){
+ const flags={};
+ for(const item of items(owner)){
+  const rank=ranks[item.id];
+  if(!rank)continue;
+  for(const [key,amount] of Object.entries(item.percent||{}))stats[key]=R.round2((stats[key]||0)*(1+amount*rank/100));
+  for(const [key,amount] of Object.entries(item.flat||{}))stats[key]=R.round2((stats[key]||0)+amount*rank);
+  for(const [key,amount] of Object.entries(item.flags||{}))flags[key]=(key==='nearbyHeal'?amount:amount*rank);
+ }
+ if(flags.supportOutput)stats.passiveFlags.supportOutput=(stats.passiveFlags.supportOutput||0)+flags.supportOutput;
+ if(Object.keys(flags).length)stats.passiveFlags.companionGear=flags;
+}
+const count=value=>Math.max(0,Math.floor(Number(value)||0));
+function requirements(profile,member,item){
+ const rank=member.gearRanks[item.id];
+ const step=item.plans[rank];
+ const materials=step?.materials.map(([family,tier,need])=>{
+  const id=`industrial-${family}-${tier}`;
+  return {id,need,have:count(profile.world?.materials?.[id])};
+ })||[];
+ return {rank,step,materials,relz:count(profile.relz)};
+}
+function reason(member,{step,materials,relz}){
+ if(!member.unlocked)return 'Đồng Hành chưa mở khóa.';
+ if(!step)return 'Đã đạt bậc tối đa.';
+ if(member.level<step.level)return `Cần Đồng Hành đạt Lv.${step.level}.`;
+ if(materials.some(({have,need})=>have<need))return 'Chưa đủ nguyên liệu.';
+ if(relz<step.relz)return 'Chưa đủ Relz.';
+ return '';
+}
+function upgrade(profile,owner,itemId){
+ const item=items(owner).find(piece=>piece.id===itemId);
+ if(!item)return false;
+ const member=root.RemnantCompanions.state(profile,owner),needed=requirements(profile,member,item);
+ if(reason(member,needed))return false;
+ for(const {id,have,need} of needed.materials)profile.world.materials[id]=have-need;
+ profile.relz=needed.relz-needed.step.relz;
+ member.gearRanks[item.id]=needed.rank+1;
+ return true;
+}
+const artHTML=({art})=>`<span class="companion-gear-art companion-gear-atlas-${art.atlas}" style="--gear-x:${art.col*50}%;--gear-y:${art.row*25}%" aria-hidden="true"></span>`;
+function bonusHTML(item,rank){
+ if(!rank)return '<p>Chưa có chỉ số cộng thêm.</p>';
+ const P=root.RemnantProgression;
+ const entries=[
+  ...Object.entries(item.percent||{}).map(([key,value])=>[key,`+${R.round2(value*rank)}%`]),
+  ...Object.entries(item.flat||{}).map(([key,value])=>[key,`+${R.round2(value*rank)}${P.RATE_KEYS.has(key)?'%':''}`])
+ ];
+ return `${entries.length?`<div class="item-primary">${entries.map(([key,value])=>`<div><span>${P.labels[key]}</span><b>${value}</b></div>`).join('')}</div>`:''}${item.describe?`<p>${esc(item.describe(rank))}</p>`:''}`;
+}
+function detailHTML(member,item,needed){
+ const {rank,step,materials,relz}=needed,format=root.RemnantEconomy.format;
+ const req=(name,have,need)=>`<li class="${have<need?'is-short':''}"><span>${esc(name)}</span><b>${format(have)} / ${format(need)}</b></li>`;
+ return `<div class="item-details companion-gear-details">
+  <div class="companion-gear-tip-heading">${artHTML(item)}<div><strong>${esc(item.name)}</strong><small>Trang bị Đồng Hành</small></div></div>
+  <h4>Hiện tại · Bậc ${rank}</h4>${bonusHTML(item,rank)}
+  ${step?`<h4>Bậc tiếp theo · ${rank+1}</h4>${bonusHTML(item,rank+1)}
+   <h4>Yêu cầu nâng bậc · Lv.${step.level}</h4>
+   <ul>${materials.map(({id,have,need})=>req(root.RemnantWorld.MATERIALS[id].name,have,need)).join('')}${req('Relz',relz,step.relz)}</ul>`:'<p>Đã đạt bậc tối đa.</p>'}
+  ${step&&reason(member,needed)?`<small>${esc(reason(member,needed))}</small>`:''}</div>`;
+}
+function panel(profile,owner,member,canEdit){
+ return `<section class="companion-gear-panel" aria-labelledby="companion-gear-heading"><h2 id="companion-gear-heading">Trang Bị Đồng Hành</h2>
+  <div class="companion-gear-grid">${items(owner).map(item=>{
+   const needed=requirements(profile,member,item);
+   const blocked=reason(member,needed)||(!canEdit?'Chỉ nâng bậc ngoài chiến đấu.':'');
+   return `<article class="companion-gear-card" data-companion-gear="${item.id}">
+    <button type="button" class="companion-gear-info" data-companion-gear-info="${item.id}" data-tooltip-style="item" data-tooltip-heading="${esc(item.name)}" data-tooltip="${esc(item.name)}" data-tooltip-html="${esc(detailHTML(member,item,needed))}" aria-label="Xem ${esc(item.name)}, bậc ${needed.rank}">${artHTML(item)}<span><strong>${esc(item.name)}</strong><small>Bậc ${needed.rank} / ${item.plans.length}</small></span></button>
+    <button type="button" class="companion-gear-upgrade" data-companion-gear-upgrade="${item.id}" aria-label="Nâng ${esc(item.name)}" ${blocked?`disabled aria-description="${esc(blocked)}"`:''}>${needed.step?'Nâng bậc':'Tối đa'}</button>
+   </article>`;
+  }).join('')}</div></section>`;
+}
+const flags=unit=>unit.passives?.companionGear||unit.passiveFlags?.companionGear;
+const affliction=(source,target)=>source.id&&Object.values(target?.statuses||{}).some(e=>e.sourceId===source.id&&(e.permanent||e.turns>0)&&e.polarity==='negative');
+function afflictedBonus(source,target){
+ const bonus=flags(source)?.afflicted;
+ return bonus&&affliction(source,target)?bonus:0;
+}
+const afflictedMultiplier=(source,target)=>1+afflictedBonus(source,target)/100;
+function multiplier(source,skill,target){
+ const g=flags(source);
+ if(!g)return 1;
+ const basic=skill.id==='attack',power=(basic?(g.duelist||0)+(g.nightmare||0)*(target?.statuses?.madness?1.5:1):0)
+  +afflictedBonus(source,target)
+  +(!skill.skipSoundColor&&source.buffs?.soundColor?.stacks===3?g.tone||0:0);
+ return 1+power/100;
+}
+function stat(unit,key,value){
+ const g=flags(unit);
+ if(!g)return value;
+ if(g.swordFocus&&unit.buffs?.psychicSword?.turns>0){
+  if(key==='accuracy')return value*(1+g.swordFocus/100);
+  if(key==='critChance')return value+g.swordFocus;
+ }
+ if(key==='damageReduction'&&g.lowHealthWard&&unit.maxhp>0&&unit.hp<unit.maxhp*.35)return value+g.lowHealthWard;
+ if(key==='critDamage')return value+(unit.buffs?.hiddenBlades?.amount||0);
+ return value;
+}
+function attackHit(source,castState,ctx){
+ const power=flags(source)?.tone;
+ if(!power||source.hp<=0||castState.soundColorEarned||castState.soundColorUsed)return;
+ const C=root.RemnantCombat,stacks=source.buffs.soundColor?.stacks||0;
+ if(stacks>=3){
+  delete source.buffs.soundColor;
+  ctx.emit?.('expire',{target:source,type:'soundColor'});
+  C.restoreEnergy(source,(source.maxMana-source.mana)*power/100,ctx);
+  castState.soundColorUsed=true;
+ }else{
+  castState.soundColorEarned=true;
+  C.applyEffect(source,source,{type:'soundColor',turns:1,permanent:true,stacks:stacks+1,displayCount:String(stacks+1),amount:power,durationLabel:'Đến khi kích hoạt'},ctx,{roll:false});
+ }
+}
+function beginTurn(unit,ctx){
+ const g=flags(unit);
+ if(!g||unit.hp<=0)return;
+ const C=root.RemnantCombat;
+ if(g.turnHeal)C.heal(unit,(unit.maxhp-unit.hp)*g.turnHeal,ctx,{source:unit,kind:'equipment'});
+ if(unit.nextHiddenBlades){
+  if(C.applyEffect(unit,unit,{type:'hiddenBlades',turns:1,amount:unit.nextHiddenBlades},ctx,{roll:false})){
+   // An effect armed before this turn expires when this turn ends.
+   unit.buffs.hiddenBlades.createdSourceTurn=unit.turnCount-1;
+   unit.buffs.hiddenBlades.lastSourceEndTurn=unit.turnCount-1;
+  }
+  delete unit.nextHiddenBlades;
+ }
+}
+function dodged(unit,ctx){
+ const rank=flags(unit)?.dodgeKit;
+ if(!rank||unit.hp<=0)return;
+ root.RemnantCombat.restoreEnergy(unit,(unit.maxMana-unit.mana)*rank/100,ctx);
+ unit.nextHiddenBlades=(unit.nextHiddenBlades||0)+1.5*rank;
+}
+function defeated(unit,others,ctx){
+ for(const ally of others){
+  const ratio=flags(ally)?.nearbyHeal;
+  if(ratio&&ally.hp>0&&ally.team!==unit.team&&Math.hypot(ally.x-unit.x,ally.y-unit.y)<=2.2+1e-9)
+   root.RemnantCombat.heal(ally,(ally.maxhp-ally.hp)*ratio,ctx,{source:ally,kind:'equipment'});
+ }
+}
+function spellProc(source,target,skill,random){
+ const chance=flags(source)?.lightning;
+ return chance&&skill&&skill.id!=='attack'&&target.hp>0&&random()*100<chance?target.maxhp*.01:0;
+}
+root.RemnantCompanionGear={items,normalize,applyStats,requirements,reason,upgrade,panel,flags,afflictedMultiplier,multiplier,stat,attackHit,beginTurn,dodged,defeated,spellProc};
+})(globalThis);
+
+;
 /* companions.js */
 (function(root){
 'use strict';
-const R=root.RemnantRules,C=root.RemnantCombat,esc=R.escapeHTML;
+const R=root.RemnantRules,C=root.RemnantCombat,G=root.RemnantCompanionGear,esc=R.escapeHTML;
 const MAX_SKILL_RANK=7,MAX_BASIC_RANK=5;
 const CATALOG={
  anastasia:{id:'anastasia',name:'Anastasia Le Fay',role:'THUẬT NỮ TÂM LINH',icon:'◈',color:'#99baff',portrait:'assets/companion-anastasia.webp',base:{strength:1,innerPower:13,armor:7,magicResist:10,health:62,energy:40,internalEnergy:4,accuracy:16,evasion:14,agility:11,speed:6,critChance:5,critDamage:125,damageReduction:0,omniVamp:0},growth:{strength:0,innerPower:2,armor:1,magicResist:1.25,health:6.5,energy:2.8,internalEnergy:0.25,accuracy:.7,evasion:.7,agility:.35}},
@@ -1657,7 +1889,7 @@ const lv30Nodes=Object.fromEntries(LV30_SKILLS.map(([ownerId,key,name,get],index
 ]));
 const nodesFor=id=>lv30Nodes[id]?[...baseNodesFor(id),lv30Nodes[id]]:baseNodesFor(id);
 const nodeById=id=>typeof id==='string'?nodesFor(id.split('-',1)[0]).find(n=>n.id===id):undefined;
-const statSchema=id=>[...R.STAT_SCHEMA,...R.EXTRA_STATS,...(id==='wrathnar'?[['armorPenetration','Xuyên Giáp','Bỏ qua một phần Giáp khi gây sát thương Vật lý.']]:[]),...(id==='sativa'?[['magicPenetration','Xuyên Kháng phép','Bỏ qua một phần Kháng phép khi gây sát thương Phép.']]:[])];
+const statSchema=id=>[...R.STAT_SCHEMA,...R.EXTRA_STATS,...(['wrathnar','robin'].includes(id)?[['armorPenetration','Xuyên Giáp','Bỏ qua một phần Giáp khi gây sát thương Vật lý.']]:[]),...(id==='sativa'?[['magicPenetration','Xuyên Kháng phép','Bỏ qua một phần Kháng phép khi gây sát thương Phép.']]:[])];
 const integer=(v,max=1e9)=>Math.min(max,Math.max(0,Math.floor(Number(v)||0)));
 function points(s){if(s.testServer===true)return 0;return Math.max(0,s.level-Object.values(s.ranks).reduce((sum,n)=>sum+n,0)-((s.basicRank??1)-1));}
 function normalize(p){
@@ -1679,6 +1911,7 @@ function normalize(p){
    s.level++;
   }
   if(s.level===R.MAX_LEVEL)s.xp=0;
+  s.gearRanks=G.normalize(id,old.gearRanks,s.level);
   for(const n of nodes){
    if(n.level<=s.level)s.ranks[n.id]=test?MAX_SKILL_RANK:Math.min(integer(old.ranks?.[n.id],MAX_SKILL_RANK),points(s));
   }
@@ -1698,7 +1931,7 @@ function normalize(p){
 }
 function unspentPoints(p){return Object.values(normalize(p).roster).reduce((sum,s)=>sum+(s.unlocked?points(s):0),0);}
 function state(p,id='samaira'){return normalize(p).roster[id];}
-function stats(p,id='samaira'){const s=state(p,id),d=CATALOG[id],out={};for(const [key,value]of Object.entries(d.base))out[key]=R.round2(value+(d.growth[key]||0)*(s.level-1));out.health=Math.floor(out.health);out.energy=Math.floor(out.energy);for(const n of nodesFor(id))if(s.ranks[n.id])for(const [key,value]of Object.entries(n.get(s.ranks[n.id]).bonus||{}))out[key]=(out[key]||0)+value;out.passiveFlags={};for(const n of nodesFor(id))if(s.ranks[n.id])Object.assign(out.passiveFlags,n.get(s.ranks[n.id]).passive||{});if(id==='fleurdelys')out.passiveFlags.waterImprint=true;if(id==='cynthia')out.passiveFlags.psychicSword=true;if(id==='anastasia')out.passiveFlags.mindThreat=true;out.level=s.level;return out;}
+function stats(p,id='samaira'){const s=state(p,id),d=CATALOG[id],out={};for(const [key,value]of Object.entries(d.base))out[key]=R.round2(value+(d.growth[key]||0)*(s.level-1));out.health=Math.floor(out.health);out.energy=Math.floor(out.energy);for(const n of nodesFor(id))if(s.ranks[n.id])for(const [key,value]of Object.entries(n.get(s.ranks[n.id]).bonus||{}))out[key]=(out[key]||0)+value;out.passiveFlags={};for(const n of nodesFor(id))if(s.ranks[n.id])Object.assign(out.passiveFlags,n.get(s.ranks[n.id]).passive||{});if(id==='fleurdelys')out.passiveFlags.waterImprint=true;if(id==='cynthia')out.passiveFlags.psychicSword=true;if(id==='anastasia')out.passiveFlags.mindThreat=true;G.applyStats(out,id,s.gearRanks);out.health=Math.floor(out.health);out.level=s.level;return out;}
 function basicDefinition(id){if(id==='anastasia')return {id:'attack',ownerId:'anastasia',name:'Tâm Chú',activation:'active',type:'action',kind:'enemy',range:4.5,cost:0,cd:0,mindBasic:true,art:{atlas:'anastasia',index:0,rows:2},damageType:'magic',magic:{min:{innerPower:.85},max:{innerPower:1}}};if(id==='cynthia')return {id:'attack',ownerId:'cynthia',name:'Kiếm Thuật Hạt Sư',activation:'active',type:'action',kind:'enemy',range:1.5,cost:0,cd:0,psychicBasic:true,psychicCreate:true,art:{atlas:'cynthia',index:0,rows:2},...cynthiaStrike(0,0,1),physical:{min:{strength:.8},max:{strength:1}}};if(id==='fleurdelys')return {id:'attack',ownerId:'fleurdelys',name:'Thủy Ma Kiếm',activation:'active',type:'action',kind:'enemy',range:1.5,cost:0,cd:0,element:'water',waterMarkBonus:{innerPower:.35},waterImprint:true,art:{atlas:'fleurdelys',index:0,rows:2},damageType:'magic',magic:{min:{innerPower:.75},max:{innerPower:.9}},secondary:{type:'physical',min:{strength:.65},max:{strength:.65}}};if(id==='bruno')return {id:'attack',ownerId:'bruno',name:'Vung Scimitar',activation:'active',type:'action',kind:'enemy',range:1.5,cost:0,cd:0,art:{atlas:'bruno',index:0,rows:2},...physical(0,0),physical:{min:{strength:.85},max:{strength:1.1}}};if(id==='carlia')return {id:'attack',ownerId:'carlia',name:'Âm Ba',icon:'♫',activation:'active',type:'action',kind:'enemy',range:4.5,cost:0,cd:0,art:{atlas:'carlia',index:0,rows:2},damageType:'magic',magic:{min:{innerPower:.8},max:{innerPower:1}}};if(id==='wrathnar')return {id:'attack',ownerId:'wrathnar',name:'Đại Phủ Trảm',icon:'⚒',activation:'active',type:'action',kind:'enemy',range:1.5,cost:0,cd:0,art:{atlas:'wrathnar',index:0},damageType:'physical',physical:{min:{strength:.8},max:{strength:1}}};if(id==='robin')return {id:'attack',ownerId:'robin',name:'Song Kiếm Tâm Linh',icon:'◈',activation:'active',type:'action',kind:'enemy',range:1.5,strikes:2,fullHitEnergy:.05,cost:0,cd:0,art:{atlas:'robin',index:0},damageType:'physical',physical:{min:{strength:.45},max:{strength:.55}}};if(id==='zagreus')return {id:'attack',ownerId:'zagreus',name:'Vung Đao',icon:'ϟ',activation:'active',type:'action',kind:'enemy',range:1.5,cost:0,cd:0,art:{atlas:'zagreus',index:0},damageType:'physical',physical:{min:{strength:.7},max:{strength:1}},secondary:{type:'magic',min:{innerPower:.65},max:{innerPower:.65}}};if(id==='sativa')return {id:'attack',ownerId:'sativa',icon:'✧',name:'Ma Pháp Kỳ Bí',activation:'active',type:'action',kind:'enemy',range:4.5,cost:0,cd:0,art:{atlas:'sativa',index:0},damageType:'magic',magic:{min:{innerPower:.8},max:{innerPower:1.05}}};return {id:'attack',name:'Vũ Khí Linh Hồn',activation:'active',type:'action',kind:'enemy',range:4.5,cost:0,cd:0,icon:'⚔',art:art(0),dualAttack:true,meleeRange:1.5,damageType:'physical',physical:{min:{strength:.85},max:{strength:1.05}},rangedPhysical:{min:{strength:.75},max:{strength:1}}};}
 function basic(id='samaira',rank=1){
  const skill=basicDefinition(id),r=Math.max(1,integer(rank,MAX_BASIC_RANK));
@@ -1888,6 +2121,8 @@ function forcedStep(unit,from,ctx){
   ring.lastTurn=source.turnCount;
   const part={magic:ring.base+R.effectiveStat(source,'innerPower')*ring.scale};
   C.damage(unit,R.finalDamageRange({min:part,max:part},source,unit).min,{source,type:'magic',effect:'stormRing'},ctx);
+  const gloves=G.spellProc(source,unit,ring.skill,ctx.random||Math.random);
+  if(gloves){const extra={magic:gloves};C.damage(unit,R.finalDamageRange({min:extra,max:extra},source,unit).min,{source,type:'magic',effect:'stormGloves'},ctx);}
   if(unit.hp>0)C.applyEffect(source,unit,{type:'slow',turns:1,power:ring.slow,chance:100},ctx);
   showSkillEffect(ctx,{id:'zagreus-storm-hit'},ring,unit,'travel');
  }
@@ -2014,12 +2249,13 @@ function createUI(bridge){
   const selected=nodesFor(detail).find(n=>n.id===chosen),equippable=selected?.activation==='active'&&(s.ranks[chosen]||0)>0;
   host.innerHTML=`
    <header class="companion-detail-heading"><button class="companion-back companion-secondary" data-companion-back>${backArrow}<span>Đồng Hành</span></button><div class="companion-heading-title"><h1>${d.name}</h1><p>${d.role}</p></div><span class="companion-heading-state ${active?'in-party':''}"><i></i>${active?'Đang trong đội':s.unlocked?'Chưa vào đội':'Chưa mở khóa'}</span></header>
-   <div class="companion-detail-tabs" role="tablist" aria-orientation="horizontal" aria-label="Nội dung đồng hành"><button role="tab" id="companion-tab-profile" data-companion-tab="profile" tabindex="${pane==='profile'?0:-1}" aria-controls="companion-profile" aria-selected="${pane==='profile'}">Hồ sơ & chỉ số</button><button role="tab" id="companion-tab-skills" data-companion-tab="skills" tabindex="${pane==='skills'?0:-1}" aria-controls="companion-workbench" aria-selected="${pane==='skills'}">Kỹ năng <span>${points(s)}</span></button></div>
+   <div class="companion-detail-tabs" role="tablist" aria-orientation="horizontal" aria-label="Nội dung đồng hành"><button role="tab" id="companion-tab-profile" data-companion-tab="profile" tabindex="${pane==='profile'?0:-1}" aria-controls="companion-profile" aria-selected="${pane==='profile'}">Hồ sơ & chỉ số</button><button role="tab" id="companion-tab-skills" data-companion-tab="skills" tabindex="${pane==='skills'?0:-1}" aria-controls="companion-workbench" aria-selected="${pane==='skills'}">Trang bị &amp; Kỹ năng <span>${points(s)}</span></button></div>
    <div class="companion-detail ${s.unlocked?'':'is-locked'}" data-companion-pane="${pane}">
    <div id="companion-profile" class="companion-profile">
    <section class="companion-splash">${portrait(detail)}<span class="companion-portrait-level">Lv.${s.level}</span>${s.unlocked?`<button data-party="${detail}" ${!can?'disabled':''}>${active?'Rời Đội':'Vào Đội'}</button>`:unlockButton(p,d,canEdit)}</section>
-   <section class="companion-stat-panel">${s.unlocked?'':`<p class="companion-unlock-hint">Cần 1 Lệnh Bài Hiệu Triệu để mở khóa. Đang có ${root.RemnantEconomy.format(p.companionTokens)}.</p>`}${progress(s)}${scrolls(p,detail,canEdit)}<div class="companion-panel-heading"><h2>Chỉ số hiện tại</h2><span>Đã gồm bị động</span></div><div class="companion-stat-grid">${statSchema(detail).map(([key,label,help])=>`<div class="stat-row" tabindex="0" data-tooltip-heading="${label}" data-tooltip="${esc(help)}"><span>${label}</span><b data-companion-stat="${key}">${key==='speed'?R.round2(values[key])+' m':root.RemnantProgression.formatStat(key,values[key])}</b></div>`).join('')}</div></section></div>
+   <section class="companion-stat-panel">${s.unlocked?'':`<p class="companion-unlock-hint">Cần 1 Lệnh Bài Hiệu Triệu để mở khóa. Đang có ${root.RemnantEconomy.format(p.companionTokens)}.</p>`}${progress(s)}${scrolls(p,detail,canEdit)}<div class="companion-panel-heading"><h2>Chỉ số hiện tại</h2><span>Gồm trang bị và bị động</span></div><div class="companion-stat-grid">${statSchema(detail).map(([key,label,help])=>`<div class="stat-row" tabindex="0" data-tooltip-heading="${label}" data-tooltip="${esc(help)}"><span>${label}</span><b data-companion-stat="${key}">${key==='speed'?R.round2(values[key])+' m':root.RemnantProgression.formatStat(key,values[key])}</b></div>`).join('')}</div></section></div>
    <section id="companion-workbench" class="companion-skills companion-workbench">
+   ${G.panel(p,detail,s,canEdit)}
    <div class="companion-panel-heading companion-workbench-heading"><h2>Kỹ năng</h2><span class="companion-points-label"><b class="companion-points">${points(s)}</b> điểm chưa dùng</span></div>
    <section class="companion-loadout-panel" aria-label="Kỹ năng mang theo"><div><h3>Mang vào chiến đấu</h3></div><div class="companion-loadout">${s.loadout.map((id,i)=>{const a=ability(p,id);return `<button data-companion-slot="${i}" class="${equippable?'can-equip':''}" aria-label="Ô ${i+3}: ${a?a.name:'Chưa gắn kỹ năng'}" ${a?tip(a):''} ${!can?'disabled':''}><span class="companion-slot-icon">${a?R.skillIconHTML(a):'<span class="companion-slot-plus">+</span>'}<small>${i+3}</small></span><span class="companion-slot-name">${a?a.name:'Ô trống'}</span></button>`;}).join('')}</div><p class="companion-loadout-hint ${equippable?'is-actionable':''}" aria-live="polite">${equippable?`Chọn ô 3–6 để gắn <b>${esc(selected.name)}</b>.`:''}</p></section>
    <div class="companion-learning-layout"><section class="companion-skill-list"><div class="companion-list-title"><h3>Cây kỹ năng</h3><span>Kỹ năng ${MAX_SKILL_RANK} bậc · Đòn thường ${MAX_BASIC_RANK} bậc</span></div><div class="companion-tree">${skillRow(p,detail,s,can)}${nodesFor(detail).map(n=>skillRow(p,detail,s,can,n)).join('')}</div></section>
@@ -2040,6 +2276,17 @@ function createUI(bridge){
  $('#companion-content').addEventListener('click',event=>{
   const p=bridge.profile(),scroll=event.target.closest('[data-companion-scroll]'),tree=event.target.closest('[data-companion-tree]'),open=event.target.closest('[data-companion]'),back=event.target.closest('[data-companion-back]'),tab=event.target.closest('[data-companion-tab]'),join=event.target.closest('[data-party]'),openLock=event.target.closest('[data-companion-unlock]'),learnButton=event.target.closest('[data-companion-learn]'),basicButton=event.target.closest('[data-companion-basic]'),skill=event.target.closest('[data-companion-skill]'),slot=event.target.closest('[data-companion-slot],[data-companion-equip]');
   if(scroll){if(!bridge.canEdit())return bridge.notify('Kết thúc giao tranh để sử dụng cuộn sách.');const result=useScroll(p,detail,scroll.dataset.companionScroll);if(result){scrollNotice=`+${result.xp} XP cho ${CATALOG[detail].name}${result.levels?` · Lên cấp ${state(p,detail).level}!`:''}`;changed('[data-scroll-entry="'+scroll.dataset.companionScroll+'"]');}}
+  else if(event.target.closest('[data-companion-gear-upgrade]')){
+   const itemId=event.target.closest('[data-companion-gear-upgrade]').dataset.companionGearUpgrade;
+   if(bridge.canEdit()&&G.upgrade(p,detail,itemId)){
+    root.RemnantUI.hideTooltip();
+    bridge.notify('Đã nâng '+G.items(detail).find(item=>item.id===itemId).name+'.');
+    changed(`[data-companion-gear-info="${itemId}"]`);
+   }
+  }
+  else if(event.target.closest('[data-companion-gear-info]')){
+   root.RemnantUI.showTooltip(event.target.closest('[data-companion-gear-info]'),true);
+  }
   else if(tree){const node=$('#companion-content').querySelector(chosen==='attack'?'[data-companion-basic]':`[data-companion-skill="${chosen}"]`);node?.focus({preventScroll:true});node?.scrollIntoView({block:'center',behavior:'auto'});}
   else if(open){detail=open.dataset.companion;scrollNotice='';chosen=null;pane='profile';render();focus('[data-companion-back]');}
   else if(back){const id=detail;detail=null;chosen=null;render();focus(`[data-companion="${id}"]`);}
@@ -2647,7 +2894,7 @@ const ISAAC={id:'isaac',name:'Nhà khảo cổ Isaac',x:39.8,y:7.3,icon:'⌖',co
 // Keep the original seeded layout, then add groups without moving saved entities.
 const BASE_ENCOUNTER_COUNTS={irrowa:9,taxorr:9,bolspock:7,mawles:10};
 const ENCOUNTER_COUNTS={irrowa:15,taxorr:16,bolspock:14,frontier:17,mawles:17,'mawles-cave':9,'mawles-cave-depths':11};
-const ZONE_LEVELS={irrowa:[1,5],taxorr:[6,11],bolspock:[12,18],frontier:[19,25],mawles:[26,32],'mawles-cave':[31,34],'mawles-cave-depths':[33,38],[TOMB_ID]:[30,60]};
+const ZONE_LEVELS={irrowa:[1,5],taxorr:[6,11],bolspock:[12,18],frontier:[19,25],mawles:[26,32],'mawles-cave':[31,34],'mawles-cave-depths':[33,38],[TOMB_ID]:[30,root.RemnantRules.MAX_LEVEL]};
 const REGIONS={solgaard:{id:'solgaard',name:'SOLGAARD',levelLabel:'Lv1–38',zones:['solgaard','irrowa','taxorr','bolspock','frontier','mawles']}};
 // Portals are fixed world landmarks; reset visits only regenerates encounters/resources.
 const PORTALS={
@@ -2752,7 +2999,8 @@ const REGULAR_ENEMY_CURVE=[
  {level:25,health:212,power:58,defense:36,accuracy:40,evasion:20,packHealth:.78,packDamage:.70},
  {level:26,health:234,power:64,defense:37,accuracy:41,evasion:21,packHealth:.79,packDamage:.71},
  {level:32,health:270,power:73,defense:44,accuracy:46,evasion:24,packHealth:.81,packDamage:.73},
- {level:60,health:530,power:143,defense:85,accuracy:72,evasion:42,packHealth:.85,packDamage:.76}
+ {level:60,health:530,power:143,defense:85,accuracy:72,evasion:42,packHealth:.85,packDamage:.76},
+ {level:65,health:576,power:155.5,defense:92.3,accuracy:76.6,evasion:45.2,packHealth:.857,packDamage:.765}
 ];
 
 function balanceRegularEnemy(stats,baseHealth,groupIndex){
@@ -4723,7 +4971,7 @@ function prepareTestServerUI(){
  const legacy=$('.creator-level-field');if(legacy)legacy.outerHTML='<div class="creator-server-field"><span>CHẾ ĐỘ CHƠI</span><button type="button" id="test-server-button" aria-haspopup="dialog" aria-controls="test-server-dialog">Server thử nghiệm ↗</button></div>';
  $('#character-level-options')?.remove();
  if(!$('#test-server-dialog'))document.body.insertAdjacentHTML('beforeend',`<div id="test-server-dialog" class="world-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="test-server-title" aria-describedby="test-server-description" hidden><form id="test-server-form" class="world-dialog" novalidate><span class="eyebrow">KHU VỰC THỬ NGHIỆM</span><h2 id="test-server-title">Server thử nghiệm</h2><p id="test-server-description">Thử cả sáu class và toàn bộ Đồng Hành cấp ${R.MAX_LEVEL} với 999,999,999 Relz, toàn bộ trang bị phù hợp và mọi kỹ năng đã học ở bậc tối đa. Tiến trình thử nghiệm được lưu riêng trên trình duyệt này.</p><label class="test-password-label" for="test-server-password">Mật khẩu truy cập</label><input id="test-server-password" type="password" autocomplete="off" spellcheck="false" required aria-describedby="test-server-error"><p id="test-server-error" role="alert" aria-live="polite"></p><div class="world-dialog-actions"><button id="cancel-test-server" type="button">Hủy</button><button id="unlock-test-server" type="submit" class="primary">Mở khóa</button></div></form></div>`);
- if(!$('#test-session-bar'))$('.topbar').insertAdjacentHTML('afterend','<div id="test-session-bar" class="test-session-bar" hidden><span><b>SERVER THỬ NGHIỆM</b> · Cấp 60 · Save riêng</span><div><button id="test-switch-class" type="button">Đổi class</button><button id="test-return-normal" type="button">Chế độ thường</button></div></div>');
+ if(!$('#test-session-bar'))$('.topbar').insertAdjacentHTML('afterend',`<div id="test-session-bar" class="test-session-bar" hidden><span><b>SERVER THỬ NGHIỆM</b> · Cấp ${R.MAX_LEVEL} · Save riêng</span><div><button id="test-switch-class" type="button">Đổi class</button><button id="test-return-normal" type="button">Chế độ thường</button></div></div>`);
 }
 prepareTestServerUI();
 const NORMAL_SAVE='remnant-character-v4',TEST_SAVE='remnant-test-characters-v1';
@@ -4740,7 +4988,7 @@ purgeSavedEquipment();
 const TEST_PASSWORD_HASH='542e6bf764176809c68b4856943886d64e25dd6f0d1e19ab1635de900de29cf9';
 let testUnlocked=false,creatorTest=false,playingTest=false,passwordAttempt=0;
 function testProfiles(){try{const data=JSON.parse(localStorage.getItem(TEST_SAVE));return data&&typeof data==='object'&&!Array.isArray(data)?data:{};}catch{return {};}}
-function testProfile(classId,name,gender){const stored=testProfiles()[classId],saved=normalizeProfile(stored,{test:true});if(saved&&saved.classId===classId){if(R.clampLevel(stored.level)<R.MAX_LEVEL){saved.level=R.MAX_LEVEL;saved.xp=0;saved.relz=999999999;for(const item of P.inventoryFor(classId).filter(i=>i.classes.includes(classId)))saved.gearCounts[item.id]=Math.max(1,saved.gearCounts[item.id]||0);}return {...saved,gender};}return {version:10,name,classId,gender,level:R.MAX_LEVEL,xp:0,relz:999999999,ranks:{},equipment:{},inventoryVersion:1,gearCounts:Object.fromEntries(P.inventoryFor(classId).filter(item=>item.classes.includes(classId)).map(item=>[item.id,1])),loadout:[null,null,null,null]};}
+function testProfile(classId,name,gender){const stored=testProfiles()[classId],saved=normalizeProfile(stored,{test:true});if(saved&&saved.classId===classId){if(R.clampLevel(stored.level)<R.MAX_LEVEL){saved.level=R.MAX_LEVEL;saved.xp=0;for(const item of P.inventoryFor(classId).filter(i=>i.classes.includes(classId)))saved.gearCounts[item.id]=Math.max(1,saved.gearCounts[item.id]||0);}return {...saved,gender};}return {version:10,name,classId,gender,level:R.MAX_LEVEL,xp:0,relz:999999999,ranks:{},equipment:{},inventoryVersion:1,gearCounts:Object.fromEntries(P.inventoryFor(classId).filter(item=>item.classes.includes(classId)).map(item=>[item.id,1])),loadout:[null,null,null,null]};}
 function closeTestPassword(restore=true){passwordAttempt++;$('#test-server-dialog').hidden=true;$('#test-server-password').value='';$('#test-server-error').textContent='';$('#unlock-test-server').disabled=false;if(restore)$('#test-server-button').focus();}
 function openTestPassword(){if(testUnlocked){creatorTest=!creatorTest;renderClassCards();return;}globalThis.RemnantUI.announcePopup('test-server-dialog');$('#test-server-dialog').hidden=false;$('#test-server-error').textContent='';$('#test-server-password').value='';$('#test-server-password').focus();}
 async function unlockTestServer(event){event.preventDefault();if($('#unlock-test-server').disabled)return;const attempt=++passwordAttempt,value=$('#test-server-password').value;$('#unlock-test-server').disabled=true;$('#test-server-error').textContent='';try{const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),byte=>byte.toString(16).padStart(2,'0')).join('');if(attempt!==passwordAttempt)return;if(hash!==TEST_PASSWORD_HASH){$('#test-server-error').textContent='Mật khẩu chưa đúng. Vui lòng thử lại.';$('#test-server-password').value='';$('#test-server-password').focus();return;}testUnlocked=true;creatorTest=true;closeTestPassword(false);if(!normalizeName($('#character-name').value))$('#character-name').value='Nhân vật thử nghiệm';renderClassCards();$('#create-character').focus();}catch{if(attempt===passwordAttempt)$('#test-server-error').textContent='Không thể kiểm tra mật khẩu. Hãy mở game bằng HTTPS hoặc trình duyệt hỗ trợ bảo mật.';}finally{if(attempt===passwordAttempt)$('#unlock-test-server').disabled=false;}}
@@ -4817,7 +5065,7 @@ function renderClassCards(){
   $('#test-server-button').textContent=creatorTest?'← Chế độ thường':'Server thử nghiệm ↗';
   $('#create-character').textContent=creatorTest?'Vào server thử nghiệm →':'Bắt đầu hành trình →';
   $('#continue-character').hidden=creatorTest||!savedProfile();
-  $('.local-save-note').textContent=creatorTest?'Nhân vật và Đồng Hành cấp 60 · 999,999,999 Relz khi tạo · Đầy đủ trang bị mọi cấp và độ hiếm. Mỗi class lưu riêng; không thay đổi save thường.':'Nhân vật và tiến trình được lưu trên thiết bị này. Hành trình thường bắt đầu ở cấp 1.';
+  $('.local-save-note').textContent=creatorTest?`Nhân vật và Đồng Hành cấp ${R.MAX_LEVEL} · 999,999,999 Relz khi tạo · Đầy đủ trang bị mọi cấp và độ hiếm. Mỗi class lưu riêng; không thay đổi save thường.`:'Nhân vật và tiến trình được lưu trên thiết bị này. Hành trình thường bắt đầu ở cấp 1.';
   $('#class-grid').innerHTML=Object.entries(CLASSES).map(([id,cls])=>`<button type="button" class="class-card ${creationClass===id?'selected':''}" data-class="${id}" aria-pressed="${creationClass===id}"><span class="class-emblem" style="--class-color:${cls.color}">${(globalThis.RemnantActors?.portraitHTML({classId:id,gender:creationGender})||cls.icon)}</span><strong>${id}</strong><small>${cls.role}</small></button>`).join('');
   $('#class-grid').querySelectorAll('[data-class]').forEach(button=>button.addEventListener('click',()=>{creationClass=button.dataset.class;renderClassCards();}));
   const cls=CLASSES[creationClass],level=creatorTest?R.MAX_LEVEL:1,stats=statsFor(creationClass,level);
@@ -5458,4 +5706,4 @@ document.addEventListener('keydown',event=>{if(!openingActive)return;event.preve
 buildTerrain();showCreator();requestAnimationFrame(frame);
 }
 function loadRemnantDependency(symbol,file,next){if(globalThis[symbol])return next();const loader=document.createElement('script');loader.src=file+'?v=0.54.1';loader.onload=next;document.head.append(loader);}
-loadRemnantDependency('RemnantCompanions','companions.js',()=>loadRemnantDependency('RemnantPsychic','psychic.js',()=>loadRemnantDependency('RemnantMind','mind.js',()=>loadRemnantDependency('RemnantMartial','martial.js',()=>loadRemnantDependency('RemnantCaster','caster.js',startRemnantGame)))));
+loadRemnantDependency('RemnantCompanionGear','companion-gear.js',()=>loadRemnantDependency('RemnantCompanions','companions.js',()=>loadRemnantDependency('RemnantPsychic','psychic.js',()=>loadRemnantDependency('RemnantMind','mind.js',()=>loadRemnantDependency('RemnantMartial','martial.js',()=>loadRemnantDependency('RemnantCaster','caster.js',startRemnantGame))))));
