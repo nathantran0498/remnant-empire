@@ -144,7 +144,7 @@ test('landed attacks, kills, dodges, Thủy Ấn, Âm Sắc and spell procs hono
  ctx={actors:[zag,victim],random:()=>0};
  assert.equal(C.attack(zag,victim,skill,ctx).damage,140);
  ctx.random=()=>.9999;
- assert.equal(C.attack(zag,victim,skill,ctx).damage,100);
+ assert.equal(C.attack(zag,victim,skill,ctx).damage,100+.02*victim.maxhp);
 });
 
 for(const standalone of [false,true])test(`gear panel previews, upgrades and saves in the ${standalone?'offline':'web'} client`,()=>{

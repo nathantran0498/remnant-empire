@@ -17,27 +17,27 @@ const CATALOG={
 const art=index=>({atlas:'samaira',index}),physical=(min,max,scale=1)=>({damageType:'physical',physical:{min:{base:min,strength:scale},max:{base:max,strength:scale}}});
 const NODES=[
  {id:'samaira-shot',name:'Hoàn Hồn Phá',level:1,icon:'✧',get:r=>({kind:'enemy',range:4.5,cost:12,cd:2,...physical(4+3*(r-1),7+3*(r-1)),status:{type:'soulShock',turns:2,chance:25+2.5*(r-1),requiresHit:true,power:.4}})},
- {id:'samaira-rose',name:'Bông Hồng Hào Hoa',level:5,icon:'❀',get:r=>({kind:'self',range:0,type:'bonus',cost:16,cd:4,buffs:[{type:'flourish',turns:2,amount:1.5,accuracy:7+2*(r-1)}]})},
- {id:'samaira-summon',name:'Triệu Hồi Quỷ Cẩu',level:10,icon:'♞',get:r=>({kind:'area',range:4,type:'bonus',cost:28,cd:10,summon:{rank:r,turns:4,health:[1.1,1.15,1.2,1.25,1.3,1.3,1.3][r-1],defense:[.75,.775,.8,.825,.85,.85,.85][r-1],evasion:[.5,.525,.55,.575,.6,.6,.6][r-1],min:[1.1,1.15,1.2,1.25,1.35,1.4,1.45][r-1],max:[1.25,1.3,1.4,1.45,1.55,1.6,1.65][r-1],chance:30+2.5*(r-1)}})},
+ {id:'samaira-rose',name:'Bông Hồng Hào Hoa',level:5,icon:'❀',get:r=>({kind:'self',range:0,type:'bonus',cost:16,cd:4,buffs:[{type:'flourish',turns:2,amount:1.5,accuracy:6+3*(r-1)}]})},
+ {id:'samaira-summon',name:'Triệu Hồi Quỷ Cẩu',level:10,icon:'♞',get:r=>({kind:'area',range:4,type:'bonus',cost:28,cd:10,summon:{rank:r,turns:4,health:[1.05,1.075,1.1,1.125,1.15,1.2,1.25][r-1],defense:[.75,.775,.8,.825,.85,.9,.95][r-1],evasion:[.5,.525,.55,.575,.6,.65,.7][r-1],min:[1.1,1.15,1.2,1.25,1.35,1.45,1.55][r-1],max:[1.25,1.3,1.4,1.45,1.55,1.65,1.75][r-1],chance:30+2.5*(r-1)}})},
  {id:'samaira-slash',name:'Trảm Hồn',level:15,icon:'☾',get:r=>({kind:'dash',dash:true,range:2,shape:'cone',length:1.8,angle:Math.PI/3,cost:28,cd:2,...physical(12+3*(r-1),17+3*(r-1),1.05),drain:.15+.025*(r-1)})},
- {id:'samaira-burst',name:'Đạn Bộc Phá',level:20,icon:'✦',get:r=>({kind:'enemy',range:4.5,radius:2,cost:36,cd:2,...physical([15,18,21,24,27,30,33][r-1],[21,24,27,29,32,35,38][r-1]),status:{type:'soulFire',turns:2,chance:30+2.5*(r-1),requiresHit:true,healthRatio:.04}})},
+ {id:'samaira-burst',name:'Đạn Bộc Phá',level:20,icon:'✦',get:r=>({kind:'enemy',range:4.5,radius:2,cost:36,cd:2,...physical([15,18,21,24,27,30,33][r-1],[21,24,27,29,32,35,38][r-1],1.05),status:{type:'soulFire',turns:2,chance:30+2.5*(r-1),requiresHit:true,healthRatio:.04}})},
  {id:'samaira-agile',name:'Nhanh Nhẹn',level:25,activation:'passive',icon:'➶',get:r=>({bonus:{evasion:3*r},passive:{houndCrit:5+2.5*(r-1)}})}
 ].map((n,i)=>({...n,activation:n.activation||'active',art:art(i+1),prereqs:[]}));
 const SATIVA_NODES=[
- {id:'sativa-poison',name:'Độc Chú',level:1,get:r=>({kind:'enemy',range:4.5,cost:14,cd:2,damageType:'magic',magic:{min:{base:3+2*(r-1),innerPower:1},max:{base:7+2*(r-1),innerPower:1}},status:{type:'poison',turns:2,chance:25+2.5*(r-1)}})},
+ {id:'sativa-poison',name:'Độc Chú',level:1,get:r=>({kind:'enemy',range:4.5,cost:14,cd:2,damageType:'magic',magic:{min:{base:3+2*(r-1),innerPower:1},max:{base:7+2*(r-1),innerPower:1}},mutantPoisonBonus:.15})},
  {id:'sativa-curse',name:'Nguyền Rủa',level:5,get:r=>({kind:'enemy',range:4.5,type:'bonus',cost:19,cd:4,aura:{type:'sativaCurse',turns:2,chance:100,ratio:.25,retaliationHealth:.05+.005*(r-1),retaliationPower:.3+.025*(r-1)}})},
  {id:'sativa-vines',name:'Dây Leo Căm Hận',level:10,get:r=>({kind:'area',range:4,radius:2.2,cost:26,cd:4,damageType:'magic',magic:{min:{base:8+3*(r-1),innerPower:1},max:{base:14+3*(r-1),innerPower:1}},status:{type:'entangle',turns:1,chance:35+2.5*(r-1),requiresHit:true}})},
- {id:'sativa-bind',name:'Trói Buộc Linh Hồn',level:15,get:r=>({kind:'enemy',range:4.5,cost:32,cd:4,damageType:'magic',magic:{min:{base:13+3*(r-1),innerPower:1},max:{base:19+3*(r-1),innerPower:1}},status:{type:'soulBind',turns:2,chance:35+2.5*(r-1),requiresHit:true,healingRatio:.02,healingMin:2}})},
+ {id:'sativa-bind',name:'Trói Buộc Linh Hồn',level:15,get:r=>({kind:'enemy',range:4.5,cost:32,cd:4,damageType:'magic',magic:{min:{base:13+3*(r-1),innerPower:1.025},max:{base:19+3*(r-1),innerPower:1.025}},status:{type:'soulBind',turns:2,chance:35+2.5*(r-1),requiresHit:true,healingRatio:.02,healingMin:2}})},
  {id:'sativa-parasite',name:'Nấm Độc Ophyodiceps',level:20,get:r=>({kind:'enemy',range:4.5,type:'bonus',cost:44,cd:4,aura:{type:'parasite',turns:2,chance:100,power:.25+.025*(r-1)}})},
  {id:'sativa-dark',name:'Bí Thuật Hắc Ám',level:25,activation:'passive',get:r=>({bonus:{magicPenetration:2*r},passive:{darkArts:r}})}
 ].map((n,i)=>({...n,ownerId:'sativa',icon:'✧',activation:n.activation||'active',art:{atlas:'sativa',index:i+1},prereqs:[]}));
-const zagreusStrike=(min,max,scale)=>({...physical(min,max),secondary:{type:'magic',min:{innerPower:scale},max:{innerPower:scale}}});
+const zagreusStrike=(min,max,scale,strength=1)=>({...physical(min,max,strength),secondary:{type:'magic',min:{innerPower:scale},max:{innerPower:scale}}});
 const ZAGREUS_NODES=[
- {id:'zagreus-shock',name:'Sốc Điện',level:1,get:r=>({kind:'enemy',range:1.5,cost:11,cd:2,...zagreusStrike(4+2*(r-1),7+2*(r-1),.65+.05*(r-1)),status:{type:'electricShock',turns:1,chance:30,requiresHit:true,power:.25}})},
- {id:'zagreus-armor',name:'Thiểm Lôi Giáp',level:5,get:r=>({kind:'self',range:0,type:'bonus',cost:16,cd:4,buffs:[{type:'thunderArmor',turns:2,chance:45+5*(r-1),ratio:.25,scale:1.25+.025*(r-1),distance:1.5}]})},
+ {id:'zagreus-shock',name:'Sốc Điện',level:1,get:r=>({kind:'enemy',range:1.5,cost:11,cd:2,...zagreusStrike(4+2*(r-1),7+2*(r-1),.65+.025*(r-1)),status:{type:'electricShock',turns:1,chance:25+2.5*(r-1),requiresHit:true,power:.25}})},
+ {id:'zagreus-armor',name:'Thiểm Lôi Giáp',level:5,get:r=>({kind:'self',range:0,type:'bonus',cost:16,cd:4,buffs:[{type:'thunderArmor',turns:2,chance:25+5*(r-1),ratio:.25,scale:1.25+.025*(r-1),distance:1.5}]})},
  {id:'zagreus-windblade',name:'Phong Lôi Kiếm',level:10,get:r=>({kind:'enemy',range:1.5,cost:22,cd:4,...zagreusStrike(8+3*(r-1),13+3*(r-1),.75+.025*(r-1)),onHitBuffs:[{type:'stormStride',turns:2,amount:[1,1,1.5,1.5,2,2,2.5][r-1]}]})},
- {id:'zagreus-rain',name:'Hoán Vũ Hồi Xuân',level:15,get:r=>({kind:'area',range:4,radius:2,type:'bonus',cost:30,cd:6,damageType:'magic',magic:{min:{innerPower:1.25+.025*(r-1)},max:{innerPower:1.25+.025*(r-1)}},areaHealing:{base:8+4*(r-1),missingRatio:.06+.01*(r-1)}})},
- {id:'zagreus-storm',name:'Bão Tố Nổi Dậy',level:20,get:r=>({kind:'area',range:2.7,shape:'line',width:1.3,cost:35,cd:4,...zagreusStrike(14+3*(r-1),20+3*(r-1),.75+.025*(r-1)),status:{type:'knockback',distance:1.5,chance:35+2.5*(r-1),requiresHit:true,collision:{stunTurns:1,innerScale:.75+.025*(r-1)}}})},
+ {id:'zagreus-rain',name:'Hoán Vũ Hồi Xuân',level:15,get:r=>({kind:'area',range:4,radius:2,type:'bonus',cost:30,cd:6,damageType:'magic',magic:{min:{innerPower:1.25+.025*(r-1)},max:{innerPower:1.25+.025*(r-1)}},areaHealing:{base:6+3*(r-1),missingRatio:.04+.01*(r-1)}})},
+ {id:'zagreus-storm',name:'Bão Tố Nổi Dậy',level:20,get:r=>({kind:'area',range:2.7,shape:'line',width:1.3,cost:35,cd:4,...zagreusStrike(14+3*(r-1),20+3*(r-1),.75+.025*(r-1),1.025),status:{type:'knockback',distance:1.5,chance:35+2.5*(r-1),requiresHit:true,collision:{stunTurns:1,innerScale:.75+.025*(r-1)}}})},
  {id:'zagreus-bloodline',name:'Huyết Thống Talos',level:25,activation:'passive',get:r=>({bonus:{accuracy:2*r,strength:2*r}})}
 ].map((n,i)=>({...n,ownerId:'zagreus',icon:'ϟ',activation:n.activation||'active',art:{atlas:'zagreus',index:i+1},prereqs:[]}));
 const ROBIN_NODES=[
@@ -50,67 +50,68 @@ const ROBIN_NODES=[
 ].map((n,i)=>({...n,ownerId:'robin',icon:'✧',activation:n.activation||'active',art:{atlas:'robin',index:i+1},prereqs:[]}));
 const WRATHNAR_NODES=[
  {id:'wrathnar-dance',name:'Vũ Điệu Chiến Binh',level:1,get:r=>({kind:'self',range:0,radius:2.4,cost:12,cd:2,...physical(3+3*(r-1),8+3*(r-1)),status:{type:'armorBreak',turns:2,chance:25+2.5*(r-1),requiresHit:true,power:.25}})},
- {id:'wrathnar-guard',name:'Hộ Pháp Kim Cang',level:5,get:r=>({kind:'self',range:0,type:'bonus',cost:16,cd:4,buffs:[{type:'controlImmunity',turns:2}],shieldFlat:12+4*(r-1),shieldHealth:.07+.005*(r-1),shieldTurns:2})},
+ {id:'wrathnar-guard',name:'Hộ Pháp Kim Cang',level:5,get:r=>({kind:'self',range:0,type:'bonus',cost:16,cd:4,buffs:[{type:'controlImmunity',turns:2}],shieldFlat:10+5*(r-1),shieldHealth:.07+.005*(r-1),shieldTurns:2})},
  {id:'wrathnar-blessing',name:'Thần Linh Ban Phước',level:10,get:r=>({kind:'buff',canSelf:true,range:3,type:'bonus',cost:25,cd:4,buffs:[{type:'warriorBlessing',turns:2,accuracy:3*r,missingRatio:.04+.01*(r-1),minimum:6+3*(r-1)}]})},
  {id:'wrathnar-suppress',name:'Áp Chế',level:15,get:r=>({kind:'area',range:2,shape:'cone',length:2,angle:65*Math.PI/180,cost:25,cd:4,...physical(11+4*(r-1),16+4*(r-1)),status:{type:'pull',meleeRange:1.5,chance:35+2.5*(r-1),requiresHit:true}})},
  {id:'wrathnar-fate',name:'Nhát Rìu Định Mệnh',level:20,get:r=>({kind:'enemy',range:2,teleportToTarget:true,leap:true,cost:38,cd:6,...physical(16+4*(r-1),22+4*(r-1)),trueDamageBelow:.35,resetCooldownOnKill:true})},
  {id:'wrathnar-mastery',name:'Đại Bản Cường Hóa',level:25,activation:'passive',get:r=>({bonus:{armorPenetration:3*r},passive:{woundedRecovery:.02*r}})}
 ].map((n,i)=>({...n,ownerId:'wrathnar',icon:'⚒',activation:n.activation||'active',art:{atlas:'wrathnar',index:i+1},prereqs:[]}));
 const CARLIA_NODES=[
- {id:'carlia-dissonance',name:'Nghịch Âm',level:1,get:r=>({kind:'area',range:4.5,radius:1.5,cost:14,cd:2,damageType:'magic',magic:{min:{base:4+2*(r-1),innerPower:1},max:{base:7+2*(r-1),innerPower:1}},areaShield:{flat:4+2*(r-1),innerPower:.2,turns:2,requiresHit:true}})},
+ {id:'carlia-dissonance',name:'Nghịch Âm',level:1,get:r=>({kind:'area',range:4.5,radius:1.5,cost:18,cd:2,damageType:'magic',magic:{min:{base:4+2*(r-1),innerPower:1},max:{base:7+2*(r-1),innerPower:1}},areaShield:{flat:4+2*(r-1),innerPower:.2,turns:2,requiresHit:true}})},
  {id:'carlia-courage',name:'Hòa Âm Dũng Khí',level:5,get:r=>({kind:'buff',canSelf:true,range:4,type:'bonus',cost:25,cd:4,buffs:[{type:'courage',turns:2,power:.1+.025*(r-1)}]})},
  {id:'carlia-serenity',name:'Khúc Nhạc An Lành',level:10,get:r=>({kind:'buff',canSelf:true,range:4,cost:20,cd:2,missingHeal:{flat:4*r,ratio:.04+.005*(r-1),threshold:.35,bonus:.5}})},
  {id:'carlia-shelter',name:'Điệp Khúc Chở Che',level:15,get:r=>({kind:'buff',canSelf:true,range:4,type:'bonus',cost:32,cd:4,shieldFlat:8+3*(r-1),shieldInnerPower:.35+.05*(r-1),shieldTurns:2,cleanse:1,cleanseAllTypes:true})},
- {id:'carlia-concerto',name:'Đại Hòa Tấu Mộng Mơ',level:20,get:r=>({kind:'area',range:4,radius:2,cost:41,cd:6,damageType:'magic',magic:{min:{base:8+2*(r-1),innerPower:1},max:{base:12+2*(r-1),innerPower:1}},areaHealing:{healing:{min:{base:6+2*(r-1),innerPower:.3+.025*(r-1)},max:{base:10+2*(r-1),innerPower:.3+.025*(r-1)}}}})},
+ {id:'carlia-concerto',name:'Đại Hòa Tấu Mộng Mơ',level:20,get:r=>({kind:'area',range:4,radius:2,cost:41,cd:6,damageType:'magic',magic:{min:{base:14+2*(r-1),innerPower:1},max:{base:18+2*(r-1),innerPower:1}},areaHealing:{healing:{min:{base:6+2*(r-1),innerPower:.3+.025*(r-1)},max:{base:10+2*(r-1),innerPower:.3+.025*(r-1)}}}})},
  {id:'carlia-echo',name:'Dư Âm Dịu Dàng',level:25,activation:'passive',get:r=>({passive:{supportOutput:.03*r}})}
 ].map((n,i)=>({...n,ownerId:'carlia',icon:'♫',activation:n.activation||'active',art:{atlas:'carlia',index:i+1,rows:2},prereqs:[]}));
 const BRUNO_NODES=[
- {id:'bruno-flank',name:'Chém Xuyên Sườn',level:1,get:r=>({kind:'enemy',range:1.5,cost:10,cd:2,...physical(4+3*(r-1),8+3*(r-1)),flank:2.5})},
+ {id:'bruno-flank',name:'Chém Xuyên Sườn',level:1,get:r=>({kind:'enemy',range:1.5,cost:10,cd:2,...physical(4+3*(r-1),8+3*(r-1),1.05),flank:2.5})},
  {id:'bruno-challenge',name:'Canh Bạc Kiêu Ngạo',level:5,get:r=>({kind:'enemy',range:2.5,type:'bonus',cost:15,cd:4,challenge:{turns:2,evasion:4+2*(r-1),critBonus:10+5*(r-1)}})},
- {id:'bruno-disarm',name:'Cướp Nhịp',level:10,get:r=>({kind:'enemy',range:1.5,cost:25,cd:2,...physical(7+3*(r-1),11+3*(r-1)),status:{type:'disarm',turns:1,chance:30+2.5*(r-1),requiresHit:true}})},
- {id:'bruno-hook',name:'Dây Móc Đạo Chích',level:15,get:r=>({kind:'area',range:2.5,type:'bonus',cost:32,cd:4,...physical(3+2*(r-1),6+2*(r-1)),grapple:true})},
- {id:'bruno-heist',name:'Cú Cướp Ngoạn Mục',level:20,get:r=>({kind:'enemy',range:1.5,cost:38,cd:4,...physical(16+4*(r-1),22+4*(r-1)),hookCombo:{damage:6+3*(r-1),restoreMove:1}})},
+ {id:'bruno-disarm',name:'Cướp Nhịp',level:10,get:r=>({kind:'enemy',range:1.5,cost:25,cd:2,...physical(7+3*(r-1),11+3*(r-1),1.075),status:{type:'disarm',turns:1,chance:30+2.5*(r-1),requiresHit:true}})},
+ {id:'bruno-hook',name:'Dây Móc Đạo Chích',level:15,get:r=>({kind:'area',range:2.5,type:'bonus',cost:32,cd:4,...physical(3+2*(r-1),6+2*(r-1),1.075),grapple:true})},
+ {id:'bruno-heist',name:'Cú Cướp Ngoạn Mục',level:20,get:r=>({kind:'enemy',range:1.5,cost:38,cd:4,...physical(16+4*(r-1),22+4*(r-1),1.075),hookCombo:{damage:6+3*(r-1),restoreMove:1}})},
  {id:'bruno-opportunity',name:'Kẻ Cắp Cơ Hội',level:25,activation:'passive',get:r=>({bonus:{evasion:2*r},passive:{hookOpportunity:true}})}
 ].map((n,i)=>({...n,ownerId:'bruno',icon:'⚔',activation:n.activation||'active',art:{atlas:'bruno',index:i+1,rows:2},prereqs:[]}));
-const fleurStrike=(min,max,r)=>({damageType:'magic',magic:{min:{base:min,innerPower:1},max:{base:max,innerPower:1}},secondary:{type:'physical',min:{strength:.65+.025*(r-1)},max:{strength:.65+.025*(r-1)}}});
+const fleurStrike=(min,max,r,innerPower=1,strength=.65)=>({...mindStrike(min,max,innerPower),secondary:{type:'physical',min:{strength:strength+.025*(r-1)},max:{strength:strength+.025*(r-1)}}});
+const markRange=(min,max,innerPower)=>({min:{base:min,innerPower},max:{base:max,innerPower}});
 const FLEURDELYS_NODES=[
- {id:'fleurdelys-tide',name:'Triều Kiếm',level:1,get:r=>({kind:'enemy',range:1.5,cost:12,cd:2,element:'water',...fleurStrike(4+2*(r-1),8+2*(r-1),r),waterMarkBonus:{base:4+3*(r-1),innerPower:.4+.025*(r-1)}})},
+ {id:'fleurdelys-tide',name:'Triều Kiếm',level:1,get:r=>({kind:'enemy',range:1.5,cost:12,cd:2,element:'water',...fleurStrike(4+2*(r-1),8+2*(r-1),r),waterMarkBonus:markRange(2+(r-1),4+(r-1),.35+.025*(r-1))})},
  {id:'fleurdelys-step',name:'Vũ Phong Hồi Bộ',level:5,get:r=>({kind:'dash',dash:true,range:2.5,type:'bonus',cost:15,cd:6,tidalStep:{amount:3*r,critBonus:3*r}})},
- {id:'fleurdelys-wind',name:'Phong Liêm Trảm',level:10,get:r=>({kind:'enemy',range:1.5,cost:24,cd:2,element:'wind',...fleurStrike(6+3*(r-1),10+3*(r-1),r),waterMarkBonus:{base:6+4*(r-1),innerPower:.45+.025*(r-1)},waterMarkStun:30+2.5*(r-1)})},
- {id:'fleurdelys-reflux',name:'Lưỡi Kiếm Hồi Lưu',level:15,get:r=>({kind:'area',range:2.5,shape:'line',width:.9,cost:30,cd:4,...fleurStrike(12+4*(r-1),18+4*(r-1),r),returningBlade:true,waterMarkHits:true,waterMarkBonus:{base:6+4*(r-1),innerPower:.45+.025*(r-1)}})},
- {id:'fleurdelys-rebirth',name:'Thủy Phong Tái Sinh',level:20,get:r=>({kind:'buff',canSelf:true,range:4,cost:40,cd:8,revive:.2+.025*(r-1),lifeFlow:4+(r-1),buffTurns:3})},
+ {id:'fleurdelys-wind',name:'Phong Liêm Trảm',level:10,get:r=>({kind:'enemy',range:1.5,cost:24,cd:2,element:'wind',...fleurStrike(12+3*(r-1),16+3*(r-1),r),waterMarkBonus:markRange(3+2*(r-1),6+2*(r-1),.35+.025*(r-1)),waterMarkStun:30+2.5*(r-1)})},
+ {id:'fleurdelys-reflux',name:'Lưỡi Kiếm Hồi Lưu',level:15,get:r=>({kind:'area',range:2.5,shape:'line',width:.9,cost:30,cd:4,...fleurStrike(12+4*(r-1),18+4*(r-1),r,.6,.4),returningBlade:true,waterMarkHits:true,waterMarkBonus:markRange(6+3*(r-1),10+3*(r-1),.4+.025*(r-1))})},
+ {id:'fleurdelys-rebirth',name:'Thủy Phong Tái Sinh',level:20,get:r=>({kind:'buff',canSelf:true,range:4,cost:50,cd:6,revive:.2+.025*(r-1),lifeFlow:4+(r-1),buffTurns:2})},
  {id:'fleurdelys-harmony',name:'Thủy Phong Giao Hòa',level:25,activation:'passive',get:r=>({passive:{waterHarmony:{evasion:r,magicResist:r+1}}})}
 ].map((n,i)=>({...n,ownerId:'fleurdelys',icon:'≈',activation:n.activation||'active',art:{atlas:'fleurdelys',index:i+1,rows:2},prereqs:[]}));
-const cynthiaStrike=(min,max,r,strength=1)=>({...physical(min,max,strength),secondary:{type:'magic',min:{innerPower:.65+.025*(r-1)},max:{innerPower:.65+.025*(r-1)}}});
+const cynthiaStrike=(min,max,r,strength=1,innerPower=.65)=>({...physical(min,max,strength),secondary:{type:'magic',min:{innerPower:innerPower+.025*(r-1)},max:{innerPower:innerPower+.025*(r-1)}}});
 const CYNTHIA_NODES=[
  {id:'cynthia-echo',name:'Lưu Ảnh Trảm',level:1,get:r=>({kind:'enemy',range:1.5,cost:11,cd:2,...cynthiaStrike(4+3*(r-1),8+3*(r-1),r),psychicCreate:true,psychicOrigin:true})},
  {id:'cynthia-force',name:'Tâm Lực Đảo Chiều',level:5,get:r=>({kind:'enemy',range:3,type:'bonus',cost:15,cd:2,damageType:'magic',magic:{min:{base:4+2*(r-1),innerPower:.65+.025*(r-1)},max:{base:7+2*(r-1),innerPower:.65+.025*(r-1)}},psychicOrigin:true,psychicForce:true})},
- {id:'cynthia-wire',name:'Tơ Săn Tâm Linh',level:10,get:r=>({kind:'self',range:3,type:'bonus',cost:21,cd:2,...cynthiaStrike(6+3*(r-1),10+3*(r-1),r,.5),psychicWire:true,wireTurns:3,trapStatus:{type:'root',turns:1,chance:30+2.5*(r-1),requiresHit:true}})},
+ {id:'cynthia-wire',name:'Tơ Săn Tâm Linh',level:10,get:r=>({kind:'self',range:3,type:'bonus',cost:21,cd:2,...cynthiaStrike(6+3*(r-1),10+3*(r-1),r,.65),psychicWire:true,wireTurns:3,trapStatus:{type:'root',turns:1,chance:30+2.5*(r-1),requiresHit:true}})},
  {id:'cynthia-swap',name:'Hoán Vị Tâm Kiếm',level:15,get:r=>({kind:'self',range:2.5,type:'bonus',cost:29,cd:4,psychicSwap:true,shieldFlat:4*r,shieldTurns:1})},
  {id:'cynthia-guard',name:'Linh Kiếm Hộ Chủ',level:20,activation:'passive',get:r=>({passive:{psychicGuard:.2+.05*(r-1)}})},
- {id:'cynthia-pincer',name:'Song Kiếm Khóa Mệnh',level:25,get:r=>({kind:'enemy',range:1.5,cost:39,cd:4,...cynthiaStrike(14+4*(r-1),20+4*(r-1),r),psychicPincer:true})}
+ {id:'cynthia-pincer',name:'Song Kiếm Khóa Mệnh',level:25,get:r=>({kind:'enemy',range:1.5,cost:39,cd:4,...cynthiaStrike(14+4*(r-1),20+4*(r-1),r,1.025,.7),psychicPincer:true})}
 ].map((n,i)=>({...n,ownerId:'cynthia',icon:'♧',activation:n.activation||'active',art:{atlas:'cynthia',index:i+1,rows:2},prereqs:[]}));
-const mindStrike=(min,max)=>({damageType:'magic',magic:{min:{base:min,innerPower:1},max:{base:max,innerPower:1}}});
+const mindStrike=(min,max,innerPower=1)=>({damageType:'magic',magic:{min:{base:min,innerPower},max:{base:max,innerPower}}});
 const ANASTASIA_NODES=[
- {id:'anastasia-lock',name:'Khoá Tâm Trí',level:1,get:r=>({kind:'enemy',range:4.5,cost:12,cd:2,...mindStrike(4+2*(r-1),7+2*(r-1)),status:{type:'mindLock',turns:1,chance:35+2.5*(r-1),requiresHit:true,power:.15}})},
- {id:'anastasia-charm',name:'Quyến Rũ',level:5,get:r=>({kind:'enemy',range:4,cost:20,cd:2,...mindStrike(6+2*(r-1),10+2*(r-1)),mindCharm:{chance:30+2.5*(r-1),perThreat:10,madnessBonus:.1+.025*(r-1)}})},
- {id:'anastasia-veil',name:'Màn Che Tiềm Thức',level:10,get:r=>({kind:'self',range:0,type:'bonus',cost:22,cd:4,buffs:[{type:'mindVeil',turns:2,amount:3+r,refund:.4+.1*r,refundAvailable:true}]})},
+ {id:'anastasia-lock',name:'Khoá Tâm Trí',level:1,get:r=>({kind:'enemy',range:4.5,cost:12,cd:2,...mindStrike(4+2*(r-1),7+2*(r-1),1+.025*Math.floor((r-1)/2)),status:{type:'mindLock',turns:1,chance:35+2.5*(r-1),requiresHit:true,power:.15}})},
+ {id:'anastasia-charm',name:'Quyến Rũ',level:5,get:r=>({kind:'enemy',range:4,cost:20,cd:2,...mindStrike(6+2*(r-1),10+2*(r-1),1+.025*Math.floor((r-1)/2)),mindCharm:{chance:30+2.5*(r-1),perThreat:10,madnessBonus:.1+.025*(r-1)}})},
+ {id:'anastasia-veil',name:'Màn Che Tiềm Thức',level:10,get:r=>({kind:'self',range:0,type:'bonus',cost:22,cd:4,buffs:[{type:'mindVeil',turns:2,amount:4+3*(r-1),refundRatio:.02+.005*(r-1),refundAvailable:true}]})},
  {id:'anastasia-prison',name:'Giới Hạn Tâm Linh',level:15,get:r=>({kind:'area',range:6,radius:5,cost:35,cd:6,mindField:{turns:2,radius:5,shieldFlat:4+4*r,shieldInner:.4,shieldTurns:2}})},
- {id:'anastasia-push',name:'Lực Đẩy Ma Quái',level:20,get:r=>({kind:'area',shape:'cone',range:2.7,length:2.7,angle:Math.PI/3,cost:40,cd:4,...mindStrike(10+3*(r-1),15+3*(r-1)),status:{type:'knockback',turns:1,distance:1,chance:35+2.5*(r-1),requiresHit:true}})},
+ {id:'anastasia-push',name:'Lực Đẩy Ma Quái',level:20,get:r=>({kind:'area',shape:'cone',range:2.7,length:2.7,angle:Math.PI/3,cost:40,cd:4,...mindStrike(16+3*(r-1),21+3*(r-1),1.05+.025*Math.floor((r-1)/2)),status:{type:'knockback',turns:1,distance:1,chance:35+2.5*(r-1),requiresHit:true}})},
  {id:'anastasia-echo',name:'Dư Âm Cuồng Loạn',level:25,activation:'passive',get:r=>({bonus:{internalEnergy:.25+.25*r},passive:{madnessEcho:{ratio:.055+.005*r,minimum:2*r}}})}
 ].map((n,i)=>({...n,ownerId:'anastasia',icon:'◈',activation:n.activation||'active',art:{atlas:'anastasia',index:i+1,rows:2},prereqs:[]}));
 // v0.39 core budgets use complete Common equipment as the same-level reference.
 for(const n of NODES)n.ownerId='samaira';
 const baseNodesFor=id=>id==='anastasia'?ANASTASIA_NODES:id==='cynthia'?CYNTHIA_NODES:id==='fleurdelys'?FLEURDELYS_NODES:id==='bruno'?BRUNO_NODES:id==='carlia'?CARLIA_NODES:id==='wrathnar'?WRATHNAR_NODES:id==='sativa'?SATIVA_NODES:id==='zagreus'?ZAGREUS_NODES:id==='robin'?ROBIN_NODES:id==='samaira'?NODES:[];
 const LV30_SKILLS=[
- ['anastasia','nightmare','Phản Chiếu Ác Mộng',r=>({kind:'enemy',range:4.5,cost:49,cd:6,...mindStrike(14+3*r,18+3*r),nightmareEcho:{radius:1.8,targets:2}})],
- ['bruno','escape','Đường Lui Của Đạo Chích',r=>({kind:'enemy',range:1.5,cost:52,cd:4,...physical(12+3*r,16+3*r),grappleReturn:2.5})],
+ ['anastasia','nightmare','Phản Chiếu Ác Mộng',r=>({kind:'enemy',range:4.5,cost:49,cd:6,...mindStrike(23+3*r,27+3*r,1.05+.025*Math.floor(r/2)),nightmareEcho:{radius:1.8,targets:2}})],
+ ['bruno','escape','Đường Lui Của Đạo Chích',r=>({kind:'enemy',range:1.5,cost:52,cd:4,...physical(12+3*r,16+3*r,1.1),grappleReturn:2.5})],
  ['carlia','lifeline','Hòa Tấu Hộ Mệnh',r=>({kind:'buff',range:4,type:'bonus',cost:55,cd:6,buffs:[{type:'lifelineSong',turns:2,flat:8+2*r,ratio:.04}]})],
- ['cynthia','sever','Tâm Kiếm Khóa Lối',r=>({kind:'self',range:4,shape:'line',width:1,cost:48,cd:4,...cynthiaStrike(8+2*r,12+2*r,r+1),psychicSever:true,status:{type:'armorBreak',turns:1,power:.15,chance:100,requiresHit:true}})],
- ['fleurdelys','tidewind','Phong Triều Luân Chuyển',r=>({kind:'area',range:2.8,shape:'cone',length:2.8,angle:65*Math.PI/180,cost:49,cd:4,element:'wind',...fleurStrike(8+2*r,12+2*r,r+1),waterMarkBonus:{base:6+4*r,innerPower:.45+.025*r},waterMarkCap:2,markShield:6+2*r})],
- ['robin','bloodseal','Kết Ấn Huyết Ảnh',r=>({kind:'enemy',range:1.5,cost:46,cd:4,...physical(7+r,7+r,.45),strikes:2,bloodSeal:{threshold:.35,bonus:.15+.025*r}})],
- ['samaira','hunt-order','Lệnh Săn Hồn',r=>({kind:'enemy',range:4.5,cost:52,cd:4,...physical(10+3*r,15+3*r),houndOrder:{range:1.5,scale:.45+.025*r}})],
- ['sativa','spore-transfer','Vân Nấm Chuyển Độc',r=>({kind:'enemy',range:4.5,cost:52,cd:4,...mindStrike(10+2*r,14+2*r),sporeTransfer:{radius:1.8,targets:2,chance:50+5*r}})],
+ ['cynthia','sever','Tâm Kiếm Khóa Lối',r=>({kind:'self',range:4,shape:'line',width:1,cost:48,cd:4,...cynthiaStrike(8+2*r,12+2*r,r+1,1.025),psychicSever:true,status:{type:'armorBreak',turns:1,power:.15,chance:100,requiresHit:true}})],
+ ['fleurdelys','tidewind','Phong Triều Luân Chuyển',r=>({kind:'area',range:2.8,shape:'cone',length:2.8,angle:65*Math.PI/180,cost:52,cd:4,element:'wind',...fleurStrike(18+2*r,22+2*r,r+1,1.025+.025*Math.floor(r/3),.7),waterMarkBonus:markRange(6+3*r,10+3*r,.4+.025*r),waterMarkCap:2,markShield:6+4*r,markShieldHealth:.05,markShieldTurns:2})],
+ ['robin','bloodseal','Kết Ấn Huyết Ảnh',r=>({kind:'enemy',range:1.5,cost:46,cd:4,...physical(7+r,11+r,.45+.025*r),strikes:2,bloodSeal:{threshold:.25,bonus:.15+.025*r}})],
+ ['samaira','hunt-order','Lệnh Săn Hồn',r=>({kind:'enemy',range:4.5,cost:52,cd:4,...physical(10+3*r,15+3*r,1.05),houndOrder:{range:1.5,scale:.45+.025*r}})],
+ ['sativa','spore-transfer','Vân Nấm Chuyển Độc',r=>({kind:'enemy',range:4.5,cost:52,cd:4,...mindStrike(10+2*r,14+2*r,1.05),sporeTransfer:{radius:1.8,targets:2,chance:50+5*r}})],
  ['wrathnar','vanguard','Thệ Ước Tiên Phong',r=>({kind:'buff',range:3,type:'bonus',cost:46,cd:4,buffs:[{type:'vanguardOath',turns:2,range:3,ratio:.20+.025*r,shield:10+3*r,shieldRatio:.05}]})],
  ['zagreus','storm-ring','Lôi Đài Dẫn Phong',r=>({kind:'area',range:3.5,radius:1.8,cost:45,cd:4,stormRing:{turns:2,base:10+3*r,scale:.75,slow:.25}})]
 ];
@@ -162,14 +163,41 @@ function normalize(p){
 function unspentPoints(p){return Object.values(normalize(p).roster).reduce((sum,s)=>sum+(s.unlocked?points(s):0),0);}
 function state(p,id='samaira'){return normalize(p).roster[id];}
 function stats(p,id='samaira'){const s=state(p,id),d=CATALOG[id],out={};for(const [key,value]of Object.entries(d.base))out[key]=R.round2(value+(d.growth[key]||0)*(s.level-1));out.health=Math.floor(out.health);out.energy=Math.floor(out.energy);for(const n of nodesFor(id))if(s.ranks[n.id])for(const [key,value]of Object.entries(n.get(s.ranks[n.id]).bonus||{}))out[key]=(out[key]||0)+value;out.passiveFlags={};for(const n of nodesFor(id))if(s.ranks[n.id])Object.assign(out.passiveFlags,n.get(s.ranks[n.id]).passive||{});if(id==='fleurdelys')out.passiveFlags.waterImprint=true;if(id==='cynthia')out.passiveFlags.psychicSword=true;if(id==='anastasia')out.passiveFlags.mindThreat=true;G.applyStats(out,id,s.gearRanks);out.health=Math.floor(out.health);out.level=s.level;return out;}
-function basicDefinition(id){if(id==='anastasia')return {id:'attack',ownerId:'anastasia',name:'Tâm Chú',activation:'active',type:'action',kind:'enemy',range:4.5,cost:0,cd:0,mindBasic:true,art:{atlas:'anastasia',index:0,rows:2},damageType:'magic',magic:{min:{innerPower:.85},max:{innerPower:1}}};if(id==='cynthia')return {id:'attack',ownerId:'cynthia',name:'Kiếm Thuật Hạt Sư',activation:'active',type:'action',kind:'enemy',range:1.5,cost:0,cd:0,psychicBasic:true,psychicCreate:true,art:{atlas:'cynthia',index:0,rows:2},...cynthiaStrike(0,0,1),physical:{min:{strength:.8},max:{strength:1}}};if(id==='fleurdelys')return {id:'attack',ownerId:'fleurdelys',name:'Thủy Ma Kiếm',activation:'active',type:'action',kind:'enemy',range:1.5,cost:0,cd:0,element:'water',waterMarkBonus:{innerPower:.35},waterImprint:true,art:{atlas:'fleurdelys',index:0,rows:2},damageType:'magic',magic:{min:{innerPower:.75},max:{innerPower:.9}},secondary:{type:'physical',min:{strength:.65},max:{strength:.65}}};if(id==='bruno')return {id:'attack',ownerId:'bruno',name:'Vung Scimitar',activation:'active',type:'action',kind:'enemy',range:1.5,cost:0,cd:0,art:{atlas:'bruno',index:0,rows:2},...physical(0,0),physical:{min:{strength:.85},max:{strength:1.1}}};if(id==='carlia')return {id:'attack',ownerId:'carlia',name:'Âm Ba',icon:'♫',activation:'active',type:'action',kind:'enemy',range:4.5,cost:0,cd:0,art:{atlas:'carlia',index:0,rows:2},damageType:'magic',magic:{min:{innerPower:.8},max:{innerPower:1}}};if(id==='wrathnar')return {id:'attack',ownerId:'wrathnar',name:'Đại Phủ Trảm',icon:'⚒',activation:'active',type:'action',kind:'enemy',range:1.5,cost:0,cd:0,art:{atlas:'wrathnar',index:0},damageType:'physical',physical:{min:{strength:.8},max:{strength:1}}};if(id==='robin')return {id:'attack',ownerId:'robin',name:'Song Kiếm Tâm Linh',icon:'◈',activation:'active',type:'action',kind:'enemy',range:1.5,strikes:2,fullHitEnergy:.05,cost:0,cd:0,art:{atlas:'robin',index:0},damageType:'physical',physical:{min:{strength:.45},max:{strength:.55}}};if(id==='zagreus')return {id:'attack',ownerId:'zagreus',name:'Vung Đao',icon:'ϟ',activation:'active',type:'action',kind:'enemy',range:1.5,cost:0,cd:0,art:{atlas:'zagreus',index:0},damageType:'physical',physical:{min:{strength:.7},max:{strength:1}},secondary:{type:'magic',min:{innerPower:.65},max:{innerPower:.65}}};if(id==='sativa')return {id:'attack',ownerId:'sativa',icon:'✧',name:'Ma Pháp Kỳ Bí',activation:'active',type:'action',kind:'enemy',range:4.5,cost:0,cd:0,art:{atlas:'sativa',index:0},damageType:'magic',magic:{min:{innerPower:.8},max:{innerPower:1.05}}};return {id:'attack',name:'Vũ Khí Linh Hồn',activation:'active',type:'action',kind:'enemy',range:4.5,cost:0,cd:0,icon:'⚔',art:art(0),dualAttack:true,meleeRange:1.5,damageType:'physical',physical:{min:{strength:.85},max:{strength:1.05}},rangedPhysical:{min:{strength:.75},max:{strength:1}}};}
+const BASIC_ATTACKS={
+ anastasia:{name:'Tâm Chú',range:4.5,rows:2,mindBasic:true,damageType:'magic',scaling:[.85,1,.025,[0,2,4,7,10]]},
+ bruno:{name:'Vung Scimitar',rows:2,scaling:[.95,1,.025,3]},
+ carlia:{name:'Âm Ba',icon:'♫',range:4.5,rows:2,damageType:'magic',scaling:[.8,.95,.025,2]},
+ cynthia:{name:'Kiếm Thuật Hạt Sư',rows:2,psychicBasic:true,psychicCreate:true,scaling:[.825,.975,.025,2],secondary:['magic',.65,0,1,1]},
+ fleurdelys:{name:'Thủy Ma Kiếm',rows:2,element:'water',waterImprint:true,damageType:'magic',scaling:[.75,.95,.025,2],secondary:['physical',.5,.025,1]},
+ robin:{name:'Song Kiếm Tâm Linh',icon:'◈',strikes:2,fullHitEnergy:.05,scaling:[.4,.5,.02,2]},
+ samaira:{name:'Vũ Khí Linh Hồn',icon:'⚔',range:4.5,dualAttack:true,meleeRange:1.5,scaling:[.8,1,.025,[0,2,4,7,10]],rangedScaling:[.72,.92,.02,2]},
+ sativa:{name:'Ma Pháp Kỳ Bí',icon:'✧',range:4.5,damageType:'magic',scaling:[.75,1.025,.025,2]},
+ wrathnar:{name:'Đại Phủ Trảm',icon:'⚒',scaling:[.8,.95,.025,2]},
+ zagreus:{name:'Vung Đao',icon:'ϟ',scaling:[.825,.975,.025,2],secondary:['magic',.65,0,1,1]},
+};
+const CARLIA_ENERGY_RESTORE={chance:7.5,perRank:2.5,missingRatio:.1};
+const MUTANT_POISON={chance:15,turns:2,maxStacks:4,healthRatio:.02,resistLoss:.025};
+const ELECTRIC_CHARGE={turns:2,maxStacks:3,healthRatio:.02};
 function basic(id='samaira',rank=1){
- const skill=basicDefinition(id),r=Math.max(1,integer(rank,MAX_BASIC_RANK));
- // Split the flat increase across Robin's two hits so a full basic cast gains the same amount.
- const bonus=(r-1)*(skill.strikes===2?1:2);
- const addDamage=part=>Object.fromEntries(['min','max'].map(edge=>[edge,{...part[edge],base:(part[edge].base||0)+bonus}]));
- const type=skill.damageType;
- return {...skill,ownerId:id,rank:r,...(bonus?{[type]:addDamage(skill[type]),...(skill.dualAttack?{rangedPhysical:addDamage(skill.rangedPhysical)}:{})}:{})};
+ const r=Math.max(1,integer(rank,MAX_BASIC_RANK)),step=r-1;
+ const {scaling,rangedScaling,secondary,rows,damageType='physical',...meta}=BASIC_ATTACKS[id]||BASIC_ATTACKS.samaira;
+ const range=(type,lo,hi,increase,base)=>{
+  const stat=type==='physical'?'strength':'innerPower';
+  const part=scale=>({base,[stat]:Math.round((scale+increase*step)*1000)/1000});
+  return {min:part(lo),max:part(hi)};
+ };
+ const [lo,hi,increase,base]=scaling;
+ const skill={id:'attack',ownerId:id,rank:r,activation:'active',type:'action',kind:'enemy',range:1.5,cost:0,cd:0,art:{atlas:id,index:0,...(rows?{rows}:{})},...meta,damageType,[damageType]:range(damageType,lo,hi,increase,Array.isArray(base)?base[step]:base*step)};
+ if(rangedScaling)skill.rangedPhysical=range('physical',...rangedScaling.slice(0,3),rangedScaling[3]*step);
+ if(secondary){
+  const [type,scale,growth,flat,startingFlat=0]=secondary;
+  skill.secondary={type,...range(type,scale,scale,growth,startingFlat+flat*step)};
+ }
+ if(id==='fleurdelys')skill.waterMarkBonus={innerPower:.35+.025*step};
+ if(id==='carlia')skill.energyRefrain={chance:CARLIA_ENERGY_RESTORE.chance+CARLIA_ENERGY_RESTORE.perRank*step,missingRatio:CARLIA_ENERGY_RESTORE.missingRatio};
+ if(id==='sativa')skill.mutantPoison=MUTANT_POISON;
+ if(id==='zagreus')skill.electricCharge=ELECTRIC_CHARGE;
+ return skill;
 }
 function ability(p,id,rank=null){
  const n=nodeById(id);
@@ -282,8 +310,33 @@ function markShield(source,skill,ctx){
  if(!skill.markShield)return;
  const [ally]=neighbors(source,Infinity,ctx,u=>u.team===source.team,1);
  if(ally){
-  C.shield(source,ally,skill.markShield,1,ctx,{separate:true});
+  C.shield(source,ally,markShieldAmount(source,skill),skill.markShieldTurns,ctx,{separate:true});
   showSkillEffect(ctx,{id:'fleurdelys-mark-shield'},source,ally,'travel');
+ }
+}
+function markShieldAmount(source,skill){
+ return skill.markShield+(source.maxhp??R.effectiveStat(source,'health'))*skill.markShieldHealth;
+}
+function electricChargeDamage(source,target){
+ const charge=source.buffs?.electricCharge;
+ return charge&&source.team!==target.team?(target.maxhp??target.health??0)*charge.healthRatio*charge.stacks:0;
+}
+function basicPassiveHit(source,target,ctx,castState,random){
+ if(source.hp<=0||source.team===target.team)return;
+ const {energyRefrain,mutantPoison,electricCharge}=source.basic||{};
+ if(energyRefrain&&!castState.energyRefrainRolled){
+  castState.energyRefrainRolled=true;
+  const missing=Math.max(0,source.maxMana-source.mana);
+  if(missing>0&&R.statusSucceeds(energyRefrain,random))C.restoreEnergy(source,missing*energyRefrain.missingRatio,ctx);
+ }
+ if(mutantPoison&&target.hp>0){
+  const old=target.statuses.mutantPoison;
+  const stacks=Math.min(mutantPoison.maxStacks,(old?.sourceId===source.id?old.stacks:0)+1);
+  C.applyEffect(source,target,{type:'mutantPoison',...mutantPoison,stacks},ctx);
+ }
+ if(electricCharge){
+  const stacks=Math.min(electricCharge.maxStacks,(source.buffs.electricCharge?.stacks||0)+1);
+  C.applyEffect(source,source,{type:'electricCharge',...electricCharge,stacks},ctx);
  }
 }
 function houndFollowUp(source,skill,target,ctx){
@@ -361,11 +414,21 @@ function skillBody(skill,stats){
  const ref=type=>R.effectNameHTML({type},stats),pct=n=>R.round2(n*100);
  const link=skill.buffs?.find(e=>e.type==='lifelineSong'),oath=skill.buffs?.find(e=>e.type==='vanguardOath');
  const clauses=[];
+ if(skill.energyRefrain)clauses.push(`Nội tại: mỗi lần đánh thường hoặc dùng kỹ năng gây sát thương trúng ít nhất một địch, có ${skill.energyRefrain.chance}% xác suất hồi ${pct(skill.energyRefrain.missingRatio)}% Năng lượng đã mất.`);
+ if(skill.mutantPoison){
+  const p=skill.mutantPoison;
+  clauses.push(`Nội tại: mỗi đòn đánh thường hoặc kỹ năng gây sát thương trúng địch có ${p.chance}% xác suất đặt 1 lớp ${ref('mutantPoison')} trong ${p.turns} lượt. Mỗi lớp gây sát thương Phép bằng ${pct(p.healthRatio)}% Máu tối đa địch ở đầu lượt và giảm ${pct(p.resistLoss)}% Kháng phép. Tối đa ${p.maxStacks} lớp, thêm lớp làm mới thời lượng.`);
+ }
+ if(skill.mutantPoisonBonus)clauses.push(`Tăng ${pct(skill.mutantPoisonBonus)}% sát thương lên mục tiêu đã có ${ref('mutantPoison')} trước đòn đánh.`);
+ if(skill.electricCharge){
+  const e=skill.electricCharge;
+  clauses.push(`Nội tại: mỗi đòn đánh thường hoặc kỹ năng gây sát thương trúng địch thêm 1 lớp ${ref('electricCharge')} trong ${e.turns} lượt, tối đa ${e.maxStacks} lớp. Mỗi lớp có sẵn gây thêm sát thương Phép bằng ${pct(e.healthRatio)}% Máu tối đa của địch trúng đòn. Đánh trúng giữ các lớp và làm mới thời lượng.`);
+ }
  if(skill.nightmareEcho)clauses.push(`Đánh trúng mục tiêu đã có ${ref('threat')}: thêm 1 lớp lên tối đa 2 kẻ địch khác đã mang dấu của Anastasia trong 1.8 m. Đủ 3 lớp sẽ gây ${ref('madness')} trong 1 lượt.`);
  if(skill.grappleReturn)clauses.push('Nếu đã dùng Dây Móc trong lượt này và chém trúng, có thể giật dây về vị trí bắn ban đầu trong 2.5 m nếu đường đi và điểm đáp còn trống.');
  if(link)clauses.push(`Liên kết với đồng đội qua ${ref('lifelineSong')} trong 2 lượt. Mỗi chu kỳ lượt của đồng đội, lần đầu bị đánh trúng và còn sống sẽ hồi ${link.flat} + ${pct(link.ratio)}% Máu đã mất.`);
  if(skill.psychicSever)clauses.push(`Tiêu hao ${ref('psychicSword')} để quét từ Cynthia tới kiếm. Chỉ các kẻ địch nằm dọc đoạn nối chịu đòn.`);
- if(skill.markShield)clauses.push(`Kích hoạt tối đa ${skill.waterMarkCap} ${ref('waterMark')}. Mỗi lần kích hoạt tạo ${skill.markShield} ${ref('shield')} trong 1 lượt cho đồng đội gần Fleurdelys nhất.`);
+ if(skill.markShield)clauses.push(`Kích hoạt tối đa ${skill.waterMarkCap} ${ref('waterMark')}. Mỗi lần kích hoạt tạo ${Math.floor(markShieldAmount(stats,skill)+1e-9)} ${ref('shield')} trong ${skill.markShieldTurns} lượt cho đồng đội gần Fleurdelys nhất.`);
  if(skill.bloodSeal)clauses.push(`Kiểm tra trúng riêng cho hai nhát. Nếu nhát đầu trúng và mục tiêu còn dưới ${pct(skill.bloodSeal.threshold)}% Máu trước nhát thứ hai, nhát đó gây thêm ${pct(skill.bloodSeal.bonus)}% sát thương.`);
  if(skill.houndOrder)clauses.push(`Khi bắn trúng và Quỷ Cẩu cách mục tiêu tối đa 1.5 m, nó vồ thêm một nhát có kiểm tra trúng riêng, gây ${Math.floor(R.effectiveStat(stats,'strength')*skill.houndOrder.scale)} sát thương Vật lý trước giảm trừ.`);
  if(skill.sporeTransfer)clauses.push(`Đánh trúng địch đang chịu ${ref('sativaCurse')} hoặc ${ref('parasite')} của Sativa: ${skill.sporeTransfer.chance}% xác suất gây ${ref('poison')} trong 1 lượt cho từng mục tiêu trong tối đa 2 kẻ địch gần nhất trong 1.8 m.`);
@@ -535,5 +598,5 @@ function createUI(bridge){
  $('#companion-content').addEventListener('keydown',event=>{const tab=event.target.closest('[data-companion-tab]');if(tab&&['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();pane=event.key==='Home'?'profile':event.key==='End'?'skills':pane==='profile'?'skills':'profile';render();focus(`[data-companion-tab="${pane}"]`);}});
  return {render,training,reset(){detail=null;chosen=null;pane='profile';scrollNotice='';}};
 }
-root.RemnantCompanions={MAX_SKILL_RANK,MAX_BASIC_RANK,CATALOG,NODES,SATIVA_NODES,ZAGREUS_NODES,ROBIN_NODES,WRATHNAR_NODES,CARLIA_NODES,BRUNO_NODES,FLEURDELYS_NODES,CYNTHIA_NODES,ANASTASIA_NODES,nodesFor,statSchema,normalize,state,points,unspentPoints,stats,basic,ability,learnReason,learn,assign,setParty,unlock,gainXP,grantXP,TRAINING_MIN_LEVEL,trainingOffer,train,scrollUseReason,useScroll,makeActor,summon,portrait,createUI,hitState,onHit,markShield,houndFollowUp,lifelineAfterHit,redirectDamage,utility,forcedStep,skillBody};
+root.RemnantCompanions={MAX_SKILL_RANK,MAX_BASIC_RANK,CATALOG,NODES,SATIVA_NODES,ZAGREUS_NODES,ROBIN_NODES,WRATHNAR_NODES,CARLIA_NODES,BRUNO_NODES,FLEURDELYS_NODES,CYNTHIA_NODES,ANASTASIA_NODES,nodesFor,statSchema,normalize,state,points,unspentPoints,stats,basic,ability,learnReason,learn,assign,setParty,unlock,gainXP,grantXP,TRAINING_MIN_LEVEL,trainingOffer,train,scrollUseReason,useScroll,makeActor,summon,portrait,createUI,hitState,onHit,basicPassiveHit,electricChargeDamage,markShield,houndFollowUp,lifelineAfterHit,redirectDamage,utility,forcedStep,skillBody};
 })(globalThis);

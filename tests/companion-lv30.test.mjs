@@ -122,22 +122,25 @@ test('Fleurdelys consumes at most two of her own water marks, shields the neares
  assert.equal(result.hits,3);
  assert.ok(!b.statuses.waterMark&&!d.statuses.waterMark);
  assert.ok(e.statuses.waterMark);
- assert.equal(p.shield,21);
+ const shieldPerMark=Math.floor(6+.05*a.maxhp);
+ assert.equal(p.shield,9+2*shieldPerMark);
  assert.equal(q.shield,0);
  C.damage(p,5,{source:e},ctx);
  C.endTurn(a,ctx);C.startTurn(a,ctx);C.endTurn(a,ctx);
+ assert.equal(p.shield,4+2*shieldPerMark);
+ C.startTurn(a,ctx);C.endTurn(a,ctx);
  assert.equal(p.shield,9);
 });
 test('Robin checks the low-health bonus after the first hit and does not gain it if the first strike misses',()=>{
  const {a,unit,skill,C,ctx}=battle('robin'),b=unit('marked');
- b.hp=355;
+ b.hp=255;
  const normal={...skill,bloodSeal:null};
  const single=C.previewAttack(a,b,normal).min;
  assert.ok(single>5);
  let result=C.resolveCast(a,skill,[b],ctx);
  assert.equal(result.results[0].damage,single);
  assert.ok(result.results[1].damage>single);
- b.hp=300;
+ b.hp=240;
  let first=true;ctx.random=()=>{if(first){first=false;return .999999;}return 0;};
  result=C.resolveCast(a,skill,[b],ctx);
  assert.equal(result.results[0].hit,false);
