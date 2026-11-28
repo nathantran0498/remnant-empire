@@ -1,7 +1,7 @@
 (function(root){
 'use strict';
 const WIDTH=72,HEIGHT=40,STEP=.5;
-const TOMB_ID='lake-tomb',TOMB_BOSS='tattankhamun',TOMB_TOKEN='tomb-token';
+const TOMB_ID='lake-tomb',TOMB_BOSS='tattankhamun',TOMB_TOKEN='tomb-token',TOMB_BASE_LEVEL=30;
 const ISAAC={id:'isaac',name:'Nhà khảo cổ Isaac',x:39.8,y:7.3,icon:'⌖',color:'#e0be84',quote:'Sau lớp đá dưới mặt hồ là một cổ mộ. Những người đi trước đã đánh thức thứ gì đó ở khoang cuối.'};
 // Keep the original seeded layout, then add groups without moving saved entities.
 const BASE_ENCOUNTER_COUNTS={irrowa:9,taxorr:9,bolspock:7,mawles:10};
@@ -73,14 +73,14 @@ function encounter([id,name,x,y,members]){const first=members[0],foe=FOES[first.
 
 function enemyXP(m){const boss=FOES[m.type]?.rank==='miniboss',level=boss?FOES[m.type].bossLevel:root.RemnantRules.clampLevel(m.level);return Math.floor(root.RemnantRules.xpForMonster(level)*(boss?2.25:1));}
 const TOMB_FOES=['tombDigger','tombMage','tombBrawler','tombThief'];
-const tombEnemy=(stats)=>({anchorLevel:30,growth:18,powerGrowth:4.5,armorGrowth:1.8,resistGrowth:1.6,accuracyGrowth:.6,evasionGrowth:.35,
+const tombEnemy=(stats)=>({anchorLevel:TOMB_BASE_LEVEL,growth:18,powerGrowth:4.5,armorGrowth:1.8,resistGrowth:1.6,accuracyGrowth:.6,evasionGrowth:.35,
  range:1.5,move:6,energy:12,energyGrowth:.28,regen:5,regenGrowth:.15,...stats});
 Object.assign(FOES,{
  tombDigger:tombEnemy({name:'Kẻ Đào Mộ',icon:'⚒',role:'Cận chiến · Xẻng',kind:'tombDigger',species:'tombDigger',health:303,strength:95,armor:51,magicResist:39,accuracy:47,evasion:18,agility:19,type:'physical'}),
  tombMage:tombEnemy({name:'Pháp Sư Khảo Cổ',icon:'✧',role:'Tầm xa · Cổ thư',kind:'tombMage',species:'tombMage',health:250,strength:93,armor:34,magicResist:58,accuracy:49,evasion:19,agility:22,range:4.5,move:5.5,type:'magic'}),
  tombBrawler:tombEnemy({name:'Vô Lại',icon:'✦',role:'Cận chiến · Quyền thuật',kind:'tombBrawler',species:'tombBrawler',health:365,strength:86,armor:56,magicResist:47,accuracy:46,evasion:17,agility:20,type:'magic'}),
  tombThief:tombEnemy({name:'Siêu Trộm',icon:'◈',role:'Cận chiến · Nhanh nhẹn',kind:'tombThief',species:'tombThief',health:269,strength:91,armor:38,magicResist:39,accuracy:51,evasion:29,agility:31,move:6.8,type:'physical'}),
- [TOMB_BOSS]:tombEnemy({name:'Xác Ướp Tattankhamun',icon:'♛',role:'Trùm · Cận chiến',kind:TOMB_BOSS,species:TOMB_BOSS,rank:'boss',health:1320,growth:48,strength:111,powerGrowth:5.2,armor:72,magicResist:69,accuracy:55,evasion:23,agility:25,move:5.8,energy:19,regen:8,type:'magic'}),
+ [TOMB_BOSS]:tombEnemy({name:'Xác Ướp Tattankhamun',icon:'♛',role:'Trùm · Cận chiến',kind:TOMB_BOSS,species:TOMB_BOSS,rank:'boss',health:1320,growth:40.8,strength:111,powerGrowth:4.16,armor:72,armorGrowth:1.44,magicResist:69,resistGrowth:1.28,accuracy:55,accuracyGrowth:.48,evasion:23,evasionGrowth:.28,agility:25,move:5.8,energy:19,regen:8,type:'magic'}),
  tombMummy:tombEnemy({name:'Xác Ướp Hộ Mộ',icon:'♟',role:'Tay sai · Cận chiến',kind:'tombMummy',species:'tombMummy',health:142,growth:8,strength:46,powerGrowth:2.1,armor:28,magicResist:26,accuracy:40,evasion:13,agility:13,move:4.7,energy:7,regen:3,type:'physical',healthWeight:.6,powerWeight:.65})
 });
 const EARLY_IRROWA_TYPES=new Set(['wolf','bandit','archer','shaman']);
@@ -147,6 +147,18 @@ function balanceRegularEnemy(stats,baseHealth,groupIndex){
 const MINIBOSS_INTERNAL_ENERGY_MULTIPLIER=1.65;
 
 function enemyStats(member,index=0,encounterSize=1){
+ const stats=enemyStatsAtLevel(member,index,encounterSize);
+ if(!TOMB_FOES.includes(member.type)||stats.level<=TOMB_BASE_LEVEL)return stats;
+ // Apply the reduction after the regular enemy curve so its level budgets and caps cannot undo it.
+ const base=enemyStatsAtLevel({...member,level:TOMB_BASE_LEVEL},index,encounterSize);
+ const reducedGrowth=key=>base[key]+(stats[key]-base[key])*.8;
+ for(const key of ['damage','strength','innerPower','armor','magicResist','accuracy','evasion','agility'])stats[key]=root.RemnantRules.round2(reducedGrowth(key));
+ stats.health=stats.hp=Math.floor(reducedGrowth('health'));
+ stats.resist=stats.magicResist;
+ for(const key of ['energy','internalEnergy'])stats[key]=Math.round(reducedGrowth(key));
+ return stats;
+}
+function enemyStatsAtLevel(member,index,encounterSize){
  const f=FOES[member.type]||FOES.bandit,level=f.rank==='miniboss'?f.bossLevel:root.RemnantRules.clampLevel(member.level),n=f.anchorLevel?Math.max(0,level-f.anchorLevel):level-1,tier=f.anchorLevel?0:Math.floor(n/5),boss=f.rank==='miniboss';
  const groupIndex=Math.max(0,Math.min(2,Math.floor(encounterSize||1)-1));
  const pack=boss||member.fullStrength?1:[1,.88,.78][groupIndex];

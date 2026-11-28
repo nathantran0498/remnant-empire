@@ -40,6 +40,31 @@ test('Cổ Mộ has one winding route, six strict checkpoints and a reciprocal w
  assert.ok(W.pathTo(cleared,point(W,4.5),exit));
 });
 
+test('the boss and the four regular foes use the reduced growth above Lv30',()=>{
+ const {W}=model(),keys=['health','damage','armor','magicResist','accuracy','evasion','agility','energy','internalEnergy'];
+ const read=(type,level,size)=>{
+  const stats=W.enemyStats({type,level},0,size);
+  assert.equal(stats.hp,stats.health);
+  assert.equal(stats.resist,stats.magicResist);
+  assert.equal(stats[stats.damageType==='magic'?'innerPower':'strength'],stats.damage);
+  return keys.map(key=>stats[key]);
+ };
+ assert.deepEqual(read(W.TOMB_BOSS,30,1),[1320,111,72,69,55,23,25,95,12]);
+ assert.deepEqual(read(W.TOMB_BOSS,45,1),[1932,173.4,93.6,88.2,62.2,27.2,29.5,116,15]);
+ assert.deepEqual(read(W.TOMB_BOSS,60,1),[2544,235.8,115.2,107.4,69.4,31.4,34,137,19]);
+ const regular=[
+  ['tombDigger',[294,90.24,58.02,44.37,47.01,17.14,19,60,8],[773,183.66,120.77,99.33,63.19,25.64,26.2,94,13]],
+  ['tombMage',[262,88.34,38.68,65.98,49.01,18.1,22,60,8],[766,183.28,99.22,123.4,65.24,26.62,29.2,94,13]],
+  ['tombBrawler',[340,81.69,63.71,53.47,46.01,16.19,20,60,8],[782,181.95,127.11,109.46,62.51,24.68,27.2,94,13]],
+  ['tombThief',[262,86.44,43.23,44.37,51.01,27.62,31,60,8],[766,182.9,104.29,99.33,67.3,36.32,38.2,94,13]]
+ ];
+ for(const [type,base,cap] of regular){
+  assert.deepEqual(read(type,30,3),base,type);
+  assert.deepEqual(read(type,60,3),cap,type);
+ }
+ assert.deepEqual(read('tombDigger',45,3),[527,133.94,87.64,70.29,54.98,21.35,22.6,77,10]);
+});
+
 test('tomb loot respects the chest tiers, guarantees clear rewards, and applies the boss abilities',()=>{
  const {Q:E,W,P,N,C,R}=model(),levels=[30,45,60];
  for(const level of levels){
