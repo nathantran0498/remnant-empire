@@ -57,7 +57,13 @@ questUI=Q.createUI({profile:()=>profile,notify,changed(){saveProfile();menus.ref
 exploration=globalThis.RemnantExplorer.create({profile:()=>profile,travelReason:travelBlockReason,stats:()=>P.characterStats(profile),save:saveProfile,notify,inventory:()=>menus.show('inventory'),quest:(id,options)=>questUI.open(id,options),shop:(host,mode,back,exit,vendor)=>commerce.shop(host,mode,back,exit,vendor),crafting:(host,back,exit)=>commerce.crafting(host,back,exit),training:(host,back)=>companionUI.training(host,back),disassembly:(host,back,exit)=>commerce.disassembly(host,back,exit),inventoryChanged(){if(activeView==='inventory'){exploration.bag();commerce.inventory();}},fight:launchEncounter});
 function travelBlockReason(){return !profile?'Chưa có nhân vật.':openingActive?'Hãy hoàn thành phần mở đầu.':busy||battleLaunched&&!ended?'Chỉ dùng ngoài chiến đấu.':'';}
 function useRecallStone(){const reason=travelBlockReason();if(reason){notify(reason);return false;}if(!exploration.recall())return false;if(battleLaunched){encounterContext=null;battleLaunched=false;epoch++;init();}menus.show('exploration');menus.refresh();return true;}
-function launchEncounter(encounter){if(busy||battleLaunched&&!ended&&encounterContext)return;const zone=exploration.zone,group=zone?.encounters.find(e=>e.id===encounter.id);if(!profile||!globalThis.RemnantWorld.zoneAccess(profile,zone.id).allowed||zone.id!==encounter.zoneId||!group||!globalThis.RemnantWorld.encounterAvailable(exploration.state,zone.id,group))return;encounterContext={...group,zoneId:zone.id,zoneName:zone.name,arenaId:A.chooseForZone(zone.id)};battleLaunched=false;init();menus.show('battle');}
+function launchEncounter(encounter){
+ if(busy||battleLaunched&&!ended&&encounterContext||!profile)return;
+ const world=globalThis.RemnantWorld,zone=exploration.zone,group=zone?.encounters.find(e=>e.id===encounter.id);
+ if(!group||zone.id!==encounter.zoneId||!world.zoneAccess(profile,zone.id).allowed||!world.encounterAvailable(exploration.state,zone.id,group))return;
+ encounterContext={...world.encounterForLevel(zone,group,profile.level),tomb:!!zone.tomb,zoneId:zone.id,zoneName:zone.name,arenaId:group.members[0]?.type===world.TOMB_BOSS?A.TOMB_SANCTUM:A.chooseForZone(zone.id)};
+ battleLaunched=false;init();menus.show('battle');
+}
 function restartBattle(){if(!profile)return;if(encounterContext?.miniboss&&!globalThis.RemnantWorld.encounterAvailable(exploration.state,encounterContext.zoneId,encounterContext)){returnExploration();notify('Miniboss đang hồi sinh.');return;}init();notify('Đã bắt đầu lại giao tranh.');}
 function leaveBattle(){if(!profile)return;epoch++;busy=false;cycleRunning=false;encounterContext=null;battleLaunched=false;init();menus.show('exploration');menus.refresh();notify('Đã rời chiến đấu. Không nhận phần thưởng.');}
 function returnExploration(){if(!encounterContext||!ended||busy)return;encounterContext=null;battleLaunched=false;epoch++;init();menus.show('exploration');menus.refresh();}
@@ -149,13 +155,17 @@ function placeUnits(){
   occupied.push(unit);
  }
 }
+function makeEnemy(member,index,count){
+ const stats=globalThis.RemnantWorld.enemyStats(member,index,count),unit=C.makeActor(stats,{...stats,team:'enemy'});
+ unit.kit=N.kit(unit);unit.basic=unit.kit[0];
+ return unit;
+}
 function init(){
   if(!profile)return;epoch++;questKills=new Set();battleTotals.clear();globalThis.RemnantUI.closeModal($('#battle-report'));arena=A.get(encounterContext?.arenaId);obstacles=arena.obstacles;buildTerrain();$('#battle-view').dataset.arena=arena.id;const stats=P.characterStats(profile),cls=CLASSES[profile.classId];
   hero=C.makeActor(stats,{id:'hero',name:profile.name,classId:profile.classId,gender:profile.gender,role:cls.role,x:4.5,y:7.5,icon:cls.icon,team:'hero',equipmentItems:P.equippedItems(profile)});
   mainHero=hero;
-  const makeEnemy=(member,index,count)=>{const stats=globalThis.RemnantWorld.enemyStats(member,index,count);return C.makeActor(stats,{...stats,team:'enemy'});};
   enemies=encounterContext?encounterContext.members.map((member,index)=>makeEnemy(member,index,encounterContext.members.length)):[{type:'bandit',level:hero.level},{type:'archer',level:hero.level},{type:'shaman',level:hero.level}].map((member,index)=>makeEnemy(member,index,3));
-  enemies.forEach(unit=>{unit.kit=N.kit(unit);unit.basic=unit.kit[0];});allies=Q.companions(profile,encounterContext).map(id=>N.companion(id)).filter(Boolean);const party=CP.normalize(profile);if(party.activeId){const companion=CP.makeActor(profile,party.activeId);if(companion)allies.push(companion);}placeUnits();
+  allies=Q.companions(profile,encounterContext).map(id=>N.companion(id)).filter(Boolean);const party=CP.normalize(profile);if(party.activeId){const companion=CP.makeActor(profile,party.activeId);if(companion)allies.push(companion);}placeUnits();
   $('#battle-view .page-title h1').textContent=encounterContext?.name||'Tàn tích Thạch Lâm';$('#battle-view .page-title .eyebrow').textContent=encounterContext?.zoneName||'CHƯƠNG I / RỪNG TÀN TRO';$('#field .map-label').textContent=(encounterContext?.zoneName||'THẠCH LÂM')+' · '+arena.name+' · 20 × 12m';$('#return-exploration').hidden=!encounterContext;$('#return-exploration').disabled=true;$('#next-battle').textContent=encounterContext?'Tiếp tục thám hiểm →':'Trận tiếp theo →';$('#again').hidden=false;$('#restart').hidden=false;$('#character-menu').hidden=!!encounterContext;
   round=1;currentOrder=battleLaunched?R.rollInitiative(units()):turnOrder(units());turnIndex=0;cycleRunning=false;turn=currentOrder[0].id;unitHoverId=null;mode=null;selected=null;pending=null;hover=null;nav=null;busy=false;ended=false;started=false;confirmOpen=false;effects=[];$('#damage-numbers').replaceChildren();traps=[];zones=[];logEntries=[];cooldowns=hero.cooldowns;$('#result').hidden=true;$('#result-loot').replaceChildren();$('#result-loot').hidden=true;buildSkills();
   if(battleLaunched)C.beginBattle(units(),currentOrder,combatContext);
@@ -277,7 +287,7 @@ function renderActionPopover(){const popover=$('#action-popover'),open=!!pending
   retreat.onclick=()=>{pending.retreat=pending.retreat===false;renderActionPopover();};
  }else retreat?.remove();
  popover.classList.toggle('invalid',!pending.valid);const width=popover.offsetWidth||224,height=popover.offsetHeight||132,anchorX=rect.left-bounds.left+pending.point.x/MW*rect.width,anchorY=rect.top-bounds.top+pending.point.y/MH*rect.height-(pending.target?Math.max(76,120*rect.scale):12),left=clamp(anchorX,width/2+8,bounds.width-width/2-8);let top=anchorY-height,below=false;if(top<8){top=rect.top-bounds.top+pending.point.y/MH*rect.height+20;below=true;}popover.style.left=`${left}px`;popover.style.top=`${clamp(top,8,Math.max(8,bounds.height-height-8))}px`;popover.style.setProperty('--arrow-x',`${clamp(anchorX-left+width/2,16,width-16)}px`);popover.dataset.placement=below?'below':'above';}
-const combatContext={actors:()=>units(),moveAllowed:(unit,from,to)=>M.segmentAllowed(unit,from,to,combatContext),lineClear:(a,b)=>lineOfSight(a,b),terrainFree:p=>free(p,hero,false),log:text=>log(text),emit(type,data){recordBattleStats(type,data);scheduleCombatInfo();const unit=data.target;if(type==='damage'){if(unit.team==='enemy'&&unit.hp===0&&encounterContext?.zoneId&&!questKills.has(unit.id)){questKills.add(unit.id);const beforeItems=new Map(Q.questItems(profile).map(i=>[i.id,i.amount]));if(Q.recordKill(profile,encounterContext.zoneId,unit.foeType)){saveProfile();const gained=Q.questItems(profile).find(i=>i.amount>(beforeItems.get(i.id)||0));if(gained)notify(`+1 ${gained.name} · ${gained.amount} / ${gained.required}`);else if(unit.foeType==='alpha'&&Q.state(profile,'forest-vargan').status==='ready')notify('Đã tiêu diệt Sói Vương Vargan. Trở về Mickey để nhận thưởng.');else if(unit.foeType==='krokk'&&Q.state(profile,'rear-krokk').status==='ready')notify('Đã tiêu diệt Cá Sấu Chúa Krokk. Trở về Ivan để nhận thưởng.');else if(Q.state(profile,'irrawaThreat').status==='ready')notify('Đã hoàn thành Hiểm họa rừng Irrawa. Trở về Tu sĩ Von Schwarzer để nhận thưởng.');}}unit.hit=performance.now();if(data.absorbed)floating(unit,`◇ ${data.absorbed}`,'#a6e2da');if(data.amount)floatingDamage(unit,data.amount,data.type,data.critical);if(data.effect)pushFX({...V.statusDef(data.effect,data.source),status:true},data.source||unit,unit);if(data.critical)pushFX({style:'stab',color:'#ffb86b',radius:0,area:false,ground:false},unit,unit);}if(type==='cooldownReset'){floating(unit,'HỒI CHIÊU','#a2e8ff');pushFX(V.statusDef('tidalForce',unit),unit,unit);}if(type==='revive'){floating(unit,`HỒI SINH +${data.amount}`,'#a8f0e6');pushFX(V.statusDef('lifeFlow',unit),data.source||unit,unit);}if(type==='heal'){floating(unit,`+${data.amount}`,data.kind==='drain'||data.kind==='lifesteal'?'#e5a0b4':'#c1e69e',{healAmount:data.amount});if(data.source&&['drain','lifesteal','soulBind'].includes(data.kind)){for(const source of data.sources||[data.source])pushFX({style:'drain',color:data.kind==='soulBind'?'#69d9aa':V.COLORS.blood,area:false,ground:false},source,unit,'siphon');}else pushFX(V.statusDef('regen',unit),data.source||unit,unit);}if(type==='shield'){floating(unit,`+${data.amount} khiên`,'#a6e2da');pushFX(V.statusDef('shield',unit),unit,unit);}if(type==='energy'&&unit.hp>0)pushFX({style:'energy',color:V.COLORS.energy,area:false,ground:false},unit,unit);if(type==='effect')pushFX({...V.statusDef(data.effect.type,unit),status:true},data.source||unit,unit);if(type==='miss'){floating(unit,'NÉ','#c9e8bc');unit.fxDodge=performance.now();}if(type==='psychicSwap'){pushFX({style:'mirage',color:'#c5a5ff',area:false,ground:false},data.from,data.to,'travel');renderUnitButtons();}if(type==='psychicTrip'){pushFX({style:'chain',color:'#c5a5ff',area:false,ground:false},data.wire.a,unit);}if(type==='psychicGuard'){pushFX(V.statusDef('psychicSword',unit),unit,unit);}if(type==='casterPulse'){pushFX(V.describe(data.skill,data.source),data.source,unit);}if(type==='buffSteal'){pushFX(V.statusDef('soulReap',unit),unit,data.source,'siphon');}if(type==='martialBurst'){pushFX(V.describe({id:data.skillId,radius:data.radius,kind:data.radius?'area':'enemy'},data.source),data.source||unit,unit);}if(type==='companionSkillFX'){
+const combatContext={actors:()=>units(),moveAllowed:(unit,from,to)=>M.segmentAllowed(unit,from,to,combatContext),lineClear:(a,b)=>lineOfSight(a,b),terrainFree:p=>free(p,hero,false),log:text=>log(text),emit(type,data){recordBattleStats(type,data);scheduleCombatInfo();const unit=data.target;if(type==='damage'){if(unit.team==='enemy'&&unit.hp===0&&encounterContext?.zoneId&&!encounterContext.tomb&&!questKills.has(unit.id)){questKills.add(unit.id);const beforeItems=new Map(Q.questItems(profile).map(i=>[i.id,i.amount]));if(Q.recordKill(profile,encounterContext.zoneId,unit.foeType)){saveProfile();const gained=Q.questItems(profile).find(i=>i.amount>(beforeItems.get(i.id)||0));if(gained)notify(`+1 ${gained.name} · ${gained.amount} / ${gained.required}`);else if(unit.foeType==='alpha'&&Q.state(profile,'forest-vargan').status==='ready')notify('Đã tiêu diệt Sói Vương Vargan. Trở về Mickey để nhận thưởng.');else if(unit.foeType==='krokk'&&Q.state(profile,'rear-krokk').status==='ready')notify('Đã tiêu diệt Cá Sấu Chúa Krokk. Trở về Ivan để nhận thưởng.');else if(Q.state(profile,'irrawaThreat').status==='ready')notify('Đã hoàn thành Hiểm họa rừng Irrawa. Trở về Tu sĩ Von Schwarzer để nhận thưởng.');}}unit.hit=performance.now();if(data.absorbed)floating(unit,`◇ ${data.absorbed}`,'#a6e2da');if(data.amount)floatingDamage(unit,data.amount,data.type,data.critical);if(data.effect)pushFX({...V.statusDef(data.effect,data.source),status:true},data.source||unit,unit);if(data.critical)pushFX({style:'stab',color:'#ffb86b',radius:0,area:false,ground:false},unit,unit);}if(type==='cooldownReset'){floating(unit,'HỒI CHIÊU','#a2e8ff');pushFX(V.statusDef('tidalForce',unit),unit,unit);}if(type==='revive'){floating(unit,`HỒI SINH +${data.amount}`,'#a8f0e6');pushFX(V.statusDef('lifeFlow',unit),data.source||unit,unit);}if(type==='heal'){floating(unit,`+${data.amount}`,data.kind==='drain'||data.kind==='lifesteal'?'#e5a0b4':'#c1e69e',{healAmount:data.amount});if(data.source&&['drain','lifesteal','soulBind'].includes(data.kind)){for(const source of data.sources||[data.source])pushFX({style:'drain',color:data.kind==='soulBind'?'#69d9aa':V.COLORS.blood,area:false,ground:false},source,unit,'siphon');}else pushFX(V.statusDef('regen',unit),data.source||unit,unit);}if(type==='shield'){floating(unit,`+${data.amount} khiên`,'#a6e2da');pushFX(V.statusDef('shield',unit),unit,unit);}if(type==='energy'&&unit.hp>0)pushFX({style:'energy',color:V.COLORS.energy,area:false,ground:false},unit,unit);if(type==='effect')pushFX({...V.statusDef(data.effect.type,unit),status:true},data.source||unit,unit);if(type==='miss'){floating(unit,'NÉ','#c9e8bc');unit.fxDodge=performance.now();}if(type==='psychicSwap'){pushFX({style:'mirage',color:'#c5a5ff',area:false,ground:false},data.from,data.to,'travel');renderUnitButtons();}if(type==='psychicTrip'){pushFX({style:'chain',color:'#c5a5ff',area:false,ground:false},data.wire.a,unit);}if(type==='psychicGuard'){pushFX(V.statusDef('psychicSword',unit),unit,unit);}if(type==='casterPulse'){pushFX(V.describe(data.skill,data.source),data.source,unit);}if(type==='buffSteal'){pushFX(V.statusDef('soulReap',unit),unit,data.source,'siphon');}if(type==='martialBurst'){pushFX(V.describe({id:data.skillId,radius:data.radius,kind:data.radius?'area':'enemy'},data.source),data.source||unit,unit);}if(type==='companionSkillFX'){
  const def=V.describe(data.skill,data.source);
  pushFX({...def,area:false,ground:false,shape:null},data.source,unit,data.phase);
  if(data.skill.id==='samaira-commanded-pounce'){
@@ -347,8 +357,40 @@ function openBattleReport(){
  renderBattleReport();
  globalThis.RemnantUI.openModal($('#battle-report'),$('#open-battle-report'));
 }
-function renderBattleLoot(drops){const host=$('#result-loot');host.hidden=!drops.length;host.innerHTML=drops.map(drop=>{const scroll=drop.kind==='scroll',material=drop.kind==='material',item=scroll?E.KNOWLEDGE_SCROLLS[drop.id]:material?globalThis.RemnantWorld.MATERIALS[drop.id]:P.standardItems().find(i=>i.id===drop.id);if(!item)return '';const rarity=P.RARITIES.find(r=>r.id===(item.rarity||'Common')),icon=scroll?globalThis.RemnantItemArt.consumable(drop.id):material?globalThis.RemnantItemArt.material(drop.id):globalThis.RemnantItemArt.gear(item),details=scroll?E.scrollDetails(drop.id):material?E.materialDetails(drop.id,item):E.gearHTML(item);return `<div class="battle-loot-item" data-loot-kind="${scroll?'scroll':material?'material':'equipment'}" data-loot-id="${drop.id}" tabindex="0" data-tooltip-style="item" data-tooltip="${escapeHTML(item.name)}" data-tooltip-heading="${escapeHTML(item.name)}" data-tooltip-html="${escapeHTML(details)}"><span class="item-avatar" style="--rarity:${rarity.color}">${icon}</span><span style="color:${rarity.color}">${escapeHTML(item.name)}<small>${scroll?item.rarity+' · +'+item.xp+' XP Đồng Hành':material?'Nguyên liệu':item.rarity+' · Lv.'+item.requiredLevel} · ×${drop.amount}</small></span></div>`;}).join('');}
-function finishCheck(){if(ended)return true;if([mainHero,...allies.filter(a=>a.controllable)].some(a=>a.hp>0)&&living().length)return false;ended=true;busy=false;mode=null;pending=null;confirmOpen=false;const win=[mainHero,...allies.filter(a=>a.controllable)].some(a=>a.hp>0);$('#result').hidden=false;$('#next-battle').hidden=!win&&!encounterContext;$('#result-title').textContent=win?(encounterContext?.miniboss?`${encounterContext.name} đã bị đánh bại`:'Tàn tích đã được giải phóng'):`${mainHero.name} đã gục ngã`;$('#result-loot').replaceChildren();$('#result-loot').hidden=true;if(win){const firstWin=!encounterContext||exploration.complete(encounterContext.id),relz=firstWin?E.reward(encounterContext?.members||enemies):0;profile.relz=Math.min(E.MAX_RELZ,profile.relz+relz);const drops=firstWin&&encounterContext?E.equipmentDrops(encounterContext.members):[];for(const drop of drops)profile.gearCounts[drop.id]=Math.min(1e9,(profile.gearCounts[drop.id]||0)+drop.amount);const materials=firstWin&&encounterContext?E.materialDrops(encounterContext.members,encounterContext.zoneId):[];for(const drop of materials)profile.world.materials[drop.id]=Math.min(1e9,(profile.world.materials[drop.id]||0)+drop.amount);const scrolls=firstWin?E.scrollDrops(encounterContext?.members||enemies):[];for(const drop of scrolls)E.addScrolls(profile,drop.id,drop.amount);renderBattleLoot([...drops,...materials,...scrolls]);const reward=firstWin?(encounterContext?.reward??enemies.reduce((sum,enemy)=>sum+R.xpForMonster(enemy.level),0)):0,levels=gainXP(reward),companionXP=allies.filter(a=>a.companionId).map(a=>({name:a.name,...CP.grantXP(profile,a.companionId,reward)}));saveProfile();$('#result-text').textContent=`+${reward} XP · +${E.format(relz)} Relz.${levels?` Lên cấp ${profile.level}! Chỉ số và kỹ năng mới áp dụng ở trận tiếp theo.`:' Tiếp tục giao tranh để mở kỹ năng mới.'}${companionXP.filter(a=>a.xp>0).map(a=>` ${a.name}: +${a.xp} XP${a.levels?' · Lên cấp!':''}.`).join('')}`;}else $('#result-text').textContent='Thử đổi vị trí, kỹ năng trang bị hoặc tận dụng bình máu.';if(encounterContext){$('#return-exploration').disabled=false;$('#again').hidden=win;$('#restart').hidden=win;}log(win?'Chiến thắng!':'Thất bại. Hãy thử lại.',true);renderUI();return true;}
+function renderBattleLoot(drops){
+ const host=$('#result-loot');host.hidden=!drops.length;host.innerHTML=E.lootHTML(drops);
+}
+function finishCheck(){
+ if(ended)return true;
+ const world=globalThis.RemnantWorld,tomb=encounterContext?.tomb,boss=tomb&&enemies.find(enemy=>enemy.foeType===world.TOMB_BOSS);
+ if(boss?.hp===0)for(const unit of enemies)if(unit.summonerId===boss.id)unit.hp=0;
+ const win=[mainHero,...allies.filter(a=>a.controllable)].some(a=>a.hp>0);
+ if(win&&living().length)return false;
+ ended=true;busy=false;mode=null;pending=null;confirmOpen=false;
+ $('#result').hidden=false;$('#next-battle').hidden=!win&&!encounterContext;
+ $('#result-title').textContent=win?(boss||encounterContext?.miniboss?`${encounterContext.name} đã bị đánh bại`:tomb?'Đã giải phóng chốt Cổ Mộ':'Tàn tích đã được giải phóng'):`${mainHero.name} đã gục ngã`;
+ renderBattleLoot([]);
+ if(win){
+  const firstWin=!encounterContext||exploration.complete(encounterContext.id,{save:!tomb});
+  const relz=firstWin?E.reward(encounterContext?.members||enemies):0;
+  let drops=[];
+  if(firstWin){
+   if(tomb){drops=E.tombBattleLoot(encounterContext.members[0].level,!!boss);if(boss)Q.recordKill(profile,encounterContext.zoneId,boss.foeType);}
+   else{
+    if(encounterContext)drops.push(...E.equipmentDrops(encounterContext.members),...E.materialDrops(encounterContext.members,encounterContext.zoneId));
+    drops.push(...E.scrollDrops(encounterContext?.members||enemies));
+   }
+  }
+  E.grantLoot(profile,drops,relz);renderBattleLoot(drops);
+  const reward=firstWin?(encounterContext?.reward??enemies.reduce((sum,enemy)=>sum+R.xpForMonster(enemy.level),0)):0;
+  const levels=gainXP(reward),companionXP=allies.filter(a=>a.companionId).map(a=>({name:a.name,...CP.grantXP(profile,a.companionId,reward)}));
+  saveProfile();
+  const next=boss?' Cổng về thung lũng đã mở cạnh Isaac.':tomb?' Lối sang đoạn đường tiếp theo đã mở.':' Tiếp tục giao tranh để mở kỹ năng mới.';
+  $('#result-text').textContent=`+${reward} XP · +${E.format(relz)} Relz.${levels?` Lên cấp ${profile.level}!`:''}${next}${companionXP.filter(a=>a.xp>0).map(a=>` ${a.name}: +${a.xp} XP${a.levels?' · Lên cấp!':''}.`).join('')}`;
+ }else $('#result-text').textContent='Thử đổi vị trí, kỹ năng trang bị hoặc tận dụng bình máu.';
+ if(encounterContext){$('#return-exploration').disabled=false;$('#again').hidden=win;$('#restart').hidden=win;}
+ log(win?'Chiến thắng!':'Thất bại. Hãy thử lại.',true);renderUI();return true;
+}
 async function execute(){
  if(!pending||!confirmOpen||!pending.valid||busy||ended||turn!==hero?.id)return;
  let choice=pending;let skill=skillBy(mode);if(skill?.grapple){const fresh=areaChoice(skill,choice.aim||choice.point);if(!fresh.valid)return notify(fresh.error||'Không có điểm móc hợp lệ.');choice=fresh;}if(!canUse(skill))return notify(reason(skill));if(skill.kind==='enemy'&&choice.target&&!targetPending(skill,choice.target).valid)return notify('Mục tiêu không còn hợp lệ. Hãy chọn lại.');if(skill.kind==='buff'&&!targetPending(skill,choice.target).valid)return notify('Mục tiêu không còn hợp lệ. Hãy chọn lại.');if(skill.revive&&choice.target.hp<=0&&!C.revivePoint(hero,choice.target,combatContext))return notify('Không có vị trí trống để hồi sinh đồng minh.');if(skill.maxTargets){for(const target of choice.targets||[choice.target])if(!target||target.hp<=0||!targetPending(skill,target).valid)return notify('Một mục tiêu đã không còn hợp lệ. Hãy chọn lại.');}
@@ -488,18 +530,23 @@ async function automaticAction(unit,token){
   targets=opponents(unit);attack=plan();
  }
  if(!targets.length)return;
- const support=N.supportPlan(unit,units(),targets,attack,lineOfSight,range=>enemyDashPoint(unit,targets,range,attack));
+ const support=N.supportPlan(unit,units(),targets,attack,lineOfSight,range=>enemyDashPoint(unit,targets,range,attack),source=>landingNear(source,source));
  if(support){
-  const {skill,target,point}=support;
+  const {skill,target,point,summonPoint}=support;
   N.spend(unit,skill);
   if(point){
    await playTransit(unit,{...skill,teleport:true},point,token);
    if(token!==epoch)return;
    Object.assign(unit,point);M.sync(combatContext);renderUnitButtons();
   }
-  await playSkill(unit,skill,target,token);
+  await playSkill(unit,skill,summonPoint||target,token);
   if(token!==epoch)return;
-  C.resolveCast(unit,skill,[],combatContext,target);
+  if(summonPoint){
+   const summon=makeEnemy({type:skill.npcSummon,level:unit.level},enemies.length,1);
+   Object.assign(summon,summonPoint,{summonerId:unit.id,id:`tomb-summon-${++summonSerial}`});
+   enemies.push(summon);queueSummon(summon);
+   pushFX({style:'curse',color:'#79c7c1',radius:.8,area:true,ground:true},summonPoint,summonPoint);
+  }else C.resolveCast(unit,skill,[],combatContext,target);
   log(`${unit.name} dùng ${skill.name}.`);
   renderUI();await delay(280);
   if(token!==epoch)return;
@@ -562,7 +609,10 @@ function renderPartyTabs(){
 }
 
 let summonSerial=0;
-function spawnCompanionSummon(source,definition,point){for(const old of allies.filter(a=>a.summonerId===source.id))old.hp=0;C.syncCompanionPassives(combatContext);const dog=CP.summon(source,definition,point);dog.id+='-'+(++summonSerial);allies.push(dog);C.syncCompanionPassives(combatContext);R.rollInitiative([dog]);currentOrder=[...currentOrder.slice(0,turnIndex+1),...turnOrder([...currentOrder.slice(turnIndex+1),dog])];pushFX({style:'curse',color:'#bc86ee',radius:.8,area:true,ground:true},point,point);return dog;}
+function queueSummon(unit){
+ R.rollInitiative([unit]);currentOrder=[...currentOrder.slice(0,turnIndex+1),...turnOrder([...currentOrder.slice(turnIndex+1),unit])];
+}
+function spawnCompanionSummon(source,definition,point){for(const old of allies.filter(a=>a.summonerId===source.id))old.hp=0;C.syncCompanionPassives(combatContext);const dog=CP.summon(source,definition,point);dog.id+='-'+(++summonSerial);allies.push(dog);C.syncCompanionPassives(combatContext);queueSummon(dog);pushFX({style:'curse',color:'#bc86ee',radius:.8,area:true,ground:true},point,point);return dog;}
 function expireSummons(actor){for(const dog of allies.filter(a=>a.summonerId&&a.hp>0)){const owner=units().find(a=>a.id===dog.summonerId);if(actor===owner&&actor.hp>0&&actor.turnCount>dog.createdSourceTurn||actor===dog&&(!owner||owner.hp<=0)){dog.summonTurns--;if(dog.summonTurns<=0){dog.hp=0;log('Quỷ Cẩu trở về dạng chó bông.');}}}}
 async function runTurnCycle(token){
   if(cycleRunning)return;cycleRunning=true;
@@ -592,7 +642,7 @@ function navigate(unit){const nx=81,ny=49,count=nx*ny,costs=new Float64Array(cou
 function routeTo(p,n=nav){if(!n||!free(p,n.unit))return null;if(lineFree(n.unit,p,n.unit))return {path:[{x:n.unit.x,y:n.unit.y},p],length:dist(n.unit,p)};const x=Math.round(p.x/STEP),y=Math.round(p.y/STEP),idx=y*n.nx+x;if(!Number.isFinite(n.costs[idx]))return null;const nodes=[];let i=idx;while(i!==n.start&&i!==-1){nodes.push({x:(i%n.nx)*STEP,y:Math.floor(i/n.nx)*STEP});i=n.prev[i];}nodes.push({x:n.unit.x,y:n.unit.y});nodes.reverse();if(!lineFree(nodes[nodes.length-1],p,n.unit))return null;nodes.push(p);return {path:nodes,length:n.costs[idx]+dist(nodes[nodes.length-2],p)};}
 let terrain;
 function buildTerrain(){
- if(arena.theme==='cave'){
+ if(arena.theme==='cave'||arena.theme==='tomb'){
   terrain=document.createElement('canvas');
   terrain.width=W;terrain.height=H;
  }else buildLegacyTerrain();

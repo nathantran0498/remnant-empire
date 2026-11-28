@@ -1,0 +1,160 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {model} from './model.mjs';
+import {setup,until} from './helpers.mjs';
+
+const questId='mawles-tomb-secret';
+const point=(W,y)=>({x:W.tombCrossSection(y).x,y});
+const saved=h=>JSON.parse(h.window.localStorage.getItem('remnant-character-v4'));
+const fixture=(level=30)=>({version:10,name:'Astra',classId:'Wizard',level,inventoryVersion:1,
+ opening:{completed:true,index:4},world:{zoneId:'mawles',positions:{mawles:{x:38.9,y:7.3}}}});
+const walk=(w,id)=>{w.interact(id);for(let i=0;i<40;i++)w.step(1);};
+
+test('Cổ Mộ has one winding route, six strict checkpoints and a reciprocal way out after the boss',()=>{
+ const {W,R}=model(),id=W.TOMB_ID;
+ const state=W.normalize({zoneId:id,seeds:{[id]:77}}),groups=W.getZone(state).encounters;
+ assert.deepEqual([W.getZone(state).width,W.getZone(state).height],[20,65]);
+ assert.equal(groups.length,7);
+ assert.ok(groups.slice(0,6).every(g=>g.members.length===3));
+ assert.notEqual(JSON.stringify(W.generateZone(id,77).encounters[0].members),JSON.stringify(W.generateZone(id,234).encounters[0].members));
+ for(let i=0;i<groups.length;i++){
+  const visit=W.visitZone(state),group=groups[i];
+  assert.ok(W.encounterAvailable(state,id,group));
+  assert.ok(W.approach(visit,visit.spawn,group),group.id);
+  assert.equal(visit.portals.length,0);
+  if(i<6){
+   const next=groups[i+1],gate=visit.tombGate;
+   assert.equal(W.encounterAvailable(state,id,next),false);
+   assert.equal(W.pathTo(visit,visit.spawn,next),null);
+   assert.ok(Array.from({length:37},(_,x)=>({x:x*.5+1,y:gate-.5})).every(p=>!W.walkable(visit,p)));
+  }
+  const scaled=W.encounterForLevel(visit,group,56);
+  assert.ok(scaled.members.every(m=>m.level===56&&W.enemyStats(m).level===56));
+  assert.equal(scaled.reward,3*group.members.length*R.xpForMonster(56));
+  state.defeated.push(group.id);
+ }
+ const cleared=W.visitZone(state),exit=cleared.portals[0];
+ assert.equal(exit.destination,'mawles');
+ assert.ok(Math.hypot(exit.x-cleared.npcs[0].x,exit.y-cleared.npcs[0].y)<4);
+ assert.ok(W.walkable(cleared,exit));
+ assert.ok(W.pathTo(cleared,point(W,4.5),exit));
+});
+
+test('tomb loot respects the chest tiers, guarantees clear rewards, and applies the boss abilities',()=>{
+ const {Q:E,W,P,N,C,R}=model(),levels=[30,45,60];
+ for(const level of levels){
+  const boss=E.tombBattleLoot(level,true,()=>.999);
+  assert.equal(boss.filter(d=>d.kind==='gear').length,3);
+  assert.ok(boss.filter(d=>d.kind==='gear').every(d=>P.standardItems().find(g=>g.id===d.id)?.rarity==='Legendary'));
+  assert.equal(boss.filter(d=>d.id==='knowledge-scroll-4').length,3);
+  assert.equal(boss.find(d=>d.id===W.TOMB_TOKEN).amount,10);
+  assert.equal(E.tombBattleLoot(level,false,()=>0)[0].amount,1);
+  for(const grade of ['silver','gold']){
+   const kinds=new Set();
+   for(let i=0;i<20;i++){
+    let draws=0;
+    const {drops,relz}=E.tombChestLoot(level,grade,()=>draws++===1?i/20:.999);
+    assert.ok(relz>=(grade==='gold'?210:65));
+    for(const d of drops){
+     kinds.add(d.kind);
+     if(d.kind==='gear')assert.ok((grade==='gold'?['Uncommon','Rare','Epic']:['Common','Uncommon','Rare']).includes(P.standardItems().find(g=>g.id===d.id).rarity));
+     if(d.kind==='item')assert.ok(d.id.startsWith('copper-'));
+     if(d.kind==='scroll')assert.ok(E.KNOWLEDGE_SCROLLS[d.id].tier<=(grade==='gold'?3:2));
+    }
+   }
+   assert.deepEqual([...kinds].sort(),['gear','item','material','scroll']);
+  }
+ }
+ const boss=C.makeActor(W.enemyStats({type:W.TOMB_BOSS,level:40}),{team:'enemy'});
+ const victim=C.makeActor({...R.statsFor('Fighter',40),health:2000,evasion:1},{id:'target',x:boss.x+1.4,y:boss.y,team:'hero'});
+ const [basic,pull,area,summon]=N.kit(boss),ctx={actors:[boss,victim],random:()=>.01};
+ assert.equal(R.damageTypeOf(basic),'magic');
+ assert.ok(R.damageRange(basic,boss,victim).min.physical>0);
+ assert.match(R.skillBodyHTML(basic,boss),/sát thương vật lý.*sát thương phép/);
+ C.resolveCast(boss,basic,[victim],ctx);assert.ok(victim.statuses.disease);
+ C.resolveCast(boss,pull,[victim],ctx);assert.equal(victim.pendingKnockback.fixedDistance,2);
+ C.resolveCast(boss,area,[victim],ctx);assert.ok(victim.statuses.stun);
+ assert.equal(area.radius,2.2);
+ assert.equal(summon.npcSummon,'tombMummy');
+});
+
+for(const standalone of [false,true])test(`Isaac, six wins, chest, summon, boss exit and quest claim (${standalone?'offline':'web'})`,async()=>{
+ const h=setup({create:false,battle:false,standalone,saved:fixture()});
+ try{
+  const {RemnantWorld:W,RemnantGame:G,RemnantCombat:C}=h.window;
+  const w=G.exploration,begin=C.beginBattle,make=C.makeActor;
+  let roster,latestMummy;
+  C.beginBattle=(units,...args)=>{roster=units;return begin(units,...args);};
+  C.makeActor=(...args)=>{const actor=make(...args);if(actor.foeType==='tombMummy')latestMummy=actor;return actor;};
+  h.window.Math.random=()=>.13;
+  h.rules.CLASSES.Wizard.base.agility=20000;
+  h.rules.CLASSES.Wizard.base.health=100000;
+  h.$('#continue-character').click();
+  assert.ok(h.$('[data-world-entity="isaac"]'));
+  walk(w,'isaac');h.$(`[data-npc-quest="${questId}"]`).click();h.$('#quest-accept').click();h.$('#quest-back').click();
+  h.$('#isaac-enter').click();
+  assert.equal(w.currentZone,W.TOMB_ID);
+  assert.equal(saved(h).quests.tracked.side,questId);
+  assert.equal(h.$('[data-world-entity="portal-tomb-mawles"]'),null);
+  assert.equal(h.$('[data-world-entity="tomb-gold-1"]'),null);
+  const groups=w.zone.encounters;
+  G.launchEncounter({...groups.at(-1),zoneId:W.TOMB_ID});
+  assert.ok(h.$('#battle-view').hidden);
+  for(const [index,group] of groups.entries()){
+   walk(w,group.id);
+   const openLevel=saved(h).level;
+   h.$('#world-fight').click();await h.ready();
+   assert.equal(roster.filter(u=>u.team==='enemy').length,index===6?1:3);
+   assert.ok(roster.filter(u=>u.team==='enemy').every(u=>u.level===openLevel));
+   const priorTokens=saved(h).world.materials[W.TOMB_TOKEN]||0;
+   if(index===6){
+    assert.equal(G.arena.id,'tomb-sanctum');
+    h.$('#end-turn').click();await h.ready();
+    assert.ok(latestMummy&&latestMummy.hp>0);
+    assert.equal(latestMummy.level,openLevel);
+    assert.ok(!h.$('[data-world-entity="portal-tomb-mawles"]'));
+   }
+   for(const enemy of roster.filter(u=>u.team==='enemy'))enemy.hp=0;
+   h.$('#end-turn').click();await until(()=>!h.$('#result').hidden);
+   const state=saved(h);
+   assert.equal(state.world.defeated.length,index+1);
+   const delta=state.world.materials[W.TOMB_TOKEN]-priorTokens;
+   assert.ok(delta>=(index===6?7:1)&&delta<=(index===6?10:2));
+   if(index===6)assert.equal(latestMummy.hp,0);
+   h.$('#next-battle').click();
+   if(index===0){
+    walk(w,'tomb-silver-1');const before=saved(h).relz;
+    h.$('#tomb-open-chest').click();
+    assert.ok(saved(h).relz>before);
+    assert.ok(W.normalize(saved(h).world).collected.includes('tomb-silver-1'));
+    h.$('[data-world-close]').click();
+    assert.equal(h.$('[data-world-entity="tomb-silver-1"]'),null);
+   }
+  }
+  assert.equal(saved(h).quests.entries[questId].status,'ready');
+  assert.ok(h.$('[data-world-entity="portal-tomb-mawles"]'));
+  walk(w,'portal-tomb-mawles');
+  assert.equal(w.currentZone,'mawles');
+  walk(w,'isaac');h.$(`[data-npc-quest="${questId}"]`).click();
+  const before=saved(h);h.$('#quest-claim').click();const after=saved(h);
+  assert.equal(after.relz-before.relz,425);
+  assert.equal(after.xp-before.xp,500);
+  assert.equal(after.quests.entries[questId].status,'completed');
+ }finally{h.dom.window.close();}
+});
+
+test('Isaac offers the entry at Lv30 and an early return from the starting chamber',()=>{
+ for(const level of [29,30]){
+  const h=setup({create:false,battle:false,saved:fixture(level)});
+  try{
+   h.$('#continue-character').click();const w=h.window.RemnantGame.exploration;
+   walk(w,'isaac');assert.equal(h.$('#isaac-enter').disabled,level===29);
+   if(level===29)assert.equal(h.$(`[data-npc-quest="${questId}"]`),null);
+   else{
+    h.$('#isaac-enter').click();assert.equal(w.currentZone,'lake-tomb');
+    walk(w,'isaac-tomb');h.$('#isaac-leave').click();assert.equal(w.currentZone,'mawles');
+    assert.ok(!saved(h).world.defeated.length);
+   }
+  }finally{h.dom.window.close();}
+ }
+});

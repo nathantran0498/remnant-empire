@@ -840,3 +840,8 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 .actor-art.cave-portrait{background-image:url(foe-cave-portraits.webp);background-size:200% 200%}
 .art-cave{background-image:url(skill-cave.webp)}
 .art-deepcave{background-image:url(skill-deepcave.webp)}
+
+.world-chest .world-entity-label{color:#ffdf95}
+#mini-map-surface.tomb-minimap{width:min(100%, calc(68dvh * 20 / 65));margin:0 auto}
+.art-tomb{background-image:url(skill-tomb.webp)}
+.actor-art[data-actor-sheet="tomb"]{background-image:url(actor-tomb.webp)}

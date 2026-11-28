@@ -65,7 +65,7 @@ function itemHTML(id){return ITEMS[id]?consumableDetails(id):'';}
 function detailHeading(name,icon,meta,color='#ffffff',equipped=false){return `<div class="item-detail-heading"><span class="item-avatar large" style="--rarity:${color}">${icon}${equipped?'<i class="equipped-dot" aria-label="Đang trang bị"></i>':''}</span><div><span class="rarity-name" style="--rarity:${color}">${R.escapeHTML(name)}</span><p>${meta}</p></div></div>`;}
 function gearHTML(item,{equipped=false,preview=false}={}){const P=root.RemnantProgression,slot=P.SLOTS.find(s=>s.id===item.slot),rarity=P.RARITIES.find(r=>r.id===item.rarity);return `<div class="item-details">${detailHeading(item.name,I.gear(item),`${item.rarity} · ${slot.name} · Lv.${item.requiredLevel||1}`,rarity.color,equipped)}<div class="item-class-rule">${item.classes.length===6?'Mọi class':item.classes.join(' / ')}</div><div class="item-primary">${Object.entries(item.primary).map(([key,value])=>`<div><span>${P.labels[key]}</span><b>+${P.formatStat(key,value)}</b></div>`).join('')}</div>${rarity.lines?`<div class="item-affixes"><span class="detail-label">CHỈ SỐ THÊM${preview?'':` · ${item.affixes.length+Number(!!item.special)} DÒNG`}</span>${preview?`<p>${rarity.basicLines} chỉ số thêm</p>${rarity.specialLines?'<div class="item-special"><p>1 chỉ số đặc biệt thêm</p></div>':''}`:`${item.affixes.map(affix=>`<p>${P.affixText(affix)}</p>`).join('')}${item.special?`<div class="item-special"><b>✦ ${P.CORE_EFFECTS[item.special.effect].name}</b><p>${P.specialText(item.special)}</p></div>`:''}`}</div>`:'<p class="no-affixes">Không có dòng chỉ số thêm.</p>'}</div>`;}
 function consumableDetails(id){const i=ITEMS[id];return `<div class="item-details">${detailHeading(i.name,avatar(id),`Common · Vật phẩm tiêu thụ · Bonus Action · Lv.${i.requiredLevel||1}`)}<div class="item-class-rule"><i class="resource-icon bonus-diamond"></i> Bản thân · Không tốn Năng lượng</div><div class="item-primary"><div><span>${i.healing?'Hồi phục':'Khôi phục'}</span><b>${i.healing?`${i.healing.min}–${i.healing.max} Máu`:`${i.manaRestore.min}–${i.manaRestore.max} Năng lượng`}</b></div></div><p class="item-description">Tiêu hao 1 vật phẩm khi xác nhận sử dụng.</p></div>`;}
-function materialDetails(id,r){const recipe=COMBINE_RECIPES.find(x=>x.output===id),input=recipe&&root.RemnantWorld.MATERIALS[recipe.input];return `<div class="item-details">${detailHeading(r.name,I.material(id),`${r.rarity||'Common'} · Nguyên liệu${r.tier?' chế tạo · Cấp '+r.tier:''}`,root.RemnantProgression.RARITIES.find(x=>x.id===(r.rarity||'Common')).color)}<div class="item-class-rule">${recipe?`Hợp thành tại lò rèn Arch từ 3 ${R.escapeHTML(input.name)}.`:'Thu thập khi thám hiểm.'}</div>${r.tier?`<p class="item-description">${r.tier<5?'Dùng 3 nguyên liệu này để hợp thành nguyên liệu cùng loại cấp '+(r.tier+1)+'.':'Đã đạt cấp hợp thành tối đa 5.'}</p>`:''}${MATERIAL_PRICES[id]?`<div class="item-primary"><div><span>Giá bán / đơn vị</span><b>${MATERIAL_PRICES[id]} Relz</b></div></div>`:''}</div>`;}
+function materialDetails(id,r){const recipe=COMBINE_RECIPES.find(x=>x.output===id),input=recipe&&root.RemnantWorld.MATERIALS[recipe.input];return `<div class="item-details">${detailHeading(r.name,I.material(id),`${r.rarity||'Common'} · Nguyên liệu${r.tier?' chế tạo · Cấp '+r.tier:''}`,root.RemnantProgression.RARITIES.find(x=>x.id===(r.rarity||'Common')).color)}<div class="item-class-rule">${recipe?`Hợp thành tại lò rèn Arch từ 3 ${R.escapeHTML(input.name)}.`:R.escapeHTML(r.description||'Thu thập khi thám hiểm.')}</div>${r.tier?`<p class="item-description">${r.tier<5?'Dùng 3 nguyên liệu này để hợp thành nguyên liệu cùng loại cấp '+(r.tier+1)+'.':'Đã đạt cấp hợp thành tối đa 5.'}</p>`:''}${MATERIAL_PRICES[id]?`<div class="item-primary"><div><span>Giá bán / đơn vị</span><b>${MATERIAL_PRICES[id]} Relz</b></div></div>`:''}</div>`;}
 
 const gearSellPrice=item=>Math.floor(item.price/2);
 const NORMAL_GEAR_DROP_CHANCE=.2;
@@ -73,6 +73,67 @@ const NORMAL_LOOT=[{rarity:'Common',weight:55},{rarity:'Uncommon',weight:30},{ra
 const MINIBOSS_LOOT=[{rarity:'Uncommon',weight:50},{rarity:'Rare',weight:30},{rarity:'Epic',weight:15},{rarity:'Legendary',weight:5}];
 const lootRoll=random=>Math.max(0,Math.min(.999999999,Number(random())||0));
 function equipmentDropPool(level,rarity){const items=root.RemnantProgression.standardItems().filter(i=>i.rarity===rarity&&i.requiredLevel<=R.clampLevel(level)),highest=new Map(),family=i=>i.slot+':'+i.classes.join('|');for(const item of items)highest.set(family(item),Math.max(highest.get(family(item))||0,item.requiredLevel));return items.filter(i=>i.requiredLevel===highest.get(family(i)));}
+const TOMB_RARITIES={silver:[['Common',58],['Uncommon',32],['Rare',10]],gold:[['Uncommon',52],['Rare',35],['Epic',13]],boss:MINIBOSS_LOOT.map(({rarity,weight})=>[rarity,weight])};
+const randomEntry=(values,random)=>values[Math.floor(lootRoll(random)*values.length)];
+function tombGear(level,grade,count,random){
+ return Array.from({length:count},()=>{
+  const roll=lootRoll(random)*100;
+  let cumulative=0;
+  const [rarity]=TOMB_RARITIES[grade].find(([,weight])=>(cumulative+=weight)>roll);
+  return {kind:'gear',id:randomEntry(equipmentDropPool(level,rarity),random).id,amount:1};
+ });
+}
+function tombScrolls(count,min,max,random){return Array.from({length:count},()=>({kind:'scroll',id:'knowledge-scroll-'+R.rollInt(min,max,random),amount:1}));}
+function tombTokens(amount){return {kind:'material',id:root.RemnantWorld.TOMB_TOKEN,amount};}
+function tombChestLoot(level,grade,random=Math.random){
+ const gold=grade==='gold',roll=(min,max)=>R.rollInt(min,max,random);
+ const relz=roll(...(gold?[210,360]:[65,135]));
+ const categories=gold?['gear','craft','potion','scroll','token']:['gear','scroll','potion','token'];
+ const category=randomEntry(categories,random);
+ let drops;
+ if(category==='gear')drops=tombGear(level,grade,roll(1,gold?3:2),random);
+ else if(category==='scroll')drops=tombScrolls(roll(1,2),1,gold?3:2,random);
+ else if(category==='token')drops=[tombTokens(gold?roll(2,4):roll(1,2))];
+ else if(category==='potion'){
+  const tier=Math.max(...Object.values(ITEMS).filter(i=>(i.requiredLevel||1)<=level).map(i=>i.requiredLevel||1));
+  const potions=Object.values(ITEMS).filter(i=>(i.requiredLevel||1)===tier);
+  drops=Array.from({length:gold?roll(2,3):roll(1,2)},()=>({kind:'item',id:randomEntry(potions,random).id,amount:1}));
+ }else{
+  const materials=Object.entries(root.RemnantWorld.MATERIALS).filter(([,item])=>item.tier>=1&&item.tier<=3);
+  drops=Array.from({length:roll(1,3)},()=>({kind:'material',id:randomEntry(materials,random)[0],amount:1}));
+ }
+ return {relz,drops};
+}
+function tombBattleLoot(level,boss,random=Math.random){
+ if(!boss)return [tombTokens(R.rollInt(1,2,random))];
+ return [...tombGear(level,'boss',R.rollInt(1,3,random),random),
+  ...tombScrolls(R.rollInt(2,3,random),2,4,random),tombTokens(R.rollInt(7,10,random))];
+}
+function grantLoot(p,drops,relz=0){
+ p.relz=Math.min(MAX_RELZ,p.relz+relz);
+ for(const {kind,id,amount} of drops){
+  if(kind==='scroll')addScrolls(p,id,amount);
+  else{
+   const inventory=kind==='material'?p.world.materials:kind==='item'?p.consumables:p.gearCounts;
+   inventory[id]=Math.min(MAX_COUNT,integer(inventory[id])+amount);
+  }
+ }
+}
+function lootHTML(drops){
+ const P=root.RemnantProgression,M=root.RemnantWorld.MATERIALS,esc=R.escapeHTML,grouped=new Map();
+ for(const drop of drops){
+  const key=(drop.kind||'gear')+':'+drop.id,old=grouped.get(key);
+  grouped.set(key,{...drop,amount:drop.amount+(old?.amount||0)});
+ }
+ return [...grouped.values()].map(({kind,id,amount})=>{
+  const item=kind==='scroll'?KNOWLEDGE_SCROLLS[id]:kind==='material'?M[id]:kind==='item'?ITEMS[id]:P.standardItems().find(i=>i.id===id);
+  if(!item)return '';
+  const rarity=P.RARITIES.find(r=>r.id===(item.rarity||'Common'));
+  const icon=kind==='scroll'||kind==='item'?I.consumable(id):kind==='material'?I.material(id):I.gear(item);
+  const details=kind==='scroll'?scrollDetails(id):kind==='material'?materialDetails(id,item):kind==='item'?consumableDetails(id):gearHTML(item);
+  return `<div class="battle-loot-item" data-loot-kind="${!kind||kind==='gear'?'equipment':kind}" data-loot-id="${id}" tabindex="0" data-tooltip-style="item" data-tooltip="${esc(item.name)}" data-tooltip-heading="${esc(item.name)}" data-tooltip-html="${esc(details)}"><span class="item-avatar" style="--rarity:${rarity.color}">${icon}</span><span style="color:${rarity.color}">${esc(item.name)}<small>${kind==='scroll'?item.rarity+' · +'+item.xp+' XP Đồng Hành':kind==='material'?'Nguyên liệu':kind==='item'?'Vật phẩm tiêu thụ':item.rarity+' · Lv.'+item.requiredLevel} · ×${amount}</small></span></div>`;
+ }).join('');
+}
 function equipmentDrops(members,random=Math.random){const drops=[];for(const member of members){const foe=root.RemnantWorld.FOES[member.type];if(!foe)continue;const boss=foe.rank==='miniboss';if(!boss&&lootRoll(random)>=NORMAL_GEAR_DROP_CHANCE)continue;const count=boss?R.rollInt(2,4,random):1,level=boss?foe.bossLevel:member.level;for(let i=0;i<count;i++){const roll=lootRoll(random)*100;let threshold=0;const rarity=(boss?MINIBOSS_LOOT:NORMAL_LOOT).find(t=>(threshold+=t.weight)>roll).rarity,pool=equipmentDropPool(level,rarity),item=pool[Math.floor(lootRoll(random)*pool.length)];if(item)drops.push({id:item.id,amount:1});}}return drops;}
 function minibossDrops(members,random=Math.random){return equipmentDrops(members.filter(m=>root.RemnantWorld.FOES[m.type]?.rank==='miniboss'),random);}
 function minibossLootSummary(members){const f=members.map(m=>root.RemnantWorld.FOES[m.type]).find(f=>f?.rank==='miniboss');if(!f)return '';return `Miniboss bảo đảm rơi 2–4 trang bị Uncommon–Legendary, lấy bậc cao nhất của từng loại không vượt Lv${f.bossLevel}; có thể thuộc bất kỳ class nào. Quái hộ vệ có tỷ lệ rơi trang bị riêng như quái thường.`;}
@@ -137,5 +198,5 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const shopGroups={arch
   render();
  }
  return {inventory,shop,crafting,disassembly};}
-root.RemnantEconomy={COACH_FARE,RECALL_ITEM,COMPANION_TOKEN,awardStarterToken,companionTokenDetails,recallTarget,recallUseReason,coachTravelReason,recallDetails,KNOWLEDGE_SCROLLS,SCROLL_DROP_RATES,scrollDrops,addScrolls,scrollDetails,ITEMS,MATERIAL_PRICES,COMBINE_COSTS,COMBINE_RECIPES,combineReason,combine,CRAFT_RARITIES,CRAFT_LEVEL_GROUPS,CRAFT_COSTS,craftRecipes,weaponRecipes,DISASSEMBLY_TIERS,disassemblyMaterials,disassembleReason,disassemble,craftChances,craftReason,craft,MATERIAL_DROPS,materialDrops,materialDetails,MAX_RELZ,normalize,format,walletHTML,itemHTML,gearHTML,gearSellPrice,NORMAL_GEAR_DROP_CHANCE,NORMAL_LOOT,MINIBOSS_LOOT,equipmentDropPool,equipmentDrops,minibossDrops,minibossLootSummary,buy,buyGear,sell,itemUseReason,assign,ability,consume,reward,inventoryEntries,createUI};
+root.RemnantEconomy={tombChestLoot,tombBattleLoot,grantLoot,lootHTML,COACH_FARE,RECALL_ITEM,COMPANION_TOKEN,awardStarterToken,companionTokenDetails,recallTarget,recallUseReason,coachTravelReason,recallDetails,KNOWLEDGE_SCROLLS,SCROLL_DROP_RATES,scrollDrops,addScrolls,scrollDetails,ITEMS,MATERIAL_PRICES,COMBINE_COSTS,COMBINE_RECIPES,combineReason,combine,CRAFT_RARITIES,CRAFT_LEVEL_GROUPS,CRAFT_COSTS,craftRecipes,weaponRecipes,DISASSEMBLY_TIERS,disassemblyMaterials,disassembleReason,disassemble,craftChances,craftReason,craft,MATERIAL_DROPS,materialDrops,materialDetails,MAX_RELZ,normalize,format,walletHTML,itemHTML,gearHTML,gearSellPrice,NORMAL_GEAR_DROP_CHANCE,NORMAL_LOOT,MINIBOSS_LOOT,equipmentDropPool,equipmentDrops,minibossDrops,minibossLootSummary,buy,buyGear,sell,itemUseReason,assign,ability,consume,reward,inventoryEntries,createUI};
 })(globalThis);

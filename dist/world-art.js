@@ -54,6 +54,63 @@ function caveGround(g,bounds,pools,S=1,deep=false){
  return textured;
 }
 function caveReady(){return !!(image('cave')&&image('cavewalls')&&image('caveprops')&&image('props'));}
+function tombStone(g,w,h,S){
+ g.fillStyle='#594d40';g.fillRect(0,0,w,h);
+ terrain(g,'solgaard',{x:0,y:0,w,h},S,.73);
+ g.fillStyle='#85624162';g.fillRect(0,0,w,h);
+ g.strokeStyle='#30292388';g.lineWidth=.032*S;
+ g.beginPath();
+ for(let y=0,row=0;y<h/S;y+=.93,row++){
+  g.moveTo(0,y*S);g.lineTo(w,y*S);
+  for(let x=(row%2)*.75;x<w/S;x+=1.5){g.moveTo(x*S,y*S);g.lineTo(x*S,(y+.93)*S);}
+ }
+ g.stroke();
+}
+function tombGround(g,zone,S=1){
+ const world=root.RemnantWorld,{width,height}=world.dimensions(zone),w=width*S,h=height*S;
+ g.fillStyle='#19191f';g.fillRect(0,0,w,h);
+ terrain(g,'cave',{x:0,y:0,w,h},S,.28);
+ const edge=(y,side)=>{const {x,halfWidth}=world.tombCrossSection(y);return (x+side*halfWidth)*S;};
+ g.save();g.beginPath();g.moveTo(edge(1,-1),S);
+ for(let i=1;i<=height;i+=.25)g.lineTo(edge(i,-1),i*S);
+ for(let i=height;i>=1;i-=.25)g.lineTo(edge(i,1),i*S);
+ g.closePath();g.clip();tombStone(g,w,h,S);g.restore();
+ for(const side of [-1,1]){
+  g.beginPath();g.moveTo(edge(1,side),S);
+  for(let y=1;y<=height;y+=.25)g.lineTo(edge(y,side),y*S);
+  g.lineWidth=.64*S;g.strokeStyle='#312b28';g.stroke();
+  g.lineWidth=.17*S;g.strokeStyle='#a08761';g.stroke();
+  for(let y=1.2;y<height;y+=1.15){
+   const x=edge(y,side),shift=Math.sin(y*11.7+side)*.15;
+   g.strokeStyle='#b79e712e';g.lineWidth=.065*S;g.beginPath();g.moveTo(x,y*S);g.lineTo(x+(.65+shift)*S*side,(y-.35+shift)*S);g.stroke();
+  }
+ }
+ for(const [i,y] of [4.3,13.8,21.1,29.4,37.8,45.6,53.5,60.3].entries()){
+  const {x,halfWidth}=world.tombCrossSection(y);
+  for(const side of [-1,1]){
+   const bx=(x+side*(halfWidth-.45))*S,by=y*S;
+   const glow=g.createRadialGradient(bx,by,0,bx,by,2.3*S);
+   glow.addColorStop(0,i%2?'#dcaf5959':'#80c8ac4a');glow.addColorStop(1,'#3b332800');
+   g.fillStyle=glow;g.fillRect(bx-2.3*S,by-2.3*S,4.6*S,4.6*S);
+   shade(g,bx,by,.43*S,.24*S,.62);g.fillStyle='#40362e';g.fillRect(bx-.14*S,by-.41*S,.28*S,.44*S);
+   g.fillStyle='#b79758';g.beginPath();g.ellipse(bx,by-.36*S,.20*S,.11*S,0,0,TAU);g.fill();
+   g.fillStyle=i%2?'#f5cc82':'#b5ecd6';g.beginPath();g.ellipse(bx,by-.45*S,.09*S,.13*S,0,0,TAU);g.fill();
+  }
+ }
+ g.save();g.translate(10*S,4.5*S);g.scale(S,S);g.strokeStyle='#d5af6a83';g.lineWidth=.055;
+ for(const r of [1.2,1.9,2.7]){g.beginPath();g.arc(0,0,r,0,TAU);g.stroke();}
+ g.rotate(Math.PI/4);g.strokeRect(-1.5,-1.5,3,3);g.restore();
+}
+let tombBitmap=null;
+function tombBackdrop(zone){
+ if(!ready()||!image('cave'))return null;
+ if(!tombBitmap){
+  const {width,height}=root.RemnantWorld.dimensions(zone),scale=28;
+  tombBitmap=root.document.createElement('canvas');tombBitmap.width=width*scale;tombBitmap.height=height*scale;
+  tombGround(tombBitmap.getContext('2d',{alpha:false}),zone,scale);
+ }
+ return tombBitmap;
+}
 function caveScenery(g,bounds,pools,items,S){
  caveGround(g,bounds,pools,S,items.deepCave);
  if(items.deepCave){
@@ -188,7 +245,12 @@ function frontierArenaRoad(g,points,S){
  g.strokeStyle='#29232245';g.lineWidth=.10*S;draw(-.48);draw(.48);
  g.restore();
 }
-function arena(g,layout,S=60){const {theme}=layout,w=20*S,h=12*S;if(theme==='cave'){
+function arena(g,layout,S=60){const {theme}=layout,w=20*S,h=12*S;if(theme==='tomb'){
+ tombStone(g,w,h,S);
+ g.save();g.translate(10*S,6*S);g.scale(S,S);g.strokeStyle='#d5b47b68';g.lineWidth=.05;
+ for(const r of layout.tombBoss?[1.9,2.5,3.6,4.2]:[1.8,2.5]){g.beginPath();g.ellipse(0,0,r,r*.67,0,0,TAU);g.stroke();}
+ g.restore();return ready();
+}if(theme==='cave'){
  const bounds={x:0,y:0,w,h};
  if(!caveReady()){caveGround(g,bounds,layout.cavePools||[],S,layout.deepCave);return false;}
  caveScenery(g,bounds,layout.cavePools||[],layout,S);return true;
@@ -294,6 +356,6 @@ function mawlesArenaGround(g,layout,S=60){g.save();g.scale(S,S);
  const b=layout.waterfallBackdrop;if(b)bitmap('mawles',0,g,b.x,b.y,b.w,b.h);g.restore();}
 function arenaMotion(g,layout,now=0,S=60){const b=layout.waterfallBackdrop;if(!b)return;const scale=b.w/36;g.save();g.translate((b.x-2*scale)*S,(b.y+.6*scale)*S);mawlesMotion(g,{id:'mawles'},now,scale*S);g.restore();}
 const mapPreviews=new WeakMap();
-function minimap(zone){if(!ready()||zone.id==='frontier'&&!image('frontier')||zone.id==='mawles'&&(!image('mawles')||!image('ridge')))return null;if(mapPreviews.has(zone))return mapPreviews.get(zone);const d=root.RemnantWorld.dimensions(zone),S=12,c=root.document.createElement('canvas');c.width=Math.round(d.width*S);c.height=Math.round(d.height*S);const g=c.getContext('2d');g.fillStyle='#293d32';g.fillRect(0,0,c.width,c.height);const bounds={x:0,y:0,w:c.width,h:c.height};if(zone.cave){if(!caveReady())return null;caveScenery(g,bounds,zone.obstacles.filter(o=>o.type==='cavePool'),zone,S);}else{if(!terrain(g,zone.id,bounds,S))return null;frontierGround(g,zone,S);for(const p of zone.props||[])frontierProp(g,p,S);for(const o of [...zone.obstacles].sort((a,b)=>a.y+(a.h||0)-b.y-(b.h||0)))obstacle(g,o,{S,zoneId:zone.id});}const url=c.toDataURL('image/png');mapPreviews.set(zone,url);return url;}
-root.RemnantWorldArt={caveGround,caveBackdrop,caveReady,mawlesBackdrop,isMawlesGroundCover,arenaMotion,mawlesArenaGround,MAWLES_FLOW_MS,meadowProp,mawlesGround,mawlesMotion,ATLAS,GROUND,RESOURCE,image,ready,minimap,bitmap,terrain,frontierGround,frontierProp,frontierObstacleOpacity,FRONTIER_PROPS,obstacle,resource,arena,fire,atmosphere};
+function minimap(zone){if(!ready()||zone.id==='frontier'&&!image('frontier')||zone.id==='mawles'&&(!image('mawles')||!image('ridge')))return null;if(mapPreviews.has(zone))return mapPreviews.get(zone);const d=root.RemnantWorld.dimensions(zone),S=12,c=root.document.createElement('canvas');c.width=Math.round(d.width*S);c.height=Math.round(d.height*S);const g=c.getContext('2d');g.fillStyle='#293d32';g.fillRect(0,0,c.width,c.height);const bounds={x:0,y:0,w:c.width,h:c.height};if(zone.tomb){const background=tombBackdrop(zone);if(!background)return null;g.drawImage(background,0,0,c.width,c.height);}else if(zone.cave){if(!caveReady())return null;caveScenery(g,bounds,zone.obstacles.filter(o=>o.type==='cavePool'),zone,S);}else{if(!terrain(g,zone.id,bounds,S))return null;frontierGround(g,zone,S);for(const p of zone.props||[])frontierProp(g,p,S);for(const o of [...zone.obstacles].sort((a,b)=>a.y+(a.h||0)-b.y-(b.h||0)))obstacle(g,o,{S,zoneId:zone.id});}const url=c.toDataURL('image/png');mapPreviews.set(zone,url);return url;}
+root.RemnantWorldArt={tombGround,tombBackdrop,caveGround,caveBackdrop,caveReady,mawlesBackdrop,isMawlesGroundCover,arenaMotion,mawlesArenaGround,MAWLES_FLOW_MS,meadowProp,mawlesGround,mawlesMotion,ATLAS,GROUND,RESOURCE,image,ready,minimap,bitmap,terrain,frontierGround,frontierProp,frontierObstacleOpacity,FRONTIER_PROPS,obstacle,resource,arena,fire,atmosphere};
 })(globalThis);

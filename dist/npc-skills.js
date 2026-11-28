@@ -7,11 +7,14 @@ Object.assign(ART_GROUPS,{frontierThief:['frontier',0],frontierInfantry:['fronti
 Object.assign(ART_GROUPS,{flowerchomper:['mawles',1],silverlion:['mawles',2],monkey:['mawles',3]});
 Object.assign(ART_GROUPS,{venomCobra:['cave',0],caveApe:['cave',1],caveBear:['cave',2]});
 Object.assign(ART_GROUPS,{venomSpider:['deepcave',0],venomScorpion:['deepcave',1]});
+const TOMB_KINDS=['tombDigger','tombMage','tombBrawler','tombThief','tattankhamun','tombMummy'];
+TOMB_KINDS.forEach((kind,row)=>{ART_GROUPS[kind]=['tomb',row];});
 const ART_SHEETS={"beasts": {"rows": 4, "width": 1261, "height": 1247, "aspect": 1.0112269446672013}, "raiders": {"rows": 4, "width": 1448, "height": 1086, "aspect": 1.3333333333333333}, "cursed": {"rows": 3, "width": 1448, "height": 1086, "aspect": 1.0}, "lords": {"rows": 3, "width": 1448, "height": 1086, "aspect": 1.0}};
 ART_SHEETS.frontier={rows:6,width:1142,height:1377,aspect:1142*6/(1377*4)};
 ART_SHEETS.mawles={rows:4,width:1024,height:1024,aspect:1};
 ART_SHEETS.cave={rows:3,width:1024,height:768,aspect:1};
 ART_SHEETS.deepcave={rows:2,width:768,height:384,aspect:1};
+ART_SHEETS.tomb={rows:6,width:768,height:1152,aspect:1};
 function kindFor(actor){return actor.rank==='miniboss'?(actor.archetype||'alpha'):actor.species==='wolf'?'wolf':actor.archetype||actor.id;}
 function kit(actor){
  const kind=kindFor(actor),[atlas,row]=ART_GROUPS[kind]||ART_GROUPS.guard;
@@ -23,6 +26,31 @@ function buildKit(actor){
  const hit=(id,name,icon,range,cost,cd,min,max,status,coefficient=1)=>({id:`npc-${kind}-${id}`,name,icon,activation:'active',kind:'enemy',type:'action',range,cost,cd,damageType:type,[type]:{min:{[attr]:coefficient*scale,base:(min+.2*n)*scale},max:{[attr]:coefficient*scale,base:(max+.2*n)*scale}},...(status?{status:{requiresHit:true,...status}}:{})});
  const buff=(id,name,icon,e)=>({id:`npc-${kind}-${id}`,name,icon,activation:'active',kind:'self',type:'bonus',range:0,cost:2,cd:3,buffs:[e]});
  const basic={id:'attack',name:kind==='wolf'||kind==='alpha'?'Cắn xé':'Đánh thường',icon:actor.icon||'⚔',activation:'active',type:'action',cost:0,cd:0,kind:'enemy',range:actor.range||1.5,damageType:type,[type]:{min:{[attr]:.85*scale},max:{[attr]:1.05*scale}}};
+ const withFist=(skill,portion=.23)=>({...skill,physical:{min:{innerPower:portion*scale},max:{innerPower:(portion+.07)*scale}}});
+ if(kind==='tombDigger')return [{...basic,name:'Vung Xẻng'},
+  hit('shovel','Bổ Xẻng','⚒',1.5,3,2,3,6,{type:'offBalance',turns:1,chance:45,power:.2}),
+  hit('ram','Quật Cán Xẻng','✦',1.5,4,3,2,5,{type:'knockback',turns:0,chance:50,distance:1}),
+  buff('brace','Trụ Chân','◇',{type:'armorWard',turns:2,power:.15})];
+ if(kind==='tombMage')return [{...basic,name:'Tia Cổ Tự'},
+  hit('inscript','Ấn Cổ Văn','◈',4.5,3,2,3,6,{type:'resistBreak',turns:2,chance:45,power:.15}),
+  {...hit('sand','Mưa Cát Cổ Mộ','✦',4,4,3,2,6,{type:'blind',turns:1,chance:35,power:.15},.9),kind:'area',radius:1.45},
+  {...buff('ward','Phù Văn Hộ Thể','◇',{type:'npcStats',name:'Phù Văn Hộ Thể',turns:2,statPercent:{magicResist:.18}}),cost:3,cd:4}];
+ if(kind==='tombBrawler')return [withFist({...basic,name:'Quyền Phù Văn'}),
+  withFist(hit('fist','Hắc Quyền','✦',1.5,3,2,3,6,{type:'weakness',turns:1,chance:35,power:.15}),.26),
+  withFist({...hit('smash','Chấn Quyền','◉',0,4,3,1,5,null,.79),kind:'self',radius:1.65},.18),
+  buff('fury','Gồng Quyền','◇',{type:'preyStrike',turns:2,power:.13})];
+ if(kind==='tombThief')return [{...basic,name:'Song Dao'},
+  {...hit('ambush','Ẩn Bộ Đột Kích','◈',4,4,3,3,7,null,1.06),teleportToTarget:true},
+  hit('cut','Lưỡi Dao Chớp','✦',1.5,3,2,3,5,{type:'bleed',turns:2,chance:40}),
+  buff('smoke','Lẩn Trong Bụi','◇',{type:'evasionBuff',turns:2,amount:9})];
+ if(kind==='tattankhamun')return [withFist({...basic,name:'Trượng Vương Mộ',status:{type:'disease',turns:2,chance:35,requiresHit:true}},.25),
+  withFist({...hit('bind','Băng Vải Đoạt Hồn','◈',4.8,4,3,2,6,{type:'pull',turns:0,chance:100,fixedDistance:2},.83),description:'Kéo mục tiêu về phía Tattankhamun tối đa 2 m khi trúng.'},.14),
+  withFist({...hit('wrath','Chấn Mộ','◉',0,5,4,4,8,{type:'stun',turns:1,chance:40},.93),kind:'self',radius:2.2},.21),
+  {id:'npc-tattankhamun-summon',name:'Triệu Hồi Hộ Mộ',icon:'♟',kind:'self',activation:'active',type:'bonus',range:0,cost:4,cd:5,
+   npcSummon:'tombMummy',description:'Triệu hồi một Xác Ướp Hộ Mộ yếu ở vị trí trống bên cạnh. Tối đa một tay sai còn sống.'}];
+ if(kind==='tombMummy')return [{...basic,name:'Vuốt Vải Liệm'},
+  hit('claw','Vuốt Mục Rữa','✦',1.5,3,2,1,3,{type:'disease',turns:1,chance:15},.85),
+  hit('shove','Xô Ngã','◈',1.5,4,3,1,3,null,.94),buff('wrap','Quấn Băng','◇',{type:'armorWard',turns:1,power:.1})];
  if(kind==='venomCobra')return [
   {...basic,name:'Độc Tiễn'},
   hit('fang','Nọc Xà Đâm Xuyên','◈',4.8,3,2,4,7,{type:'poison',turns:2,chance:40},1),
@@ -188,7 +216,7 @@ function attackPlan(unit,observers,ctx,{visible,landingNear}){
  }
  return best;
 }
-function supportPlan(unit,all,enemies,attack,visible,dashFrom){
+function supportPlan(unit,all,enemies,attack,visible,dashFrom,summonNear){
  const C=root.RemnantCombat,near=Math.min(...enemies.map(target=>distance(unit,target)));
  const threatened=enemies.some(target=>distance(unit,target)<=(target.basic?.range||target.range||1.5)+1.2&&visible(unit,target));
  const ownHealth=unit.hp/unit.maxhp,candidateCost=attack?C.skillCost(unit,attack.skill):0;
@@ -200,7 +228,13 @@ function supportPlan(unit,all,enemies,attack,visible,dashFrom){
    : [unit];
   for(const target of potential){
    const cost=C.skillCost(unit,skill);
-   let value=0,point=null;
+   let value=0,point=null,summonPoint=null;
+   if(skill.npcSummon){
+    if(all.some(ally=>ally.hp>0&&ally.summonerId===unit.id))continue;
+    summonPoint=summonNear?.(unit);
+    if(!summonPoint)continue;
+    value+=8;
+   }
    if((skill.npcHeal||skill.healing)&&!target.statuses.disease&&target.hp/target.maxhp<.72)value+=5+4*(1-target.hp/target.maxhp);
    if(skill.shieldFlat&&!target.shield&&(threatened||ownHealth<.55))value+=ownHealth<.55?5.5:3.5;
    const recipients=skill.npcAllies?all.filter(ally=>ally.team===unit.team&&ally.hp>0
@@ -220,7 +254,7 @@ function supportPlan(unit,all,enemies,attack,visible,dashFrom){
    }else if(skill.npcDash)continue;
    if(unit.mana-cost<candidateCost)value-=5.5;
    value-=2.5*cost/Math.max(1,unit.mana)+Math.max(0,cost-R.energyRegen(unit))*.05;
-   if(value>1.25&&(!best||value>best.value))best={skill,target,point,value};
+   if(value>1.25&&(!best||value>best.value))best={skill,target,point,summonPoint,value};
   }
  }
  return best;

@@ -100,6 +100,15 @@ const REPEATABLES=[
 ];
 for(const {xp,relz,...d} of REPEATABLES)DEFINITIONS[d.id]={...d,type:'side',kind:'hunt',anyTarget:true,required:5,repeatable:true,objective:`Tiêu diệt 5 quái bất kỳ tại ${d.zoneId==='irrowa'?'rừng Irrawa':root.RemnantWorld.ZONES[d.zoneId].name}`,rewards:[{type:'xp',amount:xp},{type:'relz',amount:relz}]};
 const TRAINING_QUEST='anderson-companion-training';
+const TOMB_QUEST='mawles-tomb-secret';
+DEFINITIONS[TOMB_QUEST]={
+ id:TOMB_QUEST,name:'Khám phá bí mật thung lũng',type:'side',kind:'boss',npcId:'isaac',npcName:'Nhà khảo cổ Isaac',
+ zoneId:root.RemnantWorld.TOMB_ID,minLevel:30,eligible:[root.RemnantWorld.TOMB_BOSS],required:1,
+ objective:'Vào Cổ Mộ Lòng Hồ và hạ gục Xác Ướp Tattankhamun',
+ intro:'Ta tìm thấy một lối xuống cổ mộ dưới lòng hồ. Hãy vượt qua sáu chốt canh và hạ Tattankhamun ở khoang cuối. Khi hắn ngã xuống, ta sẽ mở cổng đưa ngươi về thung lũng.',
+ readyText:'Tattankhamun đã ngã xuống. Giờ ta có thể khảo sát cổ mộ an toàn. Cảm ơn ngươi đã giúp ta tìm ra bí mật của thung lũng.',
+ rewards:[{type:'xp',amount:500},{type:'relz',amount:425}]
+};
 DEFINITIONS[TRAINING_QUEST]={
  id:TRAINING_QUEST,name:'Bài học huấn luyện Đồng Hành',type:'side',kind:'tutorial',
  npcId:'anderson',npcName:'Anderson',zoneId:'solgaard',minLevel:root.RemnantCompanions.TRAINING_MIN_LEVEL,required:1,
