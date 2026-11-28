@@ -144,7 +144,7 @@ function create(bridge){
  }
  function tombChest(body,chest){
   const E=root.RemnantEconomy,p=bridge.profile();
-  body.innerHTML=`<span class="eyebrow">CỔ MỘ LÒNG HỒ</span><h2>${esc(chest.name)}</h2><p>Relz và một nhóm vật phẩm được chọn ngẫu nhiên.</p><div class="world-dialog-actions"><button data-world-close>Quay lại</button><button class="primary" id="tomb-open-chest">Mở rương</button></div>`;
+  body.innerHTML=`<span class="eyebrow">CỔ MỘ LÒNG HỒ</span><h2>${esc(chest.name)}</h2><p>Rương chứa Relz và có thể cho nhiều nhóm vật phẩm trong cùng lần mở.</p><div class="world-dialog-actions"><button data-world-close>Quay lại</button><button class="primary" id="tomb-open-chest">Mở rương</button></div>`;
   body.querySelector('[data-world-close]').onclick=closeModal;
   body.querySelector('#tomb-open-chest').onclick=()=>{
    if(!zone.tomb||selectedEntity?.id!==chest.id||state.collected.includes(chest.id)||chest.stage>W.tombStage(state))return;

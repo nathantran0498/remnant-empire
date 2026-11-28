@@ -74,6 +74,7 @@ const MINIBOSS_LOOT=[{rarity:'Uncommon',weight:50},{rarity:'Rare',weight:30},{ra
 const lootRoll=random=>Math.max(0,Math.min(.999999999,Number(random())||0));
 function equipmentDropPool(level,rarity){const items=root.RemnantProgression.standardItems().filter(i=>i.rarity===rarity&&i.requiredLevel<=R.clampLevel(level)),highest=new Map(),family=i=>i.slot+':'+i.classes.join('|');for(const item of items)highest.set(family(item),Math.max(highest.get(family(item))||0,item.requiredLevel));return items.filter(i=>i.requiredLevel===highest.get(family(i)));}
 const TOMB_RARITIES={silver:[['Common',58],['Uncommon',32],['Rare',10]],gold:[['Uncommon',52],['Rare',35],['Epic',13]],boss:MINIBOSS_LOOT.map(({rarity,weight})=>[rarity,weight])};
+const TOMB_CHEST_CHANCES={silver:{gear:.32,scroll:.30,potion:.36,token:.42},gold:{gear:.45,craft:.34,potion:.42,scroll:.36,token:.48}};
 const randomEntry=(values,random)=>values[Math.floor(lootRoll(random)*values.length)];
 function tombGear(level,grade,count,random){
  return Array.from({length:count},()=>{
@@ -86,22 +87,23 @@ function tombGear(level,grade,count,random){
 function tombScrolls(count,min,max,random){return Array.from({length:count},()=>({kind:'scroll',id:'knowledge-scroll-'+R.rollInt(min,max,random),amount:1}));}
 function tombTokens(amount){return {kind:'material',id:root.RemnantWorld.TOMB_TOKEN,amount};}
 function tombChestLoot(level,grade,random=Math.random){
- const gold=grade==='gold',roll=(min,max)=>R.rollInt(min,max,random);
+ const gold=grade==='gold',roll=(min,max)=>R.rollInt(min,max,random),chest=gold?'gold':'silver';
  const relz=roll(...(gold?[210,360]:[65,135]));
- const categories=gold?['gear','craft','potion','scroll','token']:['gear','scroll','potion','token'];
- const category=randomEntry(categories,random);
- let drops;
- if(category==='gear')drops=tombGear(level,grade,roll(1,gold?3:2),random);
- else if(category==='scroll')drops=tombScrolls(roll(1,2),1,gold?3:2,random);
- else if(category==='token')drops=[tombTokens(gold?roll(2,4):roll(1,2))];
- else if(category==='potion'){
-  const tier=Math.max(...Object.values(ITEMS).filter(i=>(i.requiredLevel||1)<=level).map(i=>i.requiredLevel||1));
-  const potions=Object.values(ITEMS).filter(i=>(i.requiredLevel||1)===tier);
-  drops=Array.from({length:gold?roll(2,3):roll(1,2)},()=>({kind:'item',id:randomEntry(potions,random).id,amount:1}));
- }else{
+ const categories=Object.entries(TOMB_CHEST_CHANCES[chest]);
+ const selected=categories.filter(([,chance])=>lootRoll(random)<chance);
+ if(!selected.length)selected.push(randomEntry(categories,random));
+ const drops=selected.flatMap(([category])=>{
+  if(category==='gear')return tombGear(level,chest,roll(1,gold?3:2),random);
+  if(category==='scroll')return tombScrolls(roll(1,2),1,gold?3:2,random);
+  if(category==='token')return [tombTokens(gold?roll(2,4):roll(1,2))];
+  if(category==='potion'){
+   const tier=Math.max(...Object.values(ITEMS).filter(i=>(i.requiredLevel||1)<=level).map(i=>i.requiredLevel||1));
+   const potions=Object.values(ITEMS).filter(i=>(i.requiredLevel||1)===tier);
+   return Array.from({length:gold?roll(2,3):roll(1,2)},()=>({kind:'item',id:randomEntry(potions,random).id,amount:1}));
+  }
   const materials=Object.entries(root.RemnantWorld.MATERIALS).filter(([,item])=>item.tier>=1&&item.tier<=3);
-  drops=Array.from({length:roll(1,3)},()=>({kind:'material',id:randomEntry(materials,random)[0],amount:1}));
- }
+  return Array.from({length:roll(1,3)},()=>({kind:'material',id:randomEntry(materials,random)[0],amount:1}));
+ });
  return {relz,drops};
 }
 function tombBattleLoot(level,boss,random=Math.random){

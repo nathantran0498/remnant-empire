@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {model} from './model.mjs';
 import {setup,until} from './helpers.mjs';
 
@@ -75,19 +76,22 @@ test('tomb loot respects the chest tiers, guarantees clear rewards, and applies 
   assert.equal(boss.find(d=>d.id===W.TOMB_TOKEN).amount,10);
   assert.equal(E.tombBattleLoot(level,false,()=>0)[0].amount,1);
   for(const grade of ['silver','gold']){
-   const kinds=new Set();
-   for(let i=0;i<20;i++){
-    let draws=0;
-    const {drops,relz}=E.tombChestLoot(level,grade,()=>draws++===1?i/20:.999);
-    assert.ok(relz>=(grade==='gold'?210:65));
-    for(const d of drops){
-     kinds.add(d.kind);
-     if(d.kind==='gear')assert.ok((grade==='gold'?['Uncommon','Rare','Epic']:['Common','Uncommon','Rare']).includes(P.standardItems().find(g=>g.id===d.id).rarity));
-     if(d.kind==='item')assert.ok(d.id.startsWith('copper-'));
-     if(d.kind==='scroll')assert.ok(E.KNOWLEDGE_SCROLLS[d.id].tier<=(grade==='gold'?3:2));
-    }
-   }
-   assert.deepEqual([...kinds].sort(),['gear','item','material','scroll']);
+   const gold=grade==='gold';
+   let draws=0;
+   const {drops,relz}=E.tombChestLoot(level,grade,()=>draws++<=(gold?5:4)?0:.999);
+   assert.equal(relz,gold?210:65);
+   const gear=drops.filter(d=>d.kind==='gear'),potions=drops.filter(d=>d.kind==='item'),scrolls=drops.filter(d=>d.kind==='scroll');
+   const craft=drops.filter(d=>d.kind==='material'&&d.id!==W.TOMB_TOKEN);
+   assert.equal(gear.length,gold?3:2);
+   assert.ok(gear.every(d=>P.standardItems().find(g=>g.id===d.id).rarity===(gold?'Epic':'Rare')));
+   assert.equal(potions.length,gold?3:2);
+   assert.ok(potions.every(d=>d.id.startsWith('copper-')));
+   assert.equal(scrolls.length,2);
+   assert.ok(scrolls.every(d=>E.KNOWLEDGE_SCROLLS[d.id].tier===(gold?3:2)));
+   assert.equal(craft.length,gold?3:0);
+   assert.ok(craft.every(d=>W.MATERIALS[d.id].tier>=1&&W.MATERIALS[d.id].tier<=3));
+   assert.equal(drops.find(d=>d.id===W.TOMB_TOKEN).amount,gold?4:2);
+   assert.equal(E.tombChestLoot(level,grade,()=>.999).drops.length,1);
   }
  }
  const boss=C.makeActor(W.enemyStats({type:W.TOMB_BOSS,level:40}),{team:'enemy'});
@@ -103,6 +107,18 @@ test('tomb loot respects the chest tiers, guarantees clear rewards, and applies 
  assert.equal(summon.npcSummon,'tombMummy');
 });
 
+test('Isaac and all six tomb enemies have distinct portrait cells shared by both versions',()=>{
+ const {W,Art}=model();
+ const ids=['tombDigger','tombMage','tombBrawler','tombThief',W.TOMB_BOSS,'tombMummy'];
+ const actorIds=ids.map(type=>W.enemyStats({type,level:30})).concat(W.ISAAC);
+ const portraits=actorIds.map(actor=>Art.html(actor));
+ assert.ok(portraits.every(html=>html.includes('data-actor-sheet="tomb-portraits"')));
+ assert.equal(new Set(portraits.map(html=>html.match(/background-position:([^";]+)/)[1])).size,7);
+ assert.match(Art.html({...W.ISAAC,id:'isaac-tomb'}),/66\.66666666666667% 100%/);
+ const offline=readFileSync(new URL('../dist/Remnant-of-the-Empire.html',import.meta.url),'utf8');
+ assert.match(offline,/\.actor-art\.tomb-portrait\{background-image:url\(data:image\/webp;base64,/);
+});
+
 for(const standalone of [false,true])test(`Isaac, six wins, chest, summon, boss exit and quest claim (${standalone?'offline':'web'})`,async()=>{
  const h=setup({create:false,battle:false,standalone,saved:fixture()});
  try{
@@ -116,7 +132,7 @@ for(const standalone of [false,true])test(`Isaac, six wins, chest, summon, boss 
   h.rules.CLASSES.Wizard.base.health=100000;
   h.$('#continue-character').click();
   assert.ok(h.$('[data-world-entity="isaac"]'));
-  walk(w,'isaac');h.$(`[data-npc-quest="${questId}"]`).click();h.$('#quest-accept').click();h.$('#quest-back').click();
+  walk(w,'isaac');assert.ok(h.$('.world-dialog-portrait [data-actor-sheet="tomb-portraits"]'));h.$(`[data-npc-quest="${questId}"]`).click();h.$('#quest-accept').click();h.$('#quest-back').click();
   assert.equal(h.$('#isaac-shop'),null);
   h.$('#isaac-enter').click();
   assert.equal(w.currentZone,W.TOMB_ID);
@@ -138,6 +154,7 @@ for(const standalone of [false,true])test(`Isaac, six wins, chest, summon, boss 
   assert.ok(h.$('#battle-view').hidden);
   for(const [index,group] of groups.entries()){
    walk(w,group.id);
+   assert.ok(h.$('.encounter-members [data-actor-sheet="tomb-portraits"]'));
    const openLevel=saved(h).level;
    h.$('#world-fight').click();await h.ready();
    assert.equal(roster.filter(u=>u.team==='enemy').length,index===6?1:3);
@@ -162,6 +179,7 @@ for(const standalone of [false,true])test(`Isaac, six wins, chest, summon, boss 
     walk(w,'tomb-silver-1');const before=saved(h).relz;
     h.$('#tomb-open-chest').click();
     assert.ok(saved(h).relz>before);
+    for(const kind of ['equipment','scroll','item','material'])assert.ok(h.$(`#world-modal-content [data-loot-kind="${kind}"]`));
     assert.ok(W.normalize(saved(h).world).collected.includes('tomb-silver-1'));
     h.$('[data-world-close]').click();
     assert.equal(h.$('[data-world-entity="tomb-silver-1"]'),null);

@@ -845,3 +845,4 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 #mini-map-surface.tomb-minimap{width:min(100%, calc(68dvh * 20 / 65));margin:0 auto}
 .art-tomb{background-image:url(skill-tomb.webp)}
 .actor-art[data-actor-sheet="tomb"]{background-image:url(actor-tomb.webp)}
+.actor-art.tomb-portrait{background-image:url(tomb-portraits.webp);background-size:400% 200%}
