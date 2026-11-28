@@ -1,5 +1,5 @@
 {
-  "source": "Remnant-of-the-Empire_Danh-sach-trang-bi_v0.51.7.docx (revised upload)",
+  "source": "Remnant-of-the-Empire_Danh-sach-trang-bi_Common-Mythic_v0.67.0.docx (revised upload)",
   "corrections": [
     {
       "name": "Huyễn Ảnh Ma Cung",
@@ -119,7 +119,7 @@
         "Fighter"
       ],
       "primary": {
-        "strength": 5
+        "strength": 8
       },
       "price": 30
     },
@@ -132,7 +132,7 @@
         "Fighter"
       ],
       "primary": {
-        "strength": 9
+        "strength": 14
       },
       "price": 90
     },
@@ -145,7 +145,7 @@
         "Fighter"
       ],
       "primary": {
-        "strength": 14
+        "strength": 21
       },
       "price": 165
     },
@@ -158,7 +158,7 @@
         "Fighter"
       ],
       "primary": {
-        "strength": 21
+        "strength": 29
       },
       "price": 315
     },
@@ -171,7 +171,7 @@
         "Fighter"
       ],
       "primary": {
-        "strength": 30
+        "strength": 38
       },
       "price": 465
     },
@@ -184,8 +184,8 @@
         "Paladin"
       ],
       "primary": {
-        "strength": 4,
-        "innerPower": 1
+        "strength": 6,
+        "innerPower": 2
       },
       "price": 30
     },
@@ -198,8 +198,8 @@
         "Paladin"
       ],
       "primary": {
-        "strength": 7,
-        "innerPower": 2
+        "strength": 11,
+        "innerPower": 3
       },
       "price": 90
     },
@@ -212,7 +212,7 @@
         "Paladin"
       ],
       "primary": {
-        "strength": 10,
+        "strength": 17,
         "innerPower": 4
       },
       "price": 165
@@ -226,7 +226,7 @@
         "Paladin"
       ],
       "primary": {
-        "strength": 15,
+        "strength": 23,
         "innerPower": 6
       },
       "price": 315
@@ -240,8 +240,8 @@
         "Paladin"
       ],
       "primary": {
-        "strength": 21,
-        "innerPower": 9
+        "strength": 30,
+        "innerPower": 8
       },
       "price": 465
     },
@@ -254,7 +254,7 @@
         "Rogue"
       ],
       "primary": {
-        "strength": 5
+        "strength": 8
       },
       "price": 30
     },
@@ -267,7 +267,7 @@
         "Rogue"
       ],
       "primary": {
-        "strength": 9
+        "strength": 14
       },
       "price": 90
     },
@@ -280,7 +280,7 @@
         "Rogue"
       ],
       "primary": {
-        "strength": 14
+        "strength": 21
       },
       "price": 165
     },
@@ -293,7 +293,7 @@
         "Rogue"
       ],
       "primary": {
-        "strength": 21
+        "strength": 29
       },
       "price": 315
     },
@@ -306,7 +306,7 @@
         "Rogue"
       ],
       "primary": {
-        "strength": 30
+        "strength": 38
       },
       "price": 465
     },
@@ -319,7 +319,7 @@
         "Ranger"
       ],
       "primary": {
-        "strength": 5
+        "strength": 8
       },
       "price": 30
     },
@@ -332,7 +332,7 @@
         "Ranger"
       ],
       "primary": {
-        "strength": 9
+        "strength": 14
       },
       "price": 90
     },
@@ -345,7 +345,7 @@
         "Ranger"
       ],
       "primary": {
-        "strength": 14
+        "strength": 21
       },
       "price": 165
     },
@@ -358,7 +358,7 @@
         "Ranger"
       ],
       "primary": {
-        "strength": 21
+        "strength": 29
       },
       "price": 315
     },
@@ -371,7 +371,7 @@
         "Ranger"
       ],
       "primary": {
-        "strength": 30
+        "strength": 38
       },
       "price": 465
     },
@@ -384,8 +384,8 @@
         "Warlock"
       ],
       "primary": {
-        "strength": 1,
-        "innerPower": 4
+        "strength": 2,
+        "innerPower": 6
       },
       "price": 30
     },
@@ -398,8 +398,8 @@
         "Warlock"
       ],
       "primary": {
-        "strength": 2,
-        "innerPower": 7
+        "strength": 3,
+        "innerPower": 11
       },
       "price": 90
     },
@@ -413,7 +413,7 @@
       ],
       "primary": {
         "strength": 4,
-        "innerPower": 10
+        "innerPower": 17
       },
       "price": 165
     },
@@ -427,7 +427,7 @@
       ],
       "primary": {
         "strength": 6,
-        "innerPower": 15
+        "innerPower": 23
       },
       "price": 315
     },
@@ -440,8 +440,8 @@
         "Warlock"
       ],
       "primary": {
-        "strength": 9,
-        "innerPower": 21
+        "strength": 8,
+        "innerPower": 30
       },
       "price": 465
     },
@@ -454,7 +454,7 @@
         "Wizard"
       ],
       "primary": {
-        "innerPower": 5
+        "innerPower": 10
       },
       "price": 30
     },
@@ -467,7 +467,7 @@
         "Wizard"
       ],
       "primary": {
-        "innerPower": 9
+        "innerPower": 16
       },
       "price": 90
     },
@@ -480,7 +480,7 @@
         "Wizard"
       ],
       "primary": {
-        "innerPower": 14
+        "innerPower": 23
       },
       "price": 165
     },
@@ -493,7 +493,7 @@
         "Wizard"
       ],
       "primary": {
-        "innerPower": 21
+        "innerPower": 31
       },
       "price": 315
     },
@@ -506,7 +506,7 @@
         "Wizard"
       ],
       "primary": {
-        "innerPower": 30
+        "innerPower": 40
       },
       "price": 465
     },
@@ -520,8 +520,8 @@
         "Paladin"
       ],
       "primary": {
-        "armor": 3,
-        "magicResist": 1
+        "armor": 6,
+        "magicResist": 4
       },
       "price": 30
     },
@@ -535,8 +535,8 @@
         "Paladin"
       ],
       "primary": {
-        "armor": 5,
-        "magicResist": 3
+        "armor": 10,
+        "magicResist": 6
       },
       "price": 90
     },
@@ -550,8 +550,8 @@
         "Paladin"
       ],
       "primary": {
-        "armor": 9,
-        "magicResist": 5
+        "armor": 17,
+        "magicResist": 9
       },
       "price": 240
     },
@@ -565,8 +565,8 @@
         "Paladin"
       ],
       "primary": {
-        "armor": 15,
-        "magicResist": 7
+        "armor": 26,
+        "magicResist": 14
       },
       "price": 390
     },
@@ -580,8 +580,8 @@
         "Paladin"
       ],
       "primary": {
-        "armor": 2,
-        "health": 10
+        "armor": 3,
+        "magicResist": 1
       },
       "price": 30
     },
@@ -595,8 +595,8 @@
         "Paladin"
       ],
       "primary": {
-        "armor": 4,
-        "health": 15
+        "armor": 5,
+        "magicResist": 3
       },
       "price": 90
     },
@@ -610,8 +610,8 @@
         "Paladin"
       ],
       "primary": {
-        "armor": 6,
-        "health": 20
+        "armor": 9,
+        "magicResist": 5
       },
       "price": 165
     },
@@ -625,8 +625,8 @@
         "Paladin"
       ],
       "primary": {
-        "armor": 10,
-        "health": 28
+        "armor": 14,
+        "magicResist": 10
       },
       "price": 315
     },
@@ -640,8 +640,8 @@
         "Paladin"
       ],
       "primary": {
-        "armor": 14,
-        "health": 36
+        "armor": 21,
+        "magicResist": 15
       },
       "price": 465
     },
@@ -655,8 +655,8 @@
         "Ranger"
       ],
       "primary": {
-        "armor": 2,
-        "magicResist": 2
+        "armor": 5,
+        "magicResist": 5
       },
       "price": 30
     },
@@ -670,8 +670,8 @@
         "Ranger"
       ],
       "primary": {
-        "armor": 4,
-        "magicResist": 4
+        "armor": 8,
+        "magicResist": 8
       },
       "price": 90
     },
@@ -685,8 +685,8 @@
         "Ranger"
       ],
       "primary": {
-        "armor": 7,
-        "magicResist": 7
+        "armor": 13,
+        "magicResist": 13
       },
       "price": 240
     },
@@ -700,8 +700,8 @@
         "Ranger"
       ],
       "primary": {
-        "armor": 11,
-        "magicResist": 11
+        "armor": 20,
+        "magicResist": 20
       },
       "price": 390
     },
@@ -715,8 +715,8 @@
         "Ranger"
       ],
       "primary": {
-        "armor": 1,
-        "magicResist": 1
+        "armor": 2,
+        "magicResist": 2
       },
       "price": 30
     },
@@ -730,8 +730,8 @@
         "Ranger"
       ],
       "primary": {
-        "armor": 2,
-        "magicResist": 2
+        "armor": 4,
+        "magicResist": 4
       },
       "price": 90
     },
@@ -745,8 +745,8 @@
         "Ranger"
       ],
       "primary": {
-        "armor": 3,
-        "magicResist": 3
+        "armor": 7,
+        "magicResist": 7
       },
       "price": 165
     },
@@ -760,8 +760,8 @@
         "Ranger"
       ],
       "primary": {
-        "armor": 5,
-        "magicResist": 5
+        "armor": 12,
+        "magicResist": 12
       },
       "price": 315
     },
@@ -775,8 +775,8 @@
         "Ranger"
       ],
       "primary": {
-        "armor": 7,
-        "magicResist": 7
+        "armor": 18,
+        "magicResist": 18
       },
       "price": 465
     },
@@ -790,8 +790,8 @@
         "Wizard"
       ],
       "primary": {
-        "armor": 1,
-        "magicResist": 3
+        "armor": 4,
+        "magicResist": 6
       },
       "price": 30
     },
@@ -805,8 +805,8 @@
         "Wizard"
       ],
       "primary": {
-        "armor": 3,
-        "magicResist": 5
+        "armor": 6,
+        "magicResist": 10
       },
       "price": 90
     },
@@ -820,8 +820,8 @@
         "Wizard"
       ],
       "primary": {
-        "armor": 5,
-        "magicResist": 9
+        "armor": 9,
+        "magicResist": 17
       },
       "price": 240
     },
@@ -835,8 +835,8 @@
         "Wizard"
       ],
       "primary": {
-        "armor": 7,
-        "magicResist": 15
+        "armor": 14,
+        "magicResist": 26
       },
       "price": 390
     },
@@ -850,8 +850,8 @@
         "Wizard"
       ],
       "primary": {
-        "magicResist": 2,
-        "energy": 3
+        "armor": 1,
+        "magicResist": 3
       },
       "price": 30
     },
@@ -865,8 +865,8 @@
         "Wizard"
       ],
       "primary": {
-        "magicResist": 4,
-        "energy": 5
+        "armor": 3,
+        "magicResist": 5
       },
       "price": 90
     },
@@ -880,8 +880,8 @@
         "Wizard"
       ],
       "primary": {
-        "magicResist": 6,
-        "energy": 8
+        "armor": 5,
+        "magicResist": 9
       },
       "price": 165
     },
@@ -895,8 +895,8 @@
         "Wizard"
       ],
       "primary": {
-        "magicResist": 10,
-        "energy": 12
+        "armor": 10,
+        "magicResist": 14
       },
       "price": 315
     },
@@ -910,8 +910,8 @@
         "Wizard"
       ],
       "primary": {
-        "magicResist": 14,
-        "energy": 17
+        "armor": 15,
+        "magicResist": 21
       },
       "price": 465
     },
@@ -929,7 +929,7 @@
         "Wizard"
       ],
       "primary": {
-        "accuracy": 3
+        "accuracy": 6
       },
       "price": 30
     },
@@ -947,7 +947,7 @@
         "Wizard"
       ],
       "primary": {
-        "accuracy": 7
+        "accuracy": 11
       },
       "price": 90
     },
@@ -965,7 +965,7 @@
         "Wizard"
       ],
       "primary": {
-        "accuracy": 11
+        "accuracy": 17
       },
       "price": 240
     },
@@ -983,7 +983,7 @@
         "Wizard"
       ],
       "primary": {
-        "accuracy": 16
+        "accuracy": 24
       },
       "price": 390
     },
@@ -1001,7 +1001,7 @@
         "Wizard"
       ],
       "primary": {
-        "evasion": 2
+        "evasion": 3
       },
       "price": 30
     },
@@ -1019,7 +1019,7 @@
         "Wizard"
       ],
       "primary": {
-        "evasion": 4
+        "evasion": 6
       },
       "price": 90
     },
@@ -1037,7 +1037,7 @@
         "Wizard"
       ],
       "primary": {
-        "evasion": 7
+        "evasion": 10
       },
       "price": 240
     },
@@ -1055,7 +1055,7 @@
         "Wizard"
       ],
       "primary": {
-        "evasion": 10
+        "evasion": 15
       },
       "price": 390
     },
@@ -1073,8 +1073,8 @@
         "Wizard"
       ],
       "primary": {
-        "strength": 3,
-        "critChance": 0.5
+        "innerPower": 3,
+        "energy": 3
       },
       "price": 165
     },
@@ -1092,8 +1092,8 @@
         "Wizard"
       ],
       "primary": {
-        "innerPower": 3,
-        "internalEnergy": 2
+        "strength": 3,
+        "health": 8
       },
       "price": 165
     },
@@ -1111,8 +1111,8 @@
         "Wizard"
       ],
       "primary": {
-        "strength": 6,
-        "critChance": 0.5
+        "innerPower": 5,
+        "energy": 5
       },
       "price": 315
     },
@@ -1130,8 +1130,8 @@
         "Wizard"
       ],
       "primary": {
-        "innerPower": 6,
-        "internalEnergy": 2
+        "strength": 5,
+        "health": 14
       },
       "price": 315
     },
@@ -1149,8 +1149,8 @@
         "Wizard"
       ],
       "primary": {
-        "strength": 10,
-        "critChance": 1
+        "innerPower": 9,
+        "energy": 9
       },
       "price": 465
     },
@@ -1168,8 +1168,8 @@
         "Wizard"
       ],
       "primary": {
-        "innerPower": 10,
-        "internalEnergy": 3
+        "strength": 9,
+        "health": 22
       },
       "price": 465
     },
@@ -1187,7 +1187,8 @@
         "Wizard"
       ],
       "primary": {
-        "critDamage": 1
+        "innerPower": 5,
+        "internalEnergy": 1
       },
       "price": 240
     },
@@ -1205,7 +1206,8 @@
         "Wizard"
       ],
       "primary": {
-        "energy": 3
+        "strength": 5,
+        "critDamage": 0.5
       },
       "price": 240
     },
@@ -1223,7 +1225,8 @@
         "Wizard"
       ],
       "primary": {
-        "critDamage": 1.5
+        "innerPower": 9,
+        "internalEnergy": 2
       },
       "price": 390
     },
@@ -1241,7 +1244,8 @@
         "Wizard"
       ],
       "primary": {
-        "energy": 5
+        "strength": 9,
+        "critDamage": 1
       },
       "price": 390
     },
@@ -1254,7 +1258,7 @@
         "Fighter"
       ],
       "primary": {
-        "strength": 40
+        "strength": 48
       },
       "price": 615
     },
@@ -1267,7 +1271,7 @@
         "Fighter"
       ],
       "primary": {
-        "strength": 52
+        "strength": 59
       },
       "price": 765
     },
@@ -1280,7 +1284,7 @@
         "Fighter"
       ],
       "primary": {
-        "strength": 64
+        "strength": 71
       },
       "price": 915
     },
@@ -1293,8 +1297,8 @@
         "Paladin"
       ],
       "primary": {
-        "strength": 28,
-        "innerPower": 12
+        "strength": 37,
+        "innerPower": 11
       },
       "price": 615
     },
@@ -1307,8 +1311,8 @@
         "Paladin"
       ],
       "primary": {
-        "strength": 37,
-        "innerPower": 15
+        "strength": 45,
+        "innerPower": 14
       },
       "price": 765
     },
@@ -1321,7 +1325,7 @@
         "Paladin"
       ],
       "primary": {
-        "strength": 46,
+        "strength": 53,
         "innerPower": 18
       },
       "price": 915
@@ -1335,7 +1339,7 @@
         "Rogue"
       ],
       "primary": {
-        "strength": 40
+        "strength": 48
       },
       "price": 615
     },
@@ -1348,7 +1352,7 @@
         "Rogue"
       ],
       "primary": {
-        "strength": 52
+        "strength": 59
       },
       "price": 765
     },
@@ -1361,7 +1365,7 @@
         "Rogue"
       ],
       "primary": {
-        "strength": 64
+        "strength": 71
       },
       "price": 915
     },
@@ -1374,7 +1378,7 @@
         "Ranger"
       ],
       "primary": {
-        "strength": 40
+        "strength": 48
       },
       "price": 615
     },
@@ -1387,7 +1391,7 @@
         "Ranger"
       ],
       "primary": {
-        "strength": 52
+        "strength": 59
       },
       "price": 765
     },
@@ -1400,7 +1404,7 @@
         "Ranger"
       ],
       "primary": {
-        "strength": 64
+        "strength": 71
       },
       "price": 915
     },
@@ -1413,8 +1417,8 @@
         "Warlock"
       ],
       "primary": {
-        "strength": 12,
-        "innerPower": 28
+        "strength": 11,
+        "innerPower": 37
       },
       "price": 615
     },
@@ -1427,8 +1431,8 @@
         "Warlock"
       ],
       "primary": {
-        "strength": 15,
-        "innerPower": 37
+        "strength": 14,
+        "innerPower": 45
       },
       "price": 765
     },
@@ -1442,7 +1446,7 @@
       ],
       "primary": {
         "strength": 18,
-        "innerPower": 46
+        "innerPower": 53
       },
       "price": 915
     },
@@ -1455,7 +1459,7 @@
         "Wizard"
       ],
       "primary": {
-        "innerPower": 40
+        "innerPower": 50
       },
       "price": 615
     },
@@ -1468,7 +1472,7 @@
         "Wizard"
       ],
       "primary": {
-        "innerPower": 52
+        "innerPower": 61
       },
       "price": 765
     },
@@ -1481,7 +1485,7 @@
         "Wizard"
       ],
       "primary": {
-        "innerPower": 64
+        "innerPower": 73
       },
       "price": 915
     },
@@ -1495,8 +1499,8 @@
         "Paladin"
       ],
       "primary": {
-        "armor": 18,
-        "health": 46
+        "armor": 29,
+        "magicResist": 19
       },
       "price": 690
     },
@@ -1510,8 +1514,8 @@
         "Ranger"
       ],
       "primary": {
-        "armor": 9,
-        "magicResist": 9
+        "armor": 24,
+        "magicResist": 24
       },
       "price": 690
     },
@@ -1525,8 +1529,8 @@
         "Wizard"
       ],
       "primary": {
-        "magicResist": 18,
-        "energy": 23
+        "armor": 19,
+        "magicResist": 29
       },
       "price": 690
     },
@@ -1540,8 +1544,8 @@
         "Paladin"
       ],
       "primary": {
-        "armor": 22,
-        "health": 65
+        "armor": 38,
+        "magicResist": 24
       },
       "price": 840
     },
@@ -1555,8 +1559,8 @@
         "Ranger"
       ],
       "primary": {
-        "armor": 11,
-        "magicResist": 11
+        "armor": 31,
+        "magicResist": 31
       },
       "price": 840
     },
@@ -1570,8 +1574,8 @@
         "Wizard"
       ],
       "primary": {
-        "magicResist": 22,
-        "energy": 30
+        "armor": 24,
+        "magicResist": 38
       },
       "price": 840
     },
@@ -1585,8 +1589,8 @@
         "Paladin"
       ],
       "primary": {
-        "armor": 22,
-        "magicResist": 10
+        "armor": 36,
+        "magicResist": 20
       },
       "price": 540
     },
@@ -1600,8 +1604,8 @@
         "Ranger"
       ],
       "primary": {
-        "armor": 16,
-        "magicResist": 16
+        "armor": 28,
+        "magicResist": 28
       },
       "price": 540
     },
@@ -1615,8 +1619,8 @@
         "Wizard"
       ],
       "primary": {
-        "armor": 10,
-        "magicResist": 22
+        "armor": 20,
+        "magicResist": 36
       },
       "price": 540
     },
@@ -1630,8 +1634,8 @@
         "Paladin"
       ],
       "primary": {
-        "armor": 31,
-        "magicResist": 13
+        "armor": 48,
+        "magicResist": 26
       },
       "price": 690
     },
@@ -1645,8 +1649,8 @@
         "Ranger"
       ],
       "primary": {
-        "armor": 22,
-        "magicResist": 22
+        "armor": 37,
+        "magicResist": 37
       },
       "price": 690
     },
@@ -1660,8 +1664,8 @@
         "Wizard"
       ],
       "primary": {
-        "armor": 13,
-        "magicResist": 31
+        "armor": 26,
+        "magicResist": 48
       },
       "price": 690
     },
@@ -1675,8 +1679,8 @@
         "Paladin"
       ],
       "primary": {
-        "armor": 42,
-        "magicResist": 16
+        "armor": 60,
+        "magicResist": 32
       },
       "price": 840
     },
@@ -1690,8 +1694,8 @@
         "Ranger"
       ],
       "primary": {
-        "armor": 29,
-        "magicResist": 29
+        "armor": 46,
+        "magicResist": 46
       },
       "price": 840
     },
@@ -1705,8 +1709,8 @@
         "Wizard"
       ],
       "primary": {
-        "armor": 16,
-        "magicResist": 42
+        "armor": 32,
+        "magicResist": 60
       },
       "price": 840
     },
@@ -1724,7 +1728,7 @@
         "Wizard"
       ],
       "primary": {
-        "accuracy": 21
+        "accuracy": 32
       },
       "price": 540
     },
@@ -1742,7 +1746,7 @@
         "Wizard"
       ],
       "primary": {
-        "accuracy": 27
+        "accuracy": 41
       },
       "price": 690
     },
@@ -1760,7 +1764,7 @@
         "Wizard"
       ],
       "primary": {
-        "accuracy": 33
+        "accuracy": 51
       },
       "price": 840
     },
@@ -1778,7 +1782,7 @@
         "Wizard"
       ],
       "primary": {
-        "evasion": 14
+        "evasion": 22
       },
       "price": 540
     },
@@ -1796,7 +1800,7 @@
         "Wizard"
       ],
       "primary": {
-        "evasion": 18
+        "evasion": 30
       },
       "price": 690
     },
@@ -1814,7 +1818,7 @@
         "Wizard"
       ],
       "primary": {
-        "evasion": 23
+        "evasion": 39
       },
       "price": 840
     },
@@ -1832,7 +1836,8 @@
         "Wizard"
       ],
       "primary": {
-        "critDamage": 2
+        "innerPower": 14,
+        "internalEnergy": 3
       },
       "price": 540
     },
@@ -1850,7 +1855,8 @@
         "Wizard"
       ],
       "primary": {
-        "energy": 8
+        "strength": 14,
+        "critDamage": 1.5
       },
       "price": 540
     },
@@ -1868,7 +1874,8 @@
         "Wizard"
       ],
       "primary": {
-        "critDamage": 2.5
+        "strength": 20,
+        "critDamage": 2
       },
       "price": 690
     },
@@ -1886,7 +1893,8 @@
         "Wizard"
       ],
       "primary": {
-        "energy": 12
+        "innerPower": 20,
+        "internalEnergy": 4
       },
       "price": 690
     },
@@ -1904,7 +1912,8 @@
         "Wizard"
       ],
       "primary": {
-        "critDamage": 3
+        "innerPower": 27,
+        "internalEnergy": 5
       },
       "price": 840
     },
@@ -1922,7 +1931,8 @@
         "Wizard"
       ],
       "primary": {
-        "energy": 17
+        "strength": 27,
+        "critDamage": 2.5
       },
       "price": 840
     },
@@ -1940,8 +1950,8 @@
         "Wizard"
       ],
       "primary": {
-        "strength": 15,
-        "critChance": 1.5
+        "strength": 14,
+        "health": 31
       },
       "price": 615
     },
@@ -1959,8 +1969,8 @@
         "Wizard"
       ],
       "primary": {
-        "innerPower": 15,
-        "internalEnergy": 3
+        "innerPower": 14,
+        "energy": 15
       },
       "price": 615
     },
@@ -1978,8 +1988,8 @@
         "Wizard"
       ],
       "primary": {
-        "strength": 21,
-        "critChance": 1.5
+        "innerPower": 20,
+        "energy": 22
       },
       "price": 765
     },
@@ -1997,8 +2007,8 @@
         "Wizard"
       ],
       "primary": {
-        "innerPower": 21,
-        "internalEnergy": 4
+        "strength": 20,
+        "health": 41
       },
       "price": 765
     },
@@ -2016,8 +2026,8 @@
         "Wizard"
       ],
       "primary": {
-        "strength": 27,
-        "critChance": 2
+        "innerPower": 27,
+        "energy": 30
       },
       "price": 915
     },
@@ -2035,8 +2045,8 @@
         "Wizard"
       ],
       "primary": {
-        "innerPower": 27,
-        "internalEnergy": 4
+        "strength": 27,
+        "health": 66
       },
       "price": 915
     },
@@ -2050,8 +2060,8 @@
         "Paladin"
       ],
       "primary": {
-        "armor": 28,
-        "health": 84
+        "armor": 49,
+        "magicResist": 31
       }
     },
     {
@@ -2064,8 +2074,8 @@
         "Ranger"
       ],
       "primary": {
-        "armor": 14,
-        "magicResist": 14
+        "armor": 40,
+        "magicResist": 40
       }
     },
     {
@@ -2078,8 +2088,8 @@
         "Wizard"
       ],
       "primary": {
-        "magicResist": 28,
-        "energy": 38
+        "armor": 31,
+        "magicResist": 49
       }
     }
   ]

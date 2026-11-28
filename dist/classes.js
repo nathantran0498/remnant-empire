@@ -138,7 +138,7 @@ function xpThreshold(level){
  let xp=100,gap=45;
  for(let lv=2;lv<=current;lv++){
   const completedLevels=lv-1;
-  if(completedLevels%5===0)gap+=9+Math.floor(completedLevels/10);
+  if(completedLevels%5===0)gap+=15+2*Math.floor(completedLevels/10);
   xp+=gap;
  }
  return xp;

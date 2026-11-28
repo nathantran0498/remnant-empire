@@ -7,10 +7,10 @@ const fixture=JSON.parse(readFileSync(new URL('./fixtures/item-catalog.json',imp
 const fields=item=>({name:item.name,slot:item.slot,requiredLevel:item.requiredLevel,classes:plain(item.classes).sort(),primary:plain(item.primary)});
 const ordered=items=>items.map(fields).sort((a,b)=>(a.slot+a.name).localeCompare(b.slot+b.name));
 
-test('all 126 Common templates match the revised document and every class has exactly one weapon per level and rarity',()=>{
- const {P}=model(),common=P.standardItems().filter(i=>i.rarity==='Common');assert.equal(common.length,126);assert.deepEqual(ordered(Array.from(common)),ordered(fixture.items));
+test('all 129 Common templates match the revised document and every class has exactly one weapon per level and rarity',()=>{
+ const {P}=model(),common=P.standardItems().filter(i=>i.rarity==='Common');assert.equal(common.length,129);assert.deepEqual(ordered(Array.from(common)),ordered(fixture.items));
  for(const cls of ['Fighter','Paladin','Rogue','Ranger','Warlock','Wizard']){
-  const catalog=P.inventoryFor(cls);assert.equal(catalog.length,756);assert.ok(catalog.every(i=>i.templateId&&i.id.startsWith('gear-')));
+  const catalog=P.standardItems();assert.equal(catalog.length,774);assert.ok(catalog.every(i=>i.templateId&&i.id.startsWith('gear-')));
   for(const rarity of P.RARITIES){const weapons=catalog.filter(i=>i.slot==='weapon'&&i.classes.includes(cls)&&i.rarity===rarity.id);assert.deepEqual(plain(weapons.map(i=>i.requiredLevel)),[1,5,10,20,30,40,50,60]);assert.equal(weapons.filter(i=>i.requiredLevel===1).length,1);}
  }
 });

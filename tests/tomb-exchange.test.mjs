@@ -31,8 +31,10 @@ test('Isaac offers seven exclusive Lv30–35 Mythic pieces per class with regula
   [[token,18],['industrial-hide-5',1]],[[token,12],['industrial-gem-5',1]],
   [[token,12],['industrial-gem-5',1]]
  ]);
- assert.deepEqual(plain(items.find(i=>i.setId==='paladin'&&i.slot==='necklace').primary),{innerPower:16,internalEnergy:7});
- assert.deepEqual(plain(items.find(i=>i.setId==='rogue'&&i.slot==='ring').primary),{critDamage:3.2});
+ assert.deepEqual(plain(items.find(i=>i.setId==='paladin'&&i.slot==='necklace').primary),{innerPower:11,energy:12});
+ assert.deepEqual(plain(items.find(i=>i.setId==='rogue'&&i.slot==='ring').primary),{strength:16,critDamage:1.7});
+ assert.deepEqual(plain(items.find(i=>i.setId==='fighter'&&i.slot==='armor').primary),{armor:55,magicResist:31,health:55});
+ assert.deepEqual(plain(items.find(i=>i.setId==='wizard'&&i.slot==='helmet').primary),{armor:22,magicResist:32});
 });
 
 test('set thresholds apply once to equipped slots, persist, and drop when a piece is removed',()=>{
@@ -109,7 +111,7 @@ for(const standalone of [false,true])test(`Isaac's exchange validates both costs
   assert.equal(counts(copper),'2 / 2');
   h.$('#tomb-exchange-details').click();
   const preview=h.$('#game-tooltip-content');
-  assert.match(preview.querySelector('.item-primary').textContent,/Sức mạnh\+47/);
+  assert.match(preview.querySelector('.item-primary').textContent,/Sức mạnh\+58/);
   assert.match(preview.querySelector('.item-affixes').textContent,/CHỈ SỐ THÊM NGẪU NHIÊN.*4 chỉ số thêm.*1 chỉ số đặc biệt thêm/);
   assert.equal(preview.querySelector('.item-special b'),null);
   assert.ok(preview.querySelector('.tomb-set-bonuses'));

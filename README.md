@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.67.0**
+Game RPG chiến thuật theo lượt · **v0.67.1**
 
 ## Vào game
 
@@ -19,7 +19,7 @@ Game RPG chiến thuật theo lượt · **v0.67.0**
 
 | Giai đoạn | Điểm nổi bật |
 |---|---|
-| **0.67** | Thêm trang bị riêng có thể nâng bậc cho mỗi Đồng Hành và nâng trần cấp lên Lv65. |
+| **0.67** | Thêm trang bị Đồng Hành, nâng trần Lv65 và cân bằng lại trang bị thường, trấn phái cùng đường cong XP. |
 | **0.66** | Isaac đổi Lệnh Bài Cổ Mộ và vật liệu cho sáu bộ trang bị trấn phái Mythic Lv30–35. |
 | **0.65** | Mở phụ bản Cổ Mộ Lòng Hồ từ Lv30 với sáu chốt giao tranh, trùm Tattankhamun và rương báu. |
 | **0.64** | Thêm Thủy Động Mawles tầng 2 dành cho Lv33–38, mạch đồng, quái mới và hai đấu trường tinh thể. |

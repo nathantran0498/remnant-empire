@@ -5,11 +5,11 @@ import {model} from './model.mjs';
 import {setup} from './helpers.mjs';
 const {R,P}=model();
 test('XP gaps increase every five levels and accelerate at each ten-level band',()=>{
- for(const [lv,threshold,reward] of [[1,100,12],[5,280,24],[6,334,27],[10,550,36],[11,614,39],[20,1240,51],[30,2145,63],[40,3285,75],[50,4680,84],[59,6176,90]]){
+ for(const [lv,threshold,reward] of [[1,100,12],[5,280,24],[6,340,27],[10,580,36],[11,657,39],[20,1435,51],[30,2660,63],[40,4295,75],[50,6380,84],[59,8685,90],[64,10143,96]]){
   assert.equal(R.xpRequired(lv),threshold);
   assert.equal(R.xpForMonster(lv),reward);
  }
- const gaps=[45,54,64,74,85,96,108,120,133,146,160,174];
+ const gaps=[45,60,77,94,113,132,153,174,197,220,245,270,297];
  for(let lv=2;lv<R.MAX_LEVEL;lv++){
   assert.equal(R.xpRequired(lv)-R.xpRequired(lv-1),gaps[Math.floor((lv-1)/5)],`Lv${lv}`);
  }
