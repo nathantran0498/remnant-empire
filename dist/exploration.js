@@ -122,9 +122,16 @@ function create(bridge){
  function isaacDialogue(body,npc){
   const inside=zone.tomb,cleared=inside&&zone.portals.length>0;
   const access=W.zoneAccess(bridge.profile(),W.TOMB_ID);
-  body.innerHTML=`<div class="world-dialog-portrait" style="--npc-color:${npc.color}">${root.RemnantActors?.html({...npc,kind:'npc'})||npc.icon}</div><span class="eyebrow">CỔ MỘ LÒNG HỒ</span><h2>${esc(npc.name)}</h2><p>${esc(npc.quote)}</p>${inside?'':'<div class="harrington-options"></div>'}<div class="world-dialog-actions"><button data-world-close>Quay lại</button>${cleared?'':inside?'<button id="isaac-leave" class="primary">Kết thúc phụ bản sớm</button>':`<button id="isaac-enter" class="primary" ${access.allowed?'':'disabled'}>Vào Phụ bản${access.allowed?'':' · Cần Lv30'}</button>`}</div>`;
+  body.parentElement.classList.remove('shop-wide');
+  body.innerHTML=`<div class="world-dialog-portrait" style="--npc-color:${npc.color}">${root.RemnantActors?.html({...npc,kind:'npc'})||npc.icon}</div><span class="eyebrow">CỔ MỘ LÒNG HỒ</span><h2>${esc(npc.name)}</h2><p>${esc(npc.quote)}</p><div class="harrington-options">${inside?'<button id="isaac-shop">Mua thuốc</button>':''}</div><div class="world-dialog-actions"><button data-world-close>Quay lại</button>${cleared?'':inside?'<button id="isaac-leave" class="primary">Kết thúc phụ bản sớm</button>':`<button id="isaac-enter" class="primary" ${access.allowed?'':'disabled'}>Vào Phụ bản${access.allowed?'':' · Cần Lv30'}</button>`}</div>`;
   if(!inside)addQuestOptions(body,npc);
   body.querySelector('[data-world-close]').onclick=closeModal;
+  const shop=body.querySelector('#isaac-shop');
+  if(shop)shop.onclick=()=>{
+   body.parentElement.classList.add('shop-wide');
+   bridge.shop(body,'buy',()=>isaacDialogue(body,npc),closeModal,W.ISAAC.id);
+   body.querySelector('#shop-back').focus();
+  };
   const travel=(id,options)=>{
    const blocked=bridge.travelReason?.();if(blocked)return bridge.notify(blocked);
    if(!enterZone(id,options))return;

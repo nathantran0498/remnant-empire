@@ -92,8 +92,19 @@ for(const standalone of [false,true])test(`Isaac, six wins, chest, summon, boss 
   h.$('#continue-character').click();
   assert.ok(h.$('[data-world-entity="isaac"]'));
   walk(w,'isaac');h.$(`[data-npc-quest="${questId}"]`).click();h.$('#quest-accept').click();h.$('#quest-back').click();
+  assert.equal(h.$('#isaac-shop'),null);
   h.$('#isaac-enter').click();
   assert.equal(w.currentZone,W.TOMB_ID);
+  walk(w,'isaac-tomb');h.$('#isaac-shop').click();
+  assert.equal(h.$('#world-modal-content .eyebrow').textContent,'NHÀ KHẢO CỔ ISAAC');
+  assert.equal(h.window.document.querySelectorAll('.shop-entry').length,6);
+  const beforePurchase=saved(h);
+  h.$('[data-trade="copper-energy"]').click();
+  assert.equal(saved(h).consumables['copper-energy'],beforePurchase.consumables['copper-energy']+1);
+  assert.equal(saved(h).relz,beforePurchase.relz-90);
+  assert.equal(h.$('[data-trade="heal"]').disabled,true);
+  h.$('#shop-back').click();assert.ok(h.$('#isaac-leave'));
+  h.$('#isaac-shop').click();h.$('#shop-exit').click();
   assert.equal(saved(h).quests.tracked.side,questId);
   assert.equal(h.$('[data-world-entity="portal-tomb-mawles"]'),null);
   assert.equal(h.$('[data-world-entity="tomb-gold-1"]'),null);
@@ -133,6 +144,9 @@ for(const standalone of [false,true])test(`Isaac, six wins, chest, summon, boss 
   }
   assert.equal(saved(h).quests.entries[questId].status,'ready');
   assert.ok(h.$('[data-world-entity="portal-tomb-mawles"]'));
+  walk(w,'isaac-tomb');h.$('#isaac-shop').click();
+  assert.ok(h.$('[data-trade="copper-heal"]'));
+  h.$('#shop-exit').click();
   walk(w,'portal-tomb-mawles');
   assert.equal(w.currentZone,'mawles');
   walk(w,'isaac');h.$(`[data-npc-quest="${questId}"]`).click();
