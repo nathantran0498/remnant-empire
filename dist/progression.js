@@ -37,10 +37,16 @@ for(const id of ['freeze','poison','bleed','burn','armorBreak','resistBreak','re
   }));return standardCatalog;}
   const TOMB_SET_BONUSES=[
     {count:2,kind:'percent',stats:['armor','magicResist'],value:2},
-    {count:4,kind:'percent',stats:['strength','innerPower'],value:2},
+    {count:4,kind:'percent'},
     {count:6,kind:'percent',stats:['health','energy'],value:2},
     {count:7,kind:'points',stats:['damageReduction'],value:2}
   ];
+  function tombSetBonuses(setId){
+    const offense=setId==='wizard'?{stats:['innerPower'],value:4}
+      :['paladin','warlock'].includes(setId)?{stats:['strength','innerPower'],value:2}
+      :{stats:['strength'],value:4};
+    return TOMB_SET_BONUSES.map(bonus=>bonus.count===4?{...bonus,...offense}:bonus);
+  }
   let tombSetCatalog=null;
   function tombSetItems(){
     if(!tombSetCatalog){
@@ -127,7 +133,7 @@ function sumStats(base,items){
    sets.get(item.setId).add(item.slot);
   }
  }
- for(const slots of sets.values())for(const bonus of TOMB_SET_BONUSES){
+ for(const [setId,slots] of sets)for(const bonus of tombSetBonuses(setId)){
   if(slots.size<bonus.count)break;
   const bucket=bonus.kind==='percent'?percent:points;
   for(const stat of bonus.stats)bucket[stat]=(bucket[stat]||0)+bonus.value;
@@ -146,5 +152,5 @@ const affixText=a=>`+${a.kind==='percent'||RATE_KEYS.has(a.stat)?Number(a.value)
 function specialText(s){const e=CORE_EFFECTS[s.effect];return `${s.chance}% ${e.trigger==='receivedHit'?'khi bị đánh trúng':'khi đánh trúng'}: ${e.description}${E.details(e)?' '+E.details(e)+'.':''}${e.turns?` Hiệu lực ${e.turns} lượt.`:''}`;}
 function coreStatus(id,source,options={}){return R.createTimedEffect(source,{...CORE_EFFECTS[id],...options,type:id});}
 function effectDetails(type,effect,unit){const e={...effect,type:effect.type||type};if(type==='shield')e.amount=unit.shield||0;if(type==='iceArmor')e.reflectAmount=e.scale*R.effectiveStat(unit,'innerPower');return E.info(e);}
-root.RemnantProgression={RARITIES,SLOTS,RATE_KEYS,labels,AFFIX_POOL,CORE_EFFECTS,standardItems,tombSetItems,TOMB_SET_BONUSES,craftedItem,rollCraftedItem,pruneEquipment,inventoryFor,quantity,ownedItems,equipReason,compatible,inventoryInSlot,equippedItems,nodesFor,rankOf,spentPoints,skillPoints,SKILL_RESET_COST,resetSkillReason,resetSkills,CLASS_CHANGE_COST,classChangeCost,changeClassReason,changeClass,learnReason,learn,normalizeProgress,sumStats,characterStats,abilityFor,learnedSkills,passiveFlags,passiveDescription,formatStat,affixText,specialText,coreStatus,effectDetails};
+root.RemnantProgression={RARITIES,SLOTS,RATE_KEYS,labels,AFFIX_POOL,CORE_EFFECTS,standardItems,tombSetItems,tombSetBonuses,craftedItem,rollCraftedItem,pruneEquipment,inventoryFor,quantity,ownedItems,equipReason,compatible,inventoryInSlot,equippedItems,nodesFor,rankOf,spentPoints,skillPoints,SKILL_RESET_COST,resetSkillReason,resetSkills,CLASS_CHANGE_COST,classChangeCost,changeClassReason,changeClass,learnReason,learn,normalizeProgress,sumStats,characterStats,abilityFor,learnedSkills,passiveFlags,passiveDescription,formatStat,affixText,specialText,coreStatus,effectDetails};
 })(globalThis);

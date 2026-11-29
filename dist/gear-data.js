@@ -143,7 +143,7 @@ const DEFINITIONS=[
 ];
 for(const definition of DEFINITIONS)add(...definition);
 
-// Isaac's sets have their own Mythic stat sheet and reuse the regular equipment art.
+// Each class keeps the same set, slot names and illustrations across exchange tiers.
 const TOMB_SET_CLASSES=[
  ['Fighter','Đấu Sĩ Nhuệ Ảnh','heavy',['Kiếm','Khôi','Khải','Uyển','Hài'],{strength:58},false],
  ['Paladin','Kỵ Binh Huy Hoàng','heavy',['Chùy','Khôi','Khải','Uyển','Hài'],{strength:46,innerPower:12},true],
@@ -157,7 +157,16 @@ const TOMB_SET_PROTECTION={
  light:{helmet:{armor:27,magicResist:27},armor:{armor:43,magicResist:43,critChance:5}},
  cloth:{helmet:{armor:22,magicResist:32},armor:{armor:31,magicResist:55,energy:12}}
 };
-const TOMB_SET_TEMPLATES=TOMB_SET_CLASSES.flatMap(([classId,setName,family,suffixes,weapon,magicJewelry])=>{
+const SIGNATURE_50_WEAPONS={
+ Fighter:{strength:90},Paladin:{strength:68,innerPower:22},Rogue:{strength:90},
+ Ranger:{strength:90},Warlock:{strength:22,innerPower:68},Wizard:{innerPower:93}
+};
+const SIGNATURE_50_PROTECTION={
+ heavy:{helmet:{armor:58,magicResist:36},armor:{armor:91,magicResist:49,health:90}},
+ light:{helmet:{armor:47,magicResist:47},armor:{armor:70,magicResist:70,critChance:7.5}},
+ cloth:{helmet:{armor:36,magicResist:58},armor:{armor:49,magicResist:91,energy:20}}
+};
+const SIGNATURE_30_TEMPLATES=TOMB_SET_CLASSES.flatMap(([classId,setName,family,suffixes,weapon,magicJewelry])=>{
  const classKey=classId.toLowerCase(),protection=TOMB_SET_PROTECTION[family];
  const pieces=[
   ['weapon',30,`weapon-${classKey}-30`,suffixes[0],weapon],
@@ -169,10 +178,23 @@ const TOMB_SET_TEMPLATES=TOMB_SET_CLASSES.flatMap(([classId,setName,family,suffi
   ['necklace',30,magicJewelry?'necklace-agate':'necklace-silver','Liên',magicJewelry?{innerPower:11,energy:12}:{strength:11,health:26}]
  ];
  return pieces.map(([slot,requiredLevel,artTemplateId,suffix,primary])=>({
-  id:`tomb-${classKey}-${slot}`,setId:classKey,setName,slot,requiredLevel,artTemplateId,
+  id:`tomb-${classKey}-${slot}`,setId:classKey,setName,setTier:30,slot,requiredLevel,artTemplateId,
   name:`${setName} ${suffix}`,classes:[classId],primary,price:15*(requiredLevel+1)
  }));
 });
+const TOMB_SET_TEMPLATES=[...SIGNATURE_30_TEMPLATES,...SIGNATURE_30_TEMPLATES.map(item=>{
+ const classId=item.classes[0],magicRing=['Paladin','Warlock','Wizard'].includes(classId);
+ const family=TOMB_SET_CLASSES.find(([id])=>id===classId)[2];
+ const primary={
+  weapon:SIGNATURE_50_WEAPONS[classId],...SIGNATURE_50_PROTECTION[family],
+  gloves:{accuracy:77},boots:{evasion:59},
+  ring:magicRing?{innerPower:41,internalEnergy:8}:{strength:41,critDamage:3.8},
+  necklace:classId==='Paladin'?{innerPower:30,energy:33}:{strength:30,health:62}
+ }[item.slot];
+ const requiredLevel=item.requiredLevel+20;
+ return {...item,id:`${item.id}-50`,setTier:50,exchangeBase:`gear-${item.id}-Mythic`,
+  requiredLevel,primary,price:15*(requiredLevel+1)};
+})];
 // Item illustrations share a stable atlas cell across rarities and crafted instances.
 // Keep this explicit order: adding catalog entries must never shift existing artwork.
 const LEGACY_ART_KEYS=["gear:weapon-fighter-1","gear:weapon-fighter-5","gear:weapon-fighter-10","gear:weapon-fighter-20","gear:weapon-fighter-30","gear:weapon-paladin-1","gear:weapon-paladin-5","gear:weapon-paladin-10","gear:weapon-paladin-20","gear:weapon-paladin-30","gear:weapon-rogue-1","gear:weapon-rogue-5","gear:weapon-rogue-10","gear:weapon-rogue-20","gear:weapon-rogue-30","gear:weapon-ranger-1","gear:weapon-ranger-5","gear:weapon-ranger-10","gear:weapon-ranger-20","gear:weapon-ranger-30","gear:weapon-warlock-1","gear:weapon-warlock-5","gear:weapon-warlock-10","gear:weapon-warlock-20","gear:weapon-warlock-30","gear:weapon-wizard-1","gear:weapon-wizard-5","gear:weapon-wizard-10","gear:weapon-wizard-20","gear:weapon-wizard-30","gear:armor-heavy-1","gear:armor-heavy-5","gear:armor-heavy-15","gear:armor-heavy-25","gear:helmet-heavy-1","gear:helmet-heavy-5","gear:helmet-heavy-10","gear:helmet-heavy-20","gear:helmet-heavy-30","gear:armor-light-1","gear:armor-light-5","gear:armor-light-15","gear:armor-light-25","gear:helmet-light-1","gear:helmet-light-5","gear:helmet-light-10","gear:helmet-light-20","gear:helmet-light-30","gear:armor-cloth-1","gear:armor-cloth-5","gear:armor-cloth-15","gear:armor-cloth-25","gear:helmet-cloth-1","gear:helmet-cloth-5","gear:helmet-cloth-10","gear:helmet-cloth-20","gear:helmet-cloth-30","gear:gloves-1","gear:gloves-5","gear:gloves-15","gear:gloves-25","gear:boots-1","gear:boots-5","gear:boots-15","gear:boots-25","gear:necklace-shell","gear:necklace-pearl","gear:necklace-green","gear:necklace-gem","gear:necklace-silver","gear:necklace-agate","gear:ring-shell","gear:ring-pearl","gear:ring-green","gear:ring-gem","material:wood","material:stone","material:copper","material:hide","material:gem","material:industrial-wood-1","material:industrial-wood-2","material:industrial-wood-3","material:industrial-wood-4","material:industrial-wood-5","material:industrial-stone-1","material:industrial-stone-2","material:industrial-stone-3","material:industrial-stone-4","material:industrial-stone-5","material:industrial-hide-1","material:industrial-hide-2","material:industrial-hide-3","material:industrial-hide-4","material:industrial-hide-5","material:industrial-gem-1","material:industrial-gem-2","material:industrial-gem-3","material:industrial-gem-4","material:industrial-gem-5","consumable:heal","consumable:energy","quest:intel-fragment","quest:rusty-axe","quest:crocodile-meat","quest:strange-spore","quest:pain-medicine","quest:mutant-bile","quest:max-pain-medicine","reward:relz","reward:xp","ui:bag","quest:infected-blood","quest:mutant-bird-meat","consumable:iron-heal","consumable:iron-energy","consumable:copper-heal","consumable:copper-energy"];
@@ -222,6 +244,7 @@ ART_INDEX.set('consumable:recall-stone',{key:'consumable:recall-stone',atlas:'11
 ART_INDEX.set('consumable:companion-sigil',{key:'consumable:companion-sigil',kind:'companion-sigil',atlas:'companion-sigil'});
 [1,2,3,4,5].forEach((tier,index)=>{const key='material:industrial-copper-'+tier;ART_INDEX.set(key,{key,kind:'copper-ingot',tier,index,atlas:'copper-ingot'});});
 ART_INDEX.set('material:tomb-token',{key:'material:tomb-token',kind:'tomb-token',atlas:'tomb-token'});
+ART_INDEX.set('material:nightmoon-token',{key:'material:nightmoon-token',kind:'tomb-token',atlas:'tomb-token'});
 ART_INDEX.set('material:sandal',{key:'material:sandal',kind:'raw-sandal',atlas:'sandal'});
 for(let tier=1;tier<=5;tier++){
  const key='material:industrial-sandal-'+tier;

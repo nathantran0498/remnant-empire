@@ -129,6 +129,7 @@ function create(bridge){
  function openModal(e){if(storyLocked)return;if(e.kind==='npc'&&Q.recordTalk(bridge.profile(),e.id))persist();cancelPan();path=[];destination=null;selectedEntity=e;focusReturn=document.activeElement;root.RemnantUI.announcePopup('world-modal');modal.hidden=false;const body=$('#world-modal-content');body.parentElement.classList.remove('shop-wide');
   if(e.kind==='chest'){tombChest(body,e);return;}
   if(e.kind==='npc'&&(e.id===W.ISAAC.id||e.id==='isaac-tomb')){isaacDialogue(body,e);return;}
+  if(e.kind==='npc'&&e.envoy){signatureEnvoyDialogue(body,e);return;}
   if(e.kind==='npc'&&W.COACHES[e.id]){coach(body,e);return;}
   if(e.kind==='npc'&&['harrington','tommo'].includes(e.id)){healer(body,e);return;}
   if(e.kind==='npc'&&['arch','mustafa'].includes(e.id)){blacksmith(body,e);return;}
@@ -144,8 +145,7 @@ function create(bridge){
   const access=W.zoneAccess(bridge.profile(),W.TOMB_ID);
   body.parentElement.classList.remove('shop-wide');
   const options=inside?'<button id="isaac-shop">Mua thuốc</button>':`
-   <button id="isaac-enter" ${access.allowed?'':'disabled'}>1. Vào phụ bản${access.allowed?'':' · Cần Lv30'}</button>
-   <button id="isaac-exchange">2. Đổi trang bị</button>`;
+   <button id="isaac-enter" ${access.allowed?'':'disabled'}>Vào phụ bản${access.allowed?'':' · Cần Lv30'}</button>`;
   body.innerHTML=`<div class="world-dialog-portrait" style="--npc-color:${npc.color}">${root.RemnantActors?.html({...npc,kind:'npc'})||npc.icon}</div><span class="eyebrow">CỔ MỘ LÒNG HỒ</span><h2>${esc(npc.name)}</h2><p>${esc(npc.quote)}</p><div class="harrington-options">${options}</div><div class="world-dialog-actions"><button data-world-close>Quay lại</button>${inside&&!cleared?'<button id="isaac-leave" class="primary">Kết thúc phụ bản sớm</button>':''}</div>`;
   if(!inside)addQuestOptions(body,npc);
   body.querySelector('[data-world-close]').onclick=closeModal;
@@ -154,11 +154,6 @@ function create(bridge){
    body.parentElement.classList.add('shop-wide');
    bridge.shop(body,'buy',()=>isaacDialogue(body,npc),closeModal,W.ISAAC.id);
    body.querySelector('#shop-back').focus();
-  };
-  const exchange=body.querySelector('#isaac-exchange');
-  if(exchange)exchange.onclick=()=>{
-   body.parentElement.classList.add('shop-wide');
-   bridge.tombExchange(body,()=>{isaacDialogue(body,npc);body.querySelector('#isaac-exchange').focus();},closeModal);
   };
   const travel=(id,options)=>{
    const blocked=bridge.travelReason?.();if(blocked)return bridge.notify(blocked);
@@ -169,6 +164,17 @@ function create(bridge){
   if(enter)enter.onclick=()=>travel(W.TOMB_ID);
   if(leave)leave.onclick=()=>travel('mawles',{arrivalNpcId:W.ISAAC.id});
   body.querySelector('button')?.focus();
+ }
+ function signatureEnvoyDialogue(body,npc){
+  body.parentElement.classList.remove('shop-wide');
+  body.innerHTML=`<div class="world-dialog-portrait" style="--npc-color:${npc.color}">${root.RemnantActors?.html({...npc,kind:'npc'})||npc.icon}</div><span class="eyebrow">${esc(zone.name.toLocaleUpperCase('vi'))}</span><h2>${esc(npc.name)}</h2><p>${esc(npc.quote)}</p><div class="harrington-options"><button id="signature-envoy-exchange" class="primary">Trao đổi trang bị trấn phái</button></div><div class="world-dialog-actions"><button data-world-close>Quay lại</button></div>`;
+  body.querySelector('[data-world-close]').onclick=closeModal;
+  const exchange=body.querySelector('#signature-envoy-exchange');
+  exchange.onclick=()=>{
+   body.parentElement.classList.add('shop-wide');
+   bridge.tombExchange(body,()=>signatureEnvoyDialogue(body,npc),closeModal);
+  };
+  exchange.focus();
  }
  function tombChest(body,chest){
   const E=root.RemnantEconomy,p=bridge.profile();

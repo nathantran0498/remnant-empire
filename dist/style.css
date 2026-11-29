@@ -773,6 +773,8 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 .mawles-portrait{background-size:400% 400%}
 .foe-portrait{background-image:url(foe-portraits.webp);background-size:400% 500%}
 .npc-portrait{background-image:url(npc-portraits.webp);background-size:300% 600%}
+.envoy-portrait{background:url(actor-envoyportrait.webp) center / cover no-repeat}
+.actor-art[data-actor-sheet="envoy"]{background-image:url(actor-envoy.webp)}
 .actor-art[data-actor-sheet="arragona"]{background-image:url(actor-arragona.webp)}
 .arragona-portrait{background-image:url(actor-arragonaportraits.webp);background-size:400% 200%}
 .world-dialog-portrait:has(.npc-portrait){width:76px;height:76px}
@@ -859,7 +861,11 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 .actor-art[data-actor-sheet="tomb"]{background-image:url(actor-tomb.webp)}
 .actor-art.tomb-portrait{background-image:url(tomb-portraits.webp);background-size:400% 200%}
 
-.tomb-exchange-tabs{margin:16px 0 12px}
+.tomb-exchange-tiers{margin:16px 0 0}
+.tomb-exchange-tabs{margin:10px 0 12px}
+.tomb-exchange-source{display:grid;gap:5px;margin-top:10px;color:#ede0c1;font-size:.75rem}
+.tomb-exchange-source select{min-width:0;width:100%;padding:6px;border:1px solid #a58d5c;border-radius:5px;background:#e7dec7;color:#263329;font:inherit}
+.item-tomb-token[data-item-art="material:nightmoon-token"]{filter:hue-rotate(220deg) saturate(.85)}
 .tomb-exchange-grid,.tomb-exchange-costs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .tomb-exchange-piece,.tomb-exchange-cost{display:flex;align-items:center;min-width:0;gap:10px;padding:8px;text-align:left;border-radius:6px}
 #tomb-exchange-panel .tomb-exchange-piece{border:1px solid #ad9871;background:#e7dec7;color:#263329}
