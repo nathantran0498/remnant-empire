@@ -72,7 +72,8 @@ test('Arragona dialogue keeps vendor context and uses the shared services',()=>{
   assert.ok(body.querySelector('.arragona-portrait[data-actor-id="mustafa"]'));
   h.$('[data-arch="buy"]').click();
   assert.match(body.textContent,/THỢ RÈN MUSTAFA/);
-  assert.match(body.textContent,/Găng tay Tử Vi/);
+  assert.match(body.textContent,/Găng tay Xích Hồn/);
+  assert.match(body.textContent,/Giày Xích Hồn/);
   assert.doesNotMatch(body.textContent,/Tinh thiết kiếm/);
   h.$('#shop-back').click();
   h.$('[data-arch="craft"]').click();

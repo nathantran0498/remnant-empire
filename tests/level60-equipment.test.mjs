@@ -34,7 +34,7 @@ test('revised legacy rings and necklaces use their existing save IDs and new Com
 });
 test('new equipment art covers every template and keeps all rarity/crafted variants on one specific cell',()=>{
  const {I,P}=model(),cells=new Set(),items=P.standardItems();
- const ensembles=[[40,45,'17',18],[50,55,'18',19],[60,65,'19',17]];
+ const ensembles=[[40,45,'17',18],[50,55,'18',18],[60,65,'19',18]];
  for(const [row,[min,max,atlas,count]]of ensembles.entries()){
   const group=items.filter(i=>i.rarity==='Common'&&i.requiredLevel>=min&&i.requiredLevel<=max);
   assert.equal(group.length,count);
@@ -45,6 +45,7 @@ test('new equipment art covers every template and keeps all rarity/crafted varia
    assert.equal(icon.atlas,jewelry?'20':atlas,key);
    assert.equal(icon.premium,true,key);
    if(jewelry)assert.equal(Math.floor(icon.index/4),row,key);
+   else if(row>0)assert.ok(item.name.includes(row===1?'Huyễn Ảnh':'Xích Hồn'),item.name);
    assert.ok(art.some(a=>a.key===key),key);
   }
  }
@@ -66,6 +67,23 @@ test('new equipment art covers every template and keeps all rarity/crafted varia
   const bytes=readFileSync(new URL('../dist/assets/item-atlas-'+atlas+'.webp',import.meta.url));
   assert.equal(html.split(bytes.toString('base64')).length,2);
  }
+});
+test('Xích Hồn boots require Lv65 and retain legacy and rolled inventory IDs',()=>{
+ const {P}=model(),id='gear-boots-55-tu-vi-Common';
+ const common=P.standardItems().find(item=>item.id===id),rare=P.standardItems().find(item=>item.templateId===common.templateId&&item.rarity==='Rare');
+ assert.deepEqual([common.name,common.requiredLevel,common.primary.evasion,common.price],['Giày Xích Hồn',65,49,990]);
+ const rolled=P.rollCraftedItem({},rare,()=>.5);
+ const oldSave={version:10,name:'Legacy',classId:'Fighter',level:55,gearCounts:{[id]:1,[rolled.id]:1},equipment:{boots:rolled.id}};
+ const p=P.normalizeProgress(oldSave);
+ assert.equal(P.quantity(p,rolled.id),1);
+ assert.equal(P.quantity(p,id),1);
+ assert.equal(p.equipment.boots,undefined);
+ assert.equal(P.equipReason(rolled,p),'Cần cấp nhân vật 65.');
+ assert.equal(P.normalizeProgress({...oldSave,level:65}).equipment.boots,rolled.id);
+ for(const [templateId,name] of [
+  ['ring-soul','Nhẫn Ma Phách'],['ring-auspice','Nhẫn Tường Thụy'],
+  ['necklace-soul','Dây Chuyền Ma Phách'],['necklace-auspice','Dây chuyền Tường Thụy']
+ ])assert.equal(P.standardItems().find(item=>item.templateId===templateId).name,name);
 });
 test('Lv50–60 gear is neither crafted nor sold, and Arch sells Common gear through Lv35',()=>{
  const {Q,P}=model(),p=P.normalizeProgress({version:10,inventoryVersion:1,classId:'Fighter',level:60,relz:10000,world:{materials:{'industrial-sandal-5':10,'industrial-copper-5':10}}});

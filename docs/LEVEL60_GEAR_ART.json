@@ -216,14 +216,6 @@
     "requiredLevel": 50
   },
   {
-    "key": "gear:boots-55-tu-vi",
-    "atlas": "18",
-    "index": 11,
-    "premium": true,
-    "name": "Giày Tử Vi",
-    "requiredLevel": 55
-  },
-  {
     "key": "gear:armor-heavy-55",
     "atlas": "18",
     "index": 12,
@@ -300,7 +292,15 @@
     "atlas": "19",
     "index": 6,
     "premium": true,
-    "name": "Găng tay Tử Vi",
+    "name": "Găng tay Xích Hồn",
+    "requiredLevel": 65
+  },
+  {
+    "key": "gear:boots-55-tu-vi",
+    "atlas": "19",
+    "index": 7,
+    "premium": true,
+    "name": "Giày Xích Hồn",
     "requiredLevel": 65
   },
   {
@@ -332,7 +332,7 @@
     "atlas": "19",
     "index": 12,
     "premium": true,
-    "name": "Tử Vi Đế Khải",
+    "name": "Xích Hồn Đế Khải",
     "requiredLevel": 65
   },
   {
@@ -340,7 +340,7 @@
     "atlas": "19",
     "index": 13,
     "premium": true,
-    "name": "Tử Vi Huyền Giáp",
+    "name": "Xích Hồn Huyền Giáp",
     "requiredLevel": 65
   },
   {
@@ -348,7 +348,7 @@
     "atlas": "19",
     "index": 14,
     "premium": true,
-    "name": "Tử Vi Tâm Y",
+    "name": "Xích Hồn Tâm Y",
     "requiredLevel": 65
   },
   {

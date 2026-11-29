@@ -558,11 +558,12 @@ const DEFINITIONS=[
  ["helmet-heavy-60","Xích Hồn Thần Khôi","helmet",60,["Fighter","Paladin"],{"armor":49,"magicResist":31}],
  ["helmet-light-60","Xích Hồn Kim Mạo","helmet",60,["Rogue","Ranger"],{"armor":40,"magicResist":40}],
  ["helmet-cloth-60","Xích Hồn Vân Quan","helmet",60,["Warlock","Wizard"],{"armor":31,"magicResist":49}],
- ["armor-heavy-65","Tử Vi Đế Khải","armor",65,["Fighter","Paladin"],{"armor":73,"magicResist":37}],
- ["armor-light-65","Tử Vi Huyền Giáp","armor",65,["Rogue","Ranger"],{"armor":55,"magicResist":55}],
- ["armor-cloth-65","Tử Vi Tâm Y","armor",65,["Warlock","Wizard"],{"armor":37,"magicResist":73}],
- ["gloves-65","Găng tay Tử Vi","gloves",65,ALL,{"accuracy":62}],
- ["boots-55-tu-vi","Giày Tử Vi","boots",55,ALL,{"evasion":49}],
+ ["armor-heavy-65","Xích Hồn Đế Khải","armor",65,["Fighter","Paladin"],{"armor":73,"magicResist":37}],
+ ["armor-light-65","Xích Hồn Huyền Giáp","armor",65,["Rogue","Ranger"],{"armor":55,"magicResist":55}],
+ ["armor-cloth-65","Xích Hồn Tâm Y","armor",65,["Warlock","Wizard"],{"armor":37,"magicResist":73}],
+ ["gloves-65","Găng tay Xích Hồn","gloves",65,ALL,{"accuracy":62}],
+ // Keep the original item ID for existing inventory and rolled equipment.
+ ["boots-55-tu-vi","Giày Xích Hồn","boots",65,ALL,{"evasion":49}],
  ["ring-soul","Nhẫn Ma Phách","ring",65,ALL,{"strength":35,"critDamage":3}],
  ["ring-auspice","Nhẫn Tường Thụy","ring",65,ALL,{"innerPower":35,"internalEnergy":6}],
 ];
@@ -636,13 +637,13 @@ const NEW_GEAR_ART=Object.entries({
  '18':[
   'weapon-fighter-50','weapon-paladin-50','weapon-rogue-50','weapon-ranger-50',
   'weapon-warlock-50','weapon-wizard-50','gloves-55','boots-55',
-  'helmet-heavy-55','helmet-light-55','helmet-cloth-55','boots-55-tu-vi',
+  'helmet-heavy-55','helmet-light-55','helmet-cloth-55',null,
   'armor-heavy-55','armor-light-55','armor-cloth-55'
  ],
- // Xích Hồn and Tử Vi · Lv60–65
+ // Xích Hồn · Lv60–65
  '19':[
   'weapon-fighter-60','weapon-paladin-60','weapon-rogue-60','weapon-ranger-60',
-  'weapon-warlock-60','weapon-wizard-60','gloves-65',null,
+  'weapon-warlock-60','weapon-wizard-60','gloves-65','boots-55-tu-vi',
   'helmet-heavy-60','helmet-light-60','helmet-cloth-60',null,
   'armor-heavy-65','armor-light-65','armor-cloth-65'
  ],

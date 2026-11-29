@@ -760,9 +760,9 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 
 /* Equipment ensembles and the preserved Lv30–35 cells. */
 .item-atlas-17{background-image:url(item-atlas-17.webp)}
-.item-atlas-18{background-image:url(item-atlas-18.webp)}
-.item-atlas-19{background-image:url(item-atlas-19.webp)}
-.item-atlas-20{background-image:url(item-atlas-20.webp)}
+.item-atlas-18{background-image:url(item-atlas-18.webp?v=0.71.1)}
+.item-atlas-19{background-image:url(item-atlas-19.webp?v=0.71.1)}
+.item-atlas-20{background-image:url(item-atlas-20.webp?v=0.71.1)}
 .item-atlas-21{background-image:url(item-atlas-21.webp)}
 
 .martial-controls{margin:6px 0}.martial-controls[hidden]{display:none}.martial-controls button{display:flex;width:100%;align-items:center;gap:7px;background:#e8dcb9;color:#18372c;padding:7px 9px;font-weight:700;border:1px solid #c6a75f;border-radius:7px}.martial-controls button>span{width:30px;height:30px;flex:none;overflow:hidden;border-radius:4px}.martial-controls small{font-size:9px;margin-left:auto}.martial-controls button:disabled{opacity:.5}
