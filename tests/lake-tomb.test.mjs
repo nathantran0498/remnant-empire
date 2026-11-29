@@ -51,8 +51,9 @@ test('the boss and the four regular foes use the reduced growth above Lv30',()=>
   return keys.map(key=>stats[key]);
  };
  assert.deepEqual(read(W.TOMB_BOSS,30,1),[1320,111,72,69,55,23,25,95,12]);
- assert.deepEqual(read(W.TOMB_BOSS,45,1),[1932,173.4,93.6,88.2,62.2,27.2,29.5,116,15]);
- assert.deepEqual(read(W.TOMB_BOSS,60,1),[2544,235.8,115.2,107.4,69.4,31.4,34,137,19]);
+ assert.deepEqual(read(W.TOMB_BOSS,45,1),[1779,157.8,88.2,83.4,60.4,26.15,29.5,116,15]);
+ assert.deepEqual(read(W.TOMB_BOSS,60,1),[2238,204.6,104.4,97.8,65.8,29.3,34,137,19]);
+ assert.deepEqual(read(W.TOMB_BOSS,65,1),[2391,220.2,109.8,102.6,67.6,30.35,35.5,144,20]);
  const regular=[
   ['tombDigger',[294,90.24,58.02,44.37,47.01,17.14,19,60,8],[773,183.66,120.77,99.33,63.19,25.64,26.2,94,13]],
   ['tombMage',[262,88.34,38.68,65.98,49.01,18.1,22,60,8],[766,183.28,99.22,123.4,65.24,26.62,29.2,94,13]],
