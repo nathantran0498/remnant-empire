@@ -4574,7 +4574,8 @@ function generateBeastVale(seed){
   const candidates=[],north=type==='copper';
   for(let y=north?8:10;y<(north?19:45);y+=2)for(let x=3;x<79;x+=2.35){
    const p={x:x+(random()-.5)*1.25,y:y+(random()-.5)*1.25};
-   if(walkable(zone,p)&&trailDistance(p)>1&&occupied.every(o=>Math.hypot(o.x-p.x,o.y-p.y)>1.5))candidates.push({p,order:random()});
+   const clearOfPortals=zone.portals.every(portal=>Math.hypot(portal.x-p.x,portal.y-p.y)>=2.4);
+   if(clearOfPortals&&walkable(zone,p)&&trailDistance(p)>1&&occupied.every(o=>Math.hypot(o.x-p.x,o.y-p.y)>1.5))candidates.push({p,order:random()});
   }
   candidates.sort((a,b)=>a.order-b.order);
   for(const [i,{p}] of candidates.slice(0,roll(...range)).entries()){
