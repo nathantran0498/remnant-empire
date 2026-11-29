@@ -80,7 +80,7 @@ Object.assign(FOES,{
  tombMage:tombEnemy({name:'Pháp Sư Khảo Cổ',icon:'✧',role:'Tầm xa · Cổ thư',kind:'tombMage',species:'tombMage',health:250,strength:93,armor:34,magicResist:58,accuracy:49,evasion:19,agility:22,range:4.5,move:5.5,type:'magic'}),
  tombBrawler:tombEnemy({name:'Vô Lại',icon:'✦',role:'Cận chiến · Quyền thuật',kind:'tombBrawler',species:'tombBrawler',health:365,strength:86,armor:56,magicResist:47,accuracy:46,evasion:17,agility:20,type:'magic'}),
  tombThief:tombEnemy({name:'Siêu Trộm',icon:'◈',role:'Cận chiến · Nhanh nhẹn',kind:'tombThief',species:'tombThief',health:269,strength:91,armor:38,magicResist:39,accuracy:51,evasion:29,agility:31,move:6.8,type:'physical'}),
- [TOMB_BOSS]:tombEnemy({name:'Xác Ướp Tattankhamun',icon:'♛',role:'Trùm · Cận chiến',kind:TOMB_BOSS,species:TOMB_BOSS,rank:'boss',health:1320,growth:30.6,strength:111,powerGrowth:3.12,armor:72,armorGrowth:1.08,magicResist:69,resistGrowth:.96,accuracy:55,accuracyGrowth:.36,evasion:23,evasionGrowth:.21,agility:25,move:5.8,energy:19,regen:8,type:'magic'}),
+ [TOMB_BOSS]:tombEnemy({name:'Xác Ướp Tattankhamun',icon:'♛',role:'Trùm · Cận chiến',kind:TOMB_BOSS,species:TOMB_BOSS,rank:'boss',health:1150,growth:30.6,strength:95,powerGrowth:3.12,armor:66,armorGrowth:1.08,magicResist:66,resistGrowth:.96,accuracy:55,accuracyGrowth:.36,evasion:23,evasionGrowth:.21,agility:25,move:5.8,energy:19,regen:8,type:'magic'}),
  tombMummy:tombEnemy({name:'Xác Ướp Hộ Mộ',icon:'♟',role:'Tay sai · Cận chiến',kind:'tombMummy',species:'tombMummy',health:142,growth:8,strength:46,powerGrowth:2.1,armor:28,magicResist:26,accuracy:40,evasion:13,agility:13,move:4.7,energy:7,regen:3,type:'physical',healthWeight:.6,powerWeight:.65})
 });
 const EARLY_IRROWA_TYPES=new Set(['wolf','bandit','archer','shaman']);
@@ -149,6 +149,14 @@ const MINIBOSS_INTERNAL_ENERGY_MULTIPLIER=1.65;
 
 function enemyStats(member,index=0,encounterSize=1){
  const stats=enemyStatsAtLevel(member,index,encounterSize);
+ if(member.type==='tombMummy'){
+  // Anchor the summoned mummy's in-battle stats while retaining the level gains from the regular enemy curve.
+  const base=enemyStatsAtLevel({...member,level:TOMB_BASE_LEVEL},index,encounterSize);
+  const atLevel=(key,anchor)=>root.RemnantRules.round2(anchor+(stats[key]-base[key]));
+  const health=atLevel('health',140),strength=atLevel('strength',36);
+  const armor=atLevel('armor',25),magicResist=atLevel('magicResist',25);
+  return {...stats,health,hp:health,strength,damage:strength,armor,magicResist,resist:magicResist};
+ }
  if(!TOMB_FOES.includes(member.type)||stats.level<=TOMB_BASE_LEVEL)return stats;
  // Apply the reduction after the regular enemy curve so its level budgets and caps cannot undo it.
  const base=enemyStatsAtLevel({...member,level:TOMB_BASE_LEVEL},index,encounterSize);

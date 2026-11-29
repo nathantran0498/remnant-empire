@@ -44,7 +44,7 @@ function buildKit(actor){
   hit('cut','Lưỡi Dao Chớp','✦',1.5,3,2,3,5,{type:'bleed',turns:2,chance:40}),
   buff('smoke','Lẩn Trong Bụi','◇',{type:'evasionBuff',turns:2,amount:9})];
  if(kind==='tattankhamun')return [withFist({...basic,name:'Trượng Vương Mộ',status:{type:'disease',turns:2,chance:35,requiresHit:true}},.25),
-  withFist({...hit('bind','Băng Vải Đoạt Hồn','◈',4.8,4,3,2,6,{type:'pull',turns:0,chance:100,fixedDistance:2},.83),description:'Kéo mục tiêu về phía Tattankhamun tối đa 2 m khi trúng.'},.14),
+  withFist(hit('bind','Băng Vải Đoạt Hồn','◈',4.8,4,3,2,6,{type:'pull',turns:0,chance:35,fixedDistance:2},.83),.14),
   withFist({...hit('wrath','Chấn Mộ','◉',0,5,4,4,8,{type:'stun',turns:1,chance:40},.93),kind:'self',radius:2.2},.21),
   {id:'npc-tattankhamun-summon',name:'Triệu Hồi Hộ Mộ',icon:'♟',kind:'self',activation:'active',type:'bonus',range:0,cost:4,cd:5,
    npcSummon:'tombMummy',description:'Triệu hồi một Xác Ướp Hộ Mộ yếu ở vị trí trống bên cạnh. Tối đa một tay sai còn sống.'}];

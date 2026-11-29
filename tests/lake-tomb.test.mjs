@@ -50,10 +50,13 @@ test('the boss and the four regular foes use the reduced growth above Lv30',()=>
   assert.equal(stats[stats.damageType==='magic'?'innerPower':'strength'],stats.damage);
   return keys.map(key=>stats[key]);
  };
- assert.deepEqual(read(W.TOMB_BOSS,30,1),[1320,111,72,69,55,23,25,95,12]);
- assert.deepEqual(read(W.TOMB_BOSS,45,1),[1779,157.8,88.2,83.4,60.4,26.15,29.5,116,15]);
- assert.deepEqual(read(W.TOMB_BOSS,60,1),[2238,204.6,104.4,97.8,65.8,29.3,34,137,19]);
- assert.deepEqual(read(W.TOMB_BOSS,65,1),[2391,220.2,109.8,102.6,67.6,30.35,35.5,144,20]);
+ assert.deepEqual(read(W.TOMB_BOSS,30,1),[1150,95,66,66,55,23,25,95,12]);
+ assert.deepEqual(read(W.TOMB_BOSS,45,1),[1609,141.8,82.2,80.4,60.4,26.15,29.5,116,15]);
+ assert.deepEqual(read(W.TOMB_BOSS,60,1),[2068,188.6,98.4,94.8,65.8,29.3,34,137,19]);
+ assert.deepEqual(read(W.TOMB_BOSS,65,1),[2221,204.2,103.8,99.6,67.6,30.35,35.5,144,20]);
+ assert.deepEqual(read('tombMummy',30,1),[140,36,25,25,40.01,13.1,13,35,5]);
+ assert.deepEqual(read('tombMummy',45,1),[272,63.61,59.37,53.28,52.86,18.64,17.5,56,8]);
+ assert.deepEqual(read('tombMummy',65,1),[488,106.63,113.07,101.13,71.28,26.43,23.5,84,12]);
  const regular=[
   ['tombDigger',[294,90.24,58.02,44.37,47.01,17.14,19,60,8],[773,183.66,120.77,99.33,63.19,25.64,26.2,94,13]],
   ['tombMage',[262,88.34,38.68,65.98,49.01,18.1,22,60,8],[766,183.28,99.22,123.4,65.24,26.62,29.2,94,13]],
@@ -102,7 +105,19 @@ test('tomb loot respects the chest tiers, guarantees clear rewards, and applies 
  assert.ok(R.damageRange(basic,boss,victim).min.physical>0);
  assert.match(R.skillBodyHTML(basic,boss),/sát thương vật lý.*sát thương phép/);
  C.resolveCast(boss,basic,[victim],ctx);assert.ok(victim.statuses.disease);
- C.resolveCast(boss,pull,[victim],ctx);assert.equal(victim.pendingKnockback.fixedDistance,2);
+ assert.match(R.skillInfo(pull,boss),/35% xác suất gây Kéo Về.*Tối đa 2 m.*khi đánh trúng/);
+ ctx.random=()=>.34999;
+ assert.equal(C.resolveCast(boss,pull,[victim],ctx).hits,1);
+ assert.equal(victim.pendingKnockback.fixedDistance,2);
+ delete victim.pendingKnockback;
+ ctx.random=()=>.35;
+ assert.equal(C.resolveCast(boss,pull,[victim],ctx).hits,1);
+ assert.equal(victim.pendingKnockback,undefined);
+ victim.baseStats.evasion=1e6;
+ ctx.random=()=>.01;
+ assert.equal(C.resolveCast(boss,pull,[victim],ctx).hits,0);
+ assert.equal(victim.pendingKnockback,undefined);
+ victim.baseStats.evasion=1;
  C.resolveCast(boss,area,[victim],ctx);assert.ok(victim.statuses.stun);
  assert.equal(area.radius,2.2);
  assert.equal(summon.npcSummon,'tombMummy');
@@ -166,6 +181,9 @@ for(const standalone of [false,true])test(`Isaac, six wins, chest, summon, boss 
     h.$('#end-turn').click();await h.ready();
     assert.ok(latestMummy&&latestMummy.hp>0);
     assert.equal(latestMummy.level,openLevel);
+    const mummyStats=W.enemyStats({type:'tombMummy',level:openLevel});
+    assert.equal(latestMummy.maxhp,mummyStats.health);
+    for(const key of ['strength','armor','magicResist'])assert.equal(latestMummy.baseStats[key],mummyStats[key]);
     assert.ok(!h.$('[data-world-entity="portal-tomb-mawles"]'));
    }
    for(const enemy of roster.filter(u=>u.team==='enemy'))enemy.hp=0;

@@ -75,7 +75,7 @@ function details(spec){const e=resolve(spec),n=number;switch(e.type){
  case 'courage':return `+${pct(e.power)} Sức mạnh và Nội lực`;
  case 'controlImmunity':return 'Miễn hiệu ứng khống chế mới';
  case 'warriorBlessing':return `+${n(e.accuracy)} Chính xác cho đòn đánh và kỹ năng · ${pct(e.missingRatio)} Máu đã mất của địch, tối thiểu ${n(e.minimum)} sát thương Phép thêm`;
- case 'pull':return `Về tầm ${n(e.meleeRange)} m`;
+ case 'pull':return e.fixedDistance!=null?`Tối đa ${n(e.fixedDistance)} m về phía người thi triển`:`Về tầm ${n(e.meleeRange)} m`;
  case 'empower':return `+${n(e.critBonus)} điểm % Tỉ lệ chí mạng`;
  case 'stalk':return `${pct(e.healthRatio)} Máu tối đa mục tiêu, sát thương Phép ở đòn kế tiếp`;
  case 'deepWound':return `${pct(e.healthRatio)} Máu tối đa, sát thương Chuẩn mỗi lượt · −${e.accuracyLoss} Chính xác`;
