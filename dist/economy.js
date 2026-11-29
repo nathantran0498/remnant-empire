@@ -61,10 +61,8 @@ const MATERIAL_DROPS={silverlion:{zone:'mawles',id:'hide',min:3,max:5},monkey:{z
 Object.assign(MATERIAL_DROPS,{
  shadowLeopard:{zone:'beast-vale',id:'fine-hide',min:2,max:5},
  blackWolf:{zone:'beast-vale',id:'fine-hide',min:2,max:5},
- venomScorpion:[
-  {zone:'mawles-cave-depths',id:'fine-hide',min:2,max:5},
-  {zone:'mawles-cave-depths',id:'water-spirit',min:2,max:5}
- ],
+ venomScorpion:{zone:'mawles-cave-depths',id:'fine-hide',min:2,max:5},
+ venomSpider:{zone:'mawles-cave-depths',id:'water-spirit',min:2,max:5},
  stormRaptor:{zone:'beast-vale',id:'water-spirit',min:2,max:5},
  caveBear:[{zone:'mawles-cave',id:'hide'},{zone:'mawles-cave-depths',id:'hide'}],
  caveApe:{zone:'mawles-cave',id:'hide'},

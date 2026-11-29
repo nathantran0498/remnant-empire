@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import {model,plain} from './model.mjs';
 import {setup,until} from './helpers.mjs';
 
-test('new material drops are region-specific, guaranteed per creature and aggregate both scorpion rewards',()=>{
+test('new material drops are region-specific, guaranteed per creature and keep scorpion and spider rewards separate',()=>{
  const {Q}=model();
  for(const [type,zone,ids,min,max] of [
   ['shadowLeopard','beast-vale',['fine-hide'],2,5],['blackWolf','beast-vale',['fine-hide'],2,5],
-  ['venomScorpion','mawles-cave-depths',['fine-hide','water-spirit'],2,5],
+  ['venomScorpion','mawles-cave-depths',['fine-hide'],2,5],
+  ['venomSpider','mawles-cave-depths',['water-spirit'],2,5],
   ['stormRaptor','beast-vale',['water-spirit'],2,5],
   ['caveBear','mawles-cave',['hide'],1,3],['caveBear','mawles-cave-depths',['hide'],1,3],
   ['caveApe','mawles-cave',['hide'],1,3],['venomCobra','mawles-cave',['gem'],1,3]
@@ -63,7 +64,7 @@ for(const standalone of [false,true])test(`victory grants both raw materials, sh
   h.rules.CLASSES.Fighter.base.agility=10000;
   h.$('#continue-character').click();
   const G=h.window.RemnantGame,w=G.exploration;
-  const group={id:'new-material-test',name:'Mẫu vật',x:w.position.x,y:w.position.y,members:[{type:'venomScorpion',level:37},{type:'caveBear',level:34}],reward:10};
+  const group={id:'new-material-test',name:'Mẫu vật',x:w.position.x,y:w.position.y,members:[{type:'venomScorpion',level:37},{type:'venomSpider',level:35},{type:'caveBear',level:34}],reward:10};
   w.zone.encounters.push(group);
   G.launchEncounter({...group,zoneId:w.currentZone});
   await h.ready();

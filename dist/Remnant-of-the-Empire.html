@@ -985,9 +985,9 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 <div class="nav-player"><span id="nav-avatar">♜</span><strong id="nav-name">Người lữ hành</strong><small id="nav-class">Chọn nhân vật để bắt đầu</small></div>
 <div class="nav-section-label">HÀNH TRÌNH CỦA BẠN</div>
 <nav class="nav-pages"><button data-view="character" class="nav-current"><span>♟</span>Nhân vật</button><button data-view="skills"><span>✦</span>Kỹ năng <b id="nav-points" hidden></b></button><button data-view="inventory"><span>▣</span>Túi đồ</button><button data-view="quests"><span>!</span>Nhiệm vụ</button></nav>
-<div class="nav-bottom"><small>THẠCH LÂM · CHƯƠNG I</small><span class="nav-version">BẢN THỬ NGHIỆM · v0.73.0</span></div>
+<div class="nav-bottom"><small>THẠCH LÂM · CHƯƠNG I</small><span class="nav-version">BẢN THỬ NGHIỆM · v0.73.1</span></div>
 </aside>
-<header class="topbar"><div class="brand"><img class="game-logo" data-embedded-image="assets/remnant-logo.png" width="1774" height="887" alt="Remnant of the Empire — Đế Chế Hoang Tàn" decoding="async"></div><nav><span class="nav-active" id="active-location">Nhân vật</span><button id="guide">Hướng dẫn <span>?</span></button></nav><div class="build"><i></i> BẢN THỬ NGHIỆM <span>v0.73.0</span></div></header>
+<header class="topbar"><div class="brand"><img class="game-logo" data-embedded-image="assets/remnant-logo.png" width="1774" height="887" alt="Remnant of the Empire — Đế Chế Hoang Tàn" decoding="async"></div><nav><span class="nav-active" id="active-location">Nhân vật</span><button id="guide">Hướng dẫn <span>?</span></button></nav><div class="build"><i></i> BẢN THỬ NGHIỆM <span>v0.73.1</span></div></header>
 <div id="battle-return-bar" class="battle-return-bar" hidden><span id="battle-return-status">Trận chiến đang diễn ra</span><button id="resume-battle">← Quay lại trận chiến</button></div>
 <section id="character-view" class="workspace-view" aria-label="Nhân vật" hidden>
 <div class="workspace-topline"><span class="eyebrow">HÀNH TRÌNH / NHÂN VẬT</span><button id="workspace-change-character">Đổi nhân vật ↗</button></div>
@@ -1962,10 +1962,8 @@ const MATERIAL_DROPS={silverlion:{zone:'mawles',id:'hide',min:3,max:5},monkey:{z
 Object.assign(MATERIAL_DROPS,{
  shadowLeopard:{zone:'beast-vale',id:'fine-hide',min:2,max:5},
  blackWolf:{zone:'beast-vale',id:'fine-hide',min:2,max:5},
- venomScorpion:[
-  {zone:'mawles-cave-depths',id:'fine-hide',min:2,max:5},
-  {zone:'mawles-cave-depths',id:'water-spirit',min:2,max:5}
- ],
+ venomScorpion:{zone:'mawles-cave-depths',id:'fine-hide',min:2,max:5},
+ venomSpider:{zone:'mawles-cave-depths',id:'water-spirit',min:2,max:5},
  stormRaptor:{zone:'beast-vale',id:'water-spirit',min:2,max:5},
  caveBear:[{zone:'mawles-cave',id:'hide'},{zone:'mawles-cave-depths',id:'hide'}],
  caveApe:{zone:'mawles-cave',id:'hide'},
