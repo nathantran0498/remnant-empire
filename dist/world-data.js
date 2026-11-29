@@ -7,7 +7,7 @@ const ISAAC={id:'isaac',name:'Nhà khảo cổ Isaac',x:39.8,y:7.3,icon:'⌖',co
 const BASE_ENCOUNTER_COUNTS={irrowa:9,taxorr:9,bolspock:7,mawles:10};
 const ENCOUNTER_COUNTS={irrowa:15,taxorr:16,bolspock:14,frontier:17,mawles:17,'mawles-cave':9,'mawles-cave-depths':11};
 const ZONE_LEVELS={irrowa:[1,5],taxorr:[6,11],bolspock:[12,18],frontier:[19,25],mawles:[26,32],'mawles-cave':[31,34],'mawles-cave-depths':[33,38],[TOMB_ID]:[30,root.RemnantRules.MAX_LEVEL]};
-const REGIONS={solgaard:{id:'solgaard',name:'SOLGAARD',levelLabel:'Lv1–38',zones:['solgaard','irrowa','taxorr','bolspock','frontier','mawles']}};
+const REGIONS={solgaard:{id:'solgaard',name:'SOLGAARD',levelLabel:'Lv1–38',zones:['solgaard','irrowa','taxorr','bolspock','frontier','mawles','arragona']}};
 // Portals are fixed world landmarks; reset visits only regenerates encounters/resources.
 const PORTALS={
  solgaard:[{id:'portal-solgaard-mawles',x:3.3,y:20.1,destination:'mawles',arrivalPortalId:'portal-mawles-solgaard',name:'Lối tới Thung lũng Mawles',color:'#c8e8a1'},{id:'portal-solgaard-taxorr',x:35.9,y:38.1,destination:'taxorr',arrivalPortalId:'portal-taxorr-solgaard',name:'Cổng tới Đầm lầy Taxorr',color:'#c2a4ee'},{id:'portal-solgaard-irrowa',x:69.2,y:19.6,destination:'irrowa',arrivalPortalId:'portal-irrowa-solgaard',name:'Cổng tới Rừng Irrawa',color:'#8ce5cf'}],
@@ -15,7 +15,9 @@ const PORTALS={
  taxorr:[{id:'portal-taxorr-solgaard',x:5.7,y:35.4,destination:'solgaard',arrivalPortalId:'portal-solgaard-taxorr',name:'Cổng về Thành Solgaard',color:'#f0d49a'}],
  bolspock:[{id:'portal-bolspock-irrowa',x:3.6,y:31.3,destination:'irrowa',arrivalPortalId:'portal-irrowa-bolspock',name:'Cổng về Rừng Irrawa',color:'#8ce5cf'},{id:'portal-bolspock-frontier',x:62.8,y:8.7,destination:'frontier',arrivalPortalId:'portal-frontier-bolspock',name:'Cổng tới Tiền đồn Biên giới',color:'#e9bd7f'}],
  mawles:[{id:'portal-mawles-solgaard',x:80,y:41,destination:'solgaard',arrivalPortalId:'portal-solgaard-mawles',name:'Cổng về Thành Solgaard',color:'#f0d49a'},
+  {id:'portal-mawles-arragona',x:3.8,y:27.5,destination:'arragona',arrivalPortalId:'portal-arragona-mawles',name:'Lối tới Làng Arragona',color:'#f2d997'},
   {id:'portal-mawles-cave',x:43,y:6.1,destination:'mawles-cave',arrivalPortalId:'portal-cave-mawles',name:'Thủy Động Mawles tầng 1',color:'#90e6df'}],
+ arragona:[{id:'portal-arragona-mawles',x:75.6,y:25.5,destination:'mawles',arrivalPortalId:'portal-mawles-arragona',name:'Lối về Thung lũng Mawles',color:'#c8e8a1'}],
  'mawles-cave':[{id:'portal-cave-mawles',x:3.3,y:26,destination:'mawles',arrivalPortalId:'portal-mawles-cave',name:'Lối về Thung lũng Mawles',color:'#d8e2b4'},
   {id:'portal-cave-depths',x:44,y:27.3,destination:'mawles-cave-depths',arrivalPortalId:'portal-depths-cave',name:'Lối lên Thủy Động Mawles tầng 2',color:'#c3adf6'}],
  'mawles-cave-depths':[{id:'portal-depths-cave',x:4.3,y:27.7,destination:'mawles-cave',arrivalPortalId:'portal-cave-depths',name:'Lối về Thủy Động Mawles tầng 1',color:'#90e6df'}],
@@ -23,7 +25,8 @@ const PORTALS={
 };
 const COACHES={
  'coach-solgaard':{id:'coach-solgaard',name:'Xa Phu Thành Solgaard',zoneId:'solgaard',x:46.3,y:14.4,coach:true,icon:'⌖',color:'#b99c6d'},
- 'coach-frontier':{id:'coach-frontier',name:'Xa Phu Biên giới',zoneId:'frontier',x:28.7,y:37.3,coach:true,icon:'⌖',color:'#a68777'}
+ 'coach-frontier':{id:'coach-frontier',name:'Xa Phu Biên giới',zoneId:'frontier',x:28.7,y:37.3,coach:true,icon:'⌖',color:'#a68777'},
+ 'coach-arragona':{id:'coach-arragona',name:'Xa phu Làng Arragona',zoneId:'arragona',x:68,y:35,coach:true,icon:'⌖',color:'#bb9f72'}
 };
 function coachArrival(zone,id){const npc=zone.npcs.find(n=>n.id===id);if(!npc)return null;for(const radius of [1.2,1.5,1.8,2.1])for(let i=0;i<16;i++){const angle=Math.PI/2+i*Math.PI/8,p={x:root.RemnantRules.round2(npc.x+Math.cos(angle)*radius),y:root.RemnantRules.round2(npc.y+Math.sin(angle)*radius)};if(walkable(zone,p)&&zone.npcs.every(n=>Math.hypot(n.x-p.x,n.y-p.y)>=.8)&&lineClear(zone,npc,p))return p;}return null;}
 const RESOURCES={wood:{name:'Que gỗ',icon:'╱',color:'#a58655'},sandal:{name:'Thô Mộc',icon:'╱',color:'#c19067'},stone:{name:'Đá',icon:'◆',color:'#c2c8c7'},copper:{name:'Quặng đồng',icon:'◆',color:'#bda68f'}};
@@ -351,6 +354,57 @@ const MAWLES_BASE_OBSTACLES=ZONES.mawles.obstacles.map(o=>({...o}));
 const MAWLES_BASE_PROPS=ZONES.mawles.props.map(o=>({...o}));
 // Shared access thresholds and displayed monster bands. Encounter IDs remain stable for saves.
 for(const [id,[minLevel,maxLevel]]of Object.entries(ZONE_LEVELS))Object.assign(ZONES[id],{minLevel,maxLevel,levelLabel:`Quái Lv.${minLevel} – ${maxLevel}`});
+const arragonaNPCs=[
+ {id:'yonnes',name:'Trưởng làng Yonnes',x:47.5,y:25.5,icon:'⌖',color:'#beaa77',quote:'Con đường theo bờ kênh dẫn ra ruộng. Cứ theo mùi khói bếp là tìm được đường về làng.'},
+ COACHES['coach-arragona'],
+ {id:'mustafa',name:'Thợ rèn Mustafa',x:64,y:16.8,icon:'⚒',color:'#be8960',quote:'Sắt từ ruộng lên còn lẫn đất. Qua lửa và búa, nó mới đáng để mang theo.'},
+ {id:'tommo',name:'Thần y Tommo',x:37,y:20.5,icon:'✚',color:'#abc59b',quote:'Ta vừa phơi xong mẻ thảo dược mới. Ngươi cần thuốc cho chuyến đi chứ?'},
+ {id:'petersen',name:'Dân quân Petersen',x:49,y:16.5,icon:'⚑',color:'#7eb39d',quote:'Sân này đủ rộng để luyện tập. Ta có thể hướng dẫn người đồng hành của ngươi.'},
+ {id:'hannah',name:'Hannah',x:55,y:12.4,icon:'❧',color:'#b2bf87',quote:'Rau sáng nay ngọt lắm. Tối nay tôi sẽ mang một rổ ra bếp chung.'},
+ {id:'kit',name:'Kit',x:59,y:27.5,icon:'✦',color:'#8dbca6',quote:'Cậu thấy chú chó của tớ không? Nó cứ tưởng cái đuôi là thứ để đuổi bắt!'},
+ {id:'regan',name:'Chăn cừu Regan',x:56,y:32,icon:'♧',color:'#c6ad83',quote:'Con cừu đen giỏi trốn nhất. Chỉ cần lắc xô cám là nó tự chạy về.'}
+];
+const arragonaCanal=Array.from({length:47},(_,y)=>({x:26+Math.sin(y*.16)*1.65,y}));
+const arragonaBridges=[{x:arragonaCanal[14].x,y:14},{x:arragonaCanal[33].x,y:33}];
+const arragonaFields=[
+ {x:3,y:4,w:17,h:7,crop:'wheat'},{x:5,y:19,w:15,h:9,crop:'wheat'},
+ {x:3,y:35,w:17,h:7,crop:'greens'},{x:52,y:4,w:9,h:6,crop:'greens'},
+ {x:70,y:5,w:7,h:10,crop:'greens'}
+];
+const arragonaPens=[{x:38,y:34,w:9,h:8},{x:52,y:34,w:9,h:8}];
+const arragonaBuildings=[
+ [7,13,6,3.1,0],[12,29,6,3.3,0],[34,7,6,3.3,0],[44,9,6,3.3,0],
+ [34,15,6,3.7,2],[60,10,8,4.5,1],[64,27.5,8,4.4,3],[68,38,6,3.6,0]
+].map(([x,y,w,h,artIndex])=>({x,y,w,h,type:'arragonaBuilding',artIndex}));
+const arragonaFences=arragonaPens.flatMap(({x,y,w,h})=>[
+ {x,y,w:3,h:.2},{x:x+5,y,w:w-5,h:.2},{x,y:y+h,w,h:.2},
+ {x,y,w:.2,h},{x:x+w,y,w:.2,h}
+].map(rect=>({...rect,type:'arragonaFence'})));
+const arragonaCenter={x:50.8,y:23.3};
+const arragonaTables=[[-3,-.7],[2.9,-.55],[-1.7,2.1],[2.6,1.8]].map(([x,y])=>({
+ x:arragonaCenter.x+x,y:arragonaCenter.y+y,r:.44,type:'arragonaTable'
+}));
+const arragonaProps=[
+ {x:56.5,y:40,type:'arragonaAnimal',artIndex:4,size:4.6},{x:42.5,y:40,type:'arragonaAnimal',artIndex:5,size:4.6},
+ {x:74,y:34.4,type:'arragonaAnimal',artIndex:6,size:2.4},{x:60,y:28,type:'arragonaAnimal',artIndex:7,size:.68},
+ ...[[19,13],[31,14],[31,33],[45,21],[56,21],[62,24],[71,24],[74,35]].map(([x,y])=>({x,y,type:'arragonaLamp'}))
+];
+const arragonaRoads=[
+ [[3,14],[18,14],[23,14],[30,14],[42,15],[47,20],[51,23.3],[61,23.5],[72,25.5],[79,25.5]],
+ [[4,33],[20,33],[30,33],[35,31],[47,29],[51,23.3]],
+ [[42,15],[44,12],[47,12]],[[61,23.5],[64,19],[64,15]],[[61,23.5],[59,16],[56,12]],
+ [[72,25.5],[74,31],[73,35],[67,35],[65,37],[70,42]],[[47,29],[50,32],[59,32],[67,35]],
+ [[10,16],[10,18],[17,19]],[[15,32],[17,30]],[[37,21],[40,21],[47,20]]
+];
+const arragonaOrchard=[[3,11],[19,7],[21,8],[21,12],[16,16],[6,17],[3,24],[21,24],[4,30],[22,39],[6,43],[13,44],[20,44],[31,3],[34,3],[41,3],[46,4],[63,3],[67,5],[75,4],[77,11],[76,17],[78,22],[77,37],[77,42],[65,44],[59,45],[50,44],[37,44],[30,41],[32,24],[35,26],[37,27],[55,29],[62,30],[68,20],[70,20],[71,22]].map(([x,y],i)=>({x,y,r:.5,type:'tree',variant:i%3}));
+ZONES.arragona={
+ id:'arragona',name:'Làng Arragona',subtitle:'Đồng ruộng bên kênh',minLevel:35,levelLabel:'Khu an toàn · Từ Lv35',
+ width:80,height:46,spawn:{x:73.8,y:25.5},npcs:arragonaNPCs,encounters:[],resources:[],color:'#a3b768',
+ obstacles:[...arragonaBuildings,...arragonaOrchard,...arragonaFences,...arragonaTables,{x:arragonaCenter.x,y:arragonaCenter.y,r:.65,type:'arragonaHearth'},
+  ...arragonaCanal.slice(0,-1).filter(({y})=>arragonaBridges.every(b=>Math.abs(y+.5-b.y)>=1.5)).map(({x,y})=>({x:x-1.7,y,w:3.4,h:1.02,type:'arragonaWater'}))],
+ props:arragonaProps,canal:arragonaCanal,bridges:arragonaBridges,fields:arragonaFields,pens:arragonaPens,roads:arragonaRoads,commons:arragonaCenter,
+ fires:[{...arragonaCenter,r:.47}]
+};
 for(const [id,portals]of Object.entries(PORTALS))ZONES[id].portals=portals;
 function zoneAccess(profile,id){const zone=ZONES[id];if(!zone)return {allowed:false,reason:'Địa điểm không tồn tại.'};const required=zone.minLevel||1,allowed=root.RemnantRules.clampLevel(profile?.level)>=required;return {allowed,reason:allowed?'':`Cần đạt cấp ${required}.`};}
 const dimensions=zone=>({width:zone.width||WIDTH,height:zone.height||HEIGHT});
@@ -544,7 +598,7 @@ function addRoamingEncounters(zone,seed){
 const visits=new Map();
 const zoneGenerators={[TOMB_ID]:generateTomb,bolspock:generateBolspock,frontier:generateFrontier,mawles:generateMawles,
  'mawles-cave':seed=>generateCave('mawles-cave',seed),'mawles-cave-depths':seed=>generateCave('mawles-cave-depths',seed)};
-function generateZone(id,seed){if(!seed)return ZONES[id];const key=id+':'+seed;if(visits.has(key))return visits.get(key);if(zoneGenerators[id]){const zone=zoneGenerators[id](seed);addRoamingEncounters(zone,seed);visits.set(key,zone);if(visits.size>20)visits.delete(visits.keys().next().value);return zone;}const random=seeded(seed),base=ZONES[id],zone={...base,npcs:base.npcs.map(n=>({...n})),encounters:[],resources:[],obstacles:[]};const n=(min,max)=>min+Math.floor(random()*(max-min+1));
+function generateZone(id,seed){if(!seed||id==='arragona')return ZONES[id];const key=id+':'+seed;if(visits.has(key))return visits.get(key);if(zoneGenerators[id]){const zone=zoneGenerators[id](seed);addRoamingEncounters(zone,seed);visits.set(key,zone);if(visits.size>20)visits.delete(visits.keys().next().value);return zone;}const random=seeded(seed),base=ZONES[id],zone={...base,npcs:base.npcs.map(n=>({...n})),encounters:[],resources:[],obstacles:[]};const n=(min,max)=>min+Math.floor(random()*(max-min+1));
  if(id==='solgaard'){zone.obstacles=base.obstacles.map(o=>{if(o.type!=='ruin')return {...o};const moved={...o,x:o.x+(random()-.5)*1.4,y:o.y+(random()-.5)*1.4};return zone.npcs.some(p=>p.x>moved.x-.28&&p.x<moved.x+moved.w+.28&&p.y>moved.y-.28&&p.y<moved.y+moved.h+.28)?{...o}:moved;});zone.spawn=[{x:36,y:34},{x:36,y:6},{x:6,y:20},{x:66,y:20}][n(0,3)];}
  else{zone.spawn={x:4+random()*5,y:32+random()*4};const occupied=[zone.spawn,MINIBOSSES[id],...(base.portals||[])];const place=(near)=>{for(let attempt=0;attempt<300;attempt++){const point=near?{x:near.x+2+random()*3,y:near.y-1-random()*3}:{x:4+random()*64,y:4+random()*32};if(occupied.every(p=>Math.hypot(p.x-point.x,p.y-point.y)>2.3)){occupied.push(point);return point;}}const point={x:10+random()*50,y:5+random()*29};occupied.push(point);return point;};
  const roster=BASE_FOREST_ROSTERS[id],first=roster[0],last=roster.find(g=>g.id===(id==='taxorr'?'taxorr-heart-10':'chief-5'));const middle=roster.filter(g=>g!==first&&g!==last).map(g=>({g,order:random()})).sort((a,b)=>a.order-b.order).slice(0,BASE_ENCOUNTER_COUNTS[id]-2).map(x=>x.g);zone.encounters=[first,...middle,last].map((group,i)=>({...group,...place(i===0?zone.spawn:null),members:group.members.map(m=>({...m}))}));

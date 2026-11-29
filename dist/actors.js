@@ -39,6 +39,11 @@ const NPC_PORTRAITS=[
  'mickey','ulricht','coach-solgaard','ivan','coach-frontier','alaric',
  'elise','garrick','oren','lukas','simon'
 ];
+ATLAS.arragona={width:1280,height:640,cols:4,rows:2,rects:[
+ [100,0,150,319],[408,0,149,319],[734,0,139,319],[1052,0,129,320],
+ [108,320,137,320],[416,345,124,295],[735,320,124,320]
+].map(rect=>[...rect,...rect])};
+const ARRAGONA_NPCS=['yonnes','mustafa','tommo','petersen','hannah','kit','regan'];
 const CLASS_ROWS=['Fighter','Paladin','Rogue','Ranger','Warlock','Wizard'];
 const NPC_INDEX={harrington:0,arch:1,'von-schwarzer':2,cedric:3,remy:4,mickey:5,ulricht:6,ivan:7};
 const FOE_INDEX={wolf:0,alpha:1,crocodile:2,krokk:3,bat:4,racule:5,bird:6,darktree:7,guard:8,bandit:8,archer:9,mage:10,shaman:10,lumberjack:11,poisonSoldier:12,infected:12,darkSorcerer:13};
@@ -56,8 +61,10 @@ function identity(unit={}){if(unit.companionId==='anastasia'||unit.classId==='Cy
  const tombIndex=tombActorIndex(id);
  if(tombIndex>=0)return {sheet:'tomb',index:tombIndex,frames:1};
  if(unit.kind==='npc'||unit.npc===true){
+  const arragonaIndex=ARRAGONA_NPCS.indexOf(unit.id);
+  if(arragonaIndex>=0)return {sheet:'arragona',index:arragonaIndex,frames:1,fixed:true};
   if(unit.id==='elise')return {sheet:'elise',index:0,frames:1};
-  if(unit.actorClass&&CLASS_ROWS.includes(unit.actorClass))return {sheet:'heroes',index:CLASS_ROWS.indexOf(unit.actorClass)*4,frames:4};if(unit.id==='oren')return {sheet:'npcs',index:6,frames:1};if(unit.id==='coach-solgaard'||unit.id==='coach-frontier')return {sheet:'coach',index:unit.id==='coach-solgaard'?0:1,frames:1};if(unit.id==='anderson')return {sheet:'foes',index:14,frames:1};if(unit.id==='ivan'&&!unit.wounded)return {sheet:'heroes',index:4,frames:4};const key=unit.id==='von'?'von-schwarzer':unit.id;return {sheet:'npcs',index:NPC_INDEX[key]??2,frames:1};
+  if(unit.actorClass&&CLASS_ROWS.includes(unit.actorClass))return {sheet:'heroes',index:CLASS_ROWS.indexOf(unit.actorClass)*4,frames:4};if(unit.id==='oren')return {sheet:'npcs',index:6,frames:1};if(unit.id==='coach-solgaard'||unit.id==='coach-frontier'||unit.id==='coach-arragona')return {sheet:'coach',index:unit.id==='coach-frontier'?1:0,frames:1};if(unit.id==='anderson')return {sheet:'foes',index:14,frames:1};if(unit.id==='ivan'&&!unit.wounded)return {sheet:'heroes',index:4,frames:4};const key=unit.id==='von'?'von-schwarzer':unit.id;return {sheet:'npcs',index:NPC_INDEX[key]??2,frames:1};
  }
  if(id==='venomCobra')return {sheet:'venom',index:0,frames:4};
  if(id==='venomSpider'||id==='venomScorpion')return {sheet:'arachnids',index:id==='venomSpider'?0:4,frames:4};
@@ -69,7 +76,7 @@ function identity(unit={}){if(unit.companionId==='anastasia'||unit.classId==='Cy
  if(animal>=0&&unit.rank!=='miniboss')return {sheet:'wildlife',index:animal*4,frames:4};
  return {sheet:'foes',index:FOE_INDEX[id]??(unit.archetype==='mage'?10:unit.archetype==='archer'?9:8),frames:1};
 }
-function heightFor(unit={}){const id=unit.foeType||unit.species||unit.archetype;if(id==='soulHound')return 1.4;if(unit.classId||unit.kind==='npc')return unit.id==='ivan'&&unit.wounded ? .68 : 1;return ({tattankhamun:1.31,tombMummy:.85,tombBrawler:1.05,flowerchomper:1.03,silverlion:.85,monkey:.94,caveApe:.96,caveBear:.9,venomCobra:.92,venomSpider:.9,venomScorpion:1.09,leopard:.68,greatBear:1.55,bearCub:.6,wolf:.65,alpha:1.04,crocodile:.59,krokk:1.05,bat:.75,racule:1.18,bird:.67,darktree:1.22})[id]||1;}
+function heightFor(unit={}){const id=unit.foeType||unit.species||unit.archetype;if(id==='soulHound')return 1.4;if(unit.classId||unit.kind==='npc')return unit.id==='ivan'&&unit.wounded?.68:({kit:.71,regan:.78,mustafa:1.11})[unit.id]||1;return ({tattankhamun:1.31,tombMummy:.85,tombBrawler:1.05,flowerchomper:1.03,silverlion:.85,monkey:.94,caveApe:.96,caveBear:.9,venomCobra:.92,venomSpider:.9,venomScorpion:1.09,leopard:.68,greatBear:1.55,bearCub:.6,wolf:.65,alpha:1.04,crocodile:.59,krokk:1.05,bat:.75,racule:1.18,bird:.67,darktree:1.22})[id]||1;}
 // Pure presentation state: combat values and RNG are never changed by the renderer.
 function motion(unit={},now=0){
  const still=reduced(),cast=unit.fxCast,elapsed=cast?now-cast.start:-1,castActive=!!cast&&elapsed>=0&&elapsed<cast.duration,hit=Number.isFinite(unit.hit)?now-unit.hit:Infinity,dodge=Number.isFinite(unit.fxDodge)?now-unit.fxDodge:Infinity;
@@ -122,7 +129,7 @@ function hitTest(unit,px,py,x,y,height,now=0){
  let u=(px-x-m.offset*height/80)*m.facing,v=py-y-m.lift*height/80+(flying?height*(.12+.025*flap):0);
  const c=Math.cos(m.lean),s=Math.sin(m.lean),lx=u*c+v*s,ly=(-u*s+v*c)/(m.state==='down'?.55:1),sy=(ly-dy)/scale;
  if(sy<0||sy>=r[3])return false;
- const strip=Math.min(7,Math.floor(sy/r[3]*8)),weight=Math.sin(strip/8*Math.PI),sway=f.def.frames===1&&!m.still&&m.state!=='down'?(m.state==='walk'?m.step*1.2:Math.sin(now/850+(unit.x||0))*.35)*height/80*weight:0,sx=(lx-dx-sway)/scale;
+ const strip=Math.min(7,Math.floor(sy/r[3]*8)),weight=Math.sin(strip/8*Math.PI),sway=f.def.frames===1&&!f.def.fixed&&!m.still&&m.state!=='down'?(m.state==='walk'?m.step*1.2:Math.sin(now/850+(unit.x||0))*.35)*height/80*weight:0,sx=(lx-dx-sway)/scale;
  if(sx<0||sx>=r[2])return false;
  const alpha=f.im&&spriteAlpha(f.im);return alpha?alpha.pixels[(Math.floor(r[1]+sy)*alpha.width+Math.floor(r[0]+sx))*4+3]>=32:true;
 }
@@ -138,7 +145,7 @@ function draw(g,unit,x,y,height,now=0,options={}){
  if(effect)g.filter=effect;
  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
  // Subtle torso deformation preserves planted feet, while the authored poses carry the stride.
- if(def.frames===1&&!m.still&&m.state!=='down'){
+ if(def.frames===1&&!def.fixed&&!m.still&&m.state!=='down'){
   const strips=8;for(let i=0;i<strips;i++){const top=Math.floor(sh*i/strips),bottom=Math.floor(sh*(i+1)/strips),weight=Math.sin(i/strips*Math.PI),sway=(m.state==='walk'?m.step*1.2:Math.sin(now/850+(unit.x||0))*.35)*height/80*weight;g.drawImage(source,sx,sy+top,sw,bottom-top,dx+sway,dy+top*scale,dw,(bottom-top)*scale+.15*height/80);}
  }else g.drawImage(source,sx,sy,sw,sh,dx,dy,dw,dh);
  g.restore();return true;
@@ -146,7 +153,9 @@ function draw(g,unit,x,y,height,now=0,options={}){
 function portraitHTML(unit={}){const row=CLASS_ROWS.indexOf(unit.classId);if(row<0)return '';const gender=unit.gender==='female'?'female':'male',index=row+(gender==='female'?6:0);return `<span class="actor-art actor-portrait class-portrait" data-actor-sheet="portraits" data-actor-id="${unit.classId}" data-portrait-gender="${gender}" data-portrait-index="${index}" aria-hidden="true" style="--portrait-x:${index%3*50}%;--portrait-y:${Math.floor(index/3)*100/3}%"></span>`;}
 function html(unit={},full=false){
  if(!full){
-  const npcIndex=NPC_PORTRAITS.indexOf(unit.id);
+  const arragonaIndex=ARRAGONA_NPCS.indexOf(unit.id);
+  if(arragonaIndex>=0)return `<span class="actor-art actor-portrait npc-portrait arragona-portrait" data-actor-id="${unit.id}" aria-hidden="true" style="background-position:${arragonaIndex%4*100/3}% ${Math.floor(arragonaIndex/4)*100}%"></span>`;
+  const npcIndex=NPC_PORTRAITS.indexOf(unit.id==='coach-arragona'?'coach-solgaard':unit.id);
   if(npcIndex>=0)return `<span class="actor-art actor-portrait npc-portrait" data-actor-sheet="npc-portraits" data-actor-id="${unit.id}" aria-hidden="true" style="background-position:${npcIndex%3*50}% ${Math.floor(npcIndex/3)*20}%"></span>`;
   if(CLASS_ROWS.includes(unit.classId)&&['male','female'].includes(unit.gender))return portraitHTML(unit);
   const foeType=unit.foeType||unit.species;

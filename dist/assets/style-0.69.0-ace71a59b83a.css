@@ -768,7 +768,10 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 .mawles-portrait{background-size:400% 400%}
 .foe-portrait{background-image:url(foe-portraits.webp);background-size:400% 500%}
 .npc-portrait{background-image:url(npc-portraits.webp);background-size:300% 600%}
+.actor-art[data-actor-sheet="arragona"]{background-image:url(actor-arragona.webp)}
+.arragona-portrait{background-image:url(actor-arragonaportraits.webp);background-size:400% 200%}
 .world-dialog-portrait:has(.npc-portrait){width:76px;height:76px}
+.world-dialog-portrait:has(.arragona-portrait){width:76px;height:94px}
 .item-sandal{background:#3c3228 url(material-sandal.webp) center / contain no-repeat}
 .item-art[data-item-art^="material:industrial-sandal-"]{filter:saturate(1.2) sepia(.15)}
 .encounter-members>.encounter-member-with-skills{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;column-gap:10px;row-gap:6px}

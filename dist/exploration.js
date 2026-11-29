@@ -15,7 +15,7 @@ function create(bridge){
   if(sceneZone===zone)return;
   sceneZone=zone;backdrop=null;vignette=null;
   scenery=[...(zone.props||[]).map(prop=>({y:prop.y,prop})),
-   ...zone.obstacles.map(obstacle=>({y:obstacle.y+(obstacle.h||0),obstacle}))].sort((a,b)=>a.y-b.y);
+   ...zone.obstacles.filter(o=>o.type!=='arragonaWater').map(obstacle=>({y:obstacle.y+(obstacle.h||0),obstacle}))].sort((a,b)=>a.y-b.y);
  }
  const ensure=()=>{if(!bridge.profile())return false;if(!state){state=W.normalize(bridge.profile().world);const relocated=!W.zoneAccess(bridge.profile(),state.zoneId).allowed;if(relocated){state.zoneId='solgaard';state.collected=[];state.defeated=[];}bridge.profile().world=state;zone=W.visitZone(state);player={...state.positions[state.zoneId]};center();if(relocated)bridge.save();}return true;};
  function persist(){if(!state)return;state.positions[zone.id]={x:player.x,y:player.y};bridge.profile().world=state;bridge.save();walkingSinceSave=false;saveClock=0;}
@@ -110,9 +110,9 @@ function create(bridge){
   if(e.kind==='chest'){tombChest(body,e);return;}
   if(e.kind==='npc'&&(e.id===W.ISAAC.id||e.id==='isaac-tomb')){isaacDialogue(body,e);return;}
   if(e.kind==='npc'&&W.COACHES[e.id]){coach(body,e);return;}
-  if(e.kind==='npc'&&e.id==='harrington'){harrington(body);return;}
-  if(e.kind==='npc'&&e.id==='arch'){arch(body);return;}
-  if(e.kind==='npc')body.innerHTML=`<div class="world-dialog-portrait" style="--npc-color:${e.color}">${(root.RemnantActors?.html({...e,kind:"npc",wounded:e.id==="ivan"&&!Q.ivanRecovered(bridge.profile())})||e.icon)}</div><span class="eyebrow">${['cedric','anderson'].includes(e.id)||e.faction==='army'?'QUÂN ĐỘI TEBACIA':'NGƯỜI DÂN SOLGAARD'}</span><h2>${esc(e.name)}</h2><p>${e.id==='ivan'?(Q.ivanRecovered(bridge.profile())?'Nhờ thuốc của Ulricht, ta đã đủ sức trở lại chiến đấu. Hậu tuyến vẫn cần chúng ta bảo vệ.':'Ivan ngồi tựa vào tảng đá, một tay giữ vết thương ở bụng. Ngươi từ Solgaard tới sao? Hãy nói cho ta biết tình hình.'):e.quote||W.NPC_QUOTES[e.id]||'Hãy giữ vững hy vọng. Những người còn ở đây vẫn đang cùng nhau vượt qua bóng tối.'}</p><button class="primary" data-world-close>Quay lại →</button>`;
+  if(e.kind==='npc'&&['harrington','tommo'].includes(e.id)){healer(body,e);return;}
+  if(e.kind==='npc'&&['arch','mustafa'].includes(e.id)){blacksmith(body,e);return;}
+  if(e.kind==='npc')body.innerHTML=`<div class="world-dialog-portrait" style="--npc-color:${e.color}">${(root.RemnantActors?.html({...e,kind:"npc",wounded:e.id==="ivan"&&!Q.ivanRecovered(bridge.profile())})||e.icon)}</div><span class="eyebrow">${['cedric','anderson'].includes(e.id)||e.faction==='army'?'QUÂN ĐỘI TEBACIA':zone.id==='arragona'?'LÀNG ARRAGONA':'NGƯỜI DÂN SOLGAARD'}</span><h2>${esc(e.name)}</h2><p>${e.id==='ivan'?(Q.ivanRecovered(bridge.profile())?'Nhờ thuốc của Ulricht, ta đã đủ sức trở lại chiến đấu. Hậu tuyến vẫn cần chúng ta bảo vệ.':'Ivan ngồi tựa vào tảng đá, một tay giữ vết thương ở bụng. Ngươi từ Solgaard tới sao? Hãy nói cho ta biết tình hình.'):e.quote||W.NPC_QUOTES[e.id]||'Hãy giữ vững hy vọng. Những người còn ở đây vẫn đang cùng nhau vượt qua bóng tối.'}</p><button class="primary" data-world-close>Quay lại →</button>`;
   else if(e.kind==='questpoint')body.innerHTML=`<span class="eyebrow">NHIỆM VỤ · ${esc(zone.name.toUpperCase())}</span><h2>${esc(e.name)}</h2><p>${esc(e.description)}</p><div class="world-dialog-actions"><button data-world-close>Quay lại</button><button class="primary" id="world-quest-interact">${esc(e.action)}</button></div>`;
   else body.innerHTML=`<span class="eyebrow">${e.miniboss?'MINIBOSS':e.members[0]?.type===W.TOMB_BOSS?'BOSS':'GIAO TRANH'} · ${esc(zone.name.toLocaleUpperCase('vi'))}</span><h2>${esc(e.name)}</h2><p>Nhóm đối thủ đang chặn con đường phía trước.</p><div class="encounter-members">${e.members.map((member,index)=>encounterMember(member,index,e.members.length)).join('')}</div><p class="encounter-reward">Thưởng chiến thắng: <b>${e.reward} XP · ${root.RemnantEconomy.format(root.RemnantEconomy.reward(e.members))} Relz</b></p>${Q.companions(bridge.profile(),{...e,zoneId:zone.id}).map(id=>{const ally=root.RemnantNPCSkills.COMPANIONS[id];return `<p class="encounter-allies">${esc(ally.name)} · ${ally.role} Lv${ally.level} sẽ tự động tham chiến cùng bạn.</p>`;}).join('')}${e.miniboss?`<p>${esc(root.RemnantEconomy.minibossLootSummary(e.members))}</p>`:''}<div class="world-dialog-actions"><button data-world-close>Quay lại</button><button class="primary" id="world-fight">⚔ Chiến đấu</button></div>`;
   if(e.kind==='npc')addQuestOptions(body,e);
@@ -179,13 +179,51 @@ function create(bridge){
   }).join('');
   return `<div class="encounter-member-with-skills"><span class="foe-avatar">${portrait}</span><span><b>${esc(stats.name)}</b><small>${esc(stats.role)} · ${stats.damageType==='magic'?'Sát thương Phép':'Sát thương Vật lý'}</small><small>Giáp ${Math.floor(stats.armor)} · Kháng phép ${Math.floor(stats.magicResist)} · Tầm ${stats.range}m</small></span><strong>Lv.${stats.level}</strong><small>${stats.health} Máu</small><div class="encounter-skill-list" role="group" aria-label="Kỹ năng của ${esc(stats.name)}">${skills}</div></div>`;
  }
- function harrington(body){body.parentElement.classList.remove('shop-wide');body.innerHTML='<div class="world-dialog-portrait" style="--npc-color:#a6c5a1">'+(root.RemnantActors?.html({id:"harrington",kind:"npc"})||"✚")+'</div><span class="eyebrow">THẦY THUỐC HARRINGTON</span><h2>Bình an, người lữ hành.</h2><p>Đường ngoài thành chẳng mấy yên lành. Hãy mang theo thuốc trước khi lên đường.</p><div class="harrington-options"><button data-harrington="buy">1. Mua thuốc</button><button data-harrington="sell">2. Bán đồ</button><button data-harrington="exit">3. Thoát ra</button></div>';addQuestOptions(body,W.ZONES.solgaard.npcs.find(n=>n.id==='harrington'));body.querySelectorAll('[data-harrington]').forEach(b=>b.onclick=()=>{if(b.dataset.harrington==='exit')return closeModal();body.parentElement.classList.add('shop-wide');bridge.shop(body,b.dataset.harrington,()=>harrington(body),closeModal);});body.querySelector('button').focus();}
- function arch(body){body.parentElement.classList.remove('shop-wide');body.innerHTML='<div class="world-dialog-portrait" style="--npc-color:#c3a77f">'+(root.RemnantActors?.html({id:"arch",kind:"npc"})||"⚒")+'</div><span class="eyebrow">THỢ RÈN ARCH</span><h2>Chào mừng đến lò rèn.</h2><p>Một vũ khí tốt sẽ giúp ngươi đi xa hơn trong đống tàn tích này.</p><div class="harrington-options"><button data-arch="buy">1. Mua</button><button data-arch="sell">2. Bán</button><button data-arch="craft">3. Chế tạo</button><button data-arch="disassemble">4. Phân Giải Trang Bị</button><button data-arch="socket">5. Khảm nạm</button><button data-arch="exit">6. Thoát</button></div>';addQuestOptions(body,W.ZONES.solgaard.npcs.find(n=>n.id==='arch'));body.querySelectorAll('[data-arch]').forEach(b=>b.onclick=()=>{const action=b.dataset.arch;if(action==='exit')return closeModal();if(action==='craft'){body.parentElement.classList.add('shop-wide');bridge.crafting(body,()=>arch(body),closeModal);body.querySelector('[role=tab]').focus();return;}if(action==='disassemble'){body.parentElement.classList.add('shop-wide');bridge.disassembly(body,()=>arch(body),closeModal);body.querySelector('button')?.focus();return;}if(action==='buy'||action==='sell'){body.parentElement.classList.add('shop-wide');return bridge.shop(body,action,()=>arch(body),closeModal,'arch');}body.innerHTML=`<span class="eyebrow">THỢ RÈN ARCH</span><h2>Khảm nạm</h2><p>Chức năng hiện đang khóa.</p><div class="world-dialog-actions"><button id="arch-back">← Quay lại</button><button id="arch-exit">Thoát</button></div>`;body.querySelector('#arch-back').onclick=()=>arch(body);body.querySelector('#arch-exit').onclick=closeModal;body.querySelector('button').focus();});body.querySelector('button').focus();}
+ function merchantDialogue(body,e,{icon,greeting,options,key,choose}){
+  body.parentElement.classList.remove('shop-wide');
+  body.innerHTML=`<div class="world-dialog-portrait" style="--npc-color:${e.color}">${root.RemnantActors?.html(e)||icon}</div><span class="eyebrow">${esc(e.name.toLocaleUpperCase('vi'))}</span><h2>${greeting}</h2><p>${esc(e.quote||W.NPC_QUOTES[e.id])}</p><div class="harrington-options">${options.map(([action,label],i)=>`<button data-${key}="${action}">${i+1}. ${label}</button>`).join('')}</div>`;
+  addQuestOptions(body,e);
+  body.querySelectorAll(`[data-${key}]`).forEach(button=>button.onclick=()=>choose(button.dataset[key]));
+  body.querySelector('button').focus();
+ }
+ function healer(body,e){
+  const back=()=>healer(body,e);
+  merchantDialogue(body,e,{icon:'✚',greeting:'Bình an, người lữ hành.',key:'harrington',
+   options:[['buy','Mua thuốc'],['sell','Bán đồ'],['exit','Thoát ra']],
+   choose(action){
+    if(action==='exit')return closeModal();
+    body.parentElement.classList.add('shop-wide');
+    bridge.shop(body,action,back,closeModal,e.id);
+   }});
+ }
+ function blacksmith(body,e){
+  const back=()=>blacksmith(body,e);
+  merchantDialogue(body,e,{icon:'⚒',greeting:'Chào mừng đến lò rèn.',key:'arch',
+   options:[['buy','Mua'],['sell','Bán'],['craft','Chế tạo'],['disassemble','Phân Giải Trang Bị'],['socket','Khảm nạm'],['exit','Thoát']],
+   choose(action){
+    if(action==='exit')return closeModal();
+    if(action==='socket'){
+     body.innerHTML=`<span class="eyebrow">${esc(e.name.toLocaleUpperCase('vi'))}</span><h2>Khảm nạm</h2><p>Chức năng hiện đang khóa.</p><div class="world-dialog-actions"><button id="arch-back">← Quay lại</button><button id="arch-exit">Thoát</button></div>`;
+     body.querySelector('#arch-back').onclick=back;
+     body.querySelector('#arch-exit').onclick=closeModal;
+     body.querySelector('button').focus();
+     return;
+    }
+    body.parentElement.classList.add('shop-wide');
+    if(action==='craft'){
+     bridge.crafting(body,back,closeModal,e.id);
+     body.querySelector('[role=tab]').focus();
+    }else if(action==='disassemble'){
+     bridge.disassembly(body,back,closeModal,e.id);
+     body.querySelector('button')?.focus();
+    }else bridge.shop(body,action,back,closeModal,e.id);
+   }});
+ }
  function coach(body,e){const E=root.RemnantEconomy,p=bridge.profile();body.parentElement.classList.remove('shop-wide');body.innerHTML=`<div class="world-dialog-portrait" style="--npc-color:${e.color}">${root.RemnantActors?.html({...e,kind:'npc'})||e.icon}</div><div class="coach-heading"><div><span class="eyebrow">TRẠM XA PHU</span><h2>${esc(e.name)}</h2></div><div class="shop-wallet coach-wallet">${E.walletHTML(p.relz)}</div></div><p>Đường dài luôn có chuyến xe chờ người lữ hành. Ngươi muốn đi đâu?</p><p class="coach-home">Điểm hồi thành: <b>${esc(E.recallTarget(p).name)}</b></p><div class="harrington-options"><button data-coach-option="shop">1. Mua Bán</button><button data-coach-option="travel">2. Dịch chuyển</button><button data-coach-option="bind">3. Chọn Điểm Hồi Thành${p.recallCoachId===e.id?' ✓':''}</button></div><div class="world-dialog-actions"><button data-coach-exit>Thoát</button></div>`;body.querySelector('[data-coach-exit]').onclick=closeModal;body.querySelectorAll('[data-coach-option]').forEach(b=>b.onclick=()=>{if(b.dataset.coachOption==='shop'){body.parentElement.classList.add('shop-wide');return bridge.shop(body,'buy',()=>coach(body,e),closeModal,e.id);}if(b.dataset.coachOption==='travel')return coachDestinations(body,e);p.recallCoachId=e.id;persist();bridge.notify('Đã chọn '+e.name+' làm điểm hồi thành.');coach(body,e);});body.querySelector('button').focus();}
  function coachDestinations(body,e){const E=root.RemnantEconomy,p=bridge.profile();body.innerHTML=`<div class="coach-heading"><div><span class="eyebrow">TRẠM XA PHU</span><h2>Dịch chuyển</h2></div><div class="shop-wallet coach-wallet">${E.walletHTML(p.relz)}</div></div><div class="coach-destinations">${Object.values(W.COACHES).map(to=>{const reason=E.coachTravelReason(p,e.id,to.id),z=W.ZONES[to.zoneId];return `<div class="coach-destination-wrap" ${reason?`tabindex="0" data-tooltip-heading="${esc(to.name)}" data-tooltip="${esc(reason)}"`:''}><button data-coach-destination="${to.id}" ${reason?'disabled':''}><span><b>${esc(to.name)}</b><small>${esc(z.name)} · Lv${z.minLevel||1}${to.id===e.id?' · Bạn đang ở đây':''}</small></span><strong>50 Relz</strong></button></div>`;}).join('')}</div><div class="world-dialog-actions"><button data-coach-back>← Quay lại</button><button data-coach-exit>Thoát</button></div>`;body.querySelector('[data-coach-back]').onclick=()=>coach(body,e);body.querySelector('[data-coach-exit]').onclick=closeModal;body.querySelectorAll('[data-coach-destination]').forEach(b=>b.onclick=()=>travelToCoach(b.dataset.coachDestination,e.id));body.querySelector('button:not(:disabled)')?.focus();}
  function addQuestOptions(body,npc){
   const profile=bridge.profile(),quests=Q.forNPC(profile,npc.id);
-  const canTrain=npc.id==='anderson'&&profile.level>=root.RemnantCompanions.TRAINING_MIN_LEVEL;
+  const canTrain=['anderson','petersen'].includes(npc.id)&&profile.level>=root.RemnantCompanions.TRAINING_MIN_LEVEL;
   if(!quests.length&&!canTrain)return;
   let options=body.querySelector('.harrington-options');
   if(!options){
@@ -204,8 +242,8 @@ function create(bridge){
    const button=document.createElement('button');
    button.id='open-companion-training';button.textContent='Huấn luyện Đồng Hành';
    button.onclick=()=>{
-    if(Q.recordTrainingVisit(bridge.profile())){persist();render();}
-    bridge.training(body,back);
+    if(npc.id==='anderson'&&Q.recordTrainingVisit(bridge.profile())){persist();render();}
+    bridge.training(body,back,npc.id);
    };
    options.append(button);
   }
@@ -229,6 +267,7 @@ function create(bridge){
  // Canvas painting is viewport-cropped; the map is never a giant DOM grid.
  function oval(x,y,rx,ry,color){g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill();}
  function draw(now,v){g.clearRect(0,0,width,height);g.save();g.scale(scale,scale);g.translate(-camera.x,-camera.y);
+  if(zone.id==='arragona'&&!backdrop)backdrop=art?.arragonaBackdrop(zone);
   if(zone.tomb&&!backdrop)backdrop=art?.tombBackdrop(zone);
   if(zone.id==='mawles'&&!backdrop){
    backdrop=art?.mawlesBackdrop(zone);
@@ -241,7 +280,7 @@ function create(bridge){
   if(backdrop){const {width,height}=W.dimensions(zone),sx=backdrop.width/width,sy=backdrop.height/height;g.drawImage(backdrop,camera.x*sx,camera.y*sy,v.w*sx,v.h*sy,camera.x,camera.y,v.w,v.h);}
   else drawGround(v);
   drawScene(now,v);g.restore();
-  if(zone.cave||zone.tomb)return; // The baked background has its own lighting.
+  if(zone.cave||zone.tomb||zone.id==='arragona')return; // The baked background has its own lighting.
   if(!vignette){
    vignette=g.createRadialGradient(width/2,height/2,Math.min(width,height)*.25,width/2,height/2,Math.max(width,height)*.7);
    vignette.addColorStop(0,'#081b1400');vignette.addColorStop(1,zone.id==='mawles'?'#29482a33':'#081b1480');
@@ -273,17 +312,17 @@ function create(bridge){
    const object=item.prop||item.obstacle;
    if(object.x+(object.w||0)<left||object.x>right||object.y+(object.h||0)<top||object.y>bottom)continue;
    while(actorIndex<actors.length&&actors[actorIndex].y<item.y)drawActor(actors[actorIndex++]);
-   if(item.prop)art?.frontierProp(g,item.prop);else drawObstacle(object);
+   if(item.prop){if(zone.id==='arragona')art?.arragonaProp(g,item.prop);else art?.frontierProp(g,item.prop);}else drawObstacle(object);
   }
   while(actorIndex<actors.length)drawActor(actors[actorIndex++]);
   if(zone.id==='solgaard'){g.font='.25px "Be Vietnam Pro",sans-serif';g.fillStyle='#e5d6a6';g.textAlign='center';for(const [name,x,y]of [['CỔNG BẮC',36,4],['CỔNG NAM',36,36.5],['CỔNG TÂY',5,19],['CỔNG ĐÔNG',67,19]])g.fillText(name,x,y);}
-  if(!zone.tomb)art?.atmosphere(g,zone.id,{x:camera.x,y:camera.y,w:v.w,h:v.h},now);
+  if(!zone.tomb&&zone.id!=='arragona')art?.atmosphere(g,zone.id,{x:camera.x,y:camera.y,w:v.w,h:v.h},now);
  }
  function drawPortal(e,now){const allowed=W.zoneAccess(bridge.profile(),e.destination).allowed,motion=!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches,t=motion?now/1000:0,color=allowed?e.color:'#a5b2ac',texture=$('#portal-texture');g.save();g.translate(e.x,e.y);oval(0,.06,1.3,.64,'#092a2b88');g.shadowColor=color;g.shadowBlur=allowed?12:3;
   const aura=g.createRadialGradient(0,0,.08,0,0,1.65);aura.addColorStop(0,allowed?'#74eadc55':'#91a6a518');aura.addColorStop(1,'#74eadc00');g.save();g.scale(1,.5);g.fillStyle=aura;g.beginPath();g.arc(0,0,1.65,0,Math.PI*2);g.fill();g.rotate(t*.55);g.globalAlpha=allowed?.9:.28;if(!allowed)g.filter='grayscale(1)';if(texture?.complete&&texture.naturalWidth>0)g.drawImage(texture,-1.6,-1.6,3.2,3.2);else{g.strokeStyle=color;g.lineWidth=.075;for(let arm=0;arm<3;arm++){g.beginPath();for(let j=0;j<=40;j++){const a=arm*Math.PI*2/3+j*.11,r=.12+j*.026;j?g.lineTo(Math.cos(a)*r,Math.sin(a)*r):g.moveTo(Math.cos(a)*r,Math.sin(a)*r);}g.stroke();}}g.restore();
   g.strokeStyle=color;g.lineWidth=.035;for(let i=0;i<5;i++){const age=(t*.24+i/5)%1,a=t*(i%2?-.9:1.2)+i*2.4,r=.62+age*.9;g.globalAlpha=(allowed?.5:.2)*(1-age);g.beginPath();g.ellipse(0,-.07-(1-age)*.12,r,r*.42,0,a,a+.75);g.stroke();const x=Math.cos(a+.75)*r,y=Math.sin(a+.75)*r*.42-.1;oval(x,y,.025,.018,color);}g.globalAlpha=allowed?.7:.28;g.lineWidth=.02;g.beginPath();g.ellipse(0,.03,1.22, .59,0,t*.18,t*.18+Math.PI*1.6);g.stroke();g.restore();}
  function drawObstacle(o){if(root.RemnantWorldArt?.obstacle(g,o,{zoneId:zone.id,viewer:player,landmarks:zone.portals||[]}))return;if(o.type==='rock'){root.RemnantArenas.drawBoulder(g,o.x,o.y,1,o.r);return;}if(['deadTree','deadTrunk'].includes(o.type)){root.RemnantArenas.drawDeadTree(g,o.x,o.y,1,o.type==='deadTrunk');return;}if(o.r){oval(o.x+.2,o.y+.2,o.r+1,.45,'#10261b70');g.fillStyle='#594b34';g.fillRect(o.x-.12,o.y-1,.24,1.1);oval(o.x,o.y-1.1,o.r+1,o.r+.6,['#294c34','#3e603b','#4c6a42'][o.variant]);oval(o.x-.2,o.y-1.45,o.r+.45,.5,'#6f835241');return;}const {x,y,w,h}=o;g.fillStyle='#152b2360';g.fillRect(x+.25,y+.25,w+.2,h+.2);g.fillStyle=o.type==='ruin'?'#777966':'#8b8b73';g.fillRect(x,y,w,h);if(o.type==='ruin'){g.fillStyle='#505e49';g.fillRect(x+.3,y+.3,w-.6,h-.6);g.fillStyle='#a89978';for(let i=0;i<8;i++)g.fillRect(x+.35+(i*.63)%(w-.7),y+.5+(i*.47)%(h-.8),.24,.16);g.fillStyle='#b0a68a';g.fillRect(x,y-.2,w,.3);g.fillRect(x,y,.3,h*.7);g.strokeStyle='#655b47';g.lineWidth=.03;for(let yy=y+.25;yy<y+h*.7;yy+=.3){g.beginPath();g.moveTo(x,yy);g.lineTo(x+.3,yy);g.stroke();}for(let xx=x+.45;xx<x+w;xx+=.45){g.beginPath();g.moveTo(xx,y-.2);g.lineTo(xx,y+.1);g.stroke();}}else{g.fillStyle='#c0b394';g.fillRect(x,y-.15,w,.22);g.strokeStyle='#585e4a';g.lineWidth=.035;for(let yy=y+.4;yy<y+h;yy+=.4){g.beginPath();g.moveTo(x,yy);g.lineTo(x+w,yy);g.stroke();}if(o.type==='tower'){g.fillStyle='#454f40';g.fillRect(x+.5,y+.5,w-1,h-1);g.fillStyle='#d2bd8e';for(let i=0;i<4;i++)g.fillRect(x+i*.7,y-.3,.4,.45);}}}
- function drawPerson(p,color,isPlayer=false,now=performance.now()){if(root.RemnantActors){const actor=isPlayer?{...p,classId:bridge.profile().classId,gender:bridge.profile().gender,hp:1,walk:path.length?walking:0,fxStride:walking,fxRear:player.fxRear,fxFacing:player.fxFacing||1}:{...p,kind:'npc',hp:1};if(isPlayer)root.RemnantActors.indicator(g,actor,p.x,p.y,1.65,now,{selected:false});if(root.RemnantActors?.draw(g,actor,p.x,p.y,1.65,now))return;}oval(p.x,p.y+.12,.38,.17,'#10261a88');if(isPlayer){g.strokeStyle='#e5d28f';g.lineWidth=.055;g.beginPath();g.ellipse(p.x,p.y+.12,.45,.23,0,0,Math.PI*2);g.stroke();}g.fillStyle='#28392c';g.fillRect(p.x-.2,p.y-.25,.15,.35+(isPlayer&&path.length?Math.sin(walking)*.1:0));g.fillRect(p.x+.08,p.y-.25,.15,.35-(isPlayer&&path.length?Math.sin(walking)*.1:0));g.fillStyle=color;g.beginPath();g.moveTo(p.x-.27,p.y-.85);g.lineTo(p.x+.27,p.y-.85);g.lineTo(p.x+.36,p.y-.18);g.lineTo(p.x-.36,p.y-.18);g.fill();oval(p.x,p.y-1,.2,.23,'#d4bc91');g.fillStyle=color;g.fillRect(p.x-.22,p.y-1.2,.44,.12);}
+ function drawPerson(p,color,isPlayer=false,now=performance.now()){if(root.RemnantActors){const actor=isPlayer?{...p,classId:bridge.profile().classId,gender:bridge.profile().gender,hp:1,walk:path.length?walking:0,fxStride:walking,fxRear:player.fxRear,fxFacing:player.fxFacing||1}:{...p,kind:'npc',hp:1};if(isPlayer)root.RemnantActors.indicator(g,actor,p.x,p.y,1.65,now,{selected:false});if(root.RemnantActors.draw(g,actor,p.x,p.y,1.65*root.RemnantActors.heightFor(actor),now))return;}oval(p.x,p.y+.12,.38,.17,'#10261a88');if(isPlayer){g.strokeStyle='#e5d28f';g.lineWidth=.055;g.beginPath();g.ellipse(p.x,p.y+.12,.45,.23,0,0,Math.PI*2);g.stroke();}g.fillStyle='#28392c';g.fillRect(p.x-.2,p.y-.25,.15,.35+(isPlayer&&path.length?Math.sin(walking)*.1:0));g.fillRect(p.x+.08,p.y-.25,.15,.35-(isPlayer&&path.length?Math.sin(walking)*.1:0));g.fillStyle=color;g.beginPath();g.moveTo(p.x-.27,p.y-.85);g.lineTo(p.x+.27,p.y-.85);g.lineTo(p.x+.36,p.y-.18);g.lineTo(p.x-.36,p.y-.18);g.fill();oval(p.x,p.y-1,.2,.23,'#d4bc91');g.fillStyle=color;g.fillRect(p.x-.22,p.y-1.2,.44,.12);}
  function drawEntity(e,now){if(e.kind==='portal'||e.landmark)return;if(e.kind==='chest'){drawTombChest(e,now);return;}if(e.kind==='questpoint'){root.RemnantWorldArt?.frontierProp(g,{...e,type:e.prop,size:1.5});g.strokeStyle='#f0cc64';g.lineWidth=.045;g.beginPath();g.ellipse(e.x,e.y+.1,.65,.3,0,0,Math.PI*2);g.stroke();return;}if(e.kind==='resource'&&root.RemnantWorldArt?.resource(g,e,1,now))return;if(e.kind==='npc'){if(npcMarks.get(e.id)?.wounded){if(!root.RemnantActors?.draw(g,{...e,kind:'npc',wounded:true,hp:1},e.x,e.y,1.2,now))root.RemnantArenas.drawWoundedIvan(g,e.x,e.y);}else drawPerson(e,e.color,false,now);if(!npcMarks.get(e.id)?.mark){g.fillStyle='#f1cb63';g.font='bold .35px sans-serif';g.textAlign='center';g.fillText('◆',e.x,e.y-1.65);}}else if(e.kind==='encounter'){const foe=W.FOES[e.members[0].type],actor={...e,foeType:e.members[0].type,species:foe?.species,archetype:foe?.kind,rank:e.miniboss?'miniboss':null,hp:1};if(root.RemnantActors?.draw(g,actor,e.x,e.y,1.65*(root.RemnantActors?.heightFor(actor)||1),now))return;oval(e.x,e.y+.15,.45,.2,'#2e17187a');if(root.RemnantArenas.drawCreature(g,W.FOES[e.members[0].type]?.species,e.x,e.y,e.miniboss?1.15:.8,now,!!e.miniboss)){}else if(W.FOES[e.members[0].type]?.species==='wolf'){g.fillStyle=e.miniboss?'#d6cbb1':'#aaa995';g.beginPath();g.ellipse(e.x,e.y-.35,.5,.23,-.1,0,Math.PI*2);g.fill();g.fillRect(e.x-.36,e.y-.25,.1,.4);g.fillRect(e.x+.23,e.y-.25,.1,.4);g.beginPath();g.moveTo(e.x+.3,e.y-.4);g.lineTo(e.x+.55,e.y-.77);g.lineTo(e.x+.7,e.y-.35);g.fill();}else drawPerson(e,'#a67760');g.strokeStyle=e.miniboss?'#edc967':'#e49981';g.lineWidth=e.miniboss?.06:.035;g.beginPath();g.arc(e.x,e.y+.12,e.miniboss?.7:.56,0,Math.PI*2);g.stroke();}else if(e.type==='wood'){g.strokeStyle='#4c3928';g.lineWidth=.15;g.beginPath();g.moveTo(e.x-.5,e.y+.2);g.lineTo(e.x+.45,e.y-.25);g.stroke();g.strokeStyle='#b59b67';g.lineWidth=.07;g.stroke();}else{oval(e.x+.15,e.y+.13,.55,.25,'#172b2277');g.fillStyle='#b7c0ba';g.beginPath();g.moveTo(e.x-.5,e.y+.2);g.lineTo(e.x-.3,e.y-.42);g.lineTo(e.x+.18,e.y-.6);g.lineTo(e.x+.55,e.y);g.lineTo(e.x+.35,e.y+.3);g.fill();g.fillStyle=e.type==='copper'?'#a37b59':'#d9ded2';g.beginPath();g.moveTo(e.x-.15,e.y-.3);g.lineTo(e.x+.18,e.y-.5);g.lineTo(e.x+.31,e.y-.1);g.lineTo(e.x+.05,e.y+.1);g.fill();}}
  canvas.addEventListener('click',event=>{if(event.button!==0)return;const rect=canvas.getBoundingClientRect();go({x:camera.x+(event.clientX-rect.left)/rect.width*width/scale,y:camera.y+(event.clientY-rect.top)/rect.height*height/scale});});
  function canPan(){return !storyLocked&&visible&&zone&&drawer.hidden&&modal.hidden&&mini.hidden&&$('#character-screen').hidden;}

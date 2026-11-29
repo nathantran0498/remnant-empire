@@ -447,7 +447,8 @@ function createUI(bridge){
  if(!$('#companions-view'))$('#character-view').insertAdjacentHTML('afterend','<section id="companions-view" class="workspace-view" aria-label="Đồng Hành" hidden><div id="companion-content"></div></section>');
  const tip=skill=>`data-tooltip-heading="${esc(skill.name)}" data-tooltip="${esc(skill.name)}" data-tooltip-html="${esc(R.skillMetaHTML(skill)+R.skillBodyHTML(skill,stats(bridge.profile(),skill.ownerId||detail||'samaira')))}"`;
  const progress=s=>`<div class="companion-progress"><div><span>Cấp ${s.level}</span><b>${s.level===R.MAX_LEVEL?'Cấp tối đa':`${s.xp} / ${R.xpRequired(s.level)} XP`}</b></div><span class="xp-track"><i style="width:${s.level===R.MAX_LEVEL?100:s.xp/R.xpRequired(s.level)*100}%"></i></span></div>`;
- function training(host,onBack){
+ function training(host,onBack,trainerId){
+  const trainer=trainerId==='petersen'?'DÂN QUÂN PETERSEN · LÀNG ARRAGONA':'ANDERSON · THÀNH SOLGAARD';
   const E=root.RemnantEconomy;
   const party=normalize(bridge.profile());
   const roster=Object.values(CATALOG).filter(d=>party.roster[d.id].unlocked).sort((a,b)=>a.name.localeCompare(b.name,'vi'));
@@ -469,7 +470,7 @@ function createUI(bridge){
    const confirmation=pending&&offers.find(offer=>offer.xp===pending);
    const blocked=!canEdit?'Chỉ huấn luyện ngoài chiến đấu.':offers[0]?.granted===0?offers[0].reason:'';
    host.innerHTML=`<div class="coach-heading training-heading"><div>
-    <span class="eyebrow">ANDERSON · THÀNH SOLGAARD</span><h2 id="training-title" tabindex="-1">Huấn luyện Đồng Hành</h2>
+    <span class="eyebrow">${trainer}</span><h2 id="training-title" tabindex="-1">Huấn luyện Đồng Hành</h2>
    </div><div class="shop-wallet training-wallet">${E.walletHTML(p.relz)}</div></div>
    ${member?`<p>Chọn Đồng Hành và gói XP. Giới hạn theo cấp nhân vật chính là Lv.${p.level}.</p>
    <div class="training-roster" role="group" aria-label="Chọn Đồng Hành">${roster.map(d=>`<button type="button" data-training-companion="${d.id}" aria-pressed="${selected===d.id}">

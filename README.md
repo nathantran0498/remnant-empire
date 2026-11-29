@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.68.2**
+Game RPG chiến thuật theo lượt · **v0.69.0**
 
 ## Vào game
 
@@ -19,6 +19,7 @@ Game RPG chiến thuật theo lượt · **v0.68.2**
 
 | Giai đoạn | Điểm nổi bật |
 |---|---|
+| **0.69** | Mở Làng Arragona từ Lv35 với các dịch vụ xa phu, chế tạo, thuốc và huấn luyện Đồng Hành. Mở rộng trang bị Common đến Lv65. |
 | **0.68** | Cân bằng kỹ năng của cả 10 Đồng Hành và bổ sung nội tại chiến đấu cho Carlia, Sativa và Zagreus. |
 | **0.67** | Thêm trang bị Đồng Hành, nâng trần Lv65 và cân bằng lại trang bị thường, trấn phái cùng đường cong XP. |
 | **0.66** | Isaac đổi Lệnh Bài Cổ Mộ và vật liệu cho sáu bộ trang bị trấn phái Mythic Lv30–35. |
