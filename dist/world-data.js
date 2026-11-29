@@ -5,6 +5,7 @@ const VALE_ID='beast-vale';
 const TOMB_ID='lake-tomb',TOMB_BOSS='tattankhamun',TOMB_TOKEN='tomb-token',TOMB_BASE_LEVEL=30;
 const NIGHTMOON_TOKEN='nightmoon-token';
 const ISAAC={id:'isaac',name:'Nhà khảo cổ Isaac',x:39.8,y:7.3,icon:'⌖',color:'#e0be84',quote:'Sau lớp đá dưới mặt hồ là một cổ mộ. Những người đi trước đã đánh thức thứ gì đó ở khoang cuối.'};
+const GODRIC={id:'godric',name:'Trinh sát Godric',x:54.8,y:23.2,faction:'army',actorClass:'Ranger',icon:'⌕',color:'#a8be99',quote:'Ta nghe người đánh xe kể rằng ở Arragona, thú hoang đã xuống tận mương nước cạnh làng.'};
 const SIGNATURE_ENVOY={name:'Sứ Giả Trấn Phái',envoy:true,icon:'⚔',color:'#d8b56b',quote:'Mang lệnh bài và nguyên liệu đến đây. Ta sẽ đổi cho ngươi trang bị của bản phái.'};
 // Keep the original seeded layout, then add groups without moving saved entities.
 const BASE_ENCOUNTER_COUNTS={irrowa:9,taxorr:9,bolspock:7,mawles:10};
@@ -222,6 +223,7 @@ const MINIBOSS_RESPAWN_MS=10*60*1000;
 const RESOURCE_COUNTS={irrowa:{wood:[16,22],stone:[5,9],copper:[2,4]},taxorr:{wood:[6,10],stone:[16,22],copper:[1,2],copperChance:.35},bolspock:{wood:[8,12],stone:[8,12],equal:true},frontier:{sandal:[9,11],stone:[1,2],copper:[1,2]},mawles:{sandal:[4,7],stone:[1,2],copper:[18,22],wood:[1,2]},[VALE_ID]:{sandal:[19,24],copper:[3,5]}};
 const npcs=[{id:'cedric',name:'Tướng Quân Cedric',x:55.6,y:20.1,icon:'⚑',color:'#d2b76f'},{id:'anderson',name:'Anderson',x:6.1,y:16.8,icon:'⚔',color:'#8fa9b2'},{id:'harrington',name:'Thầy thuốc Harrington',x:27.6,y:26.3,icon:'✚',color:'#a6c5a1'},{id:'arch',name:'Thợ rèn Arch',x:45.2,y:28.2,icon:'⚒',color:'#c3a77f'},{id:'von',name:'Tu sĩ Von Schwarzer',x:26.1,y:14.6,icon:'✦',color:'#b9b1cb'},{id:'remy',name:'Đầu bếp Rémy',x:24.3,y:32.7,icon:'♨',color:'#e6d0a1'},{id:'mickey',name:'Mickey',x:12.3,y:33.6,icon:'♟',color:'#b5ad79'},{id:'ulricht',name:'Quân y Ulricht',x:10.2,y:34.5,icon:'✚',color:'#c3d7cc'}];
 npcs.push({...SIGNATURE_ENVOY,id:'signature-envoy-solgaard',x:57.6,y:14.4});
+npcs.push(GODRIC);
 npcs.push({...COACHES['coach-solgaard']});
 const groups=[['wolves-1','Dấu chân dưới tán cây',15,34,[member('wolf',1)]],['scouts-1','Toán cướp ven đường',28,31,[member('bandit',1),member('archer',1)]],['wolves-2','Bầy sói đói',20,23,[member('wolf',2),member('wolf',2)]],['ambush-2','Phục kích bên suối',39,32,[member('bandit',2),member('archer',2)]],['wolves-3','Tiếng tru trong sương',10,12,[member('wolf',3),member('wolf',3),member('wolf',3)]],['camp-3','Trại cướp bị bỏ quên',34,18,[member('bandit',3),member('shaman',3)]],['hunters-4','Những kẻ săn đêm',48,25,[member('bandit',4),member('archer',4),member('wolf',4)]],['ritual-4','Nghi lễ dưới tán rừng',47,10,[member('shaman',4),member('wolf',4)]],['chief-5','Thủ lĩnh Irrowa',62,9,[member('bandit',5),member('archer',5),member('shaman',5)]],['wolves-5','Bầy sói đầu đàn',61,32,[member('wolf',5),member('wolf',5),member('wolf',5)]]].map(encounter);
 const taxorrGroups=[
@@ -333,6 +335,29 @@ ZONES['mawles-cave-depths']={
   [45.3,31.5,1.25],[47.8,4,1.55],[52.4,17.8,1.35],[56.1,11,1.5],[56.4,31,1.6]].map(([x,y,size],i)=>({x,y,size,type:'caveCrystal',variant:i%2}))
 };
 RESOURCE_COUNTS['mawles-cave-depths']={copper:[6,9],stone:[2,4]};
+
+const QUEST_POINTS_BY_ZONE={
+ frontier:FRONTIER_QUEST_POINTS,
+ mawles:MAWLES_QUEST_POINTS,
+ arragona:[
+  {id:'arragona-reed-bank',group:'village-traces',name:'Váng tím ở bờ kênh',x:31,y:15.6,prop:'rock',action:'Kiểm tra váng nước',description:'Váng tím chỉ tụ lại ở những nhánh bèo sát bờ. Đám bèo nằm ngược hướng dòng nước chính.'},
+  {id:'arragona-wilted-bed',group:'village-traces',name:'Luống rau héo ngọn',x:51.5,y:10.5,prop:'flowers',action:'So sánh hai luống rau',description:'Luống rau tưới bằng nước giếng vẫn xanh. Lá những luống dùng nước kênh đã quăn lại và có vệt tím dưới gân.'},
+  {id:'arragona-pen-tracks',group:'village-traces',name:'Dấu chân ngoài chuồng cừu',x:53.4,y:32.9,prop:'rubble',action:'Xem dấu chân',description:'Có hai loại dấu móng. Cả hai đều vòng qua chuồng cừu và hướng về máng nước.'}
+ ],
+ 'mawles-cave':[
+  {id:'arragona-upper-sediment',group:'upper-water',name:'Vệt khoáng dưới mực nước',x:6.8,y:22.3,prop:'crystal',action:'Lấy mẫu khoáng',description:'Những đường màu tím còn ướt ở phần đá vừa lộ ra khi nước rút. Vệt khoáng chạy dọc theo khe đá xuống sâu hơn.'},
+  {id:'arragona-upper-flow',group:'upper-water',name:'Khe nước chảy về phía Tây',x:39.1,y:26.3,prop:'rock',action:'Ghi lại hướng chảy',description:'Vụn đá nhẹ trôi theo một khe thấp nối với lòng núi phía làng. Mẫu nước ở đây đậm màu hơn nước ngoài hồ.'}
+ ],
+ 'mawles-cave-depths':[
+  {id:'arragona-deep-inlet',group:'deep-flow',name:'Nhánh nước dẫn từ mạch tím',x:22,y:23.8,prop:'crystal',action:'Đánh dấu nhánh nước',description:'Một nhánh nhỏ đi qua mạch tinh thể. Đánh dấu đường này để người làng có thể chuyển hướng nước khỏi kênh.'},
+  {id:'arragona-deep-outlet',group:'deep-flow',name:'Miệng khe phía Bách Thú Cốc',x:44,y:25,prop:'rock',action:'Kiểm tra miệng khe',description:'Mùi bùn và lớp vỏ Ma Giải mắc trong khe cho thấy đây là đường nước thông ra cốc.'}
+ ],
+ [VALE_ID]:[
+  {id:'kit-torn-lead',group:'kit-collar',name:'Dây dắt mắc bụi gai',x:72,y:35.2,prop:'rubble',action:'Gỡ đoạn dây dắt',description:'Một sợi dây xanh đã đứt. Đốm chạy về làng mà vẫn kéo theo một đầu dây như thế này.'},
+  {id:'kit-collar-buckle',group:'kit-collar',name:'Khóa đồng bên mép nước',x:51.3,y:36.1,prop:'rock',action:'Nhặt khóa đồng',description:'Cái khóa nhỏ có hai vết răng. Kit từng kể rằng Đốm hay cắn vào khóa mỗi khi phải đeo vòng.'},
+  {id:'kit-collar-tag',group:'kit-collar',name:'Thẻ tên dưới gốc cây',x:29.5,y:32.6,prop:'flowers',action:'Nhặt thẻ tên',description:'Thẻ đồng nằm mặt chữ úp xuống đất. Lau sạch bùn để đọc được tên Đốm.'}
+ ]
+};
 
 ZONES.mawles.npcs.push(ISAAC);
 const TOMB_CURVE=[[1,10,4.5],[6,10,4.5],[12,14,2.65],[17,14,3.1],[23,6,2.8],
@@ -718,5 +743,5 @@ for(const [id,generate] of Object.entries(zoneGenerators))Object.assign(ZONES[id
 for(const id of ['irrowa','taxorr'])installFixedMiniboss(ZONES[id]);
 const BASE_FOREST_ROSTERS=Object.fromEntries(['irrowa','taxorr'].map(id=>[id,ZONES[id].encounters.filter(e=>!e.miniboss)]));
 for(const id of Object.keys(ROAMING_TYPES))addRoamingEncounters(ZONES[id],0);
-root.RemnantWorld={VALE_ID,VALE_MINIBOSS,TOMB_ID,TOMB_BOSS,TOMB_TOKEN,NIGHTMOON_TOKEN,ISAAC,tombCrossSection,tombStage,encounterForLevel,visitZone,MINIBOSS_RESPAWN_MS,minibossRemaining,encounterAvailable,defeatMiniboss,WIDTH,HEIGHT,STEP,MAWLES_QUEST_POINTS,MAWLES_CAVE,ZONE_LEVELS,ENCOUNTER_COUNTS,RESOURCE_COUNTS,NPC_QUOTES,FRONTIER_NPCS,FRONTIER_QUEST_POINTS,FRONTIER_QUEST_BOSS_POINT,FRONTIER_GATE,frontierBoundary,REGIONS,COACHES,coachArrival,PORTALS,portalArrival,RESOURCES,MATERIALS,MATERIAL_FAMILIES,FOES,ZONES,MINIBOSS,TAXORR_MINIBOSS,MINIBOSSES,BOLSPOCK_MINIBOSS,FRONTIER_MINIBOSS,dimensions,zoneAccess,enemyStats,enemyXP,walkable,lineClear,pathTo,approach,normalize,collect,getZone,generateZone,regenerate};
+root.RemnantWorld={VALE_ID,VALE_MINIBOSS,TOMB_ID,TOMB_BOSS,TOMB_TOKEN,NIGHTMOON_TOKEN,ISAAC,tombCrossSection,tombStage,encounterForLevel,visitZone,MINIBOSS_RESPAWN_MS,minibossRemaining,encounterAvailable,defeatMiniboss,WIDTH,HEIGHT,STEP,MAWLES_QUEST_POINTS,QUEST_POINTS_BY_ZONE,MAWLES_CAVE,ZONE_LEVELS,ENCOUNTER_COUNTS,RESOURCE_COUNTS,NPC_QUOTES,FRONTIER_NPCS,FRONTIER_QUEST_POINTS,FRONTIER_QUEST_BOSS_POINT,FRONTIER_GATE,frontierBoundary,REGIONS,COACHES,coachArrival,PORTALS,portalArrival,RESOURCES,MATERIALS,MATERIAL_FAMILIES,FOES,ZONES,MINIBOSS,TAXORR_MINIBOSS,MINIBOSSES,BOLSPOCK_MINIBOSS,FRONTIER_MINIBOSS,dimensions,zoneAccess,enemyStats,enemyXP,walkable,lineClear,pathTo,approach,normalize,collect,getZone,generateZone,regenerate};
 })(globalThis);

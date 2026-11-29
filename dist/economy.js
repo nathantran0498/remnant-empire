@@ -6,7 +6,9 @@ Object.assign(ITEMS,{
  'iron-heal':{id:'iron-heal',name:'Thiết Hoàn Đan',requiredLevel:10,icon:'✚',color:'#c86d68',price:40,sell:20,type:'bonus',healing:{min:18,max:36}},
  'iron-energy':{id:'iron-energy',name:'Thiết Linh Lộ',requiredLevel:10,icon:'✧',color:'#75b2dc',price:40,sell:20,type:'bonus',manaRestore:{min:9,max:18}},
  'copper-heal':{id:'copper-heal',name:'Đồng Hoàn Đan',requiredLevel:30,icon:'✚',color:'#c86d68',price:90,sell:45,type:'bonus',healing:{min:27,max:54}},
- 'copper-energy':{id:'copper-energy',name:'Đồng Linh Lộ',requiredLevel:30,icon:'✧',color:'#75b2dc',price:90,sell:45,type:'bonus',manaRestore:{min:12,max:24}}
+ 'copper-energy':{id:'copper-energy',name:'Đồng Linh Lộ',requiredLevel:30,icon:'✧',color:'#75b2dc',price:90,sell:45,type:'bonus',manaRestore:{min:12,max:24}},
+ 'greater-heal':{id:'greater-heal',name:'Đại Hoàn Đan',requiredLevel:50,icon:'✚',color:'#c86d68',price:150,sell:75,type:'bonus',healing:{min:40,max:80}},
+ 'greater-energy':{id:'greater-energy',name:'Đại Linh Lộ',requiredLevel:50,icon:'✧',color:'#75b2dc',price:150,sell:75,type:'bonus',manaRestore:{min:19,max:38}}
 });
 const COACH_FARE=50,RECALL_ITEM={id:'recall-stone',name:'Đá Hồi Thành',rarity:'Common',price:50,sell:25};
 const COMPANION_TOKEN={id:'companion-sigil',name:'Lệnh Bài Hiệu Triệu'};

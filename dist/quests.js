@@ -9,7 +9,8 @@ const REAR_CHAIN=['rear-report','rear-recon','rear-intel','rear-medic','rear-spo
 const COORDINATION_CHAIN=['coord-report','coord-soldiers','coord-blood','coord-return','coord-birds','coord-meat','coord-findings','coord-clearance'];
 const FRONTIER_CHAIN=['frontier-orders','frontier-route','frontier-supplies','frontier-dispatches','frontier-investigate','frontier-leopards','frontier-fang','frontier-repairs','frontier-infantry','frontier-tracks','frontier-bear','frontier-report'];
 const MAWLES_CHAIN=['mawles-orders','mawles-lotus','mawles-water','mawles-lions','mawles-fur','mawles-monkeys','mawles-stones','mawles-cave','mawles-clearance','mawles-report'];
-const CHAINS={soldierDuty:{ids:CHAIN,name:'Nghĩa vụ người lính',number:1},solgaardSupply:{ids:SUPPLY_CHAIN,name:'Tiếp tế cho Solgaard',number:2},deepForest:{ids:FOREST_CHAIN,name:'Hiểm họa rừng sâu',number:3,minLevel:10},rearSupport:{ids:REAR_CHAIN,name:'Hỗ trợ Hậu tuyến',number:4},rearCoordination:{ids:COORDINATION_CHAIN,name:'Điều phối Hậu tuyến',number:5},frontierDefense:{ids:FRONTIER_CHAIN,name:'Giữ lấy Biên cương',number:6,minLevel:19},mawlesResearch:{ids:MAWLES_CHAIN,name:'Bí mật dưới hồ sen',number:7,minLevel:26}};
+const ARRAGONA_CHAIN=['arragona-orders','arragona-traces','arragona-patrol','arragona-shells','arragona-upper-water','arragona-clear-cave','arragona-residue','arragona-branches','arragona-scorpion','arragona-report'];
+const CHAINS={soldierDuty:{ids:CHAIN,name:'Nghĩa vụ người lính',number:1},solgaardSupply:{ids:SUPPLY_CHAIN,name:'Tiếp tế cho Solgaard',number:2},deepForest:{ids:FOREST_CHAIN,name:'Hiểm họa rừng sâu',number:3,minLevel:10},rearSupport:{ids:REAR_CHAIN,name:'Hỗ trợ Hậu tuyến',number:4},rearCoordination:{ids:COORDINATION_CHAIN,name:'Điều phối Hậu tuyến',number:5},frontierDefense:{ids:FRONTIER_CHAIN,name:'Giữ lấy Biên cương',number:6,minLevel:19},mawlesResearch:{ids:MAWLES_CHAIN,name:'Bí mật dưới hồ sen',number:7,minLevel:26},arragonaWater:{ids:ARRAGONA_CHAIN,name:'Mạch nước dưới Arragona',number:8,minLevel:35}};
 const DEFINITIONS={};
 const chapters=[
  {title:'Kiểm tra cổng Tây',npcId:'cedric',npcName:'Tướng Quân Cedric',turnInNpcId:'anderson',turnInNpcName:'Anderson',kind:'talk',required:1,objective:'Gặp Anderson tại cổng Tây Thành Solgaard',intro:'Các doanh trại vòng ngoài đã thất thủ. Binh sĩ bị thương đang rút về Solgaard, và quân y vẫn còn ngoài thành. Ta cần ngươi ra cổng Tây, gặp Anderson và kiểm tra tình hình ngay.',readyText:'Quân do thám vẫn chưa phát hiện động tĩnh mới. Kinh thành tạm thời ổn, nhưng đường về của quân y đang bị sói và cướp rừng đe dọa.',rewards:[{type:'xp',amount:25},{type:'relz',amount:10}]},
@@ -91,6 +92,98 @@ const mawlesChapters=[
 ];
 mawlesChapters.forEach((d,i)=>{const points=d.pointGroup?root.RemnantWorld.MAWLES_QUEST_POINTS.filter(p=>p.group===d.pointGroup):null;DEFINITIONS[MAWLES_CHAIN[i]]={npcId:'simon',npcName:'Mật thám Simon',...d,...(points?{objectives:points.map(p=>({point:p.id,text:p.name,required:1}))}:{}),...(d.kind==='drop'?{dropChance:QUEST_ITEM_DROP_CHANCE}:{}),zoneId:'mawles',id:MAWLES_CHAIN[i],name:d.title,chain:'mawlesResearch',chainName:CHAINS.mawlesResearch.name,stage:i+1,type:'main',repeatable:false,previous:MAWLES_CHAIN[i-1]||FRONTIER_CHAIN.at(-1)};});
 
+const arragonaContacts={
+ godric:'Trinh sát Godric',yonnes:'Trưởng làng Yonnes',hannah:'Hannah',kit:'Kit',
+ petersen:'Dân quân Petersen',tommo:'Thần y Tommo',regan:'Chăn cừu Regan'
+};
+function questPointsFor(d){
+ return (root.RemnantWorld.QUEST_POINTS_BY_ZONE[d.zoneId]||[]).filter(point=>point.group===d.pointGroup);
+}
+function defineArragonaQuest(d){
+ const objectives=d.pointGroup?questPointsFor(d).map(point=>({point:point.id,text:point.name,required:1})):d.objectives;
+ const required=objectives?.reduce((sum,o)=>sum+o.required,0)??d.required??1;
+ DEFINITIONS[d.id]={
+  ...d,npcName:arragonaContacts[d.npcId],turnInNpcName:arragonaContacts[d.turnInNpcId],
+  objectives,required,repeatable:false,
+  ...(d.kind==='drop'?{dropChance:QUEST_ITEM_DROP_CHANCE}:{}),
+  rewards:[{type:'xp',amount:d.xp},{type:'relz',amount:d.relz}]
+ };
+}
+const arragonaChapters=[
+ {name:'Lời đồn bên bờ kênh',npcId:'godric',turnInNpcId:'yonnes',kind:'talk',zoneId:'arragona',
+  objective:'Tới Làng Arragona và hỏi Trưởng làng Yonnes về những chuyện kỳ lạ',
+  intro:'Dân đánh xe từ Arragona kể rằng thú rừng đã xuống tận máng cừu uống nước và người làng phải bỏ mấy luống rau. Hãy hỏi Trưởng làng Yonnes. Ông ấy biết từng nhà ven kênh và sẽ giúp ngươi hỏi đúng người.',
+  readyText:'Godric nghe đúng rồi. Lúc đầu ta tưởng nước lên làm thú dạt về làng, nhưng nước đã rút mà chúng vẫn đến. Hannah còn giữ lại hai luống rau để so sánh.',
+  xp:350,relz:250},
+ {name:'Những điều dân làng thấy',npcId:'yonnes',turnInNpcId:'hannah',kind:'interact',zoneId:'arragona',pointGroup:'village-traces',
+  intro:'Hãy xem váng ở bờ kênh, luống rau héo và dấu chân ngoài chuồng cừu. Hỏi Hannah xem trước khi rau héo, bà con đã lấy nước ở đâu.',
+  readyText:'Luống sát giếng vẫn xanh vì tôi tưới riêng. Kit thấy thú rừng đi theo cái mương nối với Bách Thú Cốc. Nếu đường đó an toàn, cậu bé có thể chỉ cho chúng ta nơi dấu chân đổi hướng.',
+  xp:550,relz:375},
+ {name:'Dấu móng phía tây làng',npcId:'hannah',turnInNpcId:'kit',kind:'cull',zoneId:'beast-vale',
+  objectives:[{target:'shadowLeopard',required:3},{target:'blackWolf',required:3}],
+  intro:'Huyền Báo và Hắc Lang rình gần đường vòng qua Cốc. Hạ 3 con mỗi loài rồi báo Kit rằng lối mòn đã an toàn hơn.',
+  readyText:'Đốm sủa đúng chỗ cháu thấy dấu chân quay đầu. Lạ lắm, lũ thú tránh cái mương cạn nhưng đàn Ma Giải lại bò ngược theo nó.',
+  xp:950,relz:675},
+ {name:'Lớp vỏ dưới dòng bùn',npcId:'kit',turnInNpcId:'petersen',kind:'drop',zoneId:'beast-vale',eligible:['mutantCrab'],required:5,
+  questItem:{id:'arragona-crab-shell',name:'Mảnh Vỏ Ma Giải Vân Tím',icon:'◆',description:'Mảnh vỏ Ma Giải có lớp cặn tím. Mang đủ 5 mảnh tới Dân quân Petersen.'},
+  objective:'Thu 5 Mảnh Vỏ Ma Giải Vân Tím ở Bách Thú Cốc',
+  intro:'Cháu nhặt được một mảnh vỏ có vệt tím giống bùn ở mương. Chú Petersen bảo cần vài mẫu mới biết đàn cua từ đâu tới. Nhờ cô/chú lấy 5 mảnh từ Ma Giải rồi mang cho chú ấy.',
+  readyText:'Vệt tím có cả ở mặt trong, không phải bùn dính ngoài. Ta từng đi qua Thủy Động Mawles và nhớ có loại khoáng này trên vách. Hãy thử lấy mẫu trước khi dân làng đào khơi mương.',
+  xp:1300,relz:900},
+ {name:'Theo mạch nước vào hang',npcId:'petersen',turnInNpcId:'tommo',kind:'interact',zoneId:'mawles-cave',pointGroup:'upper-water',
+  intro:'Vào tầng 1 Thủy Động Mawles. Tìm vệt khoáng dưới mực nước và kiểm tra khe chảy về phía Tây. Mang mẫu và hướng dòng nước về cho Thần y Tommo.',
+  readyText:'Cùng loại cặn trên vỏ Ma Giải, nhưng mẫu trong hang đậm hơn nhiều. Tầng dưới có lẽ là nơi nước đi qua mạch khoáng. Trước hết phải dọn đường xuống đó.',
+  xp:850,relz:600},
+ {name:'Lối xuống còn động',npcId:'tommo',kind:'cull',zoneId:'mawles-cave',
+  objectives:[{target:'venomCobra',required:4},{target:'caveApe',required:4}],
+  intro:'Độc Khổng Xà và bầy Thủy Động Hầu đang chắn đường khảo sát ở tầng 1. Hạ 4 con mỗi loài, rồi trở về. Theo lời Petersen, cả hai loài đều tránh vũng nước tím nhất.',
+  readyText:'Nếu ngay cả thú trong hang cũng tránh chỗ đó, ta cần biết điều gì kéo Ma Giải và thú rừng đến gần nguồn nước nhiễm cặn.',
+  xp:1500,relz:1050},
+ {name:'Tinh thể trong lớp kén',npcId:'tommo',kind:'drop',zoneId:'mawles-cave-depths',eligible:['venomSpider','venomScorpion'],required:5,
+  questItem:{id:'arragona-deep-residue',name:'Cặn Tinh Thể Tím',icon:'◈',description:'Tinh thể mắc trong tơ Độc Tri Thù hoặc dưới giáp Độc Hạt Tử ở tầng 2. Tommo cần đủ 5 mẫu.'},
+  objective:'Thu 5 Cặn Tinh Thể Tím từ Độc Tri Thù hoặc Độc Hạt Tử ở Thủy Động Mawles tầng 2',
+  intro:'Độc Tri Thù giăng tơ sát chỗ nước rỉ, còn Độc Hạt Tử đi qua các vũng cặn. Lấy 5 mẫu tinh thể từ chúng để ta đối chiếu với mẫu nước làng.',
+  readyText:'Những mẫu này khớp với cặn bám ở kênh và vỏ Ma Giải. Regan biết mương nào nối bãi chăn với Cốc. Nhờ cậu ấy chỉ hai nhánh có thể chuyển dòng nước.',
+  xp:1400,relz:975},
+ {name:'Hai ngả của cùng một dòng',npcId:'regan',kind:'interact',zoneId:'mawles-cave-depths',pointGroup:'deep-flow',
+  intro:'Khi mưa to, nước từ khe đá ở Cốc tràn qua mương bãi cừu. Thầy Tommo nói khe đó nối vào tầng 2. Nhờ cô/chú đánh dấu nhánh qua mạch tím và miệng khe thông ra Cốc để người làng biết phải chuyển dòng ở đâu.',
+  readyText:'Cháu đã chỉ lộ trình cho chú Petersen theo những dấu này. Còn Đại Hạt Tinh đang nằm gần tuyến ra Cốc. Người làng không thể dẫn nước đi chỗ khác nếu nó vẫn ở đó.',
+  xp:1050,relz:735},
+ {name:'Mở đường cho người dẫn nước',npcId:'regan',turnInNpcId:'yonnes',kind:'boss',zoneId:'beast-vale',eligible:['greatScorpion'],
+  objective:'Hạ Đại Hạt Tinh tại Bách Thú Cốc, rồi báo Trưởng làng Yonnes',
+  intro:'Đại Hạt Tinh xua cả bầy thú về lối dẫn nước. Hạ nó để đội của chú Petersen đưa dụng cụ qua Cốc. Xong việc, báo cho ông Yonnes nhé.',
+  readyText:'Đội đào mương đã qua được lối đá và chuyển dòng nước khỏi kênh. Hannah sẽ theo dõi luống rau, còn Regan giữ cừu ở máng dùng nước giếng cho đến khi kênh sạch.',
+  xp:2200,relz:1540},
+ {name:'Bản đồ của dân làng',npcId:'yonnes',turnInNpcId:'godric',kind:'talk',zoneId:'solgaard',carriedItem:true,
+  questItem:{id:'arragona-water-report',name:'Bản Đồ Mạch Nước Arragona',icon:'▤',description:'Bản đồ ghi nhánh nước từ Thủy Động Mawles, đường ra Bách Thú Cốc và ghi chép của dân làng. Giao cho Godric ở Solgaard.'},
+  objective:'Mang Bản Đồ Mạch Nước Arragona về cho Godric tại Thành Solgaard',
+  intro:'Không có ghi chép của Hannah, Kit và Regan, ta đã cho đào nhầm mương. Hãy mang bản đồ này về cho Godric để Solgaard biết phải kiểm tra những đường nước nào.',
+  readyText:'Các dấu của dân làng đã nối được đường khoáng tím từ trong núi tới bãi chăn. Ta sẽ giao bản đồ cho đội tuần tra và báo các làng hạ lưu kiểm tra nguồn nước của họ.',
+  xp:850,relz:600}
+];
+arragonaChapters.forEach((d,i)=>defineArragonaQuest({
+ ...d,id:ARRAGONA_CHAIN[i],type:'main',chain:'arragonaWater',chainName:CHAINS.arragonaWater.name,
+ stage:i+1,previous:ARRAGONA_CHAIN[i-1]||MAWLES_CHAIN.at(-1)
+}));
+
+[
+ {id:'kit-dog-collar',name:'Chiếc vòng của Đốm',type:'side',npcId:'kit',kind:'interact',minLevel:37,zoneId:'beast-vale',pointGroup:'kit-collar',
+  intro:'Đốm đã chạy về nhà an toàn, nhưng vòng cổ của nó vỡ mất trong Cốc. Cháu nhớ nó chạy qua bụi gai, mép nước và gốc cây bên lối mòn. Cô/chú tìm lại ba phần của chiếc vòng giúp cháu được không?',
+  readyText:'Đúng khóa của Đốm rồi! Cháu sẽ khâu dây mới và gắn lại cái thẻ. Lần sau hai đứa cháu chỉ đi tới cổng làng thôi.',
+  xp:3000,relz:2100},
+ {id:'hannah-night-spores',name:'Vườn đèn dưới núi',type:'side',npcId:'hannah',kind:'drop',minLevel:38,zoneId:'mawles-cave-depths',eligible:['venomSpider'],required:6,
+  questItem:{id:'hannah-spore-pouch',name:'Túi Bào Tử Lân Quang',icon:'✦',description:'Bào tử phát sáng mắc trong tơ Độc Tri Thù ở Thủy Động Mawles tầng 2. Mang đủ 6 túi về cho Hannah.'},
+  objective:'Thu 6 Túi Bào Tử Lân Quang từ Độc Tri Thù ở Thủy Động Mawles tầng 2',
+  intro:'Tôi muốn trồng loại nấm chỉ phát sáng khi trời tối dọc lối về làng. Bào tử của nó mắc trong tơ Độc Tri Thù ở tầng 2. Mang về 6 túi, tôi sẽ thử ươm trong chậu riêng.',
+  readyText:'Mẻ đầu tiên tôi sẽ đặt dưới mái hiên. Nếu nấm lên khỏe, làng mình sẽ có đèn dọc bờ kênh mà vẫn giữ được dầu cho mùa đông.',
+  xp:3500,relz:2450},
+ {id:'regan-safe-pasture',name:'Đường về chuồng cừu',type:'side',npcId:'regan',kind:'cull',minLevel:39,zoneId:'beast-vale',
+  objectives:[{target:'blackWolf',required:6},{target:'stormRaptor',required:4}],
+  intro:'Bầy Hắc Lang rình ở lối thấp, còn Cuồng Sát Điểu làm cừu chạy tán loạn mỗi khi bay qua. Hạ 6 Hắc Lang và 4 Cuồng Sát Điểu trong Cốc để cháu đưa đàn về chuồng theo lối cũ.',
+  readyText:'Đủ cả đàn rồi! Con cừu đen còn quay lại đẩy hai con nhỏ vào chuồng. Cảm ơn cô/chú đã giúp cháu đưa chúng về.',
+  xp:3500,relz:2450}
+].forEach(defineArragonaQuest);
+
 // Define repeatables after the main chains so unlock checks use normalized completion states.
 const REPEATABLES=[
  {id:'irrawaThreat',name:'Hiểm họa rừng Irrawa',npcId:'von',npcName:'Tu sĩ Von Schwarzer',zoneId:'irrowa',requiredChain:'solgaardSupply',xp:100,relz:125,intro:'Những con đường qua Irrawa vẫn còn nhiều hiểm nguy. Hãy tiêu diệt 5 quái bất kỳ trong rừng rồi trở về báo tin cho ta.',readyText:'Những người lữ hành có thể yên tâm hơn nhờ ngươi. Đây là phần thưởng cho công sức bảo vệ khu rừng.'},
@@ -156,8 +249,25 @@ function recordKill(p,zoneId,foeType,random=Math.random){normalize(p);let change
  else if((!d.kind||d.kind==='hunt')&&(d.anyTarget||s.target===foeType)){s.count=Math.min(d.required,s.count+1);gained=true;}
  if(gained){if(s.count===d.required)s.status='ready';changed=true;}
  }return changed;}
-function recordInteract(p,zoneId,pointId){normalize(p);const point=[...root.RemnantWorld.FRONTIER_QUEST_POINTS,...root.RemnantWorld.MAWLES_QUEST_POINTS].find(v=>v.id===pointId);if(!['frontier','mawles'].includes(zoneId)||!point)return false;for(const d of Object.values(DEFINITIONS)){const s=p.quests.entries[d.id];if(d.kind!=='interact'||d.zoneId!==zoneId||s.status!=='active')continue;const o=d.objectives.find(o=>o.point===pointId);if(!o||s.progress[pointId]>=o.required)continue;s.progress[pointId]=o.required;s.count=Object.values(s.progress).reduce((a,b)=>a+b,0);if(s.count===d.required)s.status='ready';return true;}return false;}
-function worldPoints(p,zoneId){if(!['frontier','mawles'].includes(zoneId))return [];return Object.values(DEFINITIONS).filter(d=>d.kind==='interact'&&d.zoneId===zoneId&&p.quests?.entries?.[d.id]?.status==='active').flatMap(d=>(zoneId==='mawles'?root.RemnantWorld.MAWLES_QUEST_POINTS:root.RemnantWorld.FRONTIER_QUEST_POINTS).filter(v=>v.group===d.pointGroup&&!p.quests.entries[d.id].progress[v.id]).map(v=>({...v,questId:d.id})));}
+function recordInteract(p,zoneId,pointId){
+ if(!root.RemnantWorld.QUEST_POINTS_BY_ZONE[zoneId]?.some(point=>point.id===pointId))return false;
+ normalize(p);
+ for(const d of Object.values(DEFINITIONS)){
+  const s=p.quests.entries[d.id];
+  if(d.kind!=='interact'||d.zoneId!==zoneId||s.status!=='active')continue;
+  const objective=d.objectives.find(o=>o.point===pointId);
+  if(!objective||s.progress[pointId]>=objective.required)continue;
+  s.progress[pointId]=objective.required;
+  s.count=Object.values(s.progress).reduce((a,b)=>a+b,0);
+  if(s.count===d.required)s.status='ready';
+  return true;
+ }
+ return false;
+}
+function worldPoints(p,zoneId){
+ return Object.values(DEFINITIONS).filter(d=>d.kind==='interact'&&d.zoneId===zoneId&&p.quests?.entries?.[d.id]?.status==='active')
+  .flatMap(d=>questPointsFor(d).filter(point=>!p.quests.entries[d.id].progress[point.id]).map(point=>({...point,questId:d.id})));
+}
 function resolveRewards(rewards,p){return rewards.map(r=>{if(!['classWeapon','classGear'].includes(r.type))return {...r};const item=root.RemnantProgression.standardItems().find(i=>i.slot===(r.type==='classWeapon'?'weapon':r.slot)&&i.classes.includes(p.classId)&&i.requiredLevel===r.level&&i.rarity===r.rarity);return item?{type:'gear',id:item.id,amount:r.amount}:null;}).filter(Boolean);}
 function claim(p,id,npcId,random=Math.random){const d=DEFINITIONS[id],s=state(p,id);if(!d||npcId!==returnNPC(d)||s.status!=='ready')return null;const rewards=resolveRewards(d.rewards,p);if(rewards.length!==d.rewards.length)return null;if(d.kind==='materials')for(const o of d.objectives)p.world.materials[o.material]=integer(p.world.materials[o.material])-o.required;if(p.quests.tracked[d.type]===id)p.quests.tracked[d.type]=null;s.completed=Math.min(1e9,s.completed+1);s.status=d.repeatable?'available':'completed';if(d.repeatable){s.count=0;if(!d.anyTarget){const roll=Number(random());s.target=TARGETS[Math.floor(Math.max(0,Math.min(.999999,Number.isFinite(roll)?roll:0))*TARGETS.length)];}}return rewards;}
 function targetName(s){return root.RemnantWorld.FOES[s.target].name;}
@@ -206,5 +316,5 @@ function createUI(bridge){const $=s=>document.querySelector(s),modal=$('#quest-d
  body.querySelector('#quest-back').onclick=()=>{const back=context?.onBack;close();back?.();};body.querySelector('#quest-accept')?.addEventListener('click',()=>{if(accept(bridge.profile(),selected,context?.npcId)){bridge.changed();renderTracker(bridge.profile());bridge.notify('Đã nhận: '+(d.chainName||d.name));details();}});body.querySelector('#quest-claim')?.addEventListener('click',()=>{const rewards=claim(bridge.profile(),selected,context?.npcId);if(!rewards)return;if(rewards.length)bridge.reward(rewards);bridge.changed();bridge.notify(d.repeatable?'Đã trả nhiệm vụ: '+rewards.map(r=>`+${r.amount} ${r.type==='xp'?'XP':'Relz'}`).join(' · ')+'. Có thể nhận lượt tiếp theo.':lastStage(d)?'Đã hoàn thành tuyến: '+d.chainName+'.':'Đã nhận phần thưởng: '+d.name);details();});body.querySelector('#quest-next')?.addEventListener('click',()=>{selected=next.id;details();});body.querySelector('button')?.focus();}
  function open(id,options=null){if(!DEFINITIONS[id]||!bridge.profile()||state(bridge.profile(),id).status==='locked')return;selected=id;context=options;root.RemnantUI.announcePopup('quest-dialog');focusReturn=document.activeElement;modal.hidden=false;details();}
  $('#close-quest-dialog').onclick=close;modal.addEventListener('click',e=>{if(e.target===modal)close();});document.addEventListener('keydown',e=>{if(modal.hidden)return;if(e.key==='Escape'){if(!$('#game-tooltip').hidden){root.RemnantUI.hideTooltip();}else close();e.preventDefault();e.stopImmediatePropagation();}else if(e.key.toLowerCase()==='m'){e.preventDefault();e.stopImmediatePropagation();}else if(e.key==='Tab'){const controls=[...modal.querySelectorAll('button:not([disabled]),[tabindex="0"]')],first=controls[0],last=controls.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}e.stopImmediatePropagation();}},true);root.RemnantUI.registerPopup('quest-dialog',close);return {render,open,close};}
-root.RemnantQuests={QUEST_ITEM_DROP_CHANCE,DEFINITIONS,REPEATABLES,CHAIN,SUPPLY_CHAIN,FOREST_CHAIN,REAR_CHAIN,COORDINATION_CHAIN,FRONTIER_CHAIN,MAWLES_CHAIN,CHAINS,COLORS,TARGETS,normalize,state,forNPC,marker,accept,recordTalk,recordTrainingVisit,recordKill,recordInteract,worldPoints,claim,targetName,questItems,chainComplete,journal,companions,ivanRecovered,toggleTracked,tracked,trackerHTML,renderTracker,createUI};
+root.RemnantQuests={QUEST_ITEM_DROP_CHANCE,DEFINITIONS,REPEATABLES,CHAIN,SUPPLY_CHAIN,FOREST_CHAIN,REAR_CHAIN,COORDINATION_CHAIN,FRONTIER_CHAIN,MAWLES_CHAIN,ARRAGONA_CHAIN,CHAINS,COLORS,TARGETS,normalize,state,forNPC,marker,accept,recordTalk,recordTrainingVisit,recordKill,recordInteract,worldPoints,claim,targetName,questItems,chainComplete,journal,companions,ivanRecovered,toggleTracked,tracked,trackerHTML,renderTracker,createUI};
 })(globalThis);
