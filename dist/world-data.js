@@ -5,7 +5,7 @@ const VALE_ID='beast-vale';
 const TOMB_ID='lake-tomb',TOMB_BOSS='tattankhamun',TOMB_TOKEN='tomb-token',TOMB_BASE_LEVEL=30;
 const NIGHTMOON_TOKEN='nightmoon-token';
 const ISAAC={id:'isaac',name:'Nhà khảo cổ Isaac',x:39.8,y:7.3,icon:'⌖',color:'#e0be84',quote:'Sau lớp đá dưới mặt hồ là một cổ mộ. Những người đi trước đã đánh thức thứ gì đó ở khoang cuối.'};
-const GODRIC={id:'godric',name:'Trinh sát Godric',x:54.8,y:23.2,faction:'army',actorClass:'Ranger',icon:'⌕',color:'#a8be99',quote:'Ta nghe người đánh xe kể rằng ở Arragona, thú hoang đã xuống tận mương nước cạnh làng.'};
+const GODRIC={id:'godric',name:'Trinh sát Godric',x:51.3,y:14.4,faction:'army',actorClass:'Ranger',icon:'⌕',color:'#a8be99',quote:'Ta nghe người đánh xe kể rằng ở Arragona, thú hoang đã xuống tận mương nước cạnh làng.'};
 const SIGNATURE_ENVOY={name:'Sứ Giả Trấn Phái',envoy:true,icon:'⚔',color:'#d8b56b',quote:'Mang lệnh bài và nguyên liệu đến đây. Ta sẽ đổi cho ngươi trang bị của bản phái.'};
 // Keep the original seeded layout, then add groups without moving saved entities.
 const BASE_ENCOUNTER_COUNTS={irrowa:9,taxorr:9,bolspock:7,mawles:10};
@@ -38,11 +38,11 @@ function coachArrival(zone,id){const npc=zone.npcs.find(n=>n.id===id);if(!npc)re
 const RESOURCES={wood:{name:'Que gỗ',icon:'╱',color:'#a58655'},sandal:{name:'Thô Mộc',icon:'╱',color:'#c19067'},stone:{name:'Đá',icon:'◆',color:'#c2c8c7'},copper:{name:'Quặng đồng',icon:'◆',color:'#bda68f'}};
 // Crafting materials share the bag/save, but never spawn as gatherable map nodes.
 const MATERIAL_RARITIES=['Common','Uncommon','Rare','Epic','Legendary'];
-const MATERIAL_FAMILIES={wood:'Gỗ công nghiệp',sandal:'Đàn Mộc',stone:'Đá công nghiệp',copper:'Đồng Thỏi',hide:'Da cứng',gem:'Ngọc tinh chế'};
-const MATERIALS={...RESOURCES,hide:{name:'Da thô',icon:'▱',color:'#c5976c'},gem:{name:'Ngọc thạch thô',icon:'◈',color:'#98c6cb'}};
+const MATERIAL_FAMILIES={wood:'Gỗ công nghiệp',sandal:'Đàn Mộc',stone:'Đá công nghiệp',copper:'Đồng Thỏi',hide:'Da cứng',gem:'Ngọc tinh chế','fine-hide':'Da Tinh Xảo','water-spirit':'Thủy Linh Thạch'};
+const MATERIALS={...RESOURCES,'fine-hide':{name:'Thô Bì',icon:'▱',color:'#a9b7c9'},'water-spirit':{name:'Thủy Linh Thô',icon:'◈',color:'#84d4e9'},hide:{name:'Da thô',icon:'▱',color:'#c5976c'},gem:{name:'Ngọc thạch thô',icon:'◈',color:'#98c6cb'}};
 MATERIALS[TOMB_TOKEN]={name:'Lệnh bài Cổ Mộ',icon:'✦',color:'#e6c681',rarity:'Rare',description:'Nhận từ rương và các trận thắng trong Cổ Mộ Lòng Hồ. Dùng để đổi trang bị trấn phái nhóm Lv30 với Sứ Giả Trấn Phái.'};
 MATERIALS[NIGHTMOON_TOKEN]={name:'Dạ Nguyệt Lệnh Bài',icon:'☾',color:'#c2a5e9',rarity:'Epic',description:'Dùng để đổi trang bị trấn phái nhóm Lv50 với Sứ Giả Trấn Phái.'};
-for(const [family,icon,color]of [['wood','▤','#bc9862'],['sandal','▤','#c19067'],['stone','⬡','#b7c6cb'],['copper','▰','#ce8a5b'],['hide','▱','#c5976c'],['gem','◈','#98c6cb']])for(let tier=1;tier<=5;tier++){const id=`industrial-${family}-${tier}`;MATERIALS[id]={id,family,tier,rarity:MATERIAL_RARITIES[tier-1],name:`${MATERIAL_FAMILIES[family]} cấp ${tier}`,icon,color};}
+for(const [family,icon,color]of [['wood','▤','#bc9862'],['sandal','▤','#c19067'],['stone','⬡','#b7c6cb'],['copper','▰','#ce8a5b'],['hide','▱','#c5976c'],['gem','◈','#98c6cb'],['fine-hide','▱','#a9b7c9'],['water-spirit','◈','#84d4e9']])for(let tier=1;tier<=5;tier++){const id=`industrial-${family}-${tier}`;MATERIALS[id]={id,family,tier,rarity:MATERIAL_RARITIES[tier-1],name:`${MATERIAL_FAMILIES[family]} cấp ${tier}`,icon,color};}
 const FOES={
  wolf:{name:'Sói Irrowa',icon:'♞',role:'Thú săn mồi',kind:'guard',species:'wolf',health:32,growth:6.5,strength:10,powerGrowth:2.1,range:1.5,move:6,armor:7,armorGrowth:.9,magicResist:5,resistGrowth:.8,accuracy:19,evasion:12,agility:12,energy:6,regen:1.8,type:'physical'},
  bandit:{name:'Cướp rừng',icon:'⚔',role:'Cận chiến',kind:'guard',health:40,growth:8,strength:12,powerGrowth:2.3,range:1.5,move:5,armor:11,armorGrowth:1.2,magicResist:6,resistGrowth:.85,accuracy:21,evasion:7,agility:9,energy:6,regen:1.6,type:'physical'},

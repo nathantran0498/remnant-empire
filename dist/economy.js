@@ -34,14 +34,14 @@ function addScrolls(p,id,amount){
 function scrollDetails(id){const item=KNOWLEDGE_SCROLLS[id];if(!item)return '';const rarity=root.RemnantProgression.RARITIES.find(r=>r.id===item.rarity);return `<div class="item-details">${detailHeading(item.name,I.consumable(id),`${item.rarity} · Vật phẩm tiêu thụ`,rarity.color)}<div class="item-primary"><div><span>Kinh nghiệm Đồng Hành</span><b>+${item.xp} XP</b></div></div><p class="item-description">Dùng tại hồ sơ Đồng Hành. Mỗi lần sử dụng tiêu hao 1 cuộn.</p></div>`;}
 const MATERIAL_PRICES={wood:1,sandal:1,stone:2,copper:4};
 const COMBINE_COSTS=Object.freeze({1:5,2:10,3:15,4:20,5:30}),COMBINE_RECIPES=[];
-for(const family of ['wood','sandal','stone','copper','hide','gem'])for(let tier=1;tier<=5;tier++)COMBINE_RECIPES.push({id:`industrial-${family}-${tier}`,input:tier===1?family:`industrial-${family}-${tier-1}`,output:`industrial-${family}-${tier}`,amount:3,cost:COMBINE_COSTS[tier]});
+for(const family of ['wood','sandal','stone','copper','hide','gem','fine-hide','water-spirit'])for(let tier=1;tier<=5;tier++)COMBINE_RECIPES.push({id:`industrial-${family}-${tier}`,input:tier===1?family:`industrial-${family}-${tier-1}`,output:`industrial-${family}-${tier}`,amount:3,cost:COMBINE_COSTS[tier]});
 function combineReason(p,id){const recipe=COMBINE_RECIPES.find(r=>r.id===id);if(!recipe)return 'Không có công thức hợp thành này.';const bag=p.world?.materials||{};if(integer(bag[recipe.input])<recipe.amount)return 'Cần 3 nguyên liệu cùng loại và cùng cấp.';if(integer(bag[recipe.output])>=MAX_COUNT)return 'Nguyên liệu thành phẩm đã đạt số lượng tối đa.';if(integer(p.relz,0,MAX_RELZ)<recipe.cost)return 'Không đủ Relz.';return '';}
 function combine(p,id){if(combineReason(p,id))return false;const r=COMBINE_RECIPES.find(r=>r.id===id),bag=p.world.materials;bag[r.input]=integer(bag[r.input])-r.amount;bag[r.output]=integer(bag[r.output])+1;p.relz=integer(p.relz,0,MAX_RELZ)-r.cost;return true;}
 const CRAFT_MAX_CHANCE=65;
 const CRAFT_RARITIES=['Common','Uncommon','Rare','Epic','Legendary'];
 const CRAFT_LEVEL_GROUPS=[[5,10],[15,20],[25,30],[35,40],[45,50],[55,60],[65]],CRAFT_LEVELS=CRAFT_LEVEL_GROUPS.flat();
 const CRAFT_COSTS={weapon:{levels:CRAFT_LEVELS,inputs:[{family:'wood',amount:3},{family:'stone',amount:3}]},helmet:{levels:CRAFT_LEVELS,inputs:[{family:'hide',amount:2},{family:'stone',amount:3}]},armor:{levels:CRAFT_LEVELS,inputs:[{family:'hide',amount:3},{family:'stone',amount:4}]},gloves:{levels:CRAFT_LEVELS,inputs:[{family:'hide',amount:3},{family:'wood',amount:2}]},boots:{levels:CRAFT_LEVELS,inputs:[{family:'hide',amount:3},{family:'wood',amount:2}]},ring:{levels:CRAFT_LEVELS,inputs:[{family:'gem',amount:4},{family:'stone',amount:1}]},necklace:{levels:CRAFT_LEVELS,inputs:[{family:'gem',amount:4},{family:'stone',amount:1}]}};
-const HIGH_LEVEL_CRAFT_MATERIALS={wood:'sandal',stone:'copper'};
+const HIGH_LEVEL_CRAFT_MATERIALS={wood:'sandal',stone:'copper',hide:'fine-hide',gem:'water-spirit'};
 function equipmentMaterials(item){
  const inputs=CRAFT_COSTS[item?.slot]?.inputs||[];
  return item?.requiredLevel>=40
@@ -58,7 +58,26 @@ function craftChances(firstTier,secondTier){if(!Number.isInteger(firstTier)||!Nu
 function craftReason(p,id,firstTier,secondTier){const recipe=craftRecipes().find(r=>r.id===id);if(!recipe)return 'Chưa có công thức chế tạo này.';if(!craftChances(firstTier,secondTier).length)return 'Chọn cấp nguyên liệu từ 1 đến 5.';const tiers=[firstTier,secondTier];if(recipe.inputs.some((input,i)=>integer(p.world?.materials?.[`industrial-${input.family}-${tiers[i]}`])<input.amount))return 'Không đủ nguyên liệu ở các cấp đã chọn.';if(integer(p.relz,0,MAX_RELZ)<recipe.price)return 'Không đủ Relz.';const P=root.RemnantProgression;if(craftChances(firstTier,secondTier).some(r=>P.quantity(p,`gear-${recipe.templateId}-${r.rarity}`)>=MAX_COUNT))return 'Trang bị thành phẩm đã đạt số lượng tối đa.';return '';}
 function craft(p,id,firstTier,secondTier,random=Math.random){if(craftReason(p,id,firstTier,secondTier))return null;const recipe=craftRecipes().find(r=>r.id===id),chances=craftChances(firstTier,secondTier),roll=Number(random());if(!Number.isFinite(roll))return null;const value=Math.max(0,Math.min(.999999999,roll))*100;let threshold=0;const rarity=chances.find(r=>(threshold+=r.chance)>value)?.rarity||chances.at(-1).rarity,item=root.RemnantProgression.standardItems().find(i=>i.templateId===recipe.templateId&&i.rarity===rarity);if(!item)return null;const result=root.RemnantProgression.rollCraftedItem(p,item,random);if(!result)return null;const bag=p.world.materials,tiers=[firstTier,secondTier];recipe.inputs.forEach((input,i)=>{const id=`industrial-${input.family}-${tiers[i]}`;bag[id]=integer(bag[id])-input.amount;});p.relz=integer(p.relz,0,MAX_RELZ)-recipe.price;p.gearCounts||={};p.gearCounts[result.id]=integer(p.gearCounts[result.id])+1;if(result.crafted)p.craftSerial=result.craftSerial;return result;}
 const MATERIAL_DROPS={silverlion:{zone:'mawles',id:'hide',min:3,max:5},monkey:{zone:'mawles',id:'hide',min:3,max:5},flowerchomper:{zone:'mawles',id:'gem',min:3,max:5},wolf:{zone:'irrowa',id:'hide'},crocodile:{zone:'taxorr',id:'hide'},bat:{zone:'taxorr',id:'hide'},bird:{zone:'bolspock',id:'hide'},shaman:{zone:'irrowa',id:'gem'},darktree:{zone:'taxorr',id:'gem'},darkSorcerer:{zone:'bolspock',id:'gem'},leopard:{zone:'frontier',id:'hide',min:2,max:4,chance:.75},greatBear:{zone:'frontier',id:'hide',min:2,max:5,chance:.8},bearCub:{zone:'frontier',id:'hide',min:2,max:5,chance:.8}};
-function materialDrops(members,zoneId,random=Math.random){const counts={};for(const m of members){const rule=MATERIAL_DROPS[m.type];if(!rule||rule.zone!==zoneId||rule.chance!==undefined&&random()>=rule.chance)continue;counts[rule.id]=(counts[rule.id]||0)+R.rollInt(rule.min||1,rule.max||3,random);}return Object.entries(counts).map(([id,amount])=>({kind:'material',id,amount}));}
+Object.assign(MATERIAL_DROPS,{
+ shadowLeopard:{zone:'beast-vale',id:'fine-hide',min:2,max:5},
+ blackWolf:{zone:'beast-vale',id:'fine-hide',min:2,max:5},
+ venomScorpion:[
+  {zone:'mawles-cave-depths',id:'fine-hide',min:2,max:5},
+  {zone:'mawles-cave-depths',id:'water-spirit',min:2,max:5}
+ ],
+ stormRaptor:{zone:'beast-vale',id:'water-spirit',min:2,max:5},
+ caveBear:[{zone:'mawles-cave',id:'hide'},{zone:'mawles-cave-depths',id:'hide'}],
+ caveApe:{zone:'mawles-cave',id:'hide'},
+ venomCobra:{zone:'mawles-cave',id:'gem'}
+});
+function materialDrops(members,zoneId,random=Math.random){
+ const counts={};
+ for(const member of members)for(const rule of [].concat(MATERIAL_DROPS[member.type]||[])){
+  if(rule.zone!==zoneId||rule.chance!==undefined&&random()>=rule.chance)continue;
+  counts[rule.id]=(counts[rule.id]||0)+R.rollInt(rule.min||1,rule.max||3,random);
+ }
+ return Object.entries(counts).map(([id,amount])=>({kind:'material',id,amount}));
+}
 const integer=(n,fallback=0,max=MAX_COUNT)=>Number.isFinite(Number(n))?Math.min(max,Math.max(0,Math.floor(Number(n)))):fallback;
 function normalize(p){p.relz=p.relz===undefined?100:integer(p.relz,0,MAX_RELZ);p.consumables=Object.fromEntries(Object.keys(ITEMS).map(id=>[id,integer(p.consumables?.[id])]));p.recallStones=integer(p.recallStones);p.companionTokens=integer(p.companionTokens);p.recallCoachId=root.RemnantWorld?.COACHES?.[p.recallCoachId]?p.recallCoachId:'coach-solgaard';p.knowledgeScrolls=Object.fromEntries(Object.keys(KNOWLEDGE_SCROLLS).map(id=>[id,integer(p.knowledgeScrolls?.[id])]));p.itemLoadout=Array.from({length:4},(_,i)=>ITEMS[p.itemLoadout?.[i]]?p.itemLoadout[i]:null);delete p.soldEquipment;if(!p.gearCounts||typeof p.gearCounts!=='object'||Array.isArray(p.gearCounts))p.gearCounts={};return p;}
 const format=n=>integer(n,0,MAX_RELZ).toLocaleString('en-US');
@@ -93,8 +112,8 @@ const TOMB_EXCHANGE_COSTS={
  gloves:[18,'hide',1],boots:[18,'hide',1],ring:[12,'gem',1],necklace:[12,'gem',1]
 };
 const SIGNATURE_50_EXCHANGE_COSTS={
- weapon:[30,'copper',3],helmet:[22,'hide',2],armor:[30,'sandal',3],
- gloves:[18,'hide',2],boots:[18,'hide',2],ring:[12,'gem',2],necklace:[12,'gem',2]
+ weapon:[30,'copper',3],helmet:[22,'fine-hide',2],armor:[30,'sandal',3],
+ gloves:[18,'fine-hide',2],boots:[18,'fine-hide',2],ring:[12,'water-spirit',2],necklace:[12,'water-spirit',2]
 };
 function tombExchangeRequirements(item){
  if(!item?.setId)return [];

@@ -11,6 +11,8 @@ Thay lựa chọn Cường hóa bằng **Chế tạo**. Popup dùng phong cách 
 | 3 Quặng đồng (Đồng thô) | 1 Thỏi Đồng cấp 1 |
 | 3 Da thô | 1 Da cứng cấp 1 |
 | 3 Ngọc thạch thô | 1 Ngọc tinh chế cấp 1 |
+| 3 Thô Bì | 1 Da Tinh Xảo cấp 1 |
+| 3 Thủy Linh Thô | 1 Thủy Linh Thạch cấp 1 |
 
 Mỗi ba nguyên liệu cùng loại, cùng cấp1–4 hợp thành một nguyên liệu loại đó ở cấp tiếp theo. Cấp1 / 2 / 3 / 4 / 5 tương ứng Common / Uncommon / Rare / Epic / Legendary. Cần243 nguyên liệu thô và121 lần hợp thành để tạo một nguyên liệu cấp5. Không hợp thành cấp6, không trộn loại/cấp trong cùng một lần hợp thành.
 
@@ -38,10 +40,10 @@ Thanh công thức bên trái mở hoặc thu gọn theo nhóm và cho chọn m�
 | Nhóm | Nguyên liệu Lv5–35 | Nguyên liệu Lv40–65 |
 |---|---|---|
 | Vũ khí | 3 Gỗ công nghiệp + 3 Đá công nghiệp | 3 Đàn Mộc + 3 Đồng Thỏi |
-| Mũ | 2 Da cứng + 3 Đá công nghiệp | 2 Da cứng + 3 Đồng Thỏi |
-| Giáp | 3 Da cứng + 4 Đá công nghiệp | 3 Da cứng + 4 Đồng Thỏi |
-| Găng tay và giày | 3 Da cứng + 2 Gỗ công nghiệp | 3 Da cứng + 2 Đàn Mộc |
-| Nhẫn và dây chuyền | 4 Ngọc tinh chế + 1 Đá công nghiệp | 4 Ngọc tinh chế + 1 Đồng Thỏi |
+| Mũ | 2 Da cứng + 3 Đá công nghiệp | 2 Da Tinh Xảo + 3 Đồng Thỏi |
+| Giáp | 3 Da cứng + 4 Đá công nghiệp | 3 Da Tinh Xảo + 4 Đồng Thỏi |
+| Găng tay và giày | 3 Da cứng + 2 Gỗ công nghiệp | 3 Da Tinh Xảo + 2 Đàn Mộc |
+| Nhẫn và dây chuyền | 4 Ngọc tinh chế + 1 Đá công nghiệp | 4 Thủy Linh Thạch + 1 Đồng Thỏi |
 
 Người chơi chọn độc lập cấp 1–5 của mỗi loại nguyên liệu. Thành phẩm vào Túi đồ và giữ điều kiện mặc theo class và cấp của mẫu.
 
@@ -80,7 +82,7 @@ Menu Arch:1 Mua /2 Bán /3 Chế tạo /4 Phân Giải Trang Bị /5 Khảm nạ
 |Găng tay / Giày|Da cứng / Gỗ công nghiệp|
 |Nhẫn / Dây chuyền|Ngọc tinh chế / Đá công nghiệp|
 
-Từ Lv40, phân giải dùng cặp nguyên liệu tương ứng ở bảng chế tạo, với Đàn Mộc thay Gỗ công nghiệp và Đồng Thỏi thay Đá công nghiệp. Độ hiếm quyết định cấp nguyên liệu nhận được, từ Common cấp 1 đến Legendary cấp 5. Mythic chưa thể phân giải.
+Từ Lv40, phân giải dùng cặp nguyên liệu tương ứng ở bảng chế tạo, với Đàn Mộc, Đồng Thỏi, Da Tinh Xảo và Thủy Linh Thạch thay các nguyên liệu tương ứng của bậc dưới. Độ hiếm quyết định cấp nguyên liệu nhận được, từ Common cấp 1 đến Legendary cấp 5. Mythic chưa thể phân giải.
 
 Trang bị đang mặc được bảo vệ. Nếu có nhiều bản cùng ID, có thể phân giải bản dư và luôn giữ ít nhất1 bản đang mặc. Hỗ trợ đồ chế tạo có ID riêng, đồ mọi class và mọi cấp đã có trong túi. Xem trước, hủy, đổi nhóm hoặc đóng không trừ trang bị. Khi xác nhận, kiểm tra lại quyền sở hữu và sức chứa trước khi đồng thời trừ món/cộng nguyên liệu. Tiến độ, XP, tiền và bộ trang bị đang mặc giữ nguyên; kết quả được lưu và có trong nhóm Nguyên liệu của Túi đồ.
 

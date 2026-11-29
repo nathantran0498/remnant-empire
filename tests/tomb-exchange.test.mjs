@@ -39,8 +39,8 @@ test('each exchange tier has seven Mythic pieces per class with persistent names
   [[token,12],['industrial-gem-5',1]]
  ]);
  const highCosts=items.slice(0,7).map(i=>Q.tombExchangeRequirements(catalog.find(high=>high.exchangeBase===i.id)));
- const affinities=[[30,copper,3],[22,'industrial-hide-5',2],[30,'industrial-sandal-5',3],
-  [18,'industrial-hide-5',2],[18,'industrial-hide-5',2],[12,'industrial-gem-5',2],[12,'industrial-gem-5',2]];
+ const affinities=[[30,copper,3],[22,'industrial-fine-hide-5',2],[30,'industrial-sandal-5',3],
+  [18,'industrial-fine-hide-5',2],[18,'industrial-fine-hide-5',2],[12,'industrial-water-spirit-5',2],[12,'industrial-water-spirit-5',2]];
  assert.deepEqual(plain(highCosts),affinities.map(([amount,id,quantity],index)=>[
   {id:moon,amount},{id:items[index].id,amount:1,gear:true},{id,amount:quantity}
  ]));

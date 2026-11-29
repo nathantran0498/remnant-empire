@@ -252,6 +252,11 @@ ART_INDEX.set('consumable:companion-sigil',{key:'consumable:companion-sigil',kin
 [1,2,3,4,5].forEach((tier,index)=>{const key='material:industrial-copper-'+tier;ART_INDEX.set(key,{key,kind:'copper-ingot',tier,index,atlas:'copper-ingot'});});
 ART_INDEX.set('material:tomb-token',{key:'material:tomb-token',kind:'tomb-token',atlas:'tomb-token'});
 ART_INDEX.set('material:nightmoon-token',{key:'material:nightmoon-token',kind:'tomb-token',atlas:'tomb-token'});
+[
+ 'fine-hide','water-spirit',
+ ...[1,2,3,4,5].map(tier=>'industrial-fine-hide-'+tier),
+ ...[1,2,3,4,5].map(tier=>'industrial-water-spirit-'+tier)
+].forEach((id,index)=>{const key='material:'+id;ART_INDEX.set(key,{key,atlas:'23',index});});
 ART_INDEX.set('material:sandal',{key:'material:sandal',kind:'raw-sandal',atlas:'sandal'});
 for(let tier=1;tier<=5;tier++){
  const key='material:industrial-sandal-'+tier;
