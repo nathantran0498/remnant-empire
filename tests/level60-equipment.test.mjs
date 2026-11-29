@@ -85,20 +85,24 @@ test('Xích Hồn boots require Lv65 and retain legacy and rolled inventory IDs'
   ['necklace-soul','Dây Chuyền Ma Phách'],['necklace-auspice','Dây chuyền Tường Thụy']
  ])assert.equal(P.standardItems().find(item=>item.templateId===templateId).name,name);
 });
-test('Lv50–60 gear is neither crafted nor sold, and Arch sells Common gear through Lv35',()=>{
+test('higher-level crafting uses Đàn Mộc and Đồng Thỏi while Arch stocks Common gear through Lv35',()=>{
  const {Q,P}=model(),p=P.normalizeProgress({version:10,inventoryVersion:1,classId:'Fighter',level:60,relz:10000,world:{materials:{'industrial-sandal-5':10,'industrial-copper-5':10}}});
  const recipes=Q.craftRecipes();
- assert.equal(recipes.length,86);
+ assert.equal(recipes.length,122);
  for(const recipe of recipes)assert.equal(recipe.price,Math.floor(15*(recipe.level+1)*.75));
- assert.equal(Math.max(...recipes.map(recipe=>recipe.level)),45);
+ assert.equal(Math.max(...recipes.map(recipe=>recipe.level)),65);
  assert.ok(Q.buyGear(p,'gear-armor-heavy-35-Common'));
- const before=plain(p);
  for(const level of [40,50,60])assert.equal(Q.buyGear(p,`gear-weapon-fighter-${level}-Common`),false);
- for(const id of ['weapon-fighter-50','armor-heavy-55','weapon-fighter-60']){
-  assert.match(Q.craftReason(p,id,5,5),/Chưa có công thức/);
-  assert.equal(Q.craft(p,id,5,5),null);
- }
+ const before=plain(p);
+ assert.match(Q.craftReason(p,'weapon-fighter-30',5,5),/Không đủ nguyên liệu/);
+ assert.equal(Q.craft(p,'weapon-fighter-30',5,5),null);
  assert.deepEqual(plain(p),before);
+ for(const id of ['weapon-fighter-50','weapon-fighter-60']){
+  assert.equal(Q.craftReason(p,id,5,5),'');
+  assert.equal(Q.craft(p,id,5,5,()=>0).templateId,id);
+ }
+ assert.equal(p.world.materials['industrial-sandal-5'],4);
+ assert.equal(p.world.materials['industrial-copper-5'],4);
 });
 for(const standalone of [false,true])for(const level of [30,59,64])test(`combat XP crosses Lv${level} to ${level+1} and keeps companion progression (${standalone?'offline':'module'})`,async()=>{
  const {R}=model(),raw={version:10,inventoryVersion:1,name:'Level test',classId:'Fighter',level,xp:R.xpRequired(level)-1,ranks:{},opening:{completed:true,index:4},companions:{activeId:'samaira',roster:{samaira:{level,xp:R.xpRequired(level)-1,ranks:{'samaira-shot':1},loadout:['samaira-shot']}}}},h=setup({create:false,battle:false,saved:raw,standalone});

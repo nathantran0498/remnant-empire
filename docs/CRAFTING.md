@@ -33,19 +33,17 @@ Miniboss không tự thêm loại rơi mới; đội hộ vệ đúng loại/khu
 
 ## Chế tạo trang bị
 
-Thanh công thức bên trái mở/thu gọn theo nhóm, cho chọn mọi class. Hiện có61 công thức từ catalog hiện hành, không bổ sung mẫu trang bị mới:
+Thanh công thức bên trái mở hoặc thu gọn theo nhóm và cho chọn mọi class. Lò rèn có 122 công thức cho các mẫu trang bị thường sẵn có từ Lv5 đến Lv65.
 
-| Nhóm | Cấp trang bị | Nguyên liệu |
-|---|---:|---|
-| Vũ khí (6 class) | 5 / 10 / 20 / 30 | 3 Gỗ công nghiệp + 3 Đá công nghiệp |
-| Mũ (3 nhóm giáp) | 5 / 10 / 20 / 30 | 2 Da cứng + 3 Đá công nghiệp |
-| Giáp (3 nhóm giáp) | 5 / 15 / 25 | 3 Da cứng + 4 Đá công nghiệp |
-| Găng tay | 5 / 15 / 25 | 3 Da cứng + 2 Gỗ công nghiệp |
-| Giày | 5 / 15 / 25 | 3 Da cứng + 2 Gỗ công nghiệp |
-| Nhẫn (2 loại) | 15 / 25 | 4 Ngọc tinh chế + 1 Đá công nghiệp |
-| Dây chuyền (2 loại) | 10 / 20 / 30 | 4 Ngọc tinh chế + 1 Đá công nghiệp |
+| Nhóm | Nguyên liệu Lv5–35 | Nguyên liệu Lv40–65 |
+|---|---|---|
+| Vũ khí | 3 Gỗ công nghiệp + 3 Đá công nghiệp | 3 Đàn Mộc + 3 Đồng Thỏi |
+| Mũ | 2 Da cứng + 3 Đá công nghiệp | 2 Da cứng + 3 Đồng Thỏi |
+| Giáp | 3 Da cứng + 4 Đá công nghiệp | 3 Da cứng + 4 Đồng Thỏi |
+| Găng tay và giày | 3 Da cứng + 2 Gỗ công nghiệp | 3 Da cứng + 2 Đàn Mộc |
+| Nhẫn và dây chuyền | 4 Ngọc tinh chế + 1 Đá công nghiệp | 4 Ngọc tinh chế + 1 Đồng Thỏi |
 
-Các nhóm cấp **5–10 / 15–20 / 25–30** dùng chung loại và số lượng nguyên liệu theo từng slot trong bảng. Mở tất cả mẫu catalog có sẵn ở các mốc này, không chế tạo đồLv1 và không tự thêm mẫu/cấp mới. Người chơi chọn độc lập cấp1–5 của hai loại nguyên liệu. Luôn nhận một trang bị thuộc công thức đã chọn, không tự mặc; điều kiện mặc theo class/cấp giữ nguyên.
+Người chơi chọn độc lập cấp 1–5 của mỗi loại nguyên liệu. Thành phẩm vào Túi đồ và giữ điều kiện mặc theo class và cấp của mẫu.
 
 Phí chế tạo là **75% giá Common của đúng món và cấp trong shop**, làm tròn xuống thành Relz nguyên; không thay đổi theo kết quả roll độ hiếm. Món Lv5 phí67; Lv10 có giá Common165 → phí123; món Lv15 có giá Common240 → phí180; Lv20 phí236, Lv25 phí292 và Lv30 phí348 Relz. Giao diện chỉ ghi số tiền trên nút Chế tạo, không ghi công thức giá. Thiếu nguyên liệu/Relz, công thức không hợp lệ hoặc đầy ngăn thành phẩm không trừ đồ/tiền.
 
@@ -82,11 +80,11 @@ Menu Arch:1 Mua /2 Bán /3 Chế tạo /4 Phân Giải Trang Bị /5 Khảm nạ
 |Găng tay / Giày|Da cứng / Gỗ công nghiệp|
 |Nhẫn / Dây chuyền|Ngọc tinh chế / Đá công nghiệp|
 
-Cấp nguyên liệu theo **độ hiếm**, không theo cấp yêu cầu mặc: Common1 / Uncommon2 / Rare3 / Epic4 / Legendary5. Mythic **tạm không cho phân giải** theo lựa chọn người dùng. Không thêm nguyên liệu cấp6.
+Từ Lv40, phân giải dùng cặp nguyên liệu tương ứng ở bảng chế tạo, với Đàn Mộc thay Gỗ công nghiệp và Đồng Thỏi thay Đá công nghiệp. Độ hiếm quyết định cấp nguyên liệu nhận được, từ Common cấp 1 đến Legendary cấp 5. Mythic chưa thể phân giải.
 
 Trang bị đang mặc được bảo vệ. Nếu có nhiều bản cùng ID, có thể phân giải bản dư và luôn giữ ít nhất1 bản đang mặc. Hỗ trợ đồ chế tạo có ID riêng, đồ mọi class và mọi cấp đã có trong túi. Xem trước, hủy, đổi nhóm hoặc đóng không trừ trang bị. Khi xác nhận, kiểm tra lại quyền sở hữu và sức chứa trước khi đồng thời trừ món/cộng nguyên liệu. Tiến độ, XP, tiền và bộ trang bị đang mặc giữ nguyên; kết quả được lưu và có trong nhóm Nguyên liệu của Túi đồ.
 
-Thỏi Đồng cấp1–5 dùng cùng quy tắc hợp thành3:1, màu Common→Legendary, phí5/10/15/20/30 Relz theo cấp thành phẩm. Đồng thô dùng chính vật phẩm Quặng đồng đã thu thập; không sinh thêm loại thô khác. Có icon thỏi đồng trên nền gradient riêng theo cấp, dùng chung ở lò rèn, Túi đồ và bubble. Nguyên liệu mới được lưu/tải cùng túi hiện có; chưa thay công thức chế tạo/phân giải trang bị để tiêu hao hoặc trả Đồng.
+Đồng Thỏi và Đàn Mộc cấp 1–5 dùng cùng quy tắc hợp thành 3:1 và phí 5/10/15/20/30 Relz theo cấp thành phẩm. Nguyên liệu thô tương ứng là Quặng đồng và Thô Mộc.
 
 
 ## Mở rộng Lv60 · v0.52.0
