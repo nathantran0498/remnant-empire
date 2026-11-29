@@ -4,7 +4,7 @@ import {model,plain} from './model.mjs';
 import {setup} from './helpers.mjs';
 
 const saveKey='remnant-character-v4';
-const token='tomb-token',moon='nightmoon-token',copper='industrial-copper-5';
+const token='tomb-token',moon='nightmoon-token',copper='industrial-copper-5',stone='industrial-stone-5';
 
 test('each exchange tier has seven Mythic pieces per class with persistent names and art',()=>{
  const {P,Q,R,I}=model(),catalog=P.tombSetItems(),items=catalog.filter(i=>i.setTier===30),regular=P.standardItems();
@@ -33,8 +33,8 @@ test('each exchange tier has seven Mythic pieces per class with persistent names
  }
  const costs=items.slice(0,7).map(i=>Q.tombExchangeRequirements(i).map(({id,amount})=>[id,amount]));
  assert.deepEqual(plain(costs),[
-  [[token,30],[copper,2]],[[token,22],['industrial-hide-5',1]],
-  [[token,30],['industrial-sandal-5',2]],[[token,18],['industrial-hide-5',1]],
+  [[token,30],[stone,2]],[[token,22],['industrial-hide-5',1]],
+  [[token,30],['industrial-wood-5',2]],[[token,18],['industrial-hide-5',1]],
   [[token,18],['industrial-hide-5',1]],[[token,12],['industrial-gem-5',1]],
   [[token,12],['industrial-gem-5',1]]
  ]);
@@ -51,6 +51,25 @@ test('each exchange tier has seven Mythic pieces per class with persistent names
  assert.deepEqual(plain(items.find(i=>i.setId==='rogue'&&i.slot==='ring').primary),{strength:16,critDamage:1.7});
  assert.deepEqual(plain(items.find(i=>i.setId==='fighter'&&i.slot==='armor').primary),{armor:55,magicResist:31,health:55});
  assert.deepEqual(plain(items.find(i=>i.setId==='wizard'&&i.slot==='helmet').primary),{armor:22,magicResist:32});
+});
+
+test('Lv30–35 weapons and armor consume industrial stone and wood for every class',()=>{
+ const {P,Q,R}=model();
+ for(const classId of Object.keys(R.CLASSES))for(const [slot,family,highFamily] of [['weapon','stone','copper'],['armor','wood','sandal']]){
+  const offer=P.tombSetItems().find(i=>i.setTier===30&&i.classes.includes(classId)&&i.slot===slot);
+  const lowId=`industrial-${family}-5`,highId=`industrial-${highFamily}-5`;
+  const p=P.normalizeProgress({version:10,classId,level:35,world:{materials:{[token]:30,[highId]:9}}});
+  const before=plain(p);
+  assert.equal(Q.exchangeTombGear(p,offer.id,()=>.5),null);
+  assert.deepEqual(plain(p),before);
+  p.world.materials[lowId]=2;
+  const item=Q.exchangeTombGear(p,offer.id,()=>.5);
+  assert.ok(item);
+  assert.equal(item.baseId,offer.id);
+  assert.equal(p.world.materials[lowId],undefined);
+  assert.equal(p.world.materials[token],undefined);
+  assert.equal(p.world.materials[highId],9);
+ }
 });
 
 test('set thresholds apply once to equipped slots, persist, and drop when a piece is removed',()=>{
@@ -139,7 +158,7 @@ for(const standalone of [false,true])test(`both envoys share the tier exchange a
  const h=setup({create:false,battle:false,standalone,saved:{version:10,name:'Astra',classId:'Fighter',level:55,
   opening:{completed:true,index:4},world:{zoneId:'solgaard',positions:{
    solgaard:{x:56.5,y:14.9},arragona:{x:46,y:14.7},mawles:{x:38.9,y:7.3}
-  },materials:{[token]:30,[moon]:30,[copper]:5}}}});
+  },materials:{[token]:30,[moon]:30,[copper]:3,[stone]:2}}}});
  try{
   const {RemnantGame:G,RemnantActors:A}=h.window;
   const w=G.exploration,saved=()=>JSON.parse(h.window.localStorage.getItem(saveKey));
@@ -160,7 +179,8 @@ for(const standalone of [false,true])test(`both envoys share the tier exchange a
    if(zone==='solgaard'){
     h.$(`[data-tomb-gear="${low}"]`).click();
     assert.equal(counts(token),'30 / 30');
-    assert.equal(counts(copper),'5 / 2');
+    assert.equal(counts(stone),'2 / 2');
+    assert.equal(h.$(`[data-tomb-cost="${copper}"]`),null);
    }else{
     h.$('[data-tomb-tier="50"]').click();
     h.$('[data-tomb-class="Wizard"]').click();
@@ -187,7 +207,7 @@ for(const standalone of [false,true])test(`both envoys share the tier exchange a
    h.$('#world-modal [data-world-close]').click();
   }
   assert.equal(Object.keys(saved().gearCounts).some(id=>h.progression.craftedItem(id)?.baseId===low),false);
-  for(const id of [token,moon,copper])assert.equal(saved().world.materials[id],undefined);
+  for(const id of [token,moon,copper,stone])assert.equal(saved().world.materials[id],undefined);
   assert.equal(saved().relz,relz);
   w.enterZone('mawles');talk('isaac');
   assert.equal(h.$('#isaac-enter').textContent,'Vào phụ bản');

@@ -961,7 +961,7 @@ function tombGear(level,grade,count,random){
 function tombScrolls(count,min,max,random){return Array.from({length:count},()=>({kind:'scroll',id:'knowledge-scroll-'+R.rollInt(min,max,random),amount:1}));}
 function tombTokens(amount){return {kind:'material',id:root.RemnantWorld.TOMB_TOKEN,amount};}
 const TOMB_EXCHANGE_COSTS={
- weapon:[30,'copper',2],helmet:[22,'hide',1],armor:[30,'sandal',2],
+ weapon:[30,'stone',2],helmet:[22,'hide',1],armor:[30,'wood',2],
  gloves:[18,'hide',1],boots:[18,'hide',1],ring:[12,'gem',1],necklace:[12,'gem',1]
 };
 const SIGNATURE_50_EXCHANGE_COSTS={
