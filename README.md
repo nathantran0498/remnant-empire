@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.72.0**
+Game RPG chiến thuật theo lượt · **v0.72.1**
 
 ## Vào game
 
@@ -19,7 +19,7 @@ Game RPG chiến thuật theo lượt · **v0.72.0**
 
 | Giai đoạn | Điểm nổi bật |
 |---|---|
-| **0.72** | Thêm Chính tuyến 8 tại Arragona, ba nhiệm vụ phụ của dân làng và hai loại thuốc Đại yêu cầu Lv50. |
+| **0.72** | Thêm Chính tuyến 8 tại Arragona, mở rộng nhiệm vụ phụ theo cấp ở các vùng và bổ sung hai loại thuốc Đại yêu cầu Lv50. |
 | **0.71** | Sứ Giả Trấn Phái mở quầy trao đổi tại Solgaard và Arragona, bổ sung sáu bộ Lv50–55 và cập nhật thưởng bộ khi trang bị đủ món. |
 | **0.70** | Mở Bách Thú Cốc Lv35–40 qua Làng Arragona, với bốn nhóm thú, hai đấu trường và miniboss Đại Hạt Tinh. |
 | **0.69** | Mở Làng Arragona từ Lv35 với các dịch vụ xa phu, chế tạo, thuốc và huấn luyện Đồng Hành. Mở rộng trang bị Common đến Lv65 và đồng bộ hình ảnh ba nhóm trang bị cấp cao. |

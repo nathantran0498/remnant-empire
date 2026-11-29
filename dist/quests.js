@@ -210,6 +210,124 @@ DEFINITIONS[TRAINING_QUEST]={
  readyText:'Ngươi đã biết cách chọn người và xem gói huấn luyện. Đồng Hành có thể lên ngang cấp ngươi. Khi một gói vượt giới hạn, ta sẽ báo trước lượng kinh nghiệm thực nhận.',
  rewards:[{type:'xp',amount:50},{type:'relz',amount:50},{type:'scroll',id:'knowledge-scroll-1',amount:3}]
 };
+const SIDE_STORIES=[
+ {id:'anderson-signal',name:'Tín hiệu từ hậu tuyến',npcId:'anderson',minLevel:12,stages:[
+  {kind:'talk',turnInNpcId:'ivan',zoneId:'bolspock',objective:'Gặp Phó chỉ huy Ivan tại Hậu tuyến Bolspock',
+   intro:'Tín hiệu lửa từ Bolspock ngắt quãng từ đêm qua. Hãy hỏi Ivan xem trạm có còn người trực và cần tiếp tế gì.',
+   readyText:'Người trực vẫn còn, nhưng những con chim lạ cứ lao vào trạm. Ta đã ghi thời gian chúng xuất hiện; mang giúp ta về cho Anderson.',xp:60,relz:40},
+  {kind:'talk',npcId:'ivan',turnInNpcId:'anderson',zoneId:'solgaard',objective:'Báo lại tình hình trạm tín hiệu cho Anderson',
+   intro:'Nói với Anderson rằng trạm sẽ đổi giờ đốt lửa để tránh đàn chim. Bên thành hãy giữ người trực tới cuối đêm.',
+   readyText:'Ta sẽ báo cho lính gác đổi ca. Cảm ơn ngươi đã giúp đường tin không bị đứt.',xp:140,relz:100,bonus:[{type:'item',id:'iron-energy',amount:1}]}
+ ]},
+ {id:'von-remembrance',name:'Lời nguyện cho người lạc lối',npcId:'von',minLevel:13,stages:[
+  {kind:'drop',zoneId:'bolspock',eligible:['poisonSoldier'],required:3,questItem:{id:'side-soldier-badge',name:'Huy Hiệu Binh Sĩ Cũ',icon:'◈',description:'Huy hiệu thu từ Binh Sĩ Nhiễm Độc tại Bolspock. Tu sĩ muốn ghi lại tên những người đã mất.'},
+   objective:'Thu 3 Huy Hiệu Binh Sĩ Cũ từ Binh Sĩ Nhiễm Độc tại Bolspock',
+   intro:'Có thể những binh sĩ ấy vẫn mang theo tên của mình. Mang về ba huy hiệu để ta ghi họ vào sổ tưởng niệm.',
+   readyText:'Chữ vẫn còn đọc được. Quân y Ulricht có danh sách các đơn vị, hãy nhờ anh ấy đối chiếu.',xp:160,relz:110},
+  {kind:'talk',turnInNpcId:'ulricht',zoneId:'solgaard',objective:'Nhờ Quân y Ulricht đối chiếu tên trên huy hiệu',
+   intro:'Gặp Ulricht để biết nên gửi tin về gia đình nào. Ta sẽ chuẩn bị lời nguyện cho họ.',
+   readyText:'Ta nhận ra cả ba đơn vị. Cảm ơn ngươi đã mang tên của họ trở về.',xp:80,relz:60,bonus:[{type:'item',id:'iron-heal',amount:1}]}
+ ]},
+ {id:'ivan-supply-cache',name:'Thùng thuốc thất lạc',npcId:'ivan',minLevel:15,stages:[
+  {kind:'cull',zoneId:'bolspock',objectives:[{target:'poisonSoldier',required:4}],
+   intro:'Những binh sĩ bị kiểm soát đang giữ đường vào kho dự trữ. Hạ bốn tên để đội cáng thương có thể qua.',
+   readyText:'Đội cáng đã đi được. Nhưng hai hòm đánh dấu chữ thập bị kéo ra khỏi kho. Hãy kiểm tra quanh đường về trại.',xp:180,relz:125},
+  {kind:'interact',zoneId:'bolspock',pointGroup:'side-ivan-cache',
+   intro:'Tìm hai hòm thuốc cạnh đường rút lui và xem còn dùng được gì. Mang kết quả về cho ta.',
+   readyText:'Băng còn khô, lọ thuốc cũng chưa vỡ. Chúng ta sẽ dùng được trong tối nay.',xp:140,relz:100,bonus:[{type:'item',id:'iron-heal',amount:2}]}
+ ]},
+ {id:'cedric-watch',name:'Một đêm không tắt lửa',npcId:'cedric',minLevel:18,stages:[
+  {kind:'talk',turnInNpcId:'ivan',zoneId:'bolspock',objective:'Hỏi Ivan về cuộc tập kích gần nhất',
+   intro:'Ta cần biết các cuộc tập kích có nhịp chung hay không. Hỏi Ivan về thời điểm binh sĩ biến đổi tiến vào trại.',
+   readyText:'Chúng tới ngay sau khi thuật sư xuất hiện ở rìa rừng. Hãy đẩy lùi hai thuật sư để đội gác giữ được trạm.',xp:80,relz:55},
+  {kind:'cull',npcId:'ivan',turnInNpcId:'cedric',zoneId:'bolspock',objectives:[{target:'darkSorcerer',required:2}],
+   intro:'Hạ hai Thuật Sư Hắc Ám đang hoạt động tại Bolspock rồi báo kết quả về cho Cedric.',
+   readyText:'Các trạm đã giữ được lửa suốt đêm. Ta sẽ cho chuyển lịch tuần tra theo báo cáo của Ivan.',xp:300,relz:210}
+ ]},
+ {id:'harrington-antidote',name:'Đơn thuốc đường dài',npcId:'harrington',minLevel:19,stages:[
+  {kind:'drop',zoneId:'frontier',eligible:['frontierThief'],required:4,questItem:{id:'side-thief-pouch',name:'Túi Dược Liệu Khô',icon:'▣',description:'Dược liệu bị Đạo Tặc Biên giới lấy từ những đoàn xe. Giao cho Harrington.'},
+   objective:'Thu 4 Túi Dược Liệu Khô từ Đạo Tặc Biên giới',
+   intro:'Đoàn xe thuốc bị cướp gần tiền đồn. Lấy lại bốn túi dược liệu từ đám đạo tặc, ta còn kịp nấu một mẻ cho người đi xa.',
+   readyText:'Các túi vẫn buộc kín. Đây là phần thuốc dành cho công sức của ngươi.',xp:420,relz:295,bonus:[{type:'item',id:'iron-heal',amount:2},{type:'item',id:'iron-energy',amount:1}]}
+ ]},
+ {id:'oren-field-dressing',name:'Trạm cứu thương tiền đồn',npcId:'oren',minLevel:21,stages:[
+  {kind:'interact',zoneId:'frontier',pointGroup:'side-oren-dressings',
+   intro:'Kiểm tra hai điểm đặt cáng ở trong doanh trại. Ta cần biết băng và dụng cụ nào còn dùng được trước khi nhận thương binh.',
+   readyText:'Cáng còn chắc, nhưng băng không đủ. Đám bộ binh ngoài kia đang giữ các túi cứu thương lấy từ xe.',xp:180,relz:125},
+  {kind:'drop',zoneId:'frontier',eligible:['frontierInfantry'],required:3,questItem:{id:'side-dressing',name:'Cuộn Băng Còn Nguyên',icon:'▤',description:'Băng cứu thương thu từ Bộ Binh Biên giới. Mang về cho Quân y Oren.'},
+   objective:'Thu 3 Cuộn Băng Còn Nguyên từ Bộ Binh Biên giới',
+   intro:'Lấy ba cuộn băng còn niêm phong từ Bộ Binh Biên giới. Những cuộn đã ngấm bùn phải bỏ lại.',
+   readyText:'Đủ để thay băng cho lượt thương binh tiếp theo rồi. Hãy mang theo mấy bình này.',xp:300,relz:210,bonus:[{type:'item',id:'iron-heal',amount:2}]}
+ ]},
+ {id:'elise-repair-work',name:'Mũi tên cho đoàn hộ tống',npcId:'elise',minLevel:23,stages:[
+  {kind:'cull',zoneId:'frontier',objectives:[{target:'frontierArcher',required:4}],
+   intro:'Các xạ binh lạc lối đang ép đoàn xe đi đường vòng. Hạ bốn tên để đoàn hộ tống có thể giữ đường cũ.',
+   readyText:'Đường đã thông. Lukas đang ghi vị trí phục kích, hãy báo để anh ấy đánh dấu lên bản đồ.',xp:360,relz:250},
+  {kind:'talk',turnInNpcId:'lukas',zoneId:'frontier',objective:'Báo vị trí các toán xạ binh cho Lukas',
+   intro:'Gặp Lukas trong trại và mô tả đoạn đường vừa dọn. Ta đã gửi ít vật liệu để anh ấy sửa dây cung cho người gác.',
+   readyText:'Ta sẽ gạch các điểm đó và bố trí người quan sát. Phần vật liệu này ngươi mang theo mà sửa trang bị.',xp:200,relz:140,bonus:[{type:'material',id:'industrial-wood-2',amount:2}]}
+ ]},
+ {id:'garrick-outer-path',name:'Ca gác ngoài chiến lũy',npcId:'garrick',minLevel:25,stages:[
+  {kind:'cull',zoneId:'frontier',objectives:[{target:'leopard',required:5},{target:'frontierInfantry',required:3}],
+   intro:'Bầy báo ép người gác phải rời chốt, rồi bộ binh tràn vào ngay sau đó. Hạ năm Báo Đốm hoang và ba Bộ Binh Biên giới để ta đưa đội tuần tra trở lại.',
+   readyText:'Đội tuần tra đã về đủ. Ta giữ chỗ vật liệu này từ kho chốt gác, ngươi sẽ dùng được.',xp:600,relz:420,bonus:[{type:'material',id:'industrial-stone-2',amount:2}]}
+ ]},
+ {id:'cedric-meadow-samples',name:'Chuyến thư qua đồng hoa',npcId:'cedric',minLevel:27,stages:[
+  {kind:'talk',turnInNpcId:'simon',zoneId:'mawles',objective:'Gặp Simon ở Thung lũng Mawles để nhận ghi chép',
+   intro:'Simon có ghi chép mới về những loài quanh hồ. Hãy tới nghe anh ấy nói và mang về một mẫu để quân y xem.',
+   readyText:'Phấn hoa gần nước có sắc khác với phấn trên bờ. Ta cần bốn mẫu từ Hà Hoa Tinh Linh.',xp:120,relz:85},
+  {kind:'drop',npcId:'simon',turnInNpcId:'cedric',zoneId:'mawles',eligible:['flowerchomper'],required:4,questItem:{id:'side-lotus-pollen',name:'Mẫu Phấn Sen Lạ',icon:'✦',description:'Phấn từ Hà Hoa Tinh Linh ở Mawles, được bọc kín để gửi về Solgaard.'},
+   objective:'Thu 4 Mẫu Phấn Sen Lạ từ Hà Hoa Tinh Linh rồi giao Cedric',
+   intro:'Thu bốn mẫu từ Hà Hoa Tinh Linh và mang về cho Cedric. Nhớ gói kín để phấn không vương vào nước uống.',
+   readyText:'Ta sẽ đưa ngay cho Ulricht. Những mẫu này giúp chúng ta theo dõi tình hình trước khi có thêm người mắc bệnh.',xp:580,relz:405}
+ ]},
+ {id:'lukas-lion-tracks',name:'Dấu bạc dọc đường núi',npcId:'lukas',minLevel:29,stages:[
+  {kind:'interact',zoneId:'mawles',pointGroup:'side-lukas-tracks',
+   intro:'Đội đưa thư thấy vết cào lớn trên đường qua Mawles. Kiểm tra hai dấu vết trên lối gần thung lũng rồi quay về cho ta biết.',
+   readyText:'Dấu móng và lông đều của Bạch Ngân Sư. Ta cần giữ chúng tránh xa người vận chuyển.',xp:260,relz:180},
+  {kind:'cull',zoneId:'mawles',objectives:[{target:'silverlion',required:5}],
+   intro:'Hạ năm Bạch Ngân Sư ở Mawles để giảm áp lực lên đường thư. Xong việc hãy quay về tiền đồn.',
+   readyText:'Người đưa thư đã tới được trạm sau. Ngươi nhận phần lộ phí và nguyên liệu này nhé.',xp:520,relz:365,bonus:[{type:'material',id:'industrial-hide-2',amount:2}]}
+ ]},
+ {id:'von-cave-lights',name:'Ánh sáng dưới lòng núi',npcId:'von',minLevel:31,stages:[
+  {kind:'interact',zoneId:'mawles-cave',pointGroup:'side-von-lights',
+   intro:'Một người đi đường nói thấy ánh sáng nhấp nháy dưới Thủy Động Mawles tầng 1. Hãy xem hai vệt sáng cạnh đường và ghi lại điều ngươi thấy.',
+   readyText:'Ánh sáng hắt từ tinh thể và vũng nước. Ta sẽ khuyên người hành hương mang đèn, đừng đi theo ánh phản chiếu.',xp:300,relz:210},
+  {kind:'drop',zoneId:'mawles-cave',eligible:['venomCobra'],required:4,questItem:{id:'side-cobra-scale',name:'Vảy Xà Ánh Khoáng',icon:'◆',description:'Mẫu vảy Độc Khổng Xà ở tầng 1 có ánh phản chiếu từ khoáng thạch.'},
+   objective:'Thu 4 Vảy Xà Ánh Khoáng từ Độc Khổng Xà ở Thủy Động Mawles tầng 1',
+   intro:'Lấy bốn mẫu vảy xà để ta đưa cho người nghiên cứu khoáng thạch. Họ cần biết cặn bám có thể rửa sạch hay đã ăn vào vảy.',
+   readyText:'Ta sẽ niêm phong những mẫu này và đặt biển nhắc người qua đường tránh chạm nước.',xp:550,relz:385,bonus:[{type:'material',id:'industrial-gem-2',amount:2}]}
+ ]},
+ {id:'mickey-cave-bout',name:'Thử sức nơi vách đá',npcId:'mickey',minLevel:33,stages:[
+  {kind:'cull',zoneId:'mawles-cave',objectives:[{target:'caveApe',required:4},{target:'caveBear',required:3}],
+   intro:'Muốn giữ vững đội hình thì phải biết đối phó cả kẻ nhanh lẫn kẻ khỏe. Hạ bốn Thủy Động Hầu và ba Hùng Quái ở tầng 1 rồi về kể ta nghe cách ngươi xoay xở.',
+   readyText:'Ngươi đã biết chọn chỗ đứng khi gặp hai kiểu đối thủ rồi đấy. Mang thuốc theo cho lần thử sức tiếp theo.',xp:950,relz:665,bonus:[{type:'item',id:'copper-heal',amount:1}]}
+ ]},
+ {id:'anderson-route-register',name:'Sổ đường của lính gác',npcId:'anderson',minLevel:34,stages:[
+  {kind:'talk',turnInNpcId:'simon',zoneId:'mawles',objective:'Hỏi Simon về đường xuống Thủy Động Mawles',
+   intro:'Ta đang bổ sung sổ đường cho các đội gác. Hỏi Simon về lối xuống hang và những mối nguy cần ghi.',
+   readyText:'Tầng 1 có xà, hầu và gấu. Nếu muốn xác nhận đường cho đội gác, hãy dọn mấy toán ở đó rồi báo Anderson.',xp:150,relz:105},
+  {kind:'cull',npcId:'simon',turnInNpcId:'anderson',zoneId:'mawles-cave',objectives:[{target:'caveApe',required:3},{target:'caveBear',required:3}],
+   intro:'Hạ ba Thủy Động Hầu và ba Hùng Quái ở tầng 1. Ghi nhớ những chỗ có thể lùi tránh rồi mang thông tin về Anderson.',
+   readyText:'Ta sẽ đưa các ghi chú này vào sổ. Đội gác cần biết nơi rút lui trước cả nơi giao chiến.',xp:850,relz:595,bonus:[{type:'item',id:'copper-energy',amount:1}]}
+ ]}
+];
+for(const story of SIDE_STORIES)story.stages.forEach((stage,index)=>{
+ const npcId=stage.npcId||story.npcId;
+ const npcName=Object.values(root.RemnantWorld.ZONES).flatMap(zone=>zone.npcs).find(npc=>npc.id===npcId).name;
+ const returnName=stage.turnInNpcId?Object.values(root.RemnantWorld.ZONES).flatMap(zone=>zone.npcs).find(npc=>npc.id===stage.turnInNpcId).name:undefined;
+ const objectives=stage.pointGroup?questPointsFor(stage).map(point=>({point:point.id,text:point.name,required:1})):stage.objectives;
+ const {xp,relz,bonus=[],...definition}=stage;
+ const id=story.id+'-'+(index+1);
+ DEFINITIONS[id]={...definition,id,type:'side',storyId:story.id,stage:index+1,
+  name:story.name+(story.stages.length>1?' · '+(index+1)+'/'+story.stages.length:''),
+  npcId,npcName,turnInNpcName:returnName,minLevel:story.minLevel,repeatable:false,
+  previous:index?story.id+'-'+index:null,objectives,
+  required:objectives?.reduce((total,o)=>total+o.required,0)??stage.required??1,
+  ...(stage.kind==='drop'?{dropChance:QUEST_ITEM_DROP_CHANCE}:{}),
+  rewards:[{type:'xp',amount:xp},{type:'relz',amount:relz},...bonus]};
+});
+
 const chainFor=d=>CHAINS[d.chain],lastStage=d=>!!d.chain&&d.stage===chainFor(d).ids.length,nextStage=d=>d.chain?DEFINITIONS[chainFor(d).ids[d.stage]]:null;
 const COLORS={main:'#f0cc64',side:'#77c8ff',pending:'#a0a5a8'},TARGETS=['wolf','bandit','archer','shaman'];
 const integer=n=>Number.isFinite(Number(n))?Math.max(0,Math.min(1e9,Math.floor(Number(n)))):0;
@@ -282,13 +400,13 @@ function ivanRecovered(p){return state(p,'rear-route').completed>0;}
 function rewardHTML(rewards,p){
  const E=root.RemnantEconomy,I=root.RemnantItemArt;
  return `<div class="quest-rewards">${resolveRewards(rewards,p).map(r=>{
-  const money=r.type==='relz',xp=r.type==='xp',gear=r.type==='gear',token=r.type==='companionToken',scroll=r.type==='scroll';
-  const item=token?E.COMPANION_TOKEN:gear?root.RemnantProgression.standardItems().find(i=>i.id===r.id):scroll?E.KNOWLEDGE_SCROLLS[r.id]:E.ITEMS[r.id];
+  const money=r.type==='relz',xp=r.type==='xp',gear=r.type==='gear',token=r.type==='companionToken',scroll=r.type==='scroll',material=r.type==='material';
+  const item=material?root.RemnantWorld.MATERIALS[r.id]:token?E.COMPANION_TOKEN:gear?root.RemnantProgression.standardItems().find(i=>i.id===r.id):scroll?E.KNOWLEDGE_SCROLLS[r.id]:E.ITEMS[r.id];
   const name=money?'Relz':xp?'Kinh nghiệm':item.name;
   const html=money?`<p>Nhận <b>${E.format(r.amount)} Relz</b> khi trả nhiệm vụ.</p>`
    :xp?`<p>Nhận <b>${r.amount} XP</b> khi trả nhiệm vụ. XP được cộng vào tiến trình lên cấp.</p>`
-   :`<p>Phần thưởng: ${r.amount} ${esc(name)}.</p>`+(token?E.companionTokenDetails():gear?E.gearHTML(item):scroll?E.scrollDetails(r.id):E.itemHTML(r.id));
-  const icon=money||xp?I.reward(r.type):gear?I.gear(item):I.consumable(item.id);
+   :`<p>Phần thưởng: ${r.amount} ${esc(name)}.</p>`+(material?E.materialDetails(r.id,item):token?E.companionTokenDetails():gear?E.gearHTML(item):scroll?E.scrollDetails(r.id):E.itemHTML(r.id));
+  const icon=money||xp?I.reward(r.type):material?I.material(r.id):gear?I.gear(item):I.consumable(item.id);
   return `<span class="quest-reward" tabindex="0" ${money||xp?'':'data-tooltip-style="item"'} data-tooltip="${esc(name)}" data-tooltip-heading="${esc(name)}" data-tooltip-html="${esc(html)}" aria-label="${esc(name)}">${icon}</span>`;
  }).join('')}</div>`;
 }
@@ -316,5 +434,5 @@ function createUI(bridge){const $=s=>document.querySelector(s),modal=$('#quest-d
  body.querySelector('#quest-back').onclick=()=>{const back=context?.onBack;close();back?.();};body.querySelector('#quest-accept')?.addEventListener('click',()=>{if(accept(bridge.profile(),selected,context?.npcId)){bridge.changed();renderTracker(bridge.profile());bridge.notify('Đã nhận: '+(d.chainName||d.name));details();}});body.querySelector('#quest-claim')?.addEventListener('click',()=>{const rewards=claim(bridge.profile(),selected,context?.npcId);if(!rewards)return;if(rewards.length)bridge.reward(rewards);bridge.changed();bridge.notify(d.repeatable?'Đã trả nhiệm vụ: '+rewards.map(r=>`+${r.amount} ${r.type==='xp'?'XP':'Relz'}`).join(' · ')+'. Có thể nhận lượt tiếp theo.':lastStage(d)?'Đã hoàn thành tuyến: '+d.chainName+'.':'Đã nhận phần thưởng: '+d.name);details();});body.querySelector('#quest-next')?.addEventListener('click',()=>{selected=next.id;details();});body.querySelector('button')?.focus();}
  function open(id,options=null){if(!DEFINITIONS[id]||!bridge.profile()||state(bridge.profile(),id).status==='locked')return;selected=id;context=options;root.RemnantUI.announcePopup('quest-dialog');focusReturn=document.activeElement;modal.hidden=false;details();}
  $('#close-quest-dialog').onclick=close;modal.addEventListener('click',e=>{if(e.target===modal)close();});document.addEventListener('keydown',e=>{if(modal.hidden)return;if(e.key==='Escape'){if(!$('#game-tooltip').hidden){root.RemnantUI.hideTooltip();}else close();e.preventDefault();e.stopImmediatePropagation();}else if(e.key.toLowerCase()==='m'){e.preventDefault();e.stopImmediatePropagation();}else if(e.key==='Tab'){const controls=[...modal.querySelectorAll('button:not([disabled]),[tabindex="0"]')],first=controls[0],last=controls.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}e.stopImmediatePropagation();}},true);root.RemnantUI.registerPopup('quest-dialog',close);return {render,open,close};}
-root.RemnantQuests={QUEST_ITEM_DROP_CHANCE,DEFINITIONS,REPEATABLES,CHAIN,SUPPLY_CHAIN,FOREST_CHAIN,REAR_CHAIN,COORDINATION_CHAIN,FRONTIER_CHAIN,MAWLES_CHAIN,ARRAGONA_CHAIN,CHAINS,COLORS,TARGETS,normalize,state,forNPC,marker,accept,recordTalk,recordTrainingVisit,recordKill,recordInteract,worldPoints,claim,targetName,questItems,chainComplete,journal,companions,ivanRecovered,toggleTracked,tracked,trackerHTML,renderTracker,createUI};
+root.RemnantQuests={QUEST_ITEM_DROP_CHANCE,DEFINITIONS,REPEATABLES,SIDE_STORIES,CHAIN,SUPPLY_CHAIN,FOREST_CHAIN,REAR_CHAIN,COORDINATION_CHAIN,FRONTIER_CHAIN,MAWLES_CHAIN,ARRAGONA_CHAIN,CHAINS,COLORS,TARGETS,normalize,state,forNPC,marker,accept,recordTalk,recordTrainingVisit,recordKill,recordInteract,worldPoints,claim,targetName,questItems,chainComplete,journal,companions,ivanRecovered,toggleTracked,tracked,trackerHTML,renderTracker,createUI};
 })(globalThis);

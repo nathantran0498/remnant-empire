@@ -236,6 +236,9 @@ const NEW_GEAR_ART=Object.entries({
 }).flatMap(([atlas,templates])=>templates.flatMap((id,index)=>id?[{key:'gear:'+id,atlas,index,premium:atlas!=='21'}]:[]));
 const ART_KEYS=[...LEGACY_ART_KEYS,...NEW_GEAR_ART.filter(a=>!LEGACY_ART_KEYS.includes(a.key)).map(a=>a.key)];
 const ART_ALIASES={
+ 'quest:side-soldier-badge':'quest:intel-fragment','quest:side-thief-pouch':'ui:bag',
+ 'quest:side-dressing':'ui:bag','quest:side-lotus-pollen':'quest:strange-spore',
+ 'quest:side-cobra-scale':'material:gem',
  'quest:arragona-crab-shell':'material:hide','quest:arragona-deep-residue':'material:gem',
  'quest:arragona-water-report':'quest:intel-fragment','quest:hannah-spore-pouch':'quest:strange-spore',
  'quest:mawles-fur':'material:hide','quest:mawles-stones':'material:gem','quest:mawles-report':'quest:intel-fragment','quest:frontier-supply':'ui:bag','quest:frontier-dispatch':'quest:intel-fragment','quest:frontier-fang':'material:hide','quest:frontier-repair-kit':'material:industrial-wood-1','quest:frontier-report':'quest:intel-fragment','quest:rear-intel-fragment':'quest:intel-fragment','quest:rear-strange-spore':'quest:strange-spore'};

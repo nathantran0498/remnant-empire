@@ -359,6 +359,20 @@ const QUEST_POINTS_BY_ZONE={
  ]
 };
 
+const SIDE_QUEST_POINTS=[
+ ['bolspock','side-ivan-cache','ivan-cache-1','Hòm thuốc bên đường trại',5.2,27.8,'grain','Kiểm tra hòm thuốc'],
+ ['bolspock','side-ivan-cache','ivan-cache-2','Hòm thuốc dưới chân đá',6.1,31,'barrels','Kiểm tra hòm thuốc'],
+ ['frontier','side-oren-dressings','oren-dressing-1','Giá cáng cạnh lán cứu thương',16,40,'rubble','Kiểm tra giá cáng'],
+ ['frontier','side-oren-dressings','oren-dressing-2','Hộp dụng cụ cấp cứu',15,43,'barrels','Kiểm tra dụng cụ'],
+ ['mawles','side-lukas-tracks','lukas-tracks-1','Vết cào cạnh đường thư',76.5,37.8,'rock','Ghi lại dấu cào'],
+ ['mawles','side-lukas-tracks','lukas-tracks-2','Lông bạc mắc trên cỏ',79.4,40,'flowers','Xem dấu lông bạc'],
+ ['mawles-cave','side-von-lights','von-lights-1','Vệt sáng trên đá ướt',6.1,24,'crystal','Quan sát ánh phản chiếu'],
+ ['mawles-cave','side-von-lights','von-lights-2','Ánh khoáng cạnh lối đi',9.2,26.4,'crystal','Ghi lại vệt khoáng']
+].map(([zoneId,group,id,name,x,y,prop,action])=>({zoneId,group,id:'side-'+id,name,x,y,prop,action,description:'Quan sát và ghi lại tình trạng tại đây để báo cáo cho người giao nhiệm vụ.'}));
+for(const point of SIDE_QUEST_POINTS){
+ (QUEST_POINTS_BY_ZONE[point.zoneId]||=[]).push(point);
+}
+
 ZONES.mawles.npcs.push(ISAAC);
 const TOMB_CURVE=[[1,10,4.5],[6,10,4.5],[12,14,2.65],[17,14,3.1],[23,6,2.8],
  [28,6,3.2],[33,14,2.8],[39,14,3.2],[44,6,2.8],[50,6,3.25],[56,14,3.35],[61,10,3.6],[64,10,4]];
