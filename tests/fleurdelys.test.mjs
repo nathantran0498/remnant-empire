@@ -23,3 +23,30 @@ for(const standalone of [false,true])test(`Fleurdelys gallery, equipped skills, 
 for(const standalone of [false,true])test(`2.5m dash grants immediate Thủy Lực and marked hit extends it while the six-turn cooldown remains (${standalone?'offline':'module'})`,async()=>{const saved=fixture();saved.companions.roster.fleurdelys.loadout=['fleurdelys-step','fleurdelys-tide','fleurdelys-wind','fleurdelys-rebirth'];const h=setup({create:false,battle:false,saved,standalone});try{const actors=[],C=h.window.RemnantCombat,make=C.makeActor;C.makeActor=(...args)=>{const a=make(...args);actors.push(a);return a;};h.rules.CLASSES.Fighter.base.agility=20000;h.window.RemnantCompanions.CATALOG.fleurdelys.base.agility=9999;h.$('#continue-character').click();h.window.RemnantGame.navigate('battle');await h.ready();h.$('#end-turn').click();await h.ready();const a=actors.findLast(a=>a.companionId==='fleurdelys'),enemies=actors.filter(a=>a.team==='enemy').slice(-3),b=enemies[0];a.x=3.2;a.y=9.5;a.mana=100;for(const [i,e]of enemies.entries()){e.x=i===0?6.7:15;e.y=i===0?9.5:3;e.hp=e.maxhp=10000;e.baseStats.evasion=0;}h.window.Math.random=()=>0;C.applyEffect(a,b,{type:'waterMark',turns:2},{});h.window.RemnantGame.navigate('battle');const move=a.move;await h.act('fleurdelys-step',{x:5.7,y:9.5});assert.ok(Math.abs(a.x-5.7)<.01);assert.equal(a.move,move);assert.ok(a.cooldowns['fleurdelys-step']);assert.equal(a.bonus,false);assert.equal(a.buffs.tidalForce.turns,1);assert.equal(h.rules.effectiveStat(a,'innerPower'),a.baseStats.innerPower+3);assert.equal(a.mana,97);assert.equal(h.$('#hero-buffs [data-effect="tidalForce"] .effect-turns').textContent,'1');await h.act('attack',b.id);assert.equal(h.rules.cooldownRemaining(a.cooldowns['fleurdelys-step'],a.turnCount),6);assert.equal(a.buffs.tidalForce.amount,3);assert.equal(a.buffs.tidalForce.turns,3);assert.equal(a.bonus,false);assert.equal(h.$('[data-id="fleurdelys-step"]').disabled,true);assert.ok(h.$('#hero-buffs [data-effect="tidalForce"]'));assert.equal(h.$('#hero-buffs [data-effect="tidalForce"] .effect-turns').textContent,'3');assert.equal(a.mana,97);assert.equal(h.$('[data-id="fleurdelys-step"]').dataset.cooldown,'6');}finally{h.dom.window.close();}});
 test('all Fleurdelys skill and status visuals render finite geometry',()=>{const {CP,V,P}=model(),p=P.normalizeProgress(fixture()),g=new Proxy({globalAlpha:1,createRadialGradient:()=>({addColorStop(){}})},{get:(o,k)=>k in o?o[k]:(...args)=>{for(const n of args)if(typeof n==='number')assert.ok(Number.isFinite(n),k);},set:(o,k,v)=>{if(typeof v==='number')assert.ok(Number.isFinite(v),k);o[k]=v;return true;}});for(const s of [CP.basic('fleurdelys'),...CP.FLEURDELYS_NODES.map(n=>CP.ability(p,n.id,5))])for(const phase of ['cast','travel','impact','transit'])for(const progress of [0,.25,.6,.99])V.render(g,V.entry(V.describe(s),{x:2,y:4},{x:4,y:4},phase,0),progress);for(const type of ['waterMark','waterHarmony','lifeFlow','tidalForce']){assert.ok(V.STATUS[type]);V.render(g,V.entry(V.statusDef(type),{x:2,y:4},{x:4,y:4},'impact',0),.4);}});
 test('animated blade strikes once per pass and settles lifesteal once after the shared hit ledger',()=>{const {C,a,b,ctx,skill}=combat();a.hp=1;a.omniVamp=10;const cast=C.returningBladeCast(a,skill('reflux'),[b],{...ctx,castPoint:{x:2.5,y:0}});cast.strike();assert.ok(b.statuses.waterMark);assert.equal(a.hp,1);const afterFirst=b.hp;cast.strike();assert.equal(b.statuses.waterMark,undefined);assert.ok(b.hp<afterFirst);const result=cast.finish();assert.equal(a.hp,1+Math.floor(result.hpDamage*.1));const healed=a.hp,hp=b.hp;cast.strike();assert.equal(cast.finish(),result);assert.equal(a.hp,healed);assert.equal(b.hp,hp);});
+
+test('both returning blade passes use full Phép and Vật lý scaling, including the damage preview',()=>{
+ for(const marked of [false,true]){
+  const {C,R,a,b,ctx,skill}=combat(),s=skill('reflux',3);
+  a.baseStats.innerPower=80;a.baseStats.strength=53;
+  b.baseStats.armor=41;b.baseStats.magicResist=37;
+  if(marked)C.applyEffect(a,b,{type:'waterMark',turns:2},ctx);
+  const onePass={...s,returningBlade:false};
+  const outward=C.previewAttack(a,b,{...onePass,element:'water'});
+  const statuses={...b.statuses};
+  if(marked)delete statuses.waterMark;
+  else statuses.waterMark={sourceId:a.id};
+  const inward=C.previewAttack(a,{...b,statuses},{...onePass,element:'wind'});
+  const estimate=C.previewAttack(a,b,s,ctx);
+  assert.deepEqual(plain(estimate),{min:outward.min+inward.min,max:outward.max+inward.max});
+  const before=b.hp,cast=C.returningBladeCast(a,s,[b],{...ctx,castPoint:{x:2.5,y:0}});
+  cast.strike();
+  assert.equal(before-b.hp,outward.min,'outward hit uses the full scaling');
+  const afterOutward=b.hp;
+  cast.strike();
+  assert.equal(afterOutward-b.hp,inward.min,'inward hit uses the full scaling');
+  assert.equal(cast.finish().hpDamage,estimate.min);
+  const description=R.skillBodyHTML(s,a);
+  assert.match(description,/sát thương phép<\/span> mỗi lần đánh trúng/);
+  assert.match(description,/sát thương vật lý<\/span> mỗi lần đánh trúng/);
+ }
+});

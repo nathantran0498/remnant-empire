@@ -842,7 +842,7 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 .actor-art[data-actor-sheet="arachnids"]{background-image:url(actor-arachnids.webp)}
 .actor-art[data-actor-sheet="mawles"][data-actor-id="caveApe"]{filter:grayscale(1) brightness(.76) contrast(1.14)}
 .actor-art[data-actor-sheet="beastvale"]{background-image:url(actor-beastvale.webp)}
-.actor-art.vale-portrait{background-size:300% 200%;background-color:#243b37}
+.actor-art.vale-portrait{display:block;background-image:url(actor-valeportraits.webp);background-size:300% 100%}
 .foe-portrait[data-actor-id="shadowLeopard"],.foe-portrait[data-actor-id="blackWolf"]{filter:grayscale(.85) brightness(.83) contrast(1.1)}
 .art-beastvale{background-image:url(skill-beastvale.webp)}
 .actor-art.cave-portrait{background-image:url(foe-cave-portraits.webp);background-size:200% 200%}

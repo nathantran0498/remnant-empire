@@ -71,7 +71,13 @@ test('the six new kits use their authored art and reproduce leap, slow, drain, b
   const a=spawn(type,level,0,0),kit=N.kit(a);
   spawned[type]={a,kit};participants.push(a);
   assert.equal(Art.identity(a).sheet,sheet);
-  assert.match(Art.html(a),/actor-portrait/);
+  const portrait=Art.html(a);
+  assert.match(portrait,/actor-portrait/);
+  if(sheet==='beastvale'){
+   assert.match(portrait,/data-actor-sheet="valeportraits"/);
+   const positions={mutantCrab:0,stormRaptor:50,greatScorpion:100};
+   assert.ok(portrait.includes(`background-position:${positions[type]}% 50%`));
+  }
   assert.equal(kit.length,4);
   for(const skill of kit){
    assert.equal(skill.art.atlas,'beastvale');

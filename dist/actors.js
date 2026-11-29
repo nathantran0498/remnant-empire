@@ -20,9 +20,8 @@ ATLAS.elise={width:140,height:512,cols:1,rows:1,rects:[[0,0,140,512,0,0,140,512]
 ATLAS.venom={"width":1536,"height":210,"cols":4,"rows":1,"rects":[[35,29,314,171,0,0,384,210],[413,84,326,116,384,0,384,210],[807,26,306,174,768,0,384,210],[1162,35,364,165,1152,0,384,210]]};
 ATLAS.arachnids={"width":1024,"height":512,"cols":4,"rows":2,"rects":[[22,53,211,198,0,0,256,256],[278,54,212,197,256,0,256,256],[538,51,203,200,512,0,256,256],[787,51,217,200,768,0,256,256],[21,277,214,230,0,256,256,256],[274,274,219,233,256,256,256,256],[531,273,217,234,512,256,256,256],[779,281,234,226,768,256,256,256]]};
 ATLAS.tomb={"width":1024,"height":512,"cols":4,"rows":2,"rects":[[42,28,171,222,0,0,256,256],[306,26,155,224,256,0,256,256],[563,26,153,224,512,0,256,256],[799,29,193,221,768,0,256,256],[27,262,202,244,0,256,256,256],[323,293,121,213,256,256,256,256],[578,270,124,236,512,256,256,256],[806,350,180,156,768,256,256,256]]};
-ATLAS.beastvale={width:960,height:640,cols:3,rows:2,rects:[
- [0,0,320,320,0,0,320,320],[320,0,320,320,320,0,320,320],[640,0,320,320,640,0,320,320],
- [4,386,312,224,0,320,320,320],[320,322,320,317,320,320,320,320],[648,322,311,305,640,320,320,320]
+ATLAS.beastvale={width:960,height:320,cols:3,rows:1,rects:[
+ [4,66,312,224,0,0,320,320],[320,2,320,317,320,0,320,320],[648,2,311,305,640,0,320,320]
 ]};
 const VALE_ART=['mutantCrab','stormRaptor','greatScorpion'];
 const TOMB_ACTORS=['tombDigger','tombMage','tombBrawler','tombThief','tattankhamun','tombMummy','isaac','tombChest'];
@@ -66,7 +65,7 @@ function identity(unit={}){if(unit.companionId==='anastasia'||unit.classId==='Cy
  if(unit.classId&&CLASS_ROWS.includes(unit.classId))return {sheet:unit.gender==='female'?(unit.fxRear?'femalerear':'female'):(unit.fxRear?'rear':'heroes'),index:CLASS_ROWS.indexOf(unit.classId)*4,frames:4};
  const id=unit.foeType||unit.species||unit.archetype||unit.id;
  const valeIndex=VALE_ART.indexOf(id);
- if(valeIndex>=0)return {sheet:'beastvale',index:valeIndex+3,frames:1};
+ if(valeIndex>=0)return {sheet:'beastvale',index:valeIndex,frames:1};
  const tombIndex=tombActorIndex(id);
  if(tombIndex>=0)return {sheet:'tomb',index:tombIndex,frames:1};
  if(unit.kind==='npc'||unit.npc===true){
@@ -171,7 +170,7 @@ function html(unit={},full=false){
   const portraitId=foeType||unit.id,tombIndex=tombActorIndex(portraitId);
   if(tombIndex>=0&&portraitId!=='tombChest')return `<span class="actor-art actor-portrait tomb-portrait" data-actor-sheet="tomb-portraits" data-actor-id="${portraitId}" aria-hidden="true" style="background-position:${tombIndex%4*100/3}% ${Math.floor(tombIndex/4)*100}%"></span>`;
   const valePortrait=VALE_ART.indexOf(portraitId);
-  if(valePortrait>=0)return `<span class="actor-art actor-portrait vale-portrait" data-actor-sheet="beastvale" data-actor-id="${portraitId}" aria-hidden="true" style="background-position:${valePortrait*50}% 0%"></span>`;
+  if(valePortrait>=0)return `<span class="actor-art actor-portrait vale-portrait" data-actor-sheet="valeportraits" data-actor-id="${portraitId}" aria-hidden="true" style="background-position:${valePortrait*50}% 50%"></span>`;
   const caveIndex=CAVE_PORTRAITS.indexOf(foeType==='littleScorpion'?'venomScorpion':foeType);
   if(caveIndex>=0)return `<span class="actor-art actor-portrait cave-portrait" data-actor-sheet="cave-portraits" data-actor-id="${foeType}" aria-hidden="true" style="background-position:${caveIndex%2*100}% ${Math.floor(caveIndex/2)*100}%"></span>`;
   const artId=REUSED_FOE_ART[foeType]||foeType,column=MAWLES_FOES.indexOf(artId);
