@@ -3,8 +3,10 @@ import assert from 'node:assert/strict';
 import {model,plain} from './model.mjs';
 import {setup,until} from './helpers.mjs';
 const points={irrowa:[53.4,29.8],taxorr:[58.9,5],bolspock:[57.1,13.4],frontier:[81,34.9]},start=1800000000000;
+const respawnPoints={...points,'beast-vale':[42,13.4]};
+const fallenMarker=(h,id)=>h.$(`[data-world-fallen-miniboss="${id}"]`);
 const save=h=>JSON.parse(h.window.localStorage.getItem('remnant-character-v4'));
-const fixture=(zoneId='irrowa')=>({version:10,inventoryVersion:1,name:'Astra',classId:'Wizard',level:30,ranks:{},opening:{completed:true,index:4},world:{zoneId,seeds:{irrowa:1,taxorr:1,bolspock:1,frontier:1}}});
+const fixture=(zoneId='irrowa')=>({version:10,inventoryVersion:1,name:'Astra',classId:'Wizard',level:35,ranks:{},opening:{completed:true,index:4},world:{zoneId,seeds:{irrowa:1,taxorr:1,bolspock:1,frontier:1}}});
 test('all maps always have exactly one fixed miniboss with two escorts and an unobstructed approach across generated visits',()=>{
  const {W}=model();for(const [id,point]of Object.entries(points))for(const seed of [0,1,2,3,17,73,100,1234,4294967295]){const z=W.generateZone(id,seed),bosses=z.encounters.filter(e=>e.miniboss);assert.equal(bosses.length,1,id+' '+seed);const b=bosses[0];assert.deepEqual([b.x,b.y],point);assert.equal(b.members.length,3);assert.ok(W.walkable(z,b));assert.ok(W.approach(z,z.spawn,b),id+' '+seed);assert.equal(z.encounters.length,W.ENCOUNTER_COUNTS[id]);for(const e of [...z.encounters.filter(e=>e!==b),...z.resources])assert.ok(Math.hypot(e.x-b.x,e.y-b.y)>2,id+' crowded spawn');}
 });
@@ -15,9 +17,65 @@ test('absolute ten-minute deadlines survive regeneration, normalization and elap
 });
 for(const standalone of [false,true]){
  test(`fixed crowns and saved cooldowns survive leaving/reloading every map; an open minimap refreshes at the exact respawn boundary (${standalone?'offline':'module'})`,()=>{
-  let now=start,progress;const h=setup({create:false,battle:false,standalone,saved:fixture()});try{h.window.Date.now=()=>now;h.$('#continue-character').click();const w=h.window.RemnantGame.exploration;for(const [id,point]of Object.entries(points)){w.enterZone(id);const boss=w.zone.encounters.find(e=>e.miniboss),normal=w.zone.encounters.find(e=>!e.miniboss);assert.deepEqual([boss.x,boss.y],point);assert.ok(h.$(`[data-world-entity="${boss.id}"] .miniboss-crown svg`));h.$('#world-mini-button').click();assert.equal(h.window.document.querySelectorAll('.mini-miniboss').length,1);assert.equal(w.complete(boss.id),true);assert.equal(w.complete(boss.id),false);w.step(0);assert.equal(h.$(`[data-world-entity="${boss.id}"]`),null);assert.equal(h.window.document.querySelectorAll('.mini-miniboss').length,0);assert.equal(save(h).world.minibossRespawnAt[id],start+600000);h.$('#close-minimap').click();assert.equal(w.complete(normal.id),true);assert.equal(w.complete(normal.id),false);w.enterZone('solgaard');w.enterZone(id);assert.equal(h.$(`[data-world-entity="${boss.id}"]`),null);assert.ok(h.$(`[data-world-entity="${normal.id}"]`));assert.equal(save(h).world.minibossRespawnAt[id],start+600000);}progress=save(h);
+  let now=start,progress;
+  const h=setup({create:false,battle:false,standalone,saved:fixture()});
+  try{
+   h.window.Date.now=()=>now;
+   h.$('#continue-character').click();
+   const w=h.window.RemnantGame.exploration;
+   for(const [id,point] of Object.entries(respawnPoints)){
+    w.enterZone(id);
+    const boss=w.zone.encounters.find(e=>e.miniboss),normal=w.zone.encounters.find(e=>!e.miniboss);
+    assert.deepEqual([boss.x,boss.y],point);
+    assert.ok(h.$(`[data-world-entity="${boss.id}"] .miniboss-crown svg`));
+    h.$('#world-mini-button').click();
+    assert.equal(h.window.document.querySelectorAll('.mini-miniboss').length,1);
+    assert.equal(w.complete(boss.id),true);
+    assert.equal(w.complete(boss.id),false);
+    w.step(0);
+    assert.equal(h.$(`[data-world-entity="${boss.id}"]`),null);
+    const fallen=fallenMarker(h,boss.id);
+    assert.equal(fallen?.querySelector('time')?.textContent,'10:00');
+    assert.equal(fallen.tagName,'DIV');
+    assert.equal(h.window.document.querySelectorAll('.mini-miniboss').length,0);
+    assert.equal(save(h).world.minibossRespawnAt[id],start+600000);
+    h.$('#close-minimap').click();
+    w.interact(boss.id);
+    assert.equal(h.$('#world-modal').hidden,true);
+    assert.equal(w.complete(normal.id),true);
+    assert.equal(w.complete(normal.id),false);
+    w.enterZone('solgaard');
+    assert.equal(fallenMarker(h,boss.id),null);
+    w.enterZone(id);
+    assert.equal(h.$(`[data-world-entity="${boss.id}"]`),null);
+    assert.ok(h.$(`[data-world-entity="${normal.id}"]`));
+    assert.equal(save(h).world.minibossRespawnAt[id],start+600000);
+   }
+   progress=save(h);
   }finally{h.dom.window.close();}
-  now=start+599999;const next=setup({create:false,battle:false,standalone,saved:progress});try{next.window.Date.now=()=>now;next.$('#continue-character').click();const w=next.window.RemnantGame.exploration;for(const id of Object.keys(points)){w.enterZone(id);assert.equal(next.$(`[data-world-entity="${next.window.RemnantWorld.MINIBOSSES[id].id}"]`),null);}next.$('#world-mini-button').click();assert.equal(next.window.document.querySelectorAll('.mini-miniboss').length,0);now=start+600000;w.step(0);assert.equal(next.window.document.querySelectorAll('.mini-miniboss').length,1);assert.ok(next.$('[data-world-entity="great-bear-25"] .miniboss-crown'));next.$('#close-minimap').click();assert.equal(w.complete('great-bear-25'),true);assert.equal(save(next).world.minibossRespawnAt.frontier,start+1200000);
+  now=start+599999;
+  const next=setup({create:false,battle:false,standalone,saved:progress});
+  try{
+   next.window.Date.now=()=>now;
+   next.$('#continue-character').click();
+   const w=next.window.RemnantGame.exploration;
+   for(const id of Object.keys(respawnPoints)){
+    w.enterZone(id);
+    const boss=next.window.RemnantWorld.MINIBOSSES[id];
+    assert.equal(next.$(`[data-world-entity="${boss.id}"]`),null);
+    assert.equal(fallenMarker(next,boss.id)?.querySelector('time')?.textContent,'00:01');
+   }
+   w.enterZone('frontier');
+   next.$('#world-mini-button').click();
+   assert.equal(next.window.document.querySelectorAll('.mini-miniboss').length,0);
+   now=start+600000;
+   w.step(0);
+   assert.equal(next.window.document.querySelectorAll('.mini-miniboss').length,1);
+   assert.ok(next.$('[data-world-entity="great-bear-25"] .miniboss-crown'));
+   assert.equal(fallenMarker(next,'great-bear-25'),null);
+   next.$('#close-minimap').click();
+   assert.equal(w.complete('great-bear-25'),true);
+   assert.equal(save(next).world.minibossRespawnAt.frontier,start+1200000);
   }finally{next.dom.window.close();}
  });
  test(`winning starts one deadline, replay cannot bypass it and a later respawn grants fresh rewards (${standalone?'offline':'module'})`,async()=>{
