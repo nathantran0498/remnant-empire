@@ -249,7 +249,10 @@ for(const art of NEW_GEAR_ART)ART_INDEX.set(art.key,art);
 [1,2,3,4].forEach((tier,index)=>{const key='consumable:knowledge-scroll-'+tier;ART_INDEX.set(key,{key,atlas:'10',index});});
 ART_INDEX.set('consumable:recall-stone',{key:'consumable:recall-stone',atlas:'11',index:0});
 ART_INDEX.set('consumable:companion-sigil',{key:'consumable:companion-sigil',kind:'companion-sigil',atlas:'companion-sigil'});
-[1,2,3,4,5].forEach((tier,index)=>{const key='material:industrial-copper-'+tier;ART_INDEX.set(key,{key,kind:'copper-ingot',tier,index,atlas:'copper-ingot'});});
+for(const [row,family] of ['copper','sandal'].entries())for(let tier=1;tier<=5;tier++){
+ const key='material:industrial-'+family+'-'+tier;
+ ART_INDEX.set(key,{key,atlas:'24',index:row*5+tier-1});
+}
 ART_INDEX.set('material:tomb-token',{key:'material:tomb-token',kind:'tomb-token',atlas:'tomb-token'});
 ART_INDEX.set('material:nightmoon-token',{key:'material:nightmoon-token',kind:'tomb-token',atlas:'tomb-token'});
 [
@@ -258,12 +261,8 @@ ART_INDEX.set('material:nightmoon-token',{key:'material:nightmoon-token',kind:'t
  ...[1,2,3,4,5].map(tier=>'industrial-water-spirit-'+tier)
 ].forEach((id,index)=>{const key='material:'+id;ART_INDEX.set(key,{key,atlas:'23',index});});
 ART_INDEX.set('material:sandal',{key:'material:sandal',kind:'raw-sandal',atlas:'sandal'});
-for(let tier=1;tier<=5;tier++){
- const key='material:industrial-sandal-'+tier;
- ART_INDEX.set(key,{...ART_INDEX.get('material:industrial-wood-'+tier),key});
-}
 function artFor(key){return ART_INDEX.get(ART_ALIASES[key]||key)||null;}
-function itemArtHTML(key){const found=artFor(key);if(found?.kind==='companion-sigil')return `<span class="item-art item-companion-sigil" data-item-art="${found.key}" aria-hidden="true"></span>`;if(found?.kind==='tomb-token')return `<span class="item-art item-tomb-token" data-item-art="${found.key}" aria-hidden="true"></span>`;if(found?.kind==='raw-sandal')return `<span class="item-art item-sandal" data-item-art="${found.key}" aria-hidden="true"></span>`;if(found?.kind==='copper-ingot'){const backgrounds=['#334655','#264a36','#253e62','#463255','#67462e'];return `<span class="item-art item-copper-ingot" data-item-art="${found.key}" aria-hidden="true" style="--ingot-bg:${backgrounds[found.tier-1]}"><svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="34" cy="49" rx="25" ry="8" fill="#070b12" opacity=".35"/><path d="m15 24 28-9 13 11-29 12Z" fill="#e5a17a"/><path d="m27 38 29-12-3 17-27 11Z" fill="#a65336"/><path d="m15 24 12 14-1 16-14-15Z" fill="#c2734f"/><path d="m16 24 27-8 11 10-27 10Z" fill="#f2bc91" opacity=".6"/><path d="m15 24 12 14 29-12M27 38l-1 16" fill="none" stroke="#ffcca3" stroke-width="1.3"/><path d="m22 25 20-6m-11 26 17-7" stroke="#ffe0bb" opacity=".5" stroke-linecap="round"/><path d="m13 39 13 15 27-11" fill="none" stroke="#6c3224" stroke-width="1.2"/></svg></span>`;}const art=found||artFor('ui:bag');return `<span class="item-art item-atlas-${art.atlas}" data-item-art="${art.key}"${found?'':' data-item-art-fallback'} aria-hidden="true" style="--item-x:${art.index%4*100/3}%;--item-y:${Math.floor(art.index/4)*100/3}%"></span>`;}
+function itemArtHTML(key){const found=artFor(key);if(found?.kind==='companion-sigil')return `<span class="item-art item-companion-sigil" data-item-art="${found.key}" aria-hidden="true"></span>`;if(found?.kind==='tomb-token')return `<span class="item-art item-tomb-token" data-item-art="${found.key}" aria-hidden="true"></span>`;if(found?.kind==='raw-sandal')return `<span class="item-art item-sandal" data-item-art="${found.key}" aria-hidden="true"></span>`;const art=found||artFor('ui:bag');return `<span class="item-art item-atlas-${art.atlas}" data-item-art="${art.key}"${found?'':' data-item-art-fallback'} aria-hidden="true" style="--item-x:${art.index%4*100/3}%;--item-y:${Math.floor(art.index/4)*100/3}%"></span>`;}
 root.RemnantItemArt={keys:Object.freeze(ART_KEYS),aliases:Object.freeze(ART_ALIASES),get:artFor,html:itemArtHTML,gear:item=>itemArtHTML('gear:'+(item.artTemplateId||item.templateId||item.id)),material:id=>itemArtHTML('material:'+id),consumable:id=>itemArtHTML('consumable:'+id),quest:id=>itemArtHTML('quest:'+id),reward:type=>itemArtHTML('reward:'+type)};
 root.RemnantGear={TEMPLATES,TOMB_SET_TEMPLATES};
 })(globalThis);

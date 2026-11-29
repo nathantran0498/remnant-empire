@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.73.1**
+Game RPG chiến thuật theo lượt · **v0.73.2**
 
 ## Vào game
 
