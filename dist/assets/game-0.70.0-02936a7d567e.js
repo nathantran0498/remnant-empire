@@ -1355,6 +1355,7 @@ Object.assign(ART_GROUPS,{frontierThief:['frontier',0],frontierInfantry:['fronti
 Object.assign(ART_GROUPS,{flowerchomper:['mawles',1],silverlion:['mawles',2],monkey:['mawles',3]});
 Object.assign(ART_GROUPS,{venomCobra:['cave',0],caveApe:['cave',1],caveBear:['cave',2]});
 Object.assign(ART_GROUPS,{venomSpider:['deepcave',0],venomScorpion:['deepcave',1]});
+['shadowLeopard','blackWolf','mutantCrab','stormRaptor','greatScorpion','littleScorpion'].forEach((kind,row)=>{ART_GROUPS[kind]=['beastvale',row];});
 const TOMB_KINDS=['tombDigger','tombMage','tombBrawler','tombThief','tattankhamun','tombMummy'];
 TOMB_KINDS.forEach((kind,row)=>{ART_GROUPS[kind]=['tomb',row];});
 const ART_SHEETS={"beasts": {"rows": 4, "width": 1261, "height": 1247, "aspect": 1.0112269446672013}, "raiders": {"rows": 4, "width": 1448, "height": 1086, "aspect": 1.3333333333333333}, "cursed": {"rows": 3, "width": 1448, "height": 1086, "aspect": 1.0}, "lords": {"rows": 3, "width": 1448, "height": 1086, "aspect": 1.0}};
@@ -1362,6 +1363,7 @@ ART_SHEETS.frontier={rows:6,width:1142,height:1377,aspect:1142*6/(1377*4)};
 ART_SHEETS.mawles={rows:4,width:1024,height:1024,aspect:1};
 ART_SHEETS.cave={rows:3,width:1024,height:768,aspect:1};
 ART_SHEETS.deepcave={rows:2,width:768,height:384,aspect:1};
+ART_SHEETS.beastvale={rows:6,width:768,height:1152,aspect:1};
 ART_SHEETS.tomb={rows:6,width:768,height:1152,aspect:1};
 function kindFor(actor){return actor.rank==='miniboss'?(actor.archetype||'alpha'):actor.species==='wolf'?'wolf':actor.archetype||actor.id;}
 function kit(actor){
@@ -1375,10 +1377,36 @@ function buildKit(actor){
  const buff=(id,name,icon,e)=>({id:`npc-${kind}-${id}`,name,icon,activation:'active',kind:'self',type:'bonus',range:0,cost:2,cd:3,buffs:[e]});
  const basic={id:'attack',name:kind==='wolf'||kind==='alpha'?'Cắn xé':'Đánh thường',icon:actor.icon||'⚔',activation:'active',type:'action',cost:0,cd:0,kind:'enemy',range:actor.range||1.5,damageType:type,[type]:{min:{[attr]:.85*scale},max:{[attr]:1.05*scale}}};
  const withFist=(skill,portion=.23)=>({...skill,physical:{min:{innerPower:portion*scale},max:{innerPower:(portion+.07)*scale}}});
+ const shield=(id,name,flat,ratio,cost,cd)=>({id:`npc-${kind}-${id}`,name,icon:'◇',activation:'active',kind:'self',type:'bonus',range:0,cost,cd,
+  shieldFlat:flat,shieldHealth:ratio,shieldTurns:2});
+ if(kind==='shadowLeopard')return [{...basic,name:'Vệt Trảo Huyền'},
+  {...hit('pounce','Vồ Qua Mành Lá','♞',3.8,5,4,4,9,{type:'slow',turns:1,chance:35,power:.22},1.06),teleportToTarget:true,leap:true},
+  hit('rootclaw','Trảo Vướng Rễ','✦',1.5,4,3,3,8,{type:'slow',turns:2,chance:60,power:.32},1),
+  {...buff('brush','Lẩn Dưới Tán Rậm','◇',{type:'evasionBuff',name:'Lẩn Dưới Tán Rậm',turns:2,amount:9}),cost:3,cd:4}];
+ if(kind==='blackWolf')return [{...basic,name:'Nanh Đen'},
+  {...hit('drain','Ngoạm Đoạt Máu','♞',1.5,4,3,4,9,null,1.04),drain:.3},
+  hit('bleed','Liệt Nanh Xé Mạch','✦',1.5,4,4,3,7,{type:'bleed',turns:2,chance:60},.98),
+  {...buff('howl','Tru Bóng Đêm','☽',{type:'preyStrike',name:'Tru Bóng Đêm',turns:2,power:.18}),cost:3,cd:4}];
+ if(kind==='mutantCrab')return [{...basic,name:'Kìm Linh Triều'},
+  hit('break','Cặp Kìm Nứt Mạch','◆',1.5,4,3,3,8,{type:'resistBreak',turns:2,chance:55,power:.18},1.02),
+  shield('shell','Mai Ngọc Che Thân',36,.085,4,4),
+  hit('repel','Húc Kìm Dập Sóng','◈',1.5,4,4,4,8,{type:'knockback',turns:0,chance:60,distance:1.15},.98)];
+ if(kind==='stormRaptor')return [{...basic,name:'Vũ Điện Xạ'},
+  {...hit('rain','Vũ Lôi Trút Bầy','✦',4,5,4,4,8,{type:'electricShock',turns:1,chance:45,power:.25},.86),kind:'area',radius:1.65},
+  hit('bolt','Hắc Dực Dẫn Lôi','ϟ',4,4,3,5,9,{type:'electricShock',turns:1,chance:65,power:.25},1.02),
+  {...buff('gale','Giang Cánh Gọi Gió','◇',{type:'evasionBuff',name:'Giang Cánh Gọi Gió',turns:2,amount:8}),cost:3,cd:4}];
+ if(kind==='greatScorpion')return [{...basic,name:'Càng Đá Bổ'},
+  {...hit('sweep','Phiến Càng Rẽ Đất','◉',2.6,5,3,7,14,{type:'knockback',turns:0,chance:45,distance:.85},.93),kind:'area',shape:'cone',angle:85*Math.PI/180},
+  hit('repel','Tiêu Cọc Hất Văng','◆',1.5,4,3,9,15,{type:'knockback',turns:0,chance:70,distance:1.5},1.07),
+  shield('carapace','Mai Hổ Phách',72,.065,5,5)];
+ if(kind==='littleScorpion')return [{...basic,name:'Kẹp Hạt Non'},
+  hit('sting','Hạt Châm Lá Chết','◆',1.5,3,2,3,6,{type:'poison',turns:2,chance:35},.9),
+  hit('clamp','Kẹp Tắc Bước','✦',1.5,4,3,2,5,{type:'slow',turns:1,chance:40,power:.22},.88),
+  buff('ward','Mai Non Đón Đòn','◇',{type:'armorWard',name:'Mai Non Đón Đòn',turns:2,power:.13})];
  if(kind==='tombDigger')return [{...basic,name:'Vung Xẻng'},
   hit('shovel','Bổ Xẻng','⚒',1.5,3,2,3,6,{type:'offBalance',turns:1,chance:45,power:.2}),
   hit('ram','Quật Cán Xẻng','✦',1.5,4,3,2,5,{type:'knockback',turns:0,chance:50,distance:1}),
-  buff('brace','Trụ Chân','◇',{type:'armorWard',turns:2,power:.15})];
+  buff('brace','Trụ Chân','◇',{type:'armorWard',name:'Trụ Chân',turns:2,power:.15})];
  if(kind==='tombMage')return [{...basic,name:'Tia Cổ Tự'},
   hit('inscript','Ấn Cổ Văn','◈',4.5,3,2,3,6,{type:'resistBreak',turns:2,chance:45,power:.15}),
   {...hit('sand','Mưa Cát Cổ Mộ','✦',4,4,3,2,6,{type:'blind',turns:1,chance:35,power:.15},.9),kind:'area',radius:1.45},
@@ -1390,7 +1418,7 @@ function buildKit(actor){
  if(kind==='tombThief')return [{...basic,name:'Song Dao'},
   {...hit('ambush','Ẩn Bộ Đột Kích','◈',4,4,3,3,7,null,1.06),teleportToTarget:true},
   hit('cut','Lưỡi Dao Chớp','✦',1.5,3,2,3,5,{type:'bleed',turns:2,chance:40}),
-  buff('smoke','Lẩn Trong Bụi','◇',{type:'evasionBuff',turns:2,amount:9})];
+  buff('smoke','Lẩn Trong Bụi','◇',{type:'evasionBuff',name:'Lẩn Trong Bụi',turns:2,amount:9})];
  if(kind==='tattankhamun')return [withFist({...basic,name:'Trượng Vương Mộ',status:{type:'disease',turns:2,chance:35,requiresHit:true}},.25),
   withFist(hit('bind','Băng Vải Đoạt Hồn','◈',4.8,4,3,2,6,{type:'pull',turns:0,chance:35,fixedDistance:2},.83),.14),
   withFist({...hit('wrath','Chấn Mộ','◉',0,5,4,4,8,{type:'stun',turns:1,chance:40},.93),kind:'self',radius:2.2},.21),
@@ -1398,12 +1426,12 @@ function buildKit(actor){
    npcSummon:'tombMummy',description:'Triệu hồi một Xác Ướp Hộ Mộ yếu ở vị trí trống bên cạnh. Tối đa một tay sai còn sống.'}];
  if(kind==='tombMummy')return [{...basic,name:'Vuốt Vải Liệm'},
   hit('claw','Vuốt Mục Rữa','✦',1.5,3,2,1,3,{type:'disease',turns:1,chance:15},.85),
-  hit('shove','Xô Ngã','◈',1.5,4,3,1,3,null,.94),buff('wrap','Quấn Băng','◇',{type:'armorWard',turns:1,power:.1})];
+  hit('shove','Xô Ngã','◈',1.5,4,3,1,3,null,.94),buff('wrap','Quấn Băng','◇',{type:'armorWard',name:'Quấn Băng',turns:1,power:.1})];
  if(kind==='venomCobra')return [
   {...basic,name:'Độc Tiễn'},
   hit('fang','Nọc Xà Đâm Xuyên','◈',4.8,3,2,4,7,{type:'poison',turns:2,chance:40},1),
   {...hit('cloud','Độc Vụ Thủy Động','◉',4,5,4,3,6,{type:'resistBreak',turns:2,chance:30,power:.15},.87),kind:'area',radius:1.4},
-  {...buff('coil','Xà Hành','◎',{type:'evasionBuff',turns:2,amount:8}),cost:4,cd:4,npcDash:1.8}
+  {...buff('coil','Xà Hành','◎',{type:'evasionBuff',name:'Xà Hành',turns:2,amount:8}),cost:4,cd:4,npcDash:1.8}
  ];
  if(kind==='caveApe')return [
   {...basic,name:'Quyền Hầu'},
@@ -1415,7 +1443,7 @@ function buildKit(actor){
   {...basic,name:'Hùng Trảo'},
   hit('charge','Húc Vai Đá','✦',1.5,3,3,2,6,{type:'knockback',turns:0,chance:35,distance:1},.98),
   {...hit('roar','Hùng Hống','◉',1.5,4,4,1,4,{type:'weakness',turns:2,chance:40,power:.15},.8),kind:'area',radius:1.3},
-  {...buff('pelt','Da Gấu Dày','◇',{type:'armorWard',turns:2,power:.16}),cost:3,cd:4}
+  {...buff('pelt','Da Gấu Dày','◇',{type:'armorWard',name:'Da Gấu Dày',turns:2,power:.16}),cost:3,cd:4}
  ];
  if(kind==='venomSpider')return [
   {...basic,name:'Độc Châm'},
@@ -1475,7 +1503,7 @@ function reviseKit(actor,skills){
  if(k==='frontierInfantry'){range(0,.88,1.035);skills[1].name='Trảm Kích';range(2,.9,.925);support(3,'Giáp Thép',3,4,[{type:'npcStats',name:'Giáp Thép',turns:2,statPercent:{armor:.175,evasion:.175}}]);}
  if(k==='frontierThief'){range(0,.95,1.075);skills[0].pierceProc={chance:20,power:.12};skills[1].cost=3;skills[2].cost=4;skills[2].status.chance=35;support(3,'Nhịp Độ Chết Người',4,4,[{type:'precision',name:'Nhịp Độ Chết Người',turns:2,accuracy:0,critBonus:10,critDamage:15}]);}
  if(k==='leopard'){range(0,.9,1.05);support(3,'Bản Năng Săn Mồi',3,4,[{type:'npcPredator',turns:2,healthRatio:.06}]);}
- if(k==='bearCub')support(3,'Ngửi Mùi Máu',4,3,[{type:'npcFury',name:'Cường Lực',turns:2,power:.1,executePower:.2}]);
+ if(k==='bearCub')support(3,'Ngửi Mùi Máu',4,3,[{type:'npcFury',name:'Ngửi Mùi Máu',turns:2,power:.1,executePower:.2}]);
  if(k==='greatBear'){range(0,.93,1);skills[1].status.chance=30;range(2,.925,.925);support(3,'Bầy Gấu Hung Bạo',4,5,[{type:'npcStats',name:'Hung Bạo',turns:2,statPercent:{accuracy:.1},statFlat:{armorPenetration:12}}]);skills[3].npcAllies=true;skills[3].allySpecies=['greatBear','bearCub'];}
  return ['flowerchomper','silverlion','monkey'].includes(k)?mawlesKit(actor):skills;
 }
@@ -1544,7 +1572,7 @@ function attackPlan(unit,observers,ctx,{visible,landingNear}){
    if(max>=health)score+=chance*(min>=health?7:3);
    for(const effect of [skill.status,...(skill.statuses||[])]){
     if(!effect||victim.statuses[effect.type])continue;
-    const control=['stun','freeze','root','silence','slow','knockback'].includes(effect.type);
+    const control=['stun','freeze','root','silence','slow','knockback','electricShock'].includes(effect.type);
     const disabled=incapacitated(victim);
     const relevant=effect.type==='silence'?victim.mana>=reserve
       :effect.type==='root'||effect.type==='slow'?distance(unit,victim)>1.6
@@ -3019,13 +3047,14 @@ root.RemnantCaster={D,syncEnergy,twins,healed,fields,touch,blocksSight,sequenceC
 (function(root){
 'use strict';
 const WIDTH=72,HEIGHT=40,STEP=.5;
+const VALE_ID='beast-vale';
 const TOMB_ID='lake-tomb',TOMB_BOSS='tattankhamun',TOMB_TOKEN='tomb-token',TOMB_BASE_LEVEL=30;
 const ISAAC={id:'isaac',name:'Nhà khảo cổ Isaac',x:39.8,y:7.3,icon:'⌖',color:'#e0be84',quote:'Sau lớp đá dưới mặt hồ là một cổ mộ. Những người đi trước đã đánh thức thứ gì đó ở khoang cuối.'};
 // Keep the original seeded layout, then add groups without moving saved entities.
 const BASE_ENCOUNTER_COUNTS={irrowa:9,taxorr:9,bolspock:7,mawles:10};
 const ENCOUNTER_COUNTS={irrowa:15,taxorr:16,bolspock:14,frontier:17,mawles:17,'mawles-cave':9,'mawles-cave-depths':11};
-const ZONE_LEVELS={irrowa:[1,5],taxorr:[6,11],bolspock:[12,18],frontier:[19,25],mawles:[26,32],'mawles-cave':[31,34],'mawles-cave-depths':[33,38],[TOMB_ID]:[30,root.RemnantRules.MAX_LEVEL]};
-const REGIONS={solgaard:{id:'solgaard',name:'SOLGAARD',levelLabel:'Lv1–38',zones:['solgaard','irrowa','taxorr','bolspock','frontier','mawles','arragona']}};
+const ZONE_LEVELS={irrowa:[1,5],taxorr:[6,11],bolspock:[12,18],frontier:[19,25],mawles:[26,32],'mawles-cave':[31,34],'mawles-cave-depths':[33,38],[VALE_ID]:[35,40],[TOMB_ID]:[30,root.RemnantRules.MAX_LEVEL]};
+const REGIONS={solgaard:{id:'solgaard',name:'SOLGAARD',levelLabel:'Lv1–40',zones:['solgaard','irrowa','taxorr','bolspock','frontier','mawles','arragona',VALE_ID]}};
 // Portals are fixed world landmarks; reset visits only regenerates encounters/resources.
 const PORTALS={
  solgaard:[{id:'portal-solgaard-mawles',x:3.3,y:20.1,destination:'mawles',arrivalPortalId:'portal-mawles-solgaard',name:'Lối tới Thung lũng Mawles',color:'#c8e8a1'},{id:'portal-solgaard-taxorr',x:35.9,y:38.1,destination:'taxorr',arrivalPortalId:'portal-taxorr-solgaard',name:'Cổng tới Đầm lầy Taxorr',color:'#c2a4ee'},{id:'portal-solgaard-irrowa',x:69.2,y:19.6,destination:'irrowa',arrivalPortalId:'portal-irrowa-solgaard',name:'Cổng tới Rừng Irrawa',color:'#8ce5cf'}],
@@ -3035,7 +3064,9 @@ const PORTALS={
  mawles:[{id:'portal-mawles-solgaard',x:80,y:41,destination:'solgaard',arrivalPortalId:'portal-solgaard-mawles',name:'Cổng về Thành Solgaard',color:'#f0d49a'},
   {id:'portal-mawles-arragona',x:3.8,y:27.5,destination:'arragona',arrivalPortalId:'portal-arragona-mawles',name:'Lối tới Làng Arragona',color:'#f2d997'},
   {id:'portal-mawles-cave',x:43,y:6.1,destination:'mawles-cave',arrivalPortalId:'portal-cave-mawles',name:'Thủy Động Mawles tầng 1',color:'#90e6df'}],
- arragona:[{id:'portal-arragona-mawles',x:75.6,y:25.5,destination:'mawles',arrivalPortalId:'portal-mawles-arragona',name:'Lối về Thung lũng Mawles',color:'#c8e8a1'}],
+ arragona:[{id:'portal-arragona-mawles',x:75.6,y:25.5,destination:'mawles',arrivalPortalId:'portal-mawles-arragona',name:'Lối về Thung lũng Mawles',color:'#c8e8a1'},
+  {id:'portal-arragona-vale',x:3.3,y:33,destination:VALE_ID,arrivalPortalId:'portal-vale-arragona',name:'Lối tới Bách Thú Cốc',color:'#9de2a8'}],
+ [VALE_ID]:[{id:'portal-vale-arragona',x:77.5,y:38,destination:'arragona',arrivalPortalId:'portal-arragona-vale',name:'Lối về Làng Arragona',color:'#f2d997'}],
  'mawles-cave':[{id:'portal-cave-mawles',x:3.3,y:26,destination:'mawles',arrivalPortalId:'portal-mawles-cave',name:'Lối về Thung lũng Mawles',color:'#d8e2b4'},
   {id:'portal-cave-depths',x:44,y:27.3,destination:'mawles-cave-depths',arrivalPortalId:'portal-depths-cave',name:'Lối lên Thủy Động Mawles tầng 2',color:'#c3adf6'}],
  'mawles-cave-depths':[{id:'portal-depths-cave',x:4.3,y:27.7,destination:'mawles-cave',arrivalPortalId:'portal-cave-depths',name:'Lối về Thủy Động Mawles tầng 1',color:'#90e6df'}],
@@ -3088,6 +3119,22 @@ Object.assign(FOES,{
  caveBear:{name:'Hùng Quái',icon:'♟',role:'Cận chiến · Chống chịu',kind:'caveBear',species:'caveBear',anchorLevel:33,minLevel:33,maxLevel:34,health:440,growth:28,strength:76,powerGrowth:5,armor:69,armorGrowth:3.8,magicResist:47,resistGrowth:2.4,accuracy:44,evasion:18,energy:10,regen:3.8,agility:16,move:5.5,range:1.5,type:'physical',healthWeight:1.16,powerWeight:.9},
  venomSpider:{name:'Độc Tri Thù',icon:'✦',role:'Phép thuật · Tơ độc và áp sát',kind:'venomSpider',species:'venomSpider',anchorLevel:35,minLevel:35,maxLevel:37,health:308,growth:24,strength:107,powerGrowth:6,armor:45,armorGrowth:2.7,magicResist:59,resistGrowth:3.4,accuracy:50,evasion:28,energy:12,regen:4.7,agility:28,move:6.1,range:3.8,type:'magic',healthWeight:.94},
  venomScorpion:{name:'Độc Hạt Tử',icon:'◆',role:'Cận chiến · Phép thuật và Làm Chậm',kind:'venomScorpion',species:'venomScorpion',anchorLevel:37,minLevel:37,maxLevel:38,health:400,growth:30,strength:115,powerGrowth:6,armor:68,armorGrowth:3.6,magicResist:52,resistGrowth:2.8,accuracy:53,evasion:17,energy:11,regen:4.4,agility:20,move:5.8,range:1.5,type:'magic',healthWeight:1.08}
+});
+const valeFoe=stats=>({range:1.5,growth:27,powerGrowth:6,armorGrowth:3,resistGrowth:2.7,accuracyGrowth:1.1,evasionGrowth:.7,
+ energy:13,energyGrowth:.35,regen:4.7,regenGrowth:.16,...stats});
+Object.assign(FOES,{
+ shadowLeopard:valeFoe({name:'Huyền Báo',icon:'♞',role:'Cận chiến · Vồ và Làm Chậm',kind:'shadowLeopard',species:'shadowLeopard',
+  anchorLevel:35,minLevel:35,maxLevel:38,health:340,strength:105,armor:56,magicResist:48,accuracy:51,evasion:28,agility:33,move:7.5,critChance:11,critDamage:135,type:'physical',healthWeight:.91}),
+ blackWolf:valeFoe({name:'Hắc Lang',icon:'♞',role:'Cận chiến · Hồi Máu và Chảy Máu',kind:'blackWolf',species:'blackWolf',
+  anchorLevel:37,minLevel:37,maxLevel:40,health:400,strength:117,armor:58,magicResist:49,accuracy:54,evasion:23,agility:28,move:7,critChance:8,type:'physical'}),
+ mutantCrab:valeFoe({name:'Ma Giải',icon:'◆',role:'Phép cận chiến · Khiên Ảo',kind:'mutantCrab',species:'mutantCrab',
+  anchorLevel:36,minLevel:36,maxLevel:39,health:445,strength:103,armor:72,magicResist:62,accuracy:48,evasion:16,agility:18,move:5.2,type:'magic',healthWeight:1.10,powerWeight:.91}),
+ stormRaptor:valeFoe({name:'Cuồng Sát Điểu',icon:'✦',role:'Phép tầm xa · Sốc Điện',kind:'stormRaptor',species:'stormRaptor',
+  anchorLevel:39,minLevel:39,maxLevel:40,health:350,strength:124,armor:49,magicResist:68,accuracy:57,evasion:25,agility:28,move:6.3,range:4,energy:15,type:'magic',healthWeight:.92}),
+ littleScorpion:valeFoe({name:'Tiểu Hạt',icon:'◆',role:'Hộ vệ · Phép cận chiến',kind:'littleScorpion',species:'littleScorpion',
+  anchorLevel:35,minLevel:35,maxLevel:35,health:310,strength:83,armor:51,magicResist:44,accuracy:48,evasion:17,agility:19,move:5.4,energy:12,type:'magic',powerWeight:.9}),
+ greatScorpion:{name:'Đại Hạt Tinh',icon:'♛',role:'Miniboss · Càng quét và Khiên Ảo',kind:'greatScorpion',species:'greatScorpion',rank:'miniboss',
+  bossLevel:35,health:1570,strength:155,armor:85,magicResist:68,accuracy:56,evasion:20,agility:24,energy:15,regen:4.85,move:6,range:1.5,critChance:10,critDamage:135,type:'physical'}
 });
 const member=(type,level)=>({type,level});
 function encounter([id,name,x,y,members]){const first=members[0],foe=FOES[first.type],pack=['wolf','crocodile','bat','leopard'].includes(foe.species)&&foe.rank!=='miniboss';const roster=pack?Array.from({length:3},()=>({...first})):members;return {id,name,x,y,members:roster,icon:foe.icon,reward:roster.reduce((sum,m)=>sum+enemyXP(m),0)};}
@@ -3210,9 +3257,12 @@ const raculeMembers=[member('racule',15),{...member('bat',15),fullStrength:true}
 const BOLSPOCK_MINIBOSS={id:'racule-15',name:'Dơi Ác Thần Racule',x:57.1,y:13.4,members:raculeMembers,icon:'◭',miniboss:true,reward:raculeMembers.reduce((sum,m)=>sum+enemyXP(m),0)};
 const bearMembers=[member('greatBear',25),{...member('bearCub',25),fullStrength:true},{...member('bearCub',25),fullStrength:true}];
 const FRONTIER_MINIBOSS={id:'great-bear-25',name:'Đại Hùng Quái',x:81,y:34.9,members:bearMembers,icon:'♟',miniboss:true,reward:bearMembers.reduce((sum,m)=>sum+enemyXP(m),0)};
-const MINIBOSSES={irrowa:MINIBOSS,taxorr:TAXORR_MINIBOSS,bolspock:BOLSPOCK_MINIBOSS,frontier:FRONTIER_MINIBOSS};
+const valeBossMembers=[member('greatScorpion',35),member('littleScorpion',35),member('littleScorpion',35)];
+const VALE_MINIBOSS=encounter(['great-scorpion-35','Đại Hạt Tinh',42,13.4,valeBossMembers]);
+VALE_MINIBOSS.miniboss=true;
+const MINIBOSSES={[VALE_ID]:VALE_MINIBOSS,irrowa:MINIBOSS,taxorr:TAXORR_MINIBOSS,bolspock:BOLSPOCK_MINIBOSS,frontier:FRONTIER_MINIBOSS};
 const MINIBOSS_RESPAWN_MS=10*60*1000;
-const RESOURCE_COUNTS={irrowa:{wood:[16,22],stone:[5,9],copper:[2,4]},taxorr:{wood:[6,10],stone:[16,22],copper:[1,2],copperChance:.35},bolspock:{wood:[8,12],stone:[8,12],equal:true},frontier:{sandal:[9,11],stone:[1,2],copper:[1,2]},mawles:{sandal:[4,7],stone:[1,2],copper:[18,22],wood:[1,2]}};
+const RESOURCE_COUNTS={irrowa:{wood:[16,22],stone:[5,9],copper:[2,4]},taxorr:{wood:[6,10],stone:[16,22],copper:[1,2],copperChance:.35},bolspock:{wood:[8,12],stone:[8,12],equal:true},frontier:{sandal:[9,11],stone:[1,2],copper:[1,2]},mawles:{sandal:[4,7],stone:[1,2],copper:[18,22],wood:[1,2]},[VALE_ID]:{sandal:[19,24],copper:[3,5]}};
 const npcs=[{id:'cedric',name:'Tướng Quân Cedric',x:55.6,y:20.1,icon:'⚑',color:'#d2b76f'},{id:'anderson',name:'Anderson',x:6.1,y:16.8,icon:'⚔',color:'#8fa9b2'},{id:'harrington',name:'Thầy thuốc Harrington',x:27.6,y:26.3,icon:'✚',color:'#a6c5a1'},{id:'arch',name:'Thợ rèn Arch',x:45.2,y:28.2,icon:'⚒',color:'#c3a77f'},{id:'von',name:'Tu sĩ Von Schwarzer',x:26.1,y:14.6,icon:'✦',color:'#b9b1cb'},{id:'remy',name:'Đầu bếp Rémy',x:24.3,y:32.7,icon:'♨',color:'#e6d0a1'},{id:'mickey',name:'Mickey',x:12.3,y:33.6,icon:'♟',color:'#b5ad79'},{id:'ulricht',name:'Quân y Ulricht',x:10.2,y:34.5,icon:'✚',color:'#c3d7cc'}];
 npcs.push({...COACHES['coach-solgaard']});
 const groups=[['wolves-1','Dấu chân dưới tán cây',15,34,[member('wolf',1)]],['scouts-1','Toán cướp ven đường',28,31,[member('bandit',1),member('archer',1)]],['wolves-2','Bầy sói đói',20,23,[member('wolf',2),member('wolf',2)]],['ambush-2','Phục kích bên suối',39,32,[member('bandit',2),member('archer',2)]],['wolves-3','Tiếng tru trong sương',10,12,[member('wolf',3),member('wolf',3),member('wolf',3)]],['camp-3','Trại cướp bị bỏ quên',34,18,[member('bandit',3),member('shaman',3)]],['hunters-4','Những kẻ săn đêm',48,25,[member('bandit',4),member('archer',4),member('wolf',4)]],['ritual-4','Nghi lễ dưới tán rừng',47,10,[member('shaman',4),member('wolf',4)]],['chief-5','Thủ lĩnh Irrowa',62,9,[member('bandit',5),member('archer',5),member('shaman',5)]],['wolves-5','Bầy sói đầu đàn',61,32,[member('wolf',5),member('wolf',5),member('wolf',5)]]].map(encounter);
@@ -3371,7 +3421,6 @@ function encounterForLevel(zone,group,level){
 const MAWLES_BASE_OBSTACLES=ZONES.mawles.obstacles.map(o=>({...o}));
 const MAWLES_BASE_PROPS=ZONES.mawles.props.map(o=>({...o}));
 // Shared access thresholds and displayed monster bands. Encounter IDs remain stable for saves.
-for(const [id,[minLevel,maxLevel]]of Object.entries(ZONE_LEVELS))Object.assign(ZONES[id],{minLevel,maxLevel,levelLabel:`Quái Lv.${minLevel} – ${maxLevel}`});
 const arragonaNPCs=[
  {id:'yonnes',name:'Trưởng làng Yonnes',x:47.5,y:25.5,icon:'⌖',color:'#beaa77',quote:'Con đường theo bờ kênh dẫn ra ruộng. Cứ theo mùi khói bếp là tìm được đường về làng.'},
  COACHES['coach-arragona'],
@@ -3423,6 +3472,36 @@ ZONES.arragona={
  props:arragonaProps,canal:arragonaCanal,bridges:arragonaBridges,fields:arragonaFields,pens:arragonaPens,roads:arragonaRoads,commons:arragonaCenter,
  fires:[{...arragonaCenter,r:.47}]
 };
+const VALE_SITES=[
+ {type:'shadowLeopard',name:'Bãi săn Huyền Báo',sites:[[61,28],[64,36],[51,34],[72,27]]},
+ {type:'blackWolf',name:'Bầy Hắc Lang',sites:[[28,34],[21,26],[35,40],[42,30]]},
+ {type:'mutantCrab',name:'Bãi cạn Ma Giải',sites:[[9,25],[10,36],[19,39],[17,17]]},
+ {type:'stormRaptor',name:'Ổ Cuồng Sát Điểu',sites:[[59,15],[70,12],[73,19],[55,21]]}
+];
+const valeTrails=[
+ [[77.5,38],[70,37.5],[60,34],[52,29],[43,24],[37,25],[26,31],[15,33],[7,33]],
+ [[17,17],[15,22],[15,33],[21,41],[33,43],[46,40],[55,35]],
+ [[43,24],[42,16],[42,12],[48,12],[55,16],[64,16],[72,19],[73,29],[70,37.5]],
+ [[26,31],[25,23],[30,16],[36,14],[42,13.4]]
+];
+const valeRidge=[
+ {x:-1,y:0,w:13,h:6.4},{x:12,y:0,w:14,h:5.2},{x:26,y:0,w:13,h:7.15},
+ {x:39,y:0,w:13,h:6.6},{x:52,y:0,w:16,h:5.85},{x:68,y:0,w:15,h:7.35}
+].map(o=>({...o,type:'mountainWall'}));
+const valePools=[
+ {x:4.7,y:18,w:5.5,h:3.9,type:'valePool',ellipse:true},
+ {x:8,y:27.6,w:5.4,h:4.1,type:'valePool',ellipse:true},
+ {x:16.8,y:30.5,w:4.1,h:3.1,type:'valePool',ellipse:true}
+];
+const valeRuins=[
+ {x:39.0,y:10.4,w:2.6,h:.9,type:'ruin'},{x:43.5,y:10.4,w:2.4,h:.9,type:'ruin'},
+ {x:38.2,y:16.7,w:2.1,h:.65,type:'ruin'},{x:45,y:16.3,w:3.05,h:.86,type:'ruin'},
+ {x:28.3,y:21,w:2.4,h:.8,type:'ruin'},{x:32,y:19.5,w:1.8,h:.85,type:'ruin'},
+ {x:61,y:21.6,w:2.6,h:1.05,type:'ruin'},{x:61.7,y:24.7,w:2.1,h:.9,type:'ruin'}
+];
+ZONES[VALE_ID]={id:VALE_ID,name:'Bách Thú Cốc',subtitle:'Rừng xanh dưới chân vách núi',minLevel:35,levelLabel:'Lv35–40',width:82,height:46,
+ spawn:{x:76,y:38},npcs:[],encounters:[],resources:[],obstacles:[...valeRidge,...valePools,...valeRuins],ridge:valeRidge,pools:valePools,trails:valeTrails,color:'#537b50'};
+for(const [id,[minLevel,maxLevel]]of Object.entries(ZONE_LEVELS))Object.assign(ZONES[id],{minLevel,maxLevel,levelLabel:`Quái Lv.${minLevel} – ${maxLevel}`});
 for(const [id,portals]of Object.entries(PORTALS))ZONES[id].portals=portals;
 function zoneAccess(profile,id){const zone=ZONES[id];if(!zone)return {allowed:false,reason:'Địa điểm không tồn tại.'};const required=zone.minLevel||1,allowed=root.RemnantRules.clampLevel(profile?.level)>=required;return {allowed,reason:allowed?'':`Cần đạt cấp ${required}.`};}
 const dimensions=zone=>({width:zone.width||WIDTH,height:zone.height||HEIGHT});
@@ -3438,6 +3517,47 @@ function pathTo(zone,from,to){if(!walkable(zone,to))return null;if(lineClear(zon
 function approach(zone,from,target){if(Math.hypot(from.x-target.x,from.y-target.y)<=1.6)return [];const candidates=[];for(let i=0;i<16;i++){const a=i*Math.PI/8,p={x:target.x+Math.cos(a)*1.2,y:target.y+Math.sin(a)*1.2};if(walkable(zone,p))candidates.push(p);}candidates.sort((a,b)=>Math.hypot(a.x-from.x,a.y-from.y)-Math.hypot(b.x-from.x,b.y-from.y));for(const p of candidates){const path=pathTo(zone,from,p);if(path)return path;}return null;}
 function portalArrival(zone,id){const portal=zone.portals?.find(p=>p.id===id);if(!portal)return {...zone.spawn};const {width,height}=dimensions(zone),angle=Math.atan2(height/2-portal.y,width/2-portal.x);for(const radius of [1.4,1.8,2.2])for(let i=0;i<16;i++){const a=angle+(i%2?-1:1)*Math.ceil(i/2)*Math.PI/8,p={x:portal.x+Math.cos(a)*radius,y:portal.y+Math.sin(a)*radius};if(walkable(zone,p)&&lineClear(zone,portal,p))return p;}return walkable(zone,portal)?{x:portal.x,y:portal.y}:{...zone.spawn};}
 
+function generateBeastVale(seed){
+ const base=ZONES[VALE_ID],random=seeded(seed||507319),roll=(a,b)=>a+Math.floor(random()*(b-a+1));
+ const zone={...base,obstacles:[...valeRidge,...valePools,...valeRuins],props:[],encounters:[VALE_MINIBOSS],resources:[]};
+ const reserved=[zone.spawn,...zone.portals,VALE_MINIBOSS,...VALE_SITES.flatMap(herd=>herd.sites.map(([x,y])=>({x,y})))];
+ const segments=valeTrails.flatMap(trail=>trail.slice(1).map(([x,y],i)=>[{x:trail[i][0],y:trail[i][1]},{x,y}]));
+ const trailDistance=p=>Math.min(...segments.map(([a,b])=>segmentDistance(p,a,b)));
+ for(let i=0;i<295;i++){
+  const x=1+random()*80,y=7.5+random()*37;
+  const point={x,y},rock=i%8===0;
+  if(trailDistance(point)<2.2||reserved.some(o=>Math.hypot(x-o.x,y-o.y)<3.4)||zone.obstacles.some(o=>o.r?Math.hypot(x-o.x,y-o.y)<1.55:x>o.x-1&&x<o.x+o.w+1&&y>o.y-1&&y<o.y+o.h+1))continue;
+  zone.obstacles.push({x,y,r:rock?.48:.38+random()*.22,type:rock?'rock':'tree',variant:i%3,height:2.7+random()*1.7});
+ }
+ for(const {type,name,sites}of VALE_SITES){
+  const {minLevel,maxLevel}=FOES[type];
+  for(const [i,[x,y]]of sites.entries()){
+   const level=i===0?minLevel:i===sites.length-1?maxLevel:roll(minLevel,maxLevel);
+   const count=['shadowLeopard','blackWolf'].includes(type)?3:roll(2,3);
+   const p={x:x+(random()-.5)*1.35,y:y+(random()-.5)*1.35};
+   const at=walkable(zone,p)?p:{x,y};
+   zone.encounters.push(encounter([`vale-${type}-${i}`,name,at.x,at.y,Array.from({length:count},()=>member(type,level))]));
+  }
+ }
+ const occupied=[...reserved,...zone.encounters];
+ for(const [type,range] of Object.entries(RESOURCE_COUNTS[VALE_ID])){
+  const candidates=[],north=type==='copper';
+  for(let y=north?8:10;y<(north?19:45);y+=2)for(let x=3;x<79;x+=2.35){
+   const p={x:x+(random()-.5)*1.25,y:y+(random()-.5)*1.25};
+   if(walkable(zone,p)&&trailDistance(p)>1&&occupied.every(o=>Math.hypot(o.x-p.x,o.y-p.y)>1.5))candidates.push({p,order:random()});
+  }
+  candidates.sort((a,b)=>a.order-b.order);
+  for(const [i,{p}] of candidates.slice(0,roll(...range)).entries()){
+   const {name,icon}=RESOURCES[type];zone.resources.push({id:`vale-${type}-${i}`,type,name,icon,...p});occupied.push(p);
+  }
+ }
+ for(let i=0;i<150;i++){
+  const p={x:2+random()*78,y:7.5+random()*37};
+  if(trailDistance(p)<1.25||!walkable(zone,p)||occupied.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<1.05))continue;
+  zone.props.push({...p,type:i%3?'shrub':'flowerBush',variant:i%5,size:.39+random()*.41});
+ }
+ return installFixedMiniboss(zone);
+}
 function generateMawles(seed){
  const random=seeded(seed||266125),base=ZONES.mawles,n=(a,b)=>a+Math.floor(random()*(b-a+1)),zone={...base,npcs:base.npcs.map(p=>({...p})),spawn:{...base.spawn},encounters:[],resources:[],obstacles:MAWLES_BASE_OBSTACLES.map(p=>({...p})),props:MAWLES_BASE_PROPS.map(p=>({...p}))},d=dimensions(zone);
  const reserved=[zone.spawn,...zone.npcs,...zone.portals,...MAWLES_QUEST_POINTS],occupied=[...reserved],roadDistance=p=>Math.min(...zone.road.slice(1).map((b,i)=>segmentDistance(p,zone.road[i],b))),nearRoad=p=>roadDistance(p)<1.8;
@@ -3614,7 +3734,7 @@ function addRoamingEncounters(zone,seed){
 }
 
 const visits=new Map();
-const zoneGenerators={[TOMB_ID]:generateTomb,bolspock:generateBolspock,frontier:generateFrontier,mawles:generateMawles,
+const zoneGenerators={[VALE_ID]:generateBeastVale,[TOMB_ID]:generateTomb,bolspock:generateBolspock,frontier:generateFrontier,mawles:generateMawles,
  'mawles-cave':seed=>generateCave('mawles-cave',seed),'mawles-cave-depths':seed=>generateCave('mawles-cave-depths',seed)};
 function generateZone(id,seed){if(!seed||id==='arragona')return ZONES[id];const key=id+':'+seed;if(visits.has(key))return visits.get(key);if(zoneGenerators[id]){const zone=zoneGenerators[id](seed);addRoamingEncounters(zone,seed);visits.set(key,zone);if(visits.size>20)visits.delete(visits.keys().next().value);return zone;}const random=seeded(seed),base=ZONES[id],zone={...base,npcs:base.npcs.map(n=>({...n})),encounters:[],resources:[],obstacles:[]};const n=(min,max)=>min+Math.floor(random()*(max-min+1));
  if(id==='solgaard'){zone.obstacles=base.obstacles.map(o=>{if(o.type!=='ruin')return {...o};const moved={...o,x:o.x+(random()-.5)*1.4,y:o.y+(random()-.5)*1.4};return zone.npcs.some(p=>p.x>moved.x-.28&&p.x<moved.x+moved.w+.28&&p.y>moved.y-.28&&p.y<moved.y+moved.h+.28)?{...o}:moved;});zone.spawn=[{x:36,y:34},{x:36,y:6},{x:6,y:20},{x:66,y:20}][n(0,3)];}
@@ -3638,7 +3758,7 @@ for(const [id,generate] of Object.entries(zoneGenerators))Object.assign(ZONES[id
 for(const id of ['irrowa','taxorr'])installFixedMiniboss(ZONES[id]);
 const BASE_FOREST_ROSTERS=Object.fromEntries(['irrowa','taxorr'].map(id=>[id,ZONES[id].encounters.filter(e=>!e.miniboss)]));
 for(const id of Object.keys(ROAMING_TYPES))addRoamingEncounters(ZONES[id],0);
-root.RemnantWorld={TOMB_ID,TOMB_BOSS,TOMB_TOKEN,ISAAC,tombCrossSection,tombStage,encounterForLevel,visitZone,MINIBOSS_RESPAWN_MS,minibossRemaining,encounterAvailable,defeatMiniboss,WIDTH,HEIGHT,STEP,MAWLES_QUEST_POINTS,MAWLES_CAVE,ZONE_LEVELS,ENCOUNTER_COUNTS,RESOURCE_COUNTS,NPC_QUOTES,FRONTIER_NPCS,FRONTIER_QUEST_POINTS,FRONTIER_QUEST_BOSS_POINT,FRONTIER_GATE,frontierBoundary,REGIONS,COACHES,coachArrival,PORTALS,portalArrival,RESOURCES,MATERIALS,MATERIAL_FAMILIES,FOES,ZONES,MINIBOSS,TAXORR_MINIBOSS,MINIBOSSES,BOLSPOCK_MINIBOSS,FRONTIER_MINIBOSS,dimensions,zoneAccess,enemyStats,enemyXP,walkable,lineClear,pathTo,approach,normalize,collect,getZone,generateZone,regenerate};
+root.RemnantWorld={VALE_ID,VALE_MINIBOSS,TOMB_ID,TOMB_BOSS,TOMB_TOKEN,ISAAC,tombCrossSection,tombStage,encounterForLevel,visitZone,MINIBOSS_RESPAWN_MS,minibossRemaining,encounterAvailable,defeatMiniboss,WIDTH,HEIGHT,STEP,MAWLES_QUEST_POINTS,MAWLES_CAVE,ZONE_LEVELS,ENCOUNTER_COUNTS,RESOURCE_COUNTS,NPC_QUOTES,FRONTIER_NPCS,FRONTIER_QUEST_POINTS,FRONTIER_QUEST_BOSS_POINT,FRONTIER_GATE,frontierBoundary,REGIONS,COACHES,coachArrival,PORTALS,portalArrival,RESOURCES,MATERIALS,MATERIAL_FAMILIES,FOES,ZONES,MINIBOSS,TAXORR_MINIBOSS,MINIBOSSES,BOLSPOCK_MINIBOSS,FRONTIER_MINIBOSS,dimensions,zoneAccess,enemyStats,enemyXP,walkable,lineClear,pathTo,approach,normalize,collect,getZone,generateZone,regenerate};
 })(globalThis);
 
 ;
@@ -3665,11 +3785,18 @@ ATLAS.elise={width:140,height:512,cols:1,rows:1,rects:[[0,0,140,512,0,0,140,512]
 ATLAS.venom={"width":1536,"height":210,"cols":4,"rows":1,"rects":[[35,29,314,171,0,0,384,210],[413,84,326,116,384,0,384,210],[807,26,306,174,768,0,384,210],[1162,35,364,165,1152,0,384,210]]};
 ATLAS.arachnids={"width":1024,"height":512,"cols":4,"rows":2,"rects":[[22,53,211,198,0,0,256,256],[278,54,212,197,256,0,256,256],[538,51,203,200,512,0,256,256],[787,51,217,200,768,0,256,256],[21,277,214,230,0,256,256,256],[274,274,219,233,256,256,256,256],[531,273,217,234,512,256,256,256],[779,281,234,226,768,256,256,256]]};
 ATLAS.tomb={"width":1024,"height":512,"cols":4,"rows":2,"rects":[[42,28,171,222,0,0,256,256],[306,26,155,224,256,0,256,256],[563,26,153,224,512,0,256,256],[799,29,193,221,768,0,256,256],[27,262,202,244,0,256,256,256],[323,293,121,213,256,256,256,256],[578,270,124,236,512,256,256,256],[806,350,180,156,768,256,256,256]]};
+ATLAS.beastvale={width:960,height:640,cols:3,rows:2,rects:[
+ [0,0,320,320,0,0,320,320],[320,0,320,320,320,0,320,320],[640,0,320,320,640,0,320,320],
+ [4,386,312,224,0,320,320,320],[320,322,320,317,320,320,320,320],[648,322,311,305,640,320,320,320]
+]};
+const VALE_ART=['mutantCrab','stormRaptor','greatScorpion'];
 const TOMB_ACTORS=['tombDigger','tombMage','tombBrawler','tombThief','tattankhamun','tombMummy','isaac','tombChest'];
 const tombActorIndex=id=>TOMB_ACTORS.indexOf(id==='isaac-tomb'?'isaac':id);
 const MAWLES_FOES=['flowerchomper','silverlion','monkey'];
 const CAVE_PORTRAITS=['venomCobra','caveApe','venomSpider','venomScorpion'];
-const CAVE_ART_SOURCE={caveApe:'monkey',caveBear:'bearCub'};
+const REUSED_FOE_ART={caveApe:'monkey',caveBear:'bearCub',shadowLeopard:'leopard',blackWolf:'wolf',littleScorpion:'venomScorpion'};
+const VALE_TINTS={shadowLeopard:'grayscale(.92) brightness(.72) contrast(1.12)',blackWolf:'grayscale(.9) brightness(.7) contrast(1.08)'};
+const FLYING_FOES=['bat','racule','stormRaptor'];
 const CAVE_APE_FILTER='grayscale(1) brightness(.76) contrast(1.14)';
 // Portrait cells run left to right, with four portraits per row.
 const FOE_PORTRAITS=[
@@ -3703,6 +3830,8 @@ function identity(unit={}){if(unit.companionId==='anastasia'||unit.classId==='Cy
  if(unit.companionId==='samaira'||unit.classId==='Samaira')return {sheet:'samaira',index:unit.fxRear?4:0,frames:4};if(unit.species==='soulHound')return {sheet:'samaira',index:unit.fxRear?12:8,frames:4};
  if(unit.classId&&CLASS_ROWS.includes(unit.classId))return {sheet:unit.gender==='female'?(unit.fxRear?'femalerear':'female'):(unit.fxRear?'rear':'heroes'),index:CLASS_ROWS.indexOf(unit.classId)*4,frames:4};
  const id=unit.foeType||unit.species||unit.archetype||unit.id;
+ const valeIndex=VALE_ART.indexOf(id);
+ if(valeIndex>=0)return {sheet:'beastvale',index:valeIndex+3,frames:1};
  const tombIndex=tombActorIndex(id);
  if(tombIndex>=0)return {sheet:'tomb',index:tombIndex,frames:1};
  if(unit.kind==='npc'||unit.npc===true){
@@ -3712,16 +3841,16 @@ function identity(unit={}){if(unit.companionId==='anastasia'||unit.classId==='Cy
   if(unit.actorClass&&CLASS_ROWS.includes(unit.actorClass))return {sheet:'heroes',index:CLASS_ROWS.indexOf(unit.actorClass)*4,frames:4};if(unit.id==='oren')return {sheet:'npcs',index:6,frames:1};if(unit.id==='coach-solgaard'||unit.id==='coach-frontier'||unit.id==='coach-arragona')return {sheet:'coach',index:unit.id==='coach-frontier'?1:0,frames:1};if(unit.id==='anderson')return {sheet:'foes',index:14,frames:1};if(unit.id==='ivan'&&!unit.wounded)return {sheet:'heroes',index:4,frames:4};const key=unit.id==='von'?'von-schwarzer':unit.id;return {sheet:'npcs',index:NPC_INDEX[key]??2,frames:1};
  }
  if(id==='venomCobra')return {sheet:'venom',index:0,frames:4};
- if(id==='venomSpider'||id==='venomScorpion')return {sheet:'arachnids',index:id==='venomSpider'?0:4,frames:4};
- const artId=CAVE_ART_SOURCE[id]||id,mawles=MAWLES_FOES.indexOf(artId);
+ if(id==='venomSpider'||id==='venomScorpion'||id==='littleScorpion')return {sheet:'arachnids',index:id==='venomSpider'?0:4,frames:4};
+ const artId=REUSED_FOE_ART[id]||id,mawles=MAWLES_FOES.indexOf(artId);
  if(mawles>=0)return {sheet:'mawles',index:mawles*4,frames:4,...(id==='caveApe'?{filter:CAVE_APE_FILTER}:{})};
- const frontier=['frontierThief','frontierInfantry','frontierArcher','leopard','greatBear','bearCub'].indexOf(artId);if(frontier>=0)return {sheet:'frontier',index:frontier*4,frames:4};
+ const frontier=['frontierThief','frontierInfantry','frontierArcher','leopard','greatBear','bearCub'].indexOf(artId);if(frontier>=0)return {sheet:'frontier',index:frontier*4,frames:4,...(VALE_TINTS[id]?{filter:VALE_TINTS[id]}:{})};
  const human={bandit:0,guard:0,archer:1,shaman:2,mage:2,lumberjack:3,poisonSoldier:4,infected:4,darkSorcerer:5}[id];if(human!==undefined)return {sheet:'hostiles',index:human*4,frames:4};
- const animal=['wolf','crocodile','bat','bird'].indexOf(id);
- if(animal>=0&&unit.rank!=='miniboss')return {sheet:'wildlife',index:animal*4,frames:4};
+ const animal=['wolf','crocodile','bat','bird'].indexOf(artId);
+ if(animal>=0&&unit.rank!=='miniboss')return {sheet:'wildlife',index:animal*4,frames:4,...(VALE_TINTS[id]?{filter:VALE_TINTS[id]}:{})};
  return {sheet:'foes',index:FOE_INDEX[id]??(unit.archetype==='mage'?10:unit.archetype==='archer'?9:8),frames:1};
 }
-function heightFor(unit={}){const id=unit.foeType||unit.species||unit.archetype;if(id==='soulHound')return 1.4;if(unit.classId||unit.kind==='npc')return unit.id==='ivan'&&unit.wounded?.68:({kit:.71,regan:.78,mustafa:1.11})[unit.id]||1;return ({tattankhamun:1.31,tombMummy:.85,tombBrawler:1.05,flowerchomper:1.03,silverlion:.85,monkey:.94,caveApe:.96,caveBear:.9,venomCobra:.92,venomSpider:.9,venomScorpion:1.09,leopard:.68,greatBear:1.55,bearCub:.6,wolf:.65,alpha:1.04,crocodile:.59,krokk:1.05,bat:.75,racule:1.18,bird:.67,darktree:1.22})[id]||1;}
+function heightFor(unit={}){const id=unit.foeType||unit.species||unit.archetype;if(id==='soulHound')return 1.4;if(unit.classId||unit.kind==='npc')return unit.id==='ivan'&&unit.wounded?.68:({kit:.71,regan:.78,mustafa:1.11})[unit.id]||1;return ({shadowLeopard:.7,blackWolf:.69,mutantCrab:.96,stormRaptor:1.14,greatScorpion:1.57,littleScorpion:.77,tattankhamun:1.31,tombMummy:.85,tombBrawler:1.05,flowerchomper:1.03,silverlion:.85,monkey:.94,caveApe:.96,caveBear:.9,venomCobra:.92,venomSpider:.9,venomScorpion:1.09,leopard:.68,greatBear:1.55,bearCub:.6,wolf:.65,alpha:1.04,crocodile:.59,krokk:1.05,bat:.75,racule:1.18,bird:.67,darktree:1.22})[id]||1;}
 // Pure presentation state: combat values and RNG are never changed by the renderer.
 function motion(unit={},now=0){
  const still=reduced(),cast=unit.fxCast,elapsed=cast?now-cast.start:-1,castActive=!!cast&&elapsed>=0&&elapsed<cast.duration,hit=Number.isFinite(unit.hit)?now-unit.hit:Infinity,dodge=Number.isFinite(unit.fxDodge)?now-unit.fxDodge:Infinity;
@@ -3738,7 +3867,7 @@ function motion(unit={},now=0){
 function texture(sheet){const im=root.document?.getElementById('actor-texture-'+sheet);return im?.complete&&im.naturalWidth>0?im:null;}
 function crop(def,frame=0){const sheet=ATLAS[def.sheet],index=def.index+(def.frames>1?Math.min(3,frame):0),r=sheet.rects[index];return {sheet,r,index};}
 function shadow(g,x,y,width,height,alpha=.55){g.save();g.globalAlpha*=alpha;g.fillStyle='#071211';g.beginPath();g.ellipse(x,y,width,height,0,0,TAU);g.fill();g.restore();}
-function groundMetrics(unit={},height=80){const id=unit.foeType||unit.species,wide=['wolf','alpha','crocodile','krokk','leopard','greatBear','bearCub','caveBear','venomCobra','venomSpider','venomScorpion','soulHound','silverlion'].includes(id),flying=['bat','racule'].includes(id);return {rx:height*(wide?.48:flying?.38:.27),ry:height*(wide?.17:.13),contact:height*(wide?.32:.16),opacity:flying?.18:unit.hp<=0?.18:.4,cast:height*(flying?.2:.42),flying};}
+function groundMetrics(unit={},height=80){const id=unit.foeType||unit.species,wide=['wolf','alpha','crocodile','krokk','leopard','greatBear','bearCub','caveBear','venomCobra','venomSpider','venomScorpion','soulHound','silverlion','mutantCrab','greatScorpion','littleScorpion','shadowLeopard','blackWolf'].includes(id),flying=FLYING_FOES.includes(id);return {rx:height*(wide?.48:flying?.38:.27),ry:height*(wide?.17:.13),contact:height*(wide?.32:.16),opacity:flying?.18:unit.hp<=0?.18:.4,cast:height*(flying?.2:.42),flying};}
 function softOval(g,x,y,rx,ry,alpha){g.save();g.translate(x,y);g.scale(1,ry/rx);const grad=g.createRadialGradient(0,0,0,0,0,rx);if(grad?.addColorStop){grad.addColorStop(0,`rgba(3,10,10,${alpha})`);grad.addColorStop(.5,`rgba(3,10,10,${alpha*.7})`);grad.addColorStop(1,'rgba(3,10,10,0)');g.fillStyle=grad;}else g.fillStyle='#07121144';g.beginPath();g.arc(0,0,rx,0,TAU);g.fill();g.restore();}
 function actorShadow(g,unit,x,y,height){const m=groundMetrics(unit,height);softOval(g,x+m.cast*.42,y+m.cast*.2,m.rx+m.cast*.25,m.ry+m.cast*.18,m.opacity*.58);softOval(g,x,y+height*.025,m.contact,m.contact*.35,m.opacity);}
 function indicator(g,unit,x,y,height,now=0,{selected=true,preview=false}={}){const m=groundMetrics(unit,height),rx=m.rx+height*.04,ry=m.ry+height*.025,color=preview?'#ffb382':'#f6d581',t=reduced()?0:now/2200;g.save();g.lineWidth=height*.022;g.strokeStyle=color;g.shadowColor=color;g.shadowBlur=height*.08;g.globalAlpha=.85;g.beginPath();g.ellipse(x,y+height*.035,rx,ry,0,0,TAU);g.stroke();g.shadowBlur=0;g.globalAlpha=.28;g.lineWidth=height*.045;g.beginPath();g.ellipse(x,y+height*.035,rx+height*.025,ry+height*.013,0,0,TAU);g.stroke();if(selected){g.globalAlpha=.92;g.lineWidth=height*.026;for(let i=0;i<4;i++){const a=i*TAU/4+t*.18;g.beginPath();g.ellipse(x,y+height*.035,rx+height*.055,ry+height*.035,0,a,a+.2);g.stroke();}}g.restore();}
@@ -3747,7 +3876,7 @@ function spriteLayout(unit,x,y,height,now=0){
  const def=identity(unit),im=texture(def.sheet);
  const m=motion(unit,now);if(['bat','racule'].includes(unit.foeType||unit.species)&&m.state==='idle'&&!m.still&&def.frames>1)m.frame=[0,1,0,2][Math.floor(now/135)%4];if(unit.companionId==='samaira'&&unit.fxRanged&&m.frame===3){def.index=4;}const {sheet,r}=crop(def,m.frame),[sx,sy,sw,sh,tx,ty,tw,th]=r;
  const base=sheet.rects.slice(def.index,def.index+def.frames),baseline=Math.max(...base.map(v=>v[1]-v[5]+v[3])),bodyHeight=Math.max(...base.map(v=>v[3])),scale=height/bodyHeight;
- const flying=['bat','racule'].includes(unit.foeType||unit.species),flap=flying&&!m.still&&!['down','frozen'].includes(m.state)?Math.sin(now/135):0;
+ const flying=FLYING_FOES.includes(unit.foeType||unit.species),flap=flying&&!m.still&&!['down','frozen'].includes(m.state)?Math.sin(now/135):0;
  return {def,im,m,sheet,r,scale,baseline,flap,flying,dx:(sx-tx-tw/2)*scale,dy:(sy-ty-baseline)*scale,dw:sw*scale,dh:sh*scale};
 }
 const alphaCache=new WeakMap();
@@ -3806,9 +3935,11 @@ function html(unit={},full=false){
   const foeType=unit.foeType||unit.species;
   const portraitId=foeType||unit.id,tombIndex=tombActorIndex(portraitId);
   if(tombIndex>=0&&portraitId!=='tombChest')return `<span class="actor-art actor-portrait tomb-portrait" data-actor-sheet="tomb-portraits" data-actor-id="${portraitId}" aria-hidden="true" style="background-position:${tombIndex%4*100/3}% ${Math.floor(tombIndex/4)*100}%"></span>`;
-  const caveIndex=CAVE_PORTRAITS.indexOf(foeType);
+  const valePortrait=VALE_ART.indexOf(portraitId);
+  if(valePortrait>=0)return `<span class="actor-art actor-portrait vale-portrait" data-actor-sheet="beastvale" data-actor-id="${portraitId}" aria-hidden="true" style="background-position:${valePortrait*50}% 0%"></span>`;
+  const caveIndex=CAVE_PORTRAITS.indexOf(foeType==='littleScorpion'?'venomScorpion':foeType);
   if(caveIndex>=0)return `<span class="actor-art actor-portrait cave-portrait" data-actor-sheet="cave-portraits" data-actor-id="${foeType}" aria-hidden="true" style="background-position:${caveIndex%2*100}% ${Math.floor(caveIndex/2)*100}%"></span>`;
-  const artId=CAVE_ART_SOURCE[foeType]||foeType,column=MAWLES_FOES.indexOf(artId);
+  const artId=REUSED_FOE_ART[foeType]||foeType,column=MAWLES_FOES.indexOf(artId);
   if(column>=0)return `<span class="actor-art actor-portrait art-mawles mawles-portrait" data-actor-sheet="mawles-portraits" data-actor-id="${foeType}" aria-hidden="true" style="background-position:${column*100/3}% 0%"></span>`;
   const index=FOE_PORTRAITS.indexOf(artId);
   if(index>=0)return `<span class="actor-art actor-portrait foe-portrait" data-actor-sheet="foe-portraits" data-actor-id="${foeType}" aria-hidden="true" style="background-position:${index%4*100/3}% ${Math.floor(index/4)*25}%"></span>`;
@@ -4040,7 +4171,7 @@ function obstacle(g,o,{S=1,zoneId='irrowa',viewer=null,landmarks=[]}={}){
  if(zoneId==='arragona'&&arragonaProp(g,o,S,viewer))return true;
  if(o.type==='caveWall')return caveWall(g,o,S);
  if(o.type==='caveSpire')return caveCrystal(g,o,S);
- if(o.type==='cavePool')return true; // Painted with the ground, below wall faces and actors.
+ if(o.type==='cavePool'||o.type==='valePool')return true; // Painted with the ground, below wall faces and actors.
  if(['lotusLake','cliff','cliffBank','mountainWall'].includes(o.type))return true;if(meadowProp(g,o,S))return true;
  if(Object.hasOwn(FRONTIER_PROPS,o.type))return frontierProp(g,o,S);if(!image('props'))return false;const type=o.type||'tree',x=o.x*S,y=o.y*S;let index=4,w,h,dx=x,dy=y;
  if(type==='wall')return wall(g,o,S);
@@ -4080,6 +4211,12 @@ function arena(g,layout,S=60){const {theme}=layout,w=20*S,h=12*S;if(theme==='tom
  const bounds={x:0,y:0,w,h};
  if(!caveReady()){caveGround(g,bounds,layout.cavePools||[],S,layout.deepCave);return false;}
  caveScenery(g,bounds,layout.cavePools||[],layout,S);return true;
+}if(theme==='beast-vale'){
+ const bounds={x:0,y:0,w,h};
+ if(!terrain(g,'mawles',bounds,S,.86))return false;
+ valeGround(g,{width:20,height:12,pools:[],ridge:[],trails:layout.trails},S,layout.seed);
+ for(let i=0;i<28;i++)meadowProp(g,{x:(i*7.31)%20,y:.76+(i*2.37)%10.5,type:i%4?'meadowGrass':'flowers',size:.6,variant:i%5},S);
+ return true;
 }if(layout.waterfallBackdrop&&!image('mawles'))return false;if(!terrain(g,theme,{x:0,y:0,w,h},S,.86))return false;const path=g.createLinearGradient(0,h,w,0);if(path?.addColorStop){path.addColorStop(0,theme==='frontier'?'#83735720':theme==='war'?'#7b695148':'#aca17c55');path.addColorStop(1,theme==='frontier'?'#83735720':theme==='swamp'?'#273c3222':'#8d805c40');g.strokeStyle=path;}else g.strokeStyle='#96815b44';g.lineWidth=(theme==='frontier'?1.2:1.65)*S;g.lineCap='round';g.beginPath();g.moveTo(0,h*.85);g.bezierCurveTo(w*.3,h*.75,w*.7,h*.55,w,h*.25);g.stroke();
  if(theme==='brook'){g.strokeStyle='#102d3088';g.lineWidth=1.5*S;g.beginPath();g.moveTo(.5*S,.8*S);g.bezierCurveTo(5.5*S,1.3*S,7.7*S,3.1*S,8.5*S,5.7*S);g.bezierCurveTo(9.3*S,8.3*S,12.5*S,9.8*S,20*S,11*S);g.stroke();g.strokeStyle='#74989888';g.lineWidth=1.05*S;g.stroke();g.strokeStyle='#d1e0d644';g.lineWidth=.018*S;for(let i=0;i<24;i++){g.beginPath();g.moveTo((1.3+i*.75)*S,(1.25+i*.4)*S);g.lineTo((1.6+i*.75)*S,(1.2+i*.4)*S);g.stroke();}}
  if(theme==='swamp'){const grade=g.createLinearGradient(0,h,w,0);if(grade?.addColorStop){grade.addColorStop(0,'#79995625');grade.addColorStop(1,'#0d303d50');g.fillStyle=grade;g.fillRect(0,0,w,h);}for(let i=0;i<16;i++){const x=(1+(i*7.31)%18)*S,y=(1+(i*3.77)%10)*S;g.fillStyle='#a279ba23';g.beginPath();g.ellipse(x,y,(.1+i%3*.07)*S,.08*S,i,0,TAU);g.fill();}}
@@ -4145,6 +4282,72 @@ function mawlesBackdrop(zone){
  return bitmap;
 }
 function isMawlesGroundCover(prop){return prop.type==='flowers'||prop.type==='meadowGrass';}
+
+function valeGround(g,{width,height,pools,ridge,trails},S,seed=61493){
+ g.save();g.scale(S,S);
+ const tide=g.createLinearGradient(0,0,width,height);
+ tide.addColorStop(0,'#284d3b6b');tide.addColorStop(.55,'#74974a32');tide.addColorStop(1,'#a9ac5359');
+ g.fillStyle=tide;g.fillRect(0,0,width,height);
+ const path=points=>{
+  g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));
+ };
+ const stroke=(points,w,color)=>{path(points);g.strokeStyle=color;g.lineWidth=w;g.stroke();};
+ g.lineJoin='round';g.lineCap='round';
+ for(const [w,color]of [[2.7,'#52734b8c'],[2.25,'#8b966044'],[1.75,'#bbad7790']]){
+  for(const trail of trails)stroke(trail,w,color);
+ }
+ const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ const oval=(x,y,rx,ry,color)=>{
+  g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,TAU);g.fill();
+ };
+ for(const trail of trails)for(let i=1;i<trail.length;i++){
+  const [ax,ay]=trail[i-1],[bx,by]=trail[i],len=Math.hypot(bx-ax,by-ay),dx=(bx-ax)/len,dy=(by-ay)/len;
+  for(let t=.1;t<len;t+=.24){
+   const offset=(random()-.5)*2,x=ax+t*dx-offset*dy,y=ay+t*dy+offset*dx;
+   oval(x,y,.026+random()*.13,.023+random()*.053,random()<.55?'#504d345a':'#dcd18a66');
+  }
+ }
+ for(const {x,y,w,h}of pools){
+  const cx=x+w/2,cy=y+h/2;
+  oval(cx,cy,w/2+.35,h/2+.24,'#a2ad75');
+  const water=g.createLinearGradient(x,y,x+w,y+h);
+  water.addColorStop(0,'#47867c');water.addColorStop(.64,'#255f60');water.addColorStop(1,'#163c48');
+  oval(cx,cy,w/2,h/2,water);
+  for(let i=0;i<26;i++){
+   const a=random()*TAU,r=Math.sqrt(random())*.9,px=cx+w/2*Math.cos(a)*r,py=cy+h/2*Math.sin(a)*r;
+   if(i%6===0){oval(px,py,.21,.12,'#6f9b62');oval(px+.04,py-.03,.047,.05,'#dbd3a3');}
+   else stroke([[px-.13,py],[px+.01,py-.025],[px+.16,py]],.028,'#c4ebc077');
+  }
+ }
+ if(ridge.length){
+  const edge=ridge.flatMap(({x,w,h})=>[[x,h-.48],[x+w*.35,h-.1],[x+w*.68,h+.15],[x+w,h-.35]]);
+  path([[-1,-1],[width+1,-1],...[...edge].reverse()]);g.closePath();g.fillStyle='#465950';g.fill();
+  stroke(edge,1.4,'#344d388c');stroke(edge,.24,'#b4b39a91');
+  g.save();path([[-1,-1],[width+1,-1],...[...edge].reverse()]);g.closePath();g.clip();
+  for(const [i,{x,w,h}]of ridge.entries())bitmap('ridge',i%3,g,x-.36,h-9,w+.8,9.3,.93);
+  g.restore();
+  for(const [x,y]of edge){
+   meadowProp(g,{x,y:y+.34,type:'shrub',size:.75,variant:1});
+   if(random()<.5)meadowProp(g,{x:x+.8,y:y+.43,type:'flowerBush',size:.37,variant:3});
+  }
+ }
+ const vignette=g.createRadialGradient(width*.55,height*.6,Math.min(width,height)*.26,width*.55,height*.6,width*.73);
+ vignette.addColorStop(0,'#25412a00');vignette.addColorStop(1,'#172d2868');g.fillStyle=vignette;g.fillRect(0,0,width,height);
+ g.restore();
+}
+const valeBackgrounds=new WeakMap();
+function valeBackdrop(zone){
+ if(!image('ground')||!image('ridge')||!image('mawles'))return null;
+ if(valeBackgrounds.has(zone.obstacles))return valeBackgrounds.get(zone.obstacles);
+ const S=26,c=root.document.createElement('canvas');c.width=zone.width*S;c.height=zone.height*S;
+ const g=c.getContext('2d',{alpha:false});if(!g)return null;
+ g.fillStyle='#53774b';g.fillRect(0,0,c.width,c.height);
+ terrain(g,'mawles',{x:0,y:0,w:c.width,h:c.height},S,.83);
+ valeGround(g,zone,S);
+ for(const prop of zone.props)meadowProp(g,prop,S);
+ valeBackgrounds.set(zone.obstacles,c);
+ return c;
+}
 
 // Arragona is static. Share its baked terrain across revisits and minimap renders.
 const arragonaGroundCache=new WeakMap();
@@ -4362,8 +4565,8 @@ function mawlesArenaGround(g,layout,S=60){g.save();g.scale(S,S);
  const b=layout.waterfallBackdrop;if(b)bitmap('mawles',0,g,b.x,b.y,b.w,b.h);g.restore();}
 function arenaMotion(g,layout,now=0,S=60){const b=layout.waterfallBackdrop;if(!b)return;const scale=b.w/36;g.save();g.translate((b.x-2*scale)*S,(b.y+.6*scale)*S);mawlesMotion(g,{id:'mawles'},now,scale*S);g.restore();}
 const mapPreviews=new WeakMap();
-function minimap(zone){if(!ready()||zone.id==='frontier'&&!image('frontier')||zone.id==='mawles'&&(!image('mawles')||!image('ridge')))return null;if(mapPreviews.has(zone))return mapPreviews.get(zone);const d=root.RemnantWorld.dimensions(zone),S=12,c=root.document.createElement('canvas');c.width=Math.round(d.width*S);c.height=Math.round(d.height*S);const g=c.getContext('2d');g.fillStyle='#293d32';g.fillRect(0,0,c.width,c.height);const bounds={x:0,y:0,w:c.width,h:c.height};if(zone.tomb){const background=tombBackdrop(zone);if(!background)return null;g.drawImage(background,0,0,c.width,c.height);}else if(zone.id==='arragona'){const background=arragonaBackdrop(zone);if(!background||!image('arragona'))return null;g.drawImage(background,0,0,c.width,c.height);const depth=o=>o.y+(o.h||0);for(const o of [...zone.obstacles,...zone.props].sort((a,b)=>depth(a)-depth(b)))obstacle(g,o,{S,zoneId:zone.id});}else if(zone.cave){if(!caveReady())return null;caveScenery(g,bounds,zone.obstacles.filter(o=>o.type==='cavePool'),zone,S);}else{if(!terrain(g,zone.id,bounds,S))return null;frontierGround(g,zone,S);for(const p of zone.props||[])frontierProp(g,p,S);for(const o of [...zone.obstacles].sort((a,b)=>a.y+(a.h||0)-b.y-(b.h||0)))obstacle(g,o,{S,zoneId:zone.id});}const url=c.toDataURL('image/png');mapPreviews.set(zone,url);return url;}
-root.RemnantWorldArt={arragonaBackdrop,arragonaProp,tombGround,tombBackdrop,caveGround,caveBackdrop,caveReady,mawlesBackdrop,isMawlesGroundCover,arenaMotion,mawlesArenaGround,MAWLES_FLOW_MS,meadowProp,mawlesGround,mawlesMotion,ATLAS,GROUND,RESOURCE,image,ready,minimap,bitmap,terrain,frontierGround,frontierProp,frontierObstacleOpacity,FRONTIER_PROPS,obstacle,resource,arena,fire,atmosphere};
+function minimap(zone){if(!ready()||zone.id==='frontier'&&!image('frontier')||zone.id==='mawles'&&(!image('mawles')||!image('ridge')))return null;if(mapPreviews.has(zone))return mapPreviews.get(zone);const d=root.RemnantWorld.dimensions(zone),S=12,c=root.document.createElement('canvas');c.width=Math.round(d.width*S);c.height=Math.round(d.height*S);const g=c.getContext('2d');g.fillStyle='#293d32';g.fillRect(0,0,c.width,c.height);const bounds={x:0,y:0,w:c.width,h:c.height};if(zone.tomb){const background=tombBackdrop(zone);if(!background)return null;g.drawImage(background,0,0,c.width,c.height);}else if(zone.id==='arragona'||zone.id==='beast-vale'){const village=zone.id==='arragona',background=village?arragonaBackdrop(zone):valeBackdrop(zone);if(!background||village&&!image('arragona'))return null;g.drawImage(background,0,0,c.width,c.height);const depth=o=>o.y+(o.h||0);for(const o of [...zone.obstacles,...(village?zone.props:[])].sort((a,b)=>depth(a)-depth(b)))obstacle(g,o,{S,zoneId:zone.id});}else if(zone.cave){if(!caveReady())return null;caveScenery(g,bounds,zone.obstacles.filter(o=>o.type==='cavePool'),zone,S);}else{if(!terrain(g,zone.id,bounds,S))return null;frontierGround(g,zone,S);for(const p of zone.props||[])frontierProp(g,p,S);for(const o of [...zone.obstacles].sort((a,b)=>a.y+(a.h||0)-b.y-(b.h||0)))obstacle(g,o,{S,zoneId:zone.id});}const url=c.toDataURL('image/png');mapPreviews.set(zone,url);return url;}
+root.RemnantWorldArt={valeBackdrop,arragonaBackdrop,arragonaProp,tombGround,tombBackdrop,caveGround,caveBackdrop,caveReady,mawlesBackdrop,isMawlesGroundCover,arenaMotion,mawlesArenaGround,MAWLES_FLOW_MS,meadowProp,mawlesGround,mawlesMotion,ATLAS,GROUND,RESOURCE,image,ready,minimap,bitmap,terrain,frontierGround,frontierProp,frontierObstacleOpacity,FRONTIER_PROPS,obstacle,resource,arena,fire,atmosphere};
 })(globalThis);
 
 ;
@@ -4471,15 +4674,26 @@ LAYOUTS[TOMB_SANCTUM]={id:TOMB_SANCTUM,name:'Điện Tattankhamun',theme:'tomb',
  obstacles:[{type:'pillar',x:4.3,y:2.4,r:.56},{type:'pillar',x:8.2,y:2.3,r:.56},
   {type:'pillar',x:16.8,y:2.4,r:.56},{type:'pillar',x:16.7,y:9.8,r:.56},
   {type:'wall',x:11.7,y:10,w:2.8,h:.55}]};
+LAYOUTS['vale-fern-court']={
+ id:'vale-fern-court',name:'Sân Dương Xỉ',theme:'beast-vale',seed:53071,
+ trails:[[[0,8],[6,6],[11,5.8],[15,5.9],[20,4.9]],[[5.7,12],[8,9.2],[11,5.8],[14,0]]],
+ obstacles:[{x:7.6,y:3,r:.65,type:'tree'},{x:11.2,y:9.4,r:.62,type:'rock'},{x:17.3,y:2.3,r:.64,type:'tree'},{x:4.7,y:10.45,r:.44,type:'rock'}]
+};
+LAYOUTS['vale-stone-pen']={
+ id:'vale-stone-pen',name:'Khoảnh Đá Canh Thú',theme:'beast-vale',seed:54843,
+ trails:[[[0,6],[4,6.4],[9.8,6.9],[14.2,6.1],[20,7.35]],[[6.4,1],[7,5.8],[9.8,6.9],[12.1,11.9]]],
+ obstacles:[{x:8,y:2.6,w:3,h:.7,type:'ruin'},{x:8.9,y:9.1,w:2.15,h:.65,type:'ruin'},{x:14,y:2.6,r:.56,type:'rock'},{x:16.7,y:10.1,r:.63,type:'tree'}]
+};
+const VALE_IDS=['vale-fern-court','vale-stone-pen'];
 const FRONTIER_IDS=Object.keys(LAYOUTS).filter(id=>LAYOUTS[id].theme==='frontier');
-const FOREST_IDS=Object.keys(LAYOUTS).filter(id=>!['swamp','war','frontier','mawles','cave','tomb'].includes(LAYOUTS[id].theme)),SWAMP_IDS=Object.keys(LAYOUTS).filter(id=>LAYOUTS[id].theme==='swamp'),WAR_IDS=Object.keys(LAYOUTS).filter(id=>LAYOUTS[id].theme==='war');
+const FOREST_IDS=Object.keys(LAYOUTS).filter(id=>!['swamp','war','frontier','mawles','cave','tomb','beast-vale'].includes(LAYOUTS[id].theme)),SWAMP_IDS=Object.keys(LAYOUTS).filter(id=>LAYOUTS[id].theme==='swamp'),WAR_IDS=Object.keys(LAYOUTS).filter(id=>LAYOUTS[id].theme==='war');
 function get(id){const layout=LAYOUTS[id]||LAYOUTS[DEFAULT];return {...layout,...(layout.road?{road:layout.road.map(p=>({...p}))}:{}),obstacles:layout.obstacles.map(o=>({...o})),fires:(layout.fires||[]).map(f=>({...f})),props:(layout.props||[]).map(p=>({...p}))};}
 function blocksPoint(obstacles,p,padding=0){
  return obstacles.some(o=>o.r?Math.hypot(p.x-o.x,p.y-o.y)<o.r+padding:
   p.x>o.x-padding&&p.x<o.x+o.w+padding&&p.y>o.y-padding&&p.y<o.y+o.h+padding);
 }
 function choose(random=Math.random){const n=Number(random());return FOREST_IDS[Math.floor(Math.max(0,Math.min(.999999,Number.isFinite(n)?n:0))*FOREST_IDS.length)];}
-function chooseForZone(zoneId,random=Math.random){if(zoneId==='lake-tomb')return TOMB_HALL;if(zoneId==='mawles-cave-depths')return DEEP_CAVE_IDS[root.RemnantRules.rollInt(0,DEEP_CAVE_IDS.length-1,random)];if(zoneId==='mawles-cave')return CAVE_IDS[root.RemnantRules.rollInt(0,CAVE_IDS.length-1,random)];if(zoneId==='mawles')return MAWLES_IDS[root.RemnantRules.rollInt(0,MAWLES_IDS.length-1,random)];if(zoneId==='frontier')return FRONTIER_IDS[root.RemnantRules.rollInt(0,FRONTIER_IDS.length-1,random)];if(zoneId==='bolspock')return WAR_IDS[root.RemnantRules.rollInt(0,WAR_IDS.length-1,random)];if(zoneId!=='taxorr')return zoneId==='irrowa'?choose(random):DEFAULT;return SWAMP_IDS[root.RemnantRules.rollInt(0,SWAMP_IDS.length-1,random)];}
+function chooseForZone(zoneId,random=Math.random){if(zoneId==='lake-tomb')return TOMB_HALL;if(zoneId==='beast-vale')return VALE_IDS[root.RemnantRules.rollInt(0,VALE_IDS.length-1,random)];if(zoneId==='mawles-cave-depths')return DEEP_CAVE_IDS[root.RemnantRules.rollInt(0,DEEP_CAVE_IDS.length-1,random)];if(zoneId==='mawles-cave')return CAVE_IDS[root.RemnantRules.rollInt(0,CAVE_IDS.length-1,random)];if(zoneId==='mawles')return MAWLES_IDS[root.RemnantRules.rollInt(0,MAWLES_IDS.length-1,random)];if(zoneId==='frontier')return FRONTIER_IDS[root.RemnantRules.rollInt(0,FRONTIER_IDS.length-1,random)];if(zoneId==='bolspock')return WAR_IDS[root.RemnantRules.rollInt(0,WAR_IDS.length-1,random)];if(zoneId!=='taxorr')return zoneId==='irrowa'?choose(random):DEFAULT;return SWAMP_IDS[root.RemnantRules.rollInt(0,SWAMP_IDS.length-1,random)];}
 function oval(g,x,y,rx,ry,color){g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill();}
 // Shared creature art in map metres and arena pixels, without UI or hit geometry.
 function drawCreature(g,species,x,y,size=1,time=0,boss=false){
@@ -4496,7 +4710,7 @@ function drawDeadTree(g,x,y,size=1,fallen=false){g.save();g.translate(x,y);g.sca
 function drawBoulder(g,x,y,size=1,r=.6){g.save();g.translate(x,y);g.scale(size,size);oval(g,.12,.13,r+.25,r*.38,'#10171870');g.fillStyle='#686e69';g.beginPath();g.moveTo(-r,.12);g.lineTo(-r*.7,-r*.7);g.lineTo(r*.35,-r*1.1);g.lineTo(r,-r*.35);g.lineTo(r*.85,.2);g.closePath();g.fill();g.fillStyle='#93978a';g.beginPath();g.moveTo(-r*.7,-r*.7);g.lineTo(r*.35,-r*1.1);g.lineTo(r*.15,-r*.15);g.closePath();g.fill();g.restore();}
 function drawWoundedIvan(g,x,y,size=1){g.save();g.translate(x,y);g.scale(size,size);oval(g,-.02,.15,.55,.19,'#10191799');g.strokeStyle='#343e35';g.lineWidth=.16;g.lineCap='round';g.beginPath();g.moveTo(.06,-.1);g.lineTo(-.33,-.04);g.lineTo(-.52,.16);g.moveTo(.1,-.09);g.lineTo(-.03,.13);g.lineTo(.18,.22);g.stroke();g.fillStyle='#7a8672';g.beginPath();g.moveTo(-.16,-.17);g.lineTo(-.02,-.78);g.lineTo(.32,-.78);g.lineTo(.29,-.14);g.closePath();g.fill();g.fillStyle='#8c4842';g.fillRect(-.02,-.42,.2,.17);g.strokeStyle='#c6ac89';g.lineWidth=.11;g.beginPath();g.moveTo(.28,-.64);g.lineTo(.31,-.39);g.lineTo(.02,-.37);g.moveTo(-.06,-.62);g.lineTo(-.33,-.28);g.lineTo(-.35,.04);g.stroke();oval(g,.01,-.37,.09,.065,'#d0b793');oval(g,.19,-.98,.18,.21,'#c7b18c');g.fillStyle='#929b80';g.fillRect(-.01,-1.18,.41,.12);g.fillStyle='#d6bc7a';g.fillRect(.15,-1.16,.06,.07);g.restore();}
 function drawWarFire(g,x,y,size=1,time=0){if(root.RemnantWorldArt?.fire(g,x,y,size,time))return;g.save();g.translate(x,y);g.scale(size,size);oval(g,0,.06,1.1,.52,'#161817b0');oval(g,0,-.02,.83,.34,'#803f244c');for(let i=0;i<3;i++){const xx=(i-1)*.32,w=.25+.04*Math.sin(time/180+i),h=.9+.2*Math.sin(time/130+i*2);g.fillStyle=i===1?'#ffb047':'#ed6c2c';g.beginPath();g.moveTo(xx-w,.03);g.quadraticCurveTo(xx-w*.6,-h*.5,xx+.1*Math.sin(time/180+i),-h);g.quadraticCurveTo(xx+w*.7,-h*.5,xx+w,.03);g.closePath();g.fill();g.fillStyle='#ffe1a0';g.beginPath();g.moveTo(xx-w*.5,.02);g.quadraticCurveTo(xx,-h*.8,xx+w*.45,.02);g.fill();}for(let i=0;i<3;i++){const t=((time/2500+i*.3)%1),xx=Math.sin(i+time/1200)*.15;oval(g,xx,-1-t*1.4,.3+t*.2,.22+t*.1,`rgba(31,30,35,${.3*(1-t)})`);}g.restore();}
-root.RemnantArenas={TOMB_SANCTUM,MAWLES_IDS,CAVE_IDS,DEFAULT,LAYOUTS,FOREST_IDS,SWAMP_IDS,WAR_IDS,FRONTIER_IDS,get,blocksPoint,choose,chooseForZone,drawCreature,drawDeadTree,drawBoulder,drawWoundedIvan,drawWarFire};
+root.RemnantArenas={VALE_IDS,TOMB_SANCTUM,MAWLES_IDS,CAVE_IDS,DEFAULT,LAYOUTS,FOREST_IDS,SWAMP_IDS,WAR_IDS,FRONTIER_IDS,get,blocksPoint,choose,chooseForZone,drawCreature,drawDeadTree,drawBoulder,drawWoundedIvan,drawWarFire};
 })(globalThis);
 
 ;
@@ -4984,6 +5198,10 @@ function create(bridge){
  function oval(x,y,rx,ry,color){g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill();}
  function draw(now,v){g.clearRect(0,0,width,height);g.save();g.scale(scale,scale);g.translate(-camera.x,-camera.y);
   if(zone.id==='arragona'&&!backdrop)backdrop=art?.arragonaBackdrop(zone);
+  if(zone.id===W.VALE_ID&&!backdrop){
+   backdrop=art?.valeBackdrop(zone);
+   if(backdrop)scenery=scenery.filter(item=>item.obstacle&&item.obstacle.type!=='mountainWall'&&item.obstacle.type!=='valePool');
+  }
   if(zone.tomb&&!backdrop)backdrop=art?.tombBackdrop(zone);
   if(zone.id==='mawles'&&!backdrop){
    backdrop=art?.mawlesBackdrop(zone);
@@ -4996,7 +5214,7 @@ function create(bridge){
   if(backdrop){const {width,height}=W.dimensions(zone),sx=backdrop.width/width,sy=backdrop.height/height;g.drawImage(backdrop,camera.x*sx,camera.y*sy,v.w*sx,v.h*sy,camera.x,camera.y,v.w,v.h);}
   else drawGround(v);
   drawScene(now,v);g.restore();
-  if(zone.cave||zone.tomb||zone.id==='arragona')return; // The baked background has its own lighting.
+  if(zone.cave||zone.tomb||zone.id==='arragona'||zone.id===W.VALE_ID)return; // The baked background has its own lighting.
   if(!vignette){
    vignette=g.createRadialGradient(width/2,height/2,Math.min(width,height)*.25,width/2,height/2,Math.max(width,height)*.7);
    vignette.addColorStop(0,'#081b1400');vignette.addColorStop(1,zone.id==='mawles'?'#29482a33':'#081b1480');
@@ -5116,6 +5334,22 @@ NPC.push(...[
  ['tombMummy','claw','claw','poison'],['tombMummy','shove','bash','steel'],['tombMummy','wrap','armor','gold']
 ].map(([kind,id,style,color])=>[`npc-${kind}-${id}`,style,color]));
 const CATALOG=Object.fromEntries([...Object.values(GROUPS).flat(),...NPC].map(([id,style,color])=>[id,{style,color:COLORS[color]}]));
+const VALE_BASIC={
+ shadowLeopard:{style:'claw',color:'#7fe2af',valeLook:'claws'},
+ blackWolf:{style:'fang',color:'#e78b9e',valeLook:'claws'},
+ mutantCrab:{style:'claw',color:'#94e1e6',valeLook:'claws'},
+ stormRaptor:{style:'arcane',color:'#7beeff',valeLook:'feathers'},
+ greatScorpion:{style:'heavy',color:'#ffc47d',valeLook:'claws'},
+ littleScorpion:{style:'stab',color:'#d5b5ff',valeLook:'claws'}
+};
+for(const [kind,variants]of Object.entries({
+ shadowLeopard:[['pounce','claw','claws'],['rootclaw','cleave','claws'],['brush','evade','shell']],
+ blackWolf:[['drain','fang','claws'],['bleed','rend','claws'],['howl','howl','shell']],
+ mutantCrab:[['break','claw','claws'],['shell','shield','shell'],['repel','bash','claws']],
+ stormRaptor:[['rain','tempest','feathers'],['bolt','lightning','feathers'],['gale','evade','feathers']],
+ greatScorpion:[['sweep','cleave','fan'],['repel','bash','claws'],['carapace','shield','shell']],
+ littleScorpion:[['sting','stab','claws'],['clamp','claw','claws'],['ward','armor','shell']]
+}))for(const [id,style,valeLook]of variants)CATALOG[`npc-${kind}-${id}`]={style,color:VALE_BASIC[kind].color,valeLook};
 const COMPANION_FINAL={
  'anastasia-nightmare':{style:'curse',color:'#c592ff',cue:'mirror'},
  'bruno-escape':{style:'stab',color:'#f9c885',cue:'rope'},
@@ -5137,7 +5371,7 @@ Object.assign(STATUS,{combination:['counter','steel'],ironAegis:['shield','gold'
 Object.assign(STATUS,{twinMark:['precision','nature'],starPursuit:['precision','nature'],trapHaste:['step','nature'],rangerSmoke:['blind','nature'],chokingSmoke:['blind','shadow'],rangerFury:['warcry','blood'],soulbreakCharge:['enchant','ice'],remnantCharge:['enchant','nature'],borrowedStats:['blessing','nature'],robbedStats:['broken','ice'],fear:['curse','shadow'],soulReap:['scythe','blood'],darkShroud:['armor','shadow'],soulFurnace:['bloodshield','blood'],demonWard:['curse','poison'],fortifiedMagic:['armor','ice'],fangBlood:['bleed','ice'],eternalMana:['mastery','ice'],goldBind:['chain','gold']});
 const MELEE=new Set(['heavy','rend','cleave','breaker','hammer','bash','verdict','stab','assassinate','claw','fang']),SUPPORT=new Set(['melody','heal','armor','shield','bloodshield','counter','warcry','blessing','evade','step','enchant','mirage','iceArmor','mastery','precision','convert','howl','energy']);
 const reduced=()=>!!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-function describe(skill,actor={}){let def=CATALOG[skill.id];if(skill.ownerId==='anastasia')def={style:skill.mindField?'shield':skill.mindCharm?'curse':skill.id==='anastasia-lock'?'chain':skill.id==='anastasia-veil'?'mirage':skill.id==='anastasia-push'?'gale':skill.activation==='passive'?'passive':'darkbolt',color:'#8ebaff'};if(skill.ownerId==='cynthia')def={style:skill.psychicForce?'gale':skill.psychicWire?'chain':skill.psychicSwap?'mirage':skill.activation==='passive'?'armor':skill.psychicPincer?'assassinate':'cleave',color:'#c5a5ff'};if(skill.ownerId==='fleurdelys')def={style:skill.returningBlade?'waterReflux':skill.tidalStep?'tidalDash':skill.revive?'heal':skill.element==='wind'?'gale':skill.activation==='passive'?'passive':'cleave',color:skill.element==='wind'?'#b7f2e2':'#6dcff3'};if(skill.ownerId==='bruno')def={style:skill.grapple?'chain':skill.challenge?'precision':skill.flank?'cleave':skill.hookCombo?'assassinate':skill.activation==='passive'?'passive':'stab',color:'#dfbf86'};if(skill.ownerId==='carlia')def={style:skill.id==='carlia-dissonance'?'sonicBurst':skill.id==='carlia-concerto'?'concerto':skill.id==='attack'?'musicBolt':'melody',color:skill.id==='carlia-serenity'?'#92e6b5':'#ebcd7c'};if(skill.ownerId==='wrathnar')def={style:{attack:'heavy','wrathnar-dance':'cleave','wrathnar-guard':'armor','wrathnar-blessing':'blessing','wrathnar-suppress':'chain','wrathnar-fate':'hammer','wrathnar-mastery':'passive'}[skill.id]||'heavy',color:'#e8c17a'};if(skill.ownerId==='robin')def={style:{attack:'cleave','robin-twin':'dagger','robin-step':'mirage','robin-darkblade':'assassinate','robin-hide':'evade','robin-dance':'daggerstorm','robin-deathblade':'passive'}[skill.id]||'dagger',color:'#f46783'};if(skill.ownerId==='zagreus')def={style:{attack:'cleave','zagreus-shock':'lightning','zagreus-armor':'armor','zagreus-windblade':'cleave','zagreus-rain':'healingRain','zagreus-storm':'stormVortex','zagreus-bloodline':'passive'}[skill.id]||'lightning',color:'#b598f3'};if(skill.ownerId==='sativa')def={style:{'attack':'darkbolt','sativa-poison':'firebolt','sativa-curse':'curse','sativa-vines':'chain','sativa-bind':'chain','sativa-parasite':'poison','sativa-dark':'passive'}[skill.id]||'arcane',color:'#69d9aa'};if(skill.ownerId==='samaira')def={style:{'samaira-shot':'piercing','samaira-rose':'precision','samaira-summon':'curse','samaira-slash':'cleave','samaira-burst':'fireball','samaira-agile':'passive'}[skill.id]||'arcane',color:'#77ebf1'};if(skill.dualAttack)def={style:actor.fxRanged?'arrow':'cleave',color:'#77ebf1'};if(actor.species==='soulHound')def={style:'claw',color:COLORS.shadow};if(!def&&skill.activation==='item')def={style:skill.healing?'heal':'energy',color:skill.healing?COLORS.heal:COLORS.energy};if(!def&&skill.id==='attack'){const role=actor.classId||actor.species||actor.archetype||actor.id;const v={flowerchomper:['fang','nature'],silverlion:['claw','steel'],monkey:['stone','steel'],venomCobra:['darkbolt','poison'],venomSpider:['darkbolt','poison'],venomScorpion:['claw','nature'],tombDigger:['heavy','steel'],tombMage:['arcane','energy'],tombBrawler:['hammer','shadow'],tombThief:['stab','steel'],tattankhamun:['heavy','gold'],tombMummy:['claw','steel'],caveApe:['heavy','steel'],caveBear:['claw','steel'],Fighter:['heavy','steel'],Paladin:['hammer','gold'],Rogue:['stab','steel'],Ranger:['arrow','nature'],Wizard:['arcane','ice'],Warlock:['darkbolt','shadow'],frontierThief:['stab','steel'],frontierInfantry:['heavy','steel'],frontierArcher:['arrow','steel'],leopard:['fang','blood'],bear:['claw','steel'],greatBear:['claw','steel'],bearCub:['claw','steel'],wolf:['fang','blood'],bat:['fang','blood'],bird:['claw','steel'],infected:['heavy','poison'],darkSorcerer:['darkbolt','shadow'],crocodile:['fang','poison'],lumberjack:['heavy','steel'],darktree:['darkbolt','nature'],guard:['heavy','steel'],archer:['arrow','nature'],mage:['arcane','shadow']}[role]||['heavy','steel'];def={style:v[0],color:COLORS[v[1]]};}def=COMPANION_FINAL[skill.id]||def||{style:skill.kind==='self'?'blessing':'arcane',color:COLORS.shadow};const casterFamily=Object.keys(CASTER_EXTRA).find(id=>skill.id?.startsWith(id.toLowerCase()+'-')||skill.id==='attack'&&actor.classId===id);const family=Object.keys(MARTIAL_EXTRA).find(id=>skill.id?.startsWith(id.toLowerCase()+'-')||skill.id==='attack'&&actor.classId===id);return {...def,...(casterFamily?{casterFamily,skillId:skill.id,variant:(GROUPS[casterFamily].findIndex(x=>x[0]===skill.id)+1)||0}:{}),...(family?{martialFamily:family,skillId:skill.id,variant:(GROUPS[family].findIndex(x=>x[0]===skill.id)+1)||0}:{}),passive:skill.activation==='passive',leap:!!skill.leap,radius:skill.radius||0,range:skill.range||0,width:skill.width||1,angle:skill.angle||Math.PI/3,shape:skill.shape||null,area:!!(skill.radius||skill.shape),self:skill.kind==='self'||skill.kind==='buff'||skill.activation==='item',ground:!!(skill.radius||skill.shape||['trap','zone'].includes(skill.kind))};}
+function describe(skill,actor={}){let def=CATALOG[skill.id]||(skill.id==='attack'?VALE_BASIC[actor.foeType||actor.archetype]:null);if(skill.ownerId==='anastasia')def={style:skill.mindField?'shield':skill.mindCharm?'curse':skill.id==='anastasia-lock'?'chain':skill.id==='anastasia-veil'?'mirage':skill.id==='anastasia-push'?'gale':skill.activation==='passive'?'passive':'darkbolt',color:'#8ebaff'};if(skill.ownerId==='cynthia')def={style:skill.psychicForce?'gale':skill.psychicWire?'chain':skill.psychicSwap?'mirage':skill.activation==='passive'?'armor':skill.psychicPincer?'assassinate':'cleave',color:'#c5a5ff'};if(skill.ownerId==='fleurdelys')def={style:skill.returningBlade?'waterReflux':skill.tidalStep?'tidalDash':skill.revive?'heal':skill.element==='wind'?'gale':skill.activation==='passive'?'passive':'cleave',color:skill.element==='wind'?'#b7f2e2':'#6dcff3'};if(skill.ownerId==='bruno')def={style:skill.grapple?'chain':skill.challenge?'precision':skill.flank?'cleave':skill.hookCombo?'assassinate':skill.activation==='passive'?'passive':'stab',color:'#dfbf86'};if(skill.ownerId==='carlia')def={style:skill.id==='carlia-dissonance'?'sonicBurst':skill.id==='carlia-concerto'?'concerto':skill.id==='attack'?'musicBolt':'melody',color:skill.id==='carlia-serenity'?'#92e6b5':'#ebcd7c'};if(skill.ownerId==='wrathnar')def={style:{attack:'heavy','wrathnar-dance':'cleave','wrathnar-guard':'armor','wrathnar-blessing':'blessing','wrathnar-suppress':'chain','wrathnar-fate':'hammer','wrathnar-mastery':'passive'}[skill.id]||'heavy',color:'#e8c17a'};if(skill.ownerId==='robin')def={style:{attack:'cleave','robin-twin':'dagger','robin-step':'mirage','robin-darkblade':'assassinate','robin-hide':'evade','robin-dance':'daggerstorm','robin-deathblade':'passive'}[skill.id]||'dagger',color:'#f46783'};if(skill.ownerId==='zagreus')def={style:{attack:'cleave','zagreus-shock':'lightning','zagreus-armor':'armor','zagreus-windblade':'cleave','zagreus-rain':'healingRain','zagreus-storm':'stormVortex','zagreus-bloodline':'passive'}[skill.id]||'lightning',color:'#b598f3'};if(skill.ownerId==='sativa')def={style:{'attack':'darkbolt','sativa-poison':'firebolt','sativa-curse':'curse','sativa-vines':'chain','sativa-bind':'chain','sativa-parasite':'poison','sativa-dark':'passive'}[skill.id]||'arcane',color:'#69d9aa'};if(skill.ownerId==='samaira')def={style:{'samaira-shot':'piercing','samaira-rose':'precision','samaira-summon':'curse','samaira-slash':'cleave','samaira-burst':'fireball','samaira-agile':'passive'}[skill.id]||'arcane',color:'#77ebf1'};if(skill.dualAttack)def={style:actor.fxRanged?'arrow':'cleave',color:'#77ebf1'};if(actor.species==='soulHound')def={style:'claw',color:COLORS.shadow};if(!def&&skill.activation==='item')def={style:skill.healing?'heal':'energy',color:skill.healing?COLORS.heal:COLORS.energy};if(!def&&skill.id==='attack'){const role=actor.classId||actor.species||actor.archetype||actor.id;const v={flowerchomper:['fang','nature'],silverlion:['claw','steel'],monkey:['stone','steel'],venomCobra:['darkbolt','poison'],venomSpider:['darkbolt','poison'],venomScorpion:['claw','nature'],tombDigger:['heavy','steel'],tombMage:['arcane','energy'],tombBrawler:['hammer','shadow'],tombThief:['stab','steel'],tattankhamun:['heavy','gold'],tombMummy:['claw','steel'],caveApe:['heavy','steel'],caveBear:['claw','steel'],Fighter:['heavy','steel'],Paladin:['hammer','gold'],Rogue:['stab','steel'],Ranger:['arrow','nature'],Wizard:['arcane','ice'],Warlock:['darkbolt','shadow'],frontierThief:['stab','steel'],frontierInfantry:['heavy','steel'],frontierArcher:['arrow','steel'],leopard:['fang','blood'],bear:['claw','steel'],greatBear:['claw','steel'],bearCub:['claw','steel'],wolf:['fang','blood'],bat:['fang','blood'],bird:['claw','steel'],infected:['heavy','poison'],darkSorcerer:['darkbolt','shadow'],crocodile:['fang','poison'],lumberjack:['heavy','steel'],darktree:['darkbolt','nature'],guard:['heavy','steel'],archer:['arrow','nature'],mage:['arcane','shadow']}[role]||['heavy','steel'];def={style:v[0],color:COLORS[v[1]]};}def=COMPANION_FINAL[skill.id]||def||{style:skill.kind==='self'?'blessing':'arcane',color:COLORS.shadow};const casterFamily=Object.keys(CASTER_EXTRA).find(id=>skill.id?.startsWith(id.toLowerCase()+'-')||skill.id==='attack'&&actor.classId===id);const family=Object.keys(MARTIAL_EXTRA).find(id=>skill.id?.startsWith(id.toLowerCase()+'-')||skill.id==='attack'&&actor.classId===id);return {...def,...(casterFamily?{casterFamily,skillId:skill.id,variant:(GROUPS[casterFamily].findIndex(x=>x[0]===skill.id)+1)||0}:{}),...(family?{martialFamily:family,skillId:skill.id,variant:(GROUPS[family].findIndex(x=>x[0]===skill.id)+1)||0}:{}),passive:skill.activation==='passive',leap:!!skill.leap,radius:skill.radius||0,range:skill.range||0,width:skill.width||1,angle:skill.angle||Math.PI/3,shape:skill.shape||null,area:!!(skill.radius||skill.shape),self:skill.kind==='self'||skill.kind==='buff'||skill.activation==='item',ground:!!(skill.radius||skill.shape||['trap','zone'].includes(skill.kind))};}
 function duration(def,phase){const ms=phase==='cast'?240:phase==='impact'?(['meteor','bloodmoon','quake'].includes(def.style)?760:520):def.style==='meteor'?500:def.style==='lightning'?170:MELEE.has(def.style)?280:SUPPORT.has(def.style)?300:420;return reduced()?Math.min(ms,110):ms;}
 function entry(def,from,to,phase,now,speed=1){const point=(p,fallback)=>({x:Number.isFinite(p?.x)?p.x:Number.isFinite(fallback?.x)?fallback.x:0,y:Number.isFinite(p?.y)?p.y:Number.isFinite(fallback?.y)?fallback.y:0});return {...def,type:'skill-fx',phase,start:now,duration:duration(def,phase)/Math.max(.1,speed||1),a:point(from,to),b:point(to,from)};}
 function statusDef(type,actor={}){if(type.startsWith('threat:'))type='threat';if(['waterMark','waterHarmony','lifeFlow','tidalForce'].includes(type))return {style:type==='lifeFlow'?'heal':type==='tidalForce'?'blessing':type==='waterHarmony'?'shield':'frost',color:'#7fdbea',radius:0,range:0,area:false,self:true,ground:false};const d=STATUS[type]||['arcane','white'];if(['electricShock','thunderArmor','stormStride','stormCollision'].includes(type))return {style:type==='thunderArmor'?'armor':type==='stormStride'?'step':'lightning',color:'#b598f3',radius:0,range:0,area:false,self:true,ground:false};return {style:type==='shield'&&actor.classId==='Warlock'?'bloodshield':type==='shield'&&actor.classId==='Paladin'?'shield':d[0],color:type==='shield'&&(actor.archetype==='mage'||actor.id==='mage')?COLORS.shadow:type==='shield'&&actor.classId==='Warlock'?COLORS.blood:type==='shield'&&actor.classId==='Paladin'?COLORS.gold:COLORS[d[1]],radius:0,range:0,width:1,angle:Math.PI/3,area:false,self:true,ground:false};}
@@ -5317,7 +5551,40 @@ function webFX(g,e,p,S){
  }
  g.restore();
 }
-function render(g,e,progress,S=60){if(e.style==='web'){webFX(g,e,clamp(progress),S);return;}renderBase(g,e,progress,S);cinematic(g,e,clamp(progress),S);musicalFX(g,e,clamp(progress),S);martialFX(g,e,clamp(progress),S);casterFX(g,e,clamp(progress),S);companionFX(g,e,clamp(progress),S);}
+function valeFX(g,e,p,S){
+ if(!e.valeLook||reduced())return;
+ const {color,phase,a,b}=e,pulse=Math.sin(p*Math.PI),aa=Math.atan2(b.y-a.y,b.x-a.x);
+ const x=(phase==='cast'?a.x:b.x)*S,y=(phase==='cast'?a.y:b.y)*S;
+ g.save();g.strokeStyle=color;g.fillStyle=color;g.shadowColor=color;g.shadowBlur=8;g.globalAlpha*=pulse*.74;
+ if(e.valeLook==='feathers'){
+  const radius=(e.radius||.58)*S;
+  for(let i=0;i<8;i++){
+   const turn=i*TAU/8+p*.4,r=radius*(.29+p*.66),px=x+Math.cos(turn)*r,py=y+Math.sin(turn)*r*.55-42*(1-p);
+   shard(g,px,py,6+i%3,color,turn);
+   if(i%2===0)line(g,px-4,py-13,px,py-2,'#e7fdff',1.3);
+  }
+ }else if(e.valeLook==='fan'&&phase!=='cast'){
+  g.translate(a.x*S,a.y*S);g.rotate(aa);g.lineWidth=3;
+  for(const offset of [.2,.45,.7]){
+   g.beginPath();g.arc(0,0,e.range*S*(offset+p*.28),-e.angle/2,e.angle/2);g.stroke();
+  }
+ }else if(e.valeLook==='shell'){
+  const radius=18+13*p;
+  for(let side=0;side<6;side++){
+   const angle=side*TAU/6+p*.16;
+   const fromX=x+Math.cos(angle)*radius,fromY=y-27+Math.sin(angle)*radius*.86;
+   const toX=x+Math.cos(angle+TAU/6)*radius,toY=y-27+Math.sin(angle+TAU/6)*radius*.86;
+   line(g,fromX,fromY,toX,toY,color,1.5);
+  }
+ }else if(phase!=='cast'){
+  g.translate(x,y-17);g.rotate(aa);
+  for(let i=-1;i<=1;i++){
+   g.beginPath();g.moveTo(-28+p*9,i*9-14);g.quadraticCurveTo(-1,i*9-24,18+p*13,i*9+9);g.lineWidth=2.2;g.stroke();
+  }
+ }
+ g.restore();
+}
+function render(g,e,progress,S=60){if(e.style==='web'){webFX(g,e,clamp(progress),S);return;}renderBase(g,e,progress,S);valeFX(g,e,clamp(progress),S);cinematic(g,e,clamp(progress),S);musicalFX(g,e,clamp(progress),S);martialFX(g,e,clamp(progress),S);casterFX(g,e,clamp(progress),S);companionFX(g,e,clamp(progress),S);}
 
 function pose(unit,now,S=60){const dodge=Number.isFinite(unit.fxDodge)?clamp((now-unit.fxDodge)/260):0;if(dodge&&dodge<1)return {x:Math.sin(dodge*Math.PI)*11,y:0};const e=unit.fxCast;if(!e)return {x:0,y:0};const p=(now-e.start)/e.duration;if(p<0||p>1||reduced())return {x:0,y:0};const a=Math.atan2(e.point.y-unit.y,e.point.x-unit.x),n=Math.sin(p*Math.PI)*(MELEE.has(e.style)?7:3);return {x:Math.cos(a)*n,y:Math.sin(a)*n-(SUPPORT.has(e.style)?2:0)};}
 function actor(g,unit,now,S=60){if(unit.hp<=0)return;const x=unit.x*S,y=unit.y*S,phase=reduced()?0:now/1300;g.save();g.shadowBlur=6;for(const [id,e]of Object.entries(unit.buffs||{})){if(id==='shield'&&!(unit.shield>0))continue;const def=statusDef(e.type||id,unit);g.shadowColor=def.color;g.globalAlpha=.27+.12*Math.sin(phase*2);if(['shield','iceArmor','armorWard','damageWard','endurance'].includes(id)){g.strokeStyle=def.color;g.lineWidth=id==='shield'?2:1;g.beginPath();g.ellipse(x,y-28,31,40,0,0,TAU);g.stroke();if(id==='iceArmor')for(let i=0;i<5;i++)shard(g,x+Math.cos(i*TAU/5+phase*.2)*32,y-28+Math.sin(i*TAU/5+phase*.2)*39,6,def.color,i);}else if(id==='mirage'||id==='evasionBuff'){g.globalAlpha=.16;glyph(g,'mirage',x,y-35,14,def.color,phase);}else if(id==='regen'){for(let i=0;i<3;i++){const a=i*TAU/3+phase;ellipse(g,x+Math.cos(a)*23,y-22+Math.sin(a)*12,2,3,def.color);}}else if(id==='nextMove'){sigil(g,x,y,23,def.color,phase*.3);}else{g.globalAlpha=.38;glyph(g,def.style,x+28,y-32,8,def.color,phase);}}

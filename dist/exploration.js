@@ -268,6 +268,10 @@ function create(bridge){
  function oval(x,y,rx,ry,color){g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill();}
  function draw(now,v){g.clearRect(0,0,width,height);g.save();g.scale(scale,scale);g.translate(-camera.x,-camera.y);
   if(zone.id==='arragona'&&!backdrop)backdrop=art?.arragonaBackdrop(zone);
+  if(zone.id===W.VALE_ID&&!backdrop){
+   backdrop=art?.valeBackdrop(zone);
+   if(backdrop)scenery=scenery.filter(item=>item.obstacle&&item.obstacle.type!=='mountainWall'&&item.obstacle.type!=='valePool');
+  }
   if(zone.tomb&&!backdrop)backdrop=art?.tombBackdrop(zone);
   if(zone.id==='mawles'&&!backdrop){
    backdrop=art?.mawlesBackdrop(zone);
@@ -280,7 +284,7 @@ function create(bridge){
   if(backdrop){const {width,height}=W.dimensions(zone),sx=backdrop.width/width,sy=backdrop.height/height;g.drawImage(backdrop,camera.x*sx,camera.y*sy,v.w*sx,v.h*sy,camera.x,camera.y,v.w,v.h);}
   else drawGround(v);
   drawScene(now,v);g.restore();
-  if(zone.cave||zone.tomb||zone.id==='arragona')return; // The baked background has its own lighting.
+  if(zone.cave||zone.tomb||zone.id==='arragona'||zone.id===W.VALE_ID)return; // The baked background has its own lighting.
   if(!vignette){
    vignette=g.createRadialGradient(width/2,height/2,Math.min(width,height)*.25,width/2,height/2,Math.max(width,height)*.7);
    vignette.addColorStop(0,'#081b1400');vignette.addColorStop(1,zone.id==='mawles'?'#29482a33':'#081b1480');

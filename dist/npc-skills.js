@@ -7,6 +7,7 @@ Object.assign(ART_GROUPS,{frontierThief:['frontier',0],frontierInfantry:['fronti
 Object.assign(ART_GROUPS,{flowerchomper:['mawles',1],silverlion:['mawles',2],monkey:['mawles',3]});
 Object.assign(ART_GROUPS,{venomCobra:['cave',0],caveApe:['cave',1],caveBear:['cave',2]});
 Object.assign(ART_GROUPS,{venomSpider:['deepcave',0],venomScorpion:['deepcave',1]});
+['shadowLeopard','blackWolf','mutantCrab','stormRaptor','greatScorpion','littleScorpion'].forEach((kind,row)=>{ART_GROUPS[kind]=['beastvale',row];});
 const TOMB_KINDS=['tombDigger','tombMage','tombBrawler','tombThief','tattankhamun','tombMummy'];
 TOMB_KINDS.forEach((kind,row)=>{ART_GROUPS[kind]=['tomb',row];});
 const ART_SHEETS={"beasts": {"rows": 4, "width": 1261, "height": 1247, "aspect": 1.0112269446672013}, "raiders": {"rows": 4, "width": 1448, "height": 1086, "aspect": 1.3333333333333333}, "cursed": {"rows": 3, "width": 1448, "height": 1086, "aspect": 1.0}, "lords": {"rows": 3, "width": 1448, "height": 1086, "aspect": 1.0}};
@@ -14,6 +15,7 @@ ART_SHEETS.frontier={rows:6,width:1142,height:1377,aspect:1142*6/(1377*4)};
 ART_SHEETS.mawles={rows:4,width:1024,height:1024,aspect:1};
 ART_SHEETS.cave={rows:3,width:1024,height:768,aspect:1};
 ART_SHEETS.deepcave={rows:2,width:768,height:384,aspect:1};
+ART_SHEETS.beastvale={rows:6,width:768,height:1152,aspect:1};
 ART_SHEETS.tomb={rows:6,width:768,height:1152,aspect:1};
 function kindFor(actor){return actor.rank==='miniboss'?(actor.archetype||'alpha'):actor.species==='wolf'?'wolf':actor.archetype||actor.id;}
 function kit(actor){
@@ -27,10 +29,36 @@ function buildKit(actor){
  const buff=(id,name,icon,e)=>({id:`npc-${kind}-${id}`,name,icon,activation:'active',kind:'self',type:'bonus',range:0,cost:2,cd:3,buffs:[e]});
  const basic={id:'attack',name:kind==='wolf'||kind==='alpha'?'Cắn xé':'Đánh thường',icon:actor.icon||'⚔',activation:'active',type:'action',cost:0,cd:0,kind:'enemy',range:actor.range||1.5,damageType:type,[type]:{min:{[attr]:.85*scale},max:{[attr]:1.05*scale}}};
  const withFist=(skill,portion=.23)=>({...skill,physical:{min:{innerPower:portion*scale},max:{innerPower:(portion+.07)*scale}}});
+ const shield=(id,name,flat,ratio,cost,cd)=>({id:`npc-${kind}-${id}`,name,icon:'◇',activation:'active',kind:'self',type:'bonus',range:0,cost,cd,
+  shieldFlat:flat,shieldHealth:ratio,shieldTurns:2});
+ if(kind==='shadowLeopard')return [{...basic,name:'Vệt Trảo Huyền'},
+  {...hit('pounce','Vồ Qua Mành Lá','♞',3.8,5,4,4,9,{type:'slow',turns:1,chance:35,power:.22},1.06),teleportToTarget:true,leap:true},
+  hit('rootclaw','Trảo Vướng Rễ','✦',1.5,4,3,3,8,{type:'slow',turns:2,chance:60,power:.32},1),
+  {...buff('brush','Lẩn Dưới Tán Rậm','◇',{type:'evasionBuff',name:'Lẩn Dưới Tán Rậm',turns:2,amount:9}),cost:3,cd:4}];
+ if(kind==='blackWolf')return [{...basic,name:'Nanh Đen'},
+  {...hit('drain','Ngoạm Đoạt Máu','♞',1.5,4,3,4,9,null,1.04),drain:.3},
+  hit('bleed','Liệt Nanh Xé Mạch','✦',1.5,4,4,3,7,{type:'bleed',turns:2,chance:60},.98),
+  {...buff('howl','Tru Bóng Đêm','☽',{type:'preyStrike',name:'Tru Bóng Đêm',turns:2,power:.18}),cost:3,cd:4}];
+ if(kind==='mutantCrab')return [{...basic,name:'Kìm Linh Triều'},
+  hit('break','Cặp Kìm Nứt Mạch','◆',1.5,4,3,3,8,{type:'resistBreak',turns:2,chance:55,power:.18},1.02),
+  shield('shell','Mai Ngọc Che Thân',36,.085,4,4),
+  hit('repel','Húc Kìm Dập Sóng','◈',1.5,4,4,4,8,{type:'knockback',turns:0,chance:60,distance:1.15},.98)];
+ if(kind==='stormRaptor')return [{...basic,name:'Vũ Điện Xạ'},
+  {...hit('rain','Vũ Lôi Trút Bầy','✦',4,5,4,4,8,{type:'electricShock',turns:1,chance:45,power:.25},.86),kind:'area',radius:1.65},
+  hit('bolt','Hắc Dực Dẫn Lôi','ϟ',4,4,3,5,9,{type:'electricShock',turns:1,chance:65,power:.25},1.02),
+  {...buff('gale','Giang Cánh Gọi Gió','◇',{type:'evasionBuff',name:'Giang Cánh Gọi Gió',turns:2,amount:8}),cost:3,cd:4}];
+ if(kind==='greatScorpion')return [{...basic,name:'Càng Đá Bổ'},
+  {...hit('sweep','Phiến Càng Rẽ Đất','◉',2.6,5,3,7,14,{type:'knockback',turns:0,chance:45,distance:.85},.93),kind:'area',shape:'cone',angle:85*Math.PI/180},
+  hit('repel','Tiêu Cọc Hất Văng','◆',1.5,4,3,9,15,{type:'knockback',turns:0,chance:70,distance:1.5},1.07),
+  shield('carapace','Mai Hổ Phách',72,.065,5,5)];
+ if(kind==='littleScorpion')return [{...basic,name:'Kẹp Hạt Non'},
+  hit('sting','Hạt Châm Lá Chết','◆',1.5,3,2,3,6,{type:'poison',turns:2,chance:35},.9),
+  hit('clamp','Kẹp Tắc Bước','✦',1.5,4,3,2,5,{type:'slow',turns:1,chance:40,power:.22},.88),
+  buff('ward','Mai Non Đón Đòn','◇',{type:'armorWard',name:'Mai Non Đón Đòn',turns:2,power:.13})];
  if(kind==='tombDigger')return [{...basic,name:'Vung Xẻng'},
   hit('shovel','Bổ Xẻng','⚒',1.5,3,2,3,6,{type:'offBalance',turns:1,chance:45,power:.2}),
   hit('ram','Quật Cán Xẻng','✦',1.5,4,3,2,5,{type:'knockback',turns:0,chance:50,distance:1}),
-  buff('brace','Trụ Chân','◇',{type:'armorWard',turns:2,power:.15})];
+  buff('brace','Trụ Chân','◇',{type:'armorWard',name:'Trụ Chân',turns:2,power:.15})];
  if(kind==='tombMage')return [{...basic,name:'Tia Cổ Tự'},
   hit('inscript','Ấn Cổ Văn','◈',4.5,3,2,3,6,{type:'resistBreak',turns:2,chance:45,power:.15}),
   {...hit('sand','Mưa Cát Cổ Mộ','✦',4,4,3,2,6,{type:'blind',turns:1,chance:35,power:.15},.9),kind:'area',radius:1.45},
@@ -42,7 +70,7 @@ function buildKit(actor){
  if(kind==='tombThief')return [{...basic,name:'Song Dao'},
   {...hit('ambush','Ẩn Bộ Đột Kích','◈',4,4,3,3,7,null,1.06),teleportToTarget:true},
   hit('cut','Lưỡi Dao Chớp','✦',1.5,3,2,3,5,{type:'bleed',turns:2,chance:40}),
-  buff('smoke','Lẩn Trong Bụi','◇',{type:'evasionBuff',turns:2,amount:9})];
+  buff('smoke','Lẩn Trong Bụi','◇',{type:'evasionBuff',name:'Lẩn Trong Bụi',turns:2,amount:9})];
  if(kind==='tattankhamun')return [withFist({...basic,name:'Trượng Vương Mộ',status:{type:'disease',turns:2,chance:35,requiresHit:true}},.25),
   withFist(hit('bind','Băng Vải Đoạt Hồn','◈',4.8,4,3,2,6,{type:'pull',turns:0,chance:35,fixedDistance:2},.83),.14),
   withFist({...hit('wrath','Chấn Mộ','◉',0,5,4,4,8,{type:'stun',turns:1,chance:40},.93),kind:'self',radius:2.2},.21),
@@ -50,12 +78,12 @@ function buildKit(actor){
    npcSummon:'tombMummy',description:'Triệu hồi một Xác Ướp Hộ Mộ yếu ở vị trí trống bên cạnh. Tối đa một tay sai còn sống.'}];
  if(kind==='tombMummy')return [{...basic,name:'Vuốt Vải Liệm'},
   hit('claw','Vuốt Mục Rữa','✦',1.5,3,2,1,3,{type:'disease',turns:1,chance:15},.85),
-  hit('shove','Xô Ngã','◈',1.5,4,3,1,3,null,.94),buff('wrap','Quấn Băng','◇',{type:'armorWard',turns:1,power:.1})];
+  hit('shove','Xô Ngã','◈',1.5,4,3,1,3,null,.94),buff('wrap','Quấn Băng','◇',{type:'armorWard',name:'Quấn Băng',turns:1,power:.1})];
  if(kind==='venomCobra')return [
   {...basic,name:'Độc Tiễn'},
   hit('fang','Nọc Xà Đâm Xuyên','◈',4.8,3,2,4,7,{type:'poison',turns:2,chance:40},1),
   {...hit('cloud','Độc Vụ Thủy Động','◉',4,5,4,3,6,{type:'resistBreak',turns:2,chance:30,power:.15},.87),kind:'area',radius:1.4},
-  {...buff('coil','Xà Hành','◎',{type:'evasionBuff',turns:2,amount:8}),cost:4,cd:4,npcDash:1.8}
+  {...buff('coil','Xà Hành','◎',{type:'evasionBuff',name:'Xà Hành',turns:2,amount:8}),cost:4,cd:4,npcDash:1.8}
  ];
  if(kind==='caveApe')return [
   {...basic,name:'Quyền Hầu'},
@@ -67,7 +95,7 @@ function buildKit(actor){
   {...basic,name:'Hùng Trảo'},
   hit('charge','Húc Vai Đá','✦',1.5,3,3,2,6,{type:'knockback',turns:0,chance:35,distance:1},.98),
   {...hit('roar','Hùng Hống','◉',1.5,4,4,1,4,{type:'weakness',turns:2,chance:40,power:.15},.8),kind:'area',radius:1.3},
-  {...buff('pelt','Da Gấu Dày','◇',{type:'armorWard',turns:2,power:.16}),cost:3,cd:4}
+  {...buff('pelt','Da Gấu Dày','◇',{type:'armorWard',name:'Da Gấu Dày',turns:2,power:.16}),cost:3,cd:4}
  ];
  if(kind==='venomSpider')return [
   {...basic,name:'Độc Châm'},
@@ -127,7 +155,7 @@ function reviseKit(actor,skills){
  if(k==='frontierInfantry'){range(0,.88,1.035);skills[1].name='Trảm Kích';range(2,.9,.925);support(3,'Giáp Thép',3,4,[{type:'npcStats',name:'Giáp Thép',turns:2,statPercent:{armor:.175,evasion:.175}}]);}
  if(k==='frontierThief'){range(0,.95,1.075);skills[0].pierceProc={chance:20,power:.12};skills[1].cost=3;skills[2].cost=4;skills[2].status.chance=35;support(3,'Nhịp Độ Chết Người',4,4,[{type:'precision',name:'Nhịp Độ Chết Người',turns:2,accuracy:0,critBonus:10,critDamage:15}]);}
  if(k==='leopard'){range(0,.9,1.05);support(3,'Bản Năng Săn Mồi',3,4,[{type:'npcPredator',turns:2,healthRatio:.06}]);}
- if(k==='bearCub')support(3,'Ngửi Mùi Máu',4,3,[{type:'npcFury',name:'Cường Lực',turns:2,power:.1,executePower:.2}]);
+ if(k==='bearCub')support(3,'Ngửi Mùi Máu',4,3,[{type:'npcFury',name:'Ngửi Mùi Máu',turns:2,power:.1,executePower:.2}]);
  if(k==='greatBear'){range(0,.93,1);skills[1].status.chance=30;range(2,.925,.925);support(3,'Bầy Gấu Hung Bạo',4,5,[{type:'npcStats',name:'Hung Bạo',turns:2,statPercent:{accuracy:.1},statFlat:{armorPenetration:12}}]);skills[3].npcAllies=true;skills[3].allySpecies=['greatBear','bearCub'];}
  return ['flowerchomper','silverlion','monkey'].includes(k)?mawlesKit(actor):skills;
 }
@@ -196,7 +224,7 @@ function attackPlan(unit,observers,ctx,{visible,landingNear}){
    if(max>=health)score+=chance*(min>=health?7:3);
    for(const effect of [skill.status,...(skill.statuses||[])]){
     if(!effect||victim.statuses[effect.type])continue;
-    const control=['stun','freeze','root','silence','slow','knockback'].includes(effect.type);
+    const control=['stun','freeze','root','silence','slow','knockback','electricShock'].includes(effect.type);
     const disabled=incapacitated(victim);
     const relevant=effect.type==='silence'?victim.mana>=reserve
       :effect.type==='root'||effect.type==='slow'?distance(unit,victim)>1.6
