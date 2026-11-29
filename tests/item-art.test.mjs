@@ -1,7 +1,7 @@
 import {openLocations} from './helpers.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync,existsSync} from 'node:fs';
+import {readFileSync} from 'node:fs';
 import {model,plain} from './model.mjs';
 import {setup} from './helpers.mjs';
 
@@ -16,9 +16,18 @@ test('every catalog item has explicit artwork, all rarity/crafted variants share
  assert.match(I.html('missing-item'),/data-item-art-fallback/);
 });
 
-test('all fifteen atlases are WebP files and are embedded in the standalone HTML without external item-image references',()=>{
+test('all item atlases are WebP files and are embedded in the standalone HTML',()=>{
  const html=readFileSync(new URL('../dist/Remnant-of-the-Empire.html',import.meta.url),'utf8');
- for(let i=1;i<=15;i++){const id=String(i).padStart(2,'0'),url=new URL(`../dist/assets/item-atlas-${id}.webp`,import.meta.url);assert.ok(existsSync(url));const bytes=readFileSync(url);assert.equal(bytes.toString('ascii',0,4),'RIFF');assert.equal(bytes.toString('ascii',8,12),'WEBP');assert.match(html,new RegExp(`\\.item-atlas-${id}\\{background-image:url\\(data:image/webp;base64,`));}
+ const styles=readFileSync(new URL('../dist/style.css',import.meta.url),'utf8');
+ const files=new Set([...styles.matchAll(/url\((item-atlas-\d+\.webp)\)/g)].map(match=>match[1]));
+ const {I}=model();
+ for(const key of I.keys)assert.ok(files.has(`item-atlas-${I.get(key).atlas}.webp`),key);
+ for(const file of files){
+  const bytes=readFileSync(new URL(`../dist/assets/${file}`,import.meta.url));
+  assert.equal(bytes.toString('ascii',0,4),'RIFF');
+  assert.equal(bytes.toString('ascii',8,12),'WEBP');
+  assert.ok(html.includes(bytes.toString('base64')),file);
+ }
  assert.doesNotMatch(html,/url\(item-atlas-\d+\.webp\)/);
 });
 function fixture(){const {P,W,J}=model(),items=P.standardItems(),weapon=items.find(i=>i.templateId==='weapon-fighter-10'&&i.rarity==='Epic'),armor=items.find(i=>i.templateId==='armor-heavy-15'&&i.rarity==='Rare');const p=P.normalizeProgress({version:10,inventoryVersion:1,name:'Minh Hoạ',classId:'Fighter',level:30,relz:999999,ranks:{'fighter-strike':1},gearCounts:{[weapon.id]:2,[armor.id]:1},equipment:{weapon:weapon.id},consumables:{heal:5,energy:4},itemLoadout:['heal','energy',null,null],opening:{completed:true,index:4},world:W.normalize({zoneId:'solgaard',materials:Object.fromEntries(Object.keys(W.MATERIALS).map(id=>[id,12]))})});for(const id of [...J.CHAIN,...J.SUPPLY_CHAIN,...J.FOREST_CHAIN,...J.REAR_CHAIN.slice(0,4)])p.quests.entries[id]={status:'completed',completed:1,count:J.DEFINITIONS[id].required};p.quests.entries['rear-spores']={status:'active',count:2,completed:0};return {p:plain(p),weapon,armor};}

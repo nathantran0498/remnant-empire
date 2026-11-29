@@ -33,10 +33,39 @@ test('revised legacy rings and necklaces use their existing save IDs and new Com
  const weapon=P.standardItems().find(i=>i.templateId==='weapon-wizard-60'&&i.rarity==='Common');p.gearCounts[weapon.id]=1;assert.equal(P.equipReason(weapon,{...p,level:59},'weapon'),'Cần cấp nhân vật 60.');
 });
 test('new equipment art covers every template and keeps all rarity/crafted variants on one specific cell',()=>{
- const {I,P}=model();assert.equal(I.keys.length,172);assert.equal(art.length,56);const cells=new Set();
- for(const a of art){const actual=I.get(a.key);assert.equal(actual.atlas,a.atlas);assert.equal(actual.index,a.index);assert.equal(actual.premium,a.requiredLevel>=40);assert.ok(!cells.has(a.atlas+':'+a.index));cells.add(a.atlas+':'+a.index);assert.ok(existsSync(new URL('../dist/assets/item-atlas-'+a.atlas+'.webp',import.meta.url)));}
- for(const item of P.standardItems()){assert.doesNotMatch(I.gear(item),/data-item-art-fallback/);assert.equal(I.gear(item),I.gear({...item,id:item.id+'~craft-9-deadbeef'}));if(item.requiredLevel>=40)assert.equal(I.get('gear:'+item.templateId).premium,true);}
- const html=readFileSync(new URL('../dist/Remnant-of-the-Empire.html',import.meta.url),'utf8');for(let atlas=12;atlas<=16;atlas++){const bytes=readFileSync(new URL('../dist/assets/item-atlas-'+atlas+'.webp',import.meta.url));assert.ok(html.includes(bytes.toString('base64')));}
+ const {I,P}=model(),cells=new Set(),items=P.standardItems();
+ const ensembles=[[40,45,'17',18],[50,55,'18',19],[60,65,'19',17]];
+ for(const [row,[min,max,atlas,count]]of ensembles.entries()){
+  const group=items.filter(i=>i.rarity==='Common'&&i.requiredLevel>=min&&i.requiredLevel<=max);
+  assert.equal(group.length,count);
+  for(const item of group){
+   const key='gear:'+item.templateId,icon=I.get(key);
+   const jewelry=item.slot==='ring'||item.slot==='necklace';
+   assert.equal(icon.key,key);
+   assert.equal(icon.atlas,jewelry?'20':atlas,key);
+   assert.equal(icon.premium,true,key);
+   if(jewelry)assert.equal(Math.floor(icon.index/4),row,key);
+   assert.ok(art.some(a=>a.key===key),key);
+  }
+ }
+ for(const a of art){
+  const actual=I.get(a.key),cell=a.atlas+':'+a.index;
+  assert.equal(actual.atlas,a.atlas,a.key);
+  assert.equal(actual.index,a.index,a.key);
+  assert.equal(actual.premium,a.requiredLevel>=40,a.key);
+  assert.ok(!cells.has(cell),a.key);
+  cells.add(cell);
+  assert.ok(existsSync(new URL('../dist/assets/item-atlas-'+a.atlas+'.webp',import.meta.url)));
+ }
+ for(const item of items){
+  assert.doesNotMatch(I.gear(item),/data-item-art-fallback/);
+  assert.equal(I.gear(item),I.gear({...item,id:item.id+'~craft-9-deadbeef'}));
+ }
+ const html=readFileSync(new URL('../dist/Remnant-of-the-Empire.html',import.meta.url),'utf8');
+ for(const atlas of new Set(art.map(a=>a.atlas))){
+  const bytes=readFileSync(new URL('../dist/assets/item-atlas-'+atlas+'.webp',import.meta.url));
+  assert.equal(html.split(bytes.toString('base64')).length,2);
+ }
 });
 test('Lv50–60 gear is neither crafted nor sold, and Arch sells Common gear through Lv35',()=>{
  const {Q,P}=model(),p=P.normalizeProgress({version:10,inventoryVersion:1,classId:'Fighter',level:60,relz:10000,world:{materials:{'industrial-sandal-5':10,'industrial-copper-5':10}}});

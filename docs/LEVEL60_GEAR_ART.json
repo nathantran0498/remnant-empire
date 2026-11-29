@@ -1,7 +1,23 @@
 [
   {
+    "key": "gear:necklace-silver",
+    "atlas": "21",
+    "index": 7,
+    "premium": false,
+    "name": "Dây Chuyền Địa Hạt",
+    "requiredLevel": 30
+  },
+  {
+    "key": "gear:necklace-agate",
+    "atlas": "21",
+    "index": 8,
+    "premium": false,
+    "name": "Dây Chuyền Thiên Sa",
+    "requiredLevel": 30
+  },
+  {
     "key": "gear:weapon-fighter-40",
-    "atlas": "12",
+    "atlas": "17",
     "index": 0,
     "premium": true,
     "name": "Vọng Tinh Kiếm",
@@ -9,7 +25,7 @@
   },
   {
     "key": "gear:weapon-paladin-40",
-    "atlas": "12",
+    "atlas": "17",
     "index": 1,
     "premium": true,
     "name": "Vọng Tinh Chùy",
@@ -17,7 +33,7 @@
   },
   {
     "key": "gear:weapon-rogue-40",
-    "atlas": "12",
+    "atlas": "17",
     "index": 2,
     "premium": true,
     "name": "Vọng Tinh Song Đao",
@@ -25,7 +41,7 @@
   },
   {
     "key": "gear:weapon-ranger-40",
-    "atlas": "12",
+    "atlas": "17",
     "index": 3,
     "premium": true,
     "name": "Vọng Tinh Cung",
@@ -33,7 +49,7 @@
   },
   {
     "key": "gear:weapon-warlock-40",
-    "atlas": "12",
+    "atlas": "17",
     "index": 4,
     "premium": true,
     "name": "Vọng Tinh Thư",
@@ -41,410 +57,450 @@
   },
   {
     "key": "gear:weapon-wizard-40",
-    "atlas": "12",
+    "atlas": "17",
     "index": 5,
     "premium": true,
     "name": "Vọng Tinh Trượng",
     "requiredLevel": 40
   },
   {
-    "key": "gear:weapon-fighter-50",
-    "atlas": "12",
+    "key": "gear:gloves-45",
+    "atlas": "17",
     "index": 6,
     "premium": true,
-    "name": "Huyễn Ảnh Ma Kiếm",
-    "requiredLevel": 50
+    "name": "Găng tay Vọng tinh",
+    "requiredLevel": 45
   },
   {
-    "key": "gear:weapon-paladin-50",
-    "atlas": "12",
+    "key": "gear:boots-45",
+    "atlas": "17",
     "index": 7,
     "premium": true,
-    "name": "Huyễn Ảnh Ma Chùy",
-    "requiredLevel": 50
-  },
-  {
-    "key": "gear:weapon-rogue-50",
-    "atlas": "12",
-    "index": 8,
-    "premium": true,
-    "name": "Huyễn Ảnh Ma Đao",
-    "requiredLevel": 50
-  },
-  {
-    "key": "gear:weapon-ranger-50",
-    "atlas": "12",
-    "index": 9,
-    "premium": true,
-    "name": "Huyễn Ảnh Ma Cung",
-    "requiredLevel": 50
-  },
-  {
-    "key": "gear:weapon-warlock-50",
-    "atlas": "12",
-    "index": 10,
-    "premium": true,
-    "name": "Huyễn Ảnh Ma Thư",
-    "requiredLevel": 50
-  },
-  {
-    "key": "gear:weapon-wizard-50",
-    "atlas": "12",
-    "index": 11,
-    "premium": true,
-    "name": "Huyễn Ảnh Ma Trượng",
-    "requiredLevel": 50
-  },
-  {
-    "key": "gear:weapon-fighter-60",
-    "atlas": "12",
-    "index": 12,
-    "premium": true,
-    "name": "Xích Hồn Ma Kiếm",
-    "requiredLevel": 60
-  },
-  {
-    "key": "gear:weapon-paladin-60",
-    "atlas": "12",
-    "index": 13,
-    "premium": true,
-    "name": "Xích Hồn Ma Chùy",
-    "requiredLevel": 60
-  },
-  {
-    "key": "gear:weapon-rogue-60",
-    "atlas": "12",
-    "index": 14,
-    "premium": true,
-    "name": "Xích Hồn Ma Đao",
-    "requiredLevel": 60
-  },
-  {
-    "key": "gear:weapon-ranger-60",
-    "atlas": "12",
-    "index": 15,
-    "premium": true,
-    "name": "Xích Hồn Ma Cung",
-    "requiredLevel": 60
-  },
-  {
-    "key": "gear:weapon-warlock-60",
-    "atlas": "13",
-    "index": 0,
-    "premium": true,
-    "name": "Xích Hồn Ma Thư",
-    "requiredLevel": 60
-  },
-  {
-    "key": "gear:weapon-wizard-60",
-    "atlas": "13",
-    "index": 1,
-    "premium": true,
-    "name": "Xích Hồn Ma Trượng",
-    "requiredLevel": 60
+    "name": "Giày Vọng Tinh",
+    "requiredLevel": 45
   },
   {
     "key": "gear:helmet-heavy-45",
-    "atlas": "13",
-    "index": 2,
+    "atlas": "17",
+    "index": 8,
     "premium": true,
     "name": "Vọng Tinh Khôi",
     "requiredLevel": 40
   },
   {
     "key": "gear:helmet-light-45",
-    "atlas": "13",
-    "index": 3,
+    "atlas": "17",
+    "index": 9,
     "premium": true,
     "name": "Vọng Tinh Mạo",
     "requiredLevel": 40
   },
   {
     "key": "gear:helmet-cloth-45",
-    "atlas": "13",
-    "index": 4,
+    "atlas": "17",
+    "index": 10,
     "premium": true,
     "name": "Vọng Tinh Quan",
     "requiredLevel": 40
   },
   {
-    "key": "gear:helmet-heavy-55",
-    "atlas": "13",
-    "index": 5,
-    "premium": true,
-    "name": "Huyễn Ảnh Thần Khôi",
-    "requiredLevel": 50
-  },
-  {
-    "key": "gear:helmet-light-55",
-    "atlas": "13",
-    "index": 6,
-    "premium": true,
-    "name": "Huyễn Ảnh Kim Mạo",
-    "requiredLevel": 50
-  },
-  {
-    "key": "gear:helmet-cloth-55",
-    "atlas": "13",
-    "index": 7,
-    "premium": true,
-    "name": "Huyễn Ảnh Vân Quan",
-    "requiredLevel": 50
-  },
-  {
-    "key": "gear:armor-heavy-35",
-    "atlas": "13",
-    "index": 8,
-    "premium": false,
-    "name": "Bạch Kim Khải",
-    "requiredLevel": 35
-  },
-  {
-    "key": "gear:armor-light-35",
-    "atlas": "13",
-    "index": 9,
-    "premium": false,
-    "name": "Bạch Kim Giáp",
-    "requiredLevel": 35
-  },
-  {
-    "key": "gear:armor-cloth-35",
-    "atlas": "13",
-    "index": 10,
-    "premium": false,
-    "name": "Bạch Kim Y",
-    "requiredLevel": 35
-  },
-  {
     "key": "gear:armor-heavy-45",
-    "atlas": "13",
-    "index": 11,
+    "atlas": "17",
+    "index": 12,
     "premium": true,
     "name": "Vọng Tinh Khải",
     "requiredLevel": 45
   },
   {
     "key": "gear:armor-light-45",
-    "atlas": "13",
-    "index": 12,
+    "atlas": "17",
+    "index": 13,
     "premium": true,
     "name": "Vọng Tinh Giáp",
     "requiredLevel": 45
   },
   {
     "key": "gear:armor-cloth-45",
-    "atlas": "13",
-    "index": 13,
+    "atlas": "17",
+    "index": 14,
     "premium": true,
     "name": "Vọng Tinh Y",
     "requiredLevel": 45
   },
   {
+    "key": "gear:weapon-fighter-50",
+    "atlas": "18",
+    "index": 0,
+    "premium": true,
+    "name": "Huyễn Ảnh Ma Kiếm",
+    "requiredLevel": 50
+  },
+  {
+    "key": "gear:weapon-paladin-50",
+    "atlas": "18",
+    "index": 1,
+    "premium": true,
+    "name": "Huyễn Ảnh Ma Chùy",
+    "requiredLevel": 50
+  },
+  {
+    "key": "gear:weapon-rogue-50",
+    "atlas": "18",
+    "index": 2,
+    "premium": true,
+    "name": "Huyễn Ảnh Ma Đao",
+    "requiredLevel": 50
+  },
+  {
+    "key": "gear:weapon-ranger-50",
+    "atlas": "18",
+    "index": 3,
+    "premium": true,
+    "name": "Huyễn Ảnh Ma Cung",
+    "requiredLevel": 50
+  },
+  {
+    "key": "gear:weapon-warlock-50",
+    "atlas": "18",
+    "index": 4,
+    "premium": true,
+    "name": "Huyễn Ảnh Ma Thư",
+    "requiredLevel": 50
+  },
+  {
+    "key": "gear:weapon-wizard-50",
+    "atlas": "18",
+    "index": 5,
+    "premium": true,
+    "name": "Huyễn Ảnh Ma Trượng",
+    "requiredLevel": 50
+  },
+  {
+    "key": "gear:gloves-55",
+    "atlas": "18",
+    "index": 6,
+    "premium": true,
+    "name": "Găng tay Huyễn Ảnh",
+    "requiredLevel": 55
+  },
+  {
+    "key": "gear:boots-55",
+    "atlas": "18",
+    "index": 7,
+    "premium": true,
+    "name": "Giày Huyễn Ảnh",
+    "requiredLevel": 55
+  },
+  {
+    "key": "gear:helmet-heavy-55",
+    "atlas": "18",
+    "index": 8,
+    "premium": true,
+    "name": "Huyễn Ảnh Thần Khôi",
+    "requiredLevel": 50
+  },
+  {
+    "key": "gear:helmet-light-55",
+    "atlas": "18",
+    "index": 9,
+    "premium": true,
+    "name": "Huyễn Ảnh Kim Mạo",
+    "requiredLevel": 50
+  },
+  {
+    "key": "gear:helmet-cloth-55",
+    "atlas": "18",
+    "index": 10,
+    "premium": true,
+    "name": "Huyễn Ảnh Vân Quan",
+    "requiredLevel": 50
+  },
+  {
+    "key": "gear:boots-55-tu-vi",
+    "atlas": "18",
+    "index": 11,
+    "premium": true,
+    "name": "Giày Tử Vi",
+    "requiredLevel": 55
+  },
+  {
     "key": "gear:armor-heavy-55",
-    "atlas": "13",
-    "index": 14,
+    "atlas": "18",
+    "index": 12,
     "premium": true,
     "name": "Huyễn Ảnh Thần Khải",
     "requiredLevel": 55
   },
   {
     "key": "gear:armor-light-55",
-    "atlas": "13",
-    "index": 15,
+    "atlas": "18",
+    "index": 13,
     "premium": true,
     "name": "Huyễn Ảnh Kim Giáp",
     "requiredLevel": 55
   },
   {
     "key": "gear:armor-cloth-55",
-    "atlas": "14",
-    "index": 0,
+    "atlas": "18",
+    "index": 14,
     "premium": true,
     "name": "Huyễn Ảnh Vân Y",
     "requiredLevel": 55
   },
   {
-    "key": "gear:gloves-35",
-    "atlas": "14",
-    "index": 1,
-    "premium": false,
-    "name": "Găng tay bạch kim",
-    "requiredLevel": 35
-  },
-  {
-    "key": "gear:gloves-45",
-    "atlas": "14",
-    "index": 2,
-    "premium": true,
-    "name": "Găng tay Vọng tinh",
-    "requiredLevel": 45
-  },
-  {
-    "key": "gear:gloves-55",
-    "atlas": "14",
-    "index": 3,
-    "premium": true,
-    "name": "Găng tay Huyễn Ảnh",
-    "requiredLevel": 55
-  },
-  {
-    "key": "gear:boots-35",
-    "atlas": "14",
-    "index": 4,
-    "premium": false,
-    "name": "Giày Bạch Kim",
-    "requiredLevel": 35
-  },
-  {
-    "key": "gear:boots-45",
-    "atlas": "14",
-    "index": 5,
-    "premium": true,
-    "name": "Giày Vọng Tinh",
-    "requiredLevel": 45
-  },
-  {
-    "key": "gear:boots-55",
-    "atlas": "14",
-    "index": 6,
-    "premium": true,
-    "name": "Giày Huyễn Ảnh",
-    "requiredLevel": 55
-  },
-  {
-    "key": "gear:ring-earth",
-    "atlas": "14",
-    "index": 7,
-    "premium": false,
-    "name": "Nhẫn Địa Hạt",
-    "requiredLevel": 35
-  },
-  {
-    "key": "gear:ring-sky",
-    "atlas": "14",
-    "index": 8,
-    "premium": false,
-    "name": "Nhẫn Thiên Sa",
-    "requiredLevel": 35
-  },
-  {
-    "key": "gear:ring-blood",
-    "atlas": "14",
-    "index": 9,
-    "premium": true,
-    "name": "Nhẫn Ngưng Huyết",
-    "requiredLevel": 45
-  },
-  {
-    "key": "gear:ring-vital",
-    "atlas": "14",
-    "index": 10,
-    "premium": true,
-    "name": "Nhẫn Tinh Khí",
-    "requiredLevel": 45
-  },
-  {
-    "key": "gear:ring-demonslayer",
-    "atlas": "14",
-    "index": 11,
-    "premium": true,
-    "name": "Nhẫn Đồ Ma",
-    "requiredLevel": 55
-  },
-  {
-    "key": "gear:ring-ward",
-    "atlas": "14",
-    "index": 12,
-    "premium": true,
-    "name": "Nhẫn Phục Yêu",
-    "requiredLevel": 55
-  },
-  {
-    "key": "gear:necklace-silver",
-    "atlas": "14",
-    "index": 13,
-    "premium": false,
-    "name": "Dây Chuyền Địa Hạt",
-    "requiredLevel": 30
-  },
-  {
-    "key": "gear:necklace-agate",
-    "atlas": "14",
-    "index": 14,
-    "premium": false,
-    "name": "Dây Chuyền Thiên Sa",
-    "requiredLevel": 30
-  },
-  {
-    "key": "gear:necklace-blood",
-    "atlas": "14",
-    "index": 15,
-    "premium": true,
-    "name": "Dây Chuyền Ngưng Huyết",
-    "requiredLevel": 40
-  },
-  {
-    "key": "gear:necklace-vital",
-    "atlas": "15",
+    "key": "gear:weapon-fighter-60",
+    "atlas": "19",
     "index": 0,
     "premium": true,
-    "name": "Dây Chuyền Tinh Khí",
-    "requiredLevel": 40
+    "name": "Xích Hồn Ma Kiếm",
+    "requiredLevel": 60
   },
   {
-    "key": "gear:necklace-demonslayer",
-    "atlas": "15",
+    "key": "gear:weapon-paladin-60",
+    "atlas": "19",
     "index": 1,
     "premium": true,
-    "name": "Dây chuyền Đồ Ma",
-    "requiredLevel": 50
+    "name": "Xích Hồn Ma Chùy",
+    "requiredLevel": 60
   },
   {
-    "key": "gear:necklace-ward",
-    "atlas": "15",
+    "key": "gear:weapon-rogue-60",
+    "atlas": "19",
     "index": 2,
     "premium": true,
-    "name": "Dây Chuyền Phục Yêu",
-    "requiredLevel": 50
+    "name": "Xích Hồn Ma Đao",
+    "requiredLevel": 60
   },
   {
-    "key": "gear:necklace-auspice",
-    "atlas": "15",
+    "key": "gear:weapon-ranger-60",
+    "atlas": "19",
     "index": 3,
     "premium": true,
-    "name": "Dây chuyền Tường Thụy",
+    "name": "Xích Hồn Ma Cung",
     "requiredLevel": 60
   },
   {
-    "key": "gear:necklace-soul",
-    "atlas": "15",
+    "key": "gear:weapon-warlock-60",
+    "atlas": "19",
     "index": 4,
     "premium": true,
-    "name": "Dây Chuyền Ma Phách",
+    "name": "Xích Hồn Ma Thư",
     "requiredLevel": 60
+  },
+  {
+    "key": "gear:weapon-wizard-60",
+    "atlas": "19",
+    "index": 5,
+    "premium": true,
+    "name": "Xích Hồn Ma Trượng",
+    "requiredLevel": 60
+  },
+  {
+    "key": "gear:gloves-65",
+    "atlas": "19",
+    "index": 6,
+    "premium": true,
+    "name": "Găng tay Tử Vi",
+    "requiredLevel": 65
   },
   {
     "key": "gear:helmet-heavy-60",
-    "atlas": "16",
-    "index": 0,
+    "atlas": "19",
+    "index": 8,
     "premium": true,
     "name": "Xích Hồn Thần Khôi",
     "requiredLevel": 60
   },
   {
     "key": "gear:helmet-light-60",
-    "atlas": "16",
-    "index": 1,
+    "atlas": "19",
+    "index": 9,
     "premium": true,
     "name": "Xích Hồn Kim Mạo",
     "requiredLevel": 60
   },
   {
     "key": "gear:helmet-cloth-60",
-    "atlas": "16",
-    "index": 2,
+    "atlas": "19",
+    "index": 10,
     "premium": true,
     "name": "Xích Hồn Vân Quan",
     "requiredLevel": 60
+  },
+  {
+    "key": "gear:armor-heavy-65",
+    "atlas": "19",
+    "index": 12,
+    "premium": true,
+    "name": "Tử Vi Đế Khải",
+    "requiredLevel": 65
+  },
+  {
+    "key": "gear:armor-light-65",
+    "atlas": "19",
+    "index": 13,
+    "premium": true,
+    "name": "Tử Vi Huyền Giáp",
+    "requiredLevel": 65
+  },
+  {
+    "key": "gear:armor-cloth-65",
+    "atlas": "19",
+    "index": 14,
+    "premium": true,
+    "name": "Tử Vi Tâm Y",
+    "requiredLevel": 65
+  },
+  {
+    "key": "gear:ring-blood",
+    "atlas": "20",
+    "index": 0,
+    "premium": true,
+    "name": "Nhẫn Ngưng Huyết",
+    "requiredLevel": 45
+  },
+  {
+    "key": "gear:ring-vital",
+    "atlas": "20",
+    "index": 1,
+    "premium": true,
+    "name": "Nhẫn Tinh Khí",
+    "requiredLevel": 45
+  },
+  {
+    "key": "gear:necklace-blood",
+    "atlas": "20",
+    "index": 2,
+    "premium": true,
+    "name": "Dây Chuyền Ngưng Huyết",
+    "requiredLevel": 40
+  },
+  {
+    "key": "gear:necklace-vital",
+    "atlas": "20",
+    "index": 3,
+    "premium": true,
+    "name": "Dây Chuyền Tinh Khí",
+    "requiredLevel": 40
+  },
+  {
+    "key": "gear:ring-demonslayer",
+    "atlas": "20",
+    "index": 4,
+    "premium": true,
+    "name": "Nhẫn Đồ Ma",
+    "requiredLevel": 55
+  },
+  {
+    "key": "gear:ring-ward",
+    "atlas": "20",
+    "index": 5,
+    "premium": true,
+    "name": "Nhẫn Phục Yêu",
+    "requiredLevel": 55
+  },
+  {
+    "key": "gear:necklace-demonslayer",
+    "atlas": "20",
+    "index": 6,
+    "premium": true,
+    "name": "Dây chuyền Đồ Ma",
+    "requiredLevel": 50
+  },
+  {
+    "key": "gear:necklace-ward",
+    "atlas": "20",
+    "index": 7,
+    "premium": true,
+    "name": "Dây Chuyền Phục Yêu",
+    "requiredLevel": 50
+  },
+  {
+    "key": "gear:ring-soul",
+    "atlas": "20",
+    "index": 8,
+    "premium": true,
+    "name": "Nhẫn Ma Phách",
+    "requiredLevel": 65
+  },
+  {
+    "key": "gear:ring-auspice",
+    "atlas": "20",
+    "index": 9,
+    "premium": true,
+    "name": "Nhẫn Tường Thụy",
+    "requiredLevel": 65
+  },
+  {
+    "key": "gear:necklace-soul",
+    "atlas": "20",
+    "index": 10,
+    "premium": true,
+    "name": "Dây Chuyền Ma Phách",
+    "requiredLevel": 60
+  },
+  {
+    "key": "gear:necklace-auspice",
+    "atlas": "20",
+    "index": 11,
+    "premium": true,
+    "name": "Dây chuyền Tường Thụy",
+    "requiredLevel": 60
+  },
+  {
+    "key": "gear:armor-heavy-35",
+    "atlas": "21",
+    "index": 0,
+    "premium": false,
+    "name": "Bạch Kim Khải",
+    "requiredLevel": 35
+  },
+  {
+    "key": "gear:armor-light-35",
+    "atlas": "21",
+    "index": 1,
+    "premium": false,
+    "name": "Bạch Kim Giáp",
+    "requiredLevel": 35
+  },
+  {
+    "key": "gear:armor-cloth-35",
+    "atlas": "21",
+    "index": 2,
+    "premium": false,
+    "name": "Bạch Kim Y",
+    "requiredLevel": 35
+  },
+  {
+    "key": "gear:gloves-35",
+    "atlas": "21",
+    "index": 3,
+    "premium": false,
+    "name": "Găng tay bạch kim",
+    "requiredLevel": 35
+  },
+  {
+    "key": "gear:boots-35",
+    "atlas": "21",
+    "index": 4,
+    "premium": false,
+    "name": "Giày Bạch Kim",
+    "requiredLevel": 35
+  },
+  {
+    "key": "gear:ring-earth",
+    "atlas": "21",
+    "index": 5,
+    "premium": false,
+    "name": "Nhẫn Địa Hạt",
+    "requiredLevel": 35
+  },
+  {
+    "key": "gear:ring-sky",
+    "atlas": "21",
+    "index": 6,
+    "premium": false,
+    "name": "Nhẫn Thiên Sa",
+    "requiredLevel": 35
   }
 ]
