@@ -42,7 +42,7 @@ test('Cổ Mộ has one winding route, six strict checkpoints and a reciprocal w
  assert.ok(W.pathTo(cleared,point(W,4.5),exit));
 });
 
-test('the boss and the four regular foes use the reduced growth above Lv30',()=>{
+test('the boss, mummy and four regular foes retain authored roles under the decade growth curve',()=>{
  const {W}=model(),keys=['health','damage','armor','magicResist','accuracy','evasion','agility','energy','internalEnergy'];
  const read=(type,level,size)=>{
   const stats=W.enemyStats({type,level},0,size);
@@ -51,24 +51,24 @@ test('the boss and the four regular foes use the reduced growth above Lv30',()=>
   assert.equal(stats[stats.damageType==='magic'?'innerPower':'strength'],stats.damage);
   return keys.map(key=>stats[key]);
  };
- assert.deepEqual(read(W.TOMB_BOSS,30,1),[1150,95,66,66,55,23,25,95,12]);
- assert.deepEqual(read(W.TOMB_BOSS,45,1),[1609,141.8,82.2,80.4,60.4,26.15,29.5,116,15]);
- assert.deepEqual(read(W.TOMB_BOSS,60,1),[2068,188.6,98.4,94.8,65.8,29.3,34,137,19]);
- assert.deepEqual(read(W.TOMB_BOSS,65,1),[2221,204.2,103.8,99.6,67.6,30.35,35.5,144,20]);
- assert.deepEqual(read('tombMummy',30,1),[140,36,25,25,40.01,13.1,13,35,5]);
- assert.deepEqual(read('tombMummy',45,1),[272,63.61,59.37,53.28,52.86,18.64,17.5,56,8]);
- assert.deepEqual(read('tombMummy',65,1),[488,106.63,113.07,101.13,71.28,26.43,23.5,84,12]);
+ assert.deepEqual(read(W.TOMB_BOSS,30,1),[1322,109.25,75.9,75.9,63.25,26.45,28.75,109,13]);
+ assert.deepEqual(read(W.TOMB_BOSS,45,1),[2165,220.57,152.03,149.96,126.96,87.57,91.43,190,74]);
+ assert.deepEqual(read(W.TOMB_BOSS,60,1),[3180,355.67,251.16,247.02,213.67,171.7,177.1,295,159]);
+ assert.deepEqual(read(W.TOMB_BOSS,65,1),[3587,409.81,291.87,287.04,250.24,207.4,213.33,338,195]);
+ assert.deepEqual(read('tombMummy',30,1),[178,66,55,55,70.01,43.1,13,35,5]);
+ assert.deepEqual(read('tombMummy',45,1),[390,143.61,139.37,133.28,132.86,98.64,67.5,106,58]);
+ assert.deepEqual(read('tombMummy',65,1),[829,287.06,294.14,281.77,251.28,206.43,173.5,234,162]);
  const regular=[
-  ['tombDigger',[294,90.24,58.02,44.37,47.01,17.14,19,60,8],[773,183.66,120.77,99.33,63.19,25.64,26.2,94,13]],
-  ['tombMage',[262,88.34,38.68,65.98,49.01,18.1,22,60,8],[766,183.28,99.22,123.4,65.24,26.62,29.2,94,13]],
-  ['tombBrawler',[340,81.69,63.71,53.47,46.01,16.19,20,60,8],[782,181.95,127.11,109.46,62.51,24.68,27.2,94,13]],
-  ['tombThief',[262,86.44,43.23,44.37,51.01,27.62,31,60,8],[766,182.9,104.29,99.33,67.3,36.32,38.2,94,13]]
+  ['tombDigger',[347,120.88,88.02,74.37,77.01,47.14,19,60,8],[1192,335.35,270.77,249.33,213.19,175.64,146.2,214,133]],
+  ['tombMage',[305,118.98,68.68,95.98,79.01,48.1,22,60,8],[1195,334.97,249.22,273.4,215.24,176.62,149.2,214,133]],
+  ['tombBrawler',[407,111.89,93.71,83.47,76.01,46.19,20,60,8],[1196,333.2,277.11,259.46,212.51,174.68,147.2,214,133]],
+  ['tombThief',[305,117.08,73.23,74.37,81.01,57.62,31,60,8],[1191,334.59,254.29,249.33,217.3,186.32,158.2,214,133]]
  ];
  for(const [type,base,cap] of regular){
   assert.deepEqual(read(type,30,3),base,type);
   assert.deepEqual(read(type,60,3),cap,type);
  }
- assert.deepEqual(read('tombDigger',45,3),[527,133.94,87.64,70.29,54.98,21.35,22.6,77,10]);
+ assert.deepEqual(read('tombDigger',45,3),[717,214.58,167.64,150.29,134.98,101.35,72.6,127,60]);
 });
 
 test('tomb loot respects the chest tiers, guarantees clear rewards, and applies the boss abilities',()=>{

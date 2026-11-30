@@ -185,7 +185,7 @@ function balanceRegularEnemy(stats,baseHealth,groupIndex){
 
 const MINIBOSS_INTERNAL_ENERGY_MULTIPLIER=1.65;
 
-function enemyStats(member,index=0,encounterSize=1){
+function baseEnemyStats(member,index=0,encounterSize=1){
  const stats=enemyStatsAtLevel(member,index,encounterSize);
  if(member.type==='tombMummy'){
   // Anchor the summoned mummy's in-battle stats while retaining the level gains from the regular enemy curve.
@@ -203,6 +203,53 @@ function enemyStats(member,index=0,encounterSize=1){
  stats.health=stats.hp=Math.floor(reducedGrowth('health'));
  stats.resist=stats.magicResist;
  for(const key of ['energy','internalEnergy'])stats[key]=Math.round(reducedGrowth(key));
+ return stats;
+}
+const ENEMY_GROWTH_STATS={health:'growth',damage:'powerGrowth',armor:'armorGrowth',magicResist:'resistGrowth',accuracy:'accuracyGrowth',evasion:'evasionGrowth',agility:'agilityGrowth',energy:'energyGrowth',internalEnergy:'regenGrowth'};
+const ENEMY_GROWTH_DEFAULTS={accuracy:.9,evasion:.45,agility:.3,energy:.15,internalEnergy:.04};
+const enemyGrowthCache=new Map();
+function enemyGrowthIncrease(delta,level){
+ let growth=delta;
+ for(let band=0;band<Math.floor((root.RemnantRules.clampLevel(level)-1)/10);band++)growth+=Math.max(1,growth*.15);
+ return growth-delta;
+}
+function enemyStats(member,index=0,encounterSize=1){
+ const stats=baseEnemyStats(member,index,encounterSize),f=FOES[member.type]||FOES.bandit;
+ if(f.rank!=='miniboss'&&stats.level>10){
+  // Apply growth after all role budgets and tomb adjustments, so neither can cap it away.
+  // Fixed boss anchors start gaining at their authored level; regular foes retain their
+  // shared level curve, including escorts and summoned tomb mummies.
+  const start=f.rank==='boss'?Math.max(10,f.anchorLevel||1):10;
+  if(stats.level>start){
+   const key=JSON.stringify([member.type,!!member.fullStrength,Math.max(1,Math.min(3,encounterSize||1)),f]);
+   let entry=enemyGrowthCache.get(key);
+   if(!entry){
+    if(enemyGrowthCache.size>=256)enemyGrowthCache.delete(enemyGrowthCache.keys().next().value);
+    entry={level:start,previous:baseEnemyStats({...member,level:start},0,encounterSize),extra:Object.fromEntries(Object.keys(ENEMY_GROWTH_STATS).map(k=>[k,0])),levels:new Map()};
+    enemyGrowthCache.set(key,entry);
+   }
+   while(entry.level<stats.level){
+    const level=entry.level+1,current=baseEnemyStats({...member,level},0,encounterSize);
+    for(const [stat,growth]of Object.entries(ENEMY_GROWTH_STATS)){
+     const delta=Math.max(0,current[stat]-entry.previous[stat]);
+     const growing=delta>0||level>(f.anchorLevel||1)&&(f[growth]??ENEMY_GROWTH_DEFAULTS[stat]??0)>0;
+     // The added growth is at least +1 per level, even when a small existing
+     // fractional gain previously rounded to zero (notably energy regeneration).
+     if(growing)entry.extra[stat]+=enemyGrowthIncrease(delta,level);
+    }
+    entry.level=level;entry.previous=current;entry.levels.set(level,{...entry.extra});
+   }
+   const extra=entry.levels.get(stats.level);
+   for(const stat of Object.keys(ENEMY_GROWTH_STATS))stats[stat]=root.RemnantRules.round2(stats[stat]+extra[stat]);
+  }
+ }
+ // Fixed world minibosses do not have level growth. High-level minibosses and
+ // the scalable tomb boss additionally receive the requested 15% stat increase.
+ if((f.rank==='miniboss'||f.rank==='boss')&&stats.level>=25)for(const stat of Object.keys(ENEMY_GROWTH_STATS))stats[stat]=root.RemnantRules.round2(stats[stat]+Math.max(1,stats[stat]*.15));
+ stats.health=stats.hp=Math.max(1,Math.floor(stats.health+1e-9));
+ for(const stat of ['energy','internalEnergy'])stats[stat]=Math.max(1,Math.floor(stats[stat]+1e-9));
+ stats.resist=stats.magicResist;
+ stats[stats.damageType==='magic'?'innerPower':'strength']=stats.damage;
  return stats;
 }
 function enemyStatsAtLevel(member,index,encounterSize){
