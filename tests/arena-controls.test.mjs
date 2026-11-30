@@ -41,3 +41,16 @@ for(const standalone of [false,true]){
   }finally{h.window.close();}
  });
 }
+
+for(const standalone of [false,true])test(`camera belongs to every existing arena and to newly registered arenas (${standalone?'packaged':'modules'})`,async()=>{
+ const h=setup({create:false,battle:false,standalone,saved:fixture()});try{
+  const {RemnantGame:G,RemnantArenas:A}=h.window;h.rules.CLASSES.Fighter.base.agility=100000;h.$('#continue-character').click();G.navigate('exploration');G.exploration.enterZone('irrowa');
+  A.LAYOUTS['future-arena']={id:'future-arena',name:'Future arena',theme:'ruins',seed:123,obstacles:[]};
+  const group=G.exploration.zone.encounters[0];
+  for(const id of Object.keys(A.LAYOUTS)){
+   A.chooseForZone=()=>id;G.launchEncounter({...group,zoneId:G.exploration.currentZone});await h.ready();assert.equal(G.arena.id,id);assert.equal(G.arenaCamera.y,0);
+   pointer(h,'pointerdown',550,240);pointer(h,'pointermove',550,440,h.$('#field'));pointer(h,'pointerup',550,440,h.$('#field'));assert.equal(G.arenaCamera.y,G.arenaCamera.limit.y,id);
+   h.$('#arena-recenter').click();assert.equal(G.arenaCamera.y,0,id);h.$('#leave-battle').click();
+  }
+ }finally{h.window.close();}
+});

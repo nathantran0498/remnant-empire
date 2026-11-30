@@ -191,7 +191,7 @@ function companionEquipment(build){
 }
 function companion(id){const build=COMPANIONS[id];if(!build)return null;const P=root.RemnantProgression,C=root.RemnantCombat,items=companionEquipment(build),p={classId:build.classId,level:build.level,ranks:build.ranks,equipment:Object.fromEntries(items.map(item=>[item.slot,item.id])),gearCounts:Object.fromEntries(items.map(item=>[item.id,1]))};
  const actor=C.makeActor(P.characterStats(p),{id,name:build.name,classId:build.classId,role:build.role+' · Đồng minh',level:build.level,team:'hero',equipmentItems:items,archetype:'guard',range:1.5,icon:R.CLASSES[build.classId].icon,x:3.5,y:7.5});actor.kit=[R.basicAttack(build.classId),...build.skills.map(id=>P.abilityFor(p,id))];actor.basic=actor.kit[0];return actor;}
-function usable(actor,skill){return skill.activation!=='passive'&&!(skill.id==='attack'&&actor.statuses.disarm)&&actor.hp>0&&!incapacitated(actor)&&(!actor.statuses.silence||skill.id==='attack'||skill.activation==='item')&&(skill.type==='bonus'?actor.bonus&&!actor.statuses.paralysis&&!actor.statuses.electricShock:actor.action)&&actor.mana>=root.RemnantCombat.skillCost(actor,skill)&&!R.cooldownRemaining(actor.cooldowns?.[skill.id],actor.turnCount);}
+function usable(actor,skill){return skill.activation!=='passive'&&!(skill.id==='attack'&&actor.statuses.disarm)&&actor.hp>0&&!incapacitated(actor)&&(!actor.statuses.silence||skill.id==='attack'||skill.activation==='item')&&(!skill.minHealthRatio||actor.hp/actor.maxhp>skill.minHealthRatio)&&(!skill.hpCost||actor.hp>Math.max(1,Math.floor(actor.maxhp*skill.hpCost)))&&(skill.type==='bonus'?actor.bonus&&!actor.statuses.paralysis&&!actor.statuses.electricShock:actor.action)&&actor.mana>=root.RemnantCombat.skillCost(actor,skill)&&!R.cooldownRemaining(actor.cooldowns?.[skill.id],actor.turnCount);}
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const incapacitated=unit=>unit.statuses.stun||unit.statuses.freeze||unit.statuses.goldBind;
 const canReposition=unit=>!incapacitated(unit)&&R.effectiveStat(unit,'speed')>0;
@@ -227,7 +227,7 @@ function energyReservation(unit,targets,ctx,visible=()=>true){
  }
  return reserve;
 }
-function attackPlan(unit,observers,ctx,{visible=()=>true,landingNear=()=>null,lookAhead=true}={}){
+function attackPlan(unit,observers,ctx,{visible=()=>true,landingNear=()=>null,lookAhead=true,scorePlan=null}={}){
  const C=root.RemnantCombat,skills=actionSkills(unit),power=Math.max(7,R.effectiveStat(unit,'innerPower'),R.effectiveStat(unit,'strength'));
  const reserve=R.energyRegen(unit),reserveCost=lookAhead?energyReservation(unit,observers,ctx,visible):0;
  let best=null;
@@ -267,7 +267,9 @@ function attackPlan(unit,observers,ctx,{visible=()=>true,landingNear=()=>null,lo
     if(!kills&&reserveCost&&unit.mana-cost+reserve<reserveCost)score-=7;
    }
    const target=targets.reduce((best,t)=>t.hp+(t.shield||0)<best.hp+(best.shield||0)?t:best,targets[0]);
-   if(!best||score>best.score)best={skill,target,point,targets,landing,score,kills,reserveCost};
+   const candidate={skill,target,point,targets,landing,score,kills,reserveCost};
+   if(scorePlan)candidate.score=scorePlan(candidate,unit);
+   if(!best||candidate.score>best.score)best=candidate;
   }
  }
  return best;

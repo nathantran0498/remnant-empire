@@ -75,12 +75,20 @@ function actionFor(unit,skill={},visual={}){
  const id=skill.id||'',style=visual?.style||unit.fxCast?.style||'';
  if(/howl|roar|shriek|screech/.test(id))return 'roar';
  if(/tail|sweep/.test(id)&&rig==='crawler')return 'tail';
- if(skill.kind==='self'||skill.kind==='buff'||['armor','shield','precision','evade','warcry','heal'].includes(style))return 'guard';
+ const damage=!!root.RemnantRules.damageTypeOf(skill);
+ if(!damage&&(skill.kind==='self'||skill.kind==='buff'||['armor','shield','precision','evade','warcry','heal'].includes(style)))return 'guard';
+ if(skill.leap||/pounce|lunge/.test(id))return 'pounce';
+ if(/charge/.test(id))return 'charge';
  if(style==='chain'||style==='web')return 'channel';
  if(rig==='archer'&&skill.range>2)return 'shoot';
  if(style==='stone'||style==='banana'||style==='piercing'&&rig==='ape')return 'throw';
+ if(['serpent','spider'].includes(rig)&&skill.range>2&&damage)return 'spit';
+ if(rig==='plant'&&damage&&skill.range<=2)return 'bite';
+ if(rig==='brawler'&&damage)return skill.radius?'slam':'punch';
+ if((unit.foeType||unit.species)==='tombDigger'&&(id==='attack'||/shovel/.test(id)))return 'dig';
  if(['firebolt','darkbolt','arcane','poison','curse','lightning','tempest','smoke'].includes(style)||['caster','plant'].includes(rig))return 'cast';
- if(/sting/.test(id)||rig==='scorpion'&&skill.id==='attack')return 'sting';
+ if(/sting/.test(id))return 'sting';
+ if(rig==='bird')return 'peck';
  if(['hammer','bash','quake'].includes(style))return 'slam';
  if(['runner','crawler','serpent','flyer'].includes(rig)||style==='fang')return 'bite';
  if(['spider','scorpion','crab','heavy','ape','bird'].includes(rig))return 'claw';
@@ -91,7 +99,7 @@ function creatureMotion(unit,now,m,castActive,elapsed){
  const rig=monsterRig(unit);if(!rig)return m;if(m.still||['down','frozen'].includes(m.state))return {...m,rig,scaleX:1,scaleY:1};
  const moving=!!unit.walk&&!unit.fxForcedMove,pace=RIG_PACE[rig],phase=(unit.fxStride||unit.walk||0)*pace*TAU;
  const start=Number.isFinite(unit.fxMoveStart)?smooth((now-unit.fxMoveStart)/120):1;
- const fade=Number.isFinite(unit.fxMoveStop)?1-smooth((now-unit.fxMoveStop)/140):0;
+ const fade=Number.isFinite(unit.fxMoveStop)?(unit.fxMoveStopGait??1)*(1-smooth((now-unit.fxMoveStop)/140)):0;
  const gait=moving?start:fade,breathe=Math.sin(now/850+(unit.x||0)*.7),step=Math.sin(phase);
  Object.assign(m,{rig,gait,phase,step,scaleX:1,scaleY:1,windup:0,strike:0,recover:0,action:unit.fxCast?.action||actionFor(unit,{},unit.fxCast)});
  // The rig supplies continuous in-between poses instead of snapping four atlas
@@ -105,11 +113,17 @@ function creatureMotion(unit,now,m,castActive,elapsed){
   if(elapsed<release)m.windup=smooth(elapsed/Math.max(1,release));
   else if(elapsed<release+flight){const t=clamp((elapsed-release)/Math.max(1,flight));m.windup=1-smooth(t/.4);m.strike=smooth(t/.72);}
   else {m.recover=1-smooth((elapsed-release-flight)/Math.max(1,cast.duration-release-flight));m.strike=m.recover;}
-  const w=m.windup,s=m.strike,stationary=['cast','channel','shoot','guard','roar','throw'].includes(m.action);
+  // Blend the tail of recovery into locomotion instead of sliding in the old attack pose.
+  const locomotion=moving?1-start:1;m.windup*=locomotion;m.strike*=locomotion;
+  const w=m.windup,s=m.strike,stationary=['cast','channel','shoot','guard','roar','throw','spit'].includes(m.action);
   m.offset=(-2.8*w+(stationary?1.5:9)*s)*weight;
   m.lean=(stationary?.018:-.035)*w+(m.action==='tail'?-.085:stationary?-.025:.055)*s;
   m.scaleY+=(m.action==='slam'?.035:.015)*w-(m.action==='slam'?.04:.012)*s;
   m.scaleX-=.018*w;m.scaleX+=.025*s;
+  if(m.action==='pounce'){m.lift-=Math.sin(s*Math.PI)*3.5;m.lean-=.025*w;m.offset+=4*s;}
+  if(m.action==='charge'){m.lean+=.025*s;m.scaleY-=.015*w;}
+  if(m.action==='peck'){m.lean+=.045*s;m.lift+=1.5*s;}
+  if(m.action==='spit'){m.offset-=1.5*s;m.scaleY+=.012*w;}
  }
  if(m.state==='hit'){const p=Math.sin(clamp((now-unit.hit)/240)*Math.PI);m.offset=-4*p;m.lean=-.07*p;m.scaleX-=.035*p;}
  if(m.state==='dodge'){const p=Math.sin(clamp((now-unit.fxDodge)/280)*Math.PI);m.offset=-8*p;m.lean=-.1*p;}
@@ -188,10 +202,16 @@ function meshGeometry(f,height,now){
   let ox=0,oy=0;
   if(humanoid){
    const stride=Math.sin(phase+(u<.5?0:Math.PI));
-   ox+=stride*leg*leg*.035*gait;oy-=Math.max(0,stride)*leg*leg*.025*gait;
+   ox+=stride*leg*leg*.05*gait;oy-=Math.max(0,stride)*leg*leg*.035*gait;
    ox+=upper*(-.035*w+.07*s)*Math.max(.15,u);oy+=upper*(m.action==='shoot'?.008:-.025)*(w+s)*u;
    if(m.action==='slam'){oy+=upper*(-.065*w+.08*s);ox+=upper*.035*s;}
    if(m.action==='cast'||m.action==='channel'||m.action==='guard'){oy-=upper*.035*Math.sin((w+s)*Math.PI/2);ox+=side*upper*.025*(w+s);}
+   const arm=Math.sin(Math.PI*v)*Math.max(0,1-leg)*edge;
+   if(m.action==='shoot'){ox+=arm*(side<0?-.025*w:.055*s);oy-=arm*.02*w;}
+   if(m.action==='throw'){ox+=arm*(-.06*w+.09*s);oy+=arm*(-.045*w+.025*s);}
+   if(m.action==='punch'){ox+=arm*(side>0?-.045*w+.1*s:.025*w-.02*s);oy-=arm*.018*s;}
+   if(m.action==='dig'){oy+=upper*(-.045*w+.06*s);ox+=arm*(-.025*w+.05*s);}
+   if(m.action==='slash'){ox+=side*arm*(-.025*w+.04*s);oy-=arm*.025*Math.sin(s*Math.PI);}
    if(rig==='mummy'||rig==='mummyKing')ox+=Math.sin(phase)*leg*.012*gait;
   }else if(rig==='flyer'){
    oy+=flap*edge*.12*(.7+.3*(1-v));ox+=side*flap*.025;
@@ -200,24 +220,31 @@ function meshGeometry(f,height,now){
    ox+=Math.sin(phase+v*5)*Math.sin(v*Math.PI)*.045*gait;
    oy+=Math.sin(phase+u*5)*leg*.012*gait;
    ox+=upper*(-.06*w+.11*s);oy+=upper*(-.025*w+.035*s);
+   if(m.action==='spit'){ox-=upper*.065*s;oy-=upper*.04*w;}
   }else if(['spider','scorpion','crab'].includes(rig)){
    const step=Math.sin(phase+col*Math.PI/2+row*.8);
-   ox+=side*leg*step*.025*gait;oy-=Math.max(0,step)*edge*leg*.035*gait;
+   ox+=side*leg*step*.045*gait;oy-=Math.max(0,step)*edge*leg*.045*gait;
    ox+=side*upper*(.02*w-.04*s);oy-=upper*.025*w;
    if(m.action==='sting'){ox+=upper*(-.07*w+.11*s);oy+=upper*(-.08*w+.075*s);}
+   else if(m.action==='claw'){ox+=side*upper*(-.03*w+.05*s);oy+=upper*edge*.03*s;}
    else ox+=side*(1-edge)*.045*s;
+   if(m.action==='channel'||m.action==='spit'){oy-=upper*.035*w;ox+=side*upper*.025*(w-s);}
+   if(m.action==='guard'){ox-=side*upper*.035*(w+s);oy+=upper*.025*(w+s);}
   }else if(rig==='plant'){
    ox+=Math.sin(phase+v*2)*upper*.025*gait;
    oy-=leg*Math.max(0,Math.sin(phase+u*Math.PI))*.015*gait;
    ox+=upper*(-.055*w+.085*s);oy+=upper*(.025*w-.035*s);
   }else{
    const stride=Math.sin(phase+(u<.5?Math.PI:0));
-   ox+=stride*leg*leg*(rig==='heavy'?.025:.04)*gait;
+   ox+=stride*leg*leg*(rig==='heavy'?.035:.055)*gait;
    oy-=Math.max(0,stride)*leg*leg*(rig==='bird'?.045:.028)*gait;
    if(rig==='crawler')oy+=Math.sin(phase+u*5)*(1-u)*.012*gait;
    ox+=u*upper*(-.025*w+.065*s);oy+=upper*(m.action==='roar'?-.065*(w+s):.02*w-.025*s);
    if(m.action==='tail'){oy+=Math.sin(u*Math.PI*2)*(1-u)*.075*s;ox-=(1-u)*.045*s;}
    if(m.action==='slam'){oy+=upper*(-.045*w+.065*s);}
+   if(m.action==='bite'){const jaw=Math.max(0,(u-.45)*1.8)*Math.sin(v*Math.PI);ox+=jaw*.04*s;oy+=jaw*.025*Math.sin(s*Math.PI);}
+   if(m.action==='claw'){const paw=leg*Math.max(0,(u-.35)*1.5);ox+=paw*(-.035*w+.065*s);oy-=paw*.045*Math.sin(s*Math.PI);}
+   if(m.action==='peck'){ox+=u*upper*.035*s;oy+=u*upper*.055*s;}
   }
   const index=(row*(MESH_COLS+1)+col)*2;
   vertices[index]=dx+u*dw+ox*height;vertices[index+1]=dy+v*dh+oy*height;

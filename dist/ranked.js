@@ -151,7 +151,89 @@ function consumablePlan(unit,targets,match){
  if(unit.hp<unit.maxhp*.65){const guard=foods.find(i=>i.itemId==='stir-fried-greens');if(guard)return guard;}
  return unit.action?foods.find(i=>i.itemId!=='stir-fried-greens')||null:null;
 }
-function supportPlan(unit,all,targets,ctx,{free,visible,dashPoint,attack=null}){
+// Ranked decisions use only visible combat state. No rolls, resources or actors are changed by planning.
+function aiProfile(match){
+ const index=rankAt(match?.opponent?.rating||0).index;
+ return {index,caution:.18+index*.075,thinkMin:2000,thinkMax:3000};
+}
+function thinkTime(match,random=Math.random){const p=aiProfile(match);return p.thinkMin+Math.floor(Math.max(0,Math.min(1,random()))*(p.thinkMax-p.thinkMin));}
+function tacticalPoints(unit,targets,all){
+ const points=[],add=(x,y)=>points.push({x,y}),range=unit.basic?.range||unit.range||1.5,budget=unit.move||0;
+ for(const radius of [...new Set([.5,1.25,Math.min(2.5,budget),budget].filter(n=>n>.05&&n<=budget))])for(let i=0;i<8;i++)add(unit.x+Math.cos(i*Math.PI/4)*radius,unit.y+Math.sin(i*Math.PI/4)*radius);
+ for(const target of targets.slice(0,4))for(const radius of [Math.max(.85,range-.15),range+1])for(let i=0;i<8;i++)add(target.x+Math.cos(i*Math.PI/4)*radius,target.y+Math.sin(i*Math.PI/4)*radius);
+ for(const ally of all.filter(a=>a!==unit&&a.team===unit.team&&a.hp>0).slice(0,3))for(let i=0;i<4;i++)add(ally.x+Math.cos(i*Math.PI/2)*2.5,ally.y+Math.sin(i*Math.PI/2)*2.5);
+ return points;
+}
+function createTactics(unit,targets,ctx,{match=null,all=[],order=[],visible=()=>true,free=()=>true,canTravel=()=>true,hazards=[]}={}){
+ const C=root.RemnantCombat,N=root.RemnantNPCSkills,policy=aiProfile(match),distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+ const power=Math.max(7,R.effectiveStat(unit,'strength'),R.effectiveStat(unit,'innerPower')),range=unit.basic?.range||unit.range||1.5;
+ const stalled=Math.min(3,unit.rankedStalls||0),caution=policy.caution*(1-stalled*.12),cache=new Map();
+ const near=p=>Math.min(...targets.map(t=>distance(p,t))),initialGap=near(unit);
+ const friends=all.filter(a=>a!==unit&&a.team===unit.team&&a.hp>0),at=order.findIndex(a=>a.id===unit.id);
+ const turnDistance=a=>{const i=order.findIndex(t=>t.id===a.id);return i<0||at<0?999:(i-at+order.length)%order.length;};
+ function forecast(point){
+  const key=point.x.toFixed(3)+':'+point.y.toFixed(3);if(cache.has(key))return cache.get(key);
+  const victim={...unit,x:point.x,y:point.y},threats=[];let incoming=0,opening=0,cluster=0;
+  for(const enemy of targets){
+   if(enemy.hp<=0||root.RemnantMind?.protectedTarget(enemy,unit))continue;
+   const disabled=['stun','freeze','goldBind','madness','fear'].some(s=>enemy.statuses?.[s]);
+   const mover={...enemy,kit:enemy.kit||[enemy.basic,...(enemy.activeSkills||[])].filter(Boolean),action:true,bonus:true,turnCount:(enemy.turnCount||0)+1,mana:Math.min(enemy.maxMana,enemy.mana+R.energyRegen(enemy))};
+   const move=enemy.statuses?.root||enemy.statuses?.entangle?0:R.effectiveStat(enemy,'speed');
+   let best=0;
+   for(const skill of N.actionSkills(mover)){
+    const reach=skill.kind==='self'?skill.radius||0:(skill.range||0)+(skill.shape?0:skill.radius||0);
+    const gap=distance(point,enemy);if(gap>reach+move+.001)continue;
+    const origins=[enemy];
+    if(move>.05&&gap>.001){
+     const step=Math.min(move,Math.max(0,gap-reach+.04));
+     origins.push({x:enemy.x+(point.x-enemy.x)/gap*step,y:enemy.y+(point.y-enemy.y)/gap*step});
+     // Limited lateral samples account for firing lanes without running a second pathfinder.
+     for(const offset of [-.65,.65]){const angle=Math.atan2(enemy.y-point.y,enemy.x-point.x)+offset;origins.push({x:point.x+Math.cos(angle)*Math.max(.8,reach-.1),y:point.y+Math.sin(angle)*Math.max(.8,reach-.1)});}
+    }
+    const origin=origins.filter(p=>distance(enemy,p)<=move+.001&&distance(p,point)<=reach+.001&&(p===enemy||free(p,enemy)&&canTravel(enemy,p,enemy))&&(skill.overWalls||visible(p,point))).sort((a,b)=>distance(enemy,a)-distance(enemy,b))[0];
+    if(!origin)continue;
+    const preview=C.previewAttack(mover,victim,skill,ctx),hits=skill.strikes||skill.projectiles||1,chance=R.hitChance(mover,victim,skill.accuracyBonus||0);
+    const control=[skill.status,skill.aura,...(skill.statuses||[])].filter(e=>e&&['stun','freeze','silence','disarm','root'].includes(e.type)).reduce((n,e)=>n+(e.chance??100)/100*(R.effectRequiresHit(e)?chance:1),0);
+    const commitment=1-.4*Math.min(1,distance(enemy,origin)/Math.max(.01,move));
+    best=Math.max(best,((preview.min+preview.max)/2*hits*chance+control*power*.35)*commitment*(disabled?.15:1));
+    if(R.isArea(skill)&&friends.some(a=>distance(a,point)<(skill.radius||1.4)*1.7))cluster=Math.max(cluster,power*.25);
+   }
+   const backup=friends.some(a=>turnDistance(a)<turnDistance(enemy)&&distance(a,enemy)<=(a.basic?.range||a.range||1.5)+R.effectiveStat(a,'speed'));
+   const amount=best*(backup?.85:1);incoming+=amount;threats.push({id:enemy.id,amount});
+   if(range<3&&(enemy.basic?.range||enemy.range||1.5)>=3&&best>0){
+    const gap=distance(point,enemy),firing=enemy.basic?.range||enemy.range;
+    // Walking into a ready ranged attack without reaching melee concedes a free shot and kite.
+    if(gap>range+.1&&gap<=firing+.4)opening+=power*(.45+.2*Math.min(1,move/Math.max(1,range)));
+   }
+  }
+  let hazard=0;
+  for(const h of hazards)if(distance(point,h)<=(h.radius||.7)+.3)hazard+=power*.9;
+  const result={incoming,opening,cluster,hazard,threats};cache.set(key,result);return result;
+ }
+ function rate(point,attack=null,cost=0){
+  const position=attack?.landing||point,f=forecast(position),health=unit.hp+(unit.shield||0);
+  let prevented=0;
+  if(attack)for(const victim of attack.targets||[]){
+   const preview=C.previewAttack({...unit,...position},victim,attack.skill,ctx),hits=attack.skill.strikes||(attack.targets.length===1?attack.skill.projectiles:1)||1;
+   if(preview.min*hits>=victim.hp+(victim.shield||0))prevented+=(f.threats.find(t=>t.id===victim.id)?.amount||0)*R.hitChance(unit,victim,attack.skill.accuracyBonus||0)**hits;
+  }
+  const remaining=Math.max(0,f.incoming-prevented),lethal=remaining>=health;
+  const effective=Math.max(0,remaining-(unit.shield||0)),risk=(effective+f.cluster+f.hazard)/power*10;
+  const progress=Math.max(-2,Math.min(3,Math.max(range,initialGap)-Math.max(range,near(position))))*(.5+stalled*.6);
+  const kills=attack?.kills||0,opening=attack?0:f.opening/power*10;
+  const isolation=friends.length&&!attack?Math.max(0,Math.min(...friends.map(a=>distance(a,position)))-5)*.6:0;
+  const score=(attack?.score||0)+progress-cost*.2-caution*(risk*(unit.hp<unit.maxhp*.4?1.35:1)+opening+isolation+(lethal?12:0))+(kills?Math.min(14,kills*7):0);
+  return {score,...f,lethal};
+ }
+ function adjustAttack(plan,origin){
+  let score=plan.score;
+  if(plan.landing){const from=forecast(origin),to=forecast(plan.landing);score-=Math.max(0,to.incoming+to.hazard-from.incoming-from.hazard)/power*10*caution;}
+  if(plan.skill.hpCost&&unit.hp/unit.maxhp<.4)score-=plan.skill.hpCost*30*(1+caution);
+  return score;
+ }
+ return {policy,forecast,rate,adjustAttack};
+}
+function supportPlan(unit,all,targets,ctx,{free,visible,dashPoint,attack=null,outlook=null}){
  const N=root.RemnantNPCSkills,C=root.RemnantCombat,near=Math.min(...targets.map(t=>Math.hypot(t.x-unit.x,t.y-unit.y)));
  let best=null;
  for(const skill of unit.kit){
@@ -170,9 +252,16 @@ function supportPlan(unit,all,targets,ctx,{free,visible,dashPoint,attack=null}){
    }
    if(skill.revive&&target.hp<=0)value=14;
    if((skill.healing||skill.healArea||skill.missingHeal||skill.healHP||skill.healFlat)&&target.hp>0&&!target.statuses.disease&&target.hp<target.maxhp*.75)value+=6+(1-target.hp/target.maxhp)*5;
-   if((skill.shieldFlat||skill.shieldHealth||skill.shieldInnerPower)&&!target.shield&&near<4)value+=5;
+   const threatened=near<4||outlook?.incoming>0;
+   if((skill.shieldFlat||skill.shieldHealth||skill.shieldInnerPower)&&!target.shield&&threatened)value+=5+(outlook?.incoming>unit.hp*.4?3:0);
    if(skill.cleanse&&Object.keys(target.statuses).length)value+=5;
-   for(const buff of skill.buffs||[])if(!target.buffs[buff.type]&&near<5)value+=3;
+   for(const buff of skill.buffs||[])if(!target.buffs[buff.type]&&(near<5||threatened)){
+    if(/healing|regeneration/i.test(buff.type)&&(target.statuses.disease||target.hp>target.maxhp*.75))continue;
+    const defensive=/armor|ward|evasion|counter|mirage|guard|blessing/i.test(buff.type)||buff.statFlat?.armor||buff.statPercent?.magicResist;
+    value+=defensive&&threatened?5:attack?3:0;
+   }
+   if(skill.manaGainRatio&&unit.mana<unit.maxMana*.6)value+=Math.min(7,(unit.maxMana-unit.mana)*skill.manaGainRatio);
+   if(skill.hpCost)value-=skill.hpCost*(unit.hp<unit.maxhp*.4?45:10);
    if(skill.aura&&near<(skill.radius||3)+2)value+=4;
    if((skill.dash||skill.teleport)&&!skill.damageType&&N.canReposition(unit)&&(near<2.5||!attack&&near>(unit.basic?.range||unit.range||1.5))){point=dashPoint(skill.range);if(!point)continue;value=5;}
    if(skill.areaHealing){
@@ -221,5 +310,5 @@ function createUI(bridge){
  function close(){if(searchTimer)root.clearInterval(searchTimer);searchTimer=null;}
  return {render,close};
 }
-root.RemnantRanked={USER_NAMES,MIN_LEVEL,SEASON,PLACEMENTS,ROUND_LIMIT,RANKS,normalize,access,rankAt,currentRank,crest,seedRating,match,readyReason,ready,cancel,settle,actors,medicineProfile,consumableRemaining,spendConsumable,consumablePlan,supportPlan,createUI};
+root.RemnantRanked={USER_NAMES,MIN_LEVEL,SEASON,PLACEMENTS,ROUND_LIMIT,RANKS,normalize,access,rankAt,currentRank,crest,seedRating,match,readyReason,ready,cancel,settle,actors,aiProfile,thinkTime,tacticalPoints,createTactics,medicineProfile,consumableRemaining,spendConsumable,consumablePlan,supportPlan,createUI};
 })(globalThis);

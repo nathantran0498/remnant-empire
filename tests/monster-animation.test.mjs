@@ -114,3 +114,22 @@ for(const [zoneId,type]of [['irrowa','wolf'],['mawles-cave','venomCobra'],['mawl
   assert.ok(casts.some(c=>c.type===type&&c.action===c.expected&&c.state==='windup'),type+' '+JSON.stringify(casts));
  }finally{h.dom.window.close();}
 });
+
+test('attacks use anatomical actions rather than guard/caster fallbacks, including self AoE',()=>{
+ const m=model(),A=m.Art;
+ for(const [type,skillId,expected]of [
+  ['tombBrawler','attack','punch'],['tombBrawler','npc-tombBrawler-smash','slam'],
+  ['tattankhamun','npc-tattankhamun-wrath','slam'],['tombDigger','attack','dig'],
+  ['venomCobra','attack','spit'],['venomSpider','npc-venomSpider-spit','spit'],
+  ['venomSpider','npc-venomSpider-web','channel'],['shadowLeopard','npc-shadowLeopard-pounce','pounce'],
+  ['venomScorpion','attack','claw'],['venomScorpion','npc-venomScorpion-sting','sting'],['bird','attack','peck']]){
+  const a=actor(m,type),skill=a.kit.find(s=>s.id===skillId);assert.ok(skill,skillId);assert.equal(m.V.describe(skill,a).monsterAction,expected,skillId);
+ }
+});
+test('short movement eases to a stop and attack recovery blends into walking with no pose jump',()=>{
+ const m=model(),A=m.Art,a=actor(m,'tombDigger');a.walk=1;a.fxStride=.1;a.fxMoveStart=1000;
+ const moving=A.motion(a,1060);a.fxMoveStopGait=moving.gait;a.walk=0;a.fxMoveStop=1060;
+ assert.ok(Math.abs(A.motion(a,1060.001).gait-moving.gait)<.001);assert.equal(A.motion(a,1210).gait,0);
+ a.walk=1;a.fxMoveStart=1000;a.fxCast=cast(m,a,a.kit[0],650);
+ const blended=A.motion(a,1130);assert.equal(blended.windup,0);assert.equal(blended.strike,0);
+});

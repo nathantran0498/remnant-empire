@@ -1688,7 +1688,7 @@ function companionEquipment(build){
 }
 function companion(id){const build=COMPANIONS[id];if(!build)return null;const P=root.RemnantProgression,C=root.RemnantCombat,items=companionEquipment(build),p={classId:build.classId,level:build.level,ranks:build.ranks,equipment:Object.fromEntries(items.map(item=>[item.slot,item.id])),gearCounts:Object.fromEntries(items.map(item=>[item.id,1]))};
  const actor=C.makeActor(P.characterStats(p),{id,name:build.name,classId:build.classId,role:build.role+' · Đồng minh',level:build.level,team:'hero',equipmentItems:items,archetype:'guard',range:1.5,icon:R.CLASSES[build.classId].icon,x:3.5,y:7.5});actor.kit=[R.basicAttack(build.classId),...build.skills.map(id=>P.abilityFor(p,id))];actor.basic=actor.kit[0];return actor;}
-function usable(actor,skill){return skill.activation!=='passive'&&!(skill.id==='attack'&&actor.statuses.disarm)&&actor.hp>0&&!incapacitated(actor)&&(!actor.statuses.silence||skill.id==='attack'||skill.activation==='item')&&(skill.type==='bonus'?actor.bonus&&!actor.statuses.paralysis&&!actor.statuses.electricShock:actor.action)&&actor.mana>=root.RemnantCombat.skillCost(actor,skill)&&!R.cooldownRemaining(actor.cooldowns?.[skill.id],actor.turnCount);}
+function usable(actor,skill){return skill.activation!=='passive'&&!(skill.id==='attack'&&actor.statuses.disarm)&&actor.hp>0&&!incapacitated(actor)&&(!actor.statuses.silence||skill.id==='attack'||skill.activation==='item')&&(!skill.minHealthRatio||actor.hp/actor.maxhp>skill.minHealthRatio)&&(!skill.hpCost||actor.hp>Math.max(1,Math.floor(actor.maxhp*skill.hpCost)))&&(skill.type==='bonus'?actor.bonus&&!actor.statuses.paralysis&&!actor.statuses.electricShock:actor.action)&&actor.mana>=root.RemnantCombat.skillCost(actor,skill)&&!R.cooldownRemaining(actor.cooldowns?.[skill.id],actor.turnCount);}
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const incapacitated=unit=>unit.statuses.stun||unit.statuses.freeze||unit.statuses.goldBind;
 const canReposition=unit=>!incapacitated(unit)&&R.effectiveStat(unit,'speed')>0;
@@ -1724,7 +1724,7 @@ function energyReservation(unit,targets,ctx,visible=()=>true){
  }
  return reserve;
 }
-function attackPlan(unit,observers,ctx,{visible=()=>true,landingNear=()=>null,lookAhead=true}={}){
+function attackPlan(unit,observers,ctx,{visible=()=>true,landingNear=()=>null,lookAhead=true,scorePlan=null}={}){
  const C=root.RemnantCombat,skills=actionSkills(unit),power=Math.max(7,R.effectiveStat(unit,'innerPower'),R.effectiveStat(unit,'strength'));
  const reserve=R.energyRegen(unit),reserveCost=lookAhead?energyReservation(unit,observers,ctx,visible):0;
  let best=null;
@@ -1764,7 +1764,9 @@ function attackPlan(unit,observers,ctx,{visible=()=>true,landingNear=()=>null,lo
     if(!kills&&reserveCost&&unit.mana-cost+reserve<reserveCost)score-=7;
    }
    const target=targets.reduce((best,t)=>t.hp+(t.shield||0)<best.hp+(best.shield||0)?t:best,targets[0]);
-   if(!best||score>best.score)best={skill,target,point,targets,landing,score,kills,reserveCost};
+   const candidate={skill,target,point,targets,landing,score,kills,reserveCost};
+   if(scorePlan)candidate.score=scorePlan(candidate,unit);
+   if(!best||candidate.score>best.score)best=candidate;
   }
  }
  return best;
@@ -4159,12 +4161,20 @@ function actionFor(unit,skill={},visual={}){
  const id=skill.id||'',style=visual?.style||unit.fxCast?.style||'';
  if(/howl|roar|shriek|screech/.test(id))return 'roar';
  if(/tail|sweep/.test(id)&&rig==='crawler')return 'tail';
- if(skill.kind==='self'||skill.kind==='buff'||['armor','shield','precision','evade','warcry','heal'].includes(style))return 'guard';
+ const damage=!!root.RemnantRules.damageTypeOf(skill);
+ if(!damage&&(skill.kind==='self'||skill.kind==='buff'||['armor','shield','precision','evade','warcry','heal'].includes(style)))return 'guard';
+ if(skill.leap||/pounce|lunge/.test(id))return 'pounce';
+ if(/charge/.test(id))return 'charge';
  if(style==='chain'||style==='web')return 'channel';
  if(rig==='archer'&&skill.range>2)return 'shoot';
  if(style==='stone'||style==='banana'||style==='piercing'&&rig==='ape')return 'throw';
+ if(['serpent','spider'].includes(rig)&&skill.range>2&&damage)return 'spit';
+ if(rig==='plant'&&damage&&skill.range<=2)return 'bite';
+ if(rig==='brawler'&&damage)return skill.radius?'slam':'punch';
+ if((unit.foeType||unit.species)==='tombDigger'&&(id==='attack'||/shovel/.test(id)))return 'dig';
  if(['firebolt','darkbolt','arcane','poison','curse','lightning','tempest','smoke'].includes(style)||['caster','plant'].includes(rig))return 'cast';
- if(/sting/.test(id)||rig==='scorpion'&&skill.id==='attack')return 'sting';
+ if(/sting/.test(id))return 'sting';
+ if(rig==='bird')return 'peck';
  if(['hammer','bash','quake'].includes(style))return 'slam';
  if(['runner','crawler','serpent','flyer'].includes(rig)||style==='fang')return 'bite';
  if(['spider','scorpion','crab','heavy','ape','bird'].includes(rig))return 'claw';
@@ -4175,7 +4185,7 @@ function creatureMotion(unit,now,m,castActive,elapsed){
  const rig=monsterRig(unit);if(!rig)return m;if(m.still||['down','frozen'].includes(m.state))return {...m,rig,scaleX:1,scaleY:1};
  const moving=!!unit.walk&&!unit.fxForcedMove,pace=RIG_PACE[rig],phase=(unit.fxStride||unit.walk||0)*pace*TAU;
  const start=Number.isFinite(unit.fxMoveStart)?smooth((now-unit.fxMoveStart)/120):1;
- const fade=Number.isFinite(unit.fxMoveStop)?1-smooth((now-unit.fxMoveStop)/140):0;
+ const fade=Number.isFinite(unit.fxMoveStop)?(unit.fxMoveStopGait??1)*(1-smooth((now-unit.fxMoveStop)/140)):0;
  const gait=moving?start:fade,breathe=Math.sin(now/850+(unit.x||0)*.7),step=Math.sin(phase);
  Object.assign(m,{rig,gait,phase,step,scaleX:1,scaleY:1,windup:0,strike:0,recover:0,action:unit.fxCast?.action||actionFor(unit,{},unit.fxCast)});
  // The rig supplies continuous in-between poses instead of snapping four atlas
@@ -4189,11 +4199,17 @@ function creatureMotion(unit,now,m,castActive,elapsed){
   if(elapsed<release)m.windup=smooth(elapsed/Math.max(1,release));
   else if(elapsed<release+flight){const t=clamp((elapsed-release)/Math.max(1,flight));m.windup=1-smooth(t/.4);m.strike=smooth(t/.72);}
   else {m.recover=1-smooth((elapsed-release-flight)/Math.max(1,cast.duration-release-flight));m.strike=m.recover;}
-  const w=m.windup,s=m.strike,stationary=['cast','channel','shoot','guard','roar','throw'].includes(m.action);
+  // Blend the tail of recovery into locomotion instead of sliding in the old attack pose.
+  const locomotion=moving?1-start:1;m.windup*=locomotion;m.strike*=locomotion;
+  const w=m.windup,s=m.strike,stationary=['cast','channel','shoot','guard','roar','throw','spit'].includes(m.action);
   m.offset=(-2.8*w+(stationary?1.5:9)*s)*weight;
   m.lean=(stationary?.018:-.035)*w+(m.action==='tail'?-.085:stationary?-.025:.055)*s;
   m.scaleY+=(m.action==='slam'?.035:.015)*w-(m.action==='slam'?.04:.012)*s;
   m.scaleX-=.018*w;m.scaleX+=.025*s;
+  if(m.action==='pounce'){m.lift-=Math.sin(s*Math.PI)*3.5;m.lean-=.025*w;m.offset+=4*s;}
+  if(m.action==='charge'){m.lean+=.025*s;m.scaleY-=.015*w;}
+  if(m.action==='peck'){m.lean+=.045*s;m.lift+=1.5*s;}
+  if(m.action==='spit'){m.offset-=1.5*s;m.scaleY+=.012*w;}
  }
  if(m.state==='hit'){const p=Math.sin(clamp((now-unit.hit)/240)*Math.PI);m.offset=-4*p;m.lean=-.07*p;m.scaleX-=.035*p;}
  if(m.state==='dodge'){const p=Math.sin(clamp((now-unit.fxDodge)/280)*Math.PI);m.offset=-8*p;m.lean=-.1*p;}
@@ -4272,10 +4288,16 @@ function meshGeometry(f,height,now){
   let ox=0,oy=0;
   if(humanoid){
    const stride=Math.sin(phase+(u<.5?0:Math.PI));
-   ox+=stride*leg*leg*.035*gait;oy-=Math.max(0,stride)*leg*leg*.025*gait;
+   ox+=stride*leg*leg*.05*gait;oy-=Math.max(0,stride)*leg*leg*.035*gait;
    ox+=upper*(-.035*w+.07*s)*Math.max(.15,u);oy+=upper*(m.action==='shoot'?.008:-.025)*(w+s)*u;
    if(m.action==='slam'){oy+=upper*(-.065*w+.08*s);ox+=upper*.035*s;}
    if(m.action==='cast'||m.action==='channel'||m.action==='guard'){oy-=upper*.035*Math.sin((w+s)*Math.PI/2);ox+=side*upper*.025*(w+s);}
+   const arm=Math.sin(Math.PI*v)*Math.max(0,1-leg)*edge;
+   if(m.action==='shoot'){ox+=arm*(side<0?-.025*w:.055*s);oy-=arm*.02*w;}
+   if(m.action==='throw'){ox+=arm*(-.06*w+.09*s);oy+=arm*(-.045*w+.025*s);}
+   if(m.action==='punch'){ox+=arm*(side>0?-.045*w+.1*s:.025*w-.02*s);oy-=arm*.018*s;}
+   if(m.action==='dig'){oy+=upper*(-.045*w+.06*s);ox+=arm*(-.025*w+.05*s);}
+   if(m.action==='slash'){ox+=side*arm*(-.025*w+.04*s);oy-=arm*.025*Math.sin(s*Math.PI);}
    if(rig==='mummy'||rig==='mummyKing')ox+=Math.sin(phase)*leg*.012*gait;
   }else if(rig==='flyer'){
    oy+=flap*edge*.12*(.7+.3*(1-v));ox+=side*flap*.025;
@@ -4284,24 +4306,31 @@ function meshGeometry(f,height,now){
    ox+=Math.sin(phase+v*5)*Math.sin(v*Math.PI)*.045*gait;
    oy+=Math.sin(phase+u*5)*leg*.012*gait;
    ox+=upper*(-.06*w+.11*s);oy+=upper*(-.025*w+.035*s);
+   if(m.action==='spit'){ox-=upper*.065*s;oy-=upper*.04*w;}
   }else if(['spider','scorpion','crab'].includes(rig)){
    const step=Math.sin(phase+col*Math.PI/2+row*.8);
-   ox+=side*leg*step*.025*gait;oy-=Math.max(0,step)*edge*leg*.035*gait;
+   ox+=side*leg*step*.045*gait;oy-=Math.max(0,step)*edge*leg*.045*gait;
    ox+=side*upper*(.02*w-.04*s);oy-=upper*.025*w;
    if(m.action==='sting'){ox+=upper*(-.07*w+.11*s);oy+=upper*(-.08*w+.075*s);}
+   else if(m.action==='claw'){ox+=side*upper*(-.03*w+.05*s);oy+=upper*edge*.03*s;}
    else ox+=side*(1-edge)*.045*s;
+   if(m.action==='channel'||m.action==='spit'){oy-=upper*.035*w;ox+=side*upper*.025*(w-s);}
+   if(m.action==='guard'){ox-=side*upper*.035*(w+s);oy+=upper*.025*(w+s);}
   }else if(rig==='plant'){
    ox+=Math.sin(phase+v*2)*upper*.025*gait;
    oy-=leg*Math.max(0,Math.sin(phase+u*Math.PI))*.015*gait;
    ox+=upper*(-.055*w+.085*s);oy+=upper*(.025*w-.035*s);
   }else{
    const stride=Math.sin(phase+(u<.5?Math.PI:0));
-   ox+=stride*leg*leg*(rig==='heavy'?.025:.04)*gait;
+   ox+=stride*leg*leg*(rig==='heavy'?.035:.055)*gait;
    oy-=Math.max(0,stride)*leg*leg*(rig==='bird'?.045:.028)*gait;
    if(rig==='crawler')oy+=Math.sin(phase+u*5)*(1-u)*.012*gait;
    ox+=u*upper*(-.025*w+.065*s);oy+=upper*(m.action==='roar'?-.065*(w+s):.02*w-.025*s);
    if(m.action==='tail'){oy+=Math.sin(u*Math.PI*2)*(1-u)*.075*s;ox-=(1-u)*.045*s;}
    if(m.action==='slam'){oy+=upper*(-.045*w+.065*s);}
+   if(m.action==='bite'){const jaw=Math.max(0,(u-.45)*1.8)*Math.sin(v*Math.PI);ox+=jaw*.04*s;oy+=jaw*.025*Math.sin(s*Math.PI);}
+   if(m.action==='claw'){const paw=leg*Math.max(0,(u-.35)*1.5);ox+=paw*(-.035*w+.065*s);oy-=paw*.045*Math.sin(s*Math.PI);}
+   if(m.action==='peck'){ox+=u*upper*.035*s;oy+=u*upper*.055*s;}
   }
   const index=(row*(MESH_COLS+1)+col)*2;
   vertices[index]=dx+u*dw+ox*height;vertices[index+1]=dy+v*dh+oy*height;
@@ -6196,7 +6225,7 @@ const MELEE=new Set(['heavy','rend','cleave','breaker','hammer','bash','verdict'
 const reduced=()=>!!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 function describe(skill,actor={}){let def=CATALOG[skill.id]||(skill.id==='attack'?VALE_BASIC[actor.foeType||actor.archetype]:null);if(skill.ownerId==='anastasia')def={style:skill.mindField?'shield':skill.mindCharm?'curse':skill.id==='anastasia-lock'?'chain':skill.id==='anastasia-veil'?'mirage':skill.id==='anastasia-push'?'gale':skill.activation==='passive'?'passive':'darkbolt',color:'#8ebaff'};if(skill.ownerId==='cynthia')def={style:skill.psychicForce?'gale':skill.psychicWire?'chain':skill.psychicSwap?'mirage':skill.activation==='passive'?'armor':skill.psychicPincer?'assassinate':'cleave',color:'#c5a5ff'};if(skill.ownerId==='fleurdelys')def={style:skill.returningBlade?'waterReflux':skill.tidalStep?'tidalDash':skill.revive?'heal':skill.element==='wind'?'gale':skill.activation==='passive'?'passive':'cleave',color:skill.element==='wind'?'#b7f2e2':'#6dcff3'};if(skill.ownerId==='bruno')def={style:skill.grapple?'chain':skill.challenge?'precision':skill.flank?'cleave':skill.hookCombo?'assassinate':skill.activation==='passive'?'passive':'stab',color:'#dfbf86'};if(skill.ownerId==='carlia')def={style:skill.id==='carlia-dissonance'?'sonicBurst':skill.id==='carlia-concerto'?'concerto':skill.id==='attack'?'musicBolt':'melody',color:skill.id==='carlia-serenity'?'#92e6b5':'#ebcd7c'};if(skill.ownerId==='wrathnar')def={style:{attack:'heavy','wrathnar-dance':'cleave','wrathnar-guard':'armor','wrathnar-blessing':'blessing','wrathnar-suppress':'chain','wrathnar-fate':'hammer','wrathnar-mastery':'passive'}[skill.id]||'heavy',color:'#e8c17a'};if(skill.ownerId==='robin')def={style:{attack:'cleave','robin-twin':'dagger','robin-step':'mirage','robin-darkblade':'assassinate','robin-hide':'evade','robin-dance':'daggerstorm','robin-deathblade':'passive'}[skill.id]||'dagger',color:'#f46783'};if(skill.ownerId==='zagreus')def={style:{attack:'cleave','zagreus-shock':'lightning','zagreus-armor':'armor','zagreus-windblade':'cleave','zagreus-rain':'healingRain','zagreus-storm':'stormVortex','zagreus-bloodline':'passive'}[skill.id]||'lightning',color:'#b598f3'};if(skill.ownerId==='sativa')def={style:{'attack':'darkbolt','sativa-poison':'firebolt','sativa-curse':'curse','sativa-vines':'chain','sativa-bind':'chain','sativa-parasite':'poison','sativa-dark':'passive'}[skill.id]||'arcane',color:'#69d9aa'};if(skill.ownerId==='samaira')def={style:{'samaira-shot':'piercing','samaira-rose':'precision','samaira-summon':'curse','samaira-slash':'cleave','samaira-burst':'fireball','samaira-agile':'passive'}[skill.id]||'arcane',color:'#77ebf1'};if(skill.dualAttack)def={style:actor.fxRanged?'arrow':'cleave',color:'#77ebf1'};if(actor.species==='soulHound')def={style:'claw',color:COLORS.shadow};if(!def&&skill.activation==='item')def=skill.food?{style:'blessing',color:COLORS.nature}:{style:skill.healing?'heal':'energy',color:skill.healing?COLORS.heal:COLORS.energy};if(!def&&skill.id==='attack'){const role=actor.classId||actor.species||actor.archetype||actor.id;const v={flowerchomper:['fang','nature'],silverlion:['claw','steel'],monkey:['stone','steel'],venomCobra:['darkbolt','poison'],venomSpider:['darkbolt','poison'],venomScorpion:['claw','nature'],tombDigger:['heavy','steel'],tombMage:['arcane','energy'],tombBrawler:['hammer','shadow'],tombThief:['stab','steel'],tattankhamun:['heavy','gold'],tombMummy:['claw','steel'],caveApe:['heavy','steel'],caveBear:['claw','steel'],Fighter:['heavy','steel'],Paladin:['hammer','gold'],Rogue:['stab','steel'],Ranger:['arrow','nature'],Wizard:['arcane','ice'],Warlock:['darkbolt','shadow'],frontierThief:['stab','steel'],frontierInfantry:['heavy','steel'],frontierArcher:['arrow','steel'],leopard:['fang','blood'],bear:['claw','steel'],greatBear:['claw','steel'],bearCub:['claw','steel'],wolf:['fang','blood'],bat:['fang','blood'],bird:['claw','steel'],infected:['heavy','poison'],darkSorcerer:['darkbolt','shadow'],crocodile:['fang','poison'],lumberjack:['heavy','steel'],darktree:['darkbolt','nature'],guard:['heavy','steel'],archer:['arrow','nature'],mage:['arcane','shadow']}[role]||['heavy','steel'];def={style:v[0],color:COLORS[v[1]]};}def=COMPANION_FINAL[skill.id]||def||{style:skill.kind==='self'?'blessing':'arcane',color:COLORS.shadow};const casterFamily=Object.keys(CASTER_EXTRA).find(id=>skill.id?.startsWith(id.toLowerCase()+'-')||skill.id==='attack'&&actor.classId===id);const family=Object.keys(MARTIAL_EXTRA).find(id=>skill.id?.startsWith(id.toLowerCase()+'-')||skill.id==='attack'&&actor.classId===id);const monsterAction=root.RemnantActors?.actionFor(actor,skill,def);return {...def,...(monsterAction?{monsterAction}:{}),...(casterFamily?{casterFamily,skillId:skill.id,variant:(GROUPS[casterFamily].findIndex(x=>x[0]===skill.id)+1)||0}:{}),...(family?{martialFamily:family,skillId:skill.id,variant:(GROUPS[family].findIndex(x=>x[0]===skill.id)+1)||0}:{}),passive:skill.activation==='passive',leap:!!skill.leap,radius:skill.radius||0,range:skill.range||0,width:skill.width||1,angle:skill.angle||Math.PI/3,shape:skill.shape||null,area:!!(skill.radius||skill.shape),self:skill.kind==='self'||skill.kind==='buff'||skill.activation==='item',ground:!!(skill.radius||skill.shape||['trap','zone'].includes(skill.kind))};}
 function duration(def,phase){
- const anticipation={bite:200,claw:220,slash:240,slam:320,tail:290,shoot:280,throw:260,cast:330,channel:360,guard:260,roar:330};
+ const anticipation={bite:200,claw:220,slash:240,slam:320,tail:290,shoot:280,throw:260,cast:330,channel:360,guard:260,roar:330,spit:280,pounce:280,charge:300,peck:220,punch:240,dig:310};
  const ms=phase==='recover'?(def.monsterAction?220:160):phase==='cast'?(anticipation[def.monsterAction]||240):phase==='impact'?(['meteor','bloodmoon','quake'].includes(def.style)?760:520):def.style==='meteor'?500:def.style==='lightning'?170:MELEE.has(def.style)?280:SUPPORT.has(def.style)?300:420;
  return reduced()?Math.min(ms,110):ms;
 }
@@ -6810,7 +6839,89 @@ function consumablePlan(unit,targets,match){
  if(unit.hp<unit.maxhp*.65){const guard=foods.find(i=>i.itemId==='stir-fried-greens');if(guard)return guard;}
  return unit.action?foods.find(i=>i.itemId!=='stir-fried-greens')||null:null;
 }
-function supportPlan(unit,all,targets,ctx,{free,visible,dashPoint,attack=null}){
+// Ranked decisions use only visible combat state. No rolls, resources or actors are changed by planning.
+function aiProfile(match){
+ const index=rankAt(match?.opponent?.rating||0).index;
+ return {index,caution:.18+index*.075,thinkMin:2000,thinkMax:3000};
+}
+function thinkTime(match,random=Math.random){const p=aiProfile(match);return p.thinkMin+Math.floor(Math.max(0,Math.min(1,random()))*(p.thinkMax-p.thinkMin));}
+function tacticalPoints(unit,targets,all){
+ const points=[],add=(x,y)=>points.push({x,y}),range=unit.basic?.range||unit.range||1.5,budget=unit.move||0;
+ for(const radius of [...new Set([.5,1.25,Math.min(2.5,budget),budget].filter(n=>n>.05&&n<=budget))])for(let i=0;i<8;i++)add(unit.x+Math.cos(i*Math.PI/4)*radius,unit.y+Math.sin(i*Math.PI/4)*radius);
+ for(const target of targets.slice(0,4))for(const radius of [Math.max(.85,range-.15),range+1])for(let i=0;i<8;i++)add(target.x+Math.cos(i*Math.PI/4)*radius,target.y+Math.sin(i*Math.PI/4)*radius);
+ for(const ally of all.filter(a=>a!==unit&&a.team===unit.team&&a.hp>0).slice(0,3))for(let i=0;i<4;i++)add(ally.x+Math.cos(i*Math.PI/2)*2.5,ally.y+Math.sin(i*Math.PI/2)*2.5);
+ return points;
+}
+function createTactics(unit,targets,ctx,{match=null,all=[],order=[],visible=()=>true,free=()=>true,canTravel=()=>true,hazards=[]}={}){
+ const C=root.RemnantCombat,N=root.RemnantNPCSkills,policy=aiProfile(match),distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+ const power=Math.max(7,R.effectiveStat(unit,'strength'),R.effectiveStat(unit,'innerPower')),range=unit.basic?.range||unit.range||1.5;
+ const stalled=Math.min(3,unit.rankedStalls||0),caution=policy.caution*(1-stalled*.12),cache=new Map();
+ const near=p=>Math.min(...targets.map(t=>distance(p,t))),initialGap=near(unit);
+ const friends=all.filter(a=>a!==unit&&a.team===unit.team&&a.hp>0),at=order.findIndex(a=>a.id===unit.id);
+ const turnDistance=a=>{const i=order.findIndex(t=>t.id===a.id);return i<0||at<0?999:(i-at+order.length)%order.length;};
+ function forecast(point){
+  const key=point.x.toFixed(3)+':'+point.y.toFixed(3);if(cache.has(key))return cache.get(key);
+  const victim={...unit,x:point.x,y:point.y},threats=[];let incoming=0,opening=0,cluster=0;
+  for(const enemy of targets){
+   if(enemy.hp<=0||root.RemnantMind?.protectedTarget(enemy,unit))continue;
+   const disabled=['stun','freeze','goldBind','madness','fear'].some(s=>enemy.statuses?.[s]);
+   const mover={...enemy,kit:enemy.kit||[enemy.basic,...(enemy.activeSkills||[])].filter(Boolean),action:true,bonus:true,turnCount:(enemy.turnCount||0)+1,mana:Math.min(enemy.maxMana,enemy.mana+R.energyRegen(enemy))};
+   const move=enemy.statuses?.root||enemy.statuses?.entangle?0:R.effectiveStat(enemy,'speed');
+   let best=0;
+   for(const skill of N.actionSkills(mover)){
+    const reach=skill.kind==='self'?skill.radius||0:(skill.range||0)+(skill.shape?0:skill.radius||0);
+    const gap=distance(point,enemy);if(gap>reach+move+.001)continue;
+    const origins=[enemy];
+    if(move>.05&&gap>.001){
+     const step=Math.min(move,Math.max(0,gap-reach+.04));
+     origins.push({x:enemy.x+(point.x-enemy.x)/gap*step,y:enemy.y+(point.y-enemy.y)/gap*step});
+     // Limited lateral samples account for firing lanes without running a second pathfinder.
+     for(const offset of [-.65,.65]){const angle=Math.atan2(enemy.y-point.y,enemy.x-point.x)+offset;origins.push({x:point.x+Math.cos(angle)*Math.max(.8,reach-.1),y:point.y+Math.sin(angle)*Math.max(.8,reach-.1)});}
+    }
+    const origin=origins.filter(p=>distance(enemy,p)<=move+.001&&distance(p,point)<=reach+.001&&(p===enemy||free(p,enemy)&&canTravel(enemy,p,enemy))&&(skill.overWalls||visible(p,point))).sort((a,b)=>distance(enemy,a)-distance(enemy,b))[0];
+    if(!origin)continue;
+    const preview=C.previewAttack(mover,victim,skill,ctx),hits=skill.strikes||skill.projectiles||1,chance=R.hitChance(mover,victim,skill.accuracyBonus||0);
+    const control=[skill.status,skill.aura,...(skill.statuses||[])].filter(e=>e&&['stun','freeze','silence','disarm','root'].includes(e.type)).reduce((n,e)=>n+(e.chance??100)/100*(R.effectRequiresHit(e)?chance:1),0);
+    const commitment=1-.4*Math.min(1,distance(enemy,origin)/Math.max(.01,move));
+    best=Math.max(best,((preview.min+preview.max)/2*hits*chance+control*power*.35)*commitment*(disabled?.15:1));
+    if(R.isArea(skill)&&friends.some(a=>distance(a,point)<(skill.radius||1.4)*1.7))cluster=Math.max(cluster,power*.25);
+   }
+   const backup=friends.some(a=>turnDistance(a)<turnDistance(enemy)&&distance(a,enemy)<=(a.basic?.range||a.range||1.5)+R.effectiveStat(a,'speed'));
+   const amount=best*(backup?.85:1);incoming+=amount;threats.push({id:enemy.id,amount});
+   if(range<3&&(enemy.basic?.range||enemy.range||1.5)>=3&&best>0){
+    const gap=distance(point,enemy),firing=enemy.basic?.range||enemy.range;
+    // Walking into a ready ranged attack without reaching melee concedes a free shot and kite.
+    if(gap>range+.1&&gap<=firing+.4)opening+=power*(.45+.2*Math.min(1,move/Math.max(1,range)));
+   }
+  }
+  let hazard=0;
+  for(const h of hazards)if(distance(point,h)<=(h.radius||.7)+.3)hazard+=power*.9;
+  const result={incoming,opening,cluster,hazard,threats};cache.set(key,result);return result;
+ }
+ function rate(point,attack=null,cost=0){
+  const position=attack?.landing||point,f=forecast(position),health=unit.hp+(unit.shield||0);
+  let prevented=0;
+  if(attack)for(const victim of attack.targets||[]){
+   const preview=C.previewAttack({...unit,...position},victim,attack.skill,ctx),hits=attack.skill.strikes||(attack.targets.length===1?attack.skill.projectiles:1)||1;
+   if(preview.min*hits>=victim.hp+(victim.shield||0))prevented+=(f.threats.find(t=>t.id===victim.id)?.amount||0)*R.hitChance(unit,victim,attack.skill.accuracyBonus||0)**hits;
+  }
+  const remaining=Math.max(0,f.incoming-prevented),lethal=remaining>=health;
+  const effective=Math.max(0,remaining-(unit.shield||0)),risk=(effective+f.cluster+f.hazard)/power*10;
+  const progress=Math.max(-2,Math.min(3,Math.max(range,initialGap)-Math.max(range,near(position))))*(.5+stalled*.6);
+  const kills=attack?.kills||0,opening=attack?0:f.opening/power*10;
+  const isolation=friends.length&&!attack?Math.max(0,Math.min(...friends.map(a=>distance(a,position)))-5)*.6:0;
+  const score=(attack?.score||0)+progress-cost*.2-caution*(risk*(unit.hp<unit.maxhp*.4?1.35:1)+opening+isolation+(lethal?12:0))+(kills?Math.min(14,kills*7):0);
+  return {score,...f,lethal};
+ }
+ function adjustAttack(plan,origin){
+  let score=plan.score;
+  if(plan.landing){const from=forecast(origin),to=forecast(plan.landing);score-=Math.max(0,to.incoming+to.hazard-from.incoming-from.hazard)/power*10*caution;}
+  if(plan.skill.hpCost&&unit.hp/unit.maxhp<.4)score-=plan.skill.hpCost*30*(1+caution);
+  return score;
+ }
+ return {policy,forecast,rate,adjustAttack};
+}
+function supportPlan(unit,all,targets,ctx,{free,visible,dashPoint,attack=null,outlook=null}){
  const N=root.RemnantNPCSkills,C=root.RemnantCombat,near=Math.min(...targets.map(t=>Math.hypot(t.x-unit.x,t.y-unit.y)));
  let best=null;
  for(const skill of unit.kit){
@@ -6829,9 +6940,16 @@ function supportPlan(unit,all,targets,ctx,{free,visible,dashPoint,attack=null}){
    }
    if(skill.revive&&target.hp<=0)value=14;
    if((skill.healing||skill.healArea||skill.missingHeal||skill.healHP||skill.healFlat)&&target.hp>0&&!target.statuses.disease&&target.hp<target.maxhp*.75)value+=6+(1-target.hp/target.maxhp)*5;
-   if((skill.shieldFlat||skill.shieldHealth||skill.shieldInnerPower)&&!target.shield&&near<4)value+=5;
+   const threatened=near<4||outlook?.incoming>0;
+   if((skill.shieldFlat||skill.shieldHealth||skill.shieldInnerPower)&&!target.shield&&threatened)value+=5+(outlook?.incoming>unit.hp*.4?3:0);
    if(skill.cleanse&&Object.keys(target.statuses).length)value+=5;
-   for(const buff of skill.buffs||[])if(!target.buffs[buff.type]&&near<5)value+=3;
+   for(const buff of skill.buffs||[])if(!target.buffs[buff.type]&&(near<5||threatened)){
+    if(/healing|regeneration/i.test(buff.type)&&(target.statuses.disease||target.hp>target.maxhp*.75))continue;
+    const defensive=/armor|ward|evasion|counter|mirage|guard|blessing/i.test(buff.type)||buff.statFlat?.armor||buff.statPercent?.magicResist;
+    value+=defensive&&threatened?5:attack?3:0;
+   }
+   if(skill.manaGainRatio&&unit.mana<unit.maxMana*.6)value+=Math.min(7,(unit.maxMana-unit.mana)*skill.manaGainRatio);
+   if(skill.hpCost)value-=skill.hpCost*(unit.hp<unit.maxhp*.4?45:10);
    if(skill.aura&&near<(skill.radius||3)+2)value+=4;
    if((skill.dash||skill.teleport)&&!skill.damageType&&N.canReposition(unit)&&(near<2.5||!attack&&near>(unit.basic?.range||unit.range||1.5))){point=dashPoint(skill.range);if(!point)continue;value=5;}
    if(skill.areaHealing){
@@ -6880,7 +6998,7 @@ function createUI(bridge){
  function close(){if(searchTimer)root.clearInterval(searchTimer);searchTimer=null;}
  return {render,close};
 }
-root.RemnantRanked={USER_NAMES,MIN_LEVEL,SEASON,PLACEMENTS,ROUND_LIMIT,RANKS,normalize,access,rankAt,currentRank,crest,seedRating,match,readyReason,ready,cancel,settle,actors,medicineProfile,consumableRemaining,spendConsumable,consumablePlan,supportPlan,createUI};
+root.RemnantRanked={USER_NAMES,MIN_LEVEL,SEASON,PLACEMENTS,ROUND_LIMIT,RANKS,normalize,access,rankAt,currentRank,crest,seedRating,match,readyReason,ready,cancel,settle,actors,aiProfile,thinkTime,tacticalPoints,createTactics,medicineProfile,consumableRemaining,spendConsumable,consumablePlan,supportPlan,createUI};
 })(globalThis);
 
 ;
@@ -6941,7 +7059,7 @@ function resetArenaCamera(){cancelArenaPan();setArenaCamera(0,0);}
 
 let arena=A.get(A.DEFAULT),obstacles=arena.obstacles;
 let mainHero=null,hero=null,enemies=[],allies=[],profile=null,skills=[],round=1,turn='hero',mode=null,selected=null,pending=null,hover=null,nav=null,busy=false,ended=false,started=false,confirmOpen=false,logEntries=[],effects=[],traps=[],zones=[],speed=1,epoch=0,cooldowns={},itemAbilities=[],toastTimer,pendingNewProfile=null,creationClass='Fighter',creationGender='male',currentOrder=[],turnIndex=0,cycleRunning=false;
-let openingActive=false;
+let openingActive=false,thinkingActorId=null;
 let psychicSource='self',psychicForce='push';
 let battleLaunched=false,lastAdventure=null,activeView='character',effectPinned=false,effectAnchor=null,combatInfoQueued=false,arenaResizeQueued=false,encounterContext=null,exploration=null,commerce=null,questUI=null,questKills=new Set();
 const companionUI=CP.createUI({profile:()=>profile,canEdit:()=>canEquip(),notify,changed(){saveProfile();if(!battleLaunched)init();menus.refresh();}});
@@ -6960,7 +7078,7 @@ function arenaMatch(){return encounterContext?.ranked?profile?.ranked?.current:n
 function battleProfile(){return arenaMatch()?.player||profile;}
 function captureRanked(turnStarted=true){
  const m=arenaMatch();if(!m||ended)return;
- const clean=unit=>{const out={...unit};for(const key of ['fxCast','walk','hit','fxLeapHeight','fxMoveStart','fxMoveStop','fxForcedMove'])delete out[key];return out;};
+ const clean=unit=>{const out={...unit};for(const key of ['fxCast','walk','hit','fxLeapHeight','fxMoveStart','fxMoveStop','fxMoveStopGait','fxForcedMove'])delete out[key];return out;};
  m.snapshot=JSON.parse(JSON.stringify({mainHero:clean(mainHero),allies:allies.map(clean),enemies:enemies.map(clean),order:currentOrder.map(a=>a.id),turnIndex,round,turn,turnStarted,traps,zones:zones.map(z=>({...z,visited:[...z.visited]})),totals:[...battleTotals],summonSerial,medicineUses:m.medicineUses||0,rivalMedicineUses:m.rivalMedicineUses||0,foodUses:m.foodUses||0,rivalFoodUses:m.rivalFoodUses||0}));
  saveProfile();
 }
@@ -7094,7 +7212,7 @@ function makeEnemy(member,index,count){
  return unit;
 }
 function init(){
-  if(!profile)return;cancelArenaPan();arenaCamera.x=0;arenaCamera.y=0;field.dataset.cameraX='0';field.dataset.cameraY='0';epoch++;questKills=new Set();battleTotals.clear();globalThis.RemnantUI.closeModal($('#battle-report'));arena=A.get(encounterContext?.arenaId);obstacles=arena.obstacles;buildTerrain();$('#battle-view').dataset.arena=arena.id;const locked=battleProfile(),stats=P.characterStats(locked),cls=CLASSES[locked.classId];
+  if(!profile)return;thinkingActorId=null;cancelArenaPan();arenaCamera.x=0;arenaCamera.y=0;field.dataset.cameraX='0';field.dataset.cameraY='0';epoch++;questKills=new Set();battleTotals.clear();globalThis.RemnantUI.closeModal($('#battle-report'));arena=A.get(encounterContext?.arenaId);obstacles=arena.obstacles;buildTerrain();$('#battle-view').dataset.arena=arena.id;const locked=battleProfile(),stats=P.characterStats(locked),cls=CLASSES[locked.classId];
   hero=C.makeActor(stats,{id:'hero',name:locked.name,classId:locked.classId,gender:locked.gender,role:cls.role,x:4.5,y:7.5,icon:cls.icon,team:'hero',equipmentItems:P.equippedItems(locked)});
   mainHero=hero;
   enemies=encounterContext?.ranked?K.actors(arenaMatch().opponent.profile,'enemy'):encounterContext?encounterContext.members.map((member,index)=>makeEnemy(member,index,encounterContext.members.length)):[{type:'bandit',level:hero.level},{type:'archer',level:hero.level},{type:'shaman',level:hero.level}].map((member,index)=>makeEnemy(member,index,3));
@@ -7143,7 +7261,7 @@ function affectedChoice(skill,choice){
 function previewDamage(skill,target){return C.previewAttack(hero,target,skill,combatContext);}
 function context(){
  if(ended)return ['✧','Giao tranh kết thúc. Chọn Trận tiếp theo hoặc chơi lại.'];
- if(busy||turn!==hero?.id)return ['◷',`${units().find(u=>u.id===turn)?.name||'Địch'} đang hành động.`];
+ if(busy||turn!==hero?.id)return ['◷',`${units().find(u=>u.id===turn)?.name||'Địch'} ${thinkingActorId===turn?'đang cân nhắc…':'đang hành động.'}`];
  if(!mode)return ['✧','Chọn Di chuyển hoặc kỹ năng trong bảng nhân vật. Bấm sprite hoặc ô thứ tự hành động để xem thông tin.'];
  const skill=skillBy(mode);if(pending){if(!pending.valid)return ['!',pending.error];if(skill.id==='move')return ['↗',`Đi ${pending.route.length.toFixed(1)} m · Còn ${(hero.move-pending.route.length).toFixed(1)} m.`];
  const targets=pending.targets|| (R.isArea(skill)?affectedChoice(skill,pending):pending.target&&pending.target!==hero?[pending.target]:[]);
@@ -7162,12 +7280,12 @@ function context(){
 function skillDescription(skill){if(skill.id==='move')return `${pretty(hero.maxMove)} m / lượt`;if(skill.activation==='item')return `Còn ${encounterContext?.ranked?K.consumableRemaining(arenaMatch(),skill):profile.consumables[skill.itemId]}`;return `${C.skillCost(hero,skill)} NL · ${skill.kind==='buff'?`S/${skill.range} m`:skill.kind==='self'?'S':`${skill.range} m`}`;}
 function resumeDestination(){if(battleLaunched&&!ended)return 'battle';if(lastAdventure==='exploration'&&exploration?.currentZone)return 'exploration';return battleLaunched?'battle':null;}
 function renderHeroVitals(){$('#hero-hp').textContent=`${hero.hp} / ${hero.maxhp}${hero.shield?` +${hero.shield}`:''}`;globalThis.RemnantUI.renderHealthMeter($('#hero-hp-fill').parentElement,hero);$('#hero-mp').textContent=`${energyDisplay(hero.mana)} / ${energyDisplay(hero.maxMana)}`;$('#hero-mp-fill').style.width=clamp(hero.mana/hero.maxMana*100,0,100)+'%';$('#mana-meter').setAttribute('aria-valuenow',String(energyDisplay(hero.mana)));$('#mana-meter').setAttribute('aria-valuemax',String(energyDisplay(hero.maxMana)));}
-function renderUI(){if(!hero)return;C.syncCompanionPassives(combatContext);const resume=resumeDestination();$('#battle-return-bar').hidden=!resume||activeView===resume;$('#battle-return-status').textContent=resume==='exploration'?`Thám hiểm ${exploration.zone.name} · Vị trí hiện tại được giữ`:ended?'Trận chiến đã kết thúc · Có thể quay lại xem kết quả':'Trận chiến đang diễn ra · Tiến trình vẫn được giữ';$('#resume-battle').textContent=resume==='exploration'?'← Quay lại thám hiểm':'← Quay lại trận chiến';globalThis.RemnantUI.hideTooltip($('.arena-portrait'));$('#round').textContent=String(round).padStart(2,'0');$('#phase').textContent=ended?'Kết thúc':busy||turn!==hero?.id?'Đang hành động…':'Lượt của bạn';$('#hero-name').textContent=hero.name;$('#hero-name').dataset.combatName=combatNameKind(hero);$('#hero-class-label').textContent=`${hero.classId} · Lv.${hero.level}`;$('#hero-level-badge').textContent=hero.level;$('#portrait-icon').innerHTML=(globalThis.RemnantActors?.html(hero)||hero.icon);$('#hero-xp').textContent=hero.companionId?`${hero.level} · ${CP.state(profile,hero.companionId).xp} XP`:profile.level>=R.MAX_LEVEL?`Cấp ${R.MAX_LEVEL} · Đã đạt giới hạn`:`Lv.${profile.level} · ${profile.xp} / ${xpRequired(profile.level)} XP`;
+function renderUI(){if(!hero)return;C.syncCompanionPassives(combatContext);const resume=resumeDestination();$('#battle-return-bar').hidden=!resume||activeView===resume;$('#battle-return-status').textContent=resume==='exploration'?`Thám hiểm ${exploration.zone.name} · Vị trí hiện tại được giữ`:ended?'Trận chiến đã kết thúc · Có thể quay lại xem kết quả':'Trận chiến đang diễn ra · Tiến trình vẫn được giữ';$('#resume-battle').textContent=resume==='exploration'?'← Quay lại thám hiểm':'← Quay lại trận chiến';globalThis.RemnantUI.hideTooltip($('.arena-portrait'));$('#round').textContent=String(round).padStart(2,'0');$('#phase').textContent=ended?'Kết thúc':thinkingActorId===turn?'Đang cân nhắc…':busy||turn!==hero?.id?'Đang hành động…':'Lượt của bạn';$('#hero-name').textContent=hero.name;$('#hero-name').dataset.combatName=combatNameKind(hero);$('#hero-class-label').textContent=`${hero.classId} · Lv.${hero.level}`;$('#hero-level-badge').textContent=hero.level;$('#portrait-icon').innerHTML=(globalThis.RemnantActors?.html(hero)||hero.icon);$('#hero-xp').textContent=hero.companionId?`${hero.level} · ${CP.state(profile,hero.companionId).xp} XP`:profile.level>=R.MAX_LEVEL?`Cấp ${R.MAX_LEVEL} · Đã đạt giới hạn`:`Lv.${profile.level} · ${profile.xp} / ${xpRequired(profile.level)} XP`;
   $('#turns').innerHTML=currentOrder.map((unit,index)=>`<button type="button" class="turn-token ${unit.id===turn?'current':''} ${unit.hp<=0?'dead':''}" data-team="${unit.team}" aria-label="Chọn ${escapeHTML(unit.name)}" aria-pressed="${selected===unit||unit===hero&&heroSelfTargeted()}" ${mode==='move'?'disabled':''} data-initiative-unit="${unit.id}" data-initiative-roll="${unit.initiative?.roll??''}" data-initiative-total="${unit.initiative?.total??''}" data-tooltip="${escapeHTML(unit.name)} · ${unit.role} · ${unit.initiative?`D20 ${unit.initiative.roll} + Nhanh nhẹn ${unit.initiative.agility} = ${unit.initiative.total}`:`Nhanh nhẹn ${Math.floor(unit.agility)} · Roll khi bắt đầu trận`}" data-tooltip-heading="Thứ tự hành động" tabindex="0"><span class="token-icon">${(globalThis.RemnantActors?.html(unit)||unit.icon)}</span><span><b data-combat-name="${combatNameKind(unit)}">${escapeHTML(unit.name)}</b><small>${unit.id==='hero'?mainHero.classId:unit.team==='hero'?`Lv.${unit.level} · ĐỒNG MINH`:`${index+1} · ĐỊCH`} · ${unit.initiative?`Tổng ${unit.initiative.total}`:`NN ${Math.floor(unit.agility)}`}</small></span></button>`).join('');renderHeroVitals();$('#action-state').innerHTML=`${resourceIcon('action',hero.action)} Action ${hero.action?'1/1':'0/1'}`;$('#bonus-state').innerHTML=`${resourceIcon('bonus',hero.bonus)} Bonus ${hero.bonus?'1/1':'0/1'}`;$('#move-state').innerHTML=`<b>↗</b> ${hero.move.toFixed(1)} / ${pretty(hero.maxMove)} m`;$('#action-state').className=hero.action?'':'spent';$('#bonus-state').className=hero.bonus?'':'spent';
   renderPartyTabs();renderPsychicControls();renderMartialControls();$('#battle-items').hidden=false;
   $('#skills').innerHTML=skills.map((skill,index)=>skillCard(skill,index)).join('');
   $('#battle-items').innerHTML=itemAbilities.map((skill,index)=>skill?skillCard(skill,index,true):`<span class="battle-item-empty" tabindex="0" data-tooltip="Gắn thuốc vào ô ${index+1} trong Túi đồ." data-tooltip-heading="Ô vật phẩm ${index+1}">+<small>${index+1}</small></span>`).join('');
-  document.querySelectorAll('#skills [data-id],#battle-items [data-id]').forEach(button=>button.onclick=()=>setMode(button.dataset.id));$('#end-turn').disabled=busy||ended||!battleLaunched||activeView!=='battle'||turn!==hero?.id;const [icon,detail]=context();$('#context-symbol').textContent=icon;$('#context-text').textContent=pending&&!confirmOpen?`${detail} Bấm lại vị trí hoặc mục tiêu để mở ✓ / ✕.`:detail;$('#map-hint').textContent=busy||turn!==hero?.id?'Nhân vật đang thực hiện lượt…':pending&&!confirmOpen?'Đã chọn · Bấm lại để mở ✓ / ✕':mode?skillBy(mode).name:'Dùng các nút hành động trong bảng nhân vật';$('#map-hint').hidden=ended;const killed=enemies.filter(unit=>unit.hp<=0).length;$('#kill-count').textContent=`${killed} / ${enemies.length}`;$('#kill-fill').style.width=killed/enemies.length*100+'%';renderTarget();renderHeroEffects();renderUnitButtons();renderHeroCombatStats();renderActionPopover();scheduleArenaFit();
+  document.querySelectorAll('#skills [data-id],#battle-items [data-id]').forEach(button=>button.onclick=()=>setMode(button.dataset.id));$('#end-turn').disabled=busy||ended||!battleLaunched||activeView!=='battle'||turn!==hero?.id;const [icon,detail]=context();$('#context-symbol').textContent=icon;$('#context-text').textContent=pending&&!confirmOpen?`${detail} Bấm lại vị trí hoặc mục tiêu để mở ✓ / ✕.`:detail;$('#map-hint').textContent=thinkingActorId===turn?'Đối thủ đang cân nhắc…':busy||turn!==hero?.id?'Nhân vật đang thực hiện lượt…':pending&&!confirmOpen?'Đã chọn · Bấm lại để mở ✓ / ✕':mode?skillBy(mode).name:'Dùng các nút hành động trong bảng nhân vật';$('#map-hint').hidden=ended;const killed=enemies.filter(unit=>unit.hp<=0).length;$('#kill-count').textContent=`${killed} / ${enemies.length}`;$('#kill-fill').style.width=killed/enemies.length*100+'%';renderTarget();renderHeroEffects();renderUnitButtons();renderHeroCombatStats();renderActionPopover();scheduleArenaFit();
 }
 function scheduleArenaFit(){if(arenaResizeQueued)return;arenaResizeQueued=true;requestAnimationFrame(()=>{arenaResizeQueued=false;if(activeView!=='battle'||$('#battle-view').hidden)return;const main=$('#battle-view'),context=main.querySelector('.context-bar'),note=main.querySelector('.bottom-note'),footer=context.getBoundingClientRect().height+note.getBoundingClientRect().height+(parseFloat(getComputedStyle(note).marginTop)||0),available=innerHeight-field.getBoundingClientRect().top-footer-(parseFloat(getComputedStyle(main).paddingBottom)||0)-12,height=Math.floor(Math.max(0,Math.min(available,innerHeight-(innerWidth<=720?354:294))));const panel=$('.combat-player-panel'),sideHeight=Math.floor(Math.max(0,innerHeight-panel.getBoundingClientRect().top-(parseFloat(getComputedStyle(main).paddingBottom)||0)-12));panel.style.setProperty('--combat-side-height',sideHeight+'px');if(field.style.getPropertyValue('--arena-height')!==height+'px')field.style.setProperty('--arena-height',height+'px');renderUnitButtons();if(confirmOpen)renderActionPopover();});}
 function statusText(unit){return [...Object.entries(unit.statuses||{}),...Object.entries(unit.buffs||{})].map(([type,status])=>`${STATUS_LABELS[type]||type} ${status.turns} (${status.sourceName||status.sourceId})`).join(' · ');}
@@ -7265,7 +7383,7 @@ function triggerTraps(unit,from={x:unit.x,y:unit.y}){
 async function animateMove(unit,path,token,forced=false){unit.fxMoveStart=performance.now();unit.fxForcedMove=forced;for(let index=1;index<path.length;index++){if(unit.hp<=0||!forced&&(unit.statuses.root||unit.statuses.entangle||unit.statuses.freeze||unit.statuses.stun||unit.statuses.goldBind))break;const from={x:unit.x,y:unit.y},to=path[index],distance=dist(from,to);if(distance<.005)continue;const duration=distance*165/speed,start=performance.now();let stopped=false;await new Promise(resolve=>{function tick(now){if(token!==epoch)return resolve();const previous={x:unit.x,y:unit.y};const progress=Math.min(1,(now-start)/duration);const desired={x:from.x+(to.x-from.x)*progress,y:from.y+(to.y-from.y)*progress},clipped=M.clip(unit,previous,desired,combatContext);unit.x=clipped.x;unit.y=clipped.y;const fieldStopped=dist(clipped,desired)>.0001;M.sync(combatContext);unit.fxRear=to.y-from.y<-.02;unit.fxFacing=to.x-from.x<-.01?-1:to.x-from.x>.01?1:unit.fxFacing||1;unit.fxStride=(unit.fxStride||0)+dist(previous,unit)/2.2;unit.walk=unit.fxStride||.001;checkZones(unit,previous);
  const blocked=fieldStopped||unit.hp<=0||unit.statuses.goldBind||unit.statuses.stun||unit.statuses.freeze||Y.triggerWires(unit,previous,combatContext)||triggerTraps(unit,previous);
  if(forced)CP.forcedStep(unit,previous,combatContext);
- if(blocked||unit.hp<=0){stopped=true;return resolve();}if(progress<1)requestAnimationFrame(tick);else resolve();}requestAnimationFrame(tick);});if(token!==epoch||stopped)break;}unit.walk=0;unit.fxMoveStop=performance.now();delete unit.fxForcedMove;renderUnitButtons();}
+ if(blocked||unit.hp<=0){stopped=true;return resolve();}if(progress<1)requestAnimationFrame(tick);else resolve();}requestAnimationFrame(tick);});if(token!==epoch||stopped)break;}unit.fxMoveStopGait=globalThis.RemnantActors?.motion(unit,performance.now()).gait??1;unit.walk=0;unit.fxMoveStop=performance.now();delete unit.fxForcedMove;renderUnitButtons();}
 function pushFX(def,from,to,phase='impact'){const e=V.entry(def,from,to,phase,performance.now(),speed);effects.push(e);if(effects.length>180)effects=effects.slice(-180);return e;}
 async function playSkill(source,skill,point,token,bladeCast=null){if(token!==epoch)return false;source.fxRanged=!!skill.dualAttack&&dist(source,point)>1.5;const def=V.describe(skill,source),start=performance.now();source.fxRear=point.y-source.y<-.02;source.fxFacing=point.x-source.x<-.01?-1:point.x-source.x>.01?1:source.fxFacing||1;source.fxCast={style:def.style,action:def.monsterAction,start,release:V.duration(def,'cast')/speed,flight:V.duration(def,'travel')/speed,duration:(V.duration(def,'cast')+V.duration(def,'travel')+V.duration(def,'recover'))/speed,point:{x:point.x,y:point.y}};pushFX(def,skill.castOrigin||source,point,'cast');await delay(V.duration(def,'cast'));if(token!==epoch)return false;if(bladeCast?.count&&!skill.returningBlade){for(let i=0;i<bladeCast.count;i++){pushFX({...def,...(skill.rangerTwin&&i===1?{color:'#ffffff'}:{}),waveIndex:i},skill.castOrigin||source,point,'travel');await delay(V.duration(def,'travel')/(bladeCast.count===4?2:1));if(token!==epoch)return false;bladeCast.strike();}return token===epoch;}if(skill.projectilePoints){for(const [index,target]of skill.projectilePoints.entries()){if(index)await delay(90);if(token!==epoch)return false;pushFX({...def,waveIndex:index},skill.castOrigin||source,target,'travel');}}else pushFX(def,skill.castOrigin||source,point,'travel');if(skill.psychicPincer&&Y.isPincer(source,point,combatContext))pushFX({...def,style:'cleave'},Y.anchor(source),point,'travel');if(bladeCast){await delay(V.duration(def,'travel')/2);if(token!==epoch)return false;bladeCast.strike();await delay(V.duration(def,'travel')/2);if(token!==epoch)return false;bladeCast.strike();}else await delay(V.duration(def,'travel'));return token===epoch;}
 async function playTransit(source,skill,destination,token){source.fxFacing=destination.x<source.x?-1:1;source.fxRear=destination.y<source.y;const def=V.describe(skill,source);pushFX(def,source,destination,'transit');if(skill.leap&&!globalThis.RemnantActors?.reduced()){const start=performance.now(),from={x:source.x,y:source.y},duration=420/speed;source.fxCast={style:def.style,action:def.monsterAction,start,release:0,flight:duration,duration:duration+100};await new Promise(resolve=>{function jump(now){if(token!==epoch)return resolve();const p=Math.min(1,(now-start)/duration);source.x=from.x+(destination.x-from.x)*p;source.y=from.y+(destination.y-from.y)*p;source.fxLeapHeight=Math.sin(p*Math.PI)*42;if(p<1)requestAnimationFrame(jump);else resolve();}requestAnimationFrame(jump);});delete source.fxLeapHeight;}else await delay(V.duration(def,'travel'));if(token!==epoch)return false;pushFX({...def,area:false,ground:false},destination,destination);return true;}
@@ -7491,15 +7609,50 @@ async function madnessAction(unit,token){
   if(!route)break;unit.move=Math.max(0,unit.move-route.length);await animateMove(unit,route.path,token);if(unit.statuses.stun||unit.statuses.freeze||unit.statuses.goldBind)break;
  }
 }
+function rankedTactics(unit,targets){
+ const hostile=[...traps,...zones].filter(h=>units().find(a=>a.id===h.sourceId)?.team!==unit.team);
+ return K.createTactics(unit,targets,combatContext,{match:arenaMatch(),all:units(),order:currentOrder,visible:lineOfSight,free:(p,source)=>free(p,source,false),canTravel:(from,to,source)=>lineFree(from,to,source,false),hazards:hostile});
+}
+function bestRankedMove(unit,targets,attack,tactics,{afterAction=false}={}){
+ if(unit.move<.05||!N.canReposition(unit)||!targets.length)return null;
+ const map=navigate(unit),seen=new Set(),options=[],current=tactics.rate(unit,attack).score;
+ const add=point=>{
+  const p={x:Math.round(point.x/STEP)*STEP,y:Math.round(point.y/STEP)*STEP},key=p.x+':'+p.y;
+  if(seen.has(key)||dist(unit,p)<.1||dist(unit,p)>unit.move+.01||!free(p,unit))return;seen.add(key);
+  const route=routeTo(p,map);if(!route||route.length>unit.move+.001)return;
+  options.push({point:p,route,rough:tactics.rate(p,null,route.length).score});
+ };
+ for(const p of K.tacticalPoints(unit,targets,units()))add(p);
+ for(const p of N.repositionCandidates(unit,targets))add(p);
+ if(!afterAction){
+  const advance=bestEnemyMove(unit,targets,attack);
+  if(advance){add(advance.path.at(-1));let length=0;for(let i=1;i<advance.path.length;i++){const from=advance.path[i-1],to=advance.path[i],segment=dist(from,to);for(const limit of [.75,1.5,2.5])if(limit>length&&limit<=length+segment){const t=(limit-length)/segment;add({x:from.x+(to.x-from.x)*t,y:from.y+(to.y-from.y)*t});}length+=segment;}}
+ }
+ let best=null,bestScore=current+.25;
+ const maxRange=Math.max(unit.basic?.range||1.5,...N.actionSkills(unit).map(s=>s.kind==='self'?s.radius||0:(s.range||0)+(s.radius||0)));
+ options.sort((a,b)=>(b.rough+(targets.some(t=>dist(b.point,t)<=maxRange)?12:0))-(a.rough+(targets.some(t=>dist(a.point,t)<=maxRange)?12:0)));
+ for(const option of options.slice(0,24)){
+  const actor={...unit,...option.point},candidate=N.attackPlan(actor,targets,combatContext,{visible:lineOfSight,landingNear:()=>null,lookAhead:false,scorePlan:tactics.adjustAttack});
+  const value=tactics.rate(option.point,candidate,option.route.length).score;
+  if(value>bestScore){best=option.route;bestScore=value;}
+ }
+ return best;
+}
 async function rankedAutomaticAction(unit,token){
- renderUI();await delay(420);if(token!==epoch||unit.hp<=0||unit.statuses.stun||unit.statuses.freeze||unit.statuses.goldBind)return;
+ if(unit.hp<=0||unit.statuses.stun||unit.statuses.freeze||unit.statuses.goldBind)return;
+ thinkingActorId=unit.id;renderUI();
+ // Thinking is a real pause at normal speed, shortened by the existing animation-speed option.
+ try{await delay(K.thinkTime(arenaMatch()));}finally{if(token===epoch&&thinkingActorId===unit.id)thinkingActorId=null;}
+ if(token!==epoch||unit.hp<=0||ended)return;renderUI();
  let targets=opponents(unit);if(!targets.length)return;
- const plan=()=>N.attackPlan(unit,targets,combatContext,{visible:lineOfSight,landingNear});
- let attack=plan(),route=bestEnemyMove(unit,targets,attack);
+ let tactics=rankedTactics(unit,targets);
+ const plan=()=>N.attackPlan(unit,targets,combatContext,{visible:lineOfSight,landingNear,scorePlan:tactics.adjustAttack});
+ const began={x:unit.x,y:unit.y,action:unit.action,bonus:unit.bonus};
+ let attack=plan(),route=bestRankedMove(unit,targets,attack,tactics);
  if(route){unit.move=Math.max(0,unit.move-route.length);await animateMove(unit,route.path,token);if(token!==epoch)return;targets=opponents(unit);}
  const m=arenaMatch();
  attack=plan();let provision=K.consumablePlan(unit,targets,m);
- if(provision?.food){const support=K.supportPlan(unit,units(),targets,combatContext,{free:(point,source)=>free(point,source),visible:lineOfSight,dashPoint:range=>enemyDashPoint(unit,targets,range,attack),attack});if(support&&support.value>=4)provision=null;}
+ if(provision?.food){const support=K.supportPlan(unit,units(),targets,combatContext,{free:(point,source)=>free(point,source),visible:lineOfSight,dashPoint:range=>enemyDashPoint(unit,targets,range,attack),attack,outlook:tactics.forecast(unit)});if(support&&support.value>=4)provision=null;}
  if(provision&&K.spendConsumable(m,provision,true)){
   unit.bonus=false;await playSkill(unit,provision,unit,token);if(token!==epoch)return;
   C.resolveCast(unit,provision,[],combatContext,unit);pushFX(V.describe(provision,unit),unit,unit);log(`${unit.name} dùng ${provision.name}.`);renderUI();
@@ -7507,10 +7660,14 @@ async function rankedAutomaticAction(unit,token){
  for(let cast=0;cast<3;cast++){
   if(token!==epoch||unit.hp<=0||finishCheck())return;
   targets=opponents(unit);if(!targets.length)return;
+  tactics=rankedTactics(unit,targets);
   const combo=globalThis.RemnantMartial.comboSkill(unit),oldKit=unit.kit;
   if(combo&&unit.comboReady)unit.kit=[...oldKit,combo];
   attack=plan();unit.kit=oldKit;
-  const support=K.supportPlan(unit,units(),targets,combatContext,{free:(point,source)=>free(point,source),visible:lineOfSight,dashPoint:range=>enemyDashPoint(unit,targets,range,attack),attack});
+  const support=K.supportPlan(unit,units(),targets,combatContext,{free:(point,source)=>free(point,source),visible:lineOfSight,dashPoint:range=>{
+   const p=enemyDashPoint(unit,targets,range,attack);if(!p)return null;
+   return tactics.rate(p,null).score>=tactics.rate(unit,null).score-.5?p:null;
+  },attack,outlook:tactics.forecast(unit)});
   const useSupport=support&&(support.skill.type==='bonus'||!attack||support.value>attack.score),choice=useSupport?support:attack;
   if(!choice)break;
   let {skill,point,target,landing}=choice;
@@ -7539,7 +7696,13 @@ async function rankedAutomaticAction(unit,token){
   }
   unit.lastTacticalSkill=skill.id;log(`${unit.name} dùng ${skill.name}.`);renderUI();await delay(220);
  }
- await retreatAfterAction(unit,token);
+ if(token!==epoch||unit.hp<=0||finishCheck())return;
+ targets=opponents(unit);tactics=rankedTactics(unit,targets);
+ const retreat=!unit.action?bestRankedMove(unit,targets,plan(),tactics,{afterAction:true}):null;
+ if(retreat){unit.move=Math.max(0,unit.move-retreat.length);await animateMove(unit,retreat.path,token);if(token!==epoch)return;log(`${unit.name} điều chỉnh vị trí.`);}
+ const acted=unit.action!==began.action||unit.bonus!==began.bonus;
+ unit.rankedStalls=acted?0:Math.min(3,(unit.rankedStalls||0)+1);
+ if(!acted)log(`${unit.name} ${dist(unit,began)>.2?'tiến bước thận trọng và chờ thời cơ':'giữ vị trí, chờ thời cơ'}.`);
 }
 
 async function automaticAction(unit,token){
@@ -7777,7 +7940,7 @@ field.addEventListener('pointermove',event=>{
 function finishArenaPan(event){if(!arenaPointer||event.pointerId!==arenaPointer.id)return;if(arenaPointer.dragging)arenaSuppressClickUntil=performance.now()+350;cancelArenaPan();}
 field.addEventListener('pointerup',finishArenaPan);field.addEventListener('pointercancel',finishArenaPan);
 field.addEventListener('lostpointercapture',event=>{if(arenaPointer?.id===event.pointerId)cancelArenaPan();});
-field.addEventListener('click',event=>{if(performance.now()<arenaSuppressClickUntil){arenaSuppressClickUntil=0;event.preventDefault();event.stopImmediatePropagation();}},true);
+field.addEventListener('click',event=>{if(event.target!==canvas&&event.target!==field)return;if(performance.now()<arenaSuppressClickUntil){arenaSuppressClickUntil=0;event.preventDefault();event.stopImmediatePropagation();}},true);
 let recenter=$('#arena-recenter');if(!recenter){recenter=document.createElement('button');recenter.id='arena-recenter';recenter.type='button';recenter.className='arena-camera-reset';recenter.textContent='◎';recenter.setAttribute('aria-label','Đưa camera arena về giữa');recenter.dataset.tooltip='Đưa camera về giữa · Giữ chuột trái và kéo để xem mép bản đồ.';field.append(recenter);}recenter.onclick=resetArenaCamera;
 field.addEventListener('pointermove',event=>{if(arenaPointer?.dragging)return;const point=mapPoint(event),unit=mode==='move'?null:pickUnit(point),skill=skillBy(mode);unitHoverId=unit?.id||null;hover=skill?.kind==='enemy'&&skill.radius&&unit&&unit!==hero?{x:unit.x,y:unit.y}:point;canvas.style.cursor=unit&&(unit!==hero||canTargetHero())?'pointer':mode==='move'?'crosshair':'default';});
 field.addEventListener('pointerleave',()=>{hover=null;unitHoverId=null;});
