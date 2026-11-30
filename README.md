@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.74.1**
+Game RPG chiến thuật theo lượt · **v0.74.2**
 
 ## Vào game
 
@@ -23,7 +23,7 @@ Icon hiển thị trên tab trình duyệt. File `dist/assets/rote-icon.ico` có
 
 | Giai đoạn | Điểm nổi bật |
 |---|---|
-| **0.74** | Mở Đấu trường tại Solgaard và Arragona với nhiệm vụ giới thiệu dùng chung, ghép trận theo hạng và đội hình gồm nhân vật cùng Đồng Hành. |
+| **0.74** | Mở Đấu trường tại Solgaard và Arragona với nhiệm vụ giới thiệu dùng chung, ghép trận theo hạng và đội hình gồm nhân vật cùng Đồng Hành. Cân bằng tăng trưởng của 10 Đồng Hành theo hệ thống trang bị hiện tại. |
 | **0.73** | Thêm Thô Bì, Thủy Linh Thô và nguyên liệu tinh chế cấp 1–5, đồng bộ chiến lợi phẩm cùng chế tạo trang bị cao cấp. |
 | **0.72** | Thêm Chính tuyến 8 tại Arragona, mở rộng nhiệm vụ phụ theo cấp ở các vùng và bổ sung hai loại thuốc Đại yêu cầu Lv50. |
 | **0.71** | Sứ Giả Trấn Phái mở quầy trao đổi tại Solgaard và Arragona, bổ sung sáu bộ Lv50–55 và cập nhật thưởng bộ khi trang bị đủ món. |
