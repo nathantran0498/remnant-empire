@@ -121,7 +121,7 @@ function normalizeProgress(value){value=pruneEquipment(value);const p={...value,
  if(p.testServer!==true&&value.version===10&&Object.entries(desired).some(([id,rank])=>rankOf(p,id)<Math.min(5,Math.max(0,Number(rank)||0))))p.refundedSkills=true;
  const seen=new Set();p.loadout=[0,1,2,3].map(i=>{const id=value.loadout?.[i];if(seen.has(id)||!rankOf(p,id)||!nodesFor(p.classId).some(n=>n.id===id&&n.activation==='active'))return null;seen.add(id);return id;});
  for(const [slot,id] of Object.entries(value.equipment||{})){const item=inventoryFor(p.classId,p).find(i=>i.id===id);if(item&&!equipReason(item,p,slot))p.equipment[slot]=id;}
- if(root.RemnantCompanions)root.RemnantCompanions.normalize(p);if(root.RemnantEconomy)root.RemnantEconomy.normalize(p);if(root.RemnantQuests)root.RemnantQuests.normalize(p);return p;
+ if(root.RemnantCompanions)root.RemnantCompanions.normalize(p);if(root.RemnantEconomy)root.RemnantEconomy.normalize(p);if(root.RemnantQuests)root.RemnantQuests.normalize(p);if(root.RemnantRanked)root.RemnantRanked.normalize(p);return p;
 }
 function sumStats(base,items){
  const flat={},percent={},points={},sets=new Map();

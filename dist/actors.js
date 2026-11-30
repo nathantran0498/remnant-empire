@@ -70,7 +70,7 @@ function identity(unit={}){if(unit.companionId==='anastasia'||unit.classId==='Cy
  const tombIndex=tombActorIndex(id);
  if(tombIndex>=0)return {sheet:'tomb',index:tombIndex,frames:1};
  if(unit.kind==='npc'||unit.npc===true){
-  if(unit.envoy)return {sheet:'envoy',index:0,frames:1,fixed:true};
+  if(unit.envoy||unit.arenaEnvoy)return {sheet:'envoy',index:0,frames:1,fixed:true};
   const arragonaIndex=ARRAGONA_NPCS.indexOf(unit.id);
   if(arragonaIndex>=0)return {sheet:'arragona',index:arragonaIndex,frames:1,fixed:true};
   if(unit.id==='elise')return {sheet:'elise',index:0,frames:1};
@@ -172,7 +172,7 @@ function draw(g,unit,x,y,height,now=0,{collapse=null}={}){
 function portraitHTML(unit={}){const row=CLASS_ROWS.indexOf(unit.classId);if(row<0)return '';const gender=unit.gender==='female'?'female':'male',index=row+(gender==='female'?6:0);return `<span class="actor-art actor-portrait class-portrait" data-actor-sheet="portraits" data-actor-id="${unit.classId}" data-portrait-gender="${gender}" data-portrait-index="${index}" aria-hidden="true" style="--portrait-x:${index%3*50}%;--portrait-y:${Math.floor(index/3)*100/3}%"></span>`;}
 function html(unit={},full=false){
  if(!full){
-  if(unit.envoy)return '<span class="actor-art actor-portrait npc-portrait envoy-portrait" data-actor-sheet="envoyportrait" data-actor-id="signature-envoy" aria-hidden="true"></span>';
+  if(unit.envoy||unit.arenaEnvoy)return '<span class="actor-art actor-portrait npc-portrait envoy-portrait" data-actor-sheet="envoyportrait" data-actor-id="signature-envoy" aria-hidden="true"></span>';
   const arragonaIndex=ARRAGONA_NPCS.indexOf(unit.id);
   if(arragonaIndex>=0)return `<span class="actor-art actor-portrait npc-portrait arragona-portrait" data-actor-id="${unit.id}" aria-hidden="true" style="background-position:${arragonaIndex%4*100/3}% ${Math.floor(arragonaIndex/4)*100}%"></span>`;
   const npcIndex=NPC_PORTRAITS.indexOf(unit.id==='coach-arragona'?'coach-solgaard':unit.id);

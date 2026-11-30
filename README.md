@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.73.3**
+Game RPG chiến thuật theo lượt · **v0.74.0**
 
 ## Vào game
 
@@ -15,10 +15,13 @@ Game RPG chiến thuật theo lượt · **v0.73.3**
 - **Thám hiểm và làm nhiệm vụ** qua các vùng nối bằng cổng, với tám tuyến chính, nhiệm vụ tuần hoàn và các trận miniboss.
 - **Trang bị và chế tạo** thông qua chiến lợi phẩm, thu thập nguyên liệu, mua bán và lò rèn.
 
+- **Đấu trường xếp hạng từ Lv30** với ba trận phân hạng đầu mùa, đối thủ mô phỏng, đặt cọc Relz và mười huy hiệu hạng.
+
 ## Các mốc cập nhật lớn
 
 | Giai đoạn | Điểm nổi bật |
 |---|---|
+| **0.74** | Mở Đấu trường tại Solgaard và Arragona với nhiệm vụ giới thiệu dùng chung, ghép trận theo hạng và đội hình gồm nhân vật cùng Đồng Hành. |
 | **0.73** | Thêm Thô Bì, Thủy Linh Thô và nguyên liệu tinh chế cấp 1–5, đồng bộ chiến lợi phẩm cùng chế tạo trang bị cao cấp. |
 | **0.72** | Thêm Chính tuyến 8 tại Arragona, mở rộng nhiệm vụ phụ theo cấp ở các vùng và bổ sung hai loại thuốc Đại yêu cầu Lv50. |
 | **0.71** | Sứ Giả Trấn Phái mở quầy trao đổi tại Solgaard và Arragona, bổ sung sáu bộ Lv50–55 và cập nhật thưởng bộ khi trang bị đủ món. |

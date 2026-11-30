@@ -129,6 +129,7 @@ function create(bridge){
  function openModal(e){if(storyLocked)return;if(e.kind==='npc'&&Q.recordTalk(bridge.profile(),e.id))persist();cancelPan();path=[];destination=null;selectedEntity=e;focusReturn=document.activeElement;root.RemnantUI.announcePopup('world-modal');modal.hidden=false;const body=$('#world-modal-content');body.parentElement.classList.remove('shop-wide');
   if(e.kind==='chest'){tombChest(body,e);return;}
   if(e.kind==='npc'&&(e.id===W.ISAAC.id||e.id==='isaac-tomb')){isaacDialogue(body,e);return;}
+  if(e.kind==='npc'&&e.arenaEnvoy){arenaEnvoyDialogue(body,e);return;}
   if(e.kind==='npc'&&e.envoy){signatureEnvoyDialogue(body,e);return;}
   if(e.kind==='npc'&&W.COACHES[e.id]){coach(body,e);return;}
   if(e.kind==='npc'&&['harrington','tommo'].includes(e.id)){healer(body,e);return;}
@@ -139,6 +140,14 @@ function create(bridge){
   if(e.kind==='npc')addQuestOptions(body,e);
   body.querySelector('#world-quest-interact')?.addEventListener('click',()=>{if(selectedEntity?.id!==e.id||!Q.recordInteract(bridge.profile(),zone.id,e.id))return;persist();bridge.inventoryChanged();closeModal();render();bridge.notify(e.group==='repairs'?'Đã gia cố một vị trí chiến lũy.':e.group==='supplies'?'+1 Kiện Quân Nhu.':'Đã ghi nhận dấu vết.');});
   body.querySelectorAll('[data-world-close]').forEach(b=>b.addEventListener('click',closeModal));body.querySelector('#world-fight')?.addEventListener('click',()=>{const current=selectedEntity;if(!current||!W.encounterAvailable(state,zone.id,current))return;persist();closeModal();bridge.fight({...current,zoneId:zone.id,zoneName:zone.name});});body.querySelector('button')?.focus();
+ }
+ function arenaEnvoyDialogue(body,npc){
+  const blocked=root.RemnantRanked.access(bridge.profile());
+  body.innerHTML=`<div class="world-dialog-portrait">${root.RemnantActors.html({...npc,kind:'npc'})}</div><span class="eyebrow">ĐẤU TRƯỜNG TEBACIA</span><h2>${esc(npc.name)}</h2><p>${esc(npc.quote)}</p><div class="harrington-options"><button id="arena-envoy-enter" class="primary" ${blocked?'disabled':''}>${blocked?esc(blocked):'Vào Đấu trường'}</button></div><div class="world-dialog-actions"><button data-world-close>Quay lại</button></div>`;
+  addQuestOptions(body,npc);
+  body.querySelector('#arena-envoy-enter').onclick=()=>{if(blocked)return;closeModal();bridge.ranked();};
+  body.querySelector('[data-world-close]').onclick=closeModal;
+  body.querySelector('button:not([disabled])')?.focus();
  }
  function isaacDialogue(body,npc){
   const inside=zone.tomb,cleared=inside&&zone.portals.length>0;

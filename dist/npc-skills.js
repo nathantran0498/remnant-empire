@@ -197,7 +197,7 @@ const incapacitated=unit=>unit.statuses.stun||unit.statuses.freeze||unit.statuse
 const canReposition=unit=>!incapacitated(unit)&&R.effectiveStat(unit,'speed')>0;
 const hostile=skill=>skill.kind==='enemy'||R.isArea(skill)&&!!skill.damageType;
 function actionSkills(unit){
- return unit.kit.filter(skill=>skill.type==='action'&&hostile(skill)&&usable(unit,skill))
+ return unit.kit.filter(skill=>(skill.type==='action'||unit.rankedAI&&skill.type==='bonus')&&hostile(skill)&&usable(unit,skill))
   .map(skill=>root.RemnantMartial.skillFor(unit,skill));
 }
 function attackPlan(unit,observers,ctx,{visible,landingNear}){
