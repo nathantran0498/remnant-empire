@@ -172,7 +172,7 @@ for(const standalone of [false,true])test(`both envoys share the tier exchange a
    assert.deepEqual([npc.x,npc.y],[x,y]);
    assert.equal(A.identity({...npc,kind:'npc'}).sheet,'envoy');
    talk(npc.id);
-   assert.equal(h.$('.world-dialog-portrait .envoy-portrait').dataset.actorId,'signature-envoy');
+   assert.equal(h.$('.world-dialog-portrait .envoy-portrait').dataset.actorId,npc.id);
    h.$('#signature-envoy-exchange').click();
    assert.equal(h.$('[data-tomb-tier][aria-selected="true"]').dataset.tombTier,'30');
    assert.equal(h.$('[data-tomb-class][aria-selected="true"]').dataset.tombClass,'Fighter');

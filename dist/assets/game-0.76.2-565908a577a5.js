@@ -599,6 +599,7 @@ const SIGNATURE_50_PROTECTION={
  light:{helmet:{armor:47,magicResist:47},armor:{armor:70,magicResist:70,critChance:7.5}},
  cloth:{helmet:{armor:36,magicResist:58},armor:{armor:49,magicResist:91,energy:20}}
 };
+const signatureMagicJewelry=(classId,slot)=>(slot==='ring'?['Warlock','Wizard']:['Paladin','Wizard']).includes(classId);
 const SIGNATURE_30_TEMPLATES=TOMB_SET_CLASSES.flatMap(([classId,setName,family,suffixes,weapon,magicJewelry])=>{
  const classKey=classId.toLowerCase(),protection=TOMB_SET_PROTECTION[family];
  const pieces=[
@@ -607,8 +608,8 @@ const SIGNATURE_30_TEMPLATES=TOMB_SET_CLASSES.flatMap(([classId,setName,family,s
   ['armor',35,`armor-${family}-35`,suffixes[2],protection.armor],
   ['gloves',35,'gloves-35',suffixes[3],{accuracy:36}],
   ['boots',35,'boots-35',suffixes[4],{evasion:25}],
-  ['ring',35,magicJewelry?'ring-sky':'ring-earth','Giới',magicJewelry?{innerPower:16,internalEnergy:5}:{strength:16,critDamage:1.7}],
-  ['necklace',30,magicJewelry?'necklace-agate':'necklace-silver','Liên',magicJewelry?{innerPower:11,energy:12}:{strength:11,health:26}]
+  ['ring',35,magicJewelry?'ring-sky':'ring-earth','Giới',signatureMagicJewelry(classId,'ring')?{innerPower:16,internalEnergy:5}:{strength:16,critDamage:1.7}],
+  ['necklace',30,magicJewelry?'necklace-agate':'necklace-silver','Liên',signatureMagicJewelry(classId,'necklace')?{innerPower:11,energy:12}:{strength:11,health:26}]
  ];
  return pieces.map(([slot,requiredLevel,artTemplateId,suffix,primary])=>({
   id:`tomb-${classKey}-${slot}`,setId:classKey,setName,setTier:30,slot,requiredLevel,artTemplateId,
@@ -616,13 +617,13 @@ const SIGNATURE_30_TEMPLATES=TOMB_SET_CLASSES.flatMap(([classId,setName,family,s
  }));
 });
 const TOMB_SET_TEMPLATES=[...SIGNATURE_30_TEMPLATES,...SIGNATURE_30_TEMPLATES.map(item=>{
- const classId=item.classes[0],magicRing=['Paladin','Warlock','Wizard'].includes(classId);
+ const classId=item.classes[0];
  const family=TOMB_SET_CLASSES.find(([id])=>id===classId)[2];
  const primary={
   weapon:SIGNATURE_50_WEAPONS[classId],...SIGNATURE_50_PROTECTION[family],
   gloves:{accuracy:77},boots:{evasion:59},
-  ring:magicRing?{innerPower:41,internalEnergy:8}:{strength:41,critDamage:3.8},
-  necklace:classId==='Paladin'?{innerPower:30,energy:33}:{strength:30,health:62}
+  ring:signatureMagicJewelry(classId,'ring')?{innerPower:41,internalEnergy:8}:{strength:41,critDamage:3.8},
+  necklace:signatureMagicJewelry(classId,'necklace')?{innerPower:30,energy:33}:{strength:30,health:62}
  }[item.slot];
  const requiredLevel=item.requiredLevel+20;
  return {...item,id:`${item.id}-50`,setTier:50,exchangeBase:`gear-${item.id}-Mythic`,
