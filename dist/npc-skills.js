@@ -191,58 +191,104 @@ function companionEquipment(build){
 }
 function companion(id){const build=COMPANIONS[id];if(!build)return null;const P=root.RemnantProgression,C=root.RemnantCombat,items=companionEquipment(build),p={classId:build.classId,level:build.level,ranks:build.ranks,equipment:Object.fromEntries(items.map(item=>[item.slot,item.id])),gearCounts:Object.fromEntries(items.map(item=>[item.id,1]))};
  const actor=C.makeActor(P.characterStats(p),{id,name:build.name,classId:build.classId,role:build.role+' · Đồng minh',level:build.level,team:'hero',equipmentItems:items,archetype:'guard',range:1.5,icon:R.CLASSES[build.classId].icon,x:3.5,y:7.5});actor.kit=[R.basicAttack(build.classId),...build.skills.map(id=>P.abilityFor(p,id))];actor.basic=actor.kit[0];return actor;}
-function usable(actor,skill){return skill.activation!=='passive'&&!(skill.id==='attack'&&actor.statuses.disarm)&&actor.hp>0&&!incapacitated(actor)&&(!actor.statuses.silence||skill.id==='attack')&&(skill.type==='bonus'?actor.bonus&&!actor.statuses.paralysis&&!actor.statuses.electricShock:actor.action)&&actor.mana>=root.RemnantCombat.skillCost(actor,skill)&&!R.cooldownRemaining(actor.cooldowns?.[skill.id],actor.turnCount);}
+function usable(actor,skill){return skill.activation!=='passive'&&!(skill.id==='attack'&&actor.statuses.disarm)&&actor.hp>0&&!incapacitated(actor)&&(!actor.statuses.silence||skill.id==='attack'||skill.activation==='item')&&(skill.type==='bonus'?actor.bonus&&!actor.statuses.paralysis&&!actor.statuses.electricShock:actor.action)&&actor.mana>=root.RemnantCombat.skillCost(actor,skill)&&!R.cooldownRemaining(actor.cooldowns?.[skill.id],actor.turnCount);}
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const incapacitated=unit=>unit.statuses.stun||unit.statuses.freeze||unit.statuses.goldBind;
 const canReposition=unit=>!incapacitated(unit)&&R.effectiveStat(unit,'speed')>0;
-const hostile=skill=>skill.kind==='enemy'||R.isArea(skill)&&!!skill.damageType;
+const hostile=skill=>skill.kind==='enemy'||R.isArea(skill)&&(!!skill.damageType||skill.aura&&root.RemnantEffects.DEFINITIONS[skill.aura.type]?.polarity==='negative');
 function actionSkills(unit){
  return unit.kit.filter(skill=>(skill.type==='action'||unit.rankedAI&&skill.type==='bonus')&&hostile(skill)&&usable(unit,skill))
   .map(skill=>root.RemnantMartial.skillFor(unit,skill));
 }
-function attackPlan(unit,observers,ctx,{visible,landingNear}){
- const C=root.RemnantCombat,skills=actionSkills(unit);
- const power=Math.max(7,R.effectiveStat(unit,unit.damageType==='magic'?'innerPower':'strength'));
- const reserve=R.energyRegen(unit);
+// Aim between targets as well as directly at them. All previews are read-only and bounded.
+function areaAims(unit,skill,targets){
+ if(skill.kind==='self'&&!skill.shape)return [{x:unit.x,y:unit.y}];
+ const points=[],seen=new Set(),range=skill.range||0;
+ const add=p=>{let dx=p.x-unit.x,dy=p.y-unit.y,d=Math.hypot(dx,dy);if(skill.shape&&d<1e-6)return;if(d>range&&d>0)p={x:unit.x+dx/d*range,y:unit.y+dy/d*range};const key=p.x.toFixed(3)+':'+p.y.toFixed(3);if(!seen.has(key)){seen.add(key);points.push(p);}};
+ const near=targets.filter(t=>distance(unit,t)<=range+(skill.radius||0)+.001).slice(0,8);
+ for(const target of near)add(target);
+ for(let i=0;i<near.length;i++)for(let j=i+1;j<near.length;j++){
+  const a=near[i],b=near[j];
+  if(skill.shape){const da=distance(unit,a),db=distance(unit,b),dx=(a.x-unit.x)/Math.max(.001,da)+(b.x-unit.x)/Math.max(.001,db),dy=(a.y-unit.y)/Math.max(.001,da)+(b.y-unit.y)/Math.max(.001,db);if(Math.hypot(dx,dy)>.001)add({x:unit.x+dx*range,y:unit.y+dy*range});}
+  else {const mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};add(mid);const d=distance(a,b),r=skill.radius;if(d>.001&&d<=2*r){const h=Math.sqrt(Math.max(0,r*r-d*d/4))*.999;for(const sign of [-1,1])add({x:mid.x+(a.y-b.y)/d*h*sign,y:mid.y+(b.x-a.x)/d*h*sign});}}
+ }
+ if(near.length>2)add({x:near.reduce((n,t)=>n+t.x,0)/near.length,y:near.reduce((n,t)=>n+t.y,0)/near.length});
+ return points.slice(0,40);
+}
+function energyReservation(unit,targets,ctx,visible=()=>true){
+ const C=root.RemnantCombat,nextMana=Math.min(unit.maxMana,unit.mana+R.energyRegen(unit)),next={...unit,turnCount:unit.turnCount+1,action:true,bonus:true,mana:nextMana},basic=unit.basic||unit.kit.find(s=>s.id==='attack');
+ let reserve=0;
+ for(const raw of unit.kit){const skill=root.RemnantMartial.skillFor(next,raw),cost=C.skillCost(next,skill);if(skill.type!=='action'||!hostile(skill)||cost<=0||!usable(next,skill))continue;
+  for(const target of targets){if(distance(unit,target)>(skill.kind==='self'?skill.radius:skill.range)+(skill.radius||0)||!skill.overWalls&&!visible(unit,target))continue;
+   const health=target.hp+(target.shield||0),spell=C.previewAttack(unit,target,skill,ctx),normal=basic?C.previewAttack(unit,target,basic,ctx):{min:0,max:0},hits=skill.strikes||skill.projectiles||1;
+   const strong=(spell.min+spell.max)/2*hits,cheap=(normal.min+normal.max)/2;
+   if(strong>cheap*1.3&&strong+cheap>=health&&cheap<health)reserve=Math.max(reserve,cost);
+  }
+ }
+ return reserve;
+}
+function attackPlan(unit,observers,ctx,{visible=()=>true,landingNear=()=>null,lookAhead=true}={}){
+ const C=root.RemnantCombat,skills=actionSkills(unit),power=Math.max(7,R.effectiveStat(unit,'innerPower'),R.effectiveStat(unit,'strength'));
+ const reserve=R.energyRegen(unit),reserveCost=lookAhead?energyReservation(unit,observers,ctx,visible):0;
  let best=null;
- for(const skill of skills)for(const target of observers){
-  const gap=distance(unit,target);
-  const self=skill.kind==='self'&&R.isArea(skill);
-  if(gap>(self?skill.radius:skill.range)+1e-6||(!skill.overWalls&&!visible(unit,target)))continue;
-  const landing=skill.teleportToTarget&&canReposition(unit)?landingNear(target,unit,skill.range):null;
-  if(skill.teleportToTarget&&!landing)continue;
-  // Keep the actor identity for combat lookups. A teleported strike still uses the same target.
-  const point=self?unit:target;
-  const targets=R.isArea(skill)?R.affected(skill,landing||unit,point,observers):[target];
-  const cost=C.skillCost(unit,skill),affordability=cost/(Math.max(1,unit.mana)+reserve);
-  let score=0;
-  for(const victim of targets){
-   const chance=R.hitChance(unit,victim,skill.accuracyBonus||0);
-   const {min,max}=C.previewAttack(unit,victim,skill,ctx);
-   const average=(min+max)/2,health=victim.hp+(victim.shield||0);
-   score+=chance*(Math.min(health,average)/power*10);
-   if(max>=health)score+=chance*(min>=health?7:3);
-   for(const effect of [skill.status,...(skill.statuses||[])]){
-    if(!effect||victim.statuses[effect.type])continue;
-    const control=['stun','freeze','root','silence','slow','knockback','electricShock'].includes(effect.type);
-    const disabled=incapacitated(victim);
-    const relevant=effect.type==='silence'?victim.mana>=reserve
-      :effect.type==='root'||effect.type==='slow'?distance(unit,victim)>1.6
-      :true;
-    const healthBlocked=effect.type==='disease'&&victim.hp/victim.maxhp>.8;
-    if(!healthBlocked&&relevant&&(!control||!disabled))score+=(effect.chance??100)/100*(effect.requiresHit===false?1:chance)*(control?5:3);
+ for(const skill of skills){
+  const area=R.isArea(skill),self=skill.kind==='self'&&area&&!skill.shape;
+  const aims=area?areaAims(unit,skill,observers):observers,previews=new Map();
+  for(const aim of aims){
+   const gap=distance(unit,aim);
+   if(!self&&gap>(skill.range||0)+1e-6||!skill.overWalls&&!visible(unit,aim))continue;
+   const landing=skill.teleportToTarget&&canReposition(unit)?landingNear(aim,unit,skill.range):null;
+   if(skill.teleportToTarget&&!landing)continue;
+   const point=self?unit:aim;
+   if(area&&!skill.shape&&!self&&ctx.terrainFree?.(point)===false)continue;
+   const targets=(area?R.affected(skill,landing||unit,point,observers):[aim]).filter(t=>t.hp>0&&(skill.overWalls||visible(landing||unit,t)));
+   if(!targets.length)continue;
+   const cost=C.skillCost(unit,skill),affordability=cost/(Math.max(1,unit.mana)+reserve);
+   let score=0,kills=0;
+   for(const victim of targets){
+    const chance=skill.aura&&!R.effectRequiresHit(skill.aura)?1:R.hitChance(unit,victim,skill.accuracyBonus||0);
+    if(!previews.has(victim.id))previews.set(victim.id,C.previewAttack(unit,victim,skill,ctx));
+    const {min,max}=previews.get(victim.id),hits=skill.strikes||skill.projectiles&&targets.length===1?skill.strikes||skill.projectiles:1;
+    const average=(min+max)/2*hits,health=victim.hp+(victim.shield||0);
+    score+=chance*(Math.min(health,average)/power*10);
+    if(max*hits>=health){score+=chance*(min*hits>=health?11:5);if(average>=health)kills++;}
+    for(const effect of [skill.status,skill.aura,...(skill.statuses||[])]){
+     if(!effect||victim.statuses[effect.type]?.turns>1)continue;
+     const control=['stun','freeze','root','silence','slow','knockback','electricShock','madness','disarm'].includes(effect.type),disabled=incapacitated(victim);
+     const relevant=effect.type==='silence'?victim.mana>0:effect.type==='root'||effect.type==='slow'?distance(unit,victim)>1.6||unit.basic?.range>=3:true;
+     if((effect.type!=='disease'||victim.hp/victim.maxhp<.8)&&relevant&&(!control||!disabled))score+=(effect.chance??100)/100*(effect.requiresHit===false?1:chance)*(control?5:3);
+    }
+    if((skill.drain||skill.npcHitHeal)&&unit.hp<unit.maxhp*.72&&!unit.statuses.disease)score+=chance*2.5;
    }
-   if((skill.drain||skill.npcHitHeal)&&unit.hp<unit.maxhp*.72&&!unit.statuses.disease)score+=chance*2.5;
+   if(landing)score+=gap>(unit.basic?.range??unit.range)+.05?5.5:-3;
+   if(skill.id!=='attack'){
+    score-=.6+affordability*4+Math.max(0,cost-reserve)*.045;
+    if(unit.lastTacticalSkill===skill.id)score-=1.25;
+    if(!kills&&reserveCost&&unit.mana-cost+reserve<reserveCost)score-=7;
+   }
+   const target=targets.reduce((best,t)=>t.hp+(t.shield||0)<best.hp+(best.shield||0)?t:best,targets[0]);
+   if(!best||score>best.score)best={skill,target,point,targets,landing,score,kills,reserveCost};
   }
-  // A gap closer has value even at ordinary damage. Save it when already in melee.
-  if(landing)score+=gap>(unit.basic?.range??unit.range)+.05?5.5:-3;
-  if(skill.id!=='attack'){
-   score-=.6+affordability*4+Math.max(0,cost-reserve)*.045;
-   if(unit.lastTacticalSkill===skill.id)score-=1.25;
-  }
-  if(targets.length&&(!best||score>best.score))best={skill,target,point,targets,landing,score};
  }
  return best;
+}
+// A small set of useful flanking origins; navigation validates costs and obstacles separately.
+function repositionCandidates(unit,targets){
+ const points=[],groups=targets.slice(0,6),range=Math.min(2,unit.move||0),areas=actionSkills(unit).filter(R.isArea);
+ if(!areas.length)return points;
+ for(let i=0;i<8;i++)points.push({x:unit.x+Math.cos(i*Math.PI/4)*range,y:unit.y+Math.sin(i*Math.PI/4)*range});
+ const centers=[...groups];for(let i=0;i<groups.length;i++)for(let j=i+1;j<groups.length;j++)centers.push({x:(groups[i].x+groups[j].x)/2,y:(groups[i].y+groups[j].y)/2});
+ const reach=Math.min(2,Math.max(...areas.map(s=>s.kind==='self'?s.radius:s.shape?Math.min(s.range,1.5):s.range))*.8);
+ for(const c of centers.slice(0,10))for(let i=0;i<4;i++)points.push({x:c.x+Math.cos(i*Math.PI/2)*reach,y:c.y+Math.sin(i*Math.PI/2)*reach});
+ return points;
+}
+function positionIntent(unit,all,targets){
+ const foes=targets.filter(t=>t.hp>0&&distance(unit,t)<8&&!incapacitated(t)),friends=all.filter(a=>a.hp>0&&a.team===unit.team&&distance(unit,a)<8);
+ const power=a=>Math.max(3,R.effectiveStat(a,'strength'),R.effectiveStat(a,'innerPower'))*Math.max(.25,a.hp/a.maxhp);
+ const enemyForce=foes.reduce((n,a)=>n+power(a),0),ownForce=friends.reduce((n,a)=>n+power(a),0)||power(unit),ranged=(unit.basic?.range||unit.range||1.5)>=3;
+ const threatened=foes.some(t=>distance(unit,t)<=(t.basic?.range||t.range||1.5)+1.2),health=unit.hp/unit.maxhp;
+ const retreat=!!foes.length&&threatened&&(ranged||health<.45||enemyForce>ownForce*1.3||foes.length>friends.length&&health<.8);
+ return {retreat,ranged,threatened,pressure:enemyForce/Math.max(1,ownForce),desiredGap:ranged?Math.max(2,(unit.basic?.range||unit.range)-.4):health<.3?3:2.1};
 }
 function supportPlan(unit,all,enemies,attack,visible,dashFrom,summonNear){
  const C=root.RemnantCombat,near=Math.min(...enemies.map(target=>distance(unit,target)));
@@ -271,16 +317,17 @@ function supportPlan(unit,all,enemies,attack,visible,dashFrom,summonNear){
     const fresh=recipients.filter(ally=>!ally.buffs[buff.type]);
     if(!fresh.length)continue;
     const offensive=['precision','nextStrike','preyStrike','npcFury','npcPredator'].includes(buff.type);
-    if(offensive&&attack&&attack.targets.some(victim=>victim.hp+(victim.shield||0)>C.previewAttack(unit,victim,unit.basic||skill).min))value+=3.7;
+    if(offensive&&attack&&attack.kills!==attack.targets.length&&attack.targets.some(victim=>victim.hp+(victim.shield||0)>C.previewAttack(unit,victim,unit.basic||skill).min))value+=3.7;
     if(!offensive&&(threatened||near<3))value+=ownHealth<.6?4:2.8;
     if(fresh.length>1&&(threatened||attack))value+=2*(fresh.length-1);
    }
-   if(skill.npcDash&&canReposition(unit)&&near<2.2){
+   if(skill.npcDash&&canReposition(unit)&&(near<2.2||!attack&&near>(unit.basic?.range||unit.range||1.5))){
     point=dashFrom(skill.npcDash);
     if(!point)continue;
     value+=4;
    }else if(skill.npcDash)continue;
    if(unit.mana-cost<candidateCost)value-=5.5;
+   if(ownHealth>.35&&unit.mana-cost+R.energyRegen(unit)<(attack?.reserveCost||0))value-=5.5;
    value-=2.5*cost/Math.max(1,unit.mana)+Math.max(0,cost-R.energyRegen(unit))*.05;
    if(value>1.25&&(!best||value>best.value))best={skill,target,point,summonPoint,value};
   }
@@ -288,5 +335,5 @@ function supportPlan(unit,all,enemies,attack,visible,dashFrom,summonNear){
  return best;
 }
 function spend(actor,skill){actor.mana=R.round2(actor.mana-root.RemnantCombat.skillCost(actor,skill));actor[skill.type==='bonus'?'bonus':'action']=false;if(skill.cd)actor.cooldowns[skill.id]=R.createCooldown(actor.turnCount,skill.cd);}
-root.RemnantNPCSkills= {kit,prepareAttack,onHit,afterDeath,stat,multiplier,utility,body,ART_GROUPS,ART_SHEETS,COMPANIONS,companion,usable,spend,actionSkills,attackPlan,supportPlan,canReposition};
+root.RemnantNPCSkills= {kit,prepareAttack,onHit,afterDeath,stat,multiplier,utility,body,ART_GROUPS,ART_SHEETS,COMPANIONS,companion,usable,spend,actionSkills,areaAims,energyReservation,repositionCandidates,positionIntent,attackPlan,supportPlan,canReposition};
 })(globalThis);

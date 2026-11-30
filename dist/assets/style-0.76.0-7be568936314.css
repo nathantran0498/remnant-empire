@@ -1064,3 +1064,24 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 
 /* Real HP and temporary shields share one bounded, contiguous health bar. */
 .meter.health-meter{position:relative;isolation:isolate}.meter.health-meter>i{position:absolute;top:0;height:100%;transition:width .18s ease,left .18s ease}.meter.health-meter>.health-fill{left:0}.meter.health-meter>.shield-fill{background:linear-gradient(180deg,#b4e7ff,#54b6ff 35%,#3899e6);box-shadow:inset 1px 0 #dbf4ff66}.meter.health-meter>.shield-fill[hidden]{display:none}
+
+/* Shared NPC portrait viewport. The SVG crops each atlas cell without stretching. */
+.world-dialog-portrait,
+.world-dialog-portrait:has(.npc-portrait),
+.world-dialog-portrait:has(.arragona-portrait){width:88px;height:88px;aspect-ratio:1;flex-shrink:0;overflow:hidden;border-radius:9px;border:1px solid #b49b63;background:#253a2b;box-shadow:0 4px 15px #07171033}
+.world-dialog-portrait>.actor-art{display:block;width:100%;height:100%;object-fit:cover}
+.actor-art.npc-square-portrait{background:none;overflow:hidden}
+.item-art.item-cooking-art{display:block;width:100%;height:100%;background:none;overflow:hidden}
+.preparation-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:22px}
+.preparation-heading h2{margin:6px 0 0}
+.preparation-layout{display:grid;grid-template-columns:minmax(200px,.85fr) minmax(0,1.5fr);gap:24px}
+.preparation-recipes{display:flex;flex-direction:column;gap:8px;max-height:460px;overflow:auto;padding-right:5px}
+.preparation-recipes button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:9px;border-radius:7px;background:#eee8d7;border:1px solid #b5ae91;color:#223c36}
+.preparation-recipes button.selected-recipe{background:#fae3a4;border:2px solid #b48d3e;padding:8px}
+.preparation-recipes .item-avatar{width:48px;height:48px;flex:0 0 48px}
+.preparation-recipes b{display:block;font-size:12px;line-height:1.6}.preparation-recipes small{display:block;font-size:10px;margin-top:3px;color:#536451}
+.preparation-detail{padding:18px;border:1px solid #a79e7566;border-radius:9px;background:#172d2226;min-width:0}
+.preparation-detail h3{font-size:12px;margin-top:21px}.preparation-ingredients{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.preparation-ingredient{display:flex;align-items:center;gap:9px;font-size:11px}.preparation-ingredient .item-avatar{width:42px;height:42px;flex:0 0 42px}.preparation-ingredient b{display:block;margin-top:4px;color:#dfaaa1}.preparation-ingredient.ingredient-ready b{color:#a6d7a1}
+.preparation-notice{min-height:24px;margin:18px 0 8px!important}.preparation-submit{width:100%;padding:12px!important}.preparation-menu .world-dialog-actions{clear:both}
+@media(max-width:650px){.preparation-layout{grid-template-columns:1fr}.preparation-recipes{max-height:190px}.preparation-heading{flex-wrap:wrap}.preparation-heading .shop-wallet{margin-left:auto}}

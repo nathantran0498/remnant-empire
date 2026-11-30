@@ -24,11 +24,11 @@ test('Arragona opens at Lv35, with routes to its services and across both bridge
  }
  const arrival=W.portalArrival(village,exit.id);
  assert.equal(W.walkable(village,arrival),true);
- assert.equal(village.npcs.length,9);
+ assert.equal(village.npcs.length,11);
  for(const npc of village.npcs){
   assert.ok(W.approach(village,arrival,npc),`Unreachable: ${npc.name}`);
   assert.match(Art.html({...npc,kind:'npc'}),/actor-portrait/);
-  const sheet=npc.envoy?'envoy':npc.coach?'coach':'arragona';
+  const sheet=npc.envoy||npc.arenaEnvoy?'envoy':npc.coach?'coach':npc.id==='orton'?'npcs':'arragona';
   assert.equal(Art.identity({...npc,kind:'npc'}).sheet,sheet);
  }
  for(const {x,y} of village.bridges){

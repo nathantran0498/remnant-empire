@@ -231,7 +231,21 @@ function obstacle(g,o,{S=1,zoneId='irrowa',viewer=null,landmarks=[]}={}){
  if(['tree','deadTree'].includes(type)){if(viewer&&Math.abs(viewer.x*S-dx)<w*.48&&viewer.y*S<dy&&viewer.y*S>dy-h*.8)alpha=.43;if(landmarks.some(p=>Math.abs(p.x*S-dx)<w*.5+.7*S&&p.y*S<dy+.3*S&&p.y*S>dy-h*.85))alpha=Math.min(alpha,.28);}
  return bitmap('props',index,g,dx-w/2,dy-h,w,h,alpha);
 }
-function resource(g,object,S=1,now=0){const index=RESOURCE[object.type];if(index===undefined||!image('resources'))return false;const timber=object.type==='wood'||object.type==='sandal',w=(timber?1.1:1.02)*S,h=w*(timber?.72:.86),x=object.x*S,y=object.y*S;shade(g,x+.06*S,y+.05*S,w*.55,h*.2,.28);bitmap('resources',index,g,x-w/2,y-h*.8,w,h);g.save();g.strokeStyle=object.type==='copper'?'#e7b98777':'#e6ddb466';g.lineWidth=.018*S;g.beginPath();g.ellipse(x,y+.04*S,w*.54,h*.19,0,0,TAU);g.stroke();const a=reduced()?0:now/1600+object.x;g.globalAlpha=.4;g.fillStyle='#f8e8bf';g.beginPath();g.arc(x+Math.cos(a)*w*.42,y-h*.5+Math.sin(a)*h*.2,.025*S,0,TAU);g.fill();g.restore();return true;}
+const produceSprites=new Map();
+function produceResource(g,object,S){
+ if(!['potato','carrot','cabbage','garlic'].includes(object.type))return false;
+ let sprite=produceSprites.get(object.type);
+ if(!sprite){
+  sprite=root.document.createElement('canvas');sprite.width=sprite.height=128;const c=sprite.getContext('2d'),type=object.type;
+  c.fillStyle='#13241044';c.beginPath();c.ellipse(64,105,50,13,0,0,TAU);c.fill();
+  for(let i=0;i<9;i++){const angle=i*2.4,dist=14+i*2,x=64+Math.cos(angle)*dist,y=70+Math.sin(angle)*dist*.55;c.fillStyle=i%2?'#6e9d40':'#3e762f';c.beginPath();c.ellipse(x,y,13,25,angle,0,TAU);c.fill();c.strokeStyle='#9bc16b';c.lineWidth=1;c.beginPath();c.moveTo(x,y-15);c.lineTo(x,y+15);c.stroke();}
+  if(type==='cabbage'){const fill=c.createRadialGradient(55,63,3,65,76,33);fill.addColorStop(0,'#d3e793');fill.addColorStop(1,'#508641');c.fillStyle=fill;c.beginPath();c.ellipse(64,77,30,29,-.12,0,TAU);c.fill();c.strokeStyle='#d6eaa878';for(let i=0;i<5;i++){c.beginPath();c.ellipse(64,77,7+i*4,24,i*.6,0,Math.PI*1.6);c.stroke();}}
+  else for(let i=0;i<3;i++){const x=42+i*23,y=94-i%2*6;c.fillStyle=type==='carrot'?'#e8973d':type==='garlic'?'#e8dfd6':'#b9985b';c.beginPath();c.ellipse(x,y,type==='carrot'?9:15,type==='carrot'?24:12,type==='carrot'?-.2:.3,0,TAU);c.fill();c.strokeStyle=type==='garlic'?'#a699a4':'#805c36';c.lineWidth=1.5;c.beginPath();c.moveTo(x-4,y-6);c.lineTo(x+2,y+8);c.stroke();}
+  produceSprites.set(type,sprite);
+ }
+ g.drawImage(sprite,object.x*S-.65*S,object.y*S-1.05*S,1.3*S,1.3*S);return true;
+}
+function resource(g,object,S=1,now=0){if(produceResource(g,object,S))return true;const index=RESOURCE[object.type];if(index===undefined||!image('resources'))return false;const timber=object.type==='wood'||object.type==='sandal',w=(timber?1.1:1.02)*S,h=w*(timber?.72:.86),x=object.x*S,y=object.y*S;shade(g,x+.06*S,y+.05*S,w*.55,h*.2,.28);bitmap('resources',index,g,x-w/2,y-h*.8,w,h);g.save();g.strokeStyle=object.type==='copper'?'#e7b98777':'#e6ddb466';g.lineWidth=.018*S;g.beginPath();g.ellipse(x,y+.04*S,w*.54,h*.19,0,0,TAU);g.stroke();const a=reduced()?0:now/1600+object.x;g.globalAlpha=.4;g.fillStyle='#f8e8bf';g.beginPath();g.arc(x+Math.cos(a)*w*.42,y-h*.5+Math.sin(a)*h*.2,.025*S,0,TAU);g.fill();g.restore();return true;}
 function frontierArenaRoad(g,points,S){
  const draw=offset=>{
   g.beginPath();

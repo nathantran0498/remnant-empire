@@ -135,8 +135,23 @@ function actors(build,team){
  if(companion)Object.assign(companion,{id:'ranked-rival-'+id,team,controllable:false,rankedAI:true,range:companion.basic.range,damageType:companion.basic.damageType});
  return [main,...(companion?[companion]:[])];
 }
-function medicineProfile(level){const prefix=level>=50?'greater':level>=30?'copper':level>=10?'iron':null,heal=prefix?prefix+'-heal':'heal',energy=prefix?prefix+'-energy':'energy';return {level,itemLoadout:[heal,energy,null,null],consumables:{[heal]:2,[energy]:2}};}
-function supportPlan(unit,all,targets,ctx,{free,visible,dashPoint}){
+function medicineProfile(level,unit={}){const prefix=level>=50?'greater':level>=30?'copper':level>=10?'iron':null,heal=prefix?prefix+'-heal':'heal',energy=prefix?prefix+'-energy':'energy',precise=['Rogue','Ranger','Robin','Bruno','Samaira'].includes(unit.classId),food=precise?'grilled-skewers':'vegetable-stew';return {level,itemLoadout:[heal,energy,food,'stir-fried-greens'],consumables:{[heal]:2,[energy]:2,[food]:2,'stir-fried-greens':2}};}
+function consumableRemaining(match,item,rival=false){const key=(rival?'rival':'')+(item.food?(rival?'FoodUses':'foodUses'):(rival?'MedicineUses':'medicineUses'));return Math.max(0,2-(match?.[key]||0));}
+function spendConsumable(match,item,rival=false){if(!match||!consumableRemaining(match,item,rival))return false;const key=(rival?'rival':'')+(item.food?(rival?'FoodUses':'foodUses'):(rival?'MedicineUses':'medicineUses'));match[key]=(match[key]||0)+1;return true;}
+function consumablePlan(unit,targets,match){
+ if(unit.hp<=0||!unit.bonus||['stun','freeze','goldBind','madness','fear','paralysis','electricShock'].some(type=>unit.statuses?.[type]))return null;
+ const E=root.RemnantEconomy,bag=medicineProfile(unit.level,unit),items=bag.itemLoadout.map((_,slot)=>E.ability(bag,slot)).filter(item=>consumableRemaining(match,item,true)>0);
+ const heal=items.find(i=>i.healing),mana=items.find(i=>i.manaRestore),missing=unit.maxhp-unit.hp;
+ if(heal&&!unit.statuses?.disease&&unit.hp/unit.maxhp<.4&&missing>=heal.healing.min)return heal;
+ const costs=(unit.kit||[]).filter(s=>s.activation!=='passive').map(s=>root.RemnantCombat.skillCost(unit,s)).filter(c=>c>0);
+ if(mana&&unit.maxMana-unit.mana>=mana.manaRestore.min&&(unit.mana<unit.maxMana*.25||costs.length&&unit.mana<Math.min(...costs)))return mana;
+ const near=Math.min(...targets.filter(t=>t.hp>0).map(t=>Math.hypot(t.x-unit.x,t.y-unit.y)));
+ if(!Number.isFinite(near)||near>Math.max(unit.basic?.range||1.5,unit.move||0)+2)return null;
+ const foods=items.filter(i=>i.food&&!i.buffs.some(e=>unit.buffs?.[e.type]));
+ if(unit.hp<unit.maxhp*.65){const guard=foods.find(i=>i.itemId==='stir-fried-greens');if(guard)return guard;}
+ return unit.action?foods.find(i=>i.itemId!=='stir-fried-greens')||null:null;
+}
+function supportPlan(unit,all,targets,ctx,{free,visible,dashPoint,attack=null}){
  const N=root.RemnantNPCSkills,C=root.RemnantCombat,near=Math.min(...targets.map(t=>Math.hypot(t.x-unit.x,t.y-unit.y)));
  let best=null;
  for(const skill of unit.kit){
@@ -154,13 +169,21 @@ function supportPlan(unit,all,targets,ctx,{free,visible,dashPoint}){
     if(!target)continue;point={x:target.x,y:target.y};value=skill.kind==='trap'?5:6;
    }
    if(skill.revive&&target.hp<=0)value=14;
-   if((skill.healing||skill.healArea||skill.healMissing)&&target.hp>0&&!target.statuses.disease&&target.hp<target.maxhp*.75)value+=6+(1-target.hp/target.maxhp)*5;
-   if(skill.shieldFlat&&!target.shield&&near<4)value+=5;
+   if((skill.healing||skill.healArea||skill.missingHeal||skill.healHP||skill.healFlat)&&target.hp>0&&!target.statuses.disease&&target.hp<target.maxhp*.75)value+=6+(1-target.hp/target.maxhp)*5;
+   if((skill.shieldFlat||skill.shieldHealth||skill.shieldInnerPower)&&!target.shield&&near<4)value+=5;
    if(skill.cleanse&&Object.keys(target.statuses).length)value+=5;
    for(const buff of skill.buffs||[])if(!target.buffs[buff.type]&&near<5)value+=3;
    if(skill.aura&&near<(skill.radius||3)+2)value+=4;
-   if((skill.dash||skill.teleport)&&!skill.damageType&&N.canReposition(unit)&&near<2.5){point=dashPoint(skill.range);if(!point)continue;value=5;}
-   if(value>0)value-=C.skillCost(unit,skill)/Math.max(1,unit.mana)*2;
+   if((skill.dash||skill.teleport)&&!skill.damageType&&N.canReposition(unit)&&(near<2.5||!attack&&near>(unit.basic?.range||unit.range||1.5))){point=dashPoint(skill.range);if(!point)continue;value=5;}
+   if(skill.areaHealing){
+    const wounded=all.filter(a=>a.hp>0&&a.team===unit.team&&!a.statuses.disease&&a.hp<a.maxhp*.8);
+    let most=0;for(const aim of N.areaAims(unit,skill,wounded)){if(Math.hypot(aim.x-unit.x,aim.y-unit.y)>skill.range||!visible(unit,aim))continue;const recipients=R.affected(skill,unit,aim,wounded),gain=recipients.reduce((sum,a)=>{const h=C.areaHealingAmount(skill,a,unit),heal=typeof h==='number'?h:(h.min+h.max)/2;return sum+Math.min(a.maxhp-a.hp,heal);},0);if(gain>most){most=gain;point=aim;}}
+    value+=Math.min(20,most/Math.max(7,R.effectiveStat(unit,'innerPower'))*8);
+   }
+   const cost=C.skillCost(unit,skill),reserve=attack?.reserveCost||0;
+   if(unit.hp>unit.maxhp*.35&&unit.mana-cost+R.energyRegen(unit)<reserve)value-=6;
+   if(attack&&unit.mana-cost<C.skillCost(unit,attack.skill)&&target.hp>target.maxhp*.3&&!skill.revive)value-=6;
+   if(value>0)value-=cost/Math.max(1,unit.mana)*2;
    if(value>1.5&&(!best||value>best.value))best={skill,target,point:point||target,value};
   }
  }
@@ -182,7 +205,7 @@ function createUI(bridge){
   <div class="ranked-duel">${team(p)}<span class="ranked-vs">VS</span>${m?team(m.opponent.profile,true):'<div class="ranked-team ranked-team-wait"><h3>Chờ đối thủ</h3><p>Nhân vật và đội hình được máy mô phỏng.</p></div>'}</div>
   <div class="ranked-match-status" role="status" aria-live="polite">${locked|| (searchTimer?`Đang ghép trận · ${String(Math.floor(elapsed/60)).padStart(2,'0')}:${String(elapsed%60).padStart(2,'0')}`:m?m.status==='active'?'Trận đấu đang diễn ra · Tiền cọc đã được giữ':`Đã ghép với ${esc(m.opponent.profile.name)} · ${esc(m.opponent.rank)}`:'Sẵn sàng ghép trận')}</div>
   <div class="ranked-stakes"><span>Đặt cọc<b>${E.format(m?.stake??(placed?rank.stake:50))} Relz</b></span><span>Nhận khi thắng<b>${E.format(Math.floor((m?.stake??(placed?rank.stake:50))*2.2))} Relz</b></span><span>Thể thức<b>1 nhân vật + tối đa 1 Đồng Hành</b></span></div>
-  <div class="ranked-actions">${m&&m.status==='matched'?'<button id="ranked-cancel">Hủy ghép trận</button><button id="ranked-inspect">Xem đối thủ</button>':''}${searchTimer?'<button id="ranked-cancel">Hủy tìm trận</button>':''}<button class="primary" id="ranked-match" ${locked||searchTimer?'disabled':''}>${searchTimer?'Đang tìm đối thủ…':m?m.status==='active'?'Tiếp tục giao đấu':'Sẵn sàng · Đặt cọc':'Ghép trận'}</button></div><p class="ranked-note">Chỉ trừ cọc khi sẵn sàng. Thắng nhận 2 lần cọc + 20% tiền thưởng. Thua hoặc đầu hàng mất cọc. Hòa hoàn cọc. Mỗi đội dùng chung 2 lần thuốc được cấp sẵn. Giới hạn 25 vòng.</p>
+  <div class="ranked-actions">${m&&m.status==='matched'?'<button id="ranked-cancel">Hủy ghép trận</button><button id="ranked-inspect">Xem đối thủ</button>':''}${searchTimer?'<button id="ranked-cancel">Hủy tìm trận</button>':''}<button class="primary" id="ranked-match" ${locked||searchTimer?'disabled':''}>${searchTimer?'Đang tìm đối thủ…':m?m.status==='active'?'Tiếp tục giao đấu':'Sẵn sàng · Đặt cọc':'Ghép trận'}</button></div><p class="ranked-note">Chỉ trừ cọc khi sẵn sàng. Thắng nhận 2 lần cọc + 20% tiền thưởng. Thua hoặc đầu hàng mất cọc. Hòa hoàn cọc. Mỗi đội dùng chung 2 lần thuốc và 2 lần món ăn được cấp sẵn. Giới hạn 25 vòng.</p>
   <details class="ranked-rank-list"><summary>Các hạng đấu</summary><div>${RANKS.map(r=>`<span>${crest(r)}<b>${r.name}</b><small>${r.index===9?'Một bậc':'III → II → I'}</small></span>`).join('')}</div></details>
   <details class="ranked-history"><summary>Lịch sử giao đấu (${s.history.length})</summary>${s.history.length?s.history.map(h=>`<div><b>${{win:'Chiến thắng',loss:'Thất bại',draw:'Hòa'}[h.outcome]}</b><span>${esc(h.opponent)} · ${esc(h.opponentClass)}</span><span>${h.placement?'Phân hạng '+h.placementCount+'/3':`${h.delta>0?'+':''}${h.delta} điểm`} · ${E.format(h.payout)} Relz</span></div>`).join(''):'<p>Chưa có trận đấu.</p>'}</details>`;
   host.querySelector('#ranked-match').onclick=()=>{
@@ -198,5 +221,5 @@ function createUI(bridge){
  function close(){if(searchTimer)root.clearInterval(searchTimer);searchTimer=null;}
  return {render,close};
 }
-root.RemnantRanked={USER_NAMES,MIN_LEVEL,SEASON,PLACEMENTS,ROUND_LIMIT,RANKS,normalize,access,rankAt,currentRank,crest,seedRating,match,readyReason,ready,cancel,settle,actors,medicineProfile,supportPlan,createUI};
+root.RemnantRanked={USER_NAMES,MIN_LEVEL,SEASON,PLACEMENTS,ROUND_LIMIT,RANKS,normalize,access,rankAt,currentRank,crest,seedRating,match,readyReason,ready,cancel,settle,actors,medicineProfile,consumableRemaining,spendConsumable,consumablePlan,supportPlan,createUI};
 })(globalThis);

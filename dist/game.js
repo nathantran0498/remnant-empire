@@ -56,7 +56,7 @@ const menus=globalThis.RemnantMenus.createMenus({profile:()=>profile,busy:()=>bu
 });
 commerce=E.createUI({profile:()=>profile,recallReason:travelBlockReason,recallStone:useRecallStone,openCompanions:()=>menus.show('companions'),openEquipment:id=>menus.openEquipment(id),changed(){saveProfile();buildSkills();resetChoice();menus.refresh();}});
 questUI=Q.createUI({profile:()=>profile,notify,changed(){saveProfile();menus.refresh();},reward(rewards){for(const reward of rewards){if(reward.type==='relz')profile.relz=Math.min(E.MAX_RELZ,profile.relz+reward.amount);else if(reward.type==='item')profile.consumables[reward.id]=Math.min(1e9,(profile.consumables[reward.id]||0)+reward.amount);else if(reward.type==='material')E.grantLoot(profile,[{kind:'material',id:reward.id,amount:reward.amount}]);else if(reward.type==='companionToken')E.awardStarterToken(profile);else if(reward.type==='scroll')E.addScrolls(profile,reward.id,reward.amount);else if(reward.type==='gear')profile.gearCounts[reward.id]=Math.min(1e9,(profile.gearCounts[reward.id]||0)+reward.amount);}gainXP(rewards.filter(r=>r.type==='xp').reduce((n,r)=>n+r.amount,0));refreshHeroStats();buildSkills();menus.refresh();}});
-exploration=globalThis.RemnantExplorer.create({profile:()=>profile,travelReason:travelBlockReason,stats:()=>P.characterStats(profile),save:saveProfile,notify,inventory:()=>menus.show('inventory'),quest:(id,options)=>questUI.open(id,options),shop:(host,mode,back,exit,vendor)=>commerce.shop(host,mode,back,exit,vendor),tombExchange:(host,back,exit)=>commerce.tombExchange(host,back,exit),crafting:(host,back,exit,vendor)=>commerce.crafting(host,back,exit,vendor),training:(host,back,trainer)=>companionUI.training(host,back,trainer),disassembly:(host,back,exit,vendor)=>commerce.disassembly(host,back,exit,vendor),inventoryChanged(){if(activeView==='inventory'){exploration.bag();commerce.inventory();}},ranked:()=>menus.show('ranked'),fight:launchEncounter});
+exploration=globalThis.RemnantExplorer.create({profile:()=>profile,travelReason:travelBlockReason,stats:()=>P.characterStats(profile),save:saveProfile,notify,inventory:()=>menus.show('inventory'),quest:(id,options)=>questUI.open(id,options),shop:(host,mode,back,exit,vendor)=>commerce.shop(host,mode,back,exit,vendor),tombExchange:(host,back,exit)=>commerce.tombExchange(host,back,exit),crafting:(host,back,exit,vendor)=>commerce.crafting(host,back,exit,vendor),preparation:(host,kind,back,exit,npc)=>commerce.preparation(host,kind,back,exit,npc),training:(host,back,trainer)=>companionUI.training(host,back,trainer),disassembly:(host,back,exit,vendor)=>commerce.disassembly(host,back,exit,vendor),inventoryChanged(){if(activeView==='inventory'){exploration.bag();commerce.inventory();}},ranked:()=>menus.show('ranked'),fight:launchEncounter});
 function travelBlockReason(){return !profile?'Chưa có nhân vật.':openingActive?'Hãy hoàn thành phần mở đầu.':busy||battleLaunched&&!ended?'Chỉ dùng ngoài chiến đấu.':'';}
 function useRecallStone(){const reason=travelBlockReason();if(reason){notify(reason);return false;}if(!exploration.recall())return false;if(battleLaunched){encounterContext=null;battleLaunched=false;epoch++;init();}menus.show('exploration');menus.refresh();return true;}
 function arenaMatch(){return encounterContext?.ranked?profile?.ranked?.current:null;}
@@ -64,7 +64,7 @@ function battleProfile(){return arenaMatch()?.player||profile;}
 function captureRanked(turnStarted=true){
  const m=arenaMatch();if(!m||ended)return;
  const clean=unit=>{const out={...unit};for(const key of ['fxCast','walk','hit','fxLeapHeight','fxMoveStart','fxMoveStop','fxForcedMove'])delete out[key];return out;};
- m.snapshot=JSON.parse(JSON.stringify({mainHero:clean(mainHero),allies:allies.map(clean),enemies:enemies.map(clean),order:currentOrder.map(a=>a.id),turnIndex,round,turn,turnStarted,traps,zones:zones.map(z=>({...z,visited:[...z.visited]})),totals:[...battleTotals],summonSerial,medicineUses:m.medicineUses||0,rivalMedicineUses:m.rivalMedicineUses||0}));
+ m.snapshot=JSON.parse(JSON.stringify({mainHero:clean(mainHero),allies:allies.map(clean),enemies:enemies.map(clean),order:currentOrder.map(a=>a.id),turnIndex,round,turn,turnStarted,traps,zones:zones.map(z=>({...z,visited:[...z.visited]})),totals:[...battleTotals],summonSerial,medicineUses:m.medicineUses||0,rivalMedicineUses:m.rivalMedicineUses||0,foodUses:m.foodUses||0,rivalFoodUses:m.rivalFoodUses||0}));
  saveProfile();
 }
 function resumeRanked(){if(!arenaMatch()){launchRanked();return;}menus.show('battle');}
@@ -78,7 +78,7 @@ function launchRanked(){
   traps=snap.traps||[];zones=(snap.zones||[]).map(z=>({...z,visited:new Set(z.visited)}));
   currentOrder=snap.order.map(id=>units().find(u=>u.id===id)).filter(Boolean);turnIndex=snap.turnIndex;round=snap.round;turn=snap.turn;
   summonSerial=snap.summonSerial||0;battleTotals.clear();for(const [id,data]of snap.totals||[])battleTotals.set(id,data);
-  m.medicineUses=snap.medicineUses||0;m.rivalMedicineUses=snap.rivalMedicineUses||0;
+  m.medicineUses=snap.medicineUses||0;m.rivalMedicineUses=snap.rivalMedicineUses||0;m.foodUses=snap.foodUses||0;m.rivalFoodUses=snap.rivalFoodUses||0;
   battleLaunched=true;const actor=currentOrder[turnIndex];setControlled(actor&&isControlled(actor)?actor:mainHero);
   menus.show('battle');
   if(!snap.turnStarted)runTurnCycle(epoch);
@@ -167,7 +167,7 @@ function renderOpening(){const index=profile.opening.index;$('#opening-text').in
 function startOpening(){profile.world=globalThis.RemnantWorld.normalize(profile.world);profile.world.zoneId='solgaard';profile.world.positions.solgaard={x:52,y:20.3};profile.opening={completed:false,index:clamp(Math.floor(Number(profile.opening?.index)||0),0,4)};exploration.reset();menus.show('exploration');openingActive=true;lockOpeningUI(true);$('#opening-scene').hidden=false;renderOpening();saveProfile();}
 function advanceOpening(){if(!openingActive)return;if(profile.opening.index<4){profile.opening.index++;renderOpening();saveProfile();return;}profile.opening.completed=true;openingActive=false;$('#opening-scene').hidden=true;lockOpeningUI(false);saveProfile();exploration.step(0);$('#exploration-field').focus();}
 function enterGame(nextProfile,{test=false}={}){if(test&&!testUnlocked)return;const next=normalizeProfile(nextProfile,{test});if(!next)return;playingTest=test;creatorTest=test;profile=next;$('#test-session-bar').hidden=!test;closeNewGamePrompt(false);const refunded=profile.refundedSkills;delete profile.refundedSkills;saveProfile();if(refunded)notify('Cây kỹ năng đã đổi: điểm cũ đã được hoàn lại. Hãy học và gắn kỹ năng mới.');$('#character-screen').hidden=true;battleLaunched=false;lastAdventure=null;encounterContext=null;exploration.reset();companionUI.reset();init();menus.reset();if(!test&&profile.opening?.completed===false)startOpening();else if(K.normalize(profile).current?.status==='active')launchRanked();else menus.show('exploration');}
-function buildSkills(){const basic=hero.companionId?hero.basic:R.basicAttack(battleProfile().classId);hero.basic=basic;if(!hero.companionId){const active=P.learnedSkills(battleProfile());hero.activeSkills=[0,1,2,3].map(i=>active.find(skill=>skill.id===battleProfile().loadout[i])||null);}skills=[{id:'move',name:'Di chuyển',icon:'↗',type:'move',kind:'move'},basic,...hero.activeSkills].map((skill,index)=>skill?{...skill,key:String(index+1)}:null);itemAbilities=[0,1,2,3].map(i=>{const item=E.ability(encounterContext?.ranked?K.medicineProfile(hero.level):profile,i);return item?{...item,key:['7','8','9','0'][i]}:null;});}
+function buildSkills(){const basic=hero.companionId?hero.basic:R.basicAttack(battleProfile().classId);hero.basic=basic;if(!hero.companionId){const active=P.learnedSkills(battleProfile());hero.activeSkills=[0,1,2,3].map(i=>active.find(skill=>skill.id===battleProfile().loadout[i])||null);}skills=[{id:'move',name:'Di chuyển',icon:'↗',type:'move',kind:'move'},basic,...hero.activeSkills].map((skill,index)=>skill?{...skill,key:String(index+1)}:null);itemAbilities=[0,1,2,3].map(i=>{const item=E.ability(encounterContext?.ranked?K.medicineProfile(hero.level,hero):profile,i);return item?{...item,key:['7','8','9','0'][i]}:null;});}
 function placeUnits(){
  const occupied=[],displaced=[];
  // Preserve authored positions that already work before relocating any blocked unit.
@@ -208,8 +208,8 @@ function init(){
   log(`${hero.name} · ${hero.classId} cấp ${hero.level} tiến vào tàn tích.`,true);log(`Lượt của bạn: ${hero.baseMove} m di chuyển, 1 Action và 1 Bonus Action.`);renderUI();if(battleLaunched)runTurnCycle(epoch);
 }
 function skillBy(id){let skill=id==='fighter-combo'?globalThis.RemnantMartial.comboSkill(hero):[...skills,...itemAbilities].find(skill=>skill?.id===id);skill=globalThis.RemnantMartial.skillFor(hero,skill);return skill?.ownerId==='cynthia'?{...skill,sourceMode:psychicSource,forceMode:psychicForce}:skill;}
-function canUse(skill){if(hero?.statuses.madness||hero?.statuses.fear)return false;if(!hero||hero.hp<=0||!skill||busy||ended||!battleLaunched||activeView!=='battle'||turn!==hero?.id||!$('#character-screen').hidden)return false;if((skill.id==='attack'||skill.comboAttack)&&hero.statuses.disarm)return false;if(hero.statuses.silence&&skill.activation!=='item'&&!['attack','move','fighter-combo'].includes(skill.id))return false;if(Y.reason(hero,skill,combatContext))return false;if(skill.comboAttack&&!hero.comboReady)return false;if(skill.id==='move')return hero.move>.04;if(skill.type==='action'&&!hero.action||skill.type==='bonus'&&!hero.bonus)return false;if(hero.mana<C.skillCost(hero,skill)||cooldownRemaining(cooldowns[skill.id],hero.turnCount)>0)return false;if(skill.hpCost&&hero.hp<=Math.max(1,Math.floor(hero.maxhp*skill.hpCost)))return false;if(skill.minHealthRatio&&hero.hp<hero.maxhp*skill.minHealthRatio)return false;if(skill.dash&&(hero.statuses.root||R.effectiveStat(hero,'speed')===0))return false;if(skill.activation==='item'&&((encounterContext?.ranked?(arenaMatch()?.medicineUses||0)>=2?'Đã dùng hết 2 thuốc Đấu trường.':'':E.itemUseReason(profile,skill.itemId,hero.level))||skill.healing&&(hero.hp===hero.maxhp||hero.statuses.disease)||skill.manaRestore&&hero.mana===hero.maxMana))return false;return true;}
-function reason(skill){if((skill.id==='attack'||skill.comboAttack)&&hero?.statuses.disarm)return 'Đang Giải Giới: không thể đánh thường.';if(hero?.statuses.fear)return 'Đang Hoảng Sợ: nhân vật tự chạy ra xa nguồn gây hiệu ứng.';if(hero?.statuses.stun||hero?.statuses.freeze||hero?.statuses.goldBind)return 'Đang '+(hero.statuses.freeze?'Đóng Băng':hero.statuses.goldBind?'Định Thân':'Choáng')+': không thể thao tác trong lượt này.';if(skill.type==='bonus'&&(hero?.statuses.paralysis||hero?.statuses.electricShock))return `Đang ${hero.statuses.electricShock?'Sốc Điện':'Tê Liệt'}: không thể sử dụng Bonus Action.`;if(hero?.statuses.silence&&skill.activation!=='item'&&!['attack','move','fighter-combo'].includes(skill.id))return 'Đang Câm Lặng: chỉ được đánh thường, di chuyển hoặc dùng vật phẩm.';if(!hero||busy||turn!==hero?.id)return 'Hãy chờ tới lượt của bạn.';if(Y.reason(hero,skill,combatContext))return Y.reason(hero,skill,combatContext);if(skill.id==='move')return 'Đã dùng hết quãng đường di chuyển.';const cd=cooldownRemaining(cooldowns[skill.id],hero.turnCount);if(cd>0)return `Kỹ năng hồi sau ${cd} lượt.`;if(skill.comboAttack&&!hero.comboReady)return 'Cần gây sát thương bằng Action trong lượt này.';if(skill.type==='action'&&!hero.action)return 'Bạn đã dùng Action trong lượt này.';if(skill.type==='bonus'&&!hero.bonus)return 'Bạn đã dùng Bonus Action trong lượt này.';if(hero.mana<C.skillCost(hero,skill))return `Thiếu ${pretty(C.skillCost(hero,skill)-hero.mana)} năng lượng.`;if(skill.hpCost&&hero.hp<=Math.max(1,Math.floor(hero.maxhp*skill.hpCost)))return 'Không đủ HP để chuyển hóa an toàn.';if(skill.minHealthRatio&&hero.hp<hero.maxhp*skill.minHealthRatio)return `Cần còn ít nhất ${skill.minHealthRatio*100}% Máu để sử dụng.`;if(skill.dash&&(hero.statuses.root||R.effectiveStat(hero,'speed')===0))return 'Không thể lướt khi đang bị ngăn di chuyển.';if(skill.activation==='item')return (encounterContext?.ranked?(arenaMatch()?.medicineUses||0)>=2?'Đã dùng hết 2 thuốc Đấu trường.':'':E.itemUseReason(profile,skill.itemId,hero.level))||(skill.healing?hero.statuses.disease?'Bệnh Tật ngăn hồi máu.':'Máu đang đầy.':'Năng lượng đang đầy.');return 'Không thể sử dụng lúc này.';}
+function canUse(skill){if(hero?.statuses.madness||hero?.statuses.fear)return false;if(!hero||hero.hp<=0||!skill||busy||ended||!battleLaunched||activeView!=='battle'||turn!==hero?.id||!$('#character-screen').hidden)return false;if((skill.id==='attack'||skill.comboAttack)&&hero.statuses.disarm)return false;if(hero.statuses.silence&&skill.activation!=='item'&&!['attack','move','fighter-combo'].includes(skill.id))return false;if(Y.reason(hero,skill,combatContext))return false;if(skill.comboAttack&&!hero.comboReady)return false;if(skill.id==='move')return hero.move>.04;if(skill.type==='action'&&!hero.action||skill.type==='bonus'&&!hero.bonus)return false;if(hero.mana<C.skillCost(hero,skill)||cooldownRemaining(cooldowns[skill.id],hero.turnCount)>0)return false;if(skill.hpCost&&hero.hp<=Math.max(1,Math.floor(hero.maxhp*skill.hpCost)))return false;if(skill.minHealthRatio&&hero.hp<hero.maxhp*skill.minHealthRatio)return false;if(skill.dash&&(hero.statuses.root||R.effectiveStat(hero,'speed')===0))return false;if(skill.activation==='item'&&((encounterContext?.ranked?K.consumableRemaining(arenaMatch(),skill)<=0?`Đã dùng hết 2 ${skill.food?'món ăn':'thuốc'} Đấu trường.`:'':E.itemUseReason(profile,skill.itemId,hero.level))||skill.healing&&(hero.hp===hero.maxhp||hero.statuses.disease)||skill.manaRestore&&hero.mana===hero.maxMana))return false;return true;}
+function reason(skill){if((skill.id==='attack'||skill.comboAttack)&&hero?.statuses.disarm)return 'Đang Giải Giới: không thể đánh thường.';if(hero?.statuses.fear)return 'Đang Hoảng Sợ: nhân vật tự chạy ra xa nguồn gây hiệu ứng.';if(hero?.statuses.stun||hero?.statuses.freeze||hero?.statuses.goldBind)return 'Đang '+(hero.statuses.freeze?'Đóng Băng':hero.statuses.goldBind?'Định Thân':'Choáng')+': không thể thao tác trong lượt này.';if(skill.type==='bonus'&&(hero?.statuses.paralysis||hero?.statuses.electricShock))return `Đang ${hero.statuses.electricShock?'Sốc Điện':'Tê Liệt'}: không thể sử dụng Bonus Action.`;if(hero?.statuses.silence&&skill.activation!=='item'&&!['attack','move','fighter-combo'].includes(skill.id))return 'Đang Câm Lặng: chỉ được đánh thường, di chuyển hoặc dùng vật phẩm.';if(!hero||busy||turn!==hero?.id)return 'Hãy chờ tới lượt của bạn.';if(Y.reason(hero,skill,combatContext))return Y.reason(hero,skill,combatContext);if(skill.id==='move')return 'Đã dùng hết quãng đường di chuyển.';const cd=cooldownRemaining(cooldowns[skill.id],hero.turnCount);if(cd>0)return `Kỹ năng hồi sau ${cd} lượt.`;if(skill.comboAttack&&!hero.comboReady)return 'Cần gây sát thương bằng Action trong lượt này.';if(skill.type==='action'&&!hero.action)return 'Bạn đã dùng Action trong lượt này.';if(skill.type==='bonus'&&!hero.bonus)return 'Bạn đã dùng Bonus Action trong lượt này.';if(hero.mana<C.skillCost(hero,skill))return `Thiếu ${pretty(C.skillCost(hero,skill)-hero.mana)} năng lượng.`;if(skill.hpCost&&hero.hp<=Math.max(1,Math.floor(hero.maxhp*skill.hpCost)))return 'Không đủ HP để chuyển hóa an toàn.';if(skill.minHealthRatio&&hero.hp<hero.maxhp*skill.minHealthRatio)return `Cần còn ít nhất ${skill.minHealthRatio*100}% Máu để sử dụng.`;if(skill.dash&&(hero.statuses.root||R.effectiveStat(hero,'speed')===0))return 'Không thể lướt khi đang bị ngăn di chuyển.';if(skill.activation==='item')return (encounterContext?.ranked?K.consumableRemaining(arenaMatch(),skill)<=0?`Đã dùng hết 2 ${skill.food?'món ăn':'thuốc'} Đấu trường.`:'':E.itemUseReason(profile,skill.itemId,hero.level))||(skill.healing?hero.statuses.disease?'Bệnh Tật ngăn hồi máu.':'Máu đang đầy.':'Năng lượng đang đầy.');return 'Không thể sử dụng lúc này.';}
 function stageChoice(choice){const tolerance=10/Math.max(1,S*mapBounds().scale);const same=pending&&pending.kind===choice.kind&&((pending.target&&choice.target&&pending.target.id===choice.target.id)||dist(pending.point,choice.point)<=tolerance);if(same)confirmOpen=true;else{pending=choice;confirmOpen=false;}renderUI();}
 function stageMultiTarget(skill,unit){const choice=targetPending(skill,unit);if(!choice.valid){notify(choice.error);return;}const targets=pending?.kind===skill.id?(pending.targets||[pending.target].filter(Boolean)):[];if(targets.includes(unit)){pending={...choice,targets};confirmOpen=true;}else if(targets.length>=skill.maxTargets){confirmOpen=true;notify('Đã chọn đủ mục tiêu. Dùng dấu × trong khung xác nhận để bỏ một mục tiêu.');}else{pending={...choice,targets:[...targets,unit]};confirmOpen=false;}renderUI();}
 function selfChoice(skill){
@@ -260,7 +260,7 @@ function context(){
  return [skill.icon,`${skill.activation==='item'?(skill.healing?`Hồi ${skill.healing.min}–${skill.healing.max} Máu.`:`Khôi phục ${skill.manaRestore.min}–${skill.manaRestore.max} Năng lượng.`):skillInfo(skill,hero,pending.target)} · ${C.skillCost(hero,skill)} năng lượng.`];}
  return [skill.icon,skill.kind==='move'?`Chọn điểm trống · Còn ${hero.move.toFixed(1)} m.`:['area','trap','zone','dash'].includes(skill.kind)?`Chọn vị trí hoặc hướng trong ${skill.dash?R.formatDashRange(skill.range):skill.range} m.`:`Chọn mục tiêu trong ${skill.range} m.`];
 }
-function skillDescription(skill){if(skill.id==='move')return `${pretty(hero.maxMove)} m / lượt`;if(skill.activation==='item')return `Còn ${encounterContext?.ranked?Math.max(0,2-(arenaMatch()?.medicineUses||0)):profile.consumables[skill.itemId]}`;return `${C.skillCost(hero,skill)} NL · ${skill.kind==='buff'?`S/${skill.range} m`:skill.kind==='self'?'S':`${skill.range} m`}`;}
+function skillDescription(skill){if(skill.id==='move')return `${pretty(hero.maxMove)} m / lượt`;if(skill.activation==='item')return `Còn ${encounterContext?.ranked?K.consumableRemaining(arenaMatch(),skill):profile.consumables[skill.itemId]}`;return `${C.skillCost(hero,skill)} NL · ${skill.kind==='buff'?`S/${skill.range} m`:skill.kind==='self'?'S':`${skill.range} m`}`;}
 function resumeDestination(){if(battleLaunched&&!ended)return 'battle';if(lastAdventure==='exploration'&&exploration?.currentZone)return 'exploration';return battleLaunched?'battle':null;}
 function renderHeroVitals(){$('#hero-hp').textContent=`${hero.hp} / ${hero.maxhp}${hero.shield?` +${hero.shield}`:''}`;globalThis.RemnantUI.renderHealthMeter($('#hero-hp-fill').parentElement,hero);$('#hero-mp').textContent=`${energyDisplay(hero.mana)} / ${energyDisplay(hero.maxMana)}`;$('#hero-mp-fill').style.width=clamp(hero.mana/hero.maxMana*100,0,100)+'%';$('#mana-meter').setAttribute('aria-valuenow',String(energyDisplay(hero.mana)));$('#mana-meter').setAttribute('aria-valuemax',String(energyDisplay(hero.maxMana)));}
 function renderUI(){if(!hero)return;C.syncCompanionPassives(combatContext);const resume=resumeDestination();$('#battle-return-bar').hidden=!resume||activeView===resume;$('#battle-return-status').textContent=resume==='exploration'?`Thám hiểm ${exploration.zone.name} · Vị trí hiện tại được giữ`:ended?'Trận chiến đã kết thúc · Có thể quay lại xem kết quả':'Trận chiến đang diễn ra · Tiến trình vẫn được giữ';$('#resume-battle').textContent=resume==='exploration'?'← Quay lại thám hiểm':'← Quay lại trận chiến';globalThis.RemnantUI.hideTooltip($('.arena-portrait'));$('#round').textContent=String(round).padStart(2,'0');$('#phase').textContent=ended?'Kết thúc':busy||turn!==hero?.id?'Đang hành động…':'Lượt của bạn';$('#hero-name').textContent=hero.name;$('#hero-name').dataset.combatName=combatNameKind(hero);$('#hero-class-label').textContent=`${hero.classId} · Lv.${hero.level}`;$('#hero-level-badge').textContent=hero.level;$('#portrait-icon').innerHTML=(globalThis.RemnantActors?.html(hero)||hero.icon);$('#hero-xp').textContent=hero.companionId?`${hero.level} · ${CP.state(profile,hero.companionId).xp} XP`:profile.level>=R.MAX_LEVEL?`Cấp ${R.MAX_LEVEL} · Đã đạt giới hạn`:`Lv.${profile.level} · ${profile.xp} / ${xpRequired(profile.level)} XP`;
@@ -272,8 +272,8 @@ function renderUI(){if(!hero)return;C.syncCompanionPassives(combatContext);const
 }
 function scheduleArenaFit(){if(arenaResizeQueued)return;arenaResizeQueued=true;requestAnimationFrame(()=>{arenaResizeQueued=false;if(activeView!=='battle'||$('#battle-view').hidden)return;const main=$('#battle-view'),context=main.querySelector('.context-bar'),note=main.querySelector('.bottom-note'),footer=context.getBoundingClientRect().height+note.getBoundingClientRect().height+(parseFloat(getComputedStyle(note).marginTop)||0),available=innerHeight-field.getBoundingClientRect().top-footer-(parseFloat(getComputedStyle(main).paddingBottom)||0)-12,height=Math.floor(Math.max(0,Math.min(available,innerHeight-(innerWidth<=720?354:294))));const panel=$('.combat-player-panel'),sideHeight=Math.floor(Math.max(0,innerHeight-panel.getBoundingClientRect().top-(parseFloat(getComputedStyle(main).paddingBottom)||0)-12));panel.style.setProperty('--combat-side-height',sideHeight+'px');if(field.style.getPropertyValue('--arena-height')!==height+'px')field.style.setProperty('--arena-height',height+'px');renderUnitButtons();if(confirmOpen)renderActionPopover();});}
 function statusText(unit){return [...Object.entries(unit.statuses||{}),...Object.entries(unit.buffs||{})].map(([type,status])=>`${STATUS_LABELS[type]||type} ${status.turns} (${status.sourceName||status.sourceId})`).join(' · ');}
-function skillTooltip(skill,unit){skill=globalThis.RemnantMartial.skillFor(unit,skill);return skill.activation==='item'?encounterContext?.ranked?E.itemHTML(skill.itemId).replace('Tiêu hao 1 vật phẩm khi xác nhận sử dụng.',`Thuốc Đấu trường cấp sẵn. Cả đội còn ${Math.max(0,2-(arenaMatch()?.medicineUses||0))} lần sử dụng chung.`):E.itemHTML(skill.itemId):skill.id==='move'?`<p>Di chuyển tối đa ${pretty(hero.maxMove)} m trong lượt; không tiêu hao Action.</p>`:R.skillMetaHTML({...skill,cost:C.skillCost(unit,skill)})+R.skillBodyHTML(skill,unit);}
-function skillCard(skill,index,item=false){if(!skill)return `<span class="skill-slot" tabindex="0" data-tooltip="Học và gắn kỹ năng ở menu Kỹ năng." data-tooltip-heading="Ô kỹ năng"><button class="skill empty-skill" disabled><span class="key">${index+1}</span><span class="skill-icon">+</span></button></span>`;const cd=cooldownRemaining(cooldowns[skill.id],hero.turnCount),available=canUse(skill),tip=`data-tooltip="${escapeHTML(skill.name)}" data-tooltip-heading="${escapeHTML(skill.name)}" data-tooltip-html="${escapeHTML(skillTooltip(skill,hero))}" data-tooltip-note="${escapeHTML(available?'':reason(skill))}"`;return `<span class="skill-slot ${item?'item-slot':''}" tabindex="0" ${tip}><button class="skill ${mode===skill.id?'selected':''}" data-id="${skill.id}" data-cooldown="${cd}" aria-label="${escapeHTML(skill.name)}" ${available?'':'disabled'} ${tip}><span class="key">${skill.key}</span><span class="skill-resource">${resourceIcon(skill.type,true,false)}</span><span class="skill-icon">${R.skillIconHTML(skill)}</span>${cd?`<span class="cooldown-badge">${cd}</span>`:''}${item?`<span class="item-count">${encounterContext?.ranked?Math.max(0,2-(arenaMatch()?.medicineUses||0)):profile.consumables[skill.itemId]}</span>`:''}</button></span>`;}
+function skillTooltip(skill,unit){skill=globalThis.RemnantMartial.skillFor(unit,skill);return skill.activation==='item'?encounterContext?.ranked?E.itemHTML(skill.itemId).replace('Tiêu hao 1 vật phẩm khi xác nhận sử dụng.',`Vật phẩm Đấu trường cấp sẵn. Cả đội còn ${K.consumableRemaining(arenaMatch(),skill)} lần dùng ${skill.food?'món ăn':'thuốc'} chung.`):E.itemHTML(skill.itemId):skill.id==='move'?`<p>Di chuyển tối đa ${pretty(hero.maxMove)} m trong lượt; không tiêu hao Action.</p>`:R.skillMetaHTML({...skill,cost:C.skillCost(unit,skill)})+R.skillBodyHTML(skill,unit);}
+function skillCard(skill,index,item=false){if(!skill)return `<span class="skill-slot" tabindex="0" data-tooltip="Học và gắn kỹ năng ở menu Kỹ năng." data-tooltip-heading="Ô kỹ năng"><button class="skill empty-skill" disabled><span class="key">${index+1}</span><span class="skill-icon">+</span></button></span>`;const cd=cooldownRemaining(cooldowns[skill.id],hero.turnCount),available=canUse(skill),tip=`data-tooltip="${escapeHTML(skill.name)}" data-tooltip-heading="${escapeHTML(skill.name)}" data-tooltip-html="${escapeHTML(skillTooltip(skill,hero))}" data-tooltip-note="${escapeHTML(available?'':reason(skill))}"`;return `<span class="skill-slot ${item?'item-slot':''}" tabindex="0" ${tip}><button class="skill ${mode===skill.id?'selected':''}" data-id="${skill.id}" data-cooldown="${cd}" aria-label="${escapeHTML(skill.name)}" ${available?'':'disabled'} ${tip}><span class="key">${skill.key}</span><span class="skill-resource">${resourceIcon(skill.type,true,false)}</span><span class="skill-icon">${R.skillIconHTML(skill)}</span>${cd?`<span class="cooldown-badge">${cd}</span>`:''}${item?`<span class="item-count">${encounterContext?.ranked?K.consumableRemaining(arenaMatch(),skill):profile.consumables[skill.itemId]}</span>`:''}</button></span>`;}
 function syncHTML(node,html){if(node.innerHTML!==html)node.innerHTML=html;}
 function combatStatsHTML(unit,{includeSpeed=true}={}){return (unit.companionId?CP.statSchema(unit.companionId):[...STAT_SCHEMA,...R.EXTRA_STATS]).filter(([key])=>includeSpeed||key!=='speed').map(([key,label])=>{const value=R.effectiveStat(unit,key),formatted=P.RATE_KEYS.has(key)||key==='energy'||key==='internalEnergy'?P.formatStat(key,value):`${Math.max(0,Math.floor(value))}${key==='speed'?' m':''}`;return `<div class="target-stat-row" data-combat-stat="${key}"><span>${label}</span><b>${formatted}</b></div>`;}).join('');}
 function renderHeroCombatStats(){const portrait=$('.arena-portrait');portrait.dataset.tooltipHeading=`${hero.name} · ${hero.classId} · Lv.${hero.level}`;portrait.dataset.tooltipHtml=combatStatsHTML(hero,{includeSpeed:false});globalThis.RemnantUI.refreshTooltip(portrait);}
@@ -437,7 +437,7 @@ async function execute(){
  if(skill.dash&&dist(hero,destination)<=.05)return notify('Không còn đường lướt trống.');
  if((skill.teleportToTarget||skill.teleport||skill.dash)&&(!destination||!free(destination,hero)||!M.segmentAllowed(hero,hero,destination,combatContext)))return notify('Không còn vị trí dịch chuyển hợp lệ.');
  skill={...skill,castManaSpent:C.skillCost(hero,skill)};const token=epoch;busy=true;started=true;pending=null;confirmOpen=false;
- if(skill.activation==='item'){if(encounterContext?.ranked){if((arenaMatch().medicineUses||0)>=2){busy=false;return resetChoice();}arenaMatch().medicineUses=(arenaMatch().medicineUses||0)+1;}else if(!E.consume(profile,skill.itemSlot,hero.level)){busy=false;return resetChoice();}saveProfile();}
+ if(skill.activation==='item'){if(encounterContext?.ranked){if(!K.spendConsumable(arenaMatch(),skill)){busy=false;return resetChoice();}}else if(!E.consume(profile,skill.itemSlot,hero.level)){busy=false;return resetChoice();}saveProfile();}
  if(skill.id!=='move'){hero.mana=round2(hero.mana-C.skillCost(hero,skill));if(skill.type==='action')hero.action=false;else hero.bonus=false;if(skill.cd)cooldowns[skill.id]=createCooldown(hero.turnCount,skill.cd);if(skill.hpCost){const cost=Math.max(1,Math.floor(hero.maxhp*skill.hpCost));hero.hp-=cost;floating(hero,`−${cost} Máu`,'#e3b2a5');}}
  if(skill.grapple)hero.brunoHookStart={x:hero.x,y:hero.y,turn:hero.turnCount};
  renderUI();
@@ -477,7 +477,8 @@ function bestEnemyMove(unit,targets,attack){
   const safe=range<3?safeDistance:Math.min(safeDistance,2.1);
   return sum+Math.max(0,safe-dist(point,target));
  },0);
- if(attack&&(attack.landing||!ranged||exposure(unit)<.1))return null;
+ if(attack?.landing)return null;
+ if(attack&&(!ranged||exposure(unit)<.1)&&!(targets.length>1&&skills.some(R.isArea)))return null;
  if(!skills.length)return null;
  const canAttack=(point,target)=>skills.some(skill=>{
   const range=skill.kind==='self'?skill.radius:skill.range;
@@ -495,6 +496,24 @@ function bestEnemyMove(unit,targets,attack){
   const score=Math.min(...usable.map(target=>value(point,target,cost)));
   (cost<=unit.move+.001?open:later).push({point,score});
  }
+ // Only a bounded shortlist receives full damage/effect previews, never every pathfinding cell.
+ const seen=new Set(),origins=[];
+ for(const point of N.repositionCandidates(unit,targets)){
+  const x=Math.round(point.x/STEP),y=Math.round(point.y/STEP),index=y*map.nx+x,cost=map.costs[index],p={x:x*STEP,y:y*STEP};
+  const key=x+':'+y;if(seen.has(key)||x<0||x>=map.nx||y<0||!Number.isFinite(cost)||cost<.05||cost>unit.move+.001||!free(p,unit))continue;
+  seen.add(key);
+  const actor={...unit,...p},potential=N.actionSkills(actor).reduce((best,skill)=>Math.max(best,R.isArea(skill)?N.areaAims(actor,skill,targets).reduce((n,aim)=>Math.max(n,R.affected(skill,actor,aim,targets).length),0):0),0);
+  origins.push({point:p,cost,potential});
+ }
+ let tactical=null,tacticalScore=attack?attack.score-(ranged?exposure(unit)*5:0):-Infinity;
+ for(const option of origins.sort((a,b)=>b.potential-a.potential||a.cost-b.cost).slice(0,12)){
+  const candidate=N.attackPlan({...unit,...option.point},targets,combatContext,{visible:lineOfSight,landingNear:()=>null,lookAhead:false});
+  if(!candidate)continue;
+  const score=candidate.score-option.cost*.25-(ranged?exposure(option.point)*5:0);
+  if(score>tacticalScore+1.5){const route=routeTo(option.point,map);if(route&&route.length<=unit.move+.001){tactical=route;tacticalScore=score;}}
+ }
+ if(tactical)return tactical;
+ if(attack&&(!ranged||exposure(unit)<.1))return null;
  const current=attack?value(unit,attack.target,0):Infinity;
  for(const option of open.sort((a,b)=>a.score-b.score)){
   if(option.score>=current-.15)break;
@@ -521,7 +540,28 @@ function bestEnemyMove(unit,targets,attack){
  }
  return null;
 }
+async function retreatAfterAction(unit,token){
+ if(token!==epoch||unit.hp<=0||unit.move<.05||!N.canReposition(unit))return;
+ const targets=opponents(unit),intent=N.positionIntent(unit,units(),targets);if(!intent.retreat||!targets.length)return;
+ const danger=point=>targets.reduce((sum,t)=>{if(t.hp<=0||t.statuses.stun||t.statuses.freeze||t.statuses.goldBind)return sum;const threat=(t.basic?.range||t.range||1.5)+(t.move||0)*.25;return sum+Math.max(0,threat-dist(point,t))*(t.action?1.3:1);},0);
+ const near=point=>Math.min(...targets.map(t=>dist(point,t))),current=danger(unit),map=navigate(unit),options=[];
+ for(let i=0;i<map.costs.length;i++){
+  const cost=map.costs[i];if(!Number.isFinite(cost)||cost<.05||cost>unit.move+.001)continue;
+  const point={x:i%map.nx*STEP,y:Math.floor(i/map.nx)*STEP},gap=near(point);
+  if(gap<near(unit)+.3)continue;
+  // Stop near the next useful fighting distance rather than running to the arena edge.
+  const score=(current-danger(point))*2+Math.min(gap,intent.desiredGap)-cost*.3-Math.max(0,gap-intent.desiredGap)*.8;
+  if(score>.5)options.push({point,score});
+ }
+ for(const option of options.sort((a,b)=>b.score-a.score).slice(0,12)){const route=routeTo(option.point,map);if(!route||route.length>unit.move+.001)continue;unit.move=Math.max(0,unit.move-route.length);await animateMove(unit,route.path,token);if(token===epoch)log(`${unit.name} lùi về vị trí an toàn.`);break;}
+}
 function enemyDashPoint(unit,targets,budget,attack){
+ const intent=N.positionIntent(unit,units(),targets);
+ if(!attack&&!intent.retreat){
+  const target=targets.slice().sort((a,b)=>dist(unit,a)-dist(unit,b))[0],distance=dist(unit,target),advance=Math.min(budget,Math.max(0,distance-(unit.basic?.range||unit.range||1.5)+.15));
+  for(let d=advance;d>.1;d-=.15){const p={x:unit.x+(target.x-unit.x)/Math.max(.001,distance)*d,y:unit.y+(target.y-unit.y)/Math.max(.001,distance)*d};if(free(p,unit)&&lineFree(unit,p,unit)&&M.segmentAllowed(unit,unit,p,combatContext))return p;}
+ }
+
  const safety=p=>Math.min(...targets.map(target=>dist(p,target)));
  let best=null,score=safety(unit)+.2;
  for(const length of [budget,budget*.75,budget*.5])for(let i=0;i<16;i++){
@@ -558,9 +598,11 @@ async function rankedAutomaticAction(unit,token){
  let attack=plan(),route=bestEnemyMove(unit,targets,attack);
  if(route){unit.move=Math.max(0,unit.move-route.length);await animateMove(unit,route.path,token);if(token!==epoch)return;targets=opponents(unit);}
  const m=arenaMatch();
- if(m&&(m.rivalMedicineUses||0)<2&&unit.bonus&&!unit.statuses.paralysis&&!unit.statuses.electricShock){
-  const needHeal=unit.hp<unit.maxhp*.3&&!unit.statuses.disease,needMana=unit.mana<unit.maxMana*.15;
-  if(needHeal||needMana){const item=E.ability(K.medicineProfile(unit.level),needHeal?0:1);unit.bonus=false;m.rivalMedicineUses=(m.rivalMedicineUses||0)+1;C.resolveCast(unit,item,[],combatContext,unit);pushFX(V.describe(item,unit),unit,unit);}
+ attack=plan();let provision=K.consumablePlan(unit,targets,m);
+ if(provision?.food){const support=K.supportPlan(unit,units(),targets,combatContext,{free:(point,source)=>free(point,source),visible:lineOfSight,dashPoint:range=>enemyDashPoint(unit,targets,range,attack),attack});if(support&&support.value>=4)provision=null;}
+ if(provision&&K.spendConsumable(m,provision,true)){
+  unit.bonus=false;await playSkill(unit,provision,unit,token);if(token!==epoch)return;
+  C.resolveCast(unit,provision,[],combatContext,unit);pushFX(V.describe(provision,unit),unit,unit);log(`${unit.name} dùng ${provision.name}.`);renderUI();
  }
  for(let cast=0;cast<3;cast++){
   if(token!==epoch||unit.hp<=0||finishCheck())return;
@@ -568,7 +610,7 @@ async function rankedAutomaticAction(unit,token){
   const combo=globalThis.RemnantMartial.comboSkill(unit),oldKit=unit.kit;
   if(combo&&unit.comboReady)unit.kit=[...oldKit,combo];
   attack=plan();unit.kit=oldKit;
-  const support=K.supportPlan(unit,units(),targets,combatContext,{free:(point,source)=>free(point,source),visible:lineOfSight,dashPoint:range=>enemyDashPoint(unit,targets,range,attack)});
+  const support=K.supportPlan(unit,units(),targets,combatContext,{free:(point,source)=>free(point,source),visible:lineOfSight,dashPoint:range=>enemyDashPoint(unit,targets,range,attack),attack});
   const useSupport=support&&(support.skill.type==='bonus'||!attack||support.value>attack.score),choice=useSupport?support:attack;
   if(!choice)break;
   let {skill,point,target,landing}=choice;
@@ -597,6 +639,7 @@ async function rankedAutomaticAction(unit,token){
   }
   unit.lastTacticalSkill=skill.id;log(`${unit.name} dùng ${skill.name}.`);renderUI();await delay(220);
  }
+ await retreatAfterAction(unit,token);
 }
 
 async function automaticAction(unit,token){
@@ -655,6 +698,7 @@ async function automaticAction(unit,token){
  await resolveKnockbacks(unit,token);
  if(token!==epoch)return;
  await delay(Math.min(V.duration(V.describe(skill,unit),'impact'),360));
+ await retreatAfterAction(unit,token);
 }
 function isControlled(actor){return actor===mainHero||!!actor?.controllable;}
 function combatNameKind(unit){
