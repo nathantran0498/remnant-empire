@@ -146,12 +146,12 @@ for(const definition of DEFINITIONS)add(...definition);
 
 // Each class keeps the same set, slot names and illustrations across exchange tiers.
 const TOMB_SET_CLASSES=[
- ['Fighter','Đấu Sĩ Nhuệ Ảnh','heavy',['Kiếm','Khôi','Khải','Uyển','Hài'],{strength:58},false],
- ['Paladin','Kỵ Binh Huy Hoàng','heavy',['Chùy','Khôi','Khải','Uyển','Hài'],{strength:46,innerPower:12},true],
- ['Rogue','Thích Khách Dạ Ma','light',['Đao','Mạo','Giáp','Sáo','Ngoa'],{strength:58},false],
- ['Ranger','Xạ Thủ Nguyệt Ảnh','light',['Cung','Mạo','Giáp','Sáo','Ngoa'],{strength:58},false],
- ['Warlock','Thuật Sĩ Kỳ Cảnh','cloth',['Thư','Quan','Y','Thủ','Lý'],{strength:12,innerPower:46},true],
- ['Wizard','Pháp Sư Linh Động','cloth',['Trượng','Quan','Y','Thủ','Lý'],{innerPower:61},true]
+ ['Fighter','Đấu Sĩ Nhuệ Ảnh','heavy',['Kiếm','Khôi','Khải','Uyển','Hài'],{strength:58}],
+ ['Paladin','Kỵ Binh Huy Hoàng','heavy',['Chùy','Khôi','Khải','Uyển','Hài'],{strength:46,innerPower:12}],
+ ['Rogue','Thích Khách Dạ Ma','light',['Đao','Mạo','Giáp','Sáo','Ngoa'],{strength:58}],
+ ['Ranger','Xạ Thủ Nguyệt Ảnh','light',['Cung','Mạo','Giáp','Sáo','Ngoa'],{strength:58}],
+ ['Warlock','Thuật Sĩ Kỳ Cảnh','cloth',['Thư','Quan','Y','Thủ','Lý'],{strength:12,innerPower:46}],
+ ['Wizard','Pháp Sư Linh Động','cloth',['Trượng','Quan','Y','Thủ','Lý'],{innerPower:61}]
 ];
 const TOMB_SET_PROTECTION={
  heavy:{helmet:{armor:32,magicResist:22},armor:{armor:55,magicResist:31,health:55}},
@@ -168,7 +168,7 @@ const SIGNATURE_50_PROTECTION={
  cloth:{helmet:{armor:36,magicResist:58},armor:{armor:49,magicResist:91,energy:20}}
 };
 const signatureMagicJewelry=(classId,slot)=>(slot==='ring'?['Warlock','Wizard']:['Paladin','Wizard']).includes(classId);
-const SIGNATURE_30_TEMPLATES=TOMB_SET_CLASSES.flatMap(([classId,setName,family,suffixes,weapon,magicJewelry])=>{
+const SIGNATURE_30_TEMPLATES=TOMB_SET_CLASSES.flatMap(([classId,setName,family,suffixes,weapon])=>{
  const classKey=classId.toLowerCase(),protection=TOMB_SET_PROTECTION[family];
  const pieces=[
   ['weapon',30,`weapon-${classKey}-30`,suffixes[0],weapon],
@@ -176,8 +176,8 @@ const SIGNATURE_30_TEMPLATES=TOMB_SET_CLASSES.flatMap(([classId,setName,family,s
   ['armor',35,`armor-${family}-35`,suffixes[2],protection.armor],
   ['gloves',35,'gloves-35',suffixes[3],{accuracy:36}],
   ['boots',35,'boots-35',suffixes[4],{evasion:25}],
-  ['ring',35,magicJewelry?'ring-sky':'ring-earth','Giới',signatureMagicJewelry(classId,'ring')?{innerPower:16,internalEnergy:5}:{strength:16,critDamage:1.7}],
-  ['necklace',30,magicJewelry?'necklace-agate':'necklace-silver','Liên',signatureMagicJewelry(classId,'necklace')?{innerPower:11,energy:12}:{strength:11,health:26}]
+  ['ring',35,signatureMagicJewelry(classId,'ring')?'ring-sky':'ring-earth','Giới',signatureMagicJewelry(classId,'ring')?{innerPower:16,internalEnergy:5}:{strength:16,critDamage:1.7}],
+  ['necklace',30,signatureMagicJewelry(classId,'necklace')?'necklace-agate':'necklace-silver','Liên',signatureMagicJewelry(classId,'necklace')?{innerPower:11,energy:12}:{strength:11,health:26}]
  ];
  return pieces.map(([slot,requiredLevel,artTemplateId,suffix,primary])=>({
   id:`tomb-${classKey}-${slot}`,setId:classKey,setName,setTier:30,slot,requiredLevel,artTemplateId,

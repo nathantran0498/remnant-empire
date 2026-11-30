@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs';
 import {runInContext} from 'node:vm';
 import {JSDOM} from 'jsdom';
 import assert from 'node:assert/strict';
-export function setup({classId='Fighter',level=1,name='Astra',create=true,saved=null,battle=true,learned=[],standalone=false,demoGear=false,testSaved=null,playOpening=false}={}){
+export function setup({classId='Fighter',level=1,name='Astra',create=true,saved=null,battle=true,learned=[],standalone=false,demoGear=false,testSaved=null,playOpening=false,battleContext=null}={}){
   const html=readFileSync(new URL('../dist/ROTE.html',import.meta.url),'utf8');
   const dom=new JSDOM(html,{runScripts:'outside-only',url:'https://game.example/'}),{window}=dom;
   Object.defineProperty(window,'visualViewport',{value:new window.EventTarget(),configurable:true});
@@ -10,11 +10,11 @@ export function setup({classId='Fighter',level=1,name='Astra',create=true,saved=
   // JSDOM does not fetch the packaged stylesheet; load the same CSS as the browser.
   const stylesheet=window.document.querySelector('link[rel="stylesheet"]').getAttribute('href').split('?')[0];
   const style=window.document.createElement('style');style.textContent=readFileSync(new URL('../dist/'+stylesheet,import.meta.url),'utf8');window.document.head.append(style);
-  window.HTMLCanvasElement.prototype.getContext=()=>new Proxy({createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})},{get:(target,key)=>key in target?target[key]:()=>{}});
+  window.HTMLCanvasElement.prototype.getContext=function(){if(this.id==='battle'&&battleContext)return battleContext;return new Proxy({createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})},{get:(target,key)=>key in target?target[key]:()=>{}});};
   $('#battle').getBoundingClientRect=()=>bounds;$('#field').getBoundingClientRect=()=>bounds;
   window.HTMLDialogElement.prototype.showModal=function(){this.open=true;};window.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new window.Event('close'));};
   let now=0;Object.defineProperty(window.performance,'now',{value:()=>now});
-  window.requestAnimationFrame=callback=>callback.name==='frame'?0:setImmediate(()=>{if(!window.document)return;now+=10000;callback(now);});
+  const frameCallbacks=new Set();window.requestAnimationFrame=callback=>callback.name==='frame'?(frameCallbacks.add(callback),0):setImmediate(()=>{if(!window.document)return;now+=10000;callback(now);});
   const schedule=window.setTimeout.bind(window);window.setTimeout=(callback,ms)=>schedule(callback,Math.min(ms,2));
   window.Math.random=()=>.5;
   if(saved||demoGear)window.localStorage.setItem('remnant-character-v4',JSON.stringify(saved||{version:10,name,classId,level,xp:0,ranks:{},equipment:{}}));
@@ -47,7 +47,7 @@ export function setup({classId='Fighter',level=1,name='Astra',create=true,saved=
   const pointOf=id=>{const node=$(`[data-unit="${id}"]`);return {x:(parseFloat(node.style.left)-150)/30,y:(parseFloat(node.style.top)-5)/30};};
   const ready=()=>{if($('#battle-view').hidden)dom.window.RemnantGame.navigate('battle');return until(()=>!$('#end-turn').disabled||!$('#result').hidden);};
   async function act(id,target){await ready();const skill=$(`[data-id="${id}"]`);assert.ok(skill,`Missing skill ${id}`);assert.equal(skill.disabled,false,`${id} unavailable: ${skill.dataset.tooltipNote||skill.dataset.tooltip}`);skill.click();if(typeof target==='string'){const unit=$(`[data-unit="${target}"]`);unit.click();if($('#action-popover').hidden)unit.click();}else if(target){clickMap(target.x,target.y);if($('#action-popover').hidden)clickMap(target.x,target.y);}assert.equal($('#confirm').hidden,false);assert.equal($('#confirm').disabled,false,$('#popover-detail').textContent);$('#confirm').click();await until(()=>!$('#end-turn').disabled||!$('#result').hidden);}
-  return {dom,window,$,finishOpening,clickMap,pointOf,submit,act,ready,learnNode,assign,rules:window.RemnantRules,progression:window.RemnantProgression};
+  return {dom,window,$,renderFrame:time=>[...frameCallbacks].forEach(callback=>callback(time??now)),finishOpening,clickMap,pointOf,submit,act,ready,learnNode,assign,rules:window.RemnantRules,progression:window.RemnantProgression};
 }
 export async function until(predicate){for(let index=0;index<500;index++){if(predicate())return;await new Promise(resolve=>setTimeout(resolve,5));}assert.fail('Interface did not finish the requested action.');}
 

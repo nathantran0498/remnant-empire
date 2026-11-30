@@ -16,7 +16,7 @@ const FOODS={
  'stir-fried-greens':{name:'Rau Xào Lăn',effect:'foodGreens',description:'Tăng 10% Giáp và Kháng phép trong 2 lượt.',statPercent:{armor:.1,magicResist:.1},ingredients:{cabbage:3,carrot:3,garlic:2,'mineral-salt':2}},
  'grilled-skewers':{name:'Xiên Thịt Nướng',effect:'foodSkewers',description:'Tăng 10% Chính xác và 15% Sát thương chí mạng trong 2 lượt.',statPercent:{accuracy:.1},statFlat:{critDamage:15},ingredients:{meat:3,carrot:3,potato:3,wood:1}}
 };
-for(const [id,food] of Object.entries(FOODS))ITEMS[id]={id,name:food.name,food:true,type:'bonus',sell:0,buffs:[{type:food.effect,turns:2,statPercent:food.statPercent,statFlat:food.statFlat}]};
+for(const [id,food] of Object.entries(FOODS))ITEMS[id]={id,name:food.name,icon:'♨',color:'#b4d289',food:true,type:'bonus',sell:0,buffs:[{type:food.effect,turns:2,statPercent:food.statPercent,statFlat:food.statFlat}]};
 const PREPARATION_RECIPES=Object.freeze([
  ...Object.entries(FOODS).map(([id,food])=>({id,kind:'cooking',requiredLevel:15,ingredients:food.ingredients})),
  ...Object.entries({heal:[3,'gem',1],energy:[3,'gem',1],'iron-heal':[5,'gem',3],'iron-energy':[5,'gem',3],'copper-heal':[7,'gem',5],'copper-energy':[7,'gem',5],'greater-heal':[7,'water-spirit',3],'greater-energy':[7,'water-spirit',3]})
