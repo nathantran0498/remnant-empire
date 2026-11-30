@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.76.0**
+Game RPG chiến thuật theo lượt · **v0.76.1**
 
 ## Vào game
 
@@ -23,7 +23,7 @@ Icon hiển thị trên tab trình duyệt. File `dist/assets/rote-icon.ico` có
 
 | Giai đoạn | Điểm nổi bật |
 |---|---|
-| **0.76** | Mở Nấu ăn và Chế thuốc từ Lv15, bổ sung nguyên liệu thu thập, món ăn chiến đấu và dịch vụ dùng chung ở Solgaard, Arragona. Nâng cấp AI chiến đấu: chọn vùng AoE, giữ năng lượng, áp sát và đánh rồi lùi; đối thủ Đấu trường biết dùng thuốc, món ăn theo tình huống. |
+| **0.76** | Mở Nấu ăn và Chế thuốc từ Lv15, bổ sung nguyên liệu thu thập, món ăn chiến đấu và dịch vụ dùng chung ở Solgaard, Arragona. Nâng cấp đồ họa tài nguyên thám hiểm. Nâng cấp AI chiến đấu: chọn vùng AoE, giữ năng lượng, áp sát và đánh rồi lùi; đối thủ Đấu trường biết dùng thuốc, món ăn theo tình huống. |
 | **0.75** | Nâng cấp chuyển động và hoạt ảnh chiến đấu của toàn bộ quái, miniboss và trùm, với lấy đà, ra đòn và thu thế theo từng dáng cơ thể. Làm mới hình ảnh hiệu ứng trạng thái trực tiếp trên các đơn vị chiến đấu. |
 | **0.74** | Mở Đấu trường tại Solgaard và Arragona với nhiệm vụ giới thiệu dùng chung, ghép trận theo hạng và đội hình gồm nhân vật cùng Đồng Hành. Cân bằng tăng trưởng của 10 Đồng Hành theo hệ thống trang bị hiện tại. |
 | **0.73** | Thêm Thô Bì, Thủy Linh Thô và nguyên liệu tinh chế cấp 1–5, đồng bộ chiến lợi phẩm cùng chế tạo trang bị cao cấp. |

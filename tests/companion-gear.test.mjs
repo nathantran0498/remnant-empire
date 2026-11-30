@@ -192,7 +192,7 @@ for(const standalone of [false,true])test(`gear panel previews, upgrades and sav
   const preview=h.$('#game-tooltip-content').textContent;
   assert.match(preview,/Hiện tại · Bậc 0/);
   assert.match(preview,/Bậc tiếp theo · 1/);
-  assert.match(preview,/Nội lực\s*\+2.5% · tối thiểu \+1/);
+  assert.match(preview,/Nội lực\s*\+2.5%/);assert.doesNotMatch(preview,/tối thiểu/);
   assert.match(preview,/Nội năng\s*\+1/);
   assert.match(preview,/Đá công nghiệp cấp 1\s*1 \/ 1/);
   assert.match(preview,/Relz\s*5,000 \/ 100/);

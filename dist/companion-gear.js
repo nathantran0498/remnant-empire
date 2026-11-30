@@ -122,7 +122,7 @@ function bonusHTML(item,rank){
  if(!rank)return '<p>Chưa có chỉ số cộng thêm.</p>';
  const P=root.RemnantProgression;
  const entries=[
-  ...Object.entries(item.percent||{}).map(([key,value])=>[key,`+${(value*rank).toFixed(1)}% · tối thiểu +${P.RATE_KEYS.has(key)?(minimum(key)*rank).toFixed(1)+'%':rank}`]),
+  ...Object.entries(item.percent||{}).map(([key,value])=>[key,`+${(value*rank).toFixed(1)}%`]),
   ...Object.entries(item.flat||{}).map(([key])=>[key,`+${P.formatStat(key,statBonus({flat:item.flat},key,rank))}`])
  ];
  return `${entries.length?`<div class="item-primary">${entries.map(([key,value])=>`<div><span>${P.labels[key]}</span><b>${value}</b></div>`).join('')}</div>`:''}${item.describe?`<p>${esc(item.describe(rank))}</p>`:''}`;
