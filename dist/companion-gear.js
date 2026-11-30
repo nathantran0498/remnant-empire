@@ -71,13 +71,19 @@ function normalize(id,old,level){
   item.id,Math.max(0,Math.min(item.plans.filter(step=>step.level<=level).length,Math.floor(Number(old?.[item.id])||0)))
  ]));
 }
+const minimum=key=>root.RemnantProgression.RATE_KEYS.has(key)?.1:1;
+function statBonus(item,key,rank,base=0){
+ const percent=item.percent?.[key],flat=item.flat?.[key];
+ return R.round2((percent>0?Math.max(base*percent/100,minimum(key))*rank:0)
+  +(flat>0?Math.max(flat,minimum(key))*rank:0));
+}
 function applyStats(stats,owner,ranks){
  const flags={};
  for(const item of items(owner)){
   const rank=ranks[item.id];
   if(!rank)continue;
-  for(const [key,amount] of Object.entries(item.percent||{}))stats[key]=R.round2((stats[key]||0)*(1+amount*rank/100));
-  for(const [key,amount] of Object.entries(item.flat||{}))stats[key]=R.round2((stats[key]||0)+amount*rank);
+  for(const key of new Set([...Object.keys(item.percent||{}),...Object.keys(item.flat||{})]))
+   stats[key]=R.round2((stats[key]||0)+statBonus(item,key,rank,stats[key]||0));
   for(const [key,amount] of Object.entries(item.flags||{}))flags[key]=(key==='nearbyHeal'?amount:amount*rank);
  }
  if(flags.supportOutput)stats.passiveFlags.supportOutput=(stats.passiveFlags.supportOutput||0)+flags.supportOutput;
@@ -116,8 +122,8 @@ function bonusHTML(item,rank){
  if(!rank)return '<p>Chưa có chỉ số cộng thêm.</p>';
  const P=root.RemnantProgression;
  const entries=[
-  ...Object.entries(item.percent||{}).map(([key,value])=>[key,`+${R.round2(value*rank)}%`]),
-  ...Object.entries(item.flat||{}).map(([key,value])=>[key,`+${R.round2(value*rank)}${P.RATE_KEYS.has(key)?'%':''}`])
+  ...Object.entries(item.percent||{}).map(([key,value])=>[key,`+${(value*rank).toFixed(1)}% · tối thiểu +${P.RATE_KEYS.has(key)?(minimum(key)*rank).toFixed(1)+'%':rank}`]),
+  ...Object.entries(item.flat||{}).map(([key])=>[key,`+${P.formatStat(key,statBonus({flat:item.flat},key,rank))}`])
  ];
  return `${entries.length?`<div class="item-primary">${entries.map(([key,value])=>`<div><span>${P.labels[key]}</span><b>${value}</b></div>`).join('')}</div>`:''}${item.describe?`<p>${esc(item.describe(rank))}</p>`:''}`;
 }

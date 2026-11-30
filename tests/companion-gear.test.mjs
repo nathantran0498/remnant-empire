@@ -65,8 +65,8 @@ test('gear modifies actual combat stats, healing, shielding, summons and tempora
  const near=(a,b)=>assert.ok(Math.abs(a-b)<.011,`${a} != ${b}`);
  const plainSativa=actor('sativa',[0,0,0],20),sativa=actor('sativa',[1,1,0],20);
  near(sativa.innerPower,plainSativa.innerPower*1.03);
- near(sativa.maxMana,plainSativa.maxMana+.75);
- near(R.energyRegen(sativa),R.energyRegen(plainSativa)+.25);
+ near(sativa.maxMana,plainSativa.maxMana+1);
+ near(R.energyRegen(sativa),R.energyRegen(plainSativa)+1);
  const sam=actor('samaira',[0,0,4]),hound=CP.summon(sam,{health:1,turns:1,defense:1,evasion:1,min:1,max:1,chance:0},{x:0,y:0});
  assert.equal(sam.critDamage,133);
  assert.equal(hound.critDamage,133);
@@ -86,6 +86,37 @@ test('gear modifies actual combat stats, healing, shielding, summons and tempora
  assert.equal(wrathnar.hp,200+Math.floor(missing*.02));
  wrathnar.hp=Math.ceil(wrathnar.maxhp*.35);
  assert.equal(R.effectiveStat(wrathnar,'damageReduction'),1);
+});
+
+test('every stat line gains at least one displayed point or 0.1 percentage points per gear rank',()=>{
+ const {CP,CG,P}=model();
+ for(const owner of Object.keys(CP.CATALOG))for(const level of [1,5,10,30,65])for(const item of CG.items(owner)){
+  const p={companions:{version:2,roster:{[owner]:{unlocked:true,level}}}};
+  const keys=new Set([...Object.keys(item.percent||{}),...Object.keys(item.flat||{})]);
+  const ungeared=CP.stats(p,owner);
+  let previous=ungeared;
+  const max=item.plans.filter(plan=>plan.level<=level).length;
+  for(let rank=1;rank<=max;rank++){
+   CP.state(p,owner).gearRanks[item.id]=rank;
+   const current=CP.stats(p,owner),actor=CP.makeActor(p,owner);
+   for(const key of keys){
+    const rate=P.RATE_KEYS.has(key),delta=current[key]-(previous[key]||0);
+    assert.ok(delta>=(rate?.1:1)-1e-8,`${owner} Lv${level} ${item.id} rank ${rank} ${key}: ${delta}`);
+    if(rate)assert.ok(Number.parseFloat(P.formatStat(key,current[key]))-Number.parseFloat(P.formatStat(key,previous[key]))>=.1-1e-8);
+    else assert.ok(Math.floor(current[key])-Math.floor(previous[key])>=1);
+    assert.equal(actor.baseStats[key],current[key]);
+   }
+   previous=current;
+  }
+ }
+ // Exercise a sub-minimum percentage stat line as well as the existing flat % lines.
+ const item=CG.items('samaira')[2],old=item.flat.critDamage;
+ try{
+  item.flat.critDamage=.01;
+  const stats={critDamage:125,passiveFlags:{}};
+  CG.applyStats(stats,'samaira',{'samaira-3':7});
+  assert.equal(stats.critDamage,125.7);
+ }finally{item.flat.critDamage=old;}
 });
 
 test('landed attacks, kills, dodges, Thủy Ấn, Âm Sắc and spell procs honor their conditions',()=>{
@@ -161,6 +192,8 @@ for(const standalone of [false,true])test(`gear panel previews, upgrades and sav
   const preview=h.$('#game-tooltip-content').textContent;
   assert.match(preview,/Hiện tại · Bậc 0/);
   assert.match(preview,/Bậc tiếp theo · 1/);
+  assert.match(preview,/Nội lực\s*\+2.5% · tối thiểu \+1/);
+  assert.match(preview,/Nội năng\s*\+1/);
   assert.match(preview,/Đá công nghiệp cấp 1\s*1 \/ 1/);
   assert.match(preview,/Relz\s*5,000 \/ 100/);
   assert.ok(h.$('[data-companion-gear-upgrade="anastasia-2"]').disabled);
@@ -169,6 +202,9 @@ for(const standalone of [false,true])test(`gear panel previews, upgrades and sav
   assert.equal(saved.companions.roster[id].gearRanks['anastasia-1'],1);
   assert.equal(saved.world.materials['industrial-stone-1'],0);
   assert.equal(saved.relz,4900);
+  assert.equal(h.$('[data-companion-stat="innerPower"]').textContent,'14');
+  assert.equal(h.$('[data-companion-stat="internalEnergy"]').textContent,'5');
+  assert.equal(h.window.RemnantCompanions.stats(saved,'anastasia').internalEnergy,5);
   assert.match(h.$('[data-companion-gear-info="anastasia-1"]').textContent,/Bậc 1 \/ 7/);
   assert.ok(h.$('[data-companion-gear-upgrade="anastasia-1"]').disabled);
  }finally{h.window.close();}
