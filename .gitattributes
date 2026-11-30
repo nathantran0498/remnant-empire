@@ -1,0 +1,7 @@
+# GitHub Download ZIP contains the playable game, without development sources.
+/* export-ignore
+/README.md -export-ignore
+/dist -export-ignore
+/dist/* export-ignore
+/dist/ROTE.html -export-ignore
+/dist/assets -export-ignore

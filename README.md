@@ -1,12 +1,14 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.74.0**
+Game RPG chiến thuật theo lượt · **v0.74.1**
 
 ## Vào game
 
 1. Trên GitHub, chọn **Code → Download ZIP** rồi giải nén.
-2. Mở tệp game trong trình duyệt để chơi trực tiếp. [Remnant-of-the-Empire.html](dist/Remnant-of-the-Empire.html)
+2. Giữ nguyên thư mục `assets` nằm cạnh `ROTE.html`, rồi mở file HTML bằng trình duyệt để chơi trực tiếp. [ROTE.html](dist/ROTE.html)
 3. Tạo nhân vật và chọn **Bắt đầu hành trình**. Chọn **Tiếp tục** để mở lại nhân vật đã lưu trên cùng trình duyệt.
+
+Icon hiển thị trên tab trình duyệt. File `dist/assets/rote-icon.ico` có thể dùng làm icon cho shortcut Windows.
 
 ## Tính năng chính
 
@@ -44,4 +46,4 @@ Game RPG chiến thuật theo lượt · **v0.74.0**
 | **0.19–0.35** | Xây dựng phần mở đầu Tebacia và năm tuyến chính đầu tiên. Mở rộng thế giới từ Irrawa đến Tiền đồn Biên giới, thêm cổng dịch chuyển, miniboss và lò rèn. |
 | **0.11–0.18** | Hình thành nền tảng chiến đấu theo lượt, thám hiểm, nhiệm vụ, cửa hàng và túi đồ. |
 
-Tài liệu cơ chế và hướng dẫn phát triển nằm trong thư mục [docs](docs).
+Mã nguồn và tài liệu phát triển được giữ tại [kho GitHub](https://github.com/nathantran0498/remnant-empire). Gói tải ZIP chỉ chứa game và hướng dẫn.

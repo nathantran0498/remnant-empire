@@ -1,3 +1,4 @@
+import {runtimeContent,runtimeHasBytes,runtimeHasAsset} from './runtime-assets.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -161,9 +162,9 @@ for(const standalone of [false,true])test(`stairs enforce Lv33 and connect both 
   assert.ok(distance(w.position,{x:44,y:27.3})<=2.21);
   assert.equal(w.state.materials.copper,copper);
   if(standalone){
-   const file=readFileSync(new URL('../dist/Remnant-of-the-Empire.html',import.meta.url),'utf8');
-   assert.ok(file.includes('.actor-art.cave-portrait{background-image:url(data:image/webp;base64,'));
-   assert.ok(file.includes('"assets/actor-arachnids.webp":"data:image/webp;base64,'));
+   const file=runtimeContent();
+   assert.ok(runtimeHasAsset('foe-cave-portraits.webp'));
+   assert.ok(runtimeHasAsset('actor-arachnids.webp'));
   }
  }finally{h.window.close();}
 });
@@ -190,8 +191,8 @@ for(const standalone of [false,true])test(`the waterfall portal checks Lv31, ent
   assert.equal(save.world.zoneId,id);
   assert.ok(W.walkable(w.zone,w.position));
   if(standalone){
-   const file=new URL('../dist/Remnant-of-the-Empire.html',import.meta.url);
-   assert.ok(readFileSync(file,'utf8').includes('"assets/actor-venom.webp":"data:image/webp;base64,'));
+   const file=new URL('../dist/ROTE.html',import.meta.url);
+   assert.ok(runtimeHasAsset('actor-venom.webp'));
   }
  }finally{h.window.close();}
  const next=setup({create:false,battle:false,standalone,saved:save});

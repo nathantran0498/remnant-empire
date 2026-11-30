@@ -1,3 +1,4 @@
+import {runtimeContent,runtimeHasBytes,runtimeHasAsset} from './runtime-assets.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -36,7 +37,7 @@ function battle(id){
  const ctx={actors,random:()=>0,emit:(type,e)=>events.push({type,...e})};
  return {...data,p,a,unit,ctx,events,skill:CP.ability(p,id+'-'+names[id])};
 }
-test('all ten Lv30 skills honor level gates and render unique embedded icons, descriptions and animation phases at ranks 1–7',()=>{
+test('all ten Lv30 skills honor level gates and render unique packaged icons, descriptions and animation phases at ranks 1–7',()=>{
  const {R,P,CP,V}=data,seen=new Set();
  const canvas=new Proxy({globalAlpha:1,createRadialGradient:()=>({addColorStop(){}})},{get:(o,k)=>k in o?o[k]:(...args)=>{for(const n of args)if(typeof n==='number')assert.ok(Number.isFinite(n),String(k));},set:(o,k,v)=>{if(typeof v==='number')assert.ok(Number.isFinite(v),String(k));o[k]=v;return true;}});
  for(const id of Object.keys(names)){
@@ -62,8 +63,8 @@ test('all ten Lv30 skills honor level gates and render unique embedded icons, de
   assert.ok(CP.assign(p,key,1));
  }
  assert.equal(seen.size,10);
- const html=readFileSync(new URL('../dist/Remnant-of-the-Empire.html',import.meta.url),'utf8');
- assert.match(html,/\.art-companionfinal\{background-image:url\(data:image\/webp;base64,/);
+ const html=runtimeContent();
+ assert.ok(runtimeHasAsset('skill-companionfinal.webp'));
 });
 test('Anastasia adds Threat only after a hit on an already haunted target and spreads to at most two eligible enemies',()=>{
  const {a,unit,skill,C,M,ctx}=battle('anastasia'),t=unit('main'),b=unit('near',1.3),d=unit('other',1.6),e=unit('third',2.7),far=unit('far',4);

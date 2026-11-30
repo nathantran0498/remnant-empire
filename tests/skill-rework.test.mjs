@@ -1,3 +1,4 @@
+import {runtimeContent,runtimeHasBytes,runtimeHasAsset} from './runtime-assets.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
@@ -50,7 +51,7 @@ test('half-moon selects a real 180 degree sector, and new range/lifetimes reach 
  const {R,P,V}=model(),s=P.abilityFor({classId:'Fighter'},'fighter-sweep'),a={x:0,y:0};assert.deepEqual(plain(R.affected(s,a,{x:1,y:0},[{id:'front',x:1.79,y:0},{id:'edge',x:0,y:1.79},{id:'back',x:-.1,y:0},{id:'far',x:1.81,y:0}]).map(t=>t.id)),['front','edge']);assert.equal(V.describe(s).angle,Math.PI);assert.match(R.skillMetaHTML(s),/Hình bán nguyệt/);const pool=P.abilityFor({classId:'Wizard'},'wizard-poison-pool');assert.equal(pool.zoneTurns,2);assert.equal(pool.range,4);assert.equal(pool.radius,2);
 });
 test('all 126 painted skill icons map to unique atlas cells and are packaged for offline play',()=>{
- const {R}=model();let count=0;for(const [classId,c]of Object.entries(R.CLASSES)){const skills=[R.basicAttack(classId),...c.skills];assert.equal(new Set(skills.map(s=>s.art.index)).size,c.skills.length+1);assert.ok(existsSync(new URL(`../dist/assets/skill-${classId.toLowerCase()}.webp`,import.meta.url)));for(const s of skills){assert.match(R.skillIconHTML(s),/data-skill-art/);count++;}}assert.equal(count,126);assert.match(readFileSync(new URL('../dist/Remnant-of-the-Empire.html',import.meta.url),'utf8'),/url\(data:image\/webp;base64,/);
+ const {R}=model();let count=0;for(const [classId,c]of Object.entries(R.CLASSES)){const skills=[R.basicAttack(classId),...c.skills];assert.equal(new Set(skills.map(s=>s.art.index)).size,c.skills.length+1);assert.ok(existsSync(new URL(`../dist/assets/skill-${classId.toLowerCase()}.webp`,import.meta.url)));for(const s of skills){assert.match(R.skillIconHTML(s),/data-skill-art/);count++;}}assert.equal(count,126);assert.ok(runtimeHasAsset('skill-fighter.webp'));
 });
 function capture(h){const C=h.window.RemnantCombat,original=C.makeActor,actors=new Map();C.makeActor=(...args)=>{const a=original(...args);actors.set(a.id,a);return a;};return actors;}
 test('Ranger dash moves immediately, keeps normal movement budget, stops at collision, and is blocked by root',async()=>{

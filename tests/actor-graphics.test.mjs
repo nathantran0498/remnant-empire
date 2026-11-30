@@ -1,3 +1,4 @@
+import {runtimeContent,runtimeHasBytes,runtimeHasAsset} from './runtime-assets.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -31,6 +32,6 @@ for(const id of ['mickey','ivan'])for(const standalone of [false,true])test(`${i
 test('exploration keeps facing at movement endpoints and presentation state is not stored in the save',()=>{
  const h=setup({battle:false});try{loaded(h);const art=h.window.RemnantActors,draw=art.draw,seen=[];art.draw=(g,u,...rest)=>{if(u.classId)seen.push(plain(u));return draw(g,u,...rest);};h.window.RemnantGame.navigate('exploration');const w=h.window.RemnantGame.exploration,start=w.position;w.go({x:start.x,y:start.y-1});w.step(.08);assert.equal(seen.at(-1).fxRear,true);w.step(1);assert.equal(seen.at(-1).fxRear,true);assert.equal(seen.at(-1).walk,0);assert.deepEqual(Object.keys(w.position),['x','y']);const save=JSON.parse(h.window.localStorage.getItem('remnant-character-v4'));assert.deepEqual(Object.keys(save.world.positions.solgaard),['x','y']);}finally{h.dom.window.close();}
 });
-test('standalone embeds the seven sheets once and shares their URLs with CSS portraits',()=>{
- const source=readFileSync(new URL('../dist/Remnant-of-the-Empire.html',import.meta.url),'utf8');for(const key of Object.keys(model().Art.ATLAS)){assert.ok(source.includes(`id="actor-texture-${key}"`));assert.equal(source.split(`"assets/actor-${key}.webp":"data:image/webp;base64,`).length-1,1);}assert.ok(source.includes('background-image:var(--actor-heroes)'));assert.ok(source.includes("document.documentElement.style.setProperty('--'+file"));
+test('dependency package includes actor sheets and matching CSS portraits',()=>{
+ const source=runtimeContent();for(const key of Object.keys(model().Art.ATLAS)){assert.ok(source.includes(`id="actor-texture-${key}"`));assert.ok(runtimeHasAsset(`actor-${key}.webp`));}assert.ok(source.includes('url(actor-heroes.webp)'));
 });

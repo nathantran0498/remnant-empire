@@ -1,3 +1,4 @@
+import {runtimeContent,runtimeHasBytes,runtimeHasAsset} from './runtime-assets.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -22,7 +23,7 @@ for(const standalone of [false,true])test(`one-click portals walk and travel thr
  use(h,'portal-bolspock-irrowa','irrowa');assert.ok(distance(w.position,w.zone.portals.find(p=>p.id==='portal-irrowa-bolspock'))<=2.21);
  use(h,'portal-irrowa-solgaard','solgaard',{mini:true});use(h,'portal-solgaard-taxorr','taxorr');assert.ok(distance(w.position,w.zone.portals.find(p=>p.id==='portal-taxorr-solgaard'))<=2.21);use(h,'portal-taxorr-solgaard','solgaard',{mini:true});assert.ok(distance(w.position,w.zone.portals.find(p=>p.id==='portal-solgaard-taxorr'))<=2.21);
  const after=save(h);for(const key of ['level','xp','relz','ranks','equipment','gearCounts','consumables','itemLoadout','quests'])assert.deepEqual(after[key],p[key],key+' preserved');assert.equal(after.world.materials.wood,19);assert.equal(after.world.materials.stone,23);
- if(standalone)assert.match(h.$('#portal-texture').src,/^data:image\/(?:webp|png);base64,/);
+ if(standalone)assert.match(h.$('#portal-texture').src,/assets\/portal-vortex.webp$/);
  }finally{h.window.close();}
 });
 test('Taxorr and Bolspock portal locks use the same level requirements as the location menu',()=>{
@@ -35,7 +36,7 @@ test('portal access is revalidated after walking, and story locking prevents por
  const h=setup({create:false,battle:false,saved:fixture({zoneId:'irrowa',position:{x:8,y:34}})});try{h.$('#continue-character').click();h.window.RemnantGame.navigate('exploration');const w=h.window.RemnantGame.exploration,W=h.window.RemnantWorld,original=W.zoneAccess;let locked=false;W.zoneAccess=(p,id)=>id==='bolspock'&&locked?{allowed:false,reason:'Cần đạt cấp 12.'}:original(p,id);w.interact('portal-irrowa-bolspock');locked=true;for(let i=0;i<40;i++)w.step(1);assert.equal(w.currentZone,'irrowa');assert.equal(h.$('#world-modal').hidden,true);locked=false;w.setStoryLocked(true);w.interact('portal-irrowa-bolspock');w.step(5);assert.equal(w.currentZone,'irrowa');}finally{h.window.close();}
 });
 test('portal image is packaged with the correct MIME type and the animation supports reduced motion',()=>{
- const html=readFileSync(new URL('../dist/Remnant-of-the-Empire.html',import.meta.url),'utf8'),source=readFileSync(new URL('../dist/exploration.js',import.meta.url),'utf8');assert.match(html,/id="portal-texture"/);assert.match(html,/"assets\/portal-vortex.webp":"data:image\/webp;base64,/);assert.match(source,/prefers-reduced-motion: reduce/);assert.match(source,/g\.rotate\(t\*\.55\)/);
+ const html=runtimeContent(),source=readFileSync(new URL('../dist/exploration.js',import.meta.url),'utf8');assert.match(html,/id="portal-texture"/);assert.ok(runtimeHasAsset('portal-vortex.webp'));assert.match(source,/prefers-reduced-motion: reduce/);assert.match(source,/g\.rotate\(t\*\.55\)/);
 });
 
 for(const standalone of [false,true])test(`existing Taxorr saves show the return portal without losing gathered nodes, kills, quest pins or progress (${standalone?'offline':'module'})`,()=>{

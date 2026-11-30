@@ -7,7 +7,7 @@ const key=(window,node,value,options={})=>node.dispatchEvent(new window.Keyboard
 function touch(window,node){const event=new window.Event('pointerdown',{bubbles:true});Object.defineProperty(event,'pointerType',{value:'touch'});node.dispatchEvent(event);node.click();}
 
 test('source and rendered screens contain no browser title tooltips, visible native picker or browser message dialogs',async()=>{
-  for(const file of ['index.html','game.js','menus.js','ui.js']){
+  for(const file of ['ROTE.html','game.js','menus.js','ui.js']){
     const source=readFileSync(new URL(`../dist/${file}`,import.meta.url),'utf8');
     assert.doesNotMatch(source,/(?:<[^>]*\s|setAttribute\()title\s*=|\.title\s*=|setAttribute\(['"]title['"]|\b(?:alert|confirm|prompt|reportValidity)\s*\(/,file);
   }

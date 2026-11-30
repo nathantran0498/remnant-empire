@@ -1,3 +1,4 @@
+import {runtimeContent,runtimeHasBytes,runtimeHasAsset} from './runtime-assets.mjs';
 import {openLocations} from './helpers.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -17,7 +18,7 @@ test('every catalog item has explicit artwork, all rarity/crafted variants share
 });
 
 test('all item atlases are WebP files and are embedded in the standalone HTML',()=>{
- const html=readFileSync(new URL('../dist/Remnant-of-the-Empire.html',import.meta.url),'utf8');
+ const html=runtimeContent();
  const styles=readFileSync(new URL('../dist/style.css',import.meta.url),'utf8');
  const files=new Set([...styles.matchAll(/url\((item-atlas-\d+\.webp)\)/g)].map(match=>match[1]));
  const {I}=model();
@@ -26,9 +27,9 @@ test('all item atlases are WebP files and are embedded in the standalone HTML',(
   const bytes=readFileSync(new URL(`../dist/assets/${file}`,import.meta.url));
   assert.equal(bytes.toString('ascii',0,4),'RIFF');
   assert.equal(bytes.toString('ascii',8,12),'WEBP');
-  assert.ok(html.includes(bytes.toString('base64')),file);
+  assert.ok(runtimeHasBytes(bytes),file);
  }
- assert.doesNotMatch(html,/url\(item-atlas-\d+\.webp\)/);
+ assert.match(html,/url\(item-atlas-\d+\.webp\)/);
 });
 function fixture(){const {P,W,J}=model(),items=P.standardItems(),weapon=items.find(i=>i.templateId==='weapon-fighter-10'&&i.rarity==='Epic'),armor=items.find(i=>i.templateId==='armor-heavy-15'&&i.rarity==='Rare');const p=P.normalizeProgress({version:10,inventoryVersion:1,name:'Minh Hoạ',classId:'Fighter',level:30,relz:999999,ranks:{'fighter-strike':1},gearCounts:{[weapon.id]:2,[armor.id]:1},equipment:{weapon:weapon.id},consumables:{heal:5,energy:4},itemLoadout:['heal','energy',null,null],opening:{completed:true,index:4},world:W.normalize({zoneId:'solgaard',materials:Object.fromEntries(Object.keys(W.MATERIALS).map(id=>[id,12]))})});for(const id of [...J.CHAIN,...J.SUPPLY_CHAIN,...J.FOREST_CHAIN,...J.REAR_CHAIN.slice(0,4)])p.quests.entries[id]={status:'completed',completed:1,count:J.DEFINITIONS[id].required};p.quests.entries['rear-spores']={status:'active',count:2,completed:0};return {p:plain(p),weapon,armor};}
 function walk(h,id){h.window.RemnantGame.exploration.interact(id);for(let i=0;i<60;i++)h.window.RemnantGame.exploration.step(1);}

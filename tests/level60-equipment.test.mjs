@@ -1,3 +1,4 @@
+import {runtimeContent,runtimeHasBytes,runtimeHasAsset} from './runtime-assets.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
@@ -62,10 +63,10 @@ test('new equipment art covers every template and keeps all rarity/crafted varia
   assert.doesNotMatch(I.gear(item),/data-item-art-fallback/);
   assert.equal(I.gear(item),I.gear({...item,id:item.id+'~craft-9-deadbeef'}));
  }
- const html=readFileSync(new URL('../dist/Remnant-of-the-Empire.html',import.meta.url),'utf8');
+ const html=runtimeContent();
  for(const atlas of new Set(art.map(a=>a.atlas))){
   const bytes=readFileSync(new URL('../dist/assets/item-atlas-'+atlas+'.webp',import.meta.url));
-  assert.equal(html.split(bytes.toString('base64')).length,2);
+  assert.equal(runtimeHasBytes(bytes),true);
  }
 });
 test('Xích Hồn boots require Lv65 and retain legacy and rolled inventory IDs',()=>{

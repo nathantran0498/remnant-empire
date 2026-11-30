@@ -1,3 +1,4 @@
+import {runtimeContent,runtimeHasBytes,runtimeHasAsset} from './runtime-assets.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -131,8 +132,8 @@ test('Isaac and all six tomb enemies have distinct portrait cells shared by both
  assert.ok(portraits.every(html=>html.includes('data-actor-sheet="tomb-portraits"')));
  assert.equal(new Set(portraits.map(html=>html.match(/background-position:([^";]+)/)[1])).size,7);
  assert.match(Art.html({...W.ISAAC,id:'isaac-tomb'}),/66\.66666666666667% 100%/);
- const offline=readFileSync(new URL('../dist/Remnant-of-the-Empire.html',import.meta.url),'utf8');
- assert.match(offline,/\.actor-art\.tomb-portrait\{background-image:url\(data:image\/webp;base64,/);
+ const offline=runtimeContent();
+ assert.ok(runtimeHasAsset('tomb-portraits.webp'));
 });
 
 for(const standalone of [false,true])test(`Isaac, six wins, chest, summon, boss exit and quest claim (${standalone?'offline':'web'})`,async()=>{

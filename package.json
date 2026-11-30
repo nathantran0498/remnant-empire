@@ -1,14 +1,14 @@
 {
   "name": "remnant-of-the-empire",
-  "version": "0.74.0",
+  "version": "0.74.1",
   "private": true,
   "type": "module",
   "scripts": {
     "check": "node --check dist/effects.js && node --check dist/classes.js && node --check dist/skills.js && node --check dist/gear-data.js && node --check dist/progression.js && node --check dist/economy.js && node --check dist/combat.js && node --check dist/npc-skills.js && node --check dist/mind.js && node --check dist/martial.js && node --check dist/caster.js && node --check dist/psychic.js && node --check dist/companion-gear.js && node --check dist/companions.js && node --check dist/ui.js && node --check dist/menus.js && node --check dist/vfx.js && node --check dist/ranked.js && node --check dist/game.js && node --check dist/world-data.js && node --check dist/world-art.js && node --check dist/actors.js && node --check dist/arenas.js && node --check dist/quests.js && node --check dist/exploration.js",
     "test": "node --test tests/*.test.mjs",
     "build:client": "node scripts/build-client.mjs",
-    "build:standalone": "node scripts/build-client.mjs && node scripts/build-standalone.mjs",
-    "package:game": "npm run build:standalone && node scripts/package-game.mjs"
+    "package:game": "npm run build && node scripts/package-game.mjs",
+    "build": "node scripts/build-client.mjs"
   },
   "devDependencies": {
     "jsdom": "26.1.0"
