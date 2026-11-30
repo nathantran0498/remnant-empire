@@ -56,7 +56,68 @@ const NPC_INDEX={harrington:0,arch:1,'von-schwarzer':2,cedric:3,remy:4,mickey:5,
 const FOE_INDEX={wolf:0,alpha:1,crocodile:2,krokk:3,bat:4,racule:5,bird:6,darktree:7,guard:8,bandit:8,archer:9,mage:10,shaman:10,lumberjack:11,poisonSoldier:12,infected:12,darkSorcerer:13};
 const clamp=n=>Math.max(0,Math.min(1,n)),TAU=Math.PI*2;
 const reduced=()=>!!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-function identity(unit={}){if(unit.companionId==='anastasia'||unit.classId==='Cynthia')return {sheet:'anastasia',index:unit.fxRear?4:0,frames:4};if(unit.companionId==='cynthia'||unit.classId==='Cynthia')return {sheet:'cynthia',index:unit.fxRear?4:0,frames:4};if(unit.companionId==='fleurdelys'||unit.classId==='Fleurdelys')return {sheet:'fleurdelys',index:unit.fxRear?4:0,frames:4};if(unit.companionId==='bruno'||unit.classId==='Bruno')return {sheet:'bruno',index:unit.fxRear?4:0,frames:4};
+// A small shared rig per body type. Only a moving/casting creature needs a mesh;
+// resting grounded creatures remain a single sprite draw, with no texture copies.
+const MONSTER_RIGS={
+ wolf:'runner',alpha:'runner',soulHound:'runner',leopard:'runner',shadowLeopard:'runner',blackWolf:'runner',silverlion:'runner',
+ crocodile:'crawler',krokk:'crawler',bat:'flyer',racule:'flyer',stormRaptor:'flyer',bird:'bird',
+ greatBear:'heavy',bearCub:'heavy',caveBear:'heavy',monkey:'ape',caveApe:'ape',
+ venomCobra:'serpent',venomSpider:'spider',venomScorpion:'scorpion',littleScorpion:'scorpion',greatScorpion:'scorpion',mutantCrab:'crab',
+ darktree:'plant',flowerchomper:'plant',shaman:'caster',mage:'caster',darkSorcerer:'caster',tombMage:'caster',
+ archer:'archer',frontierArcher:'archer',bandit:'fighter',guard:'fighter',lumberjack:'heavyFighter',
+ poisonSoldier:'fighter',infected:'fighter',frontierInfantry:'heavyFighter',frontierThief:'duelist',tombThief:'duelist',
+ tombDigger:'heavyFighter',tombBrawler:'brawler',tattankhamun:'mummyKing',tombMummy:'mummy'
+};
+const RIG_PACE={runner:1.45,crawler:1.1,flyer:1.1,bird:1.65,heavy:.9,ape:1.25,serpent:.9,spider:1.5,scorpion:1.15,crab:1.35,plant:.7,caster:1,archer:1.1,fighter:1.1,heavyFighter:.95,duelist:1.35,brawler:1,mummyKing:.8,mummy:.7};
+function monsterRig(unit={}){return unit.classId||unit.companionId||unit.kind==='npc'||unit.npc?null:MONSTER_RIGS[unit.foeType||unit.species||unit.archetype||unit.id]||null;}
+function actionFor(unit,skill={},visual={}){
+ const rig=monsterRig(unit);if(!rig)return null;
+ const id=skill.id||'',style=visual?.style||unit.fxCast?.style||'';
+ if(/howl|roar|shriek|screech/.test(id))return 'roar';
+ if(/tail|sweep/.test(id)&&rig==='crawler')return 'tail';
+ if(skill.kind==='self'||skill.kind==='buff'||['armor','shield','precision','evade','warcry','heal'].includes(style))return 'guard';
+ if(style==='chain'||style==='web')return 'channel';
+ if(rig==='archer'&&skill.range>2)return 'shoot';
+ if(style==='stone'||style==='banana'||style==='piercing'&&rig==='ape')return 'throw';
+ if(['firebolt','darkbolt','arcane','poison','curse','lightning','tempest','smoke'].includes(style)||['caster','plant'].includes(rig))return 'cast';
+ if(/sting/.test(id)||rig==='scorpion'&&skill.id==='attack')return 'sting';
+ if(['hammer','bash','quake'].includes(style))return 'slam';
+ if(['runner','crawler','serpent','flyer'].includes(rig)||style==='fang')return 'bite';
+ if(['spider','scorpion','crab','heavy','ape','bird'].includes(rig))return 'claw';
+ return 'slash';
+}
+const smooth=value=>{const t=clamp(value);return t*t*(3-2*t);};
+function creatureMotion(unit,now,m,castActive,elapsed){
+ const rig=monsterRig(unit);if(!rig)return m;if(m.still||['down','frozen'].includes(m.state))return {...m,rig,scaleX:1,scaleY:1};
+ const moving=!!unit.walk&&!unit.fxForcedMove,pace=RIG_PACE[rig],phase=(unit.fxStride||unit.walk||0)*pace*TAU;
+ const start=Number.isFinite(unit.fxMoveStart)?smooth((now-unit.fxMoveStart)/120):1;
+ const fade=Number.isFinite(unit.fxMoveStop)?1-smooth((now-unit.fxMoveStop)/140):0;
+ const gait=moving?start:fade,breathe=Math.sin(now/850+(unit.x||0)*.7),step=Math.sin(phase);
+ Object.assign(m,{rig,gait,phase,step,scaleX:1,scaleY:1,windup:0,strike:0,recover:0,action:unit.fxCast?.action||actionFor(unit,{},unit.fxCast)});
+ // The rig supplies continuous in-between poses instead of snapping four atlas
+ // frames. Authored attack poses remain available for the player and companions.
+ m.frame=0;m.offset=0;m.lean=0;m.lift=-(unit.fxLeapHeight||0);
+ const low=['crawler','serpent','spider','scorpion','crab'].includes(rig),weight=['heavy','heavyFighter','mummyKing'].includes(rig)?1.35:1;
+ m.scaleY+=breathe*.004;m.scaleX-=breathe*.002;
+ if(gait){m.lift-=Math.abs(step)*(low?.28:rig==='bird'?2.2:1.25)*gait;m.lean=step*(low?.008:.014)*gait;m.scaleY-=Math.abs(step)*.008*gait;}
+ if(castActive){
+  const cast=unit.fxCast,release=cast.release??cast.duration*.3,flight=cast.flight??cast.duration*.5;
+  if(elapsed<release)m.windup=smooth(elapsed/Math.max(1,release));
+  else if(elapsed<release+flight){const t=clamp((elapsed-release)/Math.max(1,flight));m.windup=1-smooth(t/.4);m.strike=smooth(t/.72);}
+  else {m.recover=1-smooth((elapsed-release-flight)/Math.max(1,cast.duration-release-flight));m.strike=m.recover;}
+  const w=m.windup,s=m.strike,stationary=['cast','channel','shoot','guard','roar','throw'].includes(m.action);
+  m.offset=(-2.8*w+(stationary?1.5:9)*s)*weight;
+  m.lean=(stationary?.018:-.035)*w+(m.action==='tail'?-.085:stationary?-.025:.055)*s;
+  m.scaleY+=(m.action==='slam'?.035:.015)*w-(m.action==='slam'?.04:.012)*s;
+  m.scaleX-=.018*w;m.scaleX+=.025*s;
+ }
+ if(m.state==='hit'){const p=Math.sin(clamp((now-unit.hit)/240)*Math.PI);m.offset=-4*p;m.lean=-.07*p;m.scaleX-=.035*p;}
+ if(m.state==='dodge'){const p=Math.sin(clamp((now-unit.fxDodge)/280)*Math.PI);m.offset=-8*p;m.lean=-.1*p;}
+ if(unit.fxForcedMove&&unit.walk){m.gait=0;m.lean=-.04;}
+ m.offset*=m.facing;
+ return m;
+}
+function identity(unit={}){if(unit.companionId==='anastasia'||unit.classId==='Anastasia')return {sheet:'anastasia',index:unit.fxRear?4:0,frames:4};if(unit.companionId==='cynthia'||unit.classId==='Cynthia')return {sheet:'cynthia',index:unit.fxRear?4:0,frames:4};if(unit.companionId==='fleurdelys'||unit.classId==='Fleurdelys')return {sheet:'fleurdelys',index:unit.fxRear?4:0,frames:4};if(unit.companionId==='bruno'||unit.classId==='Bruno')return {sheet:'bruno',index:unit.fxRear?4:0,frames:4};
  if(unit.companionId==='carlia'||unit.classId==='Carlia')return {sheet:'carlia',index:unit.fxRear?4:0,frames:4};
  if(unit.companionId==='wrathnar'||unit.classId==='Wrathnar')return {sheet:'wrathnar',index:unit.fxRear?4:0,frames:4};
  if(unit.companionId==='robin'||unit.classId==='Robin')return {sheet:'robin',index:unit.fxRear?4:0,frames:4};
@@ -98,7 +159,7 @@ function motion(unit={},now=0){
  if(unit.hp<=0){state='down';frame=0;lean=still?-.9:-1.1*clamp(hit/380);offset=0;}
  if(frozen&&unit.hp>0){frame=0;lean=0;offset=0;state='frozen';}
  if(!still&&state==='idle')lift=Math.sin(now/650+(unit.x||0))*.35;
- lift-=unit.fxLeapHeight||0;return {state,frame,lean,offset,lift,step,facing:Number.isFinite(unit.fxFacing)?(unit.fxFacing<0?-1:1):unit.team==='enemy'?-1:1,still,flash:hit>=0&&hit<100};
+ lift-=unit.fxLeapHeight||0;return creatureMotion(unit,now,{state,frame,lean,offset,lift,step,facing:Number.isFinite(unit.fxFacing)?(unit.fxFacing<0?-1:1):unit.team==='enemy'?-1:1,still,flash:hit>=0&&hit<100},castActive,elapsed);
 }
 function texture(sheet){const im=root.document?.getElementById('actor-texture-'+sheet);return im?.complete&&im.naturalWidth>0?im:null;}
 function crop(def,frame=0){const sheet=ATLAS[def.sheet],index=def.index+(def.frames>1?Math.min(3,frame):0),r=sheet.rects[index];return {sheet,r,index};}
@@ -108,12 +169,67 @@ function softOval(g,x,y,rx,ry,alpha){g.save();g.translate(x,y);g.scale(1,ry/rx);
 function actorShadow(g,unit,x,y,height){const m=groundMetrics(unit,height);softOval(g,x+m.cast*.42,y+m.cast*.2,m.rx+m.cast*.25,m.ry+m.cast*.18,m.opacity*.58);softOval(g,x,y+height*.025,m.contact,m.contact*.35,m.opacity);}
 function indicator(g,unit,x,y,height,now=0,{selected=true,preview=false}={}){const m=groundMetrics(unit,height),rx=m.rx+height*.04,ry=m.ry+height*.025,color=preview?'#ffb382':'#f6d581',t=reduced()?0:now/2200;g.save();g.lineWidth=height*.022;g.strokeStyle=color;g.shadowColor=color;g.shadowBlur=height*.08;g.globalAlpha=.85;g.beginPath();g.ellipse(x,y+height*.035,rx,ry,0,0,TAU);g.stroke();g.shadowBlur=0;g.globalAlpha=.28;g.lineWidth=height*.045;g.beginPath();g.ellipse(x,y+height*.035,rx+height*.025,ry+height*.013,0,0,TAU);g.stroke();if(selected){g.globalAlpha=.92;g.lineWidth=height*.026;for(let i=0;i<4;i++){const a=i*TAU/4+t*.18;g.beginPath();g.ellipse(x,y+height*.035,rx+height*.055,ry+height*.035,0,a,a+.2);g.stroke();}}g.restore();}
 
+const layoutMetrics=new Map();
+function metrics(def){
+ const key=def.sheet+':'+def.index+':'+def.frames;
+ let data=layoutMetrics.get(key);
+ if(!data){const base=ATLAS[def.sheet].rects.slice(def.index,def.index+def.frames);data={baseline:Math.max(...base.map(v=>v[1]-v[5]+v[3])),bodyHeight:Math.max(...base.map(v=>v[3]))};layoutMetrics.set(key,data);}
+ return data;
+}
+const MESH_COLS=4,MESH_ROWS=4;
+function meshGeometry(f,height,now){
+ const {m,dx,dy,dw,dh}=f,rig=m.rig;
+ if(!rig||m.still||['down','frozen'].includes(m.state)||!(m.gait>0||m.windup>0||m.strike>0||rig==='flyer'))return null;
+ const vertices=new Float64Array((MESH_COLS+1)*(MESH_ROWS+1)*2),phase=m.phase||0,gait=m.gait||0,w=m.windup||0,s=m.strike||0;
+ const flap=Math.sin(now/125),humanoid=['fighter','heavyFighter','duelist','brawler','caster','archer','mummy','mummyKing'].includes(rig);
+ for(let row=0;row<=MESH_ROWS;row++)for(let col=0;col<=MESH_COLS;col++){
+  const u=col/MESH_COLS,v=row/MESH_ROWS,upper=(1-v)*(1-v),leg=Math.max(0,(v-.5)*2),side=(u-.5)*2,edge=side*side;
+  let ox=0,oy=0;
+  if(humanoid){
+   const stride=Math.sin(phase+(u<.5?0:Math.PI));
+   ox+=stride*leg*leg*.035*gait;oy-=Math.max(0,stride)*leg*leg*.025*gait;
+   ox+=upper*(-.035*w+.07*s)*Math.max(.15,u);oy+=upper*(m.action==='shoot'?.008:-.025)*(w+s)*u;
+   if(m.action==='slam'){oy+=upper*(-.065*w+.08*s);ox+=upper*.035*s;}
+   if(m.action==='cast'||m.action==='channel'||m.action==='guard'){oy-=upper*.035*Math.sin((w+s)*Math.PI/2);ox+=side*upper*.025*(w+s);}
+   if(rig==='mummy'||rig==='mummyKing')ox+=Math.sin(phase)*leg*.012*gait;
+  }else if(rig==='flyer'){
+   oy+=flap*edge*.12*(.7+.3*(1-v));ox+=side*flap*.025;
+   oy+=upper*(.045*w-.04*s);ox+=upper*u*.05*s;
+  }else if(rig==='serpent'){
+   ox+=Math.sin(phase+v*5)*Math.sin(v*Math.PI)*.045*gait;
+   oy+=Math.sin(phase+u*5)*leg*.012*gait;
+   ox+=upper*(-.06*w+.11*s);oy+=upper*(-.025*w+.035*s);
+  }else if(['spider','scorpion','crab'].includes(rig)){
+   const step=Math.sin(phase+col*Math.PI/2+row*.8);
+   ox+=side*leg*step*.025*gait;oy-=Math.max(0,step)*edge*leg*.035*gait;
+   ox+=side*upper*(.02*w-.04*s);oy-=upper*.025*w;
+   if(m.action==='sting'){ox+=upper*(-.07*w+.11*s);oy+=upper*(-.08*w+.075*s);}
+   else ox+=side*(1-edge)*.045*s;
+  }else if(rig==='plant'){
+   ox+=Math.sin(phase+v*2)*upper*.025*gait;
+   oy-=leg*Math.max(0,Math.sin(phase+u*Math.PI))*.015*gait;
+   ox+=upper*(-.055*w+.085*s);oy+=upper*(.025*w-.035*s);
+  }else{
+   const stride=Math.sin(phase+(u<.5?Math.PI:0));
+   ox+=stride*leg*leg*(rig==='heavy'?.025:.04)*gait;
+   oy-=Math.max(0,stride)*leg*leg*(rig==='bird'?.045:.028)*gait;
+   if(rig==='crawler')oy+=Math.sin(phase+u*5)*(1-u)*.012*gait;
+   ox+=u*upper*(-.025*w+.065*s);oy+=upper*(m.action==='roar'?-.065*(w+s):.02*w-.025*s);
+   if(m.action==='tail'){oy+=Math.sin(u*Math.PI*2)*(1-u)*.075*s;ox-=(1-u)*.045*s;}
+   if(m.action==='slam'){oy+=upper*(-.045*w+.065*s);}
+  }
+  const index=(row*(MESH_COLS+1)+col)*2;
+  vertices[index]=dx+u*dw+ox*height;vertices[index+1]=dy+v*dh+oy*height;
+ }
+ return vertices;
+}
 function spriteLayout(unit,x,y,height,now=0){
  const def=identity(unit),im=texture(def.sheet);
- const m=motion(unit,now);if(['bat','racule'].includes(unit.foeType||unit.species)&&m.state==='idle'&&!m.still&&def.frames>1)m.frame=[0,1,0,2][Math.floor(now/135)%4];if(unit.companionId==='samaira'&&unit.fxRanged&&m.frame===3){def.index=4;}const {sheet,r}=crop(def,m.frame),[sx,sy,sw,sh,tx,ty,tw,th]=r;
- const base=sheet.rects.slice(def.index,def.index+def.frames),baseline=Math.max(...base.map(v=>v[1]-v[5]+v[3])),bodyHeight=Math.max(...base.map(v=>v[3])),scale=height/bodyHeight;
+ const m=motion(unit,now);if(!m.rig&&['bat','racule'].includes(unit.foeType||unit.species)&&m.state==='idle'&&!m.still&&def.frames>1)m.frame=[0,1,0,2][Math.floor(now/135)%4];if(unit.companionId==='samaira'&&unit.fxRanged&&m.frame===3){def.index=4;}const {sheet,r}=crop(def,m.frame),[sx,sy,sw,sh,tx,ty,tw,th]=r;
+ const {baseline,bodyHeight}=metrics(def),scale=height/bodyHeight;
  const flying=FLYING_FOES.includes(unit.foeType||unit.species),flap=flying&&!m.still&&!['down','frozen'].includes(m.state)?Math.sin(now/135):0;
- return {def,im,m,sheet,r,scale,baseline,flap,flying,dx:(sx-tx-tw/2)*scale,dy:(sy-ty-baseline)*scale,dw:sw*scale,dh:sh*scale};
+ const f={def,im,m,sheet,r,scale,baseline,flap,flying,dx:(sx-tx-tw/2)*scale,dy:(sy-ty-baseline)*scale,dw:sw*scale,dh:sh*scale};
+ f.mesh=meshGeometry(f,height,now);return f;
 }
 const alphaCache=new WeakMap();
 const recoloredSprites=new WeakMap();
@@ -133,22 +249,57 @@ function recoloredSprite(def,im){
  return sprite;
 }
 function spriteAlpha(im){let data=alphaCache.get(im);if(data)return data;try{const canvas=root.document.createElement('canvas');canvas.width=im.naturalWidth;canvas.height=im.naturalHeight;const g=canvas.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);data={width:canvas.width,pixels:g.getImageData(0,0,canvas.width,canvas.height).data};alphaCache.set(im,data);return data;}catch{return null;}}
+function triangleWeights(vertices,a,b,c,x,y){
+ const ax=vertices[a*2],ay=vertices[a*2+1],bx=vertices[b*2],by=vertices[b*2+1],cx=vertices[c*2],cy=vertices[c*2+1];
+ const det=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);if(Math.abs(det)<1e-10)return null;
+ const wa=((by-cy)*(x-cx)+(cx-bx)*(y-cy))/det,wb=((cy-ay)*(x-cx)+(ax-cx)*(y-cy))/det,wc=1-wa-wb;
+ return wa>=-1e-7&&wb>=-1e-7&&wc>=-1e-7?[wa,wb,wc]:null;
+}
+function meshSample(f,x,y){
+ for(let row=0;row<MESH_ROWS;row++)for(let col=0;col<MESH_COLS;col++){
+  const a=row*(MESH_COLS+1)+col,b=a+1,c=a+MESH_COLS+2,d=c-1;
+  let w=triangleWeights(f.mesh,a,b,c,x,y);
+  if(w)return {u:(col+w[1]+w[2])/MESH_COLS,v:(row+w[2])/MESH_ROWS};
+  w=triangleWeights(f.mesh,a,c,d,x,y);
+  if(w)return {u:(col+w[1])/MESH_COLS,v:(row+w[1]+w[2])/MESH_ROWS};
+ }
+ return null;
+}
 // Invert the exact rendered pose; alpha sampling excludes names, HP bars, shadows and empty atlas pixels.
 function hitTest(unit,px,py,x,y,height,now=0){
  const f=spriteLayout(unit,x,y,height,now),{m,r,scale,flying,flap,dx,dy,dw,dh}=f;
  let u=(px-x-m.offset*height/80)*m.facing,v=py-y-m.lift*height/80+(flying?height*(.12+.025*flap):0);
- const c=Math.cos(m.lean),s=Math.sin(m.lean),lx=u*c+v*s,ly=(-u*s+v*c)/(m.state==='down'?.55:1),sy=(ly-dy)/scale;
+ const c=Math.cos(m.lean),s=Math.sin(m.lean),lx=(u*c+v*s)/(m.scaleX||1),ly=(-u*s+v*c)/((m.state==='down'?.55:1)*(m.scaleY||1));
+ if(f.mesh){const sample=meshSample(f,lx,ly);if(!sample)return false;const alpha=f.im&&spriteAlpha(f.im),sx=Math.min(r[2]-1,Math.max(0,Math.floor(sample.u*r[2]))),sy=Math.min(r[3]-1,Math.max(0,Math.floor(sample.v*r[3])));return alpha?alpha.pixels[((r[1]+sy)*alpha.width+r[0]+sx)*4+3]>=32:true;}
+ const sy=(ly-dy)/scale;
  if(sy<0||sy>=r[3])return false;
- const strip=Math.min(7,Math.floor(sy/r[3]*8)),weight=Math.sin(strip/8*Math.PI),sway=f.def.frames===1&&!f.def.fixed&&!m.still&&m.state!=='down'?(m.state==='walk'?m.step*1.2:Math.sin(now/850+(unit.x||0))*.35)*height/80*weight:0,sx=(lx-dx-sway)/scale;
+ const strip=Math.min(7,Math.floor(sy/r[3]*8)),weight=Math.sin(strip/8*Math.PI),sway=!m.rig&&f.def.frames===1&&!f.def.fixed&&!m.still&&m.state!=='down'?(m.state==='walk'?m.step*1.2:Math.sin(now/850+(unit.x||0))*.35)*height/80*weight:0,sx=(lx-dx-sway)/scale;
  if(sx<0||sx>=r[2])return false;
  const alpha=f.im&&spriteAlpha(f.im);return alpha?alpha.pixels[(Math.floor(r[1]+sy)*alpha.width+Math.floor(r[0]+sx))*4+3]>=32:true;
+}
+function drawMesh(g,source,f,sx,sy,sw,sh){
+ const points=f.mesh,cw=sw/MESH_COLS,ch=sh/MESH_ROWS;
+ for(let row=0;row<MESH_ROWS;row++)for(let col=0;col<MESH_COLS;col++){
+  const a=(row*(MESH_COLS+1)+col)*2,b=a+2,c=a+(MESH_COLS+2)*2,d=c-2;
+  for(let half=0;half<2;half++){
+   const second=half?c:b,third=half?d:c,ax=points[a],ay=points[a+1],bx=points[second],by=points[second+1],cx=points[third],cy=points[third+1];
+   // Overlap the clip by a subpixel to avoid antialiased cracks between cells.
+   const centerX=(ax+bx+cx)/3,centerY=(ay+by+cy)/3,pad=f.dh*.005;
+   const outward=(x,y)=>{const length=Math.hypot(x-centerX,y-centerY)||1;return [x+(x-centerX)/length*pad,y+(y-centerY)/length*pad];};
+   g.save();g.beginPath();g.moveTo(...outward(ax,ay));g.lineTo(...outward(bx,by));g.lineTo(...outward(cx,cy));g.closePath();g.clip();
+   if(half)g.transform((bx-cx)/cw,(by-cy)/cw,(cx-ax)/ch,(cy-ay)/ch,ax,ay);
+   else g.transform((bx-ax)/cw,(by-ay)/cw,(cx-bx)/ch,(cy-by)/ch,ax,ay);
+   const left=col?.5:0,right=col<MESH_COLS-1?.5:0,top=row?.5:0,bottom=row<MESH_ROWS-1?.5:0;
+   g.drawImage(source,sx+col*cw-left,sy+row*ch-top,cw+left+right,ch+top+bottom,-left,-top,cw+left+right,ch+top+bottom);g.restore();
+  }
+ }
 }
 function draw(g,unit,x,y,height,now=0,{collapse=null}={}){
  const f=spriteLayout(unit,x,y,height,now),{def,im,m,r,scale,flap,flying,dx,dy,dw,dh}=f;if(!im)return false;
  const [sx,atlasY,sw,sh]=r,recolored=def.filter?recoloredSprite(def,im):null;
  const source=recolored?.canvas||im,sy=atlasY-(recolored?.top||0);
  actorShadow(g,unit,x,y,height);
- if(m.state==='walk'&&!m.still){g.save();g.globalAlpha*=.11;const dustX=x-m.facing*height*.1;g.fillStyle='#c3b597';g.beginPath();g.ellipse(dustX,y+1,height*.15*(1+Math.abs(m.step)),height*.04,0,0,TAU);g.fill();g.restore();}
+ if(m.state==='walk'&&!m.still&&!flying){g.save();g.globalAlpha*=.11;const dustX=x-m.facing*height*.1;g.fillStyle='#c3b597';g.beginPath();g.ellipse(dustX,y+1,height*.15*(1+Math.abs(m.step)),height*.04,0,0,TAU);g.fill();g.restore();}
  g.save();
  const lift=flying?height*(.12+.025*flap)*(1-(collapse??0)):0;
  g.translate(x+m.offset*height/80,y+m.lift*height/80-lift);g.scale(m.facing,1);
@@ -158,13 +309,15 @@ function draw(g,unit,x,y,height,now=0,{collapse=null}={}){
   g.rotate(-.65*collapse);
  }else{
   g.rotate(m.lean);
+  g.scale(m.scaleX||1,m.scaleY||1);
   if(m.state==='down'){g.globalAlpha*=.33;g.scale(1,.55);}
  }
  const effect=m.state==='down'?'':m.flash?'brightness(1.65) saturate(.65)':unit.statuses?.freeze?'brightness(1.15) saturate(.5)':'';
  if(effect)g.filter=effect;
  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
  // Subtle torso deformation preserves planted feet, while the authored poses carry the stride.
- if(def.frames===1&&!def.fixed&&!m.still&&m.state!=='down'){
+ if(f.mesh)drawMesh(g,source,f,sx,sy,sw,sh);
+ else if(!m.rig&&def.frames===1&&!def.fixed&&!m.still&&m.state!=='down'){
   const strips=8;for(let i=0;i<strips;i++){const top=Math.floor(sh*i/strips),bottom=Math.floor(sh*(i+1)/strips),weight=Math.sin(i/strips*Math.PI),sway=(m.state==='walk'?m.step*1.2:Math.sin(now/850+(unit.x||0))*.35)*height/80*weight;g.drawImage(source,sx,sy+top,sw,bottom-top,dx+sway,dy+top*scale,dw,(bottom-top)*scale+.15*height/80);}
  }else g.drawImage(source,sx,sy,sw,sh,dx,dy,dw,dh);
  g.restore();return true;
@@ -195,5 +348,5 @@ function html(unit={},full=false){
  return `<span class="actor-art ${full?'actor-full':'actor-portrait'}" data-actor-sheet="${def.sheet}" data-actor-id="${unit.classId||unit.foeType||unit.species||unit.id||'guard'}" aria-hidden="true" style="background-size:${sheet.width/w*100}% ${sheet.height/h*100}%;background-position:${position(x,sheet.width,w)}% ${position(y,sheet.height,h)}%;--actor-ratio:${w/h}"></span>`;
 }
 function fxTexture(g,index,x,y,size,alpha=1,angle=0){const im=texture('effects');if(!im)return false;const sheet=ATLAS.effects,r=sheet.rects[Math.max(0,Math.min(15,index))];g.save();g.translate(x,y);g.rotate(angle);g.globalAlpha*=clamp(alpha);g.drawImage(im,r[0],r[1],r[2],r[3],-size/2,-size/2,size,size);g.restore();return true;}
-root.RemnantActors={ATLAS,CLASS_ROWS,NPC_INDEX,FOE_INDEX,identity,heightFor,motion,groundMetrics,actorShadow,indicator,hitTest,draw,html,portraitHTML,texture,fxTexture,reduced};
+root.RemnantActors={ATLAS,CLASS_ROWS,NPC_INDEX,FOE_INDEX,MONSTER_RIGS,monsterRig,actionFor,identity,heightFor,motion,layout:spriteLayout,groundMetrics,actorShadow,indicator,hitTest,draw,html,portraitHTML,texture,fxTexture,reduced};
 })(globalThis);

@@ -83,15 +83,19 @@ const COMPANION_FINAL={
  'zagreus-storm-hit':{style:'lightning',color:'#c5aaff',cue:'storm'}
 };
 Object.assign(CATALOG,COMPANION_FINAL);
-const STATUS={lifelineSong:['melody','heal'],vanguardOath:['shield','gold'],stormRing:['lightning','storm'],npcStats:['blessing','nature'],preyStrike:['precision','gold'],npcFury:['warcry','gold'],npcPredator:['enchant','blood'],npcVengeance:['warcry','gold'],lotusWeakness:['curse','poison'],thornScar:['bleed','blood'],threat:['curse','ice'],madness:['curse','ice'],mindLock:['chain','ice'],charm:['enchant','ice'],mindVeil:['mirage','ice'],mindField:['shield','ice'],fieldSlow:['slow','ice'],psychicSword:['shield','shadow'],psychicWire:['chain','shadow'],psychicPincer:['enchant','shadow'],deathblade:['enchant','blood'],houndBond:['precision','ice'],darkArts:['curse','nature'],woundedRecovery:['heal','gold'],waterMark:['frost','ice'],waterHarmony:['shield','ice'],lifeFlow:['heal','ice'],tidalForce:['blessing','ice'],disarm:['broken','steel'],challenge:['precision','gold'],elation:['enchant','gold'],courage:['blessing','gold'],controlImmunity:['armor','gold'],warriorBlessing:['blessing','gold'],pull:['chain','gold'],empower:['enchant','blood'],stalk:['enchant','blood'],deepWound:['bleed','blood'],hide:['mirage','shadow'],electricShock:['lightning','storm'],thunderArmor:['armor','storm'],stormStride:['step','storm'],sativaCurse:['curse','poison'],soulBind:['chain','nature'],parasite:['poison','poison'],entangle:['root','nature'],soulShock:['broken','ice'],soulFire:['burn','ice'],flourish:['precision','ice'],wounded:['bleed','blood'],slow:['slow','ice'],root:['root','nature'],stun:['stun','gold'],freeze:['freeze','ice'],bleed:['bleed','blood'],burn:['burn','fire'],poison:['poison','poison'],armorBreak:['broken','fire'],resistBreak:['broken','shadow'],silence:['silence','shadow'],disease:['disease','poison'],accuracyDown:['blind','gold'],blind:['blind','shadow'],offBalance:['slow','steel'],chill:['freeze','ice'],paralysis:['lightning','storm'],weakness:['broken','shadow'],divineDot:['holybeam','gold'],knockback:['gale','steel'],regen:['heal','heal'],shield:['shield','ice'],armorWard:['armor','gold'],endurance:['armor','gold'],counter:['counter','gold'],evasionBuff:['evade','shadow'],nextMove:['step','shadow'],nextStrike:['enchant','blood'],nextPierce:['enchant','shadow'],healingAmp:['convert','blood'],shotMark:['precision','nature'],enchant:['enchant','shadow'],mirage:['mirage','shadow'],iceArmor:['iceArmor','ice'],divineBlessing:['blessing','gold'],damageWard:['radiance','gold'],arcaneMastery:['mastery','shadow'],precision:['precision','nature'],reflect:['counter','gold'],energyRestore:['energy','energy'],trueOnHit:['stab','white']};
+const STATUS={mutantPoison:['poison','poison'],electricCharge:['lightning','storm'],soundColor:['melody','gold'],hiddenBlades:['dagger','steel'],lifelineSong:['melody','heal'],vanguardOath:['shield','gold'],stormRing:['lightning','storm'],npcStats:['blessing','nature'],preyStrike:['precision','gold'],npcFury:['warcry','gold'],npcPredator:['enchant','blood'],npcVengeance:['warcry','gold'],lotusWeakness:['curse','poison'],thornScar:['bleed','blood'],threat:['curse','ice'],madness:['curse','ice'],mindLock:['chain','ice'],charm:['enchant','ice'],mindVeil:['mirage','ice'],mindField:['shield','ice'],fieldSlow:['slow','ice'],psychicSword:['shield','shadow'],psychicWire:['chain','shadow'],psychicPincer:['enchant','shadow'],deathblade:['enchant','blood'],houndBond:['precision','ice'],darkArts:['curse','nature'],woundedRecovery:['heal','gold'],waterMark:['frost','ice'],waterHarmony:['shield','ice'],lifeFlow:['heal','ice'],tidalForce:['blessing','ice'],disarm:['broken','steel'],challenge:['precision','gold'],elation:['enchant','gold'],courage:['blessing','gold'],controlImmunity:['armor','gold'],warriorBlessing:['blessing','gold'],pull:['chain','gold'],empower:['enchant','blood'],stalk:['enchant','blood'],deepWound:['bleed','blood'],hide:['mirage','shadow'],electricShock:['lightning','storm'],thunderArmor:['armor','storm'],stormStride:['step','storm'],sativaCurse:['curse','poison'],soulBind:['chain','nature'],parasite:['poison','poison'],entangle:['root','nature'],soulShock:['broken','ice'],soulFire:['burn','ice'],flourish:['precision','ice'],wounded:['bleed','blood'],slow:['slow','ice'],root:['root','nature'],stun:['stun','gold'],freeze:['freeze','ice'],bleed:['bleed','blood'],burn:['burn','fire'],poison:['poison','poison'],armorBreak:['broken','fire'],resistBreak:['broken','shadow'],silence:['silence','shadow'],disease:['disease','poison'],accuracyDown:['blind','gold'],blind:['blind','shadow'],offBalance:['slow','steel'],chill:['freeze','ice'],paralysis:['lightning','storm'],weakness:['broken','shadow'],divineDot:['holybeam','gold'],knockback:['gale','steel'],regen:['heal','heal'],shield:['shield','ice'],armorWard:['armor','gold'],endurance:['armor','gold'],counter:['counter','gold'],evasionBuff:['evade','shadow'],nextMove:['step','shadow'],nextStrike:['enchant','blood'],nextPierce:['enchant','shadow'],healingAmp:['convert','blood'],shotMark:['precision','nature'],enchant:['enchant','shadow'],mirage:['mirage','shadow'],iceArmor:['iceArmor','ice'],divineBlessing:['blessing','gold'],damageWard:['radiance','gold'],arcaneMastery:['mastery','shadow'],precision:['precision','nature'],reflect:['counter','gold'],energyRestore:['energy','energy'],trueOnHit:['stab','white']};
 Object.assign(STATUS,{combination:['counter','steel'],ironAegis:['shield','gold'],bloodPact:['bloodshield','blood'],battleRage:['warcry','fire'],thunderBreak:['broken','fire'],ascendance:['blessing','gold'],guardianSeal:['shield','gold'],holyEdict:['precision','gold'],pureLight:['heal','gold'],sunlightWard:['armor','gold'],celestialDome:['shield','gold'],dragonAftershock:['quake','gold'],shortSight:['blind','shadow'],celestialStep:['step','shadow'],executionStep:['enchant','blood'],mortalWound:['bleed','blood'],deathSeal:['curse','blood']});
 Object.assign(STATUS,{twinMark:['precision','nature'],starPursuit:['precision','nature'],trapHaste:['step','nature'],rangerSmoke:['blind','nature'],chokingSmoke:['blind','shadow'],rangerFury:['warcry','blood'],soulbreakCharge:['enchant','ice'],remnantCharge:['enchant','nature'],borrowedStats:['blessing','nature'],robbedStats:['broken','ice'],fear:['curse','shadow'],soulReap:['scythe','blood'],darkShroud:['armor','shadow'],soulFurnace:['bloodshield','blood'],demonWard:['curse','poison'],fortifiedMagic:['armor','ice'],fangBlood:['bleed','ice'],eternalMana:['mastery','ice'],goldBind:['chain','gold']});
 const MELEE=new Set(['heavy','rend','cleave','breaker','hammer','bash','verdict','stab','assassinate','claw','fang']),SUPPORT=new Set(['melody','heal','armor','shield','bloodshield','counter','warcry','blessing','evade','step','enchant','mirage','iceArmor','mastery','precision','convert','howl','energy']);
 const reduced=()=>!!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-function describe(skill,actor={}){let def=CATALOG[skill.id]||(skill.id==='attack'?VALE_BASIC[actor.foeType||actor.archetype]:null);if(skill.ownerId==='anastasia')def={style:skill.mindField?'shield':skill.mindCharm?'curse':skill.id==='anastasia-lock'?'chain':skill.id==='anastasia-veil'?'mirage':skill.id==='anastasia-push'?'gale':skill.activation==='passive'?'passive':'darkbolt',color:'#8ebaff'};if(skill.ownerId==='cynthia')def={style:skill.psychicForce?'gale':skill.psychicWire?'chain':skill.psychicSwap?'mirage':skill.activation==='passive'?'armor':skill.psychicPincer?'assassinate':'cleave',color:'#c5a5ff'};if(skill.ownerId==='fleurdelys')def={style:skill.returningBlade?'waterReflux':skill.tidalStep?'tidalDash':skill.revive?'heal':skill.element==='wind'?'gale':skill.activation==='passive'?'passive':'cleave',color:skill.element==='wind'?'#b7f2e2':'#6dcff3'};if(skill.ownerId==='bruno')def={style:skill.grapple?'chain':skill.challenge?'precision':skill.flank?'cleave':skill.hookCombo?'assassinate':skill.activation==='passive'?'passive':'stab',color:'#dfbf86'};if(skill.ownerId==='carlia')def={style:skill.id==='carlia-dissonance'?'sonicBurst':skill.id==='carlia-concerto'?'concerto':skill.id==='attack'?'musicBolt':'melody',color:skill.id==='carlia-serenity'?'#92e6b5':'#ebcd7c'};if(skill.ownerId==='wrathnar')def={style:{attack:'heavy','wrathnar-dance':'cleave','wrathnar-guard':'armor','wrathnar-blessing':'blessing','wrathnar-suppress':'chain','wrathnar-fate':'hammer','wrathnar-mastery':'passive'}[skill.id]||'heavy',color:'#e8c17a'};if(skill.ownerId==='robin')def={style:{attack:'cleave','robin-twin':'dagger','robin-step':'mirage','robin-darkblade':'assassinate','robin-hide':'evade','robin-dance':'daggerstorm','robin-deathblade':'passive'}[skill.id]||'dagger',color:'#f46783'};if(skill.ownerId==='zagreus')def={style:{attack:'cleave','zagreus-shock':'lightning','zagreus-armor':'armor','zagreus-windblade':'cleave','zagreus-rain':'healingRain','zagreus-storm':'stormVortex','zagreus-bloodline':'passive'}[skill.id]||'lightning',color:'#b598f3'};if(skill.ownerId==='sativa')def={style:{'attack':'darkbolt','sativa-poison':'firebolt','sativa-curse':'curse','sativa-vines':'chain','sativa-bind':'chain','sativa-parasite':'poison','sativa-dark':'passive'}[skill.id]||'arcane',color:'#69d9aa'};if(skill.ownerId==='samaira')def={style:{'samaira-shot':'piercing','samaira-rose':'precision','samaira-summon':'curse','samaira-slash':'cleave','samaira-burst':'fireball','samaira-agile':'passive'}[skill.id]||'arcane',color:'#77ebf1'};if(skill.dualAttack)def={style:actor.fxRanged?'arrow':'cleave',color:'#77ebf1'};if(actor.species==='soulHound')def={style:'claw',color:COLORS.shadow};if(!def&&skill.activation==='item')def={style:skill.healing?'heal':'energy',color:skill.healing?COLORS.heal:COLORS.energy};if(!def&&skill.id==='attack'){const role=actor.classId||actor.species||actor.archetype||actor.id;const v={flowerchomper:['fang','nature'],silverlion:['claw','steel'],monkey:['stone','steel'],venomCobra:['darkbolt','poison'],venomSpider:['darkbolt','poison'],venomScorpion:['claw','nature'],tombDigger:['heavy','steel'],tombMage:['arcane','energy'],tombBrawler:['hammer','shadow'],tombThief:['stab','steel'],tattankhamun:['heavy','gold'],tombMummy:['claw','steel'],caveApe:['heavy','steel'],caveBear:['claw','steel'],Fighter:['heavy','steel'],Paladin:['hammer','gold'],Rogue:['stab','steel'],Ranger:['arrow','nature'],Wizard:['arcane','ice'],Warlock:['darkbolt','shadow'],frontierThief:['stab','steel'],frontierInfantry:['heavy','steel'],frontierArcher:['arrow','steel'],leopard:['fang','blood'],bear:['claw','steel'],greatBear:['claw','steel'],bearCub:['claw','steel'],wolf:['fang','blood'],bat:['fang','blood'],bird:['claw','steel'],infected:['heavy','poison'],darkSorcerer:['darkbolt','shadow'],crocodile:['fang','poison'],lumberjack:['heavy','steel'],darktree:['darkbolt','nature'],guard:['heavy','steel'],archer:['arrow','nature'],mage:['arcane','shadow']}[role]||['heavy','steel'];def={style:v[0],color:COLORS[v[1]]};}def=COMPANION_FINAL[skill.id]||def||{style:skill.kind==='self'?'blessing':'arcane',color:COLORS.shadow};const casterFamily=Object.keys(CASTER_EXTRA).find(id=>skill.id?.startsWith(id.toLowerCase()+'-')||skill.id==='attack'&&actor.classId===id);const family=Object.keys(MARTIAL_EXTRA).find(id=>skill.id?.startsWith(id.toLowerCase()+'-')||skill.id==='attack'&&actor.classId===id);return {...def,...(casterFamily?{casterFamily,skillId:skill.id,variant:(GROUPS[casterFamily].findIndex(x=>x[0]===skill.id)+1)||0}:{}),...(family?{martialFamily:family,skillId:skill.id,variant:(GROUPS[family].findIndex(x=>x[0]===skill.id)+1)||0}:{}),passive:skill.activation==='passive',leap:!!skill.leap,radius:skill.radius||0,range:skill.range||0,width:skill.width||1,angle:skill.angle||Math.PI/3,shape:skill.shape||null,area:!!(skill.radius||skill.shape),self:skill.kind==='self'||skill.kind==='buff'||skill.activation==='item',ground:!!(skill.radius||skill.shape||['trap','zone'].includes(skill.kind))};}
-function duration(def,phase){const ms=phase==='cast'?240:phase==='impact'?(['meteor','bloodmoon','quake'].includes(def.style)?760:520):def.style==='meteor'?500:def.style==='lightning'?170:MELEE.has(def.style)?280:SUPPORT.has(def.style)?300:420;return reduced()?Math.min(ms,110):ms;}
+function describe(skill,actor={}){let def=CATALOG[skill.id]||(skill.id==='attack'?VALE_BASIC[actor.foeType||actor.archetype]:null);if(skill.ownerId==='anastasia')def={style:skill.mindField?'shield':skill.mindCharm?'curse':skill.id==='anastasia-lock'?'chain':skill.id==='anastasia-veil'?'mirage':skill.id==='anastasia-push'?'gale':skill.activation==='passive'?'passive':'darkbolt',color:'#8ebaff'};if(skill.ownerId==='cynthia')def={style:skill.psychicForce?'gale':skill.psychicWire?'chain':skill.psychicSwap?'mirage':skill.activation==='passive'?'armor':skill.psychicPincer?'assassinate':'cleave',color:'#c5a5ff'};if(skill.ownerId==='fleurdelys')def={style:skill.returningBlade?'waterReflux':skill.tidalStep?'tidalDash':skill.revive?'heal':skill.element==='wind'?'gale':skill.activation==='passive'?'passive':'cleave',color:skill.element==='wind'?'#b7f2e2':'#6dcff3'};if(skill.ownerId==='bruno')def={style:skill.grapple?'chain':skill.challenge?'precision':skill.flank?'cleave':skill.hookCombo?'assassinate':skill.activation==='passive'?'passive':'stab',color:'#dfbf86'};if(skill.ownerId==='carlia')def={style:skill.id==='carlia-dissonance'?'sonicBurst':skill.id==='carlia-concerto'?'concerto':skill.id==='attack'?'musicBolt':'melody',color:skill.id==='carlia-serenity'?'#92e6b5':'#ebcd7c'};if(skill.ownerId==='wrathnar')def={style:{attack:'heavy','wrathnar-dance':'cleave','wrathnar-guard':'armor','wrathnar-blessing':'blessing','wrathnar-suppress':'chain','wrathnar-fate':'hammer','wrathnar-mastery':'passive'}[skill.id]||'heavy',color:'#e8c17a'};if(skill.ownerId==='robin')def={style:{attack:'cleave','robin-twin':'dagger','robin-step':'mirage','robin-darkblade':'assassinate','robin-hide':'evade','robin-dance':'daggerstorm','robin-deathblade':'passive'}[skill.id]||'dagger',color:'#f46783'};if(skill.ownerId==='zagreus')def={style:{attack:'cleave','zagreus-shock':'lightning','zagreus-armor':'armor','zagreus-windblade':'cleave','zagreus-rain':'healingRain','zagreus-storm':'stormVortex','zagreus-bloodline':'passive'}[skill.id]||'lightning',color:'#b598f3'};if(skill.ownerId==='sativa')def={style:{'attack':'darkbolt','sativa-poison':'firebolt','sativa-curse':'curse','sativa-vines':'chain','sativa-bind':'chain','sativa-parasite':'poison','sativa-dark':'passive'}[skill.id]||'arcane',color:'#69d9aa'};if(skill.ownerId==='samaira')def={style:{'samaira-shot':'piercing','samaira-rose':'precision','samaira-summon':'curse','samaira-slash':'cleave','samaira-burst':'fireball','samaira-agile':'passive'}[skill.id]||'arcane',color:'#77ebf1'};if(skill.dualAttack)def={style:actor.fxRanged?'arrow':'cleave',color:'#77ebf1'};if(actor.species==='soulHound')def={style:'claw',color:COLORS.shadow};if(!def&&skill.activation==='item')def={style:skill.healing?'heal':'energy',color:skill.healing?COLORS.heal:COLORS.energy};if(!def&&skill.id==='attack'){const role=actor.classId||actor.species||actor.archetype||actor.id;const v={flowerchomper:['fang','nature'],silverlion:['claw','steel'],monkey:['stone','steel'],venomCobra:['darkbolt','poison'],venomSpider:['darkbolt','poison'],venomScorpion:['claw','nature'],tombDigger:['heavy','steel'],tombMage:['arcane','energy'],tombBrawler:['hammer','shadow'],tombThief:['stab','steel'],tattankhamun:['heavy','gold'],tombMummy:['claw','steel'],caveApe:['heavy','steel'],caveBear:['claw','steel'],Fighter:['heavy','steel'],Paladin:['hammer','gold'],Rogue:['stab','steel'],Ranger:['arrow','nature'],Wizard:['arcane','ice'],Warlock:['darkbolt','shadow'],frontierThief:['stab','steel'],frontierInfantry:['heavy','steel'],frontierArcher:['arrow','steel'],leopard:['fang','blood'],bear:['claw','steel'],greatBear:['claw','steel'],bearCub:['claw','steel'],wolf:['fang','blood'],bat:['fang','blood'],bird:['claw','steel'],infected:['heavy','poison'],darkSorcerer:['darkbolt','shadow'],crocodile:['fang','poison'],lumberjack:['heavy','steel'],darktree:['darkbolt','nature'],guard:['heavy','steel'],archer:['arrow','nature'],mage:['arcane','shadow']}[role]||['heavy','steel'];def={style:v[0],color:COLORS[v[1]]};}def=COMPANION_FINAL[skill.id]||def||{style:skill.kind==='self'?'blessing':'arcane',color:COLORS.shadow};const casterFamily=Object.keys(CASTER_EXTRA).find(id=>skill.id?.startsWith(id.toLowerCase()+'-')||skill.id==='attack'&&actor.classId===id);const family=Object.keys(MARTIAL_EXTRA).find(id=>skill.id?.startsWith(id.toLowerCase()+'-')||skill.id==='attack'&&actor.classId===id);const monsterAction=root.RemnantActors?.actionFor(actor,skill,def);return {...def,...(monsterAction?{monsterAction}:{}),...(casterFamily?{casterFamily,skillId:skill.id,variant:(GROUPS[casterFamily].findIndex(x=>x[0]===skill.id)+1)||0}:{}),...(family?{martialFamily:family,skillId:skill.id,variant:(GROUPS[family].findIndex(x=>x[0]===skill.id)+1)||0}:{}),passive:skill.activation==='passive',leap:!!skill.leap,radius:skill.radius||0,range:skill.range||0,width:skill.width||1,angle:skill.angle||Math.PI/3,shape:skill.shape||null,area:!!(skill.radius||skill.shape),self:skill.kind==='self'||skill.kind==='buff'||skill.activation==='item',ground:!!(skill.radius||skill.shape||['trap','zone'].includes(skill.kind))};}
+function duration(def,phase){
+ const anticipation={bite:200,claw:220,slash:240,slam:320,tail:290,shoot:280,throw:260,cast:330,channel:360,guard:260,roar:330};
+ const ms=phase==='recover'?(def.monsterAction?220:160):phase==='cast'?(anticipation[def.monsterAction]||240):phase==='impact'?(['meteor','bloodmoon','quake'].includes(def.style)?760:520):def.style==='meteor'?500:def.style==='lightning'?170:MELEE.has(def.style)?280:SUPPORT.has(def.style)?300:420;
+ return reduced()?Math.min(ms,110):ms;
+}
 function entry(def,from,to,phase,now,speed=1){const point=(p,fallback)=>({x:Number.isFinite(p?.x)?p.x:Number.isFinite(fallback?.x)?fallback.x:0,y:Number.isFinite(p?.y)?p.y:Number.isFinite(fallback?.y)?fallback.y:0});return {...def,type:'skill-fx',phase,start:now,duration:duration(def,phase)/Math.max(.1,speed||1),a:point(from,to),b:point(to,from)};}
-function statusDef(type,actor={}){if(type.startsWith('threat:'))type='threat';if(['waterMark','waterHarmony','lifeFlow','tidalForce'].includes(type))return {style:type==='lifeFlow'?'heal':type==='tidalForce'?'blessing':type==='waterHarmony'?'shield':'frost',color:'#7fdbea',radius:0,range:0,area:false,self:true,ground:false};const d=STATUS[type]||['arcane','white'];if(['electricShock','thunderArmor','stormStride','stormCollision'].includes(type))return {style:type==='thunderArmor'?'armor':type==='stormStride'?'step':'lightning',color:'#b598f3',radius:0,range:0,area:false,self:true,ground:false};return {style:type==='shield'&&actor.classId==='Warlock'?'bloodshield':type==='shield'&&actor.classId==='Paladin'?'shield':d[0],color:type==='shield'&&(actor.archetype==='mage'||actor.id==='mage')?COLORS.shadow:type==='shield'&&actor.classId==='Warlock'?COLORS.blood:type==='shield'&&actor.classId==='Paladin'?COLORS.gold:COLORS[d[1]],radius:0,range:0,width:1,angle:Math.PI/3,area:false,self:true,ground:false};}
+function statusDef(type,actor={}){if(type.startsWith('threat:'))type='threat';if(['waterMark','waterHarmony','lifeFlow','tidalForce'].includes(type))return {statusType:type,style:type==='lifeFlow'?'heal':type==='tidalForce'?'blessing':type==='waterHarmony'?'shield':'frost',color:'#7fdbea',radius:0,range:0,area:false,self:true,ground:false};const d=STATUS[type]||['arcane','white'];if(['electricShock','thunderArmor','stormStride','stormCollision'].includes(type))return {statusType:type,style:type==='thunderArmor'?'armor':type==='stormStride'?'step':'lightning',color:'#b598f3',radius:0,range:0,area:false,self:true,ground:false};return {statusType:type,style:type==='shield'&&actor.classId==='Warlock'?'bloodshield':type==='shield'&&actor.classId==='Paladin'?'shield':d[0],color:type==='shield'&&(actor.archetype==='mage'||actor.id==='mage')?COLORS.shadow:type==='shield'&&actor.classId==='Warlock'?COLORS.blood:type==='shield'&&actor.classId==='Paladin'?COLORS.gold:COLORS[d[1]],radius:0,range:0,width:1,angle:Math.PI/3,area:false,self:true,ground:false};}
 function ring(g,x,y,r,color,width=2){g.strokeStyle=color;g.lineWidth=width;g.beginPath();g.arc(x,y,Math.max(.1,r),0,TAU);g.stroke();}
 function ellipse(g,x,y,rx,ry,color){g.fillStyle=color;g.beginPath();g.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,TAU);g.fill();}
 function line(g,x1,y1,x2,y2,color,width=2){g.strokeStyle=color;g.lineWidth=width;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();}
@@ -301,12 +305,201 @@ function valeFX(g,e,p,S){
  }
  g.restore();
 }
-function render(g,e,progress,S=60){if(e.style==='web'){webFX(g,e,clamp(progress),S);return;}renderBase(g,e,progress,S);valeFX(g,e,clamp(progress),S);cinematic(g,e,clamp(progress),S);musicalFX(g,e,clamp(progress),S);martialFX(g,e,clamp(progress),S);casterFX(g,e,clamp(progress),S);companionFX(g,e,clamp(progress),S);}
+function statusBurst(g,e,p,S){
+ if(e.phase!=='impact'||!['waterMark','threat','madness','electricCharge','darkArts'].includes(e.statusType))return;
+ const x=e.b.x*S,y=e.b.y*S,water=e.statusType==='waterMark',c=water?'#8cebf6':e.statusType==='darkArts'?'#a8e6b4':'#c7b1fa';
+ g.save();g.globalAlpha=(1-p)*.7;g.strokeStyle=c;g.lineWidth=1.3;g.beginPath();g.ellipse(x,y,12+25*p,5+10*p,0,0,TAU);g.stroke();
+ for(let i=0;i<5;i++){const a=i*2.4,xx=x+Math.cos(a)*26*p,yy=y-10-Math.sin(p*Math.PI)*(12+i*3);if(water)motif(g,'drop',c,xx,yy,6,10,1-p,a*.08);else shard(g,xx,yy,2.5,c,a);}
+ g.restore();
+}
+function drawPsychicAnchor(g,unit,anchor,now,S){
+ const phase=reduced()?0:now/1000,x=anchor.x*S,y=anchor.y*S,scale=S/60;
+ g.save();g.translate(x,y);g.scale(scale,scale);g.shadowBlur=0;
+ motif(g,'glow','#c4b4fa',0,-3,58,26,.4);g.globalAlpha=.7;g.strokeStyle='#b8b1ed';g.lineWidth=1;g.beginPath();g.ellipse(0,0,22,7,0,0,TAU);g.stroke();
+ for(let i=0;i<3;i++){const a=i*TAU/3+phase*.3;shard(g,Math.cos(a)*22,Math.sin(a)*7,2.7,'#c7d6ff',a);}
+ g.translate(0,-26+Math.sin(phase*1.6)*1.4);g.globalAlpha=1;
+ const grad=g.createLinearGradient(-5,-28,5,13);grad.addColorStop(0,'#f5ffff');grad.addColorStop(.45,'#aebce4');grad.addColorStop(.5,'#f8f7ff');grad.addColorStop(1,'#615c9a');
+ g.fillStyle=grad;g.beginPath();g.moveTo(0,-33);g.lineTo(5,-17);g.lineTo(4,1);g.lineTo(0,10);g.lineTo(-4,1);g.lineTo(-5,-17);g.closePath();g.fill();
+ line(g,0,-29,0,6,'#ddfbff',.8);g.strokeStyle='#cebbf8';g.lineWidth=2;g.beginPath();g.moveTo(-10,11);g.lineTo(-6,6);g.lineTo(0,9);g.lineTo(6,6);g.lineTo(10,11);g.stroke();line(g,0,10,0,22,'#8476ac',3);shard(g,0,9,4,'#9ce8f7');
+ for(let i=0;i<2;i++){const a=i*Math.PI+phase*.6;g.strokeStyle='#b4a0e866';g.lineWidth=.8;g.beginPath();g.ellipse(0,-8,12,25,a*.12,a,a+Math.PI);g.stroke();}
+ g.font='bold 10px sans-serif';g.textAlign='center';g.fillStyle='#e1d5ff';g.fillText('Tâm Kiếm · '+anchor.turns,0,-43);g.restore();
+}
+function drawPsychicWire(g,wire,now,S){
+ const phase=reduced()?0:now/1600,ax=wire.a.x*S,ay=wire.a.y*S,bx=wire.b.x*S,by=wire.b.y*S;
+ g.save();g.shadowBlur=0;line(g,ax,ay,bx,by,'#675e9b',3);line(g,ax,ay,bx,by,'#d4d1f5',.8);
+ for(const [x,y]of [[ax,ay],[bx,by]]){motif(g,'glow','#c4b4fa',x,y,18,18,.5);shard(g,x,y,3.5,'#def1ff');}
+ for(let i=0;i<3;i++){const p=(phase+i/3)%1;star(g,ax+(bx-ax)*p,ay+(by-ay)*p,2.2,'#d8f6ff');}g.restore();
+}
+function drawMindField(g,owner,field,now,S){
+ const phase=reduced()?0:now/2000,x=field.x*S,y=field.y*S,r=field.radius*S;
+ g.save();g.shadowBlur=0;g.globalAlpha=.06;ellipse(g,x,y,r,r,'#90b7ff');g.globalAlpha=.7;ring(g,x,y,r,'#95b8ed',1.3);g.globalAlpha=.3;ring(g,x,y,r-5,'#d4d9ff',.7);
+ for(let i=0;i<12;i++){const a=i*TAU/12,xx=x+Math.cos(a)*r,yy=y+Math.sin(a)*r,height=8+(1+Math.sin(phase+i))*.7;g.globalAlpha=.45;line(g,xx,yy,xx,yy-height,'#c0d7fa',.8);shard(g,xx,yy-height,2,'#d2c6f5',a);}
+ g.globalAlpha=.55;g.font='bold 11px sans-serif';g.textAlign='center';g.fillStyle='#c8dcff';g.fillText('Giới Hạn Tâm Linh · '+field.turns,x,y-r-9);g.restore();
+}
+
+function render(g,e,progress,S=60){if(e.style==='web'){webFX(g,e,clamp(progress),S);return;}renderBase(g,e,progress,S);valeFX(g,e,clamp(progress),S);cinematic(g,e,clamp(progress),S);musicalFX(g,e,clamp(progress),S);martialFX(g,e,clamp(progress),S);casterFX(g,e,clamp(progress),S);companionFX(g,e,clamp(progress),S);statusBurst(g,e,clamp(progress),S);}
 
 function pose(unit,now,S=60){const dodge=Number.isFinite(unit.fxDodge)?clamp((now-unit.fxDodge)/260):0;if(dodge&&dodge<1)return {x:Math.sin(dodge*Math.PI)*11,y:0};const e=unit.fxCast;if(!e)return {x:0,y:0};const p=(now-e.start)/e.duration;if(p<0||p>1||reduced())return {x:0,y:0};const a=Math.atan2(e.point.y-unit.y,e.point.x-unit.x),n=Math.sin(p*Math.PI)*(MELEE.has(e.style)?7:3);return {x:Math.cos(a)*n,y:Math.sin(a)*n-(SUPPORT.has(e.style)?2:0)};}
-function actor(g,unit,now,S=60){if(unit.hp<=0)return;const x=unit.x*S,y=unit.y*S,phase=reduced()?0:now/1300;g.save();g.shadowBlur=6;for(const [id,e]of Object.entries(unit.buffs||{})){if(id==='shield'&&!(unit.shield>0))continue;const def=statusDef(e.type||id,unit);g.shadowColor=def.color;g.globalAlpha=.27+.12*Math.sin(phase*2);if(['shield','iceArmor','armorWard','damageWard','endurance'].includes(id)){g.strokeStyle=def.color;g.lineWidth=id==='shield'?2:1;g.beginPath();g.ellipse(x,y-28,31,40,0,0,TAU);g.stroke();if(id==='iceArmor')for(let i=0;i<5;i++)shard(g,x+Math.cos(i*TAU/5+phase*.2)*32,y-28+Math.sin(i*TAU/5+phase*.2)*39,6,def.color,i);}else if(id==='mirage'||id==='evasionBuff'){g.globalAlpha=.16;glyph(g,'mirage',x,y-35,14,def.color,phase);}else if(id==='regen'){for(let i=0;i<3;i++){const a=i*TAU/3+phase;ellipse(g,x+Math.cos(a)*23,y-22+Math.sin(a)*12,2,3,def.color);}}else if(id==='nextMove'){sigil(g,x,y,23,def.color,phase*.3);}else{g.globalAlpha=.38;glyph(g,def.style,x+28,y-32,8,def.color,phase);}}
- const states=Object.entries(unit.statuses||{});for(let i=0;i<states.length;i++){const [id,e]=states[i],def=statusDef(e.type||id,unit);g.shadowColor=def.color;g.globalAlpha=.65;if(id==='waterMark'){g.globalAlpha=.5;sigil(g,x,y-3,17,'#6edbff',phase*.5);}else if(id==='burn'){for(let n=0;n<4;n++)shard(g,x-17+n*11,y-4-Math.sin(phase*5+n)*3,8+3*Math.sin(phase*7+n),def.color,-.1);}else if(id==='root'||id==='entangle'){glyph(g,'root',x,y-6,24,def.color,phase);}else if(id==='freeze'){g.globalAlpha=.35;g.fillStyle=def.color;g.beginPath();g.moveTo(x-25,y+3);g.lineTo(x-20,y-45);g.lineTo(x,y-63);g.lineTo(x+24,y-40);g.lineTo(x+26,y+3);g.closePath();g.fill();}else if(id==='goldBind'){g.globalAlpha=.6;for(let k=0;k<5;k++){const a=k*TAU/5+phase*.15;line(g,x+Math.cos(a)*27,y-3,x+Math.cos(a)*27,y-65,def.color,1.5);}sigil(g,x,y-3,28,def.color,phase*.1);ring(g,x,y-40,24,def.color,2);}else if(id==='fear'){for(let k=0;k<3;k++){const a=k*TAU/3+phase;glyph(g,'curse',x+Math.cos(a)*22,y-75+Math.sin(a)*5,6,def.color,phase);}}else if(id==='stun'){glyph(g,'stun',x,y-82,14,def.color,phase%1);}else if(i<4){glyph(g,def.style,x+33+(i%2)*17,y-53-Math.floor(i/2)*18,7,def.color,phase);}}
- g.restore();}
+// Persistent status art uses a tiny lazily painted motif cache shared by all units.
+// No particle objects, timers, random rolls or new textures are added to the game.
+const motifCache=new Map();
+function paintMotif(g,type,color){
+ const glow=g.createRadialGradient?.(48,48,2,48,48,46);
+ if(glow?.addColorStop){glow.addColorStop(0,color+'99');glow.addColorStop(.45,color+'38');glow.addColorStop(1,color+'00');g.fillStyle=glow;g.fillRect(0,0,96,96);}
+ g.fillStyle=color;g.lineCap='round';g.lineJoin='round';
+ if(type==='flame'){
+  const soul=color==='#75dcff',gradient=g.createLinearGradient?.(0,12,0,91);
+  if(gradient?.addColorStop){gradient.addColorStop(0,soul?'#b9f7ff':'#fff2a6');gradient.addColorStop(.4,soul?'#65cfff':'#ffc44f');gradient.addColorStop(.8,soul?'#3a8dc6':'#f16827');gradient.addColorStop(1,soul?'#23447900':'#a32c1300');g.fillStyle=gradient;}
+  g.beginPath();g.moveTo(45,92);g.bezierCurveTo(2,91,12,62,27,46);g.bezierCurveTo(39,33,34,20,47,5);g.bezierCurveTo(47,33,70,34,66,58);g.bezierCurveTo(76,50,75,42,79,37);g.bezierCurveTo(96,70,88,92,45,92);g.fill();
+  g.fillStyle=soul?'#ddfcffbb':'#fff3b8cc';g.beginPath();g.moveTo(47,83);g.bezierCurveTo(31,78,38,63,49,44);g.bezierCurveTo(49,62,66,70,55,83);g.fill();
+ }else if(type==='drop'){
+  g.fillStyle='#57172c';g.beginPath();g.moveTo(48,11);g.bezierCurveTo(39,35,24,47,27,64);g.bezierCurveTo(30,91,69,90,71,64);g.bezierCurveTo(73,48,55,32,48,11);g.fill();
+  g.fillStyle=color;g.beginPath();g.moveTo(48,17);g.bezierCurveTo(45,39,32,49,33,64);g.bezierCurveTo(35,80,59,81,63,65);g.bezierCurveTo(65,49,52,35,48,17);g.fill();line(g,39,58,37,66,'#f59b9d',3);
+ }else if(type==='crystal'){
+  g.fillStyle='#6cbce988';g.beginPath();g.moveTo(48,8);g.lineTo(72,40);g.lineTo(62,83);g.lineTo(34,87);g.lineTo(23,43);g.closePath();g.fill();
+  g.fillStyle='#d7f6ffb8';g.beginPath();g.moveTo(48,8);g.lineTo(48,76);g.lineTo(23,43);g.closePath();g.fill();
+  g.fillStyle='#397eae88';g.beginPath();g.moveTo(48,76);g.lineTo(72,40);g.lineTo(62,83);g.lineTo(34,87);g.closePath();g.fill();line(g,48,8,48,76,'#efffff',1.5);line(g,23,43,48,76,'#beebff',1);
+ }else if(type==='star'){star(g,48,48,24,color,5);star(g,48,48,12,'#fff4c9',5);}
+ else if(type==='skull'){
+  ellipse(g,48,41,22,24,color);g.fillRect(36,53,24,15);ellipse(g,39,40,5,6,'#263b3b');ellipse(g,57,40,5,6,'#263b3b');g.fillStyle='#263b3b';g.beginPath();g.moveTo(48,45);g.lineTo(44,52);g.lineTo(52,52);g.fill();for(let i=0;i<3;i++)line(g,41+i*7,60,41+i*7,67,'#263b3b',2);
+ }
+}
+function motif(g,type,color,x,y,w,h,alpha=1,angle=0){
+ const key=type+color;let canvas=motifCache.get(key);
+ if(!canvas&&root.document){canvas=root.document.createElement('canvas');canvas.width=canvas.height=96;const context=canvas.getContext('2d');if(context){paintMotif(context,type,color);motifCache.set(key,canvas);}else canvas=null;}
+ g.save();g.globalAlpha*=alpha;g.translate(x,y);g.rotate(angle);
+ if(canvas)g.drawImage(canvas,-w/2,-h/2,w,h);
+ else {g.scale(w/96,h/96);g.translate(-48,-48);paintMotif(g,type,color);}
+ g.restore();
+}
+const BODY_STATUS={bleed:'blood',thornScar:'blood',deepWound:'wound',wounded:'wound',burn:'fire',soulFire:'soulfire',poison:'poison',mutantPoison:'poison',parasite:'disease',disease:'disease',root:'roots',entangle:'vines',freeze:'ice',stun:'stun',paralysis:'shock',electricShock:'shock',silence:'silence',blind:'blind',accuracyDown:'blind',slow:'slow',chill:'slow',fieldSlow:'slow',fear:'fear',madness:'fear',armorBreak:'broken',resistBreak:'broken',goldBind:'gold'};
+const BUFF_BODY={};
+for(const [family,types]of Object.entries({
+ ward:['shield','armorWard','iceArmor','damageWard','endurance','controlImmunity','mindField','vanguardOath','thunderArmor','ironAegis','guardianSeal','sunlightWard','celestialDome','fortifiedMagic','demonWard','soulFurnace'],
+ heal:['regen','healingAmp','woundedRecovery','pureLight','eternalMana'],
+ power:['nextStrike','enchant','empower','courage','warriorBlessing','divineBlessing','arcaneMastery','nextPierce','preyStrike','npcFury','npcPredator','npcVengeance','combination','bloodPact','battleRage','ascendance','rangerFury','soulbreakCharge','remnantCharge','borrowedStats','npcStats','dragonAftershock'],
+ precision:['precision','elation','psychicPincer'],haste:['nextMove','stormStride','flourish','celestialStep','executionStep','starPursuit','trapHaste'],
+ veil:['evasionBuff','mirage','hide','stalk','mindVeil','hiddenBlades','rangerSmoke','darkShroud'],
+ psychic:['psychicSword','psychicWire'],sound:['soundColor','lifelineSong'],charge:['electricCharge','stormRing'],
+ waterHarmony:['waterHarmony'],lifeFlow:['lifeFlow'],tide:['tidalForce'],darkArts:['darkArts'],spiritHound:['houndBond'],deathblade:['deathblade'],challenge:['challenge'],retaliate:['counter']
+}))for(const type of types)BUFF_BODY[type]=family;
+Object.assign(BODY_STATUS,{armorBreak:'armorCrack',resistBreak:'resistCrack',lotusWeakness:'resistCrack',robbedStats:'resistCrack',thunderBreak:'armorCrack',waterMark:'waterSeal',threat:'threat',madness:'madness',charm:'charm',mindLock:'chains',soulBind:'chains',sativaCurse:'curse',deathSeal:'curse',soulReap:'curse',soulShock:'fear',offBalance:'slow',weakness:'weaken',divineDot:'holyfire',shotMark:'mark',holyEdict:'mark',twinMark:'mark',disarm:'disarm',shortSight:'blind',chokingSmoke:'blind',mortalWound:'wound',fangBlood:'blood',pull:'chains',knockback:'slow'});
+function specialBody(g,family,{w,h},phase,still,effect){
+ const rx=Math.min(58,Math.max(17,w*.39)),color=effect.color||'#dfcc88',count=Math.max(1,Math.min(3,effect.stacks||1)),pulse=still?1:.85+.15*Math.sin(phase*1.8);
+ if(family==='ward'){
+  g.globalAlpha=.11;g.fillStyle=color;g.beginPath();g.ellipse(0,-h*.48,rx*1.1,h*.56,0,0,TAU);g.fill();g.globalAlpha=.55*pulse;g.strokeStyle=color;g.lineWidth=1.1;g.stroke();
+  g.globalAlpha=.7;g.strokeStyle='#e7f6f2';g.lineWidth=.6;g.beginPath();g.ellipse(0,-h*.48,rx*1.04,h*.55,-.12,Math.PI*1.07,Math.PI*1.65);g.stroke();
+  for(let i=0;i<3;i++){const a=i*TAU/3+phase*.2;shard(g,Math.cos(a)*rx,-h*.45+Math.sin(a)*h*.43,2.5,color,a);}
+ }else if(family==='heal'||family==='lifeFlow'){
+  const c=family==='lifeFlow'?'#85e4d6':'#b2e79c';motif(g,'glow',c,0,-10,rx*2.3,28,.3);
+  for(let i=0;i<3;i++){const p=still?.35:(phase*.24+i/3)%1,x=Math.sin(i*2.4+phase*.3)*rx*.7,y=-8-p*h*.75;g.globalAlpha=.65*(1-p);line(g,x-3,y,x+3,y,c,1.3);line(g,x,y-3,x,y+3,c,1.3);if(family==='lifeFlow')motif(g,'drop','#75dcff',x+5,y+5,6,9,.5);}
+ }else if(family==='power'||family==='precision'||family==='challenge'||family==='retaliate'){
+  const x=rx*.65,y=-h*.5;motif(g,'glow',color,x,y,27,37,.3);g.globalAlpha=.65*pulse;
+  if(family==='precision'){ring(g,x,y,9,color,1);for(let i=0;i<4;i++){const a=i*TAU/4;line(g,x+Math.cos(a)*11,y+Math.sin(a)*11,x+Math.cos(a)*14,y+Math.sin(a)*14,color,1);}}
+  else if(family==='retaliate'){g.strokeStyle=color;g.lineWidth=1.5;g.beginPath();g.arc(0,-h*.5,rx*.8,phase*.35,phase*.35+Math.PI*1.5);g.stroke();shard(g,Math.cos(phase*.35)*rx*.8,-h*.5+Math.sin(phase*.35)*rx*.8,4,color,phase*.35);}
+  else {for(let i=0;i<3;i++){const t=i/3+(still?0:phase*.2%1),a=t*TAU;shard(g,x+Math.cos(a)*11,y+Math.sin(a)*17,3.5,color,a);}line(g,x-2,y+13,x+3,y-16,'#fff1c8',1);}
+ }else if(family==='haste'||family==='veil'||family==='tide'){
+  const c=family==='tide'?'#7ce9e7':family==='veil'?'#b59ddb':'#bddad7';g.globalAlpha=.38*pulse;
+  for(let i=0;i<2;i++){g.strokeStyle=c;g.lineWidth=i?1:2;g.beginPath();g.ellipse(0,-8-i*h*.25,rx*(1.1-i*.12),7+i*5,-.12,-Math.PI*.1+phase*.2,Math.PI*1.6+phase*.2);g.stroke();}
+  if(family==='tide')for(let i=0;i<3;i++)motif(g,'drop',c,Math.sin(phase*.7+i*2.4)*rx,-h*.2-i*13,7,11,.55,.2);
+ }else if(family==='waterSeal'||family==='waterHarmony'){
+  const c=family==='waterSeal'?'#71d9f5':'#a0f4e7';g.globalAlpha=.6*pulse;g.strokeStyle=c;g.lineWidth=1.2;g.beginPath();g.ellipse(0,0,rx+2,rx*.35,0,0,TAU);g.stroke();g.globalAlpha=.28;g.beginPath();g.ellipse(0,0,rx+7,rx*.48,0,0,TAU);g.stroke();
+  g.globalAlpha=.75;for(let i=0;i<(family==='waterHarmony'?2:3);i++){const a=i*TAU/3+phase*.38,x=Math.cos(a)*rx*.8,y=Math.sin(a)*rx*.28;motif(g,'drop',c,x,y-7,8,13,.7,-.2*Math.sin(a));}
+  if(family==='waterSeal'){motif(g,'drop','#b4f5ff',0,-h*.48,12,18,.7);g.strokeStyle=c;g.lineWidth=.8;g.beginPath();g.arc(0,-h*.48,11,phase*.3,phase*.3+Math.PI*1.5);g.stroke();}
+ }else if(family==='sound'){
+  const c='#f3d99a';for(let i=0;i<count;i++){const a=i*TAU/count+phase*.65,x=Math.cos(a)*rx*.8,y=-h*.5+Math.sin(a)*h*.25;g.globalAlpha=.65;ellipse(g,x-2,y+3,3,1.7,c);line(g,x+1,y+3,x+1,y-7,c,1.2);line(g,x+1,y-7,x+6,y-5,c,1.2);}
+ }else if(family==='charge'||family==='darkArts'||family==='threat'){
+  const c=family==='charge'?'#bdadff':family==='darkArts'?'#8fdaaa':'#b3a3f5';for(let i=0;i<count;i++){const a=i*TAU/count+phase*.65,x=Math.cos(a)*rx*.8,y=-h*.6+Math.sin(a)*h*.23;motif(g,'glow',c,x,y,17,17,.6);g.globalAlpha=.8;ellipse(g,x,y,1.6,1.6,c);if(family==='charge')line(g,x-2,y-3,x+2,y+3,'#e9e4ff',.8);}
+  if(family==='threat'){g.globalAlpha=.65;g.strokeStyle=c;g.lineWidth=1;g.beginPath();g.ellipse(0,-h-7,8,3,0,0,TAU);g.stroke();ellipse(g,0,-h-7,1.5,2,c);}
+ }else if(family==='spiritHound'){
+  g.globalAlpha=.5;for(let i=0;i<3;i++)shard(g,(i-1)*5,-h*.7,3,'#8ff1ee',.2);motif(g,'glow','#75dcff',0,-h*.7,35,24,.35);
+ }else if(family==='deathblade'||family==='psychic'||family==='disarm'){
+  const c=family==='deathblade'?'#ef7eab':family==='disarm'?'#c4bdac':'#cbb7ff',x=rx*.8,y=-h*.55;g.globalAlpha=.65;g.save();g.translate(x,y);g.rotate(-.35);shard(g,0,-2,12,c);line(g,-5,6,5,6,c,1.7);line(g,0,6,0,12,c,2);g.restore();
+  if(family==='disarm')line(g,x-8,y+11,x+8,y-13,'#eb987e',2);else motif(g,'glow',c,x,y,24,42,.22);
+ }else if(family==='charm'){
+  const a=phase*.7,x=Math.sin(a)*12,y=-h-9+Math.cos(a)*3;g.globalAlpha=.7;g.fillStyle='#eba9c7';g.beginPath();g.moveTo(x,y+5);g.bezierCurveTo(x-13,y-2,x-5,y-12,x,y-4);g.bezierCurveTo(x+5,y-12,x+13,y-2,x,y+5);g.fill();
+ }else if(family==='madness'){
+  g.strokeStyle='#b99af1';g.lineWidth=1.3;g.globalAlpha=.75;g.beginPath();for(let i=0;i<24;i++){const a=i*.45+phase*.5,r=i*.4;i?g.lineTo(Math.cos(a)*r,-h-9+Math.sin(a)*r*.6):g.moveTo(0,-h-9);}g.stroke();
+ }else if(family==='curse'||family==='chains'||family==='weaken'||family==='mark'||family==='holyfire'){
+  const c=family==='holyfire'?'#f5d998':family==='mark'?'#dabd84':'#ad99d5';g.globalAlpha=.55*pulse;sigil(g,0,-h*.45,12,c,phase*.12);
+  if(family==='chains'){for(let i=0;i<5;i++){g.save();g.translate((i-2)*rx*.4,-h*.32+(i%2?3:0));g.rotate(-.4);g.strokeStyle=c;g.lineWidth=1.2;g.beginPath();g.ellipse(0,0,5,2.8,0,0,TAU);g.stroke();g.restore();}}
+  else if(family==='holyfire')for(let i=0;i<3;i++)motif(g,'flame','#ff9c42',(i-1)*rx*.45,-h*.35,11,h*.5,.4);
+  else {for(let i=0;i<3;i++){const p=still?.35:(phase*.22+i/3)%1;shard(g,(i-1)*rx*.4,-h*.2-p*h*.5,2,c,p);}}
+ }else return false;
+ return true;
+}
+
+const liveEffect=e=>!!e&&(e.permanent||e.turns===undefined||e.turns>0);
+function statusBody(g,family,box,time,still,effect={}){
+ const {w,h}=box,rx=Math.min(58,Math.max(16,w*.39)),phase=still?0:time/1000;
+ const cycle=(speed,offset=0)=>still?.35:((phase*speed+offset)%1+1)%1;
+ g.save();g.shadowBlur=0;g.lineCap='round';g.lineJoin='round';
+ if(specialBody(g,family,box,phase,still,effect)){g.restore();return;}
+ if(family==='fire'||family==='soulfire'){
+  const color=family==='soulfire'?'#75dcff':'#ff9c42';motif(g,'glow',color,0,-h*.15,rx*2.5,h*.7,.38);
+  for(let i=0;i<5;i++){const p=cycle(.8,i*.219),x=(i-2)*rx*.36+Math.sin(phase*1.4+i)*2,height=h*(.4+.1*Math.sin(phase*3+i)+(i%2?.14:0));motif(g,'flame',color,x,-height*.5+1,rx*.8,height,.62+.17*Math.sin(phase*2+i),Math.sin(phase+i)*.06);if(!still)ellipse(g,x+Math.sin(i+phase)*4,-8-p*h*.8,1,1.4,family==='soulfire'?'#c3f9ff':'#ffe8a0');}
+ }else if(family==='blood'||family==='wound'){
+  g.globalAlpha=.6;line(g,-rx*.18,-h*.55,rx*.18,-h*.4,'#5f1529',3);line(g,-rx*.12,-h*.55,rx*.22,-h*.4,'#d25a6b',1);
+  if(family==='blood'){g.globalAlpha=.2;ellipse(g,0,2,rx*.58,3,'#7b2039');g.globalAlpha=1;for(let i=0;i<3;i++){const p=cycle(.65,i/3);motif(g,'drop','#c73e5a',(i-1)*rx*.43,-h*.34+p*h*.35,8,14,.75*(1-p*.55),-.12);}}
+ }else if(family==='poison'||family==='disease'){
+  const color=family==='poison'?'#8fce72':'#9a76a7';
+  for(let i=0;i<4;i++){const p=cycle(.24,i*.25),x=Math.sin(i*2.4+phase*.5)*rx*.7;g.globalAlpha=1;motif(g,'glow',color,x,-h*.13-p*h*.55,rx*(1.1+p*.5),h*.5,.35*Math.sin((p*.8+.1)*Math.PI));if(family==='poison'&&i<3){g.globalAlpha=.48*(1-p);ring(g,x,-p*h*.65,1.8+p*2,color,.8);}}
+  g.globalAlpha=1;motif(g,'skull',color,rx*.8,-h*.64,17,20,.7);
+ }else if(family==='roots'||family==='vines'){
+  const base=family==='vines'?'#345d39':'#56432f',edge=family==='vines'?'#91ba6b':'#b59c6c';
+  for(let i=0;i<3;i++){const y=-3-i*9,sway=still?0:Math.sin(phase*.8+i)*1.1;
+   for(const [color,width]of [[base,4],[edge,1.2]]){g.strokeStyle=color;g.lineWidth=width;g.beginPath();g.moveTo(-rx-5+i*2,3);g.bezierCurveTo(-rx-8,-14-i*8,rx+sway,y-8,rx*.75,y-17);g.bezierCurveTo(rx*.65,y-26,-rx*.6,y-16,-rx*.4,y-30);g.stroke();}
+   if(family==='vines'){g.save();g.translate(rx*.6,-8-i*12);g.rotate(-.7+i);ellipse(g,0,0,5,2,'#8fae65');g.restore();}}
+ }else if(family==='ice'){
+  const top=-h*1.04,mid=-h*.55;g.globalAlpha=.18;g.fillStyle='#84cef2';g.beginPath();g.moveTo(-rx,3);g.lineTo(-rx*.85,mid);g.lineTo(-rx*.25,top);g.lineTo(rx*.55,top+h*.08);g.lineTo(rx,mid+h*.1);g.lineTo(rx*.9,3);g.closePath();g.fill();
+  for(const [x,y]of [[-rx*.25,top],[rx*.55,top+h*.08],[-rx*.85,mid],[rx,mid+h*.1]]){g.globalAlpha=.12;g.fillStyle=x<0?'#d1f6ff':'#548fd0';g.beginPath();g.moveTo(x,y);g.lineTo(0,-h*.43);g.lineTo(x*.8,2);g.closePath();g.fill();g.globalAlpha=.65;line(g,x,y,0,-h*.43,'#d2f6ff',.7);line(g,0,-h*.43,x*.8,2,'#a8deff',.6);}
+  g.globalAlpha=1;for(let i=0;i<4;i++)motif(g,'crystal','#9ddfff',(i-1.5)*rx*.57,-h*.1+(i%2)*4,17,25,.7,i%2?.18:-.18);
+  if(!still)for(let i=0;i<3;i++){const p=cycle(.17,i/3);star(g,Math.sin(i*2.4+phase*.2)*rx*.8,-h*.2-p*h*.7,1.2,'#e8fbff');}
+ }else if(family==='stun'){
+  g.globalAlpha=.42;g.strokeStyle='#d5a955';g.lineWidth=1;g.beginPath();g.ellipse(0,-h-10,19,5,0,0,TAU);g.stroke();g.globalAlpha=1;
+  for(let i=0;i<3;i++){const a=phase*1.65+i*TAU/3,y=-h-10+Math.sin(a)*5;motif(g,'star','#f8cf78',Math.cos(a)*19,y,15,15,.65+.2*(1+Math.sin(a))*.5,a*.2);}
+ }else if(family==='shock'){
+  for(let i=0;i<3;i++){const a=i*TAU/3+phase*.4,x=Math.cos(a)*rx,y=-h*.48+Math.sin(a)*h*.3,j=still?0:Math.sin(phase*4+i)*3;for(const [color,width]of [['#647edb',2.4],['#daf3ff',.8]]){g.strokeStyle=color;g.lineWidth=width;g.beginPath();g.moveTo(x-3,y-9);g.lineTo(x+4+j,y-2);g.lineTo(x-3,y+2);g.lineTo(x+3,y+10);g.stroke();}}
+ }else if(family==='silence'){
+  g.globalAlpha=.75;ring(g,0,-h*.8,12,'#c6a7ef',1.3);line(g,-9,-h*.8+8,9,-h*.8-8,'#eadbff',1.7);for(let i=0;i<3;i++)line(g,-5+i*5,-h*.8-4,-5+i*5,-h*.8+4,'#ab88ca',.8);
+ }else if(family==='slow'){
+  g.globalAlpha=.5;g.strokeStyle='#92c5df';g.lineWidth=1.4;for(let i=0;i<2;i++){const y=-7-i*7+(still?0:Math.sin(phase*1.2)*1.2);g.beginPath();g.moveTo(-7,y-3);g.lineTo(0,y);g.lineTo(7,y-3);g.stroke();}for(let i=0;i<3;i++)motif(g,'crystal','#9ddfff',(i-1)*rx*.7,0,10,13,.4,i*.6);
+ }else if(family==='blind'){
+  motif(g,'glow','#625b86',0,-h*.8,rx*1.5,17,.48);for(let i=0;i<3;i++){g.globalAlpha=.55;ellipse(g,(i-1)*8,-h*.83+(still?0:Math.sin(phase+i)*2),2,2,'#b3a8cc');}
+ }else if(family==='fear'){
+  for(let i=0;i<3;i++){const a=i*TAU/3+phase*.65;motif(g,'glow','#ad83d1',Math.cos(a)*16,-h-9+Math.sin(a)*5,17,22,.4);}
+  motif(g,'skull','#c4a7d9',0,-h-10,16,20,.75);
+ }else if(family==='armorCrack'||family==='resistCrack'){
+  const c=family==='resistCrack'?'#b8a5e9':'#dba1a3';g.globalAlpha=.6;if(family==='resistCrack')sigil(g,rx*.8,-h*.5,11,c,phase*.12);else shieldGlyph(g,rx*.8,-h*.5,10,c);line(g,rx*.8-6,-h*.5-10,rx*.8+6,-h*.5+10,'#3f323e',3);for(let i=0;i<2;i++){const p=cycle(.35,i*.5);shard(g,rx*.8+(i?5:-5),-h*.35+p*12,2,'#c5b2af',p*2);}
+ }else if(family==='gold'){
+  g.globalAlpha=.6;for(let i=0;i<4;i++){const a=i*TAU/4+phase*.1,x=Math.cos(a)*rx;line(g,x,2,x,-h*.8,'#efd894',1);ring(g,x,-h*.5,3,'#f9e8b5',.8);}sigil(g,0,0,rx+3,'#e6c478',phase*.1);
+ }
+ g.restore();
+}
+function statusGeometry(unit,now,S){
+ const art=root.RemnantActors,h=80*(art?.heightFor(unit)||1),pose=art?.layout(unit,0,0,h,now),scale=h/80;
+ const width=pose?pose.dw:50,height=pose?pose.dh:h;
+ return {x:unit.x*S+(pose?pose.m.offset*h/80+pose.m.facing*(pose.dx+pose.dw/2):0),y:unit.y*S+(pose?pose.m.lift*h/80-(pose.flying?h*(.12+.025*pose.flap):0):0),scale,w:width/scale,h:height/scale};
+}
+
+function actor(g,unit,now,S=60){
+ if(unit.hp<=0)return;
+ const x=unit.x*S,y=unit.y*S,phase=reduced()?0:now/1300,seen=new Set();let box;
+ g.save();g.shadowBlur=0;
+ for(const [group,table]of [['buffs',BUFF_BODY],['statuses',BODY_STATUS]]){
+  let generic=0;
+  for(const [id,e]of Object.entries(unit[group]||{})){
+   if(!liveEffect(e)||id==='shield'&&!(unit.shield>0))continue;
+   const type=e.type||id,family=table[type],def=statusDef(type,unit),key=group+':'+family;
+   if(family){
+    if(seen.has(key))continue;seen.add(key);box||=statusGeometry(unit,now,S);
+    g.save();g.translate(box.x,box.y);g.scale(box.scale,box.scale);g.globalAlpha=1;
+    statusBody(g,family,box,now,reduced(),{...e,color:def.color});g.restore();
+   }else if(generic++<4){g.globalAlpha=.45;glyph(g,def.style,x+28+(generic%2)*15,y-30-Math.floor(generic/2)*16,7,def.color,phase);}
+  }
+ }
+ g.restore();
+}
 function ground(g,object,now,S=60){const def=describe(object.skill),x=object.x*S,y=object.y*S,r=object.radius*S,p=reduced()?0:now/1600;g.save();g.globalAlpha=.7;g.shadowColor=def.color;g.shadowBlur=5;if(object.visited){g.fillStyle=COLORS.poison+'28';g.beginPath();g.arc(x,y,r,0,TAU);g.fill();ring(g,x,y,r,COLORS.poison,1.5);for(let i=0;i<10;i++){const a=i*2.4,rr=(.2+(i%4)*.2)*r;ellipse(g,x+Math.cos(a+p*.1)*rr,y+Math.sin(a+p*.1)*rr,3+Math.sin(p+i)*1.5,3,COLORS.poison);}}else{ring(g,x,y,r,def.color,1);if(def.style==='snare'){for(let side of [-1,1]){g.strokeStyle=COLORS.steel;g.lineWidth=3;g.beginPath();g.arc(x,y,19,side<0?Math.PI:0,side<0?TAU:Math.PI);g.stroke();for(let i=0;i<5;i++)shard(g,x-16+i*8,y+side*12,6,COLORS.steel,side<0?0:Math.PI);}}else for(let i=0;i<9;i++){const a=i*TAU/9;shard(g,x+Math.cos(a)*19,y+Math.sin(a)*19,9,COLORS.nature,a);}}g.restore();}
 function musicalFX(g,e,p,S){if(!['musicBolt','sonicBurst','concerto','melody'].includes(e.style))return;const area=e.area,travel=e.phase==='travel',cast=e.phase==='cast',x=cast?e.a.x*S:travel&&!area?e.a.x*S+(e.b.x-e.a.x)*S*p:e.b.x*S,y=cast?e.a.y*S-40:area?e.b.y*S:travel?(e.a.y+(e.b.y-e.a.y)*p)*S-40:e.b.y*S-40;g.save();g.globalAlpha*=Math.sin(Math.PI*clamp(p));g.strokeStyle=e.color;g.fillStyle=e.color;g.lineWidth=2;const radius=area?Math.max(22,e.radius*S):25;for(let i=0;i<(area?10:4);i++){const a=i*TAU/(area?10:4)+p*.8,rr=radius*(.35+.65*p),xx=x+Math.cos(a)*rr,yy=y+Math.sin(a)*rr*.65;ellipse(g,xx-3,yy+5,4,2.6,e.color);line(g,xx,yy+4,xx,yy-9,e.color,2);line(g,xx,yy-9,xx+6,yy-6,e.color,2);}for(let i=0;i<3;i++){g.globalAlpha*=.8;ring(g,x,y,radius*(.2+.8*((p+i/3)%1)),i%2?'#9be0b8':e.color,2);}g.restore();}
 
@@ -353,5 +546,5 @@ function casterFX(g,e,p,S){if(!e.casterFamily||e.passive||reduced())return;const
  }
  g.restore();}
 
-root.RemnantVFX={companionFields,CATALOG,STATUS,COLORS,describe,statusDef,duration,entry,render,pose,actor,ground,reduced};
+root.RemnantVFX={drawPsychicAnchor,drawPsychicWire,drawMindField,BUFF_BODY,BODY_STATUS,statusBody,statusGeometry,companionFields,CATALOG,STATUS,COLORS,describe,statusDef,duration,entry,render,pose,actor,ground,reduced};
 })(globalThis);

@@ -7,6 +7,9 @@ export function setup({classId='Fighter',level=1,name='Astra',create=true,saved=
   const dom=new JSDOM(html,{runScripts:'outside-only',url:'https://game.example/'}),{window}=dom;
   Object.defineProperty(window,'visualViewport',{value:new window.EventTarget(),configurable:true});
   const $=selector=>window.document.querySelector(selector),bounds={left:100,top:100,width:900,height:360};
+  // JSDOM does not fetch the packaged stylesheet; load the same CSS as the browser.
+  const stylesheet=window.document.querySelector('link[rel="stylesheet"]').getAttribute('href').split('?')[0];
+  const style=window.document.createElement('style');style.textContent=readFileSync(new URL('../dist/'+stylesheet,import.meta.url),'utf8');window.document.head.append(style);
   window.HTMLCanvasElement.prototype.getContext=()=>new Proxy({createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})},{get:(target,key)=>key in target?target[key]:()=>{}});
   $('#battle').getBoundingClientRect=()=>bounds;$('#field').getBoundingClientRect=()=>bounds;
   window.HTMLDialogElement.prototype.showModal=function(){this.open=true;};window.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new window.Event('close'));};
