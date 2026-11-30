@@ -4145,7 +4145,7 @@ const reduced=()=>!!root.matchMedia?.('(prefers-reduced-motion: reduce)').matche
 // A small shared rig per body type. Only a moving/casting creature needs a mesh;
 // resting grounded creatures remain a single sprite draw, with no texture copies.
 const MONSTER_RIGS={
- wolf:'runner',alpha:'runner',soulHound:'runner',leopard:'runner',shadowLeopard:'runner',blackWolf:'runner',silverlion:'runner',
+ wolf:'runner',alpha:'runner',soulHound:'houndBrute',leopard:'runner',shadowLeopard:'runner',blackWolf:'runner',silverlion:'runner',
  crocodile:'crawler',krokk:'crawler',bat:'flyer',racule:'flyer',stormRaptor:'flyer',bird:'bird',
  greatBear:'heavy',bearCub:'heavy',caveBear:'heavy',monkey:'ape',caveApe:'ape',
  venomCobra:'serpent',venomSpider:'spider',venomScorpion:'scorpion',littleScorpion:'scorpion',greatScorpion:'scorpion',mutantCrab:'crab',
@@ -4154,11 +4154,12 @@ const MONSTER_RIGS={
  poisonSoldier:'fighter',infected:'fighter',frontierInfantry:'heavyFighter',frontierThief:'duelist',tombThief:'duelist',
  tombDigger:'heavyFighter',tombBrawler:'brawler',tattankhamun:'mummyKing',tombMummy:'mummy'
 };
-const RIG_PACE={runner:1.45,crawler:1.1,flyer:1.1,bird:1.65,heavy:.9,ape:1.25,serpent:.9,spider:1.5,scorpion:1.15,crab:1.35,plant:.7,caster:1,archer:1.1,fighter:1.1,heavyFighter:.95,duelist:1.35,brawler:1,mummyKing:.8,mummy:.7};
+const RIG_PACE={runner:1.45,houndBrute:1.05,crawler:1.1,flyer:1.1,bird:1.65,heavy:.9,ape:1.25,serpent:.9,spider:1.5,scorpion:1.15,crab:1.35,plant:.7,caster:1,archer:1.1,fighter:1.1,heavyFighter:.95,duelist:1.35,brawler:1,mummyKing:.8,mummy:.7};
 function monsterRig(unit={}){return unit.classId||unit.companionId||unit.kind==='npc'||unit.npc?null:MONSTER_RIGS[unit.foeType||unit.species||unit.archetype||unit.id]||null;}
 function actionFor(unit,skill={},visual={}){
  const rig=monsterRig(unit);if(!rig)return null;
  const id=skill.id||'',style=visual?.style||unit.fxCast?.style||'';
+ if(rig==='houndBrute')return 'claw';
  if(/howl|roar|shriek|screech/.test(id))return 'roar';
  if(/tail|sweep/.test(id)&&rig==='crawler')return 'tail';
  const damage=!!root.RemnantRules.damageTypeOf(skill);
@@ -4191,7 +4192,7 @@ function creatureMotion(unit,now,m,castActive,elapsed){
  // The rig supplies continuous in-between poses instead of snapping four atlas
  // frames. Authored attack poses remain available for the player and companions.
  m.frame=0;m.offset=0;m.lean=0;m.lift=-(unit.fxLeapHeight||0);
- const low=['crawler','serpent','spider','scorpion','crab'].includes(rig),weight=['heavy','heavyFighter','mummyKing'].includes(rig)?1.35:1;
+ const low=['crawler','serpent','spider','scorpion','crab'].includes(rig),weight=['heavy','heavyFighter','mummyKing','houndBrute'].includes(rig)?1.35:1;
  m.scaleY+=breathe*.004;m.scaleX-=breathe*.002;
  if(gait){m.lift-=Math.abs(step)*(low?.28:rig==='bird'?2.2:1.25)*gait;m.lean=step*(low?.008:.014)*gait;m.scaleY-=Math.abs(step)*.008*gait;}
  if(castActive){
@@ -4265,7 +4266,7 @@ function motion(unit={},now=0){
 function texture(sheet){const im=root.document?.getElementById('actor-texture-'+sheet);return im?.complete&&im.naturalWidth>0?im:null;}
 function crop(def,frame=0){const sheet=ATLAS[def.sheet],index=def.index+(def.frames>1?Math.min(3,frame):0),r=sheet.rects[index];return {sheet,r,index};}
 function shadow(g,x,y,width,height,alpha=.55){g.save();g.globalAlpha*=alpha;g.fillStyle='#071211';g.beginPath();g.ellipse(x,y,width,height,0,0,TAU);g.fill();g.restore();}
-function groundMetrics(unit={},height=80){const id=unit.foeType||unit.species,wide=['wolf','alpha','crocodile','krokk','leopard','greatBear','bearCub','caveBear','venomCobra','venomSpider','venomScorpion','soulHound','silverlion','mutantCrab','greatScorpion','littleScorpion','shadowLeopard','blackWolf'].includes(id),flying=FLYING_FOES.includes(id);return {rx:height*(wide?.48:flying?.38:.27),ry:height*(wide?.17:.13),contact:height*(wide?.32:.16),opacity:flying?.18:unit.hp<=0?.18:.4,cast:height*(flying?.2:.42),flying};}
+function groundMetrics(unit={},height=80){const id=unit.foeType||unit.species,wide=['wolf','alpha','crocodile','krokk','leopard','greatBear','bearCub','caveBear','venomCobra','venomSpider','venomScorpion','silverlion','mutantCrab','greatScorpion','littleScorpion','shadowLeopard','blackWolf'].includes(id),flying=FLYING_FOES.includes(id);return {rx:height*(id==='soulHound'?.34:wide?.48:flying?.38:.27),ry:height*(id==='soulHound'?.14:wide?.17:.13),contact:height*(id==='soulHound'?.2:wide?.32:.16),opacity:flying?.18:unit.hp<=0?.18:.4,cast:height*(flying?.2:.42),flying};}
 function softOval(g,x,y,rx,ry,alpha){g.save();g.translate(x,y);g.scale(1,ry/rx);const grad=g.createRadialGradient(0,0,0,0,0,rx);if(grad?.addColorStop){grad.addColorStop(0,`rgba(3,10,10,${alpha})`);grad.addColorStop(.5,`rgba(3,10,10,${alpha*.7})`);grad.addColorStop(1,'rgba(3,10,10,0)');g.fillStyle=grad;}else g.fillStyle='#07121144';g.beginPath();g.arc(0,0,rx,0,TAU);g.fill();g.restore();}
 function actorShadow(g,unit,x,y,height){const m=groundMetrics(unit,height);softOval(g,x+m.cast*.42,y+m.cast*.2,m.rx+m.cast*.25,m.ry+m.cast*.18,m.opacity*.58);softOval(g,x,y+height*.025,m.contact,m.contact*.35,m.opacity);}
 function indicator(g,unit,x,y,height,now=0,{selected=true,preview=false}={}){const m=groundMetrics(unit,height),rx=m.rx+height*.04,ry=m.ry+height*.025,color=preview?'#ffb382':'#f6d581',t=reduced()?0:now/2200;g.save();g.lineWidth=height*.022;g.strokeStyle=color;g.shadowColor=color;g.shadowBlur=height*.08;g.globalAlpha=.85;g.beginPath();g.ellipse(x,y+height*.035,rx,ry,0,0,TAU);g.stroke();g.shadowBlur=0;g.globalAlpha=.28;g.lineWidth=height*.045;g.beginPath();g.ellipse(x,y+height*.035,rx+height*.025,ry+height*.013,0,0,TAU);g.stroke();if(selected){g.globalAlpha=.92;g.lineWidth=height*.026;for(let i=0;i<4;i++){const a=i*TAU/4+t*.18;g.beginPath();g.ellipse(x,y+height*.035,rx+height*.055,ry+height*.035,0,a,a+.2);g.stroke();}}g.restore();}
@@ -4282,7 +4283,7 @@ function meshGeometry(f,height,now){
  const {m,dx,dy,dw,dh}=f,rig=m.rig;
  if(!rig||m.still||['down','frozen'].includes(m.state)||!(m.gait>0||m.windup>0||m.strike>0||rig==='flyer'))return null;
  const vertices=new Float64Array((MESH_COLS+1)*(MESH_ROWS+1)*2),phase=m.phase||0,gait=m.gait||0,w=m.windup||0,s=m.strike||0;
- const flap=Math.sin(now/125),humanoid=['fighter','heavyFighter','duelist','brawler','caster','archer','mummy','mummyKing'].includes(rig);
+ const flap=Math.sin(now/125),humanoid=['fighter','heavyFighter','duelist','brawler','caster','archer','mummy','mummyKing','houndBrute'].includes(rig);
  for(let row=0;row<=MESH_ROWS;row++)for(let col=0;col<=MESH_COLS;col++){
   const u=col/MESH_COLS,v=row/MESH_ROWS,upper=(1-v)*(1-v),leg=Math.max(0,(v-.5)*2),side=(u-.5)*2,edge=side*side;
   let ox=0,oy=0;
@@ -4298,6 +4299,13 @@ function meshGeometry(f,height,now){
    if(m.action==='punch'){ox+=arm*(side>0?-.045*w+.1*s:.025*w-.02*s);oy-=arm*.018*s;}
    if(m.action==='dig'){oy+=upper*(-.045*w+.06*s);ox+=arm*(-.025*w+.05*s);}
    if(m.action==='slash'){ox+=side*arm*(-.025*w+.04*s);oy-=arm*.025*Math.sin(s*Math.PI);}
+   if(rig==='houndBrute'){
+    // Upright plush brute: alternating planted feet, counter-swinging heavy arms,
+    // then a shoulder-led claw sweep rather than the quadruped's jaw lunge.
+    ox-=side*arm*Math.sin(phase)*.025*gait;oy+=upper*Math.abs(Math.sin(phase))*.01*gait;
+    ox+=arm*(side>0?-.055*w+.09*s:.025*w-.035*s);oy+=arm*(-.04*w+.045*s);
+    ox+=upper*(-.015*w+.025*s);oy+=upper*(.02*w-.015*s);
+   }
    if(rig==='mummy'||rig==='mummyKing')ox+=Math.sin(phase)*leg*.012*gait;
   }else if(rig==='flyer'){
    oy+=flap*edge*.12*(.7+.3*(1-v));ox+=side*flap*.025;
@@ -4460,6 +4468,7 @@ function html(unit={},full=false){
   if(npcIndex>=0)return `<span class="actor-art actor-portrait npc-portrait" data-actor-sheet="npc-portraits" data-actor-id="${unit.id}" aria-hidden="true" style="background-position:${npcIndex%3*50}% ${Math.floor(npcIndex/3)*20}%"></span>`;
   if(CLASS_ROWS.includes(unit.classId)&&['male','female'].includes(unit.gender))return portraitHTML(unit);
   const foeType=unit.foeType||unit.species;
+  if(foeType==='soulHound')return '<span class="actor-art actor-portrait soul-hound-portrait" data-actor-sheet="soul-hound-portrait" data-actor-id="soulHound" aria-hidden="true"></span>';
   const portraitId=foeType||unit.id,tombIndex=tombActorIndex(portraitId);
   if(tombIndex>=0&&portraitId!=='tombChest')return `<span class="actor-art actor-portrait tomb-portrait" data-actor-sheet="tomb-portraits" data-actor-id="${portraitId}" aria-hidden="true" style="background-position:${tombIndex%4*100/3}% ${Math.floor(tombIndex/4)*100}%"></span>`;
   const valePortrait=VALE_ART.indexOf(portraitId);
