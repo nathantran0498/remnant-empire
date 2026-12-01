@@ -1,7 +1,8 @@
 """Pack generated 6x6 sprite poses for the canvas renderer; originals stay untouched.
 Usage: python scripts/pack-forest-motion.py /path/to/{wolf,bandit,archer,shaman,alpha}.json
-The JSON maps each creature ID to its generated source PNG path.
-An optional second argument selects the region (irrawa by default, taxorr, bolspock or frontier).
+The JSON maps each creature ID to its generated source PNG path. For nonuniform
+source layouts, use {"path": "...", "frames": [[left, top, right, bottom], ...]}.
+An optional second argument selects the region (irrawa by default, taxorr, bolspock, frontier or mawles).
 """
 import json
 import re
@@ -15,22 +16,37 @@ CELL = 160
 BASELINE = 148
 sources = json.loads(Path(sys.argv[1]).read_text())
 region = sys.argv[2] if len(sys.argv) > 2 else 'irrawa'
-packs = {'irrawa': ('forest-motion.js', 'FOREST'), 'taxorr': ('taxorr-motion.js', 'TAXORR'), 'bolspock': ('bolspock-motion.js', 'BOLSPOCK'), 'frontier': ('frontier-motion.js', 'FRONTIER')}
+packs = {'irrawa': ('forest-motion.js', 'FOREST'), 'taxorr': ('taxorr-motion.js', 'TAXORR'), 'bolspock': ('bolspock-motion.js', 'BOLSPOCK'), 'frontier': ('frontier-motion.js', 'FRONTIER'), 'mawles': ('mawles-motion.js', 'MAWLES')}
 if region not in packs:
     raise ValueError('Unknown motion pack: ' + region)
 module_name, marker = packs[region]
 manifest = {}
 for creature, source in sources.items():
-    image = Image.open(source).convert('RGBA')
+    frames = source.get('frames') if isinstance(source, dict) else None
+    image = Image.open(source['path'] if isinstance(source, dict) else source).convert('RGBA')
     if image.getchannel('A').getextrema()[0] > 0:
         raise ValueError(f'{creature}: source must have a genuinely transparent background')
+    if frames is not None:
+        if len(frames) != 36 or any(not (0 <= l < r <= image.width and 0 <= t < b <= image.height) for l, t, r, b in frames):
+            raise ValueError(f'{creature}: expected 36 valid source frame bounds')
+        # Keep one scale for the entire creature; uneven source padding must not
+        # stretch individual poses or bring neighboring tails/heads into a cell.
+        scale = min((CELL - 12) / max(r - l for l, t, r, b in frames),
+                    BASELINE / max(b - t for l, t, r, b in frames))
     atlas = Image.new('RGBA', (CELL * 6, CELL * 6))
     rects, idle_heights = [], []
     for row in range(6):
         for col in range(6):
-            bounds = (round(col * image.width / 6), round(row * image.height / 6),
-                      round((col + 1) * image.width / 6), round((row + 1) * image.height / 6))
-            cell = image.crop(bounds).resize((CELL, CELL), Image.Resampling.LANCZOS)
+            if frames is None:
+                bounds = (round(col * image.width / 6), round(row * image.height / 6),
+                          round((col + 1) * image.width / 6), round((row + 1) * image.height / 6))
+                cell = image.crop(bounds).resize((CELL, CELL), Image.Resampling.LANCZOS)
+            else:
+                bounds = frames[row * 6 + col]
+                piece = image.crop(bounds)
+                piece = piece.resize((round(piece.width * scale), round(piece.height * scale)), Image.Resampling.LANCZOS)
+                cell = Image.new('RGBA', (CELL, CELL))
+                cell.paste(piece, ((CELL - piece.width) // 2, BASELINE - piece.height))
             # Quantize invisible exporter noise while retaining antialiased fur edges.
             cell.putalpha(cell.getchannel('A').point(lambda alpha: 0 if alpha < 8 else alpha))
             box = cell.getchannel('A').point(lambda alpha: 255 if alpha >= 16 else 0).getbbox()

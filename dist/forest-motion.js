@@ -11,6 +11,7 @@ const CLIPS={
 };
 const PACKS=[{region:'irrawa',SHEETS,CLIPS},...(root.RemnantMotionPacks||[])];
 const clamp=n=>Math.max(0,Math.min(1,n));
+const active=(cast,now)=>cast&&now>=cast.start&&now<cast.start+cast.duration;
 function forUnit(unit={}){
  if(unit.classId||unit.companionId||unit.kind==='npc'||unit.npc)return null;
  const type=unit.foeType||unit.species||unit.archetype||unit.id;
@@ -19,14 +20,14 @@ function forUnit(unit={}){
 }
 function sample(unit,now=0,{still=false,state='idle'}={}){
  const def=forUnit(unit);if(!def)return null;
- const {clip}=def,cast=unit.fxCast,elapsed=cast?now-cast.start:-1;
+ const {clip}=def,cast=active(unit.fxCast,now)?unit.fxCast:!unit.walk&&active(unit.fxProc,now)?unit.fxProc:unit.fxCast,elapsed=cast?now-cast.start:-1;
  let row=0,frame=0;
  if(!still&&!['down','frozen'].includes(state)){
   if(cast&&elapsed>=0&&elapsed<cast.duration){
    row=clip.skills[cast.skillId]??clip.actions[cast.action]??2;
    const release=Math.max(0,cast.release??cast.duration*.3),flight=Math.max(0,cast.flight??cast.duration*.5),projectile=clip.projectiles?.includes(row);
    if(elapsed<release){const phases=projectile?[0,1,2,3]:[0,1,2];frame=phases[Math.min(phases.length-1,Math.floor(elapsed/Math.max(1,release)*phases.length))];}
-   else if(elapsed<release+flight){const p=clamp((elapsed-release)/Math.max(1,flight));frame=projectile?4:row===5||clip.names[row]==='roar'?3:p<.6?2:3;}
+   else if(elapsed<release+flight){const p=clamp((elapsed-release)/Math.max(1,flight));frame=projectile?4:row===5||clip.holds?.includes(row)||clip.names[row]==='roar'?3:p<.6?2:3;}
    else {const phases=projectile?[4,5]:[3,4,5],p=clamp((elapsed-release-flight)/Math.max(1,cast.duration-release-flight));frame=phases[Math.min(phases.length-1,Math.floor(p*phases.length))];}
   }else if(unit.walk&&!unit.fxForcedMove){
    row=1;const stride=(unit.fxStride??unit.walk)*clip.pace;frame=Math.floor(((stride%1+1)%1)*6);
@@ -38,5 +39,10 @@ function sample(unit,now=0,{still=false,state='idle'}={}){
  }
  return {...def,row,pose:frame,frame:row*6+frame,name:clip.names[row]};
 }
-root.RemnantForestMotion={SHEETS,CLIPS,PACKS,forUnit,sample};
+function onEffect(unit,effect,now=0){
+ const skillId=forUnit(unit)?.clip.effects?.[effect?.type];if(!skillId||unit.hp<=0)return false;
+ // Visual reaction only: never spend resources or replace an attack already in progress.
+ unit.fxProc={skillId,start:now,release:200,flight:260,duration:680};return true;
+}
+root.RemnantForestMotion={SHEETS,CLIPS,PACKS,forUnit,sample,onEffect};
 })(globalThis);
