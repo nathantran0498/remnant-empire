@@ -209,7 +209,7 @@ const ENEMY_GROWTH_STATS={health:'growth',damage:'powerGrowth',armor:'armorGrowt
 const ENEMY_GROWTH_DEFAULTS={accuracy:.9,evasion:.45,agility:.3,energy:.15,internalEnergy:.04};
 const enemyGrowthCache=new Map();
 function enemyGrowthIncrease(delta,level){
- return delta*.05*Math.floor((root.RemnantRules.clampLevel(level)-1)/10);
+ return delta*.08*Math.floor((root.RemnantRules.clampLevel(level)-1)/10);
 }
 function enemyStats(member,index=0,encounterSize=1){
  const stats=baseEnemyStats(member,index,encounterSize),f=FOES[member.type]||FOES.bandit;
@@ -231,7 +231,7 @@ function enemyStats(member,index=0,encounterSize=1){
     for(const [stat,growth]of Object.entries(ENEMY_GROWTH_STATS)){
      const delta=Math.max(0,current[stat]-entry.previous[stat]);
      const growing=delta>0||level>(f.anchorLevel||1)&&(f[growth]??ENEMY_GROWTH_DEFAULTS[stat]??0)>0;
-     // Each band adds five percentage points of the original growth for this level.
+     // Each band adds eight percentage points of the original growth for this level.
      if(growing)entry.extra[stat]+=enemyGrowthIncrease(delta,level);
     }
     entry.level=level;entry.previous=current;entry.levels.set(level,{...entry.extra});

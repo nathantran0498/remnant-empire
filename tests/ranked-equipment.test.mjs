@@ -37,7 +37,35 @@ for(const standalone of [false,true])test(`match inspection describes randomized
  const h=setup({create:false,battle:false,standalone,saved:{version:10,name:'Astra',classId:'Wizard',level:65,relz:10000,ranks:{},opening:{completed:true}}});try{
   const {RemnantRanked:K,RemnantGame:G,RemnantProgression:P}=h.window,key='remnant-character-v4';h.$('#continue-character').click();let p=JSON.parse(h.window.localStorage.getItem(key));p.ranked={season:K.SEASON,rating:2700,placements:['win','win','win']};const m=K.match(p,rng(720));
   const original=plain(m.opponent);h.window.localStorage.setItem(key,JSON.stringify(p));h.$('#continue-character').click();G.navigate('ranked');assert.match(h.$('.ranked-gear-explanation').textContent,/ngẫu nhiên theo class và hạng/);h.$('#ranked-inspect').click();
-  assert.match(h.$('.ranked-gear-summary').textContent,/Ưu tiên/);assert.equal(h.window.document.querySelectorAll('.ranked-equipment>span').length,7);assert.ok([...h.window.document.querySelectorAll('.ranked-equipment small')].every(e=>/Lv\./.test(e.textContent)));
+  assert.match(h.$('.ranked-gear-summary').textContent,/Ưu tiên.*Cường hóa \+\d/);assert.match(h.$('.ranked-gear-explanation').textContent,/cường hóa ngẫu nhiên/);assert.equal(h.window.document.querySelectorAll('.ranked-equipment>span').length,7);assert.ok([...h.window.document.querySelectorAll('.ranked-equipment small')].every(e=>/Lv\./.test(e.textContent)));
   const actual=JSON.parse(h.window.localStorage.getItem(key)).ranked.current.opponent;assert.deepEqual(plain(actual),original);assert.deepEqual(plain(P.equippedItems(actual.profile)),plain(P.equippedItems(original.profile)));
  }finally{h.window.close();}
+});
+
+test('opponent enhancement increases with rank, stays legal, and survives saves with unchanged rolls and full combat stats',()=>{
+ const {P,K,R}=model(),ranges=[[0,2],[0,3],[1,4],[2,5],[3,6],[4,7],[5,8],[6,9],[7,11],[8,12]],means=[];
+ const before=JSON.stringify([P.standardItems(),P.tombSetItems()]);
+ for(let rank=0;rank<10;rank++){
+  let total=0,count=0;
+  for(const classId of Object.keys(R.CLASSES))for(const random of [rng(700+rank),()=>0,()=>.999999999]){
+   const p=fresh(P,classId,65);K.equipOpponent(p,rank,random);const items=P.equippedItems(p);
+   assert.equal(items.length,7);assert.equal(Object.keys(p.gearCounts).length,7);
+   for(const item of items){
+    const level=item.enhancementLevel||0;assert.ok(level>=ranges[rank][0]&&level<=ranges[rank][1]);total+=level;count++;
+    const base=P.enhancedItem(item.id)?P.craftedItem(item.enhancementBaseId)||[...P.standardItems(),...P.tombSetItems()].find(i=>i.id===item.enhancementBaseId):item;
+    assert.ok(base);assert.deepEqual(plain(item.affixes),plain(base.affixes));assert.deepEqual(plain(item.special),plain(base.special));assert.deepEqual(plain(item.primary),plain(P.enhancementPrimary(base.primary,level)));
+   }
+   const saved=P.normalizeProgress(plain(p));assert.deepEqual(plain(saved.equipment),plain(p.equipment));assert.deepEqual(plain(P.characterStats(saved)),plain(P.characterStats(p)));
+   const actor=K.actors(saved,'enemy')[0],stats=P.characterStats(saved);for(const key of ['strength','innerPower','armor','magicResist','accuracy','evasion'])assert.equal(actor[key],stats[key]);
+  }
+  means.push(total/count);
+ }
+ for(let i=1;i<means.length;i++)assert.ok(means[i]>means[i-1]);
+ assert.equal(JSON.stringify([P.standardItems(),P.tombSetItems()]),before);
+});
+test('ranked ready and reload keep the same upgraded opponent without spending the player inventory',()=>{
+ const {P,K}=model(),p=fresh(P,'Wizard',65);p.relz=10000;p.ranked={season:K.SEASON,rating:2700,placements:['win','win','win']};
+ const m=K.match(p,rng(8192)),gear=plain(m.opponent.profile.equipment),stats=plain(P.characterStats(m.opponent.profile));
+ assert.ok(P.equippedItems(m.opponent.profile).some(i=>(i.enhancementLevel||0)>0));assert.deepEqual(plain(p.gearCounts),{});assert.equal(p.relz,10000);K.ready(p);
+ const reloaded=P.normalizeProgress(plain(p));assert.deepEqual(plain(reloaded.ranked.current.opponent.profile.equipment),gear);assert.deepEqual(plain(P.characterStats(reloaded.ranked.current.opponent.profile)),stats);assert.deepEqual(plain(reloaded.gearCounts),{});assert.equal(reloaded.relz,10000-m.stake);
 });

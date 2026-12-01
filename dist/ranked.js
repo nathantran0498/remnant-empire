@@ -80,6 +80,9 @@ const EQUIPMENT_RARITY_WEIGHTS=[
  [0,25,50,23,2,0],[0,10,40,40,10,0],[0,0,25,50,23,2],
  [0,0,10,45,40,5],[0,0,0,25,55,20],[0,0,0,10,50,40],[0,0,0,0,35,65]
 ];
+// Low ranks favor modest upgrades; the best rolls remain uncommon even at Challenger.
+const ENHANCEMENT_RANGES=[[0,2],[0,3],[1,4],[2,5],[3,6],[4,7],[5,8],[6,9],[7,11],[8,12]];
+const ENHANCEMENT_WEIGHTS={3:[45,40,15],4:[35,35,22,8],5:[30,30,24,12,4]};
 const SIGNATURE_CHANCE=[0,0,.06,.10,.16,.25,.34,.44,.55,.65];
 const SIGNATURE_COUNTS=[
  [1,0,0,0],[1,0,0,0],[1,0,0,0],[.7,.3,0,0],[.55,.4,.05,0],
@@ -106,6 +109,13 @@ function rollOpponentItem(build,template,random){
  // A legal lower-rarity item is preferable to inventing stats or equipping an unusable roll.
  return P.standardItems().find(i=>i.templateId===(template.artTemplateId||template.templateId)&&i.rarity==='Common')||template;
 }
+function enhanceOpponentItem(build,item,rankIndex,random){
+ const [min,max]=ENHANCEMENT_RANGES[rankIndex],values=Array.from({length:max-min+1},(_,i)=>min+i);
+ const level=weightedEquipment(values,ENHANCEMENT_WEIGHTS[values.length],random);if(!level)return item;
+ const serial=(build.enhancementSerial||0)+1,enhanced=P.enhancedItem(`${item.id}~enh-${serial}-${level}`);
+ if(!enhanced)return item;
+ build.enhancementSerial=serial;return enhanced;
+}
 function equipOpponent(build,rankIndex,random=Math.random){
  const index=Math.max(0,Math.min(9,Math.floor(rankIndex)||0)),choices=new Map();
  for(const slot of P.SLOTS){
@@ -131,12 +141,12 @@ function equipOpponent(build,rankIndex,random=Math.random){
  }
  for(const slot of P.SLOTS){
   const template=choices.get(slot.id);if(!template)continue;
-  const item=rollOpponentItem(build,template,random);build.gearCounts[item.id]=1;build.equipment[slot.id]=item.id;if(item.crafted)build.craftSerial=item.craftSerial;
+  const item=enhanceOpponentItem(build,rollOpponentItem(build,template,random),index,random);build.gearCounts[item.id]=1;build.equipment[slot.id]=item.id;if(item.crafted)build.craftSerial=item.craftSerial;
  }
 }
 function equipmentSummary(build){
- const items=P.equippedItems(build),rarities=new Set(items.map(i=>i.rarity)),sets=items.filter(i=>i.setId).length;
- return `Ưu tiên ${equipmentFocus(build.classId).label} · ${rarities.size} độ hiếm${sets?` · Trấn phái ${sets}/7`:''}`;
+ const items=P.equippedItems(build),rarities=new Set(items.map(i=>i.rarity)),sets=items.filter(i=>i.setId).length,levels=items.map(i=>i.enhancementLevel||0),high=Math.max(0,...levels),upgrades=high?` · Cường hóa +${Math.min(...levels)}${Math.min(...levels)===high?'':`–+${high}`}`:'';
+ return `Ưu tiên ${equipmentFocus(build.classId).label} · ${rarities.size} độ hiếm${sets?` · Trấn phái ${sets}/7`:''}${upgrades}`;
 }
 function opponent(p,rating,random){
  const rank=rankAt(rating),classId=pick(Object.keys(R.CLASSES),random),level=R.rollInt(rank.min,rank.max,random);
@@ -348,7 +358,7 @@ function createUI(bridge){
   const p=bridge.profile();if(!p)return;const s=normalize(p),placed=s.placements.length===PLACEMENTS,rank=rankAt(s.rating),m=s.current,locked=access(p);
   host.innerHTML=`<div class="workspace-topline"><span class="eyebrow">TEBACIA / ĐẤU TRƯỜNG</span><div class="shop-wallet">${E.walletHTML(p.relz)}</div></div><div class="ranked-center"><span class="eyebrow">MÙA GIẢI I</span>${placed?crest(rank,true):'<div class="rank-unplaced" aria-label="Chưa xếp hạng">?</div>'}<h1>${placed?rank.label:'Phân hạng đầu mùa'}</h1><p>${placed?`${E.format(s.rating)} điểm xếp hạng`:`Hoàn thành ${PLACEMENTS} trận để xác định hạng khởi đầu`}</p><div class="ranked-progress" role="progressbar" aria-label="${placed?'Tiến độ xếp hạng':'Tiến độ phân hạng'}" aria-valuemin="0" aria-valuemax="${placed?100:3}" aria-valuenow="${placed?rank.progress:s.placements.length}"><i style="width:${placed?rank.progress:s.placements.length/3*100}%"></i></div><p class="ranked-progress-caption">${placed?rank.next?`Còn ${rank.next-s.rating} điểm tới ${rankAt(rank.next).label}`:'Thách Đấu · Tiếp tục tích lũy điểm':`${s.placements.length} / 3 trận · ${s.placements.map(x=>({win:'Thắng',loss:'Thua',draw:'Hòa'}[x])).join(' · ')||'Chưa thi đấu'}`}</p></div>
   <div class="ranked-duel">${team(p)}<span class="ranked-vs">VS</span>${m?team(m.opponent.profile,true):'<div class="ranked-team ranked-team-wait"><h3>Chờ đối thủ</h3><p>Nhân vật và đội hình được máy mô phỏng.</p></div>'}</div>
-  <p class="ranked-gear-explanation">Trang bị đối thủ được phối ngẫu nhiên theo class và hạng đấu, có thể kết hợp nhiều độ hiếm và bộ trấn phái.${m?`<br>${esc(equipmentSummary(m.opponent.profile))}`:''}</p>
+  <p class="ranked-gear-explanation">Trang bị đối thủ được phối ngẫu nhiên theo class và hạng đấu, có thể kết hợp nhiều độ hiếm và bộ trấn phái. Trang bị có mức cường hóa ngẫu nhiên, tăng dần theo hạng.${m?`<br>${esc(equipmentSummary(m.opponent.profile))}`:''}</p>
   <div class="ranked-match-status" role="status" aria-live="polite">${locked|| (searchTimer?`Đang ghép trận · ${String(Math.floor(elapsed/60)).padStart(2,'0')}:${String(elapsed%60).padStart(2,'0')}`:m?m.status==='active'?'Trận đấu đang diễn ra · Tiền cọc đã được giữ':`Đã ghép với ${esc(m.opponent.profile.name)} · ${esc(m.opponent.rank)}`:'Sẵn sàng ghép trận')}</div>
   <div class="ranked-stakes"><span>Đặt cọc<b>${E.format(m?.stake??(placed?rank.stake:50))} Relz</b></span><span>Nhận khi thắng<b>${E.format(Math.floor((m?.stake??(placed?rank.stake:50))*2.2))} Relz</b></span><span>Thể thức<b>1 nhân vật + tối đa 1 Đồng Hành</b></span></div>
   <div class="ranked-actions">${m&&m.status==='matched'?'<button id="ranked-cancel">Hủy ghép trận</button><button id="ranked-inspect">Xem đối thủ</button>':''}${searchTimer?'<button id="ranked-cancel">Hủy tìm trận</button>':''}<button class="primary" id="ranked-match" ${locked||searchTimer?'disabled':''}>${searchTimer?'Đang tìm đối thủ…':m?m.status==='active'?'Tiếp tục giao đấu':'Sẵn sàng · Đặt cọc':'Ghép trận'}</button></div><p class="ranked-note">Chỉ trừ cọc khi sẵn sàng. Thắng nhận 2 lần cọc + 20% tiền thưởng. Thua hoặc đầu hàng mất cọc. Hòa hoàn cọc. Mỗi đội dùng chung 2 lần thuốc và 2 lần món ăn được cấp sẵn. Giới hạn 25 vòng.</p>
