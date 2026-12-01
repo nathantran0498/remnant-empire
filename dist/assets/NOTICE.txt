@@ -99,3 +99,5 @@ Irrawa creature motion atlases (wolf, outlaw, archer, shaman and Vargan): AI-gen
 Taxorr creature motion atlases (diseased crocodile, lumberjack, dark tree and Krokk): AI-generated frame-by-frame poses based on the existing creature designs; packed into transparent WebP sheets for this game.
 
 Bolspock creature motion atlases (infected soldier and dark sorcerer): AI-generated frame-by-frame poses based on the existing creature designs; packed into transparent WebP sheets for this game.
+
+Frontier creature motion atlases (thief, infantry, archer, leopard, bear cub and Great Bear): AI-generated frame-by-frame poses based on the existing creature designs; packed into transparent WebP sheets for this game.

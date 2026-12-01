@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.82.0**
+Game RPG chiến thuật theo lượt · **v0.83.0**
 
 ## Vào game
 
@@ -23,6 +23,7 @@ Icon hiển thị trên tab trình duyệt. File `dist/assets/rote-icon.ico` có
 
 | Giai đoạn | Điểm nổi bật |
 |---|---|
+| **0.83** | Nâng cấp hoạt ảnh vẽ theo từng khung cho cả sáu loại quái Tiền đồn Biên giới, với chu kỳ bước chân, đứng thở và động tác riêng theo từng đòn đánh, kỹ năng. |
 | **0.82** | Bổ sung hoạt ảnh vẽ theo từng khung cho Binh Sĩ Nhiễm Độc và Thuật Sư Hắc Ám tại Hậu tuyến Bolspock, với dáng di chuyển và động tác riêng cho từng đòn đánh, kỹ năng. |
 | **0.81** | Bổ sung hoạt ảnh vẽ theo từng khung cho Cá sấu nhiễm bệnh, Lâm tặc, Cây hắc ám và Krokk tại Đầm lầy Taxorr, với chuyển động cơ thể và thi triển riêng theo từng kỹ năng. |
 | **0.80** | Xây hoạt ảnh vẽ theo từng khung cho năm quái Rừng Irrawa, gồm đứng thở, bước chân, đánh thường và từng kỹ năng riêng. Đồng bộ thời điểm ra đòn và chọn trúng sprite, dùng một lần vẽ mỗi đơn vị để giữ hiệu năng. |

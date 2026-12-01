@@ -1,7 +1,7 @@
 """Pack generated 6x6 sprite poses for the canvas renderer; originals stay untouched.
 Usage: python scripts/pack-forest-motion.py /path/to/{wolf,bandit,archer,shaman,alpha}.json
 The JSON maps each creature ID to its generated source PNG path.
-An optional second argument selects the region (irrawa by default, taxorr or bolspock).
+An optional second argument selects the region (irrawa by default, taxorr, bolspock or frontier).
 """
 import json
 import re
@@ -15,7 +15,7 @@ CELL = 160
 BASELINE = 148
 sources = json.loads(Path(sys.argv[1]).read_text())
 region = sys.argv[2] if len(sys.argv) > 2 else 'irrawa'
-packs = {'irrawa': ('forest-motion.js', 'FOREST'), 'taxorr': ('taxorr-motion.js', 'TAXORR'), 'bolspock': ('bolspock-motion.js', 'BOLSPOCK')}
+packs = {'irrawa': ('forest-motion.js', 'FOREST'), 'taxorr': ('taxorr-motion.js', 'TAXORR'), 'bolspock': ('bolspock-motion.js', 'BOLSPOCK'), 'frontier': ('frontier-motion.js', 'FRONTIER')}
 if region not in packs:
     raise ValueError('Unknown motion pack: ' + region)
 module_name, marker = packs[region]
