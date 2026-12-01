@@ -2,7 +2,7 @@ import {readFileSync,writeFileSync,mkdirSync,readdirSync,unlinkSync} from 'node:
 import {createHash} from 'node:crypto';
 import {runtimeFiles} from './runtime-assets.mjs';
 const dist=new URL('../dist/',import.meta.url),version=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8')).version;
-const modules=['effects','classes','skills','gear-data','progression','economy','combat','npc-skills','companion-gear','companions','psychic','mind','martial','caster','ui','menus','world-data','actors','world-art','arenas','quests','exploration','vfx','ranked','testing','game'];
+const modules=['effects','classes','skills','gear-data','progression','economy','combat','npc-skills','companion-gear','companions','psychic','mind','martial','caster','ui','menus','world-data','forest-motion','actors','world-art','arenas','quests','exploration','vfx','ranked','testing','game'];
 const js=modules.map(name=>`/* ${name}.js */\n${readFileSync(new URL(name+'.js',dist),'utf8')}`).join('\n;\n'),css=readFileSync(new URL('style.css',dist),'utf8');
 const name=(kind,content,ext)=>`assets/${kind}-${version}-${createHash('sha256').update(content).digest('hex').slice(0,12)}.${ext}`;
 const jsPath=name('game',js,'js'),cssPath=name('style',css,'css');mkdirSync(new URL('assets/',dist),{recursive:true});writeFileSync(new URL(jsPath,dist),js);writeFileSync(new URL(cssPath,dist),css);

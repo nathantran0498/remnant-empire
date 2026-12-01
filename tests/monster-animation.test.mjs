@@ -65,7 +65,7 @@ test('render cost is bounded, idle grounded monsters use one sprite, and reduced
    if(A.monsterRig(a)!=='flyer')assert.equal(idle.calls.filter(c=>c[0]==='drawImage').length,1,type);
    assert.deepEqual(plain(a),before);
    a.walk=1;a.fxStride=.3;const moving=graphics();A.draw(moving.g,a,0,0,80,1000);
-   assert.equal(moving.calls.filter(c=>c[0]==='drawImage').length,32,type);
+   assert.equal(moving.calls.filter(c=>c[0]==='drawImage').length,A.layout(a,0,0,80,1000).m.authored?1:32,type);
    for(const flags of [{hp:0},{statuses:{freeze:{}}},{statuses:{stun:{}}}]){
     const stopped={...a,...flags},f=A.layout(stopped,0,0,80,1000);assert.equal(f.mesh,null,type);
    }
@@ -105,13 +105,13 @@ for(const [zoneId,type]of [['irrowa','wolf'],['mawles-cave','venomCobra'],['mawl
  const h=setup({classId:'Wizard',level:35,battle:false,standalone});
  try{
   const V=h.window.RemnantVFX,A=h.window.RemnantActors,entry=V.entry,casts=[];
-  V.entry=(def,source,target,phase,...rest)=>{if(source.team==='enemy'&&phase==='cast')casts.push({type:source.foeType,action:source.fxCast.action,expected:def.monsterAction,state:A.motion(source,h.window.performance.now()).state});return entry(def,source,target,phase,...rest);};
+  V.entry=(def,source,target,phase,...rest)=>{if(source.team==='enemy'&&phase==='cast')casts.push({type:source.foeType,action:source.fxCast.action,expected:def.monsterAction,state:A.motion(source,h.window.performance.now()).state,skillId:source.fxCast.skillId});return entry(def,source,target,phase,...rest);};
   h.rules.CLASSES.Wizard.base.health=100000;h.rules.CLASSES.Wizard.base.agility=10000;
   h.window.RemnantGame.navigate('exploration');const world=h.window.RemnantGame.exploration;world.enterZone(zoneId);
   const group=world.zone.encounters.find(e=>e.members.some(member=>member.type===type));assert.ok(group,type);
   h.window.RemnantGame.launchEncounter({...group,zoneId});await h.ready();
   for(let round=0;round<3&&!casts.some(c=>c.type===type);round++){h.$('#end-turn').click();await h.ready();}
-  assert.ok(casts.some(c=>c.type===type&&c.action===c.expected&&c.state==='windup'),type+' '+JSON.stringify(casts));
+  assert.ok(casts.some(c=>c.type===type&&c.action===c.expected&&c.state==='windup'),type+' '+JSON.stringify(casts));if(type==='wolf')assert.ok(casts.filter(c=>c.type===type).every(c=>Number.isInteger(h.window.RemnantForestMotion.CLIPS.wolf.skills[c.skillId])),'real AI casts must retain the exact skill identity');
  }finally{h.dom.window.close();}
 });
 

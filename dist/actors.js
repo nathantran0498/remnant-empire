@@ -23,6 +23,8 @@ ATLAS.tomb={"width":1024,"height":512,"cols":4,"rows":2,"rects":[[42,28,171,222,
 ATLAS.beastvale={width:960,height:320,cols:3,rows:1,rects:[
  [4,66,312,224,0,0,320,320],[320,2,320,317,320,0,320,320],[648,2,311,305,640,0,320,320]
 ]};
+// Frame atlases share the same texture cache, draw path and alpha picking as all actors.
+for(const [type,sheet]of Object.entries(root.RemnantForestMotion?.SHEETS||{}))ATLAS['irrawa-'+type]=sheet;
 const VALE_ART=['mutantCrab','stormRaptor','greatScorpion'];
 ATLAS.envoy={width:289,height:360,cols:1,rows:1,rects:[[0,0,289,360,0,0,289,360]]};
 const TOMB_ACTORS=['tombDigger','tombMage','tombBrawler','tombThief','tattankhamun','tombMummy','isaac','tombChest'];
@@ -178,7 +180,7 @@ function motion(unit={},now=0){
  lift-=unit.fxLeapHeight||0;return creatureMotion(unit,now,{state,frame,lean,offset,lift,step,facing:Number.isFinite(unit.fxFacing)?(unit.fxFacing<0?-1:1):unit.team==='enemy'?-1:1,still,flash:hit>=0&&hit<100},castActive,elapsed);
 }
 function texture(sheet){const im=root.document?.getElementById('actor-texture-'+sheet);return im?.complete&&im.naturalWidth>0?im:null;}
-function crop(def,frame=0){const sheet=ATLAS[def.sheet],index=def.index+(def.frames>1?Math.min(3,frame):0),r=sheet.rects[index];return {sheet,r,index};}
+function crop(def,frame=0){const sheet=ATLAS[def.sheet],index=def.index+(def.frames>1?Math.max(0,Math.min(def.frames-1,Math.floor(frame))):0),r=sheet.rects[index];return {sheet,r,index};}
 function shadow(g,x,y,width,height,alpha=.55){g.save();g.globalAlpha*=alpha;g.fillStyle='#071211';g.beginPath();g.ellipse(x,y,width,height,0,0,TAU);g.fill();g.restore();}
 function groundMetrics(unit={},height=80){const id=unit.foeType||unit.species,wide=['wolf','alpha','crocodile','krokk','leopard','greatBear','bearCub','caveBear','venomCobra','venomSpider','venomScorpion','silverlion','mutantCrab','greatScorpion','littleScorpion','shadowLeopard','blackWolf'].includes(id),flying=FLYING_FOES.includes(id);return {rx:height*(id==='soulHound'?.34:wide?.48:flying?.38:.27),ry:height*(id==='soulHound'?.14:wide?.17:.13),contact:height*(id==='soulHound'?.2:wide?.32:.16),opacity:flying?.18:unit.hp<=0?.18:.4,cast:height*(flying?.2:.42),flying};}
 function softOval(g,x,y,rx,ry,alpha){g.save();g.translate(x,y);g.scale(1,ry/rx);const grad=g.createRadialGradient(0,0,0,0,0,rx);if(grad?.addColorStop){grad.addColorStop(0,`rgba(3,10,10,${alpha})`);grad.addColorStop(.5,`rgba(3,10,10,${alpha*.7})`);grad.addColorStop(1,'rgba(3,10,10,0)');g.fillStyle=grad;}else g.fillStyle='#07121144';g.beginPath();g.arc(0,0,rx,0,TAU);g.fill();g.restore();}
@@ -189,13 +191,13 @@ const layoutMetrics=new Map();
 function metrics(def){
  const key=def.sheet+':'+def.index+':'+def.frames;
  let data=layoutMetrics.get(key);
- if(!data){const base=ATLAS[def.sheet].rects.slice(def.index,def.index+def.frames);data={baseline:Math.max(...base.map(v=>v[1]-v[5]+v[3])),bodyHeight:Math.max(...base.map(v=>v[3]))};layoutMetrics.set(key,data);}
+ if(!data){const base=ATLAS[def.sheet].rects.slice(def.index,def.index+def.frames);data={baseline:ATLAS[def.sheet].baseline??Math.max(...base.map(v=>v[1]-v[5]+v[3])),bodyHeight:ATLAS[def.sheet].bodyHeight??Math.max(...base.map(v=>v[3]))};layoutMetrics.set(key,data);}
  return data;
 }
 const MESH_COLS=4,MESH_ROWS=4;
 function meshGeometry(f,height,now){
  const {m,dx,dy,dw,dh}=f,rig=m.rig;
- if(!rig||m.still||['down','frozen'].includes(m.state)||!(m.gait>0||m.windup>0||m.strike>0||rig==='flyer'))return null;
+ if(m.authored||!rig||m.still||['down','frozen'].includes(m.state)||!(m.gait>0||m.windup>0||m.strike>0||rig==='flyer'))return null;
  const vertices=new Float64Array((MESH_COLS+1)*(MESH_ROWS+1)*2),phase=m.phase||0,gait=m.gait||0,w=m.windup||0,s=m.strike||0;
  const flap=Math.sin(now/125),humanoid=['fighter','heavyFighter','duelist','brawler','caster','archer','mummy','mummyKing','houndBrute'].includes(rig);
  for(let row=0;row<=MESH_ROWS;row++)for(let col=0;col<=MESH_COLS;col++){
@@ -260,8 +262,14 @@ function meshGeometry(f,height,now){
  return vertices;
 }
 function spriteLayout(unit,x,y,height,now=0){
- const def=identity(unit),im=texture(def.sheet);
- const m=motion(unit,now);if(!m.rig&&['bat','racule'].includes(unit.foeType||unit.species)&&m.state==='idle'&&!m.still&&def.frames>1)m.frame=[0,1,0,2][Math.floor(now/135)%4];if(unit.companionId==='samaira'&&unit.fxRanged&&m.frame===3){def.index=4;}const {sheet,r}=crop(def,m.frame),[sx,sy,sw,sh,tx,ty,tw,th]=r;
+ let def=identity(unit),im=texture(def.sheet);
+ const m=motion(unit,now),authored=root.RemnantForestMotion?.sample(unit,now,m);
+ if(authored&&texture(authored.sheet)){
+  def={sheet:authored.sheet,index:0,frames:36};im=texture(def.sheet);
+  Object.assign(m,{authored:true,clip:authored.name,frame:authored.frame,scaleX:1,scaleY:1,lift:-(unit.fxLeapHeight||0)});
+  if(!['hit','dodge','down'].includes(m.state)){m.lean=0;m.offset=0;}
+ }
+ if(!m.rig&&['bat','racule'].includes(unit.foeType||unit.species)&&m.state==='idle'&&!m.still&&def.frames>1)m.frame=[0,1,0,2][Math.floor(now/135)%4];if(unit.companionId==='samaira'&&unit.fxRanged&&m.frame===3){def.index=4;}const {sheet,r}=crop(def,m.frame),[sx,sy,sw,sh,tx,ty,tw,th]=r;
  const {baseline,bodyHeight}=metrics(def),scale=height/bodyHeight;
  const flying=FLYING_FOES.includes(unit.foeType||unit.species),flap=flying&&!m.still&&!['down','frozen'].includes(m.state)?Math.sin(now/135):0;
  const f={def,im,m,sheet,r,scale,baseline,flap,flying,dx:(sx-tx-tw/2)*scale,dy:(sy-ty-baseline)*scale,dw:sw*scale,dh:sh*scale};
