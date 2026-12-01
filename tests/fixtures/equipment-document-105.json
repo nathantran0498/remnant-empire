@@ -1,0 +1,4474 @@
+[
+  {
+    "templateId": "weapon-fighter-1",
+    "name": "Kiếm tân thủ",
+    "slot": "weapon",
+    "requiredLevel": 1,
+    "classes": [
+      "Fighter"
+    ],
+    "primary": {
+      "strength": 8.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-paladin-1",
+    "name": "Chùy tân thủ",
+    "slot": "weapon",
+    "requiredLevel": 1,
+    "classes": [
+      "Paladin"
+    ],
+    "primary": {
+      "strength": 6.0,
+      "innerPower": 2.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-rogue-1",
+    "name": "Song đao tân thủ",
+    "slot": "weapon",
+    "requiredLevel": 1,
+    "classes": [
+      "Rogue"
+    ],
+    "primary": {
+      "strength": 8.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-ranger-1",
+    "name": "Cung tân thủ",
+    "slot": "weapon",
+    "requiredLevel": 1,
+    "classes": [
+      "Ranger"
+    ],
+    "primary": {
+      "strength": 8.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-warlock-1",
+    "name": "Sách tân thủ",
+    "slot": "weapon",
+    "requiredLevel": 1,
+    "classes": [
+      "Warlock"
+    ],
+    "primary": {
+      "strength": 2.0,
+      "innerPower": 6.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-wizard-1",
+    "name": "Trượng tân thủ",
+    "slot": "weapon",
+    "requiredLevel": 1,
+    "classes": [
+      "Wizard"
+    ],
+    "primary": {
+      "innerPower": 10.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-fighter-5",
+    "name": "Kiếm đồng",
+    "slot": "weapon",
+    "requiredLevel": 5,
+    "classes": [
+      "Fighter"
+    ],
+    "primary": {
+      "strength": 14.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-paladin-5",
+    "name": "Chùy đồng",
+    "slot": "weapon",
+    "requiredLevel": 5,
+    "classes": [
+      "Paladin"
+    ],
+    "primary": {
+      "strength": 11.0,
+      "innerPower": 3.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-rogue-5",
+    "name": "Song đao đồng",
+    "slot": "weapon",
+    "requiredLevel": 5,
+    "classes": [
+      "Rogue"
+    ],
+    "primary": {
+      "strength": 14.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-ranger-5",
+    "name": "Cung gỗ sồi",
+    "slot": "weapon",
+    "requiredLevel": 5,
+    "classes": [
+      "Ranger"
+    ],
+    "primary": {
+      "strength": 14.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-warlock-5",
+    "name": "Sách phép cũ nát",
+    "slot": "weapon",
+    "requiredLevel": 5,
+    "classes": [
+      "Warlock"
+    ],
+    "primary": {
+      "strength": 3.0,
+      "innerPower": 11.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-wizard-5",
+    "name": "Trượng gỗ sồi",
+    "slot": "weapon",
+    "requiredLevel": 5,
+    "classes": [
+      "Wizard"
+    ],
+    "primary": {
+      "innerPower": 16.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-fighter-10",
+    "name": "Đoản kiếm",
+    "slot": "weapon",
+    "requiredLevel": 10,
+    "classes": [
+      "Fighter"
+    ],
+    "primary": {
+      "strength": 21.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-paladin-10",
+    "name": "Chùy gai",
+    "slot": "weapon",
+    "requiredLevel": 10,
+    "classes": [
+      "Paladin"
+    ],
+    "primary": {
+      "strength": 17.0,
+      "innerPower": 4.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-rogue-10",
+    "name": "Song đao gai",
+    "slot": "weapon",
+    "requiredLevel": 10,
+    "classes": [
+      "Rogue"
+    ],
+    "primary": {
+      "strength": 21.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-ranger-10",
+    "name": "Đồng trường cung",
+    "slot": "weapon",
+    "requiredLevel": 10,
+    "classes": [
+      "Ranger"
+    ],
+    "primary": {
+      "strength": 21.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-warlock-10",
+    "name": "Sách phép tập sự",
+    "slot": "weapon",
+    "requiredLevel": 10,
+    "classes": [
+      "Warlock"
+    ],
+    "primary": {
+      "strength": 4.0,
+      "innerPower": 17.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-wizard-10",
+    "name": "Đồng thanh trượng",
+    "slot": "weapon",
+    "requiredLevel": 10,
+    "classes": [
+      "Wizard"
+    ],
+    "primary": {
+      "innerPower": 23.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-fighter-20",
+    "name": "Tinh thiết kiếm",
+    "slot": "weapon",
+    "requiredLevel": 20,
+    "classes": [
+      "Fighter"
+    ],
+    "primary": {
+      "strength": 29.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-paladin-20",
+    "name": "Tinh thiết chùy",
+    "slot": "weapon",
+    "requiredLevel": 20,
+    "classes": [
+      "Paladin"
+    ],
+    "primary": {
+      "strength": 23.0,
+      "innerPower": 6.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-rogue-20",
+    "name": "Song đao bạch ngân",
+    "slot": "weapon",
+    "requiredLevel": 20,
+    "classes": [
+      "Rogue"
+    ],
+    "primary": {
+      "strength": 29.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-ranger-20",
+    "name": "Bạch ngân cung",
+    "slot": "weapon",
+    "requiredLevel": 20,
+    "classes": [
+      "Ranger"
+    ],
+    "primary": {
+      "strength": 29.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-warlock-20",
+    "name": "Sách phép nâng cao",
+    "slot": "weapon",
+    "requiredLevel": 20,
+    "classes": [
+      "Warlock"
+    ],
+    "primary": {
+      "strength": 6.0,
+      "innerPower": 23.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-wizard-20",
+    "name": "Tinh thiết trượng",
+    "slot": "weapon",
+    "requiredLevel": 20,
+    "classes": [
+      "Wizard"
+    ],
+    "primary": {
+      "innerPower": 31.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-fighter-30",
+    "name": "Bạch kim kiếm",
+    "slot": "weapon",
+    "requiredLevel": 30,
+    "classes": [
+      "Fighter"
+    ],
+    "primary": {
+      "strength": 38.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-paladin-30",
+    "name": "Bạch kim chùy",
+    "slot": "weapon",
+    "requiredLevel": 30,
+    "classes": [
+      "Paladin"
+    ],
+    "primary": {
+      "strength": 30.0,
+      "innerPower": 8.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-rogue-30",
+    "name": "Song đao truy sát",
+    "slot": "weapon",
+    "requiredLevel": 30,
+    "classes": [
+      "Rogue"
+    ],
+    "primary": {
+      "strength": 38.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-ranger-30",
+    "name": "Bạch kim cung",
+    "slot": "weapon",
+    "requiredLevel": 30,
+    "classes": [
+      "Ranger"
+    ],
+    "primary": {
+      "strength": 38.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-warlock-30",
+    "name": "Sách phép cội nguồn",
+    "slot": "weapon",
+    "requiredLevel": 30,
+    "classes": [
+      "Warlock"
+    ],
+    "primary": {
+      "strength": 8.0,
+      "innerPower": 30.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-wizard-30",
+    "name": "Bạch kim trượng",
+    "slot": "weapon",
+    "requiredLevel": 30,
+    "classes": [
+      "Wizard"
+    ],
+    "primary": {
+      "innerPower": 40.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "tomb-fighter-weapon",
+    "name": "Đấu Sĩ Nhuệ Ảnh Kiếm",
+    "slot": "weapon",
+    "requiredLevel": 30,
+    "classes": [
+      "Fighter"
+    ],
+    "primary": {
+      "strength": 58.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-paladin-weapon",
+    "name": "Kỵ Binh Huy Hoàng Chùy",
+    "slot": "weapon",
+    "requiredLevel": 30,
+    "classes": [
+      "Paladin"
+    ],
+    "primary": {
+      "strength": 46.0,
+      "innerPower": 12.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-rogue-weapon",
+    "name": "Thích Khách Dạ Ma Đao",
+    "slot": "weapon",
+    "requiredLevel": 30,
+    "classes": [
+      "Rogue"
+    ],
+    "primary": {
+      "strength": 58.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-ranger-weapon",
+    "name": "Xạ Thủ Nguyệt Ảnh Cung",
+    "slot": "weapon",
+    "requiredLevel": 30,
+    "classes": [
+      "Ranger"
+    ],
+    "primary": {
+      "strength": 58.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-warlock-weapon",
+    "name": "Thuật Sĩ Kỳ Cảnh Thư",
+    "slot": "weapon",
+    "requiredLevel": 30,
+    "classes": [
+      "Warlock"
+    ],
+    "primary": {
+      "strength": 12.0,
+      "innerPower": 46.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-wizard-weapon",
+    "name": "Pháp Sư Linh Động Trượng",
+    "slot": "weapon",
+    "requiredLevel": 30,
+    "classes": [
+      "Wizard"
+    ],
+    "primary": {
+      "innerPower": 61.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "weapon-fighter-40",
+    "name": "Vọng Tinh Kiếm",
+    "slot": "weapon",
+    "requiredLevel": 40,
+    "classes": [
+      "Fighter"
+    ],
+    "primary": {
+      "strength": 48.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-paladin-40",
+    "name": "Vọng Tinh Chùy",
+    "slot": "weapon",
+    "requiredLevel": 40,
+    "classes": [
+      "Paladin"
+    ],
+    "primary": {
+      "strength": 37.0,
+      "innerPower": 11.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-rogue-40",
+    "name": "Vọng Tinh Song Đao",
+    "slot": "weapon",
+    "requiredLevel": 40,
+    "classes": [
+      "Rogue"
+    ],
+    "primary": {
+      "strength": 48.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-ranger-40",
+    "name": "Vọng Tinh Cung",
+    "slot": "weapon",
+    "requiredLevel": 40,
+    "classes": [
+      "Ranger"
+    ],
+    "primary": {
+      "strength": 48.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-warlock-40",
+    "name": "Vọng Tinh Thư",
+    "slot": "weapon",
+    "requiredLevel": 40,
+    "classes": [
+      "Warlock"
+    ],
+    "primary": {
+      "strength": 11.0,
+      "innerPower": 37.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-wizard-40",
+    "name": "Vọng Tinh Trượng",
+    "slot": "weapon",
+    "requiredLevel": 40,
+    "classes": [
+      "Wizard"
+    ],
+    "primary": {
+      "innerPower": 50.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-fighter-50",
+    "name": "Huyễn Ảnh Ma Kiếm",
+    "slot": "weapon",
+    "requiredLevel": 50,
+    "classes": [
+      "Fighter"
+    ],
+    "primary": {
+      "strength": 59.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-paladin-50",
+    "name": "Huyễn Ảnh Ma Chùy",
+    "slot": "weapon",
+    "requiredLevel": 50,
+    "classes": [
+      "Paladin"
+    ],
+    "primary": {
+      "strength": 45.0,
+      "innerPower": 14.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-rogue-50",
+    "name": "Huyễn Ảnh Ma Đao",
+    "slot": "weapon",
+    "requiredLevel": 50,
+    "classes": [
+      "Rogue"
+    ],
+    "primary": {
+      "strength": 59.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-ranger-50",
+    "name": "Huyễn Ảnh Ma Cung",
+    "slot": "weapon",
+    "requiredLevel": 50,
+    "classes": [
+      "Ranger"
+    ],
+    "primary": {
+      "strength": 59.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-warlock-50",
+    "name": "Huyễn Ảnh Ma Thư",
+    "slot": "weapon",
+    "requiredLevel": 50,
+    "classes": [
+      "Warlock"
+    ],
+    "primary": {
+      "strength": 14.0,
+      "innerPower": 45.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-wizard-50",
+    "name": "Huyễn Ảnh Ma Trượng",
+    "slot": "weapon",
+    "requiredLevel": 50,
+    "classes": [
+      "Wizard"
+    ],
+    "primary": {
+      "innerPower": 61.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "tomb-fighter-weapon-50",
+    "name": "Đấu Sĩ Nhuệ Ảnh Kiếm",
+    "slot": "weapon",
+    "requiredLevel": 50,
+    "classes": [
+      "Fighter"
+    ],
+    "primary": {
+      "strength": 90.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-paladin-weapon-50",
+    "name": "Kỵ Binh Huy Hoàng Chùy",
+    "slot": "weapon",
+    "requiredLevel": 50,
+    "classes": [
+      "Paladin"
+    ],
+    "primary": {
+      "strength": 68.0,
+      "innerPower": 22.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-rogue-weapon-50",
+    "name": "Thích Khách Dạ Ma Đao",
+    "slot": "weapon",
+    "requiredLevel": 50,
+    "classes": [
+      "Rogue"
+    ],
+    "primary": {
+      "strength": 90.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-ranger-weapon-50",
+    "name": "Xạ Thủ Nguyệt Ảnh Cung",
+    "slot": "weapon",
+    "requiredLevel": 50,
+    "classes": [
+      "Ranger"
+    ],
+    "primary": {
+      "strength": 90.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-warlock-weapon-50",
+    "name": "Thuật Sĩ Kỳ Cảnh Thư",
+    "slot": "weapon",
+    "requiredLevel": 50,
+    "classes": [
+      "Warlock"
+    ],
+    "primary": {
+      "strength": 22.0,
+      "innerPower": 68.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-wizard-weapon-50",
+    "name": "Pháp Sư Linh Động Trượng",
+    "slot": "weapon",
+    "requiredLevel": 50,
+    "classes": [
+      "Wizard"
+    ],
+    "primary": {
+      "innerPower": 93.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "weapon-fighter-60",
+    "name": "Xích Hồn Ma Kiếm",
+    "slot": "weapon",
+    "requiredLevel": 60,
+    "classes": [
+      "Fighter"
+    ],
+    "primary": {
+      "strength": 71.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-paladin-60",
+    "name": "Xích Hồn Ma Chùy",
+    "slot": "weapon",
+    "requiredLevel": 60,
+    "classes": [
+      "Paladin"
+    ],
+    "primary": {
+      "strength": 53.0,
+      "innerPower": 18.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-rogue-60",
+    "name": "Xích Hồn Ma Đao",
+    "slot": "weapon",
+    "requiredLevel": 60,
+    "classes": [
+      "Rogue"
+    ],
+    "primary": {
+      "strength": 71.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-ranger-60",
+    "name": "Xích Hồn Ma Cung",
+    "slot": "weapon",
+    "requiredLevel": 60,
+    "classes": [
+      "Ranger"
+    ],
+    "primary": {
+      "strength": 71.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-warlock-60",
+    "name": "Xích Hồn Ma Thư",
+    "slot": "weapon",
+    "requiredLevel": 60,
+    "classes": [
+      "Warlock"
+    ],
+    "primary": {
+      "strength": 18.0,
+      "innerPower": 53.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-wizard-60",
+    "name": "Xích Hồn Ma Trượng",
+    "slot": "weapon",
+    "requiredLevel": 60,
+    "classes": [
+      "Wizard"
+    ],
+    "primary": {
+      "innerPower": 73.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-fighter-70",
+    "name": "Tử Vi Tiên Kiếm",
+    "slot": "weapon",
+    "requiredLevel": 70,
+    "classes": [
+      "Fighter"
+    ],
+    "primary": {
+      "strength": 84.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-paladin-70",
+    "name": "Tử Vi Tiên Chùy",
+    "slot": "weapon",
+    "requiredLevel": 70,
+    "classes": [
+      "Paladin"
+    ],
+    "primary": {
+      "strength": 63.0,
+      "innerPower": 21.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-rogue-70",
+    "name": "Tử Vi Đế Đao",
+    "slot": "weapon",
+    "requiredLevel": 70,
+    "classes": [
+      "Rogue"
+    ],
+    "primary": {
+      "strength": 84.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-ranger-70",
+    "name": "Tử Vi Đế Cung",
+    "slot": "weapon",
+    "requiredLevel": 70,
+    "classes": [
+      "Ranger"
+    ],
+    "primary": {
+      "strength": 84.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-warlock-70",
+    "name": "Tử Vi Huyền Thư",
+    "slot": "weapon",
+    "requiredLevel": 70,
+    "classes": [
+      "Warlock"
+    ],
+    "primary": {
+      "strength": 21.0,
+      "innerPower": 63.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-wizard-70",
+    "name": "Tử Vi Huyền Trượng",
+    "slot": "weapon",
+    "requiredLevel": 70,
+    "classes": [
+      "Wizard"
+    ],
+    "primary": {
+      "innerPower": 88.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-fighter-80",
+    "name": "Nguyệt Ma Tiên Kiếm",
+    "slot": "weapon",
+    "requiredLevel": 80,
+    "classes": [
+      "Fighter"
+    ],
+    "primary": {
+      "strength": 98.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-paladin-80",
+    "name": "Nguyệt Ma Tiên Chùy",
+    "slot": "weapon",
+    "requiredLevel": 80,
+    "classes": [
+      "Paladin"
+    ],
+    "primary": {
+      "strength": 74.0,
+      "innerPower": 24.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-rogue-80",
+    "name": "Nguyệt Ma Đế Đao",
+    "slot": "weapon",
+    "requiredLevel": 80,
+    "classes": [
+      "Rogue"
+    ],
+    "primary": {
+      "strength": 98.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-ranger-80",
+    "name": "Nguyệt Ma Đế Cung",
+    "slot": "weapon",
+    "requiredLevel": 80,
+    "classes": [
+      "Ranger"
+    ],
+    "primary": {
+      "strength": 98.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-warlock-80",
+    "name": "Nguyệt Ma Huyền Thư",
+    "slot": "weapon",
+    "requiredLevel": 80,
+    "classes": [
+      "Warlock"
+    ],
+    "primary": {
+      "strength": 24.0,
+      "innerPower": 74.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-wizard-80",
+    "name": "Nguyệt Ma Huyền Trượng",
+    "slot": "weapon",
+    "requiredLevel": 80,
+    "classes": [
+      "Wizard"
+    ],
+    "primary": {
+      "innerPower": 102.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-fighter-90",
+    "name": "Thiên Cang Tiên Kiếm",
+    "slot": "weapon",
+    "requiredLevel": 90,
+    "classes": [
+      "Fighter"
+    ],
+    "primary": {
+      "strength": 113.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-paladin-90",
+    "name": "Thiên Cang Tiên Chùy",
+    "slot": "weapon",
+    "requiredLevel": 90,
+    "classes": [
+      "Paladin"
+    ],
+    "primary": {
+      "strength": 86.0,
+      "innerPower": 27.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-rogue-90",
+    "name": "Thiên Cang Đế Đao",
+    "slot": "weapon",
+    "requiredLevel": 90,
+    "classes": [
+      "Rogue"
+    ],
+    "primary": {
+      "strength": 113.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-ranger-90",
+    "name": "Thiên Cang Đế Cung",
+    "slot": "weapon",
+    "requiredLevel": 90,
+    "classes": [
+      "Ranger"
+    ],
+    "primary": {
+      "strength": 113.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-warlock-90",
+    "name": "Thiên Cang Huyền Thư",
+    "slot": "weapon",
+    "requiredLevel": 90,
+    "classes": [
+      "Warlock"
+    ],
+    "primary": {
+      "strength": 27.0,
+      "innerPower": 86.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-wizard-90",
+    "name": "Thiên Cang Huyền Trượng",
+    "slot": "weapon",
+    "requiredLevel": 90,
+    "classes": [
+      "Wizard"
+    ],
+    "primary": {
+      "innerPower": 117.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-fighter-100",
+    "name": "Phục Long Tiên Kiếm",
+    "slot": "weapon",
+    "requiredLevel": 100,
+    "classes": [
+      "Fighter"
+    ],
+    "primary": {
+      "strength": 129.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-paladin-100",
+    "name": "Phục Long Tiên Chùy",
+    "slot": "weapon",
+    "requiredLevel": 100,
+    "classes": [
+      "Paladin"
+    ],
+    "primary": {
+      "strength": 99.0,
+      "innerPower": 30.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-rogue-100",
+    "name": "Phục Long Đế Đao",
+    "slot": "weapon",
+    "requiredLevel": 100,
+    "classes": [
+      "Rogue"
+    ],
+    "primary": {
+      "strength": 129.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-ranger-100",
+    "name": "Phục Long Đế Cung",
+    "slot": "weapon",
+    "requiredLevel": 100,
+    "classes": [
+      "Ranger"
+    ],
+    "primary": {
+      "strength": 129.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-warlock-100",
+    "name": "Phục Long Huyền Thư",
+    "slot": "weapon",
+    "requiredLevel": 100,
+    "classes": [
+      "Warlock"
+    ],
+    "primary": {
+      "strength": 30.0,
+      "innerPower": 99.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "weapon-wizard-100",
+    "name": "Phục Long Huyền Trượng",
+    "slot": "weapon",
+    "requiredLevel": 100,
+    "classes": [
+      "Wizard"
+    ],
+    "primary": {
+      "innerPower": 133.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "helmet-heavy-1",
+    "name": "Tân thủ khôi",
+    "slot": "helmet",
+    "requiredLevel": 1,
+    "classes": [
+      "Fighter",
+      "Paladin"
+    ],
+    "primary": {
+      "armor": 3.0,
+      "magicResist": 1.0,
+      "health": 4.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "helmet-light-1",
+    "name": "Tân thủ mạo",
+    "slot": "helmet",
+    "requiredLevel": 1,
+    "classes": [
+      "Rogue",
+      "Ranger"
+    ],
+    "primary": {
+      "armor": 2.0,
+      "magicResist": 2.0,
+      "health": 4.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "helmet-cloth-1",
+    "name": "Tân thủ quan",
+    "slot": "helmet",
+    "requiredLevel": 1,
+    "classes": [
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "armor": 1.0,
+      "magicResist": 3.0,
+      "health": 4.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "helmet-heavy-5",
+    "name": "Thanh đồng khôi",
+    "slot": "helmet",
+    "requiredLevel": 5,
+    "classes": [
+      "Fighter",
+      "Paladin"
+    ],
+    "primary": {
+      "armor": 5.0,
+      "magicResist": 3.0,
+      "health": 8.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "helmet-light-5",
+    "name": "Thanh đồng mạo",
+    "slot": "helmet",
+    "requiredLevel": 5,
+    "classes": [
+      "Rogue",
+      "Ranger"
+    ],
+    "primary": {
+      "armor": 4.0,
+      "magicResist": 4.0,
+      "health": 8.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "helmet-cloth-5",
+    "name": "Thanh đồng quan",
+    "slot": "helmet",
+    "requiredLevel": 5,
+    "classes": [
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "armor": 3.0,
+      "magicResist": 5.0,
+      "health": 10.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "helmet-heavy-10",
+    "name": "Tinh thiết khôi",
+    "slot": "helmet",
+    "requiredLevel": 10,
+    "classes": [
+      "Fighter",
+      "Paladin"
+    ],
+    "primary": {
+      "armor": 9.0,
+      "magicResist": 5.0,
+      "health": 14.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "helmet-light-10",
+    "name": "Tinh thiết mạo",
+    "slot": "helmet",
+    "requiredLevel": 10,
+    "classes": [
+      "Rogue",
+      "Ranger"
+    ],
+    "primary": {
+      "armor": 7.0,
+      "magicResist": 7.0,
+      "health": 14.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "helmet-cloth-10",
+    "name": "Tinh thiết quan",
+    "slot": "helmet",
+    "requiredLevel": 10,
+    "classes": [
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "armor": 5.0,
+      "magicResist": 9.0,
+      "health": 14.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "helmet-heavy-20",
+    "name": "Bạch ngân khôi",
+    "slot": "helmet",
+    "requiredLevel": 20,
+    "classes": [
+      "Fighter",
+      "Paladin"
+    ],
+    "primary": {
+      "armor": 14.0,
+      "magicResist": 10.0,
+      "health": 24.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "helmet-light-20",
+    "name": "Bạch ngân mạo",
+    "slot": "helmet",
+    "requiredLevel": 20,
+    "classes": [
+      "Rogue",
+      "Ranger"
+    ],
+    "primary": {
+      "armor": 12.0,
+      "magicResist": 12.0,
+      "health": 24.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "helmet-cloth-20",
+    "name": "Bạch ngân quan",
+    "slot": "helmet",
+    "requiredLevel": 20,
+    "classes": [
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "armor": 10.0,
+      "magicResist": 14.0,
+      "health": 24.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "helmet-heavy-30",
+    "name": "Bạch kim khôi",
+    "slot": "helmet",
+    "requiredLevel": 30,
+    "classes": [
+      "Fighter",
+      "Paladin"
+    ],
+    "primary": {
+      "armor": 21.0,
+      "magicResist": 15.0,
+      "health": 36.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "helmet-light-30",
+    "name": "Bạch kim mạo",
+    "slot": "helmet",
+    "requiredLevel": 30,
+    "classes": [
+      "Rogue",
+      "Ranger"
+    ],
+    "primary": {
+      "armor": 18.0,
+      "magicResist": 18.0,
+      "health": 36.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "helmet-cloth-30",
+    "name": "Bạch kim quan",
+    "slot": "helmet",
+    "requiredLevel": 30,
+    "classes": [
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "armor": 15.0,
+      "magicResist": 21.0,
+      "health": 36.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "tomb-fighter-helmet",
+    "name": "Đấu Sĩ Nhuệ Ảnh Khôi",
+    "slot": "helmet",
+    "requiredLevel": 30,
+    "classes": [
+      "Fighter"
+    ],
+    "primary": {
+      "armor": 32.0,
+      "magicResist": 22.0,
+      "health": 54.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-paladin-helmet",
+    "name": "Kỵ Binh Huy Hoàng Khôi",
+    "slot": "helmet",
+    "requiredLevel": 30,
+    "classes": [
+      "Paladin"
+    ],
+    "primary": {
+      "armor": 32.0,
+      "magicResist": 22.0,
+      "health": 54.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-rogue-helmet",
+    "name": "Thích Khách Dạ Ma Mạo",
+    "slot": "helmet",
+    "requiredLevel": 30,
+    "classes": [
+      "Rogue"
+    ],
+    "primary": {
+      "armor": 27.0,
+      "magicResist": 27.0,
+      "health": 54.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-ranger-helmet",
+    "name": "Xạ Thủ Nguyệt Ảnh Mạo",
+    "slot": "helmet",
+    "requiredLevel": 30,
+    "classes": [
+      "Ranger"
+    ],
+    "primary": {
+      "armor": 27.0,
+      "magicResist": 27.0,
+      "health": 54.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-warlock-helmet",
+    "name": "Thuật Sĩ Kỳ Cảnh Quan",
+    "slot": "helmet",
+    "requiredLevel": 30,
+    "classes": [
+      "Warlock"
+    ],
+    "primary": {
+      "armor": 22.0,
+      "magicResist": 32.0,
+      "health": 54.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-wizard-helmet",
+    "name": "Pháp Sư Linh Động Quan",
+    "slot": "helmet",
+    "requiredLevel": 30,
+    "classes": [
+      "Wizard"
+    ],
+    "primary": {
+      "armor": 22.0,
+      "magicResist": 32.0,
+      "health": 54.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "helmet-heavy-45",
+    "name": "Vọng Tinh Khôi",
+    "slot": "helmet",
+    "requiredLevel": 40,
+    "classes": [
+      "Fighter",
+      "Paladin"
+    ],
+    "primary": {
+      "armor": 29.0,
+      "magicResist": 19.0,
+      "health": 48.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "helmet-light-45",
+    "name": "Vọng Tinh Mạo",
+    "slot": "helmet",
+    "requiredLevel": 40,
+    "classes": [
+      "Rogue",
+      "Ranger"
+    ],
+    "primary": {
+      "armor": 24.0,
+      "magicResist": 24.0,
+      "health": 48.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "helmet-cloth-45",
+    "name": "Vọng Tinh Quan",
+    "slot": "helmet",
+    "requiredLevel": 40,
+    "classes": [
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "armor": 19.0,
+      "magicResist": 29.0,
+      "health": 48.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "helmet-heavy-55",
+    "name": "Huyễn Ảnh Thần Khôi",
+    "slot": "helmet",
+    "requiredLevel": 50,
+    "classes": [
+      "Fighter",
+      "Paladin"
+    ],
+    "primary": {
+      "armor": 38.0,
+      "magicResist": 24.0,
+      "health": 62.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "helmet-light-55",
+    "name": "Huyễn Ảnh Kim Mạo",
+    "slot": "helmet",
+    "requiredLevel": 50,
+    "classes": [
+      "Rogue",
+      "Ranger"
+    ],
+    "primary": {
+      "armor": 31.0,
+      "magicResist": 31.0,
+      "health": 62.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "helmet-cloth-55",
+    "name": "Huyễn Ảnh Vân Quan",
+    "slot": "helmet",
+    "requiredLevel": 50,
+    "classes": [
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "armor": 24.0,
+      "magicResist": 38.0,
+      "health": 62.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "tomb-fighter-helmet-50",
+    "name": "Đấu Sĩ Nhuệ Ảnh Khôi",
+    "slot": "helmet",
+    "requiredLevel": 50,
+    "classes": [
+      "Fighter"
+    ],
+    "primary": {
+      "armor": 58.0,
+      "magicResist": 36.0,
+      "health": 94.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-paladin-helmet-50",
+    "name": "Kỵ Binh Huy Hoàng Khôi",
+    "slot": "helmet",
+    "requiredLevel": 50,
+    "classes": [
+      "Paladin"
+    ],
+    "primary": {
+      "armor": 58.0,
+      "magicResist": 36.0,
+      "health": 94.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-rogue-helmet-50",
+    "name": "Thích Khách Dạ Ma Mạo",
+    "slot": "helmet",
+    "requiredLevel": 50,
+    "classes": [
+      "Rogue"
+    ],
+    "primary": {
+      "armor": 47.0,
+      "magicResist": 47.0,
+      "health": 94.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-ranger-helmet-50",
+    "name": "Xạ Thủ Nguyệt Ảnh Mạo",
+    "slot": "helmet",
+    "requiredLevel": 50,
+    "classes": [
+      "Ranger"
+    ],
+    "primary": {
+      "armor": 47.0,
+      "magicResist": 47.0,
+      "health": 94.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-warlock-helmet-50",
+    "name": "Thuật Sĩ Kỳ Cảnh Quan",
+    "slot": "helmet",
+    "requiredLevel": 50,
+    "classes": [
+      "Warlock"
+    ],
+    "primary": {
+      "armor": 36.0,
+      "magicResist": 58.0,
+      "health": 94.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-wizard-helmet-50",
+    "name": "Pháp Sư Linh Động Quan",
+    "slot": "helmet",
+    "requiredLevel": 50,
+    "classes": [
+      "Wizard"
+    ],
+    "primary": {
+      "armor": 36.0,
+      "magicResist": 58.0,
+      "health": 94.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "helmet-heavy-60",
+    "name": "Xích Hồn Thần Khôi",
+    "slot": "helmet",
+    "requiredLevel": 60,
+    "classes": [
+      "Fighter",
+      "Paladin"
+    ],
+    "primary": {
+      "armor": 49.0,
+      "magicResist": 31.0,
+      "health": 80.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "helmet-light-60",
+    "name": "Xích Hồn Kim Mạo",
+    "slot": "helmet",
+    "requiredLevel": 60,
+    "classes": [
+      "Rogue",
+      "Ranger"
+    ],
+    "primary": {
+      "armor": 40.0,
+      "magicResist": 40.0,
+      "health": 80.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "helmet-cloth-60",
+    "name": "Xích Hồn Vân Quan",
+    "slot": "helmet",
+    "requiredLevel": 60,
+    "classes": [
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "armor": 31.0,
+      "magicResist": 49.0,
+      "health": 80.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "helmet-heavy-70",
+    "name": "Tử Vi Thần Khôi",
+    "slot": "helmet",
+    "requiredLevel": 70,
+    "classes": [
+      "Fighter",
+      "Paladin"
+    ],
+    "primary": {
+      "armor": 61.0,
+      "magicResist": 39.0,
+      "health": 100.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "helmet-light-70",
+    "name": "Tử Vi Kim Mạo",
+    "slot": "helmet",
+    "requiredLevel": 70,
+    "classes": [
+      "Rogue",
+      "Ranger"
+    ],
+    "primary": {
+      "armor": 50.0,
+      "magicResist": 50.0,
+      "health": 100.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "helmet-cloth-70",
+    "name": "Tử Vi Vân Quan",
+    "slot": "helmet",
+    "requiredLevel": 70,
+    "classes": [
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "armor": 39.0,
+      "magicResist": 61.0,
+      "health": 100.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "helmet-heavy-80",
+    "name": "Nguyệt Ma Thần Khôi",
+    "slot": "helmet",
+    "requiredLevel": 80,
+    "classes": [
+      "Fighter",
+      "Paladin"
+    ],
+    "primary": {
+      "armor": 74.0,
+      "magicResist": 52.0,
+      "health": 126.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "helmet-light-80",
+    "name": "Nguyệt Ma Kim Mạo",
+    "slot": "helmet",
+    "requiredLevel": 80,
+    "classes": [
+      "Rogue",
+      "Ranger"
+    ],
+    "primary": {
+      "armor": 63.0,
+      "magicResist": 63.0,
+      "health": 126.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "helmet-cloth-80",
+    "name": "Nguyệt Ma Vân Quan",
+    "slot": "helmet",
+    "requiredLevel": 80,
+    "classes": [
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "armor": 52.0,
+      "magicResist": 74.0,
+      "health": 126.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "helmet-heavy-90",
+    "name": "Thiên Cang Thần Khôi",
+    "slot": "helmet",
+    "requiredLevel": 90,
+    "classes": [
+      "Fighter",
+      "Paladin"
+    ],
+    "primary": {
+      "armor": 88.0,
+      "magicResist": 66.0,
+      "health": 154.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "helmet-light-90",
+    "name": "Thiên Cang Kim Mạo",
+    "slot": "helmet",
+    "requiredLevel": 90,
+    "classes": [
+      "Rogue",
+      "Ranger"
+    ],
+    "primary": {
+      "armor": 77.0,
+      "magicResist": 77.0,
+      "health": 154.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "helmet-cloth-90",
+    "name": "Thiên Cang Vân Quan",
+    "slot": "helmet",
+    "requiredLevel": 90,
+    "classes": [
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "armor": 66.0,
+      "magicResist": 88.0,
+      "health": 154.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "helmet-heavy-100",
+    "name": "Phục Long Thần Khôi",
+    "slot": "helmet",
+    "requiredLevel": 100,
+    "classes": [
+      "Fighter",
+      "Paladin"
+    ],
+    "primary": {
+      "armor": 103.0,
+      "magicResist": 81.0,
+      "health": 184.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "helmet-light-100",
+    "name": "Phục Long Kim Mạo",
+    "slot": "helmet",
+    "requiredLevel": 100,
+    "classes": [
+      "Rogue",
+      "Ranger"
+    ],
+    "primary": {
+      "armor": 92.0,
+      "magicResist": 92.0,
+      "health": 184.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "helmet-cloth-100",
+    "name": "Phục Long Vân Quan",
+    "slot": "helmet",
+    "requiredLevel": 100,
+    "classes": [
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "armor": 81.0,
+      "magicResist": 113.0,
+      "health": 184.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "armor-heavy-1",
+    "name": "Tân thủ khải",
+    "slot": "armor",
+    "requiredLevel": 1,
+    "classes": [
+      "Fighter",
+      "Paladin"
+    ],
+    "primary": {
+      "armor": 6.0,
+      "magicResist": 4.0,
+      "health": 10.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "armor-light-1",
+    "name": "Tân thủ giáp",
+    "slot": "armor",
+    "requiredLevel": 1,
+    "classes": [
+      "Rogue",
+      "Ranger"
+    ],
+    "primary": {
+      "armor": 5.0,
+      "magicResist": 5.0,
+      "health": 10.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "armor-cloth-1",
+    "name": "Tân thủ y",
+    "slot": "armor",
+    "requiredLevel": 1,
+    "classes": [
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "armor": 4.0,
+      "magicResist": 6.0,
+      "health": 10.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "armor-heavy-5",
+    "name": "Thanh đồng khải",
+    "slot": "armor",
+    "requiredLevel": 5,
+    "classes": [
+      "Fighter",
+      "Paladin"
+    ],
+    "primary": {
+      "armor": 10.0,
+      "magicResist": 6.0,
+      "health": 16.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "armor-light-5",
+    "name": "Thanh đồng giáp",
+    "slot": "armor",
+    "requiredLevel": 5,
+    "classes": [
+      "Rogue",
+      "Ranger"
+    ],
+    "primary": {
+      "armor": 8.0,
+      "magicResist": 8.0,
+      "health": 16.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "armor-cloth-5",
+    "name": "Thanh đồng y",
+    "slot": "armor",
+    "requiredLevel": 5,
+    "classes": [
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "armor": 6.0,
+      "magicResist": 10.0,
+      "health": 16.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "armor-heavy-15",
+    "name": "Tinh thiết khải",
+    "slot": "armor",
+    "requiredLevel": 15,
+    "classes": [
+      "Fighter",
+      "Paladin"
+    ],
+    "primary": {
+      "armor": 17.0,
+      "magicResist": 9.0,
+      "health": 26.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "armor-light-15",
+    "name": "Tinh thiết giáp",
+    "slot": "armor",
+    "requiredLevel": 15,
+    "classes": [
+      "Rogue",
+      "Ranger"
+    ],
+    "primary": {
+      "armor": 13.0,
+      "magicResist": 13.0,
+      "health": 26.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "armor-cloth-15",
+    "name": "Tinh thiết y",
+    "slot": "armor",
+    "requiredLevel": 15,
+    "classes": [
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "armor": 9.0,
+      "magicResist": 17.0,
+      "health": 26.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "armor-heavy-25",
+    "name": "Bạch ngân khải",
+    "slot": "armor",
+    "requiredLevel": 25,
+    "classes": [
+      "Fighter",
+      "Paladin"
+    ],
+    "primary": {
+      "armor": 26.0,
+      "magicResist": 14.0,
+      "health": 40.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "armor-light-25",
+    "name": "Bạch ngân giáp",
+    "slot": "armor",
+    "requiredLevel": 25,
+    "classes": [
+      "Rogue",
+      "Ranger"
+    ],
+    "primary": {
+      "armor": 20.0,
+      "magicResist": 20.0,
+      "health": 40.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "armor-cloth-25",
+    "name": "Bạch ngân y",
+    "slot": "armor",
+    "requiredLevel": 25,
+    "classes": [
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "armor": 14.0,
+      "magicResist": 26.0,
+      "health": 40.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "armor-heavy-35",
+    "name": "Bạch Kim Khải",
+    "slot": "armor",
+    "requiredLevel": 35,
+    "classes": [
+      "Fighter",
+      "Paladin"
+    ],
+    "primary": {
+      "armor": 36.0,
+      "magicResist": 20.0,
+      "health": 56.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "armor-light-35",
+    "name": "Bạch Kim Giáp",
+    "slot": "armor",
+    "requiredLevel": 35,
+    "classes": [
+      "Rogue",
+      "Ranger"
+    ],
+    "primary": {
+      "armor": 28.0,
+      "magicResist": 28.0,
+      "health": 56.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "armor-cloth-35",
+    "name": "Bạch Kim Y",
+    "slot": "armor",
+    "requiredLevel": 35,
+    "classes": [
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "armor": 20.0,
+      "magicResist": 36.0,
+      "health": 56.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "tomb-fighter-armor",
+    "name": "Đấu Sĩ Nhuệ Ảnh Khải",
+    "slot": "armor",
+    "requiredLevel": 35,
+    "classes": [
+      "Fighter"
+    ],
+    "primary": {
+      "armor": 55.0,
+      "magicResist": 31.0,
+      "health": 86.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-paladin-armor",
+    "name": "Kỵ Binh Huy Hoàng Khải",
+    "slot": "armor",
+    "requiredLevel": 35,
+    "classes": [
+      "Paladin"
+    ],
+    "primary": {
+      "armor": 55.0,
+      "magicResist": 31.0,
+      "health": 86.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-rogue-armor",
+    "name": "Thích Khách Dạ Ma Giáp",
+    "slot": "armor",
+    "requiredLevel": 35,
+    "classes": [
+      "Rogue"
+    ],
+    "primary": {
+      "armor": 43.0,
+      "magicResist": 43.0,
+      "health": 86.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-ranger-armor",
+    "name": "Xạ Thủ Nguyệt Ảnh Giáp",
+    "slot": "armor",
+    "requiredLevel": 35,
+    "classes": [
+      "Ranger"
+    ],
+    "primary": {
+      "armor": 43.0,
+      "magicResist": 43.0,
+      "health": 86.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-warlock-armor",
+    "name": "Thuật Sĩ Kỳ Cảnh Y",
+    "slot": "armor",
+    "requiredLevel": 35,
+    "classes": [
+      "Warlock"
+    ],
+    "primary": {
+      "armor": 31.0,
+      "magicResist": 55.0,
+      "health": 86.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-wizard-armor",
+    "name": "Pháp Sư Linh Động Y",
+    "slot": "armor",
+    "requiredLevel": 35,
+    "classes": [
+      "Wizard"
+    ],
+    "primary": {
+      "armor": 31.0,
+      "magicResist": 55.0,
+      "health": 86.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "armor-heavy-45",
+    "name": "Vọng Tinh Khải",
+    "slot": "armor",
+    "requiredLevel": 45,
+    "classes": [
+      "Fighter",
+      "Paladin"
+    ],
+    "primary": {
+      "armor": 48.0,
+      "magicResist": 26.0,
+      "health": 74.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "armor-light-45",
+    "name": "Vọng Tinh Giáp",
+    "slot": "armor",
+    "requiredLevel": 45,
+    "classes": [
+      "Rogue",
+      "Ranger"
+    ],
+    "primary": {
+      "armor": 37.0,
+      "magicResist": 37.0,
+      "health": 74.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "armor-cloth-45",
+    "name": "Vọng Tinh Y",
+    "slot": "armor",
+    "requiredLevel": 45,
+    "classes": [
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "armor": 26.0,
+      "magicResist": 48.0,
+      "health": 74.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "armor-heavy-55",
+    "name": "Huyễn Ảnh Thần Khải",
+    "slot": "armor",
+    "requiredLevel": 55,
+    "classes": [
+      "Fighter",
+      "Paladin"
+    ],
+    "primary": {
+      "armor": 60.0,
+      "magicResist": 32.0,
+      "health": 92.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "armor-light-55",
+    "name": "Huyễn Ảnh Kim Giáp",
+    "slot": "armor",
+    "requiredLevel": 55,
+    "classes": [
+      "Rogue",
+      "Ranger"
+    ],
+    "primary": {
+      "armor": 46.0,
+      "magicResist": 46.0,
+      "health": 92.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "armor-cloth-55",
+    "name": "Huyễn Ảnh Vân Y",
+    "slot": "armor",
+    "requiredLevel": 55,
+    "classes": [
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "armor": 32.0,
+      "magicResist": 60.0,
+      "health": 92.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "tomb-fighter-armor-50",
+    "name": "Đấu Sĩ Nhuệ Ảnh Khải",
+    "slot": "armor",
+    "requiredLevel": 55,
+    "classes": [
+      "Fighter"
+    ],
+    "primary": {
+      "armor": 91.0,
+      "magicResist": 49.0,
+      "health": 140.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-paladin-armor-50",
+    "name": "Kỵ Binh Huy Hoàng Khải",
+    "slot": "armor",
+    "requiredLevel": 55,
+    "classes": [
+      "Paladin"
+    ],
+    "primary": {
+      "armor": 91.0,
+      "magicResist": 49.0,
+      "health": 140.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-rogue-armor-50",
+    "name": "Thích Khách Dạ Ma Giáp",
+    "slot": "armor",
+    "requiredLevel": 55,
+    "classes": [
+      "Rogue"
+    ],
+    "primary": {
+      "armor": 70.0,
+      "magicResist": 70.0,
+      "health": 140.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-ranger-armor-50",
+    "name": "Xạ Thủ Nguyệt Ảnh Giáp",
+    "slot": "armor",
+    "requiredLevel": 55,
+    "classes": [
+      "Ranger"
+    ],
+    "primary": {
+      "armor": 70.0,
+      "magicResist": 70.0,
+      "health": 140.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-warlock-armor-50",
+    "name": "Thuật Sĩ Kỳ Cảnh Y",
+    "slot": "armor",
+    "requiredLevel": 55,
+    "classes": [
+      "Warlock"
+    ],
+    "primary": {
+      "armor": 49.0,
+      "magicResist": 91.0,
+      "health": 140.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-wizard-armor-50",
+    "name": "Pháp Sư Linh Động Y",
+    "slot": "armor",
+    "requiredLevel": 55,
+    "classes": [
+      "Wizard"
+    ],
+    "primary": {
+      "armor": 49.0,
+      "magicResist": 91.0,
+      "health": 140.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "armor-heavy-65",
+    "name": "Xích Hồn Đế Khải",
+    "slot": "armor",
+    "requiredLevel": 65,
+    "classes": [
+      "Fighter",
+      "Paladin"
+    ],
+    "primary": {
+      "armor": 73.0,
+      "magicResist": 37.0,
+      "health": 110.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "armor-light-65",
+    "name": "Xích Hồn Huyền Giáp",
+    "slot": "armor",
+    "requiredLevel": 65,
+    "classes": [
+      "Rogue",
+      "Ranger"
+    ],
+    "primary": {
+      "armor": 55.0,
+      "magicResist": 55.0,
+      "health": 110.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "armor-cloth-65",
+    "name": "Xích Hồn Tâm Y",
+    "slot": "armor",
+    "requiredLevel": 65,
+    "classes": [
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "armor": 37.0,
+      "magicResist": 73.0,
+      "health": 110.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "armor-heavy-75",
+    "name": "Tử Vi Đế Khải",
+    "slot": "armor",
+    "requiredLevel": 75,
+    "classes": [
+      "Fighter",
+      "Paladin"
+    ],
+    "primary": {
+      "armor": 87.0,
+      "magicResist": 45.0,
+      "health": 132.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "armor-light-75",
+    "name": "Tử Vi Huyền Giáp",
+    "slot": "armor",
+    "requiredLevel": 75,
+    "classes": [
+      "Rogue",
+      "Ranger"
+    ],
+    "primary": {
+      "armor": 66.0,
+      "magicResist": 66.0,
+      "health": 132.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "armor-cloth-75",
+    "name": "Tử Vi Tâm Y",
+    "slot": "armor",
+    "requiredLevel": 75,
+    "classes": [
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "armor": 45.0,
+      "magicResist": 87.0,
+      "health": 132.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "armor-heavy-85",
+    "name": "Nguyệt Ma Đế Khải",
+    "slot": "armor",
+    "requiredLevel": 85,
+    "classes": [
+      "Fighter",
+      "Paladin"
+    ],
+    "primary": {
+      "armor": 102.0,
+      "magicResist": 56.0,
+      "health": 158.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "armor-light-85",
+    "name": "Nguyệt Ma Huyền Giáp",
+    "slot": "armor",
+    "requiredLevel": 85,
+    "classes": [
+      "Rogue",
+      "Ranger"
+    ],
+    "primary": {
+      "armor": 79.0,
+      "magicResist": 79.0,
+      "health": 158.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "armor-cloth-85",
+    "name": "Nguyệt Ma Tâm Y",
+    "slot": "armor",
+    "requiredLevel": 85,
+    "classes": [
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "armor": 56.0,
+      "magicResist": 102.0,
+      "health": 158.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "armor-heavy-95",
+    "name": "Thiên Cang Đế Khải",
+    "slot": "armor",
+    "requiredLevel": 95,
+    "classes": [
+      "Fighter",
+      "Paladin"
+    ],
+    "primary": {
+      "armor": 118.0,
+      "magicResist": 68.0,
+      "health": 186.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "armor-light-95",
+    "name": "Thiên Cang Huyền Giáp",
+    "slot": "armor",
+    "requiredLevel": 95,
+    "classes": [
+      "Rogue",
+      "Ranger"
+    ],
+    "primary": {
+      "armor": 93.0,
+      "magicResist": 93.0,
+      "health": 186.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "armor-cloth-95",
+    "name": "Thiên Cang Tâm Y",
+    "slot": "armor",
+    "requiredLevel": 95,
+    "classes": [
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "armor": 68.0,
+      "magicResist": 118.0,
+      "health": 186.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "armor-heavy-105",
+    "name": "Phục Long Đế Khải",
+    "slot": "armor",
+    "requiredLevel": 105,
+    "classes": [
+      "Fighter",
+      "Paladin"
+    ],
+    "primary": {
+      "armor": 125.0,
+      "magicResist": 81.0,
+      "health": 206.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "armor-light-105",
+    "name": "Phục Long Huyền Giáp",
+    "slot": "armor",
+    "requiredLevel": 105,
+    "classes": [
+      "Rogue",
+      "Ranger"
+    ],
+    "primary": {
+      "armor": 103.0,
+      "magicResist": 103.0,
+      "health": 206.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "armor-cloth-105",
+    "name": "Phục Long Tâm Y",
+    "slot": "armor",
+    "requiredLevel": 105,
+    "classes": [
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "armor": 81.0,
+      "magicResist": 125.0,
+      "health": 206.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "gloves-1",
+    "name": "Găng tay tân thủ",
+    "slot": "gloves",
+    "requiredLevel": 1,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "accuracy": 6.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "gloves-5",
+    "name": "Găng tay da thú",
+    "slot": "gloves",
+    "requiredLevel": 5,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "accuracy": 11.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "gloves-15",
+    "name": "Găng tay tinh thiết",
+    "slot": "gloves",
+    "requiredLevel": 15,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "accuracy": 17.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "gloves-25",
+    "name": "Găng tay bạch ngân",
+    "slot": "gloves",
+    "requiredLevel": 25,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "accuracy": 24.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "gloves-35",
+    "name": "Găng tay bạch kim",
+    "slot": "gloves",
+    "requiredLevel": 35,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "accuracy": 32.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "tomb-fighter-gloves",
+    "name": "Đấu Sĩ Nhuệ Ảnh Uyển",
+    "slot": "gloves",
+    "requiredLevel": 35,
+    "classes": [
+      "Fighter"
+    ],
+    "primary": {
+      "accuracy": 36.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-paladin-gloves",
+    "name": "Kỵ Binh Huy Hoàng Uyển",
+    "slot": "gloves",
+    "requiredLevel": 35,
+    "classes": [
+      "Paladin"
+    ],
+    "primary": {
+      "accuracy": 36.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-rogue-gloves",
+    "name": "Thích Khách Dạ Ma Sáo",
+    "slot": "gloves",
+    "requiredLevel": 35,
+    "classes": [
+      "Rogue"
+    ],
+    "primary": {
+      "accuracy": 36.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-ranger-gloves",
+    "name": "Xạ Thủ Nguyệt Ảnh Sáo",
+    "slot": "gloves",
+    "requiredLevel": 35,
+    "classes": [
+      "Ranger"
+    ],
+    "primary": {
+      "accuracy": 36.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-warlock-gloves",
+    "name": "Thuật Sĩ Kỳ Cảnh Thủ",
+    "slot": "gloves",
+    "requiredLevel": 35,
+    "classes": [
+      "Warlock"
+    ],
+    "primary": {
+      "accuracy": 36.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-wizard-gloves",
+    "name": "Pháp Sư Linh Động Thủ",
+    "slot": "gloves",
+    "requiredLevel": 35,
+    "classes": [
+      "Wizard"
+    ],
+    "primary": {
+      "accuracy": 36.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "gloves-45",
+    "name": "Găng tay Vọng tinh",
+    "slot": "gloves",
+    "requiredLevel": 45,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "accuracy": 41.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "gloves-55",
+    "name": "Găng tay Huyễn Ảnh",
+    "slot": "gloves",
+    "requiredLevel": 55,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "accuracy": 51.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "tomb-fighter-gloves-50",
+    "name": "Đấu Sĩ Nhuệ Ảnh Uyển",
+    "slot": "gloves",
+    "requiredLevel": 55,
+    "classes": [
+      "Fighter"
+    ],
+    "primary": {
+      "accuracy": 77.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-paladin-gloves-50",
+    "name": "Kỵ Binh Huy Hoàng Uyển",
+    "slot": "gloves",
+    "requiredLevel": 55,
+    "classes": [
+      "Paladin"
+    ],
+    "primary": {
+      "accuracy": 77.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-rogue-gloves-50",
+    "name": "Thích Khách Dạ Ma Sáo",
+    "slot": "gloves",
+    "requiredLevel": 55,
+    "classes": [
+      "Rogue"
+    ],
+    "primary": {
+      "accuracy": 77.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-ranger-gloves-50",
+    "name": "Xạ Thủ Nguyệt Ảnh Sáo",
+    "slot": "gloves",
+    "requiredLevel": 55,
+    "classes": [
+      "Ranger"
+    ],
+    "primary": {
+      "accuracy": 77.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-warlock-gloves-50",
+    "name": "Thuật Sĩ Kỳ Cảnh Thủ",
+    "slot": "gloves",
+    "requiredLevel": 55,
+    "classes": [
+      "Warlock"
+    ],
+    "primary": {
+      "accuracy": 77.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-wizard-gloves-50",
+    "name": "Pháp Sư Linh Động Thủ",
+    "slot": "gloves",
+    "requiredLevel": 55,
+    "classes": [
+      "Wizard"
+    ],
+    "primary": {
+      "accuracy": 77.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "gloves-65",
+    "name": "Găng tay Xích Hồn",
+    "slot": "gloves",
+    "requiredLevel": 65,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "accuracy": 62.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "gloves-75",
+    "name": "Găng tay Tử Vi",
+    "slot": "gloves",
+    "requiredLevel": 75,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "accuracy": 74.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "gloves-85",
+    "name": "Găng tay Nguyệt Ma",
+    "slot": "gloves",
+    "requiredLevel": 85,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "accuracy": 87.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "gloves-95",
+    "name": "Găng tay Thiên Cang",
+    "slot": "gloves",
+    "requiredLevel": 95,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "accuracy": 101.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "gloves-105",
+    "name": "Găng tay Phục Long",
+    "slot": "gloves",
+    "requiredLevel": 105,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "accuracy": 116.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "boots-1",
+    "name": "Giày tân thủ",
+    "slot": "boots",
+    "requiredLevel": 1,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "evasion": 3.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "boots-5",
+    "name": "Giày da thú",
+    "slot": "boots",
+    "requiredLevel": 5,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "evasion": 6.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "boots-15",
+    "name": "Giày tinh thiết",
+    "slot": "boots",
+    "requiredLevel": 15,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "evasion": 10.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "boots-25",
+    "name": "Giày bạch ngân",
+    "slot": "boots",
+    "requiredLevel": 25,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "evasion": 15.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "boots-35",
+    "name": "Giày Bạch Kim",
+    "slot": "boots",
+    "requiredLevel": 35,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "evasion": 22.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "tomb-fighter-boots",
+    "name": "Đấu Sĩ Nhuệ Ảnh Hài",
+    "slot": "boots",
+    "requiredLevel": 35,
+    "classes": [
+      "Fighter"
+    ],
+    "primary": {
+      "evasion": 25.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-paladin-boots",
+    "name": "Kỵ Binh Huy Hoàng Hài",
+    "slot": "boots",
+    "requiredLevel": 35,
+    "classes": [
+      "Paladin"
+    ],
+    "primary": {
+      "evasion": 25.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-rogue-boots",
+    "name": "Thích Khách Dạ Ma Ngoa",
+    "slot": "boots",
+    "requiredLevel": 35,
+    "classes": [
+      "Rogue"
+    ],
+    "primary": {
+      "evasion": 25.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-ranger-boots",
+    "name": "Xạ Thủ Nguyệt Ảnh Ngoa",
+    "slot": "boots",
+    "requiredLevel": 35,
+    "classes": [
+      "Ranger"
+    ],
+    "primary": {
+      "evasion": 25.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-warlock-boots",
+    "name": "Thuật Sĩ Kỳ Cảnh Lý",
+    "slot": "boots",
+    "requiredLevel": 35,
+    "classes": [
+      "Warlock"
+    ],
+    "primary": {
+      "evasion": 25.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-wizard-boots",
+    "name": "Pháp Sư Linh Động Lý",
+    "slot": "boots",
+    "requiredLevel": 35,
+    "classes": [
+      "Wizard"
+    ],
+    "primary": {
+      "evasion": 25.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "boots-45",
+    "name": "Giày Vọng Tinh",
+    "slot": "boots",
+    "requiredLevel": 45,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "evasion": 30.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "boots-55",
+    "name": "Giày Huyễn Ảnh",
+    "slot": "boots",
+    "requiredLevel": 55,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "evasion": 39.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "tomb-fighter-boots-50",
+    "name": "Đấu Sĩ Nhuệ Ảnh Hài",
+    "slot": "boots",
+    "requiredLevel": 55,
+    "classes": [
+      "Fighter"
+    ],
+    "primary": {
+      "evasion": 59.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-paladin-boots-50",
+    "name": "Kỵ Binh Huy Hoàng Hài",
+    "slot": "boots",
+    "requiredLevel": 55,
+    "classes": [
+      "Paladin"
+    ],
+    "primary": {
+      "evasion": 59.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-rogue-boots-50",
+    "name": "Thích Khách Dạ Ma Ngoa",
+    "slot": "boots",
+    "requiredLevel": 55,
+    "classes": [
+      "Rogue"
+    ],
+    "primary": {
+      "evasion": 59.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-ranger-boots-50",
+    "name": "Xạ Thủ Nguyệt Ảnh Ngoa",
+    "slot": "boots",
+    "requiredLevel": 55,
+    "classes": [
+      "Ranger"
+    ],
+    "primary": {
+      "evasion": 59.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-warlock-boots-50",
+    "name": "Thuật Sĩ Kỳ Cảnh Lý",
+    "slot": "boots",
+    "requiredLevel": 55,
+    "classes": [
+      "Warlock"
+    ],
+    "primary": {
+      "evasion": 59.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-wizard-boots-50",
+    "name": "Pháp Sư Linh Động Lý",
+    "slot": "boots",
+    "requiredLevel": 55,
+    "classes": [
+      "Wizard"
+    ],
+    "primary": {
+      "evasion": 59.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "boots-55-tu-vi",
+    "name": "Giày Xích Hồn",
+    "slot": "boots",
+    "requiredLevel": 65,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "evasion": 49.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "boots-75",
+    "name": "Giày Tử Vi",
+    "slot": "boots",
+    "requiredLevel": 75,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "evasion": 60.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "boots-85",
+    "name": "Giày Nguyệt Ma",
+    "slot": "boots",
+    "requiredLevel": 85,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "evasion": 72.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "boots-95",
+    "name": "Giày Thiên Cang",
+    "slot": "boots",
+    "requiredLevel": 95,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "evasion": 85.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "boots-105",
+    "name": "Giày Phục Long",
+    "slot": "boots",
+    "requiredLevel": 105,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "evasion": 99.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "ring-pearl",
+    "name": "Nhẫn ngọc trai",
+    "slot": "ring",
+    "requiredLevel": 15,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "strength": 5.0,
+      "critDamage": 0.5
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "ring-shell",
+    "name": "Nhẫn vỏ sò",
+    "slot": "ring",
+    "requiredLevel": 15,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "innerPower": 5.0,
+      "internalEnergy": 1.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "ring-gem",
+    "name": "Nhẫn bảo thạch",
+    "slot": "ring",
+    "requiredLevel": 25,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "strength": 9.0,
+      "critDamage": 1.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "ring-green",
+    "name": "Nhẫn lục thạch",
+    "slot": "ring",
+    "requiredLevel": 25,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "innerPower": 9.0,
+      "internalEnergy": 2.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "ring-earth",
+    "name": "Nhẫn Địa Hạt",
+    "slot": "ring",
+    "requiredLevel": 35,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "innerPower": 14.0,
+      "internalEnergy": 3.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "ring-sky",
+    "name": "Nhẫn Thiên Sa",
+    "slot": "ring",
+    "requiredLevel": 35,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "strength": 14.0,
+      "critDamage": 1.5
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "tomb-fighter-ring",
+    "name": "Đấu Sĩ Nhuệ Ảnh Giới",
+    "slot": "ring",
+    "requiredLevel": 35,
+    "classes": [
+      "Fighter"
+    ],
+    "primary": {
+      "strength": 16.0,
+      "critDamage": 1.7
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-paladin-ring",
+    "name": "Kỵ Binh Huy Hoàng Giới",
+    "slot": "ring",
+    "requiredLevel": 35,
+    "classes": [
+      "Paladin"
+    ],
+    "primary": {
+      "strength": 16.0,
+      "critDamage": 1.7
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-rogue-ring",
+    "name": "Thích Khách Dạ Ma Giới",
+    "slot": "ring",
+    "requiredLevel": 35,
+    "classes": [
+      "Rogue"
+    ],
+    "primary": {
+      "strength": 16.0,
+      "critDamage": 1.7
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-ranger-ring",
+    "name": "Xạ Thủ Nguyệt Ảnh Giới",
+    "slot": "ring",
+    "requiredLevel": 35,
+    "classes": [
+      "Ranger"
+    ],
+    "primary": {
+      "strength": 16.0,
+      "critDamage": 1.7
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-warlock-ring",
+    "name": "Thuật Sĩ Kỳ Cảnh Giới",
+    "slot": "ring",
+    "requiredLevel": 35,
+    "classes": [
+      "Warlock"
+    ],
+    "primary": {
+      "innerPower": 16.0,
+      "internalEnergy": 5.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-wizard-ring",
+    "name": "Pháp Sư Linh Động Giới",
+    "slot": "ring",
+    "requiredLevel": 35,
+    "classes": [
+      "Wizard"
+    ],
+    "primary": {
+      "innerPower": 16.0,
+      "internalEnergy": 5.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "ring-blood",
+    "name": "Nhẫn Ngưng Huyết",
+    "slot": "ring",
+    "requiredLevel": 45,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "strength": 20.0,
+      "critDamage": 2.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "ring-vital",
+    "name": "Nhẫn Tinh Khí",
+    "slot": "ring",
+    "requiredLevel": 45,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "innerPower": 20.0,
+      "internalEnergy": 4.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "ring-demonslayer",
+    "name": "Nhẫn Đồ Ma",
+    "slot": "ring",
+    "requiredLevel": 55,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "innerPower": 27.0,
+      "internalEnergy": 5.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "ring-ward",
+    "name": "Nhẫn Phục Yêu",
+    "slot": "ring",
+    "requiredLevel": 55,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "strength": 27.0,
+      "critDamage": 2.5
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "tomb-fighter-ring-50",
+    "name": "Đấu Sĩ Nhuệ Ảnh Giới",
+    "slot": "ring",
+    "requiredLevel": 55,
+    "classes": [
+      "Fighter"
+    ],
+    "primary": {
+      "strength": 41.0,
+      "critDamage": 3.8
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-paladin-ring-50",
+    "name": "Kỵ Binh Huy Hoàng Giới",
+    "slot": "ring",
+    "requiredLevel": 55,
+    "classes": [
+      "Paladin"
+    ],
+    "primary": {
+      "strength": 41.0,
+      "critDamage": 3.8
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-rogue-ring-50",
+    "name": "Thích Khách Dạ Ma Giới",
+    "slot": "ring",
+    "requiredLevel": 55,
+    "classes": [
+      "Rogue"
+    ],
+    "primary": {
+      "strength": 41.0,
+      "critDamage": 3.8
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-ranger-ring-50",
+    "name": "Xạ Thủ Nguyệt Ảnh Giới",
+    "slot": "ring",
+    "requiredLevel": 55,
+    "classes": [
+      "Ranger"
+    ],
+    "primary": {
+      "strength": 41.0,
+      "critDamage": 3.8
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-warlock-ring-50",
+    "name": "Thuật Sĩ Kỳ Cảnh Giới",
+    "slot": "ring",
+    "requiredLevel": 55,
+    "classes": [
+      "Warlock"
+    ],
+    "primary": {
+      "innerPower": 41.0,
+      "internalEnergy": 8.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-wizard-ring-50",
+    "name": "Pháp Sư Linh Động Giới",
+    "slot": "ring",
+    "requiredLevel": 55,
+    "classes": [
+      "Wizard"
+    ],
+    "primary": {
+      "innerPower": 41.0,
+      "internalEnergy": 8.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "ring-soul",
+    "name": "Nhẫn Ma Phách",
+    "slot": "ring",
+    "requiredLevel": 65,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "strength": 35.0,
+      "critDamage": 3.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "ring-auspice",
+    "name": "Nhẫn Tường Thụy",
+    "slot": "ring",
+    "requiredLevel": 65,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "innerPower": 35.0,
+      "internalEnergy": 6.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "ring-physical-75",
+    "name": "Nhẫn Thất Sát",
+    "slot": "ring",
+    "requiredLevel": 75,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "strength": 44.0,
+      "critDamage": 3.5
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "ring-magic-75",
+    "name": "Nhẫn Cửu Thiên",
+    "slot": "ring",
+    "requiredLevel": 75,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "innerPower": 44.0,
+      "internalEnergy": 7.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "ring-physical-85",
+    "name": "Nhẫn Địa Sát",
+    "slot": "ring",
+    "requiredLevel": 85,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "strength": 54.0,
+      "critDamage": 4.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "ring-magic-85",
+    "name": "Nhẫn Thiên La",
+    "slot": "ring",
+    "requiredLevel": 85,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "innerPower": 54.0,
+      "internalEnergy": 8.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "ring-physical-95",
+    "name": "Nhẫn Phách Hồn",
+    "slot": "ring",
+    "requiredLevel": 95,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "strength": 65.0,
+      "critDamage": 4.5
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "ring-magic-95",
+    "name": "Nhẫn Thủy Ngục",
+    "slot": "ring",
+    "requiredLevel": 95,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "innerPower": 65.0,
+      "internalEnergy": 8.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "ring-physical-105",
+    "name": "Nhẫn Phục Hổ",
+    "slot": "ring",
+    "requiredLevel": 105,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "strength": 77.0,
+      "critDamage": 5.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "ring-magic-105",
+    "name": "Nhẫn La Hán",
+    "slot": "ring",
+    "requiredLevel": 105,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "innerPower": 77.0,
+      "internalEnergy": 9.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "necklace-pearl",
+    "name": "Dây chuyền ngọc trai",
+    "slot": "necklace",
+    "requiredLevel": 10,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "strength": 3.0,
+      "health": 6.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "necklace-shell",
+    "name": "Dây chuyền vỏ sò",
+    "slot": "necklace",
+    "requiredLevel": 10,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "innerPower": 3.0,
+      "energy": 3.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "necklace-gem",
+    "name": "Dây chuyền bảo thạch",
+    "slot": "necklace",
+    "requiredLevel": 20,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "strength": 5.0,
+      "health": 10.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "necklace-green",
+    "name": "Dây chuyền lục thạch",
+    "slot": "necklace",
+    "requiredLevel": 20,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "innerPower": 5.0,
+      "energy": 5.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "necklace-silver",
+    "name": "Dây Chuyền Địa Hạt",
+    "slot": "necklace",
+    "requiredLevel": 30,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "strength": 9.0,
+      "health": 19.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "necklace-agate",
+    "name": "Dây Chuyền Thiên Sa",
+    "slot": "necklace",
+    "requiredLevel": 30,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "innerPower": 9.0,
+      "energy": 10.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "tomb-fighter-necklace",
+    "name": "Đấu Sĩ Nhuệ Ảnh Liên",
+    "slot": "necklace",
+    "requiredLevel": 30,
+    "classes": [
+      "Fighter"
+    ],
+    "primary": {
+      "strength": 11.0,
+      "health": 23.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-paladin-necklace",
+    "name": "Kỵ Binh Huy Hoàng Liên",
+    "slot": "necklace",
+    "requiredLevel": 30,
+    "classes": [
+      "Paladin"
+    ],
+    "primary": {
+      "innerPower": 11.0,
+      "energy": 12.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-rogue-necklace",
+    "name": "Thích Khách Dạ Ma Liên",
+    "slot": "necklace",
+    "requiredLevel": 30,
+    "classes": [
+      "Rogue"
+    ],
+    "primary": {
+      "strength": 11.0,
+      "health": 23.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-ranger-necklace",
+    "name": "Xạ Thủ Nguyệt Ảnh Liên",
+    "slot": "necklace",
+    "requiredLevel": 30,
+    "classes": [
+      "Ranger"
+    ],
+    "primary": {
+      "strength": 11.0,
+      "health": 23.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-warlock-necklace",
+    "name": "Thuật Sĩ Kỳ Cảnh Liên",
+    "slot": "necklace",
+    "requiredLevel": 30,
+    "classes": [
+      "Warlock"
+    ],
+    "primary": {
+      "strength": 11.0,
+      "health": 23.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-wizard-necklace",
+    "name": "Pháp Sư Linh Động Liên",
+    "slot": "necklace",
+    "requiredLevel": 30,
+    "classes": [
+      "Wizard"
+    ],
+    "primary": {
+      "innerPower": 11.0,
+      "energy": 12.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "necklace-blood",
+    "name": "Dây Chuyền Ngưng Huyết",
+    "slot": "necklace",
+    "requiredLevel": 40,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "strength": 14.0,
+      "health": 30.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "necklace-vital",
+    "name": "Dây Chuyền Tinh Khí",
+    "slot": "necklace",
+    "requiredLevel": 40,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "innerPower": 14.0,
+      "energy": 16.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "necklace-demonslayer",
+    "name": "Dây chuyền Đồ Ma",
+    "slot": "necklace",
+    "requiredLevel": 50,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "strength": 20.0,
+      "health": 42.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "necklace-ward",
+    "name": "Dây Chuyền Phục Yêu",
+    "slot": "necklace",
+    "requiredLevel": 50,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "innerPower": 20.0,
+      "energy": 22.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "tomb-fighter-necklace-50",
+    "name": "Đấu Sĩ Nhuệ Ảnh Liên",
+    "slot": "necklace",
+    "requiredLevel": 50,
+    "classes": [
+      "Fighter"
+    ],
+    "primary": {
+      "strength": 30.0,
+      "health": 62.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-paladin-necklace-50",
+    "name": "Kỵ Binh Huy Hoàng Liên",
+    "slot": "necklace",
+    "requiredLevel": 50,
+    "classes": [
+      "Paladin"
+    ],
+    "primary": {
+      "innerPower": 30.0,
+      "energy": 32.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-rogue-necklace-50",
+    "name": "Thích Khách Dạ Ma Liên",
+    "slot": "necklace",
+    "requiredLevel": 50,
+    "classes": [
+      "Rogue"
+    ],
+    "primary": {
+      "strength": 30.0,
+      "health": 62.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-ranger-necklace-50",
+    "name": "Xạ Thủ Nguyệt Ảnh Liên",
+    "slot": "necklace",
+    "requiredLevel": 50,
+    "classes": [
+      "Ranger"
+    ],
+    "primary": {
+      "strength": 30.0,
+      "health": 62.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-warlock-necklace-50",
+    "name": "Thuật Sĩ Kỳ Cảnh Liên",
+    "slot": "necklace",
+    "requiredLevel": 50,
+    "classes": [
+      "Warlock"
+    ],
+    "primary": {
+      "strength": 30.0,
+      "health": 62.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "tomb-wizard-necklace-50",
+    "name": "Pháp Sư Linh Động Liên",
+    "slot": "necklace",
+    "requiredLevel": 50,
+    "classes": [
+      "Wizard"
+    ],
+    "primary": {
+      "innerPower": 30.0,
+      "energy": 32.0
+    },
+    "rarity": "Mythic"
+  },
+  {
+    "templateId": "necklace-soul",
+    "name": "Dây Chuyền Ma Phách",
+    "slot": "necklace",
+    "requiredLevel": 60,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "strength": 27.0,
+      "health": 57.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "necklace-auspice",
+    "name": "Dây chuyền Tường Thụy",
+    "slot": "necklace",
+    "requiredLevel": 60,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "innerPower": 27.0,
+      "energy": 30.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "necklace-physical-70",
+    "name": "Dây Chuyền Thất Sát",
+    "slot": "necklace",
+    "requiredLevel": 70,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "strength": 35.0,
+      "health": 73.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "necklace-magic-70",
+    "name": "Dây chuyền Cửu Thiên",
+    "slot": "necklace",
+    "requiredLevel": 70,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "innerPower": 35.0,
+      "energy": 38.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "necklace-physical-80",
+    "name": "Dây Chuyền Địa Sát",
+    "slot": "necklace",
+    "requiredLevel": 80,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "strength": 44.0,
+      "health": 91.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "necklace-magic-80",
+    "name": "Dây chuyền Thiên La",
+    "slot": "necklace",
+    "requiredLevel": 80,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "innerPower": 44.0,
+      "energy": 47.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "necklace-physical-90",
+    "name": "Dây Chuyền Phách Hồn",
+    "slot": "necklace",
+    "requiredLevel": 90,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "strength": 54.0,
+      "health": 112.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "necklace-magic-90",
+    "name": "Dây chuyền Thủy Ngục",
+    "slot": "necklace",
+    "requiredLevel": 90,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "innerPower": 54.0,
+      "energy": 58.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "necklace-physical-100",
+    "name": "Dây Chuyền Phục Hổ",
+    "slot": "necklace",
+    "requiredLevel": 100,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "strength": 65.0,
+      "health": 134.0
+    },
+    "rarity": "Common"
+  },
+  {
+    "templateId": "necklace-magic-100",
+    "name": "Dây chuyền La Hán",
+    "slot": "necklace",
+    "requiredLevel": 100,
+    "classes": [
+      "Fighter",
+      "Paladin",
+      "Rogue",
+      "Ranger",
+      "Warlock",
+      "Wizard"
+    ],
+    "primary": {
+      "innerPower": 65.0,
+      "energy": 69.0
+    },
+    "rarity": "Common"
+  }
+]

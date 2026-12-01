@@ -1,6 +1,6 @@
 (function(root){
 'use strict';
-const E=root.RemnantEffects,MAX_LEVEL=65;
+const E=root.RemnantEffects,MAX_LEVEL=105;
 const STAT_SCHEMA=[['strength','Sức mạnh','Tăng sát thương Vật lý.'],['innerPower','Nội lực','Tăng sát thương Phép.'],['armor','Giáp','Giảm sát thương Vật lý.'],['magicResist','Kháng phép','Giảm sát thương Phép.'],['accuracy','Chính xác','Đối kháng với Né tránh.'],['evasion','Né tránh','Đối kháng với Chính xác.'],['health','Máu','Máu tối đa; về 0 sẽ bị hạ gục.'],['energy','Năng lượng','Năng lượng tối đa để dùng kỹ năng.'],['internalEnergy','Nội năng','Mỗi đầu lượt hồi Năng lượng bằng 100% Nội năng.'],['agility','Nhanh nhẹn','Ưu tiên thứ tự lượt.'],['speed','Tốc độ','Quãng đường mỗi lượt; không tăng theo cấp.'],['critChance','Tỉ lệ chí mạng','Xác suất chí mạng của đòn đơn mục tiêu.'],['critDamage','Sát thương chí mạng','Tổng sát thương khi chí mạng; cơ bản 125%.']];
 const EXTRA_STATS=[['damageReduction','Giảm thương','Nhận từ trang bị hoặc kỹ năng đã học, không có tăng trưởng gốc.'],['omniVamp','Hút máu toàn phần','Hồi Máu theo sát thương thực gây ra của đòn đánh hoặc kỹ năng. Trúng 1 mục tiêu hồi đủ; từ 2 mục tiêu trở lên, lượng hồi chỉ còn 33%.']];
 const CREATION_STATS=['strength','innerPower','armor','magicResist','health','energy','speed','accuracy','evasion'];

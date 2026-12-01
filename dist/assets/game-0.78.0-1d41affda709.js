@@ -126,7 +126,7 @@ root.RemnantEffects={CONTROL_EFFECTS,DEFINITIONS:D,resolve,describe,details,info
 /* classes.js */
 (function(root){
 'use strict';
-const E=root.RemnantEffects,MAX_LEVEL=65;
+const E=root.RemnantEffects,MAX_LEVEL=105;
 const STAT_SCHEMA=[['strength','Sức mạnh','Tăng sát thương Vật lý.'],['innerPower','Nội lực','Tăng sát thương Phép.'],['armor','Giáp','Giảm sát thương Vật lý.'],['magicResist','Kháng phép','Giảm sát thương Phép.'],['accuracy','Chính xác','Đối kháng với Né tránh.'],['evasion','Né tránh','Đối kháng với Chính xác.'],['health','Máu','Máu tối đa; về 0 sẽ bị hạ gục.'],['energy','Năng lượng','Năng lượng tối đa để dùng kỹ năng.'],['internalEnergy','Nội năng','Mỗi đầu lượt hồi Năng lượng bằng 100% Nội năng.'],['agility','Nhanh nhẹn','Ưu tiên thứ tự lượt.'],['speed','Tốc độ','Quãng đường mỗi lượt; không tăng theo cấp.'],['critChance','Tỉ lệ chí mạng','Xác suất chí mạng của đòn đơn mục tiêu.'],['critDamage','Sát thương chí mạng','Tổng sát thương khi chí mạng; cơ bản 125%.']];
 const EXTRA_STATS=[['damageReduction','Giảm thương','Nhận từ trang bị hoặc kỹ năng đã học, không có tăng trưởng gốc.'],['omniVamp','Hút máu toàn phần','Hồi Máu theo sát thương thực gây ra của đòn đánh hoặc kỹ năng. Trúng 1 mục tiêu hồi đủ; từ 2 mục tiêu trở lên, lượng hồi chỉ còn 33%.']];
 const CREATION_STATS=['strength','innerPower','armor','magicResist','health','energy','speed','accuracy','evasion'];
@@ -436,143 +436,214 @@ const ALL=['Fighter','Paladin','Rogue','Ranger','Warlock','Wizard'],TEMPLATES=[]
 function add(id,name,slot,level,classes,primary){TEMPLATES.push({id,name,slot,requiredLevel:level,classes,primary,price:15*(level+1)});}
 // Common values from the revised equipment document. Preserve legacy order for stable affix seeds.
 const DEFINITIONS=[
- ["weapon-fighter-1","Kiếm tân thủ","weapon",1,["Fighter"],{"strength":8}],
- ["weapon-fighter-5","Kiếm đồng","weapon",5,["Fighter"],{"strength":14}],
- ["weapon-fighter-10","Đoản kiếm","weapon",10,["Fighter"],{"strength":21}],
- ["weapon-fighter-20","Tinh thiết kiếm","weapon",20,["Fighter"],{"strength":29}],
- ["weapon-fighter-30","Bạch kim kiếm","weapon",30,["Fighter"],{"strength":38}],
- ["weapon-paladin-1","Chùy tân thủ","weapon",1,["Paladin"],{"strength":6,"innerPower":2}],
- ["weapon-paladin-5","Chùy đồng","weapon",5,["Paladin"],{"strength":11,"innerPower":3}],
- ["weapon-paladin-10","Chùy gai","weapon",10,["Paladin"],{"strength":17,"innerPower":4}],
- ["weapon-paladin-20","Tinh thiết chùy","weapon",20,["Paladin"],{"strength":23,"innerPower":6}],
- ["weapon-paladin-30","Bạch kim chùy","weapon",30,["Paladin"],{"strength":30,"innerPower":8}],
- ["weapon-rogue-1","Song đao tân thủ","weapon",1,["Rogue"],{"strength":8}],
- ["weapon-rogue-5","Song đao đồng","weapon",5,["Rogue"],{"strength":14}],
- ["weapon-rogue-10","Song đao gai","weapon",10,["Rogue"],{"strength":21}],
- ["weapon-rogue-20","Song đao bạch ngân","weapon",20,["Rogue"],{"strength":29}],
- ["weapon-rogue-30","Song đao truy sát","weapon",30,["Rogue"],{"strength":38}],
- ["weapon-ranger-1","Cung tân thủ","weapon",1,["Ranger"],{"strength":8}],
- ["weapon-ranger-5","Cung gỗ sồi","weapon",5,["Ranger"],{"strength":14}],
- ["weapon-ranger-10","Đồng trường cung","weapon",10,["Ranger"],{"strength":21}],
- ["weapon-ranger-20","Bạch ngân cung","weapon",20,["Ranger"],{"strength":29}],
- ["weapon-ranger-30","Bạch kim cung","weapon",30,["Ranger"],{"strength":38}],
- ["weapon-warlock-1","Sách tân thủ","weapon",1,["Warlock"],{"strength":2,"innerPower":6}],
- ["weapon-warlock-5","Sách phép cũ nát","weapon",5,["Warlock"],{"strength":3,"innerPower":11}],
- ["weapon-warlock-10","Sách phép tập sự","weapon",10,["Warlock"],{"strength":4,"innerPower":17}],
- ["weapon-warlock-20","Sách phép nâng cao","weapon",20,["Warlock"],{"strength":6,"innerPower":23}],
- ["weapon-warlock-30","Sách phép cội nguồn","weapon",30,["Warlock"],{"strength":8,"innerPower":30}],
- ["weapon-wizard-1","Trượng tân thủ","weapon",1,["Wizard"],{"innerPower":10}],
- ["weapon-wizard-5","Trượng gỗ sồi","weapon",5,["Wizard"],{"innerPower":16}],
- ["weapon-wizard-10","Đồng thanh trượng","weapon",10,["Wizard"],{"innerPower":23}],
- ["weapon-wizard-20","Tinh thiết trượng","weapon",20,["Wizard"],{"innerPower":31}],
- ["weapon-wizard-30","Bạch kim trượng","weapon",30,["Wizard"],{"innerPower":40}],
- ["armor-heavy-1","Tân thủ khải","armor",1,["Fighter","Paladin"],{"armor":6,"magicResist":4}],
- ["armor-heavy-5","Thanh đồng khải","armor",5,["Fighter","Paladin"],{"armor":10,"magicResist":6}],
- ["armor-heavy-15","Tinh thiết khải","armor",15,["Fighter","Paladin"],{"armor":17,"magicResist":9}],
- ["armor-heavy-25","Bạch ngân khải","armor",25,["Fighter","Paladin"],{"armor":26,"magicResist":14}],
- ["helmet-heavy-1","Tân thủ khôi","helmet",1,["Fighter","Paladin"],{"armor":3,"magicResist":1}],
- ["helmet-heavy-5","Thanh đồng khôi","helmet",5,["Fighter","Paladin"],{"armor":5,"magicResist":3}],
- ["helmet-heavy-10","Tinh thiết khôi","helmet",10,["Fighter","Paladin"],{"armor":9,"magicResist":5}],
- ["helmet-heavy-20","Bạch ngân khôi","helmet",20,["Fighter","Paladin"],{"armor":14,"magicResist":10}],
- ["helmet-heavy-30","Bạch kim khôi","helmet",30,["Fighter","Paladin"],{"armor":21,"magicResist":15}],
- ["armor-light-1","Tân thủ giáp","armor",1,["Rogue","Ranger"],{"armor":5,"magicResist":5}],
- ["armor-light-5","Thanh đồng giáp","armor",5,["Rogue","Ranger"],{"armor":8,"magicResist":8}],
- ["armor-light-15","Tinh thiết giáp","armor",15,["Rogue","Ranger"],{"armor":13,"magicResist":13}],
- ["armor-light-25","Bạch ngân giáp","armor",25,["Rogue","Ranger"],{"armor":20,"magicResist":20}],
- ["helmet-light-1","Tân thủ mạo","helmet",1,["Rogue","Ranger"],{"armor":2,"magicResist":2}],
- ["helmet-light-5","Thanh đồng mạo","helmet",5,["Rogue","Ranger"],{"armor":4,"magicResist":4}],
- ["helmet-light-10","Tinh thiết mạo","helmet",10,["Rogue","Ranger"],{"armor":7,"magicResist":7}],
- ["helmet-light-20","Bạch ngân mạo","helmet",20,["Rogue","Ranger"],{"armor":12,"magicResist":12}],
- ["helmet-light-30","Bạch kim mạo","helmet",30,["Rogue","Ranger"],{"armor":18,"magicResist":18}],
- ["armor-cloth-1","Tân thủ y","armor",1,["Warlock","Wizard"],{"armor":4,"magicResist":6}],
- ["armor-cloth-5","Thanh đồng y","armor",5,["Warlock","Wizard"],{"armor":6,"magicResist":10}],
- ["armor-cloth-15","Tinh thiết y","armor",15,["Warlock","Wizard"],{"armor":9,"magicResist":17}],
- ["armor-cloth-25","Bạch ngân y","armor",25,["Warlock","Wizard"],{"armor":14,"magicResist":26}],
- ["helmet-cloth-1","Tân thủ quan","helmet",1,["Warlock","Wizard"],{"armor":1,"magicResist":3}],
- ["helmet-cloth-5","Thanh đồng quan","helmet",5,["Warlock","Wizard"],{"armor":3,"magicResist":5}],
- ["helmet-cloth-10","Tinh thiết quan","helmet",10,["Warlock","Wizard"],{"armor":5,"magicResist":9}],
- ["helmet-cloth-20","Bạch ngân quan","helmet",20,["Warlock","Wizard"],{"armor":10,"magicResist":14}],
- ["helmet-cloth-30","Bạch kim quan","helmet",30,["Warlock","Wizard"],{"armor":15,"magicResist":21}],
- ["gloves-1","Găng tay tân thủ","gloves",1,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"accuracy":6}],
- ["gloves-5","Găng tay da thú","gloves",5,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"accuracy":11}],
- ["gloves-15","Găng tay tinh thiết","gloves",15,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"accuracy":17}],
- ["gloves-25","Găng tay bạch ngân","gloves",25,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"accuracy":24}],
- ["boots-1","Giày tân thủ","boots",1,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"evasion":3}],
- ["boots-5","Giày da thú","boots",5,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"evasion":6}],
- ["boots-15","Giày tinh thiết","boots",15,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"evasion":10}],
- ["boots-25","Giày bạch ngân","boots",25,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"evasion":15}],
- ["necklace-shell","Dây chuyền vỏ sò","necklace",10,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"innerPower":3,"energy":3}],
- ["necklace-pearl","Dây chuyền ngọc trai","necklace",10,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"strength":3,"health":8}],
- ["necklace-green","Dây chuyền lục thạch","necklace",20,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"innerPower":5,"energy":5}],
- ["necklace-gem","Dây chuyền bảo thạch","necklace",20,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"strength":5,"health":14}],
- ["necklace-silver","Dây Chuyền Địa Hạt","necklace",30,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"innerPower":9,"energy":9}],
- ["necklace-agate","Dây Chuyền Thiên Sa","necklace",30,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"strength":9,"health":22}],
- ["ring-shell","Nhẫn vỏ sò","ring",15,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"innerPower":5,"internalEnergy":1}],
- ["ring-pearl","Nhẫn ngọc trai","ring",15,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"strength":5,"critDamage":0.5}],
- ["ring-green","Nhẫn lục thạch","ring",25,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"innerPower":9,"internalEnergy":2}],
- ["ring-gem","Nhẫn bảo thạch","ring",25,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"strength":9,"critDamage":1}],
- ["weapon-fighter-40","Vọng Tinh Kiếm","weapon",40,["Fighter"],{"strength":48}],
- ["weapon-fighter-50","Huyễn Ảnh Ma Kiếm","weapon",50,["Fighter"],{"strength":59}],
- ["weapon-fighter-60","Xích Hồn Ma Kiếm","weapon",60,["Fighter"],{"strength":71}],
- ["weapon-paladin-40","Vọng Tinh Chùy","weapon",40,["Paladin"],{"strength":37,"innerPower":11}],
- ["weapon-paladin-50","Huyễn Ảnh Ma Chùy","weapon",50,["Paladin"],{"strength":45,"innerPower":14}],
- ["weapon-paladin-60","Xích Hồn Ma Chùy","weapon",60,["Paladin"],{"strength":53,"innerPower":18}],
- ["weapon-rogue-40","Vọng Tinh Song Đao","weapon",40,["Rogue"],{"strength":48}],
- ["weapon-rogue-50","Huyễn Ảnh Ma Đao","weapon",50,["Rogue"],{"strength":59}],
- ["weapon-rogue-60","Xích Hồn Ma Đao","weapon",60,["Rogue"],{"strength":71}],
- ["weapon-ranger-40","Vọng Tinh Cung","weapon",40,["Ranger"],{"strength":48}],
- ["weapon-ranger-50","Huyễn Ảnh Ma Cung","weapon",50,["Ranger"],{"strength":59}],
- ["weapon-ranger-60","Xích Hồn Ma Cung","weapon",60,["Ranger"],{"strength":71}],
- ["weapon-warlock-40","Vọng Tinh Thư","weapon",40,["Warlock"],{"strength":11,"innerPower":37}],
- ["weapon-warlock-50","Huyễn Ảnh Ma Thư","weapon",50,["Warlock"],{"strength":14,"innerPower":45}],
- ["weapon-warlock-60","Xích Hồn Ma Thư","weapon",60,["Warlock"],{"strength":18,"innerPower":53}],
- ["weapon-wizard-40","Vọng Tinh Trượng","weapon",40,["Wizard"],{"innerPower":50}],
- ["weapon-wizard-50","Huyễn Ảnh Ma Trượng","weapon",50,["Wizard"],{"innerPower":61}],
- ["weapon-wizard-60","Xích Hồn Ma Trượng","weapon",60,["Wizard"],{"innerPower":73}],
- ["helmet-heavy-45","Vọng Tinh Khôi","helmet",40,["Fighter","Paladin"],{"armor":29,"magicResist":19}],
- ["helmet-light-45","Vọng Tinh Mạo","helmet",40,["Rogue","Ranger"],{"armor":24,"magicResist":24}],
- ["helmet-cloth-45","Vọng Tinh Quan","helmet",40,["Warlock","Wizard"],{"armor":19,"magicResist":29}],
- ["helmet-heavy-55","Huyễn Ảnh Thần Khôi","helmet",50,["Fighter","Paladin"],{"armor":38,"magicResist":24}],
- ["helmet-light-55","Huyễn Ảnh Kim Mạo","helmet",50,["Rogue","Ranger"],{"armor":31,"magicResist":31}],
- ["helmet-cloth-55","Huyễn Ảnh Vân Quan","helmet",50,["Warlock","Wizard"],{"armor":24,"magicResist":38}],
- ["armor-heavy-35","Bạch Kim Khải","armor",35,["Fighter","Paladin"],{"armor":36,"magicResist":20}],
- ["armor-light-35","Bạch Kim Giáp","armor",35,["Rogue","Ranger"],{"armor":28,"magicResist":28}],
- ["armor-cloth-35","Bạch Kim Y","armor",35,["Warlock","Wizard"],{"armor":20,"magicResist":36}],
- ["armor-heavy-45","Vọng Tinh Khải","armor",45,["Fighter","Paladin"],{"armor":48,"magicResist":26}],
- ["armor-light-45","Vọng Tinh Giáp","armor",45,["Rogue","Ranger"],{"armor":37,"magicResist":37}],
- ["armor-cloth-45","Vọng Tinh Y","armor",45,["Warlock","Wizard"],{"armor":26,"magicResist":48}],
- ["armor-heavy-55","Huyễn Ảnh Thần Khải","armor",55,["Fighter","Paladin"],{"armor":60,"magicResist":32}],
- ["armor-light-55","Huyễn Ảnh Kim Giáp","armor",55,["Rogue","Ranger"],{"armor":46,"magicResist":46}],
- ["armor-cloth-55","Huyễn Ảnh Vân Y","armor",55,["Warlock","Wizard"],{"armor":32,"magicResist":60}],
- ["gloves-35","Găng tay bạch kim","gloves",35,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"accuracy":32}],
- ["gloves-45","Găng tay Vọng tinh","gloves",45,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"accuracy":41}],
- ["gloves-55","Găng tay Huyễn Ảnh","gloves",55,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"accuracy":51}],
- ["boots-35","Giày Bạch Kim","boots",35,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"evasion":22}],
- ["boots-45","Giày Vọng Tinh","boots",45,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"evasion":30}],
- ["boots-55","Giày Huyễn Ảnh","boots",55,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"evasion":39}],
- ["ring-earth","Nhẫn Địa Hạt","ring",35,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"innerPower":14,"internalEnergy":3}],
- ["ring-sky","Nhẫn Thiên Sa","ring",35,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"strength":14,"critDamage":1.5}],
- ["ring-blood","Nhẫn Ngưng Huyết","ring",45,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"strength":20,"critDamage":2}],
- ["ring-vital","Nhẫn Tinh Khí","ring",45,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"innerPower":20,"internalEnergy":4}],
- ["ring-demonslayer","Nhẫn Đồ Ma","ring",55,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"innerPower":27,"internalEnergy":5}],
- ["ring-ward","Nhẫn Phục Yêu","ring",55,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"strength":27,"critDamage":2.5}],
- ["necklace-blood","Dây Chuyền Ngưng Huyết","necklace",40,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"strength":14,"health":31}],
- ["necklace-vital","Dây Chuyền Tinh Khí","necklace",40,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"innerPower":14,"energy":15}],
- ["necklace-demonslayer","Dây chuyền Đồ Ma","necklace",50,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"innerPower":20,"energy":22}],
- ["necklace-ward","Dây Chuyền Phục Yêu","necklace",50,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"strength":20,"health":41}],
- ["necklace-auspice","Dây chuyền Tường Thụy","necklace",60,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"innerPower":27,"energy":30}],
- ["necklace-soul","Dây Chuyền Ma Phách","necklace",60,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"strength":27,"health":66}],
- ["helmet-heavy-60","Xích Hồn Thần Khôi","helmet",60,["Fighter","Paladin"],{"armor":49,"magicResist":31}],
- ["helmet-light-60","Xích Hồn Kim Mạo","helmet",60,["Rogue","Ranger"],{"armor":40,"magicResist":40}],
- ["helmet-cloth-60","Xích Hồn Vân Quan","helmet",60,["Warlock","Wizard"],{"armor":31,"magicResist":49}],
- ["armor-heavy-65","Xích Hồn Đế Khải","armor",65,["Fighter","Paladin"],{"armor":73,"magicResist":37}],
- ["armor-light-65","Xích Hồn Huyền Giáp","armor",65,["Rogue","Ranger"],{"armor":55,"magicResist":55}],
- ["armor-cloth-65","Xích Hồn Tâm Y","armor",65,["Warlock","Wizard"],{"armor":37,"magicResist":73}],
- ["gloves-65","Găng tay Xích Hồn","gloves",65,ALL,{"accuracy":62}],
- // Keep the original item ID for existing inventory and rolled equipment.
- ["boots-55-tu-vi","Giày Xích Hồn","boots",65,ALL,{"evasion":49}],
- ["ring-soul","Nhẫn Ma Phách","ring",65,ALL,{"strength":35,"critDamage":3}],
- ["ring-auspice","Nhẫn Tường Thụy","ring",65,ALL,{"innerPower":35,"internalEnergy":6}],
+ ["weapon-fighter-1","Kiếm tân thủ","weapon",1,["Fighter"],{"strength":8.0}],
+ ["weapon-fighter-5","Kiếm đồng","weapon",5,["Fighter"],{"strength":14.0}],
+ ["weapon-fighter-10","Đoản kiếm","weapon",10,["Fighter"],{"strength":21.0}],
+ ["weapon-fighter-20","Tinh thiết kiếm","weapon",20,["Fighter"],{"strength":29.0}],
+ ["weapon-fighter-30","Bạch kim kiếm","weapon",30,["Fighter"],{"strength":38.0}],
+ ["weapon-paladin-1","Chùy tân thủ","weapon",1,["Paladin"],{"strength":6.0,"innerPower":2.0}],
+ ["weapon-paladin-5","Chùy đồng","weapon",5,["Paladin"],{"strength":11.0,"innerPower":3.0}],
+ ["weapon-paladin-10","Chùy gai","weapon",10,["Paladin"],{"strength":17.0,"innerPower":4.0}],
+ ["weapon-paladin-20","Tinh thiết chùy","weapon",20,["Paladin"],{"strength":23.0,"innerPower":6.0}],
+ ["weapon-paladin-30","Bạch kim chùy","weapon",30,["Paladin"],{"strength":30.0,"innerPower":8.0}],
+ ["weapon-rogue-1","Song đao tân thủ","weapon",1,["Rogue"],{"strength":8.0}],
+ ["weapon-rogue-5","Song đao đồng","weapon",5,["Rogue"],{"strength":14.0}],
+ ["weapon-rogue-10","Song đao gai","weapon",10,["Rogue"],{"strength":21.0}],
+ ["weapon-rogue-20","Song đao bạch ngân","weapon",20,["Rogue"],{"strength":29.0}],
+ ["weapon-rogue-30","Song đao truy sát","weapon",30,["Rogue"],{"strength":38.0}],
+ ["weapon-ranger-1","Cung tân thủ","weapon",1,["Ranger"],{"strength":8.0}],
+ ["weapon-ranger-5","Cung gỗ sồi","weapon",5,["Ranger"],{"strength":14.0}],
+ ["weapon-ranger-10","Đồng trường cung","weapon",10,["Ranger"],{"strength":21.0}],
+ ["weapon-ranger-20","Bạch ngân cung","weapon",20,["Ranger"],{"strength":29.0}],
+ ["weapon-ranger-30","Bạch kim cung","weapon",30,["Ranger"],{"strength":38.0}],
+ ["weapon-warlock-1","Sách tân thủ","weapon",1,["Warlock"],{"strength":2.0,"innerPower":6.0}],
+ ["weapon-warlock-5","Sách phép cũ nát","weapon",5,["Warlock"],{"strength":3.0,"innerPower":11.0}],
+ ["weapon-warlock-10","Sách phép tập sự","weapon",10,["Warlock"],{"strength":4.0,"innerPower":17.0}],
+ ["weapon-warlock-20","Sách phép nâng cao","weapon",20,["Warlock"],{"strength":6.0,"innerPower":23.0}],
+ ["weapon-warlock-30","Sách phép cội nguồn","weapon",30,["Warlock"],{"strength":8.0,"innerPower":30.0}],
+ ["weapon-wizard-1","Trượng tân thủ","weapon",1,["Wizard"],{"innerPower":10.0}],
+ ["weapon-wizard-5","Trượng gỗ sồi","weapon",5,["Wizard"],{"innerPower":16.0}],
+ ["weapon-wizard-10","Đồng thanh trượng","weapon",10,["Wizard"],{"innerPower":23.0}],
+ ["weapon-wizard-20","Tinh thiết trượng","weapon",20,["Wizard"],{"innerPower":31.0}],
+ ["weapon-wizard-30","Bạch kim trượng","weapon",30,["Wizard"],{"innerPower":40.0}],
+ ["armor-heavy-1","Tân thủ khải","armor",1,["Fighter","Paladin"],{"armor":6.0,"magicResist":4.0,"health":10.0}],
+ ["armor-heavy-5","Thanh đồng khải","armor",5,["Fighter","Paladin"],{"armor":10.0,"magicResist":6.0,"health":16.0}],
+ ["armor-heavy-15","Tinh thiết khải","armor",15,["Fighter","Paladin"],{"armor":17.0,"magicResist":9.0,"health":26.0}],
+ ["armor-heavy-25","Bạch ngân khải","armor",25,["Fighter","Paladin"],{"armor":26.0,"magicResist":14.0,"health":40.0}],
+ ["helmet-heavy-1","Tân thủ khôi","helmet",1,["Fighter","Paladin"],{"armor":3.0,"magicResist":1.0,"health":4.0}],
+ ["helmet-heavy-5","Thanh đồng khôi","helmet",5,["Fighter","Paladin"],{"armor":5.0,"magicResist":3.0,"health":8.0}],
+ ["helmet-heavy-10","Tinh thiết khôi","helmet",10,["Fighter","Paladin"],{"armor":9.0,"magicResist":5.0,"health":14.0}],
+ ["helmet-heavy-20","Bạch ngân khôi","helmet",20,["Fighter","Paladin"],{"armor":14.0,"magicResist":10.0,"health":24.0}],
+ ["helmet-heavy-30","Bạch kim khôi","helmet",30,["Fighter","Paladin"],{"armor":21.0,"magicResist":15.0,"health":36.0}],
+ ["armor-light-1","Tân thủ giáp","armor",1,["Rogue","Ranger"],{"armor":5.0,"magicResist":5.0,"health":10.0}],
+ ["armor-light-5","Thanh đồng giáp","armor",5,["Rogue","Ranger"],{"armor":8.0,"magicResist":8.0,"health":16.0}],
+ ["armor-light-15","Tinh thiết giáp","armor",15,["Rogue","Ranger"],{"armor":13.0,"magicResist":13.0,"health":26.0}],
+ ["armor-light-25","Bạch ngân giáp","armor",25,["Rogue","Ranger"],{"armor":20.0,"magicResist":20.0,"health":40.0}],
+ ["helmet-light-1","Tân thủ mạo","helmet",1,["Rogue","Ranger"],{"armor":2.0,"magicResist":2.0,"health":4.0}],
+ ["helmet-light-5","Thanh đồng mạo","helmet",5,["Rogue","Ranger"],{"armor":4.0,"magicResist":4.0,"health":8.0}],
+ ["helmet-light-10","Tinh thiết mạo","helmet",10,["Rogue","Ranger"],{"armor":7.0,"magicResist":7.0,"health":14.0}],
+ ["helmet-light-20","Bạch ngân mạo","helmet",20,["Rogue","Ranger"],{"armor":12.0,"magicResist":12.0,"health":24.0}],
+ ["helmet-light-30","Bạch kim mạo","helmet",30,["Rogue","Ranger"],{"armor":18.0,"magicResist":18.0,"health":36.0}],
+ ["armor-cloth-1","Tân thủ y","armor",1,["Warlock","Wizard"],{"armor":4.0,"magicResist":6.0,"health":10.0}],
+ ["armor-cloth-5","Thanh đồng y","armor",5,["Warlock","Wizard"],{"armor":6.0,"magicResist":10.0,"health":16.0}],
+ ["armor-cloth-15","Tinh thiết y","armor",15,["Warlock","Wizard"],{"armor":9.0,"magicResist":17.0,"health":26.0}],
+ ["armor-cloth-25","Bạch ngân y","armor",25,["Warlock","Wizard"],{"armor":14.0,"magicResist":26.0,"health":40.0}],
+ ["helmet-cloth-1","Tân thủ quan","helmet",1,["Warlock","Wizard"],{"armor":1.0,"magicResist":3.0,"health":4.0}],
+ ["helmet-cloth-5","Thanh đồng quan","helmet",5,["Warlock","Wizard"],{"armor":3.0,"magicResist":5.0,"health":10.0}],
+ ["helmet-cloth-10","Tinh thiết quan","helmet",10,["Warlock","Wizard"],{"armor":5.0,"magicResist":9.0,"health":14.0}],
+ ["helmet-cloth-20","Bạch ngân quan","helmet",20,["Warlock","Wizard"],{"armor":10.0,"magicResist":14.0,"health":24.0}],
+ ["helmet-cloth-30","Bạch kim quan","helmet",30,["Warlock","Wizard"],{"armor":15.0,"magicResist":21.0,"health":36.0}],
+ ["gloves-1","Găng tay tân thủ","gloves",1,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"accuracy":6.0}],
+ ["gloves-5","Găng tay da thú","gloves",5,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"accuracy":11.0}],
+ ["gloves-15","Găng tay tinh thiết","gloves",15,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"accuracy":17.0}],
+ ["gloves-25","Găng tay bạch ngân","gloves",25,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"accuracy":24.0}],
+ ["boots-1","Giày tân thủ","boots",1,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"evasion":3.0}],
+ ["boots-5","Giày da thú","boots",5,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"evasion":6.0}],
+ ["boots-15","Giày tinh thiết","boots",15,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"evasion":10.0}],
+ ["boots-25","Giày bạch ngân","boots",25,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"evasion":15.0}],
+ ["necklace-shell","Dây chuyền vỏ sò","necklace",10,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"innerPower":3.0,"energy":3.0}],
+ ["necklace-pearl","Dây chuyền ngọc trai","necklace",10,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"strength":3.0,"health":6.0}],
+ ["necklace-green","Dây chuyền lục thạch","necklace",20,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"innerPower":5.0,"energy":5.0}],
+ ["necklace-gem","Dây chuyền bảo thạch","necklace",20,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"strength":5.0,"health":10.0}],
+ ["necklace-silver","Dây Chuyền Địa Hạt","necklace",30,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"strength":9.0,"health":19.0}],
+ ["necklace-agate","Dây Chuyền Thiên Sa","necklace",30,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"innerPower":9.0,"energy":10.0}],
+ ["ring-shell","Nhẫn vỏ sò","ring",15,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"innerPower":5.0,"internalEnergy":1.0}],
+ ["ring-pearl","Nhẫn ngọc trai","ring",15,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"strength":5.0,"critDamage":0.5}],
+ ["ring-green","Nhẫn lục thạch","ring",25,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"innerPower":9.0,"internalEnergy":2.0}],
+ ["ring-gem","Nhẫn bảo thạch","ring",25,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"strength":9.0,"critDamage":1.0}],
+ ["weapon-fighter-40","Vọng Tinh Kiếm","weapon",40,["Fighter"],{"strength":48.0}],
+ ["weapon-fighter-50","Huyễn Ảnh Ma Kiếm","weapon",50,["Fighter"],{"strength":59.0}],
+ ["weapon-fighter-60","Xích Hồn Ma Kiếm","weapon",60,["Fighter"],{"strength":71.0}],
+ ["weapon-paladin-40","Vọng Tinh Chùy","weapon",40,["Paladin"],{"strength":37.0,"innerPower":11.0}],
+ ["weapon-paladin-50","Huyễn Ảnh Ma Chùy","weapon",50,["Paladin"],{"strength":45.0,"innerPower":14.0}],
+ ["weapon-paladin-60","Xích Hồn Ma Chùy","weapon",60,["Paladin"],{"strength":53.0,"innerPower":18.0}],
+ ["weapon-rogue-40","Vọng Tinh Song Đao","weapon",40,["Rogue"],{"strength":48.0}],
+ ["weapon-rogue-50","Huyễn Ảnh Ma Đao","weapon",50,["Rogue"],{"strength":59.0}],
+ ["weapon-rogue-60","Xích Hồn Ma Đao","weapon",60,["Rogue"],{"strength":71.0}],
+ ["weapon-ranger-40","Vọng Tinh Cung","weapon",40,["Ranger"],{"strength":48.0}],
+ ["weapon-ranger-50","Huyễn Ảnh Ma Cung","weapon",50,["Ranger"],{"strength":59.0}],
+ ["weapon-ranger-60","Xích Hồn Ma Cung","weapon",60,["Ranger"],{"strength":71.0}],
+ ["weapon-warlock-40","Vọng Tinh Thư","weapon",40,["Warlock"],{"strength":11.0,"innerPower":37.0}],
+ ["weapon-warlock-50","Huyễn Ảnh Ma Thư","weapon",50,["Warlock"],{"strength":14.0,"innerPower":45.0}],
+ ["weapon-warlock-60","Xích Hồn Ma Thư","weapon",60,["Warlock"],{"strength":18.0,"innerPower":53.0}],
+ ["weapon-wizard-40","Vọng Tinh Trượng","weapon",40,["Wizard"],{"innerPower":50.0}],
+ ["weapon-wizard-50","Huyễn Ảnh Ma Trượng","weapon",50,["Wizard"],{"innerPower":61.0}],
+ ["weapon-wizard-60","Xích Hồn Ma Trượng","weapon",60,["Wizard"],{"innerPower":73.0}],
+ ["helmet-heavy-45","Vọng Tinh Khôi","helmet",40,["Fighter","Paladin"],{"armor":29.0,"magicResist":19.0,"health":48.0}],
+ ["helmet-light-45","Vọng Tinh Mạo","helmet",40,["Rogue","Ranger"],{"armor":24.0,"magicResist":24.0,"health":48.0}],
+ ["helmet-cloth-45","Vọng Tinh Quan","helmet",40,["Warlock","Wizard"],{"armor":19.0,"magicResist":29.0,"health":48.0}],
+ ["helmet-heavy-55","Huyễn Ảnh Thần Khôi","helmet",50,["Fighter","Paladin"],{"armor":38.0,"magicResist":24.0,"health":62.0}],
+ ["helmet-light-55","Huyễn Ảnh Kim Mạo","helmet",50,["Rogue","Ranger"],{"armor":31.0,"magicResist":31.0,"health":62.0}],
+ ["helmet-cloth-55","Huyễn Ảnh Vân Quan","helmet",50,["Warlock","Wizard"],{"armor":24.0,"magicResist":38.0,"health":62.0}],
+ ["armor-heavy-35","Bạch Kim Khải","armor",35,["Fighter","Paladin"],{"armor":36.0,"magicResist":20.0,"health":56.0}],
+ ["armor-light-35","Bạch Kim Giáp","armor",35,["Rogue","Ranger"],{"armor":28.0,"magicResist":28.0,"health":56.0}],
+ ["armor-cloth-35","Bạch Kim Y","armor",35,["Warlock","Wizard"],{"armor":20.0,"magicResist":36.0,"health":56.0}],
+ ["armor-heavy-45","Vọng Tinh Khải","armor",45,["Fighter","Paladin"],{"armor":48.0,"magicResist":26.0,"health":74.0}],
+ ["armor-light-45","Vọng Tinh Giáp","armor",45,["Rogue","Ranger"],{"armor":37.0,"magicResist":37.0,"health":74.0}],
+ ["armor-cloth-45","Vọng Tinh Y","armor",45,["Warlock","Wizard"],{"armor":26.0,"magicResist":48.0,"health":74.0}],
+ ["armor-heavy-55","Huyễn Ảnh Thần Khải","armor",55,["Fighter","Paladin"],{"armor":60.0,"magicResist":32.0,"health":92.0}],
+ ["armor-light-55","Huyễn Ảnh Kim Giáp","armor",55,["Rogue","Ranger"],{"armor":46.0,"magicResist":46.0,"health":92.0}],
+ ["armor-cloth-55","Huyễn Ảnh Vân Y","armor",55,["Warlock","Wizard"],{"armor":32.0,"magicResist":60.0,"health":92.0}],
+ ["gloves-35","Găng tay bạch kim","gloves",35,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"accuracy":32.0}],
+ ["gloves-45","Găng tay Vọng tinh","gloves",45,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"accuracy":41.0}],
+ ["gloves-55","Găng tay Huyễn Ảnh","gloves",55,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"accuracy":51.0}],
+ ["boots-35","Giày Bạch Kim","boots",35,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"evasion":22.0}],
+ ["boots-45","Giày Vọng Tinh","boots",45,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"evasion":30.0}],
+ ["boots-55","Giày Huyễn Ảnh","boots",55,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"evasion":39.0}],
+ ["ring-earth","Nhẫn Địa Hạt","ring",35,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"innerPower":14.0,"internalEnergy":3.0}],
+ ["ring-sky","Nhẫn Thiên Sa","ring",35,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"strength":14.0,"critDamage":1.5}],
+ ["ring-blood","Nhẫn Ngưng Huyết","ring",45,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"strength":20.0,"critDamage":2.0}],
+ ["ring-vital","Nhẫn Tinh Khí","ring",45,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"innerPower":20.0,"internalEnergy":4.0}],
+ ["ring-demonslayer","Nhẫn Đồ Ma","ring",55,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"innerPower":27.0,"internalEnergy":5.0}],
+ ["ring-ward","Nhẫn Phục Yêu","ring",55,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"strength":27.0,"critDamage":2.5}],
+ ["necklace-blood","Dây Chuyền Ngưng Huyết","necklace",40,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"strength":14.0,"health":30.0}],
+ ["necklace-vital","Dây Chuyền Tinh Khí","necklace",40,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"innerPower":14.0,"energy":16.0}],
+ ["necklace-demonslayer","Dây chuyền Đồ Ma","necklace",50,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"strength":20.0,"health":42.0}],
+ ["necklace-ward","Dây Chuyền Phục Yêu","necklace",50,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"innerPower":20.0,"energy":22.0}],
+ ["necklace-auspice","Dây chuyền Tường Thụy","necklace",60,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"innerPower":27.0,"energy":30.0}],
+ ["necklace-soul","Dây Chuyền Ma Phách","necklace",60,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"strength":27.0,"health":57.0}],
+ ["helmet-heavy-60","Xích Hồn Thần Khôi","helmet",60,["Fighter","Paladin"],{"armor":49.0,"magicResist":31.0,"health":80.0}],
+ ["helmet-light-60","Xích Hồn Kim Mạo","helmet",60,["Rogue","Ranger"],{"armor":40.0,"magicResist":40.0,"health":80.0}],
+ ["helmet-cloth-60","Xích Hồn Vân Quan","helmet",60,["Warlock","Wizard"],{"armor":31.0,"magicResist":49.0,"health":80.0}],
+ ["armor-heavy-65","Xích Hồn Đế Khải","armor",65,["Fighter","Paladin"],{"armor":73.0,"magicResist":37.0,"health":110.0}],
+ ["armor-light-65","Xích Hồn Huyền Giáp","armor",65,["Rogue","Ranger"],{"armor":55.0,"magicResist":55.0,"health":110.0}],
+ ["armor-cloth-65","Xích Hồn Tâm Y","armor",65,["Warlock","Wizard"],{"armor":37.0,"magicResist":73.0,"health":110.0}],
+ ["gloves-65","Găng tay Xích Hồn","gloves",65,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"accuracy":62.0}],
+ ["boots-55-tu-vi","Giày Xích Hồn","boots",65,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"evasion":49.0}],
+ ["ring-soul","Nhẫn Ma Phách","ring",65,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"strength":35.0,"critDamage":3.0}],
+ ["ring-auspice","Nhẫn Tường Thụy","ring",65,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"innerPower":35.0,"internalEnergy":6.0}],
+ ["weapon-fighter-70","Tử Vi Tiên Kiếm","weapon",70,["Fighter"],{"strength":84.0}],
+ ["weapon-paladin-70","Tử Vi Tiên Chùy","weapon",70,["Paladin"],{"strength":63.0,"innerPower":21.0}],
+ ["weapon-rogue-70","Tử Vi Đế Đao","weapon",70,["Rogue"],{"strength":84.0}],
+ ["weapon-ranger-70","Tử Vi Đế Cung","weapon",70,["Ranger"],{"strength":84.0}],
+ ["weapon-warlock-70","Tử Vi Huyền Thư","weapon",70,["Warlock"],{"strength":21.0,"innerPower":63.0}],
+ ["weapon-wizard-70","Tử Vi Huyền Trượng","weapon",70,["Wizard"],{"innerPower":88.0}],
+ ["weapon-fighter-80","Nguyệt Ma Tiên Kiếm","weapon",80,["Fighter"],{"strength":98.0}],
+ ["weapon-paladin-80","Nguyệt Ma Tiên Chùy","weapon",80,["Paladin"],{"strength":74.0,"innerPower":24.0}],
+ ["weapon-rogue-80","Nguyệt Ma Đế Đao","weapon",80,["Rogue"],{"strength":98.0}],
+ ["weapon-ranger-80","Nguyệt Ma Đế Cung","weapon",80,["Ranger"],{"strength":98.0}],
+ ["weapon-warlock-80","Nguyệt Ma Huyền Thư","weapon",80,["Warlock"],{"strength":24.0,"innerPower":74.0}],
+ ["weapon-wizard-80","Nguyệt Ma Huyền Trượng","weapon",80,["Wizard"],{"innerPower":102.0}],
+ ["weapon-fighter-90","Thiên Cang Tiên Kiếm","weapon",90,["Fighter"],{"strength":113.0}],
+ ["weapon-paladin-90","Thiên Cang Tiên Chùy","weapon",90,["Paladin"],{"strength":86.0,"innerPower":27.0}],
+ ["weapon-rogue-90","Thiên Cang Đế Đao","weapon",90,["Rogue"],{"strength":113.0}],
+ ["weapon-ranger-90","Thiên Cang Đế Cung","weapon",90,["Ranger"],{"strength":113.0}],
+ ["weapon-warlock-90","Thiên Cang Huyền Thư","weapon",90,["Warlock"],{"strength":27.0,"innerPower":86.0}],
+ ["weapon-wizard-90","Thiên Cang Huyền Trượng","weapon",90,["Wizard"],{"innerPower":117.0}],
+ ["weapon-fighter-100","Phục Long Tiên Kiếm","weapon",100,["Fighter"],{"strength":129.0}],
+ ["weapon-paladin-100","Phục Long Tiên Chùy","weapon",100,["Paladin"],{"strength":99.0,"innerPower":30.0}],
+ ["weapon-rogue-100","Phục Long Đế Đao","weapon",100,["Rogue"],{"strength":129.0}],
+ ["weapon-ranger-100","Phục Long Đế Cung","weapon",100,["Ranger"],{"strength":129.0}],
+ ["weapon-warlock-100","Phục Long Huyền Thư","weapon",100,["Warlock"],{"strength":30.0,"innerPower":99.0}],
+ ["weapon-wizard-100","Phục Long Huyền Trượng","weapon",100,["Wizard"],{"innerPower":133.0}],
+ ["helmet-heavy-70","Tử Vi Thần Khôi","helmet",70,["Fighter","Paladin"],{"armor":61.0,"magicResist":39.0,"health":100.0}],
+ ["helmet-light-70","Tử Vi Kim Mạo","helmet",70,["Rogue","Ranger"],{"armor":50.0,"magicResist":50.0,"health":100.0}],
+ ["helmet-cloth-70","Tử Vi Vân Quan","helmet",70,["Warlock","Wizard"],{"armor":39.0,"magicResist":61.0,"health":100.0}],
+ ["helmet-heavy-80","Nguyệt Ma Thần Khôi","helmet",80,["Fighter","Paladin"],{"armor":74.0,"magicResist":52.0,"health":126.0}],
+ ["helmet-light-80","Nguyệt Ma Kim Mạo","helmet",80,["Rogue","Ranger"],{"armor":63.0,"magicResist":63.0,"health":126.0}],
+ ["helmet-cloth-80","Nguyệt Ma Vân Quan","helmet",80,["Warlock","Wizard"],{"armor":52.0,"magicResist":74.0,"health":126.0}],
+ ["helmet-heavy-90","Thiên Cang Thần Khôi","helmet",90,["Fighter","Paladin"],{"armor":88.0,"magicResist":66.0,"health":154.0}],
+ ["helmet-light-90","Thiên Cang Kim Mạo","helmet",90,["Rogue","Ranger"],{"armor":77.0,"magicResist":77.0,"health":154.0}],
+ ["helmet-cloth-90","Thiên Cang Vân Quan","helmet",90,["Warlock","Wizard"],{"armor":66.0,"magicResist":88.0,"health":154.0}],
+ ["helmet-heavy-100","Phục Long Thần Khôi","helmet",100,["Fighter","Paladin"],{"armor":103.0,"magicResist":81.0,"health":184.0}],
+ ["helmet-light-100","Phục Long Kim Mạo","helmet",100,["Rogue","Ranger"],{"armor":92.0,"magicResist":92.0,"health":184.0}],
+ ["helmet-cloth-100","Phục Long Vân Quan","helmet",100,["Warlock","Wizard"],{"armor":81.0,"magicResist":113.0,"health":184.0}],
+ ["armor-heavy-75","Tử Vi Đế Khải","armor",75,["Fighter","Paladin"],{"armor":87.0,"magicResist":45.0,"health":132.0}],
+ ["armor-light-75","Tử Vi Huyền Giáp","armor",75,["Rogue","Ranger"],{"armor":66.0,"magicResist":66.0,"health":132.0}],
+ ["armor-cloth-75","Tử Vi Tâm Y","armor",75,["Warlock","Wizard"],{"armor":45.0,"magicResist":87.0,"health":132.0}],
+ ["armor-heavy-85","Nguyệt Ma Đế Khải","armor",85,["Fighter","Paladin"],{"armor":102.0,"magicResist":56.0,"health":158.0}],
+ ["armor-light-85","Nguyệt Ma Huyền Giáp","armor",85,["Rogue","Ranger"],{"armor":79.0,"magicResist":79.0,"health":158.0}],
+ ["armor-cloth-85","Nguyệt Ma Tâm Y","armor",85,["Warlock","Wizard"],{"armor":56.0,"magicResist":102.0,"health":158.0}],
+ ["armor-heavy-95","Thiên Cang Đế Khải","armor",95,["Fighter","Paladin"],{"armor":118.0,"magicResist":68.0,"health":186.0}],
+ ["armor-light-95","Thiên Cang Huyền Giáp","armor",95,["Rogue","Ranger"],{"armor":93.0,"magicResist":93.0,"health":186.0}],
+ ["armor-cloth-95","Thiên Cang Tâm Y","armor",95,["Warlock","Wizard"],{"armor":68.0,"magicResist":118.0,"health":186.0}],
+ ["armor-heavy-105","Phục Long Đế Khải","armor",105,["Fighter","Paladin"],{"armor":125.0,"magicResist":81.0,"health":206.0}],
+ ["armor-light-105","Phục Long Huyền Giáp","armor",105,["Rogue","Ranger"],{"armor":103.0,"magicResist":103.0,"health":206.0}],
+ ["armor-cloth-105","Phục Long Tâm Y","armor",105,["Warlock","Wizard"],{"armor":81.0,"magicResist":125.0,"health":206.0}],
+ ["gloves-75","Găng tay Tử Vi","gloves",75,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"accuracy":74.0}],
+ ["gloves-85","Găng tay Nguyệt Ma","gloves",85,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"accuracy":87.0}],
+ ["gloves-95","Găng tay Thiên Cang","gloves",95,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"accuracy":101.0}],
+ ["gloves-105","Găng tay Phục Long","gloves",105,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"accuracy":116.0}],
+ ["boots-75","Giày Tử Vi","boots",75,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"evasion":60.0}],
+ ["boots-85","Giày Nguyệt Ma","boots",85,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"evasion":72.0}],
+ ["boots-95","Giày Thiên Cang","boots",95,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"evasion":85.0}],
+ ["boots-105","Giày Phục Long","boots",105,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"evasion":99.0}],
+ ["ring-physical-75","Nhẫn Thất Sát","ring",75,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"strength":44.0,"critDamage":3.5}],
+ ["ring-magic-75","Nhẫn Cửu Thiên","ring",75,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"innerPower":44.0,"internalEnergy":7.0}],
+ ["ring-physical-85","Nhẫn Địa Sát","ring",85,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"strength":54.0,"critDamage":4.0}],
+ ["ring-magic-85","Nhẫn Thiên La","ring",85,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"innerPower":54.0,"internalEnergy":8.0}],
+ ["ring-physical-95","Nhẫn Phách Hồn","ring",95,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"strength":65.0,"critDamage":4.5}],
+ ["ring-magic-95","Nhẫn Thủy Ngục","ring",95,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"innerPower":65.0,"internalEnergy":8.0}],
+ ["ring-physical-105","Nhẫn Phục Hổ","ring",105,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"strength":77.0,"critDamage":5.0}],
+ ["ring-magic-105","Nhẫn La Hán","ring",105,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"innerPower":77.0,"internalEnergy":9.0}],
+ ["necklace-physical-70","Dây Chuyền Thất Sát","necklace",70,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"strength":35.0,"health":73.0}],
+ ["necklace-magic-70","Dây chuyền Cửu Thiên","necklace",70,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"innerPower":35.0,"energy":38.0}],
+ ["necklace-physical-80","Dây Chuyền Địa Sát","necklace",80,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"strength":44.0,"health":91.0}],
+ ["necklace-magic-80","Dây chuyền Thiên La","necklace",80,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"innerPower":44.0,"energy":47.0}],
+ ["necklace-physical-90","Dây Chuyền Phách Hồn","necklace",90,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"strength":54.0,"health":112.0}],
+ ["necklace-magic-90","Dây chuyền Thủy Ngục","necklace",90,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"innerPower":54.0,"energy":58.0}],
+ ["necklace-physical-100","Dây Chuyền Phục Hổ","necklace",100,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"strength":65.0,"health":134.0}],
+ ["necklace-magic-100","Dây chuyền La Hán","necklace",100,["Fighter","Paladin","Rogue","Ranger","Warlock","Wizard"],{"innerPower":65.0,"energy":69.0}]
 ];
 for(const definition of DEFINITIONS)add(...definition);
 
@@ -586,18 +657,84 @@ const TOMB_SET_CLASSES=[
  ['Wizard','Pháp Sư Linh Động','cloth',['Trượng','Quan','Y','Thủ','Lý'],{innerPower:61}]
 ];
 const TOMB_SET_PROTECTION={
- heavy:{helmet:{armor:32,magicResist:22},armor:{armor:55,magicResist:31,health:55}},
- light:{helmet:{armor:27,magicResist:27},armor:{armor:43,magicResist:43,critChance:5}},
- cloth:{helmet:{armor:22,magicResist:32},armor:{armor:31,magicResist:55,energy:12}}
+ "heavy": {
+  "helmet": {
+   "armor": 32.0,
+   "magicResist": 22.0,
+   "health": 54.0
+  },
+  "armor": {
+   "armor": 55.0,
+   "magicResist": 31.0,
+   "health": 86.0
+  }
+ },
+ "light": {
+  "helmet": {
+   "armor": 27.0,
+   "magicResist": 27.0,
+   "health": 54.0
+  },
+  "armor": {
+   "armor": 43.0,
+   "magicResist": 43.0,
+   "health": 86.0
+  }
+ },
+ "cloth": {
+  "helmet": {
+   "armor": 22.0,
+   "magicResist": 32.0,
+   "health": 54.0
+  },
+  "armor": {
+   "armor": 31.0,
+   "magicResist": 55.0,
+   "health": 86.0
+  }
+ }
 };
 const SIGNATURE_50_WEAPONS={
  Fighter:{strength:90},Paladin:{strength:68,innerPower:22},Rogue:{strength:90},
  Ranger:{strength:90},Warlock:{strength:22,innerPower:68},Wizard:{innerPower:93}
 };
 const SIGNATURE_50_PROTECTION={
- heavy:{helmet:{armor:58,magicResist:36},armor:{armor:91,magicResist:49,health:90}},
- light:{helmet:{armor:47,magicResist:47},armor:{armor:70,magicResist:70,critChance:7.5}},
- cloth:{helmet:{armor:36,magicResist:58},armor:{armor:49,magicResist:91,energy:20}}
+ "heavy": {
+  "helmet": {
+   "armor": 58.0,
+   "magicResist": 36.0,
+   "health": 94.0
+  },
+  "armor": {
+   "armor": 91.0,
+   "magicResist": 49.0,
+   "health": 140.0
+  }
+ },
+ "light": {
+  "helmet": {
+   "armor": 47.0,
+   "magicResist": 47.0,
+   "health": 94.0
+  },
+  "armor": {
+   "armor": 70.0,
+   "magicResist": 70.0,
+   "health": 140.0
+  }
+ },
+ "cloth": {
+  "helmet": {
+   "armor": 36.0,
+   "magicResist": 58.0,
+   "health": 94.0
+  },
+  "armor": {
+   "armor": 49.0,
+   "magicResist": 91.0,
+   "health": 140.0
+  }
+ }
 };
 const signatureMagicJewelry=(classId,slot)=>(slot==='ring'?['Warlock','Wizard']:['Paladin','Wizard']).includes(classId);
 const SIGNATURE_30_TEMPLATES=TOMB_SET_CLASSES.flatMap(([classId,setName,family,suffixes,weapon])=>{
@@ -608,8 +745,8 @@ const SIGNATURE_30_TEMPLATES=TOMB_SET_CLASSES.flatMap(([classId,setName,family,s
   ['armor',35,`armor-${family}-35`,suffixes[2],protection.armor],
   ['gloves',35,'gloves-35',suffixes[3],{accuracy:36}],
   ['boots',35,'boots-35',suffixes[4],{evasion:25}],
-  ['ring',35,signatureMagicJewelry(classId,'ring')?'ring-sky':'ring-earth','Giới',signatureMagicJewelry(classId,'ring')?{innerPower:16,internalEnergy:5}:{strength:16,critDamage:1.7}],
-  ['necklace',30,signatureMagicJewelry(classId,'necklace')?'necklace-agate':'necklace-silver','Liên',signatureMagicJewelry(classId,'necklace')?{innerPower:11,energy:12}:{strength:11,health:26}]
+  ['ring',35,signatureMagicJewelry(classId,'ring')?'ring-earth':'ring-sky','Giới',signatureMagicJewelry(classId,'ring')?{innerPower:16,internalEnergy:5}:{strength:16,critDamage:1.7}],
+  ['necklace',30,signatureMagicJewelry(classId,'necklace')?'necklace-agate':'necklace-silver','Liên',signatureMagicJewelry(classId,'necklace')?{innerPower:11,energy:12}:{strength:11,health:23}]
  ];
  return pieces.map(([slot,requiredLevel,artTemplateId,suffix,primary])=>({
   id:`tomb-${classKey}-${slot}`,setId:classKey,setName,setTier:30,slot,requiredLevel,artTemplateId,
@@ -623,7 +760,7 @@ const TOMB_SET_TEMPLATES=[...SIGNATURE_30_TEMPLATES,...SIGNATURE_30_TEMPLATES.ma
   weapon:SIGNATURE_50_WEAPONS[classId],...SIGNATURE_50_PROTECTION[family],
   gloves:{accuracy:77},boots:{evasion:59},
   ring:signatureMagicJewelry(classId,'ring')?{innerPower:41,internalEnergy:8}:{strength:41,critDamage:3.8},
-  necklace:signatureMagicJewelry(classId,'necklace')?{innerPower:30,energy:33}:{strength:30,health:62}
+  necklace:signatureMagicJewelry(classId,'necklace')?{innerPower:30,energy:32}:{strength:30,health:62}
  }[item.slot];
  const requiredLevel=item.requiredLevel+20;
  return {...item,id:`${item.id}-50`,setTier:50,exchangeBase:`gear-${item.id}-Mythic`,
@@ -667,6 +804,145 @@ const NEW_GEAR_ART=Object.entries({
   'boots-35','ring-earth','ring-sky','necklace-silver','necklace-agate'
  ]
 }).flatMap(([atlas,templates])=>templates.flatMap((id,index)=>id?[{key:'gear:'+id,atlas,index,premium:atlas!=='21'}]:[]));
+// Level70–105 collections: authored cell boundaries keep every item centered without stretching.
+const HIGH_GEAR_ART=[
+ {
+  "atlas": "25",
+  "rows": [
+   0,
+   280,
+   560,
+   841,
+   1121,
+   1402
+  ],
+  "ids": [
+   "weapon-fighter-70",
+   "weapon-paladin-70",
+   "weapon-rogue-70",
+   "weapon-ranger-70",
+   "weapon-warlock-70",
+   "weapon-wizard-70",
+   "gloves-75",
+   "boots-75",
+   "helmet-heavy-70",
+   "helmet-light-70",
+   "helmet-cloth-70",
+   null,
+   "armor-heavy-75",
+   "armor-light-75",
+   "armor-cloth-75",
+   null,
+   "ring-physical-75",
+   "ring-magic-75",
+   "necklace-physical-70",
+   "necklace-magic-70"
+  ]
+ },
+ {
+  "atlas": "26",
+  "rows": [
+   0,
+   279,
+   559,
+   821,
+   1104,
+   1402
+  ],
+  "ids": [
+   "weapon-fighter-80",
+   "weapon-paladin-80",
+   "weapon-rogue-80",
+   "weapon-ranger-80",
+   "weapon-warlock-80",
+   "weapon-wizard-80",
+   "gloves-85",
+   "boots-85",
+   "helmet-heavy-80",
+   "helmet-light-80",
+   "helmet-cloth-80",
+   null,
+   "armor-heavy-85",
+   "armor-light-85",
+   "armor-cloth-85",
+   null,
+   "ring-physical-85",
+   "ring-magic-85",
+   "necklace-physical-80",
+   "necklace-magic-80"
+  ]
+ },
+ {
+  "atlas": "27",
+  "rows": [
+   0,
+   279,
+   560,
+   840,
+   1121,
+   1402
+  ],
+  "ids": [
+   "weapon-fighter-90",
+   "weapon-paladin-90",
+   "weapon-rogue-90",
+   "weapon-ranger-90",
+   "weapon-warlock-90",
+   "weapon-wizard-90",
+   "gloves-95",
+   "boots-95",
+   "helmet-heavy-90",
+   "helmet-light-90",
+   "helmet-cloth-90",
+   null,
+   "armor-heavy-95",
+   "armor-light-95",
+   "armor-cloth-95",
+   null,
+   "ring-physical-95",
+   "ring-magic-95",
+   "necklace-physical-90",
+   "necklace-magic-90"
+  ]
+ },
+ {
+  "atlas": "28",
+  "rows": [
+   0,
+   279,
+   559,
+   837,
+   1120,
+   1402
+  ],
+  "ids": [
+   "weapon-fighter-100",
+   "weapon-paladin-100",
+   "weapon-rogue-100",
+   "weapon-ranger-100",
+   "weapon-warlock-100",
+   "weapon-wizard-100",
+   "gloves-105",
+   "boots-105",
+   "helmet-heavy-100",
+   "helmet-light-100",
+   "helmet-cloth-100",
+   null,
+   "armor-heavy-105",
+   "armor-light-105",
+   "armor-cloth-105",
+   null,
+   "ring-physical-105",
+   "ring-magic-105",
+   "necklace-physical-100",
+   "necklace-magic-100"
+  ]
+ }
+];
+for(const {atlas,rows,ids}of HIGH_GEAR_ART)ids.forEach((id,index)=>{
+ if(!id)return;const columns=[0,281,561,841,1122],col=index%4,row=Math.floor(index/4);
+ NEW_GEAR_ART.push({key:'gear:'+id,atlas,index,premium:true,width:1122,height:1402,rect:[columns[col]+2,rows[row]+2,columns[col+1]-columns[col]-4,rows[row+1]-rows[row]-4]});
+});
 const ART_KEYS=[...LEGACY_ART_KEYS,...NEW_GEAR_ART.filter(a=>!LEGACY_ART_KEYS.includes(a.key)).map(a=>a.key)];
 const ART_ALIASES={
  'quest:side-soldier-badge':'quest:intel-fragment','quest:side-thief-pouch':'ui:bag',
@@ -701,7 +977,7 @@ for(const [offset,id]of ['vegetable-stew','stir-fried-greens','grilled-skewers']
  const key='consumable:'+id;ART_INDEX.set(key,{key,atlas:'cooking',index:offset+8});
 }
 function artFor(key){return ART_INDEX.get(ART_ALIASES[key]||key)||null;}
-function itemArtHTML(key){const found=artFor(key);if(found?.atlas==='cooking'){const x=(found.index%4)*362,y=Math.floor(found.index/4)*362;return `<span class="item-art item-cooking-art" data-item-art="${found.key}" aria-hidden="true"><svg viewBox="${x} ${y} 362 362" preserveAspectRatio="xMidYMid slice"><image href="assets/item-cooking.webp" width="1448" height="1086"/></svg></span>`;}if(found?.kind==='companion-sigil')return `<span class="item-art item-companion-sigil" data-item-art="${found.key}" aria-hidden="true"></span>`;if(found?.kind==='tomb-token')return `<span class="item-art item-tomb-token" data-item-art="${found.key}" aria-hidden="true"></span>`;if(found?.kind==='raw-sandal')return `<span class="item-art item-sandal" data-item-art="${found.key}" aria-hidden="true"></span>`;const art=found||artFor('ui:bag');return `<span class="item-art item-atlas-${art.atlas}" data-item-art="${art.key}"${found?'':' data-item-art-fallback'} aria-hidden="true" style="--item-x:${art.index%4*100/3}%;--item-y:${Math.floor(art.index/4)*100/3}%"></span>`;}
+function itemArtHTML(key){const found=artFor(key);if(found?.rect)return `<span class="item-art item-premium-art item-atlas-${found.atlas}" data-item-art="${found.key}" aria-hidden="true"><svg viewBox="${found.rect.join(' ')}" preserveAspectRatio="xMidYMid slice"><image href="assets/item-atlas-${found.atlas}.webp" width="${found.width}" height="${found.height}"/></svg></span>`;if(found?.atlas==='cooking'){const x=(found.index%4)*362,y=Math.floor(found.index/4)*362;return `<span class="item-art item-cooking-art" data-item-art="${found.key}" aria-hidden="true"><svg viewBox="${x} ${y} 362 362" preserveAspectRatio="xMidYMid slice"><image href="assets/item-cooking.webp" width="1448" height="1086"/></svg></span>`;}if(found?.kind==='companion-sigil')return `<span class="item-art item-companion-sigil" data-item-art="${found.key}" aria-hidden="true"></span>`;if(found?.kind==='tomb-token')return `<span class="item-art item-tomb-token" data-item-art="${found.key}" aria-hidden="true"></span>`;if(found?.kind==='raw-sandal')return `<span class="item-art item-sandal" data-item-art="${found.key}" aria-hidden="true"></span>`;const art=found||artFor('ui:bag');return `<span class="item-art item-atlas-${art.atlas}" data-item-art="${art.key}"${found?'':' data-item-art-fallback'} aria-hidden="true" style="--item-x:${art.index%4*100/3}%;--item-y:${Math.floor(art.index/4)*100/3}%"></span>`;}
 function gearArtHTML(item){
  const art=itemArtHTML('gear:'+(item.artTemplateId||item.templateId||item.id)),level=item.enhancementLevel||0;if(!level)return art;
  const glow=level>=12?'gold':level>=11?'violet':level>=9?'blue':level>=7?'green':level>=5?'white':'';
@@ -756,11 +1032,11 @@ for(const id of ['freeze','poison','bleed','burn','armorBreak','resistBreak','re
     {count:6,kind:'percent',stats:['health','energy'],value:2},
     {count:7,kind:'points',stats:['damageReduction'],value:2}
   ];
-  function tombSetBonuses(setId){
+  function tombSetBonuses(setId,setTier=30){
     const offense=setId==='wizard'?{stats:['innerPower'],value:4}
       :['paladin','warlock'].includes(setId)?{stats:['strength','innerPower'],value:2}
       :{stats:['strength'],value:4};
-    return TOMB_SET_BONUSES.map(bonus=>bonus.count===4?{...bonus,...offense}:bonus);
+    return TOMB_SET_BONUSES.map(bonus=>{const result=bonus.count===4?{...bonus,...offense}:{...bonus};return {...result,value:result.value*(setTier>=50?1.5:1)};});
   }
   let tombSetCatalog=null;
   function tombSetItems(){
@@ -825,7 +1101,7 @@ for(const id of ['freeze','poison','bleed','burn','armorBreak','resistBreak','re
 const nodesFor=id=>R.CLASSES[id].skills;
 const rankOf=(p,id)=>Math.min(5,Math.max(0,Math.floor(Number(p.ranks?.[id])||0)));
 const spentPoints=p=>nodesFor(p.classId).reduce((sum,n)=>sum+rankOf(p,n.id),0);
-const skillPoints=p=>Math.max(0,p.level-spentPoints(p));
+const skillPoints=p=>p.testServer===true?0:Math.max(0,p.level-spentPoints(p));
 const SKILL_RESET_COST=5000;
 function resetSkillReason(p){if(p.testServer===true)return 'Server thử nghiệm đã học sẵn toàn bộ kỹ năng ở bậc tối đa.';if(!spentPoints(p))return 'Chưa có điểm kỹ năng đã cộng để hoàn lại.';if(!Number.isFinite(p.relz)||p.relz<SKILL_RESET_COST)return 'Cần 5,000 Relz để đặt lại kỹ năng.';return '';}
 function resetSkills(p){if(resetSkillReason(p))return false;p.relz-=SKILL_RESET_COST;p.ranks={};p.loadout=[null,null,null,null];return true;}
@@ -857,11 +1133,12 @@ function sumStats(base,items){
   for(const [k,v] of Object.entries(item.primary))flat[k]=(flat[k]||0)+v;
   for(const a of item.affixes){const bucket=a.kind==='percent'?percent:points;bucket[a.stat]=(bucket[a.stat]||0)+a.value;}
   if(item.setId){
-   if(!sets.has(item.setId))sets.set(item.setId,new Set());
-   sets.get(item.setId).add(item.slot);
+   const key=`${item.setId}:${item.setTier||30}`;
+   if(!sets.has(key))sets.set(key,{id:item.setId,tier:item.setTier||30,slots:new Set()});
+   sets.get(key).slots.add(item.slot);
   }
  }
- for(const [setId,slots] of sets)for(const bonus of tombSetBonuses(setId)){
+ for(const {id:setId,tier,slots} of sets.values())for(const bonus of tombSetBonuses(setId,tier)){
   if(slots.size<bonus.count)break;
   const bucket=bonus.kind==='percent'?percent:points;
   for(const stat of bonus.stats)bucket[stat]=(bucket[stat]||0)+bonus.value;
@@ -940,7 +1217,7 @@ function combineReason(p,id){const recipe=COMBINE_RECIPES.find(r=>r.id===id);if(
 function combine(p,id){if(combineReason(p,id))return false;const r=COMBINE_RECIPES.find(r=>r.id===id),bag=p.world.materials;bag[r.input]=integer(bag[r.input])-r.amount;bag[r.output]=integer(bag[r.output])+1;p.relz=integer(p.relz,0,MAX_RELZ)-r.cost;return true;}
 const CRAFT_MAX_CHANCE=65;
 const CRAFT_RARITIES=['Common','Uncommon','Rare','Epic','Legendary'];
-const CRAFT_LEVEL_GROUPS=[[5,10],[15,20],[25,30],[35,40],[45,50],[55,60],[65]],CRAFT_LEVELS=CRAFT_LEVEL_GROUPS.flat();
+const CRAFT_LEVEL_GROUPS=[[5,10],[15,20],[25,30],[35,40],[45,50],[55,60],[65,70],[75]],CRAFT_LEVELS=CRAFT_LEVEL_GROUPS.flat();
 const CRAFT_COSTS={weapon:{levels:CRAFT_LEVELS,inputs:[{family:'wood',amount:3},{family:'stone',amount:3}]},helmet:{levels:CRAFT_LEVELS,inputs:[{family:'hide',amount:2},{family:'stone',amount:3}]},armor:{levels:CRAFT_LEVELS,inputs:[{family:'hide',amount:3},{family:'stone',amount:4}]},gloves:{levels:CRAFT_LEVELS,inputs:[{family:'hide',amount:3},{family:'wood',amount:2}]},boots:{levels:CRAFT_LEVELS,inputs:[{family:'hide',amount:3},{family:'wood',amount:2}]},ring:{levels:CRAFT_LEVELS,inputs:[{family:'gem',amount:4},{family:'stone',amount:1}]},necklace:{levels:CRAFT_LEVELS,inputs:[{family:'gem',amount:4},{family:'stone',amount:1}]}};
 const HIGH_LEVEL_CRAFT_MATERIALS={wood:'sandal',stone:'copper',hide:'fine-hide',gem:'water-spirit'};
 function equipmentMaterials(item){
@@ -1107,7 +1384,7 @@ function exchangeTombGear(p,id,random=Math.random,sourceId=null){
 }
 function tombSetBonusesHTML(item){
  const P=root.RemnantProgression;
- return `<div class="tomb-set-bonuses"><span class="detail-label">BỘ ${R.escapeHTML(item.setName.toLocaleUpperCase('vi'))}</span><ul>${P.tombSetBonuses(item.setId).map(bonus=>`<li><b>${bonus.count} món</b> +${bonus.value}% ${bonus.stats.map(stat=>P.labels[stat]).join(' và ')}</li>`).join('')}</ul></div>`;
+ return `<div class="tomb-set-bonuses"><span class="detail-label">BỘ ${R.escapeHTML(item.setName.toLocaleUpperCase('vi'))} · Lv${item.setTier||30}–${(item.setTier||30)+5}</span><ul>${P.tombSetBonuses(item.setId,item.setTier).map(bonus=>`<li><b>${bonus.count} món</b> +${bonus.value}% ${bonus.stats.map(stat=>P.labels[stat]).join(' và ')}</li>`).join('')}</ul></div>`;
 }
 function tombChestLoot(level,grade,random=Math.random){
  const gold=grade==='gold',roll=(min,max)=>R.rollInt(min,max,random),chest=gold?'gold':'silver';
@@ -1165,7 +1442,7 @@ function minibossLootSummary(members){const f=members.map(m=>root.RemnantWorld.F
 function buy(p,id){normalize(p);if(id===RECALL_ITEM.id){if(p.relz<RECALL_ITEM.price||p.recallStones>=MAX_COUNT)return false;p.relz-=RECALL_ITEM.price;p.recallStones++;return true;}const i=ITEMS[id];if(!i||i.food||p.relz<i.price||p.consumables[id]>=MAX_COUNT)return false;p.relz-=i.price;p.consumables[id]++;return true;}
 const SMITHS={
  arch:{name:'Thợ rèn Arch',zone:'Lò rèn Solgaard',min:1,max:35},
- mustafa:{name:'Thợ rèn Mustafa',zone:'Làng Arragona',min:40,max:65}
+ mustafa:{name:'Thợ rèn Mustafa',zone:'Làng Arragona',min:40,max:75}
 };
 function smithStock(item,vendor){
  const smith=SMITHS[vendor];
@@ -1318,8 +1595,8 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const shopGroups={},$=
   function equipmentPanel(p){
    const P=root.RemnantProgression,W=root.RemnantWorld,recipes=craftRecipes(),recipe=recipes.find(r=>r.id===state.craftId),tiers=recipe?.inputs.map(input=>state.tiers[input.family]),reason=recipe?craftReason(p,recipe.id,...tiers):'Chọn một công thức chế tạo.',items=recipe?P.standardItems().filter(i=>i.templateId===recipe.templateId):[];
    const menu=`<div class="craft-equipment-tree" role="navigation" aria-label="Nhóm công thức trang bị">${P.SLOTS.map(slot=>`<details data-craft-group="${slot.id}" ${state.open.has(slot.id)?'open':''}><summary><span aria-hidden="true">${slot.icon}</span> ${slot.name}<span class="craft-tree-toggle" aria-hidden="true">⌄</span></summary><div class="craft-tree-content">${recipes.filter(r=>r.slot===slot.id).map(r=>`<button class="craft-recipe ${state.craftId===r.id?'craft-selected':''}" data-equipment-recipe="${r.id}" aria-pressed="${state.craftId===r.id}"><span class="craft-tree-icon" aria-hidden="true">${I.gear(r)}</span><span><b>${esc(r.name)}</b><small>Lv.${r.level} · ${r.classes.length===6?'Mọi class':r.classes.join(' / ')}</small></span></button>`).join('')||'<p>Chưa có công thức.</p>'}</div></details>`).join('')}</div>`;
-   if(!recipe)return `<p>Chế tạo trang bị Lv5–65. Hai nguyên liệu có thể khác cấp.</p><div class="craft-layout">${menu}<section class="craft-workbench"><div class="craft-empty"><span aria-hidden="true">⚒</span><h3>Vũ khí & trang bị</h3><p>Mở một nhóm bên trái và chọn công thức.</p></div></section></div>`;
-   return `<p>Chế tạo trang bị Lv5–65. Hai nguyên liệu có thể khác cấp.</p><div class="craft-layout">${menu}<section class="craft-workbench craft-gear-workbench" aria-label="Lò chế tạo trang bị"><h3>${esc(recipe.name)}<small>${P.SLOTS.find(s=>s.id===recipe.slot).name} Lv.${recipe.level} · ${recipe.classes.length===6?'Mọi class':recipe.classes.join(' / ')}</small></h3>
+   if(!recipe)return `<p>Chế tạo trang bị Lv5–75. Hai nguyên liệu có thể khác cấp.</p><div class="craft-layout">${menu}<section class="craft-workbench"><div class="craft-empty"><span aria-hidden="true">⚒</span><h3>Vũ khí & trang bị</h3><p>Mở một nhóm bên trái và chọn công thức.</p></div></section></div>`;
+   return `<p>Chế tạo trang bị Lv5–75. Hai nguyên liệu có thể khác cấp.</p><div class="craft-layout">${menu}<section class="craft-workbench craft-gear-workbench" aria-label="Lò chế tạo trang bị"><h3>${esc(recipe.name)}<small>${P.SLOTS.find(s=>s.id===recipe.slot).name} Lv.${recipe.level} · ${recipe.classes.length===6?'Mọi class':recipe.classes.join(' / ')}</small></h3>
     <div class="craft-tier-pickers">${recipe.inputs.map(input=>`<section aria-label="Cấp ${W.MATERIAL_FAMILIES[input.family]}"><b>${W.MATERIAL_FAMILIES[input.family]} ×${input.amount}</b><div role="group" aria-label="Chọn cấp ${W.MATERIAL_FAMILIES[input.family]}">${[1,2,3,4,5].map(tier=>{const id=`industrial-${input.family}-${tier}`,r=P.RARITIES.find(x=>x.id===CRAFT_RARITIES[tier-1]);return `<button data-craft-family="${input.family}" data-craft-tier="${tier}" aria-label="${W.MATERIAL_FAMILIES[input.family]} cấp ${tier}, có ${integer(p.world?.materials?.[id])}" aria-pressed="${state.tiers[input.family]===tier}" style="--tier-color:${r.color}"><b>${tier}</b><small>${integer(p.world?.materials?.[id])}</small></button>`;}).join('')}</div></section>`).join('')}</div>
     <div class="craft-selected-materials">${recipe.inputs.map(input=>{const id=`industrial-${input.family}-${state.tiers[input.family]}`;return `<div>${materialIcon(id)}<small>Có ${integer(p.world?.materials?.[id])} / Cần ${input.amount}</small></div>`;}).join('')}</div>
     <div class="craft-chances"><span class="detail-label">TỶ LỆ THÀNH PHẨM</span>${craftChances(...tiers).map(r=>{const i=items.find(i=>i.rarity===r.rarity),color=P.RARITIES.find(x=>x.id===r.rarity).color;return `<div data-craft-chance="${r.rarity}" style="--rarity:${color}"><span class="craft-chance-name" ${tip({name:i.name,html:gearHTML(i,{preview:true})})}><span class="craft-preview-art">${I.gear(i)}</span>${r.rarity}</span><b>${r.chance.toFixed(1)}%</b></div>`;}).join('')}</div>
@@ -3509,7 +3786,7 @@ const REGULAR_ENEMY_CURVE=[
 
 function balanceRegularEnemy(stats,baseHealth,groupIndex){
  const {round2}=root.RemnantRules;
- const index=REGULAR_ENEMY_CURVE.findIndex(point=>point.level>=stats.level);
+ const found=REGULAR_ENEMY_CURVE.findIndex(point=>point.level>=stats.level),index=found<0?REGULAR_ENEMY_CURVE.length-1:found;
  const next=REGULAR_ENEMY_CURVE[index],previous=REGULAR_ENEMY_CURVE[Math.max(0,index-1)];
  const progress=index===0?0:(stats.level-previous.level)/(next.level-previous.level);
  const budget=key=>previous[key]+(next[key]-previous[key])*progress;
@@ -3563,9 +3840,7 @@ const ENEMY_GROWTH_STATS={health:'growth',damage:'powerGrowth',armor:'armorGrowt
 const ENEMY_GROWTH_DEFAULTS={accuracy:.9,evasion:.45,agility:.3,energy:.15,internalEnergy:.04};
 const enemyGrowthCache=new Map();
 function enemyGrowthIncrease(delta,level){
- let growth=delta;
- for(let band=0;band<Math.floor((root.RemnantRules.clampLevel(level)-1)/10);band++)growth+=Math.max(1,growth*.15);
- return growth-delta;
+ return delta*.05*Math.floor((root.RemnantRules.clampLevel(level)-1)/10);
 }
 function enemyStats(member,index=0,encounterSize=1){
  const stats=baseEnemyStats(member,index,encounterSize),f=FOES[member.type]||FOES.bandit;
@@ -3587,8 +3862,7 @@ function enemyStats(member,index=0,encounterSize=1){
     for(const [stat,growth]of Object.entries(ENEMY_GROWTH_STATS)){
      const delta=Math.max(0,current[stat]-entry.previous[stat]);
      const growing=delta>0||level>(f.anchorLevel||1)&&(f[growth]??ENEMY_GROWTH_DEFAULTS[stat]??0)>0;
-     // The added growth is at least +1 per level, even when a small existing
-     // fractional gain previously rounded to zero (notably energy regeneration).
+     // Each band adds five percentage points of the original growth for this level.
      if(growing)entry.extra[stat]+=enemyGrowthIncrease(delta,level);
     }
     entry.level=level;entry.previous=current;entry.levels.set(level,{...entry.extra});
@@ -6950,13 +7224,16 @@ function equipOpponent(build,rankIndex,random=Math.random){
   if(item)choices.set(slot.id,item);
  }
  if(equipmentRoll(random)<SIGNATURE_CHANCE[index]){
+  const groups=[50,30].map(tier=>P.tombSetItems().filter(i=>i.setTier===tier&&i.classes.includes(build.classId)&&i.requiredLevel<=build.level&&usefulPrimary(i,build.classId)));
+  const wanted=weightedEquipment([2,4,6,7],SIGNATURE_COUNTS[index],random),maximum=Math.max(...groups.map(items=>items.length)),desired=Math.min(wanted,maximum);
+  const group=groups.find(items=>items.length>=desired)||[];
   const options=[];
   for(const slot of P.SLOTS){
-   const legal=P.tombSetItems().filter(i=>i.slot===slot.id&&i.classes.includes(build.classId)&&i.requiredLevel<=build.level&&usefulPrimary(i,build.classId));
+   const legal=group.filter(i=>i.slot===slot.id);
    const newest=Math.max(...legal.map(i=>i.requiredLevel)),item=legal.find(i=>i.requiredLevel===newest);
    if(item)options.push({item,score:equipmentValue(item,build.classId)/Math.max(1,equipmentValue(choices.get(slot.id),build.classId))+equipmentRoll(random)*.35});
   }
-  const count=Math.min(options.length,weightedEquipment([2,4,6,7],SIGNATURE_COUNTS[index],random));
+  const count=Math.min(options.length,desired);
   // Choose a coherent 2/4/6/7-piece group, preferring slots with the least stat sacrifice.
   if(count>=2)for(const {item}of options.sort((a,b)=>b.score-a.score).slice(0,count))choices.set(item.slot,item);
  }

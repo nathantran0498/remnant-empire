@@ -116,13 +116,16 @@ function equipOpponent(build,rankIndex,random=Math.random){
   if(item)choices.set(slot.id,item);
  }
  if(equipmentRoll(random)<SIGNATURE_CHANCE[index]){
+  const groups=[50,30].map(tier=>P.tombSetItems().filter(i=>i.setTier===tier&&i.classes.includes(build.classId)&&i.requiredLevel<=build.level&&usefulPrimary(i,build.classId)));
+  const wanted=weightedEquipment([2,4,6,7],SIGNATURE_COUNTS[index],random),maximum=Math.max(...groups.map(items=>items.length)),desired=Math.min(wanted,maximum);
+  const group=groups.find(items=>items.length>=desired)||[];
   const options=[];
   for(const slot of P.SLOTS){
-   const legal=P.tombSetItems().filter(i=>i.slot===slot.id&&i.classes.includes(build.classId)&&i.requiredLevel<=build.level&&usefulPrimary(i,build.classId));
+   const legal=group.filter(i=>i.slot===slot.id);
    const newest=Math.max(...legal.map(i=>i.requiredLevel)),item=legal.find(i=>i.requiredLevel===newest);
    if(item)options.push({item,score:equipmentValue(item,build.classId)/Math.max(1,equipmentValue(choices.get(slot.id),build.classId))+equipmentRoll(random)*.35});
   }
-  const count=Math.min(options.length,weightedEquipment([2,4,6,7],SIGNATURE_COUNTS[index],random));
+  const count=Math.min(options.length,desired);
   // Choose a coherent 2/4/6/7-piece group, preferring slots with the least stat sacrifice.
   if(count>=2)for(const {item}of options.sort((a,b)=>b.score-a.score).slice(0,count))choices.set(item.slot,item);
  }

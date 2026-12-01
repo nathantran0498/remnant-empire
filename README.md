@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.77.0**
+Game RPG chiến thuật theo lượt · **v0.78.0**
 
 ## Vào game
 
@@ -13,7 +13,7 @@ Icon hiển thị trên tab trình duyệt. File `dist/assets/rote-icon.ico` có
 ## Tính năng chính
 
 - **Chiến đấu theo lượt** với di chuyển, chọn mục tiêu, kỹ năng diện rộng, Action và Bonus Action.
-- **Phát triển nhân vật đến Lv65** với sáu class, cây kỹ năng riêng và một Đồng Hành có thể điều khiển trong trận.
+- **Phát triển nhân vật đến Lv105** với sáu class, cây kỹ năng riêng và một Đồng Hành có thể điều khiển trong trận.
 - **Thám hiểm và làm nhiệm vụ** qua các vùng nối bằng cổng, với tám tuyến chính, nhiệm vụ tuần hoàn và các trận miniboss.
 - **Trang bị, chế tạo và chế biến** thông qua chiến lợi phẩm, thu thập nguyên liệu, lò rèn, Nấu ăn và Chế thuốc.
 
@@ -23,6 +23,7 @@ Icon hiển thị trên tab trình duyệt. File `dist/assets/rote-icon.ico` có
 
 | Giai đoạn | Điểm nổi bật |
 |---|---|
+| **0.78** | Nâng trần Lv105, mở rộng danh mục và hình trang bị theo bộ, cập nhật chỉ số bảo hộ và trang sức. Tách hiệu ứng hai bậc trấn phái, mở chế tạo và cửa hàng Mustafa tới Lv75. Tăng trưởng quái thêm 5 điểm % mỗi nhóm 10 cấp theo mốc gốc. |
 | **0.77** | Mở Cường hóa trang bị tới +12 và Chuyển dịch tại các lò rèn, có xem trước chỉ số và hiệu ứng viền theo mốc cường hóa. |
 | **0.76** | Mở Nấu ăn và Chế thuốc từ Lv15, bổ sung nguyên liệu thu thập, món ăn chiến đấu và dịch vụ dùng chung ở Solgaard, Arragona. Nâng cấp đồ họa tài nguyên thám hiểm. Nâng cấp AI chiến đấu: chọn vùng AoE, giữ năng lượng, áp sát và đánh rồi lùi; đối thủ Đấu trường cân nhắc rủi ro theo hạng, chuẩn bị phòng thủ và dùng vật phẩm theo tình huống, với trang bị ngẫu nhiên phù hợp class, phối độ hiếm và bộ trấn phái. Bổ sung camera kéo thả dùng chung cho mọi arena và trau chuốt hoạt ảnh quái. Tăng dần sức mạnh quái theo nhóm 10 cấp, áp dụng cả Cổ Mộ và các miniboss cấp cao. |
 | **0.75** | Nâng cấp chuyển động và hoạt ảnh chiến đấu của toàn bộ quái, miniboss và trùm, với lấy đà, ra đòn và thu thế theo từng dáng cơ thể. Làm mới hình ảnh hiệu ứng trạng thái trực tiếp trên các đơn vị chiến đấu. |

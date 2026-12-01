@@ -155,7 +155,7 @@ const REGULAR_ENEMY_CURVE=[
 
 function balanceRegularEnemy(stats,baseHealth,groupIndex){
  const {round2}=root.RemnantRules;
- const index=REGULAR_ENEMY_CURVE.findIndex(point=>point.level>=stats.level);
+ const found=REGULAR_ENEMY_CURVE.findIndex(point=>point.level>=stats.level),index=found<0?REGULAR_ENEMY_CURVE.length-1:found;
  const next=REGULAR_ENEMY_CURVE[index],previous=REGULAR_ENEMY_CURVE[Math.max(0,index-1)];
  const progress=index===0?0:(stats.level-previous.level)/(next.level-previous.level);
  const budget=key=>previous[key]+(next[key]-previous[key])*progress;
@@ -209,9 +209,7 @@ const ENEMY_GROWTH_STATS={health:'growth',damage:'powerGrowth',armor:'armorGrowt
 const ENEMY_GROWTH_DEFAULTS={accuracy:.9,evasion:.45,agility:.3,energy:.15,internalEnergy:.04};
 const enemyGrowthCache=new Map();
 function enemyGrowthIncrease(delta,level){
- let growth=delta;
- for(let band=0;band<Math.floor((root.RemnantRules.clampLevel(level)-1)/10);band++)growth+=Math.max(1,growth*.15);
- return growth-delta;
+ return delta*.05*Math.floor((root.RemnantRules.clampLevel(level)-1)/10);
 }
 function enemyStats(member,index=0,encounterSize=1){
  const stats=baseEnemyStats(member,index,encounterSize),f=FOES[member.type]||FOES.bandit;
@@ -233,8 +231,7 @@ function enemyStats(member,index=0,encounterSize=1){
     for(const [stat,growth]of Object.entries(ENEMY_GROWTH_STATS)){
      const delta=Math.max(0,current[stat]-entry.previous[stat]);
      const growing=delta>0||level>(f.anchorLevel||1)&&(f[growth]??ENEMY_GROWTH_DEFAULTS[stat]??0)>0;
-     // The added growth is at least +1 per level, even when a small existing
-     // fractional gain previously rounded to zero (notably energy regeneration).
+     // Each band adds five percentage points of the original growth for this level.
      if(growing)entry.extra[stat]+=enemyGrowthIncrease(delta,level);
     }
     entry.level=level;entry.previous=current;entry.levels.set(level,{...entry.extra});

@@ -46,11 +46,11 @@ test('each exchange tier has seven Mythic pieces per class with persistent names
  ]));
  assert.deepEqual(plain(catalog.find(i=>i.setTier===50&&i.setId==='paladin'&&i.slot==='weapon').primary),{strength:68,innerPower:22});
  assert.deepEqual(plain(catalog.find(i=>i.setTier===50&&i.setId==='warlock'&&i.slot==='necklace').primary),{strength:30,health:62});
- assert.deepEqual(plain(catalog.find(i=>i.setTier===50&&i.setId==='ranger'&&i.slot==='armor').primary),{armor:70,magicResist:70,critChance:7.5});
+ assert.deepEqual(plain(catalog.find(i=>i.setTier===50&&i.setId==='ranger'&&i.slot==='armor').primary),{armor:70,magicResist:70,health:140});
  assert.deepEqual(plain(items.find(i=>i.setId==='paladin'&&i.slot==='necklace').primary),{innerPower:11,energy:12});
  assert.deepEqual(plain(items.find(i=>i.setId==='rogue'&&i.slot==='ring').primary),{strength:16,critDamage:1.7});
- assert.deepEqual(plain(items.find(i=>i.setId==='fighter'&&i.slot==='armor').primary),{armor:55,magicResist:31,health:55});
- assert.deepEqual(plain(items.find(i=>i.setId==='wizard'&&i.slot==='helmet').primary),{armor:22,magicResist:32});
+ assert.deepEqual(plain(items.find(i=>i.setId==='fighter'&&i.slot==='armor').primary),{armor:55,magicResist:31,health:86});
+ assert.deepEqual(plain(items.find(i=>i.setId==='wizard'&&i.slot==='helmet').primary),{armor:22,magicResist:32,health:54});
 });
 
 test('Lv30–35 weapons and armor consume industrial stone and wood for every class',()=>{
@@ -75,7 +75,7 @@ test('Lv30–35 weapons and armor consume industrial stone and wood for every cl
 test('set thresholds apply once to equipped slots, persist, and drop when a piece is removed',()=>{
  const {P}=model(),catalog=P.tombSetItems(),set=catalog.filter(i=>i.setId==='fighter'&&i.setTier===30);
  const base={strength:100,innerPower:100,armor:100,magicResist:100,health:100,energy:100,damageReduction:0,critChance:0};
- const pieces=set.map((i,index)=>({...((index%2&&catalog.find(high=>high.exchangeBase===i.id))||i),primary:{},affixes:[]}));
+ const pieces=set.map(i=>({...i,primary:{},affixes:[]}));
  for(let count=0;count<=7;count++){
   const stats=P.sumStats(base,pieces.slice(0,count));
   assert.equal(stats.armor,count>=2?102:100);
@@ -87,7 +87,7 @@ test('set thresholds apply once to equipped slots, persist, and drop when a piec
   assert.equal(stats.damageReduction,count===7?2:0);
  }
  assert.equal(P.sumStats(base,[pieces[0],pieces[0]]).armor,100);
- for(const [classId,strength,magic] of [['paladin',102,102],['warlock',102,102],['wizard',100,104],['rogue',104,100],['ranger',104,100]]){
+ for(const [classId,strength,magic] of [['paladin',103,103],['warlock',103,103],['wizard',100,106],['rogue',106,100],['ranger',106,100]]){
   const gear=catalog.filter(i=>i.setId===classId&&i.setTier===50).slice(0,4).map(i=>({...i,primary:{},affixes:[]}));
   const stats=P.sumStats(base,gear);
   assert.deepEqual([stats.strength,stats.innerPower],[strength,magic]);
@@ -196,7 +196,7 @@ for(const standalone of [false,true])test(`both envoys share the tier exchange a
     assert.match(preview.querySelector('.item-primary').textContent,/Sức mạnh\+90/);
     assert.match(preview.querySelector('.item-affixes').textContent,/CHỈ SỐ THÊM NGẪU NHIÊN.*4 chỉ số thêm.*1 chỉ số đặc biệt thêm/);
     assert.equal(preview.querySelector('.item-special b'),null);
-    assert.match(preview.querySelector('.tomb-set-bonuses').textContent,/4 món \+4% Sức mạnh/);
+    assert.match(preview.querySelector('.tomb-set-bonuses').textContent,/4 món \+6% Sức mạnh/);
    }
    h.$('#tomb-exchange-submit').click();
    const id=zone==='solgaard'?low:high;

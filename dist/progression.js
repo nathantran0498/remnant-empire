@@ -41,11 +41,11 @@ for(const id of ['freeze','poison','bleed','burn','armorBreak','resistBreak','re
     {count:6,kind:'percent',stats:['health','energy'],value:2},
     {count:7,kind:'points',stats:['damageReduction'],value:2}
   ];
-  function tombSetBonuses(setId){
+  function tombSetBonuses(setId,setTier=30){
     const offense=setId==='wizard'?{stats:['innerPower'],value:4}
       :['paladin','warlock'].includes(setId)?{stats:['strength','innerPower'],value:2}
       :{stats:['strength'],value:4};
-    return TOMB_SET_BONUSES.map(bonus=>bonus.count===4?{...bonus,...offense}:bonus);
+    return TOMB_SET_BONUSES.map(bonus=>{const result=bonus.count===4?{...bonus,...offense}:{...bonus};return {...result,value:result.value*(setTier>=50?1.5:1)};});
   }
   let tombSetCatalog=null;
   function tombSetItems(){
@@ -110,7 +110,7 @@ for(const id of ['freeze','poison','bleed','burn','armorBreak','resistBreak','re
 const nodesFor=id=>R.CLASSES[id].skills;
 const rankOf=(p,id)=>Math.min(5,Math.max(0,Math.floor(Number(p.ranks?.[id])||0)));
 const spentPoints=p=>nodesFor(p.classId).reduce((sum,n)=>sum+rankOf(p,n.id),0);
-const skillPoints=p=>Math.max(0,p.level-spentPoints(p));
+const skillPoints=p=>p.testServer===true?0:Math.max(0,p.level-spentPoints(p));
 const SKILL_RESET_COST=5000;
 function resetSkillReason(p){if(p.testServer===true)return 'Server thử nghiệm đã học sẵn toàn bộ kỹ năng ở bậc tối đa.';if(!spentPoints(p))return 'Chưa có điểm kỹ năng đã cộng để hoàn lại.';if(!Number.isFinite(p.relz)||p.relz<SKILL_RESET_COST)return 'Cần 5,000 Relz để đặt lại kỹ năng.';return '';}
 function resetSkills(p){if(resetSkillReason(p))return false;p.relz-=SKILL_RESET_COST;p.ranks={};p.loadout=[null,null,null,null];return true;}
@@ -142,11 +142,12 @@ function sumStats(base,items){
   for(const [k,v] of Object.entries(item.primary))flat[k]=(flat[k]||0)+v;
   for(const a of item.affixes){const bucket=a.kind==='percent'?percent:points;bucket[a.stat]=(bucket[a.stat]||0)+a.value;}
   if(item.setId){
-   if(!sets.has(item.setId))sets.set(item.setId,new Set());
-   sets.get(item.setId).add(item.slot);
+   const key=`${item.setId}:${item.setTier||30}`;
+   if(!sets.has(key))sets.set(key,{id:item.setId,tier:item.setTier||30,slots:new Set()});
+   sets.get(key).slots.add(item.slot);
   }
  }
- for(const [setId,slots] of sets)for(const bonus of tombSetBonuses(setId)){
+ for(const {id:setId,tier,slots} of sets.values())for(const bonus of tombSetBonuses(setId,tier)){
   if(slots.size<bonus.count)break;
   const bucket=bonus.kind==='percent'?percent:points;
   for(const stat of bonus.stats)bucket[stat]=(bucket[stat]||0)+bonus.value;

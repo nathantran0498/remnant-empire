@@ -9,7 +9,7 @@ test('XP gaps increase every five levels and accelerate at each ten-level band',
   assert.equal(R.xpRequired(lv),threshold);
   assert.equal(R.xpForMonster(lv),reward);
  }
- const gaps=[45,60,77,94,113,132,153,174,197,220,245,270,297];
+ const gaps=[45,60,77,94,113,132,153,174,197,220,245,270,297,324,353,382,413,444,477,510,545];
  for(let lv=2;lv<R.MAX_LEVEL;lv++){
   assert.equal(R.xpRequired(lv)-R.xpRequired(lv-1),gaps[Math.floor((lv-1)/5)],`Lv${lv}`);
  }

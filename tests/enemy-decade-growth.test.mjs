@@ -6,19 +6,26 @@ import {setup} from './helpers.mjs';
 const reference=JSON.parse(readFileSync(new URL('./fixtures/enemy-growth-v0.76.5.json',import.meta.url)));
 const baseline=new Map(reference.rows.map(([level,...v])=>[level,Object.fromEntries(reference.keys.map((k,i)=>[k,v[i]]))]));
 const near=(actual,expected,tolerance=.021)=>assert.ok(Math.abs(actual-expected)<=tolerance,`${actual} != ${expected}`);
-test('each Lv10 band compounds growth by 15%, with at least one additional stat point per level',()=>{
+test('each Lv10 band adds five percentage points relative to the original growth',()=>{
  const {W}=model();
  for(let level=11;level<=65;level++){
   const previous=W.enemyStats({type:'bandit',level:level-1}),current=W.enemyStats({type:'bandit',level}),bands=Math.floor((level-1)/10);
   for(const key of reference.keys){
-   const original=baseline.get(level)[key]-baseline.get(level-1)[key];let expected=original;for(let band=0;band<bands;band++)expected+=Math.max(1,expected*.15);const expectedExtra=expected-original;
+   const original=baseline.get(level)[key]-baseline.get(level-1)[key];const expectedExtra=original*.05*bands;
    near(current[key]-previous[key],original+expectedExtra,['health','energy','internalEnergy'].includes(key)?1.001:.021);
   }
  }
  assert.equal(W.enemyStats({type:'bandit',level:10}).damage,baseline.get(10).damage);
- assert.deepEqual(['health','damage','armor','magicResist','accuracy','evasion'].map(k=>W.enemyStats({type:'bandit',level:11})[k]),[116,31.3,23.71,16.03,29.57,11.6]);
+ for(const key of ['health','damage','armor','magicResist','accuracy','evasion']){const amount=baseline.get(11)[key]+(baseline.get(11)[key]-baseline.get(10)[key])*.05;near(W.enemyStats({type:'bandit',level:11})[key],key==='health'?Math.floor(amount):amount);}
 });
-test('all forty foes keep valid stats and aliases, unchanged skill rules, and stable results regardless of cache order',()=>{
+test('linear original growth receives 100/105/110 percent through150 percent at Lv101–105',()=>{
+ const {W}=model();W.FOES.linearProbe={...W.FOES.bandit,anchorLevel:1,health:500,growth:20,strength:40,powerGrowth:10,armor:20,armorGrowth:10,magicResist:20,resistGrowth:10,accuracy:100,accuracyGrowth:10,evasion:100,evasionGrowth:10,agility:10,agilityGrowth:10};
+ for(let level=2;level<=105;level++){
+  const before=W.enemyStats({type:'linearProbe',level:level-1,fullStrength:true}),after=W.enemyStats({type:'linearProbe',level,fullStrength:true}),expected=10*(1+.05*Math.floor((level-1)/10));
+  for(const key of ['damage','armor','magicResist','accuracy','evasion','agility'])near(after[key]-before[key],expected);
+ }
+});
+test('all foes keep valid stats and aliases, unchanged skill rules, and stable results regardless of cache order',()=>{
  const {W,N,C}=model();
  for(const type of Object.keys(W.FOES)){
   const definition=W.FOES[type],min=definition.rank==='miniboss'?definition.bossLevel:Math.max(11,definition.minLevel||definition.anchorLevel||11);
