@@ -372,6 +372,20 @@ function npcPortrait(unit){
  if(id==='isaac'||id==='isaac-tomb')return render('tomb-portraits.webp',512,256,256,256,1024,512,'tomb-portraits');
  return '';
 }
+function combatPortrait(unit={}){
+ const companion=unit.companionId;
+ if(companion&&root.RemnantCompanions?.CATALOG[companion])return `<span class="actor-art actor-portrait companion-combat-portrait" data-actor-sheet="companion-portraits" data-actor-id="${companion}" aria-hidden="true"><span class="companion-summary-icon">${root.RemnantCompanions.portrait(companion)}</span></span>`;
+ const npc=npcPortrait(unit);if(npc)return npc;
+ const row=CLASS_ROWS.indexOf(unit.classId);
+ if(row>=0){
+  const index=row+(unit.gender==='female'?6:0),w=1254/3,h=1254/4;
+  return `<svg class="actor-art actor-portrait combat-class-portrait" data-actor-sheet="portraits" data-actor-id="${unit.classId}" data-portrait-gender="${unit.gender==='female'?'female':'male'}" viewBox="${index%3*w+(w-h)/2} ${Math.floor(index/3)*h} ${h} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="assets/actor-portraits.webp" width="1254" height="1254"/></svg>`;
+ }
+ const portrait=html(unit);
+ if(!portrait.includes('--actor-ratio:'))return portrait;
+ const def=identity({...unit,fxRear:false}),{sheet,r}=crop(def),[x,y,w,h]=r,size=Math.min(w,h);
+ return `<svg class="actor-art actor-portrait combat-fallback-portrait" data-actor-sheet="${def.sheet}" data-actor-id="${root.RemnantRules.escapeHTML(unit.foeType||unit.species||unit.id||'creature')}" viewBox="${w>h?x+w-size:x} ${y} ${size} ${size}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="assets/actor-${def.sheet}.webp" width="${sheet.width}" height="${sheet.height}"/></svg>`;
+}
 function html(unit={},full=false){
  if(!full){
   const npc=npcPortrait(unit);if(npc)return npc;
@@ -399,5 +413,5 @@ function html(unit={},full=false){
  return `<span class="actor-art ${full?'actor-full':'actor-portrait'}" data-actor-sheet="${def.sheet}" data-actor-id="${unit.classId||unit.foeType||unit.species||unit.id||'guard'}" aria-hidden="true" style="background-size:${sheet.width/w*100}% ${sheet.height/h*100}%;background-position:${position(x,sheet.width,w)}% ${position(y,sheet.height,h)}%;--actor-ratio:${w/h}"></span>`;
 }
 function fxTexture(g,index,x,y,size,alpha=1,angle=0){const im=texture('effects');if(!im)return false;const sheet=ATLAS.effects,r=sheet.rects[Math.max(0,Math.min(15,index))];g.save();g.translate(x,y);g.rotate(angle);g.globalAlpha*=clamp(alpha);g.drawImage(im,r[0],r[1],r[2],r[3],-size/2,-size/2,size,size);g.restore();return true;}
-root.RemnantActors={ATLAS,CLASS_ROWS,NPC_INDEX,FOE_INDEX,MONSTER_RIGS,monsterRig,actionFor,identity,heightFor,motion,layout:spriteLayout,groundMetrics,actorShadow,indicator,hitTest,draw,html,npcPortrait,portraitHTML,texture,fxTexture,reduced};
+root.RemnantActors={ATLAS,CLASS_ROWS,NPC_INDEX,FOE_INDEX,MONSTER_RIGS,monsterRig,actionFor,identity,heightFor,motion,layout:spriteLayout,groundMetrics,actorShadow,indicator,hitTest,draw,html,combatPortrait,npcPortrait,portraitHTML,texture,fxTexture,reduced};
 })(globalThis);

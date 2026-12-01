@@ -112,7 +112,7 @@ A('Rogue','rogue-death-seal','Tuyệt Mệnh Vô Tình',60,0,{range:1.8,type:'bo
 
 
 // Completed Ranger / Warlock / Wizard document expansion.
-A('Ranger','ranger-twin','Nhị Trùng Tiễn',35,0,{range:4.5,cost:45,cd:4,strikes:2},r=>({...damage('physical',12+5*(r-1),20+5*(r-1)),rangerTwin:{trueMin:{base:4+2*(r-1),strength:.55},trueMax:{base:10+2*(r-1),strength:.55}},usesTwinMark:true}));
+A('Ranger','ranger-twin','Nhị Trùng Tiễn',35,0,{range:4.5,cost:45,cd:4,strikes:2},r=>({...damage('physical',12+5*(r-1),20+5*(r-1)),rangerTwin:{trueMin:{base:R.round2((4+2*(r-1))*.7),strength:.385},trueMax:{base:R.round2((10+2*(r-1))*.7),strength:.385}},usesTwinMark:true}));
 A('Ranger','ranger-starpursuit','Linh Động Truy Tinh',35,1,{kind:'self',range:0,type:'bonus',cost:6,cd:6},r=>({buffs:[{type:'starPursuit',turns:2,statFlat:{armorPenetration:15+5*(r-1),omniVamp:3+1.5*(r-1)}}]}));
 A('Ranger','ranger-venomtrap','Bẫy Độc',40,0,{kind:'trap',trapTurns:2,range:4,radius:1.2,cost:56,cd:4},r=>({...damage('physical',23+5*(r-1),32+5*(r-1)),trapStatus:status('poison',2,45+5*(r-1)),onHitBuffs:[{type:'trapHaste',turns:1,amount:.5}]}));
 P('Ranger','ranger-bloodspirit','Khí Linh Huyết',45,0,r=>({passive:{bloodSpirit:{ratio:.025+.005*(r-1),minimum:[3,3,4,4,5][r-1]}}}));

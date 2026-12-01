@@ -75,20 +75,73 @@ function learnBuild(p,random){
  for(let pass=0;pass<5&&P.skillPoints(p);pass++)for(const node of nodes)if(node.level<=p.level&&ensure(node))P.learn(p,node.id);
  p.loadout=chosen.filter(n=>P.rankOf(p,n.id)).map(n=>n.id);while(p.loadout.length<4)p.loadout.push(null);
 }
+const EQUIPMENT_RARITY_WEIGHTS=[
+ [65,30,5,0,0,0],[30,50,18,2,0,0],[10,45,35,10,0,0],
+ [0,25,50,23,2,0],[0,10,40,40,10,0],[0,0,25,50,23,2],
+ [0,0,10,45,40,5],[0,0,0,25,55,20],[0,0,0,10,50,40],[0,0,0,0,35,65]
+];
+const SIGNATURE_CHANCE=[0,0,.06,.10,.16,.25,.34,.44,.55,.65];
+const SIGNATURE_COUNTS=[
+ [1,0,0,0],[1,0,0,0],[1,0,0,0],[.7,.3,0,0],[.55,.4,.05,0],
+ [.35,.5,.15,0],[.25,.45,.25,.05],[.15,.4,.35,.10],[.1,.25,.4,.25],[.05,.2,.4,.35]
+];
+const equipmentRoll=random=>Math.max(0,Math.min(.999999999,Number(random())||0));
+function weightedEquipment(values,weights,random){let roll=equipmentRoll(random)*weights.reduce((sum,n)=>sum+n,0);for(let i=0;i<values.length;i++){roll-=weights[i];if(roll<0)return values[i];}return values.at(-1);}
+function equipmentFocus(classId){return ['Warlock','Wizard'].includes(classId)?{main:'innerPower',other:'strength',label:'Nội lực'}:{main:'strength',other:'innerPower',label:'Sức mạnh'};}
+function usefulPrimary(item,classId){const focus=equipmentFocus(classId);return !(item.primary[focus.other]>0&&!item.primary[focus.main]);}
+function equipmentValue(item,classId){
+ const focus=equipmentFocus(classId),weights={health:.08,armor:.6,magicResist:.6,accuracy:.5,evasion:.5,energy:.4,internalEnergy:1.2,critChance:2,critDamage:.5,[focus.main]:1,[focus.other]:.1};
+ return Object.entries(item?.primary||{}).reduce((sum,[stat,value])=>sum+value*(weights[stat]||.2),0);
+}
+function rollOpponentItem(build,template,random){
+ if(template.rarity==='Common')return template;
+ const focus=equipmentFocus(build.classId),allowSecondary=build.classId==='Warlock'&&equipmentRoll(random)<.1;
+ const seed=equipmentRoll(random),acceptable=item=>item.affixes.every(a=>a.stat!==focus.other||allowSecondary);
+ // Search real, persistent item seeds instead of editing affixes after generation.
+ // The irrational offset also keeps constant test RNGs from retrying the same item.
+ for(let attempt=0;attempt<128;attempt++){
+  const item=P.rollCraftedItem(build,template,()=> (seed+attempt*.6180339887498949)%1);
+  if(item&&acceptable(item))return item;
+ }
+ // A legal lower-rarity item is preferable to inventing stats or equipping an unusable roll.
+ return P.standardItems().find(i=>i.templateId===(template.artTemplateId||template.templateId)&&i.rarity==='Common')||template;
+}
+function equipOpponent(build,rankIndex,random=Math.random){
+ const index=Math.max(0,Math.min(9,Math.floor(rankIndex)||0)),choices=new Map();
+ for(const slot of P.SLOTS){
+  const rarity=weightedEquipment(P.RARITIES.map(r=>r.id),EQUIPMENT_RARITY_WEIGHTS[index],random);
+  const options=P.standardItems().filter(i=>i.slot===slot.id&&i.classes.includes(build.classId)&&i.rarity===rarity&&i.requiredLevel<=build.level&&usefulPrimary(i,build.classId));
+  if(!options.length)continue;
+  const newest=Math.max(...options.map(i=>i.requiredLevel)),item=pick(options.filter(i=>i.requiredLevel===newest),random);
+  if(item)choices.set(slot.id,item);
+ }
+ if(equipmentRoll(random)<SIGNATURE_CHANCE[index]){
+  const options=[];
+  for(const slot of P.SLOTS){
+   const legal=P.tombSetItems().filter(i=>i.slot===slot.id&&i.classes.includes(build.classId)&&i.requiredLevel<=build.level&&usefulPrimary(i,build.classId));
+   const newest=Math.max(...legal.map(i=>i.requiredLevel)),item=legal.find(i=>i.requiredLevel===newest);
+   if(item)options.push({item,score:equipmentValue(item,build.classId)/Math.max(1,equipmentValue(choices.get(slot.id),build.classId))+equipmentRoll(random)*.35});
+  }
+  const count=Math.min(options.length,weightedEquipment([2,4,6,7],SIGNATURE_COUNTS[index],random));
+  // Choose a coherent 2/4/6/7-piece group, preferring slots with the least stat sacrifice.
+  if(count>=2)for(const {item}of options.sort((a,b)=>b.score-a.score).slice(0,count))choices.set(item.slot,item);
+ }
+ for(const slot of P.SLOTS){
+  const template=choices.get(slot.id);if(!template)continue;
+  const item=rollOpponentItem(build,template,random);build.gearCounts[item.id]=1;build.equipment[slot.id]=item.id;if(item.crafted)build.craftSerial=item.craftSerial;
+ }
+}
+function equipmentSummary(build){
+ const items=P.equippedItems(build),rarities=new Set(items.map(i=>i.rarity)),sets=items.filter(i=>i.setId).length;
+ return `Ưu tiên ${equipmentFocus(build.classId).label} · ${rarities.size} độ hiếm${sets?` · Trấn phái ${sets}/7`:''}`;
+}
 function opponent(p,rating,random){
  const rank=rankAt(rating),classId=pick(Object.keys(R.CLASSES),random),level=R.rollInt(rank.min,rank.max,random);
  const recent=new Set((p.ranked?.history||[]).slice(0,10).map(h=>h.opponent));
  const name=pick(USER_NAMES.filter(name=>!recent.has(name)),random);
  const build=P.normalizeProgress({version:10,name,classId,gender:random()<.5?'female':'male',level,inventoryVersion:1,gearCounts:{},ranks:{},loadout:[],equipment:{}});
  learnBuild(build,random);
- const rarity=['Common','Uncommon','Uncommon','Rare','Rare','Epic','Epic','Legendary','Legendary','Mythic'][rank.index];
- for(const slot of P.SLOTS){
-  const options=P.standardItems().filter(i=>i.slot===slot.id&&i.classes.includes(classId)&&i.rarity===rarity&&i.requiredLevel<=level);
-  const newest=Math.max(...options.map(i=>i.requiredLevel));
-  const template=pick(options.filter(i=>i.requiredLevel===newest),random);
-  if(!template)continue;
-  const item=P.rollCraftedItem(build,template,random);build.gearCounts[item.id]=1;build.equipment[slot.id]=item.id;if(item.crafted)build.craftSerial=item.craftSerial;
- }
+ equipOpponent(build,rank.index,random);
  if(rank.index>=2||CP.normalize(p).activeId){
   const id=pick(Object.keys(CP.CATALOG),random),member=build.companions.roster[id];
   member.unlocked=true;member.level=level;member.xp=0;
@@ -283,15 +336,16 @@ function createUI(bridge){
  let host=doc.querySelector('#ranked-view'),searchTimer=null,elapsed=0;
  if(!host){host=doc.createElement('section');host.id='ranked-view';host.className='workspace-view ranked-view';host.hidden=true;doc.querySelector('#battle-view').before(host);}
  const nav=doc.querySelector('.nav-pages');if(!nav.querySelector('[data-view="ranked"]'))nav.insertAdjacentHTML('beforeend','<button data-view="ranked"><span>⚔</span>Đấu trường</button>');
- function details(m){const p=m.opponent.profile,stats=P.characterStats(p);return `<div class="ranked-rival-details"><h3>${esc(p.name)} · ${esc(p.classId)} Lv${p.level}</h3><div class="ranked-detail-stats">${[...R.STAT_SCHEMA,...R.EXTRA_STATS].map(([key,label])=>`<span>${label}<b>${P.formatStat(key,stats[key])}</b></span>`).join('')}</div><h3>Trang bị</h3><div class="ranked-equipment">${P.equippedItems(p).map(i=>`<span tabindex="0" data-tooltip-html="${esc(E.gearHTML(i))}">${root.RemnantItemArt.gear(i)}<span style="color:${P.RARITIES.find(r=>r.id===i.rarity).color}">${esc(i.name)}</span></span>`).join('')}</div></div>`;}
+ function details(m){const p=m.opponent.profile,stats=P.characterStats(p);return `<div class="ranked-rival-details"><h3>${esc(p.name)} · ${esc(p.classId)} Lv${p.level}</h3><div class="ranked-detail-stats">${[...R.STAT_SCHEMA,...R.EXTRA_STATS].map(([key,label])=>`<span>${label}<b>${P.formatStat(key,stats[key])}</b></span>`).join('')}</div><h3>Trang bị</h3><p class="ranked-gear-summary">${esc(equipmentSummary(p))}</p><div class="ranked-equipment">${P.equippedItems(p).map(i=>`<span tabindex="0" data-tooltip-html="${esc(E.gearHTML(i))}">${root.RemnantItemArt.gear(i)}<span><b style="color:${P.RARITIES.find(r=>r.id===i.rarity).color}">${esc(i.name)}</b><small>Lv.${i.requiredLevel} · ${i.rarity}${i.setId?' · Trấn phái':''}</small></span></span>`).join('')}</div></div>`;}
  function team(p,opponent=false){
   const cls=R.CLASSES[p.classId],id=CP.normalize(p).activeId,member=id?CP.state(p,id):null;
-  return `<div class="ranked-team"><span class="eyebrow">${opponent?'ĐỐI THỦ MÔ PHỎNG':'ĐỘI CỦA BẠN'}</span><div class="ranked-team-identity">${root.RemnantActors.html(p)}<div><h3>${esc(p.name)}</h3><p>${esc(p.classId)} · Lv${p.level}</p></div></div><div class="ranked-loadout">${p.loadout.map(id=>{const skill=id?P.abilityFor(p,id):null;return skill?`<span tabindex="0" class="ranked-loadout-icon" data-tooltip-html="${esc(P.passiveDescription?R.skillBodyHTML(skill,P.characterStats(p)):'')}" data-tooltip-heading="${esc(skill.name)}">${R.skillIconHTML(skill)}<small>${esc(skill.name)}</small></span>`:'<span class="ranked-loadout-icon ranked-slot-empty">—</span>';}).join('')}</div><div class="ranked-companion">${id?CP.portrait(id):''}<div>${id?`<b>${esc(CP.CATALOG[id].name)}</b><p>Lv${member.level} · Trang bị ${Object.values(member.gearRanks).join(' / ')}</p>`:'Không mang Đồng Hành'}</div></div></div>`;
+  return `<div class="ranked-team"><span class="eyebrow">${opponent?'ĐỐI THỦ MÔ PHỎNG':'ĐỘI CỦA BẠN'}</span><div class="ranked-team-identity">${root.RemnantActors.combatPortrait(p)}<div><h3>${esc(p.name)}</h3><p>${esc(p.classId)} · Lv${p.level}</p></div></div><div class="ranked-loadout">${p.loadout.map(id=>{const skill=id?P.abilityFor(p,id):null;return skill?`<span tabindex="0" class="ranked-loadout-icon" data-tooltip-html="${esc(P.passiveDescription?R.skillBodyHTML(skill,P.characterStats(p)):'')}" data-tooltip-heading="${esc(skill.name)}">${R.skillIconHTML(skill)}<small>${esc(skill.name)}</small></span>`:'<span class="ranked-loadout-icon ranked-slot-empty">—</span>';}).join('')}</div><div class="ranked-companion">${id?root.RemnantActors.combatPortrait({companionId:id}):''}<div>${id?`<b>${esc(CP.CATALOG[id].name)}</b><p>Lv${member.level} · Trang bị ${Object.values(member.gearRanks).join(' / ')}</p>`:'Không mang Đồng Hành'}</div></div></div>`;
  }
  function render(){
   const p=bridge.profile();if(!p)return;const s=normalize(p),placed=s.placements.length===PLACEMENTS,rank=rankAt(s.rating),m=s.current,locked=access(p);
   host.innerHTML=`<div class="workspace-topline"><span class="eyebrow">TEBACIA / ĐẤU TRƯỜNG</span><div class="shop-wallet">${E.walletHTML(p.relz)}</div></div><div class="ranked-center"><span class="eyebrow">MÙA GIẢI I</span>${placed?crest(rank,true):'<div class="rank-unplaced" aria-label="Chưa xếp hạng">?</div>'}<h1>${placed?rank.label:'Phân hạng đầu mùa'}</h1><p>${placed?`${E.format(s.rating)} điểm xếp hạng`:`Hoàn thành ${PLACEMENTS} trận để xác định hạng khởi đầu`}</p><div class="ranked-progress" role="progressbar" aria-label="${placed?'Tiến độ xếp hạng':'Tiến độ phân hạng'}" aria-valuemin="0" aria-valuemax="${placed?100:3}" aria-valuenow="${placed?rank.progress:s.placements.length}"><i style="width:${placed?rank.progress:s.placements.length/3*100}%"></i></div><p class="ranked-progress-caption">${placed?rank.next?`Còn ${rank.next-s.rating} điểm tới ${rankAt(rank.next).label}`:'Thách Đấu · Tiếp tục tích lũy điểm':`${s.placements.length} / 3 trận · ${s.placements.map(x=>({win:'Thắng',loss:'Thua',draw:'Hòa'}[x])).join(' · ')||'Chưa thi đấu'}`}</p></div>
   <div class="ranked-duel">${team(p)}<span class="ranked-vs">VS</span>${m?team(m.opponent.profile,true):'<div class="ranked-team ranked-team-wait"><h3>Chờ đối thủ</h3><p>Nhân vật và đội hình được máy mô phỏng.</p></div>'}</div>
+  <p class="ranked-gear-explanation">Trang bị đối thủ được phối ngẫu nhiên theo class và hạng đấu, có thể kết hợp nhiều độ hiếm và bộ trấn phái.${m?`<br>${esc(equipmentSummary(m.opponent.profile))}`:''}</p>
   <div class="ranked-match-status" role="status" aria-live="polite">${locked|| (searchTimer?`Đang ghép trận · ${String(Math.floor(elapsed/60)).padStart(2,'0')}:${String(elapsed%60).padStart(2,'0')}`:m?m.status==='active'?'Trận đấu đang diễn ra · Tiền cọc đã được giữ':`Đã ghép với ${esc(m.opponent.profile.name)} · ${esc(m.opponent.rank)}`:'Sẵn sàng ghép trận')}</div>
   <div class="ranked-stakes"><span>Đặt cọc<b>${E.format(m?.stake??(placed?rank.stake:50))} Relz</b></span><span>Nhận khi thắng<b>${E.format(Math.floor((m?.stake??(placed?rank.stake:50))*2.2))} Relz</b></span><span>Thể thức<b>1 nhân vật + tối đa 1 Đồng Hành</b></span></div>
   <div class="ranked-actions">${m&&m.status==='matched'?'<button id="ranked-cancel">Hủy ghép trận</button><button id="ranked-inspect">Xem đối thủ</button>':''}${searchTimer?'<button id="ranked-cancel">Hủy tìm trận</button>':''}<button class="primary" id="ranked-match" ${locked||searchTimer?'disabled':''}>${searchTimer?'Đang tìm đối thủ…':m?m.status==='active'?'Tiếp tục giao đấu':'Sẵn sàng · Đặt cọc':'Ghép trận'}</button></div><p class="ranked-note">Chỉ trừ cọc khi sẵn sàng. Thắng nhận 2 lần cọc + 20% tiền thưởng. Thua hoặc đầu hàng mất cọc. Hòa hoàn cọc. Mỗi đội dùng chung 2 lần thuốc và 2 lần món ăn được cấp sẵn. Giới hạn 25 vòng.</p>
@@ -310,5 +364,5 @@ function createUI(bridge){
  function close(){if(searchTimer)root.clearInterval(searchTimer);searchTimer=null;}
  return {render,close};
 }
-root.RemnantRanked={USER_NAMES,MIN_LEVEL,SEASON,PLACEMENTS,ROUND_LIMIT,RANKS,normalize,access,rankAt,currentRank,crest,seedRating,match,readyReason,ready,cancel,settle,actors,aiProfile,thinkTime,tacticalPoints,createTactics,medicineProfile,consumableRemaining,spendConsumable,consumablePlan,supportPlan,createUI};
+root.RemnantRanked={USER_NAMES,MIN_LEVEL,SEASON,PLACEMENTS,ROUND_LIMIT,RANKS,normalize,access,rankAt,currentRank,crest,seedRating,match,readyReason,ready,cancel,settle,actors,equipOpponent,equipmentFocus,aiProfile,thinkTime,tacticalPoints,createTactics,medicineProfile,consumableRemaining,spendConsumable,consumablePlan,supportPlan,createUI};
 })(globalThis);

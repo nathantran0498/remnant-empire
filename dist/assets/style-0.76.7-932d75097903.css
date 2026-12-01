@@ -1093,3 +1093,15 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 .arena-camera-reset{position:absolute;z-index:5;right:14px;top:78px;width:30px;height:30px;display:grid;place-items:center;padding:0;border:1px solid #bba96e;border-radius:50%;background:#e5dcc4e8;color:#294337;font-size:20px;box-shadow:0 2px 8px #0c1c1755}
 #field.battlefield{background:#030605}
 .soul-hound-portrait{background-image:url(soul-hound-portrait.webp);background-size:cover;background-position:center;aspect-ratio:1}
+/* Combat portraits share square viewports; original splash art is cropped, never stretched. */
+#battle-view .arena-portrait{width:36px;height:36px;min-width:36px;max-width:36px;flex:0 0 36px;aspect-ratio:1}
+#battle-view .arena-target .target-icon{width:42px;height:42px;min-width:42px;max-width:42px;flex:0 0 42px;aspect-ratio:1;overflow:hidden}
+#battle-view .turn-token .token-icon{width:25px;height:25px;min-width:25px;max-width:25px;flex:0 0 25px;aspect-ratio:1}
+#battle-view #portrait-icon,#battle-view .target-icon>.actor-art,#battle-view .token-icon>.actor-art,#battle-view #portrait-icon>.actor-art{display:block;width:100%;height:100%;min-width:0;aspect-ratio:1;overflow:hidden;border-radius:inherit}
+.companion-combat-portrait>.companion-summary-icon{display:block;width:100%;height:100%;min-width:0;aspect-ratio:1;border:0;border-radius:inherit;box-shadow:none;overflow:hidden}
+.companion-combat-portrait .companion-portrait-art{width:100%;height:100%;aspect-ratio:1}
+.ranked-gear-explanation{margin:14px 0 0;text-align:center;color:#cbd5bd;font-size:11px;line-height:1.8}
+.ranked-gear-summary{margin:0 0 12px;color:#d9d0ad;font-size:11px;line-height:1.6}
+.ranked-equipment b{font-weight:600}.ranked-equipment small{display:block;margin-top:4px;font-size:10px;color:#c0ccb1}
+.ranked-team-identity>.actor-art{width:74px;height:74px;aspect-ratio:1;overflow:hidden}
+.ranked-companion>.actor-art{width:44px;height:44px;aspect-ratio:1;overflow:hidden}
