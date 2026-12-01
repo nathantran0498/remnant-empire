@@ -122,7 +122,7 @@ const nodesFor=id=>lv30Nodes[id]?[...baseNodesFor(id),lv30Nodes[id]]:baseNodesFo
 const nodeById=id=>typeof id==='string'?nodesFor(id.split('-',1)[0]).find(n=>n.id===id):undefined;
 const statSchema=id=>[...R.STAT_SCHEMA,...R.EXTRA_STATS,...(['wrathnar','robin'].includes(id)?[['armorPenetration','Xuyên Giáp','Bỏ qua một phần Giáp khi gây sát thương Vật lý.']]:[]),...(id==='sativa'?[['magicPenetration','Xuyên Kháng phép','Bỏ qua một phần Kháng phép khi gây sát thương Phép.']]:[])];
 const integer=(v,max=1e9)=>Math.min(max,Math.max(0,Math.floor(Number(v)||0)));
-function points(s){if(s.testServer===true)return 0;return Math.max(0,s.level-Object.values(s.ranks).reduce((sum,n)=>sum+n,0)-((s.basicRank??1)-1));}
+function points(s){return Math.max(0,s.level-Object.values(s.ranks).reduce((sum,n)=>sum+n,0)-((s.basicRank??1)-1));}
 function normalize(p){
  const raw=p.companions||{},roster={},test=p.testServer===true;
  // Before v2, an existing roster implicitly unlocked every companion unless explicitly locked.
@@ -132,7 +132,7 @@ function normalize(p){
   const s={
    ...(test?{testServer:true}:{}),
    unlocked:test||old.unlocked===true||(legacy&&old.unlocked!==false),
-   level:test?R.MAX_LEVEL:R.clampLevel(old.level),
+   level:R.clampLevel(old.level),
    xp:integer(old.xp),
    ranks:{},
    loadout:[null,null,null,null]
@@ -142,12 +142,12 @@ function normalize(p){
    s.level++;
   }
   if(s.level===R.MAX_LEVEL)s.xp=0;
-  s.gearRanks=G.normalize(id,old.gearRanks,s.level);
+  s.gearRanks=G.normalize(id,old.gearRanks,test?R.MAX_LEVEL:s.level);
   for(const n of nodes){
-   if(n.level<=s.level)s.ranks[n.id]=test?MAX_SKILL_RANK:Math.min(integer(old.ranks?.[n.id],MAX_SKILL_RANK),points(s));
+   if(n.level<=s.level)s.ranks[n.id]=Math.min(integer(old.ranks?.[n.id],MAX_SKILL_RANK),points(s));
   }
   // Restore learned skills first so legacy saves keep every purchased rank.
-  s.basicRank=test?MAX_BASIC_RANK:Math.max(1,Math.min(integer(old.basicRank,MAX_BASIC_RANK),1+points(s)));
+  s.basicRank=Math.max(1,Math.min(integer(old.basicRank,MAX_BASIC_RANK),1+points(s)));
   const used=new Set();
   s.loadout=s.loadout.map((_,i)=>{
    const key=old.loadout?.[i],node=nodes.find(n=>n.id===key);
@@ -159,6 +159,11 @@ function normalize(p){
  }
  p.companions={version:2,roster,activeId:Object.hasOwn(roster,raw.activeId)&&roster[raw.activeId].unlocked?raw.activeId:null};
  return p.companions;
+}
+function setTestLevel(p,id,level){
+ if(p.testServer!==true||!Object.hasOwn(CATALOG,id)||!Number.isInteger(level)||level<1||level>R.MAX_LEVEL||p.ranked?.current?.status==='active')return false;
+ const member=state(p,id);if(member.level===level)return false;
+ member.level=level;member.xp=0;member.ranks={};member.basicRank=1;member.loadout=[null,null,null,null];return true;
 }
 function unspentPoints(p){return Object.values(normalize(p).roster).reduce((sum,s)=>sum+(s.unlocked?points(s):0),0);}
 function state(p,id='samaira'){return normalize(p).roster[id];}
@@ -547,7 +552,7 @@ function createUI(bridge){
    <div class="companion-detail ${s.unlocked?'':'is-locked'}" data-companion-pane="${pane}">
    <div id="companion-profile" class="companion-profile">
    <section class="companion-splash">${portrait(detail)}<span class="companion-portrait-level">Lv.${s.level}</span>${s.unlocked?`<button data-party="${detail}" ${!can?'disabled':''}>${active?'Rời Đội':'Vào Đội'}</button>`:unlockButton(p,d,canEdit)}</section>
-   <section class="companion-stat-panel">${s.unlocked?'':`<p class="companion-unlock-hint">Cần 1 Lệnh Bài Hiệu Triệu để mở khóa. Đang có ${root.RemnantEconomy.format(p.companionTokens)}.</p>`}${progress(s)}${scrolls(p,detail,canEdit)}<div class="companion-panel-heading"><h2>Chỉ số hiện tại</h2><span>Gồm trang bị và bị động</span></div><div class="companion-stat-grid">${statSchema(detail).map(([key,label,help])=>`<div class="stat-row" tabindex="0" data-tooltip-heading="${label}" data-tooltip="${esc(help)}"><span>${label}</span><b data-companion-stat="${key}">${key==='speed'?R.round2(values[key])+' m':root.RemnantProgression.formatStat(key,values[key])}</b></div>`).join('')}</div></section></div>
+   <section class="companion-stat-panel">${s.unlocked?'':`<p class="companion-unlock-hint">Cần 1 Lệnh Bài Hiệu Triệu để mở khóa. Đang có ${root.RemnantEconomy.format(p.companionTokens)}.</p>`}${progress(s)}${p.testServer?`<div class="companion-test-level"><label for="companion-test-level">Cấp thử nghiệm</label><input id="companion-test-level" type="number" min="1" max="${R.MAX_LEVEL}" step="1" value="${s.level}" inputmode="numeric" ${!canEdit?'disabled':''}><button type="button" data-companion-test-level ${!canEdit?'disabled':''}>Áp dụng cấp</button><small>Đổi cấp sẽ hoàn lại toàn bộ điểm kỹ năng.</small></div>`:''}${scrolls(p,detail,canEdit)}<div class="companion-panel-heading"><h2>Chỉ số hiện tại</h2><span>Gồm trang bị và bị động</span></div><div class="companion-stat-grid">${statSchema(detail).map(([key,label,help])=>`<div class="stat-row" tabindex="0" data-tooltip-heading="${label}" data-tooltip="${esc(help)}"><span>${label}</span><b data-companion-stat="${key}">${key==='speed'?R.round2(values[key])+' m':root.RemnantProgression.formatStat(key,values[key])}</b></div>`).join('')}</div></section></div>
    <section id="companion-workbench" class="companion-skills companion-workbench">
    ${G.panel(p,detail,s,canEdit)}
    <div class="companion-panel-heading companion-workbench-heading"><h2>Kỹ năng</h2><span class="companion-points-label"><b class="companion-points">${points(s)}</b> điểm chưa dùng</span></div>
@@ -569,7 +574,15 @@ function createUI(bridge){
  }
  $('#companion-content').addEventListener('click',event=>{
   const p=bridge.profile(),scroll=event.target.closest('[data-companion-scroll]'),tree=event.target.closest('[data-companion-tree]'),open=event.target.closest('[data-companion]'),back=event.target.closest('[data-companion-back]'),tab=event.target.closest('[data-companion-tab]'),join=event.target.closest('[data-party]'),openLock=event.target.closest('[data-companion-unlock]'),learnButton=event.target.closest('[data-companion-learn]'),basicButton=event.target.closest('[data-companion-basic]'),skill=event.target.closest('[data-companion-skill]'),slot=event.target.closest('[data-companion-slot],[data-companion-equip]');
-  if(scroll){if(!bridge.canEdit())return bridge.notify('Kết thúc giao tranh để sử dụng cuộn sách.');const result=useScroll(p,detail,scroll.dataset.companionScroll);if(result){scrollNotice=`+${result.xp} XP cho ${CATALOG[detail].name}${result.levels?` · Lên cấp ${state(p,detail).level}!`:''}`;changed('[data-scroll-entry="'+scroll.dataset.companionScroll+'"]');}}
+  if(event.target.closest('[data-companion-test-level]')){
+   if(!bridge.canEdit())return bridge.notify('Kết thúc giao tranh để chỉnh cấp Đồng Hành.');
+   const level=Number($('#companion-test-level').value);if(!root.RemnantTesting.validLevel(level))return bridge.notify(`Chọn cấp nguyên từ 1 đến ${R.MAX_LEVEL}.`);
+   if(setTestLevel(p,detail,level)){chosen=null;scrollNotice='';changed('[data-companion-test-level]');bridge.notify('Đã đổi cấp và hoàn lại điểm kỹ năng Đồng Hành.');}
+  }else if(event.target.closest('[data-companion-gear-rank]')){
+   if(!bridge.canEdit())return bridge.notify('Kết thúc giao tranh để chỉnh trang bị Đồng Hành.');
+   const button=event.target.closest('[data-companion-gear-rank]'),id=button.dataset.companionGearRank,rank=state(p,detail).gearRanks[id]+Number(button.dataset.rankDelta);
+   if(G.setTestRank(p,detail,id,rank)){root.RemnantUI.hideTooltip();changed(`[data-companion-gear-info="${id}"]`);}
+  }else if(scroll){if(!bridge.canEdit())return bridge.notify('Kết thúc giao tranh để sử dụng cuộn sách.');const result=useScroll(p,detail,scroll.dataset.companionScroll);if(result){scrollNotice=`+${result.xp} XP cho ${CATALOG[detail].name}${result.levels?` · Lên cấp ${state(p,detail).level}!`:''}`;changed('[data-scroll-entry="'+scroll.dataset.companionScroll+'"]');}}
   else if(event.target.closest('[data-companion-gear-upgrade]')){
    const itemId=event.target.closest('[data-companion-gear-upgrade]').dataset.companionGearUpgrade;
    if(bridge.canEdit()&&G.upgrade(p,detail,itemId)){
@@ -599,5 +612,5 @@ function createUI(bridge){
  $('#companion-content').addEventListener('keydown',event=>{const tab=event.target.closest('[data-companion-tab]');if(tab&&['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();pane=event.key==='Home'?'profile':event.key==='End'?'skills':pane==='profile'?'skills':'profile';render();focus(`[data-companion-tab="${pane}"]`);}});
  return {render,training,reset(){detail=null;chosen=null;pane='profile';scrollNotice='';}};
 }
-root.RemnantCompanions={MAX_SKILL_RANK,MAX_BASIC_RANK,CATALOG,NODES,SATIVA_NODES,ZAGREUS_NODES,ROBIN_NODES,WRATHNAR_NODES,CARLIA_NODES,BRUNO_NODES,FLEURDELYS_NODES,CYNTHIA_NODES,ANASTASIA_NODES,nodesFor,statSchema,normalize,state,points,unspentPoints,stats,basic,ability,learnReason,learn,assign,setParty,unlock,gainXP,grantXP,TRAINING_MIN_LEVEL,trainingOffer,train,scrollUseReason,useScroll,makeActor,summon,portrait,createUI,hitState,onHit,basicPassiveHit,electricChargeDamage,markShield,houndFollowUp,lifelineAfterHit,redirectDamage,utility,forcedStep,skillBody};
+root.RemnantCompanions={MAX_SKILL_RANK,MAX_BASIC_RANK,CATALOG,NODES,SATIVA_NODES,ZAGREUS_NODES,ROBIN_NODES,WRATHNAR_NODES,CARLIA_NODES,BRUNO_NODES,FLEURDELYS_NODES,CYNTHIA_NODES,ANASTASIA_NODES,nodesFor,statSchema,normalize,state,points,setTestLevel,unspentPoints,stats,basic,ability,learnReason,learn,assign,setParty,unlock,gainXP,grantXP,TRAINING_MIN_LEVEL,trainingOffer,train,scrollUseReason,useScroll,makeActor,summon,portrait,createUI,hitState,onHit,basicPassiveHit,electricChargeDamage,markShield,houndFollowUp,lifelineAfterHit,redirectDamage,utility,forcedStep,skillBody};
 })(globalThis);

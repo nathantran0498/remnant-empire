@@ -169,7 +169,7 @@ function match(p,random=Math.random){
  s.current=current;return current;
 }
 function readyReason(p){const s=normalize(p);return access(p)||(!s.current?'Hãy ghép trận trước.':s.current.status==='active'?'Trận đấu đã bắt đầu.':p.relz<s.current.stake?'Không đủ Relz để đặt cọc.':'');}
-function ready(p){if(readyReason(p))return false;const s=p.ranked;s.current.status='active';s.current.player=copy(p);delete s.current.player.ranked;s.current.player.relz-=s.current.stake;p.relz-=s.current.stake;return true;}
+function ready(p){if(readyReason(p))return false;const s=p.ranked;s.current.status='active';s.current.player=copy(p);if(p.testServer===true)root.RemnantEconomy.normalize(s.current.player);delete s.current.player.ranked;s.current.player.relz-=s.current.stake;p.relz-=s.current.stake;return true;}
 function cancel(p){const s=normalize(p);if(s.current?.status!=='matched')return false;s.current=null;return true;}
 function settle(p,outcome,dominance=0){
  const s=normalize(p),m=s.current;if(m?.status!=='active'||!['win','loss','draw'].includes(outcome))return null;

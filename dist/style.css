@@ -1161,3 +1161,16 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 #field .arena-target .effect-tag{gap:5px;padding:2px 4px 2px 6px}
 #field .arena-target .effect-turns{width:18px!important;height:18px!important;flex-basis:18px!important;font-size:10px}
 @media(max-width:720px){#field .arena-target{width:208px;padding:9px;left:8px;top:8px}#field .arena-target .target-kit{gap:5px}}
+
+/* Configurable test builds share a bag; the level and gear controls stay beside their context. */
+.test-session-bar form{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0}
+.test-session-bar label,.test-level-choice{font-size:11px;font-weight:600}
+.test-session-bar input,.test-level-choice input,.companion-test-level input{width:76px;min-width:0;padding:7px 8px;border:1px solid #b7a06e;border-radius:5px;background:#f7efd9;color:#173b3c;font:inherit;box-sizing:border-box}
+.test-level-choice{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#ead9ad}
+.companion-test-level{display:grid;grid-template-columns:1fr 76px auto;align-items:center;gap:8px;margin:12px 0;padding:10px;border:1px solid #bdac7e;border-radius:7px;background:#eee6d1;color:#173b3c;font-size:11px}
+.companion-test-level button{padding:8px 10px;font-size:11px;border-radius:5px}
+.companion-test-level small{grid-column:1/-1;line-height:1.5;color:#526862}
+#companions-view .companion-test-rank{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:6px;color:#173b3c}
+#companions-view .companion-test-rank button{width:28px;height:28px;padding:0;border-radius:5px;font-size:17px;line-height:1}
+#companions-view .companion-test-rank b{min-width:16px;text-align:center;font-size:12px}
+@media(max-width:480px){.companion-test-level{grid-template-columns:1fr 76px}.companion-test-level button{grid-column:1/-1}.test-session-bar form{width:100%}}

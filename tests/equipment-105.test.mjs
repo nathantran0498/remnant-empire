@@ -22,7 +22,7 @@ test('level105 applies to class growth, XP, companions and testing without chang
  const p=P.normalizeProgress({version:10,name:'Old save',classId:'Fighter',level:65,xp:123,ranks:{}});assert.equal(p.level,65);assert.equal(p.xp,123);
  p.level=104;p.xp=R.xpRequired(104);assert.equal(P.normalizeProgress(p).level,105);
  p.level=105;p.companions.roster.samaira.unlocked=true;p.companions.roster.samaira.level=104;p.companions.roster.samaira.xp=R.xpRequired(104)-1;CP.gainXP(p,'samaira',20);assert.equal(CP.state(p,'samaira').level,105);assert.equal(CP.state(p,'samaira').xp,0);
- const sample=P.normalizeProgress({...p,testServer:true,level:65});assert.equal(sample.level,105);assert.equal(P.skillPoints(sample),0);for(const member of Object.values(sample.companions.roster)){assert.equal(member.level,105);assert.equal(CP.points(member),0);}
+ const sample=P.normalizeProgress({...p,testServer:true,level:65,xp:0});assert.equal(sample.level,65);assert.equal(P.skillPoints(sample),65);for(const member of Object.values(sample.companions.roster)){assert.ok(member.level>=1&&member.level<=105);assert.equal(CP.points(member),member.level);}
 });
 
 test('new armor/helmet health and swapped necklaces recalculate on existing crafted/enhanced saves without changing rolls or ownership',()=>{

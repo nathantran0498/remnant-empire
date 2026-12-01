@@ -117,6 +117,12 @@ function upgrade(profile,owner,itemId){
  member.gearRanks[item.id]=needed.rank+1;
  return true;
 }
+function setTestRank(profile,owner,itemId,rank){
+ if(profile.testServer!==true||!Number.isInteger(rank)||profile.ranked?.current?.status==='active')return false;
+ const item=items(owner).find(i=>i.id===itemId);if(!item||rank<0||rank>item.plans.length)return false;
+ const member=root.RemnantCompanions.state(profile,owner);if(!member.unlocked||member.gearRanks[itemId]===rank)return false;
+ member.gearRanks[itemId]=rank;return true;
+}
 const artHTML=({art})=>`<span class="companion-gear-art companion-gear-atlas-${art.atlas}" style="--gear-x:${art.col*50}%;--gear-y:${art.row*25}%" aria-hidden="true"></span>`;
 function bonusHTML(item,rank){
  if(!rank)return '<p>Chưa có chỉ số cộng thêm.</p>';
@@ -133,10 +139,10 @@ function detailHTML(member,item,needed){
  return `<div class="item-details companion-gear-details">
   <div class="companion-gear-tip-heading">${artHTML(item)}<div><strong>${esc(item.name)}</strong><small>Trang bị Đồng Hành</small></div></div>
   <h4>Hiện tại · Bậc ${rank}</h4>${bonusHTML(item,rank)}
-  ${step?`<h4>Bậc tiếp theo · ${rank+1}</h4>${bonusHTML(item,rank+1)}
+  ${member.testServer?`<p>Điều chỉnh bậc 0–${item.plans.length} trong server thử nghiệm.</p>${step?`<h4>Bậc tiếp theo · ${rank+1}</h4>${bonusHTML(item,rank+1)}`:''}`:step?`<h4>Bậc tiếp theo · ${rank+1}</h4>${bonusHTML(item,rank+1)}
    <h4>Yêu cầu nâng bậc · Lv.${step.level}</h4>
    <ul>${materials.map(({id,have,need})=>req(root.RemnantWorld.MATERIALS[id].name,have,need)).join('')}${req('Relz',relz,step.relz)}</ul>`:'<p>Đã đạt bậc tối đa.</p>'}
-  ${step&&reason(member,needed)?`<small>${esc(reason(member,needed))}</small>`:''}</div>`;
+  ${!member.testServer&&step&&reason(member,needed)?`<small>${esc(reason(member,needed))}</small>`:''}</div>`;
 }
 function panel(profile,owner,member,canEdit){
  return `<section class="companion-gear-panel" aria-labelledby="companion-gear-heading"><h2 id="companion-gear-heading">Trang Bị Đồng Hành</h2>
@@ -145,7 +151,7 @@ function panel(profile,owner,member,canEdit){
    const blocked=reason(member,needed)||(!canEdit?'Chỉ nâng bậc ngoài chiến đấu.':'');
    return `<article class="companion-gear-card" data-companion-gear="${item.id}">
     <button type="button" class="companion-gear-info" data-companion-gear-info="${item.id}" data-tooltip-style="item" data-tooltip-heading="${esc(item.name)}" data-tooltip="${esc(item.name)}" data-tooltip-html="${esc(detailHTML(member,item,needed))}" aria-label="Xem ${esc(item.name)}, bậc ${needed.rank}">${artHTML(item)}<span><strong>${esc(item.name)}</strong><small>Bậc ${needed.rank} / ${item.plans.length}</small></span></button>
-    <button type="button" class="companion-gear-upgrade" data-companion-gear-upgrade="${item.id}" aria-label="Nâng ${esc(item.name)}" ${blocked?`disabled aria-description="${esc(blocked)}"`:''}>${needed.step?'Nâng bậc':'Tối đa'}</button>
+    ${profile.testServer?`<div class="companion-test-rank" aria-label="Bậc ${esc(item.name)}"><button type="button" data-companion-gear-rank="${item.id}" data-rank-delta="-1" aria-label="Giảm bậc ${esc(item.name)}" ${!canEdit||needed.rank===0?'disabled':''}>−</button><b>${needed.rank}</b><button type="button" data-companion-gear-rank="${item.id}" data-rank-delta="1" aria-label="Tăng bậc ${esc(item.name)}" ${!canEdit||needed.rank===item.plans.length?'disabled':''}>+</button></div>`:`<button type="button" class="companion-gear-upgrade" data-companion-gear-upgrade="${item.id}" aria-label="Nâng ${esc(item.name)}" ${blocked?`disabled aria-description="${esc(blocked)}"`:''}>${needed.step?'Nâng bậc':'Tối đa'}</button>`}
    </article>`;
   }).join('')}</div></section>`;
 }
@@ -220,5 +226,5 @@ function spellProc(source,target,skill,random){
  const chance=flags(source)?.lightning;
  return chance&&skill&&skill.id!=='attack'&&target.hp>0&&random()*100<chance?target.maxhp*.01:0;
 }
-root.RemnantCompanionGear={items,normalize,applyStats,requirements,reason,upgrade,panel,flags,afflictedMultiplier,multiplier,stat,attackHit,beginTurn,dodged,defeated,spellProc};
+root.RemnantCompanionGear={items,normalize,applyStats,requirements,reason,upgrade,setTestRank,panel,flags,afflictedMultiplier,multiplier,stat,attackHit,beginTurn,dodged,defeated,spellProc};
 })(globalThis);

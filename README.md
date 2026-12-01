@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.78.0**
+Game RPG chiến thuật theo lượt · **v0.79.0**
 
 ## Vào game
 
@@ -23,6 +23,7 @@ Icon hiển thị trên tab trình duyệt. File `dist/assets/rote-icon.ico` có
 
 | Giai đoạn | Điểm nổi bật |
 |---|---|
+| **0.79** | Làm mới server thử nghiệm: kho đồ dùng chung giữa các class, Relz cố định, tự chọn cấp và hoàn điểm kỹ năng cho nhân vật cùng Đồng Hành, tùy chỉnh bậc trang bị Đồng Hành. |
 | **0.78** | Nâng trần Lv105, mở rộng danh mục và hình trang bị theo bộ, cập nhật chỉ số bảo hộ và trang sức. Tách hiệu ứng hai bậc trấn phái, mở chế tạo và cửa hàng Mustafa tới Lv75. Tăng trưởng quái thêm 5 điểm % mỗi nhóm 10 cấp theo mốc gốc. |
 | **0.77** | Mở Cường hóa trang bị tới +12 và Chuyển dịch tại các lò rèn, có xem trước chỉ số và hiệu ứng viền theo mốc cường hóa. |
 | **0.76** | Mở Nấu ăn và Chế thuốc từ Lv15, bổ sung nguyên liệu thu thập, món ăn chiến đấu và dịch vụ dùng chung ở Solgaard, Arragona. Nâng cấp đồ họa tài nguyên thám hiểm. Nâng cấp AI chiến đấu: chọn vùng AoE, giữ năng lượng, áp sát và đánh rồi lùi; đối thủ Đấu trường cân nhắc rủi ro theo hạng, chuẩn bị phòng thủ và dùng vật phẩm theo tình huống, với trang bị ngẫu nhiên phù hợp class, phối độ hiếm và bộ trấn phái. Bổ sung camera kéo thả dùng chung cho mọi arena và trau chuốt hoạt ảnh quái. Tăng dần sức mạnh quái theo nhóm 10 cấp, áp dụng cả Cổ Mộ và các miniboss cấp cao. |

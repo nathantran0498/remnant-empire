@@ -1101,27 +1101,27 @@ for(const id of ['freeze','poison','bleed','burn','armorBreak','resistBreak','re
 const nodesFor=id=>R.CLASSES[id].skills;
 const rankOf=(p,id)=>Math.min(5,Math.max(0,Math.floor(Number(p.ranks?.[id])||0)));
 const spentPoints=p=>nodesFor(p.classId).reduce((sum,n)=>sum+rankOf(p,n.id),0);
-const skillPoints=p=>p.testServer===true?0:Math.max(0,p.level-spentPoints(p));
+const skillPoints=p=>Math.max(0,p.level-spentPoints(p));
 const SKILL_RESET_COST=5000;
-function resetSkillReason(p){if(p.testServer===true)return 'Server thử nghiệm đã học sẵn toàn bộ kỹ năng ở bậc tối đa.';if(!spentPoints(p))return 'Chưa có điểm kỹ năng đã cộng để hoàn lại.';if(!Number.isFinite(p.relz)||p.relz<SKILL_RESET_COST)return 'Cần 5,000 Relz để đặt lại kỹ năng.';return '';}
+function resetSkillReason(p){if(!spentPoints(p))return 'Chưa có điểm kỹ năng đã cộng để hoàn lại.';if(!Number.isFinite(p.relz)||p.relz<SKILL_RESET_COST)return 'Cần 5,000 Relz để đặt lại kỹ năng.';return '';}
 function resetSkills(p){if(resetSkillReason(p))return false;p.relz-=SKILL_RESET_COST;p.ranks={};p.loadout=[null,null,null,null];return true;}
 const CLASS_CHANGE_COST=10000;
 function classChanges(p){const n=Number(p.classChangeCount);return Number.isFinite(n)?Math.max(0,Math.min(Number.MAX_SAFE_INTEGER,Math.floor(n))):0;}
 function classChangeCost(p){return classChanges(p)>0?CLASS_CHANGE_COST:0;}
 function changeClassReason(p,classId){if(!Object.hasOwn(R.CLASSES,classId))return 'Hãy chọn class muốn chuyển sang.';if(classId===p.classId)return 'Bạn đang sử dụng class này.';if(classChangeCost(p)&&(!Number.isFinite(p.relz)||p.relz<CLASS_CHANGE_COST))return 'Cần 10,000 Relz để đổi class.';return '';}
-function changeClass(p,classId){if(changeClassReason(p,classId))return false;const cost=classChangeCost(p);p.relz-=cost;p.classChangeCount=Math.min(Number.MAX_SAFE_INTEGER,classChanges(p)+1);p.classId=classId;p.equipment={};p.ranks=p.testServer===true?Object.fromEntries(nodesFor(classId).map(n=>[n.id,5])):{};p.loadout=[null,null,null,null];return true;}
+function changeClass(p,classId){if(changeClassReason(p,classId))return false;const cost=classChangeCost(p);p.relz-=cost;p.classChangeCount=Math.min(Number.MAX_SAFE_INTEGER,classChanges(p)+1);p.classId=classId;p.equipment={};p.ranks={};p.loadout=[null,null,null,null];return true;}
 function learnReason(p,node){if(!node)return 'Kỹ năng không thuộc class hiện tại.';if(rankOf(p,node.id)>=5)return 'Đã đạt bậc tối đa 5.';if(p.level<node.level)return `Cần cấp nhân vật ${node.level}.`;const missing=node.prereqs.filter(([id,r])=>rankOf(p,id)<r);if(missing.length)return 'Cần '+missing.map(([id,r])=>`${nodesFor(p.classId).find(n=>n.id===id).name} bậc ${r}`).join(', ')+'.';if(!skillPoints(p))return 'Không còn điểm kỹ năng.';return '';}
 function learn(p,id){const node=nodesFor(p.classId).find(n=>n.id===id);if(learnReason(p,node))return false;p.ranks[id]=rankOf(p,id)+1;if(node.activation==='active'&&!p.loadout.includes(id)){const i=p.loadout.findIndex(x=>!x);if(i>=0)p.loadout[i]=id;}return true;}
 function normalizeProgress(value){value=pruneEquipment(value);const p={...value,version:10,gender:value.gender==='female'?'female':'male',level:R.clampLevel(value.level),ranks:{},equipment:{},loadout:[null,null,null,null]};const desired=value.version===10?value.ranks||{}:{};
  p.classChangeCount=classChanges(value);
- if(p.testServer===true){p.level=R.MAX_LEVEL;p.xp=0;delete p.refundedSkills;}
+ if(p.testServer===true)delete p.refundedSkills;
  p.gearCounts={};for(const item of inventoryFor(p.classId,value)){const count=Math.max(0,Math.min(1e9,Math.floor(Number(value.gearCounts?.[item.id])||0)));if(count)p.gearCounts[item.id]=count;}
  if(Object.hasOwn(value,'craftSerial'))p.craftSerial=Math.max(0,Math.min(999999999,Math.floor(Number(value.craftSerial)||0)));
  if(Object.hasOwn(value,'enhancementSerial'))p.enhancementSerial=Math.max(0,Math.min(999999999,Math.floor(Number(value.enhancementSerial)||0)));
  p.inventoryVersion=1;
  p.xp=Math.max(0,Math.floor(Number(value.xp)||0));while(p.level<R.MAX_LEVEL&&p.xp>=R.xpRequired(p.level)){p.xp-=R.xpRequired(p.level);p.level++;}if(p.level===R.MAX_LEVEL)p.xp=0;
  if(p.testServer!==true&&value.version!==10&&(Object.keys(value.ranks||{}).length||(value.loadout||[]).some(Boolean)))p.refundedSkills=true;
- if(p.testServer===true)p.ranks=Object.fromEntries(nodesFor(p.classId).map(n=>[n.id,5]));else for(let pass=0;pass<5;pass++)for(const node of nodesFor(p.classId))if(rankOf(p,node.id)<Math.min(5,Math.floor(Number(desired[node.id])||0)))learn(p,node.id);
+ for(let pass=0;pass<5;pass++)for(const node of nodesFor(p.classId))if(rankOf(p,node.id)<Math.min(5,Math.floor(Number(desired[node.id])||0)))learn(p,node.id);
  if(p.testServer!==true&&value.version===10&&Object.entries(desired).some(([id,rank])=>rankOf(p,id)<Math.min(5,Math.max(0,Number(rank)||0))))p.refundedSkills=true;
  const seen=new Set();p.loadout=[0,1,2,3].map(i=>{const id=value.loadout?.[i];if(seen.has(id)||!rankOf(p,id)||!nodesFor(p.classId).some(n=>n.id===id&&n.activation==='active'))return null;seen.add(id);return id;});
  for(const [slot,id] of Object.entries(value.equipment||{})){const item=inventoryFor(p.classId,p).find(i=>i.id===id);if(item&&!equipReason(item,p,slot))p.equipment[slot]=id;}
@@ -1306,7 +1306,7 @@ foodDrops('mawles',['monkey','silverlion'],'meat',1,3);foodDrops('mawles',['flow
 foodDrops('mawles-cave',['caveBear','caveApe','venomCobra'],'meat',1,3);foodDrops('mawles-cave-depths',['caveBear'],'meat',1,3);foodDrops('mawles-cave-depths',['venomScorpion','venomSpider'],'energy-herb',1,3);
 foodDrops('beast-vale',['shadowLeopard','blackWolf','mutantCrab','stormRaptor','littleScorpion'],'meat',1,3);foodDrops('beast-vale',['greatScorpion'],'meat',2,5);
 const integer=(n,fallback=0,max=MAX_COUNT)=>Number.isFinite(Number(n))?Math.min(max,Math.max(0,Math.floor(Number(n)))):fallback;
-function normalize(p){p.relz=p.relz===undefined?100:integer(p.relz,0,MAX_RELZ);p.consumables=Object.fromEntries(Object.keys(ITEMS).map(id=>[id,integer(p.consumables?.[id])]));p.recallStones=integer(p.recallStones);p.companionTokens=integer(p.companionTokens);p.recallCoachId=root.RemnantWorld?.COACHES?.[p.recallCoachId]?p.recallCoachId:'coach-solgaard';p.knowledgeScrolls=Object.fromEntries(Object.keys(KNOWLEDGE_SCROLLS).map(id=>[id,integer(p.knowledgeScrolls?.[id])]));p.itemLoadout=Array.from({length:4},(_,i)=>ITEMS[p.itemLoadout?.[i]]?p.itemLoadout[i]:null);delete p.soldEquipment;if(!p.gearCounts||typeof p.gearCounts!=='object'||Array.isArray(p.gearCounts))p.gearCounts={};return p;}
+function normalize(p){if(p.testServer===true)Object.defineProperty(p,'relz',{enumerable:true,configurable:true,get:()=>999999999,set:()=>{}});else p.relz=p.relz===undefined?100:integer(p.relz,0,MAX_RELZ);p.consumables=Object.fromEntries(Object.keys(ITEMS).map(id=>[id,integer(p.consumables?.[id])]));p.recallStones=integer(p.recallStones);p.companionTokens=integer(p.companionTokens);p.recallCoachId=root.RemnantWorld?.COACHES?.[p.recallCoachId]?p.recallCoachId:'coach-solgaard';p.knowledgeScrolls=Object.fromEntries(Object.keys(KNOWLEDGE_SCROLLS).map(id=>[id,integer(p.knowledgeScrolls?.[id])]));p.itemLoadout=Array.from({length:4},(_,i)=>ITEMS[p.itemLoadout?.[i]]?p.itemLoadout[i]:null);delete p.soldEquipment;if(!p.gearCounts||typeof p.gearCounts!=='object'||Array.isArray(p.gearCounts))p.gearCounts={};return p;}
 const format=n=>integer(n,0,MAX_RELZ).toLocaleString('en-US');
 function walletHTML(n,id=''){n=integer(n,0,MAX_RELZ);const digits=String(n).padStart(12,'0'),first=n?12-String(n).length:12;let muted='',active='';for(let i=0;i<12;i++){const chunk=(i&&i%3===0?',':'')+digits[i];if(i<first)muted+=chunk;else active+=chunk;}return `<span class="wallet-content" role="img" aria-label="Relz ${format(n)}"><svg class="coin-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#e7be58" stroke="#a7782e" stroke-width="1.5"/><circle cx="12" cy="12" r="7.5" fill="none" stroke="#fff0b4"/><path d="M9 17V7h3.5a3 3 0 0 1 0 6H9m3-1 4 5" fill="none" stroke="#80551f" stroke-width="2"/></svg><span class="wallet-label">Relz</span><strong ${id?`id="${id}"`:''} class="wallet-digits" aria-hidden="true"><span class="wallet-muted">${muted}</span><span>${active}</span></strong></span>`;}
 function itemHTML(id){return ITEMS[id]?consumableDetails(id):'';}
@@ -2315,6 +2315,12 @@ function upgrade(profile,owner,itemId){
  member.gearRanks[item.id]=needed.rank+1;
  return true;
 }
+function setTestRank(profile,owner,itemId,rank){
+ if(profile.testServer!==true||!Number.isInteger(rank)||profile.ranked?.current?.status==='active')return false;
+ const item=items(owner).find(i=>i.id===itemId);if(!item||rank<0||rank>item.plans.length)return false;
+ const member=root.RemnantCompanions.state(profile,owner);if(!member.unlocked||member.gearRanks[itemId]===rank)return false;
+ member.gearRanks[itemId]=rank;return true;
+}
 const artHTML=({art})=>`<span class="companion-gear-art companion-gear-atlas-${art.atlas}" style="--gear-x:${art.col*50}%;--gear-y:${art.row*25}%" aria-hidden="true"></span>`;
 function bonusHTML(item,rank){
  if(!rank)return '<p>Chưa có chỉ số cộng thêm.</p>';
@@ -2331,10 +2337,10 @@ function detailHTML(member,item,needed){
  return `<div class="item-details companion-gear-details">
   <div class="companion-gear-tip-heading">${artHTML(item)}<div><strong>${esc(item.name)}</strong><small>Trang bị Đồng Hành</small></div></div>
   <h4>Hiện tại · Bậc ${rank}</h4>${bonusHTML(item,rank)}
-  ${step?`<h4>Bậc tiếp theo · ${rank+1}</h4>${bonusHTML(item,rank+1)}
+  ${member.testServer?`<p>Điều chỉnh bậc 0–${item.plans.length} trong server thử nghiệm.</p>${step?`<h4>Bậc tiếp theo · ${rank+1}</h4>${bonusHTML(item,rank+1)}`:''}`:step?`<h4>Bậc tiếp theo · ${rank+1}</h4>${bonusHTML(item,rank+1)}
    <h4>Yêu cầu nâng bậc · Lv.${step.level}</h4>
    <ul>${materials.map(({id,have,need})=>req(root.RemnantWorld.MATERIALS[id].name,have,need)).join('')}${req('Relz',relz,step.relz)}</ul>`:'<p>Đã đạt bậc tối đa.</p>'}
-  ${step&&reason(member,needed)?`<small>${esc(reason(member,needed))}</small>`:''}</div>`;
+  ${!member.testServer&&step&&reason(member,needed)?`<small>${esc(reason(member,needed))}</small>`:''}</div>`;
 }
 function panel(profile,owner,member,canEdit){
  return `<section class="companion-gear-panel" aria-labelledby="companion-gear-heading"><h2 id="companion-gear-heading">Trang Bị Đồng Hành</h2>
@@ -2343,7 +2349,7 @@ function panel(profile,owner,member,canEdit){
    const blocked=reason(member,needed)||(!canEdit?'Chỉ nâng bậc ngoài chiến đấu.':'');
    return `<article class="companion-gear-card" data-companion-gear="${item.id}">
     <button type="button" class="companion-gear-info" data-companion-gear-info="${item.id}" data-tooltip-style="item" data-tooltip-heading="${esc(item.name)}" data-tooltip="${esc(item.name)}" data-tooltip-html="${esc(detailHTML(member,item,needed))}" aria-label="Xem ${esc(item.name)}, bậc ${needed.rank}">${artHTML(item)}<span><strong>${esc(item.name)}</strong><small>Bậc ${needed.rank} / ${item.plans.length}</small></span></button>
-    <button type="button" class="companion-gear-upgrade" data-companion-gear-upgrade="${item.id}" aria-label="Nâng ${esc(item.name)}" ${blocked?`disabled aria-description="${esc(blocked)}"`:''}>${needed.step?'Nâng bậc':'Tối đa'}</button>
+    ${profile.testServer?`<div class="companion-test-rank" aria-label="Bậc ${esc(item.name)}"><button type="button" data-companion-gear-rank="${item.id}" data-rank-delta="-1" aria-label="Giảm bậc ${esc(item.name)}" ${!canEdit||needed.rank===0?'disabled':''}>−</button><b>${needed.rank}</b><button type="button" data-companion-gear-rank="${item.id}" data-rank-delta="1" aria-label="Tăng bậc ${esc(item.name)}" ${!canEdit||needed.rank===item.plans.length?'disabled':''}>+</button></div>`:`<button type="button" class="companion-gear-upgrade" data-companion-gear-upgrade="${item.id}" aria-label="Nâng ${esc(item.name)}" ${blocked?`disabled aria-description="${esc(blocked)}"`:''}>${needed.step?'Nâng bậc':'Tối đa'}</button>`}
    </article>`;
   }).join('')}</div></section>`;
 }
@@ -2418,7 +2424,7 @@ function spellProc(source,target,skill,random){
  const chance=flags(source)?.lightning;
  return chance&&skill&&skill.id!=='attack'&&target.hp>0&&random()*100<chance?target.maxhp*.01:0;
 }
-root.RemnantCompanionGear={items,normalize,applyStats,requirements,reason,upgrade,panel,flags,afflictedMultiplier,multiplier,stat,attackHit,beginTurn,dodged,defeated,spellProc};
+root.RemnantCompanionGear={items,normalize,applyStats,requirements,reason,upgrade,setTestRank,panel,flags,afflictedMultiplier,multiplier,stat,attackHit,beginTurn,dodged,defeated,spellProc};
 })(globalThis);
 
 ;
@@ -2547,7 +2553,7 @@ const nodesFor=id=>lv30Nodes[id]?[...baseNodesFor(id),lv30Nodes[id]]:baseNodesFo
 const nodeById=id=>typeof id==='string'?nodesFor(id.split('-',1)[0]).find(n=>n.id===id):undefined;
 const statSchema=id=>[...R.STAT_SCHEMA,...R.EXTRA_STATS,...(['wrathnar','robin'].includes(id)?[['armorPenetration','Xuyên Giáp','Bỏ qua một phần Giáp khi gây sát thương Vật lý.']]:[]),...(id==='sativa'?[['magicPenetration','Xuyên Kháng phép','Bỏ qua một phần Kháng phép khi gây sát thương Phép.']]:[])];
 const integer=(v,max=1e9)=>Math.min(max,Math.max(0,Math.floor(Number(v)||0)));
-function points(s){if(s.testServer===true)return 0;return Math.max(0,s.level-Object.values(s.ranks).reduce((sum,n)=>sum+n,0)-((s.basicRank??1)-1));}
+function points(s){return Math.max(0,s.level-Object.values(s.ranks).reduce((sum,n)=>sum+n,0)-((s.basicRank??1)-1));}
 function normalize(p){
  const raw=p.companions||{},roster={},test=p.testServer===true;
  // Before v2, an existing roster implicitly unlocked every companion unless explicitly locked.
@@ -2557,7 +2563,7 @@ function normalize(p){
   const s={
    ...(test?{testServer:true}:{}),
    unlocked:test||old.unlocked===true||(legacy&&old.unlocked!==false),
-   level:test?R.MAX_LEVEL:R.clampLevel(old.level),
+   level:R.clampLevel(old.level),
    xp:integer(old.xp),
    ranks:{},
    loadout:[null,null,null,null]
@@ -2567,12 +2573,12 @@ function normalize(p){
    s.level++;
   }
   if(s.level===R.MAX_LEVEL)s.xp=0;
-  s.gearRanks=G.normalize(id,old.gearRanks,s.level);
+  s.gearRanks=G.normalize(id,old.gearRanks,test?R.MAX_LEVEL:s.level);
   for(const n of nodes){
-   if(n.level<=s.level)s.ranks[n.id]=test?MAX_SKILL_RANK:Math.min(integer(old.ranks?.[n.id],MAX_SKILL_RANK),points(s));
+   if(n.level<=s.level)s.ranks[n.id]=Math.min(integer(old.ranks?.[n.id],MAX_SKILL_RANK),points(s));
   }
   // Restore learned skills first so legacy saves keep every purchased rank.
-  s.basicRank=test?MAX_BASIC_RANK:Math.max(1,Math.min(integer(old.basicRank,MAX_BASIC_RANK),1+points(s)));
+  s.basicRank=Math.max(1,Math.min(integer(old.basicRank,MAX_BASIC_RANK),1+points(s)));
   const used=new Set();
   s.loadout=s.loadout.map((_,i)=>{
    const key=old.loadout?.[i],node=nodes.find(n=>n.id===key);
@@ -2584,6 +2590,11 @@ function normalize(p){
  }
  p.companions={version:2,roster,activeId:Object.hasOwn(roster,raw.activeId)&&roster[raw.activeId].unlocked?raw.activeId:null};
  return p.companions;
+}
+function setTestLevel(p,id,level){
+ if(p.testServer!==true||!Object.hasOwn(CATALOG,id)||!Number.isInteger(level)||level<1||level>R.MAX_LEVEL||p.ranked?.current?.status==='active')return false;
+ const member=state(p,id);if(member.level===level)return false;
+ member.level=level;member.xp=0;member.ranks={};member.basicRank=1;member.loadout=[null,null,null,null];return true;
 }
 function unspentPoints(p){return Object.values(normalize(p).roster).reduce((sum,s)=>sum+(s.unlocked?points(s):0),0);}
 function state(p,id='samaira'){return normalize(p).roster[id];}
@@ -2972,7 +2983,7 @@ function createUI(bridge){
    <div class="companion-detail ${s.unlocked?'':'is-locked'}" data-companion-pane="${pane}">
    <div id="companion-profile" class="companion-profile">
    <section class="companion-splash">${portrait(detail)}<span class="companion-portrait-level">Lv.${s.level}</span>${s.unlocked?`<button data-party="${detail}" ${!can?'disabled':''}>${active?'Rời Đội':'Vào Đội'}</button>`:unlockButton(p,d,canEdit)}</section>
-   <section class="companion-stat-panel">${s.unlocked?'':`<p class="companion-unlock-hint">Cần 1 Lệnh Bài Hiệu Triệu để mở khóa. Đang có ${root.RemnantEconomy.format(p.companionTokens)}.</p>`}${progress(s)}${scrolls(p,detail,canEdit)}<div class="companion-panel-heading"><h2>Chỉ số hiện tại</h2><span>Gồm trang bị và bị động</span></div><div class="companion-stat-grid">${statSchema(detail).map(([key,label,help])=>`<div class="stat-row" tabindex="0" data-tooltip-heading="${label}" data-tooltip="${esc(help)}"><span>${label}</span><b data-companion-stat="${key}">${key==='speed'?R.round2(values[key])+' m':root.RemnantProgression.formatStat(key,values[key])}</b></div>`).join('')}</div></section></div>
+   <section class="companion-stat-panel">${s.unlocked?'':`<p class="companion-unlock-hint">Cần 1 Lệnh Bài Hiệu Triệu để mở khóa. Đang có ${root.RemnantEconomy.format(p.companionTokens)}.</p>`}${progress(s)}${p.testServer?`<div class="companion-test-level"><label for="companion-test-level">Cấp thử nghiệm</label><input id="companion-test-level" type="number" min="1" max="${R.MAX_LEVEL}" step="1" value="${s.level}" inputmode="numeric" ${!canEdit?'disabled':''}><button type="button" data-companion-test-level ${!canEdit?'disabled':''}>Áp dụng cấp</button><small>Đổi cấp sẽ hoàn lại toàn bộ điểm kỹ năng.</small></div>`:''}${scrolls(p,detail,canEdit)}<div class="companion-panel-heading"><h2>Chỉ số hiện tại</h2><span>Gồm trang bị và bị động</span></div><div class="companion-stat-grid">${statSchema(detail).map(([key,label,help])=>`<div class="stat-row" tabindex="0" data-tooltip-heading="${label}" data-tooltip="${esc(help)}"><span>${label}</span><b data-companion-stat="${key}">${key==='speed'?R.round2(values[key])+' m':root.RemnantProgression.formatStat(key,values[key])}</b></div>`).join('')}</div></section></div>
    <section id="companion-workbench" class="companion-skills companion-workbench">
    ${G.panel(p,detail,s,canEdit)}
    <div class="companion-panel-heading companion-workbench-heading"><h2>Kỹ năng</h2><span class="companion-points-label"><b class="companion-points">${points(s)}</b> điểm chưa dùng</span></div>
@@ -2994,7 +3005,15 @@ function createUI(bridge){
  }
  $('#companion-content').addEventListener('click',event=>{
   const p=bridge.profile(),scroll=event.target.closest('[data-companion-scroll]'),tree=event.target.closest('[data-companion-tree]'),open=event.target.closest('[data-companion]'),back=event.target.closest('[data-companion-back]'),tab=event.target.closest('[data-companion-tab]'),join=event.target.closest('[data-party]'),openLock=event.target.closest('[data-companion-unlock]'),learnButton=event.target.closest('[data-companion-learn]'),basicButton=event.target.closest('[data-companion-basic]'),skill=event.target.closest('[data-companion-skill]'),slot=event.target.closest('[data-companion-slot],[data-companion-equip]');
-  if(scroll){if(!bridge.canEdit())return bridge.notify('Kết thúc giao tranh để sử dụng cuộn sách.');const result=useScroll(p,detail,scroll.dataset.companionScroll);if(result){scrollNotice=`+${result.xp} XP cho ${CATALOG[detail].name}${result.levels?` · Lên cấp ${state(p,detail).level}!`:''}`;changed('[data-scroll-entry="'+scroll.dataset.companionScroll+'"]');}}
+  if(event.target.closest('[data-companion-test-level]')){
+   if(!bridge.canEdit())return bridge.notify('Kết thúc giao tranh để chỉnh cấp Đồng Hành.');
+   const level=Number($('#companion-test-level').value);if(!root.RemnantTesting.validLevel(level))return bridge.notify(`Chọn cấp nguyên từ 1 đến ${R.MAX_LEVEL}.`);
+   if(setTestLevel(p,detail,level)){chosen=null;scrollNotice='';changed('[data-companion-test-level]');bridge.notify('Đã đổi cấp và hoàn lại điểm kỹ năng Đồng Hành.');}
+  }else if(event.target.closest('[data-companion-gear-rank]')){
+   if(!bridge.canEdit())return bridge.notify('Kết thúc giao tranh để chỉnh trang bị Đồng Hành.');
+   const button=event.target.closest('[data-companion-gear-rank]'),id=button.dataset.companionGearRank,rank=state(p,detail).gearRanks[id]+Number(button.dataset.rankDelta);
+   if(G.setTestRank(p,detail,id,rank)){root.RemnantUI.hideTooltip();changed(`[data-companion-gear-info="${id}"]`);}
+  }else if(scroll){if(!bridge.canEdit())return bridge.notify('Kết thúc giao tranh để sử dụng cuộn sách.');const result=useScroll(p,detail,scroll.dataset.companionScroll);if(result){scrollNotice=`+${result.xp} XP cho ${CATALOG[detail].name}${result.levels?` · Lên cấp ${state(p,detail).level}!`:''}`;changed('[data-scroll-entry="'+scroll.dataset.companionScroll+'"]');}}
   else if(event.target.closest('[data-companion-gear-upgrade]')){
    const itemId=event.target.closest('[data-companion-gear-upgrade]').dataset.companionGearUpgrade;
    if(bridge.canEdit()&&G.upgrade(p,detail,itemId)){
@@ -3024,7 +3043,7 @@ function createUI(bridge){
  $('#companion-content').addEventListener('keydown',event=>{const tab=event.target.closest('[data-companion-tab]');if(tab&&['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();pane=event.key==='Home'?'profile':event.key==='End'?'skills':pane==='profile'?'skills':'profile';render();focus(`[data-companion-tab="${pane}"]`);}});
  return {render,training,reset(){detail=null;chosen=null;pane='profile';scrollNotice='';}};
 }
-root.RemnantCompanions={MAX_SKILL_RANK,MAX_BASIC_RANK,CATALOG,NODES,SATIVA_NODES,ZAGREUS_NODES,ROBIN_NODES,WRATHNAR_NODES,CARLIA_NODES,BRUNO_NODES,FLEURDELYS_NODES,CYNTHIA_NODES,ANASTASIA_NODES,nodesFor,statSchema,normalize,state,points,unspentPoints,stats,basic,ability,learnReason,learn,assign,setParty,unlock,gainXP,grantXP,TRAINING_MIN_LEVEL,trainingOffer,train,scrollUseReason,useScroll,makeActor,summon,portrait,createUI,hitState,onHit,basicPassiveHit,electricChargeDamage,markShield,houndFollowUp,lifelineAfterHit,redirectDamage,utility,forcedStep,skillBody};
+root.RemnantCompanions={MAX_SKILL_RANK,MAX_BASIC_RANK,CATALOG,NODES,SATIVA_NODES,ZAGREUS_NODES,ROBIN_NODES,WRATHNAR_NODES,CARLIA_NODES,BRUNO_NODES,FLEURDELYS_NODES,CYNTHIA_NODES,ANASTASIA_NODES,nodesFor,statSchema,normalize,state,points,setTestLevel,unspentPoints,stats,basic,ability,learnReason,learn,assign,setParty,unlock,gainXP,grantXP,TRAINING_MIN_LEVEL,trainingOffer,train,scrollUseReason,useScroll,makeActor,summon,portrait,createUI,hitState,onHit,basicPassiveHit,electricChargeDamage,markShield,houndFollowUp,lifelineAfterHit,redirectDamage,utility,forcedStep,skillBody};
 })(globalThis);
 
 ;
@@ -7277,7 +7296,7 @@ function match(p,random=Math.random){
  s.current=current;return current;
 }
 function readyReason(p){const s=normalize(p);return access(p)||(!s.current?'Hãy ghép trận trước.':s.current.status==='active'?'Trận đấu đã bắt đầu.':p.relz<s.current.stake?'Không đủ Relz để đặt cọc.':'');}
-function ready(p){if(readyReason(p))return false;const s=p.ranked;s.current.status='active';s.current.player=copy(p);delete s.current.player.ranked;s.current.player.relz-=s.current.stake;p.relz-=s.current.stake;return true;}
+function ready(p){if(readyReason(p))return false;const s=p.ranked;s.current.status='active';s.current.player=copy(p);if(p.testServer===true)root.RemnantEconomy.normalize(s.current.player);delete s.current.player.ranked;s.current.player.relz-=s.current.stake;p.relz-=s.current.stake;return true;}
 function cancel(p){const s=normalize(p);if(s.current?.status!=='matched')return false;s.current=null;return true;}
 function settle(p,outcome,dominance=0){
  const s=normalize(p),m=s.current;if(m?.status!=='active'||!['win','loss','draw'].includes(outcome))return null;
@@ -7479,13 +7498,68 @@ root.RemnantRanked={USER_NAMES,MIN_LEVEL,SEASON,PLACEMENTS,ROUND_LIMIT,RANKS,nor
 })(globalThis);
 
 ;
+/* testing.js */
+(function(root){
+'use strict';
+const R=root.RemnantRules,P=root.RemnantProgression,E=root.RemnantEconomy;
+const PROFILES_KEY='remnant-test-characters-v1',INVENTORY_KEY='remnant-test-inventory-v2',BACKUP_KEY='remnant-test-characters-before-shared-v2';
+const BALANCE=999999999,fields=['gearCounts','consumables','knowledgeScrolls'];
+const copy=value=>JSON.parse(JSON.stringify(value));
+const count=value=>Math.max(0,Math.min(1e9,Math.floor(Number(value)||0)));
+// Keep the current session usable when the browser blocks writes to local storage.
+const sessions=new WeakMap();
+function write(storage,key,value){const data=JSON.stringify(value);try{storage.setItem(key,data);sessions.get(storage)?.delete(key);}catch{let cache=sessions.get(storage);if(!cache)sessions.set(storage,cache=new Map());cache.set(key,data);}}
+function read(storage,key){try{let data=sessions.get(storage)?.get(key);if(data===undefined)data=storage.getItem(key);const value=JSON.parse(data||'null');return value&&typeof value==='object'&&!Array.isArray(value)?value:{};}catch{return {};}}
+function profiles(storage){return read(storage,PROFILES_KEY);}
+function inventoryOf(p){return {version:2,...Object.fromEntries(fields.map(key=>[key,{...p[key]}])),materials:{...p.world?.materials},recallStones:count(p.recallStones),companionTokens:count(p.companionTokens),craftSerial:count(p.craftSerial),enhancementSerial:count(p.enhancementSerial)};}
+function mergeInventory(bag,other){
+ for(const field of [...fields,'materials'])for(const [id,value]of Object.entries(other[field]||{}))if(count(value))bag[field][id]=Math.max(count(bag[field][id]),count(value));
+ for(const field of ['recallStones','companionTokens','craftSerial','enhancementSerial'])bag[field]=Math.max(count(bag[field]),count(other[field]));
+}
+function inventory(storage){
+ const existing=read(storage,INVENTORY_KEY);if(existing.version===2)return existing;
+ const saved=profiles(storage),bag=inventoryOf({});
+ if(Object.keys(saved).length&&!Object.keys(read(storage,BACKUP_KEY)).length)write(storage,BACKUP_KEY,saved);
+ for(const p of Object.values(saved)){
+  if(!p||!R.CLASSES[p.classId])continue;
+  const catalog=[...P.standardItems(),...P.tombSetItems()],ids=new Set(catalog.map(i=>i.id)),owned=catalog.filter(i=>i.classes.includes(p.classId)&&count(p.gearCounts?.[i.id]));
+  const grant=p.testRulesVersion!==2&&owned.length>=80&&new Set(owned.map(i=>i.rarity)).size===6&&new Set(owned.map(i=>i.slot)).size>=5;
+  const worn=new Set(Object.values(p.equipment||{})),gearCounts={};
+  for(const [id,value]of Object.entries(p.gearCounts||{})){
+   const keep=Math.max(0,count(value)-Number(grant&&ids.has(id)&&!worn.has(id)));
+   if(keep)gearCounts[id]=keep;
+  }
+  mergeInventory(bag,{...inventoryOf(p),gearCounts});
+  // Old test accounts had every skill granted. Refund them once for the configurable rules.
+  if(p.testRulesVersion!==2){p.ranks={};p.loadout=[null,null,null,null];for(const s of Object.values(p.companions?.roster||{})){s.ranks={};s.basicRank=1;s.loadout=[null,null,null,null];}}p.testRulesVersion=2;
+ }
+ write(storage,INVENTORY_KEY,bag);write(storage,PROFILES_KEY,saved);return bag;
+}
+function hydrate(p,bag){for(const field of fields)p[field]=copy(bag[field]||{});p.world={...p.world,materials:{...bag.materials}};for(const field of ['recallStones','companionTokens','craftSerial','enhancementSerial'])p[field]=count(bag[field]);return p;}
+function save(p,storage){if(p.testServer!==true)return false;const saved=profiles(storage),bag=inventoryOf(p);p.testRulesVersion=2;E.normalize(p);saved[p.classId]=p;write(storage,INVENTORY_KEY,bag);write(storage,PROFILES_KEY,saved);return true;}
+function validLevel(level){return Number.isInteger(level)&&level>=1&&level<=R.MAX_LEVEL;}
+function setLevel(p,level){
+ if(p.testServer!==true||!validLevel(level)||level===p.level||p.ranked?.current?.status==='active')return false;
+ p.level=level;p.xp=0;p.ranks={};p.loadout=[null,null,null,null];delete p.refundedSkills;
+ for(const [slot,id]of Object.entries(p.equipment||{})){const item=P.ownedItems(p).find(i=>i.id===id);if(!item||item.requiredLevel>level)delete p.equipment[slot];}
+ return true;
+}
+function character(classId,name,gender,level,storage){
+ const bag=inventory(storage),stored=profiles(storage)[classId];
+ const p=P.normalizeProgress(hydrate({...stored,version:10,classId,name:stored?.name||name,gender,testServer:true,testRulesVersion:2,level:stored?.level||level||1,ranks:stored?.ranks||{},loadout:stored?.loadout||[],equipment:stored?.equipment||{},opening:{completed:true,index:4}},bag));
+ if(validLevel(level)&&level!==p.level)setLevel(p,level);return p;
+}
+root.RemnantTesting={PROFILES_KEY,INVENTORY_KEY,BACKUP_KEY,BALANCE,profiles,inventoryOf,inventory,hydrate,save,setLevel,character,validLevel};
+})(globalThis);
+
+;
 /* game.js */
 function startRemnantGame(){
 'use strict';
 const $=selector=>document.querySelector(selector);
 const {CLASSES,STAT_SCHEMA,statsFor,coefficient,rawDamage,damageRange,mitigate,finalDamageRange,rollInt,hitChance,healingRange,targetAllowed,createTimedEffect,turnOrder,skillInfo,skillList,defaultLoadout,xpRequired,clampLevel,STATUS_LABELS,round2}=globalThis.RemnantRules;
 const CP=globalThis.RemnantCompanions,Y=globalThis.RemnantPsychic,M=globalThis.RemnantMind;
-const K=globalThis.RemnantRanked;
+const K=globalThis.RemnantRanked,T=globalThis.RemnantTesting;
 const P=globalThis.RemnantProgression,R=globalThis.RemnantRules,C=globalThis.RemnantCombat,E=globalThis.RemnantEconomy,N=globalThis.RemnantNPCSkills,Q=globalThis.RemnantQuests,A=globalThis.RemnantArenas,V=globalThis.RemnantVFX;
 const {DAMAGE_TYPES,damageTypeOf,damageAppearance,statusSucceeds,createCooldown,cooldownRemaining}=globalThis.RemnantRules;
 // Older cached documents used the player dock inside the battlefield.
@@ -7498,8 +7572,10 @@ prepareBattleLootUI();
 function prepareTestServerUI(){
  const legacy=$('.creator-level-field');if(legacy)legacy.outerHTML='<div class="creator-server-field"><span>CHẾ ĐỘ CHƠI</span><button type="button" id="test-server-button" aria-haspopup="dialog" aria-controls="test-server-dialog">Server thử nghiệm ↗</button></div>';
  $('#character-level-options')?.remove();
- if(!$('#test-server-dialog'))document.body.insertAdjacentHTML('beforeend',`<div id="test-server-dialog" class="world-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="test-server-title" aria-describedby="test-server-description" hidden><form id="test-server-form" class="world-dialog" novalidate><span class="eyebrow">KHU VỰC THỬ NGHIỆM</span><h2 id="test-server-title">Server thử nghiệm</h2><p id="test-server-description">Thử cả sáu class và toàn bộ Đồng Hành cấp ${R.MAX_LEVEL} với 999,999,999 Relz, toàn bộ trang bị phù hợp và mọi kỹ năng đã học ở bậc tối đa. Tiến trình thử nghiệm được lưu riêng trên trình duyệt này.</p><label class="test-password-label" for="test-server-password">Mật khẩu truy cập</label><input id="test-server-password" type="password" autocomplete="off" spellcheck="false" required aria-describedby="test-server-error"><p id="test-server-error" role="alert" aria-live="polite"></p><div class="world-dialog-actions"><button id="cancel-test-server" type="button">Hủy</button><button id="unlock-test-server" type="submit" class="primary">Mở khóa</button></div></form></div>`);
- if(!$('#test-session-bar'))$('.topbar').insertAdjacentHTML('afterend',`<div id="test-session-bar" class="test-session-bar" hidden><span><b>SERVER THỬ NGHIỆM</b> · Cấp ${R.MAX_LEVEL} · Save riêng</span><div><button id="test-switch-class" type="button">Đổi class</button><button id="test-return-normal" type="button">Chế độ thường</button></div></div>`);
+ if(!$('#test-server-dialog'))document.body.insertAdjacentHTML('beforeend',`<div id="test-server-dialog" class="world-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="test-server-title" aria-describedby="test-server-description" hidden><form id="test-server-form" class="world-dialog" novalidate><span class="eyebrow">KHU VỰC THỬ NGHIỆM</span><h2 id="test-server-title">Server thử nghiệm</h2><p id="test-server-description">Tự chọn cấp và phân điểm kỹ năng cho nhân vật, Đồng Hành. Các class dùng chung một kho đồ; Relz luôn ở 999,999,999. Tiến trình thử nghiệm được lưu riêng.</p><label class="test-password-label" for="test-server-password">Mật khẩu truy cập</label><input id="test-server-password" type="password" autocomplete="off" spellcheck="false" required aria-describedby="test-server-error"><p id="test-server-error" role="alert" aria-live="polite"></p><div class="world-dialog-actions"><button id="cancel-test-server" type="button">Hủy</button><button id="unlock-test-server" type="submit" class="primary">Mở khóa</button></div></form></div>`);
+ if(!$('#test-session-bar'))$('.topbar').insertAdjacentHTML('afterend',`<div id="test-session-bar" class="test-session-bar" hidden><span><b>SERVER THỬ NGHIỆM</b> · Kho đồ dùng chung · Relz cố định</span><form id="test-level-form" novalidate><label for="test-character-level">Cấp nhân vật</label><input id="test-character-level" type="number" min="1" max="${R.MAX_LEVEL}" step="1" inputmode="numeric"><button type="submit" id="test-apply-level">Áp dụng cấp</button></form><div><button id="test-switch-class" type="button">Đổi class</button><button id="test-return-normal" type="button">Chế độ thường</button></div></div>`);
+ $('#test-server-description').textContent=`Tự chọn cấp 1–${R.MAX_LEVEL}, phân điểm kỹ năng và điều chỉnh bậc trang bị Đồng Hành. Sáu class dùng chung kho đồ. Relz luôn giữ ở 999,999,999; vật phẩm được mua và thu thập khi chơi. Save thử nghiệm tách riêng chế độ thường.`;
+ if(!$('#test-creation-level'))$('.creator-server-field').insertAdjacentHTML('beforeend',`<label id="test-creation-level-control" class="test-level-choice" hidden for="test-creation-level">Cấp thử nghiệm <input id="test-creation-level" type="number" min="1" max="${R.MAX_LEVEL}" step="1" value="1" inputmode="numeric"></label>`);
 }
 prepareTestServerUI();
 const NORMAL_SAVE='remnant-character-v4',TEST_SAVE='remnant-test-characters-v1';
@@ -7514,9 +7590,20 @@ purgeSavedEquipment();
 
 // A local preview gate, not server authentication. Never persist the entered password.
 const TEST_PASSWORD_HASH='542e6bf764176809c68b4856943886d64e25dd6f0d1e19ab1635de900de29cf9';
-let testUnlocked=false,creatorTest=false,playingTest=false,passwordAttempt=0;
-function testProfiles(){try{const data=JSON.parse(localStorage.getItem(TEST_SAVE));return data&&typeof data==='object'&&!Array.isArray(data)?data:{};}catch{return {};}}
-function testProfile(classId,name,gender){const stored=testProfiles()[classId],saved=normalizeProfile(stored,{test:true});if(saved&&saved.classId===classId){if(R.clampLevel(stored.level)<R.MAX_LEVEL){saved.level=R.MAX_LEVEL;saved.xp=0;for(const item of P.inventoryFor(classId).filter(i=>i.classes.includes(classId)))saved.gearCounts[item.id]=Math.max(1,saved.gearCounts[item.id]||0);}return {...saved,gender};}return {version:10,name,classId,gender,level:R.MAX_LEVEL,xp:0,relz:999999999,ranks:{},equipment:{},inventoryVersion:1,gearCounts:Object.fromEntries(P.inventoryFor(classId).filter(item=>item.classes.includes(classId)).map(item=>[item.id,1])),loadout:[null,null,null,null]};}
+let testUnlocked=false,creatorTest=false,playingTest=false,passwordAttempt=0,creationTestLevel=null;
+function testProfiles(){return T.profiles(localStorage);}
+function testProfile(classId,name,gender){return T.character(classId,name,gender,creationTestLevel??R.clampLevel(testProfiles()[classId]?.level),localStorage);}
+function renderTestControls(){
+ const input=$('#test-character-level'),button=$('#test-apply-level');if(!playingTest||!profile)return;
+ if(document.activeElement!==input)input.value=profile.level;
+ input.disabled=button.disabled=$('#test-switch-class').disabled=!canEquip();
+}
+function applyTestLevel(event){
+ event.preventDefault();if(!playingTest||!canEquip())return notify('Kết thúc giao tranh để chỉnh cấp thử nghiệm.');
+ const level=Number($('#test-character-level').value);if(!T.validLevel(level))return notify(`Chọn cấp nguyên từ 1 đến ${R.MAX_LEVEL}.`);
+ if(!T.setLevel(profile,level))return;
+ battleLaunched=false;encounterContext=null;epoch++;init();saveProfile();if(activeView==='battle')menus.show('exploration');menus.refresh();renderTestControls();notify(`Đã đặt cấp ${level}; hoàn lại toàn bộ điểm kỹ năng.`);
+}
 function closeTestPassword(restore=true){passwordAttempt++;$('#test-server-dialog').hidden=true;$('#test-server-password').value='';$('#test-server-error').textContent='';$('#unlock-test-server').disabled=false;if(restore)$('#test-server-button').focus();}
 function openTestPassword(){if(testUnlocked){creatorTest=!creatorTest;renderClassCards();return;}globalThis.RemnantUI.announcePopup('test-server-dialog');$('#test-server-dialog').hidden=false;$('#test-server-error').textContent='';$('#test-server-password').value='';$('#test-server-password').focus();}
 async function unlockTestServer(event){event.preventDefault();if($('#unlock-test-server').disabled)return;const attempt=++passwordAttempt,value=$('#test-server-password').value;$('#unlock-test-server').disabled=true;$('#test-server-error').textContent='';try{const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),byte=>byte.toString(16).padStart(2,'0')).join('');if(attempt!==passwordAttempt)return;if(hash!==TEST_PASSWORD_HASH){$('#test-server-error').textContent='Mật khẩu chưa đúng. Vui lòng thử lại.';$('#test-server-password').value='';$('#test-server-password').focus();return;}testUnlocked=true;creatorTest=true;closeTestPassword(false);if(!normalizeName($('#character-name').value))$('#character-name').value='Nhân vật thử nghiệm';renderClassCards();$('#create-character').focus();}catch{if(attempt===passwordAttempt)$('#test-server-error').textContent='Không thể kiểm tra mật khẩu. Hãy mở game bằng HTTPS hoặc trình duyệt hỗ trợ bảo mật.';}finally{if(attempt===passwordAttempt)$('#unlock-test-server').disabled=false;}}
@@ -7624,7 +7711,7 @@ function savedProfile(){try{return normalizeProfile(JSON.parse(localStorage.getI
 function hasSavedGame(){try{return localStorage.getItem(NORMAL_SAVE)!==null;}catch{return false;}}
 function closeNewGamePrompt(restore=true){$('#new-game-confirm').hidden=true;pendingNewProfile=null;if(restore&&!$('#character-screen').hidden)$('#create-character').focus();}
 function requestNewGame(next){if(!hasSavedGame())return enterGame(next);pendingNewProfile=next;const old=savedProfile();$('#new-game-description').textContent=old?`Bản lưu hiện tại: ${old.name} · ${old.classId} · Lv.${old.level}.`:'Đã có một bản lưu trên thiết bị này.';globalThis.RemnantUI.announcePopup('new-game-confirm');$('#new-game-confirm').hidden=false;$('#keep-saved-game').focus();}
-function saveProfile(){try{if(profile)Q.normalize(profile);if(playingTest){const profiles=testProfiles();profiles[profile.classId]=profile;localStorage.setItem(TEST_SAVE,JSON.stringify(profiles));}else localStorage.setItem(NORMAL_SAVE,JSON.stringify(profile));}catch{/* Private/offline browsers can still play without persistent storage. */}}
+function saveProfile(){try{if(profile)Q.normalize(profile);if(playingTest)T.save(profile,localStorage);else localStorage.setItem(NORMAL_SAVE,JSON.stringify(profile));}catch{/* Private/offline browsers can still play without persistent storage. */}}
 const energyDisplay=value=>Math.max(0,Math.floor(value||0));
 function pretty(value){return Number(value.toFixed(2)).toString();}
 function statMarkup(stats,cls,compact=false){
@@ -7638,11 +7725,11 @@ function renderClassCards(){
   $('#test-server-button').textContent=creatorTest?'← Chế độ thường':'Server thử nghiệm ↗';
   $('#create-character').textContent=creatorTest?'Vào server thử nghiệm →':'Bắt đầu hành trình →';
   $('#continue-character').hidden=creatorTest||!savedProfile();
-  $('.local-save-note').textContent=creatorTest?`Nhân vật và Đồng Hành cấp ${R.MAX_LEVEL} · 999,999,999 Relz khi tạo · Đầy đủ trang bị mọi cấp và độ hiếm. Mỗi class lưu riêng; không thay đổi save thường.`:'Nhân vật và tiến trình được lưu trên thiết bị này. Hành trình thường bắt đầu ở cấp 1.';
+  $('.local-save-note').textContent=creatorTest?`Chọn cấp 1–${R.MAX_LEVEL} · Kho đồ dùng chung · Relz cố định 999,999,999. Thay cấp sẽ hoàn điểm kỹ năng.`:'Nhân vật và tiến trình được lưu trên thiết bị này. Hành trình thường bắt đầu ở cấp 1.';
   $('#class-grid').innerHTML=Object.entries(CLASSES).map(([id,cls])=>`<button type="button" class="class-card ${creationClass===id?'selected':''}" data-class="${id}" aria-pressed="${creationClass===id}"><span class="class-emblem" style="--class-color:${cls.color}">${(globalThis.RemnantActors?.portraitHTML({classId:id,gender:creationGender})||cls.icon)}</span><strong>${id}</strong><small>${cls.role}</small></button>`).join('');
-  $('#class-grid').querySelectorAll('[data-class]').forEach(button=>button.addEventListener('click',()=>{creationClass=button.dataset.class;renderClassCards();}));
-  const cls=CLASSES[creationClass],level=creatorTest?R.MAX_LEVEL:1,stats=statsFor(creationClass,level);
-  $('#class-preview').innerHTML=`<div class="creator-portrait-preview">${globalThis.RemnantActors?.portraitHTML({classId:creationClass,gender:creationGender})||cls.icon}</div><div class="eyebrow">${cls.role} · ${creationGender==='female'?'Nữ':'Nam'}</div><div class="creator-class-heading"><h2>${creationClass} <small>Lv.${level}</small></h2><button type="button" id="open-creator-tree" class="creator-tree-open" aria-haspopup="dialog" aria-controls="creator-skill-preview">Xem Cây Kỹ Năng</button></div><p>${cls.summary}</p>${statMarkup(stats,cls,true)}<div class="class-passive"><b>${creatorTest?R.MAX_LEVEL+' điểm kỹ năng để thử build':'1 điểm kỹ năng khi khởi đầu'}</b><p>${creatorTest?'Chọn học và gắn kỹ năng của class. Bản dựng đã thử sẽ được giữ khi đổi class.':'Chọn học một trong hai kỹ năng cấp 1. Các bị động chỉ có tác dụng sau khi học bằng điểm.'}</p></div><p class="class-weakness">${cls.weakness}</p><div class="branch-chips">${cls.branches.map(branch=>`<span>${branch}</span>`).join('')}</div><div class="starter-skills"><b>Có thể học ở cấp ${level}</b>${skillList(creationClass,level).filter(skill=>skill.level<=level).map(skill=>`<span>${skill.icon} ${skill.name}</span>`).join('')}</div>`;
+  $('#class-grid').querySelectorAll('[data-class]').forEach(button=>button.addEventListener('click',()=>{if(creationClass!==button.dataset.class)creationTestLevel=null;creationClass=button.dataset.class;renderClassCards();}));
+  const cls=CLASSES[creationClass],level=creatorTest?(creationTestLevel??R.clampLevel(testProfiles()[creationClass]?.level)):1,stats=statsFor(creationClass,level);$('#test-creation-level-control').hidden=!creatorTest;if(document.activeElement!==$('#test-creation-level'))$('#test-creation-level').value=level;
+  $('#class-preview').innerHTML=`<div class="creator-portrait-preview">${globalThis.RemnantActors?.portraitHTML({classId:creationClass,gender:creationGender})||cls.icon}</div><div class="eyebrow">${cls.role} · ${creationGender==='female'?'Nữ':'Nam'}</div><div class="creator-class-heading"><h2>${creationClass} <small>Lv.${level}</small></h2><button type="button" id="open-creator-tree" class="creator-tree-open" aria-haspopup="dialog" aria-controls="creator-skill-preview">Xem Cây Kỹ Năng</button></div><p>${cls.summary}</p>${statMarkup(stats,cls,true)}<div class="class-passive"><b>${creatorTest?level+' điểm kỹ năng theo cấp':'1 điểm kỹ năng khi khởi đầu'}</b><p>${creatorTest?'Chọn học và gắn kỹ năng của class. Bản dựng đã thử sẽ được giữ khi đổi class.':'Chọn học một trong hai kỹ năng cấp 1. Các bị động chỉ có tác dụng sau khi học bằng điểm.'}</p></div><p class="class-weakness">${cls.weakness}</p><div class="branch-chips">${cls.branches.map(branch=>`<span>${branch}</span>`).join('')}</div><div class="starter-skills"><b>Có thể học ở cấp ${level}</b>${skillList(creationClass,level).filter(skill=>skill.level<=level).map(skill=>`<span>${skill.icon} ${skill.name}</span>`).join('')}</div>`;
   $('#open-creator-tree').onclick=event=>creatorTreePreview.open({classId:creationClass,gender:creationGender},event.currentTarget);
 }
 function showCreator(){if(busy){notify('Hãy chờ hành động hiện tại kết thúc.');return;}creatorTest=playingTest;$('#character-screen').hidden=false;$('#close-creator').hidden=!hero;$('#close-creator').textContent=battleLaunched?'Quay lại trận chiến':'Đóng';$('#character-error').textContent='';if(profile){creationClass=profile.classId;creationGender=profile.gender;$('#character-name').value=profile.name;}const saved=savedProfile();$('#continue-character').hidden=!saved;$('#continue-character').textContent=saved?`Tiếp tục ${saved.name} · ${saved.classId} Lv.${saved.level}`:'Tiếp tục nhân vật đã lưu';renderClassCards();}
@@ -7757,7 +7844,7 @@ function context(){
 function skillDescription(skill){if(skill.id==='move')return `${pretty(hero.maxMove)} m / lượt`;if(skill.activation==='item')return `Còn ${encounterContext?.ranked?K.consumableRemaining(arenaMatch(),skill):profile.consumables[skill.itemId]}`;return `${C.skillCost(hero,skill)} NL · ${skill.kind==='buff'?`S/${skill.range} m`:skill.kind==='self'?'S':`${skill.range} m`}`;}
 function resumeDestination(){if(battleLaunched&&!ended)return 'battle';if(lastAdventure==='exploration'&&exploration?.currentZone)return 'exploration';return battleLaunched?'battle':null;}
 function renderHeroVitals(){$('#hero-hp').textContent=`${hero.hp} / ${hero.maxhp}${hero.shield?` +${hero.shield}`:''}`;globalThis.RemnantUI.renderHealthMeter($('#hero-hp-fill').parentElement,hero);$('#hero-mp').textContent=`${energyDisplay(hero.mana)} / ${energyDisplay(hero.maxMana)}`;$('#hero-mp-fill').style.width=clamp(hero.mana/hero.maxMana*100,0,100)+'%';$('#mana-meter').setAttribute('aria-valuenow',String(energyDisplay(hero.mana)));$('#mana-meter').setAttribute('aria-valuemax',String(energyDisplay(hero.maxMana)));}
-function renderUI(){if(!hero)return;C.syncCompanionPassives(combatContext);const resume=resumeDestination();$('#battle-return-bar').hidden=!resume||activeView===resume;$('#battle-return-status').textContent=resume==='exploration'?`Thám hiểm ${exploration.zone.name} · Vị trí hiện tại được giữ`:ended?'Trận chiến đã kết thúc · Có thể quay lại xem kết quả':'Trận chiến đang diễn ra · Tiến trình vẫn được giữ';$('#resume-battle').textContent=resume==='exploration'?'← Quay lại thám hiểm':'← Quay lại trận chiến';globalThis.RemnantUI.hideTooltip($('.arena-portrait'));$('#round').textContent=String(round).padStart(2,'0');$('#phase').textContent=ended?'Kết thúc':thinkingActorId===turn?'Đang cân nhắc…':busy||turn!==hero?.id?'Đang hành động…':'Lượt của bạn';$('#hero-name').textContent=hero.name;$('#hero-name').dataset.combatName=combatNameKind(hero);$('#hero-class-label').textContent=`${hero.classId} · Lv.${hero.level}`;$('#hero-level-badge').textContent=hero.level;$('#portrait-icon').innerHTML=combatPortraitHTML(hero);$('#hero-xp').textContent=hero.companionId?`${hero.level} · ${CP.state(profile,hero.companionId).xp} XP`:profile.level>=R.MAX_LEVEL?`Cấp ${R.MAX_LEVEL} · Đã đạt giới hạn`:`Lv.${profile.level} · ${profile.xp} / ${xpRequired(profile.level)} XP`;
+function renderUI(){if(!hero)return;renderTestControls();C.syncCompanionPassives(combatContext);const resume=resumeDestination();$('#battle-return-bar').hidden=!resume||activeView===resume;$('#battle-return-status').textContent=resume==='exploration'?`Thám hiểm ${exploration.zone.name} · Vị trí hiện tại được giữ`:ended?'Trận chiến đã kết thúc · Có thể quay lại xem kết quả':'Trận chiến đang diễn ra · Tiến trình vẫn được giữ';$('#resume-battle').textContent=resume==='exploration'?'← Quay lại thám hiểm':'← Quay lại trận chiến';globalThis.RemnantUI.hideTooltip($('.arena-portrait'));$('#round').textContent=String(round).padStart(2,'0');$('#phase').textContent=ended?'Kết thúc':thinkingActorId===turn?'Đang cân nhắc…':busy||turn!==hero?.id?'Đang hành động…':'Lượt của bạn';$('#hero-name').textContent=hero.name;$('#hero-name').dataset.combatName=combatNameKind(hero);$('#hero-class-label').textContent=`${hero.classId} · Lv.${hero.level}`;$('#hero-level-badge').textContent=hero.level;$('#portrait-icon').innerHTML=combatPortraitHTML(hero);$('#hero-xp').textContent=hero.companionId?`${hero.level} · ${CP.state(profile,hero.companionId).xp} XP`:profile.level>=R.MAX_LEVEL?`Cấp ${R.MAX_LEVEL} · Đã đạt giới hạn`:`Lv.${profile.level} · ${profile.xp} / ${xpRequired(profile.level)} XP`;
   $('#turns').innerHTML=currentOrder.map((unit,index)=>`<button type="button" class="turn-token ${unit.id===turn?'current':''} ${unit.hp<=0?'dead':''}" data-team="${unit.team}" aria-label="Chọn ${escapeHTML(unit.name)}" aria-pressed="${selected===unit||unit===hero&&heroSelfTargeted()}" ${mode==='move'?'disabled':''} data-initiative-unit="${unit.id}" data-initiative-roll="${unit.initiative?.roll??''}" data-initiative-total="${unit.initiative?.total??''}" data-tooltip="${escapeHTML(unit.name)} · ${unit.role} · ${unit.initiative?`D20 ${unit.initiative.roll} + Nhanh nhẹn ${unit.initiative.agility} = ${unit.initiative.total}`:`Nhanh nhẹn ${Math.floor(unit.agility)} · Roll khi bắt đầu trận`}" data-tooltip-heading="Thứ tự hành động" tabindex="0"><span class="token-icon">${combatPortraitHTML(unit)}</span><span><b data-combat-name="${combatNameKind(unit)}">${escapeHTML(unit.name)}</b><small>${unit.id==='hero'?mainHero.classId:unit.team==='hero'?`Lv.${unit.level} · ĐỒNG MINH`:`${index+1} · ĐỊCH`} · ${unit.initiative?`Tổng ${unit.initiative.total}`:`NN ${Math.floor(unit.agility)}`}</small></span></button>`).join('');renderHeroVitals();$('#action-state').innerHTML=`${resourceIcon('action',hero.action)} Action ${hero.action?'1/1':'0/1'}`;$('#bonus-state').innerHTML=`${resourceIcon('bonus',hero.bonus)} Bonus ${hero.bonus?'1/1':'0/1'}`;$('#move-state').innerHTML=`<b>↗</b> ${hero.move.toFixed(1)} / ${pretty(hero.maxMove)} m`;$('#action-state').className=hero.action?'':'spent';$('#bonus-state').className=hero.bonus?'':'spent';
   renderPartyTabs();renderPsychicControls();renderMartialControls();$('#battle-items').hidden=false;
   $('#skills').innerHTML=skills.map((skill,index)=>skillCard(skill,index)).join('');
@@ -8446,7 +8533,7 @@ $('#popover-target').addEventListener('click',event=>{const button=event.target.
 $('#open-battle-report').addEventListener('click',openBattleReport);
 $('#close-battle-report').addEventListener('click',()=>globalThis.RemnantUI.closeModal($('#battle-report')));
 $('#action-popover').addEventListener('click',event=>event.stopPropagation());$('#confirm').addEventListener('click',execute);$('#cancel').addEventListener('click',resetChoice);$('#end-turn').addEventListener('click',endTurn);$('#restart').addEventListener('click',restartBattle);$('#again').addEventListener('click',restartBattle);$('#next-battle').addEventListener('click',()=>encounterContext?.ranked?returnRanked():encounterContext?returnExploration():init());$('#speed').addEventListener('click',()=>{speed=speed===1?2:1;$('#speed span').textContent=`Tốc độ ×${speed}`;});$('#guide').addEventListener('click',()=>globalThis.RemnantUI.openModal($('#help'),$('#guide')));$('#close-help').addEventListener('click',()=>globalThis.RemnantUI.closeModal($('#help')));$('#start-help').addEventListener('click',()=>{globalThis.RemnantUI.closeModal($('#help'));});$('#character-menu').addEventListener('click',showCreator);$('#close-creator').addEventListener('click',()=>{$('#character-screen').hidden=true;if(battleLaunched)menus.show('battle');});$('#open-tree').addEventListener('click',openTree);
-$('#character-form').addEventListener('submit',event=>{event.preventDefault();const name=normalizeName($('#character-name').value);if(!validName(name)){$('#character-error').textContent='Tên gồm 2–24 ký tự: chữ, số, dấu cách, gạch nối hoặc dấu nháy.';return;}if(creatorTest){if(testUnlocked)enterGame(testProfile(creationClass,name,creationGender),{test:true});return;}const level=1;requestNewGame({version:10,name,classId:creationClass,gender:creationGender,level,xp:0,ranks:{},inventoryVersion:1,gearCounts:{},loadout:[null,null,null,null],opening:{completed:false,index:0}});});$('#continue-character').addEventListener('click',()=>{const saved=savedProfile();if(saved)enterGame(saved);});
+$('#character-form').addEventListener('submit',event=>{event.preventDefault();const name=normalizeName($('#character-name').value);if(!validName(name)){$('#character-error').textContent='Tên gồm 2–24 ký tự: chữ, số, dấu cách, gạch nối hoặc dấu nháy.';return;}if(creatorTest){const level=Number($('#test-creation-level').value);if(!T.validLevel(level)){$('#character-error').textContent=`Chọn cấp nguyên từ 1 đến ${R.MAX_LEVEL}.`;return;}creationTestLevel=level;if(testUnlocked)enterGame(testProfile(creationClass,name,creationGender),{test:true});return;}const level=1;requestNewGame({version:10,name,classId:creationClass,gender:creationGender,level,xp:0,ranks:{},inventoryVersion:1,gearCounts:{},loadout:[null,null,null,null],opening:{completed:false,index:0}});});$('#continue-character').addEventListener('click',()=>{const saved=savedProfile();if(saved)enterGame(saved);});
 document.addEventListener('keydown',event=>{if(!hero||!$('#character-screen').hidden||$('#help').open||$('#battle-report').open||activeView!=='battle'||['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;if(event.key==='Escape'){resetChoice();return;}if(event.key==='Enter'){if(document.activeElement.tagName==='BUTTON')return;event.preventDefault();if(pending&&!confirmOpen){confirmOpen=true;renderUI();}else execute();return;}if(event.code==='Space'&&document.activeElement.tagName!=='BUTTON'){event.preventDefault();endTurn();return;}if(event.key.toLowerCase()==='m')setMode('move');const skill=[...skills,...itemAbilities].find(item=>item?.key===event.key);if(skill)setMode(skill.id);});
 $('.combat-player-panel')?.addEventListener('scroll',hideEffectBubble,{passive:true});
 addEventListener('resize',scheduleArenaFit);globalThis.visualViewport?.addEventListener('resize',scheduleArenaFit);
@@ -8456,7 +8543,7 @@ globalThis.RemnantUI.registerPopup('effect-bubble',hideEffectBubble);globalThis.
 globalThis.RemnantUI.registerPopup('new-game-confirm',closeNewGamePrompt);
 globalThis.RemnantUI.registerPopup('test-server-dialog',closeTestPassword);
 $('#test-server-button').addEventListener('click',openTestPassword);$('#test-server-form').addEventListener('submit',unlockTestServer);$('#cancel-test-server').addEventListener('click',()=>closeTestPassword());$('#test-server-dialog').addEventListener('click',event=>{if(event.target===$('#test-server-dialog'))closeTestPassword();});
-$('#test-switch-class').addEventListener('click',showCreator);$('#test-return-normal').addEventListener('click',returnToNormal);
+$('#test-level-form').addEventListener('submit',applyTestLevel);$('#test-creation-level').addEventListener('input',()=>{const level=Number($('#test-creation-level').value);if(T.validLevel(level)){creationTestLevel=level;renderClassCards();}});$('#test-switch-class').addEventListener('click',()=>{creationTestLevel=null;showCreator();});$('#test-return-normal').addEventListener('click',returnToNormal);
 document.addEventListener('keydown',event=>{if($('#test-server-dialog').hidden||event.key!=='Tab')return;const first=$('#test-server-password'),last=$('#unlock-test-server').disabled?$('#cancel-test-server'):$('#unlock-test-server');if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}},true);
 
 $('#keep-saved-game').addEventListener('click',()=>closeNewGamePrompt());$('#replace-saved-game').addEventListener('click',()=>{const next=pendingNewProfile;if(!next)return;closeNewGamePrompt(false);enterGame(next);});$('#new-game-confirm').addEventListener('click',e=>{if(e.target===$('#new-game-confirm'))closeNewGamePrompt();});
@@ -8471,4 +8558,4 @@ document.addEventListener('keydown',event=>{if(!openingActive)return;event.preve
 buildTerrain();showCreator();requestAnimationFrame(frame);
 }
 function loadRemnantDependency(symbol,file,next){if(globalThis[symbol])return next();const loader=document.createElement('script');loader.src=file+'?v=0.54.1';loader.onload=next;document.head.append(loader);}
-loadRemnantDependency('RemnantCompanionGear','companion-gear.js',()=>loadRemnantDependency('RemnantCompanions','companions.js',()=>loadRemnantDependency('RemnantPsychic','psychic.js',()=>loadRemnantDependency('RemnantMind','mind.js',()=>loadRemnantDependency('RemnantMartial','martial.js',()=>loadRemnantDependency('RemnantCaster','caster.js',startRemnantGame))))));
+loadRemnantDependency('RemnantCompanionGear','companion-gear.js',()=>loadRemnantDependency('RemnantCompanions','companions.js',()=>loadRemnantDependency('RemnantPsychic','psychic.js',()=>loadRemnantDependency('RemnantMind','mind.js',()=>loadRemnantDependency('RemnantMartial','martial.js',()=>loadRemnantDependency('RemnantCaster','caster.js',()=>loadRemnantDependency('RemnantTesting','testing.js',startRemnantGame)))))));
