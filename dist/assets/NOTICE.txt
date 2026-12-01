@@ -97,3 +97,5 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 Irrawa creature motion atlases (wolf, outlaw, archer, shaman and Vargan): AI-generated frame-by-frame poses based on the existing creature designs; packed into transparent WebP sheets for this game.
 
 Taxorr creature motion atlases (diseased crocodile, lumberjack, dark tree and Krokk): AI-generated frame-by-frame poses based on the existing creature designs; packed into transparent WebP sheets for this game.
+
+Bolspock creature motion atlases (infected soldier and dark sorcerer): AI-generated frame-by-frame poses based on the existing creature designs; packed into transparent WebP sheets for this game.
