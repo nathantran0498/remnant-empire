@@ -1140,3 +1140,24 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 .item-atlas-28{background-image:url(item-atlas-28.webp)}
 .item-art.item-premium-art{background:none;overflow:hidden}
 .item-premium-art>svg{display:block;width:100%;height:100%;overflow:hidden}
+/* Compact target inspection keeps every resource, effect and skill available. */
+#field .arena-target{width:236px;max-width:calc(100% - 20px);left:10px;top:10px;padding:10px;max-height:calc(100% - 24px)}
+#field .arena-target .target-top{gap:8px;margin-bottom:8px;align-items:center}
+#field .arena-target .target-top>div{min-width:0;flex:1}
+#field .arena-target h3{font-size:12px;line-height:1.4;margin-bottom:3px;overflow-wrap:anywhere}
+#field .arena-target .target-top small{font-size:9px;line-height:1.5}
+#battle-view #field .arena-target .target-icon{width:36px;height:36px;min-width:36px;max-width:36px;flex:0 0 36px;font-size:24px}
+#field .arena-target .target-close{width:24px;height:24px;min-width:24px;flex:none}
+#field .arena-target .target-health{margin:7px 0}
+#field .arena-target .target-health>div:first-child{margin-bottom:4px}
+#field .arena-target .target-resource{gap:10px;margin:7px 0}
+#field .arena-target .target-hit-chance{margin:7px 0;padding:6px 8px}
+#field .arena-target .target-hit-chance>div{font-size:10px}
+#field .arena-target .target-hit-chance b{font-size:14px}
+#field .arena-target .target-kit{gap:6px;margin-top:10px}
+#field .arena-target .target-effect-groups{gap:6px;margin-top:7px}
+#field .arena-target .target-effects>small{margin-bottom:4px}
+#field .arena-target .effect-tags{gap:4px}
+#field .arena-target .effect-tag{gap:5px;padding:2px 4px 2px 6px}
+#field .arena-target .effect-turns{width:18px!important;height:18px!important;flex-basis:18px!important;font-size:10px}
+@media(max-width:720px){#field .arena-target{width:208px;padding:9px;left:8px;top:8px}#field .arena-target .target-kit{gap:5px}}
