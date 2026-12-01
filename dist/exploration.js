@@ -241,18 +241,14 @@ function create(bridge){
  function blacksmith(body,e){
   const back=()=>blacksmith(body,e);
   merchantDialogue(body,e,{icon:'⚒',greeting:'Chào mừng đến lò rèn.',key:'arch',
-   options:[['buy','Mua'],['sell','Bán'],['craft','Chế tạo'],['disassemble','Phân Giải Trang Bị'],['socket','Khảm nạm'],['exit','Thoát']],
+   options:[['buy','Mua'],['sell','Bán'],['craft','Chế tạo'],['disassemble','Phân Giải Trang Bị'],['enhance','Cường hóa'],['exit','Thoát']],
    choose(action){
     if(action==='exit')return closeModal();
-    if(action==='socket'){
-     body.innerHTML=`<span class="eyebrow">${esc(e.name.toLocaleUpperCase('vi'))}</span><h2>Khảm nạm</h2><p>Chức năng hiện đang khóa.</p><div class="world-dialog-actions"><button id="arch-back">← Quay lại</button><button id="arch-exit">Thoát</button></div>`;
-     body.querySelector('#arch-back').onclick=back;
-     body.querySelector('#arch-exit').onclick=closeModal;
-     body.querySelector('button').focus();
-     return;
-    }
     body.parentElement.classList.add('shop-wide');
-    if(action==='craft'){
+    if(action==='enhance'){
+     bridge.enhancement(body,back,closeModal,e.id);
+     body.querySelector('[role=tab]')?.focus();
+    }else if(action==='craft'){
      bridge.crafting(body,back,closeModal,e.id);
      body.querySelector('[role=tab]').focus();
     }else if(action==='disassemble'){
