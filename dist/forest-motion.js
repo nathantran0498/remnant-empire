@@ -9,11 +9,13 @@ const CLIPS={
  shaman:{names:['idle','walk','bolt','fire','pulse','ward'],pace:.85,projectiles:[2,3],skills:{attack:2,'npc-mage-fire':3,'npc-mage-pulse':4,'npc-mage-ward':5},actions:{cast:2,guard:5}},
  alpha:{names:['idle','walk','bite','rend','roar','hunt'],pace:1.1,skills:{attack:2,'npc-alpha-rend':3,'npc-alpha-roar':4,'npc-alpha-hunt':5},actions:{bite:2,roar:4,guard:5}}
 };
+const PACKS=[{region:'irrawa',SHEETS,CLIPS},...(root.RemnantMotionPacks||[])];
 const clamp=n=>Math.max(0,Math.min(1,n));
 function forUnit(unit={}){
  if(unit.classId||unit.companionId||unit.kind==='npc'||unit.npc)return null;
  const type=unit.foeType||unit.species||unit.archetype||unit.id;
- return CLIPS[type]&&SHEETS[type]?{type,clip:CLIPS[type],sheet:'irrawa-'+type}:null;
+ const pack=PACKS.find(p=>p.CLIPS[type]&&p.SHEETS[type]);
+ return pack?{type,clip:pack.CLIPS[type],sheet:pack.region+'-'+type}:null;
 }
 function sample(unit,now=0,{still=false,state='idle'}={}){
  const def=forUnit(unit);if(!def)return null;
@@ -36,5 +38,5 @@ function sample(unit,now=0,{still=false,state='idle'}={}){
  }
  return {...def,row,pose:frame,frame:row*6+frame,name:clip.names[row]};
 }
-root.RemnantForestMotion={SHEETS,CLIPS,forUnit,sample};
+root.RemnantForestMotion={SHEETS,CLIPS,PACKS,forUnit,sample};
 })(globalThis);

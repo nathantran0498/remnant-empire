@@ -24,7 +24,7 @@ ATLAS.beastvale={width:960,height:320,cols:3,rows:1,rects:[
  [4,66,312,224,0,0,320,320],[320,2,320,317,320,0,320,320],[648,2,311,305,640,0,320,320]
 ]};
 // Frame atlases share the same texture cache, draw path and alpha picking as all actors.
-for(const [type,sheet]of Object.entries(root.RemnantForestMotion?.SHEETS||{}))ATLAS['irrawa-'+type]=sheet;
+for(const pack of root.RemnantForestMotion?.PACKS||[])for(const [type,sheet]of Object.entries(pack.SHEETS))ATLAS[pack.region+'-'+type]=sheet;
 const VALE_ART=['mutantCrab','stormRaptor','greatScorpion'];
 ATLAS.envoy={width:289,height:360,cols:1,rows:1,rects:[[0,0,289,360,0,0,289,360]]};
 const TOMB_ACTORS=['tombDigger','tombMage','tombBrawler','tombThief','tattankhamun','tombMummy','isaac','tombChest'];

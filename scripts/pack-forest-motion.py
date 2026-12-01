@@ -1,6 +1,7 @@
 """Pack generated 6x6 sprite poses for the canvas renderer; originals stay untouched.
 Usage: python scripts/pack-forest-motion.py /path/to/{wolf,bandit,archer,shaman,alpha}.json
 The JSON maps each creature ID to its generated source PNG path.
+An optional second argument selects the region (irrawa by default, or taxorr).
 """
 import json
 import re
@@ -13,6 +14,10 @@ ROOT = Path(__file__).resolve().parents[1]
 CELL = 160
 BASELINE = 148
 sources = json.loads(Path(sys.argv[1]).read_text())
+region = sys.argv[2] if len(sys.argv) > 2 else 'irrawa'
+if region not in ('irrawa', 'taxorr'):
+    raise ValueError('Unknown motion pack: ' + region)
+module_name, marker = ('forest-motion.js', 'FOREST') if region == 'irrawa' else ('taxorr-motion.js', 'TAXORR')
 manifest = {}
 for creature, source in sources.items():
     image = Image.open(source).convert('RGBA')
@@ -41,20 +46,20 @@ for creature, source in sources.items():
                           x, y + bottom - BASELINE - offset, CELL, CELL])
             if row == 0:
                 idle_heights.append(bottom - top)
-    target = ROOT / 'dist' / 'assets' / f'actor-irrawa-{creature}.webp'
+    target = ROOT / 'dist' / 'assets' / f'actor-{region}-{creature}.webp'
     atlas.save(target, 'WEBP', quality=90, method=6, alpha_quality=100)
     manifest[creature] = dict(width=atlas.width, height=atlas.height, cols=6, rows=6,
                               baseline=BASELINE, bodyHeight=round(statistics.median(idle_heights)), rects=rects)
     print(f'{creature}: 36 poses, {target.stat().st_size:,} bytes')
-module = ROOT / 'dist' / 'forest-motion.js'
+module = ROOT / 'dist' / module_name
 source = module.read_text()
-source = re.sub(r'/\* FOREST_SHEETS_START \*/.*?/\* FOREST_SHEETS_END \*/',
-                '/* FOREST_SHEETS_START */' + json.dumps(manifest, separators=(',', ':')) + '/* FOREST_SHEETS_END */', source, flags=re.S)
+source = re.sub(r'/\* ' + marker + r'_SHEETS_START \*/.*?/\* ' + marker + r'_SHEETS_END \*/',
+                '/* ' + marker + '_SHEETS_START */' + json.dumps(manifest, separators=(',', ':')) + '/* ' + marker + '_SHEETS_END */', source, flags=re.S)
 module.write_text(source)
 
 metadata_file = ROOT / 'dist' / 'actor-atlas.json'
-metadata = {key: value for key, value in json.loads(metadata_file.read_text()).items() if not key.startswith('irrawa-')}
-metadata.update({'irrawa-' + key: value for key, value in manifest.items()})
+metadata = {key: value for key, value in json.loads(metadata_file.read_text()).items() if not key.startswith(region + '-')}
+metadata.update({region + '-' + key: value for key, value in manifest.items()})
 text = json.dumps(metadata, indent=2)
 # Preserve the established compact rows for older single-purpose sheets.
 for key in ['elise', 'venom', 'arachnids', 'tomb']:
