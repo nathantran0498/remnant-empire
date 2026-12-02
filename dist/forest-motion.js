@@ -15,8 +15,8 @@ const active=(cast,now)=>cast&&now>=cast.start&&now<cast.start+cast.duration;
 function forUnit(unit={}){
  if(unit.classId||unit.companionId||unit.kind==='npc'||unit.npc)return null;
  const type=unit.foeType||unit.species||unit.archetype||unit.id;
- const pack=PACKS.find(p=>p.CLIPS[type]&&p.SHEETS[type]);
- return pack?{type,clip:pack.CLIPS[type],sheet:pack.region+'-'+type}:null;
+ const pack=PACKS.find(p=>p.CLIPS[type]&&(p.SHEETS[type]||p.CLIPS[type].sheet));
+ return pack?{type,clip:pack.CLIPS[type],sheet:pack.CLIPS[type].sheet||pack.region+'-'+type}:null;
 }
 function sample(unit,now=0,{still=false,state='idle'}={}){
  const def=forUnit(unit);if(!def)return null;

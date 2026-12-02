@@ -40,9 +40,9 @@ test('lion vengeance reacts to an actual ally death without changing skill resou
  lion.hp=0;assert.equal(F.onEffect(lion,{type:'npcVengeance'},1300),false);assert.equal(F.onEffect(dead,{type:'npcVengeance'},1300),false);
 });
 
-test('healing and pack buffs hold their peak pose; the cave ape and previous regions keep their existing animation',()=>{
+test('healing and pack buffs hold their peak pose; cave and valley actors retain distinct animation packs',()=>{
  const {F}=model();for(const [type,skillId]of [['flowerchomper','npc-flowerchomper-mirage'],['silverlion','npc-silverlion-pack']]){const a={foeType:type,hp:100,fxCast:{skillId,start:1000,release:300,flight:400,duration:920}};assert.equal(F.sample(a,1300).pose,3);assert.equal(F.sample(a,1699).pose,3);}
- assert.equal(F.forUnit({foeType:'caveApe'}),null);
+ assert.equal(F.forUnit({foeType:'caveApe'}).sheet,'cave-caveApe');
  for(const [type,region]of [['wolf','irrawa'],['krokk','taxorr'],['darkSorcerer','bolspock'],['greatBear','frontier']])assert.equal(F.forUnit({foeType:type}).sheet,region+'-'+type);
 });
 

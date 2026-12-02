@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.85.0**
+Game RPG chiến thuật theo lượt · **v0.86.0**
 
 ## Vào game
 
@@ -23,6 +23,7 @@ Icon hiển thị trên tab trình duyệt. File `dist/assets/rote-icon.ico` có
 
 | Giai đoạn | Điểm nổi bật |
 |---|---|
+| **0.86** | Nâng cấp hoạt ảnh quái ở cả hai tầng Thủy Động Mawles: chuyển động và động tác riêng theo kỹ năng cho rắn, hầu, nhện và hạt tử; Hùng Quái dùng chung bộ hoạt ảnh Tiểu Hùng Quái Biên giới. |
 | **0.85** | Điều chỉnh AI quái để tận dụng kỹ năng, buff và hiệu ứng theo tình huống; phối hợp Bonus Action với đòn đánh phù hợp ngân sách năng lượng và chọn vị trí mở tầm kỹ năng. |
 | **0.84** | Nâng cấp hoạt ảnh vẽ theo từng khung cho Hà Hoa Tinh Linh, Bạch Ngân Sư và Hạ Sơn Hầu tại Thung lũng Mawles, với chuyển động riêng theo từng kỹ năng và phản ứng Báo Thù khi đồng minh của Bạch Ngân Sư bị hạ. |
 | **0.83** | Nâng cấp hoạt ảnh vẽ theo từng khung cho cả sáu loại quái Tiền đồn Biên giới, với chu kỳ bước chân, đứng thở và động tác riêng theo từng đòn đánh, kỹ năng. |

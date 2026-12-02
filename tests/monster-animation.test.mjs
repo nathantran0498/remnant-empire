@@ -82,7 +82,7 @@ test('sprite selection samples the same warped triangles, facing and alpha pixel
  const h=setup({battle:false});
  try{
   const A=load(h),context=h.window.HTMLCanvasElement.prototype.getContext;
-  for(const type of ['tombDigger','venomSpider','bat']){
+  for(const type of ['tombDigger','littleScorpion','bat']){
    const unit={foeType:type,hp:100,walk:1,fxStride:.31,fxFacing:1,x:0,y:0},f=A.layout(unit,100,160,80,1000),pixels=new Uint8ClampedArray(f.sheet.width*f.sheet.height*4);
    const row=1,col=2,i=row*5+col,a=i,b=i+1,c=i+6,p=f.mesh;
    const u=(col+2/3)/4,v=(row+1/3)/4,sx=f.r[0]+Math.floor(u*f.r[2]),sy=f.r[1]+Math.floor(v*f.r[3]);

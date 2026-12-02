@@ -38,7 +38,7 @@ test('Frontier leap poses preserve engine height once, and older regions still u
    const f=A.layout(a,0,0,100,1210);assert.equal(f.m.clip,'pounce');assert.equal(f.m.lift,-42);assert.equal(f.mesh,null);
   }
   for(const [type,region]of [['wolf','irrawa'],['krokk','taxorr'],['darkSorcerer','bolspock']])assert.equal(F.forUnit({foeType:type}).sheet,region+'-'+type);
-  for(const type of ['shadowLeopard','caveBear'])assert.equal(F.forUnit({foeType:type}),null);
+  assert.equal(F.forUnit({foeType:'shadowLeopard'}),null);assert.equal(F.forUnit({foeType:'caveBear'}).sheet,'frontier-bearCub');
  }finally{h.window.close();}
 });
 
