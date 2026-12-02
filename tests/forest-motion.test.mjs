@@ -28,7 +28,7 @@ test('walk cycle follows traveled distance, idle breathes, interruption and rele
  for(const [type,skill]of [['archer','attack'],['archer','npc-archer-aim'],['archer','npc-archer-snare'],['shaman','attack'],['shaman','npc-mage-fire']]){
   const a={foeType:type,hp:100,fxCast:{skillId:skill,start:1000,release:300,flight:400,duration:920}};assert.equal(F.sample(a,1299).pose,3);assert.equal(F.sample(a,1300).pose,4);assert.equal(F.sample(a,1699).pose,4);assert.equal(F.sample(a,1919).pose,5);
  }
- assert.equal(F.forUnit({foeType:'blackWolf'}),null,'new art is scoped to the forest species');
+ assert.equal(F.forUnit({foeType:'blackWolf'}).sheet,'vale-blackWolf','forest and vale wolves retain distinct motion packs');
 });
 
 for(const standalone of [false,true])test(`painted poses use one sprite draw, stable planted feet, actual frame alpha picking, and graceful loading fallback (${standalone?'packaged':'modules'})`,()=>{

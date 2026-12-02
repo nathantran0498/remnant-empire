@@ -12,6 +12,7 @@ const CLIPS={
 const PACKS=[{region:'irrawa',SHEETS,CLIPS},...(root.RemnantMotionPacks||[])];
 const clamp=n=>Math.max(0,Math.min(1,n));
 const active=(cast,now)=>cast&&now>=cast.start&&now<cast.start+cast.duration;
+const phaseOffset=(unit,type)=>Array.from(String(unit.id||type)).reduce((n,c)=>n+c.charCodeAt(0),0)*19;
 function forUnit(unit={}){
  if(unit.classId||unit.companionId||unit.kind==='npc'||unit.npc)return null;
  const type=unit.foeType||unit.species||unit.archetype||unit.id;
@@ -30,11 +31,11 @@ function sample(unit,now=0,{still=false,state='idle'}={}){
    else if(elapsed<release+flight){const p=clamp((elapsed-release)/Math.max(1,flight));frame=projectile?4:row===5||clip.holds?.includes(row)||clip.names[row]==='roar'?3:p<.6?2:3;}
    else {const phases=projectile?[4,5]:[3,4,5],p=clamp((elapsed-release-flight)/Math.max(1,cast.duration-release-flight));frame=phases[Math.min(phases.length-1,Math.floor(p*phases.length))];}
   }else if(unit.walk&&!unit.fxForcedMove){
-   row=1;const stride=(unit.fxStride??unit.walk)*clip.pace;frame=Math.floor(((stride%1+1)%1)*6);
-  }else if(!unit.fxForcedMove&&Number.isFinite(unit.fxMoveStop)&&now>=unit.fxMoveStop&&now-unit.fxMoveStop<140){
+   row=1;const stride=(unit.fxStride??unit.walk)*clip.pace;frame=clip.flightMs?Math.floor((now+phaseOffset(unit,def.type))/clip.flightMs)%6:Math.floor(((stride%1+1)%1)*6);
+  }else if(!clip.flightMs&&!unit.fxForcedMove&&Number.isFinite(unit.fxMoveStop)&&now>=unit.fxMoveStop&&now-unit.fxMoveStop<140){
    row=1;const stride=(unit.fxStride||0)*clip.pace,p=clamp((now-unit.fxMoveStop)/140),end=Math.ceil(stride);frame=Math.floor((((stride+(end-stride)*p)%1+1)%1)*6);
   }else{
-   const seed=Array.from(String(unit.id||def.type)).reduce((n,c)=>n+c.charCodeAt(0),0);frame=Math.floor((now+seed*19)/240)%6;
+   frame=Math.floor((now+phaseOffset(unit,def.type))/(clip.idleMs||240))%6;
   }
  }
  return {...def,row,pose:frame,frame:row*6+frame,name:clip.names[row]};

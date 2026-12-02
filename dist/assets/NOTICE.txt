@@ -105,3 +105,5 @@ Frontier creature motion atlases (thief, infantry, archer, leopard, bear cub and
 Mawles Valley creature motion atlases (lotus spirit, silver lion and mountain monkey): AI-generated frame-by-frame poses based on the existing creature designs; packed into transparent WebP sheets for this game.
 
 Mawles cave creature motion atlases (cobra, grey cave ape, venom spider and venom scorpion): AI-generated frame-by-frame poses based on the existing creature designs; packed into transparent WebP sheets for this game. Cave bears reuse the Frontier bear cub motion texture.
+
+Beast Vale creature motion atlases (shadow leopard, black wolf, mutant crab, storm raptor and Great Scorpion): AI-generated frame-by-frame poses based on the existing creature designs; packed into transparent WebP sheets for this game. Boss escorts reuse the cave venom scorpion motion texture.

@@ -34,7 +34,7 @@ test('both cave floors share the existing cub texture for bears, with distinct s
  for(const zoneId of ['mawles-cave','mawles-cave-depths'])assert.ok(W.generateZone(zoneId,1234).encounters.some(e=>e.members.some(m=>m.type==='caveBear')));
  const def=F.forUnit({foeType:'caveBear'});assert.equal(def.sheet,'frontier-bearCub');assert.equal(Frontier.SHEETS.bearCub.rects.length,36);
  for(const [id,name]of [['attack','claw'],['npc-caveBear-charge','bash'],['npc-caveBear-roar','roar'],['npc-caveBear-pelt','guard']])assert.equal(F.sample({foeType:'caveBear',hp:100,fxCast:{skillId:id,start:1000,release:300,flight:300,duration:820}},1400).name,name);
- assert.equal(F.forUnit({foeType:'monkey'}).sheet,'mawles-monkey');assert.equal(F.forUnit({foeType:'littleScorpion'}),null);
+ assert.equal(F.forUnit({foeType:'monkey'}).sheet,'mawles-monkey');assert.equal(F.forUnit({foeType:'littleScorpion'}).sheet,'cave-venomScorpion');
 });
 
 test('the cave spider uses its airborne pose without doubling the engine leap height',()=>{

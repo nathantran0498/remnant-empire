@@ -2,7 +2,7 @@
 Usage: python scripts/pack-forest-motion.py /path/to/{wolf,bandit,archer,shaman,alpha}.json
 The JSON maps each creature ID to its generated source PNG path. For nonuniform
 source layouts, use {"path": "...", "frames": [[left, top, right, bottom], ...]}.
-An optional second argument selects the region (irrawa by default, taxorr, bolspock, frontier, mawles or cave).
+An optional second argument selects the region (irrawa by default, taxorr, bolspock, frontier, mawles, cave or vale).
 """
 import json
 import re
@@ -16,7 +16,7 @@ CELL = 160
 BASELINE = 148
 sources = json.loads(Path(sys.argv[1]).read_text())
 region = sys.argv[2] if len(sys.argv) > 2 else 'irrawa'
-packs = {'irrawa': ('forest-motion.js', 'FOREST'), 'taxorr': ('taxorr-motion.js', 'TAXORR'), 'bolspock': ('bolspock-motion.js', 'BOLSPOCK'), 'frontier': ('frontier-motion.js', 'FRONTIER'), 'mawles': ('mawles-motion.js', 'MAWLES'), 'cave': ('cave-motion.js', 'CAVE')}
+packs = {'irrawa': ('forest-motion.js', 'FOREST'), 'taxorr': ('taxorr-motion.js', 'TAXORR'), 'bolspock': ('bolspock-motion.js', 'BOLSPOCK'), 'frontier': ('frontier-motion.js', 'FRONTIER'), 'mawles': ('mawles-motion.js', 'MAWLES'), 'cave': ('cave-motion.js', 'CAVE'), 'vale': ('vale-motion.js', 'VALE')}
 if region not in packs:
     raise ValueError('Unknown motion pack: ' + region)
 module_name, marker = packs[region]
