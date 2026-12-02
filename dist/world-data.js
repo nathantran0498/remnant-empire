@@ -504,25 +504,33 @@ const arragonaNPCs=[
 const arragonaCanal=Array.from({length:47},(_,y)=>({x:26+Math.sin(y*.16)*1.65,y}));
 const arragonaBridges=[{x:arragonaCanal[14].x,y:14},{x:arragonaCanal[33].x,y:33}];
 const arragonaFields=[
- {x:3,y:4,w:17,h:7,crop:'wheat'},{x:5,y:19,w:15,h:9,crop:'wheat'},
- {x:3,y:35,w:17,h:7,crop:'greens'},{x:52,y:4,w:9,h:6,crop:'greens'},
- {x:70,y:5,w:7,h:10,crop:'greens'}
+ {x:3,y:4,w:17,h:7,crop:'wheat',fieldArt:0},{x:5,y:19,w:15,h:9,crop:'wheat',fieldArt:1},
+ {x:3,y:35,w:17,h:7,crop:'greens',fieldArt:2},{x:52,y:4,w:9,h:6,crop:'greens',fieldArt:3},
+ {x:70,y:5,w:7,h:10,crop:'greens',fieldArt:4}
 ];
-const arragonaPens=[{x:38,y:34,w:9,h:8},{x:52,y:34,w:9,h:8}];
+const arragonaPens=[{x:38,y:34,w:9,h:8,shear:-.15},{x:52,y:34,w:9,h:8,shear:-.15}];
 const arragonaBuildings=[
  [7,13,6,3.1,0],[12,29,6,3.3,0],[34,7,6,3.3,0],[44,9,6,3.3,0],
  [34,15,6,3.7,2],[60,10,8,4.5,1],[64,27.5,8,4.4,3],[68,38,6,3.6,0]
 ].map(([x,y,w,h,artIndex])=>({x,y,w,h,type:'arragonaBuilding',artIndex}));
-const arragonaFences=arragonaPens.flatMap(({x,y,w,h})=>[
- {x,y,w:3,h:.2},{x:x+5,y,w:w-5,h:.2},{x,y:y+h,w,h:.2},
- {x,y,w:.2,h},{x:x+w,y,w:.2,h}
-].map(rect=>({...rect,type:'arragonaFence'})));
+const arragonaFences=arragonaPens.flatMap(({x,y,w,h,shear})=>[
+ [[x,y],[x+3,y]],[[x+5,y],[x+w,y]],[[x+shear*h,y+h],[x+w+shear*h,y+h]],
+ [[x,y],[x+shear*h,y+h]],[[x+w,y],[x+w+shear*h,y+h]]
+].map(([a,b])=>({x:Math.min(a[0],b[0]),y:Math.min(a[1],b[1]),w:Math.max(.18,Math.abs(b[0]-a[0])),h:Math.max(.18,Math.abs(b[1]-a[1])),start:{x:a[0],y:a[1]},end:{x:b[0],y:b[1]},type:'arragonaFence'})));
 const arragonaCenter={x:50.8,y:23.3};
 const arragonaTables=[[-3,-.7],[2.9,-.55],[-1.7,2.1],[2.6,1.8]].map(([x,y])=>({
  x:arragonaCenter.x+x,y:arragonaCenter.y+y,r:.44,type:'arragonaTable'
 }));
 const arragonaProps=[
- {x:56.5,y:40,type:'arragonaAnimal',artIndex:4,size:4.6},{x:42.5,y:40,type:'arragonaAnimal',artIndex:5,size:4.6},
+ ...[
+  [40.0,38.4,'cow',0,1.42,1],[43.2,39.5,'cow',1,1.47,-1],[45.3,37.8,'cow',2,1.39,1],[40.2,41,'cow',3,1.43,-1],
+  [54.2,38.3,'goat',0,.92,1],[57,40.4,'goat',1,.88,-1],[59.3,38.4,'goat',2,.94,1],[54.1,40.8,'goat',3,.90,-1]
+ ].map(([x,y,animal,coat,height,facing],i)=>({id:'arragona-'+animal+'-'+coat,x,y,animal,coat,height,facing,phase:i*723,tempo:1+i%3*.08,type:'arragonaLivestock'})),
+ {x:42,y:36.4,type:'arragonaFarmProp',artIndex:0,size:4.6},{x:56.5,y:36.3,type:'arragonaFarmProp',artIndex:1,size:3.9},
+ {x:11.5,y:38.5,type:'arragonaFarmProp',artIndex:4,height:1.8},
+ {x:42,y:34,type:'arragonaFarmProp',artIndex:5,size:1.85},{x:56,y:34,type:'arragonaFarmProp',artIndex:5,size:1.85},
+ {x:45.5,y:36.5,type:'arragonaFarmProp',artIndex:6,size:1.25},{x:59.5,y:36.1,type:'arragonaFarmProp',artIndex:6,size:1.05},
+ {x:39.3,y:36.5,type:'arragonaFarmProp',artIndex:7,size:.9},{x:53.3,y:36.5,type:'arragonaFarmProp',artIndex:7,size:.7},
  {x:74,y:34.4,type:'arragonaAnimal',artIndex:6,size:2.4},{x:60,y:28,type:'arragonaAnimal',artIndex:7,size:.68},
  ...[[19,13],[31,14],[31,33],[45,21],[56,21],[62,24],[71,24],[74,35]].map(([x,y])=>({x,y,type:'arragonaLamp'}))
 ];
@@ -577,7 +585,7 @@ function zoneAccess(profile,id){const zone=ZONES[id];if(!zone)return {allowed:fa
 const dimensions=zone=>({width:zone.width||WIDTH,height:zone.height||HEIGHT});
 const collisionCache=new WeakMap();
 function nearbyObstacles(zone,p){let cells=collisionCache.get(zone);if(!cells){cells=new Map();for(const o of zone.obstacles){const left=o.r?o.x-o.r-.28:o.x-.28,top=o.r?o.y-o.r-.28:o.y-.28,right=o.r?o.x+o.r+.28:o.x+o.w+.28,bottom=o.r?o.y+o.r+.28:o.y+o.h+.28;for(let y=Math.floor(top/2);y<=Math.floor(bottom/2);y++)for(let x=Math.floor(left/2);x<=Math.floor(right/2);x++){const key=x+','+y;if(!cells.has(key))cells.set(key,[]);cells.get(key).push(o);}}collisionCache.set(zone,cells);}return cells.get(Math.floor(p.x/2)+','+Math.floor(p.y/2))||[];}
-function walkable(zone,p){const {width,height}=dimensions(zone);if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<.5||p.x>width-.5||p.y<.5||p.y>height-.5)return false;if(zone.tomb){const {x,halfWidth}=tombCrossSection(p.y);return p.y>=1&&p.y>= (zone.tombGate||0)&&Math.abs(p.x-x)<=halfWidth-.28;}return !nearbyObstacles(zone,p).some(o=>o.ellipse?((p.x-o.x-o.w/2)/(o.w/2+.28))**2+((p.y-o.y-o.h/2)/(o.h/2+.28))**2<1:o.r?Math.hypot(p.x-o.x,p.y-o.y)<o.r+.28:p.x>o.x-.28&&p.x<o.x+o.w+.28&&p.y>o.y-.28&&p.y<o.y+o.h+.28);}
+function walkable(zone,p){const {width,height}=dimensions(zone);if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<.5||p.x>width-.5||p.y<.5||p.y>height-.5)return false;if(zone.tomb){const {x,halfWidth}=tombCrossSection(p.y);return p.y>=1&&p.y>= (zone.tombGate||0)&&Math.abs(p.x-x)<=halfWidth-.28;}return !nearbyObstacles(zone,p).some(o=>o.type==='arragonaFence'&&o.end?segmentDistance(p,o.start||o,o.end)<.25:o.ellipse?((p.x-o.x-o.w/2)/(o.w/2+.28))**2+((p.y-o.y-o.h/2)/(o.h/2+.28))**2<1:o.r?Math.hypot(p.x-o.x,p.y-o.y)<o.r+.28:p.x>o.x-.28&&p.x<o.x+o.w+.28&&p.y>o.y-.28&&p.y<o.y+o.h+.28);}
 function lineClear(zone,a,b){const d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.ceil(d/.15);for(let i=1;i<=n;i++)if(!walkable(zone,{x:a.x+(b.x-a.x)*i/n,y:a.y+(b.y-a.y)*i/n}))return false;return true;}
 class Heap{constructor(){this.a=[];}push(v){let i=this.a.length;this.a.push(v);while(i){const p=(i-1)>>1;if(this.a[p][0]<=v[0])break;this.a[i]=this.a[p];i=p;}this.a[i]=v;}pop(){const first=this.a[0],v=this.a.pop();if(this.a.length){let i=0;while(i*2+1<this.a.length){let j=i*2+1;if(j+1<this.a.length&&this.a[j+1][0]<this.a[j][0])j++;if(this.a[j][0]>=v[0])break;this.a[i]=this.a[j];i=j;}this.a[i]=v;}return first;}get length(){return this.a.length;}}
 function pathTo(zone,from,to){if(!walkable(zone,to))return null;if(lineClear(zone,from,to))return [to];const {width,height}=dimensions(zone),nx=Math.round(width/STEP)+1,ny=Math.round(height/STEP)+1,count=nx*ny,start=Math.round(from.y/STEP)*nx+Math.round(from.x/STEP),goal=Math.round(to.y/STEP)*nx+Math.round(to.x/STEP),cost=new Float64Array(count).fill(Infinity),previous=new Int32Array(count).fill(-1),valid=new Int8Array(count).fill(-1),heap=new Heap();const point=i=>({x:i%nx*STEP,y:Math.floor(i/nx)*STEP}),ok=i=>{if(valid[i]===-1)valid[i]=walkable(zone,point(i))?1:0;return valid[i]===1;};cost[start]=0;valid[start]=1;heap.push([0,start]);let found=false;
