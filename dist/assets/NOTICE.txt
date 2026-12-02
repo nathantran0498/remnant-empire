@@ -107,3 +107,5 @@ Mawles Valley creature motion atlases (lotus spirit, silver lion and mountain mo
 Mawles cave creature motion atlases (cobra, grey cave ape, venom spider and venom scorpion): AI-generated frame-by-frame poses based on the existing creature designs; packed into transparent WebP sheets for this game. Cave bears reuse the Frontier bear cub motion texture.
 
 Beast Vale creature motion atlases (shadow leopard, black wolf, mutant crab, storm raptor and Great Scorpion): AI-generated frame-by-frame poses based on the existing creature designs; packed into transparent WebP sheets for this game. Boss escorts reuse the cave venom scorpion motion texture.
+
+0.88 ingredient expansion: item-harvest.webp and world-produce.webp are original AI-generated fantasy ingredient artwork, optimized into shared WebP atlases. Map cutouts are cached once per plant type.

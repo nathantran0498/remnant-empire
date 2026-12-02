@@ -441,9 +441,10 @@ function finishCheck(){
   if(firstWin){
    if(tomb){drops=E.tombBattleLoot(encounterContext.members[0].level,!!boss);if(boss)Q.recordKill(profile,encounterContext.zoneId,boss.foeType);}
    else{
-    if(encounterContext)drops.push(...E.equipmentDrops(encounterContext.members),...E.materialDrops(encounterContext.members,encounterContext.zoneId));
+    if(encounterContext)drops.push(...E.equipmentDrops(encounterContext.members));
     drops.push(...E.scrollDrops(encounterContext?.members||enemies));
    }
+   if(encounterContext)drops.push(...E.materialDrops(encounterContext.members,encounterContext.zoneId));
   }
   E.grantLoot(profile,drops,relz);renderBattleLoot(drops);
   const reward=firstWin?(encounterContext?.reward??enemies.reduce((sum,enemy)=>sum+R.xpForMonster(enemy.level),0)):0;

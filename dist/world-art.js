@@ -7,6 +7,7 @@ ATLAS.ridge={"width":1774,"height":887,"rects":[[8,84,873,258],[897,150,869,188]
 ATLAS.cave={width:512,height:512,rects:[[0,0,512,512]]};
 ATLAS.cavewalls={"width":576,"height":576,"rects":[[4,78,280,131],[292,74,280,139],[60,292,167,280],[348,292,168,280]]};
 ATLAS.caveprops={"width":576,"height":576,"rects":[[4,26,280,235],[292,27,280,234],[4,304,280,256],[292,300,280,264]]};
+ATLAS.produce={"width":768,"height":512,"rects":[[14,12,228,232],[284,12,199,232],[532,12,216,232],[12,290,232,210],[270,268,227,232],[524,268,231,232]]};
 const TAU=Math.PI*2,GROUND={solgaard:0,ruins:0,irrowa:1,clearing:1,brook:1,taxorr:2,swamp:2,bolspock:3,war:3,frontier:3,mawles:1},RESOURCE={wood:0,stone:1,copper:2,sandal:3};
 const tiles=new Map(),patterns=new WeakMap();
 const reduced=()=>!!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -234,13 +235,15 @@ function obstacle(g,o,{S=1,zoneId='irrowa',viewer=null,landmarks=[]}={}){
 // Baked at most once per resource type. All map instances share the same transparent bitmap.
 const RESOURCE_ART=Object.freeze({
  wood:{index:0,width:1.38},stone:{index:1,width:1.18},copper:{index:2,width:1.2},sandal:{index:3,width:1.4},
- potato:{index:4,width:1.3,plant:true},carrot:{index:5,width:1.15,plant:true},cabbage:{index:6,width:1.25,plant:true},garlic:{index:7,width:1.06,plant:true}
+ potato:{index:4,width:1.3,plant:true},carrot:{index:5,width:1.15,plant:true},cabbage:{index:6,width:1.25,plant:true},garlic:{index:7,width:1.06,plant:true},
+ rice:{sheet:'produce',index:0,width:1.1,plant:true},corn:{sheet:'produce',index:1,width:1.05,plant:true},tomato:{sheet:'produce',index:2,width:1.15,plant:true},
+ lettuce:{sheet:'produce',index:3,width:1.05,plant:true},sugarcane:{sheet:'produce',index:4,width:1.12,plant:true},ginger:{sheet:'produce',index:5,width:1.1,plant:true}
 });
 const resourceSprites=new Map();
 function resourceSprite(type){
- const spec=RESOURCE_ART[type],source=image('resources');if(!spec||!source)return null;
+ const spec=RESOURCE_ART[type];if(!spec)return null;const sheet=spec.sheet||'resources',source=image(sheet);if(!source)return null;
  const cached=resourceSprites.get(type);if(cached?.source===source)return cached;
- const rect=ATLAS.resources.rects[spec.index],scale=176/Math.max(rect[2],rect[3]),w=Math.ceil(rect[2]*scale)+16,h=Math.ceil(rect[3]*scale)+16;
+ const rect=ATLAS[sheet].rects[spec.index],scale=176/Math.max(rect[2],rect[3]),w=Math.ceil(rect[2]*scale)+16,h=Math.ceil(rect[3]*scale)+16;
  const canvas=root.document.createElement('canvas');canvas.width=w;canvas.height=h;const c=canvas.getContext('2d');
  if(!c)return null;c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
  // A soft ground contact is part of the cached image, not rebuilt for every item or animation frame.

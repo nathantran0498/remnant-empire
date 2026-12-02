@@ -56,7 +56,7 @@ test('zone produce is deterministic, reachable and non-recollectable; gathering 
  }
  for(const [type,rules]of Object.entries(Q.COOKING_DROPS))for(const rule of rules){const drops=Q.materialDrops([{type}],rule.zone,()=>0);assert.ok(drops.some(d=>d.id===rule.id&&d.amount>=rule.min&&d.amount<=rule.max),type);}
  assert.equal(Q.materialDrops([{type:'wolf'}],'frontier',()=>0).length,0);
- const guarded=Q.materialDrops([{type:'wolf'}],'irrowa',()=>.99);assert.ok(guarded.every(d=>d.id!=='meat'));
+ const guarded=Q.materialDrops([{type:'wolf'}],'irrowa',()=>.99);assert.equal(guarded.find(d=>d.id==='meat').amount,2);
 });
 
 test('ranked opponents select recovery or useful food, respect control and share finite provision limits',()=>{

@@ -943,7 +943,8 @@ for(const {atlas,rows,ids}of HIGH_GEAR_ART)ids.forEach((id,index)=>{
  if(!id)return;const columns=[0,281,561,841,1122],col=index%4,row=Math.floor(index/4);
  NEW_GEAR_ART.push({key:'gear:'+id,atlas,index,premium:true,width:1122,height:1402,rect:[columns[col]+2,rows[row]+2,columns[col+1]-columns[col]-4,rows[row+1]-rows[row]-4]});
 });
-const ART_KEYS=[...LEGACY_ART_KEYS,...NEW_GEAR_ART.filter(a=>!LEGACY_ART_KEYS.includes(a.key)).map(a=>a.key)];
+const HARVEST_ART_IDS=['bird-meat','fish','honey','pepper','rice','corn','tomato','lettuce','sugarcane','ginger','meat','mineral-salt'];
+const ART_KEYS=[...HARVEST_ART_IDS.filter(id=>!LEGACY_ART_KEYS.includes('material:'+id)).map(id=>'material:'+id),...LEGACY_ART_KEYS,...NEW_GEAR_ART.filter(a=>!LEGACY_ART_KEYS.includes(a.key)).map(a=>a.key)];
 const ART_ALIASES={
  'quest:side-soldier-badge':'quest:intel-fragment','quest:side-thief-pouch':'ui:bag',
  'quest:side-dressing':'ui:bag','quest:side-lotus-pollen':'quest:strange-spore',
@@ -976,8 +977,9 @@ for(const [index,id]of ['mineral-salt','energy-herb','healing-herb','potato','ca
 for(const [offset,id]of ['vegetable-stew','stir-fried-greens','grilled-skewers'].entries()){
  const key='consumable:'+id;ART_INDEX.set(key,{key,atlas:'cooking',index:offset+8});
 }
+for(const [index,id]of HARVEST_ART_IDS.entries()){const key='material:'+id;ART_INDEX.set(key,{key,atlas:'harvest',index});}
 function artFor(key){return ART_INDEX.get(ART_ALIASES[key]||key)||null;}
-function itemArtHTML(key){const found=artFor(key);if(found?.rect)return `<span class="item-art item-premium-art item-atlas-${found.atlas}" data-item-art="${found.key}" aria-hidden="true"><svg viewBox="${found.rect.join(' ')}" preserveAspectRatio="xMidYMid slice"><image href="assets/item-atlas-${found.atlas}.webp" width="${found.width}" height="${found.height}"/></svg></span>`;if(found?.atlas==='cooking'){const x=(found.index%4)*362,y=Math.floor(found.index/4)*362;return `<span class="item-art item-cooking-art" data-item-art="${found.key}" aria-hidden="true"><svg viewBox="${x} ${y} 362 362" preserveAspectRatio="xMidYMid slice"><image href="assets/item-cooking.webp" width="1448" height="1086"/></svg></span>`;}if(found?.kind==='companion-sigil')return `<span class="item-art item-companion-sigil" data-item-art="${found.key}" aria-hidden="true"></span>`;if(found?.kind==='tomb-token')return `<span class="item-art item-tomb-token" data-item-art="${found.key}" aria-hidden="true"></span>`;if(found?.kind==='raw-sandal')return `<span class="item-art item-sandal" data-item-art="${found.key}" aria-hidden="true"></span>`;const art=found||artFor('ui:bag');return `<span class="item-art item-atlas-${art.atlas}" data-item-art="${art.key}"${found?'':' data-item-art-fallback'} aria-hidden="true" style="--item-x:${art.index%4*100/3}%;--item-y:${Math.floor(art.index/4)*100/3}%"></span>`;}
+function itemArtHTML(key){const found=artFor(key);if(found?.atlas==='harvest'){const x=(found.index%4)*256,y=Math.floor(found.index/4)*256;return `<span class="item-art item-cooking-art" data-item-art="${found.key}" aria-hidden="true"><svg viewBox="${x} ${y} 256 256" preserveAspectRatio="xMidYMid slice"><image href="assets/item-harvest.webp" width="1024" height="768"/></svg></span>`;}if(found?.rect)return `<span class="item-art item-premium-art item-atlas-${found.atlas}" data-item-art="${found.key}" aria-hidden="true"><svg viewBox="${found.rect.join(' ')}" preserveAspectRatio="xMidYMid slice"><image href="assets/item-atlas-${found.atlas}.webp" width="${found.width}" height="${found.height}"/></svg></span>`;if(found?.atlas==='cooking'){const x=(found.index%4)*362,y=Math.floor(found.index/4)*362;return `<span class="item-art item-cooking-art" data-item-art="${found.key}" aria-hidden="true"><svg viewBox="${x} ${y} 362 362" preserveAspectRatio="xMidYMid slice"><image href="assets/item-cooking.webp" width="1448" height="1086"/></svg></span>`;}if(found?.kind==='companion-sigil')return `<span class="item-art item-companion-sigil" data-item-art="${found.key}" aria-hidden="true"></span>`;if(found?.kind==='tomb-token')return `<span class="item-art item-tomb-token" data-item-art="${found.key}" aria-hidden="true"></span>`;if(found?.kind==='raw-sandal')return `<span class="item-art item-sandal" data-item-art="${found.key}" aria-hidden="true"></span>`;const art=found||artFor('ui:bag');return `<span class="item-art item-atlas-${art.atlas}" data-item-art="${art.key}"${found?'':' data-item-art-fallback'} aria-hidden="true" style="--item-x:${art.index%4*100/3}%;--item-y:${Math.floor(art.index/4)*100/3}%"></span>`;}
 function gearArtHTML(item){
  const art=itemArtHTML('gear:'+(item.artTemplateId||item.templateId||item.id)),level=item.enhancementLevel||0;if(!level)return art;
  const glow=level>=12?'gold':level>=11?'violet':level>=9?'blue':level>=7?'green':level>=5?'white':'';
@@ -1298,13 +1300,17 @@ function materialDrops(members,zoneId,random=Math.random){
 }
 const COOKING_DROPS={};
 function foodDrops(zone,types,id,min,max,chance){for(const type of types){COOKING_DROPS[type]||=[];COOKING_DROPS[type].push({zone,id,min,max,...(chance===undefined?{}:{chance})});}}
-foodDrops('irrowa',['wolf'],'meat',1,2,.6);foodDrops('irrowa',['alpha'],'meat',2,5);foodDrops('irrowa',['shaman'],'healing-herb',1,2);
-foodDrops('taxorr',['crocodile','bat'],'meat',1,2,.6);foodDrops('taxorr',['darktree'],'healing-herb',1,2);foodDrops('taxorr',['krokk'],'meat',2,5);
-foodDrops('bolspock',['bird','bat'],'meat',1,2);foodDrops('bolspock',['darkSorcerer'],'energy-herb',1,2);foodDrops('bolspock',['racule'],'meat',2,5);
+// Flesh is classified independently from hide/gem drops; herb drops remain additive.
+foodDrops('irrowa',['wolf'],'meat',1,2);foodDrops('irrowa',['alpha'],'meat',2,5);foodDrops('irrowa',['shaman'],'healing-herb',1,2);
+foodDrops('taxorr',['crocodile'],'meat',1,2);foodDrops('taxorr',['bat'],'bird-meat',1,2);foodDrops('taxorr',['darktree'],'healing-herb',1,2);foodDrops('taxorr',['krokk'],'meat',2,5);
+foodDrops('bolspock',['bird','bat'],'bird-meat',1,2);foodDrops('bolspock',['darkSorcerer'],'energy-herb',1,2);foodDrops('bolspock',['racule'],'bird-meat',2,5);
 foodDrops('frontier',['leopard','bearCub'],'meat',1,2);foodDrops('frontier',['greatBear'],'meat',2,5);
-foodDrops('mawles',['monkey','silverlion'],'meat',1,3);foodDrops('mawles',['flowerchomper'],'healing-herb',1,3);
-foodDrops('mawles-cave',['caveBear','caveApe','venomCobra'],'meat',1,3);foodDrops('mawles-cave-depths',['caveBear'],'meat',1,3);foodDrops('mawles-cave-depths',['venomScorpion','venomSpider'],'energy-herb',1,3);
-foodDrops('beast-vale',['shadowLeopard','blackWolf','mutantCrab','stormRaptor','littleScorpion'],'meat',1,3);foodDrops('beast-vale',['greatScorpion'],'meat',2,5);
+foodDrops('mawles',['monkey','silverlion'],'meat',1,2);foodDrops('mawles',['flowerchomper'],'healing-herb',1,3);
+foodDrops('mawles-cave',['caveBear','caveApe','venomCobra'],'meat',1,2);foodDrops('mawles-cave-depths',['caveBear','venomScorpion','venomSpider'],'meat',1,2);foodDrops('mawles-cave-depths',['venomScorpion','venomSpider'],'energy-herb',1,3);
+foodDrops('beast-vale',['shadowLeopard','blackWolf','littleScorpion'],'meat',1,2);foodDrops('beast-vale',['greatScorpion'],'meat',2,5);foodDrops('beast-vale',['stormRaptor'],'bird-meat',1,2);
+for(const [zone,types]of Object.entries({irrowa:['bandit'],taxorr:['lumberjack'],bolspock:['poisonSoldier'],frontier:['frontierThief','frontierInfantry'],'beast-vale':['mutantCrab'],'lake-tomb':['tombDigger','tombBrawler','tombThief']}))foodDrops(zone,types,'fish',1,2,.6);
+for(const zone of ['mawles-cave','mawles-cave-depths'])foodDrops(zone,['caveBear'],'honey',1,2,.35);
+foodDrops('beast-vale',['stormRaptor','shadowLeopard'],'honey',1,2,.35);
 const integer=(n,fallback=0,max=MAX_COUNT)=>Number.isFinite(Number(n))?Math.min(max,Math.max(0,Math.floor(Number(n)))):fallback;
 function normalize(p){if(p.testServer===true)Object.defineProperty(p,'relz',{enumerable:true,configurable:true,get:()=>999999999,set:()=>{}});else p.relz=p.relz===undefined?100:integer(p.relz,0,MAX_RELZ);p.consumables=Object.fromEntries(Object.keys(ITEMS).map(id=>[id,integer(p.consumables?.[id])]));p.recallStones=integer(p.recallStones);p.companionTokens=integer(p.companionTokens);p.recallCoachId=root.RemnantWorld?.COACHES?.[p.recallCoachId]?p.recallCoachId:'coach-solgaard';p.knowledgeScrolls=Object.fromEntries(Object.keys(KNOWLEDGE_SCROLLS).map(id=>[id,integer(p.knowledgeScrolls?.[id])]));p.itemLoadout=Array.from({length:4},(_,i)=>ITEMS[p.itemLoadout?.[i]]?p.itemLoadout[i]:null);delete p.soldEquipment;if(!p.gearCounts||typeof p.gearCounts!=='object'||Array.isArray(p.gearCounts))p.gearCounts={};return p;}
 const format=n=>integer(n,0,MAX_RELZ).toLocaleString('en-US');
@@ -3732,9 +3738,20 @@ const COOKING_MATERIALS={
  carrot:{name:'Cà rốt',icon:'▼',color:'#efa366',description:'Nguyên liệu nấu ăn, thu thập trên mặt đất.'},
  cabbage:{name:'Bắp cải',icon:'❋',color:'#b7d88a',description:'Nguyên liệu nấu ăn, thu thập trên mặt đất.'},
  garlic:{name:'Tỏi',icon:'♧',color:'#e7d9e5',description:'Nguyên liệu nấu ăn, thu thập trên mặt đất.'},
+ 'bird-meat':{name:'Thịt điểu',icon:'▰',color:'#edb8a2',description:'Nguyên liệu nấu ăn, thu được từ dơi và các loài chim.'},
+ fish:{name:'Cá tươi',icon:'◁',color:'#a9d7df',description:'Nguyên liệu nấu ăn, có thể thu được từ cua và các đối thủ người đánh cận chiến.'},
+ honey:{name:'Mật ong',icon:'⬡',color:'#efc269',description:'Nguyên liệu nấu ăn, có thể thu được từ Hùng Quái trong Thủy Động, Huyền Báo và Cuồng Sát Điểu ở Bách Thú Cốc.'},
+ pepper:{name:'Hạt tiêu',icon:'•',color:'#d6c5a5',description:'Gia vị nấu ăn, có thể nhận thêm khi khai thác Đá hoặc Quặng đồng.'},
+ rice:{name:'Lúa',icon:'❧',color:'#e3cd7f',description:'Nguyên liệu nấu ăn, thu thập từ những bụi lúa chín mọc ngoài trời.'},
+ corn:{name:'Ngô',icon:'❧',color:'#edcb65',description:'Nguyên liệu nấu ăn, thu thập từ cây ngô mọc ngoài trời.'},
+ tomato:{name:'Cà chua',icon:'●',color:'#ee9a81',description:'Nguyên liệu nấu ăn, thu thập từ bụi cà chua chín.'},
+ lettuce:{name:'Xà lách',icon:'❋',color:'#c5e591',description:'Nguyên liệu nấu ăn, thu thập từ cây xà lách mọc ngoài trời.'},
+ sugarcane:{name:'Mía',icon:'╱',color:'#d5d592',description:'Nguyên liệu nấu ăn, thu thập từ những bụi mía.'},
+ ginger:{name:'Gừng',icon:'❧',color:'#e7c297',description:'Nguyên liệu nấu ăn, thu thập từ những bụi gừng.'},
  meat:{name:'Thịt tươi',icon:'▰',color:'#e7a3a0',description:'Nguyên liệu nấu ăn, thu được khi đánh bại các loài thú.'}
 };
-for(const id of ['potato','carrot','cabbage','garlic'])RESOURCES[id]=COOKING_MATERIALS[id];
+const HARVEST_PLANTS=['potato','carrot','cabbage','garlic','rice','corn','tomato','lettuce','sugarcane','ginger'];
+for(const id of HARVEST_PLANTS)RESOURCES[id]=COOKING_MATERIALS[id];
 const MATERIALS={...RESOURCES,...COOKING_MATERIALS,'fine-hide':{name:'Thô Bì',icon:'▱',color:'#a9b7c9'},'water-spirit':{name:'Thủy Linh Thô',icon:'◈',color:'#84d4e9'},hide:{name:'Da thô',icon:'▱',color:'#c5976c'},gem:{name:'Ngọc thạch thô',icon:'◈',color:'#98c6cb'}};
 MATERIALS[TOMB_TOKEN]={name:'Lệnh bài Cổ Mộ',icon:'✦',color:'#e6c681',rarity:'Rare',description:'Nhận từ rương và các trận thắng trong Cổ Mộ Lòng Hồ. Dùng để đổi trang bị trấn phái nhóm Lv30 với Sứ Giả Trấn Phái.'};
 MATERIALS[NIGHTMOON_TOKEN]={name:'Dạ Nguyệt Lệnh Bài',icon:'☾',color:'#c2a5e9',rarity:'Epic',description:'Dùng để đổi trang bị trấn phái nhóm Lv50 với Sứ Giả Trấn Phái.'};
@@ -4488,7 +4505,8 @@ function generateTerrainZone(id,seed){if(!seed||id==='arragona')return ZONES[id]
 
  visits.set(key,zone);if(visits.size>20)visits.delete(visits.keys().next().value);return zone;
 }
-const PRODUCE_BY_ZONE={irrowa:['potato','carrot','cabbage'],taxorr:['potato','garlic'],bolspock:['carrot','cabbage','garlic'],mawles:['cabbage','potato'],'beast-vale':['carrot','potato','cabbage']};
+const HIGH_LEVEL_PRODUCE=['rice','corn','tomato','lettuce','sugarcane','ginger'];
+const PRODUCE_BY_ZONE={irrowa:['potato','carrot','cabbage'],taxorr:['potato','garlic'],bolspock:['carrot','cabbage','garlic'],mawles:['cabbage','potato',...HIGH_LEVEL_PRODUCE],arragona:[...HIGH_LEVEL_PRODUCE],'beast-vale':['carrot','potato','cabbage',...HIGH_LEVEL_PRODUCE]};
 const produceZones=new WeakMap();
 function produceField(zone){
  const step=1,d=dimensions(zone),nx=Math.ceil(d.width/step)+1,ny=Math.ceil(d.height/step)+1,seen=new Uint8Array(nx*ny),queue=[],points=[];
@@ -4522,9 +4540,10 @@ function regenerate(state,id,random=Math.random){let seed=1+Math.floor(random()*
 function normalize(value={}){const state={version:3,zoneId:ZONES[value.zoneId]?value.zoneId:'solgaard',seeds:{},positions:{},materials:{},collected:[],defeated:[],minibossRespawnAt:{}};for(const id of Object.keys(MINIBOSSES)){const at=Number(value.minibossRespawnAt?.[id]);if(Number.isFinite(at)&&at>0&&at<=8.64e15)state.minibossRespawnAt[id]=Math.floor(at);}for(const id of Object.keys(ZONES)){state.seeds[id]=Math.max(0,Math.floor(Number(value.seeds?.[id])||0))>>>0;const z=getZone(state,id),p=value.positions?.[id];state.positions[id]=p&&walkable(z,p)?{x:p.x,y:p.y}:{...z.spawn};}for(const key of Object.keys(MATERIALS))if(Object.hasOwn(RESOURCES,key)||Object.hasOwn(value.materials||{},key))state.materials[key]=Math.max(0,Math.min(1e9,Math.floor(Number(value.materials?.[key])||0)));const forest=getZone(state);state.collected=[...new Set((Array.isArray(value.collected)?value.collected:[]).filter(id=>[...forest.resources,...(forest.chests||[])].some(r=>r.id===id)))];state.defeated=[...new Set((Array.isArray(value.defeated)?value.defeated:[]).filter(id=>forest.encounters.some(e=>e.id===id&&!e.miniboss)))];if(forest.tomb){const visit=tombVisit(forest,state);if(!walkable(visit,state.positions[TOMB_ID]))state.positions[TOMB_ID]={...visit.spawn};}return state;}
 function collect(state,id,random=Math.random){
  const item=getZone(state).resources.find(r=>r.id===id);if(!item||state.collected.includes(id))return null;
- const roll=()=>Math.max(0,Math.min(.999999,Number(random())||0)),plant=['potato','carrot','cabbage','garlic'].includes(item.type),amount=1+Math.floor(roll()*(plant?2:3));
+ const roll=()=>Math.max(0,Math.min(.999999,Number(random())||0)),plant=HARVEST_PLANTS.includes(item.type),amount=1+Math.floor(roll()*(plant?2:3));
  const extras=[],extra=['stone','copper'].includes(item.type)?'mineral-salt':['wood','sandal'].includes(item.type)?'energy-herb':null;
  if(extra&&roll()<.25)extras.push({type:extra,amount:1+Math.floor(roll()*2),name:MATERIALS[extra].name});
+ if(['stone','copper'].includes(item.type)&&roll()<.25)extras.push({type:'pepper',amount:1+Math.floor(roll()*2),name:MATERIALS.pepper.name});
  state.collected.push(id);state.materials[item.type]=Math.min(1e9,(state.materials[item.type]||0)+amount);
  for(const bonus of extras)state.materials[bonus.type]=Math.min(1e9,(state.materials[bonus.type]||0)+bonus.amount);
  return {type:item.type,amount,name:item.name,extras};
@@ -4533,7 +4552,7 @@ for(const [id,generate] of Object.entries(zoneGenerators))Object.assign(ZONES[id
 for(const id of ['irrowa','taxorr'])installFixedMiniboss(ZONES[id]);
 const BASE_FOREST_ROSTERS=Object.fromEntries(['irrowa','taxorr'].map(id=>[id,ZONES[id].encounters.filter(e=>!e.miniboss)]));
 for(const id of Object.keys(ROAMING_TYPES))addRoamingEncounters(ZONES[id],0);
-root.RemnantWorld={VALE_ID,VALE_MINIBOSS,TOMB_ID,TOMB_BOSS,TOMB_TOKEN,NIGHTMOON_TOKEN,ISAAC,tombCrossSection,tombStage,encounterForLevel,visitZone,MINIBOSS_RESPAWN_MS,minibossRemaining,encounterAvailable,defeatMiniboss,WIDTH,HEIGHT,STEP,MAWLES_QUEST_POINTS,QUEST_POINTS_BY_ZONE,MAWLES_CAVE,ZONE_LEVELS,ENCOUNTER_COUNTS,RESOURCE_COUNTS,NPC_QUOTES,FRONTIER_NPCS,FRONTIER_QUEST_POINTS,FRONTIER_QUEST_BOSS_POINT,FRONTIER_GATE,frontierBoundary,REGIONS,PRODUCE_BY_ZONE,COOKING_MATERIALS,COACHES,coachArrival,PORTALS,portalArrival,RESOURCES,MATERIALS,MATERIAL_FAMILIES,FOES,ZONES,MINIBOSS,TAXORR_MINIBOSS,MINIBOSSES,BOLSPOCK_MINIBOSS,FRONTIER_MINIBOSS,dimensions,zoneAccess,enemyStats,enemyXP,walkable,lineClear,pathTo,approach,normalize,collect,getZone,generateZone,regenerate};
+root.RemnantWorld={VALE_ID,VALE_MINIBOSS,TOMB_ID,TOMB_BOSS,TOMB_TOKEN,NIGHTMOON_TOKEN,ISAAC,tombCrossSection,tombStage,encounterForLevel,visitZone,MINIBOSS_RESPAWN_MS,minibossRemaining,encounterAvailable,defeatMiniboss,WIDTH,HEIGHT,STEP,MAWLES_QUEST_POINTS,QUEST_POINTS_BY_ZONE,MAWLES_CAVE,ZONE_LEVELS,ENCOUNTER_COUNTS,RESOURCE_COUNTS,NPC_QUOTES,FRONTIER_NPCS,FRONTIER_QUEST_POINTS,FRONTIER_QUEST_BOSS_POINT,FRONTIER_GATE,frontierBoundary,REGIONS,HARVEST_PLANTS,PRODUCE_BY_ZONE,COOKING_MATERIALS,COACHES,coachArrival,PORTALS,portalArrival,RESOURCES,MATERIALS,MATERIAL_FAMILIES,FOES,ZONES,MINIBOSS,TAXORR_MINIBOSS,MINIBOSSES,BOLSPOCK_MINIBOSS,FRONTIER_MINIBOSS,dimensions,zoneAccess,enemyStats,enemyXP,walkable,lineClear,pathTo,approach,normalize,collect,getZone,generateZone,regenerate};
 })(globalThis);
 
 ;
@@ -5131,6 +5150,7 @@ ATLAS.ridge={"width":1774,"height":887,"rects":[[8,84,873,258],[897,150,869,188]
 ATLAS.cave={width:512,height:512,rects:[[0,0,512,512]]};
 ATLAS.cavewalls={"width":576,"height":576,"rects":[[4,78,280,131],[292,74,280,139],[60,292,167,280],[348,292,168,280]]};
 ATLAS.caveprops={"width":576,"height":576,"rects":[[4,26,280,235],[292,27,280,234],[4,304,280,256],[292,300,280,264]]};
+ATLAS.produce={"width":768,"height":512,"rects":[[14,12,228,232],[284,12,199,232],[532,12,216,232],[12,290,232,210],[270,268,227,232],[524,268,231,232]]};
 const TAU=Math.PI*2,GROUND={solgaard:0,ruins:0,irrowa:1,clearing:1,brook:1,taxorr:2,swamp:2,bolspock:3,war:3,frontier:3,mawles:1},RESOURCE={wood:0,stone:1,copper:2,sandal:3};
 const tiles=new Map(),patterns=new WeakMap();
 const reduced=()=>!!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -5358,13 +5378,15 @@ function obstacle(g,o,{S=1,zoneId='irrowa',viewer=null,landmarks=[]}={}){
 // Baked at most once per resource type. All map instances share the same transparent bitmap.
 const RESOURCE_ART=Object.freeze({
  wood:{index:0,width:1.38},stone:{index:1,width:1.18},copper:{index:2,width:1.2},sandal:{index:3,width:1.4},
- potato:{index:4,width:1.3,plant:true},carrot:{index:5,width:1.15,plant:true},cabbage:{index:6,width:1.25,plant:true},garlic:{index:7,width:1.06,plant:true}
+ potato:{index:4,width:1.3,plant:true},carrot:{index:5,width:1.15,plant:true},cabbage:{index:6,width:1.25,plant:true},garlic:{index:7,width:1.06,plant:true},
+ rice:{sheet:'produce',index:0,width:1.1,plant:true},corn:{sheet:'produce',index:1,width:1.05,plant:true},tomato:{sheet:'produce',index:2,width:1.15,plant:true},
+ lettuce:{sheet:'produce',index:3,width:1.05,plant:true},sugarcane:{sheet:'produce',index:4,width:1.12,plant:true},ginger:{sheet:'produce',index:5,width:1.1,plant:true}
 });
 const resourceSprites=new Map();
 function resourceSprite(type){
- const spec=RESOURCE_ART[type],source=image('resources');if(!spec||!source)return null;
+ const spec=RESOURCE_ART[type];if(!spec)return null;const sheet=spec.sheet||'resources',source=image(sheet);if(!source)return null;
  const cached=resourceSprites.get(type);if(cached?.source===source)return cached;
- const rect=ATLAS.resources.rects[spec.index],scale=176/Math.max(rect[2],rect[3]),w=Math.ceil(rect[2]*scale)+16,h=Math.ceil(rect[3]*scale)+16;
+ const rect=ATLAS[sheet].rects[spec.index],scale=176/Math.max(rect[2],rect[3]),w=Math.ceil(rect[2]*scale)+16,h=Math.ceil(rect[3]*scale)+16;
  const canvas=root.document.createElement('canvas');canvas.width=w;canvas.height=h;const c=canvas.getContext('2d');
  if(!c)return null;c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
  // A soft ground contact is part of the cached image, not rebuilt for every item or animation frame.
@@ -8205,9 +8227,10 @@ function finishCheck(){
   if(firstWin){
    if(tomb){drops=E.tombBattleLoot(encounterContext.members[0].level,!!boss);if(boss)Q.recordKill(profile,encounterContext.zoneId,boss.foeType);}
    else{
-    if(encounterContext)drops.push(...E.equipmentDrops(encounterContext.members),...E.materialDrops(encounterContext.members,encounterContext.zoneId));
+    if(encounterContext)drops.push(...E.equipmentDrops(encounterContext.members));
     drops.push(...E.scrollDrops(encounterContext?.members||enemies));
    }
+   if(encounterContext)drops.push(...E.materialDrops(encounterContext.members,encounterContext.zoneId));
   }
   E.grantLoot(profile,drops,relz);renderBattleLoot(drops);
   const reward=firstWin?(encounterContext?.reward??enemies.reduce((sum,enemy)=>sum+R.xpForMonster(enemy.level),0)):0;
