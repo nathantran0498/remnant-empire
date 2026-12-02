@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs';
 import {runInContext} from 'node:vm';
 import {JSDOM} from 'jsdom';
 import assert from 'node:assert/strict';
-export function setup({classId='Fighter',level=1,name='Astra',create=true,saved=null,battle=true,learned=[],standalone=false,demoGear=false,testSaved=null,playOpening=false,battleContext=null}={}){
+export function setup({classId='Fighter',level=1,name='Astra',create=true,saved=null,battle=true,learned=[],standalone=false,demoGear=false,testSaved=null,lastPlayed=null,playOpening=false,battleContext=null}={}){
   const html=readFileSync(new URL('../dist/ROTE.html',import.meta.url),'utf8');
   const dom=new JSDOM(html,{runScripts:'outside-only',url:'https://game.example/'}),{window}=dom;
   Object.defineProperty(window,'visualViewport',{value:new window.EventTarget(),configurable:true});
@@ -19,6 +19,7 @@ export function setup({classId='Fighter',level=1,name='Astra',create=true,saved=
   window.Math.random=()=>.5;
   if(saved||demoGear)window.localStorage.setItem('remnant-character-v4',JSON.stringify(saved||{version:10,name,classId,level,xp:0,ranks:{},equipment:{}}));
   if(testSaved)window.localStorage.setItem('remnant-test-characters-v1',JSON.stringify(testSaved));
+  if(lastPlayed)window.localStorage.setItem('remnant-last-played-v1',JSON.stringify(lastPlayed));
   const sources=standalone?[...window.document.querySelectorAll('script')].map(script=>script.getAttribute('src')?readFileSync(new URL('../dist/'+script.getAttribute('src').split('?')[0],import.meta.url),'utf8'):script.textContent):['effects.js','classes.js','skills.js','gear-data.js','progression.js','economy.js','combat.js','npc-skills.js','companion-gear.js','companions.js','psychic.js','mind.js','martial.js','caster.js','ui.js','menus.js','world-data.js','veyrath-data.js','taxorr-motion.js','bolspock-motion.js','frontier-motion.js','mawles-motion.js','cave-motion.js','vale-motion.js','veyrath-motion.js','forest-motion.js','actors.js','world-art.js','veyrath-art.js','arenas.js','quests.js','veyrath-quests.js','exploration.js','vfx.js','ranked.js','testing.js','game.js'].map(file=>readFileSync(new URL(`../dist/${file}`,import.meta.url),'utf8'));
   for(const source of sources)runInContext(source,dom.getInternalVMContext());
   if(demoGear&&!saved){
@@ -31,7 +32,8 @@ export function setup({classId='Fighter',level=1,name='Astra',create=true,saved=
   $('#continue-character').addEventListener('click',finishOpening);$('#replace-saved-game').addEventListener('click',finishOpening);
   function submit(id=classId,lv=level,characterName=name){
     // High-level combat fixtures load a saved character; normal creation is always Lv1.
-    if(lv>1){window.localStorage.setItem('remnant-character-v4',JSON.stringify({version:10,name:characterName,classId:id,level:lv,xp:0,ranks:{},inventoryVersion:1,gearCounts:{},loadout:[null,null,null,null]}));$('#continue-character').click();return;}
+    if(lv>1){window.localStorage.setItem('remnant-character-v4',JSON.stringify({version:10,name:characterName,classId:id,level:lv,xp:0,ranks:{},inventoryVersion:1,gearCounts:{},loadout:[null,null,null,null]}));$('#game-home-button').click();$('#continue-character').click();return;}
+    if(!$('#game-home').hidden)$('#new-character').click();
     $(`[data-class="${id}"]`).click();$('#character-name').value=characterName;$('#character-form').dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));finishOpening();
   }
   function learnNode(id,rank=1){
@@ -42,7 +44,7 @@ export function setup({classId='Fighter',level=1,name='Astra',create=true,saved=
     while(window.RemnantProgression.rankOf(progress,id)<rank){const plus=$(`[data-talent="${id}"] [data-learn]`);assert.equal(plus.disabled,false,plus.dataset.unavailableReason);plus.click();progress=JSON.parse(window.localStorage.getItem('remnant-character-v4'));}
   }
   function assign(id,slot=0){$('[data-view="skills"]').click();$(`[data-talent="${id}"]`).click();$(`[data-assign="${id}"][data-slot="${slot}"]`).click();}
-  if(create){if(demoGear)$('#continue-character').click();else submit();if(battle&&!learned.length)learnNode(window.RemnantRules.CLASSES[classId].skills[0].id);for(const id of learned)learnNode(id);if(battle)dom.window.RemnantGame.navigate('battle');}
+  if(create){if(demoGear){$('#game-home-button').click();$('#continue-character').click();}else submit();if(battle&&!learned.length)learnNode(window.RemnantRules.CLASSES[classId].skills[0].id);for(const id of learned)learnNode(id);if(battle)dom.window.RemnantGame.navigate('battle');}
   const clickMap=(x,y)=>$('#battle').dispatchEvent(new window.MouseEvent('click',{bubbles:true,clientX:250+x*30,clientY:100+y*30}));
   const pointOf=id=>{const node=$(`[data-unit="${id}"]`);return {x:(parseFloat(node.style.left)-150)/30,y:(parseFloat(node.style.top)-5)/30};};
   const ready=()=>{if($('#battle-view').hidden)dom.window.RemnantGame.navigate('battle');return until(()=>!$('#end-turn').disabled||!$('#result').hidden);};

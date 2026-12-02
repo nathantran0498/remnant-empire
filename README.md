@@ -6,7 +6,8 @@ Game RPG chiến thuật theo lượt · **v1.0.0 Alpha**
 
 1. Trên GitHub, chọn **Code → Download ZIP** rồi giải nén.
 2. Giữ nguyên thư mục `assets` nằm cạnh `ROTE.html`, rồi mở file HTML bằng trình duyệt để chơi trực tiếp. [ROTE.html](dist/ROTE.html)
-3. Tạo nhân vật và chọn **Bắt đầu hành trình**. Chọn **Tiếp tục** để mở lại nhân vật đã lưu trên cùng trình duyệt.
+3. Chọn **Tạo nhân vật mới** để bắt đầu. Lần sau, nút **Bắt đầu chơi** hiển thị tên, class và cấp của nhân vật chơi gần nhất.
+4. Trong game, chọn **Tải save nhân vật** để lưu file JSON. Trên màn hình chính, chọn **Tải save lên**, kiểm tra thông tin nhân vật rồi bấm **Bắt đầu chơi** để tiếp tục từ file đó.
 
 Icon hiển thị trên tab trình duyệt. File `dist/assets/rote-icon.ico` có thể dùng làm icon cho shortcut Windows.
 
