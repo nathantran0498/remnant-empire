@@ -505,7 +505,8 @@ function bestEnemyMove(unit,targets,attack){
   return sum+Math.max(0,safe-dist(point,target));
  },0);
  if(attack?.landing)return null;
- if(attack&&(!ranged||exposure(unit)<.1)&&!(targets.length>1&&skills.some(R.isArea)))return null;
+ const betterRange=skills.some(skill=>skill.id!=='attack'&&!R.isArea(skill)&&skill.range<basicRange-.1&&targets.some(target=>dist(unit,target)>skill.range&&dist(unit,target)<=skill.range+Math.min(2,unit.move)));
+ if(attack&&(!ranged||exposure(unit)<.1)&&!betterRange&&!(targets.length>1&&skills.some(R.isArea)))return null;
  if(!skills.length)return null;
  const canAttack=(point,target)=>skills.some(skill=>{
   const range=skill.kind==='self'?skill.radius:skill.range;
@@ -537,7 +538,7 @@ function bestEnemyMove(unit,targets,attack){
   const candidate=N.attackPlan({...unit,...option.point},targets,combatContext,{visible:lineOfSight,landingNear:()=>null,lookAhead:false});
   if(!candidate)continue;
   const score=candidate.score-option.cost*.25-(ranged?exposure(option.point)*5:0);
-  if(score>tacticalScore+1.5){const route=routeTo(option.point,map);if(route&&route.length<=unit.move+.001){tactical=route;tacticalScore=score;}}
+  if(score>tacticalScore+.75){const route=routeTo(option.point,map);if(route&&route.length<=unit.move+.001){tactical=route;tacticalScore=score;}}
  }
  if(tactical)return tactical;
  if(attack&&(!ranged||exposure(unit)<.1))return null;

@@ -12,11 +12,14 @@ test('enemy considers target health, available mana, area coverage, existing eff
  assert.notEqual(plan([first]).skill.id,'npc-darkSorcerer-burst');
  assert.equal(plan([first,second]).skill.id,'npc-darkSorcerer-burst');
  assert.equal(plan([first,second]).targets.length,2);
- caster.mana=15; // Can afford the curse, but a basic preserves mana for a larger opening.
+ caster.mana=15; // An affordable, useful silence should not be hoarded without a concrete follow-up.
+ assert.equal(plan([first]).skill.id,'npc-darkSorcerer-curse');
+ caster.mana=14;
  assert.equal(plan([first]).skill.id,'attack');
  caster.mana=caster.maxMana;
+ const fresh=plan([first]);
  first.statuses.silence={turns:2};
- assert.equal(plan([first]).skill.id,'attack');
+ assert.ok(plan([first]).score<fresh.score,'an existing silence adds no control value; higher direct damage can still justify the spell');
  assert.equal(plan([first,second],()=>false),null);
  first.hp=1;second.x=3.9;second.y=0;
  const finishingPlan=plan([second,first]);

@@ -25,7 +25,7 @@ test('line and cone aim between directions, and walls remove blocked victims',()
 });
 
 test('mana is reserved for a concrete next-turn finisher, but an immediate kill takes priority',()=>{
- const {a,b,N,ctx}=harness();Object.assign(a,{mana:6,maxMana:30,internalEnergy:2,accuracy:1000});b.evasion=0;b.hp=38;b.shield=0;b.x=2;
+ const {a,b,N,ctx}=harness();Object.assign(a,{mana:6,maxMana:30,internalEnergy:2,accuracy:1000});a.baseStats.internalEnergy=2;b.evasion=0;b.hp=38;b.shield=0;b.x=2;
  a.basic=basic;a.kit=[basic,{...basic,id:'poke',cost:3,true:{min:17,max:17}},{...basic,id:'finisher',cost:8,true:{min:30,max:30}}];
  const reserve=N.energyReservation(a,[b],ctx,opts.visible);assert.equal(reserve,8);assert.equal(N.attackPlan(a,[b],ctx,opts).skill.id,'attack');
  b.hp=16;assert.equal(N.attackPlan(a,[b],ctx,opts).skill.id,'poke');
