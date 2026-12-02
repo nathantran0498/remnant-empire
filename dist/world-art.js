@@ -12,6 +12,7 @@ ATLAS.veyrath={"width":1024,"height":1024,"rects":[[21,4,214,248],[260,11,248,24
 ATLAS.farm={"width":1536,"height":768,"rects":[[4,98,376,282],[388,133,376,247],[772,151,376,229],[1156,152,376,228],[15,388,354,376],[390,497,371,267],[772,546,376,218],[1156,449,376,315]]};
 ATLAS.livestock={"width":1024,"height":768,"cols":8,"rows":6,"baseline":123,"bodyHeights":[115,115,115,114,89,88,88,86],"rects":[[0,0,128,128],[128,0,128,128],[256,0,128,128],[384,0,128,128],[512,0,128,128],[640,0,128,128],[768,0,128,128],[896,0,128,128],[0,128,128,128],[128,128,128,128],[256,128,128,128],[384,128,128,128],[512,128,128,128],[640,128,128,128],[768,128,128,128],[896,128,128,128],[0,256,128,128],[128,256,128,128],[256,256,128,128],[384,256,128,128],[512,256,128,128],[640,256,128,128],[768,256,128,128],[896,256,128,128],[0,384,128,128],[128,384,128,128],[256,384,128,128],[384,384,128,128],[512,384,128,128],[640,384,128,128],[768,384,128,128],[896,384,128,128],[0,512,128,128],[128,512,128,128],[256,512,128,128],[384,512,128,128],[512,512,128,128],[640,512,128,128],[768,512,128,128],[896,512,128,128],[0,640,128,128],[128,640,128,128],[256,640,128,128],[384,640,128,128],[512,640,128,128],[640,640,128,128],[768,640,128,128],[896,640,128,128]]};
 ATLAS.fields={"width":1774,"height":887,"rects":[[3,54,634,328],[637,4,464,399],[1101,32,670,350],[2,425,642,419],[652,404,401,479],[1068,455,703,381]]};
+ATLAS.veyrathharvest={"width": 1024, "height": 256, "rects": [[0, 0, 256, 256], [256, 0, 256, 256], [512, 0, 256, 256], [768, 0, 256, 256]]};
 const TAU=Math.PI*2,GROUND={solgaard:0,ruins:0,irrowa:1,clearing:1,brook:1,taxorr:2,swamp:2,bolspock:3,war:3,frontier:3,mawles:1},RESOURCE={wood:0,stone:1,copper:2,sandal:3};
 const tiles=new Map(),patterns=new WeakMap();
 const reduced=()=>!!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -353,7 +354,7 @@ const RESOURCE_ART=Object.freeze({
  wood:{index:0,width:1.38},stone:{index:1,width:1.18},copper:{index:2,width:1.2},sandal:{index:3,width:1.4},
  potato:{index:4,width:1.3,plant:true},carrot:{index:5,width:1.15,plant:true},cabbage:{index:6,width:1.25,plant:true},garlic:{index:7,width:1.06,plant:true},
  rice:{sheet:'produce',index:0,width:1.1,plant:true},corn:{sheet:'produce',index:1,width:1.05,plant:true},tomato:{sheet:'produce',index:2,width:1.15,plant:true},
- lettuce:{sheet:'produce',index:3,width:1.05,plant:true},sugarcane:{sheet:'produce',index:4,width:1.12,plant:true},ginger:{sheet:'produce',index:5,width:1.1,plant:true}
+ lettuce:{sheet:'produce',index:3,width:1.05,plant:true},sugarcane:{sheet:'produce',index:4,width:1.12,plant:true},ginger:{sheet:'produce',index:5,width:1.1,plant:true},lemon:{sheet:'veyrathharvest',index:0,width:1.9,plant:true},juniper:{sheet:'veyrathharvest',index:1,width:1.35,plant:true},grapes:{sheet:'veyrathharvest',index:2,width:1.5,plant:true},'forest-mushroom':{sheet:'veyrathharvest',index:3,width:1,plant:true}
 });
 const resourceSprites=new Map();
 function resourceSprite(type){

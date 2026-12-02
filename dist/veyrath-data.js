@@ -68,7 +68,7 @@ function generate(seed){
  for(const [x,y,size,type]of [[74.3,33.2,3,'veyrathWagon'],[68.3,41.4,1.4,'veyrathSacks'],[75.5,42.8,1.2,'veyrathSacks'],[18.1,12.5,1.3,'veyrathSacks'],[12.8,9.5,1,'veyrathSacks'],[54.8,24.4,2.5,'veyrathWagon'],[58,12.8,1.3,'veyrathSacks'],[66.5,12.3,1.5,'barrels'],[59,13.1,1.4,'wheel'],[64.1,12.4,2.1,'rubble'],[30.4,18.8,2,'rubble']])zone.props.push({x,y,size,type});
  return zone;
 }
-W.registerZone(base,{generate,levels:[40,45],boss:BOSS,resources:{sandal:[10,14],copper:[7,10],stone:[2,4]},produce:['rice','corn','sugarcane','ginger'],region:'solgaard'});
+W.registerZone(base,{generate,levels:[40,45],boss:BOSS,resources:{sandal:[10,14],copper:[7,10],stone:[2,4]},produce:['lemon','juniper','grapes','forest-mushroom'],region:'solgaard'});
 W.ENCOUNTER_COUNTS.veyrath=18;W.REGIONS.solgaard.levelLabel='Lv1–45';W.VEYRATH_ID=ID;W.VEYRATH_MINIBOSS=BOSS;
 const oldKit=N.kit;
 function kit(actor){

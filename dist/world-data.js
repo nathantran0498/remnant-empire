@@ -41,6 +41,7 @@ const RESOURCES={wood:{name:'Que gỗ',icon:'╱',color:'#a58655'},sandal:{name:
 const MATERIAL_RARITIES=['Common','Uncommon','Rare','Epic','Legendary'];
 const MATERIAL_FAMILIES={wood:'Gỗ công nghiệp',sandal:'Đàn Mộc',stone:'Đá công nghiệp',copper:'Đồng Thỏi',hide:'Da cứng',gem:'Ngọc tinh chế','fine-hide':'Da Tinh Xảo','water-spirit':'Thủy Linh Thạch'};
 const COOKING_MATERIALS={
+"lemon":{"name": "Chanh", "icon": "◇", "color": "#c6c88f", "requiredLevel": 40, "description": "Thu từ cây chanh ở Đồng Hoang Veyrath."},"lemon-leaf":{"name": "Lá Chanh", "icon": "◇", "color": "#c6c88f", "requiredLevel": 40, "description": "Thỉnh thoảng nhận được khi hái chanh ở Đồng Hoang Veyrath."},"juniper":{"name": "Quả Bách Xù", "icon": "◇", "color": "#c6c88f", "requiredLevel": 40, "description": "Thu từ bụi bách xù ở Đồng Hoang Veyrath."},"grapes":{"name": "Quả Nho", "icon": "◇", "color": "#c6c88f", "requiredLevel": 40, "description": "Thu từ bụi nho ở Đồng Hoang Veyrath."},"forest-mushroom":{"name": "Nấm Rừng", "icon": "◇", "color": "#c6c88f", "requiredLevel": 40, "description": "Thu từ bụi nấm ở Đồng Hoang Veyrath."},"dried-fruit":{"name": "Quả Khô", "icon": "◇", "color": "#c6c88f", "requiredLevel": 40, "description": "Chế biến từ 3 Quả Bách Xù và 3 Quả Nho tại bếp."},
  'mineral-salt':{name:'Muối khoáng',icon:'◇',color:'#e8e1d1',description:'Gia vị nấu ăn. Có thể nhận thêm khi khai thác Đá hoặc Quặng đồng.'},
  'energy-herb':{name:'Ích khí thảo',icon:'❧',color:'#86cdb0',description:'Dược liệu chế thuốc Năng lượng. Có thể nhận khi nhặt Gỗ, Thô Mộc hoặc đánh một số loài quái.'},
  'healing-herb':{name:'Hồi xuân thảo',icon:'❧',color:'#d2c8b3',description:'Dược liệu chế thuốc hồi Máu. Thu được từ một số loài quái.'},
@@ -63,8 +64,9 @@ const COOKING_MATERIALS={
  ginger:{name:'Gừng',icon:'❧',color:'#e7c297',description:'Nguyên liệu nấu ăn, thu thập từ những bụi gừng.'},
  meat:{name:'Thịt tươi',icon:'▰',color:'#e7a3a0',description:'Nguyên liệu nấu ăn, thu được khi đánh bại các loài thú.'}
 };
-const HARVEST_PLANTS=['potato','carrot','cabbage','garlic','rice','corn','tomato','lettuce','sugarcane','ginger'];
+const HARVEST_PLANTS=['potato','carrot','cabbage','garlic','rice','corn','tomato','lettuce','sugarcane','ginger','lemon','juniper','grapes','forest-mushroom'];
 for(const id of HARVEST_PLANTS)RESOURCES[id]=COOKING_MATERIALS[id];
+for(const [id,nodeName]of Object.entries({lemon:'Cây Chanh',juniper:'Bụi Bách Xù',grapes:'Bụi Nho','forest-mushroom':'Bụi Nấm'}))RESOURCES[id]={...RESOURCES[id],nodeName};
 const MATERIALS={...RESOURCES,...COOKING_MATERIALS,'fine-hide':{name:'Thô Bì',icon:'▱',color:'#a9b7c9'},'water-spirit':{name:'Thủy Linh Thô',icon:'◈',color:'#84d4e9'},hide:{name:'Da thô',icon:'▱',color:'#c5976c'},gem:{name:'Ngọc thạch thô',icon:'◈',color:'#98c6cb'}};
 MATERIALS[TOMB_TOKEN]={name:'Lệnh bài Cổ Mộ',icon:'✦',color:'#e6c681',rarity:'Rare',description:'Nhận từ rương và các trận thắng trong Cổ Mộ Lòng Hồ. Dùng để đổi trang bị trấn phái nhóm Lv30 với Sứ Giả Trấn Phái.'};
 MATERIALS[NIGHTMOON_TOKEN]={name:'Dạ Nguyệt Lệnh Bài',icon:'☾',color:'#c2a5e9',rarity:'Epic',description:'Dùng để đổi trang bị trấn phái nhóm Lv50 với Sứ Giả Trấn Phái.'};
@@ -848,7 +850,7 @@ function generateZone(id,seed){
   const point={x:anchor.x+(random()-.5)*.5,y:anchor.y+(random()-.5)*.5};
   if(!walkable(zone,point)||occupied.some(p=>Math.hypot(p.x-point.x,p.y-point.y)<1.8))continue;
   if(!lineClear(zone,anchor,point))continue;
-  zone.resources.push({id:`produce-${type}-${i}`,type,...RESOURCES[type],...point});occupied.push(point);break;
+  zone.resources.push({id:`produce-${type}-${i}`,type,...RESOURCES[type],name:RESOURCES[type].nodeName||RESOURCES[type].name,yieldName:RESOURCES[type].name,...point});occupied.push(point);break;
  }
  produceZones.set(terrain,zone);return zone;
 }
@@ -862,12 +864,12 @@ function normalize(value={}){const state={version:3,zoneId:ZONES[value.zoneId]?v
 function collect(state,id,random=Math.random){
  const item=getZone(state).resources.find(r=>r.id===id);if(!item||state.collected.includes(id))return null;
  const roll=()=>Math.max(0,Math.min(.999999,Number(random())||0)),plant=HARVEST_PLANTS.includes(item.type),amount=1+Math.floor(roll()*(plant?2:3));
- const extras=[],extra=['stone','copper'].includes(item.type)?'mineral-salt':['wood','sandal'].includes(item.type)?'energy-herb':null;
+ const extras=[];if(item.type==='lemon'&&roll()<.1)extras.push({type:'lemon-leaf',amount:1,name:MATERIALS['lemon-leaf'].name});const extra=['stone','copper'].includes(item.type)?'mineral-salt':['wood','sandal'].includes(item.type)?'energy-herb':null;
  if(extra&&roll()<.25)extras.push({type:extra,amount:1+Math.floor(roll()*2),name:MATERIALS[extra].name});
  if(['stone','copper'].includes(item.type)&&roll()<.25)extras.push({type:'pepper',amount:1+Math.floor(roll()*2),name:MATERIALS.pepper.name});
  state.collected.push(id);state.materials[item.type]=Math.min(1e9,(state.materials[item.type]||0)+amount);
  for(const bonus of extras)state.materials[bonus.type]=Math.min(1e9,(state.materials[bonus.type]||0)+bonus.amount);
- return {type:item.type,amount,name:item.name,extras};
+ return {type:item.type,amount,name:item.yieldName||item.name,extras};
 }
 for(const [id,generate] of Object.entries(zoneGenerators))Object.assign(ZONES[id],generate(0));
 for(const id of ['irrowa','taxorr'])installFixedMiniboss(ZONES[id]);
