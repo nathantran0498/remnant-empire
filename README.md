@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v0.88.0**
+Game RPG chiến thuật theo lượt · **v0.89.0**
 
 ## Vào game
 
@@ -23,6 +23,7 @@ Icon hiển thị trên tab trình duyệt. File `dist/assets/rote-icon.ico` có
 
 | Giai đoạn | Điểm nổi bật |
 |---|---|
+| **0.89** | Cập nhật 11 món ăn/đồ uống và chế biến Đường Tinh Luyện, Hạt Gạo; hiệu ứng món ăn thay thế nhau, có yêu cầu cấp và hình đại diện đồng bộ. |
 | **0.88** | Mở rộng nguyên liệu nấu ăn: phân loại thịt theo quái, Cá tươi, Mật ong, Hạt tiêu và sáu cây thu thập mới tại vùng cấp cao; đồng bộ hình trong túi và ngoài bản đồ. |
 | **0.87** | Nâng cấp hoạt ảnh cho toàn bộ quái và Đại Hạt Tinh ở Bách Thú Cốc, với chu kỳ vỗ cánh riêng cho Cuồng Sát Điểu; Tiểu Hạt dùng chung bộ hoạt ảnh Độc Hạt Tử Thủy Động. |
 | **0.86** | Nâng cấp hoạt ảnh quái ở cả hai tầng Thủy Động Mawles: chuyển động và động tác riêng theo kỹ năng cho rắn, hầu, nhện và hạt tử; Hùng Quái dùng chung bộ hoạt ảnh Tiểu Hùng Quái Biên giới. |

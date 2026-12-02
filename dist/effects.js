@@ -1,9 +1,17 @@
 (function(root){
 'use strict';
 const D={
- foodStew:{name:'Thịt Hầm Rau Củ',polarity:'positive',turns:2},
- foodGreens:{name:'Rau Xào Lăn',polarity:'positive',turns:2},
- foodSkewers:{name:'Xiên Thịt Nướng',polarity:'positive',turns:2},
+ foodStew:{"name":"Thịt Hầm Rau Củ","polarity":"positive","turns":2,"food":true},
+ foodChicken:{"name":"Gà Cuộn Bắp Cải","polarity":"positive","turns":2,"food":true},
+ foodSkewers:{"name":"Cá Xiên Nướng","polarity":"positive","turns":2,"food":true},
+ foodGreens:{"name":"Salad Rau Củ","polarity":"positive","turns":2,"food":true},
+ foodRoast:{"name":"Thịt Nướng","polarity":"positive","turns":2,"food":true},
+ foodHoneyChicken:{"name":"Gà Nướng Mật Ong","polarity":"positive","turns":2,"food":true},
+ foodPepperFish:{"name":"Cá Kho Tiêu","polarity":"positive","turns":2,"food":true},
+ foodCabbage:{"name":"Bắp Cải Xào","polarity":"positive","turns":2,"food":true},
+ foodRation:{"name":"Lương Khô","polarity":"positive","turns":2,"food":true},
+ foodHoneyWine:{"name":"Rượu Mật Ong","polarity":"positive","turns":2,"food":true},
+ foodBourbon:{"name":"Rượu Bourbon","polarity":"positive","turns":2,"food":true},
  mutantPoison:{name:'Dị Độc',polarity:'negative',tickOn:'targetStart',damageType:'magic'},
  electricCharge:{name:'Điện Tích',polarity:'positive'},
  lifelineSong:{name:'Hộ Mệnh',polarity:'positive',turns:2},vanguardOath:{name:'Thệ Ước',polarity:'positive',turns:2},stormRing:{name:'Lôi Đài Dẫn Phong',polarity:'positive',turns:2},
@@ -54,12 +62,20 @@ const GENERAL={
  regen:'Hồi Máu ở đầu lượt của người thi triển.',shield:'Nhận một lớp máu ảo giúp chống đỡ một lượng sát thương nhất định trước khi mất Máu.',armorWard:'Tăng Giáp và Kháng phép.',endurance:'Tích lũy Giáp và Kháng phép khi bị đánh trúng. Cộng lớp không làm mới thời lượng; sau khi hết cần chờ hồi trước khi tích lũy lại.',counter:'Có khả năng phản công bằng đòn đánh thường khi bị đánh trúng trong phạm vi cận chiến. Không tạo chuỗi phản công.',evasionBuff:'Tăng Né tránh.',nextMove:'Tăng quãng đường di chuyển ngay khi nhận hiệu ứng.',nextStrike:'Tăng sát thương của đòn đánh hoặc kỹ năng đơn mục tiêu kế tiếp; tiêu hao khi ra đòn.',enchant:'Tăng Sát thương chí mạng và cho phép gây Suy Yếu khi đánh trúng. Suy Yếu giảm sát thương gây ra và tăng sát thương nhận vào.',mirage:'Mỗi lần đánh trúng hoặc né thành công tích lũy Chính xác và Né tránh. Các lớp mất khi hiệu ứng kết thúc.',iceArmor:'Phản sát thương Phép khi bị đánh trúng; không kích hoạt chuỗi phản sát thương.',divineBlessing:'Đòn đánh và kỹ năng đơn mục tiêu đánh trúng gây thêm sát thương Phép.',damageWard:'Giảm toàn bộ sát thương nhận vào.',arcaneMastery:'Tăng Nội lực, đồng thời tăng giá Năng lượng của các kỹ năng chủ động đã học; đánh thường và vật phẩm không chịu phụ phí.',precision:'Tăng Tỉ lệ chí mạng và Sát thương chí mạng.',nextPierce:'Đòn đánh hoặc kỹ năng đơn mục tiêu kế tiếp bỏ qua một phần Giáp; tiêu hao khi ra đòn.',healingAmp:'Tăng lượng hồi Máu nhận vào từ mọi nguồn, bao gồm hút máu.',shotMark:'Đánh thường và Chú Xạ Tiễn của người đặt dấu gây thêm sát thương Vật lý lên mục tiêu mang dấu. Các lớp tồn tại đến khi trận đấu kết thúc.',reflect:'Phản lại một phần Máu thực mất bằng cùng loại sát thương; không tạo chuỗi phản lại.',energyRestore:'Hồi một phần Năng lượng đang thiếu khi đánh trúng.'
 };
 Object.assign(GENERAL,{npcStats:'Tăng các chỉ số của đơn vị trong thời gian hiệu lực.',preyStrike:'Tăng sát thương lần tấn công trúng tiếp theo; không tiêu hao khi bị né.',npcFury:'Tăng sát thương gây ra trong thời gian hiệu lực.',npcPredator:'Đòn đánh và kỹ năng gây thêm sát thương theo Máu tối đa của đối thủ.',npcVengeance:'Tăng Sức mạnh và Tỉ lệ chí mạng khi một đồng minh bị hạ; cộng dồn tới hết trận.',lotusWeakness:'Giảm Kháng phép theo số lớp. Nhận lớp mới làm mới thời lượng; hết hiệu lực mất toàn bộ lớp.',thornScar:'Giảm Chính xác và chịu sát thương Vật lý theo Máu tối đa ở đầu lượt.'});
-Object.assign(GENERAL,{foodStew:'Tăng Sức mạnh và Nội lực. Dùng lại cùng món làm mới thời hạn, không cộng dồn.',foodGreens:'Tăng Giáp và Kháng phép. Dùng lại cùng món làm mới thời hạn, không cộng dồn.',foodSkewers:'Tăng Chính xác và Sát thương chí mạng. Dùng lại cùng món làm mới thời hạn, không cộng dồn.'});
+Object.assign(GENERAL,{"foodStew":"Tăng Sức mạnh. Chỉ nhận hiệu ứng từ một món ăn; dùng món khác thay thế, dùng lại làm mới thời hạn.","foodChicken":"Tăng Nội lực. Chỉ nhận hiệu ứng từ một món ăn; dùng món khác thay thế, dùng lại làm mới thời hạn.","foodSkewers":"Tăng Tỉ lệ chí mạng và Sát thương chí mạng. Chỉ nhận hiệu ứng từ một món ăn; dùng món khác thay thế, dùng lại làm mới thời hạn.","foodGreens":"Tăng Giáp và Kháng phép. Chỉ nhận hiệu ứng từ một món ăn; dùng món khác thay thế, dùng lại làm mới thời hạn.","foodRoast":"Tăng Sức mạnh. Chỉ nhận hiệu ứng từ một món ăn; dùng món khác thay thế, dùng lại làm mới thời hạn.","foodHoneyChicken":"Tăng Nội lực. Chỉ nhận hiệu ứng từ một món ăn; dùng món khác thay thế, dùng lại làm mới thời hạn.","foodPepperFish":"Tăng Tỉ lệ chí mạng và Sát thương chí mạng. Chỉ nhận hiệu ứng từ một món ăn; dùng món khác thay thế, dùng lại làm mới thời hạn.","foodCabbage":"Tăng Giáp và Kháng phép. Chỉ nhận hiệu ứng từ một món ăn; dùng món khác thay thế, dùng lại làm mới thời hạn.","foodRation":"Tăng Nội năng và Hút máu toàn phần. Chỉ nhận hiệu ứng từ một món ăn; dùng món khác thay thế, dùng lại làm mới thời hạn.","foodHoneyWine":"Tăng Sức mạnh và Nội lực, giảm Chính xác. Chỉ nhận hiệu ứng từ một món ăn; dùng món khác thay thế, dùng lại làm mới thời hạn.","foodBourbon":"Tăng Giảm thương, giảm Né tránh. Chỉ nhận hiệu ứng từ một món ăn; dùng món khác thay thế, dùng lại làm mới thời hạn."});
 function describe(spec){const e=resolve(spec);if(e.type==='npcStats'){const names={strength:'Sức mạnh',armor:'Giáp',magicResist:'Kháng phép',evasion:'Né tránh',accuracy:'Chính xác',speed:'Tốc độ',critChance:'Tỉ lệ chí mạng',armorPenetration:'Xuyên Giáp',omniVamp:'Hút máu toàn phần'},keys=[...new Set([...Object.keys(e.statFlat||{}),...Object.keys(e.statPercent||{})])];if(keys.length)return 'Tăng '+keys.map(k=>names[k]||k).join(' và ')+' trong thời gian hiệu lực.';}if(e.type==='precision'&&e.accuracy>0)return 'Tăng Chính xác và khả năng chí mạng.';return GENERAL[e.type];}
 function details(spec){const e=resolve(spec),n=number;switch(e.type){
- case 'foodStew':return '+10% Sức mạnh · +10% Nội lực';
- case 'foodGreens':return '+10% Giáp · +10% Kháng phép';
- case 'foodSkewers':return '+10% Chính xác · +15% Sát thương chí mạng';
+ case 'foodStew':return "+8 Sức mạnh";
+ case 'foodChicken':return "+8 Nội lực";
+ case 'foodSkewers':return "+7.5% Tỉ lệ chí mạng · +10% Sát thương chí mạng";
+ case 'foodGreens':return "+7 Giáp · +7 Kháng phép";
+ case 'foodRoast':return "+15 Sức mạnh";
+ case 'foodHoneyChicken':return "+15 Nội lực";
+ case 'foodPepperFish':return "+12.5% Tỉ lệ chí mạng · +20% Sát thương chí mạng";
+ case 'foodCabbage':return "+12 Giáp · +12 Kháng phép";
+ case 'foodRation':return "+3 Nội năng · +3% Hút máu toàn phần";
+ case 'foodHoneyWine':return "+10% Sức mạnh · +10% Nội lực · −10 Chính xác · Không giảm dưới 10";
+ case 'foodBourbon':return "+4% Giảm thương · −10 Né tránh · Không giảm dưới 10";
  case 'npcStats':case 'npcVengeance':return [...Object.entries(e.statPercent||{}).map(([k,v])=>`+${pct(v)} ${{strength:'Sức mạnh',armor:'Giáp',magicResist:'Kháng phép',evasion:'Né tránh',accuracy:'Chính xác'}[k]||k}`),...Object.entries(e.statFlat||{}).map(([k,v])=>`+${number(v)}${['critChance','armorPenetration','omniVamp'].includes(k)?'%':''} ${{speed:'Tốc độ',evasion:'Né tránh',critChance:'Tỉ lệ chí mạng',armorPenetration:'Xuyên Giáp',omniVamp:'Hút máu toàn phần'}[k]||k}`)].join(' · ');
  case 'preyStrike':return `+${pct(e.power)} sát thương ở lần đánh trúng kế tiếp`;
  case 'npcFury':return `+${pct(e.power)} sát thương${e.executePower?` · +${pct(e.executePower)} nếu địch dưới 35% Máu`:''}`;

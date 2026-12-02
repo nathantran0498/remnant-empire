@@ -36,6 +36,8 @@ function effectiveStat(actor,key){let value=actor.baseStats?.[key]??actor[key]??
  if(key==='armor')value*=1-(s.armorBreak?.power||0);if(key==='magicResist')value*=(1-(s.resistBreak?.power||0))*(1-(s.mutantPoison?.resistLoss||0)*(s.mutantPoison?.stacks||0));
  if(['accuracy','magicResist'].includes(key)&&s.mindLock)value*=1-s.mindLock.power;
  value=root.RemnantCompanionGear?.stat(actor,key,value)??value;value=root.RemnantMartial?.stat(actor,key,value)??value;value=root.RemnantNPCSkills?.stat(actor,key,value)??value;if(key==='speed'&&(s.root||s.entangle||s.stun||s.freeze||s.goldBind))value=0;
+ // Food penalties are fixed points after other modifiers, bounded without raising an already-low stat.
+ for(const e of Object.values(b))if(e.food&&e.statFloor?.[key]!==undefined&&(e.statFlat?.[key]||0)<0)value=Math.max(Math.min(value,e.statFloor[key]),value+e.statFlat[key]);
  if(Math.abs(value-Math.round(value))<1e-9)value=Math.round(value);
  return ['damageReduction','omniVamp','internalEnergy','magicPenetration','armorPenetration','critChance','armor','magicResist','accuracy','evasion','speed'].includes(key)?Math.max(0,Math.min(key==='damageReduction'?95:key==='critChance'?100:Infinity,value)):Math.max(1,value);
 }

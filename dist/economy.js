@@ -12,19 +12,206 @@ Object.assign(ITEMS,{
 });
 const COACH_FARE=50,RECALL_ITEM={id:'recall-stone',name:'Đá Hồi Thành',rarity:'Common',price:50,sell:25};
 const FOODS={
- 'vegetable-stew':{name:'Thịt Hầm Rau Củ',effect:'foodStew',description:'Tăng 10% Sức mạnh và Nội lực trong 2 lượt.',statPercent:{strength:.1,innerPower:.1},ingredients:{meat:5,carrot:2,potato:3,'mineral-salt':2}},
- 'stir-fried-greens':{name:'Rau Xào Lăn',effect:'foodGreens',description:'Tăng 10% Giáp và Kháng phép trong 2 lượt.',statPercent:{armor:.1,magicResist:.1},ingredients:{cabbage:3,carrot:3,garlic:2,'mineral-salt':2}},
- 'grilled-skewers':{name:'Xiên Thịt Nướng',effect:'foodSkewers',description:'Tăng 10% Chính xác và 15% Sát thương chí mạng trong 2 lượt.',statPercent:{accuracy:.1},statFlat:{critDamage:15},ingredients:{meat:3,carrot:3,potato:3,wood:1}}
+ "vegetable-stew": {
+  "name": "Thịt Hầm Rau Củ",
+  "requiredLevel": 15,
+  "effect": "foodStew",
+  "description": "Tăng 8 Sức mạnh trong 2 lượt.",
+  "statFlat": {
+   "strength": 8
+  },
+  "ingredients": {
+   "meat": 4,
+   "potato": 2,
+   "carrot": 1,
+   "mineral-salt": 2,
+   "pepper": 1
+  }
+ },
+ "cabbage-chicken": {
+  "name": "Gà Cuộn Bắp Cải",
+  "requiredLevel": 15,
+  "effect": "foodChicken",
+  "description": "Tăng 8 Nội lực trong 2 lượt.",
+  "statFlat": {
+   "innerPower": 8
+  },
+  "ingredients": {
+   "bird-meat": 3,
+   "cabbage": 3,
+   "garlic": 1,
+   "mineral-salt": 2,
+   "pepper": 1
+  }
+ },
+ "grilled-skewers": {
+  "name": "Cá Xiên Nướng",
+  "requiredLevel": 15,
+  "effect": "foodSkewers",
+  "description": "Tăng 7.5% Tỉ lệ chí mạng và 10% Sát thương chí mạng trong 2 lượt.",
+  "statFlat": {
+   "critChance": 7.5,
+   "critDamage": 10
+  },
+  "ingredients": {
+   "fish": 3,
+   "potato": 1,
+   "pepper": 1,
+   "garlic": 3,
+   "wood": 1
+  }
+ },
+ "stir-fried-greens": {
+  "name": "Salad Rau Củ",
+  "requiredLevel": 15,
+  "effect": "foodGreens",
+  "description": "Tăng 7 Giáp và 7 Kháng phép trong 2 lượt.",
+  "statFlat": {
+   "armor": 7,
+   "magicResist": 7
+  },
+  "ingredients": {
+   "potato": 2,
+   "carrot": 2,
+   "cabbage": 2,
+   "mineral-salt": 2,
+   "pepper": 1
+  }
+ },
+ "roasted-meat": {
+  "name": "Thịt Nướng",
+  "requiredLevel": 30,
+  "effect": "foodRoast",
+  "description": "Tăng 15 Sức mạnh trong 2 lượt.",
+  "statFlat": {
+   "strength": 15
+  },
+  "ingredients": {
+   "meat": 4,
+   "tomato": 2,
+   "lettuce": 2,
+   "mineral-salt": 3,
+   "potato": 2
+  }
+ },
+ "honey-chicken": {
+  "name": "Gà Nướng Mật Ong",
+  "requiredLevel": 30,
+  "effect": "foodHoneyChicken",
+  "description": "Tăng 15 Nội lực trong 2 lượt.",
+  "statFlat": {
+   "innerPower": 15
+  },
+  "ingredients": {
+   "bird-meat": 3,
+   "honey": 2,
+   "ginger": 2,
+   "pepper": 2,
+   "mineral-salt": 1,
+   "garlic": 1
+  }
+ },
+ "pepper-fish": {
+  "name": "Cá Kho Tiêu",
+  "requiredLevel": 30,
+  "effect": "foodPepperFish",
+  "description": "Tăng 12.5% Tỉ lệ chí mạng và 20% Sát thương chí mạng trong 2 lượt.",
+  "statFlat": {
+   "critChance": 12.5,
+   "critDamage": 20
+  },
+  "ingredients": {
+   "fish": 3,
+   "pepper": 3,
+   "ginger": 2,
+   "garlic": 1,
+   "mineral-salt": 2,
+   "carrot": 2
+  }
+ },
+ "fried-cabbage": {
+  "name": "Bắp Cải Xào",
+  "requiredLevel": 30,
+  "effect": "foodCabbage",
+  "description": "Tăng 12 Giáp và 12 Kháng phép trong 2 lượt.",
+  "statFlat": {
+   "armor": 12,
+   "magicResist": 12
+  },
+  "ingredients": {
+   "cabbage": 3,
+   "garlic": 2,
+   "ginger": 2,
+   "tomato": 3,
+   "pepper": 1,
+   "mineral-salt": 3
+  }
+ },
+ "field-ration": {
+  "name": "Lương Khô",
+  "requiredLevel": 30,
+  "effect": "foodRation",
+  "description": "Tăng 3 Nội năng và 3% Hút máu toàn phần trong 2 lượt.",
+  "statFlat": {
+   "internalEnergy": 3,
+   "omniVamp": 3
+  },
+  "ingredients": {
+   "rice-grain": 2,
+   "corn": 5,
+   "mineral-salt": 4
+  }
+ },
+ "honey-wine": {
+  "name": "Rượu Mật Ong",
+  "requiredLevel": 30,
+  "effect": "foodHoneyWine",
+  "description": "Tăng 10% Sức mạnh và Nội lực, giảm 10 Chính xác trong 2 lượt. Phần giảm không khiến Chính xác xuống dưới 10.",
+  "statFlat": {
+   "accuracy": -10
+  },
+  "ingredients": {
+   "honey": 5,
+   "refined-sugar": 1
+  },
+  "statPercent": {
+   "strength": 0.1,
+   "innerPower": 0.1
+  },
+  "statFloor": {
+   "accuracy": 10
+  }
+ },
+ "bourbon": {
+  "name": "Rượu Bourbon",
+  "requiredLevel": 30,
+  "effect": "foodBourbon",
+  "description": "Tăng 4% Giảm thương, giảm 10 Né tránh trong 2 lượt. Phần giảm không khiến Né tránh xuống dưới 10.",
+  "statFlat": {
+   "damageReduction": 4,
+   "evasion": -10
+  },
+  "ingredients": {
+   "rice": 2,
+   "corn": 3,
+   "refined-sugar": 1
+  },
+  "statFloor": {
+   "evasion": 10
+  }
+ }
 };
-for(const [id,food] of Object.entries(FOODS))ITEMS[id]={id,name:food.name,icon:'♨',color:'#b4d289',food:true,type:'bonus',sell:0,buffs:[{type:food.effect,turns:2,statPercent:food.statPercent,statFlat:food.statFlat}]};
+for(const [id,food]of Object.entries(FOODS))ITEMS[id]={id,name:food.name,requiredLevel:food.requiredLevel,icon:'♨',color:'#b4d289',food:true,type:'bonus',sell:0,buffs:[{type:food.effect,food:true,turns:2,statPercent:food.statPercent,statFlat:food.statFlat,statFloor:food.statFloor}]};
 const PREPARATION_RECIPES=Object.freeze([
- ...Object.entries(FOODS).map(([id,food])=>({id,kind:'cooking',requiredLevel:15,ingredients:food.ingredients})),
+ ...Object.entries(FOODS).map(([id,food])=>({id,kind:'cooking',requiredLevel:food.requiredLevel,ingredients:food.ingredients})),
+ {id:'refined-sugar',kind:'cooking',outputKind:'material',requiredLevel:15,ingredients:{sugarcane:10}},
+ {id:'rice-grain',kind:'cooking',outputKind:'material',requiredLevel:15,ingredients:{rice:10}},
  ...Object.entries({heal:[3,'gem',1],energy:[3,'gem',1],'iron-heal':[5,'gem',3],'iron-energy':[5,'gem',3],'copper-heal':[7,'gem',5],'copper-energy':[7,'gem',5],'greater-heal':[7,'water-spirit',3],'greater-energy':[7,'water-spirit',3]})
  .map(([id,[herbs,raw,amount]])=>({id,kind:'alchemy',requiredLevel:Math.max(15,ITEMS[id].requiredLevel||1),ingredients:{[id.endsWith('heal')?'healing-herb':'energy-herb']:herbs,[raw]:amount}}))
 ]);
 function preparationUnlocked(p,kind){const s=root.RemnantQuests?.state(p,kind==='cooking'?'cooking-introduction':'alchemy-introduction');return !!s&&['active','ready','completed'].includes(s.status);}
-function preparationReason(p,id){const recipe=PREPARATION_RECIPES.find(r=>r.id===id);if(!recipe)return 'Công thức không hợp lệ.';if(!preparationUnlocked(p,recipe.kind))return 'Nhận nhiệm vụ hướng dẫn để mở khóa.';if(R.clampLevel(p.level)<recipe.requiredLevel)return `Yêu cầu Lv.${recipe.requiredLevel}.`;if(integer(p.consumables?.[id])>=MAX_COUNT)return 'Thành phẩm đã đạt số lượng tối đa.';if(Object.entries(recipe.ingredients).some(([key,amount])=>integer(p.world?.materials?.[key])<amount))return 'Chưa đủ nguyên liệu.';return '';}
-function prepare(p,id){if(preparationReason(p,id))return false;const recipe=PREPARATION_RECIPES.find(r=>r.id===id);normalize(p);for(const [key,amount]of Object.entries(recipe.ingredients))p.world.materials[key]-=amount;p.consumables[id]++;root.RemnantQuests.recordPreparation(p,recipe.kind);return true;}
+function preparationReason(p,id){const recipe=PREPARATION_RECIPES.find(r=>r.id===id);if(!recipe)return 'Công thức không hợp lệ.';if(!preparationUnlocked(p,recipe.kind))return 'Nhận nhiệm vụ hướng dẫn để mở khóa.';if(R.clampLevel(p.level)<recipe.requiredLevel)return `Yêu cầu Lv.${recipe.requiredLevel}.`;if(integer(recipe.outputKind==='material'?p.world?.materials?.[id]:p.consumables?.[id])>=MAX_COUNT)return 'Thành phẩm đã đạt số lượng tối đa.';if(Object.entries(recipe.ingredients).some(([key,amount])=>integer(p.world?.materials?.[key])<amount))return 'Chưa đủ nguyên liệu.';return '';}
+function prepare(p,id){if(preparationReason(p,id))return false;const recipe=PREPARATION_RECIPES.find(r=>r.id===id);normalize(p);for(const [key,amount]of Object.entries(recipe.ingredients))p.world.materials[key]-=amount;if(recipe.outputKind==='material')p.world.materials[id]=integer(p.world.materials[id])+1;else p.consumables[id]++;if(recipe.outputKind!=='material')root.RemnantQuests.recordPreparation(p,recipe.kind);return true;}
 const COMPANION_TOKEN={id:'companion-sigil',name:'Lệnh Bài Hiệu Triệu'};
 function awardStarterToken(p){
  if(p.starterTokenGranted===true)return;
@@ -152,7 +339,7 @@ function walletHTML(n,id=''){n=integer(n,0,MAX_RELZ);const digits=String(n).padS
 function itemHTML(id){return ITEMS[id]?consumableDetails(id):'';}
 function detailHeading(name,icon,meta,color='#ffffff',equipped=false){return `<div class="item-detail-heading"><span class="item-avatar large" style="--rarity:${color}">${icon}${equipped?'<i class="equipped-dot" aria-label="Đang trang bị"></i>':''}</span><div><span class="rarity-name" style="--rarity:${color}">${R.escapeHTML(name)}</span><p>${meta}</p></div></div>`;}
 function gearHTML(item,{equipped=false,preview=false}={}){const P=root.RemnantProgression,slot=P.SLOTS.find(s=>s.id===item.slot),rarity=P.RARITIES.find(r=>r.id===item.rarity);return `<div class="item-details">${detailHeading(item.name,I.gear(item),`${item.rarity} · ${slot.name} · Lv.${item.requiredLevel||1}`,rarity.color,equipped)}<div class="item-class-rule">${item.classes.length===6?'Mọi class':item.classes.join(' / ')}</div><div class="item-primary">${Object.entries(item.primary).map(([key,value])=>`<div><span>${P.labels[key]}</span><b>+${P.formatStat(key,value)}</b></div>`).join('')}</div>${rarity.lines?`<div class="item-affixes"><span class="detail-label">CHỈ SỐ THÊM${preview?(item.setId?' NGẪU NHIÊN':''):` · ${item.affixes.length+Number(!!item.special)} DÒNG`}</span>${preview?`<p>${rarity.basicLines} chỉ số thêm</p>${rarity.specialLines?'<div class="item-special"><p>1 chỉ số đặc biệt thêm</p></div>':''}`:`${item.affixes.map(affix=>`<p>${P.affixText(affix)}</p>`).join('')}${item.special?`<div class="item-special"><b>✦ ${P.CORE_EFFECTS[item.special.effect].name}</b><p>${P.specialText(item.special)}</p></div>`:''}`}</div>`:'<p class="no-affixes">Không có dòng chỉ số thêm.</p>'}${item.setName?tombSetBonusesHTML(item):''}</div>`;}
-function consumableDetails(id){const i=ITEMS[id];if(i.food)return `<div class="item-details">${detailHeading(i.name,avatar(id),'Common · Món ăn · Bonus Action')}<div class="item-class-rule"><i class="resource-icon bonus-diamond"></i> Bản thân · Không tốn Năng lượng</div><p class="item-description">${FOODS[id].description}</p><p class="item-description">Không cộng dồn cùng món; dùng lại làm mới thời hạn. Tiêu hao 1 vật phẩm khi xác nhận sử dụng.</p></div>`;return `<div class="item-details">${detailHeading(i.name,avatar(id),`Common · Vật phẩm tiêu thụ · Bonus Action · Lv.${i.requiredLevel||1}`)}<div class="item-class-rule"><i class="resource-icon bonus-diamond"></i> Bản thân · Không tốn Năng lượng</div><div class="item-primary"><div><span>${i.healing?'Hồi phục':'Khôi phục'}</span><b>${i.healing?`${i.healing.min}–${i.healing.max} Máu`:`${i.manaRestore.min}–${i.manaRestore.max} Năng lượng`}</b></div></div><p class="item-description">Tiêu hao 1 vật phẩm khi xác nhận sử dụng.</p></div>`;}
+function consumableDetails(id){const i=ITEMS[id];if(i.food)return `<div class="item-details">${detailHeading(i.name,avatar(id),`Common · Món ăn · Bonus Action · Lv.${i.requiredLevel}`)}<div class="item-class-rule"><i class="resource-icon bonus-diamond"></i> Bản thân · Không tốn Năng lượng</div><p class="item-description">${FOODS[id].description}</p><p class="item-description">Chỉ nhận hiệu ứng từ 1 món ăn. Dùng món khác thay thế hiệu ứng cũ; dùng lại cùng món làm mới thời hạn. Tiêu hao 1 vật phẩm khi xác nhận sử dụng.</p></div>`;return `<div class="item-details">${detailHeading(i.name,avatar(id),`Common · Vật phẩm tiêu thụ · Bonus Action · Lv.${i.requiredLevel||1}`)}<div class="item-class-rule"><i class="resource-icon bonus-diamond"></i> Bản thân · Không tốn Năng lượng</div><div class="item-primary"><div><span>${i.healing?'Hồi phục':'Khôi phục'}</span><b>${i.healing?`${i.healing.min}–${i.healing.max} Máu`:`${i.manaRestore.min}–${i.manaRestore.max} Năng lượng`}</b></div></div><p class="item-description">Tiêu hao 1 vật phẩm khi xác nhận sử dụng.</p></div>`;}
 function materialDetails(id,r){const recipe=COMBINE_RECIPES.find(x=>x.output===id),input=recipe&&root.RemnantWorld.MATERIALS[recipe.input];return `<div class="item-details">${detailHeading(r.name,I.material(id),`${r.rarity||'Common'} · Nguyên liệu${r.tier?' chế tạo · Cấp '+r.tier:''}`,root.RemnantProgression.RARITIES.find(x=>x.id===(r.rarity||'Common')).color)}<div class="item-class-rule">${recipe?`Hợp thành tại lò rèn Arch từ 3 ${R.escapeHTML(input.name)}.`:R.escapeHTML(r.description||'Thu thập khi thám hiểm.')}</div>${r.tier?`<p class="item-description">${r.tier<5?'Dùng 3 nguyên liệu này để hợp thành nguyên liệu cùng loại cấp '+(r.tier+1)+'.':'Đã đạt cấp hợp thành tối đa 5.'}</p>`:''}${MATERIAL_PRICES[id]?`<div class="item-primary"><div><span>Giá bán / đơn vị</span><b>${MATERIAL_PRICES[id]} Relz</b></div></div>`:''}</div>`;}
 
 const gearSellPrice=item=>Math.floor(item.price/2);
@@ -326,11 +513,13 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const shopGroups={},$=
  function preparation(host,kind,onBack,onExit,npc){
   const recipes=PREPARATION_RECIPES.filter(r=>r.kind===kind);let selected=recipes[0].id,notice='';
   function render(focus){
-   const p=normalize(bridge.profile()),recipe=recipes.find(r=>r.id===selected),item=ITEMS[selected],reason=preparationReason(p,selected),W=root.RemnantWorld;
-   host.innerHTML=`<section class="preparation-menu"><header class="preparation-heading"><div><span class="eyebrow">${esc(npc.name)}</span><h2>${kind==='cooking'?'Nấu ăn':'Chế thuốc'}</h2></div><div class="shop-wallet">${walletHTML(p.relz)}</div></header><div class="preparation-layout"><div class="preparation-recipes" role="group" aria-label="Công thức">${recipes.map(r=>`<button data-preparation-recipe="${r.id}" aria-pressed="${r.id===selected}" class="${r.id===selected?'selected-recipe':''}"><span class="item-avatar">${avatar(r.id)}</span><span><b>${esc(ITEMS[r.id].name)}</b><small>Lv.${r.requiredLevel} · Có ${p.consumables[r.id]}</small></span></button>`).join('')}</div><div class="preparation-detail">${consumableDetails(selected)}<h3>Nguyên liệu</h3><div class="preparation-ingredients">${Object.entries(recipe.ingredients).map(([id,amount])=>{const have=integer(p.world?.materials?.[id]);return `<div class="preparation-ingredient ${have>=amount?'ingredient-ready':''}"><span class="item-avatar" tabindex="0" data-tooltip-style="item" data-tooltip-heading="${esc(W.MATERIALS[id].name)}" data-tooltip-html="${esc(materialDetails(id,W.MATERIALS[id]))}">${I.material(id)}</span><span>${esc(W.MATERIALS[id].name)}<b>${format(have)} / ${amount}</b></span></div>`;}).join('')}</div><p class="preparation-notice" role="status">${esc(notice||reason)}</p><button class="primary preparation-submit" data-prepare ${reason?'disabled':''}>${kind==='cooking'?'Nấu ăn':'Chế thuốc'}</button></div></div><footer class="world-dialog-actions"><button data-preparation-back>← Quay lại hội thoại</button><button data-preparation-exit>Thoát</button></footer></section>`;
+   const recipeScroll=host.querySelector('.preparation-recipes')?.scrollTop||0;
+   const p=normalize(bridge.profile()),recipe=recipes.find(r=>r.id===selected),W=root.RemnantWorld,item=recipe.outputKind==='material'?W.MATERIALS[selected]:ITEMS[selected],reason=preparationReason(p,selected),icon=r=>r.outputKind==='material'?I.material(r.id):avatar(r.id),name=r=>r.outputKind==='material'?W.MATERIALS[r.id].name:ITEMS[r.id].name;
+   host.innerHTML=`<section class="preparation-menu"><header class="preparation-heading"><div><span class="eyebrow">${esc(npc.name)}</span><h2>${kind==='cooking'?'Nấu ăn':'Chế thuốc'}</h2></div><div class="shop-wallet">${walletHTML(p.relz)}</div></header><div class="preparation-layout"><div class="preparation-recipes" role="group" aria-label="Công thức">${recipes.map(r=>`<button data-preparation-recipe="${r.id}" aria-pressed="${r.id===selected}" class="${r.id===selected?'selected-recipe':''}"><span class="item-avatar">${icon(r)}</span><span><b>${esc(name(r))}</b><small>${r.outputKind==='material'?'Nguyên liệu':'Lv.'+r.requiredLevel} · Có ${integer(r.outputKind==='material'?p.world?.materials?.[r.id]:p.consumables[r.id])}</small></span></button>`).join('')}</div><div class="preparation-detail">${recipe.outputKind==='material'?materialDetails(selected,item):consumableDetails(selected)}<h3>Nguyên liệu</h3><div class="preparation-ingredients">${Object.entries(recipe.ingredients).map(([id,amount])=>{const have=integer(p.world?.materials?.[id]);return `<div class="preparation-ingredient ${have>=amount?'ingredient-ready':''}"><span class="item-avatar" tabindex="0" data-tooltip-style="item" data-tooltip-heading="${esc(W.MATERIALS[id].name)}" data-tooltip-html="${esc(materialDetails(id,W.MATERIALS[id]))}">${I.material(id)}</span><span>${esc(W.MATERIALS[id].name)}<b>${format(have)} / ${amount}</b></span></div>`;}).join('')}</div><p class="preparation-notice" role="status">${esc(notice||reason)}</p><button class="primary preparation-submit" data-prepare ${reason?'disabled':''}>${kind==='cooking'?'Nấu ăn':'Chế thuốc'}</button></div></div><footer class="world-dialog-actions"><button data-preparation-back>← Quay lại hội thoại</button><button data-preparation-exit>Thoát</button></footer></section>`;
    host.querySelectorAll('[data-preparation-recipe]').forEach(b=>b.onclick=()=>{selected=b.dataset.preparationRecipe;notice='';render(`[data-preparation-recipe="${selected}"]`);});
    host.querySelector('[data-prepare]').onclick=()=>{if(!prepare(p,selected)){notice=preparationReason(p,selected);return render();}notice=`Đã nhận 1 ${item.name}.`;bridge.changed();render('[data-prepare]');};
    host.querySelector('[data-preparation-back]').onclick=onBack;host.querySelector('[data-preparation-exit]').onclick=onExit;
+   host.querySelector('.preparation-recipes').scrollTop=recipeScroll;
    host.querySelector(focus||'[data-preparation-recipe]')?.focus();
   }
   render();

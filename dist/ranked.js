@@ -201,21 +201,21 @@ function actors(build,team){
  if(companion)Object.assign(companion,{id:'ranked-rival-'+id,team,controllable:false,rankedAI:true,range:companion.basic.range,damageType:companion.basic.damageType});
  return [main,...(companion?[companion]:[])];
 }
-function medicineProfile(level,unit={}){const prefix=level>=50?'greater':level>=30?'copper':level>=10?'iron':null,heal=prefix?prefix+'-heal':'heal',energy=prefix?prefix+'-energy':'energy',precise=['Rogue','Ranger','Robin','Bruno','Samaira'].includes(unit.classId),food=precise?'grilled-skewers':'vegetable-stew';return {level,itemLoadout:[heal,energy,food,'stir-fried-greens'],consumables:{[heal]:2,[energy]:2,[food]:2,'stir-fried-greens':2}};}
+function medicineProfile(level,unit={}){const prefix=level>=50?'greater':level>=30?'copper':level>=10?'iron':null,heal=prefix?prefix+'-heal':'heal',energy=prefix?prefix+'-energy':'energy',precise=['Rogue','Ranger','Robin','Bruno','Samaira'].includes(unit.classId),caster=root.RemnantRules.effectiveStat(unit,'innerPower')>root.RemnantRules.effectiveStat(unit,'strength'),food=precise?(level>=30?'pepper-fish':'grilled-skewers'):caster?(level>=30?'honey-chicken':'cabbage-chicken'):(level>=30?'roasted-meat':'vegetable-stew'),guard=level>=30?'fried-cabbage':'stir-fried-greens',foods=level>=15?[food,guard]:[null,null];return {level,itemLoadout:[heal,energy,...foods],consumables:{[heal]:2,[energy]:2,...Object.fromEntries(foods.filter(Boolean).map(id=>[id,2]))}};}
 function consumableRemaining(match,item,rival=false){const key=(rival?'rival':'')+(item.food?(rival?'FoodUses':'foodUses'):(rival?'MedicineUses':'medicineUses'));return Math.max(0,2-(match?.[key]||0));}
 function spendConsumable(match,item,rival=false){if(!match||!consumableRemaining(match,item,rival))return false;const key=(rival?'rival':'')+(item.food?(rival?'FoodUses':'foodUses'):(rival?'MedicineUses':'medicineUses'));match[key]=(match[key]||0)+1;return true;}
 function consumablePlan(unit,targets,match){
  if(unit.hp<=0||!unit.bonus||['stun','freeze','goldBind','madness','fear','paralysis','electricShock'].some(type=>unit.statuses?.[type]))return null;
- const E=root.RemnantEconomy,bag=medicineProfile(unit.level,unit),items=bag.itemLoadout.map((_,slot)=>E.ability(bag,slot)).filter(item=>consumableRemaining(match,item,true)>0);
+ const E=root.RemnantEconomy,bag=medicineProfile(unit.level,unit),items=bag.itemLoadout.map((_,slot)=>E.ability(bag,slot)).filter(Boolean).filter(item=>consumableRemaining(match,item,true)>0);
  const heal=items.find(i=>i.healing),mana=items.find(i=>i.manaRestore),missing=unit.maxhp-unit.hp;
  if(heal&&!unit.statuses?.disease&&unit.hp/unit.maxhp<.4&&missing>=heal.healing.min)return heal;
  const costs=(unit.kit||[]).filter(s=>s.activation!=='passive').map(s=>root.RemnantCombat.skillCost(unit,s)).filter(c=>c>0);
  if(mana&&unit.maxMana-unit.mana>=mana.manaRestore.min&&(unit.mana<unit.maxMana*.25||costs.length&&unit.mana<Math.min(...costs)))return mana;
  const near=Math.min(...targets.filter(t=>t.hp>0).map(t=>Math.hypot(t.x-unit.x,t.y-unit.y)));
  if(!Number.isFinite(near)||near>Math.max(unit.basic?.range||1.5,unit.move||0)+2)return null;
- const foods=items.filter(i=>i.food&&!i.buffs.some(e=>unit.buffs?.[e.type]));
- if(unit.hp<unit.maxhp*.65){const guard=foods.find(i=>i.itemId==='stir-fried-greens');if(guard)return guard;}
- return unit.action?foods.find(i=>i.itemId!=='stir-fried-greens')||null:null;
+ const foods=Object.values(unit.buffs||{}).some(e=>e.food)?[]:items.filter(i=>i.food);
+ if(unit.hp<unit.maxhp*.65){const guard=foods.find(i=>['stir-fried-greens','fried-cabbage'].includes(i.itemId));if(guard)return guard;}
+ return unit.action?foods.find(i=>!['stir-fried-greens','fried-cabbage'].includes(i.itemId))||null:null;
 }
 // Ranked decisions use only visible combat state. No rolls, resources or actors are changed by planning.
 function aiProfile(match){

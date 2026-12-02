@@ -56,10 +56,10 @@ test('high-level outdoor plants stay reachable, deterministic and single-use, wh
  }
 });
 
-test('new materials survive save normalization with exact artwork crops, bag quantities and no new recipes',()=>{
+test('new materials survive save normalization with exact artwork crops, bag quantities and cooking recipe support',()=>{
  const {P,Q,W,I,WorldArt}=model(),p=Q.normalize(P.normalizeProgress(fixture()));p.world=W.normalize(p.world);
- assert.equal(Q.PREPARATION_RECIPES.length,11);
- for(const id of NEW){assert.ok(!Q.PREPARATION_RECIPES.some(r=>id in r.ingredients));const entry=Q.inventoryEntries(p).find(e=>e.id===id);assert.equal(entry.count,NEW.indexOf(id)+1);assert.equal(entry.name,W.MATERIALS[id].name);assert.doesNotMatch(entry.html,/fallback/);assert.match(entry.html,/item-harvest.webp/);const art=I.get('material:'+id);assert.equal(art.index,NEW.indexOf(id));assert.match(I.material(id),new RegExp(`viewBox="${art.index%4*256} ${Math.floor(art.index/4)*256} 256 256"`));}
+ assert.equal(Q.PREPARATION_RECIPES.length,21);
+ for(const id of NEW){const entry=Q.inventoryEntries(p).find(e=>e.id===id);assert.equal(entry.count,NEW.indexOf(id)+1);assert.equal(entry.name,W.MATERIALS[id].name);assert.doesNotMatch(entry.html,/fallback/);assert.match(entry.html,/item-harvest.webp/);const art=I.get('material:'+id);assert.equal(art.index,NEW.indexOf(id));assert.match(I.material(id),new RegExp(`viewBox="${art.index%4*256} ${Math.floor(art.index/4)*256} 256 256"`));}
  const reload=W.normalize(plain(p.world));for(const id of NEW)assert.equal(reload.materials[id],p.world.materials[id]);
  p.world.materials.honey=0;assert.ok(!Q.inventoryEntries(p).some(e=>e.id==='honey'));
  for(const [i,type]of PLANTS.entries()){assert.equal(WorldArt.RESOURCE_ART[type].sheet,'produce');assert.equal(WorldArt.RESOURCE_ART[type].index,i);}

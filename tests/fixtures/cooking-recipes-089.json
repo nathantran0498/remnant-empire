@@ -1,0 +1,208 @@
+{
+  "foods": {
+    "vegetable-stew": {
+      "name": "Thịt Hầm Rau Củ",
+      "requiredLevel": 15,
+      "effect": "foodStew",
+      "description": "Tăng 8 Sức mạnh trong 2 lượt.",
+      "statFlat": {
+        "strength": 8
+      },
+      "ingredients": {
+        "meat": 4,
+        "potato": 2,
+        "carrot": 1,
+        "mineral-salt": 2,
+        "pepper": 1
+      }
+    },
+    "cabbage-chicken": {
+      "name": "Gà Cuộn Bắp Cải",
+      "requiredLevel": 15,
+      "effect": "foodChicken",
+      "description": "Tăng 8 Nội lực trong 2 lượt.",
+      "statFlat": {
+        "innerPower": 8
+      },
+      "ingredients": {
+        "bird-meat": 3,
+        "cabbage": 3,
+        "garlic": 1,
+        "mineral-salt": 2,
+        "pepper": 1
+      }
+    },
+    "grilled-skewers": {
+      "name": "Cá Xiên Nướng",
+      "requiredLevel": 15,
+      "effect": "foodSkewers",
+      "description": "Tăng 7.5% Tỉ lệ chí mạng và 10% Sát thương chí mạng trong 2 lượt.",
+      "statFlat": {
+        "critChance": 7.5,
+        "critDamage": 10
+      },
+      "ingredients": {
+        "fish": 3,
+        "potato": 1,
+        "pepper": 1,
+        "garlic": 3,
+        "wood": 1
+      }
+    },
+    "stir-fried-greens": {
+      "name": "Salad Rau Củ",
+      "requiredLevel": 15,
+      "effect": "foodGreens",
+      "description": "Tăng 7 Giáp và 7 Kháng phép trong 2 lượt.",
+      "statFlat": {
+        "armor": 7,
+        "magicResist": 7
+      },
+      "ingredients": {
+        "potato": 2,
+        "carrot": 2,
+        "cabbage": 2,
+        "mineral-salt": 2,
+        "pepper": 1
+      }
+    },
+    "roasted-meat": {
+      "name": "Thịt Nướng",
+      "requiredLevel": 30,
+      "effect": "foodRoast",
+      "description": "Tăng 15 Sức mạnh trong 2 lượt.",
+      "statFlat": {
+        "strength": 15
+      },
+      "ingredients": {
+        "meat": 4,
+        "tomato": 2,
+        "lettuce": 2,
+        "mineral-salt": 3,
+        "potato": 2
+      }
+    },
+    "honey-chicken": {
+      "name": "Gà Nướng Mật Ong",
+      "requiredLevel": 30,
+      "effect": "foodHoneyChicken",
+      "description": "Tăng 15 Nội lực trong 2 lượt.",
+      "statFlat": {
+        "innerPower": 15
+      },
+      "ingredients": {
+        "bird-meat": 3,
+        "honey": 2,
+        "ginger": 2,
+        "pepper": 2,
+        "mineral-salt": 1,
+        "garlic": 1
+      }
+    },
+    "pepper-fish": {
+      "name": "Cá Kho Tiêu",
+      "requiredLevel": 30,
+      "effect": "foodPepperFish",
+      "description": "Tăng 12.5% Tỉ lệ chí mạng và 20% Sát thương chí mạng trong 2 lượt.",
+      "statFlat": {
+        "critChance": 12.5,
+        "critDamage": 20
+      },
+      "ingredients": {
+        "fish": 3,
+        "pepper": 3,
+        "ginger": 2,
+        "garlic": 1,
+        "mineral-salt": 2,
+        "carrot": 2
+      }
+    },
+    "fried-cabbage": {
+      "name": "Bắp Cải Xào",
+      "requiredLevel": 30,
+      "effect": "foodCabbage",
+      "description": "Tăng 12 Giáp và 12 Kháng phép trong 2 lượt.",
+      "statFlat": {
+        "armor": 12,
+        "magicResist": 12
+      },
+      "ingredients": {
+        "cabbage": 3,
+        "garlic": 2,
+        "ginger": 2,
+        "tomato": 3,
+        "pepper": 1,
+        "mineral-salt": 3
+      }
+    },
+    "field-ration": {
+      "name": "Lương Khô",
+      "requiredLevel": 30,
+      "effect": "foodRation",
+      "description": "Tăng 3 Nội năng và 3% Hút máu toàn phần trong 2 lượt.",
+      "statFlat": {
+        "internalEnergy": 3,
+        "omniVamp": 3
+      },
+      "ingredients": {
+        "rice-grain": 2,
+        "corn": 5,
+        "mineral-salt": 4
+      }
+    },
+    "honey-wine": {
+      "name": "Rượu Mật Ong",
+      "requiredLevel": 30,
+      "effect": "foodHoneyWine",
+      "description": "Tăng 10% Sức mạnh và Nội lực, giảm 10 Chính xác trong 2 lượt. Phần giảm không khiến Chính xác xuống dưới 10.",
+      "statFlat": {
+        "accuracy": -10
+      },
+      "ingredients": {
+        "honey": 5,
+        "refined-sugar": 1
+      },
+      "statPercent": {
+        "strength": 0.1,
+        "innerPower": 0.1
+      },
+      "statFloor": {
+        "accuracy": 10
+      }
+    },
+    "bourbon": {
+      "name": "Rượu Bourbon",
+      "requiredLevel": 30,
+      "effect": "foodBourbon",
+      "description": "Tăng 4% Giảm thương, giảm 10 Né tránh trong 2 lượt. Phần giảm không khiến Né tránh xuống dưới 10.",
+      "statFlat": {
+        "damageReduction": 4,
+        "evasion": -10
+      },
+      "ingredients": {
+        "rice": 2,
+        "corn": 3,
+        "refined-sugar": 1
+      },
+      "statFloor": {
+        "evasion": 10
+      }
+    }
+  },
+  "materials": [
+    {
+      "id": "refined-sugar",
+      "name": "Đường Tinh Luyện",
+      "ingredients": {
+        "sugarcane": 10
+      }
+    },
+    {
+      "id": "rice-grain",
+      "name": "Hạt Gạo",
+      "ingredients": {
+        "rice": 10
+      }
+    }
+  ]
+}
