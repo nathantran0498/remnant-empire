@@ -305,7 +305,7 @@ function create(bridge){
  // Canvas painting is viewport-cropped; the map is never a giant DOM grid.
  function oval(x,y,rx,ry,color){g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill();}
  function draw(now,v){g.clearRect(0,0,width,height);g.save();g.scale(scale,scale);g.translate(-camera.x,-camera.y);
-  if(zone.id==='veyrath'&&!backdrop){backdrop=art?.veyrathBackdrop(zone);if(backdrop)scenery=scenery.filter(item=>!item.prop||item.prop.type!=='veyrathScrub');}
+  if(zone.id==='veyrath'&&!backdrop){backdrop=art?.veyrathBackdrop(zone);if(backdrop)scenery=scenery.filter(item=>!item.prop||!art.isVeyrathGroundCover(item.prop));}
   if(zone.id==='arragona'&&!backdrop)backdrop=art?.arragonaBackdrop(zone);
   if(zone.id===W.VALE_ID&&!backdrop){
    backdrop=art?.valeBackdrop(zone);

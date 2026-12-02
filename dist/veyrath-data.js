@@ -35,15 +35,25 @@ const fixed=(type,x,front,w,depth,size)=>({type,x:x-w/2,y:front-depth,w,h:depth,
 const buildings=[fixed('veyrathWindmill',20,11,2.4,1.6,5.4),fixed('veyrathWindmill',66,31,2.4,1.6,5.4),fixed('veyrathWindmill',14,42,2.4,1.6,5.4),fixed('veyrathFarm',72,43,4.2,2,5.5),fixed('veyrathBarn',65,40,4,2.1,5.6),fixed('veyrathFarm',11,9,3.6,1.7,4.8),fixed('veyrathStation',61,10,6,2.4,7.3),fixed('veyrathSluice',52.7,5.5,2.1,1.1,3),fixed('veyrathSluice',46.7,29.2,2.1,1.1,3),fixed('veyrathAqueduct',26,6,5,1.2,6)];
 const canal=[[50,0],[50,13],[44,13],[44,32],[36,32],[36,48]],bridges=[{x:50,y:8,vertical:true},{x:44,y:22,vertical:true},{x:36,y:39,vertical:true}];
 const water=[{x:48.9,y:.5,w:2.2,h:5.5},{x:48.9,y:10,w:2.2,h:4.1},{x:42.9,y:11.9,w:8.2,h:2.2},{x:42.9,y:14.1,w:2.2,h:5.9},{x:42.9,y:24,w:2.2,h:9.1},{x:34.9,y:30.9,w:10.2,h:2.2},{x:34.9,y:33.1,w:2.2,h:3.9},{x:34.9,y:41,w:2.2,h:6.5}].map(o=>({...o,type:'veyrathCanal'}));
-const roads=[[[85.5,40.3],[76,37],[56,36],[36,39],[22,36],[12,22],[20,11]],[[36,39],[44,22],[58,20],[61,14],[70,8.5]],[[20,11],[32,9],[50,8],[61,14]]];
-const fields=[{x:5,y:15,w:16,h:7},{x:18,y:24,w:15,h:8},{x:4,y:32,w:17,h:6},{x:54,y:28,w:15,h:7},{x:59,y:39,w:12,h:5}];
-const base={id:ID,name:'Đồng Hoang Veyrath',subtitle:'Mùa gặt dưới dòng nước chảy ngược',width:88,height:48,minLevel:40,maxLevel:45,levelLabel:'Quái Lv.40 – 45',spawn:{x:82,y:40},npcs:[MAR],encounters:[],resources:[],obstacles:[...water,...buildings],props:[],canal,bridges,roads,fields,color:'#8b8954',portals:[{id:'portal-veyrath-arragona',x:85.5,y:40.3,destination:'arragona',arrivalPortalId:portal.id,name:'Lối về Làng Arragona',color:'#e9d694'}]};
+// Authored landscape: the old farm tracks, three crossings and northern escarpment.
+const ridge=[{x:-3,w:27,h:7.6},{x:20,w:27,h:7.1},{x:43,w:27,h:7.8},{x:66,w:27,h:7.3}];
+const pools=[{x:4.4,y:24,w:6.5,h:3.8,art:0},{x:76,y:8.7,w:7.2,h:4.2,art:1},{x:46.8,y:15.3,w:4.3,h:2.7,art:2}];
+const railway=[[0,12],[10,13],[21,16],[32,14],[40,10],[45,8],[50,8],[53,8],[56,10.8]];
+const ruins=[{x:32.4,y:11.7,w:4.4,h:1.8,type:'ruin'},{x:36.8,y:18.5,w:3.4,h:1.65,type:'ruin'},{x:28.6,y:17.2,w:3.3,h:1.5,type:'ruin'}];
+const factory=[{x:65.2,y:8.9,r:.58,size:2.6,type:'veyrathBoiler'},{x:67.4,y:10.9,r:.48,size:2,type:'veyrathBoiler'},{x:64.6,y:6.6,r:.38,size:1.6,type:'veyrathChimney'}];
+const landscapeObstacles=[...ruins,...factory,{type:'veyrathRidge',x:0,y:0,w:88,h:4.3},...pools.map(p=>({...p,type:'veyrathPool',ellipse:true}))];
+const roads=[[[85.5,40.3],[79,38.2],[73,37],[65,36.5],[55,37],[43,38.5],[39,39],[36,39],[33,39],[26,37.7],[22,35.8],[17,30],[14,25],[12,22],[15,16],[20,11]],[[36,39],[39,34.5],[41,28],[42,24],[44,22],[46,22],[52,21],[58,20],[61,14],[65,11],[70,8.5]],[[20,11],[28,10],[37,9],[46,8],[48,8],[50,8],[52,8],[56,11],[61,14]]];
+const trails=[[[11,9],[12,12],[11,16]],[[18,33],[13,36],[14,42]],[[59,36.5],[62,39],[66,40]],[[74,37.3],[73,41],[72,43]],[[58,20],[62,19],[67,17]],[[20,11],[24,14],[26,17]]];
+const fields=[{x:4.5,y:14,w:15.8,h:8,art:0},{x:18.5,y:24,w:14,h:8,art:5},{x:3,y:33,w:15,h:7.2,art:0},{x:53.5,y:27,w:12,h:7.1,art:5},{x:58,y:39.6,w:12,h:6,art:0},{x:25,y:12.5,w:7,h:5.5,art:1}];
+const groves=[[5,8,4,3],[30,6.6,6,1.5],[37,17,4,4],[4,29,3,2],[5,44,5,2],[28,44.5,7,2],[30,20,3.5,2.4],[57,25,3,1.5],[83,7.5,3,2],[83,22,4,6],[73,24,5,3],[82,45,5,2],[50,45,5,2]];
+const base={id:ID,name:'Đồng Hoang Veyrath',subtitle:'Mùa gặt dưới dòng nước chảy ngược',width:88,height:48,minLevel:40,maxLevel:45,levelLabel:'Quái Lv.40 – 45',spawn:{x:82,y:40},npcs:[MAR],encounters:[],resources:[],obstacles:[...landscapeObstacles,...water,...buildings],props:[],canal,bridges,roads,trails,fields,ridge,pools,railway,ruins,color:'#8b8954',portals:[{id:'portal-veyrath-arragona',x:85.5,y:40.3,destination:'arragona',arrivalPortalId:portal.id,name:'Lối về Làng Arragona',color:'#e9d694'}]};
 const seedRandom=(seed)=>{let n=(seed||190531)>>>0;return()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296);};
 const close=(a,b,d)=>Math.hypot(a.x-b.x,a.y-b.y)<d;
 function generate(seed){
- const random=seedRandom(seed),zone={...base,npcs:base.npcs.map(n=>({...n})),obstacles:[...water,...buildings],props:[],resources:[],encounters:[{...BOSS,members:BOSS.members.map(m=>({...m}))}]},reserved=[base.spawn,...base.portals,MAR,BOSS,...points],occupied=[...reserved],roll=(a,b)=>a+Math.floor(random()*(b-a+1));
+ const random=seedRandom(seed),zone={...base,npcs:base.npcs.map(n=>({...n})),obstacles:[...landscapeObstacles,...water,...buildings],props:[],resources:[],encounters:[{...BOSS,members:BOSS.members.map(m=>({...m}))}]},reserved=[base.spawn,...base.portals,MAR,BOSS,...points],occupied=[...reserved],roll=(a,b)=>a+Math.floor(random()*(b-a+1));
  const distanceToRoad=p=>Math.min(...roads.flatMap(road=>road.slice(1).map(([bx,by],i)=>{const [ax,ay]=road[i],dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((p.x-ax)*dx+(p.y-ay)*dy)/(dx*dx+dy*dy)));return Math.hypot(p.x-ax-t*dx,p.y-ay-t*dy);}))); 
- for(let i=0;i<85;i++){const p={x:2+random()*84,y:2+random()*44};if(distanceToRoad(p)<2||reserved.some(o=>close(o,p,3.8))||!W.walkable(zone,p))continue;zone.obstacles.push({...p,r:.38,type:i%4?'veyrathTree':'rock',size:2+random()*1.2,variant:i%3});}
+ // Clustered copses leave the farm tracks, quest sites and encounter clearings readable.
+ for(let i=0;i<205;i++){const grove=groves[i%groves.length],angle=random()*Math.PI*2,r=Math.sqrt(random()),p={x:grove[0]+Math.cos(angle)*grove[2]*r,y:grove[1]+Math.sin(angle)*grove[3]*r};if(distanceToRoad(p)<2.1||reserved.some(o=>close(o,p,3.1))||!W.walkable(zone,p)||zone.obstacles.some(o=>o.r&&close(o,p,1.05)))continue;zone.obstacles.push({...p,r:.38,type:i%6===0?'rock':i%5===0?'tree':'veyrathTree',size:2.2+random()*.9,variant:i%3});}
  W.invalidateCollision(zone);
  // One reachability flood per generated visit replaces dozens of separate A* searches.
  const nx=zone.width+1,reachable=new Uint8Array(nx*(zone.height+1)),queue=[Math.round(zone.spawn.y)*nx+Math.round(zone.spawn.x)];reachable[queue[0]]=1;
@@ -53,7 +63,9 @@ function generate(seed){
  function place(anchor,spacing){for(let tries=0;tries<1200;tries++){const p=anchor?{x:anchor.x+(random()-.5)*5,y:anchor.y+(random()-.5)*5}:{x:3+random()*82,y:3+random()*42};p.x=Math.round(p.x);p.y=Math.round(p.y);if(!W.walkable(zone,p)||occupied.some(o=>close(o,p,spacing))||!reachable[p.y*nx+p.x])continue;occupied.push(p);return p;}throw Error('Veyrath entity has no clear position');}
  sites.forEach(([type,level,x,y],i)=>{const p=place({x,y},2.4),members=Array.from({length:type==='ashVulture'?roll(1,3):roll(2,3)},()=>({type,level}));zone.encounters.push({id:'veyrath-'+type+'-'+i,name:W.FOES[type].name,...p,members,icon:W.FOES[type].icon,reward:members.reduce((n,m)=>n+W.enemyXP(m),0)});});
  for(const [type,range]of Object.entries({sandal:[10,14],copper:[7,10],stone:[2,4]}))for(let i=0,n=roll(...range);i<n;i++)zone.resources.push({id:'veyrath-'+type+'-'+i,type,...W.RESOURCES[type],...place(null,1.8)});
- for(let i=0;i<180;i++){const p={x:2+random()*84,y:2+random()*44};if(!W.walkable(zone,p)||distanceToRoad(p)<1.8||reserved.some(o=>close(o,p,1.1)))continue;zone.props.push({...p,type:i%5?'veyrathScrub':'veyrathSacks',size:i%5?.35+random()*.4:1,variant:i%4});}
+ // Low ground cover is baked once; larger props keep their depth relative to the actors.
+ for(let i=0;i<410;i++){const p={x:1.5+random()*85,y:5+random()*41.5};if(!W.walkable(zone,p)||distanceToRoad(p)<1.65||reserved.some(o=>close(o,p,1.15)))continue;zone.props.push({...p,type:i%9===0?'veyrathHedge':i%4===0?'veyrathGrass':i%3===0?'veyrathHedge':'veyrathScrub',size:i%9===0?.7+random()*.4:.65+random()*.65,variant:i%4});}
+ for(const [x,y,size,type]of [[74.3,33.2,3,'veyrathWagon'],[68.3,41.4,1.4,'veyrathSacks'],[75.5,42.8,1.2,'veyrathSacks'],[18.1,12.5,1.3,'veyrathSacks'],[12.8,9.5,1,'veyrathSacks'],[54.8,24.4,2.5,'veyrathWagon'],[58,12.8,1.3,'veyrathSacks'],[66.5,12.3,1.5,'barrels'],[59,13.1,1.4,'wheel'],[64.1,12.4,2.1,'rubble'],[30.4,18.8,2,'rubble']])zone.props.push({x,y,size,type});
  return zone;
 }
 W.registerZone(base,{generate,levels:[40,45],boss:BOSS,resources:{sandal:[10,14],copper:[7,10],stone:[2,4]},produce:['rice','corn','sugarcane','ginger'],region:'solgaard'});
