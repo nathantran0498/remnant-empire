@@ -17,7 +17,7 @@ test('shared Lv15 tutorials, exact recipes, atomic crafting, level gates and old
    assert.equal(Q.prepare(p,recipe.id),allowed,recipe.id);
    if(!allowed){assert.deepEqual(plain(p.world),before.world);continue;}
    for(const [id,amount]of Object.entries(recipe.ingredients))assert.equal(p.world.materials[id],before.world.materials[id]-amount);
-   if(recipe.outputKind==='material')assert.equal(p.world.materials[recipe.id],before.world.materials[recipe.id]+1);else assert.equal(p.consumables[recipe.id],before.consumables[recipe.id]+1);assert.equal(p.relz,before.relz);
+   if(recipe.outputKind==='material')assert.equal(p.world.materials[recipe.id],(before.world.materials[recipe.id]||0)+1);else assert.equal(p.consumables[recipe.id],before.consumables[recipe.id]+1);assert.equal(p.relz,before.relz);
    assert.ok(!(recipe.outputKind==='material'?I.material(recipe.id):I.consumable(recipe.id)).includes('fallback'));
   }
   assert.equal(J.state(p,id).status,'ready');assert.deepEqual(plain(J.claim(p,id,givers[0])),[{type:'xp',amount:100},{type:'relz',amount:100}]);assert.equal(J.claim(p,id,givers[1]),null);

@@ -50,6 +50,7 @@ const COOKING_MATERIALS={
  garlic:{name:'Tỏi',icon:'♧',color:'#e7d9e5',description:'Nguyên liệu nấu ăn, thu thập trên mặt đất.'},
  'refined-sugar':{name:'Đường Tinh Luyện',icon:'◇',color:'#efe7d2',description:'Nguyên liệu nấu ăn. Tinh luyện từ 10 Mía tại bếp.'},
  'rice-grain':{name:'Hạt Gạo',icon:'◦',color:'#eee4c7',description:'Nguyên liệu nấu ăn. Chế biến từ 10 Lúa tại bếp.'},
+ flour:{name:'Bột Mì',icon:'◇',color:'#eee0bd',description:'Nguyên liệu nấu ăn. Chế biến từ 5 Lúa và 2 Muối khoáng tại bếp.'},
  'bird-meat':{name:'Thịt điểu',icon:'▰',color:'#edb8a2',description:'Nguyên liệu nấu ăn, thu được từ dơi và các loài chim.'},
  fish:{name:'Cá tươi',icon:'◁',color:'#a9d7df',description:'Nguyên liệu nấu ăn, có thể thu được từ cua và các đối thủ người đánh cận chiến.'},
  honey:{name:'Mật ong',icon:'⬡',color:'#efc269',description:'Nguyên liệu nấu ăn, có thể thu được từ Hùng Quái trong Thủy Động, Huyền Báo và Cuồng Sát Điểu ở Bách Thú Cốc.'},
