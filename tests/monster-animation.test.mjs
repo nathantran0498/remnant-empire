@@ -8,9 +8,9 @@ function cast(m,a,skill,start=1000){const def=m.V.describe(skill,a),release=m.V.
 function load(h){const A=h.window.RemnantActors;for(const [key,atlas]of Object.entries(A.ATLAS))Object.defineProperties(h.$('#actor-texture-'+key),{complete:{value:true,configurable:true},naturalWidth:{value:atlas.width,configurable:true},naturalHeight:{value:atlas.height,configurable:true}});return A;}
 function graphics(){const calls=[],values={globalAlpha:1,createRadialGradient:()=>({addColorStop(){}})};return {calls,g:new Proxy(values,{get:(o,k)=>k in o?o[k]:(...args)=>{for(const n of args)if(typeof n==='number')assert.ok(Number.isFinite(n),k);calls.push([k,...args]);},set:(o,k,v)=>{o[k]=v;return true;}})};}
 
-test('all forty monsters and their real kits have body-specific movement and skill actions',()=>{
+test('all forty-five monsters and their real kits have body-specific movement and skill actions',()=>{
  const m=model(),{Art:A,V}=m;
- assert.equal(Object.keys(m.W.FOES).length,40);
+ assert.equal(Object.keys(m.W.FOES).length,45);
  const rigs=new Set(),actions=new Set();
  for(const type of Object.keys(m.W.FOES)){
   const a=actor(m,type);assert.ok(A.monsterRig(a),type);rigs.add(A.monsterRig(a));

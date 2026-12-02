@@ -8,6 +8,7 @@ ATLAS.cave={width:512,height:512,rects:[[0,0,512,512]]};
 ATLAS.cavewalls={"width":576,"height":576,"rects":[[4,78,280,131],[292,74,280,139],[60,292,167,280],[348,292,168,280]]};
 ATLAS.caveprops={"width":576,"height":576,"rects":[[4,26,280,235],[292,27,280,234],[4,304,280,256],[292,300,280,264]]};
 ATLAS.produce={"width":768,"height":512,"rects":[[14,12,228,232],[284,12,199,232],[532,12,216,232],[12,290,232,210],[270,268,227,232],[524,268,231,232]]};
+ATLAS.veyrath={"width":1024,"height":1024,"rects":[[21,4,214,248],[260,11,248,241],[516,50,248,202],[772,16,248,236],[4,267,248,241],[260,269,248,239],[529,260,222,248],[772,314,248,194],[4,578,248,186],[260,516,247,248],[516,573,248,191],[778,516,235,248],[4,792,248,228],[260,776,248,244],[516,808,248,212],[772,772,247,248]]};
 const TAU=Math.PI*2,GROUND={solgaard:0,ruins:0,irrowa:1,clearing:1,brook:1,taxorr:2,swamp:2,bolspock:3,war:3,frontier:3,mawles:1},RESOURCE={wood:0,stone:1,copper:2,sandal:3};
 const tiles=new Map(),patterns=new WeakMap();
 const reduced=()=>!!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -16,6 +17,132 @@ function ready(){return !!(image('ground')&&image('props')&&image('resources'));
 function bitmap(key,index,g,x,y,w,h,alpha=1){const im=image(key),r=ATLAS[key]?.rects[index];if(!im||!r)return false;g.save();g.globalAlpha*=alpha;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(im,...r,x,y,w,h);g.restore();return true;}
 function tile(index){if(tiles.has(index))return tiles.get(index);const im=image('ground');if(!im)return null;const c=root.document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d'),r=ATLAS.ground.rects[index];for(let row=0;row<2;row++)for(let col=0;col<2;col++){g.save();g.translate(col?512:0,row?512:0);g.scale(col?-1:1,row?-1:1);g.drawImage(im,...r,0,0,256,256);g.restore();}tiles.set(index,c);return c;}
 function terrain(g,theme,bounds,S=1,alpha=.92){if(theme==='cave'||theme==='mawles-cave'||theme==='mawles-cave-depths')return caveTexture(g,bounds,S,alpha);const index=GROUND[theme]??1,t=tile(index);if(!t)return false;let byTheme=patterns.get(g);if(!byTheme){byTheme=new Map();patterns.set(g,byTheme);}let pat=byTheme.get(index);if(!pat){pat=g.createPattern(t,'repeat');if(pat)byTheme.set(index,pat);}if(!pat)return false;const size=8*S;g.save();g.globalAlpha*=alpha;g.scale(size/512,size/512);g.fillStyle=pat;g.fillRect(bounds.x*512/size,bounds.y*512/size,bounds.w*512/size,bounds.h*512/size);g.restore();if(theme==='mawles'){g.save();g.fillStyle='#b7dc7959';g.fillRect(bounds.x,bounds.y,bounds.w,bounds.h);g.restore();}return true;}
+// Shared, deterministic landscape surfaces. Raster detail is baked into scenery, never drawn per frame.
+const surfaceCache=new Map(),SURFACE_LIMIT=16;let surfacePixels=0;
+const clamp01=n=>Math.max(0,Math.min(1,n));
+function grain(x,y,seed=0){let n=Math.imul(x^seed,374761393)+Math.imul(y,668265263);n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967295;}
+function noise(x,y,seed){const ix=Math.floor(x),iy=Math.floor(y),u=x-ix,v=y-iy,a=u*u*(3-2*u),b=v*v*(3-2*v);return (grain(ix,iy,seed)*(1-a)+grain(ix+1,iy,seed)*a)*(1-b)+(grain(ix,iy+1,seed)*(1-a)+grain(ix+1,iy+1,seed)*a)*b;}
+function roundedRoute(input,width){
+ const p=input.map(v=>Array.isArray(v)?v:[v.x,v.y]),out=[p[0]];
+ for(let i=1;i<p.length-1;i++){const a=p[i-1],b=p[i],c=p[i+1],ab=Math.hypot(b[0]-a[0],b[1]-a[1]),bc=Math.hypot(c[0]-b[0],c[1]-b[1]);if(ab<.001||bc<.001)continue;const r=Math.min(width*.30,ab*.22,bc*.22),s=[b[0]+(a[0]-b[0])*r/ab,b[1]+(a[1]-b[1])*r/ab],e=[b[0]+(c[0]-b[0])*r/bc,b[1]+(c[1]-b[1])*r/bc];out.push(s);for(let j=1;j<=6;j++){const t=j/6;out.push([(1-t)**2*s[0]+2*(1-t)*t*b[0]+t*t*e[0],(1-t)**2*s[1]+2*(1-t)*t*b[1]+t*t*e[1]]);}}
+ out.push(p.at(-1));return out;
+}
+function surface(points,width,theme,water=false){
+ const key=JSON.stringify([points,width,theme,water]);if(surfaceCache.has(key))return surfaceCache.get(key);
+ const route=roundedRoute(points,width),P=40,pad=width*.84+.3,x=Math.floor((Math.min(...route.map(p=>p[0]))-pad)*P)/P,y=Math.floor((Math.min(...route.map(p=>p[1]))-pad)*P)/P,
+ w=Math.ceil((Math.max(...route.map(p=>p[0]))+pad-x)*P),h=Math.ceil((Math.max(...route.map(p=>p[1]))+pad-y)*P),c=root.document?.createElement('canvas');if(!c)return null;c.width=w;c.height=h;
+ const ctx=c.getContext('2d'),data=ctx?.createImageData(w,h);if(!data?.data)return null;
+ const dist=new Float32Array(w*h).fill(1e6),signed=new Float32Array(w*h),along=new Float32Array(w*h);let run=0;
+ for(let i=1;i<route.length;i++){
+  const a=route[i-1],b=route[i],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);if(!len)continue;
+  const steps=Math.ceil(len/.65);
+  for(let k=0;k<steps;k++){const ax=a[0]+dx*k/steps,ay=a[1]+dy*k/steps,bx=a[0]+dx*(k+1)/steps,by=a[1]+dy*(k+1)/steps,ux=bx-ax,uy=by-ay,dd=ux*ux+uy*uy,
+   left=Math.max(0,Math.floor((Math.min(ax,bx)-pad-x)*P)),right=Math.min(w,Math.ceil((Math.max(ax,bx)+pad-x)*P)),top=Math.max(0,Math.floor((Math.min(ay,by)-pad-y)*P)),bottom=Math.min(h,Math.ceil((Math.max(ay,by)+pad-y)*P));
+   for(let py=top;py<bottom;py++)for(let px=left;px<right;px++){const wx=x+(px+.5)/P,wy=y+(py+.5)/P,t=clamp01(((wx-ax)*ux+(wy-ay)*uy)/dd),ex=wx-ax-t*ux,ey=wy-ay-t*uy,d=ex*ex+ey*ey,j=py*w+px;if(d<dist[j]){dist[j]=d;signed[j]=(ux*ey-uy*ex)/Math.sqrt(dd);along[j]=run+len*(k+t)/steps;}}
+  }run+=len;
+ }
+ const rgb={forest:[143,125,87],swamp:[96,92,67],war:[125,111,91],gravel:[163,147,112],village:[158,133,95],dirt:[157,132,93]}[theme]||[151,130,94],half=width/2;
+ for(let py=0;py<h;py++)for(let px=0;px<w;px++){
+  const j=py*w+px,d=Math.sqrt(dist[j]);if(d>pad)continue;const wx=x+px/P,wy=y+py/P,fine=grain(px,py,631),broad=noise(wx*1.8,wy*1.8,719),mottle=noise(wx*6,wy*6,991),jitter=(broad-.5)*width*.14+(mottle-.5)*.10,edge=half+jitter,n=d/edge,offset=j*4;
+  let alpha=0,r=0,g=0,b=0;
+  if(water){
+   const bank=edge+.38;if(d>bank+.18)continue;
+   if(d>edge){const q=clamp01((d-edge)/.38),shade=(fine-.5)*22+(mottle-.5)*25;r=106+q*18+shade;g=102+q*13+shade;b=76+q*10+shade;alpha=255*clamp01((bank+.17-d)/.17);}
+   else{const shallow=clamp01((n-.52)/.48),ripple=Math.sin(along[j]*19+noise(wx*2,wy*2,42)*5)*2+(fine-.5)*9,reflection=(noise(wx*.7,wy*1.4,182)-.5)*18;
+    r=32+shallow*36+ripple+reflection*.25;g=76+shallow*42+ripple+reflection;b=76+shallow*20+ripple+reflection*.7;alpha=255;}
+  }else{
+   alpha=238*clamp01((1.23-n)/.30);if(alpha<=0)continue;
+   const wheelTracks=['village','war','dirt'].includes(theme),rut=(wheelTracks?1:0)*Math.exp(-Math.pow((Math.abs(signed[j])-width*.265)/(.055+noise(along[j]*.7,0,22)*.04),2)),ridge=Math.exp(-Math.pow((Math.abs(signed[j])-width*.23)/.05,2)),shade=(fine-.5)*27+(mottle-.5)*22+(broad-.5)*25-rut*13+ridge*6;
+   r=rgb[0]+shade;g=rgb[1]+shade;b=rgb[2]+shade*.8;
+  }
+  data.data[offset]=r;data.data[offset+1]=g;data.data[offset+2]=b;data.data[offset+3]=alpha;
+ }
+ ctx.putImageData(data,0,0);
+ // Irregular gravel chips and grass roots, with restrained contrast rather than dotted outlines.
+ let seed=829;const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+ ctx.save();ctx.scale(P,P);ctx.translate(-x,-y);
+ for(let i=1;i<route.length;i++){
+  const a=route[i-1],b=route[i],len=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!len)continue;const dx=(b[0]-a[0])/len,dy=(b[1]-a[1])/len;
+  for(let t=random()*.15;t<len;t+=.10+random()*.19){const side=random()<.5?-1:1,off=water?side*(half+.08+random()*.25):(random()-.5)*width*1.14,xx=a[0]+dx*t-dy*off,yy=a[1]+dy*t+dx*off;
+   if(water||random()<.45){const rx=water?.065+random()*.12:.018+random()*.044,ry=rx*(.45+random()*.4);ctx.fillStyle=water?'#253f363d':'#453d303d';ctx.beginPath();ctx.ellipse(xx+.025,yy+.035,rx*1.18,ry*1.15,random()*3,0,TAU);ctx.fill();ctx.fillStyle=(water?['#8b9274','#a2a68b','#777f66','#b5b294']:['#aa9773','#796d54','#c6b18a'])[Math.floor(random()*(water?4:3))];ctx.beginPath();if(water){ctx.moveTo(xx-rx,yy);ctx.lineTo(xx-rx*.55,yy-ry);ctx.lineTo(xx+rx*.4,yy-ry*.85);ctx.lineTo(xx+rx,yy+ry*.1);ctx.lineTo(xx+rx*.4,yy+ry);ctx.lineTo(xx-rx*.55,yy+ry*.8);ctx.closePath();}else ctx.ellipse(xx,yy,rx,ry,random()*3,0,TAU);ctx.fill();if(water){ctx.strokeStyle='#d1cfa333';ctx.lineWidth=.012;ctx.beginPath();ctx.moveTo(xx-rx*.8,yy-ry*.1);ctx.lineTo(xx-rx*.5,yy-ry*.8);ctx.lineTo(xx+rx*.3,yy-ry*.65);ctx.stroke();}}
+   if((water||Math.abs(off)>width*.45)&&random()<.35){ctx.strokeStyle=water?'#4c704e8c':'#6d794a8c';ctx.lineWidth=.018;ctx.beginPath();for(let j=0;j<3;j++){ctx.moveTo(xx,yy);ctx.quadraticCurveTo(xx+(j-1)*.035,yy-.055,xx+(j-1)*.08,yy-.09-random()*.11);}ctx.stroke();}
+  }
+ }
+ ctx.restore();const result={canvas:c,x,y,w:w/P,h:h/P};surfaceCache.set(key,result);surfacePixels+=w*h;while(surfaceCache.size>1&&(surfaceCache.size>SURFACE_LIMIT||surfacePixels>5000000)){const first=surfaceCache.keys().next().value,old=surfaceCache.get(first);surfacePixels-=old.canvas.width*old.canvas.height;surfaceCache.delete(first);}return result;
+}
+function dirtRoad(g,points,width=1.8,S=1,theme='dirt'){
+ if(!points?.length)return false;const s=surface(points,width,theme);if(s){g.drawImage(s.canvas,s.x*S,s.y*S,s.w*S,s.h*S);return true;}
+ // Readback-free fallback for canvas-limited clients.
+ g.save();g.lineJoin='round';g.lineCap='round';g.strokeStyle='#a18d6359';g.lineWidth=width*S;g.beginPath();points.forEach((p,i)=>{const [x,y]=Array.isArray(p)?p:[p.x,p.y];i?g.lineTo(x*S,y*S):g.moveTo(x*S,y*S);});g.stroke();g.restore();return true;
+}
+function stoneWalk(g,points,width=2.1,S=1){
+ dirtRoad(g,points,width,S,'gravel');const route=roundedRoute(points,width);g.save();g.scale(S,S);
+ for(let i=1;i<route.length;i++){
+  const a=route[i-1],b=route[i],length=Math.hypot(b[0]-a[0],b[1]-a[1]);if(length<.2)continue;const dx=(b[0]-a[0])/length,dy=(b[1]-a[1])/length;
+  for(let t=.15,row=0;t<length;t+=.42,row++)for(let col=-1;col<=1;col++){
+   const shift=col*width*.25+(grain(row,col,i)-.5)*.10,x=a[0]+dx*t-dy*shift,y=a[1]+dy*t+dx*shift,rx=.17+grain(col,row,9)*.06,ry=.09+grain(col,row,7)*.035;
+   g.beginPath();g.moveTo(x-rx,y-ry*.25);g.lineTo(x-rx*.6,y-ry);g.lineTo(x+rx*.6,y-ry*.9);g.lineTo(x+rx,y);g.lineTo(x+rx*.65,y+ry);g.lineTo(x-rx*.6,y+ry*.85);g.closePath();g.fillStyle=['#999782a0','#b5ac91ad','#8c8e7ca1','#b0a58b9c'][(row+col+5)%4];g.fill();g.strokeStyle='#454b3b45';g.lineWidth=.018;g.stroke();g.strokeStyle='#e6d5a635';g.lineWidth=.014;g.beginPath();g.moveTo(x-rx*.8,y-ry*.35);g.lineTo(x-rx*.5,y-ry*.8);g.lineTo(x+rx*.5,y-ry*.75);g.stroke();
+  }
+ }
+ g.restore();
+}
+
+function canalSurface(g,points,width=2.3,S=1){const s=surface(points,width,'canal',true);if(!s)return false;g.drawImage(s.canvas,s.x*S,s.y*S,s.w*S,s.h*S);return true;}
+const wetCache=new Map();
+function wetPatch(g,p,S=1,kind='swamp'){
+ const {x,y,w,h}=p,key=[w,h,kind,Math.round(x*17+y*31)].join(':');let c=wetCache.get(key);
+ if(!c){
+  const P=40;c=root.document.createElement('canvas');c.width=Math.ceil((w+.4)*P);c.height=Math.ceil((h+.4)*P);const ctx=c.getContext('2d'),data=ctx?.createImageData(c.width,c.height);if(!data?.data)return false;
+  const seed=Math.round(x*17+y*31),palette={swamp:[[58,76,61],[78,76,54],[55,55,41]],mud:[[76,72,58],[93,79,58],[61,57,44]],cave:[[33,71,77],[67,84,82],[44,51,53]],clear:[[49,99,96],[92,115,83],[66,82,60]]}[kind]||[[58,76,61],[78,76,54],[55,55,41]],rx=w/2,ry=h/2;
+  for(let py=0;py<c.height;py++)for(let px=0;px<c.width;px++){
+   const xx=px/P-.2-rx,yy=py/P-.2-ry,nx=xx/rx,ny=yy/ry,angle=Math.atan2(ny,nx),shape=1+.055*Math.sin(angle*7+seed)+.045*Math.sin(angle*11+seed*.7)+(noise(xx*3,yy*3,seed)-.5)*.1,r=Math.hypot(nx,ny)/shape;if(r>1.10)continue;
+   const edge=clamp01((r-.70)/.30),water=palette[0],bank=palette[1],shadow=palette[2],dark=clamp01((r-.90)/.17),rough=(grain(px,py,seed)-.5)*(r>.8?24:10)+(noise(xx*9,yy*10,seed)-.5)*15,
+   reflection=(noise(xx*2,yy*6,seed+8)-.5)*12+Math.sin(xx*12+yy*48)*1.5,i=(py*c.width+px)*4;
+   for(let j=0;j<3;j++)data.data[i+j]=(water[j]*(1-edge)+bank[j]*edge)*(1-dark*.45)+shadow[j]*dark*.45+rough+reflection*(1-edge);
+   data.data[i+3]=255*clamp01((1.1-r)/.12);
+  }
+  ctx.putImageData(data,0,0);ctx.save();ctx.scale(P,P);ctx.translate(.2+rx,.2+ry);let n=seed;const random=()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296);
+  // Low, horizontal reflections and flattened stones establish the same camera pitch as the actors' feet.
+  for(let i=0;i<Math.ceil(w*3);i++){const xx=(random()-.5)*w*.75,yy=(random()-.5)*h*.6;if((xx/rx)**2+(yy/ry)**2>.7)continue;ctx.strokeStyle=kind==='mud'?'#cbb99c21':'#c8e5d42d';ctx.lineWidth=.012+random()*.012;ctx.beginPath();ctx.moveTo(xx-.04-random()*.15,yy);ctx.quadraticCurveTo(xx,yy-.018,xx+.08+random()*.12,yy);ctx.stroke();}
+  for(let i=0;i<Math.ceil(w*5);i++){const a=random()*TAU,xx=Math.cos(a)*rx*.98,yy=Math.sin(a)*ry*.98,rr=.025+random()*.045;ctx.fillStyle=kind==='cave'?'#a3aba76b':'#a2a17a5c';ctx.beginPath();ctx.ellipse(xx,yy,rr,rr*.48,a*.2,0,TAU);ctx.fill();if(kind!=='cave'&&random()<.25){ctx.strokeStyle='#485f3d80';ctx.lineWidth=.014;ctx.beginPath();ctx.moveTo(xx,yy);ctx.lineTo(xx-.06,yy-.13);ctx.moveTo(xx,yy);ctx.lineTo(xx+.04,yy-.10);ctx.stroke();}}
+  ctx.restore();wetCache.set(key,c);if(wetCache.size>90)wetCache.delete(wetCache.keys().next().value);
+ }
+ g.drawImage(c,(x-.2)*S,(y-.2)*S,(w+.4)*S,(h+.4)*S);return true;
+}
+function outdoorWetlands(g,zone,S){
+ const swamp=zone.id==='taxorr',war=['frontier','bolspock'].includes(zone.id),forest=zone.id==='irrowa';if(!swamp&&!war&&!forest)return;
+ const {width,height}=root.RemnantWorld.dimensions(zone),count=swamp?24:war?13:7;
+ for(let i=0;i<count;i++){
+  const x=2+(i*13.733+7.1)%(width-7),y=2+(i*7.331+4.7)%(height-7),w=swamp?1.2+(i%4)*.58:.7+(i%3)*.45,h=w*(.43+(i%3)*.055);
+  if(!root.RemnantWorld.walkable(zone,{x:x+w/2,y:y+h/2}))continue;
+  wetPatch(g,{x,y,w,h},S,swamp?'swamp':war?'mud':'clear');
+ }
+}
+function timberBridge(g,bridge,S=1,width=3.8,depth=2.6){
+ const {x,y}=bridge,w=width/2,h=depth/2;g.save();g.translate(x*S,y*S);g.scale(S,S);
+ const quad=(inset,drop)=>{g.beginPath();g.moveTo(-w,-h+inset);g.lineTo(w,-h+.13+inset);g.lineTo(w,h+drop);g.lineTo(-w,h-.13+drop);g.closePath();};
+ quad(.05,.15);g.fillStyle='#28362a60';g.fill();quad(0,0);g.fillStyle='#5f4d35';g.fill();
+ let seed=161;const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+ for(let xx=-w+.04;xx<w-.05;xx+=.22){const t=(xx+w)/width,top=-h+t*.13,bottom=h-.13+t*.13,shade=Math.round(random()*15);g.fillStyle=`rgb(${149+shade},${121+shade},${78+shade})`;g.beginPath();g.moveTo(xx,top);g.lineTo(xx+.2,top+.006);g.lineTo(xx+.2,bottom+.006);g.lineTo(xx,bottom);g.closePath();g.fill();g.strokeStyle='#51412c55';g.lineWidth=.016;for(let j=0;j<2;j++){g.beginPath();g.moveTo(xx+.04+j*.09,top+.1);g.bezierCurveTo(xx+.12,top+.8,xx+.02,bottom-.4,xx+.06+j*.06,bottom-.08);g.stroke();}g.fillStyle='#534a3780';for(const yy of [top+.13,bottom-.13]){g.beginPath();g.arc(xx+.1,yy,.018,0,TAU);g.fill();}}
+ for(const side of [-1,1]){const yy=side*h-.15;g.strokeStyle='#493d2a';g.lineWidth=.10;g.beginPath();g.moveTo(-w,yy-.28);g.lineTo(w,yy-.15);g.stroke();g.strokeStyle='#c3a876';g.lineWidth=.036;g.stroke();for(let xx=-w+.08;xx<=w;xx+=.9){const py=yy+(xx+w)/width*.13;g.fillStyle='#705638';g.fillRect(xx-.055,py-.4,.11,.46);g.fillStyle='#c0a372';g.fillRect(xx-.055,py-.4,.11,.035);}}
+ g.restore();
+}
+
+function cubicRoad(a,b,c,d,steps=28){return Array.from({length:steps+1},(_,i)=>{const t=i/steps,u=1-t;return [u*u*u*a[0]+3*u*u*t*b[0]+3*u*t*t*c[0]+t*t*t*d[0],u*u*u*a[1]+3*u*u*t*b[1]+3*u*t*t*c[1]+t*t*t*d[1]];});}
+const outdoorGrounds=new WeakMap();
+function outdoorBackdrop(zone){
+ if(!['irrowa','taxorr','bolspock','frontier'].includes(zone.id)||!ready())return null;
+ if(outdoorGrounds.has(zone.obstacles))return outdoorGrounds.get(zone.obstacles);
+ const S=26,{width,height}=root.RemnantWorld.dimensions(zone),c=root.document.createElement('canvas');c.width=width*S;c.height=height*S;const g=c.getContext('2d',{alpha:false});if(!g)return null;
+ g.fillStyle='#344b3a';g.fillRect(0,0,c.width,c.height);terrain(g,zone.id,{x:0,y:0,w:c.width,h:c.height},S);frontierGround(g,zone,S);
+ if(zone.id==='irrowa'){
+  dirtRoad(g,[[0,37],[72,8]],1.8,S,'forest');g.save();g.scale(S,S);const stream=cubicRoad([31,0],[25,13],[44,20],[39,40]);canalSurface(g,stream,.65);g.restore();
+ }else if(zone.id==='taxorr'){const road=cubicRoad([0,37],[20,34],[41,15],[72,8]);dirtRoad(g,road,1.8,S,'swamp');for(const i of [4,9,13,18,22]){const [x,y]=road[i];wetPatch(g,{x:x-.6,y:y-.2,w:1.2,h:.48},S,'swamp');}}
+ else if(zone.id==='bolspock')dirtRoad(g,cubicRoad([0,height-3],[20,29],[40,17],[width,8]),1.8,S,'war');
+ outdoorWetlands(g,zone,S);
+ outdoorGrounds.set(zone.obstacles,c);return c;
+}
+
 function shade(g,x,y,rx,ry,alpha=.28){g.save();g.translate(x,y);g.scale(1,ry/rx);const grad=g.createRadialGradient(0,0,0,0,0,rx);if(grad?.addColorStop){grad.addColorStop(0,`rgba(4,12,11,${alpha})`);grad.addColorStop(.6,`rgba(4,12,11,${alpha*.6})`);grad.addColorStop(1,'#040c0b00');g.fillStyle=grad;}else g.fillStyle='#08130c55';g.beginPath();g.arc(0,0,rx,0,TAU);g.fill();g.restore();}
 function caveTexture(g,{x,y,w,h},S,alpha){
  const source=image('cave');
@@ -31,20 +158,7 @@ function caveTexture(g,{x,y,w,h},S,alpha){
  g.fillRect(x/unit,y/unit,w/unit,h/unit);g.restore();
  return true;
 }
-function cavePool(g,p,S){
- if(bitmap('caveprops',Math.floor(p.x+p.y)%2,g,p.x*S,p.y*S,p.w*S,p.h*S))return;
- const x=(p.x+p.w/2)*S,y=(p.y+p.h/2)*S,rx=p.w*S/2,ry=p.h*S/2;
- const water=g.createLinearGradient(x,y-ry,x,y+ry);
- water.addColorStop(0,'#193d49');water.addColorStop(.6,'#205766');water.addColorStop(1,'#31808a');
- g.save();g.beginPath();g.ellipse(x,y,rx,ry,0,0,TAU);g.fillStyle=water;g.fill();
- g.lineWidth=.10*S;g.strokeStyle='#45787c';g.stroke();
- g.clip();g.strokeStyle='#9aebe738';g.lineWidth=.022*S;
- for(let i=0;i<5;i++){
-  const shift=Math.sin(p.x*1.31+i*2.78)*rx*.32,width=rx*(.26+i*.12),dy=ry*(i-2)*.29;
-  g.beginPath();g.moveTo(x+shift-width,y+dy);g.quadraticCurveTo(x+shift,y+dy-ry*.19,x+shift+width,y+dy-ry*.06);g.stroke();
- }
- g.restore();
-}
+function cavePool(g,p,S){if(bitmap('caveprops',Math.floor(p.x+p.y)%2,g,p.x*S,p.y*S,p.w*S,p.h*S))return;wetPatch(g,p,S,'cave');}
 function caveGround(g,bounds,pools,S=1,deep=false){
  g.fillStyle=deep?'#3f3e55':'#335454';g.fillRect(bounds.x,bounds.y,bounds.w,bounds.h);
  const textured=caveTexture(g,bounds,S,.84);
@@ -59,13 +173,12 @@ function tombStone(g,w,h,S){
  g.fillStyle='#594d40';g.fillRect(0,0,w,h);
  terrain(g,'solgaard',{x:0,y:0,w,h},S,.73);
  g.fillStyle='#85624162';g.fillRect(0,0,w,h);
- g.strokeStyle='#30292388';g.lineWidth=.032*S;
- g.beginPath();
- for(let y=0,row=0;y<h/S;y+=.93,row++){
-  g.moveTo(0,y*S);g.lineTo(w,y*S);
-  for(let x=(row%2)*.75;x<w/S;x+=1.5){g.moveTo(x*S,y*S);g.lineTo(x*S,(y+.93)*S);}
+ g.save();g.scale(S,S);
+ for(let row=0,y=.2;y<h/S;y+=.61,row++)for(let x=-.6+(row%2)*.52;x<w/S;x+=1.09){
+  const j=grain(Math.round(x*17),row,517),cx=x+(j-.5)*.08,cy=y+(j-.5)*.05,ww=.46+j*.04,hh=.245;
+  g.beginPath();g.moveTo(cx-ww,cy-hh*.8);g.lineTo(cx-ww*.7,cy-hh);g.lineTo(cx+ww*.92,cy-hh*.94);g.lineTo(cx+ww,cy+hh*.64);g.lineTo(cx+ww*.7,cy+hh);g.lineTo(cx-ww*.9,cy+hh*.9);g.closePath();g.fillStyle=j<.5?'#b9a38315':'#332e291c';g.fill();g.strokeStyle='#2e2a2648';g.lineWidth=.024;g.stroke();g.strokeStyle='#ceb68e23';g.lineWidth=.016;g.beginPath();g.moveTo(cx-ww*.7,cy-hh*.87);g.lineTo(cx+ww*.85,cy-hh*.81);g.stroke();
  }
- g.stroke();
+ g.restore();
 }
 function tombGround(g,zone,S=1){
  const world=root.RemnantWorld,{width,height}=world.dimensions(zone),w=width*S,h=height*S;
@@ -79,11 +192,10 @@ function tombGround(g,zone,S=1){
  for(const side of [-1,1]){
   g.beginPath();g.moveTo(edge(1,side),S);
   for(let y=1;y<=height;y+=.25)g.lineTo(edge(y,side),y*S);
-  g.lineWidth=.64*S;g.strokeStyle='#312b28';g.stroke();
-  g.lineWidth=.17*S;g.strokeStyle='#a08761';g.stroke();
-  for(let y=1.2;y<height;y+=1.15){
-   const x=edge(y,side),shift=Math.sin(y*11.7+side)*.15;
-   g.strokeStyle='#b79e712e';g.lineWidth=.065*S;g.beginPath();g.moveTo(x,y*S);g.lineTo(x+(.65+shift)*S*side,(y-.35+shift)*S);g.stroke();
+  g.lineWidth=.42*S;g.strokeStyle='#211f1b77';g.stroke();
+  for(let y=.8;y<height;y+=.42){
+   const x=edge(y,side),j=grain(Math.round(y*19),side,113),w=(.12+j*.035)*S,h=(.17+j*.025)*S,yy=y*S;
+   g.beginPath();g.moveTo(x-w,yy-h*.7);g.lineTo(x-w*.6,yy-h);g.lineTo(x+w*.85,yy-h*.86);g.lineTo(x+w,yy+h*.7);g.lineTo(x+w*.6,yy+h);g.lineTo(x-w*.8,yy+h*.87);g.closePath();g.fillStyle=j<.5?'#726851':'#84785e';g.fill();g.strokeStyle='#28272188';g.lineWidth=.018*S;g.stroke();g.strokeStyle='#cab38a59';g.lineWidth=.024*S;g.beginPath();g.moveTo(x-w*.75,yy-h*.6);g.lineTo(x-w*.45,yy-h*.8);g.lineTo(x+w*.68,yy-h*.68);g.stroke();
   }
  }
  for(const [i,y] of [4.3,13.8,21.1,29.4,37.8,45.6,53.5,60.3].entries()){
@@ -124,14 +236,16 @@ function caveScenery(g,bounds,pools,items,S){
  for(const o of items.obstacles)obstacle(g,o,{S,zoneId:'cave'});
  for(const p of items.props||[])frontierProp(g,p,S);
 }
+const caveBackgrounds=new WeakMap();
 function caveBackdrop(zone){
  if(!caveReady())return null;
+ if(caveBackgrounds.has(zone.obstacles))return caveBackgrounds.get(zone.obstacles);
  const {width,height}=root.RemnantWorld.dimensions(zone),S=28,c=root.document.createElement('canvas');
  c.width=width*S;c.height=height*S;
  const g=c.getContext('2d',{alpha:false});
  if(!g)return null;
  caveScenery(g,{x:0,y:0,w:c.width,h:c.height},zone.obstacles.filter(o=>o.type==='cavePool'),zone,S);
- return c;
+ caveBackgrounds.set(zone.obstacles,c);return c;
 }
 function caveWall(g,o,S){
  const {x,y,w,h}=o,horizontal=w>=h,length=horizontal?w:h,width=horizontal?h:w;
@@ -210,8 +324,7 @@ function frontierProp(g,o,S=1){
  if(bitmap('frontier',index,g,box.x*S,box.y*S,w,h))return true;
  g.save();g.fillStyle=o.type==='medicalTent'?'#c4b9a1':o.type==='crater'?'#202321':'#75694f';g.strokeStyle='#302d24';g.lineWidth=.04*S;if(o.type==='palisade'){for(let i=0;i<5;i++){const xx=x-w/2+i*w/5;g.beginPath();g.moveTo(xx,y);g.lineTo(xx,y-h*.8);g.lineTo(xx+w/10,y-h);g.lineTo(xx+w/5,y-h*.8);g.lineTo(xx+w/5,y);g.closePath();g.fill();g.stroke();}}else if(o.type==='wheel'){g.beginPath();g.ellipse(x,y,w/2,w/3,0,0,TAU);g.stroke();for(let i=0;i<6;i++){g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(i*TAU/6)*w/2,y+Math.sin(i*TAU/6)*w/3);g.stroke();}}else{g.fillRect(x-w/2,y-h,w,h);g.strokeRect(x-w/2,y-h,w,h);}g.restore();return true;}
 function frontierGround(g,zone,S=1){if(zone.id==='mawles'){mawlesGround(g,zone,S);return;}if(zone.id!=='frontier')return;g.save();const d=root.RemnantWorld?.dimensions(zone)||{width:96,height:52};g.beginPath();g.moveTo(0,0);g.lineTo(24*S,0);g.lineTo(60.4*S,d.height*S);g.lineTo(0,d.height*S);g.closePath();g.fillStyle='#8c80622e';g.fill();
- if(zone.road){for(let i=1;i<3;i++){const a=zone.road[i-1],b=zone.road[i],length=Math.hypot(b.x-a.x,b.y-a.y),nx=-(b.y-a.y)/length*1.1,ny=(b.x-a.x)/length*1.1;g.save();g.beginPath();g.moveTo((a.x+nx)*S,(a.y+ny)*S);g.lineTo((b.x+nx)*S,(b.y+ny)*S);g.lineTo((b.x-nx)*S,(b.y-ny)*S);g.lineTo((a.x-nx)*S,(a.y-ny)*S);g.closePath();g.clip();g.fillStyle='#807e6e';g.fillRect(0,0,d.width*S,d.height*S);terrain(g,'solgaard',{x:0,y:0,w:d.width*S,h:d.height*S},S,.96);g.restore();}
- g.beginPath();zone.road.slice(2).forEach((p,i)=>i?g.lineTo(p.x*S,p.y*S):g.moveTo(p.x*S,p.y*S));g.strokeStyle='#a093712d';g.lineWidth=1.5*S;g.stroke();}g.restore();}
+ if(zone.road){stoneWalk(g,zone.road.slice(0,3),2.1,S);dirtRoad(g,zone.road.slice(2),1.5,S,'war');}g.restore();}
 function obstacle(g,o,{S=1,zoneId='irrowa',viewer=null,landmarks=[]}={}){
  if(zoneId==='arragona'&&arragonaProp(g,o,S,viewer))return true;
  if(o.type==='caveWall')return caveWall(g,o,S);
@@ -263,20 +376,7 @@ function resource(g,object,S=1,now=0){
  if(object.type==='copper'&&glint>.9){g.globalAlpha*=Math.min(.45,(glint-.9)*4);g.fillStyle='#ffebc5';g.beginPath();g.arc(w*.15,-h*.54,.022*S,0,TAU);g.fill();}
  g.restore();return true;
 }
-function frontierArenaRoad(g,points,S){
- const draw=offset=>{
-  g.beginPath();
-  for(const [i,p]of points.entries()){
-   if(i)g.lineTo(p.x*S,(p.y+offset)*S);
-   else g.moveTo(p.x*S,(p.y+offset)*S);
-  }
-  g.stroke();
- };
- g.save();g.lineJoin='round';g.lineCap='round';
- g.strokeStyle='#baa47c37';g.lineWidth=1.95*S;draw(0);
- g.strokeStyle='#29232245';g.lineWidth=.10*S;draw(-.48);draw(.48);
- g.restore();
-}
+function frontierArenaRoad(g,points,S){dirtRoad(g,points,1.95,S,'war');}
 function arena(g,layout,S=60){const {theme}=layout,w=20*S,h=12*S;if(theme==='tomb'){
  tombStone(g,w,h,S);
  g.save();g.translate(10*S,6*S);g.scale(S,S);g.strokeStyle='#d5b47b68';g.lineWidth=.05;
@@ -292,9 +392,9 @@ function arena(g,layout,S=60){const {theme}=layout,w=20*S,h=12*S;if(theme==='tom
  valeGround(g,{width:20,height:12,pools:[],ridge:[],trails:layout.trails},S,layout.seed);
  for(let i=0;i<28;i++)meadowProp(g,{x:(i*7.31)%20,y:.76+(i*2.37)%10.5,type:i%4?'meadowGrass':'flowers',size:.6,variant:i%5},S);
  return true;
-}if(layout.waterfallBackdrop&&!image('mawles'))return false;if(!terrain(g,theme,{x:0,y:0,w,h},S,.86))return false;const path=g.createLinearGradient(0,h,w,0);if(path?.addColorStop){path.addColorStop(0,theme==='frontier'?'#83735720':theme==='war'?'#7b695148':'#aca17c55');path.addColorStop(1,theme==='frontier'?'#83735720':theme==='swamp'?'#273c3222':'#8d805c40');g.strokeStyle=path;}else g.strokeStyle='#96815b44';g.lineWidth=(theme==='frontier'?1.2:1.65)*S;g.lineCap='round';g.beginPath();g.moveTo(0,h*.85);g.bezierCurveTo(w*.3,h*.75,w*.7,h*.55,w,h*.25);g.stroke();
- if(theme==='brook'){g.strokeStyle='#102d3088';g.lineWidth=1.5*S;g.beginPath();g.moveTo(.5*S,.8*S);g.bezierCurveTo(5.5*S,1.3*S,7.7*S,3.1*S,8.5*S,5.7*S);g.bezierCurveTo(9.3*S,8.3*S,12.5*S,9.8*S,20*S,11*S);g.stroke();g.strokeStyle='#74989888';g.lineWidth=1.05*S;g.stroke();g.strokeStyle='#d1e0d644';g.lineWidth=.018*S;for(let i=0;i<24;i++){g.beginPath();g.moveTo((1.3+i*.75)*S,(1.25+i*.4)*S);g.lineTo((1.6+i*.75)*S,(1.2+i*.4)*S);g.stroke();}}
- if(theme==='swamp'){const grade=g.createLinearGradient(0,h,w,0);if(grade?.addColorStop){grade.addColorStop(0,'#79995625');grade.addColorStop(1,'#0d303d50');g.fillStyle=grade;g.fillRect(0,0,w,h);}for(let i=0;i<16;i++){const x=(1+(i*7.31)%18)*S,y=(1+(i*3.77)%10)*S;g.fillStyle='#a279ba23';g.beginPath();g.ellipse(x,y,(.1+i%3*.07)*S,.08*S,i,0,TAU);g.fill();}}
+}if(layout.waterfallBackdrop&&!image('mawles'))return false;if(!terrain(g,theme,{x:0,y:0,w,h},S,.86))return false;if(theme!=='frontier'||!layout.road)dirtRoad(g,cubicRoad([0,10.2],[6,9],[14,6.6],[20,3]),theme==='frontier'?1.2:1.65,S,theme==='swamp'?'swamp':theme==='war'?'war':'forest');
+ if(theme==='brook')canalSurface(g,[...cubicRoad([.5,.8],[5.5,1.3],[7.7,3.1],[8.5,5.7]),...cubicRoad([8.5,5.7],[9.3,8.3],[12.5,9.8],[20,11]).slice(1)],1.05,S);
+ if(['swamp','war','frontier'].includes(theme))for(let i=0;i<(theme==='swamp'?9:4);i++){const x=1+(i*7.31)%17,y=1+(i*3.77)%9;wetPatch(g,{x,y,w:theme==='swamp'?1.1+i%3*.4:.8+i%3*.3,h:.5+i%3*.13},S,theme==='swamp'?'swamp':'mud');}
  if(theme==='war'||theme==='frontier'){for(let i=0;i<12;i++)shade(g,((i*7.9)%19+.5)*S,((i*3.7)%10+1)*S,(.3+i%3*.2)*S,.2*S,.45);}
  if(theme==='frontier'&&layout.road)frontierArenaRoad(g,layout.road,S);
  if(theme==='mawles'){mawlesArenaGround(g,layout,S);for(let i=0;i<50;i++)meadowProp(g,{x:(i*7.31)%20,y:(i*3.79)%12,type:'flowers',size:.5,variant:i%5},S);}
@@ -332,9 +432,7 @@ function meadowProp(g,o,S=1){const type=o.type;
  g.restore();return true;
 }
 function mawlesGround(g,zone,S=1){g.save();g.scale(S,S);const d=root.RemnantWorld.dimensions(zone),grade=g.createLinearGradient(0,0,d.width,d.height);grade.addColorStop(0,'#d7e8ad30');grade.addColorStop(.5,'#f6e9aa15');grade.addColorStop(1,'#b8d89725');g.fillStyle=grade;g.fillRect(0,0,d.width,d.height);
- // A pale gravel walk links the entrance, Simon, the lake and the sealed cave.
- g.lineCap='round';g.lineJoin='round';for(const [w,color]of [[2.35,'#687d4b42'],[1.8,'#d5c49299'],[1.48,'#e9d9ac55']]){g.lineWidth=w;g.strokeStyle=color;g.beginPath();zone.road.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.stroke();}
- for(let j=1;j<zone.road.length;j++){const a=zone.road[j-1],b=zone.road[j],d=Math.hypot(b.x-a.x,b.y-a.y);for(let i=0;i<d*4;i++){const t=i/(d*4),side=Math.sin(i*19.31+j*8)*.68,x=a.x+(b.x-a.x)*t-(b.y-a.y)/d*side,y=a.y+(b.y-a.y)*t+(b.x-a.x)/d*side;g.fillStyle=i%3?'#857f5b30':'#fff3ca48';g.beginPath();g.ellipse(x,y,.035+(i%3)*.018,.024,i,0,TAU);g.fill();}}
+ dirtRoad(g,zone.road,1.8,1,'gravel');
  if(image('ridge')){for(const [i,x,w,h]of [[0,-.2,30.5,7.6],[1,28,31,7.4],[2,56,29.5,7.3]])bitmap('ridge',i,g,x,-2,w,h);}
  if(!bitmap('mawles',0,g,2,-.6,36,15.5)){
  const lake=zone.lake;if(lake){const {x,y,w,h}=lake;shade(g,x+w/2,y+h/2,w*.56,h*.65,.3);g.fillStyle='#c0c89b';g.beginPath();g.ellipse(x+w/2,y+h/2,w*.53,h*.6,0,0,TAU);g.fill();const water=g.createLinearGradient(x,y,x,y+h);water.addColorStop(0,'#378f98');water.addColorStop(.45,'#6bbdb2');water.addColorStop(1,'#97d4bc');g.fillStyle=water;g.beginPath();g.ellipse(x+w/2,y+h/2,w*.5,h*.52,0,0,TAU);g.fill();g.strokeStyle='#e0f4d47a';g.lineWidth=.035;g.stroke();for(let i=0;i<48;i++){const u=(i*.61803398875)%1,v=(i*.381966011)%1,xx=x+u*w,yy=y+v*h;if(((xx-x-w/2)/(w*.46))**2+((yy-y-h/2)/(h*.47))**2>1)continue;meadowProp(g,{x:xx,y:yy,type:'lotus',size:.4+(i%4)*.16});}}
@@ -344,8 +442,10 @@ function mawlesGround(g,zone,S=1){g.save();g.scale(S,S);const d=root.RemnantWorl
  }
  const cave=root.RemnantWorld.MAWLES_CAVE;if(!bitmap('ridge',3,g,cave.x-3.4,cave.y-4.5,6.8,4.5)){shade(g,cave.x,cave.y,3,1.3,.5);g.fillStyle='#6e8376';g.beginPath();g.ellipse(cave.x,cave.y-1.1,2.7,2.5,0,Math.PI,0);g.lineTo(cave.x+2.7,cave.y);g.lineTo(cave.x-2.7,cave.y);g.fill();const dark=g.createRadialGradient(cave.x,cave.y,.2,cave.x,cave.y,2.3);dark.addColorStop(0,'#101c26');dark.addColorStop(1,'#263b3d');g.fillStyle=dark;g.beginPath();g.ellipse(cave.x,cave.y-.2,1.45,2.5,0,Math.PI,0);g.lineTo(cave.x+1.45,cave.y);g.lineTo(cave.x-1.45,cave.y);g.fill();meadowProp(g,{x:cave.x+1.5,y:cave.y-.2,type:'crystal'});}g.restore();}
 // One bounded bitmap per active Mawles visit. Tall scenery still draws in depth order.
+const mawlesBackgrounds=new WeakMap();
 function mawlesBackdrop(zone){
  if(!ready()||!image('mawles')||!image('ridge'))return null;
+ if(mawlesBackgrounds.has(zone.obstacles))return mawlesBackgrounds.get(zone.obstacles);
  const pixelsPerMetre=32,{width,height}=root.RemnantWorld.dimensions(zone);
  const bitmap=root.document.createElement('canvas');
  bitmap.width=width*pixelsPerMetre;bitmap.height=height*pixelsPerMetre;
@@ -354,7 +454,7 @@ function mawlesBackdrop(zone){
  if(!terrain(ctx,zone.id,{x:0,y:0,w:bitmap.width,h:bitmap.height},pixelsPerMetre))return null;
  mawlesGround(ctx,zone,pixelsPerMetre);
  for(const prop of (zone.props||[]).filter(isMawlesGroundCover).sort((a,b)=>a.y-b.y))meadowProp(ctx,prop,pixelsPerMetre);
- return bitmap;
+ mawlesBackgrounds.set(zone.obstacles,bitmap);return bitmap;
 }
 function isMawlesGroundCover(prop){return prop.type==='flowers'||prop.type==='meadowGrass';}
 
@@ -368,21 +468,13 @@ function valeGround(g,{width,height,pools,ridge,trails},S,seed=61493){
  };
  const stroke=(points,w,color)=>{path(points);g.strokeStyle=color;g.lineWidth=w;g.stroke();};
  g.lineJoin='round';g.lineCap='round';
- for(const [w,color]of [[2.7,'#52734b8c'],[2.25,'#8b966044'],[1.75,'#bbad7790']]){
-  for(const trail of trails)stroke(trail,w,color);
- }
+ for(const trail of trails)dirtRoad(g,trail,1.75,1,'forest');
  const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
  const oval=(x,y,rx,ry,color)=>{
   g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,TAU);g.fill();
  };
- for(const trail of trails)for(let i=1;i<trail.length;i++){
-  const [ax,ay]=trail[i-1],[bx,by]=trail[i],len=Math.hypot(bx-ax,by-ay),dx=(bx-ax)/len,dy=(by-ay)/len;
-  for(let t=.1;t<len;t+=.24){
-   const offset=(random()-.5)*2,x=ax+t*dx-offset*dy,y=ay+t*dy+offset*dx;
-   oval(x,y,.026+random()*.13,.023+random()*.053,random()<.55?'#504d345a':'#dcd18a66');
-  }
- }
  for(const {x,y,w,h}of pools){
+  if(root.RemnantVeyrathArt?.pond(g,{x,y,w,h},1))continue;
   const cx=x+w/2,cy=y+h/2;
   oval(cx,cy,w/2+.35,h/2+.24,'#a2ad75');
   const water=g.createLinearGradient(x,y,x+w,y+h);
@@ -412,7 +504,7 @@ function valeGround(g,{width,height,pools,ridge,trails},S,seed=61493){
 }
 const valeBackgrounds=new WeakMap();
 function valeBackdrop(zone){
- if(!image('ground')||!image('ridge')||!image('mawles'))return null;
+ if(!image('ground')||!image('ridge')||!image('mawles')||!image('veyrath'))return null;
  if(valeBackgrounds.has(zone.obstacles))return valeBackgrounds.get(zone.obstacles);
  const S=26,c=root.document.createElement('canvas');c.width=zone.width*S;c.height=zone.height*S;
  const g=c.getContext('2d',{alpha:false});if(!g)return null;
@@ -478,21 +570,7 @@ function arragonaBackdrop(zone){
   g.fillStyle='#576b363b';g.fillRect(pen.x,pen.y,pen.w,pen.h);
   for(let i=0;i<75;i++)dot(pen.x+random()*pen.w,pen.y+random()*pen.h,.07+random()*.19,.035,'#cabb743d');
  }
- for(const [color,width]of [['#637c514e',2.5],['#aa996d',2.16],['#c3aa78',1.91]]){
-  for(const road of zone.roads)line(road,color,width);
- }
- for(const road of zone.roads)for(let i=1;i<road.length;i++){
-  const [ax,ay]=road[i-1],[bx,by]=road[i],length=Math.hypot(bx-ax,by-ay);
-  const dx=(bx-ax)/length,dy=(by-ay)/length;
-  for(let t=.14;t<length;t+=.12){
-   const offset=(random()-.5)*1.79,x=ax+t*dx-offset*dy,y=ay+t*dy+offset*dx;
-   const edge=Math.abs(offset)>.73;
-   if(edge&&random()<.57){
-    const h=.08+random()*.10;
-    line([[x,y],[x+(random()-.5)*.10,y-h]],random()<.5?'#68734b82':'#a99f5d98',.023);
-   }else dot(x,y,.018+random()*.094,.018+random()*.041,random()<.5?'#7e6b513d':'#f9e5ab4a');
-  }
- }
+ for(const road of zone.roads)dirtRoad(g,road,1.91,1,'village');
  const hub=zone.commons;
  dot(hub.x,hub.y,6.25,3.7,'#887e55');
  dot(hub.x,hub.y,6.1,3.55,'#a79672');
@@ -507,30 +585,8 @@ function arragonaBackdrop(zone){
   }
  }
  const canal=zone.canal.map(({x,y})=>[x,y]);
- line(canal,'#516641',5.1);
- line(canal,'#abb481',4.62);
- line(canal,'#668872',4.18);
- line(canal,'#547e73',3.8);
- line(canal.map(([x,y])=>[x+.32,y]),'#78a99b',2.14);
- line(canal.map(([x,y])=>[x+.71,y]),'#99bd9f50',1.18);
- for(let i=0;i<410;i++){
-  const y=random()*zone.height,p=zone.canal[Math.min(zone.canal.length-1,Math.round(y))];
-  const x=p.x+(random()-.5)*3.92,w=.035+random()*.37;
-  line([[x-w,y],[x,y-.04],[x+w,y-.01]],i%4?'#cbedc74d':'#345f606e',.024+random()*.042);
- }
- for(const {x,y}of zone.bridges){
-  g.fillStyle='#364737aa';g.fillRect(x-2.87,y-1.25,5.9,2.9);
-  g.fillStyle='#665039';g.fillRect(x-2.9,y-1.34,5.8,2.68);
-  for(let j=0;j<17;j++){
-   const px=x-2.83+j*.335;
-   g.fillStyle=['#ad8b5a','#bc9a68','#a58052'][j%3];g.fillRect(px,y-1.25,.306,2.5);
-   line([[px+.10,y-1.21],[px+.17,y+1.18]],'#644a346c',.026);
-  }
-  for(const side of [-1,1]){
-   line([[x-2.9,y+side*1.27],[x+2.9,y+side*1.27]],'#674e35',.21);
-   line([[x-2.9,y+side*1.31],[x+2.9,y+side*1.31]],'#d6ae72',.06);
-  }
- }
+ canalSurface(g,canal,3.8);
+ for(const bridge of zone.bridges)timberBridge(g,bridge,1,5.8,2.5);
  const flowerClusters=[[19.8,16.1],[21.4,31.4],[33.5,22.6],[46,27.9],[57.6,15],[61,25.9],[72,23.4],[76.8,28.4],[33,43]];
  for(const [cx,cy]of flowerClusters)for(let i=0;i<36;i++){
   const x=cx+(random()-.5)*3.4,y=cy+(random()-.5)*2.0,height=.08+random()*.15;
@@ -636,10 +692,10 @@ function mawlesMotion(g,zone,now=0,S=1){
 }
 function mawlesArenaGround(g,layout,S=60){g.save();g.scale(S,S);
  if(layout.meadowStyle==='stone'){const glow=g.createRadialGradient(13,4,0,13,4,13);glow.addColorStop(0,'#f5df8d35');glow.addColorStop(1,'#f5df8d00');g.fillStyle=glow;g.fillRect(0,0,20,12);for(const o of layout.obstacles.filter(o=>o.type==='rock')){g.fillStyle='#c8b88932';g.beginPath();g.ellipse(o.x,o.y,.9+o.r,.35+o.r*.35,-.3,0,TAU);g.fill();for(let i=0;i<12;i++){g.fillStyle=i%2?'#e8dbb477':'#58664e44';g.beginPath();g.ellipse(o.x+Math.cos(i*2.4)*(o.r+.4),o.y+Math.sin(i*2.4)*(o.r+.3),.05,.03,i,0,TAU);g.fill();}}}
- if(layout.meadowStyle==='garden'){g.lineWidth=1;g.strokeStyle='#e4d5af66';g.lineCap='round';g.beginPath();g.moveTo(0,8.6);g.bezierCurveTo(7,7.2,12,4.5,20,3);g.stroke();for(let i=0;i<7;i++)for(const side of [-1,1])meadowProp(g,{x:4.5+i*1.7,y:6.8-i*.33+side*1.2,type:'flowers',size:.7,variant:i%3});}
+ if(layout.meadowStyle==='garden'){dirtRoad(g,cubicRoad([0,8.6],[7,7.2],[12,4.5],[20,3]),1,1,'gravel');for(let i=0;i<7;i++)for(const side of [-1,1])meadowProp(g,{x:4.5+i*1.7,y:6.8-i*.33+side*1.2,type:'flowers',size:.7,variant:i%3});}
  const b=layout.waterfallBackdrop;if(b)bitmap('mawles',0,g,b.x,b.y,b.w,b.h);g.restore();}
 function arenaMotion(g,layout,now=0,S=60){const b=layout.waterfallBackdrop;if(!b)return;const scale=b.w/36;g.save();g.translate((b.x-2*scale)*S,(b.y+.6*scale)*S);mawlesMotion(g,{id:'mawles'},now,scale*S);g.restore();}
 const mapPreviews=new WeakMap();
-function minimap(zone){if(!ready()||zone.id==='frontier'&&!image('frontier')||zone.id==='mawles'&&(!image('mawles')||!image('ridge')))return null;if(mapPreviews.has(zone))return mapPreviews.get(zone);const d=root.RemnantWorld.dimensions(zone),S=12,c=root.document.createElement('canvas');c.width=Math.round(d.width*S);c.height=Math.round(d.height*S);const g=c.getContext('2d');g.fillStyle='#293d32';g.fillRect(0,0,c.width,c.height);const bounds={x:0,y:0,w:c.width,h:c.height};if(zone.tomb){const background=tombBackdrop(zone);if(!background)return null;g.drawImage(background,0,0,c.width,c.height);}else if(zone.id==='arragona'||zone.id==='beast-vale'){const village=zone.id==='arragona',background=village?arragonaBackdrop(zone):valeBackdrop(zone);if(!background||village&&!image('arragona'))return null;g.drawImage(background,0,0,c.width,c.height);const depth=o=>o.y+(o.h||0);for(const o of [...zone.obstacles,...(village?zone.props:[])].sort((a,b)=>depth(a)-depth(b)))obstacle(g,o,{S,zoneId:zone.id});}else if(zone.cave){if(!caveReady())return null;caveScenery(g,bounds,zone.obstacles.filter(o=>o.type==='cavePool'),zone,S);}else{if(!terrain(g,zone.id,bounds,S))return null;frontierGround(g,zone,S);for(const p of zone.props||[])frontierProp(g,p,S);for(const o of [...zone.obstacles].sort((a,b)=>a.y+(a.h||0)-b.y-(b.h||0)))obstacle(g,o,{S,zoneId:zone.id});}let url=null;try{url=c.toDataURL('image/png');}catch{/* Some file:// browsers disallow canvas readback; use the existing vector minimap. */}mapPreviews.set(zone,url);return url;}
-root.RemnantWorldArt={valeBackdrop,arragonaBackdrop,arragonaProp,tombGround,tombBackdrop,caveGround,caveBackdrop,caveReady,mawlesBackdrop,isMawlesGroundCover,arenaMotion,mawlesArenaGround,MAWLES_FLOW_MS,meadowProp,mawlesGround,mawlesMotion,ATLAS,GROUND,RESOURCE,RESOURCE_ART,image,ready,minimap,bitmap,terrain,frontierGround,frontierProp,frontierObstacleOpacity,FRONTIER_PROPS,obstacle,resource,arena,fire,atmosphere};
+function minimap(zone){if(!ready()||zone.id==='frontier'&&!image('frontier')||zone.id==='mawles'&&(!image('mawles')||!image('ridge')))return null;if(mapPreviews.has(zone))return mapPreviews.get(zone);const d=root.RemnantWorld.dimensions(zone),S=12,c=root.document.createElement('canvas');c.width=Math.round(d.width*S);c.height=Math.round(d.height*S);const g=c.getContext('2d');g.fillStyle='#293d32';g.fillRect(0,0,c.width,c.height);const bounds={x:0,y:0,w:c.width,h:c.height};if(zone.tomb){const background=tombBackdrop(zone);if(!background)return null;g.drawImage(background,0,0,c.width,c.height);}else if(zone.id==='arragona'||zone.id==='beast-vale'){const village=zone.id==='arragona',background=village?arragonaBackdrop(zone):valeBackdrop(zone);if(!background||village&&!image('arragona'))return null;g.drawImage(background,0,0,c.width,c.height);const depth=o=>o.y+(o.h||0);for(const o of [...zone.obstacles,...(village?zone.props:[])].sort((a,b)=>depth(a)-depth(b)))obstacle(g,o,{S,zoneId:zone.id});}else if(zone.cave){if(!caveReady())return null;caveScenery(g,bounds,zone.obstacles.filter(o=>o.type==='cavePool'),zone,S);}else{const background=outdoorBackdrop(zone);if(background)g.drawImage(background,0,0,c.width,c.height);else{if(!terrain(g,zone.id,bounds,S))return null;frontierGround(g,zone,S);}for(const p of zone.props||[])frontierProp(g,p,S);for(const o of [...zone.obstacles].sort((a,b)=>a.y+(a.h||0)-b.y-(b.h||0)))obstacle(g,o,{S,zoneId:zone.id});}let url=null;try{url=c.toDataURL('image/png');}catch{/* Some file:// browsers disallow canvas readback; use the existing vector minimap. */}mapPreviews.set(zone,url);return url;}
+root.RemnantWorldArt={wetPatch,timberBridge,dirtRoad,canalSurface,cubicRoad,outdoorBackdrop,valeBackdrop,arragonaBackdrop,arragonaProp,tombGround,tombBackdrop,caveGround,caveBackdrop,caveReady,mawlesBackdrop,isMawlesGroundCover,arenaMotion,mawlesArenaGround,MAWLES_FLOW_MS,meadowProp,mawlesGround,mawlesMotion,ATLAS,GROUND,RESOURCE,RESOURCE_ART,image,ready,minimap,bitmap,terrain,frontierGround,frontierProp,frontierObstacleOpacity,FRONTIER_PROPS,obstacle,resource,arena,fire,atmosphere};
 })(globalThis);

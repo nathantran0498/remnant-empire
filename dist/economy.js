@@ -317,6 +317,7 @@ function materialDrops(members,zoneId,random=Math.random){
   if(rule.zone!==zoneId||rule.chance!==undefined&&random()>=rule.chance)continue;
   counts[rule.id]=(counts[rule.id]||0)+R.rollInt(rule.min,rule.max,random);
  }
+ for(const member of members)if(zoneId==='veyrath'&&member.type==='vaulden'){const roll=random(),ids=roll<.35?['fish']:roll<.7?['water-spirit']:['fish','water-spirit'];for(const id of ids)counts[id]=(counts[id]||0)+R.rollInt(2,5,random);}
  return Object.entries(counts).map(([id,amount])=>({kind:'material',id,amount}));
 }
 const COOKING_DROPS={};
@@ -332,6 +333,8 @@ foodDrops('beast-vale',['shadowLeopard','blackWolf','littleScorpion'],'meat',1,2
 for(const [zone,types]of Object.entries({irrowa:['bandit'],taxorr:['lumberjack'],bolspock:['poisonSoldier'],frontier:['frontierThief','frontierInfantry'],'beast-vale':['mutantCrab'],'lake-tomb':['tombDigger','tombBrawler','tombThief']}))foodDrops(zone,types,'fish',1,2,.6);
 for(const zone of ['mawles-cave','mawles-cave-depths'])foodDrops(zone,['caveBear'],'honey',1,2,.35);
 foodDrops('beast-vale',['stormRaptor','shadowLeopard'],'honey',1,2,.35);
+foodDrops('veyrath',['ironBoar'],'meat',1,2);foodDrops('veyrath',['ashVulture'],'bird-meat',1,2);foodDrops('veyrath',['lostSentinel'],'fish',1,2);
+MATERIAL_DROPS.ironBoar={zone:'veyrath',id:'fine-hide',min:2,max:5};MATERIAL_DROPS.ashVulture={zone:'veyrath',id:'fine-hide',min:2,max:5};MATERIAL_DROPS.waterEffigy={zone:'veyrath',id:'water-spirit',min:2,max:5};
 const integer=(n,fallback=0,max=MAX_COUNT)=>Number.isFinite(Number(n))?Math.min(max,Math.max(0,Math.floor(Number(n)))):fallback;
 function normalize(p){if(p.testServer===true)Object.defineProperty(p,'relz',{enumerable:true,configurable:true,get:()=>999999999,set:()=>{}});else p.relz=p.relz===undefined?100:integer(p.relz,0,MAX_RELZ);p.consumables=Object.fromEntries(Object.keys(ITEMS).map(id=>[id,integer(p.consumables?.[id])]));p.recallStones=integer(p.recallStones);p.companionTokens=integer(p.companionTokens);p.recallCoachId=root.RemnantWorld?.COACHES?.[p.recallCoachId]?p.recallCoachId:'coach-solgaard';p.knowledgeScrolls=Object.fromEntries(Object.keys(KNOWLEDGE_SCROLLS).map(id=>[id,integer(p.knowledgeScrolls?.[id])]));p.itemLoadout=Array.from({length:4},(_,i)=>ITEMS[p.itemLoadout?.[i]]?p.itemLoadout[i]:null);delete p.soldEquipment;if(!p.gearCounts||typeof p.gearCounts!=='object'||Array.isArray(p.gearCounts))p.gearCounts={};return p;}
 const format=n=>integer(n,0,MAX_RELZ).toLocaleString('en-US');

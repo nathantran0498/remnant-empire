@@ -25,6 +25,7 @@ ATLAS.beastvale={width:960,height:320,cols:3,rows:1,rects:[
 ]};
 // Frame atlases share the same texture cache, draw path and alpha picking as all actors.
 for(const pack of root.RemnantForestMotion?.PACKS||[])for(const [type,sheet]of Object.entries(pack.SHEETS))ATLAS[pack.region+'-'+type]=sheet;
+ATLAS.maren={width:144,height:192,cols:1,rows:1,rects:[[0,0,144,192,0,0,144,192]]};
 const VALE_ART=['mutantCrab','stormRaptor','greatScorpion'];
 ATLAS.envoy={width:289,height:360,cols:1,rows:1,rects:[[0,0,289,360,0,0,289,360]]};
 const TOMB_ACTORS=['tombDigger','tombMage','tombBrawler','tombThief','tattankhamun','tombMummy','isaac','tombChest'];
@@ -33,7 +34,7 @@ const MAWLES_FOES=['flowerchomper','silverlion','monkey'];
 const CAVE_PORTRAITS=['venomCobra','caveApe','venomSpider','venomScorpion'];
 const REUSED_FOE_ART={caveApe:'monkey',caveBear:'bearCub',shadowLeopard:'leopard',blackWolf:'wolf',littleScorpion:'venomScorpion'};
 const VALE_TINTS={shadowLeopard:'grayscale(.92) brightness(.72) contrast(1.12)',blackWolf:'grayscale(.9) brightness(.7) contrast(1.08)'};
-const FLYING_FOES=['bat','racule','stormRaptor'];
+const FLYING_FOES=['bat','racule','stormRaptor','ashVulture'];
 const CAVE_APE_FILTER='grayscale(1) brightness(.76) contrast(1.14)';
 // Portrait cells run left to right, with four portraits per row.
 const FOE_PORTRAITS=[
@@ -70,10 +71,12 @@ const MONSTER_RIGS={
  poisonSoldier:'fighter',infected:'fighter',frontierInfantry:'heavyFighter',frontierThief:'duelist',tombThief:'duelist',
  tombDigger:'heavyFighter',tombBrawler:'brawler',tattankhamun:'mummyKing',tombMummy:'mummy'
 };
+Object.assign(MONSTER_RIGS,{ironBoar:'crawler',ashVulture:'flyer',lostSentinel:'heavyFighter',waterEffigy:'caster',vaulden:'heavyFighter'});
 const RIG_PACE={runner:1.45,houndBrute:1.05,crawler:1.1,flyer:1.1,bird:1.65,heavy:.9,ape:1.25,serpent:.9,spider:1.5,scorpion:1.15,crab:1.35,plant:.7,caster:1,archer:1.1,fighter:1.1,heavyFighter:.95,duelist:1.35,brawler:1,mummyKing:.8,mummy:.7};
 function monsterRig(unit={}){return unit.classId||unit.companionId||unit.kind==='npc'||unit.npc?null:MONSTER_RIGS[unit.foeType||unit.species||unit.archetype||unit.id]||null;}
 function actionFor(unit,skill={},visual={}){
  const rig=monsterRig(unit);if(!rig)return null;
+ if(skill.monsterAction)return skill.monsterAction;
  const id=skill.id||'',style=visual?.style||unit.fxCast?.style||'';
  if(rig==='houndBrute')return 'claw';
  if(/howl|roar|shriek|screech/.test(id))return 'roar';
@@ -147,6 +150,7 @@ function identity(unit={}){if(unit.companionId==='anastasia'||unit.classId==='An
  if(valeIndex>=0)return {sheet:'beastvale',index:valeIndex,frames:1};
  const tombIndex=tombActorIndex(id);
  if(tombIndex>=0)return {sheet:'tomb',index:tombIndex,frames:1};
+ if(unit.id==='maren')return {sheet:'maren',index:0,frames:1};
  if(unit.kind==='npc'||unit.npc===true){
   if(unit.envoy||unit.arenaEnvoy)return {sheet:'envoy',index:0,frames:1,fixed:true};
   const arragonaIndex=ARRAGONA_NPCS.indexOf(unit.id);
@@ -165,7 +169,7 @@ function identity(unit={}){if(unit.companionId==='anastasia'||unit.classId==='An
  if(animal>=0&&unit.rank!=='miniboss')return {sheet:'wildlife',index:animal*4,frames:4,...(VALE_TINTS[id]?{filter:VALE_TINTS[id]}:{})};
  return {sheet:'foes',index:FOE_INDEX[id]??(unit.archetype==='mage'?10:unit.archetype==='archer'?9:8),frames:1};
 }
-function heightFor(unit={}){const id=unit.foeType||unit.species||unit.archetype;if(id==='soulHound')return 1.4;if(unit.classId||unit.kind==='npc')return unit.id==='ivan'&&unit.wounded?.68:({kit:.71,regan:.78,mustafa:1.11})[unit.id]||1;return ({shadowLeopard:.7,blackWolf:.69,mutantCrab:.96,stormRaptor:1.14,greatScorpion:1.57,littleScorpion:.77,tattankhamun:1.31,tombMummy:.85,tombBrawler:1.05,flowerchomper:1.03,silverlion:.85,monkey:.94,caveApe:.96,caveBear:.9,venomCobra:.92,venomSpider:.9,venomScorpion:1.09,leopard:.68,greatBear:1.55,bearCub:.6,wolf:.65,alpha:1.04,crocodile:.59,krokk:1.05,bat:.75,racule:1.18,bird:.67,darktree:1.22})[id]||1;}
+function heightFor(unit={}){const id=unit.foeType||unit.species||unit.archetype;if(id==='ironBoar')return .75;if(id==='ashVulture')return 1.1;if(id==='vaulden')return 1.18;if(id==='waterEffigy')return 1.15;if(id==='soulHound')return 1.4;if(unit.classId||unit.kind==='npc')return unit.id==='ivan'&&unit.wounded?.68:({kit:.71,regan:.78,mustafa:1.11})[unit.id]||1;return ({shadowLeopard:.7,blackWolf:.69,mutantCrab:.96,stormRaptor:1.14,greatScorpion:1.57,littleScorpion:.77,tattankhamun:1.31,tombMummy:.85,tombBrawler:1.05,flowerchomper:1.03,silverlion:.85,monkey:.94,caveApe:.96,caveBear:.9,venomCobra:.92,venomSpider:.9,venomScorpion:1.09,leopard:.68,greatBear:1.55,bearCub:.6,wolf:.65,alpha:1.04,crocodile:.59,krokk:1.05,bat:.75,racule:1.18,bird:.67,darktree:1.22})[id]||1;}
 // Pure presentation state: combat values and RNG are never changed by the renderer.
 function motion(unit={},now=0){
  const still=reduced(),cast=unit.fxCast,elapsed=cast?now-cast.start:-1,castActive=!!cast&&elapsed>=0&&elapsed<cast.duration,hit=Number.isFinite(unit.hit)?now-unit.hit:Infinity,dodge=Number.isFinite(unit.fxDodge)?now-unit.fxDodge:Infinity;
@@ -182,7 +186,7 @@ function motion(unit={},now=0){
 function texture(sheet){const im=root.document?.getElementById('actor-texture-'+sheet);return im?.complete&&im.naturalWidth>0?im:null;}
 function crop(def,frame=0){const sheet=ATLAS[def.sheet],index=def.index+(def.frames>1?Math.max(0,Math.min(def.frames-1,Math.floor(frame))):0),r=sheet.rects[index];return {sheet,r,index};}
 function shadow(g,x,y,width,height,alpha=.55){g.save();g.globalAlpha*=alpha;g.fillStyle='#071211';g.beginPath();g.ellipse(x,y,width,height,0,0,TAU);g.fill();g.restore();}
-function groundMetrics(unit={},height=80){const id=unit.foeType||unit.species,wide=['wolf','alpha','crocodile','krokk','leopard','greatBear','bearCub','caveBear','venomCobra','venomSpider','venomScorpion','silverlion','mutantCrab','greatScorpion','littleScorpion','shadowLeopard','blackWolf'].includes(id),flying=FLYING_FOES.includes(id);return {rx:height*(id==='soulHound'?.34:wide?.48:flying?.38:.27),ry:height*(id==='soulHound'?.14:wide?.17:.13),contact:height*(id==='soulHound'?.2:wide?.32:.16),opacity:flying?.18:unit.hp<=0?.18:.4,cast:height*(flying?.2:.42),flying};}
+function groundMetrics(unit={},height=80){const id=unit.foeType||unit.species,wide=['wolf','alpha','crocodile','krokk','leopard','greatBear','bearCub','caveBear','venomCobra','venomSpider','venomScorpion','silverlion','mutantCrab','greatScorpion','littleScorpion','shadowLeopard','blackWolf','ironBoar'].includes(id),flying=FLYING_FOES.includes(id);return {rx:height*(id==='soulHound'?.34:wide?.48:flying?.38:.27),ry:height*(id==='soulHound'?.14:wide?.17:.13),contact:height*(id==='soulHound'?.2:wide?.32:.16),opacity:flying?.18:unit.hp<=0?.18:.4,cast:height*(flying?.2:.42),flying};}
 function softOval(g,x,y,rx,ry,alpha){g.save();g.translate(x,y);g.scale(1,ry/rx);const grad=g.createRadialGradient(0,0,0,0,0,rx);if(grad?.addColorStop){grad.addColorStop(0,`rgba(3,10,10,${alpha})`);grad.addColorStop(.5,`rgba(3,10,10,${alpha*.7})`);grad.addColorStop(1,'rgba(3,10,10,0)');g.fillStyle=grad;}else g.fillStyle='#07121144';g.beginPath();g.arc(0,0,rx,0,TAU);g.fill();g.restore();}
 function actorShadow(g,unit,x,y,height){const m=groundMetrics(unit,height);softOval(g,x+m.cast*.42,y+m.cast*.2,m.rx+m.cast*.25,m.ry+m.cast*.18,m.opacity*.58);softOval(g,x,y+height*.025,m.contact,m.contact*.35,m.opacity);}
 function indicator(g,unit,x,y,height,now=0,{selected=true,preview=false}={}){const m=groundMetrics(unit,height),rx=m.rx+height*.04,ry=m.ry+height*.025,color=preview?'#ffb382':'#f6d581',t=reduced()?0:now/2200;g.save();g.lineWidth=height*.022;g.strokeStyle=color;g.shadowColor=color;g.shadowBlur=height*.08;g.globalAlpha=.85;g.beginPath();g.ellipse(x,y+height*.035,rx,ry,0,0,TAU);g.stroke();g.shadowBlur=0;g.globalAlpha=.28;g.lineWidth=height*.045;g.beginPath();g.ellipse(x,y+height*.035,rx+height*.025,ry+height*.013,0,0,TAU);g.stroke();if(selected){g.globalAlpha=.92;g.lineWidth=height*.026;for(let i=0;i<4;i++){const a=i*TAU/4+t*.18;g.beginPath();g.ellipse(x,y+height*.035,rx+height*.055,ry+height*.035,0,a,a+.2);g.stroke();}}g.restore();}
@@ -368,6 +372,7 @@ function draw(g,unit,x,y,height,now=0,{collapse=null}={}){
 }
 function portraitHTML(unit={}){const row=CLASS_ROWS.indexOf(unit.classId);if(row<0)return '';const gender=unit.gender==='female'?'female':'male',index=row+(gender==='female'?6:0);return `<span class="actor-art actor-portrait class-portrait" data-actor-sheet="portraits" data-actor-id="${unit.classId}" data-portrait-gender="${gender}" data-portrait-index="${index}" aria-hidden="true" style="--portrait-x:${index%3*50}%;--portrait-y:${Math.floor(index/3)*100/3}%"></span>`;}
 function npcPortrait(unit){
+ if(unit.id==='maren')return root.RemnantVeyrath.portrait(unit);
  const id=unit.id,esc=root.RemnantRules.escapeHTML;
  const render=(file,x,y,w,h,width,height,sheet)=>`<svg class="actor-art actor-portrait npc-portrait npc-square-portrait ${sheet==='arragonaportraits'?'arragona-portrait':sheet==='envoyportrait'?'envoy-portrait':''}" data-actor-sheet="${sheet}" data-actor-id="${esc(id||'npc')}" viewBox="${x} ${y} ${w} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="assets/${file}" width="${width}" height="${height}"/></svg>`;
  if(id==='orton')return render('item-cooking.webp',1086,724,362,362,1448,1086,'cooking');
@@ -395,6 +400,7 @@ function combatPortrait(unit={}){
  return `<svg class="actor-art actor-portrait combat-fallback-portrait" data-actor-sheet="${def.sheet}" data-actor-id="${root.RemnantRules.escapeHTML(unit.foeType||unit.species||unit.id||'creature')}" viewBox="${w>h?x+w-size:x} ${y} ${size} ${size}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="assets/actor-${def.sheet}.webp" width="${sheet.width}" height="${sheet.height}"/></svg>`;
 }
 function html(unit={},full=false){
+ if(!full){const type=unit.foeType||unit.species||unit.id;if(root.RemnantVeyrath?.TYPES.includes(type))return root.RemnantVeyrath.portrait(unit);}
  if(!full){
   const npc=npcPortrait(unit);if(npc)return npc;
   if(unit.envoy||unit.arenaEnvoy)return '<span class="actor-art actor-portrait npc-portrait envoy-portrait" data-actor-sheet="envoyportrait" data-actor-id="signature-envoy" aria-hidden="true"></span>';

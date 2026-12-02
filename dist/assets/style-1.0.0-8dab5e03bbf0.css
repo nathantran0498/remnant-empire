@@ -1174,3 +1174,5 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 #companions-view .companion-test-rank button{width:28px;height:28px;padding:0;border-radius:5px;font-size:17px;line-height:1}
 #companions-view .companion-test-rank b{min-width:16px;text-align:center;font-size:12px}
 @media(max-width:480px){.companion-test-level{grid-template-columns:1fr 76px}.companion-test-level button{grid-column:1/-1}.test-session-bar form{width:100%}}
+
+.skill-art.art-veyrath{background-image:url(icons-veyrath.webp)}

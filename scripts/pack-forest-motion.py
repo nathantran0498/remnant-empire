@@ -9,14 +9,14 @@ import re
 import statistics
 import sys
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
 CELL = 160
 BASELINE = 148
 sources = json.loads(Path(sys.argv[1]).read_text())
 region = sys.argv[2] if len(sys.argv) > 2 else 'irrawa'
-packs = {'irrawa': ('forest-motion.js', 'FOREST'), 'taxorr': ('taxorr-motion.js', 'TAXORR'), 'bolspock': ('bolspock-motion.js', 'BOLSPOCK'), 'frontier': ('frontier-motion.js', 'FRONTIER'), 'mawles': ('mawles-motion.js', 'MAWLES'), 'cave': ('cave-motion.js', 'CAVE'), 'vale': ('vale-motion.js', 'VALE')}
+packs = {'irrawa': ('forest-motion.js', 'FOREST'), 'taxorr': ('taxorr-motion.js', 'TAXORR'), 'bolspock': ('bolspock-motion.js', 'BOLSPOCK'), 'frontier': ('frontier-motion.js', 'FRONTIER'), 'mawles': ('mawles-motion.js', 'MAWLES'), 'cave': ('cave-motion.js', 'CAVE'), 'vale': ('vale-motion.js', 'VALE'), 'veyrath': ('veyrath-motion.js','VEYRATH')}
 if region not in packs:
     raise ValueError('Unknown motion pack: ' + region)
 module_name, marker = packs[region]
@@ -24,6 +24,13 @@ manifest = {}
 for creature, source in sources.items():
     frames = source.get('frames') if isinstance(source, dict) else None
     image = Image.open(source['path'] if isinstance(source, dict) else source).convert('RGBA')
+    labels = component_sizes = None
+    if isinstance(source, dict) and source.get('isolateFrames'):
+        # Tight weapon bounds can cross a neighbouring cell. Keep its pose, not that neighbour's torso.
+        import numpy as np
+        from scipy.ndimage import label
+        labels, _ = label(np.array(image.getchannel('A')) >= 64)
+        component_sizes = np.bincount(labels.ravel())
     if image.getchannel('A').getextrema()[0] > 0:
         raise ValueError(f'{creature}: source must have a genuinely transparent background')
     if frames is not None:
@@ -44,6 +51,17 @@ for creature, source in sources.items():
             else:
                 bounds = frames[row * 6 + col]
                 piece = image.crop(bounds)
+                if labels is not None:
+                    l, t, r, b = bounds
+                    region_labels = labels[t:b, l:r]
+                    local_sizes = np.bincount(region_labels.ravel(), minlength=len(component_sizes))
+                    local_sizes[0] = 0
+                    own = int(local_sizes.argmax())
+                    neighbours = (region_labels != own) & (region_labels != 0) & (component_sizes[region_labels] > 1000)
+                    remove = Image.fromarray((neighbours * 255).astype('uint8')).filter(ImageFilter.MaxFilter(5))
+                    alpha = np.array(piece.getchannel('A'))
+                    alpha[np.array(remove) > 0] = 0
+                    piece.putalpha(Image.fromarray(alpha))
                 piece = piece.resize((round(piece.width * scale), round(piece.height * scale)), Image.Resampling.LANCZOS)
                 cell = Image.new('RGBA', (CELL, CELL))
                 cell.paste(piece, ((CELL - piece.width) // 2, BASELINE - piece.height))
