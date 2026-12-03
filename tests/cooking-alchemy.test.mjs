@@ -64,11 +64,11 @@ test('ranked opponents select recovery or useful food, respect control and share
  const {K,Q,C,R,a,b,ctx}=harness();a.basic=R.basicAttack('Fighter');a.kit=[{cost:10}];a.team='enemy';b.team='hero';const match={};
  a.hp=1;a.mana=0;let choice=K.consumablePlan(a,[b],match);assert.ok(choice.healing);a.statuses.disease={};choice=K.consumablePlan(a,[b],match);assert.ok(choice.manaRestore);delete a.statuses.disease;
  a.hp=a.maxhp;a.mana=a.maxMana;choice=K.consumablePlan(a,[b],match);assert.equal(choice.itemId,'roasted-meat');assert.ok(K.spendConsumable(match,choice,true));C.resolveCast(a,choice,[],ctx,a);assert.equal(K.consumablePlan(a,[b],match),null);
- a.hp=a.maxhp*.6;assert.equal(K.consumablePlan(a,[b],match),null);delete a.buffs.foodRoast;choice=K.consumablePlan(a,[b],match);assert.equal(choice.itemId,'fried-cabbage');assert.ok(K.spendConsumable(match,choice,true));assert.equal(K.spendConsumable(match,choice,true),false);assert.equal(match.rivalFoodUses,2);assert.equal(K.consumablePlan(a,[b],match),null);
- a.hp=1;choice=K.consumablePlan(a,[b],match);assert.ok(choice.healing);K.spendConsumable(match,choice,true);K.spendConsumable(match,choice,true);assert.equal(K.spendConsumable(match,choice,true),false);
+ a.hp=a.maxhp*.6;assert.equal(K.consumablePlan(a,[b],match),null);delete a.buffs.foodRoast;choice=K.consumablePlan(a,[b],match);assert.equal(choice.itemId,'fried-cabbage');for(let i=0;i<3;i++)assert.ok(K.spendConsumable(match,choice,true));assert.equal(K.spendConsumable(match,choice,true),false);assert.equal(match.rivalItemUses['fried-cabbage'],3);assert.equal(K.consumablePlan(a,[b],match).itemId,'roasted-meat');
+ a.hp=1;choice=K.consumablePlan(a,[b],match);assert.ok(choice.healing);for(let i=0;i<3;i++)assert.ok(K.spendConsumable(match,choice,true));assert.equal(K.spendConsumable(match,choice,true),false);
  a.statuses.stun={};assert.equal(K.consumablePlan(a,[b],{}),null);delete a.statuses.stun;a.bonus=false;assert.equal(K.consumablePlan(a,[b],{}),null);
  assert.equal(Q.ITEMS[K.medicineProfile(50).itemLoadout[1]].manaRestore.max,38);
- const heroItem=Q.ability(K.medicineProfile(30),2);assert.equal(K.consumableRemaining(match,heroItem),2);K.spendConsumable(match,heroItem);assert.equal(K.consumableRemaining(match,heroItem),1);
+ const heroItem=Q.ability(K.medicineProfile(30),2);assert.equal(K.consumableRemaining(match,heroItem),3);K.spendConsumable(match,heroItem);assert.equal(K.consumableRemaining(match,heroItem),2);
 });
 
 test('all NPC portrait cells use an aspect-preserving square viewport, including both Isaac and envoy locations',()=>{

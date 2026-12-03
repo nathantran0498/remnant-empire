@@ -43,7 +43,7 @@ const USER_NAMES=Object.freeze([
  'RuneVale','RuneBlade','RuneWarden','RuneFox','RuneWalker',
  'VesperVale','VesperBlade','VesperWarden','VesperFox','VesperWalker',
 ]);
-const MIN_LEVEL=30,SEASON='tebacia-1',PLACEMENTS=3,ROUND_LIMIT=25;
+const MIN_LEVEL=30,SEASON='tebacia-1',PLACEMENTS=3,ROUND_LIMIT=25,CONSUMABLE_LIMIT=3;
 const RANKS=[
  ['iron','Sắt',30,34,32,8,50],['bronze','Đồng',30,39,30,10,100],
  ['silver','Bạc',35,44,28,12,200],['gold','Vàng',40,49,24,14,300],
@@ -201,9 +201,19 @@ function actors(build,team){
  if(companion)Object.assign(companion,{id:'ranked-rival-'+id,team,controllable:false,rankedAI:true,range:companion.basic.range,damageType:companion.basic.damageType});
  return [main,...(companion?[companion]:[])];
 }
-function medicineProfile(level,unit={}){const prefix=level>=50?'greater':level>=30?'copper':level>=10?'iron':null,heal=prefix?prefix+'-heal':'heal',energy=prefix?prefix+'-energy':'energy',precise=['Rogue','Ranger','Robin','Bruno','Samaira'].includes(unit.classId),caster=root.RemnantRules.effectiveStat(unit,'innerPower')>root.RemnantRules.effectiveStat(unit,'strength'),food=precise?(level>=30?'pepper-fish':'grilled-skewers'):caster?(level>=30?'honey-chicken':'cabbage-chicken'):(level>=30?'roasted-meat':'vegetable-stew'),guard=level>=30?'fried-cabbage':'stir-fried-greens',foods=level>=15?[food,guard]:[null,null];return {level,itemLoadout:[heal,energy,...foods],consumables:{[heal]:2,[energy]:2,...Object.fromEntries(foods.filter(Boolean).map(id=>[id,2]))}};}
-function consumableRemaining(match,item,rival=false){const key=(rival?'rival':'')+(item.food?(rival?'FoodUses':'foodUses'):(rival?'MedicineUses':'medicineUses'));return Math.max(0,2-(match?.[key]||0));}
-function spendConsumable(match,item,rival=false){if(!match||!consumableRemaining(match,item,rival))return false;const key=(rival?'rival':'')+(item.food?(rival?'FoodUses':'foodUses'):(rival?'MedicineUses':'medicineUses'));match[key]=(match[key]||0)+1;return true;}
+function medicineProfile(level,unit={}){const prefix=level>=50?'greater':level>=30?'copper':level>=10?'iron':null,heal=prefix?prefix+'-heal':'heal',energy=prefix?prefix+'-energy':'energy',precise=['Rogue','Ranger','Robin','Bruno','Samaira'].includes(unit.classId),caster=root.RemnantRules.effectiveStat(unit,'innerPower')>root.RemnantRules.effectiveStat(unit,'strength'),food=precise?(level>=30?'pepper-fish':'grilled-skewers'):caster?(level>=30?'honey-chicken':'cabbage-chicken'):(level>=30?'roasted-meat':'vegetable-stew'),guard=level>=30?'fried-cabbage':'stir-fried-greens',foods=level>=15?[food,guard]:[null,null];return {level,itemLoadout:[heal,energy,...foods],consumables:{[heal]:CONSUMABLE_LIMIT,[energy]:CONSUMABLE_LIMIT,...Object.fromEntries(foods.filter(Boolean).map(id=>[id,CONSUMABLE_LIMIT]))}};}
+// Both teammates share these per-item counters. Legacy saves only tracked category totals.
+function consumableUses(match,rival=false){
+ if(!match)return {};const key=rival?'rivalItemUses':'itemUses';
+ if(match[key]&&typeof match[key]==='object'&&!Array.isArray(match[key]))return match[key];
+ const uses={},legacyMedicine=int(match[rival?'rivalMedicineUses':'medicineUses'],CONSUMABLE_LIMIT),legacyFood=int(match[rival?'rivalFoodUses':'foodUses'],CONSUMABLE_LIMIT);if(!legacyMedicine&&!legacyFood)return uses;
+ const build=rival?match.opponent?.profile:match.player,level=build?.level||MIN_LEVEL,bag=medicineProfile(level,{...R.statsFor(build?.classId||'Fighter',level),classId:build?.classId||'Fighter'});
+ for(const [food,legacy]of [[false,legacyMedicine],[true,legacyFood]]){const id=bag.itemLoadout.find(id=>id&&!!root.RemnantEconomy.ITEMS[id]?.food===food);if(legacy&&id)uses[id]=legacy;}
+ return uses;
+}
+function consumableRemaining(match,item,rival=false){const id=item?.itemId||item?.id;if(!Object.hasOwn(root.RemnantEconomy.ITEMS,id))return 0;return Math.max(0,CONSUMABLE_LIMIT-int(consumableUses(match,rival)[id],CONSUMABLE_LIMIT));}
+function spendConsumable(match,item,rival=false){if(!match||!consumableRemaining(match,item,rival))return false;const id=item.itemId||item.id,uses=consumableUses(match,rival);uses[id]=int(uses[id],CONSUMABLE_LIMIT)+1;match[rival?'rivalItemUses':'itemUses']=uses;return true;}
+function consumeFromBag(profile,match,slot,level=profile.level){if(!match)return false;const E=root.RemnantEconomy,item=E.ability(profile,slot);if(!item||E.itemUseReason(profile,item.itemId,level)||consumableRemaining(match,item)<=0)return false;if(!E.consume(profile,slot,level))return false;if(!spendConsumable(match,item)){profile.consumables[item.itemId]++;return false;}return true;}
 function consumablePlan(unit,targets,match){
  if(unit.hp<=0||!unit.bonus||['stun','freeze','goldBind','madness','fear','paralysis','electricShock'].some(type=>unit.statuses?.[type]))return null;
  const E=root.RemnantEconomy,bag=medicineProfile(unit.level,unit),items=bag.itemLoadout.map((_,slot)=>E.ability(bag,slot)).filter(Boolean).filter(item=>consumableRemaining(match,item,true)>0);
@@ -361,7 +371,7 @@ function createUI(bridge){
   <p class="ranked-gear-explanation">Trang bị đối thủ được phối ngẫu nhiên theo class và hạng đấu, có thể kết hợp nhiều độ hiếm và bộ trấn phái. Trang bị có mức cường hóa ngẫu nhiên, tăng dần theo hạng.${m?`<br>${esc(equipmentSummary(m.opponent.profile))}`:''}</p>
   <div class="ranked-match-status" role="status" aria-live="polite">${locked|| (searchTimer?`Đang ghép trận · ${String(Math.floor(elapsed/60)).padStart(2,'0')}:${String(elapsed%60).padStart(2,'0')}`:m?m.status==='active'?'Trận đấu đang diễn ra · Tiền cọc đã được giữ':`Đã ghép với ${esc(m.opponent.profile.name)} · ${esc(m.opponent.rank)}`:'Sẵn sàng ghép trận')}</div>
   <div class="ranked-stakes"><span>Đặt cọc<b>${E.format(m?.stake??(placed?rank.stake:50))} Relz</b></span><span>Nhận khi thắng<b>${E.format(Math.floor((m?.stake??(placed?rank.stake:50))*2.2))} Relz</b></span><span>Thể thức<b>1 nhân vật + tối đa 1 Đồng Hành</b></span></div>
-  <div class="ranked-actions">${m&&m.status==='matched'?'<button id="ranked-cancel">Hủy ghép trận</button><button id="ranked-inspect">Xem đối thủ</button>':''}${searchTimer?'<button id="ranked-cancel">Hủy tìm trận</button>':''}<button class="primary" id="ranked-match" ${locked||searchTimer?'disabled':''}>${searchTimer?'Đang tìm đối thủ…':m?m.status==='active'?'Tiếp tục giao đấu':'Sẵn sàng · Đặt cọc':'Ghép trận'}</button></div><p class="ranked-note">Chỉ trừ cọc khi sẵn sàng. Thắng nhận 2 lần cọc + 20% tiền thưởng. Thua hoặc đầu hàng mất cọc. Hòa hoàn cọc. Mỗi đội dùng chung 2 lần thuốc và 2 lần món ăn được cấp sẵn. Giới hạn 25 vòng.</p>
+  <div class="ranked-actions">${m&&m.status==='matched'?'<button id="ranked-cancel">Hủy ghép trận</button><button id="ranked-inspect">Xem đối thủ</button>':''}${searchTimer?'<button id="ranked-cancel">Hủy tìm trận</button>':''}<button class="primary" id="ranked-match" ${locked||searchTimer?'disabled':''}>${searchTimer?'Đang tìm đối thủ…':m?m.status==='active'?'Tiếp tục giao đấu':'Sẵn sàng · Đặt cọc':'Ghép trận'}</button></div><p class="ranked-note">Chỉ trừ cọc khi sẵn sàng. Thắng nhận 2 lần cọc + 20% tiền thưởng. Thua hoặc đầu hàng mất cọc. Hòa hoàn cọc. Dùng các ô vật phẩm đang cài trong Túi đồ, tiêu hao số lượng thực. Mỗi tên vật phẩm dùng tối đa 3 lần/trận, chung cho nhân vật và Đồng Hành. Giới hạn 25 vòng.</p>
   <details class="ranked-rank-list"><summary>Các hạng đấu</summary><div>${RANKS.map(r=>`<span>${crest(r)}<b>${r.name}</b><small>${r.index===9?'Một bậc':'III → II → I'}</small></span>`).join('')}</div></details>
   <details class="ranked-history"><summary>Lịch sử giao đấu (${s.history.length})</summary>${s.history.length?s.history.map(h=>`<div><b>${{win:'Chiến thắng',loss:'Thất bại',draw:'Hòa'}[h.outcome]}</b><span>${esc(h.opponent)} · ${esc(h.opponentClass)}</span><span>${h.placement?'Phân hạng '+h.placementCount+'/3':`${h.delta>0?'+':''}${h.delta} điểm`} · ${E.format(h.payout)} Relz</span></div>`).join(''):'<p>Chưa có trận đấu.</p>'}</details>`;
   host.querySelector('#ranked-match').onclick=()=>{
@@ -377,5 +387,5 @@ function createUI(bridge){
  function close(){if(searchTimer)root.clearInterval(searchTimer);searchTimer=null;}
  return {render,close};
 }
-root.RemnantRanked={USER_NAMES,MIN_LEVEL,SEASON,PLACEMENTS,ROUND_LIMIT,RANKS,normalize,access,rankAt,currentRank,crest,seedRating,match,readyReason,ready,cancel,settle,actors,equipOpponent,equipmentFocus,aiProfile,thinkTime,tacticalPoints,createTactics,medicineProfile,consumableRemaining,spendConsumable,consumablePlan,supportPlan,createUI};
+root.RemnantRanked={USER_NAMES,MIN_LEVEL,SEASON,PLACEMENTS,ROUND_LIMIT,RANKS,normalize,access,rankAt,currentRank,crest,seedRating,match,readyReason,ready,cancel,settle,actors,equipOpponent,equipmentFocus,aiProfile,thinkTime,tacticalPoints,createTactics,CONSUMABLE_LIMIT,medicineProfile,consumableUses,consumableRemaining,spendConsumable,consumeFromBag,consumablePlan,supportPlan,createUI};
 })(globalThis);

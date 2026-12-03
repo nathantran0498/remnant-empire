@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {setup} from './helpers.mjs';
+import {model,plain} from './model.mjs';
 const saveKey='remnant-character-v4';
 const fixture=()=>({version:10,name:'Astra',classId:'Fighter',level:35,relz:10000,ranks:{},opening:{completed:true,index:4},consumables:{'vegetable-stew':3,'stir-fried-greens':2,'grilled-skewers':2},itemLoadout:['vegetable-stew','stir-fried-greens','grilled-skewers',null],companions:{activeId:'samaira',roster:{samaira:{unlocked:true,level:35,ranks:{},loadout:[null,null,null,null]}}}});
 function capture(h){const all=[],C=h.window.RemnantCombat,make=C.makeActor;C.makeActor=(...args)=>{const a=make(...args);all.push(a);return a;};return all;}
@@ -18,13 +19,14 @@ for(const standalone of [false,true]){
   }finally{h.window.close();}
  });
  test(`ranked target panels show basic plus every carried skill, including the fifth tile's hover and cooldown (${standalone?'packaged':'modules'})`,async()=>{
-  const h=setup({create:false,battle:false,standalone,saved:fixture()});try{
-   const all=capture(h),{RemnantGame:G,RemnantRanked:K}=h.window;h.rules.CLASSES.Fighter.base.agility=100000;h.$('#continue-character').click();const p=JSON.parse(h.window.localStorage.getItem(saveKey));K.match(p,()=>.1);h.window.localStorage.setItem(saveKey,JSON.stringify(p));h.$('#continue-character').click();G.navigate('ranked');h.$('#ranked-match').click();await h.ready();
+  const m=model(),p=m.P.normalizeProgress(fixture());m.K.match(p,()=>.1);
+  const h=setup({create:false,battle:false,standalone,saved:plain(p)});try{
+   const all=capture(h),{RemnantGame:G,RemnantRanked:K}=h.window;h.rules.CLASSES.Fighter.base.agility=100000;h.$('#continue-character').click();G.navigate('ranked');h.$('#ranked-match').click();await h.ready();
    for(const unit of all.filter(a=>a.rankedAI&&a.team==='enemy')){
     h.$(`[data-initiative-unit="${unit.id}"]`).click();const tiles=[...h.$('#target-panel').querySelectorAll('.target-skill')];assert.equal(tiles.length,5);assert.equal(tiles[0].dataset.skillId,'attack');assert.deepEqual(tiles.map(t=>t.dataset.skillId).filter(Boolean),[...unit.kit].map(s=>s.id));
     const last=unit.kit[4];if(last){unit.cooldowns[last.id]={duration:4,readyTurn:unit.turnCount+5};h.window.RemnantGame.navigate('battle');const tile=h.$('#target-panel .target-skill:last-child');assert.equal(tile.dataset.skillId,last.id);assert.ok(tile.querySelector('.cooldown-badge'));tile.dispatchEvent(new h.window.MouseEvent('mouseover',{bubbles:true}));assert.equal(h.$('#game-tooltip-heading').textContent,last.name);assert.equal(h.$('#game-tooltip').hidden,false);}
    }
-   const supplied=K.medicineProfile(35,{classId:'Fighter'}).itemLoadout[2],stock=JSON.parse(h.window.localStorage.getItem(saveKey)).consumables[supplied];await h.act('item-2');const active=JSON.parse(h.window.localStorage.getItem(saveKey));assert.equal(active.ranked.current.foodUses,1);assert.equal(active.consumables[supplied],stock);assert.ok(all.findLast(a=>a.id==='hero').buffs[h.window.RemnantEconomy.FOODS[supplied].effect]);
+   const supplied=p.itemLoadout[2],stock=JSON.parse(h.window.localStorage.getItem(saveKey)).consumables[supplied];await h.act('item-2');const active=JSON.parse(h.window.localStorage.getItem(saveKey));assert.equal(active.ranked.current.itemUses[supplied],1);assert.equal(active.consumables[supplied],stock-1);assert.ok(all.findLast(a=>a.id==='hero').buffs[h.window.RemnantEconomy.FOODS[supplied].effect]);
   }finally{h.window.close();}
  });
  test(`arena drag is bounded and view-only; translated terrain clicks, edge health and reset remain aligned (${standalone?'packaged':'modules'})`,async()=>{
