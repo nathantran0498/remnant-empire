@@ -112,5 +112,21 @@ for(const story of STORIES)story.stages.forEach((stage,i)=>{
  const objectives=d.pointGroup?(W.QUEST_POINTS_BY_ZONE[d.zoneId]||[]).filter(p=>p.group===d.pointGroup).map(p=>({point:p.id,text:p.name,required:1})):d.objectives;
  Q.DEFINITIONS[id]={...d,id,type:'side',storyId:story.id,stage:i+1,name:story.name+(story.stages.length>1?` · ${i+1}/${story.stages.length}`:''),minLevel:story.minLevel,npcId,npcName:npcName(npcId),turnInNpcName:d.turnInNpcId?npcName(d.turnInNpcId):undefined,previous:i?`${story.id}-${i}`:null,repeatable:false,objectives,required:objectives?.reduce((sum,o)=>sum+o.required,0)??d.required??1,...(d.kind==='drop'?{dropChance:Q.QUEST_ITEM_DROP_CHANCE}:{}),rewards:[{type:'xp',amount:xp},{type:'relz',amount:relz},...bonus]};
 });
+const MINIBOSS_HUNTS=[
+ {id:'side-great-scorpion-hunt',name:'Càng độc chặn đường rừng',npcId:'yonnes',minLevel:35,zoneId:'beast-vale',target:'greatScorpion',xp:1000,relz:700,
+  objective:'Tiêu diệt Đại Hạt Tinh Lv35 tại Bách Thú Cốc',
+  intro:'Đại Hạt Tinh đang chiếm lối đá trong Bách Thú Cốc. Hai Tiểu Hạt quanh nó khiến người làng không dám qua tìm thú thất lạc. Hãy hạ Đại Hạt Tinh rồi trở về báo cho ta; đội dân quân sẽ tranh thủ đưa người qua khi đường còn yên.',
+  readyText:'Đại Hạt Tinh đã bị hạ. Ta sẽ cho dân quân dẫn những người còn mắc lại trở về trước khi bầy thú kéo tới. Đây là phần thưởng của làng dành cho ngươi.'},
+ {id:'side-vaulden-hunt',name:'Hạ kẻ giữ trạm hoang',npcId:'maren',minLevel:45,zoneId:'veyrath',target:'vaulden',xp:1500,relz:1000,
+  objective:'Tiêu diệt Giám Trạm Vaulden Lv45 tại Đồng Hoang Veyrath',
+  intro:'Vaulden vẫn tuần quanh trạm cũ cùng hai canh vệ. Chúng đánh bật cả những người chỉ muốn lấy lại dụng cụ ngoài kênh. Hãy hạ Giám Trạm Vaulden rồi báo cho ta. Ta cần một khoảng yên để đưa đội thu gom rời khỏi khu trạm.',
+  readyText:'Đội thu gom đã rút được người và dụng cụ khỏi trạm. Ta chưa biết điều gì đã biến Vaulden thành như vậy, nhưng hôm nay ngươi đã cứu được những người còn sống.'},
+ {id:'side-transcendent-machine-hunt',name:'Dập tắt cỗ máy siêu việt',npcId:'mustafa',minLevel:56,zoneId:F3,target:'transcendentMachine',xp:2000,relz:1400,
+  objective:'Tiêu diệt Cỗ Máy Siêu Việt Lv55 tại Nhà Máy Bỏ Hoang tầng 3',
+  intro:'Có một cỗ máy lớn vẫn phát lệnh từ phòng điều khiển tầng 3, được hai Cỗ Máy Thủy Lực bảo vệ. Hạ Cỗ Máy Siêu Việt rồi trở về báo cho ta để đội thợ có thể lên khảo sát. Khi đạt cấp 56, ngươi có thể lên tầng 3 để thực hiện nhiệm vụ này.',
+  readyText:'Lõi siêu việt đã ngừng hoạt động. Ta sẽ dặn đội thợ kiểm tra từng mạch điện trước khi bước vào phòng điều khiển. Ngươi đã mở cho họ một cơ hội trở về an toàn.'}
+];
+for(const {target,xp,relz,...d}of MINIBOSS_HUNTS)Q.DEFINITIONS[d.id]={...d,type:'side',kind:'boss',npcName:npcName(d.npcId),eligible:[target],required:1,repeatable:false,rewards:[{type:'xp',amount:xp},{type:'relz',amount:relz}]};
+Q.MINIBOSS_SIDE_QUESTS=MINIBOSS_HUNTS;
 Q.LATE_SIDE_STORIES=STORIES;
 })(globalThis);
