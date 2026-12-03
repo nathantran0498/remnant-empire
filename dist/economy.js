@@ -319,7 +319,7 @@ function materialDrops(members,zoneId,random=Math.random){
  for(const member of members)for(const rule of [].concat(MATERIAL_DROPS[member.type]||[])){
   if(rule.zone!==zoneId||rule.chance!==undefined&&random()>=rule.chance)continue;
   const id=rule.choices?rule.choices[R.rollInt(0,rule.choices.length-1,random)]:rule.id;
-  counts[id]=(counts[id]||0)+R.rollInt(rule.min||1,rule.max||3,random);
+  for(const material of [].concat(id))counts[material]=(counts[material]||0)+R.rollInt(rule.min||1,rule.max||3,random);
  }
  for(const member of members)for(const rule of COOKING_DROPS[member.type]||[]){
   if(rule.zone!==zoneId||rule.chance!==undefined&&random()>=rule.chance)continue;

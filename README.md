@@ -15,7 +15,7 @@ Icon hiển thị trên tab trình duyệt. File `dist/assets/rote-icon.ico` có
 
 - **Nhân vật và kỹ năng:** sáu class, lựa chọn giới tính, phát triển đến Lv105 và cây kỹ năng riêng cho từng class.
 - **Chiến đấu chiến thuật theo lượt:** di chuyển, chọn mục tiêu, kỹ năng diện rộng, Action, Bonus Action và hiệu ứng trạng thái; AI lựa chọn kỹ năng và vị trí theo tình huống.
-- **Thám hiểm và nhiệm vụ:** các vùng ngoài trời, Thủy động và hai tầng Nhà Máy Bỏ Hoang nối bằng cổng dịch chuyển, chín tuyến nhiệm vụ chính, nhiệm vụ phụ và tuần hoàn, miniboss hồi sinh và phụ bản Cổ Mộ Lòng Hồ.
+- **Thám hiểm và nhiệm vụ:** các vùng ngoài trời, Thủy động và ba tầng Nhà Máy Bỏ Hoang nối bằng cổng dịch chuyển, chín tuyến nhiệm vụ chính, nhiệm vụ phụ và tuần hoàn, miniboss hồi sinh và phụ bản Cổ Mộ Lòng Hồ.
 - **Đồng Hành:** mở khóa, huấn luyện, nâng kỹ năng và trang bị; mang một Đồng Hành vào đội và trực tiếp điều khiển trong combat.
 - **Trang bị và chế biến:** thu thập nguyên liệu, chế tạo, phân giải, cường hóa đến +12, chuyển dịch và trao đổi bộ trấn phái; nấu ăn và chế thuốc tại các NPC chuyên trách.
 - **Đấu trường xếp hạng từ Lv30:** ba trận phân hạng đầu mùa, đối thủ mô phỏng cùng Đồng Hành, đặt cọc Relz và mười hạng đấu.
