@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {model,plain} from './model.mjs';
-import {setup} from './helpers.mjs';
+import {setup,until} from './helpers.mjs';
 
-const expected=[[12,'anderson'],[13,'von'],[15,'ivan'],[18,'cedric'],[19,'harrington'],[21,'oren'],[23,'elise'],[25,'garrick'],[27,'cedric'],[29,'lukas'],[31,'von'],[33,'mickey'],[34,'anderson']];
-test('all thirteen side stories unlock by level independently of main quests and enforce ordered stages',()=>{
+const expected=[[12,'anderson'],[13,'von'],[15,'ivan'],[17,'ivan'],[18,'cedric'],[19,'harrington'],[21,'oren'],[23,'elise'],[25,'garrick'],[27,'cedric'],[29,'lukas'],[31,'von'],[33,'mickey'],[34,'anderson'],[36,'mustafa']];
+test('all fifteen side stories unlock by level independently of main quests and enforce ordered stages',()=>{
  const {J,P,W,I}=model();
  assert.deepEqual(plain(J.SIDE_STORIES.map(s=>[s.minLevel,s.npcId])),expected);
  for(const story of J.SIDE_STORIES){
@@ -54,7 +54,7 @@ test('investigation sites remain reachable across map visits and only accepted o
  assert.equal(J.state(P.normalizeProgress(plain(p)),d.id).count,1);
 });
 
-for(const standalone of [false,true])test(`all 23 stages complete once through NPC dialogue, persist and award medicine and materials (${standalone?'offline':'web'})`,()=>{
+for(const standalone of [false,true])test(`all 27 stages complete once through NPC dialogue, persist and award medicine and materials (${standalone?'offline':'web'})`,async()=>{
  const h=setup({create:false,battle:false,standalone,saved:{version:10,inventoryVersion:1,name:'Tuần tra',classId:'Fighter',level:40,relz:100,opening:{completed:true,index:4},world:{zoneId:'solgaard'}}});
  try{
   h.$('#continue-character').click();
@@ -93,8 +93,12 @@ for(const standalone of [false,true])test(`all 23 stages complete once through N
     const p=saved();
     if(d.kind==='cull')for(const o of d.objectives)for(let i=0;i<o.required;i++)J.recordKill(p,d.zoneId,o.target,()=>0);
     if(d.kind==='drop')for(let i=0;i<d.required;i++)J.recordKill(p,d.zoneId,d.eligible[0],()=>0);
-    h.window.localStorage.setItem('remnant-character-v4',JSON.stringify(p));
-    h.$('#workspace-change-character').click();h.$('#continue-character').click();
+    // Load the changed save through the current import flow; resuming the home screen keeps its in-memory character.
+    h.$('#game-home-button').click();
+    Object.defineProperty(h.$('#save-file'),'files',{configurable:true,value:[{size:0,text:async()=>JSON.stringify(p)}]});
+    h.$('#save-file').dispatchEvent(new h.window.Event('change',{bubbles:true}));
+    await until(()=>!h.$('#import-save').disabled);
+    h.$('#continue-character').click();
    }
    open(d,returnNPC);
    assert.ok(h.$('#quest-claim'),d.id);

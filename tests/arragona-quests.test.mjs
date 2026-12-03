@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {model,plain} from './model.mjs';
-import {setup} from './helpers.mjs';
+import {setup,until} from './helpers.mjs';
 
 const priorProgress=J=>Object.fromEntries(Object.values(J.CHAINS).filter(c=>c.number<8).flatMap(c=>c.ids.map(id=>{
  const d=J.DEFINITIONS[id];
@@ -28,7 +28,7 @@ test('chain eight and the village side quests unlock at their stated levels with
   assert.equal(J.state(q,id).status,'locked');
   q.level++;
   assert.equal(J.state(q,id).status,'available');
-  assert.deepEqual(plain(d.rewards),[{type:'xp',amount:index===0?3000:3500},{type:'relz',amount:index===0?2100:2450}]);
+  assert.deepEqual(plain(d.rewards),[{type:'xp',amount:[800,1000,1200][index]},{type:'relz',amount:index===0?2100:2450}]);
  }
  for(const d of [...chain,...sideIds.map(id=>J.DEFINITIONS[id])]){
   assert.ok(Object.values(W.ZONES).some(z=>z.npcs.some(n=>n.id===d.npcId)));
@@ -66,7 +66,7 @@ test('village, cave and valley objectives are reachable and only accepted quests
  assert.equal(J.questItems(loaded).find(i=>i.id==='hannah-spore-pouch').amount,1);
 });
 
-for(const standalone of [false,true])test(`complete all ten handoffs and all three side quests with persisted rewards (${standalone?'offline':'web'})`,()=>{
+for(const standalone of [false,true])test(`complete all ten handoffs and all three side quests with persisted rewards (${standalone?'offline':'web'})`,async()=>{
  const {J}=model(),h=setup({create:false,battle:false,standalone,saved:fixture(J)});
  try{
   h.$('#continue-character').click();
@@ -107,9 +107,11 @@ for(const standalone of [false,true])test(`complete all ten handoffs and all thr
     const profile=saved();
     if(d.kind==='cull')for(const o of d.objectives)for(let n=0;n<o.required;n++)Q.recordKill(profile,d.zoneId,o.target,()=>0);
     else for(let n=0;n<d.required;n++)Q.recordKill(profile,d.zoneId,d.eligible[0],()=>0);
-    h.window.localStorage.setItem('remnant-character-v4',JSON.stringify(profile));
-    // Continue through the regular saved-game entry to verify the objective state survives loading.
-    h.$('#workspace-change-character').click();
+    // Import through the real saved-game flow; the home resume button preserves the current in-memory character.
+    h.$('#game-home-button').click();
+    Object.defineProperty(h.$('#save-file'),'files',{configurable:true,value:[{size:0,text:async()=>JSON.stringify(profile)}]});
+    h.$('#save-file').dispatchEvent(new h.window.Event('change',{bubbles:true}));
+    await until(()=>!h.$('#import-save').disabled);
     h.$('#continue-character').click();
    }
    openQuest(d,returnNpc);
@@ -119,7 +121,7 @@ for(const standalone of [false,true])test(`complete all ten handoffs and all thr
    assert.equal(h.$('#quest-claim'),null);
    h.$('#close-quest-dialog').click();
   }
-  assert.equal(absolute(saved())-absolute(start),21000);
+  assert.equal(absolute(saved())-absolute(start),14000);
   assert.equal(saved().relz-start.relz,14700);
   assert.equal(Q.questItems(saved()).length,0);
  }finally{h.window.close();}

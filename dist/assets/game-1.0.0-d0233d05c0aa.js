@@ -985,7 +985,7 @@ const ART_KEYS=[...new Set([...HARVEST_ART_IDS.filter(id=>!LEGACY_ART_KEYS.inclu
 const ART_ALIASES={
  'quest:side-soldier-badge':'quest:intel-fragment','quest:side-thief-pouch':'ui:bag',
  'quest:side-dressing':'ui:bag','quest:side-lotus-pollen':'quest:strange-spore',
- 'quest:side-cobra-scale':'material:gem',
+ 'quest:side-cobra-scale':'material:gem','quest:side-spider-silk':'ui:bag',
  'quest:arragona-crab-shell':'material:hide','quest:arragona-deep-residue':'material:gem',
  'quest:arragona-water-report':'quest:intel-fragment','quest:hannah-spore-pouch':'quest:strange-spore',
  'quest:mawles-fur':'material:hide','quest:mawles-stones':'material:gem','quest:mawles-report':'quest:intel-fragment','quest:frontier-supply':'ui:bag','quest:frontier-dispatch':'quest:intel-fragment','quest:frontier-fang':'material:hide','quest:frontier-repair-kit':'material:industrial-wood-1','quest:frontier-report':'quest:intel-fragment','quest:rear-intel-fragment':'quest:intel-fragment','quest:rear-strange-spore':'quest:strange-spore'};
@@ -6983,18 +6983,18 @@ arragonaChapters.forEach((d,i)=>defineArragonaQuest({
  {id:'kit-dog-collar',name:'Chiếc vòng của Đốm',type:'side',npcId:'kit',kind:'interact',minLevel:37,zoneId:'beast-vale',pointGroup:'kit-collar',
   intro:'Đốm đã chạy về nhà an toàn, nhưng vòng cổ của nó vỡ mất trong Cốc. Cháu nhớ nó chạy qua bụi gai, mép nước và gốc cây bên lối mòn. Cô/chú tìm lại ba phần của chiếc vòng giúp cháu được không?',
   readyText:'Đúng khóa của Đốm rồi! Cháu sẽ khâu dây mới và gắn lại cái thẻ. Lần sau hai đứa cháu chỉ đi tới cổng làng thôi.',
-  xp:3000,relz:2100},
+  xp:800,relz:2100},
  {id:'hannah-night-spores',name:'Vườn đèn dưới núi',type:'side',npcId:'hannah',kind:'drop',minLevel:38,zoneId:'mawles-cave-depths',eligible:['venomSpider'],required:6,
   questItem:{id:'hannah-spore-pouch',name:'Túi Bào Tử Lân Quang',icon:'✦',description:'Bào tử phát sáng mắc trong tơ Độc Tri Thù ở Thủy Động Mawles tầng 2. Mang đủ 6 túi về cho Hannah.'},
   objective:'Thu 6 Túi Bào Tử Lân Quang từ Độc Tri Thù ở Thủy Động Mawles tầng 2',
   intro:'Tôi muốn trồng loại nấm chỉ phát sáng khi trời tối dọc lối về làng. Bào tử của nó mắc trong tơ Độc Tri Thù ở tầng 2. Mang về 6 túi, tôi sẽ thử ươm trong chậu riêng.',
   readyText:'Mẻ đầu tiên tôi sẽ đặt dưới mái hiên. Nếu nấm lên khỏe, làng mình sẽ có đèn dọc bờ kênh mà vẫn giữ được dầu cho mùa đông.',
-  xp:3500,relz:2450},
+  xp:1000,relz:2450},
  {id:'regan-safe-pasture',name:'Đường về chuồng cừu',type:'side',npcId:'regan',kind:'cull',minLevel:39,zoneId:'beast-vale',
   objectives:[{target:'blackWolf',required:6},{target:'stormRaptor',required:4}],
   intro:'Bầy Hắc Lang rình ở lối thấp, còn Cuồng Sát Điểu làm cừu chạy tán loạn mỗi khi bay qua. Hạ 6 Hắc Lang và 4 Cuồng Sát Điểu trong Cốc để cháu đưa đàn về chuồng theo lối cũ.',
   readyText:'Đủ cả đàn rồi! Con cừu đen còn quay lại đẩy hai con nhỏ vào chuồng. Cảm ơn cô/chú đã giúp cháu đưa chúng về.',
-  xp:3500,relz:2450}
+  xp:1200,relz:2450}
 ].forEach(defineArragonaQuest);
 
 // Define repeatables after the main chains so unlock checks use normalized completion states.
@@ -7055,6 +7055,14 @@ const SIDE_STORIES=[
   {kind:'interact',zoneId:'bolspock',pointGroup:'side-ivan-cache',
    intro:'Tìm hai hòm thuốc cạnh đường rút lui và xem còn dùng được gì. Mang kết quả về cho ta.',
    readyText:'Băng còn khô, lọ thuốc cũng chưa vỡ. Chúng ta sẽ dùng được trong tối nay.',xp:140,relz:100,bonus:[{type:'item',id:'iron-heal',amount:2}]}
+ ]},
+ {id:'ivan-break-curse',name:'Dập tắt lời nguyền',npcId:'ivan',minLevel:17,stages:[
+  {kind:'cull',zoneId:'bolspock',objectives:[{target:'darkSorcerer',required:3}],
+   intro:'Mỗi khi những thuật sư ngoài bìa trại cất lời, các thương binh lại lên cơn sốt. Hạ ba Thuật Sư Hắc Ám tại Bolspock để chúng không tiếp tục quấy nhiễu trạm cứu thương.',
+   readyText:'Tiếng tụng đã dừng, người bị thương cũng bớt vật vã. Nhưng ta chưa biết cơn sốt có quay lại hay không. Ulricht cần nghe chuyện này.',xp:240,relz:170},
+  {kind:'talk',turnInNpcId:'ulricht',zoneId:'solgaard',objective:'Báo cho Quân y Ulricht về cơn sốt của thương binh tại Bolspock',
+   intro:'Về Solgaard, nói với Ulricht rằng cơn sốt tăng lên khi thuật sư tụng niệm và dịu đi sau khi chúng bị đẩy lùi. Anh ấy sẽ biết cần theo dõi điều gì.',
+   readyText:'Vậy tác động không chỉ đến từ vết thương. Ta sẽ gửi hướng dẫn theo dõi cơn sốt cho đội quân y ở Bolspock. Ngươi mang bình thuốc này theo nhé.',xp:120,relz:80,bonus:[{type:'item',id:'iron-energy',amount:1}]}
  ]},
  {id:'cedric-watch',name:'Một đêm không tắt lửa',npcId:'cedric',minLevel:18,stages:[
   {kind:'talk',turnInNpcId:'ivan',zoneId:'bolspock',objective:'Hỏi Ivan về cuộc tập kích gần nhất',
@@ -7130,6 +7138,16 @@ const SIDE_STORIES=[
   {kind:'cull',npcId:'simon',turnInNpcId:'anderson',zoneId:'mawles-cave',objectives:[{target:'caveApe',required:3},{target:'caveBear',required:3}],
    intro:'Hạ ba Thủy Động Hầu và ba Hùng Quái ở tầng 1. Ghi nhớ những chỗ có thể lùi tránh rồi mang thông tin về Anderson.',
    readyText:'Ta sẽ đưa các ghi chú này vào sổ. Đội gác cần biết nơi rút lui trước cả nơi giao chiến.',xp:850,relz:595,bonus:[{type:'item',id:'copper-energy',amount:1}]}
+ ]},
+ {id:'mustafa-heat-binding',name:'Dây nối cho lò rèn',npcId:'mustafa',minLevel:36,stages:[
+  {kind:'drop',zoneId:'mawles-cave-depths',eligible:['venomSpider'],required:4,
+   questItem:{id:'side-spider-silk',name:'Bó Tơ Chịu Nhiệt',icon:'▤',description:'Tơ lấy từ Độc Tri Thù tại Thủy Động Mawles tầng 2. Buộc kín và mang 4 bó về cho Mustafa để sửa dây nối quạt lò.'},
+   objective:'Thu 4 Bó Tơ Chịu Nhiệt từ Độc Tri Thù tại Thủy Động Mawles tầng 2',
+   intro:'Dây nối quạt thổi lò cứ giòn đi rồi đứt. Ta nghe nói tơ của Độc Tri Thù chịu được hơi nóng trong hang. Lấy bốn bó ở Thủy Động Mawles tầng 2 về đây; đừng chạm tay trần vì tơ có thể còn độc.',
+   readyText:'Sợi tơ vẫn dai sau khi hơ nóng. Nhưng trước khi dùng trong làng, ta muốn Tommo xác nhận cách làm sạch độc bám trên nó.',xp:600,relz:420},
+  {kind:'talk',turnInNpcId:'tommo',zoneId:'arragona',objective:'Nhờ Thần y Tommo kiểm tra cách xử lý tơ cho lò rèn Mustafa',
+   intro:'Mang ghi chép về mẫu tơ tới Tommo. Hỏi ông ấy cách rửa sạch chất độc mà không làm sợi tơ mất độ dai.',
+   readyText:'Ngâm riêng rồi rửa nhiều lần bằng nước sạch, tuyệt đối không dùng dụng cụ nấu ăn. Ta sẽ tới chỉ Mustafa cách xử lý. Đây là phần nguyên liệu ông ấy gửi trả công cho ngươi.',xp:300,relz:210,bonus:[{type:'material',id:'industrial-copper-2',amount:2}]}
  ]}
 ];
 for(const story of SIDE_STORIES)story.stages.forEach((stage,index)=>{
