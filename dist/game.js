@@ -1059,7 +1059,7 @@ globalThis.RemnantGame={get arenaCamera(){return {...arenaCamera,limit:{...ARENA
 prepareOpeningUI();$('#opening-scene').addEventListener('click',advanceOpening);
 document.addEventListener('click',event=>{if(openingActive&&!$('#opening-scene').contains(event.target)){event.preventDefault();event.stopImmediatePropagation();}},true);
 document.addEventListener('keydown',event=>{if(!openingActive)return;event.preventDefault();event.stopImmediatePropagation();if(event.key==='Enter'||event.code==='Space'||event.key===' ')advanceOpening();else if(event.key==='Tab')$('#opening-next').focus();},true);
-buildTerrain();renderClassCards();showHome();requestAnimationFrame(frame);
+buildTerrain();renderClassCards();showHome();requestAnimationFrame(frame);globalThis.RemnantBoot?.ready();
 }
 function loadRemnantDependency(symbol,file,next){if(globalThis[symbol])return next();const loader=document.createElement('script');loader.src=file+'?v=0.54.1';loader.onload=next;document.head.append(loader);}
 loadRemnantDependency('RemnantCompanionGear','companion-gear.js',()=>loadRemnantDependency('RemnantCompanions','companions.js',()=>loadRemnantDependency('RemnantPsychic','psychic.js',()=>loadRemnantDependency('RemnantMind','mind.js',()=>loadRemnantDependency('RemnantMartial','martial.js',()=>loadRemnantDependency('RemnantCaster','caster.js',()=>loadRemnantDependency('RemnantTesting','testing.js',startRemnantGame)))))));

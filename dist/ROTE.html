@@ -1,14 +1,37 @@
 <!doctype html>
-<html lang="vi">
+<html lang="vi" class="game-loading" aria-busy="true">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101b18"><meta name="description" content="Remnant of the Empire: bản thử RPG chiến thuật theo lượt, di chuyển theo mét, chọn mục tiêu và vùng kỹ năng.">
 <title>Remnant of the Empire — Chiến trường tro tàn</title>
 <link rel="icon" type="image/x-icon" href="assets/rote-icon.ico">
 <link rel="apple-touch-icon" href="assets/rote-icon.png">
+<style id="game-boot-style">
+html{background:#0b1513}html.game-loading body{overflow:hidden}html.game-loading body>:not(#game-loader),html.game-loading body>:not(#game-loader) *{visibility:hidden!important}
+#game-loader{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;overflow:hidden;box-sizing:border-box;padding:28px;background:radial-gradient(ellipse at 50% 42%,#243b30 0%,#101f1b 42%,#080f0e 100%);color:#e9d6a2;text-align:center;font-family:Georgia,'Times New Roman',serif;transition:opacity .2s ease}
+#game-loader[hidden]{display:none!important}html.game-ready #game-loader{opacity:0;pointer-events:none}.boot-card{width:min(480px,100%)}.boot-emblem{display:block;width:88px;height:88px;margin:0 auto 30px;filter:drop-shadow(0 0 22px #c8a75b30)}.boot-kicker{font:10px/1.5 system-ui,sans-serif;letter-spacing:.35em;color:#c4aa71}.boot-title{font-size:clamp(23px,5vw,34px);font-weight:normal;letter-spacing:.1em;line-height:1.45;margin:12px 0 7px}.boot-subtitle{font-size:15px;letter-spacing:.18em;color:#a9b7a4;margin:0}.boot-track{height:3px;margin:38px auto 20px;width:min(250px,80%);background:#d6bd7526;overflow:hidden;border-radius:4px}.boot-track:after{content:'';display:block;width:40%;height:100%;background:linear-gradient(90deg,transparent,#eed7a1,transparent);animation:boot-flow 1.65s ease-in-out infinite}.boot-status{font:12px/1.8 system-ui,sans-serif;color:#acbaaf;letter-spacing:.04em}.boot-failure{display:none}.boot-retry{background:#e5d4a6;color:#16291f;border:1px solid #c3a362;border-radius:5px;padding:11px 22px;font:600 13px system-ui,sans-serif;cursor:pointer}html.game-load-failed .boot-running{display:none}html.game-load-failed .boot-failure{display:block}@keyframes boot-flow{from{transform:translateX(-110%)}to{transform:translateX(360%)}}@media(prefers-reduced-motion:reduce){#game-loader{transition:none}.boot-track:after{animation:none;width:100%;background:#cfb678}}
+</style>
+<script id="game-boot-script">
+(function(){
+ const root=document.documentElement;let settled=false;
+ function fail(){if(settled)return;settled=true;root.classList.add('game-load-failed');root.removeAttribute('aria-busy');}
+ window.RemnantBoot={fail,ready(){if(settled)return;settled=true;requestAnimationFrame(()=>requestAnimationFrame(()=>{root.classList.remove('game-loading');root.classList.add('game-ready');root.removeAttribute('aria-busy');setTimeout(()=>{const loader=document.getElementById('game-loader');if(loader)loader.hidden=true;},220);}));}};
+ window.addEventListener('error',event=>{if(event.error||event.target?.matches?.('script[data-game-build],link[data-game-style]'))fail();},true);
+})();
+</script>
 <link rel="stylesheet" href="assets/style-1.0.0-f9cbdbe5e53b.css" data-game-style>
 </head>
 <body>
+<div id="game-loader" role="status" aria-live="polite" aria-label="Đang tải Remnant of the Empire">
+ <div class="boot-card">
+  <svg class="boot-emblem" viewBox="0 0 100 100" fill="none" aria-hidden="true"><path d="M50 5 85 24v39L50 94 15 63V24Z" stroke="#b79a5b" stroke-width="1"/><path d="M50 14 77 29v30L50 83 23 59V29Z" stroke="#6c795e"/><path d="M37 68V32h17c17 0 17 22 0 22H37m14 0 15 17" stroke="#e8d19a" stroke-width="4"/><path d="M8 46H2m96 0h-6M50 0v5m0 89v6" stroke="#b79a5b"/></svg>
+  <div class="boot-kicker">TEBACIA ĐANG CHỜ BẠN</div><h1 class="boot-title">REMNANT OF THE EMPIRE</h1><p class="boot-subtitle">Đế Chế Hoang Tàn</p>
+  <div class="boot-running"><div class="boot-track" aria-hidden="true"></div><p class="boot-status">Đang chuẩn bị hành trình…</p></div>
+  <div class="boot-failure"><p class="boot-status">Chưa thể tải game. Vui lòng thử tải lại trang.</p><button class="boot-retry" type="button" onclick="location.reload()">Tải lại</button></div>
+  <noscript><style>#game-loader .boot-running{display:none}</style><p class="boot-status">Vui lòng bật JavaScript để vào game.</p></noscript>
+ </div>
+</div>
+
 <img id="world-texture-factory-control-interior" src="assets/world-factory-control-interior.webp" alt="" aria-hidden="true" decoding="async" fetchpriority="low" hidden>
 <img id="actor-texture-factory-control-mutantSpider" src="assets/actor-factory-control-mutantSpider.webp" alt="" aria-hidden="true" decoding="async" fetchpriority="low" hidden>
 <img id="actor-texture-factory-control-failedSubject" src="assets/actor-factory-control-failedSubject.webp" alt="" aria-hidden="true" decoding="async" fetchpriority="low" hidden>
@@ -186,5 +209,5 @@
 <div id="effect-bubble" class="effect-bubble" role="tooltip" hidden></div><div id="skill-bubble" class="skill-bubble" role="region" aria-label="Thông tin kỹ năng" hidden></div>
 <div id="game-tooltip" class="game-tooltip" role="tooltip" hidden><div class="game-tooltip-heading"><span aria-hidden="true">✦</span><strong id="game-tooltip-heading"></strong></div><div id="game-tooltip-content" class="game-tooltip-content"></div><p id="game-tooltip-note" hidden></p></div>
 
-<script defer src="assets/game-1.0.0-3c054d09c662.js" data-game-build="1.0.0"></script>
+<script defer src="assets/game-1.0.0-a2d7eba5d889.js" data-game-build="1.0.0"></script>
 </body></html>
