@@ -582,7 +582,7 @@ main#battle-view{height:auto;min-height:0;padding-top:12px;padding-bottom:10px}
 .target-kit .skill-resource{z-index:2;background:#0b141cdb;border-radius:3px;padding:3px}
 
 #battle-view #skills .skill .skill-icon:has(.move-art){position:absolute;inset:3px;height:auto;line-height:0;border-radius:3px;overflow:hidden}
-.move-art{display:block;width:100%;height:100%}
+.move-art{display:block;width:100%;height:100%;overflow:hidden}.move-art>svg{display:block;width:400%;height:400%;max-width:none;transform:scale(.25);transform-origin:0 0}
 
 /* Simple object illustrations, shared by all item surfaces and rarity variants. */
 .item-art{display:inline-block;flex:none;width:100%;height:100%;background-size:400% 400%;background-position:var(--item-x) var(--item-y);background-repeat:no-repeat;border-radius:inherit;vertical-align:middle;pointer-events:none;font-size:0;line-height:0}
@@ -719,7 +719,7 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 .app-navigation .nav-bottom .explore-launch{border-radius:12px;min-height:58px;padding:14px 10px;letter-spacing:.04em;border-color:#d7c58c;box-shadow:0 4px 16px #06170f30}
 .app-navigation .nav-pages button:focus-visible,#companions-view button:focus-visible{outline:2px solid #8ee0c4;outline-offset:3px}
 #companions-view{--companion-border:#526b563d;--companion-surface:#1b3028;padding-top:24px}
-#companions-view svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+#companions-view .companion-nav-icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 #companions-view .eyebrow{font-size:9px;letter-spacing:1.4px;color:#c8b67b}
 .companion-page-heading{display:flex;justify-content:space-between;align-items:center;gap:20px;margin:0 0 24px}
 .companion-page-heading h1{margin:10px 0 8px;font-size:28px;font-weight:650;letter-spacing:-.7px;line-height:1.3}
