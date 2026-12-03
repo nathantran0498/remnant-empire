@@ -25,7 +25,7 @@ test('shared Lv15 tutorials, exact recipes, atomic crafting, level gates and old
  const reload=Q.normalize(P.normalizeProgress(plain(p)));reload.world=W.normalize(p.world);assert.equal(reload.consumables['vegetable-stew'],1);assert.equal(Q.preparationUnlocked(reload,'cooking'),true);
  const poor={...p,world:{materials:{}}};assert.equal(Q.prepare(poor,'heal'),false);assert.deepEqual(poor.world.materials,{});
  const low=P.normalizeProgress(saved(14));assert.equal(J.state(low,'cooking-introduction').status,'locked');
- assert.equal(Q.buy(p,'vegetable-stew'),false);assert.equal(Q.sell(p,'item:vegetable-stew'),false);
+ assert.equal(Q.buy(p,'vegetable-stew'),false);const beforeSale=p.relz;assert.equal(Q.sell(p,'item:vegetable-stew'),true);assert.equal(p.relz,beforeSale+5);
  p.level=65;for(const recipe of Q.PREPARATION_RECIPES){p.world.materials=Object.fromEntries(Object.keys(W.MATERIALS).map(id=>[id,100]));assert.equal(Q.prepare(p,recipe.id),true,recipe.id);}
  for(const [id,food]of Object.entries(Q.FOODS)){assert.ok(Q.itemHTML(id).includes(food.description));assert.ok(Q.assign(p,0,id));assert.equal(Q.ability(p,0).type,'bonus');}
 });

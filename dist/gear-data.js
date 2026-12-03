@@ -535,7 +535,7 @@ for(const [row,family] of ['copper','sandal'].entries())for(let tier=1;tier<=5;t
  ART_INDEX.set(key,{key,atlas:'24',index:row*5+tier-1});
 }
 ART_INDEX.set('material:tomb-token',{key:'material:tomb-token',kind:'tomb-token',atlas:'tomb-token'});
-ART_INDEX.set('material:nightmoon-token',{key:'material:nightmoon-token',kind:'tomb-token',atlas:'tomb-token'});
+for(const [index,key]of ['consumable:omni-teleport-stone','material:nightmoon-token'].entries())ART_INDEX.set(key,{key,file:'item-silverwater-teleport.webp',width:768,height:384,rect:[index*384+1,1,382,382]});
 [
  'fine-hide','water-spirit',
  ...[1,2,3,4,5].map(tier=>'industrial-fine-hide-'+tier),
