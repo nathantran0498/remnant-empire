@@ -1510,6 +1510,9 @@ function craftReason(p,id,firstTier,secondTier){const recipe=craftRecipes().find
 function craft(p,id,firstTier,secondTier,random=Math.random){if(craftReason(p,id,firstTier,secondTier))return null;const recipe=craftRecipes().find(r=>r.id===id),chances=craftChances(firstTier,secondTier),roll=Number(random());if(!Number.isFinite(roll))return null;const value=Math.max(0,Math.min(.999999999,roll))*100;let threshold=0;const rarity=chances.find(r=>(threshold+=r.chance)>value)?.rarity||chances.at(-1).rarity,item=root.RemnantProgression.standardItems().find(i=>i.templateId===recipe.templateId&&i.rarity===rarity);if(!item)return null;const result=root.RemnantProgression.rollCraftedItem(p,item,random);if(!result)return null;const bag=p.world.materials,tiers=[firstTier,secondTier];recipe.inputs.forEach((input,i)=>{const id=`industrial-${input.family}-${tiers[i]}`;bag[id]=integer(bag[id])-input.amount;});p.relz=integer(p.relz,0,MAX_RELZ)-recipe.price;p.gearCounts||={};p.gearCounts[result.id]=integer(p.gearCounts[result.id])+1;if(result.crafted)p.craftSerial=result.craftSerial;return result;}
 const MATERIAL_DROPS={silverlion:{zone:'mawles',id:'hide',min:3,max:5},monkey:{zone:'mawles',id:'hide',min:3,max:5},flowerchomper:{zone:'mawles',id:'gem',min:3,max:5},wolf:{zone:'irrowa',id:'hide'},crocodile:{zone:'taxorr',id:'hide'},bat:{zone:'taxorr',id:'hide'},bird:{zone:'bolspock',id:'hide'},shaman:{zone:'irrowa',id:'gem'},darktree:{zone:'taxorr',id:'gem'},darkSorcerer:{zone:'bolspock',id:'gem'},leopard:{zone:'frontier',id:'hide',min:2,max:4,chance:.75},greatBear:{zone:'frontier',id:'hide',min:2,max:5,chance:.8},bearCub:{zone:'frontier',id:'hide',min:2,max:5,chance:.8}};
 Object.assign(MATERIAL_DROPS,{
+ hydraulicMachine:{zone:'abandoned-factory',choices:['copper','water-spirit'],min:1,max:2,chance:.5},
+ madMachine:{zone:'abandoned-factory',choices:['copper','water-spirit'],min:1,max:2,chance:.5},
+ arcaneMachine:{zone:'abandoned-factory',choices:['copper','water-spirit'],min:1,max:2,chance:.5},
  shadowLeopard:{zone:'beast-vale',id:'fine-hide',min:2,max:5},
  blackWolf:{zone:'beast-vale',id:'fine-hide',min:2,max:5},
  venomScorpion:{zone:'mawles-cave-depths',id:'fine-hide',min:2,max:5},
@@ -1523,7 +1526,8 @@ function materialDrops(members,zoneId,random=Math.random){
  const counts={};
  for(const member of members)for(const rule of [].concat(MATERIAL_DROPS[member.type]||[])){
   if(rule.zone!==zoneId||rule.chance!==undefined&&random()>=rule.chance)continue;
-  counts[rule.id]=(counts[rule.id]||0)+R.rollInt(rule.min||1,rule.max||3,random);
+  const id=rule.choices?rule.choices[R.rollInt(0,rule.choices.length-1,random)]:rule.id;
+  counts[id]=(counts[id]||0)+R.rollInt(rule.min||1,rule.max||3,random);
  }
  for(const member of members)for(const rule of COOKING_DROPS[member.type]||[]){
   if(rule.zone!==zoneId||rule.chance!==undefined&&random()>=rule.chance)continue;

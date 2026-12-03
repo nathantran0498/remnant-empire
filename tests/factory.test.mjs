@@ -19,6 +19,22 @@ test('factory has reciprocal Lv43 entrance, connected rooms and repeatable reach
  const state=W.normalize({zoneId:ID});W.regenerate(state,ID,()=>.63);const restored=W.normalize(plain(state));assert.equal(restored.zoneId,ID);assert.equal(restored.seeds[ID],state.seeds[ID]);
 });
 
+test('each defeated machine independently rolls one of two raw materials, and loot reaches the inventory',()=>{
+ const {Q,P,W}=model(),sequence=values=>()=>values.shift()??.99;
+ for(const type of types){
+  for(const [rolls,id,amount]of [[[0,0,0],'copper',1],[[.49,.99,.99],'water-spirit',2],[[0,0,.99],'copper',2],[[0,.99,0],'water-spirit',1]]){
+   const loot=Q.materialDrops([{type}],ID,sequence([...rolls]));assert.deepEqual(plain(loot),[{kind:'material',id,amount}]);
+  }
+  assert.deepEqual(plain(Q.materialDrops([{type}],ID,()=>.5)),[]);
+  assert.deepEqual(plain(Q.materialDrops([{type}],'veyrath',()=>0)),[]);
+ }
+ const loot=Q.materialDrops(types.map(type=>({type})),ID,sequence([0,0,.99, .9, .1,.99,0]));
+ assert.deepEqual(plain(loot),[{kind:'material',id:'copper',amount:2},{kind:'material',id:'water-spirit',amount:1}]);
+ const p=P.normalizeProgress({version:10,name:'Loot',classId:'Fighter',level:46});p.world=W.normalize({zoneId:ID});Q.grantLoot(p,loot);
+ const reloaded=W.normalize(plain(p.world));assert.equal(reloaded.materials.copper,2);assert.equal(reloaded.materials['water-spirit'],1);
+ const entries=Q.inventoryEntries(p);for(const id of ['copper','water-spirit'])assert.ok(entries.some(e=>e.key==='material:'+id&&e.count===reloaded.materials[id]));
+});
+
 test('factory kits have genuine piercing, missing-health damage, energy theft, allied ward and resisted debuffs',()=>{
  const m=model(),{N,C,R,E}=m,water=actor(m,types[0]),fist=actor(m,types[1]),magic=actor(m,types[2]),target=C.makeActor({...R.statsFor('Fighter',46),health:2000,evasion:0},{id:'hero',team:'hero',x:4,y:3}),ctx={actors:[water,fist,magic,target],random:()=>0,emit(){}};
  assert.ok(water.critChance>fist.critChance);assert.ok(water.accuracy<fist.accuracy);
