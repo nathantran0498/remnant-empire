@@ -1,6 +1,7 @@
 (function(root){
 'use strict';
 const W=root.RemnantWorld,R=root.RemnantRules,N=root.RemnantNPCSkills,ID='abandoned-factory';
+N.ART_SHEETS['factory']={file:'icons-factory.webp',cols:5,rows:3,width:960,height:576,aspect:1};
 const TYPES=['hydraulicMachine','madMachine','arcaneMachine'];
 const foe=d=>({anchorLevel:43,growth:37,powerGrowth:7.3,armorGrowth:3.4,resistGrowth:3.2,accuracyGrowth:1.1,evasionGrowth:.65,energy:18,energyGrowth:.45,regen:5.6,regenGrowth:.2,range:1.5,agility:25,move:5.6,...d});
 Object.assign(W.FOES,{
@@ -44,7 +45,7 @@ function kit(actor){const type=actor.foeType||actor.species||actor.archetype,row
  if(type==='hydraulicMachine')skills=[hit('attack','Đạn Nước Cơ Giới',4.5,0,0,.85,1),hit('pierce','Tia Áp Lực Cắt Thép',4.5,20,2,1,1.16,{ignoreArmor:.22}),hit('unbalance','Xả Van Cuốn Trụ',4,25,4,.8,.98,{kind:'area',radius:1.15,status:{type:'offBalance',turns:2,chance:60,power:.25,requiresHit:true}}),{id:`npc-${type}-pressure`,name:'Bơm Tích Áp',activation:'active',type:'bonus',kind:'self',range:0,cost:15,cd:4,buffs:[{type:'npcStats',name:'Bơm Tích Áp',turns:2,statFlat:{critChance:8},statPercent:{strength:.1}}]}];
  if(type==='madMachine')skills=[hit('attack','Quyền Piston',1.5,0,0,.85,1.05,{factoryMissingHealth:.025,description:'Gây thêm sát thương Vật lý bằng 2.5% Máu đã mất của mục tiêu.'}),hit('uppercut','Piston Hất Văng',1.5,20,2,1.05,1.2,{status:{type:'knockback',turns:0,chance:65,distance:1,requiresHit:true}}),hit('slam','Chấn Sàn Công Xưởng',0,30,4,.85,1.02,{kind:'self',radius:1.8,status:{type:'offBalance',turns:1,chance:55,power:.25,requiresHit:true}}),hit('stun','Búa Quyền Lệch Trục',1.5,25,4,1,1.18,{status:{type:'stun',turns:1,chance:40,requiresHit:true}})];
  if(magic)skills=[hit('attack','Điện Hồ Quang',4,0,0,.85,1.05),hit('shock','Phóng Tụ Rối Mạch',4,25,2,.95,1.1,{status:{type:'electricShock',turns:1,chance:55,power:.25,requiresHit:true}}),hit('siphon','Trích Năng Dẫn Ngược',4,20,4,.85,1,{factoryEnergySiphon:.12,description:'Khi đánh trúng, chuyển tối đa 12% Năng lượng tối đa của mục tiêu sang bản thân; không vượt Năng lượng còn lại hoặc sức chứa của máy.'}),{id:`npc-${type}-ward`,name:'Lồng Cách Điện Ma Pháp',activation:'active',type:'bonus',kind:'buff',npcAllyTarget:true,range:4,cost:20,cd:4,buffs:[{type:'factoryWard',name:'Lồng Cách Điện',polarity:'positive',turns:2,statPercent:{magicResist:.25},statusResistance:.35}],description:'Tăng 25% Kháng phép và giảm 35% xác suất nhận hiệu ứng bất lợi trong 2 lượt cho bản thân hoặc một đồng minh.'}];
- return skills.map((s,i)=>({...s,art:{atlas:'factory',index:row*5+i+1,cols:5,rows:3,aspect:1}}));
+ return skills.map((s,i)=>({...s,art:N.artFor('factory',row*5+i+1)}));
 }
 N.kit=kit;
 const oldPrepare=N.prepareAttack,oldHit=N.onHit;

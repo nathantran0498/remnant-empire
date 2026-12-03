@@ -17,11 +17,11 @@ ART_SHEETS.cave={rows:3,width:1024,height:768,aspect:1};
 ART_SHEETS.deepcave={rows:2,width:768,height:384,aspect:1};
 ART_SHEETS.beastvale={rows:6,width:768,height:1152,aspect:1};
 ART_SHEETS.tomb={rows:6,width:768,height:1152,aspect:1};
+function artFor(atlas,index){const sheet=ART_SHEETS[atlas];return {atlas,index,...sheet,cols:sheet.cols||4,file:sheet.file||`skill-${atlas}.webp`};}
 function kindFor(actor){return actor.rank==='miniboss'?(actor.archetype||'alpha'):actor.species==='wolf'?'wolf':actor.archetype||actor.id;}
 function kit(actor){
  const kind=kindFor(actor),[atlas,row]=ART_GROUPS[kind]||ART_GROUPS.guard;
- const {rows,aspect}=ART_SHEETS[atlas];
- return reviseKit(actor,buildKit(actor)).map((skill,index)=>({...skill,cost:(skill.cost||0)*5,art:{atlas,index:row*4+index,rows,aspect}}));
+ return reviseKit(actor,buildKit(actor)).map((skill,index)=>({...skill,cost:(skill.cost||0)*5,art:artFor(atlas,row*4+index)}));
 }
 function buildKit(actor){
  const lv=actor.level||1,n=lv-1,kind=kindFor(actor),type=actor.damageType||'physical',attr=type==='magic'?'innerPower':'strength',scale=actor.damageScale||1;
@@ -371,5 +371,5 @@ function supportPlan(unit,all,enemies,attack,visible,dashFrom,summonNear){
  return best;
 }
 function spend(actor,skill){actor.mana=R.round2(actor.mana-root.RemnantCombat.skillCost(actor,skill));actor[skill.type==='bonus'?'bonus':'action']=false;if(skill.cd)actor.cooldowns[skill.id]=R.createCooldown(actor.turnCount,skill.cd);}
-root.RemnantNPCSkills= {kit,prepareAttack,onHit,afterDeath,stat,multiplier,utility,body,ART_GROUPS,ART_SHEETS,COMPANIONS,companion,usable,spend,actionSkills,areaAims,energyReservation,repositionCandidates,positionIntent,attackPlan,supportPlan,canReposition};
+root.RemnantNPCSkills= {kit,prepareAttack,onHit,afterDeath,stat,multiplier,utility,body,ART_GROUPS,ART_SHEETS,artFor,COMPANIONS,companion,usable,spend,actionSkills,areaAims,energyReservation,repositionCandidates,positionIntent,attackPlan,supportPlan,canReposition};
 })(globalThis);

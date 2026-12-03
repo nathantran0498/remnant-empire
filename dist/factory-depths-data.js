@@ -1,6 +1,7 @@
 (function(root){
 'use strict';
 const W=root.RemnantWorld,R=root.RemnantRules,N=root.RemnantNPCSkills,ID='abandoned-factory-depths';
+N.ART_SHEETS['factory-depths']={file:'icons-factory-depths.webp',cols:5,rows:4,width:960,height:768,aspect:1};
 const TYPES=['scrapMachine','mutantHound','primordialMachine','electricPython'];
 const foe=d=>({anchorLevel:49,growth:41,powerGrowth:7.6,armorGrowth:3.8,resistGrowth:3.5,accuracyGrowth:1.1,evasionGrowth:.6,energy:21,energyGrowth:.45,regen:6,regenGrowth:.2,range:1.5,agility:25,move:5,...d});
 Object.assign(W.FOES,{
@@ -48,7 +49,7 @@ function kit(actor){const type=actor.foeType||actor.species||actor.archetype,row
  if(type==='mutantHound')skills=[hit('attack','Hàm Răng Biến Dị',1.5,0,0,.9,1.05),hit('rend','Ngoạm Rách Giáp',1.5,20,2,1,1.15,{status:{type:'armorBreak',turns:2,chance:55,power:.18,requiresHit:true}}),hit('pounce','Vồ Qua Vệt Dầu',3.5,25,4,.95,1.15,{teleportToTarget:true,leap:true}),hit('pierce','Nanh Xuyên Mảnh Thép',1.5,20,2,1.05,1.2,{ignoreArmor:.25})];
  if(type==='primordialMachine')skills=[hit('attack','Xung Lực Cổ Máy',3,0,0,.65,.8,mixed()),hit('silence','Sóng Câm Nguyên Sơ',3,25,2,.75,.9,{...mixed(.6,.75),status:{type:'silence',turns:1,chance:40,requiresHit:true}}),hit('magnet','Vòng Hút Từ Tâm',3,35,4,.55,.7,{...mixed(.65,.8),kind:'area',radius:1.6,status:{type:'pull',turns:0,chance:100,requiresHit:true,pullToCastPoint:true,meleeRange:.4},description:'Mục tiêu trúng đòn bị hút về tâm vùng từ trường; dừng trước vật cản và các đơn vị khác.'}),buff('stabilize','Ổn Định Tâm Từ',20,4,[{type:'npcStats',name:'Ổn Định Tâm Từ',turns:2,statFlat:{accuracy:8},statPercent:{magicResist:.1}}])];
  if(magic)skills=[hit('attack','Tia Điện Xà',4.5,0,0,.85,1),hit('bolt','Thiểm Điện Rút Lực',4.5,20,2,1,1.15,{status:{type:'weakness',turns:2,chance:55,power:.18,requiresHit:true}}),hit('arc','Phóng Lôi Xuyên Mạch',4.5,25,4,1.05,1.2,{kind:'area',shape:'line',width:.65}),buff('coil','Cuộn Mạch Tĩnh Điện',20,4,[{type:'npcStats',name:'Cuộn Mạch Tĩnh Điện',turns:2,statFlat:{evasion:8},statPercent:{magicResist:.15}}])];
- return skills.map((skill,i)=>({...skill,art:{atlas:'factory-depths',index:row*5+i+1,cols:5,rows:TYPES.length,aspect:1}}));
+ return skills.map((skill,i)=>({...skill,art:N.artFor('factory-depths',row*5+i+1)}));
 }
 
 N.kit=kit;

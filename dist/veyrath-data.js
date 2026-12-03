@@ -1,6 +1,7 @@
 (function(root){
 'use strict';
 const W=root.RemnantWorld,R=root.RemnantRules,N=root.RemnantNPCSkills,ID='veyrath';
+N.ART_SHEETS['veyrath']={file:'icons-veyrath.webp',cols:6,rows:6,width:1152,height:1152,aspect:1};
 const TYPES=['ironBoar','ashVulture','lostSentinel','waterEffigy','vaulden'];
 const foe=(data)=>({anchorLevel:40,growth:34,powerGrowth:7,armorGrowth:3.2,resistGrowth:3,accuracyGrowth:1.2,evasionGrowth:.7,energy:15,energyGrowth:.4,regen:5.2,regenGrowth:.2,range:1.5,agility:25,move:6,...data});
 Object.assign(W.FOES,{
@@ -82,7 +83,7 @@ function kit(actor){
  if(kind==='lostSentinel')skills=[hit('attack','Thương Trạm Gãy',1.5,0,0,.9,1.05),hit('shove','Xô Khiên Canh Trạm',1.5,3,2,1,1.12,{status:{type:'knockback',turns:0,chance:45,distance:1.2,requiresHit:true}}),buff('watch','Thế Canh Dẫn Thủy',3,4,[{type:'npcStats',name:'Thế Canh Dẫn Thủy',turns:2,statPercent:{armor:.18,magicResist:.1}}]),hit('sweep','Lệnh Khóa Cầu',1.5,4,4,.8,1,{kind:'area',radius:1.4,status:{type:'weakness',turns:1,chance:35,power:.12,requiresHit:true}})];
  if(kind==='waterEffigy')skills=[hit('attack','Thủy Thạch Đạn',4.5,0,0,.85,1),hit('jet','Luồng Nén Rạn Đá',4.5,4,2,1,1.15,{kind:'area',shape:'line',width:.85}),hit('pool','Vũng Nước Trì Trệ',4,4,4,.8,.95,{kind:'area',radius:1.5,status:{type:'slow',turns:1,chance:65,power:.35,requiresHit:true}}),buff('ward','Màng Nước Hộ Thạch',3,4,[],{shieldFlat:12,shieldInnerPower:.4,shieldTurns:2})];
  if(kind==='vaulden'){const mixed={physical:{min:{innerPower:.18},max:{innerPower:.23}}};skills=[hit('attack','Thương Dẫn Thủy',1.5,0,0,.75,.9,mixed),hit('lance','Thương Áp Lực',4.2,4,2,.95,1.1,{...mixed,kind:'area',shape:'line',width:1}),hit('burst','Vỡ Ống Dẫn',4,5,4,.85,1,{kind:'area',radius:1.6,status:{type:'slow',turns:1,chance:50,power:.3,requiresHit:true}}),buff('command','Mệnh Lệnh Cuối Cùng',4,4,[{type:'npcStats',name:'Mệnh Lệnh Cuối Cùng',turns:2,statPercent:{armor:.15,magicResist:.15}}],{npcAllies:true,radius:2.5})];}
- return skills.map((skill,index)=>({...skill,art:{atlas:'veyrath',index:TYPES.indexOf(kind)*6+index+1,rows:6,cols:6,aspect:1}}));
+ return skills.map((skill,index)=>({...skill,art:N.artFor('veyrath',TYPES.indexOf(kind)*6+index+1)}));
 }
 N.kit=kit;
 root.RemnantItemArt.registerArt([['veyrath-station-tag',2,5],['veyrath-pressure-core',3,5],['veyrath-repair-core',3,5]].map(([id,row,col])=>({key:'quest:'+id,file:'icons-veyrath.webp',width:1152,height:1152,rect:[col*192+1,row*192+1,190,190]})));

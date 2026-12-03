@@ -289,6 +289,7 @@ function skillBodyHTML(skill,stats,target=null){const out=[],type=damageTypeOf(d
  if(skill.teleport||skill.teleportToTarget)out.push('Dịch chuyển tới vị trí hợp lệ, không tiêu hao quãng đường di chuyển.');
  return out.map(x=>`<p>${x}</p>`).join('')+(root.RemnantNPCSkills?.body(skill,stats)||'')+(root.RemnantMartial?.body(skill,stats,target)||'')+(root.RemnantPsychic?.body(skill,stats,target)||'')+(root.RemnantMind?.body(skill,stats,target)||'')+(root.RemnantCompanions?.skillBody(skill,stats)||'');}
 function skillIconHTML(skill){if(skill.activation==='item'&&root.RemnantItemArt)return root.RemnantItemArt.consumable(skill.itemId);if(skill.id==='move')return '<svg class="move-art" aria-hidden="true" viewBox="0 0 64 64"><defs><linearGradient id="move-art-bg" x2="1" y2="1"><stop stop-color="#314c39"/><stop offset="1" stop-color="#14251c"/></linearGradient></defs><rect width="64" height="64" rx="4" fill="url(#move-art-bg)"/><path d="M11 48L47 12M31 12h16v16" fill="none" stroke="#edd49b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="24" cy="40" rx="4" ry="7" transform="rotate(40 24 40)" fill="#b5d3a4"/><ellipse cx="34" cy="48" rx="4" ry="7" transform="rotate(40 34 48)" fill="#86ad80"/></svg>';if(!skill.art)return `<span class="skill-symbol" aria-hidden="true">${escapeHTML(skill.icon||'✦')}</span>`;
+ const art=skill.art;if(art.file&&art.width&&art.height){const cols=art.cols||4,rows=art.rows||3,cellWidth=art.width/cols,cellHeight=art.height/rows,size=Math.min(cellWidth,cellHeight),inset=.5,x=art.index%cols*cellWidth+(cellWidth-size)/2+inset,y=Math.floor(art.index/cols)*cellHeight+(cellHeight-size)/2+inset;return `<svg class="skill-art art-${art.atlas} skill-art-crop" data-skill-art="${art.atlas}-${art.index}" data-skill-source="${escapeHTML(art.file)}" viewBox="${x} ${y} ${size-inset*2} ${size-inset*2}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="assets/${escapeHTML(art.file)}" width="${art.width}" height="${art.height}"/></svg>`;}
  const {atlas,index,rows=3,aspect=1,cols=4}=skill.art,width=cols*aspect,x=(index%cols*aspect+(aspect-1)/2)/(width-1)*100,y=Math.floor(index/cols)*100/(rows-1);return `<span class="skill-art art-${atlas}" data-skill-art="${atlas}-${index}" aria-hidden="true" style="--skill-x:${x}%;--skill-y:${y}%;${rows!==3||aspect!==1||cols!==4?`--skill-width:${width*100}%;--skill-height:${rows*100}%;`:""}"></span>`;}
 function skillInfo(skill,stats,target){return skillBodyHTML(skill,stats,target).replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>');}
 const STATUS_LABELS=Object.fromEntries(Object.entries(E.DEFINITIONS).map(([id,e])=>[id,e.name]));
@@ -2128,11 +2129,11 @@ ART_SHEETS.cave={rows:3,width:1024,height:768,aspect:1};
 ART_SHEETS.deepcave={rows:2,width:768,height:384,aspect:1};
 ART_SHEETS.beastvale={rows:6,width:768,height:1152,aspect:1};
 ART_SHEETS.tomb={rows:6,width:768,height:1152,aspect:1};
+function artFor(atlas,index){const sheet=ART_SHEETS[atlas];return {atlas,index,...sheet,cols:sheet.cols||4,file:sheet.file||`skill-${atlas}.webp`};}
 function kindFor(actor){return actor.rank==='miniboss'?(actor.archetype||'alpha'):actor.species==='wolf'?'wolf':actor.archetype||actor.id;}
 function kit(actor){
  const kind=kindFor(actor),[atlas,row]=ART_GROUPS[kind]||ART_GROUPS.guard;
- const {rows,aspect}=ART_SHEETS[atlas];
- return reviseKit(actor,buildKit(actor)).map((skill,index)=>({...skill,cost:(skill.cost||0)*5,art:{atlas,index:row*4+index,rows,aspect}}));
+ return reviseKit(actor,buildKit(actor)).map((skill,index)=>({...skill,cost:(skill.cost||0)*5,art:artFor(atlas,row*4+index)}));
 }
 function buildKit(actor){
  const lv=actor.level||1,n=lv-1,kind=kindFor(actor),type=actor.damageType||'physical',attr=type==='magic'?'innerPower':'strength',scale=actor.damageScale||1;
@@ -2482,7 +2483,7 @@ function supportPlan(unit,all,enemies,attack,visible,dashFrom,summonNear){
  return best;
 }
 function spend(actor,skill){actor.mana=R.round2(actor.mana-root.RemnantCombat.skillCost(actor,skill));actor[skill.type==='bonus'?'bonus':'action']=false;if(skill.cd)actor.cooldowns[skill.id]=R.createCooldown(actor.turnCount,skill.cd);}
-root.RemnantNPCSkills= {kit,prepareAttack,onHit,afterDeath,stat,multiplier,utility,body,ART_GROUPS,ART_SHEETS,COMPANIONS,companion,usable,spend,actionSkills,areaAims,energyReservation,repositionCandidates,positionIntent,attackPlan,supportPlan,canReposition};
+root.RemnantNPCSkills= {kit,prepareAttack,onHit,afterDeath,stat,multiplier,utility,body,ART_GROUPS,ART_SHEETS,artFor,COMPANIONS,companion,usable,spend,actionSkills,areaAims,energyReservation,repositionCandidates,positionIntent,attackPlan,supportPlan,canReposition};
 })(globalThis);
 
 ;
@@ -4831,6 +4832,7 @@ root.RemnantWorld={invalidateCollision:zone=>collisionCache.delete(zone),registe
 (function(root){
 'use strict';
 const W=root.RemnantWorld,R=root.RemnantRules,N=root.RemnantNPCSkills,ID='veyrath';
+N.ART_SHEETS['veyrath']={file:'icons-veyrath.webp',cols:6,rows:6,width:1152,height:1152,aspect:1};
 const TYPES=['ironBoar','ashVulture','lostSentinel','waterEffigy','vaulden'];
 const foe=(data)=>({anchorLevel:40,growth:34,powerGrowth:7,armorGrowth:3.2,resistGrowth:3,accuracyGrowth:1.2,evasionGrowth:.7,energy:15,energyGrowth:.4,regen:5.2,regenGrowth:.2,range:1.5,agility:25,move:6,...data});
 Object.assign(W.FOES,{
@@ -4912,7 +4914,7 @@ function kit(actor){
  if(kind==='lostSentinel')skills=[hit('attack','Thương Trạm Gãy',1.5,0,0,.9,1.05),hit('shove','Xô Khiên Canh Trạm',1.5,3,2,1,1.12,{status:{type:'knockback',turns:0,chance:45,distance:1.2,requiresHit:true}}),buff('watch','Thế Canh Dẫn Thủy',3,4,[{type:'npcStats',name:'Thế Canh Dẫn Thủy',turns:2,statPercent:{armor:.18,magicResist:.1}}]),hit('sweep','Lệnh Khóa Cầu',1.5,4,4,.8,1,{kind:'area',radius:1.4,status:{type:'weakness',turns:1,chance:35,power:.12,requiresHit:true}})];
  if(kind==='waterEffigy')skills=[hit('attack','Thủy Thạch Đạn',4.5,0,0,.85,1),hit('jet','Luồng Nén Rạn Đá',4.5,4,2,1,1.15,{kind:'area',shape:'line',width:.85}),hit('pool','Vũng Nước Trì Trệ',4,4,4,.8,.95,{kind:'area',radius:1.5,status:{type:'slow',turns:1,chance:65,power:.35,requiresHit:true}}),buff('ward','Màng Nước Hộ Thạch',3,4,[],{shieldFlat:12,shieldInnerPower:.4,shieldTurns:2})];
  if(kind==='vaulden'){const mixed={physical:{min:{innerPower:.18},max:{innerPower:.23}}};skills=[hit('attack','Thương Dẫn Thủy',1.5,0,0,.75,.9,mixed),hit('lance','Thương Áp Lực',4.2,4,2,.95,1.1,{...mixed,kind:'area',shape:'line',width:1}),hit('burst','Vỡ Ống Dẫn',4,5,4,.85,1,{kind:'area',radius:1.6,status:{type:'slow',turns:1,chance:50,power:.3,requiresHit:true}}),buff('command','Mệnh Lệnh Cuối Cùng',4,4,[{type:'npcStats',name:'Mệnh Lệnh Cuối Cùng',turns:2,statPercent:{armor:.15,magicResist:.15}}],{npcAllies:true,radius:2.5})];}
- return skills.map((skill,index)=>({...skill,art:{atlas:'veyrath',index:TYPES.indexOf(kind)*6+index+1,rows:6,cols:6,aspect:1}}));
+ return skills.map((skill,index)=>({...skill,art:N.artFor('veyrath',TYPES.indexOf(kind)*6+index+1)}));
 }
 N.kit=kit;
 root.RemnantItemArt.registerArt([['veyrath-station-tag',2,5],['veyrath-pressure-core',3,5],['veyrath-repair-core',3,5]].map(([id,row,col])=>({key:'quest:'+id,file:'icons-veyrath.webp',width:1152,height:1152,rect:[col*192+1,row*192+1,190,190]})));
@@ -4927,6 +4929,7 @@ root.RemnantVeyrath={skillVFX,ID,TYPES,MAR,BOSS,points,roads,bridges,fields,port
 (function(root){
 'use strict';
 const W=root.RemnantWorld,R=root.RemnantRules,N=root.RemnantNPCSkills,ID='abandoned-factory';
+N.ART_SHEETS['factory']={file:'icons-factory.webp',cols:5,rows:3,width:960,height:576,aspect:1};
 const TYPES=['hydraulicMachine','madMachine','arcaneMachine'];
 const foe=d=>({anchorLevel:43,growth:37,powerGrowth:7.3,armorGrowth:3.4,resistGrowth:3.2,accuracyGrowth:1.1,evasionGrowth:.65,energy:18,energyGrowth:.45,regen:5.6,regenGrowth:.2,range:1.5,agility:25,move:5.6,...d});
 Object.assign(W.FOES,{
@@ -4970,7 +4973,7 @@ function kit(actor){const type=actor.foeType||actor.species||actor.archetype,row
  if(type==='hydraulicMachine')skills=[hit('attack','Đạn Nước Cơ Giới',4.5,0,0,.85,1),hit('pierce','Tia Áp Lực Cắt Thép',4.5,20,2,1,1.16,{ignoreArmor:.22}),hit('unbalance','Xả Van Cuốn Trụ',4,25,4,.8,.98,{kind:'area',radius:1.15,status:{type:'offBalance',turns:2,chance:60,power:.25,requiresHit:true}}),{id:`npc-${type}-pressure`,name:'Bơm Tích Áp',activation:'active',type:'bonus',kind:'self',range:0,cost:15,cd:4,buffs:[{type:'npcStats',name:'Bơm Tích Áp',turns:2,statFlat:{critChance:8},statPercent:{strength:.1}}]}];
  if(type==='madMachine')skills=[hit('attack','Quyền Piston',1.5,0,0,.85,1.05,{factoryMissingHealth:.025,description:'Gây thêm sát thương Vật lý bằng 2.5% Máu đã mất của mục tiêu.'}),hit('uppercut','Piston Hất Văng',1.5,20,2,1.05,1.2,{status:{type:'knockback',turns:0,chance:65,distance:1,requiresHit:true}}),hit('slam','Chấn Sàn Công Xưởng',0,30,4,.85,1.02,{kind:'self',radius:1.8,status:{type:'offBalance',turns:1,chance:55,power:.25,requiresHit:true}}),hit('stun','Búa Quyền Lệch Trục',1.5,25,4,1,1.18,{status:{type:'stun',turns:1,chance:40,requiresHit:true}})];
  if(magic)skills=[hit('attack','Điện Hồ Quang',4,0,0,.85,1.05),hit('shock','Phóng Tụ Rối Mạch',4,25,2,.95,1.1,{status:{type:'electricShock',turns:1,chance:55,power:.25,requiresHit:true}}),hit('siphon','Trích Năng Dẫn Ngược',4,20,4,.85,1,{factoryEnergySiphon:.12,description:'Khi đánh trúng, chuyển tối đa 12% Năng lượng tối đa của mục tiêu sang bản thân; không vượt Năng lượng còn lại hoặc sức chứa của máy.'}),{id:`npc-${type}-ward`,name:'Lồng Cách Điện Ma Pháp',activation:'active',type:'bonus',kind:'buff',npcAllyTarget:true,range:4,cost:20,cd:4,buffs:[{type:'factoryWard',name:'Lồng Cách Điện',polarity:'positive',turns:2,statPercent:{magicResist:.25},statusResistance:.35}],description:'Tăng 25% Kháng phép và giảm 35% xác suất nhận hiệu ứng bất lợi trong 2 lượt cho bản thân hoặc một đồng minh.'}];
- return skills.map((s,i)=>({...s,art:{atlas:'factory',index:row*5+i+1,cols:5,rows:3,aspect:1}}));
+ return skills.map((s,i)=>({...s,art:N.artFor('factory',row*5+i+1)}));
 }
 N.kit=kit;
 const oldPrepare=N.prepareAttack,oldHit=N.onHit;
@@ -4990,6 +4993,7 @@ root.RemnantFactory={ID,TYPES,entry,rooms,walls,base,generate,kit,portrait,skill
 (function(root){
 'use strict';
 const W=root.RemnantWorld,R=root.RemnantRules,N=root.RemnantNPCSkills,ID='abandoned-factory-depths';
+N.ART_SHEETS['factory-depths']={file:'icons-factory-depths.webp',cols:5,rows:4,width:960,height:768,aspect:1};
 const TYPES=['scrapMachine','mutantHound','primordialMachine','electricPython'];
 const foe=d=>({anchorLevel:49,growth:41,powerGrowth:7.6,armorGrowth:3.8,resistGrowth:3.5,accuracyGrowth:1.1,evasionGrowth:.6,energy:21,energyGrowth:.45,regen:6,regenGrowth:.2,range:1.5,agility:25,move:5,...d});
 Object.assign(W.FOES,{
@@ -5037,7 +5041,7 @@ function kit(actor){const type=actor.foeType||actor.species||actor.archetype,row
  if(type==='mutantHound')skills=[hit('attack','Hàm Răng Biến Dị',1.5,0,0,.9,1.05),hit('rend','Ngoạm Rách Giáp',1.5,20,2,1,1.15,{status:{type:'armorBreak',turns:2,chance:55,power:.18,requiresHit:true}}),hit('pounce','Vồ Qua Vệt Dầu',3.5,25,4,.95,1.15,{teleportToTarget:true,leap:true}),hit('pierce','Nanh Xuyên Mảnh Thép',1.5,20,2,1.05,1.2,{ignoreArmor:.25})];
  if(type==='primordialMachine')skills=[hit('attack','Xung Lực Cổ Máy',3,0,0,.65,.8,mixed()),hit('silence','Sóng Câm Nguyên Sơ',3,25,2,.75,.9,{...mixed(.6,.75),status:{type:'silence',turns:1,chance:40,requiresHit:true}}),hit('magnet','Vòng Hút Từ Tâm',3,35,4,.55,.7,{...mixed(.65,.8),kind:'area',radius:1.6,status:{type:'pull',turns:0,chance:100,requiresHit:true,pullToCastPoint:true,meleeRange:.4},description:'Mục tiêu trúng đòn bị hút về tâm vùng từ trường; dừng trước vật cản và các đơn vị khác.'}),buff('stabilize','Ổn Định Tâm Từ',20,4,[{type:'npcStats',name:'Ổn Định Tâm Từ',turns:2,statFlat:{accuracy:8},statPercent:{magicResist:.1}}])];
  if(magic)skills=[hit('attack','Tia Điện Xà',4.5,0,0,.85,1),hit('bolt','Thiểm Điện Rút Lực',4.5,20,2,1,1.15,{status:{type:'weakness',turns:2,chance:55,power:.18,requiresHit:true}}),hit('arc','Phóng Lôi Xuyên Mạch',4.5,25,4,1.05,1.2,{kind:'area',shape:'line',width:.65}),buff('coil','Cuộn Mạch Tĩnh Điện',20,4,[{type:'npcStats',name:'Cuộn Mạch Tĩnh Điện',turns:2,statFlat:{evasion:8},statPercent:{magicResist:.15}}])];
- return skills.map((skill,i)=>({...skill,art:{atlas:'factory-depths',index:row*5+i+1,cols:5,rows:TYPES.length,aspect:1}}));
+ return skills.map((skill,i)=>({...skill,art:N.artFor('factory-depths',row*5+i+1)}));
 }
 
 N.kit=kit;
@@ -5053,6 +5057,7 @@ root.RemnantFactoryDepths={ID,TYPES,base,rooms,ambient,generate,kit,portrait,ski
 (function(root){
 'use strict';
 const W=root.RemnantWorld,R=root.RemnantRules,N=root.RemnantNPCSkills,Q=root.RemnantEconomy,ID='abandoned-factory-control';
+N.ART_SHEETS['factory-control']={file:'icons-factory-control.webp',cols:5,rows:4,width:960,height:768,aspect:1};
 const TYPES=['mutantSpider','failedSubject','bronzeAutomaton','transcendentMachine'];
 const foe=d=>({anchorLevel:56,growth:45,powerGrowth:8,armorGrowth:4.1,resistGrowth:3.8,accuracyGrowth:1.1,evasionGrowth:.6,energy:24,energyGrowth:.45,regen:6.8,regenGrowth:.2,range:1.5,agility:28,move:5.5,...d});
 Object.assign(W.FOES,{
@@ -5107,7 +5112,7 @@ function kit(actor){const type=actor.foeType||actor.species||actor.archetype,row
  if(type==='failedSubject')skills=[hit('attack','Nắm Đấm Méo Dạng',1.5,0,0,.9,1.05),hit('combo','Tam Thủ Vặn Xoắn',1.5,30,4,.35,.45,{strikes:3}),hit('crush','Bóp Nát Khớp Thép',1.5,25,2,1.05,1.2,{status:{type:'armorBreak',turns:2,chance:50,power:.2,requiresHit:true}}),hit('roar','Tiếng Gào Thí Nghiệm',0,25,4,.7,.85,{kind:'self',radius:2,status:{type:'accuracyDown',turns:2,chance:55,amount:10,requiresHit:true}})];
  if(type==='bronzeAutomaton')skills=[hit('attack','Đạn Đồng Nén Khí',4.5,0,0,.85,1.05),hit('pierce','Mũi Đồng Xuyên Thép',4.5,25,2,1.05,1.2,{ignoreArmor:.22}),hit('barrage','Loạt Đạn Rẻ Quạt',3.5,30,4,.85,1.05,{kind:'area',shape:'cone',angle:Math.PI/2,status:{type:'offBalance',turns:1,chance:45,power:.25,requiresHit:true}}),buff('brace','Khóa Chân Đồng Trụ',25,4,{shieldFlat:20,shieldHealth:.1,shieldTurns:2,buffs:[{type:'npcStats',name:'Khóa Chân Đồng Trụ',turns:2,statFlat:{accuracy:10}}]})];
  if(type==='transcendentMachine')skills=[hit('attack','Thiết Quyền Siêu Việt',1.5,0,0,.8,.95,mixed()),hit('sweep','Hoành Tảo Lõi Hư Không',2.4,30,2,.85,1.05,{...mixed(.65,.8),kind:'area',shape:'cone',angle:Math.PI*.65,status:{type:'knockback',turns:0,chance:55,distance:1,requiresHit:true}}),hit('pulse','Chấn Động Mạch Trung Tâm',0,40,4,.75,.9,{...mixed(.7,.85),kind:'self',radius:2.3,status:{type:'electricShock',turns:1,chance:40,power:.25,requiresHit:true}}),buff('overclock','Tái Khởi Động Siêu Việt',35,6,{shieldFlat:35,shieldHealth:.08,shieldTurns:2,buffs:[{type:'npcStats',name:'Tái Khởi Động Siêu Việt',turns:2,statPercent:{strength:.15,innerPower:.15}}]})];
- return skills.map((skill,i)=>({...skill,art:{atlas:'factory-control',index:row*5+i+1,cols:5,rows:4,aspect:1}}));
+ return skills.map((skill,i)=>({...skill,art:N.artFor('factory-control',row*5+i+1)}));
 }
 N.kit=kit;
 function portrait(unit){const row=TYPES.indexOf(unit.foeType||unit.species||unit.archetype||unit.id);return row<0?'':`<svg class="actor-art actor-portrait foe-portrait" data-actor-sheet="factory-control-portraits" data-actor-id="${TYPES[row]}" viewBox="1 ${row*192+1} 190 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="assets/icons-factory-control.webp" width="960" height="768"/></svg>`;}

@@ -1,6 +1,7 @@
 (function(root){
 'use strict';
 const W=root.RemnantWorld,R=root.RemnantRules,N=root.RemnantNPCSkills,Q=root.RemnantEconomy,ID='abandoned-factory-control';
+N.ART_SHEETS['factory-control']={file:'icons-factory-control.webp',cols:5,rows:4,width:960,height:768,aspect:1};
 const TYPES=['mutantSpider','failedSubject','bronzeAutomaton','transcendentMachine'];
 const foe=d=>({anchorLevel:56,growth:45,powerGrowth:8,armorGrowth:4.1,resistGrowth:3.8,accuracyGrowth:1.1,evasionGrowth:.6,energy:24,energyGrowth:.45,regen:6.8,regenGrowth:.2,range:1.5,agility:28,move:5.5,...d});
 Object.assign(W.FOES,{
@@ -55,7 +56,7 @@ function kit(actor){const type=actor.foeType||actor.species||actor.archetype,row
  if(type==='failedSubject')skills=[hit('attack','Nắm Đấm Méo Dạng',1.5,0,0,.9,1.05),hit('combo','Tam Thủ Vặn Xoắn',1.5,30,4,.35,.45,{strikes:3}),hit('crush','Bóp Nát Khớp Thép',1.5,25,2,1.05,1.2,{status:{type:'armorBreak',turns:2,chance:50,power:.2,requiresHit:true}}),hit('roar','Tiếng Gào Thí Nghiệm',0,25,4,.7,.85,{kind:'self',radius:2,status:{type:'accuracyDown',turns:2,chance:55,amount:10,requiresHit:true}})];
  if(type==='bronzeAutomaton')skills=[hit('attack','Đạn Đồng Nén Khí',4.5,0,0,.85,1.05),hit('pierce','Mũi Đồng Xuyên Thép',4.5,25,2,1.05,1.2,{ignoreArmor:.22}),hit('barrage','Loạt Đạn Rẻ Quạt',3.5,30,4,.85,1.05,{kind:'area',shape:'cone',angle:Math.PI/2,status:{type:'offBalance',turns:1,chance:45,power:.25,requiresHit:true}}),buff('brace','Khóa Chân Đồng Trụ',25,4,{shieldFlat:20,shieldHealth:.1,shieldTurns:2,buffs:[{type:'npcStats',name:'Khóa Chân Đồng Trụ',turns:2,statFlat:{accuracy:10}}]})];
  if(type==='transcendentMachine')skills=[hit('attack','Thiết Quyền Siêu Việt',1.5,0,0,.8,.95,mixed()),hit('sweep','Hoành Tảo Lõi Hư Không',2.4,30,2,.85,1.05,{...mixed(.65,.8),kind:'area',shape:'cone',angle:Math.PI*.65,status:{type:'knockback',turns:0,chance:55,distance:1,requiresHit:true}}),hit('pulse','Chấn Động Mạch Trung Tâm',0,40,4,.75,.9,{...mixed(.7,.85),kind:'self',radius:2.3,status:{type:'electricShock',turns:1,chance:40,power:.25,requiresHit:true}}),buff('overclock','Tái Khởi Động Siêu Việt',35,6,{shieldFlat:35,shieldHealth:.08,shieldTurns:2,buffs:[{type:'npcStats',name:'Tái Khởi Động Siêu Việt',turns:2,statPercent:{strength:.15,innerPower:.15}}]})];
- return skills.map((skill,i)=>({...skill,art:{atlas:'factory-control',index:row*5+i+1,cols:5,rows:4,aspect:1}}));
+ return skills.map((skill,i)=>({...skill,art:N.artFor('factory-control',row*5+i+1)}));
 }
 N.kit=kit;
 function portrait(unit){const row=TYPES.indexOf(unit.foeType||unit.species||unit.archetype||unit.id);return row<0?'':`<svg class="actor-art actor-portrait foe-portrait" data-actor-sheet="factory-control-portraits" data-actor-id="${TYPES[row]}" viewBox="1 ${row*192+1} 190 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="assets/icons-factory-control.webp" width="960" height="768"/></svg>`;}
