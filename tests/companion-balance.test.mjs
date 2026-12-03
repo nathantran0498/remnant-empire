@@ -6,16 +6,106 @@ import {setup} from './helpers.mjs';
 const keys=['strength','innerPower','health','armor','magicResist','accuracy','evasion','energy'];
 // Approved Lv65 targets include all three rank-7 items, with no learned passives.
 const targets={
- anastasia:[1,165,478,84,124,86,71,264],
- bruno:[179,1,476,101,83,95,76,219],
- carlia:[1,154,476,63,178,86,56,259],
- cynthia:[200,52,550,138,138,89,49,217],
- fleurdelys:[58,150,517,98,144,99,57,232],
- robin:[195,1,475,88,88,99,83,219],
- samaira:[179,1,514,124,129,93,50,207],
- sativa:[1,204,513,77,158,92,51,265],
- wrathnar:[165,1,749,174,144,73,47,217],
- zagreus:[145,57,622,183,123,86,62,219]
+ "anastasia": [
+  1,
+  203,
+  582,
+  103,
+  152,
+  104,
+  86,
+  320
+ ],
+ "bruno": [
+  220,
+  1,
+  580,
+  124,
+  103,
+  115,
+  92,
+  264
+ ],
+ "carlia": [
+  1,
+  190,
+  580,
+  78,
+  218,
+  104,
+  68,
+  314
+ ],
+ "cynthia": [
+  246,
+  63,
+  670,
+  170,
+  170,
+  108,
+  60,
+  261
+ ],
+ "fleurdelys": [
+  72,
+  185,
+  629,
+  121,
+  177,
+  119,
+  69,
+  280
+ ],
+ "robin": [
+  239,
+  1,
+  579,
+  108,
+  108,
+  119,
+  100,
+  264
+ ],
+ "samaira": [
+  220,
+  1,
+  626,
+  152,
+  158,
+  112,
+  60,
+  251
+ ],
+ "sativa": [
+  1,
+  250,
+  625,
+  95,
+  193,
+  112,
+  62,
+  317
+ ],
+ "wrathnar": [
+  203,
+  1,
+  914,
+  213,
+  177,
+  89,
+  57,
+  261
+ ],
+ "zagreus": [
+  179,
+  69,
+  758,
+  225,
+  151,
+  104,
+  75,
+  264
+ ]
 };
 const starts={
  anastasia:[1,13,62,7,10,16,14,40],bruno:[14,1,60,7,7,19,16,40],
@@ -27,7 +117,7 @@ const starts={
 function saved(m,level=65){
  return m.P.normalizeProgress({version:10,inventoryVersion:1,name:'Astra',classId:'Fighter',level:65,xp:123,relz:7890,
   opening:{completed:true,index:4},companions:{version:2,activeId:'cynthia',roster:Object.fromEntries(Object.keys(targets).map(id=>[id,{
-   unlocked:true,level,xp:0,gearRanks:Object.fromEntries(m.CG.items(id).map(i=>[i.id,level===65?7:0])),ranks:{},loadout:[]
+   unlocked:true,level,xp:0,xpVersion:2,gearRanks:Object.fromEntries(m.CG.items(id).map(i=>[i.id,level===65?7:0])),ranks:{},loadout:[]
   }]))}});
 }
 
@@ -78,7 +168,7 @@ for(const standalone of [false,true])test(`old save shows updated companion stat
   }
   h.window.RemnantGame.navigate('battle');
   const companion=actors.findLast(a=>a.companionId==='cynthia');
-  assert.ok(companion);assert.equal(Math.floor(companion.strength),200);assert.equal(Math.floor(companion.accuracy),89);
+  assert.ok(companion);assert.equal(Math.floor(companion.strength),targets.cynthia[0]);assert.equal(Math.floor(companion.accuracy),targets.cynthia[5]);
   const stored=JSON.parse(h.window.localStorage.getItem('remnant-character-v4'));
   assert.equal(stored.relz,7890);assert.deepEqual(stored.companions,plain(p.companions));
  }finally{h.dom.window.close();}

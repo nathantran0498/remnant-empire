@@ -14,6 +14,11 @@ const CATALOG={
  wrathnar:{"id":"wrathnar","name":"Wrathnar","role":"CHIẾN BINH CÔNG LÝ","icon":"⚒","color":"#e4bd74","portrait":"assets/companion-wrathnar.png","base":{"strength":12,"innerPower":1,"armor":14,"magicResist":13,"health":82,"energy":45,"internalEnergy":4,"accuracy":9,"evasion":9,"speed":6,"agility":8,"critChance":5,"critDamage":125,"damageReduction":0,"omniVamp":0,"armorPenetration":0},"growth":{"strength":1.95,"innerPower":0,"armor":2.1,"magicResist":2.05,"health":8.7,"energy":2.7,"internalEnergy":0.25,"accuracy":1,"evasion":0.6,"agility":0.3}},
  robin:{"id":"robin","name":"Robin Black","role":"BÓNG MA TÓC ĐỎ","icon":"◈","color":"#ed8598","portrait":"assets/companion-robinportrait.webp","base":{"strength":14,"innerPower":1,"armor":8,"magicResist":8,"health":59,"energy":40,"internalEnergy":4,"accuracy":19,"evasion":15,"speed":7,"agility":13,"critChance":10,"critDamage":125,"damageReduction":0,"omniVamp":0},"growth":{"strength":2.3,"innerPower":0,"armor":1.25,"magicResist":1.25,"health":6.5,"energy":2.8,"internalEnergy":0.25,"accuracy":1.25,"evasion":0.85,"agility":0.5}}
 };
+const STAT_GROWTH_MULTIPLIER=1.25,XP_VERSION=2;
+for(const companion of Object.values(CATALOG))for(const key of Object.keys(companion.growth))companion.growth[key]=Number((companion.growth[key]*STAT_GROWTH_MULTIPLIER).toFixed(8));
+function xpRequired(level){level=R.clampLevel(level);return level===R.MAX_LEVEL?0:Math.max(1,Math.round(R.xpRequired(level)*2/3));}
+const LEGACY_XP_TOTALS=[0,0];
+for(let level=1;level<R.MAX_LEVEL;level++)LEGACY_XP_TOTALS[level+1]=LEGACY_XP_TOTALS[level]+R.xpRequired(level);
 const art=index=>({atlas:'samaira',index}),physical=(min,max,scale=1)=>({damageType:'physical',physical:{min:{base:min,strength:scale},max:{base:max,strength:scale}}});
 const NODES=[
  {id:'samaira-shot',name:'Hoàn Hồn Phá',level:1,icon:'✧',get:r=>({kind:'enemy',range:4.5,cost:12,cd:2,...physical(4+3*(r-1),7+3*(r-1)),status:{type:'soulShock',turns:2,chance:25+2.5*(r-1),requiresHit:true,power:.4}})},
@@ -134,14 +139,24 @@ function normalize(p){
    unlocked:test||old.unlocked===true||(legacy&&old.unlocked!==false),
    level:R.clampLevel(old.level),
    xp:integer(old.xp),
+   xpVersion:XP_VERSION,
+   xpReserve:integer(old.xpReserve,Number.MAX_SAFE_INTEGER),
    ranks:{},
    loadout:[null,null,null,null]
   };
-  while(s.level<R.MAX_LEVEL&&s.xp>=R.xpRequired(s.level)){
-   s.xp-=R.xpRequired(s.level);
+  // Translate legacy level + remainder into earned XP exactly once. Keep any
+  // migration overflow behind the player-level cap instead of discarding it.
+  const cap=test?R.MAX_LEVEL:Math.max(R.clampLevel(p.level),s.level);
+  if(!test&&old.xpVersion!==XP_VERSION){s.xp+=LEGACY_XP_TOTALS[s.level];s.level=1;}
+  s.xp+=s.xpReserve;s.xpReserve=0;
+  while(s.level<cap&&s.xp>=xpRequired(s.level)){
+   s.xp-=xpRequired(s.level);
    s.level++;
   }
-  if(s.level===R.MAX_LEVEL)s.xp=0;
+  if(s.level===R.MAX_LEVEL){s.xpReserve=s.xp;s.xp=0;}
+  else if(s.level===cap&&s.xp>=xpRequired(s.level)){
+   s.xpReserve=s.xp-xpRequired(s.level)+1;s.xp=xpRequired(s.level)-1;
+  }
   s.gearRanks=G.normalize(id,old.gearRanks,test?R.MAX_LEVEL:s.level);
   for(const n of nodes){
    if(n.level<=s.level)s.ranks[n.id]=Math.min(integer(old.ranks?.[n.id],MAX_SKILL_RANK),points(s));
@@ -163,7 +178,7 @@ function normalize(p){
 function setTestLevel(p,id,level){
  if(p.testServer!==true||!Object.hasOwn(CATALOG,id)||!Number.isInteger(level)||level<1||level>R.MAX_LEVEL||p.ranked?.current?.status==='active')return false;
  const member=state(p,id);if(member.level===level)return false;
- member.level=level;member.xp=0;member.ranks={};member.basicRank=1;member.loadout=[null,null,null,null];return true;
+ member.level=level;member.xp=0;member.xpReserve=0;member.xpVersion=XP_VERSION;member.ranks={};member.basicRank=1;member.loadout=[null,null,null,null];return true;
 }
 function unspentPoints(p){return Object.values(normalize(p).roster).reduce((sum,s)=>sum+(s.unlocked?points(s):0),0);}
 function state(p,id='samaira'){return normalize(p).roster[id];}
@@ -244,8 +259,8 @@ function unlock(p,id){
 function xpRoom(p,member){
  const cap=R.clampLevel(p.level);
  if(!member?.unlocked||member.level>cap||member.level===R.MAX_LEVEL)return 0;
- let room=(cap===R.MAX_LEVEL?0:R.xpRequired(cap)-1)-member.xp;
- for(let level=member.level;level<cap;level++)room+=R.xpRequired(level);
+ let room=(cap===R.MAX_LEVEL?0:xpRequired(cap)-1)-member.xp;
+ for(let level=member.level;level<cap;level++)room+=xpRequired(level);
  return Math.max(0,room);
 }
 function grantXP(p,id,amount){
@@ -451,7 +466,7 @@ function createUI(bridge){
  if(!$('#nav-companion-points'))$('[data-view="companions"]').insertAdjacentHTML('beforeend','<b id="nav-companion-points" hidden></b>');
  if(!$('#companions-view'))$('#character-view').insertAdjacentHTML('afterend','<section id="companions-view" class="workspace-view" aria-label="Đồng Hành" hidden><div id="companion-content"></div></section>');
  const tip=skill=>`data-tooltip-heading="${esc(skill.name)}" data-tooltip="${esc(skill.name)}" data-tooltip-html="${esc(R.skillMetaHTML(skill)+R.skillBodyHTML(skill,stats(bridge.profile(),skill.ownerId||detail||'samaira')))}"`;
- const progress=s=>`<div class="companion-progress"><div><span>Cấp ${s.level}</span><b>${s.level===R.MAX_LEVEL?'Cấp tối đa':`${s.xp} / ${R.xpRequired(s.level)} XP`}</b></div><span class="xp-track"><i style="width:${s.level===R.MAX_LEVEL?100:s.xp/R.xpRequired(s.level)*100}%"></i></span></div>`;
+ const progress=s=>`<div class="companion-progress"><div><span>Cấp ${s.level}</span><b>${s.level===R.MAX_LEVEL?'Cấp tối đa':`${s.xp} / ${xpRequired(s.level)} XP`}</b></div><span class="xp-track"><i style="width:${s.level===R.MAX_LEVEL?100:s.xp/xpRequired(s.level)*100}%"></i></span></div>`;
  function training(host,onBack,trainerId){
   const trainer=trainerId==='petersen'?'DÂN QUÂN PETERSEN · LÀNG ARRAGONA':'ANDERSON · THÀNH SOLGAARD';
   const E=root.RemnantEconomy;
@@ -612,5 +627,5 @@ function createUI(bridge){
  $('#companion-content').addEventListener('keydown',event=>{const tab=event.target.closest('[data-companion-tab]');if(tab&&['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();pane=event.key==='Home'?'profile':event.key==='End'?'skills':pane==='profile'?'skills':'profile';render();focus(`[data-companion-tab="${pane}"]`);}});
  return {render,training,reset(){detail=null;chosen=null;pane='profile';scrollNotice='';}};
 }
-root.RemnantCompanions={MAX_SKILL_RANK,MAX_BASIC_RANK,CATALOG,NODES,SATIVA_NODES,ZAGREUS_NODES,ROBIN_NODES,WRATHNAR_NODES,CARLIA_NODES,BRUNO_NODES,FLEURDELYS_NODES,CYNTHIA_NODES,ANASTASIA_NODES,nodesFor,statSchema,normalize,state,points,setTestLevel,unspentPoints,stats,basic,ability,learnReason,learn,assign,setParty,unlock,gainXP,grantXP,TRAINING_MIN_LEVEL,trainingOffer,train,scrollUseReason,useScroll,makeActor,summon,portrait,createUI,hitState,onHit,basicPassiveHit,electricChargeDamage,markShield,houndFollowUp,lifelineAfterHit,redirectDamage,utility,forcedStep,skillBody};
+root.RemnantCompanions={xpRequired,XP_VERSION,STAT_GROWTH_MULTIPLIER,MAX_SKILL_RANK,MAX_BASIC_RANK,CATALOG,NODES,SATIVA_NODES,ZAGREUS_NODES,ROBIN_NODES,WRATHNAR_NODES,CARLIA_NODES,BRUNO_NODES,FLEURDELYS_NODES,CYNTHIA_NODES,ANASTASIA_NODES,nodesFor,statSchema,normalize,state,points,setTestLevel,unspentPoints,stats,basic,ability,learnReason,learn,assign,setParty,unlock,gainXP,grantXP,TRAINING_MIN_LEVEL,trainingOffer,train,scrollUseReason,useScroll,makeActor,summon,portrait,createUI,hitState,onHit,basicPassiveHit,electricChargeDamage,markShield,houndFollowUp,lifelineAfterHit,redirectDamage,utility,forcedStep,skillBody};
 })(globalThis);

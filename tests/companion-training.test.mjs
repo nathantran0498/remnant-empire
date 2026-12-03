@@ -10,7 +10,7 @@ function profile(level=10,companion={level:1,xp:0},xp=0){
   version:10,inventoryVersion:1,name:'Astra',classId:'Wizard',level,xp,relz:3000,ranks:{},
   opening:{completed:true,index:4},
   world:{zoneId:'solgaard',positions:{solgaard:{x:6.1,y:17.3}}},
-  companions:{activeId:'samaira',roster:{samaira:companion}}
+  companions:{activeId:'samaira',roster:{samaira:{...companion,xpVersion:2}}}
  };
 }
 function talk(h){
@@ -45,8 +45,8 @@ test('training offers begin at Lv10 and charge exactly their price for XP on the
 });
 
 test('one cap protects combat, training, scrolls and legacy progress',()=>{
- const {P,CP,R}=model(),threshold=R.xpRequired(10);
- const p=P.normalizeProgress(profile(10,{level:9,xp:R.xpRequired(9)-7}));
+ const {P,CP,R}=model(),threshold=CP.xpRequired(10);
+ const p=P.normalizeProgress(profile(10,{level:9,xp:CP.xpRequired(9)-7}));
  assert.equal(CP.grantXP(p,'samaira',100000).xp,7+threshold-1);
  assert.equal(CP.state(p).level,10);
  assert.equal(CP.state(p).xp,threshold-1);
@@ -67,14 +67,14 @@ test('one cap protects combat, training, scrolls and legacy progress',()=>{
  assert.equal(CP.state(legacy).level,15);
  assert.equal(CP.state(legacy).ranks['samaira-summon'],2);
 
- const max=R.MAX_LEVEL,ending=P.normalizeProgress(profile(max,{level:max-1,xp:R.xpRequired(max-1)-1}));
+ const max=R.MAX_LEVEL,ending=P.normalizeProgress(profile(max,{level:max-1,xp:CP.xpRequired(max-1)-1}));
  assert.deepEqual(plain(CP.grantXP(ending,'samaira',200)),{xp:1,levels:1});
  assert.equal(CP.state(ending).xp,0);
 });
 
 for(const standalone of [false,true])test(`Anderson awards the tutorial once and confirms only clipped training offers (${standalone?'offline':'modules'})`,()=>{
- const {R}=model();
- const h=setup({create:false,battle:false,standalone,saved:profile(10,{level:10,xp:R.xpRequired(10)-26})});
+ const {R,CP}=model();
+ const h=setup({create:false,battle:false,standalone,saved:profile(10,{level:10,xp:CP.xpRequired(10)-26})});
  try{
   h.$('#continue-character').click();
   talk(h);
@@ -103,7 +103,7 @@ for(const standalone of [false,true])test(`Anderson awards the tutorial once and
   assert.equal(completed.relz,3050);
   assert.equal(completed.xp,50);
   assert.equal(completed.knowledgeScrolls['knowledge-scroll-1'],3);
-  assert.equal(completed.companions.roster.samaira.xp,R.xpRequired(10)-26);
+  assert.equal(completed.companions.roster.samaira.xp,CP.xpRequired(10)-26);
   h.$('#quest-back').click();
   h.$('#open-companion-training').click();
   h.$('[data-training-package="275"]').click();
@@ -114,7 +114,7 @@ for(const standalone of [false,true])test(`Anderson awards the tutorial once and
   h.$('[data-training-package="275"]').click();
   h.$('#training-confirm').click();
   assert.equal(read(h).relz,2550);
-  assert.equal(read(h).companions.roster.samaira.xp,R.xpRequired(10)-1);
+  assert.equal(read(h).companions.roster.samaira.xp,CP.xpRequired(10)-1);
   assert.match(h.$('.training-notice').textContent,/nhận 25 XP/);
   assert.ok([...h.window.document.querySelectorAll('[data-training-package]')].every(button=>button.disabled));
   h.$('[data-training-companion="robin"]').click();
@@ -135,8 +135,8 @@ test('Lv9 dialogue lacks both the training quest and service',()=>{
 });
 
 test('combat grants capped XP silently after applying any player level gained by the same fight',async()=>{
- const {R}=model(),threshold=R.xpRequired(10);
- for(const playerXP of [0,threshold-5]){
+ const {R,CP}=model(),threshold=CP.xpRequired(10);
+ for(const playerXP of [0,R.xpRequired(10)-5]){
   const h=setup({create:false,battle:false,saved:profile(10,{level:10,xp:threshold-6},playerXP)});
   try{
    const C=h.window.RemnantCombat,start=C.startTurn;
