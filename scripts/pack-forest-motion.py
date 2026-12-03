@@ -16,7 +16,7 @@ CELL = 160
 BASELINE = 148
 sources = json.loads(Path(sys.argv[1]).read_text())
 region = sys.argv[2] if len(sys.argv) > 2 else 'irrawa'
-packs = {'irrawa': ('forest-motion.js', 'FOREST'), 'taxorr': ('taxorr-motion.js', 'TAXORR'), 'bolspock': ('bolspock-motion.js', 'BOLSPOCK'), 'frontier': ('frontier-motion.js', 'FRONTIER'), 'mawles': ('mawles-motion.js', 'MAWLES'), 'cave': ('cave-motion.js', 'CAVE'), 'vale': ('vale-motion.js', 'VALE'), 'veyrath': ('veyrath-motion.js','VEYRATH'), 'factory': ('factory-motion.js','FACTORY')}
+packs = {'irrawa': ('forest-motion.js', 'FOREST'), 'taxorr': ('taxorr-motion.js', 'TAXORR'), 'bolspock': ('bolspock-motion.js', 'BOLSPOCK'), 'frontier': ('frontier-motion.js', 'FRONTIER'), 'mawles': ('mawles-motion.js', 'MAWLES'), 'cave': ('cave-motion.js', 'CAVE'), 'vale': ('vale-motion.js', 'VALE'), 'veyrath': ('veyrath-motion.js','VEYRATH'), 'factory': ('factory-motion.js','FACTORY'), 'factory-depths': ('factory-depths-motion.js','FACTORY_DEPTHS')}
 if region not in packs:
     raise ValueError('Unknown motion pack: ' + region)
 module_name, marker = packs[region]

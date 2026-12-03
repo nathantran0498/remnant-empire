@@ -12,7 +12,7 @@ test('factory has reciprocal Lv43 entrance, connected rooms and repeatable reach
  for(const seed of [0,1,12,43,999]){const z=W.generateZone(ID,seed);assert.deepEqual([z.width,z.height],[54,30]);assert.equal(z.encounters.length,15);assert.equal(z.rooms.length,6);assert.ok(z.obstacles.every(o=>o.baked));assert.equal(z.props.length,0);assert.ok(z.floorAreas.length>10);assert.equal(W.walkable(z,{x:25,y:12.4}),false);assert.equal(W.walkable(z,{x:26,y:29.3}),false);assert.equal(z.portals[0].arrivalPortalId,portal.id);assert.equal(portal.arrivalPortalId,z.portals[0].id);assert.ok(W.walkable(W.generateZone('veyrath',seed),portal));
   for(const p of [z.spawn,...z.encounters,...z.resources,...z.portals]){assert.ok(W.walkable(z,p),p.id);assert.ok(W.pathTo(z,z.spawn,p),p.id);}
   for(const type of types){const levels=z.encounters.flatMap(e=>e.members.filter(m=>m.type===type).map(m=>m.level));assert.equal(Math.min(...levels),W.FOES[type].minLevel);assert.equal(Math.max(...levels),W.FOES[type].maxLevel);}
-  assert.ok(z.resources.every(r=>['stone','copper'].includes(r.type)));assert.ok(z.resources.filter(r=>r.type==='copper').length>=4);
+  assert.deepEqual(plain(z.resources),[]);
   for(const room of z.rooms)assert.ok(W.pathTo(z,z.spawn,{x:room.x,y:room.y}));
  }
  assert.deepEqual(plain(W.generateZone(ID,43)),plain(W.generateZone(ID,43)));assert.notDeepEqual(plain(W.generateZone(ID,43).encounters),plain(W.generateZone(ID,44).encounters));

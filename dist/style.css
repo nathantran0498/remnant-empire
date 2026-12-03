@@ -1184,3 +1184,5 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 
 /* Factory portraits and skill icons use the same square atlas cells. */
 .art-factory{background-image:url('icons-factory.webp')}
+
+.skill-art.art-factory-depths{background-image:url('icons-factory-depths.webp')}

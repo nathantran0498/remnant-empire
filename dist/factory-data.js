@@ -25,7 +25,7 @@ const machines=[
  box('factoryLift',1425,731,131,130),box('factoryPipes',1430,686,137,40)
 ];
 const rooms=[{name:'PHÒNG BƠM ÁP LỰC',x:21,y:9.8},{name:'ĐIỀU KHIỂN TRUNG TÂM',x:46,y:5.3},{name:'LÕI ĐIỆN CŨ',x:38,y:13.9},{name:'KHO TIẾP NHẬN',x:13,y:20.8},{name:'XƯỞNG DẬP THỦY LỰC',x:33.4,y:12.5},{name:'THANG NÂNG HỎNG',x:45.2,y:22.6}];
-const portals=[{id:'portal-factory-veyrath',x:6.3,y:28.5,destination:'veyrath',arrivalPortalId:entry.id,name:'Lối về Đồng Hoang Veyrath',color:'#d3b77a'}];
+const portals=[{id:'portal-factory-veyrath',x:6.3,y:28.5,destination:'veyrath',arrivalPortalId:entry.id,name:'Lối về Đồng Hoang Veyrath',color:'#d3b77a'},{id:'portal-factory-depths',x:48.1,y:5,destination:'abandoned-factory-depths',arrivalPortalId:'portal-depths-factory',name:'Nhà Máy Bỏ Hoang · Tầng 2',color:'#a0bfd6'}];
 const base={id:ID,name:'Nhà Máy Bỏ Hoang · Tầng 1',subtitle:'Tiếng máy vọng dưới sắt rỉ',width:54,height:30,minLevel:43,maxLevel:48,levelLabel:'Quái Lv.43 – 48',factory:true,color:'#426167',spawn:{x:6.3,y:27.3},npcs:[],encounters:[],resources:[],obstacles:[...walls,...machines],floorAreas,props:[],portals,rooms};
 const seeded=seed=>{let n=(seed||43548)>>>0;return()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296);};
 function generate(seed){
@@ -33,11 +33,10 @@ function generate(seed){
  function place(anchor,spacing=1.6){for(let i=0;i<600;i++){const p=anchor&&i<200?{x:anchor.x+(random()-.5)*1.6,y:anchor.y+(random()-.5)*.75}:{x:2+random()*50,y:2+random()*26};if(!W.walkable(zone,p)||occupied.some(o=>Math.hypot(p.x-o.x,p.y-o.y)<spacing)||!W.pathTo(zone,zone.spawn,p))continue;occupied.push(p);return p;}throw Error('Factory entity has no clear position');}
  const sites=[['hydraulicMachine',43,21,9.8],['hydraulicMachine',44,14.5,10.4],['hydraulicMachine',45,22.4,6.2],['hydraulicMachine',46,28.8,4.4],['arcaneMachine',44,46.8,5.4],['arcaneMachine',45,38,13.9],['arcaneMachine',46,51,12.7],['madMachine',45,13,20.8],['madMachine',46,10,23.7],['madMachine',47,33.5,12.5],['madMachine',48,30.8,22.9],['madMachine',46,40.6,26],['hydraulicMachine',45,29,26.6],['arcaneMachine',45,44.9,22.7],['madMachine',47,51,18.4]];
  sites.forEach(([type,level,x,y],i)=>{const p=place({x,y},1.8),count=roll(2,3),members=Array.from({length:count},(_,j)=>({type:j===2&&i%3===0?'arcaneMachine':type,level:j===2&&i%3===0?Math.max(44,Math.min(46,level)):level}));zone.encounters.push({id:'factory-pack-'+i,name:W.FOES[type].name,icon:W.FOES[type].icon,...p,members,reward:members.reduce((n,m)=>n+W.enemyXP(m),0)});});
- for(const [type,min,max]of [['copper',4,6],['stone',2,3]])for(let i=0,n=roll(min,max);i<n;i++)zone.resources.push({id:'factory-'+type+'-'+i,type,...W.RESOURCES[type],...place(null,1.5)});
 
  return zone;
 }
-W.registerZone(base,{generate,levels:[43,48],resources:{copper:[4,6],stone:[2,3]}});W.ENCOUNTER_COUNTS[ID]=15;W.REGIONS.solgaard.levelLabel='Lv1–48';
+W.registerZone(base,{generate,levels:[43,48],resources:{}});W.ENCOUNTER_COUNTS[ID]=15;W.REGIONS.solgaard.levelLabel='Lv1–48';
 const oldKit=N.kit;
 function kit(actor){const type=actor.foeType||actor.species||actor.archetype,row=TYPES.indexOf(type);if(row<0)return oldKit(actor);const magic=type==='arcaneMachine',attr=magic?'innerPower':'strength',damageType=magic?'magic':'physical',scale=actor.damageScale||1;
  const hit=(id,name,range,cost,cd,lo,hi,extra={})=>({id:id==='attack'?id:`npc-${type}-${id}`,name,activation:'active',type:'action',kind:'enemy',range,cost,cd,damageType,[damageType]:{min:{[attr]:lo*scale},max:{[attr]:hi*scale}},...extra});
