@@ -519,7 +519,7 @@ const ART_KEYS=[...new Set([...HARVEST_ART_IDS.filter(id=>!LEGACY_ART_KEYS.inclu
 const ART_ALIASES={
  'quest:side-soldier-badge':'quest:intel-fragment','quest:side-thief-pouch':'ui:bag',
  'quest:side-dressing':'ui:bag','quest:side-lotus-pollen':'quest:strange-spore',
- 'quest:side-cobra-scale':'material:gem','quest:side-spider-silk':'ui:bag',
+ 'quest:side-cobra-scale':'material:gem','quest:side-spider-silk':'ui:bag','quest:factory-pressure-seal':'ui:bag','quest:factory-reverse-circuit':'material:water-spirit','quest:depth-insulation-plate':'material:industrial-copper-1','quest:depth-charged-scale':'material:water-spirit',
  'quest:arragona-crab-shell':'material:hide','quest:arragona-deep-residue':'material:gem',
  'quest:arragona-water-report':'quest:intel-fragment','quest:hannah-spore-pouch':'quest:strange-spore',
  'quest:mawles-fur':'material:hide','quest:mawles-stones':'material:gem','quest:mawles-report':'quest:intel-fragment','quest:frontier-supply':'ui:bag','quest:frontier-dispatch':'quest:intel-fragment','quest:frontier-fang':'material:hide','quest:frontier-repair-kit':'material:industrial-wood-1','quest:frontier-report':'quest:intel-fragment','quest:rear-intel-fragment':'quest:intel-fragment','quest:rear-strange-spore':'quest:strange-spore'};

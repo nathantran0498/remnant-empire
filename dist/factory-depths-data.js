@@ -27,7 +27,7 @@ const ambient=[['spark',1430,383],['spark',624,942],['spark',1280,821],['steam',
 
 const seeded=seed=>{let n=(seed||49552)>>>0;return()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296);};
 function generate(seed){
- const random=seeded(seed),zone={...base,obstacles:base.obstacles.map(o=>({...o})),props:[],encounters:[],resources:[]},occupied=[zone.spawn,...portals];
+ const random=seeded(seed),zone={...base,obstacles:base.obstacles.map(o=>({...o})),props:[],encounters:[],resources:[]},occupied=[zone.spawn,...portals,...(W.QUEST_POINTS_BY_ZONE[ID]||[])];
  function place(anchor){for(let i=0;i<1000;i++){const p=anchor&&i<200?{x:anchor.x+(random()-.5)*2.1,y:anchor.y+(random()-.5)*1.4}:{x:2+random()*46,y:2+random()*30};if(!W.walkable(zone,p)||occupied.some(o=>Math.hypot(p.x-o.x,p.y-o.y)<2)||!W.pathTo(zone,zone.spawn,p))continue;occupied.push(p);return p;}throw Error('Factory depths encounter has no reachable floor');}
  const sites=[['scrapMachine',49,10.8,22.8],['scrapMachine',50,17.4,29.5],['scrapMachine',51,28.5,27.5],['scrapMachine',52,46.2,29.5],['mutantHound',51,30.7,20.1],['mutantHound',52,21,22.1],['mutantHound',53,12,11.1],['mutantHound',51,2.7,21.5],['primordialMachine',52,26.5,8.5],['primordialMachine',53,24.5,16],['primordialMachine',54,35.8,23.5],['primordialMachine',53,43,12.2],['electricPython',54,46.5,8],['electricPython',55,32.4,5.5],['electricPython',55,14.5,2.4]];
  sites.forEach(([type,level,x,y],i)=>{const members=Array.from({length:2+(random()<.4?1:0)},()=>({type,level}));zone.encounters.push({id:'factory-depths-pack-'+i,name:W.FOES[type].name,icon:W.FOES[type].icon,...place({x,y}),members,reward:members.reduce((n,m)=>n+W.enemyXP(m),0)});});

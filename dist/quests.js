@@ -450,7 +450,17 @@ function journal(p,type){normalize(p);if(type==='side')return Object.values(DEFI
 function objectivesFor(d,s){return d.objectives?d.objectives.map(o=>({text:o.point?o.text:o.material?`Giao ${o.required} ${o.material==='wood'?'Gỗ':'Đá'} cho ${returnName(d)}`:`Hạ ${o.required} ${root.RemnantWorld.FOES[o.target].name} tại ${d.zoneId==='irrowa'?'rừng Irrawa':root.RemnantWorld.ZONES[d.zoneId].name}`,count:s.progress[objectiveKey(o)]||0,required:o.required})):[{text:d.objective||`Hạ ${d.required} ${targetName(s)} tại rừng Irrawa`,count:s.count,required:d.required}];}
 function toggleTracked(p,id){normalize(p);const d=Object.hasOwn(DEFINITIONS,id)?DEFINITIONS[id]:null;if(!d||!['active','ready'].includes(p.quests.entries[id].status))return false;p.quests.tracked[d.type]=p.quests.tracked[d.type]===id?null:id;return true;}
 function tracked(p){normalize(p);return ['main','side'].map(type=>p.quests.tracked[type]).filter(Boolean).map(id=>DEFINITIONS[id]);}
-function trackerHTML(p){if(!p)return '';return tracked(p).map(d=>{const s=p.quests.entries[d.id];return `<section class="tracked-quest tracked-${d.type}" data-tracked-quest="${d.id}" data-quest-type="${d.type}"><span class="tracked-type">${d.type==='main'?'CHÍNH TUYẾN':'PHỤ TUYẾN'}</span><h3>${esc(d.name)}</h3><ul>${objectivesFor(d,s).map(o=>`<li class="${o.count===o.required?'tracked-done':''}"><span>${esc(o.text)}</span><b>${o.count} / ${o.required}</b></li>`).join('')}</ul>${s.status==='ready'?`<p class="tracked-return">Trở về ${esc(returnName(d))} ${d.rewards.length?'nhận thưởng':'hoàn thành nhiệm vụ'}.</p>`:''}</section>`;}).join('');}
+function nextMainLevelHint(p){
+ if(Object.values(DEFINITIONS).some(d=>d.type==='main'&&['active','ready'].includes(p.quests.entries[d.id].status)))return '';
+ const next=Object.values(CHAINS).map(c=>DEFINITIONS[c.ids[0]]).find(d=>d.previous&&p.quests.entries[d.previous]?.status==='completed'&&p.quests.entries[d.id].status==='locked'&&R.clampLevel(p.level)<Math.max(d.minLevel||1,chainFor(d).minLevel||1));
+ if(!next)return '';
+ // The giver's location can differ from the map where the quest objectives take place.
+ const zone=Object.values(root.RemnantWorld.ZONES).find(z=>z.npcs.some(n=>n.id===next.npcId));
+ if(!zone)return '';
+ const level=Math.max(next.minLevel||1,chainFor(next).minLevel||1),message=`Sau khi đạt cấp ${level}, đến gặp ${next.npcName} tại ${zone.name} để nhận nhiệm vụ chính tiếp theo.`;
+ return `<section class="tracked-quest tracked-main" data-next-main-quest="${next.id}" data-quest-type="main"><span class="tracked-type">CHÍNH TUYẾN TIẾP THEO</span><h3>${esc(next.chainName)}</h3><p class="tracked-return">${esc(message)}</p></section>`;
+}
+function trackerHTML(p){if(!p)return '';const list=tracked(p);return nextMainLevelHint(p)+list.map(d=>{const s=p.quests.entries[d.id];return `<section class="tracked-quest tracked-${d.type}" data-tracked-quest="${d.id}" data-quest-type="${d.type}"><span class="tracked-type">${d.type==='main'?'CHÍNH TUYẾN':'PHỤ TUYẾN'}</span><h3>${esc(d.name)}</h3><ul>${objectivesFor(d,s).map(o=>`<li class="${o.count===o.required?'tracked-done':''}"><span>${esc(o.text)}</span><b>${o.count} / ${o.required}</b></li>`).join('')}</ul>${s.status==='ready'?`<p class="tracked-return">Trở về ${esc(returnName(d))} ${d.rewards.length?'nhận thưởng':'hoàn thành nhiệm vụ'}.</p>`:''}</section>`;}).join('');}
 function renderTracker(p){const host=root.document?.querySelector('#world-quest-tracker');if(!host)return;const html=trackerHTML(p);if(host.innerHTML!==html)host.innerHTML=html;host.hidden=!html||root.document.body.classList.contains('opening-active');}
 const FLAG_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V3m0 1c5-4 9 4 15 0v11c-6 4-10-4-15 0"/></svg>';
 
