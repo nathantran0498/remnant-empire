@@ -305,6 +305,7 @@ function create(bridge){
  // Canvas painting is viewport-cropped; the map is never a giant DOM grid.
  function oval(x,y,rx,ry,color){g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill();}
  function draw(now,v){g.clearRect(0,0,width,height);g.save();g.scale(scale,scale);g.translate(-camera.x,-camera.y);
+  if(zone.factory&&!backdrop){backdrop=art?.factoryBackdrop(zone);if(backdrop)scenery=scenery.filter(item=>!item.prop||!art.isFactoryGround(item.prop));}
   if(zone.id==='veyrath'&&!backdrop){backdrop=art?.veyrathBackdrop(zone);if(backdrop)scenery=scenery.filter(item=>!item.prop||!art.isVeyrathGroundCover(item.prop));}
   if(zone.id==='arragona'&&!backdrop)backdrop=art?.arragonaBackdrop(zone);
   if(zone.id===W.VALE_ID&&!backdrop){
@@ -324,7 +325,7 @@ function create(bridge){
   if(backdrop){const {width,height}=W.dimensions(zone),sx=backdrop.width/width,sy=backdrop.height/height;g.drawImage(backdrop,camera.x*sx,camera.y*sy,v.w*sx,v.h*sy,camera.x,camera.y,v.w,v.h);}
   else drawGround(v);
   drawScene(now,v);g.restore();
-  if(zone.cave||zone.tomb||zone.id==='arragona'||zone.id===W.VALE_ID)return; // The baked background has its own lighting.
+  if(zone.factory||zone.cave||zone.tomb||zone.id==='arragona'||zone.id===W.VALE_ID)return; // The baked background has its own lighting.
   if(!vignette){
    vignette=g.createRadialGradient(width/2,height/2,Math.min(width,height)*.25,width/2,height/2,Math.max(width,height)*.7);
    vignette.addColorStop(0,'#081b1400');vignette.addColorStop(1,zone.id==='mawles'?'#29482a33':'#081b1480');
@@ -332,6 +333,7 @@ function create(bridge){
   g.fillStyle=vignette;g.fillRect(0,0,width,height);
  }
  function drawGround(v){
+  if(zone.factory){art?.factoryFloor(g,zone);return;}
   if(zone.tomb){art?.tombGround(g,zone);return;}
   if(zone.cave){art?.caveGround(g,{x:camera.x,y:camera.y,w:v.w,h:v.h},zone.obstacles.filter(o=>o.type==='cavePool'),1,zone.deepCave);return;}
   const swamp=zone.id==='taxorr',war=['bolspock','frontier'].includes(zone.id),d=W.dimensions(zone);const grass=swamp?g.createLinearGradient(0,0,d.width,d.height):null;if(grass){grass.addColorStop(0,'#78a452');grass.addColorStop(.48,'#476d43');grass.addColorStop(1,'#183d34');}g.fillStyle=grass||(zone.id==='solgaard'?'#53604c':war?'#303a37':'#344f39');g.fillRect(camera.x,camera.y,v.w,v.h);
@@ -346,6 +348,7 @@ function create(bridge){
   for(const f of zone.fires||[])if(inView(f))root.RemnantArenas.drawWarFire(g,f.x,f.y,f.r,now);
   for(const portal of zone.portals||[])if(inView(portal))drawPortal(portal,now);
   if(zone.id==='mawles'&&camera.x<38&&camera.y<15)art?.mawlesMotion(g,zone,now);
+  if(zone.factory)art?.factoryMotion(g,zone,now,{x:camera.x,y:camera.y,w:v.w,h:v.h});
   if(zone.id==='veyrath')art?.veyrathMotion(g,zone,now,{x:camera.x,y:camera.y,w:v.w,h:v.h});
   const actors=sceneEntities.filter(e=>inView(e)&&e.kind!=='portal').map(entity=>({y:entity.y,entity}));
   if(inView(player))actors.push({y:player.y,player:true});
@@ -360,7 +363,7 @@ function create(bridge){
   }
   while(actorIndex<actors.length)drawActor(actors[actorIndex++]);
   if(zone.id==='solgaard'){g.font='.25px "Be Vietnam Pro",sans-serif';g.fillStyle='#e5d6a6';g.textAlign='center';for(const [name,x,y]of [['CỔNG BẮC',36,4],['CỔNG NAM',36,36.5],['CỔNG TÂY',5,19],['CỔNG ĐÔNG',67,19]])g.fillText(name,x,y);}
-  if(!zone.tomb&&zone.id!=='arragona')art?.atmosphere(g,zone.id,{x:camera.x,y:camera.y,w:v.w,h:v.h},now);
+  if(!zone.factory&&!zone.tomb&&zone.id!=='arragona')art?.atmosphere(g,zone.id,{x:camera.x,y:camera.y,w:v.w,h:v.h},now);
  }
  function drawPortal(e,now){const allowed=W.zoneAccess(bridge.profile(),e.destination).allowed,motion=!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches,t=motion?now/1000:0,color=allowed?e.color:'#a5b2ac',texture=$('#portal-texture');g.save();g.translate(e.x,e.y);oval(0,.06,1.3,.64,'#092a2b88');g.shadowColor=color;g.shadowBlur=allowed?12:3;
   const aura=g.createRadialGradient(0,0,.08,0,0,1.65);aura.addColorStop(0,allowed?'#74eadc55':'#91a6a518');aura.addColorStop(1,'#74eadc00');g.save();g.scale(1,.5);g.fillStyle=aura;g.beginPath();g.arc(0,0,1.65,0,Math.PI*2);g.fill();g.rotate(t*.55);g.globalAlpha=allowed?.9:.28;if(!allowed)g.filter='grayscale(1)';if(texture?.complete&&texture.naturalWidth>0)g.drawImage(texture,-1.6,-1.6,3.2,3.2);else{g.strokeStyle=color;g.lineWidth=.075;for(let arm=0;arm<3;arm++){g.beginPath();for(let j=0;j<=40;j++){const a=arm*Math.PI*2/3+j*.11,r=.12+j*.026;j?g.lineTo(Math.cos(a)*r,Math.sin(a)*r):g.moveTo(Math.cos(a)*r,Math.sin(a)*r);}g.stroke();}}g.restore();
