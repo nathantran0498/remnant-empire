@@ -172,7 +172,7 @@ for(const standalone of [false,true])test(`Isaac, six wins, chest, summon, boss 
   for(const [index,group] of groups.entries()){
    walk(w,group.id);
    assert.ok(h.$('.encounter-members [data-actor-sheet="tomb-portraits"]'));
-   const openLevel=saved(h).level;
+   const openLevel=w.zone.tombLevel;
    h.$('#world-fight').click();await h.ready();
    assert.equal(roster.filter(u=>u.team==='enemy').length,index===6?1:3);
    assert.ok(roster.filter(u=>u.team==='enemy').every(u=>u.level===openLevel));

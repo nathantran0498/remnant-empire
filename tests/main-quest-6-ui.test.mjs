@@ -7,7 +7,7 @@ function fixture(stage='frontier-orders',zoneId='solgaard'){const entries={};out
 const saved=h=>JSON.parse(h.window.localStorage.getItem('remnant-character-v4'));
 function walk(h,id,zoneId){const w=h.window.RemnantGame.exploration;h.window.RemnantGame.navigate('exploration');if(w.currentZone!==zoneId)w.enterZone(zoneId);w.interact(id);for(let i=0;i<65&&h.$('#world-modal').hidden;i++)w.step(1);assert.equal(h.$('#world-modal').hidden,false,id);}
 function open(h,id,npc){walk(h,npc,npc==='cedric'?'solgaard':'frontier');assert.ok(h.$(`[data-npc-quest="${id}"]`),id);h.$(`[data-npc-quest="${id}"]`).click();}
-for(const standalone of [false,true])test(`chain6 full NPC handoffs, map interactions, kill callbacks, boss and Elise repeatable (${standalone?'offline':'module'})`,async()=>{
+for(const standalone of [false,true])test(`chain6 full NPC handoffs, map interactions, kill callbacks, boss and no obsolete Elise repeatable (${standalone?'offline':'module'})`,async()=>{
  const h=setup({create:false,battle:false,standalone,saved:fixture()});try{
   Object.assign(h.rules.CLASSES.Wizard.base,{health:100000,accuracy:100000,agility:10000});h.rules.CLASSES.Wizard.basic={kind:'area',range:30,radius:30,overWalls:true,damageType:'magic',magic:{min:{base:100000},max:{base:100000}}};h.window.Math.random=()=>.1;h.$('#continue-character').click();let combatXP=0,combatRelz=0,serial=0;
   const absolute=p=>p.xp+Array.from({length:p.level-1},(_,i)=>h.rules.xpRequired(i+1)).reduce((a,b)=>a+b,0),start=saved(h),w=h.window.RemnantGame.exploration;
@@ -21,8 +21,8 @@ for(const standalone of [false,true])test(`chain6 full NPC handoffs, map interac
    if(d.questItem&&!d.consumeOnInteract){h.window.RemnantGame.navigate('inventory');assert.ok(h.$(`[data-bag-item="quest:${d.questItem.id}"]`));}
    open(h,id,npc);assert.ok(h.$('#quest-claim'),id);h.$('#quest-claim').click();assert.equal(saved(h).quests.entries[id].status,'completed');assert.equal(h.window.RemnantQuests.questItems(saved(h)).length,0);h.$('#close-quest-dialog').click();
   }
-  const after=saved(h);assert.equal(absolute(after)-absolute(start),4800+combatXP);assert.equal(after.relz-start.relz,3375+combatRelz);assert.equal(after.level,24);assert.equal(after.xp,78);assert.equal(after.world.materials.wood,7);assert.equal(after.world.materials.stone,9);assert.ok(h.window.RemnantProgression.ownedItems(after).some(i=>i.slot==='armor'&&i.requiredLevel===25&&i.rarity==='Rare'));assert.equal(h.window.RemnantQuests.state(after,'frontierThreat').status,'available');
-  open(h,'frontierThreat','elise');assert.match(h.$('#quest-dialog-content').textContent,/5 quái bất kỳ tại Tiền đồn Biên giới/);h.$('#quest-accept').click();h.$('#close-quest-dialog').click();await kill('frontierThief',5);open(h,'frontierThreat','elise');const before=saved(h);h.$('#quest-claim').click();assert.equal(absolute(saved(h))-absolute(before),250);assert.equal(saved(h).relz-before.relz,325);assert.ok(h.$('#quest-accept'));h.$('#close-quest-dialog').click();
+  const after=saved(h);assert.equal(absolute(after)-absolute(start),4800+combatXP);assert.equal(after.relz-start.relz,3375+combatRelz);assert.equal(after.level,24);assert.equal(after.xp,78);assert.equal(after.world.materials.wood,7);assert.equal(after.world.materials.stone,9);assert.ok(h.window.RemnantProgression.ownedItems(after).some(i=>i.slot==='armor'&&i.requiredLevel===25&&i.rarity==='Rare'));assert.ok(!h.window.RemnantQuests.forNPC(after,'elise').some(d=>d.repeatable));
+
  }finally{h.dom.window.close();}
 });
 for(const standalone of [false,true])test(`new camp NPC quotes and Von default quote before unlock (${standalone?'offline':'module'})`,()=>{

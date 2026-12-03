@@ -479,12 +479,12 @@ function generateTomb(seed){
 function tombStage(state){const next=TOMB_GATES.findIndex((_,i)=>!state.defeated.includes(`tomb-pack-${i+1}`));return next<0?TOMB_GATES.length:next;}
 function tombVisit(zone,state){
  const cleared=state.defeated.includes(TOMB_BOSS_ID);
- return {...zone,tombGate:TOMB_GATES[tombStage(state)]??0,portals:cleared?[TOMB_EXIT]:[],
+ return {...zone,tombLevel:state.tombLevel,tombGate:TOMB_GATES[tombStage(state)]??0,portals:cleared?[TOMB_EXIT]:[],
   npcs:cleared?[{...zone.npcs[0],x:8.9,y:5.3,quote:'Tattankhamun đã ngã xuống. Ta đã mở lối về thung lũng ở cạnh đây.'}]:zone.npcs};
 }
 function encounterForLevel(zone,group,level){
  if(!zone.tomb)return group;
- const members=group.members.map(m=>({...m,level:root.RemnantRules.clampLevel(level)}));
+ const members=group.members.map(m=>({...m,level:root.RemnantRules.clampLevel(zone.tombLevel||level)}));
  return {...group,members,reward:3*members.reduce((total,m)=>total+enemyXP(m),0)};
 }
 
@@ -860,7 +860,7 @@ function visitZone(state){
  return zone.tomb?tombVisit(zone,state):zone;
 }
 function regenerate(state,id,random=Math.random){let seed=1+Math.floor(random()*4294967294);if(seed===state.seeds[id])seed=(seed%4294967294)+1;state.seeds[id]=seed;const zone=getZone(state,id);state.positions[id]={...zone.spawn};state.collected=[];state.defeated=[];return zone;}
-function normalize(value={}){const state={version:3,zoneId:ZONES[value.zoneId]?value.zoneId:'solgaard',seeds:{},positions:{},materials:{},collected:[],defeated:[],minibossRespawnAt:{}};for(const id of Object.keys(MINIBOSSES)){const at=Number(value.minibossRespawnAt?.[id]);if(Number.isFinite(at)&&at>0&&at<=8.64e15)state.minibossRespawnAt[id]=Math.floor(at);}for(const id of Object.keys(ZONES)){state.seeds[id]=Math.max(0,Math.floor(Number(value.seeds?.[id])||0))>>>0;const z=getZone(state,id),p=value.positions?.[id];state.positions[id]=p&&walkable(z,p)?{x:p.x,y:p.y}:{...z.spawn};}for(const key of Object.keys(MATERIALS))if(Object.hasOwn(RESOURCES,key)||Object.hasOwn(value.materials||{},key))state.materials[key]=Math.max(0,Math.min(1e9,Math.floor(Number(value.materials?.[key])||0)));const forest=getZone(state);state.collected=[...new Set((Array.isArray(value.collected)?value.collected:[]).filter(id=>[...forest.resources,...(forest.chests||[])].some(r=>r.id===id)))];state.defeated=[...new Set((Array.isArray(value.defeated)?value.defeated:[]).filter(id=>forest.encounters.some(e=>e.id===id&&!e.miniboss)))];if(forest.tomb){const visit=tombVisit(forest,state);if(!walkable(visit,state.positions[TOMB_ID]))state.positions[TOMB_ID]={...visit.spawn};}return state;}
+function normalize(value={}){const state={version:3,zoneId:ZONES[value.zoneId]?value.zoneId:'solgaard',...(value.zoneId===TOMB_ID&&Number.isInteger(value.tombLevel)&&value.tombLevel>=1&&value.tombLevel<=root.RemnantRules.MAX_LEVEL?{tombLevel:value.tombLevel}:{}),seeds:{},positions:{},materials:{},collected:[],defeated:[],minibossRespawnAt:{}};for(const id of Object.keys(MINIBOSSES)){const at=Number(value.minibossRespawnAt?.[id]);if(Number.isFinite(at)&&at>0&&at<=8.64e15)state.minibossRespawnAt[id]=Math.floor(at);}for(const id of Object.keys(ZONES)){state.seeds[id]=Math.max(0,Math.floor(Number(value.seeds?.[id])||0))>>>0;const z=getZone(state,id),p=value.positions?.[id];state.positions[id]=p&&walkable(z,p)?{x:p.x,y:p.y}:{...z.spawn};}for(const key of Object.keys(MATERIALS))if(Object.hasOwn(RESOURCES,key)||Object.hasOwn(value.materials||{},key))state.materials[key]=Math.max(0,Math.min(1e9,Math.floor(Number(value.materials?.[key])||0)));const forest=getZone(state);state.collected=[...new Set((Array.isArray(value.collected)?value.collected:[]).filter(id=>[...forest.resources,...(forest.chests||[])].some(r=>r.id===id)))];state.defeated=[...new Set((Array.isArray(value.defeated)?value.defeated:[]).filter(id=>forest.encounters.some(e=>e.id===id&&!e.miniboss)))];if(forest.tomb){const visit=tombVisit(forest,state);if(!walkable(visit,state.positions[TOMB_ID]))state.positions[TOMB_ID]={...visit.spawn};}return state;}
 function collect(state,id,random=Math.random){
  const item=getZone(state).resources.find(r=>r.id===id);if(!item||state.collected.includes(id))return null;
  const roll=()=>Math.max(0,Math.min(.999999,Number(random())||0)),plant=HARVEST_PLANTS.includes(item.type),amount=1+Math.floor(roll()*(plant?2:3));

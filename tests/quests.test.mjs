@@ -2,30 +2,57 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {model,plain} from './model.mjs';
 import {setup} from './helpers.mjs';
-import {repeatableProfile} from './repeatable-fixture.mjs';
-const saved=h=>JSON.parse(h.window.localStorage.getItem('remnant-character-v4'));
-const jobs=[['irrawaThreat','von','irrowa',2,100,125,['wolf','bandit','archer','shaman','alpha']],['taxorrThreat','mickey','taxorr',3,150,180,['bat','crocodile','lumberjack','darktree','krokk']],['bolspockThreat','ivan','bolspock',4,200,250,['bird','poisonSoldier','darkSorcerer','bat','racule']]];
-function talk(h,id,npc){h.window.RemnantGame.navigate('exploration');const w=h.window.RemnantGame.exploration;w.enterZone(npc==='ivan'?'bolspock':'solgaard');w.interact(npc);for(let i=0;i<60;i++)w.step(1);assert.equal(h.$('#world-modal').hidden,false);assert.ok(h.$(`[data-npc-quest="${id}"]`));h.$(`[data-npc-quest="${id}"]`).click();assert.equal(h.$('#quest-dialog').hidden,false);}
+const id='irrawaThreat';
+const fixture=level=>({version:10,name:'Tuần tra',classId:'Wizard',level,inventoryVersion:1,opening:{completed:true},world:{zoneId:'solgaard'}});
+const kill=(J,p,level,zone='frontier',type='frontierInfantry')=>J.recordKill(p,zone,type,()=>0,level);
 
-test('three repeatables unlock only after the specified full main chain is turned in, with no extra level gate',()=>{
- const {P,J}=model();for(const [id,npc,zone,chainNumber]of jobs){const before=repeatableProfile(chainNumber-1),chain=Object.values(J.CHAINS).find(c=>c.number===chainNumber);for(const stage of chain.ids.slice(0,-1)){const d=J.DEFINITIONS[stage];before.quests.entries[stage]={status:'completed',completed:1,count:d.required,progress:Object.fromEntries((d.objectives||[]).map(o=>[o.target||o.material,o.required]))};}const last=chain.ids.at(-1);before.quests.entries[last]={status:'ready',count:J.DEFINITIONS[last].required};const p=P.normalizeProgress(before);assert.equal(J.state(p,id).status,'locked');assert.equal(J.forNPC(p,npc).some(d=>d.id===id),false);assert.equal(J.accept(p,id,npc),false);assert.equal(J.recordKill(p,zone,'wolf'),false);assert.ok(J.claim(p,last,J.DEFINITIONS[last].turnInNpcId||J.DEFINITIONS[last].npcId));assert.equal(J.state(p,id).status,'available');assert.ok(J.forNPC(p,npc).some(d=>d.id===id));assert.ok(J.accept(p,id,npc));assert.equal(J.state(p,id).count,0);}
+test('Von alone offers the level hunt at Lv10 without main-story requirements; rewards grow every decade',()=>{
+ const {J,P}=model();assert.equal(Object.values(J.DEFINITIONS).filter(d=>d.repeatable).length,1);
+ for(const level of [9,10,19,20,29,30,32,99,100,105]){
+  const p=P.normalizeProgress(fixture(level)),d=J.forNPC(p,'von').find(d=>d.repeatable);
+  assert.equal(J.state(p,id).status,level<10?'locked':'available');
+  if(level<10){assert.equal(d,undefined);continue;}
+  const band=Math.floor(level/10)*10,amount=150+(band/10-1)*50;
+  assert.match(d.objective,new RegExp(`Lv${band}–${band+9}`));assert.equal(d.required,10);
+  assert.deepEqual(plain(d.rewards),[{type:'xp',amount},{type:'relz',amount}]);
+  for(const npc of ['mickey','ivan','elise','arch']){assert.ok(!J.forNPC(p,npc).some(d=>d.repeatable));assert.equal(J.accept(p,id,npc),false);}
+ }
 });
-test('all monster types in the right region count after acceptance; claim/reaccept are atomic and rewards match each NPC',()=>{
- const {P,J}=model();for(const [id,npc,zone,chainNumber,xp,relz,foes]of jobs){let p=P.normalizeProgress(repeatableProfile(chainNumber));assert.equal(J.recordKill(p,zone,foes[0]),false);assert.equal(J.accept(p,id,'arch'),false);assert.ok(J.accept(p,id,npc));assert.equal(J.accept(p,id,npc),false);assert.equal(J.claim(p,id,npc),null);assert.equal(J.recordKill(p,zone==='irrowa'?'taxorr':'irrowa',foes[0]),false);for(const [i,foe]of foes.entries()){assert.ok(J.recordKill(p,zone,foe));assert.equal(J.state(p,id).count,i+1);}assert.equal(J.state(p,id).status,'ready');assert.equal(J.recordKill(p,zone,foes[0]),false);p=P.normalizeProgress(plain(p));assert.equal(J.state(p,id).status,'ready');assert.equal(J.claim(p,id,'arch'),null);assert.deepEqual(plain(J.claim(p,id,npc)),[{type:'xp',amount:xp},{type:'relz',amount:relz}]);assert.equal(J.claim(p,id,npc),null);assert.equal(J.state(p,id).status,'available');assert.equal(J.state(p,id).count,0);assert.equal(J.state(p,id).completed,1);assert.ok(J.accept(p,id,npc));assert.ok(J.recordKill(p,zone,foes.at(-1)));assert.equal(J.state(p,id).count,1);}
-});
-test('legacy accepted hunts pause behind the new gate without losing progress or completion history and resume as any-target hunts',()=>{
- const {P,J}=model();for(const [count,status]of [[3,'active'],[5,'ready']]){let p=P.normalizeProgress({classId:'Fighter',level:20,quests:{entries:{irrawaThreat:{status,count,target:'bandit',completed:7}},tracked:{side:'irrawaThreat'}}});for(let n=0;n<3;n++)p=P.normalizeProgress(plain(p));assert.equal(J.state(p,'irrawaThreat').status,'locked');assert.equal(J.state(p,'irrawaThreat').count,count);assert.equal(J.state(p,'irrawaThreat').completed,7);assert.equal(J.marker(p,'von'),null);assert.equal(J.claim(p,'irrawaThreat','von'),null);assert.equal(J.recordKill(p,'irrowa','wolf'),false);assert.equal(p.quests.tracked.side,null);Object.assign(p.quests.entries,repeatableProfile(2).quests.entries);assert.equal(J.state(p,'irrawaThreat').status,status);if(count===3){assert.ok(J.recordKill(p,'irrowa','shaman'));assert.ok(J.recordKill(p,'irrowa','alpha'));}assert.deepEqual(plain(J.claim(p,'irrawaThreat','von')),[{type:'xp',amount:100},{type:'relz',amount:125}]);assert.equal(J.state(p,'irrawaThreat').completed,8);assert.ok(J.accept(p,'irrawaThreat','von'));assert.equal(J.state(p,'irrawaThreat').count,0);}
-});
-test('simultaneous repeatables count only their region and only one side quest can be tracked',()=>{const {J,P}=model(),p=P.normalizeProgress(repeatableProfile(4));for(const [id,npc]of jobs)assert.ok(J.accept(p,id,npc));assert.equal(p.quests.tracked.side,jobs[0][0]);for(const [id,,zone,,, ,foes]of jobs){if(p.quests.tracked.side!==id)assert.ok(J.toggleTracked(p,id));J.recordKill(p,zone,foes[0]);assert.equal(p.quests.tracked.side,id);}for(const [id]of jobs)assert.equal(J.state(p,id).count,1);});
 
-for(const standalone of [false,true])test(`NPC dialogues, rewards, markers, journal, tracking and repeated claims work for all regions (${standalone?'offline':'module'})`,()=>{
- const h=setup({create:false,battle:false,standalone,saved:repeatableProfile(4)});try{h.$('#continue-character').click();h.window.RemnantGame.navigate('quests');for(const [id]of jobs)assert.equal(h.$(`[data-quest="${id}"]`),null);for(const [id,npc,zone,,xp,relz,foes]of jobs){talk(h,id,npc);assert.match(h.$('#quest-dialog-content').textContent,/5 quái bất kỳ/);const icons=[...h.window.document.querySelectorAll('.quest-reward')];assert.equal(icons.length,2);for(const [i,amount]of [[0,xp+' XP'],[1,relz+' Relz']]){icons[i].dispatchEvent(new h.window.MouseEvent('mouseover',{bubbles:true}));assert.ok(h.$('#game-tooltip-content').textContent.includes(amount));}h.$('#quest-accept').click();assert.equal(h.$('#quest-accept'),null);h.$('#close-quest-dialog').click();const w=h.window.RemnantGame.exploration;w.step(0);const marker=h.$(`[data-world-entity="${npc}"] .npc-quest-mark`);assert.equal(marker.textContent,'?');assert.equal(marker.dataset.questStatus,'active');h.window.RemnantGame.navigate('quests');const flag=h.$(`[data-track-quest="${id}"]`);if(flag.getAttribute('aria-pressed')!=='true')flag.click();h.window.RemnantGame.navigate('exploration');assert.match(h.$('#world-quest-tracker').textContent,/5 quái bất kỳ.*0 \/ 5/);const p=saved(h);for(const foe of foes)h.window.RemnantQuests.recordKill(p,zone,foe);h.window.localStorage.setItem('remnant-character-v4',JSON.stringify(p));
- // Continue rehydrates the completed progress just as loading a saved game does.
- h.$('#character-menu').click();h.$('#continue-character').click();h.window.RemnantGame.navigate('exploration');talk(h,id,npc);assert.ok(h.$('#quest-claim'));const before=saved(h),claim=h.$('#quest-claim');claim.click();const after=saved(h);assert.equal(after.relz-before.relz,relz);assert.equal(after.xp-before.xp,xp);assert.equal(after.quests.entries[id].status,'available');assert.equal(after.quests.entries[id].count,0);assert.equal(after.quests.tracked.side,null);assert.match(h.$('#toast').textContent,new RegExp('\\+'+xp+' XP.*\\+'+relz+' Relz'));claim.click();assert.deepEqual(saved(h),after);assert.ok(h.$('#quest-accept'));h.$('#quest-accept').click();assert.equal(saved(h).quests.entries[id].status,'active');h.$('#close-quest-dialog').click();}
- }finally{h.dom.window.close();}
+test('only actual monster levels in the accepted band count, in any world region; claims pay once and reset',()=>{
+ const {J,P}=model(),p=P.normalizeProgress(fixture(20));assert.equal(kill(J,p,20),false);assert.ok(J.accept(p,id,'von'));assert.equal(J.accept(p,id,'von'),false);
+ for(const level of [null,undefined,19,30,NaN,20.5])assert.equal(kill(J,p,level),false);
+ assert.equal(kill(J,p,20,'unknown'),false);assert.equal(kill(J,p,20,'frontier','unknown'),false);
+ for(let n=0;n<10;n++){assert.ok(kill(J,p,n%2?29:20,n%2?'lake-tomb':'frontier',n%2?'tombMage':'frontierInfantry'));assert.equal(J.state(p,id).count,n+1);}
+ assert.equal(J.state(p,id).status,'ready');assert.equal(kill(J,p,20),false);assert.equal(J.claim(p,id,'mickey'),null);
+ assert.deepEqual(plain(J.claim(p,id,'von')),[{type:'xp',amount:200},{type:'relz',amount:200}]);assert.equal(J.claim(p,id,'von'),null);assert.equal(p.quests.tracked.side,null);
+ assert.ok(J.accept(p,id,'von'));assert.equal(J.state(p,id).count,0);assert.equal(J.state(p,id).completed,1);
 });
-for(const standalone of [false,true])test(`actual combat kills feed each regional repeatable and pay its NPC once (${standalone?'offline':'module'})`,async()=>{
- const h=setup({create:false,battle:false,standalone,saved:repeatableProfile(4)});try{Object.assign(h.rules.CLASSES.Wizard.base,{health:100000,agility:10000,accuracy:100000});h.rules.CLASSES.Wizard.basic={range:100,overWalls:true,damageType:'magic',magic:{min:{base:100000},max:{base:100000}}};h.$('#continue-character').click();for(const [id,npc,zone,,xp,relz]of jobs){talk(h,id,npc);h.$('#quest-accept').click();h.$('#close-quest-dialog').click();const w=h.window.RemnantGame.exploration;w.enterZone(zone);let kills=0;while(saved(h).quests.entries[id].count<5){const group=w.zone.encounters.find(e=>!e.miniboss&&!w.state.defeated.includes(e.id));assert.ok(group);w.interact(group.id);for(let i=0;i<60;i++)w.step(1);assert.ok(h.$('#world-fight'));h.$('#world-fight').click();await h.ready();const ids=[...h.window.document.querySelectorAll('[data-unit]')].map(e=>e.dataset.unit).filter(x=>x!=='hero');for(const target of ids){await h.act('attack',target);kills++;assert.equal(saved(h).quests.entries[id].count,Math.min(5,kills));if(h.$('#result').hidden){h.$('#end-turn').click();await h.ready();}}h.$('#next-battle').click();}talk(h,id,npc);assert.ok(h.$('#quest-claim'));const before=saved(h);h.$('#quest-claim').click();assert.equal(saved(h).relz-before.relz,relz);assert.equal(saved(h).quests.entries[id].completed,1);assert.equal(saved(h).quests.entries[id].status,'available');assert.match(h.$('#toast').textContent,new RegExp('\\+'+xp+' XP.*\\+'+relz+' Relz'));h.$('#close-quest-dialog').click();}
- }finally{h.dom.window.close();}
+
+test('accepted band and rewards survive level-ups and reloads; the next contract uses the new level',()=>{
+ const {J,P}=model();let p=P.normalizeProgress(fixture(29));J.accept(p,id,'von');kill(J,p,20);p.level=32;
+ for(let n=0;n<3;n++)p=P.normalizeProgress(plain(p));assert.equal(J.state(p,id).levelBand,20);assert.equal(J.state(p,id).count,1);
+ assert.match(J.trackerHTML(p),/Lv20–29/);assert.match(J.journal(p,'side')[0].objective,/Lv20–29/);assert.equal(kill(J,p,30),false);
+ for(let n=0;n<9;n++)kill(J,p,29);assert.equal(J.claim(p,id,'von')[0].amount,200);
+ assert.match(J.forNPC(p,'von').find(d=>d.repeatable).objective,/Lv30–39/);J.accept(p,id,'von');assert.equal(J.state(p,id).levelBand,30);
 });
-for(const standalone of [false,true])test(`Remy, Ulricht and Mickey have the requested default dialogue without quest options (${standalone?'offline':'module'})`,()=>{const h=setup({battle:false,standalone});try{h.window.RemnantGame.navigate('exploration');const w=h.window.RemnantGame.exploration;w.enterZone('solgaard');for(const [id,text]of [['remy','Hy vọng ngoài tiền tuyến quân đội chúng ta vẫn có đủ lương thực'],['ulricht','Dịch bệnh hoành hành quá, giá mà có phương thuốc để chữa trị căn bệnh kỳ lạ đó cho quân đội'],['mickey','Nào, thử thách tiếp theo là gì đây?']]){w.interact(id);for(let n=0;n<60;n++)w.step(1);assert.equal(h.$('#world-modal').hidden,false);assert.equal(h.$('#world-modal-content p').textContent,text);assert.equal(h.$('#world-modal-content [data-npc-quest]'),null);h.$('#close-world-modal').click();}}finally{h.dom.window.close();}});
+
+test('old regional contracts disappear; the legacy Von contract restarts its incompatible kill count once',()=>{
+ const {J,P}=model();let p=P.normalizeProgress({...fixture(32),quests:{entries:{irrawaThreat:{status:'ready',count:5,completed:7},taxorrThreat:{status:'active',count:3},bolspockThreat:{status:'ready',count:5},frontierThreat:{status:'active',count:1}},tracked:{side:id}}});
+ assert.equal(J.state(p,id).status,'active');assert.equal(J.state(p,id).count,0);assert.equal(J.state(p,id).completed,7);assert.equal(J.state(p,id).levelBand,30);
+ for(const old of ['taxorrThreat','bolspockThreat','frontierThreat'])assert.equal(p.quests.entries[old],undefined);
+ kill(J,p,30);p=P.normalizeProgress(plain(p));assert.equal(J.state(p,id).count,1);assert.equal(p.quests.tracked.side,id);
+});
+
+for(const standalone of [false,true])test(`Von dialog, reward preview, auto-tracking and real combat levels (${standalone?'bundle':'modules'})`,async()=>{
+ const h=setup({create:false,battle:false,standalone,saved:fixture(20)});
+ try{
+  Object.assign(h.rules.CLASSES.Wizard.base,{health:100000,agility:10000,accuracy:100000});h.rules.CLASSES.Wizard.basic={range:100,overWalls:true,damageType:'magic',magic:{min:{base:100000},max:{base:100000}}};
+  h.$('#continue-character').click();h.window.RemnantGame.navigate('exploration');const w=h.window.RemnantGame.exploration;w.interact('von');for(let n=0;n<60;n++)w.step(1);
+  h.$(`[data-npc-quest="${id}"]`).click();assert.match(h.$('#quest-dialog-content').textContent,/Lv20–29/);assert.equal(h.window.document.querySelectorAll('.quest-reward').length,2);h.$('#quest-accept').click();h.$('#quest-back').click();h.$('#close-world-modal').click();
+  assert.match(h.$('#world-quest-tracker').textContent,/Lv20–29.*0 \/ 10/);
+  w.enterZone('frontier');const group=w.zone.encounters.find(e=>!e.miniboss&&e.members.every(m=>m.level>=20&&m.level<=29));assert.ok(group);w.interact(group.id);for(let n=0;n<60;n++)w.step(1);h.$('#world-fight').click();await h.ready();
+  const targets=[...h.window.document.querySelectorAll('[data-unit]')].map(e=>e.dataset.unit).filter(id=>id!=='hero');for(const target of targets){await h.act('attack',target);if(h.$('#result').hidden){h.$('#end-turn').click();await h.ready();}}
+  const p=JSON.parse(h.window.localStorage.getItem('remnant-character-v4'));assert.equal(p.quests.entries[id].count,group.members.length);
+ }finally{h.window.close();}
+});
