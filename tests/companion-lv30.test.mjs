@@ -5,22 +5,22 @@ import {readFileSync} from 'node:fs';
 import {model} from './model.mjs';
 import {setup} from './helpers.mjs';
 
-const names={anastasia:'nightmare',bruno:'escape',carlia:'lifeline',cynthia:'sever',fleurdelys:'tidewind',robin:'bloodseal',samaira:'hunt-order',sativa:'spore-transfer',wrathnar:'vanguard',zagreus:'storm-ring'};
+const names={anastasia:'nightmare',bruno:'escape',carlia:'lifeline',fleurdelys:'tidewind',robin:'bloodseal',samaira:'hunt-order',sativa:'spore-transfer',wrathnar:'vanguard',zagreus:'storm-ring'};
 const moveFixture=(id,loadout=[id+'-'+names[id]])=>({
  version:10,inventoryVersion:1,classId:'Fighter',level:30,name:'Astra',opening:{completed:true,index:4},
- companions:{version:2,activeId:id,roster:{[id]:{unlocked:true,level:30,ranks:{[id+'-'+names[id]]:1,'bruno-hook':1},loadout}}}
+ companions:{version:2,activeId:id,roster:{[id]:{unlocked:true,level:30,xpVersion:2,ranks:{[id+'-'+names[id]]:1,'bruno-hook':1},loadout}}}
 });
 const data=model();
 test('companions use even base cooldowns at every rank',()=>{
  const {CP}=data;
- const expected={'carlia-dissonance':2,'cynthia-sever':4,'anastasia-prison':6,'samaira-summon':10};
+ const expected={'carlia-dissonance':2,'anastasia-prison':6,'samaira-summon':10};
  for(const id of Object.keys(CP.CATALOG)){
   for(let rank=1;rank<=CP.MAX_BASIC_RANK;rank++)assert.equal(CP.basic(id,rank).cd,0,id);
   for(const node of CP.nodesFor(id))for(let rank=1;rank<=CP.MAX_SKILL_RANK;rank++){
    const skill=CP.ability({},node.id,rank);
    const cooldown=skill.cd??0;
    assert.equal(cooldown%2,0,node.id);
-   assert.equal(cooldown===0,skill.activation==='passive',node.id);
+   if(skill.activation==='passive')assert.ok(cooldown===0||['cynthia-thread','cynthia-pride'].includes(node.id)&&cooldown===4,node.id);else assert.ok(cooldown>0,node.id);
    if(Object.hasOwn(expected,node.id))assert.equal(cooldown,expected[node.id],node.id);
   }
  }
@@ -37,7 +37,7 @@ function battle(id){
  const ctx={actors,random:()=>0,emit:(type,e)=>events.push({type,...e})};
  return {...data,p,a,unit,ctx,events,skill:CP.ability(p,id+'-'+names[id])};
 }
-test('all ten Lv30 skills honor level gates and render unique packaged icons, descriptions and animation phases at ranks 1–7',()=>{
+test('the nine unchanged Lv30 active skills honor level gates and render unique packaged icons, descriptions and animation phases at ranks 1–7',()=>{
  const {R,P,CP,V}=data,seen=new Set();
  const canvas=new Proxy({globalAlpha:1,createRadialGradient:()=>({addColorStop(){}})},{get:(o,k)=>k in o?o[k]:(...args)=>{for(const n of args)if(typeof n==='number')assert.ok(Number.isFinite(n),String(k));},set:(o,k,v)=>{if(typeof v==='number')assert.ok(Number.isFinite(v),String(k));o[k]=v;return true;}});
  for(const id of Object.keys(names)){
@@ -48,7 +48,7 @@ test('all ten Lv30 skills honor level gates and render unique packaged icons, de
   raw.companions.roster[id].level=30;
   p=P.normalizeProgress(raw);
   for(let rank=1;rank<=7;rank++){
-   if(rank>1)assert.ok(CP.learn(p,key));
+   if(rank>1){CP.state(p,id).level=29+rank;assert.ok(CP.learn(p,key));}
    const skill=CP.ability(p,key),stats=CP.stats(p,id);
    assert.equal(skill.rank,rank);
    assert.ok(skill.cost>0&&skill.cd>0&&skill.range>0);
@@ -62,7 +62,7 @@ test('all ten Lv30 skills honor level gates and render unique packaged icons, de
   assert.equal(CP.learn(p,key),false);
   assert.ok(CP.assign(p,key,1));
  }
- assert.equal(seen.size,10);
+ assert.equal(seen.size,9);
  const html=runtimeContent();
  assert.ok(runtimeHasAsset('skill-companionfinal.webp'));
 });
@@ -100,19 +100,6 @@ test('Carlia heals after the first hit in a recipient turn cycle, with healing a
  ally.hp=1;C.attack(e,ally,attack,ctx);
  assert.equal(ally.hp,0);
  assert.equal(events.filter(e=>e.kind==='lifeline').length,2);
-});
-test('Cynthia needs an unobstructed anchor, consumes it once, and applies a one-turn armor break only on hit',()=>{
- const {a,unit,skill,C,Y,ctx}=battle('cynthia'),b=unit('enemy',1);
- assert.match(Y.reason(a,skill,ctx),/Cần Tâm Kiếm/);
- Y.create(a,ctx,{x:3,y:0});
- ctx.lineClear=()=>false;
- assert.equal(C.resolveCast(a,skill,[b],ctx).hits,0);
- assert.ok(Y.anchor(a));
- ctx.lineClear=()=>true;
- assert.equal(C.resolveCast(a,skill,[b],ctx).hits,1);
- assert.equal(Y.anchor(a),null);
- assert.equal(b.statuses.armorBreak.power,.15);
- assert.equal(b.statuses.armorBreak.turns,1);
 });
 test('Fleurdelys consumes at most two of her own water marks, shields the nearest ally and preserves an earlier shield',()=>{
  const {a,unit,skill,C,ctx}=battle('fleurdelys'),b=unit('first',1),d=unit('second',2),e=unit('third',2.4),p=unit('near ally',1,0,'hero'),q=unit('far ally',2,0,'hero');
@@ -183,7 +170,7 @@ test('Wrathnar shares the first incoming strike after the ally shield, preservin
  assert.equal(ally.hp,880);
  assert.equal(ally.buffs.vanguardOath,undefined);
  assert.deepEqual(events.filter(e=>e.effect==='vanguardOath').map(e=>[e.type,e.amount+e.absorbed]),[['true',10],['magic',20]]);
- assert.equal(a.hp,a.maxhp-4);
+ const oath=skill.buffs[0],shield=Math.floor(oath.shield+oath.shieldRatio*a.maxhp);assert.equal(a.hp,a.maxhp-Math.max(0,30-shield));
  C.attack(e,ally,attack,ctx);
  assert.equal(ally.hp,725);
 });
@@ -229,20 +216,6 @@ async function arena(id,loadout,run,standalone=false){
   return await run(h,a,foe,units);
  }finally{h.dom.window.close();}
 }
-test('Cynthia selects her anchor directly, and the arena damages only the segment up to the blade (offline)',async()=>{
- await arena('cynthia',undefined,async(h,a,t,units)=>{
-  Object.assign(a,{x:2,y:6});Object.assign(t,{x:4,y:6});
-  const beyond=units.get('archer');Object.assign(beyond,{x:5.5,y:6});const hp=beyond.hp;
-  h.window.Math.random=()=>0;
-  h.window.RemnantPsychic.create(a,{actors:[a]},{x:5,y:6});
-  h.window.RemnantGame.navigate('battle');
-  await h.act('cynthia-sever');
-  assert.ok(t.hp<t.maxhp);
-  assert.equal(beyond.hp,hp);
-  assert.equal(a.buffs.psychicSword,undefined);
-  assert.equal(h.rules.cooldownRemaining(a.cooldowns['cynthia-sever'],a.turnCount),4);
- },true);
-});
 test('Bruno can use the optional return after a grounded grapple in the arena',async()=>{
  await arena('bruno',['bruno-hook','bruno-escape'],async(h,a,t)=>{
   Object.assign(a,{x:3,y:6});Object.assign(t,{x:6,y:6});

@@ -191,7 +191,7 @@ function companionEquipment(build){
 }
 function companion(id){const build=COMPANIONS[id];if(!build)return null;const P=root.RemnantProgression,C=root.RemnantCombat,items=companionEquipment(build),p={classId:build.classId,level:build.level,ranks:build.ranks,equipment:Object.fromEntries(items.map(item=>[item.slot,item.id])),gearCounts:Object.fromEntries(items.map(item=>[item.id,1]))};
  const actor=C.makeActor(P.characterStats(p),{id,name:build.name,classId:build.classId,role:build.role+' · Đồng minh',level:build.level,team:'hero',equipmentItems:items,archetype:'guard',range:1.5,icon:R.CLASSES[build.classId].icon,x:3.5,y:7.5});actor.kit=[R.basicAttack(build.classId),...build.skills.map(id=>P.abilityFor(p,id))];actor.basic=actor.kit[0];return actor;}
-function usable(actor,skill){return !actor.statuses.madness&&!actor.statuses.fear&&!root.RemnantMind?.skillReason(actor,skill)&&!(skill.type==='bonus'&&actor.statuses.mindFatigue)&&skill.activation!=='passive'&&!(skill.id==='attack'&&actor.statuses.disarm)&&actor.hp>0&&!incapacitated(actor)&&(!actor.statuses.silence||skill.id==='attack'||skill.activation==='item')&&(!skill.minHealthRatio||actor.hp/actor.maxhp>skill.minHealthRatio)&&(!skill.hpCost||actor.hp>Math.max(1,Math.floor(actor.maxhp*skill.hpCost)))&&(skill.type==='bonus'?actor.bonus&&!actor.statuses.paralysis&&!actor.statuses.electricShock:actor.action)&&actor.mana>=root.RemnantCombat.skillCost(actor,skill)&&!R.cooldownRemaining(actor.cooldowns?.[skill.id],actor.turnCount);}
+function usable(actor,skill){return !root.RemnantPsychic?.reason(actor,skill,{})&&!actor.statuses.madness&&!actor.statuses.fear&&!root.RemnantMind?.skillReason(actor,skill)&&!(skill.type==='bonus'&&actor.statuses.mindFatigue)&&skill.activation!=='passive'&&!(skill.id==='attack'&&actor.statuses.disarm)&&actor.hp>0&&!incapacitated(actor)&&(!actor.statuses.silence||skill.id==='attack'||skill.activation==='item')&&(!skill.minHealthRatio||actor.hp/actor.maxhp>skill.minHealthRatio)&&(!skill.hpCost||actor.hp>Math.max(1,Math.floor(actor.maxhp*skill.hpCost)))&&(skill.type==='bonus'?actor.bonus&&!actor.statuses.paralysis&&!actor.statuses.electricShock:actor.action)&&actor.mana>=root.RemnantCombat.skillCost(actor,skill)&&!R.cooldownRemaining(actor.cooldowns?.[skill.id],actor.turnCount);}
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const incapacitated=unit=>unit.statuses.stun||unit.statuses.freeze||unit.statuses.goldBind;
 const canReposition=unit=>!incapacitated(unit)&&R.effectiveStat(unit,'speed')>0;
@@ -227,7 +227,7 @@ function energyReservation(unit,targets,ctx,visible=()=>true){
  }
  return reserve;
 }
-function attackPlan(unit,observers,ctx,{visible=()=>true,landingNear=()=>null,lookAhead=true,scorePlan=null}={}){
+function attackPlan(unit,observers,ctx,{visible=()=>true,landingNear=()=>null,lookAhead=true,scorePlan=null}={}){if(unit.companionId==='cynthia')return root.RemnantPsychic.attackPlan(unit,observers,{...ctx,lineClear:ctx.lineClear||visible},{scorePlan});
  const C=root.RemnantCombat,skills=actionSkills(unit),power=Math.max(7,R.effectiveStat(unit,'innerPower'),R.effectiveStat(unit,'strength'));
  const reserve=R.energyRegen(unit),reserveCost=lookAhead?energyReservation(unit,observers,ctx,visible):0;
  let best=null;
@@ -311,7 +311,7 @@ function positionIntent(unit,all,targets){
  const retreat=!!foes.length&&threatened&&(ranged||health<.45||enemyForce>ownForce*1.3||foes.length>friends.length&&health<.8);
  return {retreat,ranged,threatened,pressure:enemyForce/Math.max(1,ownForce),desiredGap:ranged?Math.max(2,(unit.basic?.range||unit.range)-.4):health<.3?3:2.1};
 }
-function supportPlan(unit,all,enemies,attack,visible,dashFrom,summonNear){
+function supportPlan(unit,all,enemies,attack,visible,dashFrom,summonNear,ctx={}){if(unit.companionId==='cynthia')return root.RemnantPsychic.supportPlan(unit,all,enemies,attack,{...ctx,actors:all,lineClear:ctx.lineClear||visible});
  const C=root.RemnantCombat,near=Math.min(...enemies.map(target=>distance(unit,target)));
  const threatens=(ally,damageType=null)=>enemies.some(target=>{
   if(incapacitated(target)||distance(ally,target)>(target.basic?.range||target.range||1.5)+Math.min(3,R.effectiveStat(target,'speed'))+.3||!visible(ally,target))return false;

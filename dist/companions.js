@@ -88,14 +88,25 @@ const FLEURDELYS_NODES=[
  {id:'fleurdelys-harmony',name:'Thủy Phong Giao Hòa',level:25,activation:'passive',get:r=>({passive:{waterHarmony:{evasion:r,magicResist:r+1}}})}
 ].map((n,i)=>({...n,ownerId:'fleurdelys',icon:'≈',activation:n.activation||'active',art:{atlas:'fleurdelys',index:i+1,rows:2},prereqs:[]}));
 const cynthiaStrike=(min,max,r,strength=1,innerPower=.65)=>({...physical(min,max,strength),secondary:{type:'magic',min:{innerPower:innerPower+.025*(r-1)},max:{innerPower:innerPower+.025*(r-1)}}});
+const cynthiaHeavy=(min,max,r)=>cynthiaStrike(min+3*(r-1),max+3*(r-1),r,1.025+.025*Math.floor((r-1)/2),.7);
 const CYNTHIA_NODES=[
- {id:'cynthia-echo',name:'Lưu Ảnh Trảm',level:1,get:r=>({kind:'enemy',range:1.5,cost:11,cd:2,...cynthiaStrike(4+3*(r-1),8+3*(r-1),r),psychicCreate:true,psychicOrigin:true})},
- {id:'cynthia-force',name:'Tâm Lực Đảo Chiều',level:5,get:r=>({kind:'enemy',range:3,type:'bonus',cost:15,cd:2,damageType:'magic',magic:{min:{base:4+2*(r-1),innerPower:.65+.025*(r-1)},max:{base:7+2*(r-1),innerPower:.65+.025*(r-1)}},psychicOrigin:true,psychicForce:true})},
- {id:'cynthia-wire',name:'Tơ Săn Tâm Linh',level:10,get:r=>({kind:'self',range:3,type:'bonus',cost:21,cd:2,...cynthiaStrike(6+3*(r-1),10+3*(r-1),r,.65),psychicWire:true,wireTurns:3,trapStatus:{type:'root',turns:1,chance:30+2.5*(r-1),requiresHit:true}})},
- {id:'cynthia-swap',name:'Hoán Vị Tâm Kiếm',level:15,get:r=>({kind:'self',range:2.5,type:'bonus',cost:29,cd:4,psychicSwap:true,shieldFlat:4*r,shieldTurns:1})},
- {id:'cynthia-guard',name:'Linh Kiếm Hộ Chủ',level:20,activation:'passive',get:r=>({passive:{psychicGuard:.2+.05*(r-1)}})},
- {id:'cynthia-pincer',name:'Song Kiếm Khóa Mệnh',level:25,get:r=>({kind:'enemy',range:1.5,cost:39,cd:4,...cynthiaStrike(14+4*(r-1),20+4*(r-1),r,1.025,.7),psychicPincer:true})}
-].map((n,i)=>({...n,ownerId:'cynthia',icon:'♧',activation:n.activation||'active',art:{atlas:'cynthia',index:i+1,rows:2},prereqs:[]}));
+ {id:'cynthia-echo',name:'Lưu Ảnh Trảm',level:1,get:r=>({kind:'enemy',range:1.5,cost:11,cd:2,...cynthiaStrike(4+3*(r-1),8+3*(r-1),r),psychicOrigin:true})},
+ {id:'cynthia-force',name:'Tâm Lực Đảo Chiều',level:5,get:r=>({kind:'enemy',range:3,type:'bonus',cost:15,cd:4,damageType:'magic',magic:{min:{innerPower:1+.0025*Math.floor((r-1)/2)},max:{innerPower:1+.0025*Math.floor((r-1)/2)}},psychicForce:true})},
+ {id:'cynthia-swap',name:'Hoán Vị Tâm Kiếm',level:10,get:r=>({kind:'self',range:4,type:'bonus',cost:23,cd:4,psychicSwap:true,shieldFlat:8+4*(r-1),shieldInnerPower:.25,shieldTurns:2})},
+ {id:'cynthia-thread',name:'Sợi Tơ Không Gian',level:15,activation:'passive',get:r=>({cd:4,passive:{psychicThread:{health:.03+.005*(r-1),chance:35+5*(r-1)}}})},
+ {id:'cynthia-pincer',name:'Song Kiếm Khoá Mệnh',level:20,get:r=>({kind:'self',range:0,radius:1.5,cost:39,cd:4,...cynthiaHeavy(23,27,r),psychicCircles:{power:.3+.025*(r-1),armor:.15+.02*(r-1),heal:.08+.01*(r-1)}})},
+ {id:'cynthia-aegis',name:'Linh Kiếm Hộ Thân',level:25,get:r=>({kind:'self',range:4,type:'bonus',cost:46,cd:6,psychicWard:{power:.12+.02*(r-1),turns:2,radius:2}})},
+ {id:'cynthia-bloodlion',name:'Huyết Sư Toàn Kích',level:30,activation:'passive',get:r=>({bonus:{strength:3*r},passive:{psychicBloodlion:true}})},
+ {id:'cynthia-sworddash',name:'Nộ Sư Xuyên Phá',level:35,get:r=>({kind:'area',shape:'line',width:1,range:3+.25*(r-1),cost:54,cd:4,...cynthiaHeavy(42,46,r),psychicDash:true,status:{type:'stun',turns:1,chance:25+5*(r-1),requiresHit:true}})},
+ {id:'cynthia-bloodslash',name:'Thị Huyết Cuồng Trảm',level:40,get:r=>({kind:'enemy',range:1.5,cost:59,cd:4,...cynthiaHeavy(49,53,r),psychicOrigin:true,status:{type:'bleed',turns:2,chance:35+5*(r-1),requiresHit:true}})},
+ {id:'cynthia-confluence',name:'Lực Hút Vô Hướng',level:45,get:r=>({kind:'self',range:4,shape:'line',width:1,cost:64,cd:6,damageType:'magic',magic:{min:{base:56+3*(r-1),strength:.6,innerPower:1+.025*Math.floor((r-1)/2)},max:{base:60+3*(r-1),strength:.6,innerPower:1+.025*Math.floor((r-1)/2)}},psychicConfluence:true})},
+ {id:'cynthia-lionfist',name:'Lạc Sư Quyền',level:50,get:r=>({kind:'self',range:0,type:'bonus',cost:70,cd:6,buffs:[{type:'lionFist',turns:3,power:.02+.005*(r-1)}]})},
+ {id:'cynthia-liondance',name:'Nộ Sư Loạn Vũ',level:55,get:r=>({kind:'area',shape:'cone',angle:70*Math.PI/180,range:2.5,length:2.5,cost:76,cd:6,...cynthiaHeavy(75,79,r),psychicOrigin:true,psychicDisarm:25+5*(r-1)})},
+ {id:'cynthia-pride',name:'Kiếm Sư Kiêu Hãnh',level:60,activation:'passive',get:r=>({cd:4,passive:{psychicPride:{critChance:4+(r-1),critDamage:10+2*(r-1)}}})},
+ {id:'cynthia-goldmane',name:'Hoàng Sư Mao Hộ',level:65,get:r=>({kind:'self',range:0,type:'bonus',cost:84,cd:6,buffs:[{type:'goldMane',turns:2,power:.12+.02*(r-1),statPercent:{armor:.12+.02*(r-1),magicResist:.12+.02*(r-1)},chance:25+5*(r-1),energy:6+(r-1)}]})}
+].map((n,i)=>({...n,ownerId:'cynthia',psychicKit:1,icon:'♧',activation:n.activation||'active',art:{atlas:'cynthia-rework',index:i+1,rows:4},prereqs:[]}));
+const CYNTHIA_SUCCESSORS=new Set(['cynthia-echo','cynthia-force','cynthia-swap','cynthia-pincer']);
+function migrateCynthia(old){if(old.kitVersion===1)return old;return {...old,kitVersion:1,ranks:Object.fromEntries(Object.entries(old.ranks||{}).filter(([id])=>CYNTHIA_SUCCESSORS.has(id))),loadout:(old.loadout||[]).map(id=>CYNTHIA_SUCCESSORS.has(id)?id:null)};}
 const mindStrike=(min,max,innerPower=1)=>({damageType:'magic',magic:{min:{base:min,innerPower},max:{base:max,innerPower}}});
 const ANASTASIA_NODES=[
  {id:'anastasia-lock',name:'Khoá Tâm Trí',level:1,get:r=>({kind:'enemy',range:4.5,cost:12,cd:2,...mindStrike(4+2*(r-1),7+2*(r-1),1+.025*Math.floor((r-1)/2)),status:{type:'mindLock',turns:1,chance:35+2.5*(r-1),requiresHit:true,power:.15}})},
@@ -112,7 +123,6 @@ const LV30_SKILLS=[
  ['anastasia','nightmare','Phản Chiếu Ác Mộng',r=>({kind:'enemy',range:4.5,cost:49,cd:6,...mindStrike(23+3*r,27+3*r,1.05+.025*Math.floor(r/2)),nightmareEcho:{radius:1.8,targets:2}})],
  ['bruno','escape','Đường Lui Của Đạo Chích',r=>({kind:'enemy',range:1.5,cost:52,cd:4,...physical(12+3*r,16+3*r,1.1),grappleReturn:2.5})],
  ['carlia','lifeline','Hòa Tấu Hộ Mệnh',r=>({kind:'buff',range:4,type:'bonus',cost:55,cd:6,buffs:[{type:'lifelineSong',turns:2,flat:8+2*r,ratio:.04}]})],
- ['cynthia','sever','Tâm Kiếm Khóa Lối',r=>({kind:'self',range:4,shape:'line',width:1,cost:48,cd:4,...cynthiaStrike(8+2*r,12+2*r,r+1,1.025),psychicSever:true,status:{type:'armorBreak',turns:1,power:.15,chance:100,requiresHit:true}})],
  ['fleurdelys','tidewind','Phong Triều Luân Chuyển',r=>({kind:'area',range:2.8,shape:'cone',length:2.8,angle:65*Math.PI/180,cost:52,cd:4,element:'wind',...fleurStrike(18+2*r,22+2*r,r+1,1.025+.025*Math.floor(r/3),.7),waterMarkBonus:markRange(6+3*r,10+3*r,.4+.025*r),waterMarkCap:2,markShield:6+4*r,markShieldHealth:.05,markShieldTurns:2})],
  ['robin','bloodseal','Kết Ấn Huyết Ảnh',r=>({kind:'enemy',range:1.5,cost:46,cd:4,...physical(7+r,11+r,.45+.025*r),strikes:2,bloodSeal:{threshold:.25,bonus:.15+.025*r}})],
  ['samaira','hunt-order','Lệnh Săn Hồn',r=>({kind:'enemy',range:4.5,cost:52,cd:4,...physical(10+3*r,15+3*r,1.05),houndOrder:{range:1.5,scale:.45+.025*r}})],
@@ -120,8 +130,9 @@ const LV30_SKILLS=[
  ['wrathnar','vanguard','Thệ Ước Tiên Phong',r=>({kind:'buff',range:3,type:'bonus',cost:46,cd:4,buffs:[{type:'vanguardOath',turns:2,range:3,ratio:.20+.025*r,shield:10+3*r,shieldRatio:.05}]})],
  ['zagreus','storm-ring','Lôi Đài Dẫn Phong',r=>({kind:'area',range:3.5,radius:1.8,cost:45,cd:4,stormRing:{turns:2,base:10+3*r,scale:.75,slow:.25}})]
 ];
+// Keep the removed Cynthia atlas cell reserved so other companions retain their art.
 const lv30Nodes=Object.fromEntries(LV30_SKILLS.map(([ownerId,key,name,get],index)=>[
- ownerId,{id:`${ownerId}-${key}`,name,ownerId,level:30,activation:'active',icon:CATALOG[ownerId].icon||'✦',art:{atlas:'companionfinal',index,rows:2,cols:5},prereqs:[],get:rank=>get(rank-1)}
+ ownerId,{id:`${ownerId}-${key}`,name,ownerId,level:30,activation:'active',icon:CATALOG[ownerId].icon||'✦',art:{atlas:'companionfinal',index:index>=3?index+1:index,rows:2,cols:5},prereqs:[],get:rank=>get(rank-1)}
 ]));
 const ANASTASIA_EXTRA_NODES=[
  {id:'anastasia-burden',name:'Bước Chạy Ngàn Cân',level:35,get:r=>({kind:'enemy',range:4.5,type:'bonus',cost:54,cd:4,aura:{type:'mindBurden',turns:2,durationClock:'target',power:.12+.02*(r-1),fatigueChance:15+2*(r-1),chance:100}})},
@@ -160,9 +171,9 @@ function normalize(p){
  // Before v2, an existing roster implicitly unlocked every companion unless explicitly locked.
  const legacy=raw.version!==2&&!!raw.roster;
  for(const id of Object.keys(CATALOG)){
-  const nodes=nodesFor(id),old=raw.roster?.[id]||{};
+  const nodes=nodesFor(id),rawMember=raw.roster?.[id]||{},old=id==='cynthia'?migrateCynthia(rawMember):rawMember;
   const s={
-   ...(test?{testServer:true}:{}),
+   ...(test?{testServer:true}:{}),...(id==='cynthia'?{kitVersion:1}:{}),
    unlocked:test||old.unlocked===true||(legacy&&old.unlocked!==false),
    level:R.clampLevel(old.level),
    xp:integer(old.xp),
@@ -186,10 +197,10 @@ function normalize(p){
   }
   s.gearRanks=G.normalize(id,old.gearRanks,test?R.MAX_LEVEL:s.level);
   for(const n of nodes){
-   if(n.level<=s.level)s.ranks[n.id]=Math.min(integer(old.ranks?.[n.id],MAX_SKILL_RANK),points(s));
+   if(n.level<=s.level)s.ranks[n.id]=Math.min(integer(old.ranks?.[n.id],MAX_SKILL_RANK),points(s),id==='cynthia'?s.level-n.level+1:MAX_SKILL_RANK);
   }
   // Restore learned skills first so legacy saves keep every purchased rank.
-  s.basicRank=Math.max(1,Math.min(integer(old.basicRank,MAX_BASIC_RANK),1+points(s)));
+  s.basicRank=Math.max(1,Math.min(integer(old.basicRank,MAX_BASIC_RANK),1+points(s),id==='cynthia'?s.level:MAX_BASIC_RANK));
   const used=new Set();
   s.loadout=s.loadout.map((_,i)=>{
    const key=old.loadout?.[i],node=nodes.find(n=>n.id===key);
@@ -214,7 +225,7 @@ const BASIC_ATTACKS={
  anastasia:{name:'Tâm Chú',range:4.5,rows:2,mindBasic:true,damageType:'magic',scaling:[.85,1,.025,[0,2,4,7,10]]},
  bruno:{name:'Vung Scimitar',rows:2,scaling:[.95,1,.025,3]},
  carlia:{name:'Âm Ba',icon:'♫',range:4.5,rows:2,damageType:'magic',scaling:[.8,.95,.025,2]},
- cynthia:{name:'Kiếm Thuật Hạt Sư',rows:2,psychicBasic:true,psychicCreate:true,scaling:[.825,.975,.025,2],secondary:['magic',.65,0,1,1]},
+ cynthia:{name:'Sư Hồng Kiếm',rows:2,psychicBasic:true,psychicKit:1,scaling:[.825,.975,.025,2],secondary:['magic',.65,.025,1,1]},
  fleurdelys:{name:'Thủy Ma Kiếm',rows:2,element:'water',waterImprint:true,damageType:'magic',scaling:[.75,.95,.025,2],secondary:['physical',.5,.025,1]},
  robin:{name:'Song Kiếm Tâm Linh',icon:'◈',strikes:2,fullHitEnergy:.05,scaling:[.4,.5,.02,2]},
  samaira:{name:'Vũ Khí Linh Hồn',icon:'⚔',range:4.5,dualAttack:true,meleeRange:1.5,scaling:[.8,1,.025,[0,2,4,7,10]],rangedScaling:[.72,.92,.02,2]},
@@ -240,6 +251,7 @@ function basic(id='samaira',rank=1){
   const [type,scale,growth,flat,startingFlat=0]=secondary;
   skill.secondary={type,...range(type,scale,scale,growth,startingFlat+flat*step)};
  }
+ if(id==='cynthia')skill.art={atlas:'cynthia-rework',index:0,rows:4};
  if(id==='fleurdelys')skill.waterMarkBonus={innerPower:.35+.025*step};
  if(id==='carlia')skill.energyRefrain={chance:CARLIA_ENERGY_RESTORE.chance+CARLIA_ENERGY_RESTORE.perRank*step,missingRatio:CARLIA_ENERGY_RESTORE.missingRatio};
  if(id==='sativa')skill.mutantPoison=MUTANT_POISON;
@@ -320,7 +332,7 @@ function train(p,id,xp){
  p.relz=integer(p.relz,root.RemnantEconomy.MAX_RELZ)-offer.cost;
  return result;
 }
-function makeActor(p,id='samaira'){const s=state(p,id);if(!s?.unlocked)return null;const d=CATALOG[id],a=C.makeActor(stats(p,id),{id:'companion-'+id,companionId:id,controllable:true,name:d.name,classId:id[0].toUpperCase()+id.slice(1),role:d.role,icon:d.icon||'⚓',team:'hero',x:3.2,y:7.5});a.basic=basic(id,s.basicRank);a.activeSkills=s.loadout.map(key=>ability(p,key));a.kit=[a.basic,...a.activeSkills.filter(Boolean)];return a;}
+function makeActor(p,id='samaira'){const s=state(p,id);if(!s?.unlocked)return null;const d=CATALOG[id],a=C.makeActor(stats(p,id),{id:'companion-'+id,companionId:id,controllable:true,name:d.name,classId:id[0].toUpperCase()+id.slice(1),role:d.role,icon:d.icon||'⚓',team:'hero',x:3.2,y:7.5});if(id==='cynthia')a.psychicKitVersion=1;a.basic=basic(id,s.basicRank);a.activeSkills=s.loadout.map(key=>ability(p,key));a.kit=[a.basic,...a.activeSkills.filter(Boolean)];return a;}
 function summon(source,definition,point){const stat=key=>R.effectiveStat(source,key),a=C.makeActor({strength:stat('strength'),innerPower:stat('innerPower'),health:Math.max(1,Math.floor(source.maxhp*definition.health+1e-9)),armor:stat('armor')*definition.defense,magicResist:stat('magicResist')*definition.defense,accuracy:stat('accuracy')*definition.defense,evasion:stat('evasion')*definition.evasion,speed:6,agility:stat('agility'),energy:1,internalEnergy:0,critChance:stat('critChance'),critDamage:stat('critDamage'),damageReduction:0,omniVamp:0,level:source.level},{id:'summon-'+source.id,name:'Quỷ Cẩu',role:'Triệu hồi · Samaira',species:'soulHound',archetype:'guard',range:1.5,team:'hero',summonerId:source.id,summonTurns:definition.turns,createdSourceTurn:source.turnCount,x:point.x,y:point.y});a.basic={id:'attack',name:'Vuốt Quỷ Cẩu',activation:'active',type:'action',kind:'enemy',range:1.5,cost:0,cd:0,art:art(7),...physical(0,0,1),physical:{min:{base:stat('strength')*definition.min},max:{base:stat('strength')*definition.max}},status:{type:'bleed',turns:2,chance:definition.chance,requiresHit:true,healthRatioOverride:.03}};a.kit=[a.basic];return a;}
 function scrollUseReason(p,companionId,scrollId){const item=root.RemnantEconomy.KNOWLEDGE_SCROLLS[scrollId];if(!item)return 'Cuộn sách không hợp lệ.';if(!Object.hasOwn(CATALOG,companionId))return 'Đồng hành không hợp lệ.';const s=state(p,companionId);if(!s.unlocked)return 'Đồng hành chưa mở khóa.';if(s.level>=R.MAX_LEVEL)return 'Đồng hành đã đạt cấp tối đa.';if(!xpRoom(p,s))return 'Đồng Hành đã chạm giới hạn XP của nhân vật chính.';if(integer(p.knowledgeScrolls?.[scrollId])<1)return 'Đã hết cuộn sách.';return '';}
 function useScroll(p,companionId,scrollId){if(scrollUseReason(p,companionId,scrollId))return null;const item=root.RemnantEconomy.KNOWLEDGE_SCROLLS[scrollId];p.knowledgeScrolls[scrollId]--;return grantXP(p,companionId,item.xp);}

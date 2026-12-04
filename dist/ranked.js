@@ -309,7 +309,7 @@ function createTactics(unit,targets,ctx,{match=null,all=[],order=[],visible=()=>
  }
  return {policy,forecast,rate,adjustAttack};
 }
-function supportPlan(unit,all,targets,ctx,{free,visible,dashPoint,attack=null,outlook=null}){
+function supportPlan(unit,all,targets,ctx,{free,visible,dashPoint,attack=null,outlook=null}){if(unit.companionId==='cynthia')return root.RemnantPsychic.supportPlan(unit,all,targets,attack,{...ctx,actors:all,terrainFree:ctx.terrainFree||(p=>free(p,unit)),lineClear:visible});
  const N=root.RemnantNPCSkills,C=root.RemnantCombat,near=Math.min(...targets.map(t=>Math.hypot(t.x-unit.x,t.y-unit.y)));
  let best=null;
  for(const skill of root.RemnantMind?.skillList(unit,unit.kit)||unit.kit){

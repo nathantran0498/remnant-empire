@@ -30,7 +30,7 @@ test('all ten basic attacks use the edited rank coefficients, including separate
    near(s.rangedPhysical.min.strength,.72+.02*i);near(s.rangedPhysical.max.strength,.92+.02*i);
    assert.equal(s.rangedPhysical.min.base,2*i);
   }
-  if(id==='cynthia'||id==='zagreus')assert.deepEqual(plain(s.secondary.min),{base:i+1,innerPower:.65});
+  if(id==='cynthia'||id==='zagreus'){assert.equal(s.secondary.min.base,i+1);near(s.secondary.min.innerPower,.65+(id==='cynthia'?.025*i:0));}
   if(id==='fleurdelys'){
    near(s.secondary.min.strength,.50+.025*i);assert.equal(s.secondary.min.base,i);
    near(s.waterMarkBonus.innerPower,.35+.025*i);
@@ -47,7 +47,7 @@ test('adjusted skill coefficients follow the edited table through rank 7',()=>{
   ['anastasia-nightmare',23,27,3,[1.05,1.05,1.075,1.075,1.1,1.1,1.125]],
   ['fleurdelys-tidewind',18,22,2,[1.025,1.025,1.025,1.05,1.05,1.05,1.075]],
  ];
- const physicalScales={'bruno-flank':1.05,'bruno-disarm':1.075,'bruno-hook':1.075,'bruno-heist':1.075,'bruno-escape':1.1,'cynthia-wire':.65,'cynthia-pincer':1.025,'cynthia-sever':1.025,'samaira-burst':1.05,'samaira-hunt-order':1.05,'zagreus-storm':1.025};
+ const physicalScales={'bruno-flank':1.05,'bruno-disarm':1.075,'bruno-hook':1.075,'bruno-heist':1.075,'bruno-escape':1.1,'samaira-burst':1.05,'samaira-hunt-order':1.05,'zagreus-storm':1.025};
  for(let i=0;i<7;i++){
   const rank=i+1;
   for(const [id,min,max,step,scales] of magicCurve){
