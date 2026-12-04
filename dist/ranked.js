@@ -316,6 +316,7 @@ function supportPlan(unit,all,targets,ctx,{free,visible,dashPoint,attack=null,ou
   if(!N.usable(unit,skill)||skill.kind==='enemy'||skill.damageType&&!['trap','dash'].includes(skill.kind))continue;
   let candidates=skill.kind==='buff'?all.filter(t=>t.team===unit.team&&(t.hp>0||skill.revive)&&Math.hypot(t.x-unit.x,t.y-unit.y)<=skill.range&&(t===unit||visible(unit,t))):[unit];
   for(const target of candidates){
+   if(skill.kind==='buff'&&!R.targetAllowed(skill,unit,target,Math.hypot(unit.x-target.x,unit.y-target.y)))continue;
    let value=0,point=null;
    if(skill.summon){
     if(all.some(a=>a.summonerId===unit.id&&a.hp>0))continue;
@@ -326,6 +327,7 @@ function supportPlan(unit,all,targets,ctx,{free,visible,dashPoint,attack=null,ou
     const target=targets.find(t=>Math.hypot(t.x-unit.x,t.y-unit.y)<=skill.range&&visible(unit,t));
     if(!target)continue;point={x:target.x,y:target.y};value=skill.kind==='trap'?5:6;
    }
+   value+=root.RemnantCarlia?.supportValue(unit,target,skill,targets)||0;
    if(skill.revive&&target.hp<=0)value=14;
    if((skill.healing||skill.healArea||skill.missingHeal||skill.healHP||skill.healFlat)&&target.hp>0&&!target.statuses.disease&&target.hp<target.maxhp*.75)value+=6+(1-target.hp/target.maxhp)*5;
    const threatened=near<4||outlook?.incoming>0;

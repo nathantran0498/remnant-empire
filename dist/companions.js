@@ -141,7 +141,16 @@ const BRUNO_EXTRA_NODES=[
  {id:'bruno-shatter',name:'Phá Thế',level:60,get:r=>({kind:'enemy',range:1.5,cost:74,cd:6,...physical(56+3*(r-1),60+3*(r-1),1.1+.025*Math.floor((r-1)/2)),brunoShatter:{chance:35+5*r,power:.125+.025*r,evasion:5+r}})},
  {id:'bruno-riposte',name:'Đoạt Kích',level:65,get:r=>({kind:'self',range:0,type:'bonus',cost:82,cd:8,buffs:[{type:'brunoRiposte',turns:2,chance:22.5+2.5*r,reflect:.35+.05*r,energy:5+r,penetration:8+2*r}]})}
 ].map((n,index)=>({...n,ownerId:'bruno',icon:'⚔',activation:n.activation||'active',art:{atlas:'bruno-extra',index,rows:2},prereqs:[]}));
-const nodesFor=id=>[...baseNodesFor(id),...(lv30Nodes[id]?[lv30Nodes[id]]:[]),...(id==='anastasia'?ANASTASIA_EXTRA_NODES:id==='bruno'?BRUNO_EXTRA_NODES:[])];
+const CARLIA_EXTRA_NODES=[
+ {id:'carlia-resonance',name:'Cộng Âm',level:35,get:r=>({kind:'enemy',range:4.5,cost:60,cd:4,...mindStrike(27+2*(r-1),31+2*(r-1),1+.025*Math.floor((r-1)/2)),carliaResonance:{power:.125+.025*r,slowChance:15+5*r}})},
+ {id:'carlia-harmony',name:'Hợp Phách',level:40,activation:'passive',get:r=>({passive:{carliaHarmony:{power:.02+.01*r,internalEnergy:.75+.25*r}}})},
+ {id:'carlia-delay',name:'Lưu Phách',level:45,get:r=>({kind:'buff',canSelf:false,range:4,type:'bonus',cost:66,cd:6,carliaDelay:{flat:10+2*r,innerPower:.175+.025*r}})},
+ {id:'carlia-tuning',name:'Định Âm',level:50,get:r=>({kind:'area',range:4,radius:1.6,cost:72,cd:6,...mindStrike(40+2*(r-1),44+2*(r-1),1+.025*Math.floor((r-1)/2)),carliaTuning:{penetration:6+2*r,received:.09+.01*r}})},
+ {id:'carlia-guidance',name:'Thanh Âm Dẫn Lối',level:55,get:r=>({kind:'buff',canSelf:false,range:4,type:'bonus',cost:76,cd:6,carliaGuidance:{accuracy:4+r}})},
+ {id:'carlia-duet',name:'Song Tấu',level:60,get:r=>({kind:'buff',canSelf:false,range:4,type:'bonus',cost:80,cd:6,carliaDuet:{accuracy:2*(r-1)}})},
+ {id:'carlia-coda',name:'Vãn Khúc Hộ Thân',level:65,get:r=>({kind:'buff',canSelf:true,range:4,cost:88,cd:8,carliaCoda:{power:.14+.02*r}})}
+].map((n,index)=>({...n,ownerId:'carlia',icon:'♫',activation:n.activation||'active',art:{atlas:'carlia-extra',index,rows:2},prereqs:[]}));
+const nodesFor=id=>[...baseNodesFor(id),...(lv30Nodes[id]?[lv30Nodes[id]]:[]),...(id==='anastasia'?ANASTASIA_EXTRA_NODES:id==='bruno'?BRUNO_EXTRA_NODES:id==='carlia'?CARLIA_EXTRA_NODES:[])];
 const nodeById=id=>typeof id==='string'?nodesFor(id.split('-',1)[0]).find(n=>n.id===id):undefined;
 const statSchema=id=>[...R.STAT_SCHEMA,...R.EXTRA_STATS,...(['wrathnar','robin'].includes(id)?[['armorPenetration','Xuyên Giáp','Bỏ qua một phần Giáp khi gây sát thương Vật lý.']]:[]),...(id==='sativa'?[['magicPenetration','Xuyên Kháng phép','Bỏ qua một phần Kháng phép khi gây sát thương Phép.']]:[])];
 const integer=(v,max=1e9)=>Math.min(max,Math.max(0,Math.floor(Number(v)||0)));
@@ -645,5 +654,5 @@ function createUI(bridge){
  $('#companion-content').addEventListener('keydown',event=>{const tab=event.target.closest('[data-companion-tab]');if(tab&&['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();pane=event.key==='Home'?'profile':event.key==='End'?'skills':pane==='profile'?'skills':'profile';render();focus(`[data-companion-tab="${pane}"]`);}});
  return {render,training,reset(){detail=null;chosen=null;pane='profile';scrollNotice='';}};
 }
-root.RemnantCompanions={xpRequired,XP_VERSION,STAT_GROWTH_MULTIPLIER,MAX_SKILL_RANK,MAX_BASIC_RANK,CATALOG,NODES,SATIVA_NODES,ZAGREUS_NODES,ROBIN_NODES,WRATHNAR_NODES,CARLIA_NODES,BRUNO_NODES,FLEURDELYS_NODES,CYNTHIA_NODES,ANASTASIA_NODES,ANASTASIA_EXTRA_NODES,BRUNO_EXTRA_NODES,nodesFor,statSchema,normalize,state,points,setTestLevel,unspentPoints,stats,basic,ability,learnReason,learn,assign,setParty,unlock,gainXP,grantXP,TRAINING_MIN_LEVEL,trainingOffer,train,scrollUseReason,useScroll,makeActor,summon,portrait,createUI,hitState,onHit,basicPassiveHit,electricChargeDamage,markShield,houndFollowUp,lifelineAfterHit,redirectDamage,utility,forcedStep,skillBody};
+root.RemnantCompanions={xpRequired,XP_VERSION,STAT_GROWTH_MULTIPLIER,MAX_SKILL_RANK,MAX_BASIC_RANK,CATALOG,NODES,SATIVA_NODES,ZAGREUS_NODES,ROBIN_NODES,WRATHNAR_NODES,CARLIA_NODES,BRUNO_NODES,FLEURDELYS_NODES,CYNTHIA_NODES,ANASTASIA_NODES,ANASTASIA_EXTRA_NODES,BRUNO_EXTRA_NODES,CARLIA_EXTRA_NODES,nodesFor,statSchema,normalize,state,points,setTestLevel,unspentPoints,stats,basic,ability,learnReason,learn,assign,setParty,unlock,gainXP,grantXP,TRAINING_MIN_LEVEL,trainingOffer,train,scrollUseReason,useScroll,makeActor,summon,portrait,createUI,hitState,onHit,basicPassiveHit,electricChargeDamage,markShield,houndFollowUp,lifelineAfterHit,redirectDamage,utility,forcedStep,skillBody};
 })(globalThis);

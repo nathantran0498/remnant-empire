@@ -274,6 +274,7 @@ function attackPlan(unit,observers,ctx,{visible=()=>true,landingNear=()=>null,lo
     if((skill.drain||skill.npcHitHeal)&&unit.hp<unit.maxhp*.72&&!unit.statuses.disease)score+=chance*2.5;
    }
    if(landing)score+=gap>(unit.basic?.range??unit.range)+.05?5.5:-3;
+   score+=root.RemnantCarlia?.attackValue(unit,skill,targets,ctx)||0;
    if(skill.id!=='attack'){
     // Price the remaining budget, not every spell as an expensive exception to a basic.
     score-=.1+affordability*1.5+Math.max(0,cost-reserve)*.015;
@@ -328,8 +329,9 @@ function supportPlan(unit,all,enemies,attack,visible,dashFrom,summonNear){
    ? all.filter(ally=>ally.hp>0&&ally.team===unit.team&&distance(unit,ally)<=skill.range&&(ally===unit||visible(unit,ally)))
    : [unit];
   for(const target of potential){
+   if(skill.kind==='buff'&&!R.targetAllowed(skill,unit,target,distance(unit,target)))continue;
    const cost=C.skillCost(unit,skill);
-   let value=0,point=null,summonPoint=null;
+   let value=root.RemnantCarlia?.supportValue(unit,target,skill,enemies)||0,point=null,summonPoint=null;
    if(skill.npcSummon){
     if(all.some(ally=>ally.hp>0&&ally.summonerId===unit.id))continue;
     summonPoint=summonNear?.(unit);

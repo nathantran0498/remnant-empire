@@ -34,7 +34,7 @@ function onHit(source,target,skill,ctx){
  if(skill.mortalWound&&target.hp>0&&target.hp<target.maxhp*skill.mortalWound.threshold)C.applyEffect(source,target,{type:'mortalWound',turns:1,chance:100,requiresHit:true},ctx);
  if(skill.extendDebuffChance&&target.hp>0&&permitted(target,{polarity:'negative'})&&random(ctx)()*100<skill.extendDebuffChance*(1-(target.passives.statusResistance||0))){const statuses=Object.values(target.statuses).filter(e=>e.polarity==='negative'&&!e.permanent&&e.turns>0);if(statuses.length){const e=statuses[R.rollInt(0,statuses.length-1,random(ctx))];e.turns++;ctx.emit?.('effect',{source,target,effect:e});}}
 }
-function extraDamage(source,target,skill,ctx,deal=null){const e=skill.executionCharge;if(!e||!skill.executionEligible||target.hp<=0)return 0;const part={true:target.maxhp*e.healthRatio},n=R.finalDamageRange({min:part,max:part},source,target).min;return deal?deal(n,{type:'true',effect:'executionStep'}):C.damage(target,n,{source,type:'true',effect:'executionStep'},ctx);}
+function extraDamage(source,target,skill,ctx,deal=null,defenseTarget=target){const e=skill.executionCharge;if(!e||!skill.executionEligible||target.hp<=0)return 0;const part={true:target.maxhp*e.healthRatio},n=R.finalDamageRange({min:part,max:part},source,defenseTarget).min;return deal?deal(n,{type:'true',effect:'executionStep'}):C.damage(target,n,{source,type:'true',effect:'executionStep'},ctx);}
 function afterCast(source,skill,results,ctx){
  if(source.hp<=0)return;
  if(source.passives?.combination&&skill.type==='action'&&!R.cooldownRemaining(source.cooldowns['fighter-combo'],source.turnCount)&&results.some(r=>r.hit&&r.damage>0))source.comboReady=true;

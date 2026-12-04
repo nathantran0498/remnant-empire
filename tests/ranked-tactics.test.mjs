@@ -39,12 +39,12 @@ test('preparation works outside immediate attack range, duplicate buffs are save
  for(const random of [()=>0,()=>.5,()=>1])assert.ok(K.thinkTime(null,random)>=2000&&K.thinkTime(null,random)<=3000);
 });
 for(const standalone of [false,true])test(`ranked melee really prepares or takes a short step, pauses first, and snapshots its decision (${standalone?'packaged':'modules'})`,async()=>{
- const h=setup({create:false,battle:false,standalone,saved:{version:10,name:'Astra',classId:'Ranger',level:35,relz:10000,opening:{completed:true},ranks:{}}});
+ const m=model(),p=m.P.normalizeProgress({version:10,name:'Astra',classId:'Ranger',level:35,relz:10000,opening:{completed:true},ranks:{}});m.K.match(p,()=>.1);p.ranked.current.opponent.rating=2700;const h=setup({create:false,battle:false,standalone,saved:plain(p)});
  try{
   const {RemnantGame:G,RemnantRanked:K,RemnantCombat:C}=h.window,actors=[],make=C.makeActor,timers=[],schedule=h.window.setTimeout;
   C.makeActor=(...args)=>{const a=make(...args);actors.push(a);return a;};h.rules.CLASSES.Ranger.base.agility=100000;
   h.window.setTimeout=(fn,ms)=>{timers.push({ms,phase:h.$('#phase').textContent});return schedule(fn,ms);};
-  h.$('#continue-character').click();const key='remnant-character-v4',p=JSON.parse(h.window.localStorage.getItem(key));K.match(p,()=>.1);p.ranked.current.opponent.rating=2700;h.window.localStorage.setItem(key,JSON.stringify(p));h.$('#continue-character').click();G.navigate('ranked');h.$('#ranked-match').click();await h.ready();
+  h.$('#continue-character').click();const key='remnant-character-v4';G.navigate('ranked');h.$('#ranked-match').click();await h.ready();
   const hero=actors.findLast(a=>a.id==='hero'),rival=actors.findLast(a=>a.id==='ranked-rival');
   Object.assign(hero,{x:15,y:6,maxhp:1000,hp:1000});hero.basic={id:'attack',activation:'active',kind:'enemy',type:'action',range:4.5,cost:0,damageType:'true',true:{min:100,max:100}};hero.kit=[hero.basic];
   Object.assign(rival,{x:2,y:6,maxhp:200,hp:200,move:7,maxMove:7,baseMove:7});rival.basic.range=1.5;rival.kit=[rival.basic,{id:'ward',name:'Ward',activation:'active',kind:'self',type:'bonus',range:0,cost:0,cd:4,shieldFlat:30,shieldTurns:2}];
