@@ -39,6 +39,14 @@ foodCurry:{"name": "Cơm Cari Gà", "polarity": "positive", "turns": 2, "food": 
 Object.assign(D,{
  npcStats:{name:'Cường Hóa',polarity:'positive'},preyStrike:{name:'Săn Mồi',polarity:'positive'},npcFury:{name:'Cuồng Săn',polarity:'positive'},npcPredator:{name:'Bản Năng Săn Mồi',polarity:'positive'},npcVengeance:{name:'Báo Thù',polarity:'positive'},lotusWeakness:{name:'Nhược Kháng',polarity:'negative',power:.03,stacks:1,maxStacks:4},thornScar:{name:'Thương Ngân',polarity:'negative',tickOn:'targetStart',damageType:'physical',healthRatio:.05}
 });
+Object.assign(D,{
+ mindBurden:{name:'Nặng Nề',polarity:'negative',durationClock:'target'},
+ mindFatigue:{name:'Mệt',polarity:'negative',durationClock:'target'},
+ mindSkillLock:{name:'Khóa Kỹ Năng',polarity:'negative',durationClock:'target'},
+ stolenMemory:{name:'Ký Ức Đánh Cắp',polarity:'positive'},
+ nightmareVessel:{name:'Thế Thân Ác Mộng',polarity:'negative'},
+ nightmareLink:{name:'Liên Kết Ác Mộng',polarity:'positive'}
+});
 const number=x=>Number(Number(x||0).toFixed(2)),pct=x=>number(x*100)+'%';
 function resolve(spec){const id=typeof spec==='string'?spec:spec.type||spec.coreEffect||spec.effect,base=D[id];if(!base)throw Error('Hiệu ứng không hợp lệ: '+id);const e={...base,...(typeof spec==='string'?{}:spec),type:id};if(base.fixedDamage){e.damageType=base.damageType;e.healthRatio=e.healthRatioOverride??base.healthRatio;}return e;}
 const GENERAL={
@@ -66,8 +74,21 @@ Object.assign(GENERAL,{factoryWard:'Tăng Kháng phép và giảm xác suất nh
 Object.assign(GENERAL,{"foodStew":"Tăng Sức mạnh. Chỉ nhận hiệu ứng từ một món ăn; dùng món khác thay thế, dùng lại làm mới thời hạn.","foodChicken":"Tăng Nội lực. Chỉ nhận hiệu ứng từ một món ăn; dùng món khác thay thế, dùng lại làm mới thời hạn.","foodSkewers":"Tăng Tỉ lệ chí mạng và Sát thương chí mạng. Chỉ nhận hiệu ứng từ một món ăn; dùng món khác thay thế, dùng lại làm mới thời hạn.","foodGreens":"Tăng Giáp và Kháng phép. Chỉ nhận hiệu ứng từ một món ăn; dùng món khác thay thế, dùng lại làm mới thời hạn.","foodRoast":"Tăng Sức mạnh. Chỉ nhận hiệu ứng từ một món ăn; dùng món khác thay thế, dùng lại làm mới thời hạn.","foodHoneyChicken":"Tăng Nội lực. Chỉ nhận hiệu ứng từ một món ăn; dùng món khác thay thế, dùng lại làm mới thời hạn.","foodPepperFish":"Tăng Tỉ lệ chí mạng và Sát thương chí mạng. Chỉ nhận hiệu ứng từ một món ăn; dùng món khác thay thế, dùng lại làm mới thời hạn.","foodCabbage":"Tăng Giáp và Kháng phép. Chỉ nhận hiệu ứng từ một món ăn; dùng món khác thay thế, dùng lại làm mới thời hạn.","foodRation":"Tăng Nội năng và Hút máu toàn phần. Chỉ nhận hiệu ứng từ một món ăn; dùng món khác thay thế, dùng lại làm mới thời hạn.","foodHoneyWine":"Tăng Sức mạnh và Nội lực, giảm Chính xác. Chỉ nhận hiệu ứng từ một món ăn; dùng món khác thay thế, dùng lại làm mới thời hạn.","foodBourbon":"Tăng Giảm thương, giảm Né tránh. Chỉ nhận hiệu ứng từ một món ăn; dùng món khác thay thế, dùng lại làm mới thời hạn."});
 Object.assign(GENERAL,{"foodCurry": "Đòn đánh thường cận chiến trúng mục tiêu gây thêm sát thương Vật lý theo Máu đã mất của đối phương.", "foodSandwich": "Đòn đánh hoặc kỹ năng tầm xa trúng mục tiêu gây thêm sát thương Phép theo Máu tối đa của đối phương.", "foodFries": "Tăng Né tránh.", "foodBatteredFish": "Tăng Hút máu toàn phần và hồi Máu nhận vào từ mọi nguồn.", "foodGin": "Tăng Giáp, Kháng phép và Né tránh; giảm Sức mạnh và Nội lực.", "foodWine": "Giảm Nội năng nhưng không làm tăng một chỉ số vốn thấp.", "foodMushroomChicken": "Tăng Sức mạnh.", "foodSashimi": "Tăng Nội lực."});
 Object.assign(GENERAL,{"foodGingerTea": "Tăng Nội năng.", "foodCornCake": "Nhận Khiên Ảo chống đỡ sát thương và tăng Chính xác.", "foodFruitCookie": "Tăng Sát thương chí mạng.", "foodMushroomPorridge": "Tăng Kháng phép."});
+Object.assign(GENERAL,{
+ mindBurden:'Giảm Nội năng. Mỗi mét tự di chuyển kiểm tra Mệt riêng, kể cả qua nhiều lệnh di chuyển.',
+ mindFatigue:'Không thể tự di chuyển tiếp và mất Bonus Action chưa sử dụng đến hết lượt hiện tại.',
+ mindSkillLock:'Kỹ năng được chỉ định không thể thi triển đến hết lượt kế tiếp của mục tiêu. Không tạo hồi chiêu.',
+ stolenMemory:'Trong đúng lượt kế tiếp, thay ô Đánh Cắp Ký Ức bằng bản sao dùng một lần. Giữ nguyên chi phí và loại hành động.',
+ nightmareVessel:'Nhận một phần sát thương của Anastasia sau giảm trừ và Khiên Ảo. Phần chuyển không giảm trừ hoặc hấp thụ lần hai.',
+ nightmareLink:'Chuyển một phần sát thương sau Khiên Ảo sang Thế Thân còn sống. Không tạo chuỗi chuyển sát thương.'
+});
 function describe(spec){const e=resolve(spec);if(e.type==='npcStats'){const names={strength:'Sức mạnh',armor:'Giáp',magicResist:'Kháng phép',evasion:'Né tránh',accuracy:'Chính xác',speed:'Tốc độ',critChance:'Tỉ lệ chí mạng',armorPenetration:'Xuyên Giáp',omniVamp:'Hút máu toàn phần'},keys=[...new Set([...Object.keys(e.statFlat||{}),...Object.keys(e.statPercent||{})])];if(keys.length)return 'Tăng '+keys.map(k=>names[k]||k).join(' và ')+' trong thời gian hiệu lực.';}if(e.type==='precision'&&e.accuracy>0)return 'Tăng Chính xác và khả năng chí mạng.';return GENERAL[e.type];}
 function details(spec){const e=resolve(spec),n=number;switch(e.type){
+ case 'mindBurden':return `−${pct(e.power)} Nội năng · ${n(e.fatigueChance)}% Mệt mỗi 1m · Tối đa 1 lần Mệt/lượt`;
+ case 'mindFatigue':return 'Chặn tự di chuyển và Bonus Action còn lại trong lượt';
+ case 'mindSkillLock':return `Khóa: ${e.skillName||'kỹ năng được chọn'} · Qua hết lượt kế tiếp của mục tiêu`;
+ case 'stolenMemory':return `${e.skillName||'Ký ức'} · Chỉ dùng trong lượt kế tiếp · Một lần`;
+ case 'nightmareVessel':case 'nightmareLink':return `Thế Thân nhận ${pct(e.power)} · Anastasia nhận ${pct(1-e.power)}`;
  case 'foodGingerTea':return '+2 Nội năng';
  case 'foodCornCake':return `Khiên ${number(e.amount||0)} · +5 Chính xác`;
  case 'foodFruitCookie':return '+10% Sát thương chí mạng';
@@ -148,6 +169,6 @@ function details(spec){const e=resolve(spec),n=number;switch(e.type){
 }}
 function info(spec){const e=resolve(spec);return {name:e.name,description:describe(e),turns:Math.max(0,e.turns||0),source:e.sourceName||e.sourceId||'người gây hiệu ứng'};}
 function visibleStates(unit){if(!unit||unit.hp<=0)return [];const out=[];for(const group of ['buffs','statuses'])for(const [type,effect]of Object.entries(unit[group]||{})){if(!effect||typeof effect!=='object'||!Number.isFinite(Number(effect.turns))||effect.turns<=0||type==='shield'&&!(unit.shield>0))continue;const polarity=D[type]?.polarity||effect.polarity||(group==='buffs'?'positive':'negative');out.push({type,group,polarity,name:effect.name||D[type]?.name||type,turns:Math.floor(effect.turns),permanent:!!effect.permanent,stacks:effect.stacks,effect});}return out.sort((a,b)=>Number(a.polarity==='negative')-Number(b.polarity==='negative'));}
-const CONTROL_EFFECTS=new Set(['madness','charm','disarm','slow','root','entangle','stun','freeze','silence','paralysis','electricShock','knockback','pull']);
+const CONTROL_EFFECTS=new Set(['mindBurden','mindFatigue','mindSkillLock','madness','charm','disarm','slow','root','entangle','stun','freeze','silence','paralysis','electricShock','knockback','pull']);
 root.RemnantEffects={CONTROL_EFFECTS,DEFINITIONS:D,resolve,describe,details,info,visibleStates};
 })(globalThis);

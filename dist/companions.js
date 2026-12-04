@@ -123,7 +123,16 @@ const LV30_SKILLS=[
 const lv30Nodes=Object.fromEntries(LV30_SKILLS.map(([ownerId,key,name,get],index)=>[
  ownerId,{id:`${ownerId}-${key}`,name,ownerId,level:30,activation:'active',icon:CATALOG[ownerId].icon||'✦',art:{atlas:'companionfinal',index,rows:2,cols:5},prereqs:[],get:rank=>get(rank-1)}
 ]));
-const nodesFor=id=>lv30Nodes[id]?[...baseNodesFor(id),lv30Nodes[id]]:baseNodesFor(id);
+const ANASTASIA_EXTRA_NODES=[
+ {id:'anastasia-burden',name:'Bước Chạy Ngàn Cân',level:35,get:r=>({kind:'enemy',range:4.5,type:'bonus',cost:54,cd:4,aura:{type:'mindBurden',turns:2,durationClock:'target',power:.12+.02*(r-1),fatigueChance:15+2*(r-1),chance:100}})},
+ {id:'anastasia-insight',name:'Linh Cảm Nghịch Mộng',level:40,activation:'passive',get:r=>({passive:{mindInsight:[6,7,7,8,8,9,10][r-1]}})},
+ {id:'anastasia-chaos',name:'Kịch Bản Hỗn Loạn',level:45,get:r=>({kind:'enemy',range:4.5,cost:58,cd:4,...mindStrike(41+3*(r-1),46+3*(r-1),1.05+.025*Math.floor((r-1)/2)),mindChaos:{power:.2+.025*(r-1),extendChance:25+5*(r-1)}})},
+ {id:'anastasia-speech',name:'Đoạt Ngôn',level:50,get:r=>({kind:'area',range:4.5,radius:2,cost:64,cd:6,...mindStrike(48+3*(r-1),53+3*(r-1),1.05+.025*Math.floor((r-1)/2)),mindSilence:{chance:30+5*(r-1),refund:[4,4,5,5,6,6,7][r-1]}})},
+ {id:'anastasia-dread',name:'Nỗi Sợ Rình Rập',level:55,activation:'passive',get:r=>({passive:{mindDread:{radius:2.5+.25*(r-1)}}})},
+ {id:'anastasia-memory',name:'Đánh Cắp Ký Ức',level:60,get:r=>({kind:'enemy',range:4.5,cost:70,cd:6,...mindStrike(66+3*(r-1),71+3*(r-1),1.05+.025*Math.floor((r-1)/2)),mindMemory:{chance:40+5*(r-1)}})},
+ {id:'anastasia-surrogate',name:'Thế Thân Ác Mộng',level:65,get:r=>({kind:'enemy',range:4,type:'bonus',cost:78,cd:8,aura:{type:'nightmareVessel',turns:2,power:.1+.025*(r-1),chance:100}})}
+].map((n,index)=>({...n,ownerId:'anastasia',icon:'◈',activation:n.activation||'active',art:{atlas:'anastasia-extra',index,rows:2},prereqs:[]}));
+const nodesFor=id=>[...baseNodesFor(id),...(lv30Nodes[id]?[lv30Nodes[id]]:[]),...(id==='anastasia'?ANASTASIA_EXTRA_NODES:[])];
 const nodeById=id=>typeof id==='string'?nodesFor(id.split('-',1)[0]).find(n=>n.id===id):undefined;
 const statSchema=id=>[...R.STAT_SCHEMA,...R.EXTRA_STATS,...(['wrathnar','robin'].includes(id)?[['armorPenetration','Xuyên Giáp','Bỏ qua một phần Giáp khi gây sát thương Vật lý.']]:[]),...(id==='sativa'?[['magicPenetration','Xuyên Kháng phép','Bỏ qua một phần Kháng phép khi gây sát thương Phép.']]:[])];
 const integer=(v,max=1e9)=>Math.min(max,Math.max(0,Math.floor(Number(v)||0)));
@@ -627,5 +636,5 @@ function createUI(bridge){
  $('#companion-content').addEventListener('keydown',event=>{const tab=event.target.closest('[data-companion-tab]');if(tab&&['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();pane=event.key==='Home'?'profile':event.key==='End'?'skills':pane==='profile'?'skills':'profile';render();focus(`[data-companion-tab="${pane}"]`);}});
  return {render,training,reset(){detail=null;chosen=null;pane='profile';scrollNotice='';}};
 }
-root.RemnantCompanions={xpRequired,XP_VERSION,STAT_GROWTH_MULTIPLIER,MAX_SKILL_RANK,MAX_BASIC_RANK,CATALOG,NODES,SATIVA_NODES,ZAGREUS_NODES,ROBIN_NODES,WRATHNAR_NODES,CARLIA_NODES,BRUNO_NODES,FLEURDELYS_NODES,CYNTHIA_NODES,ANASTASIA_NODES,nodesFor,statSchema,normalize,state,points,setTestLevel,unspentPoints,stats,basic,ability,learnReason,learn,assign,setParty,unlock,gainXP,grantXP,TRAINING_MIN_LEVEL,trainingOffer,train,scrollUseReason,useScroll,makeActor,summon,portrait,createUI,hitState,onHit,basicPassiveHit,electricChargeDamage,markShield,houndFollowUp,lifelineAfterHit,redirectDamage,utility,forcedStep,skillBody};
+root.RemnantCompanions={xpRequired,XP_VERSION,STAT_GROWTH_MULTIPLIER,MAX_SKILL_RANK,MAX_BASIC_RANK,CATALOG,NODES,SATIVA_NODES,ZAGREUS_NODES,ROBIN_NODES,WRATHNAR_NODES,CARLIA_NODES,BRUNO_NODES,FLEURDELYS_NODES,CYNTHIA_NODES,ANASTASIA_NODES,ANASTASIA_EXTRA_NODES,nodesFor,statSchema,normalize,state,points,setTestLevel,unspentPoints,stats,basic,ability,learnReason,learn,assign,setParty,unlock,gainXP,grantXP,TRAINING_MIN_LEVEL,trainingOffer,train,scrollUseReason,useScroll,makeActor,summon,portrait,createUI,hitState,onHit,basicPassiveHit,electricChargeDamage,markShield,houndFollowUp,lifelineAfterHit,redirectDamage,utility,forcedStep,skillBody};
 })(globalThis);

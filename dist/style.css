@@ -1205,3 +1205,7 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 /* Draw atlas images as images rather than tiny CSS backgrounds: Chromium auto-dark
    otherwise mistakes sparse weapon/skill cells for monochrome UI glyphs. */
 .item-art.item-cooking-art,.skill-art.skill-art-crop{background-image:none!important}.item-art.item-single-art>svg{width:400%;height:400%;max-width:none;transform:scale(.25);transform-origin:0 0}
+
+/* Memory locks stay visible in target previews without enlarging the panel. */
+.target-skill.skill-locked .target-skill-icon{opacity:.45}
+.skill-lock-badge{position:absolute;left:0;right:0;bottom:0;background:#1c193ce8;color:#d5ddff;font-size:8px;line-height:13px;text-align:center;z-index:3}
