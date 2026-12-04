@@ -307,7 +307,7 @@ function selfChoice(skill){const choice=selfChoiceInner(skill),error=globalThis.
 function selfChoiceInner(skill){
  if(skill.kind==='buff')return targetPending(skill,hero);
  if(skill.psychicSever){
-  const a=Y.usableAnchor(hero,4),error=Y.reason(hero,skill,combatContext);
+  const a=Y.usableAnchor(hero,skill.range),error=Y.reason(hero,skill,combatContext);
   return {kind:skill.id,point:{x:a?.x??hero.x,y:a?.y??hero.y},valid:!error,error};
  }
  if(skill.psychicSwap){const a=Y.usableAnchor(hero,2.5);return {kind:skill.id,target:hero,point:a?{x:a.x,y:a.y}:{x:hero.x,y:hero.y},valid:!Y.swapReason(hero,combatContext),error:Y.swapReason(hero,combatContext)};}const targets=skill.radius?living().filter(unit=>dist(hero,unit)<=skill.radius):[];return {kind:skill.id,target:hero,point:{x:hero.x,y:hero.y},valid:!skill.radius||targets.length>0,error:'Không có địch trong vùng ảnh hưởng.'};}
