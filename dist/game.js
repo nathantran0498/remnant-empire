@@ -303,16 +303,19 @@ function canUse(skill){if(M.skillReason(hero,skill)||skill?.type==='bonus'&&hero
 function reason(skill){if(M.skillReason(hero,skill))return M.skillReason(hero,skill);if(skill?.type==='bonus'&&hero?.statuses.mindFatigue)return 'Đang Mệt: không thể sử dụng Bonus Action trong lượt này.';if((skill.id==='attack'||skill.comboAttack)&&hero?.statuses.disarm)return 'Đang Giải Giới: không thể đánh thường.';if(hero?.statuses.fear)return 'Đang Hoảng Sợ: nhân vật tự chạy ra xa nguồn gây hiệu ứng.';if(hero?.statuses.stun||hero?.statuses.freeze||hero?.statuses.goldBind)return 'Đang '+(hero.statuses.freeze?'Đóng Băng':hero.statuses.goldBind?'Định Thân':'Choáng')+': không thể thao tác trong lượt này.';if(skill.type==='bonus'&&(hero?.statuses.paralysis||hero?.statuses.electricShock))return `Đang ${hero.statuses.electricShock?'Sốc Điện':'Tê Liệt'}: không thể sử dụng Bonus Action.`;if(hero?.statuses.silence&&skill.activation!=='item'&&!['attack','move','fighter-combo'].includes(skill.id))return 'Đang Câm Lặng: chỉ được đánh thường, di chuyển hoặc dùng vật phẩm.';if(!hero||busy||turn!==hero?.id)return 'Hãy chờ tới lượt của bạn.';if(Y.reason(hero,skill,combatContext))return Y.reason(hero,skill,combatContext);if(skill.id==='move')return 'Đã dùng hết quãng đường di chuyển.';const cd=cooldownRemaining(cooldowns[skill.id],hero.turnCount);if(cd>0)return `Kỹ năng hồi sau ${cd} lượt.`;if(skill.comboAttack&&!hero.comboReady)return 'Cần gây sát thương bằng Action trong lượt này.';if(skill.type==='action'&&!hero.action)return 'Bạn đã dùng Action trong lượt này.';if(skill.type==='bonus'&&!hero.bonus)return 'Bạn đã dùng Bonus Action trong lượt này.';if(hero.mana<C.skillCost(hero,skill))return `Thiếu ${pretty(C.skillCost(hero,skill)-hero.mana)} năng lượng.`;if(skill.hpCost&&hero.hp<=Math.max(1,Math.floor(hero.maxhp*skill.hpCost)))return 'Không đủ HP để chuyển hóa an toàn.';if(skill.minHealthRatio&&hero.hp<hero.maxhp*skill.minHealthRatio)return `Cần còn ít nhất ${skill.minHealthRatio*100}% Máu để sử dụng.`;if(skill.dash&&(hero.statuses.root||R.effectiveStat(hero,'speed')===0))return 'Không thể lướt khi đang bị ngăn di chuyển.';if(skill.activation==='item')return itemReason(skill)||(skill.healing?hero.statuses.disease?'Bệnh Tật ngăn hồi máu.':'Máu đang đầy.':'Năng lượng đang đầy.');return 'Không thể sử dụng lúc này.';}
 function stageChoice(choice){const tolerance=10/Math.max(1,S*mapBounds().scale);const same=pending&&pending.kind===choice.kind&&((pending.target&&choice.target&&pending.target.id===choice.target.id)||dist(pending.point,choice.point)<=tolerance);if(same)confirmOpen=true;else{pending=choice;confirmOpen=false;}renderUI();}
 function stageMultiTarget(skill,unit){const choice=targetPending(skill,unit);if(!choice.valid){notify(choice.error);return;}const targets=pending?.kind===skill.id?(pending.targets||[pending.target].filter(Boolean)):[];if(targets.includes(unit)){pending={...choice,targets};confirmOpen=true;}else if(targets.length>=skill.maxTargets){confirmOpen=true;notify('Đã chọn đủ mục tiêu. Dùng dấu × trong khung xác nhận để bỏ một mục tiêu.');}else{pending={...choice,targets:[...targets,unit]};confirmOpen=false;}renderUI();}
-function selfChoice(skill){
+function selfChoice(skill){const choice=selfChoiceInner(skill),error=globalThis.RemnantBruno.castReason(hero,skill,choice.target?[choice.target]:[],{...combatContext,castPoint:choice.point});return error?{...choice,valid:false,error}:choice;}
+function selfChoiceInner(skill){
  if(skill.kind==='buff')return targetPending(skill,hero);
  if(skill.psychicSever){
   const a=Y.usableAnchor(hero,4),error=Y.reason(hero,skill,combatContext);
   return {kind:skill.id,point:{x:a?.x??hero.x,y:a?.y??hero.y},valid:!error,error};
  }
  if(skill.psychicSwap){const a=Y.usableAnchor(hero,2.5);return {kind:skill.id,target:hero,point:a?{x:a.x,y:a.y}:{x:hero.x,y:hero.y},valid:!Y.swapReason(hero,combatContext),error:Y.swapReason(hero,combatContext)};}const targets=skill.radius?living().filter(unit=>dist(hero,unit)<=skill.radius):[];return {kind:skill.id,target:hero,point:{x:hero.x,y:hero.y},valid:!skill.radius||targets.length>0,error:'Không có địch trong vùng ảnh hưởng.'};}
-function targetPending(skill,target){let error='';const origin=Y.sourcePoint(hero,skill),distance=dist(origin,target);if(skill.sourceMode==='anchor'&&skill.psychicOrigin&&!Y.usableAnchor(hero))error='Cần Tâm Kiếm trong 4 m.';else if(!targetAllowed(skill,hero,target,distance))error=skill.kind==='buff'?'Chỉ dùng lên bản thân hoặc đồng đội trong tầm.':`Mục tiêu ngoài tầm ${skill.range} m.`;else if(skill.teleportToTarget&&!landingNear(target))error='Không có chỗ trống để áp sát mục tiêu.';else if(target!==hero&&!skill.overWalls&&!lineOfSight(origin,target))error='Mục tiêu bị vật cản che khuất.';return {kind:skill.id,target,point:{x:target.x,y:target.y},flank:true,origin:{x:origin.x,y:origin.y},valid:!error,error};}
+function targetPending(skill,target){const choice=targetPendingInner(skill,target),error=globalThis.RemnantBruno.castReason(hero,skill,choice.target?[choice.target]:[],{...combatContext,castPoint:choice.point});return error?{...choice,valid:false,error}:choice;}
+function targetPendingInner(skill,target){let error='';const origin=Y.sourcePoint(hero,skill),distance=dist(origin,target);if(skill.sourceMode==='anchor'&&skill.psychicOrigin&&!Y.usableAnchor(hero))error='Cần Tâm Kiếm trong 4 m.';else if(!targetAllowed(skill,hero,target,distance))error=skill.kind==='buff'?'Chỉ dùng lên bản thân hoặc đồng đội trong tầm.':`Mục tiêu ngoài tầm ${skill.range} m.`;else if(skill.teleportToTarget&&!landingNear(target))error='Không có chỗ trống để áp sát mục tiêu.';else if(target!==hero&&!skill.overWalls&&!lineOfSight(origin,target))error='Mục tiêu bị vật cản che khuất.';return {kind:skill.id,target,point:{x:target.x,y:target.y},flank:true,origin:{x:origin.x,y:origin.y},valid:!error,error};}
 function dashChoice(skill,point){const distance=dist(hero,point),limit=Math.min(skill.range,distance);let landing={x:hero.x,y:hero.y};if(distance>.001)for(let i=1,steps=Math.ceil(limit/.05);i<=steps;i++){const d=limit*i/steps,p={x:hero.x+(point.x-hero.x)*d/distance,y:hero.y+(point.y-hero.y)*d/distance};if(!free(p,hero))break;landing=p;}return {kind:skill.id,point:landing,aim:{x:point.x-hero.x,y:point.y-hero.y},valid:dist(hero,landing)>.05,error:'Không có đường lướt trống theo hướng đã chọn.'};}
-function areaChoice(skill,point,target){if(skill.grapple){const plan=C.grapplePlan(hero,point,{actors:units(),terrainFree:p=>free(p,hero,false),free:p=>free(p,hero)});if(!plan.target&&(hero.statuses.root||R.effectiveStat(hero,'speed')===0)){plan.valid=false;plan.error='Không thể lướt khi đang bị ngăn di chuyển.';}return {kind:skill.id,point:{...point},...plan,aim:{...point}};}if(skill.dash)return dashChoice(skill,point);let error='';if(skill.shape&&dist(hero,point)<.01)error='Chọn một hướng khác vị trí nhân vật.';else if(dist(hero,point)>skill.range)error=`Tâm vùng ngoài tầm ${skill.range} m.`;else if(skill.teleport&&!M.segmentAllowed(hero,hero,point,combatContext))error='Không thể vượt Giới Hạn Tâm Linh.';else if((skill.teleport||skill.summon)&&!free(point,hero))error='Cần một vị trí dịch chuyển trống.';else if(skill.kind==='trap'&&!free(point,hero))error='Hãy đặt bẫy trên đất trống.';else if(skill.kind==='trap'&&traps.some(trap=>dist(trap,point)<1))error='Vị trí quá gần một bẫy khác.';else if(!skill.overWalls&&!lineOfSight(hero,point))error='Không có đường nhìn tới tâm vùng.';return {kind:skill.id,point:{x:point.x,y:point.y},target,valid:!error,error};}
+function areaChoice(skill,point,target){const choice=areaChoiceInner(skill,point,target),error=globalThis.RemnantBruno.castReason(hero,skill,choice.target?[choice.target]:[],{...combatContext,castPoint:choice.point});return error?{...choice,valid:false,error}:choice;}
+function areaChoiceInner(skill,point,target){if(skill.grapple){const plan=C.grapplePlan(hero,point,{actors:units(),terrainFree:p=>free(p,hero,false),free:p=>free(p,hero)});if(!plan.target&&(hero.statuses.root||R.effectiveStat(hero,'speed')===0)){plan.valid=false;plan.error='Không thể lướt khi đang bị ngăn di chuyển.';}return {kind:skill.id,point:{...point},...plan,aim:{...point}};}if(skill.dash)return dashChoice(skill,point);let error='';if(skill.shape&&dist(hero,point)<.01)error='Chọn một hướng khác vị trí nhân vật.';else if(dist(hero,point)>skill.range)error=`Tâm vùng ngoài tầm ${skill.range} m.`;else if(skill.teleport&&!M.segmentAllowed(hero,hero,point,combatContext))error='Không thể vượt Giới Hạn Tâm Linh.';else if((skill.teleport||skill.summon)&&!free(point,hero))error='Cần một vị trí dịch chuyển trống.';else if(skill.kind==='trap'&&!free(point,hero))error='Hãy đặt bẫy trên đất trống.';else if(skill.kind==='trap'&&traps.some(trap=>dist(trap,point)<1))error='Vị trí quá gần một bẫy khác.';else if(!skill.overWalls&&!lineOfSight(hero,point))error='Không có đường nhìn tới tâm vùng.';return {kind:skill.id,point:{x:point.x,y:point.y},target,valid:!error,error};}
 function setMode(id){if(mode!==id){psychicSource='self';psychicForce='push';}const skill=skillBy(id);if(!skill||!canUse(skill)){if(skill)notify(reason(skill));return;}if(mode===id&&pending){confirmOpen=true;renderUI();return;}mode=id;unitHoverId=null;if(id==='move')selected=null;pending=null;confirmOpen=false;nav=id==='move'?navigate(hero):null;if(skill.kind==='buff'&&!skill.canSelf){selected=null;}else if(skill.kind==='self'||skill.kind==='buff'){selected=null;pending=selfChoice(skill);confirmOpen=true;}else if(!skill.maxTargets&&selected&&selected.id!=='hero'&&selected.hp>0&&skill.kind!=='move'){pending=['area','trap','zone','dash'].includes(skill.kind)?areaChoice(skill,selected,selected):targetPending(skill,selected);}renderUI();}
 function resetChoice(){unitHoverId=null;mode=null;pending=null;confirmOpen=false;hover=null;nav=null;renderUI();}
 function canTargetHero(){const skill=skillBy(mode);return !!skill&&!busy&&!ended&&turn===hero?.id&&(skill.kind==='self'||skill.kind==='buff'&&skill.canSelf);}
@@ -424,7 +427,7 @@ const combatContext={actors:()=>units(),moveAllowed:(unit,from,to)=>M.segmentAll
   data.source.fxFacing=unit.x<data.source.x?-1:1;
   data.source.fxCast={style:def.style,action:def.monsterAction,skillId:(data.skill||data.source.basic)?.id,start:performance.now(),release:0,flight:V.duration(def,'travel')/speed,duration:V.duration(def,'travel')/speed,point:{x:unit.x,y:unit.y}};
  }
-}if(type==='counter'){const def=V.describe(data.skill||data.source.basic,data.source);data.source.fxFacing=unit.x<data.source.x?-1:1;data.source.fxRear=unit.y<data.source.y;data.source.fxCast={style:def.style,action:def.monsterAction,skillId:(data.skill||data.source.basic)?.id,start:performance.now(),release:0,flight:V.duration(def,'travel')/speed,duration:V.duration(def,'travel')/speed,point:{x:unit.x,y:unit.y}};pushFX(def,data.source,unit,'travel');log(`${data.source.name} phản công ${unit.name}.`);}}};
+}if(type==='parry'){floating(data.source,'ĐOẠT KÍCH','#f4d294');const start=performance.now();data.source.fxFacing=unit.x<data.source.x?-1:1;data.source.fxCast={style:'counter',skillId:'bruno-riposte',start,release:80/speed,flight:100/speed,duration:420/speed,point:{x:unit.x,y:unit.y}};}if(type==='shieldBreak'){floating(unit,'PHÁ KHIÊN','#8ed7f4');}if(type==='counter'){const def=V.describe(data.skill||data.source.basic,data.source);data.source.fxFacing=unit.x<data.source.x?-1:1;data.source.fxRear=unit.y<data.source.y;data.source.fxCast={style:def.style,action:def.monsterAction,skillId:(data.skill||data.source.basic)?.id,start:performance.now(),release:0,flight:V.duration(def,'travel')/speed,duration:V.duration(def,'travel')/speed,point:{x:unit.x,y:unit.y}};pushFX(def,data.source,unit,'travel');log(`${data.source.name} phản công ${unit.name}.`);}}};
 function healUnit(unit,amount){return C.heal(unit,amount,combatContext);}
 function healHero(amount){return healUnit(hero,amount);}
 function floatingDamage(unit,amount,type,critical){
@@ -451,13 +454,13 @@ function triggerTraps(unit,from={x:unit.x,y:unit.y}){
   const to={x:unit.x,y:unit.y};
   const crossings=traps.filter(trap=>units().find(a=>a.id===trap.sourceId)?.team!==unit.team).map(trap=>({trap,t:crossingFraction(from,to,trap)})).filter(item=>item.t!==null).sort((a,b)=>a.t-b.t);
   for(const {trap,t} of crossings){
-    traps=traps.filter(item=>item!==trap);const owner=units().find(a=>a.id===trap.sourceId)||mainHero,result=C.attack(owner,unit,trap.skill,combatContext);if(result.hit)pushFX(V.describe(trap.skill,hero),trap,trap);
+    traps=traps.filter(item=>item!==trap);const owner=units().find(a=>a.id===trap.sourceId)||mainHero,result=C.attack(owner,unit,{...trap.skill,brunoIndirect:true},combatContext);if(result.hit)pushFX(V.describe(trap.skill,hero),trap,trap);
     log(`${unit.name} kích hoạt ${trap.skill.name}: ${result.hit?`${result.damage} sát thương`:'địch đã né được'}.`,true);
     if(unit.hp<=0||unit.statuses.root||unit.statuses.entangle||unit.statuses.freeze){unit.x=from.x+(to.x-from.x)*t;unit.y=from.y+(to.y-from.y)*t;return true;}
   }
   return false;
 }
-async function animateMove(unit,path,token,forced=false){unit.fxMoveStart=performance.now();unit.fxForcedMove=forced;for(let index=1;index<path.length;index++){if(unit.hp<=0||!forced&&(unit.statuses.root||unit.statuses.entangle||unit.statuses.freeze||unit.statuses.stun||unit.statuses.goldBind))break;const from={x:unit.x,y:unit.y},to=path[index],distance=dist(from,to);if(distance<.005)continue;const duration=distance*165/speed,start=performance.now();let stopped=false;await new Promise(resolve=>{function tick(now){if(token!==epoch)return resolve();const previous={x:unit.x,y:unit.y};const progress=Math.min(1,(now-start)/duration);const desired={x:from.x+(to.x-from.x)*progress,y:from.y+(to.y-from.y)*progress},fieldClipped=M.clip(unit,previous,desired,combatContext),clipped=M.moveSegment(unit,previous,fieldClipped,combatContext,{forced});unit.x=clipped.x;unit.y=clipped.y;const fieldStopped=dist(clipped,desired)>.0001;M.sync(combatContext);unit.fxRear=to.y-from.y<-.02;unit.fxFacing=to.x-from.x<-.01?-1:to.x-from.x>.01?1:unit.fxFacing||1;unit.fxStride=(unit.fxStride||0)+dist(previous,unit)/2.2;unit.walk=unit.fxStride||.001;checkZones(unit,previous);
+async function animateMove(unit,path,token,forced=false){unit.fxMoveStart=performance.now();unit.fxForcedMove=forced;for(let index=1;index<path.length;index++){if(unit.hp<=0||!forced&&(unit.statuses.root||unit.statuses.entangle||unit.statuses.freeze||unit.statuses.stun||unit.statuses.goldBind))break;const from={x:unit.x,y:unit.y},to=path[index],distance=dist(from,to);if(distance<.005)continue;const duration=distance*165/speed,start=performance.now();let stopped=false;await new Promise(resolve=>{function tick(now){if(token!==epoch)return resolve();const previous={x:unit.x,y:unit.y};const progress=Math.min(1,(now-start)/duration);const desired={x:from.x+(to.x-from.x)*progress,y:from.y+(to.y-from.y)*progress},fieldClipped=M.clip(unit,previous,desired,combatContext),clipped=M.moveSegment(unit,previous,fieldClipped,combatContext,{forced});unit.x=clipped.x;unit.y=clipped.y;const fieldStopped=dist(clipped,desired)>.0001;M.sync(combatContext);globalThis.RemnantBruno.sync(combatContext,{moved:unit,from:previous});unit.fxRear=to.y-from.y<-.02;unit.fxFacing=to.x-from.x<-.01?-1:to.x-from.x>.01?1:unit.fxFacing||1;unit.fxStride=(unit.fxStride||0)+dist(previous,unit)/2.2;unit.walk=unit.fxStride||.001;checkZones(unit,previous);
  const blocked=fieldStopped||unit.hp<=0||unit.statuses.goldBind||unit.statuses.stun||unit.statuses.freeze||Y.triggerWires(unit,previous,combatContext)||triggerTraps(unit,previous);
  if(forced)CP.forcedStep(unit,previous,combatContext);
  if(blocked||unit.hp<=0){stopped=true;return resolve();}if(progress<1)requestAnimationFrame(tick);else resolve();}requestAnimationFrame(tick);});if(token!==epoch||stopped)break;}unit.fxMoveStopGait=globalThis.RemnantActors?.motion(unit,performance.now()).gait??1;unit.walk=0;unit.fxMoveStop=performance.now();delete unit.fxForcedMove;renderUnitButtons();}
@@ -526,7 +529,7 @@ function finishCheck(){
 }
 async function execute(){
  if(!pending||!confirmOpen||!pending.valid||busy||ended||turn!==hero?.id)return;
- let choice=pending;let skill=skillBy(mode);if(skill?.grapple){const fresh=areaChoice(skill,choice.aim||choice.point);if(!fresh.valid)return notify(fresh.error||'Không có điểm móc hợp lệ.');choice=fresh;}if(!canUse(skill))return notify(reason(skill));if(skill.kind==='enemy'&&choice.target&&!targetPending(skill,choice.target).valid)return notify('Mục tiêu không còn hợp lệ. Hãy chọn lại.');if(skill.kind==='buff'&&!targetPending(skill,choice.target).valid)return notify('Mục tiêu không còn hợp lệ. Hãy chọn lại.');if(skill.revive&&choice.target.hp<=0&&!C.revivePoint(hero,choice.target,combatContext))return notify('Không có vị trí trống để hồi sinh đồng minh.');if(skill.maxTargets){for(const target of choice.targets||[choice.target])if(!target||target.hp<=0||!targetPending(skill,target).valid)return notify('Một mục tiêu đã không còn hợp lệ. Hãy chọn lại.');}
+ let choice=pending;let skill=skillBy(mode);if(skill?.grapple){const fresh=areaChoice(skill,choice.aim||choice.point);if(!fresh.valid)return notify(fresh.error||'Không có điểm móc hợp lệ.');choice=fresh;}if(!canUse(skill))return notify(reason(skill));const brunoReason=globalThis.RemnantBruno.castReason(hero,skill,choice.target?[choice.target]:[],{...combatContext,castPoint:choice.point});if(brunoReason)return notify(brunoReason);if(skill.kind==='enemy'&&choice.target&&!targetPending(skill,choice.target).valid)return notify('Mục tiêu không còn hợp lệ. Hãy chọn lại.');if(skill.kind==='buff'&&!targetPending(skill,choice.target).valid)return notify('Mục tiêu không còn hợp lệ. Hãy chọn lại.');if(skill.revive&&choice.target.hp<=0&&!C.revivePoint(hero,choice.target,combatContext))return notify('Không có vị trí trống để hồi sinh đồng minh.');if(skill.maxTargets){for(const target of choice.targets||[choice.target])if(!target||target.hp<=0||!targetPending(skill,target).valid)return notify('Một mục tiêu đã không còn hợp lệ. Hãy chọn lại.');}
  // Revalidate a landing before consuming any resource.
  const destination=skill.dash?dashChoice(skill,choice.point).point:skill.teleportToTarget?landingNear(choice.target):skill.teleport?choice.point:null;
  if(skill.summon&&(!free(choice.point,hero)||dist(hero,choice.point)>skill.range))return notify('Chọn vị trí triệu hồi trống trong tầm.');
@@ -536,18 +539,19 @@ async function execute(){
  if(skill.activation==='item'){if(encounterContext?.ranked){if(!K.consumeFromBag(profile,arenaMatch(),skill.itemSlot,hero.level)){busy=false;return resetChoice();}}else if(!E.consume(profile,skill.itemSlot,hero.level)){busy=false;return resetChoice();}saveProfile();}
  if(skill.id!=='move'){hero.mana=round2(hero.mana-C.skillCost(hero,skill));if(skill.type==='action')hero.action=false;else hero.bonus=false;if(skill.cd)cooldowns[skill.id]=createCooldown(hero.turnCount,skill.cd);if(skill.hpCost){const cost=Math.max(1,Math.floor(hero.maxhp*skill.hpCost));hero.hp-=cost;floating(hero,`−${cost} Máu`,'#e3b2a5');}}
  if(skill.grapple)hero.brunoHookStart={x:hero.x,y:hero.y,turn:hero.turnCount};
+ const brunoScope=globalThis.RemnantBruno.beginCast(hero,skill,combatContext),castContext={...combatContext,brunoCast:brunoScope};
  renderUI();
  if(skill.id==='move'){hero.move=Math.max(0,hero.move-choice.route.length);await animateMove(hero,choice.route.path,token);if(token!==epoch)return;log(`${hero.name} di chuyển ${choice.route.length.toFixed(1)} m.`);}
  else{
-  if(destination){if(skill.dash){pushFX(V.describe(skill,hero),hero,destination,'transit');await animateMove(hero,[{x:hero.x,y:hero.y},destination],token);}else{await playTransit(hero,skill,destination,token);if(token!==epoch)return;hero.x=destination.x;hero.y=destination.y;M.sync(combatContext);}if(token!==epoch)return;renderUnitButtons();}
-  const bladeCast=skill.returningBlade?C.returningBladeCast(hero,skill,affectedChoice(skill,choice),{...combatContext,castPoint:choice.point}):globalThis.RemnantCaster.sequenceCast(hero,skill,choice.targets||(R.isArea(skill)?affectedChoice(skill,choice):[choice.target]),{...combatContext,castPoint:choice.point});
+  if(destination){if(skill.dash){pushFX(V.describe(skill,hero),hero,destination,'transit');await animateMove(hero,[{x:hero.x,y:hero.y},destination],token);}else{await playTransit(hero,skill,destination,token);if(token!==epoch)return;hero.x=destination.x;hero.y=destination.y;M.sync(combatContext);globalThis.RemnantBruno.sync(combatContext);}if(token!==epoch)return;renderUnitButtons();}
+  const bladeCast=skill.returningBlade?C.returningBladeCast(hero,skill,affectedChoice(skill,choice),{...castContext,castPoint:choice.point}):globalThis.RemnantCaster.sequenceCast(hero,skill,choice.targets||(R.isArea(skill)?affectedChoice(skill,choice):[choice.target]),{...castContext,castPoint:choice.point});
   if(skill.psychicSever)skill={...skill,range:dist(hero,choice.point)};
   await playSkill(hero,(skill.projectiles||skill.strikes)?{...skill,projectilePoints:C.volleyTargets(skill,choice.targets||[choice.target])}:{...skill,castOrigin:choice.origin||Y.sourcePoint(hero,skill)},skill.kind==='self'&&!skill.psychicSever?hero:choice.point,token,bladeCast);if(token!==epoch)return;
   if(skill.grapple&&!choice.target){if(hero.statuses.root||R.effectiveStat(hero,'speed')===0){busy=false;return resetChoice();}await animateMove(hero,[{x:hero.x,y:hero.y},choice.point],token);M.afterCast(hero,skill,[],combatContext);log(`${hero.name} lướt theo dây móc.`,true);}
   else if(skill.summon){spawnCompanionSummon(hero,skill.summon,choice.point);skillImpact(hero,skill,choice.point);M.afterCast(hero,skill,[],combatContext);log(`${hero.name} triệu hồi Quỷ Cẩu.`,true);}
   else if(skill.kind==='trap'){traps.push({...choice.point,radius:skill.radius,skill:M.detachedSkill(skill),sourceId:hero.id,expiresOnEndTurn:hero.turnCount+(skill.trapTurns??3)});skillImpact(hero,skill,choice.point);M.afterCast(hero,skill,[],combatContext);log(`${hero.name} đặt ${skill.name}.`,true);}
   else if(skill.kind==='zone'){zones.push({...choice.point,radius:skill.radius,skill:M.detachedSkill(skill),sourceId:hero.id,visited:new Set(),expiresOnEndTurn:hero.turnCount+skill.zoneTurns});living().forEach(unit=>checkZones(unit));skillImpact(hero,skill,choice.point);M.afterCast(hero,skill,[],combatContext);log(`${hero.name} tạo ${skill.name}.`,true);}
-  else{const center=skill.kind==='self'&&!skill.psychicSever?hero:choice.point,targets=choice.targets||(R.isArea(skill)?affectedChoice(skill,{...choice,point:center}):choice.target&&choice.target!==hero?[choice.target]:[]);const result=bladeCast?bladeCast.finish():C.resolveCast(hero,skill,targets,{...combatContext,castPoint:center},choice.target?.team===hero.team?choice.target:hero);skillImpact(hero,{...skill,castOrigin:choice.origin||Y.sourcePoint(hero,skill)},choice.point,result);log(`${hero.name} dùng ${skill.name}${result.hits?`: ${result.damage} sát thương lên ${result.hits} ${skill.rangerTwin?'mũi tên trúng':skill.strikes?'nhát trúng':skill.projectiles?'đao trúng':'mục tiêu'}${result.criticals?` · ${result.criticals} chí mạng`:''}`:'.'}`,true);await resolveKnockbacks(hero,token);
+  else{const center=skill.kind==='self'&&!skill.psychicSever?hero:choice.point,targets=choice.targets||(R.isArea(skill)?affectedChoice(skill,{...choice,point:center}):choice.target&&choice.target!==hero?[choice.target]:[]);const result=bladeCast?bladeCast.finish():C.resolveCast(hero,skill,targets,{...castContext,castPoint:center},choice.target?.team===hero.team?choice.target:hero);skillImpact(hero,{...skill,castOrigin:choice.origin||Y.sourcePoint(hero,skill)},choice.point,result);log(`${hero.name} dùng ${skill.name}${result.hits?`: ${result.damage} sát thương lên ${result.hits} ${skill.rangerTwin?'mũi tên trúng':skill.strikes?'nhát trúng':skill.projectiles?'đao trúng':'mục tiêu'}${result.criticals?` · ${result.criticals} chí mạng`:''}`:'.'}`,true);await resolveKnockbacks(hero,token);
    if(token!==epoch)return;
    if(skill.grappleReturn&&choice.retreat!==false&&result.hits&&hero.hp>0){
     const point=grappleReturnPoint(hero,skill);
@@ -558,7 +562,7 @@ async function execute(){
    }
    if(skill.flank&&choice.flank!==false&&result.hits&&hero.hp>0&&choice.target?.hp>0&&!hero.statuses.root&&R.effectiveStat(hero,'speed')>0){const landing=C.flankLanding(hero,choice.target,{actors:units(),free:p=>free(p,hero),terrainFree:p=>free(p,hero,false)});if(landing)await animateMove(hero,[{x:hero.x,y:hero.y},landing],token);}}
  }
- if(token!==epoch)return;await delay(skill.id==='move'?160:Math.min(V.duration(V.describe(skill,hero),'impact'),380));if(token!==epoch)return;busy=false;resetChoice();captureRanked();if(!finishCheck()&&hero.hp>0&&(hero.statuses.madness||hero.statuses.fear)){busy=true;await (hero.statuses.fear?fearAction(hero,token):madnessAction(hero,token));if(token!==epoch)return;finishActorTurn(hero);turnIndex++;await runTurnCycle(token);return;}if(!finishCheck()&&hero.hp<=0){finishActorTurn(hero);turnIndex++;await runTurnCycle(token);}
+ if(token!==epoch)return;globalThis.RemnantBruno.finishCast(brunoScope,castContext);globalThis.RemnantBruno.sync(combatContext);await delay(skill.id==='move'?160:Math.min(V.duration(V.describe(skill,hero),'impact'),380));if(token!==epoch)return;busy=false;resetChoice();captureRanked();if(!finishCheck()&&hero.hp>0&&(hero.statuses.madness||hero.statuses.fear)){busy=true;await (hero.statuses.fear?fearAction(hero,token):madnessAction(hero,token));if(token!==epoch)return;finishActorTurn(hero);turnIndex++;await runTurnCycle(token);return;}if(!finishCheck()&&hero.hp<=0){finishActorTurn(hero);turnIndex++;await runTurnCycle(token);}
 }
 // Spend movement on a clear firing line or make progress toward one beyond this turn's budget.
 function bestEnemyMove(unit,targets,attack){
@@ -755,10 +759,10 @@ async function rankedAutomaticAction(unit,token){
    for(let d=length;d>.1;d-=.1){const p={x:unit.x+(goal.x-unit.x)*d/Math.max(.001,length),y:unit.y+(goal.y-unit.y)*d/Math.max(.001,length)};if(free(p,unit)&&lineFree(unit,p,unit)&&M.segmentAllowed(unit,unit,p,combatContext)){landing=p;break;}}
   }
   if(skill.revive&&target?.hp<=0&&!C.revivePoint(unit,target,combatContext))break;
-  N.spend(unit,skill);if(skill.hpCost)unit.hp-=Math.max(1,Math.floor(unit.maxhp*skill.hpCost));
+  const brunoScope=globalThis.RemnantBruno.beginCast(unit,skill,combatContext);N.spend(unit,skill);if(skill.hpCost)unit.hp-=Math.max(1,Math.floor(unit.maxhp*skill.hpCost));
   if(skill.grapple)unit.brunoHookStart={x:unit.x,y:unit.y,turn:unit.turnCount};
   const destination=landing||(!skill.summon&&(skill.teleport||skill.dash)&&!skill.damageType?point:null);
-  if(destination){await playTransit(unit,skill,destination,token);if(token!==epoch)return;Object.assign(unit,destination);M.sync(combatContext);}
+  if(destination){await playTransit(unit,skill,destination,token);if(token!==epoch)return;Object.assign(unit,destination);M.sync(combatContext);globalThis.RemnantBruno.sync(combatContext);}
   if(skill.summon){await playSkill(unit,skill,point,token);if(token!==epoch)return;spawnCompanionSummon(unit,skill.summon,point);}
   else if(['trap','zone'].includes(skill.kind)){
    await playSkill(unit,skill,point,token);if(token!==epoch)return;
@@ -767,12 +771,13 @@ async function rankedAutomaticAction(unit,token){
    skillImpact(unit,skill,point);M.afterCast(unit,skill,[],combatContext);
   }else{
    const victims=useSupport?[]:skill.returningBlade?C.bladeTargets(unit,skill,point,targets,combatContext):R.isArea(skill)?R.affected(skill,unit,point,targets):choice.targets||[target];
-   const castCtx={...combatContext,castPoint:point};
+   const castCtx={...combatContext,brunoCast:brunoScope,castPoint:point};
    const sequence=skill.returningBlade?C.returningBladeCast(unit,skill,victims,castCtx):globalThis.RemnantCaster.sequenceCast(unit,skill,victims,castCtx);
    await playSkill(unit,skill,point,token,sequence);if(token!==epoch)return;
    const result=sequence?sequence.finish():C.resolveCast(unit,skill,victims,castCtx,useSupport?target:unit);
    skillImpact(unit,skill,point,result);await resolveKnockbacks(unit,token);if(token!==epoch)return;
   }
+  globalThis.RemnantBruno.finishCast(brunoScope,combatContext);globalThis.RemnantBruno.sync(combatContext);
   unit.lastTacticalSkill=skill.id;log(`${unit.name} dùng ${skill.name}.`);renderUI();await delay(220);if(unit.statuses.madness||unit.statuses.fear){await (unit.statuses.fear?fearAction(unit,token):madnessAction(unit,token));return;}
  }
  if(token!==epoch||unit.hp<=0||finishCheck())return;
@@ -804,11 +809,11 @@ async function automaticAction(unit,token){
  const support=N.supportPlan(unit,units(),targets,attack,lineOfSight,range=>enemyDashPoint(unit,targets,range,attack),source=>landingNear(source,source));
  if(support){
   const {skill,target,point,summonPoint}=support;
-  N.spend(unit,skill);
+  const brunoScope=globalThis.RemnantBruno.beginCast(unit,skill,combatContext);N.spend(unit,skill);
   if(point){
    await playTransit(unit,{...skill,teleport:true},point,token);
    if(token!==epoch)return;
-   Object.assign(unit,point);M.sync(combatContext);renderUnitButtons();
+   Object.assign(unit,point);M.sync(combatContext);globalThis.RemnantBruno.sync(combatContext);renderUnitButtons();
   }
   await playSkill(unit,skill,summonPoint||target,token);
   if(token!==epoch)return;
@@ -817,7 +822,8 @@ async function automaticAction(unit,token){
    Object.assign(summon,summonPoint,{summonerId:unit.id,id:`tomb-summon-${++summonSerial}`});
    enemies.push(summon);queueSummon(summon);
    pushFX({style:'curse',color:'#79c7c1',radius:.8,area:true,ground:true},summonPoint,summonPoint);
-  }else C.resolveCast(unit,skill,[],combatContext,target);
+  }else C.resolveCast(unit,skill,[],{...combatContext,brunoCast:brunoScope},target);
+  globalThis.RemnantBruno.finishCast(brunoScope,combatContext);globalThis.RemnantBruno.sync(combatContext);
   log(`${unit.name} dùng ${skill.name}.`);
   renderUI();await delay(280);
   if(token!==epoch)return;
@@ -825,15 +831,16 @@ async function automaticAction(unit,token){
  }
  if(!attack||unit.hp<=0)return;
  const {skill,point,landing}=attack;
- N.spend(unit,skill);renderUI();
+ const brunoScope=globalThis.RemnantBruno.beginCast(unit,skill,combatContext);N.spend(unit,skill);renderUI();
  if(landing){
   await playTransit(unit,skill,landing,token);
   if(token!==epoch)return;
-  Object.assign(unit,landing);M.sync(combatContext);renderUnitButtons();
+  Object.assign(unit,landing);M.sync(combatContext);globalThis.RemnantBruno.sync(combatContext);renderUnitButtons();
  }
  await playSkill(unit,skill,point,token);
  if(token!==epoch)return;
- const result=C.resolveCast(unit,skill,attack.targets,{...combatContext,castPoint:point});
+ const result=C.resolveCast(unit,skill,attack.targets,{...combatContext,brunoCast:brunoScope,castPoint:point});
+ globalThis.RemnantBruno.finishCast(brunoScope,combatContext);globalThis.RemnantBruno.sync(combatContext);
  unit.lastTacticalSkill=skill.id;
  skillImpact(unit,skill,point,result);
  log(`${unit.name} dùng ${skill.name}: ${result.damage} sát thương.`);
@@ -980,7 +987,7 @@ function frame(now){
  for(const f of arena.fires)A.drawWarFire(ctx,f.x*S,f.y*S,f.r*S,now);
  if(hero){
   const actors=units();
-  trackMovingNames();drawRange();drawTraps();V.companionFields(ctx,actors,now,S);M.draw(ctx,combatContext,S,now);globalThis.RemnantMartial.draw(ctx,combatContext,S,now);
+  trackMovingNames();drawRange();drawTraps();V.companionFields(ctx,actors,now,S);M.draw(ctx,combatContext,S,now);globalThis.RemnantBruno.draw(ctx,combatContext,S,now);globalThis.RemnantMartial.draw(ctx,combatContext,S,now);
   Y.draw(ctx,actors,now,S,hero,skillBy(mode),pending,combatContext);
   const drawables=actors.map(unit=>({y:unit.y,unit}));
   if(!bakedCave){
@@ -1073,4 +1080,4 @@ document.addEventListener('keydown',event=>{if(!openingActive)return;event.preve
 buildTerrain();renderClassCards();showHome();requestAnimationFrame(frame);globalThis.RemnantBoot?.ready();
 }
 function loadRemnantDependency(symbol,file,next){if(globalThis[symbol])return next();const loader=document.createElement('script');loader.src=file+'?v=0.54.1';loader.onload=next;document.head.append(loader);}
-loadRemnantDependency('RemnantCompanionGear','companion-gear.js',()=>loadRemnantDependency('RemnantCompanions','companions.js',()=>loadRemnantDependency('RemnantPsychic','psychic.js',()=>loadRemnantDependency('RemnantMind','mind.js',()=>loadRemnantDependency('RemnantMartial','martial.js',()=>loadRemnantDependency('RemnantCaster','caster.js',()=>loadRemnantDependency('RemnantTesting','testing.js',startRemnantGame)))))));
+loadRemnantDependency('RemnantCompanionGear','companion-gear.js',()=>loadRemnantDependency('RemnantCompanions','companions.js',()=>loadRemnantDependency('RemnantPsychic','psychic.js',()=>loadRemnantDependency('RemnantMind','mind.js',()=>loadRemnantDependency('RemnantBruno','bruno.js',()=>loadRemnantDependency('RemnantMartial','martial.js',()=>loadRemnantDependency('RemnantCaster','caster.js',()=>loadRemnantDependency('RemnantTesting','testing.js',startRemnantGame))))))));

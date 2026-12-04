@@ -1,6 +1,6 @@
 (function(root){
 'use strict';
-const D={factoryWard:{name:'Lồng Cách Điện',polarity:'positive',turns:2},foodGingerTea:{"name": "Trà Gừng", "polarity": "positive", "food": true, "turns": 2},foodCornCake:{"name": "Bánh Ngô Mật Ong", "polarity": "positive", "food": true, "turns": 2},foodFruitCookie:{"name": "Bánh Quy Quả Khô", "polarity": "positive", "food": true, "turns": 2},foodMushroomPorridge:{"name": "Cháo Nấm Thanh Tâm", "polarity": "positive", "food": true, "turns": 2},
+const D={brunoIntimidate:{name:'Thị Uy',polarity:'negative'},brunoTaunt:{name:'Khiêu Khích',polarity:'negative'},brunoVictory:{name:'Khí Thế Kiêu Ngạo',polarity:'positive'},brunoBlur:{name:'Nhược Thị',polarity:'negative'},brunoOpening:{name:'Sơ Hở',polarity:'negative'},brunoShatter:{name:'Phá Thế',polarity:'negative'},brunoRiposte:{name:'Đoạt Kích',polarity:'positive'},brunoPierce:{name:'Xuyên Giáp Đoạt Kích',polarity:'positive'},factoryWard:{name:'Lồng Cách Điện',polarity:'positive',turns:2},foodGingerTea:{"name": "Trà Gừng", "polarity": "positive", "food": true, "turns": 2},foodCornCake:{"name": "Bánh Ngô Mật Ong", "polarity": "positive", "food": true, "turns": 2},foodFruitCookie:{"name": "Bánh Quy Quả Khô", "polarity": "positive", "food": true, "turns": 2},foodMushroomPorridge:{"name": "Cháo Nấm Thanh Tâm", "polarity": "positive", "food": true, "turns": 2},
 foodCurry:{"name": "Cơm Cari Gà", "polarity": "positive", "turns": 2, "food": true},foodSandwich:{"name": "Bánh Mỳ Kẹp Thịt", "polarity": "positive", "turns": 2, "food": true},foodFries:{"name": "Khoai Tây Chiên", "polarity": "positive", "turns": 2, "food": true},foodBatteredFish:{"name": "Cá Tẩm Bột", "polarity": "positive", "turns": 2, "food": true},foodGin:{"name": "Rượu Gin", "polarity": "positive", "turns": 2, "food": true},foodWine:{"name": "Rượu Vang", "polarity": "positive", "turns": 2, "food": true},foodMushroomChicken:{"name": "Gà Xào Nấm", "polarity": "positive", "turns": 2, "food": true},foodSashimi:{"name": "Sashimi", "polarity": "positive", "turns": 2, "food": true},
  foodStew:{"name":"Thịt Hầm Rau Củ","polarity":"positive","turns":2,"food":true},
  foodChicken:{"name":"Gà Cuộn Bắp Cải","polarity":"positive","turns":2,"food":true},
@@ -82,8 +82,16 @@ Object.assign(GENERAL,{
  nightmareVessel:'Nhận một phần sát thương của Anastasia sau giảm trừ và Khiên Ảo. Phần chuyển không giảm trừ hoặc hấp thụ lần hai.',
  nightmareLink:'Chuyển một phần sát thương sau Khiên Ảo sang Thế Thân còn sống. Không tạo chuỗi chuyển sát thương.'
 });
-function describe(spec){const e=resolve(spec);if(e.type==='npcStats'){const names={strength:'Sức mạnh',armor:'Giáp',magicResist:'Kháng phép',evasion:'Né tránh',accuracy:'Chính xác',speed:'Tốc độ',critChance:'Tỉ lệ chí mạng',armorPenetration:'Xuyên Giáp',omniVamp:'Hút máu toàn phần'},keys=[...new Set([...Object.keys(e.statFlat||{}),...Object.keys(e.statPercent||{})])];if(keys.length)return 'Tăng '+keys.map(k=>names[k]||k).join(' và ')+' trong thời gian hiệu lực.';}if(e.type==='precision'&&e.accuracy>0)return 'Tăng Chính xác và khả năng chí mạng.';return GENERAL[e.type];}
+function describe(spec){const e=resolve(spec);if(e.type==='npcStats'){const names={strength:'Sức mạnh',armor:'Giáp',magicResist:'Kháng phép',evasion:'Né tránh',accuracy:'Chính xác',speed:'Tốc độ',critChance:'Tỉ lệ chí mạng',armorPenetration:'Xuyên Giáp',omniVamp:'Hút máu toàn phần'},keys=[...new Set([...Object.keys(e.statFlat||{}),...Object.keys(e.statPercent||{})])];if(keys.length)return 'Tăng '+keys.map(k=>names[k]||k).join(' và ')+' trong thời gian hiệu lực.';}if(e.type==='precision'&&e.accuracy>0)return 'Tăng Chính xác và khả năng chí mạng.';return root.RemnantBruno?.effectDescription(e.type)||GENERAL[e.type];}
 function details(spec){const e=resolve(spec),n=number;switch(e.type){
+ case 'brunoIntimidate':return `−${n(e.accuracy)} Chính xác · −25% Tốc độ`;
+ case 'brunoBlur':return `−${n(e.accuracy)} Chính xác · −${pct(e.power)} tầm chọn đòn tấn công · Sàn 1.5m`;
+ case 'brunoTaunt':return `Buộc tấn công ${e.sourceName||'Bruno'} · −15% sát thương · ${e.turns} lượt`;
+ case 'brunoVictory':return `+${pct(e.power)} Sức mạnh · Đến hết trận`;
+ case 'brunoOpening':return `Đồng minh khác bỏ qua thêm ${pct(e.power)} Giáp ở đòn Vật lý đơn thể trúng kế tiếp`;
+ case 'brunoShatter':return `−${pct(e.power)} Giáp · −${n(e.evasion)} Né tránh`;
+ case 'brunoRiposte':return `${n(e.chance)}% chặn · Phản ${pct(e.reflect)} Vật lý · Hồi ${n(e.energy)} Năng lượng · +${n(e.penetration)} điểm % Xuyên Giáp`;
+ case 'brunoPierce':return `+${n(e.amount)} điểm % Xuyên Giáp`;
  case 'mindBurden':return `−${pct(e.power)} Nội năng · ${n(e.fatigueChance)}% Mệt mỗi 1m · Tối đa 1 lần Mệt/lượt`;
  case 'mindFatigue':return 'Chặn tự di chuyển và Bonus Action còn lại trong lượt';
  case 'mindSkillLock':return `Khóa: ${e.skillName||'kỹ năng được chọn'} · Qua hết lượt kế tiếp của mục tiêu`;
@@ -169,6 +177,6 @@ function details(spec){const e=resolve(spec),n=number;switch(e.type){
 }}
 function info(spec){const e=resolve(spec);return {name:e.name,description:describe(e),turns:Math.max(0,e.turns||0),source:e.sourceName||e.sourceId||'người gây hiệu ứng'};}
 function visibleStates(unit){if(!unit||unit.hp<=0)return [];const out=[];for(const group of ['buffs','statuses'])for(const [type,effect]of Object.entries(unit[group]||{})){if(!effect||typeof effect!=='object'||!Number.isFinite(Number(effect.turns))||effect.turns<=0||type==='shield'&&!(unit.shield>0))continue;const polarity=D[type]?.polarity||effect.polarity||(group==='buffs'?'positive':'negative');out.push({type,group,polarity,name:effect.name||D[type]?.name||type,turns:Math.floor(effect.turns),permanent:!!effect.permanent,stacks:effect.stacks,effect});}return out.sort((a,b)=>Number(a.polarity==='negative')-Number(b.polarity==='negative'));}
-const CONTROL_EFFECTS=new Set(['mindBurden','mindFatigue','mindSkillLock','madness','charm','disarm','slow','root','entangle','stun','freeze','silence','paralysis','electricShock','knockback','pull']);
+const CONTROL_EFFECTS=new Set(['brunoTaunt','mindBurden','mindFatigue','mindSkillLock','madness','charm','disarm','slow','root','entangle','stun','freeze','silence','paralysis','electricShock','knockback','pull']);
 root.RemnantEffects={CONTROL_EFFECTS,DEFINITIONS:D,resolve,describe,details,info,visibleStates};
 })(globalThis);

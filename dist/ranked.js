@@ -333,7 +333,7 @@ function supportPlan(unit,all,targets,ctx,{free,visible,dashPoint,attack=null,ou
    if(skill.cleanse&&Object.keys(target.statuses).length)value+=5;
    for(const buff of skill.buffs||[])if(!target.buffs[buff.type]&&(near<5||threatened)){
     if(/healing|regeneration/i.test(buff.type)&&(target.statuses.disease||target.hp>target.maxhp*.75))continue;
-    const defensive=/armor|ward|evasion|counter|mirage|guard|blessing/i.test(buff.type)||buff.statFlat?.armor||buff.statPercent?.magicResist;
+    const defensive=/armor|ward|evasion|counter|mirage|guard|blessing|brunoRiposte/i.test(buff.type)||buff.statFlat?.armor||buff.statPercent?.magicResist;
     value+=defensive&&threatened?5:attack?3:0;
    }
    if(skill.manaGainRatio&&unit.mana<unit.maxMana*.6)value+=Math.min(7,(unit.maxMana-unit.mana)*skill.manaGainRatio);

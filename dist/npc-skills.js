@@ -197,7 +197,7 @@ const incapacitated=unit=>unit.statuses.stun||unit.statuses.freeze||unit.statuse
 const canReposition=unit=>!incapacitated(unit)&&R.effectiveStat(unit,'speed')>0;
 const hostile=skill=>skill.kind==='enemy'||R.isArea(skill)&&(!!skill.damageType||skill.aura&&root.RemnantEffects.DEFINITIONS[skill.aura.type]?.polarity==='negative');
 function actionSkills(unit){
- return (root.RemnantMind?.skillList(unit,unit.kit)||unit.kit).filter(skill=>(skill.type==='action'||unit.rankedAI&&skill.type==='bonus')&&hostile(skill)&&usable(unit,skill))
+ return (root.RemnantMind?.skillList(unit,unit.kit)||unit.kit).filter(skill=>(skill.type==='action'||(unit.rankedAI||skill.ownerId==='bruno')&&skill.type==='bonus')&&hostile(skill)&&usable(unit,skill))
   .map(skill=>root.RemnantMartial.skillFor(unit,skill));
 }
 // Aim between targets as well as directly at them. All previews are read-only and bounded.
@@ -242,7 +242,7 @@ function attackPlan(unit,observers,ctx,{visible=()=>true,landingNear=()=>null,lo
    const point=self?unit:aim;
    if(area&&!skill.shape&&!self&&ctx.terrainFree?.(point)===false)continue;
    const targets=(area?R.affected(skill,landing||unit,point,observers):[aim]).filter(t=>t.hp>0&&(skill.overWalls||visible(landing||unit,t)));
-   if(!targets.length)continue;
+   if(!targets.length||root.RemnantBruno?.castReason(unit,skill,targets,{...ctx,castPoint:point}))continue;
    const cost=C.skillCost(unit,skill),affordability=cost/(Math.max(1,unit.mana)+reserve*2);
    let score=0,kills=0;
    for(const victim of targets){
@@ -270,6 +270,7 @@ function attackPlan(unit,observers,ctx,{visible=()=>true,landingNear=()=>null,lo
       score+=(effect.chance??100)/100*(R.effectRequiresHit(effect)?chance:1)*utility;
      }
     }
+    score+=root.RemnantBruno?.aiValue(unit,victim,skill,ctx)||0;
     if((skill.drain||skill.npcHitHeal)&&unit.hp<unit.maxhp*.72&&!unit.statuses.disease)score+=chance*2.5;
    }
    if(landing)score+=gap>(unit.basic?.range??unit.range)+.05?5.5:-3;
