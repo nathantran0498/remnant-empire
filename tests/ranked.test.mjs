@@ -4,6 +4,7 @@ import {model,plain} from './model.mjs';
 import {setup,until} from './helpers.mjs';
 const key='remnant-character-v4';
 const base=(level=30)=>({version:10,name:'Astra',classId:'Fighter',level,relz:10000,inventoryVersion:1,gearCounts:{},opening:{completed:true}});
+const queued=raw=>{const {P,K}=model(),p=P.normalizeProgress(raw);K.match(p,()=>.1);return plain(p);};
 
 test('rank gates, 28 divisions, three placements, escrow, season rollover and exactly-once settlement',()=>{
  const {P,K}=model(),p=P.normalizeProgress(base()),low=P.normalizeProgress(base(29));
@@ -52,7 +53,7 @@ test('opponents use legal class skill budgets, latest usable gear and upgraded c
   for(const node of P.nodesFor(rival.classId))if(P.rankOf(rival,node.id))for(const [id,rank]of node.prereqs)assert.ok(P.rankOf(rival,id)>=rank);
   assert.equal(actors[0].strength,stats.strength);assert.equal(actors[0].armor,stats.armor);
   const member=CP.state(rival,rival.companions.activeId);assert.equal(actors.length,2);assert.equal(actors[1].controllable,false);
-  assert.ok(CP.points(member)>=0);assert.ok(Object.values(member.gearRanks).some(r=>r>0));
+  assert.ok(CP.points(member)>=0);for(const n of CP.nodesFor(rival.companions.activeId))if(member.ranks[n.id])assert.ok(CP.skillRankLevel(n.id,member.ranks[n.id])<=member.level);assert.ok(Object.values(member.gearRanks).some(r=>r>0));
   for(const item of CG.items(rival.companions.activeId))assert.ok(item.plans[member.gearRanks[item.id]-1]?.level<=member.level);
   assert.equal(actors[1].health,CP.stats(rival,rival.companions.activeId).health);
   assert.ok(actors.every(a=>a.team==='enemy'&&a.kit.every(s=>s.activation!=='passive')));
@@ -60,17 +61,16 @@ test('opponents use legal class skill budgets, latest usable gear and upgraded c
 });
 
 for(const standalone of [false,true])test(`envoys, crest lobby, ready, combat checkpoint, reload, surrender (${standalone?'offline':'web'})`,async()=>{
- const h=setup({create:false,battle:false,standalone,saved:base()}),G=h.window.RemnantGame,K=h.window.RemnantRanked;
+ const h=setup({create:false,battle:false,standalone,saved:queued(base())}),G=h.window.RemnantGame,K=h.window.RemnantRanked;
  let resumed;
  try{
   h.$('#continue-character').click();G.navigate('ranked');assert.equal(h.$('#ranked-view').hidden,false);assert.equal(h.$('.ranked-rank-list').querySelectorAll('.rank-crest').length,10);
-  const p=JSON.parse(h.window.localStorage.getItem(key));K.match(p,()=>.1);h.window.localStorage.setItem(key,JSON.stringify(p));h.$('#continue-character').click();G.navigate('ranked');
   h.$('#ranked-inspect').click();assert.ok(h.$('.ranked-rival-details'));
   h.$('#ranked-match').click();await until(()=>!h.$('#end-turn').disabled||!h.$('#result').hidden);
   h.$('#end-turn').click();await until(()=>!h.$('#end-turn').disabled||!h.$('#result').hidden);
   const active=JSON.parse(h.window.localStorage.getItem(key));assert.equal(active.relz,9950);assert.ok(active.ranked.current.snapshot);
   assert.equal(active.xp,0);assert.equal(h.$('#restart').hidden,true);
-  resumed=setup({create:false,battle:false,standalone,saved:active});resumed.$('#continue-character').click();
+  resumed=setup({create:false,battle:false,standalone,saved:active});resumed.$('#continue-character').click();await resumed.ready();
   assert.equal(resumed.$('#battle-view').hidden,false);assert.equal(resumed.$('#round').textContent,String(active.ranked.current.snapshot.round).padStart(2,'0'));
   assert.equal(JSON.parse(resumed.window.localStorage.getItem(key)).relz,9950);
   resumed.$('#leave-battle').click();assert.equal(resumed.$('#ranked-view').hidden,false);
@@ -80,14 +80,14 @@ for(const standalone of [false,true])test(`envoys, crest lobby, ready, combat ch
 });
 
 test('combat victory settles escrow without PvE loot, and both envoy dialogues share the introduction',async()=>{
- const h=setup({create:false,battle:false,saved:{...base(35),world:{zoneId:'solgaard',positions:{solgaard:{x:48.5,y:18.3}}}}});
+ const h=setup({create:false,battle:false,saved:queued({...base(35),world:{zoneId:'solgaard',positions:{solgaard:{x:48.5,y:18.3}}}})});
  try{
   const {RemnantGame:G,RemnantRanked:K,RemnantQuests:J,RemnantCombat:C}=h.window,actors=new Map(),make=C.makeActor;
   C.makeActor=(...args)=>{const a=make(...args);actors.set(a.id,a);return a;};
   h.$('#continue-character').click();const w=G.exploration;w.interact('arena-envoy-solgaard');for(let i=0;i<30&&h.$('#world-modal').hidden;i++)w.step(4);
   assert.ok(h.$('#arena-envoy-enter'));h.$('[data-npc-quest="arena-introduction"]').click();h.$('#quest-accept').click();h.$('#quest-back').click();h.$('#arena-envoy-enter').click();
   assert.equal(h.$('#ranked-view').hidden,false);
-  const p=JSON.parse(h.window.localStorage.getItem(key));assert.equal(J.state(p,J.ARENA_QUEST).status,'active');K.match(p,()=>.1);h.window.localStorage.setItem(key,JSON.stringify(p));h.$('#continue-character').click();G.navigate('ranked');h.$('#ranked-match').click();await h.ready();
+  const p=JSON.parse(h.window.localStorage.getItem(key));assert.equal(J.state(p,J.ARENA_QUEST).status,'active');h.$('#ranked-match').click();await h.ready();
   const hero=actors.get('hero'),enemy=actors.get('ranked-rival');hero.baseStats.accuracy=100000;enemy.baseStats.evasion=0;enemy.hp=1;enemy.shield=0;enemy.x=hero.x+1;enemy.y=hero.y;
   h.window.Math.random=()=>.01;await h.act('attack','ranked-rival');
   assert.equal(h.$('#result').hidden,false);assert.match(h.$('#result-title').textContent,/Chiến thắng Đấu trường/);
@@ -107,16 +107,15 @@ test('restored effects keep their application order for oldest-effect cleanses',
 });
 
 test('a simulated class and its Samaira spend real resources and summon an enemy-team hound',async()=>{
- const h=setup({create:false,battle:false,saved:base(65)});
+ const {P,K,CP}=model(),p=P.normalizeProgress(base(65));p.ranked={season:K.SEASON,rating:1800,placements:['win','win','win']};const m=K.match(p,()=>.1);
+ const rival=P.normalizeProgress({...base(65),classId:'Wizard',ranks:{'wizard-fire':3,'wizard-shield':3},loadout:['wizard-fire','wizard-shield',null,null]});
+ CP.normalize(rival);const sam=rival.companions.roster.samaira;sam.unlocked=true;sam.level=65;sam.ranks={'samaira-shot':3,'samaira-rose':3,'samaira-summon':3};sam.loadout=['samaira-shot','samaira-rose','samaira-summon',null];rival.companions.activeId='samaira';m.opponent.profile=rival;
+ const h=setup({create:false,battle:false,saved:plain(p)});
  try{
-  const {RemnantGame:G,RemnantRanked:K,RemnantProgression:P,RemnantCompanions:CP,RemnantCombat:C}=h.window,actors=new Map(),make=C.makeActor;
+  const {RemnantGame:G,RemnantCombat:C}=h.window,actors=new Map(),make=C.makeActor;
   C.makeActor=(...args)=>{const a=make(...args);actors.set(a.id,a);return a;};
   h.rules.CLASSES.Fighter.base.agility=10000;h.rules.CLASSES.Fighter.base.health=100000;
-  h.$('#continue-character').click();let p=JSON.parse(h.window.localStorage.getItem(key));
-  p.ranked={season:K.SEASON,rating:1800,placements:['win','win','win']};const m=K.match(p,()=>.1);
-  const rival=P.normalizeProgress({...base(65),classId:'Wizard',ranks:{'wizard-fire':3,'wizard-shield':3},loadout:['wizard-fire','wizard-shield',null,null]});
-  CP.normalize(rival);const sam=rival.companions.roster.samaira;sam.unlocked=true;sam.level=65;sam.ranks={'samaira-shot':3,'samaira-rose':3,'samaira-summon':3};sam.loadout=['samaira-shot','samaira-rose','samaira-summon',null];rival.companions.activeId='samaira';
-  m.opponent.profile=rival;h.window.localStorage.setItem(key,JSON.stringify(p));h.$('#continue-character').click();G.navigate('ranked');h.$('#ranked-match').click();await h.ready();
+  h.$('#continue-character').click();G.navigate('ranked');h.$('#ranked-match').click();await h.ready();
   const enemy=actors.get('ranked-rival'),samaira=[...actors.values()].find(a=>a.id==='ranked-rival-samaira'),mana=samaira.mana;
   const hero=actors.get('hero');enemy.x=hero.x+3;enemy.y=hero.y;samaira.x=hero.x+3;samaira.y=hero.y+2;
   h.$('#end-turn').click();await h.ready();

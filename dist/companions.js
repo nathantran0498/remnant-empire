@@ -254,14 +254,15 @@ function ability(p,id,rank=null){
  const config=n.get(r);
  return {...n,...config,rank:r,type:config.type||'action'};
 }
+function skillRankLevel(id,rank=1){return (id==='attack'?1:nodeById(id)?.level||1)+Math.max(0,Math.floor(Number(rank)||1)-1);}
 function learnReason(p,id,ownerId){
  const isBasic=id==='attack',n=nodeById(id);
  const owner=isBasic?ownerId:n?.ownerId;
  if(!Object.hasOwn(CATALOG,owner))return 'Kỹ năng không hợp lệ.';
  const s=state(p,owner),rank=isBasic?s.basicRank:s.ranks[id]||0,max=isBasic?MAX_BASIC_RANK:MAX_SKILL_RANK;
  if(!s.unlocked)return 'Đồng hành chưa mở khóa.';
- if(!isBasic&&s.level<n.level)return `Yêu cầu cấp ${n.level}.`;
  if(rank>=max)return 'Đã đạt bậc tối đa.';
+ const required=skillRankLevel(id,rank+1);if(s.level<required)return `Yêu cầu cấp ${required}.`;
  return points(s)?'':'Không còn điểm kỹ năng.';
 }
 function learn(p,id,ownerId){
@@ -461,28 +462,28 @@ function skillBody(skill,stats){
  const ref=type=>R.effectNameHTML({type},stats),pct=n=>R.round2(n*100);
  const link=skill.buffs?.find(e=>e.type==='lifelineSong'),oath=skill.buffs?.find(e=>e.type==='vanguardOath');
  const clauses=[];
- if(skill.energyRefrain)clauses.push(`Nội tại: mỗi lần đánh thường hoặc dùng kỹ năng gây sát thương trúng ít nhất một địch, có ${skill.energyRefrain.chance}% xác suất hồi ${pct(skill.energyRefrain.missingRatio)}% Năng lượng đã mất.`);
+ if(skill.energyRefrain)clauses.push(`Nội tại: đánh thường hoặc kỹ năng gây sát thương có ${skill.energyRefrain.chance}% xác suất hồi ${pct(skill.energyRefrain.missingRatio)}% Năng lượng đã mất.`);
  if(skill.mutantPoison){
   const p=skill.mutantPoison;
-  clauses.push(`Nội tại: mỗi đòn đánh thường hoặc kỹ năng gây sát thương trúng địch có ${p.chance}% xác suất đặt 1 lớp ${ref('mutantPoison')} trong ${p.turns} lượt. Mỗi lớp gây sát thương Phép bằng ${pct(p.healthRatio)}% Máu tối đa địch ở đầu lượt và giảm ${pct(p.resistLoss)}% Kháng phép. Tối đa ${p.maxStacks} lớp, thêm lớp làm mới thời lượng.`);
+  clauses.push(`Nội tại: đánh thường hoặc kỹ năng trúng có ${p.chance}% xác suất đặt 1 lớp ${ref('mutantPoison')} trong ${p.turns} lượt. <br>Mỗi lớp gây sát thương Phép bằng ${pct(p.healthRatio)}% Máu tối đa địch ở đầu lượt và giảm ${pct(p.resistLoss)}% Kháng phép. Tối đa ${p.maxStacks} lớp, thêm lớp làm mới thời lượng.`);
  }
  if(skill.mutantPoisonBonus)clauses.push(`Tăng ${pct(skill.mutantPoisonBonus)}% sát thương lên mục tiêu đã có ${ref('mutantPoison')} trước đòn đánh.`);
  if(skill.electricCharge){
   const e=skill.electricCharge;
-  clauses.push(`Nội tại: mỗi đòn đánh thường hoặc kỹ năng gây sát thương trúng địch thêm 1 lớp ${ref('electricCharge')} trong ${e.turns} lượt, tối đa ${e.maxStacks} lớp. Mỗi lớp có sẵn gây thêm sát thương Phép bằng ${pct(e.healthRatio)}% Máu tối đa của địch trúng đòn. Đánh trúng giữ các lớp và làm mới thời lượng.`);
+  clauses.push(`Nội tại: đánh thường hoặc kỹ năng trúng thêm 1 lớp ${ref('electricCharge')} trong ${e.turns} lượt, tối đa ${e.maxStacks} lớp. <br>Mỗi lớp có sẵn gây thêm sát thương Phép bằng ${pct(e.healthRatio)}% Máu tối đa của địch trúng đòn. Đánh trúng làm mới thời hạn.`);
  }
  if(skill.nightmareEcho)clauses.push(`Đánh trúng mục tiêu đã có ${ref('threat')}: thêm 1 lớp lên tối đa 2 kẻ địch khác đã mang dấu của Anastasia trong 1.8 m. Đủ 3 lớp sẽ gây ${ref('madness')} trong 1 lượt.`);
- if(skill.grappleReturn)clauses.push('Nếu đã dùng Dây Móc trong lượt này và chém trúng, có thể giật dây về vị trí bắn ban đầu trong 2.5 m nếu đường đi và điểm đáp còn trống.');
- if(link)clauses.push(`Liên kết với đồng đội qua ${ref('lifelineSong')} trong 2 lượt. Mỗi chu kỳ lượt của đồng đội, lần đầu bị đánh trúng và còn sống sẽ hồi ${link.flat} + ${pct(link.ratio)}% Máu đã mất.`);
+ if(skill.grappleReturn)clauses.push('Sau khi dùng Dây Móc trong lượt này, chém trúng cho phép giật dây về vị trí ban đầu trong 2.5m.');
+ if(link)clauses.push(`Liên kết với đồng đội qua ${ref('lifelineSong')} trong 2 lượt. <br>Mỗi lượt đồng đội, lần đầu bị đánh trúng và còn sống hồi ${link.flat} + ${pct(link.ratio)}% Máu đã mất.`);
  if(skill.psychicSever)clauses.push(`Tiêu hao ${ref('psychicSword')} để quét từ Cynthia tới kiếm. Chỉ các kẻ địch nằm dọc đoạn nối chịu đòn.`);
  if(skill.markShield)clauses.push(`Kích hoạt tối đa ${skill.waterMarkCap} ${ref('waterMark')}. Mỗi lần kích hoạt tạo ${Math.floor(markShieldAmount(stats,skill)+1e-9)} ${ref('shield')} trong ${skill.markShieldTurns} lượt cho đồng đội gần Fleurdelys nhất.`);
- if(skill.bloodSeal)clauses.push(`Kiểm tra trúng riêng cho hai nhát. Nếu nhát đầu trúng và mục tiêu còn dưới ${pct(skill.bloodSeal.threshold)}% Máu trước nhát thứ hai, nhát đó gây thêm ${pct(skill.bloodSeal.bonus)}% sát thương.`);
- if(skill.houndOrder)clauses.push(`Khi bắn trúng và Quỷ Cẩu cách mục tiêu tối đa 1.5 m, nó vồ thêm một nhát có kiểm tra trúng riêng, gây ${Math.floor(R.effectiveStat(stats,'strength')*skill.houndOrder.scale)} sát thương Vật lý trước giảm trừ.`);
+ if(skill.bloodSeal)clauses.push(`Nếu nhát đầu trúng và mục tiêu còn dưới ${pct(skill.bloodSeal.threshold)}% Máu khi trúng nhát thứ hai, gây thêm ${pct(skill.bloodSeal.bonus)}% sát thương.`);
+ if(skill.houndOrder)clauses.push(`Khi bắn trúng và Quỷ Cẩu cách mục tiêu tối đa 1.5 m, nó vồ thêm một nhát, gây ${Math.floor(R.effectiveStat(stats,'strength')*skill.houndOrder.scale)} sát thương Vật lý.`);
  if(skill.sporeTransfer)clauses.push(`Đánh trúng địch đang chịu ${ref('sativaCurse')} hoặc ${ref('parasite')} của Sativa: ${skill.sporeTransfer.chance}% xác suất gây ${ref('poison')} trong 1 lượt cho từng mục tiêu trong tối đa 2 kẻ địch gần nhất trong 1.8 m.`);
- if(oath)clauses.push(`Bảo hộ qua ${ref('vanguardOath')} trong 2 lượt. Khi đồng đội trong 3 m nhận sát thương, chuyển ${pct(oath.ratio)}% sát thương sau giảm trừ và Khiên sang Wrathnar. Trước đó, anh nhận ${Math.floor(oath.shield+oath.shieldRatio*(stats.maxhp||stats.health||0))} ${ref('shield')} trong 1 lượt. Kích hoạt một lần.`);
+ if(oath)clauses.push(`Bảo hộ đồng đội bằng ${ref('vanguardOath')} trong 2 lượt. Khi đồng đội trong 3 m nhận sát thương, chuyển ${pct(oath.ratio)}% sát thương sau phòng thủ sang Wrathnar.<br>Anh nhận ${Math.floor(oath.shield+oath.shieldRatio*(stats.maxhp||stats.health||0))} ${ref('shield')} trong 1 lượt. Chỉ kích hoạt một lần.`);
  if(skill.stormRing){
   const ring=skill.stormRing;
-  clauses.push(`Tạo ${ref('stormRing')} trong 2 lượt. Kẻ địch bị đẩy hoặc kéo qua rìa chịu ${Math.floor(ring.base+ring.scale*R.effectiveStat(stats,'innerPower'))} sát thương Phép trước giảm trừ và ${ref('slow')} 25% Tốc độ trong 1 lượt. Tối đa một lần mỗi lượt Zagreus.`);
+  clauses.push(`Tạo ${ref('stormRing')} trong 2 lượt. Kẻ địch bị đẩy hoặc kéo qua rìa chịu ${Math.floor(ring.base+ring.scale*R.effectiveStat(stats,'innerPower'))} sát thương Phép và ${ref('slow')} 25% Tốc độ trong 1 lượt. Tối đa một lần mỗi lượt Zagreus.`);
  }
  return clauses.map(text=>`<p>${text}</p>`).join('');
 }
@@ -609,8 +610,8 @@ function createUI(bridge){
   const skill=at(Math.max(1,rank)),next=rank>0&&rank<max?at(rank+1):null;
   const reason=learnReason(p,id,detail),values=stats(p,detail),slots=!isBasic&&rank&&n.activation==='active';
   return `<div class="companion-inspector-title">${R.skillIconHTML(skill)}<div><span class="eyebrow">${rank?'BẬC '+rank+' / '+max:'CHƯA HỌC'}</span><h3>${skill.name}</h3></div></div>
-   ${R.skillMetaHTML(skill)}<section class="companion-current-rank"><h4>${rank?'Hiện tại · Bậc '+rank:'Khi học · Bậc 1'}</h4>${R.skillBodyHTML(skill,values)}</section>
-   ${next?`<details class="companion-next-rank"><summary>Bậc tiếp theo · ${rank+1}<span>+</span></summary>${R.skillBodyHTML(next,values)}</details>`:''}
+   ${R.skillMetaHTML(skill)}<section class="companion-current-rank"><h4>${rank?'Hiện tại · Bậc '+rank:'Khi học · Bậc 1'} · Lv.${skillRankLevel(id,Math.max(1,rank))}</h4>${R.skillBodyHTML(skill,values)}</section>
+   ${next?`<details class="companion-next-rank"><summary>Bậc tiếp theo · ${rank+1} · Lv.${skillRankLevel(id,rank+1)}<span>+</span></summary>${R.skillBodyHTML(next,values)}</details>`:''}
    <div class="companion-inspector-actions"><button class="companion-upgrade" data-companion-learn="${id}" ${reason||!can?'disabled':''}>${rank>=max?'Đã đạt bậc tối đa':rank?'Nâng bậc · 1 điểm':'Học kỹ năng · 1 điểm'}</button>${reason&&rank<max?`<p>${esc(reason)}</p>`:''}</div>
    ${slots?`<div class="companion-assign-actions"><h4>Gắn vào ô chiến đấu</h4><div>${[0,1,2,3].map(i=>`<button data-companion-equip="${i}" ${!can?'disabled':''} aria-label="Gắn ${skill.name} vào ô ${i+3}">Ô ${i+3}${s.loadout[i]===id?' ✓':''}</button>`).join('')}</div></div>`:isBasic?'<p class="companion-inspector-note">Đòn đánh thường luôn ở ô 2. Bậc 1 có sẵn.</p>':n.activation==='passive'?'<p class="companion-inspector-note">Bị động tự áp dụng sau khi học, không chiếm ô kỹ năng.</p>':''}`;
  }
@@ -654,5 +655,5 @@ function createUI(bridge){
  $('#companion-content').addEventListener('keydown',event=>{const tab=event.target.closest('[data-companion-tab]');if(tab&&['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();pane=event.key==='Home'?'profile':event.key==='End'?'skills':pane==='profile'?'skills':'profile';render();focus(`[data-companion-tab="${pane}"]`);}});
  return {render,training,reset(){detail=null;chosen=null;pane='profile';scrollNotice='';}};
 }
-root.RemnantCompanions={xpRequired,XP_VERSION,STAT_GROWTH_MULTIPLIER,MAX_SKILL_RANK,MAX_BASIC_RANK,CATALOG,NODES,SATIVA_NODES,ZAGREUS_NODES,ROBIN_NODES,WRATHNAR_NODES,CARLIA_NODES,BRUNO_NODES,FLEURDELYS_NODES,CYNTHIA_NODES,ANASTASIA_NODES,ANASTASIA_EXTRA_NODES,BRUNO_EXTRA_NODES,CARLIA_EXTRA_NODES,nodesFor,statSchema,normalize,state,points,setTestLevel,unspentPoints,stats,basic,ability,learnReason,learn,assign,setParty,unlock,gainXP,grantXP,TRAINING_MIN_LEVEL,trainingOffer,train,scrollUseReason,useScroll,makeActor,summon,portrait,createUI,hitState,onHit,basicPassiveHit,electricChargeDamage,markShield,houndFollowUp,lifelineAfterHit,redirectDamage,utility,forcedStep,skillBody};
+root.RemnantCompanions={xpRequired,XP_VERSION,STAT_GROWTH_MULTIPLIER,MAX_SKILL_RANK,MAX_BASIC_RANK,CATALOG,NODES,SATIVA_NODES,ZAGREUS_NODES,ROBIN_NODES,WRATHNAR_NODES,CARLIA_NODES,BRUNO_NODES,FLEURDELYS_NODES,CYNTHIA_NODES,ANASTASIA_NODES,ANASTASIA_EXTRA_NODES,BRUNO_EXTRA_NODES,CARLIA_EXTRA_NODES,nodesFor,statSchema,normalize,state,points,setTestLevel,unspentPoints,stats,basic,ability,skillRankLevel,learnReason,learn,assign,setParty,unlock,gainXP,grantXP,TRAINING_MIN_LEVEL,trainingOffer,train,scrollUseReason,useScroll,makeActor,summon,portrait,createUI,hitState,onHit,basicPassiveHit,electricChargeDamage,markShield,houndFollowUp,lifelineAfterHit,redirectDamage,utility,forcedStep,skillBody};
 })(globalThis);

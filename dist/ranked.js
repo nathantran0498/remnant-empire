@@ -161,8 +161,8 @@ function opponent(p,rating,random){
   const nodes=CP.nodesFor(id).filter(n=>n.level<=level),actives=nodes.filter(n=>n.activation==='active'),chosen=[];
   while(chosen.length<4&&chosen.length<actives.length)chosen.push(pick(actives.filter(n=>!chosen.includes(n)),random));
   const priority=[...chosen,...nodes.filter(n=>n.activation==='passive')];
-  for(let pass=0;pass<CP.MAX_SKILL_RANK;pass++)for(const n of priority)if(CP.points(member))member.ranks[n.id]=(member.ranks[n.id]||0)+1;
-  member.basicRank=1+Math.min(4,CP.points(member));member.loadout=chosen.map(n=>n.id);
+  for(let pass=0;pass<CP.MAX_SKILL_RANK;pass++)for(const n of priority)if(CP.points(member)&&CP.skillRankLevel(n.id,(member.ranks[n.id]||0)+1)<=member.level)member.ranks[n.id]=(member.ranks[n.id]||0)+1;
+  member.basicRank=1+Math.min(4,CP.points(member),member.level-1);member.loadout=chosen.map(n=>n.id);
   const upgrades=Math.min(7,Math.floor(rank.index/2)+1);
   member.gearRanks=root.RemnantCompanionGear.normalize(id,Object.fromEntries(root.RemnantCompanionGear.items(id).map(i=>[i.id,upgrades])),level);
   build.companions.activeId=id;

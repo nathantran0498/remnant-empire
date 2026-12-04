@@ -5,7 +5,7 @@ import {model} from './model.mjs';
 import {setup} from './helpers.mjs';
 const expected={
  'anastasia-burden':['mindBurden','mindFatigue'],
- 'anastasia-insight':['threat','mindVeil','shield'],
+ 'anastasia-insight':['threat'],
  'anastasia-chaos':['madness'],
  'anastasia-speech':['silence'],
  'anastasia-dread':['threat'],
@@ -24,7 +24,7 @@ const expected={
  'carlia-tuning':['carliaTuning','shield'],
  'carlia-guidance':['carliaGuidance'],
  'carlia-duet':['carliaDuet'],
- 'carlia-coda':['carliaCoda','shield']
+ 'carlia-coda':['carliaCoda']
 };
 const saved=()=>({version:10,inventoryVersion:1,name:'Reference QA',classId:'Fighter',level:105,opening:{completed:true},companions:{version:2,activeId:'anastasia',roster:Object.fromEntries(['anastasia','bruno','carlia'].map(id=>[id,{unlocked:true,level:65,xpVersion:2,ranks:Object.fromEntries(Object.keys(expected).filter(k=>k.startsWith(id+'-')).map(k=>[k,3])),loadout:Object.keys(expected).filter(k=>k.startsWith(id+'-')&&!['insight','dread','pressure','opening','harmony'].some(p=>k.endsWith('-'+p))).slice(0,4)}]))}});
 function references(root,types,E,label){
