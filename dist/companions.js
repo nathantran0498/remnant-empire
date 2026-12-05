@@ -190,7 +190,16 @@ const SAMAIRA_EXTRA_NODES=[
  {id:'samaira-bind',name:'Dương Gian Trói Buộc',level:60,get:r=>({kind:'buff',range:4.5,type:'bonus',cost:76,cd:6,samairaBind:{flat:12+2*(r-1),ratio:.15+.025*(r-1)}})},
  {id:'samaira-final',name:'Liệp Hồn Kết Kích',level:65,get:r=>({kind:'enemy',range:4.5,cost:84,cd:8,...physical(62+3*(r-1),67+3*(r-1),1.05+.025*Math.floor((r-1)/2)),samairaFinal:.2+.025*(r-1)})}
 ].map((n,index)=>({...n,ownerId:'samaira',samairaExpansion:true,icon:'⚓',activation:n.activation||'active',art:{atlas:'samaira-extra',index,rows:2},prereqs:[]}));
-const nodesFor=id=>[...baseNodesFor(id),...(lv30Nodes[id]?[lv30Nodes[id]]:[]),...(id==='anastasia'?ANASTASIA_EXTRA_NODES:id==='bruno'?BRUNO_EXTRA_NODES:id==='carlia'?CARLIA_EXTRA_NODES:id==='fleurdelys'?FLEURDELYS_EXTRA_NODES:id==='robin'?ROBIN_EXTRA_NODES:id==='samaira'?SAMAIRA_EXTRA_NODES:[])];
+const SATIVA_EXTRA_NODES=[
+ {id:'sativa-needle',name:'Dị Độc Châm',level:35,get:r=>({kind:'enemy',range:4.5,cost:57,cd:4,...mindStrike(17+3*(r-1),21+3*(r-1),1.05+.025*Math.floor((r-1)/2)),sativaNeedle:.15+.025*(r-1),sativaNoInnate:true})},
+ {id:'sativa-feed',name:'Phệ Năng',level:40,activation:'passive',get:r=>({cd:4,passive:{sativaFeed:{ratio:.12+.02*(r-1),cap:8+r-1}}})},
+ {id:'sativa-seal',name:'Chú Ấn Hộ Thân',level:45,get:r=>({kind:'buff',range:4,type:'bonus',cost:62,cd:4,sativaSeal:{reflect:.3+.05*(r-1),chance:30+5*(r-1),flat:10+2*(r-1),innerPower:.2+.025*(r-1)}})},
+ {id:'sativa-raise',name:'Cải Tử Hoàn Sinh',level:50,get:r=>({kind:'corpse',range:4.5,type:'action',cost:70,cd:8,sativaRaise:.4+.05*(r-1)})},
+ {id:'sativa-conduit',name:'Dẫn Độc',level:55,activation:'passive',get:r=>({cd:4,passive:{sativaConduit:30+5*(r-1)}})},
+ {id:'sativa-renew',name:'Độc Thực Hoán Linh',level:60,get:r=>({kind:'area',range:4.5,radius:1.6,cost:78,cd:6,...mindStrike(38+3*(r-1),44+3*(r-1),1.05+.025*Math.floor((r-1)/2)),sativaRefresh:{own:50+5*(r-1),other:30+5*(r-1)}})},
+ {id:'sativa-final',name:'Tam Chú Tận Diệt',level:65,get:r=>({kind:'enemy',range:4.5,cost:86,cd:8,...mindStrike(45+3*(r-1),51+3*(r-1),1.05+.025*Math.floor((r-1)/2)),sativaFinal:.1+.01*(r-1),sativaNoInnate:true})}
+].map((n,index)=>({...n,ownerId:'sativa',sativaExpansion:true,icon:'✧',activation:n.activation||'active',art:{atlas:'sativa-extra',index,rows:2},prereqs:[]}));
+const nodesFor=id=>[...baseNodesFor(id),...(lv30Nodes[id]?[lv30Nodes[id]]:[]),...(id==='anastasia'?ANASTASIA_EXTRA_NODES:id==='bruno'?BRUNO_EXTRA_NODES:id==='carlia'?CARLIA_EXTRA_NODES:id==='fleurdelys'?FLEURDELYS_EXTRA_NODES:id==='robin'?ROBIN_EXTRA_NODES:id==='samaira'?SAMAIRA_EXTRA_NODES:id==='sativa'?SATIVA_EXTRA_NODES:[])];
 const nodeById=id=>typeof id==='string'?nodesFor(id.split('-',1)[0]).find(n=>n.id===id):undefined;
 const statSchema=id=>[...R.STAT_SCHEMA,...R.EXTRA_STATS,...(['wrathnar','robin'].includes(id)?[['armorPenetration','Xuyên Giáp','Bỏ qua một phần Giáp khi gây sát thương Vật lý.']]:[]),...(id==='sativa'?[['magicPenetration','Xuyên Kháng phép','Bỏ qua một phần Kháng phép khi gây sát thương Phép.']]:[])];
 const integer=(v,max=1e9)=>Math.min(max,Math.max(0,Math.floor(Number(v)||0)));
@@ -227,7 +236,7 @@ function normalize(p){
   }
   s.gearRanks=G.normalize(id,old.gearRanks,test?R.MAX_LEVEL:s.level);
   for(const n of nodes){
-   if(n.level<=s.level)s.ranks[n.id]=Math.min(integer(old.ranks?.[n.id],MAX_SKILL_RANK),points(s),id==='cynthia'||n.robinExpansion||n.samairaExpansion?s.level-n.level+1:MAX_SKILL_RANK);
+   if(n.level<=s.level)s.ranks[n.id]=Math.min(integer(old.ranks?.[n.id],MAX_SKILL_RANK),points(s),id==='cynthia'||n.robinExpansion||n.samairaExpansion||n.sativaExpansion?s.level-n.level+1:MAX_SKILL_RANK);
   }
   // Restore learned skills first so legacy saves keep every purchased rank.
   s.basicRank=Math.max(1,Math.min(integer(old.basicRank,MAX_BASIC_RANK),1+points(s),id==='cynthia'?s.level:MAX_BASIC_RANK));
@@ -412,7 +421,7 @@ function electricChargeDamage(source,target){
  const charge=source.buffs?.electricCharge;
  return charge&&source.team!==target.team?(target.maxhp??target.health??0)*charge.healthRatio*charge.stacks:0;
 }
-function basicPassiveHit(source,target,ctx,castState,random){
+function basicPassiveHit(source,target,ctx,castState,random,skill){
  if(source.hp<=0||source.team===target.team)return;
  const {energyRefrain,mutantPoison,electricCharge}=source.basic||{};
  if(energyRefrain&&!castState.energyRefrainRolled){
@@ -420,7 +429,7 @@ function basicPassiveHit(source,target,ctx,castState,random){
   const missing=Math.max(0,source.maxMana-source.mana);
   if(missing>0&&R.statusSucceeds(energyRefrain,random))C.restoreEnergy(source,missing*energyRefrain.missingRatio,ctx);
  }
- if(mutantPoison&&target.hp>0){
+ if(mutantPoison&&target.hp>0&&!skill?.sativaNoInnate&&!source.sativaReanimated){
   const old=target.statuses.mutantPoison;
   const stacks=Math.min(mutantPoison.maxStacks,(old?.sourceId===source.id?old.stacks:0)+1);
   C.applyEffect(source,target,{type:'mutantPoison',...mutantPoison,stacks},ctx);
@@ -710,5 +719,5 @@ function createUI(bridge){
  $('#companion-content').addEventListener('keydown',event=>{const tab=event.target.closest('[data-companion-tab]');if(tab&&['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();const tabs=['profile','skills','preview'];pane=event.key==='Home'?'profile':event.key==='End'?'preview':tabs[(tabs.indexOf(pane)+(event.key==='ArrowRight'?1:2))%3];render();focus(`[data-companion-tab="${pane}"]`);}});
  return {render,training,reset(){detail=null;chosen=null;pane='profile';scrollNotice='';treeFilter='all';treeQuery='';previewRank=null;}};
 }
-root.RemnantCompanions={xpRequired,XP_VERSION,STAT_GROWTH_MULTIPLIER,MAX_SKILL_RANK,MAX_BASIC_RANK,MAX_SKILL_POINTS,CATALOG,NODES,SATIVA_NODES,ZAGREUS_NODES,ROBIN_NODES,WRATHNAR_NODES,CARLIA_NODES,BRUNO_NODES,FLEURDELYS_NODES,CYNTHIA_NODES,ANASTASIA_NODES,ANASTASIA_EXTRA_NODES,BRUNO_EXTRA_NODES,CARLIA_EXTRA_NODES,FLEURDELYS_EXTRA_NODES,ROBIN_EXTRA_NODES,SAMAIRA_EXTRA_NODES,nodesFor,statSchema,normalize,state,points,setTestLevel,unspentPoints,stats,basic,ability,skillRankLevel,learnReason,learn,assign,setParty,unlock,gainXP,grantXP,TRAINING_MIN_LEVEL,trainingOffer,train,scrollUseReason,useScroll,makeActor,summon,portrait,createUI,hitState,onHit,basicPassiveHit,electricChargeDamage,markShield,houndFollowUp,lifelineAfterHit,redirectDamage,utility,forcedStep,skillBody};
+root.RemnantCompanions={xpRequired,XP_VERSION,STAT_GROWTH_MULTIPLIER,MAX_SKILL_RANK,MAX_BASIC_RANK,MAX_SKILL_POINTS,CATALOG,NODES,SATIVA_NODES,ZAGREUS_NODES,ROBIN_NODES,WRATHNAR_NODES,CARLIA_NODES,BRUNO_NODES,FLEURDELYS_NODES,CYNTHIA_NODES,ANASTASIA_NODES,ANASTASIA_EXTRA_NODES,BRUNO_EXTRA_NODES,CARLIA_EXTRA_NODES,FLEURDELYS_EXTRA_NODES,ROBIN_EXTRA_NODES,SAMAIRA_EXTRA_NODES,SATIVA_EXTRA_NODES,nodesFor,statSchema,normalize,state,points,setTestLevel,unspentPoints,stats,basic,ability,skillRankLevel,learnReason,learn,assign,setParty,unlock,gainXP,grantXP,TRAINING_MIN_LEVEL,trainingOffer,train,scrollUseReason,useScroll,makeActor,summon,portrait,createUI,hitState,onHit,basicPassiveHit,electricChargeDamage,markShield,houndFollowUp,lifelineAfterHit,redirectDamage,utility,forcedStep,skillBody};
 })(globalThis);
