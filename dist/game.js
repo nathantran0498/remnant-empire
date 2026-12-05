@@ -184,11 +184,15 @@ function finishRanked(outcome){
 function returnRanked(){epoch++;busy=false;cycleRunning=false;encounterContext=null;battleLaunched=false;lastAdventure='exploration';init();menus.show('ranked');}
 function leaveRankedLobby(){const reason=travelBlockReason();if(reason){notify(reason);return false;}rankedUI.close();if(encounterContext?.ranked){encounterContext=null;battleLaunched=false;epoch++;init();}menus.show('exploration');menus.refresh();return true;}
 function launchEncounter(encounter){
- if(battleTransition||busy||battleLaunched&&!ended&&encounterContext||!profile)return;
+ if(!profile)return false;
+ if(battleTransition||busy||battleLaunched&&!ended&&encounterContext){notify(battleTransition?'Đang chuẩn bị giao tranh.':'Hãy kết thúc hoặc rời trận chiến hiện tại.');return false;}
  const world=globalThis.RemnantWorld,zone=exploration.zone,group=zone?.encounters.find(e=>e.id===encounter.id);
- if(!group||zone.id!==encounter.zoneId||!world.zoneAccess(profile,zone.id).allowed||!world.encounterAvailable(exploration.state,zone.id,group))return;
+ if(!group||zone.id!==encounter.zoneId){notify('Bãi quái không còn ở bản đồ hiện tại.');return false;}
+ const access=world.zoneAccess(profile,zone.id);
+ if(!access.allowed&&profile.testServer!==true){notify(access.reason);return false;}
+ if(!world.encounterAvailable(exploration.state,zone.id,group)){notify(group.miniboss?'Miniboss đang hồi sinh.':'Bãi quái này chưa thể giao chiến.');return false;}
  encounterContext={...world.encounterForLevel(zone,group,profile.level),tomb:!!zone.tomb,zoneId:zone.id,zoneName:zone.name,arenaId:group.arenaId||(group.members[0]?.type===world.TOMB_BOSS?A.TOMB_SANCTUM:A.chooseForZone(zone.id))};
- battleLaunched=false;init();showBattleLoading(()=>menus.show('battle'));
+ battleLaunched=false;init();showBattleLoading(()=>menus.show('battle'));return true;
 }
 function restartBattle(){if(!profile)return;if(encounterContext?.ranked)return notify('Trận xếp hạng không thể chơi lại.');if(encounterContext?.miniboss&&!globalThis.RemnantWorld.encounterAvailable(exploration.state,encounterContext.zoneId,encounterContext)){returnExploration();notify('Miniboss đang hồi sinh.');return;}init();notify('Đã bắt đầu lại giao tranh.');}
 function leaveBattle(){if(!profile)return;if(encounterContext?.ranked){if(!ended)finishRanked('loss');returnRanked();return;}epoch++;busy=false;cycleRunning=false;encounterContext=null;battleLaunched=false;init();menus.show('exploration');menus.refresh();notify('Đã rời chiến đấu. Không nhận phần thưởng.');}
