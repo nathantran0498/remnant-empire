@@ -170,7 +170,16 @@ const FLEURDELYS_EXTRA_NODES=[
  {id:'fleurdelys-accord',name:'Hiệp Triều',level:60,get:r=>({kind:'buff',canSelf:false,range:4,type:'bonus',cost:76,cd:6,fleurAccord:{min:{base:8+2*(r-1),innerPower:.35+.025*(r-1)},max:{base:12+2*(r-1),innerPower:.35+.025*(r-1)}}})},
  {id:'fleurdelys-twin',name:'Lưỡng Triều Nhất Kiếm',level:65,get:r=>({kind:'enemy',range:1.5,cost:84,cd:6,...fleurStrike(49+2*(r-1),53+2*(r-1),r,1.05+.025*Math.floor((r-1)/2),.7),waterMarkBonus:markRange(24+r-1,28+r-1,.55+.025*(r-1)),fleurTwin:.35+.025*(r-1)})}
 ].map((n,index)=>({...n,ownerId:'fleurdelys',fleurExpansion:true,icon:'≈',activation:n.activation||'active',art:{atlas:'fleurdelys-extra',index,rows:2},prereqs:[]}));
-const nodesFor=id=>[...baseNodesFor(id),...(lv30Nodes[id]?[lv30Nodes[id]]:[]),...(id==='anastasia'?ANASTASIA_EXTRA_NODES:id==='bruno'?BRUNO_EXTRA_NODES:id==='carlia'?CARLIA_EXTRA_NODES:id==='fleurdelys'?FLEURDELYS_EXTRA_NODES:[])];
+const ROBIN_EXTRA_NODES=[
+ {id:'robin-dart',name:'Huyết Tiêu',level:35,get:r=>({kind:'enemy',range:3.5,cost:52,cd:4,...physical(19+3*(r-1),27+3*(r-1),1.05+.025*Math.floor((r-1)/2)),status:{type:'deepWound',turns:2,chance:45+5*(r-1),requiresHit:true}})},
+ {id:'robin-escape',name:'Thoát Ảnh',level:40,activation:'passive',get:r=>({passive:{robinEscape:5+r}})},
+ {id:'robin-shadow',name:'Dạ Khúc Ảo Ảnh',level:45,get:r=>({kind:'area',type:'bonus',range:3,cost:58,cd:6,robinShadow:.35+.025*(r-1)})},
+ {id:'robin-pulse',name:'Đoạn Tử Mạch Khí',level:50,get:r=>({kind:'enemy',range:1.5,cost:64,cd:4,...physical(38+3*(r-1),46+3*(r-1),1.05+.025*Math.floor((r-1)/2)),robinPulse:.5+.05*(r-1)})},
+ {id:'robin-breath',name:'Đoạt Tức',level:55,activation:'passive',get:r=>({cd:4,passive:{robinBreath:{chance:25+5*(r-1),strength:6+2*(r-1)}}})},
+ {id:'robin-pursuit',name:'Truy Huyết Bộ',level:60,get:r=>({kind:'enemy',type:'bonus',range:2.5+.25*(r-1),cost:70,cd:6,robinPursuit:15+2.5*(r-1)})},
+ {id:'robin-final',name:'Tuyệt Ảnh Nhất Kích',level:65,get:r=>({kind:'enemy',range:1.5,cost:78,cd:8,...physical(57+3*(r-1),65+3*(r-1),1.05+.025*Math.floor((r-1)/2)),robinFinal:.2+.025*(r-1)})}
+].map((n,index)=>({...n,ownerId:'robin',robinExpansion:true,icon:'◈',activation:n.activation||'active',art:{atlas:'robin-extra',index,rows:2},prereqs:[]}));
+const nodesFor=id=>[...baseNodesFor(id),...(lv30Nodes[id]?[lv30Nodes[id]]:[]),...(id==='anastasia'?ANASTASIA_EXTRA_NODES:id==='bruno'?BRUNO_EXTRA_NODES:id==='carlia'?CARLIA_EXTRA_NODES:id==='fleurdelys'?FLEURDELYS_EXTRA_NODES:id==='robin'?ROBIN_EXTRA_NODES:[])];
 const nodeById=id=>typeof id==='string'?nodesFor(id.split('-',1)[0]).find(n=>n.id===id):undefined;
 const statSchema=id=>[...R.STAT_SCHEMA,...R.EXTRA_STATS,...(['wrathnar','robin'].includes(id)?[['armorPenetration','Xuyên Giáp','Bỏ qua một phần Giáp khi gây sát thương Vật lý.']]:[]),...(id==='sativa'?[['magicPenetration','Xuyên Kháng phép','Bỏ qua một phần Kháng phép khi gây sát thương Phép.']]:[])];
 const integer=(v,max=1e9)=>Math.min(max,Math.max(0,Math.floor(Number(v)||0)));
@@ -207,7 +216,7 @@ function normalize(p){
   }
   s.gearRanks=G.normalize(id,old.gearRanks,test?R.MAX_LEVEL:s.level);
   for(const n of nodes){
-   if(n.level<=s.level)s.ranks[n.id]=Math.min(integer(old.ranks?.[n.id],MAX_SKILL_RANK),points(s),id==='cynthia'?s.level-n.level+1:MAX_SKILL_RANK);
+   if(n.level<=s.level)s.ranks[n.id]=Math.min(integer(old.ranks?.[n.id],MAX_SKILL_RANK),points(s),id==='cynthia'||n.robinExpansion?s.level-n.level+1:MAX_SKILL_RANK);
   }
   // Restore learned skills first so legacy saves keep every purchased rank.
   s.basicRank=Math.max(1,Math.min(integer(old.basicRank,MAX_BASIC_RANK),1+points(s),id==='cynthia'?s.level:MAX_BASIC_RANK));
@@ -263,6 +272,7 @@ function basic(id='samaira',rank=1){
  }
  if(id==='cynthia')skill.art={atlas:'cynthia-rework',index:0,rows:4};
  if(id==='fleurdelys')skill.waterMarkBonus={innerPower:.35+.025*step};
+ if(id==='robin')skill.robinBleed=10+2.5*step;
  if(id==='carlia')skill.energyRefrain={chance:CARLIA_ENERGY_RESTORE.chance+CARLIA_ENERGY_RESTORE.perRank*step,missingRatio:CARLIA_ENERGY_RESTORE.missingRatio};
  if(id==='sativa')skill.mutantPoison=MUTANT_POISON;
  if(id==='zagreus')skill.electricCharge=ELECTRIC_CHARGE;
@@ -689,5 +699,5 @@ function createUI(bridge){
  $('#companion-content').addEventListener('keydown',event=>{const tab=event.target.closest('[data-companion-tab]');if(tab&&['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();const tabs=['profile','skills','preview'];pane=event.key==='Home'?'profile':event.key==='End'?'preview':tabs[(tabs.indexOf(pane)+(event.key==='ArrowRight'?1:2))%3];render();focus(`[data-companion-tab="${pane}"]`);}});
  return {render,training,reset(){detail=null;chosen=null;pane='profile';scrollNotice='';treeFilter='all';treeQuery='';previewRank=null;}};
 }
-root.RemnantCompanions={xpRequired,XP_VERSION,STAT_GROWTH_MULTIPLIER,MAX_SKILL_RANK,MAX_BASIC_RANK,MAX_SKILL_POINTS,CATALOG,NODES,SATIVA_NODES,ZAGREUS_NODES,ROBIN_NODES,WRATHNAR_NODES,CARLIA_NODES,BRUNO_NODES,FLEURDELYS_NODES,CYNTHIA_NODES,ANASTASIA_NODES,ANASTASIA_EXTRA_NODES,BRUNO_EXTRA_NODES,CARLIA_EXTRA_NODES,FLEURDELYS_EXTRA_NODES,nodesFor,statSchema,normalize,state,points,setTestLevel,unspentPoints,stats,basic,ability,skillRankLevel,learnReason,learn,assign,setParty,unlock,gainXP,grantXP,TRAINING_MIN_LEVEL,trainingOffer,train,scrollUseReason,useScroll,makeActor,summon,portrait,createUI,hitState,onHit,basicPassiveHit,electricChargeDamage,markShield,houndFollowUp,lifelineAfterHit,redirectDamage,utility,forcedStep,skillBody};
+root.RemnantCompanions={xpRequired,XP_VERSION,STAT_GROWTH_MULTIPLIER,MAX_SKILL_RANK,MAX_BASIC_RANK,MAX_SKILL_POINTS,CATALOG,NODES,SATIVA_NODES,ZAGREUS_NODES,ROBIN_NODES,WRATHNAR_NODES,CARLIA_NODES,BRUNO_NODES,FLEURDELYS_NODES,CYNTHIA_NODES,ANASTASIA_NODES,ANASTASIA_EXTRA_NODES,BRUNO_EXTRA_NODES,CARLIA_EXTRA_NODES,FLEURDELYS_EXTRA_NODES,ROBIN_EXTRA_NODES,nodesFor,statSchema,normalize,state,points,setTestLevel,unspentPoints,stats,basic,ability,skillRankLevel,learnReason,learn,assign,setParty,unlock,gainXP,grantXP,TRAINING_MIN_LEVEL,trainingOffer,train,scrollUseReason,useScroll,makeActor,summon,portrait,createUI,hitState,onHit,basicPassiveHit,electricChargeDamage,markShield,houndFollowUp,lifelineAfterHit,redirectDamage,utility,forcedStep,skillBody};
 })(globalThis);

@@ -20,7 +20,7 @@ test('companions use even base cooldowns at every rank',()=>{
    const skill=CP.ability({},node.id,rank);
    const cooldown=skill.cd??0;
    assert.equal(cooldown%2,0,node.id);
-   if(skill.activation==='passive')assert.ok(cooldown===0||['cynthia-thread','cynthia-pride'].includes(node.id)&&cooldown===4,node.id);else assert.ok(cooldown>0,node.id);
+   if(skill.activation==='passive')assert.ok(cooldown===0||['cynthia-thread','cynthia-pride','robin-breath'].includes(node.id)&&cooldown===4,node.id);else assert.ok(cooldown>0,node.id);
    if(Object.hasOwn(expected,node.id))assert.equal(cooldown,expected[node.id],node.id);
   }
  }

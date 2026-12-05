@@ -197,7 +197,7 @@ const incapacitated=unit=>unit.statuses.stun||unit.statuses.freeze||unit.statuse
 const canReposition=unit=>!incapacitated(unit)&&R.effectiveStat(unit,'speed')>0;
 const hostile=skill=>skill.kind==='enemy'||R.isArea(skill)&&(!!skill.damageType||skill.aura&&root.RemnantEffects.DEFINITIONS[skill.aura.type]?.polarity==='negative');
 function actionSkills(unit){
- return (root.RemnantMind?.skillList(unit,unit.kit)||unit.kit).filter(skill=>(skill.type==='action'||(unit.rankedAI||skill.ownerId==='bruno'||skill.fleurDetonate)&&skill.type==='bonus')&&hostile(skill)&&usable(unit,skill))
+ return (root.RemnantMind?.skillList(unit,unit.kit)||unit.kit).filter(skill=>!skill.robinPursuit&&(skill.type==='action'||(unit.rankedAI||skill.ownerId==='bruno'||skill.fleurDetonate)&&skill.type==='bonus')&&hostile(skill)&&usable(unit,skill))
   .map(skill=>root.RemnantMartial.skillFor(unit,skill));
 }
 // Aim between targets as well as directly at them. All previews are read-only and bounded.
@@ -274,7 +274,7 @@ function attackPlan(unit,observers,ctx,{visible=()=>true,landingNear=()=>null,lo
     if((skill.drain||skill.npcHitHeal)&&unit.hp<unit.maxhp*.72&&!unit.statuses.disease)score+=chance*2.5;
    }
    if(landing)score+=gap>(unit.basic?.range??unit.range)+.05?5.5:-3;
-   score+=root.RemnantCarlia?.attackValue(unit,skill,targets,ctx)||0;score+=root.RemnantTide?.attackValue(unit,skill,targets,ctx)||0;
+   score+=root.RemnantRobin?.attackValue(unit,skill,targets,{...ctx,castPoint:point})||0;score+=root.RemnantCarlia?.attackValue(unit,skill,targets,ctx)||0;score+=root.RemnantTide?.attackValue(unit,skill,targets,ctx)||0;
    if(skill.id!=='attack'){
     // Price the remaining budget, not every spell as an expensive exception to a basic.
     score-=.1+affordability*1.5+Math.max(0,cost-reserve)*.015;
@@ -322,9 +322,9 @@ function supportPlan(unit,all,enemies,attack,visible,dashFrom,summonNear,ctx={})
  });
  const threatened=threatens(unit);
  const ownHealth=unit.hp/unit.maxhp,candidateCost=attack?C.skillCost(unit,attack.skill):0;
- let best=null;
+ let best=root.RemnantRobin?.supportPlan(unit,enemies,{...ctx,actors:all,lineClear:ctx.lineClear||visible})||null;
  for(const skill of root.RemnantMind?.skillList(unit,unit.kit)||unit.kit){
-  if((skill.type!=='bonus'&&!skill.memoryCopy)||hostile(skill)||!usable(unit,skill))continue;
+  if(skill.robinExpansion||(skill.type!=='bonus'&&!skill.memoryCopy)||hostile(skill)||!usable(unit,skill))continue;
   const potential=skill.npcAllyTarget||skill.kind==='buff'
    ? all.filter(ally=>ally.hp>0&&ally.team===unit.team&&distance(unit,ally)<=skill.range&&(ally===unit||visible(unit,ally)))
    : [unit];
