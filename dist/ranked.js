@@ -311,9 +311,9 @@ function createTactics(unit,targets,ctx,{match=null,all=[],order=[],visible=()=>
 }
 function supportPlan(unit,all,targets,ctx,{free,visible,dashPoint,attack=null,outlook=null}){if(unit.companionId==='cynthia')return root.RemnantPsychic.supportPlan(unit,all,targets,attack,{...ctx,actors:all,terrainFree:ctx.terrainFree||(p=>free(p,unit)),lineClear:visible});
  const N=root.RemnantNPCSkills,C=root.RemnantCombat,near=Math.min(...targets.map(t=>Math.hypot(t.x-unit.x,t.y-unit.y)));
- let best=root.RemnantRobin?.supportPlan(unit,targets,{...ctx,actors:all,lineClear:visible,terrainFree:ctx.terrainFree||(p=>free(p,unit))})||null;
+ let best=root.RemnantSamaira?.supportPlan(unit,targets,{...ctx,actors:all,lineClear:visible,terrainFree:ctx.terrainFree||(p=>free(p,unit))})||root.RemnantRobin?.supportPlan(unit,targets,{...ctx,actors:all,lineClear:visible,terrainFree:ctx.terrainFree||(p=>free(p,unit))})||null;
  for(const skill of root.RemnantMind?.skillList(unit,unit.kit)||unit.kit){
-  if(skill.robinExpansion||!N.usable(unit,skill)||skill.kind==='enemy'||skill.damageType&&!['trap','dash'].includes(skill.kind))continue;
+  if(skill.samairaBind||skill.robinExpansion||!N.usable(unit,skill)||skill.kind==='enemy'||skill.damageType&&!['trap','dash'].includes(skill.kind))continue;
   let candidates=skill.kind==='buff'?all.filter(t=>t.team===unit.team&&(t.hp>0||skill.revive)&&Math.hypot(t.x-unit.x,t.y-unit.y)<=skill.range&&(t===unit||visible(unit,t))):[unit];
   for(const target of candidates){
    if(skill.kind==='buff'&&!R.targetAllowed(skill,unit,target,Math.hypot(unit.x-target.x,unit.y-target.y)))continue;

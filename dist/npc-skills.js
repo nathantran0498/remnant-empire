@@ -230,8 +230,9 @@ function energyReservation(unit,targets,ctx,visible=()=>true){
 function attackPlan(unit,observers,ctx,{visible=()=>true,landingNear=()=>null,lookAhead=true,scorePlan=null}={}){if(unit.companionId==='cynthia')return root.RemnantPsychic.attackPlan(unit,observers,{...ctx,lineClear:ctx.lineClear||visible},{scorePlan});
  const C=root.RemnantCombat,skills=actionSkills(unit),power=Math.max(7,R.effectiveStat(unit,'innerPower'),R.effectiveStat(unit,'strength'));
  const reserve=R.energyRegen(unit),reserveCost=lookAhead?energyReservation(unit,observers,ctx,visible):0;
- let best=null;
+ let best=root.RemnantSamaira?.attackPlan(unit,observers,{...ctx,lineClear:ctx.lineClear||visible},{visible})||null;
  for(const skill of skills){
+  if(skill.samairaLanding)continue;
   const area=R.isArea(skill),self=skill.kind==='self'&&area&&!skill.shape;
   const aims=area?areaAims(unit,skill,observers):observers,previews=new Map();
   for(const aim of aims){
@@ -322,9 +323,9 @@ function supportPlan(unit,all,enemies,attack,visible,dashFrom,summonNear,ctx={})
  });
  const threatened=threatens(unit);
  const ownHealth=unit.hp/unit.maxhp,candidateCost=attack?C.skillCost(unit,attack.skill):0;
- let best=root.RemnantRobin?.supportPlan(unit,enemies,{...ctx,actors:all,lineClear:ctx.lineClear||visible})||null;
+ let best=root.RemnantSamaira?.supportPlan(unit,enemies,{...ctx,actors:all,lineClear:ctx.lineClear||visible})||root.RemnantRobin?.supportPlan(unit,enemies,{...ctx,actors:all,lineClear:ctx.lineClear||visible})||null;
  for(const skill of root.RemnantMind?.skillList(unit,unit.kit)||unit.kit){
-  if(skill.robinExpansion||(skill.type!=='bonus'&&!skill.memoryCopy)||hostile(skill)||!usable(unit,skill))continue;
+  if(skill.samairaBind||skill.robinExpansion||(skill.type!=='bonus'&&!skill.memoryCopy)||hostile(skill)||!usable(unit,skill))continue;
   const potential=skill.npcAllyTarget||skill.kind==='buff'
    ? all.filter(ally=>ally.hp>0&&ally.team===unit.team&&distance(unit,ally)<=skill.range&&(ally===unit||visible(unit,ally)))
    : [unit];
