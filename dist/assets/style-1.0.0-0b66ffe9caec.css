@@ -1209,3 +1209,114 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 /* Memory locks stay visible in target previews without enlarging the panel. */
 .target-skill.skill-locked .target-skill-icon{opacity:.45}
 .skill-lock-badge{position:absolute;left:0;right:0;bottom:0;background:#1c193ce8;color:#d5ddff;font-size:8px;line-height:13px;text-align:center;z-index:3}
+
+/* Companion dossier: complete portrait, compact milestones and a dedicated inspector. */
+#companions-view .companion-detail-heading{gap:12px;margin-bottom:16px;align-items:center;flex-wrap:wrap}
+#companions-view .companion-heading-title h1{font-size:23px;line-height:1.25;letter-spacing:-.5px}
+#companions-view .companion-heading-title p{font-size:10px;letter-spacing:.6px}
+#companions-view .companion-heading-state{margin-left:0;font-size:10px}
+.companion-switch{display:grid;gap:4px;margin-left:auto;min-width:185px;max-width:260px}
+.companion-switch>span{font-size:9px;color:#a9bba7}
+.companion-switch select{width:100%;min-width:0;border:1px solid #66816a66;border-radius:8px;padding:8px 26px 8px 10px;background:#1c322a;color:#e6e8d9;font:11px 'Be Vietnam Pro',sans-serif}
+#companions-view .companion-detail{grid-template-columns:minmax(220px,246px) minmax(0,1fr);gap:16px;align-items:start}
+#companions-view .companion-profile{display:flex;flex-direction:column;gap:12px;min-width:0}
+.companion-portrait-card{min-width:0;overflow:hidden;border:1px solid #647c605c;border-radius:12px;background:linear-gradient(150deg,#263d30,#182c25)}
+#companions-view .companion-splash{display:flex;align-items:center;justify-content:center;position:relative;height:clamp(245px,32vh,340px);min-height:0;border:0;border-radius:0;background:radial-gradient(ellipse at 50% 40%,#49634d44,#12251f 85%);overflow:hidden}
+#companions-view .companion-splash::after{display:none}
+.companion-full-portrait{display:block;width:100%;height:100%;object-fit:contain;object-position:center;isolation:isolate}
+.companion-detail.is-locked .companion-full-portrait{filter:grayscale(1);opacity:.7}
+.companion-profile-meta{padding:10px 12px 11px;border-top:1px solid #6a846038}
+.companion-profile-level{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
+.companion-profile-level>span{color:#e2cd92;font-size:14px;font-weight:650;font-variant-numeric:tabular-nums}
+#companions-view .companion-profile-level>button{position:static;min-width:85px;padding:7px 11px;border:1px solid #c5b480;border-radius:7px;background:#e5ddbd;color:#29402e;font-size:10px;font-weight:650;box-shadow:none}
+#companions-view .companion-profile-meta .companion-progress{margin:0 0 10px}
+#companions-view .companion-profile-meta .companion-progress .xp-track{position:static;height:4px;margin:6px 0 0}
+#companions-view .companion-profile-meta .companion-scrolls{margin:0;padding:0;border:0;background:none}
+#companions-view .companion-profile-meta .companion-scroll-heading{margin-bottom:6px}
+#companions-view .companion-scroll-heading h3{font-size:10px}
+#companions-view .companion-scroll-heading>span{display:none}
+#companions-view .companion-scroll-grid{gap:5px}
+#companions-view .companion-scroll{padding:5px 3px;min-width:0;border-radius:7px}
+#companions-view .companion-scroll-art{width:30px;height:30px}
+#companions-view .companion-scroll strong{font-size:8px;margin-top:4px}
+#companions-view .companion-scroll-notice:empty{display:none}
+#companions-view .companion-stat-panel{border:1px solid #647c6050;border-radius:12px;padding:12px;background:#1b3128}
+#companions-view .companion-stat-panel .companion-panel-heading{gap:5px;margin-bottom:7px}
+#companions-view .companion-stat-panel h2{font-size:12px}
+#companions-view .companion-stat-panel .companion-panel-heading>span{font-size:8px}
+#companions-view .companion-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}
+#companions-view .companion-stat-grid .stat-row{justify-content:space-between;min-height:29px;padding:5px 0;gap:5px;font-size:9px}
+#companions-view .companion-stat-grid .stat-row>b{font-size:11px;flex-shrink:0}
+#companions-view .companion-workbench{display:block;padding:0;border:0;border-radius:0;background:none;min-width:0}
+#companions-view .companion-gear-panel{margin:0 0 12px;padding:12px;border:1px solid #647c6050;border-radius:12px;background:#1b3128}
+#companions-view .companion-gear-panel h2{font-size:12px;margin:0 0 9px}
+#companions-view .companion-gear-grid{gap:8px}
+#companions-view .companion-gear-card{padding:7px;border:1px solid #68826140;border-radius:8px;background:#263c2f}
+#companions-view .companion-gear-info{gap:7px;min-height:40px;padding:0}
+#companions-view .companion-gear-art{width:36px;height:36px;flex-basis:36px;border-radius:6px}
+#companions-view .companion-gear-info strong{font-size:10px;line-height:1.45;font-weight:600}
+#companions-view .companion-gear-info small{font-size:9px;margin-top:3px}
+#companions-view .companion-gear-upgrade{font-size:9px;min-height:25px;padding:5px;margin-top:6px;border-radius:6px}
+#companions-view .companion-loadout-panel{padding:11px 12px;margin-bottom:12px;border:1px solid #647c6050;border-radius:12px;background:#1b3128}
+#companions-view .companion-loadout-panel>div:first-child{margin-bottom:8px}
+#companions-view .companion-loadout{gap:7px}
+#companions-view .companion-loadout button{flex-direction:row;align-items:center;gap:7px;min-height:56px;padding:6px;text-align:left!important;background:#283f32;border:1px solid #69815c70;color:#e5e8d6}
+#companions-view .companion-loadout button:hover:not(:disabled){background:#344e3a;border-color:#c9b97c}
+#companions-view .companion-slot-icon{width:38px;height:38px;flex-basis:38px;aspect-ratio:1}
+#companions-view .companion-slot-name{font-size:9px;line-height:1.5}
+#companions-view .companion-loadout button.can-equip{border-color:#ceba7e;background:#344b35}
+#companions-view .companion-learning-layout{grid-template-columns:minmax(0,1.12fr) minmax(270px,.94fr);gap:12px;margin:0;align-items:start}
+#companions-view .companion-skill-list{padding:12px;border:1px solid #647c6050;border-radius:12px;background:#1b3128;min-width:0}
+#companions-view .companion-list-title{display:flex;flex-direction:row;align-items:center;margin-bottom:10px;gap:8px}
+#companions-view .companion-list-title>div>span{display:block;margin-top:4px;font-size:9px;color:#a8bba1}
+#companions-view .companion-list-title h3{font-size:13px}
+#companions-view .companion-points-label{font-size:9px;gap:5px;white-space:nowrap}
+#companions-view .companion-points{min-width:27px;height:27px;font-size:12px}
+.companion-tree-tools{display:grid;gap:8px;margin-bottom:10px}
+.companion-tree-filters{display:flex;gap:4px;padding:3px;border:1px solid #63805f38;border-radius:8px;background:#12271f}
+#companions-view .companion-tree-filters button{flex:1;min-width:0;padding:6px 4px;border-radius:5px;background:transparent;color:#b8c9b0;font-size:9px;white-space:nowrap}
+#companions-view .companion-tree-filters button[aria-pressed="true"]{background:#d7cc9c;color:#283e2d;font-weight:650}
+.companion-tree-tools input{width:100%;min-width:0;border:1px solid #68825f55;border-radius:7px;padding:8px 10px;background:#13281f;color:#e6e8d5;font:10px 'Be Vietnam Pro',sans-serif}
+.companion-tree-tools input::placeholder{color:#9cb397}
+#companions-view .companion-tree{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-content:start;max-height:clamp(220px,calc(100dvh - 650px),500px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#70825b #172d23;padding:1px 3px 1px 1px}
+#companions-view .companion-node{min-height:67px;padding:6px;gap:5px;border-radius:8px;align-items:center}
+#companions-view .companion-node.basic{grid-column:1/-1;min-height:54px}
+#companions-view .companion-node>button:first-child{gap:7px;min-height:44px;font-size:10px!important;line-height:1.45}
+#companions-view .companion-node .skill-art{width:32px;height:32px;flex-basis:32px;aspect-ratio:1;border-radius:6px}
+#companions-view .companion-node small{font-size:8px;line-height:1.5;margin-top:4px}
+#companions-view .companion-rank-marks{display:none}
+.companion-rank-readout{margin-left:5px;color:#e3ca85;font-weight:600;white-space:nowrap}
+#companions-view .companion-node.node-passive{border-style:dashed}
+#companions-view .companion-node.is-selected{background:#344d38;border-color:#d0be80;box-shadow:inset 2px 0 #e3cc8b}
+#companions-view .companion-learn{width:23px;height:25px;flex-basis:23px;font-size:15px;border-radius:6px}
+.companion-tree-empty{grid-column:1/-1;padding:20px 5px;font-size:11px;color:#b3c4a8;text-align:center}
+#companions-view .companion-skill-inspector{position:sticky;top:14px;max-height:clamp(420px,calc(100dvh - 270px),850px);padding:14px;border-radius:12px;background:linear-gradient(145deg,#294030,#1a2f26);scrollbar-color:#7c8863 #192d23;overscroll-behavior:contain;scroll-margin-top:16px}
+.companion-inspector-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:13px;padding-bottom:10px;border-bottom:1px solid #70885b3d;font-size:10px;color:#cbb983;text-transform:uppercase;letter-spacing:.9px}
+#companions-view .companion-inspector-back{display:none}
+#companions-view .companion-inspector-title{gap:10px;margin-bottom:12px}
+#companions-view .companion-inspector-title .skill-art{width:44px;height:44px;flex-basis:44px;aspect-ratio:1}
+#companions-view .companion-inspector-title h3{font-size:15px;line-height:1.45;margin-top:4px}
+#companions-view .companion-skill-inspector p{font-size:11px;line-height:1.8;margin:8px 0}
+#companions-view .companion-skill-inspector .skill-meta-chips span{font-size:9px}
+.companion-preview-controls{display:flex;align-items:center;gap:5px;margin:10px 0 12px;padding:6px;border:1px solid #798b5a44;border-radius:8px;background:#152b22}
+.companion-preview-controls>span{font-size:9px;color:#acbfa3;margin-right:auto}
+#companions-view .companion-preview-controls button{display:grid;place-items:center;min-width:25px;min-height:25px;padding:4px 6px;border-radius:5px;background:#d7dfc6;color:#2a4332;font-size:12px}
+#companions-view .companion-preview-controls [data-companion-preview-current]{font-size:8px;min-width:0;background:#354d39;color:#dfdfbf}
+.companion-preview-controls b{min-width:28px;text-align:center;font-size:10px;color:#e9d08d;font-variant-numeric:tabular-nums}
+#companions-view .companion-preview-controls button:disabled{opacity:.35}
+#companions-view .companion-inspector-actions{margin-top:13px}
+#companions-view .companion-next-rank{margin-top:12px;padding-top:10px}
+#companions-view .companion-assign-actions{margin-top:12px}
+#companions-view .companion-edit-note{font-size:10px;margin:10px 0 0}
+@media(min-width:1500px){#companions-view .companion-detail{grid-template-columns:260px minmax(0,1fr)}#companions-view .companion-learning-layout{grid-template-columns:minmax(0,1.2fr) minmax(300px,.9fr)}#companions-view .companion-node>button:first-child{font-size:11px!important}}
+@media(max-width:1200px){#companions-view .companion-detail{grid-template-columns:218px minmax(0,1fr);gap:12px}#companions-view .companion-learning-layout{grid-template-columns:minmax(0,1fr) minmax(245px,.95fr);gap:10px}#companions-view .companion-skill-list,#companions-view .companion-skill-inspector{padding:10px}#companions-view .companion-node .skill-art{width:28px;height:28px;flex-basis:28px}#companions-view .companion-node{padding:5px}#companions-view .companion-node>button:first-child{font-size:10px!important}#companions-view .companion-loadout button{flex-direction:column;text-align:center!important}#companions-view .companion-slot-name{font-size:8px}#companions-view .companion-gear-info{flex-direction:column;align-items:flex-start}}
+@media(max-width:1100px){#companions-view .companion-learning-layout{grid-template-columns:1fr}#companions-view .companion-skill-inspector{position:static;max-height:none}#companions-view .companion-inspector-back{display:inline-flex;padding:5px 7px;font-size:9px}#companions-view .companion-tree{max-height:380px}#companions-view .companion-node>button:first-child{font-size:11px!important}#companions-view .companion-node .skill-art{width:34px;height:34px;flex-basis:34px}.companion-switch{min-width:170px}.companion-heading-state{display:none!important}}
+@media(max-width:850px){#companions-view .companion-detail{display:grid;grid-template-columns:1fr;gap:16px}#companions-view .companion-detail[data-companion-pane]>.companion-profile{display:grid;grid-template-columns:minmax(180px,.9fr) minmax(220px,1fr);gap:12px}#companions-view .companion-detail[data-companion-pane]>.companion-workbench{display:block}#companions-view .companion-detail-tabs{display:flex;position:sticky;top:8px;z-index:8;margin-bottom:12px;box-shadow:0 4px 16px #0b1d1655}#companions-view .companion-splash{height:300px}#companions-view .companion-stat-panel{align-self:start}#companions-view .companion-learning-layout{grid-template-columns:minmax(0,1.05fr) minmax(230px,1fr)}#companions-view .companion-node .skill-art{width:28px;height:28px;flex-basis:28px}#companions-view .companion-node>button:first-child{font-size:10px!important}#companions-view .companion-gear-info{flex-direction:row}#companions-view .companion-loadout button{flex-direction:row;text-align:left!important}.companion-switch{max-width:230px}.companion-profile,.companion-workbench{scroll-margin-top:65px}}
+@media(max-width:650px){#companions-view{padding:16px 12px}#companions-view .companion-detail-heading{gap:10px}#companions-view .companion-heading-title h1{font-size:20px}#companions-view .companion-heading-title{flex:1;min-width:0}.companion-switch{max-width:none;min-width:0;flex:1 1 100%;margin:0}.companion-switch>span{display:none}#companions-view .companion-detail[data-companion-pane]>.companion-profile{grid-template-columns:1fr}#companions-view .companion-splash{height:clamp(300px,58vh,440px)}#companions-view .companion-profile-meta{padding:12px 14px}#companions-view .companion-stat-grid .stat-row{font-size:10px}#companions-view .companion-stat-grid .stat-row>b{font-size:12px}#companions-view .companion-learning-layout{grid-template-columns:1fr}#companions-view .companion-tree{grid-template-columns:repeat(2,minmax(0,1fr));max-height:400px}#companions-view .companion-node>button:first-child{font-size:10px!important}#companions-view .companion-node .skill-art{width:30px;height:30px;flex-basis:30px}#companions-view .companion-loadout button{flex-direction:column;text-align:center!important}#companions-view .companion-slot-icon{width:35px;height:35px;flex-basis:35px}#companions-view .companion-gear-info{flex-direction:column}#companions-view .companion-gear-info strong{font-size:9px}#companions-view .companion-gear-art{width:35px;height:35px;flex-basis:35px}#companions-view .companion-loadout-panel>div:first-child>span{font-size:8px}}
+@media(max-width:420px){#companions-view .companion-tree{grid-template-columns:1fr}#companions-view .companion-node{min-height:54px}#companions-view .companion-node .skill-art{width:34px;height:34px;flex-basis:34px}#companions-view .companion-stat-grid{column-gap:14px}#companions-view .companion-gear-grid{gap:5px}#companions-view .companion-gear-card{padding:5px}}
+
+#companions-view .companion-detail-tabs{display:none}
+#companions-view .companion-detail-tabs>button{flex:1;min-height:34px;padding:7px;border:0;border-radius:7px;background:#254032;color:#c6d5ba;font-size:10px}
+#companions-view .companion-detail-tabs>button[aria-selected="true"]{background:#e1d4a5;color:#29402e}
+@media(max-width:1100px){#companions-view .companion-detail-tabs{display:flex;gap:5px;padding:4px;border:1px solid #647c6050;border-radius:9px;background:#192f26;margin-bottom:12px}}
+@media(max-width:850px){#companions-view .companion-detail-tabs{position:sticky;top:8px;z-index:8}}
