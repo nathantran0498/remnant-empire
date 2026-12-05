@@ -268,7 +268,7 @@ function createTactics(unit,targets,ctx,{match=null,all=[],order=[],visible=()=>
     }
     const origin=origins.filter(p=>distance(enemy,p)<=move+.001&&distance(p,point)<=reach+.001&&(p===enemy||free(p,enemy)&&canTravel(enemy,p,enemy))&&(skill.overWalls||visible(p,point))).sort((a,b)=>distance(enemy,a)-distance(enemy,b))[0];
     if(!origin)continue;
-    const preview=C.previewAttack(mover,victim,skill,ctx),hits=skill.strikes||skill.projectiles||1,chance=R.hitChance(mover,victim,skill.accuracyBonus||0);
+    const preview=C.previewAttack(mover,victim,skill,ctx),hits=skill.strikes||skill.projectiles||1,chance=R.hitChance(mover,victim,skill.accuracyBonus||0,skill);
     const control=[skill.status,skill.aura,...(skill.statuses||[])].filter(e=>e&&['stun','freeze','silence','disarm','root'].includes(e.type)).reduce((n,e)=>n+(e.chance??100)/100*(R.effectRequiresHit(e)?chance:1),0);
     const commitment=1-.4*Math.min(1,distance(enemy,origin)/Math.max(.01,move));
     best=Math.max(best,((preview.min+preview.max)/2*hits*chance+control*power*.35)*commitment*(disabled?.15:1));
@@ -291,7 +291,7 @@ function createTactics(unit,targets,ctx,{match=null,all=[],order=[],visible=()=>
   let prevented=0;
   if(attack)for(const victim of attack.targets||[]){
    const preview=C.previewAttack({...unit,...position},victim,attack.skill,ctx),hits=attack.skill.strikes||(attack.targets.length===1?attack.skill.projectiles:1)||1;
-   if(preview.min*hits>=victim.hp+(victim.shield||0))prevented+=(f.threats.find(t=>t.id===victim.id)?.amount||0)*R.hitChance(unit,victim,attack.skill.accuracyBonus||0)**hits;
+   if(preview.min*hits>=victim.hp+(victim.shield||0))prevented+=(f.threats.find(t=>t.id===victim.id)?.amount||0)*R.hitChance(unit,victim,attack.skill.accuracyBonus||0,attack.skill)**hits;
   }
   const remaining=Math.max(0,f.incoming-prevented),lethal=remaining>=health;
   const effective=Math.max(0,remaining-(unit.shield||0)),risk=(effective+f.cluster+f.hazard)/power*10;
@@ -327,7 +327,7 @@ function supportPlan(unit,all,targets,ctx,{free,visible,dashPoint,attack=null,ou
     const target=targets.find(t=>Math.hypot(t.x-unit.x,t.y-unit.y)<=skill.range&&visible(unit,t));
     if(!target)continue;point={x:target.x,y:target.y};value=skill.kind==='trap'?5:6;
    }
-   value+=root.RemnantCarlia?.supportValue(unit,target,skill,targets)||0;
+   value+=(root.RemnantCarlia?.supportValue(unit,target,skill,targets)||0)+(root.RemnantTide?.supportValue(unit,target,skill,targets)||0);
    if(skill.revive&&target.hp<=0)value=14;
    if((skill.healing||skill.healArea||skill.missingHeal||skill.healHP||skill.healFlat)&&target.hp>0&&!target.statuses.disease&&target.hp<target.maxhp*.75)value+=6+(1-target.hp/target.maxhp)*5;
    const threatened=near<4||outlook?.incoming>0;
