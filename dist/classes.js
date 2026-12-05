@@ -38,6 +38,7 @@ function effectiveStat(actor,key){let value=actor.baseStats?.[key]??actor[key]??
  value=root.RemnantRobin?.stat(actor,key,value)??value;value=root.RemnantCarlia?.stat(actor,key,value)??value;value=root.RemnantBruno?.stat(actor,key,value)??value;value=root.RemnantCompanionGear?.stat(actor,key,value)??value;value=root.RemnantMartial?.stat(actor,key,value)??value;value=root.RemnantNPCSkills?.stat(actor,key,value)??value;value=root.RemnantTide?.stat(actor,key,value)??value;if(key==='speed'&&(s.root||s.entangle||s.stun||s.freeze||s.goldBind||s.mindFatigue))value=0;
  // Food penalties are fixed points after other modifiers, bounded without raising an already-low stat.
  for(const e of Object.values(b))if(e?.food&&e.statFloor?.[key]!==undefined&&(e.statFlat?.[key]||0)<0)value=Math.max(Math.min(value,e.statFloor[key]),value+e.statFlat[key]);
+ if(key==='health'&&s.soulShock?.healthHold&&!s.soulShock.healthHold.released)value=actor.maxhp;
  if(Math.abs(value-Math.round(value))<1e-9)value=Math.round(value);
  return ['damageReduction','omniVamp','internalEnergy','magicPenetration','armorPenetration','critChance','armor','magicResist','accuracy','evasion','speed'].includes(key)?Math.max(0,Math.min(key==='damageReduction'?95:key==='critChance'?100:Infinity,value)):Math.max(1,value);
 }
@@ -65,9 +66,23 @@ function statusSucceeds(status,random=Math.random){if(!status)return false;const
 function effectRequiresHit(effect){return effect?.requiresHit===true;}
 function createCooldown(turn,turns){const duration=Math.max(0,Math.floor(turns||0));return {duration,readyTurn:turn+duration+(duration?1:0)};}
 function cooldownRemaining(c,turn){return c?Math.max(0,Math.min(c.duration,c.readyTurn-turn)):0;}
+// Health in custody is a reversible state change, not damage or healing.
+function applyHealthHold(target,effect,previous=null){
+ if(effect.type!=='soulShock')return;
+ if(previous?.healthHold&&!previous.healthHold.released){effect.healthHold=previous.healthHold;return;}
+ const maxhp=target.maxhp,amount=Math.max(0,Math.min(maxhp*.3,target.hp-maxhp*.1));
+ effect.healthHold={maxhp,amount,released:false};
+ target.maxhp=maxhp*.7;target.hp-=amount;
+}
+function releaseHealthHold(target,effect){
+ const hold=effect?.healthHold;if(effect?.type!=='soulShock'||!hold||hold.released)return 0;
+ hold.released=true;target.maxhp=hold.maxhp;
+ const returned=target.hp>0?Math.min(hold.amount,Math.max(0,target.maxhp-target.hp)):0;
+ target.hp+=returned;hold.returned=returned;return returned;
+}
 function createTimedEffect(source,definition){return {...E.resolve(definition),initialTurns:definition.turns??E.resolve(definition).turns,sourceId:source.id,sourceTeam:source.team,sourceName:source.name,sourceOffense:{strength:effectiveStat(source,'strength'),innerPower:effectiveStat(source,'innerPower'),magicPenetration:effectiveStat(source,'magicPenetration'),armorPenetration:effectiveStat(source,'armorPenetration')},createdSourceTurn:source.turnCount||0,lastSourceEndTurn:source.turnCount||0,lastSourceTick:source.turnCount||0};}
 function beginSourceTurn(source,actors,{tick=()=>{}}={}){source.turnCount=(source.turnCount||0)+1;for(const target of actors)for(const [key,e] of Object.entries(target.buffs||{}))if(e.sourceId===source.id&&e.tickOn==='sourceStart'&&e.lastSourceTick<source.turnCount&&target.hp>0){e.lastSourceTick=source.turnCount;tick(target,key,e,'buffs');}return source.turnCount;}
-function endSourceTurn(source,actors,{expire=()=>{}}={}){for(const target of actors)for(const group of ['statuses','buffs'])for(const [key,e] of Object.entries(target[group]||{})){if(e.permanent||(e.durationClock==='target'?target!==source:e.sourceId!==source.id)||e.createdSourceTurn>=source.turnCount||e.lastSourceEndTurn>=source.turnCount)continue;e.lastSourceEndTurn=source.turnCount;e.turns--;if(e.turns<=0){delete target[group][key];expire(target,key,e,group);}}}
+function endSourceTurn(source,actors,{expire=()=>{}}={}){for(const target of actors)for(const group of ['statuses','buffs'])for(const [key,e] of Object.entries(target[group]||{})){if(e.permanent||(e.durationClock==='target'?target!==source:e.sourceId!==source.id)||e.createdSourceTurn>=source.turnCount||e.lastSourceEndTurn>=source.turnCount)continue;e.lastSourceEndTurn=source.turnCount;e.turns--;if(e.turns<=0){delete target[group][key];releaseHealthHold(target,e);expire(target,key,e,group);}}}
 function turnOrder(actors){const score=actor=>actor.initiative?.total??effectiveStat(actor,'agility'),agility=actor=>actor.initiative?.agility??effectiveStat(actor,'agility');return actors.map((actor,index)=>({actor,index})).sort((a,b)=>score(b.actor)-score(a.actor)||agility(b.actor)-agility(a.actor)||a.index-b.index).map(x=>x.actor);}
 function rollInitiative(actors,random=Math.random){for(const actor of actors){const roll=rollInt(1,20,random),agility=Math.floor(effectiveStat(actor,'agility'));actor.initiative={roll,agility,total:roll+agility};}return turnOrder(actors);}
 function supportMultiplier(stats,skill){if(skill?.activation==='item')return 1;return 1+(stats.passives?.supportOutput??stats.passiveFlags?.supportOutput??0);}
@@ -113,7 +128,7 @@ function skillBodyHTML(skill,stats,target=null){const out=[],type=damageTypeOf(d
  if(skill.cleanse&&skill.cleanseAllTypes)out.push('Giải 1 hiệu ứng bất lợi cũ nhất.');
  if(skill.cleanse&&!skill.cleanseAllTypes)out.push('Giải 1 bất lợi cũ nhất trong các loại: '+['poison','bleed','burn','slow','root','silence','disease'].map(type=>definitionLink(effectPrepared({type},stats))).join(', ')+'.');
  if(skill.regen)out.push(`Nhận ${effectReference({...skill.regen,type:'regen',healing:healingRange(skill.regen,stats)},stats)}.`);
- if(skill.shieldFlat||skill.shieldHealth||skill.shieldInnerPower)out.push(`Nhận ${effectReference({type:'shield',turns:skill.shieldTurns,amount:Math.floor(shieldAmount(skill,stats)*(1+(stats.healingBonus||0))*(1-(stats.statuses?.soulShock?.power||0))+1e-9)},stats)}.`);
+ if(skill.shieldFlat||skill.shieldHealth||skill.shieldInnerPower)out.push(`Nhận ${effectReference({type:'shield',turns:skill.shieldTurns,amount:Math.floor(shieldAmount(skill,stats)*(1+(stats.healingBonus||0))+1e-9)},stats)}.`);
  if(skill.minHealthRatio)out.push(`Chỉ dùng khi còn ít nhất ${round2(skill.minHealthRatio*100)}% Máu.`);
  if(skill.hpCost)out.push(`Tiêu hao ${Math.max(1,Math.floor((stats.maxhp||stats.health)*skill.hpCost))} Máu; không thể tự hạ gục.`);
  if(skill.dash&&!skill.tidalStep)out.push(`Lướt tới vị trí trống theo hướng đã chọn, tối đa ${formatDashRange(skill.range)} m; dừng trước vật cản, không tiêu hao quãng đường di chuyển.`);
@@ -149,5 +164,5 @@ function xpThreshold(level){
 }
 function xpRequired(level){return level>=MAX_LEVEL?0:xpThreshold(level);}
 function xpForMonster(level){const lv=Math.max(0,Math.floor(Number(level)||0));return 3*Math.max(1,Math.floor(4*Math.sqrt(lv)));}
-root.RemnantRules={MAX_LEVEL,CLASSES,STAT_SCHEMA,EXTRA_STATS,CREATION_STATS,DAMAGE_TYPES,escapeHTML,round2,formatDashRange,clampLevel,basicAttack,statsFor,aliases,energyRegen,effectiveStat,coefficient,damageTypeOf,damageSkillForTarget,damageRange,attackMultiplier,projectedDamageRange,foodAttackBonus,rawDamage,mitigate,finalDamageRange,damageAppearance,rollInt,hitChance,statusSucceeds,effectRequiresHit,createCooldown,cooldownRemaining,createTimedEffect,beginSourceTurn,endSourceTurn,turnOrder,rollInitiative,supportMultiplier,shieldAmount,healingRange,missingHealAmount,missingHealthTiers,receivedHealingBonus,targetAllowed,isArea,affected,effectPrepared,effectNameHTML,effectReference,skillMetadata,skillMetaHTML,skillBodyHTML,skillIconHTML,shotMarkStacks,armorIgnore,skillInfo,STATUS_LABELS,skillList,xpThreshold,xpRequired,xpForMonster,defaultLoadout:()=>[]};
+root.RemnantRules={MAX_LEVEL,CLASSES,STAT_SCHEMA,EXTRA_STATS,CREATION_STATS,DAMAGE_TYPES,escapeHTML,round2,formatDashRange,clampLevel,basicAttack,statsFor,aliases,energyRegen,effectiveStat,coefficient,damageTypeOf,damageSkillForTarget,damageRange,attackMultiplier,projectedDamageRange,foodAttackBonus,rawDamage,mitigate,finalDamageRange,damageAppearance,rollInt,hitChance,statusSucceeds,effectRequiresHit,createCooldown,cooldownRemaining,applyHealthHold,releaseHealthHold,createTimedEffect,beginSourceTurn,endSourceTurn,turnOrder,rollInitiative,supportMultiplier,shieldAmount,healingRange,missingHealAmount,missingHealthTiers,receivedHealingBonus,targetAllowed,isArea,affected,effectPrepared,effectNameHTML,effectReference,skillMetadata,skillMetaHTML,skillBodyHTML,skillIconHTML,shotMarkStacks,armorIgnore,skillInfo,STATUS_LABELS,skillList,xpThreshold,xpRequired,xpForMonster,defaultLoadout:()=>[]};
 })(globalThis);

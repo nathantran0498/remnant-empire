@@ -23,7 +23,7 @@ const LEGACY_XP_TOTALS=[0,0];
 for(let level=1;level<R.MAX_LEVEL;level++)LEGACY_XP_TOTALS[level+1]=LEGACY_XP_TOTALS[level]+R.xpRequired(level);
 const art=index=>({atlas:'samaira',index}),physical=(min,max,scale=1)=>({damageType:'physical',physical:{min:{base:min,strength:scale},max:{base:max,strength:scale}}});
 const NODES=[
- {id:'samaira-shot',name:'Hoàn Hồn Phá',level:1,icon:'✧',get:r=>({kind:'enemy',range:4.5,cost:12,cd:2,...physical(4+3*(r-1),7+3*(r-1)),status:{type:'soulShock',turns:2,chance:25+2.5*(r-1),requiresHit:true,power:.4}})},
+ {id:'samaira-shot',name:'Hoàn Hồn Phá',level:1,icon:'✧',get:r=>({kind:'enemy',range:4.5,cost:12,cd:2,...physical(4+3*(r-1),7+3*(r-1)),status:{type:'soulShock',turns:2,chance:25+2.5*(r-1),requiresHit:true}})},
  {id:'samaira-rose',name:'Bông Hồng Hào Hoa',level:5,icon:'❀',get:r=>({kind:'self',range:0,type:'bonus',cost:16,cd:4,buffs:[{type:'flourish',turns:2,amount:1.5,accuracy:6+3*(r-1)}]})},
  {id:'samaira-summon',name:'Triệu Hồi Quỷ Cẩu',level:10,icon:'♞',get:r=>({kind:'area',range:4,type:'bonus',cost:28,cd:10,summon:{rank:r,turns:4,health:[1.05,1.075,1.1,1.125,1.15,1.2,1.25][r-1],defense:[.75,.775,.8,.825,.85,.9,.95][r-1],evasion:[.5,.525,.55,.575,.6,.65,.7][r-1],min:[1.1,1.15,1.2,1.25,1.35,1.45,1.55][r-1],max:[1.25,1.3,1.4,1.45,1.55,1.65,1.75][r-1],chance:30+2.5*(r-1)}})},
  {id:'samaira-slash',name:'Trảm Hồn',level:15,icon:'☾',get:r=>({kind:'dash',dash:true,range:2,shape:'cone',length:1.8,angle:Math.PI/3,cost:28,cd:2,...physical(12+3*(r-1),17+3*(r-1),1.05),drain:.15+.025*(r-1)})},
