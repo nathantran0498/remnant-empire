@@ -9,6 +9,7 @@ test('actual summoned hounds have a dedicated portrait and an upright two-legged
  const {P,CP,Art:A,V}=model(),p=P.normalizeProgress(plain(fixture)),sam=CP.makeActor(p,'samaira'),def=CP.ability(p,'samaira-summon').summon,dog=CP.summon(sam,def,{x:3,y:7});
  for(const team of ['hero','enemy']){
   dog.team=team;const before=plain(dog);assert.equal(A.monsterRig(dog),'houndBrute');assert.equal(A.actionFor(dog,dog.basic,V.describe(dog.basic,dog)),'claw');assert.match(A.html(dog),/soul-hound-portrait/);assert.doesNotMatch(A.html(dog),/background-position/);
+  for(const rear of [false,true]){const pose=A.layout({...dog,fxRear:rear},0,0,100,1000),foot=rear?274:258;assert.equal(pose.baseline,foot);assert.ok(Math.abs(pose.dy+(foot-(pose.r[1]-pose.r[5]))*pose.scale)<1e-8,'painted paws meet the ground anchor');}
   assert.equal(A.identity(dog).sheet,'samaira');assert.equal(A.identity({...dog,fxRear:true}).index,12);assert.equal(A.groundMetrics(dog,100).rx,34);assert.deepEqual(plain(dog),before);
   dog.walk=1;dog.fxStride=.2;const first=A.layout(dog,0,0,100,1000);dog.fxStride=.23;assert.notDeepEqual(Array.from(first.mesh),Array.from(A.layout(dog,0,0,100,1000).mesh));delete dog.walk;
   const visual=V.describe(dog.basic,dog),release=V.duration(visual,'cast'),flight=V.duration(visual,'travel');dog.fxCast={start:1000,action:visual.monsterAction,style:visual.style,release,flight,duration:release+flight+V.duration(visual,'recover')};

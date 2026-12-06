@@ -65,3 +65,25 @@ test('new skills keep a coherent icon atlas and known green/violet combat visual
 test('Conduit preserves the original summon source of Curse and Parasite while keeping its cooldown on Sativa',()=>{for(const type of ['sativaCurse','parasite']){const h=scene(),minion=h.foe('caster-minion');minion.team='hero';minion.summonerId=h.a.id;h.ctx.actors.push(minion);h.a.passives.sativaConduit=100;const spec=type==='parasite'?h.skill('parasite').aura:h.skill('curse').aura;C.applyEffect(minion,h.b,spec,h.ctx,{roll:false});assert.equal(h.c.statuses[type].sourceId,minion.id);assert.equal(h.c.statuses[type].turns,2);assert.equal(h.c.statuses[type].sourceName,minion.name);assert.equal(R.cooldownRemaining(h.a.passiveCooldowns.sativaConduit,h.a.turnCount),4);}});
 
 test('Seal never adds the ordinary curse packet, even when a summon owns the old curse and reapplication fails',()=>{const h=scene();h.ally.summonerId=h.a.id;C.applyEffect(h.ally,h.b,h.skill('curse').aura,h.ctx,{roll:false});cast(h,'seal',1,[],h.ally);h.ally.buffs.sativaSeal.chance=0;const hp=h.b.hp;C.attack(h.b,h.ally,{id:'strike',name:'Strike',kind:'enemy',activation:'active',type:'action',range:2,guaranteedHit:true,damageType:'physical',physical:{min:{base:100},max:{base:100}}},h.ctx);assert.equal(hp-h.b.hp,30);assert.equal(h.b.statuses.sativaCurse.sourceId,h.ally.id);assert.equal(h.ally.shield,30);});
+
+
+test('reanimated monsters retain their original sprite, proportions, portrait and motion pack after saving',()=>{
+ const {W,Art,F}=m;
+ for(const [type,f] of Object.entries(W.FOES)){
+  if(['boss','miniboss'].includes(f.rank))continue;
+  const h=scene(),body=C.makeActor(W.enemyStats({type,level:55}),{team:'enemy',hp:0});
+  body.basic=N.kit(body)[0];
+  const u=S.makeReanimated(h.a,body,h.skill('raise'),{x:1,y:0},h.ctx);
+  assert.equal(u.classId,body.classId,type+' class');
+  assert.deepEqual(plain(Art.identity(u)),plain(Art.identity(body)),type+' sprite');
+  assert.equal(Art.heightFor(u),Art.heightFor(body),type+' size');
+  assert.equal(Art.combatPortrait(u),Art.combatPortrait(body),type+' portrait');
+  assert.deepEqual(plain(F.forUnit(u)),plain(F.forUnit(body)),type+' motion');
+  if(!body.classId){
+   const saved=plain(u);saved.classId='Hồi sinh';
+   assert.equal(C.restoreEffects(saved),true);assert.equal(C.restoreEffects(saved),false);
+   assert.equal(Art.heightFor(saved),Art.heightFor(body),type+' restored size');
+   assert.deepEqual(plain(F.forUnit(saved)),plain(F.forUnit(body)),type+' restored motion');
+  }
+ }
+});

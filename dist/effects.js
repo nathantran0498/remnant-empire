@@ -161,7 +161,7 @@ function details(spec){const e=resolve(spec),n=number;switch(e.type){case 'sativ
  case 'sativaCurse':return `${pct(e.ratio)} sát thương thực vừa gây ra + ${pct(e.retaliationHealth)} Máu tối đa kẻ tấn công + ${Math.max(1,Math.floor(e.retaliationAmount||0))} sát thương Phép`;
  case 'soulBind':return `Hồi ${pct(e.healingRatio)} Máu tối đa người đặt liên kết, tối thiểu ${e.healingMin} Máu mỗi lần`;
  case 'parasite':return `−${pct(e.power)} Nội năng · +${pct(e.power)} Năng lượng tiêu hao`;
- case 'soulShock':return e.healthHold?`Trần Máu còn 70% · Đang giữ ${n(e.healthHold.amount)} Máu`:'Trần Máu còn 70% · Tạm giữ 30% Máu tối đa, dừng ở 10% khi áp';case 'soulFire':return `${pct(e.healthRatio)} Máu tối đa + cấp nạn nhân, sát thương Phép mỗi lượt`;case 'flourish':return `+${n(e.amount)} m · +${Math.floor(e.accuracy)} Chính xác`;
+ case 'soulShock':return e.healthHold?`Trần Máu còn 70% · Đang giữ ${e.healthHold.amount>0?Math.max(1,Math.floor(e.healthHold.amount)):0} Máu`:'Trần Máu còn 70% · Tạm giữ 30% Máu tối đa, dừng ở 10% khi áp';case 'soulFire':return `${pct(e.healthRatio)} Máu tối đa + cấp nạn nhân, sát thương Phép mỗi lượt`;case 'flourish':return `+${n(e.amount)} m · +${Math.floor(e.accuracy)} Chính xác`;
  case 'slow':return `−${pct(e.power)} Tốc độ`;
  case 'bleed':case 'burn':case 'poison':return `${pct(e.healthRatio)} Máu tối đa mỗi lượt, sát thương ${e.damageType==='true'?'Chuẩn':'Phép'}`;
  case 'armorBreak':return `−${pct(e.power)} Giáp`;case 'resistBreak':return `−${pct(e.power)} Kháng phép`;

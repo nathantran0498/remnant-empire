@@ -11,7 +11,20 @@ for(const standalone of [false,true])for(const legacy of [false,true])test(`rank
  m.snapshot=plain({mainHero:main,allies:[],enemies,order:[main,...enemies].map(a=>a.id),turnIndex:0,round:2,turn:main.id,turnStarted:true,traps:[],zones:[]});
  const h=setup({create:false,battle:false,standalone,saved:plain(p)});try{
   const restored=[];const original=h.window.RemnantCombat.restoreEffects;h.window.RemnantCombat.restoreEffects=unit=>{restored.push(unit);return original(unit);};h.$('#continue-character').click();await until(()=>h.$('#battle-loading').hidden);await h.ready();
-  const unit=restored.find(u=>u.id==='hero');assert.ok(unit);assert.equal(unit.maxhp,700);assert.equal(unit.hp,legacy?100:60);const button=h.$('[data-effect="soulShock"][data-effect-unit="hero"]');assert.ok(button);button.click();assert.match(h.$('#effect-bubble').textContent,/70%/);assert.match(h.$('#effect-bubble').textContent,/250/);assert.match(h.$('#effect-bubble').textContent,/không hồi sinh/);assert.doesNotMatch(h.$('#effect-bubble').textContent,/giảm lượng hồi|−40%|NaN|undefined/);
+  const unit=restored.find(u=>u.id==='hero');assert.ok(unit);assert.equal(unit.maxhp,700);assert.equal(unit.hp,legacy?100:60);const gray=h.$('#hero-hp-fill').parentElement.querySelector('.health-locked-fill');assert.equal(gray.hidden,false);assert.ok(Math.abs(parseFloat(gray.style.width)-30)<1e-8);assert.equal(h.$('#hero-hp').textContent,legacy?'100 / 700':'60 / 700');const button=h.$('[data-effect="soulShock"][data-effect-unit="hero"]');assert.ok(button);button.click();assert.match(h.$('#effect-bubble').textContent,/70%/);assert.match(h.$('#effect-bubble').textContent,/250/);assert.match(h.$('#effect-bubble').textContent,/không hồi sinh/);assert.doesNotMatch(h.$('#effect-bubble').textContent,/giảm lượng hồi|−40%|NaN|undefined/);
   h.window.RemnantCombat.cleanse(unit,1,{actors:restored},true);assert.equal(unit.maxhp,1000);assert.equal(unit.hp,legacy?350:310);
+ }finally{h.window.close();}
+});
+
+for(const standalone of [false,true])test(`fractional Hoang Hon health and lethal damage display whole numbers (${standalone?'bundle':'source'})`,async()=>{
+ const h=setup({create:false,battle:false,standalone,saved:{version:10,inventoryVersion:1,name:'Whole HP',classId:'Fighter',level:60,opening:{completed:true}}});
+ try{
+  const C=h.window.RemnantCombat,units=[],make=C.makeActor,start=C.startTurn;let ctx;
+  C.makeActor=(...args)=>{const u=make(...args);units.push(u);return u;};C.startTurn=(u,c)=>{ctx=c;return start(u,c);};h.rules.CLASSES.Fighter.base.agility=10000;
+  h.$('#continue-character').click();h.window.RemnantGame.navigate('battle');await h.ready();const hero=units.findLast(u=>u.id==='hero'),foe=units.findLast(u=>u.team==='enemy');
+  foe.maxhp=101;foe.hp=35;C.applyEffect(hero,foe,{type:'soulShock',turns:2},ctx,{roll:false});h.$(`[data-unit="${foe.id}"]`).click();await until(()=>h.$('#target-panel').dataset.targetId===foe.id);
+  assert.equal(h.$('[data-target-hp]').textContent,'10 / 70');assert.doesNotMatch(h.$(`[data-unit="${foe.id}"]`).getAttribute('aria-label'),/10\.1|70\.7/);
+  const gray=h.$('#target-panel .health-locked-fill');assert.equal(gray.hidden,false);assert.ok(Math.abs(parseFloat(gray.style.width)-30)<1e-8);
+  C.damage(foe,100,{source:hero,type:'true'},ctx);const number=h.$(`#damage-numbers [data-damage-unit="${foe.id}"]`);assert.ok(number);assert.match(number.textContent,/^[1-9]\d*$/);assert.equal(number.textContent,'10');assert.doesNotMatch(number.getAttribute('aria-label'),/10\.1/);await new Promise(resolve=>setImmediate(resolve));
  }finally{h.window.close();}
 });

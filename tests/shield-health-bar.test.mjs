@@ -65,3 +65,23 @@ for(const standalone of [false,true])test(`live shield grants, absorption, break
   assert.equal(heroMeter.querySelectorAll('.shield-fill').length,1,'re-rendering never duplicates the shield segment');
  }finally{h.dom.window.close();}
 });
+
+
+test('Hoang Hon reserves the gray end of HP meters, including fractional HP and shield overflow',()=>{
+ const h=setup({battle:false});try{
+  const U=h.window.RemnantUI,unit={hp:10.1,maxhp:70.7,shield:0,statuses:{soulShock:{healthHold:{maxhp:101,amount:24.9,released:false}}}};
+  const meter=h.window.document.createElement('div');meter.innerHTML='<i></i>';
+  const before=JSON.stringify(unit),state=U.renderHealthMeter(meter,unit),gray=meter.querySelector('.health-locked-fill');
+  assert.equal(U.healthText(unit),'10 / 70');assert.ok(Math.abs(state.locked-.3)<1e-8);
+  assert.ok(Math.abs(parseFloat(gray.style.left)-70)<1e-8);assert.ok(Math.abs(parseFloat(gray.style.width)-30)<1e-8);assert.equal(gray.hidden,false);
+  assert.match(meter.getAttribute('aria-valuetext'),/10 \/ 70 Máu.*30%/);
+  const calls=[],g={fillStyle:'',fillRect(...args){calls.push({color:this.fillStyle,args});}};
+  U.drawHealthBar(g,unit,10,20,100,5);const locked=calls.find(c=>c.color==='#80858f');assert.ok(Math.abs(locked.args[0]-80)<1e-8);assert.ok(Math.abs(locked.args[2]-30)<1e-8);
+  assert.equal(JSON.stringify(unit),before,'presentation does not alter held HP');
+  for(const shield of [20,200]){unit.shield=shield;const s=U.renderHealthMeter(meter,unit);assert.ok(s.health+s.barrier<=s.available+1e-8);assert.ok(Math.abs(s.locked-.3)<1e-8);}
+  unit.hp=.01;assert.equal(U.healthBarState(unit).hp,1);assert.equal(U.combatAmount(.01),1);assert.equal(U.combatAmount(10.1),10);assert.equal(U.combatAmount(0),0);
+  unit.hp=0;assert.equal(U.healthBarState(unit).hp,0);assert.equal(U.healthBarState(unit).barrier,0);
+  unit.statuses.soulShock.healthHold.released=true;U.renderHealthMeter(meter,unit);assert.equal(gray.hidden,true);
+  delete unit.statuses.soulShock;U.renderHealthMeter(meter,unit);assert.equal(gray.hidden,true);assert.equal(meter.querySelectorAll('.health-locked-fill').length,1);
+ }finally{h.window.close();}
+});

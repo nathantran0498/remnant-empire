@@ -1,27 +1,35 @@
 (function(root){
   'use strict';
   const $=selector=>document.querySelector(selector),surfaces=new Map(),selects=new Map();
+  const combatAmount=value=>Number.isFinite(Number(value))&&Number(value)>0?Math.max(1,Math.floor(Number(value))):0;
+  function healthText(unit={}){const state=healthBarState(unit);return `${state.hp} / ${state.maxhp}${state.shield?` +${state.shield}`:''}`;}
   function healthBarState(unit={}){
-    const positive=value=>Number.isFinite(Number(value))?Math.max(0,Math.floor(Number(value))):0;
-    const maxhp=positive(unit.maxhp),hp=Math.min(maxhp,positive(unit.hp)),shield=hp>0?positive(unit.shield):0;
-    const capacity=Math.max(1,maxhp,hp+shield),ratio=maxhp>0?hp/maxhp:0;
-    return {hp,maxhp,shield,health:hp/capacity,barrier:shield/capacity,color:ratio>=.75?'#22c55e':ratio>=.5?'#86efac':ratio>=.25?'#f59e0b':'#ef4444'};
+    const positive=value=>Number.isFinite(Number(value))?Math.max(0,Number(value)):0;
+    const rawMax=positive(unit.maxhp),rawHP=Math.min(rawMax,positive(unit.hp)),rawShield=rawHP>0?positive(unit.shield):0;
+    const hold=unit.statuses?.soulShock?.healthHold,original=hold&&!hold.released?positive(hold.maxhp):0;
+    const locked=original>rawMax?1-rawMax/original:0,available=1-locked;
+    const capacity=Math.max(1,rawMax,rawHP+rawShield),ratio=rawMax>0?rawHP/rawMax:0;
+    return {hp:combatAmount(rawHP),maxhp:combatAmount(rawMax),shield:combatAmount(rawShield),locked,available,health:rawHP/capacity*available,barrier:rawShield/capacity*available,color:ratio>=.75?'#22c55e':ratio>=.5?'#86efac':ratio>=.25?'#f59e0b':'#ef4444'};
   }
   function renderHealthMeter(meter,unit){
     const state=healthBarState(unit),fill=meter.querySelector('i');
     let shield=meter.querySelector('.shield-fill');
     if(!shield){shield=meter.ownerDocument.createElement('i');shield.className='shield-fill';shield.setAttribute('aria-hidden','true');meter.append(shield);}
+    let locked=meter.querySelector('.health-locked-fill');
+    if(!locked){locked=meter.ownerDocument.createElement('i');locked.className='health-locked-fill';locked.setAttribute('aria-hidden','true');meter.append(locked);}
     meter.classList.add('health-meter');fill.classList.add('health-fill');
     fill.style.width=state.health*100+'%';fill.style.background=state.color;
     shield.hidden=!state.shield;shield.style.left=state.health*100+'%';shield.style.width=state.barrier*100+'%';
+    locked.hidden=!state.locked;locked.style.left=state.available*100+'%';locked.style.width=state.locked*100+'%';
     meter.setAttribute('role','progressbar');meter.setAttribute('aria-label','Máu và Khiên Ảo');meter.setAttribute('aria-valuemin','0');meter.setAttribute('aria-valuemax',String(state.maxhp));meter.setAttribute('aria-valuenow',String(state.hp));
-    meter.setAttribute('aria-valuetext',`${state.hp} / ${state.maxhp} Máu${state.shield?` · ${state.shield} Khiên Ảo`:''}`);
+    meter.setAttribute('aria-valuetext',`${state.hp} / ${state.maxhp} Máu${state.shield?` · ${state.shield} Khiên Ảo`:''}${state.locked?' · 30% trần Máu đang bị giữ':''}`);
     return state;
   }
   function drawHealthBar(g,unit,x,y,width=50,height=5){
     const state=healthBarState(unit),health=state.health*width,shield=state.barrier*width;
     g.fillStyle=state.color;g.fillRect(x,y,health,height);
     if(shield>0){g.fillStyle='#54b6ff';g.fillRect(x+health,y,shield,height);g.fillStyle='#b4e7ff';g.fillRect(x+health,y,shield,Math.min(1,height*.2));}
+    if(state.locked){g.fillStyle='#80858f';g.fillRect(x+state.available*width,y,state.locked*width,height);}
     return state;
   }
   let activeAnchor=null,tooltipPinned=false,tooltipTimer=null,lastPointer='mouse',openSelect=null,lastModalTrigger=null,surfaceOrder=[];
@@ -162,5 +170,5 @@
   definition.addEventListener('mouseenter',()=>{clearTimeout(definitionTimer);clearTimeout(tooltipTimer);document.dispatchEvent(new CustomEvent('remnant-definition-enter'));});definition.addEventListener('mouseleave',event=>{hideDefinition();if(!tooltip.contains(event.relatedTarget)&&!definition.contains(event.relatedTarget)&&!tooltipPinned)scheduleTooltipClose();document.dispatchEvent(new CustomEvent('remnant-definition-leave',{detail:event.relatedTarget}));});
   new MutationObserver(()=>{if(definitionAnchor&&hidden(definitionAnchor))hideDefinition();}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
   addEventListener('resize',hideDefinition);addEventListener('scroll',event=>{if(!event.target.closest?.('#definition-bubble,#skill-bubble,#game-tooltip'))hideDefinition();},true);
-  root.RemnantUI={healthBarState,renderHealthMeter,drawHealthBar,hideTooltip,showTooltip,refreshTooltip,syncSelect,registerPopup,announcePopup,openModal,closeModal};
+  root.RemnantUI={combatAmount,healthText,healthBarState,renderHealthMeter,drawHealthBar,hideTooltip,showTooltip,refreshTooltip,syncSelect,registerPopup,announcePopup,openModal,closeModal};
 })(globalThis);

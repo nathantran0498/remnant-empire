@@ -143,7 +143,7 @@ function identity(unit={}){if(unit.companionId==='anastasia'||unit.classId==='An
  if(unit.companionId==='robin'||unit.classId==='Robin')return {sheet:'robin',index:unit.fxRear?4:0,frames:4};
  if(unit.companionId==='zagreus'||unit.classId==='Zagreus')return {sheet:'zagreus',index:unit.fxRear?4:0,frames:4};
  if(unit.companionId==='sativa'||unit.classId==='Sativa')return {sheet:'sativa',index:unit.fxRear?4:0,frames:4};
- if(unit.companionId==='samaira'||unit.classId==='Samaira')return {sheet:'samaira',index:unit.fxRear?4:0,frames:4};if(unit.species==='soulHound')return {sheet:'samaira',index:unit.fxRear?12:8,frames:4};
+ if(unit.companionId==='samaira'||unit.classId==='Samaira')return {sheet:'samaira',index:unit.fxRear?4:0,frames:4};if(unit.species==='soulHound')return {sheet:'samaira',index:unit.fxRear?12:8,frames:4,baseline:unit.fxRear?274:258};
  if(unit.classId&&CLASS_ROWS.includes(unit.classId))return {sheet:unit.gender==='female'?(unit.fxRear?'femalerear':'female'):(unit.fxRear?'rear':'heroes'),index:CLASS_ROWS.indexOf(unit.classId)*4,frames:4};
  const id=unit.foeType||unit.species||unit.archetype||unit.id;
  const valeIndex=VALE_ART.indexOf(id);
@@ -193,9 +193,9 @@ function indicator(g,unit,x,y,height,now=0,{selected=true,preview=false}={}){con
 
 const layoutMetrics=new Map();
 function metrics(def){
- const key=def.sheet+':'+def.index+':'+def.frames;
+ const key=def.sheet+':'+def.index+':'+def.frames+':'+(def.baseline??'');
  let data=layoutMetrics.get(key);
- if(!data){const base=ATLAS[def.sheet].rects.slice(def.index,def.index+def.frames);data={baseline:ATLAS[def.sheet].baseline??Math.max(...base.map(v=>v[1]-v[5]+v[3])),bodyHeight:ATLAS[def.sheet].bodyHeight??Math.max(...base.map(v=>v[3]))};layoutMetrics.set(key,data);}
+ if(!data){const base=ATLAS[def.sheet].rects.slice(def.index,def.index+def.frames);data={baseline:def.baseline??ATLAS[def.sheet].baseline??Math.max(...base.map(v=>v[1]-v[5]+v[3])),bodyHeight:ATLAS[def.sheet].bodyHeight??Math.max(...base.map(v=>v[3]))};layoutMetrics.set(key,data);}
  return data;
 }
 const MESH_COLS=4,MESH_ROWS=4;
@@ -277,6 +277,10 @@ function spriteLayout(unit,x,y,height,now=0){
  const {baseline,bodyHeight}=metrics(def),scale=height/bodyHeight;
  const flying=FLYING_FOES.includes(unit.foeType||unit.species),flap=flying&&!m.still&&!['down','frozen'].includes(m.state)?Math.sin(now/135):0;
  const f={def,im,m,sheet,r,scale,baseline,flap,flying,dx:(sx-tx-tw/2)*scale,dy:(sy-ty-baseline)*scale,dw:sw*scale,dh:sh*scale};
+ // A commanded hound leap moves its ground projection and shadow together.
+ // The vertical arc is separate and ends exactly at the planted paw anchor.
+ const leap=unit.species==='soulHound'&&unit.samairaMotion;
+ if(leap&&now>=leap.start&&now<leap.start+leap.duration&&!m.still&&unit.hp>0){const t=clamp((now-leap.start)/Math.max(1,leap.duration)),worldScale=height/(80*heightFor(unit))*60;f.groundX=(leap.from.x-leap.to.x)*(1-t)*worldScale;f.groundY=(leap.from.y-leap.to.y)*(1-t)*worldScale;m.offset=0;m.lean=0;m.lift-=Math.sin(t*Math.PI)*height*.4*80/height;}
  f.mesh=meshGeometry(f,height,now);return f;
 }
 const alphaCache=new WeakMap();
@@ -316,7 +320,7 @@ function meshSample(f,x,y){
 // Invert the exact rendered pose; alpha sampling excludes names, HP bars, shadows and empty atlas pixels.
 function hitTest(unit,px,py,x,y,height,now=0){
  const f=spriteLayout(unit,x,y,height,now),{m,r,scale,flying,flap,dx,dy,dw,dh}=f;
- let u=(px-x-m.offset*height/80)*m.facing,v=py-y-m.lift*height/80+(flying?height*(.12+.025*flap):0);
+ let u=(px-x-(f.groundX||0)-m.offset*height/80)*m.facing,v=py-y-(f.groundY||0)-m.lift*height/80+(flying?height*(.12+.025*flap):0);
  const c=Math.cos(m.lean),s=Math.sin(m.lean),lx=(u*c+v*s)/(m.scaleX||1),ly=(-u*s+v*c)/((m.state==='down'?.55:1)*(m.scaleY||1));
  if(f.mesh){const sample=meshSample(f,lx,ly);if(!sample)return false;const alpha=f.im&&spriteAlpha(f.im),sx=Math.min(r[2]-1,Math.max(0,Math.floor(sample.u*r[2]))),sy=Math.min(r[3]-1,Math.max(0,Math.floor(sample.v*r[3])));return alpha?alpha.pixels[((r[1]+sy)*alpha.width+r[0]+sx)*4+3]>=32:true;}
  const sy=(ly-dy)/scale;
@@ -346,7 +350,7 @@ function draw(g,unit,x,y,height,now=0,{collapse=null}={}){
  const f=spriteLayout(unit,x,y,height,now),{def,im,m,r,scale,flap,flying,dx,dy,dw,dh}=f;if(!im)return false;
  const [sx,atlasY,sw,sh]=r,recolored=def.filter?recoloredSprite(def,im):null;
  const source=recolored?.canvas||im,sy=atlasY-(recolored?.top||0);
- actorShadow(g,unit,x,y,height);
+ x+=f.groundX||0;y+=f.groundY||0;actorShadow(g,unit,x,y,height);
  if(m.state==='walk'&&!m.still&&!flying){g.save();g.globalAlpha*=.11;const dustX=x-m.facing*height*.1;g.fillStyle='#c3b597';g.beginPath();g.ellipse(dustX,y+1,height*.15*(1+Math.abs(m.step)),height*.04,0,0,TAU);g.fill();g.restore();}
  g.save();
  const lift=flying?height*(.12+.025*flap)*(1-(collapse??0)):0;

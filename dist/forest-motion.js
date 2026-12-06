@@ -9,7 +9,8 @@ const CLIPS={
  shaman:{names:['idle','walk','bolt','fire','pulse','ward'],pace:.85,projectiles:[2,3],skills:{attack:2,'npc-mage-fire':3,'npc-mage-pulse':4,'npc-mage-ward':5},actions:{cast:2,guard:5}},
  alpha:{names:['idle','walk','bite','rend','roar','hunt'],pace:1.1,skills:{attack:2,'npc-alpha-rend':3,'npc-alpha-roar':4,'npc-alpha-hunt':5},actions:{bite:2,roar:4,guard:5}}
 };
-const PACKS=[{region:'irrawa',SHEETS,CLIPS},...(root.RemnantMotionPacks||[])];
+const HOUND_SHEET=/* HOUND_SHEET_START */{"width":1056,"height":1056,"cols":6,"rows":6,"baseline":164,"bodyHeight":124,"rects":[[34,39,107,124,0,-1,176,176],[212,40,105,125,176,1,176,176],[390,40,105,124,352,0,176,176],[565,41,106,124,528,1,176,176],[740,41,106,124,704,1,176,176],[915,40,107,125,880,1,176,176],[31,218,105,122,0,176,176,176],[208,220,106,121,176,177,176,176],[384,219,108,121,352,176,176,176],[560,219,103,122,528,177,176,176],[737,218,107,123,704,177,176,176],[919,218,102,123,880,177,176,176],[33,392,107,124,0,352,176,176],[206,391,122,125,176,352,176,176],[376,390,125,127,352,353,176,176],[548,392,137,125,528,353,176,176],[735,393,125,124,704,353,176,176],[911,393,117,123,880,352,176,176],[28,576,116,117,0,529,176,176],[207,573,114,118,176,527,176,176],[378,568,122,123,352,527,176,176],[550,569,141,122,528,527,176,176],[733,571,132,121,704,528,176,176],[914,570,114,122,880,528,176,176],[29,765,111,104,0,705,176,176],[196,758,127,110,176,704,176,176],[365,756,142,112,352,704,176,176],[545,761,150,107,528,704,176,176],[735,771,121,97,704,704,176,176],[911,754,116,115,880,705,176,176],[32,919,114,126,0,881,176,176],[206,911,122,133,176,880,176,176],[378,909,119,135,352,880,176,176],[554,917,117,126,528,879,176,176],[734,919,116,126,704,881,176,176],[912,917,112,127,880,880,176,176]]}/* HOUND_SHEET_END */;
+const PACKS=[{region:'summon',SHEETS:{soulHound:HOUND_SHEET},CLIPS:{soulHound:{names:['idle','walk','claw','sweep','pounce','stagger'],pace:1.05,idleMs:180,skills:{attack:2,'samaira-commanded-pounce':4,'samaira-hound-landing':4,'samaira-cross-pounce':4},actions:{claw:2,slash:3,cleave:3,pounce:4,guard:5}}}},{region:'irrawa',SHEETS,CLIPS},...(root.RemnantMotionPacks||[])];
 const clamp=n=>Math.max(0,Math.min(1,n));
 const active=(cast,now)=>cast&&now>=cast.start&&now<cast.start+cast.duration;
 const phaseOffset=(unit,type)=>Array.from(String(unit.id||type)).reduce((n,c)=>n+c.charCodeAt(0),0)*19;
@@ -24,7 +25,9 @@ function sample(unit,now=0,{still=false,state='idle'}={}){
  const {clip}=def,cast=active(unit.fxCast,now)?unit.fxCast:!unit.walk&&active(unit.fxProc,now)?unit.fxProc:unit.fxCast,elapsed=cast?now-cast.start:-1;
  let row=0,frame=0;
  if(!still&&!['down','frozen'].includes(state)){
-  if(cast&&elapsed>=0&&elapsed<cast.duration){
+  if(def.type==='soulHound'&&state==='hit'){row=5;frame=Math.min(5,Math.floor(clamp((now-(unit.hit||0))/240)*6));}
+  else if(def.type==='soulHound'&&active(unit.samairaMotion,now)){row=4;frame=Math.min(5,Math.floor(clamp((now-unit.samairaMotion.start)/Math.max(1,unit.samairaMotion.duration))*6));}
+  else if(cast&&elapsed>=0&&elapsed<cast.duration){
    row=clip.skills[cast.skillId]??clip.actions[cast.action]??2;
    const release=Math.max(0,cast.release??cast.duration*.3),flight=Math.max(0,cast.flight??cast.duration*.5),projectile=clip.projectiles?.includes(row);
    if(elapsed<release){const phases=projectile?[0,1,2,3]:[0,1,2];frame=phases[Math.min(phases.length-1,Math.floor(elapsed/Math.max(1,release)*phases.length))];}
