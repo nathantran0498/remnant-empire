@@ -17,7 +17,7 @@ const CATALOG={
 const STAT_GROWTH_MULTIPLIER=1.25,XP_VERSION=2;
 for(const companion of Object.values(CATALOG))for(const key of Object.keys(companion.growth))companion.growth[key]=Number((companion.growth[key]*STAT_GROWTH_MULTIPLIER).toFixed(8));
 // Final per-level Cynthia tuning, after the shared growth multiplier.
-Object.assign(CATALOG.cynthia.growth,{strength:1.6242,innerPower:.644,armor:1.273,magicResist:1.273});
+Object.assign(CATALOG.cynthia.growth,{strength:1.685,innerPower:.65,armor:1.32,magicResist:1.32});
 function xpRequired(level){level=R.clampLevel(level);return level===R.MAX_LEVEL?0:Math.max(1,Math.round(R.xpRequired(level)*2/3));}
 const LEGACY_XP_TOTALS=[0,0];
 for(let level=1;level<R.MAX_LEVEL;level++)LEGACY_XP_TOTALS[level+1]=LEGACY_XP_TOTALS[level]+R.xpRequired(level);
