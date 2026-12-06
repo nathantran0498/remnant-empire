@@ -279,7 +279,7 @@ function spriteLayout(unit,x,y,height,now=0){
  const f={def,im,m,sheet,r,scale,baseline,flap,flying,dx:(sx-tx-tw/2)*scale,dy:(sy-ty-baseline)*scale,dw:sw*scale,dh:sh*scale};
  // A commanded hound leap moves its ground projection and shadow together.
  // The vertical arc is separate and ends exactly at the planted paw anchor.
- const leap=unit.species==='soulHound'&&unit.samairaMotion;
+ const leap=unit.species==='soulHound'?unit.samairaMotion:unit.wrathMotion;
  if(leap&&now>=leap.start&&now<leap.start+leap.duration&&!m.still&&unit.hp>0){const t=clamp((now-leap.start)/Math.max(1,leap.duration)),worldScale=height/(80*heightFor(unit))*60;f.groundX=(leap.from.x-leap.to.x)*(1-t)*worldScale;f.groundY=(leap.from.y-leap.to.y)*(1-t)*worldScale;m.offset=0;m.lean=0;m.lift-=Math.sin(t*Math.PI)*height*.4*80/height;}
  f.mesh=meshGeometry(f,height,now);return f;
 }

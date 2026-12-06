@@ -199,7 +199,16 @@ const SATIVA_EXTRA_NODES=[
  {id:'sativa-renew',name:'Độc Thực Hoán Linh',level:60,get:r=>({kind:'area',range:4.5,radius:1.6,cost:78,cd:6,...mindStrike(38+3*(r-1),44+3*(r-1),1.05+.025*Math.floor((r-1)/2)),sativaRefresh:{own:50+5*(r-1),other:30+5*(r-1)}})},
  {id:'sativa-final',name:'Tam Chú Tận Diệt',level:65,get:r=>({kind:'enemy',range:4.5,cost:86,cd:8,...mindStrike(45+3*(r-1),51+3*(r-1),1.05+.025*Math.floor((r-1)/2)),sativaFinal:.1+.01*(r-1),sativaNoInnate:true})}
 ].map((n,index)=>({...n,ownerId:'sativa',sativaExpansion:true,icon:'✧',activation:n.activation||'active',art:{atlas:'sativa-extra',index,rows:2},prereqs:[]}));
-const nodesFor=id=>[...baseNodesFor(id),...(lv30Nodes[id]?[lv30Nodes[id]]:[]),...(id==='anastasia'?ANASTASIA_EXTRA_NODES:id==='bruno'?BRUNO_EXTRA_NODES:id==='carlia'?CARLIA_EXTRA_NODES:id==='fleurdelys'?FLEURDELYS_EXTRA_NODES:id==='robin'?ROBIN_EXTRA_NODES:id==='samaira'?SAMAIRA_EXTRA_NODES:id==='sativa'?SATIVA_EXTRA_NODES:[])];
+const WRATHNAR_EXTRA_NODES=[
+ {id:'wrathnar-hamstring',name:'Hãm Cước',level:35,get:r=>({kind:'enemy',range:1.5,cost:52,cd:4,...physical(16+2*(r-1),22+2*(r-1),1),statuses:[{type:'slow',turns:1,power:.3,chance:45+2.5*(r-1),requiresHit:true},{type:'offBalance',turns:1,power:.25,chance:30+2.5*(r-1),requiresHit:true}]})},
+ {id:'wrathnar-steadfast',name:'Bất Thoái Hiên Ngang',level:40,activation:'passive',get:r=>({cd:2,passive:{wrathStand:{defense:.08+.02*(r-1),healing:.1+.02*(r-1)}}})},
+ {id:'wrathnar-line',name:'Hộ Tuyến',level:45,get:r=>({kind:'buff',canSelf:false,range:3,type:'bonus',cost:58,cd:4,shieldFlat:12+4*(r-1),shieldHealth:.04+.005*(r-1),shieldTurns:2,buffs:[{type:'wrathLine',turns:2}]})},
+ {id:'wrathnar-disarm',name:'Tỏa Giới',level:50,get:r=>({kind:'enemy',range:1.5,cost:64,cd:6,...physical(30+2*(r-1),36+2*(r-1),1),wrathDisarm:45+2.5*(r-1)})},
+ {id:'wrathnar-dominion',name:'Trấn Uy',level:55,activation:'passive',get:r=>({cd:4,passive:{wrathDread:.15+.025*(r-1)}})},
+ {id:'wrathnar-crash',name:'Thiên Phá',level:60,get:r=>({kind:'area',range:3.5,radius:1.8,cost:72,cd:6,...physical(35+2*(r-1),41+2*(r-1),1),wrathLeap:true,statuses:[{type:'armorBreak',turns:2,power:.25,chance:40+2.5*(r-1),requiresHit:true},{type:'stun',turns:1,chance:20+2.5*(r-1),requiresHit:true}]})},
+ {id:'wrathnar-sovereign',name:'Hùng Bá Tứ Phương',level:65,get:r=>({kind:'self',range:0,type:'bonus',cost:80,cd:8,buffs:[{type:'wrathMight',turns:2,defense:.1+.02*(r-1),evasion:4+r-1,ratio:.15+.025*(r-1),cap:.04+.005*(r-1)}]})}
+].map((n,index)=>({...n,ownerId:'wrathnar',wrathExpansion:true,icon:'⚒',activation:n.activation||'active',art:{atlas:'wrathnar-extra',index,rows:2},prereqs:[]}));
+const nodesFor=id=>[...baseNodesFor(id),...(lv30Nodes[id]?[lv30Nodes[id]]:[]),...(id==='anastasia'?ANASTASIA_EXTRA_NODES:id==='bruno'?BRUNO_EXTRA_NODES:id==='carlia'?CARLIA_EXTRA_NODES:id==='fleurdelys'?FLEURDELYS_EXTRA_NODES:id==='robin'?ROBIN_EXTRA_NODES:id==='samaira'?SAMAIRA_EXTRA_NODES:id==='sativa'?SATIVA_EXTRA_NODES:id==='wrathnar'?WRATHNAR_EXTRA_NODES:[])];
 const nodeById=id=>typeof id==='string'?nodesFor(id.split('-',1)[0]).find(n=>n.id===id):undefined;
 const statSchema=id=>[...R.STAT_SCHEMA,...R.EXTRA_STATS,...(['wrathnar','robin'].includes(id)?[['armorPenetration','Xuyên Giáp','Bỏ qua một phần Giáp khi gây sát thương Vật lý.']]:[]),...(id==='sativa'?[['magicPenetration','Xuyên Kháng phép','Bỏ qua một phần Kháng phép khi gây sát thương Phép.']]:[])];
 const integer=(v,max=1e9)=>Math.min(max,Math.max(0,Math.floor(Number(v)||0)));
@@ -236,7 +245,7 @@ function normalize(p){
   }
   s.gearRanks=G.normalize(id,old.gearRanks,test?R.MAX_LEVEL:s.level);
   for(const n of nodes){
-   if(n.level<=s.level)s.ranks[n.id]=Math.min(integer(old.ranks?.[n.id],MAX_SKILL_RANK),points(s),id==='cynthia'||n.robinExpansion||n.samairaExpansion||n.sativaExpansion?s.level-n.level+1:MAX_SKILL_RANK);
+   if(n.level<=s.level)s.ranks[n.id]=Math.min(integer(old.ranks?.[n.id],MAX_SKILL_RANK),points(s),id==='cynthia'||n.robinExpansion||n.samairaExpansion||n.sativaExpansion||n.wrathExpansion?s.level-n.level+1:MAX_SKILL_RANK);
   }
   // Restore learned skills first so legacy saves keep every purchased rank.
   s.basicRank=Math.max(1,Math.min(integer(old.basicRank,MAX_BASIC_RANK),1+points(s),id==='cynthia'?s.level:MAX_BASIC_RANK));

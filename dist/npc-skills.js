@@ -206,7 +206,7 @@ function areaAims(unit,skill,targets){
  const points=[],seen=new Set(),range=skill.range||0;
  const add=p=>{let dx=p.x-unit.x,dy=p.y-unit.y,d=Math.hypot(dx,dy);if(skill.shape&&d<1e-6)return;if(d>range&&d>0)p={x:unit.x+dx/d*range,y:unit.y+dy/d*range};const key=p.x.toFixed(3)+':'+p.y.toFixed(3);if(!seen.has(key)){seen.add(key);points.push(p);}};
  const near=targets.filter(t=>distance(unit,t)<=range+(skill.radius||0)+.001).slice(0,8);
- for(const target of near)add(target);
+ for(const target of near){add(target);if(skill.wrathLeap)for(const r of [.9,1.4])for(let i=0;i<12;i++)add({x:target.x+Math.cos(i*Math.PI/6)*r,y:target.y+Math.sin(i*Math.PI/6)*r});}
  for(let i=0;i<near.length;i++)for(let j=i+1;j<near.length;j++){
   const a=near[i],b=near[j];
   if(skill.shape){const da=distance(unit,a),db=distance(unit,b),dx=(a.x-unit.x)/Math.max(.001,da)+(b.x-unit.x)/Math.max(.001,db),dy=(a.y-unit.y)/Math.max(.001,da)+(b.y-unit.y)/Math.max(.001,db);if(Math.hypot(dx,dy)>.001)add({x:unit.x+dx*range,y:unit.y+dy*range});}
@@ -243,7 +243,7 @@ function attackPlan(unit,observers,ctx,{visible=()=>true,landingNear=()=>null,lo
    const point=self?unit:aim;
    if(area&&!skill.shape&&!self&&ctx.terrainFree?.(point)===false)continue;
    const targets=(area?R.affected(skill,landing||unit,point,observers):[aim]).filter(t=>t.hp>0&&(skill.overWalls||visible(landing||unit,t)));
-   if(!targets.length||root.RemnantSativa?.castReason(unit,skill,targets,{...ctx,castPoint:point})||root.RemnantTide?.castReason(unit,skill,targets,ctx)||root.RemnantBruno?.castReason(unit,skill,targets,{...ctx,castPoint:point}))continue;
+   if(!targets.length||root.RemnantWrathnar?.castReason(unit,skill,targets,{...ctx,castPoint:point})||root.RemnantSativa?.castReason(unit,skill,targets,{...ctx,castPoint:point})||root.RemnantTide?.castReason(unit,skill,targets,ctx)||root.RemnantBruno?.castReason(unit,skill,targets,{...ctx,castPoint:point}))continue;
    const cost=C.skillCost(unit,skill),affordability=cost/(Math.max(1,unit.mana)+reserve*2);
    let score=0,kills=0;
    for(const victim of targets){
@@ -332,7 +332,7 @@ function supportPlan(unit,all,enemies,attack,visible,dashFrom,summonNear,ctx={})
   for(const target of potential){
    if(skill.kind==='buff'&&!R.targetAllowed(skill,unit,target,distance(unit,target)))continue;
    const cost=C.skillCost(unit,skill);
-   let value=(root.RemnantCarlia?.supportValue(unit,target,skill,enemies)||0)+(root.RemnantTide?.supportValue(unit,target,skill,enemies)||0),point=null,summonPoint=null;
+   let value=(root.RemnantWrathnar?.supportValue(unit,target,skill,enemies)||0)+(root.RemnantCarlia?.supportValue(unit,target,skill,enemies)||0)+(root.RemnantTide?.supportValue(unit,target,skill,enemies)||0),point=null,summonPoint=null;
    if(skill.npcSummon){
     if(all.some(ally=>ally.hp>0&&ally.summonerId===unit.id))continue;
     summonPoint=summonNear?.(unit);
