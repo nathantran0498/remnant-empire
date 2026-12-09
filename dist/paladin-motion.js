@@ -1,0 +1,10 @@
+(function(root){
+'use strict';
+// Paladin owns its body poses and timings; painted gender/view/action files are independent.
+const row=n=>Array.from({length:6},(_,i)=>n*6+i),action=(n,{impact=[3],recovery=[4,5]}={})=>({frames:row(n),windup:[n*6,n*6+1,n*6+2],strike:impact.map(i=>n*6+i),recover:recovery.map(i=>n*6+i)});
+const bankNames=['idle','walk','hammer','bash','prayer','guard','invoke','leap','hit','stun'];
+const clips={idle:{frames:row(0)},walk:{frames:row(1)},hammer:action(2),slam:action(2,{impact:[3,4],recovery:[5]}),bash:action(3),prayer:action(4),guard:action(5),invoke:action(6),leap:{frames:row(7),windup:[42,43],strike:[44,45],recover:[46,47]},landing:{frames:[45,46,47],windup:[45],strike:[45,46],recover:[47]},hit:{frames:row(8)},stun:{frames:row(9)},riposte:{frames:[32,33,20,21,22,23],windup:[32,33,20],strike:[21],recover:[22,23]}};
+const skills={attack:'hammer','paladin-smite':'hammer','paladin-shield':'guard','paladin-bash':'bash','paladin-blessing':'prayer','paladin-judgment':'invoke','paladin-leap':'leap','paladin-resilience':'guard','paladin-verdict':'hammer','paladin-divine-blessing':'prayer','paladin-amplify':'prayer','paladin-radiance':'invoke','paladin-heavenhammer':'slam','paladin-protection-seal':'guard','paladin-sanctuary':'invoke','paladin-edict':'hammer','paladin-purelight':'prayer','paladin-sunlight':'invoke','paladin-divine-sentence':'slam','paladin-celestial-dome':'guard','paladin-dragonquake':'slam','paladin-aftershock-hit':'slam'};
+const pack={classId:'Paladin',genders:{male:root.RemnantPaladinMaleMotion,female:root.RemnantPaladinFemaleMotion},bankNames,clips,skills,defaultClip:'hammer',received:{heal:'prayer',shield:'guard'},styles:{hammer:'hammer',heavy:'hammer',bash:'bash',verdict:'hammer',quake:'slam',radiance:'invoke',holybeam:'invoke',blessing:'prayer',heal:'prayer',energy:'prayer',shield:'guard',armor:'guard',counter:'guard'},effects:{divineBlessing:'prayer',damageWard:'guard',guardianSeal:'guard',pureLight:'prayer',sunlightWard:'guard',celestialDome:'guard'},hitMs:300};
+root.RemnantPaladinMotion=pack;root.RemnantClassMotion.register('Paladin',pack);
+})(globalThis);

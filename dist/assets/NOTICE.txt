@@ -115,3 +115,15 @@ Beast Vale creature motion atlases (shadow leopard, black wolf, mutant crab, sto
 Veyrath Alpha: five original AI-generated 36-pose creature atlases, Maren sprite, portraits/skill icons and shared realistic scenery atlas. Original source images remain in generated_images outside the game package. Pond and terrain details are cached; windmill sails are separately animated.
 
 Arragona farm refresh: world-farm.webp, world-fields.webp and world-livestock.webp contain original AI-generated scenery, unique whole-field landscapes and 48 authored idle livestock poses. Source PNGs are preserved in generated_images outside the runtime package. Crop beds and fences are cached.
+
+Fighter motion: separate male/female and front/rear authored pose atlases, generated for this game from the existing Fighter designs.
+
+Paladin male/female body animations: original AI-assisted painted poses, independently packed by gender, view and action.
+
+Rogue male/female body animations: original AI-assisted painted poses, separate gender, view and action textures.
+
+Ranger male/female body animations: original AI-assisted painted poses, separate gender, view and action textures.
+
+Warlock male/female open-grimoire models and body animations: original AI-assisted painted poses, separate gender/view/action textures.
+
+Wizard male/female staff and free-hand body animations: original AI-assisted painted poses, separate gender/view/action textures.

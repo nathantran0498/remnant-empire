@@ -1,0 +1,10 @@
+(function(root){
+'use strict';
+// Staff and free-hand casting are authored separately for each gender and view.
+const row=n=>Array.from({length:6},(_,i)=>n*6+i),action=(n,{windup=[0,1,2],impact=[3],recovery=[4,5]}={})=>({frames:row(n),windup:windup.map(i=>n*6+i),strike:impact.map(i=>n*6+i),recover:recovery.map(i=>n*6+i)});
+const bankNames=['idle','walk','bolt','fire','frost','storm','ritual','ward','gale','blink','hit','stun'];
+const clips={idle:{frames:row(0)},walk:{frames:row(1)},bolt:action(2),fire:action(3),frost:action(4),storm:action(5),ritual:action(6),ward:action(7),gale:action(8,{impact:[3,4],recovery:[5]}),blink:action(9),hit:{frames:row(10)},stun:{frames:row(11)},riposte:action(2),volley:{...action(4,{windup:[0,1],impact:[2,3,4],recovery:[5]}),burst:{windup:[24,25],steps:[[26,27],[26,27],[26,27],[28,29]],recover:[29]}}};
+const skills={attack:'bolt','wizard-fire':'fire','wizard-shield':'ward','wizard-inner-fire':'ritual','wizard-frost':'frost','wizard-meteor':'ritual','wizard-shock':'storm','wizard-poison-pool':'frost','wizard-fireball':'fire','wizard-gale':'gale','wizard-breath':'ward','wizard-mastery':'ritual','wizard-greatfire':'fire','wizard-iceprison':'frost','wizard-fortified':'ward','wizard-exorcism':'bolt','wizard-fangshards':'volley','wizard-thundernova':'storm','wizard-eternalmana':'ritual','wizard-blink':'blink','wizard-goldbind':'bolt'};
+const pack={classId:'Wizard',genders:{male:root.RemnantWizardMaleMotion,female:root.RemnantWizardFemaleMotion},bankNames,clips,skills,defaultClip:'bolt',received:{heal:'ward',shield:'ward'},transits:{'wizard-blink':'blink'},bursts:{'wizard-fangshards':4},burstStepRatio:{'wizard-fangshards':.5},styles:{arcane:'bolt',fire:'fire',fireball:'fire',meteor:'ritual',ice:'frost',frost:'frost',lightning:'storm',shock:'storm',wind:'gale',shield:'ward',armor:'ward',heal:'ward',energy:'ritual',blessing:'ritual',teleport:'blink'},effects:{iceArmor:'ward',fortifiedMagic:'ward',arcaneMastery:'ritual'},hitMs:280};
+root.RemnantWizardMotion=pack;root.RemnantClassMotion.register('Wizard',pack);
+})(globalThis);

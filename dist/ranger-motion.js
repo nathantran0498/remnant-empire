@@ -1,0 +1,10 @@
+(function(root){
+'use strict';
+// Ranger body animation is isolated by gender/view/action, including the two bow releases.
+const row=n=>Array.from({length:6},(_,i)=>n*6+i),action=(n,shoot=false)=>({frames:row(n),windup:(shoot?[0,1,2,3]:[0,1,2]).map(i=>n*6+i),strike:(shoot?[4]:[3]).map(i=>n*6+i),recover:(shoot?[5]:[4,5]).map(i=>n*6+i)});
+const bankNames=['idle','walk','shoot','power','rain','trap','smoke','retreat','focus','twin','hit','stun'];
+const clips={idle:{frames:row(0)},walk:{frames:row(1)},shoot:action(2,true),power:action(3,true),rain:action(4,true),trap:action(5),smoke:action(6),retreat:action(7),focus:action(8),twin:{frames:row(9),windup:[54,55],strike:[56,57,58],recover:[59],burst:{windup:[54,55],steps:[[56,57],[58,59]],recover:[59]}},hit:{frames:row(10)},stun:{frames:row(11)},riposte:action(2,true)};
+const skills={attack:'shoot','ranger-shot':'shoot','ranger-snare':'trap','ranger-retreat':'focus','ranger-focus':'focus','ranger-pierce':'power','ranger-thorns':'trap','ranger-hawkeye':'focus','ranger-rain':'rain','ranger-survival':'focus','ranger-volley':'power','ranger-tempest':'power','ranger-twin':'twin','ranger-starpursuit':'focus','ranger-venomtrap':'trap','ranger-bloodspirit':'focus','ranger-smokecloud':'smoke','ranger-ragearrow':'power','ranger-soulbreak':'focus','ranger-remnantbow':'focus','ranger-sovereign':'power'};
+const pack={classId:'Ranger',genders:{male:root.RemnantRangerMaleMotion,female:root.RemnantRangerFemaleMotion},bankNames,clips,skills,defaultClip:'shoot',received:{heal:'focus',shield:'focus'},moves:{'ranger-retreat':'retreat'},reverseMoves:['ranger-retreat'],bursts:{'ranger-twin':2},styles:{arrow:'shoot',piercing:'power',precision:'focus',snare:'trap',thorns:'trap',explosiveArrow:'power',arrowrain:'rain',smoke:'smoke',evade:'retreat',step:'retreat',enchant:'focus',blessing:'focus',heal:'focus',energy:'focus',shield:'focus',armor:'focus'},effects:{precision:'focus',starPursuit:'focus',trapHaste:'focus',rangerFury:'focus',soulbreakCharge:'focus',remnantCharge:'focus',borrowedStats:'focus'},hitMs:280};
+root.RemnantRangerMotion=pack;root.RemnantClassMotion.register('Ranger',pack);
+})(globalThis);

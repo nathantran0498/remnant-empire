@@ -25,6 +25,7 @@ ATLAS.beastvale={width:960,height:320,cols:3,rows:1,rects:[
 ]};
 // Frame atlases share the same texture cache, draw path and alpha picking as all actors.
 for(const pack of root.RemnantForestMotion?.PACKS||[])for(const [type,sheet]of Object.entries(pack.SHEETS))ATLAS[pack.region+'-'+type]=sheet;
+for(const [key,sheet]of Object.entries(root.RemnantClassMotion?.sheets()||{}))ATLAS[key]=sheet;
 ATLAS.maren={width:144,height:192,cols:1,rows:1,rects:[[0,0,144,192,0,0,144,192]]};
 const VALE_ART=['mutantCrab','stormRaptor','greatScorpion'];
 ATLAS.envoy={width:289,height:360,cols:1,rows:1,rects:[[0,0,289,360,0,0,289,360]]};
@@ -137,7 +138,7 @@ function creatureMotion(unit,now,m,castActive,elapsed){
  m.offset*=m.facing;
  return m;
 }
-function identity(unit={}){if(unit.companionId==='anastasia'||unit.classId==='Anastasia')return {sheet:'anastasia',index:unit.fxRear?4:0,frames:4};if(unit.companionId==='cynthia'||unit.classId==='Cynthia')return {sheet:'cynthia',index:unit.fxRear?4:0,frames:4};if(unit.companionId==='fleurdelys'||unit.classId==='Fleurdelys')return {sheet:'fleurdelys',index:unit.fxRear?4:0,frames:4};if(unit.companionId==='bruno'||unit.classId==='Bruno')return {sheet:'bruno',index:unit.fxRear?4:0,frames:4};
+function identity(unit={}){const classModel=root.RemnantClassMotion?.forUnit(unit);if(classModel?.pack.replaceBase)return {sheet:classModel.model.views[classModel.view].clips.idle.sheet,index:0,frames:6};if(unit.companionId==='anastasia'||unit.classId==='Anastasia')return {sheet:'anastasia',index:unit.fxRear?4:0,frames:4};if(unit.companionId==='cynthia'||unit.classId==='Cynthia')return {sheet:'cynthia',index:unit.fxRear?4:0,frames:4};if(unit.companionId==='fleurdelys'||unit.classId==='Fleurdelys')return {sheet:'fleurdelys',index:unit.fxRear?4:0,frames:4};if(unit.companionId==='bruno'||unit.classId==='Bruno')return {sheet:'bruno',index:unit.fxRear?4:0,frames:4};
  if(unit.companionId==='carlia'||unit.classId==='Carlia')return {sheet:'carlia',index:unit.fxRear?4:0,frames:4};
  if(unit.companionId==='wrathnar'||unit.classId==='Wrathnar')return {sheet:'wrathnar',index:unit.fxRear?4:0,frames:4};
  if(unit.companionId==='robin'||unit.classId==='Robin')return {sheet:'robin',index:unit.fxRear?4:0,frames:4};
@@ -267,11 +268,11 @@ function meshGeometry(f,height,now){
 }
 function spriteLayout(unit,x,y,height,now=0){
  let def=identity(unit),im=texture(def.sheet);
- const m=motion(unit,now),authored=root.RemnantForestMotion?.sample(unit,now,m);
+ const m=motion(unit,now),authored=root.RemnantClassMotion?.sample(unit,now,m)||root.RemnantForestMotion?.sample(unit,now,m);
  if(authored&&texture(authored.sheet)){
-  def={sheet:authored.sheet,index:0,frames:36};im=texture(def.sheet);
+  def={sheet:authored.sheet,index:0,frames:authored.frames||36};im=texture(def.sheet);
   Object.assign(m,{authored:true,clip:authored.name,frame:authored.frame,scaleX:1,scaleY:1,lift:-(unit.fxLeapHeight||0)});
-  if(!['hit','dodge','down'].includes(m.state)){m.lean=0;m.offset=0;}
+  if(!['hit','dodge','down'].includes(m.state)||authored.classId&&m.state==='hit'){m.lean=0;m.offset=0;}
  }
  if(!m.rig&&['bat','racule'].includes(unit.foeType||unit.species)&&m.state==='idle'&&!m.still&&def.frames>1)m.frame=[0,1,0,2][Math.floor(now/135)%4];if(unit.companionId==='samaira'&&unit.fxRanged&&m.frame===3){def.index=4;}const {sheet,r}=crop(def,m.frame),[sx,sy,sw,sh,tx,ty,tw,th]=r;
  const {baseline,bodyHeight}=metrics(def),scale=height/bodyHeight;
@@ -372,6 +373,7 @@ function draw(g,unit,x,y,height,now=0,{collapse=null}={}){
  else if(!m.rig&&def.frames===1&&!def.fixed&&!m.still&&m.state!=='down'){
   const strips=8;for(let i=0;i<strips;i++){const top=Math.floor(sh*i/strips),bottom=Math.floor(sh*(i+1)/strips),weight=Math.sin(i/strips*Math.PI),sway=(m.state==='walk'?m.step*1.2:Math.sin(now/850+(unit.x||0))*.35)*height/80*weight;g.drawImage(source,sx,sy+top,sw,bottom-top,dx+sway,dy+top*scale,dw,(bottom-top)*scale+.15*height/80);}
  }else g.drawImage(source,sx,sy,sw,sh,dx,dy,dw,dh);
+ if(m.authored)root.RemnantClassMotion?.drawOverlay(g,unit,height,now,m);
  g.restore();return true;
 }
 function portraitHTML(unit={}){const row=CLASS_ROWS.indexOf(unit.classId);if(row<0)return '';const gender=unit.gender==='female'?'female':'male',index=row+(gender==='female'?6:0);return `<span class="actor-art actor-portrait class-portrait" data-actor-sheet="portraits" data-actor-id="${unit.classId}" data-portrait-gender="${gender}" data-portrait-index="${index}" aria-hidden="true" style="--portrait-x:${index%3*50}%;--portrait-y:${Math.floor(index/3)*100/3}%"></span>`;}

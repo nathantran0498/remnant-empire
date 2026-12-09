@@ -1332,3 +1332,9 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 .skill-value-heal{color:#78e29a}
 .skill-value-shield{color:#8bd4ff}
 .skill-value b,.skill-value strong,.skill-damage b,.skill-damage strong{color:inherit}
+
+/* Stable open-grimoire base model for full-body UI and missing action textures. */
+.actor-art[data-actor-sheet="warlock-male-front-idle"]{background-image:url("actor-warlock-male-front-idle.webp")}
+.actor-art[data-actor-sheet="warlock-male-rear-idle"]{background-image:url("actor-warlock-male-rear-idle.webp")}
+.actor-art[data-actor-sheet="warlock-female-front-idle"]{background-image:url("actor-warlock-female-front-idle.webp")}
+.actor-art[data-actor-sheet="warlock-female-rear-idle"]{background-image:url("actor-warlock-female-rear-idle.webp")}

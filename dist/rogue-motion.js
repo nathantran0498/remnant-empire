@@ -1,0 +1,10 @@
+(function(root){
+'use strict';
+// Rogue's independently painted gender/view/action strips. These are presentation-only mappings.
+const row=n=>Array.from({length:6},(_,i)=>n*6+i),action=(n,{windup=[0,1,2],impact=[3],recovery=[4,5]}={})=>({frames:row(n),windup:windup.map(i=>n*6+i),strike:impact.map(i=>n*6+i),recover:recovery.map(i=>n*6+i)});
+const bankNames=['idle','walk','slash','thrust','throw','smoke','dash','enchant','flurry','fan','hit','stun'];
+const clips={idle:{frames:row(0)},walk:{frames:row(1)},slash:action(2),thrust:action(3),throw:action(4),smoke:action(5),dash:action(6),enchant:action(7),flurry:action(8,{windup:[0,1],impact:[2,3],recovery:[4,5]}),fan:action(9),hit:{frames:row(10)},stun:{frames:row(11)},riposte:{frames:[37,38,14,15,16,17],windup:[37,38,14],strike:[15],recover:[16,17]}};
+const skills={attack:'slash','rogue-dagger':'throw','rogue-evasion':'dash','rogue-finisher':'throw','rogue-keen':'enchant','rogue-step':'dash','rogue-backstab':'thrust','rogue-enchant':'enchant','rogue-assassinate':'thrust','rogue-trial':'enchant','rogue-mirage':'enchant','rogue-storm':'fan','rogue-opportunist':'thrust','rogue-smoke':'smoke','rogue-celestial-step':'dash','rogue-poison-twin':'flurry','rogue-void-step':'enchant','rogue-blade-fan':'fan','rogue-heartbreak':'thrust','rogue-reprisal':'throw','rogue-reprisal-hit':'throw','rogue-death-seal':'enchant'};
+const pack={classId:'Rogue',genders:{male:root.RemnantRogueMaleMotion,female:root.RemnantRogueFemaleMotion},bankNames,clips,skills,defaultClip:'slash',received:{heal:'enchant',shield:'enchant'},moves:{'rogue-void-step':'dash'},reactions:{'rogue-reprisal-hit':'throw'},styles:{stab:'thrust',heavy:'thrust',cleave:'slash',dagger:'throw',daggerstorm:'fan',smoke:'smoke',step:'dash',evade:'dash',assassinate:'thrust',enchant:'enchant',mirage:'enchant',curse:'enchant',heal:'enchant',energy:'enchant',blessing:'enchant',shield:'enchant',armor:'enchant'},effects:{evasionBuff:'dash',nextMove:'dash',enchant:'enchant',mirage:'enchant',executionStep:'enchant',celestialStep:'enchant'},hitMs:260};
+root.RemnantRogueMotion=pack;root.RemnantClassMotion.register('Rogue',pack);
+})(globalThis);

@@ -21,7 +21,7 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
  window.addEventListener('error',event=>{if(event.error||event.target?.matches?.('script[data-game-build],link[data-game-style]'))fail();},true);
 })();
 </script>
-<link rel="stylesheet" href="assets/style-1.0.0-848856043616.css" data-game-style>
+<link rel="stylesheet" href="assets/style-1.0.0-cf3b8b362ff7.css" data-game-style>
 </head>
 <body>
 <div id="game-loader" role="status" aria-live="polite" aria-label="Đang tải Remnant of the Empire">
@@ -124,6 +124,278 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
 
 <img id="actor-texture-hostiles" src="assets/actor-hostiles.webp" alt="" aria-hidden="true" hidden>
 <img id="actor-texture-rear" src="assets/actor-rear.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-fighter-male-front-idle" src="assets/actor-fighter-male-front-idle.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-fighter-male-front-walk" src="assets/actor-fighter-male-front-walk.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-fighter-male-front-slash" src="assets/actor-fighter-male-front-slash.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-fighter-male-front-overhead" src="assets/actor-fighter-male-front-overhead.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-fighter-male-front-sweep" src="assets/actor-fighter-male-front-sweep.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-fighter-male-front-heal" src="assets/actor-fighter-male-front-heal.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-fighter-male-front-guard" src="assets/actor-fighter-male-front-guard.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-fighter-male-front-charge" src="assets/actor-fighter-male-front-charge.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-fighter-male-front-hit" src="assets/actor-fighter-male-front-hit.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-fighter-male-front-stun" src="assets/actor-fighter-male-front-stun.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-fighter-male-rear-idle" src="assets/actor-fighter-male-rear-idle.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-fighter-male-rear-walk" src="assets/actor-fighter-male-rear-walk.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-fighter-male-rear-slash" src="assets/actor-fighter-male-rear-slash.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-fighter-male-rear-overhead" src="assets/actor-fighter-male-rear-overhead.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-fighter-male-rear-sweep" src="assets/actor-fighter-male-rear-sweep.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-fighter-male-rear-heal" src="assets/actor-fighter-male-rear-heal.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-fighter-male-rear-guard" src="assets/actor-fighter-male-rear-guard.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-fighter-male-rear-charge" src="assets/actor-fighter-male-rear-charge.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-fighter-male-rear-hit" src="assets/actor-fighter-male-rear-hit.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-fighter-male-rear-stun" src="assets/actor-fighter-male-rear-stun.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-fighter-female-front-idle" src="assets/actor-fighter-female-front-idle.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-fighter-female-front-walk" src="assets/actor-fighter-female-front-walk.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-fighter-female-front-slash" src="assets/actor-fighter-female-front-slash.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-fighter-female-front-overhead" src="assets/actor-fighter-female-front-overhead.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-fighter-female-front-sweep" src="assets/actor-fighter-female-front-sweep.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-fighter-female-front-heal" src="assets/actor-fighter-female-front-heal.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-fighter-female-front-guard" src="assets/actor-fighter-female-front-guard.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-fighter-female-front-charge" src="assets/actor-fighter-female-front-charge.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-fighter-female-front-hit" src="assets/actor-fighter-female-front-hit.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-fighter-female-front-stun" src="assets/actor-fighter-female-front-stun.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-fighter-female-rear-idle" src="assets/actor-fighter-female-rear-idle.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-fighter-female-rear-walk" src="assets/actor-fighter-female-rear-walk.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-fighter-female-rear-slash" src="assets/actor-fighter-female-rear-slash.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-fighter-female-rear-overhead" src="assets/actor-fighter-female-rear-overhead.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-fighter-female-rear-sweep" src="assets/actor-fighter-female-rear-sweep.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-fighter-female-rear-heal" src="assets/actor-fighter-female-rear-heal.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-fighter-female-rear-guard" src="assets/actor-fighter-female-rear-guard.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-fighter-female-rear-charge" src="assets/actor-fighter-female-rear-charge.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-fighter-female-rear-hit" src="assets/actor-fighter-female-rear-hit.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-fighter-female-rear-stun" src="assets/actor-fighter-female-rear-stun.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-paladin-male-front-idle" src="assets/actor-paladin-male-front-idle.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-paladin-male-front-walk" src="assets/actor-paladin-male-front-walk.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-paladin-male-front-hammer" src="assets/actor-paladin-male-front-hammer.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-paladin-male-front-bash" src="assets/actor-paladin-male-front-bash.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-paladin-male-front-prayer" src="assets/actor-paladin-male-front-prayer.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-paladin-male-front-guard" src="assets/actor-paladin-male-front-guard.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-paladin-male-front-invoke" src="assets/actor-paladin-male-front-invoke.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-paladin-male-front-leap" src="assets/actor-paladin-male-front-leap.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-paladin-male-front-hit" src="assets/actor-paladin-male-front-hit.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-paladin-male-front-stun" src="assets/actor-paladin-male-front-stun.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-paladin-male-rear-idle" src="assets/actor-paladin-male-rear-idle.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-paladin-male-rear-walk" src="assets/actor-paladin-male-rear-walk.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-paladin-male-rear-hammer" src="assets/actor-paladin-male-rear-hammer.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-paladin-male-rear-bash" src="assets/actor-paladin-male-rear-bash.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-paladin-male-rear-prayer" src="assets/actor-paladin-male-rear-prayer.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-paladin-male-rear-guard" src="assets/actor-paladin-male-rear-guard.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-paladin-male-rear-invoke" src="assets/actor-paladin-male-rear-invoke.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-paladin-male-rear-leap" src="assets/actor-paladin-male-rear-leap.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-paladin-male-rear-hit" src="assets/actor-paladin-male-rear-hit.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-paladin-male-rear-stun" src="assets/actor-paladin-male-rear-stun.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-paladin-female-front-idle" src="assets/actor-paladin-female-front-idle.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-paladin-female-front-walk" src="assets/actor-paladin-female-front-walk.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-paladin-female-front-hammer" src="assets/actor-paladin-female-front-hammer.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-paladin-female-front-bash" src="assets/actor-paladin-female-front-bash.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-paladin-female-front-prayer" src="assets/actor-paladin-female-front-prayer.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-paladin-female-front-guard" src="assets/actor-paladin-female-front-guard.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-paladin-female-front-invoke" src="assets/actor-paladin-female-front-invoke.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-paladin-female-front-leap" src="assets/actor-paladin-female-front-leap.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-paladin-female-front-hit" src="assets/actor-paladin-female-front-hit.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-paladin-female-front-stun" src="assets/actor-paladin-female-front-stun.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-paladin-female-rear-idle" src="assets/actor-paladin-female-rear-idle.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-paladin-female-rear-walk" src="assets/actor-paladin-female-rear-walk.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-paladin-female-rear-hammer" src="assets/actor-paladin-female-rear-hammer.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-paladin-female-rear-bash" src="assets/actor-paladin-female-rear-bash.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-paladin-female-rear-prayer" src="assets/actor-paladin-female-rear-prayer.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-paladin-female-rear-guard" src="assets/actor-paladin-female-rear-guard.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-paladin-female-rear-invoke" src="assets/actor-paladin-female-rear-invoke.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-paladin-female-rear-leap" src="assets/actor-paladin-female-rear-leap.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-paladin-female-rear-hit" src="assets/actor-paladin-female-rear-hit.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-paladin-female-rear-stun" src="assets/actor-paladin-female-rear-stun.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-male-front-idle" src="assets/actor-rogue-male-front-idle.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-male-front-walk" src="assets/actor-rogue-male-front-walk.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-male-front-slash" src="assets/actor-rogue-male-front-slash.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-male-front-thrust" src="assets/actor-rogue-male-front-thrust.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-male-front-throw" src="assets/actor-rogue-male-front-throw.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-male-front-smoke" src="assets/actor-rogue-male-front-smoke.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-male-front-dash" src="assets/actor-rogue-male-front-dash.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-male-front-enchant" src="assets/actor-rogue-male-front-enchant.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-male-front-flurry" src="assets/actor-rogue-male-front-flurry.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-male-front-fan" src="assets/actor-rogue-male-front-fan.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-male-front-hit" src="assets/actor-rogue-male-front-hit.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-male-front-stun" src="assets/actor-rogue-male-front-stun.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-male-rear-idle" src="assets/actor-rogue-male-rear-idle.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-male-rear-walk" src="assets/actor-rogue-male-rear-walk.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-male-rear-slash" src="assets/actor-rogue-male-rear-slash.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-male-rear-thrust" src="assets/actor-rogue-male-rear-thrust.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-male-rear-throw" src="assets/actor-rogue-male-rear-throw.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-male-rear-smoke" src="assets/actor-rogue-male-rear-smoke.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-male-rear-dash" src="assets/actor-rogue-male-rear-dash.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-male-rear-enchant" src="assets/actor-rogue-male-rear-enchant.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-male-rear-flurry" src="assets/actor-rogue-male-rear-flurry.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-male-rear-fan" src="assets/actor-rogue-male-rear-fan.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-male-rear-hit" src="assets/actor-rogue-male-rear-hit.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-male-rear-stun" src="assets/actor-rogue-male-rear-stun.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-female-front-idle" src="assets/actor-rogue-female-front-idle.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-female-front-walk" src="assets/actor-rogue-female-front-walk.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-female-front-slash" src="assets/actor-rogue-female-front-slash.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-female-front-thrust" src="assets/actor-rogue-female-front-thrust.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-female-front-throw" src="assets/actor-rogue-female-front-throw.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-female-front-smoke" src="assets/actor-rogue-female-front-smoke.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-female-front-dash" src="assets/actor-rogue-female-front-dash.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-female-front-enchant" src="assets/actor-rogue-female-front-enchant.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-female-front-flurry" src="assets/actor-rogue-female-front-flurry.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-female-front-fan" src="assets/actor-rogue-female-front-fan.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-female-front-hit" src="assets/actor-rogue-female-front-hit.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-female-front-stun" src="assets/actor-rogue-female-front-stun.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-female-rear-idle" src="assets/actor-rogue-female-rear-idle.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-female-rear-walk" src="assets/actor-rogue-female-rear-walk.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-female-rear-slash" src="assets/actor-rogue-female-rear-slash.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-female-rear-thrust" src="assets/actor-rogue-female-rear-thrust.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-female-rear-throw" src="assets/actor-rogue-female-rear-throw.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-female-rear-smoke" src="assets/actor-rogue-female-rear-smoke.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-female-rear-dash" src="assets/actor-rogue-female-rear-dash.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-female-rear-enchant" src="assets/actor-rogue-female-rear-enchant.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-female-rear-flurry" src="assets/actor-rogue-female-rear-flurry.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-female-rear-fan" src="assets/actor-rogue-female-rear-fan.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-female-rear-hit" src="assets/actor-rogue-female-rear-hit.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-rogue-female-rear-stun" src="assets/actor-rogue-female-rear-stun.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-male-front-idle" src="assets/actor-ranger-male-front-idle.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-male-front-walk" src="assets/actor-ranger-male-front-walk.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-male-front-shoot" src="assets/actor-ranger-male-front-shoot.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-male-front-power" src="assets/actor-ranger-male-front-power.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-male-front-rain" src="assets/actor-ranger-male-front-rain.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-male-front-trap" src="assets/actor-ranger-male-front-trap.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-male-front-smoke" src="assets/actor-ranger-male-front-smoke.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-male-front-retreat" src="assets/actor-ranger-male-front-retreat.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-male-front-focus" src="assets/actor-ranger-male-front-focus.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-male-front-twin" src="assets/actor-ranger-male-front-twin.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-male-front-hit" src="assets/actor-ranger-male-front-hit.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-male-front-stun" src="assets/actor-ranger-male-front-stun.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-male-rear-idle" src="assets/actor-ranger-male-rear-idle.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-male-rear-walk" src="assets/actor-ranger-male-rear-walk.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-male-rear-shoot" src="assets/actor-ranger-male-rear-shoot.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-male-rear-power" src="assets/actor-ranger-male-rear-power.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-male-rear-rain" src="assets/actor-ranger-male-rear-rain.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-male-rear-trap" src="assets/actor-ranger-male-rear-trap.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-male-rear-smoke" src="assets/actor-ranger-male-rear-smoke.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-male-rear-retreat" src="assets/actor-ranger-male-rear-retreat.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-male-rear-focus" src="assets/actor-ranger-male-rear-focus.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-male-rear-twin" src="assets/actor-ranger-male-rear-twin.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-male-rear-hit" src="assets/actor-ranger-male-rear-hit.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-male-rear-stun" src="assets/actor-ranger-male-rear-stun.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-female-front-idle" src="assets/actor-ranger-female-front-idle.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-female-front-walk" src="assets/actor-ranger-female-front-walk.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-female-front-shoot" src="assets/actor-ranger-female-front-shoot.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-female-front-power" src="assets/actor-ranger-female-front-power.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-female-front-rain" src="assets/actor-ranger-female-front-rain.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-female-front-trap" src="assets/actor-ranger-female-front-trap.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-female-front-smoke" src="assets/actor-ranger-female-front-smoke.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-female-front-retreat" src="assets/actor-ranger-female-front-retreat.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-female-front-focus" src="assets/actor-ranger-female-front-focus.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-female-front-twin" src="assets/actor-ranger-female-front-twin.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-female-front-hit" src="assets/actor-ranger-female-front-hit.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-female-front-stun" src="assets/actor-ranger-female-front-stun.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-female-rear-idle" src="assets/actor-ranger-female-rear-idle.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-female-rear-walk" src="assets/actor-ranger-female-rear-walk.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-female-rear-shoot" src="assets/actor-ranger-female-rear-shoot.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-female-rear-power" src="assets/actor-ranger-female-rear-power.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-female-rear-rain" src="assets/actor-ranger-female-rear-rain.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-female-rear-trap" src="assets/actor-ranger-female-rear-trap.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-female-rear-smoke" src="assets/actor-ranger-female-rear-smoke.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-female-rear-retreat" src="assets/actor-ranger-female-rear-retreat.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-female-rear-focus" src="assets/actor-ranger-female-rear-focus.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-female-rear-twin" src="assets/actor-ranger-female-rear-twin.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-female-rear-hit" src="assets/actor-ranger-female-rear-hit.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-ranger-female-rear-stun" src="assets/actor-ranger-female-rear-stun.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-male-front-idle" src="assets/actor-warlock-male-front-idle.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-wizard-male-front-idle" src="assets/actor-wizard-male-front-idle.webp" alt="" hidden>
+<img id="actor-texture-wizard-male-front-walk" src="assets/actor-wizard-male-front-walk.webp" alt="" hidden>
+<img id="actor-texture-wizard-male-front-bolt" src="assets/actor-wizard-male-front-bolt.webp" alt="" hidden>
+<img id="actor-texture-wizard-male-front-fire" src="assets/actor-wizard-male-front-fire.webp" alt="" hidden>
+<img id="actor-texture-wizard-male-front-frost" src="assets/actor-wizard-male-front-frost.webp" alt="" hidden>
+<img id="actor-texture-wizard-male-front-storm" src="assets/actor-wizard-male-front-storm.webp" alt="" hidden>
+<img id="actor-texture-wizard-male-front-ritual" src="assets/actor-wizard-male-front-ritual.webp" alt="" hidden>
+<img id="actor-texture-wizard-male-front-ward" src="assets/actor-wizard-male-front-ward.webp" alt="" hidden>
+<img id="actor-texture-wizard-male-front-gale" src="assets/actor-wizard-male-front-gale.webp" alt="" hidden>
+<img id="actor-texture-wizard-male-front-blink" src="assets/actor-wizard-male-front-blink.webp" alt="" hidden>
+<img id="actor-texture-wizard-male-front-hit" src="assets/actor-wizard-male-front-hit.webp" alt="" hidden>
+<img id="actor-texture-wizard-male-front-stun" src="assets/actor-wizard-male-front-stun.webp" alt="" hidden>
+<img id="actor-texture-wizard-male-rear-idle" src="assets/actor-wizard-male-rear-idle.webp" alt="" hidden>
+<img id="actor-texture-wizard-male-rear-walk" src="assets/actor-wizard-male-rear-walk.webp" alt="" hidden>
+<img id="actor-texture-wizard-male-rear-bolt" src="assets/actor-wizard-male-rear-bolt.webp" alt="" hidden>
+<img id="actor-texture-wizard-male-rear-fire" src="assets/actor-wizard-male-rear-fire.webp" alt="" hidden>
+<img id="actor-texture-wizard-male-rear-frost" src="assets/actor-wizard-male-rear-frost.webp" alt="" hidden>
+<img id="actor-texture-wizard-male-rear-storm" src="assets/actor-wizard-male-rear-storm.webp" alt="" hidden>
+<img id="actor-texture-wizard-male-rear-ritual" src="assets/actor-wizard-male-rear-ritual.webp" alt="" hidden>
+<img id="actor-texture-wizard-male-rear-ward" src="assets/actor-wizard-male-rear-ward.webp" alt="" hidden>
+<img id="actor-texture-wizard-male-rear-gale" src="assets/actor-wizard-male-rear-gale.webp" alt="" hidden>
+<img id="actor-texture-wizard-male-rear-blink" src="assets/actor-wizard-male-rear-blink.webp" alt="" hidden>
+<img id="actor-texture-wizard-male-rear-hit" src="assets/actor-wizard-male-rear-hit.webp" alt="" hidden>
+<img id="actor-texture-wizard-male-rear-stun" src="assets/actor-wizard-male-rear-stun.webp" alt="" hidden>
+<img id="actor-texture-wizard-female-front-idle" src="assets/actor-wizard-female-front-idle.webp" alt="" hidden>
+<img id="actor-texture-wizard-female-front-walk" src="assets/actor-wizard-female-front-walk.webp" alt="" hidden>
+<img id="actor-texture-wizard-female-front-bolt" src="assets/actor-wizard-female-front-bolt.webp" alt="" hidden>
+<img id="actor-texture-wizard-female-front-fire" src="assets/actor-wizard-female-front-fire.webp" alt="" hidden>
+<img id="actor-texture-wizard-female-front-frost" src="assets/actor-wizard-female-front-frost.webp" alt="" hidden>
+<img id="actor-texture-wizard-female-front-storm" src="assets/actor-wizard-female-front-storm.webp" alt="" hidden>
+<img id="actor-texture-wizard-female-front-ritual" src="assets/actor-wizard-female-front-ritual.webp" alt="" hidden>
+<img id="actor-texture-wizard-female-front-ward" src="assets/actor-wizard-female-front-ward.webp" alt="" hidden>
+<img id="actor-texture-wizard-female-front-gale" src="assets/actor-wizard-female-front-gale.webp" alt="" hidden>
+<img id="actor-texture-wizard-female-front-blink" src="assets/actor-wizard-female-front-blink.webp" alt="" hidden>
+<img id="actor-texture-wizard-female-front-hit" src="assets/actor-wizard-female-front-hit.webp" alt="" hidden>
+<img id="actor-texture-wizard-female-front-stun" src="assets/actor-wizard-female-front-stun.webp" alt="" hidden>
+<img id="actor-texture-wizard-female-rear-idle" src="assets/actor-wizard-female-rear-idle.webp" alt="" hidden>
+<img id="actor-texture-wizard-female-rear-walk" src="assets/actor-wizard-female-rear-walk.webp" alt="" hidden>
+<img id="actor-texture-wizard-female-rear-bolt" src="assets/actor-wizard-female-rear-bolt.webp" alt="" hidden>
+<img id="actor-texture-wizard-female-rear-fire" src="assets/actor-wizard-female-rear-fire.webp" alt="" hidden>
+<img id="actor-texture-wizard-female-rear-frost" src="assets/actor-wizard-female-rear-frost.webp" alt="" hidden>
+<img id="actor-texture-wizard-female-rear-storm" src="assets/actor-wizard-female-rear-storm.webp" alt="" hidden>
+<img id="actor-texture-wizard-female-rear-ritual" src="assets/actor-wizard-female-rear-ritual.webp" alt="" hidden>
+<img id="actor-texture-wizard-female-rear-ward" src="assets/actor-wizard-female-rear-ward.webp" alt="" hidden>
+<img id="actor-texture-wizard-female-rear-gale" src="assets/actor-wizard-female-rear-gale.webp" alt="" hidden>
+<img id="actor-texture-wizard-female-rear-blink" src="assets/actor-wizard-female-rear-blink.webp" alt="" hidden>
+<img id="actor-texture-wizard-female-rear-hit" src="assets/actor-wizard-female-rear-hit.webp" alt="" hidden>
+<img id="actor-texture-wizard-female-rear-stun" src="assets/actor-wizard-female-rear-stun.webp" alt="" hidden>
+<img id="actor-texture-warlock-male-front-walk" src="assets/actor-warlock-male-front-walk.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-male-front-bolt" src="assets/actor-warlock-male-front-bolt.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-male-front-curse" src="assets/actor-warlock-male-front-curse.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-male-front-drain" src="assets/actor-warlock-male-front-drain.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-male-front-ward" src="assets/actor-warlock-male-front-ward.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-male-front-harvest" src="assets/actor-warlock-male-front-harvest.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-male-front-ritual" src="assets/actor-warlock-male-front-ritual.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-male-front-reap" src="assets/actor-warlock-male-front-reap.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-male-front-convert" src="assets/actor-warlock-male-front-convert.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-male-front-hit" src="assets/actor-warlock-male-front-hit.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-male-front-stun" src="assets/actor-warlock-male-front-stun.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-male-rear-idle" src="assets/actor-warlock-male-rear-idle.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-male-rear-walk" src="assets/actor-warlock-male-rear-walk.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-male-rear-bolt" src="assets/actor-warlock-male-rear-bolt.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-male-rear-curse" src="assets/actor-warlock-male-rear-curse.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-male-rear-drain" src="assets/actor-warlock-male-rear-drain.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-male-rear-ward" src="assets/actor-warlock-male-rear-ward.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-male-rear-harvest" src="assets/actor-warlock-male-rear-harvest.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-male-rear-ritual" src="assets/actor-warlock-male-rear-ritual.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-male-rear-reap" src="assets/actor-warlock-male-rear-reap.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-male-rear-convert" src="assets/actor-warlock-male-rear-convert.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-male-rear-hit" src="assets/actor-warlock-male-rear-hit.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-male-rear-stun" src="assets/actor-warlock-male-rear-stun.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-female-front-idle" src="assets/actor-warlock-female-front-idle.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-female-front-walk" src="assets/actor-warlock-female-front-walk.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-female-front-bolt" src="assets/actor-warlock-female-front-bolt.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-female-front-curse" src="assets/actor-warlock-female-front-curse.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-female-front-drain" src="assets/actor-warlock-female-front-drain.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-female-front-ward" src="assets/actor-warlock-female-front-ward.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-female-front-harvest" src="assets/actor-warlock-female-front-harvest.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-female-front-ritual" src="assets/actor-warlock-female-front-ritual.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-female-front-reap" src="assets/actor-warlock-female-front-reap.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-female-front-convert" src="assets/actor-warlock-female-front-convert.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-female-front-hit" src="assets/actor-warlock-female-front-hit.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-female-front-stun" src="assets/actor-warlock-female-front-stun.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-female-rear-idle" src="assets/actor-warlock-female-rear-idle.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-female-rear-walk" src="assets/actor-warlock-female-rear-walk.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-female-rear-bolt" src="assets/actor-warlock-female-rear-bolt.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-female-rear-curse" src="assets/actor-warlock-female-rear-curse.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-female-rear-drain" src="assets/actor-warlock-female-rear-drain.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-female-rear-ward" src="assets/actor-warlock-female-rear-ward.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-female-rear-harvest" src="assets/actor-warlock-female-rear-harvest.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-female-rear-ritual" src="assets/actor-warlock-female-rear-ritual.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-female-rear-reap" src="assets/actor-warlock-female-rear-reap.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-female-rear-convert" src="assets/actor-warlock-female-rear-convert.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-female-rear-hit" src="assets/actor-warlock-female-rear-hit.webp" alt="" aria-hidden="true" hidden>
+<img id="actor-texture-warlock-female-rear-stun" src="assets/actor-warlock-female-rear-stun.webp" alt="" aria-hidden="true" hidden>
 <img id="actor-texture-heroes" src="assets/actor-heroes.webp" alt="" aria-hidden="true" hidden>
 <img id="actor-texture-foes" src="assets/actor-foes.webp" alt="" aria-hidden="true" hidden>
 <img id="actor-texture-npcs" src="assets/actor-npcs.webp" alt="" aria-hidden="true" hidden>
@@ -223,5 +495,5 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
 <div id="effect-bubble" class="effect-bubble" role="tooltip" hidden></div><div id="skill-bubble" class="skill-bubble" role="region" aria-label="Thông tin kỹ năng" hidden></div>
 <div id="game-tooltip" class="game-tooltip" role="tooltip" hidden><div class="game-tooltip-heading"><span aria-hidden="true">✦</span><strong id="game-tooltip-heading"></strong></div><div id="game-tooltip-content" class="game-tooltip-content"></div><p id="game-tooltip-note" hidden></p></div>
 
-<script defer src="assets/game-1.0.0-c65b02617874.js" data-game-build="1.0.0"></script>
+<script defer src="assets/game-1.0.0-4904e9fbf4cb.js" data-game-build="1.0.0"></script>
 </body></html>
