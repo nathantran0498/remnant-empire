@@ -1323,7 +1323,7 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 
 .meter.health-meter>.health-locked-fill{background:linear-gradient(180deg,#9a9ea5,#737983);box-shadow:inset 1px 0 #d7d9df55}.meter.health-meter>.health-locked-fill[hidden]{display:none}
 /* Skill values: one palette in trees, previews, combat and nested effect bubbles. */
-.skill-value,.skill-damage{font-weight:400;background:none;border:0;border-radius:0;padding:0;box-shadow:none}
+.skill-value,.skill-damage{font-weight:750;background:none;border:0;border-radius:0;padding:0;box-shadow:none}
 .skill-value b,.skill-value strong,.skill-damage b,.skill-damage strong{font-weight:750}
 .skill-value-physical,.skill-damage-physical{color:#ff8e88}
 .skill-value-magic,.skill-damage-magic{color:#3f7dde}
