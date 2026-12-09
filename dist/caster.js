@@ -71,7 +71,7 @@ function body(skill,stats,target){const out=[],ref=t=>R.effectNameHTML({type:t},
  if(skill.passive?.eternalMana)out.push(`Kỹ năng tốn Năng lượng gây sát thương nhận 1 lớp ${ref('eternalMana')} trong 2 lượt, mỗi lớp +${skill.passive.eternalMana.toFixed(1)}% Xuyên Kháng phép, tối đa 3. `);
  if(skill.ownedDebuffBonus)out.push(`Tăng ${pct(skill.ownedDebuffBonus)} sát thương nếu mục tiêu đang có bất lợi do bản thân gây ra.`);if(skill.anyDebuffBonus)out.push(`Tăng ${pct(skill.anyDebuffBonus)} sát thương nếu mục tiêu đang có ít nhất 1 bất lợi.`);
  if(skill.stealBuffChance)out.push(`Khi đánh trúng: ${skill.stealBuffChance}% cướp ngẫu nhiên một hiệu ứng có lợi có thể chuyển giao và làm mới thời hạn.`);
- if(skill.trueProc)out.push(`Khi đánh trúng, ${skill.trueProc.chance}% gây thêm ${target?dmg('true',target.maxhp*skill.trueProc.health):'sát thương Chuẩn bằng '+pct(skill.trueProc.health)+' Máu tối đa của đối thủ'}.`);
+ if(skill.trueProc)out.push(`Khi đánh trúng, ${skill.trueProc.chance}% gây thêm ${target?R.skillDamageHTML('true',target.maxhp*skill.trueProc.health,target.maxhp*skill.trueProc.health,'health'):'sát thương Chuẩn bằng '+pct(skill.trueProc.health)+' Máu tối đa của đối thủ'}.`);
  if(skill.onHitEnergy)out.push(`Khi đánh trúng: ${skill.onHitEnergy.chance}% xác suất hồi ${pct(skill.onHitEnergy.missingRatio)} Năng lượng đã mất.`);
  if(skill.shardWaves)out.push(`Phóng ${skill.shardWaves} loạt mảnh vỡ, mỗi loạt gây sát thương nêu trên.<br>Trúng ít nhất 2 loạt nhận ${R.effectReference({type:'fangBlood',turns:2},stats)}.`);
  return out.map(t=>'<p>'+t+'</p>').join('');

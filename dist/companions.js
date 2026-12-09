@@ -522,7 +522,7 @@ function forcedStep(unit,from,ctx){
   showSkillEffect(ctx,{id:'zagreus-storm-hit'},ring,unit,'travel');
  }
 }
-function skillBody(skill,stats){
+function skillBody(skill,stats,target=null){
  const ref=type=>R.effectNameHTML({type},stats),pct=n=>R.round2(n*100);
  const link=skill.buffs?.find(e=>e.type==='lifelineSong'),oath=skill.buffs?.find(e=>e.type==='vanguardOath');
  const clauses=[];
@@ -538,13 +538,13 @@ function skillBody(skill,stats){
  }
  if(skill.nightmareEcho)clauses.push(`Đánh trúng mục tiêu đã có ${ref('threat')}: thêm 1 lớp lên tối đa 2 kẻ địch khác đã mang dấu của Anastasia trong 1.8 m. Đủ 3 lớp sẽ gây ${ref('madness')} trong 1 lượt.`);
  if(skill.grappleReturn)clauses.push('Sau khi dùng Dây Móc trong lượt này, chém trúng cho phép giật dây về vị trí ban đầu trong 2.5m.');
- if(link)clauses.push(`Liên kết với đồng đội qua ${ref('lifelineSong')} trong 2 lượt. <br>Mỗi lượt đồng đội, lần đầu bị đánh trúng và còn sống hồi ${link.flat} + ${pct(link.ratio)}% Máu đã mất.`);
+ if(link)clauses.push(`Liên kết với đồng đội qua ${ref('lifelineSong')} trong 2 lượt. <br>Mỗi lượt đồng đội, lần đầu bị đánh trúng và còn sống hồi ${R.skillValue('heal',Math.floor(link.flat+Math.max(0,(target?.maxhp||stats.maxhp||stats.health)-(target?.hp??stats.hp??stats.maxhp??stats.health))*link.ratio)+' Máu')} theo Máu đã mất.`);
  if(skill.psychicSever)clauses.push(`Tiêu hao ${ref('psychicSword')} để quét từ Cynthia tới kiếm. Chỉ các kẻ địch nằm dọc đoạn nối chịu đòn.`);
- if(skill.markShield)clauses.push(`Kích hoạt tối đa ${skill.waterMarkCap} ${ref('waterMark')}. Mỗi lần kích hoạt tạo ${Math.floor(markShieldAmount(stats,skill)+1e-9)} ${ref('shield')} trong ${skill.markShieldTurns} lượt cho đồng đội gần Fleurdelys nhất.`);
+ if(skill.markShield)clauses.push(`Kích hoạt tối đa ${skill.waterMarkCap} ${ref('waterMark')}. Mỗi lần kích hoạt tạo ${R.skillValue('shield',Math.floor(markShieldAmount(stats,skill)+1e-9))} ${ref('shield')} trong ${skill.markShieldTurns} lượt cho đồng đội gần Fleurdelys nhất.`);
  if(skill.bloodSeal)clauses.push(`Nếu nhát đầu trúng và mục tiêu còn dưới ${pct(skill.bloodSeal.threshold)}% Máu khi trúng nhát thứ hai, gây thêm ${pct(skill.bloodSeal.bonus)}% sát thương.`);
  if(skill.houndOrder)clauses.push(`Khi bắn trúng và Quỷ Cẩu cách mục tiêu tối đa ${skill.houndOrder.range} m, nó vồ thêm một nhát, gây <b>${Math.floor(R.effectiveStat(stats,'strength')*skill.houndOrder.scale)} sát thương Vật lý</b>.`);
  if(skill.sporeTransfer)clauses.push(`Đánh trúng địch đang chịu ${ref('sativaCurse')} hoặc ${ref('parasite')} của Sativa: ${skill.sporeTransfer.chance}% xác suất gây ${ref('poison')} trong 1 lượt cho từng mục tiêu trong tối đa 2 kẻ địch gần nhất trong 1.8 m.`);
- if(oath)clauses.push(`Bảo hộ đồng đội bằng ${ref('vanguardOath')} trong 2 lượt. Khi đồng đội trong 3 m nhận sát thương, chuyển ${pct(oath.ratio)}% sát thương sau phòng thủ sang Wrathnar.<br>Anh nhận ${Math.floor(oath.shield+oath.shieldRatio*(stats.maxhp||stats.health||0))} ${ref('shield')} trong 1 lượt. Chỉ kích hoạt một lần.`);
+ if(oath)clauses.push(`Bảo hộ đồng đội bằng ${ref('vanguardOath')} trong 2 lượt. Khi đồng đội trong 3 m nhận sát thương, chuyển ${pct(oath.ratio)}% sát thương sau phòng thủ sang Wrathnar.<br>Anh nhận ${R.skillValue('shield',Math.floor(oath.shield+oath.shieldRatio*(stats.maxhp||stats.health||0)))} ${ref('shield')} trong 1 lượt. Chỉ kích hoạt một lần.`);
  if(skill.stormRing){
   const ring=skill.stormRing;
   clauses.push(`Tạo ${ref('stormRing')} trong 2 lượt. Kẻ địch bị đẩy hoặc kéo qua rìa chịu ${Math.floor(ring.base+ring.scale*R.effectiveStat(stats,'innerPower'))} sát thương Phép và ${ref('slow')} 25% Tốc độ trong 1 lượt. Tối đa một lần mỗi lượt Zagreus.`);
