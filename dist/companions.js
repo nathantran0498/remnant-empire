@@ -42,7 +42,7 @@ const zagreusStrike=(min,max,scale,strength=1)=>({...physical(min,max,strength),
 const ZAGREUS_NODES=[
  {id:'zagreus-shock',name:'Sốc Điện',level:1,get:r=>({kind:'enemy',range:1.5,cost:11,cd:2,...zagreusStrike(4+2*(r-1),7+2*(r-1),.65+.025*(r-1)),status:{type:'electricShock',turns:1,chance:25+2.5*(r-1),requiresHit:true,power:.25}})},
  {id:'zagreus-armor',name:'Thiểm Lôi Giáp',level:5,get:r=>({kind:'self',range:0,type:'bonus',cost:16,cd:4,buffs:[{type:'thunderArmor',turns:2,chance:25+5*(r-1),ratio:.25,scale:1.25+.025*(r-1),distance:1.5}]})},
- {id:'zagreus-windblade',name:'Phong Lôi Kiếm',level:10,get:r=>({kind:'enemy',range:1.5,cost:22,cd:4,...zagreusStrike(8+3*(r-1),13+3*(r-1),.75+.025*(r-1)),onHitBuffs:[{type:'stormStride',turns:2,amount:[1,1,1.5,1.5,2,2,2.5][r-1]}]})},
+ {id:'zagreus-windblade',name:'Phong Lôi Kiếm',level:10,get:r=>({kind:'enemy',range:1.5,cost:22,cd:4,...zagreusStrike(8+3*(r-1),13+3*(r-1),.75+.025*(r-1)),onHitBuffs:[{type:'stormStride',turns:2,amount:1,agility:3+r-1}]})},
  {id:'zagreus-rain',name:'Hoán Vũ Hồi Xuân',level:15,get:r=>({kind:'area',range:4,radius:2,type:'bonus',cost:30,cd:6,damageType:'magic',magic:{min:{innerPower:1.25+.025*(r-1)},max:{innerPower:1.25+.025*(r-1)}},areaHealing:{base:6+3*(r-1),missingRatio:.04+.01*(r-1)}})},
  {id:'zagreus-storm',name:'Bão Tố Nổi Dậy',level:20,get:r=>({kind:'area',range:2.7,shape:'line',width:1.3,cost:35,cd:4,...zagreusStrike(14+3*(r-1),20+3*(r-1),.75+.025*(r-1),1.025),status:{type:'knockback',distance:1.5,chance:35+2.5*(r-1),requiresHit:true,collision:{stunTurns:1,innerScale:.75+.025*(r-1)}}})},
  {id:'zagreus-bloodline',name:'Huyết Thống Talos',level:25,activation:'passive',get:r=>({bonus:{accuracy:2*r,strength:2*r}})}
@@ -208,7 +208,16 @@ const WRATHNAR_EXTRA_NODES=[
  {id:'wrathnar-crash',name:'Thiên Phá',level:60,get:r=>({kind:'area',range:3.5,radius:1.8,cost:72,cd:6,...physical(35+2*(r-1),41+2*(r-1),1),wrathLeap:true,statuses:[{type:'armorBreak',turns:2,power:.25,chance:40+2.5*(r-1),requiresHit:true},{type:'stun',turns:1,chance:20+2.5*(r-1),requiresHit:true}]})},
  {id:'wrathnar-sovereign',name:'Hùng Bá Tứ Phương',level:65,get:r=>({kind:'self',range:0,type:'bonus',cost:80,cd:8,buffs:[{type:'wrathMight',turns:2,defense:.1+.02*(r-1),evasion:4+r-1,ratio:.15+.025*(r-1),cap:.04+.005*(r-1)}]})}
 ].map((n,index)=>({...n,ownerId:'wrathnar',wrathExpansion:true,icon:'⚒',activation:n.activation||'active',art:{atlas:'wrathnar-extra',index,rows:2},prereqs:[]}));
-const nodesFor=id=>[...baseNodesFor(id),...(lv30Nodes[id]?[lv30Nodes[id]]:[]),...(id==='anastasia'?ANASTASIA_EXTRA_NODES:id==='bruno'?BRUNO_EXTRA_NODES:id==='carlia'?CARLIA_EXTRA_NODES:id==='fleurdelys'?FLEURDELYS_EXTRA_NODES:id==='robin'?ROBIN_EXTRA_NODES:id==='samaira'?SAMAIRA_EXTRA_NODES:id==='sativa'?SATIVA_EXTRA_NODES:id==='wrathnar'?WRATHNAR_EXTRA_NODES:[])];
+const ZAGREUS_EXTRA_NODES=[
+ {id:'zagreus-thunderfield',name:'Hạ Lôi Thuật',level:35,get:r=>({kind:'area',range:4,radius:1.8,cost:51,cd:4,...mindStrike(18+2*(r-1),22+2*(r-1),.55),zagField:{bonus:.15+.025*(r-1),chance:25+2.5*(r-1)}})},
+ {id:'zagreus-chain',name:'Lôi Diệm Kích',level:40,get:r=>({kind:'self',range:0,type:'bonus',cost:55,cd:4,buffs:[{type:'zagChain',turns:2,scale:.25+.025*(r-1),chance:35+2.5*(r-1)}]})},
+ {id:'zagreus-step',name:'Lôi Bộ',level:45,get:r=>({kind:'area',range:2+.25*(r-1),type:'bonus',cost:59,cd:4,zagStep:.08+.01*(r-1)})},
+ {id:'zagreus-ring',name:'Điện Hoàn',level:50,activation:'passive',get:r=>({passive:{zagRing:.06+.01*(r-1)}})},
+ {id:'zagreus-beam',name:'Lôi Đạn Bộc Phá',level:55,get:r=>({kind:'area',range:4.5,shape:'line',width:1.2,cost:67,cd:6,...zagreusStrike(36+2*(r-1),42+2*(r-1),.75+.025*(r-1),1),zagBeam:true,zagStride:3+r-1})},
+ {id:'zagreus-tempest',name:'Bão Điện Từ',level:60,get:r=>({kind:'self',range:0,type:'bonus',cost:73,cd:6,zagStorm:{min:22+2*(r-1),max:26+2*(r-1),scale:.6,chance:35+2.5*(r-1)}})},
+ {id:'zagreus-magnet',name:'Từ Tính Vĩnh Cửu',level:65,get:r=>({kind:'enemy',range:4,cost:81,cd:8,...zagreusStrike(49+2*(r-1),55+2*(r-1),.85+.025*(r-1),1),zagMagnet:{chance:50+2.5*(r-1),healthRatio:.02+.0025*(r-1),anchorHealth:.12+.01*(r-1)}})}
+].map((n,index)=>({...n,ownerId:'zagreus',zagExpansion:true,icon:'ϟ',activation:n.activation||'active',art:{atlas:'zagreus-extra',index,rows:2},prereqs:[]}));
+const nodesFor=id=>[...baseNodesFor(id),...(lv30Nodes[id]?[lv30Nodes[id]]:[]),...(id==='anastasia'?ANASTASIA_EXTRA_NODES:id==='bruno'?BRUNO_EXTRA_NODES:id==='carlia'?CARLIA_EXTRA_NODES:id==='fleurdelys'?FLEURDELYS_EXTRA_NODES:id==='robin'?ROBIN_EXTRA_NODES:id==='samaira'?SAMAIRA_EXTRA_NODES:id==='sativa'?SATIVA_EXTRA_NODES:id==='wrathnar'?WRATHNAR_EXTRA_NODES:id==='zagreus'?ZAGREUS_EXTRA_NODES:[])];
 const nodeById=id=>typeof id==='string'?nodesFor(id.split('-',1)[0]).find(n=>n.id===id):undefined;
 const statSchema=id=>[...R.STAT_SCHEMA,...R.EXTRA_STATS,...(['wrathnar','robin'].includes(id)?[['armorPenetration','Xuyên Giáp','Bỏ qua một phần Giáp khi gây sát thương Vật lý.']]:[]),...(id==='sativa'?[['magicPenetration','Xuyên Kháng phép','Bỏ qua một phần Kháng phép khi gây sát thương Phép.']]:[])];
 const integer=(v,max=1e9)=>Math.min(max,Math.max(0,Math.floor(Number(v)||0)));
@@ -245,7 +254,7 @@ function normalize(p){
   }
   s.gearRanks=G.normalize(id,old.gearRanks,test?R.MAX_LEVEL:s.level);
   for(const n of nodes){
-   if(n.level<=s.level)s.ranks[n.id]=Math.min(integer(old.ranks?.[n.id],MAX_SKILL_RANK),points(s),id==='cynthia'||n.robinExpansion||n.samairaExpansion||n.sativaExpansion||n.wrathExpansion?s.level-n.level+1:MAX_SKILL_RANK);
+   if(n.level<=s.level)s.ranks[n.id]=Math.min(integer(old.ranks?.[n.id],MAX_SKILL_RANK),points(s),id==='cynthia'||n.robinExpansion||n.samairaExpansion||n.sativaExpansion||n.wrathExpansion||n.zagExpansion?s.level-n.level+1:MAX_SKILL_RANK);
   }
   // Restore learned skills first so legacy saves keep every purchased rank.
   s.basicRank=Math.max(1,Math.min(integer(old.basicRank,MAX_BASIC_RANK),1+points(s),id==='cynthia'?s.level:MAX_BASIC_RANK));
@@ -283,7 +292,7 @@ const BASIC_ATTACKS={
 };
 const CARLIA_ENERGY_RESTORE={chance:7.5,perRank:2.5,missingRatio:.1};
 const MUTANT_POISON={chance:15,turns:2,maxStacks:4,healthRatio:.02,resistLoss:.025};
-const ELECTRIC_CHARGE={turns:2,maxStacks:3,healthRatio:.02};
+const ELECTRIC_CHARGE={turns:2,maxStacks:6,healthRatio:.015};
 function basic(id='samaira',rank=1){
  const r=Math.max(1,integer(rank,MAX_BASIC_RANK)),step=r-1;
  const {scaling,rangedScaling,secondary,rows,damageType='physical',...meta}=BASIC_ATTACKS[id]||BASIC_ATTACKS.samaira;
@@ -426,10 +435,7 @@ function markShield(source,skill,ctx){
 function markShieldAmount(source,skill){
  return skill.markShield+(source.maxhp??R.effectiveStat(source,'health'))*skill.markShieldHealth;
 }
-function electricChargeDamage(source,target){
- const charge=source.buffs?.electricCharge;
- return charge&&source.team!==target.team?(target.maxhp??target.health??0)*charge.healthRatio*charge.stacks:0;
-}
+function electricChargeDamage(source,target,skill){return root.RemnantZagreus?.chargeDamage(source,target,skill)||0;}
 function basicPassiveHit(source,target,ctx,castState,random,skill){
  if(source.hp<=0||source.team===target.team)return;
  const {energyRefrain,mutantPoison,electricCharge}=source.basic||{};
@@ -443,10 +449,7 @@ function basicPassiveHit(source,target,ctx,castState,random,skill){
   const stacks=Math.min(mutantPoison.maxStacks,(old?.sourceId===source.id?old.stacks:0)+1);
   C.applyEffect(source,target,{type:'mutantPoison',...mutantPoison,stacks},ctx);
  }
- if(electricCharge){
-  const stacks=Math.min(electricCharge.maxStacks,(source.buffs.electricCharge?.stacks||0)+1);
-  C.applyEffect(source,source,{type:'electricCharge',...electricCharge,stacks},ctx);
- }
+
 }
 function houndFollowUp(source,skill,target,ctx){
  if(!skill.houndOrder||target.hp<=0||source.hp<=0)return null;
@@ -531,7 +534,7 @@ function skillBody(skill,stats){
  if(skill.mutantPoisonBonus)clauses.push(`Tăng ${pct(skill.mutantPoisonBonus)}% sát thương lên mục tiêu đã có ${ref('mutantPoison')} trước đòn đánh.`);
  if(skill.electricCharge){
   const e=skill.electricCharge;
-  clauses.push(`Nội tại: đánh thường hoặc kỹ năng trúng thêm 1 lớp ${ref('electricCharge')} trong ${e.turns} lượt, tối đa ${e.maxStacks} lớp. <br>Mỗi lớp có sẵn gây thêm sát thương Phép bằng ${pct(e.healthRatio)}% Máu tối đa của địch trúng đòn. Đánh trúng làm mới thời hạn.`);
+  clauses.push(`Nội tại: đánh thường hoặc kỹ năng trực tiếp trúng đặt lên từng địch 1 lớp ${ref('zagCharge')} trong ${e.turns} lượt, tối đa ${e.maxStacks} lớp. <br>Mỗi lớp có sẵn gây thêm <b>${pct(e.healthRatio)}% Máu tối đa của địch thành ST Phép</b>. Đánh trúng làm mới thời hạn.`);
  }
  if(skill.nightmareEcho)clauses.push(`Đánh trúng mục tiêu đã có ${ref('threat')}: thêm 1 lớp lên tối đa 2 kẻ địch khác đã mang dấu của Anastasia trong 1.8 m. Đủ 3 lớp sẽ gây ${ref('madness')} trong 1 lượt.`);
  if(skill.grappleReturn)clauses.push('Sau khi dùng Dây Móc trong lượt này, chém trúng cho phép giật dây về vị trí ban đầu trong 2.5m.');
@@ -728,5 +731,5 @@ function createUI(bridge){
  $('#companion-content').addEventListener('keydown',event=>{const tab=event.target.closest('[data-companion-tab]');if(tab&&['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();const tabs=['profile','skills','preview'];pane=event.key==='Home'?'profile':event.key==='End'?'preview':tabs[(tabs.indexOf(pane)+(event.key==='ArrowRight'?1:2))%3];render();focus(`[data-companion-tab="${pane}"]`);}});
  return {render,training,reset(){detail=null;chosen=null;pane='profile';scrollNotice='';treeFilter='all';treeQuery='';previewRank=null;}};
 }
-root.RemnantCompanions={xpRequired,XP_VERSION,STAT_GROWTH_MULTIPLIER,MAX_SKILL_RANK,MAX_BASIC_RANK,MAX_SKILL_POINTS,CATALOG,NODES,SATIVA_NODES,ZAGREUS_NODES,ROBIN_NODES,WRATHNAR_NODES,CARLIA_NODES,BRUNO_NODES,FLEURDELYS_NODES,CYNTHIA_NODES,ANASTASIA_NODES,ANASTASIA_EXTRA_NODES,BRUNO_EXTRA_NODES,CARLIA_EXTRA_NODES,FLEURDELYS_EXTRA_NODES,ROBIN_EXTRA_NODES,SAMAIRA_EXTRA_NODES,SATIVA_EXTRA_NODES,nodesFor,statSchema,normalize,state,points,setTestLevel,unspentPoints,stats,basic,ability,skillRankLevel,learnReason,learn,assign,setParty,unlock,gainXP,grantXP,TRAINING_MIN_LEVEL,trainingOffer,train,scrollUseReason,useScroll,makeActor,summon,portrait,createUI,hitState,onHit,basicPassiveHit,electricChargeDamage,markShield,houndFollowUp,lifelineAfterHit,redirectDamage,utility,forcedStep,skillBody};
+root.RemnantCompanions={xpRequired,XP_VERSION,STAT_GROWTH_MULTIPLIER,MAX_SKILL_RANK,MAX_BASIC_RANK,MAX_SKILL_POINTS,CATALOG,NODES,SATIVA_NODES,ZAGREUS_NODES,ROBIN_NODES,WRATHNAR_NODES,CARLIA_NODES,BRUNO_NODES,FLEURDELYS_NODES,CYNTHIA_NODES,ANASTASIA_NODES,ANASTASIA_EXTRA_NODES,BRUNO_EXTRA_NODES,CARLIA_EXTRA_NODES,FLEURDELYS_EXTRA_NODES,ROBIN_EXTRA_NODES,SAMAIRA_EXTRA_NODES,SATIVA_EXTRA_NODES,ZAGREUS_EXTRA_NODES,nodesFor,statSchema,normalize,state,points,setTestLevel,unspentPoints,stats,basic,ability,skillRankLevel,learnReason,learn,assign,setParty,unlock,gainXP,grantXP,TRAINING_MIN_LEVEL,trainingOffer,train,scrollUseReason,useScroll,makeActor,summon,portrait,createUI,hitState,onHit,basicPassiveHit,electricChargeDamage,markShield,houndFollowUp,lifelineAfterHit,redirectDamage,utility,forcedStep,skillBody};
 })(globalThis);

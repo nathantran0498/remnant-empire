@@ -7,7 +7,7 @@ function anchor(unit){const a=unit?.buffs?.psychicSword;return unit?.hp>0&&live(
 function usableAnchor(unit,limit=4){const a=anchor(unit);return a&&distance(unit,a)<=limit+1e-9?a:null;}
 function sourcePoint(unit,skill){return skill&&(skill.psychicForce||skill.psychicDash||skill.psychicWard||skill.psychicOrigin&&skill.sourceMode==='anchor')?anchor(unit):unit;}
 function clear(a,b,ctx){return !ctx.lineClear||ctx.lineClear(a,b)!==false;}
-function landing(unit,p,ctx){return !!p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&ctx.terrainFree?.(p,unit)!==false&&!all(ctx).some(u=>u!==unit&&u.hp>0&&distance(u,p)<.78-1e-9);}
+function landing(unit,p,ctx){return !!p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&ctx.terrainFree?.(p,unit)!==false&&!all(ctx).some(u=>u!==unit&&u.hp>0&&!u.nonBlocking&&distance(u,p)<.78-1e-9);}
 function nearby(unit,ctx){for(const r of [.85,1.1,1.4])for(let i=0;i<16;i++){const t=i*Math.PI/8,p={x:unit.x+r*Math.cos(t),y:unit.y+r*Math.sin(t)};if(landing(unit,p,ctx)&&clear(unit,p,ctx))return p;}return null;}
 function beginBattle(units,ctx){for(const unit of units)if(owner(unit)){delete unit.passives.psychicGuard;delete unit.buffs.psychicWire;const p=nearby(unit,ctx);if(p){C.applyEffect(unit,unit,{type:'psychicSword',turns:1,permanent:true,displayCount:'∞',...p},ctx,{roll:false});unit.psychicPrideActive=false;}}}
 function create(unit,ctx,origin=null){if(!owner(unit)||unit.hp<=0||anchor(unit))return false;const p=origin&&landing(unit,origin,ctx)?point(origin):nearby(unit,ctx);return !!p&&C.applyEffect(unit,unit,{type:'psychicSword',turns:1,permanent:true,displayCount:'∞',...p},ctx,{roll:false});}

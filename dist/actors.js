@@ -169,7 +169,7 @@ function identity(unit={}){if(unit.companionId==='anastasia'||unit.classId==='An
  if(animal>=0&&unit.rank!=='miniboss')return {sheet:'wildlife',index:animal*4,frames:4,...(VALE_TINTS[id]?{filter:VALE_TINTS[id]}:{})};
  return {sheet:'foes',index:FOE_INDEX[id]??(unit.archetype==='mage'?10:unit.archetype==='archer'?9:8),frames:1};
 }
-function heightFor(unit={}){const id=unit.foeType||unit.species||unit.archetype;if(id==='mutantSpider')return .85;if(id==='failedSubject')return 1.08;if(id==='bronzeAutomaton')return 1.12;if(id==='transcendentMachine')return 1.65;if(id==='mutantHound')return .8;if(id==='primordialMachine')return 1.13;if(id==='electricPython')return .92;if(id==='scrapMachine')return 1.3;if(id==='hydraulicMachine')return 1.1;if(id==='madMachine')return 1.3;if(id==='arcaneMachine')return 1.12;if(id==='ironBoar')return .75;if(id==='ashVulture')return 1.1;if(id==='vaulden')return 1.18;if(id==='waterEffigy')return 1.15;if(id==='soulHound')return 1.4;if(unit.classId||unit.kind==='npc')return unit.id==='ivan'&&unit.wounded?.68:({kit:.71,regan:.78,mustafa:1.11})[unit.id]||1;return ({shadowLeopard:.7,blackWolf:.69,mutantCrab:.96,stormRaptor:1.14,greatScorpion:1.57,littleScorpion:.77,tattankhamun:1.31,tombMummy:.85,tombBrawler:1.05,flowerchomper:1.03,silverlion:.85,monkey:.94,caveApe:.96,caveBear:.9,venomCobra:.92,venomSpider:.9,venomScorpion:1.09,leopard:.68,greatBear:1.55,bearCub:.6,wolf:.65,alpha:1.04,crocodile:.59,krokk:1.05,bat:.75,racule:1.18,bird:.67,darktree:1.22})[id]||1;}
+function heightFor(unit={}){if(unit.magnetAnchor)return .6;const id=unit.foeType||unit.species||unit.archetype;if(id==='mutantSpider')return .85;if(id==='failedSubject')return 1.08;if(id==='bronzeAutomaton')return 1.12;if(id==='transcendentMachine')return 1.65;if(id==='mutantHound')return .8;if(id==='primordialMachine')return 1.13;if(id==='electricPython')return .92;if(id==='scrapMachine')return 1.3;if(id==='hydraulicMachine')return 1.1;if(id==='madMachine')return 1.3;if(id==='arcaneMachine')return 1.12;if(id==='ironBoar')return .75;if(id==='ashVulture')return 1.1;if(id==='vaulden')return 1.18;if(id==='waterEffigy')return 1.15;if(id==='soulHound')return 1.4;if(unit.classId||unit.kind==='npc')return unit.id==='ivan'&&unit.wounded?.68:({kit:.71,regan:.78,mustafa:1.11})[unit.id]||1;return ({shadowLeopard:.7,blackWolf:.69,mutantCrab:.96,stormRaptor:1.14,greatScorpion:1.57,littleScorpion:.77,tattankhamun:1.31,tombMummy:.85,tombBrawler:1.05,flowerchomper:1.03,silverlion:.85,monkey:.94,caveApe:.96,caveBear:.9,venomCobra:.92,venomSpider:.9,venomScorpion:1.09,leopard:.68,greatBear:1.55,bearCub:.6,wolf:.65,alpha:1.04,crocodile:.59,krokk:1.05,bat:.75,racule:1.18,bird:.67,darktree:1.22})[id]||1;}
 // Pure presentation state: combat values and RNG are never changed by the renderer.
 function motion(unit={},now=0){
  const still=reduced(),cast=unit.fxCast,elapsed=cast?now-cast.start:-1,castActive=!!cast&&elapsed>=0&&elapsed<cast.duration,hit=Number.isFinite(unit.hit)?now-unit.hit:Infinity,dodge=Number.isFinite(unit.fxDodge)?now-unit.fxDodge:Infinity;
@@ -279,8 +279,8 @@ function spriteLayout(unit,x,y,height,now=0){
  const f={def,im,m,sheet,r,scale,baseline,flap,flying,dx:(sx-tx-tw/2)*scale,dy:(sy-ty-baseline)*scale,dw:sw*scale,dh:sh*scale};
  // A commanded hound leap moves its ground projection and shadow together.
  // The vertical arc is separate and ends exactly at the planted paw anchor.
- const leap=unit.species==='soulHound'?unit.samairaMotion:unit.wrathMotion;
- if(leap&&now>=leap.start&&now<leap.start+leap.duration&&!m.still&&unit.hp>0){const t=clamp((now-leap.start)/Math.max(1,leap.duration)),worldScale=height/(80*heightFor(unit))*60;f.groundX=(leap.from.x-leap.to.x)*(1-t)*worldScale;f.groundY=(leap.from.y-leap.to.y)*(1-t)*worldScale;m.offset=0;m.lean=0;m.lift-=Math.sin(t*Math.PI)*height*.4*80/height;}
+ const leap=unit.species==='soulHound'?unit.samairaMotion:unit.wrathMotion||unit.zagMotion;
+ if(leap&&now>=leap.start&&now<leap.start+leap.duration&&!m.still&&unit.hp>0){const t=clamp((now-leap.start)/Math.max(1,leap.duration)),worldScale=height/(80*heightFor(unit))*60;f.groundX=(leap.from.x-leap.to.x)*(1-t)*worldScale;f.groundY=(leap.from.y-leap.to.y)*(1-t)*worldScale;m.offset=0;m.lean=0;if(!unit.zagMotion)m.lift-=Math.sin(t*Math.PI)*height*.4*80/height;}
  f.mesh=meshGeometry(f,height,now);return f;
 }
 const alphaCache=new WeakMap();
@@ -318,7 +318,7 @@ function meshSample(f,x,y){
  return null;
 }
 // Invert the exact rendered pose; alpha sampling excludes names, HP bars, shadows and empty atlas pixels.
-function hitTest(unit,px,py,x,y,height,now=0){
+function hitTest(unit,px,py,x,y,height,now=0){if(unit.magnetAnchor)return unit.hp>0&&Math.abs(px-x)<=20&&py>=y-50&&py<=y+3;
  const f=spriteLayout(unit,x,y,height,now),{m,r,scale,flying,flap,dx,dy,dw,dh}=f;
  let u=(px-x-(f.groundX||0)-m.offset*height/80)*m.facing,v=py-y-(f.groundY||0)-m.lift*height/80+(flying?height*(.12+.025*flap):0);
  const c=Math.cos(m.lean),s=Math.sin(m.lean),lx=(u*c+v*s)/(m.scaleX||1),ly=(-u*s+v*c)/((m.state==='down'?.55:1)*(m.scaleY||1));
@@ -389,7 +389,7 @@ function npcPortrait(unit){
  if(id==='isaac'||id==='isaac-tomb')return render('tomb-portraits.webp',512,256,256,256,1024,512,'tomb-portraits');
  return '';
 }
-function combatPortrait(unit={}){
+function combatPortrait(unit={}){if(unit.magnetAnchor)return '<svg class="actor-art actor-portrait" viewBox="512 256 256 256" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="assets/skill-zagreus-extra.webp" width="1024" height="512"/></svg>';
  const companion=unit.companionId;
  if(companion&&root.RemnantCompanions?.CATALOG[companion])return `<span class="actor-art actor-portrait companion-combat-portrait" data-actor-sheet="companion-portraits" data-actor-id="${companion}" aria-hidden="true"><span class="companion-summary-icon">${root.RemnantCompanions.portrait(companion)}</span></span>`;
  const npc=npcPortrait(unit);if(npc)return npc;

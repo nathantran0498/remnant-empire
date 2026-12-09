@@ -242,8 +242,8 @@ function attackPlan(unit,observers,ctx,{visible=()=>true,landingNear=()=>null,lo
    if(skill.teleportToTarget&&!landing)continue;
    const point=self?unit:aim;
    if(area&&!skill.shape&&!self&&ctx.terrainFree?.(point)===false)continue;
-   const targets=(area?R.affected(skill,landing||unit,point,observers):[aim]).filter(t=>t.hp>0&&(skill.overWalls||visible(landing||unit,t)));
-   if(!targets.length||root.RemnantWrathnar?.castReason(unit,skill,targets,{...ctx,castPoint:point})||root.RemnantSativa?.castReason(unit,skill,targets,{...ctx,castPoint:point})||root.RemnantTide?.castReason(unit,skill,targets,ctx)||root.RemnantBruno?.castReason(unit,skill,targets,{...ctx,castPoint:point}))continue;
+   const targets=(area?(root.RemnantZagreus?.targets(unit,skill,point,observers,ctx)||R.affected(skill,landing||unit,point,observers)):[aim]).filter(t=>t.hp>0&&(skill.overWalls||visible(landing||unit,t)));
+   if(!targets.length||root.RemnantZagreus?.castReason(unit,skill,targets,{...ctx,castPoint:point})||root.RemnantWrathnar?.castReason(unit,skill,targets,{...ctx,castPoint:point})||root.RemnantSativa?.castReason(unit,skill,targets,{...ctx,castPoint:point})||root.RemnantTide?.castReason(unit,skill,targets,ctx)||root.RemnantBruno?.castReason(unit,skill,targets,{...ctx,castPoint:point}))continue;
    const cost=C.skillCost(unit,skill),affordability=cost/(Math.max(1,unit.mana)+reserve*2);
    let score=0,kills=0;
    for(const victim of targets){
@@ -323,11 +323,11 @@ function supportPlan(unit,all,enemies,attack,visible,dashFrom,summonNear,ctx={})
  });
  const threatened=threatens(unit);
  const ownHealth=unit.hp/unit.maxhp,candidateCost=attack?C.skillCost(unit,attack.skill):0;
- let best=root.RemnantSativa?.supportPlan(unit,enemies,{...ctx,actors:all,lineClear:ctx.lineClear||visible})||root.RemnantSamaira?.supportPlan(unit,enemies,{...ctx,actors:all,lineClear:ctx.lineClear||visible})||root.RemnantRobin?.supportPlan(unit,enemies,{...ctx,actors:all,lineClear:ctx.lineClear||visible})||null;
+ let best=root.RemnantZagreus?.supportPlan(unit,enemies,{...ctx,actors:all,lineClear:ctx.lineClear||visible})||root.RemnantSativa?.supportPlan(unit,enemies,{...ctx,actors:all,lineClear:ctx.lineClear||visible})||root.RemnantSamaira?.supportPlan(unit,enemies,{...ctx,actors:all,lineClear:ctx.lineClear||visible})||root.RemnantRobin?.supportPlan(unit,enemies,{...ctx,actors:all,lineClear:ctx.lineClear||visible})||null;
  for(const skill of root.RemnantMind?.skillList(unit,unit.kit)||unit.kit){
-  if(skill.sativaSeal||skill.sativaRaise||skill.samairaBind||skill.robinExpansion||(skill.type!=='bonus'&&!skill.memoryCopy)||hostile(skill)||!usable(unit,skill))continue;
+  if(skill.zagStep||skill.zagStorm||skill.sativaSeal||skill.sativaRaise||skill.samairaBind||skill.robinExpansion||(skill.type!=='bonus'&&!skill.memoryCopy)||hostile(skill)||!usable(unit,skill))continue;
   const potential=skill.npcAllyTarget||skill.kind==='buff'
-   ? all.filter(ally=>ally.hp>0&&ally.team===unit.team&&distance(unit,ally)<=skill.range&&(ally===unit||visible(unit,ally)))
+   ? all.filter(ally=>ally.hp>0&&!ally.noSupport&&ally.team===unit.team&&distance(unit,ally)<=skill.range&&(ally===unit||visible(unit,ally)))
    : [unit];
   for(const target of potential){
    if(skill.kind==='buff'&&!R.targetAllowed(skill,unit,target,distance(unit,target)))continue;
