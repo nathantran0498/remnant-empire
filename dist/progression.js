@@ -169,14 +169,14 @@ function passiveDescription(skill,stats){const parts=[],ref=type=>R.effectNameHT
  if(skill.passive?.deathblade)parts.push(`Đứng đầu thứ tự hành động khi vào trận nhận ${ref('deathblade')}: tăng ${R.round2(skill.passive.deathblade*100)}% sát thương cho lần tấn công đầu tiên.`);
  if(skill.passive?.houndCrit)parts.push(`Khi Quỷ Cẩu cùng tham chiến, tăng ${R.round2(skill.passive.houndCrit)} điểm % Tỉ lệ chí mạng.`);
  if(skill.passive?.darkArts)parts.push(`Mỗi kẻ địch mang bất lợi của bản thân cho 1 lớp ${ref('darkArts')}: +${skill.passive.darkArts} Nội lực mỗi lớp, tối đa 3 lớp.`);
- if(skill.passive?.woundedRecovery)parts.push(`Mỗi 25% Máu đã mất tăng ${R.round2(skill.passive.woundedRecovery*100)}% hồi Máu nhận vào, tối đa ${R.round2(skill.passive.woundedRecovery*300)}%.`);
+ if(skill.passive?.woundedRecovery)parts.push(`Mỗi 25% Máu đã mất tăng ${R.round2(skill.passive.woundedRecovery*100)}% hồi Máu nhận vào, tối đa ${R.skillValue('heal',R.round2(skill.passive.woundedRecovery*300)+'%')}.`);
  if(skill.passive?.waterHarmony)parts.push(`Kích hoạt ${ref('waterMark')} nhận ${R.effectReference({type:'waterHarmony',turns:2,stacks:1,...skill.passive.waterHarmony},stats)}.<br>Tối đa 2 lớp; mỗi đòn hoặc lần thi triển nhận một lớp.`);
  if(skill.passive?.hookOpportunity)parts.push('Né thành công giảm 1 lượt hồi Dây Móc Đạo Chích, tối đa một lần mỗi lượt.');
- if(skill.passive?.supportOutput)parts.push(`Kỹ năng hồi Máu và tạo ${ref('shield')} mạnh hơn ${R.round2(skill.passive.supportOutput*100)}%.`);
+ if(skill.passive?.supportOutput)parts.push(`Kỹ năng hồi Máu mạnh hơn ${R.skillValue('heal',R.round2(skill.passive.supportOutput*100)+'%')}; tạo ${ref('shield')} mạnh hơn ${R.skillValue('shield',R.round2(skill.passive.supportOutput*100)+'%')}.`);
  if(skill.passive?.singleTargetVampMin)parts.push(`Đánh thường hoặc kỹ năng đơn mục tiêu trúng hồi tối thiểu ${skill.passive.singleTargetVampMin} Máu từ Hút máu toàn phần.`);
  for(const [key,value]of Object.entries(skill.bonus||{}))parts.push(`Tăng ${RATE_KEYS.has(key)?value.toFixed(1)+' điểm %':value} ${labels[key]}.`);
  if(skill.passive?.endurance)parts.push(`Bị đánh trúng nhận ${R.effectReference({type:'endurance',turns:2,power:skill.passive.endurance,stacks:1,maxStacks:skill.passive.enduranceMaxStacks||4},stats)}.`);
- if(skill.passive?.healingBonus)parts.push(`Tăng ${(skill.passive.healingBonus*100).toFixed(1)}% hồi Máu và ${ref('shield')} nhận vào.`);
+ if(skill.passive?.healingBonus)parts.push(`Tăng ${R.skillValue('heal',(skill.passive.healingBonus*100).toFixed(1)+'% hồi Máu')} và ${R.skillValue('shield',(skill.passive.healingBonus*100).toFixed(1)+'%')} ${ref('shield')} nhận vào.`);
  if(skill.passive?.trueOnHit){const amount=Math.max(1,Math.floor(R.effectiveStat(stats,'strength')*skill.passive.trueOnHit));parts.push(`Đánh thường và kỹ năng${skill.passive.trueOnHitSingle?' đơn mục tiêu':''} trúng gây thêm <span class="skill-damage skill-damage-true">${amount} sát thương chuẩn</span>.`);}
  return parts.map(x=>'<p>'+x+'</p>').join('');}
 const formatStat=(key,value)=>RATE_KEYS.has(key)?`${Math.max(0,value||0).toFixed(1)}%`:`${Math.max(1,Math.floor(value||0))}${key==='speed'?' m':''}`;

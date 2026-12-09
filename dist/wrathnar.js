@@ -34,7 +34,7 @@ function supportValue(source,target,skill,enemies){if(skill.id==='wrathnar-line'
 function body(s,a){if(!s.wrathExpansion)return '';const ref=t=>R.effectNameHTML({type:t},a),pct=x=>R.round2(x*100),out=[];
  if(s.id==='wrathnar-hamstring')out.push(`Trúng có ${s.statuses[0].chance}% ${ref('slow')} 30% và ${s.statuses[1].chance}% ${ref('offBalance')} 25% trong 1 lượt.`);
  if(s.passive?.wrathStand){const p=s.passive.wrathStand;out.push(`Kết thúc lượt không di chuyển: nhận ${ref('wrathStand')} 1 lượt, +${pct(p.defense)}% Giáp/Kháng phép và +${pct(p.healing)}% hồi Máu nhận vào.<br>Hồi nội tại 2 lượt sau khi Thủ Thế hết.`);}
- if(s.id==='wrathnar-line')out.push(`Đồng minh khác nhận Khiên Ảo ${Math.floor(s.shieldFlat+R.effectiveStat(a,'health')*s.shieldHealth)} và ${ref('wrathLine')} 2 lượt: miễn di chuyển cưỡng bức từ địch.`);
+ if(s.id==='wrathnar-line')out.push(`Đồng minh khác nhận ${ref('shield')} ${R.skillValue('shield',Math.floor(s.shieldFlat+R.effectiveStat(a,'health')*s.shieldHealth)+' điểm')} và ${ref('wrathLine')} 2 lượt: miễn di chuyển cưỡng bức từ địch.`);
  if(s.wrathDisarm)out.push(`Trúng có ${s.wrathDisarm}% ${ref('disarm')} 1 lượt; tăng lên ${s.wrathDisarm+20}% nếu địch đã ${ref('slow')} hoặc ${ref('root')}.`);
  if(s.passive?.wrathDread)out.push(`Trong lượt, địch đầu tiên nhận bất lợi hoặc bị kéo/đẩy bởi Wrathnar nhận ${ref('wrathDread')} 2 lượt.<br>Đòn trực tiếp trúng đồng minh khác của anh giảm ${pct(s.passive.wrathDread)}% sát thương rồi tiêu dấu. Hồi nội tại 4 lượt khi tiêu dấu.`);
  if(s.wrathLeap)out.push(`Lao tới điểm trống trong 3.5m, đánh địch trong R1.8m.<br>Trúng có ${s.statuses[0].chance}% ${ref('armorBreak')} 25% trong 2 lượt và ${s.statuses[1].chance}% ${ref('stun')} 1 lượt.`);

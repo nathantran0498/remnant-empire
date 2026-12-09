@@ -38,12 +38,12 @@ test('Hư Vô Bộ Pháp formats every rank with at most one decimal, including 
  for(const [index,range]of ranges.entries()){
   const skill=h.skill('rogue-void-step',index+1);
   assert.equal(R.skillMetadata(skill).range,range+' m');
-  assert.ok(R.skillBodyHTML(skill,h.a).includes('tối đa '+range+' m;'));
+  assert.ok(R.skillInfo(skill,h.a).includes('tối đa '+range+' m;'));
  }
  const reduced=h.skill('rogue-void-step',5);
  const adjusted={...reduced,range:reduced.range*.75};
  assert.equal(R.skillMetadata(adjusted).range,'1.7 m');
- assert.ok(R.skillBodyHTML(adjusted,h.a).includes('tối đa 1.7 m;'));
+ assert.ok(R.skillInfo(adjusted,h.a).includes('tối đa 1.7 m;'));
 });
 test('void step consumes its next attack charge on miss; a low-health hit adds true damage and guarantees critical',()=>{for(const misses of [false,true]){const h=battle('Rogue');cast(h,'rogue-void-step',5,[]);assert.ok(h.a.buffs.executionStep);h.b.hp=200;h.b.baseStats.evasion=misses?100000:0;h.b.baseStats.armor=0;const r=h.C.attack(h.a,h.b,h.R.basicAttack('Rogue'),h.ctx);assert.equal(r.hit,!misses);assert.equal(h.a.buffs.executionStep,undefined);if(!misses){assert.equal(r.critical,true);assert.ok(h.events.some(e=>e.event==='damage'&&e.effect==='executionStep'&&e.type==='true'));}}});
 test('heartbreak applies severe wound and reduces its cooldown by four on kill; incoming healing/shields are reduced',()=>{const h=battle('Rogue');h.b.hp=300;cast(h,'rogue-heartbreak');assert.ok(h.b.statuses.mortalWound);const hp=h.b.hp;h.C.heal(h.b,100,h.ctx);assert.equal(h.b.hp-hp,60);h.C.shield(h.a,h.b,100,2,h.ctx);assert.equal(h.b.shield,60);const x=battle('Rogue');x.C.startTurn(x.a,x.ctx);x.b.hp=1;const s=x.skill('rogue-heartbreak');x.a.cooldowns[s.id]=x.R.createCooldown(x.a.turnCount,s.cd);cast(x,s.id);assert.equal(x.R.cooldownRemaining(x.a.cooldowns[s.id],x.a.turnCount),2);});
@@ -74,7 +74,8 @@ for(const standalone of [false,true])test(`Liên Kích consumes Bonus Action and
   b.hp=b.maxhp=10000;
   b.baseStats.evasion=0;
   assert.equal(combo().disabled,true);
-  assert.match(combo().dataset.tooltipHtml,/Hồi 2 lượt/);
+  const tooltip=h.window.document.createElement('div');tooltip.innerHTML=combo().dataset.tooltipHtml;
+  assert.match(tooltip.textContent,/Hồi 2 lượt/);
   await h.act('attack','guard');
   assert.equal(combo().disabled,false);
   await h.act('fighter-combo','guard');
