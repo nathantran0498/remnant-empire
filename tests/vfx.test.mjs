@@ -180,3 +180,50 @@ test('Rogue status badges follow each active effect and represent zero to five s
   delete table[id];
  }
 });
+
+test('Ranger draws distinct casts, twin arrows and separate placement, armed and triggered traps',()=>{
+ const {V,R,P}=model(),actor={classId:'Ranger'},a={x:4,y:6},b={x:6,y:5};
+ const signatures=new Set(),traps=new Set();
+ for(const skill of [R.basicAttack('Ranger'),...R.CLASSES.Ranger.skills.filter(n=>n.activation==='active').map(n=>P.abilityFor(actor,n.id,3))]){
+  const def=V.describe(skill,actor);
+  const draw=(phase,extra={})=>{
+   const {ctx,calls}=graphics(),e=V.entry({...def,...extra},a,b,phase,0);
+   V.martialFloor(ctx,e,.48);const floor=calls.splice(0);
+   V.render(ctx,e,.48);
+   return {floor,main:calls};
+  };
+  const phases=['cast','travel','impact'].map(p=>draw(p));
+  assert.ok(phases[2].main.length,skill.id);
+  if(skill.rangerTwin)assert.notDeepEqual(phases[1],draw('travel',{waveIndex:1}));
+  if(skill.kind==='trap'){
+   const {ctx,calls}=graphics();
+   V.ground(ctx,{...b,radius:skill.radius,skill},650);
+   traps.add(JSON.stringify(calls));
+   phases.push(calls);
+   assert.notDeepEqual(phases[2],draw('impact',{trigger:true}));
+  }
+  signatures.add(JSON.stringify(phases));
+  if(skill.dash)assert.ok(draw('transit').floor.some(([op])=>op==='lineTo'));
+ }
+ assert.equal(traps.size,3);
+ assert.equal(signatures.size,18);
+ const {ctx,calls}=graphics();
+ V.rangerMist(ctx,360,300,108,1000);
+ assert.ok(calls.some(([op,x,y,r])=>op==='arc'&&x===0&&y===0&&r===108));
+});
+
+test('Ranger badges appear on the affected unit only while the effect is active',()=>{
+ const {V}=model(),unit={classId:'Ranger',x:5,y:5,hp:80,buffs:{},statuses:{}};
+ const draw=()=>{const {ctx,calls}=graphics();V.actor(ctx,unit,500);return calls;};
+ for(const id of ['shotMark','twinMark','root','precision','starPursuit','trapHaste','chokingSmoke','rangerFury','soulbreakCharge','remnantCharge','robbedStats','borrowedStats']){
+  const negative=['shotMark','twinMark','root','chokingSmoke','robbedStats'].includes(id);
+  const table=negative?unit.statuses:unit.buffs;
+  table[id]={type:id,turns:1,stacks:1};
+  const first=draw();
+  assert.ok(first.some(([op,x,y])=>op==='lineTo'&&x===0&&y===(negative?11:-11)),id);
+  if(id.endsWith('Mark')){table[id].stacks=5;assert.ok(draw().length>first.length,id);}
+  table[id].turns=0;
+  assert.deepEqual(draw().map(c=>c[0]),['save','restore'],id);
+  delete table[id];
+ }
+});

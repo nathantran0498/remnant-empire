@@ -4360,7 +4360,9 @@ function blocksSight(a,b,ctx){return fields(ctx).some(({field:e})=>{if(e.type!==
 function twinPass(skill,index,prior){return index===0?{...skill,strikes:0,rangerTwinPass:true,twinBonus:prior}:{...skill,strikes:0,rangerTwinPass:true,damageType:'true',physical:null,true:{min:skill.rangerTwin.trueMin,max:skill.rangerTwin.trueMax},usesTwinMark:false};}
 function previewTwin(source,target,skill){if(!target)return {min:0,max:0,results:[]};const results=[0,1].map(i=>({target,...C.previewAttack(i?{...source,buffs:{...source.buffs,stalk:null}}:source,target,twinPass(skill,i,twins(source,target)*2))}));return {min:results.reduce((n,r)=>n+r.min,0),max:results.reduce((n,r)=>n+r.max,0),results};}
 function sequenceCast(source,skill,targets,ctx){if(!skill.rangerTwin&&!skill.shardWaves)return null;const zagScope=root.RemnantZagreus?.beginCast(source,skill,ctx);if(zagScope)ctx={...ctx,zagCast:zagScope};const scope=!ctx.brunoCast?root.RemnantBruno?.beginCast(source,skill,ctx):null;if(scope)ctx={...ctx,brunoCast:scope};const invalid=root.RemnantBruno?.castReason(source,skill,targets,ctx);if(invalid)targets=[];const count=skill.rangerTwin?2:skill.shardWaves,eligible=skill.rangerTwin?targets.filter(t=>t?.hp>0).slice(0,1):targets.filter(t=>t?.hp>0),results=[],castState={},prior=eligible[0]?twins(source,eligible[0])*2:0;let index=0,finished;
- return {count,strike(){if(finished||index>=count)return;const passIndex=index++,pass=skill.rangerTwin?twinPass(skill,passIndex,prior):skill;for(const target of eligible)if(source.hp>0&&target.hp>0)results.push(C.attack(source,target,pass,ctx,{deferLifesteal:true,deferReactions:true,castState}));},finish(){if(finished)return finished;if(source.hp>0){C.omniVamp(source,results,ctx,{single:!!skill.rangerTwin});M.afterCast(source,skill,results,ctx);root.RemnantMind?.afterCast(source,skill,results,ctx);}for(const r of results)if(r.hit&&!r.parried)C.afterReceived(source,r.target,r.actualByType,ctx,false,skill);root.RemnantCarlia?.afterCast(source,skill,results,ctx,castState);root.RemnantZagreus?.finishCast(zagScope,ctx);if(scope)root.RemnantBruno.finishCast(scope,ctx);finished={results,hits:results.filter(r=>r.hit).length,damage:results.reduce((n,r)=>n+r.damage,0),hpDamage:results.reduce((n,r)=>n+r.hpDamage,0),criticals:results.filter(r=>r.critical).length};return finished;}};
+ return {count,strike(){if(finished||index>=count)return;const passIndex=index++,pass=skill.rangerTwin?twinPass(skill,passIndex,prior):skill;for(const target of eligible)if(source.hp>0&&target.hp>0)results.push(C.attack(source,target,pass,ctx,{deferLifesteal:true,deferReactions:true,castState}));
+ if(skill.rangerTwin)return results[passIndex];
+ },finish(){if(finished)return finished;if(source.hp>0){C.omniVamp(source,results,ctx,{single:!!skill.rangerTwin});M.afterCast(source,skill,results,ctx);root.RemnantMind?.afterCast(source,skill,results,ctx);}for(const r of results)if(r.hit&&!r.parried)C.afterReceived(source,r.target,r.actualByType,ctx,false,skill);root.RemnantCarlia?.afterCast(source,skill,results,ctx,castState);root.RemnantZagreus?.finishCast(zagScope,ctx);if(scope)root.RemnantBruno.finishCast(scope,ctx);finished={results,hits:results.filter(r=>r.hit).length,damage:results.reduce((n,r)=>n+r.damage,0),hpDamage:results.reduce((n,r)=>n+r.hpDamage,0),criticals:results.filter(r=>r.critical).length};return finished;}};
 }
 function resolveSequence(source,skill,targets,ctx){const cast=sequenceCast(source,skill,targets,ctx);if(!cast)return null;for(let n=0;n<cast.count;n++)cast.strike();return cast.finish();}
 function draw(g,ctx,S,now){const reduced=root.RemnantVFX?.reduced();if(reduced)now=0;for(const {field:e}of fields(ctx)){g.save();const x=e.x*S,y=e.y*S,r=e.radius*S;g.strokeStyle=e.type==='rangerSmoke'?'#b5bfc6':'#9fa4e8';g.fillStyle=e.type==='rangerSmoke'?'#7c849b22':'#6a3b9c22';g.lineWidth=1.5;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();g.stroke();for(let i=0;i<14;i++){const a=i*2.399+(reduced?0:now/7000),rr=r*Math.sqrt((i+.5)/14);g.globalAlpha=e.type==='rangerSmoke'?.18:.3;g.fillStyle=e.type==='rangerSmoke'?'#b2b6c8':'#c3b0ed';g.beginPath();g.ellipse(x+Math.cos(a)*rr,y+Math.sin(a)*rr*.75-10,12+8*Math.sin(i+now/1500)**2,10,0,0,Math.PI*2);g.fill();}g.restore();}}
@@ -9353,6 +9355,60 @@ function anastasiaFX(g,e,p,S){if(!e.anastasiaExtra)return;const key=e.anastasiaE
  }g.restore();}
 
 // All floor geometry is expressed in world pixels. The arena camera projects it once.
+const rangerColors={
+ attack:'#a3ffcb',shot:'#68febe',snare:'#f2cb88',retreat:'#80fbdc',pierce:'#70dfff',thorns:'#addf65',
+ hawkeye:'#ffdf83',rain:'#7ee2ff',volley:'#78ffbe',tempest:'#ff873d',twin:'#63ffde',starpursuit:'#90aaff',
+ venomtrap:'#c9ff47',smokecloud:'#78daba',ragearrow:'#ff4757',soulbreak:'#52dcff',remnantbow:'#da88ff',
+ sovereign:'#ffcc50',bloodspirit:'#ff657d',transfer:'#90ebff'
+};
+// The persistent footprint and the trigger use the same trap center and radius.
+function rangerTrap(g,id,x,y,r,phase,snap=0){
+ const c=rangerColors[id],teeth=id==='snare',venom=id==='venomtrap';
+ g.save();g.translate(x,y);
+ ellipse(g,0,0,r,r,c+'12');ring(g,0,0,r,c+'ba',1.4);
+ ring(g,0,0,20,'#12201f',5);ring(g,0,0,20,c,1.4);
+ for(let i=0;i<8;i++){
+  const a=i*TAU/8;
+  shard(g,(r-4)*Math.cos(a),(r-4)*Math.sin(a),4,c,a+1.57);
+ }
+ if(teeth){
+  for(const d of [-1,1]){
+   g.save();g.scale(1,d);
+   g.beginPath();g.moveTo(-22,0);g.quadraticCurveTo(0,39*(1-snap),22,0);
+   g.strokeStyle='#33211b';g.lineWidth=6;g.stroke();g.strokeStyle=c;g.lineWidth=3;g.stroke();
+   for(let i=-2;i<=2;i++)shard(g,i*7,(14-i*i*2)*(1-snap),8,'#fff0d3',i*.23);
+   g.restore();
+  }
+ }else if(venom){
+  for(let i=0;i<3;i++){
+   const a=phase*.3+i*TAU/3;
+   ring(g,Math.cos(a)*10,Math.sin(a)*10,7+snap*8,c,2);
+  }
+  for(let i=0;i<10;i++){
+   const f=(phase*.63+i*.31)%1;
+   ellipse(g,Math.sin(i*7)*19,-22*f,2,2,c);
+  }
+ }else{
+  for(let i=0;i<10;i++){
+   const a=i*TAU/10;
+   g.save();g.rotate(a);g.translate(0,-14-12*snap);
+   shard(g,0,0,12+snap*15,c,.29);line(g,0,0,2,-9,'#eefbc1',1);g.restore();
+  }
+ }
+ star(g,0,0,6+Math.sin(phase)*2,'#fff8d9');g.restore();
+}
+function rangerMist(g,x,y,r,now){
+ const phase=reduced()?0:now/2300;
+ g.save();g.translate(x,y);g.beginPath();g.arc(0,0,r,0,TAU);g.clip();
+ ellipse(g,0,0,r,r,'#132e3d75');
+ for(let i=0;i<22;i++){
+  const b=i*2.4+phase*.4,d=r*Math.sqrt((i+.5)/22)*.88,R=r*(.23+.08*Math.sin(i+phase));
+  const u=Math.cos(b)*d,v=Math.sin(b)*d;
+  ellipse(g,u,v,R,R*.84,i%2?'#92d5c842':'#27596172');
+  g.beginPath();g.arc(u,v,R*.82,b,b+1.8);g.strokeStyle='#b4ffe76e';g.lineWidth=1.3;g.stroke();
+ }
+ ring(g,0,0,r,'#9bfedb',3);g.restore();
+}
 const fighterColors={
  endurance:'#ffe293',attack:'#b5e6ff',strike:'#70dbff',combo:'#ffce71',bleed:'#ff4966',break:'#ffa446',
  dusk:'#ac8bff',thunderbreak:'#72caff',armybreaker:'#ff6943',sweep:'#88eaff',
@@ -9376,14 +9432,14 @@ const rogueColors={
 // Direct hits can also have a floor component. Draw it once in unprojected
 // arena coordinates, separate from the upright hit flash and weapon trail.
 function martialFloor(g,e,p,S=60){
- if(e.area||e.ground||e.passive||reduced()||!['Fighter','Paladin','Rogue'].includes(e.martialFamily))return;
+ if(e.area||e.ground||e.passive||reduced()||(e.casterFamily!=='Ranger'&&!['Fighter','Paladin','Rogue'].includes(e.martialFamily)))return;
  martialTrails(g,e,p,S,true);
 }
 function martialTrails(g,e,p,S,floor=false){
- const paladin=e.martialFamily==='Paladin',rogue=e.martialFamily==='Rogue';
- const id=e.riposte&&!rogue?'riposte':e.skillId?.replace(/^(fighter|paladin|rogue)-/,'');
- const c=(rogue?rogueColors:paladin?paladinColors:fighterColors)[id];
- const movement=paladin&&id==='leap'||rogue&&(id==='void-step'||id==='assassinate');
+ const paladin=e.martialFamily==='Paladin',rogue=e.martialFamily==='Rogue',ranger=e.casterFamily==='Ranger';
+ const id=e.riposte&&!rogue&&!ranger?'riposte':e.skillId?.replace(/^(fighter|paladin|rogue|ranger)-/,'');
+ const c=ranger&&id==='twin'&&e.waveIndex===1?'#ffffff':(ranger?rangerColors:rogue?rogueColors:paladin?paladinColors:fighterColors)[id];
+ const movement=ranger&&id==='retreat'||paladin&&id==='leap'||rogue&&(id==='void-step'||id==='assassinate');
  if(!c||!['cast','travel','impact'].includes(e.phase)&&!(movement&&e.phase==='transit'))return false;
  const x=e.a.x*S,y=e.a.y*S,X=e.b.x*S,Y=e.b.y*S,a=Math.atan2(Y-y,X-x);
  const travel=e.phase==='travel',cast=e.phase==='cast',impact=e.phase==='impact';
@@ -9479,6 +9535,175 @@ function martialTrails(g,e,p,S,floor=false){
    line(g,u+dx*d,v+dy*d,u+dx*(d+9*(1-p)),v+dy*(d+9*(1-p)),i%3?c:'#fff6ce',1+i%2);
   }
  }
+ function archery(){
+  const pass=e.waveIndex||0,flight=e.phase==='transit',charging=id==='soulbreak'||id==='remnantbow';
+  const U=x+(X-x)*p,W=y+(Y-y)*p,fade=impact?1-p*p:t;
+  const gold='#ffe196';
+  function arrow(u,v,h,k,length){
+   g.save();g.translate(u,v);g.rotate(h);g.scale(k,k);
+   if(length>0){
+    for(const [w,col] of [[10,c+'33'],[4,c+'9a'],[1.5,white]])line(g,-length,0,-4,0,col,w);
+    for(const side of [-1,1]){
+     g.beginPath();g.moveTo(-length,side*7);
+     g.quadraticCurveTo(-length*.35,-side*6,0,0);
+     g.strokeStyle=c;g.lineWidth=1;g.stroke();
+    }
+   }
+   line(g,-28,0,0,0,'#231f2a',4);line(g,-28,0,0,0,white,1.8);
+   for(const side of [-1,1]){
+    line(g,-19,0,-29,side*5,c,3);line(g,-14,0,-23,side*5,c,1.5);
+    g.beginPath();g.moveTo(5,0);g.lineTo(-9,side*6);g.lineTo(-5,0);
+    g.fillStyle=side>0?c:white;g.fill();
+   }
+   g.restore();
+  }
+  function plumage(u,v,k,rot){
+   for(const side of [-1,1]){
+    g.save();g.translate(u,v);g.rotate(rot);g.scale(side*k,k);
+    for(let i=0;i<6;i++){
+     const w=65-i*6,h=-29+i*9;
+     g.beginPath();g.moveTo(2,i*2);g.quadraticCurveTo(w*.68,h+15,w,h);
+     g.quadraticCurveTo(w-6,h+21,6,i*2+5);g.fillStyle=c+'95';g.fill();
+     g.strokeStyle=white;g.lineWidth=1;g.stroke();
+    }
+    g.restore();
+   }
+  }
+  function target(u,v,R){
+   for(let i=0;i<4;i++){
+    const h=i*TAU/4;arc(u,v,R,h+.12,h+1.45,1.6,c);
+    line(g,u+(R-6)*Math.cos(h),v+(R-6)*Math.sin(h),u+(R+4)*Math.cos(h),v+(R+4)*Math.sin(h),white,1.4);
+   }
+  }
+  if(floor){
+   if(flight){
+    for(let i=0;i<6;i++){
+     const f=clamp(p-i*.11),h=2.5*f;
+     blade(x+(X-x)*f,y+(Y-y)*f,18+i*2,a+1.7+h,a+3.4+h,4);
+    }
+   }else if(e.self||id==='retreat')seal(x,y,25+12*shine,1,8);
+   else if(impact&&id==='sovereign')shatter(X,Y,58);
+   return;
+  }
+  if(flight){
+   g.globalAlpha*=shine;plumage(U,W-36,.65*shine,a+Math.PI/2);embers(U,W,32,12,48);
+   return;
+  }
+  if(cast){
+   light(g,x,y-36,48,c,p);
+   if(e.self||id==='retreat')plumage(x,y-45,p*.58,0);
+   else{
+    const u=x+Math.cos(a)*24,v=y-38+Math.sin(a)*21;
+    arc(x,y-37,27,a-1.07,a+1.07,2,c);flare(u,v,18*p,a);
+    for(let i=-1;i<=1;i+=2)line(g,x+27*Math.cos(a+i*1.07),y-37+27*Math.sin(a+i*1.07),x-12*p*Math.cos(a),y-37-12*p*Math.sin(a),white,1);
+   }
+   return;
+  }
+  if(id==='bloodspirit'||id==='transfer'){
+   const f=1-(1-p)**2;
+   for(let i=-1;i<=1;i++){
+    const h=i*shine*25,u=x+(X-x)*f-h*Math.sin(a),v=y+(Y-y)*f-35+h*Math.cos(a);
+    light(g,u,v,22,c);shard(g,u,v,9,white,a+1.57);
+   }
+   if(id==='bloodspirit'){
+    const v=Y-40-22*p;
+    line(g,X-7,v,X+7,v,'#6cffb3',3);line(g,X,v-7,X,v+7,'#6cffb3',3);
+   }
+   return;
+  }
+  if(['snare','thorns','venomtrap','smokecloud'].includes(id)){
+   if(travel){
+    const v=W-38*(1-p)-69*shine;
+    light(g,U,v,24,c);shard(g,U,v,12,c,p*8);ring(g,U,v,8,white,1.4);return;
+   }
+   if(e.pulse){embers(X,Y,22,10,39);return;}
+   if(e.trigger){
+    rangerTrap(g,id,X,Y,r,p,t);
+    for(let i=0;i<12;i++){
+     const b=i*TAU/12,d=(r-12)*t;
+     shard(g,X+d*Math.cos(b),Y+d*Math.sin(b),shine*(id==='thorns'?18:10),i%3?c:white,b+1.57);
+    }
+   }else{
+    ring(g,X,Y,r*t,c,3);sparks(X,Y,r*.63,14);
+   }
+   return;
+  }
+  if(id==='rain'){
+   const f=travel?p*.56:.56+p*.44;
+   ring(g,X,Y,r,c+'bb',1.6);
+   for(let i=0;i<19;i++){
+    const b=i*2.4,d=.86*r*Math.sqrt((i+.5)/19),u=X+Math.cos(b)*d,v=Y+Math.sin(b)*d;
+    const progress=clamp((f-seed(i)*.59)*3.25);
+    if(!progress)continue;
+    const h=124*(1-progress);
+    arrow(u+h*.32,v-h,1.88,.72,42*(1-progress));
+    if(h===0)star(g,u,v,4+shine*3,white);
+   }
+   return;
+  }
+  if(id==='volley'){
+   const L=e.range*S,B=e.width*S;
+   g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.rect(0,-B/2,L,B);g.clip();
+   const reach=travel?p*L:L;
+   for(let i=-2;i<=2;i++){
+    const dx=Math.max(0,reach-10*Math.abs(i)),dy=i*B*.17;
+    line(g,0,dy,dx,dy,c+'6f',3);
+    if(travel)arrow(dx,dy,0,1,48);
+    else for(let j=0;j<7;j++)shard(g,((j+p)/7)*L,dy+Math.sin(j*4+i)*6,6,c,1.57);
+   }
+   g.restore();return;
+  }
+  if(id==='tempest'&&impact){
+   light(g,X,Y,r,c);shatter(X,Y,r*.86);sparks(X,Y,r*.66,19);
+   ring(g,X,Y,r*t,white,2.4);
+   for(let i=0;i<9;i++){const b=i*TAU/9;blade(X,Y,Math.max(9,r*t),b,b+.58,11*shine);}
+   return;
+  }
+  if(e.self||id==='retreat'){
+   const v=y-42;
+   light(g,x,v,63,c,.84);embers(x,y,36,13,81);
+   if(id==='hawkeye'){
+    plumage(x,v,fade,0);target(x,v,20+4*shine);flare(x,v,16);
+   }else if(id==='starpursuit'){
+    for(let i=0;i<5;i++){
+     const b=i*TAU/5+(travel?t:1+p)*2;
+     blade(x,v,38,b-.83,b,5);star(g,x+38*Math.cos(b),v+38*Math.sin(b),8,white);
+    }
+   }else if(charging){
+    const n=id==='soulbreak'?1:2;
+    for(let i=0;i<n;i++){
+     const b=n===1?-1.57:i*.84-1.99;
+     arrow(x+Math.cos(b)*34,v-24,b,1.37,42);
+     blade(x,v,33+i*8,b-p*2,b-p*2+2.7,6);
+    }
+    flare(x,v+9,24*shine);
+   }else plumage(x,v,fade*.8,0);
+   return;
+  }
+  const royal=id==='sovereign',fire=id==='ragearrow',twin=id==='twin';
+  if(travel){
+   const h=id==='tempest'?38*(1-p)+42*shine:twin?(pass?-14:14)*shine+37:37;
+   const v=W-h,scale=royal?1.62:fire?1.28:1;
+   const length=Math.min(Math.hypot(U-x,W-y)/scale,royal?99:fire?83:57);
+   light(g,U,v,29*scale,c);
+   if(royal||fire)plumage(U,v,royal ? .7 : .43,a+1.57);
+   if(id==='pierce')for(let i=0;i<3;i++){
+    const f=clamp(p*4-i),u=x+(X-x)*f,v=y+(Y-y)*f-37;
+    g.save();g.translate(u,v);g.rotate(a);g.scale(.38,1);ring(g,0,0,17,c);g.restore();
+   }
+   if(id==='shot')target(X,Y-37,33-18*p);
+   arrow(U,v,a,scale,length);
+   if(fire)embers(U,v,24,10,27);
+  }else{
+   const v=Y-37,size=royal?69:fire?53:id==='attack'?26:38;
+   flare(X,v,size*(1-p),twin&&pass?a+.7:a);sparks(X,v,size,royal?23:12,a);
+   if(id==='shot')target(X,v,16+18*p);
+   if(id==='pierce')line(g,X-24*Math.cos(a),v-24*Math.sin(a),X+45*t*Math.cos(a),v+45*t*Math.sin(a),white,2.5);
+   if(royal){plumage(X,v,1-p,0);for(let i=-2;i<=2;i++)shard(g,X+i*9,v-33-Math.abs(i)*3,12,gold,i*.35);}
+   if(fire)embers(X,Y,37,21,79);
+  }
+ }
+ if(ranger){archery();g.restore();return true;}
  // Rogue uses blades with a silver bevel and violet shadows. Area skills
  // stay in world space, while thrown blades run between projected chests.
  function rogueArt(){
@@ -9998,7 +10223,7 @@ function martialTrails(g,e,p,S,floor=false){
  }
  g.restore();return true;
 }
-function render(g,e,progress,S=60){if((e.martialFamily==='Fighter'||e.martialFamily==='Paladin'||e.martialFamily==='Rogue')&&!e.passive&&!reduced()&&martialTrails(g,e,clamp(progress),S))return;if(e.style==='web'){webFX(g,e,clamp(progress),S);return;}renderBase(g,e,progress,S);valeFX(g,e,clamp(progress),S);cinematic(g,e,clamp(progress),S);musicalFX(g,e,clamp(progress),S);martialFX(g,e,clamp(progress),S);casterFX(g,e,clamp(progress),S);companionFX(g,e,clamp(progress),S);statusBurst(g,e,clamp(progress),S);anastasiaFX(g,e,clamp(progress),S);root.RemnantZagreus?.renderFX(g,e,clamp(progress),S);root.RemnantWrathnar?.renderFX(g,e,clamp(progress),S);root.RemnantSativa?.renderFX(g,e,clamp(progress),S);root.RemnantSamaira?.renderFX(g,e,clamp(progress),S);root.RemnantRobin?.renderFX(g,e,clamp(progress),S);root.RemnantBruno?.renderFX(g,e,clamp(progress),S);root.RemnantCarlia?.renderFX(g,e,clamp(progress),S);}
+function render(g,e,progress,S=60){if((e.martialFamily==='Fighter'||e.martialFamily==='Paladin'||e.martialFamily==='Rogue'||e.casterFamily==='Ranger')&&!e.passive&&!reduced()&&martialTrails(g,e,clamp(progress),S))return;if(e.style==='web'){webFX(g,e,clamp(progress),S);return;}renderBase(g,e,progress,S);valeFX(g,e,clamp(progress),S);cinematic(g,e,clamp(progress),S);musicalFX(g,e,clamp(progress),S);martialFX(g,e,clamp(progress),S);casterFX(g,e,clamp(progress),S);companionFX(g,e,clamp(progress),S);statusBurst(g,e,clamp(progress),S);anastasiaFX(g,e,clamp(progress),S);root.RemnantZagreus?.renderFX(g,e,clamp(progress),S);root.RemnantWrathnar?.renderFX(g,e,clamp(progress),S);root.RemnantSativa?.renderFX(g,e,clamp(progress),S);root.RemnantSamaira?.renderFX(g,e,clamp(progress),S);root.RemnantRobin?.renderFX(g,e,clamp(progress),S);root.RemnantBruno?.renderFX(g,e,clamp(progress),S);root.RemnantCarlia?.renderFX(g,e,clamp(progress),S);}
 
 function pose(unit,now,S=60){const leap=unit.samairaMotion;if(leap){const t=clamp((now-leap.start)/leap.duration);if(t<1)return {x:(leap.from.x-leap.to.x)*(1-t)*S,y:(leap.from.y-leap.to.y)*(1-t)*S-Math.sin(t*Math.PI)*45};delete unit.samairaMotion;}const dodge=Number.isFinite(unit.fxDodge)?clamp((now-unit.fxDodge)/260):0;if(dodge&&dodge<1)return {x:Math.sin(dodge*Math.PI)*11,y:0};const e=unit.fxCast;if(!e)return {x:0,y:0};const p=(now-e.start)/e.duration;if(p<0||p>1||reduced())return {x:0,y:0};const a=Math.atan2(e.point.y-unit.y,e.point.x-unit.x),n=Math.sin(p*Math.PI)*(MELEE.has(e.style)?7:3);return {x:Math.cos(a)*n,y:Math.sin(a)*n-(SUPPORT.has(e.style)?2:0)};}
 // Persistent status art uses a tiny lazily painted motif cache shared by all units.
@@ -10146,6 +10371,9 @@ function statusGeometry(unit,now,S){
 
 // Show applied effects independently of the cast, even when body auras share a family.
 const combatMarks={
+ shotMark:'#66ffc0',twinMark:'#8adfff',root:'#f6cb7d',precision:'#ffdd68',starPursuit:'#a7acff',trapHaste:'#9fff64',
+ chokingSmoke:'#b7e3d9',rangerFury:'#ff6860',soulbreakCharge:'#73ceff',remnantCharge:'#e395ff',
+ robbedStats:'#ee81ff',borrowedStats:'#7eeaff',
  evasionBuff:'#b999ff',nextMove:'#80e7ff',nextPierce:'#ffce76',enchant:'#d593ff',
  weakness:'#d7a1ff',mirage:'#bfb1ff',shortSight:'#ddaaff',celestialStep:'#8affed',
  poison:'#a5ff61',executionStep:'#ad95ff',mortalWound:'#ff6d76',deathSeal:'#ff5989',
@@ -10169,6 +10397,21 @@ function combatMark(g,u,v,type,negative,stacks){
   g.strokeStyle=c;g.lineWidth=1.8;g.stroke();
  };
  switch(type){
+  case 'shotMark':case 'twinMark':
+   if(type==='shotMark')ring(g,0,-1,3.8,c,1.6);
+   else{stroke(-5,-5,-1,-2,-5,1);stroke(0,-5,4,-2,0,1);}
+   for(let i=0;i<stacks;i++)line(g,i*3-6,4,i*3-6,5,c,1.8);break;
+  case 'root':stroke(-5,-4,-2,0,-5,4);stroke(5,-4,2,0,5,4);stroke(-4,0,4,0);break;
+  case 'precision':ring(g,0,0,4,c,1.5);stroke(-6,0,6,0);stroke(0,-6,0,6);break;
+  case 'starPursuit':star(g,0,0,7,c,5);break;
+  case 'trapHaste':stroke(-6,-2,0,-5,-2,0,5,-3,-3,5,0,0);break;
+  case 'chokingSmoke':stroke(-6,-2,-2,-4,3,-2,6,-4);stroke(-6,2,-2,0,3,2,6,0);break;
+  case 'rangerFury':stroke(-6,-4,-4,3,0,-3,4,3,6,-4);stroke(-3,5,3,5);break;
+  case 'soulbreakCharge':case 'remnantCharge':
+   stroke(-5,5,5,-5,1,-5);stroke(5,-5,5,-1);
+   if(type==='remnantCharge')stroke(-1,5,5,-1);else star(g,-4,-3,3,c);break;
+  case 'borrowedStats':case 'robbedStats':
+   stroke(-5,0,0,5*d,5,0);stroke(0,-5*d,0,5*d);break;
   case 'evasionBuff':stroke(-6,4,-2,-4,1,-4,-3,4);stroke(2,4,6,-4);break;
   case 'nextMove':stroke(-5,5,0,0,-5,-5);stroke(0,5,5,0,0,-5);break;
   case 'nextPierce':stroke(-5,5,5,-5,4,0);stroke(5,-5,0,-4);stroke(-5,-1,1,5);break;
@@ -10228,7 +10471,7 @@ function actor(g,unit,now,S=60,fields=[]){
    if(!liveEffect(e)||id==='shield'&&!(unit.shield>0))continue;
    const type=e.type||id,family=table[type],def=statusDef(type,unit),key=group+':'+family;
    if(type!=='celestialDome'&&!(type==='shield'&&(!unit.shield||liveEffect(unit.buffs?.ironAegis)))&&Object.hasOwn(combatMarks,type)&&!seen.has(type)){
-    seen.add(type);marks.push({type,negative:group==='statuses',stacks:type==='mirage'?Math.max(0,Math.min(4,e.stacks||0)):Math.max(1,Math.min(type==='celestialStep'?5:4,e.stacks||1))});
+    seen.add(type);marks.push({type,negative:group==='statuses',stacks:type==='mirage'?Math.max(0,Math.min(4,e.stacks||0)):Math.max(1,Math.min(['celestialStep','shotMark','twinMark'].includes(type)?5:4,e.stacks||1))});
    }
    if(family){
     if(seen.has(key))continue;seen.add(key);box||=statusGeometry(unit,now,S);
@@ -10252,7 +10495,12 @@ function actor(g,unit,now,S=60,fields=[]){
  }
  g.restore();
 }
-function ground(g,object,now,S=60){const def=describe(object.skill),x=object.x*S,y=object.y*S,r=object.radius*S,p=reduced()?0:now/1600;g.save();g.globalAlpha=.7;g.shadowColor=def.color;g.shadowBlur=5;if(object.visited){g.fillStyle=COLORS.poison+'28';g.beginPath();g.arc(x,y,r,0,TAU);g.fill();ring(g,x,y,r,COLORS.poison,1.5);for(let i=0;i<10;i++){const a=i*2.4,rr=(.2+(i%4)*.2)*r;ellipse(g,x+Math.cos(a+p*.1)*rr,y+Math.sin(a+p*.1)*rr,3+Math.sin(p+i)*1.5,3,COLORS.poison);}}else{ring(g,x,y,r,def.color,1);if(def.style==='snare'){for(let side of [-1,1]){g.strokeStyle=COLORS.steel;g.lineWidth=3;g.beginPath();g.arc(x,y,19,side<0?Math.PI:0,side<0?TAU:Math.PI);g.stroke();for(let i=0;i<5;i++)shard(g,x-16+i*8,y+side*12,6,COLORS.steel,side<0?0:Math.PI);}}else for(let i=0;i<9;i++){const a=i*TAU/9;shard(g,x+Math.cos(a)*19,y+Math.sin(a)*19,9,COLORS.nature,a);}}g.restore();}
+function ground(g,object,now,S=60){
+ const id=object.skill.id?.replace(/^ranger-/,'');
+ if(['snare','thorns','venomtrap'].includes(id)&&object.skill.id.startsWith('ranger-')){
+  rangerTrap(g,id,object.x*S,object.y*S,object.radius*S,reduced()?0:now/650);return;
+ }
+ const def=describe(object.skill),x=object.x*S,y=object.y*S,r=object.radius*S,p=reduced()?0:now/1600;g.save();g.globalAlpha=.7;g.shadowColor=def.color;g.shadowBlur=5;if(object.visited){g.fillStyle=COLORS.poison+'28';g.beginPath();g.arc(x,y,r,0,TAU);g.fill();ring(g,x,y,r,COLORS.poison,1.5);for(let i=0;i<10;i++){const a=i*2.4,rr=(.2+(i%4)*.2)*r;ellipse(g,x+Math.cos(a+p*.1)*rr,y+Math.sin(a+p*.1)*rr,3+Math.sin(p+i)*1.5,3,COLORS.poison);}}else{ring(g,x,y,r,def.color,1);if(def.style==='snare'){for(let side of [-1,1]){g.strokeStyle=COLORS.steel;g.lineWidth=3;g.beginPath();g.arc(x,y,19,side<0?Math.PI:0,side<0?TAU:Math.PI);g.stroke();for(let i=0;i<5;i++)shard(g,x-16+i*8,y+side*12,6,COLORS.steel,side<0?0:Math.PI);}}else for(let i=0;i<9;i++){const a=i*TAU/9;shard(g,x+Math.cos(a)*19,y+Math.sin(a)*19,9,COLORS.nature,a);}}g.restore();}
 function musicalFX(g,e,p,S){if(!['musicBolt','sonicBurst','concerto','melody'].includes(e.style))return;const area=e.area,travel=e.phase==='travel',cast=e.phase==='cast',x=cast?e.a.x*S:travel&&!area?e.a.x*S+(e.b.x-e.a.x)*S*p:e.b.x*S,y=cast?e.a.y*S-40:area?e.b.y*S:travel?(e.a.y+(e.b.y-e.a.y)*p)*S-40:e.b.y*S-40;g.save();g.globalAlpha*=Math.sin(Math.PI*clamp(p));g.strokeStyle=e.color;g.fillStyle=e.color;g.lineWidth=2;const radius=area?Math.max(22,e.radius*S):25;for(let i=0;i<(area?10:4);i++){const a=i*TAU/(area?10:4)+p*.8,rr=radius*(.35+.65*p),xx=x+Math.cos(a)*rr,yy=y+Math.sin(a)*rr*.65;ellipse(g,xx-3,yy+5,4,2.6,e.color);line(g,xx,yy+4,xx,yy-9,e.color,2);line(g,xx,yy-9,xx+6,yy-6,e.color,2);}for(let i=0;i<3;i++){g.globalAlpha*=.8;ring(g,x,y,radius*(.2+.8*((p+i/3)%1)),i%2?'#9be0b8':e.color,2);}g.restore();}
 
 
@@ -10298,7 +10546,7 @@ function casterFX(g,e,p,S){if(!e.casterFamily||e.passive||reduced())return;const
  }
  g.restore();}
 
-root.RemnantVFX={drawPsychicAnchor,drawPsychicWire,drawMindField,BUFF_BODY,BODY_STATUS,statusBody,statusGeometry,companionFields,CATALOG,STATUS,COLORS,describe,statusDef,duration,entry,render,martialFloor,pose,actor,ground,reduced};
+root.RemnantVFX={drawPsychicAnchor,drawPsychicWire,drawMindField,BUFF_BODY,BODY_STATUS,statusBody,statusGeometry,companionFields,CATALOG,STATUS,COLORS,describe,statusDef,duration,entry,render,martialFloor,rangerMist,pose,actor,ground,reduced};
 })(globalThis);
 
 ;
@@ -11197,11 +11445,12 @@ function renderActionPopover(){const popover=$('#action-popover'),open=!!pending
 const rogueBuffCues={evasionBuff:'rogue-evasion',nextMove:'rogue-step',enchant:'rogue-enchant',mirage:'rogue-mirage',deathSeal:'rogue-death-seal'};
 const combatContext={get activeActorId(){return turn;},get battleEnded(){return ended;},addReanimated(unit){R.rollInitiative([unit]);if(unit.team==='hero')allies.push(unit);else enemies.push(unit);},actors:()=>units(),moveAllowed:(unit,from,to)=>M.segmentAllowed(unit,from,to,combatContext),lineClear:(a,b)=>lineOfSight(a,b),terrainFree:(p,unit=hero)=>free(p,unit,false),log:text=>log(text),emit(type,data){recordBattleStats(type,data);scheduleCombatInfo();globalThis.RemnantClassMotion?.onEvent(type,data,performance.now(),speed);const unit=data.target;if(type==='damage'){if(unit.team==='enemy'&&!unit.sativaReanimated&&!unit.magnetAnchor&&unit.hp===0&&encounterContext?.zoneId&&!encounterContext.tomb&&!questKills.has(unit.id)){questKills.add(unit.id);const beforeItems=new Map(Q.questItems(profile).map(i=>[i.id,i.amount]));if(Q.recordKill(profile,encounterContext.zoneId,unit.foeType,Math.random,unit.level)){saveProfile();const gained=Q.questItems(profile).find(i=>i.amount>(beforeItems.get(i.id)||0));if(gained)notify(`+1 ${gained.name} · ${gained.amount} / ${gained.required}`);else if(unit.foeType==='alpha'&&Q.state(profile,'forest-vargan').status==='ready')notify('Đã tiêu diệt Sói Vương Vargan. Trở về Mickey để nhận thưởng.');else if(unit.foeType==='krokk'&&Q.state(profile,'rear-krokk').status==='ready')notify('Đã tiêu diệt Cá Sấu Chúa Krokk. Trở về Ivan để nhận thưởng.');else if(Q.state(profile,'irrawaThreat').status==='ready')notify('Đã hoàn thành Thanh trừ hiểm họa. Trở về Tu sĩ Von Schwarzer để nhận thưởng.');}}unit.hit=performance.now();if(data.absorbed)floating(unit,`◇ ${data.absorbed}`,'#a6e2da');if(data.amount)floatingDamage(unit,data.amount,data.type,data.critical);if(data.effect)pushFX({...V.statusDef(data.effect,data.source),status:true},data.source||unit,unit);if(data.critical)pushFX({style:'stab',color:'#ffb86b',radius:0,area:false,ground:false},unit,unit);}if(type==='fleurReturn'){floating(unit,`+${pretty(data.amount)}m`,'#92e8ed');pushFX(V.statusDef('tidalForce',unit),unit,unit);}if(type==='cooldownReset'){floating(unit,'HỒI CHIÊU','#a2e8ff');pushFX(V.statusDef('tidalForce',unit),unit,unit);}if(type==='revive'){floating(unit,`HỒI SINH +${data.amount}`,'#a8f0e6');pushFX(V.statusDef('lifeFlow',unit),data.source||unit,unit);}if(type==='zagMove'){unit.zagMotion={from:data.from,to:data.to,start:performance.now(),duration:240/speed};pushFX(V.describe({id:'zagreus-step',ownerId:'zagreus',zagExpansion:true},unit),data.from,data.to,'transit');}
  if(type==='wrathLeap'){unit.wrathMotion={from:data.from,to:data.to,start:performance.now(),duration:320/speed};pushFX(V.describe(data.skill||{id:'wrathnar-crash',ownerId:'wrathnar',wrathExpansion:true,radius:1.8},unit),data.from,data.to,'transit');}
- if(type==='samairaLeap'){unit.samairaMotion={from:data.from,to:data.to,start:performance.now(),duration:320/speed};unit.fxFacing=data.to.x>=data.from.x?1:-1;}if(type==='healthHold'&&data.amount&&unit.hp>0)floating(unit,`${data.released?'Trả':'Giữ'} ${globalThis.RemnantUI.combatAmount(data.amount)} Máu`,'#9cd6f5');if(type==='heal'){floating(unit,`+${data.amount}`,data.kind==='drain'||data.kind==='lifesteal'?'#e5a0b4':'#c1e69e',{healAmount:data.amount});if(data.source&&['drain','lifesteal','soulBind'].includes(data.kind)){for(const source of data.sources||[data.source])pushFX({style:'drain',color:data.kind==='soulBind'?'#69d9aa':V.COLORS.blood,area:false,ground:false},source,unit,'siphon');}else pushFX(V.statusDef('regen',unit),data.source||unit,unit);}if(type==='shield'){floating(unit,`+${data.amount} khiên`,'#a6e2da');pushFX(V.statusDef('shield',unit),unit,unit);}if(type==='energy'&&unit.hp>0)pushFX({style:'energy',color:V.COLORS.energy,area:false,ground:false},unit,unit);if(type==='effect'){
+ if(type==='samairaLeap'){unit.samairaMotion={from:data.from,to:data.to,start:performance.now(),duration:320/speed};unit.fxFacing=data.to.x>=data.from.x?1:-1;}if(type==='healthHold'&&data.amount&&unit.hp>0)floating(unit,`${data.released?'Trả':'Giữ'} ${globalThis.RemnantUI.combatAmount(data.amount)} Máu`,'#9cd6f5');if(type==='heal'){floating(unit,`+${data.amount}`,data.kind==='drain'||data.kind==='lifesteal'?'#e5a0b4':'#c1e69e',{healAmount:data.amount});if(data.kind==='bloodSpirit')pushFX(V.describe({id:'ranger-bloodspirit'},unit),data.source||unit,unit);else if(data.source&&['drain','lifesteal','soulBind'].includes(data.kind)){for(const source of data.sources||[data.source])pushFX({style:'drain',color:data.kind==='soulBind'?'#69d9aa':V.COLORS.blood,area:false,ground:false},source,unit,'siphon');}else pushFX(V.statusDef('regen',unit),data.source||unit,unit);}if(type==='shield'){floating(unit,`+${data.amount} khiên`,'#a6e2da');pushFX(V.statusDef('shield',unit),unit,unit);}if(type==='energy'&&unit.hp>0)pushFX({style:'energy',color:V.COLORS.energy,area:false,ground:false},unit,unit);if(type==='effect'){
  const rogueBuff=rogueBuffCues[data.effect.type];
+ if(data.effect.type==='robbedStats'&&data.source?.classId==='Ranger')pushFX(V.describe({id:'ranger-transfer'},data.source),unit,data.source);
  if(rogueBuff&&data.source?.classId==='Rogue'){
   pushFX(V.describe({id:rogueBuff,kind:rogueBuff==='rogue-death-seal'?'enemy':'self'},data.source),data.source,unit);
- }else if(data.effect.type==='endurance'&&unit.classId==='Fighter')pushFX({...V.describe({id:'fighter-endurance'},unit),stacks:data.effect.stacks||1},unit,unit);else pushFX({...V.statusDef(data.effect.type,unit),status:true},data.source||unit,unit);globalThis.RemnantForestMotion?.onEffect(unit,data.effect,performance.now());}if(type==='miss'){floating(unit,'NÉ','#c9e8bc');unit.fxDodge=performance.now();}if(type==='psychicSwordMove'){data.source.psychicMotion={from:data.from,to:data.to,start:performance.now(),duration:260/speed};pushFX({style:'mirage',color:'#c5a5ff',area:false,ground:false},data.from,data.to,'travel');}if(type==='psychicCircle')pushFX({style:'cleave',color:'#dcc2ff',radius:data.radius,area:true,ground:true},data.point,data.point);if(type==='psychicSwap'){pushFX({style:'mirage',color:'#c5a5ff',area:false,ground:false},data.from,data.to,'travel');renderUnitButtons();}if(type==='psychicTrip'){pushFX({style:'chain',color:'#c5a5ff',area:false,ground:false},data.wire.a,unit);}if(type==='psychicGuard'){pushFX(V.statusDef('psychicSword',unit),unit,unit);}if(type==='casterPulse'){pushFX(V.describe(data.skill,data.source),data.source,unit);}if(type==='buffSteal'){pushFX(V.statusDef('soulReap',unit),unit,data.source,'siphon');}if(type==='martialBurst'){pushFX({...V.describe({id:data.skillId,radius:data.radius,kind:data.radius?'area':'enemy'},data.source),detonate:data.skillId==='rogue-death-seal'},data.source||unit,unit);}if(type==='robinMove'){pushFX({style:'mirage',color:'#ed789b',area:false,ground:false},data.from,data.to,'transit');renderUnitButtons();}if(type==='robinFX')pushFX(V.describe(data.skill,data.source),data.origin,data.target,data.phase);if(type==='companionSkillFX'){
+ }else if(data.effect.type==='endurance'&&unit.classId==='Fighter')pushFX({...V.describe({id:'fighter-endurance'},unit),stacks:data.effect.stacks||1},unit,unit);else pushFX({...V.statusDef(data.effect.type,unit),status:true},data.source||unit,unit);globalThis.RemnantForestMotion?.onEffect(unit,data.effect,performance.now());}if(type==='miss'){floating(unit,'NÉ','#c9e8bc');unit.fxDodge=performance.now();}if(type==='psychicSwordMove'){data.source.psychicMotion={from:data.from,to:data.to,start:performance.now(),duration:260/speed};pushFX({style:'mirage',color:'#c5a5ff',area:false,ground:false},data.from,data.to,'travel');}if(type==='psychicCircle')pushFX({style:'cleave',color:'#dcc2ff',radius:data.radius,area:true,ground:true},data.point,data.point);if(type==='psychicSwap'){pushFX({style:'mirage',color:'#c5a5ff',area:false,ground:false},data.from,data.to,'travel');renderUnitButtons();}if(type==='psychicTrip'){pushFX({style:'chain',color:'#c5a5ff',area:false,ground:false},data.wire.a,unit);}if(type==='psychicGuard'){pushFX(V.statusDef('psychicSword',unit),unit,unit);}if(type==='casterPulse'){pushFX({...V.describe(data.skill,data.source),pulse:true},data.source,unit);}if(type==='buffSteal'){pushFX(V.statusDef('soulReap',unit),unit,data.source,'siphon');}if(type==='martialBurst'){pushFX({...V.describe({id:data.skillId,radius:data.radius,kind:data.radius?'area':'enemy'},data.source),detonate:data.skillId==='rogue-death-seal'},data.source||unit,unit);}if(type==='robinMove'){pushFX({style:'mirage',color:'#ed789b',area:false,ground:false},data.from,data.to,'transit');renderUnitButtons();}if(type==='robinFX')pushFX(V.describe(data.skill,data.source),data.origin,data.target,data.phase);if(type==='companionSkillFX'){
  const def=V.describe(data.skill,data.source);
  pushFX({...def,area:false,ground:false,shape:null},data.source,unit,data.phase);
  if(data.skill.id==='samaira-commanded-pounce'||data.animateBasic){
@@ -11235,7 +11484,7 @@ function triggerTraps(unit,from={x:unit.x,y:unit.y}){
   const to={x:unit.x,y:unit.y};
   const crossings=traps.filter(trap=>units().find(a=>a.id===trap.sourceId)?.team!==unit.team).map(trap=>({trap,t:crossingFraction(from,to,trap)})).filter(item=>item.t!==null).sort((a,b)=>a.t-b.t);
   for(const {trap,t} of crossings){
-    traps=traps.filter(item=>item!==trap);const owner=units().find(a=>a.id===trap.sourceId)||mainHero,result=C.attack(owner,unit,{...trap.skill,brunoIndirect:true},combatContext);if(result.hit)pushFX(V.describe(trap.skill,hero),trap,trap);
+    traps=traps.filter(item=>item!==trap);const owner=units().find(a=>a.id===trap.sourceId)||mainHero,result=C.attack(owner,unit,{...trap.skill,brunoIndirect:true},combatContext);if(result.hit)pushFX({...V.describe(trap.skill,owner),trigger:true},trap,trap);
     log(`${unit.name} kích hoạt ${trap.skill.name}: ${result.hit?`${result.damage} sát thương`:'địch đã né được'}.`,true);
     if(unit.hp<=0||unit.statuses.root||unit.statuses.entangle||unit.statuses.freeze){unit.x=from.x+(to.x-from.x)*t;unit.y=from.y+(to.y-from.y)*t;return true;}
   }
@@ -11247,16 +11496,21 @@ async function animateMove(unit,path,token,forced=false,motionSkill=null){if(!fo
  if(blocked||unit.hp<=0){stopped=true;return resolve();}if(progress<1)requestAnimationFrame(tick);else resolve();}requestAnimationFrame(tick);});if(token!==epoch||stopped)break;}unit.fxMoveStopGait=globalThis.RemnantActors?.motion(unit,performance.now()).gait??1;unit.walk=0;unit.fxMoveStop=performance.now();delete unit.fxForcedMove;renderUnitButtons();}
 function pushFX(def,from,to,phase='impact'){const e=V.entry(def,from,to,phase,performance.now(),speed);effects.push(e);if(effects.length>180)effects=effects.slice(-180);return e;}
 const volleyInterval=90;
-async function playSkill(source,skill,point,token,bladeCast=null){if(token!==epoch)return false;source.fxRanged=!!skill.dualAttack&&dist(source,point)>1.5;const def=V.describe(skill,source),start=performance.now();source.fxRear=globalThis.RemnantClassMotion?.forUnit(source)?.pack.reverseMoves?.includes(skill.id)?source.fxRear:point.y-source.y<-.02;source.fxFacing=point.x-source.x<-.01?-1:point.x-source.x>.01?1:source.fxFacing||1;source.fxCast={style:def.style,action:def.monsterAction,skillId:skill.id,landed:source.classId==='Paladin'&&skill.id==='paladin-leap',start,release:V.duration(def,'cast')/speed,flight:V.duration(def,'travel')/speed,duration:(V.duration(def,'cast')+V.duration(def,'travel')+V.duration(def,'recover'))/speed,point:{x:point.x,y:point.y}};globalThis.RemnantClassMotion?.syncCast(source,skill,source.fxCast,bladeCast?.count);pushFX(def,skill.castOrigin||source,point,'cast');await delay(V.duration(def,'cast'));if(token!==epoch)return false;if(bladeCast?.count&&!skill.returningBlade){for(let i=0;i<bladeCast.count;i++){pushFX({...def,...(skill.rangerTwin&&i===1?{color:'#ffffff'}:{}),waveIndex:i},skill.castOrigin||source,point,'travel');await delay(V.duration(def,'travel')/(bladeCast.count===4?2:1));if(token!==epoch)return false;bladeCast.strike();}return token===epoch;}if(skill.projectilePoints){for(const [index,target]of skill.projectilePoints.entries()){if(index)await delay(volleyInterval);if(token!==epoch)return false;pushFX({...def,waveIndex:index},skill.castOrigin||source,target,'travel');}}else pushFX(def,skill.castOrigin||source,point,'travel');if(skill.psychicPincer&&Y.isPincer(source,point,combatContext))pushFX({...def,style:'cleave'},Y.anchor(source),point,'travel');if(bladeCast){await delay(V.duration(def,'travel')/2);if(token!==epoch)return false;bladeCast.strike();await delay(V.duration(def,'travel')/2);if(token!==epoch)return false;bladeCast.strike();}else await delay(V.duration(def,'travel'));return token===epoch;}
+async function playSkill(source,skill,point,token,bladeCast=null){if(token!==epoch)return false;source.fxRanged=!!skill.dualAttack&&dist(source,point)>1.5;const def=V.describe(skill,source),start=performance.now();source.fxRear=globalThis.RemnantClassMotion?.forUnit(source)?.pack.reverseMoves?.includes(skill.id)?source.fxRear:point.y-source.y<-.02;source.fxFacing=point.x-source.x<-.01?-1:point.x-source.x>.01?1:source.fxFacing||1;source.fxCast={style:def.style,action:def.monsterAction,skillId:skill.id,landed:source.classId==='Paladin'&&skill.id==='paladin-leap',start,release:V.duration(def,'cast')/speed,flight:V.duration(def,'travel')/speed,duration:(V.duration(def,'cast')+V.duration(def,'travel')+V.duration(def,'recover'))/speed,point:{x:point.x,y:point.y}};globalThis.RemnantClassMotion?.syncCast(source,skill,source.fxCast,bladeCast?.count);pushFX(def,skill.castOrigin||source,point,'cast');await delay(V.duration(def,'cast'));if(token!==epoch)return false;if(bladeCast?.count&&!skill.returningBlade){for(let i=0;i<bladeCast.count;i++){pushFX({...def,...(skill.rangerTwin&&i===1?{color:'#ffffff'}:{}),waveIndex:i},skill.castOrigin||source,point,'travel');await delay(V.duration(def,'travel')/(bladeCast.count===4?2:1));if(token!==epoch)return false;const hit=bladeCast.strike();
+ if(skill.rangerTwin&&hit?.hit)pushFX({...def,waveIndex:i},source,hit.target);
+ }return token===epoch;}if(skill.projectilePoints){for(const [index,target]of skill.projectilePoints.entries()){if(index)await delay(volleyInterval);if(token!==epoch)return false;pushFX({...def,waveIndex:index},skill.castOrigin||source,target,'travel');}}else pushFX(def,skill.castOrigin||source,point,'travel');if(skill.psychicPincer&&Y.isPincer(source,point,combatContext))pushFX({...def,style:'cleave'},Y.anchor(source),point,'travel');if(bladeCast){await delay(V.duration(def,'travel')/2);if(token!==epoch)return false;bladeCast.strike();await delay(V.duration(def,'travel')/2);if(token!==epoch)return false;bladeCast.strike();}else await delay(V.duration(def,'travel'));return token===epoch;}
 async function playTransit(source,skill,destination,token){source.fxFacing=destination.x<source.x?-1:1;source.fxRear=destination.y<source.y;const def=V.describe(skill,source);if(!globalThis.RemnantActors?.reduced())globalThis.RemnantClassMotion?.beginTransit(source,skill,performance.now(),V.duration(def,'travel')/speed);pushFX(def,source,destination,'transit');if((skill.leap||source.classId==='Paladin'&&skill.id==='paladin-leap')&&!globalThis.RemnantActors?.reduced()){const start=performance.now(),from={x:source.x,y:source.y},duration=420/speed;source.fxCast={style:def.style,action:def.monsterAction,skillId:skill.id,start,release:source.classId==='Paladin'?duration*.25:0,flight:source.classId==='Paladin'?duration*.5:duration,duration:duration+100};await new Promise(resolve=>{function jump(now){if(token!==epoch)return resolve();const p=Math.min(1,(now-start)/duration);source.x=from.x+(destination.x-from.x)*p;source.y=from.y+(destination.y-from.y)*p;source.fxLeapHeight=Math.sin(p*Math.PI)*42;if(p<1)requestAnimationFrame(jump);else resolve();}requestAnimationFrame(jump);});delete source.fxLeapHeight;if(source.classId==='Paladin'&&skill.id==='paladin-leap'){source.x=from.x;source.y=from.y;}}else await delay(V.duration(def,'travel'));if(token!==epoch)return false;pushFX({...def,area:false,ground:false},destination,destination);return true;}
-function skillImpact(source,skill,point,result){const def=V.describe(skill,source);if(def.area){if(skill.id==='paladin-sunlight')def.supportLanded=!!result?.results?.some(hit=>hit.hit);pushFX(def,source,skill.kind==='self'&&!skill.psychicSever&&!skill.psychicKit?source:point);return;}let wave=0;
+function skillImpact(source,skill,point,result){
+ // Twin shots already resolve at each arrow's arrival.
+ if(skill.rangerTwin)return;
+ const def=V.describe(skill,source);if(def.area){if(skill.id==='paladin-sunlight')def.supportLanded=!!result?.results?.some(hit=>hit.hit);pushFX(def,source,skill.kind==='self'&&!skill.psychicSever&&!skill.psychicKit?source:point);return;}let wave=0;
 for(const hit of result?.results||[]){
  const index=wave++;
  if(!hit.hit)continue;
  const twin=skill.id==='rogue-poison-twin';
  const fx=pushFX({...def,area:false,ground:false,...(twin?{waveIndex:index}:{})},skill.castOrigin||source,hit.target);
  if(twin&&index===0)fx.start-=volleyInterval/speed;
-}if(!R.damageTypeOf(skill)&&(skill.extraMove||skill.dash))pushFX(def,source,source);}
+}if(!R.damageTypeOf(skill)&&(skill.extraMove||skill.dash||def.casterFamily==='Ranger'&&def.self))pushFX(def,source,source);}
 function floating(unit,text,color,options={}){
  const now=performance.now();
  if(options.healAmount){const previous=effects.find(e=>e.type==='text'&&e.healingUnit===unit.id&&e.color===color&&now-e.start<100/speed);if(previous){previous.healAmount+=options.healAmount;previous.text=`+${previous.healAmount}`;return;}}
@@ -11806,6 +12060,10 @@ function frame(now){
  for(const f of arena.fires)A.drawWarFire(ctx,f.x*S,f.y*S,f.r*S,now);
  if(hero){
   const actors=units();
+  for(const owner of actors){
+   const smoke=owner.buffs?.rangerSmoke;
+   if(owner.hp>0&&smoke?.turns>0)V.rangerMist(ctx,smoke.x*S,smoke.y*S,smoke.radius*S,now);
+  }
   trackMovingNames();drawRange();drawTraps();V.companionFields(ctx,actors,now,S);globalThis.RemnantZagreus.draw(ctx,combatContext,S,now);M.draw(ctx,combatContext,S,now);globalThis.RemnantBruno.draw(ctx,combatContext,S,now);globalThis.RemnantCarlia.draw(ctx,combatContext,S,now);globalThis.RemnantMartial.draw(ctx,combatContext,S,now);
   Y.draw(ctx,actors,now,S,hero,skillBy(mode),pending,combatContext);
   effects=effects.filter(e=>now-e.start<e.duration);
