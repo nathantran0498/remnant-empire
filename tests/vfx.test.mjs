@@ -227,3 +227,116 @@ test('Ranger badges appear on the affected unit only while the effect is active'
   delete table[id];
  }
 });
+
+test('Warlock grimoire distinguishes all active casts and uses the real area geometry',()=>{
+ const {V,R,P}=model(),actor={classId:'Warlock'},a={x:4,y:6},b={x:6,y:5};
+ const signatures=new Set();
+ const skills=R.CLASSES.Warlock.skills.filter(n=>n.activation==='active').map(n=>P.abilityFor(actor,n.id,3));
+ for(const s of [R.basicAttack('Warlock'),...skills]){
+  const def=V.describe(s,actor);
+  const phases=['cast','travel','impact'].map(phase=>{
+   const {ctx,calls}=graphics(),e=V.entry(def,a,def.self?a:b,phase,0);
+   V.martialFloor(ctx,e,.48);
+   if(def.area)assert.equal(calls.length,0,s.id);
+   calls.length=0;
+   V.render(ctx,e,.48);
+   assert.ok(calls.some(([op])=>op==='stroke'||op==='fill'),s.id+' '+phase);
+   return calls;
+  });
+  signatures.add(JSON.stringify(phases));
+  if(s.shape==='cone'){
+   assert.ok(phases[2].some(([op,x,y,r,start,end])=>op==='arc'&&r===s.range*60&&Math.abs(end-start-s.angle)<1e-7));
+  }else if(def.area){
+   assert.ok(phases[2].some(([op,x,y,r])=>op==='arc'&&r===s.radius*60),s.id);
+  }
+ }
+ assert.equal(signatures.size,18);
+ const {ctx,calls}=graphics();
+ V.demonWard(ctx,215,310,108,3500);
+ assert.ok(calls.some(([op,x,y])=>op==='translate'&&x===215&&y===310));
+ assert.ok(calls.some(([op,x,y,r])=>op==='arc'&&r===108));
+});
+
+test('Warlock live positive and negative marks expire and shroud counts up to five',()=>{
+ const {V}=model(),u={classId:'Warlock',x:5,y:5,hp:80,buffs:{},statuses:{}};
+ const draw=()=>{const {ctx,calls}=graphics();V.actor(ctx,u,500);return calls;};
+ for(const id of ['disease','healingAmp','fear','soulReap','darkShroud','soulFurnace','demonWard']){
+  const negative=['disease','fear','soulReap'].includes(id);
+  const table=negative?u.statuses:u.buffs;
+  table[id]={type:id,turns:1,stacks:4};
+  const first=draw();
+  assert.ok(first.some(([op,x,y])=>op==='lineTo'&&x===0&&y===(negative?11:-11)),id);
+  if(id==='darkShroud'){table[id].stacks=5;assert.ok(draw().length>first.length);}
+  table[id].turns=0;
+  assert.deepEqual(draw().map(c=>c[0]),['save','restore'],id);
+  delete table[id];
+ }
+});
+
+test('Warlock recovery starts at the victim and converges on the caster without a floor aura',()=>{
+ const {V}=model(),e=V.entry({lifeRay:true},{x:7,y:4},{x:3,y:6},'siphon',0);
+ const {ctx,calls}=graphics();
+ V.martialFloor(ctx,e,.5);
+ assert.equal(calls.length,0);
+ V.render(ctx,e,0);
+ assert.ok(calls.some(([op,x,y])=>op==='moveTo'&&x===420&&y===202));
+ calls.length=0;
+ V.render(ctx,e,.82);
+ assert.ok(calls.some(([op,x,y])=>op==='lineTo'&&Math.abs(x-180)<.01&&Math.abs(y-318)<.01));
+});
+
+test('Wizard elemental spells have distinct phases, precise ground areas and four half-flight shard waves',()=>{
+ const {V,R,P}=model(),actor={classId:'Wizard'},a={x:4,y:6},b={x:6,y:5};
+ const signatures=new Set();
+ const skills=R.CLASSES.Wizard.skills.filter(n=>n.activation==='active').map(n=>P.abilityFor(actor,n.id,3));
+ for(const s of [R.basicAttack('Wizard'),...skills]){
+  const def=V.describe(s,actor);
+  const draw=(phase,waveIndex=0)=>{
+   const {ctx,calls}=graphics(),e=V.entry({...def,waveIndex},a,def.self?a:b,phase,0);
+   V.martialFloor(ctx,e,.48);
+   if(def.area)assert.equal(calls.length,0,s.id);
+   calls.length=0;
+   V.render(ctx,e,.48);
+   assert.ok(calls.some(([op])=>op==='stroke'||op==='fill'),s.id+' '+phase);
+   return calls;
+  };
+  const phases=['cast','travel','impact'].map(p=>draw(p));
+  signatures.add(JSON.stringify(phases));
+  if(s.teleport)assert.ok(draw('transit').some(([op,x,y])=>op==='translate'&&x===360&&y===300));
+  if(s.shape==='cone'){
+   assert.ok(phases[1].some(([op,x,y,r,start,end])=>op==='arc'&&r===s.range*60&&Math.abs(end-start-s.angle)<1e-7));
+  }else if(s.shardWaves){
+   assert.ok(phases[1].some(([op,x,y,w,h])=>op==='rect'&&w===s.range*60&&h===s.width*60));
+   assert.equal(new Set([0,1,2,3].map(i=>JSON.stringify(draw('travel',i)))).size,4);
+   assert.equal(V.entry(def,a,b,'travel',0,2).duration,V.duration(def,'travel')/4);
+  }else if(s.zoneTurns){
+   const ripple=s.radius*60*(1-(1-.48)**3);
+   assert.ok(phases[2].some(([op,x,y,r])=>op==='arc'&&x===360&&y===300&&Math.abs(r-ripple)<1e-7));
+  }else if(s.radius){
+   assert.ok(phases[2].some(([op,x,y,r])=>op==='arc'&&r===s.radius*60),s.id);
+  }
+  if(s.zoneTurns){
+   const {ctx,calls}=graphics();
+   V.ground(ctx,{...b,skill:s,radius:s.radius,visited:new Set()},600);
+   assert.ok(calls.some(([op,x,y])=>op==='translate'&&x===360&&y===300));
+   assert.ok(calls.some(([op,x,y,r])=>op==='arc'&&r===120));
+  }
+ }
+ assert.equal(signatures.size,18);
+});
+
+test('Wizard indicators reflect live effects, including three stacks of eternal mana',()=>{
+ const {V}=model(),unit={classId:'Wizard',x:5,y:5,hp:80,buffs:{},statuses:{}};
+ const draw=()=>{const {ctx,calls}=graphics();V.actor(ctx,unit,500);return calls;};
+ for(const id of ['burn','iceArmor','chill','freeze','paralysis','arcaneMastery','fortifiedMagic','fangBlood','disarm','eternalMana','goldBind']){
+  const negative=!['iceArmor','arcaneMastery','fortifiedMagic','eternalMana'].includes(id);
+  const table=negative?unit.statuses:unit.buffs;
+  table[id]={type:id,turns:1,stacks:2};
+  const first=draw();
+  assert.ok(first.some(([op,x,y])=>op==='lineTo'&&x===0&&y===(negative?11:-11)),id);
+  if(id==='eternalMana'){table[id].stacks=3;assert.ok(draw().length>first.length);}
+  table[id].turns=0;
+  assert.deepEqual(draw().map(c=>c[0]),['save','restore'],id);
+  delete table[id];
+ }
+});
