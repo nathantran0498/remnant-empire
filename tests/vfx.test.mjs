@@ -131,3 +131,52 @@ test('area impact is drawn once before sprites and live marks are drawn above th
   assert.ok(layers.indexOf('marks')>layers.lastIndexOf('sprite')&&layers.includes('sprite'));
  }finally{h.window.close();}
 });
+
+test('Rogue has distinct attacks, two blade directions, ground-only smoke and fan, and a separate delayed seal burst',()=>{
+ const {V,R,P}=model(),actor={classId:'Rogue'},a={x:4,y:6},b={x:6,y:5};
+ const draws=(def,phase,p=.48)=>{
+  const {ctx,calls}=graphics(),e=V.entry(def,a,b,phase,0);
+  V.martialFloor(ctx,e,p);const floor=calls.splice(0);
+  V.render(ctx,e,p);
+  return {floor,main:calls};
+ };
+ const skill=id=>V.describe(P.abilityFor(actor,'rogue-'+id,3),actor);
+ const signatures=new Set();
+ for(const s of [R.basicAttack('Rogue'),...R.CLASSES.Rogue.skills.filter(n=>n.activation==='active').map(n=>P.abilityFor(actor,n.id,3))]){
+  const def=V.describe(s,actor);
+  const phases=['cast','travel','impact'].map(phase=>draws(def,phase));
+  assert.ok(phases[1].main.length,s.id);
+  if(def.area)for(const pair of phases)assert.equal(pair.floor.length,0,s.id);
+  signatures.add(JSON.stringify(phases));
+ }
+ assert.equal(signatures.size,17);
+ const fan=skill('blade-fan'),angle=Math.atan2(-1,2);
+ assert.ok(draws(fan,'impact').main.some(([op,x,y,r,start,end])=>op==='arc'&&x===240&&y===360&&r===fan.radius*60&&Math.abs(end-start-fan.angle)<1e-8&&Math.abs((end+start)/2-angle)<1e-8));
+ const smoke=skill('smoke');
+ assert.ok(draws(smoke,'impact',1).main.some(([op,x,y,r])=>op==='arc'&&x===360&&y===300&&r===smoke.radius*60));
+ for(const id of ['void-step','assassinate'])assert.ok(draws(skill(id),'transit').floor.some(([op])=>op==='lineTo'));
+ const twin=skill('poison-twin'),seal=skill('death-seal');
+ assert.notDeepEqual(draws(twin,'travel'),draws({...twin,waveIndex:1},'travel'));
+ assert.notDeepEqual(draws(seal,'impact'),draws({...seal,detonate:true},'impact'));
+ const reaction=V.describe({id:'rogue-reprisal-hit'},actor);
+ assert.ok(draws({...reaction,riposte:true},'travel').main.some(([op])=>op==='rotate'));
+});
+
+test('Rogue status badges follow each active effect and represent zero to five stacks',()=>{
+ const {V}=model(),u={classId:'Rogue',x:5,y:5,hp:80,buffs:{},statuses:{}};
+ const draw=()=>{const {ctx,calls}=graphics();V.actor(ctx,u,500);return calls;};
+ for(const id of ['evasionBuff','nextMove','nextPierce','enchant','weakness','mirage','shortSight','celestialStep','poison','executionStep','mortalWound','deathSeal']){
+  const table=['weakness','shortSight','poison','mortalWound','deathSeal'].includes(id)?u.statuses:u.buffs;
+  table[id]={type:id,turns:1,stacks:0};
+  const first=draw();
+  assert.ok(first.some(([op,x,y])=>op==='lineTo'&&x===0&&y===(table===u.buffs?-11:11)),id);
+  if(id==='mirage'||id==='celestialStep'){
+   const max=id==='mirage'?4:5;
+   table[id].stacks=max-1;const previous=draw();
+   table[id].stacks=max;assert.ok(draw().length>previous.length,id);
+  }
+  table[id].turns=0;
+  assert.deepEqual(draw().map(c=>c[0]),['save','restore']);
+  delete table[id];
+ }
+});

@@ -370,16 +370,24 @@ const paladinColors={
  purelight:'#77ffe2',sunlight:'#ffdb69','divine-sentence':'#c1aaff','celestial-dome':'#86caff',
  dragonquake:'#ff7333','aftershock-hit':'#ff9e4f'
 };
+const rogueColors={
+ attack:'#c5eaff',dagger:'#86e5ff',evasion:'#bb9cff',finisher:'#ff4669',step:'#72eeff',
+ backstab:'#ffab77',enchant:'#cb79ff',assassinate:'#ff437f',mirage:'#a696ff',
+ storm:'#8cddff',opportunist:'#ec81ff',smoke:'#cb99ff','poison-twin':'#93ff66',
+ 'void-step':'#9772ff','blade-fan':'#73ffdf',heartbreak:'#ff3e65','reprisal-hit':'#ffcf75','death-seal':'#ff367c'
+};
 // Direct hits can also have a floor component. Draw it once in unprojected
 // arena coordinates, separate from the upright hit flash and weapon trail.
 function martialFloor(g,e,p,S=60){
- if(e.area||e.ground||e.passive||reduced()||!['Fighter','Paladin'].includes(e.martialFamily))return;
+ if(e.area||e.ground||e.passive||reduced()||!['Fighter','Paladin','Rogue'].includes(e.martialFamily))return;
  martialTrails(g,e,p,S,true);
 }
 function martialTrails(g,e,p,S,floor=false){
- const paladin=e.martialFamily==='Paladin';
- const id=e.riposte?'riposte':e.skillId?.replace(/^(fighter|paladin)-/,''),c=(paladin?paladinColors:fighterColors)[id];
- if(!c||!['cast','travel','impact'].includes(e.phase)&&!(paladin&&id==='leap'&&e.phase==='transit'))return false;
+ const paladin=e.martialFamily==='Paladin',rogue=e.martialFamily==='Rogue';
+ const id=e.riposte&&!rogue?'riposte':e.skillId?.replace(/^(fighter|paladin|rogue)-/,'');
+ const c=(rogue?rogueColors:paladin?paladinColors:fighterColors)[id];
+ const movement=paladin&&id==='leap'||rogue&&(id==='void-step'||id==='assassinate');
+ if(!c||!['cast','travel','impact'].includes(e.phase)&&!(movement&&e.phase==='transit'))return false;
  const x=e.a.x*S,y=e.a.y*S,X=e.b.x*S,Y=e.b.y*S,a=Math.atan2(Y-y,X-x);
  const travel=e.phase==='travel',cast=e.phase==='cast',impact=e.phase==='impact';
  const t=1-(1-p)**3,shine=Math.sin(Math.PI*p),r=e.radius*S;
@@ -474,6 +482,175 @@ function martialTrails(g,e,p,S,floor=false){
    line(g,u+dx*d,v+dy*d,u+dx*(d+9*(1-p)),v+dy*(d+9*(1-p)),i%3?c:'#fff6ce',1+i%2);
   }
  }
+ // Rogue uses blades with a silver bevel and violet shadows. Area skills
+ // stay in world space, while thrown blades run between projected chests.
+ function rogueArt(){
+  const transit=e.phase==='transit',side=X<x?-1:1;
+  const q=impact?1-p*p:t,second=e.waveIndex===1;
+  function knife(u,v,b,k=1){
+   g.save();g.translate(u,v);g.rotate(b);g.scale(k,k);
+   line(g,-13,0,9,0,'#20142c',4);line(g,-11,0,-5,0,c,2);
+   shard(g,-13,0,3,white,1.57);
+   g.beginPath();g.moveTo(-4,-4);g.lineTo(18,0);g.lineTo(-4,4);g.closePath();
+   g.fillStyle=c;g.fill();g.strokeStyle=white;g.lineWidth=1;g.stroke();
+   g.beginPath();g.moveTo(-4,0);g.lineTo(17,0);g.lineTo(-4,4);g.fillStyle='#23112cbb';g.fill();
+   line(g,-4,-7,-4,7,white,1.8);g.restore();
+  }
+  function wisp(u,v,k){
+   g.save();g.translate(u,v);g.scale(k,k);
+   g.beginPath();g.moveTo(-18,0);g.quadraticCurveTo(-8,-21,-16,-39);
+   g.quadraticCurveTo(-13,-63,4,-71);g.lineTo(15,-49);g.lineTo(13,-39);
+   g.quadraticCurveTo(25,-28,18,-11);g.lineTo(6,-26);g.closePath();
+   g.fillStyle='#160e30a8';g.fill();g.strokeStyle=c;g.lineWidth=1.3;g.stroke();
+   line(g,-7,-50,0,-47,white);line(g,4,-47,11,-51,c);
+   g.restore();
+  }
+  function sigil(u,v,R){
+   for(let i=0;i<3;i++){
+    const h=i*TAU/3+p*1.4;
+    arc(u,v,R,h,h+1.5,2,c);
+    shard(g,u+R*Math.cos(h),v+R*Math.sin(h),7,white,h);
+   }
+   ring(g,u,v,R*.78,c+'8c',1);
+  }
+  if(floor){
+   if(transit){
+    const u=x+(X-x)*p,v=y+(Y-y)*p;
+    for(const offset of [-7,0,7]){
+     const dx=Math.sin(a)*offset,dy=-Math.cos(a)*offset;
+     line(g,x+dx,y+dy,u+dx,v+dy,offset?c+'80':white,offset?2:1);
+    }
+    sigil(X,Y,17+8*shine);
+   }else if(e.self||id==='void-step'){
+    sigil(x,y,cast?26-9*p:28+8*shine);
+   }else if(id==='death-seal'||id==='assassinate'||id==='heartbreak'){
+    sigil(X,Y,impact?20+18*t:27+6*shine);
+   }
+   return;
+  }
+  if(transit){
+   const u=x+(X-x)*p,v=y+(Y-y)*p;
+   g.save();g.globalAlpha*=shine;
+   for(let i=0;i<3;i++){
+    const f=clamp(p-i*.19);
+    wisp(x+(X-x)*f,y+(Y-y)*f,1-i*.09);g.globalAlpha*=.58;
+   }
+   g.restore();light(g,u,v-34,46,c,.8);embers(u,v,26,9,56);return;
+  }
+  if(cast){
+   light(g,x,y-36,44,c,.78*p);
+   for(const sign of [-1,1]){
+    const h=sign*(.7+1.4*p);
+    blade(x,y-31,27,h,h+sign*1.27,5);
+   }
+   return;
+  }
+  if(id==='storm'||id==='blade-fan'){
+   const fan=id==='blade-fan',n=fan?7:12,span=fan?e.angle:TAU;
+   const base=fan?a-span/2:(travel?t:1+p*.24)*1.7;
+   const reach=r*(travel?t:1);
+   if(fan){
+    for(const b of [base,base+span])line(g,x,y,x+reach*Math.cos(b),y+reach*Math.sin(b),c+'aa',1.5);
+    arc(x,y,reach,base,base+span,2,c);
+   }else{
+    ring(g,x,y,reach,c,1.7);
+    if(impact)ring(g,x,y,r*(1-p),c+'a8',2);
+   }
+   for(let i=0;i<n;i++){
+    const b=base+(i+.5)*span/n,dx=Math.cos(b),dy=Math.sin(b);
+    const d=Math.max(0,reach-17),U=x+dx*d,W=y+dy*d;
+    g.beginPath();g.moveTo(x+dx*d*.14,y+dy*d*.14);
+    g.quadraticCurveTo(x+d*.6*Math.cos(b-.28),y+d*.6*Math.sin(b-.28),U,W);
+    g.strokeStyle=c+'73';g.lineWidth=5;g.stroke();g.lineWidth=1;g.strokeStyle=white;g.stroke();
+    knife(U,W,b,Math.min(1,reach/24)*q);
+    if(impact)shard(g,U+dx*12,W+dy*12,shine*9,c,b+1.57);
+   }
+   return;
+  }
+  if(id==='smoke'){
+   if(travel){
+    const u=x+(X-x)*p,v=y+(Y-y)*p-38*(1-p)-57*shine;
+    light(g,u,v,22,c);ring(g,u,v,6,white);star(g,u,v,7,c);
+    for(let i=1;i<=6;i++){const f=clamp(p-.025*i);shard(g,x+(X-x)*f,y+(Y-y)*f-38*(1-f)-57*Math.sin(f*Math.PI),5-i*.6,c,a);}
+   }else{
+    ring(g,X,Y,r*t,c,1.6);
+    for(let i=0;i<27;i++){
+     const h=i*2.4+p*.4,d=r*t*(.17+.54*seed(i));
+     const u=X+Math.cos(h)*d,v=Y+Math.sin(h)*d,R=r*(.09+.18*seed(i+3))*t;
+     g.beginPath();g.arc(u,v,R,0,TAU);g.fillStyle=i%3?'#24173e99':'#564274aa';g.fill();
+     arc(u,v,R,h-1,h+.65,1.4,c+'96');
+    }
+    sparks(X,Y,r*.66,18);
+   }
+   return;
+  }
+  if(e.self||id==='void-step'){
+   light(g,x,y-37,54,c,.7);
+   if(id==='evasion'||id==='mirage'){
+    const n=id==='evasion'?2:4;
+    for(let i=0;i<n;i++){
+     const h=i*TAU/n+(id==='mirage'?q*1.4:0);
+     wisp(x+Math.cos(h)*46*q,y+Math.sin(h)*17,.87);
+    }
+   }else if(id==='enchant'){
+    for(const sign of [-1,1]){
+     knife(x+sign*20*q,y-44,-Math.PI/2+sign*(1-q+.42),1.6);
+     flare(x+sign*30*q,y-65,17*shine,sign*.6);
+    }
+   }else{
+    for(let i=0;i<3;i++){
+     const h=i*TAU/3+q*2;
+     blade(x,y-32,26+i*5,h,h+1.52,6);
+    }
+    if(id==='void-step')flare(x,y-32,44*shine,-.62);
+   }
+   embers(x,y,28,12,66);return;
+  }
+  const u=X,v=Y-37;
+  if(id==='death-seal'){
+   const burst=e.detonate;
+   const R=burst?12+52*t:travel?53-27*t:26+6*shine;
+   light(g,u,v,R*1.45,c);sigil(u,v,R);
+   for(let i=0;i<4;i++){
+    const b=i*TAU/4+q*1.4;
+    knife(u+Math.cos(b)*R,v+Math.sin(b)*R,burst?b:b+Math.PI,.83);
+   }
+   if(burst){flare(u,v,69*q,.74);sparks(u,v,65,22);}
+   else star(g,u,v,12,c,4);
+   return;
+  }
+  if(travel&&['dagger','finisher','reprisal-hit'].includes(id)){
+   const U=x+(u-x)*p,W=y-37+(Y-y)*p;
+   const L=Math.min(62,Math.hypot(X-x,Y-y)*p);
+   g.save();g.translate(U,W);g.rotate(a);
+   for(let i=-1;i<=1;i++)line(g,-L,7*i,0,0,i?c+'a0':white,i?2:1);
+   light(g,0,0,26,c);
+   if(id==='finisher')for(let i=0;i<4;i++)knife(0,0,i*TAU/4+p*7,.89);
+   else knife(0,0,id==='dagger'?0:TAU*p,1.18);
+   g.restore();return;
+  }
+  if(travel){
+   const angle=({attack:-.4,backstab:.13,assassinate:-1.07,opportunist:.84,heartbreak:-.74,'poison-twin':second ? .83 : -.83})[id]||0;
+   g.save();g.translate(u,v);g.scale(side,1);g.rotate(angle);
+   if(id==='backstab'||id==='heartbreak'){
+    line(g,-58,0,36*t,0,c,6);line(g,-51,0,36*t,0,white,1.6);
+    knife(-48+77*t,0,0,1.42);flare(0,0,46*shine);
+   }else{
+    const L=id==='attack'?32:48;
+    blade(0,23,L,-2.78,-2.78+2.52*t,11);
+    if(id==='assassinate'||id==='opportunist')blade(0,-26,L,.28,.28+2.55*t,7);
+   }
+   g.restore();return;
+  }
+  const size=id==='attack'?26:id==='assassinate'||id==='heartbreak'?61:42;
+  const tilt=second ? .82 : -.82;
+  flare(u,v,size*q,tilt);sparks(u,v,size,13,a);
+  if(id==='poison-twin')embers(u,v+18,31,10,45);
+  if(id==='heartbreak'||id==='finisher')for(let i=0;i<6;i++){
+   const b=i*TAU/6;shard(g,u+Math.cos(b)*size*t,v+Math.sin(b)*size*t,14*q,c,b+1.57);
+  }
+ }
+ if(rogue){rogueArt();g.restore();return true;}
  if(floor){
   const U=x+(X-x)*t,W=y+(Y-y)*t;
   if(cast){
@@ -824,7 +1001,7 @@ function martialTrails(g,e,p,S,floor=false){
  }
  g.restore();return true;
 }
-function render(g,e,progress,S=60){if((e.martialFamily==='Fighter'||e.martialFamily==='Paladin')&&!e.passive&&!reduced()&&martialTrails(g,e,clamp(progress),S))return;if(e.style==='web'){webFX(g,e,clamp(progress),S);return;}renderBase(g,e,progress,S);valeFX(g,e,clamp(progress),S);cinematic(g,e,clamp(progress),S);musicalFX(g,e,clamp(progress),S);martialFX(g,e,clamp(progress),S);casterFX(g,e,clamp(progress),S);companionFX(g,e,clamp(progress),S);statusBurst(g,e,clamp(progress),S);anastasiaFX(g,e,clamp(progress),S);root.RemnantZagreus?.renderFX(g,e,clamp(progress),S);root.RemnantWrathnar?.renderFX(g,e,clamp(progress),S);root.RemnantSativa?.renderFX(g,e,clamp(progress),S);root.RemnantSamaira?.renderFX(g,e,clamp(progress),S);root.RemnantRobin?.renderFX(g,e,clamp(progress),S);root.RemnantBruno?.renderFX(g,e,clamp(progress),S);root.RemnantCarlia?.renderFX(g,e,clamp(progress),S);}
+function render(g,e,progress,S=60){if((e.martialFamily==='Fighter'||e.martialFamily==='Paladin'||e.martialFamily==='Rogue')&&!e.passive&&!reduced()&&martialTrails(g,e,clamp(progress),S))return;if(e.style==='web'){webFX(g,e,clamp(progress),S);return;}renderBase(g,e,progress,S);valeFX(g,e,clamp(progress),S);cinematic(g,e,clamp(progress),S);musicalFX(g,e,clamp(progress),S);martialFX(g,e,clamp(progress),S);casterFX(g,e,clamp(progress),S);companionFX(g,e,clamp(progress),S);statusBurst(g,e,clamp(progress),S);anastasiaFX(g,e,clamp(progress),S);root.RemnantZagreus?.renderFX(g,e,clamp(progress),S);root.RemnantWrathnar?.renderFX(g,e,clamp(progress),S);root.RemnantSativa?.renderFX(g,e,clamp(progress),S);root.RemnantSamaira?.renderFX(g,e,clamp(progress),S);root.RemnantRobin?.renderFX(g,e,clamp(progress),S);root.RemnantBruno?.renderFX(g,e,clamp(progress),S);root.RemnantCarlia?.renderFX(g,e,clamp(progress),S);}
 
 function pose(unit,now,S=60){const leap=unit.samairaMotion;if(leap){const t=clamp((now-leap.start)/leap.duration);if(t<1)return {x:(leap.from.x-leap.to.x)*(1-t)*S,y:(leap.from.y-leap.to.y)*(1-t)*S-Math.sin(t*Math.PI)*45};delete unit.samairaMotion;}const dodge=Number.isFinite(unit.fxDodge)?clamp((now-unit.fxDodge)/260):0;if(dodge&&dodge<1)return {x:Math.sin(dodge*Math.PI)*11,y:0};const e=unit.fxCast;if(!e)return {x:0,y:0};const p=(now-e.start)/e.duration;if(p<0||p>1||reduced())return {x:0,y:0};const a=Math.atan2(e.point.y-unit.y,e.point.x-unit.x),n=Math.sin(p*Math.PI)*(MELEE.has(e.style)?7:3);return {x:Math.cos(a)*n,y:Math.sin(a)*n-(SUPPORT.has(e.style)?2:0)};}
 // Persistent status art uses a tiny lazily painted motif cache shared by all units.
@@ -972,6 +1149,9 @@ function statusGeometry(unit,now,S){
 
 // Show applied effects independently of the cast, even when body auras share a family.
 const combatMarks={
+ evasionBuff:'#b999ff',nextMove:'#80e7ff',nextPierce:'#ffce76',enchant:'#d593ff',
+ weakness:'#d7a1ff',mirage:'#bfb1ff',shortSight:'#ddaaff',celestialStep:'#8affed',
+ poison:'#a5ff61',executionStep:'#ad95ff',mortalWound:'#ff6d76',deathSeal:'#ff5989',
  shield:'#70daff',slow:'#8fdffd',stun:'#ffe365',divineDot:'#ff9c50',offBalance:'#ffbe78',
  blind:'#ffe19d',divineBlessing:'#ffdf75',damageWard:'#ffd187',resistBreak:'#d798ff',
  guardianSeal:'#77f7ff',holyEdict:'#ffba55',pureLight:'#84ffda',sunlightWard:'#fff19e',
@@ -992,6 +1172,19 @@ function combatMark(g,u,v,type,negative,stacks){
   g.strokeStyle=c;g.lineWidth=1.8;g.stroke();
  };
  switch(type){
+  case 'evasionBuff':stroke(-6,4,-2,-4,1,-4,-3,4);stroke(2,4,6,-4);break;
+  case 'nextMove':stroke(-5,5,0,0,-5,-5);stroke(0,5,5,0,0,-5);break;
+  case 'nextPierce':stroke(-5,5,5,-5,4,0);stroke(5,-5,0,-4);stroke(-5,-1,1,5);break;
+  case 'enchant':stroke(-5,5,3,-3,5,-6);star(g,-3,-3,4,c);stroke(-5,0,0,5);break;
+  case 'weakness':stroke(-5,-5,0,0,5,-5);stroke(0,0,0,6);stroke(-4,2,0,6,4,2);break;
+  case 'mirage':ring(g,-2,-1,3.5,c,1.2);ring(g,2,-1,3.5,c,1.2);
+   for(let i=0;i<stacks;i++)shard(g,i*3-4.5,5,2,'#fff');break;
+  case 'shortSight':stroke(-6,-1,-3,2,3,2,6,-1);stroke(-4,2,-5,4);stroke(4,2,5,4);break;
+  case 'celestialStep':for(let i=0;i<stacks;i++){const b=i*TAU/5-1.57;shard(g,4*Math.cos(b),4*Math.sin(b),3,c,b+1.57);}break;
+  case 'poison':ring(g,0,-1,4,c);stroke(-3,5,3,5);line(g,-2,-1,-1,-1,c);line(g,1,-1,2,-1,c);break;
+  case 'executionStep':stroke(-6,5,0,-6,6,5,0,2,-6,5);break;
+  case 'mortalWound':stroke(-5,-1,5,-1);stroke(0,-6,0,4);line(g,-6,5,6,-6,'#ffeded',2);break;
+  case 'deathSeal':ring(g,0,0,5.5,c,1.3);star(g,0,0,5,c);break;
   case 'slow':stroke(-5,-4,0,0,5,-4);stroke(-5,1,0,5,5,1);break;
   case 'stun':star(g,0,0,7,c,5);break;
   case 'divineDot':stroke(-4,4,-5,0,-2,-3,-2,1,2,-6,5,1,3,5,-4,4);break;
@@ -1038,7 +1231,7 @@ function actor(g,unit,now,S=60,fields=[]){
    if(!liveEffect(e)||id==='shield'&&!(unit.shield>0))continue;
    const type=e.type||id,family=table[type],def=statusDef(type,unit),key=group+':'+family;
    if(type!=='celestialDome'&&!(type==='shield'&&(!unit.shield||liveEffect(unit.buffs?.ironAegis)))&&Object.hasOwn(combatMarks,type)&&!seen.has(type)){
-    seen.add(type);marks.push({type,negative:group==='statuses',stacks:Math.max(1,Math.min(4,e.stacks||1))});
+    seen.add(type);marks.push({type,negative:group==='statuses',stacks:type==='mirage'?Math.max(0,Math.min(4,e.stacks||0)):Math.max(1,Math.min(type==='celestialStep'?5:4,e.stacks||1))});
    }
    if(family){
     if(seen.has(key))continue;seen.add(key);box||=statusGeometry(unit,now,S);
