@@ -11,7 +11,7 @@ test('every class skill and NPC skill has an intentional visual, with distinct p
 });
 test('all animation phases and status auras render with finite geometry without consuming combat RNG',()=>{
  const h=setup({battle:false});try{const {RemnantVFX:V,RemnantRules:R,RemnantProgression:P}=h.window;h.window.Math.random=()=>{throw Error('Visuals must not consume combat RNG');};const {ctx,calls}=graphics(),a={x:4.5,y:7.5},b={x:10.5,y:5};for(const [classId,cls]of Object.entries(R.CLASSES))for(const node of cls.skills){if(node.activation==='passive')continue;const skill=P.abilityFor({classId},node.id,3),def=V.describe(skill,{classId});for(const phase of ['cast','travel','impact','transit','siphon'])for(const p of [0,.25,.6,.99]){ctx.globalAlpha=1;V.render(ctx,V.entry(def,a,b,phase,0),p);}}
- for(const type of Object.keys(h.window.RemnantEffects.DEFINITIONS))assert.ok(V.STATUS[type],type);const actor={...a,classId:'Wizard',hp:100,turnCount:3,buffs:{},statuses:{}};for(const [type,e]of Object.entries(h.window.RemnantEffects.DEFINITIONS)){actor[e.polarity==='positive'?'buffs':'statuses'][type]={...e,createdSourceTurn:1};}V.actor(ctx,actor,1200);for(const id of ['ranger-snare','ranger-thorns','wizard-poison-pool'])V.ground(ctx,{x:8,y:5,radius:2,skill:P.abilityFor({classId:id.startsWith('ranger')?'Ranger':'Wizard'},id),...(id==='wizard-poison-pool'?{visited:new Set()}: {})},1000);assert.ok(calls.length>1000);const dot=V.entry(V.statusDef('poison'),{strength:1,innerPower:1},b,'impact',0);assert.equal(dot.a.x,b.x);assert.equal(dot.a.y,b.y);
+ for(const type of Object.keys(h.window.RemnantEffects.DEFINITIONS))assert.ok(V.STATUS[type]||V.statusDef(type).style!=='arcane',type);const actor={...a,classId:'Wizard',hp:100,turnCount:3,buffs:{},statuses:{}};for(const [type,e]of Object.entries(h.window.RemnantEffects.DEFINITIONS)){actor[e.polarity==='positive'?'buffs':'statuses'][type]={...e,createdSourceTurn:1};}V.actor(ctx,actor,1200);for(const id of ['ranger-snare','ranger-thorns','wizard-poison-pool'])V.ground(ctx,{x:8,y:5,radius:2,skill:P.abilityFor({classId:id.startsWith('ranger')?'Ranger':'Wizard'},id),...(id==='wizard-poison-pool'?{visited:new Set()}: {})},1000);assert.ok(calls.length>1000);const dot=V.entry(V.statusDef('poison'),{strength:1,innerPower:1},b,'impact',0);assert.equal(dot.a.x,b.x);assert.equal(dot.a.y,b.y);
  }finally{h.dom.window.close();}
 });
 test('AOE and directional visual geometry uses the skill geometry and reduced motion shortens every phase',()=>{
@@ -28,4 +28,47 @@ test('expired buffs stop rendering and renderer leaves actor state untouched',()
 test('leaving during the windup cancels subsequent projectiles and damage from the old cast',async()=>{
  const h=setup({classId:'Wizard',battle:false});try{h.learnNode('wizard-fire');openLocations(h);h.$('[data-region="solgaard"]').click();h.$('[data-zone="irrowa"]').click();const x=h.window.RemnantGame.exploration;x.interact('wolves-1');for(let i=0;i<30;i++)x.step(1);h.$('#world-fight').click();await h.ready();await h.act('move',{x:8,y:7.5});const V=h.window.RemnantVFX,original=V.entry,phases=[];V.entry=(...args)=>{if(args[0].style==='firebolt')phases.push(args[3]);return original(...args);};h.$('[data-id="wizard-fire"]').click();h.$('[data-unit="guard"]').click();h.$('[data-unit="guard"]').click();assert.equal(h.$('#confirm').disabled,false);h.$('#confirm').click();assert.deepEqual(phases,['cast']);h.$('#leave-battle').click();await new Promise(r=>setTimeout(r,80));assert.deepEqual(phases,['cast']);assert.equal(h.$('#exploration-view').hidden,false);assert.equal(x.state.defeated.length,0);assert.equal(JSON.parse(h.window.localStorage.getItem('remnant-character-v4')).xp,0);
  }finally{h.dom.window.close();}
+});
+
+test('Fighter attacks have distinct visuals and use the actual footprint of each area',()=>{
+ const {V,R,P}=model(),actor={classId:'Fighter'},a={x:5,y:5},b={x:6,y:6};
+ const skills=[R.basicAttack('Fighter'),...R.CLASSES.Fighter.skills.filter(n=>n.activation!=='passive').map(n=>P.abilityFor(actor,n.id,3))];
+ const seen=new Set();
+ for(const skill of skills){
+  const def=V.describe(skill,actor),{ctx,calls}=graphics();
+  for(const phase of ['travel','impact'])V.render(ctx,V.entry(def,a,b,phase,0),.4,60);
+  assert.ok(calls.length,skill.id);
+  const fingerprint=JSON.stringify(calls);
+  assert.ok(!seen.has(fingerprint),skill.id);
+  seen.add(fingerprint);
+  if(skill.id==='fighter-quake')assert.ok(calls.some(([op,x,y,w,h])=>op==='rect'&&w===skill.range*60&&h===skill.width*60));
+  if(skill.id==='fighter-sweep')assert.ok(calls.some(([op,x,y,r,start,end])=>op==='arc'&&r===skill.range*60&&end-start===skill.angle&&(end+start)/2===Math.PI/4));
+  if(skill.id==='fighter-bloodstorm')assert.ok(calls.some(([op,x,y,r])=>op==='arc'&&r===skill.radius*60));
+ }
+ assert.equal(seen.size,17);
+});
+
+test('Fighter marks follow live buffs and debuffs independently of shared auras',()=>{
+ const {V}=model(), unit={classId:'Fighter',hp:100,x:5,y:4,shield:20,buffs:{},statuses:{}};
+ const count=()=>{
+  const g=graphics();V.actor(g.ctx,unit,500);
+  return g.calls.filter(([op,x,y])=>op==='lineTo'&&x===0&&Math.abs(y)===11).length;
+ };
+ const buffIds=['regen','armorWard','endurance','counter','ironAegis','bloodPact','battleRage','ascendance'];
+ const debuffIds=['bleed','armorBreak','accuracyDown','thunderBreak'];
+ for(const id of [...buffIds,...debuffIds]){
+  const group=buffIds.includes(id)?unit.buffs:unit.statuses;
+  group[id]={type:id,turns:2,stacks:3};
+  assert.equal(count(),1,id);
+  group[id].turns=0;
+  assert.equal(count(),0,id);
+ }
+ unit.buffs.armorWard.turns=unit.buffs.ironAegis.turns=unit.statuses.bleed.turns=2;
+ assert.equal(count(),3);
+ delete unit.buffs.ironAegis;
+ assert.equal(count(),2);
+ unit.fxForcedMove=true;
+ assert.equal(count(),3);
+ unit.hp=0;
+ assert.equal(count(),0);
 });
