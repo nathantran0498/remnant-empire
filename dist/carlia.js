@@ -59,6 +59,29 @@ function renderFX(g,e,p,S){if(!e.carliaExtra)return;const key=e.carliaExtra,a={x
  else if(key==='duet'){for(let side of [-1,1]){g.strokeStyle=side<0?'#f4d58c':'#93eac7';g.beginPath();g.moveTo(-32,side*8);g.bezierCurveTo(-12,-side*26,12,side*26,32,-side*8);g.stroke();note(side*17,side*8,1.1);}}
  else if(key==='coda'){g.beginPath();g.moveTo(0,-28);g.lineTo(22,-17);g.lineTo(18,12);g.quadraticCurveTo(0,32,-18,12);g.lineTo(-22,-17);g.closePath();g.stroke();for(let side of [-1,1])for(let i=0;i<4;i++){g.strokeStyle='#f3d78d';g.beginPath();g.moveTo(side*(17+i*2),-8+i*6);g.quadraticCurveTo(side*(36+i*2),-24+i*5,side*(33+i*2),-30+i*4);g.stroke();}note(0,-2,1.1);}
  g.restore();}
-function draw(g,ctx,S,now){g.save();const seen=new Set();for(const unit of all(ctx)){const pair=unit.buffs?.carliaGuidance;if(!live(pair)||unit.hp<=0||seen.has(pair.pairId))continue;seen.add(pair.pairId);const other=all(ctx).find(u=>u.hp>0&&u.id!==unit.id&&pair.members.includes(u.id)&&u.buffs?.carliaGuidance?.pairId===pair.pairId);if(!other)continue;g.strokeStyle='#c4de9866';g.lineWidth=1;g.setLineDash([3,10]);g.lineDashOffset=root.RemnantVFX?.reduced?.()?0:-now/170;g.beginPath();g.moveTo(unit.x*S,unit.y*S-24);g.quadraticCurveTo((unit.x+other.x)/2*S,(unit.y+other.y)/2*S-48,other.x*S,other.y*S-24);g.stroke();}g.restore();}
+function draw(g,ctx,S,now){
+ const members=all(ctx),seen=new Set(),phase=root.RemnantVFX?.reduced?.()?0:now/1900;
+ for(const unit of members){
+  const pair=unit.buffs?.carliaGuidance;
+  if(!live(pair)||unit.hp<=0||seen.has(pair.pairId))continue;
+  seen.add(pair.pairId);
+  const other=members.find(u=>u.hp>0&&u!==unit&&pair.members.includes(u.id)&&
+   live(u.buffs?.carliaGuidance)&&u.buffs.carliaGuidance.pairId===pair.pairId);
+  if(!other)continue;
+  const x=unit.x*S,y=unit.y*S,dx=(other.x-unit.x)*S,dy=(other.y-unit.y)*S;
+  g.save();g.translate(x,y);g.rotate(Math.atan2(dy,dx));
+  const length=Math.hypot(dx,dy);
+  for(let j=-2;j<=2;j++){
+   g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(length/2,12+j*7,length,0);
+   g.strokeStyle=j===0?'#ffde9099':'#acffbc58';g.lineWidth=1;g.stroke();
+  }
+  for(let i=0;i<3;i++){
+   const f=(phase+i/3)%1,u=f*length,v=2*f*(1-f)*(5+7*i);
+   g.fillStyle=i===1?'#fff2af':'#adffb8';g.beginPath();g.ellipse(u,v,4,2.6,-.3,0,Math.PI*2);g.fill();
+   g.beginPath();g.moveTo(u+3,v);g.lineTo(u+3,v-9);g.strokeStyle=g.fillStyle;g.stroke();
+  }
+  g.restore();
+ }
+}
 root.RemnantCarlia={stat,isSupport,targetReason,utility,defenseTarget,preventDeath,delay,endTurn,beginTurn,defeated,extraHit,onHit,canFollow,finishTriggers,afterCast,supportValue,attackValue,stolenBuff,effectDescription,body,draw,renderFX};
 })(globalThis);

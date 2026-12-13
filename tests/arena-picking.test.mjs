@@ -14,3 +14,21 @@ test('sprite picking ignores transparent atlas pixels and matches flipped, rotat
  for(const flags of [{},{fxFacing:-1},{hit:900},{hp:0,hit:700}]){const actor={...unit,...flags},m=Art.motion(actor,1000),dy=m.state==='down'?.55:1,u=lx*Math.cos(m.lean)-ly*dy*Math.sin(m.lean),v=lx*Math.sin(m.lean)+ly*dy*Math.cos(m.lean),x=100+m.offset+m.facing*u,y=160+m.lift+v;assert.equal(Art.hitTest(actor,x,y,100,160,80,1000),true);assert.equal(Art.hitTest(actor,x+10*m.facing,y,100,160,80,1000),false);assert.equal(Art.hitTest(actor,100,170,100,160,80,1000),false);}
  h.window.HTMLCanvasElement.prototype.getContext=original;
  }finally{h.dom.window.close();}});
+
+test('equal floor distances cost the same vertically, horizontally and diagonally',async()=>{
+ const h=battle();
+ try{
+  await h.ready();
+  const a=h.actors.findLast(u=>u.id==='hero');
+  for(const [dx,dy] of [[1.25,0],[0,-1.25],[.75,-1]]){
+   a.x=3.2;a.y=9.5;a.move=1.25;
+   h.window.RemnantGame.navigate('battle');
+   h.$('[data-id="move"]').click();
+   for(let i=0;i<2;i++)h.clickMap(a.x+dx,a.y+dy);
+   assert.equal(h.$('#confirm').disabled,false);
+   h.$('#confirm').click();await h.ready();
+   assert.ok(Math.abs(a.x-3.2-dx)<.001&&Math.abs(a.y-9.5-dy)<.001);
+   assert.ok(a.move<.001);
+  }
+ }finally{h.window.close();}
+});

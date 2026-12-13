@@ -396,3 +396,60 @@ test('Anastasia has distinct casts, a projected cone, fixed areas and visible re
  assert.ok(calls.some(([op,x,y])=>op==='translate'&&x===360&&y===300));
  assert.ok(calls.some(([op,x,y,r])=>op==='arc'&&r===300));
 });
+
+test('Bruno uses distinct scimitar, grapple, mark and triggered skill visuals',()=>{
+ const {CP,V,B}=model(),a={x:6,y:7},b={x:7,y:6},renders=new Set();
+ for(const s of [CP.basic('bruno'),...CP.nodesFor('bruno').map(n=>CP.ability({},n.id,3))]){
+  const def=V.describe(s,a);
+  assert.ok(def.banditId,s.id);
+  const {ctx,calls}=graphics();
+  const phases=def.passive?['impact']:['cast','travel','impact'];
+  if(s.grapple||s.flank||s.grappleReturn)phases.push('transit');
+  for(const phase of phases){
+   const e=V.entry({...def,passive:false},a,def.self?a:b,phase,0);
+   V.martialFloor(ctx,e,.6);
+   const start=calls.length;
+   V.render(ctx,e,.6);
+   assert.ok(calls.slice(start).some(([op])=>op==='fill'||op==='stroke'),s.id+' '+phase);
+  }
+  renders.add(JSON.stringify(calls));
+ }
+ assert.equal(renders.size,15);
+ const {ctx,calls}=graphics();
+ const f={x:7,y:5,radius:1.8};
+ B.draw(ctx,{actors:[{brunoClouds:[f]}]},60,900);
+ assert.ok(calls.some(([op,x,y,r])=>op==='arc'&&r===108));
+});
+
+test('Carlia draws fifteen musical cues and projects each area exactly once',()=>{
+ const {CP,V}=model(),a={x:4,y:6},b={x:6,y:5},poses=new Set();
+ for(const s of [CP.basic('carlia'),...CP.nodesFor('carlia').map(n=>CP.ability({},n.id,3))]){
+  const def=V.describe(s,a);
+  assert.ok(def.songId,s.id);
+  const {ctx,calls}=graphics();
+  for(const phase of def.passive?['impact']:['cast','travel','impact']){
+   const e=V.entry({...def,passive:false},a,b,phase,0);
+   const before=calls.length;
+   V.martialFloor(ctx,e,.56);
+   if(s.radius)assert.equal(calls.length,before);
+   const start=calls.length;
+   V.render(ctx,e,.56);
+   assert.ok(calls.slice(start).some(([op])=>op==='fill'||op==='stroke'),s.id+' '+phase);
+   if(s.radius&&phase==='impact')assert.ok(calls.slice(start).some(([op,x,y,r])=>op==='arc'&&x===360&&y===300&&Math.abs(r-s.radius*60)<1e-5));
+  }
+  poses.add(JSON.stringify(calls));
+ }
+ assert.equal(poses.size,15);
+});
+
+test('Carlia guidance draws one staff per live pair and clears it on expiry or death',()=>{
+ const {L}=model(),actors=['a','b'].map((id,i)=>({id,x:3+i,y:6,hp:5,buffs:{carliaGuidance:{turns:1,pairId:1,members:['a','b']}}}));
+ const draw=()=>{
+  const {ctx,calls}=graphics();
+  L.draw(ctx,{actors},60,810);
+  return calls.filter(([op])=>op==='quadraticCurveTo').length;
+ };
+ assert.equal(draw(),5);
+ actors[1].buffs.carliaGuidance.turns=0;assert.equal(draw(),0);
+ actors[1].buffs.carliaGuidance.turns=1;actors[0].hp=0;assert.equal(draw(),0);
+});

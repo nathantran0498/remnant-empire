@@ -27,7 +27,7 @@ function hitPrep(source,target,skill,ctx,{reaction=false}={}){if(!single(skill))
 function defeated(target,killer,ctx){const mark=target.statuses?.brunoTaunt;if(!mark||!killer||killer.id!==mark.sourceId||killer.hp<=0)return;C.applyEffect(killer,killer,{type:'brunoVictory',turns:1,permanent:true,displayCount:'∞',durationLabel:'Đến hết trận',power:mark.killPower},ctx,{roll:false});fx(ctx,killer,killer,'taunt');ctx.log?.(`${killer.name} hạ ${target.name}: tăng ${R.round2(mark.killPower*100)}% Sức mạnh đến hết trận.`);}
 function clearShields(target,ctx){const amount=target.shield;target.shield=0;delete target.buffs.ironAegis;for(const [key,b]of Object.entries(target.buffs))if(key==='shield'||key.startsWith('shield:')||b?.type==='shield'||b?.foodShield){if(b.foodShield){b.amount=0;}else delete target.buffs[key];}ctx.emit?.('shieldBreak',{target,amount});return amount;}
 function afterHit(source,target,skill,ctx,{critical=false,reaction=false}={}){
- if(skill.brunoSiphon&&source.hp>0){const amount=Math.max(0,Math.min(skill.brunoSiphon,target.mana,source.maxMana-source.mana));target.mana=R.round2(target.mana-amount);const gained=C.restoreEnergy(source,amount,ctx);ctx.log?.(`${source.name} đoạt ${R.round2(gained)} Năng lượng từ ${target.name}.`);fx(ctx,source,target,'siphon');}
+ if(skill.brunoSiphon&&source.hp>0){const amount=Math.max(0,Math.min(skill.brunoSiphon,target.mana,source.maxMana-source.mana));target.mana=R.round2(target.mana-amount);const gained=C.restoreEnergy(source,amount,ctx);ctx.log?.(`${source.name} đoạt ${R.round2(gained)} Năng lượng từ ${target.name}.`);if(gained>0)fx(ctx,source,target,'siphon');}
  if(skill.brunoSmoke&&source.hp>0){const f={...skill.brunoSmoke,x:target.x,y:target.y,expires:source.turnCount+skill.brunoSmoke.turns,inside:new Set()};(source.brunoClouds||(source.brunoClouds=[])).push(f);if(source.brunoClouds.length>8)source.brunoClouds.shift();sync(ctx);ctx.log?.(`${skill.name}: mây Nhược Thị xuất hiện trong 2 lượt.`);}
  if(skill.brunoShatter&&target.hp>0&&roll(ctx)<skill.brunoShatter.chance){clearShields(target,ctx);C.applyEffect(source,target,{type:'brunoShatter',turns:1,durationClock:'target',power:skill.brunoShatter.power,evasion:skill.brunoShatter.evasion},ctx,{roll:false});fx(ctx,source,target,'shatter');ctx.log?.(`${source.name} phá toàn bộ Khiên Ảo còn lại của ${target.name}.`);}
  if(critical&&single(skill)&&source.passives?.brunoOpening&&source.brunoOpeningTurn!==source.turnCount){source.brunoOpeningTurn=source.turnCount;if(target.hp>0)C.applyEffect(source,target,{type:'brunoOpening',turns:1,power:source.passives.brunoOpening},ctx,{roll:false});fx(ctx,source,target,'opening');}
@@ -53,8 +53,23 @@ function body(skill,stats){const out=[],ref=type=>R.effectNameHTML({type},stats)
  if(skill.brunoShatter){const s=skill.brunoShatter;out.push(`Đánh trúng có ${s.chance}% phá hết ${ref('shield')} còn lại và gây ${ref('brunoShatter')} trong 1 lượt: giảm ${pct(s.power)}% Giáp và ${s.evasion} Né tránh.`);}
  const p=skill.buffs?.find(b=>b.type==='brunoRiposte');if(p)out.push(`Nhận ${ref('brunoRiposte')} trong 2 lượt: ${p.chance}% chặn một hit trực tiếp đơn mục tiêu và phản ${R.skillValue('physical',pct(p.reflect)+'% sát thương Vật lý')}.<br>Chặn thành công hồi ${p.energy} Năng lượng và nhận ${ref('brunoPierce')}, tăng ${p.penetration} điểm % Xuyên Giáp trong 2 lượt. Mỗi lần thi triển của địch chỉ thử chặn một hit.`);
  return out.map(t=>'<p>'+t+'</p>').join('');}
-function draw(g,ctx,S,now){g.save();for(const owner of all(ctx))for(const f of owner.brunoClouds||[]){const x=f.x*S,y=f.y*S,r=f.radius*S;g.save();g.fillStyle='#73859726';g.strokeStyle='#b7c2c74d';g.lineWidth=1;g.beginPath();g.ellipse(x,y,r,r*.72,0,0,Math.PI*2);g.fill();g.stroke();for(let i=0;i<6;i++){const a=i*Math.PI/3+(root.RemnantVFX?.reduced?.()?0:now/9000),p=(i%3+1)/4;g.fillStyle='#a3afbd18';g.beginPath();g.ellipse(x+Math.cos(a)*r*p,y+Math.sin(a)*r*p*.6-10,r*.42,r*.24,0,0,Math.PI*2);g.fill();}g.restore();}g.restore();}
-// Bounded vector motifs: no per-frame image allocation and reduced-motion support.
+function draw(g,ctx,S,now){
+ const time=root.RemnantVFX?.reduced?.()?0:now/4300;
+ for(const owner of all(ctx))for(const f of owner.brunoClouds||[]){
+  const x=f.x*S,y=f.y*S,r=f.radius*S;
+  g.save();g.translate(x,y);g.beginPath();g.arc(0,0,r,0,Math.PI*2);
+  g.fillStyle='#192f4d66';g.fill();g.strokeStyle='#bbdfffaa';g.lineWidth=1.5;g.stroke();g.clip();
+  for(let i=0;i<19;i++){
+   const a=i*2.4+time*(i%2?1:-1),d=(.13+.14*(i%6))*r;
+   const u=Math.cos(a)*d,v=Math.sin(a)*d;
+   const mist=g.createRadialGradient(u,v,0,u,v,r*.53);
+   if(!mist?.addColorStop)continue;
+   mist.addColorStop(0,i%2?'#abc4ec63':'#e0edff4a');mist.addColorStop(1,'#899fda00');
+   g.fillStyle=mist;g.fillRect(u-r*.54,v-r*.54,r*1.08,r*1.08);
+  }
+  g.restore();
+ }
+}
 function renderFX(g,e,p,S){if(!e.brunoExtra)return;const key=e.brunoExtra,a={x:e.a.x*S,y:e.a.y*S-32},b={x:e.b.x*S,y:e.b.y*S-32},travel=e.phase==='travel',cast=e.phase==='cast',x=cast?a.x:travel?a.x+(b.x-a.x)*p:b.x,y=cast?a.y:travel?a.y+(b.y-a.y)*p:b.y,k=root.RemnantVFX?.reduced?.()?.75:Math.sin(Math.PI*p);g.save();g.translate(x,y);g.globalAlpha*=k*.9;g.lineWidth=2;g.lineCap='round';g.strokeStyle='#edcf86';g.fillStyle='#bce6ff';
  const ring=(r,from=0,to=Math.PI*2)=>{g.beginPath();g.arc(0,0,r,from,to);g.stroke();};
  if(key==='siphon'){for(let i=0;i<6;i++){const t=(p+i/6)%1,dx=(a.x-b.x)*t,dy=(a.y-b.y)*t;g.fillStyle=i%2?'#efcf85':'#80ccf7';g.beginPath();g.moveTo(dx,dy-4);g.lineTo(dx+3,dy);g.lineTo(dx,dy+4);g.lineTo(dx-3,dy);g.closePath();g.fill();}ring(16+12*p,-2.7,-.3);}
