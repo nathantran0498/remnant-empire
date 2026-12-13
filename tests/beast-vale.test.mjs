@@ -122,7 +122,7 @@ test('the six new kits use their authored art and reproduce leap, slow, drain, b
  assert.ok(boss.shield>150);
 });
 
-test('Arragona portal reaches the valley and opens a real boss encounter with the two escorts',()=>{
+test('Arragona portal reaches the valley and opens a real boss encounter with the two escorts',async()=>{
  const saved={version:10,inventoryVersion:1,classId:'Fighter',level:35,name:'Astra',opening:{completed:true,index:4},
   world:{zoneId:'arragona',positions:{arragona:{x:4.6,y:33}}}};
  const h=setup({create:false,battle:false,saved});
@@ -139,6 +139,7 @@ test('Arragona portal reaches the valley and opens a real boss encounter with th
   assert.match(h.$('#world-modal-content').textContent,/Đại Hạt Tinh/);
   assert.equal(h.window.document.querySelectorAll('.encounter-members .cave-portrait').length,2);
   h.$('#world-fight').click();
+  await h.ready();
   assert.equal(game.arena.theme,id);
   assert.equal(h.$('#battle-view').hidden,false);
  }finally{h.dom.window.close();}

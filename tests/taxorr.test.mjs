@@ -29,3 +29,19 @@ for(const standalone of [false,true])test(`Krokk encounter preview, swamp arena 
  const h=setup({create:false,battle:false,standalone,saved:fixture});try{h.rules.CLASSES.Wizard.base.health=10000;h.rules.CLASSES.Wizard.base.accuracy=10000;h.rules.CLASSES.Wizard.basic={range:30,overWalls:true,damageType:'magic',magic:{min:{base:100000},max:{base:100000}}};h.$('#continue-character').click();h.window.RemnantGame.navigate('exploration');walk(h,'krokk-10');assert.match(h.$('#world-modal-content').textContent,/ĐẦM LẦY TAXORR.*Cá Sấu Chúa Krokk/);assert.match(h.$('#world-modal-content').textContent,/153 XP · 96 Relz/);assert.match(h.$('#world-modal-content').textContent,/2–4 trang bị.*Lv10/);h.$('#world-fight').click();await h.ready();assert.equal(h.window.RemnantGame.arena.theme,'swamp');const arena=h.window.RemnantGame.arena.id;assert.equal(h.window.document.querySelectorAll('#turns .turn-token').length,4);h.$('[data-view="character"]').click();h.$('#resume-battle').click();assert.equal(h.window.RemnantGame.arena.id,arena);for(const [i,id]of ['guard','archer','mage'].entries()){await h.act('attack',id);if(i<2){assert.equal(h.$('#result').hidden,true);assert.equal(saved(h).xp,0);h.$('#end-turn').click();await h.ready();}}await until(()=>!h.$('#result').hidden);assert.match(h.$('#result-title').textContent,/Cá Sấu Chúa Krokk/);const p=saved(h);assert.equal(p.xp,153);assert.equal(p.relz,196);assert.equal(Object.values(p.gearCounts).reduce((a,b)=>a+b,0),3);for(const id of Object.keys(p.gearCounts)){const item=h.progression.standardItems().find(i=>i.id===id);assert.ok(item.requiredLevel>=5&&item.requiredLevel<=10);}h.$('#next-battle').click();assert.equal(h.$('[data-world-entity="krokk-10"]'),null);assert.equal(h.window.RemnantGame.exploration.currentZone,'taxorr');}finally{h.dom.window.close();}
 });
 test('both swamp arenas have distinct scenery and clear paths to every actor spawn',()=>{const {A,W}=model();assert.equal(A.SWAMP_IDS.length,2);assert.equal(A.chooseForZone('taxorr',()=>0),'taxorr-mire');assert.equal(A.chooseForZone('taxorr',()=>.999999),'taxorr-roots');const hero={x:4.5,y:7.5};for(const id of A.SWAMP_IDS){const z=A.get(id);assert.equal(z.theme,'swamp');for(const p of [hero,...W.TAXORR_MINIBOSS.members.map((m,i)=>W.enemyStats(m,i,3))]){assert.ok(W.walkable(z,p));assert.ok(W.pathTo(z,hero,p));}}});
+
+test('Taxorr species levels hold for fixed groups, roaming packs, Krokk escorts and reloaded visits',()=>{
+ const {W}=model(),ranges={bat:[6,9],crocodile:[6,8],lumberjack:[8,10],darktree:[9,11],krokk:[10,10]};
+ const seen=new Set();
+ for(const seed of [0,1,2,3,17,85,130,714,5555,93261]){
+  const state=W.normalize({zoneId:'taxorr',seeds:{taxorr:seed}});
+  const groups=W.getZone(state).encounters;
+  assert.deepEqual(plain(W.getZone(W.normalize(plain(state))).encounters),plain(groups));
+  for(const {members} of groups)for(const {type,level} of members){
+   const [min,max]=ranges[type];
+   assert.ok(level>=min&&level<=max,type+' Lv'+level);
+   seen.add(type+level);
+  }
+ }
+ for(const [type,[lo,hi]]of Object.entries(ranges))for(let i=lo;i<=hi;i++)assert.ok(seen.has(type+i),type+i);
+});

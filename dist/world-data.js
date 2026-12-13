@@ -77,10 +77,10 @@ const FOES={
  archer:{name:'Cung thủ lưu vong',icon:'➶',role:'Đánh xa',kind:'archer',health:27,growth:6,strength:11,powerGrowth:2.2,range:4.5,move:5,armor:5,armorGrowth:.8,magicResist:7,resistGrowth:1,accuracy:24,evasion:14,agility:12,energy:7,regen:1.9,type:'physical'},
  shaman:{name:'Pháp sư hoang dã',icon:'☽',role:'Pháp thuật',kind:'mage',health:30,growth:6.8,strength:13,powerGrowth:2.4,range:4,move:4.5,armor:4,armorGrowth:.65,magicResist:11,resistGrowth:1.25,accuracy:22,evasion:6,agility:10,energy:8,regen:2.1,type:'magic'},
  alpha:{name:'Vargan — Nanh Vương Irrowa',icon:'♞',role:'Miniboss · Thú săn đầu đàn',kind:'alpha',species:'wolf',rank:'miniboss',bossLevel:5,health:300,strength:42,armor:32,magicResist:20,critChance:12.5,critDamage:130,omniVamp:0,range:1.5,move:6.5,accuracy:25,evasion:13,agility:15,energy:8,regen:1.75,type:'physical'},
- bat:{name:'Dơi quỷ dị',icon:'◭',role:'Thú bay · Hút máu',kind:'bat',species:'bat',health:25,growth:5.8,strength:9,powerGrowth:1.9,range:1.5,move:7,armor:4,armorGrowth:.7,magicResist:8,resistGrowth:1,accuracy:23,evasion:18,agility:16,energy:7,regen:2,type:'physical'},
- crocodile:{critChance:6.5,name:'Cá sấu nhiễm bệnh',icon:'◆',role:'Cận chiến · Độc bệnh',kind:'crocodile',species:'crocodile',health:44,growth:8.8,strength:13,powerGrowth:2.5,range:1.5,move:5,armor:13,armorGrowth:1.3,magicResist:7,resistGrowth:.9,accuracy:19,evasion:6,agility:7,energy:8,regen:1.9,type:'physical'},
- lumberjack:{name:'Lâm tặc',icon:'⚒',role:'Cận chiến · Rìu chiến',kind:'lumberjack',health:40,growth:8,strength:12,powerGrowth:2.35,range:1.5,move:5.5,armor:10,armorGrowth:1.15,magicResist:7,resistGrowth:.9,accuracy:22,evasion:8,agility:10,energy:7,regen:1.8,type:'physical'},
- darktree:{name:'Cây hắc ám',icon:'♠',role:'Phép thuật · Trói buộc',kind:'darktree',species:'darktree',health:46,growth:9,strength:14,powerGrowth:2.5,range:4,move:3.5,armor:9,armorGrowth:1.05,magicResist:14,resistGrowth:1.4,accuracy:22,evasion:4,agility:5,energy:10,regen:2.4,type:'magic'},
+ bat:{minLevel:6,maxLevel:9,name:'Dơi quỷ dị',icon:'◭',role:'Thú bay · Hút máu',kind:'bat',species:'bat',health:25,growth:5.8,strength:9,powerGrowth:1.9,range:1.5,move:7,armor:4,armorGrowth:.7,magicResist:8,resistGrowth:1,accuracy:23,evasion:18,agility:16,energy:7,regen:2,type:'physical'},
+ crocodile:{minLevel:6,maxLevel:8,critChance:6.5,name:'Cá sấu nhiễm bệnh',icon:'◆',role:'Cận chiến · Độc bệnh',kind:'crocodile',species:'crocodile',health:44,growth:8.8,strength:13,powerGrowth:2.5,range:1.5,move:5,armor:13,armorGrowth:1.3,magicResist:7,resistGrowth:.9,accuracy:19,evasion:6,agility:7,energy:8,regen:1.9,type:'physical'},
+ lumberjack:{minLevel:8,maxLevel:10,name:'Lâm tặc',icon:'⚒',role:'Cận chiến · Rìu chiến',kind:'lumberjack',health:40,growth:8,strength:12,powerGrowth:2.35,range:1.5,move:5.5,armor:10,armorGrowth:1.15,magicResist:7,resistGrowth:.9,accuracy:22,evasion:8,agility:10,energy:7,regen:1.8,type:'physical'},
+ darktree:{minLevel:9,maxLevel:11,name:'Cây hắc ám',icon:'♠',role:'Phép thuật · Trói buộc',kind:'darktree',species:'darktree',health:46,growth:9,strength:14,powerGrowth:2.5,range:4,move:3.5,armor:9,armorGrowth:1.05,magicResist:14,resistGrowth:1.4,accuracy:22,evasion:4,agility:5,energy:10,regen:2.4,type:'magic'},
  krokk:{name:'Cá Sấu Chúa Krokk',icon:'◆',role:'Miniboss · Chúa tể đầm lầy',kind:'krokk',species:'crocodile',rank:'miniboss',bossLevel:10,health:525,strength:67,armor:60,magicResist:32,critChance:8,critDamage:145,omniVamp:0,range:1.5,move:6,accuracy:21,evasion:16,agility:10,energy:9,regen:2.5,type:'physical'},
  bird:{name:'Chim biến dị',icon:'➶',role:'Thú bay · Đột kích',kind:'bird',species:'bird',health:27,growth:6.5,strength:11,powerGrowth:2.2,range:1.5,move:7,armor:6,armorGrowth:.85,magicResist:9,resistGrowth:1,accuracy:24,evasion:17,agility:15,energy:7,regen:2.1,type:'physical'},
  poisonSoldier:{critChance:7.5,name:'Binh Sĩ Nhiễm Độc',icon:'⚔',role:'Cận chiến · Nhiễm độc',kind:'poisonSoldier',species:'infected',health:44,growth:9,strength:14,powerGrowth:2.6,range:1.5,move:5.5,armor:14,armorGrowth:1.35,magicResist:10,resistGrowth:1.1,accuracy:23,evasion:7,agility:10,energy:9,regen:2.2,type:'physical'},
@@ -281,7 +281,7 @@ function enemyStatsAtLevel(member,index,encounterSize){
 }
 const minibossMembers=[member('alpha',5),{...member('wolf',5),fullStrength:true},{...member('wolf',5),fullStrength:true}];
 const MINIBOSS={id:'alpha-5',name:'Vargan — Nanh Vương Irrowa',x:53.4,y:29.8,members:minibossMembers,icon:'♞',miniboss:true,reward:minibossMembers.reduce((sum,m)=>sum+enemyXP(m),0)};
-const krokkMembers=[member('krokk',10),{...member('crocodile',10),fullStrength:true},{...member('crocodile',10),fullStrength:true}];
+const krokkMembers=[member('krokk',10),{...member('crocodile',8),fullStrength:true},{...member('crocodile',8),fullStrength:true}];
 const TAXORR_MINIBOSS={id:'krokk-10',name:'Cá Sấu Chúa Krokk',x:58.9,y:5,members:krokkMembers,icon:'◆',miniboss:true,reward:krokkMembers.reduce((sum,m)=>sum+enemyXP(m),0)};
 const raculeMembers=[member('racule',15),{...member('bat',15),fullStrength:true},{...member('bat',15),fullStrength:true}];
 const BOLSPOCK_MINIBOSS={id:'racule-15',name:'Dơi Ác Thần Racule',x:57.1,y:13.4,members:raculeMembers,icon:'◭',miniboss:true,reward:raculeMembers.reduce((sum,m)=>sum+enemyXP(m),0)};
@@ -302,14 +302,14 @@ const groups=[['wolves-1','Dấu chân dưới tán cây',15,34,[member('wolf',1
 const taxorrGroups=[
  ['taxorr-bats-6','Tiếng cánh trên bãi lầy',14,33,[member('bat',6)]],
  ['taxorr-crocs-6','Hàm răng dưới cỏ',25,31,[member('crocodile',6),member('bat',6)]],
- ['taxorr-loggers-7','Rìu giữa rừng chết',18,22,[member('lumberjack',7),member('lumberjack',7)]],
- ['taxorr-roots-7','Rễ đen thức giấc',39,30,[member('darktree',7),member('bat',7)]],
+ ['taxorr-loggers-7','Rìu giữa rừng chết',18,22,[member('lumberjack',8),member('lumberjack',8)]],
+ ['taxorr-roots-7','Rễ đen thức giấc',39,30,[member('darktree',9),member('bat',7)]],
  ['taxorr-wings-8','Bầy dơi khát máu',12,12,[member('bat',8),member('bat',8),member('bat',8)]],
  ['taxorr-fang-8','Đầm nước nhiễm bệnh',34,17,[member('crocodile',8),member('crocodile',8)]],
  ['taxorr-axes-9','Lâm tặc Taxorr',47,24,[member('lumberjack',9),member('darktree',9),member('bat',9)]],
- ['taxorr-grove-9','Lùm cây hắc ám',49,11,[member('darktree',9),member('crocodile',9)]],
- ['taxorr-heart-10','Trái tim đầm lầy',62,9,[member('darktree',11),member('lumberjack',11),member('crocodile',11)]],
- ['taxorr-crocs-10','Bầy cá sấu bệnh',61,32,[member('crocodile',10),member('crocodile',10),member('bat',10)]]
+ ['taxorr-grove-9','Lùm cây hắc ám',49,11,[member('darktree',9),member('crocodile',8)]],
+ ['taxorr-heart-10','Trái tim đầm lầy',62,9,[member('darktree',11),member('lumberjack',10),member('darktree',10)]],
+ ['taxorr-crocs-10','Bầy cá sấu bệnh',61,32,[member('crocodile',7)]]
 ].map(encounter);
 const bolspockGroups=[
  ['bolspock-birds-11','Tiếng cánh trên hậu tuyến',18,28,[member('bird',12)]],
@@ -745,7 +745,7 @@ function encounterAvailable(state,zoneId,encounter,now=Date.now()){if(zoneId===T
 function defeatMiniboss(state,id,now=Date.now()){if(!MINIBOSSES[id]||minibossRemaining(state,id,now)>0)return false;state.minibossRespawnAt||={};state.minibossRespawnAt[id]=now+MINIBOSS_RESPAWN_MS;return true;}
 const ROAMING_TYPES={
  irrowa:{wolf:1,bandit:1,archer:1,shaman:3},
- taxorr:{bat:6,crocodile:6,lumberjack:7,darktree:7},
+ taxorr:Object.fromEntries(['bat','crocodile','lumberjack','darktree'].map(type=>[type,FOES[type].minLevel])),
  bolspock:{bird:12,poisonSoldier:12,darkSorcerer:13},
  frontier:{frontierThief:19,frontierInfantry:20,frontierArcher:19,leopard:22},
  mawles:{flowerchomper:26,silverlion:28,monkey:30}

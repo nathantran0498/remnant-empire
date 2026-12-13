@@ -453,3 +453,351 @@ test('Carlia guidance draws one staff per live pair and clears it on expiry or d
  actors[1].buffs.carliaGuidance.turns=0;assert.equal(draw(),0);
  actors[1].buffs.carliaGuidance.turns=1;actors[0].hp=0;assert.equal(draw(),0);
 });
+
+test('Cynthia has 15 distinct cues, using actual sword endpoints, circle radii and cone angle',()=>{
+ const {CP,V}=model(),a={x:4,y:6},b={x:6,y:6},poses=new Set();
+ for(const s of [CP.basic('cynthia'),...CP.nodesFor('cynthia').map(n=>CP.ability({},n.id,3))]){
+  const def=V.describe(s,a);
+  assert.ok(def.lionId,s.id);
+  if(s.psychicOrigin)assert.ok(V.describe({...s,sourceMode:'anchor'},a).fromSword);
+  const {ctx,calls}=graphics();
+  for(const phase of def.passive?['impact']:['cast','travel','impact']){
+   const e=V.entry({...def,passive:false},a,b,phase,0);
+   const before=calls.length;
+   V.martialFloor(ctx,e,.55);
+   if(def.area)assert.equal(calls.length,before);
+   const start=calls.length;
+   V.render(ctx,e,.55);
+   const ops=calls.slice(start);
+   assert.ok(ops.some(([op])=>op==='fill'||op==='stroke'),s.id+' '+phase);
+   if(phase!=='impact')continue;
+   if(s.psychicWard||s.psychicCircles){
+    assert.ok(ops.some(([op,x,y])=>op==='translate'&&x===360&&y===360));
+    assert.ok(ops.some(([op,x,y,r])=>op==='arc'&&r===(s.psychicWard?120:90)));
+   }
+   if(s.shape==='line')assert.ok(ops.some(([op,x,y,w,h])=>op==='rect'&&w===120&&h===60));
+   if(s.shape==='cone')assert.ok(ops.some(([op,x,y,r,l,h])=>op==='arc'&&r===150&&Math.abs(h-l-s.angle)<1e-7));
+  }
+  poses.add(JSON.stringify(calls));
+ }
+ assert.equal(poses.size,15);
+});
+
+test('Sword ward badge follows the anchor and checks team and actual radius',()=>{
+ const {V}=model(),owner={team:'hero'},unit={team:'hero',hp:100,x:4,y:4,buffs:{},statuses:{}};
+ const field={type:'swordWard',owner,x:6,y:4,radius:2};
+ const badge=()=>{
+  const {ctx,calls}=graphics();
+  V.actor(ctx,unit,500,60,[field]);
+  return calls.some(([op])=>op==='stroke');
+ };
+ assert.ok(badge());
+ field.x+=.01;assert.equal(badge(),false);
+ field.x=4;unit.team='enemy';assert.equal(badge(),false);
+});
+
+test('Fleurdelys uses distinct water and wind cues, clipping both legs of the blade and the cone',()=>{
+ const {CP,V,C}=model(),a={x:4,y:6},b={x:6,y:6},poses=new Set();
+ for(const s of [CP.basic('fleurdelys'),...CP.nodesFor('fleurdelys').map(n=>CP.ability({},n.id,3))]){
+  const def=V.describe(s,a);
+  assert.ok(def.tideId,s.id);
+  if(s.returningBlade){
+   const wall={terrainFree:p=>p.x<5.3};
+   def.range=C.bladeRange(a,s,b,wall);
+   assert.ok(def.range>=1.25&&def.range<=1.31);
+   assert.equal(C.bladeRange(a,s,a,wall),0);
+   assert.equal(C.bladeTargets(a,s,b,[{...b,hp:1}],wall).length,0);
+  }
+  const {ctx,calls}=graphics();
+  for(const phase of def.passive?['impact']:['cast','travel','impact']){
+   const e=V.entry({...def,passive:false},a,b,phase,0);
+   for(const p of [.23,.72]){
+    const start=calls.length;
+    V.martialFloor(ctx,e,p);
+    if(def.area)assert.equal(calls.length,start);
+    V.render(ctx,e,p);
+    const ops=calls.slice(start);
+    assert.ok(ops.some(([op])=>['fill','stroke'].includes(op)),s.id+' '+phase);
+    if(phase==='cast')continue;
+    if(s.returningBlade)assert.ok(ops.some(([op,x,y,w,h])=>op==='rect'&&w===def.range*60&&h===s.width*60));
+    if(s.shape==='cone')assert.ok(ops.some(([op,x,y,r,l,h])=>op==='arc'&&r===s.range*60&&Math.abs(h-l-s.angle)<1e-7));
+   }
+  }
+  poses.add(JSON.stringify(calls));
+ }
+ assert.equal(poses.size,15);
+});
+
+test('Fleurdelys badges expire with the effect and distinguish both Harmony stacks',()=>{
+ const {V}=model(),unit={hp:100,x:4,y:4,buffs:{},statuses:{}};
+ function badges(){
+  const {ctx,calls}=graphics();
+  V.actor(ctx,unit,500,60);
+  return calls.filter(([op,x,y])=>op==='moveTo'&&x===-9&&Math.abs(y)===6).length;
+ }
+ for(const type of ['waterMark','tideUndertow','lifeFlow','tidalForce','waterHarmony','tideWave','tideAccord']){
+  const table=['waterMark','tideUndertow'].includes(type)?unit.statuses:unit.buffs;
+  table[type]={type,turns:2,stacks:1};
+  assert.equal(badges(),1,type);
+  if(type==='waterHarmony'){
+   for(const stacks of [1,2]){
+    table[type].stacks=stacks;
+    const {ctx,calls}=graphics();
+    V.actor(ctx,unit,500,60);
+    assert.equal(calls.filter(([op,x,y,r])=>op==='ellipse'&&y===5&&r===1.6).length,stacks);
+   }
+  }
+  table[type].turns=0;
+  assert.equal(badges(),0,type);
+ }
+});
+
+test('Robin and her shadow share geometry across all attack phases, with different palettes',()=>{
+ const {CP,V}=model(),a={x:5,y:6},b={x:6,y:5},poses=new Set();
+ for(const skill of [CP.basic('robin'),...CP.nodesFor('robin').map(n=>CP.ability({},n.id,3))]){
+  const d=V.describe(skill,a);
+  assert.ok(d.robinId,skill.id);
+  function trace(shadowEcho,waveIndex=0){
+   const {ctx,calls}=graphics();
+   for(const phase of d.passive?['impact']:['cast','travel','impact']){
+    const e=V.entry({...d,passive:false,shadowEcho,waveIndex},a,b,phase,0);
+    for(const p of [.28,.73]){
+     const start=calls.length;
+     V.martialFloor(ctx,e,p);
+     if(d.area)assert.equal(calls.length,start);
+     V.render(ctx,e,p);
+     assert.ok(calls.slice(start).some(([op])=>op==='stroke'||op==='fill'),skill.id);
+     if(d.robinId==='dance'&&phase==='impact')assert.ok(calls.slice(start).some(([op,x,y,r])=>op==='arc'&&r===skill.radius*60));
+    }
+   }
+   return {path:JSON.stringify(calls),color:ctx.shadowColor};
+  }
+  const normal=trace(false);
+  poses.add(normal.path);
+  if(skill.damageType){
+   const echo=trace(true);
+   assert.equal(echo.path,normal.path);
+   assert.notEqual(echo.color,normal.color);
+   if(skill.projectiles||skill.strikes){
+    assert.notEqual(trace(false,1).path,normal.path);
+    assert.equal(trace(false,1).path,trace(true,1).path);
+   }
+  }
+ }
+ assert.equal(poses.size,15);
+});
+
+test('Samaira keeps sword and gun separate and projects the cone and explosions at combat scale',()=>{
+ const {CP,V}=model(),a={x:4,y:5},b={x:6,y:4};
+ const basic=CP.basic('samaira');
+ assert.equal(V.describe(basic,a).ravenGun,false);
+ assert.equal(V.describe(basic,{...a,fxRanged:true}).ravenGun,true);
+ const skills=[basic,...CP.nodesFor('samaira').map(n=>CP.ability({},n.id,4))];
+ assert.equal(skills.length,15);
+ for(const skill of skills){
+  const d=V.describe(skill,a);
+  assert.ok(d.ravenId,skill.id);
+  for(const phase of ['cast','travel','impact']){
+   const {ctx,calls}=graphics(),e=V.entry({...d,passive:false},a,b,phase,0);
+   V.martialFloor(ctx,e,.5);
+   if(d.area)assert.equal(calls.length,0);
+   const start=calls.length;
+   for(const p of [0,.35,.85,1])V.render(ctx,e,p);
+   assert.ok(calls.slice(start).some(([op])=>op==='stroke'||op==='fill'),skill.id);
+   if(d.ravenId==='slash'&&phase==='travel')assert.ok(calls.some(([op,x,y,r])=>op==='arc'&&r===108));
+   if(['landing','burst'].includes(d.ravenId)&&phase==='impact')assert.ok(calls.some(([op,x,y,r])=>op==='arc'&&r===120));
+  }
+ }
+ for(const id of ['attack','samaira-commanded-pounce','samaira-cross-pounce','samaira-hound-landing']){
+  const d=V.describe({id},{species:'soulHound'}),{ctx,calls}=graphics();
+  assert.ok(d.ravenId);
+  V.render(ctx,V.entry(d,a,b,'impact',0),.5);
+  assert.ok(calls.some(([op])=>op==='stroke'));
+ }
+});
+test('Samaira displays exactly one marker per active effect and removes expired markers',()=>{
+ const {V}=model();
+ for(const type of ['flourish','houndBond','soulOath','soulGuide','soulHunt','soulFire','soulShock']){
+  const group=['flourish','houndBond','soulOath'].includes(type)?'buffs':'statuses';
+  for(const turns of [2,0]){
+   const {ctx,calls}=graphics();
+   V.actor(ctx,{hp:100,x:4,y:5,[group]:{[type]:{type,turns}}},500);
+   assert.equal(calls.filter(([op,x,y])=>op==='moveTo'&&x===-9&&Math.abs(y)===6).length,turns?1:0,type);
+  }
+ }
+});
+test('Flourish leaves world-space roses at equal spacing until Samaira stops or loses the buff',()=>{
+ const {V}=model(),s={companionId:'samaira',hp:100,buffs:{}};
+ assert.equal(V.roseTrail(s,()=>{}),null);
+ s.buffs.flourish={turns:2};
+ assert.equal(V.roseTrail({...s,companionId:'robin'},()=>{}),null);
+ function run(n){
+  const events=[],step=V.roseTrail(s,(def,p)=>events.push(V.entry(def,p,p,'impact',0)));
+  for(let i=0;i<n;i++)step({x:3*i/n,y:2},{x:3*(i+1)/n,y:2});
+  step({x:3,y:2},{x:3,y:2});
+  return events;
+ }
+ const trail=run(1);
+ assert.deepEqual(run(90).map(e=>e.a.x.toFixed(5)),trail.map(e=>e.a.x.toFixed(5)));
+ assert.equal(trail.length,10);
+ const {ctx,calls}=graphics();
+ V.render(ctx,trail[0],.4);assert.ok(calls.some(([op])=>op==='fill'));
+ calls.length=0;V.render(ctx,trail[0],1);assert.equal(calls.length,0);
+ const stop=V.roseTrail(s,()=>assert.fail('expired'));
+ s.buffs.flourish.turns=0;stop({x:0,y:1},{x:2,y:1});
+});
+
+test('Zagreus Điện Tích lights six sectors progressively and arcs only at full charge',()=>{
+ const {V}=model(),unit={hp:100,x:5,y:4,buffs:{},statuses:{}};
+ function sample(time){
+  const {ctx,calls}=graphics(),radii=[];
+  let arcs=0;
+  const g=new Proxy(ctx,{set(o,k,v){
+   if(k==='fillStyle'&&['#4f9efb','#927aff'].includes(v)){
+    const point=calls.findLast(c=>c[0]==='lineTo');
+    radii.push(Math.hypot(...point.slice(1)));
+   }
+   if(k==='strokeStyle'&&v==='#affaff')arcs++;
+   o[k]=v;return true;
+  }});
+  V.actor(g,unit,time);
+  return {radii,arcs};
+ }
+ for(let n=1;n<=6;n++){
+  unit.statuses['zagCharge:z']={type:'zagCharge',turns:2,stacks:n};
+  const t=n*300;
+  assert.equal(sample(t).radii.length,n-1);
+  const mid=sample(t+110),end=sample(t+220);
+  assert.ok(Math.abs(mid.radii.at(-1)-7.5)<.001);
+  assert.equal(end.radii.length,n);
+  assert.ok(end.radii.every(r=>Math.abs(r-15)<.001));
+  assert.equal(end.arcs,n===6?2:0);
+ }
+ unit.statuses={};assert.deepEqual(sample(2100),{radii:[],arcs:0});
+});
+test('Zagreus VFX covers the basic attack and every skill with finite geometry',()=>{
+ const {CP,V}=model(),a={companionId:'zagreus',x:5,y:5},b={x:7,y:4};
+ for(const s of [CP.basic('zagreus'),...CP.nodesFor('zagreus').map(n=>CP.ability({},n.id,4))]){
+  const d=V.describe(s,a);
+  assert.equal(d.talosId,s.id.replace(/^zagreus-/,''));
+  for(const phase of ['cast','travel','impact','transit'])for(const t of [0,.35,.75,.99]){
+   V.render(graphics().ctx,V.entry(d,a,b,phase,0),t);
+  }
+ }
+});
+
+test('Sativa shows one orbiting skull per live Dị Độc stack, independent of ordinary poison and curse',()=>{
+ const {V}=model(),unit={hp:100,x:4,y:5,buffs:{},statuses:{poison:{turns:1},sativaCurse:{turns:2}}};
+ function positions(t){
+  const {ctx,calls}=graphics(),points=[];
+  const g=new Proxy(ctx,{set(o,k,v){
+   if(k==='fillStyle'&&v==='#b5ff91')points.push(calls.findLast(c=>c[0]==='translate').slice(1));
+   o[k]=v;return true;
+  }});
+  V.behindActor(g,unit,t);
+  const rear=points.length;
+  V.actor(g,unit,t);
+  if(unit.statuses.mutantPoison?.stacks===4&&unit.statuses.mutantPoison.turns>0){
+   assert.equal(rear,2);
+   assert.equal(points.length-rear,2);
+  }
+  return points;
+ }
+ assert.equal(positions(0).length,0);
+ for(const stacks of [1,2,4,3]){
+  unit.statuses.mutantPoison={stacks,turns:2};
+  const points=positions(100);
+  assert.equal(new Set(points.map(p=>p.join())).size,stacks);
+  assert.notDeepEqual(points,positions(400));
+ }
+ unit.statuses.mutantPoison.turns=0;assert.equal(positions(500).length,0);
+ delete unit.statuses.mutantPoison;assert.equal(positions(600).length,0);
+});
+test('Sativa casts, area spells and passive reactions produce finite effects',()=>{
+ const {CP,V}=model(),a={companionId:'sativa',x:3,y:4},b={x:5,y:5};
+ for(const skill of [CP.basic('sativa'),...CP.nodesFor('sativa').map(n=>CP.ability({},n.id,4))]){
+  const def=V.describe(skill,a);
+  assert.equal(def.somnusId,skill.id.replace(/^sativa-/,''));
+  for(const phase of ['cast','travel','impact'])for(const p of [0,.3,.7,.99]){
+   const e=V.entry({...def,passive:false},a,b,phase,0),{ctx,calls}=graphics();
+   V.martialFloor(ctx,e,p);V.render(ctx,e,p);
+   assert.ok(calls.length>0,skill.id+" "+phase+" "+p);
+  }
+ }
+});
+
+test('Wrathnar projects all skills, impact circles and reaction marks without changing combat state',()=>{
+ const {CP,V}=model(),a={companionId:'wrathnar',x:4,y:4,hp:100,buffs:{},statuses:{}},b={x:6,y:5};
+ for(const skill of [CP.basic('wrathnar'),...CP.nodesFor('wrathnar').map(n=>CP.ability({},n.id,4))]){
+  const d=V.describe(skill,a);
+  assert.equal(d.ironId,skill.id.replace(/^wrathnar-/,''));
+  for(const phase of ['cast','travel','impact','transit'])for(const p of [0,.4,.9,1]){
+   const e=V.entry({...d,passive:false},a,b,phase,0),{ctx,calls}=graphics();
+   V.martialFloor(ctx,e,p);V.render(ctx,e,p);
+   assert.ok(calls.length>0);
+   if(phase==='impact'&&p===1&&['dance','crash'].includes(d.ironId))
+    assert.ok(calls.some(([op,x,y,r])=>op==='arc'&&r===skill.radius*60));
+  }
+ }
+ for(const type of ['wrathStand','wrathMight','wrathLine','controlImmunity','warriorBlessing','vanguardOath'])a.buffs[type]={type,turns:2};
+ a.statuses.wrathDread={turns:2};
+ const before=plain(a);
+ V.actor(graphics().ctx,a,400);assert.deepEqual(plain(a),before);
+});
+
+for(const [region,types] of Object.entries({Irrawa:['wolf','bandit','archer','shaman','alpha'],Taxorr:['bat','crocodile','lumberjack','darktree','krokk'],Bolspock:['bird','poisonSoldier','darkSorcerer','bat','racule'],Frontier:['frontierThief','frontierInfantry','frontierArcher','leopard','bearCub','greatBear'],Mawles:['flowerchomper','silverlion','monkey'],Cave:['venomCobra','caveApe','caveBear','venomSpider','venomScorpion'],Vale:['shadowLeopard','blackWolf','mutantCrab','stormRaptor','greatScorpion','littleScorpion'],Veyrath:['ironBoar','ashVulture','lostSentinel','waterEffigy','vaulden']}))
+test(region+': '+types.length*4+' authored effects track the actual pose, range and buff on either side',()=>{
+ const {C,W,N,V,F,Taxorr,Bolspock,Frontier,Mawles,Cave,Vale,Veyrath}=model(),seen=new Set();
+ for(const type of types){
+  const stats=W.enemyStats({type,level:region==='Veyrath'?(W.FOES[type].maxLevel||45):region==='Vale'?(W.FOES[type].maxLevel||35):region==='Cave'||region==='Mawles'||region==='Frontier'?(W.FOES[type].maxLevel||25):region==='Bolspock'?15:region==='Taxorr'?10:5}),a=C.makeActor(stats,{...stats,id:type,team:'enemy',x:5,y:5});
+  for(const sk of N.kit(a)){
+   const clip=({Irrawa:F,Taxorr,Bolspock,Frontier,Mawles,Cave,Vale,Veyrath})[region].CLIPS[type];
+   const basic={bat:'bite',racule:'bite',bird:'claw'}[type];
+   const move=basic?(sk.id==='attack'?basic:sk.id.split('-').pop()):clip.names[clip.skills[sk.id]];
+   for(const sign of [-1,1]){
+    a.fxFacing=sign;
+    const d=V.describe(sk.npcPassive?{id:sk.id,kind:'self'}:sk,a),b=d.self&&!sk.npcAllyTarget&&!sk.npcDash?a:{x:5+sign*(sk.npcDash||sk.range),y:5};
+    assert.equal(d.forestType,type);assert.equal(d.forestMove,move);
+    seen.add(type+'/'+move);
+    const before=plain(a);
+    for(const phase of ['cast','travel','impact',...(sk.teleportToTarget||sk.npcDash?['transit']:[])])for(const p of [0,.25,.64,1]){
+     const {ctx,calls}=graphics(),e=V.entry(d,a,b,phase,0);
+     if(phase==='transit'&&sk.leap)assert.equal(e.duration,420);
+     V.martialFloor(ctx,e,p);V.render(ctx,e,p);
+     assert.ok(calls.length>0,sk.id);
+     if(sk.shape==='cone'&&phase==='impact')
+      assert.ok(calls.some(([op,x,y,r,start,end])=>op==='arc'&&r===60*sk.range&&Math.abs(end-start-sk.angle)<1e-6));
+     if(sk.radius&&phase==='impact'&&p===1)
+      assert.ok(calls.some(([op,x,y,r])=>op==='arc'&&r===60*sk.radius),sk.id);
+    }
+    assert.deepEqual(plain(a),before);
+   }
+   if(sk.buffs?.length||sk.shieldFlat){
+    const buffs=Object.fromEntries((sk.buffs?.length?sk.buffs:[{type:'shield',turns:2}]).map(e=>[e.type,e]));
+    const {ctx,calls}=graphics();V.actor(ctx,{...a,buffs,shield:sk.shieldFlat},300);
+    assert.ok(calls.some(([op])=>op==='stroke'),sk.id);
+   }
+  }
+ }
+ assert.equal(seen.size,types.length*4);
+ for(const actor of [{foeType:'unregisteredWolf',species:'wolf'},{classId:'Fighter'},{kind:'npc',archetype:'archer'},{foeType:'unregisteredArcher',archetype:'archer'}])
+  assert.equal(V.describe({id:'attack'},actor).forestMove,undefined);
+});
+
+for(const [type,level,move,radius] of [['silverlion',30,'pack',132],['vaulden',45,'command',150]])
+test(type+' '+move+' projects the entire expanding ring onto the floor and keeps its rotation on impact',()=>{
+ const {W,N,C,V}=model(),stats=W.enemyStats({type,level});
+ const lion=C.makeActor(stats,{...stats,x:5,y:4,team:'enemy'});
+ const d=V.describe(N.kit(lion).find(sk=>sk.id==='npc-'+type+'-'+move),lion);
+ const sample=(phase,p)=>{
+  const e=V.entry(d,lion,lion,phase,0);
+  assert.equal(V.uprightArea(e),phase==='cast');
+  const {ctx,calls}=graphics();V.render(ctx,e,p);
+  return calls;
+ };
+ sample('cast',.5);
+ const edge=sample('travel',1);
+ assert.deepEqual(edge,sample('impact',0));
+ assert.ok(edge.some(([op,x,y,r])=>op==='arc'&&x===300&&y===240&&r===radius));
+ assert.equal(V.uprightArea({phase:'travel',forestMove:'spores'}),true);
+});

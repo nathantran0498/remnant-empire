@@ -28,3 +28,18 @@ test('pursuit actually approaching 2m qualifies final, and previews agree with t
 test('AI offers legal stationary shadow and wound pursuit using the exact shared validators',()=>{const {a,b,ctx,skill}=scene();a.kit=[a.basic,skill('shadow')];let plan=N.supportPlan(a,ctx.actors,[b],null,()=>true,()=>null,()=>null,ctx);assert.equal(plan.skill.id,'robin-shadow');assert.equal(Shade.castReason(a,plan.skill,[],{...ctx,castPoint:plan.point}),'');a.kit=[a.basic,skill('pursuit')];assert.equal(Shade.supportPlan(a,[b],ctx),null);b.x=2.5;C.applyEffect(a,b,{type:'bleed',turns:2},ctx,{roll:false});plan=Shade.supportPlan(a,[b],ctx);assert.equal(plan.skill.id,'robin-pursuit');assert.equal(Shade.castReason(a,plan.skill,[b],ctx),'');});
 test('every icon is square with packaged crimson atlas; new descriptions and finite visual phases stay concise',()=>{const {a,skill,ctx}=scene();assert.ok(runtimeHasAsset('skill-robin-extra.webp'));const g=new Proxy({globalAlpha:1,createRadialGradient:()=>({addColorStop(){}}),createLinearGradient:()=>({addColorStop(){}})},{get:(o,k)=>k in o?o[k]:(...args)=>{for(const n of args)if(typeof n==='number')assert.ok(Number.isFinite(n),String(k));}});for(const key of keys)for(let r=1;r<=7;r++){const s=skill(key,r),html=R.skillIconHTML(s);assert.match(html,/99.5 99.5/);assert.match(html,/skill-robin-extra.webp/);assert.ok(R.skillInfo(s,a).length<750);for(const phase of ['cast','travel','impact','transit'])V.render(g,V.entry(V.describe(s,a),a,{x:1,y:1},phase,0),.4);}Shade.drawChoice(g,a,skill('shadow'),null,{x:1,y:1},60,ctx);});
 test('pursuit penetration applies to both physical components on every direct hit and preview matches; shadow remains unboosted',()=>{const {a,b,ctx,skill,events}=scene();b.x=2.5;b.baseStats.armor=100;C.applyEffect(a,b,{type:'bleed',turns:2},ctx,{roll:false});C.resolveCast(a,skill('pursuit'),[b],ctx);const s={...a.basic,secondary:{type:'physical',min:{base:100},max:{base:100}}};const preview=C.previewVolley(a,[b],s);assert.equal(preview.min,150);assert.equal(C.resolveCast(a,s,[b],ctx).damage,150);assert.equal(C.resolveCast(a,s,[b],ctx).damage,150);});
+
+test('shadow replay keeps the actual skill, shadow position, selected area and blade targets',()=>{
+ for(const key of ['dance','twin','bloodseal','attack']){
+  const {a,b,c,ctx,events,skill}=scene(),origin={x:1,y:1},aim={x:1.4,y:.2};
+  C.resolveCast(a,skill('shadow'),[],{...ctx,castPoint:origin});
+  const s=key==='attack'?a.basic:skill(key);
+  C.resolveCast(a,s,['dance','twin'].includes(key)?[b,c]:[b],{...ctx,castPoint:aim});
+  const [e,...rest]=events.filter(x=>x.event==='robinCopy');
+  assert.equal(rest.length,0);
+  assert.equal(e.skill.id,s.id);
+  assert.deepEqual(plain(e.origin),origin);
+  assert.deepEqual(plain(e.aim),aim);
+  assert.deepEqual(Array.from(e.results,r=>r.target.id),['dance','twin'].includes(key)?['B','C']:['B','B']);
+ }
+});
