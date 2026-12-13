@@ -622,6 +622,10 @@ for(const hit of result?.results||[]){
  if(!hit.hit)continue;
  const twin=skill.id==='rogue-poison-twin'||def.robinId&&(skill.strikes||skill.projectiles);
  const fx=pushFX({...def,area:false,ground:false,...(twin?{waveIndex:index}:{})},skill.castOrigin||source,hit.target);
+ if(def.forestType==='failedSubject'&&def.forestMove==='combo'){
+  fx.waveIndex=index;
+  fx.start+=index*110/speed;
+ }
  if(twin&&index===0)fx.start-=volleyInterval/speed;
 }if(!R.damageTypeOf(skill)&&(skill.extraMove||skill.dash||def.dreamId==='veil'||def.banditId==='riposte'||(def.casterFamily==='Ranger'||def.casterFamily==='Warlock'||def.casterFamily==='Wizard')&&def.self))pushFX(def,source,source);}
 function floating(unit,text,color,options={}){

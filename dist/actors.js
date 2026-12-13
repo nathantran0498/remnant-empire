@@ -189,7 +189,26 @@ function motion(unit={},now=0){
  if(!still&&state==='idle')lift=Math.sin(now/650+(unit.x||0))*.35;
  lift-=unit.fxLeapHeight||0;const gait=(unit.companionId==='wrathnar'||unit.companionId==='sativa'||companionStyles[unit.companionId])?companionGait(unit,now):undefined;return creatureMotion(unit,now,{gait,state,frame,lean,offset,lift,step,facing:Number.isFinite(unit.fxFacing)?(unit.fxFacing<0?-1:1):unit.team==='enemy'?-1:1,still,flash:hit>=0&&hit<100},castActive,elapsed);
 }
-function texture(sheet){const im=root.document?.getElementById('actor-texture-'+sheet);return im?.complete&&im.naturalWidth>0?im:null;}
+const bronzeTextures=new WeakMap();
+function texture(sheet){
+ const im=root.document?.getElementById('actor-texture-'+sheet);
+ if(!im?.complete||!im.naturalWidth)return null;
+ if(sheet!=='factory-control-bronzeAutomaton')return im;
+ if(bronzeTextures.has(im))return bronzeTextures.get(im);
+ // Suppress the faint rectangular matte without reading pixels on file://.
+ // Square alpha twice, then restore the solid metal and muzzle highlights.
+ const canvas=root.document.createElement('canvas');
+ canvas.width=im.naturalWidth;canvas.height=im.naturalHeight;
+ const g=canvas.getContext('2d');
+ if(!g)return im;
+ g.drawImage(im,0,0);
+ g.globalCompositeOperation='destination-in';
+ g.drawImage(canvas,0,0);g.drawImage(canvas,0,0);
+ g.globalCompositeOperation='source-over';
+ g.drawImage(canvas,0,0);g.drawImage(canvas,0,0);
+ bronzeTextures.set(im,canvas);
+ return canvas;
+}
 function crop(def,frame=0){const sheet=ATLAS[def.sheet],index=def.index+(def.frames>1?Math.max(0,Math.min(def.frames-1,Math.floor(frame))):0),r=sheet.rects[index];return {sheet,r,index};}
 function shadow(g,x,y,width,height,alpha=.55){g.save();g.globalAlpha*=alpha;g.fillStyle='#071211';g.beginPath();g.ellipse(x,y,width,height,0,0,TAU);g.fill();g.restore();}
 function groundMetrics(unit={},height=80){const id=unit.foeType||unit.species,wide=['wolf','alpha','crocodile','krokk','leopard','greatBear','bearCub','caveBear','venomCobra','venomSpider','venomScorpion','silverlion','mutantCrab','greatScorpion','littleScorpion','shadowLeopard','blackWolf','ironBoar'].includes(id),flying=FLYING_FOES.includes(id);return {rx:height*(id==='soulHound'?.34:wide?.48:flying?.38:.27),ry:height*(id==='soulHound'?.14:wide?.17:.13),contact:height*(id==='soulHound'?.2:wide?.32:.16),opacity:flying?.18:unit.hp<=0?.18:.4,cast:height*(flying?.2:.42),flying};}
@@ -1062,7 +1081,7 @@ function recoloredSprite(def,im){
  recoloredSprites.set(im,sprite);
  return sprite;
 }
-function spriteAlpha(im){let data=alphaCache.get(im);if(data)return data;try{const canvas=root.document.createElement('canvas');canvas.width=im.naturalWidth;canvas.height=im.naturalHeight;const g=canvas.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);data={width:canvas.width,pixels:g.getImageData(0,0,canvas.width,canvas.height).data};alphaCache.set(im,data);return data;}catch{return null;}}
+function spriteAlpha(im){let data=alphaCache.get(im);if(data)return data;try{const canvas=root.document.createElement('canvas');canvas.width=im.naturalWidth||im.width;canvas.height=im.naturalHeight||im.height;const g=canvas.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);data={width:canvas.width,pixels:g.getImageData(0,0,canvas.width,canvas.height).data};alphaCache.set(im,data);return data;}catch{return null;}}
 function triangleWeights(vertices,a,b,c,x,y){
  const ax=vertices[a*2],ay=vertices[a*2+1],bx=vertices[b*2],by=vertices[b*2+1],cx=vertices[c*2],cy=vertices[c*2+1];
  const det=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);if(Math.abs(det)<1e-10)return null;
