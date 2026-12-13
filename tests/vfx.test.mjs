@@ -340,3 +340,59 @@ test('Wizard indicators reflect live effects, including three stacks of eternal 
   delete table[id];
  }
 });
+
+test('Anastasia displays real threat counts, a crowned third mark only during madness, and no stale badge',()=>{
+ const {M,C,R,V}=model();
+ const make=(id,team,x)=>C.makeActor(R.statsFor('Fighter',40),{id,team,x,y:5});
+ const a=make('A','hero',2),b=make('B','enemy',4),ctx={actors:[a,b],random:()=>0};
+ const read=()=>{
+  const {ctx:g,calls}=graphics(),before=plain(b);
+  V.actor(g,b,500);
+  assert.deepEqual(plain(b),before);
+  return calls.filter(([op])=>op==='fillText').map(c=>c[1]);
+ };
+ for(const n of [1,2,3]){
+  M.addThreat(a,b,ctx);
+  assert.deepEqual(read(),[String(n)]);
+ }
+ assert.equal(M.threat(a,b),undefined);
+ assert.ok(b.statuses.madness);
+ M.addThreat(a,b,ctx);
+ assert.deepEqual(read(),['3','1']);
+ delete b.statuses.madness;
+ assert.deepEqual(read(),['1']);
+ M.addThreat(a,b,ctx);
+ C.applyEffect(b,b,{type:'controlImmunity',turns:2},ctx);
+ M.addThreat(a,b,ctx);
+ assert.deepEqual(read(),[]);
+ delete b.buffs.controlImmunity;
+ M.addThreat(a,b,ctx);
+ M.threat(a,b).turns=0;
+ assert.deepEqual(read(),[]);
+ b.hp=0;assert.deepEqual(read(),[]);
+});
+
+test('Anastasia has distinct casts, a projected cone, fixed areas and visible reactive passives',()=>{
+ const {CP,V}=model(),a={x:4,y:6},b={x:6,y:5},poses=new Set();
+ for(const s of [CP.basic('anastasia'),...CP.nodesFor('anastasia').map(n=>CP.ability({},n.id,3))]){
+  const def=V.describe(s,a);
+  assert.ok(def.dreamId,s.id);
+  const draw=phase=>{
+   const {ctx,calls}=graphics(),e=V.entry({...def,passive:false},a,def.self?a:b,phase,0);
+   V.martialFloor(ctx,e,.46);
+   if(def.area)assert.equal(calls.length,0,s.id);
+   calls.length=0;V.render(ctx,e,.46);
+   assert.ok(calls.some(([op])=>op==='fill'||op==='stroke'),s.id+' '+phase);
+   return calls;
+  };
+  const impact=draw('impact');
+  if(s.shape==='cone')assert.ok(impact.some(([op,x,y,r,l,h])=>op==='arc'&&r===s.range*60&&Math.abs(h-l-s.angle)<1e-7));
+  if(s.mindSilence)assert.ok(impact.some(([op,x,y,r])=>op==='arc'&&r===120));
+  poses.add(JSON.stringify(def.passive?impact:[draw('cast'),draw('travel'),impact]));
+ }
+ assert.equal(poses.size,15);
+ const {ctx,calls}=graphics();
+ V.drawMindField(ctx,a,{...b,radius:5,turns:2},500,60);
+ assert.ok(calls.some(([op,x,y])=>op==='translate'&&x===360&&y===300));
+ assert.ok(calls.some(([op,x,y,r])=>op==='arc'&&r===300));
+});
