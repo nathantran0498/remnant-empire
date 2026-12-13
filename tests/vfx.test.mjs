@@ -72,3 +72,62 @@ test('Fighter marks follow live buffs and debuffs independently of shared auras'
  unit.hp=0;
  assert.equal(count(),0);
 });
+
+test('Paladin attacks and support skills render distinct trails, including tiny expanding radii and delayed tremors',()=>{
+ const {R,P,V}=model(),actor={classId:'Paladin'},a={x:4,y:5},b={x:6,y:4};
+ const visuals=new Set();
+ for(const skill of [R.basicAttack('Paladin'),...R.CLASSES.Paladin.skills.filter(n=>n.activation==='active').map(n=>P.abilityFor(actor,n.id,3))]){
+  const def=V.describe(skill,actor),{ctx,calls}=graphics();
+  for(const phase of ['travel','impact'])for(const p of [0,.001,.42,.95])V.render(ctx,V.entry(def,a,b,phase,0),p);
+  assert.ok(calls.length,skill.id);
+  visuals.add(JSON.stringify(calls));
+  if(skill.id==='paladin-leap')assert.equal(V.duration(def,'transit'),420);
+ }
+ assert.equal(visuals.size,18);
+ const burst=V.describe({id:'paladin-dragonquake',kind:'area',radius:1.5},actor),{ctx,calls}=graphics();
+ V.render(ctx,V.entry(burst,a,b,'impact',0),.3);
+ assert.ok(calls.some(([op,x,y,r])=>op==='arc'&&x===360&&y===240&&r===90));
+});
+
+test('Paladin marks track the real shield, independent debuffs and allies inside a fixed dome',()=>{
+ const {V}=model(),unit={x:3,y:2,classId:'Paladin',hp:10,team:'hero',buffs:{shield:{type:'shield',turns:2}},statuses:{}};
+ const field={owner:unit,x:4.7,y:2,type:'celestialDome',turns:2,radius:1.7};
+ const count=()=>{
+  const {ctx,calls}=graphics();V.actor(ctx,unit,100,60,[field]);
+  return calls.filter(([op,x,y])=>op==='lineTo'&&x===0&&Math.abs(y)===11).length;
+ };
+ assert.equal(count(),1);
+ unit.shield=8;assert.equal(count(),2);
+ unit.x=2.99;assert.equal(count(),1);
+ unit.statuses={stun:{turns:1},resistBreak:{turns:2}};
+ assert.equal(count(),3);
+ unit.shield=0;unit.statuses.stun.turns=0;assert.equal(count(),1);
+ unit.x=4.7;field.owner={team:'enemy'};assert.equal(count(),1);
+});
+
+test('area impact is drawn once before sprites and live marks are drawn above them',async()=>{
+ const h=setup({classId:'Paladin',level:60,battle:false});
+ try{
+  const V=h.window.RemnantVFX,A=h.window.RemnantActors,entry=V.entry;
+  const layers=[];
+  let impact;
+  V.entry=(...args)=>{
+   const e=entry(...args);
+   if(e.skillId==='paladin-leap'&&e.phase==='impact'&&e.area)impact=e;
+   return e;
+  };
+  h.learnNode('paladin-leap');h.assign('paladin-leap',0);
+  h.window.RemnantGame.navigate('battle');await h.ready();
+  const hero=h.pointOf('hero');
+  await h.act('paladin-leap',{x:hero.x,y:hero.y+1.2});
+  assert.ok(impact);
+  V.render=(_ctx,e)=>{if(e===impact)layers.push('area');};
+  A.texture=()=>true; // JSDOM does not decode the sprite atlas.
+  A.draw=()=>layers.push('sprite');
+  V.actor=()=>layers.push('marks');
+  h.renderFrame(impact.start+1);
+  assert.equal(layers.filter(l=>l==='area').length,1);
+  assert.equal(layers[0],'area');
+  assert.ok(layers.indexOf('marks')>layers.lastIndexOf('sprite')&&layers.includes('sprite'));
+ }finally{h.window.close();}
+});

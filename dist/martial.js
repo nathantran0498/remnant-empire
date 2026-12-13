@@ -54,7 +54,37 @@ function expire(unit,key,e,ctx){if(key==='deathSeal'&&unit.hp>0&&e.stored>0){con
 function protection(source,target,ctx){if(!source||source.team===target.team)return 1;let multiplier=1;for(const owner of all(ctx)){const e=owner.hp>0&&owner.buffs.celestialDome;if(e&&owner.team===target.team&&distance(target,e)<=e.radius+1e-9&&distance(source,e)>e.radius+1e-9)multiplier=Math.min(multiplier,1-e.reduction);}return multiplier;}
 function comboSkill(source){const c=source?.passives?.combination;if(!c)return null;return {id:'fighter-combo',name:'Liên Kích',activation:'active',type:'bonus',kind:'enemy',range:1.5,cost:0,cd:COMBO_COOLDOWN,comboAttack:true,damageType:'physical',physical:{min:{strength:c.min},max:{strength:c.max}},art:R.CLASSES.Fighter.skills.find(n=>n.id==='fighter-combination').art};}
 function fields(ctx){return all(ctx).flatMap(owner=>owner.hp<=0?[]:['celestialDome','dragonAftershock'].flatMap(type=>owner.buffs[type]?[{owner,type,...owner.buffs[type]}]:[]));}
-function draw(g,ctx,S,now){if(root.RemnantVFX?.reduced())now=0;for(const e of fields(ctx)){const x=e.x*S,y=e.y*S,r=e.radius*S;g.save();g.strokeStyle=e.type==='celestialDome'?'#ffe0a4':'#edc26a';g.fillStyle=e.type==='celestialDome'?'#ebc66c13':'#d9953820';g.lineWidth=2;g.beginPath();g.ellipse(x,y,r,r,0,0,Math.PI*2);g.fill();g.stroke();if(e.type==='celestialDome'){g.globalAlpha=.35;g.beginPath();g.ellipse(x,y-r*.28,r,r*.7,0,Math.PI,Math.PI*2);g.stroke();for(let i=0;i<6;i++){const a=now/1500+i*Math.PI/3;g.beginPath();g.moveTo(x+Math.cos(a)*r,y+Math.sin(a)*r);g.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r-15);g.stroke();}}else for(let i=0;i<9;i++){const a=i*2.399,rr=r*Math.sqrt((i+1)/10);g.beginPath();g.moveTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr);g.lineTo(x+Math.cos(a)*rr+7,y+Math.sin(a)*rr-11);g.stroke();}g.restore();}}
+function draw(g,ctx,S,now){
+ if(root.RemnantVFX?.reduced())now=0;
+ for(const e of fields(ctx)){
+  const r=e.radius*S,dome=e.type==='celestialDome',tau=Math.PI*2;
+  g.save();g.translate(e.x*S,e.y*S);
+  g.strokeStyle=dome?'#88dfff':'#ff9e4c';g.fillStyle=dome?'#4cbaff18':'#ee652518';
+  g.lineWidth=1.8;g.beginPath();g.arc(0,0,r,0,tau);g.fill();g.stroke();
+  g.globalAlpha=.63;g.lineWidth=1;
+  if(dome){
+   g.beginPath();g.arc(0,0,r*.91,0,tau);g.stroke();
+   for(let i=-3;i<=3;i++){
+    const x=r*i/3;
+    g.beginPath();g.moveTo(x,Math.sqrt(Math.max(0,r*r-x*x))*.68);
+    g.quadraticCurveTo(x,-r*.93,0,-r*1.11);g.stroke();
+   }
+   g.strokeStyle='#ffe195';
+   for(let i=0;i<12;i++){
+    const b=now/4200+i*tau/12,x=Math.cos(b)*r*.955,y=Math.sin(b)*r*.955;
+    g.beginPath();g.moveTo(x-3,y);g.lineTo(x,y-6);g.lineTo(x+3,y);g.lineTo(x,y+6);g.closePath();g.stroke();
+   }
+  }else{
+   for(let i=0;i<10;i++){
+    g.rotate(tau/10);const d=r*(.48+.38*Math.sin(i*19)**2);
+    g.beginPath();g.moveTo(0,0);g.lineTo(d*.36,-5);g.lineTo(d*.54,4);g.lineTo(d,0);
+    g.strokeStyle='#492726';g.lineWidth=4;g.stroke();
+    g.strokeStyle='#ffbb50';g.lineWidth=1+.65*Math.sin(now/260+i);g.stroke();
+   }
+  }
+  g.restore();
+ }
+}
 const body=(skill,stats)=>{const out=[],ref=(type)=>R.effectNameHTML({type},stats),number=R.round2,percent=x=>number(x*100)+'%',p=skill.passive;
  if(p?.combination)out.push(`Đánh thường hoặc kỹ năng Action gây sát thương mở ${ref('combination')} trong lượt: dùng Bonus Action để đánh thêm, gây <span class="skill-damage skill-damage-physical">${Math.floor(R.effectiveStat(stats,'strength')*p.combination.min)}–${Math.floor(R.effectiveStat(stats,'strength')*p.combination.max)} sát thương vật lý</span>. <br>Đòn đánh thêm hồi ${COMBO_COOLDOWN} lượt.`);
  if(p?.statusResistance)out.push(`Giảm ${percent(p.statusResistance)} xác suất nhận hiệu ứng bất lợi.`);

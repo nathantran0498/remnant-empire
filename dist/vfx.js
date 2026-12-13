@@ -92,7 +92,7 @@ Object.assign(STATUS,{tideWave:['blessing','ice'],tideUndertow:['slow','ice'],ti
 function describe(skill,actor={}){let def=root.RemnantFactoryControl?.skillVFX(skill,actor)||root.RemnantFactoryDepths?.skillVFX(skill,actor)||root.RemnantFactory?.skillVFX(skill,actor)||root.RemnantVeyrath?.skillVFX(skill,actor)||CATALOG[skill.id]||(skill.id==='attack'?VALE_BASIC[actor.foeType||actor.archetype]:null);if(skill.ownerId==='anastasia')def={style:skill.mindField?'shield':skill.mindCharm?'curse':skill.id==='anastasia-lock'?'chain':skill.id==='anastasia-veil'?'mirage':skill.id==='anastasia-push'?'gale':skill.activation==='passive'?'passive':'darkbolt',color:'#8ebaff'};if(skill.ownerId==='cynthia')def={style:skill.psychicForce?'gale':skill.psychicThreadHit?'chain':skill.psychicSwap?'mirage':skill.psychicWard?'shield':skill.psychicConfluence?'beam':skill.psychicDash?'stab':skill.activation==='passive'?'armor':skill.psychicCircles?'cleave':'cleave',color:skill.id==='cynthia-goldmane'||skill.id==='cynthia-lionfist'||skill.id==='cynthia-pride'?'#f5d184':'#c5a5ff'};if(skill.ownerId==='fleurdelys')def={style:skill.fleurTwin?'waterReflux':skill.fleurDetonate?'tideBurst':skill.fleurAccord?'enchant':skill.fleurIsolation?'waterReflux':skill.returningBlade?'waterReflux':skill.tidalStep?'tidalDash':skill.revive?'heal':skill.element==='wind'?'gale':skill.activation==='passive'?'passive':'cleave',color:skill.element==='wind'?'#b7f2e2':'#6dcff3'};if(skill.ownerId==='bruno')def={style:skill.grapple?'chain':skill.challenge?'precision':skill.flank?'cleave':skill.hookCombo?'assassinate':skill.activation==='passive'?'passive':'stab',color:'#dfbf86'};if(skill.ownerId==='carlia')def={style:skill.id==='carlia-dissonance'?'sonicBurst':skill.id==='carlia-concerto'?'concerto':skill.id==='attack'?'musicBolt':'melody',color:skill.id==='carlia-serenity'?'#92e6b5':'#ebcd7c'};if(skill.ownerId==='wrathnar')def={style:{attack:'heavy','wrathnar-dance':'cleave','wrathnar-guard':'armor','wrathnar-blessing':'blessing','wrathnar-suppress':'chain','wrathnar-fate':'hammer','wrathnar-mastery':'passive'}[skill.id]||'heavy',color:'#e8c17a'};if(skill.ownerId==='robin')def={style:{attack:'cleave','robin-twin':'dagger','robin-step':'mirage','robin-darkblade':'assassinate','robin-hide':'evade','robin-dance':'daggerstorm','robin-deathblade':'passive','robin-dart':'dagger','robin-escape':'evade','robin-shadow':'mirage','robin-pulse':'assassinate','robin-breath':'chain','robin-pursuit':'mirage','robin-final':'assassinate'}[skill.id]||'dagger',color:'#f46783'};if(skill.ownerId==='zagreus')def={style:{attack:'cleave','zagreus-shock':'lightning','zagreus-armor':'armor','zagreus-windblade':'cleave','zagreus-rain':'healingRain','zagreus-storm':'stormVortex','zagreus-bloodline':'passive'}[skill.id]||'lightning',color:'#b598f3'};if(skill.ownerId==='sativa')def={style:{'attack':'darkbolt','sativa-poison':'firebolt','sativa-curse':'curse','sativa-vines':'chain','sativa-bind':'chain','sativa-parasite':'poison','sativa-dark':'passive'}[skill.id]||'arcane',color:'#69d9aa'};if(skill.ownerId==='samaira')def={style:{'samaira-shot':'piercing','samaira-rose':'precision','samaira-summon':'curse','samaira-slash':'cleave','samaira-burst':'fireball','samaira-agile':'passive'}[skill.id]||'arcane',color:'#77ebf1'};if(skill.dualAttack)def={style:actor.fxRanged?'arrow':'cleave',color:'#77ebf1'};if(actor.species==='soulHound')def={style:'claw',color:COLORS.shadow};if(!def&&skill.activation==='item')def=skill.food?{style:'blessing',color:COLORS.nature}:{style:skill.healing?'heal':'energy',color:skill.healing?COLORS.heal:COLORS.energy};if(!def&&skill.id==='attack'){const role=actor.classId||actor.species||actor.archetype||actor.id;const v={flowerchomper:['fang','nature'],silverlion:['claw','steel'],monkey:['stone','steel'],venomCobra:['darkbolt','poison'],venomSpider:['darkbolt','poison'],venomScorpion:['claw','nature'],tombDigger:['heavy','steel'],tombMage:['arcane','energy'],tombBrawler:['hammer','shadow'],tombThief:['stab','steel'],tattankhamun:['heavy','gold'],tombMummy:['claw','steel'],caveApe:['heavy','steel'],caveBear:['claw','steel'],Fighter:['heavy','steel'],Paladin:['hammer','gold'],Rogue:['stab','steel'],Ranger:['arrow','nature'],Wizard:['arcane','ice'],Warlock:['darkbolt','shadow'],frontierThief:['stab','steel'],frontierInfantry:['heavy','steel'],frontierArcher:['arrow','steel'],leopard:['fang','blood'],bear:['claw','steel'],greatBear:['claw','steel'],bearCub:['claw','steel'],wolf:['fang','blood'],bat:['fang','blood'],bird:['claw','steel'],infected:['heavy','poison'],darkSorcerer:['darkbolt','shadow'],crocodile:['fang','poison'],lumberjack:['heavy','steel'],darktree:['darkbolt','nature'],guard:['heavy','steel'],archer:['arrow','nature'],mage:['arcane','shadow']}[role]||['heavy','steel'];def={style:v[0],color:COLORS[v[1]]};}def=COMPANION_FINAL[skill.id]||def||{style:skill.kind==='self'?'blessing':'arcane',color:COLORS.shadow};const casterFamily=Object.keys(CASTER_EXTRA).find(id=>skill.id?.startsWith(id.toLowerCase()+'-')||skill.id==='attack'&&actor.classId===id);const family=Object.keys(MARTIAL_EXTRA).find(id=>skill.id?.startsWith(id.toLowerCase()+'-')||skill.id==='attack'&&actor.classId===id);const monsterAction=root.RemnantActors?.actionFor(actor,skill,def);return {...def,...(skill.zagExpansion?{zagExtra:skill.id.slice(8),style:skill.zagStep?'mirage':skill.id==='zagreus-magnet'?'chain':'lightning',color:'#b49af6'}:{}),...(skill.wrathExpansion?{wrathExtra:skill.id.slice(9),style:skill.id==='wrathnar-crash'?'quake':skill.id==='wrathnar-hamstring'?'cleave':skill.id==='wrathnar-disarm'?'hammer':'shield',color:'#f2cf82'}:{}),...(skill.sativaExpansion?{sativaExtra:skill.id.slice(7),style:skill.sativaSeal?'shield':skill.sativaRaise?'curse':skill.sativaRefresh?'poison':'darkbolt',cue:skill.sativaRefresh?'spores':def.cue,color:'#86e7a8'}:{}),...(skill.samairaExpansion?{samairaExtra:skill.id.slice(8),style:skill.samairaBind?'heal':skill.samairaLanding?'quake':'bullet',color:'#7ee9e4'}:{}),...(skill.ownerId==='robin'&&['dart','escape','shadow','pulse','breath','pursuit','final','copy'].some(key=>skill.id==='robin-'+key)?{robinExtra:skill.id.slice(6)}:{}),...(skill.ownerId==='carlia'&&['resonance','harmony','delay','tuning','guidance','duet','coda'].some(key=>skill.id==='carlia-'+key)?{carliaExtra:skill.id.slice(7),style:skill.id==='carlia-tuning'?'sonicBurst':def.style}:{}),...(skill.ownerId==='bruno'&&['siphon','pressure','taunt','feint','opening','shatter','riposte'].some(key=>skill.id==='bruno-'+key)?{brunoExtra:skill.id.slice(6),style:skill.id==='bruno-feint'?'smoke':skill.id==='bruno-riposte'?'counter':def.style}:{}),...(skill.ownerId==='anastasia'&&['burden','insight','chaos','speech','dread','memory','surrogate'].some(key=>skill.id==='anastasia-'+key)?{anastasiaExtra:skill.id.slice(10)}:{}),...(monsterAction?{monsterAction}:{}),...(casterFamily?{casterFamily,skillId:skill.id,variant:(GROUPS[casterFamily].findIndex(x=>x[0]===skill.id)+1)||0}:{}),...(family?{martialFamily:family,skillId:skill.id,variant:(GROUPS[family].findIndex(x=>x[0]===skill.id)+1)||0}:{}),passive:skill.activation==='passive',leap:!!skill.leap,radius:skill.radius||0,range:skill.range||0,width:skill.width||1,angle:skill.angle||Math.PI/3,shape:skill.shape||null,area:!!(skill.radius||skill.shape),self:skill.kind==='self'||skill.kind==='buff'||skill.activation==='item',ground:!!(skill.radius||skill.shape||['trap','zone'].includes(skill.kind))};}
 function duration(def,phase){
  const anticipation={bite:200,claw:220,slash:240,slam:320,tail:290,shoot:280,throw:260,cast:330,channel:360,guard:260,roar:330,spit:280,pounce:280,charge:300,peck:220,punch:240,dig:310};
- const ms=phase==='recover'?(def.monsterAction?220:160):phase==='cast'?(anticipation[def.monsterAction]||240):phase==='impact'?(['meteor','bloodmoon','quake'].includes(def.style)?760:520):def.style==='meteor'?500:def.style==='lightning'?170:MELEE.has(def.style)?280:SUPPORT.has(def.style)?300:420;
+ const ms=phase==='transit'&&def.skillId==='paladin-leap'?420:phase==='recover'?(def.monsterAction?220:160):phase==='cast'?(anticipation[def.monsterAction]||240):phase==='impact'?(['meteor','bloodmoon','quake'].includes(def.style)?760:520):def.style==='meteor'?500:def.style==='lightning'?170:MELEE.has(def.style)?280:SUPPORT.has(def.style)?300:420;
  return reduced()?Math.min(ms,110):ms;
 }
 function entry(def,from,to,phase,now,speed=1){const point=(p,fallback)=>({x:Number.isFinite(p?.x)?p.x:Number.isFinite(fallback?.x)?fallback.x:0,y:Number.isFinite(p?.y)?p.y:Number.isFinite(fallback?.y)?fallback.y:0});return {...def,type:'skill-fx',phase,start:now,duration:duration(def,phase)/Math.max(.1,speed||1),a:point(from,to),b:point(to,from)};}
@@ -363,9 +363,23 @@ const fighterColors={
  rally:'#ffab4f',counter:'#b4eaff','iron-aegis':'#61dfff','blood-pact':'#f93263',
  ascendance:'#ffe081',riposte:'#fff098'
 };
-function fighterFX(g,e,p,S){
- const id=e.riposte?'riposte':e.skillId?.replace(/^fighter-/,''),c=fighterColors[id];
- if(!c||!['cast','travel','impact'].includes(e.phase))return false;
+const paladinColors={
+ attack:'#ffe291',smite:'#ffb945',shield:'#6adcff',bash:'#ffc161',judgment:'#ff8a39',
+ leap:'#ffda70',verdict:'#fff094','divine-blessing':'#ffe672',radiance:'#ffbe42',
+ heavenhammer:'#ffa23c','protection-seal':'#68e8ff',sanctuary:'#73ffd8',edict:'#ffb652',
+ purelight:'#77ffe2',sunlight:'#ffdb69','divine-sentence':'#c1aaff','celestial-dome':'#86caff',
+ dragonquake:'#ff7333','aftershock-hit':'#ff9e4f'
+};
+// Direct hits can also have a floor component. Draw it once in unprojected
+// arena coordinates, separate from the upright hit flash and weapon trail.
+function martialFloor(g,e,p,S=60){
+ if(e.area||e.ground||e.passive||reduced()||!['Fighter','Paladin'].includes(e.martialFamily))return;
+ martialTrails(g,e,p,S,true);
+}
+function martialTrails(g,e,p,S,floor=false){
+ const paladin=e.martialFamily==='Paladin';
+ const id=e.riposte?'riposte':e.skillId?.replace(/^(fighter|paladin)-/,''),c=(paladin?paladinColors:fighterColors)[id];
+ if(!c||!['cast','travel','impact'].includes(e.phase)&&!(paladin&&id==='leap'&&e.phase==='transit'))return false;
  const x=e.a.x*S,y=e.a.y*S,X=e.b.x*S,Y=e.b.y*S,a=Math.atan2(Y-y,X-x);
  const travel=e.phase==='travel',cast=e.phase==='cast',impact=e.phase==='impact';
  const t=1-(1-p)**3,shine=Math.sin(Math.PI*p),r=e.radius*S;
@@ -460,12 +474,209 @@ function fighterFX(g,e,p,S){
    line(g,u+dx*d,v+dy*d,u+dx*(d+9*(1-p)),v+dy*(d+9*(1-p)),i%3?c:'#fff6ce',1+i%2);
   }
  }
+ if(floor){
+  const U=x+(X-x)*t,W=y+(Y-y)*t;
+  if(cast){
+   if(paladin)seal(x,y,20+16*p,1,8);
+   else{
+    if(e.self)seal(x,y,22+17*p,1,8);
+    const h=e.self?0:a;
+    for(let i=0;i<3;i++)arc(x,y,28-9*p,h+i*TAU/3+p,h+i*TAU/3+p+1.3,1.6,c);
+   }
+  }else if(paladin){
+   if(id==='shield')seal(x,y,39,1);
+   if(id==='divine-blessing'||id==='purelight')seal(travel?U:X,travel?W:Y,36,1);
+   if(['edict','verdict','divine-sentence','judgment'].includes(id))seal(X,Y,36,1,10);
+   if(impact&&id==='heavenhammer')shatter(X,Y,61);
+   if(impact&&id==='divine-sentence')shatter(X,Y,49);
+  }else if(id==='wind')seal(travel?U:X,travel?W:Y,35,1);
+  else if(e.self&&id!=='endurance')seal(x,y,34+shine*7,1);
+  else if(impact){
+   if(id==='break'||id==='armybreaker')shatter(X,Y,67.5);
+   if(id==='thunderbreak'&&p<.7)shatter(X,Y,47);
+   if(id==='break'||id==='thunderbreak')ring(g,X,Y,32*t,c);
+  }
+  g.restore();return true;
+ }
+ // Paladin motifs use the same world coordinates and light primitives as Fighter.
+ function cathedral(){
+  const gold='#ffd575',sky='#86ebff',ivory='#fffde9';
+  const center=e.self||id==='sunlight',u=center?x:X,v=center?y:Y;
+  const rise=travel?t:1-p*p;
+  function polygon(points,fill,edge=ivory){
+   g.beginPath();for(let i=0;i<points.length;i+=2)g.lineTo(points[i],points[i+1]);
+   g.closePath();g.fillStyle=fill;g.fill();g.strokeStyle=edge;g.lineWidth=1.25;g.stroke();
+  }
+  function cross(U,V,k,angle=0){
+   g.save();g.translate(U,V);g.rotate(angle);g.scale(k,k);
+   polygon([0,-30,6,-23,3,-10,17,-13,23,-7,17,-2,3,-5,5,16,0,29,-5,16,-3,-5,-17,-2,-23,-7,-17,-13,-3,-10,-6,-23],c+'bd');
+   shard(g,0,-7,9,ivory);g.restore();
+  }
+  function hammer(U,V,k,angle){
+   g.save();g.translate(U,V);g.rotate(angle);g.scale(k,k);
+   light(g,0,0,49,c);
+   polygon([-3,7,-4,-47,0,-55,4,-47,3,7],'#95522c',gold);
+   for(let i=0;i<4;i++)line(g,-4,-21-i*6,4,-24-i*6,gold,2);
+   polygon([-26,-12,-14,-9,0,-14,14,-9,26,-12,26,12,13,10,0,16,-13,10,-26,12],'#814332',gold);
+   for(const side of [-1,1]){
+    g.save();g.scale(side,1);
+    polygon([16,-10,25,-15,30,-10,30,11,24,16,16,10,20,0],c+'ce');
+    line(g,6,-5,16,-2,gold,2);line(g,6,5,16,2,gold,2);g.restore();
+   }
+   polygon([-10,0,0,-12,10,0,0,12],c);star(g,0,0,8,ivory);g.restore();
+  }
+  function beam(U,V,w,h){
+   const grad=g.createLinearGradient(U,V-h,U,V);
+   if(grad?.addColorStop){
+    grad.addColorStop(0,c+'00');grad.addColorStop(.58,c+'55');grad.addColorStop(1,c+'be');
+    g.fillStyle=grad;g.beginPath();g.moveTo(U-w*.6,V);g.lineTo(U-w,V-h);g.lineTo(U+w,V-h);g.lineTo(U+w*.6,V);g.fill();
+   }
+   for(let i=-2;i<=2;i++){
+    const dx=w*i*.39,dy=h*(.56+seed(i+5)*.4);
+    line(g,U+dx,V,U+dx,V-dy,i===0?ivory:c+'90',i===0?2.7:1.2);
+    star(g,U+dx,V-dy*((seed(i+4)+p)%1),i===0?6:3,ivory);
+   }
+   light(g,U,V-25,w*2+26,c,.85);
+  }
+  function bulwark(U,V,k){
+   g.save();g.translate(U,V);g.scale(k,k);
+   polygon([0,-34,15,-25,29,-24,27,1,20,17,0,34,-20,17,-27,1,-29,-24,-15,-25],'#1748909c',gold);
+   polygon([0,-29,23,-19,20,5,16,14,0,27,-16,14,-20,5,-23,-19],c+'44',sky);
+   cross(0,-1,.76);flare(0,-6,19,.6);g.restore();
+  }
+  function sun(U,V,R,n){
+   for(let i=0;i<n;i++){
+    const b=i*TAU/n+p*.4,d=R*(i%2?.78:1);
+    shard(g,U+Math.cos(b)*d,V+Math.sin(b)*d,R*(i%2?.22:.4),i%2?gold:ivory,b+1.57);
+   }
+   ring(g,U,V,R*.65,c,2);light(g,U,V,R*1.6,c);flare(U,V,R*.83);
+  }
+  function dragon(h){
+   // A curved spine, paired horns and a hinged jaw follow the same moving head.
+   g.save();g.translate(u,v);g.rotate(h);
+   for(let i=19;i>=0;i--){
+    const b=-i*.111,d=r*(.78-.018*i),w=(20-i)*.57+1;
+    g.save();g.rotate(b);g.translate(d,0);
+    shard(g,w*.85,-2,w*1.7,gold,-.66);
+    polygon([-w,-w*.56,0,-w,w,-w*.56,w*.65,w*.6,0,w,-w*.65,w*.6],i%2?'#b53b17':'#e66027',gold);
+    g.restore();
+   }
+   g.translate(r*.78,0);
+   for(const side of [-1,1]){
+    g.save();g.scale(side,1);
+    polygon([2,-1,19,-27,11,-6,19,-9,10,8,4,15,0,10],'#be4315',gold);
+    line(g,4,3,10,-1,ivory,2);g.restore();
+   }
+   polygon([-6,7,6,7,7,15,0,19,-7,15],c,gold);flare(0,21,13,.4);g.restore();
+  }
+  if(e.phase==='transit'){
+   const U=x+(X-x)*p,V=y+(Y-y)*p-52.5*shine;
+   wings(U,V-37,.9*shine);light(g,U,V-34,55,c);embers(U,V,38,12,43);
+   seal(X,Y,r,1,12);return;
+  }
+  if(cast){
+   light(g,x,y-34,60,c,p);
+   if(e.area)seal(x,y,20+16*p,1,8);
+   if(e.self||id==='purelight'||id==='celestial-dome')cross(x,y-42,p*.8);
+   else flare(x+Math.cos(a)*22,y-38+Math.sin(a)*18,31*p,.65);
+   embers(x,y,32,9,48);return;
+  }
+  if(id==='leap'&&!e.area){wings(u,v-42,.85*(1-p));embers(u,v,40,15,70);return;}
+  if(id==='dragonquake'||id==='aftershock-hit'){
+   const after=id==='aftershock-hit'||!e.self;
+   const spin=travel?3*t:3+p*1.8;
+   light(g,u,v,r*1.16,c);ring(g,u,v,r,c,2);
+   if(!after){dragon(spin);dragon(spin+Math.PI);}
+   if(impact){
+    shatter(u,v,r*.92);ring(g,u,v,r*t,ivory,3);sparks(u,v,r*.69,20);
+    for(let i=0;i<8;i++){const b=i*TAU/8;beam(u+r*.57*Math.cos(b),v+r*.57*Math.sin(b),7,shine*(after?38:63));}
+   }
+   return;
+  }
+  if(id==='celestial-dome'){
+   const h=r*rise;
+   seal(u,v,r,1,16);
+   g.beginPath();g.moveTo(u-r,v);g.bezierCurveTo(u-r,v-h*1.48,u+r,v-h*1.48,u+r,v);
+   g.strokeStyle=ivory;g.lineWidth=2;g.stroke();
+   g.strokeStyle=c+'99';g.lineWidth=1;
+   for(let i=-3;i<=3;i++){
+    const dx=r*i/3;
+    g.beginPath();g.moveTo(u+dx,v+Math.sqrt(Math.max(0,r*r-dx*dx))*.68);
+    g.quadraticCurveTo(u+dx,v-h*.93,u,v-h*1.11);g.stroke();
+   }
+   cross(u,v-h*1.11,.65);embers(u,v,r,19,r);return;
+  }
+  if(r>0){
+   const R=travel?r*t:r;
+   seal(u,v,R,1,16);light(g,u,v,r,c,.8);
+   if(id==='protection-seal'){
+    for(let i=0;i<6;i++){const b=i*TAU/6+p*.32;bulwark(u+R*.81*Math.cos(b),v+R*.81*Math.sin(b)-17,.51*rise);}
+   }else if(id==='sanctuary'){
+    wings(u,v-43,rise*1.25);cross(u,v-40,1.35*rise);beam(u,v,26,150*rise);
+    for(let i=0;i<8;i++){const b=i*TAU/8;cross(u+R*.85*Math.cos(b),v+R*.85*Math.sin(b)-18*rise,.4);}
+   }else if(id==='sunlight'){
+    beam(X,Y,16,135*rise);sun(X,Y-83,26*rise,14);
+    if(impact&&e.supportLanded!==false)for(let i=0;i<10;i++){const b=i*TAU/10;beam(x+R*.85*Math.cos(b),y+R*.85*Math.sin(b),5,60*shine);}
+   }else if(id==='radiance'){
+    sun(u,v-42,36*rise,16);if(R>1)for(let i=0;i<8;i++){const b=i*TAU/8+rise;blade(u,v,R*.92,b,b+.55,Math.min(11,R*.5));}
+   }else if(id==='leap'){
+    wings(u,v-43,1.3*rise);beam(u,v,25,150*rise);
+    if(impact){shatter(u,v,r*.92);sparks(u,v,r*.85,17);}
+   }
+   return;
+  }
+  const side=u<x?-1:1;
+  if(id==='shield'||id==='bash'){
+   const U=id==='bash'&&travel?x+(X-x)*t:u;
+   if(id==='shield'){wings(u,v-42,rise);embers(u,v,36,13,69);}
+   else if(impact){sparks(u,v-38,55,16);ring(g,u,v-38,44*t,ivory,2);}
+   bulwark(U,v-38,id==='bash'?.86*rise:rise);return;
+  }
+  if(id==='divine-blessing'||id==='purelight'){
+   const U=travel?x+(u-x)*t:u,V=travel?y+(v-y)*t:v;
+   beam(U,V,17,112*rise);embers(U,V,34,14,77);
+   if(id==='purelight'){wings(U,V-36,.73*rise);cross(U,V-40,.88);}
+   else{sun(U,V-73,26*rise,12);hammer(U,V-30,.63,-.56);}
+   return;
+  }
+  if(id==='attack'||id==='smite'||id==='heavenhammer'){
+   const big=id==='heavenhammer',L=big?64:id==='attack'?31:45;
+   if(travel){
+    const U=x+(u-x)*t,V=y+(v-y)*t-38-(big?95*(1-t):40*shine);
+    blade(u,v-12,L,side>0?-2.9:-.24,(side>0?-2.9:-.24)+side*2.56*t,11);
+    if(id!=='attack')hammer(U,V,big?1.12:.6,side*(t-1)*1.38);
+   }else{
+    if(big){beam(u,v,24,144*(1-p));hammer(u,v-38,1-p,.18);}
+    if(id==='smite')cross(u,v-42,1-p);
+    flare(u,v-38,L*(1-p),.6);sparks(u,v-38,L,14);
+   }
+   return;
+  }
+
+  const height=travel?153*t:153*(1-p*p);
+  if(id==='edict'){
+   seal(u,v-42,35*rise,1,8);cross(u,v-42,rise);
+   for(let i=0;i<4;i++){const b=i*TAU/4+.78;shard(g,u+Math.cos(b)*46*rise,v-42+Math.sin(b)*46*rise,13,gold,b+1.57);}
+  }else if(id==='verdict'){
+   sun(u,v-48,43*rise,18);wings(u,v-41,.64*rise);
+  }else if(id==='divine-sentence'){
+   for(const side of [-1,1]){
+    g.save();g.translate(u,v-37);g.rotate(side*.55);beam(0,0,12,height);
+    cross(0,-69*(1-rise),1.32);g.restore();
+   }
+
+  }else{
+   beam(u,v,23,height);cross(u,v-39-(1-rise)*75,1.05);
+  }
+  if(impact){flare(u,v-37,41*(1-p));sparks(u,v-37,53,14);}
+ }
+ if(paladin){cathedral();g.restore();return true;}
  if(cast){
   const h=e.self?0:a;
   light(g,x,y-35,62,c,.65*p);
-  if(e.self)seal(x,y,22+17*p,e.area?1:.52,8);
+  if(e.area&&e.self)seal(x,y,22+17*p,1,8);
   else flare(x+Math.cos(h)*22,y-40+Math.sin(h)*15,25*p,h-.6);
-  for(let i=0;i<3;i++)arc(x,y,28-9*p,h+i*TAU/3+p,h+i*TAU/3+p+1.3,1.6,c);
+  if(e.area)for(let i=0;i<3;i++)arc(x,y,28-9*p,h+i*TAU/3+p,h+i*TAU/3+p+1.3,1.6,c);
   for(let i=0;i<7;i++){
    const b=i*TAU/7,d=36*(1-p)+8;
    shard(g,x+Math.cos(b)*d,y-30+Math.sin(b)*d,2+3*p,i%2?c:'#fff6de',b+1.57);
@@ -555,7 +766,7 @@ function fighterFX(g,e,p,S){
   else for(let i=0;i<3;i++)arc(x,y-44,12+i*8+8*p,3.6,5.82,2,c);
  }else if(id==='wind'){
   const u=travel?x+(X-x)*t:X,v=travel?y+(Y-y)*t:Y;
-  light(g,u,v-37,61,c);seal(u,v,35,.52);
+  light(g,u,v-37,61,c);
   for(let i=0;i<3;i++){
    const h=i*TAU/3+5*p;
    g.beginPath();g.moveTo(u+Math.cos(h)*32,v);g.bezierCurveTo(u+56,v-27,u-56,v-52,u+Math.cos(h)*22,v-86);
@@ -563,11 +774,11 @@ function fighterFX(g,e,p,S){
   }
   if(impact)wings(u,v-43,shine*.62);
   for(let i=0;i<10;i++){const b=i*2.4+p*4;star(g,u+Math.cos(b)*21,v-8-((i/10+p)%1)*61,2+i%4,i%2?c:'#dcffdb');}
-  ring(g,u,v,22*t,c);line(g,u-8,v-40,u+8,v-40,c,4);line(g,u,v-48,u,v-32,c,4);
+  line(g,u-8,v-40,u+8,v-40,c,4);line(g,u,v-48,u,v-32,c,4);
  }else if(e.self){
   const R=25+shine*7;
   light(g,x,y-37,67,c,.8);
-  seal(x,y,R+9,.48);embers(x,y,R+7,15,85);
+  embers(x,y,R+7,15,85);
   if(id==='golden'||id==='ascendance'){
    wings(x,y-38,(id==='golden'?.76:1.04)*(travel?t:1-p*p));
    if(id==='ascendance')flare(x,y-80,36,0);
@@ -597,8 +808,8 @@ function fighterFX(g,e,p,S){
    if(['dusk','combo','bleed','armybreaker'].includes(id))for(let i=1;i<=(id==='armybreaker'?3:2);i++)blade(-i*5,28+i*7,L*.9,-2.8,-2.8+2.5*t,4);
    if(id==='thunderbreak')for(let j=0;j<2;j++){g.beginPath();g.moveTo(-80,j*8);for(let i=1;i<=8;i++)g.lineTo(-80+i*10,Math.sin(i*9+j)*9);g.strokeStyle=j?c:'#fff';g.lineWidth=2;g.stroke();}
   }else{
-   if(id==='break'||id==='armybreaker')shatter(X,Y,size*.9);
-   if(id==='thunderbreak'&&p<.7){bolt(u,v,120,24);bolt(u,v,91,-46);shatter(X,Y,47);}
+
+   if(id==='thunderbreak'&&p<.7){bolt(u,v,120,24);bolt(u,v,91,-46);}
    if(id==='dusk'){
     for(let i=0;i<4;i++)blade(u,v,23+24*t,i*1.57+p,i*1.57+p+1.35,9);
    }
@@ -606,14 +817,14 @@ function fighterFX(g,e,p,S){
    flare(u,v,size*(1-p),id==='break'?1.54:-.5);
    sparks(u,v,size,id==='armybreaker'?22:12,a);
    star(g,u,v,19*(1-p),'#fff7de',id==='break'?7:4);
-   if(id==='break'||id==='thunderbreak')ring(g,X,Y,32*t,c);
+
    if(id==='bleed')for(let i=0;i<6;i++)shard(g,u+Math.sin(i*8)*21,v+p*36-i*2,5,c,.2);
    if(id==='dusk')arc(u,v,28*t,-2.9,1.3,3,c);
   }
  }
  g.restore();return true;
 }
-function render(g,e,progress,S=60){if(e.martialFamily==='Fighter'&&!e.passive&&!reduced()&&fighterFX(g,e,clamp(progress),S))return;if(e.style==='web'){webFX(g,e,clamp(progress),S);return;}renderBase(g,e,progress,S);valeFX(g,e,clamp(progress),S);cinematic(g,e,clamp(progress),S);musicalFX(g,e,clamp(progress),S);martialFX(g,e,clamp(progress),S);casterFX(g,e,clamp(progress),S);companionFX(g,e,clamp(progress),S);statusBurst(g,e,clamp(progress),S);anastasiaFX(g,e,clamp(progress),S);root.RemnantZagreus?.renderFX(g,e,clamp(progress),S);root.RemnantWrathnar?.renderFX(g,e,clamp(progress),S);root.RemnantSativa?.renderFX(g,e,clamp(progress),S);root.RemnantSamaira?.renderFX(g,e,clamp(progress),S);root.RemnantRobin?.renderFX(g,e,clamp(progress),S);root.RemnantBruno?.renderFX(g,e,clamp(progress),S);root.RemnantCarlia?.renderFX(g,e,clamp(progress),S);}
+function render(g,e,progress,S=60){if((e.martialFamily==='Fighter'||e.martialFamily==='Paladin')&&!e.passive&&!reduced()&&martialTrails(g,e,clamp(progress),S))return;if(e.style==='web'){webFX(g,e,clamp(progress),S);return;}renderBase(g,e,progress,S);valeFX(g,e,clamp(progress),S);cinematic(g,e,clamp(progress),S);musicalFX(g,e,clamp(progress),S);martialFX(g,e,clamp(progress),S);casterFX(g,e,clamp(progress),S);companionFX(g,e,clamp(progress),S);statusBurst(g,e,clamp(progress),S);anastasiaFX(g,e,clamp(progress),S);root.RemnantZagreus?.renderFX(g,e,clamp(progress),S);root.RemnantWrathnar?.renderFX(g,e,clamp(progress),S);root.RemnantSativa?.renderFX(g,e,clamp(progress),S);root.RemnantSamaira?.renderFX(g,e,clamp(progress),S);root.RemnantRobin?.renderFX(g,e,clamp(progress),S);root.RemnantBruno?.renderFX(g,e,clamp(progress),S);root.RemnantCarlia?.renderFX(g,e,clamp(progress),S);}
 
 function pose(unit,now,S=60){const leap=unit.samairaMotion;if(leap){const t=clamp((now-leap.start)/leap.duration);if(t<1)return {x:(leap.from.x-leap.to.x)*(1-t)*S,y:(leap.from.y-leap.to.y)*(1-t)*S-Math.sin(t*Math.PI)*45};delete unit.samairaMotion;}const dodge=Number.isFinite(unit.fxDodge)?clamp((now-unit.fxDodge)/260):0;if(dodge&&dodge<1)return {x:Math.sin(dodge*Math.PI)*11,y:0};const e=unit.fxCast;if(!e)return {x:0,y:0};const p=(now-e.start)/e.duration;if(p<0||p>1||reduced())return {x:0,y:0};const a=Math.atan2(e.point.y-unit.y,e.point.x-unit.x),n=Math.sin(p*Math.PI)*(MELEE.has(e.style)?7:3);return {x:Math.cos(a)*n,y:Math.sin(a)*n-(SUPPORT.has(e.style)?2:0)};}
 // Persistent status art uses a tiny lazily painted motif cache shared by all units.
@@ -760,13 +971,17 @@ function statusGeometry(unit,now,S){
 }
 
 // Show applied effects independently of the cast, even when body auras share a family.
-const fighterMarks={
+const combatMarks={
+ shield:'#70daff',slow:'#8fdffd',stun:'#ffe365',divineDot:'#ff9c50',offBalance:'#ffbe78',
+ blind:'#ffe19d',divineBlessing:'#ffdf75',damageWard:'#ffd187',resistBreak:'#d798ff',
+ guardianSeal:'#77f7ff',holyEdict:'#ffba55',pureLight:'#84ffda',sunlightWard:'#fff19e',
+ silence:'#dfafff',celestialDome:'#91ddff',dragonAftershock:'#ff9451',
  regen:'#63ffae',armorWard:'#ffce59',endurance:'#ffe492',counter:'#acebff',ironAegis:'#68e8ff',
  bloodPact:'#ff638b',battleRage:'#ff9c45',ascendance:'#ffe879',bleed:'#ff5064',
  armorBreak:'#ff9752',accuracyDown:'#ffbc67',thunderBreak:'#92baff',forced:'#ffbe80'
 };
-function fighterMark(g,u,v,type,negative,stacks){
- const c=fighterMarks[type],d=negative?1:-1;
+function combatMark(g,u,v,type,negative,stacks){
+ const c=combatMarks[type],d=negative?1:-1;
  g.save();g.translate(u,v);g.lineWidth=1.35;g.lineJoin='round';g.lineCap='round';
  g.beginPath();g.moveTo(-9,-6*d);g.lineTo(0,-9*d);g.lineTo(9,-6*d);g.lineTo(9,6*d);
  g.lineTo(0,11*d);g.lineTo(-9,6*d);g.closePath();
@@ -777,6 +992,23 @@ function fighterMark(g,u,v,type,negative,stacks){
   g.strokeStyle=c;g.lineWidth=1.8;g.stroke();
  };
  switch(type){
+  case 'slow':stroke(-5,-4,0,0,5,-4);stroke(-5,1,0,5,5,1);break;
+  case 'stun':star(g,0,0,7,c,5);break;
+  case 'divineDot':stroke(-4,4,-5,0,-2,-3,-2,1,2,-6,5,1,3,5,-4,4);break;
+  case 'offBalance':stroke(-6,3,6,-2);stroke(-2,6,0,2,3,6);break;
+  case 'blind':stroke(-6,0,0,-4,6,0,0,4,-6,0);stroke(-5,5,5,-5);break;
+  case 'divineBlessing':stroke(0,-6,0,6);stroke(-5,-2,5,-2);break;
+  case 'damageWard':case 'guardianSeal':case 'shield':
+   stroke(-6,-4,0,-6,6,-4,5,2,0,6,-5,2,-6,-4);
+   if(type==='damageWard')stroke(-3,0,3,0);
+   if(type==='guardianSeal')stroke(-3,0,0,2,3,-2);break;
+  case 'resistBreak':stroke(-1,-5,-6,0,-2,5);stroke(2,-5,6,0,2,5);stroke(1,-6,-1,0,1,0,-1,6);break;
+  case 'holyEdict':stroke(0,-6,5,0,0,6,-5,0,0,-6);star(g,0,0,3,c);break;
+  case 'pureLight':star(g,0,0,7,c);star(g,4,-4,2,c);break;
+  case 'sunlightWard':ring(g,0,0,3,c,1.6);for(let i=0;i<8;i++){g.rotate(TAU/8);stroke(5,0,6,0);}break;
+  case 'silence':ring(g,0,0,5,c,1.6);stroke(-5,5,5,-5);break;
+  case 'celestialDome':stroke(-6,3,-4,-3,0,-6,4,-3,6,3,-6,3);stroke(0,-5,0,3);break;
+  case 'dragonAftershock':stroke(-6,1,-3,1,-1,-5,2,5,4,0,6,0);break;
   case 'regen':line(g,-5,0,5,0,c,3);line(g,0,-5,0,5,c,3);break;
   case 'armorWard':case 'ironAegis':
    stroke(-5,-4,0,-6,5,-4,4,2,0,6,-4,2,-5,-4);
@@ -796,7 +1028,7 @@ function fighterMark(g,u,v,type,negative,stacks){
  }
  g.restore();
 }
-function actor(g,unit,now,S=60){
+function actor(g,unit,now,S=60,fields=[]){
  if(unit.hp<=0)return;
  const x=unit.x*S,y=unit.y*S,phase=reduced()?0:now/1300,seen=new Set(),marks=[];let box;
  g.save();g.shadowBlur=0;
@@ -805,7 +1037,7 @@ function actor(g,unit,now,S=60){
   for(const [id,e]of Object.entries(unit[group]||{})){
    if(!liveEffect(e)||id==='shield'&&!(unit.shield>0))continue;
    const type=e.type||id,family=table[type],def=statusDef(type,unit),key=group+':'+family;
-   if(Object.hasOwn(fighterMarks,type)&&!seen.has(type)){
+   if(type!=='celestialDome'&&!(type==='shield'&&(!unit.shield||liveEffect(unit.buffs?.ironAegis)))&&Object.hasOwn(combatMarks,type)&&!seen.has(type)){
     seen.add(type);marks.push({type,negative:group==='statuses',stacks:Math.max(1,Math.min(4,e.stacks||1))});
    }
    if(family){
@@ -815,6 +1047,9 @@ function actor(g,unit,now,S=60){
    }else if(generic++<4){g.globalAlpha=.45;glyph(g,def.style,x+28+(generic%2)*15,y-30-Math.floor(generic/2)*16,7,def.color,phase);}
   }
  }
+ if(fields.some(f=>f.type==='celestialDome'&&f.owner.team===unit.team&&liveEffect(f)&&Math.hypot(unit.x-f.x,unit.y-f.y)<=f.radius+1e-9)){
+  marks.push({type:'celestialDome',negative:false});
+ }
  if(unit.fxForcedMove)marks.push({type:'forced',negative:true});
  if(marks.length){
   box||=statusGeometry(unit,now,S);g.globalAlpha=1;
@@ -822,7 +1057,7 @@ function actor(g,unit,now,S=60){
   for(const mark of marks){
    const index=rows[+mark.negative]++,side=mark.negative?1:-1;
    const dx=Math.min(38,Math.max(23,box.w*box.scale*.36))+21*Math.floor(index/3);
-   fighterMark(g,box.x+side*dx,box.y-Math.min(62,box.h*box.scale*.68)+22*(index%3),mark.type,mark.negative,mark.stacks);
+   combatMark(g,box.x+side*dx,box.y-Math.min(62,box.h*box.scale*.68)+22*(index%3),mark.type,mark.negative,mark.stacks);
   }
  }
  g.restore();
@@ -873,5 +1108,5 @@ function casterFX(g,e,p,S){if(!e.casterFamily||e.passive||reduced())return;const
  }
  g.restore();}
 
-root.RemnantVFX={drawPsychicAnchor,drawPsychicWire,drawMindField,BUFF_BODY,BODY_STATUS,statusBody,statusGeometry,companionFields,CATALOG,STATUS,COLORS,describe,statusDef,duration,entry,render,pose,actor,ground,reduced};
+root.RemnantVFX={drawPsychicAnchor,drawPsychicWire,drawMindField,BUFF_BODY,BODY_STATUS,statusBody,statusGeometry,companionFields,CATALOG,STATUS,COLORS,describe,statusDef,duration,entry,render,martialFloor,pose,actor,ground,reduced};
 })(globalThis);
