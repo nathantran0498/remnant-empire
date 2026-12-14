@@ -1,4 +1,4 @@
-import {model} from '../tests/model.mjs';
+import {model} from './model.mjs';
 export const {R,P,CP,C}=model();
 export const refs={samaira:'Ranger',sativa:'Wizard',zagreus:'Paladin',robin:'Rogue'};
 export function reference(id,lv){const cls=refs[id],magic=cls==='Wizard',gear=P.SLOTS.map(slot=>P.standardItems().filter(i=>i.rarity==='Common'&&i.slot===slot.id&&i.classes.includes(cls)&&i.requiredLevel<=lv).sort((a,b)=>b.requiredLevel-a.requiredLevel||(b.primary[magic?'innerPower':'strength']||0)-(a.primary[magic?'innerPower':'strength']||0)||a.id.localeCompare(b.id))[0]).filter(Boolean);return P.sumStats(R.statsFor(cls,lv),gear);}

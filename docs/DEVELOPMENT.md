@@ -1,29 +1,21 @@
 # Phát triển và đóng gói
 
+Dùng Node.js để kiểm tra và đóng gói game. Các lệnh này chỉ dùng thư viện chuẩn.
+
 ```sh
-npm ci
 npm run check
-npm test
-npm run build:standalone
+npm run build
+node scripts/package-game.mjs --check
 ```
 
-Mã chạy nằm trong `dist`. Thứ tự mô-đun: effects → classes → skills → gear-data → progression → economy → combat → npc-skills → ui → menus → world-data → arenas → quests → exploration → vfx → game. Không cần thư viện runtime.
+Chỉnh sửa các mô-đun trong `dist`. Lệnh build cập nhật `dist/ROTE.html`, tạo hai tệp JS và CSS theo mã băm nội dung, rồi xóa các bản cũ. Giữ các mô-đun nguồn để có thể xây dựng lại game.
 
-`build:standalone` tạo bundle JS/CSS theo phiên bản và hash nội dung, cập nhật `dist/index.html`, rồi nhúng mã và tài nguyên vào `dist/Remnant-of-the-Empire.html`. Sau khi cập nhật HTML thành công, build tự xóa các bundle game/style có version/hash cũ; chỉ giữ cặp đang được index.html tham chiếu. Khi cập nhật bản web, tải lại index.html hiện tại. Các module nguồn trong dist vẫn được giữ để phát triển và hỗ trợ HTML cũ dùng đường dẫn module.
+Chạy `npm run package:game` để tạo gói ZIP trong `releases/`. Giữ thư mục `assets` cạnh `ROTE.html`. Không đưa ZIP vào Git.
 
-Chạy kiểm tra cú pháp, các bài kiểm tra phù hợp với thay đổi và kiểm tra bố cục trên trình duyệt khi sửa giao diện. Kiểm tra lưu/tải trên cả bản mô-đun và bản HTML đóng gói nếu thay đổi dữ liệu nhân vật hoặc vật phẩm.
+## Phát hành
 
-## README và phát hành
+Trang gốc `index.html` chuyển hướng tới `dist/ROTE.html`. Chỉ cập nhật kho GitHub hiện tại. Không triển khai lên Sites. Giữ nguyên ảnh gốc do người chơi cung cấp và lịch sử Git.
 
-Theo yêu cầu người dùng, README chỉ gồm hướng dẫn vào game ngắn gọn, tính năng chính và một dòng tóm tắt tổng thể cho mỗi phiên bản. Đưa công thức, quy tắc chi tiết, thông số cân bằng, hướng dẫn kiểm thử/đóng gói vào tài liệu chuyên biệt trong `docs`; không chép nhật ký triển khai dài vào README. Phiên bản mới xếp trên cùng trong bảng cập nhật.
+Với dự án Supabase mới, chạy lần lượt `supabase/setup.sql`, `supabase/arena.sql` và `supabase/friends.sql`. Nếu đã có lưu nhân vật và đấu trường, chỉ cần chạy `friends.sql` để thêm tính năng Bạn Bè.
 
-Chỉ cập nhật kho GitHub hiện tại; không triển khai lên Sites.
-
-## Gói phát hành gọn
-
-Chạy `npm run package:game` để build và tạo hai ZIP trong `releases/` (không đưa ZIP vào Git):
-
-- `*-offline.zip`: chỉ HTML tự chứa toàn bộ tài nguyên và hướng dẫn mở game.
-- `*-web.zip`: `index.html`, cặp bundle hiện tại, tài nguyên hình và hướng dẫn đưa lên máy chủ. Không kèm HTML offline, module nguồn, metadata atlas, tests hay docs.
-
-Không nén lại hoặc thay đổi ảnh gốc do người dùng cung cấp. Bản HTML offline vẫn nhúng nguyên byte ảnh đó. Không xóa lịch sử Git; thay đổi này giảm dung lượng checkout/Download ZIP mới và gói chơi, không làm nhỏ các commit cũ trong lịch sử.
+README chỉ cần hướng dẫn vào game, tính năng chính và tóm tắt các cập nhật lớn. Đặt thông số chi tiết trong `docs`.
