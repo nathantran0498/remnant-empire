@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs';
 import {runInContext} from 'node:vm';
 import {JSDOM} from 'jsdom';
 import assert from 'node:assert/strict';
-export function setup({classId='Fighter',level=1,name='Astra',create=true,saved=null,battle=true,learned=[],standalone=false,demoGear=false,testSaved=null,lastPlayed=null,playOpening=false,battleContext=null}={}){
+export function setup({online=false,classId='Fighter',level=1,name='Astra',create=true,saved=null,battle=true,learned=[],standalone=false,demoGear=false,testSaved=null,lastPlayed=null,playOpening=false,battleContext=null}={}){
   const html=readFileSync(new URL('../dist/ROTE.html',import.meta.url),'utf8');
   const dom=new JSDOM(html,{runScripts:'outside-only',url:'https://game.example/'}),{window}=dom;
   Object.defineProperty(window,'visualViewport',{value:new window.EventTarget(),configurable:true});
@@ -21,6 +21,7 @@ export function setup({classId='Fighter',level=1,name='Astra',create=true,saved=
   if(testSaved)window.localStorage.setItem('remnant-test-characters-v1',JSON.stringify(testSaved));
   if(lastPlayed)window.localStorage.setItem('remnant-last-played-v1',JSON.stringify(lastPlayed));
   const sources=standalone?[...window.document.querySelectorAll('script')].map(script=>script.getAttribute('src')?readFileSync(new URL('../dist/'+script.getAttribute('src').split('?')[0],import.meta.url),'utf8'):script.textContent):['effects.js','classes.js','skills.js','gear-data.js','progression.js','economy.js','combat.js','npc-skills.js','companion-gear.js','companions.js','psychic.js','mind.js','bruno.js','carlia.js','tide.js','robin.js','samaira.js','sativa.js','wrathnar.js','zagreus.js','martial.js','caster.js','ui.js','menus.js','world-data.js','veyrath-data.js','factory-data.js','factory-depths-data.js','factory-control-data.js','west-data.js','taxorr-motion.js','bolspock-motion.js','frontier-motion.js','mawles-motion.js','cave-motion.js','vale-motion.js','veyrath-motion.js','factory-motion.js','factory-depths-motion.js','factory-control-motion.js','tomb-motion.js','forest-motion.js','class-motion.js','fighter-male-motion.js','fighter-female-motion.js','fighter-motion.js','paladin-male-motion.js','paladin-female-motion.js','paladin-motion.js','rogue-male-motion.js','rogue-female-motion.js','rogue-motion.js','ranger-male-motion.js','ranger-female-motion.js','ranger-motion.js','warlock-male-motion.js','warlock-female-motion.js','warlock-motion.js','wizard-male-motion.js','wizard-female-motion.js','wizard-motion.js','actors.js','world-art.js','veyrath-art.js','factory-art.js','arenas.js','quests.js','veyrath-quests.js','factory-quests.js','late-side-quests.js','exploration.js','vfx.js','ranked.js','testing.js','cloud.js','game.js'].map(file=>readFileSync(new URL(`../dist/${file}`,import.meta.url),'utf8'));
+  if(online)window.fetch=async()=>{throw Error('Unexpected network request');};
   for(const source of sources)runInContext(source,dom.getInternalVMContext());
   if(demoGear&&!saved){
     const P=window.RemnantProgression,catalog=P.standardItems(),magic=['Warlock','Wizard'].includes(classId);

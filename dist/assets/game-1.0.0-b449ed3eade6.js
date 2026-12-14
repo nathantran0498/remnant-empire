@@ -16589,9 +16589,9 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate}) {
   $('#cloud-guest').hidden=!!session;
   $('#cloud-user').hidden=$('#cloud-sync').hidden=!session;
   $('#new-character').hidden=!!session&&hasCharacter;
-  $('#new-character').textContent=session?'Tạo nhân vật mới':'Tạo nhân vật trên máy';
+  $('#new-character').textContent=session?'Tạo nhân vật mới':'Vào Server Thử nghiệm';
   $('#new-character').classList.toggle('primary',!!session);
-  $('.home-local-note').textContent=session?'Đăng nhập bằng email này để chơi trên máy khác.':'Nhân vật trên máy chỉ được lưu trong trình duyệt này.';
+  $('.home-local-note').textContent=session?'Đăng nhập bằng email này để chơi trên máy khác.':'Tiến trình thử nghiệm được lưu riêng trên trình duyệt này.';
   $('.creator-server-field').hidden=!!session;
  }
  $('#cloud-form').onsubmit=async event=>{
@@ -16694,6 +16694,12 @@ const cloud=globalThis.RemnantCloud?.({
  },
  onCreate:showCreator
 });
+const directTestEntry=!!cloud||location.protocol==='file:'||location.protocol==='http:';
+if(directTestEntry){
+ $('#test-server-button').hidden=true;
+ $('.creator-server-field span').hidden=true;
+ $('#test-return-normal').textContent='Màn hình chính';
+}
 function lastPlayedChoice(){
  try{const last=JSON.parse(localStorage.getItem(LAST_PLAYED));if(last?.mode==='test'){const p=normalizeProfile(testProfiles()[last.classId],{test:true});if(p)return {character:p,mode:'test'};}}catch{}
  const p=savedProfile();return p?{character:p,mode:'normal'}:null;
@@ -16704,6 +16710,14 @@ function renderHome(){
  if(p){button.innerHTML=`<span class="home-character-art">${globalThis.RemnantActors.portraitHTML(p)}</span><span class="home-play-copy"><b>Bắt đầu chơi</b><span>${escapeHTML(p.name)} – ${escapeHTML(p.classId)} – Lv.${p.level}</span>${homeChoice.mode==='test'?'<small>SERVER THỬ NGHIỆM</small>':''}</span><span class="home-play-arrow" aria-hidden="true">→</span>`;}
  $('#new-character').classList.toggle('primary',!p);$('#import-save').disabled=importingSave;$('#new-character').disabled=importingSave;
  cloud?.render(!!p);
+ if(directTestEntry&&!cloud?.active){
+  if(!cloud)$('#new-character').textContent='Vào Server Thử nghiệm';
+  $('#new-character').setAttribute('aria-haspopup','dialog');
+  $('#new-character').setAttribute('aria-controls','test-server-dialog');
+ }else{
+  $('#new-character').removeAttribute('aria-haspopup');
+  $('#new-character').removeAttribute('aria-controls');
+ }
 }
 function showHome(keepSelection=false){
  if(busy){notify('Hãy chờ hành động hiện tại kết thúc.');return;}
@@ -16764,10 +16778,13 @@ function applyTestLevel(event){
  if(!T.setLevel(profile,level))return;
  battleLaunched=false;encounterContext=null;epoch++;init();saveProfile();if(activeView==='battle')menus.show('exploration');menus.refresh();renderTestControls();notify(`Đã đặt cấp ${level}; hoàn lại toàn bộ điểm kỹ năng.`);
 }
-function closeTestPassword(restore=true){resumeTestAfterUnlock=false;passwordAttempt++;$('#test-server-dialog').hidden=true;$('#test-server-password').value='';$('#test-server-error').textContent='';$('#unlock-test-server').disabled=false;if(restore)($('#game-home').hidden?$('#test-server-button'):$('#continue-character')).focus();}
-function openTestPassword(){if(testUnlocked){creatorTest=!creatorTest;renderClassCards();return;}globalThis.RemnantUI.announcePopup('test-server-dialog');$('#test-server-dialog').hidden=false;$('#test-server-error').textContent='';$('#test-server-password').value='';$('#test-server-password').focus();}
-async function unlockTestServer(event){event.preventDefault();if($('#unlock-test-server').disabled)return;const attempt=++passwordAttempt,value=$('#test-server-password').value;$('#unlock-test-server').disabled=true;$('#test-server-error').textContent='';try{const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),byte=>byte.toString(16).padStart(2,'0')).join('');if(attempt!==passwordAttempt)return;if(hash!==TEST_PASSWORD_HASH){$('#test-server-error').textContent='Mật khẩu chưa đúng. Vui lòng thử lại.';$('#test-server-password').value='';$('#test-server-password').focus();return;}testUnlocked=true;const resume=resumeTestAfterUnlock;creatorTest=true;closeTestPassword(false);if(resume){startHomeSave();return;}if(!normalizeName($('#character-name').value))$('#character-name').value='Nhân vật thử nghiệm';renderClassCards();$('#create-character').focus();}catch{if(attempt===passwordAttempt)$('#test-server-error').textContent='Không thể kiểm tra mật khẩu. Hãy mở game bằng HTTPS hoặc trình duyệt hỗ trợ bảo mật.';}finally{if(attempt===passwordAttempt)$('#unlock-test-server').disabled=false;}}
-function returnToNormal(){if(busy){notify('Hãy chờ hành động hiện tại kết thúc.');return;}const saved=savedProfile();if(saved)enterGame(saved);else{showCreator();creatorTest=false;renderClassCards();}}
+function closeTestPassword(restore=true){resumeTestAfterUnlock=false;passwordAttempt++;$('#test-server-dialog').hidden=true;$('#test-server-password').value='';$('#test-server-error').textContent='';$('#unlock-test-server').disabled=false;if(restore)($('#game-home').hidden?$('#test-server-button'):directTestEntry&&!$('#new-character').hidden?$('#new-character'):$('#continue-character')).focus();}
+function openTestPassword(){
+ if(cloud?.active)return;
+ if(testUnlocked&&directTestEntry){showCreator();return;}
+ if(testUnlocked){creatorTest=!creatorTest;renderClassCards();return;}globalThis.RemnantUI.announcePopup('test-server-dialog');$('#test-server-dialog').hidden=false;$('#test-server-error').textContent='';$('#test-server-password').value='';$('#test-server-password').focus();}
+async function unlockTestServer(event){event.preventDefault();if($('#unlock-test-server').disabled)return;const attempt=++passwordAttempt,value=$('#test-server-password').value;$('#unlock-test-server').disabled=true;$('#test-server-error').textContent='';try{const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),byte=>byte.toString(16).padStart(2,'0')).join('');if(attempt!==passwordAttempt)return;if(hash!==TEST_PASSWORD_HASH){$('#test-server-error').textContent='Mật khẩu chưa đúng. Vui lòng thử lại.';$('#test-server-password').value='';$('#test-server-password').focus();return;}testUnlocked=true;const resume=resumeTestAfterUnlock;creatorTest=true;closeTestPassword(false);if(resume){startHomeSave();return;}if(directTestEntry){showCreator();return;}if(!normalizeName($('#character-name').value))$('#character-name').value='Nhân vật thử nghiệm';renderClassCards();$('#create-character').focus();}catch{if(attempt===passwordAttempt)$('#test-server-error').textContent='Không thể kiểm tra mật khẩu. Hãy mở game bằng HTTPS hoặc trình duyệt hỗ trợ bảo mật.';}finally{if(attempt===passwordAttempt)$('#unlock-test-server').disabled=false;}}
+function returnToNormal(){if(directTestEntry)return showHome();if(busy){notify('Hãy chờ hành động hiện tại kết thúc.');return;}const saved=savedProfile();if(saved)enterGame(saved);else{showCreator();creatorTest=false;renderClassCards();}}
 const canvas=$('#battle'),ctx=canvas.getContext('2d'),field=$('#field');
 const W=1200,H=720,S=60,MW=20,MH=12,STEP=.25;
 // Project the entire floor, then restore upright sprites at their projected feet.
@@ -16892,7 +16909,7 @@ function normalizeProfile(value,{test=false}={}){if(!value||!Object.hasOwn(CLASS
 function savedProfile(){try{return normalizeProfile(JSON.parse(localStorage.getItem(NORMAL_SAVE)));}catch{return null;}}
 function hasSavedGame(){try{return localStorage.getItem(NORMAL_SAVE)!==null;}catch{return false;}}
 function closeNewGamePrompt(restore=true){$('#new-game-confirm').hidden=true;pendingNewProfile=null;if(restore&&!$('#character-screen').hidden)$('#create-character').focus();}
-function requestNewGame(next){if(cloud?.active||!hasSavedGame())return enterGame(next);pendingNewProfile=next;const old=savedProfile();$('#new-game-description').textContent=old?`Bản lưu hiện tại: ${old.name} · ${old.classId} · Lv.${old.level}.`:'Đã có một bản lưu trên thiết bị này.';globalThis.RemnantUI.announcePopup('new-game-confirm');$('#new-game-confirm').hidden=false;$('#keep-saved-game').focus();}
+function requestNewGame(next){if(directTestEntry&&!cloud?.active)return;if(cloud?.active||!hasSavedGame())return enterGame(next);pendingNewProfile=next;const old=savedProfile();$('#new-game-description').textContent=old?`Bản lưu hiện tại: ${old.name} · ${old.classId} · Lv.${old.level}.`:'Đã có một bản lưu trên thiết bị này.';globalThis.RemnantUI.announcePopup('new-game-confirm');$('#new-game-confirm').hidden=false;$('#keep-saved-game').focus();}
 function saveProfile(){try{if(profile)Q.normalize(profile);if(cloud?.active){if(!playingTest)cloud.save(profile);return;}if(playingTest)T.save(profile,localStorage);else localStorage.setItem(NORMAL_SAVE,JSON.stringify(profile));if(profile)localStorage.setItem(LAST_PLAYED,JSON.stringify({mode:playingTest?'test':'normal',classId:profile.classId}));}catch{/* Private/offline browsers can still play without persistent storage. */}}
 const energyDisplay=value=>Math.max(0,Math.floor(value||0));
 function pretty(value){return Number(value.toFixed(2)).toString();}
@@ -16914,7 +16931,10 @@ function renderClassCards(){
   $('#class-preview').innerHTML=`<div class="creator-portrait-preview">${globalThis.RemnantActors?.portraitHTML({classId:creationClass,gender:creationGender})||cls.icon}</div><div class="eyebrow">${cls.role} · ${creationGender==='female'?'Nữ':'Nam'}</div><div class="creator-class-heading"><h2>${creationClass} <small>Lv.${level}</small></h2><button type="button" id="open-creator-tree" class="creator-tree-open" aria-haspopup="dialog" aria-controls="creator-skill-preview">Xem Cây Kỹ Năng</button></div><p>${cls.summary}</p>${statMarkup(stats,cls,true)}<div class="class-passive"><b>${creatorTest?P.earnedSkillPoints({level})+' điểm kỹ năng theo cấp':'1 điểm kỹ năng khi khởi đầu'}</b><p>${creatorTest?'Chọn học và gắn kỹ năng của class. Bản dựng đã thử sẽ được giữ khi đổi class.':'Chọn học một trong hai kỹ năng cấp 1. Các bị động chỉ có tác dụng sau khi học bằng điểm.'}</p></div><p class="class-weakness">${cls.weakness}</p><div class="branch-chips">${cls.branches.map(branch=>`<span>${branch}</span>`).join('')}</div><div class="starter-skills"><b>Có thể học ở cấp ${level}</b>${skillList(creationClass,level).filter(skill=>skill.level<=level).map(skill=>`<span>${skill.icon} ${skill.name}</span>`).join('')}</div>`;
   $('#open-creator-tree').onclick=event=>creatorTreePreview.open({classId:creationClass,gender:creationGender},event.currentTarget);
 }
-function showCreator(){if(busy){notify('Hãy chờ hành động hiện tại kết thúc.');return;}creatorTest=playingTest;$('#character-screen').hidden=false;$('#character-screen').setAttribute('aria-label','Tạo nhân vật');$('#game-home').hidden=true;$('#creator-panel').hidden=false;$('#close-creator').hidden=false;$('#close-creator').textContent='← Màn hình chính';$('#character-error').textContent='';if(profile){creationClass=profile.classId;creationGender=profile.gender;$('#character-name').value=profile.name;}renderClassCards();}
+function showCreator(){if(busy){notify('Hãy chờ hành động hiện tại kết thúc.');return;}if(directTestEntry&&!cloud?.active&&!testUnlocked)return openTestPassword();
+ creatorTest=directTestEntry?!cloud?.active:playingTest;
+ if(creatorTest&&directTestEntry&&!playingTest)$('#character-name').value='Nhân vật thử nghiệm';
+ $('#character-screen').hidden=false;$('#character-screen').setAttribute('aria-label','Tạo nhân vật');$('#game-home').hidden=true;$('#creator-panel').hidden=false;$('#close-creator').hidden=false;$('#close-creator').textContent='← Màn hình chính';$('#character-error').textContent='';if(profile&&playingTest===creatorTest){creationClass=profile.classId;creationGender=profile.gender;$('#character-name').value=profile.name;}renderClassCards();}
 
 const OPENING_PAGES=[
  ['Suốt hàng thế kỷ, chiến kỳ của Tebacia tung bay trên những vùng đất chưa từng biết đến thất bại hay khuất phục.','Đoàn quân của đế chế đã chinh phạt biết bao vương quốc. Những bức tường thành sừng sững trường tồn qua bao thế hệ. Thần dân của đế chế từng tin rằng Tebacia sẽ vĩnh viễn trường tồn, cho đến tận cùng của thời gian.'],

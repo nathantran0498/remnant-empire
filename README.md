@@ -12,7 +12,7 @@ Nếu tài khoản chưa có nhân vật, bạn có thể sao chép nhân vật 
 
 1. Trên GitHub, chọn **Code → Download ZIP** rồi giải nén.
 2. Giữ nguyên thư mục `assets` nằm cạnh `ROTE.html`, rồi mở file HTML bằng trình duyệt để chơi trực tiếp. [ROTE.html](dist/ROTE.html)
-3. Chọn **Tạo nhân vật mới** để bắt đầu. Lần sau, nút **Bắt đầu chơi** hiển thị tên, class và cấp của nhân vật chơi gần nhất.
+3. Chọn **Vào Server Thử nghiệm** và nhập mật khẩu để chọn class và cấp. Bạn vẫn có thể tiếp tục bản lưu cũ trên máy. Để tạo nhân vật thường, hãy đăng nhập bằng email trên web.
 4. Trong game, chọn **Tải save nhân vật** để lưu file JSON. Trên màn hình chính, chọn **Tải save lên**, kiểm tra thông tin nhân vật rồi bấm **Bắt đầu chơi** để tiếp tục từ file đó.
 
 Icon hiển thị trên tab trình duyệt. File `dist/assets/rote-icon.ico` có thể dùng làm icon cho shortcut Windows.

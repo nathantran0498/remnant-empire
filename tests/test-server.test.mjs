@@ -95,3 +95,35 @@ test('cancel invalidates a pending password attempt, and unavailable crypto leav
  const h=setup({create:false,battle:false});try{const complete=cryptoFor(h,{deferred:true});sendPassword(h);h.$('#cancel-test-server').click();complete();await new Promise(resolve=>setTimeout(resolve,20));assert.equal(h.$('#test-creation-level-control').hidden,true);Object.defineProperty(h.window.crypto,'subtle',{value:undefined,configurable:true});sendPassword(h);await until(()=>!h.$('#unlock-test-server').disabled);assert.match(h.$('#test-server-error').textContent,/HTTPS/);h.$('#cancel-test-server').click();h.submit();assert.equal(h.$('#character-screen').hidden,true);}finally{h.dom.window.close();}
 });
 test('normal saves cannot inherit test overrides from a persisted marker',()=>{const normal={version:10,inventoryVersion:1,name:'Normal Hero',classId:'Fighter',testServer:true,level:8,xp:17,relz:100,ranks:{'fighter-strike':5},companions:{activeId:'samaira',roster:{samaira:{testServer:true,level:3,xp:19,ranks:{'samaira-shot':2}}}}},h=setup({create:false,battle:false,saved:normal});try{h.$('#continue-character').click();const p=JSON.parse(h.window.localStorage.getItem(NORMAL));assert.equal(p.testServer,undefined);assert.equal(p.relz,100);assert.equal(p.level,8);assert.equal(p.ranks['fighter-strike'],5);assert.equal(p.companions.roster.samaira.level,3);assert.equal(p.companions.roster.samaira.testServer,undefined);}finally{h.dom.window.close();}});
+
+for(const standalone of [false,true])test('web home opens password gate directly and keeps the test creator isolated '+standalone,async()=>{
+ const h=setup({online:true,create:false,battle:false,standalone});
+ try{
+  const {$}=h;
+  assert.equal($('#new-character').textContent,'Vào Server Thử nghiệm');
+  $('#new-character').click();
+  assert.equal($('#test-server-dialog').hidden,false);
+  assert.equal($('#creator-panel').hidden,true);
+  $('#cancel-test-server').click();
+  assert.equal(h.window.document.activeElement,$('#new-character'));
+  cryptoFor(h);
+  $('#new-character').click();
+  for(const password of ['bad','test-access']){
+   $('#test-server-password').value=password;
+   $('#test-server-form').dispatchEvent(new h.window.Event('submit',{cancelable:true}));
+   await until(()=>!$('#unlock-test-server').disabled);
+   if(password==='bad'){
+    assert.ok($('#test-server-error').textContent);
+    assert.equal($('#creator-panel').hidden,true);
+   }
+  }
+  assert.equal($('#creator-panel').hidden,false);
+  assert.equal($('#test-server-button').hidden,true);
+  assert.equal($('#test-creation-level-control').hidden,false);
+  choose(h,'Wizard',50);
+  assert.equal(profile(h,'Wizard').level,50);
+  $('#test-return-normal').click();
+  assert.equal($('#game-home').hidden,false);
+  assert.equal(h.window.localStorage.getItem(NORMAL),null);
+ }finally{h.window.close();}
+});

@@ -120,9 +120,9 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate}) {
   $('#cloud-guest').hidden=!!session;
   $('#cloud-user').hidden=$('#cloud-sync').hidden=!session;
   $('#new-character').hidden=!!session&&hasCharacter;
-  $('#new-character').textContent=session?'Tạo nhân vật mới':'Tạo nhân vật trên máy';
+  $('#new-character').textContent=session?'Tạo nhân vật mới':'Vào Server Thử nghiệm';
   $('#new-character').classList.toggle('primary',!!session);
-  $('.home-local-note').textContent=session?'Đăng nhập bằng email này để chơi trên máy khác.':'Nhân vật trên máy chỉ được lưu trong trình duyệt này.';
+  $('.home-local-note').textContent=session?'Đăng nhập bằng email này để chơi trên máy khác.':'Tiến trình thử nghiệm được lưu riêng trên trình duyệt này.';
   $('.creator-server-field').hidden=!!session;
  }
  $('#cloud-form').onsubmit=async event=>{
