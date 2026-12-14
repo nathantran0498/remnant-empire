@@ -1541,3 +1541,14 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 #battle-view #turns .turn-token[aria-disabled=true]{cursor:default}
 @media(max-width:900px){#battle-view #turns .turn-token{width:32px;height:32px;flex-basis:32px}}
 #battle-view #turns .turn-token{flex-basis:clamp(28px,calc((100% + 4px)/var(--count) - 4px),40px);height:auto;aspect-ratio:1;min-width:0}
+
+.world-mechanism .world-entity-label{bottom:-18px;color:#ffdf94;background:#0b1a1de6;border:1px solid #c9a36888;border-radius:5px;padding:4px 8px}
+.world-hud.device-progress span:last-child{display:flex;color:#ffdf94;font-weight:700;font-variant-numeric:tabular-nums}
+.world-hud.device-progress{max-width:95%;flex-wrap:wrap;gap:7px 12px}
+
+#party-lobby .party-countdown{color:#ffe2a0;font-size:18px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#party-lobby .party-opponents{padding:10px 12px;background:#112921;border:1px solid #bcac7859;border-radius:6px}
+#party-lobby .party-opponents summary{cursor:pointer;color:#efd8a7}
+#party-lobby button[data-op=fight_yes]{background:linear-gradient(#ffe5a8,#d9b66c);color:#1b2a21}
+#party-lobby button[data-op=fight_no]{color:#ffbdb2;border-color:#a47267}
+@media(min-width:850px){#party-lobby .party-seats[style]{grid-template-columns:repeat(var(--size),minmax(0,1fr))}}

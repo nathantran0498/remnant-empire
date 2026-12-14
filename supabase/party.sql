@@ -40,6 +40,8 @@ create table if not exists rote_private.seats(
  team jsonb not null,ready boolean not null default false,joined timestamptz default clock_timestamp());
 -- Freeze the layout per run. Only the owning seat receives its reward seeds.
 alter table rote_private.parties add column if not exists chest_layout jsonb;
+alter table rote_private.parties add column if not exists flow jsonb;
+alter table rote_private.parties add column if not exists fight_check jsonb;
 alter table rote_private.seats add column if not exists opened jsonb not null default '{}';
 update rote_private.parties set chest_layout='{"tomb-silver-1":[1,4.943,51],"tomb-silver-2":[3,15.55,35],"tomb-gold-1":[4,4.25,27],"tomb-silver-3":[5,13.526,19],"tomb-gold-2":[6,14.481,9.8]}'
  where dungeon='lake-tomb' and chest_layout is null;
@@ -61,6 +63,7 @@ declare
  c jsonb; member_id text; member jsonb; team jsonb; neighbors jsonb; invitations jsonb; result jsonb;
  x1 real:=(payload->>'x')::real; y1 real:=(payload->>'y')::real; z text:=left(payload->>'zone',48);
  chest_id text:=payload->>'chest'; layout jsonb; chest jsonb; loot_level int;
+ f jsonb; ms bigint; target_stage int; device text; side_id int; px real; py real;
  dungeon_key text; required_level int; total int;
  n int; ver int; cmd jsonb:=payload->'cmd'; controller uuid;
 begin
@@ -81,6 +84,20 @@ begin
   if length(dungeon_key)>48 or not rote_private.is_dungeon(dungeon_key) then return '{"error":"dungeon"}';end if;
   if dungeon_key='lake-tomb' then required_level:=30;total:=7;
   else required_level:=split_part(dungeon_key,'-',2)::int;total:=split_part(dungeon_key,'-',3)::int;end if;
+ end if;
+ ms:=floor(extract(epoch from clock_timestamp())*1000);
+ f:=r.flow;
+ -- Keep opened doors. A timeout restores only the two side encounters.
+ if f is not null and (f->>'deadline')::bigint between 1 and ms then
+  f:=(f-'first')||jsonb_build_object('deadline',0);
+  f:=jsonb_set(f,'{won}',coalesce((select jsonb_agg(v) from jsonb_array_elements(f->'won') v where v in ('0'::jsonb,'1'::jsonb)),'[]'));
+  if r.phase='battle' and (f->>'target')::int>=2 then f:=f||'{"expired":true}';end if;
+  update parties set stage=jsonb_array_length(f->'won'),flow=f where id=rid returning * into r;
+ end if;
+ -- The party row is locked above. Expiry also invalidates late votes for this attempt.
+ if r.fight_check is not null and ((r.fight_check->>'until')::bigint<=ms or
+     (r.flow->>'deadline'='0' and r.fight_check->>'timed'='true')) then
+  update parties set fight_check=null where id=rid returning * into r;
  end if;
  if op in ('create','join','ready','edit') then
   select save_data->'character' into c from public.rote_saves where user_id=me;
@@ -106,7 +123,8 @@ begin
      and (chest->>1)::real between 0 and 200 and (chest->>2)::real between 0 and 200) is not true
     then return '{"error":"dungeon"}';end if;
   end loop;
-  insert into parties(leader,dungeon,chest_layout) values(me,dungeon_key,layout) returning id into rid;
+  if dungeon_key='dungeon-50-5-sewer' then f:='{"opens":0,"deadline":0,"won":[],"paid":[]}';end if;
+  insert into parties(leader,dungeon,chest_layout,flow) values(me,dungeon_key,layout,f) returning id into rid;
   insert into seats(player,room,team) values(me,rid,team);
   delete from invites where guest=me;
  elsif op='decline' then delete from invites where guest=me and room=(payload->>'room')::uuid;
@@ -147,6 +165,42 @@ begin
      dungeon_level=(select max((s.team->>'level')::int) from seats s where s.room=rid) where id=rid;
     delete from invites where room=rid;
    else return '{"error":"changed"}';end if;
+  elsif r.fight_check is not null then
+   if op not in ('fight_yes','fight_no') or payload->>'attempt' is distinct from r.fight_check->>'id'
+    then return '{"error":"changed"}';end if;
+   if op='fight_no' then
+    update parties set fight_check=null where id=rid;
+   else
+    update seats set ready=true where room=rid and player=me;
+    if n>=2 and n=r.party_size and not exists(select from seats where room=rid and not ready) then
+     if exists(select from seats s left join locations l using(player) where s.room=rid and
+       (l.seen is null or l.seen<now()-interval '15 seconds' or l.zone is distinct from r.dungeon)) then
+      update parties set fight_check=null where id=rid;
+     else
+      if f is not null then f:=(f-'expired')||jsonb_build_object('target',r.fight_check->'stage');end if;
+      update parties set phase='battle',flow=f,fight_check=null,fight=fight+1,arena=null,
+       commands='[]',owner_id=null,actor=null,deadline=null where id=rid;
+     end if;
+    end if;
+   end if;
+  elsif op='device' and f is not null and me=r.leader and r.phase='map' then
+   device:=payload->>'key';
+   select x,y into px,py from (values ('lever',24.9,33),('w',16.8,21.5),('e',33.2,21.5),
+     ('panel-w',4.5,17),('panel-e',45.5,17)) points(k,x,y) where k=device;
+   if z is distinct from r.dungeon or ((x1-px)^2+(y1-py)^2<=4) is not true then return '{"error":"device"}';end if;
+   if device='lever' and (f->>'opens')::bigint=0 then f:=f||jsonb_build_object('opens',ms+2000);
+   elsif device in ('w','e') and not (f ? device) then
+    if ((f->'won' @> '[0]')::int+(f->'won' @> '[1]')::int)<=((f ? 'w')::int+(f ? 'e')::int)
+      then return '{"error":"card"}';end if;
+    f:=f||jsonb_build_object(device,true);
+   elsif device in ('panel-w','panel-e') and not (f ? 'done') then
+    side_id:=case when device='panel-w' then 2 else 3 end;
+    if not (f->'won' @> jsonb_build_array(side_id)) then return '{"error":"guard"}';end if;
+    if not (f ? 'first') then f:=f||jsonb_build_object('first',right(device,1),'deadline',ms+600000);
+    elsif f->>'first'<>right(device,1) then f:=f||'{"done":true,"deadline":0}';
+    end if;
+   else return '{"error":"device"}';end if;
+   update parties set flow=f where id=rid;
   elsif op='chest' then
    chest:=r.chest_layout->chest_id;
    if r.phase<>'map' or z is distinct from r.dungeon or chest is null or r.stage<(chest->>0)::int
@@ -156,8 +210,20 @@ begin
    update seats set opened=opened||jsonb_build_object(chest_id,jsonb_build_object(
      'seed',1+floor(random()*2147483646)::int,'level',loot_level))
     where player=me and room=rid and not (opened ? chest_id);
-  elsif op='fight' and me=r.leader and r.phase='map' and r.stage<total and r.stage=(payload->>'stage')::int and r.fight=(payload->>'fight')::int then
-   update parties set phase='battle',fight=fight+1,arena=left(payload->>'arena',64),commands='[]',owner_id=null,actor=null,deadline=null where id=rid;
+  elsif op='fight_request' and z=r.dungeon and me=r.leader and r.phase='map' and r.stage<total and r.fight=(payload->>'fight')::int then
+   target_stage:=(payload->>'stage')::int;
+   if f is null then
+    if target_stage is distinct from r.stage then return '{"error":"changed"}';end if;
+   else
+    if (f->'won' @> jsonb_build_array(target_stage)) or
+      (case target_stage when 0 then (f->>'opens')::bigint between 1 and ms
+       when 1 then (f->>'opens')::bigint between 1 and ms
+       when 2 then f ? 'w' when 3 then f ? 'e' when 4 then f ? 'done' else false end) is not true
+      then return '{"error":"device"}';end if;
+   end if;
+   update seats set ready=false where room=rid;
+   update parties set fight_check=jsonb_build_object('id',gen_random_uuid(),'stage',target_stage,
+    'until',ms+45000,'timed',coalesce((f->>'deadline')::bigint,0)>0) where id=rid;
   elsif r.phase='battle' then
    ver:=jsonb_array_length(r.commands);
    if (payload->>'fight')::int is distinct from r.fight or (payload->>'ver')::int is distinct from ver then return '{"error":"changed"}';end if;
@@ -166,7 +232,11 @@ begin
    if op='turn' and me=controller and (r.owner_id is null or (payload->>'previous')=r.actor) and exists(select from seats where room=rid and player=who) and payload->>'actor' is distinct from r.actor then
     update parties set owner_id=who,actor=left(payload->>'actor',120),deadline=now()+interval '45 seconds' where id=rid;
    elsif op='finish' and me=controller and (payload->>'win')::boolean is not null then
-    update parties set phase='map',stage=stage+(payload->>'win')::boolean::int,owner_id=null,actor=null,deadline=null where id=rid;
+    if f is not null and not (f ? 'expired') and (payload->>'win')::boolean then
+     f:=jsonb_set(f,'{won}',(f->'won')||(f->'target'));
+     if not (f->'paid' @> jsonb_build_array(f->'target')) then f:=jsonb_set(f,'{paid}',(f->'paid')||(f->'target'));end if;
+    end if;
+    update parties set phase='map',flow=f,stage=case when f is null then stage+(payload->>'win')::boolean::int else jsonb_array_length(f->'won') end,owner_id=null,actor=null,deadline=null where id=rid;
    elsif op='play' and r.actor=payload->>'actor' and jsonb_typeof(cmd)='object' and octet_length(cmd::text)<2048 and
     ((r.owner_id=me and now()<r.deadline and cmd->>'type' in ('cast','end')) or
      (me=controller and cmd->>'type'='auto' and (now()>=r.deadline or not exists(select from locations where player=r.owner_id and seen>now()-interval '12 seconds')))) then
@@ -182,7 +252,7 @@ begin
   ver:=jsonb_array_length(r.commands);
   result:=jsonb_build_object('id',rid,'dungeon',r.dungeon,'total',total,'leader',r.leader=me,'abandoned',not exists(select from locations where player=r.leader and seen>now()-interval '90 seconds'),'control',controller=me,'phase',r.phase,'seed',r.seed,'stage',r.stage,
    'opened',(select opened from seats where room=rid and player=me),
-   'size',r.party_size,'level',r.dungeon_level,'fight',r.fight,'arena',r.arena,'actor',r.actor,'mine',r.owner_id=me,'seconds',ceil(extract(epoch from r.deadline-now())),
+   'check',r.fight_check,'flow',r.flow,'now',ms,'size',r.party_size,'level',r.dungeon_level,'fight',r.fight,'arena',r.arena,'actor',r.actor,'mine',r.owner_id=me,'seconds',ceil(extract(epoch from r.deadline-now())),
    'absent',not exists(select from locations where player=r.owner_id and seen>now()-interval '12 seconds'),
    'ver',ver,'commands',case when r.fight is distinct from (payload->>'known')::int or ver is distinct from (payload->>'count')::int then r.commands end,
    'members',(select jsonb_agg(jsonb_build_object('handle',p.handle,'team',s.team,'ready',s.ready,'self',s.player=me,

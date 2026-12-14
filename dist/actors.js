@@ -138,7 +138,8 @@ function creatureMotion(unit,now,m,castActive,elapsed){
  m.offset*=m.facing;
  return m;
 }
-function identity(unit={}){const classModel=root.RemnantClassMotion?.forUnit(unit);if(classModel?.pack.replaceBase)return {sheet:classModel.model.views[classModel.view].clips.idle.sheet,index:0,frames:6};if(unit.companionId==='anastasia'||unit.classId==='Anastasia')return {sheet:'anastasia',index:unit.fxRear?4:0,frames:4};if(unit.companionId==='cynthia'||unit.classId==='Cynthia')return {sheet:'cynthia',index:unit.fxRear?4:0,frames:4};if(unit.companionId==='fleurdelys'||unit.classId==='Fleurdelys')return {sheet:'fleurdelys',index:unit.fxRear?4:0,frames:4};if(unit.companionId==='bruno'||unit.classId==='Bruno')return {sheet:'bruno',index:unit.fxRear?4:0,frames:4};
+function identity(unit={}){
+ if(unit.id==='justin'||unit.id==='justin-sewer')return {sheet:'npcs',index:6,frames:1,filter:'sepia(.42) saturate(1.4)'};const classModel=root.RemnantClassMotion?.forUnit(unit);if(classModel?.pack.replaceBase)return {sheet:classModel.model.views[classModel.view].clips.idle.sheet,index:0,frames:6};if(unit.companionId==='anastasia'||unit.classId==='Anastasia')return {sheet:'anastasia',index:unit.fxRear?4:0,frames:4};if(unit.companionId==='cynthia'||unit.classId==='Cynthia')return {sheet:'cynthia',index:unit.fxRear?4:0,frames:4};if(unit.companionId==='fleurdelys'||unit.classId==='Fleurdelys')return {sheet:'fleurdelys',index:unit.fxRear?4:0,frames:4};if(unit.companionId==='bruno'||unit.classId==='Bruno')return {sheet:'bruno',index:unit.fxRear?4:0,frames:4};
  if(unit.companionId==='carlia'||unit.classId==='Carlia')return {sheet:'carlia',index:unit.fxRear?4:0,frames:4};
  if(unit.companionId==='wrathnar'||unit.classId==='Wrathnar')return {sheet:'wrathnar',index:unit.fxRear?4:0,frames:4};
  if(unit.companionId==='robin'||unit.classId==='Robin')return {sheet:'robin',index:unit.fxRear?4:0,frames:4};
@@ -1210,7 +1211,7 @@ function draw(g,unit,x,y,height,now=0,{collapse=null,shadow=true}={}){
 function portraitHTML(unit={}){const row=CLASS_ROWS.indexOf(unit.classId);if(row<0)return '';const gender=unit.gender==='female'?'female':'male',index=row+(gender==='female'?6:0);return `<span class="actor-art actor-portrait class-portrait" data-actor-sheet="portraits" data-actor-id="${unit.classId}" data-portrait-gender="${gender}" data-portrait-index="${index}" aria-hidden="true" style="--portrait-x:${index%3*50}%;--portrait-y:${Math.floor(index/3)*100/3}%"></span>`;}
 function npcPortrait(unit){
  if(unit.id==='maren')return root.RemnantVeyrath.portrait(unit);
- const id=unit.id,esc=root.RemnantRules.escapeHTML;
+ const id=['justin','justin-sewer'].includes(unit.id)?'ulricht':unit.id,esc=root.RemnantRules.escapeHTML;
  const render=(file,x,y,w,h,width,height,sheet)=>`<svg class="actor-art actor-portrait npc-portrait npc-square-portrait ${sheet==='arragonaportraits'?'arragona-portrait':sheet==='envoyportrait'?'envoy-portrait':''}" data-actor-sheet="${sheet}" data-actor-id="${esc(id||'npc')}" viewBox="${x} ${y} ${w} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="assets/${file}" width="${width}" height="${height}"/></svg>`;
  if(id==='orton')return render('item-cooking.webp',1086,724,362,362,1448,1086,'cooking');
  if(unit.envoy||unit.arenaEnvoy)return render('actor-envoyportrait.webp',0,0,320,320,320,320,'envoyportrait');

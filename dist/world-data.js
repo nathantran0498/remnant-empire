@@ -263,6 +263,11 @@ function enemyStats(member,index=0,encounterSize=1){
  for(const stat of ['energy','internalEnergy'])stats[stat]=Math.max(1,Math.floor(stats[stat]+1e-9));
  stats.resist=stats.magicResist;
  stats[stats.damageType==='magic'?'innerPower':'strength']=stats.damage;
+ if(f.model){
+  stats.dungeonType=member.type;stats.foeType=f.model;
+  if(member.type==='magnetServo')stats.strength=stats.damage;
+  if(member.type==='metalWarden')stats.innerPower=stats.damage*.68;
+ }
  return stats;
 }
 function enemyStatsAtLevel(member,index,encounterSize){
@@ -478,6 +483,7 @@ function tombVisit(zone,state){
 // Keep tombLevel/tombStage as serialized field names for old saves.
 const dungeons=new Map();
 function dungeonStage(state){
+ if(ZONES[state.zoneId]?.dungeon?.flow)return state.defeated.length;
  const list=getZone(state).encounters;
  const i=list.findIndex(e=>!state.defeated.includes(e.id));
  return i<0?list.length:i;
@@ -782,7 +788,9 @@ function installFixedMiniboss(zone){const boss=MINIBOSSES[zone.id];if(!boss)retu
  zone.obstacles=zone.obstacles.filter(o=>o.r?Math.hypot(o.x-boss.x,o.y-boss.y)>o.r+2.2:Math.hypot(Math.max(o.x-boss.x,0,boss.x-o.x-o.w),Math.max(o.y-boss.y,0,boss.y-o.y-o.h))>2.2);collisionCache.delete(zone);return zone;
 }
 function minibossRemaining(state,id,now=Date.now()){return Math.max(0,(state.minibossRespawnAt?.[id]||0)-now);}
-function encounterAvailable(state,zoneId,encounter,now=Date.now()){if(ZONES[zoneId]?.dungeon&&encounter.tombStage!==dungeonStage(state))return false;return encounter.miniboss?!!MINIBOSSES[zoneId]&&minibossRemaining(state,zoneId,now)===0:!state.defeated.includes(encounter.id);}
+function encounterAvailable(state,zoneId,encounter,now=Date.now()){const flow=ZONES[zoneId]?.dungeon?.flow;
+ if(flow)return !!state.flow&&flow.ready(state.flow,encounter.tombStage,now+(state.clockOffset||0));
+ if(ZONES[zoneId]?.dungeon&&encounter.tombStage!==dungeonStage(state))return false;return encounter.miniboss?!!MINIBOSSES[zoneId]&&minibossRemaining(state,zoneId,now)===0:!state.defeated.includes(encounter.id);}
 function defeatMiniboss(state,id,now=Date.now()){if(!MINIBOSSES[id]||minibossRemaining(state,id,now)>0)return false;state.minibossRespawnAt||={};state.minibossRespawnAt[id]=now+MINIBOSS_RESPAWN_MS;return true;}
 const ROAMING_TYPES={
  irrowa:{wolf:1,bandit:1,archer:1,shaman:3},
@@ -901,7 +909,12 @@ function visitZone(state){
  return zone.dungeon?dungeonVisit(zone,state):zone;
 }
 function regenerate(state,id,random=Math.random){let seed=1+Math.floor(random()*4294967294);if(seed===state.seeds[id])seed=(seed%4294967294)+1;state.seeds[id]=seed;const zone=getZone(state,id);state.positions[id]={...zone.spawn};state.collected=[];state.defeated=[];return zone;}
-function normalize(value={}){const state={version:3,zoneId:ZONES[value.zoneId]?value.zoneId:'solgaard',...(ZONES[value.zoneId]?.dungeon&&Number.isInteger(value.tombLevel)&&value.tombLevel>=1&&value.tombLevel<=root.RemnantRules.MAX_LEVEL?{tombLevel:value.tombLevel}:{}),seeds:{},positions:{},materials:{},collected:[],defeated:[],minibossRespawnAt:{}};for(const id of Object.keys(MINIBOSSES)){const at=Number(value.minibossRespawnAt?.[id]);if(Number.isFinite(at)&&at>0&&at<=8.64e15)state.minibossRespawnAt[id]=Math.floor(at);}for(const id of Object.keys(ZONES)){state.seeds[id]=Math.max(0,Math.floor(Number(value.seeds?.[id])||0))>>>0;const z=getZone(state,id),p=value.positions?.[id];state.positions[id]=p&&walkable(z,p)?{x:p.x,y:p.y}:{...z.spawn};}for(const key of Object.keys(MATERIALS))if(Object.hasOwn(RESOURCES,key)||Object.hasOwn(value.materials||{},key))state.materials[key]=Math.max(0,Math.min(1e9,Math.floor(Number(value.materials?.[key])||0)));const forest=getZone(state);state.collected=[...new Set((Array.isArray(value.collected)?value.collected:[]).filter(id=>[...forest.resources,...(forest.chests||[])].some(r=>r.id===id)))];state.defeated=[...new Set((Array.isArray(value.defeated)?value.defeated:[]).filter(id=>forest.encounters.some(e=>e.id===id&&!e.miniboss)))];if(forest.dungeon){const visit=dungeonVisit(forest,state);if(!walkable(visit,state.positions[forest.id]))state.positions[forest.id]={...visit.spawn};}return state;}
+function normalize(value={}){const state={version:3,zoneId:ZONES[value.zoneId]?value.zoneId:'solgaard',...(ZONES[value.zoneId]?.dungeon&&Number.isInteger(value.tombLevel)&&value.tombLevel>=1&&value.tombLevel<=root.RemnantRules.MAX_LEVEL?{tombLevel:value.tombLevel}:{}),seeds:{},positions:{},materials:{},collected:[],defeated:[],minibossRespawnAt:{}};for(const id of Object.keys(MINIBOSSES)){const at=Number(value.minibossRespawnAt?.[id]);if(Number.isFinite(at)&&at>0&&at<=8.64e15)state.minibossRespawnAt[id]=Math.floor(at);}for(const id of Object.keys(ZONES)){state.seeds[id]=Math.max(0,Math.floor(Number(value.seeds?.[id])||0))>>>0;const z=getZone(state,id),p=value.positions?.[id];state.positions[id]=p&&walkable(z,p)?{x:p.x,y:p.y}:{...z.spawn};}for(const key of Object.keys(MATERIALS))if(Object.hasOwn(RESOURCES,key)||Object.hasOwn(value.materials||{},key))state.materials[key]=Math.max(0,Math.min(1e9,Math.floor(Number(value.materials?.[key])||0)));const forest=getZone(state);state.collected=[...new Set((Array.isArray(value.collected)?value.collected:[]).filter(id=>[...forest.resources,...(forest.chests||[])].some(r=>r.id===id)))];state.defeated=[...new Set((Array.isArray(value.defeated)?value.defeated:[]).filter(id=>forest.encounters.some(e=>e.id===id&&!e.miniboss)))];if(forest.dungeon?.flow){
+ const ids=forest.encounters.map(e=>e.id),s=value.flow||{},valid=i=>Number.isInteger(i)&&i>=0&&i<ids.length;
+ const won=ids.map((id,i)=>state.defeated.includes(id)?i:-1).filter(valid);
+ state.flow={won,paid:[...new Set([...won,...(Array.isArray(s.paid)?s.paid.filter(valid):[])])],w:!!s.w,e:!!s.e,first:['w','e'].includes(s.first)?s.first:null,deadline:Number(s.deadline)||0,opens:Number(s.opens)||0,done:!!s.done};
+ }
+ if(forest.dungeon){const visit=dungeonVisit(forest,state);if(!walkable(visit,state.positions[forest.id]))state.positions[forest.id]={...visit.spawn};}return state;}
 function collect(state,id,random=Math.random){
  const item=getZone(state).resources.find(r=>r.id===id);if(!item||state.collected.includes(id))return null;
  const roll=()=>Math.max(0,Math.min(.999999,Number(random())||0)),plant=HARVEST_PLANTS.includes(item.type),amount=1+Math.floor(roll()*(plant?2:3));

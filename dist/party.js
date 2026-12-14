@@ -1,7 +1,7 @@
 (function(root){
 'use strict';
 const $=s=>document.querySelector(s),esc=v=>root.RemnantRules.escapeHTML(String(v));
-const errors={chest:'Cần ở gần rương đã mở khóa và ngoài giao chiến.',busy:'Người chơi đang bận hoặc chưa vào bản đồ.',level:'Chưa đủ cấp hoặc đang ở trong phụ bản.',dungeon:'Phụ bản chưa được hỗ trợ.',ready:'Cần ít nhất hai người, tất cả online và sẵn sàng.',full:'Tổ đội đã đủ 5 người.',expired:'Lời mời đã hết hạn.',changed:'Trạng thái phòng đã thay đổi.',build:'Không đọc được thông tin nhân vật.'};
+const errors={device:'Cơ chế chưa sẵn sàng.',guard:'Hãy hạ nhóm bảo vệ trước.',card:'Cần 1 Thẻ nhân viên từ phòng Trung tâm.',chest:'Cần ở gần rương đã mở khóa và ngoài giao chiến.',busy:'Người chơi đang bận hoặc chưa vào bản đồ.',level:'Chưa đủ cấp hoặc đang ở trong phụ bản.',dungeon:'Phụ bản chưa được hỗ trợ.',ready:'Cần ít nhất hai người, tất cả online và sẵn sàng.',full:'Tổ đội đã đủ 5 người.',expired:'Lời mời đã hết hạn.',changed:'Trạng thái phòng đã thay đổi.',build:'Không đọc được thông tin nhân vật.'};
 function create(b){
  let picking=false,room=null,near=[],invites=[],jobs=Promise.resolve(),polling=false,acting=false,shown='',next=0,started=false,commands=[],offline=false;
  const dialog=document.createElement('dialog'),bar=document.createElement('button');
@@ -10,19 +10,37 @@ function create(b){
  const button=(op,text,target='',disabled=false)=>`<button data-op="${op}" data-target="${esc(target)}" ${disabled?'disabled':''}>${text}</button>`;
  function open(){shown='';draw(true);if(!dialog.open)dialog.showModal();}
  function draw(force=false){
+  const avatar=a=>root.RemnantActors.combatPortrait(a);
   const lead=room?.members[0],me=self(),invite=invites[0];
   const map=root.RemnantWorld.ZONES[room?.dungeon||invite?.dungeon],title=map?.name||'Cần cập nhật game',min=map?.minLevel||1;
   bar.hidden=!b.active()||(!room&&!invite);
   bar.textContent=offline?'Đang kết nối lại…':!room?'✉ Lời mời tổ đội':room.phase==='lobby'?'⚑ Tổ đội · '+room.members.length+'/5':room.phase==='battle'?(room.mine?'Lượt của bạn':room.members.find(m=>room.actor?.startsWith(room.members.indexOf(m)+':'))?.handle||'Giao chiến')+' · '+Math.max(0,room.seconds||0)+'s':'⚑ '+title+' · '+room.stage+'/'+room.total+' · '+(room.leader?'Trưởng nhóm':'Theo đội');
+  if(room?.check){
+   const vote=room.check,ready=room.members.filter(m=>m.ready).length;
+   const remaining=Math.max(0,Math.ceil((vote.until-room.now)/1000));
+   bar.textContent='Sẵn sàng · '+ready+'/'+room.members.length+' · '+remaining+'s';
+   const key=JSON.stringify([vote.id,room.members.map(m=>[m.online,m.ready])]);
+   if(key!==shown){
+    shown=key;
+    const pack=b.encounter(vote.stage),expanded=dialog.querySelector('.party-opponents')?.open;
+    dialog.innerHTML=`<header><div><small>${esc(title)} · LV.${room.level}</small><h2>${esc(pack.name)}</h2></div><strong class="party-countdown"></strong></header>
+     <details class="party-opponents" ${expanded?'open':''}><summary>${pack.members.length} đối thủ · ${pack.reward} XP · Xem chi tiết</summary><div class="encounter-members">${pack.html}</div></details>
+     <div class="party-seats" style="--size:${room.members.length}">${room.members.map(card).join('')}</div>
+     <p aria-live="polite"><b>${ready}/${room.members.length} sẵn sàng</b> · Một người từ chối hoặc hết giờ sẽ hủy lần giao chiến này.</p>
+     <footer>${button('fight_no','Từ chối',vote.id)}${button('fight_yes',me.ready?'Đã sẵn sàng':'Sẵn sàng',vote.id,me.ready)}</footer>`;
+   }
+   dialog.querySelector('.party-countdown').textContent=remaining+' giây';
+   if(!dialog.open)dialog.showModal();
+   return;
+  }
   if(!force&&!dialog.open)return;
   const friends=near.filter(a=>!room?.members.some(m=>m.handle===a.handle));
   const key=JSON.stringify([room?.id,room?.phase,room?.abandoned,picking,room?.members.map(m=>[m.ready,m.online,m.handle,m.team]),friends.map(f=>[f.handle,f.battle]),invite]);
   if(key===shown&&!force)return;shown=key;
-  const avatar=a=>root.RemnantActors.combatPortrait(a);
   function card(m,i){
    if(!m)return '<article class="empty-seat"><strong>＋</strong>Vị trí trống</article>';
-   const t=m.team,p=root.RemnantRanked.rivalFromSnapshot(m)?.profile;
-   return `<article class="${m.ready?'is-ready':''}"><small>${!i?'♛ TRƯỞNG NHÓM':'THÀNH VIÊN'}${m.self?' · BẠN':''}</small><div class="party-face">${avatar(t)}</div><b>${esc(m.handle)}</b><span>${esc(t.classId)} · Lv.${Number(t.level)}</span><span>${esc(root.RemnantCompanions.CATALOG[t.companion?.id]?.name||'Không có Đồng hành')}</span><strong>${!m.online?'Mất kết nối':m.ready?'✓ Sẵn sàng':'Đang chuẩn bị'}</strong>${p?`<details><summary>Trang bị & kỹ năng</summary>${root.RemnantProgression.equippedItems(p).map(g=>esc(g.name)).join(' · ')}<hr>${p.loadout.filter(Boolean).map(id=>esc(root.RemnantProgression.abilityFor(p,id)?.name)).join(' · ')}<hr>${(root.RemnantCompanions.makeActor(p,t.companion?.id||'')?.activeSkills||[]).filter(Boolean).map(s=>esc(s.name)).join(' · ')}</details>`:''}</article>`;
+   const ready=m.ready&&(!running()||room.check),t=m.team,p=root.RemnantRanked.rivalFromSnapshot(m)?.profile;
+   return `<article class="${ready?'is-ready':''}"><small>${!i?'♛ TRƯỞNG NHÓM':'THÀNH VIÊN'}${m.self?' · BẠN':''}</small><div class="party-face">${avatar(t)}</div><b>${esc(m.handle)}</b><span>${esc(t.classId)} · Lv.${Number(t.level)}</span><span>${esc(root.RemnantCompanions.CATALOG[t.companion?.id]?.name||'Không có Đồng hành')}</span><strong>${!m.online?'Mất kết nối':ready?'✓ Sẵn sàng':room.check?'Chờ xác nhận':running()?'Trong đội':'Đang chuẩn bị'}</strong>${p?`<details><summary>Trang bị & kỹ năng</summary>${root.RemnantProgression.equippedItems(p).map(g=>esc(g.name)).join(' · ')}<hr>${p.loadout.filter(Boolean).map(id=>esc(root.RemnantProgression.abilityFor(p,id)?.name)).join(' · ')}<hr>${(root.RemnantCompanions.makeActor(p,t.companion?.id||'')?.activeSkills||[]).filter(Boolean).map(s=>esc(s.name)).join(' · ')}</details>`:''}</article>`;
   }
   dialog.innerHTML=`<header><div><small>PHỤ BẢN TỔ ĐỘI  /  LV.${min}+</small><h2>${esc(title)}</h2></div>${button('close','×')}</header>`+
    (!room?invite?`<p><b>${esc(invite.name)}</b> mời bạn vào đội · ${invite.size}/5</p><footer>${button('decline','Từ chối',invite.id)}${button('join','Chấp nhận',invite.id)}</footer>`:'<p>Lời mời đã hết hạn.</p>':
@@ -49,7 +67,11 @@ function create(b){
    if(op==='create'||op==='join'||!old&&room?.phase==='lobby'||!room&&invites[0]&&was?.id!==invites[0].id&&!info.battle&&!root.RemnantWorld.ZONES[info.zone]?.dungeon)open();
    if(op==='decline'&&!invites.length)dialog.close();
    if(running()&&(!old||old.phase==='lobby'))dialog.close();
-   draw();b.update(room,commands);
+   if(old?.check&&!room?.check){
+    dialog.close();shown='';
+    if(room?.phase==='map')b.notify('Đã hủy giao chiến. Trưởng nhóm có thể chọn lại bãi quái.');
+   }
+   b.update(room,commands);draw();
    if(op==='chest')await b.cloud.flush();
    return true;
   };
@@ -59,10 +81,12 @@ function create(b){
   if(acting)return;acting=true;
   return sync(op,args).finally(()=>{acting=false;});
  }
+ dialog.oncancel=e=>{if(room?.check)e.preventDefault();};
  bar.onclick=open;
  dialog.onclick=e=>{
   const a=e.target.closest('button');if(!a)return;
   const {op,target}=a.dataset;
+  if(op==='fight_yes'||op==='fight_no')return act(op,{attempt:target});
   if(op==='picker'){picking=!picking;return draw(true);}
   if(op==='close')return dialog.close();
   if(op==='config'){dialog.close();return b.config();}

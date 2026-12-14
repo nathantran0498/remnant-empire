@@ -60,7 +60,7 @@ const base={id:ID,name:'Đồng Hoang Veyrath',subtitle:'Mùa gặt dưới dòn
 const seedRandom=(seed)=>{let n=(seed||190531)>>>0;return()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296);};
 const close=(a,b,d)=>Math.hypot(a.x-b.x,a.y-b.y)<d;
 function generate(seed){
- const random=seedRandom(seed),zone={...base,npcs:base.npcs.map(n=>({...n})),obstacles:[...landscapeObstacles,...water,...buildings],props:[],resources:[],encounters:[{...BOSS,members:BOSS.members.map(m=>({...m}))}]},reserved=[base.spawn,...base.portals,MAR,BOSS,...points],occupied=[...reserved],roll=(a,b)=>a+Math.floor(random()*(b-a+1));
+ const random=seedRandom(seed),zone={...base,npcs:base.npcs.map(n=>({...n})),obstacles:[...landscapeObstacles,...water,...buildings],props:[],resources:[],encounters:[{...BOSS,members:BOSS.members.map(m=>({...m}))}]},reserved=[base.spawn,...base.portals,...base.npcs,BOSS,...points],occupied=[...reserved],roll=(a,b)=>a+Math.floor(random()*(b-a+1));
  const distanceToRoad=p=>Math.min(...roads.flatMap(road=>road.slice(1).map(([bx,by],i)=>{const [ax,ay]=road[i],dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((p.x-ax)*dx+(p.y-ay)*dy)/(dx*dx+dy*dy)));return Math.hypot(p.x-ax-t*dx,p.y-ay-t*dy);}))); 
  // Clustered copses leave the farm tracks, quest sites and encounter clearings readable.
  for(let i=0;i<205;i++){const grove=groves[i%groves.length],angle=random()*Math.PI*2,r=Math.sqrt(random()),p={x:grove[0]+Math.cos(angle)*grove[2]*r,y:grove[1]+Math.sin(angle)*grove[3]*r};if(distanceToRoad(p)<2.1||reserved.some(o=>close(o,p,3.1))||!W.walkable(zone,p)||zone.obstacles.some(o=>o.r&&close(o,p,1.05)))continue;zone.obstacles.push({...p,r:.38,type:i%6===0?'rock':i%5===0?'tree':'veyrathTree',size:2.2+random()*.9,variant:i%3});}
