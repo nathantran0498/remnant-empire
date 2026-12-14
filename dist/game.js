@@ -164,7 +164,7 @@ let psychicSource='self',psychicForce='push';
 let battleTransition=false;
 let battleLaunched=false,lastAdventure=null,activeView='character',effectPinned=false,effectAnchor=null,combatInfoQueued=false,arenaResizeQueued=false,encounterContext=null,exploration=null,commerce=null,questUI=null,questKills=new Set();
 const companionUI=CP.createUI({profile:()=>profile,canEdit:()=>canEquip(),notify,changed(){saveProfile();if(!battleLaunched)init();menus.refresh();}});
-const rankedUI=K.createUI({profile:()=>profile,save:saveProfile,notify,blocked:()=>travelBlockReason(),resume:resumeRanked,start:launchRanked,back:leaveRankedLobby});
+const rankedUI=K.createUI({cloud,profile:()=>profile,save:saveProfile,notify,blocked:()=>travelBlockReason(),resume:resumeRanked,start:launchRanked,back:leaveRankedLobby});
 const menus=globalThis.RemnantMenus.createMenus({profile:()=>profile,busy:()=>busy,canEdit:()=>canEquip(),notify,creator:showHome,
   canNavigate(next){if(battleTransition)return false;if(next==='ranked'&&profile&&K.access(profile)){notify(K.access(profile));return false;}if(openingActive)return false;if(next==='exploration'&&encounterContext&&battleLaunched&&!ended){notify('Trận chiến đang diễn ra. Bấm Quay lại trận chiến để tiếp tục.');return false;}return true;},rankedOpened(){rankedUI.render();},inventoryOpened(){exploration?.bag();commerce?.inventory();},questsOpened(){questUI?.render();},companionsOpened(){companionUI.render();},
   viewChanged(next){cancelArenaPan();if(next!=='ranked')rankedUI.close();questUI?.close();globalThis.RemnantUI.closeModal($('#battle-report'));if(['battle','exploration'].includes(next))lastAdventure=next;activeView=next;exploration?.setVisible(next==='exploration');resetChoice();},enterBattle(){if(!battleLaunched){battleLaunched=true;currentOrder=R.rollInitiative(units());C.beginBattle(units(),currentOrder,combatContext);turnIndex=0;turn=currentOrder[0].id;captureRanked(false);runTurnCycle(epoch);}else renderUI();},
@@ -215,6 +215,11 @@ document.addEventListener('click',event=>{if(battleTransition&&!$('#battle-loadi
 function finishRanked(outcome){globalThis.RemnantZagreus.cleanup(combatContext);
  if(ended||!arenaMatch())return;
  const alive=[mainHero,...allies.filter(a=>a.controllable&&!a.sativaReanimated)],dominance=outcome==='win'?alive.reduce((n,a)=>n+Math.max(0,a.hp)/a.maxhp,0)/alive.length*.1:0;
+ if(cloud?.active&&cloud.season&&performance.now()>=cloud.season.deadline){
+  profile.relz=Math.min(E.MAX_RELZ,profile.relz+arenaMatch().stake);
+  profile.ranked.current=null;
+  ended=true;saveProfile();returnRanked();notify('Mùa giải đã kết thúc. Đã hoàn tiền cọc.');return;
+ }
  const result=K.settle(profile,outcome,dominance);if(!result)return;
  epoch++;ended=true;globalThis.RemnantZagreus.cleanup(combatContext);globalThis.RemnantSativa.cleanup(combatContext);busy=false;cycleRunning=false;mode=null;pending=null;confirmOpen=false;
  $('#result').hidden=false;$('#result-title').textContent={win:'Chiến thắng Đấu trường',loss:'Thất bại Đấu trường',draw:'Trận đấu hòa'}[outcome];
@@ -304,7 +309,12 @@ function lockOpeningUI(locked){for(const selector of ['.app-navigation','.topbar
 function renderOpening(){const index=profile.opening.index;$('#opening-text').innerHTML=OPENING_PAGES[index].map(text=>`<p>${escapeHTML(text)}</p>`).join('');$('#opening-progress').textContent=`${String(index+1).padStart(2,'0')} / 05`;$('#opening-next').textContent=index===4?'TIẾP TỤC →':'Tiếp tục →';$('#opening-next').focus();}
 function startOpening(){profile.world=globalThis.RemnantWorld.normalize(profile.world);profile.world.zoneId='solgaard';profile.world.positions.solgaard={x:52,y:20.3};profile.opening={completed:false,index:clamp(Math.floor(Number(profile.opening?.index)||0),0,4)};exploration.reset();menus.show('exploration');openingActive=true;lockOpeningUI(true);$('#opening-scene').hidden=false;renderOpening();saveProfile();}
 function advanceOpening(){if(!openingActive)return;if(profile.opening.index<4){profile.opening.index++;renderOpening();saveProfile();return;}profile.opening.completed=true;openingActive=false;$('#opening-scene').hidden=true;lockOpeningUI(false);saveProfile();exploration.step(0);$('#exploration-field').focus();}
-function enterGame(nextProfile,{test=false}={}){if(test&&(!testUnlocked||cloud?.active))return;const next=normalizeProfile(nextProfile,{test});if(!next)return;playingTest=test;creatorTest=test;profile=next;$('#test-session-bar').hidden=!test;closeNewGamePrompt(false);const refunded=profile.refundedSkills;delete profile.refundedSkills;saveProfile();if(refunded)notify('Cây kỹ năng đã đổi: điểm cũ đã được hoàn lại. Hãy học và gắn kỹ năng mới.');$('#character-screen').hidden=true;battleLaunched=false;lastAdventure=null;encounterContext=null;exploration.reset();companionUI.reset();init();menus.reset();if(!test&&profile.opening?.completed===false)startOpening();else if(K.normalize(profile).current?.status==='active')launchRanked();else menus.show('exploration');}
+function enterGame(nextProfile,{test=false}={}){if(test&&(!testUnlocked||cloud?.active))return;const next=normalizeProfile(nextProfile,{test});if(!next)return;playingTest=test;creatorTest=test;profile=next;
+ if(cloud?.active&&cloud.season){
+  const reward=K.syncSeason(profile,cloud.season);
+  if(reward)notify('Thưởng mùa giải +'+E.format(reward)+' Relz');
+ }
+ $('#test-session-bar').hidden=!test;closeNewGamePrompt(false);const refunded=profile.refundedSkills;delete profile.refundedSkills;saveProfile();if(refunded)notify('Cây kỹ năng đã đổi: điểm cũ đã được hoàn lại. Hãy học và gắn kỹ năng mới.');$('#character-screen').hidden=true;battleLaunched=false;lastAdventure=null;encounterContext=null;exploration.reset();companionUI.reset();init();menus.reset();if(!test&&profile.opening?.completed===false)startOpening();else if(K.normalize(profile).current?.status==='active')launchRanked();else menus.show('exploration');}
 function buildSkills(){const basic=hero.companionId||hero.sativaReanimated?hero.basic:R.basicAttack(battleProfile().classId);hero.basic=basic;if(!hero.companionId&&!hero.sativaReanimated){const active=P.learnedSkills(battleProfile());hero.activeSkills=[0,1,2,3].map(i=>active.find(skill=>skill.id===battleProfile().loadout[i])||null);}skills=[{id:'move',name:'Di chuyển',icon:'↗',type:'move',kind:'move'},basic,...M.skillList(hero,hero.activeSkills)].map((skill,index)=>skill?{...skill,key:String(index+1)}:null);itemAbilities=[0,1,2,3].map(i=>{const item=E.ability(profile,i);return item?{...item,key:['7','8','9','0'][i]}:null;});}
 function placeUnits(){
  const occupied=[],displaced=[];

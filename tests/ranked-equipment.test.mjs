@@ -34,9 +34,12 @@ test('ranked outfits mix rarities, improve with rank, include coherent signature
  assert.equal(seenRarities.size,6);assert.ok(mixed>250);assert.ok(signature>50&&hybrid>30);assert.deepEqual([...seenGroups].sort(),[2,4,6,7]);assert.ok(averages[9]>averages[0]+3);assert.ok(averages[7]>averages[3]);
 });
 for(const standalone of [false,true])test(`match inspection describes randomized, class-focused mixed gear and keeps the saved opponent (${standalone?'packaged':'modules'})`,async()=>{
- const h=setup({create:false,battle:false,standalone,saved:{version:10,name:'Astra',classId:'Wizard',level:65,relz:10000,ranks:{},opening:{completed:true}}});try{
-  const {RemnantRanked:K,RemnantGame:G,RemnantProgression:P}=h.window,key='remnant-character-v4';h.$('#continue-character').click();let p=JSON.parse(h.window.localStorage.getItem(key));p.ranked={season:K.SEASON,rating:2700,placements:['win','win','win']};const m=K.match(p,rng(720));
-  const original=plain(m.opponent);h.window.localStorage.setItem(key,JSON.stringify(p));h.$('#continue-character').click();G.navigate('ranked');assert.match(h.$('.ranked-gear-explanation').textContent,/ngẫu nhiên theo class và hạng/);h.$('#ranked-inspect').click();
+ const {P,K}=model(),p=fresh(P,'Wizard',65);
+ p.relz=10000;p.ranked={season:K.SEASON,rating:2700,placements:['win','win','win']};
+ const original=plain(K.match(p,rng(720)).opponent);
+ // Home reads the save at startup, so queue the opponent before booting the UI.
+ const h=setup({create:false,battle:false,standalone,saved:plain(p)});try{
+  const G=h.window.RemnantGame,key='remnant-character-v4';h.$('#continue-character').click();G.navigate('ranked');assert.match(h.$('.ranked-gear-explanation').textContent,/ngẫu nhiên theo class và hạng/);h.$('#ranked-inspect').click();
   assert.match(h.$('.ranked-gear-summary').textContent,/Ưu tiên.*Cường hóa \+\d/);assert.match(h.$('.ranked-gear-explanation').textContent,/cường hóa ngẫu nhiên/);assert.equal(h.window.document.querySelectorAll('.ranked-equipment>span').length,7);assert.ok([...h.window.document.querySelectorAll('.ranked-equipment small')].every(e=>/Lv\./.test(e.textContent)));
   const actual=JSON.parse(h.window.localStorage.getItem(key)).ranked.current.opponent;assert.deepEqual(plain(actual),original);assert.deepEqual(plain(P.equippedItems(actual.profile)),plain(P.equippedItems(original.profile)));
  }finally{h.window.close();}

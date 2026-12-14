@@ -25,3 +25,17 @@ Icon hiển thị trên tab trình duyệt. File `dist/assets/rote-icon.ico` có
 - **Đồng Hành:** mở khóa, huấn luyện, nâng kỹ năng và trang bị; mang một Đồng Hành vào đội và trực tiếp điều khiển trong combat.
 - **Trang bị và chế biến:** thu thập nguyên liệu, chế tạo, phân giải, cường hóa đến +12, chuyển dịch và trao đổi bộ trấn phái; nấu ăn và chế thuốc tại các NPC chuyên trách.
 - **Đấu trường xếp hạng từ Lv30:** ba trận phân hạng đầu mùa, đối thủ mô phỏng cùng Đồng Hành, đặt cọc Relz và mười hạng đấu.
+
+## Đấu trường mùa giải
+
+Đấu trường mở ở Lv30. Mùa 1 diễn ra từ 14/12/2026 đến hết 14/01/2027 theo giờ Việt Nam. Các mùa sau dài 30 ngày. Hoàn thành 3 trận phân hạng để được xếp hạng. Xem vị trí, điểm, số trận và tỉ lệ thắng trong **Lịch sử giải đấu**.
+
+AI điều khiển đội hình từ lần đấu gần nhất của người chơi khác hoặc điều khiển bot. Chỉ người chủ động ghép trận thay đổi điểm. Bot lấp chỗ trống của Top 50 và có nhãn BOT. Server thử nghiệm không ghi điểm vào bảng chung.
+
+### Kích hoạt trên Supabase
+
+Với dự án đã có bảng `rote_saves`, chạy [arena.sql](supabase/arena.sql) trong SQL Editor. Với dự án mới, chạy [setup.sql](supabase/setup.sql) trước. Có thể chạy lại arena.sql mà không xóa điểm. Mốc mùa tính trực tiếp bằng giờ PostgreSQL, không cần bật Cron. Trang đấu trường cập nhật mỗi phút hoặc khi bấm **Làm mới**. Khi chưa cài hàm máy chủ, game hiển thị bảng mô phỏng.
+
+Kết quả và đội hình được ghi khi đồng bộ trận đấu. Thưởng từ 500 Relz ở Sắt, tăng 250 Relz mỗi hạng, tối đa 2.750 Relz ở Thách Đấu. Nhân vật đã phân hạng nhận thưởng khi trở lại sau khi mùa kết thúc. Các trận đang dở khi qua mùa được hoàn cọc.
+
+Bản Alpha vẫn xử lý trận đấu trên trình duyệt. Máy chủ kiểm tra mùa, số thứ tự trận và giới hạn biến động điểm nhưng chưa xác minh độc lập diễn biến trận đấu.

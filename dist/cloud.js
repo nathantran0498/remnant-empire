@@ -27,15 +27,27 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate}) {
   $('#cloud-state').textContent=text;
   $('#cloud-sync').textContent=text;
  }
+ let season=null,renewal=null;
+ async function authorize(){
+  if(renewal)return renewal;
+  if(session.expires_at>Date.now()/1000+60||!session.refresh_token)return;
+  renewal=api('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token}).then(next=>{
+   if(next?.user?.id!==session.user.id)throw Error('Phiên đăng nhập đã hết hạn.');
+   session=next;
+  }).finally(()=>{renewal=null;});
+  return renewal;
+ }
+ async function arena(){
+  if(!session||!await flush())throw Error('Chưa đồng bộ tài khoản.');
+  await authorize();
+  season=globalThis.RemnantRanked.calendar(await api('/rest/v1/rpc/rote_arena',{},session.access_token));
+  return season;
+ }
  async function write(){
   while(pending && !blocked){
    const snapshot=pending;
    if(snapshot!==last){
-    if(session.expires_at<=Date.now()/1000+60){
-     const next=await api('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token});
-     if(next?.user?.id!==session.user.id)throw Error('Phiên đăng nhập đã hết hạn.');
-     session=next;
-    }
+    await authorize();
     const save_data={format:'rote-character-save',version:1,mode:'normal',savedAt:new Date().toISOString(),character:JSON.parse(snapshot)};
     const rows=await api(table+(revision?owner()+'&revision=eq.'+revision:''),{save_data},session.access_token,revision?'PATCH':'POST');
     if(rows?.length!==1 || rows[0].revision!==revision+1)throw Object.assign(Error(),{status:409});
@@ -146,6 +158,7 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate}) {
    session=token;revision=row?.revision||0;
    $('#cloud-email').textContent=email;
    status(row?'Đã tải nhân vật':'Chưa tạo nhân vật');
+   if(choice?.character.level>=30)await arena().catch(()=>{});
    onLogin(choice);
    if(local){
     $('#cloud-form').hidden=true;$('#cloud-choice').hidden=false;
@@ -168,5 +181,5 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate}) {
   history.replaceState(null,'',location.pathname+location.search);
   auth(false);message.textContent=failed?'Liên kết không còn hợp lệ.':'Email đã xác nhận. Hãy đăng nhập để tiếp tục.';
  }
- return {get active(){return !!session;},render,save,flush};
+ return {get active(){return !!session;},get season(){return season;},arena,render,save,flush};
 };
