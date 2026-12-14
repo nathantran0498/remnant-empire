@@ -37,6 +37,12 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate}) {
   }).finally(()=>{renewal=null;});
   return renewal;
  }
+ const device=globalThis.crypto?.randomUUID?.();
+ async function social(action='list',target=''){
+  if(!session||!device)throw Error('Login required');
+  await authorize();
+  return api('/rest/v1/rpc/rote_friends',{action,target,device_id:device},session.access_token);
+ }
  async function arena(){
   if(!session||!await flush())throw Error('Chưa đồng bộ tài khoản.');
   await authorize();
@@ -124,6 +130,7 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate}) {
   const button=$('#cloud-logout');button.disabled=true;
   if(!await flush()&&!confirm('Tiến trình chưa lưu sẽ mất. Vẫn đăng xuất?')){button.disabled=false;return;}
   pending='';
+  await social('leave').catch(()=>{});
   // This tab owns the session. Never revoke other devices.
   api('/auth/v1/logout?scope=local',{},session.access_token).catch(()=>{});
   location.reload();
@@ -181,5 +188,5 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate}) {
   history.replaceState(null,'',location.pathname+location.search);
   auth(false);message.textContent=failed?'Liên kết không còn hợp lệ.':'Email đã xác nhận. Hãy đăng nhập để tiếp tục.';
  }
- return {get active(){return !!session;},get season(){return season;},arena,render,save,flush};
+ return {get active(){return !!session;},get season(){return season;},arena,social,render,save,flush};
 };

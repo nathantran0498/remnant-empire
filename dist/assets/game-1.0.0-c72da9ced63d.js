@@ -4689,6 +4689,157 @@ root.RemnantCaster={D,syncEnergy,twins,healed,fields,touch,blocksSight,sequenceC
 })(globalThis);
 
 ;
+/* friends.js */
+(function(root){
+'use strict';
+const R=root.RemnantRules,P=root.RemnantProgression,$=s=>document.querySelector(s),esc=v=>R.escapeHTML(String(v));
+const valid=/^[\p{L}\p{N}][\p{L}\p{N}\p{M} _'-]{1,23}#[0-9]{4}$/u;
+const label=h=>esc(h.slice(0,-5))+'<span class="friend-tag">'+esc(h.slice(-5))+'</span>';
+function avatar(row){
+ return `<span class="friend-avatar">${root.RemnantActors.combatPortrait({classId:row.classId,gender:row.gender})}${row.state==='friend'?`<i class="${row.online?'present':''}" title="${row.online?'Online':'Offline'}"></i>`:''}</span>`;
+}
+function rankInfo(row){
+ if(!row?.placed)return '<b>Chưa phân hạng</b>';
+ const K=root.RemnantRanked,rank=K.rankAt(row.rating);
+ const ahead=K.top50(Array(Math.min(row.players,50)).fill({rating:0}),row.number).filter(b=>b.bot&&b.rating>row.rating).length;
+ return `<div class="friend-rank">${K.crest(rank)}<b>${rank.label}</b><span>${root.RemnantEconomy.format(row.rating)} điểm</span><strong>#${row.position+ahead}</strong></div>`;
+}
+function profileHTML(row){
+ const equipment=Object.fromEntries(P.SLOTS.map(s=>[s.id,row.equipment?.[s.id]]).filter(([,id])=>typeof id==='string'&&id.startsWith('gear-')&&id.length<200));
+ const p=P.normalizeProgress({name:row.handle.slice(0,-5),version:10,inventoryVersion:1,classId:row.classId,level:row.level,ranks:row.ranks,equipment,gearCounts:Object.fromEntries(Object.values(equipment).map(id=>[id,1]))});
+ const stats=P.characterStats(p),gear=P.equippedItems(p);
+ return `<div class="friend-columns"><div><h3>Chỉ số nhân vật</h3><div class="friend-stats">${[...R.STAT_SCHEMA,...R.EXTRA_STATS].map(([id,name])=>`<div>${name}<b>${P.formatStat(id,stats[id])}</b></div>`).join('')}</div></div>
+ <div><h3>Trang bị hiện tại</h3>${P.SLOTS.map(slot=>{
+  const item=gear.find(g=>g.slot===slot.id);
+  if(!item)return `<div class="friend-slot"><i>◇</i>${slot.name} · Trống</div>`;
+  return `<button class="friend-slot" data-gear-details="${esc(root.RemnantEconomy.gearHTML(item))}">${root.RemnantItemArt.gear(item)}<div><b style="color:${P.RARITIES.find(r=>r.id===item.rarity).color}">${esc(item.name)}</b><small>${slot.name} · Lv.${item.requiredLevel} · ${item.rarity}</small></div><span aria-hidden="true">›</span></button>`;
+ }).join('')}</div></div>`;
+}
+function create({cloud,profile,notify}){
+ const nav=$('.nav-pages [data-view="friends"]'),ribbon=$('#friend-ribbon');
+ $('#battle-view').insertAdjacentHTML('beforebegin',`<section id="friends-view" class="workspace-view" hidden>
+ <header><div><span class="eyebrow">HÀNH TRÌNH / KẾT NỐI</span><h1>Bạn bè</h1></div><button class="primary" id="friend-add">＋ Thêm bạn</button></header>
+ <div id="friend-me"></div><div id="friend-tabs"></div><div id="friend-message" role="status"></div><div id="friend-list"></div></section>`);
+ document.body.insertAdjacentHTML('beforeend','<dialog id="friend-dialog" aria-labelledby="friend-title"></dialog>');
+ const dialog=$('#friend-dialog'),message=$('#friend-message');
+ let data=null,tab='friend',timer=null,active=false,waiting=false,issue='',opened=null;
+ const tag=()=>cloud?.active&&data?data.handle.slice(-5):'';
+ const subset=state=>data?.people.filter(r=>r.state===state)||[];
+ const person=h=>data?.people.find(r=>r.handle===h);
+ const job=(action,r,text)=>`<button type="button" data-social="${action}" data-handle="${esc(r.handle)}" ${waiting?'disabled':''}>${text}</button>`;
+ function draw(){
+  const received=subset('received').length;
+  ribbon.hidden=!received;ribbon.textContent=received;
+  nav.setAttribute('aria-label',received?'Bạn Bè · '+received+' lời mời':'Bạn Bè');
+  if(!active)return;
+  const friends=subset('friend').sort((a,b)=>Number(b.online)-Number(a.online)||a.handle.localeCompare(b.handle,'vi'));
+  const online=friends.filter(r=>r.online).length;
+  $('#friend-add').hidden=!data;
+  $('#friend-me').innerHTML=data?`<div><small>Mã kết bạn của bạn</small><b>${label(data.handle)}</b><button id="copy-handle">Sao chép</button></div><span><i></i>${online} / ${friends.length} đang online</span>`:'';
+  $('#friend-me').hidden=!data;
+  $('#friend-tabs').innerHTML=data?Object.entries({friend:'Bạn bè',received:'Lời mời',sent:'Đã gửi'}).map(([id,title])=>`<button data-tab="${id}" aria-pressed="${id===tab}">${title} <b>${subset(id).length}</b></button>`).join(''):'';
+  message.textContent=cloud?.active?(issue||(!data?'Đang tải danh sách…':'')):'Đăng nhập bằng email để kết bạn và xem hồ sơ người chơi.';
+  if(issue&&cloud?.active)message.insertAdjacentHTML('beforeend',' <button id="friends-retry">Thử lại</button>');
+  const rows=tab==='friend'?friends:subset(tab);
+  $('#friend-list').innerHTML=rows.map(r=>`<article>${avatar(r)}<div class="friend-id"><b>${label(r.handle)}</b><small>${esc(r.classId)} · Lv.${Number(r.level)}${r.state==='friend'?' · '+(r.online?'Online':'Offline'):r.state==='received'?' · Muốn kết bạn':' · Đang chờ'}</small></div>
+  <div class="friend-actions">${tab==='friend'?job('profile',r,'Xem hồ sơ'):tab==='received'?job('accept',r,'Chấp nhận')+job('decline',r,'Từ chối'):job('cancel',r,'Thu hồi')}</div></article>`).join('')||(data?`<div class="friends-empty">${{friend:'Chưa có bạn bè. Chọn Thêm bạn để gửi lời mời.',received:'Không có lời mời mới.',sent:'Không có lời mời đang chờ.'}[tab]}</div>`:'');
+ }
+ function popup(content){
+  dialog.innerHTML='<button data-close aria-label="Đóng" class="friend-close">×</button>'+content;
+  if(!dialog.open)dialog.showModal();
+ }
+ function details(row){
+  opened=row;
+  const current=row.history.find(h=>h.number===row.season);
+  popup(`<header>${avatar({...row,...person(row.handle)})}<div><h2 id="friend-title">${label(row.handle)}</h2><small>${esc(row.classId)} · Lv.${Number(row.level)}</small></div></header>
+   <div class="friend-standing"><small>ĐẤU TRƯỜNG · MÙA ${Number(row.season)}</small>${rankInfo(current)}</div>
+   <div class="friend-switch"><button aria-pressed="true" data-section="stats">Hồ sơ</button><button aria-pressed="false" data-section="history">Lịch sử xếp hạng</button></div>
+   <section data-pane="stats">${profileHTML(row)}</section>
+   <section data-pane="history" hidden>${row.history.map(h=>`<div class="friend-season"><b>Mùa ${Number(h.number)}</b>${rankInfo(h)}<small>Thắng ${Number(h.wins)} / ${Number(h.games)} trận · ${h.games?(100*h.wins/h.games).toLocaleString('vi-VN',{maximumFractionDigits:1}):0}%</small></div>`).join('')||'<p>Chưa có trận xếp hạng.</p>'}</section>
+   <footer><button id="friend-remove">Hủy kết bạn</button></footer>`);
+ }
+ let polling;
+ function request(action='list',target=''){
+  if(action!=='list')return polling?polling.then(()=>send(action,target)):send(action,target);
+  if(!polling)polling=send(action,target).finally(()=>{polling=null;});
+  return polling;
+ }
+ async function send(action,target){
+  if(!cloud?.active||waiting)return;
+  waiting=true;
+  const form=dialog.querySelector('form');
+  if(form)form.querySelector('button').disabled=true;
+  try{
+   const result=await cloud.social(action,target);
+   const errors={self:'Bạn không thể tự kết bạn.',missing:'Không tìm thấy nhân vật. Kiểm tra lại tên và mã số.',duplicate:'Đã là bạn bè hoặc đã có lời mời đang chờ.',wait:'Vui lòng chờ 2 giây rồi thử lại.',private:'Chỉ bạn bè mới xem được hồ sơ.',changed:'Lời mời đã được xử lý.'};
+   if(result.error)throw Error(errors[result.error]||'Không thể xử lý yêu cầu.');
+   if(action==='profile'){
+    if(active&&person(target)?.state==='friend'&&result.handle===target&&Object.hasOwn(R.CLASSES,result.classId))details(result);
+    return;
+   }
+   if(!valid.test(result.handle)||!Array.isArray(result.people))throw Error('Chưa kết nối được dịch vụ bạn bè.');
+   result.people=result.people.filter(r=>valid.test(r.handle)&&Object.hasOwn(R.CLASSES,r.classId));
+   const old=data;
+   data=result;issue='';
+   if(action==='invite'){tab='sent';dialog.close();}
+   if(action==='remove')dialog.close();
+   if(opened&&person(opened.handle)?.state!=='friend')dialog.close();
+   if(old&&subset('received').some(r=>!old.people.some(o=>o.handle===r.handle&&o.state==='received')))notify('Bạn có lời mời kết bạn mới.');
+   if(action!=='list')notify(({invite:'Đã gửi lời mời.',accept:'Đã trở thành bạn bè.',decline:'Đã từ chối lời mời.',cancel:'Đã thu hồi lời mời.',remove:'Đã hủy kết bạn.'})[action]);
+   if(profile())$('#nav-name').textContent=profile().name+tag();
+   const heading=$('#character-heading .friend-tag');if(heading)heading.textContent=tag();
+   const home=$('.home-play-copy>span');if(home&&data)home.textContent=home.textContent.replace(/^.*? – /,()=>data.handle+' – ');
+  }catch(e){
+   const text=e.status?'Chưa kết nối được dịch vụ bạn bè.':e.message;
+   if(form&&action==='invite')form.querySelector('p').textContent=text;
+   else issue=text;
+  }finally{waiting=false;if(form)form.querySelector('button').disabled=false;draw();}
+ }
+ function start(){
+  if(!cloud?.active||timer)return;
+  cloud.flush().then(ok=>{if(ok)request();else{issue='Chưa đồng bộ nhân vật.';draw();}});
+  timer=root.setInterval(()=>{if(!document.hidden)request();},30000);
+ }
+ document.addEventListener('visibilitychange',()=>{if(timer&&!document.hidden)request();});
+ $('#friends-view').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.tab){tab=b.dataset.tab;draw();}
+  if(b.dataset.social)request(b.dataset.social,b.dataset.handle);
+  if(b.id==='friends-retry')request();
+  if(b.id==='copy-handle'){try{await navigator.clipboard.writeText(data.handle);notify('Đã sao chép mã kết bạn.');}catch{notify(data.handle);}}
+  if(b.id==='friend-add'){
+   popup(`<span class="eyebrow">KẾT NỐI</span><h2 id="friend-title">Thêm bạn</h2><form><label>Tên nhân vật và mã số<input required autofocus maxlength="29" placeholder="Ví dụ: Alaric#0427" autocomplete="off"></label><p role="status">Nhập đúng tên, dấu # và 4 chữ số.</p><button class="primary">Gửi lời mời</button></form>`);
+   dialog.querySelector('form').onsubmit=event=>{event.preventDefault();const h=dialog.querySelector('input').value.trim().normalize('NFC');
+    if(!valid.test(h)||h===data.handle){dialog.querySelector('p').textContent=h===data.handle?'Bạn không thể tự kết bạn.':'Mã không hợp lệ. Ví dụ Alaric#0427.';return;}
+    request('invite',h);
+   };
+  }
+ });
+ const itemDialog=document.createElement('dialog');
+ itemDialog.id='friend-gear';
+ itemDialog.setAttribute('aria-label','Chi tiết trang bị');
+ document.body.append(itemDialog);
+ itemDialog.onclick=e=>{if(e.target.closest('button'))itemDialog.close();};
+ dialog.onclose=()=>{itemDialog.close();opened=null;};
+ dialog.onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.gearDetails){
+   itemDialog.innerHTML='<button aria-label="Đóng">×</button>'+b.dataset.gearDetails;
+   itemDialog.showModal();
+  }
+  if(b.hasAttribute('data-close'))dialog.close();
+  if(b.dataset.section){
+   for(const btn of dialog.querySelectorAll('[data-section]'))btn.setAttribute('aria-pressed',btn===b);
+   for(const pane of dialog.querySelectorAll('[data-pane]'))pane.hidden=pane.dataset.pane!==b.dataset.section;
+  }
+  if(b.id==='friend-remove'&&confirm('Hủy kết bạn với '+opened.handle+'?'))request('remove',opened.handle);
+ };
+ return {start,tag,navigate(next){active=next==='friends';if(active){draw();if(timer)request();}else if(dialog.open)dialog.close();}};
+}
+root.RemnantFriends={create,rankInfo};
+})(globalThis);
+
+;
 /* menus.js */
 (function(root){
   'use strict';
@@ -4697,30 +4848,44 @@ root.RemnantCaster={D,syncEnergy,twins,healed,fields,touch,blocksSight,sequenceC
   const rarityOf=item=>P.RARITIES.find(r=>r.id===item.rarity);
   const itemIcon=item=>root.RemnantItemArt.gear(item);
   function prepareNavigation(){
-    const paths={character:'M20 21v-2a5 5 0 0 0-5-5H9a5 5 0 0 0-5 5v2M16 6a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',companions:'M15 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM16 3a4 4 0 0 1 0 8m5 10v-2a4 4 0 0 0-3-3.87',skills:'m14.5 3 6.5 6.5-10 10-6.5-6.5 10-10ZM13 4l7 7M3 21l4-4m-4-5 9 9',inventory:'M5 7h14l2 14H3L5 7ZM8 8V6a4 4 0 0 1 8 0v2M9 13h6m-6 4h6',quests:'M8 4h11v17H5V4h3Zm1-2h6v4H9V2ZM8 11h8m-8 4h8m-8 4h5'};
-    paths.ranked='M4 3l16 16m0-16L4 19M2 15l7 7m6-20 7 7M2 9l7-7m6 20 7-7';
-    const labels={character:'Nhân vật',companions:'Đồng Hành',skills:'Kỹ năng',inventory:'Túi đồ',quests:'Nhiệm vụ',ranked:'Đấu trường'};
-    document.querySelectorAll('.nav-pages [data-view]').forEach(button=>{const id=button.dataset.view,badge=button.querySelector('#nav-points,#nav-companion-points');button.setAttribute('aria-label',labels[id]);button.innerHTML=`<span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[id]}"/></svg></span><span class="nav-label">${labels[id]}</span><svg class="nav-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>`;if(badge)button.append(badge);});
+    const icons={
+      character:'M5 14V9Q5 4 12 2Q19 4 19 9V14L16 20L13.5 22V14L18 11L12 12L6 11L10.5 14V22L8 20Z M12 3V9M8 7L12 9L16 7',
+      companions:'M12 3L16 7L12 13L8 7ZM8 11L3 7L2 12L6 18L12 22L18 18L22 12L21 7L16 11L12 17ZM3 12L7 15M21 12L17 15M12 17V22',
+      skills:'M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9ZM5 6L4 4L6 5M19 6L20 4L18 5M5 18L4 20L6 19M19 18L20 20L18 19M12 9L14 12L12 15L10 12Z',
+      inventory:'M9 5V3H15V5M4 11L3 18Q3 21 6 21H18Q21 21 21 18L20 11M4 6Q12 3 20 6L21 11L14 14H10L3 11ZM10 12H14V16H10ZM7 14V19M17 14V19',
+      quests:'M5 3H18Q22 3 21 8H17M17 18V6Q17 3 20 3M5 3Q3 3 3 6V18M2 17H14Q14 21 17 21H5Q2 21 2 17ZM17 21Q20 21 20 17H17M7 8H13M7 11H12M7 14H10',
+      friends:'M8 12A4 4 0 1 0 8 4A4 4 0 1 0 8 12ZM2 20V18Q3 14 8 14Q13 14 14 18V20ZM15 5A3.5 3.5 0 1 1 15 12M16 14Q22 14 22 20H17',
+      ranked:'M3 2L7 3L19 16L16 19L3 6ZM13 19L19 13M18 18L22 22M20 22L22 20M14 8L18 3L22 2L21 6L17 11M10 16L7 19L4 16L8 12M4 13L11 20M6 18L2 22M2 20L4 22'
+    };
+    const labels={character:'Nhân vật',companions:'Đồng Hành',skills:'Kỹ năng',inventory:'Túi đồ',quests:'Nhiệm vụ',friends:'Bạn Bè',ranked:'Đấu trường'};
+    $('.nav-pages [data-view="quests"]').insertAdjacentHTML('afterend','<button type="button" data-view="friends"><b id="friend-ribbon" hidden></b></button>');
+    document.querySelectorAll('.nav-pages [data-view]').forEach(button=>{
+      const id=button.dataset.view,badge=button.querySelector('b');
+      button.setAttribute('aria-label',labels[id]);
+      button.innerHTML=`<span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[id]}"/></svg></span><span class="nav-label">${labels[id]}</span><i aria-hidden="true"></i>`;
+      if(badge)button.append(badge);
+    });
   }
   function createMenus(bridge){
     prepareNavigation();
+    const friends=root.RemnantFriends.create(bridge);
     // Current scripts also support a cached document from before class switching.
     if(!$('#change-class'))$('#skill-reset-control').insertAdjacentHTML('beforebegin',`<span id="class-change-control" tabindex="0" data-tooltip-heading="Đổi class" data-tooltip="Lần đầu miễn phí; các lần sau 10,000 Relz"><button id="change-class" class="skill-reset-button" type="button" aria-label="Đổi class" aria-haspopup="dialog" aria-controls="class-change-dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4"/></svg></button></span>`);
     if(!$('#class-change-dialog'))document.body.insertAdjacentHTML('beforeend',`<div id="class-change-dialog" class="world-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="class-change-title" aria-describedby="class-change-description" hidden><div class="world-dialog class-change-dialog"><span class="eyebrow">PHÁT TRIỂN NHÂN VẬT</span><h2 id="class-change-title">Đổi class</h2><p id="class-change-current"></p><p id="class-change-description">Trang bị đang mặc được tháo về túi. Toàn bộ điểm kỹ năng được hoàn lại và các ô kỹ năng mang theo được xóa. Giữ nguyên cấp, XP, vật phẩm và tiến độ nhiệm vụ.</p><div id="class-change-grid" class="class-change-grid" aria-label="Chọn class mới"></div><div id="class-change-preview" class="class-change-preview" aria-live="polite"></div><p id="class-change-price"></p><div id="class-change-wallet" class="shop-wallet"></div><p id="class-change-error" class="skill-reset-error" role="status" aria-live="polite"></p><div class="world-dialog-actions"><button type="button" id="cancel-class-change">Hủy</button><button type="button" id="confirm-class-change" class="primary" disabled>Xác nhận đổi class</button></div></div></div>`);
     let view='character',slot='weapon',itemId=null,skillId=null,pinned=false,hideTimer,suppressSkillFocus=false,pendingReset=null,pendingClassChange=null;
     const profile=()=>bridge.profile();
     const itemName=item=>`<span class="rarity-name" style="--rarity:${rarityOf(item).color}">${esc(item.name)}</span>`;
-    function identity(){const p=profile(),cls=R.CLASSES[p.classId];return `<div class="workspace-identity"><span class="identity-seal" style="--class-color:${cls.color}">${(root.RemnantActors?.html(p)||R.CLASSES[p.classId].icon)}</span><div><span class="eyebrow">HỒ SƠ NHÂN VẬT</span><h1>${esc(p.name)}</h1><p>${p.classId} <span>·</span> Cấp ${p.level} <span>·</span> ${cls.role}</p></div><div class="profile-progress"><b>${p.level===R.MAX_LEVEL?'Cấp tối đa':`${p.xp} / ${R.xpRequired(p.level)} XP`}</b><span class="xp-track"><i style="width:${p.level===R.MAX_LEVEL?100:p.xp/R.xpRequired(p.level)*100}%"></i></span><small>${P.skillPoints(p)} điểm kỹ năng chưa dùng</small></div></div>`;}
-    function refresh(){if(!profile())return;const p=profile();const rankedNav=$('.nav-pages [data-view="ranked"]');if(rankedNav){rankedNav.disabled=p.level<root.RemnantRanked.MIN_LEVEL;rankedNav.setAttribute('aria-label',rankedNav.disabled?'Đấu trường · Mở từ Lv30':'Đấu trường');}$('#nav-avatar').innerHTML=(root.RemnantActors?.html(p)||R.CLASSES[p.classId].icon);$('#nav-name').textContent=p.name;$('#nav-class').textContent=`${p.classId} · Lv.${p.level}`;$('#nav-points').textContent=P.skillPoints(p);$('#nav-points').hidden=!P.skillPoints(p);const companionPoints=root.RemnantCompanions.unspentPoints(p),companionBadge=$('#nav-companion-points');companionBadge.textContent=companionPoints;companionBadge.hidden=!companionPoints;companionBadge.setAttribute('aria-label',`${companionPoints} điểm kỹ năng Đồng Hành chưa dùng`);$('.nav-pages [data-view="companions"]').setAttribute('aria-label',companionPoints?`Đồng Hành, ${companionPoints} điểm kỹ năng chưa dùng`:'Đồng Hành');if(view==='character')renderCharacter();if(view==='skills')renderSkills();if(view==='inventory')bridge.inventoryOpened?.();if(view==='quests')bridge.questsOpened?.();if(view==='companions')bridge.companionsOpened?.();if(view==='ranked')bridge.rankedOpened?.();}
+    function identity(){const p=profile(),cls=R.CLASSES[p.classId];return `<div class="workspace-identity"><span class="identity-seal" style="--class-color:${cls.color}">${(root.RemnantActors?.html(p)||R.CLASSES[p.classId].icon)}</span><div><span class="eyebrow">HỒ SƠ NHÂN VẬT</span><h1>${esc(p.name)}<span class="friend-tag">${esc(friends.tag())}</span></h1><p>${p.classId} <span>·</span> Cấp ${p.level} <span>·</span> ${cls.role}</p></div><div class="profile-progress"><b>${p.level===R.MAX_LEVEL?'Cấp tối đa':`${p.xp} / ${R.xpRequired(p.level)} XP`}</b><span class="xp-track"><i style="width:${p.level===R.MAX_LEVEL?100:p.xp/R.xpRequired(p.level)*100}%"></i></span><small>${P.skillPoints(p)} điểm kỹ năng chưa dùng</small></div></div>`;}
+    function refresh(){if(!profile())return;const p=profile();const rankedNav=$('.nav-pages [data-view="ranked"]');if(rankedNav){rankedNav.disabled=p.level<root.RemnantRanked.MIN_LEVEL;rankedNav.setAttribute('aria-label',rankedNav.disabled?'Đấu trường · Mở từ Lv30':'Đấu trường');}$('#nav-avatar').innerHTML=(root.RemnantActors?.html(p)||R.CLASSES[p.classId].icon);$('#nav-name').textContent=p.name+friends.tag();$('#nav-class').textContent=`${p.classId} · Lv.${p.level}`;$('#nav-points').textContent=P.skillPoints(p);$('#nav-points').hidden=!P.skillPoints(p);const companionPoints=root.RemnantCompanions.unspentPoints(p),companionBadge=$('#nav-companion-points');companionBadge.textContent=companionPoints;companionBadge.hidden=!companionPoints;companionBadge.setAttribute('aria-label',`${companionPoints} điểm kỹ năng Đồng Hành chưa dùng`);$('.nav-pages [data-view="companions"]').setAttribute('aria-label',companionPoints?`Đồng Hành, ${companionPoints} điểm kỹ năng chưa dùng`:'Đồng Hành');if(view==='character')renderCharacter();if(view==='skills')renderSkills();if(view==='inventory')bridge.inventoryOpened?.();if(view==='quests')bridge.questsOpened?.();if(view==='companions')bridge.companionsOpened?.();if(view==='ranked')bridge.rankedOpened?.();}
     function show(next){
       if(!profile())return;
       if(bridge.canNavigate&&!bridge.canNavigate(next))return;
       if(bridge.busy()){bridge.notify('Hãy chờ hành động hiện tại kết thúc.');return;}
       closeSkill();closeSkillReset(false);closeClassChange(false);view=next;
-      for(const id of ['character','companions','skills','inventory','quests','battle','exploration','ranked'])$('#'+id+'-view').hidden=id!==next;
+      for(const id of ['character','companions','skills','inventory','quests','friends','battle','exploration','ranked'])$('#'+id+'-view').hidden=id!==next;
       document.querySelectorAll('[data-view]').forEach(button=>{button.classList.toggle('nav-current',button.dataset.view===next);button.setAttribute('aria-current',button.dataset.view===next?'page':'false');});
-      $('#active-location').textContent={character:'Nhân vật',companions:'Đồng Hành',skills:'Kỹ năng',inventory:'Túi đồ',quests:'Nhiệm vụ',battle:'Chiến trường',exploration:'Thám hiểm',ranked:'Đấu trường'}[next];
-      bridge.viewChanged(next);refresh();
+      $('#active-location').textContent={character:'Nhân vật',companions:'Đồng Hành',skills:'Kỹ năng',inventory:'Túi đồ',quests:'Nhiệm vụ',friends:'Bạn Bè',battle:'Chiến trường',exploration:'Thám hiểm',ranked:'Đấu trường'}[next];
+      bridge.viewChanged(next);refresh();friends.navigate(next);
       if(next==='battle')bridge.enterBattle();
     }
     function renderCharacterStats(candidateId=itemId){
@@ -4851,7 +5016,7 @@ root.RemnantCaster={D,syncEnergy,twins,healed,fields,touch,blocksSight,sequenceC
     addEventListener('scroll',positionItemBubble,{passive:true});
     $('#workspace-change-character').addEventListener('click',()=>bridge.creator());
     globalThis.RemnantUI.registerPopup('skill-bubble',closeSkill);globalThis.RemnantUI.registerPopup('equipment-bubble',(restore=false)=>{const id=itemId;itemId=null;if(profile())renderInventory();else $('#equipment-bubble').hidden=true;if(restore&&id)$(`[data-item="${id}"]`)?.focus();});
-    return {refresh,show,openEquipment(id){const item=P.ownedItems(profile()).find(i=>i.id===id);if(!item)return;slot=item.slot;itemId=id;show('character');},get view(){return view;},reset(){slot='weapon';itemId=null;closeSkill();show('character');}};
+    return {friends,refresh,show,openEquipment(id){const item=P.ownedItems(profile()).find(i=>i.id===id);if(!item)return;slot=item.slot;itemId=id;show('character');},get view(){return view;},reset(){slot='weapon';itemId=null;closeSkill();show('character');}};
   }
   function createCreatorPreview(){
     if(!$('#creator-skill-preview'))document.body.insertAdjacentHTML('beforeend',`<div id="creator-skill-preview" class="world-modal-overlay creator-tree-overlay" role="dialog" aria-modal="true" aria-labelledby="creator-tree-title" hidden><section class="world-dialog creator-tree-dialog"><header class="creator-tree-header"><div id="creator-tree-identity"></div><button type="button" class="bubble-close" id="close-creator-tree" aria-label="Đóng xem trước cây kỹ năng">×</button></header><div class="creator-tree-toolbar"><p>Thử tự do bậc 1–5 · Chỉ số mẫu Lv1, chưa trang bị.</p><div><span id="creator-tree-points" aria-live="polite"></span><button type="button" id="reset-creator-tree">Đặt lại điểm mẫu</button></div></div><div class="creator-tree-body"><div class="creator-tree-scroll" tabindex="0" aria-label="Cây kỹ năng xem trước"><div id="creator-tree-canvas"><svg id="creator-tree-connections" aria-hidden="true"></svg><div id="creator-tree-tiers"></div></div></div><aside id="creator-tree-detail" class="creator-tree-detail" aria-label="Thông tin kỹ năng đang xem" tabindex="0"></aside></div><footer class="creator-tree-footer"><span>Điểm mẫu chỉ dùng để xem trước.</span><button type="button" id="done-creator-tree">Trở lại chọn class</button></footer></section></div>`);
@@ -16638,6 +16803,12 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate}) {
   }).finally(()=>{renewal=null;});
   return renewal;
  }
+ const device=globalThis.crypto?.randomUUID?.();
+ async function social(action='list',target=''){
+  if(!session||!device)throw Error('Login required');
+  await authorize();
+  return api('/rest/v1/rpc/rote_friends',{action,target,device_id:device},session.access_token);
+ }
  async function arena(){
   if(!session||!await flush())throw Error('Chưa đồng bộ tài khoản.');
   await authorize();
@@ -16725,6 +16896,7 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate}) {
   const button=$('#cloud-logout');button.disabled=true;
   if(!await flush()&&!confirm('Tiến trình chưa lưu sẽ mất. Vẫn đăng xuất?')){button.disabled=false;return;}
   pending='';
+  await social('leave').catch(()=>{});
   // This tab owns the session. Never revoke other devices.
   api('/auth/v1/logout?scope=local',{},session.access_token).catch(()=>{});
   location.reload();
@@ -16782,7 +16954,7 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate}) {
   history.replaceState(null,'',location.pathname+location.search);
   auth(false);message.textContent=failed?'Liên kết không còn hợp lệ.':'Email đã xác nhận. Hãy đăng nhập để tiếp tục.';
  }
- return {get active(){return !!session;},get season(){return season;},arena,render,save,flush};
+ return {get active(){return !!session;},get season(){return season;},arena,social,render,save,flush};
 };
 
 ;
@@ -16816,7 +16988,7 @@ function prepareHomeUI(){
  const screen=$('#character-screen'),creator=screen.querySelector('.creator-wrap');creator.id='creator-panel';creator.hidden=true;
  const home=document.createElement('div');home.id='game-home';home.className='game-home';home.innerHTML=`<div class="home-brand"><img src="assets/remnant-logo.png" width="1774" height="887" alt="Remnant of the Empire — Đế Chế Hoang Tàn"></div><span class="eyebrow">ĐẾ CHẾ HOANG TÀN</span><h1 id="home-title">Hành trình đang chờ bạn</h1><p class="home-intro">Trở về Solgaard. Viết tiếp câu chuyện của bạn.</p><div class="home-actions"></div><button type="button" id="new-character">Tạo nhân vật mới <span aria-hidden="true">＋</span></button><button type="button" id="import-save">Tải save lên <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 16v5h16v-5"/></svg></button><input type="file" id="save-file" accept=".json,application/json" hidden><p id="save-message" role="status" aria-live="polite"></p><small class="home-local-note">Nhân vật chơi gần nhất được ghi nhớ trên trình duyệt này.</small>`;
  screen.prepend(home);const resume=$('#continue-character');resume.classList.add('home-play');home.querySelector('.home-actions').append(resume);
- const tools=document.createElement('div');tools.className='nav-save-actions';tools.innerHTML='<button type="button" id="download-save">↓ Tải save nhân vật</button><button type="button" id="game-home-button">⌂ Màn hình chính</button>';$('.nav-bottom').prepend(tools);
+ const tools=document.createElement('div');tools.className='nav-save-actions';tools.innerHTML='<button type="button" id="download-save">Tải save nhân vật</button><button type="button" id="game-home-button">Màn hình chính</button>';$('.nav-bottom').prepend(tools);
 }
 prepareHomeUI();
 const LAST_PLAYED='remnant-last-played-v1',SAVE_FORMAT='rote-character-save',MAX_SAVE_BYTES=5*1024*1024;
@@ -16836,6 +17008,7 @@ const cloud=globalThis.RemnantCloud?.({
   $('#test-session-bar').hidden=true;
   $('#character-name').value='';
   renderHome();
+  if(choice)menus.friends.start();
  },
  onCreate:showCreator
 });
@@ -16852,7 +17025,7 @@ function lastPlayedChoice(){
 function renderHome(){
  const p=homeChoice?.character,button=$('#continue-character');button.hidden=!p;button.disabled=importingSave;
  $('#home-title').textContent=p?'Tiếp nối hành trình':'Hành trình đang chờ bạn';
- if(p){button.innerHTML=`<span class="home-character-art">${globalThis.RemnantActors.portraitHTML(p)}</span><span class="home-play-copy"><b>Bắt đầu chơi</b><span>${escapeHTML(p.name)} – ${escapeHTML(p.classId)} – Lv.${p.level}</span>${homeChoice.mode==='test'?'<small>SERVER THỬ NGHIỆM</small>':''}</span><span class="home-play-arrow" aria-hidden="true">→</span>`;}
+ if(p){button.innerHTML=`<span class="home-character-art">${globalThis.RemnantActors.portraitHTML(p)}</span><span class="home-play-copy"><b>Bắt đầu chơi</b><span>${escapeHTML(p.name+menus.friends.tag())} – ${escapeHTML(p.classId)} – Lv.${p.level}</span>${homeChoice.mode==='test'?'<small>SERVER THỬ NGHIỆM</small>':''}</span><span class="home-play-arrow" aria-hidden="true">→</span>`;}
  $('#new-character').classList.toggle('primary',!p);$('#import-save').disabled=importingSave;$('#new-character').disabled=importingSave;
  cloud?.render(!!p);
  if(directTestEntry&&!cloud?.active){
@@ -16954,7 +17127,7 @@ let battleTransition=false;
 let battleLaunched=false,lastAdventure=null,activeView='character',effectPinned=false,effectAnchor=null,combatInfoQueued=false,arenaResizeQueued=false,encounterContext=null,exploration=null,commerce=null,questUI=null,questKills=new Set();
 const companionUI=CP.createUI({profile:()=>profile,canEdit:()=>canEquip(),notify,changed(){saveProfile();if(!battleLaunched)init();menus.refresh();}});
 const rankedUI=K.createUI({cloud,profile:()=>profile,save:saveProfile,notify,blocked:()=>travelBlockReason(),resume:resumeRanked,start:launchRanked,back:leaveRankedLobby});
-const menus=globalThis.RemnantMenus.createMenus({profile:()=>profile,busy:()=>busy,canEdit:()=>canEquip(),notify,creator:showHome,
+const menus=globalThis.RemnantMenus.createMenus({cloud,profile:()=>profile,busy:()=>busy,canEdit:()=>canEquip(),notify,creator:showHome,
   canNavigate(next){if(battleTransition)return false;if(next==='ranked'&&profile&&K.access(profile)){notify(K.access(profile));return false;}if(openingActive)return false;if(next==='exploration'&&encounterContext&&battleLaunched&&!ended){notify('Trận chiến đang diễn ra. Bấm Quay lại trận chiến để tiếp tục.');return false;}return true;},rankedOpened(){rankedUI.render();},inventoryOpened(){exploration?.bag();commerce?.inventory();},questsOpened(){questUI?.render();},companionsOpened(){companionUI.render();},
   viewChanged(next){cancelArenaPan();if(next!=='ranked')rankedUI.close();questUI?.close();globalThis.RemnantUI.closeModal($('#battle-report'));if(['battle','exploration'].includes(next))lastAdventure=next;activeView=next;exploration?.setVisible(next==='exploration');resetChoice();},enterBattle(){if(!battleLaunched){battleLaunched=true;currentOrder=R.rollInitiative(units());C.beginBattle(units(),currentOrder,combatContext);turnIndex=0;turn=currentOrder[0].id;captureRanked(false);runTurnCycle(epoch);}else renderUI();},
   changed(kind){saveProfile();if(kind==='class-change'){const cls=CLASSES[profile.classId];Object.assign(mainHero,{classId:profile.classId,role:cls.role,icon:cls.icon,buffs:{},statuses:{},shield:0,turnMoveBonus:0});mainHero.cooldowns={};if(hero===mainHero)cooldowns=mainHero.cooldowns;traps=[];zones=[];selected=null;}refreshHeroStats();buildSkills();resetChoice();}
@@ -17103,7 +17276,7 @@ function enterGame(nextProfile,{test=false}={}){if(test&&(!testUnlocked||cloud?.
   const reward=K.syncSeason(profile,cloud.season);
   if(reward)notify('Thưởng mùa giải +'+E.format(reward)+' Relz');
  }
- $('#test-session-bar').hidden=!test;closeNewGamePrompt(false);const refunded=profile.refundedSkills;delete profile.refundedSkills;saveProfile();if(refunded)notify('Cây kỹ năng đã đổi: điểm cũ đã được hoàn lại. Hãy học và gắn kỹ năng mới.');$('#character-screen').hidden=true;battleLaunched=false;lastAdventure=null;encounterContext=null;exploration.reset();companionUI.reset();init();menus.reset();if(!test&&profile.opening?.completed===false)startOpening();else if(K.normalize(profile).current?.status==='active')launchRanked();else menus.show('exploration');}
+ $('#test-session-bar').hidden=!test;closeNewGamePrompt(false);const refunded=profile.refundedSkills;delete profile.refundedSkills;saveProfile();if(refunded)notify('Cây kỹ năng đã đổi: điểm cũ đã được hoàn lại. Hãy học và gắn kỹ năng mới.');$('#character-screen').hidden=true;battleLaunched=false;lastAdventure=null;encounterContext=null;exploration.reset();companionUI.reset();init();menus.reset();if(cloud?.active)menus.friends.start();if(!test&&profile.opening?.completed===false)startOpening();else if(K.normalize(profile).current?.status==='active')launchRanked();else menus.show('exploration');}
 function buildSkills(){const basic=hero.companionId||hero.sativaReanimated?hero.basic:R.basicAttack(battleProfile().classId);hero.basic=basic;if(!hero.companionId&&!hero.sativaReanimated){const active=P.learnedSkills(battleProfile());hero.activeSkills=[0,1,2,3].map(i=>active.find(skill=>skill.id===battleProfile().loadout[i])||null);}skills=[{id:'move',name:'Di chuyển',icon:'↗',type:'move',kind:'move'},basic,...M.skillList(hero,hero.activeSkills)].map((skill,index)=>skill?{...skill,key:String(index+1)}:null);itemAbilities=[0,1,2,3].map(i=>{const item=E.ability(profile,i);return item?{...item,key:['7','8','9','0'][i]}:null;});}
 function placeUnits(){
  const occupied=[],displaced=[];
