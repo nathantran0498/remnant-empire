@@ -16,7 +16,7 @@ function profileHTML(row){
  const equipment=Object.fromEntries(P.SLOTS.map(s=>[s.id,row.equipment?.[s.id]]).filter(([,id])=>typeof id==='string'&&id.startsWith('gear-')&&id.length<200));
  const p=P.normalizeProgress({name:row.handle.slice(0,-5),version:10,inventoryVersion:1,classId:row.classId,level:row.level,ranks:row.ranks,equipment,gearCounts:Object.fromEntries(Object.values(equipment).map(id=>[id,1]))});
  const stats=P.characterStats(p),gear=P.equippedItems(p);
- return `<div class="friend-columns"><div><h3>Chỉ số nhân vật</h3><div class="friend-stats">${[...R.STAT_SCHEMA,...R.EXTRA_STATS].map(([id,name])=>`<div>${name}<b>${P.formatStat(id,stats[id])}</b></div>`).join('')}</div></div>
+ return `<div class="friend-columns"><div><h3>Chỉ số nhân vật</h3><div class="friend-stats">${[...R.STAT_SCHEMA,...R.GEAR_STATS].map(([id,name])=>`<div>${name}<b>${P.formatStat(id,stats[id])}</b></div>`).join('')}</div></div>
  <div><h3>Trang bị hiện tại</h3>${P.SLOTS.map(slot=>{
   const item=gear.find(g=>g.slot===slot.id);
   if(!item)return `<div class="friend-slot"><i>◇</i>${slot.name} · Trống</div>`;

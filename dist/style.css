@@ -1752,3 +1752,44 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 #cloud-login .home-play-copy span{font-size:13px}
 #turn-timer:not([hidden]){display:grid;place-items:center;flex:0 0 42px;height:30px;border:1px solid #ac915b;border-radius:8px;background:#18221e;color:#ffe19a;font:bold 15px/1 monospace}
 #turn-timer.urgent{color:#ffb8aa;background:#49241f;border-color:#ee866c}
+
+/* Character sheet: keep comparison and equipment details in the same flow. */
+#character-heading .workspace-identity{background:linear-gradient(105deg,#283f30,#172d24);padding:16px 20px;border:1px solid #536448;border-radius:10px;margin:12px 0 16px}
+#character-heading .identity-seal{overflow:hidden;border:2px solid #dbbe7b;display:flex;justify-content:center}
+#character-view .character-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.13fr) minmax(0,1.3fr);gap:14px;align-items:stretch}
+#character-view :is(.sheet-panel,.gear-panel,.doll-panel){grid-area:auto;padding:16px;min-width:0;order:0;background:#192e25;border:1px solid #526347;border-radius:10px}
+#character-view .workspace-panel-title{flex-wrap:wrap;gap:6px}
+#character-view .workspace-panel-title h2{font-size:16px}
+#character-view .stat-group-label{font-size:10px;letter-spacing:1px;color:#ebca84;margin:16px 0 4px}
+#character-view .stat-row{min-height:33px;font-size:12px}
+#character-view #equipment-slots{grid-template-columns:minmax(0,1fr);gap:6px}
+#character-view :is(.equipment-slot,.inventory-item){background:#22392e;border:1px solid transparent;color:#eee9d4;min-height:56px;height:auto;gap:10px;white-space:normal}
+#character-view :is(.equipment-slot,.inventory-item):is(:hover,.slot-selected,.item-selected){background:#304638;border-color:#d6b975;box-shadow:none}
+#character-view .equipment-slot b,#character-view .item-summary small{color:#bdd0bd;font-size:10px;font-weight:400}
+#character-view .equipment-slot small{margin-top:3px}
+#character-view :is(.equipment-slot,.inventory-item) .rarity-name{font-size:12px;color:var(--rarity);padding:0;background:none;border:0}
+#character-view :is(.slot-icon,.item-avatar){flex:0 0 40px;width:40px;height:40px}
+.gear-summary{margin-top:14px;color:#a7bdaf;font-size:11px;line-height:1.8}
+.gear-summary summary{font-weight:600;color:#efcc88;cursor:pointer;font-size:12px;margin-bottom:6px}
+.gear-summary h4{color:#efe7ca;margin:7px 0 3px}
+.gear-summary .set-active,.gear-summary .stat-increase{color:#8ede9f}
+.gear-summary .stat-decrease{color:#ff9788}
+.gear-effect{display:flex;justify-content:space-between;border-bottom:1px solid #ffffff12;color:#e3e6d5;padding:4px 0;cursor:help}
+#sheet-sort{background:#14271e;color:#e8ce94;border:1px solid #637457;border-radius:5px;font:inherit;font-size:11px;padding:6px;max-width:100%}
+#character-view #equipment-list{max-height:clamp(180px,28vh,300px);gap:6px}
+#character-view .equipment-inspector{position:static;margin:14px 0 0}
+#character-view #equipment-bubble{position:relative;inset:auto;width:100%;max-height:none;overflow:visible;z-index:auto;background:#11231c;padding:15px;box-shadow:none;border-color:#455b46}
+.gear-worn{font-size:10px;margin:0 24px 12px 0;color:#c1ccb7;overflow-wrap:anywhere}
+#character-view .item-detail-footer{flex-wrap:wrap}
+#character-view .equip-button{flex:1;min-width:130px}
+@media(max-width:1150px){
+ #character-view .character-layout{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+ #character-view .sheet-panel{grid-column:1/-1;order:2}
+ #character-view #character-stats{columns:2;column-gap:24px}
+ #character-view .stat-row{break-inside:avoid}
+}
+@media(max-width:680px){
+ #character-view .character-layout{grid-template-columns:minmax(0,1fr)}
+ #character-view #character-stats{columns:1}
+ #character-heading .workspace-identity{padding:12px;overflow-wrap:anywhere}
+}

@@ -136,7 +136,7 @@
   document.addEventListener('click',event=>{
     if(openSelect&&!openSelect.trigger.contains(event.target)&&!openSelect.list.contains(event.target))closeSelect();
     if(tooltip.contains(event.target)||event.target.closest('.skill-info,.effect-reference,#definition-bubble'))return;
-    const anchors={'equipment-bubble':'[data-item]','skill-bubble':'[data-talent]','effect-bubble':'[data-effect]'};
+    const anchors={'skill-bubble':'[data-talent]','effect-bubble':'[data-effect]'};
     for(const [id,selector] of Object.entries(anchors))if(!$('#'+id).hidden&&!$('#'+id).contains(event.target)&&!event.target.closest(selector))surfaces.get(id)?.();
     const anchor=tooltipAnchor(event.target);
     if(anchor&&!anchor.matches('button:not(:disabled)')&&(lastPointer==='touch'||anchor.matches('[data-tooltip-static],.skill-slot'))){showTooltip(anchor,true);return;}

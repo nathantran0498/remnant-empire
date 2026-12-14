@@ -48,25 +48,49 @@
     function renderCharacterStats(candidateId=itemId){
       const p=profile();if(!p)return;
       const stats=P.characterStats(p),candidate=P.inventoryInSlot(p,slot).find(item=>item.id===candidateId);
-      const after=candidate&&!P.equipReason(candidate,p,slot)&&p.equipment[slot]!==candidate.id?P.characterStats({...p,equipment:{...p.equipment,[slot]:candidate.id}}):null;
-      $('#character-stats').innerHTML=[...R.STAT_SCHEMA,...R.EXTRA_STATS].map(([key,label,help])=>{
+      const remove=candidate&&p.equipment[slot]===candidate.id;
+      const preview=candidate&&!P.equipReason(candidate,p,slot)?{...p,equipment:{...p.equipment,[slot]:remove?null:candidate.id}}:null;
+      const after=preview?P.characterStats(preview):null;
+      $('#sheet-preview').textContent=preview?(remove?'NẾU THÁO':'NẾU MẶC'):'HIỆN TẠI';
+      renderGearSummary(P.equippedItems(p),preview&&P.equippedItems(preview));
+      $('#character-stats').innerHTML=[...R.STAT_SCHEMA,...R.GEAR_STATS].map(([key,label,help])=>{
         const rate=P.RATE_KEYS.has(key),before=Number.parseFloat(P.formatStat(key,stats[key])),next=after?Number.parseFloat(P.formatStat(key,after[key])):before;
         const delta=Number((next-before).toFixed(rate?1:0)),amount=Math.abs(delta).toFixed(rate?1:0),unit=rate?'%':key==='speed'?' m':'';
         const change=delta?`<span class="stat-delta ${delta>0?'stat-increase':'stat-decrease'}" data-stat-change="${key}" data-change="${delta}" aria-label="${delta>0?'Tăng':'Giảm'} ${amount}${rate?' điểm %':unit} ${label}; sau trang bị ${P.formatStat(key,after[key])}"><span aria-hidden="true">${delta>0?'↑':'↓'}</span> ${amount}${unit}</span>`:'';
-        return `${key==='damageReduction'?'<p class="stat-group-label">BỔ SUNG TỪ TRANG BỊ / KỸ NĂNG</p>':''}<div class="stat-row" data-tooltip="${esc(help)}" data-tooltip-heading="${label}" tabindex="0" data-tooltip-static><span class="stat-label">${label}</span>${change}<b data-stat="${key}">${P.formatStat(key,stats[key])}</b></div>`;
+        return `${key==='strength'?'<p class="stat-group-label">THUỘC TÍNH</p>':key==='energy'?'<p class="stat-group-label">NĂNG LƯỢNG & CHIẾN ĐẤU</p>':key==='damageReduction'?'<p class="stat-group-label">CHỈ SỐ BỔ SUNG</p>':''}<div class="stat-row" data-tooltip="${esc(help)}" data-tooltip-heading="${label}" tabindex="0" data-tooltip-static><span class="stat-label">${label}</span>${change}<b data-stat="${key}">${P.formatStat(key,stats[key])}</b></div>`;
       }).join('');
     }
+    function renderGearSummary(items,next=items){
+      const projected=next||items,sets=new Map(),effects=new Map();
+      for(const i of [...items,...projected])if(i.setId)sets.set(i.setTier,i);
+      const html=Array.from(sets,([tier,i])=>{
+        const count=pieces=>pieces.filter(g=>g.setId===i.setId&&g.setTier===tier).length;
+        const n=count(items),m=count(projected);
+        return `<h4>${esc(i.setName)} · Lv.${tier}–${tier+5} · ${n}/7${n!==m?' → '+m+'/7':''}</h4>`+
+          P.tombSetBonuses(i.setId,tier).map(b=>{
+            const active=n>=b.count,will=m>=b.count;
+            return `<div class="${active?'set-active':''}">${b.count} món · +${b.value}% ${b.stats.map(k=>P.labels[k]).join(', ')}${active===will?'':will?' <b class="stat-increase">Sẽ kích hoạt</b>':' <b class="stat-decrease">Sẽ mất</b>'}</div>`;
+          }).join('');
+      }).join('');
+      $('#sheet-sets').innerHTML=html||'Chưa mặc trang bị trấn phái.';
+      for(const {special:s} of items)if(s)effects.set(s.effect,(effects.get(s.effect)||0)+s.chance);
+      const rows=Array.from(effects,([effect,chance])=>`<div class="gear-effect" tabindex="0" data-tooltip-static data-tooltip-heading="${P.CORE_EFFECTS[effect].name}" data-tooltip="${esc(P.specialText({effect,chance}))}">${P.CORE_EFFECTS[effect].name}<b>${chance}%</b></div>`).join('');
+      $('#sheet-effects').innerHTML=rows||'Chưa có hiệu ứng đặc biệt.';
+    }
     function renderCharacter(){
-      const p=profile(),items=P.equippedItems(p),cls=R.CLASSES[p.classId];
+      const p=profile(),items=P.equippedItems(p);
       $('#character-heading').innerHTML=identity();
-      $('#doll-class-icon').innerHTML=(root.RemnantActors?.html(p,true)||cls.icon);$('#doll-class').textContent=p.classId;$('#doll-caption').textContent=cls.role;
-      $('#equipment-slots').innerHTML=P.SLOTS.map(s=>{const item=items.find(i=>i.slot===s.id);return `<button class="equipment-slot ${slot===s.id?'slot-selected':''} ${item?'slot-filled':''}" data-equipment-slot="${s.id}" aria-pressed="${slot===s.id}" aria-label="${s.name}: ${item?esc(item.name):'Chưa trang bị'}"><span class="slot-icon" style="--rarity:${item?rarityOf(item).color:'#788c74'}">${item?itemIcon(item):s.icon}${item?'<i class="equipped-dot" aria-label="Đang trang bị"></i>':''}</span><span><b>${s.name}</b><small>${item?itemName(item):'Chưa trang bị'}</small></span></button>`;}).join('');
+      $('#character-heading .identity-seal').innerHTML=root.RemnantActors.combatPortrait(p);
+      $('#equipment-slots').innerHTML=P.SLOTS.map(s=>{const item=items.find(i=>i.slot===s.id);return `<button class="equipment-slot ${slot===s.id?'slot-selected':''} ${item?'slot-filled':''}" data-equipment-slot="${s.id}" aria-pressed="${slot===s.id}" aria-label="${s.name}: ${item?esc(item.name):'Chưa trang bị'}"><span class="slot-icon" style="--rarity:${item?rarityOf(item).color:'#788c74'}">${item?itemIcon(item):s.icon}${item?'<i class="equipped-dot" aria-label="Đang trang bị"></i>':''}</span><span><b>${s.name}${item?` · Lv.${item.requiredLevel}`: ''}</b><small>${item?itemName(item):'Chưa trang bị'}</small></span></button>`;}).join('');
       $('#equipment-count').textContent=`${items.length} / ${P.SLOTS.length} ô đã trang bị`;
       renderInventory();
     }
     function renderInventory(){
       const p=profile(),all=P.inventoryInSlot(p,slot),current=all.find(i=>i.id===itemId),slotInfo=P.SLOTS.find(s=>s.id===slot);
-      $('#equipment-list-title').textContent=slotInfo.name;$('#equipment-list-count').textContent=`${all.length} phù hợp · ${p.classId}`;
+      const sorting=$('#sheet-sort').value;
+      if(sorting==='level')all.sort((a,b)=>b.requiredLevel-a.requiredLevel);
+      if(sorting==='enhance')all.sort((a,b)=>(b.enhancementLevel||0)-(a.enhancementLevel||0));
+      $('#equipment-list-title').textContent=slotInfo.name+' trong túi';$('#equipment-list-count').textContent=`${all.length} phù hợp · ${p.classId}`;
       const list=$('#equipment-list'),scrollTop=list.dataset.slot===slot?list.scrollTop:0;list.dataset.slot=slot;
       list.innerHTML=all.map(item=>{const equipped=p.equipment[slot]===item.id;return `<button class="inventory-item ${item.id===itemId?'item-selected':''}" data-item="${item.id}" aria-pressed="${item.id===itemId}" aria-label="${esc(item.name)} ${item.rarity}${equipped?', Đang trang bị':''}"><span class="item-avatar" style="--rarity:${rarityOf(item).color}">${itemIcon(item)}${equipped?'<i class="equipped-dot" aria-label="Đang trang bị"></i>':''}</span><span class="item-summary">${itemName(item)}<small>${item.rarity} <span>·</span> Lv.${item.requiredLevel||1} <span>·</span> ${Object.entries(item.primary).map(([key,value])=>`${P.labels[key]} ${P.formatStat(key,value)}`).join(' · ')}</small></span><span class="item-chevron">${equipped?'✓':'›'}</span></button>`;}).join('');
       list.scrollTop=scrollTop;
@@ -75,14 +99,9 @@
       if(!current){$('#equipment-empty').hidden=false;return;}
       $('#equipment-empty').hidden=true;
       const equipped=p.equipment[slot]===current.id,unavailable=P.equipReason(current,p,slot);globalThis.RemnantUI.announcePopup('equipment-bubble');
-      bubble.innerHTML=`<button class="bubble-close" data-close-item aria-label="Đóng thông tin trang bị">×</button>${root.RemnantEconomy.gearHTML(current,{equipped})}<div class="item-detail-footer"><span>${equipped?'● Đang trang bị':'Có trong túi đồ'}</span><button class="primary equip-button" data-toggle-equipment="${current.id}" ${bridge.canEdit()&&!unavailable?'':'disabled'}>${equipped?'Tháo trang bị':'Trang bị'} ${equipped?'−':'→'}</button></div>${unavailable?`<small>${unavailable}</small>`:bridge.canEdit()?'':'<small>Kết thúc giao tranh để thay trang bị.</small>'}`;
-      positionItemBubble();
-    }
-    function positionItemBubble(){
-      const bubble=$('#equipment-bubble');if(innerWidth>=1550||bubble.hidden){bubble.style.removeProperty('left');bubble.style.removeProperty('top');return;}
-      const anchor=$(`[data-item="${itemId}"]`)?.getBoundingClientRect();if(!anchor)return;
-      const width=Math.min(330,innerWidth-24),height=Math.min(bubble.scrollHeight||430,innerHeight-24);
-      bubble.style.width=width+'px';bubble.style.left=Math.max(12,Math.min(anchor.right+14+width<=innerWidth?anchor.right+14:anchor.left-width-14,innerWidth-width-12))+'px';bubble.style.top=Math.max(12,Math.min(anchor.top,innerHeight-height-12))+'px';
+      const worn=P.equippedItems(p).find(i=>i.slot===slot);
+      bubble.innerHTML=`<p class="gear-worn">Đang mặc · ${esc(worn?.name||'Ô trống')}</p><button class="bubble-close" data-close-item aria-label="Đóng thông tin trang bị">×</button>${root.RemnantEconomy.gearHTML(current,{equipped})}<div class="item-detail-footer"><span>${equipped?'● Đang trang bị':'Có trong túi đồ'}</span><button class="primary equip-button" data-toggle-equipment="${current.id}" ${bridge.canEdit()&&!unavailable?'':'disabled'}>${equipped?'Tháo trang bị':'Trang bị'} ${equipped?'−':'→'}</button></div>${unavailable?`<small>${unavailable}</small>`:bridge.canEdit()?'':'<small>Kết thúc giao tranh để thay trang bị.</small>'}`;
+      bubble.scrollTop=0;
     }
     function toggleEquipment(id){
       if(!bridge.canEdit())return bridge.notify('Thay trang bị trước hoặc sau giao tranh.');
@@ -148,8 +167,8 @@
     root.RemnantUI.registerPopup('class-change-dialog',closeClassChange);
     function learnSkill(id){if(!bridge.canEdit())return;const p=profile();if(!P.learn(p,id))return;bridge.changed('skill');refresh();$('#skill-update').textContent='Đã học hoặc nâng cấp kỹ năng. Còn '+P.skillPoints(p)+' điểm.';const tile=$(`[data-talent="${id}"]`);openSkill(id,tile,true,true);}
     document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>show(button.dataset.view)));
-    $('#equipment-slots').addEventListener('click',event=>{const button=event.target.closest('[data-equipment-slot]');if(!button)return;slot=button.dataset.equipmentSlot;itemId=null;renderCharacter();});
-    $('#equipment-list').addEventListener('scroll',positionItemBubble,{passive:true});
+    $('#equipment-slots').addEventListener('click',event=>{const button=event.target.closest('[data-equipment-slot]');if(!button)return;slot=button.dataset.equipmentSlot;itemId=profile().equipment[slot]||null;renderCharacter();});
+    $('#sheet-sort').addEventListener('change',()=>{renderInventory();$('#equipment-list').scrollTop=0;});
     $('#equipment-list').addEventListener('click',event=>{const button=event.target.closest('[data-item]');if(!button)return;itemId=button.dataset.item;renderInventory();});
     $('#equipment-list').addEventListener('mouseover',event=>{const button=event.target.closest('[data-item]');if(button&&!button.contains(event.relatedTarget))renderCharacterStats(button.dataset.item);});
     $('#equipment-list').addEventListener('mouseout',event=>{if(!$('#equipment-list').contains(event.relatedTarget))renderCharacterStats();});
@@ -169,8 +188,8 @@
     document.addEventListener('remnant-definition-leave',event=>{if(!pinned&&!event.detail?.closest?.('[data-talent],#skill-bubble'))scheduleSkillClose();});
     document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeSkill();itemId=null;if(view==='character'&&profile())renderInventory();}});
     document.addEventListener('click',event=>{if(!event.target.closest('#skill-bubble,[data-talent]'))closeSkill();});
-    addEventListener('resize',()=>{closeSkill();drawConnections();positionItemBubble();});
-    addEventListener('scroll',positionItemBubble,{passive:true});
+    addEventListener('resize',()=>{closeSkill();drawConnections();});
+
     $('#workspace-change-character').addEventListener('click',()=>bridge.creator());
     globalThis.RemnantUI.registerPopup('skill-bubble',closeSkill);globalThis.RemnantUI.registerPopup('equipment-bubble',(restore=false)=>{const id=itemId;itemId=null;if(profile())renderInventory();else $('#equipment-bubble').hidden=true;if(restore&&id)$(`[data-item="${id}"]`)?.focus();});
     return {friends,refresh,show,openEquipment(id){const item=P.ownedItems(profile()).find(i=>i.id===id);if(!item)return;slot=item.slot;itemId=id;show('character');},get view(){return view;},reset(){slot='weapon';itemId=null;closeSkill();show('character');}};

@@ -21,7 +21,7 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
  window.addEventListener('error',event=>{if(event.error||event.target?.matches?.('script[data-game-build],link[data-game-style]'))fail();},true);
 })();
 </script>
-<link rel="stylesheet" href="assets/style-1.0.0-7595f31f12c1.css" data-game-style>
+<link rel="stylesheet" href="assets/style-1.0.0-d3d3388be5ee.css" data-game-style>
 </head>
 <body>
 <div id="game-loader" role="status" aria-live="polite" aria-label="Đang tải Remnant of the Empire">
@@ -463,10 +463,12 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
 <div class="workspace-topline"><span class="eyebrow">HÀNH TRÌNH / NHÂN VẬT</span><button id="workspace-change-character">Đổi nhân vật ↗</button></div>
 <div id="character-heading"></div>
 <div class="character-layout">
-<section class="sheet-panel"><div class="workspace-panel-title"><h2>Chỉ số nhân vật</h2><span>HIỆN TẠI</span></div><div id="character-stats"></div><p class="sheet-note">Đã bao gồm trang bị và kỹ năng bị động.</p><p id="sheet-update" class="sr-only" role="status" aria-live="polite"></p></section>
-<section class="doll-panel"><div class="workspace-panel-title"><h2>Trang bị</h2><span id="equipment-count"></span></div><div class="character-doll"><div class="doll-orbit"></div><div class="doll-runes">✧<span>✦</span>✧</div><span id="doll-class-icon">⚔</span><h3 id="doll-class"></h3><p id="doll-caption"></p></div><div id="equipment-slots"></div></section>
-<section class="gear-panel"><div class="workspace-panel-title"><h2 id="equipment-list-title">Vũ khí</h2><span class="mini-bag">▣ TÚI ĐỒ</span></div><p id="equipment-list-count" class="section-subtitle"></p><div id="equipment-list" role="region" aria-labelledby="equipment-list-title" tabindex="0"></div><p class="demo-equipment-note">Chọn trang bị trong túi để xem thông tin và mặc.<br>Mua trang bị Common tại Thợ rèn Arch.</p></section>
-<aside class="equipment-inspector"><div id="equipment-empty"><span>◇</span><h3>Chọn một trang bị</h3><p>Thông tin, chỉ số thêm và hiệu ứng sẽ xuất hiện tại đây.</p></div><div id="equipment-bubble" class="item-bubble" role="region" aria-label="Thông tin trang bị" hidden></div></aside>
+<section class="sheet-panel"><div class="workspace-panel-title"><h2>Chỉ số nhân vật</h2><span id="sheet-preview">HIỆN TẠI</span></div><div id="character-stats"></div><p class="sheet-note">Đã bao gồm trang bị và kỹ năng bị động.</p><p id="sheet-update" class="sr-only" role="status" aria-live="polite"></p></section>
+<section class="doll-panel"><div class="workspace-panel-title"><h2>Trang bị</h2><span id="equipment-count"></span></div><div id="equipment-slots"></div>
+<details open class="gear-summary"><summary>Trang bị trấn phái</summary><div id="sheet-sets"></div></details>
+<details open class="gear-summary"><summary>Hiệu ứng cộng dồn</summary><div id="sheet-effects"></div></details></section>
+<section class="gear-panel"><div class="workspace-panel-title"><h2 id="equipment-list-title">Vũ khí</h2><select id="sheet-sort" aria-label="Sắp xếp trang bị"><option value="rarity">Độ hiếm</option><option value="level">Cấp giảm dần</option><option value="enhance">Cường hóa</option></select></div><p id="equipment-list-count" class="section-subtitle"></p><div id="equipment-list" role="region" aria-labelledby="equipment-list-title" tabindex="0"></div><p class="demo-equipment-note">Chọn trang bị trong túi để xem thông tin và mặc.<br>Mua trang bị Common tại Thợ rèn Arch.</p>
+<aside class="equipment-inspector"><div id="equipment-empty"><span>◇</span><h3>Chọn một trang bị</h3><p>Thông tin, chỉ số thêm và hiệu ứng sẽ xuất hiện tại đây.</p></div><div id="equipment-bubble" class="item-bubble" role="region" aria-label="Thông tin trang bị" hidden></div></aside></section>
 </div>
 <div class="workspace-footer"><span><i class="equipped-dot inline-dot"></i> Đang trang bị</span><button data-view="skills">Phát triển kỹ năng →</button></div>
 </section>
@@ -512,5 +514,5 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
 <div id="effect-bubble" class="effect-bubble" role="tooltip" hidden></div><div id="skill-bubble" class="skill-bubble" role="region" aria-label="Thông tin kỹ năng" hidden></div>
 <div id="game-tooltip" class="game-tooltip" role="tooltip" hidden><div class="game-tooltip-heading"><span aria-hidden="true">✦</span><strong id="game-tooltip-heading"></strong></div><div id="game-tooltip-content" class="game-tooltip-content"></div><p id="game-tooltip-note" hidden></p></div>
 
-<script defer src="assets/game-1.0.0-96241bf7f861.js" data-release="eac343b0b29f4081" data-game-build="1.0.0"></script>
+<script defer src="assets/game-1.0.0-95050a3b16bf.js" data-release="8e5642417a60ca4e" data-game-build="1.0.0"></script>
 </body></html>

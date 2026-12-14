@@ -72,7 +72,7 @@ function afterReceived(source,target,actualByType,ctx,reaction,skill=null){const
  const actual=Object.values(actualByType).reduce((a,b)=>a+b,0);
  const armor=target.buffs.thunderArmor;if(source.hp>0&&armor&&rand(ctx)()*100<armor.chance){const part={magic:actual*armor.ratio+R.effectiveStat(target,'innerPower')*armor.scale},n=R.finalDamageRange({min:part,max:part},target,source).min;damage(source,n,{source:target,type:'magic',effect:'thunderArmor'},ctx);if(source.hp>0)applyEffect(target,source,{type:'knockback',distance:armor.distance},ctx,{roll:false});}
  const curse=source.statuses.sativaCurse;if(!sativaSealed&&source.hp>0&&curse?.sourceId===target.id){const part={magic:(actual*curse.ratio+source.maxhp*curse.retaliationHealth+R.effectiveStat(target,'innerPower')*curse.retaliationPower)*(companionGear()?.afflictedMultiplier(target,source)??1)},n=R.finalDamageRange({min:part,max:part},target,source).min;damage(source,n,{source:target,type:'magic',effect:'sativaCurse'},ctx);}
- for(const item of target.equipmentItems)if(source.hp>0&&actual>0&&item.special?.effect==='reflect'&&rand(ctx)()*100<item.special.chance){for(const [type,value] of Object.entries(actualByType))if(value>0){const part={[type]:value*.15},n=R.finalDamageRange({min:part,max:part},target,source).min;damage(source,n,{source:target,type,effect:'reflect'},ctx);}}
+ if(source.hp>0&&actual>0&&gearProc(target,'reflect',ctx)){for(const [type,value] of Object.entries(actualByType))if(value>0){const part={[type]:value*.15},n=R.finalDamageRange({min:part,max:part},target,source).min;damage(source,n,{source:target,type,effect:'reflect'},ctx);}}
  const counter=target.buffs.counter;if(source.hp>0&&target.hp>0&&counter&&Math.hypot(source.x-target.x,source.y-target.y)<=1.5&&rand(ctx)()*100<counter.chance){emit(ctx,'counter',{source:target,target:source});attack(target,source,target.basic,ctx,{reaction:true});}
 }
 function omniVamp(source,results,ctx,{single=false}={}){
@@ -87,10 +87,40 @@ function skillDrain(source,skill,results,ctx){
  const amount=skill.drainMinPerTarget?hits.reduce((sum,result)=>sum+Math.max(result.hpDamage*skill.drain,skill.drainMin||0),0):hits.length?Math.max(actual*skill.drain,skill.drainMin||0):0;
  if(amount>0)heal(source,amount,ctx,{source:hits[0]?.target,sources:hits.map(result=>result.target),healer:source,kind:'drain'});
 }
-function gearHit(source,target,ctx){
- for(const item of source.equipmentItems){const s=item.special;if(!s||s.effect==='reflect'||rand(ctx)()*100>=s.chance)continue;if(s.effect==='energyRestore'){restoreEnergy(source,(source.maxMana-source.mana)*.1,ctx);}else if(target.hp>0)applyEffect(source,target,{...P.CORE_EFFECTS[s.effect],type:s.effect},ctx,{roll:false});}
+// Roll once per distinct effect, including copies from older equipment.
+function gearChances(unit,trigger){
+ const chances=new Map();
+ for(const {special:s} of unit.equipmentItems||[]){
+  if(!s||P.CORE_EFFECTS[s.effect]?.trigger!==trigger)continue;
+  chances.set(s.effect,Math.min(100,(chances.get(s.effect)||0)+s.chance));
+ }
+ return chances;
 }
-function onDodge(source,target,ctx,reaction=false){root.RemnantMartial?.reactionDodge(source,target,ctx,reaction);root.RemnantMind?.dodge(target,ctx,source);companionGear()?.dodged(target,ctx);const mark=target.buffs.challenge;if(mark?.targetId===source.id)applyEffect(target,target,{type:'elation',turns:2,critBonus:mark.critBonus},ctx);if(target.passives.hookOpportunity&&target.passiveCooldowns.hookOpportunityTurn!==target.turnCount){target.passiveCooldowns.hookOpportunityTurn=target.turnCount;const cd=target.cooldowns['bruno-hook'];if(cd){const before=cd.readyTurn;cd.readyTurn=Math.max(target.turnCount,before-1);if(cd.readyTurn<before)ctx.emit?.('companionSkillFX',{source:target,target,skill:{id:'bruno-opportunity',ownerId:'bruno'},phase:'impact'});}}}
+function gearProc(unit,id,ctx){
+ const chance=gearChances(unit,P.CORE_EFFECTS[id].trigger).get(id);
+ return !!chance&&rand(ctx)()*100<chance;
+}
+function gearAccuracy(source,ctx){
+ if(!gearProc(source,'gearFocus',ctx))return 0;
+ log(ctx,`${source.name} kích hoạt Khoá Mục Tiêu (+10 Chính xác).`);
+ return 10;
+}
+function gearDodge(target,ctx){
+ for(const [type,chance] of gearChances(target,'dodge')){
+  if(rand(ctx)()*100>=chance)continue;
+  if(type==='gearAgile'){
+   if(heal(target,(target.maxhp-target.hp)*.04,ctx)>0)log(ctx,`${target.name} kích hoạt Linh Động.`);
+  }else applyEffect(target,target,{type,turns:1},ctx,{roll:false});
+ }
+}
+function gearHit(source,target,ctx){
+ for(const [type,chance] of gearChances(source,'hit')){
+  if(rand(ctx)()*100>=chance)continue;
+  if(type==='energyRestore')restoreEnergy(source,(source.maxMana-source.mana)*.1,ctx);
+  else if(target.hp>0)applyEffect(source,target,{...P.CORE_EFFECTS[type],type},ctx,{roll:false});
+ }
+}
+function onDodge(source,target,ctx,reaction=false){gearDodge(target,ctx);root.RemnantMartial?.reactionDodge(source,target,ctx,reaction);root.RemnantMind?.dodge(target,ctx,source);companionGear()?.dodged(target,ctx);const mark=target.buffs.challenge;if(mark?.targetId===source.id)applyEffect(target,target,{type:'elation',turns:2,critBonus:mark.critBonus},ctx);if(target.passives.hookOpportunity&&target.passiveCooldowns.hookOpportunityTurn!==target.turnCount){target.passiveCooldowns.hookOpportunityTurn=target.turnCount;const cd=target.cooldowns['bruno-hook'];if(cd){const before=cd.readyTurn;cd.readyTurn=Math.max(target.turnCount,before-1);if(cd.readyTurn<before)ctx.emit?.('companionSkillFX',{source:target,target,skill:{id:'bruno-opportunity',ownerId:'bruno'},phase:'impact'});}}}
 function attackEffects(source,target,skill,ctx,hit){for(const effect of [skill.status,skill.trapStatus,...(skill.statuses||[])])if(effect&&(hit||!R.effectRequiresHit(effect)))applyEffect(source,target,effect,ctx);}
 function rollAttackDamage(range,type,source,target,ignore,crit,protection,ctx){
  if(type==='magic'){
@@ -111,7 +141,8 @@ function attackHit(source,target,skill,ctx,{reaction=false,deferLifesteal=false,
  const half=n=>skill.madnessAttack&&n>0?Math.max(1,Math.floor(n*.5)):n;
  if(castState.soundColorEarned)skill={...skill,skipSoundColor:true};
  const initialIgnore=Math.min(1,R.armorIgnore(source,skill)+(root.RemnantRobin?.ignore(source,target,skill)||0)),next=single?source.buffs.nextStrike:null,mult=R.attackMultiplier(source,skill,target);if(single&&next)delete source.buffs.nextStrike;if(single&&source.buffs.nextPierce)delete source.buffs.nextPierce;
- if(!skill.guaranteedHit&&(skill.psychicHitResult===undefined?rand(ctx)()>=R.hitChance(source,target,skill.accuracyBonus||0,skill):!skill.psychicHitResult)){addMirage(target);onDodge(source,target,ctx,reaction);root.RemnantMartial?.releaseEdict(source,target);emit(ctx,'miss',{target});log(ctx,`${target.name} né được ${skill.name||'đòn đánh'}.`);attackEffects(source,target,skill,ctx,false);return {hit:false,damage:0,hpDamage:0,target};}
+ const focus=!skill.guaranteedHit&&skill.psychicHitResult===undefined?gearAccuracy(source,ctx):0;
+ if(!skill.guaranteedHit&&(skill.psychicHitResult===undefined?rand(ctx)()>=R.hitChance(source,target,(skill.accuracyBonus||0)+focus,skill):!skill.psychicHitResult)){addMirage(target);onDodge(source,target,ctx,reaction);root.RemnantMartial?.releaseEdict(source,target);emit(ctx,'miss',{target});log(ctx,`${target.name} né được ${skill.name||'đòn đánh'}.`);attackEffects(source,target,skill,ctx,false);return {hit:false,damage:0,hpDamage:0,target};}
  skill=root.RemnantNPCSkills?.prepareAttack(source,target,skill,ctx)||skill;skill=root.RemnantMartial?.hitPrep(source,target,skill,ctx)||skill;const brunoHit=root.RemnantBruno?.hitPrep(source,target,skill,ctx,{reaction});const ignore=Math.min(1,initialIgnore+(brunoHit?.ignore||0)+(skill.npcPierceBonus||0)+(skill.procStatus?skill.ignoreArmor||0:0));let imprint=!skill.fleurNoMark&&!root.RemnantTide?.accordOwner(source,ctx)&&!!(source.passives.waterImprint||skill.waterImprint)&&(single||skill.waterMarkHits),consumedMark=!skill.fleurNoMark&&!root.RemnantTide?.accordOwner(source,ctx)&&skill.waterMarkBonus&&(castState.waterMarks||0)<(skill.waterMarkCap??Infinity)&&target.statuses.waterMark?.sourceId===source.id?target.statuses.waterMark:null;if(consumedMark)delete target.statuses.waterMark;
  const companionHit=root.RemnantCompanions?.hitState(source,target,skill);
  const wrathGuard=root.RemnantWrathnar?.incoming(source,target,skill),strike={castState},parry=root.RemnantBruno?.intercept(source,target,skill,ctx,castState,{reaction}),deal=(n,meta)=>{if(parry){parry.amount+=Math.max(1,Math.floor(n*(root.RemnantMartial?.protection(meta.source||source,target,ctx)??1)));return 0;}return damage(target,n*(wrathGuard?.factor??1),{source,strike,...meta},ctx);};
