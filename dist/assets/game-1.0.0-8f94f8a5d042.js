@@ -1685,7 +1685,7 @@ function combineReason(p,id){const recipe=COMBINE_RECIPES.find(r=>r.id===id);if(
 function combine(p,id){if(combineReason(p,id))return false;const r=COMBINE_RECIPES.find(r=>r.id===id),bag=p.world.materials;bag[r.input]=integer(bag[r.input])-r.amount;bag[r.output]=integer(bag[r.output])+1;p.relz=integer(p.relz,0,MAX_RELZ)-r.cost;return true;}
 const CRAFT_MAX_CHANCE=65;
 const CRAFT_RARITIES=['Common','Uncommon','Rare','Epic','Legendary'];
-const CRAFT_LEVEL_GROUPS=[[5,10],[15,20],[25,30],[35,40],[45,50],[55,60],[65,70],[75]],CRAFT_LEVELS=CRAFT_LEVEL_GROUPS.flat();
+const CRAFT_LEVEL_GROUPS=[[5,10],[15,20],[25,30],[35,40],[45,50],[55,60],[65]],CRAFT_LEVELS=CRAFT_LEVEL_GROUPS.flat();
 const CRAFT_COSTS={weapon:{levels:CRAFT_LEVELS,inputs:[{family:'wood',amount:3},{family:'stone',amount:3}]},helmet:{levels:CRAFT_LEVELS,inputs:[{family:'hide',amount:2},{family:'stone',amount:3}]},armor:{levels:CRAFT_LEVELS,inputs:[{family:'hide',amount:3},{family:'stone',amount:4}]},gloves:{levels:CRAFT_LEVELS,inputs:[{family:'hide',amount:3},{family:'wood',amount:2}]},boots:{levels:CRAFT_LEVELS,inputs:[{family:'hide',amount:3},{family:'wood',amount:2}]},ring:{levels:CRAFT_LEVELS,inputs:[{family:'gem',amount:4},{family:'stone',amount:1}]},necklace:{levels:CRAFT_LEVELS,inputs:[{family:'gem',amount:4},{family:'stone',amount:1}]}};
 const HIGH_LEVEL_CRAFT_MATERIALS={wood:'sandal',stone:'copper',hide:'fine-hide',gem:'water-spirit'};
 function equipmentMaterials(item){
@@ -1794,6 +1794,9 @@ Object.assign(MATERIAL_DROPS,{
  hydraulicMachine:{zone:'abandoned-factory',choices:['copper','water-spirit'],min:1,max:2,chance:.5},
  madMachine:{zone:'abandoned-factory',choices:['copper','water-spirit'],min:1,max:2,chance:.5},
  arcaneMachine:{zone:'abandoned-factory',choices:['copper','water-spirit'],min:1,max:2,chance:.5},
+ westTamer:{zone:'west-relay',id:'fine-hide',min:2,max:4},
+ westHexer:{zone:'west-relay',id:'water-spirit',min:2,max:4},
+ westBreaker:{zone:'west-relay',id:'copper',min:2,max:4},
  shadowLeopard:{zone:'beast-vale',id:'fine-hide',min:2,max:5},
  blackWolf:{zone:'beast-vale',id:'fine-hide',min:2,max:5},
  venomScorpion:{zone:'mawles-cave-depths',id:'fine-hide',min:2,max:5},
@@ -1834,6 +1837,12 @@ foodDrops('beast-vale',['shadowLeopard','stormRaptor'],'energy-herb',1,2,.5);
 foodDrops('beast-vale',['blackWolf','mutantCrab'],'healing-herb',1,2,.5);
 foodDrops('veyrath',['ironBoar'],'meat',1,2);foodDrops('veyrath',['ashVulture'],'bird-meat',1,2);foodDrops('veyrath',['lostSentinel'],'fish',1,2);
 foodDrops('veyrath',['ashVulture'],'healing-herb',1,3,.5);
+foodDrops('west-relay',['westTamer'],'meat',1,3,.8);
+foodDrops('west-relay',['westTamer'],'honey',1,2,.25);
+foodDrops('west-relay',['westHexer'],'energy-herb',1,3,.5);
+foodDrops('west-relay',['westHexer'],'healing-herb',1,3,.3);
+foodDrops('west-relay',['westBreaker'],'fish',1,3,.6);
+foodDrops('west-relay',['westBreaker'],'healing-herb',1,3,.4);
 MATERIAL_DROPS.ironBoar={zone:'veyrath',id:'fine-hide',min:2,max:5};MATERIAL_DROPS.ashVulture={zone:'veyrath',id:'fine-hide',min:2,max:5};MATERIAL_DROPS.waterEffigy={zone:'veyrath',id:'water-spirit',min:2,max:5};
 const integer=(n,fallback=0,max=MAX_COUNT)=>Number.isFinite(Number(n))?Math.min(max,Math.max(0,Math.floor(Number(n)))):fallback;
 function normalize(p){for(const id of Object.keys(root.RemnantWorld?.MATERIALS||{}))if(materialSellPrice(id))MATERIAL_PRICES[id]=1;if(p.testServer===true)Object.defineProperty(p,'relz',{enumerable:true,configurable:true,get:()=>999999999,set:()=>{}});else p.relz=p.relz===undefined?100:integer(p.relz,0,MAX_RELZ);p.consumables=Object.fromEntries(Object.keys(ITEMS).map(id=>[id,integer(p.consumables?.[id])]));p.recallStones=integer(p.recallStones);p.companionTokens=integer(p.companionTokens);p.recallCoachId=root.RemnantWorld?.COACHES?.[p.recallCoachId]?p.recallCoachId:'coach-solgaard';p.knowledgeScrolls=Object.fromEntries(Object.keys(KNOWLEDGE_SCROLLS).map(id=>[id,integer(p.knowledgeScrolls?.[id])]));p.itemLoadout=Array.from({length:4},(_,i)=>ITEMS[p.itemLoadout?.[i]]?p.itemLoadout[i]:null);delete p.soldEquipment;if(!p.gearCounts||typeof p.gearCounts!=='object'||Array.isArray(p.gearCounts))p.gearCounts={};return p;}
@@ -2174,31 +2183,114 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const shopGroups={},$=
   render();
  }
  function crafting(host,onBack,onExit,vendor='arch'){
-  const smith=SMITHS[vendor];
-  const state={tab:'combine',combineId:null,craftId:null,tiers:Object.fromEntries(Object.keys(root.RemnantWorld.MATERIAL_FAMILIES).map(family=>[family,1])),open:new Set(['weapon']),notice:'',result:null};
-  function materialIcon(id){const m=root.RemnantWorld.MATERIALS[id],rarity=root.RemnantProgression.RARITIES.find(r=>r.id===(m.rarity||'Common'));return `<span class="craft-material-icon" style="--material-color:${rarity.color}" ${tip({name:m.name,html:materialDetails(id,m)})}>${I.material(id)}${m.tier?`<small>${m.tier}</small>`:''}</span>`;}
-  function combinePanel(p){const W=root.RemnantWorld,bag=p.world?.materials||{},recipe=COMBINE_RECIPES.find(r=>r.id===state.combineId),reason=recipe?combineReason(p,recipe.id):'Chọn nguyên liệu để hợp thành.';return `<p>Chọn nguyên liệu để đặt 3 đơn vị cùng loại, cùng cấp vào lò. Hợp thành nhận 1 nguyên liệu cấp kế tiếp, tối đa cấp 5.</p><div class="craft-layout"><div class="craft-recipe-list" aria-label="Công thức hợp thành">${Object.keys(W.MATERIAL_FAMILIES).map(family=>`<section class="craft-family"><h3>${W.MATERIAL_FAMILIES[family]}</h3>${COMBINE_RECIPES.filter(r=>W.MATERIALS[r.output].family===family).map(r=>`<button class="craft-recipe ${state.combineId===r.id?'craft-selected':''}" data-combine-recipe="${r.id}" aria-pressed="${state.combineId===r.id}">${materialIcon(r.input)}<span><b>${esc(W.MATERIALS[r.input].name)}</b><small>Có ${integer(bag[r.input])} / Cần 3</small></span><span class="craft-recipe-arrow" aria-hidden="true">→ ${W.MATERIALS[r.output].tier}</span></button>`).join('')}</section>`).join('')}</div><section class="craft-workbench" aria-label="Lò hợp thành"><h3>${recipe?esc(W.MATERIALS[recipe.output].name):'Đặt nguyên liệu'}</h3><div class="craft-inputs">${[0,1,2].map(i=>`<div class="craft-input-slot ${recipe&&integer(bag[recipe.input])>=3?'craft-filled':''}" aria-label="Nguyên liệu ${i+1}${recipe?': '+esc(W.MATERIALS[recipe.input].name):': Trống'}">${recipe?materialIcon(recipe.input):'<span aria-hidden="true">+</span>'}</div>`).join('')}</div>${recipe?'<button class="craft-clear" id="craft-clear">× Bỏ nguyên liệu</button>':''}<div class="craft-flow-arrow" aria-hidden="true">↓</div><div class="craft-output">${recipe?`${materialIcon(recipe.output)}<b style="color:${root.RemnantProgression.RARITIES.find(r=>r.id===W.MATERIALS[recipe.output].rarity).color}">${esc(W.MATERIALS[recipe.output].name)}</b><small>Nhận 1 · Trong túi: ${integer(bag[recipe.output])}</small>`:'<span>Thành phẩm</span>'}</div><div class="craft-price" id="combine-price"><span aria-hidden="true">◉</span> ${recipe?format(recipe.cost):'—'} Relz</div><div class="craft-submit-wrap" tabindex="${reason?0:-1}" ${reason?`data-tooltip="${esc(reason)}"`:''}><button class="primary" id="combine-materials" ${reason?'disabled':''}>⚒ Hợp thành</button></div><p class="craft-notice" role="status">${esc(state.notice||(recipe&&reason?reason:''))}</p></section></div>`;}
-  function equipmentPanel(p){
-   const P=root.RemnantProgression,W=root.RemnantWorld,recipes=craftRecipes(),recipe=recipes.find(r=>r.id===state.craftId),tiers=recipe?.inputs.map(input=>state.tiers[input.family]),reason=recipe?craftReason(p,recipe.id,...tiers):'Chọn một công thức chế tạo.',items=recipe?P.standardItems().filter(i=>i.templateId===recipe.templateId):[];
-   const menu=`<div class="craft-equipment-tree" role="navigation" aria-label="Nhóm công thức trang bị">${P.SLOTS.map(slot=>`<details data-craft-group="${slot.id}" ${state.open.has(slot.id)?'open':''}><summary><span aria-hidden="true">${slot.icon}</span> ${slot.name}<span class="craft-tree-toggle" aria-hidden="true">⌄</span></summary><div class="craft-tree-content">${recipes.filter(r=>r.slot===slot.id).map(r=>`<button class="craft-recipe ${state.craftId===r.id?'craft-selected':''}" data-equipment-recipe="${r.id}" aria-pressed="${state.craftId===r.id}"><span class="craft-tree-icon" aria-hidden="true">${I.gear(r)}</span><span><b>${esc(r.name)}</b><small>Lv.${r.level} · ${r.classes.length===6?'Mọi class':r.classes.join(' / ')}</small></span></button>`).join('')||'<p>Chưa có công thức.</p>'}</div></details>`).join('')}</div>`;
-   if(!recipe)return `<p>Chế tạo trang bị Lv5–75. Hai nguyên liệu có thể khác cấp.</p><div class="craft-layout">${menu}<section class="craft-workbench"><div class="craft-empty"><span aria-hidden="true">⚒</span><h3>Vũ khí & trang bị</h3><p>Mở một nhóm bên trái và chọn công thức.</p></div></section></div>`;
-   return `<p>Chế tạo trang bị Lv5–75. Hai nguyên liệu có thể khác cấp.</p><div class="craft-layout">${menu}<section class="craft-workbench craft-gear-workbench" aria-label="Lò chế tạo trang bị"><h3>${esc(recipe.name)}<small>${P.SLOTS.find(s=>s.id===recipe.slot).name} Lv.${recipe.level} · ${recipe.classes.length===6?'Mọi class':recipe.classes.join(' / ')}</small></h3>
-    <div class="craft-tier-pickers">${recipe.inputs.map(input=>`<section aria-label="Cấp ${W.MATERIAL_FAMILIES[input.family]}"><b>${W.MATERIAL_FAMILIES[input.family]} ×${input.amount}</b><div role="group" aria-label="Chọn cấp ${W.MATERIAL_FAMILIES[input.family]}">${[1,2,3,4,5].map(tier=>{const id=`industrial-${input.family}-${tier}`,r=P.RARITIES.find(x=>x.id===CRAFT_RARITIES[tier-1]);return `<button data-craft-family="${input.family}" data-craft-tier="${tier}" aria-label="${W.MATERIAL_FAMILIES[input.family]} cấp ${tier}, có ${integer(p.world?.materials?.[id])}" aria-pressed="${state.tiers[input.family]===tier}" style="--tier-color:${r.color}"><b>${tier}</b><small>${integer(p.world?.materials?.[id])}</small></button>`;}).join('')}</div></section>`).join('')}</div>
-    <div class="craft-selected-materials">${recipe.inputs.map(input=>{const id=`industrial-${input.family}-${state.tiers[input.family]}`;return `<div>${materialIcon(id)}<small>Có ${integer(p.world?.materials?.[id])} / Cần ${input.amount}</small></div>`;}).join('')}</div>
-    <div class="craft-chances"><span class="detail-label">TỶ LỆ THÀNH PHẨM</span>${craftChances(...tiers).map(r=>{const i=items.find(i=>i.rarity===r.rarity),color=P.RARITIES.find(x=>x.id===r.rarity).color;return `<div data-craft-chance="${r.rarity}" style="--rarity:${color}"><span class="craft-chance-name" ${tip({name:i.name,html:gearHTML(i,{preview:true})})}><span class="craft-preview-art">${I.gear(i)}</span>${r.rarity}</span><b>${r.chance.toFixed(1)}%</b></div>`;}).join('')}</div>
-    <div class="craft-price" id="craft-price"><span aria-hidden="true">◉</span> ${format(recipe.price)} Relz</div><div class="craft-submit-wrap" tabindex="${reason?0:-1}" ${reason?`data-tooltip="${esc(reason)}"`:''}><button class="primary" id="craft-equipment" ${reason?'disabled':''}>⚒ Chế tạo</button></div><p class="craft-notice" role="status">${esc(state.notice||reason)}</p>
-    ${state.result?`<div class="craft-result" ${tip({name:state.result.name,html:gearHTML(state.result)})} style="--rarity:${P.RARITIES.find(r=>r.id===state.result.rarity).color}"><span class="craft-result-art" aria-hidden="true">${I.gear(state.result)}</span> ${esc(state.result.name)} · ${state.result.rarity}<small>Đã thêm vào Túi đồ</small></div>`:''}</section></div>`;
+  const smith=SMITHS[vendor],W=root.RemnantWorld,P=root.RemnantProgression;
+  const groups=[
+   {label:'Lv5–35',families:Object.keys(HIGH_LEVEL_CRAFT_MATERIALS)},
+   {label:'Lv40–65',families:Object.values(HIGH_LEVEL_CRAFT_MATERIALS)}
+  ];
+  const recipes=craftRecipes().sort((a,b)=>a.level-b.level||a.name.localeCompare(b.name,'vi'));
+  const state={tab:'combine',group:vendor==='mustafa'?1:0,slot:'weapon',mine:true,
+   tiers:Object.fromEntries(Object.keys(W.MATERIAL_FAMILIES).map(f=>[f,1])),notice:'',result:null};
+  const stock=(p,id)=>integer(p.world?.materials?.[id]);
+  const rarityColor=id=>P.RARITIES.find(r=>r.id===id).color;
+  function materialIcon(id){
+   const m=W.MATERIALS[id];
+   return `<span class="craft-material-icon" style="--material-color:${rarityColor(m.rarity||'Common')}" ${tip({name:m.name,html:materialDetails(id,m)})}>${I.material(id)}</span>`;
   }
-  function render(focus){const p=normalize(bridge.profile());host.innerHTML=`<div class="craft-heading"><div><span class="eyebrow">${esc((smith.name+' · '+smith.zone).toLocaleUpperCase('vi'))}</span><h2>Chế tạo</h2></div><div id="craft-wallet" class="shop-wallet craft-wallet">${walletHTML(p.relz)}</div></div><div class="craft-folder-tabs" role="tablist" aria-label="Chức năng lò rèn">${[['combine','Hợp thành'],['equipment','Chế tạo']].map(([id,name])=>`<button id="craft-tab-${id}" role="tab" aria-selected="${state.tab===id}" aria-controls="craft-panel" tabindex="${state.tab===id?0:-1}" data-craft-tab="${id}"><span aria-hidden="true">▰</span> ${name}</button>`).join('')}</div><section id="craft-panel" class="craft-folder-panel" role="tabpanel" aria-labelledby="craft-tab-${state.tab}">${state.tab==='combine'?combinePanel(p):equipmentPanel(p)}</section><div class="world-dialog-actions"><button id="craft-back">← Quay lại hội thoại</button><button id="craft-exit">Thoát</button></div>`;
+  function requirement(have,need){
+   return `<span class="forge-count ${have<need?'short':''}">Có ${format(have)} / ${need} · ${have<need?'Thiếu '+(need-have):'Đủ'}</span>`;
+  }
+  function submit(p,price,reason,combine){
+   return `<div class="forge-submit"><div><small>Chi phí</small><b id="${combine?'combine':'craft'}-price">${format(price)} Relz</b></div>
+    <button class="primary" id="${combine?'combine-materials':'craft-equipment'}" ${reason?'disabled':''}>${combine?'Hợp thành':'Chế tạo'}</button></div>
+    <div role="status" class="forge-status">${esc(state.notice)}${reason?'<span>'+esc(p.relz<price?'Thiếu '+format(price-p.relz)+' Relz.':reason)+'</span>':''}</div>`;
+  }
+  function combinePanel(p){
+   const families=groups[state.group].families;
+   const rows=families.map(f=>COMBINE_RECIPES.filter(r=>W.MATERIALS[r.output].family===f));
+   const all=rows.flat(),r=all.find(x=>x.id===state.combineId)||all.find(x=>!combineReason(p,x.id))||all[0];
+   state.combineId=r.id;
+   const have=stock(p,r.input),reason=combineReason(p,r.id);
+   return `<div class="forge-layout">
+    <section class="forge-catalog">
+     <h3>Kho nguyên liệu</h3>
+     <div class="forge-grid"><small>Thành phẩm</small>${[1,2,3,4,5].map(t=>`<small>Cấp ${t}</small>`).join('')}
+     ${rows.map((row,i)=>`<div class="forge-family"><b>${W.MATERIAL_FAMILIES[families[i]]}</b><small>${W.MATERIALS[row[0].input].name} ×${format(stock(p,row[0].input))}</small></div>
+      ${row.map(x=>{
+       const ready=!combineReason(p,x.id),n=stock(p,x.output);
+       return `<button data-combine-recipe="${x.id}" aria-pressed="${r===x}" class="${ready?'available':''}" aria-label="${W.MATERIALS[x.output].name}, có ${n}${ready?', đủ để hợp thành':''}">${materialIcon(x.output)}<b>${format(n)}</b></button>`;
+      }).join('')}`).join('')}</div>
+     <div class="forge-key"><i></i> Có thể hợp thành <span>Số dưới hình là lượng đang có.</span></div>
+    </section>
+    <section class="forge-detail"><h3>Hợp thành nguyên liệu</h3>
+     <div class="forge-line">${materialIcon(r.input)}<div><small>Tiêu hao ×${r.amount}</small><b>${W.MATERIALS[r.input].name}</b>${requirement(have,r.amount)}</div></div>
+     <div class="forge-arrow">↓</div>
+     <div class="forge-line output">${materialIcon(r.output)}<div><small>Nhận ×1</small><b>${W.MATERIALS[r.output].name}</b><small>Trong túi · ${format(stock(p,r.output))}</small></div></div>
+     ${submit(p,r.cost,reason,true)}
+    </section></div>`;
+  }
+  function equipmentPanel(p){
+   const list=recipes.filter(r=>r.slot===state.slot&&groups[state.group].families.includes(r.inputs[0].family)&&(!state.mine||r.classes.includes(p.classId)));
+   const recipe=list.find(r=>r.id===state.craftId)||list.filter(r=>r.level<=p.level&&r.classes.includes(p.classId)).at(-1)||list[0];
+   state.craftId=recipe?.id;
+   const catalog=`<section class="forge-catalog"><div class="forge-filter">
+    <select aria-label="Loại trang bị" id="forge-slot">${P.SLOTS.map(s=>`<option value="${s.id}" ${s.id===state.slot?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
+    <label><input type="checkbox" id="forge-mine" ${state.mine?'checked':''}> Chỉ ${esc(p.classId)}</label></div>
+    <div class="forge-list" aria-label="Công thức trang bị">${list.map(r=>`<button data-equipment-recipe="${r.id}" aria-pressed="${r===recipe}">
+    <span class="craft-tree-icon">${I.gear(r)}</span><span><b>${esc(r.name)}</b><small>${r.classes.length===6?'Mọi class':r.classes.join(' / ')}</small></span><strong>Lv.${r.level}</strong></button>`).join('')||'Không có công thức phù hợp.'}</div></section>`;
+   if(!recipe)return `<div class="forge-layout">${catalog}<section class="forge-detail">Hãy chọn loại khác hoặc bỏ lọc class.</section></div>`;
+   const tiers=recipe.inputs.map(x=>state.tiers[x.family]),reason=craftReason(p,recipe.id,...tiers);
+   const items=P.standardItems().filter(i=>i.templateId===recipe.templateId);
+   return `<div class="forge-layout gear">${catalog}<section class="forge-detail">
+    <h3>${esc(recipe.name)} · Lv.${recipe.level}</h3>
+    ${recipe.inputs.map(({family,amount})=>{
+     const id='industrial-'+family+'-'+state.tiers[family],name=W.MATERIAL_FAMILIES[family];
+     return `<div class="forge-input"><div><b>${name}</b>${requirement(stock(p,id),amount)}
+      <button data-forge-link="${id}" aria-label="Hợp thành ${W.MATERIALS[id].name}">Hợp thành ↗</button></div>
+      <div class="forge-tiers">${[1,2,3,4,5].map(t=>{
+       const key='industrial-'+family+'-'+t;
+       return `<button data-craft-family="${family}" data-craft-tier="${t}" aria-pressed="${id===key}" aria-label="${name} cấp ${t}, có ${stock(p,key)}">${materialIcon(key)}<span>Cấp ${t}<b>${format(stock(p,key))}</b></span></button>`;
+      }).join('')}</div></div>`;
+    }).join('')}
+    <b class="forge-caption">Tỉ lệ thành phẩm</b><div class="forge-prob">${craftChances(...tiers).map(r=>{
+     const i=items.find(i=>i.rarity===r.rarity);
+     return `<div data-craft-chance="${r.rarity}" style="--rarity:${rarityColor(r.rarity)}" ${tip({name:i.name,html:gearHTML(i,{preview:true})})}><span class="craft-preview-art">${I.gear(i)}</span><small>${r.rarity}</small><b>${r.chance.toFixed(1)}%</b></div>`;
+    }).join('')}</div>
+    ${submit(p,recipe.price,reason,false)}
+    ${state.result?`<div class="craft-result" ${tip({name:state.result.name,html:gearHTML(state.result)})} style="--rarity:${rarityColor(state.result.rarity)}"><span class="craft-result-art">${I.gear(state.result)}</span>${esc(state.result.name)} · ${state.result.rarity}</div>`:''}
+    </section></div>`;
+  }
+  function render(focus){const p=normalize(bridge.profile()),scroll=host.querySelector('.forge-list')?.scrollTop;
+   host.innerHTML=`<div class="craft-heading"><div><span class="eyebrow">${esc((smith.name+' · '+smith.zone).toLocaleUpperCase('vi'))}</span><h2>Chế tạo</h2></div><div id="craft-wallet" class="shop-wallet craft-wallet">${walletHTML(p.relz)}</div></div><div class="craft-folder-tabs" role="tablist" aria-label="Chức năng lò rèn">${[['combine','Nguyên liệu'],['equipment','Trang bị']].map(([id,name])=>`<button id="craft-tab-${id}" role="tab" aria-selected="${state.tab===id}" aria-controls="craft-panel" tabindex="${state.tab===id?0:-1}" data-craft-tab="${id}">${name}</button>`).join('')}</div><div class="forge-groups" role="group" aria-label="Nhóm cấp trang bị"><span>Nhóm trang bị</span>${groups.map((g,i)=>`<button data-forge-group="${i}" aria-pressed="${i===state.group}">${g.label}</button>`).join('')}</div><section id="craft-panel" class="craft-folder-panel" role="tabpanel" aria-labelledby="craft-tab-${state.tab}">${state.tab==='combine'?combinePanel(p):equipmentPanel(p)}</section><div class="world-dialog-actions"><button id="craft-back">← Quay lại hội thoại</button><button id="craft-exit">Thoát</button></div>`;
    host.querySelectorAll('[data-craft-tab]').forEach(b=>{b.onclick=()=>{state.tab=b.dataset.craftTab;state.notice='';render(`[data-craft-tab="${state.tab}"]`);};b.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();state.tab=e.key==='Home'?'combine':e.key==='End'?'equipment':state.tab==='combine'?'equipment':'combine';state.notice='';render(`[data-craft-tab="${state.tab}"]`);};});
    host.querySelectorAll('[data-combine-recipe]').forEach(b=>b.onclick=()=>{state.combineId=b.dataset.combineRecipe;state.notice='';render(`[data-combine-recipe="${state.combineId}"]`);});
-   const clear=host.querySelector('#craft-clear');if(clear)clear.onclick=()=>{state.combineId=null;state.notice='';render('[data-combine-recipe]');};
+   host.querySelectorAll('[data-forge-group]').forEach(b=>b.onclick=()=>{
+    state.group=Number(b.dataset.forgeGroup);state.notice='';state.result=null;
+    render('[data-forge-group="'+state.group+'"]');
+   });
+   host.querySelectorAll('[data-forge-link]').forEach(b=>b.onclick=()=>{
+    state.combineId=b.dataset.forgeLink;state.tab='combine';state.notice='';state.result=null;
+    render('[data-combine-recipe="'+state.combineId+'"]');
+   });
+   for(const id of ['forge-slot','forge-mine']){
+    const control=host.querySelector('#'+id);
+    if(control)control.onchange=()=>{
+     if(id==='forge-slot')state.slot=control.value;else state.mine=control.checked;
+     state.notice='';state.result=null;render('#'+id);
+    };
+   }
    const combineButton=host.querySelector('#combine-materials');if(combineButton)combineButton.onclick=()=>{if(!state.combineId)return;const recipe=COMBINE_RECIPES.find(r=>r.id===state.combineId),success=combine(p,recipe.id);if(success)bridge.changed();state.notice=success?`Đã nhận 1 ${root.RemnantWorld.MATERIALS[recipe.output].name}.`:combineReason(p,recipe.id);render(combineReason(p,recipe.id)?`[data-combine-recipe="${recipe.id}"]`:'#combine-materials');};
-   host.querySelectorAll('[data-craft-group]').forEach(d=>d.ontoggle=()=>{if(d.open)state.open.add(d.dataset.craftGroup);else state.open.delete(d.dataset.craftGroup);});
    host.querySelectorAll('[data-equipment-recipe]').forEach(b=>b.onclick=()=>{state.craftId=b.dataset.equipmentRecipe;state.notice='';state.result=null;render(`[data-equipment-recipe="${state.craftId}"]`);});
    host.querySelectorAll('[data-craft-tier]').forEach(b=>b.onclick=()=>{state.tiers[b.dataset.craftFamily]=Number(b.dataset.craftTier);state.notice='';state.result=null;render(`[data-craft-family="${b.dataset.craftFamily}"][data-craft-tier="${b.dataset.craftTier}"]`);});
    const craftButton=host.querySelector('#craft-equipment');if(craftButton)craftButton.onclick=()=>{const recipe=craftRecipes().find(r=>r.id===state.craftId),tiers=recipe.inputs.map(input=>state.tiers[input.family]),item=craft(p,state.craftId,...tiers);if(item){bridge.changed();state.result=item;state.notice=`Chế tạo thành công ${item.name} · ${item.rarity}.`;}else state.notice=craftReason(p,state.craftId,...tiers);render(craftReason(p,state.craftId,...tiers)?`[data-equipment-recipe="${state.craftId}"]`:'#craft-equipment');};
-   host.querySelector('#craft-back').onclick=onBack;host.querySelector('#craft-exit').onclick=onExit;if(focus)host.querySelector(focus)?.focus();
+   host.querySelector('#craft-back').onclick=onBack;host.querySelector('#craft-exit').onclick=onExit;const list=host.querySelector('.forge-list');
+   if(list){
+    const selected=list.querySelector('[aria-pressed=true]');
+    if(scroll!=null)list.scrollTop=scroll;
+    if(selected&&(selected.offsetTop<list.scrollTop||selected.offsetTop+selected.offsetHeight>list.scrollTop+list.clientHeight))
+     list.scrollTop=selected.offsetTop-(list.clientHeight-selected.offsetHeight)/2;
+   }
+   if(focus)host.querySelector(focus)?.focus({preventScroll:true});
   }
   render();
  }
@@ -18864,8 +18956,8 @@ function claim(p,day){
 }
 const seal=`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="32" cy="32" r="29"/><path d="M32 5 39 24 58 32 39 39 32 59 25 39 6 32 25 24Z"/><path d="M15 15 32 21 49 15 43 32 49 49 32 43 15 49 21 32Z"/><path d="M32 21 40 32 32 43 24 32Z" fill="currentColor"/></svg>`;
 const prize=r=>r.chest?items.chest[0]:!r.tier&&!r.token?E.format(r.coins)+' Relz':r.token?'Lệnh Bài Hiệu Triệu':`Cuộn Sách Tri Thức Lv.${r.tier} ×${r.count}`;
-function markup(p,day){
- const {year,m,length,first,today,days,milestones}=monthInfo(p,day),count=days.length;
+function attendancePanel({m,length,first,today,days,milestones}){
+ const count=days.length;
  const next=milestones.find(r=>r.at>count),bonus=milestones.find(r=>r.at===count);
  const checked=days.includes(today),extra=bonus?' · '+prize(bonus)+(bonus.coins&&(bonus.token||bonus.tier)?' · '+E.format(bonus.coins)+' Relz':''):'';
  const cells=Array.from({length},(_,i)=>{
@@ -18877,9 +18969,7 @@ function markup(p,day){
   <div class="ci-art">${r.chest?icon('chest'):!r.tier&&!r.token?icon('coins'):art.consumable(r.token?E.COMPANION_TOKEN.id:'knowledge-scroll-'+r.tier)}</div>
   <div>${prize(r)}${r.coins&&(r.tier||r.token)?'<small>+'+E.format(r.coins)+' Relz</small>':''}</div>
   <span>${r.at<=count?'✓ Đã nhận':r===next?'Còn '+(r.at-count)+' ngày':'◇'}</span></li>`).join('');
- return `<header>${seal}<div><small>THÁNG ${String(m).padStart(2,'0')} / ${year}</small><h2 id="ci-title">Điểm danh hằng ngày</h2></div>
- <button aria-label="Đóng" value="close">×</button></header>
- <section class="ci-today"><div class="ci-art">${icon('gift')}</div>
+ return `<section class="ci-today"><div class="ci-art">${icon('gift')}</div>
  <div><strong>${checked?'Đã nhận quà hôm nay':'Quà hôm nay'}</strong>
  <div>Lễ Bao Điểm Danh ×1${checked?extra:''}</div></div></section>
  <div class="ci-columns"><section><h3>Lịch tháng ${m}<b>${count} / ${length} ngày</b></h3>
@@ -18888,16 +18978,52 @@ function markup(p,day){
  <section><h3>Thưởng tích luỹ</h3><ol>${rows}</ol></section></div>
  <footer><span>${next?'Còn '+(next.at-count)+' ngày đến mốc '+next.at+' ngày.':'Đã nhận đủ quà tích luỹ tháng này.'}</span><button class="primary">Tiếp tục</button></footer>`;
 }
+function markup(p,day){
+ const info=monthInfo(p,day),month=String(info.m).padStart(2,'0');
+ const events=[{
+  id:'attendance',title:`Điểm Danh Tháng ${month}/${info.year}`,
+  period:`01/${month} – ${info.length}/${month}/${info.year}`,
+  content:attendancePanel(info)
+ }];
+ return `<header>${seal}<h2 id="ci-title">Sự Kiện</h2><button aria-label="Đóng" value="close">×</button></header>
+ <div class="event-layout">
+  <div role="tablist" aria-label="Sự kiện đang diễn ra" aria-orientation="vertical" class="event-tabs">
+   <small>ĐANG DIỄN RA</small>
+   ${events.map((e,i)=>`<button type="button" role="tab" id="tab-${e.id}" aria-controls="event-${e.id}" aria-selected="${i===0}" tabindex="${i?-1:0}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15l3 3 5-5"/></svg>
+    <span>${e.title}</span></button>`).join('')}
+  </div>
+  ${events.map((e,i)=>`<section role="tabpanel" class="event-detail" id="event-${e.id}" aria-labelledby="tab-${e.id}" ${i?'hidden':''}>
+   <div class="event-title"><strong>${e.title}</strong><span>${e.period}</span></div>${e.content}</section>`).join('')}
+ </div>`;
+}
 function create({cloud,current,blocked,refresh}){
  const panel=document.querySelector('#sync-panel');
  if(!panel||!cloud)return;
- panel.insertAdjacentHTML('beforeend','<button id="ci-open" type="button" aria-haspopup="dialog">'+seal+'Điểm danh</button>');
+ panel.insertAdjacentHTML('beforeend','<button id="ci-open" type="button" aria-haspopup="dialog">'+seal+'Sự Kiện</button>');
  const opener=panel.querySelector('#ci-open'),dialog=document.createElement('dialog');
  dialog.id='checkin';dialog.setAttribute('aria-labelledby','ci-title');document.body.append(dialog);
  dialog.addEventListener('keydown',e=>e.stopPropagation());
  let running=false,pending='',retry=0,manual=false;
  function show(p,day){
   dialog.innerHTML='<form method="dialog">'+markup(p,day)+'</form>';
+  const tabs=[...dialog.querySelectorAll('[role=tab]')];
+  function select(active){
+   for(const tab of tabs){
+    tab.setAttribute('aria-selected',String(tab===active));
+    tab.tabIndex=tab===active?0:-1;
+    dialog.querySelector('#'+tab.getAttribute('aria-controls')).hidden=tab!==active;
+   }
+   active.focus();
+  }
+  tabs.forEach((tab,i)=>{
+   tab.onclick=()=>select(tab);
+   tab.onkeydown=e=>{
+    const index={ArrowDown:i+1,ArrowUp:i-1,Home:0,End:tabs.length-1}[e.key];
+    if(index===undefined)return;
+    e.preventDefault();select(tabs[(index+tabs.length)%tabs.length]);
+   };
+  });
   if(!dialog.open)dialog.showModal();
   dialog.querySelector('.primary').focus({preventScroll:true});dialog.scrollTop=0;
  }

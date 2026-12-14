@@ -101,8 +101,8 @@ function claim(p,day){
 }
 const seal=`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="32" cy="32" r="29"/><path d="M32 5 39 24 58 32 39 39 32 59 25 39 6 32 25 24Z"/><path d="M15 15 32 21 49 15 43 32 49 49 32 43 15 49 21 32Z"/><path d="M32 21 40 32 32 43 24 32Z" fill="currentColor"/></svg>`;
 const prize=r=>r.chest?items.chest[0]:!r.tier&&!r.token?E.format(r.coins)+' Relz':r.token?'Lệnh Bài Hiệu Triệu':`Cuộn Sách Tri Thức Lv.${r.tier} ×${r.count}`;
-function markup(p,day){
- const {year,m,length,first,today,days,milestones}=monthInfo(p,day),count=days.length;
+function attendancePanel({m,length,first,today,days,milestones}){
+ const count=days.length;
  const next=milestones.find(r=>r.at>count),bonus=milestones.find(r=>r.at===count);
  const checked=days.includes(today),extra=bonus?' · '+prize(bonus)+(bonus.coins&&(bonus.token||bonus.tier)?' · '+E.format(bonus.coins)+' Relz':''):'';
  const cells=Array.from({length},(_,i)=>{
@@ -114,9 +114,7 @@ function markup(p,day){
   <div class="ci-art">${r.chest?icon('chest'):!r.tier&&!r.token?icon('coins'):art.consumable(r.token?E.COMPANION_TOKEN.id:'knowledge-scroll-'+r.tier)}</div>
   <div>${prize(r)}${r.coins&&(r.tier||r.token)?'<small>+'+E.format(r.coins)+' Relz</small>':''}</div>
   <span>${r.at<=count?'✓ Đã nhận':r===next?'Còn '+(r.at-count)+' ngày':'◇'}</span></li>`).join('');
- return `<header>${seal}<div><small>THÁNG ${String(m).padStart(2,'0')} / ${year}</small><h2 id="ci-title">Điểm danh hằng ngày</h2></div>
- <button aria-label="Đóng" value="close">×</button></header>
- <section class="ci-today"><div class="ci-art">${icon('gift')}</div>
+ return `<section class="ci-today"><div class="ci-art">${icon('gift')}</div>
  <div><strong>${checked?'Đã nhận quà hôm nay':'Quà hôm nay'}</strong>
  <div>Lễ Bao Điểm Danh ×1${checked?extra:''}</div></div></section>
  <div class="ci-columns"><section><h3>Lịch tháng ${m}<b>${count} / ${length} ngày</b></h3>
@@ -125,16 +123,52 @@ function markup(p,day){
  <section><h3>Thưởng tích luỹ</h3><ol>${rows}</ol></section></div>
  <footer><span>${next?'Còn '+(next.at-count)+' ngày đến mốc '+next.at+' ngày.':'Đã nhận đủ quà tích luỹ tháng này.'}</span><button class="primary">Tiếp tục</button></footer>`;
 }
+function markup(p,day){
+ const info=monthInfo(p,day),month=String(info.m).padStart(2,'0');
+ const events=[{
+  id:'attendance',title:`Điểm Danh Tháng ${month}/${info.year}`,
+  period:`01/${month} – ${info.length}/${month}/${info.year}`,
+  content:attendancePanel(info)
+ }];
+ return `<header>${seal}<h2 id="ci-title">Sự Kiện</h2><button aria-label="Đóng" value="close">×</button></header>
+ <div class="event-layout">
+  <div role="tablist" aria-label="Sự kiện đang diễn ra" aria-orientation="vertical" class="event-tabs">
+   <small>ĐANG DIỄN RA</small>
+   ${events.map((e,i)=>`<button type="button" role="tab" id="tab-${e.id}" aria-controls="event-${e.id}" aria-selected="${i===0}" tabindex="${i?-1:0}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15l3 3 5-5"/></svg>
+    <span>${e.title}</span></button>`).join('')}
+  </div>
+  ${events.map((e,i)=>`<section role="tabpanel" class="event-detail" id="event-${e.id}" aria-labelledby="tab-${e.id}" ${i?'hidden':''}>
+   <div class="event-title"><strong>${e.title}</strong><span>${e.period}</span></div>${e.content}</section>`).join('')}
+ </div>`;
+}
 function create({cloud,current,blocked,refresh}){
  const panel=document.querySelector('#sync-panel');
  if(!panel||!cloud)return;
- panel.insertAdjacentHTML('beforeend','<button id="ci-open" type="button" aria-haspopup="dialog">'+seal+'Điểm danh</button>');
+ panel.insertAdjacentHTML('beforeend','<button id="ci-open" type="button" aria-haspopup="dialog">'+seal+'Sự Kiện</button>');
  const opener=panel.querySelector('#ci-open'),dialog=document.createElement('dialog');
  dialog.id='checkin';dialog.setAttribute('aria-labelledby','ci-title');document.body.append(dialog);
  dialog.addEventListener('keydown',e=>e.stopPropagation());
  let running=false,pending='',retry=0,manual=false;
  function show(p,day){
   dialog.innerHTML='<form method="dialog">'+markup(p,day)+'</form>';
+  const tabs=[...dialog.querySelectorAll('[role=tab]')];
+  function select(active){
+   for(const tab of tabs){
+    tab.setAttribute('aria-selected',String(tab===active));
+    tab.tabIndex=tab===active?0:-1;
+    dialog.querySelector('#'+tab.getAttribute('aria-controls')).hidden=tab!==active;
+   }
+   active.focus();
+  }
+  tabs.forEach((tab,i)=>{
+   tab.onclick=()=>select(tab);
+   tab.onkeydown=e=>{
+    const index={ArrowDown:i+1,ArrowUp:i-1,Home:0,End:tabs.length-1}[e.key];
+    if(index===undefined)return;
+    e.preventDefault();select(tabs[(index+tabs.length)%tabs.length]);
+   };
+  });
   if(!dialog.open)dialog.showModal();
   dialog.querySelector('.primary').focus({preventScroll:true});dialog.scrollTop=0;
  }

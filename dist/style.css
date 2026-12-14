@@ -1598,12 +1598,29 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 #sync-panel #ci-open{color:#f6d58b;cursor:pointer}
 #ci-open:before{display:none}
 #ci-open svg{width:19px;height:19px}
-#checkin{width:min(860px,95vw);max-width:95vw;max-height:94dvh;margin:auto;padding:0;border:1px solid #c6a563;border-radius:16px;background:radial-gradient(ellipse at 5% 0,#304936,transparent 60%),#12271f;color:#f1ebda;box-shadow:0 22px 85px #0009;font:inherit;overflow:auto}
+#checkin{width:min(1080px,95vw);max-width:95vw;max-height:94dvh;margin:auto;padding:0;border:1px solid #c6a563;border-radius:16px;background:radial-gradient(ellipse at 5% 0,#304936,transparent 60%),#12271f;color:#f1ebda;box-shadow:0 22px 85px #0009;font:inherit;overflow:auto}
 #checkin::backdrop{background:#06130ed1;backdrop-filter:blur(4px)}
 #checkin form{padding:22px;display:grid;gap:16px;text-align:left}
 #checkin header,#checkin footer,#checkin h3,.ci-today{display:flex;align-items:center;gap:14px}
-#checkin header svg{width:54px;height:54px;color:#eac77f}
-#checkin header small{letter-spacing:2.5px;font-weight:600;color:#ddc28a;font-size:11px}
+#checkin header svg{width:44px;height:44px;color:#eac77f}
+#checkin header{border-bottom:1px solid #52644e;padding-bottom:12px}
+.event-layout{display:grid;grid-template-columns:204px minmax(0,1fr);gap:22px}
+.event-tabs{padding:8px 16px 0 0;border-right:1px solid #52644e}
+.event-tabs small{display:block;letter-spacing:2px;color:#b8cbb6;font-size:11px;margin:0 0 13px 5px}
+.event-tabs button{display:flex;align-items:center;gap:10px;width:100%;padding:13px 12px;border-radius:8px;text-align:left;font-size:14px;line-height:1.55}
+.event-tabs svg{width:24px;flex:none}
+#checkin .event-tabs button[aria-selected=true]{background:linear-gradient(110deg,#f6dfa4,#d9b671);color:#21372c;border:1px solid #ffe7ac;font-weight:700}
+.event-detail:not([hidden]){display:grid;gap:16px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.event-title{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;color:#fff2d2;font-size:19px}
+.event-title span{color:#bdd3c0;font-size:12px}
+@media(max-width:980px){
+ .event-layout{grid-template-columns:minmax(0,1fr);gap:12px}
+ .event-tabs{border:0;padding:0;display:flex;gap:6px;overflow:auto}
+ .event-tabs small,.event-title strong{display:none}
+ .event-tabs button{width:auto;flex:none;padding:8px 12px;font-size:13px}
+ .event-title{justify-content:flex-start}
+ .event-detail:not([hidden]){gap:10px}
+}
 #checkin h2{font-size:clamp(19px,3vw,29px);margin:3px 0 0;color:#fff3d5;line-height:1.35}
 #checkin header button{margin-left:auto;font:24px/1 sans-serif;background:transparent;color:#efd499;border:1px solid #968258;border-radius:50%;width:34px;height:34px;padding:0}
 .ci-today{background:linear-gradient(105deg,#f4e6be,#e8cf92);border:1px solid #ffebaf;border-radius:10px;padding:14px 18px;color:#293e30;font-size:14px;line-height:1.6}
@@ -1635,3 +1652,97 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 @media(max-width:740px){.ci-columns{grid-template-columns:1fr;gap:16px}#checkin form{padding:15px;gap:15px}#checkin header svg{width:36px;height:36px}#checkin li{gap:7px;font-size:12px}.ci-today{padding:10px;font-size:12px}}
 .gift-icon{display:block;width:100%;height:100%;aspect-ratio:1;background:url(checkin-rewards.webp) no-repeat;background-size:300% 200%;border-radius:6px;filter:none}
 .bag-avatar>.gift-icon{position:absolute;inset:0}
+
+/* Blacksmith recipe browser */
+.world-dialog.shop-wide:has(#craft-panel){width:min(1020px,100%);padding:22px 26px}
+.craft-heading:has(#craft-wallet){align-items:center}
+.craft-heading:has(#craft-wallet) h2{font-size:26px;margin:3px 0}
+.craft-folder-tabs:has(+.forge-groups){margin-top:12px;border:0}
+.craft-folder-tabs:has(+.forge-groups) button{min-height:36px;padding:8px 20px}
+.forge-groups{display:flex;align-items:center;gap:6px;padding:9px 14px;background:#e2d5ac;color:#21362c;font-size:12px;font-weight:700;border-radius:0 7px 0 0}
+.forge-groups span{margin-right:6px}
+.forge-groups button{background:transparent;border:1px solid #ab9c72;color:#24392d;font-size:12px;padding:6px 15px}
+.forge-groups button[aria-pressed=true]{background:#204436;color:#fff1ce;border-color:#204436}
+#craft-panel{padding:14px;border-radius:0 0 8px 8px}
+.forge-layout{display:grid;grid-template-columns:1.43fr 1fr;gap:16px;font-size:13px;color:#f6efd9}
+.forge-layout.gear{grid-template-columns:1fr 1.54fr}
+.forge-layout h3{color:#f6d793;font-size:16px;line-height:1.4;margin:0 0 12px}
+.forge-catalog,.forge-detail{min-width:0}
+.forge-catalog{padding:5px 2px}
+.forge-detail{padding:16px;background:#13271f;border:1px solid #596e55;border-radius:9px;display:flex;flex-direction:column}
+.forge-detail small,.forge-catalog small{font-size:11px;color:#bdcdbb;line-height:1.45}
+.forge-grid{display:grid;grid-template-columns:1.85fr repeat(5,minmax(0,1fr));align-items:center;gap:6px}
+.forge-grid>small{text-align:center;padding-bottom:3px}
+.forge-grid>small:first-child{text-align:left}
+.forge-family,.forge-line>div,.forge-submit>div,.forge-list button>span:nth-child(2){display:grid;gap:4px;text-align:left}
+.forge-family b{font-size:12px}
+.forge-layout button:not(.primary){color:#efeedd;border:1px solid #485f4b;background:#1a3026;min-width:0}
+.forge-grid button{display:grid;place-items:center;gap:3px;position:relative;font-size:12px;padding:6px 1px}
+.forge-grid button b,.forge-tiers button b{max-width:100%;overflow-wrap:anywhere}
+.forge-layout button.available{background:#224333;border-color:#4e8665}
+.forge-layout button.available:after,.forge-key i{content:"";width:8px;height:8px;border-radius:50%;background:#80eba4;box-shadow:0 0 0 2px #1a392a}
+.forge-layout button.available:after{position:absolute;top:5px;right:5px}
+.forge-layout button:not(.primary):hover{border-color:#d2c494;background:#344b35}
+.forge-layout button[aria-pressed=true]{background:#454630;color:#ffe098;border-color:#f7ce7b;box-shadow:inset 0 0 0 1px #f7ce7b}
+.forge-grid .craft-material-icon{width:36px;height:36px}
+.forge-key,.forge-line,.forge-submit,.forge-filter,.forge-input>div:first-child,.forge-filter label,.forge-tiers button,.forge-list button{display:flex;align-items:center;gap:9px}
+.forge-key{font-size:11px;margin:14px 2px 0;color:#abe4ba;flex-wrap:wrap}
+.forge-key span{margin-left:auto;color:#bdcdbb}
+.forge-line{padding:13px;background:#20392e;border-radius:8px;border:1px solid #40594b;gap:13px}
+.forge-line.output{border-color:#877341;background:#323828}
+.forge-line .craft-material-icon{width:56px;height:56px}
+.forge-arrow{text-align:center;color:#e6c986;font-size:19px;padding:3px}
+.forge-count{font-size:11px;color:#97ecad}
+.forge-count.short,.forge-status span{color:#ffb39b}
+.forge-submit{justify-content:space-between;margin-top:auto;padding-top:14px;color:#ffdc8c;font-size:15px}
+.forge-submit button{padding:10px 18px;font-size:13px}
+.forge-status{font-size:12px;color:#a4ecbe;margin-top:8px;line-height:1.45;min-height:18px}
+.forge-status span{display:block}
+.forge-filter{justify-content:space-between;margin-bottom:9px;flex-wrap:wrap}
+.forge-filter select{font:inherit;font-weight:bold;color:#fff2cf;border:1px solid #958557;background:#172f24;border-radius:6px;padding:8px 12px;flex:1}
+.forge-filter label{font-size:12px;gap:5px;cursor:pointer}
+.forge-filter input{accent-color:#dfbf74;width:16px;height:16px}
+.forge-list{max-height:330px;overflow:auto;position:relative;scrollbar-color:#aa975f #152c22;padding-right:5px}
+.forge-list button{font-size:12px;width:100%;padding:7px;margin-bottom:5px}
+.forge-list strong{margin-left:auto;font-size:11px;color:#eed294}
+.forge-list .craft-tree-icon{width:40px;height:40px;flex:none}
+.forge-input{margin-bottom:11px;font-size:12px}
+.forge-input>div:first-child{flex-wrap:wrap;gap:4px 10px}
+.forge-input button[data-forge-link]{margin-left:auto;color:#edcf89;font-size:11px;padding:3px 6px}
+.forge-tiers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:6px}
+.forge-tiers button{padding:5px 2px;gap:5px;font-size:10px;line-height:1.4;justify-content:center}
+.forge-tiers b{display:block;font-size:12px}
+.forge-tiers .craft-material-icon{width:31px;height:31px}
+.forge-prob{display:flex;border-block:1px solid #40594b;justify-content:space-around;padding:8px 0}
+.forge-prob>div{color:var(--rarity);display:grid;justify-items:center;gap:2px;font-size:12px}
+.forge-prob small{color:inherit}
+@media(max-width:920px){
+ .forge-layout,.forge-layout.gear{grid-template-columns:1.25fr 1fr;gap:10px}
+ .forge-layout.gear{grid-template-columns:1fr 1.5fr}
+ .forge-tiers button{flex-direction:column}
+ .forge-grid{gap:4px}
+ .forge-detail{padding:10px}
+}
+@media(max-width:740px){
+ .world-dialog.shop-wide:has(#craft-panel){padding:15px 10px}
+ #craft-panel{padding:8px}
+ .forge-layout,.forge-layout.gear{grid-template-columns:minmax(0,1fr)}
+ .forge-list{max-height:155px}
+ .forge-grid{grid-template-columns:2fr repeat(5,minmax(0,1fr));gap:3px}
+ .forge-grid .craft-material-icon{width:min(8vw,34px);height:min(8vw,34px)}
+ .forge-grid button{padding:4px 0;font-size:11px}
+ .forge-grid>small,.forge-family small,.forge-prob small{font-size:9px}
+ .forge-family b{font-size:10px}
+ .forge-key{margin-top:8px;font-size:10px}
+ .forge-groups{font-size:11px;padding:8px;flex-wrap:wrap}
+ .forge-groups button{font-size:11px;padding:5px 8px}
+ .forge-line{padding:7px}
+ .forge-line .craft-material-icon{width:40px;height:40px}
+ .forge-arrow{line-height:1}
+}
+.forge-caption{font-size:12px;color:#c8d9c6;margin:3px 0 6px}
+#craft-panel .forge-layout button:not(.primary):hover{color:#fff1bf}
+#craft-panel .forge-layout button[aria-pressed=true]:hover{background:#505135;border-color:#ffdc92}
+#craft-panel .forge-layout button,.forge-groups button{border-radius:6px}
+.forge-groups button[aria-pressed=true]:hover{color:#fff1ce;background:#2c5443}
+@media(max-width:480px){.forge-prob small{font-size:8px}.forge-submit button{padding:9px 12px}}
