@@ -16718,31 +16718,43 @@ function venomOrbit(g,box,count,now,behind=false){
   g.restore();
  }
 }
-function drawCharges(g,unit,charges,box,now){
+function drawCharges(g,unit,charges,box,now,S,threat,mad){
  if(!charges.length){chargeProgress.delete(unit);return;}
  const still=reduced(),previous=chargeProgress.get(unit)||new Map(),active=new Map();
  chargeProgress.set(unit,active);
+ const height=80*(root.RemnantActors?.heightFor(unit)||1);
+ const rush=unit.fxRobinRush||unit.samairaMotion||unit.zagMotion||unit.wrathMotion;
+ const pose=rush&&now<rush.start+rush.duration?root.RemnantActors?.layout(unit,unit.x*S,unit.y*S,height,now):null;
+ const barX=unit.x*S+(pose?.groundX||0),barY=unit.y*S+(pose?.groundY||0)-height-7;
+ const transform=g.getTransform(),left=barX+transform.e,top=barY+transform.f;
+ const right=g.canvas.width-left,side=right>=Math.min(left,52+22*(charges.length-1)+(mad&&threat?27:0))?1:-1;
+ const reserved=side<0?(mad||threat):(mad&&threat);
+ const charged=charges.findIndex(([,count])=>count===6);
  charges.forEach(([key,n],index)=>{
   const old=previous.get(key);
   const state=old?.n===n?old:{n,start:now,from:old&&old.n<n?old.n:Math.max(0,n-1)};
   active.set(key,state);
   const q=still?1:clamp((now-state.start)/220),value=state.from+(n-state.from)*q*q*(3-2*q);
   const full=n===6,clock=still?0:now/1000;
-  const x=box.x+(index-(charges.length-1)/2)*32,y=box.y-Math.min(53,box.h*box.scale*.49);
-  g.save();g.translate(x,y);g.lineJoin='round';g.lineCap='round';
-  if(full){
-   light(g,0,0,30+3*Math.sin(clock*6),'#a37aff',.94);
-   if(!still)for(const sign of [-1,1]){
+  // Keep discharge arcs on the victim, but dock the six-sector badge beside HP.
+  if(!still&&index===charged){
+   g.save();g.translate(box.x,box.y-Math.min(53,box.h*box.scale*.49));
+   for(const sign of [-1,1]){
     const seed=Math.floor(clock*11)+sign;
     g.beginPath();g.moveTo(sign*10,-5);
     for(let i=0;i<=9;i++){
      const a=i/9;
      g.lineTo(sign*(13+Math.sin(a*Math.PI)*13+6*Math.sin(i*7.4+seed*4)),(a-.5)*box.h*box.scale*.85);
     }
-    g.strokeStyle='#9854ff94';g.lineWidth=4;g.stroke();
-    g.strokeStyle='#affaff';g.lineWidth=1.3;g.stroke();
+    g.strokeStyle='#9854ff77';g.lineWidth=3;g.stroke();
+    g.strokeStyle='#affaff';g.lineWidth=1.1;g.stroke();
    }
+   g.restore();
   }
+  const x=barX+side*((reserved?67:40)+22*index);
+  const y=barY+Math.max(0,13-top);
+  g.save();g.translate(x,y);g.scale(.59,.59);g.lineJoin='round';g.lineCap='round';
+  if(full)light(g,0,0,26+2*Math.sin(clock*6),'#a37aff',.88);
   const corner=(i,R)=>[Math.cos(i*TAU/6-TAU/3)*R,Math.sin(i*TAU/6-TAU/3)*R];
   g.beginPath();for(let i=0;i<6;i++)g.lineTo(...corner(i,16));g.closePath();
   g.fillStyle='#0d1027';g.fill();g.strokeStyle='#04061a';g.lineWidth=3;g.stroke();
@@ -16846,7 +16858,7 @@ function actor(g,unit,now,S=60,fields=[]){
  if(fields.some(f=>f.type==='swordWard'&&f.owner.team===unit.team&&Math.hypot(unit.x-f.x,unit.y-f.y)<=f.radius+1e-9))
   marks.push({type:'swordWard',negative:false});
  if(charges.length)box||=statusGeometry(unit,now,S);
- g.globalAlpha=1;drawCharges(g,unit,charges,box,now);
+ g.globalAlpha=1;drawCharges(g,unit,charges,box,now,S,threat,mad);
  if(mad||threat){
   const bar=y-80*(root.RemnantActors?.heightFor(unit)||1)-7;
   if(mad)dreamMark(g,x-47,bar,3,now);
