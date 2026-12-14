@@ -1099,7 +1099,13 @@ function meshSample(f,x,y){
  return null;
 }
 // Invert the exact rendered pose; alpha sampling excludes names, HP bars, shadows and empty atlas pixels.
-function hitTest(unit,px,py,x,y,height,now=0){if(unit.magnetAnchor)return unit.hp>0&&Math.abs(px-x)<=20&&py>=y-50&&py<=y+3;
+function hitTest(unit,px,py,x,y,height,now=0){
+ const west=westLayout(unit,x,y,height,now);
+ if(west){
+  const {wolf}=west;
+  return unit.hp>0&&((Math.abs(px-x)<height*.29&&py>=y-height&&py<=y)||(!!wolf&&hitTest(wolf.unit,px,py,wolf.x,wolf.y,height*.54,now)));
+ }
+ if(unit.magnetAnchor)return unit.hp>0&&Math.abs(px-x)<=20&&py>=y-50&&py<=y+3;
  const f=spriteLayout(unit,x,y,height,now),{m,r,scale,flying,flap,dx,dy,dw,dh}=f;
  let u=(px-x-(f.groundX||0)-m.offset*height/80)*m.facing,v=py-y-(f.groundY||0)-m.lift*height/80+(flying?height*(.12+.025*flap):0);
  const c=Math.cos(m.lean),s=Math.sin(m.lean),lx=(u*c+v*s)/(m.scaleX||1),ly=(-u*s+v*c)/((m.state==='down'?.55:1)*(m.scaleY||1));
@@ -1129,7 +1135,48 @@ function drawMesh(g,source,f,sx,sy,sw,sh){
   }
  }
 }
+// Shared pose coordinates for drawing and picking. The wolf belongs to the tamer.
+const westBounds=[[0,291,578,908,1200,1515,1774],[0,282,540,880,1170,1482,1774],[0,265,552,899,1160,1488,1774]];
+const westCenters=[[145,430,705,1010,1344,1620],[149,426,717,1032,1340,1636],[123,413,707,1029,1331,1637]];
+const westPoses={attack:[2,2,2],sweep:[3],fang:[4],howl:[5],siphon:[0,3],lance:[0,2],ward:[0,5],smash:[0,0,4],thirst:[0,0,5]};
+function westLayout(unit,x,y,h,now){
+ const pack=root.RemnantWest;
+ if(!pack)return;
+ const i=pack.types.indexOf(unit.foeType||unit.species),n=pack.people.indexOf(unit.id);
+ if(i<0&&n<0)return;
+ const im=root.document?.getElementById('world-texture-west-'+(n>=0?'station':'poses'));
+ if(!im?.naturalWidth)return;
+ const m=motion(unit,now),c=unit.fxCast,move=c?.skillId?.split('-').pop()||'attack';
+ const phase=c?clamp((now-c.start-c.release)/Math.max(1,c.flight)):0;
+ const active=!m.still&&['windup','attack','recover'].includes(m.state);
+ const strike=westPoses[move]?.[i]||2;
+ const pose=!active?0:m.state==='windup'?(move==='smash'?3:move==='fang'?4:move==='howl'?5:1):
+  m.state==='attack'&&phase<.6&&move==='sweep'?2:strike;
+ const bounds=n>=0?[0,404,720,1050,1418,1774]:westBounds[i];
+ const col=n>=0?n:pose,left=bounds[col],w=bounds[col+1]-left;
+ const centre=n>=0?[196,567,900,1242,1591][n]:westCenters[i][pose],scale=h/(n>=0?862:284);
+ const rect=[left,n>=0?0:[0,291,590][i],w,n>=0?887:289];
+ let wolf;
+ if(i===0){
+  const reach=active&&move==='fang'?Math.min(1,phase*1.1,Math.max(0,(c.start+c.duration-now)/220)):0;
+  const span=Math.min(3,Math.hypot((c?.point?.x??unit.x)-unit.x,(c?.point?.y??unit.y)-unit.y)||0);
+  wolf={x:x+m.facing*h*(-.31+reach*.72*span),y:y+h*(.17-.15*reach),unit:{
+    id:'west-wolf',foeType:'wolf',hp:unit.hp,fxFacing:m.facing,walk:reach?reach*2:unit.walk,statuses:unit.statuses,
+    fxCast:active?{...c,skillId:move==='howl'?'npc-wolf-howl':'npc-wolf-bite'}:null}};
+ }
+ return {im,m,rect,scale,centre,wolf};
+}
+function westDraw(g,unit,f,x,y,h,now){
+ const {im,m,rect:[l,t,w,b],scale,centre,wolf}=f,k=im.naturalWidth/1774;
+ actorShadow(g,unit,x,y,h);
+ g.save();g.translate(x+m.offset*h/80,y+m.lift*h/80);g.scale(m.facing,1);
+ g.rotate(m.lean);if(m.state==='down')g.globalAlpha*=.48;
+ g.drawImage(im,l*k,t*k,w*k,b*k,(l-centre)*scale,-h,w*scale,b*scale);g.restore();
+ if(wolf)draw(g,wolf.unit,wolf.x,wolf.y,h*.54,now);
+ return true;
+}
 function draw(g,unit,x,y,height,now=0,{collapse=null}={}){
+ const west=westLayout(unit,x,y,height,now);if(west)return westDraw(g,unit,west,x,y,height,now);
  const f=spriteLayout(unit,x,y,height,now),{def,im,m,r,scale,flap,flying,dx,dy,dw,dh}=f;if(!im)return false;
  const [sx,atlasY,sw,sh]=r,recolored=def.filter?recoloredSprite(def,im):null;
  const source=recolored?.canvas||im,sy=atlasY-(recolored?.top||0);
@@ -1190,6 +1237,7 @@ function combatPortrait(unit={}){if(unit.magnetAnchor)return '<svg class="actor-
  return `<svg class="actor-art actor-portrait combat-fallback-portrait" data-actor-sheet="${def.sheet}" data-actor-id="${root.RemnantRules.escapeHTML(unit.foeType||unit.species||unit.id||'creature')}" viewBox="${w>h?x+w-size:x} ${y} ${size} ${size}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="assets/actor-${def.sheet}.webp" width="${sheet.width}" height="${sheet.height}"/></svg>`;
 }
 function html(unit={},full=false){
+ const west=root.RemnantWest?.portrait(unit);if(west)return west;
  if(!full){const type=unit.foeType||unit.species||unit.id;if(root.RemnantFactoryControl?.TYPES.includes(type))return root.RemnantFactoryControl.portrait(unit);if(root.RemnantFactoryDepths?.TYPES.includes(type))return root.RemnantFactoryDepths.portrait(unit);if(root.RemnantFactory?.TYPES.includes(type))return root.RemnantFactory.portrait(unit);if(root.RemnantVeyrath?.TYPES.includes(type))return root.RemnantVeyrath.portrait(unit);}
  if(!full){
   const npc=npcPortrait(unit);if(npc)return npc;

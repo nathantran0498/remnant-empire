@@ -200,12 +200,18 @@ const airborneClips={
  bird:{skills:{attack:2,'npc-bird-peck':3,'npc-bird-eyes':4,'npc-bird-wings':5},names:[null,null,'claw','peck','eyes','wings']},
  racule:{skills:{attack:2,'npc-racule-drain':3,'npc-racule-screech':4,'npc-racule-night':5},names:[null,null,'bite','drain','screech','night']}
 };
+const westPalette={
+ westTamer:{attack:'#ffae48',sweep:'#ff9826',fang:'#fa623e',howl:'#ffcf59'},
+ westHexer:{attack:'#be75ff',siphon:'#3bfdea',lance:'#dc69ff',ward:'#ac78ff'},
+ westBreaker:{attack:'#ff5839',smash:'#ff461e',rage:'#ff4330',thirst:'#ff2143'}
+};
 function forestVisual(skill,actor){
  const type=actor.foeType||actor.species||actor.archetype;
  if(actor.classId||actor.companionId||actor.npc||actor.kind==='npc')return;
- if(Object.hasOwn(tombPalette,type)){
+ const keyed=Object.hasOwn(westPalette,type)?westPalette:tombPalette;
+ if(Object.hasOwn(keyed,type)){
   const prefix='npc-'+type+'-',move=skill.id==='attack'?'attack':skill.id?.startsWith(prefix)?skill.id.slice(prefix.length):null;
-  if(Object.hasOwn(tombPalette[type],move))return {forestType:type,forestMove:move,forestColor:tombPalette[type][move],forestFacing:actor.fxFacing||1};
+  if(Object.hasOwn(keyed[type],move))return {forestType:type,forestMove:move,forestColor:keyed[type][move],forestFacing:actor.fxFacing||1};
   return;
  }
  const region=regionalPacks.find(([colors])=>Object.hasOwn(colors,type));
@@ -538,7 +544,7 @@ function drawMindField(g,owner,field,now,S){
 // The strands converge on the caster, followed by a small healing cross.
 function lifeRay(g,e,p,S){
  const x=e.a.x*S,y=e.a.y*S-38,X=e.b.x*S,Y=e.b.y*S-42;
- const c='#4effaf',gold='#ffe58f';
+ const c=e.westRay?'#31ffec':'#4effaf',gold=e.westRay?'#bcffff':'#ffe58f';
  g.save();
  if(!reduced()){
   const a=Math.atan2(Y-y,X-x),bend=Math.min(49,Math.hypot(X-x,Y-y)*.32);
@@ -2310,6 +2316,95 @@ function martialTrails(g,e,p,S,floor=false){
   }
   sparks(X,k,boss?41:26,14);flare(X,k,20*(1-p),a);
  }
+ function west(){
+  const m=e.forestMove,beast=e.forestType==='westTamer',mage=e.forestType==='westHexer';
+  const dir=X===x?e.forestFacing:Math.sign(X-x),u=x+dir*24,h=y-46,k=Y-38;
+  const roar=m==='howl'||m==='thirst',ward=m==='ward',sweep=m==='sweep',slam=m==='smash';
+  function flash(B,D,size){
+   flare(B,D,size,a+p);
+   for(let i=0;i<21;i++){
+    const ang=seed(i)*TAU,d=size*(.3+seed(i+8))*t;
+    shard(g,B+Math.cos(ang)*d,D+Math.sin(ang)*d,2+seed(i+4)*6,i%4?c:white,ang+Math.PI/2);
+   }
+  }
+  if(floor){
+   if(cast||e.self)seal(x,y,(cast?15+18*t:33+9*p),1,10,p);
+   else if(impact)ring(g,X,Y,5+31*t,c,2*(1-p)+.25);
+   return;
+  }
+  if(cast){
+   const b=roar||ward||slam?x:u,d=slam?h-29:h;
+   if(mage||ward)seal(b,d,22*t,1,8,p*2);
+   embers(b,d,24,16,26);flare(b,d,5+14*t,p);
+   return;
+  }
+  if(sweep){
+   const R=e.range*S,b=a-e.angle/2,end=b+e.angle*(impact?1:t);
+   g.beginPath();g.moveTo(x,y);g.arc(x,y,R,b,end);g.closePath();
+   g.fillStyle=c+'24';g.fill();
+   for(let i=0;i<4;i++){
+    const d=R*(1-i*.09);
+    arc(x,y,d,Math.max(b,end-1.65+i*.19),end,i?2:6,c);
+    arc(x,y,d,Math.max(b,end-1.25+i*.16),end,1.5,white);
+   }
+   for(let i=0;i<36;i++){
+    const angle=b+seed(i)*(end-b),d=R*(.63+seed(i+5)*.37);
+    shard(g,x+d*Math.cos(angle),y+d*Math.sin(angle),2+4*seed(i),i%3?c:white,angle);
+   }
+   flare(x+R*Math.cos(end),y+R*Math.sin(end),24,end);
+  }else if(slam){
+   if(travel){ring(g,x,y,r,c+'99',1.5);ring(g,x,y,r*(1-p),c,2);return;}
+   light(g,x,y,r*1.2,c);ring(g,x,y,r*t,c,4);
+   for(let i=0;i<14;i++){
+    let B=x,D=y;
+    for(let j=1;j<=5;j++){
+     const angle=i*TAU/14+.24*seed(i+j),d=r*t*j/5;
+     const b=x+Math.cos(angle)*d,v=y+Math.sin(angle)*d;
+     line(g,B,D,b,v,'#5a110d',9-j);line(g,B,D,b,v,c,7-j);line(g,B,D,b,v,white,1);B=b;D=v;
+    }
+    shard(g,B,D,shine*10,c,i);
+   }
+  }else if(ward){
+   const R=travel?48*t:48;
+   light(g,x,h,R,c);seal(x,h,R,1,12,(travel?p:1+p)*.75);
+   shieldGlyph(g,x,h,17,c);embers(x,y,37,18,93);
+  }else if(roar){
+   for(let i=0;i<3;i++){
+    const f=((travel?p:p+1)+i/3)%1;
+    g.save();g.globalAlpha*=1-f;
+    if(beast)ring(g,x,h-17,16+f*67,c,3);
+    else arc(x,h,54-29*f,i*2.1+f,i*2.1+f+1.85,4,c);
+    g.restore();
+   }
+   embers(x,y,39,28,92);flare(x,h-6,18*shine,p);
+  }else if(travel&&mage){
+   const B=u+(X-u)*p,D=h+(k-h)*p;
+   for(let i=-2;i<=2;i++){
+    g.beginPath();
+    for(let j=0;j<=18;j++){
+     const f=Math.max(0,p-j*.027),v=h+(k-h)*f+Math.sin(j*.28)*i*5*Math.cos(i+p*6);
+     g.lineTo(u+(X-u)*f,v);
+    }
+    g.strokeStyle=i?c:white;g.lineWidth=i?2:4;g.stroke();
+   }
+   flare(B,D,m==='lance'?37:21,a);
+   if(m==='lance')shard(g,B,D,35,white,a+Math.PI/2);
+   else ring(g,B,D,10,c,2);
+  }else if(travel&&m==='fang'){
+   for(let j=-1;j<=1;j++)line(g,x+(X-x)*p,y-9+j*6,X*t+x*(1-t),k+j*6,c,2);
+  }else if(travel&&beast){
+   for(const [color,w] of [['#632a10',6],[c,4],[white,1.4]]){
+    g.beginPath();g.moveTo(u,h);g.quadraticCurveTo(u+dir*40,h-65*shine,u+(X-u)*t,h+(k-h)*t);
+    g.strokeStyle=color;g.lineWidth=w;g.stroke();
+   }
+  }else if(travel){
+   for(let j=-2;j<=2;j++)line(g,u,h+j*9,u+(X-u)*t,k+j*3,j?c:white,3);
+  }else{
+   flash(X,k,m==='lance'?54:34);
+   if(m==='fang')for(let i=-2;i<=2;i++)for(const sign of [-1,1])
+    shard(g,X+i*9,k+sign*(12+13*(1-t)-Math.abs(i)*2),12,white,sign>0?0:Math.PI);
+  }
+ }
  function tomb(){
   const {forestType:kind,forestMove:m}=e;
   const boss=kind==='tattankhamun',mage=kind==='tombMage',thief=kind==='tombThief';
@@ -3007,7 +3102,8 @@ function martialTrails(g,e,p,S,floor=false){
   }
  }
  if(e.forestMove){
-  if(Object.hasOwn(tombPalette,e.forestType))tomb();
+  if(Object.hasOwn(westPalette,e.forestType))west();
+  else if(Object.hasOwn(tombPalette,e.forestType))tomb();
   else if(Object.hasOwn(factoryPalette,e.forestType)||Object.hasOwn(depthsPalette,e.forestType)||Object.hasOwn(controlPalette,e.forestType))factory();
   else if(Object.hasOwn(veyrathPalette,e.forestType))veyrath();
   else if(Object.hasOwn(beastValePalette,e.forestType))beastVale();
@@ -5287,14 +5383,38 @@ function actor(g,unit,now,S=60,fields=[]){
  if(unit.hp<=0)return;
  const x=unit.x*S,y=unit.y*S,phase=reduced()?0:now/1300,seen=new Set(),marks=[];let box;
  const charges=[];let threat=0,mad=false;
+ if(unit.buffs?.westRage){
+  const n=unit.buffs.westRage.stacks;
+  g.save();
+  if(n===3){
+   for(const side of [-1,1]){
+    const B=x+side*18,D=y-46;
+    light(g,B,D,23,'#ff3608');
+    for(let j=0;j<8;j++){
+     const q=(phase*2+j/8)%1;
+     shard(g,B+Math.sin(j*9+q*3)*8,D-24*q,9*(1-q),j%2?'#ff4222':'#ffb737',.3*side);
+    }
+   }
+  }
+  for(let i=0;i<3;i++){
+   const u=x+(i-1)*13,v=y-94;
+   if(i<n)light(g,u,v,13,'#ff240c');
+   shard(g,u,v,9,i<n?'#ff3724':'#401c17');
+   if(i<n)shard(g,u,v,5,'#ffdf8e');
+   if(n===3)star(g,u,v,4+2*Math.cos(phase*18),'#fff6ae');
+  }
+  g.restore();
+ }
  g.save();g.shadowBlur=0;
  for(const [group,table]of [['buffs',BUFF_BODY],['statuses',BODY_STATUS]]){
   let generic=0;
   for(const [id,e]of Object.entries(unit[group]||{})){
    if(!liveEffect(e)||id==='shield'&&!(unit.shield>0))continue;
    let type=e.type||id;
+   if(type==='westRage')continue;
    if(type==='factoryWard')type='fortifiedMagic';
    if(type==='npcStats'){
+    if(unit.foeType==='westTamer'||unit.foeType==='westBreaker')type='npcFury';
     if(unit.foeType==='bronzeAutomaton'&&e.statFlat?.accuracy)type='precision';
     if(unit.foeType==='transcendentMachine'&&e.statPercent?.strength)type='npcFury';
     if(unit.foeType==='primordialMachine'&&e.statFlat?.accuracy)type='fortifiedMagic';
@@ -5409,6 +5529,7 @@ function casterFX(g,e,p,S){if(!e.casterFamily||e.passive||reduced())return;const
 
 // Only a projectile or a cast emblem needs its sprite aspect ratio restored.
 function uprightArea(e){
+ if(e.forestType==='westBreaker'&&e.forestMove==='smash'&&e.phase!=='cast')return false;
  if(reduced())return false;
  const cast=e.phase==='cast';
  if(!cast&&(e.phase!=='travel'||e.shape||e.forestType==='tattankhamun'&&e.forestMove==='wrath'||e.forestType==='tombBrawler'&&e.forestMove==='smash'||e.forestMove==='pack'||e.forestMove==='command'||e.forestMove==='slam'||e.forestType==='failedSubject'&&e.forestMove==='roar'||e.forestType==='transcendentMachine'&&e.forestMove==='pulse'))return false;

@@ -17,6 +17,8 @@ ART_SHEETS.cave={rows:3,width:1024,height:768,aspect:1};
 ART_SHEETS.deepcave={rows:2,width:768,height:384,aspect:1};
 ART_SHEETS.beastvale={rows:6,width:768,height:1152,aspect:1};
 ART_SHEETS.tomb={rows:6,width:768,height:1152,aspect:1};
+['westTamer','westHexer','westBreaker'].forEach((type,i)=>ART_GROUPS[type]=['west',i]);
+ART_SHEETS.west={rows:3,width:768,height:576,aspect:1};
 function artFor(atlas,index){const sheet=ART_SHEETS[atlas];return {atlas,index,...sheet,cols:sheet.cols||4,file:sheet.file||`skill-${atlas}.webp`};}
 function kindFor(actor){return actor.rank==='miniboss'?(actor.archetype||'alpha'):actor.species==='wolf'?'wolf':actor.archetype||actor.id;}
 function kit(actor){
@@ -31,6 +33,18 @@ function buildKit(actor){
  const withFist=(skill,portion=.23)=>({...skill,physical:{min:{innerPower:portion*scale},max:{innerPower:(portion+.07)*scale}}});
  const shield=(id,name,flat,ratio,cost,cd)=>({id:`npc-${kind}-${id}`,name,icon:'◇',activation:'active',kind:'self',type:'bonus',range:0,cost,cd,
   shieldFlat:flat,shieldHealth:ratio,shieldTurns:2});
+ if(kind==='westTamer')return [{...basic,name:'Roi Da Thú',range:2},
+  {...hit('sweep','Cuồng Tiên Quét Trận','◡',2.5,4,4,6,10,{type:'offBalance',turns:1,chance:30,power:.2}),kind:'area',shape:'cone',angle:2*Math.PI/3},
+  hit('fang','Lang Nha Truy Liệp','♞',3,4,4,5,10,{type:'bleed',turns:2,chance:45}),
+  {...buff('howl','Tiếng Hú Hoang Dã','☾',{type:'npcStats',name:'Tiếng Hú Hoang Dã',turns:2,statFlat:{armorPenetration:25}}),cd:4}];
+ if(kind==='westHexer')return [{...basic,name:'Ma Linh Đạn',range:4},
+  {...hit('siphon','Đoạt Linh Chú','✧',4,3,4,4,8,null,.9),westDrain:true,description:'Khi trúng có 50% hút 12% Năng lượng hiện tại.'},
+  hit('lance','Tà Linh Xuyên Tâm','✦',4,5,4,10,15,null,1.25),
+  {...shield('ward','Ma Văn Hộ Trận',0,.15,4,6),buffs:[{type:'factoryWard',name:'Ma Văn Hộ Trận',polarity:'positive',turns:2,statusResistance:.35}],description:'Giảm 35% xác suất nhận hiệu ứng bất lợi trong 2 lượt.'}];
+ if(kind==='westBreaker')return [{...basic,name:'Thiết Quyền'},
+  {...hit('smash','Bạo Quyền Liệt Địa','✹',0,4,4,6,10,{type:'stun',turns:1,chance:35}),kind:'area',radius:1.7},
+  {id:'npc-westBreaker-rage',name:'Cuồng Nộ Tích Tụ',activation:'passive',npcPassive:true,description:'Đánh trúng tích 1 tầng trong 3 lượt. Đủ 3 tầng, đòn trúng kế tiếp chắc chắn chí mạng.'},
+  {...buff('thirst','Khát Máu Man Hoang','♥',{type:'npcStats',name:'Khát Máu Man Hoang',turns:2,statFlat:{omniVamp:10}}),cd:4}];
  if(kind==='shadowLeopard')return [{...basic,name:'Vệt Trảo Huyền'},
   {...hit('pounce','Vồ Qua Mành Lá','♞',3.8,5,4,4,9,{type:'slow',turns:1,chance:35,power:.22},1.06),teleportToTarget:true,leap:true},
   hit('rootclaw','Trảo Vướng Rễ','✦',1.5,4,3,3,8,{type:'slow',turns:2,chance:60,power:.32},1),
@@ -169,11 +183,31 @@ function mawlesKit(actor){const k=kindFor(actor),K=actor.damageScale||1,magic=k=
 function prepareAttack(source,target,skill,ctx,{preview=false}={}){if(!source.foeType&&!skill.memoryCopy)return skill;let out={...skill};if(out.pierceProc){out={...out,npcPierceBonus:(!preview&&(ctx.random||Math.random)()*100<out.pierceProc.chance?out.pierceProc.power:0)};}
  if(out.secondaryMissing){const n=Math.max(out.secondaryMissing.minimum,(target.maxhp-target.hp)*out.secondaryMissing.ratio);out.secondary={type:'magic',min:n,max:n};}
  if(source.buffs?.npcPredator)out.targetHealthDamage=(out.targetHealthDamage||0)+source.buffs.npcPredator.healthRatio*(source.damageScale||1);return out;}
-function onHit(source,target,skill,ctx){const C=root.RemnantCombat;if(source.buffs?.preyStrike)delete source.buffs.preyStrike;if(skill.npcHitHeal)C.heal(source,skill.npcHitHeal.flat+source.maxhp*skill.npcHitHeal.healthRatio,ctx,{source,kind:'skill'});}
+function onHit(source,target,skill,ctx){
+ const C=root.RemnantCombat;
+ if(source.foeType==='westBreaker'&&skill.damageType){
+  const stacks=source.buffs.westRage?.stacks||0;
+  if(stacks===3)delete source.buffs.westRage;
+  else C.applyEffect(source,source,{type:'westRage',name:'Cuồng Nộ Tích Tụ',polarity:'positive',turns:3,stacks:stacks+1},ctx,{roll:false});
+ }
+ if(skill.westDrain&&target.mana>0&&(ctx.random||Math.random)()<.5){
+  const amount=C.restoreEnergy(source,target.mana*.12,ctx);
+  if(amount>0){
+   target.mana=R.round2(Math.max(0,target.mana-amount));
+   ctx.emit?.('westSiphon',{source,target,amount});
+  }
+ }
+ if(source.buffs?.preyStrike)delete source.buffs.preyStrike;if(skill.npcHitHeal)C.heal(source,skill.npcHitHeal.flat+source.maxhp*skill.npcHitHeal.healthRatio,ctx,{source,kind:'skill'});}
 function afterDeath(dead,ctx){const all=typeof ctx.actors==='function'?ctx.actors():ctx.actors||[];for(const unit of all)if(unit!==dead&&unit.hp>0&&unit.team===dead.team&&unit.foeType==='silverlion'){const prev=unit.buffs.npcVengeance;root.RemnantCombat.applyEffect(unit,unit,{type:'npcVengeance',turns:1,permanent:true,displayCount:'∞',stacks:(prev?.stacks||0)+1,statPercent:{strength:.15*((prev?.stacks||0)+1)},statFlat:{critChance:10*((prev?.stacks||0)+1)}},ctx,{roll:false});}}
 function stat(actor,key,value){ if(key==='magicResist'&&actor.statuses?.lotusWeakness)value*=1-actor.statuses.lotusWeakness.power*actor.statuses.lotusWeakness.stacks;if(key==='accuracy'&&actor.statuses?.thornScar)value*=.88;return value;}
 function multiplier(source,skill,target){const fury=source.buffs?.npcFury;return (1+(source.buffs?.preyStrike?.power||0))*(1+(fury?(fury.executePower&&target?.hp<target.maxhp*.35?fury.executePower:fury.power):0));}
-function utility(source,skill,target,ctx){if(!skill.npcAllies&&!skill.npcAllyTarget&&!skill.npcDash)return false;const C=root.RemnantCombat,all=typeof ctx.actors==='function'?ctx.actors():ctx.actors||[];
+function utility(source,skill,target,ctx){
+ if(skill.id==='npc-westBreaker-thirst'){
+  const omniVamp=10+20*(1-source.hp/source.maxhp);
+  root.RemnantCombat.applyEffect(source,source,{...skill.buffs[0],statFlat:{omniVamp}},ctx);
+  return true;
+ }
+ if(!skill.npcAllies&&!skill.npcAllyTarget&&!skill.npcDash)return false;const C=root.RemnantCombat,all=typeof ctx.actors==='function'?ctx.actors():ctx.actors||[];
  const recipients=skill.npcAllies?all.filter(a=>a.hp>0&&a.team===source.team&&(!skill.radius||Math.hypot(a.x-source.x,a.y-source.y)<=skill.radius)&&(!skill.allySpecies||skill.allySpecies.includes(a.foeType))):[target||source];
  for(const ally of recipients){if(skill.npcHeal)C.heal(ally,Math.max(skill.npcHeal.minimum,(ally.maxhp-ally.hp)*skill.npcHeal.missingRatio),ctx,{source,kind:'npcHeal'});for(const b of skill.buffs||[])C.applyEffect(source,ally,b,ctx);}return true;
 }

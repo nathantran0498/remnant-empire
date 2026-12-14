@@ -34,8 +34,17 @@ const portal={id:'portal-arragona-veyrath',x:3.4,y:14.1,destination:ID,arrivalPo
 W.PORTALS.arragona.push(portal);W.ZONES.arragona.portals=W.PORTALS.arragona;
 const fixed=(type,x,front,w,depth,size)=>({type,x:x-w/2,y:front-depth,w,h:depth,size:size||w});
 const buildings=[fixed('veyrathWindmill',20,11,2.4,1.6,5.4),fixed('veyrathWindmill',66,31,2.4,1.6,5.4),fixed('veyrathWindmill',14,42,2.4,1.6,5.4),fixed('veyrathFarm',72,43,4.2,2,5.5),fixed('veyrathBarn',65,40,4,2.1,5.6),fixed('veyrathFarm',11,9,3.6,1.7,4.8),fixed('veyrathStation',61,10,6,2.4,7.3),fixed('veyrathSluice',52.7,5.5,2.1,1.1,3),fixed('veyrathSluice',46.7,29.2,2.1,1.1,3),fixed('veyrathAqueduct',26,6,5,1.2,6)];
-const canal=[[50,0],[50,13],[44,13],[44,32],[36,32],[36,48]],bridges=[{x:50,y:8,vertical:true},{x:44,y:22,vertical:true},{x:36,y:39,vertical:true}];
-const water=[{x:48.9,y:.5,w:2.2,h:5.5},{x:48.9,y:10,w:2.2,h:4.1},{x:42.9,y:11.9,w:8.2,h:2.2},{x:42.9,y:14.1,w:2.2,h:5.9},{x:42.9,y:24,w:2.2,h:9.1},{x:34.9,y:30.9,w:10.2,h:2.2},{x:34.9,y:33.1,w:2.2,h:3.9},{x:34.9,y:41,w:2.2,h:6.5}].map(o=>({...o,type:'veyrathCanal'}));
+// Banks and collision discs follow the same bends. Leave the three bridge decks open.
+const canal=[[50,0],[50,10],[49.8,11.2],[49.2,12.1],[48.3,12.7],[47,13],[45.8,13.3],[44.9,14],[44.25,15],[44,16.4],[44,29],[43.8,30.2],[43.1,31.2],[42,31.75],[40,32],[38.4,32.15],[37,32.8],[36.25,33.9],[36,35.2],[36,48]];
+const bridges=[{x:50,y:8,vertical:true},{x:44,y:22,vertical:true},{x:36,y:39,vertical:true}];
+const water=[];
+for(let i=1;i<canal.length;i++){
+ const [x,y]=canal[i-1],[u,v]=canal[i],steps=Math.ceil(Math.hypot(u-x,v-y)/.38);
+ for(let j=0;j<steps;j++){
+  const p={type:'veyrathCanal',x:x+(u-x)*j/steps,y:y+(v-y)*j/steps,r:1.12};
+  if(!bridges.some(b=>Math.abs(b.x-p.x)<2&&Math.abs(b.y-p.y)<2.46))water.push(p);
+ }
+}
 // Authored landscape: the old farm tracks, three crossings and northern escarpment.
 const ridge=[{x:-3,w:27,h:7.6},{x:20,w:27,h:7.1},{x:43,w:27,h:7.8},{x:66,w:27,h:7.3}];
 const pools=[{x:4.4,y:24,w:6.5,h:3.8,art:0},{x:76,y:8.7,w:7.2,h:4.2,art:1},{x:46.8,y:15.3,w:4.3,h:2.7,art:2}];

@@ -876,6 +876,17 @@ for(const id of ['irrowa','taxorr'])installFixedMiniboss(ZONES[id]);
 const BASE_FOREST_ROSTERS=Object.fromEntries(['irrowa','taxorr'].map(id=>[id,ZONES[id].encounters.filter(e=>!e.miniboss)]));
 for(const id of Object.keys(ROAMING_TYPES))addRoamingEncounters(ZONES[id],0);
 // Register later regions without changing old seeded visits or saved entity identities.
+// Keep the nave and the stair below the north wall clear of the priest.
+const solCity=ZONES.solgaard;
+for(const x of [21.25,30.95]){
+ solCity.obstacles.push({type:'tree',x,y:13.7,variant:1,height:4.65,r:.5},{type:'tree',x,y:10.3,variant:1,height:4,r:.46});
+}
+solCity.props=[24.2,28].flatMap(x=>[14.1,18].map(y=>({x,y,type:'antiqueLamp'})));
+const chapel=solCity.obstacles.find(o=>o.type==='ruin'&&o.x===21&&o.y===9);
+Object.assign(chapel,{type:'chapel',x:22.8,y:7.1,w:6.6,h:6.45});
+solCity.obstacles=solCity.obstacles.filter(o=>!(o.type==='ruin'&&o.x===25&&o.y===5));
+for(const [x,y,w] of [[15,4.2,4.5],[43,35.3,5],[62,4.4,4]])solCity.obstacles.push({type:'rubble',x,y,w,h:1});
+collisionCache.delete(solCity);
 function registerZone(zone,{generate,levels,boss,resources,produce,region='solgaard'}={}){
  ZONES[zone.id]=zone;if(levels)ZONE_LEVELS[zone.id]=levels;if(boss)MINIBOSSES[zone.id]=boss;
  if(resources)RESOURCE_COUNTS[zone.id]=resources;if(produce)PRODUCE_BY_ZONE[zone.id]=produce;

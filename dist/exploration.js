@@ -316,6 +316,7 @@ function create(bridge){
  // Canvas painting is viewport-cropped; the map is never a giant DOM grid.
  function oval(x,y,rx,ry,color){g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill();}
  function draw(now,v){g.clearRect(0,0,width,height);g.save();g.scale(scale,scale);g.translate(-camera.x,-camera.y);
+  if(zone.id==='west-relay'&&!backdrop)backdrop=art?.westBackdrop();
   if(zone.factory&&!backdrop){backdrop=art?.factoryBackdrop(zone);if(backdrop)scenery=scenery.filter(item=>!item.prop||!art.isFactoryGround(item.prop));}
   if(zone.id==='veyrath'&&!backdrop){backdrop=art?.veyrathBackdrop(zone);if(backdrop)scenery=scenery.filter(item=>!item.prop||!art.isVeyrathGroundCover(item.prop));}
   if(zone.id==='arragona'&&!backdrop)backdrop=art?.arragonaBackdrop(zone);
@@ -333,7 +334,7 @@ function create(bridge){
    if(backdrop)scenery=[]; // The cached cave bitmap already includes the rocks, pools and crystals.
   }
   if(!backdrop)backdrop=art?.outdoorBackdrop(zone);
-  if(backdrop){const {width,height}=W.dimensions(zone),sx=backdrop.width/width,sy=backdrop.height/height;g.drawImage(backdrop,camera.x*sx,camera.y*sy,v.w*sx,v.h*sy,camera.x,camera.y,v.w,v.h);}
+  if(backdrop){backdrop=art.landscapeBackdrop(zone,backdrop);const {width,height}=W.dimensions(zone),sx=backdrop.width/width,sy=backdrop.height/height;g.drawImage(backdrop,camera.x*sx,camera.y*sy,v.w*sx,v.h*sy,camera.x,camera.y,v.w,v.h);}
   else drawGround(v);
   drawScene(now,v);g.restore();
   if(zone.factory||zone.cave||zone.tomb||zone.id==='arragona'||zone.id===W.VALE_ID)return; // The baked background has its own lighting.
@@ -354,7 +355,7 @@ function create(bridge){
  }
  function drawScene(now,v){
   if(path.length){g.strokeStyle='#e3d4a0aa';g.lineWidth=.045;g.setLineDash([.15,.16]);g.beginPath();g.moveTo(player.x,player.y);for(const p of path)g.lineTo(p.x,p.y);g.stroke();g.setLineDash([]);const p=path.at(-1);g.strokeStyle='#f9e5a9';g.beginPath();g.arc(p.x,p.y,.22,0,Math.PI*2);g.stroke();}
-  const left=camera.x-3,right=camera.x+v.w+3,top=camera.y-3,bottom=camera.y+v.h+4;
+  const left=camera.x-3,right=camera.x+v.w+3,top=camera.y-3,bottom=camera.y+v.h+9;
   const inView=point=>point.x>=left&&point.x<=right&&point.y>=top&&point.y<=bottom;
   for(const f of zone.fires||[])if(inView(f))root.RemnantArenas.drawWarFire(g,f.x,f.y,f.r,now);
   for(const portal of zone.portals||[])if(inView(portal))drawPortal(portal,now);
@@ -364,13 +365,17 @@ function create(bridge){
   const actors=sceneEntities.filter(e=>inView(e)&&e.kind!=='portal').map(entity=>({y:entity.y,entity}));
   if(inView(player))actors.push({y:player.y,player:true});
   actors.sort((a,b)=>a.y-b.y);
+  const standing=actors.filter(a=>a.player||a.entity.kind==='npc'||a.entity.kind==='encounter').map(a=>a.entity||player);
   let actorIndex=0;
   function drawActor(item){if(item.entity)drawEntity(item.entity,now);else drawPerson(player,R.CLASSES[bridge.profile().classId].color,true,now);}
   for(const item of scenery){
    const object=item.prop||item.obstacle;
    if(object.x+(object.w||0)<left||object.x>right||object.y+(object.h||0)<top||object.y>bottom)continue;
    while(actorIndex<actors.length&&actors[actorIndex].y<item.y)drawActor(actors[actorIndex++]);
+   const opacity=art?.sceneryOpacity(object,standing)??1;
+   if(opacity<1){g.save();g.globalAlpha*=opacity;}
    if(item.prop){if(zone.id==='arragona')art?.arragonaProp(g,item.prop,1,player,now);else art?.frontierProp(g,item.prop);}else drawObstacle(object,now);
+   if(opacity<1)g.restore();
   }
   while(actorIndex<actors.length)drawActor(actors[actorIndex++]);
   if(zone.id==='solgaard'){g.font='.25px "Be Vietnam Pro",sans-serif';g.fillStyle='#e5d6a6';g.textAlign='center';for(const [name,x,y]of [['CỔNG BẮC',36,4],['CỔNG NAM',36,36.5],['CỔNG TÂY',5,19],['CỔNG ĐÔNG',67,19]])g.fillText(name,x,y);}

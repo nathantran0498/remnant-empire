@@ -15,17 +15,27 @@ function floor(g,zone,S=1){const w=zone.width||20,h=zone.height||12;g.save();g.s
  const light=g.createRadialGradient(w*.5,h*.5,1,w*.5,h*.5,w*.65);light.addColorStop(0,'#0b182000');light.addColorStop(.7,'#020a1022');light.addColorStop(1,'#02080f88');rect(g,0,0,w,h,light);g.restore();}
 function backdrop(zone={}){return image(zone.factoryControl?'factory-control-interior':zone.factoryDepths?'factory-depths-interior':'factory-interior');}
 const oldObstacle=A.obstacle,oldArena=A.arena,oldMotion=A.arenaMotion,oldMinimap=A.minimap;
+const machinery={factoryBoiler:12,factoryGenerator:12,factoryTesla:13,factoryConsole:14,factoryCabinet:14,factoryCrates:15};
 function obstacle(g,o,options={}){
  if(INDEX[o.type]===undefined)return oldObstacle(g,o,options);
  if(o.baked)return true; // Furnishings and walls are already in the overhead painting.
  const im=image('factory'),r=root.RemnantFactoryArt.rects[INDEX[o.type]];if(!im||!r)return true;
- // A plan-view object fills its actual collision footprint, with no upright height or billboarding.
- const S=options.S||1,w=o.w||o.size||1,h=o.h||w*r[3]/r[2],scale=Math.min(w/r[2],h/r[3]),dw=r[2]*scale,dh=r[3]*scale;
+ // In the arena the machine base spans the full blocked rectangle.
+ if(o.w&&o.h&&machinery[o.type]!=null&&A.structure(g,o,options.S||1,machinery[o.type],Math.min(.65,o.w*.32)))return true;
+ const S=options.S||1,w=o.w||o.size||1,h=o.h||w*r[3]/r[2],dw=w,dh=h;
  g.save();g.shadowColor='#01070c44';g.shadowBlur=2;g.shadowOffsetY=1;g.drawImage(im,...r,(o.x+(w-dw)/2)*S,(o.y+(h-dh)/2)*S,dw*S,dh*S);g.restore();return true;
 }
 function glow(g,x,y,r,color,alpha){g.save();g.globalAlpha*=alpha;const grad=g.createRadialGradient(x,y,0,x,y,r);grad.addColorStop(0,color);grad.addColorStop(1,color.slice(0,7)+'00');g.fillStyle=grad;g.fillRect(x-r,y-r,r*2,r*2);g.restore();}
 const anchors=[['steam',9.8,2.8],['steam',16.6,2.8],['spark',48.5,11.1],['tesla',40.8,10.2],['lamp',12.9,.8],['red',47.8,1.2],['lamp',11.5,13.7],['spark',28,19.8],['steam',9.5,9.4],['red',52.7,10.6]];
-function motion(g,zone,now=0,bounds=null,S=1){const t=still()?0:now/1000,points=zone.factoryControl&&zone.factory?root.RemnantFactoryControl.ambient:zone.factoryDepths&&zone.factory?root.RemnantFactoryDepths.ambient:zone.factory?anchors:zone.factoryDepths?[['steam',3,2],['spark',15,9.5],['spark',10.5,1.2],['red',17,2]]:[['steam',7.5,1.8],['spark',17.8,2.3],['tesla',9.3,1.4],['lamp',4,.7],['red',16,10.8]];g.save();g.scale(S,S);g.lineCap='round';
+const arenaOutlets=new WeakMap();
+function outlets(layout){
+ if(!arenaOutlets.has(layout)){
+  const signals={factoryTesla:'tesla',factoryGenerator:'spark',factoryConsole:'red',factoryBoiler:'steam',factoryPipes:'steam',factoryCabinet:'lamp'};
+  arenaOutlets.set(layout,layout.obstacles.filter(o=>signals[o.type]).map(o=>[signals[o.type],o.x+o.w*.5,o.y+o.h*.25-.22]));
+ }
+ return arenaOutlets.get(layout);
+}
+function motion(g,zone,now=0,bounds=null,S=1){const t=still()?0:now/1000,points=zone.factoryControl&&zone.factory?root.RemnantFactoryControl.ambient:zone.factoryDepths&&zone.factory?root.RemnantFactoryDepths.ambient:zone.factory?anchors:outlets(zone);g.save();g.scale(S,S);g.lineCap='round';
  for(let i=0;i<points.length;i++){const [kind,x,y]=points[i];if(bounds&&(x<bounds.x-2||x>bounds.x+bounds.w+2||y<bounds.y-3||y>bounds.y+bounds.h+2))continue;
   if(kind==='steam'){for(let j=0;j<5;j++){const p=(t*.27+j/5+i*.13)%1;g.fillStyle=`rgba(180,204,210,${.065*(1-p)})`;g.beginPath();g.ellipse(x+p*.3+Math.sin(t*.7+j)*.06,y-p*.95,.08+p*.29,.04+p*.14,0,0,TAU);g.fill();}}
   if(kind==='spark'||kind==='tesla'){const pulse=still()?.18:kind==='tesla'?.45+.35*Math.sin(t*3):Math.max(0,Math.sin(t*7+i*11)-.7);if(pulse>0){glow(g,x,y,.5,kind==='tesla'?'#ae83f93b':'#9ed8e837',pulse);g.globalAlpha=.2+pulse*.55;g.strokeStyle=kind==='tesla'?'#c6acff':'#b6eaff';g.lineWidth=.013;for(let k=0;k<3;k++){g.beginPath();g.moveTo(x,y);g.lineTo(x+.07+k*.04,y-.12-k*.04);g.lineTo(x+.18+k*.04,y+.03);g.lineTo(x+.3+k*.04,y-.16);g.stroke();}g.globalAlpha=1;}}

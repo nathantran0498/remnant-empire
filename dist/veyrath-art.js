@@ -40,13 +40,15 @@ function machinery(g,o,S){let c=machinerySprites.get(o.type);if(!c){c=root.docum
 function obstacle(g,o,options={}){
  if(['veyrathCanal','veyrathRidge','veyrathPool'].includes(o.type))return true;
  const S=options.S||1;if(['veyrathBoiler','veyrathChimney'].includes(o.type)){const viewer=options.viewer,size=o.size||2;g.save();if(viewer&&Math.abs(viewer.x-o.x)<size*.45&&viewer.y<o.y&&viewer.y>o.y-size*(o.type==='veyrathChimney'?2.7:1.15))g.globalAlpha*=.42;machinery(g,o,S);g.restore();return true;}
+ if(o.type==='veyrathBarn'&&A.structure(g,o,S,5,1.48))return true;
+ if(o.type==='veyrathFarm'&&A.structure(g,o,S,4,1.32))return true;
  const index=STYLE[o.type];if(index===undefined)return originalObstacle(g,o,options);if(!ready())return true;
- const x=(o.r?o.x:o.x+(o.w||0)/2)*S,y=(o.r?o.y:o.y+(o.h||0))*S,w=(o.size||o.w||1)*S,r=A.ATLAS.veyrath.rects[index],h=w*r[3]/r[2];
+ const x=(o.r?o.x:o.x+(o.w||0)/2)*S,y=(o.r?o.y:o.y+(o.h||0))*S,w=(o.w?Math.min(o.size||o.w,o.w*1.16):o.size||1)*S,r=A.ATLAS.veyrath.rects[index],h=w*r[3]/r[2];
  shade(g,x,y,w,S);
  prop(g,index,x,y,w,{alpha:options.viewer&&['veyrathTree','veyrathWindmill'].includes(o.type)&&Math.abs(options.viewer.x*S-x)<w*.35&&options.viewer.y*S<y&&options.viewer.y*S>y-h*.8?.48:1});
  const time=still()?0:(options.now||0)/1000;
  if(o.type==='veyrathWindmill')prop(g,1,x+w*.12,y-h*.61,w*.88,{center:true,squash:.85,angle:time*.23+(o.x||0)});
- if(o.type==='veyrathSluice')prop(g,6,x-1.3*S,y-1*S,2.05*S,{center:true,squash:.88,angle:-time*.35});
+ if(o.type==='veyrathSluice')prop(g,6,x-w*.56,y-h*.43,w*.72,{center:true,squash:.88,angle:-time*.35});
  return true;
 }
 const isGround=o=>['veyrathScrub','veyrathHedge','veyrathGrass','veyrathReeds'].includes(o.type);
