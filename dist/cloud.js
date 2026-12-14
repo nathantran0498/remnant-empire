@@ -119,7 +119,7 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
    }
    if(pending===snapshot)pending='';
   }
-  status('Đã lưu trực tuyến');
+  status('Đã đồng bộ dữ liệu');
   return true;
  }
  function flush(){
@@ -144,13 +144,13 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&pending)flush();});
  window.addEventListener('beforeunload',e=>{if(pending){e.preventDefault();e.returnValue='';}});
- $('#import-save').hidden=$('#download-save').hidden=true;
  $('#new-character').insertAdjacentHTML('beforebegin',`
   <div id="cloud-guest"><button id="cloud-register" class="primary">Tạo nhân vật bằng email</button>
   <button id="cloud-login">Đăng nhập</button></div>
   <div id="cloud-user" hidden><small id="cloud-email"></small>
   <button id="cloud-state" aria-live="polite"></button><button id="cloud-logout">Đăng xuất</button></div>`);
- $('#download-save').insertAdjacentHTML('afterend','<button id="cloud-sync" hidden></button>');
+ $('.nav-player').insertAdjacentHTML('afterend','<div class="nav-save-actions" id="sync-panel" hidden><button type="button" id="cloud-sync" aria-live="polite"></button></div>');
+ $('#cloud-state').onclick=$('#cloud-sync').onclick=flush;
  document.body.insertAdjacentHTML('beforeend',`
   <dialog id="cloud-dialog" aria-labelledby="cloud-title">
    <h2 id="cloud-title"></h2>
@@ -255,7 +255,7 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
  };
  function render(hasCharacter){
   $('#cloud-guest').hidden=!!session;
-  $('#cloud-user').hidden=$('#cloud-sync').hidden=!session;
+  $('#cloud-user').hidden=$('#sync-panel').hidden=!session;
   $('#new-character').hidden=!!session&&hasCharacter;
   $('#new-character').textContent=session?'Tạo nhân vật mới':'Vào Server Thử nghiệm';
   $('#new-character').classList.toggle('primary',!!session);
