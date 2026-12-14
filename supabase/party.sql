@@ -65,8 +65,15 @@ declare
  chest_id text:=payload->>'chest'; layout jsonb; chest jsonb; loot_level int;
  f jsonb; ms bigint; target_stage int; device text; side_id int; px real; py real;
  dungeon_key text; required_level int; total int;
+ required_build text;
  n int; ver int; cmd jsonb:=payload->'cmd'; controller uuid;
 begin
+ if to_regclass('rote_private.game_release') is not null then
+  select build into required_build from rote_private.game_release for share;
+  if required_build is not null and payload->>'build' is distinct from required_build then
+   raise exception 'update_required';
+  end if;
+ end if;
  select handle into nick from players where player=me;
  if nick is null then raise exception 'Login required';end if;
  if x1 between 0 and 200 and y1 between 0 and 200 and z ~ '^[a-z0-9-]+$' then

@@ -1,14 +1,47 @@
 // Public browser credentials. Access to each row is enforced by Supabase RLS.
-globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onDailySaved}) {
+globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpdate,onDailySaved}) {
  const url='https://qclplpqsvlnniuuhqbda.supabase.co';
  const apikey='sb_publishable_kGU4g2ompleBVr5V7dez4A_h_RV0Lnx';
  const $=s=>document.querySelector(s);
  const web=typeof fetch==='function' && (location.protocol==='https:' || ['localhost','127.0.0.1'].includes(location.hostname));
 
+ const build=$('script[data-game-build]')?.dataset.release;
+ let obsolete=false,checking=null;
+ function requireUpdate(){
+  if(obsolete)return;
+  obsolete=true;
+  onUpdate?.();
+  const panel=document.createElement('dialog');
+  panel.id='release-required';
+  panel.setAttribute('aria-labelledby','release-title');
+  panel.innerHTML=`<h2 id="release-title">Cần cập nhật game</h2>
+   <p>Phiên bản đang mở khác với phiên bản máy chủ. Hãy tải lại trang để tiếp tục.</p>
+   <p>Trận đấu trường hoặc phụ bản còn dang dở khi đổi bản sẽ bị hủy. Tiền cọc đã trừ được hoàn đủ. Kết quả đã lưu vẫn giữ nguyên.</p>
+   <button class="primary">Tải lại game</button>`;
+  panel.oncancel=e=>e.preventDefault();
+  panel.querySelector('button').onclick=()=>{
+   const url=new URL(location.href);
+   url.searchParams.set('refresh',String(Date.now()));
+   location.replace(url.href);
+  };
+  document.body.append(panel);
+  panel.showModal();
+  // Keep the mandatory prompt above any pending game dialogs.
+  for(const child of document.body.children)if(child!==panel)child.inert=true;
+ }
+ function checkRelease(){
+  if(!build||obsolete)return Promise.resolve();
+  if(!checking)checking=api('/rest/v1/rpc/rote_release',{}).then(r=>{
+   if(!r?.build)throw Error('Máy chủ đang chuẩn bị phiên bản mới. Vui lòng thử lại sau.');
+   if(r.build!==build)requireUpdate();
+  }).catch(e=>{if(e.code==='PGRST202')throw Error('Máy chủ chưa kích hoạt phiên bản.');throw e;}).finally(()=>{checking=null;});
+  return checking;
+ }
  let session=null, revision=0, last='', pending='', writing=null, timer, blocked=false;
  const table='/rest/v1/rote_saves?select=revision';
  const owner=()=> '&user_id=eq.'+encodeURIComponent(session.user.id);
  async function api(path,body,token,method=body?'POST':'GET'){
+  if(obsolete)throw Error('Cần cập nhật game.');
   const headers={apikey,'Content-Type':'application/json'};
   if(token)headers.Authorization='Bearer '+token;
   if(path.startsWith('/rest/')&&body)headers.Prefer='return=representation';
@@ -16,7 +49,8 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onDai
   try{
    const response=await fetch(url+path,{headers,method,body:body?JSON.stringify(body):undefined,signal:controller.signal});
    const result=await response.json().catch(()=>null);
-   if(response.ok)return result;
+   if(result?.message==='update_required')requireUpdate();
+   if(response.ok&&!obsolete)return result;
    if(result?.message==='friend_limit')return {error:'limit'};
    const errors={otp_expired:'Mã OTP không đúng hoặc đã hết hạn. Hãy kiểm tra mã mới nhất.',same_password:'Hãy chọn mật khẩu khác mật khẩu cũ.',over_email_send_rate_limit:'Đã đạt giới hạn gửi email. Vui lòng thử lại sau.',invalid_credentials:'Email hoặc mật khẩu không đúng.',email_not_confirmed:'Hãy xác nhận email trước khi đăng nhập.',user_already_exists:'Email đã đăng ký. Hãy đăng nhập.',weak_password:'Hãy chọn mật khẩu mạnh hơn.',email_address_invalid:'Địa chỉ email không hợp lệ.'};
    const message=errors[result?.error_code] || (response.status===429?'Quá nhiều yêu cầu. Vui lòng thử lại sau.':path.startsWith('/rest/')?'Không thể truy cập bản lưu trực tuyến.':'Không thể xác thực tài khoản.');
@@ -26,7 +60,14 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onDai
  }
  const clock=globalThis.RemnantClock;
  const syncTime=()=>clock.sync(()=>api('/rest/v1/rpc/rote_clock',{}));
- const refreshTime=()=>{if(!document.hidden)syncTime().catch(()=>{});};
+ const refreshTime=()=>{if(!document.hidden&&!obsolete)syncTime().catch(()=>{});};
+ if(web){
+  const poll=()=>{if(!document.hidden)checkRelease().catch(()=>{});};
+  poll();
+  setInterval(poll,30000);
+  for(const event of ['pageshow','online','focus'])window.addEventListener(event,poll);
+  document.addEventListener('visibilitychange',poll);
+ }
  refreshTime();
  setInterval(refreshTime,60000);
  document.addEventListener('visibilitychange',refreshTime);
@@ -53,7 +94,7 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onDai
   await authorize();
   return api('/rest/v1/rpc/rote_friends',{action,target,device_id:device},session.access_token);
  }
- async function party(op,payload){await authorize();return api('/rest/v1/rpc/rote_party',{op,payload},session.access_token);}
+ async function party(op,payload){await authorize();return api('/rest/v1/rpc/rote_party',{op,payload:{...payload,build}},session.access_token);}
  async function arena(){
   if(!session||!await flush())throw Error('Chưa đồng bộ tài khoản.');
   await authorize();
@@ -65,7 +106,7 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onDai
    const snapshot=pending;
    if(snapshot!==last){
     await authorize();
-    const save_data={format:'rote-character-save',version:1,mode:'normal',savedAt:new Date(globalThis.RemnantClock.now()).toISOString(),character:JSON.parse(snapshot)};
+    const save_data={build,format:'rote-character-save',version:1,mode:'normal',savedAt:new Date(globalThis.RemnantClock.now()).toISOString(),character:JSON.parse(snapshot)};
     const daily=save_data.character.quests?.entries?.irrawaThreat;
     const receipt=daily?',daily:save_data->character->quests->entries->irrawaThreat':'';
     const rows=await api(table+receipt+(revision?owner()+'&revision=eq.'+revision:''),{save_data},session.access_token,revision?'PATCH':'POST');
@@ -95,7 +136,7 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onDai
   return writing;
  }
  function save(character){
-  if(!session||!character||character.testServer||blocked)return;
+  if(obsolete||!session||!character||character.testServer||blocked)return;
   const snapshot=JSON.stringify(character);
   if(!pending && snapshot===last)return;
   pending=snapshot;
@@ -232,6 +273,7 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onDai
   lock(true);
   message.textContent='Đang kết nối…';
   try{
+   await checkRelease();if(obsolete)return;
    if(mode==='recover')return await sendCode(email);
    if(mode==='verify'&&signupCode){
     const verified=await api('/auth/v1/verify',{type:'signup',email,token:otp.value.trim()});

@@ -1558,3 +1558,8 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 #cloud-dialog .auth-link:disabled{color:#b3c5b4;text-decoration:none}
 #cloud-dialog input[readonly]{color:#c6d5c7;background:#192e24}
 #cloud-dialog #cloud-otp{letter-spacing:.3em;font-size:20px;text-align:center;font-variant-numeric:tabular-nums}
+
+#release-required{width:min(420px,90vw);box-sizing:border-box;padding:24px;border:1px solid #c9ac70;border-radius:12px;background:#162f25;color:#edf3df;font:16px/1.55 'Be Vietnam Pro',sans-serif}
+#release-required::backdrop{background:rgba(5,16,12,.88)}
+#release-required h2{color:#ffe3a9;margin:0;font-size:22px}
+#release-required button{width:100%;padding:12px}

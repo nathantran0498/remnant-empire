@@ -9,7 +9,16 @@ const name=(kind,content,ext)=>`assets/${kind}-${version}-${createHash('sha256')
 const jsPath=name('game',js,'js'),cssPath=name('style',css,'css');mkdirSync(new URL('assets/',dist),{recursive:true});writeFileSync(new URL(jsPath,dist),js);writeFileSync(new URL(cssPath,dist),css);
 let html=readFileSync(new URL('ROTE.html',dist),'utf8');html=html.replace(/<link[^>]+rel="stylesheet"[^>]+href="(?:style\.css[^"\s]*|assets\/style-[^"\s]+)"[^>]*>/,`<link rel="stylesheet" href="${cssPath}" data-game-style>`);
 let placed=false;html=html.replace(/<script[^>]+src="([^"?]+)(?:\?[^"\s]*)?"[^>]*><\/script>/g,(tag,file)=>{if(!modules.some(m=>file===m+'.js')&&!/^assets\/game-.*\.js$/.test(file))return tag;if(placed)return '';placed=true;return `<script defer src="${jsPath}" data-game-build="${version}"></script>`;});
-if(!placed)throw Error('Client script tag is missing.');html=html.replace(/(<span class="nav-version">BẢN THỬ NGHIỆM · v)[^<]+/g,`$1${displayVersion}`).replace(/(BẢN THỬ NGHIỆM <span>v)[^<]+/g,`$1${displayVersion}`).replace(/(assets\/remnant-logo\.png\?v=)[^"]+/g,`$1${version}`);writeFileSync(new URL('ROTE.html',dist),html);// The current HTML is written successfully before stale generated bundles are removed.
+if(!placed)throw Error('Client script tag is missing.');html=html.replace(/(<span class="nav-version">BẢN THỬ NGHIỆM · v)[^<]+/g,`$1${displayVersion}`).replace(/(BẢN THỬ NGHIỆM <span>v)[^<]+/g,`$1${displayVersion}`).replace(/(assets\/remnant-logo\.png\?v=)[^"]+/g,`$1${version}`);
+// Fingerprint the published entry before adding the release marker.
+html=html.replace(/ data-release="[a-f0-9]+"/g,'');
+const build=createHash('sha256').update(html).digest('hex').slice(0,16);
+html=html.replace('data-game-build=',`data-release="${build}" data-game-build=`);
+writeFileSync(new URL('ROTE.html',dist),html);
+writeFileSync(new URL('../supabase/publish.sql',dist),`-- Run only once BOTH hosts serve this build.
+select rote_private.publish_build('${build}');
+`);
+// Prune after the updated entry has been written.
 const keep=new Set([jsPath,cssPath]);let removed=0,removedBytes=0;
 for(const file of readdirSync(new URL('assets/',dist))){const relative='assets/'+file;if(/^(?:game|style)-\d+\.\d+\.\d+-[a-f0-9]{12}\.(?:js|css)$/.test(file)&&!keep.has(relative)){removedBytes+=readFileSync(new URL(relative,dist)).length;unlinkSync(new URL(relative,dist));removed++;}}
 runtimeFiles();
