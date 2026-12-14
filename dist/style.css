@@ -1339,3 +1339,16 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 .actor-art[data-actor-sheet="warlock-male-rear-idle"]{background-image:url("actor-warlock-male-rear-idle.webp")}
 .actor-art[data-actor-sheet="warlock-female-front-idle"]{background-image:url("actor-warlock-female-front-idle.webp")}
 .actor-art[data-actor-sheet="warlock-female-rear-idle"]{background-image:url("actor-warlock-female-rear-idle.webp")}
+
+/* Tài khoản và nhân vật trực tuyến */
+#cloud-dialog{color:#eff2db;background:linear-gradient(155deg,#233d30,#10241d);border:1px solid #b99d60;border-radius:14px;padding:28px;width:min(410px,92vw);box-shadow:0 24px 90px #0009;font:inherit}
+#cloud-dialog::backdrop{background:#030a08c9}
+#cloud-dialog h2{font-size:23px;color:#f1d699;margin:0 0 18px}
+#cloud-dialog label,#cloud-message,#cloud-character{display:block;font-size:13px;line-height:1.65;margin:12px 0;color:#d3dec8}
+#cloud-dialog input{display:block;width:100%;padding:12px;margin:5px 0 16px;border-radius:6px;border:1px solid #779070;background:#0d2019;color:white;font:inherit}
+#cloud-dialog button{width:100%;padding:13px;margin:4px 0}
+#cloud-user,#cloud-guest{display:grid;gap:10px}
+#cloud-user{grid-template-columns:1fr auto;overflow-wrap:anywhere}
+#cloud-email{grid-column:1/-1;color:#f2dda7}
+#cloud-user button{font-size:13px;padding:12px}
+#cloud-dialog [hidden],#cloud-user[hidden],#cloud-guest[hidden],.creator-server-field[hidden],.nav-save-actions [hidden],.game-home [hidden]{display:none!important}

@@ -2,7 +2,13 @@
 
 Game RPG chiến thuật theo lượt · **v1.0.0 Alpha**
 
-## Vào game
+## Chơi trên web
+
+[Mở game](https://nathantran0498.github.io/remnant-empire/) và chọn **Tạo nhân vật bằng email**. Xác nhận email rồi chọn **Đăng nhập**. Mỗi tài khoản có một nhân vật và tự động lưu tiến trình. Khi chuyển máy, hãy đợi thông báo **Đã lưu trực tuyến** rồi đăng nhập trên máy mới.
+
+Nếu tài khoản chưa có nhân vật, bạn có thể sao chép nhân vật thường đang lưu trong trình duyệt hoặc tạo nhân vật mới. Bản trên máy được giữ riêng. Nhân vật thử nghiệm chỉ chơi trên máy. Sau khi đóng hoặc tải lại trang, hãy đăng nhập lại để chơi nhân vật trực tuyến.
+
+## Chơi ngoại tuyến
 
 1. Trên GitHub, chọn **Code → Download ZIP** rồi giải nén.
 2. Giữ nguyên thư mục `assets` nằm cạnh `ROTE.html`, rồi mở file HTML bằng trình duyệt để chơi trực tiếp. [ROTE.html](dist/ROTE.html)

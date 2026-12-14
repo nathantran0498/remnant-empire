@@ -32,6 +32,24 @@ function prepareHomeUI(){
 prepareHomeUI();
 const LAST_PLAYED='remnant-last-played-v1',SAVE_FORMAT='rote-character-save',MAX_SAVE_BYTES=5*1024*1024;
 let homeChoice=null,importSequence=0,importingSave=false,resumeTestAfterUnlock=false;
+const cloud=globalThis.RemnantCloud?.({
+ decode:decodeSave,
+ localCharacter(){
+  try{
+   const raw=JSON.parse(localStorage.getItem(NORMAL_SAVE));
+   if(!raw||raw.testServer)return null;
+   const choice=decodeSave(JSON.stringify(raw));
+   return choice.mode==='normal'?choice.character:null;
+  }catch{return null;}
+ },
+ onLogin(choice){
+  exploration.reset();profile=null;playingTest=creatorTest=false;homeChoice=choice;
+  $('#test-session-bar').hidden=true;
+  $('#character-name').value='';
+  renderHome();
+ },
+ onCreate:showCreator
+});
 function lastPlayedChoice(){
  try{const last=JSON.parse(localStorage.getItem(LAST_PLAYED));if(last?.mode==='test'){const p=normalizeProfile(testProfiles()[last.classId],{test:true});if(p)return {character:p,mode:'test'};}}catch{}
  const p=savedProfile();return p?{character:p,mode:'normal'}:null;
@@ -41,11 +59,12 @@ function renderHome(){
  $('#home-title').textContent=p?'Tiếp nối hành trình':'Hành trình đang chờ bạn';
  if(p){button.innerHTML=`<span class="home-character-art">${globalThis.RemnantActors.portraitHTML(p)}</span><span class="home-play-copy"><b>Bắt đầu chơi</b><span>${escapeHTML(p.name)} – ${escapeHTML(p.classId)} – Lv.${p.level}</span>${homeChoice.mode==='test'?'<small>SERVER THỬ NGHIỆM</small>':''}</span><span class="home-play-arrow" aria-hidden="true">→</span>`;}
  $('#new-character').classList.toggle('primary',!p);$('#import-save').disabled=importingSave;$('#new-character').disabled=importingSave;
+ cloud?.render(!!p);
 }
 function showHome(keepSelection=false){
  if(busy){notify('Hãy chờ hành động hiện tại kết thúc.');return;}
  exploration?.setVisible(false);if(profile)saveProfile();
- if(!keepSelection)homeChoice=profile?{character:profile,mode:playingTest?'test':'normal',current:true}:lastPlayedChoice();
+ if(!keepSelection)homeChoice=profile?{character:profile,mode:playingTest?'test':'normal',current:true}:cloud?.active?homeChoice:lastPlayedChoice();
  $('#character-screen').hidden=false;$('#character-screen').setAttribute('aria-label','Màn hình chính');$('#game-home').hidden=false;$('#creator-panel').hidden=true;$('#save-message').textContent='';renderHome();
 }
 function startHomeSave(){
@@ -229,8 +248,8 @@ function normalizeProfile(value,{test=false}={}){if(!value||!Object.hasOwn(CLASS
 function savedProfile(){try{return normalizeProfile(JSON.parse(localStorage.getItem(NORMAL_SAVE)));}catch{return null;}}
 function hasSavedGame(){try{return localStorage.getItem(NORMAL_SAVE)!==null;}catch{return false;}}
 function closeNewGamePrompt(restore=true){$('#new-game-confirm').hidden=true;pendingNewProfile=null;if(restore&&!$('#character-screen').hidden)$('#create-character').focus();}
-function requestNewGame(next){if(!hasSavedGame())return enterGame(next);pendingNewProfile=next;const old=savedProfile();$('#new-game-description').textContent=old?`Bản lưu hiện tại: ${old.name} · ${old.classId} · Lv.${old.level}.`:'Đã có một bản lưu trên thiết bị này.';globalThis.RemnantUI.announcePopup('new-game-confirm');$('#new-game-confirm').hidden=false;$('#keep-saved-game').focus();}
-function saveProfile(){try{if(profile)Q.normalize(profile);if(playingTest)T.save(profile,localStorage);else localStorage.setItem(NORMAL_SAVE,JSON.stringify(profile));if(profile)localStorage.setItem(LAST_PLAYED,JSON.stringify({mode:playingTest?'test':'normal',classId:profile.classId}));}catch{/* Private/offline browsers can still play without persistent storage. */}}
+function requestNewGame(next){if(cloud?.active||!hasSavedGame())return enterGame(next);pendingNewProfile=next;const old=savedProfile();$('#new-game-description').textContent=old?`Bản lưu hiện tại: ${old.name} · ${old.classId} · Lv.${old.level}.`:'Đã có một bản lưu trên thiết bị này.';globalThis.RemnantUI.announcePopup('new-game-confirm');$('#new-game-confirm').hidden=false;$('#keep-saved-game').focus();}
+function saveProfile(){try{if(profile)Q.normalize(profile);if(cloud?.active){if(!playingTest)cloud.save(profile);return;}if(playingTest)T.save(profile,localStorage);else localStorage.setItem(NORMAL_SAVE,JSON.stringify(profile));if(profile)localStorage.setItem(LAST_PLAYED,JSON.stringify({mode:playingTest?'test':'normal',classId:profile.classId}));}catch{/* Private/offline browsers can still play without persistent storage. */}}
 const energyDisplay=value=>Math.max(0,Math.floor(value||0));
 function pretty(value){return Number(value.toFixed(2)).toString();}
 function statMarkup(stats,cls,compact=false){
@@ -244,7 +263,7 @@ function renderClassCards(){
   $('#test-server-button').textContent=creatorTest?'← Chế độ thường':'Server thử nghiệm ↗';
   $('#create-character').textContent=creatorTest?'Vào server thử nghiệm →':'Bắt đầu hành trình →';
 
-  $('.local-save-note').textContent=creatorTest?`Chọn cấp 1–${R.MAX_LEVEL} · Kho đồ dùng chung · Relz cố định 999,999,999. Thay cấp sẽ hoàn điểm kỹ năng.`:'Nhân vật và tiến trình được lưu trên thiết bị này. Hành trình thường bắt đầu ở cấp 1.';
+  $('.local-save-note').textContent=cloud?.active?'Tiến trình sẽ tự động lưu vào tài khoản email.':creatorTest?`Chọn cấp 1–${R.MAX_LEVEL} · Kho đồ dùng chung · Relz cố định 999,999,999. Thay cấp sẽ hoàn điểm kỹ năng.`:'Nhân vật và tiến trình được lưu trên thiết bị này. Hành trình thường bắt đầu ở cấp 1.';
   $('#class-grid').innerHTML=Object.entries(CLASSES).map(([id,cls])=>`<button type="button" class="class-card ${creationClass===id?'selected':''}" data-class="${id}" aria-pressed="${creationClass===id}"><span class="class-emblem" style="--class-color:${cls.color}">${(globalThis.RemnantActors?.portraitHTML({classId:id,gender:creationGender})||cls.icon)}</span><strong>${id}</strong><small>${cls.role}</small></button>`).join('');
   $('#class-grid').querySelectorAll('[data-class]').forEach(button=>button.addEventListener('click',()=>{if(creationClass!==button.dataset.class)creationTestLevel=null;creationClass=button.dataset.class;renderClassCards();}));
   const cls=CLASSES[creationClass],level=creatorTest?(creationTestLevel??R.clampLevel(testProfiles()[creationClass]?.level)):1,stats=statsFor(creationClass,level);$('#test-creation-level-control').hidden=!creatorTest;if(document.activeElement!==$('#test-creation-level'))$('#test-creation-level').value=level;
@@ -265,7 +284,7 @@ function lockOpeningUI(locked){for(const selector of ['.app-navigation','.topbar
 function renderOpening(){const index=profile.opening.index;$('#opening-text').innerHTML=OPENING_PAGES[index].map(text=>`<p>${escapeHTML(text)}</p>`).join('');$('#opening-progress').textContent=`${String(index+1).padStart(2,'0')} / 05`;$('#opening-next').textContent=index===4?'TIẾP TỤC →':'Tiếp tục →';$('#opening-next').focus();}
 function startOpening(){profile.world=globalThis.RemnantWorld.normalize(profile.world);profile.world.zoneId='solgaard';profile.world.positions.solgaard={x:52,y:20.3};profile.opening={completed:false,index:clamp(Math.floor(Number(profile.opening?.index)||0),0,4)};exploration.reset();menus.show('exploration');openingActive=true;lockOpeningUI(true);$('#opening-scene').hidden=false;renderOpening();saveProfile();}
 function advanceOpening(){if(!openingActive)return;if(profile.opening.index<4){profile.opening.index++;renderOpening();saveProfile();return;}profile.opening.completed=true;openingActive=false;$('#opening-scene').hidden=true;lockOpeningUI(false);saveProfile();exploration.step(0);$('#exploration-field').focus();}
-function enterGame(nextProfile,{test=false}={}){if(test&&!testUnlocked)return;const next=normalizeProfile(nextProfile,{test});if(!next)return;playingTest=test;creatorTest=test;profile=next;$('#test-session-bar').hidden=!test;closeNewGamePrompt(false);const refunded=profile.refundedSkills;delete profile.refundedSkills;saveProfile();if(refunded)notify('Cây kỹ năng đã đổi: điểm cũ đã được hoàn lại. Hãy học và gắn kỹ năng mới.');$('#character-screen').hidden=true;battleLaunched=false;lastAdventure=null;encounterContext=null;exploration.reset();companionUI.reset();init();menus.reset();if(!test&&profile.opening?.completed===false)startOpening();else if(K.normalize(profile).current?.status==='active')launchRanked();else menus.show('exploration');}
+function enterGame(nextProfile,{test=false}={}){if(test&&(!testUnlocked||cloud?.active))return;const next=normalizeProfile(nextProfile,{test});if(!next)return;playingTest=test;creatorTest=test;profile=next;$('#test-session-bar').hidden=!test;closeNewGamePrompt(false);const refunded=profile.refundedSkills;delete profile.refundedSkills;saveProfile();if(refunded)notify('Cây kỹ năng đã đổi: điểm cũ đã được hoàn lại. Hãy học và gắn kỹ năng mới.');$('#character-screen').hidden=true;battleLaunched=false;lastAdventure=null;encounterContext=null;exploration.reset();companionUI.reset();init();menus.reset();if(!test&&profile.opening?.completed===false)startOpening();else if(K.normalize(profile).current?.status==='active')launchRanked();else menus.show('exploration');}
 function buildSkills(){const basic=hero.companionId||hero.sativaReanimated?hero.basic:R.basicAttack(battleProfile().classId);hero.basic=basic;if(!hero.companionId&&!hero.sativaReanimated){const active=P.learnedSkills(battleProfile());hero.activeSkills=[0,1,2,3].map(i=>active.find(skill=>skill.id===battleProfile().loadout[i])||null);}skills=[{id:'move',name:'Di chuyển',icon:'↗',type:'move',kind:'move'},basic,...M.skillList(hero,hero.activeSkills)].map((skill,index)=>skill?{...skill,key:String(index+1)}:null);itemAbilities=[0,1,2,3].map(i=>{const item=E.ability(profile,i);return item?{...item,key:['7','8','9','0'][i]}:null;});}
 function placeUnits(){
  const occupied=[],displaced=[];
