@@ -109,6 +109,11 @@ begin
   update seats set ready=false where room=rid;
   update parties set phase='map',loading_until=null where id=rid returning * into r;
  end if;
+ -- Serialize timeouts with casts so every client replays exactly one end.
+ if r.phase='battle' and r.loading_until is null and r.owner_id is not null and r.deadline<=clock_timestamp() then
+  update parties set commands=commands||jsonb_build_array(jsonb_build_object('actor',r.actor,'type','end','timedOut',true)),
+    owner_id=null,deadline=null where id=rid returning * into r;
+ end if;
  -- The party row is locked above. Expiry also invalidates late votes for this attempt.
  if r.fight_check is not null and ((r.fight_check->>'until')::bigint<=ms or
      (r.flow->>'deadline'='0' and r.fight_check->>'timed'='true')) then
@@ -252,18 +257,18 @@ begin
    select s.player into controller from seats s join locations l using(player) where room=rid and l.seen>now()-interval '12 seconds'
     order by (s.player=r.leader) desc,joined limit 1;
    if op='turn' and me=controller and (r.owner_id is null or (payload->>'previous')=r.actor) and exists(select from seats where room=rid and player=who) and payload->>'actor' is distinct from r.actor then
-    update parties set owner_id=who,actor=left(payload->>'actor',120),deadline=now()+interval '45 seconds' where id=rid;
+    update parties set owner_id=who,actor=left(payload->>'actor',120),deadline=clock_timestamp()+interval '30 seconds' where id=rid;
    elsif op='finish' and me=controller and (payload->>'win')::boolean is not null then
     if f is not null and not (f ? 'expired') and (payload->>'win')::boolean then
      f:=jsonb_set(f,'{won}',(f->'won')||(f->'target'));
      if not (f->'paid' @> jsonb_build_array(f->'target')) then f:=jsonb_set(f,'{paid}',(f->'paid')||(f->'target'));end if;
     end if;
     update parties set phase='map',flow=f,stage=case when f is null then stage+(payload->>'win')::boolean::int else jsonb_array_length(f->'won') end,owner_id=null,actor=null,deadline=null where id=rid;
-   elsif op='play' and r.actor=payload->>'actor' and jsonb_typeof(cmd)='object' and octet_length(cmd::text)<2048 and
-    ((r.owner_id=me and now()<r.deadline and cmd->>'type' in ('cast','end')) or
-     (me=controller and cmd->>'type'='auto' and (now()>=r.deadline or not exists(select from locations where player=r.owner_id and seen>now()-interval '12 seconds')))) then
+   elsif op='play' and r.owner_id is not null and r.actor=payload->>'actor' and jsonb_typeof(cmd)='object' and octet_length(cmd::text)<2048 and
+    ((r.owner_id=me and clock_timestamp()<r.deadline and cmd->>'type' in ('cast','end')) or
+     (me=controller and cmd->>'type'='auto' and not exists(select from locations where player=r.owner_id and seen>now()-interval '12 seconds'))) then
      update parties set commands=commands||jsonb_build_array(cmd||jsonb_build_object('actor',r.actor)),
-       owner_id=case when cmd->>'type'='cast' then owner_id end where id=rid;
+       owner_id=case when cmd->>'type'='cast' then owner_id end,deadline=case when cmd->>'type'='cast' then deadline end where id=rid;
    else return '{"error":"changed"}';end if;
   else return '{"error":"changed"}';end if;
  end if;
@@ -274,7 +279,7 @@ begin
   ver:=jsonb_array_length(r.commands);
   result:=jsonb_build_object('id',rid,'dungeon',r.dungeon,'total',total,'leader',r.leader=me,'abandoned',not exists(select from locations where player=r.leader and seen>now()-interval '90 seconds'),'control',controller=me,'phase',r.phase,'seed',r.seed,'stage',r.stage,
    'opened',(select opened from seats where room=rid and player=me),
-   'loadingUntil',case when r.phase='battle' then r.loading_until end,'check',r.fight_check,'flow',r.flow,'now',ms,'size',r.party_size,'level',r.dungeon_level,'fight',r.fight,'arena',r.arena,'actor',r.actor,'mine',r.owner_id=me,'seconds',ceil(extract(epoch from r.deadline-now())),
+   'loadingUntil',case when r.phase='battle' then r.loading_until end,'check',r.fight_check,'flow',r.flow,'now',ms,'size',r.party_size,'level',r.dungeon_level,'fight',r.fight,'arena',r.arena,'actor',r.actor,'mine',r.owner_id=me,'turnDeadline',floor(extract(epoch from r.deadline)*1000),'seconds',greatest(0,ceil(extract(epoch from r.deadline-clock_timestamp()))),
    'absent',not exists(select from locations where player=r.owner_id and seen>now()-interval '12 seconds'),
    'ver',ver,'commands',case when r.fight is distinct from (payload->>'known')::int or ver is distinct from (payload->>'count')::int then r.commands end,
    'members',(select jsonb_agg(jsonb_build_object('handle',p.handle,'team',s.team,'loaded',coalesce(s.loaded_fight=r.fight,false),'ready',s.ready,'self',s.player=me,

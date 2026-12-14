@@ -1746,3 +1746,9 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 #craft-panel .forge-layout button,.forge-groups button{border-radius:6px}
 .forge-groups button[aria-pressed=true]:hover{color:#fff1ce;background:#2c5443}
 @media(max-width:480px){.forge-prob small{font-size:8px}.forge-submit button{padding:9px 12px}}
+
+#cloud-login.primary{display:flex;align-items:center;justify-content:center;gap:14px;padding:10px 14px;height:auto;overflow-wrap:anywhere}
+#cloud-login .home-play-copy{display:grid;gap:4px;text-align:left}
+#cloud-login .home-play-copy span{font-size:13px}
+#turn-timer:not([hidden]){display:grid;place-items:center;flex:0 0 42px;height:30px;border:1px solid #ac915b;border-radius:8px;background:#18221e;color:#ffe19a;font:bold 15px/1 monospace}
+#turn-timer.urgent{color:#ffb8aa;background:#49241f;border-color:#ee866c}

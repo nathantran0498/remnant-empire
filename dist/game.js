@@ -155,6 +155,7 @@ let battleTransition=false;
 let battleLaunched=false,lastAdventure=null,activeView='character',effectPinned=false,effectAnchor=null,combatInfoQueued=false,arenaResizeQueued=false,encounterContext=null,exploration=null,commerce=null,questUI=null,questKills=new Set();
 // A room carries only equipped builds and ordered inputs. Rebuild actions locally
 // using the same targeting checks as solo combat. Cosmetic RNG stays independent.
+let rankedTurnDeadline=0;
 let partyFight=null,applying=false,partyProfiles=[],partySeed=0;
 const partyRand=()=>((partySeed=(Math.imul(1664525,partySeed)+1013904223)>>>0)/4294967296);
 const fightRand=()=>partyFight?partyRand():Math.random();
@@ -259,7 +260,7 @@ function updateGroup(r,commands){
    return;
   }
   if(r.control&&actor!==r.actor)group.act('turn',{actor,previous:r.actor,target:r.members[unit.seat].handle,ver:f.at,fight:r.fight});
-  else if(r.control&&(r.absent||r.seconds<=0))submitParty({type:'auto'});
+  else if(r.control&&r.absent&&r.seconds>0)submitParty({type:'auto'});
   const ok=partyAllows();
   if(f.enabled!==ok){f.enabled=ok;setControlled(unit);renderUI();}
   return;
@@ -289,8 +290,37 @@ function updateGroup(r,commands){
  }
 }
 function partyKey(unit){return unit.seat+':'+round+':'+unit.id;}
+function turnDeadline(){
+ if(!battleLaunched||ended||!hero)return 0;
+ if(!partyFight)return arenaMatch()?rankedTurnDeadline:0;
+ if(turn!==hero.id)return 0;
+ const r=group.room;
+ if(!r||r.fight!==partyFight.id||r.actor!==partyKey(hero)||r.ver!==partyFight.at)return 0;
+ return r.turnDeadline|| (r.seconds>0?r.now+r.seconds*1000:0);
+}
+function tickTurnTimer(){
+ const until=turnDeadline(),timer=$('#turn-timer');
+ if(!until){if(!timer.hidden)timer.hidden=true;return;}
+ const left=Math.max(0,Math.ceil((until-globalThis.RemnantClock.now())/1000));
+ timer.hidden=false;
+ if(timer.textContent!==left+'s'){
+  timer.textContent=left+'s';
+  timer.classList.toggle('urgent',left<=5);
+ }
+ if(!left&&!partyFight&&!busy&&!cycleRunning&&!battleTransition){
+  // Inspecting a companion changes the selection, never the owner of this turn.
+  const owner=currentOrder[turnIndex];
+  if(owner?.id!==turn||!isControlled(owner))return;
+  if(hero!==owner)setControlled(owner);
+  endTurn(false,true);
+ }
+}
+setInterval(tickTurnTimer,200);
+globalThis.RemnantClock.onBackground(tickTurnTimer);
+document.addEventListener('visibilitychange',tickTurnTimer);
 function partyAllows(){
- return !partyFight||applying||!!(group.mine&&group.room.seconds>0&&currentOrder[turnIndex]===hero&&group.room.members[hero.seat]?.self&&group.room.actor===partyKey(hero)&&partyFight.at===group.room.ver);
+ if(!partyFight)return !arenaMatch()||!rankedTurnDeadline||rankedTurnDeadline>globalThis.RemnantClock.now();
+ return applying||!!(group.mine&&turnDeadline()>globalThis.RemnantClock.now()&&group.room.seconds>0&&currentOrder[turnIndex]===hero&&group.room.members[hero.seat]?.self&&group.room.actor===partyKey(hero)&&partyFight.at===group.room.ver);
 }
 function submitParty(cmd){
  if(applying||busy||cycleRunning||ended)return;
@@ -301,7 +331,7 @@ async function applyPartyCommand(unit,cmd){
  applying=true;
  try{
   setControlled(unit);
-  if(cmd.type==='end')return await endTurn(true);
+  if(cmd.type==='end')return await endTurn(true,cmd.timedOut===true);
   if(cmd.type==='auto'){
    const t=opponents(unit).sort((a,b)=>dist(unit,a)-dist(unit,b))[0];
    if(t&&canUse(skillBy('attack'))){
@@ -412,7 +442,7 @@ function battleProfile(){if(partyFight)return partyProfiles[hero?.seat??0];retur
 function captureRanked(turnStarted=true){
  const m=arenaMatch();if(!m||ended)return;
  const clean=unit=>{const out={...unit};for(const key of ['fxCast','fxClassCue','walk','hit','fxLeapHeight','fxMoveStart','fxMoveStop','fxMoveStopGait','fxRobinRush','fxForcedMove','samairaMotion','wrathMotion','zagMotion','zagCasting'])delete out[key];return out;};
- m.snapshot=JSON.parse(JSON.stringify({mainHero:clean(mainHero),allies:allies.map(clean),enemies:enemies.map(clean),order:currentOrder.map(a=>a.id),turnIndex,round,turn,turnStarted,traps,zones:zones.map(z=>({...z,visited:[...z.visited]})),totals:[...battleTotals],summonSerial,itemUses:{...K.consumableUses(m)},rivalItemUses:{...K.consumableUses(m,true)},medicineUses:m.medicineUses||0,rivalMedicineUses:m.rivalMedicineUses||0,foodUses:m.foodUses||0,rivalFoodUses:m.rivalFoodUses||0}));
+ m.snapshot=JSON.parse(JSON.stringify({mainHero:clean(mainHero),allies:allies.map(clean),enemies:enemies.map(clean),order:currentOrder.map(a=>a.id),turnIndex,round,turn,turnStarted,turnDeadline:turnStarted?rankedTurnDeadline:null,traps,zones:zones.map(z=>({...z,visited:[...z.visited]})),totals:[...battleTotals],summonSerial,itemUses:{...K.consumableUses(m)},rivalItemUses:{...K.consumableUses(m,true)},medicineUses:m.medicineUses||0,rivalMedicineUses:m.rivalMedicineUses||0,foodUses:m.foodUses||0,rivalFoodUses:m.rivalFoodUses||0}));
  saveProfile();
 }
 function resumeRanked(){if(!arenaMatch()){launchRanked();return;}menus.show('battle');}
@@ -430,6 +460,7 @@ function launchRanked(){
   summonSerial=snap.summonSerial||0;battleTotals.clear();for(const [id,data]of snap.totals||[])battleTotals.set(id,data);
   if(!m.itemUses&&snap.itemUses)m.itemUses={...snap.itemUses};if(!m.rivalItemUses&&snap.rivalItemUses)m.rivalItemUses={...snap.rivalItemUses};m.medicineUses=snap.medicineUses||0;m.rivalMedicineUses=snap.rivalMedicineUses||0;m.foodUses=snap.foodUses||0;m.rivalFoodUses=snap.rivalFoodUses||0;
   battleLaunched=true;const actor=currentOrder[turnIndex];setControlled(actor&&isControlled(actor)?actor:mainHero);
+  if(snap.turnStarted)rankedTurnDeadline=snap.turnDeadline||globalThis.RemnantClock.now()+30000;
   showBattleLoading(()=>{menus.show('battle');if(!snap.turnStarted)runTurnCycle(epoch);});
  }else showBattleLoading(()=>menus.show('battle'));
 }
@@ -657,6 +688,7 @@ function makeEnemy(member,index,count){
  return unit;
 }
 function init(){
+  rankedTurnDeadline=0;
   $('#next-battle').disabled=false;
   if(!profile)return;thinkingActorId=null;cancelArenaPan();arenaCamera.x=0;arenaCamera.y=0;field.dataset.cameraX='0';field.dataset.cameraY='0';epoch++;questKills=new Set();battleTotals.clear();globalThis.RemnantUI.closeModal($('#battle-report'));arena=A.get(encounterContext?.arenaId);obstacles=arena.obstacles;buildTerrain();$('#battle-view').dataset.arena=arena.id;const locked=battleProfile(),stats=P.characterStats(locked),cls=CLASSES[locked.classId];
   hero=C.makeActor(stats,{id:'hero',name:locked.name,classId:locked.classId,gender:locked.gender,role:cls.role,x:4.5,y:7.5,icon:cls.icon,team:'hero',equipmentItems:P.equippedItems(locked)});
@@ -1475,23 +1507,25 @@ function queueSummon(unit){
 function spawnCompanionSummon(source,definition,point){for(const old of units().filter(a=>a.summonerId===source.id))old.hp=0;C.syncCompanionPassives(combatContext);const dog=CP.summon(source,definition,point);dog.id+='-'+(++summonSerial);dog.team=source.team;if(partyFight)dog.seat=source.seat;if(source.team==='enemy'){dog.rankedAI=!!encounterContext?.ranked;dog.kit=[dog.basic];enemies.push(dog);}else allies.push(dog);C.syncCompanionPassives(combatContext);queueSummon(dog);pushFX({style:'curse',color:'#bc86ee',radius:.8,area:true,ground:true},point,point);return dog;}
 function expireSummons(actor){for(const dog of units().filter(a=>a.summonerId&&a.species==='soulHound'&&a.hp>0)){const owner=units().find(a=>a.id===dog.summonerId);if(actor===owner&&actor.hp>0&&actor.turnCount>dog.createdSourceTurn||actor===dog&&(!owner||owner.hp<=0)){dog.summonTurns--;if(dog.summonTurns<=0){dog.hp=0;globalThis.RemnantSamaira.departed(dog,combatContext);log('Quỷ Cẩu trở về dạng chó bông.');}}}}
 async function runTurnCycle(token){
-  if(cycleRunning)return;cycleRunning=true;
+  if(cycleRunning)return;cycleRunning=true;rankedTurnDeadline=0;
   try{
     while(token===epoch&&!ended){
       if(turnIndex>=currentOrder.length){round++;if(encounterContext?.ranked&&round>K.ROUND_LIMIT){finishRanked('draw');return;}currentOrder=turnOrder(units());turnIndex=0;}
       const actor=currentOrder[turnIndex];if(actor.hp<=0){R.beginSourceTurn(actor,units());await finishActorTurn(actor);turnIndex++;continue;}turn=actor.id;busy=true;beginActorTurn(actor);renderUI();
       if(finishCheck())return;
-      if(isControlled(actor)&&actor.hp>0&&!actor.statuses.madness&&!actor.statuses.fear&&!actor.statuses.goldBind){setControlled(actor);busy=false;renderUI();captureRanked();if(hero.turnCount>1)log(`Lượt của bạn. Nội năng hồi ${pretty(hero.lastEnergyRegen||0)} năng lượng.`,true);return;}
+      if(isControlled(actor)&&actor.hp>0&&!actor.statuses.madness&&!actor.statuses.fear&&!actor.statuses.goldBind){setControlled(actor);busy=false;if(arenaMatch())rankedTurnDeadline=globalThis.RemnantClock.now()+30000;renderUI();captureRanked();if(hero.turnCount>1)log(`Lượt của bạn. Nội năng hồi ${pretty(hero.lastEnergyRegen||0)} năng lượng.`,true);return;}
       if(actor.hp>0)await (actor.statuses.fear?fearAction(actor,token):actor.statuses.madness?madnessAction(actor,token):automaticAction(actor,token));
       if(token!==epoch)return;renderUI();if(finishCheck())return;
       await finishActorTurn(actor);turnIndex++;if(actor.hp>0)await delay(160);
     }
   }finally{if(token===epoch)cycleRunning=false;}
 }
-async function endTurn(replay=false){
+async function endTurn(replay=false,timedOut=false){
   if(partyFight&&replay!==true)return submitParty({type:'end'});
-  if(!hero||busy||cycleRunning||ended||activeView!=='battle'||turn!==hero?.id||!$('#character-screen').hidden)return;
-  const token=epoch;busy=true;resetChoice();started=true;hero.action=false;hero.bonus=false;log(`${hero.name} kết thúc lượt.`);await finishActorTurn(hero);turnIndex++;await runTurnCycle(token);
+  if(!hero||busy||cycleRunning||ended||turn!==hero.id)return;
+  if(!timedOut&&(activeView!=='battle'||!$('#character-screen').hidden))return;
+  rankedTurnDeadline=0;
+  const token=epoch;busy=true;resetChoice();started=true;hero.action=false;hero.bonus=false;log(timedOut?`${hero.name} hết thời gian hành động.`:`${hero.name} kết thúc lượt.`);await finishActorTurn(hero);turnIndex++;await runTurnCycle(token);
 }
 function canEquip(){if(group.locked)return false;if(battleTransition)return false;if(profile?.ranked?.current?.status==='active')return false;return hero&&(!battleLaunched||ended)&&!busy;}
 function openTree(){menus.show('skills');}

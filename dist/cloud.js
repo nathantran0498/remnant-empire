@@ -163,6 +163,7 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
    if(result?.revision!==revision+1||!result.handle)throw Error('Không xác nhận được tên mới.');
    revision=result.revision;handle=result.handle;
    character.name=nickname;
+   if(!leaving&&hint)remember(hint.email,character);
    character.gifts.rename--;
    last='';
    pending=JSON.stringify(character);
@@ -194,6 +195,7 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
     const rows=await api(table+receipt+(revision?owner()+'&revision=eq.'+revision:''),{save_data},session.access_token,revision?'PATCH':'POST');
     if(rows?.length!==1 || rows[0].revision!==revision+1)throw Object.assign(Error(),{status:409});
     revision=rows[0].revision;
+    if(!leaving&&hint)remember(hint.email,save_data.character);
     last=snapshot;
     const actual=rows[0].daily;
     if(actual?.dailyDay&&actual.completed===daily?.completed&&
@@ -228,7 +230,8 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
  window.addEventListener('beforeunload',e=>{if(pending){e.preventDefault();e.returnValue='';}});
  $('#new-character').insertAdjacentHTML('beforebegin',`
   <div id="cloud-guest"><button id="cloud-register" class="primary">Tạo nhân vật bằng email</button>
-  <button id="cloud-login">Đăng nhập</button></div>
+  <button id="cloud-login">Đăng nhập</button>
+  <button id="cloud-forget" hidden>Đăng xuất</button></div>
   <div id="cloud-user" hidden><small id="cloud-email"></small>
   <button id="cloud-state" aria-live="polite"></button><button id="cloud-logout">Đăng xuất</button></div>`);
  $('.nav-player').insertAdjacentHTML('afterend','<div class="nav-save-actions" id="sync-panel" hidden><button type="button" id="cloud-sync" aria-live="polite"></button></div>');
@@ -262,6 +265,41 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
   verify:['Xác nhận email','Xác nhận mã OTP','Nếu tài khoản tồn tại, bạn sẽ nhận được email. Hãy nhập mã OTP mới nhất.'],
   reset:['Đặt lại mật khẩu','Lưu mật khẩu mới','Mật khẩu mới cần ít nhất 8 ký tự.']
  };
+ // Only a display hint. A fresh password grant and session claim are always required.
+ const hintKey='rote.lastAccount.v1';
+ let hint=null;
+ try{
+  const saved=JSON.parse(localStorage.getItem(hintKey));
+  if(typeof saved?.email==='string'&&saved.email.includes('@'))hint=saved;
+ }catch{}
+ function remember(email,character){
+  const next={email};
+  if(character&&!character.testServer){
+   const {name,classId,gender,level}=character;
+   Object.assign(next,{name,classId,gender,level});
+  }
+  const data=JSON.stringify(next);
+  if(data===JSON.stringify(hint))return;
+  hint=next;
+  try{localStorage.setItem(hintKey,data);}catch{}
+ }
+ function forget(){
+  hint=null;address.value='';clearSecrets();
+  try{localStorage.removeItem(hintKey);}catch{}
+ }
+ $('#cloud-forget').onclick=()=>{forget();render(false);};
+ function renderHint(){
+  const button=$('#cloud-login');
+  $('#cloud-register').hidden=!!hint;
+  $('#cloud-forget').hidden=!hint;
+  button.classList.toggle('primary',!!hint);
+  button.textContent='Đăng nhập';
+  if(!hint)return;
+  address.value=hint.email;
+  if(!hint.name){button.textContent='Đăng nhập · '+hint.email;return;}
+  button.innerHTML='<span class="home-character-art">'+globalThis.RemnantActors.portraitHTML(hint)+'</span><span class="home-play-copy"><b>Đăng nhập</b><span></span></span>';
+  button.querySelector('.home-play-copy span').textContent=hint.name+' · '+hint.classId+' · Lv.'+hint.level;
+ }
  let mode='login',signupCode=false,recoveryToken=null,resendAt=0,countdown;
  function clearSecrets(){password.value=repeat.value=otp.value='';}
  function releaseRecovery(){
@@ -281,7 +319,9 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
   if(step!=='reset')releaseRecovery();
   mode=step;
   const creating=step==='signup'||step==='reset';
-  address.readOnly=step==='verify'||step==='reset';
+  if(hint)address.value=hint.email;
+  address.parentElement.hidden=!!hint&&step==='login';
+  address.readOnly=!!hint||step==='verify'||step==='reset';
   for(const [field,show] of [[otp,step==='verify'],[password,creating||step==='login'],[repeat,creating]]){
    field.disabled=field.parentElement.hidden=!show;
   }
@@ -293,8 +333,9 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
   resend.hidden=step!=='verify';
   if(!resend.hidden){countdown=setInterval(updateResend,1000);updateResend();}
   [$('#cloud-title').textContent,submit.textContent,message.textContent]=steps[step];
+  if(hint&&step==='login')message.textContent='Nhập mật khẩu để tiếp tục với '+(hint.name||hint.email)+'.';
   if(signupCode)message.textContent='Nhập mã OTP mới nhất gửi tới email đăng ký để xác thực tài khoản.';
-  $('#cloud-cancel').textContent=step==='verify'?'Đổi email':step==='reset'||step==='recover'?'Về đăng nhập':'Quay lại';
+  $('#cloud-cancel').textContent=step==='verify'?(hint?'Quay lại':'Đổi email'):step==='reset'||step==='recover'?'Về đăng nhập':'Quay lại';
   if(!dialog.open)dialog.showModal();
   (step==='verify'?otp:step==='reset'||address.value&&step==='login'?password:address).focus();
  }
@@ -311,7 +352,7 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
  function lock(value){
   submit.disabled=$('#cloud-cancel').disabled=$('#cloud-forgot').disabled=value;
   if(mode==='verify')updateResend();
-  address.readOnly=value||mode==='verify'||mode==='reset';
+  address.readOnly=!!hint||value||mode==='verify'||mode==='reset';
  }
  async function sendCode(email){
   if(signupCode)await api('/auth/v1/resend',{type:'signup',email});
@@ -329,7 +370,7 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
  $('#cloud-logout').onclick=async()=>{
   const button=$('#cloud-logout');button.disabled=true;
   if(!await flush()&&!confirm('Tiến trình chưa lưu sẽ mất. Vẫn đăng xuất?')){button.disabled=false;return;}
-  leaving=true;pending='';
+  forget();leaving=true;pending='';
   await social('leave').catch(()=>{});
   await lease('leave',session).catch(()=>{});
   // This tab owns the session. Never revoke other devices.
@@ -337,6 +378,7 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
   location.reload();
  };
  function render(hasCharacter){
+  if(!session)renderHint();
   $('#cloud-guest').hidden=!!session;
   $('#cloud-user').hidden=$('#sync-panel').hidden=!session;
   $('#new-character').hidden=!!session&&hasCharacter;
@@ -394,6 +436,7 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
    if(row&&(choice.mode!=='normal'||row.save_data.character.testServer||!Number.isSafeInteger(row.revision)||row.revision<1))throw Error('Bản lưu tài khoản không hợp lệ.');
    const local=row?null:localCharacter();
    session=token;revision=row?.revision||0;
+   remember(email,choice?.character);
    $('#cloud-email').textContent=email;
    status(row?'Đã tải nhân vật':'Chưa tạo nhân vật');
    if(choice?.character.level>=30)await arena().catch(()=>{});
