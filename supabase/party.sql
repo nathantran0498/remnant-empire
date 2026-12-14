@@ -27,10 +27,22 @@ create table if not exists rote_private.parties(
  touched timestamptz not null default now());
 alter table rote_private.parties add column if not exists party_size int;
 alter table rote_private.parties add column if not exists dungeon_level int;
+-- Existing rooms retain the legacy map. New keys encode level and encounter count.
+alter table rote_private.parties add column if not exists dungeon text not null default 'lake-tomb';
+create or replace function rote_private.is_dungeon(z text) returns boolean
+language sql immutable set search_path='' as $$
+ select z='lake-tomb' or z ~ '^dungeon-([1-9][0-9]?|10[0-5])-[1-9][0-9]?-[a-z0-9][a-z0-9-]*$'
+$$;
+revoke all on function rote_private.is_dungeon(text) from public,anon,authenticated;
 create table if not exists rote_private.seats(
  player uuid primary key references rote_private.players on delete cascade,
  room uuid not null references rote_private.parties on delete cascade,
  team jsonb not null,ready boolean not null default false,joined timestamptz default clock_timestamp());
+-- Freeze the layout per run. Only the owning seat receives its reward seeds.
+alter table rote_private.parties add column if not exists chest_layout jsonb;
+alter table rote_private.seats add column if not exists opened jsonb not null default '{}';
+update rote_private.parties set chest_layout='{"tomb-silver-1":[1,4.943,51],"tomb-silver-2":[3,15.55,35],"tomb-gold-1":[4,4.25,27],"tomb-silver-3":[5,13.526,19],"tomb-gold-2":[6,14.481,9.8]}'
+ where dungeon='lake-tomb' and chest_layout is null;
 create index if not exists seats_room on rote_private.seats(room);
 create table if not exists rote_private.invites(
  guest uuid references rote_private.players on delete cascade,room uuid references rote_private.parties on delete cascade,
@@ -48,6 +60,8 @@ declare
  me uuid:=auth.uid(); rid uuid; who uuid; nick text; r parties%rowtype;
  c jsonb; member_id text; member jsonb; team jsonb; neighbors jsonb; invitations jsonb; result jsonb;
  x1 real:=(payload->>'x')::real; y1 real:=(payload->>'y')::real; z text:=left(payload->>'zone',48);
+ chest_id text:=payload->>'chest'; layout jsonb; chest jsonb; loot_level int;
+ dungeon_key text; required_level int; total int;
  n int; ver int; cmd jsonb:=payload->'cmd'; controller uuid;
 begin
  select handle into nick from players where player=me;
@@ -62,9 +76,15 @@ begin
   select * into r from parties where id=rid for update;
   if r.touched<now()-interval '30 minutes' then delete from parties where id=rid;rid:=null;end if;
  end if;
+ dungeon_key:=case when op='create' then coalesce(payload->>'dungeon','lake-tomb') else r.dungeon end;
+ if dungeon_key is not null then
+  if length(dungeon_key)>48 or not rote_private.is_dungeon(dungeon_key) then return '{"error":"dungeon"}';end if;
+  if dungeon_key='lake-tomb' then required_level:=30;total:=7;
+  else required_level:=split_part(dungeon_key,'-',2)::int;total:=split_part(dungeon_key,'-',3)::int;end if;
+ end if;
  if op in ('create','join','ready','edit') then
   select save_data->'character' into c from public.rote_saves where user_id=me;
-  if coalesce((c->>'level')::int,0) not between 30 and 105 or c#>>'{world,zoneId}'='lake-tomb' or c#>>'{ranked,current,status}'='active' then return '{"error":"level"}';end if;
+  if coalesce((c->>'level')::int,0) not between required_level and 105 or rote_private.is_dungeon(c#>>'{world,zoneId}') or c#>>'{ranked,current,status}'='active' then return '{"error":"level"}';end if;
   member_id:=c#>>'{companions,activeId}';member:=c#>'{companions,roster}'->member_id;
  team:=jsonb_build_object('name',left(c->>'name',24),'gender',c->>'gender','classId',c->>'classId',
  'level',c->'level','ranks',c->'ranks','loadout',c->'loadout','equipment',c->'equipment',
@@ -78,7 +98,15 @@ begin
   delete from invites where expires<now();
   delete from parties where touched<now()-interval '30 minutes';
   if rid is not null then return '{"error":"busy"}';end if;
-  insert into parties(leader) values(me) returning id into rid;
+  layout:=coalesce(payload->'chests','{}');
+  if jsonb_typeof(layout)<>'object' or octet_length(layout::text)>16384 then return '{"error":"dungeon"}';end if;
+  for chest_id,chest in select key,value from jsonb_each(layout) loop
+   if chest_id !~ '^[a-zA-Z0-9_-]{1,64}$' or jsonb_typeof(chest)<>'array' or
+    (jsonb_array_length(chest)=3 and (chest->>0)::int between 0 and total
+     and (chest->>1)::real between 0 and 200 and (chest->>2)::real between 0 and 200) is not true
+    then return '{"error":"dungeon"}';end if;
+  end loop;
+  insert into parties(leader,dungeon,chest_layout) values(me,dungeon_key,layout) returning id into rid;
   insert into seats(player,room,team) values(me,rid,team);
   delete from invites where guest=me;
  elsif op='decline' then delete from invites where guest=me and room=(payload->>'room')::uuid;
@@ -93,33 +121,42 @@ begin
   select count(*) into n from seats where room=rid;
   select player into who from players where handle=payload->>'target';
   if op='leave' then
-   if r.stage=7 and n>1 then
+   if r.stage=total and n>1 then
     delete from seats where player=me;
     if r.leader=me then
      update parties set leader=(select player from seats where room=rid order by joined limit 1) where id=rid;
     end if;
    elsif r.leader=me or not exists(select from locations where player=r.leader and seen>now()-interval '90 seconds') then delete from parties where id=rid;
-   elsif r.phase='lobby' or r.stage=7 then delete from seats where player=me;
+   elsif r.phase='lobby' or r.stage=total then delete from seats where player=me;
    else return '{"error":"running"}';end if;
    rid:=null;
   elsif r.phase='lobby' then
    if op='invite' and me=r.leader then
     if n>=5 then return '{"error":"full"}';end if;
     if not exists(select from friendships where accepted and me in(sender,recipient) and who in(sender,recipient))
-      or not exists(select from locations where player=who and seen>now()-interval '15 seconds' and not fighting and zone<>'lake-tomb')
+      or not exists(select from locations where player=who and seen>now()-interval '15 seconds' and not fighting and not rote_private.is_dungeon(zone))
       or exists(select from seats where player=who) then return '{"error":"busy"}';end if;
-    if (select (save_data#>>'{character,level}')::int from public.rote_saves where user_id=who)<30 then return '{"error":"level"}';end if;
+    if (select (save_data#>>'{character,level}')::int from public.rote_saves where user_id=who)<required_level then return '{"error":"level"}';end if;
     insert into invites(guest,room) values(who,rid) on conflict(guest,room) do update set expires=excluded.expires;
    elsif op in ('ready','edit') then
     update seats set ready=op='ready',team=party_api.team where player=me;
    elsif op='start' and r.leader=me then
     if n<2 or exists(select from seats s left join locations l using(player) where room=rid and
-       (not ready or l.seen is null or l.seen<now()-interval '15 seconds' or l.fighting or l.zone='lake-tomb')) then return '{"error":"ready"}';end if;
+       (not ready or l.seen is null or l.seen<now()-interval '15 seconds' or l.fighting or rote_private.is_dungeon(l.zone))) then return '{"error":"ready"}';end if;
     update parties set phase='map',party_size=n,
      dungeon_level=(select max((s.team->>'level')::int) from seats s where s.room=rid) where id=rid;
     delete from invites where room=rid;
    else return '{"error":"changed"}';end if;
-  elsif op='fight' and me=r.leader and r.phase='map' and r.stage<7 and r.stage=(payload->>'stage')::int and r.fight=(payload->>'fight')::int then
+  elsif op='chest' then
+   chest:=r.chest_layout->chest_id;
+   if r.phase<>'map' or z is distinct from r.dungeon or chest is null or r.stage<(chest->>0)::int
+    or ((x1-(chest->>1)::real)^2+(y1-(chest->>2)::real)^2<=12.25) is not true
+    then return '{"error":"chest"}';end if;
+   select (save_data#>>'{character,level}')::int into loot_level from public.rote_saves where user_id=me;
+   update seats set opened=opened||jsonb_build_object(chest_id,jsonb_build_object(
+     'seed',1+floor(random()*2147483646)::int,'level',loot_level))
+    where player=me and room=rid and not (opened ? chest_id);
+  elsif op='fight' and me=r.leader and r.phase='map' and r.stage<total and r.stage=(payload->>'stage')::int and r.fight=(payload->>'fight')::int then
    update parties set phase='battle',fight=fight+1,arena=left(payload->>'arena',64),commands='[]',owner_id=null,actor=null,deadline=null where id=rid;
   elsif r.phase='battle' then
    ver:=jsonb_array_length(r.commands);
@@ -143,7 +180,8 @@ begin
   select s.player into controller from seats s join locations l using(player) where room=rid and l.seen>now()-interval '12 seconds'
     order by (s.player=r.leader) desc,joined limit 1;
   ver:=jsonb_array_length(r.commands);
-  result:=jsonb_build_object('id',rid,'leader',r.leader=me,'abandoned',not exists(select from locations where player=r.leader and seen>now()-interval '90 seconds'),'control',controller=me,'phase',r.phase,'seed',r.seed,'stage',r.stage,
+  result:=jsonb_build_object('id',rid,'dungeon',r.dungeon,'total',total,'leader',r.leader=me,'abandoned',not exists(select from locations where player=r.leader and seen>now()-interval '90 seconds'),'control',controller=me,'phase',r.phase,'seed',r.seed,'stage',r.stage,
+   'opened',(select opened from seats where room=rid and player=me),
    'size',r.party_size,'level',r.dungeon_level,'fight',r.fight,'arena',r.arena,'actor',r.actor,'mine',r.owner_id=me,'seconds',ceil(extract(epoch from r.deadline-now())),
    'absent',not exists(select from locations where player=r.owner_id and seen>now()-interval '12 seconds'),
    'ver',ver,'commands',case when r.fight is distinct from (payload->>'known')::int or ver is distinct from (payload->>'count')::int then r.commands end,
@@ -151,7 +189,7 @@ begin
       'online',l.seen>now()-interval '12 seconds','x',l.x,'y',l.y,'zone',l.zone) order by (s.player=r.leader) desc,s.joined,p.handle)
      from seats s join players p using(player) left join locations l using(player) where s.room=rid));
  end if;
- select jsonb_agg(jsonb_build_object('id',i.room,'name',p.handle,'size',(select count(*) from seats where room=i.room)))
+ select jsonb_agg(jsonb_build_object('id',i.room,'dungeon',a.dungeon,'name',p.handle,'size',(select count(*) from seats where room=i.room)))
   into invitations from invites i join parties a on a.id=i.room join players p on p.player=a.leader
   where i.guest=me and i.expires>now() and a.phase='lobby' and exists(select from friendships where accepted and me in(sender,recipient) and a.leader in(sender,recipient));
  select jsonb_agg(jsonb_build_object('handle',p.handle,'zone',l.zone,'x',l.x,'y',l.y,'battle',l.fighting,
@@ -159,7 +197,7 @@ begin
  into neighbors from friendships f join players p on p.player=case when f.sender=me then f.recipient else f.sender end
  join locations l on l.player=p.player join public.rote_saves s on s.user_id=p.player
  where me in(f.sender,f.recipient) and f.accepted and l.seen>now()-interval '15 seconds'
- and (l.zone<>'lake-tomb' or exists(select from seats where room=rid and player=p.player));
+ and (not rote_private.is_dungeon(l.zone) or exists(select from seats where room=rid and player=p.player));
  return jsonb_build_object('room',result,'near',coalesce(neighbors,'[]'),'invites',coalesce(invitations,'[]'));
 end $$;
 revoke all on function rote_private.limit_friends(),public.rote_party(text,jsonb) from public,anon;

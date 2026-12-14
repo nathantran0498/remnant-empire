@@ -468,24 +468,65 @@ const TOMB_EXIT={id:'portal-tomb-mawles',x:12.2,y:4.3,destination:'mawles',arriv
 ZONES[TOMB_ID]={id:TOMB_ID,name:'Cổ Mộ Lòng Hồ',subtitle:'Phụ bản · Sáu chốt canh giữ lăng mộ',tomb:true,
  width:20,height:65,spawn:{x:10,y:62.8},color:'#7b684e',obstacles:[],props:[],resources:[],encounters:[],chests:TOMB_CHESTS,
  portals:[],npcs:[{...ISAAC,id:'isaac-tomb',x:8.1,y:61.5,quote:'Nếu muốn dừng chuyến thám hiểm, hãy nói với ta. Ta sẽ dẫn ngươi về thung lũng.'}]};
-function generateTomb(seed){
- const random=seeded(seed||60530);
- const makeGroup=(id,name,stage,position,members,icon)=>({id,name,tombStage:stage,...position,members,reward:0,icon});
- const encounters=[56,48,40,32,24,16].map((y,index)=>makeGroup(`tomb-pack-${index+1}`,`Chốt Cổ Mộ ${index+1}`,index,tombPoint(y),
-  Array.from({length:3},()=>member(TOMB_FOES[Math.floor(random()*TOMB_FOES.length)],30)),'⚔'));
- encounters.push(makeGroup(TOMB_BOSS_ID,FOES[TOMB_BOSS].name,6,tombPoint(4.5),[member(TOMB_BOSS,30)],'♛'));
- return {...ZONES[TOMB_ID],encounters};
-}
 function tombStage(state){const next=TOMB_GATES.findIndex((_,i)=>!state.defeated.includes(`tomb-pack-${i+1}`));return next<0?TOMB_GATES.length:next;}
 function tombVisit(zone,state){
  const cleared=state.defeated.includes(TOMB_BOSS_ID);
  return {...zone,tombLevel:state.tombLevel,tombGate:TOMB_GATES[tombStage(state)]??0,portals:cleared?[TOMB_EXIT]:[],
   npcs:cleared?[{...zone.npcs[0],x:8.9,y:5.3,quote:'Tattankhamun đã ngã xuống. Ta đã mở lối về thung lũng ở cạnh đây.'}]:zone.npcs};
 }
+// A dungeon is an ordered series of battles. Geometry and loot are content hooks.
+// Keep tombLevel/tombStage as serialized field names for old saves.
+const dungeons=new Map();
+function dungeonStage(state){
+ const list=getZone(state).encounters;
+ const i=list.findIndex(e=>!state.defeated.includes(e.id));
+ return i<0?list.length:i;
+}
+function chestReward(zone,chest,level,receipt){
+ const random=receipt?seeded(receipt.seed):Math.random;
+ return zone.dungeon.chestLoot(receipt?.level??level,chest.grade,random,chest);
+}
+function dungeonVisit(zone,state){
+ const stage=dungeonStage(state),d=zone.dungeon;
+ const visit={...zone,tombLevel:state.tombLevel,stage,portals:stage===d.total?[d.exit]:[]};
+ return d.decorate?d.decorate(visit,state,stage):visit;
+}
+function registerDungeon(def){
+ const {slug,minLevel,stages,zone,exit,entryNpc,insideNpc}=def;
+ if(!/^[a-z0-9][a-z0-9-]*$/.test(slug)||!Number.isInteger(minLevel)||minLevel<1||minLevel>root.RemnantRules.MAX_LEVEL||
+    !Array.isArray(stages)||!stages.length||stages.length>99||!exit?.destination||!entryNpc||!insideNpc)throw Error('Invalid dungeon definition');
+ // The original instance predates the versioned key format.
+ const legacy=zone===ZONES[TOMB_ID];
+ const id=legacy?TOMB_ID:'dungeon-'+minLevel+'-'+stages.length+'-'+slug;
+ if(id.length>48||(!legacy&&ZONES[id])||dungeons.has(entryNpc)||dungeons.has(insideNpc)||insideNpc===entryNpc)throw Error('Duplicate or invalid dungeon key');
+ const d={xp:3,battleLoot:()=>[],...def,id,total:stages.length};
+ const chests=zone.chests||[];
+ if(chests.length&&(typeof d.chestLoot!=='function'||new Set(chests.map(c=>c.id)).size!==chests.length||
+    chests.some(c=>!/^[a-zA-Z0-9_-]{1,64}$/.test(c.id)||!Number.isInteger(c.stage)||c.stage<0||c.stage>d.total||
+      ![c.x,c.y].every(n=>Number.isFinite(n)&&n>=0&&n<=200))))throw Error('Invalid dungeon chests');
+ const base={obstacles:[],props:[],resources:[],chests:[],portals:[],...zone,id,minLevel,dungeon:d,maxLevel:root.RemnantRules.MAX_LEVEL,levelLabel:'Lv.'+minLevel+'+'};
+ if(!base.npcs.some(n=>n.id===insideNpc)||!base.spawn||!base.name)throw Error('Missing dungeon spawn, name or guide');
+ function generate(seed){
+  const random=seeded(seed||60530);
+  const encounters=stages.map((stage,i)=>{
+   const types=typeof stage.foes==='function'?stage.foes(random):stage.foes;
+   if(!types?.length||types.length>7||types.some(t=>!FOES[t]))throw Error('Invalid foes for '+id);
+   const {foes,...details}=stage;
+   return {...details,id:legacy?(i===stages.length-1?TOMB_BOSS_ID:'tomb-pack-'+(i+1)):id+'-'+i,tombStage:i,members:types.map(t=>member(t,minLevel)),reward:0,icon:stage.icon||'⚔'};
+  });
+  return {...base,encounters};
+ }
+ if(legacy){
+  zoneGenerators[id]=generate;
+  ZONES[id]=Object.assign(base,generate(0));
+ }else registerZone(base,{generate,levels:[minLevel,base.maxLevel],region:def.region});
+ for(const npc of [entryNpc,insideNpc])dungeons.set(npc,d);
+ return base;
+}
 function encounterForLevel(zone,group,level){
- if(!zone.tomb)return group;
+ if(!zone.dungeon)return group;
  const members=group.members.map(m=>({...m,level:root.RemnantRules.clampLevel(zone.tombLevel||level)}));
- return {...group,members,reward:3*members.reduce((total,m)=>total+enemyXP(m),0)};
+ return {...group,members,reward:Math.round(zone.dungeon.xp*members.reduce((total,m)=>total+enemyXP(m),0))};
 }
 
 const MAWLES_BASE_OBSTACLES=ZONES.mawles.obstacles.map(o=>({...o}));
@@ -588,7 +629,7 @@ function zoneAccess(profile,id){const zone=ZONES[id];if(!zone)return {allowed:fa
 const dimensions=zone=>({width:zone.width||WIDTH,height:zone.height||HEIGHT});
 const collisionCache=new WeakMap();
 function nearbyObstacles(zone,p){let cells=collisionCache.get(zone);if(!cells){cells=new Map();for(const o of zone.obstacles){const left=o.r?o.x-o.r-.28:o.x-.28,top=o.r?o.y-o.r-.28:o.y-.28,right=o.r?o.x+o.r+.28:o.x+o.w+.28,bottom=o.r?o.y+o.r+.28:o.y+o.h+.28;for(let y=Math.floor(top/2);y<=Math.floor(bottom/2);y++)for(let x=Math.floor(left/2);x<=Math.floor(right/2);x++){const key=x+','+y;if(!cells.has(key))cells.set(key,[]);cells.get(key).push(o);}}collisionCache.set(zone,cells);}return cells.get(Math.floor(p.x/2)+','+Math.floor(p.y/2))||[];}
-function walkable(zone,p){const {width,height}=dimensions(zone);if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<.5||p.x>width-.5||p.y<.5||p.y>height-.5)return false;if(zone.floorAreas&&!zone.floorAreas.some(a=>p.x>=a.x&&p.x<=a.x+a.w&&p.y>=a.y&&p.y<=a.y+a.h))return false;if(zone.tomb){const {x,halfWidth}=tombCrossSection(p.y);return p.y>=1&&p.y>= (zone.tombGate||0)&&Math.abs(p.x-x)<=halfWidth-.28;}return !nearbyObstacles(zone,p).some(o=>o.type==='arragonaFence'&&o.end?segmentDistance(p,o.start||o,o.end)<.25:o.ellipse?((p.x-o.x-o.w/2)/(o.w/2+.28))**2+((p.y-o.y-o.h/2)/(o.h/2+.28))**2<1:o.r?Math.hypot(p.x-o.x,p.y-o.y)<o.r+.28:p.x>o.x-.28&&p.x<o.x+o.w+.28&&p.y>o.y-.28&&p.y<o.y+o.h+.28);}
+function walkable(zone,p){const {width,height}=dimensions(zone);if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<.5||p.x>width-.5||p.y<.5||p.y>height-.5)return false;if(zone.dungeon?.passable&&!zone.dungeon.passable(zone,p))return false;if(zone.floorAreas&&!zone.floorAreas.some(a=>p.x>=a.x&&p.x<=a.x+a.w&&p.y>=a.y&&p.y<=a.y+a.h))return false;if(zone.tomb){const {x,halfWidth}=tombCrossSection(p.y);return p.y>=1&&p.y>= (zone.tombGate||0)&&Math.abs(p.x-x)<=halfWidth-.28;}return !nearbyObstacles(zone,p).some(o=>o.type==='arragonaFence'&&o.end?segmentDistance(p,o.start||o,o.end)<.25:o.ellipse?((p.x-o.x-o.w/2)/(o.w/2+.28))**2+((p.y-o.y-o.h/2)/(o.h/2+.28))**2<1:o.r?Math.hypot(p.x-o.x,p.y-o.y)<o.r+.28:p.x>o.x-.28&&p.x<o.x+o.w+.28&&p.y>o.y-.28&&p.y<o.y+o.h+.28);}
 function lineClear(zone,a,b){const d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.ceil(d/.15);for(let i=1;i<=n;i++)if(!walkable(zone,{x:a.x+(b.x-a.x)*i/n,y:a.y+(b.y-a.y)*i/n}))return false;return true;}
 class Heap{constructor(){this.a=[];}push(v){let i=this.a.length;this.a.push(v);while(i){const p=(i-1)>>1;if(this.a[p][0]<=v[0])break;this.a[i]=this.a[p];i=p;}this.a[i]=v;}pop(){const first=this.a[0],v=this.a.pop();if(this.a.length){let i=0;while(i*2+1<this.a.length){let j=i*2+1;if(j+1<this.a.length&&this.a[j+1][0]<this.a[j][0])j++;if(this.a[j][0]>=v[0])break;this.a[i]=this.a[j];i=j;}this.a[i]=v;}return first;}get length(){return this.a.length;}}
 function pathTo(zone,from,to){if(!walkable(zone,to))return null;if(lineClear(zone,from,to))return [to];const {width,height}=dimensions(zone),nx=Math.round(width/STEP)+1,ny=Math.round(height/STEP)+1,count=nx*ny,start=Math.round(from.y/STEP)*nx+Math.round(from.x/STEP),goal=Math.round(to.y/STEP)*nx+Math.round(to.x/STEP),cost=new Float64Array(count).fill(Infinity),previous=new Int32Array(count).fill(-1),valid=new Int8Array(count).fill(-1),heap=new Heap();const point=i=>({x:i%nx*STEP,y:Math.floor(i/nx)*STEP}),ok=i=>{if(valid[i]===-1)valid[i]=walkable(zone,point(i))?1:0;return valid[i]===1;};cost[start]=0;valid[start]=1;heap.push([0,start]);let found=false;
@@ -741,7 +782,7 @@ function installFixedMiniboss(zone){const boss=MINIBOSSES[zone.id];if(!boss)retu
  zone.obstacles=zone.obstacles.filter(o=>o.r?Math.hypot(o.x-boss.x,o.y-boss.y)>o.r+2.2:Math.hypot(Math.max(o.x-boss.x,0,boss.x-o.x-o.w),Math.max(o.y-boss.y,0,boss.y-o.y-o.h))>2.2);collisionCache.delete(zone);return zone;
 }
 function minibossRemaining(state,id,now=Date.now()){return Math.max(0,(state.minibossRespawnAt?.[id]||0)-now);}
-function encounterAvailable(state,zoneId,encounter,now=Date.now()){if(zoneId===TOMB_ID&&encounter.tombStage!==tombStage(state))return false;return encounter.miniboss?!!MINIBOSSES[zoneId]&&minibossRemaining(state,zoneId,now)===0:!state.defeated.includes(encounter.id);}
+function encounterAvailable(state,zoneId,encounter,now=Date.now()){if(ZONES[zoneId]?.dungeon&&encounter.tombStage!==dungeonStage(state))return false;return encounter.miniboss?!!MINIBOSSES[zoneId]&&minibossRemaining(state,zoneId,now)===0:!state.defeated.includes(encounter.id);}
 function defeatMiniboss(state,id,now=Date.now()){if(!MINIBOSSES[id]||minibossRemaining(state,id,now)>0)return false;state.minibossRespawnAt||={};state.minibossRespawnAt[id]=now+MINIBOSS_RESPAWN_MS;return true;}
 const ROAMING_TYPES={
  irrowa:{wolf:1,bandit:1,archer:1,shaman:3},
@@ -816,9 +857,9 @@ function addRoamingEncounters(zone,seed){
 }
 
 const visits=new Map();
-const zoneGenerators={[VALE_ID]:generateBeastVale,[TOMB_ID]:generateTomb,bolspock:generateBolspock,frontier:generateFrontier,mawles:generateMawles,
+const zoneGenerators={[VALE_ID]:generateBeastVale,bolspock:generateBolspock,frontier:generateFrontier,mawles:generateMawles,
  'mawles-cave':seed=>generateCave('mawles-cave',seed),'mawles-cave-depths':seed=>generateCave('mawles-cave-depths',seed)};
-function generateTerrainZone(id,seed){if(!seed||id==='arragona')return ZONES[id];const key=id+':'+seed;if(visits.has(key))return visits.get(key);if(zoneGenerators[id]){const zone=zoneGenerators[id](seed);addRoamingEncounters(zone,seed);visits.set(key,zone);if(visits.size>20)visits.delete(visits.keys().next().value);return zone;}const random=seeded(seed),base=ZONES[id],zone={...base,npcs:base.npcs.map(n=>({...n})),encounters:[],resources:[],obstacles:[]};const n=(min,max)=>min+Math.floor(random()*(max-min+1));
+function generateTerrainZone(id,seed){if(!seed||id==='arragona')return ZONES[id];const key=id+':'+seed;if(visits.has(key))return visits.get(key);if(zoneGenerators[id]){const zone=zoneGenerators[id](seed);if(!zone.dungeon)addRoamingEncounters(zone,seed);visits.set(key,zone);if(visits.size>20)visits.delete(visits.keys().next().value);return zone;}const random=seeded(seed),base=ZONES[id],zone={...base,npcs:base.npcs.map(n=>({...n})),encounters:[],resources:[],obstacles:[]};const n=(min,max)=>min+Math.floor(random()*(max-min+1));
  if(id==='solgaard'){zone.obstacles=base.obstacles.map(o=>{if(o.type!=='ruin')return {...o};const moved={...o,x:o.x+(random()-.5)*1.4,y:o.y+(random()-.5)*1.4};return zone.npcs.some(p=>p.x>moved.x-.28&&p.x<moved.x+moved.w+.28&&p.y>moved.y-.28&&p.y<moved.y+moved.h+.28)?{...o}:moved;});zone.spawn=[{x:36,y:34},{x:36,y:6},{x:6,y:20},{x:66,y:20}][n(0,3)];}
  else{zone.spawn={x:4+random()*5,y:32+random()*4};const occupied=[zone.spawn,MINIBOSSES[id],...(base.portals||[])];const place=(near)=>{for(let attempt=0;attempt<300;attempt++){const point=near?{x:near.x+2+random()*3,y:near.y-1-random()*3}:{x:4+random()*64,y:4+random()*32};if(occupied.every(p=>Math.hypot(p.x-point.x,p.y-point.y)>2.3)){occupied.push(point);return point;}}const point={x:10+random()*50,y:5+random()*29};occupied.push(point);return point;};
  const roster=BASE_FOREST_ROSTERS[id],first=roster[0],last=roster.find(g=>g.id===(id==='taxorr'?'taxorr-heart-10':'chief-5'));const middle=roster.filter(g=>g!==first&&g!==last).map(g=>({g,order:random()})).sort((a,b)=>a.order-b.order).slice(0,BASE_ENCOUNTER_COUNTS[id]-2).map(x=>x.g);zone.encounters=[first,...middle,last].map((group,i)=>({...group,...place(i===0?zone.spawn:null),members:group.members.map(m=>({...m}))}));
@@ -857,10 +898,10 @@ function generateZone(id,seed){
 const getZone=(state,id=state.zoneId)=>generateZone(id,state.seeds?.[id]||0);
 function visitZone(state){
  const base=getZone(state),zone={...base,encounters:[...base.encounters]};
- return zone.tomb?tombVisit(zone,state):zone;
+ return zone.dungeon?dungeonVisit(zone,state):zone;
 }
 function regenerate(state,id,random=Math.random){let seed=1+Math.floor(random()*4294967294);if(seed===state.seeds[id])seed=(seed%4294967294)+1;state.seeds[id]=seed;const zone=getZone(state,id);state.positions[id]={...zone.spawn};state.collected=[];state.defeated=[];return zone;}
-function normalize(value={}){const state={version:3,zoneId:ZONES[value.zoneId]?value.zoneId:'solgaard',...(value.zoneId===TOMB_ID&&Number.isInteger(value.tombLevel)&&value.tombLevel>=1&&value.tombLevel<=root.RemnantRules.MAX_LEVEL?{tombLevel:value.tombLevel}:{}),seeds:{},positions:{},materials:{},collected:[],defeated:[],minibossRespawnAt:{}};for(const id of Object.keys(MINIBOSSES)){const at=Number(value.minibossRespawnAt?.[id]);if(Number.isFinite(at)&&at>0&&at<=8.64e15)state.minibossRespawnAt[id]=Math.floor(at);}for(const id of Object.keys(ZONES)){state.seeds[id]=Math.max(0,Math.floor(Number(value.seeds?.[id])||0))>>>0;const z=getZone(state,id),p=value.positions?.[id];state.positions[id]=p&&walkable(z,p)?{x:p.x,y:p.y}:{...z.spawn};}for(const key of Object.keys(MATERIALS))if(Object.hasOwn(RESOURCES,key)||Object.hasOwn(value.materials||{},key))state.materials[key]=Math.max(0,Math.min(1e9,Math.floor(Number(value.materials?.[key])||0)));const forest=getZone(state);state.collected=[...new Set((Array.isArray(value.collected)?value.collected:[]).filter(id=>[...forest.resources,...(forest.chests||[])].some(r=>r.id===id)))];state.defeated=[...new Set((Array.isArray(value.defeated)?value.defeated:[]).filter(id=>forest.encounters.some(e=>e.id===id&&!e.miniboss)))];if(forest.tomb){const visit=tombVisit(forest,state);if(!walkable(visit,state.positions[TOMB_ID]))state.positions[TOMB_ID]={...visit.spawn};}return state;}
+function normalize(value={}){const state={version:3,zoneId:ZONES[value.zoneId]?value.zoneId:'solgaard',...(ZONES[value.zoneId]?.dungeon&&Number.isInteger(value.tombLevel)&&value.tombLevel>=1&&value.tombLevel<=root.RemnantRules.MAX_LEVEL?{tombLevel:value.tombLevel}:{}),seeds:{},positions:{},materials:{},collected:[],defeated:[],minibossRespawnAt:{}};for(const id of Object.keys(MINIBOSSES)){const at=Number(value.minibossRespawnAt?.[id]);if(Number.isFinite(at)&&at>0&&at<=8.64e15)state.minibossRespawnAt[id]=Math.floor(at);}for(const id of Object.keys(ZONES)){state.seeds[id]=Math.max(0,Math.floor(Number(value.seeds?.[id])||0))>>>0;const z=getZone(state,id),p=value.positions?.[id];state.positions[id]=p&&walkable(z,p)?{x:p.x,y:p.y}:{...z.spawn};}for(const key of Object.keys(MATERIALS))if(Object.hasOwn(RESOURCES,key)||Object.hasOwn(value.materials||{},key))state.materials[key]=Math.max(0,Math.min(1e9,Math.floor(Number(value.materials?.[key])||0)));const forest=getZone(state);state.collected=[...new Set((Array.isArray(value.collected)?value.collected:[]).filter(id=>[...forest.resources,...(forest.chests||[])].some(r=>r.id===id)))];state.defeated=[...new Set((Array.isArray(value.defeated)?value.defeated:[]).filter(id=>forest.encounters.some(e=>e.id===id&&!e.miniboss)))];if(forest.dungeon){const visit=dungeonVisit(forest,state);if(!walkable(visit,state.positions[forest.id]))state.positions[forest.id]={...visit.spawn};}return state;}
 function collect(state,id,random=Math.random){
  const item=getZone(state).resources.find(r=>r.id===id);if(!item||state.collected.includes(id))return null;
  const roll=()=>Math.max(0,Math.min(.999999,Number(random())||0)),plant=HARVEST_PLANTS.includes(item.type),amount=1+Math.floor(roll()*(plant?2:3));
@@ -893,5 +934,16 @@ function registerZone(zone,{generate,levels,boss,resources,produce,region='solga
  PORTALS[zone.id]=zone.portals||[];if(!REGIONS[region].zones.includes(zone.id))REGIONS[region].zones.push(zone.id);
  if(generate){zoneGenerators[zone.id]=generate;Object.assign(zone,generate(0));}return zone;
 }
-root.RemnantWorld={invalidateCollision:zone=>collisionCache.delete(zone),registerZone,VALE_ID,VALE_MINIBOSS,TOMB_ID,TOMB_BOSS,TOMB_TOKEN,NIGHTMOON_TOKEN,ISAAC,tombCrossSection,tombStage,encounterForLevel,visitZone,MINIBOSS_RESPAWN_MS,minibossRemaining,encounterAvailable,defeatMiniboss,WIDTH,HEIGHT,STEP,MAWLES_QUEST_POINTS,QUEST_POINTS_BY_ZONE,MAWLES_CAVE,ZONE_LEVELS,ENCOUNTER_COUNTS,RESOURCE_COUNTS,NPC_QUOTES,FRONTIER_NPCS,FRONTIER_QUEST_POINTS,FRONTIER_QUEST_BOSS_POINT,FRONTIER_GATE,frontierBoundary,REGIONS,HARVEST_PLANTS,PRODUCE_BY_ZONE,COOKING_MATERIALS,COACHES,coachArrival,PORTALS,portalArrival,RESOURCES,MATERIALS,MATERIAL_FAMILIES,FOES,ZONES,MINIBOSS,TAXORR_MINIBOSS,MINIBOSSES,BOLSPOCK_MINIBOSS,FRONTIER_MINIBOSS,dimensions,zoneAccess,enemyStats,enemyXP,walkable,lineClear,pathTo,approach,normalize,collect,getZone,generateZone,regenerate};
+registerDungeon({
+ slug:'lake-tomb',zone:ZONES[TOMB_ID],minLevel:TOMB_BASE_LEVEL,entryNpc:ISAAC.id,insideNpc:'isaac-tomb',
+ exit:TOMB_EXIT,shop:ISAAC.id,xp:3,decorate:tombVisit,boss:TOMB_BOSS,bossArena:'tomb-sanctum',
+ stages:[
+  ...[56,48,40,32,24,16].map((y,i)=>({name:'Chốt Cổ Mộ '+(i+1),...tombPoint(y),
+   foes:random=>Array.from({length:3},()=>TOMB_FOES[Math.floor(random()*TOMB_FOES.length)])})),
+  {name:FOES[TOMB_BOSS].name,...tombPoint(4.5),foes:[TOMB_BOSS],icon:'♛'}
+ ],
+ battleLoot:(...args)=>root.RemnantEconomy.tombBattleLoot(...args),
+ chestLoot:(...args)=>root.RemnantEconomy.tombChestLoot(...args)
+});
+root.RemnantWorld={chestReward,registerDungeon,dungeonStage,dungeonForNPC:id=>dungeons.get(id),invalidateCollision:zone=>collisionCache.delete(zone),registerZone,VALE_ID,VALE_MINIBOSS,TOMB_ID,TOMB_BOSS,TOMB_TOKEN,NIGHTMOON_TOKEN,ISAAC,tombCrossSection,tombStage,encounterForLevel,visitZone,MINIBOSS_RESPAWN_MS,minibossRemaining,encounterAvailable,defeatMiniboss,WIDTH,HEIGHT,STEP,MAWLES_QUEST_POINTS,QUEST_POINTS_BY_ZONE,MAWLES_CAVE,ZONE_LEVELS,ENCOUNTER_COUNTS,RESOURCE_COUNTS,NPC_QUOTES,FRONTIER_NPCS,FRONTIER_QUEST_POINTS,FRONTIER_QUEST_BOSS_POINT,FRONTIER_GATE,frontierBoundary,REGIONS,HARVEST_PLANTS,PRODUCE_BY_ZONE,COOKING_MATERIALS,COACHES,coachArrival,PORTALS,portalArrival,RESOURCES,MATERIALS,MATERIAL_FAMILIES,FOES,ZONES,MINIBOSS,TAXORR_MINIBOSS,MINIBOSSES,BOLSPOCK_MINIBOSS,FRONTIER_MINIBOSS,dimensions,zoneAccess,enemyStats,enemyXP,walkable,lineClear,pathTo,approach,normalize,collect,getZone,generateZone,regenerate};
 })(globalThis);

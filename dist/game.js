@@ -170,32 +170,35 @@ let battleLaunched=false,lastAdventure=null,activeView='character',effectPinned=
 let partyFight=null,applying=false,partyProfiles=[],partySeed=0;
 const partyRand=()=>((partySeed=(Math.imul(1664525,partySeed)+1013904223)>>>0)/4294967296);
 const fightRand=()=>partyFight?partyRand():Math.random();
-// Pack HP, boss HP, damage, defenses, XP (against the original three enemies).
+// Pack HP, boss HP, damage, defenses, XP (against the original group).
 const groupScale={2:[1.7,1.9,1.1,1.05,1.1],3:[2.35,2.7,1.2,1.1,1.2],4:[3,3.5,1.3,1.15,1.3],5:[3.65,4.3,1.4,1.2,1.4]};
 const group=globalThis.RemnantParty.create({cloud,notify,active:()=>!!profile&&cloud?.active&&!playingTest&&$('#character-screen').hidden&&!openingActive,
  location:()=>({zone:exploration.currentZone,...exploration.position,battle:!!(battleLaunched&&!ended||battleTransition)}),
- config:()=>menus.show('companions'),available:()=>{if(profile.level<30||travelBlockReason()||exploration.zone.tomb){notify('Cần Lv30 và đang ở ngoài phụ bản, ngoài chiến đấu.');return false;}return true;},
+ config:()=>menus.show('companions'),available:(id)=>{const d=globalThis.RemnantWorld.ZONES[id]?.dungeon;if(!d||profile.level<d.minLevel||travelBlockReason()||exploration.zone.dungeon){notify(d?'Cần Lv'+d.minLevel+' và đang ở ngoài phụ bản, ngoài chiến đấu.':'Hãy cập nhật game để vào phụ bản này.');return false;}return true;},
  update:updateGroup,exit:exitGroup});
 group.preview=i=>partyEncounter(group.room,i);
-group.createRoom=()=>{
+group.createRoom=dungeon=>{
  if(!cloud?.active)return notify('Đăng nhập bằng email để lập tổ đội.');
  if(group.room)return group.open();
- if(!travelBlockReason())group.act('create');
+ if(!group.available(dungeon))return;
+ const chests=Object.fromEntries(globalThis.RemnantWorld.ZONES[dungeon].chests.map(c=>[c.id,[c.stage,c.x,c.y]]));
+ group.act('create',{dungeon,chests});
 };
 function exitGroup(){
  partyFight=null;partyProfiles=[];epoch++;cycleRunning=false;busy=false;encounterContext=null;battleLaunched=false;
  battleTransition=false;$('#battle-loading').hidden=true;delete profile.tombParty;
- if(exploration.zone.tomb)exploration.enterZone('mawles',{arrivalNpcId:globalThis.RemnantWorld.ISAAC.id,partyExit:true});
+ const exit=exploration.zone.dungeon?.exit;
+ if(exit)exploration.enterZone(exit.destination,{...exit,partyExit:true});
  init();menus.show('exploration');saveProfile();
 }
 function partyEncounter(r,index){
  const w=globalThis.RemnantWorld,z=exploration.zone,base=z.encounters[index],n=r.size||r.members.length;
  const members=[...base.members];
- if(index<6)for(let j=1;j<n;j++)members.push(base.members[(r.seed+index+j)%3]);
+ if(base.expand!==false&&index<z.dungeon.total-1)for(let j=1;j<n&&members.length<7;j++)members.push(base.members[(r.seed+index+j)%base.members.length]);
  const e=w.encounterForLevel(z,{...base,members},z.tombLevel);
- // Keep XP based on the original three enemies, independent of extra spawns.
+ // Keep XP based on the original group, independent of extra spawns.
  e.reward=Math.round(w.encounterForLevel(z,base,z.tombLevel).reward*(groupScale[n][4]));
- return {...e,tomb:true,party:true,zoneId:z.id,zoneName:z.name+' · Tổ đội',arenaId:index===6?A.TOMB_SANCTUM:A.chooseForZone(z.id,()=>((r.seed+r.fight)%100)/100)};
+ return {...e,tomb:true,party:true,zoneId:z.id,zoneName:z.name+' · Tổ đội',arenaId:base.arenaId||(index===z.dungeon.total-1&&z.dungeon.bossArena)||A.chooseForZone(z.id,()=>((r.seed+r.fight)%100)/100)};
 }
 function partyRoster(){
  const roster=partyProfiles.flatMap((p,i)=>K.actors(p,'hero').map((unit,j)=>{
@@ -206,8 +209,8 @@ function partyRoster(){
  mainHero=hero=roster.shift();allies=roster;
 }
 function partyAward(e){
- const w=globalThis.RemnantWorld,level=e.members[0].level,boss=e.members[0].type===w.TOMB_BOSS;
- const drops=[...E.tombBattleLoot(level,boss),...E.materialDrops(e.members,e.zoneId)],coins=E.reward(e.members);
+ const w=globalThis.RemnantWorld,level=e.members[0].level,d=w.ZONES[e.zoneId].dungeon,boss=e.members.some(m=>m.type===d.boss);
+ const drops=[...d.battleLoot(level,boss,e),...E.materialDrops(e.members,e.zoneId)],coins=E.reward(e.members);
  for(const m of e.members)Q.recordKill(profile,e.zoneId,m.type,Math.random,m.level);
  E.grantLoot(profile,drops,coins);gainXP(e.reward);
  const id=group.room.members.find(m=>m.self).team.companion?.id;
@@ -217,6 +220,7 @@ function partyAward(e){
 }
 function updateGroup(r,commands){
  if(!r){if(profile.tombParty)exitGroup();return;}
+ if(!globalThis.RemnantWorld.ZONES[r.dungeon]?.dungeon||globalThis.RemnantWorld.ZONES[r.dungeon].dungeon.total!==r.total)return;
  if(r.phase==='lobby'||battleTransition||applying||busy||cycleRunning)return;
  if(!partyProfiles.length){
   partyProfiles=r.members.map(m=>K.rivalFromSnapshot(m).profile);
@@ -389,12 +393,12 @@ function launchEncounter(encounter){
  if(!access.allowed&&profile.testServer!==true){notify(access.reason);return false;}
  if(!world.encounterAvailable(exploration.state,zone.id,pack)){notify(pack.miniboss?'Miniboss đang hồi sinh.':'Bãi quái này chưa thể giao chiến.');return false;}
  if(group.room){
-  if(group.running&&group.room.leader&&zone.tomb&&pack.tombStage===group.room.stage&&group.room.phase==='map'){
+  if(group.running&&group.room.leader&&zone.dungeon&&pack.tombStage===group.room.stage&&group.room.phase==='map'){
    group.act('fight',{stage:pack.tombStage,fight:group.room.fight});return true;
   }
   notify('Chỉ trưởng nhóm có thể chọn chốt trong phụ bản tổ đội.');return false;
  }
- encounterContext={...world.encounterForLevel(zone,pack,profile.level),tomb:!!zone.tomb,zoneId:zone.id,zoneName:zone.name,arenaId:pack.arenaId||(pack.members[0]?.type===world.TOMB_BOSS?A.TOMB_SANCTUM:A.chooseForZone(zone.id))};
+ encounterContext={...world.encounterForLevel(zone,pack,profile.level),tomb:!!zone.dungeon,zoneId:zone.id,zoneName:zone.name,arenaId:pack.arenaId||(pack.members.some(m=>m.type===zone.dungeon?.boss)&&zone.dungeon?.bossArena||A.chooseForZone(zone.id))};
  battleLaunched=false;init();showBattleLoading(()=>menus.show('battle'));return true;
 }
 function restartBattle(){if(encounterContext?.party)return;if(!profile)return;if(encounterContext?.ranked)return notify('Trận xếp hạng không thể chơi lại.');if(encounterContext?.miniboss&&!globalThis.RemnantWorld.encounterAvailable(exploration.state,encounterContext.zoneId,encounterContext)){returnExploration();notify('Miniboss đang hồi sinh.');return;}init();notify('Đã bắt đầu lại giao tranh.');}
@@ -500,7 +504,7 @@ function placeUnits(){
 function makeEnemy(member,index,count){
  const stats=globalThis.RemnantWorld.enemyStats(member,index,count);
  if(partyFight){
-  const [hp,bossHP,attack,defense]=groupScale[partyProfiles.length],boss=member.type===globalThis.RemnantWorld.TOMB_BOSS;
+  const [hp,bossHP,attack,defense]=groupScale[partyProfiles.length],boss=member.type===globalThis.RemnantWorld.ZONES[encounterContext.zoneId].dungeon.boss;
   stats.hp=stats.health=Math.round(stats.health*(boss?bossHP:hp));
   for(const key of ['armor','magicResist'])stats[key]*=defense;
   stats.resist=stats.magicResist;
@@ -884,13 +888,13 @@ function renderBattleLoot(drops){
 function finishCheck(){
  if(ended)return true;
  if(encounterContext?.ranked){const own=[mainHero,...allies.filter(a=>a.controllable)].some(a=>a.hp>0),foes=enemies.some(a=>!a.summonerId&&a.hp>0);if(own&&foes)return false;finishRanked(own?'win':'loss');return true;}
- const world=globalThis.RemnantWorld,tomb=encounterContext?.tomb,boss=tomb&&enemies.find(enemy=>enemy.foeType===world.TOMB_BOSS);
+ const world=globalThis.RemnantWorld,tomb=encounterContext?.tomb,dungeon=tomb&&world.ZONES[encounterContext.zoneId].dungeon,boss=dungeon?.boss&&enemies.find(enemy=>enemy.foeType===dungeon.boss);
  if(boss?.hp===0)for(const unit of enemies)if(unit.summonerId===boss.id)unit.hp=0;
  const win=[mainHero,...allies.filter(a=>a.controllable)].some(a=>a.hp>0);
  if(win&&living().some(a=>!a.magnetAnchor))return false;
  ended=true;globalThis.RemnantZagreus.cleanup(combatContext);globalThis.RemnantSativa.cleanup(combatContext);busy=false;mode=null;pending=null;confirmOpen=false;
  $('#result').hidden=false;$('#next-battle').hidden=!win&&!encounterContext;
- $('#result-title').textContent=win?(boss||encounterContext?.miniboss?`${encounterContext.name} đã bị đánh bại`:tomb?'Đã giải phóng chốt Cổ Mộ':'Tàn tích đã được giải phóng'):`${mainHero.name} đã gục ngã`;
+ $('#result-title').textContent=win?(boss||encounterContext?.miniboss?`${encounterContext.name} đã bị đánh bại`:tomb?'Đã giải phóng chốt phụ bản':'Tàn tích đã được giải phóng'):`${mainHero.name} đã gục ngã`;
  renderBattleLoot([]);
  if(partyFight){
   partyFight.result=win;$('#next-battle').disabled=true;$('#result-text').textContent='Đang đồng bộ kết quả tổ đội…';renderUI();return true;
@@ -900,7 +904,7 @@ function finishCheck(){
   const relz=firstWin?E.reward(encounterContext?.members||enemies.filter(a=>!a.sativaReanimated)):0;
   let drops=[];
   if(firstWin){
-   if(tomb){drops=E.tombBattleLoot(encounterContext.members[0].level,!!boss);for(const member of encounterContext.members)Q.recordKill(profile,encounterContext.zoneId,member.type,Math.random,member.level);}
+   if(tomb){drops=dungeon.battleLoot(encounterContext.members[0].level,!!boss,encounterContext);for(const member of encounterContext.members)Q.recordKill(profile,encounterContext.zoneId,member.type,Math.random,member.level);}
    else{
     if(encounterContext)drops.push(...E.equipmentDrops(encounterContext.members));
     drops.push(...E.scrollDrops(encounterContext?.members||enemies.filter(a=>!a.sativaReanimated)));
@@ -911,7 +915,7 @@ function finishCheck(){
   const reward=firstWin?(encounterContext?.reward??enemies.filter(a=>!a.sativaReanimated).reduce((sum,enemy)=>sum+R.xpForMonster(enemy.level),0)):0;
   const levels=gainXP(reward),companionXP=allies.filter(a=>a.companionId).map(a=>({name:a.name,...CP.grantXP(profile,a.companionId,reward)}));
   saveProfile();
-  const next=boss?' Cổng về thung lũng đã mở cạnh Isaac.':tomb?' Lối sang đoạn đường tiếp theo đã mở.':' Tiếp tục giao tranh để mở kỹ năng mới.';
+  const next=tomb&&encounterContext.tombStage===dungeon.total-1?' Cổng trở về đã mở.':tomb?' Lối sang đoạn đường tiếp theo đã mở.':' Tiếp tục giao tranh để mở kỹ năng mới.';
   $('#result-text').textContent=`+${reward} XP · +${E.format(relz)} Relz.${levels?` Lên cấp ${profile.level}!`:''}${next}${companionXP.filter(a=>a.xp>0).map(a=>` ${a.name}: +${a.xp} XP${a.levels?' · Lên cấp!':''}.`).join('')}`;
  }else $('#result-text').textContent='Thử đổi vị trí, kỹ năng trang bị hoặc tận dụng bình máu.';
  if(encounterContext){$('#return-exploration').disabled=false;$('#again').hidden=win;$('#restart').hidden=win;}
