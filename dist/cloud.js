@@ -1,11 +1,11 @@
 // Public browser credentials. Access to each row is enforced by Supabase RLS.
-globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate}) {
+globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onDailySaved}) {
  const url='https://qclplpqsvlnniuuhqbda.supabase.co';
  const apikey='sb_publishable_kGU4g2ompleBVr5V7dez4A_h_RV0Lnx';
  const $=s=>document.querySelector(s);
  const web=typeof fetch==='function' && (location.protocol==='https:' || ['localhost','127.0.0.1'].includes(location.hostname));
- if(!web)return null;
- let session=null, revision=0, last='', pending='', writing=null, timer, blocked=false, registering=false;
+
+ let session=null, revision=0, last='', pending='', writing=null, timer, blocked=false;
  const table='/rest/v1/rote_saves?select=revision';
  const owner=()=> '&user_id=eq.'+encodeURIComponent(session.user.id);
  async function api(path,body,token,method=body?'POST':'GET'){
@@ -18,12 +18,21 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate}) {
    const result=await response.json().catch(()=>null);
    if(response.ok)return result;
    if(result?.message==='friend_limit')return {error:'limit'};
-   const errors={invalid_credentials:'Email hoặc mật khẩu không đúng.',email_not_confirmed:'Hãy xác nhận email trước khi đăng nhập.',user_already_exists:'Email đã đăng ký. Hãy đăng nhập.',weak_password:'Hãy chọn mật khẩu mạnh hơn.',email_address_invalid:'Địa chỉ email không hợp lệ.'};
+   const errors={otp_expired:'Mã OTP không đúng hoặc đã hết hạn. Hãy kiểm tra mã mới nhất.',same_password:'Hãy chọn mật khẩu khác mật khẩu cũ.',over_email_send_rate_limit:'Đã đạt giới hạn gửi email. Vui lòng thử lại sau.',invalid_credentials:'Email hoặc mật khẩu không đúng.',email_not_confirmed:'Hãy xác nhận email trước khi đăng nhập.',user_already_exists:'Email đã đăng ký. Hãy đăng nhập.',weak_password:'Hãy chọn mật khẩu mạnh hơn.',email_address_invalid:'Địa chỉ email không hợp lệ.'};
    const message=errors[result?.error_code] || (response.status===429?'Quá nhiều yêu cầu. Vui lòng thử lại sau.':path.startsWith('/rest/')?'Không thể truy cập bản lưu trực tuyến.':'Không thể xác thực tài khoản.');
-   throw Object.assign(Error(message),{status:response.status});
+   throw Object.assign(Error(message),{status:response.status,code:result?.error_code});
   }catch(e){if(e.status)throw e;throw Error('Không kết nối được máy chủ. Hãy kiểm tra mạng và thử lại.');}
   finally{clearTimeout(timeout);}
  }
+ const clock=globalThis.RemnantClock;
+ const syncTime=()=>clock.sync(()=>api('/rest/v1/rpc/rote_clock',{}));
+ const refreshTime=()=>{if(!document.hidden)syncTime().catch(()=>{});};
+ refreshTime();
+ setInterval(refreshTime,60000);
+ document.addEventListener('visibilitychange',refreshTime);
+ window.addEventListener('pageshow',refreshTime);
+ window.addEventListener('online',refreshTime);
+ if(!web)return null;
  function status(text){
   $('#cloud-state').textContent=text;
   $('#cloud-sync').textContent=text;
@@ -31,7 +40,7 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate}) {
  let season=null,renewal=null;
  async function authorize(){
   if(renewal)return renewal;
-  if(session.expires_at>Date.now()/1000+60||!session.refresh_token)return;
+  if(session.expires_at>globalThis.RemnantClock.now()/1000+60||!session.refresh_token)return;
   renewal=api('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token}).then(next=>{
    if(next?.user?.id!==session.user.id)throw Error('Phiên đăng nhập đã hết hạn.');
    session=next;
@@ -56,11 +65,16 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate}) {
    const snapshot=pending;
    if(snapshot!==last){
     await authorize();
-    const save_data={format:'rote-character-save',version:1,mode:'normal',savedAt:new Date().toISOString(),character:JSON.parse(snapshot)};
-    const rows=await api(table+(revision?owner()+'&revision=eq.'+revision:''),{save_data},session.access_token,revision?'PATCH':'POST');
+    const save_data={format:'rote-character-save',version:1,mode:'normal',savedAt:new Date(globalThis.RemnantClock.now()).toISOString(),character:JSON.parse(snapshot)};
+    const daily=save_data.character.quests?.entries?.irrawaThreat;
+    const receipt=daily?',daily:save_data->character->quests->entries->irrawaThreat':'';
+    const rows=await api(table+receipt+(revision?owner()+'&revision=eq.'+revision:''),{save_data},session.access_token,revision?'PATCH':'POST');
     if(rows?.length!==1 || rows[0].revision!==revision+1)throw Object.assign(Error(),{status:409});
     revision=rows[0].revision;
     last=snapshot;
+    const actual=rows[0].daily;
+    if(actual?.dailyDay&&actual.completed===daily?.completed&&
+      (actual.dailyCount!==daily.dailyCount||actual.dailyDay!==daily.dailyDay))onDailySaved?.(actual);
    }
    if(pending===snapshot)pending='';
   }
@@ -101,7 +115,11 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate}) {
    <h2 id="cloud-title"></h2>
    <form id="cloud-form" method="dialog">
     <label>Email<input type="email" id="cloud-address" required autocomplete="email"></label>
-    <label>Mật khẩu<input type="password" id="cloud-password" required></label>
+    <label hidden>Mã OTP<input id="cloud-otp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]+" required disabled></label>
+    <label><span id="cloud-password-label">Mật khẩu</span><input type="password" id="cloud-password" required></label>
+    <label hidden><span id="cloud-repeat-label">Xác nhận mật khẩu</span><input type="password" id="cloud-repeat" autocomplete="new-password" required disabled></label>
+    <button type="button" class="auth-link" id="cloud-forgot">Quên mật khẩu?</button>
+    <button type="button" class="auth-link" id="cloud-resend" hidden>Gửi lại mã OTP</button>
     <button class="primary" id="cloud-submit"></button>
     <button type="button" id="cloud-cancel">Quay lại</button>
    </form>
@@ -113,21 +131,78 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate}) {
    <p role="status" id="cloud-message"></p>
   </dialog>`);
  const dialog=$('#cloud-dialog'),message=$('#cloud-message'),password=$('#cloud-password');
- function auth(signup){
-  registering=signup;
-  password.value='';password.minLength=signup?8:1;
-  password.autocomplete=signup?'new-password':'current-password';
-  $('#cloud-title').textContent=signup?'Tạo tài khoản':'Đăng nhập';
-  $('#cloud-submit').textContent=signup?'Đăng ký':'Đăng nhập';
-  message.textContent=signup?'Mỗi email lưu một nhân vật. Mật khẩu từ 8 ký tự.':'Tiếp tục hành trình trên thiết bị này.';
-  if(!dialog.open)dialog.showModal();
+ const address=$('#cloud-address'),repeat=$('#cloud-repeat'),otp=$('#cloud-otp'),submit=$('#cloud-submit'),resend=$('#cloud-resend');
+ const steps={
+  login:['Đăng nhập','Đăng nhập','Tiếp tục hành trình bằng tài khoản của bạn.'],
+  signup:['Tạo tài khoản','Đăng ký','Mật khẩu cần ít nhất 8 ký tự.'],
+  recover:['Quên mật khẩu','Gửi mã OTP','Nhập email đã đăng ký để nhận mã xác nhận.'],
+  verify:['Xác nhận email','Xác nhận mã OTP','Nếu tài khoản tồn tại, bạn sẽ nhận được email. Hãy nhập mã OTP mới nhất.'],
+  reset:['Đặt lại mật khẩu','Lưu mật khẩu mới','Mật khẩu mới cần ít nhất 8 ký tự.']
+ };
+ let mode='login',signupCode=false,recoveryToken=null,resendAt=0,countdown;
+ function clearSecrets(){password.value=repeat.value=otp.value='';}
+ function releaseRecovery(){
+  const token=recoveryToken;recoveryToken=null;
+  if(token)api('/auth/v1/logout?scope=local',{},token).catch(()=>{});
  }
- $('#cloud-register').onclick=()=>auth(true);
- $('#cloud-login').onclick=()=>auth(false);
- $('#cloud-cancel').onclick=()=>dialog.close();
- dialog.oncancel=e=>{if(session||$('#cloud-submit').disabled)e.preventDefault();};
- dialog.onclose=()=>{password.value='';};
- $('#cloud-state').onclick=$('#cloud-sync').onclick=flush;
+ function updateResend(){
+  const seconds=Math.max(0,Math.ceil((resendAt-performance.now())/1000));
+  resend.disabled=submit.disabled||seconds>0;
+  resend.textContent=seconds?'Gửi lại mã sau '+seconds+' giây':'Gửi lại mã OTP';
+  if(!seconds)clearInterval(countdown);
+ }
+ function auth(step,forSignup=false){
+  signupCode=step==='verify'&&forSignup;
+  clearInterval(countdown);
+  clearSecrets();
+  if(step!=='reset')releaseRecovery();
+  mode=step;
+  const creating=step==='signup'||step==='reset';
+  address.readOnly=step==='verify'||step==='reset';
+  for(const [field,show] of [[otp,step==='verify'],[password,creating||step==='login'],[repeat,creating]]){
+   field.disabled=field.parentElement.hidden=!show;
+  }
+  password.minLength=creating?8:1;
+  password.autocomplete=creating?'new-password':'current-password';
+  $('#cloud-password-label').textContent=step==='reset'?'Mật khẩu mới':'Mật khẩu';
+  $('#cloud-repeat-label').textContent=step==='reset'?'Xác nhận mật khẩu mới':'Xác nhận mật khẩu';
+  $('#cloud-forgot').hidden=step!=='login';
+  resend.hidden=step!=='verify';
+  if(!resend.hidden){countdown=setInterval(updateResend,1000);updateResend();}
+  [$('#cloud-title').textContent,submit.textContent,message.textContent]=steps[step];
+  if(signupCode)message.textContent='Nhập mã OTP mới nhất gửi tới email đăng ký để xác thực tài khoản.';
+  $('#cloud-cancel').textContent=step==='verify'?'Đổi email':step==='reset'||step==='recover'?'Về đăng nhập':'Quay lại';
+  if(!dialog.open)dialog.showModal();
+  (step==='verify'?otp:step==='reset'||address.value&&step==='login'?password:address).focus();
+ }
+ $('#cloud-register').onclick=()=>auth('signup');
+ $('#cloud-login').onclick=()=>auth('login');
+ $('#cloud-forgot').onclick=()=>auth('recover');
+ $('#cloud-cancel').onclick=()=>{
+  if(mode==='verify')auth(signupCode?'signup':'recover');
+  else if(mode==='recover'||mode==='reset')auth('login');
+  else dialog.close();
+ };
+ dialog.oncancel=e=>{if(session||submit.disabled)e.preventDefault();};
+ dialog.onclose=()=>{clearSecrets();releaseRecovery();clearInterval(countdown);};
+ function lock(value){
+  submit.disabled=$('#cloud-cancel').disabled=$('#cloud-forgot').disabled=value;
+  if(mode==='verify')updateResend();
+  address.readOnly=value||mode==='verify'||mode==='reset';
+ }
+ async function sendCode(email){
+  if(signupCode)await api('/auth/v1/resend',{type:'signup',email});
+  else await api('/auth/v1/recover',{email});
+  resendAt=performance.now()+60000;
+  auth('verify',signupCode);
+ }
+ resend.onclick=async()=>{
+  if(mode!=='verify'||resend.disabled)return;
+  lock(true);message.textContent='Đang gửi lại mã…';
+  try{await sendCode(address.value.trim());}
+  catch(e){message.textContent=e.message;}
+  finally{lock(false);}
+ };
  $('#cloud-logout').onclick=async()=>{
   const button=$('#cloud-logout');button.disabled=true;
   if(!await flush()&&!confirm('Tiến trình chưa lưu sẽ mất. Vẫn đăng xuất?')){button.disabled=false;return;}
@@ -148,17 +223,42 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate}) {
  }
  $('#cloud-form').onsubmit=async event=>{
   event.preventDefault();
-  if($('#cloud-submit').disabled)return;
-  $('#cloud-submit').disabled=$('#cloud-cancel').disabled=true;
+  if(submit.disabled)return;
+  const registering=mode==='signup',email=address.value.trim();
+  if(registering||mode==='reset'){
+   if(password.value.length<8){message.textContent='Mật khẩu cần ít nhất 8 ký tự.';password.focus();return;}
+   if(password.value!==repeat.value){message.textContent='Mật khẩu xác nhận không khớp.';repeat.select();return;}
+  }
+  lock(true);
   message.textContent='Đang kết nối…';
   try{
-   const email=$('#cloud-address').value.trim();
+   if(mode==='recover')return await sendCode(email);
+   if(mode==='verify'&&signupCode){
+    const verified=await api('/auth/v1/verify',{type:'signup',email,token:otp.value.trim()});
+    if(!verified?.access_token)throw Error('Không xác nhận được tài khoản. Hãy yêu cầu mã mới.');
+    api('/auth/v1/logout?scope=local',{},verified.access_token).catch(()=>{});
+    auth('login');message.textContent='Email đã xác nhận. Hãy đăng nhập để tiếp tục.';return;
+   }
+   if(mode==='verify'){
+    const data=await api('/auth/v1/verify',{type:'recovery',email,token:otp.value.trim()});
+    if(!data?.access_token||data.user?.email?.toLowerCase()!==email.toLowerCase())throw Error('Không xác nhận được email. Hãy yêu cầu mã mới.');
+    // Do not attach a password-recovery session to the game or its save queue.
+    recoveryToken=data.access_token;
+    auth('reset');return;
+   }
+   if(mode==='reset'){
+    if(!recoveryToken)throw Error('Phiên khôi phục đã hết hạn.');
+    await api('/auth/v1/user',{password:password.value},recoveryToken,'PUT');
+    auth('login');message.textContent='Đã đổi mật khẩu. Hãy đăng nhập bằng mật khẩu mới.';return;
+   }
    const path=registering?'/auth/v1/signup?redirect_to='+encodeURIComponent(location.origin+location.pathname):'/auth/v1/token?grant_type=password';
    const token=await api(path,{email,password:password.value});
    if(registering&&!token?.access_token){
-    auth(false);message.textContent='Hãy kiểm tra email để xác nhận tài khoản, sau đó đăng nhập. Nếu đã đăng ký, bạn có thể đăng nhập ngay.';return;
+    resendAt=performance.now()+60000;
+    auth('verify',true);return;
    }
    if(!token?.user?.id||!token.access_token)throw Error('Không nhận được phiên đăng nhập.');
+   try{await syncTime();}catch{throw Error('Không đồng bộ được giờ Supabase. Kiểm tra mạng và bản cập nhật SQL thời gian.');}
    const rows=await api(table+',save_data&user_id=eq.'+encodeURIComponent(token.user.id),null,token.access_token);
    if(!Array.isArray(rows)||rows.length>1)throw Error('Không đọc được bản lưu.');
    const row=rows[0],choice=row?decode(JSON.stringify(row.save_data)):null;
@@ -182,13 +282,20 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate}) {
     };
     $('#cloud-fresh').onclick=()=>{dialog.close();onCreate();};
    }else{dialog.close();if(!row)onCreate();}
-  }catch(e){message.textContent=e.message;}
-  finally{password.value='';$('#cloud-submit').disabled=$('#cloud-cancel').disabled=false;}
+  }catch(e){
+   if(mode==='reset'&&[401,403].includes(e.status)){
+    auth('recover');message.textContent='Phiên khôi phục đã hết hạn. Hãy yêu cầu mã mới.';
+   }else{
+    message.textContent=e.message;
+    if(mode==='verify'){otp.value='';otp.focus();}
+    if(mode==='reset'||mode==='signup'||mode==='login'){clearSecrets();password.focus();}
+   }
+  }finally{lock(false);}
  };
  if(/^#(?:access_token|error)=/.test(location.hash)){
   const failed=location.hash.startsWith('#error=');
   history.replaceState(null,'',location.pathname+location.search);
-  auth(false);message.textContent=failed?'Liên kết không còn hợp lệ.':'Email đã xác nhận. Hãy đăng nhập để tiếp tục.';
+  auth('login');message.textContent=failed?'Liên kết không còn hợp lệ.':'Email đã xác nhận. Hãy đăng nhập để tiếp tục.';
  }
- return {get active(){return !!session;},get season(){return season;},arena,social,party,render,save,flush};
+ return {get active(){return !!session;},get season(){return season;},arena,social,party,render,save,flush,syncTime};
 };

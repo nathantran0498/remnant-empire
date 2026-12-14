@@ -103,7 +103,7 @@ const sewer=W.registerDungeon({
  },
  passable(z,p){
   if(!z.flow)return true;
-  return !Object.entries(gates).some(([key,[x,y,w,h]])=>!opened(z.flow,key,Date.now()+(z.clockOffset||0))&&p.x>=x&&p.x<=x+w&&p.y>=y&&p.y<=y+h);
+  return !Object.entries(gates).some(([key,[x,y,w,h]])=>!opened(z.flow,key,globalThis.RemnantClock.now()+(z.clockOffset||0))&&p.x>=x&&p.x<=x+w&&p.y>=y&&p.y<=y+h);
  }
 });
 Q.DEFINITIONS['sewer-pressure']={id:'sewer-pressure',name:'Áp lực dưới lòng đất',type:'side',kind:'boss',npcId:'justin',npcName:'Justin',zoneId:sewer.id,minLevel:50,eligible:[boss],required:1,
@@ -184,7 +184,7 @@ S.backdrop=()=>{
  cache=c;return c;
 };
 S.overlay=(g,z,t)=>{
- const now=Date.now()+(z.clockOffset||0),s=z.flow;
+ const now=globalThis.RemnantClock.now()+(z.clockOffset||0),s=z.flow;
  g.save();
  for(const [key,[x,y,w,h]] of Object.entries(S.flow.gates)){
   const open=S.flow.opened(s,key,now),c=open?'#53ffd7':'#ff7446';

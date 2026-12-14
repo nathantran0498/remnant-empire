@@ -1552,3 +1552,9 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 #party-lobby button[data-op=fight_yes]{background:linear-gradient(#ffe5a8,#d9b66c);color:#1b2a21}
 #party-lobby button[data-op=fight_no]{color:#ffbdb2;border-color:#a47267}
 @media(min-width:850px){#party-lobby .party-seats[style]{grid-template-columns:repeat(var(--size),minmax(0,1fr))}}
+
+#cloud-dialog .auth-link{display:block;width:fit-content;margin:-6px 0 9px auto;padding:5px 0;background:none;border:0;box-shadow:none;color:#f1d699;text-decoration:underline;text-underline-offset:3px;font-size:13px}
+#cloud-dialog .auth-link:hover{color:#fff4ca}
+#cloud-dialog .auth-link:disabled{color:#b3c5b4;text-decoration:none}
+#cloud-dialog input[readonly]{color:#c6d5c7;background:#192e24}
+#cloud-dialog #cloud-otp{letter-spacing:.3em;font-size:20px;text-align:center;font-variant-numeric:tabular-nums}

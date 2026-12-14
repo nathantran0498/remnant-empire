@@ -75,7 +75,7 @@ function create(b){
    if(op==='chest')await b.cloud.flush();
    return true;
   };
-  jobs=jobs.then(job).catch(e=>{console.warn('Party',e.message);offline=true;if(op!=='sync')b.notify('Không kết nối được tổ đội. Kiểm tra SQL và mạng.');next=Date.now()+5000;});return jobs;
+  jobs=jobs.then(job).catch(e=>{console.warn('Party',e.message);offline=true;if(op!=='sync')b.notify('Không kết nối được tổ đội. Kiểm tra SQL và mạng.');next=performance.now()+5000;});return jobs;
  }
  function act(op,args){
   if(acting)return;acting=true;
@@ -97,8 +97,8 @@ function create(b){
  function start(){
   if(started||!b.cloud?.active)return;started=true;
   setInterval(async()=>{
-   if(!b.active()){bar.hidden=true;return;}if(polling||acting||Date.now()<next)return;
-   polling=true;next=Date.now()+(room?.phase==='battle'?500:room||near.length?850:3500);
+   if(!b.active()){bar.hidden=true;return;}if(polling||acting||performance.now()<next)return;
+   polling=true;next=performance.now()+(room?.phase==='battle'?500:room||near.length?850:3500);
    try{await sync();}finally{polling=false;}
   },200);
  }

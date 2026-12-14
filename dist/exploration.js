@@ -26,7 +26,7 @@ function create(bridge){
  function center(){manualCamera=false;const v=viewport();camera={x:player.x-v.w/2,y:player.y-v.h/2};clampCamera();}
  function resize(){const rect=frameEl.getBoundingClientRect();width=Math.max(1,rect.width||1200);height=Math.max(300,rect.height||720);scale=zone?.tomb?width/W.dimensions(zone).width:width<600?32:44;const dpr=Math.min(root.devicePixelRatio||1,2);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);vignette=null;g.setTransform(dpr,0,0,dpr,0,0);if(zone){clampCamera();render();}}
  function syncQuestBoss(){if(zone?.id!=='frontier')return;const active=bridge.profile().quests?.entries?.['frontier-bear']?.status==='active';zone.encounters=zone.encounters.map(e=>{if(e.id!==W.FRONTIER_MINIBOSS.id||!!e.questId===active)return e;const {questId,...boss}=e;return active?{...boss,questId:'frontier-bear'}:boss;});}
- function entities(wallNow=Date.now()){syncQuestBoss();return [...(zone.devices||[]),...Q.worldPoints(bridge.profile(),zone.id).map(e=>({...e,kind:'questpoint'})),...(zone.portals||[]).map(e=>({...e,kind:'portal'})),...zone.npcs.map(e=>({...e,kind:'npc'})),...zone.encounters.filter(e=>W.encounterAvailable(state,zone.id,e,wallNow)).map(e=>({...(zone.dungeon&&bridge.party?.running?bridge.party.preview(e.tombStage):W.encounterForLevel(zone,e,bridge.profile().level)),kind:'encounter'})),...(zone.chests||[]).filter(e=>!state.collected.includes(e.id)&&e.stage<=W.dungeonStage(state)).map(e=>({...e,kind:'chest'})),...zone.resources.filter(e=>!state.collected.includes(e.id)).map(e=>({...e,kind:'resource'}))];}
+ function entities(wallNow=globalThis.RemnantClock.now()){syncQuestBoss();return [...(zone.devices||[]),...Q.worldPoints(bridge.profile(),zone.id).map(e=>({...e,kind:'questpoint'})),...(zone.portals||[]).map(e=>({...e,kind:'portal'})),...zone.npcs.map(e=>({...e,kind:'npc'})),...zone.encounters.filter(e=>W.encounterAvailable(state,zone.id,e,wallNow)).map(e=>({...(zone.dungeon&&bridge.party?.running?bridge.party.preview(e.tombStage):W.encounterForLevel(zone,e,bridge.profile().level)),kind:'encounter'})),...(zone.chests||[]).filter(e=>!state.collected.includes(e.id)&&e.stage<=W.dungeonStage(state)).map(e=>({...e,kind:'chest'})),...zone.resources.filter(e=>!state.collected.includes(e.id)).map(e=>({...e,kind:'resource'}))];}
  function setText(node,value){if(node.textContent!==value)node.textContent=value;}
  function updateFallenMarker(boss){
   let marker=markerButtons.get(boss.id);
@@ -96,7 +96,7 @@ function create(bridge){
  function hud(){
   const {width,height}=W.dimensions(zone);
   $('.world-hud').classList.toggle('device-progress',!!zone.flow);
-  setText($('.world-hud span:last-child'),zone.flow?zone.dungeon.flow.status(zone.flow,Date.now()+(state.clockOffset||0)):`${width} × ${height}m · Bấm trái để đi · Giữ trái và kéo để xem bản đồ`);
+  setText($('.world-hud span:last-child'),zone.flow?zone.dungeon.flow.status(zone.flow,globalThis.RemnantClock.now()+(state.clockOffset||0)):`${width} × ${height}m · Bấm trái để đi · Giữ trái và kéo để xem bản đồ`);
   const label=`${zone.name}, ${width} × ${height} mét`;
   if(canvas.getAttribute('aria-label')!==label)canvas.setAttribute('aria-label',label);
   setText($('#world-place-name'),zone.name);const band=zone.dungeon?`Quái Lv.${zone.tombLevel} · ${W.dungeonStage(state)}/${zone.dungeon.total} trận`:zone.levelLabel;
@@ -110,7 +110,7 @@ function create(bridge){
   const refresh=force||now-overlayAt>=200;
   if(refresh){
    overlayAt=now;
-   const wallNow=Date.now(),remaining=W.minibossRemaining(state,zone.id,wallNow),boss=W.MINIBOSSES[zone.id];
+   const wallNow=globalThis.RemnantClock.now(),remaining=W.minibossRemaining(state,zone.id,wallNow),boss=W.MINIBOSSES[zone.id];
    if(!mini.hidden&&(bridge.party?.near.length||miniBossReady!==(remaining===0)))renderMini();
    Q.renderTracker?.(bridge.profile());sceneEntities=entities(wallNow);
    if(boss&&remaining>0){
@@ -299,6 +299,11 @@ function create(bridge){
  function addQuestOptions(body,npc){
   const profile=bridge.profile(),quests=Q.forNPC(profile,npc.id);
   const canTrain=['anderson','petersen'].includes(npc.id)&&profile.level>=root.RemnantCompanions.TRAINING_MIN_LEVEL;
+  if(npc.id==='von'&&Q.state(profile,'irrawaThreat').status==='completed'){
+   const note=document.createElement('p');
+   note.textContent='Thanh trừ hiểm họa · Đã trả 3/3 lượt. Đặt lại lúc 00:00 (giờ Việt Nam).';
+   body.insertBefore(note,body.querySelector('[data-world-close]'));
+  }
   if(!quests.length&&!canTrain)return;
   let options=body.querySelector('.harrington-options');
   if(!options){
@@ -309,7 +314,7 @@ function create(bridge){
   for(const quest of quests){
    const button=document.createElement('button');
    button.dataset.npcQuest=quest.id;
-   button.textContent='Nhiệm vụ: '+(quest.chainName?quest.chainName+' · '+quest.name:quest.name);
+   button.textContent=(quest.dailyLimit?'Hằng ngày · Còn '+(quest.dailyLimit-profile.quests.entries[quest.id].dailyCount)+'/3 lượt · ':'Nhiệm vụ: ')+(quest.chainName?quest.chainName+' · '+quest.name:quest.name);
    button.onclick=()=>bridge.quest(quest.id,{npcId:npc.id,onBack:back});
    options.append(button);
   }
@@ -330,8 +335,14 @@ function create(bridge){
   }
   if(e.kind==='mechanism'){triggerDevice(e.id);return;}if(e.kind==='portal'){if(zone.dungeon&&bridge.party?.running)return bridge.party.act('leave');const access=W.zoneAccess(bridge.profile(),e.destination);if(!access.allowed)return bridge.notify(access.reason);if(enterZone(e.destination,{arrivalPortalId:e.arrivalPortalId,arrivalNpcId:e.arrivalNpcId}))bridge.notify('Đã tới '+zone.name+'.');return;}if(e.kind==='resource'){const item=W.collect(state,e.id);if(item){persist();bridge.notify(`+${item.amount} ${item.name}${item.extras?.map(extra=>' · +'+extra.amount+' '+extra.name).join('')||''} · Đã thêm vào túi đồ.`);bridge.inventoryChanged();render();}}else openModal(e);}
  function go(point){if(bridge.party?.follower)return;if(storyLocked||!ensure()||!visible||!drawer.hidden||!modal.hidden||!mini.hidden)return;if(zone.tomb&&point.y<zone.tombGate)return bridge.notify('Hãy hạ nhóm canh giữ để mở đoạn đường tiếp theo.');const route=W.pathTo(zone,player,point);if(!route)return bridge.notify('Điểm đến bị chặn hoặc không có đường đi.');path=route;destination=null;}
+ let dialogueDay;
  function update(dt){
-  if(zone?.flow&&!bridge.party?.running&&zone.dungeon.flow.tick(state.flow,Date.now())){
+  if(selectedEntity?.id==='von'&&!modal.hidden){
+   const day=root.RemnantClock.day();
+   if(dialogueDay&&day!==dialogueDay&&$('#quest-dialog').hidden)openModal(selectedEntity);
+   dialogueDay=day;
+  }
+  if(zone?.flow&&!bridge.party?.running&&zone.dungeon.flow.tick(state.flow,globalThis.RemnantClock.now())){
    path=[];destination=null;closeModal();refreshFlow();bridge.notify('Hết 10 phút. Hai đội bảo vệ đã trở lại.');
   }
   if(storyLocked||!visible||!zone||!drawer.hidden||!modal.hidden||!mini.hidden)return;dt=Math.max(0,Math.min(dt,5));let budget=path.length?(bridge.stats().speed||5)*dt:0;
@@ -351,17 +362,36 @@ function create(bridge){
   zone=W.visitZone(state);zone.clockOffset=state.clockOffset||0;
   resetScene();if(save)persist();render();
  }
- function triggerDevice(key){
+ let checkingDevice=false;
+ async function triggerDevice(key){
   const flow=zone.dungeon?.flow;if(!flow)return;
   if(bridge.party?.running){if(bridge.party.room.leader)bridge.party.act('device',{key});return;}
-  const now=Date.now();flow.tick(state.flow,now);
+  if(checkingDevice)return;
+  const visit=state;
+  if(bridge.clockServer?.active){
+   checkingDevice=true;
+   try{await bridge.clockServer.syncTime();}
+   catch{bridge.notify('Chưa xác nhận được giờ máy chủ. Hãy thử lại.');return;}
+   finally{checkingDevice=false;}
+   if(!visible||state!==visit||bridge.party?.running)return;
+  }
+  const now=root.RemnantClock.now();flow.tick(state.flow,now);
+  const cutoff=state.flow.deadline;
   const error=flow.use(state.flow,key,now);if(error)bridge.notify(error);
   refreshFlow();
+  if(!error&&bridge.clockServer?.active){
+   const saved=await bridge.clockServer.flush();
+   if(!saved&&state===visit&&cutoff&&state.flow.done){
+    state.flow.done=false;state.flow.deadline=cutoff;
+    flow.tick(state.flow,root.RemnantClock.now());refreshFlow();
+    bridge.notify('Chưa xác nhận được bảng điều khiển. Kiểm tra lại thời gian và kết nối.');
+   }
+  }
  }
  function complete(id,{save=true}={}){if(!ensure())return false;const encounter=zone.encounters.find(e=>e.id===id);if(zone.dungeon?.flow&&encounter){
    const i=encounter.tombStage,s=state.flow,flow=zone.dungeon.flow;
-   const expired=flow.tick(s,Date.now());
-   if((expired&&i>=2)||!flow.ready(s,i,Date.now())){refreshFlow(save);return false;}
+   const expired=flow.tick(s,globalThis.RemnantClock.now());
+   if((expired&&i>=2)||!flow.ready(s,i,globalThis.RemnantClock.now())){refreshFlow(save);return false;}
    const first=!s.paid.includes(i);if(first)s.paid.push(i);
    s.won.push(i);refreshFlow(save);return first;
   }
@@ -448,7 +478,7 @@ function create(bridge){
  }
  function drawFallenMiniboss(e,now){
   const actor=encounterActor(e,0),height=1.65*(root.RemnantActors?.heightFor(actor)||1);
-  const collapse=clamp((Date.now()-e.defeatedAt)/380,0,1);
+  const collapse=clamp((globalThis.RemnantClock.now()-e.defeatedAt)/380,0,1);
   if(root.RemnantActors?.draw(g,actor,e.x,e.y,height,now,{collapse}))return;
   oval(e.x,e.y+.06,height*.48,height*.17,'#24272188');
  }
@@ -478,7 +508,7 @@ function create(bridge){
   }
   if(room.flow){
    if(state.flow?.deadline&&!room.flow.deadline&&!room.flow.done)bridge.notify("Hết 10 phút. Hai đội bảo vệ đã trở lại.");
-   state.clockOffset=room.now-Date.now();
+   state.clockOffset=room.now-globalThis.RemnantClock.now();
    if(fresh||JSON.stringify(state.flow)!==JSON.stringify(room.flow)){
     state.flow=room.flow;state.defeated=room.flow.won.map(i=>W.getZone(state).encounters[i].id);
     zone=W.visitZone(state);resetScene();resize();center();persist();render();

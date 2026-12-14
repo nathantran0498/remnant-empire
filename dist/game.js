@@ -49,6 +49,12 @@ const cloud=globalThis.RemnantCloud?.({
   renderHome();
   if(choice)menus.friends.start();
  },
+ onDailySaved(receipt){
+  const q=profile?.quests?.entries?.irrawaThreat;
+  if(!q||q.completed!==receipt.completed||receipt.dailyDay!==globalThis.RemnantClock.day())return;
+  q.dailyDay=receipt.dailyDay;q.dailyCount=receipt.dailyCount;
+  Q.normalize(profile);menus.refresh();
+ },
  onCreate:showCreator
 });
 const directTestEntry=!!cloud||location.protocol==='file:'||location.protocol==='http:';
@@ -108,7 +114,7 @@ async function importSaveFile(file){
 }
 function downloadSave(){
  if(!profile)return notify('Hãy bắt đầu chơi một nhân vật trước.');if(busy)return notify('Hãy chờ hành động hiện tại kết thúc để tải save.');
- try{exploration?.flush();captureRanked();saveProfile();const data={format:SAVE_FORMAT,version:1,gameVersion:document.querySelector('script[data-game-build]')?.dataset.gameBuild||'1.0.0',savedAt:new Date().toISOString(),mode:playingTest?'test':'normal',character:profile},blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a'),name=profile.name.replace(/[^\p{L}\p{N}_-]+/gu,'_').slice(0,48);link.href=url;link.download=`ROTE-${name}-${profile.classId}-Lv${profile.level}.json`;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);notify('Đã tải save nhân vật.');}catch{notify('Không thể tạo file save. Vui lòng thử lại.');}
+ try{exploration?.flush();captureRanked();saveProfile();const data={format:SAVE_FORMAT,version:1,gameVersion:document.querySelector('script[data-game-build]')?.dataset.gameBuild||'1.0.0',savedAt:new Date(globalThis.RemnantClock.now()).toISOString(),mode:playingTest?'test':'normal',character:profile},blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a'),name=profile.name.replace(/[^\p{L}\p{N}_-]+/gu,'_').slice(0,48);link.href=url;link.download=`ROTE-${name}-${profile.classId}-Lv${profile.level}.json`;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);notify('Đã tải save nhân vật.');}catch{notify('Không thể tạo file save. Vui lòng thử lại.');}
 }
 
 function purgeSavedEquipment(){
@@ -330,8 +336,16 @@ const menus=globalThis.RemnantMenus.createMenus({cloud,profile:()=>profile,busy:
   changed(kind){saveProfile();if(kind==='class-change'){const cls=CLASSES[profile.classId];Object.assign(mainHero,{classId:profile.classId,role:cls.role,icon:cls.icon,buffs:{},statuses:{},shield:0,turnMoveBonus:0});mainHero.cooldowns={};if(hero===mainHero)cooldowns=mainHero.cooldowns;traps=[];zones=[];selected=null;}refreshHeroStats();buildSkills();resetChoice();}
 });
 commerce=E.createUI({profile:()=>profile,canEdit:()=>canEquip(),recallReason:travelBlockReason,recallStone:useRecallStone,openTestTeleport,openCompanions:()=>menus.show('companions'),openEquipment:id=>menus.openEquipment(id),changed(kind){saveProfile();if(kind==='equipment')refreshHeroStats();buildSkills();resetChoice();menus.refresh();}});
-questUI=Q.createUI({profile:()=>profile,notify,changed(){saveProfile();menus.refresh();},reward(rewards){for(const reward of rewards){if(reward.type==='relz')profile.relz=Math.min(E.MAX_RELZ,profile.relz+reward.amount);else if(reward.type==='item')profile.consumables[reward.id]=Math.min(1e9,(profile.consumables[reward.id]||0)+reward.amount);else if(reward.type==='material')E.grantLoot(profile,[{kind:'material',id:reward.id,amount:reward.amount}]);else if(reward.type==='companionToken')E.awardStarterToken(profile);else if(reward.type==='scroll')E.addScrolls(profile,reward.id,reward.amount);else if(reward.type==='gear')profile.gearCounts[reward.id]=Math.min(1e9,(profile.gearCounts[reward.id]||0)+reward.amount);}gainXP(rewards.filter(r=>r.type==='xp').reduce((n,r)=>n+r.amount,0));refreshHeroStats();buildSkills();menus.refresh();}});
-exploration=globalThis.RemnantExplorer.create({party:group,profile:()=>profile,travelReason:travelBlockReason,stats:()=>P.characterStats(profile),save:saveProfile,notify,inventory:()=>menus.show('inventory'),quest:(id,options)=>questUI.open(id,options),shop:(host,mode,back,exit,vendor)=>commerce.shop(host,mode,back,exit,vendor),tombExchange:(host,back,exit)=>commerce.tombExchange(host,back,exit),crafting:(host,back,exit,vendor)=>commerce.crafting(host,back,exit,vendor),enhancement:(host,back,exit,vendor)=>commerce.enhancement(host,back,exit,vendor),preparation:(host,kind,back,exit,npc)=>commerce.preparation(host,kind,back,exit,npc),training:(host,back,trainer)=>companionUI.training(host,back,trainer),disassembly:(host,back,exit,vendor)=>commerce.disassembly(host,back,exit,vendor),inventoryChanged(){if(activeView==='inventory'){exploration.bag();commerce.inventory();}},ranked:()=>menus.show('ranked'),fight:launchEncounter});
+questUI=Q.createUI({profile:()=>profile,notify,
+ async confirmTime(){
+  if(!cloud?.active)return;
+  saveProfile();
+  if(!await cloud.flush())throw Error('save');
+  await cloud.syncTime();
+ },
+ flushDaily:()=>cloud?.active?cloud.flush():Promise.resolve(true),
+ changed(){saveProfile();menus.refresh();},reward(rewards){for(const reward of rewards){if(reward.type==='relz')profile.relz=Math.min(E.MAX_RELZ,profile.relz+reward.amount);else if(reward.type==='item')profile.consumables[reward.id]=Math.min(1e9,(profile.consumables[reward.id]||0)+reward.amount);else if(reward.type==='material')E.grantLoot(profile,[{kind:'material',id:reward.id,amount:reward.amount}]);else if(reward.type==='companionToken')E.awardStarterToken(profile);else if(reward.type==='scroll')E.addScrolls(profile,reward.id,reward.amount);else if(reward.type==='gear')profile.gearCounts[reward.id]=Math.min(1e9,(profile.gearCounts[reward.id]||0)+reward.amount);}gainXP(rewards.filter(r=>r.type==='xp').reduce((n,r)=>n+r.amount,0));refreshHeroStats();buildSkills();menus.refresh();}});
+exploration=globalThis.RemnantExplorer.create({party:group,clockServer:cloud,profile:()=>profile,travelReason:travelBlockReason,stats:()=>P.characterStats(profile),save:saveProfile,notify,inventory:()=>menus.show('inventory'),quest:(id,options)=>questUI.open(id,options),shop:(host,mode,back,exit,vendor)=>commerce.shop(host,mode,back,exit,vendor),tombExchange:(host,back,exit)=>commerce.tombExchange(host,back,exit),crafting:(host,back,exit,vendor)=>commerce.crafting(host,back,exit,vendor),enhancement:(host,back,exit,vendor)=>commerce.enhancement(host,back,exit,vendor),preparation:(host,kind,back,exit,npc)=>commerce.preparation(host,kind,back,exit,npc),training:(host,back,trainer)=>companionUI.training(host,back,trainer),disassembly:(host,back,exit,vendor)=>commerce.disassembly(host,back,exit,vendor),inventoryChanged(){if(activeView==='inventory'){exploration.bag();commerce.inventory();}},ranked:()=>menus.show('ranked'),fight:launchEncounter});
 function travelBlockReason(){if(group.room)return 'Hãy rời tổ đội trước khi dịch chuyển.';return battleTransition?'Đang chuẩn bị giao tranh.':!profile?'Chưa có nhân vật.':openingActive?'Hãy hoàn thành phần mở đầu.':busy||battleLaunched&&!ended?'Chỉ dùng ngoài chiến đấu.':'';}
 function openTestTeleport(){if(profile?.testServer!==true)return false;const reason=travelBlockReason();if(reason){notify(reason);return false;}menus.show('exploration');return exploration.showTestLocations(id=>{if(!exploration.testTeleport(id))return;if(battleLaunched){encounterContext=null;battleLaunched=false;epoch++;init();}menus.show('exploration');menus.refresh();notify('Đã tới '+globalThis.RemnantWorld.ZONES[id].name+'.');});}
 function useRecallStone(){const reason=travelBlockReason();if(reason){notify(reason);return false;}if(!exploration.recall())return false;if(battleLaunched){encounterContext=null;battleLaunched=false;epoch++;init();}menus.show('exploration');menus.refresh();return true;}
@@ -374,7 +388,7 @@ document.addEventListener('click',event=>{if(battleTransition&&!$('#battle-loadi
 function finishRanked(outcome){globalThis.RemnantZagreus.cleanup(combatContext);
  if(ended||!arenaMatch())return;
  const alive=[mainHero,...allies.filter(a=>a.controllable&&!a.sativaReanimated)],dominance=outcome==='win'?alive.reduce((n,a)=>n+Math.max(0,a.hp)/a.maxhp,0)/alive.length*.1:0;
- if(cloud?.active&&cloud.season&&performance.now()>=cloud.season.deadline){
+ if(cloud?.active&&cloud.season&&globalThis.RemnantClock.now()>=cloud.season.deadline){
   profile.relz=Math.min(E.MAX_RELZ,profile.relz+arenaMatch().stake);
   profile.ranked.current=null;
   ended=true;saveProfile();returnRanked();notify('Mùa giải đã kết thúc. Đã hoàn tiền cọc.');return;
@@ -1515,7 +1529,7 @@ function frame(now){
   nextClockUpdate=now+250;
   const {flow,clockOffset}=exploration.state,s=partyFight?group.room?.flow:flow;
   if(s?.deadline||s?.expired){
-   const left=Math.max(0,Math.ceil((s.deadline-Date.now()-(clockOffset||0))/1000));
+   const left=Math.max(0,Math.ceil((s.deadline-globalThis.RemnantClock.now()-(clockOffset||0))/1000));
    const label=left?'Bảng '+(s.first==='w'?'Đông':'Tây')+' · '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):'Đã hết giờ đồng bộ';
    const el=$('#battle-view .page-title .eyebrow'),text=encounterContext.zoneName+' · '+label;
    if(el.textContent!==text)el.textContent=text;

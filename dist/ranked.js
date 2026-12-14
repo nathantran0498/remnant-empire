@@ -55,12 +55,12 @@ const int=(v,max=1e9)=>Math.max(0,Math.min(max,Math.floor(Number(v)||0)));
 const copy=v=>JSON.parse(JSON.stringify(v)),pick=(items,random)=>items[R.rollInt(0,items.length-1,random)];
 function rankAt(points){const total=int(points),division=Math.min(27,Math.floor(total/100)),rank=RANKS[Math.floor(division/3)];return {...rank,division,points:total,step:rank.index===9?null:['III','II','I'][division%3],label:rank.name+(rank.index===9?'':' '+['III','II','I'][division%3]),progress:rank.index===9?100:total%100,next:rank.index===9?null:(division+1)*100};}
 // Clock anchored to the server response. Wall-clock changes on the client are ignored.
-function calendar(data,at=root.performance.now()){
+function calendar(data,at=Date.parse(data.now)){
  const duration=Date.parse(data.ends)-Date.parse(data.now);
  if(!Number.isSafeInteger(data.number)||data.number<1||!(duration>0&&duration<=32*86400000))throw Error('Mốc mùa giải không hợp lệ');
  return {...data,deadline:at+duration,season:'live-'+data.number};
 }
-function remaining(live,at=root.performance.now()){
+function remaining(live,at=root.RemnantClock.now()){
  const seconds=Math.max(0,Math.ceil((live.deadline-at)/1000));
  const pad=x=>String(Math.floor(x)).padStart(2,'0');
  return Math.floor(seconds/86400)+' ngày '+pad(seconds%86400/3600)+':'+pad(seconds%3600/60)+':'+pad(seconds%60);
@@ -236,7 +236,7 @@ function match(p,random=Math.random,rivals=[]){
  s.seed??=seedRating(p);
  const rating=s.placements.length<PLACEMENTS?s.seed:s.rating;
  const rivalRating=Math.max(0,rating+R.rollInt(-1,1,random)*100),rank=rankAt(rating);
- const current={id:s.season+'-'+(++s.serial),status:'matched',placement:s.placements.length<PLACEMENTS,opponent:selectRival(p,rivals,random)||opponent(p,rivalRating,random),stake:s.placements.length<PLACEMENTS?50:rank.stake,side:random()<.5?'left':'right',created:Date.now()};
+ const current={id:s.season+'-'+(++s.serial),status:'matched',placement:s.placements.length<PLACEMENTS,opponent:selectRival(p,rivals,random)||opponent(p,rivalRating,random),stake:s.placements.length<PLACEMENTS?50:rank.stake,side:random()<.5?'left':'right',created:globalThis.RemnantClock.now()};
  s.current=current;return current;
 }
 function readyReason(p){const s=normalize(p);return access(p)||(!s.current?'Hãy ghép trận trước.':s.current.status==='active'?'Trận đấu đã bắt đầu.':p.relz<s.current.stake?'Không đủ Relz để đặt cọc.':'');}
@@ -250,7 +250,7 @@ function settle(p,outcome,dominance=0){
  p.relz=Math.min(root.RemnantEconomy.MAX_RELZ,p.relz+payout);
  if(m.placement){s.placements.push(outcome);s.seed=Math.max(0,Math.min(2399,s.seed+(outcome==='win'?150:outcome==='loss'?-150:0)));if(s.placements.length===PLACEMENTS)s.rating=s.seed;}
  else s.rating=Math.max(0,before+delta);
- const result={id:m.id,real:!!m.opponent.real,season:s.season,outcome,placement:m.placement,placementCount:s.placements.length,delta:m.placement?null:s.rating-before,rating:s.rating,payout,stake:m.stake,opponent:m.opponent.profile.name,opponentClass:m.opponent.profile.classId,time:Date.now()};
+ const result={id:m.id,real:!!m.opponent.real,season:s.season,outcome,placement:m.placement,placementCount:s.placements.length,delta:m.placement?null:s.rating-before,rating:s.rating,payout,stake:m.stake,opponent:m.opponent.profile.name,opponentClass:m.opponent.profile.classId,time:globalThis.RemnantClock.now()};
  s.history.unshift(result);s.history=s.history.slice(0,20);s.current=null;
  root.RemnantQuests?.recordArenaPlacement(p);
  return result;
@@ -424,7 +424,7 @@ function createUI(bridge){
  const nav=doc.querySelector('.nav-pages');if(!nav.querySelector('[data-view="ranked"]'))nav.insertAdjacentHTML('beforeend','<button data-view="ranked"><span>⚔</span>Đấu trường</button>');
  let preview=false,live=null,refreshing=false,clock=null,generation=0,failed=false,historyOpen=false,ticks=0;
  const online=()=>!!bridge.cloud?.active;
- const expired=()=>live&&root.performance.now()>=live.deadline;
+ const expired=()=>live&&root.RemnantClock.now()>=live.deadline;
  function badge(n){return n===1?'<span class="season-icon" role="img" aria-label="S1"></span>':'<b class="season-number">S'+n+'</b>';}
  function dates(n){
   const start=Date.UTC(2026,11,14)+(n===1?0:32+(n-2)*30)*86400000;
@@ -483,7 +483,7 @@ function createUI(bridge){
  }
  function tick(){
   const label=host.querySelector('#season-clock');
-  if(live&&label){label.textContent=remaining(live);label.classList.toggle('urgent',live.deadline-root.performance.now()<86400000);}
+  if(live&&label){label.textContent=remaining(live);label.classList.toggle('urgent',live.deadline-root.RemnantClock.now()<86400000);}
   if(expired()&&!failed){
    if(searchTimer){root.clearInterval(searchTimer);searchTimer=null;}
    host.querySelector('#ranked-match').disabled=true;refresh();
