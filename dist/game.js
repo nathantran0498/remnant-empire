@@ -77,6 +77,7 @@ function renderHome(){
  }
 }
 function showHome(keepSelection=false){
+ if(profile&&group.room){group.open();return;}
  if(busy){notify('Hãy chờ hành động hiện tại kết thúc.');return;}
  exploration?.setVisible(false);if(profile)saveProfile();
  if(!keepSelection)homeChoice=profile?{character:profile,mode:playingTest?'test':'normal',current:true}:cloud?.active?homeChoice:lastPlayedChoice();
@@ -164,21 +165,171 @@ let openingActive=false,thinkingActorId=null;
 let psychicSource='self',psychicForce='push';
 let battleTransition=false;
 let battleLaunched=false,lastAdventure=null,activeView='character',effectPinned=false,effectAnchor=null,combatInfoQueued=false,arenaResizeQueued=false,encounterContext=null,exploration=null,commerce=null,questUI=null,questKills=new Set();
+// A room carries only equipped builds and ordered inputs. Rebuild actions locally
+// using the same targeting checks as solo combat. Cosmetic RNG stays independent.
+let partyFight=null,applying=false,partyProfiles=[],partySeed=0;
+const partyRand=()=>((partySeed=(Math.imul(1664525,partySeed)+1013904223)>>>0)/4294967296);
+const fightRand=()=>partyFight?partyRand():Math.random();
+// Pack HP, boss HP, damage, defenses, XP (against the original three enemies).
+const groupScale={2:[1.7,1.9,1.1,1.05,1.1],3:[2.35,2.7,1.2,1.1,1.2],4:[3,3.5,1.3,1.15,1.3],5:[3.65,4.3,1.4,1.2,1.4]};
+const group=globalThis.RemnantParty.create({cloud,notify,active:()=>!!profile&&cloud?.active&&!playingTest&&$('#character-screen').hidden&&!openingActive,
+ location:()=>({zone:exploration.currentZone,...exploration.position,battle:!!(battleLaunched&&!ended||battleTransition)}),
+ config:()=>menus.show('companions'),available:()=>{if(profile.level<30||travelBlockReason()||exploration.zone.tomb){notify('Cần Lv30 và đang ở ngoài phụ bản, ngoài chiến đấu.');return false;}return true;},
+ update:updateGroup,exit:exitGroup});
+group.preview=i=>partyEncounter(group.room,i);
+group.createRoom=()=>{
+ if(!cloud?.active)return notify('Đăng nhập bằng email để lập tổ đội.');
+ if(group.room)return group.open();
+ if(!travelBlockReason())group.act('create');
+};
+function exitGroup(){
+ partyFight=null;partyProfiles=[];epoch++;cycleRunning=false;busy=false;encounterContext=null;battleLaunched=false;
+ battleTransition=false;$('#battle-loading').hidden=true;delete profile.tombParty;
+ if(exploration.zone.tomb)exploration.enterZone('mawles',{arrivalNpcId:globalThis.RemnantWorld.ISAAC.id,partyExit:true});
+ init();menus.show('exploration');saveProfile();
+}
+function partyEncounter(r,index){
+ const w=globalThis.RemnantWorld,z=exploration.zone,base=z.encounters[index],n=r.size||r.members.length;
+ const members=[...base.members];
+ if(index<6)for(let j=1;j<n;j++)members.push(base.members[(r.seed+index+j)%3]);
+ const e=w.encounterForLevel(z,{...base,members},z.tombLevel);
+ // Keep XP based on the original three enemies, independent of extra spawns.
+ e.reward=Math.round(w.encounterForLevel(z,base,z.tombLevel).reward*(groupScale[n][4]));
+ return {...e,tomb:true,party:true,zoneId:z.id,zoneName:z.name+' · Tổ đội',arenaId:index===6?A.TOMB_SANCTUM:A.chooseForZone(z.id,()=>((r.seed+r.fight)%100)/100)};
+}
+function partyRoster(){
+ const roster=partyProfiles.flatMap((p,i)=>K.actors(p,'hero').map((unit,j)=>{
+  Object.assign(unit,{id:i===0&&!j?'hero':'team-'+i+'-'+j,seat:i,rankedAI:false,controllable:true,x:j?1.9:4.8,y:6+[0,-2.15,2.15,-4.3,4.3][i]});
+  if(!j)unit.name=group.room.members[i].handle;
+  return unit;
+ }));
+ mainHero=hero=roster.shift();allies=roster;
+}
+function partyAward(e){
+ const w=globalThis.RemnantWorld,level=e.members[0].level,boss=e.members[0].type===w.TOMB_BOSS;
+ const drops=[...E.tombBattleLoot(level,boss),...E.materialDrops(e.members,e.zoneId)],coins=E.reward(e.members);
+ for(const m of e.members)Q.recordKill(profile,e.zoneId,m.type,Math.random,m.level);
+ E.grantLoot(profile,drops,coins);gainXP(e.reward);
+ const id=group.room.members.find(m=>m.self).team.companion?.id;
+ if(id)CP.grantXP(profile,id,e.reward);
+ profile.tombParty.stage++;saveProfile();
+ return {drops,coins};
+}
+function updateGroup(r,commands){
+ if(!r){if(profile.tombParty)exitGroup();return;}
+ if(r.phase==='lobby'||battleTransition||applying||busy||cycleRunning)return;
+ if(!partyProfiles.length){
+  partyProfiles=r.members.map(m=>K.rivalFromSnapshot(m).profile);
+  if(profile.tombParty?.id!==r.id)profile.tombParty={id:r.id,stage:0,used:[]};
+  menus.show('exploration');
+ }
+ const level=r.level||Math.max(...partyProfiles.map(p=>p.level));
+ if(partyFight&&partyFight.id===r.fight&&(r.phase==='battle'||partyFight.result==null&&partyFight.at<commands.length)){
+  const f=partyFight;
+  if(f.result!=null){
+   if(r.control)group.act('finish',{win:f.result,ver:f.at,fight:r.fight});
+   return;
+  }
+  if(!battleLaunched||activeView!=='battle')return;
+  const unit=currentOrder[turnIndex];if(!unit||!isControlled(unit))return;
+  const actor=partyKey(unit);
+  if(f.at<commands.length){
+   const cmd=commands[f.at++];
+   if(cmd.actor===actor)applyPartyCommand(unit,cmd).catch(err=>{console.error(err);notify('Không thể thực hiện lệnh tổ đội.');});
+   return;
+  }
+  if(r.control&&actor!==r.actor)group.act('turn',{actor,previous:r.actor,target:r.members[unit.seat].handle,ver:f.at,fight:r.fight});
+  else if(r.control&&(r.absent||r.seconds<=0))submitParty({type:'auto'});
+  const ok=partyAllows();
+  if(f.enabled!==ok){f.enabled=ok;setControlled(unit);renderUI();}
+  return;
+ }
+ exploration.teamMap(r,level);
+ while(profile.tombParty.stage<r.stage){
+  const e=partyEncounter(r,profile.tombParty.stage),loot=partyAward(e);
+  renderBattleLoot(loot.drops);$('#result-text').textContent='+'+e.reward+' XP · +'+loot.coins+' Relz · Chiến lợi phẩm cá nhân';
+  notify(e.name+' · +'+e.reward+' XP · +'+loot.coins+' Relz');
+ }
+ if(r.phase==='map'){
+  if(partyFight){
+   if(!ended){epoch++;cycleRunning=false;busy=false;ended=true;$('#result').hidden=false;$('#result-title').textContent=r.stage>partyFight.stage?'Chiến thắng!':'Thất bại';}
+   partyFight=null;$('#next-battle').hidden=false;$('#next-battle').disabled=false;
+   $('#again').hidden=true;$('#restart').hidden=true;menus.refresh();
+  }
+  return;
+ }
+ if(r.phase==='battle'){
+  if(encounterContext){partyFight=null;ended=true;returnExploration();}
+  partyFight={id:r.fight,stage:r.stage,at:0,enabled:false};
+  partySeed=(r.seed^Math.imul(r.fight,2654435761))>>>0;summonSerial=0;
+  encounterContext=partyEncounter(r,r.stage);battleLaunched=false;init();showBattleLoading(()=>menus.show('battle'));
+ }
+}
+function partyKey(unit){return unit.seat+':'+round+':'+unit.id;}
+function partyAllows(){
+ return !partyFight||applying||!!(group.mine&&group.room.seconds>0&&currentOrder[turnIndex]===hero&&group.room.members[hero.seat]?.self&&group.room.actor===partyKey(hero)&&partyFight.at===group.room.ver);
+}
+function submitParty(cmd){
+ if(applying||busy||cycleRunning||ended)return;
+ const f=partyFight;if(!f||(!partyAllows()&&cmd.type!=='auto'))return;
+ group.act('play',{cmd,actor:partyKey(currentOrder[turnIndex]),ver:f.at,fight:f.id});
+}
+async function applyPartyCommand(unit,cmd){
+ applying=true;
+ try{
+  setControlled(unit);
+  if(cmd.type==='end')return await endTurn(true);
+  if(cmd.type==='auto'){
+   const t=opponents(unit).sort((a,b)=>dist(unit,a)-dist(unit,b))[0];
+   if(t&&canUse(skillBy('attack'))){
+    if(!targetPending(skillBy('attack'),t).valid&&canUse(skillBy('move'))){
+     const map=navigate(unit);let route=null,best=dist(unit,t);
+     for(let i=0;i<map.costs.length;i++)if(map.costs[i]<=unit.move){
+      const p={x:i%map.nx*STEP,y:Math.floor(i/map.nx)*STEP},gap=dist(p,t);
+      if(gap<best){const path=routeTo(p,map);if(path&&path.length<=unit.move){route=path;best=gap;}}
+     }
+     if(route){mode='move';pending={route,valid:true,point:route.path.at(-1)};confirmOpen=true;await execute(true);}
+    }
+    if(!ended&&turn===unit.id&&canUse(skillBy('attack'))){mode='attack';pending=targetPending(skillBy(mode),t);confirmOpen=true;if(pending.valid)await execute(true);}
+   }
+   if(!ended&&turn===unit.id)await endTurn(true);
+   return;
+  }
+  psychicSource=cmd.source==='anchor'?'anchor':'self';psychicForce=cmd.force==='pull'?'pull':'push';
+  const skill=skillBy(cmd.skill);if(!skill||!canUse(skill))return;
+  const find=id=>units().find(a=>a.id===id),target=find(cmd.target);
+  mode=skill.id;
+  const p=cmd.point;
+  if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y)||Math.abs(p.x)>40||Math.abs(p.y)>40)return;
+  if(mode==='move'){const route=routeTo(p,navigate(hero));if(!route||route.length>hero.move+.001)return;pending={kind:mode,point:p,route,valid:true};}
+  else if(skill.kind==='self')pending=selfChoice(skill);
+  else if(['enemy','corpse','buff'].includes(skill.kind)){
+   if(!target)return;
+   pending=targetPending(skill,target);
+   if(skill.maxTargets&&Array.isArray(cmd.targets)){
+    const targets=[...new Set(cmd.targets.map(find))];if(!targets.length||targets.length>skill.maxTargets||targets.some(a=>!a))return;
+    pending.targets=targets;
+   }
+  }else pending=areaChoice(skill,p,target);
+  if(pending?.valid){confirmOpen=true;await execute(true);}
+ }finally{applying=false;if(partyFight){partyFight.enabled=false;renderUI();}}
+}
+
 const companionUI=CP.createUI({profile:()=>profile,canEdit:()=>canEquip(),notify,changed(){saveProfile();if(!battleLaunched)init();menus.refresh();}});
 const rankedUI=K.createUI({cloud,profile:()=>profile,save:saveProfile,notify,blocked:()=>travelBlockReason(),resume:resumeRanked,start:launchRanked,back:leaveRankedLobby});
 const menus=globalThis.RemnantMenus.createMenus({cloud,profile:()=>profile,busy:()=>busy,canEdit:()=>canEquip(),notify,creator:showHome,
-  canNavigate(next){if(battleTransition)return false;if(next==='ranked'&&profile&&K.access(profile)){notify(K.access(profile));return false;}if(openingActive)return false;if(next==='exploration'&&encounterContext&&battleLaunched&&!ended){notify('Trận chiến đang diễn ra. Bấm Quay lại trận chiến để tiếp tục.');return false;}return true;},rankedOpened(){rankedUI.render();},inventoryOpened(){exploration?.bag();commerce?.inventory();},questsOpened(){questUI?.render();},companionsOpened(){companionUI.render();},
-  viewChanged(next){cancelArenaPan();if(next!=='ranked')rankedUI.close();questUI?.close();globalThis.RemnantUI.closeModal($('#battle-report'));if(['battle','exploration'].includes(next))lastAdventure=next;activeView=next;exploration?.setVisible(next==='exploration');resetChoice();},enterBattle(){if(!battleLaunched){battleLaunched=true;currentOrder=R.rollInitiative(units());C.beginBattle(units(),currentOrder,combatContext);turnIndex=0;turn=currentOrder[0].id;captureRanked(false);runTurnCycle(epoch);}else renderUI();},
+  canNavigate(next){if(group.room&&next==='ranked'){notify('Hãy rời đội trước khi ghép trận.');return false;}if(partyFight&&next!=='battle')return false;if(battleTransition)return false;if(next==='ranked'&&profile&&K.access(profile)){notify(K.access(profile));return false;}if(openingActive)return false;if(next==='exploration'&&encounterContext&&battleLaunched&&!ended){notify('Trận chiến đang diễn ra. Bấm Quay lại trận chiến để tiếp tục.');return false;}return true;},rankedOpened(){rankedUI.render();},inventoryOpened(){exploration?.bag();commerce?.inventory();},questsOpened(){questUI?.render();},companionsOpened(){companionUI.render();},
+  viewChanged(next){cancelArenaPan();if(next!=='ranked')rankedUI.close();questUI?.close();globalThis.RemnantUI.closeModal($('#battle-report'));if(['battle','exploration'].includes(next))lastAdventure=next;activeView=next;exploration?.setVisible(next==='exploration');resetChoice();},enterBattle(){if(!battleLaunched){battleLaunched=true;currentOrder=R.rollInitiative(units(),fightRand);C.beginBattle(units(),currentOrder,combatContext);turnIndex=0;turn=currentOrder[0].id;captureRanked(false);runTurnCycle(epoch);}else renderUI();},
   changed(kind){saveProfile();if(kind==='class-change'){const cls=CLASSES[profile.classId];Object.assign(mainHero,{classId:profile.classId,role:cls.role,icon:cls.icon,buffs:{},statuses:{},shield:0,turnMoveBonus:0});mainHero.cooldowns={};if(hero===mainHero)cooldowns=mainHero.cooldowns;traps=[];zones=[];selected=null;}refreshHeroStats();buildSkills();resetChoice();}
 });
 commerce=E.createUI({profile:()=>profile,canEdit:()=>canEquip(),recallReason:travelBlockReason,recallStone:useRecallStone,openTestTeleport,openCompanions:()=>menus.show('companions'),openEquipment:id=>menus.openEquipment(id),changed(kind){saveProfile();if(kind==='equipment')refreshHeroStats();buildSkills();resetChoice();menus.refresh();}});
 questUI=Q.createUI({profile:()=>profile,notify,changed(){saveProfile();menus.refresh();},reward(rewards){for(const reward of rewards){if(reward.type==='relz')profile.relz=Math.min(E.MAX_RELZ,profile.relz+reward.amount);else if(reward.type==='item')profile.consumables[reward.id]=Math.min(1e9,(profile.consumables[reward.id]||0)+reward.amount);else if(reward.type==='material')E.grantLoot(profile,[{kind:'material',id:reward.id,amount:reward.amount}]);else if(reward.type==='companionToken')E.awardStarterToken(profile);else if(reward.type==='scroll')E.addScrolls(profile,reward.id,reward.amount);else if(reward.type==='gear')profile.gearCounts[reward.id]=Math.min(1e9,(profile.gearCounts[reward.id]||0)+reward.amount);}gainXP(rewards.filter(r=>r.type==='xp').reduce((n,r)=>n+r.amount,0));refreshHeroStats();buildSkills();menus.refresh();}});
-exploration=globalThis.RemnantExplorer.create({profile:()=>profile,travelReason:travelBlockReason,stats:()=>P.characterStats(profile),save:saveProfile,notify,inventory:()=>menus.show('inventory'),quest:(id,options)=>questUI.open(id,options),shop:(host,mode,back,exit,vendor)=>commerce.shop(host,mode,back,exit,vendor),tombExchange:(host,back,exit)=>commerce.tombExchange(host,back,exit),crafting:(host,back,exit,vendor)=>commerce.crafting(host,back,exit,vendor),enhancement:(host,back,exit,vendor)=>commerce.enhancement(host,back,exit,vendor),preparation:(host,kind,back,exit,npc)=>commerce.preparation(host,kind,back,exit,npc),training:(host,back,trainer)=>companionUI.training(host,back,trainer),disassembly:(host,back,exit,vendor)=>commerce.disassembly(host,back,exit,vendor),inventoryChanged(){if(activeView==='inventory'){exploration.bag();commerce.inventory();}},ranked:()=>menus.show('ranked'),fight:launchEncounter});
-function travelBlockReason(){return battleTransition?'Đang chuẩn bị giao tranh.':!profile?'Chưa có nhân vật.':openingActive?'Hãy hoàn thành phần mở đầu.':busy||battleLaunched&&!ended?'Chỉ dùng ngoài chiến đấu.':'';}
+exploration=globalThis.RemnantExplorer.create({party:group,profile:()=>profile,travelReason:travelBlockReason,stats:()=>P.characterStats(profile),save:saveProfile,notify,inventory:()=>menus.show('inventory'),quest:(id,options)=>questUI.open(id,options),shop:(host,mode,back,exit,vendor)=>commerce.shop(host,mode,back,exit,vendor),tombExchange:(host,back,exit)=>commerce.tombExchange(host,back,exit),crafting:(host,back,exit,vendor)=>commerce.crafting(host,back,exit,vendor),enhancement:(host,back,exit,vendor)=>commerce.enhancement(host,back,exit,vendor),preparation:(host,kind,back,exit,npc)=>commerce.preparation(host,kind,back,exit,npc),training:(host,back,trainer)=>companionUI.training(host,back,trainer),disassembly:(host,back,exit,vendor)=>commerce.disassembly(host,back,exit,vendor),inventoryChanged(){if(activeView==='inventory'){exploration.bag();commerce.inventory();}},ranked:()=>menus.show('ranked'),fight:launchEncounter});
+function travelBlockReason(){if(group.room)return 'Hãy rời tổ đội trước khi dịch chuyển.';return battleTransition?'Đang chuẩn bị giao tranh.':!profile?'Chưa có nhân vật.':openingActive?'Hãy hoàn thành phần mở đầu.':busy||battleLaunched&&!ended?'Chỉ dùng ngoài chiến đấu.':'';}
 function openTestTeleport(){if(profile?.testServer!==true)return false;const reason=travelBlockReason();if(reason){notify(reason);return false;}menus.show('exploration');return exploration.showTestLocations(id=>{if(!exploration.testTeleport(id))return;if(battleLaunched){encounterContext=null;battleLaunched=false;epoch++;init();}menus.show('exploration');menus.refresh();notify('Đã tới '+globalThis.RemnantWorld.ZONES[id].name+'.');});}
 function useRecallStone(){const reason=travelBlockReason();if(reason){notify(reason);return false;}if(!exploration.recall())return false;if(battleLaunched){encounterContext=null;battleLaunched=false;epoch++;init();}menus.show('exploration');menus.refresh();return true;}
 function arenaMatch(){return encounterContext?.ranked?profile?.ranked?.current:null;}
-function battleProfile(){return arenaMatch()?.player||profile;}
+function battleProfile(){if(partyFight)return partyProfiles[hero?.seat??0];return arenaMatch()?.player||profile;}
 function captureRanked(turnStarted=true){
  const m=arenaMatch();if(!m||ended)return;
  const clean=unit=>{const out={...unit};for(const key of ['fxCast','fxClassCue','walk','hit','fxLeapHeight','fxMoveStart','fxMoveStop','fxMoveStopGait','fxRobinRush','fxForcedMove','samairaMotion','wrathMotion','zagMotion','zagCasting'])delete out[key];return out;};
@@ -232,17 +383,23 @@ function leaveRankedLobby(){const reason=travelBlockReason();if(reason){notify(r
 function launchEncounter(encounter){
  if(!profile)return false;
  if(battleTransition||busy||battleLaunched&&!ended&&encounterContext){notify(battleTransition?'Đang chuẩn bị giao tranh.':'Hãy kết thúc hoặc rời trận chiến hiện tại.');return false;}
- const world=globalThis.RemnantWorld,zone=exploration.zone,group=zone?.encounters.find(e=>e.id===encounter.id);
- if(!group||zone.id!==encounter.zoneId){notify('Bãi quái không còn ở bản đồ hiện tại.');return false;}
+ const world=globalThis.RemnantWorld,zone=exploration.zone,pack=zone?.encounters.find(e=>e.id===encounter.id);
+ if(!pack||zone.id!==encounter.zoneId){notify('Bãi quái không còn ở bản đồ hiện tại.');return false;}
  const access=world.zoneAccess(profile,zone.id);
  if(!access.allowed&&profile.testServer!==true){notify(access.reason);return false;}
- if(!world.encounterAvailable(exploration.state,zone.id,group)){notify(group.miniboss?'Miniboss đang hồi sinh.':'Bãi quái này chưa thể giao chiến.');return false;}
- encounterContext={...world.encounterForLevel(zone,group,profile.level),tomb:!!zone.tomb,zoneId:zone.id,zoneName:zone.name,arenaId:group.arenaId||(group.members[0]?.type===world.TOMB_BOSS?A.TOMB_SANCTUM:A.chooseForZone(zone.id))};
+ if(!world.encounterAvailable(exploration.state,zone.id,pack)){notify(pack.miniboss?'Miniboss đang hồi sinh.':'Bãi quái này chưa thể giao chiến.');return false;}
+ if(group.room){
+  if(group.running&&group.room.leader&&zone.tomb&&pack.tombStage===group.room.stage&&group.room.phase==='map'){
+   group.act('fight',{stage:pack.tombStage,fight:group.room.fight});return true;
+  }
+  notify('Chỉ trưởng nhóm có thể chọn chốt trong phụ bản tổ đội.');return false;
+ }
+ encounterContext={...world.encounterForLevel(zone,pack,profile.level),tomb:!!zone.tomb,zoneId:zone.id,zoneName:zone.name,arenaId:pack.arenaId||(pack.members[0]?.type===world.TOMB_BOSS?A.TOMB_SANCTUM:A.chooseForZone(zone.id))};
  battleLaunched=false;init();showBattleLoading(()=>menus.show('battle'));return true;
 }
-function restartBattle(){if(!profile)return;if(encounterContext?.ranked)return notify('Trận xếp hạng không thể chơi lại.');if(encounterContext?.miniboss&&!globalThis.RemnantWorld.encounterAvailable(exploration.state,encounterContext.zoneId,encounterContext)){returnExploration();notify('Miniboss đang hồi sinh.');return;}init();notify('Đã bắt đầu lại giao tranh.');}
-function leaveBattle(){if(!profile)return;if(encounterContext?.ranked){if(!ended)finishRanked('loss');returnRanked();return;}epoch++;busy=false;cycleRunning=false;encounterContext=null;battleLaunched=false;init();menus.show('exploration');menus.refresh();notify('Đã rời chiến đấu. Không nhận phần thưởng.');}
-function returnExploration(){if(encounterContext?.ranked){if(ended)returnRanked();return;}if(!encounterContext||!ended||busy)return;encounterContext=null;battleLaunched=false;epoch++;init();menus.show('exploration');menus.refresh();}
+function restartBattle(){if(encounterContext?.party)return;if(!profile)return;if(encounterContext?.ranked)return notify('Trận xếp hạng không thể chơi lại.');if(encounterContext?.miniboss&&!globalThis.RemnantWorld.encounterAvailable(exploration.state,encounterContext.zoneId,encounterContext)){returnExploration();notify('Miniboss đang hồi sinh.');return;}init();notify('Đã bắt đầu lại giao tranh.');}
+function leaveBattle(){if(encounterContext?.party){group.open();return;}if(!profile)return;if(encounterContext?.ranked){if(!ended)finishRanked('loss');returnRanked();return;}epoch++;busy=false;cycleRunning=false;encounterContext=null;battleLaunched=false;init();menus.show('exploration');menus.refresh();notify('Đã rời chiến đấu. Không nhận phần thưởng.');}
+function returnExploration(){if(partyFight)return;if(encounterContext?.ranked){if(ended)returnRanked();return;}if(!encounterContext||!ended||busy)return;encounterContext=null;battleLaunched=false;epoch++;init();menus.show('exploration');menus.refresh();}
 function refreshHeroStats(){if(!mainHero||!profile)return;const stats=P.characterStats(profile),unit=mainHero,hp=unit.hp,mana=unit.mana,move=unit.move;Object.assign(unit,stats,{baseStats:{...stats},equipmentItems:P.equippedItems(profile),passives:{...stats.passiveFlags},maxhp:stats.health,maxMana:stats.energy,hp:battleLaunched?Math.min(hp,stats.health):stats.health,mana:battleLaunched?Math.min(mana,stats.energy):stats.energy,baseMove:stats.speed,maxMove:stats.speed,move:battleLaunched?Math.min(move,stats.speed):stats.speed});if(!battleLaunched)currentOrder=turnOrder(units());}
 function relocate(unit,point){const from={x:unit.x,y:unit.y};Object.assign(unit,point);globalThis.RemnantRobin.motion(unit,from,point,combatContext);M.sync(combatContext);globalThis.RemnantBruno.sync(combatContext);}
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -315,8 +472,8 @@ function enterGame(nextProfile,{test=false}={}){if(test&&(!testUnlocked||cloud?.
   const reward=K.syncSeason(profile,cloud.season);
   if(reward)notify('Thưởng mùa giải +'+E.format(reward)+' Relz');
  }
- $('#test-session-bar').hidden=!test;closeNewGamePrompt(false);const refunded=profile.refundedSkills;delete profile.refundedSkills;saveProfile();if(refunded)notify('Cây kỹ năng đã đổi: điểm cũ đã được hoàn lại. Hãy học và gắn kỹ năng mới.');$('#character-screen').hidden=true;battleLaunched=false;lastAdventure=null;encounterContext=null;exploration.reset();companionUI.reset();init();menus.reset();if(cloud?.active)menus.friends.start();if(!test&&profile.opening?.completed===false)startOpening();else if(K.normalize(profile).current?.status==='active')launchRanked();else menus.show('exploration');}
-function buildSkills(){const basic=hero.companionId||hero.sativaReanimated?hero.basic:R.basicAttack(battleProfile().classId);hero.basic=basic;if(!hero.companionId&&!hero.sativaReanimated){const active=P.learnedSkills(battleProfile());hero.activeSkills=[0,1,2,3].map(i=>active.find(skill=>skill.id===battleProfile().loadout[i])||null);}skills=[{id:'move',name:'Di chuyển',icon:'↗',type:'move',kind:'move'},basic,...M.skillList(hero,hero.activeSkills)].map((skill,index)=>skill?{...skill,key:String(index+1)}:null);itemAbilities=[0,1,2,3].map(i=>{const item=E.ability(profile,i);return item?{...item,key:['7','8','9','0'][i]}:null;});}
+ $('#test-session-bar').hidden=!test;closeNewGamePrompt(false);const refunded=profile.refundedSkills;delete profile.refundedSkills;saveProfile();if(refunded)notify('Cây kỹ năng đã đổi: điểm cũ đã được hoàn lại. Hãy học và gắn kỹ năng mới.');$('#character-screen').hidden=true;battleLaunched=false;lastAdventure=null;encounterContext=null;exploration.reset();companionUI.reset();init();menus.reset();if(cloud?.active){menus.friends.start();group.start();}if(!test&&profile.opening?.completed===false)startOpening();else if(K.normalize(profile).current?.status==='active')launchRanked();else menus.show('exploration');}
+function buildSkills(){const basic=hero.companionId||hero.sativaReanimated?hero.basic:R.basicAttack(battleProfile().classId);hero.basic=basic;if(!hero.companionId&&!hero.sativaReanimated){const active=P.learnedSkills(battleProfile());hero.activeSkills=[0,1,2,3].map(i=>active.find(skill=>skill.id===battleProfile().loadout[i])||null);}skills=[{id:'move',name:'Di chuyển',icon:'↗',type:'move',kind:'move'},basic,...M.skillList(hero,hero.activeSkills)].map((skill,index)=>skill?{...skill,key:String(index+1)}:null);itemAbilities=[0,1,2,3].map(i=>{const item=E.ability(partyFight?{itemLoadout:group.room.members[hero.seat??0].team.itemLoadout}:profile,i);return item?{...item,key:['7','8','9','0'][i]}:null;});}
 function placeUnits(){
  const occupied=[],displaced=[];
  // Preserve authored positions that already work before relocating any blocked unit.
@@ -341,25 +498,36 @@ function placeUnits(){
  }
 }
 function makeEnemy(member,index,count){
- const stats=globalThis.RemnantWorld.enemyStats(member,index,count),unit=C.makeActor(stats,{...stats,team:'enemy'});
+ const stats=globalThis.RemnantWorld.enemyStats(member,index,count);
+ if(partyFight){
+  const [hp,bossHP,attack,defense]=groupScale[partyProfiles.length],boss=member.type===globalThis.RemnantWorld.TOMB_BOSS;
+  stats.hp=stats.health=Math.round(stats.health*(boss?bossHP:hp));
+  for(const key of ['armor','magicResist'])stats[key]*=defense;
+  stats.resist=stats.magicResist;
+  stats.damageScale=(stats.damageScale??1)*attack;
+  stats.x=boss?15:12.2+3.4*(index%2);stats.y=boss?6:[2.4,1.9,5,5.8,7.6,9.6,10][index];
+ }
+ const unit=C.makeActor(stats,{...stats,team:'enemy'});
  unit.kit=N.kit(unit);unit.basic=unit.kit[0];
  return unit;
 }
 function init(){
+  $('#next-battle').disabled=false;
   if(!profile)return;thinkingActorId=null;cancelArenaPan();arenaCamera.x=0;arenaCamera.y=0;field.dataset.cameraX='0';field.dataset.cameraY='0';epoch++;questKills=new Set();battleTotals.clear();globalThis.RemnantUI.closeModal($('#battle-report'));arena=A.get(encounterContext?.arenaId);obstacles=arena.obstacles;buildTerrain();$('#battle-view').dataset.arena=arena.id;const locked=battleProfile(),stats=P.characterStats(locked),cls=CLASSES[locked.classId];
   hero=C.makeActor(stats,{id:'hero',name:locked.name,classId:locked.classId,gender:locked.gender,role:cls.role,x:4.5,y:7.5,icon:cls.icon,team:'hero',equipmentItems:P.equippedItems(locked)});
   mainHero=hero;
   enemies=encounterContext?.ranked?K.actors(arenaMatch().opponent.profile,'enemy'):encounterContext?encounterContext.members.map((member,index)=>makeEnemy(member,index,encounterContext.members.length)):[{type:'bandit',level:hero.level},{type:'archer',level:hero.level},{type:'shaman',level:hero.level}].map((member,index)=>makeEnemy(member,index,3));
-  allies=(encounterContext?.ranked?[]:Q.companions(profile,encounterContext)).map(id=>N.companion(id)).filter(Boolean);const party=CP.normalize(locked);if(party.activeId){const companion=CP.makeActor(locked,party.activeId);if(companion)allies.push(companion);}if(encounterContext?.ranked){const left=arenaMatch().side==='left';mainHero.x=left?3.5:16.5;mainHero.y=6;allies.forEach((a,i)=>Object.assign(a,{x:left?3.5:16.5,y:8+i}));enemies.forEach((a,i)=>Object.assign(a,{x:left?16.5:3.5,y:6+i*2}));}placeUnits();
+  allies=(encounterContext?.ranked?[]:Q.companions(profile,encounterContext)).map(id=>N.companion(id)).filter(Boolean);const party=CP.normalize(locked);if(party.activeId){const companion=CP.makeActor(locked,party.activeId);if(companion)allies.push(companion);}if(encounterContext?.ranked){const left=arenaMatch().side==='left';mainHero.x=left?3.5:16.5;mainHero.y=6;allies.forEach((a,i)=>Object.assign(a,{x:left?3.5:16.5,y:8+i}));enemies.forEach((a,i)=>Object.assign(a,{x:left?16.5:3.5,y:6+i*2}));}if(partyFight)partyRoster();placeUnits();
   $('#battle-view .page-title h1').textContent=encounterContext?.name||'Tàn tích Thạch Lâm';$('#battle-view .page-title .eyebrow').textContent=encounterContext?.zoneName||'CHƯƠNG I / RỪNG TÀN TRO';$('#field .map-label').textContent=(encounterContext?.zoneName||'THẠCH LÂM')+' · '+arena.name+' · 20 × 12m';$('#return-exploration').hidden=!encounterContext;$('#return-exploration').disabled=true;$('#next-battle').textContent=encounterContext?'Tiếp tục thám hiểm →':'Trận tiếp theo →';$('#again').hidden=false;$('#restart').hidden=false;$('#character-menu').hidden=!!encounterContext;if(encounterContext?.ranked){$('#restart').hidden=true;$('#again').hidden=true;$('#return-exploration').hidden=true;$('#next-battle').textContent='Về Đấu trường →';}
-  round=1;currentOrder=battleLaunched?R.rollInitiative(units()):turnOrder(units());turnIndex=0;cycleRunning=false;turn=currentOrder[0].id;unitHoverId=null;mode=null;selected=null;pending=null;hover=null;nav=null;busy=false;ended=false;started=false;confirmOpen=false;effects=[];$('#damage-numbers').replaceChildren();traps=[];zones=[];logEntries=[];cooldowns=hero.cooldowns;$('#result').hidden=true;$('#result-loot').replaceChildren();$('#result-loot').hidden=true;buildSkills();
+  if(partyFight){$('#again').hidden=$('#restart').hidden=$('#return-exploration').hidden=true;}
+  round=1;currentOrder=battleLaunched?R.rollInitiative(units(),fightRand):turnOrder(units());turnIndex=0;cycleRunning=false;turn=currentOrder[0].id;unitHoverId=null;mode=null;selected=null;pending=null;hover=null;nav=null;busy=false;ended=false;started=false;confirmOpen=false;effects=[];$('#damage-numbers').replaceChildren();traps=[];zones=[];logEntries=[];cooldowns=hero.cooldowns;$('#result').hidden=true;$('#result-loot').replaceChildren();$('#result-loot').hidden=true;buildSkills();
   if(battleLaunched)C.beginBattle(units(),currentOrder,combatContext);
   log(`${hero.name} · ${hero.classId} cấp ${hero.level} tiến vào tàn tích.`,true);log(`Lượt của bạn: ${hero.baseMove} m di chuyển, 1 Action và 1 Bonus Action.`);renderUI();if(battleLaunched)runTurnCycle(epoch);
 }
 function skillBy(id){let skill=id==='fighter-combo'?globalThis.RemnantMartial.comboSkill(hero):[...skills,...itemAbilities].find(skill=>skill?.id===id);skill=globalThis.RemnantMartial.skillFor(hero,skill);return skill?.ownerId==='cynthia'?{...skill,sourceMode:psychicSource,forceMode:psychicForce}:skill;}
 function itemRemaining(skill){return Math.max(0,Math.min(profile.consumables[skill.itemId]||0,encounterContext?.ranked?K.consumableRemaining(arenaMatch(),skill):Infinity));}
-function itemReason(skill){return E.itemUseReason(profile,skill.itemId,hero.level)||(encounterContext?.ranked&&K.consumableRemaining(arenaMatch(),skill)<=0?`Đã dùng hết ${K.CONSUMABLE_LIMIT} ${skill.name} trong trận Đấu trường này.`:'');}
-function canUse(skill){if(globalThis.RemnantSamaira.reason(hero,skill,combatContext))return false;if(globalThis.RemnantRobin.reason(hero,skill,combatContext))return false;if(globalThis.RemnantTide.reason(hero,skill,combatContext))return false;if(M.skillReason(hero,skill)||skill?.type==='bonus'&&hero?.statuses.mindFatigue)return false;if(hero?.statuses.madness||hero?.statuses.fear)return false;if(!hero||hero.hp<=0||!skill||busy||ended||!battleLaunched||activeView!=='battle'||turn!==hero?.id||!$('#character-screen').hidden)return false;if((skill.id==='attack'||skill.comboAttack)&&hero.statuses.disarm)return false;if(hero.statuses.silence&&skill.activation!=='item'&&!['attack','move','fighter-combo'].includes(skill.id))return false;if(Y.reason(hero,skill,combatContext))return false;if(skill.comboAttack&&!hero.comboReady)return false;if(skill.id==='move')return hero.move>.04;if(skill.type==='action'&&!hero.action||skill.type==='bonus'&&!hero.bonus)return false;if(hero.mana<C.skillCost(hero,skill)||cooldownRemaining(cooldowns[skill.id],hero.turnCount)>0)return false;if(skill.hpCost&&hero.hp<=Math.max(1,Math.floor(hero.maxhp*skill.hpCost)))return false;if(skill.minHealthRatio&&hero.hp<hero.maxhp*skill.minHealthRatio)return false;if(skill.dash&&(hero.statuses.root||R.effectiveStat(hero,'speed')===0))return false;if(skill.activation==='item'&&(itemReason(skill)||skill.healing&&(hero.hp===hero.maxhp||hero.statuses.disease)||skill.manaRestore&&hero.mana===hero.maxMana))return false;return true;}
+function itemReason(skill){if(partyFight&&applying)return '';return E.itemUseReason(profile,skill.itemId,hero.level)||(encounterContext?.ranked&&K.consumableRemaining(arenaMatch(),skill)<=0?`Đã dùng hết ${K.CONSUMABLE_LIMIT} ${skill.name} trong trận Đấu trường này.`:'');}
+function canUse(skill){if(!partyAllows())return false;if(globalThis.RemnantSamaira.reason(hero,skill,combatContext))return false;if(globalThis.RemnantRobin.reason(hero,skill,combatContext))return false;if(globalThis.RemnantTide.reason(hero,skill,combatContext))return false;if(M.skillReason(hero,skill)||skill?.type==='bonus'&&hero?.statuses.mindFatigue)return false;if(hero?.statuses.madness||hero?.statuses.fear)return false;if(!hero||hero.hp<=0||!skill||busy||ended||!battleLaunched||activeView!=='battle'||turn!==hero?.id||!$('#character-screen').hidden)return false;if((skill.id==='attack'||skill.comboAttack)&&hero.statuses.disarm)return false;if(hero.statuses.silence&&skill.activation!=='item'&&!['attack','move','fighter-combo'].includes(skill.id))return false;if(Y.reason(hero,skill,combatContext))return false;if(skill.comboAttack&&!hero.comboReady)return false;if(skill.id==='move')return hero.move>.04;if(skill.type==='action'&&!hero.action||skill.type==='bonus'&&!hero.bonus)return false;if(hero.mana<C.skillCost(hero,skill)||cooldownRemaining(cooldowns[skill.id],hero.turnCount)>0)return false;if(skill.hpCost&&hero.hp<=Math.max(1,Math.floor(hero.maxhp*skill.hpCost)))return false;if(skill.minHealthRatio&&hero.hp<hero.maxhp*skill.minHealthRatio)return false;if(skill.dash&&(hero.statuses.root||R.effectiveStat(hero,'speed')===0))return false;if(skill.activation==='item'&&(itemReason(skill)||skill.healing&&(hero.hp===hero.maxhp||hero.statuses.disease)||skill.manaRestore&&hero.mana===hero.maxMana))return false;return true;}
 function reason(skill){if(globalThis.RemnantSamaira.reason(hero,skill,combatContext))return globalThis.RemnantSamaira.reason(hero,skill,combatContext);if(globalThis.RemnantRobin.reason(hero,skill,combatContext))return globalThis.RemnantRobin.reason(hero,skill,combatContext);if(globalThis.RemnantTide.reason(hero,skill,combatContext))return globalThis.RemnantTide.reason(hero,skill,combatContext);if(M.skillReason(hero,skill))return M.skillReason(hero,skill);if(skill?.type==='bonus'&&hero?.statuses.mindFatigue)return 'Đang Mệt: không thể sử dụng Bonus Action trong lượt này.';if((skill.id==='attack'||skill.comboAttack)&&hero?.statuses.disarm)return 'Đang Giải Giới: không thể đánh thường.';if(hero?.statuses.fear)return 'Đang Hoảng Sợ: nhân vật tự chạy ra xa nguồn gây hiệu ứng.';if(hero?.statuses.stun||hero?.statuses.freeze||hero?.statuses.goldBind)return 'Đang '+(hero.statuses.freeze?'Đóng Băng':hero.statuses.goldBind?'Định Thân':'Choáng')+': không thể thao tác trong lượt này.';if(skill.type==='bonus'&&(hero?.statuses.paralysis||hero?.statuses.electricShock))return `Đang ${hero.statuses.electricShock?'Sốc Điện':'Tê Liệt'}: không thể sử dụng Bonus Action.`;if(hero?.statuses.silence&&skill.activation!=='item'&&!['attack','move','fighter-combo'].includes(skill.id))return 'Đang Câm Lặng: chỉ được đánh thường, di chuyển hoặc dùng vật phẩm.';if(!hero||busy||turn!==hero?.id)return 'Hãy chờ tới lượt của bạn.';if(Y.reason(hero,skill,combatContext))return Y.reason(hero,skill,combatContext);if(skill.id==='move')return 'Đã dùng hết quãng đường di chuyển.';const cd=cooldownRemaining(cooldowns[skill.id],hero.turnCount);if(cd>0)return `Kỹ năng hồi sau ${cd} lượt.`;if(skill.comboAttack&&!hero.comboReady)return 'Cần gây sát thương bằng Action trong lượt này.';if(skill.type==='action'&&!hero.action)return 'Bạn đã dùng Action trong lượt này.';if(skill.type==='bonus'&&!hero.bonus)return 'Bạn đã dùng Bonus Action trong lượt này.';if(hero.mana<C.skillCost(hero,skill))return `Thiếu ${pretty(C.skillCost(hero,skill)-hero.mana)} năng lượng.`;if(skill.hpCost&&hero.hp<=Math.max(1,Math.floor(hero.maxhp*skill.hpCost)))return 'Không đủ HP để chuyển hóa an toàn.';if(skill.minHealthRatio&&hero.hp<hero.maxhp*skill.minHealthRatio)return `Cần còn ít nhất ${skill.minHealthRatio*100}% Máu để sử dụng.`;if(skill.dash&&(hero.statuses.root||R.effectiveStat(hero,'speed')===0))return 'Không thể lướt khi đang bị ngăn di chuyển.';if(skill.activation==='item')return itemReason(skill)||(skill.healing?hero.statuses.disease?'Bệnh Tật ngăn hồi máu.':'Máu đang đầy.':'Năng lượng đang đầy.');return 'Không thể sử dụng lúc này.';}
 function stageChoice(choice){const tolerance=10/Math.max(1,S*mapBounds().scale);const same=pending&&pending.kind===choice.kind&&((pending.target&&choice.target&&pending.target.id===choice.target.id)||Math.hypot(pending.point.x-choice.point.x,(pending.point.y-choice.point.y)*FLOOR_Y)<=tolerance);if(same)confirmOpen=true;else{pending=choice;confirmOpen=false;}renderUI();}
 function stageMultiTarget(skill,unit){const choice=targetPending(skill,unit);if(!choice.valid){notify(choice.error);return;}const targets=pending?.kind===skill.id?(pending.targets||[pending.target].filter(Boolean)):[];if(targets.includes(unit)){pending={...choice,targets};confirmOpen=true;}else if(targets.length>=skill.maxTargets){confirmOpen=true;notify('Đã chọn đủ mục tiêu. Dùng dấu × trong khung xác nhận để bỏ một mục tiêu.');}else{pending={...choice,targets:[...targets,unit]};confirmOpen=false;}renderUI();}
@@ -382,7 +550,7 @@ function canTargetHero(){const skill=skillBy(mode);return !!skill&&!busy&&!ended
 function heroSelfTargeted(){return canTargetHero()&&pending?.target===hero;}
 function selectUnit(unit){
   if(ended||mode==='move')return;
-  if(isControlled(unit)&&unit.hp>0&&unit!==hero&&!mode){setControlled(unit);renderUI();return;}
+  if(!partyFight&&isControlled(unit)&&unit.hp>0&&unit!==hero&&!mode){setControlled(unit);renderUI();return;}
   if(unit===hero){if(!canTargetHero())return;selected=null;const skill=skillBy(mode);pending=skill.kind==='buff'?targetPending(skill,hero):selfChoice(skill);confirmOpen=true;renderUI();return;}
   if(selected===unit&&!mode){selected=null;renderUI();return;}selected=unit;if(busy||turn!==hero?.id){renderUI();return;}
   const skill=skillBy(mode);
@@ -419,12 +587,20 @@ function context(){
 function skillDescription(skill){if(skill.id==='move')return `${pretty(hero.maxMove)} m / lượt`;if(skill.activation==='item')return `Còn ${itemRemaining(skill)}`;return `${C.skillCost(hero,skill)} NL · ${skill.kind==='buff'?`S/${skill.range} m`:skill.kind==='self'?'S':`${skill.range} m`}`;}
 function resumeDestination(){if(battleLaunched&&!ended)return 'battle';if(exploration?.currentZone&&(!battleLaunched||lastAdventure==='exploration'))return 'exploration';return battleLaunched?'battle':null;}
 function renderHeroVitals(){$('#hero-hp').textContent=globalThis.RemnantUI.healthText(hero);globalThis.RemnantUI.renderHealthMeter($('#hero-hp-fill').parentElement,hero);$('#hero-mp').textContent=`${energyDisplay(hero.mana)} / ${energyDisplay(hero.maxMana)}`;$('#hero-mp-fill').style.width=clamp(hero.mana/hero.maxMana*100,0,100)+'%';$('#mana-meter').setAttribute('aria-valuenow',String(energyDisplay(hero.mana)));$('#mana-meter').setAttribute('aria-valuemax',String(energyDisplay(hero.maxMana)));}
-function renderUI(){if(!hero)return;buildSkills();renderTestControls();C.syncCompanionPassives(combatContext);const resume=resumeDestination();$('#battle-return-bar').hidden=!resume||activeView===resume;$('#battle-return-status').textContent=resume==='exploration'?`Thám hiểm ${exploration.zone.name} · Vị trí hiện tại được giữ`:ended?'Trận chiến đã kết thúc · Có thể quay lại xem kết quả':'Trận chiến đang diễn ra · Tiến trình vẫn được giữ';$('#resume-battle').textContent=resume==='exploration'?'← Quay lại thám hiểm':'← Quay lại trận chiến';globalThis.RemnantUI.hideTooltip($('.arena-portrait'));$('#round').textContent=String(round).padStart(2,'0');$('#phase').textContent=ended?'Kết thúc':thinkingActorId===turn?'Đang cân nhắc…':busy||turn!==hero?.id?'Đang hành động…':'Lượt của bạn';$('#hero-name').textContent=hero.name;$('#hero-name').dataset.combatName=combatNameKind(hero);$('#hero-class-label').textContent=`${hero.classId||hero.role||'Đồng minh'} · Lv.${hero.level}`;$('#hero-level-badge').textContent=hero.level;$('#portrait-icon').innerHTML=combatPortraitHTML(hero);$('#hero-xp').textContent=hero.sativaReanimated?`Hồi sinh · Còn ${hero.sativaReanimated.remaining} lượt riêng`:hero.companionId?`${hero.level} · ${CP.state(profile,hero.companionId).xp} XP`:profile.level>=R.MAX_LEVEL?`Cấp ${R.MAX_LEVEL} · Đã đạt giới hạn`:`Lv.${profile.level} · ${profile.xp} / ${xpRequired(profile.level)} XP`;
-  $('#turns').innerHTML=currentOrder.map((unit,index)=>`<button type="button" class="turn-token ${unit.id===turn?'current':''} ${unit.hp<=0?'dead':''}" data-team="${unit.team}" aria-label="Chọn ${escapeHTML(unit.name)}" aria-pressed="${selected===unit||unit===hero&&heroSelfTargeted()}" ${mode==='move'?'disabled':''} data-initiative-unit="${unit.id}" data-initiative-roll="${unit.initiative?.roll??''}" data-initiative-total="${unit.initiative?.total??''}" data-tooltip="${escapeHTML(unit.name)} · ${unit.role} · ${unit.initiative?`D20 ${unit.initiative.roll} + Nhanh nhẹn ${unit.initiative.agility} = ${unit.initiative.total}`:`Nhanh nhẹn ${Math.floor(unit.agility)} · Roll khi bắt đầu trận`}" data-tooltip-heading="Thứ tự hành động" tabindex="0"><span class="token-icon">${combatPortraitHTML(unit)}</span><span><b data-combat-name="${combatNameKind(unit)}">${escapeHTML(unit.name)}</b><small>${unit.id==='hero'?mainHero.classId:unit.team==='hero'?`Lv.${unit.level} · ĐỒNG MINH`:`${index+1} · ĐỊCH`} · ${unit.initiative?`Tổng ${unit.initiative.total}`:`NN ${Math.floor(unit.agility)}`}</small></span></button>`).join('');renderHeroVitals();$('#action-state').innerHTML=`${resourceIcon('action',hero.action)} Action ${hero.action?'1/1':'0/1'}`;$('#bonus-state').innerHTML=`${resourceIcon('bonus',hero.bonus)} Bonus ${hero.bonus?'1/1':'0/1'}`;$('#move-state').innerHTML=`<b>↗</b> ${hero.move.toFixed(1)} / ${pretty(hero.maxMove)} m`;$('#action-state').className=hero.action?'':'spent';$('#bonus-state').className=hero.bonus?'':'spent';
+function renderUI(){if(!hero)return;buildSkills();renderTestControls();C.syncCompanionPassives(combatContext);const resume=resumeDestination();$('#battle-return-bar').hidden=!resume||activeView===resume;$('#battle-return-status').textContent=resume==='exploration'?`Thám hiểm ${exploration.zone.name} · Vị trí hiện tại được giữ`:ended?'Trận chiến đã kết thúc · Có thể quay lại xem kết quả':'Trận chiến đang diễn ra · Tiến trình vẫn được giữ';$('#resume-battle').textContent=resume==='exploration'?'← Quay lại thám hiểm':'← Quay lại trận chiến';globalThis.RemnantUI.hideTooltip($('.arena-portrait'));$('#round').textContent=String(round).padStart(2,'0');$('#phase').textContent=ended?'Kết thúc':thinkingActorId===turn?'Đang cân nhắc…':busy||turn!==hero?.id?'Đang hành động…':partyFight&&!group.room?.members[hero.seat]?.self?'Lượt đồng đội':'Lượt của bạn';$('#hero-name').textContent=hero.name;$('#hero-name').dataset.combatName=combatNameKind(hero);$('#hero-class-label').textContent=`${hero.classId||hero.role||'Đồng minh'} · Lv.${hero.level}`;$('#hero-level-badge').textContent=hero.level;$('#portrait-icon').innerHTML=combatPortraitHTML(hero);$('#hero-xp').textContent=hero.sativaReanimated?`Hồi sinh · Còn ${hero.sativaReanimated.remaining} lượt riêng`:hero.companionId?`${hero.level} · ${CP.state(profile,hero.companionId).xp} XP`:profile.level>=R.MAX_LEVEL?`Cấp ${R.MAX_LEVEL} · Đã đạt giới hạn`:`Lv.${profile.level} · ${profile.xp} / ${xpRequired(profile.level)} XP`;
+  $('#turns').style.setProperty('--count',currentOrder.length);
+  $('#turns').innerHTML=currentOrder.map(unit=>`<button type="button" class="turn-token ${unit.id===turn?'current':''} ${unit.hp<=0?'dead':''}" data-team="${unit.team}" aria-label="Chọn ${escapeHTML(unit.name)}" aria-pressed="${selected===unit||unit===hero&&heroSelfTargeted()}" aria-disabled="${mode==='move'}" data-initiative-unit="${unit.id}" data-initiative-roll="${unit.initiative?.roll??''}" data-initiative-total="${unit.initiative?.total??''}" aria-description="${escapeHTML(unit.name)} · ${partyFight&&unit.companionId?escapeHTML(group.room?.members[unit.seat]?.handle||'')+' · ':''}${unit.role} · ${unit.initiative?`D20 ${unit.initiative.roll} + Nhanh nhẹn ${unit.initiative.agility} = ${unit.initiative.total}`:`Nhanh nhẹn ${Math.floor(unit.agility)} · Roll khi bắt đầu trận`}" tabindex="0"><span class="token-icon">${combatPortraitHTML(unit)}</span></button>`).join('');
+  const strip=$('#turns'),token=strip.querySelector('.current');
+  if(token&&strip.dataset.active!==turn&&strip.clientWidth){
+    strip.dataset.active=turn;
+    const frame=strip.getBoundingClientRect(),box=token.getBoundingClientRect();
+    if(box.left<frame.left||box.right>frame.right)strip.scrollLeft+=box.left-frame.left-(frame.width-box.width)/2;
+  }
+  renderHeroVitals();$('#action-state').innerHTML=`${resourceIcon('action',hero.action)} Action ${hero.action?'1/1':'0/1'}`;$('#bonus-state').innerHTML=`${resourceIcon('bonus',hero.bonus)} Bonus ${hero.bonus?'1/1':'0/1'}`;$('#move-state').innerHTML=`<b>↗</b> ${hero.move.toFixed(1)} / ${pretty(hero.maxMove)} m`;$('#action-state').className=hero.action?'':'spent';$('#bonus-state').className=hero.bonus?'':'spent';
   renderPartyTabs();renderSativaCorpses();renderPsychicControls();renderMartialControls();$('#battle-items').hidden=false;
   $('#skills').innerHTML=skills.map((skill,index)=>skillCard(skill,index)).join('');
   $('#battle-items').innerHTML=itemAbilities.map((skill,index)=>skill?skillCard(skill,index,true):`<span class="battle-item-empty" tabindex="0" data-tooltip="Gắn thuốc vào ô ${index+1} trong Túi đồ." data-tooltip-heading="Ô vật phẩm ${index+1}">+<small>${index+1}</small></span>`).join('');
-  document.querySelectorAll('#skills [data-id],#battle-items [data-id]').forEach(button=>button.onclick=()=>setMode(button.dataset.id));$('#end-turn').disabled=busy||ended||!battleLaunched||activeView!=='battle'||turn!==hero?.id;const [icon,detail]=context();$('#context-symbol').textContent=icon;$('#context-text').textContent=pending&&!confirmOpen?`${detail} Bấm lại vị trí hoặc mục tiêu để mở ✓ / ✕.`:detail;$('#map-hint').textContent=thinkingActorId===turn?'Đối thủ đang cân nhắc…':busy||turn!==hero?.id?'Nhân vật đang thực hiện lượt…':pending&&!confirmOpen?'Đã chọn · Bấm lại để mở ✓ / ✕':mode?skillBy(mode).name:'Dùng các nút hành động trong bảng nhân vật';$('#map-hint').hidden=ended;const killed=enemies.filter(unit=>unit.hp<=0).length;$('#kill-count').textContent=`${killed} / ${enemies.length}`;$('#kill-fill').style.width=killed/enemies.length*100+'%';renderTarget();renderHeroEffects();renderUnitButtons();renderHeroCombatStats();renderActionPopover();scheduleArenaFit();
+  document.querySelectorAll('#skills [data-id],#battle-items [data-id]').forEach(button=>button.onclick=()=>setMode(button.dataset.id));$('#end-turn').disabled=!partyAllows()||busy||ended||!battleLaunched||activeView!=='battle'||turn!==hero?.id;const [icon,detail]=context();$('#context-symbol').textContent=icon;$('#context-text').textContent=pending&&!confirmOpen?`${detail} Bấm lại vị trí hoặc mục tiêu để mở ✓ / ✕.`:detail;$('#map-hint').textContent=thinkingActorId===turn?'Đối thủ đang cân nhắc…':busy||turn!==hero?.id?'Nhân vật đang thực hiện lượt…':pending&&!confirmOpen?'Đã chọn · Bấm lại để mở ✓ / ✕':mode?skillBy(mode).name:'Dùng các nút hành động trong bảng nhân vật';$('#map-hint').hidden=ended;const killed=enemies.filter(unit=>unit.hp<=0).length;$('#kill-count').textContent=`${killed} / ${enemies.length}`;$('#kill-fill').style.width=killed/enemies.length*100+'%';renderTarget();renderHeroEffects();renderUnitButtons();renderHeroCombatStats();renderActionPopover();scheduleArenaFit();
 }
 function scheduleArenaFit(){if(arenaResizeQueued)return;arenaResizeQueued=true;requestAnimationFrame(()=>{arenaResizeQueued=false;if(activeView!=='battle'||$('#battle-view').hidden)return;const main=$('#battle-view'),context=main.querySelector('.context-bar'),note=main.querySelector('.bottom-note'),footer=context.getBoundingClientRect().height+note.getBoundingClientRect().height+(parseFloat(getComputedStyle(note).marginTop)||0),available=innerHeight-field.getBoundingClientRect().top-footer-(parseFloat(getComputedStyle(main).paddingBottom)||0)-12,height=Math.floor(Math.max(0,Math.min(available,innerHeight-(innerWidth<=720?354:294))));const panel=$('.combat-player-panel'),sideHeight=Math.floor(Math.max(0,innerHeight-panel.getBoundingClientRect().top-(parseFloat(getComputedStyle(main).paddingBottom)||0)-12));panel.style.setProperty('--combat-side-height',sideHeight+'px');if(field.style.getPropertyValue('--arena-height')!==height+'px')field.style.setProperty('--arena-height',height+'px');renderUnitButtons();if(confirmOpen)renderActionPopover();});}
 function statusText(unit){return [...Object.entries(unit.statuses||{}),...Object.entries(unit.buffs||{})].map(([type,status])=>`${status.name||STATUS_LABELS[status.type||type]||status.type||type} ${status.turns} (${status.sourceName||status.sourceId})`).join(' · ');}
@@ -510,7 +686,7 @@ const songBuffCues={courage:'courage',lifelineSong:'lifeline',carliaHarmony:'har
 function songArrival(key,source,target){
  pushFX(V.describe({id:'carlia-'+key,ownerId:'carlia'},source),source,target);
 }
-const combatContext={get activeActorId(){return turn;},get battleEnded(){return ended;},addReanimated(unit){R.rollInitiative([unit]);if(unit.team==='hero')allies.push(unit);else enemies.push(unit);},actors:()=>units(),moveAllowed:(unit,from,to)=>M.segmentAllowed(unit,from,to,combatContext),lineClear:(a,b)=>lineOfSight(a,b),terrainFree:(p,unit=hero)=>free(p,unit,false),log:text=>log(text),emit(type,data){if(type==='westSiphon')pushFX({lifeRay:true,westRay:true},data.target,data.source,'siphon');recordBattleStats(type,data);scheduleCombatInfo();globalThis.RemnantClassMotion?.onEvent(type,data,performance.now(),speed);const unit=data.target;if(type==='damage'){
+const combatContext={random:fightRand,get activeActorId(){return turn;},get battleEnded(){return ended;},addReanimated(unit){if(partyFight)unit.seat=units().find(a=>a.id===turn)?.seat;R.rollInitiative([unit],fightRand);if(unit.team==='hero')allies.push(unit);else enemies.push(unit);},actors:()=>units(),moveAllowed:(unit,from,to)=>M.segmentAllowed(unit,from,to,combatContext),lineClear:(a,b)=>lineOfSight(a,b),terrainFree:(p,unit=hero)=>free(p,unit,false),log:text=>log(text),emit(type,data){if(type==='westSiphon')pushFX({lifeRay:true,westRay:true},data.target,data.source,'siphon');recordBattleStats(type,data);scheduleCombatInfo();globalThis.RemnantClassMotion?.onEvent(type,data,performance.now(),speed);const unit=data.target;if(type==='damage'){
  if(data.effect==='thunderArmor'&&data.source)pushFX(V.describe({id:'zagreus-reflect'}),data.source,unit,'travel');
  if(unit.team==='enemy'&&!unit.sativaReanimated&&!unit.magnetAnchor&&unit.hp===0&&encounterContext?.zoneId&&!encounterContext.tomb&&!questKills.has(unit.id)){questKills.add(unit.id);const beforeItems=new Map(Q.questItems(profile).map(i=>[i.id,i.amount]));if(Q.recordKill(profile,encounterContext.zoneId,unit.foeType,Math.random,unit.level)){saveProfile();const gained=Q.questItems(profile).find(i=>i.amount>(beforeItems.get(i.id)||0));if(gained)notify(`+1 ${gained.name} · ${gained.amount} / ${gained.required}`);else if(unit.foeType==='alpha'&&Q.state(profile,'forest-vargan').status==='ready')notify('Đã tiêu diệt Sói Vương Vargan. Trở về Mickey để nhận thưởng.');else if(unit.foeType==='krokk'&&Q.state(profile,'rear-krokk').status==='ready')notify('Đã tiêu diệt Cá Sấu Chúa Krokk. Trở về Ivan để nhận thưởng.');else if(Q.state(profile,'irrawaThreat').status==='ready')notify('Đã hoàn thành Thanh trừ hiểm họa. Trở về Tu sĩ Von Schwarzer để nhận thưởng.');}}unit.hit=performance.now();if(data.absorbed)floating(unit,`◇ ${data.absorbed}`,'#a6e2da');if(data.amount)floatingDamage(unit,data.amount,data.type,data.critical);if(data.effect)pushFX({...V.statusDef(data.effect,data.source),status:true},data.source||unit,unit);if(data.critical)pushFX({style:'stab',color:'#ffb86b',radius:0,area:false,ground:false},unit,unit);}if(type==='waterBurst')tideCue('burst',data.source,unit);if(type==='fleurReturn'){floating(unit,`+${pretty(data.amount)}m`,'#92e8ed');tideCue('return',unit,unit);}if(type==='cooldownReset'){floating(unit,'HỒI CHIÊU','#a2e8ff');pushFX(V.statusDef('tidalForce',unit),unit,unit);}if(type==='revive'){floating(unit,`HỒI SINH +${data.amount}`,'#a8f0e6');if(data.source?.companionId==='fleurdelys')tideCue('rebirth',data.source,unit,{revive:true});else pushFX(V.statusDef('lifeFlow',unit),data.source||unit,unit);}if(type==='zagMove'){unit.zagMotion={projection:FLOOR_Y,from:data.from,to:data.to,start:performance.now(),duration:240/speed};pushFX(V.describe({id:'zagreus-step',ownerId:'zagreus',zagExpansion:true},unit),data.from,data.to,'transit');}
  if(type==='wrathLeap'){unit.wrathMotion={projection:FLOOR_Y,from:data.from,to:data.to,start:performance.now(),duration:320/speed};pushFX(V.describe(data.skill||{id:'wrathnar-crash',ownerId:'wrathnar',wrathExpansion:true,radius:1.8},unit),data.from,data.to,'transit');}
@@ -603,7 +779,7 @@ function triggerTraps(unit,from={x:unit.x,y:unit.y}){
 }
 async function animateMove(unit,path,token,forced=false,motionSkill=null){
  const shedRoses=forced?null:V.roseTrail(unit,(def,at)=>pushFX(def,at,at));
- if(!forced)globalThis.RemnantClassMotion?.beginMove(unit,motionSkill,path,performance.now(),speed);unit.fxMoveStart=performance.now();unit.fxForcedMove=forced;for(let index=1;index<path.length;index++){if(unit.hp<=0||!forced&&(unit.statuses.root||unit.statuses.entangle||unit.statuses.freeze||unit.statuses.stun||unit.statuses.goldBind))break;const from={x:unit.x,y:unit.y},to=path[index],distance=dist(from,to);if(distance<.005)continue;const duration=distance*165/speed,start=performance.now();let stopped=false;await new Promise(resolve=>{function tick(now){if(token!==epoch)return resolve();const previous={x:unit.x,y:unit.y};const progress=Math.min(1,(now-start)/duration);const desired={x:from.x+(to.x-from.x)*progress,y:from.y+(to.y-from.y)*progress},fieldClipped=M.clip(unit,previous,desired,combatContext),clipped=M.moveSegment(unit,previous,fieldClipped,combatContext,{forced});unit.x=clipped.x;unit.y=clipped.y;shedRoses?.(previous,unit);const fieldStopped=dist(clipped,desired)>.0001;M.sync(combatContext);globalThis.RemnantBruno.sync(combatContext,{moved:unit,from:previous});unit.fxRear=to.y-from.y<-.02;unit.fxFacing=to.x-from.x<-.01?-1:to.x-from.x>.01?1:unit.fxCast?.moveReverse?unit.fxCast.moveFacing:unit.fxFacing||1;if(unit.fxCast?.moveReverse){unit.fxFacing*=-1;unit.fxRear=!unit.fxRear;}unit.fxStride=(unit.fxStride||0)+dist(previous,unit)/2.2;unit.walk=unit.fxStride||.001;checkZones(unit,previous);
+ if(!forced)globalThis.RemnantClassMotion?.beginMove(unit,motionSkill,path,performance.now(),speed);unit.fxMoveStart=performance.now();unit.fxForcedMove=forced;for(let index=1;index<path.length;index++){if(unit.hp<=0||!forced&&(unit.statuses.root||unit.statuses.entangle||unit.statuses.freeze||unit.statuses.stun||unit.statuses.goldBind))break;const from={x:unit.x,y:unit.y},to=path[index],distance=dist(from,to);if(distance<.005)continue;const duration=distance*165/speed,start=performance.now();let stopped=false;await new Promise(resolve=>{function tick(now){if(token!==epoch)return resolve();const previous={x:unit.x,y:unit.y};const progress=partyFight?Math.min(1,(tick.step=(tick.step||0)+1)/Math.ceil(distance/.11)):Math.min(1,(now-start)/duration);const desired={x:from.x+(to.x-from.x)*progress,y:from.y+(to.y-from.y)*progress},fieldClipped=M.clip(unit,previous,desired,combatContext),clipped=M.moveSegment(unit,previous,fieldClipped,combatContext,{forced});unit.x=clipped.x;unit.y=clipped.y;shedRoses?.(previous,unit);const fieldStopped=dist(clipped,desired)>.0001;M.sync(combatContext);globalThis.RemnantBruno.sync(combatContext,{moved:unit,from:previous});unit.fxRear=to.y-from.y<-.02;unit.fxFacing=to.x-from.x<-.01?-1:to.x-from.x>.01?1:unit.fxCast?.moveReverse?unit.fxCast.moveFacing:unit.fxFacing||1;if(unit.fxCast?.moveReverse){unit.fxFacing*=-1;unit.fxRear=!unit.fxRear;}unit.fxStride=(unit.fxStride||0)+dist(previous,unit)/2.2;unit.walk=unit.fxStride||.001;checkZones(unit,previous);
  const blocked=fieldStopped||unit.hp<=0||unit.statuses.goldBind||unit.statuses.stun||unit.statuses.freeze||Y.triggerWires(unit,previous,combatContext)||triggerTraps(unit,previous);
  if(forced)CP.forcedStep(unit,previous,combatContext);
  if(blocked||unit.hp<=0){stopped=true;return resolve();}if(progress<1)requestAnimationFrame(tick);else resolve();}requestAnimationFrame(tick);});if(token!==epoch||stopped)break;}unit.fxMoveStopGait=globalThis.RemnantActors?.motion(unit,performance.now()).gait??1;unit.walk=0;unit.fxMoveStop=performance.now();delete unit.fxForcedMove;renderUnitButtons();}
@@ -716,6 +892,9 @@ function finishCheck(){
  $('#result').hidden=false;$('#next-battle').hidden=!win&&!encounterContext;
  $('#result-title').textContent=win?(boss||encounterContext?.miniboss?`${encounterContext.name} đã bị đánh bại`:tomb?'Đã giải phóng chốt Cổ Mộ':'Tàn tích đã được giải phóng'):`${mainHero.name} đã gục ngã`;
  renderBattleLoot([]);
+ if(partyFight){
+  partyFight.result=win;$('#next-battle').disabled=true;$('#result-text').textContent='Đang đồng bộ kết quả tổ đội…';renderUI();return true;
+ }
  if(win){
   const firstWin=!encounterContext||exploration.complete(encounterContext.id,{save:!tomb});
   const relz=firstWin?E.reward(encounterContext?.members||enemies.filter(a=>!a.sativaReanimated)):0;
@@ -738,8 +917,12 @@ function finishCheck(){
  if(encounterContext){$('#return-exploration').disabled=false;$('#again').hidden=win;$('#restart').hidden=win;}
  log(win?'Chiến thắng!':'Thất bại. Hãy thử lại.',true);renderUI();return true;
 }
-async function execute(){
+async function execute(replay=false){
  if(!pending||!confirmOpen||!pending.valid||busy||ended||turn!==hero?.id)return;
+ if(partyFight&&replay!==true){
+  const p=pending.aim||pending.point||pending.target||hero;
+  return submitParty({type:'cast',skill:mode,source:psychicSource,force:psychicForce,target:pending.target?.id,targets:pending.targets?.map(a=>a.id),point:{x:p.x,y:p.y}});
+ }
  let choice=pending;let skill=skillBy(mode);if(skill?.zagExpansion){const error=globalThis.RemnantZagreus.castReason(hero,skill,choice.target?[choice.target]:[],{...combatContext,castPoint:choice.point});if(error)return notify(error);}if(skill?.wrathExpansion){const error=globalThis.RemnantWrathnar.castReason(hero,skill,choice.target?[choice.target]:[],{...combatContext,castPoint:choice.point});if(error)return notify(error);}if(skill?.sativaExpansion){const error=globalThis.RemnantSativa.castReason(hero,skill,choice.target?[choice.target]:[],{...combatContext,castPoint:choice.point});if(error)return notify(error);}if(skill?.samairaExpansion){const error=globalThis.RemnantSamaira.castReason(hero,skill,skill.samairaBind?[choice.target]:choice.target?[choice.target]:[],{...combatContext,castPoint:choice.point});if(error)return notify(error);}if(skill?.psychicKit){const fresh=Y.choice(hero,skill,choice.aim||choice.target||choice.point,combatContext);if(!fresh.valid)return notify(fresh.error);choice=fresh;}if(skill?.grapple){const fresh=areaChoice(skill,choice.aim||choice.point);if(!fresh.valid)return notify(fresh.error||'Không có điểm móc hợp lệ.');choice=fresh;}if(!canUse(skill))return notify(reason(skill));const robinReason=globalThis.RemnantRobin.castReason(hero,skill,choice.target?[choice.target]:[],{...combatContext,castPoint:choice.point});if(robinReason)return notify(robinReason);const tideReason=globalThis.RemnantTide.castReason(hero,skill,choice.target?[choice.target]:[],combatContext);if(tideReason)return notify(tideReason);const brunoReason=globalThis.RemnantBruno.castReason(hero,skill,choice.target?[choice.target]:[],{...combatContext,castPoint:choice.point});if(brunoReason)return notify(brunoReason);if(skill.kind==='enemy'&&choice.target&&!targetPending(skill,choice.target).valid)return notify('Mục tiêu không còn hợp lệ. Hãy chọn lại.');if(skill.kind==='buff'&&!targetPending(skill,choice.target).valid)return notify('Mục tiêu không còn hợp lệ. Hãy chọn lại.');if(skill.revive&&choice.target.hp<=0&&!C.revivePoint(hero,choice.target,combatContext))return notify('Không có vị trí trống để hồi sinh đồng minh.');if(skill.maxTargets){for(const target of choice.targets||[choice.target])if(!target||target.hp<=0||!targetPending(skill,target).valid)return notify('Một mục tiêu đã không còn hợp lệ. Hãy chọn lại.');}
  // Revalidate a landing before consuming any resource.
  const destination=skill.dash?dashChoice(skill,choice.point).point:skill.teleportToTarget?landingNear(choice.target):skill.teleport?choice.point:null;
@@ -747,7 +930,13 @@ async function execute(){
  if(skill.dash&&dist(hero,destination)<=.05)return notify('Không còn đường lướt trống.');
  if((skill.teleportToTarget||skill.teleport||skill.dash)&&(!destination||!free(destination,hero)||!M.segmentAllowed(hero,hero,destination,combatContext)))return notify('Không còn vị trí dịch chuyển hợp lệ.');
  skill={...skill,castManaSpent:C.skillCost(hero,skill)};const token=epoch;busy=true;started=true;pending=null;confirmOpen=false;
- if(skill.activation==='item'){if(encounterContext?.ranked){if(!K.consumeFromBag(profile,arenaMatch(),skill.itemSlot,hero.level)){busy=false;return resetChoice();}}else if(!E.consume(profile,skill.itemSlot,hero.level)){busy=false;return resetChoice();}saveProfile();}
+ if(skill.activation==='item'){if(partyFight){
+  const key=partyFight.id+'-'+partyFight.at;
+  if(group.room.members[hero.seat].self&&!profile.tombParty.used.includes(key)){
+   if(profile.consumables[skill.itemId]>0)profile.consumables[skill.itemId]--;
+   profile.tombParty.used.push(key);
+  }
+ }else if(encounterContext?.ranked){if(!K.consumeFromBag(profile,arenaMatch(),skill.itemSlot,hero.level)){busy=false;return resetChoice();}}else if(!E.consume(profile,skill.itemSlot,hero.level)){busy=false;return resetChoice();}saveProfile();}
  if(skill.id!=='move'){C.paySkillCost(hero,skill,combatContext);if(skill.type==='action')hero.action=false;else hero.bonus=false;if(skill.cd)cooldowns[skill.id]=createCooldown(hero.turnCount,skill.cd);if(skill.hpCost){const cost=Math.max(1,Math.floor(hero.maxhp*skill.hpCost));hero.hp-=cost;floating(hero,`−${cost} Máu`,'#e3b2a5');}}
  if(skill.grapple)hero.brunoHookStart={x:hero.x,y:hero.y,turn:hero.turnCount};
  const brunoScope=globalThis.RemnantBruno.beginCast(hero,skill,combatContext),castContext={...combatContext,brunoCast:brunoScope};
@@ -899,7 +1088,7 @@ async function madnessAction(unit,token){
   const target=unit.action&&!unit.statuses.disarm?M.victims(unit,basic,combatContext)[0]:null;
   if(target){unit.action=false;await playSkill(unit,basic,target,token);if(token!==epoch)return;const result=C.resolveCast(unit,basic,[target],combatContext);skillImpact(unit,basic,target,result);await resolveKnockbacks(unit,token);log(`${unit.name} Điên Loạn, đánh thường ${target.name}.`);return;}
   if(unit.move<.05||unit.statuses.root||unit.statuses.entangle||R.effectiveStat(unit,'speed')===0)break;
-  const angle=Math.random()*Math.PI*2,length=Math.min(.65,unit.move),map=navigate(unit);let route=null;
+  const angle=fightRand()*Math.PI*2,length=Math.min(.65,unit.move),map=navigate(unit);let route=null;
   for(let attempt=0;attempt<12&&!route;attempt++){const a=angle+attempt*Math.PI/6,p={x:unit.x+Math.cos(a)*length,y:unit.y+Math.sin(a)*length};const candidate=routeTo(p,map);if(candidate&&candidate.length>.04&&candidate.length<=unit.move+.001)route=candidate;}
   if(!route)break;unit.move=Math.max(0,unit.move-route.length);await animateMove(unit,route.path,token);if(unit.statuses.stun||unit.statuses.freeze||unit.statuses.goldBind)break;
  }
@@ -1103,9 +1292,9 @@ function renderMartialControls(){
 function renderPsychicControls(){let host=$('#psychic-controls');if(!host){host=document.createElement('section');host.id='psychic-controls';host.className='psychic-controls';host.setAttribute('aria-label','Nguồn thi triển tâm lực');$('#battle-items').before(host);}const skill=skillBy(mode);host.hidden=!(skill?.psychicOrigin||skill?.psychicForce);if(host.hidden){host.replaceChildren();return;}host.innerHTML=skill.psychicForce?`<small>TỪ TÂM KIẾM</small><div><button data-psychic-force="push" aria-pressed="${psychicForce==='push'}">Đẩy 1.5m</button><button data-psychic-force="pull" aria-pressed="${psychicForce==='pull'}">Kéo về mốc 1.5m</button></div>`:`<small>NGUỒN THI TRIỂN</small><div><button data-psychic-source="self" aria-pressed="${psychicSource==='self'}">Cynthia</button><button data-psychic-source="anchor" aria-pressed="${psychicSource==='anchor'}" ${Y.usableAnchor(hero)?'':'disabled'}>Tâm Kiếm</button></div>`;host.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.psychicSource)psychicSource=b.dataset.psychicSource;if(b.dataset.psychicForce)psychicForce=b.dataset.psychicForce;if(pending)pending=Y.choice(hero,skillBy(mode),pending.aim||pending.target||pending.point,combatContext);renderUI();});}
 function renderPartyTabs(){
  let host=$('#combat-party-tabs');if(!host){$('.command-panel').insertAdjacentHTML('afterbegin','<div id="combat-party-tabs" class="combat-party-tabs" aria-label="Nhân vật điều khiển"></div>');host=$('#combat-party-tabs');}
- const party=units().filter(isControlled),revive=skillBy(mode)?.revive;host.hidden=party.length<2;
+ const revive=skillBy(mode)?.revive,party=units().filter(u=>isControlled(u)&&(!partyFight||revive||group.room.members[u.seat]?.self));host.hidden=party.length<2;
  host.innerHTML=party.map(a=>`<button data-control-actor="${a.id}" aria-pressed="${a===hero}" ${busy||a.hp<=0&&!revive?'disabled':''}>${a.companionId?CP.CATALOG[a.companionId].icon||'⚓':'♟'} ${combatNameHTML(a)}<small>${a.hp<=0?'Đã hạ gục':a.id===turn?'Đến lượt':'Chờ lượt'}</small></button>`).join('');
- host.querySelectorAll('[data-control-actor]').forEach(b=>b.onclick=()=>{if(busy)return;const actor=party.find(a=>a.id===b.dataset.controlActor);if(!actor)return;if(revive){selectUnit(actor);return;}if(actor.hp>0){setControlled(actor);renderUI();}});
+ host.querySelectorAll('[data-control-actor]').forEach(b=>b.onclick=()=>{if(busy)return;const actor=party.find(a=>a.id===b.dataset.controlActor);if(!actor)return;if(revive){selectUnit(actor);return;}if(partyFight)return;if(actor.hp>0){setControlled(actor);renderUI();}});
  let targets=$('#revive-targets');if(!targets){host.insertAdjacentHTML('afterend','<section id="revive-targets" class="revive-targets" aria-label="Chọn đồng đội hồi sinh" hidden></section>');targets=$('#revive-targets');}
  targets.hidden=!revive||busy||ended||turn!==hero.id;if(targets.hidden){targets.replaceChildren();return;}
  const skill=skillBy(mode),allies=units().filter(a=>a.team===hero.team&&(a.hp>0||!a.summonerId));
@@ -1117,9 +1306,9 @@ function renderSativaCorpses(){let host=$('#sativa-corpses');if(!host){host=docu
 
 let summonSerial=0;
 function queueSummon(unit){
- R.rollInitiative([unit]);currentOrder=[...currentOrder.slice(0,turnIndex+1),...turnOrder([...currentOrder.slice(turnIndex+1),unit])];
+ R.rollInitiative([unit],fightRand);currentOrder=[...currentOrder.slice(0,turnIndex+1),...turnOrder([...currentOrder.slice(turnIndex+1),unit])];
 }
-function spawnCompanionSummon(source,definition,point){for(const old of units().filter(a=>a.summonerId===source.id))old.hp=0;C.syncCompanionPassives(combatContext);const dog=CP.summon(source,definition,point);dog.id+='-'+(++summonSerial);dog.team=source.team;if(source.team==='enemy'){dog.rankedAI=!!encounterContext?.ranked;dog.kit=[dog.basic];enemies.push(dog);}else allies.push(dog);C.syncCompanionPassives(combatContext);queueSummon(dog);pushFX({style:'curse',color:'#bc86ee',radius:.8,area:true,ground:true},point,point);return dog;}
+function spawnCompanionSummon(source,definition,point){for(const old of units().filter(a=>a.summonerId===source.id))old.hp=0;C.syncCompanionPassives(combatContext);const dog=CP.summon(source,definition,point);dog.id+='-'+(++summonSerial);dog.team=source.team;if(partyFight)dog.seat=source.seat;if(source.team==='enemy'){dog.rankedAI=!!encounterContext?.ranked;dog.kit=[dog.basic];enemies.push(dog);}else allies.push(dog);C.syncCompanionPassives(combatContext);queueSummon(dog);pushFX({style:'curse',color:'#bc86ee',radius:.8,area:true,ground:true},point,point);return dog;}
 function expireSummons(actor){for(const dog of units().filter(a=>a.summonerId&&a.species==='soulHound'&&a.hp>0)){const owner=units().find(a=>a.id===dog.summonerId);if(actor===owner&&actor.hp>0&&actor.turnCount>dog.createdSourceTurn||actor===dog&&(!owner||owner.hp<=0)){dog.summonTurns--;if(dog.summonTurns<=0){dog.hp=0;globalThis.RemnantSamaira.departed(dog,combatContext);log('Quỷ Cẩu trở về dạng chó bông.');}}}}
 async function runTurnCycle(token){
   if(cycleRunning)return;cycleRunning=true;
@@ -1135,11 +1324,12 @@ async function runTurnCycle(token){
     }
   }finally{if(token===epoch)cycleRunning=false;}
 }
-async function endTurn(){
+async function endTurn(replay=false){
+  if(partyFight&&replay!==true)return submitParty({type:'end'});
   if(!hero||busy||cycleRunning||ended||activeView!=='battle'||turn!==hero?.id||!$('#character-screen').hidden)return;
   const token=epoch;busy=true;resetChoice();started=true;hero.action=false;hero.bonus=false;log(`${hero.name} kết thúc lượt.`);await finishActorTurn(hero);turnIndex++;await runTurnCycle(token);
 }
-function canEquip(){if(battleTransition)return false;if(profile?.ranked?.current?.status==='active')return false;return hero&&(!battleLaunched||ended)&&!busy;}
+function canEquip(){if(group.locked)return false;if(battleTransition)return false;if(profile?.ranked?.current?.status==='active')return false;return hero&&(!battleLaunched||ended)&&!busy;}
 function openTree(){menus.show('skills');}
 function free(p,mover,includeUnits=true){if(mover&&!M.pointAllowed(mover,p,combatContext))return false;if(p.x<.45||p.x>MW-.45||p.y<.6||p.y>MH-.55)return false;if(A.blocksPoint(obstacles,p,.35))return false;return !includeUnits||!units().some(u=>u!==mover&&u.hp>0&&!u.nonBlocking&&dist(p,u)<UNIT_SPACING);}
 function lineFree(a,b,mover,unitsToo=true){if(!M.segmentAllowed(mover,a,b,combatContext))return false;const d=dist(a,b),n=Math.ceil(d/.1);for(let i=1;i<=n;i++){const p={x:a.x+(b.x-a.x)*i/n,y:a.y+(b.y-a.y)*i/n};if(!free(p,mover,unitsToo))return false;}return true;}
@@ -1264,12 +1454,34 @@ function drawEffects(now,floor){
   if(floor)continue;
   if(e.type==='text'){ctx.save();ctx.globalAlpha=1-p*p;ctx.font=`${e.weight||600} 23px "Be Vietnam Pro",sans-serif`;ctx.textAlign='center';ctx.shadowBlur=5;ctx.shadowColor='#102117';ctx.fillStyle=e.color;ctx.fillText(e.text,e.a.x*S,e.a.y*S-25-p*40);ctx.restore();}}}
 
+// Trace the animated silhouette without outlining the ground shadow or the HP bar.
+let outlineLayer;
+function drawHoverOutline(art,unit,x,y,height,time){
+ if(!outlineLayer){
+  const surface=document.createElement('canvas');
+  surface.width=surface.height=384;
+  outlineLayer=surface.getContext('2d');
+ }
+ const mask=outlineLayer;
+ mask.clearRect(0,0,384,384);
+ art.draw(mask,unit,192,246,height,time,{shadow:false});
+ mask.save();mask.globalCompositeOperation='source-in';mask.fillStyle='#fffbd4';mask.fillRect(0,0,384,384);mask.restore();
+ ctx.save();ctx.shadowColor='#ffc342';ctx.shadowBlur=10;
+ ctx.drawImage(mask.canvas,x-192,y-246);
+ ctx.shadowBlur=0;
+ for(let i=0;i<8;i++){
+  const a=i*Math.PI/4;
+  ctx.drawImage(mask.canvas,x-192+2*Math.cos(a),y-246+2*Math.sin(a));
+ }
+ ctx.restore();
+}
 function drawUnit(unit,time){if(unit.magnetAnchor){globalThis.RemnantZagreus.drawAnchor(ctx,unit,unit.x*S,unit.y*S,time);ctx.fillStyle='#15231e';ctx.fillRect(unit.x*S-25,unit.y*S-56,50,5);globalThis.RemnantUI.drawHealthBar(ctx,unit,unit.x*S-25,unit.y*S-56);return;}const art=globalThis.RemnantActors,x=unit.x*S,y=unit.y*S;if(!art?.texture(art.identity(unit).sheet))return drawLegacyUnit(unit,time);const active=unit.id===turn,isHero=unit===hero,height=80*art.heightFor(unit);
  // Keep indicators and HP attached to the moving sprite during pursuit.
  const rush=unit.fxRobinRush||unit.samairaMotion||unit.zagMotion||unit.wrathMotion;
  const pose=rush&&time<rush.start+rush.duration?art.layout(unit,x,y,height,time):null;
  const ox=pose?.groundX||0,oy=pose?.groundY||0;
- ctx.save();if(pose)ctx.translate(ox,oy);if(unitHoverId===unit.id)art.indicator(ctx,unit,x,y,height,time,{selected:false});if(unit.hp>0||skillBy(mode)?.revive&&unit.team===hero.team){if(isHero?heroSelfTargeted():active||selected===unit||pending?.targets?.includes(unit)||unitHoverId===unit.id){art.indicator(ctx,unit,x,y,height,time,{selected:selected===unit||pending?.targets?.includes(unit)||isHero&&heroSelfTargeted()});}const choice=skillBy(mode),point=choice?previewPoint(choice):null;if(choice&&R.isArea(choice)&&point&&R.affected(choice,hero,choice.kind==='self'?hero:point,[unit]).length&&(!isHero||choice.areaHealing||choice.areaShield)){art.indicator(ctx,unit,x,y,height,time,{selected:false,preview:true});}}
+ ctx.save();if(pose)ctx.translate(ox,oy);if(unit.hp>0||skillBy(mode)?.revive&&unit.team===hero.team){if(isHero?heroSelfTargeted():active||selected===unit||pending?.targets?.includes(unit)||unitHoverId===unit.id){art.indicator(ctx,unit,x,y,height,time,{selected:selected===unit||pending?.targets?.includes(unit)||isHero&&heroSelfTargeted()});}const choice=skillBy(mode),point=choice?previewPoint(choice):null;if(choice&&R.isArea(choice)&&point&&R.affected(choice,hero,choice.kind==='self'?hero:point,[unit]).length&&(!isHero||choice.areaHealing||choice.areaShield)){art.indicator(ctx,unit,x,y,height,time,{selected:false,preview:true});}}
+ if(unitHoverId===unit.id)drawHoverOutline(art,unit,x-ox,y-oy,height,time);
  art.draw(ctx,unit,x-ox,y-oy,height,time);if(unit.hp>0){const barY=y-height-9;ctx.fillStyle='#101c19dd';ctx.fillRect(x-26,barY-1,52,7);ctx.fillStyle='#25352c';ctx.fillRect(x-25,barY,50,5);globalThis.RemnantUI.drawHealthBar(ctx,unit,x-25,barY);}ctx.restore();}
 function drawLegacyUnit(unit,time){if(unit.hp<=0){ctx.save();ctx.globalAlpha=.35;ellipse(ctx,unit.x*S,unit.y*S,21,10,'#201f18');ctx.restore();return;}const x=unit.x*S,y=unit.y*S,isHero=unit===hero,active=unit.id===turn,role=unit.classId||unit.archetype||unit.id;if(['bat','crocodile','darktree','bird','infected','darkSorcerer'].includes(unit.species)){const pose=V.pose(unit,time,S);ctx.save();ctx.translate(pose.x,pose.y);if(active||selected===unit||pending?.targets?.includes(unit)||unitHoverId===unit.id){ctx.strokeStyle='#e0c58b';ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(x,y+3,30,15,0,0,Math.PI*2);ctx.stroke();}A.drawCreature(ctx,unit.species,x,y,unit.rank==='miniboss'?(unit.foeType==='racule'?52:44):['infected','darkSorcerer'].includes(unit.species)?42:34,time,unit.rank==='miniboss');const barY=y-(unit.species==='crocodile'?48:68);ctx.fillStyle='#142a20';ctx.fillRect(x-25,barY,50,5);globalThis.RemnantUI.drawHealthBar(ctx,unit,x-25,barY);ctx.restore();return;}if(unit.species==='wolf'){const pose=V.pose(unit,time,S);ctx.save();ctx.translate(pose.x,pose.y);ellipse(ctx,x,y+4,28,11,'#10201680');if(isHero?heroSelfTargeted():active||selected===unit||pending?.targets?.includes(unit)||unitHoverId===unit.id){ctx.strokeStyle='#e0c58b';ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(x,y+3,30,15,0,0,Math.PI*2);ctx.stroke();}ctx.fillStyle='#969b8a';ctx.beginPath();ctx.ellipse(x,y-18,25,12,-.1,0,Math.PI*2);ctx.fill();ctx.fillRect(x-19,y-16,6,19);ctx.fillRect(x+11,y-16,6,19);ctx.beginPath();ctx.moveTo(x+14,y-23);ctx.lineTo(x+27,y-42);ctx.lineTo(x+35,y-21);ctx.fill();ctx.fillStyle='#273c30';ctx.fillRect(x-25,y-60,50,5);globalThis.RemnantUI.drawHealthBar(ctx,unit,x-25,y-60);ctx.restore();return;}ctx.save();ellipse(ctx,x+3,y+5,25,12,'#0a2019a0');if(isHero?heroSelfTargeted():active||selected===unit||pending?.targets?.includes(unit)||unitHoverId===unit.id){ctx.strokeStyle='#e0c58b';ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(x,y+3,29,14,0,0,Math.PI*2);ctx.stroke();}const choice=skillBy(mode),point=choice?previewPoint(choice):null;if(choice&&R.isArea(choice)&&point&&R.affected(choice,hero,choice.kind==='self'?hero:point,[unit]).length&&(!isHero||choice.areaHealing||choice.areaShield)){ctx.strokeStyle='#ffb382';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+3,33,17,0,0,Math.PI*2);ctx.stroke();}const pose=V.pose(unit,time,S);ctx.translate(x+pose.x,y+pose.y+(unit.walk?Math.sin(unit.walk)*2:Math.sin(time/650+unit.x)));if(performance.now()-(unit.hit||0)<180)ctx.filter='brightness(1.7)';const color=unit.classId?(CLASSES[unit.classId]?.color||CP.CATALOG[unit.companionId]?.color||'#ad9ecc'):role==='mage'?'#8f739b':role==='archer'?'#84845b':'#a18059';ctx.fillStyle='#273c2b';ctx.fillRect(-10,-8,8,11);ctx.fillRect(4,-8,8,11);ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(-12,-35);ctx.lineTo(12,-35);ctx.lineTo(18,-5);ctx.lineTo(-18,-5);ctx.closePath();ctx.fill();ctx.fillStyle='#c9ba8b';ctx.fillRect(-12,-14,24,4);ellipse(ctx,0,-44,10,12,'#363f34');ellipse(ctx,1,-43,7,8,'#c6ac85');if(['Wizard','Warlock','mage'].includes(role)){ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(-13,-43);ctx.lineTo(0,-65);ctx.lineTo(13,-43);ctx.closePath();ctx.fill();ctx.strokeStyle='#bda372';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(20,-4);ctx.lineTo(20,-52);ctx.stroke();ctx.shadowColor=role==='Warlock'?'#cc93c9':'#9ecbd8';ctx.shadowBlur=13;ellipse(ctx,20,-54,5,6,role==='Warlock'?'#d19acb':'#b4ddea');ctx.shadowBlur=0;}else if(['Ranger','archer'].includes(role)){ctx.fillStyle='#63794d';ctx.beginPath();ctx.moveTo(-11,-43);ctx.lineTo(-4,-57);ctx.lineTo(10,-51);ctx.lineTo(13,-42);ctx.closePath();ctx.fill();ctx.strokeStyle='#ddc18b';ctx.lineWidth=3;ctx.beginPath();ctx.arc(16,-26,17,-1.3,1.3);ctx.stroke();ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(20,-42);ctx.lineTo(20,-10);ctx.stroke();}else{ctx.fillStyle=role==='Rogue'?'#77748a':'#a3a38d';ctx.fillRect(-10,-53,20,11);ctx.strokeStyle='#d4d8bd';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(15,-18);ctx.lineTo(27,-45);ctx.stroke();if(role==='Rogue'){ctx.beginPath();ctx.moveTo(-15,-18);ctx.lineTo(-24,-39);ctx.stroke();}else if(role==='Paladin'||role==='guard'){ctx.fillStyle=role==='Paladin'?'#cfc695':'#9c8a66';ctx.beginPath();ctx.moveTo(-24,-33);ctx.lineTo(-8,-31);ctx.lineTo(-10,-11);ctx.lineTo(-18,-6);ctx.lineTo(-26,-16);ctx.closePath();ctx.fill();}}ctx.filter='none';ctx.fillStyle='#142a20';ctx.fillRect(-25,-68,50,5);globalThis.RemnantUI.drawHealthBar(ctx,unit,-25,-68);ctx.restore();}
 function drawTraps(){for(const object of [...traps,...zones])V.ground(ctx,object,performance.now(),S);}
@@ -1365,8 +1577,8 @@ canvas.addEventListener('click',event=>{if(!hero||busy||ended||turn!==hero.id)re
 $('#unit-buttons').addEventListener('click',event=>{const button=event.target.closest('[data-unit]');if(!button)return;event.stopPropagation();const unit=units().find(item=>item.id===button.dataset.unit);if(unit)selectUnit(unit);});
 const turnUnit=event=>{const id=event.target.closest('[data-initiative-unit]')?.dataset.initiativeUnit;return id?units().find(u=>u.id===id):null;};
 $('#turns').addEventListener('click',event=>{const unit=turnUnit(event);if(unit)selectUnit(unit);});
-for(const name of ['pointerover','focusin'])$('#turns').addEventListener(name,event=>{unitHoverId=mode==='move'?null:turnUnit(event)?.id||null;});
-for(const name of ['pointerout','focusout'])$('#turns').addEventListener(name,event=>{const next=event.relatedTarget?.closest?.('[data-initiative-unit]');unitHoverId=mode==='move'?null:next?.dataset.initiativeUnit||null;});
+for(const name of ['pointerover','focusin'])$('#turns').addEventListener(name,event=>{unitHoverId=turnUnit(event)?.id||null;});
+for(const name of ['pointerout','focusout'])$('#turns').addEventListener(name,event=>{const next=event.relatedTarget?.closest?.('[data-initiative-unit]');unitHoverId=next?.dataset.initiativeUnit||null;});
 $('#unit-buttons').addEventListener('focusin',event=>{unitHoverId=mode==='move'?null:event.target.closest('[data-unit]')?.dataset.unit||null;});
 $('#unit-buttons').addEventListener('focusout',()=>{unitHoverId=null;});
 $('#battle-view').addEventListener('mouseover',event=>{const button=event.target.closest('[data-effect]');if(button&&!button.contains(event.relatedTarget))showEffectBubble(button);});

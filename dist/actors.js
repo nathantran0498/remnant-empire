@@ -1166,21 +1166,21 @@ function westLayout(unit,x,y,h,now){
  }
  return {im,m,rect,scale,centre,wolf};
 }
-function westDraw(g,unit,f,x,y,h,now){
+function westDraw(g,unit,f,x,y,h,now,shadow){
  const {im,m,rect:[l,t,w,b],scale,centre,wolf}=f,k=im.naturalWidth/1774;
- actorShadow(g,unit,x,y,h);
+ if(shadow)actorShadow(g,unit,x,y,h);
  g.save();g.translate(x+m.offset*h/80,y+m.lift*h/80);g.scale(m.facing,1);
  g.rotate(m.lean);if(m.state==='down')g.globalAlpha*=.48;
  g.drawImage(im,l*k,t*k,w*k,b*k,(l-centre)*scale,-h,w*scale,b*scale);g.restore();
  if(wolf)draw(g,wolf.unit,wolf.x,wolf.y,h*.54,now);
  return true;
 }
-function draw(g,unit,x,y,height,now=0,{collapse=null}={}){
- const west=westLayout(unit,x,y,height,now);if(west)return westDraw(g,unit,west,x,y,height,now);
+function draw(g,unit,x,y,height,now=0,{collapse=null,shadow=true}={}){
+ const west=westLayout(unit,x,y,height,now);if(west)return westDraw(g,unit,west,x,y,height,now,shadow);
  const f=spriteLayout(unit,x,y,height,now),{def,im,m,r,scale,flap,flying,dx,dy,dw,dh}=f;if(!im)return false;
  const [sx,atlasY,sw,sh]=r,recolored=def.filter?recoloredSprite(def,im):null;
  const source=recolored?.canvas||im,sy=atlasY-(recolored?.top||0);
- x+=f.groundX||0;y+=f.groundY||0;actorShadow(g,unit,x,y,height);
+ x+=f.groundX||0;y+=f.groundY||0;if(shadow)actorShadow(g,unit,x,y,height);
  if(m.state==='walk'&&!m.still&&!flying){g.save();g.globalAlpha*=.11;const dustX=x-(f.def.sheet==='sativa'||f.def.sheet==='wrathnar'&&f.def.index===4?-1:1)*m.facing*height*.1;g.fillStyle='#c3b597';g.beginPath();g.ellipse(dustX,y+1,height*.15*(1+Math.abs(m.step)),height*.04,0,0,TAU);g.fill();g.restore();}
  g.save();
  const lift=flying?height*(.12+.025*flap)*(1-(collapse??0)):0;

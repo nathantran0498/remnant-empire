@@ -1,0 +1,103 @@
+(function(root){
+'use strict';
+const $=s=>document.querySelector(s),esc=v=>root.RemnantRules.escapeHTML(String(v));
+const errors={busy:'Người chơi đang bận hoặc chưa vào bản đồ.',level:'Cần Lv30 và đang ở ngoài phụ bản.',ready:'Cần ít nhất hai người, tất cả online và sẵn sàng.',full:'Tổ đội đã đủ 5 người.',expired:'Lời mời đã hết hạn.',changed:'Trạng thái phòng đã thay đổi.',build:'Không đọc được thông tin nhân vật.'};
+function create(b){
+ let picking=false,room=null,near=[],invites=[],jobs=Promise.resolve(),polling=false,acting=false,shown='',next=0,started=false,commands=[],offline=false;
+ const dialog=document.createElement('dialog'),bar=document.createElement('button');
+ dialog.id='party-lobby';bar.id='party-bar';bar.hidden=true;document.body.append(dialog,bar);
+ const self=()=>room?.members.find(a=>a.self),running=()=>room&&room.phase!=='lobby';
+ const button=(op,text,target='',disabled=false)=>`<button data-op="${op}" data-target="${esc(target)}" ${disabled?'disabled':''}>${text}</button>`;
+ function open(){shown='';draw(true);if(!dialog.open)dialog.showModal();}
+ function draw(force=false){
+  const lead=room?.members[0],me=self(),invite=invites[0];
+  bar.hidden=!b.active()||(!room&&!invite);
+  bar.textContent=offline?'Đang kết nối lại…':!room?'✉ Lời mời tổ đội':room.phase==='lobby'?'⚑ Tổ đội · '+room.members.length+'/5':room.phase==='battle'?(room.mine?'Lượt của bạn':room.members.find(m=>room.actor?.startsWith(room.members.indexOf(m)+':'))?.handle||'Giao chiến')+' · '+Math.max(0,room.seconds||0)+'s':'⚑ Cổ Mộ · '+Math.min(6,room.stage)+'/6 · '+(room.leader?'Trưởng nhóm':'Theo đội');
+  if(!force&&!dialog.open)return;
+  const friends=near.filter(a=>!room?.members.some(m=>m.handle===a.handle));
+  const key=JSON.stringify([room?.id,room?.phase,room?.abandoned,picking,room?.members.map(m=>[m.ready,m.online,m.handle,m.team]),friends.map(f=>[f.handle,f.battle]),invite]);
+  if(key===shown&&!force)return;shown=key;
+  const avatar=a=>root.RemnantActors.combatPortrait(a);
+  function card(m,i){
+   if(!m)return '<article class="empty-seat"><strong>＋</strong>Vị trí trống</article>';
+   const t=m.team,p=root.RemnantRanked.rivalFromSnapshot(m)?.profile;
+   return `<article class="${m.ready?'is-ready':''}"><small>${!i?'♛ TRƯỞNG NHÓM':'THÀNH VIÊN'}${m.self?' · BẠN':''}</small><div class="party-face">${avatar(t)}</div><b>${esc(m.handle)}</b><span>${esc(t.classId)} · Lv.${Number(t.level)}</span><span>${esc(root.RemnantCompanions.CATALOG[t.companion?.id]?.name||'Không có Đồng hành')}</span><strong>${!m.online?'Mất kết nối':m.ready?'✓ Sẵn sàng':'Đang chuẩn bị'}</strong>${p?`<details><summary>Trang bị & kỹ năng</summary>${root.RemnantProgression.equippedItems(p).map(g=>esc(g.name)).join(' · ')}<hr>${p.loadout.filter(Boolean).map(id=>esc(root.RemnantProgression.abilityFor(p,id)?.name)).join(' · ')}<hr>${(root.RemnantCompanions.makeActor(p,t.companion?.id||'')?.activeSkills||[]).filter(Boolean).map(s=>esc(s.name)).join(' · ')}</details>`:''}</article>`;
+  }
+  dialog.innerHTML=`<header><div><small>PHỤ BẢN TỔ ĐỘI  /  LV.30+</small><h2>Cổ Mộ Lòng Hồ</h2></div>${button('close','×')}</header>`+
+   (!room?invite?`<p><b>${esc(invite.name)}</b> mời bạn vào đội · ${invite.size}/5</p><footer>${button('decline','Từ chối',invite.id)}${button('join','Chấp nhận',invite.id)}</footer>`:'<p>Lời mời đã hết hạn.</p>':
+   `<div class="party-seats">${[0,1,2,3,4].map(i=>card(room.members[i],i)).join('')}</div>
+   ${room.leader&&!running()&&room.members.length<5?`${button('picker',picking?'Đóng danh sách':'＋ Mời bạn bè')}<div class="party-friends" ${picking?'':'hidden'}>${friends.map(f=>`<div>${esc(f.handle)} · Lv.${Number(f.level)} ${button('invite',f.battle?'Đang giao chiến':'Mời',f.handle,f.battle||f.level<30)}</div>`).join('')||'Không có bạn bè khả dụng.'}</div>`:''}
+   <p>${running()?'Cấp quái cố định · Lv.'+(room.level||Math.max(...room.members.map(m=>m.team.level))):'2–5 người · 1 Đồng hành mỗi người · 45 giây/lượt'} · ${esc(lead.handle)} dẫn đường</p>
+   <footer>${!running()||room.leader||room.abandoned||room.stage===7?button('leave',room.stage!==7&&(room.leader||room.abandoned)?'Giải tán':'Rời đội'):''}${running()?button('close','Tiếp tục'):me.ready?button('edit','Hủy sẵn sàng'):button('config','Đổi Đồng hành')+button('ready','Sẵn sàng')}${room.leader&&!running()?button('start','Bắt đầu','',room.members.length<2||!room.members.every(m=>m.ready&&m.online)):''}</footer>`);
+ }
+ function sync(op='sync',extra={}){
+  const job=async()=>{
+   if(!b.active())return;
+   const info=b.location();
+   if(['ready','create','join'].includes(op)&&!await b.cloud.flush())throw Error('Chưa đồng bộ nhân vật.');
+   const data=await b.cloud.party(op,{...info,room:room?.id,known:room?.fight,count:commands.length,...extra});
+   if(data.error){if(op!=='turn'&&op!=='finish'&&op!=='play')b.notify(errors[data.error]||data.error);next=0;return;}
+   if(!b.active())return;
+   const old=room;room=data.room;offline=false;
+   if(room?.commands)commands=room.commands;
+   if(!room)commands=[];
+   near=data.near;const was=invites[0];invites=data.invites;
+   if(!room&&old){dialog.close();if(old.phase!=='lobby')b.exit();b.notify('Đã rời tổ đội.');}
+   if(op==='invite'){b.notify('Đã gửi lời mời.');picking=false;}
+   if(op==='create'||op==='join'||!old&&room?.phase==='lobby'||!room&&invites[0]&&was?.id!==invites[0].id&&!info.battle&&info.zone!=='lake-tomb')open();
+   if(op==='decline'&&!invites.length)dialog.close();
+   if(running()&&(!old||old.phase==='lobby'))dialog.close();
+   draw();b.update(room,commands);
+   return true;
+  };
+  jobs=jobs.then(job).catch(e=>{console.warn('Party',e.message);offline=true;if(op!=='sync')b.notify('Không kết nối được tổ đội. Kiểm tra SQL và mạng.');next=Date.now()+5000;});return jobs;
+ }
+ function act(op,args){
+  if(acting)return;acting=true;
+  return sync(op,args).finally(()=>{acting=false;});
+ }
+ bar.onclick=open;
+ dialog.onclick=e=>{
+  const a=e.target.closest('button');if(!a)return;
+  const {op,target}=a.dataset;
+  if(op==='picker'){picking=!picking;return draw(true);}
+  if(op==='close')return dialog.close();
+  if(op==='config'){dialog.close();return b.config();}
+  if(op==='leave'&&running()&&room.stage!==7&&(room.leader||room.abandoned)&&!confirm('Kết thúc phụ bản cho toàn đội?'))return;
+  if(op==='join'&&!b.available())return;
+  act(op,['join','decline'].includes(op)?{room:target}:{target});
+ };
+ function start(){
+  if(started||!b.cloud?.active)return;started=true;
+  setInterval(async()=>{
+   if(!b.active()){bar.hidden=true;return;}if(polling||acting||Date.now()<next)return;
+   polling=true;next=Date.now()+(room?.phase==='battle'?500:room||near.length?850:3500);
+   try{await sync();}finally{polling=false;}
+  },200);
+ }
+ const sprites=new Map();
+ function positions(zone,now){
+  const people=zone.tomb?(running()?room.members.map((m,i)=>({...m,...m.team,x:m.x+[0,-.65,.65,-.65,.65][i],y:m.y+[0,.45,.45,1,1][i]})).filter(m=>!m.self):[]):near;
+  return people.filter(f=>f.zone===zone.id&&Object.hasOwn(root.RemnantRules.CLASSES,f.classId)).map(f=>{
+   let p=sprites.get(f.handle);
+   if(!p||p.zone!==f.zone||f.battle||Math.hypot(p.x-f.x,p.y-f.y)>10)p={...f,time:now};
+   const dx=f.x-p.x,dy=f.y-p.y,d=Math.hypot(dx,dy),k=Math.min(1,(now-p.time)/240);
+   Object.assign(p,{...f,time:now,x:p.x+dx*k,y:p.y+dy*k,fxFacing:Math.abs(dx)>.03?Math.sign(dx):p.fxFacing||1,walk:d>.07?now/130:0,hp:1});
+   sprites.set(f.handle,p);return p;
+  });
+ }
+ function paint(g,p,now){
+  g.save();root.RemnantActors.draw(g,p,p.x,p.y,1.65*root.RemnantActors.heightFor(p),now);
+  g.translate(p.x,p.y-1.98);g.textAlign='center';g.font='bold .28px "Be Vietnam Pro",sans-serif';g.strokeStyle='#091a18';g.lineWidth=.075;g.strokeText(p.handle,0,0);g.fillStyle='#88f2c2';g.fillText(p.handle,0,0);
+  if(p.battle){
+   g.translate(0,-.78);g.shadowColor='#ff7a25';g.shadowBlur=8+5*Math.sin(now/220);
+   for(const side of [-1,1]){
+    g.save();g.rotate(side*.73);g.fillStyle='#fff4ce';g.beginPath();g.moveTo(0,-.59);g.lineTo(.067,-.39);g.lineTo(.045,.21);g.lineTo(-.045,.21);g.lineTo(-.067,-.39);g.closePath();g.fill();g.fillStyle='#f6b842';g.fillRect(-.18,.19,.36,.07);g.fillRect(-.037,.24,.074,.23);g.fillRect(-.07,.44,.14,.065);g.restore();
+   }
+  }
+  g.restore();
+ }
+ return {start,act,open,positions,paint,get room(){return room;},get running(){return !!running();},get locked(){return running()||self()?.ready;},get follower(){return running()&&!room.leader;},get mine(){return room?.mine&&!offline;},get commands(){return commands;},get near(){return near;}};
+}
+root.RemnantParty={create};
+})(globalThis);

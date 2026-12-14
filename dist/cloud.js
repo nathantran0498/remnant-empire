@@ -17,6 +17,7 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate}) {
    const response=await fetch(url+path,{headers,method,body:body?JSON.stringify(body):undefined,signal:controller.signal});
    const result=await response.json().catch(()=>null);
    if(response.ok)return result;
+   if(result?.message==='friend_limit')return {error:'limit'};
    const errors={invalid_credentials:'Email hoặc mật khẩu không đúng.',email_not_confirmed:'Hãy xác nhận email trước khi đăng nhập.',user_already_exists:'Email đã đăng ký. Hãy đăng nhập.',weak_password:'Hãy chọn mật khẩu mạnh hơn.',email_address_invalid:'Địa chỉ email không hợp lệ.'};
    const message=errors[result?.error_code] || (response.status===429?'Quá nhiều yêu cầu. Vui lòng thử lại sau.':path.startsWith('/rest/')?'Không thể truy cập bản lưu trực tuyến.':'Không thể xác thực tài khoản.');
    throw Object.assign(Error(message),{status:response.status});
@@ -43,6 +44,7 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate}) {
   await authorize();
   return api('/rest/v1/rpc/rote_friends',{action,target,device_id:device},session.access_token);
  }
+ async function party(op,payload){await authorize();return api('/rest/v1/rpc/rote_party',{op,payload},session.access_token);}
  async function arena(){
   if(!session||!await flush())throw Error('Chưa đồng bộ tài khoản.');
   await authorize();
@@ -188,5 +190,5 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate}) {
   history.replaceState(null,'',location.pathname+location.search);
   auth(false);message.textContent=failed?'Liên kết không còn hợp lệ.':'Email đã xác nhận. Hãy đăng nhập để tiếp tục.';
  }
- return {get active(){return !!session;},get season(){return season;},arena,social,render,save,flush};
+ return {get active(){return !!session;},get season(){return season;},arena,social,party,render,save,flush};
 };

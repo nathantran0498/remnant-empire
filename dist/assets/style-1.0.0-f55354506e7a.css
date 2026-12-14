@@ -1493,3 +1493,51 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 #friend-gear .item-detail-heading{align-items:center;gap:15px}
 #friend-gear .item-detail-heading .rarity-name{padding:0;background:none;border:none}
 #friend-dialog .friend-slot{gap:10px}
+/* Cổ Mộ · Tổ đội */
+#party-lobby{width:min(780px,94vw);max-width:94vw;max-height:90dvh;padding:26px;overflow:auto;border:1px solid #d9b977;border-radius:12px;background:radial-gradient(ellipse at top,#334b39,#142720 68%);color:#f6ecd4;box-shadow:inset 0 0 0 5px #14241d,0 24px 80px #0009;font-size:13px}
+#party-lobby::backdrop{background:#05120eda;backdrop-filter:blur(3px)}
+#party-lobby header,#party-lobby footer,.party-friends>div{display:flex;gap:9px;align-items:center;justify-content:space-between}
+#party-lobby h2{font-size:27px;margin:6px 0;color:#fae4ae}
+#party-lobby small{font-size:10px;letter-spacing:1.2px;color:#d2ba87}
+#party-lobby footer{justify-content:flex-end;flex-wrap:wrap;border-top:1px solid #ccb77c40;padding-top:15px}
+#party-lobby p{color:#d2d8bf;line-height:1.8}
+#party-lobby button,#party-bar{border:1px solid #af965d88;background:#1b3329;color:#f5deb0;border-radius:5px;padding:10px 15px;font-size:12px}
+#party-lobby button:is([data-op=start],[data-op=ready],[data-op=join]){background:linear-gradient(#ffe5a8,#d9b66c);color:#1b2a21}
+#party-lobby button:disabled{opacity:.48}
+#party-lobby button:hover:not(:disabled),#party-bar:hover{filter:brightness(1.22)}
+#party-lobby [data-op=leave]{margin-right:auto;color:#f3b3a2}
+.party-seats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
+.party-seats article{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;overflow-wrap:anywhere;padding:18px 8px;background:#0c201ac7;border:1px solid #b3bb9245;border-radius:8px}
+.party-seats .empty-seat{justify-content:center;border-style:dashed;background:#11221c60;color:#a2b19b}
+.empty-seat strong{font-size:30px}
+.party-seats .is-ready{border-color:#7ab680;background:linear-gradient(#12291f,#254833)}
+.party-seats .is-ready strong{color:#a7eab2}
+.party-seats b{font-size:15px;color:#ffdfa0}
+.party-seats span,.party-seats details{color:#bdd2bc;font-size:12px;line-height:1.6}
+.party-seats summary{cursor:pointer;color:#e9cf93}
+.party-face{width:96px;height:96px;border:2px solid #dfb978;border-radius:8px;overflow:hidden;background:#101d19;margin:5px 0}
+.party-face>*{display:block;width:100%;height:100%;object-fit:cover}
+.party-friends{max-height:155px;overflow:auto;color:#bcd3c3}
+.party-friends>div{padding:5px 10px;border-bottom:1px solid #adc79629}
+#party-bar{position:fixed;z-index:130;top:9px;left:50%;transform:translateX(-50%);box-shadow:0 4px 14px #0006;background:#193429fa;border-color:#c9a95c;max-width:47vw}
+.mini-friend{position:absolute;transform:translate(-50%,-55%);color:#78ffc0;font-size:16px;text-shadow:0 0 5px #003c22,0 0 2px black}
+@media(max-width:630px){#party-lobby{padding:16px}.party-seats{grid-template-columns:1fr}.party-seats article{display:grid;grid-template-columns:70px 1fr;gap:4px;padding:10px}.party-face{grid-row:1/6;grid-column:1;width:64px;height:64px}.party-seats details{grid-column:1/-1}.party-seats .empty-seat{display:none}#party-bar{font-size:10px;padding:7px}}
+#party-lobby{width:min(1050px,95vw)}
+#party-lobby:not(:has(.party-seats)){width:min(470px,94vw)}
+@media(min-width:850px){.party-seats{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.party-friends{margin-top:10px}
+#battle-loading:has(#battle-loading-party>:nth-child(5)) .battle-loading-roster{gap:4px}
+#battle-loading:has(#battle-loading-party>:nth-child(5)) .battle-loading-unit{padding:5px 9px;gap:8px}
+#battle-loading:has(#battle-loading-party>:nth-child(5)) .battle-loading-avatar{width:40px;height:40px;flex:0 0 40px}
+#battle-loading:has(#battle-loading-party>:nth-child(5)) .battle-loading-unit small{margin:0}
+
+/* Portrait-only initiative strip */
+#battle-view #turns{gap:4px;padding:3px;min-width:0;overflow-y:hidden}
+#battle-view #turns .turn-token{display:grid;grid-template-columns:1fr;grid-template-rows:1fr;width:40px;height:40px;flex:0 0 40px;padding:1px;border:2px solid #60997d;border-radius:6px;background:#13231d;box-sizing:border-box}
+#battle-view #turns .turn-token[data-team=enemy]{border-color:#bd7162}
+#battle-view #turns .turn-token.current{border-color:#ffda76;box-shadow:0 0 0 2px #b08435}
+#battle-view #turns .turn-token .token-icon{display:block;width:100%;height:100%;max-width:none;min-width:0;min-height:0;border-radius:3px}
+#battle-view #turns .turn-token:is(:hover,:focus-visible){border-color:#fffcd9;box-shadow:0 0 6px #ffcd55;opacity:1}
+#battle-view #turns .turn-token[aria-disabled=true]{cursor:default}
+@media(max-width:900px){#battle-view #turns .turn-token{width:32px;height:32px;flex-basis:32px}}
+#battle-view #turns .turn-token{flex-basis:clamp(28px,calc((100% + 4px)/var(--count) - 4px),40px);height:auto;aspect-ratio:1;min-width:0}

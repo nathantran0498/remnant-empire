@@ -43,7 +43,7 @@ function create({cloud,profile,notify}){
   const friends=subset('friend').sort((a,b)=>Number(b.online)-Number(a.online)||a.handle.localeCompare(b.handle,'vi'));
   const online=friends.filter(r=>r.online).length;
   $('#friend-add').hidden=!data;
-  $('#friend-me').innerHTML=data?`<div><small>Mã kết bạn của bạn</small><b>${label(data.handle)}</b><button id="copy-handle">Sao chép</button></div><span><i></i>${online} / ${friends.length} đang online</span>`:'';
+  $('#friend-me').innerHTML=data?`<div><small>Mã kết bạn của bạn</small><b>${label(data.handle)}</b><button id="copy-handle">Sao chép</button></div><span><i></i>${online} / ${friends.length} đang online · ${friends.length}/30 bạn</span>`:'';
   $('#friend-me').hidden=!data;
   $('#friend-tabs').innerHTML=data?Object.entries({friend:'Bạn bè',received:'Lời mời',sent:'Đã gửi'}).map(([id,title])=>`<button data-tab="${id}" aria-pressed="${id===tab}">${title} <b>${subset(id).length}</b></button>`).join(''):'';
   message.textContent=cloud?.active?(issue||(!data?'Đang tải danh sách…':'')):'Đăng nhập bằng email để kết bạn và xem hồ sơ người chơi.';
@@ -79,7 +79,7 @@ function create({cloud,profile,notify}){
   if(form)form.querySelector('button').disabled=true;
   try{
    const result=await cloud.social(action,target);
-   const errors={self:'Bạn không thể tự kết bạn.',missing:'Không tìm thấy nhân vật. Kiểm tra lại tên và mã số.',duplicate:'Đã là bạn bè hoặc đã có lời mời đang chờ.',wait:'Vui lòng chờ 2 giây rồi thử lại.',private:'Chỉ bạn bè mới xem được hồ sơ.',changed:'Lời mời đã được xử lý.'};
+   const errors={limit:'Bạn hoặc đối phương đã có đủ 30 bạn bè.',self:'Bạn không thể tự kết bạn.',missing:'Không tìm thấy nhân vật. Kiểm tra lại tên và mã số.',duplicate:'Đã là bạn bè hoặc đã có lời mời đang chờ.',wait:'Vui lòng chờ 2 giây rồi thử lại.',private:'Chỉ bạn bè mới xem được hồ sơ.',changed:'Lời mời đã được xử lý.'};
    if(result.error)throw Error(errors[result.error]||'Không thể xử lý yêu cầu.');
    if(action==='profile'){
     if(active&&person(target)?.state==='friend'&&result.handle===target&&Object.hasOwn(R.CLASSES,result.classId))details(result);
