@@ -465,7 +465,11 @@ function create(bridge){
   actors.sort((a,b)=>a.y-b.y);
   const standing=actors.filter(a=>a.friend||a.player||a.entity.kind==='npc'||a.entity.kind==='encounter').map(a=>a.friend||a.entity||player);
   let actorIndex=0;
-  function drawActor(item){if(item.friend)return bridge.party.paint(g,item.friend,now);if(item.entity)drawEntity(item.entity,now);else drawPerson(player,R.CLASSES[bridge.profile().classId].color,true,now);}
+  function drawActor(item){
+   if(zone.clipActor){g.save();zone.clipActor(g,item.friend||item.entity||player);}
+   if(item.friend)bridge.party.paint(g,item.friend,now);else if(item.entity)drawEntity(item.entity,now);else drawPerson(player,R.CLASSES[bridge.profile().classId].color,true,now);
+   if(zone.clipActor)g.restore();
+  }
   for(const item of scenery){
    const object=item.prop||item.obstacle;
    if(object.x+(object.w||0)<left||object.x>right||object.y+(object.h||0)<top||object.y>bottom)continue;

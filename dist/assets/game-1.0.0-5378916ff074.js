@@ -6017,7 +6017,7 @@ function zoneAccess(profile,id){const zone=ZONES[id];if(!zone)return {allowed:fa
 const dimensions=zone=>({width:zone.width||WIDTH,height:zone.height||HEIGHT});
 const collisionCache=new WeakMap();
 function nearbyObstacles(zone,p){let cells=collisionCache.get(zone);if(!cells){cells=new Map();for(const o of zone.obstacles){const left=o.r?o.x-o.r-.28:o.x-.28,top=o.r?o.y-o.r-.28:o.y-.28,right=o.r?o.x+o.r+.28:o.x+o.w+.28,bottom=o.r?o.y+o.r+.28:o.y+o.h+.28;for(let y=Math.floor(top/2);y<=Math.floor(bottom/2);y++)for(let x=Math.floor(left/2);x<=Math.floor(right/2);x++){const key=x+','+y;if(!cells.has(key))cells.set(key,[]);cells.get(key).push(o);}}collisionCache.set(zone,cells);}return cells.get(Math.floor(p.x/2)+','+Math.floor(p.y/2))||[];}
-function walkable(zone,p){const {width,height}=dimensions(zone);if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<.5||p.x>width-.5||p.y<.5||p.y>height-.5)return false;if(zone.dungeon?.passable&&!zone.dungeon.passable(zone,p))return false;if(zone.floorAreas&&!zone.floorAreas.some(a=>p.x>=a.x&&p.x<=a.x+a.w&&p.y>=a.y&&p.y<=a.y+a.h))return false;if(zone.tomb){const {x,halfWidth}=tombCrossSection(p.y);return p.y>=1&&p.y>= (zone.tombGate||0)&&Math.abs(p.x-x)<=halfWidth-.28;}return !nearbyObstacles(zone,p).some(o=>o.type==='arragonaFence'&&o.end?segmentDistance(p,o.start||o,o.end)<.25:o.ellipse?((p.x-o.x-o.w/2)/(o.w/2+.28))**2+((p.y-o.y-o.h/2)/(o.h/2+.28))**2<1:o.r?Math.hypot(p.x-o.x,p.y-o.y)<o.r+.28:p.x>o.x-.28&&p.x<o.x+o.w+.28&&p.y>o.y-.28&&p.y<o.y+o.h+.28);}
+function walkable(zone,p){const {width,height}=dimensions(zone);if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<.5||p.x>width-.5||p.y<.5||p.y>height-.5)return false;if(zone.dungeon?.passable&&!zone.dungeon.passable(zone,p))return false;if(zone.floorTest&&!zone.floorTest(p))return false;if(zone.floorAreas&&!zone.floorAreas.some(a=>p.x>=a.x&&p.x<=a.x+a.w&&p.y>=a.y&&p.y<=a.y+a.h))return false;if(zone.tomb){const {x,halfWidth}=tombCrossSection(p.y);return p.y>=1&&p.y>= (zone.tombGate||0)&&Math.abs(p.x-x)<=halfWidth-.28;}return !nearbyObstacles(zone,p).some(o=>o.type==='arragonaFence'&&o.end?segmentDistance(p,o.start||o,o.end)<.25:o.ellipse?((p.x-o.x-o.w/2)/(o.w/2+.28))**2+((p.y-o.y-o.h/2)/(o.h/2+.28))**2<1:o.r?Math.hypot(p.x-o.x,p.y-o.y)<o.r+.28:p.x>o.x-.28&&p.x<o.x+o.w+.28&&p.y>o.y-.28&&p.y<o.y+o.h+.28);}
 function lineClear(zone,a,b){const d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.ceil(d/.15);for(let i=1;i<=n;i++)if(!walkable(zone,{x:a.x+(b.x-a.x)*i/n,y:a.y+(b.y-a.y)*i/n}))return false;return true;}
 class Heap{constructor(){this.a=[];}push(v){let i=this.a.length;this.a.push(v);while(i){const p=(i-1)>>1;if(this.a[p][0]<=v[0])break;this.a[i]=this.a[p];i=p;}this.a[i]=v;}pop(){const first=this.a[0],v=this.a.pop();if(this.a.length){let i=0;while(i*2+1<this.a.length){let j=i*2+1;if(j+1<this.a.length&&this.a[j+1][0]<this.a[j][0])j++;if(this.a[j][0]>=v[0])break;this.a[i]=this.a[j];i=j;}this.a[i]=v;}return first;}get length(){return this.a.length;}}
 function pathTo(zone,from,to){if(!walkable(zone,to))return null;if(lineClear(zone,from,to))return [to];const {width,height}=dimensions(zone),nx=Math.round(width/STEP)+1,ny=Math.round(height/STEP)+1,count=nx*ny,start=Math.round(from.y/STEP)*nx+Math.round(from.x/STEP),goal=Math.round(to.y/STEP)*nx+Math.round(to.x/STEP),cost=new Float64Array(count).fill(Infinity),previous=new Int32Array(count).fill(-1),valid=new Int8Array(count).fill(-1),heap=new Heap();const point=i=>({x:i%nx*STEP,y:Math.floor(i/nx)*STEP}),ok=i=>{if(valid[i]===-1)valid[i]=walkable(zone,point(i))?1:0;return valid[i]===1;};cost[start]=0;valid[start]=1;heap.push([0,start]);let found=false;
@@ -6660,11 +6660,11 @@ const W=root.RemnantWorld,ID='west-relay';
 const types=['westTamer','westHexer','westBreaker'];
 const people=['unerstall','yolanda','ginkel','patrick','fabian'];
 const npcs=[
- ['Vệ Úy Unerstall',27.6,24,'Đường phía đông vẫn chưa an toàn. Đừng để dấu bánh xe dẫn ngươi vào ổ phục kích.'],
- ['Quân nhu Yolanda',26.3,27.6,'Bao lương nào cũng có dấu niêm. Vậy mà cứ qua một đêm lại vơi đi vài cân.'],
- ['Vệ binh Ginkel',16.9,26.3,'Sói ở đây chỉ tru khi có kẻ ra lệnh.'],
- ['Vệ binh Patrick',30.9,26.4,'Nếu thấy ánh tím trên đồi đá, hãy quay về trạm báo tin.'],
- ['Dân quân Fabian',20.9,25.3,'Tôi vừa thay chốt trục mới. Mong lần này đoàn xe về đủ.']
+ ['Vệ Úy Unerstall',27.5,23,'Đường phía đông vẫn chưa an toàn. Đừng để dấu bánh xe dẫn ngươi vào ổ phục kích.'],
+ ['Quân nhu Yolanda',21,27.5,'Bao lương nào cũng có dấu niêm. Vậy mà cứ qua một đêm lại vơi đi vài cân.'],
+ ['Vệ binh Ginkel',16.5,25.5,'Sói ở đây chỉ tru khi có kẻ ra lệnh.'],
+ ['Vệ binh Patrick',37,25.5,'Nếu thấy ánh tím trên đồi đá, hãy quay về trạm báo tin.'],
+ ['Dân quân Fabian',32.5,28.5,'Tôi vừa thay chốt trục mới. Mong lần này đoàn xe về đủ.']
 ].map(([name,x,y,quote],i)=>({id:people[i],name,x,y,quote,color:'#b8cde6',icon:'⚑',faction:'army'}));
 for(const n of npcs)W.NPC_QUOTES[n.id]=n.quote;
 const profiles=[
@@ -6680,31 +6680,82 @@ const entry={id:'portal-frontier-west',x:94,y:26,destination:ID,arrivalPortalId:
 W.PORTALS.frontier.push(entry);
 W.ZONES.frontier.portals=W.PORTALS.frontier;
 const portals=[{id:entry.arrivalPortalId,x:2,y:27.6,destination:'frontier',arrivalPortalId:entry.id,name:'Tiền Đồn Biên Giới',color:'#f5bc89'}];
-// Walkable strips follow the painted paths. Merge overlapping junctions into chambers.
-const floorAreas=[];
-function road(width,points){
- for(let i=1;i<points.length;i++){
-  const [a,b]=points[i-1],[x,y]=points[i],count=Math.ceil(Math.hypot(x-a,y-b)*2);
-  for(let j=0;j<=count;j++)floorAreas.push({x:a+(x-a)*j/count-width/2,y:b+(y-b)*j/count-width/2,w:width,h:width});
+// Survey in artwork pixels. Foot positions, not sprite centres, determine traversal.
+const sx=1672/96,sy=941/54;
+// Compile once on first visit, so pathfinding never scans every road segment.
+let ground;
+function buildGround(){
+ const mask=new Uint8Array(1672*941);
+ function rect(x,y,r,b,value=1){
+  for(let j=y;j<=b;j++)mask.fill(value,j*1672+x,j*1672+r+1);
+ }
+ function trail(radius,points){
+  for(let j=1;j<points.length;j++){
+   const [x,y]=points[j-1],[u,v]=points[j],steps=Math.ceil(Math.hypot(u-x,v-y));
+   for(let k=0;k<=steps;k++){
+    const a=Math.round(x+(u-x)*k/steps),b=Math.round(y+(v-y)*k/steps);
+    for(let d=-radius;d<=radius;d++){
+     const half=Math.floor(Math.sqrt(radius*radius-d*d));
+     rect(Math.max(0,a-half),b+d,a+half,b+d);
+    }
+   }
+  }
+ }
+ // West and east gates, courtyard, and unobstructed central lane to the south gate.
+ trail(16,[[15,482],[65,469],[148,467],[218,469]]);
+ rect(200,448,308,458);rect(266,422,676,477);rect(277,418,656,480);
+ rect(354,386,583,492);rect(339,482,590,520);rect(446,491,500,591);
+ rect(648,445,746,456);
+ trail(17,[[733,456],[811,443],[918,444],[1050,471],[1110,477],[1173,466],[1222,437],[1259,382],[1305,356],[1390,333],[1421,309],[1403,290]]);
+ // North fork and standing stones. The inner circle is accessible from the west.
+ trail(16,[[741,451],[812,408],[907,363],[948,326],[964,287],[953,249],[929,204],[932,172],[965,137],[1008,117]]);
+ trail(9,[[932,205],[961,215],[1018,211],[1040,201],[1078,178]]);
+ rect(1044,161,1179,193);rect(1066,153,1158,206);
+ // Southern loop and the narrow path through the fossil bed.
+ trail(20,[[474,585],[465,621],[424,668],[413,703],[423,745],[466,798],[544,844],[652,882],[775,895],[954,883],[1031,859],[1119,814],[1163,768],[1161,733],[1117,677],[1122,631],[1138,584],[1120,536],[1070,484]]);
+ trail(12,[[1114,667],[1050,654],[991,628],[935,590],[890,563]]);
+ trail(12,[[917,886],[901,854],[884,821],[844,803],[847,766]]);
+ rect(802,760,879,780);rect(831,809,942,822);
+ // Eastern camp. Leave the wagon, loose crates, tent and supply piles solid.
+ trail(19,[[1250,403],[1320,420],[1397,415],[1460,399]]);
+ rect(1298,397,1467,429);rect(1295,418,1425,455);
+ rect(1298,440,1350,503);rect(1320,521,1487,530);rect(1330,494,1354,523);
+ rect(1467,472,1554,496);rect(1480,434,1530,485);rect(1420,424,1518,431);
+ rect(1468,487,1489,524);
+ return mask;
+}
+function floorTest(p){
+ ground??=buildGround();
+ return ground[Math.round(p.y*sy)*1672+Math.round(p.x*sx)]===1;
+}
+// Clip only the parts of actors behind a foreground silhouette. No second
+// backdrop draw and no effect on a character standing in front of the prop.
+const fronts=[
+ [[233,502],[240,471],[248,451],[260,467],[264,502]],
+ [[683,503],[683,473],[692,453],[707,465],[712,503]],
+ [[404,568],[407,527],[421,509],[438,526],[439,568]],
+ [[507,568],[509,528],[524,508],[538,526],[538,568]],
+ [[284,522],[287,498],[300,488],[312,490],[334,506],[334,522]],
+ [[605,519],[605,497],[622,492],[635,495],[640,480],[655,480],[661,519]],
+ [[1043,232],[1046,199],[1054,195],[1063,202],[1063,232]],
+ [[1076,242],[1080,216],[1092,216],[1097,242]],
+ [[1356,510],[1393,465],[1434,471],[1464,496],[1421,512]],
+ [[1435,459],[1435,443],[1447,440],[1455,445],[1460,437],[1475,440],[1475,455]]
+].map(points=>({points,left:Math.min(...points.map(p=>p[0])),right:Math.max(...points.map(p=>p[0])),top:Math.min(...points.map(p=>p[1])),base:Math.max(...points.map(p=>p[1]))}));
+function clipActor(g,p){
+ const x=p.x*sx,y=p.y*sy;
+ for(const f of fronts){
+  if(y>=f.base||y<f.top-15||x<f.left-36||x>f.right+36)continue;
+  g.beginPath();g.rect(0,0,96,54);
+  g.moveTo(f.points[0][0]/sx,f.points[0][1]/sy);
+  for(const [a,b] of f.points)g.lineTo(a/sx,b/sy);
+  g.closePath();g.clip('evenodd');
  }
 }
-// Centre lines traced in metres against the 96 × 54 painting.
-road(1.65,[[1,27.5],[4,27],[11,28.5],[15,28.2],[19,26.2],[24,25.5],[28,25]]);
-road(1.45,[[27.4,28],[28,31],[29.3,34.6],[27,38.8],[27.6,40],[33.1,42],[34.7,46.5],[37,47.8],[43,49.2],[56,49.2],[62.5,46.8],[66.5,42.8],[66.5,40.8],[63.2,36.3],[65.8,32.7],[66,27.4],[68.3,25.7],[71.8,24],[72.6,20.6],[78.1,17.6],[80,16.8]]);
-road(1.35,[[29,30.8],[35.4,29.2],[39.3,29.1],[42.8,27.4],[45,24.4],[48,23.1],[51,22.4],[52.8,20.3],[52.6,18.1],[51.5,15.1],[53,11.7],[53,10.4],[55,9.1]]);
-road(1.25,[[49,23],[51.6,24.7],[53.3,25.2]]);
-road(1.4,[[50.6,31.7],[56,33.5],[60,35],[63.2,36.3]]);
-road(1.35,[[35.7,29.2],[39.7,30.4],[41.4,32.2]]);
-road(1.5,[[66.6,42.1],[64.5,46.4],[60,48.9],[56,49.2]]);
-// Courtyard, stone circle, excavation, and the gaps between the wagon and tents.
-for(const [x,y,w,h] of [
- [16.4,25.3,10,1.4],[20.5,23.8,14.2,1.4],[24.7,25,10.2,2],[25.8,26.7,6.2,1.5],[26,28,3.1,2.1],[29,22,5.5,2.2],[31,21,4,2],
- [54.5,9,12.5,2.7],[57.5,8,6,1.3],[58.4,11.6,5.6,1.1],
- [41.8,46.5,14.7,2.8],[48.6,43.2,3,4.4],[55,46.1,5.1,2.2],
- [73,20.6,9.5,1.6],[73,21.9,2,4.6],[74,24.4,9.5,1],[79,23.5,7,1],[83.7,24,3.5,3.4],[81.9,26,2.7,2],[75.4,28,8.6,2.3],[74,26.4,2.8,2.6],[80,29.8,10.4,1.5],[89.7,27.6,2.4,3],[7,26.7,4,1.5]
-])floorAreas.push({x,y,w,h});
-const base={id:ID,name:'Tây Thành Giao',subtitle:'Dịch Trạm Tây Thành',width:96,height:54,minLevel:60,maxLevel:64,levelLabel:'Quái Lv.60 – 64',color:'#739455',spawn:{x:4,y:27},npcs,portals,props:[],obstacles:[],resources:[],floorAreas};
-const sites=[[0,60,33,29.5],[0,61,39.2,30.2],[0,60,31.6,41.4],[0,61,37,47.6],[0,62,45,47],[0,62,50.4,45.6],[0,61,57,47.6],[1,61,46,24],[1,62,52.2,17],[1,61,53.5,9.5],[1,62,61,10],[1,63,66.4,10],[1,63,56.5,10.7],[1,62,54.8,33.2],[2,63,65,34],[2,64,65.7,44.1],[2,63,70.9,24.5],[2,64,78,17.6],[2,63,85,25],[2,64,90,30]];
+const base={id:ID,name:'Tây Thành Giao',subtitle:'Dịch Trạm Tây Thành',width:96,height:54,minLevel:60,maxLevel:64,levelLabel:'Quái Lv.60 – 64',color:'#739455',spawn:{x:4,y:27},npcs,portals,props:[],obstacles:[],resources:[],floorTest,clipActor};
+const sites=[[0,60,47,25.5],[0,61,54,26],[0,60,24,40],[0,61,31,48.5],[0,62,41,51],[0,62,48.5,44.5],[0,61,56,50],
+ [1,61,50,21.5],[1,62,55,16],[1,61,54,9.5],[1,62,62,10],[1,63,67,10.5],[1,63,58,6.5],[1,62,62,27],
+ [2,63,65,33],[2,64,66,44],[2,63,70,25],[2,64,79,19.5],[2,63,77,24],[2,64,86,27.5]];
 function generate(seed){
  const encounters=sites.map(([i,level,x,y],j)=>{
   const type=types[i],members=[{type,level},{type,level}];
@@ -12048,7 +12099,11 @@ function create(bridge){
   actors.sort((a,b)=>a.y-b.y);
   const standing=actors.filter(a=>a.friend||a.player||a.entity.kind==='npc'||a.entity.kind==='encounter').map(a=>a.friend||a.entity||player);
   let actorIndex=0;
-  function drawActor(item){if(item.friend)return bridge.party.paint(g,item.friend,now);if(item.entity)drawEntity(item.entity,now);else drawPerson(player,R.CLASSES[bridge.profile().classId].color,true,now);}
+  function drawActor(item){
+   if(zone.clipActor){g.save();zone.clipActor(g,item.friend||item.entity||player);}
+   if(item.friend)bridge.party.paint(g,item.friend,now);else if(item.entity)drawEntity(item.entity,now);else drawPerson(player,R.CLASSES[bridge.profile().classId].color,true,now);
+   if(zone.clipActor)g.restore();
+  }
   for(const item of scenery){
    const object=item.prop||item.obstacle;
    if(object.x+(object.w||0)<left||object.x>right||object.y+(object.h||0)<top||object.y>bottom)continue;
@@ -18277,6 +18332,7 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
  const web=typeof fetch==='function' && (location.protocol==='https:' || ['localhost','127.0.0.1'].includes(location.hostname));
 
  const build=$('script[data-game-build]')?.dataset.release;
+ const releasePath='/rest/v1/rpc/rote_release';
  let obsolete=false,checking=null;
  function requireUpdate(lost=false){
   if(obsolete)return;
@@ -18295,11 +18351,49 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
    panel.querySelectorAll('p')[1].remove();
   }
   panel.oncancel=e=>e.preventDefault();
-  panel.querySelector('button').onclick=()=>{
-   const url=new URL(location.href);
-   url.searchParams.set('refresh',String(Date.now()));
-   location.replace(url.href);
-  };
+  const button=panel.querySelector('button');
+  function freshPage(){
+   const page=new URL(location.href);
+   page.searchParams.set('refresh',String(Date.now()));
+   return page;
+  }
+  if(lost)button.onclick=()=>location.replace(freshPage().href);
+  else{
+   const note=panel.querySelector('p');
+   const waiting='Trang web và máy chủ chưa đồng bộ phiên bản. Game sẽ tự kiểm tra lại sau 20 giây. Bạn không cần bấm F5.';
+   panel.querySelector('h2').textContent='Đang chờ đồng bộ phiên bản';
+   note.textContent=waiting;
+   button.textContent='Kiểm tra lại';
+   // Publication and CDN rollout are separate. Never navigate to a mismatched build.
+   let retry;
+   async function verify(){
+    if(button.disabled)return;
+    button.disabled=true;
+    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
+    try{
+     const live=await api(releasePath,{});
+     if(!/^[0-9a-f]{16}$/.test(live?.build))throw Error();
+     const page=freshPage();
+     const response=await fetch(page.href,{cache:'no-store',signal:controller.signal});
+     if(!response.ok)throw Error();
+     const html=await response.text();
+     const served=html.match(/<script\b[^>]*\bdata-release="([0-9a-f]{16})"/)?.[1];
+     if(served===live.build){
+      clearInterval(retry);
+      note.textContent='Đã đồng bộ. Đang tải game…';
+      location.replace(page.href);
+      return;
+     }
+     note.textContent=waiting;
+    }catch{note.textContent='Chưa kiểm tra được phiên bản. Game sẽ tự thử lại sau 20 giây.';}
+    finally{clearTimeout(timeout);button.disabled=false;}
+   }
+   button.onclick=verify;
+   retry=setInterval(()=>{if(!document.hidden)verify();},20000);
+   window.addEventListener('online',verify);
+   document.addEventListener('visibilitychange',()=>{if(!document.hidden)verify();});
+   verify();
+  }
   document.body.append(panel);
   panel.showModal();
   // Keep the mandatory prompt above any pending game dialogs.
@@ -18307,7 +18401,7 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
  }
  function checkRelease(){
   if(!build||obsolete)return Promise.resolve();
-  if(!checking)checking=api('/rest/v1/rpc/rote_release',{}).then(r=>{
+  if(!checking)checking=api(releasePath,{}).then(r=>{
    if(!r?.build)throw Error('Máy chủ đang chuẩn bị phiên bản mới. Vui lòng thử lại sau.');
    if(r.build!==build)requireUpdate();
   }).catch(e=>{if(e.code==='PGRST202')throw Error('Máy chủ chưa kích hoạt phiên bản.');throw e;}).finally(()=>{checking=null;});
@@ -18317,7 +18411,7 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
  const table='/rest/v1/rote_saves?select=revision';
  const owner=()=> '&user_id=eq.'+encodeURIComponent(session.user.id);
  async function api(path,body,token,method=body?'POST':'GET',keepalive=false){
-  if(obsolete)throw Error('Cần cập nhật game.');
+  if(obsolete&&path!==releasePath)throw Error('Cần cập nhật game.');
   const headers={apikey,'Content-Type':'application/json'};
   if(token)headers.Authorization='Bearer '+token;
   if(path.startsWith('/rest/')&&body)headers.Prefer='return=representation';
@@ -18327,7 +18421,7 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
    const result=await response.json().catch(()=>null);
    if(result?.message==='session_lost')requireUpdate(true);
    if(result?.message==='update_required')requireUpdate();
-   if(response.ok&&!obsolete)return result;
+   if(response.ok&&(!obsolete||path===releasePath))return result;
    if(result?.message==='friend_limit')return {error:'limit'};
    const errors={otp_expired:'Mã OTP không đúng hoặc đã hết hạn. Hãy kiểm tra mã mới nhất.',same_password:'Hãy chọn mật khẩu khác mật khẩu cũ.',over_email_send_rate_limit:'Đã đạt giới hạn gửi email. Vui lòng thử lại sau.',invalid_credentials:'Email hoặc mật khẩu không đúng.',email_not_confirmed:'Hãy xác nhận email trước khi đăng nhập.',user_already_exists:'Email đã đăng ký. Hãy đăng nhập.',weak_password:'Hãy chọn mật khẩu mạnh hơn.',email_address_invalid:'Địa chỉ email không hợp lệ.'};
    const message=errors[result?.error_code] || (response.status===429?'Quá nhiều yêu cầu. Vui lòng thử lại sau.':path.startsWith('/rest/')?'Không thể truy cập bản lưu trực tuyến.':'Không thể xác thực tài khoản.');

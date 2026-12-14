@@ -6,6 +6,7 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
  const web=typeof fetch==='function' && (location.protocol==='https:' || ['localhost','127.0.0.1'].includes(location.hostname));
 
  const build=$('script[data-game-build]')?.dataset.release;
+ const releasePath='/rest/v1/rpc/rote_release';
  let obsolete=false,checking=null;
  function requireUpdate(lost=false){
   if(obsolete)return;
@@ -24,11 +25,49 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
    panel.querySelectorAll('p')[1].remove();
   }
   panel.oncancel=e=>e.preventDefault();
-  panel.querySelector('button').onclick=()=>{
-   const url=new URL(location.href);
-   url.searchParams.set('refresh',String(Date.now()));
-   location.replace(url.href);
-  };
+  const button=panel.querySelector('button');
+  function freshPage(){
+   const page=new URL(location.href);
+   page.searchParams.set('refresh',String(Date.now()));
+   return page;
+  }
+  if(lost)button.onclick=()=>location.replace(freshPage().href);
+  else{
+   const note=panel.querySelector('p');
+   const waiting='Trang web và máy chủ chưa đồng bộ phiên bản. Game sẽ tự kiểm tra lại sau 20 giây. Bạn không cần bấm F5.';
+   panel.querySelector('h2').textContent='Đang chờ đồng bộ phiên bản';
+   note.textContent=waiting;
+   button.textContent='Kiểm tra lại';
+   // Publication and CDN rollout are separate. Never navigate to a mismatched build.
+   let retry;
+   async function verify(){
+    if(button.disabled)return;
+    button.disabled=true;
+    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
+    try{
+     const live=await api(releasePath,{});
+     if(!/^[0-9a-f]{16}$/.test(live?.build))throw Error();
+     const page=freshPage();
+     const response=await fetch(page.href,{cache:'no-store',signal:controller.signal});
+     if(!response.ok)throw Error();
+     const html=await response.text();
+     const served=html.match(/<script\b[^>]*\bdata-release="([0-9a-f]{16})"/)?.[1];
+     if(served===live.build){
+      clearInterval(retry);
+      note.textContent='Đã đồng bộ. Đang tải game…';
+      location.replace(page.href);
+      return;
+     }
+     note.textContent=waiting;
+    }catch{note.textContent='Chưa kiểm tra được phiên bản. Game sẽ tự thử lại sau 20 giây.';}
+    finally{clearTimeout(timeout);button.disabled=false;}
+   }
+   button.onclick=verify;
+   retry=setInterval(()=>{if(!document.hidden)verify();},20000);
+   window.addEventListener('online',verify);
+   document.addEventListener('visibilitychange',()=>{if(!document.hidden)verify();});
+   verify();
+  }
   document.body.append(panel);
   panel.showModal();
   // Keep the mandatory prompt above any pending game dialogs.
@@ -36,7 +75,7 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
  }
  function checkRelease(){
   if(!build||obsolete)return Promise.resolve();
-  if(!checking)checking=api('/rest/v1/rpc/rote_release',{}).then(r=>{
+  if(!checking)checking=api(releasePath,{}).then(r=>{
    if(!r?.build)throw Error('Máy chủ đang chuẩn bị phiên bản mới. Vui lòng thử lại sau.');
    if(r.build!==build)requireUpdate();
   }).catch(e=>{if(e.code==='PGRST202')throw Error('Máy chủ chưa kích hoạt phiên bản.');throw e;}).finally(()=>{checking=null;});
@@ -46,7 +85,7 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
  const table='/rest/v1/rote_saves?select=revision';
  const owner=()=> '&user_id=eq.'+encodeURIComponent(session.user.id);
  async function api(path,body,token,method=body?'POST':'GET',keepalive=false){
-  if(obsolete)throw Error('Cần cập nhật game.');
+  if(obsolete&&path!==releasePath)throw Error('Cần cập nhật game.');
   const headers={apikey,'Content-Type':'application/json'};
   if(token)headers.Authorization='Bearer '+token;
   if(path.startsWith('/rest/')&&body)headers.Prefer='return=representation';
@@ -56,7 +95,7 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
    const result=await response.json().catch(()=>null);
    if(result?.message==='session_lost')requireUpdate(true);
    if(result?.message==='update_required')requireUpdate();
-   if(response.ok&&!obsolete)return result;
+   if(response.ok&&(!obsolete||path===releasePath))return result;
    if(result?.message==='friend_limit')return {error:'limit'};
    const errors={otp_expired:'Mã OTP không đúng hoặc đã hết hạn. Hãy kiểm tra mã mới nhất.',same_password:'Hãy chọn mật khẩu khác mật khẩu cũ.',over_email_send_rate_limit:'Đã đạt giới hạn gửi email. Vui lòng thử lại sau.',invalid_credentials:'Email hoặc mật khẩu không đúng.',email_not_confirmed:'Hãy xác nhận email trước khi đăng nhập.',user_already_exists:'Email đã đăng ký. Hãy đăng nhập.',weak_password:'Hãy chọn mật khẩu mạnh hơn.',email_address_invalid:'Địa chỉ email không hợp lệ.'};
    const message=errors[result?.error_code] || (response.status===429?'Quá nhiều yêu cầu. Vui lòng thử lại sau.':path.startsWith('/rest/')?'Không thể truy cập bản lưu trực tuyến.':'Không thể xác thực tài khoản.');
