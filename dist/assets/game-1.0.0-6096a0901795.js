@@ -17534,7 +17534,7 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
 
  const build=$('script[data-game-build]')?.dataset.release;
  let obsolete=false,checking=null;
- function requireUpdate(){
+ function requireUpdate(lost=false){
   if(obsolete)return;
   obsolete=true;
   onUpdate?.();
@@ -17545,6 +17545,11 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
    <p>Phiên bản đang mở khác với phiên bản máy chủ. Hãy tải lại trang để tiếp tục.</p>
    <p>Trận đấu trường hoặc phụ bản còn dang dở khi đổi bản sẽ bị hủy. Tiền cọc đã trừ được hoàn đủ. Kết quả đã lưu vẫn giữ nguyên.</p>
    <button class="primary">Tải lại game</button>`;
+  if(lost){
+   panel.querySelector('h2').textContent='Phiên đăng nhập đã kết thúc';
+   panel.querySelector('p').textContent='Tài khoản đang trực tuyến ở phiên khác. Hãy tải lại trang để đăng nhập lại.';
+   panel.querySelectorAll('p')[1].remove();
+  }
   panel.oncancel=e=>e.preventDefault();
   panel.querySelector('button').onclick=()=>{
    const url=new URL(location.href);
@@ -17567,15 +17572,16 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
  let session=null, revision=0, last='', pending='', writing=null, timer, blocked=false;
  const table='/rest/v1/rote_saves?select=revision';
  const owner=()=> '&user_id=eq.'+encodeURIComponent(session.user.id);
- async function api(path,body,token,method=body?'POST':'GET'){
+ async function api(path,body,token,method=body?'POST':'GET',keepalive=false){
   if(obsolete)throw Error('Cần cập nhật game.');
   const headers={apikey,'Content-Type':'application/json'};
   if(token)headers.Authorization='Bearer '+token;
   if(path.startsWith('/rest/')&&body)headers.Prefer='return=representation';
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),20000);
   try{
-   const response=await fetch(url+path,{headers,method,body:body?JSON.stringify(body):undefined,signal:controller.signal});
+   const response=await fetch(url+path,{headers,method,keepalive,body:body?JSON.stringify(body):undefined,signal:controller.signal});
    const result=await response.json().catch(()=>null);
+   if(result?.message==='session_lost')requireUpdate(true);
    if(result?.message==='update_required')requireUpdate();
    if(response.ok&&!obsolete)return result;
    if(result?.message==='friend_limit')return {error:'limit'};
@@ -17615,6 +17621,24 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
   }).finally(()=>{renewal=null;});
   return renewal;
  }
+ const lease=(op,token,keepalive=false)=>api('/rest/v1/rpc/rote_session',{op,client_build:build},token.access_token,'POST',keepalive);
+ let pulsing=false,leaving=false;
+ async function pulse(){
+  if(!session||obsolete||leaving||pulsing)return;
+  pulsing=true;
+  try{
+   await authorize();
+   if(await lease('pulse',session)===false&&!leaving)requireUpdate(true);
+  }catch{/* Retry temporary network failures on the next heartbeat. */}
+  finally{pulsing=false;}
+ }
+ setInterval(pulse,20000);
+ window.addEventListener('online',pulse);
+ window.addEventListener('pageshow',pulse);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)pulse();});
+ window.addEventListener('pagehide',event=>{
+  if(session&&!leaving&&!event.persisted&&!pending&&!writing)lease('leave',session,true).catch(()=>{});
+ });
  const device=globalThis.crypto?.randomUUID?.();
  async function social(action='list',target=''){
   if(!session||!device)throw Error('Login required');
@@ -17774,8 +17798,9 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
  $('#cloud-logout').onclick=async()=>{
   const button=$('#cloud-logout');button.disabled=true;
   if(!await flush()&&!confirm('Tiến trình chưa lưu sẽ mất. Vẫn đăng xuất?')){button.disabled=false;return;}
-  pending='';
+  leaving=true;pending='';
   await social('leave').catch(()=>{});
+  await lease('leave',session).catch(()=>{});
   // This tab owns the session. Never revoke other devices.
   api('/auth/v1/logout?scope=local',{},session.access_token).catch(()=>{});
   location.reload();
@@ -17799,6 +17824,7 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
   }
   lock(true);
   message.textContent='Đang kết nối…';
+  let candidate=null,claimed=false;
   try{
    await checkRelease();if(obsolete)return;
    if(mode==='recover')return await sendCode(email);
@@ -17828,6 +17854,9 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
    }
    if(!token?.user?.id||!token.access_token)throw Error('Không nhận được phiên đăng nhập.');
    try{await syncTime();}catch{throw Error('Không đồng bộ được giờ Supabase. Kiểm tra mạng và bản cập nhật SQL thời gian.');}
+   candidate=token;
+   claimed=await lease('claim',token)===true;
+   if(!claimed)throw Error('Tài khoản đang trực tuyến, không thể đăng nhập. Vui lòng đăng xuất ở thiết bị hoặc tab khác trước.');
    const rows=await api(table+',save_data&user_id=eq.'+encodeURIComponent(token.user.id),null,token.access_token);
    if(!Array.isArray(rows)||rows.length>1)throw Error('Không đọc được bản lưu.');
    const row=rows[0],choice=row?decode(JSON.stringify(row.save_data)):null;
@@ -17852,6 +17881,10 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
     $('#cloud-fresh').onclick=()=>{dialog.close();onCreate();};
    }else{dialog.close();if(!row)onCreate();}
   }catch(e){
+   if(candidate&&!session){
+    if(claimed)await lease('leave',candidate).catch(()=>{});
+    api('/auth/v1/logout?scope=local',{},candidate.access_token).catch(()=>{});
+   }
    if(mode==='reset'&&[401,403].includes(e.status)){
     auth('recover');message.textContent='Phiên khôi phục đã hết hạn. Hãy yêu cầu mã mới.';
    }else{
