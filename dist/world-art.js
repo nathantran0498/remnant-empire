@@ -135,7 +135,7 @@ function timberBridge(g,bridge,S=1,width=3.8,depth=2.6){
 function cubicRoad(a,b,c,d,steps=28){return Array.from({length:steps+1},(_,i)=>{const t=i/steps,u=1-t;return [u*u*u*a[0]+3*u*u*t*b[0]+3*u*t*t*c[0]+t*t*t*d[0],u*u*u*a[1]+3*u*u*t*b[1]+3*u*t*t*c[1]+t*t*t*d[1]];});}
 const outdoorGrounds=new WeakMap();
 // Paint the material once per cached map, before live scenery and actors.
-const surfaceCells={solgaard:0,irrowa:1,taxorr:2,bolspock:3,frontier:4,mawles:5,'mawles-cave':6,'mawles-cave-depths':7,'lake-tomb':8,arragona:5,'beast-vale':1,veyrath:9,'abandoned-factory':10,'abandoned-factory-depths':11,'abandoned-factory-control':10};
+const surfaceCells={solgaard:0,irrowa:1,taxorr:2,bolspock:3,frontier:4,mawles:5,'mawles-cave':6,'mawles-cave-depths':7,'lake-tomb':8,'dungeon-30-4-lake-tomb':8,arragona:5,'beast-vale':1,veyrath:9,'abandoned-factory':10,'abandoned-factory-depths':11,'abandoned-factory-control':10};
 const surfaced=new WeakSet();
 function dressLandscape(g,zone,S,cell){
  const {width,height}=root.RemnantWorld.dimensions(zone);

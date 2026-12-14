@@ -113,6 +113,25 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
   if(session&&!leaving&&!event.persisted&&!pending&&!writing)lease('leave',session,true).catch(()=>{});
  });
  const device=globalThis.crypto?.randomUUID?.();
+ async function rename(character,nickname){
+  save(character);
+  if(!session||!await flush()||blocked||pending||writing)throw Error('Chưa đồng bộ nhân vật.');
+  // Serialize with ordinary saves so an old name cannot overwrite the new one.
+  let handle;
+  writing=(async()=>{
+   await authorize();
+   const result=await api('/rest/v1/rpc/rote_rename',{nickname,expected_revision:revision},session.access_token);
+   if(result?.revision!==revision+1||!result.handle)throw Error('Không xác nhận được tên mới.');
+   revision=result.revision;handle=result.handle;
+   character.name=nickname;
+   character.gifts.rename--;
+   last='';
+   pending=JSON.stringify(character);
+   return true;
+  })().finally(()=>{writing=null;if(pending)flush();});
+  await writing;
+  return handle;
+ }
  async function social(action='list',target=''){
   if(!session||!device)throw Error('Login required');
   await authorize();
@@ -372,5 +391,5 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
   history.replaceState(null,'',location.pathname+location.search);
   auth('login');message.textContent=failed?'Liên kết không còn hợp lệ.':'Email đã xác nhận. Hãy đăng nhập để tiếp tục.';
  }
- return {get active(){return !!session;},get season(){return season;},arena,social,party,render,save,flush,syncTime};
+ return {get active(){return !!session;},get season(){return season;},arena,social,party,rename,render,save,flush,syncTime};
 };

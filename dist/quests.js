@@ -196,7 +196,7 @@ DEFINITIONS[TOMB_QUEST]={
  id:TOMB_QUEST,name:'Khám phá bí mật thung lũng',type:'side',kind:'boss',npcId:'isaac',npcName:'Nhà khảo cổ Isaac',
  zoneId:root.RemnantWorld.TOMB_ID,minLevel:30,eligible:[root.RemnantWorld.TOMB_BOSS],required:1,
  objective:'Vào Cổ Mộ Lòng Hồ và hạ gục Xác Ướp Tattankhamun',
- intro:'Ta tìm thấy một lối xuống cổ mộ dưới lòng hồ. Hãy vượt qua sáu chốt canh và hạ Tattankhamun ở khoang cuối. Khi hắn ngã xuống, ta sẽ mở cổng đưa ngươi về thung lũng.',
+ intro:'Ta tìm thấy một lối xuống cổ mộ dưới lòng hồ. Hãy vượt qua ba chốt canh và hạ Tattankhamun ở khoang cuối. Khi hắn ngã xuống, ta sẽ mở cổng đưa ngươi về thung lũng.',
  readyText:'Tattankhamun đã ngã xuống. Giờ ta có thể khảo sát cổ mộ an toàn. Cảm ơn ngươi đã giúp ta tìm ra bí mật của thung lũng.',
  rewards:[{type:'xp',amount:500},{type:'relz',amount:425}]
 };
@@ -394,7 +394,7 @@ function recordTrainingVisit(p){
  s.status='ready';
  return true;
 }
-function recordKill(p,zoneId,foeType,random=Math.random,level=null){normalize(p);let changed=false;for(const d of Object.values(DEFINITIONS)){const s=p.quests.entries[d.id];if(s.status!=='active'||(d.levelHunt?(!root.RemnantWorld.ZONES[zoneId]||!root.RemnantWorld.FOES[foeType]||!Number.isInteger(level)||level<s.levelBand||level>s.levelBand+9):d.zoneId!==zoneId))continue;let gained=false;
+function recordKill(p,zoneId,foeType,random=Math.random,level=null){if(zoneId==='lake-tomb')zoneId=root.RemnantWorld.TOMB_ID;normalize(p);let changed=false;for(const d of Object.values(DEFINITIONS)){const s=p.quests.entries[d.id];if(s.status!=='active'||(d.levelHunt?(!root.RemnantWorld.ZONES[zoneId]||!root.RemnantWorld.FOES[foeType]||!Number.isInteger(level)||level<s.levelBand||level>s.levelBand+9):d.zoneId!==zoneId))continue;let gained=false;
  if(d.kind==='cull'){const objective=d.objectives.find(o=>o.target===foeType);if(objective&&s.progress[foeType]<objective.required){s.progress[foeType]++;s.count=Object.values(s.progress).reduce((a,b)=>a+b,0);gained=true;}}
  else if(d.kind==='boss'){if(d.eligible.includes(foeType)){s.count=Math.min(d.required,s.count+1);gained=true;}}
  else if(d.kind==='drop'){if(d.eligible.includes(foeType)&&random()<d.dropChance){s.count=Math.min(d.required,s.count+1);gained=true;}}

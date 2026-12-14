@@ -145,7 +145,16 @@ const earnedSkillPoints=p=>Math.min(MAX_SKILL_POINTS,R.clampLevel(p.level));
 const skillPoints=p=>Math.max(0,earnedSkillPoints(p)-spentPoints(p));
 const SKILL_RESET_COST=5000;
 function resetSkillReason(p){if(!spentPoints(p))return 'Chưa có điểm kỹ năng đã cộng để hoàn lại.';if(!Number.isFinite(p.relz)||p.relz<SKILL_RESET_COST)return 'Cần 5,000 Relz để đặt lại kỹ năng.';return '';}
-function resetSkills(p){if(resetSkillReason(p))return false;p.relz-=SKILL_RESET_COST;p.ranks={};p.loadout=[null,null,null,null];return true;}
+function resetSkills(p,payment='relz'){
+ if(payment==='stone'){
+  if(!spentPoints(p)||!Number.isSafeInteger(p.gifts?.reset)||p.gifts.reset<1)return false;
+  p.gifts.reset--;
+ }else{
+  if(resetSkillReason(p))return false;
+  p.relz-=SKILL_RESET_COST;
+ }
+ p.ranks={};p.loadout=[null,null,null,null];return true;
+}
 const CLASS_CHANGE_COST=10000;
 function classChanges(p){const n=Number(p.classChangeCount);return Number.isFinite(n)?Math.max(0,Math.min(Number.MAX_SAFE_INTEGER,Math.floor(n))):0;}
 function classChangeCost(p){return classChanges(p)>0?CLASS_CHANGE_COST:0;}

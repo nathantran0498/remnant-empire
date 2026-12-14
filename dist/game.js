@@ -34,7 +34,7 @@ const SAVE_FORMAT='rote-character-save';
 let homeChoice=null;
 let updating=false;
 const cloud=globalThis.RemnantCloud?.({
- onUpdate(){updating=true;epoch++;ended=true;busy=true;battleTransition=false;},
+ onUpdate(){checkIn?.close();updating=true;epoch++;ended=true;busy=true;battleTransition=false;},
  decode:decodeSave,
  localCharacter(){
   try{
@@ -49,7 +49,7 @@ const cloud=globalThis.RemnantCloud?.({
   $('#test-session-bar').hidden=true;
   $('#character-name').value='';
   renderHome();
-  if(choice)menus.friends.start();
+  if(choice){menus.friends.start();queueMicrotask(()=>checkIn?.check());}
  },
  onDailySaved(receipt){
   const q=profile?.quests?.entries?.irrawaThreat;
@@ -345,7 +345,55 @@ const menus=globalThis.RemnantMenus.createMenus({cloud,profile:()=>profile,busy:
   viewChanged(next){cancelArenaPan();if(next!=='ranked')rankedUI.close();questUI?.close();globalThis.RemnantUI.closeModal($('#battle-report'));if(['battle','exploration'].includes(next))lastAdventure=next;activeView=next;exploration?.setVisible(next==='exploration');resetChoice();},enterBattle(){if(!battleLaunched){battleLaunched=true;currentOrder=R.rollInitiative(units(),fightRand);C.beginBattle(units(),currentOrder,combatContext);turnIndex=0;turn=currentOrder[0].id;captureRanked(false);runTurnCycle(epoch);}else renderUI();},
   changed(kind){saveProfile();if(kind==='class-change'){const cls=CLASSES[profile.classId];Object.assign(mainHero,{classId:profile.classId,role:cls.role,icon:cls.icon,buffs:{},statuses:{},shield:0,turnMoveBonus:0});mainHero.cooldowns={};if(hero===mainHero)cooldowns=mainHero.cooldowns;traps=[];zones=[];selected=null;}refreshHeroStats();buildSkills();resetChoice();}
 });
-commerce=E.createUI({profile:()=>profile,canEdit:()=>canEquip(),recallReason:travelBlockReason,recallStone:useRecallStone,openTestTeleport,openCompanions:()=>menus.show('companions'),openEquipment:id=>menus.openEquipment(id),changed(kind){saveProfile();if(kind==='equipment')refreshHeroStats();buildSkills();resetChoice();menus.refresh();}});
+const checkIn=globalThis.RemnantCheckIn.create({
+ cloud,current:()=>profile||homeChoice?.character,
+ blocked:()=>updating||playingTest||openingActive||battleTransition||partyFight||busy||
+  (battleLaunched&&!ended)||(profile||homeChoice?.character)?.ranked?.current?.status==='active',
+ refresh:p=>{if(profile===p)menus.refresh();}
+});
+function useGift(id){
+ const gifts=globalThis.RemnantCheckIn,p=profile;
+ if(!p||!gifts.amount(p,id))return;
+ if(!canEquip())return notify('Hãy kết thúc trận hoặc bỏ sẵn sàng trước khi dùng vật phẩm.');
+ if(id==='rename'){
+  if(group.room)return notify('Hãy rời tổ đội trước khi đổi tên.');
+  const dialog=document.createElement('dialog');
+  dialog.id='rename-card';
+  dialog.innerHTML='<form><h2>Đổi tên nhân vật</h2><p>Tiêu hao 1 Thẻ Đổi Tên và tạo mã # mới.</p><input required placeholder="Tên mới" aria-label="Tên mới"><p role="alert"></p><button type="button">Hủy</button> <button class="primary">Đổi tên</button></form>';
+  document.body.append(dialog);
+  const form=dialog.querySelector('form'),error=form.querySelector('[role=alert]');
+  dialog.onclose=()=>dialog.remove();
+  dialog.onkeydown=e=>e.stopPropagation();
+  dialog.oncancel=e=>{if(form.inert)e.preventDefault();};
+  form.querySelector('button').onclick=()=>dialog.close();
+  form.onsubmit=async e=>{
+   e.preventDefault();
+   const name=normalizeName(form.querySelector('input').value);
+   if(!validName(name)||name===p.name)return error.textContent='Chọn tên mới hợp lệ từ 2 đến 24 ký tự.';
+   if(!cloud?.active||profile!==p||!canEquip()||group.room||!gifts.amount(p,id))return error.textContent='Chưa thể đổi tên lúc này.';
+   form.inert=true;error.textContent='Đang cập nhật…';
+   let handle;
+   try{handle=await cloud.rename(p,name);}
+   catch{form.inert=false;error.textContent='Chưa xác nhận được tên mới. Hãy kiểm tra đồng bộ trước khi thử lại.';return;}
+   dialog.close();
+   if(mainHero)mainHero.name=name;
+   menus.friends.renamed(handle);menus.refresh();commerce.inventory();notify('Tên mới · '+handle);
+  };
+  dialog.showModal();return;
+ }
+ if(id==='reset'){
+  if(!P.spentPoints(p))return notify('Chưa có điểm kỹ năng đã cộng.');
+  if(!confirm('Dùng 1 Đá Tẩy Tuỷ để hoàn toàn bộ điểm kỹ năng nhân vật và gỡ các kỹ năng đang mang?'))return;
+  if(!P.resetSkills(p,'stone'))return;
+  refreshHeroStats();buildSkills();resetChoice();notify('Đã hoàn toàn bộ điểm kỹ năng.');
+ }else{
+  const reward=gifts.open(p,id);
+  if(!reward)return notify('Chưa thể mở vật phẩm.');
+  notify('Nhận được '+reward);
+ }
+ saveProfile();menus.refresh();commerce.inventory();
+}
+commerce=E.createUI({useGift,profile:()=>profile,canEdit:()=>canEquip(),recallReason:travelBlockReason,recallStone:useRecallStone,openTestTeleport,openCompanions:()=>menus.show('companions'),openEquipment:id=>menus.openEquipment(id),changed(kind){saveProfile();if(kind==='equipment')refreshHeroStats();buildSkills();resetChoice();menus.refresh();}});
 questUI=Q.createUI({profile:()=>profile,notify,
  async confirmTime(){
   if(!cloud?.active)return;
@@ -446,7 +494,7 @@ function showBattleLoading(continueBattle){
  $('#battle-loading-status').textContent='Đang tiến vào chiến trường…';
  $('#battle-loading-map').textContent=encounterContext?.zoneName||arena.name;$('#battle-loading-arena').textContent=arena.name;
  $('#battle-loading-party').innerHTML=loadingRoster([mainHero,...allies],false);$('#battle-loading-opponents').innerHTML=loadingRoster(enemies,true);
- globalThis.RemnantUI.announcePopup('battle-loading');exploration.setVisible(false);rankedUI.close();battleTransition=true;overlay.hidden=false;overlay.focus({preventScroll:true});
+ checkIn?.close();globalThis.RemnantUI.announcePopup('battle-loading');exploration.setVisible(false);rankedUI.close();battleTransition=true;overlay.hidden=false;overlay.focus({preventScroll:true});
  const start=()=>{if(token!==epoch)return;battleTransition=false;overlay.hidden=true;continueBattle();field.focus({preventScroll:true});};
  if(partyFight){
   partyFight.loading={start,ready:false,started:performance.now()};

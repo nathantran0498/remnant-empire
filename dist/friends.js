@@ -142,7 +142,7 @@ function create({cloud,profile,notify}){
   }
   if(b.id==='friend-remove'&&confirm('Hủy kết bạn với '+opened.handle+'?'))request('remove',opened.handle);
  };
- return {start,tag,navigate(next){active=next==='friends';if(active){draw();if(timer)request();}else if(dialog.open)dialog.close();}};
+ return {start,tag,renamed(handle){if(data)data.handle=handle;Promise.resolve(polling).then(()=>request());},navigate(next){active=next==='friends';if(active){draw();if(timer)request();}else if(dialog.open)dialog.close();}};
 }
 root.RemnantFriends={create,rankInfo};
 })(globalThis);

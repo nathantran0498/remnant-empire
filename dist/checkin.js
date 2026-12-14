@@ -1,0 +1,177 @@
+(function(root){
+'use strict';
+const clock=root.RemnantClock,E=root.RemnantEconomy,art=root.RemnantItemArt;
+const items={
+ shard:['Lệnh Bài Hiệu Triệu - Toái Phiến','Đổi 20 mảnh lấy 1 Lệnh Bài Hiệu Triệu tại Anderson hoặc Dân quân Petersen.'],
+ reset:['Đá Tẩy Tuỷ','Hoàn lại toàn bộ điểm kỹ năng của nhân vật và gỡ kỹ năng khỏi ô chiến đấu.'],
+ rename:['Thẻ Đổi Tên','Đổi tên nhân vật và nhận mã # mới.'],
+ gift:['Lễ Bao Điểm Danh','Nhận ngẫu nhiên Relz, Cuộn XP Lv1–2, Rương Thần Khí, trang bị Uncommon–Rare, Đá Hồi Thành hoặc thuốc.'],
+ chest:['Rương Thần Khí','Nhận ngẫu nhiên Lệnh Bài Cổ Mộ, Ngân Thuỷ Lệnh Bài, Cuộn XP Lv3–4, Relz, nguyên liệu cấp 4, Toái Phiến, Đá Tẩy Tuỷ hoặc Thẻ Đổi Tên.'],
+ coins:['Relz']
+};
+function icon(id){
+ const i=Object.keys(items).indexOf(id);
+ return '<span class="gift-icon" style="background-position:'+i%3*50+'% '+Math.floor(i/3)*100+'%"></span>';
+}
+function amount(p,id){return Math.max(0,Math.floor(Number(p.gifts?.[id])||0));}
+function add(p,id,n){p.gifts??={};p.gifts[id]=amount(p,id)+n;}
+function entries(p){
+ return Object.keys(items).filter(id=>id!=='coins'&&amount(p,id)).map(id=>{
+  const [name,desc]=items[id];
+  return {key:'gift:'+id,id,kind:'consumable',gift:true,name,count:amount(p,id),price:0,icon:icon(id),
+   html:'<div class="item-details"><b>'+name+'</b><p>'+desc+'</p></div>'};
+ });
+}
+function exchange(p){
+ if(amount(p,'shard')<20||p.companionTokens>=1e9)return false;
+ add(p,'shard',-20);p.companionTokens=(p.companionTokens||0)+1;return true;
+}
+function exchangeUI(body,p,back,save){
+ body.innerHTML='<h2>Trao đổi</h2><div class="ci-today"><div class="ci-art">'+icon('shard')+'</div><div>'+items.shard[0]+'<br><b>'+amount(p,'shard')+' / 20</b></div></div><p>Nhận 1 Lệnh Bài Hiệu Triệu · Đang có '+(p.companionTokens||0)+'</p><div class="harrington-options"><button class="primary">Đổi 1 lệnh bài</button><button>Quay lại</button></div>';
+ const [trade,exit]=body.querySelectorAll('button');
+ trade.disabled=amount(p,'shard')<20||p.companionTokens>=1e9;
+ trade.onclick=()=>{if(exchange(p)){save();exchangeUI(body,p,back,save);}};
+ exit.onclick=back;
+}
+function open(p,id,random=Math.random){
+ if(!['gift','chest'].includes(id)||!amount(p,id))return '';
+ const W=root.RemnantWorld,roll=(a,b)=>root.RemnantRules.rollInt(a,b,random),pick=a=>a[roll(0,a.length-1)];
+ const weights=id==='gift'?{coins:25,scroll:25,chest:3,gear:12,recall:15,potion:20}:
+  {tomb:15,silver:15,scroll3:12,scroll4:8,coins:15,material:12,shard:15,reset:5,rename:3};
+ let ticket=roll(1,100);
+ const type=Object.keys(weights).find(k=>(ticket-=weights[k])<=0);
+ let n=1,name,drop;
+ if(type==='coins'){
+  const sum=id==='gift'?roll(500,1000):roll(2000,5000);
+  E.grantLoot(p,[],sum);name=E.format(sum)+' Relz';
+ }else if(type==='gear'){
+  const pool=t=>E.equipmentDropPool(p.level,t).filter(i=>i.classes.includes(p.classId));
+  const tier=roll(1,4)===1?'Rare':'Uncommon',a=pool(tier);
+  const i=pick(a.length?a:pool(tier==='Rare'?'Uncommon':'Rare'));
+  if(!i)return '';
+  drop={kind:'gear',id:i.id};name=i.name+' · Lv.'+i.requiredLevel+' · '+i.rarity;
+ }else if(type==='recall'){
+  n=roll(1,3);p.recallStones=(p.recallStones||0)+n;name=E.RECALL_ITEM.name;
+ }else if(type==='potion'){
+  const list=Object.values(E.ITEMS).filter(i=>!i.food&&(i.requiredLevel||1)<=p.level);
+  const tier=Math.max(...list.map(i=>i.requiredLevel||1)),i=pick(list.filter(i=>(i.requiredLevel||1)===tier));
+  n=roll(1,3);drop={kind:'item',id:i.id};name=i.name;
+ }else if(type.startsWith('scroll')){
+  const key='knowledge-scroll-'+(type==='scroll'?roll(1,2):type.slice(-1));
+  n=roll(1,id==='gift'?3:2);drop={kind:'scroll',id:key};name=E.KNOWLEDGE_SCROLLS[key].name;
+ }else if(['material','tomb','silver'].includes(type)){
+  const key=type==='material'?pick(Object.keys(W.MATERIALS).filter(k=>W.MATERIALS[k].tier===4)):
+   type==='tomb'?W.TOMB_TOKEN:W.NIGHTMOON_TOKEN;
+  n=roll(1,3);drop={kind:'material',id:key};name=W.MATERIALS[key].name;
+ }else{
+  if(type==='shard')n=roll(1,3);
+  add(p,type,n);name=items[type][0];
+ }
+ if(drop)E.grantLoot(p,[{...drop,amount:n}]);
+ add(p,id,-1);
+ return name+(n>1?' ×'+n:'');
+}
+function monthInfo(p,day){
+ const month=day.slice(0,7),year=Number(day.slice(0,4)),m=Number(day.slice(5,7));
+ const length=new Date(Date.UTC(year,m,0)).getUTCDate(),today=Number(day.slice(-2));
+ const record=p.checkIn;
+ const days=record?.month===month&&Array.isArray(record.days)?
+  [...new Set(record.days.filter(n=>Number.isInteger(n)&&n>=1&&n<=length))]:[];
+ const milestones=[
+  {at:3,tier:3,count:2},{at:7,coins:5000},
+  {at:14,chest:true},{at:21,coins:1000,tier:4,count:2},
+  {at:Math.min(30,length),coins:1500,token:1}
+ ];
+ return {month,year,m,length,today,days,milestones,first:(new Date(Date.UTC(year,m-1,1)).getUTCDay()+6)%7};
+}
+function claim(p,day){
+ const {month,today,days,milestones}=monthInfo(p,day);
+ if(p.testServer||days.includes(today)||p.checkIn?.month>month)return false;
+ days.push(today);
+ const bonus=milestones.find(r=>r.at===days.length);
+ // The date and loot travel together in one revision of the cloud save.
+ E.normalize(p);
+ p.relz=Math.min(E.MAX_RELZ,p.relz+(bonus?.coins||0));
+ add(p,'gift',1);
+ if(bonus?.chest)add(p,'chest',1);
+ if(bonus?.tier)E.addScrolls(p,'knowledge-scroll-'+bonus.tier,bonus.count);
+ if(bonus?.token)p.companionTokens=Math.min(1e9,p.companionTokens+bonus.token);
+ p.checkIn={month,days};
+ return true;
+}
+const seal=`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="32" cy="32" r="29"/><path d="M32 5 39 24 58 32 39 39 32 59 25 39 6 32 25 24Z"/><path d="M15 15 32 21 49 15 43 32 49 49 32 43 15 49 21 32Z"/><path d="M32 21 40 32 32 43 24 32Z" fill="currentColor"/></svg>`;
+const prize=r=>r.chest?items.chest[0]:!r.tier&&!r.token?E.format(r.coins)+' Relz':r.token?'Lệnh Bài Hiệu Triệu':`Cuộn Sách Tri Thức Lv.${r.tier} ×${r.count}`;
+function markup(p,day){
+ const {year,m,length,first,today,days,milestones}=monthInfo(p,day),count=days.length;
+ const next=milestones.find(r=>r.at>count),bonus=milestones.find(r=>r.at===count);
+ const checked=days.includes(today),extra=bonus?' · '+prize(bonus)+(bonus.coins&&(bonus.token||bonus.tier)?' · '+E.format(bonus.coins)+' Relz':''):'';
+ const cells=Array.from({length},(_,i)=>{
+  const n=i+1,done=days.includes(n),state=done?'done':n<today?'miss':'';
+  return `<span class="${state}" ${n===today?'aria-current="date"':''} aria-label="Ngày ${n}${done?', đã nhận':n<today?', bỏ lỡ':''}">${n}${done?'<i>✓</i>':''}</span>`;
+ }).join('');
+ const rows=milestones.map(r=>`<li class="${r.at<=count?'earned':r===next?'next':''}">
+  <b>${r.at}<small>ngày</small></b>
+  <div class="ci-art">${r.chest?icon('chest'):!r.tier&&!r.token?icon('coins'):art.consumable(r.token?E.COMPANION_TOKEN.id:'knowledge-scroll-'+r.tier)}</div>
+  <div>${prize(r)}${r.coins&&(r.tier||r.token)?'<small>+'+E.format(r.coins)+' Relz</small>':''}</div>
+  <span>${r.at<=count?'✓ Đã nhận':r===next?'Còn '+(r.at-count)+' ngày':'◇'}</span></li>`).join('');
+ return `<header>${seal}<div><small>THÁNG ${String(m).padStart(2,'0')} / ${year}</small><h2 id="ci-title">Điểm danh hằng ngày</h2></div>
+ <button aria-label="Đóng" value="close">×</button></header>
+ <section class="ci-today"><div class="ci-art">${icon('gift')}</div>
+ <div><strong>${checked?'Đã nhận quà hôm nay':'Quà hôm nay'}</strong>
+ <div>Lễ Bao Điểm Danh ×1${checked?extra:''}</div></div></section>
+ <div class="ci-columns"><section><h3>Lịch tháng ${m}<b>${count} / ${length} ngày</b></h3>
+ <div class="ci-grid">${['T2','T3','T4','T5','T6','T7','CN'].map(d=>'<b>'+d+'</b>').join('')}${first?'<i style="grid-column:span '+first+'"></i>':''}${cells}</div>
+ <p>Tích luỹ theo tháng, không cần liên tiếp.<br>Ngày mới bắt đầu lúc 00:00 (giờ Việt Nam).</p></section>
+ <section><h3>Thưởng tích luỹ</h3><ol>${rows}</ol></section></div>
+ <footer><span>${next?'Còn '+(next.at-count)+' ngày đến mốc '+next.at+' ngày.':'Đã nhận đủ quà tích luỹ tháng này.'}</span><button class="primary">Tiếp tục</button></footer>`;
+}
+function create({cloud,current,blocked,refresh}){
+ const panel=document.querySelector('#sync-panel');
+ if(!panel||!cloud)return;
+ panel.insertAdjacentHTML('beforeend','<button id="ci-open" type="button" aria-haspopup="dialog">'+seal+'Điểm danh</button>');
+ const opener=panel.querySelector('#ci-open'),dialog=document.createElement('dialog');
+ dialog.id='checkin';dialog.setAttribute('aria-labelledby','ci-title');document.body.append(dialog);
+ dialog.addEventListener('keydown',e=>e.stopPropagation());
+ let running=false,pending='',retry=0,manual=false;
+ function show(p,day){
+  dialog.innerHTML='<form method="dialog">'+markup(p,day)+'</form>';
+  if(!dialog.open)dialog.showModal();
+  dialog.querySelector('.primary').focus({preventScroll:true});dialog.scrollTop=0;
+ }
+ async function check(){
+  const p=current();
+  if(!p||!cloud.active||p.testServer||blocked()){
+   if(dialog.open)dialog.close();
+   manual=false;return;
+  }
+  if(running||!clock.synced||performance.now()<retry)return;
+  const day=clock.day(),{days,today}=monthInfo(p,day);
+  const due=!days.includes(today);
+  if(!due&&!pending&&!manual)return;
+  running=true;
+  try{
+   if(due){
+    await cloud.syncTime();
+    if(current()!==p||blocked()||!cloud.active||clock.day()!==day)return;
+    if(claim(p,day)){
+     pending=day;
+     cloud.save(p);
+     refresh(p);
+    }
+   }
+   if(pending&&!await cloud.flush()){retry=performance.now()+15000;return;}
+   if(current()!==p||blocked()||day!==clock.day()||!cloud.active)return;
+   if(document.querySelector('dialog[open]:not(#checkin)'))return;
+   if(pending===day||manual)show(p,day);
+   pending='';manual=false;
+  }catch{retry=performance.now()+15000;}
+  finally{running=false;}
+ }
+ opener.onclick=()=>{manual=true;retry=0;check();};
+ setInterval(check,1000);
+ document.addEventListener('visibilitychange',check);
+ window.addEventListener('online',()=>{retry=0;check();});
+ return {check,close:()=>dialog.close()};
+}
+root.RemnantCheckIn={entries,amount,add,open,exchange,exchangeUI,create,monthInfo,claim,markup};
+})(globalThis);

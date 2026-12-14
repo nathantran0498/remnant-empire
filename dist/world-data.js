@@ -2,7 +2,7 @@
 'use strict';
 const WIDTH=72,HEIGHT=40,STEP=.5;
 const VALE_ID='beast-vale';
-const TOMB_ID='lake-tomb',TOMB_BOSS='tattankhamun',TOMB_TOKEN='tomb-token',TOMB_BASE_LEVEL=30;
+const OLD_TOMB='lake-tomb',TOMB_ID='dungeon-30-4-lake-tomb',TOMB_BOSS='tattankhamun',TOMB_TOKEN='tomb-token',TOMB_BASE_LEVEL=30;
 const NIGHTMOON_TOKEN='nightmoon-token';
 const ISAAC={id:'isaac',name:'Nhà khảo cổ Isaac',x:39.8,y:7.3,icon:'⌖',color:'#e0be84',quote:'Sau lớp đá dưới mặt hồ là một cổ mộ. Những người đi trước đã đánh thức thứ gì đó ở khoang cuối.'};
 const GODRIC={id:'godric',name:'Trinh sát Godric',x:51.3,y:14.4,faction:'army',actorClass:'Ranger',icon:'⌕',color:'#a8be99',quote:'Ta nghe người đánh xe kể rằng ở Arragona, thú hoang đã xuống tận mương nước cạnh làng.'};
@@ -462,7 +462,7 @@ function tombCrossSection(y){
  return {x:ax+(bx-ax)*smooth,halfWidth:aw+(bw-aw)*smooth};
 }
 const tombPoint=(y,offset=0)=>({x:tombCrossSection(y).x+offset,y});
-const TOMB_GATES=[53,45,37,29,21,12],TOMB_BOSS_ID='tomb-tattankhamun';
+const TOMB_GATES=[53,37,21],OLD_GATES=[53,45,37,29,21,12],TOMB_BOSS_ID='tomb-tattankhamun';
 const TOMB_CHESTS=[{id:'tomb-silver-1',grade:'silver',stage:1,...tombPoint(51,-1.65)},
  {id:'tomb-silver-2',grade:'silver',stage:3,...tombPoint(35,1.55)},
  {id:'tomb-gold-1',grade:'gold',stage:4,...tombPoint(27,-1.75)},
@@ -470,13 +470,14 @@ const TOMB_CHESTS=[{id:'tomb-silver-1',grade:'silver',stage:1,...tombPoint(51,-1
  {id:'tomb-gold-2',grade:'gold',stage:6,...tombPoint(9.8,1.7)}]
  .map(chest=>({...chest,name:chest.grade==='gold'?'Rương Vàng':'Rương Bạc'}));
 const TOMB_EXIT={id:'portal-tomb-mawles',x:12.2,y:4.3,destination:'mawles',arrivalNpcId:ISAAC.id,name:'Cổng về Thung lũng Mawles',color:'#e8ce92'};
-ZONES[TOMB_ID]={id:TOMB_ID,name:'Cổ Mộ Lòng Hồ',subtitle:'Phụ bản · Sáu chốt canh giữ lăng mộ',tomb:true,
+ZONES[TOMB_ID]={id:TOMB_ID,name:'Cổ Mộ Lòng Hồ',subtitle:'Phụ bản · Ba chốt canh giữ lăng mộ',tomb:true,
  width:20,height:65,spawn:{x:10,y:62.8},color:'#7b684e',obstacles:[],props:[],resources:[],encounters:[],chests:TOMB_CHESTS,
  portals:[],npcs:[{...ISAAC,id:'isaac-tomb',x:8.1,y:61.5,quote:'Nếu muốn dừng chuyến thám hiểm, hãy nói với ta. Ta sẽ dẫn ngươi về thung lũng.'}]};
-function tombStage(state){const next=TOMB_GATES.findIndex((_,i)=>!state.defeated.includes(`tomb-pack-${i+1}`));return next<0?TOMB_GATES.length:next;}
+function tombGates(state){return state.zoneId===OLD_TOMB?OLD_GATES:TOMB_GATES;}
+function tombStage(state){const gates=tombGates(state),next=gates.findIndex((_,i)=>!state.defeated.includes(`tomb-pack-${i+1}`));return next<0?gates.length:next;}
 function tombVisit(zone,state){
  const cleared=state.defeated.includes(TOMB_BOSS_ID);
- return {...zone,tombLevel:state.tombLevel,tombGate:TOMB_GATES[tombStage(state)]??0,portals:cleared?[TOMB_EXIT]:[],
+ return {...zone,tombLevel:state.tombLevel,tombGate:tombGates(state)[tombStage(state)]??0,portals:cleared?[TOMB_EXIT]:[],
   npcs:cleared?[{...zone.npcs[0],x:8.9,y:5.3,quote:'Tattankhamun đã ngã xuống. Ta đã mở lối về thung lũng ở cạnh đây.'}]:zone.npcs};
 }
 // A dungeon is an ordered series of battles. Geometry and loot are content hooks.
@@ -502,8 +503,8 @@ function registerDungeon(def){
  if(!/^[a-z0-9][a-z0-9-]*$/.test(slug)||!Number.isInteger(minLevel)||minLevel<1||minLevel>root.RemnantRules.MAX_LEVEL||
     !Array.isArray(stages)||!stages.length||stages.length>99||!exit?.destination||!entryNpc||!insideNpc)throw Error('Invalid dungeon definition');
  // The original instance predates the versioned key format.
- const legacy=zone===ZONES[TOMB_ID];
- const id=legacy?TOMB_ID:'dungeon-'+minLevel+'-'+stages.length+'-'+slug;
+ const legacy=zone.tomb===true;
+ const id=legacy?zone.id:'dungeon-'+minLevel+'-'+stages.length+'-'+slug;
  if(id.length>48||(!legacy&&ZONES[id])||dungeons.has(entryNpc)||dungeons.has(insideNpc)||insideNpc===entryNpc)throw Error('Duplicate or invalid dungeon key');
  const d={xp:3,battleLoot:()=>[],...def,id,total:stages.length};
  const chests=zone.chests||[];
@@ -526,7 +527,7 @@ function registerDungeon(def){
   zoneGenerators[id]=generate;
   ZONES[id]=Object.assign(base,generate(0));
  }else registerZone(base,{generate,levels:[minLevel,base.maxLevel],region:def.region});
- for(const npc of [entryNpc,insideNpc])dungeons.set(npc,d);
+ if(!def.retired)for(const npc of [entryNpc,insideNpc])dungeons.set(npc,d);
  return base;
 }
 function encounterForLevel(zone,group,level){
@@ -947,16 +948,22 @@ function registerZone(zone,{generate,levels,boss,resources,produce,region='solga
  PORTALS[zone.id]=zone.portals||[];if(!REGIONS[region].zones.includes(zone.id))REGIONS[region].zones.push(zone.id);
  if(generate){zoneGenerators[zone.id]=generate;Object.assign(zone,generate(0));}return zone;
 }
-registerDungeon({
- slug:'lake-tomb',zone:ZONES[TOMB_ID],minLevel:TOMB_BASE_LEVEL,entryNpc:ISAAC.id,insideNpc:'isaac-tomb',
+// Keep existing rooms playable. Only the four-battle route is offered by Isaac.
+ZONE_LEVELS[OLD_TOMB]=ZONE_LEVELS[TOMB_ID];
+for(const retired of [true,false]){
+ const zone=retired?{...ZONES[TOMB_ID],id:OLD_TOMB,subtitle:'Phụ bản · Phiên cũ'}:
+  {...ZONES[TOMB_ID],chests:TOMB_CHESTS.map(c=>({...c,stage:TOMB_GATES.filter(y=>y>c.y).length}))};
+ registerDungeon({
+ slug:'lake-tomb',zone,retired,minLevel:TOMB_BASE_LEVEL,entryNpc:ISAAC.id,insideNpc:'isaac-tomb',
  exit:TOMB_EXIT,shop:ISAAC.id,xp:3,decorate:tombVisit,boss:TOMB_BOSS,bossArena:'tomb-sanctum',
  stages:[
-  ...[56,48,40,32,24,16].map((y,i)=>({name:'Chốt Cổ Mộ '+(i+1),...tombPoint(y),
+  ...(retired?[56,48,40,32,24,16]:[56,40,24]).map((y,i)=>({name:'Chốt Cổ Mộ '+(i+1),...tombPoint(y),
    foes:random=>Array.from({length:3},()=>TOMB_FOES[Math.floor(random()*TOMB_FOES.length)])})),
   {name:FOES[TOMB_BOSS].name,...tombPoint(4.5),foes:[TOMB_BOSS],icon:'♛'}
  ],
  battleLoot:(...args)=>root.RemnantEconomy.tombBattleLoot(...args),
  chestLoot:(...args)=>root.RemnantEconomy.tombChestLoot(...args)
 });
+}
 root.RemnantWorld={chestReward,registerDungeon,dungeonStage,dungeonForNPC:id=>dungeons.get(id),invalidateCollision:zone=>collisionCache.delete(zone),registerZone,VALE_ID,VALE_MINIBOSS,TOMB_ID,TOMB_BOSS,TOMB_TOKEN,NIGHTMOON_TOKEN,ISAAC,tombCrossSection,tombStage,encounterForLevel,visitZone,MINIBOSS_RESPAWN_MS,minibossRemaining,encounterAvailable,defeatMiniboss,WIDTH,HEIGHT,STEP,MAWLES_QUEST_POINTS,QUEST_POINTS_BY_ZONE,MAWLES_CAVE,ZONE_LEVELS,ENCOUNTER_COUNTS,RESOURCE_COUNTS,NPC_QUOTES,FRONTIER_NPCS,FRONTIER_QUEST_POINTS,FRONTIER_QUEST_BOSS_POINT,FRONTIER_GATE,frontierBoundary,REGIONS,HARVEST_PLANTS,PRODUCE_BY_ZONE,COOKING_MATERIALS,COACHES,coachArrival,PORTALS,portalArrival,RESOURCES,MATERIALS,MATERIAL_FAMILIES,FOES,ZONES,MINIBOSS,TAXORR_MINIBOSS,MINIBOSSES,BOLSPOCK_MINIBOSS,FRONTIER_MINIBOSS,dimensions,zoneAccess,enemyStats,enemyXP,walkable,lineClear,pathTo,approach,normalize,collect,getZone,generateZone,regenerate};
 })(globalThis);

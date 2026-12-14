@@ -164,7 +164,7 @@ function create(bridge){
   body.querySelector('button:not([disabled])')?.focus();
  }
  function dungeonDialogue(body,npc){
-  const d=W.dungeonForNPC(npc.id),title=W.ZONES[d.id].name,inside=zone.id===d.id,cleared=inside&&zone.portals.length>0;
+  const d=zone.dungeon?.insideNpc===npc.id?zone.dungeon:W.dungeonForNPC(npc.id),title=W.ZONES[d.id].name,inside=zone.id===d.id,cleared=inside&&zone.portals.length>0;
   const access=W.zoneAccess(bridge.profile(),d.id);
   body.parentElement.classList.remove('shop-wide');
   const options=inside?(d.shop?'<button id="isaac-shop">Mua thuốc</button>':''):`
@@ -304,7 +304,8 @@ function create(bridge){
    note.textContent='Thanh trừ hiểm họa · Đã trả 3/3 lượt. Đặt lại lúc 00:00 (giờ Việt Nam).';
    body.insertBefore(note,body.querySelector('[data-world-close]'));
   }
-  if(!quests.length&&!canTrain)return;
+  const exchange=['anderson','petersen'].includes(npc.id);
+  if(!quests.length&&!canTrain&&!exchange)return;
   let options=body.querySelector('.harrington-options');
   if(!options){
    options=document.createElement('div');options.className='harrington-options';
@@ -316,6 +317,12 @@ function create(bridge){
    button.dataset.npcQuest=quest.id;
    button.textContent=(quest.dailyLimit?'Hằng ngày · Còn '+(quest.dailyLimit-profile.quests.entries[quest.id].dailyCount)+'/3 lượt · ':'Nhiệm vụ: ')+(quest.chainName?quest.chainName+' · '+quest.name:quest.name);
    button.onclick=()=>bridge.quest(quest.id,{npcId:npc.id,onBack:back});
+   options.append(button);
+  }
+  if(exchange){
+   const button=document.createElement('button');
+   button.textContent='Trao đổi';
+   button.onclick=()=>root.RemnantCheckIn.exchangeUI(body,profile,back,persist);
    options.append(button);
   }
   if(canTrain){
