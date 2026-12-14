@@ -30,6 +30,8 @@ function prepareHomeUI(){
  const tools=document.createElement('div');tools.className='nav-save-actions';tools.innerHTML='<button type="button" id="game-home-button">Màn hình chính</button>';$('.nav-bottom').prepend(tools);
 }
 prepareHomeUI();
+const sound=globalThis.RemnantSFX;
+sound.install();
 const SAVE_FORMAT='rote-character-save';
 let homeChoice=null;
 let updating=false;
@@ -80,7 +82,7 @@ function renderHome(){
 function showHome(keepSelection=false){
  if(profile&&group.room){group.open();return;}
  if(busy){notify('Hãy chờ hành động hiện tại kết thúc.');return;}
- exploration?.setVisible(false);if(profile)saveProfile();
+ sound.stopMusic();exploration?.setVisible(false);if(profile)saveProfile();
  if(!keepSelection)homeChoice=profile?{character:profile,mode:playingTest?'test':'normal',current:true}:cloud?.active?homeChoice:null;
  $('#character-screen').hidden=false;$('#character-screen').setAttribute('aria-label','Màn hình chính');$('#game-home').hidden=false;$('#creator-panel').hidden=true;renderHome();
 }
@@ -255,6 +257,7 @@ function updateGroup(r,commands){
   const unit=currentOrder[turnIndex];if(!unit||!isControlled(unit))return;
   const actor=partyKey(unit);
   if(f.at<commands.length){
+   if(f.at>=f.history)f.history=0;
    const cmd=commands[f.at++];
    if(cmd.actor===actor)applyPartyCommand(unit,cmd).catch(err=>{console.error(err);notify('Không thể thực hiện lệnh tổ đội.');});
    return;
@@ -262,6 +265,8 @@ function updateGroup(r,commands){
   if(r.control&&actor!==r.actor)group.act('turn',{actor,previous:r.actor,target:r.members[unit.seat].handle,ver:f.at,fight:r.fight});
   else if(r.control&&r.absent&&r.seconds>0)submitParty({type:'auto'});
   const ok=partyAllows();
+  if(f.at>=f.history)f.history=0;
+  if(ok&&f.announced!==actor){f.announced=actor;sound.cue('turn');}
   if(f.enabled!==ok){f.enabled=ok;setControlled(unit);renderUI();}
   return;
  }
@@ -284,7 +289,7 @@ function updateGroup(r,commands){
  }
  if(r.phase==='battle'){
   if(encounterContext){partyFight=null;ended=true;returnExploration();}
-  partyFight={id:r.fight,prior:ledger?.length,stage:r.stage,at:0,enabled:false};
+  partyFight={id:r.fight,history:r.ver||0,prior:ledger?.length,stage:r.stage,at:0,enabled:false};
   partySeed=(r.seed^Math.imul(r.fight,2654435761))>>>0;summonSerial=0;
   encounterContext=partyEncounter(r,r.flow?.target??r.stage);battleLaunched=false;init();showBattleLoading(()=>menus.show('battle'));
  }
@@ -304,6 +309,7 @@ function tickTurnTimer(){
  const left=Math.max(0,Math.ceil((until-globalThis.RemnantClock.now())/1000));
  timer.hidden=false;
  if(timer.textContent!==left+'s'){
+  if(left>0&&left<=5&&(!partyFight||group.mine))sound.cue('tick');
   timer.textContent=left+'s';
   timer.classList.toggle('urgent',left<=5);
  }
@@ -372,8 +378,11 @@ const companionUI=CP.createUI({profile:()=>profile,canEdit:()=>canEquip(),notify
 const rankedUI=K.createUI({cloud,profile:()=>profile,save:saveProfile,notify,blocked:()=>travelBlockReason(),resume:resumeRanked,start:launchRanked,back:leaveRankedLobby});
 const menus=globalThis.RemnantMenus.createMenus({cloud,profile:()=>profile,busy:()=>busy,canEdit:()=>canEquip(),notify,creator:showHome,
   canNavigate(next){if(group.room&&next==='ranked'){notify('Hãy rời đội trước khi ghép trận.');return false;}if(partyFight&&next!=='battle')return false;if(battleTransition)return false;if(next==='ranked'&&profile&&K.access(profile)){notify(K.access(profile));return false;}if(openingActive)return false;if(next==='exploration'&&encounterContext&&battleLaunched&&!ended){notify('Trận chiến đang diễn ra. Bấm Quay lại trận chiến để tiếp tục.');return false;}return true;},rankedOpened(){rankedUI.render();},inventoryOpened(){exploration?.bag();commerce?.inventory();},questsOpened(){questUI?.render();},companionsOpened(){companionUI.render();},
-  viewChanged(next){cancelArenaPan();if(next!=='ranked')rankedUI.close();questUI?.close();globalThis.RemnantUI.closeModal($('#battle-report'));if(['battle','exploration'].includes(next))lastAdventure=next;activeView=next;exploration?.setVisible(next==='exploration');resetChoice();},enterBattle(){if(!battleLaunched){battleLaunched=true;currentOrder=R.rollInitiative(units(),fightRand);C.beginBattle(units(),currentOrder,combatContext);turnIndex=0;turn=currentOrder[0].id;captureRanked(false);runTurnCycle(epoch);}else renderUI();},
-  changed(kind){saveProfile();if(kind==='class-change'){const cls=CLASSES[profile.classId];Object.assign(mainHero,{classId:profile.classId,role:cls.role,icon:cls.icon,buffs:{},statuses:{},shield:0,turnMoveBonus:0});mainHero.cooldowns={};if(hero===mainHero)cooldowns=mainHero.cooldowns;traps=[];zones=[];selected=null;}refreshHeroStats();buildSkills();resetChoice();}
+  viewChanged(next){cancelArenaPan();if(next!=='ranked')rankedUI.close();questUI?.close();globalThis.RemnantUI.closeModal($('#battle-report'));if(['battle','exploration'].includes(next))lastAdventure=next;activeView=next;exploration?.setVisible(next==='exploration');
+   if(next==='battle'||(battleLaunched&&!ended&&next!=='exploration'))sound.battleMusic(mainHero,encounterContext?.ranked);
+   else sound.mapMusic(exploration?.zone);
+   resetChoice();},enterBattle(){if(!battleLaunched){battleLaunched=true;currentOrder=R.rollInitiative(units(),fightRand);C.beginBattle(units(),currentOrder,combatContext);turnIndex=0;turn=currentOrder[0].id;captureRanked(false);runTurnCycle(epoch);}else renderUI();},
+  changed(kind){if(kind==='equipment')sound.cue('equip');if(kind==='skill')sound.cue('learn');saveProfile();if(kind==='class-change'){const cls=CLASSES[profile.classId];Object.assign(mainHero,{classId:profile.classId,role:cls.role,icon:cls.icon,buffs:{},statuses:{},shield:0,turnMoveBonus:0});mainHero.cooldowns={};if(hero===mainHero)cooldowns=mainHero.cooldowns;traps=[];zones=[];selected=null;}refreshHeroStats();buildSkills();resetChoice();}
 });
 const checkIn=globalThis.RemnantCheckIn.create({
  cloud,current:()=>profile||homeChoice?.character,
@@ -423,7 +432,7 @@ function useGift(id){
  }
  saveProfile();menus.refresh();commerce.inventory();
 }
-commerce=E.createUI({useGift,profile:()=>profile,canEdit:()=>canEquip(),recallReason:travelBlockReason,recallStone:useRecallStone,openTestTeleport,openCompanions:()=>menus.show('companions'),openEquipment:id=>menus.openEquipment(id),changed(kind){saveProfile();if(kind==='equipment')refreshHeroStats();buildSkills();resetChoice();menus.refresh();}});
+commerce=E.createUI({useGift,profile:()=>profile,canEdit:()=>canEquip(),recallReason:travelBlockReason,recallStone:useRecallStone,openTestTeleport,openCompanions:()=>menus.show('companions'),openEquipment:id=>menus.openEquipment(id),changed(kind){if(kind==='equipment')sound.cue('equip');if(kind==='skill')sound.cue('learn');saveProfile();if(kind==='equipment')refreshHeroStats();buildSkills();resetChoice();menus.refresh();}});
 questUI=Q.createUI({profile:()=>profile,notify,
  async confirmTime(){
   if(!cloud?.active)return;
@@ -544,6 +553,7 @@ function finishRanked(outcome){globalThis.RemnantZagreus.cleanup(combatContext);
   ended=true;saveProfile();returnRanked();notify('Mùa giải đã kết thúc. Đã hoàn tiền cọc.');return;
  }
  const result=K.settle(profile,outcome,dominance);if(!result)return;
+ if(outcome!=='draw')sound.cue(outcome);
  epoch++;ended=true;globalThis.RemnantZagreus.cleanup(combatContext);globalThis.RemnantSativa.cleanup(combatContext);busy=false;cycleRunning=false;mode=null;pending=null;confirmOpen=false;
  $('#result').hidden=false;$('#result-title').textContent={win:'Chiến thắng Đấu trường',loss:'Thất bại Đấu trường',draw:'Trận đấu hòa'}[outcome];
  $('#result-text').textContent=(result.placement?`Phân hạng ${result.placementCount}/3${result.placementCount===3?' · '+K.rankAt(result.rating).label:''}`:`${result.delta>0?'+':''}${result.delta} điểm · ${K.rankAt(result.rating).label}`)+` · Nhận ${E.format(result.payout)} Relz${result.payout?' (gồm tiền hoàn cọc)':''}.`;
@@ -568,7 +578,7 @@ function launchEncounter(encounter){
  encounterContext={...world.encounterForLevel(zone,pack,profile.level),tomb:!!zone.dungeon,zoneId:zone.id,zoneName:zone.name,arenaId:pack.arenaId||(pack.members.some(m=>m.type===zone.dungeon?.boss)&&zone.dungeon?.bossArena||A.chooseForZone(zone.id))};
  battleLaunched=false;init();showBattleLoading(()=>menus.show('battle'));return true;
 }
-function restartBattle(){if(encounterContext?.party)return;if(!profile)return;if(encounterContext?.ranked)return notify('Trận xếp hạng không thể chơi lại.');if(encounterContext?.miniboss&&!globalThis.RemnantWorld.encounterAvailable(exploration.state,encounterContext.zoneId,encounterContext)){returnExploration();notify('Miniboss đang hồi sinh.');return;}init();notify('Đã bắt đầu lại giao tranh.');}
+function restartBattle(){if(encounterContext?.party)return;if(!profile)return;if(encounterContext?.ranked)return notify('Trận xếp hạng không thể chơi lại.');if(encounterContext?.miniboss&&!globalThis.RemnantWorld.encounterAvailable(exploration.state,encounterContext.zoneId,encounterContext)){returnExploration();notify('Miniboss đang hồi sinh.');return;}init();sound.battleMusic(mainHero,false);notify('Đã bắt đầu lại giao tranh.');}
 function leaveBattle(){if(encounterContext?.party){group.open();return;}if(profile?.pendingDungeon){delete profile.pendingDungeon;saveProfile();}if(!profile)return;if(encounterContext?.ranked){if(!ended)finishRanked('loss');returnRanked();return;}epoch++;busy=false;cycleRunning=false;encounterContext=null;battleLaunched=false;init();menus.show('exploration');menus.refresh();notify('Đã rời chiến đấu. Không nhận phần thưởng.');}
 function returnExploration(){if(partyFight)return;if(encounterContext?.ranked){if(ended)returnRanked();return;}if(!encounterContext||!ended||busy)return;encounterContext=null;battleLaunched=false;epoch++;init();menus.show('exploration');menus.refresh();}
 function refreshHeroStats(){if(!mainHero||!profile)return;const stats=P.characterStats(profile),unit=mainHero,hp=unit.hp,mana=unit.mana,move=unit.move;Object.assign(unit,stats,{baseStats:{...stats},equipmentItems:P.equippedItems(profile),passives:{...stats.passiveFlags},maxhp:stats.health,maxMana:stats.energy,hp:battleLaunched?Math.min(hp,stats.health):stats.health,mana:battleLaunched?Math.min(mana,stats.energy):stats.energy,baseMove:stats.speed,maxMove:stats.speed,move:battleLaunched?Math.min(move,stats.speed):stats.speed});if(!battleLaunched)currentOrder=turnOrder(units());}
@@ -727,6 +737,7 @@ function canTargetHero(){const skill=skillBy(mode);return !!skill&&!busy&&!ended
 function heroSelfTargeted(){return canTargetHero()&&pending?.target===hero;}
 function selectUnit(unit){
   if(ended||mode==='move')return;
+  sound.cue('select',unit);
   if(!partyFight&&isControlled(unit)&&unit.hp>0&&unit!==hero&&!mode){setControlled(unit);renderUI();return;}
   if(unit===hero){if(!canTargetHero())return;selected=null;const skill=skillBy(mode);pending=skill.kind==='buff'?targetPending(skill,hero):selfChoice(skill);confirmOpen=true;renderUI();return;}
   if(selected===unit&&!mode){selected=null;renderUI();return;}selected=unit;if(busy||turn!==hero?.id){renderUI();return;}
@@ -863,7 +874,9 @@ const songBuffCues={courage:'courage',lifelineSong:'lifeline',carliaHarmony:'har
 function songArrival(key,source,target){
  pushFX(V.describe({id:'carlia-'+key,ownerId:'carlia'},source),source,target);
 }
-const combatContext={random:fightRand,get activeActorId(){return turn;},get battleEnded(){return ended;},addReanimated(unit){if(partyFight)unit.seat=units().find(a=>a.id===turn)?.seat;R.rollInitiative([unit],fightRand);if(unit.team==='hero')allies.push(unit);else enemies.push(unit);},actors:()=>units(),moveAllowed:(unit,from,to)=>M.segmentAllowed(unit,from,to,combatContext),lineClear:(a,b)=>lineOfSight(a,b),terrainFree:(p,unit=hero)=>free(p,unit,false),log:text=>log(text),emit(type,data){if(type==='westSiphon')pushFX({lifeRay:true,westRay:true},data.target,data.source,'siphon');recordBattleStats(type,data);scheduleCombatInfo();globalThis.RemnantClassMotion?.onEvent(type,data,performance.now(),speed);const unit=data.target;if(type==='damage'){
+// Historical party commands are replayed on rejoin. Only sonify live actions.
+function liveAudio(){return !partyFight||!partyFight.history||partyFight.at>partyFight.history;}
+const combatContext={random:fightRand,get activeActorId(){return turn;},get battleEnded(){return ended;},addReanimated(unit){if(partyFight)unit.seat=units().find(a=>a.id===turn)?.seat;R.rollInitiative([unit],fightRand);if(unit.team==='hero')allies.push(unit);else enemies.push(unit);},actors:()=>units(),moveAllowed:(unit,from,to)=>M.segmentAllowed(unit,from,to,combatContext),lineClear:(a,b)=>lineOfSight(a,b),terrainFree:(p,unit=hero)=>free(p,unit,false),log:text=>log(text),emit(type,data){if(type==='resist'||type==='comboReady'){if(liveAudio())sound.event(type,data,speed);return;}if(type==='westSiphon')pushFX({lifeRay:true,westRay:true},data.target,data.source,'siphon');recordBattleStats(type,data);if(liveAudio())sound.event(type,data,speed);scheduleCombatInfo();globalThis.RemnantClassMotion?.onEvent(type,data,performance.now(),speed);const unit=data.target;if(type==='damage'){
  if(data.effect==='thunderArmor'&&data.source)pushFX(V.describe({id:'zagreus-reflect'}),data.source,unit,'travel');
  if(unit.team==='enemy'&&!unit.sativaReanimated&&!unit.magnetAnchor&&unit.hp===0&&encounterContext?.zoneId&&!encounterContext.tomb&&!questKills.has(unit.id)){questKills.add(unit.id);const beforeItems=new Map(Q.questItems(profile).map(i=>[i.id,i.amount]));if(Q.recordKill(profile,encounterContext.zoneId,unit.foeType,Math.random,unit.level)){saveProfile();const gained=Q.questItems(profile).find(i=>i.amount>(beforeItems.get(i.id)||0));if(gained)notify(`+1 ${gained.name} · ${gained.amount} / ${gained.required}`);else if(unit.foeType==='alpha'&&Q.state(profile,'forest-vargan').status==='ready')notify('Đã tiêu diệt Sói Vương Vargan. Trở về Mickey để nhận thưởng.');else if(unit.foeType==='krokk'&&Q.state(profile,'rear-krokk').status==='ready')notify('Đã tiêu diệt Cá Sấu Chúa Krokk. Trở về Ivan để nhận thưởng.');else if(Q.state(profile,'irrawaThreat').status==='ready')notify('Đã hoàn thành Thanh trừ hiểm họa. Trở về Tu sĩ Von Schwarzer để nhận thưởng.');}}unit.hit=performance.now();if(data.absorbed)floating(unit,`◇ ${data.absorbed}`,'#a6e2da');if(data.amount)floatingDamage(unit,data.amount,data.type,data.critical);if(data.effect)pushFX({...V.statusDef(data.effect,data.source),status:true},data.source||unit,unit);if(data.critical)pushFX({style:'stab',color:'#ffb86b',radius:0,area:false,ground:false},unit,unit);}if(type==='waterBurst')tideCue('burst',data.source,unit);if(type==='fleurReturn'){floating(unit,`+${pretty(data.amount)}m`,'#92e8ed');tideCue('return',unit,unit);}if(type==='cooldownReset'){floating(unit,'HỒI CHIÊU','#a2e8ff');pushFX(V.statusDef('tidalForce',unit),unit,unit);}if(type==='revive'){floating(unit,`HỒI SINH +${data.amount}`,'#a8f0e6');if(data.source?.companionId==='fleurdelys')tideCue('rebirth',data.source,unit,{revive:true});else pushFX(V.statusDef('lifeFlow',unit),data.source||unit,unit);}if(type==='zagMove'){unit.zagMotion={projection:FLOOR_Y,from:data.from,to:data.to,start:performance.now(),duration:240/speed};pushFX(V.describe({id:'zagreus-step',ownerId:'zagreus',zagExpansion:true},unit),data.from,data.to,'transit');}
  if(type==='wrathLeap'){unit.wrathMotion={projection:FLOOR_Y,from:data.from,to:data.to,start:performance.now(),duration:320/speed};pushFX(V.describe(data.skill||{id:'wrathnar-crash',ownerId:'wrathnar',wrathExpansion:true,radius:1.8},unit),data.from,data.to,'transit');}
@@ -948,20 +961,27 @@ function triggerTraps(unit,from={x:unit.x,y:unit.y}){
   const to={x:unit.x,y:unit.y};
   const crossings=traps.filter(trap=>units().find(a=>a.id===trap.sourceId)?.team!==unit.team).map(trap=>({trap,t:crossingFraction(from,to,trap)})).filter(item=>item.t!==null).sort((a,b)=>a.t-b.t);
   for(const {trap,t} of crossings){
-    traps=traps.filter(item=>item!==trap);const owner=units().find(a=>a.id===trap.sourceId)||mainHero,result=C.attack(owner,unit,{...trap.skill,brunoIndirect:true},combatContext);if(result.hit)pushFX({...V.describe(trap.skill,owner),trigger:true},trap,trap);
+    traps=traps.filter(item=>item!==trap);const owner=units().find(a=>a.id===trap.sourceId)||mainHero;
+    if(liveAudio())sound.phase('trigger',owner,trap.skill,trap,speed);
+    const result=C.attack(owner,unit,{...trap.skill,brunoIndirect:true},combatContext);if(result.hit)pushFX({...V.describe(trap.skill,owner),trigger:true},trap,trap);
     log(`${unit.name} kích hoạt ${trap.skill.name}: ${result.hit?`${result.damage} sát thương`:'địch đã né được'}.`,true);
     if(unit.hp<=0||unit.statuses.root||unit.statuses.entangle||unit.statuses.freeze){unit.x=from.x+(to.x-from.x)*t;unit.y=from.y+(to.y-from.y)*t;return true;}
   }
   return false;
 }
 async function animateMove(unit,path,token,forced=false,motionSkill=null){
+ const surface=encounterContext?.ranked?'ranked':encounterContext?.zoneId;
  const shedRoses=forced?null:V.roseTrail(unit,(def,at)=>pushFX(def,at,at));
  if(!forced)globalThis.RemnantClassMotion?.beginMove(unit,motionSkill,path,performance.now(),speed);unit.fxMoveStart=performance.now();unit.fxForcedMove=forced;for(let index=1;index<path.length;index++){if(unit.hp<=0||!forced&&(unit.statuses.root||unit.statuses.entangle||unit.statuses.freeze||unit.statuses.stun||unit.statuses.goldBind))break;const from={x:unit.x,y:unit.y},to=path[index],distance=dist(from,to);if(distance<.005)continue;const duration=distance*165/speed,start=performance.now();let stopped=false;await new Promise(resolve=>{function tick(now){if(token!==epoch)return resolve();
  // Process identical collision samples at every refresh rate, including background wakes.
  const steps=Math.ceil(distance/.11),due=Math.min(steps,Math.floor((now-start)*60/1000));
  if(partyFight&&(tick.step||0)>=due)return actionFrame(tick);
  do{
- const previous={x:unit.x,y:unit.y};const progress=partyFight?Math.min(1,(tick.step=(tick.step||0)+1)/steps):Math.min(1,Math.max(0,(now-start)/duration));const desired={x:from.x+(to.x-from.x)*progress,y:from.y+(to.y-from.y)*progress},fieldClipped=M.clip(unit,previous,desired,combatContext),clipped=M.moveSegment(unit,previous,fieldClipped,combatContext,{forced});unit.x=clipped.x;unit.y=clipped.y;shedRoses?.(previous,unit);const fieldStopped=dist(clipped,desired)>.0001;M.sync(combatContext);globalThis.RemnantBruno.sync(combatContext,{moved:unit,from:previous});unit.fxRear=to.y-from.y<-.02;unit.fxFacing=to.x-from.x<-.01?-1:to.x-from.x>.01?1:unit.fxCast?.moveReverse?unit.fxCast.moveFacing:unit.fxFacing||1;if(unit.fxCast?.moveReverse){unit.fxFacing*=-1;unit.fxRear=!unit.fxRear;}unit.fxStride=(unit.fxStride||0)+dist(previous,unit)/2.2;unit.walk=unit.fxStride||.001;checkZones(unit,previous);
+ const previous={x:unit.x,y:unit.y};const progress=partyFight?Math.min(1,(tick.step=(tick.step||0)+1)/steps):Math.min(1,Math.max(0,(now-start)/duration));const desired={x:from.x+(to.x-from.x)*progress,y:from.y+(to.y-from.y)*progress},fieldClipped=M.clip(unit,previous,desired,combatContext),clipped=M.moveSegment(unit,previous,fieldClipped,combatContext,{forced});unit.x=clipped.x;unit.y=clipped.y;shedRoses?.(previous,unit);const fieldStopped=dist(clipped,desired)>.0001;M.sync(combatContext);globalThis.RemnantBruno.sync(combatContext,{moved:unit,from:previous});unit.fxRear=to.y-from.y<-.02;unit.fxFacing=to.x-from.x<-.01?-1:to.x-from.x>.01?1:unit.fxCast?.moveReverse?unit.fxCast.moveFacing:unit.fxFacing||1;if(unit.fxCast?.moveReverse){unit.fxFacing*=-1;unit.fxRear=!unit.fxRear;}
+ const gait=unit.fxStride||0;
+ unit.fxStride=gait+dist(previous,unit)/2.2;
+ if(!forced&&!motionSkill&&liveAudio())sound.footsteps(surface,gait,unit.fxStride,unit,speed);
+ unit.walk=unit.fxStride||.001;checkZones(unit,previous);
  const blocked=fieldStopped||unit.hp<=0||unit.statuses.goldBind||unit.statuses.stun||unit.statuses.freeze||Y.triggerWires(unit,previous,combatContext)||triggerTraps(unit,previous);
  if(forced)CP.forcedStep(unit,previous,combatContext);
  if(blocked||unit.hp<=0){stopped=true;return resolve();}if(progress>=1)return resolve();
@@ -992,11 +1012,21 @@ async function playSkill(source,skill,point,token,bladeCast=null){if(token!==epo
   skill={...skill,castOrigin:{x:origin.x,y:origin.y}};
   swordCast={from:skill.castOrigin,to:{x:point.x,y:point.y}};
  }
- source.fxRear=def.talosId==='shock'?false:def.ravenId&&source.companionId==='samaira'?def.ravenGun:globalThis.RemnantClassMotion?.forUnit(source)?.pack.reverseMoves?.includes(skill.id)?source.fxRear:point.y-source.y<-.02;source.fxFacing=point.x-source.x<-.01?-1:point.x-source.x>.01?1:source.fxFacing||1;source.fxCast={swordCast,style:def.style,action:def.monsterAction,skillId:skill.id,landed:source.classId==='Paladin'&&skill.id==='paladin-leap',start,release:V.duration(def,'cast')/speed,flight:V.duration(def,'travel')/speed,duration:(V.duration(def,'cast')+V.duration(def,'travel')+V.duration(def,'recover'))/speed,point:{x:point.x,y:point.y}};globalThis.RemnantClassMotion?.syncCast(source,skill,source.fxCast,bladeCast?.count);pushFX(def,skill.castOrigin||source,point,'cast');await delay(V.duration(def,'cast'));if(token!==epoch)return false;if(bladeCast?.count&&!skill.returningBlade){for(let i=0;i<bladeCast.count;i++){pushFX({...def,...(skill.rangerTwin&&i===1?{color:'#ffffff'}:{}),waveIndex:i},skill.castOrigin||source,point,'travel');await delay(V.duration(def,'travel')/(bladeCast.count===4?2:1));if(token!==epoch)return false;const hit=bladeCast.strike();
+ source.fxRear=def.talosId==='shock'?false:def.ravenId&&source.companionId==='samaira'?def.ravenGun:globalThis.RemnantClassMotion?.forUnit(source)?.pack.reverseMoves?.includes(skill.id)?source.fxRear:point.y-source.y<-.02;source.fxFacing=point.x-source.x<-.01?-1:point.x-source.x>.01?1:source.fxFacing||1;source.fxCast={swordCast,style:def.style,action:def.monsterAction,skillId:skill.id,landed:source.classId==='Paladin'&&skill.id==='paladin-leap',start,release:V.duration(def,'cast')/speed,flight:V.duration(def,'travel')/speed,duration:(V.duration(def,'cast')+V.duration(def,'travel')+V.duration(def,'recover'))/speed,point:{x:point.x,y:point.y}};globalThis.RemnantClassMotion?.syncCast(source,skill,source.fxCast,bladeCast?.count);pushFX(def,skill.castOrigin||source,point,'cast');
+ if(liveAudio())sound.phase('cast',source,skill,point,speed);
+ await delay(V.duration(def,'cast'));if(token!==epoch)return false;
+ if(liveAudio())sound.phase('travel',source,skill,point,speed);
+ if(bladeCast?.count&&!skill.returningBlade){for(let i=0;i<bladeCast.count;i++){
+ if(skill.shardWaves&&liveAudio())sound.phase('wave',source,skill,point,speed);
+ if(i===1&&skill.rangerTwin&&liveAudio())sound.phase('second',source,skill,point,speed);
+ pushFX({...def,...(skill.rangerTwin&&i===1?{color:'#ffffff'}:{}),waveIndex:i},skill.castOrigin||source,point,'travel');await delay(V.duration(def,'travel')/(bladeCast.count===4?2:1));if(token!==epoch)return false;const hit=bladeCast.strike();
  if(skill.rangerTwin&&hit?.hit)pushFX({...def,waveIndex:i},source,hit.target);
  }return token===epoch;}if(skill.projectilePoints){for(const [index,target]of skill.projectilePoints.entries()){if(index)await delay(volleyInterval);if(token!==epoch)return false;pushFX({...def,waveIndex:index},skill.castOrigin||source,target,'travel');}}else pushFX(def,skill.castOrigin||source,point,'travel');if(skill.psychicPincer&&Y.isPincer(source,point,combatContext))pushFX({...def,style:'cleave'},Y.anchor(source),point,'travel');if(bladeCast){await delay(V.duration(def,'travel')/2);if(token!==epoch)return false;bladeCast.strike();await delay(V.duration(def,'travel')/2);if(token!==epoch)return false;bladeCast.strike();}else await delay(V.duration(def,'travel'));return token===epoch;}
-async function playTransit(source,skill,destination,token){source.fxFacing=destination.x<source.x?-1:1;source.fxRear=destination.y<source.y;const def=V.describe(skill,source);if(!globalThis.RemnantActors?.reduced())globalThis.RemnantClassMotion?.beginTransit(source,skill,performance.now(),V.duration(def,'travel')/speed);pushFX(def,source,destination,'transit');if((skill.leap||source.classId==='Paladin'&&skill.id==='paladin-leap')&&!globalThis.RemnantActors?.reduced()){const start=performance.now(),from={x:source.x,y:source.y},duration=420/speed;source.fxCast={style:def.style,action:def.monsterAction,skillId:skill.id,start,release:source.classId==='Paladin'?duration*.25:0,flight:source.classId==='Paladin'?duration*.5:duration,duration:duration+100};await new Promise(resolve=>{function jump(now){if(token!==epoch)return resolve();const p=Math.min(1,(now-start)/duration);source.x=from.x+(destination.x-from.x)*p;source.y=from.y+(destination.y-from.y)*p;source.fxLeapHeight=Math.sin(p*Math.PI)*42;if(p<1)actionFrame(jump);else resolve();}actionFrame(jump);});delete source.fxLeapHeight;if(source.classId==='Paladin'&&skill.id==='paladin-leap'){source.x=from.x;source.y=from.y;}}else await delay(V.duration(def,'travel'));if(token!==epoch)return false;if(def.ironId!=='fate'&&def.forestMove!=='stride'&&def.forestMove!=='coil')pushFX({...def,area:false,ground:false},destination,destination);return true;}
+async function playTransit(source,skill,destination,token){
+ if(liveAudio())sound.phase('transit',source,skill,destination,speed);
+ source.fxFacing=destination.x<source.x?-1:1;source.fxRear=destination.y<source.y;const def=V.describe(skill,source);if(!globalThis.RemnantActors?.reduced())globalThis.RemnantClassMotion?.beginTransit(source,skill,performance.now(),V.duration(def,'travel')/speed);pushFX(def,source,destination,'transit');if((skill.leap||source.classId==='Paladin'&&skill.id==='paladin-leap')&&!globalThis.RemnantActors?.reduced()){const start=performance.now(),from={x:source.x,y:source.y},duration=420/speed;source.fxCast={style:def.style,action:def.monsterAction,skillId:skill.id,start,release:source.classId==='Paladin'?duration*.25:0,flight:source.classId==='Paladin'?duration*.5:duration,duration:duration+100};await new Promise(resolve=>{function jump(now){if(token!==epoch)return resolve();const p=Math.min(1,(now-start)/duration);source.x=from.x+(destination.x-from.x)*p;source.y=from.y+(destination.y-from.y)*p;source.fxLeapHeight=Math.sin(p*Math.PI)*42;if(p<1)actionFrame(jump);else resolve();}actionFrame(jump);});delete source.fxLeapHeight;if(source.classId==='Paladin'&&skill.id==='paladin-leap'){source.x=from.x;source.y=from.y;}}else await delay(V.duration(def,'travel'));if(token!==epoch)return false;if(def.ironId!=='fate'&&def.forestMove!=='stride'&&def.forestMove!=='coil')pushFX({...def,area:false,ground:false},destination,destination);return true;}
 function skillImpact(source,skill,point,result){
+ if(liveAudio()&&(result?.hits||skill.kind==='self'||skill.kind==='area'||skill.kind==='zone'))sound.phase('impact',source,skill,point,speed);
  // Twin shots already resolve at each arrow's arrival.
  if(skill.rangerTwin)return;
  const def=V.describe(skill,source);
@@ -1044,7 +1074,7 @@ function floating(unit,text,color,options={}){
  if(options.healAmount){const previous=effects.find(e=>e.type==='text'&&e.healingUnit===unit.id&&e.color===color&&now-e.start<100/speed);if(previous){previous.healAmount+=options.healAmount;previous.text=`+${previous.healAmount}`;return;}}
  effects.push({...options,...(options.healAmount?{healingUnit:unit.id}:{}),type:'text',start:now,duration:1100/speed,a:{x:unit.x,y:unit.y-1},text,color});
 }
-function gainXP(amount){profile.xp+=amount;const previous=profile.level;while(profile.level<R.MAX_LEVEL&&profile.xp>=xpRequired(profile.level)){profile.xp-=xpRequired(profile.level);profile.level++;}if(profile.level===R.MAX_LEVEL)profile.xp=0;profile=normalizeProfile(profile,{test:playingTest});return profile.level-previous;}
+function gainXP(amount){profile.xp+=amount;const previous=profile.level;while(profile.level<R.MAX_LEVEL&&profile.xp>=xpRequired(profile.level)){profile.xp-=xpRequired(profile.level);profile.level++;}if(profile.level===R.MAX_LEVEL)profile.xp=0;profile=normalizeProfile(profile,{test:playingTest});if(profile.level>previous)sound.cue('level');return profile.level-previous;}
 function renderBattleReport(){
  const group=(title,members)=>`<tbody><tr class="battle-report-team"><th scope="rowgroup" colspan="4">${title}</th></tr>${members.map(unit=>{
   const {dealt,taken,healed}=totalsFor(unit.id);
@@ -1072,6 +1102,7 @@ function finishCheck(){
  if(boss?.hp===0)for(const unit of enemies)if(unit.summonerId===boss.id)unit.hp=0;
  const win=[mainHero,...allies.filter(a=>a.controllable)].some(a=>a.hp>0);
  if(win&&living().some(a=>!a.magnetAnchor))return false;
+ sound.cue(win?'win':'loss');
  ended=true;globalThis.RemnantZagreus.cleanup(combatContext);globalThis.RemnantSativa.cleanup(combatContext);busy=false;mode=null;pending=null;confirmOpen=false;
  $('#result').hidden=false;$('#next-battle').hidden=!win&&!encounterContext;
  $('#result-title').textContent=win?(boss||encounterContext?.miniboss?`${encounterContext.name} đã bị đánh bại`:tomb?'Đã giải phóng chốt phụ bản':'Tàn tích đã được giải phóng'):`${mainHero.name} đã gục ngã`;
@@ -1139,7 +1170,7 @@ async function execute(replay=false){
  renderUI();
  if(skill.id==='move'){hero.move=Math.max(0,hero.move-choice.route.length);await animateMove(hero,choice.route.path,token);if(token!==epoch)return;log(`${hero.name} di chuyển ${choice.route.length.toFixed(1)} m.`);}
  else{
-  if(destination){if(skill.dash){pushFX(V.describe(skill,hero),hero,destination,'transit');await animateMove(hero,[{x:hero.x,y:hero.y},destination],token,false,skill);}else{await playTransit(hero,skill,destination,token);if(token!==epoch)return;relocate(hero,destination);}if(token!==epoch)return;renderUnitButtons();}
+  if(destination){if(skill.dash){if(liveAudio())sound.phase('transit',hero,skill,destination,speed);pushFX(V.describe(skill,hero),hero,destination,'transit');await animateMove(hero,[{x:hero.x,y:hero.y},destination],token,false,skill);}else{await playTransit(hero,skill,destination,token);if(token!==epoch)return;relocate(hero,destination);}if(token!==epoch)return;renderUnitButtons();}
   const bladeCast=skill.returningBlade?C.returningBladeCast(hero,skill,affectedChoice(skill,choice),{...castContext,castPoint:choice.point}):globalThis.RemnantCaster.sequenceCast(hero,skill,choice.targets||(R.isArea(skill)?affectedChoice(skill,choice):[choice.target]),{...castContext,castPoint:choice.point});
   if(skill.psychicSever)skill={...skill,range:dist(hero,choice.point)};
   const visualPoint=skill.id==='samaira-slash'&&choice.aim?{x:hero.x+choice.aim.x,y:hero.y+choice.aim.y}:choice.point;
@@ -1513,7 +1544,7 @@ async function runTurnCycle(token){
       if(turnIndex>=currentOrder.length){round++;if(encounterContext?.ranked&&round>K.ROUND_LIMIT){finishRanked('draw');return;}currentOrder=turnOrder(units());turnIndex=0;}
       const actor=currentOrder[turnIndex];if(actor.hp<=0){R.beginSourceTurn(actor,units());await finishActorTurn(actor);turnIndex++;continue;}turn=actor.id;busy=true;beginActorTurn(actor);renderUI();
       if(finishCheck())return;
-      if(isControlled(actor)&&actor.hp>0&&!actor.statuses.madness&&!actor.statuses.fear&&!actor.statuses.goldBind){setControlled(actor);busy=false;if(arenaMatch())rankedTurnDeadline=globalThis.RemnantClock.now()+30000;renderUI();captureRanked();if(hero.turnCount>1)log(`Lượt của bạn. Nội năng hồi ${pretty(hero.lastEnergyRegen||0)} năng lượng.`,true);return;}
+      if(isControlled(actor)&&actor.hp>0&&!actor.statuses.madness&&!actor.statuses.fear&&!actor.statuses.goldBind){setControlled(actor);busy=false;if(!partyFight)sound.cue('turn');if(arenaMatch())rankedTurnDeadline=globalThis.RemnantClock.now()+30000;renderUI();captureRanked();if(hero.turnCount>1)log(`Lượt của bạn. Nội năng hồi ${pretty(hero.lastEnergyRegen||0)} năng lượng.`,true);return;}
       if(actor.hp>0)await (actor.statuses.fear?fearAction(actor,token):actor.statuses.madness?madnessAction(actor,token):automaticAction(actor,token));
       if(token!==epoch)return;renderUI();if(finishCheck())return;
       await finishActorTurn(actor);turnIndex++;if(actor.hp>0)await delay(160);
@@ -1803,7 +1834,7 @@ $('#close-battle-report').addEventListener('click',()=>globalThis.RemnantUI.clos
 $('#action-popover').addEventListener('click',event=>event.stopPropagation());$('#confirm').addEventListener('click',execute);$('#cancel').addEventListener('click',resetChoice);$('#end-turn').addEventListener('click',endTurn);$('#restart').addEventListener('click',restartBattle);$('#again').addEventListener('click',restartBattle);$('#next-battle').addEventListener('click',()=>encounterContext?.ranked?returnRanked():encounterContext?returnExploration():init());$('#speed').addEventListener('click',toggleSoloSpeed);$('#guide').addEventListener('click',()=>globalThis.RemnantUI.openModal($('#help'),$('#guide')));$('#close-help').addEventListener('click',()=>globalThis.RemnantUI.closeModal($('#help')));$('#start-help').addEventListener('click',()=>{globalThis.RemnantUI.closeModal($('#help'));});$('#character-menu').addEventListener('click',()=>showHome());$('#close-creator').addEventListener('click',()=>showHome(true));$('#open-tree').addEventListener('click',openTree);
 $('#character-form').addEventListener('submit',event=>{event.preventDefault();const name=normalizeName($('#character-name').value);if(!validName(name)){$('#character-error').textContent='Tên gồm 2–24 ký tự: chữ, số, dấu cách, gạch nối hoặc dấu nháy.';return;}if(creatorTest){const level=Number($('#test-creation-level').value);if(!T.validLevel(level)){$('#character-error').textContent=`Chọn cấp nguyên từ 1 đến ${R.MAX_LEVEL}.`;return;}creationTestLevel=level;if(testUnlocked)enterGame(testProfile(creationClass,name,creationGender),{test:true});return;}const level=1;enterGame({version:10,name,classId:creationClass,gender:creationGender,level,xp:0,ranks:{},inventoryVersion:1,gearCounts:{},loadout:[null,null,null,null],opening:{completed:false,index:0}});});$('#continue-character').addEventListener('click',startHomeSave);
 $('#new-character').addEventListener('click',showCreator);$('#game-home-button').addEventListener('click',()=>showHome());
-document.addEventListener('keydown',event=>{if(!hero||!$('#character-screen').hidden||$('#help').open||$('#battle-report').open||activeView!=='battle'||['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;if(event.key==='Escape'){resetChoice();return;}if(event.key==='Enter'){if(document.activeElement.tagName==='BUTTON')return;event.preventDefault();if(pending&&!confirmOpen){confirmOpen=true;renderUI();}else execute();return;}if(event.code==='Space'&&document.activeElement.tagName!=='BUTTON'){event.preventDefault();endTurn();return;}if(event.key.toLowerCase()==='m')setMode('move');const skill=[...skills,...itemAbilities].find(item=>item?.key===event.key);if(skill)setMode(skill.id);});
+document.addEventListener('keydown',event=>{if(!hero||!$('#character-screen').hidden||$('#help').open||$('#audio-options').open||$('#battle-report').open||activeView!=='battle'||['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;if(event.key==='Escape'){resetChoice();return;}if(event.key==='Enter'){if(document.activeElement.tagName==='BUTTON')return;event.preventDefault();if(pending&&!confirmOpen){confirmOpen=true;renderUI();}else execute();return;}if(event.code==='Space'&&document.activeElement.tagName!=='BUTTON'){event.preventDefault();endTurn();return;}if(event.key.toLowerCase()==='m')setMode('move');const skill=[...skills,...itemAbilities].find(item=>item?.key===event.key);if(skill)setMode(skill.id);});
 $('.combat-player-panel')?.addEventListener('scroll',hideEffectBubble,{passive:true});
 addEventListener('resize',scheduleArenaFit);globalThis.visualViewport?.addEventListener('resize',scheduleArenaFit);
 if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(scheduleArenaFit);for(const selector of ['.topbar','#battle-view .page-title','#battle-view .initiative','#battle-view .context-bar','#battle-view .bottom-note'])observer.observe($(selector));}

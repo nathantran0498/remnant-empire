@@ -21,7 +21,7 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
  window.addEventListener('error',event=>{if(event.error||event.target?.matches?.('script[data-game-build],link[data-game-style]'))fail();},true);
 })();
 </script>
-<link rel="stylesheet" href="assets/style-1.0.0-d3d3388be5ee.css" data-game-style>
+<link rel="stylesheet" href="assets/style-1.0.0-e76310c3c54f.css" data-game-style>
 </head>
 <body>
 <div id="game-loader" role="status" aria-live="polite" aria-label="Đang tải Remnant of the Empire">
@@ -514,5 +514,24 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
 <div id="effect-bubble" class="effect-bubble" role="tooltip" hidden></div><div id="skill-bubble" class="skill-bubble" role="region" aria-label="Thông tin kỹ năng" hidden></div>
 <div id="game-tooltip" class="game-tooltip" role="tooltip" hidden><div class="game-tooltip-heading"><span aria-hidden="true">✦</span><strong id="game-tooltip-heading"></strong></div><div id="game-tooltip-content" class="game-tooltip-content"></div><p id="game-tooltip-note" hidden></p></div>
 
-<script defer src="assets/game-1.0.0-95050a3b16bf.js" data-release="8e5642417a60ca4e" data-game-build="1.0.0"></script>
+<template id="music-library">
+ <source data-scene="solgaard" src="assets/music/solgaard.mp3">
+ <source data-scene="irrowa" src="assets/music/irrowa.mp3">
+ <source data-scene="taxorr" src="assets/music/taxorr.mp3">
+ <source data-scene="bolspock" src="assets/music/bolspock.mp3">
+ <source data-scene="frontier" src="assets/music/frontier.mp3">
+ <source data-scene="mawles" src="assets/music/mawles.mp3">
+ <source data-scene="mawles-cave mawles-cave-depths" src="assets/music/mawles-cave.mp3">
+ <source data-scene="arragona" src="assets/music/arragona.mp3">
+ <source data-scene="beast-vale" src="assets/music/beast-vale.mp3">
+ <source data-scene="veyrath" src="assets/music/veyrath.mp3">
+ <source data-scene="abandoned-factory abandoned-factory-depths abandoned-factory-control" src="assets/music/abandoned-factory.mp3">
+ <source data-scene="west-relay" src="assets/music/west-relay.mp3">
+ <source data-scene="combat-1" src="assets/music/combat-1.mp3">
+ <source data-scene="combat-2" src="assets/music/combat-2.mp3">
+ <source data-scene="combat-3" src="assets/music/combat-3.mp3">
+ <source data-scene="dungeon" src="assets/music/dungeon.mp3">
+ <source data-scene="arena" src="assets/music/arena.mp3">
+</template>
+<script defer src="assets/game-1.0.0-2243476dc09d.js" data-release="09a6d8d9a89d79ea" data-game-build="1.0.0"></script>
 </body></html>

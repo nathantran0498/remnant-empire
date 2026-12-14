@@ -15,6 +15,7 @@ function create(bridge){
  }
  function prepareScene(){
   if(sceneZone===zone)return;
+  if(visible)root.RemnantSFX.mapMusic(zone);
   sceneZone=zone;backdrop=null;vignette=null;
   scenery=[...(zone.props||[]).map(prop=>({y:prop.y,prop})),
    ...zone.obstacles.filter(o=>o.type!=='arragonaWater').map(obstacle=>({y:obstacle.y+(obstacle.h||0),obstacle}))].sort((a,b)=>a.y-b.y);
@@ -353,7 +354,9 @@ function create(bridge){
    path=[];destination=null;closeModal();refreshFlow();bridge.notify('Hết 10 phút. Hai đội bảo vệ đã trở lại.');
   }
   if(storyLocked||!visible||!zone||!drawer.hidden||!modal.hidden||!mini.hidden)return;dt=Math.max(0,Math.min(dt,5));let budget=path.length?(bridge.stats().speed||5)*dt:0;
+  const previousGait=walking;
   while(path.length&&budget>0){const p=path[0],d=Math.hypot(p.x-player.x,p.y-player.y),travelled=Math.min(d,budget);player.fxRear=p.y-player.y<-.02;player.fxFacing=p.x-player.x<-.001?-1:p.x-player.x>.001?1:player.fxFacing||1;if(d<=budget){player={...player,...p};path.shift();budget-=d;}else{player.x+=(p.x-player.x)/d*budget;player.y+=(p.y-player.y)/d*budget;budget=0;}walking+=travelled/2.2;if(travelled>0)walkingSinceSave=true;}
+  if(walking>previousGait)root.RemnantSFX.footsteps(zone.id,previousGait,walking);
   if(!path.length&&destination)arrive();
   const v=viewport(),edge=40,pan=9*dt;let panning=!!panGesture?.dragging;if(pointer&&!panGesture){if(pointer.x<edge){camera.x-=pan*(1-pointer.x/edge);panning=true;}if(pointer.x>width-edge){camera.x+=pan*(1-(width-pointer.x)/edge);panning=true;}if(pointer.y<edge){camera.y-=pan*(1-pointer.y/edge);panning=true;}if(pointer.y>height-edge){camera.y+=pan*(1-(height-pointer.y)/edge);panning=true;}}
   if(path.length&&!manualCamera&&!panning&&(player.x<camera.x+2||player.x>camera.x+v.w-2||player.y<camera.y+2||player.y>camera.y+v.h-2))center();clampCamera();if(walkingSinceSave){saveClock+=dt;if(saveClock>=1||!path.length)persist();}

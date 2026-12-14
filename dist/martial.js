@@ -37,7 +37,7 @@ function onHit(source,target,skill,ctx){
 function extraDamage(source,target,skill,ctx,deal=null,defenseTarget=target){const e=skill.executionCharge;if(!e||!skill.executionEligible||target.hp<=0)return 0;const part={true:target.maxhp*e.healthRatio},n=R.finalDamageRange({min:part,max:part},source,defenseTarget).min;return deal?deal(n,{type:'true',effect:'executionStep'}):C.damage(target,n,{source,type:'true',effect:'executionStep'},ctx);}
 function afterCast(source,skill,results,ctx){
  if(source.hp<=0)return;
- if(source.passives?.combination&&skill.type==='action'&&!R.cooldownRemaining(source.cooldowns['fighter-combo'],source.turnCount)&&results.some(r=>r.hit&&r.damage>0))source.comboReady=true;
+ if(source.passives?.combination&&skill.type==='action'&&!R.cooldownRemaining(source.cooldowns['fighter-combo'],source.turnCount)&&results.some(r=>r.hit&&r.damage>0)){source.comboReady=true;if(source.bonus)ctx.emit?.('comboReady',{target:source});}
  if(skill.comboAttack)source.comboReady=false;
  if(skill.poisonVolley){const hits=results.filter(r=>r.hit),target=hits[0]?.target;if(target?.hp>0)C.applyEffect(source,target,{type:'poison',turns:skill.poisonVolley.turns,chance:hits.length>=2?100:skill.poisonVolley.chance,requiresHit:true},ctx);}
  if(skill.missingHealPerHit){const hits=results.filter(r=>r.hit).length,h=skill.missingHealPerHit,missing=source.maxhp-source.hp;if(hits)C.heal(source,Math.max(hits*h.minimum,Math.min(hits*h.ratio,h.cap)*missing),ctx,{source,kind:'bloodstorm'});}
