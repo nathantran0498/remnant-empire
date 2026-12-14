@@ -1012,7 +1012,7 @@ function spriteLayout(unit,x,y,height,now=0){
  if(authored&&texture(authored.sheet)){
   def={sheet:authored.sheet,index:0,frames:authored.frames||36};im=texture(def.sheet);
   Object.assign(m,{authored:true,clip:authored.name,frame:authored.frame,scaleX:1,scaleY:1,lift:-(unit.fxLeapHeight||0)});
-  if(!['hit','dodge','down'].includes(m.state)||authored.classId&&m.state==='hit'){m.lean=0;m.offset=0;}
+  if(!['hit','dodge','down'].includes(m.state)||(authored.classId||authored.clip?.reactions)&&m.state==='hit'){m.lean=0;m.offset=0;}
  }
  if(def.sheet==='zagreus'&&unit.fxCast?.skillId==='zagreus-shock'&&['windup','attack','recover'].includes(m.state)){
   def.index=0;m.frame=0;

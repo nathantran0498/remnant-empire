@@ -745,15 +745,15 @@ test('Wrathnar projects all skills, impact circles and reaction marks without ch
  V.actor(graphics().ctx,a,400);assert.deepEqual(plain(a),before);
 });
 
-for(const [region,types] of Object.entries({Irrawa:['wolf','bandit','archer','shaman','alpha'],Taxorr:['bat','crocodile','lumberjack','darktree','krokk'],Bolspock:['bird','poisonSoldier','darkSorcerer','bat','racule'],Frontier:['frontierThief','frontierInfantry','frontierArcher','leopard','bearCub','greatBear'],Mawles:['flowerchomper','silverlion','monkey'],Cave:['venomCobra','caveApe','caveBear','venomSpider','venomScorpion'],Vale:['shadowLeopard','blackWolf','mutantCrab','stormRaptor','greatScorpion','littleScorpion'],Veyrath:['ironBoar','ashVulture','lostSentinel','waterEffigy','vaulden'],Factory:['hydraulicMachine','madMachine','arcaneMachine'],Depths:['scrapMachine','mutantHound','primordialMachine','electricPython'],Control:['mutantSpider','failedSubject','bronzeAutomaton','transcendentMachine']}))
+for(const [region,types] of Object.entries({Irrawa:['wolf','bandit','archer','shaman','alpha'],Taxorr:['bat','crocodile','lumberjack','darktree','krokk'],Bolspock:['bird','poisonSoldier','darkSorcerer','bat','racule'],Frontier:['frontierThief','frontierInfantry','frontierArcher','leopard','bearCub','greatBear'],Mawles:['flowerchomper','silverlion','monkey'],Cave:['venomCobra','caveApe','caveBear','venomSpider','venomScorpion'],Vale:['shadowLeopard','blackWolf','mutantCrab','stormRaptor','greatScorpion','littleScorpion'],Veyrath:['ironBoar','ashVulture','lostSentinel','waterEffigy','vaulden'],Factory:['hydraulicMachine','madMachine','arcaneMachine'],Depths:['scrapMachine','mutantHound','primordialMachine','electricPython'],Control:['mutantSpider','failedSubject','bronzeAutomaton','transcendentMachine'],Tomb:['tombDigger','tombMage','tombBrawler','tombThief','tattankhamun','tombMummy']}))
 test(region+': '+types.length*4+' authored effects track the actual pose, range and buff on either side',()=>{
  const {C,W,N,V,F,Taxorr,Bolspock,Frontier,Mawles,Cave,Vale,Veyrath,Factory,Depths,Control}=model(),seen=new Set();
  for(const type of types){
-  const stats=W.enemyStats({type,level:region==='Control'?(type==='transcendentMachine'?55:58):region==='Depths'?W.FOES[type].maxLevel:region==='Factory'?46:region==='Veyrath'?(W.FOES[type].maxLevel||45):region==='Vale'?(W.FOES[type].maxLevel||35):region==='Cave'||region==='Mawles'||region==='Frontier'?(W.FOES[type].maxLevel||25):region==='Bolspock'?15:region==='Taxorr'?10:5}),a=C.makeActor(stats,{...stats,id:type,team:'enemy',x:5,y:5});
+  const stats=W.enemyStats({type,level:region==='Tomb'?40:region==='Control'?(type==='transcendentMachine'?55:58):region==='Depths'?W.FOES[type].maxLevel:region==='Factory'?46:region==='Veyrath'?(W.FOES[type].maxLevel||45):region==='Vale'?(W.FOES[type].maxLevel||35):region==='Cave'||region==='Mawles'||region==='Frontier'?(W.FOES[type].maxLevel||25):region==='Bolspock'?15:region==='Taxorr'?10:5}),a=C.makeActor(stats,{...stats,id:type,team:'enemy',x:5,y:5});
   for(const sk of N.kit(a)){
-   const clip=({Irrawa:F,Taxorr,Bolspock,Frontier,Mawles,Cave,Vale,Veyrath,Factory,Depths,Control})[region].CLIPS[type];
+   const clip=region==='Tomb'?null:({Irrawa:F,Taxorr,Bolspock,Frontier,Mawles,Cave,Vale,Veyrath,Factory,Depths,Control})[region].CLIPS[type];
    const basic={bat:'bite',racule:'bite',bird:'claw'}[type];
-   const move=basic?(sk.id==='attack'?basic:sk.id.split('-').pop()):clip.names[clip.skills[sk.id]];
+   const move=region==='Tomb'?sk.id.split('-').pop():basic?(sk.id==='attack'?basic:sk.id.split('-').pop()):clip.names[clip.skills[sk.id]];
    for(const sign of [-1,1]){
     a.fxFacing=sign;
     const d=V.describe(sk.npcPassive?{id:sk.id,kind:'self'}:sk,a),b=d.self&&!sk.npcAllyTarget&&!sk.npcDash?a:{x:5+sign*(sk.npcDash||sk.range),y:5};
@@ -784,7 +784,7 @@ test(region+': '+types.length*4+' authored effects track the actual pose, range 
   assert.equal(V.describe({id:'attack'},actor).forestMove,undefined);
 });
 
-for(const [type,level,move,radius] of [['silverlion',30,'pack',132],['vaulden',45,'command',150],['madMachine',46,'slam',108],['failedSubject',58,'roar',120],['transcendentMachine',55,'pulse',2.3*60]])
+for(const [type,level,move,radius] of [['silverlion',30,'pack',132],['vaulden',45,'command',150],['madMachine',46,'slam',108],['failedSubject',58,'roar',120],['transcendentMachine',55,'pulse',2.3*60],['tattankhamun',40,'wrath',132],['tombBrawler',40,'smash',99]])
 test(type+' '+move+' projects the entire expanding ring onto the floor and keeps its rotation on impact',()=>{
  const {W,N,C,V}=model(),stats=W.enemyStats({type,level});
  const lion=C.makeActor(stats,{...stats,x:5,y:4,team:'enemy'});

@@ -15,7 +15,7 @@ const clamp=n=>Math.max(0,Math.min(1,n));
 const active=(cast,now)=>cast&&now>=cast.start&&now<cast.start+cast.duration;
 const phaseOffset=(unit,type)=>Array.from(String(unit.id||type)).reduce((n,c)=>n+c.charCodeAt(0),0)*19;
 function forUnit(unit={}){
- if(unit.classId||unit.companionId||unit.kind==='npc'||unit.npc)return null;
+ if(unit.classId||unit.companionId||(unit.kind==='npc'||unit.npc)&&unit.id!=='isaac-tomb')return null;
  const type=unit.foeType||unit.species||unit.archetype||unit.id;
  const pack=PACKS.find(p=>p.CLIPS[type]&&(p.SHEETS[type]||p.CLIPS[type].sheet));
  return pack?{type,clip:pack.CLIPS[type],sheet:pack.CLIPS[type].sheet||pack.region+'-'+type}:null;
@@ -24,7 +24,15 @@ function sample(unit,now=0,{still=false,state='idle'}={}){
  const def=forUnit(unit);if(!def)return null;
  const {clip}=def,cast=active(unit.fxCast,now)?unit.fxCast:!unit.walk&&active(unit.fxProc,now)?unit.fxProc:unit.fxCast,elapsed=cast?now-cast.start:-1;
  let row=0,frame=0;
- if(!still&&!['down','frozen'].includes(state)){
+ if(clip.stationary){
+  const pose=still?0:Math.floor((now+phaseOffset(unit,def.type))/clip.idleMs)%6;
+  return {...def,row:0,frame:pose,pose,name:clip.names[0],frames:6};
+ }
+ if(clip.reactions&&!still&&state==='frozen'&&unit.statuses?.stun&&!unit.statuses.freeze){
+  row=7;frame=Math.floor((now+phaseOffset(unit,def.type))/180)%6;
+ }else if(clip.reactions&&!still&&state==='hit'){
+  row=6;frame=Math.min(5,Math.floor(clamp((now-unit.hit)/240)*6));
+ }else if(!still&&!['down','frozen'].includes(state)){
   if(def.type==='soulHound'&&state==='hit'){row=5;frame=Math.min(5,Math.floor(clamp((now-(unit.hit||0))/240)*6));}
   else if(def.type==='soulHound'&&active(unit.samairaMotion,now)){row=4;frame=Math.min(5,Math.floor(clamp((now-unit.samairaMotion.start)/Math.max(1,unit.samairaMotion.duration))*6));}
   else if(cast&&elapsed>=0&&elapsed<cast.duration){
@@ -41,7 +49,7 @@ function sample(unit,now=0,{still=false,state='idle'}={}){
    frame=Math.floor((now+phaseOffset(unit,def.type))/(clip.idleMs||240))%6;
   }
  }
- return {...def,row,pose:frame,frame:row*6+frame,name:clip.names[row]};
+ return {...def,row,pose:frame,frame:row*6+frame,name:clip.names[row],frames:clip.names.length*6};
 }
 function onEffect(unit,effect,now=0){
  const skillId=forUnit(unit)?.clip.effects?.[effect?.type];if(!skillId||unit.hp<=0)return false;

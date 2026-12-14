@@ -622,6 +622,7 @@ for(const hit of result?.results||[]){
  if(!hit.hit)continue;
  const twin=skill.id==='rogue-poison-twin'||def.robinId&&(skill.strikes||skill.projectiles);
  const fx=pushFX({...def,area:false,ground:false,...(twin?{waveIndex:index}:{})},skill.castOrigin||source,hit.target);
+ if(def.forestType==='tattankhamun'&&def.forestMove==='bind'&&hit.target.pendingKnockback?.pull)fx.b=hit.target;
  if(def.forestType==='failedSubject'&&def.forestMove==='combo'){
   fx.waveIndex=index;
   fx.start+=index*110/speed;
@@ -990,10 +991,11 @@ async function automaticAction(unit,token){
    const summon=makeEnemy({type:skill.npcSummon,level:unit.level},enemies.length,1);
    Object.assign(summon,summonPoint,{summonerId:unit.id,id:`tomb-summon-${++summonSerial}`});
    enemies.push(summon);queueSummon(summon);
-   pushFX({style:'curse',color:'#79c7c1',radius:.8,area:true,ground:true},summonPoint,summonPoint);
+   if(skill.npcSummon==='tombMummy')pushFX(V.describe(skill,unit),unit,summonPoint);
+   else pushFX({style:'curse',color:'#79c7c1',radius:.8,area:true,ground:true},summonPoint,summonPoint);
   }else C.resolveCast(unit,skill,skill.robinPursuit?[target]:[],{...combatContext,brunoCast:brunoScope,castPoint:point},target);
   globalThis.RemnantBruno.finishCast(brunoScope,combatContext);globalThis.RemnantBruno.sync(combatContext);
-  if((skill.kind==='self'||skill.npcAllyTarget)&&V.describe(skill,unit).forestMove)skillImpact(unit,skill,target||unit);
+  if(!summonPoint&&(skill.kind==='self'||skill.npcAllyTarget)&&V.describe(skill,unit).forestMove)skillImpact(unit,skill,target||unit);
   log(`${unit.name} dùng ${skill.name}.`);
   renderUI();await delay(280);
   if(token!==epoch)return;

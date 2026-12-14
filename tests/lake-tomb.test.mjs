@@ -130,9 +130,11 @@ test('Isaac and all six tomb enemies have distinct portrait cells shared by both
  const actorIds=ids.map(type=>W.enemyStats({type,level:30})).concat(W.ISAAC);
  const portraits=actorIds.map(actor=>Art.html(actor));
  assert.ok(portraits.every(html=>html.includes('data-actor-sheet="tomb-portraits"')));
- assert.equal(new Set(portraits.map(html=>html.match(/background-position:([^";]+)/)[1])).size,7);
- assert.match(Art.html({...W.ISAAC,id:'isaac-tomb'}),/66\.66666666666667% 100%/);
- const offline=runtimeContent();
+ portraits.slice(0,6).forEach((html,i)=>{
+  assert.ok(html.includes(`background-position:${i%4*100/3}% ${Math.floor(i/4)*100}%`));
+ });
+ for(const npc of [W.ISAAC,{...W.ISAAC,id:'isaac-tomb'}])
+  assert.match(Art.html(npc),/viewBox="512 256 256 256"/);
  assert.ok(runtimeHasAsset('tomb-portraits.webp'));
 });
 

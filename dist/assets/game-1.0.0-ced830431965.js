@@ -6179,6 +6179,30 @@ const pack={region:'factory-control',SHEETS,CLIPS};root.RemnantMotionPacks=[...(
 })(globalThis);
 
 ;
+/* tomb-motion.js */
+(function(root){
+'use strict';
+const SHEETS=/* TOMB_SHEETS_START */{"tombDigger":{"width":960,"height":1280,"cols":6,"rows":8,"baseline":148,"bodyHeight":118,"rects":[[3,31,93,117,-44,0,160,160],[163,29,95,119,116,0,160,160],[323,26,97,122,276,0,160,160],[483,26,97,122,436,0,160,160],[643,31,95,117,597,0,160,160],[803,34,92,114,755,0,160,160],[3,192,92,116,-46,160,160,160],[163,192,95,116,114,160,160,160],[323,191,95,117,282,160,160,160],[483,190,89,118,436,160,160,160],[643,189,90,119,605,160,160,160],[803,192,84,116,761,160,160,160],[3,354,97,114,-43,320,160,160],[163,352,76,116,120,320,160,160],[323,352,81,116,288,320,160,160],[483,352,136,116,462,320,160,160],[643,358,105,110,603,320,160,160],[803,353,95,115,757,320,160,160],[3,512,94,116,-44,480,160,160],[163,508,91,120,117,480,160,160],[323,508,88,120,288,480,160,160],[483,533,113,95,458,480,160,160],[643,533,97,95,611,480,160,160],[803,515,95,113,757,480,160,160],[3,673,95,115,-44,640,160,160],[163,676,98,112,117,640,160,160],[323,680,117,108,281,640,160,160],[483,685,141,103,448,640,160,160],[643,680,114,108,604,640,160,160],[803,673,94,115,756,640,160,160],[3,834,94,114,-43,800,160,160],[163,838,85,110,126,800,160,160],[323,841,76,107,281,800,160,160],[483,843,83,105,445,800,160,160],[643,835,82,113,603,800,160,160],[803,834,94,114,756,800,160,160],[3,985,93,123,-42,960,160,160],[163,989,114,119,131,960,160,160],[323,989,102,119,283,960,160,160],[483,997,93,111,439,960,160,160],[643,997,92,111,597,960,160,160],[803,991,88,117,756,960,160,160],[3,1143,94,125,-40,1120,160,160],[163,1147,89,121,119,1120,160,160],[323,1154,82,114,283,1120,160,160],[483,1158,80,110,443,1120,160,160],[643,1153,84,115,606,1120,160,160],[803,1147,88,121,758,1120,160,160]]},"tombMage":{"width":960,"height":1280,"cols":6,"rows":8,"baseline":148,"bodyHeight":118,"rects":[[3,30,86,118,-38,0,160,160],[163,30,85,118,120,0,160,160],[323,29,85,119,281,0,160,160],[483,26,85,122,440,0,160,160],[643,31,85,117,600,0,160,160],[803,31,85,117,761,0,160,160],[3,188,83,120,-41,160,160,160],[163,190,85,118,127,160,160,160],[323,188,92,120,296,160,160,160],[483,189,97,119,452,160,160,160],[643,189,89,119,601,160,160,160],[803,190,81,118,756,160,160,160],[3,348,85,120,-39,320,160,160],[163,348,80,120,120,320,160,160],[323,349,82,119,283,320,160,160],[483,348,88,120,445,320,160,160],[643,348,83,120,603,320,160,160],[803,348,78,120,761,320,160,160],[3,508,82,120,-40,480,160,160],[163,508,81,120,121,480,160,160],[323,508,83,120,283,480,160,160],[483,508,86,120,444,480,160,160],[643,509,82,119,601,480,160,160],[803,509,83,119,761,480,160,160],[3,669,82,119,-40,640,160,160],[163,671,85,117,123,640,160,160],[323,671,86,117,281,640,160,160],[483,662,85,126,444,640,160,160],[643,671,89,117,608,640,160,160],[803,670,83,118,763,640,160,160],[3,829,82,119,-40,800,160,160],[163,830,83,118,123,800,160,160],[323,830,78,118,285,800,160,160],[483,830,77,118,445,800,160,160],[643,832,80,116,609,800,160,160],[803,831,83,117,762,800,160,160],[3,982,86,126,-35,960,160,160],[163,989,102,119,145,960,160,160],[323,991,87,117,290,960,160,160],[483,997,86,111,446,960,160,160],[643,994,91,114,605,960,160,160],[803,988,84,120,763,960,160,160],[3,1142,83,126,-39,1120,160,160],[163,1148,82,120,122,1120,160,160],[323,1153,84,115,283,1120,160,160],[483,1160,83,108,446,1120,160,160],[643,1152,84,116,605,1120,160,160],[803,1144,83,124,763,1120,160,160]]},"tombBrawler":{"width":960,"height":1280,"cols":6,"rows":8,"baseline":148,"bodyHeight":118,"rects":[[3,32,77,116,-42,0,160,160],[163,30,77,118,118,0,160,160],[323,25,76,123,277,0,160,160],[483,25,76,123,438,0,160,160],[643,30,75,118,597,0,160,160],[803,33,76,115,758,0,160,160],[3,192,73,116,-43,160,160,160],[163,192,72,116,111,160,160,160],[323,192,87,116,286,160,160,160],[483,191,88,117,446,160,160,160],[643,192,63,116,593,160,160,160],[803,194,61,114,753,160,160,160],[3,351,72,117,-42,320,160,160],[163,352,79,116,121,320,160,160],[323,357,95,111,290,320,160,160],[483,354,120,114,453,320,160,160],[643,357,88,111,606,320,160,160],[803,352,75,116,759,320,160,160],[3,511,73,117,-43,480,160,160],[163,523,74,105,117,480,160,160],[323,519,83,109,284,480,160,160],[483,498,85,130,446,480,160,160],[643,511,85,117,605,480,160,160],[803,518,73,110,759,480,160,160],[3,671,73,117,-43,640,160,160],[163,671,82,117,122,640,160,160],[323,666,84,122,286,640,160,160],[483,692,97,96,450,640,160,160],[643,705,90,83,607,640,160,160],[803,677,79,111,763,640,160,160],[3,831,74,117,-42,800,160,160],[163,830,87,118,127,800,160,160],[323,829,90,119,291,800,160,160],[483,826,89,122,449,800,160,160],[643,832,91,116,612,800,160,160],[803,833,75,115,761,800,160,160],[3,984,93,124,-36,960,160,160],[163,987,95,121,132,960,160,160],[323,991,92,117,297,960,160,160],[483,997,77,111,444,960,160,160],[643,995,83,113,601,960,160,160],[803,989,88,119,761,960,160,160],[3,1138,82,130,-38,1120,160,160],[163,1148,83,120,123,1120,160,160],[323,1152,83,116,286,1120,160,160],[483,1161,83,107,447,1120,160,160],[643,1152,84,116,609,1120,160,160],[803,1146,83,122,764,1120,160,160]]},"tombThief":{"width":960,"height":1280,"cols":6,"rows":8,"baseline":148,"bodyHeight":118,"rects":[[3,31,104,117,-27,0,160,160],[163,30,101,118,130,0,160,160],[323,26,99,122,290,0,160,160],[483,26,95,122,456,0,160,160],[643,30,93,118,613,0,160,160],[803,34,101,114,770,0,160,160],[3,191,84,117,-34,160,160,160],[163,191,93,117,124,160,160,160],[323,191,98,117,297,160,160,160],[483,189,93,119,449,160,160,160],[643,190,79,118,607,160,160,160],[803,190,79,118,759,160,160,160],[3,351,101,117,-24,320,160,160],[163,347,78,121,123,320,160,160],[323,346,90,122,289,320,160,160],[483,346,127,122,462,320,160,160],[643,349,114,119,597,320,160,160],[803,352,95,116,773,320,160,160],[3,513,96,115,-27,480,160,160],[163,522,91,106,137,480,160,160],[323,531,92,97,301,480,160,160],[483,545,152,83,450,480,160,160],[643,528,109,100,606,480,160,160],[803,515,95,113,772,480,160,160],[3,671,98,117,-26,640,160,160],[163,682,81,106,118,640,160,160],[323,670,85,118,290,640,160,160],[483,658,111,130,451,640,160,160],[643,671,96,117,609,640,160,160],[803,674,94,114,773,640,160,160],[3,830,96,118,-27,800,160,160],[163,848,96,100,120,800,160,160],[323,855,104,93,285,800,160,160],[483,855,114,93,460,800,160,160],[643,849,118,99,619,800,160,160],[803,838,117,110,778,800,160,160],[3,984,108,124,-47,960,160,160],[163,986,113,122,155,960,160,160],[323,991,111,117,326,960,160,160],[483,993,97,115,433,960,160,160],[643,993,103,115,596,960,160,160],[803,989,109,119,753,960,160,160],[3,1146,101,122,-23,1120,160,160],[163,1147,93,121,134,1120,160,160],[323,1152,87,116,291,1120,160,160],[483,1160,91,108,450,1120,160,160],[643,1156,89,112,614,1120,160,160],[803,1148,98,120,776,1120,160,160]]},"tattankhamun":{"width":960,"height":1280,"cols":6,"rows":8,"baseline":148,"bodyHeight":118,"rects":[[3,30,90,118,-36,0,160,160],[163,30,90,118,124,0,160,160],[323,29,90,119,285,0,160,160],[483,26,93,122,454,0,160,160],[643,31,91,117,609,0,160,160],[803,30,87,118,763,0,160,160],[3,190,87,118,-38,160,160,160],[163,191,89,117,125,160,160,160],[323,192,93,116,291,160,160,160],[483,192,95,116,452,160,160,160],[643,194,97,114,614,160,160,160],[803,190,90,118,763,160,160,160],[3,351,84,117,-38,320,160,160],[163,353,97,115,132,320,160,160],[323,355,108,113,299,320,160,160],[483,367,117,101,455,320,160,160],[643,374,121,94,609,320,160,160],[803,350,88,118,764,320,160,160],[3,510,87,118,-35,480,160,160],[163,511,90,117,129,480,160,160],[323,507,104,121,290,480,160,160],[483,511,109,117,458,480,160,160],[643,514,96,114,612,480,160,160],[803,511,84,117,763,480,160,160],[3,671,86,117,-35,640,160,160],[163,665,101,123,136,640,160,160],[323,660,95,128,296,640,160,160],[483,691,97,97,460,640,160,160],[643,685,90,103,618,640,160,160],[803,670,86,118,764,640,160,160],[3,831,84,117,-36,800,160,160],[163,831,89,117,131,800,160,160],[323,821,95,127,290,800,160,160],[483,820,116,128,463,800,160,160],[643,828,94,120,609,800,160,160],[803,831,84,117,763,800,160,160],[3,984,99,124,-31,960,160,160],[163,985,107,123,137,960,160,160],[323,991,101,117,293,960,160,160],[483,997,93,111,442,960,160,160],[643,997,101,111,610,960,160,160],[803,989,101,119,767,960,160,160],[3,1144,95,124,-35,1120,160,160],[163,1147,97,121,124,1120,160,160],[323,1153,95,115,284,1120,160,160],[483,1161,96,107,449,1120,160,160],[643,1154,100,114,607,1120,160,160],[803,1145,99,123,765,1120,160,160]]},"tombMummy":{"width":960,"height":1280,"cols":6,"rows":8,"baseline":148,"bodyHeight":118,"rects":[[3,30,69,118,-48,0,160,160],[163,30,71,118,111,0,160,160],[323,29,72,119,271,0,160,160],[483,26,72,122,431,0,160,160],[643,32,69,116,592,0,160,160],[803,32,65,116,752,0,160,160],[3,191,70,117,-49,160,160,160],[163,191,70,117,113,160,160,160],[323,190,69,118,259,160,160,160],[483,194,89,114,440,160,160,160],[643,192,69,116,589,160,160,160],[803,193,68,115,744,160,160,160],[3,349,64,119,-49,320,160,160],[163,349,76,119,110,320,160,160],[323,352,103,116,271,320,160,160],[483,348,113,120,433,320,160,160],[643,352,108,116,592,320,160,160],[803,352,74,116,752,320,160,160],[3,512,65,116,-50,480,160,160],[163,527,63,101,111,480,160,160],[323,532,60,96,271,480,160,160],[483,500,90,128,434,480,160,160],[643,509,98,119,592,480,160,160],[803,515,68,113,751,480,160,160],[3,671,67,117,-50,640,160,160],[163,672,69,116,110,640,160,160],[323,675,82,113,272,640,160,160],[483,673,109,115,435,640,160,160],[643,672,101,116,595,640,160,160],[803,672,69,116,751,640,160,160],[3,831,67,117,-49,800,160,160],[163,832,58,116,110,800,160,160],[323,832,60,116,272,800,160,160],[483,834,62,114,436,800,160,160],[643,832,69,116,593,800,160,160],[803,831,69,117,753,800,160,160],[3,986,80,122,-62,960,160,160],[163,987,90,121,130,960,160,160],[323,989,84,119,288,960,160,160],[483,997,61,111,431,960,160,160],[643,991,77,117,575,960,160,160],[803,992,80,116,737,960,160,160],[3,1142,86,126,-37,1120,160,160],[163,1147,81,121,124,1120,160,160],[323,1155,77,113,284,1120,160,160],[483,1165,77,103,440,1120,160,160],[643,1153,77,115,601,1120,160,160],[803,1145,86,123,763,1120,160,160]]},"isaac-tomb":{"width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":118,"rects":[[3,30,61,118,-46,0,160,160],[163,30,61,118,112,0,160,160],[323,33,63,115,271,0,160,160],[483,32,63,116,432,0,160,160],[643,29,63,119,593,0,160,160],[803,30,60,118,753,0,160,160]]}}/* TOMB_SHEETS_END */;
+const CLIPS={};
+function fighter(type,pace,idleMs,moves,projectiles=[]){
+ const names=['idle','walk',...moves,'hit','stun'];
+ const skills={attack:2};
+ for(let i=1;i<moves.length;i++)skills['npc-'+type+'-'+moves[i]]=2+i;
+ CLIPS[type]={names,skills,actions:{},pace,idleMs,projectiles,reactions:true};
+}
+fighter('tombDigger',.9,310,['swing','shovel','ram','brace']);
+fighter('tombMage',.84,330,['glyph','inscript','sand','ward'],[2,3,4]);
+fighter('tombBrawler',.91,260,['punch','fist','smash','fury']);
+fighter('tombThief',1.09,230,['twin','ambush','cut','smoke']);
+fighter('tattankhamun',.73,360,['staff','bind','wrath','summon'],[3,5]);
+fighter('tombMummy',.78,340,['rake','claw','shove','wrap']);
+CLIPS['isaac-tomb']={names:['read'],idleMs:540,actions:{},skills:{},stationary:true};
+const pack={region:'crypt',SHEETS,CLIPS};
+root.RemnantMotionPacks=[...(root.RemnantMotionPacks||[]).filter(p=>p.region!==pack.region),pack];
+root.RemnantTombMotion=pack;
+})(globalThis);
+
+;
 /* forest-motion.js */
 (function(root){
 'use strict';
@@ -6197,7 +6221,7 @@ const clamp=n=>Math.max(0,Math.min(1,n));
 const active=(cast,now)=>cast&&now>=cast.start&&now<cast.start+cast.duration;
 const phaseOffset=(unit,type)=>Array.from(String(unit.id||type)).reduce((n,c)=>n+c.charCodeAt(0),0)*19;
 function forUnit(unit={}){
- if(unit.classId||unit.companionId||unit.kind==='npc'||unit.npc)return null;
+ if(unit.classId||unit.companionId||(unit.kind==='npc'||unit.npc)&&unit.id!=='isaac-tomb')return null;
  const type=unit.foeType||unit.species||unit.archetype||unit.id;
  const pack=PACKS.find(p=>p.CLIPS[type]&&(p.SHEETS[type]||p.CLIPS[type].sheet));
  return pack?{type,clip:pack.CLIPS[type],sheet:pack.CLIPS[type].sheet||pack.region+'-'+type}:null;
@@ -6206,7 +6230,15 @@ function sample(unit,now=0,{still=false,state='idle'}={}){
  const def=forUnit(unit);if(!def)return null;
  const {clip}=def,cast=active(unit.fxCast,now)?unit.fxCast:!unit.walk&&active(unit.fxProc,now)?unit.fxProc:unit.fxCast,elapsed=cast?now-cast.start:-1;
  let row=0,frame=0;
- if(!still&&!['down','frozen'].includes(state)){
+ if(clip.stationary){
+  const pose=still?0:Math.floor((now+phaseOffset(unit,def.type))/clip.idleMs)%6;
+  return {...def,row:0,frame:pose,pose,name:clip.names[0],frames:6};
+ }
+ if(clip.reactions&&!still&&state==='frozen'&&unit.statuses?.stun&&!unit.statuses.freeze){
+  row=7;frame=Math.floor((now+phaseOffset(unit,def.type))/180)%6;
+ }else if(clip.reactions&&!still&&state==='hit'){
+  row=6;frame=Math.min(5,Math.floor(clamp((now-unit.hit)/240)*6));
+ }else if(!still&&!['down','frozen'].includes(state)){
   if(def.type==='soulHound'&&state==='hit'){row=5;frame=Math.min(5,Math.floor(clamp((now-(unit.hit||0))/240)*6));}
   else if(def.type==='soulHound'&&active(unit.samairaMotion,now)){row=4;frame=Math.min(5,Math.floor(clamp((now-unit.samairaMotion.start)/Math.max(1,unit.samairaMotion.duration))*6));}
   else if(cast&&elapsed>=0&&elapsed<cast.duration){
@@ -6223,7 +6255,7 @@ function sample(unit,now=0,{still=false,state='idle'}={}){
    frame=Math.floor((now+phaseOffset(unit,def.type))/(clip.idleMs||240))%6;
   }
  }
- return {...def,row,pose:frame,frame:row*6+frame,name:clip.names[row]};
+ return {...def,row,pose:frame,frame:row*6+frame,name:clip.names[row],frames:clip.names.length*6};
 }
 function onEffect(unit,effect,now=0){
  const skillId=forUnit(unit)?.clip.effects?.[effect?.type];if(!skillId||unit.hp<=0)return false;
@@ -7564,7 +7596,7 @@ function spriteLayout(unit,x,y,height,now=0){
  if(authored&&texture(authored.sheet)){
   def={sheet:authored.sheet,index:0,frames:authored.frames||36};im=texture(def.sheet);
   Object.assign(m,{authored:true,clip:authored.name,frame:authored.frame,scaleX:1,scaleY:1,lift:-(unit.fxLeapHeight||0)});
-  if(!['hit','dodge','down'].includes(m.state)||authored.classId&&m.state==='hit'){m.lean=0;m.offset=0;}
+  if(!['hit','dodge','down'].includes(m.state)||(authored.classId||authored.clip?.reactions)&&m.state==='hit'){m.lean=0;m.offset=0;}
  }
  if(def.sheet==='zagreus'&&unit.fxCast?.skillId==='zagreus-shock'&&['windup','attack','recover'].includes(m.state)){
   def.index=0;m.frame=0;
@@ -10141,6 +10173,14 @@ const controlPalette={
  bronzeAutomaton:['#ffa943','#fff6ad','#ff9845','#7edfff'],
  transcendentMachine:['#aaf8ff','#b485ff','#67ccff','#ffb649']
 };
+const tombPalette={
+ tombDigger:{attack:'#ffd096',shovel:'#ff993c',ram:'#aad6ff',brace:'#ffce6a'},
+ tombMage:{attack:'#79eaff',inscript:'#d694ff',sand:'#ffc975',ward:'#61efd8'},
+ tombBrawler:{attack:'#caa2ff',fist:'#ae6bff',smash:'#eb79ff',fury:'#ff7055'},
+ tombThief:{attack:'#c5ebff',ambush:'#9b9bff',cut:'#ff536d',smoke:'#a3bdd8'},
+ tattankhamun:{attack:'#f9cc56',bind:'#ffc772',wrath:'#ffbb38',summon:'#51ffcf'},
+ tombMummy:{attack:'#eddbac',claw:'#ace64c',shove:'#ffad66',wrap:'#ffdb8e'}
+};
 const regionalPacks=[
  [controlPalette,'RemnantFactoryControlMotion'],
  [depthsPalette,'RemnantFactoryDepthsMotion'],
@@ -10160,6 +10200,11 @@ const airborneClips={
 function forestVisual(skill,actor){
  const type=actor.foeType||actor.species||actor.archetype;
  if(actor.classId||actor.companionId||actor.npc||actor.kind==='npc')return;
+ if(Object.hasOwn(tombPalette,type)){
+  const prefix='npc-'+type+'-',move=skill.id==='attack'?'attack':skill.id?.startsWith(prefix)?skill.id.slice(prefix.length):null;
+  if(Object.hasOwn(tombPalette[type],move))return {forestType:type,forestMove:move,forestColor:tombPalette[type][move],forestFacing:actor.fxFacing||1};
+  return;
+ }
  const region=regionalPacks.find(([colors])=>Object.hasOwn(colors,type));
  if(!region)return;
  const [palette,packName]=region,pack=root[packName];
@@ -10696,7 +10741,7 @@ function martialTrails(g,e,p,S,floor=false){
  const id=e.ironId||e.somnusId||e.talosId||e.ravenId||e.robinId|| (e.tideId?e.tideId:e.lionId?e.lionId:e.songId?e.songId:e.banditId?e.banditId:anastasia?anastasia:e.riposte&&!rogue&&!ranger?'riposte':e.skillId?.replace(/^(fighter|paladin|rogue|ranger|warlock|wizard)-/,''));
  const spectral=e.lionId&&e.fromSword&&['echo','pincer','liondance','bloodslash'].includes(id);
  const c=e.forestMove?e.forestColor:e.ironId?ironColors[id]:e.somnusId?somnusColors[id]:e.talosId?talosColors[id]:e.ravenId?ravenColors[id]:e.robinId?(e.shadowEcho?'#b54179':crimsonColors[id]):spectral?'#af95ff':ranger&&id==='twin'&&e.waveIndex===1?'#ffffff':(e.tideId?tideColors:e.lionId?lionColors:e.songId?songColors:e.banditId?outlawColors:anastasia?dreamColors:wizard?wizardColors:warlock?warlockColors:ranger?rangerColors:rogue?rogueColors:paladin?paladinColors:fighterColors)[id];
- const movement=e.forestMove==='coil'||e.forestMove==='stride'||e.forestMove==='blink'||e.forestMove==='pounce'||e.forestMove==='charge'||e.forestMove==='dive'||!!e.ironId||!!e.talosId||!!e.ravenId||!!e.robinId||!!e.tideId||!!e.banditId||wizard&&id==='blink'||ranger&&id==='retreat'||paladin&&id==='leap'||rogue&&(id==='void-step'||id==='assassinate');
+ const movement=e.forestMove==='ambush'||e.forestMove==='coil'||e.forestMove==='stride'||e.forestMove==='blink'||e.forestMove==='pounce'||e.forestMove==='charge'||e.forestMove==='dive'||!!e.ironId||!!e.talosId||!!e.ravenId||!!e.robinId||!!e.tideId||!!e.banditId||wizard&&id==='blink'||ranger&&id==='retreat'||paladin&&id==='leap'||rogue&&(id==='void-step'||id==='assassinate');
  if(!c||!['cast','travel','impact'].includes(e.phase)&&!(movement&&e.phase==='transit'))return false;
  const x=e.a.x*S,y=e.a.y*S,X=e.b.x*S,Y=e.b.y*S,a=Math.atan2(Y-y,X-x);
  const travel=e.phase==='travel',cast=e.phase==='cast',impact=e.phase==='impact';
@@ -12262,6 +12307,156 @@ function martialTrails(g,e,p,S,floor=false){
   }
   sparks(X,k,boss?41:26,14);flare(X,k,20*(1-p),a);
  }
+ function tomb(){
+  const {forestType:kind,forestMove:m}=e;
+  const boss=kind==='tattankhamun',mage=kind==='tombMage',thief=kind==='tombThief';
+  const dir=X===x?e.forestFacing:Math.sign(X-x),h=y-(boss?66:41),k=Y-37;
+  const u=x+dir*Math.min(boss?33:21,Math.abs(X-x)*.45);
+  // The royal eye and sun disc share a centre with the actual cast point.
+  function eye(B,D,R){
+   g.beginPath();g.moveTo(B-R,D);
+   g.quadraticCurveTo(B,D-R,B+R,D);g.quadraticCurveTo(B,D+R,B-R,D);
+   g.fillStyle='#10152bd9';g.fill();g.strokeStyle=c;g.lineWidth=2;g.stroke();
+   ring(g,B,D,R*.35,white,1.5);shard(g,B,D,R*.31,c,0);
+   line(g,B-R*.42,D+R*.4,B-R*.2,D+R*.85,c,2);
+  }
+  function dust(B,D,R,n){
+   for(let j=0;j<n;j++){
+    const b=seed(j+4)*TAU+p*.75,d=R*(.26+.74*seed(j+11));
+    const U=B+Math.cos(b)*d,V=D+Math.sin(b)*d*.54-20*p;
+    light(g,U,V,11+seed(j)*17,c,.35);
+    shard(g,U,V,2+3*seed(j),j%3?c:white,b);
+   }
+  }
+  if(e.phase==='transit'){
+   if(floor){ring(g,x,y,33*t,c,1.5);ring(g,X,Y,33*(1-p),c,1.5);}
+   else{
+    dust(x,h,32,12);dust(X,k,32*t,10);
+    for(let j=-1;j<=1;j++)line(g,x+(X-x)*p,h+(Y-y)*p+j*6,x+(X-x)*t,h+(Y-y)*t-j*6,c,2);
+   }
+   return;
+  }
+  if(floor){
+   if(m==='summon'){
+    if(cast)seal(x,y,42*t,1,10);
+    else {seal(X,Y,47*(travel?t:1),1,12,(travel?p:1+p)*.55);light(g,X,Y,52,c,.7);}
+   }else if(e.self)seal(x,y,36*(cast?t:1),1,6);
+   else if(impact){
+    if(m==='shovel'||m==='ram')shatter(X,Y,33);
+    ring(g,X,Y,29*t,c,1.5);
+   }
+   return;
+  }
+  if(cast){
+   if(boss||mage){seal(u,h,22*t,1,8);eye(u,h,13*t);}
+   else if(thief)for(const s of [-1,1])flare(u,h+s*12,11*t,s*.8);
+   else {embers(u,h+17,21,10,36);flare(u,h,13*t,a);}
+   return;
+  }
+  if(m==='wrath'||m==='smash'){
+   const q=travel?t:1,R=r*q,clock=travel?p:p+1;
+   ring(g,x,y,R,c,2);light(g,x,y,R,c,.48);
+   if(boss){
+    seal(x,y,R*.88,1,12,clock*.52);eye(x,y+R*.48,23*q);
+    for(let j=0;j<12;j++){
+     const b=j*TAU/12-clock*.35;
+     arc(x,y,R*.95,b,b+.36,3,white);
+     shard(g,x+R*.66*Math.cos(b),y+R*.66*Math.sin(b),12*q,c,b+1.57);
+    }
+   }else for(let j=0;j<9;j++){
+    const b=j*TAU/9;
+    let B=x,D=y;
+    for(let i=1;i<=4;i++){
+     const z=b+(seed(j*5+i)-.5)*.36,U=x+R*i*.24*Math.cos(z),V=y+R*i*.24*Math.sin(z);
+     line(g,B,D,U,V,'#281836',7-i);line(g,B,D,U,V,c,3-i*.5);B=U;D=V;
+    }
+    shard(g,B,D,8*q,white,b);
+   }
+   ring(g,x,y,R*((clock*.78)%1),white,1.3);return;
+  }
+  if(m==='sand'){
+   if(travel){flare(u+(X-u)*p,h+(Y-h)*p-55*shine,18,p*4);return;}
+   light(g,X,Y,r,c,.67);ring(g,X,Y,r,c,2);
+   for(let j=0;j<4;j++){
+    const b=j*TAU/4+p*4;
+    arc(X,Y,r*.85,b,b+1.16,3,c);
+   }
+   for(let j=0;j<36;j++){
+    const b=j*2.4+p*3,d=r*(.15+.78*seed(j));
+    const U=X+Math.cos(b)*d,V=Y+Math.sin(b)*d;
+    light(g,U,V,20,c,.32);shard(g,U,V,5,white,b);
+   }
+   return;
+  }
+  if(m==='summon'){
+   if(travel)flare(u+(X-u)*p,h+(Y-h)*p-42*shine,21,p*3);
+   else{
+    for(let j=-2;j<=2;j++)line(g,X+j*14,Y,X+j*14,Y-(98-Math.abs(j)*17)*t,c+'aa',2);
+    embers(X,Y,43,19,109);eye(X,Y-95*t,19*t);
+   }
+   return;
+  }
+  if(e.self){
+   const q=travel?t:1;
+   if(m==='smoke'){dust(x,h,47*q,26);for(const s of [-1,1])arc(x,h,34*q,s*1.57+p*2,s*1.57+p*2+2,2,c);}
+   if(m==='brace')for(const s of [-1,1]){
+    line(g,x+s*32*q,y,x+s*24*q,h-16*q,c,4);
+    line(g,x+s*24*q,h-16*q,x,h-30*q,white,2);
+    shard(g,x+s*32*q,y-6,12,c,0);
+   }
+   if(m==='fury')for(const s of [-1,1]){
+    const B=x+s*29*q;seal(B,h,14*q,1,5);flare(B,h,16*q,p);embers(B,h+8,15,8,34);
+   }
+   if(m==='ward'){seal(x,h,38*q,1,8);eye(x,h,19*q);embers(x,y,41,16,85);}
+   if(m==='wrap')for(let j=0;j<5;j++){
+    const z=j*.65+p*3;
+    arc(x,y-10-j*12,23*q,z,z+2.7,5,c);
+    arc(x,y-10-j*12,20*q,z,z+2.7,1,white);
+   }
+   return;
+  }
+  if(m==='bind'){
+   const q=travel?p:1,B=u+(X-u)*q,D=h+(k-h)*q;
+   for(const s of [-1,1]){
+    g.beginPath();g.moveTo(u,h);
+    for(let j=1;j<=24;j++){
+     const f=j/24;
+     g.lineTo(u+(B-u)*f,h+(D-h)*f+s*9*Math.sin(f*15-p*5)*Math.sin(f*Math.PI));
+    }
+    g.strokeStyle=s===1?c:white;g.lineWidth=s===1?6:3;g.stroke();
+   }
+   if(impact)for(let j=-1;j<=1;j++)arc(X,k+j*8,19,p*3+j,p*3+j+3.8,4,c);
+   flare(B,D,13,a);return;
+  }
+  if(travel){
+   const B=u+(X-u)*t,D=h+(k-h)*t;
+   if(mage){
+    line(g,u,h,B,D,c,2);seal(B,D,m==='inscript'?19:11,1,6);
+    if(m==='inscript')eye(B,D,10);else flare(B,D,14,a);
+   }else if(thief){
+    for(const s of [-1,1])blade(B-dir*25,D+s*7,31,a+s*1.28,a+s*(1.28-2.45*t),5);
+   }else if(kind==='tombDigger'){
+    const z=m==='shovel'?1:m==='ram'?0:-1;
+    line(g,u,h,B,D-z*48*shine,c,4);
+    if(z)blade(X-dir*40,k,44,a-z*dir*1.55,a+z*dir*(2.2*t-1.55),8);
+    else flare(B,D,19,a);
+   }else if(kind==='tombBrawler'||m==='shove'){
+    for(const s of [-1,1])line(g,u,h+s*9,B,D+s*4,c,3);
+    if(m==='fist')light(g,B,D,36,c,.9);
+    seal(B,D,m==='fist'?22:13,1,5);
+   }else if(boss){
+    blade(X-dir*38,k,49,a-dir*1.67,a+dir*(2.8*t-1.67),10);flare(B,D,16,a);
+   }else for(let j=-1;j<=1;j++)line(g,u+j*9,h-14,B+j*9,D+18,c,3);
+   return;
+  }
+  if(m==='ambush'&&x===X&&y===Y){dust(X,k,37,12);return;}
+  if(m==='inscript'||boss){seal(X,k,33*t,1,8);eye(X,k,20*t);}
+  if(m==='shovel'||m==='ram')dust(X,Y,39*t,15);
+  if(m==='cut'||m==='ambush')line(g,X-29*dir,k+24,X+29*dir,k-24,c,3);
+  if(m==='claw'||m==='fist')embers(X,Y,31,17,70);
+  if(m==='fist')ring(g,X,k,37*t,c,3);
+  sparks(X,k,34,16,a);flare(X,k,22*(1-p),a);
+ }
  function factory(){
   const {forestType:kind,forestMove:m}=e;
   const hydraulic=kind==='hydraulicMachine',mad=kind==='madMachine';
@@ -12809,7 +13004,8 @@ function martialTrails(g,e,p,S,floor=false){
   }
  }
  if(e.forestMove){
-  if(Object.hasOwn(factoryPalette,e.forestType)||Object.hasOwn(depthsPalette,e.forestType)||Object.hasOwn(controlPalette,e.forestType))factory();
+  if(Object.hasOwn(tombPalette,e.forestType))tomb();
+  else if(Object.hasOwn(factoryPalette,e.forestType)||Object.hasOwn(depthsPalette,e.forestType)||Object.hasOwn(controlPalette,e.forestType))factory();
   else if(Object.hasOwn(veyrathPalette,e.forestType))veyrath();
   else if(Object.hasOwn(beastValePalette,e.forestType))beastVale();
   else if(Object.hasOwn(cavePalette,e.forestType))cave();
@@ -15103,7 +15299,7 @@ function actor(g,unit,now,S=60,fields=[]){
     if(unit.foeType==='hydraulicMachine'&&e.statFlat?.critChance)type='npcFury';
     if(['ironBoar','lostSentinel','vaulden'].includes(unit.foeType)&&e.statPercent?.armor)type='armorWard';
     if((unit.foeType==='crocodile'||unit.foeType==='poisonSoldier'||unit.foeType==='frontierInfantry'||unit.foeType==='caveApe'||unit.foeType==='venomScorpion')&&e.statPercent?.armor)type='armorWard';
-    if(unit.foeType==='darkSorcerer'&&e.statPercent?.magicResist)type='fortifiedMagic';
+    if((unit.foeType==='darkSorcerer'||unit.foeType==='tombMage')&&e.statPercent?.magicResist)type='fortifiedMagic';
     if((unit.foeType==='bearCub'||unit.foeType==='greatBear')&&e.statFlat?.armorPenetration)type='npcFury';
     if(e.name==='Huyễn Thảo'&&e.statPercent?.magicResist)type='fortifiedMagic';
     if(unit.foeType==='monkey'&&e.statPercent?.evasion)type='evasionBuff';
@@ -15212,7 +15408,7 @@ function casterFX(g,e,p,S){if(!e.casterFamily||e.passive||reduced())return;const
 function uprightArea(e){
  if(reduced())return false;
  const cast=e.phase==='cast';
- if(!cast&&(e.phase!=='travel'||e.shape||e.forestMove==='pack'||e.forestMove==='command'||e.forestMove==='slam'||e.forestType==='failedSubject'&&e.forestMove==='roar'||e.forestType==='transcendentMachine'&&e.forestMove==='pulse'))return false;
+ if(!cast&&(e.phase!=='travel'||e.shape||e.forestType==='tattankhamun'&&e.forestMove==='wrath'||e.forestType==='tombBrawler'&&e.forestMove==='smash'||e.forestMove==='pack'||e.forestMove==='command'||e.forestMove==='slam'||e.forestType==='failedSubject'&&e.forestMove==='roar'||e.forestType==='transcendentMachine'&&e.forestMove==='pulse'))return false;
  return !!(e.forestMove||e.ravenId||e.robinId||e.casterFamily==='Wizard'||e.songId||e.dreamId||cast&&(e.ironId||e.tideId||e.lionId));
 }
 root.RemnantVFX={uprightArea,behindActor,roseTrail,drawPsychicAnchor,drawPsychicWire,drawMindField,BUFF_BODY,BODY_STATUS,statusBody,statusGeometry,companionFields,CATALOG,STATUS,COLORS,describe,statusDef,duration,entry,render,martialFloor,rangerMist,demonWard,pose,actor,ground,reduced};
@@ -16296,6 +16492,7 @@ for(const hit of result?.results||[]){
  if(!hit.hit)continue;
  const twin=skill.id==='rogue-poison-twin'||def.robinId&&(skill.strikes||skill.projectiles);
  const fx=pushFX({...def,area:false,ground:false,...(twin?{waveIndex:index}:{})},skill.castOrigin||source,hit.target);
+ if(def.forestType==='tattankhamun'&&def.forestMove==='bind'&&hit.target.pendingKnockback?.pull)fx.b=hit.target;
  if(def.forestType==='failedSubject'&&def.forestMove==='combo'){
   fx.waveIndex=index;
   fx.start+=index*110/speed;
@@ -16664,10 +16861,11 @@ async function automaticAction(unit,token){
    const summon=makeEnemy({type:skill.npcSummon,level:unit.level},enemies.length,1);
    Object.assign(summon,summonPoint,{summonerId:unit.id,id:`tomb-summon-${++summonSerial}`});
    enemies.push(summon);queueSummon(summon);
-   pushFX({style:'curse',color:'#79c7c1',radius:.8,area:true,ground:true},summonPoint,summonPoint);
+   if(skill.npcSummon==='tombMummy')pushFX(V.describe(skill,unit),unit,summonPoint);
+   else pushFX({style:'curse',color:'#79c7c1',radius:.8,area:true,ground:true},summonPoint,summonPoint);
   }else C.resolveCast(unit,skill,skill.robinPursuit?[target]:[],{...combatContext,brunoCast:brunoScope,castPoint:point},target);
   globalThis.RemnantBruno.finishCast(brunoScope,combatContext);globalThis.RemnantBruno.sync(combatContext);
-  if((skill.kind==='self'||skill.npcAllyTarget)&&V.describe(skill,unit).forestMove)skillImpact(unit,skill,target||unit);
+  if(!summonPoint&&(skill.kind==='self'||skill.npcAllyTarget)&&V.describe(skill,unit).forestMove)skillImpact(unit,skill,target||unit);
   log(`${unit.name} dùng ${skill.name}.`);
   renderUI();await delay(280);
   if(token!==epoch)return;
