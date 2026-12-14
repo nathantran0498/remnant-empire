@@ -1586,3 +1586,10 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
  #battle-loading .loading-person small{font-size:9px;margin:0}
  #battle-loading .battle-loading-versus{font-size:11px}
 }
+
+.refine-help{font-size:13px;line-height:1.6;color:#d4dec7;margin:0 0 14px}
+.refine-lines{display:grid;gap:7px}
+.refine-lines button{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;padding:11px 12px;background:#233d31;color:#deead7;border:1px solid #546b51;text-align:left}
+#enhancement-panel .refine-lines button:hover,#enhancement-panel .refine-lines button[aria-pressed=true]{border-color:#ebc478;background:#45452a;color:#ffdf96}
+.refine-lines small{color:inherit}
+@media(max-width:520px){.enhancement-menu .craft-folder-tabs button{padding:10px 4px;font-size:12px}}

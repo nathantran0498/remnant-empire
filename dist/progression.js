@@ -26,7 +26,7 @@ for(const id of ['freeze','poison','bleed','burn','armorBreak','resistBreak','re
     // Basic affixes and the guaranteed Epic+ special have separate budgets.
     const specials=Object.keys(CORE_EFFECTS),hasSpecial=rarity.specialLines===1;
     const special=hasSpecial?{effect:specials[Math.floor(random()*specials.length)],chance:R.rollInt(2,5,random)}:null;
-    for(let i=0;i<rarity.basicLines;i++){const index=Math.floor(random()*pool.length),affix=pool.splice(index,1)[0],[min,max]=['Legendary','Mythic'].includes(rarity.id)?affix.high:affix.low;const scale=10**(affix.precision||0);affixes.push({stat:affix.stat,kind:affix.kind,value:R.rollInt(Math.round(min*scale),Math.round(max*scale),random)/scale});}
+    for(let i=0;i<rarity.basicLines;i++){const index=Math.floor(random()*pool.length),affix=pool.splice(index,1)[0],{min,max,scale}=affixBounds(affix,rarity.id);affixes.push({stat:affix.stat,kind:affix.kind,value:R.rollInt(min,max,random)/scale});}
     return {affixes,special};
   }
   let standardCatalog=null,catalogIds=null;
@@ -72,7 +72,7 @@ for(const id of ['freeze','poison','bleed','burn','armorBreak','resistBreak','re
   function rollCraftedItem(profile,base,random=Math.random){
     const item=catalogItem(base?.id);
     if(!item||item.rarity==='Common')return item||null;
-    const serial=Object.keys(profile.gearCounts||{}).reduce((highest,id)=>Math.max(highest,(craftedItem(id)||enhancedItem(id))?.craftSerial||0),Math.max(0,Math.floor(Number(profile.craftSerial)||0)))+1;
+    const serial=Object.keys(profile.gearCounts||{}).reduce((highest,id)=>Math.max(highest,(craftedItem(id)||refinedItem(id)||enhancedItem(id))?.craftSerial||0),Math.max(0,Math.floor(Number(profile.craftSerial)||0)))+1;
     if(!Number.isSafeInteger(serial)||serial>999999999)return null;
     const value=Number(random());if(!Number.isFinite(value))return null;
     const seed=Math.floor(Math.max(0,Math.min(.999999999,value))*4294967296).toString(16).padStart(8,'0');
@@ -85,17 +85,47 @@ for(const id of ['freeze','poison','bleed','burn','armorBreak','resistBreak','re
     [1.40,18,.9,6.5,750],[1.44,20,1,3,1000]
   ].map(([multiplier,minFlat,minRate,chance,cost],level)=>Object.freeze({level,multiplier,minFlat,minRate,chance,cost}));
   function enhancementPrimary(primary,level){const step=ENHANCEMENT_LEVELS[level]||ENHANCEMENT_LEVELS[0];return Object.fromEntries(Object.entries(primary).map(([key,value])=>[key,R.round2(Math.max(value*step.multiplier,value+(RATE_KEYS.has(key)?step.minRate:step.minFlat)))]));}
+  // Integer ticks avoid float equality and preserve the original rarity ranges.
+  function affixBounds(def,rarity){
+    const [lo,hi]=['Legendary','Mythic'].includes(rarity)?def.high:def.low,scale=10**(def.precision||0);
+    return {min:Math.round(lo*scale),max:Math.round(hi*scale),scale};
+  }
+  // Store the current lines once, before the optional enhancement suffix.
+  // Rebuilding from the original seed preserves the separate special effect.
+  function refinedItem(id){
+    if(typeof id!=='string'||!id.includes('~ref-')||id.includes('~enh-'))return null;
+    const [source,data,extra]=id.split('~ref-');
+    if(extra!==undefined||!data||data.length>100)return null;
+    const base=catalogItem(source)||craftedItem(source),lines=data.split('-');
+    if(!base||lines.length!==base.affixes.length)return null;
+    const affixes=[];
+    for(const line of lines){
+      const match=/^([a-zA-Z]+)([1-9][0-9]{0,2})$/.exec(line);
+      const def=match&&AFFIX_POOL.find(a=>a.stat===match[1]);
+      if(!def||affixes.some(a=>a.stat===def.stat))return null;
+      const {min,max,scale}=affixBounds(def,base.rarity),ticks=Number(match[2]);
+      if(ticks<min||ticks>max)return null;
+      affixes.push({stat:def.stat,kind:def.kind,value:ticks/scale});
+    }
+    return {...base,id,baseId:base.baseId||base.id,refinementBaseId:source,affixes};
+  }
+  function withAffixes(item,affixes){
+    const source=item.refinementBaseId||item.enhancementBaseId||item.id;
+    const lines=affixes.map(a=>a.stat+Math.round(a.value*affixBounds(AFFIX_POOL.find(d=>d.stat===a.stat),item.rarity).scale));
+    const id=source+'~ref-'+lines.join('-');
+    return item.enhancementLevel?enhancedItem(id+'~enh-'+item.enhancementSerial+'-'+item.enhancementLevel):refinedItem(id);
+  }
   function enhancedItem(id){
     const match=typeof id==='string'&&/^(gear-[a-z0-9~-]+)~enh-([1-9][0-9]{0,8})-([1-9]|1[0-2])$/i.exec(id);if(!match)return null;
-    const base=catalogItem(match[1])||craftedItem(match[1]);if(!base)return null;
+    const base=catalogItem(match[1])||craftedItem(match[1])||refinedItem(match[1]);if(!base)return null;
     const level=Number(match[3]);return {...base,id,baseId:base.baseId||base.id,enhancementBaseId:base.id,enhancementSerial:Number(match[2]),enhancementLevel:level,basePrimary:{...base.primary},name:`${base.name} +${level}`,primary:enhancementPrimary(base.primary,level)};
   }
-  function inventoryFor(classId,profile){return R.CLASSES[classId]?[...standardItems(),...tombSetItems(),...Object.keys(profile?.gearCounts||{}).map(id=>craftedItem(id)||enhancedItem(id)).filter(Boolean)]:[];}
+  function inventoryFor(classId,profile){return R.CLASSES[classId]?[...standardItems(),...tombSetItems(),...Object.keys(profile?.gearCounts||{}).map(id=>craftedItem(id)||refinedItem(id)||enhancedItem(id)).filter(Boolean)]:[];}
   function pruneEquipment(value){
     if(!value||typeof value!=='object'||Array.isArray(value))return value;
     if(!catalogIds)catalogIds=new Set([...standardItems(),...tombSetItems()].map(item=>item.id));
     const counts=Object.entries(value.gearCounts||{}),worn=Object.entries(value.equipment||{});
-    const valid=id=>catalogIds.has(id)||!!craftedItem(id)||!!enhancedItem(id);
+    const valid=id=>catalogIds.has(id)||!!craftedItem(id)||!!refinedItem(id)||!!enhancedItem(id);
     const keptCounts=counts.filter(([id])=>valid(id)),keptWorn=worn.filter(([,id])=>valid(id));
     if(keptCounts.length===counts.length&&keptWorn.length===worn.length&&!Object.hasOwn(value,'soldEquipment'))return value;
     const cleaned={...value,gearCounts:Object.fromEntries(keptCounts),equipment:Object.fromEntries(keptWorn)};
@@ -184,5 +214,5 @@ const affixText=a=>`+${a.kind==='percent'||RATE_KEYS.has(a.stat)?Number(a.value)
 function specialText(s){const e=CORE_EFFECTS[s.effect];return `${s.chance}% ${e.trigger==='receivedHit'?'khi bị đánh trúng':'khi đánh trúng'}: ${e.description}${E.details(e)?' '+E.details(e)+'.':''}${e.turns?` Hiệu lực ${e.turns} lượt.`:''}`;}
 function coreStatus(id,source,options={}){return R.createTimedEffect(source,{...CORE_EFFECTS[id],...options,type:id});}
 function effectDetails(type,effect,unit){const e={...effect,type:effect.type||type};if(type==='shield')e.amount=unit.shield||0;if(type==='iceArmor')e.reflectAmount=e.scale*R.effectiveStat(unit,'innerPower');return E.info(e);}
-root.RemnantProgression={RARITIES,SLOTS,RATE_KEYS,labels,AFFIX_POOL,CORE_EFFECTS,standardItems,tombSetItems,tombSetBonuses,ENHANCEMENT_LEVELS,enhancementPrimary,enhancedItem,craftedItem,rollCraftedItem,pruneEquipment,inventoryFor,quantity,ownedItems,equipReason,compatible,inventoryInSlot,equippedItems,nodesFor,rankOf,spentPoints,earnedSkillPoints,skillPoints,MAX_SKILL_POINTS,SKILL_RESET_COST,resetSkillReason,resetSkills,CLASS_CHANGE_COST,classChangeCost,changeClassReason,changeClass,skillRankLevel,learnReason,learn,normalizeProgress,sumStats,characterStats,abilityFor,learnedSkills,passiveFlags,passiveDescription,formatStat,affixText,specialText,coreStatus,effectDetails};
+root.RemnantProgression={RARITIES,SLOTS,RATE_KEYS,labels,AFFIX_POOL,CORE_EFFECTS,standardItems,tombSetItems,tombSetBonuses,ENHANCEMENT_LEVELS,enhancementPrimary,enhancedItem,affixBounds,withAffixes,craftedItem,rollCraftedItem,pruneEquipment,inventoryFor,quantity,ownedItems,equipReason,compatible,inventoryInSlot,equippedItems,nodesFor,rankOf,spentPoints,earnedSkillPoints,skillPoints,MAX_SKILL_POINTS,SKILL_RESET_COST,resetSkillReason,resetSkills,CLASS_CHANGE_COST,classChangeCost,changeClassReason,changeClass,skillRankLevel,learnReason,learn,normalizeProgress,sumStats,characterStats,abilityFor,learnedSkills,passiveFlags,passiveDescription,formatStat,affixText,specialText,coreStatus,effectDetails};
 })(globalThis);

@@ -270,14 +270,18 @@ function nextEnhancementSerial(p){const P=root.RemnantProgression;return Object.
 function enhancementPreview(item,level=(item?.enhancementLevel||0)+1){const P=root.RemnantProgression,base=item?.basePrimary||item?.primary;if(!base||!Number.isInteger(level)||level<0||level>12)return null;return {...item,enhancementLevel:level,primary:P.enhancementPrimary(base,level)};}
 function enhanceReason(p,id){const item=ownedGear(p,id);if(!item)return 'Chọn trang bị trong túi để cường hóa.';if((item.enhancementLevel||0)>=12)return 'Trang bị đã đạt cường hóa tối đa +12.';const step=root.RemnantProgression.ENHANCEMENT_LEVELS[(item.enhancementLevel||0)+1];if(integer(p.relz,0,MAX_RELZ)<step.cost)return 'Không đủ Relz.';if(!item.enhancementLevel&&nextEnhancementSerial(p)>999999999)return 'Đã đạt giới hạn lưu trang bị cường hóa.';return '';}
 // Re-key exactly one copy. Unchanged copies keep their original affixes and level.
+function replaceGearCopy(p,item,id){
+ const P=root.RemnantProgression;
+ const count=P.quantity(p,item.id);if(count===1)delete p.gearCounts[item.id];else p.gearCounts[item.id]=count-1;
+ p.gearCounts[id]=(p.gearCounts[id]||0)+1;
+ for(const [slot,worn]of Object.entries(p.equipment||{}))if(worn===item.id)p.equipment[slot]=id;
+}
 function setEnhancement(p,item,level){
  const P=root.RemnantProgression,baseId=item.enhancementBaseId||item.id;
  const serial=level?(item.enhancementSerial||nextEnhancementSerial(p)):0;
  const id=level?`${baseId}~enh-${serial}-${level}`:baseId;
- const count=P.quantity(p,item.id);if(count===1)delete p.gearCounts[item.id];else p.gearCounts[item.id]=count-1;
- p.gearCounts[id]=(p.gearCounts[id]||0)+1;
+ replaceGearCopy(p,item,id);
  if(level)p.enhancementSerial=Math.max(integer(p.enhancementSerial),serial);
- for(const [slot,worn]of Object.entries(p.equipment||{}))if(worn===item.id)p.equipment[slot]=id;
  return P.enhancedItem(id)||ownedGear(p,id);
 }
 function enhance(p,id,random=Math.random){
@@ -301,6 +305,50 @@ function transferEnhancement(p,sourceId,targetId){
  if(transferReason(p,sourceId,targetId))return null;const source=ownedGear(p,sourceId),target=ownedGear(p,targetId),level=source.enhancementLevel-(source.enhancementLevel>=7?1:0);
  p.relz-=TRANSFER_COST;const result=setEnhancement(p,target,level),reset=setEnhancement(p,source,0);
  return {source:reset,target:result,level,cost:TRANSFER_COST};
+}
+const REFINE_COST=200;
+function refundFor(item){
+ const levels=root.RemnantProgression.ENHANCEMENT_LEVELS;
+ return Math.floor(levels.slice(1,(item?.enhancementLevel||0)+1).reduce((total,s)=>total+s.cost,0)*.75);
+}
+function refineReason(p,item,mode,index){
+ const P=root.RemnantProgression;
+ if(!item)return 'Chọn một trang bị.';
+ if(mode==='reset'){
+  if(!item.enhancementLevel)return 'Chọn trang bị đã cường hóa.';
+  if(P.quantity(p,item.enhancementBaseId)>=MAX_COUNT)return 'Túi đã đủ số lượng trang bị +0.';
+  return !p.testServer&&p.relz+refundFor(item)>MAX_RELZ?'Không đủ chỗ nhận Relz.':'';
+ }
+ if(!['replace','value'].includes(mode)||item.rarity==='Common')return 'Yêu cầu trang bị từ Uncommon trở lên.';
+ const line=item.affixes[index];
+ if(!Number.isInteger(index)||!line)return 'Chọn một chỉ số phụ.';
+ const {max,scale}=P.affixBounds(P.AFFIX_POOL.find(a=>a.stat===line.stat),item.rarity);
+ if(mode==='value'&&Math.round(line.value*scale)>=max)return 'Chỉ số đã đạt tối đa, không thể tinh luyện thêm.';
+ return integer(p.relz,0,MAX_RELZ)<REFINE_COST?'Không đủ Relz.':'';
+}
+function refine(p,id,mode,index,random=Math.random){
+ const P=root.RemnantProgression,item=ownedGear(p,id);
+ if(refineReason(p,item,mode,index))return null;
+ if(mode==='reset'){
+  const refund=refundFor(item),reset=setEnhancement(p,item,0);
+  p.relz+=refund;
+  return {item:reset,refund};
+ }
+ const line=item.affixes[index],same=mode==='value';
+ const pool=P.AFFIX_POOL.filter(d=>same?d.stat===line.stat:!item.affixes.some(a=>a.stat===d.stat));
+ const def=same?pool[0]:pool[Math.floor(random()*pool.length)];
+ if(!def)return null;
+ const {min,max,scale}=P.affixBounds(def,item.rarity);
+ // Skip the old tick uniformly, without retrying a roll.
+ const roll=random();
+ if(!(roll>=0&&roll<1))return null;
+ let tick=min+Math.floor(roll*(max-min+(same?0:1)));
+ if(same&&tick>=Math.round(line.value*scale))tick++;
+ const next=P.withAffixes(item,item.affixes.map((a,i)=>i===index?{stat:def.stat,value:tick/scale}:a));
+ if(!next||P.quantity(p,next.id)>=MAX_COUNT)return null;
+ replaceGearCopy(p,item,next.id);
+ p.relz-=REFINE_COST;
+ return {item:next,before:line,after:next.affixes[index]};
 }
 function craftChances(firstTier,secondTier){if(!Number.isInteger(firstTier)||!Number.isInteger(secondTier)||firstTier<1||firstTier>5||secondTier<1||secondTier>5)return [];const high=Math.max(firstTier,secondTier),low=Math.min(firstTier,secondTier);if(high===1)return [{rarity:'Common',chance:100}];const top=CRAFT_MAX_CHANCE*low/high,total=2**(high-1)-1,out=CRAFT_RARITIES.slice(0,high).map((rarity,i)=>({rarity,chance:i===high-1?top:Math.min(CRAFT_MAX_CHANCE,(100-top)*2**i/total)}));out[0].chance=100-out.slice(1).reduce((sum,r)=>sum+r.chance,0);return out;}
 function craftReason(p,id,firstTier,secondTier){const recipe=craftRecipes().find(r=>r.id===id);if(!recipe)return 'Chưa có công thức chế tạo này.';if(!craftChances(firstTier,secondTier).length)return 'Chọn cấp nguyên liệu từ 1 đến 5.';const tiers=[firstTier,secondTier];if(recipe.inputs.some((input,i)=>integer(p.world?.materials?.[`industrial-${input.family}-${tiers[i]}`])<input.amount))return 'Không đủ nguyên liệu ở các cấp đã chọn.';if(integer(p.relz,0,MAX_RELZ)<recipe.price)return 'Không đủ Relz.';const P=root.RemnantProgression;if(craftChances(firstTier,secondTier).some(r=>P.quantity(p,`gear-${recipe.templateId}-${r.rarity}`)>=MAX_COUNT))return 'Trang bị thành phẩm đã đạt số lượng tối đa.';return '';}
@@ -505,25 +553,75 @@ function avatar(id){return I.consumable(id);}
 function gearEntry(i,p){const P=root.RemnantProgression,equipped=Object.values(p.equipment||{}).includes(i.id);return {key:'gear:'+i.id,id:i.id,kind:'equipment',slot:i.slot,name:i.name,rarity:i.rarity,color:P.RARITIES.find(r=>r.id===i.rarity).color,icon:I.gear(i),html:gearHTML(i,{equipped}),count:P.quantity(p,i.id),price:gearSellPrice(i),equipped,requiredLevel:i.requiredLevel||1,classes:i.classes};}
 function inventoryEntries(p){normalize(p);const P=root.RemnantProgression,out=P.ownedItems(p).map(i=>gearEntry(i,p));if(p.testServer===true)out.push({key:'utility:'+OMNI_TELEPORT_ITEM.id,id:OMNI_TELEPORT_ITEM.id,kind:'consumable',omniTeleport:true,name:OMNI_TELEPORT_ITEM.name,icon:I.consumable(OMNI_TELEPORT_ITEM.id),html:omniTeleportDetails(),count:1,price:0});for(const i of Object.values(ITEMS))if(p.consumables[i.id])out.push({key:'item:'+i.id,id:i.id,kind:'consumable',name:i.name,icon:avatar(i.id),html:consumableDetails(i.id),count:p.consumables[i.id],price:i.sell,requiredLevel:i.requiredLevel||1,useReason:itemUseReason(p,i.id)});if(p.recallStones)out.push({key:'recall:'+RECALL_ITEM.id,id:RECALL_ITEM.id,kind:'consumable',recallStone:true,name:RECALL_ITEM.name,rarity:'Common',color:'#ffffff',icon:I.consumable(RECALL_ITEM.id),html:recallDetails(p),count:p.recallStones,price:RECALL_ITEM.sell});if(p.companionTokens)out.push({key:'token:'+COMPANION_TOKEN.id,id:COMPANION_TOKEN.id,kind:'consumable',companionToken:true,name:COMPANION_TOKEN.name,icon:I.consumable(COMPANION_TOKEN.id),html:companionTokenDetails(),count:p.companionTokens,price:0});for(const item of Object.values(KNOWLEDGE_SCROLLS))if(p.knowledgeScrolls[item.id])out.push({key:'scroll:'+item.id,id:item.id,kind:'consumable',knowledgeScroll:true,name:item.name,rarity:item.rarity,color:P.RARITIES.find(r=>r.id===item.rarity).color,icon:I.consumable(item.id),html:scrollDetails(item.id),count:p.knowledgeScrolls[item.id],price:0});for(const [id,r]of Object.entries(root.RemnantWorld.MATERIALS))if(p.world?.materials?.[id]>0)out.push({key:'material:'+id,id,kind:'material',name:r.name,icon:I.material(id),rarity:r.rarity||'Common',color:P.RARITIES.find(x=>x.id===(r.rarity||'Common')).color,html:materialDetails(id,r),count:p.world.materials[id],price:materialSellPrice(id)});for(const item of root.RemnantQuests.questItems(p))out.push({key:'quest:'+item.id,id:item.id,kind:'quest',name:item.name,icon:I.quest(item.id),count:item.amount,html:`<div class="item-details">${detailHeading(item.name,I.quest(item.id),'Vật phẩm nhiệm vụ')}<div class="item-primary"><div><span>Thu thập</span><b>${item.amount} / ${item.required}</b></div></div><p>${R.escapeHTML(item.description)}</p></div>`,blocked:true});return out;}
 function createUI(bridge){let chosenSlot=0,bagGroup='all';const shopGroups={},$=s=>document.querySelector(s),esc=R.escapeHTML;
- function enhancement(host,onBack,onExit,vendor='arch'){
-  const P=root.RemnantProgression,smith=SMITHS[vendor]||{name:'Lò rèn'},state={tab:'enhance',group:'all',item:null,source:null,target:null,choosing:'source',notice:'',confirm:false};
+ function enhancement(host,onBack,onExit,vendor='arch',refining=false){
+  const tabs=refining?[['replace','Thần Luyện'],['value','Tinh Luyện'],['reset','Thoái Luyện']]:[['enhance','Cường hóa'],['transfer','Chuyển dịch']];
+  const title=refining?'Luyện Hoá':'Cường hóa trang bị';
+  const P=root.RemnantProgression,smith=SMITHS[vendor]||{name:'Lò rèn'},state={tab:tabs[0][0],index:null,group:'all',item:null,source:null,target:null,choosing:'source',notice:'',confirm:false};
   const name=i=>i?esc(i.name):'Chưa chọn trang bị';
   const itemTip=i=>tip({name:i.name,html:gearHTML(i,{equipped:Object.values(bridge.profile().equipment||{}).includes(i.id)})});
   function card(item,label,role){return `<button class="enhancement-choice ${state.choosing===role?'choice-active':''}" data-enhancement-role="${role}"><small>${label}</small><span class="enhancement-card-art">${item?I.gear(item):'＋'}</span><b>${name(item)}</b><span>${item?`${item.rarity} · Lv.${item.requiredLevel} · +${item.enhancementLevel||0}`:'Bấm để chọn'}</span></button>`;}
   function stats(item,level){if(!item)return '';const next=enhancementPreview(item,level);return `<div class="enhancement-stats"><div class="enhancement-stats-head"><span>Chỉ số chính</span><b>+${item.enhancementLevel||0} → +${level}</b></div>${Object.entries(item.primary).map(([key,value])=>`<div><span>${P.labels[key]}</span><b>${P.formatStat(key,value)}</b><i aria-hidden="true">→</i><strong>${P.formatStat(key,next.primary[key])}</strong></div>`).join('')}</div>`;}
+  function refinePanel(item,reason){
+   const mode=state.tab,reset=mode==='reset',label=tabs.find(([id])=>id===mode)[1];
+   const help=reset?'Đưa trang bị về +0. Hoàn 75% tổng phí các bậc đã đạt, tính mỗi bậc một lần.':
+    mode==='replace'?'Đổi một dòng phụ thành chỉ số khác chưa có trong các dòng phụ. Giá trị mới được chọn ngẫu nhiên.':
+    'Giữ loại chỉ số và đổi giá trị. Kết quả có thể cao hơn hoặc thấp hơn.';
+   const lines=item&&!reset?item.affixes.map((a,i)=>{
+    const {min,max,scale}=P.affixBounds(P.AFFIX_POOL.find(d=>d.stat===a.stat),item.rarity);
+    const full=mode==='value'&&Math.round(a.value*scale)===max;
+    const range=mode==='value'?(full?'Đã đạt tối đa':min/scale+' – '+max/scale+(a.kind==='flat'?'':'%')):'';
+    return `<button data-refine-line="${i}" aria-pressed="${i===state.index}"><b>${esc(P.affixText(a))}</b><small>${range}</small></button>`;
+   }).join(''):'';
+   const summary=item?`<div class="enhancement-selected"><span class="enhancement-large-art" ${itemTip(item)}>${I.gear(item)}</span><div><span class="eyebrow">${item.rarity} · Lv.${item.requiredLevel}</span><h3>${name(item)}</h3></div></div>`:'';
+   return summary+`<p class="refine-help">${help}</p>`+
+    (item?reset?stats(item,0):`<div class="refine-lines">${lines}</div>`:
+    `<div class="enhancement-empty"><h3>Chọn trang bị</h3><p>${reset?'Trang bị đã cường hóa từ +1.':'Trang bị từ Uncommon trở lên.'}</p></div>`)+
+    `<div class="enhancement-submit"><div class="enhancement-terms">${reset?`<span>Chi phí<b>Miễn phí</b></span>${item?`<span>Hoàn lại<b>+${format(refundFor(item))} Relz</b></span>`:''}`:`<span>Chi phí mỗi lần<b>${REFINE_COST} Relz</b></span>`}</div>
+    ${state.confirm&&!reason?`<div class="enhancement-confirm"><p>Đưa <b>${name(item)}</b> về +0 và nhận ${format(refundFor(item))} Relz?</p><div class="world-dialog-actions"><button id="enhancement-cancel">Hủy</button><button class="primary" id="refine-confirm">Xác nhận</button></div></div>`:
+    `<button class="primary" id="enhancement-submit" ${reason?'disabled':''}>${label}</button>`}
+    <p class="enhancement-notice" role="status" aria-live="polite">${esc([state.notice,reason].filter(Boolean).join(' '))}</p></div>`;
+  }
+  function bindRefine(p){
+   host.querySelectorAll('[data-refine-line]').forEach(b=>b.onclick=()=>{
+    state.index=Number(b.dataset.refineLine);state.notice='';render(`[data-refine-line="${state.index}"]`);
+   });
+   const action=host.querySelector('#enhancement-submit,#refine-confirm');
+   action.onclick=()=>{
+    if(!action.isConnected||bridge.canEdit?.()===false||bridge.profile()!==p)return;
+    const reset=state.tab==='reset';
+    if(reset&&!state.confirm){state.confirm=true;render('#refine-confirm');return;}
+    const result=refine(p,state.item,state.tab,state.index);
+    state.confirm=false;
+    if(result){
+     state.item=reset?null:result.item.id;
+     state.notice=reset?`${result.item.name} đã về +0. Hoàn ${format(result.refund)} Relz.`:
+      `${P.affixText(result.before)} → ${P.affixText(result.after)}.`;
+     bridge.changed('equipment');
+    }else state.notice='Không thể luyện hóa trang bị này.';
+    render('#enhancement-submit');
+   };
+  }
+
   function render(focus){
+   const scroll=host.querySelector('.enhancement-list')?.scrollTop||0;
    const p=normalize(bridge.profile()),all=P.ownedItems(p),current=all.find(i=>i.id===state.item),source=all.find(i=>i.id===state.source),target=all.find(i=>i.id===state.target),transfer=state.tab==='transfer';
    let items=all.filter(i=>state.group==='all'||i.slot===state.group);if(transfer)items=items.filter(i=>state.choosing==='source'?i.enhancementLevel:source&&i.slot===source.slot&&i.id!==source.id&&!i.enhancementLevel);
+   if(refining)items=items.filter(i=>state.tab==='reset'?i.enhancementLevel:i.affixes.length);
    items.sort((a,b)=>Number(Object.values(p.equipment||{}).includes(b.id))-Number(Object.values(p.equipment||{}).includes(a.id))||(b.enhancementLevel||0)-(a.enhancementLevel||0)||b.requiredLevel-a.requiredLevel||a.name.localeCompare(b.name,'vi'));
-   const level=transfer?source?(source.enhancementLevel>=7?source.enhancementLevel-1:source.enhancementLevel):0:Math.min(12,(current?.enhancementLevel||0)+1),step=P.ENHANCEMENT_LEVELS[level],blocked=bridge.canEdit?.()===false?'Kết thúc giao tranh để cường hóa trang bị.':'',reason=blocked||(transfer?transferReason(p,state.source,state.target):enhanceReason(p,state.item));
-   host.innerHTML=`<section class="enhancement-menu"><header class="craft-heading"><div><span class="eyebrow">${esc(smith.name.toLocaleUpperCase('vi'))}</span><h2>Cường hóa trang bị</h2></div><div class="shop-wallet">${walletHTML(p.relz)}</div></header><div class="craft-folder-tabs" role="tablist" aria-label="Cường hóa trang bị">${[['enhance','Cường hóa'],['transfer','Chuyển dịch']].map(([id,label])=>`<button id="enhancement-tab-${id}" role="tab" aria-selected="${state.tab===id}" aria-controls="enhancement-panel" tabindex="${state.tab===id?0:-1}" data-enhancement-tab="${id}">${label}</button>`).join('')}</div><div id="enhancement-panel" class="enhancement-layout" role="tabpanel" aria-labelledby="enhancement-tab-${state.tab}"><div class="enhancement-bag"><h3>${transfer?state.choosing==='source'?'1. Chọn trang bị nguồn':'2. Chọn trang bị đích +0':'Chọn trang bị'}</h3><div class="shop-filters enhancement-filters">${[{id:'all',name:'Tất cả'},...P.SLOTS].map(s=>`<button data-enhancement-group="${s.id}" aria-pressed="${state.group===s.id}" class="${state.group===s.id?'filter-active':''}">${s.name}</button>`).join('')}</div><div class="enhancement-list">${items.map(i=>`<button class="inventory-item ${i.id===(transfer?state[state.choosing]:state.item)?'item-selected':''}" data-enhancement-item="${i.id}" aria-pressed="${i.id===(transfer?state[state.choosing]:state.item)}"><span class="item-avatar" style="--rarity:${P.RARITIES.find(r=>r.id===i.rarity).color}" ${itemTip(i)}>${I.gear(i)}${p.equipment[i.slot]===i.id?'<i class="equipped-dot" aria-label="Đang trang bị"></i>':''}</span><span class="item-summary"><b class="rarity-name" style="--rarity:${P.RARITIES.find(r=>r.id===i.rarity).color}">${esc(i.name)}</b><small>${i.rarity} · Lv.${i.requiredLevel} · Có ${P.quantity(p,i.id)}</small></span></button>`).join('')||`<p class="bag-empty">${transfer&&state.choosing==='target'&&!source?'Chọn trang bị nguồn trước.':'Không có trang bị phù hợp.'}</p>`}</div></div><div class="enhancement-workbench">${transfer?`<div class="enhancement-transfer-pair">${card(source,'NGUỒN', 'source')}<span aria-hidden="true">→</span>${card(target,'ĐÍCH','target')}</div>${source?`<p class="enhancement-transfer-level">Nguồn +${source.enhancementLevel} → +0 <span>Đích +${target?.enhancementLevel||0} → +${level}</span></p>`:''}${target&&source?stats(target,level):''}`:current?`<div class="enhancement-selected"><span class="enhancement-large-art" ${itemTip(current)}>${I.gear(current)}</span><div><span class="eyebrow">${current.rarity} · Lv.${current.requiredLevel}</span><h3>${name(current)}</h3><b>${current.enhancementLevel===12?'Đã đạt tối đa +12':`+${current.enhancementLevel||0} → +${level}`}</b></div></div><div class="enhancement-ladder" aria-label="Tiến độ cường hóa">${P.ENHANCEMENT_LEVELS.map(s=>`<span class="${s.level<=(current.enhancementLevel||0)?'level-reached':''}">+${s.level}</span>`).join('')}</div>${stats(current,level)}`:'<div class="enhancement-empty">⚒<h3>Thổi sức mạnh vào trang bị</h3><p>Chọn một món đồ trong túi để xem trước.</p></div>'}<div class="enhancement-submit"><div class="enhancement-terms">${transfer?`<span>Phí chuyển dịch<b>${format(TRANSFER_COST)} Relz</b></span>`:current&&current.enhancementLevel!==12?`<span>Tỉ lệ thành công<b>${step.chance}%</b></span><span>Chi phí<b>${format(step.cost)} Relz</b></span>`:''}</div>${transfer&&state.confirm&&!reason?`<div class="enhancement-confirm"><p>Chuyển từ <b>${name(source)}</b> sang <b>${name(target)}</b> với cấp nhận <b>+${level}</b>?</p><p>Trang bị nguồn về +0.${target.enhancementLevel?' Cấp cường hóa hiện tại của trang bị đích sẽ bị thay thế.':''}</p><div class="world-dialog-actions"><button id="enhancement-cancel">Hủy</button><button class="primary" id="enhancement-confirm">Xác nhận · ${format(TRANSFER_COST)} Relz</button></div></div>`:`<button class="primary" id="enhancement-submit" ${reason?'disabled':''}>${transfer?'Chuyển dịch':current?.enhancementLevel===12?'Tối đa +12':'Cường hóa'}</button>`}<p class="enhancement-notice ${state.notice?'has-result':''}" role="status" aria-live="polite">${esc(state.notice||reason)}</p>${!transfer&&current&&current.enhancementLevel!==12?'<p class="enhancement-failure-note">Thất bại tiêu hao Relz; giữ nguyên cấp cường hóa.</p>':''}</div></div></div><footer class="world-dialog-actions"><button id="enhancement-back">← Quay lại hội thoại</button><button id="enhancement-exit">Thoát</button></footer></section>`;
-   function switchTab(id){state.tab=id;state.notice='';state.confirm=false;state.group='all';render(`[data-enhancement-tab="${id}"]`);}
-   host.querySelectorAll('[data-enhancement-tab]').forEach(b=>{b.onclick=()=>switchTab(b.dataset.enhancementTab);b.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();switchTab(e.key==='Home'?'enhance':e.key==='End'?'transfer':transfer?'enhance':'transfer');};});
-   host.querySelectorAll('[data-enhancement-group]').forEach(b=>b.onclick=()=>{state.group=b.dataset.enhancementGroup;state.confirm=false;render(`[data-enhancement-group="${state.group}"]`);});
+   const level=transfer?source?(source.enhancementLevel>=7?source.enhancementLevel-1:source.enhancementLevel):0:Math.min(12,(current?.enhancementLevel||0)+1),step=P.ENHANCEMENT_LEVELS[level],blocked=bridge.canEdit?.()===false?'Kết thúc giao tranh để tiếp tục.':'',reason=blocked||(refining?refineReason(p,current,state.tab,state.index):transfer?transferReason(p,state.source,state.target):enhanceReason(p,state.item));
+   host.innerHTML=`<section class="enhancement-menu"><header class="craft-heading"><div><span class="eyebrow">${esc(smith.name.toLocaleUpperCase('vi'))}</span><h2>${title}</h2></div><div class="shop-wallet">${walletHTML(p.relz)}</div></header><div class="craft-folder-tabs" role="tablist" aria-label="${title}">${tabs.map(([id,label])=>`<button id="enhancement-tab-${id}" role="tab" aria-selected="${state.tab===id}" aria-controls="enhancement-panel" tabindex="${state.tab===id?0:-1}" data-enhancement-tab="${id}">${label}</button>`).join('')}</div><div id="enhancement-panel" class="enhancement-layout" role="tabpanel" aria-labelledby="enhancement-tab-${state.tab}"><div class="enhancement-bag"><h3>${transfer?state.choosing==='source'?'1. Chọn trang bị nguồn':'2. Chọn trang bị đích +0':'Chọn trang bị'}</h3><div class="shop-filters enhancement-filters">${[{id:'all',name:'Tất cả'},...P.SLOTS].map(s=>`<button data-enhancement-group="${s.id}" aria-pressed="${state.group===s.id}" class="${state.group===s.id?'filter-active':''}">${s.name}</button>`).join('')}</div><div class="enhancement-list">${items.map(i=>`<button class="inventory-item ${i.id===(transfer?state[state.choosing]:state.item)?'item-selected':''}" data-enhancement-item="${i.id}" aria-pressed="${i.id===(transfer?state[state.choosing]:state.item)}"><span class="item-avatar" style="--rarity:${P.RARITIES.find(r=>r.id===i.rarity).color}" ${itemTip(i)}>${I.gear(i)}${p.equipment[i.slot]===i.id?'<i class="equipped-dot" aria-label="Đang trang bị"></i>':''}</span><span class="item-summary"><b class="rarity-name" style="--rarity:${P.RARITIES.find(r=>r.id===i.rarity).color}">${esc(i.name)}</b><small>${i.rarity} · Lv.${i.requiredLevel} · Có ${P.quantity(p,i.id)}</small></span></button>`).join('')||`<p class="bag-empty">${transfer&&state.choosing==='target'&&!source?'Chọn trang bị nguồn trước.':'Không có trang bị phù hợp.'}</p>`}</div></div><div class="enhancement-workbench">${refining?refinePanel(current,reason):`${transfer?`<div class="enhancement-transfer-pair">${card(source,'NGUỒN', 'source')}<span aria-hidden="true">→</span>${card(target,'ĐÍCH','target')}</div>${source?`<p class="enhancement-transfer-level">Nguồn +${source.enhancementLevel} → +0 <span>Đích +${target?.enhancementLevel||0} → +${level}</span></p>`:''}${target&&source?stats(target,level):''}`:current?`<div class="enhancement-selected"><span class="enhancement-large-art" ${itemTip(current)}>${I.gear(current)}</span><div><span class="eyebrow">${current.rarity} · Lv.${current.requiredLevel}</span><h3>${name(current)}</h3><b>${current.enhancementLevel===12?'Đã đạt tối đa +12':`+${current.enhancementLevel||0} → +${level}`}</b></div></div><div class="enhancement-ladder" aria-label="Tiến độ cường hóa">${P.ENHANCEMENT_LEVELS.map(s=>`<span class="${s.level<=(current.enhancementLevel||0)?'level-reached':''}">+${s.level}</span>`).join('')}</div>${stats(current,level)}`:'<div class="enhancement-empty">⚒<h3>Thổi sức mạnh vào trang bị</h3><p>Chọn một món đồ trong túi để xem trước.</p></div>'}<div class="enhancement-submit"><div class="enhancement-terms">${transfer?`<span>Phí chuyển dịch<b>${format(TRANSFER_COST)} Relz</b></span>`:current&&current.enhancementLevel!==12?`<span>Tỉ lệ thành công<b>${step.chance}%</b></span><span>Chi phí<b>${format(step.cost)} Relz</b></span>`:''}</div>${transfer&&state.confirm&&!reason?`<div class="enhancement-confirm"><p>Chuyển từ <b>${name(source)}</b> sang <b>${name(target)}</b> với cấp nhận <b>+${level}</b>?</p><p>Trang bị nguồn về +0.${target.enhancementLevel?' Cấp cường hóa hiện tại của trang bị đích sẽ bị thay thế.':''}</p><div class="world-dialog-actions"><button id="enhancement-cancel">Hủy</button><button class="primary" id="enhancement-confirm">Xác nhận · ${format(TRANSFER_COST)} Relz</button></div></div>`:`<button class="primary" id="enhancement-submit" ${reason?'disabled':''}>${transfer?'Chuyển dịch':current?.enhancementLevel===12?'Tối đa +12':'Cường hóa'}</button>`}<p class="enhancement-notice ${state.notice?'has-result':''}" role="status" aria-live="polite">${esc(state.notice||reason)}</p>${!transfer&&current&&current.enhancementLevel!==12?'<p class="enhancement-failure-note">Thất bại tiêu hao Relz; giữ nguyên cấp cường hóa.</p>':''}</div>`}</div></div><footer class="world-dialog-actions"><button id="enhancement-back">← Quay lại hội thoại</button><button id="enhancement-exit">Thoát</button></footer></section>`;
+   function switchTab(id){
+    if(refining&&(id==='reset'||state.tab==='reset')){state.item=null;state.index=null;}
+    state.tab=id;state.notice='';state.confirm=false;state.group='all';render(`[data-enhancement-tab="${id}"]`);}
+   host.querySelectorAll('[data-enhancement-tab]').forEach(b=>{b.onclick=()=>switchTab(b.dataset.enhancementTab);b.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const n=tabs.length,i=tabs.findIndex(([id])=>id===state.tab);switchTab(tabs[e.key==='Home'?0:e.key==='End'?n-1:(i+n+(e.key==='ArrowLeft'?-1:1))%n][0]);};});
+   host.querySelectorAll('[data-enhancement-group]').forEach(b=>b.onclick=()=>{state.group=b.dataset.enhancementGroup;if(refining){state.item=null;state.index=null;state.notice='';}state.confirm=false;render(`[data-enhancement-group="${state.group}"]`);});
    host.querySelectorAll('[data-enhancement-role]').forEach(b=>b.onclick=()=>{state.choosing=b.dataset.enhancementRole;state.group='all';state.confirm=false;state.notice='';render(`[data-enhancement-role="${state.choosing}"]`);});
-   host.querySelectorAll('[data-enhancement-item]').forEach(b=>b.onclick=()=>{const id=b.dataset.enhancementItem;if(transfer){state[state.choosing]=id;if(state.choosing==='source'){state.target=null;state.choosing='target';state.group='all';}}else state.item=id;state.notice='';state.confirm=false;render(transfer?'[data-enhancement-role="target"]':`[data-enhancement-item="${id}"]`);});
+   host.querySelectorAll('[data-enhancement-item]').forEach(b=>b.onclick=()=>{const id=b.dataset.enhancementItem;state.index=null;if(transfer){state[state.choosing]=id;if(state.choosing==='source'){state.target=null;state.choosing='target';state.group='all';}}else state.item=id;state.notice='';state.confirm=false;render(transfer?'[data-enhancement-role="target"]':`[data-enhancement-item="${id}"]`);});
+   if(refining)bindRefine(p);else{
    const submit=host.querySelector('#enhancement-submit');if(submit)submit.onclick=()=>{if(!submit.isConnected||bridge.canEdit?.()===false)return;if(transfer){state.confirm=true;render('#enhancement-confirm');return;}const result=enhance(p,state.item);if(result){state.item=result.item.id;state.notice=result.success?`Thành công! ${result.item.name}.`:'Cường hóa thất bại. Cấp cường hóa được giữ nguyên.';bridge.changed('equipment');}else state.notice=enhanceReason(p,state.item);render('#enhancement-submit');};
    const confirm=host.querySelector('#enhancement-confirm');if(confirm)confirm.onclick=()=>{if(!confirm.isConnected||bridge.canEdit?.()===false)return;const result=transferEnhancement(p,state.source,state.target);state.confirm=false;if(result){state.source=null;state.target=null;state.choosing='source';state.group='all';state.notice=`Đã chuyển dịch. ${result.target.name}; trang bị nguồn về +0.`;bridge.changed('equipment');}else state.notice=transferReason(p,state.source,state.target);render('#enhancement-submit');};
+   }
+   if(refining&&!focus?.startsWith('[data-enhancement-group'))host.querySelector('.enhancement-list').scrollTop=scroll;
    const cancel=host.querySelector('#enhancement-cancel');if(cancel)cancel.onclick=()=>{state.confirm=false;render('#enhancement-submit');};
    host.querySelector('#enhancement-back').onclick=onBack;host.querySelector('#enhancement-exit').onclick=onExit;host.querySelector(focus||'[data-enhancement-tab]')?.focus();
   }
@@ -668,5 +766,5 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const shopGroups={},$=
   render();
  }
  return {inventory,shop,tombExchange,crafting,disassembly,enhancement,preparation};}
-root.RemnantEconomy={OMNI_TELEPORT_ITEM,testTeleportDestinations,omniTeleportDetails,materialSellPrice,FOODS,COOKING_DROPS,PREPARATION_RECIPES,preparationUnlocked,preparationReason,prepare,tombChestLoot,tombBattleLoot,tombExchangeRequirements,exchangeTombGear,grantLoot,lootHTML,COACH_FARE,RECALL_ITEM,COMPANION_TOKEN,awardStarterToken,companionTokenDetails,recallTarget,recallUseReason,coachTravelReason,recallDetails,KNOWLEDGE_SCROLLS,SCROLL_DROP_RATES,scrollDrops,addScrolls,scrollDetails,ITEMS,MATERIAL_PRICES,COMBINE_COSTS,COMBINE_RECIPES,combineReason,combine,CRAFT_RARITIES,CRAFT_LEVEL_GROUPS,CRAFT_COSTS,craftRecipes,weaponRecipes,TRANSFER_COST,enhancementPreview,enhanceReason,enhance,transferReason,transferEnhancement,DISASSEMBLY_TIERS,disassemblyMaterials,disassembleReason,disassemble,craftChances,craftReason,craft,MATERIAL_DROPS,materialDrops,materialDetails,MAX_RELZ,normalize,format,walletHTML,itemHTML,gearHTML,gearSellPrice,NORMAL_GEAR_DROP_CHANCE,NORMAL_LOOT,MINIBOSS_LOOT,equipmentDropPool,equipmentDrops,minibossDrops,minibossLootSummary,buy,buyGear,sell,itemUseReason,assign,ability,consume,reward,inventoryEntries,createUI};
+root.RemnantEconomy={OMNI_TELEPORT_ITEM,testTeleportDestinations,omniTeleportDetails,materialSellPrice,FOODS,COOKING_DROPS,PREPARATION_RECIPES,preparationUnlocked,preparationReason,prepare,tombChestLoot,tombBattleLoot,tombExchangeRequirements,exchangeTombGear,grantLoot,lootHTML,COACH_FARE,RECALL_ITEM,COMPANION_TOKEN,awardStarterToken,companionTokenDetails,recallTarget,recallUseReason,coachTravelReason,recallDetails,KNOWLEDGE_SCROLLS,SCROLL_DROP_RATES,scrollDrops,addScrolls,scrollDetails,ITEMS,MATERIAL_PRICES,COMBINE_COSTS,COMBINE_RECIPES,combineReason,combine,CRAFT_RARITIES,CRAFT_LEVEL_GROUPS,CRAFT_COSTS,craftRecipes,weaponRecipes,TRANSFER_COST,refine,refundFor,enhancementPreview,enhanceReason,enhance,transferReason,transferEnhancement,DISASSEMBLY_TIERS,disassemblyMaterials,disassembleReason,disassemble,craftChances,craftReason,craft,MATERIAL_DROPS,materialDrops,materialDetails,MAX_RELZ,normalize,format,walletHTML,itemHTML,gearHTML,gearSellPrice,NORMAL_GEAR_DROP_CHANCE,NORMAL_LOOT,MINIBOSS_LOOT,equipmentDropPool,equipmentDrops,minibossDrops,minibossLootSummary,buy,buyGear,sell,itemUseReason,assign,ability,consume,reward,inventoryEntries,createUI};
 })(globalThis);

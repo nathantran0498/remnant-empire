@@ -278,12 +278,12 @@ function create(bridge){
  function blacksmith(body,e){
   const back=()=>blacksmith(body,e);
   merchantDialogue(body,e,{icon:'⚒',greeting:'Chào mừng đến lò rèn.',key:'arch',
-   options:[['buy','Mua'],['sell','Bán'],['craft','Chế tạo'],['disassemble','Phân Giải Trang Bị'],['enhance','Cường hóa'],['exit','Thoát']],
+   options:[['buy','Mua'],['sell','Bán'],['craft','Chế tạo'],['disassemble','Phân Giải Trang Bị'],['enhance','Cường hóa'],['refine','Luyện Hoá'],['exit','Thoát']],
    choose(action){
     if(action==='exit')return closeModal();
     body.parentElement.classList.add('shop-wide');
-    if(action==='enhance'){
-     bridge.enhancement(body,back,closeModal,e.id);
+    if(action==='enhance'||action==='refine'){
+     bridge.enhancement(body,back,closeModal,e.id,action==='refine');
      body.querySelector('[role=tab]')?.focus();
     }else if(action==='craft'){
      bridge.crafting(body,back,closeModal,e.id);
