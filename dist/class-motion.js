@@ -104,12 +104,13 @@ function sample(unit,now=0,m={}){const def=forUnit(unit);if(!def)return null;con
   // A newly commanded action (including an immediate riposte) wins over an earlier flinch.
   if(hitAge>=0&&hitAge<pack.hitMs&&(!active(cast,now)||cast.start<(unit.hit||0))){name='hit';frame=segment(pack.clips.hit.frames,hitAge/pack.hitMs,0,blend);}
   else if(unit.walk&&active(cast,now)&&cast.moveClip&&pack.clips[cast.moveClip]){name=cast.moveClip;const p=clamp(((unit.fxStride||0)-cast.moveStride)/cast.moveDistance);action=cast;frame=segment(pack.clips[name].frames,p,null,blend);}
-  else if(active(cast,now)){name=cast.reaction?(pack.reactions?.[cast.skillId]||'riposte'):cast.landed&&pack.clips.landing?'landing':pack.skills[cast.skillId]||pack.styles[cast.style]||pack.defaultClip||'slash';const clip=pack.clips[name];action=cast.reaction?{...cast,release:cast.duration*.2,flight:cast.duration*.45}:cast;frame=stageFrame(clip,action,now,blend);}
+  else if(active(cast,now)){name=cast.reaction?(pack.reactions?.[cast.skillId]||'riposte'):cast.landed&&pack.clips.landing?'landing':cast.transitClip||pack.skills[cast.skillId]||pack.styles[cast.style]||pack.defaultClip||'slash';const clip=pack.clips[name];action=cast.reaction?{...cast,release:cast.duration*.2,flight:cast.duration*.45}:cast;frame=stageFrame(clip,action,now,blend);}
   else if(active(cue,now)){name=cue.clip;action=cue;frame=stageFrame(pack.clips[name],cue,now,blend);}
   else if(unit.walk&&!unit.fxForcedMove){name='walk';const stride=(unit.fxStride??unit.walk)*model.pace;frame=loop(pack.clips.walk.frames,stride,.62);}
   else if(!unit.fxForcedMove&&Number.isFinite(unit.fxMoveStop)&&now>=unit.fxMoveStop&&now-unit.fxMoveStop<140){name='walk';const stride=(unit.fxStride||0)*model.pace,t=clamp((now-unit.fxMoveStop)/140),finish=stride+.09*ease(t);frame=loop(pack.clips.walk.frames,finish,.62);if(t>.35){blend.next=0;blend.mix=ease((t-.35)/.65);}}
   else {frame=loop(pack.clips.idle.frames,(now+phaseOffset(unit))/model.idleMs/6,1);}
  }
+ if(pack.samplePose)return pack.samplePose(def,unit,now,name,action,still,phaseOffset(unit));
  const banks=(pack.bankNames||['idle','walk','slash','overhead','sweep','heal','guard','charge','hit','stun']),bank=banks[Math.floor(frame/6)],image=model.views[def.view].clips[bank];
  // Ease between the actual resting frame and the distance-driven stride.
  if(name==='walk'&&unit.walk&&Number.isFinite(unit.fxMoveStart)&&now-unit.fxMoveStart<100){
@@ -129,7 +130,94 @@ function onEvent(type,data,now=0,speed=1){const unit=data.target,def=forUnit(uni
 }
 function beginMove(unit,skill,path,now=0,speed=1){const def=forUnit(unit),clip=def?.pack.moves?.[skill?.id];if(!clip)return false;const distance=path.slice(1).reduce((sum,p,i)=>sum+Math.hypot(p.x-path[i].x,p.y-path[i].y),0);if(!(distance>0))return false;const duration=distance*165/Math.max(.1,speed);unit.fxCast={skillId:skill.id,moveClip:clip,moveReverse:!!def.pack.reverseMoves?.includes(skill.id),moveFacing:unit.fxFacing||1,moveStride:unit.fxStride||0,moveDistance:distance/2.2,start:now,release:0,flight:duration,duration:duration+100};return true;}
 function syncCast(unit,skill,cast,count){const def=forUnit(unit),expected=def?.pack.bursts?.[skill?.id];if(!cast||count!==expected||!(count>1))return false;if(cast.burstCount===count)return true;const originalFlight=cast.flight;cast.flight=originalFlight*(def.pack.burstStepRatio?.[skill.id]??1);cast.burstCount=count;cast.duration+=cast.flight*count-originalFlight;return true;}
-function beginTransit(unit,skill,now,duration){const def=forUnit(unit),clip=def?.pack.transits?.[skill?.id];if(!clip||!(duration>0))return false;unit.fxCast={skillId:skill.id,start:now,release:duration*.3,flight:duration*.4,duration};return true;}
+function beginTransit(unit,skill,now,duration){const def=forUnit(unit),clip=def?.pack.transits?.[skill?.id];if(!clip||!(duration>0))return false;unit.fxCast={skillId:skill.id,transitClip:clip,start:now,release:duration*.3,flight:duration*.4,duration};return true;}
 function drawOverlay(g,unit,height,now,m){forUnit(unit)?.pack.drawOverlay?.(g,unit,height,now,m);}
-root.RemnantClassMotion={register,sheets,forUnit,sample,joints,onEvent,beginMove,beginTransit,syncCast,drawOverlay};
+// Rebuild a full step cycle from the painted walking tunic, upper leg and
+// planted boot. Four interleaved strips keep the six-cell atlas contract.
+const cache=new WeakMap(),tau=2*Math.PI;
+function strideImage(source,model,n,view){
+ if(cache.has(source))return cache.get(source)[n];
+ const r=model.rhythm,rig=r[view];
+ const boot=root.document.getElementById('actor-texture-'+model.views[view].clips[rig.boot||'idle'].sheet);
+ if(!boot?.naturalWidth||!source.naturalWidth)return source;
+ const strips=Array.from({length:4},(_,sub)=>{
+  const sheet=root.document.createElement('canvas');
+  sheet.width=960;sheet.height=160;
+  const g=sheet.getContext('2d');
+  function cut(image,points){
+   g.beginPath();
+   for(let j=0;j<points.length;j+=2)g.lineTo(points[j],points[j+1]);
+   g.closePath();g.clip();g.drawImage(image,0,0);
+  }
+  function limb(image,points,[a,b,c,d],x,y,u,v){
+   const scale=Math.hypot(u-x,v-y)/Math.hypot(c-a,d-b);
+   g.save();g.translate(x,y);g.rotate(Math.atan2(v-y,u-x));g.scale(scale,1);
+   g.rotate(-Math.atan2(d-b,c-a));g.translate(-a,-b);cut(image,points);g.restore();
+  }
+  for(let i=0;i<6;i++){
+   const q=tau*(4*i+sub)/24,bob=2.3*Math.cos(q*2)-1;
+   g.save();g.translate(i*160,0);
+   for(const far of [true,false]){
+    const phase=q+(far?Math.PI:0),s=Math.sin(phase),lift=Math.max(0,Math.cos(phase));
+    const hip=rig.hip+(far?5:-5),foot=hip-7+(r.stride??26)*s,sole=147-(far?4:0)-(r.lift??17)*lift*lift;
+    const knee=hip+5+11*s+11*lift,ky=113+.55*bob-9*lift;
+    g.filter=far?'brightness(.74)':'none';
+    limb(boot,rig.shin,rig.lower,knee,ky-2,foot,sole);
+    limb(source,rig.thigh,rig.upper,hip,88+bob,knee,ky+3);
+   }
+   g.translate(0,bob);g.transform(1,0,-.045,1,4,0);
+   cut(source,rig.torso);g.restore();
+  }
+  return sheet;
+ });
+ cache.set(source,strips);return strips[n];
+}
+function articulatedPose(def,u,now,name,cast,still,offset){
+ const {model,view,gender,pack}=def,{times,clips,bankNames}=pack,r=model.rhythm,time=now+offset;
+ const phase=tau*time/r.breath,s=Math.sin(phase);
+ const p={phase:0,gait:0,step:0,hip:0,rise:-2*s,bend:.85*s,raise:1.4*s,
+  reach:.6*s,twist:0,nod:-.86*s,trail:r.cloth*2.1*Math.sin(phase-.8)};
+ let a=0,b=0,mix=0,fall=null,strideStrip=null;
+ function keys(t,width){
+  const track=times[name],seq=clips[name==='down'?'hit':name].frames;
+  let i=0;
+  while(i<track.length-2&&t>track[i+1])i++;
+  a=seq[i];b=seq[i+1]??0;
+  mix=ease(((t-track[i])/(track[i+1]-track[i])-1+width)/width);
+ }
+ if(name==='walk'){
+  const stop=u.walk?0:ease((now-u.fxMoveStop)/140);
+  const gait=u.walk?(Number.isFinite(u.fxMoveStart)?ease((now-u.fxMoveStart)/110):1):(u.fxMoveStopGait??1)*(1-stop);
+  const stride=(u.fxStride??u.walk??0)*model.pace+.08*stop,q=tau*stride;
+  const k=Math.floor((stride-Math.floor(stride))*24);
+  strideStrip=k%4;a=clips.walk.frames[Math.floor(k/4)];mix=1-gait;
+  const swing=gait*Math.sin(q);
+  p.bend+=gait*(3+Math.sin(q-.6));p.hip+=swing;p.twist+=3.8*swing;
+  p.raise+=2*gait*Math.cos(q);p.reach+=(view==='rear'?3:-3)*swing;
+  p.trail+=r.cloth*gait*(-5+3*Math.sin(q-.6));p.nod+=gait*Math.sin(q*2);
+ }else if(name==='down'){
+  const t=still||!Number.isFinite(u.hit)?1:clamp((now-u.hit)/r.fall);
+  keys(t,1);
+  const sink=ease((t-.16)/.39),roll=ease((t-.42)/.51),bounce=Math.sin(Math.PI*clamp((t-.9)/.1));
+  fall={angle:-.13*sink-1.35*roll+.035*bounce,shift:34*roll,drop:2*roll-bounce,
+   depth:1-.24*sink-.22*roll,opacity:1-.43*ease((t-.69)/.31)};
+  Object.assign(p,{bend:-6*sink,rise:6*sink,raise:-4*sink,nod:4*sink,trail:3*roll});
+ }else if(name==='hit'){
+  const t=clamp((now-u.hit)/pack.hitMs),shock=ease(t/.22)*(1-ease((t-.22)/.78));
+  keys(t,.94);p.bend-=7*shock;p.hip-=2*shock;p.raise+=3*shock;p.nod-=4*shock;p.trail+=4*shock;
+ }else if(name==='stun'){
+  const t=still?2:time/model.stunMs%6,q=t*tau/6;
+  a=clips.stun.frames[Math.floor(t)];b=clips.stun.frames[(Math.floor(t)+1)%6];mix=ease(t%1);
+  p.bend=4*Math.sin(q);p.rise=3-2*Math.cos(q);p.nod=3*Math.sin(q-.6);p.raise=-3;
+ }else if(cast){
+  const age=now-cast.start,release=cast.release??cast.duration*.3,flight=cast.flight??cast.duration*.45;
+  const t=age<release?age/release:age<release+flight?1+(age-release)/flight:2+clamp((age-release-flight)/Math.max(1,cast.duration-release-flight));
+  pack.castPose({p,r,cast,name,age,t,keys,u});
+ }else if(name==='idle'&&!still){b=1;mix=.5-.5*Math.cos(phase);}
+ if(!still)pack.adjustPose?.(p,name,phase,r);
+ const sheet=i=>model.views[view].clips[bankNames[Math.floor(i/6)]].sheet;
+ const blend=a!==b&&mix>0?{sheet:sheet(b),frame:b%6,mix}:{mix:0};
+ return {classId:pack.classId,gender,view,name,pose:a,frame:a%6,frames:6,sheet:sheet(a),blend,fall,strideStrip,body:still||name==='frozen'?null:p};
+}
+root.RemnantClassMotion={strideImage,articulatedPose,register,sheets,forUnit,sample,joints,onEvent,beginMove,beginTransit,syncCast,drawOverlay};
 })(globalThis);

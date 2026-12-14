@@ -6930,12 +6930,13 @@ function sample(unit,now=0,m={}){const def=forUnit(unit);if(!def)return null;con
   // A newly commanded action (including an immediate riposte) wins over an earlier flinch.
   if(hitAge>=0&&hitAge<pack.hitMs&&(!active(cast,now)||cast.start<(unit.hit||0))){name='hit';frame=segment(pack.clips.hit.frames,hitAge/pack.hitMs,0,blend);}
   else if(unit.walk&&active(cast,now)&&cast.moveClip&&pack.clips[cast.moveClip]){name=cast.moveClip;const p=clamp(((unit.fxStride||0)-cast.moveStride)/cast.moveDistance);action=cast;frame=segment(pack.clips[name].frames,p,null,blend);}
-  else if(active(cast,now)){name=cast.reaction?(pack.reactions?.[cast.skillId]||'riposte'):cast.landed&&pack.clips.landing?'landing':pack.skills[cast.skillId]||pack.styles[cast.style]||pack.defaultClip||'slash';const clip=pack.clips[name];action=cast.reaction?{...cast,release:cast.duration*.2,flight:cast.duration*.45}:cast;frame=stageFrame(clip,action,now,blend);}
+  else if(active(cast,now)){name=cast.reaction?(pack.reactions?.[cast.skillId]||'riposte'):cast.landed&&pack.clips.landing?'landing':cast.transitClip||pack.skills[cast.skillId]||pack.styles[cast.style]||pack.defaultClip||'slash';const clip=pack.clips[name];action=cast.reaction?{...cast,release:cast.duration*.2,flight:cast.duration*.45}:cast;frame=stageFrame(clip,action,now,blend);}
   else if(active(cue,now)){name=cue.clip;action=cue;frame=stageFrame(pack.clips[name],cue,now,blend);}
   else if(unit.walk&&!unit.fxForcedMove){name='walk';const stride=(unit.fxStride??unit.walk)*model.pace;frame=loop(pack.clips.walk.frames,stride,.62);}
   else if(!unit.fxForcedMove&&Number.isFinite(unit.fxMoveStop)&&now>=unit.fxMoveStop&&now-unit.fxMoveStop<140){name='walk';const stride=(unit.fxStride||0)*model.pace,t=clamp((now-unit.fxMoveStop)/140),finish=stride+.09*ease(t);frame=loop(pack.clips.walk.frames,finish,.62);if(t>.35){blend.next=0;blend.mix=ease((t-.35)/.65);}}
   else {frame=loop(pack.clips.idle.frames,(now+phaseOffset(unit))/model.idleMs/6,1);}
  }
+ if(pack.samplePose)return pack.samplePose(def,unit,now,name,action,still,phaseOffset(unit));
  const banks=(pack.bankNames||['idle','walk','slash','overhead','sweep','heal','guard','charge','hit','stun']),bank=banks[Math.floor(frame/6)],image=model.views[def.view].clips[bank];
  // Ease between the actual resting frame and the distance-driven stride.
  if(name==='walk'&&unit.walk&&Number.isFinite(unit.fxMoveStart)&&now-unit.fxMoveStart<100){
@@ -6955,9 +6956,96 @@ function onEvent(type,data,now=0,speed=1){const unit=data.target,def=forUnit(uni
 }
 function beginMove(unit,skill,path,now=0,speed=1){const def=forUnit(unit),clip=def?.pack.moves?.[skill?.id];if(!clip)return false;const distance=path.slice(1).reduce((sum,p,i)=>sum+Math.hypot(p.x-path[i].x,p.y-path[i].y),0);if(!(distance>0))return false;const duration=distance*165/Math.max(.1,speed);unit.fxCast={skillId:skill.id,moveClip:clip,moveReverse:!!def.pack.reverseMoves?.includes(skill.id),moveFacing:unit.fxFacing||1,moveStride:unit.fxStride||0,moveDistance:distance/2.2,start:now,release:0,flight:duration,duration:duration+100};return true;}
 function syncCast(unit,skill,cast,count){const def=forUnit(unit),expected=def?.pack.bursts?.[skill?.id];if(!cast||count!==expected||!(count>1))return false;if(cast.burstCount===count)return true;const originalFlight=cast.flight;cast.flight=originalFlight*(def.pack.burstStepRatio?.[skill.id]??1);cast.burstCount=count;cast.duration+=cast.flight*count-originalFlight;return true;}
-function beginTransit(unit,skill,now,duration){const def=forUnit(unit),clip=def?.pack.transits?.[skill?.id];if(!clip||!(duration>0))return false;unit.fxCast={skillId:skill.id,start:now,release:duration*.3,flight:duration*.4,duration};return true;}
+function beginTransit(unit,skill,now,duration){const def=forUnit(unit),clip=def?.pack.transits?.[skill?.id];if(!clip||!(duration>0))return false;unit.fxCast={skillId:skill.id,transitClip:clip,start:now,release:duration*.3,flight:duration*.4,duration};return true;}
 function drawOverlay(g,unit,height,now,m){forUnit(unit)?.pack.drawOverlay?.(g,unit,height,now,m);}
-root.RemnantClassMotion={register,sheets,forUnit,sample,joints,onEvent,beginMove,beginTransit,syncCast,drawOverlay};
+// Rebuild a full step cycle from the painted walking tunic, upper leg and
+// planted boot. Four interleaved strips keep the six-cell atlas contract.
+const cache=new WeakMap(),tau=2*Math.PI;
+function strideImage(source,model,n,view){
+ if(cache.has(source))return cache.get(source)[n];
+ const r=model.rhythm,rig=r[view];
+ const boot=root.document.getElementById('actor-texture-'+model.views[view].clips[rig.boot||'idle'].sheet);
+ if(!boot?.naturalWidth||!source.naturalWidth)return source;
+ const strips=Array.from({length:4},(_,sub)=>{
+  const sheet=root.document.createElement('canvas');
+  sheet.width=960;sheet.height=160;
+  const g=sheet.getContext('2d');
+  function cut(image,points){
+   g.beginPath();
+   for(let j=0;j<points.length;j+=2)g.lineTo(points[j],points[j+1]);
+   g.closePath();g.clip();g.drawImage(image,0,0);
+  }
+  function limb(image,points,[a,b,c,d],x,y,u,v){
+   const scale=Math.hypot(u-x,v-y)/Math.hypot(c-a,d-b);
+   g.save();g.translate(x,y);g.rotate(Math.atan2(v-y,u-x));g.scale(scale,1);
+   g.rotate(-Math.atan2(d-b,c-a));g.translate(-a,-b);cut(image,points);g.restore();
+  }
+  for(let i=0;i<6;i++){
+   const q=tau*(4*i+sub)/24,bob=2.3*Math.cos(q*2)-1;
+   g.save();g.translate(i*160,0);
+   for(const far of [true,false]){
+    const phase=q+(far?Math.PI:0),s=Math.sin(phase),lift=Math.max(0,Math.cos(phase));
+    const hip=rig.hip+(far?5:-5),foot=hip-7+(r.stride??26)*s,sole=147-(far?4:0)-(r.lift??17)*lift*lift;
+    const knee=hip+5+11*s+11*lift,ky=113+.55*bob-9*lift;
+    g.filter=far?'brightness(.74)':'none';
+    limb(boot,rig.shin,rig.lower,knee,ky-2,foot,sole);
+    limb(source,rig.thigh,rig.upper,hip,88+bob,knee,ky+3);
+   }
+   g.translate(0,bob);g.transform(1,0,-.045,1,4,0);
+   cut(source,rig.torso);g.restore();
+  }
+  return sheet;
+ });
+ cache.set(source,strips);return strips[n];
+}
+function articulatedPose(def,u,now,name,cast,still,offset){
+ const {model,view,gender,pack}=def,{times,clips,bankNames}=pack,r=model.rhythm,time=now+offset;
+ const phase=tau*time/r.breath,s=Math.sin(phase);
+ const p={phase:0,gait:0,step:0,hip:0,rise:-2*s,bend:.85*s,raise:1.4*s,
+  reach:.6*s,twist:0,nod:-.86*s,trail:r.cloth*2.1*Math.sin(phase-.8)};
+ let a=0,b=0,mix=0,fall=null,strideStrip=null;
+ function keys(t,width){
+  const track=times[name],seq=clips[name==='down'?'hit':name].frames;
+  let i=0;
+  while(i<track.length-2&&t>track[i+1])i++;
+  a=seq[i];b=seq[i+1]??0;
+  mix=ease(((t-track[i])/(track[i+1]-track[i])-1+width)/width);
+ }
+ if(name==='walk'){
+  const stop=u.walk?0:ease((now-u.fxMoveStop)/140);
+  const gait=u.walk?(Number.isFinite(u.fxMoveStart)?ease((now-u.fxMoveStart)/110):1):(u.fxMoveStopGait??1)*(1-stop);
+  const stride=(u.fxStride??u.walk??0)*model.pace+.08*stop,q=tau*stride;
+  const k=Math.floor((stride-Math.floor(stride))*24);
+  strideStrip=k%4;a=clips.walk.frames[Math.floor(k/4)];mix=1-gait;
+  const swing=gait*Math.sin(q);
+  p.bend+=gait*(3+Math.sin(q-.6));p.hip+=swing;p.twist+=3.8*swing;
+  p.raise+=2*gait*Math.cos(q);p.reach+=(view==='rear'?3:-3)*swing;
+  p.trail+=r.cloth*gait*(-5+3*Math.sin(q-.6));p.nod+=gait*Math.sin(q*2);
+ }else if(name==='down'){
+  const t=still||!Number.isFinite(u.hit)?1:clamp((now-u.hit)/r.fall);
+  keys(t,1);
+  const sink=ease((t-.16)/.39),roll=ease((t-.42)/.51),bounce=Math.sin(Math.PI*clamp((t-.9)/.1));
+  fall={angle:-.13*sink-1.35*roll+.035*bounce,shift:34*roll,drop:2*roll-bounce,
+   depth:1-.24*sink-.22*roll,opacity:1-.43*ease((t-.69)/.31)};
+  Object.assign(p,{bend:-6*sink,rise:6*sink,raise:-4*sink,nod:4*sink,trail:3*roll});
+ }else if(name==='hit'){
+  const t=clamp((now-u.hit)/pack.hitMs),shock=ease(t/.22)*(1-ease((t-.22)/.78));
+  keys(t,.94);p.bend-=7*shock;p.hip-=2*shock;p.raise+=3*shock;p.nod-=4*shock;p.trail+=4*shock;
+ }else if(name==='stun'){
+  const t=still?2:time/model.stunMs%6,q=t*tau/6;
+  a=clips.stun.frames[Math.floor(t)];b=clips.stun.frames[(Math.floor(t)+1)%6];mix=ease(t%1);
+  p.bend=4*Math.sin(q);p.rise=3-2*Math.cos(q);p.nod=3*Math.sin(q-.6);p.raise=-3;
+ }else if(cast){
+  const age=now-cast.start,release=cast.release??cast.duration*.3,flight=cast.flight??cast.duration*.45;
+  const t=age<release?age/release:age<release+flight?1+(age-release)/flight:2+clamp((age-release-flight)/Math.max(1,cast.duration-release-flight));
+  pack.castPose({p,r,cast,name,age,t,keys,u});
+ }else if(name==='idle'&&!still){b=1;mix=.5-.5*Math.cos(phase);}
+ if(!still)pack.adjustPose?.(p,name,phase,r);
+ const sheet=i=>model.views[view].clips[bankNames[Math.floor(i/6)]].sheet;
+ const blend=a!==b&&mix>0?{sheet:sheet(b),frame:b%6,mix}:{mix:0};
+ return {classId:pack.classId,gender,view,name,pose:a,frame:a%6,frames:6,sheet:sheet(a),blend,fall,strideStrip,body:still||name==='frozen'?null:p};
+}
+root.RemnantClassMotion={strideImage,articulatedPose,register,sheets,forUnit,sample,joints,onEvent,beginMove,beginTransit,syncCast,drawOverlay};
 })(globalThis);
 
 ;
@@ -6966,6 +7054,13 @@ root.RemnantClassMotion={register,sheets,forUnit,sample,joints,onEvent,beginMove
 'use strict';
 // Authored body poses, isolated from every other class and gender.
 root.RemnantFighterMaleMotion={"classId":"Fighter","gender":"male","pace":1.0,"idleMs":210,"stunMs":220,"views":{"front":{"sheet":"fighter-male-front","clips":{"idle":{"sheet":"fighter-male-front-idle","file":"actor-fighter-male-front-idle.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[51,21,73,128,0,0,160,160],[212,20,73,129,160,0,160,160],[373,17,75,132,320,0,160,160],[533,19,75,130,480,0,160,160],[692,23,74,126,640,0,160,160],[852,24,73,125,800,0,160,160]]},"walk":{"sheet":"fighter-male-front-walk","file":"actor-fighter-male-front-walk.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[51,24,76,125,0,0,160,160],[211,18,72,131,160,0,160,160],[371,20,75,128,320,0,160,160],[536,19,67,130,480,0,160,160],[690,23,71,126,640,0,160,160],[850,24,78,125,800,0,160,160]]},"slash":{"sheet":"fighter-male-front-slash","file":"actor-fighter-male-front-slash.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[52,23,72,126,0,0,160,160],[209,23,73,126,160,0,160,160],[361,22,75,127,320,0,160,160],[523,24,107,125,480,0,160,160],[690,25,100,124,640,0,160,160],[852,22,73,126,800,0,160,160]]},"overhead":{"sheet":"fighter-male-front-overhead","file":"actor-fighter-male-front-overhead.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[51,32,72,118,0,0,160,160],[194,27,89,121,160,0,160,160],[370,13,66,135,320,0,160,160],[522,39,108,110,480,0,160,160],[680,52,110,99,640,0,160,160],[855,27,69,121,800,0,160,160]]},"sweep":{"sheet":"fighter-male-front-sweep","file":"actor-fighter-male-front-sweep.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[46,24,79,124,0,0,160,160],[172,25,110,124,160,0,160,160],[356,29,114,120,320,0,160,160],[525,23,105,126,480,0,160,160],[690,22,100,127,640,0,160,160],[852,22,75,126,800,0,160,160]]},"heal":{"sheet":"fighter-male-front-heal","file":"actor-fighter-male-front-heal.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[49,21,73,128,0,0,160,160],[212,25,70,124,160,0,160,160],[370,19,71,129,320,0,160,160],[530,18,94,130,480,0,160,160],[690,24,79,125,640,0,160,160],[853,20,74,128,800,0,160,160]]},"guard":{"sheet":"fighter-male-front-guard","file":"actor-fighter-male-front-guard.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[50,31,79,118,0,0,160,160],[213,22,76,127,160,0,160,160],[372,21,70,128,320,0,160,160],[528,25,72,123,480,0,160,160],[684,21,96,127,640,0,160,160],[852,21,76,128,800,0,160,160]]},"charge":{"sheet":"fighter-male-front-charge","file":"actor-fighter-male-front-charge.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[46,32,77,117,0,0,160,160],[208,31,76,118,160,0,160,160],[372,23,72,126,320,0,160,160],[534,15,70,134,480,0,160,160],[687,17,80,131,640,0,160,160],[853,21,73,127,800,0,160,160]]},"hit":{"sheet":"fighter-male-front-hit","file":"actor-fighter-male-front-hit.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[50,20,76,129,0,0,160,160],[207,21,77,127,160,0,160,160],[354,23,92,125,320,0,160,160],[518,33,84,115,480,0,160,160],[677,36,86,112,640,0,160,160],[837,20,80,128,800,0,160,160]]},"stun":{"sheet":"fighter-male-front-stun","file":"actor-fighter-male-front-stun.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[53,18,72,131,0,0,160,160],[211,24,68,125,160,0,160,160],[365,34,71,115,320,0,160,160],[521,28,77,121,480,0,160,160],[681,24,76,125,640,0,160,160],[841,30,71,119,800,0,160,160]]}}},"rear":{"sheet":"fighter-male-rear","clips":{"idle":{"sheet":"fighter-male-rear-idle","file":"actor-fighter-male-rear-idle.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[56,20,79,129,0,0,160,160],[217,20,77,129,160,0,160,160],[376,18,77,130,320,0,160,160],[535,19,81,130,480,0,160,160],[691,21,87,128,640,0,160,160],[857,20,80,129,800,0,160,160]]},"walk":{"sheet":"fighter-male-rear-walk","file":"actor-fighter-male-rear-walk.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[55,20,77,128,0,0,160,160],[215,21,81,128,160,0,160,160],[368,25,76,124,320,0,160,160],[531,21,75,127,480,0,160,160],[692,27,76,121,640,0,160,160],[856,21,84,127,800,0,160,160]]},"slash":{"sheet":"fighter-male-rear-slash","file":"actor-fighter-male-rear-slash.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[53,21,81,127,0,0,160,160],[198,23,78,126,160,0,160,160],[352,16,87,132,320,0,160,160],[521,20,110,129,480,0,160,160],[673,23,119,125,640,0,160,160],[857,21,80,127,800,0,160,160]]},"overhead":{"sheet":"fighter-male-rear-overhead","file":"actor-fighter-male-rear-overhead.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[55,21,78,128,0,0,160,160],[180,24,100,124,160,0,160,160],[354,10,84,138,320,0,160,160],[514,30,114,119,480,0,160,160],[676,41,116,108,640,0,160,160],[857,23,71,126,800,0,160,160]]},"sweep":{"sheet":"fighter-male-rear-sweep","file":"actor-fighter-male-rear-sweep.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[54,23,80,126,0,0,160,160],[176,23,101,125,160,0,160,160],[345,28,127,121,320,0,160,160],[518,18,114,130,480,0,160,160],[679,24,113,125,640,0,160,160],[854,24,81,125,800,0,160,160]]},"heal":{"sheet":"fighter-male-rear-heal","file":"actor-fighter-male-rear-heal.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[56,22,78,127,0,0,160,160],[211,22,71,127,160,0,160,160],[369,23,70,125,320,0,160,160],[530,21,94,127,480,0,160,160],[691,22,80,127,640,0,160,160],[856,21,77,128,800,0,160,160]]},"guard":{"sheet":"fighter-male-rear-guard","file":"actor-fighter-male-rear-guard.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[52,24,86,124,0,0,160,160],[203,28,93,121,160,0,160,160],[363,24,84,125,320,0,160,160],[524,22,75,126,480,0,160,160],[671,22,113,126,640,0,160,160],[853,21,82,127,800,0,160,160]]},"charge":{"sheet":"fighter-male-rear-charge","file":"actor-fighter-male-rear-charge.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[48,28,74,120,0,0,160,160],[208,26,76,123,160,0,160,160],[367,20,74,128,320,0,160,160],[524,11,75,137,480,0,160,160],[688,23,77,126,640,0,160,160],[854,26,83,123,800,0,160,160]]},"hit":{"sheet":"fighter-male-rear-hit","file":"actor-fighter-male-rear-hit.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[48,19,89,129,0,0,160,160],[204,21,90,127,160,0,160,160],[350,24,108,124,320,0,160,160],[517,39,100,109,480,0,160,160],[677,32,99,116,640,0,160,160],[838,20,97,128,800,0,160,160]]},"stun":{"sheet":"fighter-male-rear-stun","file":"actor-fighter-male-rear-stun.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[53,20,80,128,0,0,160,160],[210,27,81,121,160,0,160,160],[368,35,81,113,320,0,160,160],[525,32,87,116,480,0,160,160],[682,24,82,124,640,0,160,160],[842,29,77,119,800,0,160,160]]}}}}};
+root.RemnantFighterMaleMotion.run={
+ torso:[0,0,160,0,160,105,107,105,100,116,87,122,86,100,72,110,0,98],
+ grip:[62,95],shift:0,hip:77,
+ far:[[101,107,116,103,130,149,102,149],[109,109,109,147],[99,87,116,104,114,115,101,115,100,98],[104,88,109,109]],
+ near:[[65,107,79,115,68,149,55,149,59,121],[71,114,64,147],[72,94,85,87,86,101,76,115,64,113],[80,94,71,112]]
+};
+root.RemnantFighterMaleMotion.rhythm={breath:2960,step:1.03,drive:1.08,turn:.94,cloth:1,fall:780};
 })(globalThis);
 
 ;
@@ -6974,6 +7069,67 @@ root.RemnantFighterMaleMotion={"classId":"Fighter","gender":"male","pace":1.0,"i
 'use strict';
 // Authored body poses, isolated from every other class and gender.
 root.RemnantFighterFemaleMotion={"classId":"Fighter","gender":"female","pace":1.04,"idleMs":195,"stunMs":205,"views":{"front":{"sheet":"fighter-female-front","clips":{"idle":{"sheet":"fighter-female-front-idle","file":"actor-fighter-female-front-idle.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[50,20,76,128,0,0,160,160],[211,21,78,127,160,0,160,160],[376,20,75,128,320,0,160,160],[539,19,73,129,480,0,160,160],[695,22,76,126,640,0,160,160],[857,23,73,125,800,0,160,160]]},"walk":{"sheet":"fighter-female-front-walk","file":"actor-fighter-female-front-walk.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[57,37,65,111,0,0,160,160],[221,36,60,112,160,0,160,160],[381,34,63,114,320,0,160,160],[545,34,57,114,480,0,160,160],[694,32,67,116,640,0,160,160],[861,36,64,112,800,0,160,160]]},"slash":{"sheet":"fighter-female-front-slash","file":"actor-fighter-female-front-slash.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[60,40,63,108,0,0,160,160],[213,41,72,107,160,0,160,160],[373,39,71,109,320,0,160,160],[528,34,101,114,480,0,160,160],[686,43,103,105,640,0,160,160],[860,40,65,108,800,0,160,160]]},"overhead":{"sheet":"fighter-female-front-overhead","file":"actor-fighter-female-front-overhead.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[59,41,62,107,0,0,160,160],[196,44,88,104,160,0,160,160],[365,29,80,119,320,0,160,160],[531,56,98,92,480,0,160,160],[688,69,81,79,640,0,160,160],[861,42,63,106,800,0,160,160]]},"sweep":{"sheet":"fighter-female-front-sweep","file":"actor-fighter-female-front-sweep.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[59,40,64,108,0,0,160,160],[176,39,109,109,160,0,160,160],[363,40,106,108,320,0,160,160],[522,41,107,107,480,0,160,160],[688,39,101,109,640,0,160,160],[862,39,64,109,800,0,160,160]]},"heal":{"sheet":"fighter-female-front-heal","file":"actor-fighter-female-front-heal.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[60,28,64,120,0,0,160,160],[223,26,60,122,160,0,160,160],[379,25,62,123,320,0,160,160],[532,23,86,125,480,0,160,160],[695,26,71,122,640,0,160,160],[862,26,63,122,800,0,160,160]]},"guard":{"sheet":"fighter-female-front-guard","file":"actor-fighter-female-front-guard.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[55,29,70,119,0,0,160,160],[216,31,79,117,160,0,160,160],[380,24,61,124,320,0,160,160],[532,27,71,121,480,0,160,160],[686,25,91,123,640,0,160,160],[859,26,73,122,800,0,160,160]]},"charge":{"sheet":"fighter-female-front-charge","file":"actor-fighter-female-front-charge.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[52,28,73,121,0,0,160,160],[213,26,73,122,160,0,160,160],[377,21,69,127,320,0,160,160],[536,18,72,130,480,0,160,160],[694,19,75,129,640,0,160,160],[860,21,73,127,800,0,160,160]]},"hit":{"sheet":"fighter-female-front-hit","file":"actor-fighter-female-front-hit.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[42,20,91,128,0,0,160,160],[197,20,92,128,160,0,160,160],[352,21,93,127,320,0,160,160],[505,30,96,118,480,0,160,160],[666,30,105,118,640,0,160,160],[827,20,90,128,800,0,160,160]]},"stun":{"sheet":"fighter-female-front-stun","file":"actor-fighter-female-front-stun.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[50,20,79,128,0,0,160,160],[206,22,79,126,160,0,160,160],[362,28,79,120,320,0,160,160],[533,30,66,118,480,0,160,160],[690,22,68,126,640,0,160,160],[846,27,70,121,800,0,160,160]]}}},"rear":{"sheet":"fighter-female-rear","clips":{"idle":{"sheet":"fighter-female-rear-idle","file":"actor-fighter-female-rear-idle.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[56,20,73,128,0,0,160,160],[217,17,73,131,160,0,160,160],[375,16,77,132,320,0,160,160],[536,20,72,128,480,0,160,160],[694,20,75,128,640,0,160,160],[860,20,70,128,800,0,160,160]]},"walk":{"sheet":"fighter-female-rear-walk","file":"actor-fighter-female-rear-walk.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[51,21,87,127,0,0,160,160],[216,18,74,130,160,0,160,160],[376,17,74,131,320,0,160,160],[535,19,82,129,480,0,160,160],[696,24,80,124,640,0,160,160],[855,21,74,127,800,0,160,160]]},"slash":{"sheet":"fighter-female-rear-slash","file":"actor-fighter-female-rear-slash.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[51,22,82,126,0,0,160,160],[206,22,88,126,160,0,160,160],[355,16,79,132,320,0,160,160],[514,16,112,132,480,0,160,160],[672,20,119,128,640,0,160,160],[845,23,90,125,800,0,160,160]]},"overhead":{"sheet":"fighter-female-rear-overhead","file":"actor-fighter-female-rear-overhead.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[48,24,78,124,0,0,160,160],[202,27,85,121,160,0,160,160],[357,12,75,136,320,0,160,160],[514,38,94,110,480,0,160,160],[666,55,96,93,640,0,160,160],[836,32,87,116,800,0,160,160]]},"sweep":{"sheet":"fighter-female-rear-sweep","file":"actor-fighter-female-rear-sweep.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[49,25,79,123,0,0,160,160],[202,27,89,121,160,0,160,160],[350,35,86,113,320,0,160,160],[508,38,102,110,480,0,160,160],[663,40,122,109,640,0,160,160],[839,26,83,122,800,0,160,160]]},"heal":{"sheet":"fighter-female-rear-heal","file":"actor-fighter-female-rear-heal.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[49,23,78,125,0,0,160,160],[205,25,62,124,160,0,160,160],[365,28,57,120,320,0,160,160],[519,26,90,122,480,0,160,160],[683,26,76,122,640,0,160,160],[847,24,80,124,800,0,160,160]]},"guard":{"sheet":"fighter-female-rear-guard","file":"actor-fighter-female-rear-guard.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[50,22,78,126,0,0,160,160],[201,36,85,112,160,0,160,160],[356,15,86,133,320,0,160,160],[511,27,102,121,480,0,160,160],[673,24,106,124,640,0,160,160],[843,23,84,125,800,0,160,160]]},"charge":{"sheet":"fighter-female-rear-charge","file":"actor-fighter-female-rear-charge.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[48,23,83,125,0,0,160,160],[199,37,74,111,160,0,160,160],[358,28,69,120,320,0,160,160],[512,12,83,136,480,0,160,160],[671,24,88,124,640,0,160,160],[845,23,78,125,800,0,160,160]]},"hit":{"sheet":"fighter-female-rear-hit","file":"actor-fighter-female-rear-hit.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[59,20,82,128,0,0,160,160],[216,21,87,127,160,0,160,160],[363,21,101,127,320,0,160,160],[525,34,87,114,480,0,160,160],[678,27,92,121,640,0,160,160],[844,19,84,128,800,0,160,160]]},"stun":{"sheet":"fighter-female-rear-stun","file":"actor-fighter-female-rear-stun.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[64,18,74,130,0,0,160,160],[220,24,74,124,160,0,160,160],[366,32,78,116,320,0,160,160],[524,34,75,114,480,0,160,160],[688,21,71,127,640,0,160,160],[848,26,69,122,800,0,160,160]]}}}}};
+root.RemnantFighterFemaleMotion.run={
+ torso:[0,0,160,0,160,112,108,112,108,132,95,126,89,106,74,117,0,112],
+ grip:[65,109],shift:-15,hip:82,
+ far:[[106,109,123,103,137,147,108,149],[117,109,117,146],[110,88,124,106,121,115,110,115,104,99],[110,89,117,109]],
+ near:[[72,106,87,109,74,149,59,149,63,124],[80,110,67,147],[77,87,94,85,87,112,78,118,72,111],[86,88,80,110]]
+};
+root.RemnantFighterFemaleMotion.rhythm={breath:2620,step:.97,drive:.96,turn:1.12,cloth:1.25,fall:720};
+// Some front poses end at the shin. Reuse the same model's complete greaves
+// from its hit stance, with a separate knee, ankle and ground contact per foot.
+// Each tuple is [near knee, ankle, lift, far knee, ankle, lift, hem height].
+const legs={
+ idle:Array(6).fill([78,69,0,108,111,1,15]),
+ slash:[[74,65,0,109,114,0,21],[91,75,1,104,113,0,23],[84,67,0,96,104,2,23],
+        [79,60,0,91,105,0,24],[67,53,0,108,114,0,19],[74,65,0,110,114,0,21]],
+ overhead:[[74,65,0,109,114,0,21],[83,66,0,104,108,0,22],[81,66,0,107,111,0,20],
+           [76,59,0,101,107,0,24],[79,55,0,111,117,0,24],[74,65,0,109,114,0,21]],
+ sweep:[[73,61,0,112,117,0,20],[76,60,0,111,118,0,17],[58,42,0,109,112,0,13],
+        [54,40,0,108,115,0,13],[73,55,0,98,109,0,20],[75,64,0,112,117,0,20]],
+ heal:Array.from({length:6},(_,i)=>[i===3?70:75,65,0,i===3?101:107,111,0,8])
+};
+const repaired=new WeakMap();
+root.RemnantFighterFemaleMotion.withGreaves=function(im,key){
+ const anchors=legs[key];if(!anchors)return im;
+ if(repaired.has(im))return repaired.get(im);
+ const boots=root.document.getElementById('actor-texture-fighter-female-front-hit');
+ if(!boots?.naturalWidth)return im;
+ const guard=root.document.getElementById('actor-texture-fighter-female-front-guard');
+ if(!guard?.naturalWidth)return im;
+ const surface=root.document.createElement('canvas');
+ surface.width=960;surface.height=160;
+ const g=surface.getContext('2d');
+ for(let i=0;i<6;i++){
+  const x=i*160,points=anchors[i];
+  if(key==='idle'||(['slash','sweep','overhead'].includes(key)&&(i===0||i===5))){
+   const base=key==='idle'?boots:guard;
+   g.drawImage(base,0,0,160,160,x,0,160,160);continue;
+  }
+  if(!points){g.drawImage(im,x,0,160,160,x,0,160,160);continue;}
+  const trim=points[6],kneeY=148-trim-13;
+  for(const j of [3,0]){
+   const knee=points[j],foot=points[j+1],lift=points[j+2];
+   const top=kneeY-lift*.32,end=148-lift;
+   g.save();g.translate(x+knee,top);
+   g.transform(1,0,(foot-knee)/(end-top),(end-top)/36,0,0);
+   // Foot overlaps the existing shin beneath the knee plate.
+   g.beginPath();
+   if(j){
+    g.moveTo(-6,0);g.lineTo(7,0);g.lineTo(20,36);g.lineTo(-8,36);
+    g.clip();g.drawImage(boots,109,112,27,36,-8,0,27,36);
+   }else{
+    g.moveTo(-7,0);g.lineTo(8,0);g.lineTo(8,17);g.lineTo(7,36);g.lineTo(-7,36);g.lineTo(-7,9);
+    g.clip();g.transform(1,0,13/36,1,0,0);g.drawImage(boots,57,112,32,36,-24,0,32,36);
+   }
+   g.restore();
+  }
+  const top=16;
+  const y=key==='overhead'&&i===2?0:key==='heal'?-5:key==='sweep'?-8:-top;
+  g.drawImage(im,x,0,160,139,x,y,160,139*(149-trim-y)/149);
+ }
+ repaired.set(im,surface);return surface;
+};
 })(globalThis);
 
 ;
@@ -6985,6 +7141,146 @@ const row=n=>Array.from({length:6},(_,i)=>n*6+i),action=(n,{impact=[3],recovery=
 const clips={idle:{frames:row(0)},walk:{frames:row(1)},slash:action(2),overhead:action(3,{impact:[3,4],recovery:[5]}),sweep:action(4),heal:action(5),guard:action(6),charge:action(7),hit:{frames:row(8)},stun:{frames:row(9)},riposte:{frames:[38,39,14,15,16,17],windup:[38,39,14],strike:[15],recover:[16,17]}};
 const skills={attack:'slash','fighter-strike':'overhead','fighter-wind':'heal','fighter-golden':'guard','fighter-strength':'charge','fighter-bleed':'slash','fighter-sweep':'sweep','fighter-rally':'charge','fighter-endurance':'guard','fighter-break':'overhead','fighter-counter':'guard','fighter-quake':'overhead','fighter-dusk':'slash','fighter-iron-aegis':'guard','fighter-combination':'slash','fighter-combo':'slash','fighter-blood-pact':'charge','fighter-thunderbreak':'overhead','fighter-bloodstorm':'sweep','fighter-armybreaker':'overhead','fighter-adamant':'guard','fighter-ascendance':'charge'};
 const pack={classId:'Fighter',genders:{male:root.RemnantFighterMaleMotion,female:root.RemnantFighterFemaleMotion},clips,skills,styles:{heal:'heal',armor:'guard',shield:'guard',counter:'guard',bloodshield:'charge',warcry:'charge',quake:'overhead',heavy:'overhead',rend:'slash',breaker:'overhead',cleave:'sweep'},effects:{armorWard:'guard',endurance:'guard',counter:'guard',ironAegis:'guard',bloodPact:'charge',battleRage:'charge',ascendance:'charge'},hitMs:280};
+// Sample authored keys on the same windup, flight and recovery clock as VFX.
+// Values are clip-local indices. Short transitions keep fast blade arcs legible.
+const banks=Object.keys(clips).slice(0,10),tau=2*Math.PI;
+const clamp=t=>Math.max(0,Math.min(1,t));
+const smooth=t=>{t=clamp(t);return t*t*(3-2*t);};
+const tracks={
+ slash:   [[0,0],[.50,1],[1,2],[1.38,3],[1.92,4],[2.74,5],[3,0]],
+ overhead:[[0,0],[.43,1],[.91,2],[1.17,2],[1.64,3],[2,4],[2.28,4],[2.9,5],[3,0]],
+ sweep:   [[0,0],[.76,1],[1.27,2],[1.71,3],[2.08,4],[2.87,5],[3,0]],
+ riposte: [[0,0],[.62,1],[1,2],[1.26,3],[1.78,4],[2.8,5],[3,0]],
+ guard:   [[0,0],[.5,1],[.94,2],[1.42,3],[1.96,4],[2.36,4],[2.9,5],[3,0]],
+ channel: [[0,0],[.55,1],[1.05,2],[1.69,3],[2.13,3],[2.54,4],[2.88,5],[3,0]],
+ hit:     [[0,0],[.12,1],[.28,2],[.61,3],[.76,4],[1,5]],
+ down:    [[0,0],[.13,1],[.25,2],[.52,3],[.74,4],[1,4]]
+};
+function samplePose(def,u,now,name,cast,still,offset){
+ const {model,view,gender}=def,r=model.rhythm,images=model.views[view].clips;
+ const time=now+offset,phase=time*tau/r.breath,breathe=still?0:Math.sin(phase);
+ const p={gait:0,phase:0,step:0,hip:0,bend:.85*breathe,rise:-2*breathe,
+  reach:.75*breathe,raise:breathe,twist:0,trail:still?0:r.cloth*1.8*Math.sin(phase-.73),nod:-.75*breathe};
+ let a=0,b=0,mix=0,fall=null,strideStrip=null;
+ function key(track,t,sequence,width=1){
+  let i=1;
+  while(i<track.length-1&&t>track[i][0])i++;
+  const [start,f]=track[i-1],[end,next]=track[i];
+  a=sequence[f];b=sequence[next];
+  mix=smooth(((t-start)/(end-start)-1+width)/width);
+ }
+ function cycle(seq,t){
+  const q=(t-Math.floor(t))*seq.length,i=Math.floor(q);
+  a=seq[i];b=seq[(i+1)%seq.length];mix=smooth(q-i);
+ }
+ if(name==='down'){
+  const t=still||!Number.isFinite(u.hit)?1:clamp((now-u.hit)/r.fall);
+  key(tracks.down,t,clips.hit.frames);
+  // Knees buckle before the hip rolls back. Project the final silhouette onto the floor.
+  const knees=smooth((t-.18)/.35),roll=smooth((t-.4)/.47),settle=Math.sin(Math.PI*clamp((t-.86)/.14));
+  fall={angle:-.12*knees-1.36*roll+.046*settle,shift:34*roll,drop:1.5*roll-2*settle,
+   depth:1-.21*knees-.27*roll,opacity:1-.44*smooth((t-.68)/.32)};
+  Object.assign(p,{rise:6*knees,bend:-6*knees,trail:-4*roll,nod:3*knees,raise:-3*knees,reach:0});
+ }else if(name==='stun'){
+  const t=still?2:(time/model.stunMs)%6;
+  cycle(clips.stun.frames,t/6);
+  Object.assign(p,{bend:4*Math.sin(t*tau/6),rise:2-2*Math.cos(t*tau/6),nod:2.5*Math.sin(t*tau/6-.53),raise:-2});
+ }else if(name==='hit'){
+  const t=clamp((now-u.hit)/pack.hitMs),shock=smooth(t/.22)*(1-smooth((t-.22)/.78));
+  key(tracks.hit,t,clips.hit.frames);
+  p.bend-=9*shock;p.hip-=3*shock;p.nod-=3*shock;p.twist+=4*shock;p.trail+=4*shock;
+  if(t>.92){b=0;mix=smooth((t-.92)/.08);a=clips.hit.frames[5];}
+ }else if(name==='walk'){
+  const moving=!!u.walk,stop=moving?0:smooth((now-u.fxMoveStop)/140);
+  const gait=moving?(Number.isFinite(u.fxMoveStart)?smooth((now-u.fxMoveStart)/110):1):(u.fxMoveStopGait??1)*(1-stop);
+  const stride=(u.fxStride??u.walk)*model.pace+.08*stop,theta=tau*stride;
+  cycle(clips.walk.frames,stride);
+  if(model.run&&view==='front'){
+   const sub=Math.floor((stride-Math.floor(stride))*24);
+   strideStrip=sub%4;a=6+Math.floor(sub/4);b=a;mix=0;
+  }else mix=smooth((mix-.33)/.34);
+  if(gait<.92){a=mix<.5?a:b;b=0;mix=1-smooth(gait/.92);}
+  p.gait=gait;p.phase=theta;p.step=gait*Math.sin(theta);
+  p.hip=1.8*p.step;p.bend+=gait*(4+1.4*Math.sin(theta-.55));
+  p.rise+=gait*(2*Math.cos(2*theta)-1)*r.step;p.twist=4*p.step*r.turn;
+  p.raise+=1.7*gait*Math.cos(theta);p.reach-=2.4*p.step;
+  p.trail+=r.cloth*gait*(-4+2.7*Math.sin(theta-.9));p.nod+=gait*Math.sin(2*theta-.5);
+ }else if(cast){
+  const age=now-cast.start,release=cast.release??cast.duration*.3,flight=cast.flight??cast.duration*.45;
+  const t=age<release?age/release:age<release+flight?1+(age-release)/flight:2+clamp((age-release-flight)/Math.max(1,cast.duration-release-flight));
+  const id=cast.skillId,heavy=name==='overhead',wide=name==='sweep',brace=name==='guard',channel=name==='heal'||name==='charge';
+  const power=({'fighter-quake':1.32,'fighter-thunderbreak':1.21,'fighter-armybreaker':1.28,'fighter-bloodstorm':1.24,'fighter-combo':.84,'fighter-dusk':1.15})[id]||1;
+  const load=smooth(t)*(1-smooth((t-1)/.55)),drive=smooth((t-.94)/(heavy?.85:.61))*(1-smooth((t-2)/.98));
+  const turn=Math.sin(Math.PI*clamp((t-.54)/1.95)),force=power*r.drive;
+  key(tracks[name]||tracks.channel,t,clips[name].frames,channel||brace?1:.7);
+  if(channel){
+   const lift=smooth((t-.35)/1.22)*(1-smooth((t-2)/.97)),heal=name==='heal';
+   p.rise+=4*load-4*lift;p.bend+=2*load+(heal?3:-4)*lift;p.raise+=7*lift;
+   p.reach+=(heal?6:2)*lift;p.twist+=4*r.turn*lift;p.nod-=2.4*lift;
+  }else if(brace){
+   p.rise+=3*(load+drive);p.bend+=4*drive;p.hip-=2*load;p.raise+=4*load;
+   p.reach+=5*drive;p.twist-=3*drive;p.nod+=2*drive;
+  }else{
+   p.hip+=force*(4*drive-2*load);p.bend+=force*((wide?5:7)*drive-4*load);
+   p.reach+=force*(7*drive-4*load);p.raise+=(heavy?7:3)*load-(heavy?5:2)*drive;
+   p.twist+=r.turn*(wide?10:5)*(load-drive);p.rise+=heavy?5*drive-2*load:2*turn;
+   p.nod+=2*load-2*drive;
+  }
+  p.trail-=r.cloth*(5*turn+2*drive);
+ }else if(!still&&name==='idle'){
+  // The first two resting keys preserve the stance; the chest carries the breath.
+  a=0;b=1;mix=.5-.5*Math.cos(phase);
+ }
+ const sheet=i=>images[banks[Math.floor(i/6)]].sheet;
+ const blend=a!==b&&mix>0?{sheet:sheet(b),frame:b%6,mix}:{mix:0};
+ return {classId:'Fighter',gender,view,name,pose:a,frame:a%6,frames:6,sheet:sheet(a),blend,fall,strideStrip,body:still?null:p};
+}
+// Build a complete stride from the forward-leaning torso and the two intact
+// articulated legs. Cache 24 poses in four strips so picking shares the art.
+const strides=new WeakMap();
+function strideImage(source,model,n){
+ const rig=model.run;
+ const legs=root.document.getElementById('actor-texture-fighter-'+model.gender+'-front-hit');
+ const torso=root.document.getElementById('actor-texture-fighter-'+model.gender+'-front-walk');
+ if(!legs?.naturalWidth||!torso?.naturalWidth)return source;
+ if(strides.has(source))return strides.get(source)[n];
+ const strips=Array.from({length:4},(_,group)=>{
+  const sheet=root.document.createElement('canvas');
+  sheet.width=960;sheet.height=160;
+  const g=sheet.getContext('2d');
+  function part(points,ax,ay,bx,by,x,y,u,v){
+   const len=Math.hypot(u-x,v-y)/Math.hypot(bx-ax,by-ay);
+   g.save();g.translate(x,y);g.rotate(Math.atan2(v-y,u-x));g.scale(len,1);g.rotate(-Math.atan2(by-ay,bx-ax));g.translate(-ax,-ay);
+   g.beginPath();for(let j=0;j<points.length;j+=2)g.lineTo(points[j],points[j+1]);g.closePath();g.clip();
+   g.drawImage(legs,0,0);g.restore();
+  }
+  for(let i=0;i<6;i++){
+   g.save();g.translate(160*i,0);
+   const phase=(i*4+group)*Math.PI/12,bob=-3*Math.cos(2*phase);
+   for(const far of [true,false]){
+    const q=phase+(far?Math.PI:0),swing=Math.max(0,Math.cos(q));
+    const hip=rig.hip+(far?10:0),ankle=rig.hip+28*Math.sin(q)+(far?4:-2),sole=147-17*swing*swing;
+    const knee=hip+6+10*Math.sin(q)+12*swing,ky=110+bob*.6-10*swing;
+    const [shin,lower,thigh,upper]=far?rig.far:rig.near;
+    part(shin,...lower,knee,ky,ankle,sole);
+    part(thigh,...upper,hip,87+bob,knee,ky);
+   }
+   g.translate(0,bob+rig.shift);
+   g.beginPath();
+   for(let j=0;j<rig.torso.length;j+=2)g.lineTo(rig.torso[j],rig.torso[j+1]);
+   g.closePath();g.save();g.clip();g.drawImage(torso,0,0);g.restore();
+   // The blade is foreground geometry, independent of which knee is raised.
+   g.translate(...rig.grip);g.rotate(.16*Math.sin(phase-.5));
+   g.beginPath();g.moveTo(-2,1);g.lineTo(3,-1);g.lineTo(38,43);g.closePath();
+   const steel=g.createLinearGradient(-2,1,2,-2);steel.addColorStop(0,'#716765');steel.addColorStop(.6,'#eee2d9');steel.addColorStop(1,'#90868a');g.fillStyle=steel;g.fill();g.strokeStyle='#ede2d4';g.lineWidth=.75;g.stroke();
+   g.restore();
+  }
+  return sheet;
+ });
+ strides.set(source,strips);return strips[n];
+};
+pack.strideImage=strideImage;
+pack.samplePose=samplePose;
 root.RemnantFighterMotion=pack;root.RemnantClassMotion.register('Fighter',pack);
 })(globalThis);
 
@@ -6994,6 +7290,14 @@ root.RemnantFighterMotion=pack;root.RemnantClassMotion.register('Fighter',pack);
 'use strict';
 // Authored body poses, isolated from every other class and gender.
 root.RemnantPaladinMaleMotion={"classId":"Paladin","gender":"male","pace":0.94,"idleMs":230,"stunMs":235,"views":{"front":{"sheet":"paladin-male-front","clips":{"idle":{"sheet":"paladin-male-front-idle","file":"actor-paladin-male-front-idle.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[49,21,81,128,0,0,160,160],[209,17,82,131,160,0,160,160],[368,17,83,131,320,0,160,160],[527,19,85,129,480,0,160,160],[688,21,81,127,640,0,160,160],[848,21,81,127,800,0,160,160]]},"walk":{"sheet":"paladin-male-front-walk","file":"actor-paladin-male-front-walk.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[47,22,83,125,0,0,160,160],[204,20,87,128,160,0,160,160],[363,21,89,128,320,0,160,160],[524,23,87,125,480,0,160,160],[684,27,85,121,640,0,160,160],[846,24,83,124,800,0,160,160]]},"hammer":{"sheet":"paladin-male-front-hammer","file":"actor-paladin-male-front-hammer.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[43,24,88,124,0,0,160,160],[187,21,108,127,160,0,160,160],[362,15,83,133,320,0,160,160],[510,46,104,102,480,0,160,160],[669,49,108,99,640,0,160,160],[836,28,95,120,800,0,160,160]]},"bash":{"sheet":"paladin-male-front-bash","file":"actor-paladin-male-front-bash.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[50,25,82,124,0,0,160,160],[200,29,90,119,160,0,160,160],[351,24,104,124,320,0,160,160],[511,29,117,119,480,0,160,160],[678,30,114,118,640,0,160,160],[848,25,82,124,800,0,160,160]]},"prayer":{"sheet":"paladin-male-front-prayer","file":"actor-paladin-male-front-prayer.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[48,22,83,126,0,0,160,160],[204,34,82,114,160,0,160,160],[362,29,84,118,320,0,160,160],[521,16,86,132,480,0,160,160],[684,23,90,125,640,0,160,160],[848,22,79,126,800,0,160,160]]},"guard":{"sheet":"paladin-male-front-guard","file":"actor-paladin-male-front-guard.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[45,28,87,120,0,0,160,160],[202,31,88,117,160,0,160,160],[365,23,86,125,320,0,160,160],[514,35,98,113,480,0,160,160],[671,30,99,118,640,0,160,160],[844,25,85,122,800,0,160,160]]},"invoke":{"sheet":"paladin-male-front-invoke","file":"actor-paladin-male-front-invoke.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[25,29,106,119,0,0,160,160],[193,24,99,124,160,0,160,160],[357,12,90,137,320,0,160,160],[501,12,126,137,480,0,160,160],[670,23,100,125,640,0,160,160],[846,24,86,124,800,0,160,160]]},"leap":{"sheet":"paladin-male-front-leap","file":"actor-paladin-male-front-leap.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[22,51,109,97,0,0,160,160],[185,35,108,113,160,0,160,160],[349,47,99,101,320,0,160,160],[508,54,96,94,480,0,160,160],[670,60,99,88,640,0,160,160],[845,35,86,113,800,0,160,160]]},"hit":{"sheet":"paladin-male-front-hit","file":"actor-paladin-male-front-hit.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[47,20,82,128,0,0,160,160],[205,21,87,127,160,0,160,160],[358,16,94,133,320,0,160,160],[517,23,91,125,480,0,160,160],[677,23,87,125,640,0,160,160],[841,19,83,129,800,0,160,160]]},"stun":{"sheet":"paladin-male-front-stun","file":"actor-paladin-male-front-stun.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[46,22,82,126,0,0,160,160],[208,29,79,119,160,0,160,160],[364,23,79,125,320,0,160,160],[521,22,83,126,480,0,160,160],[685,22,81,126,640,0,160,160],[848,29,78,119,800,0,160,160]]}}},"rear":{"sheet":"paladin-male-rear","clips":{"idle":{"sheet":"paladin-male-rear-idle","file":"actor-paladin-male-rear-idle.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[50,19,87,129,0,0,160,160],[212,17,87,131,160,0,160,160],[373,16,87,132,320,0,160,160],[531,21,90,127,480,0,160,160],[692,22,88,126,640,0,160,160],[853,21,85,127,800,0,160,160]]},"walk":{"sheet":"paladin-male-rear-walk","file":"actor-paladin-male-rear-walk.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[50,21,84,127,0,0,160,160],[210,20,83,128,160,0,160,160],[362,30,90,119,320,0,160,160],[530,22,79,126,480,0,160,160],[689,25,86,123,640,0,160,160],[850,24,83,124,800,0,160,160]]},"hammer":{"sheet":"paladin-male-rear-hammer","file":"actor-paladin-male-rear-hammer.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[45,22,99,126,0,0,160,160],[200,22,106,126,160,0,160,160],[360,10,83,139,320,0,160,160],[512,40,110,107,480,0,160,160],[670,51,114,97,640,0,160,160],[845,24,92,124,800,0,160,160]]},"bash":{"sheet":"paladin-male-rear-bash","file":"actor-paladin-male-rear-bash.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[46,24,88,124,0,0,160,160],[196,27,93,121,160,0,160,160],[345,31,115,118,320,0,160,160],[499,39,120,111,480,0,160,160],[665,32,120,116,640,0,160,160],[844,23,92,126,800,0,160,160]]},"prayer":{"sheet":"paladin-male-rear-prayer","file":"actor-paladin-male-rear-prayer.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[48,22,85,126,0,0,160,160],[201,31,84,117,160,0,160,160],[351,30,81,118,320,0,160,160],[522,13,80,135,480,0,160,160],[683,21,84,127,640,0,160,160],[846,22,90,126,800,0,160,160]]},"guard":{"sheet":"paladin-male-rear-guard","file":"actor-paladin-male-rear-guard.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[49,21,85,127,0,0,160,160],[203,28,94,120,160,0,160,160],[360,39,87,109,320,0,160,160],[516,28,106,120,480,0,160,160],[683,27,97,121,640,0,160,160],[848,22,87,126,800,0,160,160]]},"invoke":{"sheet":"paladin-male-rear-invoke","file":"actor-paladin-male-rear-invoke.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[46,23,91,125,0,0,160,160],[202,22,100,126,160,0,160,160],[345,8,98,140,320,0,160,160],[502,8,117,139,480,0,160,160],[671,21,113,127,640,0,160,160],[848,22,88,126,800,0,160,160]]},"leap":{"sheet":"paladin-male-rear-leap","file":"actor-paladin-male-rear-leap.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[27,46,114,102,0,0,160,160],[194,42,106,106,160,0,160,160],[349,48,104,100,320,0,160,160],[506,46,105,102,480,0,160,160],[666,54,113,94,640,0,160,160],[845,24,92,124,800,0,160,160]]},"hit":{"sheet":"paladin-male-rear-hit","file":"actor-paladin-male-rear-hit.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[40,19,92,128,0,0,160,160],[200,22,95,126,160,0,160,160],[363,18,92,130,320,0,160,160],[515,27,106,121,480,0,160,160],[678,26,101,122,640,0,160,160],[840,20,90,128,800,0,160,160]]},"stun":{"sheet":"paladin-male-rear-stun","file":"actor-paladin-male-rear-stun.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[42,23,88,124,0,0,160,160],[201,31,83,116,160,0,160,160],[356,28,94,120,320,0,160,160],[519,25,91,123,480,0,160,160],[680,28,90,120,640,0,160,160],[841,29,87,119,800,0,160,160]]}}}}};
+// Joint anchors and silhouettes in each 160px walk / idle cell.
+root.RemnantPaladinMaleMotion.rhythm={breath:2870,cloth:.72,weight:1.08,fall:865,
+ front:{hip:86,torso:[0,0,160,0,160,117,111,117,105,102,94,94,84,110,83,120,71,127,0,127],
+  thigh:[77,87,101,90,103,117,84,119,79,110],upper:[88,91,95,114],
+  shin:[65,119,78,119,74,133,75,149,59,149,62,132],lower:[71,121,67,147]},
+ rear:{hip:84,torso:[0,0,160,0,160,130,108,130,107,116,94,113,89,110,74,118,0,118],
+  thigh:[79,90,103,93,94,116,83,123,73,116],upper:[89,94,84,119],
+  shin:[92,107,106,107,107,137,115,143,113,149,90,149,92,135,90,118],lower:[99,112,99,146]}};
 })(globalThis);
 
 ;
@@ -7002,6 +7306,14 @@ root.RemnantPaladinMaleMotion={"classId":"Paladin","gender":"male","pace":0.94,"
 'use strict';
 // Authored body poses, isolated from every other class and gender.
 root.RemnantPaladinFemaleMotion={"classId":"Paladin","gender":"female","pace":0.98,"idleMs":215,"stunMs":220,"views":{"front":{"sheet":"paladin-female-front","clips":{"idle":{"sheet":"paladin-female-front-idle","file":"actor-paladin-female-front-idle.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[50,19,84,129,0,0,160,160],[210,19,85,129,160,0,160,160],[372,19,83,129,320,0,160,160],[532,21,82,128,480,0,160,160],[692,20,82,128,640,0,160,160],[852,21,83,128,800,0,160,160]]},"walk":{"sheet":"paladin-female-front-walk","file":"actor-paladin-female-front-walk.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[52,21,82,127,0,0,160,160],[209,23,85,126,160,0,160,160],[372,23,82,125,320,0,160,160],[535,23,80,126,480,0,160,160],[697,24,78,124,640,0,160,160],[852,24,82,124,800,0,160,160]]},"hammer":{"sheet":"paladin-female-front-hammer","file":"actor-paladin-female-front-hammer.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[50,20,84,128,0,0,160,160],[195,29,100,119,160,0,160,160],[370,12,91,137,320,0,160,160],[522,37,103,111,480,0,160,160],[677,45,110,103,640,0,160,160],[852,25,82,124,800,0,160,160]]},"bash":{"sheet":"paladin-female-front-bash","file":"actor-paladin-female-front-bash.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[50,22,84,126,0,0,160,160],[209,28,89,120,160,0,160,160],[367,30,81,118,320,0,160,160],[519,30,111,118,480,0,160,160],[669,38,121,111,640,0,160,160],[848,24,87,124,800,0,160,160]]},"prayer":{"sheet":"paladin-female-front-prayer","file":"actor-paladin-female-front-prayer.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[50,21,84,127,0,0,160,160],[211,29,85,119,160,0,160,160],[384,27,71,121,320,0,160,160],[540,21,75,127,480,0,160,160],[700,21,74,127,640,0,160,160],[856,22,79,127,800,0,160,160]]},"guard":{"sheet":"paladin-female-front-guard","file":"actor-paladin-female-front-guard.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[47,28,88,121,0,0,160,160],[205,32,88,116,160,0,160,160],[366,28,83,120,320,0,160,160],[524,40,86,109,480,0,160,160],[687,30,83,119,640,0,160,160],[851,22,84,126,800,0,160,160]]},"invoke":{"sheet":"paladin-female-front-invoke","file":"actor-paladin-female-front-invoke.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[52,22,82,127,0,0,160,160],[204,22,91,127,160,0,160,160],[376,6,76,143,320,0,160,160],[502,23,122,125,480,0,160,160],[667,23,109,126,640,0,160,160],[851,22,83,126,800,0,160,160]]},"leap":{"sheet":"paladin-female-front-leap","file":"actor-paladin-female-front-leap.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[38,49,100,99,0,0,160,160],[199,28,94,120,160,0,160,160],[373,38,77,110,320,0,160,160],[528,41,90,108,480,0,160,160],[677,59,94,90,640,0,160,160],[842,35,91,113,800,0,160,160]]},"hit":{"sheet":"paladin-female-front-hit","file":"actor-paladin-female-front-hit.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[39,20,91,128,0,0,160,160],[203,22,92,126,160,0,160,160],[356,24,96,124,320,0,160,160],[516,25,92,123,480,0,160,160],[679,22,89,126,640,0,160,160],[841,20,89,128,800,0,160,160]]},"stun":{"sheet":"paladin-female-front-stun","file":"actor-paladin-female-front-stun.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[44,25,81,124,0,0,160,160],[204,31,80,118,160,0,160,160],[359,23,89,126,320,0,160,160],[523,22,81,127,480,0,160,160],[681,23,83,126,640,0,160,160],[846,26,78,123,800,0,160,160]]}}},"rear":{"sheet":"paladin-female-rear","clips":{"idle":{"sheet":"paladin-female-rear-idle","file":"actor-paladin-female-rear-idle.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[54,19,82,128,0,0,160,160],[212,19,84,128,160,0,160,160],[373,19,82,128,320,0,160,160],[532,20,83,128,480,0,160,160],[693,19,83,128,640,0,160,160],[852,20,81,128,800,0,160,160]]},"walk":{"sheet":"paladin-female-rear-walk","file":"actor-paladin-female-rear-walk.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[54,20,79,128,0,0,160,160],[212,19,79,129,160,0,160,160],[373,19,75,129,320,0,160,160],[532,24,77,124,480,0,160,160],[689,20,86,128,640,0,160,160],[852,19,78,129,800,0,160,160]]},"hammer":{"sheet":"paladin-female-rear-hammer","file":"actor-paladin-female-rear-hammer.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[54,21,81,127,0,0,160,160],[197,24,100,124,160,0,160,160],[364,8,90,141,320,0,160,160],[517,30,99,118,480,0,160,160],[666,46,114,102,640,0,160,160],[852,21,80,127,800,0,160,160]]},"bash":{"sheet":"paladin-female-rear-bash","file":"actor-paladin-female-rear-bash.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[54,22,82,126,0,0,160,160],[208,25,85,123,160,0,160,160],[352,31,99,117,320,0,160,160],[505,27,121,121,480,0,160,160],[663,36,118,113,640,0,160,160],[852,23,81,125,800,0,160,160]]},"prayer":{"sheet":"paladin-female-rear-prayer","file":"actor-paladin-female-rear-prayer.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[55,22,80,126,0,0,160,160],[210,31,68,117,160,0,160,160],[368,33,69,115,320,0,160,160],[533,21,71,127,480,0,160,160],[694,23,83,125,640,0,160,160],[853,22,66,126,800,0,160,160]]},"guard":{"sheet":"paladin-female-rear-guard","file":"actor-paladin-female-rear-guard.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[54,22,81,126,0,0,160,160],[204,25,73,123,160,0,160,160],[361,24,75,124,320,0,160,160],[519,36,80,112,480,0,160,160],[682,26,77,122,640,0,160,160],[846,22,87,126,800,0,160,160]]},"invoke":{"sheet":"paladin-female-rear-invoke","file":"actor-paladin-female-rear-invoke.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[54,22,81,125,0,0,160,160],[195,22,88,126,160,0,160,160],[368,5,75,143,320,0,160,160],[500,24,111,123,480,0,160,160],[660,24,106,124,640,0,160,160],[843,22,90,125,800,0,160,160]]},"leap":{"sheet":"paladin-female-rear-leap","file":"actor-paladin-female-rear-leap.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[36,46,95,103,0,0,160,160],[189,26,92,122,160,0,160,160],[361,36,77,112,320,0,160,160],[517,37,95,112,480,0,160,160],[669,64,98,84,640,0,160,160],[840,27,81,121,800,0,160,160]]},"hit":{"sheet":"paladin-female-rear-hit","file":"actor-paladin-female-rear-hit.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[51,20,79,128,0,0,160,160],[198,20,91,129,160,0,160,160],[346,21,105,127,320,0,160,160],[513,22,101,126,480,0,160,160],[688,20,81,128,640,0,160,160],[852,20,79,128,800,0,160,160]]},"stun":{"sheet":"paladin-female-rear-stun","file":"actor-paladin-female-rear-stun.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[52,25,74,124,0,0,160,160],[213,32,71,117,160,0,160,160],[357,24,94,125,320,0,160,160],[523,22,87,127,480,0,160,160],[692,24,75,125,640,0,160,160],[853,27,72,122,800,0,160,160]]}}}}};
+// Joint anchors and silhouettes in each 160px walk / idle cell.
+root.RemnantPaladinFemaleMotion.rhythm={breath:2570,cloth:1.1,weight:.92,fall:790,
+ front:{hip:91,torso:[0,0,160,0,160,128,111,128,105,124,95,125,95,94,75,104,68,121,0,121],
+  thigh:[83,86,95,86,94,111,84,118,77,112],upper:[90,90,85,112],
+  shin:[82,103,94,104,91,116,82,137,82,149,70,149,73,132,76,114],lower:[86,108,76,147]},
+ rear:{boot:"hit",hip:92,torso:[0,0,160,0,160,126,97,126,95,121,89,107,76,99,72,125,66,125,0,120],
+  thigh:[80,87,95,88,94,110,84,119,78,116],upper:[89,90,86,115],
+  shin:[87,105,101,105,100,135,109,145,108,149,89,149,90,131,86,115],lower:[94,110,95,146]}};
 })(globalThis);
 
 ;
@@ -7014,6 +7326,45 @@ const bankNames=['idle','walk','hammer','bash','prayer','guard','invoke','leap',
 const clips={idle:{frames:row(0)},walk:{frames:row(1)},hammer:action(2),slam:action(2,{impact:[3,4],recovery:[5]}),bash:action(3),prayer:action(4),guard:action(5),invoke:action(6),leap:{frames:row(7),windup:[42,43],strike:[44,45],recover:[46,47]},landing:{frames:[45,46,47],windup:[45],strike:[45,46],recover:[47]},hit:{frames:row(8)},stun:{frames:row(9)},riposte:{frames:[32,33,20,21,22,23],windup:[32,33,20],strike:[21],recover:[22,23]}};
 const skills={attack:'hammer','paladin-smite':'hammer','paladin-shield':'guard','paladin-bash':'bash','paladin-blessing':'prayer','paladin-judgment':'invoke','paladin-leap':'leap','paladin-resilience':'guard','paladin-verdict':'hammer','paladin-divine-blessing':'prayer','paladin-amplify':'prayer','paladin-radiance':'invoke','paladin-heavenhammer':'slam','paladin-protection-seal':'guard','paladin-sanctuary':'invoke','paladin-edict':'hammer','paladin-purelight':'prayer','paladin-sunlight':'invoke','paladin-divine-sentence':'slam','paladin-celestial-dome':'guard','paladin-dragonquake':'slam','paladin-aftershock-hit':'slam'};
 const pack={classId:'Paladin',genders:{male:root.RemnantPaladinMaleMotion,female:root.RemnantPaladinFemaleMotion},bankNames,clips,skills,defaultClip:'hammer',received:{heal:'prayer',shield:'guard'},styles:{hammer:'hammer',heavy:'hammer',bash:'bash',verdict:'hammer',quake:'slam',radiance:'invoke',holybeam:'invoke',blessing:'prayer',heal:'prayer',energy:'prayer',shield:'guard',armor:'guard',counter:'guard'},effects:{divineBlessing:'prayer',damageWard:'guard',guardianSeal:'guard',pureLight:'prayer',sunlightWard:'guard',celestialDome:'guard'},hitMs:300};
+const clamp=t=>Math.min(1,Math.max(0,t)),ease=t=>{t=clamp(t);return t*t*(3-2*t);};
+// 0 preparation, 1 release, 2 impact, 3 rest. Leap and landing share
+// the same contact key across the transit / cast boundary.
+const times={
+ hammer:[0,.46,.94,1.62,2,2.87,3],slam:[0,.54,.97,1.78,2,2.94,3],
+ bash:[0,.6,.95,1.39,2.23,2.84,3],riposte:[0,.43,.95,1.26,2,2.85,3],
+ prayer:[0,.52,1,1.54,2.28,2.85,3],invoke:[0,.55,1,1.87,2.38,2.83,3],
+ guard:[0,.43,.93,1.44,2.24,2.9,3],leap:[0,.82,1.47,2.85],landing:[0,.54,2.84,3],
+ hit:[0,.12,.24,.48,.69,.95,1],down:[0,.12,.28,.51,.74,1]
+};
+pack.times=times;
+pack.castPose=function({p,r,cast,name,age,t,keys}){
+  const w=r.weight;
+  const load=ease(t)*(1-ease((t-1)/.55)),rest=1-ease(t-2),drive=ease((t-.96)/.8)*rest;
+  const power=w*({'paladin-dragonquake':1.32,'paladin-divine-sentence':1.22,'paladin-heavenhammer':1.15,'paladin-verdict':1.1,'paladin-edict':1.14,attack:.8}[cast.skillId]||1);
+  keys(t,['hammer','slam','bash','riposte'].includes(name)?.59:1);
+  if(name==='leap'||name==='landing'){
+   const airborne=name==='leap',lift=airborne?Math.sin(Math.PI*clamp(age/cast.duration)):0;
+   const brace=airborne?ease((t-1.6)/1.4):1-ease((t-.42)/2.48);
+   p.rise+=4*brace-3*lift;p.bend+=6*brace+3*lift;p.raise+=6*lift-4*brace;
+   p.trail-=r.cloth*(6*lift+4*brace);p.nod+=3*brace;
+  }else if(name==='guard'||name==='bash'||name==='riposte'){
+   const push=name==='guard'?drive:ease((t-.9)/.43)*rest;
+   p.bend+=5*push;p.hip+=(name==='guard'?0:4)*push-2*load;p.rise+=3*(load+push);
+   p.reach+=7*push;p.raise+=4*load;p.twist-=4*push;p.nod+=2*push;
+  }else if(name==='invoke'||name==='prayer'){
+   const high=name==='invoke',light=ease((t-.28)/1.36)*rest;
+   p.rise+=3*load-4*light;p.bend+=(high?-3:2)*light;p.raise+=(high?8:5)*light;
+   p.reach+=(high?2:5)*light;p.nod-=2*light;p.twist+=3*light;
+  }else{
+   const heavy=name==='slam',strike=ease((t-1.17)/(heavy?.78:.5))*rest;
+   p.bend+=power*(7*strike-4*load);p.hip+=power*(4*strike-2*load);
+   p.raise+=(heavy?8:5)*load-5*strike;p.reach+=power*(6*strike-3*load);
+   p.rise+=(heavy?6:3)*strike-2*load;p.twist+=5*(load-strike);p.nod+=2*strike;
+  }
+  p.trail-=r.cloth*(3*load+5*drive);
+};
+pack.samplePose=root.RemnantClassMotion.articulatedPose;
+pack.strideImage=root.RemnantClassMotion.strideImage;
 root.RemnantPaladinMotion=pack;root.RemnantClassMotion.register('Paladin',pack);
 })(globalThis);
 
@@ -7023,6 +7374,14 @@ root.RemnantPaladinMotion=pack;root.RemnantClassMotion.register('Paladin',pack);
 'use strict';
 // Authored body poses, isolated from every other class and gender.
 root.RemnantRogueMaleMotion={"classId":"Rogue","gender":"male","pace":1.16,"idleMs":205,"stunMs":210,"views":{"front":{"sheet":"rogue-male-front","clips":{"idle":{"sheet":"rogue-male-front-idle","file":"actor-rogue-male-front-idle.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[56,19,78,130,0,0,160,160],[221,20,76,129,160,0,160,160],[385,17,76,132,320,0,160,160],[547,17,75,132,480,0,160,160],[707,21,73,128,640,0,160,160],[865,21,71,128,800,0,160,160]]},"walk":{"sheet":"rogue-male-front-walk","file":"actor-rogue-male-front-walk.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[52,22,86,127,0,0,160,160],[215,22,87,126,160,0,160,160],[373,20,85,128,320,0,160,160],[533,21,83,127,480,0,160,160],[682,23,87,126,640,0,160,160],[846,25,82,124,800,0,160,160]]},"slash":{"sheet":"rogue-male-front-slash","file":"actor-rogue-male-front-slash.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[52,18,75,130,0,0,160,160],[211,22,85,127,160,0,160,160],[369,19,72,129,320,0,160,160],[510,28,115,121,480,0,160,160],[670,26,121,125,640,0,160,160],[849,23,86,126,800,0,160,160]]},"thrust":{"sheet":"rogue-male-front-thrust","file":"actor-rogue-male-front-thrust.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[48,22,81,126,0,0,160,160],[207,28,92,120,160,0,160,160],[367,26,94,122,320,0,160,160],[499,45,132,105,480,0,160,160],[682,33,102,115,640,0,160,160],[862,22,74,126,800,0,160,160]]},"throw":{"sheet":"rogue-male-front-throw","file":"actor-rogue-male-front-throw.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[47,21,81,127,0,0,160,160],[205,21,91,127,160,0,160,160],[353,19,107,129,320,0,160,160],[513,30,117,119,480,0,160,160],[678,35,105,114,640,0,160,160],[853,23,83,126,800,0,160,160]]},"smoke":{"sheet":"rogue-male-front-smoke","file":"actor-rogue-male-front-smoke.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[47,23,82,125,0,0,160,160],[203,26,94,122,160,0,160,160],[352,20,100,129,320,0,160,160],[507,31,118,117,480,0,160,160],[673,51,106,97,640,0,160,160],[852,22,83,127,800,0,160,160]]},"dash":{"sheet":"rogue-male-front-dash","file":"actor-rogue-male-front-dash.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[48,22,79,126,0,0,160,160],[194,34,90,116,160,0,160,160],[343,50,120,99,320,0,160,160],[504,63,124,91,480,0,160,160],[680,34,99,115,640,0,160,160],[853,22,84,127,800,0,160,160]]},"enchant":{"sheet":"rogue-male-front-enchant","file":"actor-rogue-male-front-enchant.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[49,21,81,128,0,0,160,160],[207,22,72,127,160,0,160,160],[368,20,73,128,320,0,160,160],[500,17,131,132,480,0,160,160],[678,20,105,128,640,0,160,160],[856,22,79,126,800,0,160,160]]},"flurry":{"sheet":"rogue-male-front-flurry","file":"actor-rogue-male-front-flurry.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[43,20,89,128,0,0,160,160],[207,25,94,123,160,0,160,160],[360,24,107,125,320,0,160,160],[521,22,99,126,480,0,160,160],[669,25,118,123,640,0,160,160],[851,21,87,128,800,0,160,160]]},"fan":{"sheet":"rogue-male-front-fan","file":"actor-rogue-male-front-fan.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[43,19,90,129,0,0,160,160],[207,21,78,127,160,0,160,160],[364,21,85,127,320,0,160,160],[507,25,120,123,480,0,160,160],[672,23,115,125,640,0,160,160],[849,19,87,129,800,0,160,160]]},"hit":{"sheet":"rogue-male-front-hit","file":"actor-rogue-male-front-hit.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[42,20,91,128,0,0,160,160],[208,20,93,128,160,0,160,160],[360,20,107,128,320,0,160,160],[516,33,104,116,480,0,160,160],[677,29,98,119,640,0,160,160],[846,21,88,127,800,0,160,160]]},"stun":{"sheet":"rogue-male-front-stun","file":"actor-rogue-male-front-stun.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[44,25,88,124,0,0,160,160],[206,31,86,117,160,0,160,160],[359,26,104,122,320,0,160,160],[517,22,98,126,480,0,160,160],[677,25,96,123,640,0,160,160],[845,28,84,120,800,0,160,160]]}}},"rear":{"sheet":"rogue-male-rear","clips":{"idle":{"sheet":"rogue-male-rear-idle","file":"actor-rogue-male-rear-idle.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[50,19,75,129,0,0,160,160],[215,20,76,128,160,0,160,160],[382,20,74,128,320,0,160,160],[545,21,75,127,480,0,160,160],[707,24,75,124,640,0,160,160],[866,24,75,124,800,0,160,160]]},"walk":{"sheet":"rogue-male-rear-walk","file":"actor-rogue-male-rear-walk.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[50,23,80,125,0,0,160,160],[210,21,86,128,160,0,160,160],[374,21,85,127,320,0,160,160],[525,23,91,125,480,0,160,160],[688,25,88,123,640,0,160,160],[859,25,73,123,800,0,160,160]]},"slash":{"sheet":"rogue-male-rear-slash","file":"actor-rogue-male-rear-slash.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[49,23,82,125,0,0,160,160],[200,21,90,128,160,0,160,160],[363,20,77,129,320,0,160,160],[508,28,121,121,480,0,160,160],[664,25,125,124,640,0,160,160],[853,23,84,125,800,0,160,160]]},"thrust":{"sheet":"rogue-male-rear-thrust","file":"actor-rogue-male-rear-thrust.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[50,24,81,125,0,0,160,160],[201,28,91,121,160,0,160,160],[353,29,97,119,320,0,160,160],[496,41,133,109,480,0,160,160],[672,37,114,112,640,0,160,160],[855,24,81,125,800,0,160,160]]},"throw":{"sheet":"rogue-male-rear-throw","file":"actor-rogue-male-rear-throw.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[50,22,81,125,0,0,160,160],[201,21,92,127,160,0,160,160],[353,19,103,129,320,0,160,160],[504,28,122,120,480,0,160,160],[671,29,116,119,640,0,160,160],[853,23,81,125,800,0,160,160]]},"smoke":{"sheet":"rogue-male-rear-smoke","file":"actor-rogue-male-rear-smoke.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[50,22,78,126,0,0,160,160],[200,26,92,123,160,0,160,160],[353,21,99,128,320,0,160,160],[495,31,123,118,480,0,160,160],[667,36,118,112,640,0,160,160],[853,24,79,125,800,0,160,160]]},"dash":{"sheet":"rogue-male-rear-dash","file":"actor-rogue-male-rear-dash.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[49,23,81,125,0,0,160,160],[186,36,91,112,160,0,160,160],[334,48,122,103,320,0,160,160],[492,56,135,100,480,0,160,160],[677,33,103,115,640,0,160,160],[855,25,84,124,800,0,160,160]]},"enchant":{"sheet":"rogue-male-rear-enchant","file":"actor-rogue-male-rear-enchant.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[50,23,81,126,0,0,160,160],[201,22,75,127,160,0,160,160],[360,21,79,129,320,0,160,160],[492,23,137,127,480,0,160,160],[676,23,97,126,640,0,160,160],[854,24,78,125,800,0,160,160]]},"flurry":{"sheet":"rogue-male-rear-flurry","file":"actor-rogue-male-rear-flurry.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[45,20,87,128,0,0,160,160],[201,30,98,118,160,0,160,160],[353,21,107,127,320,0,160,160],[511,23,116,125,480,0,160,160],[676,29,111,120,640,0,160,160],[851,23,88,125,800,0,160,160]]},"fan":{"sheet":"rogue-male-rear-fan","file":"actor-rogue-male-rear-fan.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[45,21,87,127,0,0,160,160],[198,26,88,122,160,0,160,160],[361,23,86,126,320,0,160,160],[504,24,123,125,480,0,160,160],[667,27,120,122,640,0,160,160],[849,22,88,127,800,0,160,160]]},"hit":{"sheet":"rogue-male-rear-hit","file":"actor-rogue-male-rear-hit.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[45,21,87,127,0,0,160,160],[205,27,94,121,160,0,160,160],[361,23,102,125,320,0,160,160],[506,33,112,115,480,0,160,160],[675,31,101,117,640,0,160,160],[847,22,91,126,800,0,160,160]]},"stun":{"sheet":"rogue-male-rear-stun","file":"actor-rogue-male-rear-stun.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[44,24,88,124,0,0,160,160],[203,31,81,117,160,0,160,160],[363,23,88,125,320,0,160,160],[517,25,91,123,480,0,160,160],[673,26,92,122,640,0,160,160],[845,30,85,118,800,0,160,160]]}}}}};
+// Walk torso, knee and boot anchors in the two painted views.
+root.RemnantRogueMaleMotion.rhythm={breath:2180,cloth:1.12,weight:1.03,fall:680,stride:30,lift:21,
+ front:{hip:93,torso:[0,0,160,0,160,108,112,108,99,96,89,106,80,110,80,118,0,117],
+  thigh:[96,89,109,93,113,114,108,124,97,122,90,111],upper:[100,94,104,118],
+  shin:[99,115,114,115,113,134,125,144,125,149,101,149,101,133],lower:[106,119,107,146]},
+ rear:{hip:82,torso:[0,0,160,0,160,126,115,126,109,108,97,105,93,99,89,110,77,104,61,124,0,124],
+  thigh:[91,90,107,94,111,118,99,124,94,115],upper:[98,94,104,118],
+  shin:[90,111,109,111,108,135,116,144,115,149,94,149,94,133],lower:[100,116,101,146]}};
 })(globalThis);
 
 ;
@@ -7031,6 +7390,14 @@ root.RemnantRogueMaleMotion={"classId":"Rogue","gender":"male","pace":1.16,"idle
 'use strict';
 // Authored body poses, isolated from every other class and gender.
 root.RemnantRogueFemaleMotion={"classId":"Rogue","gender":"female","pace":1.2,"idleMs":195,"stunMs":200,"views":{"front":{"sheet":"rogue-female-front","clips":{"idle":{"sheet":"rogue-female-front-idle","file":"actor-rogue-female-front-idle.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[58,20,70,128,0,0,160,160],[218,18,69,130,160,0,160,160],[375,17,70,132,320,0,160,160],[538,20,71,129,480,0,160,160],[700,20,70,129,640,0,160,160],[859,21,71,127,800,0,160,160]]},"walk":{"sheet":"rogue-female-front-walk","file":"actor-rogue-female-front-walk.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[53,20,72,129,0,0,160,160],[211,18,73,130,160,0,160,160],[376,18,70,131,320,0,160,160],[533,19,74,129,480,0,160,160],[693,21,75,128,640,0,160,160],[859,20,70,128,800,0,160,160]]},"slash":{"sheet":"rogue-female-front-slash","file":"actor-rogue-female-front-slash.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[52,25,77,123,0,0,160,160],[209,30,71,118,160,0,160,160],[366,26,88,122,320,0,160,160],[526,32,91,117,480,0,160,160],[671,38,114,111,640,0,160,160],[856,28,72,120,800,0,160,160]]},"thrust":{"sheet":"rogue-female-front-thrust","file":"actor-rogue-female-front-thrust.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[53,33,78,115,0,0,160,160],[212,42,79,106,160,0,160,160],[364,34,88,114,320,0,160,160],[514,43,111,105,480,0,160,160],[684,39,89,109,640,0,160,160],[855,32,78,116,800,0,160,160]]},"throw":{"sheet":"rogue-female-front-throw","file":"actor-rogue-female-front-throw.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[53,30,76,119,0,0,160,160],[212,32,78,117,160,0,160,160],[368,27,82,121,320,0,160,160],[523,28,94,120,480,0,160,160],[682,28,79,120,640,0,160,160],[856,33,75,115,800,0,160,160]]},"smoke":{"sheet":"rogue-female-front-smoke","file":"actor-rogue-female-front-smoke.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[44,31,82,117,0,0,160,160],[209,30,85,118,160,0,160,160],[366,27,90,121,320,0,160,160],[522,36,97,113,480,0,160,160],[684,47,93,101,640,0,160,160],[860,27,75,121,800,0,160,160]]},"dash":{"sheet":"rogue-female-front-dash","file":"actor-rogue-female-front-dash.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[49,51,68,98,0,0,160,160],[197,56,77,92,160,0,160,160],[343,64,104,84,320,0,160,160],[506,73,119,85,480,0,160,160],[684,62,95,86,640,0,160,160],[850,46,82,102,800,0,160,160]]},"enchant":{"sheet":"rogue-female-front-enchant","file":"actor-rogue-female-front-enchant.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[46,35,87,114,0,0,160,160],[220,32,50,116,160,0,160,160],[384,32,47,116,320,0,160,160],[503,34,122,115,480,0,160,160],[686,36,88,113,640,0,160,160],[856,35,77,114,800,0,160,160]]},"flurry":{"sheet":"rogue-female-front-flurry","file":"actor-rogue-female-front-flurry.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[46,20,83,129,0,0,160,160],[198,30,90,119,160,0,160,160],[352,20,114,129,320,0,160,160],[520,20,103,129,480,0,160,160],[672,34,117,115,640,0,160,160],[847,21,86,128,800,0,160,160]]},"fan":{"sheet":"rogue-female-front-fan","file":"actor-rogue-female-front-fan.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[46,20,83,128,0,0,160,160],[204,21,74,127,160,0,160,160],[366,28,70,120,320,0,160,160],[507,28,121,120,480,0,160,160],[674,28,113,120,640,0,160,160],[850,20,81,128,800,0,160,160]]},"hit":{"sheet":"rogue-female-front-hit","file":"actor-rogue-female-front-hit.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[46,20,83,128,0,0,160,160],[207,21,82,127,160,0,160,160],[354,18,102,130,320,0,160,160],[515,36,93,112,480,0,160,160],[683,37,91,111,640,0,160,160],[849,20,83,128,800,0,160,160]]},"stun":{"sheet":"rogue-female-front-stun","file":"actor-rogue-female-front-stun.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[48,24,76,124,0,0,160,160],[206,30,75,118,160,0,160,160],[360,20,83,128,320,0,160,160],[524,20,83,128,480,0,160,160],[691,23,77,125,640,0,160,160],[851,27,71,121,800,0,160,160]]}}},"rear":{"sheet":"rogue-female-rear","clips":{"idle":{"sheet":"rogue-female-rear-idle","file":"actor-rogue-female-rear-idle.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[49,22,71,127,0,0,160,160],[213,20,67,128,160,0,160,160],[373,18,70,131,320,0,160,160],[535,18,66,130,480,0,160,160],[695,20,63,128,640,0,160,160],[856,23,65,125,800,0,160,160]]},"walk":{"sheet":"rogue-female-rear-walk","file":"actor-rogue-female-rear-walk.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[46,19,73,129,0,0,160,160],[204,16,79,132,160,0,160,160],[369,14,75,135,320,0,160,160],[525,22,76,127,480,0,160,160],[685,22,80,126,640,0,160,160],[854,19,66,129,800,0,160,160]]},"slash":{"sheet":"rogue-female-rear-slash","file":"actor-rogue-female-rear-slash.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[48,23,74,125,0,0,160,160],[202,24,74,124,160,0,160,160],[359,24,88,124,320,0,160,160],[512,26,99,122,480,0,160,160],[666,40,120,116,640,0,160,160],[852,24,73,124,800,0,160,160]]},"thrust":{"sheet":"rogue-female-rear-thrust","file":"actor-rogue-female-rear-thrust.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[50,27,70,121,0,0,160,160],[204,47,79,101,160,0,160,160],[359,36,87,112,320,0,160,160],[510,44,116,103,480,0,160,160],[677,45,93,103,640,0,160,160],[852,29,70,119,800,0,160,160]]},"throw":{"sheet":"rogue-female-rear-throw","file":"actor-rogue-female-rear-throw.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[50,27,70,122,0,0,160,160],[209,29,73,120,160,0,160,160],[370,25,72,124,320,0,160,160],[521,26,93,123,480,0,160,160],[681,27,76,122,640,0,160,160],[853,26,71,123,800,0,160,160]]},"smoke":{"sheet":"rogue-female-rear-smoke","file":"actor-rogue-female-rear-smoke.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[43,23,76,126,0,0,160,160],[208,25,78,124,160,0,160,160],[365,17,81,131,320,0,160,160],[515,27,101,122,480,0,160,160],[676,41,96,108,640,0,160,160],[854,23,74,126,800,0,160,160]]},"dash":{"sheet":"rogue-female-rear-dash","file":"actor-rogue-female-rear-dash.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[42,50,76,99,0,0,160,160],[196,57,80,92,160,0,160,160],[340,60,109,89,320,0,160,160],[495,74,131,86,480,0,160,160],[683,61,92,87,640,0,160,160],[848,45,85,103,800,0,160,160]]},"enchant":{"sheet":"rogue-female-rear-enchant","file":"actor-rogue-female-rear-enchant.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[45,32,77,117,0,0,160,160],[211,30,58,119,160,0,160,160],[378,31,51,117,320,0,160,160],[502,32,124,117,480,0,160,160],[681,32,91,117,640,0,160,160],[852,32,74,117,800,0,160,160]]},"flurry":{"sheet":"rogue-female-rear-flurry","file":"actor-rogue-female-rear-flurry.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[40,20,85,128,0,0,160,160],[192,33,93,115,160,0,160,160],[345,19,124,129,320,0,160,160],[509,21,107,127,480,0,160,160],[666,39,123,109,640,0,160,160],[847,21,85,127,800,0,160,160]]},"fan":{"sheet":"rogue-female-rear-fan","file":"actor-rogue-female-rear-fan.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[40,20,85,128,0,0,160,160],[200,23,88,125,160,0,160,160],[358,29,77,119,320,0,160,160],[510,23,117,125,480,0,160,160],[674,28,113,120,640,0,160,160],[846,20,86,128,800,0,160,160]]},"hit":{"sheet":"rogue-female-rear-hit","file":"actor-rogue-female-rear-hit.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[40,20,85,128,0,0,160,160],[203,25,79,123,160,0,160,160],[352,21,103,127,320,0,160,160],[503,39,102,109,480,0,160,160],[675,42,100,107,640,0,160,160],[847,20,86,128,800,0,160,160]]},"stun":{"sheet":"rogue-female-rear-stun","file":"actor-rogue-female-rear-stun.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[42,20,83,127,0,0,160,160],[202,28,75,120,160,0,160,160],[351,22,83,126,320,0,160,160],[519,20,84,128,480,0,160,160],[671,27,93,121,640,0,160,160],[846,26,76,121,800,0,160,160]]}}}}};
+// Walk torso, knee and boot anchors in the two painted views.
+root.RemnantRogueFemaleMotion.rhythm={breath:2040,cloth:1.24,weight:.96,fall:640,stride:29,lift:22,
+ front:{hip:89,torso:[0,0,160,0,160,116,101,116,98,100,88,90,83,105,72,116,66,122,0,122],
+  thigh:[86,84,95,91,97,112,94,121,83,121,82,106],upper:[90,90,90,117],
+  shin:[94,111,107,111,107,137,119,144,118,149,98,149,96,134],lower:[101,117,103,146]},
+ rear:{hip:86,torso:[0,0,160,0,160,118,106,118,103,104,91,99,87,109,72,115,65,122,0,122],
+  thigh:[91,91,102,93,101,111,93,122,82,123,86,106],upper:[96,95,90,118],
+  shin:[89,111,105,111,104,135,112,144,111,149,92,149,92,134],lower:[97,116,98,146]}};
 })(globalThis);
 
 ;
@@ -7043,6 +7410,59 @@ const bankNames=['idle','walk','slash','thrust','throw','smoke','dash','enchant'
 const clips={idle:{frames:row(0)},walk:{frames:row(1)},slash:action(2),thrust:action(3),throw:action(4),smoke:action(5),dash:action(6),enchant:action(7),flurry:action(8,{windup:[0,1],impact:[2,3],recovery:[4,5]}),fan:action(9),hit:{frames:row(10)},stun:{frames:row(11)},riposte:{frames:[37,38,14,15,16,17],windup:[37,38,14],strike:[15],recover:[16,17]}};
 const skills={attack:'slash','rogue-dagger':'throw','rogue-evasion':'dash','rogue-finisher':'throw','rogue-keen':'enchant','rogue-step':'dash','rogue-backstab':'thrust','rogue-enchant':'enchant','rogue-assassinate':'thrust','rogue-trial':'enchant','rogue-mirage':'enchant','rogue-storm':'fan','rogue-opportunist':'thrust','rogue-smoke':'smoke','rogue-celestial-step':'dash','rogue-poison-twin':'flurry','rogue-void-step':'enchant','rogue-blade-fan':'fan','rogue-heartbreak':'thrust','rogue-reprisal':'throw','rogue-reprisal-hit':'throw','rogue-death-seal':'enchant'};
 const pack={classId:'Rogue',genders:{male:root.RemnantRogueMaleMotion,female:root.RemnantRogueFemaleMotion},bankNames,clips,skills,defaultClip:'slash',received:{heal:'enchant',shield:'enchant'},moves:{'rogue-void-step':'dash'},reactions:{'rogue-reprisal-hit':'throw'},styles:{stab:'thrust',heavy:'thrust',cleave:'slash',dagger:'throw',daggerstorm:'fan',smoke:'smoke',step:'dash',evade:'dash',assassinate:'thrust',enchant:'enchant',mirage:'enchant',curse:'enchant',heal:'enchant',energy:'enchant',blessing:'enchant',shield:'enchant',armor:'enchant'},effects:{evasionBuff:'dash',nextMove:'dash',enchant:'enchant',mirage:'enchant',executionStep:'enchant',celestialStep:'enchant'},hitMs:260};
+// Key times on the VFX clock: windup 0–1, travel 1–2, recovery 2–3.
+pack.times={
+ slash:[0,.53,.96,1.3,1.76,2.86,3],thrust:[0,.48,.96,1.6,2.11,2.89,3],
+ throw:[0,.32,.68,1,1.65,2.78,3],smoke:[0,.32,.67,1,1.81,2.85,3],
+ dash:[0,.42,.86,1.46,2.19,2.87,3],enchant:[0,.54,.96,1.48,2.16,2.85,3],
+ flurry:[0,.66,1.24,1.55,1.98,2.87,3],fan:[0,.42,.76,1,1.73,2.89,3],
+ riposte:[0,.41,.81,1.09,1.7,2.82,3],hit:[0,.1,.24,.46,.7,.95,1],down:[0,.11,.24,.44,.69,1]
+};
+const ease=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x);};
+pack.transits={'rogue-assassinate':'dash'};
+pack.samplePose=root.RemnantClassMotion.articulatedPose;
+pack.strideImage=root.RemnantClassMotion.strideImage;
+pack.adjustPose=(p,name,phase,r)=>{
+ if(name==='idle'){
+  p.bend+=1.4*Math.sin(phase-.52);p.hip+=1.15*Math.sin(phase-.9);
+  p.twist+=2*Math.sin(phase+.3);p.rise+=1.5;
+ }else if(name==='walk'){
+  const lean=Math.min(1,Math.abs(p.trail)/4);p.bend+=3.2*lean;p.twist*=1.45;p.reach*=1.46;p.trail-=2*r.cloth*lean;
+ }else if(name==='hit'){p.bend*=1.32;p.nod*=1.22;}
+ else if(name==='stun'){p.bend*=1.4;p.nod*=1.25;p.rise+=1.6;}
+};
+pack.castPose=({p,r,cast,name,t,keys,u})=>{
+ const id=cast.skillId;
+ // The movement path, including short dashes, determines the takeoff and landing.
+ if(cast.moveClip)t=3*Math.min(1,Math.max(0,((u.fxStride??cast.moveStride)-cast.moveStride)/cast.moveDistance));
+ const pulse=(start,peak,end)=>ease((t-start)/(peak-start))*(1-ease((t-peak)/(end-peak)));
+ const load=pulse(0,.83,1.32),drive=pulse(.91,1.63,2.96),flick=pulse(.56,1.02,2.43);
+ const power=r.weight*({'rogue-heartbreak':1.21,'rogue-assassinate':1.15,'rogue-finisher':1.17,'rogue-opportunist':1.1,'rogue-reprisal-hit':.84}[id]||1);
+ keys(t,name==='enchant'||name==='smoke'?.94:.61);
+ if(name==='dash'){
+  const leap=pulse(.68,1.44,2.21),land=pulse(1.65,2.2,3);
+  p.bend+=6*leap+3*load;p.hip+=4*leap-2*load;p.rise+=5*load-4*leap+5*land;
+  p.reach+=5*leap;p.raise-=3*land;p.nod+=2*land;p.trail-=8*leap*r.cloth;
+ }else if(name==='throw'||name==='smoke'||name==='fan'){
+  const spread=name==='fan',duck=name==='smoke'?pulse(1.13,1.8,2.85):0;
+  p.bend+=power*(6*flick-3*load);p.hip+=3*flick-2*load;
+  p.twist+=(spread?10:5)*(flick-load);p.raise+=5*load-3*duck;
+  p.reach+=(spread?3:8)*flick-4*load;p.rise+=5*duck-2*flick;
+ }else if(name==='enchant'){
+  const open=pulse(.87,1.64,2.95);
+  p.bend+=2*load-3*open;p.rise+=3*load-4*open;p.twist+=7*open-3*load;
+  p.raise+=6*open;p.nod-=2*open;p.reach+=(id==='rogue-death-seal'?6:2)*open;
+ }else if(name==='flurry'){
+  const first=pulse(.77,1.25,1.6),second=pulse(1.48,1.97,2.9);
+  p.twist+=9*(first-second);p.reach+=7*(first+second);p.raise+=4*first-5*second;
+  p.bend+=5*first+7*second;p.hip+=3*drive;p.rise+=4*second-2*first;
+ }else{
+  const stab=name==='thrust',force=power*drive;
+  p.bend+=7*force-4*load;p.hip+=5*force-2*load;p.reach+=(stab?9:5)*force-4*load;
+  p.twist+=(stab?4:9)*(load-force);p.raise+=3*load-2*force;p.rise+=4*load+2*force;
+ }
+ p.trail-=r.cloth*(3*load+4*drive);p.nod+=load-drive;
+};
 root.RemnantRogueMotion=pack;root.RemnantClassMotion.register('Rogue',pack);
 })(globalThis);
 
@@ -7052,6 +7472,14 @@ root.RemnantRogueMotion=pack;root.RemnantClassMotion.register('Rogue',pack);
 'use strict';
 // Authored body poses, isolated from every other class and gender.
 root.RemnantRangerMaleMotion={"classId":"Ranger","gender":"male","pace":1.04,"idleMs":215,"stunMs":220,"views":{"front":{"sheet":"ranger-male-front","clips":{"idle":{"sheet":"ranger-male-front-idle","file":"actor-ranger-male-front-idle.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[50,20,94,129,0,0,160,160],[203,20,92,128,160,0,160,160],[357,19,93,129,320,0,160,160],[514,21,92,128,480,0,160,160],[676,21,83,128,640,0,160,160],[832,22,82,126,800,0,160,160]]},"walk":{"sheet":"ranger-male-front-walk","file":"actor-ranger-male-front-walk.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[50,26,89,122,0,0,160,160],[202,23,92,126,160,0,160,160],[356,23,94,125,320,0,160,160],[517,23,86,125,480,0,160,160],[670,24,92,125,640,0,160,160],[829,25,86,124,800,0,160,160]]},"shoot":{"sheet":"ranger-male-front-shoot","file":"actor-ranger-male-front-shoot.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[51,23,90,126,0,0,160,160],[199,28,90,121,160,0,160,160],[350,19,107,129,320,0,160,160],[501,20,103,128,480,0,160,160],[657,22,106,126,640,0,160,160],[824,25,91,123,800,0,160,160]]},"power":{"sheet":"ranger-male-front-power","file":"actor-ranger-male-front-power.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[53,22,88,127,0,0,160,160],[194,28,96,121,160,0,160,160],[342,17,111,132,320,0,160,160],[496,18,109,131,480,0,160,160],[652,22,112,127,640,0,160,160],[821,25,95,123,800,0,160,160]]},"rain":{"sheet":"ranger-male-front-rain","file":"actor-ranger-male-front-rain.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[53,23,88,126,0,0,160,160],[203,19,91,130,160,0,160,160],[351,13,91,135,320,0,160,160],[508,16,90,133,480,0,160,160],[666,19,92,129,640,0,160,160],[828,25,88,123,800,0,160,160]]},"trap":{"sheet":"ranger-male-front-trap","file":"actor-ranger-male-front-trap.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[53,23,88,126,0,0,160,160],[199,45,94,104,160,0,160,160],[350,60,93,88,320,0,160,160],[507,63,89,86,480,0,160,160],[662,36,100,113,640,0,160,160],[827,22,88,126,800,0,160,160]]},"smoke":{"sheet":"ranger-male-front-smoke","file":"actor-ranger-male-front-smoke.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[53,24,88,125,0,0,160,160],[205,22,85,126,160,0,160,160],[353,21,89,127,320,0,160,160],[505,21,103,128,480,0,160,160],[666,25,93,123,640,0,160,160],[825,24,91,125,800,0,160,160]]},"retreat":{"sheet":"ranger-male-front-retreat","file":"actor-ranger-male-front-retreat.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[53,22,88,126,0,0,160,160],[201,38,88,110,160,0,160,160],[346,34,92,114,320,0,160,160],[507,34,87,114,480,0,160,160],[661,30,95,118,640,0,160,160],[824,26,94,122,800,0,160,160]]},"focus":{"sheet":"ranger-male-front-focus","file":"actor-ranger-male-front-focus.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[51,19,93,129,0,0,160,160],[207,21,92,127,160,0,160,160],[355,21,101,127,320,0,160,160],[511,13,97,135,480,0,160,160],[669,21,98,127,640,0,160,160],[830,21,90,128,800,0,160,160]]},"twin":{"sheet":"ranger-male-front-twin","file":"actor-ranger-male-front-twin.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[49,25,95,123,0,0,160,160],[196,19,109,129,160,0,160,160],[351,19,110,129,320,0,160,160],[511,18,105,129,480,0,160,160],[659,18,112,129,640,0,160,160],[827,27,97,122,800,0,160,160]]},"hit":{"sheet":"ranger-male-front-hit","file":"actor-ranger-male-front-hit.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[50,24,93,124,0,0,160,160],[199,23,93,125,160,0,160,160],[355,23,98,126,320,0,160,160],[509,38,103,111,480,0,160,160],[666,28,99,121,640,0,160,160],[833,21,91,127,800,0,160,160]]},"stun":{"sheet":"ranger-male-front-stun","file":"actor-ranger-male-front-stun.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[50,24,87,125,0,0,160,160],[205,31,89,118,160,0,160,160],[360,20,92,128,320,0,160,160],[516,23,91,126,480,0,160,160],[671,27,97,122,640,0,160,160],[833,26,90,122,800,0,160,160]]}}},"rear":{"sheet":"ranger-male-rear","clips":{"idle":{"sheet":"ranger-male-rear-idle","file":"actor-ranger-male-rear-idle.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[57,20,74,129,0,0,160,160],[215,19,74,129,160,0,160,160],[374,20,72,128,320,0,160,160],[532,20,73,129,480,0,160,160],[690,20,72,128,640,0,160,160],[848,20,71,128,800,0,160,160]]},"walk":{"sheet":"ranger-male-rear-walk","file":"actor-ranger-male-rear-walk.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[56,21,79,127,0,0,160,160],[204,21,91,127,160,0,160,160],[353,28,99,120,320,0,160,160],[516,23,95,125,480,0,160,160],[679,24,90,124,640,0,160,160],[850,25,77,123,800,0,160,160]]},"shoot":{"sheet":"ranger-male-rear-shoot","file":"actor-ranger-male-rear-shoot.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[50,21,82,127,0,0,160,160],[196,21,87,128,160,0,160,160],[354,17,88,132,320,0,160,160],[507,18,95,130,480,0,160,160],[664,23,97,125,640,0,160,160],[838,22,85,126,800,0,160,160]]},"power":{"sheet":"ranger-male-rear-power","file":"actor-ranger-male-rear-power.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[45,21,84,127,0,0,160,160],[183,27,104,121,160,0,160,160],[340,14,108,134,320,0,160,160],[494,14,109,135,480,0,160,160],[652,24,112,125,640,0,160,160],[835,21,86,127,800,0,160,160]]},"rain":{"sheet":"ranger-male-rear-rain","file":"actor-ranger-male-rear-rain.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[50,23,82,125,0,0,160,160],[191,22,92,126,160,0,160,160],[346,13,88,135,320,0,160,160],[510,14,82,134,480,0,160,160],[657,20,97,128,640,0,160,160],[842,23,84,125,800,0,160,160]]},"trap":{"sheet":"ranger-male-rear-trap","file":"actor-ranger-male-rear-trap.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[49,22,82,127,0,0,160,160],[191,48,86,101,160,0,160,160],[345,63,96,85,320,0,160,160],[499,69,108,80,480,0,160,160],[661,39,100,109,640,0,160,160],[838,21,86,127,800,0,160,160]]},"smoke":{"sheet":"ranger-male-rear-smoke","file":"actor-ranger-male-rear-smoke.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[46,22,84,126,0,0,160,160],[186,21,89,127,160,0,160,160],[355,22,81,127,320,0,160,160],[500,20,99,129,480,0,160,160],[654,23,103,125,640,0,160,160],[835,22,85,126,800,0,160,160]]},"retreat":{"sheet":"ranger-male-rear-retreat","file":"actor-ranger-male-rear-retreat.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[47,23,83,125,0,0,160,160],[191,38,90,111,160,0,160,160],[337,37,104,112,320,0,160,160],[499,31,99,117,480,0,160,160],[660,30,95,118,640,0,160,160],[833,24,89,124,800,0,160,160]]},"focus":{"sheet":"ranger-male-rear-focus","file":"actor-ranger-male-rear-focus.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[51,20,81,129,0,0,160,160],[202,21,80,127,160,0,160,160],[352,22,99,127,320,0,160,160],[511,13,89,135,480,0,160,160],[666,21,87,127,640,0,160,160],[833,20,77,128,800,0,160,160]]},"twin":{"sheet":"ranger-male-rear-twin","file":"actor-ranger-male-rear-twin.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[44,23,99,126,0,0,160,160],[194,15,115,134,160,0,160,160],[348,17,112,132,320,0,160,160],[511,12,103,136,480,0,160,160],[657,12,115,136,640,0,160,160],[826,27,94,122,800,0,160,160]]},"hit":{"sheet":"ranger-male-rear-hit","file":"actor-ranger-male-rear-hit.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[51,24,97,125,0,0,160,160],[201,25,91,124,160,0,160,160],[351,22,98,127,320,0,160,160],[503,38,102,110,480,0,160,160],[663,29,102,120,640,0,160,160],[830,22,94,126,800,0,160,160]]},"stun":{"sheet":"ranger-male-rear-stun","file":"actor-ranger-male-rear-stun.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[51,28,88,121,0,0,160,160],[201,33,92,115,160,0,160,160],[348,27,97,121,320,0,160,160],[509,24,97,125,480,0,160,160],[666,27,96,121,640,0,160,160],[831,30,91,119,800,0,160,160]]}}}}};
+// Anchors for the cloak, quiver, thighs and boots in each 160px view.
+root.RemnantRangerMaleMotion.rhythm={breath:2440,cloth:1.03,draw:1.07,fall:740,stride:28,lift:19,
+ front:{hip:91,torso:[0,0,160,0,160,115,115,115,109,102,98,109,94,102,86,109,76,102,68,119,0,120],
+  thigh:[96,92,110,94,111,115,107,121,96,120,93,111],upper:[102,95,103,120],
+  shin:[97,118,100,115,107,115,111,118,111,133,122,142,122,149,99,149,98,131],lower:[104,118,106,144]},
+ rear:{hip:91,torso:[0,0,160,0,160,111,114,111,109,104,96,108,90,120,84,115,74,121,0,121],
+  thigh:[95,90,111,96,108,112,103,120,94,119],upper:[103,96,100,119],
+  shin:[100,118,104,114,111,114,116,118,114,136,124,140,124,150,101,150,102,134],lower:[108,118,108,146]}};
 })(globalThis);
 
 ;
@@ -7060,6 +7488,14 @@ root.RemnantRangerMaleMotion={"classId":"Ranger","gender":"male","pace":1.04,"id
 'use strict';
 // Authored body poses, isolated from every other class and gender.
 root.RemnantRangerFemaleMotion={"classId":"Ranger","gender":"female","pace":1.08,"idleMs":205,"stunMs":210,"views":{"front":{"sheet":"ranger-female-front","clips":{"idle":{"sheet":"ranger-female-front-idle","file":"actor-ranger-female-front-idle.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[45,18,90,131,0,0,160,160],[204,19,91,130,160,0,160,160],[362,19,92,130,320,0,160,160],[523,20,91,129,480,0,160,160],[685,22,89,127,640,0,160,160],[845,21,90,128,800,0,160,160]]},"walk":{"sheet":"ranger-female-front-walk","file":"actor-ranger-female-front-walk.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[49,15,81,133,0,0,160,160],[209,17,86,132,160,0,160,160],[361,13,91,135,320,0,160,160],[524,17,90,131,480,0,160,160],[680,15,90,133,640,0,160,160],[844,18,85,130,800,0,160,160]]},"shoot":{"sheet":"ranger-female-front-shoot","file":"actor-ranger-female-front-shoot.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[40,17,92,132,0,0,160,160],[196,17,97,131,160,0,160,160],[350,8,111,140,320,0,160,160],[512,14,94,134,480,0,160,160],[674,12,95,137,640,0,160,160],[836,17,95,131,800,0,160,160]]},"power":{"sheet":"ranger-female-front-power","file":"actor-ranger-female-front-power.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[37,21,98,127,0,0,160,160],[191,23,99,125,160,0,160,160],[344,12,120,136,320,0,160,160],[507,11,105,136,480,0,160,160],[659,16,115,131,640,0,160,160],[837,21,93,126,800,0,160,160]]},"rain":{"sheet":"ranger-female-front-rain","file":"actor-ranger-female-front-rain.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[38,18,96,130,0,0,160,160],[195,12,88,136,160,0,160,160],[350,8,94,141,320,0,160,160],[508,11,94,138,480,0,160,160],[661,13,101,135,640,0,160,160],[839,21,91,128,800,0,160,160]]},"trap":{"sheet":"ranger-female-front-trap","file":"actor-ranger-female-front-trap.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[41,18,94,131,0,0,160,160],[194,39,97,109,160,0,160,160],[351,52,103,96,320,0,160,160],[509,62,105,86,480,0,160,160],[671,34,101,114,640,0,160,160],[839,18,92,130,800,0,160,160]]},"smoke":{"sheet":"ranger-female-front-smoke","file":"actor-ranger-female-front-smoke.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[41,18,90,131,0,0,160,160],[198,19,89,130,160,0,160,160],[350,23,99,126,320,0,160,160],[506,21,111,128,480,0,160,160],[671,25,97,123,640,0,160,160],[836,17,96,132,800,0,160,160]]},"retreat":{"sheet":"ranger-female-front-retreat","file":"actor-ranger-female-front-retreat.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[41,19,94,130,0,0,160,160],[190,32,95,116,160,0,160,160],[346,29,89,119,320,0,160,160],[506,34,89,115,480,0,160,160],[669,35,87,113,640,0,160,160],[837,19,95,130,800,0,160,160]]},"focus":{"sheet":"ranger-female-front-focus","file":"actor-ranger-female-front-focus.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[41,20,106,129,0,0,160,160],[202,19,105,130,160,0,160,160],[364,19,100,130,320,0,160,160],[522,10,100,139,480,0,160,160],[684,20,94,129,640,0,160,160],[840,20,103,129,800,0,160,160]]},"twin":{"sheet":"ranger-female-front-twin","file":"actor-ranger-female-front-twin.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[44,21,102,127,0,0,160,160],[202,21,107,127,160,0,160,160],[360,16,107,132,320,0,160,160],[528,18,103,130,480,0,160,160],[676,18,110,130,640,0,160,160],[845,20,97,128,800,0,160,160]]},"hit":{"sheet":"ranger-female-front-hit","file":"actor-ranger-female-front-hit.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[40,20,106,128,0,0,160,160],[201,20,99,128,160,0,160,160],[352,17,106,131,320,0,160,160],[514,35,100,113,480,0,160,160],[674,25,101,123,640,0,160,160],[838,21,105,127,800,0,160,160]]},"stun":{"sheet":"ranger-female-front-stun","file":"actor-ranger-female-front-stun.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[43,24,98,124,0,0,160,160],[202,28,97,120,160,0,160,160],[360,17,95,131,320,0,160,160],[521,17,104,131,480,0,160,160],[675,20,105,129,640,0,160,160],[842,25,98,123,800,0,160,160]]}}},"rear":{"sheet":"ranger-female-rear","clips":{"idle":{"sheet":"ranger-female-rear-idle","file":"actor-ranger-female-rear-idle.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[39,19,100,130,0,0,160,160],[200,19,99,130,160,0,160,160],[361,20,98,129,320,0,160,160],[515,22,103,127,480,0,160,160],[674,22,105,127,640,0,160,160],[837,20,102,129,800,0,160,160]]},"walk":{"sheet":"ranger-female-rear-walk","file":"actor-ranger-female-rear-walk.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[44,19,90,129,0,0,160,160],[200,16,94,132,160,0,160,160],[357,8,95,140,320,0,160,160],[519,15,95,133,480,0,160,160],[679,21,96,127,640,0,160,160],[843,18,94,130,800,0,160,160]]},"shoot":{"sheet":"ranger-female-rear-shoot","file":"actor-ranger-female-rear-shoot.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[36,16,98,132,0,0,160,160],[188,21,106,127,160,0,160,160],[343,9,116,139,320,0,160,160],[496,10,115,138,480,0,160,160],[656,10,109,138,640,0,160,160],[829,20,102,129,800,0,160,160]]},"power":{"sheet":"ranger-female-rear-power","file":"actor-ranger-female-rear-power.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[33,20,100,128,0,0,160,160],[184,19,107,129,160,0,160,160],[336,11,119,137,320,0,160,160],[493,10,119,138,480,0,160,160],[653,12,118,136,640,0,160,160],[834,22,98,126,800,0,160,160]]},"rain":{"sheet":"ranger-female-rear-rain","file":"actor-ranger-female-rear-rain.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[33,19,103,129,0,0,160,160],[185,15,91,133,160,0,160,160],[345,7,92,141,320,0,160,160],[494,10,105,138,480,0,160,160],[656,14,104,134,640,0,160,160],[830,21,105,127,800,0,160,160]]},"trap":{"sheet":"ranger-female-rear-trap","file":"actor-ranger-female-rear-trap.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[41,21,94,128,0,0,160,160],[187,46,107,103,160,0,160,160],[341,50,115,98,320,0,160,160],[496,60,118,88,480,0,160,160],[671,35,102,113,640,0,160,160],[835,21,96,128,800,0,160,160]]},"smoke":{"sheet":"ranger-female-rear-smoke","file":"actor-ranger-female-rear-smoke.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[36,19,100,128,0,0,160,160],[194,20,102,128,160,0,160,160],[349,18,101,129,320,0,160,160],[499,22,112,126,480,0,160,160],[658,21,114,128,640,0,160,160],[831,19,101,129,800,0,160,160]]},"retreat":{"sheet":"ranger-female-rear-retreat","file":"actor-ranger-female-rear-retreat.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[36,22,96,127,0,0,160,160],[184,27,105,122,160,0,160,160],[343,26,96,122,320,0,160,160],[498,34,100,114,480,0,160,160],[663,29,98,119,640,0,160,160],[837,20,95,129,800,0,160,160]]},"focus":{"sheet":"ranger-female-rear-focus","file":"actor-ranger-female-rear-focus.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[30,19,105,130,0,0,160,160],[197,20,94,129,160,0,160,160],[360,20,93,129,320,0,160,160],[512,12,106,137,480,0,160,160],[675,20,103,129,640,0,160,160],[837,20,100,128,800,0,160,160]]},"twin":{"sheet":"ranger-female-rear-twin","file":"actor-ranger-female-rear-twin.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[40,17,95,131,0,0,160,160],[197,15,112,133,160,0,160,160],[351,13,113,135,320,0,160,160],[513,18,113,130,480,0,160,160],[671,17,114,131,640,0,160,160],[837,24,101,125,800,0,160,160]]},"hit":{"sheet":"ranger-female-rear-hit","file":"actor-ranger-female-rear-hit.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[36,21,103,127,0,0,160,160],[193,20,105,128,160,0,160,160],[347,14,103,134,320,0,160,160],[506,37,108,111,480,0,160,160],[667,28,108,120,640,0,160,160],[842,21,97,127,800,0,160,160]]},"stun":{"sheet":"ranger-female-rear-stun","file":"actor-ranger-female-rear-stun.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[39,27,95,122,0,0,160,160],[201,31,94,117,160,0,160,160],[355,21,95,128,320,0,160,160],[519,22,95,127,480,0,160,160],[675,25,99,123,640,0,160,160],[841,29,95,120,800,0,160,160]]}}}}};
+// Anchors for the cloak, quiver, thighs and boots in each 160px view.
+root.RemnantRangerFemaleMotion.rhythm={breath:2280,cloth:1.26,draw:.96,fall:710,stride:27,lift:20,
+ front:{hip:87,torso:[0,0,160,0,160,111,101,111,96,100,88,90,83,105,70,108,64,113,0,113],
+  thigh:[83,85,93,88,97,109,95,117,87,118,82,99],upper:[87,90,92,115],
+  shin:[95,117,98,114,103,114,106,117,105,136,115,142,115,148,95,148,96,135],lower:[100,116,100,145]},
+ rear:{hip:89,torso:[0,0,160,0,160,114,105,114,100,109,91,111,81,113,70,123,0,123],
+  thigh:[89,89,101,96,98,112,93,117,85,117,85,111],upper:[94,96,91,119],
+  shin:[91,117,94,114,100,114,103,117,103,135,115,142,115,149,91,149,93,135],lower:[98,116,98,146]}};
 })(globalThis);
 
 ;
@@ -7072,6 +7508,69 @@ const bankNames=['idle','walk','shoot','power','rain','trap','smoke','retreat','
 const clips={idle:{frames:row(0)},walk:{frames:row(1)},shoot:action(2,true),power:action(3,true),rain:action(4,true),trap:action(5),smoke:action(6),retreat:action(7),focus:action(8),twin:{frames:row(9),windup:[54,55],strike:[56,57,58],recover:[59],burst:{windup:[54,55],steps:[[56,57],[58,59]],recover:[59]}},hit:{frames:row(10)},stun:{frames:row(11)},riposte:action(2,true)};
 const skills={attack:'shoot','ranger-shot':'shoot','ranger-snare':'trap','ranger-retreat':'focus','ranger-focus':'focus','ranger-pierce':'power','ranger-thorns':'trap','ranger-hawkeye':'focus','ranger-rain':'rain','ranger-survival':'focus','ranger-volley':'power','ranger-tempest':'power','ranger-twin':'twin','ranger-starpursuit':'focus','ranger-venomtrap':'trap','ranger-bloodspirit':'focus','ranger-smokecloud':'smoke','ranger-ragearrow':'power','ranger-soulbreak':'focus','ranger-remnantbow':'focus','ranger-sovereign':'power'};
 const pack={classId:'Ranger',genders:{male:root.RemnantRangerMaleMotion,female:root.RemnantRangerFemaleMotion},bankNames,clips,skills,defaultClip:'shoot',received:{heal:'focus',shield:'focus'},moves:{'ranger-retreat':'retreat'},reverseMoves:['ranger-retreat'],bursts:{'ranger-twin':2},styles:{arrow:'shoot',piercing:'power',precision:'focus',snare:'trap',thorns:'trap',explosiveArrow:'power',arrowrain:'rain',smoke:'smoke',evade:'retreat',step:'retreat',enchant:'focus',blessing:'focus',heal:'focus',energy:'focus',shield:'focus',armor:'focus'},effects:{precision:'focus',starPursuit:'focus',trapHaste:'focus',rangerFury:'focus',soulbreakCharge:'focus',remnantCharge:'focus',borrowedStats:'focus'},hitMs:280};
+// Normalized keys: draw, release at 1, impact at 2, back to rest at 3.
+// Twin uses two separate travel intervals and ends at 4.
+const shot=[0,.31,.75,1,1.53,2.77,3];
+pack.times={
+ shoot:shot,riposte:shot,power:[0,.28,.66,.92,1.09,2.78,3],
+ rain:[0,.35,.79,1,1.74,2.76,3],twin:[0,.78,1,1.79,2,3.61,4],
+ trap:[0,.39,.8,1.12,2.12,2.85,3],smoke:[0,.29,.74,1.07,1.88,2.8,3],
+ retreat:[0,.43,.99,1.51,2.23,2.89,3],focus:[0,.48,.88,1.52,2.22,2.83,3],
+ hit:[0,.1,.25,.48,.72,.95,1],down:[0,.12,.25,.48,.71,1]
+};
+pack.samplePose=root.RemnantClassMotion.articulatedPose;
+pack.strideImage=root.RemnantClassMotion.strideImage;
+const ease=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x);};
+pack.adjustPose=(p,name,phase,r)=>{
+ if(name==='idle'){
+  p.hip+=.9*Math.sin(phase-.7);p.nod+=.75*Math.cos(phase);
+  p.twist+=1.7*Math.sin(phase-.38);p.raise+=.8*Math.cos(phase-.35);
+ }else if(name==='walk'){
+  p.twist*=.71;p.reach*=.8;p.raise*=.82;p.trail*=1.24;
+ }else if(name==='hit'){p.twist-=3*p.hip;p.trail*=r.cloth;}
+ else if(name==='stun'){p.bend*=1.25;p.raise-=2;p.nod*=1.32;}
+};
+pack.castPose=({p,r,cast,name,age,t,keys,u})=>{
+ const id=cast.skillId;
+ if(name==='twin'){
+  const release=cast.release??cast.duration*.3;
+  const span=(cast.flight??cast.duration*.45)*(cast.burstCount===2?2:1);
+  if(age>=release)t=age<release+span?1+2*(age-release)/span:
+   3+Math.min(1,(age-release-span)/Math.max(1,cast.duration-release-span));
+ }else if(name==='retreat'&&cast.moveClip){
+  t=3*Math.min(1,Math.max(0,((u.fxStride??cast.moveStride)-cast.moveStride)/cast.moveDistance));
+ }
+ keys(t,name==='trap'||name==='focus'?.93:.63);
+ const pulse=(a,b,c)=>ease((t-a)/(b-a))*(1-ease((t-b)/(c-b)));
+ const load=pulse(0,.78,1.37),extend=pulse(.68,1.38,2.94);
+ if(name==='retreat'){
+  const hop=pulse(.38,1.36,2.24),land=pulse(1.76,2.22,3);
+  p.hip-=4*hop;p.bend+=3*load-4*hop+4*land;p.rise+=4*load-5*hop+5*land;
+  p.nod+=2*land;p.reach+=4*hop;p.raise+=3*hop-3*land;p.trail+=7*hop*r.cloth;
+ }else if(name==='trap'){
+  const set=pulse(.3,1.08,2.43),press=pulse(.87,1.22,1.84);
+  p.hip-=3*set;p.rise+=5*set;p.bend+=5*set;p.reach+=4*press;
+  p.nod+=3*set;p.raise-=4*press;p.trail-=4*load*r.cloth;
+ }else if(name==='smoke'){
+  const toss=pulse(.68,1.12,2.09);
+  p.hip+=3*toss;p.bend+=6*toss-3*load;p.reach+=8*toss-3*load;
+  p.twist+=5*(toss-load);p.raise+=5*load-3*toss;p.rise+=3*extend;
+ }else if(name==='focus'){
+  const light=pulse(.72,1.61,2.98);
+  p.bend+=2*load-2*light;p.raise+=(id==='ranger-hawkeye'?7:4)*light;
+  p.reach+=4*light;p.twist+=4*light;p.nod-=2.5*light;p.rise-=3*light;
+ }else{
+  const high=name==='rain',twin=name==='twin';
+  const weight=r.draw*({'ranger-sovereign':1.32,'ranger-ragearrow':1.21,'ranger-pierce':1.16,'ranger-tempest':1.14,attack:.82}[id]||1);
+  const draw=pulse(.06,.84,1.1)+(twin?pulse(1.25,1.86,2.1):0);
+  const recoil=pulse(.94,1.14,1.5)+(twin?pulse(1.94,2.14,2.6):0);
+  const hold=ease(t/.78)*(1-ease((t-(twin?2:1))/1.77));
+  p.hip-=weight*(2*draw+recoil);p.bend-=weight*(3*draw+4*recoil);
+  p.twist+=weight*(6*draw-3*recoil);p.reach+=3*hold+2*recoil;
+  p.raise+=(high?6:2)*hold+2*draw;p.nod-=high?3*hold:1.5*draw;
+  p.rise+=2*draw-2*recoil;p.trail-=r.cloth*(3*draw+4*recoil);
+ }
+};
 root.RemnantRangerMotion=pack;root.RemnantClassMotion.register('Ranger',pack);
 })(globalThis);
 
@@ -7114,6 +7613,14 @@ root.RemnantWarlockMotion=pack;root.RemnantClassMotion.register('Warlock',pack);
 'use strict';
 // Authored body poses, isolated from every other class and gender.
 root.RemnantWizardMaleMotion={"classId":"Wizard","gender":"male","pace":0.94,"idleMs":235,"stunMs":235,"views":{"front":{"sheet":"wizard-male-front","clips":{"idle":{"sheet":"wizard-male-front-idle","file":"actor-wizard-male-front-idle.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[38,19,94,129,0,0,160,160],[198,20,94,129,160,0,160,160],[357,19,95,130,320,0,160,160],[514,20,98,129,480,0,160,160],[677,22,96,127,640,0,160,160],[839,23,94,126,800,0,160,160]]},"walk":{"sheet":"wizard-male-front-walk","file":"actor-wizard-male-front-walk.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[33,23,100,125,0,0,160,160],[192,22,97,126,160,0,160,160],[356,21,92,128,320,0,160,160],[520,20,88,128,480,0,160,160],[679,20,88,128,640,0,160,160],[844,20,85,129,800,0,160,160]]},"bolt":{"sheet":"wizard-male-front-bolt","file":"actor-wizard-male-front-bolt.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[39,19,94,130,0,0,160,160],[195,21,97,127,160,0,160,160],[349,15,101,133,320,0,160,160],[507,27,113,121,480,0,160,160],[661,30,125,118,640,0,160,160],[830,22,99,126,800,0,160,160]]},"fire":{"sheet":"wizard-male-front-fire","file":"actor-wizard-male-front-fire.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[40,20,93,128,0,0,160,160],[198,21,95,127,160,0,160,160],[356,21,97,128,320,0,160,160],[506,25,108,123,480,0,160,160],[665,25,109,123,640,0,160,160],[838,21,95,128,800,0,160,160]]},"frost":{"sheet":"wizard-male-front-frost","file":"actor-wizard-male-front-frost.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[38,20,94,128,0,0,160,160],[197,21,97,128,160,0,160,160],[352,21,108,128,320,0,160,160],[501,27,129,121,480,0,160,160],[663,28,126,121,640,0,160,160],[836,22,94,127,800,0,160,160]]},"storm":{"sheet":"wizard-male-front-storm","file":"actor-wizard-male-front-storm.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[36,23,97,126,0,0,160,160],[189,19,99,129,160,0,160,160],[343,14,96,134,320,0,160,160],[495,26,126,123,480,0,160,160],[667,31,117,118,640,0,160,160],[835,23,98,126,800,0,160,160]]},"ritual":{"sheet":"wizard-male-front-ritual","file":"actor-wizard-male-front-ritual.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[42,22,91,126,0,0,160,160],[186,23,103,125,160,0,160,160],[338,10,104,138,320,0,160,160],[492,12,119,136,480,0,160,160],[661,27,107,121,640,0,160,160],[833,22,100,126,800,0,160,160]]},"ward":{"sheet":"wizard-male-front-ward","file":"actor-wizard-male-front-ward.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[38,20,95,128,0,0,160,160],[197,21,95,127,160,0,160,160],[348,21,103,127,320,0,160,160],[505,23,109,126,480,0,160,160],[675,22,96,126,640,0,160,160],[837,21,96,127,800,0,160,160]]},"gale":{"sheet":"wizard-male-front-gale","file":"actor-wizard-male-front-gale.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[49,21,83,128,0,0,160,160],[205,20,86,129,160,0,160,160],[360,20,91,129,320,0,160,160],[517,21,95,128,480,0,160,160],[673,20,102,128,640,0,160,160],[825,21,109,127,800,0,160,160]]},"blink":{"sheet":"wizard-male-front-blink","file":"actor-wizard-male-front-blink.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[49,21,82,127,0,0,160,160],[204,22,87,126,160,0,160,160],[359,22,92,125,320,0,160,160],[512,23,100,125,480,0,160,160],[678,21,94,127,640,0,160,160],[840,23,92,126,800,0,160,160]]},"hit":{"sheet":"wizard-male-front-hit","file":"actor-wizard-male-front-hit.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[49,22,83,127,0,0,160,160],[209,23,83,126,160,0,160,160],[362,22,89,126,320,0,160,160],[514,22,98,126,480,0,160,160],[672,23,100,126,640,0,160,160],[846,21,86,127,800,0,160,160]]},"stun":{"sheet":"wizard-male-front-stun","file":"actor-wizard-male-front-stun.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[49,22,82,127,0,0,160,160],[209,22,83,127,160,0,160,160],[364,22,87,127,320,0,160,160],[519,23,93,126,480,0,160,160],[684,22,87,127,640,0,160,160],[846,22,86,127,800,0,160,160]]}}},"rear":{"sheet":"wizard-male-rear","clips":{"idle":{"sheet":"wizard-male-rear-idle","file":"actor-wizard-male-rear-idle.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[37,22,84,128,0,0,160,160],[197,21,84,128,160,0,160,160],[358,19,82,130,320,0,160,160],[520,21,80,128,480,0,160,160],[676,21,84,128,640,0,160,160],[839,21,82,128,800,0,160,160]]},"walk":{"sheet":"wizard-male-rear-walk","file":"actor-wizard-male-rear-walk.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[38,17,84,131,0,0,160,160],[201,18,81,130,160,0,160,160],[360,19,82,130,320,0,160,160],[519,24,82,125,480,0,160,160],[680,24,82,125,640,0,160,160],[839,20,83,129,800,0,160,160]]},"bolt":{"sheet":"wizard-male-rear-bolt","file":"actor-wizard-male-rear-bolt.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[32,16,89,132,0,0,160,160],[191,16,94,132,160,0,160,160],[352,17,99,132,320,0,160,160],[509,12,103,136,480,0,160,160],[677,17,95,132,640,0,160,160],[834,17,86,132,800,0,160,160]]},"fire":{"sheet":"wizard-male-rear-fire","file":"actor-wizard-male-rear-fire.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[34,17,91,131,0,0,160,160],[195,16,93,132,160,0,160,160],[349,17,108,131,320,0,160,160],[504,16,129,132,480,0,160,160],[667,17,115,131,640,0,160,160],[832,17,90,131,800,0,160,160]]},"frost":{"sheet":"wizard-male-rear-frost","file":"actor-wizard-male-rear-frost.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[26,20,95,129,0,0,160,160],[184,19,105,130,160,0,160,160],[343,17,115,132,320,0,160,160],[504,13,119,135,480,0,160,160],[664,19,105,129,640,0,160,160],[828,20,95,128,800,0,160,160]]},"storm":{"sheet":"wizard-male-rear-storm","file":"actor-wizard-male-rear-storm.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[34,18,91,131,0,0,160,160],[190,17,94,131,160,0,160,160],[352,17,96,132,320,0,160,160],[509,10,106,139,480,0,160,160],[672,18,102,131,640,0,160,160],[832,18,94,130,800,0,160,160]]},"ritual":{"sheet":"wizard-male-rear-ritual","file":"actor-wizard-male-rear-ritual.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[35,20,88,129,0,0,160,160],[193,20,88,129,160,0,160,160],[353,17,88,132,320,0,160,160],[510,17,92,132,480,0,160,160],[672,18,89,130,640,0,160,160],[834,20,86,129,800,0,160,160]]},"ward":{"sheet":"wizard-male-rear-ward","file":"actor-wizard-male-rear-ward.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[33,18,88,130,0,0,160,160],[192,18,89,130,160,0,160,160],[352,18,95,130,320,0,160,160],[507,14,117,134,480,0,160,160],[671,18,103,130,640,0,160,160],[833,18,88,130,800,0,160,160]]},"gale":{"sheet":"wizard-male-rear-gale","file":"actor-wizard-male-rear-gale.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[44,20,85,128,0,0,160,160],[201,21,89,127,160,0,160,160],[356,21,94,127,320,0,160,160],[509,23,104,125,480,0,160,160],[667,22,113,126,640,0,160,160],[825,21,114,127,800,0,160,160]]},"blink":{"sheet":"wizard-male-rear-blink","file":"actor-wizard-male-rear-blink.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[45,21,85,127,0,0,160,160],[198,22,92,125,160,0,160,160],[355,22,95,126,320,0,160,160],[508,23,102,125,480,0,160,160],[669,22,102,126,640,0,160,160],[838,22,93,126,800,0,160,160]]},"hit":{"sheet":"wizard-male-rear-hit","file":"actor-wizard-male-rear-hit.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[45,21,84,127,0,0,160,160],[202,22,88,126,160,0,160,160],[357,25,93,124,320,0,160,160],[512,25,99,124,480,0,160,160],[666,25,106,124,640,0,160,160],[842,23,89,125,800,0,160,160]]},"stun":{"sheet":"wizard-male-rear-stun","file":"actor-wizard-male-rear-stun.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[45,21,85,127,0,0,160,160],[202,23,89,125,160,0,160,160],[361,21,90,127,320,0,160,160],[512,22,99,126,480,0,160,160],[679,21,93,127,640,0,160,160],[844,22,87,126,800,0,160,160]]}}}}};
+// Robe silhouette and leg anchors in the front and rear walk sheets.
+root.RemnantWizardMaleMotion.rhythm={breath:2680,cloth:1.15,force:1.06,fall:770,stride:25,lift:18,
+ front:{hip:90,boot:'walk',torso:[0,0,160,0,160,126,111,126,106,119,94,127,88,134,79,129,69,128,55,124,0,123],
+  thigh:[94,87,107,90,111,120,99,125,88,110],upper:[99,94,103,120],
+  shin:[97,122,106,120,111,136,122,144,122,149,98,149,99,136],lower:[103,124,108,148]},
+ rear:{hip:84,boot:'walk',torso:[0,0,160,0,160,148,111,148,108,106,103,124,95,126,86,118,78,116,71,130,0,129],
+  thigh:[87,90,100,93,94,123,82,125,77,111],upper:[91,94,87,121],
+  shin:[81,121,93,122,89,137,97,140,96,149,75,149,78,135],lower:[86,125,82,146]}};
 })(globalThis);
 
 ;
@@ -7122,6 +7629,14 @@ root.RemnantWizardMaleMotion={"classId":"Wizard","gender":"male","pace":0.94,"id
 'use strict';
 // Authored body poses, isolated from every other class and gender.
 root.RemnantWizardFemaleMotion={"classId":"Wizard","gender":"female","pace":0.98,"idleMs":225,"stunMs":225,"views":{"front":{"sheet":"wizard-female-front","clips":{"idle":{"sheet":"wizard-female-front-idle","file":"actor-wizard-female-front-idle.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[65,20,67,128,0,0,160,160],[224,20,68,128,160,0,160,160],[384,20,67,128,320,0,160,160],[544,20,67,128,480,0,160,160],[705,20,66,128,640,0,160,160],[865,20,66,128,800,0,160,160]]},"walk":{"sheet":"wizard-female-front-walk","file":"actor-wizard-female-front-walk.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[60,22,65,126,0,0,160,160],[218,20,68,128,160,0,160,160],[371,16,75,132,320,0,160,160],[532,18,73,130,480,0,160,160],[702,19,64,129,640,0,160,160],[863,21,63,128,800,0,160,160]]},"bolt":{"sheet":"wizard-female-front-bolt","file":"actor-wizard-female-front-bolt.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[58,23,67,126,0,0,160,160],[213,22,72,127,160,0,160,160],[366,21,82,128,320,0,160,160],[519,15,93,133,480,0,160,160],[678,20,92,129,640,0,160,160],[855,22,71,127,800,0,160,160]]},"fire":{"sheet":"wizard-female-front-fire","file":"actor-wizard-female-front-fire.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[58,22,67,126,0,0,160,160],[216,22,69,126,160,0,160,160],[367,22,78,126,320,0,160,160],[521,24,112,124,480,0,160,160],[678,25,88,124,640,0,160,160],[855,22,71,126,800,0,160,160]]},"frost":{"sheet":"wizard-female-front-frost","file":"actor-wizard-female-front-frost.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[58,22,67,127,0,0,160,160],[210,22,76,127,160,0,160,160],[365,20,86,128,320,0,160,160],[515,16,98,132,480,0,160,160],[679,17,94,131,640,0,160,160],[850,22,76,127,800,0,160,160]]},"storm":{"sheet":"wizard-female-front-storm","file":"actor-wizard-female-front-storm.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[57,23,68,125,0,0,160,160],[204,22,82,126,160,0,160,160],[363,21,85,127,320,0,160,160],[523,11,96,137,480,0,160,160],[688,10,91,138,640,0,160,160],[853,22,73,126,800,0,160,160]]},"ritual":{"sheet":"wizard-female-front-ritual","file":"actor-wizard-female-front-ritual.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[59,23,66,125,0,0,160,160],[204,22,81,126,160,0,160,160],[368,21,79,128,320,0,160,160],[527,16,85,132,480,0,160,160],[690,17,79,131,640,0,160,160],[853,22,73,126,800,0,160,160]]},"ward":{"sheet":"wizard-female-front-ward","file":"actor-wizard-female-front-ward.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[61,23,64,127,0,0,160,160],[216,23,69,127,160,0,160,160],[371,22,75,127,320,0,160,160],[526,23,80,127,480,0,160,160],[691,22,75,128,640,0,160,160],[855,22,71,127,800,0,160,160]]},"gale":{"sheet":"wizard-female-front-gale","file":"actor-wizard-female-front-gale.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[51,20,78,129,0,0,160,160],[207,20,83,129,160,0,160,160],[363,20,87,128,320,0,160,160],[525,20,84,129,480,0,160,160],[682,21,93,128,640,0,160,160],[837,21,100,128,800,0,160,160]]},"blink":{"sheet":"wizard-female-front-blink","file":"actor-wizard-female-front-blink.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[51,20,78,129,0,0,160,160],[202,22,88,127,160,0,160,160],[361,22,89,127,320,0,160,160],[515,22,94,128,480,0,160,160],[672,20,97,128,640,0,160,160],[846,22,84,127,800,0,160,160]]},"hit":{"sheet":"wizard-female-front-hit","file":"actor-wizard-female-front-hit.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[51,20,78,128,0,0,160,160],[208,20,81,128,160,0,160,160],[366,21,84,128,320,0,160,160],[512,21,98,128,480,0,160,160],[679,20,91,128,640,0,160,160],[846,20,84,128,800,0,160,160]]},"stun":{"sheet":"wizard-female-front-stun","file":"actor-wizard-female-front-stun.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[51,20,77,129,0,0,160,160],[206,20,83,128,160,0,160,160],[363,21,87,128,320,0,160,160],[521,21,89,128,480,0,160,160],[688,20,81,128,640,0,160,160],[850,20,80,129,800,0,160,160]]}}},"rear":{"sheet":"wizard-female-rear","clips":{"idle":{"sheet":"wizard-female-rear-idle","file":"actor-wizard-female-rear-idle.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[46,19,78,129,0,0,160,160],[206,19,78,129,160,0,160,160],[366,19,78,129,320,0,160,160],[526,20,79,129,480,0,160,160],[690,20,75,128,640,0,160,160],[853,21,72,128,800,0,160,160]]},"walk":{"sheet":"wizard-female-rear-walk","file":"actor-wizard-female-rear-walk.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[45,20,79,128,0,0,160,160],[206,21,77,127,160,0,160,160],[370,20,74,128,320,0,160,160],[530,24,75,125,480,0,160,160],[691,24,73,125,640,0,160,160],[852,25,73,123,800,0,160,160]]},"bolt":{"sheet":"wizard-female-rear-bolt","file":"actor-wizard-female-rear-bolt.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[44,21,79,128,0,0,160,160],[206,21,77,128,160,0,160,160],[364,20,80,129,320,0,160,160],[525,21,94,128,480,0,160,160],[688,20,90,129,640,0,160,160],[851,21,73,128,800,0,160,160]]},"fire":{"sheet":"wizard-female-rear-fire","file":"actor-wizard-female-rear-fire.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[41,21,83,127,0,0,160,160],[204,21,81,127,160,0,160,160],[363,21,87,127,320,0,160,160],[520,21,113,127,480,0,160,160],[682,21,96,127,640,0,160,160],[844,20,81,128,800,0,160,160]]},"frost":{"sheet":"wizard-female-rear-frost","file":"actor-wizard-female-rear-frost.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[44,22,80,127,0,0,160,160],[206,21,90,128,160,0,160,160],[365,20,80,128,320,0,160,160],[525,21,94,128,480,0,160,160],[683,21,103,128,640,0,160,160],[846,21,79,127,800,0,160,160]]},"storm":{"sheet":"wizard-female-rear-storm","file":"actor-wizard-female-rear-storm.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[47,21,76,127,0,0,160,160],[207,20,76,128,160,0,160,160],[369,19,75,129,320,0,160,160],[526,17,92,131,480,0,160,160],[684,15,94,133,640,0,160,160],[846,22,78,127,800,0,160,160]]},"ritual":{"sheet":"wizard-female-rear-ritual","file":"actor-wizard-female-rear-ritual.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[49,21,74,128,0,0,160,160],[206,20,78,129,160,0,160,160],[369,17,75,132,320,0,160,160],[526,16,82,133,480,0,160,160],[686,17,80,132,640,0,160,160],[845,21,80,128,800,0,160,160]]},"ward":{"sheet":"wizard-female-rear-ward","file":"actor-wizard-female-rear-ward.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[45,23,79,126,0,0,160,160],[206,21,78,127,160,0,160,160],[366,22,78,126,320,0,160,160],[524,21,86,127,480,0,160,160],[684,21,100,127,640,0,160,160],[845,21,80,127,800,0,160,160]]},"gale":{"sheet":"wizard-female-rear-gale","file":"actor-wizard-female-rear-gale.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[50,20,79,128,0,0,160,160],[203,20,86,128,160,0,160,160],[358,20,92,128,320,0,160,160],[511,20,98,128,480,0,160,160],[668,21,104,127,640,0,160,160],[828,20,102,128,800,0,160,160]]},"blink":{"sheet":"wizard-female-rear-blink","file":"actor-wizard-female-rear-blink.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[50,20,79,129,0,0,160,160],[199,21,91,128,160,0,160,160],[349,21,101,128,320,0,160,160],[506,21,104,127,480,0,160,160],[670,22,100,128,640,0,160,160],[841,21,89,128,800,0,160,160]]},"hit":{"sheet":"wizard-female-rear-hit","file":"actor-wizard-female-rear-hit.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[51,20,78,129,0,0,160,160],[205,21,85,128,160,0,160,160],[357,20,93,128,320,0,160,160],[509,21,101,128,480,0,160,160],[676,21,93,128,640,0,160,160],[843,21,87,128,800,0,160,160]]},"stun":{"sheet":"wizard-female-rear-stun","file":"actor-wizard-female-rear-stun.webp","width":960,"height":160,"cols":6,"rows":1,"baseline":148,"bodyHeight":128,"rects":[[51,20,77,129,0,0,160,160],[206,21,83,128,160,0,160,160],[361,21,89,128,320,0,160,160],[517,21,93,127,480,0,160,160],[687,21,83,128,640,0,160,160],[850,20,80,129,800,0,160,160]]}}}}};
+// Robe silhouette and leg anchors in the front and rear walk sheets.
+root.RemnantWizardFemaleMotion.rhythm={breath:2490,cloth:1.3,force:.95,fall:720,stride:24,lift:17,
+ front:{hip:87,boot:'walk',torso:[0,0,160,0,160,147,116,147,115,135,109,139,103,140,95,141,83,140,70,139,59,135,0,135],
+  thigh:[83,90,93,91,99,113,89,120,81,105],upper:[88,94,92,115],
+  shin:[84,109,92,107,97,115,104,135,115,141,114,149,97,149,94,135,87,123],lower:[91,111,102,146]},
+ rear:{hip:87,boot:'walk',torso:[0,0,160,0,160,146,114,146,112,119,104,134,96,129,87,125,75,121,64,124,0,126],
+  thigh:[87,92,99,97,97,123,82,125,79,109],upper:[91,96,88,121],
+  shin:[73,124,80,127,75,140,81,146,80,149,64,147,65,138],lower:[76,126,71,146]}};
 })(globalThis);
 
 ;
@@ -7134,6 +7649,70 @@ const bankNames=['idle','walk','bolt','fire','frost','storm','ritual','ward','ga
 const clips={idle:{frames:row(0)},walk:{frames:row(1)},bolt:action(2),fire:action(3),frost:action(4),storm:action(5),ritual:action(6),ward:action(7),gale:action(8,{impact:[3,4],recovery:[5]}),blink:action(9),hit:{frames:row(10)},stun:{frames:row(11)},riposte:action(2),volley:{...action(4,{windup:[0,1],impact:[2,3,4],recovery:[5]}),burst:{windup:[24,25],steps:[[26,27],[26,27],[26,27],[28,29]],recover:[29]}}};
 const skills={attack:'bolt','wizard-fire':'fire','wizard-shield':'ward','wizard-inner-fire':'ritual','wizard-frost':'frost','wizard-meteor':'ritual','wizard-shock':'storm','wizard-poison-pool':'frost','wizard-fireball':'fire','wizard-gale':'gale','wizard-breath':'ward','wizard-mastery':'ritual','wizard-greatfire':'fire','wizard-iceprison':'frost','wizard-fortified':'ward','wizard-exorcism':'bolt','wizard-fangshards':'volley','wizard-thundernova':'storm','wizard-eternalmana':'ritual','wizard-blink':'blink','wizard-goldbind':'bolt'};
 const pack={classId:'Wizard',genders:{male:root.RemnantWizardMaleMotion,female:root.RemnantWizardFemaleMotion},bankNames,clips,skills,defaultClip:'bolt',received:{heal:'ward',shield:'ward'},transits:{'wizard-blink':'blink'},bursts:{'wizard-fangshards':4},burstStepRatio:{'wizard-fangshards':.5},styles:{arcane:'bolt',fire:'fire',fireball:'fire',meteor:'ritual',ice:'frost',frost:'frost',lightning:'storm',shock:'storm',wind:'gale',shield:'ward',armor:'ward',heal:'ward',energy:'ritual',blessing:'ritual',teleport:'blink'},effects:{iceArmor:'ward',fortifiedMagic:'ward',arcaneMastery:'ritual'},hitMs:280};
+// Release is at 1 on the effect clock. Shard waves each get a travel interval.
+const bolt=[0,.36,.79,1,1.91,2.79,3];
+clips.volley.frames=[24,25,26,27,26,27,26,27,26,28,29];
+pack.times={
+ bolt,riposte:bolt,fire:[0,.35,.74,1,1.87,2.85,3],
+ frost:[0,.39,.8,1.08,2,2.88,3],storm:[0,.3,.68,1,1.88,2.82,3],
+ ritual:[0,.39,.77,1,1.92,2.66,3],ward:[0,.44,.88,1.38,2.2,2.84,3],
+ gale:[0,.3,.68,1,1.68,2.14,3],blink:[0,.44,.9,1.38,2.03,2.87,3],
+ volley:[0,.38,.77,1,1.71,2,2.71,3,3.71,4,5.85,6],
+ hit:[0,.12,.25,.5,.72,.95,1],down:[0,.13,.3,.49,.73,1]
+};
+pack.samplePose=root.RemnantClassMotion.articulatedPose;
+pack.strideImage=root.RemnantClassMotion.strideImage;
+const ease=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x);};
+pack.adjustPose=(p,name,phase,r)=>{
+ if(name==='idle'){
+  p.twist+=1.2*Math.sin(phase-.36);p.hip+=.78*Math.sin(phase-.83);
+  p.reach+=.65*Math.cos(phase);p.trail+=r.cloth*Math.sin(phase-1.24);
+ }else if(name==='walk'){
+  // A light staff hand and a slower, wider trailing hem.
+  p.twist*=.48;p.reach*=.62;p.raise*=.55;p.trail*=1.28;
+ }else if(name==='stun'){p.nod*=1.4;p.raise-=2;p.bend*=1.25;}
+ else if(name==='hit'){p.twist-=2*p.hip;p.trail*=1.38;}
+};
+pack.castPose=({p,r,cast,name,age,t,keys})=>{
+ const id=cast.skillId,volley=name==='volley';
+ if(volley){
+  const release=cast.release??cast.duration*.3;
+  const span=(cast.flight??cast.duration*.45)*(cast.burstCount===4?4:1);
+  if(age>=release)t=age<release+span?1+4*(age-release)/span:
+   5+Math.min(1,(age-release-span)/Math.max(1,cast.duration-release-span));
+ }
+ // The transit ends on the crouch that starts the arrival cast.
+ if(name==='blink')t=cast.transitClip?1.38*age/cast.duration:1.38+1.62*t/3;
+ keys(t,volley||name==='fire'||name==='gale'?.63:.94);
+ const pulse=(a,b,c)=>ease((t-a)/(b-a))*(1-ease((t-b)/(c-b)));
+ const load=pulse(0,.74,1.25),release=pulse(.67,1.09,2.59);
+ const force=r.force*({'wizard-greatfire':1.23,'wizard-thundernova':1.22,'wizard-iceprison':1.14,'wizard-goldbind':1.16,'wizard-meteor':1.15,attack:.78}[id]||1);
+ if(volley){
+  const hold=ease(t/.85)*(1-ease(t-5));
+  let thrust=0;
+  for(let i=1;i<=4;i++)thrust+=pulse(i-.29,i+.09,i+.7);
+  p.reach+=5*thrust;p.bend+=2*hold+3*thrust;p.hip+=2*thrust;
+  p.raise+=3*hold-2*thrust;p.twist+=4*thrust;p.trail-=r.cloth*(3*hold+2*thrust);
+ }else if(name==='blink'){
+  const sink=pulse(0,1.38,2.7),rise=pulse(1.38,2.29,3);
+  p.rise+=6*sink-4*rise;p.bend+=5*sink-3*rise;p.raise+=6*rise-3*sink;
+  p.nod+=3*sink;p.trail-=r.cloth*(6*sink+3*rise);
+ }else if(name==='ward'){
+  const open=pulse(.83,1.58,2.94);
+  p.bend+=3*load-2*open;p.raise+=5*open;p.twist+=5*open-2*load;
+  p.reach+=4*open;p.rise+=2*load-3*open;p.nod-=2*open;
+ }else if(name==='storm'||name==='ritual'){
+  const lift=pulse(.2,.97,2.93),strike=name==='storm'?pulse(.93,1.26,1.97):0;
+  p.bend+=force*(5*strike-3*lift);p.raise+=force*(6*lift-4*strike);
+  p.nod-=2.8*lift;p.rise-=4*lift-3*strike;p.twist+=4*lift;p.reach+=5*strike;
+ }else{
+  const low=name==='frost',sweep=name==='gale',push=force*(sweep?pulse(.64,1.51,2.96):release);
+  p.hip+=3*push-1.5*load;p.bend+=5*push-3*load;p.reach+=7*push-3*load;
+  p.raise+=3*load+(low?-4:2)*push;p.rise+=(low?5:2)*load-2*push;
+  p.twist+=(sweep?8:4)*(push-load);p.nod+=load-push;
+ }
+ p.trail-=r.cloth*(2*load+3*release);
+};
 root.RemnantWizardMotion=pack;root.RemnantClassMotion.register('Wizard',pack);
 })(globalThis);
 
@@ -7335,6 +7914,7 @@ const bronzeTextures=new WeakMap();
 function texture(sheet){
  const im=root.document?.getElementById('actor-texture-'+sheet);
  if(!im?.complete||!im.naturalWidth)return null;
+ if(sheet.startsWith('fighter-female-front-'))return root.RemnantFighterFemaleMotion.withGreaves(im,sheet.slice(21));
  if(sheet!=='factory-control-bronzeAutomaton')return im;
  if(bronzeTextures.has(im))return bronzeTextures.get(im);
  // Suppress the faint rectangular matte without reading pixels on file://.
@@ -8154,6 +8734,13 @@ function spriteLayout(unit,x,y,height,now=0){
  if(authored&&texture(authored.sheet)){
   def={sheet:authored.sheet,index:0,frames:authored.frames||36};im=texture(def.sheet);
   Object.assign(m,{authored:true,clip:authored.name,frame:authored.frame,scaleX:1,scaleY:1,lift:-(unit.fxLeapHeight||0)});
+  if(authored.strideStrip!=null){
+   const {pack,model,view}=root.RemnantClassMotion.forUnit(unit);
+   im=pack.strideImage(im,model,authored.strideStrip,view);
+  }
+  if(authored.fall){
+   m.fall=authored.fall;m.lean=m.fall.angle;m.offset=m.facing*m.fall.shift;m.lift=m.fall.drop;
+  }
   if(!['hit','dodge','down'].includes(m.state)||(authored.classId||authored.clip?.reactions)&&m.state==='hit'){m.lean=0;m.offset=0;}
  }
  if(def.sheet==='zagreus'&&unit.fxCast?.skillId==='zagreus-shock'&&['windup','attack','recover'].includes(m.state)){
@@ -8250,7 +8837,8 @@ function hitTest(unit,px,py,x,y,height,now=0){
  if(unit.magnetAnchor)return unit.hp>0&&Math.abs(px-x)<=20&&py>=y-50&&py<=y+3;
  const f=spriteLayout(unit,x,y,height,now),{m,r,scale,flying,flap,dx,dy,dw,dh}=f;
  let u=(px-x-(f.groundX||0)-m.offset*height/80)*m.facing,v=py-y-(f.groundY||0)-m.lift*height/80+(flying?height*(.12+.025*flap):0);
- const c=Math.cos(m.lean),s=Math.sin(m.lean),lx=(u*c+v*s)/(m.scaleX||1),ly=(-u*s+v*c)/((m.state==='down'?.55:1)*(m.scaleY||1));
+ if(m.fall)v/=m.fall.depth;
+ const c=Math.cos(m.lean),s=Math.sin(m.lean),lx=(u*c+v*s)/(m.scaleX||1),ly=(-u*s+v*c)/((m.state==='down'&&!m.fall ? .55 : 1)*(m.scaleY||1));
  if(f.joints&&classBuffers())return classBodyHit(f,lx,ly);
  if(f.parts)return partsHit(f,lx,ly);
  if(f.mesh){const sample=meshSample(f,lx,ly);if(!sample)return false;const alpha=f.im&&spriteAlpha(f.im),sx=Math.min(r[2]-1,Math.max(0,Math.floor(sample.u*r[2]))),sy=Math.min(r[3]-1,Math.max(0,Math.floor(sample.v*r[3])));return alpha?alpha.pixels[((r[1]+sy)*alpha.width+r[0]+sx)*4+3]>=32:true;}
@@ -8331,6 +8919,10 @@ function draw(g,unit,x,y,height,now=0,{collapse=null,shadow=true}={}){
   g.globalAlpha*=1-.22*collapse;
   g.scale(1,1-.58*collapse);
   g.rotate(-.65*collapse);
+ }else if(m.fall){
+  g.globalAlpha*=m.fall.opacity;
+  g.scale(1,m.fall.depth);
+  g.rotate(m.lean);
  }else{
   g.rotate(m.lean);
   g.scale(m.scaleX||1,m.scaleY||1);

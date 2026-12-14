@@ -194,6 +194,7 @@ const bronzeTextures=new WeakMap();
 function texture(sheet){
  const im=root.document?.getElementById('actor-texture-'+sheet);
  if(!im?.complete||!im.naturalWidth)return null;
+ if(sheet.startsWith('fighter-female-front-'))return root.RemnantFighterFemaleMotion.withGreaves(im,sheet.slice(21));
  if(sheet!=='factory-control-bronzeAutomaton')return im;
  if(bronzeTextures.has(im))return bronzeTextures.get(im);
  // Suppress the faint rectangular matte without reading pixels on file://.
@@ -1013,6 +1014,13 @@ function spriteLayout(unit,x,y,height,now=0){
  if(authored&&texture(authored.sheet)){
   def={sheet:authored.sheet,index:0,frames:authored.frames||36};im=texture(def.sheet);
   Object.assign(m,{authored:true,clip:authored.name,frame:authored.frame,scaleX:1,scaleY:1,lift:-(unit.fxLeapHeight||0)});
+  if(authored.strideStrip!=null){
+   const {pack,model,view}=root.RemnantClassMotion.forUnit(unit);
+   im=pack.strideImage(im,model,authored.strideStrip,view);
+  }
+  if(authored.fall){
+   m.fall=authored.fall;m.lean=m.fall.angle;m.offset=m.facing*m.fall.shift;m.lift=m.fall.drop;
+  }
   if(!['hit','dodge','down'].includes(m.state)||(authored.classId||authored.clip?.reactions)&&m.state==='hit'){m.lean=0;m.offset=0;}
  }
  if(def.sheet==='zagreus'&&unit.fxCast?.skillId==='zagreus-shock'&&['windup','attack','recover'].includes(m.state)){
@@ -1109,7 +1117,8 @@ function hitTest(unit,px,py,x,y,height,now=0){
  if(unit.magnetAnchor)return unit.hp>0&&Math.abs(px-x)<=20&&py>=y-50&&py<=y+3;
  const f=spriteLayout(unit,x,y,height,now),{m,r,scale,flying,flap,dx,dy,dw,dh}=f;
  let u=(px-x-(f.groundX||0)-m.offset*height/80)*m.facing,v=py-y-(f.groundY||0)-m.lift*height/80+(flying?height*(.12+.025*flap):0);
- const c=Math.cos(m.lean),s=Math.sin(m.lean),lx=(u*c+v*s)/(m.scaleX||1),ly=(-u*s+v*c)/((m.state==='down'?.55:1)*(m.scaleY||1));
+ if(m.fall)v/=m.fall.depth;
+ const c=Math.cos(m.lean),s=Math.sin(m.lean),lx=(u*c+v*s)/(m.scaleX||1),ly=(-u*s+v*c)/((m.state==='down'&&!m.fall ? .55 : 1)*(m.scaleY||1));
  if(f.joints&&classBuffers())return classBodyHit(f,lx,ly);
  if(f.parts)return partsHit(f,lx,ly);
  if(f.mesh){const sample=meshSample(f,lx,ly);if(!sample)return false;const alpha=f.im&&spriteAlpha(f.im),sx=Math.min(r[2]-1,Math.max(0,Math.floor(sample.u*r[2]))),sy=Math.min(r[3]-1,Math.max(0,Math.floor(sample.v*r[3])));return alpha?alpha.pixels[((r[1]+sy)*alpha.width+r[0]+sx)*4+3]>=32:true;}
@@ -1190,6 +1199,10 @@ function draw(g,unit,x,y,height,now=0,{collapse=null,shadow=true}={}){
   g.globalAlpha*=1-.22*collapse;
   g.scale(1,1-.58*collapse);
   g.rotate(-.65*collapse);
+ }else if(m.fall){
+  g.globalAlpha*=m.fall.opacity;
+  g.scale(1,m.fall.depth);
+  g.rotate(m.lean);
  }else{
   g.rotate(m.lean);
   g.scale(m.scaleX||1,m.scaleY||1);
