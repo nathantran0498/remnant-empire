@@ -43,6 +43,7 @@ function create(bridge){
  function prepareScene(){
   if(sceneZone===zone)return;
   if(visible)root.RemnantSFX.mapMusic(zone);
+  root.RemnantTextures.scene(zone);
   sceneZone=zone;backdrop=null;vignette=null;
   scenery=[...(zone.props||[]).map(prop=>({y:prop.y,prop})),
    ...zone.obstacles.filter(o=>o.type!=='arragonaWater').map(obstacle=>({y:obstacle.y+(obstacle.h||0),obstacle}))].sort((a,b)=>a.y-b.y);

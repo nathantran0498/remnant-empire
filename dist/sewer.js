@@ -122,7 +122,7 @@ let cache,thumb;
 function rect(g,c,...r){g.fillStyle=c;g.fillRect(...r);}
 function prop(g,i,x,y,w){
  const r=art.rects[i],h=w*r[3]/r[2];
- g.drawImage(document.getElementById('world-texture-factory'),...r,x-w/2,y-h/2,w,h);
+ g.drawImage(globalThis.RemnantTextures.get('world-texture-factory'),...r,x-w/2,y-h/2,w,h);
 }
 function glow(g,x,y,r,c){
  const l=g.createRadialGradient(x,y,0,x,y,r);l.addColorStop(0,c);l.addColorStop(1,c.slice(0,7)+'00');rect(g,l,x-r,y-r,2*r,2*r);
@@ -138,11 +138,11 @@ function pipe(g,x,y,w,h){
 }
 S.backdrop=()=>{
  if(cache)return cache;
- if(!['factory','factory-surfaces'].every(k=>document.getElementById('world-texture-'+k)?.naturalWidth))return null;
+ if(!['factory','factory-surfaces'].every(k=>globalThis.RemnantTextures.get('world-texture-'+k)?.naturalWidth))return null;
  const c=document.createElement('canvas'),u=42;c.width=50*u;c.height=42*u;
  const g=c.getContext('2d');g.scale(u,u);
  rect(g,'#071218',0,0,50,42);
- const tex=document.getElementById('world-texture-factory-surfaces');
+ const tex=globalThis.RemnantTextures.get('world-texture-factory-surfaces');
  g.globalAlpha=.32;
  for(let i=0;i<50;i+=6)for(let j=0;j<42;j+=6)g.drawImage(tex,512,256,256,256,i,j,6,6);
  g.globalAlpha=1;

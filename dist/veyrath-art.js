@@ -2,7 +2,7 @@
 'use strict';
 const A=root.RemnantWorldArt,W=root.RemnantWorld,TAU=Math.PI*2;
 let texture=null;
-const image=()=>{texture||=root.document?.getElementById('world-texture-veyrath');return texture?.complete&&texture.naturalWidth?texture:null;};
+const image=()=>{texture||=globalThis.RemnantTextures.get('world-texture-veyrath');return texture?.complete&&texture.naturalWidth?texture:null;};
 const ready=()=>!!(image()&&A.image('ground')&&A.image('props')&&A.image('ridge')&&A.image('fields'));
 const still=()=>!!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const seeded=(seed=183101)=>{let n=seed;return()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296);};

@@ -492,6 +492,7 @@ function createUI(bridge){const $=s=>document.querySelector(s),modal=$('#quest-d
    catch{button.disabled=false;bridge.notify('Chưa xác nhận được giờ máy chủ. Hãy thử lại, tiến độ vẫn được giữ.');return;}
    if(!button.isConnected||modal.hidden||selected!==d.id)return;
   }
+  bridge.beforeReward?.();
   const rewards=claim(bridge.profile(),selected,context?.npcId);
   if(!rewards)return;
   root.RemnantSFX?.cue('questDone');

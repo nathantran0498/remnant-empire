@@ -16,7 +16,7 @@ ATLAS.veyrathharvest={"width": 1024, "height": 256, "rects": [[0, 0, 256, 256], 
 const TAU=Math.PI*2,GROUND={solgaard:0,ruins:0,irrowa:1,clearing:1,brook:1,taxorr:2,swamp:2,bolspock:3,war:3,frontier:3,mawles:1},RESOURCE={wood:0,stone:1,copper:2,sandal:3};
 const tiles=new Map(),patterns=new WeakMap();
 const reduced=()=>!!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-function image(key){const im=root.document?.getElementById('world-texture-'+key);return im?.complete&&im.naturalWidth>0?im:null;}
+function image(key){const im=globalThis.RemnantTextures.get('world-texture-'+key);return im?.complete&&im.naturalWidth>0?im:null;}
 function ready(){return !!(image('ground')&&image('props')&&image('resources'));}
 function bitmap(key,index,g,x,y,w,h,alpha=1){const im=image(key),r=key==='landscape-props'?landscapeRects[index]:ATLAS[key]?.rects[index];if(!im||!r)return false;g.save();g.globalAlpha*=alpha;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(im,...r,x,y,w,h);g.restore();return true;}
 function tile(index){if(tiles.has(index))return tiles.get(index);const im=image('ground');if(!im)return null;const c=root.document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d'),r=ATLAS.ground.rects[index];for(let row=0;row<2;row++)for(let col=0;col<2;col++){g.save();g.translate(col?512:0,row?512:0);g.scale(col?-1:1,row?-1:1);g.drawImage(im,...r,0,0,256,256);g.restore();}tiles.set(index,c);return c;}

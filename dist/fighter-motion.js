@@ -104,8 +104,8 @@ function samplePose(def,u,now,name,cast,still,offset){
 const strides=new WeakMap();
 function strideImage(source,model,n){
  const rig=model.run;
- const legs=root.document.getElementById('actor-texture-fighter-'+model.gender+'-front-hit');
- const torso=root.document.getElementById('actor-texture-fighter-'+model.gender+'-front-walk');
+ const legs=globalThis.RemnantTextures.get('actor-texture-fighter-'+model.gender+'-front-hit');
+ const torso=globalThis.RemnantTextures.get('actor-texture-fighter-'+model.gender+'-front-walk');
  if(!legs?.naturalWidth||!torso?.naturalWidth)return source;
  if(strides.has(source))return strides.get(source)[n];
  const strips=Array.from({length:4},(_,group)=>{

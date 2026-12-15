@@ -1,0 +1,31 @@
+// Keep the image elements as the asset manifest (including offline packages).
+// Only the renderer or an explicit battle warmup starts a request.
+globalThis.RemnantTextures=(()=>{
+ const seen=new WeakSet();
+ function get(id){
+  const img=globalThis.document?.getElementById(id);
+  if(img&&!seen.has(img)&&img.dataset?.src){
+   seen.add(img);
+   let retries=0;
+   const resume=()=>{
+    if(!img.naturalWidth&&img.complete)img.src=img.dataset.src;
+   };
+   img.addEventListener('load',()=>globalThis.removeEventListener('online',resume),{once:true});
+   img.addEventListener('error',()=>{
+    globalThis.addEventListener('online',resume);
+    if(++retries<=2)setTimeout(resume,1000*retries);
+   });
+   img.src=img.dataset.src;
+  }
+  return img;
+ }
+ function world(keys){return keys.map(key=>get('world-texture-'+key));}
+ function scene(zone){
+  if(zone.id==='west-relay')return world(['world-west','west-station','west-poses']);
+  if(zone.factory||zone.flow)return world(['factory','factory-surfaces','landscape-floor']);
+  if(zone.cave||zone.tomb)return world(['cave','cavewalls','caveprops','props','landscape-floor']);
+  const extras={arragona:['fields','farm','livestock','arragona'],mawles:['mawles','ridge'],frontier:['frontier'],veyrath:['veyrath','ridge'],'beast-vale':['mawles','ridge','veyrath']};
+  return world(['ground','props','resources','landscape-floor','terrain-structures','landscape-props',...(extras[zone.id]||[])]);
+ }
+ return {get,world,scene};
+})();

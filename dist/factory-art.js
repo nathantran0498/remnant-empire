@@ -3,7 +3,7 @@
 // Strict 90-degree overhead projection: no upright furniture planes or isometric props.
 const A=root.RemnantWorldArt,ID='abandoned-factory',TAU=Math.PI*2;
 const INDEX={factoryWallPanel:0,factoryWall:0,factoryBeam:1,factoryBoiler:2,factoryConsole:3,factorySpiral:4,factoryLift:5,factoryTesla:6,factoryGenerator:7,factoryPipes:8,factoryCabinet:9,factoryLocker:10,factoryCrates:11,factoryPuddle:12,factoryPaper:13,factoryCable:14,factoryLamp:15};
-const image=id=>{const im=root.document?.getElementById('world-texture-'+id);return im?.complete&&im.naturalWidth?im:null;};
+const image=id=>{const im=globalThis.RemnantTextures.get('world-texture-'+id);return im?.complete&&im.naturalWidth?im:null;};
 const still=()=>!!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const rect=(g,x,y,w,h,color)=>{g.fillStyle=color;g.fillRect(x,y,w,h);};
 function prop(g,index,x,y,w,alpha=1){const im=image('factory'),r=root.RemnantFactoryArt.rects[index];if(!im||!r)return false;const h=w*r[3]/r[2];g.save();g.globalAlpha*=alpha;g.drawImage(im,...r,x-w/2,y-h,w,h);g.restore();return true;}

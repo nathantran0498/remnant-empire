@@ -138,7 +138,7 @@ const cache=new WeakMap(),tau=2*Math.PI;
 function strideImage(source,model,n,view){
  if(cache.has(source))return cache.get(source)[n];
  const r=model.rhythm,rig=r[view];
- const boot=root.document.getElementById('actor-texture-'+model.views[view].clips[rig.boot||'idle'].sheet);
+ const boot=globalThis.RemnantTextures.get('actor-texture-'+model.views[view].clips[rig.boot||'idle'].sheet);
  if(!boot?.naturalWidth||!source.naturalWidth)return source;
  const strips=Array.from({length:4},(_,sub)=>{
   const sheet=root.document.createElement('canvas');

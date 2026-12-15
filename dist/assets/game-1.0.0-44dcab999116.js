@@ -1,3 +1,37 @@
+/* textures.js */
+// Keep the image elements as the asset manifest (including offline packages).
+// Only the renderer or an explicit battle warmup starts a request.
+globalThis.RemnantTextures=(()=>{
+ const seen=new WeakSet();
+ function get(id){
+  const img=globalThis.document?.getElementById(id);
+  if(img&&!seen.has(img)&&img.dataset?.src){
+   seen.add(img);
+   let retries=0;
+   const resume=()=>{
+    if(!img.naturalWidth&&img.complete)img.src=img.dataset.src;
+   };
+   img.addEventListener('load',()=>globalThis.removeEventListener('online',resume),{once:true});
+   img.addEventListener('error',()=>{
+    globalThis.addEventListener('online',resume);
+    if(++retries<=2)setTimeout(resume,1000*retries);
+   });
+   img.src=img.dataset.src;
+  }
+  return img;
+ }
+ function world(keys){return keys.map(key=>get('world-texture-'+key));}
+ function scene(zone){
+  if(zone.id==='west-relay')return world(['world-west','west-station','west-poses']);
+  if(zone.factory||zone.flow)return world(['factory','factory-surfaces','landscape-floor']);
+  if(zone.cave||zone.tomb)return world(['cave','cavewalls','caveprops','props','landscape-floor']);
+  const extras={arragona:['fields','farm','livestock','arragona'],mawles:['mawles','ridge'],frontier:['frontier'],veyrath:['veyrath','ridge'],'beast-vale':['mawles','ridge','veyrath']};
+  return world(['ground','props','resources','landscape-floor','terrain-structures','landscape-props',...(extras[zone.id]||[])]);
+ }
+ return {get,world,scene};
+})();
+
+;
 /* clock.js */
 (function(root){
 'use strict';
@@ -5311,6 +5345,11 @@ function dungeonLevel(room){
 }
 function create(b){
  let picking=false,room=null,near=[],invites=[],jobs=Promise.resolve(),polling=false,acting=false,shown='',next=0,started=false,commands=[],offline=false;
+ let failures=0,generation=0,forceSnapshot=false;
+ function disconnected(){
+  generation++;offline=true;forceSnapshot=true;
+  if(room){bar.hidden=false;bar.textContent='Đang kết nối lại…';}
+ }
  const dialog=document.createElement('dialog'),bar=document.createElement('button');
  dialog.id='party-lobby';bar.id='party-bar';bar.hidden=true;document.body.append(dialog,bar);
  const self=()=>room?.members.find(a=>a.self),running=()=>room&&room.phase!=='lobby';
@@ -5322,7 +5361,7 @@ function create(b){
   const map=root.RemnantWorld.ZONES[room?.dungeon||invite?.dungeon],title=map?.name||'Cần cập nhật game',min=map?.minLevel||1;
   bar.hidden=!b.active()||(!room&&!invite);
   bar.textContent=offline?'Đang kết nối lại…':!room?'✉ Lời mời tổ đội':room.phase==='lobby'?'⚑ Tổ đội · '+room.members.length+'/5':room.phase==='battle'?(room.mine?'Lượt của bạn':room.members.find(m=>room.actor?.startsWith(room.members.indexOf(m)+':'))?.handle||'Giao chiến')+' · '+Math.max(0,room.seconds||0)+'s':'⚑ '+title+' · '+room.stage+'/'+room.total+' · '+(room.leader?'Trưởng nhóm':'Theo đội');
-  if(room?.check){
+  if(room?.check&&!offline){
    const vote=room.check,ready=room.members.filter(m=>m.ready).length;
    const remaining=Math.max(0,Math.ceil((vote.until-room.now)/1000));
    bar.textContent='Sẵn sàng · '+ready+'/'+room.members.length+' · '+remaining+'s';
@@ -5358,13 +5397,21 @@ function create(b){
  }
  function sync(op='sync',extra={}){
   const job=async()=>{
-   if(!b.active())return;
+   if(!b.active()||navigator.onLine===false||offline&&op!=='sync')return;
+   const ticket=generation;
    const info=b.location();
-   if(['ready','create','join'].includes(op)&&!await b.cloud.flush())throw Error('Chưa đồng bộ nhân vật.');
-   const data=await b.cloud.party(op,{...info,room:room?.id,known:room?.fight,count:commands.length,...extra});
-   if(data.error){if(op!=='turn'&&op!=='finish'&&op!=='play')b.notify(errors[data.error]||data.error);next=0;return;}
-   if(!b.active())return;
-   const old=room;room=data.room;offline=false;
+   if(['ready','create','join','leave'].includes(op)&&!await b.cloud.flush())throw Error('Chưa đồng bộ nhân vật.');
+   const full=forceSnapshot;
+   forceSnapshot=false;
+   const data=await b.cloud.party(op,{...info,room:room?.id,known:full?null:room?.fight,count:full?-1:commands.length,...extra});
+   if(ticket!==generation||!b.active())return;
+   if(data.error){forceSnapshot=true;if(op!=='turn'&&op!=='finish'&&op!=='play')b.notify(errors[data.error]||data.error);next=0;return;}
+   const old=room,resumed=offline;
+   if(data.room?.phase==='battle'&&((full&&!Array.isArray(data.room.commands))||data.room.ver!=null&&(data.room.commands||commands).length!==data.room.ver))
+    throw Error('Chưa nhận đủ lịch sử trận.');
+   room=data.room;offline=false;failures=0;
+   if(old?.id!==room?.id||old?.fight!==room?.fight)commands=[];
+   if(resumed&&room)b.notify('Đã kết nối lại tổ đội.');
    if(room&&!room.dungeon){room.dungeon=root.RemnantWorld.TOMB_ID;room.total=root.RemnantWorld.ZONES[room.dungeon].dungeon.total;}
    if(room?.commands)commands=room.commands;
    if(!room)commands=[];
@@ -5381,13 +5428,21 @@ function create(b){
     if(room?.phase==='map')b.notify('Đã hủy giao chiến. Trưởng nhóm có thể chọn lại bãi quái.');
    }
    b.update(room,commands);draw();
-   if(op==='chest')await b.cloud.flush();
+   if(op==='chest'||room&&room.phase==='map'&&(resumed||old?.stage!==room.stage||old?.phase==='battle'))
+    await b.cloud.flush();
    return true;
   };
-  jobs=jobs.then(job).catch(e=>{console.warn('Party',e.message);offline=true;if(op!=='sync')b.notify('Không kết nối được tổ đội. Kiểm tra SQL và mạng.');next=performance.now()+5000;});return jobs;
+  jobs=jobs.then(job).catch(e=>{
+   if(!b.active())return;
+   disconnected();
+   if(op!=='sync')b.notify('Mất kết nối · Đang kiểm tra lại trạng thái tổ đội.');
+   const delay=Math.min(8000,600*2**Math.min(4,failures++));
+   next=performance.now()+delay*(.85+.3*Math.random());
+  });return jobs;
  }
  function act(op,args){
-  if(acting)return;acting=true;
+  if(acting||offline||navigator.onLine===false)return;
+  acting=true;
   return sync(op,args).finally(()=>{acting=false;});
  }
  dialog.oncancel=e=>{if(room?.check)e.preventDefault();};
@@ -5406,13 +5461,19 @@ function create(b){
  function start(){
   if(started||!b.cloud?.active)return;started=true;
   async function poll(){
-   if(!b.active()){bar.hidden=true;return;}if(polling||acting||performance.now()<next)return;
+   if(!b.active()){bar.hidden=true;return;}if(navigator.onLine===false||polling||acting||performance.now()<next)return;
    polling=true;next=performance.now()+(room?.phase==='battle'?500:room||near.length?850:3500);
    try{await sync();}finally{polling=false;}
   }
   setInterval(poll,200);
   root.RemnantClock.onBackground(()=>{if(room)poll();});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden){next=0;poll();}});
+  function resume(){
+   failures=0;next=0;forceSnapshot=true;poll();
+  }
+  root.addEventListener('offline',disconnected);
+  root.addEventListener('online',resume);
+  root.addEventListener('pageshow',resume);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)resume();});
  }
  const sprites=new Map();
  function positions(zone,now){
@@ -6799,7 +6860,7 @@ for(const retired of [true,false]){
  chestLoot:(...args)=>root.RemnantEconomy.tombChestLoot(...args)
 });
 }
-root.RemnantWorld={chestReward,registerDungeon,dungeonStage,dungeonForNPC:id=>dungeons.get(id),invalidateCollision:zone=>collisionCache.delete(zone),registerZone,VALE_ID,VALE_MINIBOSS,TOMB_ID,TOMB_BOSS,TOMB_TOKEN,NIGHTMOON_TOKEN,ISAAC,tombCrossSection,tombStage,encounterForLevel,visitZone,MINIBOSS_RESPAWN_MS,minibossRemaining,encounterAvailable,defeatMiniboss,WIDTH,HEIGHT,STEP,MAWLES_QUEST_POINTS,QUEST_POINTS_BY_ZONE,MAWLES_CAVE,ZONE_LEVELS,ENCOUNTER_COUNTS,RESOURCE_COUNTS,NPC_QUOTES,FRONTIER_NPCS,FRONTIER_QUEST_POINTS,FRONTIER_QUEST_BOSS_POINT,FRONTIER_GATE,frontierBoundary,REGIONS,HARVEST_PLANTS,PRODUCE_BY_ZONE,COOKING_MATERIALS,COACHES,coachArrival,PORTALS,portalArrival,RESOURCES,MATERIALS,MATERIAL_FAMILIES,FOES,ZONES,MINIBOSS,TAXORR_MINIBOSS,MINIBOSSES,BOLSPOCK_MINIBOSS,FRONTIER_MINIBOSS,dimensions,zoneAccess,enemyStats,enemyXP,walkable,lineClear,pathTo,approach,normalize,collect,getZone,generateZone,regenerate};
+root.RemnantWorld={bolspockGroups,chestReward,registerDungeon,dungeonStage,dungeonForNPC:id=>dungeons.get(id),invalidateCollision:zone=>collisionCache.delete(zone),registerZone,VALE_ID,VALE_MINIBOSS,TOMB_ID,TOMB_BOSS,TOMB_TOKEN,NIGHTMOON_TOKEN,ISAAC,tombCrossSection,tombStage,encounterForLevel,visitZone,MINIBOSS_RESPAWN_MS,minibossRemaining,encounterAvailable,defeatMiniboss,WIDTH,HEIGHT,STEP,MAWLES_QUEST_POINTS,QUEST_POINTS_BY_ZONE,MAWLES_CAVE,ZONE_LEVELS,ENCOUNTER_COUNTS,RESOURCE_COUNTS,NPC_QUOTES,FRONTIER_NPCS,FRONTIER_QUEST_POINTS,FRONTIER_QUEST_BOSS_POINT,FRONTIER_GATE,frontierBoundary,REGIONS,HARVEST_PLANTS,PRODUCE_BY_ZONE,COOKING_MATERIALS,COACHES,coachArrival,PORTALS,portalArrival,RESOURCES,MATERIALS,MATERIAL_FAMILIES,FOES,ZONES,MINIBOSS,TAXORR_MINIBOSS,MINIBOSSES,BOLSPOCK_MINIBOSS,FRONTIER_MINIBOSS,dimensions,zoneAccess,enemyStats,enemyXP,walkable,lineClear,pathTo,approach,normalize,collect,getZone,generateZone,regenerate};
 })(globalThis);
 
 ;
@@ -7609,7 +7670,7 @@ const cache=new WeakMap(),tau=2*Math.PI;
 function strideImage(source,model,n,view){
  if(cache.has(source))return cache.get(source)[n];
  const r=model.rhythm,rig=r[view];
- const boot=root.document.getElementById('actor-texture-'+model.views[view].clips[rig.boot||'idle'].sheet);
+ const boot=globalThis.RemnantTextures.get('actor-texture-'+model.views[view].clips[rig.boot||'idle'].sheet);
  if(!boot?.naturalWidth||!source.naturalWidth)return source;
  const strips=Array.from({length:4},(_,sub)=>{
   const sheet=root.document.createElement('canvas');
@@ -7738,9 +7799,9 @@ const repaired=new WeakMap();
 root.RemnantFighterFemaleMotion.withGreaves=function(im,key){
  const anchors=legs[key];if(!anchors)return im;
  if(repaired.has(im))return repaired.get(im);
- const boots=root.document.getElementById('actor-texture-fighter-female-front-hit');
+ const boots=globalThis.RemnantTextures.get('actor-texture-fighter-female-front-hit');
  if(!boots?.naturalWidth)return im;
- const guard=root.document.getElementById('actor-texture-fighter-female-front-guard');
+ const guard=globalThis.RemnantTextures.get('actor-texture-fighter-female-front-guard');
  if(!guard?.naturalWidth)return im;
  const surface=root.document.createElement('canvas');
  surface.width=960;surface.height=160;
@@ -7885,8 +7946,8 @@ function samplePose(def,u,now,name,cast,still,offset){
 const strides=new WeakMap();
 function strideImage(source,model,n){
  const rig=model.run;
- const legs=root.document.getElementById('actor-texture-fighter-'+model.gender+'-front-hit');
- const torso=root.document.getElementById('actor-texture-fighter-'+model.gender+'-front-walk');
+ const legs=globalThis.RemnantTextures.get('actor-texture-fighter-'+model.gender+'-front-hit');
+ const torso=globalThis.RemnantTextures.get('actor-texture-fighter-'+model.gender+'-front-walk');
  if(!legs?.naturalWidth||!torso?.naturalWidth)return source;
  if(strides.has(source))return strides.get(source)[n];
  const strips=Array.from({length:4},(_,group)=>{
@@ -8561,7 +8622,7 @@ function motion(unit={},now=0){
 }
 const bronzeTextures=new WeakMap();
 function texture(sheet){
- const im=root.document?.getElementById('actor-texture-'+sheet);
+ const im=globalThis.RemnantTextures.get('actor-texture-'+sheet);
  if(!im?.complete||!im.naturalWidth)return null;
  if(sheet.startsWith('fighter-female-front-'))return root.RemnantFighterFemaleMotion.withGreaves(im,sheet.slice(21));
  if(sheet!=='factory-control-bronzeAutomaton')return im;
@@ -9661,7 +9722,7 @@ function westLayout(unit,x,y,h,now){
  if(!pack)return;
  const i=pack.types.indexOf(unit.foeType||unit.species),n=pack.people.indexOf(unit.id);
  if(i<0&&n<0)return;
- const im=root.document?.getElementById('world-texture-west-'+(n>=0?'station':'poses'));
+ const im=globalThis.RemnantTextures.get('world-texture-west-'+(n>=0?'station':'poses'));
  if(!im?.naturalWidth)return;
  const m=motion(unit,now),c=unit.fxCast,move=c?.skillId?.split('-').pop()||'attack';
  const phase=c?clamp((now-c.start-c.release)/Math.max(1,c.flight)):0;
@@ -9816,7 +9877,7 @@ ATLAS.veyrathharvest={"width": 1024, "height": 256, "rects": [[0, 0, 256, 256], 
 const TAU=Math.PI*2,GROUND={solgaard:0,ruins:0,irrowa:1,clearing:1,brook:1,taxorr:2,swamp:2,bolspock:3,war:3,frontier:3,mawles:1},RESOURCE={wood:0,stone:1,copper:2,sandal:3};
 const tiles=new Map(),patterns=new WeakMap();
 const reduced=()=>!!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-function image(key){const im=root.document?.getElementById('world-texture-'+key);return im?.complete&&im.naturalWidth>0?im:null;}
+function image(key){const im=globalThis.RemnantTextures.get('world-texture-'+key);return im?.complete&&im.naturalWidth>0?im:null;}
 function ready(){return !!(image('ground')&&image('props')&&image('resources'));}
 function bitmap(key,index,g,x,y,w,h,alpha=1){const im=image(key),r=key==='landscape-props'?landscapeRects[index]:ATLAS[key]?.rects[index];if(!im||!r)return false;g.save();g.globalAlpha*=alpha;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(im,...r,x,y,w,h);g.restore();return true;}
 function tile(index){if(tiles.has(index))return tiles.get(index);const im=image('ground');if(!im)return null;const c=root.document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d'),r=ATLAS.ground.rects[index];for(let row=0;row<2;row++)for(let col=0;col<2;col++){g.save();g.translate(col?512:0,row?512:0);g.scale(col?-1:1,row?-1:1);g.drawImage(im,...r,0,0,256,256);g.restore();}tiles.set(index,c);return c;}
@@ -10793,7 +10854,7 @@ root.RemnantWorldArt={structure,westBackdrop:()=>image('world-west'),landscapeBa
 'use strict';
 const A=root.RemnantWorldArt,W=root.RemnantWorld,TAU=Math.PI*2;
 let texture=null;
-const image=()=>{texture||=root.document?.getElementById('world-texture-veyrath');return texture?.complete&&texture.naturalWidth?texture:null;};
+const image=()=>{texture||=globalThis.RemnantTextures.get('world-texture-veyrath');return texture?.complete&&texture.naturalWidth?texture:null;};
 const ready=()=>!!(image()&&A.image('ground')&&A.image('props')&&A.image('ridge')&&A.image('fields'));
 const still=()=>!!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const seeded=(seed=183101)=>{let n=seed;return()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296);};
@@ -10937,7 +10998,7 @@ root.RemnantVeyrathArt={ready,pond,prop,backdrop,motion,route,isGround};
 // Strict 90-degree overhead projection: no upright furniture planes or isometric props.
 const A=root.RemnantWorldArt,ID='abandoned-factory',TAU=Math.PI*2;
 const INDEX={factoryWallPanel:0,factoryWall:0,factoryBeam:1,factoryBoiler:2,factoryConsole:3,factorySpiral:4,factoryLift:5,factoryTesla:6,factoryGenerator:7,factoryPipes:8,factoryCabinet:9,factoryLocker:10,factoryCrates:11,factoryPuddle:12,factoryPaper:13,factoryCable:14,factoryLamp:15};
-const image=id=>{const im=root.document?.getElementById('world-texture-'+id);return im?.complete&&im.naturalWidth?im:null;};
+const image=id=>{const im=globalThis.RemnantTextures.get('world-texture-'+id);return im?.complete&&im.naturalWidth?im:null;};
 const still=()=>!!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const rect=(g,x,y,w,h,color)=>{g.fillStyle=color;g.fillRect(x,y,w,h);};
 function prop(g,index,x,y,w,alpha=1){const im=image('factory'),r=root.RemnantFactoryArt.rects[index];if(!im||!r)return false;const h=w*r[3]/r[2];g.save();g.globalAlpha*=alpha;g.drawImage(im,...r,x-w/2,y-h,w,h);g.restore();return true;}
@@ -11638,6 +11699,7 @@ function createUI(bridge){const $=s=>document.querySelector(s),modal=$('#quest-d
    catch{button.disabled=false;bridge.notify('Chưa xác nhận được giờ máy chủ. Hãy thử lại, tiến độ vẫn được giữ.');return;}
    if(!button.isConnected||modal.hidden||selected!==d.id)return;
   }
+  bridge.beforeReward?.();
   const rewards=claim(bridge.profile(),selected,context?.npcId);
   if(!rewards)return;
   root.RemnantSFX?.cue('questDone');
@@ -12142,7 +12204,7 @@ let cache,thumb;
 function rect(g,c,...r){g.fillStyle=c;g.fillRect(...r);}
 function prop(g,i,x,y,w){
  const r=art.rects[i],h=w*r[3]/r[2];
- g.drawImage(document.getElementById('world-texture-factory'),...r,x-w/2,y-h/2,w,h);
+ g.drawImage(globalThis.RemnantTextures.get('world-texture-factory'),...r,x-w/2,y-h/2,w,h);
 }
 function glow(g,x,y,r,c){
  const l=g.createRadialGradient(x,y,0,x,y,r);l.addColorStop(0,c);l.addColorStop(1,c.slice(0,7)+'00');rect(g,l,x-r,y-r,2*r,2*r);
@@ -12158,11 +12220,11 @@ function pipe(g,x,y,w,h){
 }
 S.backdrop=()=>{
  if(cache)return cache;
- if(!['factory','factory-surfaces'].every(k=>document.getElementById('world-texture-'+k)?.naturalWidth))return null;
+ if(!['factory','factory-surfaces'].every(k=>globalThis.RemnantTextures.get('world-texture-'+k)?.naturalWidth))return null;
  const c=document.createElement('canvas'),u=42;c.width=50*u;c.height=42*u;
  const g=c.getContext('2d');g.scale(u,u);
  rect(g,'#071218',0,0,50,42);
- const tex=document.getElementById('world-texture-factory-surfaces');
+ const tex=globalThis.RemnantTextures.get('world-texture-factory-surfaces');
  g.globalAlpha=.32;
  for(let i=0;i<50;i+=6)for(let j=0;j<42;j+=6)g.drawImage(tex,512,256,256,256,i,j,6,6);
  g.globalAlpha=1;
@@ -12285,6 +12347,7 @@ function create(bridge){
  function prepareScene(){
   if(sceneZone===zone)return;
   if(visible)root.RemnantSFX.mapMusic(zone);
+  root.RemnantTextures.scene(zone);
   sceneZone=zone;backdrop=null;vignette=null;
   scenery=[...(zone.props||[]).map(prop=>({y:prop.y,prop})),
    ...zone.obstacles.filter(o=>o.type!=='arragonaWater').map(obstacle=>({y:obstacle.y+(obstacle.h||0),obstacle}))].sort((a,b)=>a.y-b.y);
@@ -19099,7 +19162,7 @@ root.RemnantTesting={PROFILES_KEY,INVENTORY_KEY,BACKUP_KEY,BALANCE,profiles,inve
 ;
 /* cloud.js */
 // Public browser credentials. Access to each row is enforced by Supabase RLS.
-globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpdate,onDailySaved}) {
+globalThis.RemnantCloud = function({decode,onLogin,onCreate,onUpdate,onDailySaved}) {
  const url='https://qclplpqsvlnniuuhqbda.supabase.co';
  const apikey='sb_publishable_kGU4g2ompleBVr5V7dez4A_h_RV0Lnx';
  const $=s=>document.querySelector(s);
@@ -19173,15 +19236,41 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
   // Keep the mandatory prompt above any pending game dialogs.
   for(const child of document.body.children)if(child!==panel)child.inert=true;
  }
+ let banner,hiddenNotice,expiry;
+ function showNotice(news){
+  clearTimeout(expiry);
+  if(!news||!news.message||news.id===hiddenNotice){banner?.remove();banner=null;return;}
+  if(!banner){
+   banner=document.createElement('aside');banner.id='server-news';banner.setAttribute('role','status');
+   banner.innerHTML='<div><strong></strong><p></p></div><button type="button" aria-label="Ẩn thông báo">×</button>';
+   document.body.append(banner);
+  }
+  if(banner.dataset.id!==news.id){
+   banner.dataset.id=news.id;
+   banner.querySelector('strong').textContent=news.kind==='maintenance'?'Lịch bảo trì':'Tin cập nhật';
+   banner.querySelector('p').textContent=news.message;
+   banner.querySelector('button').onclick=()=>{hiddenNotice=news.id;showNotice(null);};
+  }
+  expiry=setTimeout(()=>showNotice(null),Math.min(2147483647,Math.max(0,news.remaining)));
+ }
  function checkRelease(){
   if(!build||obsolete)return Promise.resolve();
   if(!checking)checking=api(releasePath,{}).then(r=>{
    if(!r?.build)throw Error('Máy chủ đang chuẩn bị phiên bản mới. Vui lòng thử lại sau.');
-   if(r.build!==build)requireUpdate();
+   if(r.build!==build)requireUpdate();else showNotice(r.notice);
   }).catch(e=>{if(e.code==='PGRST202')throw Error('Máy chủ chưa kích hoạt phiên bản.');throw e;}).finally(()=>{checking=null;});
   return checking;
  }
  let session=null, revision=0, last='', pending='', writing=null, timer, blocked=false;
+ // Coalesce position changes, but never merge a purchase, reward or battle
+ // start into its successor. The database validates each against the prior row.
+ const checkpoints=[];
+ let economicState='';
+ function stateKey(c){
+  const w=c.world;
+  return JSON.stringify([c.relz,c.level,c.knowledgeScrolls,c.gearCounts,c.consumables,c.recallStones,w?.materials,c.companionTokens,c.gifts,c.checkIn,c.rewardFight,c.tombParty?.stage,
+   c.ranked?.current?.status,w?.zoneId]);
+ }
  const table='/rest/v1/rote_saves?select=revision';
  const owner=()=> '&user_id=eq.'+encodeURIComponent(session.user.id);
  async function api(path,body,token,method=body?'POST':'GET',keepalive=false){
@@ -19189,7 +19278,7 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
   const headers={apikey,'Content-Type':'application/json'};
   if(token)headers.Authorization='Bearer '+token;
   if(path.startsWith('/rest/')&&body)headers.Prefer='return=representation';
-  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),20000);
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),path.endsWith('/rote_party')?7500:20000);
   try{
    const response=await fetch(url+path,{headers,method,keepalive,body:body?JSON.stringify(body):undefined,signal:controller.signal});
    const result=await response.json().catch(()=>null);
@@ -19199,7 +19288,7 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
    if(result?.message==='friend_limit')return {error:'limit'};
    const errors={otp_expired:'Mã OTP không đúng hoặc đã hết hạn. Hãy kiểm tra mã mới nhất.',same_password:'Hãy chọn mật khẩu khác mật khẩu cũ.',over_email_send_rate_limit:'Đã đạt giới hạn gửi email. Vui lòng thử lại sau.',invalid_credentials:'Email hoặc mật khẩu không đúng.',email_not_confirmed:'Hãy xác nhận email trước khi đăng nhập.',user_already_exists:'Email đã đăng ký. Hãy đăng nhập.',weak_password:'Hãy chọn mật khẩu mạnh hơn.',email_address_invalid:'Địa chỉ email không hợp lệ.'};
    const message=errors[result?.error_code] || (response.status===429?'Quá nhiều yêu cầu. Vui lòng thử lại sau.':path.startsWith('/rest/')?'Không thể truy cập bản lưu trực tuyến.':'Không thể xác thực tài khoản.');
-   throw Object.assign(Error(message),{status:response.status,code:result?.error_code});
+   throw Object.assign(Error(message),{status:response.status,code:result?.error_code||result?.code,reason:result?.message});
   }catch(e){if(e.status)throw e;throw Error('Không kết nối được máy chủ. Hãy kiểm tra mạng và thử lại.');}
   finally{clearTimeout(timeout);}
  }
@@ -19266,7 +19355,7 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
    if(!leaving&&hint)remember(hint.email,character);
    character.gifts.rename--;
    last='';
-   pending=JSON.stringify(character);
+   checkpoints.length=0;pending=JSON.stringify(character);economicState=stateKey(character);
    return true;
   })().finally(()=>{writing=null;if(pending)flush();});
   await writing;
@@ -19284,24 +19373,40 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
   season=globalThis.RemnantRanked.calendar(await api('/rest/v1/rpc/rote_arena',{},session.access_token));
   return season;
  }
+ async function prize(character,box){
+  save(character);
+  if(!session||!await flush()||blocked||pending||writing)throw Error('save');
+  await authorize();
+  return api('/rest/v1/rpc/rote_prize',{box,expected_revision:revision},session.access_token);
+ }
+ async function send(entry){
+  const {snapshot,writeId}=entry;
+  const save_data={writeId,build,format:'rote-character-save',version:1,mode:'normal',savedAt:new Date(globalThis.RemnantClock.now()).toISOString(),character:JSON.parse(snapshot)};
+  const daily=save_data.character.quests?.entries?.irrawaThreat;
+  const receipt=daily?',daily:save_data->character->quests->entries->irrawaThreat':'';
+  const select=table+receipt+',receipt:save_data->>writeId';
+  let rows;
+  try{
+   rows=await api(select+(revision?owner()+'&revision=eq.'+revision:''),{save_data},session.access_token,revision?'PATCH':'POST');
+  }catch(e){if(e.status!==409)throw e;}
+  // May have committed before we lost the response. Verify the *same* write.
+  if(!rows?.length)rows=await api(select+owner(),null,session.access_token);
+  if(rows?.length!==1||rows[0].revision!==revision+1||rows[0].receipt!==writeId)
+   throw Object.assign(Error(),{status:409});
+  revision=rows[0].revision;
+  if(!leaving&&hint)remember(hint.email,save_data.character);
+  last=snapshot;
+  const actual=rows[0].daily;
+  if(actual?.dailyDay&&actual.completed===daily?.completed&&
+    (actual.dailyCount!==daily.dailyCount||actual.dailyDay!==daily.dailyDay))onDailySaved?.(actual);
+ }
  async function write(){
   while(pending && !blocked){
-   const snapshot=pending;
-   if(snapshot!==last){
-    await authorize();
-    const save_data={build,format:'rote-character-save',version:1,mode:'normal',savedAt:new Date(globalThis.RemnantClock.now()).toISOString(),character:JSON.parse(snapshot)};
-    const daily=save_data.character.quests?.entries?.irrawaThreat;
-    const receipt=daily?',daily:save_data->character->quests->entries->irrawaThreat':'';
-    const rows=await api(table+receipt+(revision?owner()+'&revision=eq.'+revision:''),{save_data},session.access_token,revision?'PATCH':'POST');
-    if(rows?.length!==1 || rows[0].revision!==revision+1)throw Object.assign(Error(),{status:409});
-    revision=rows[0].revision;
-    if(!leaving&&hint)remember(hint.email,save_data.character);
-    last=snapshot;
-    const actual=rows[0].daily;
-    if(actual?.dailyDay&&actual.completed===daily?.completed&&
-      (actual.dailyCount!==daily.dailyCount||actual.dailyDay!==daily.dailyDay))onDailySaved?.(actual);
-   }
-   if(pending===snapshot)pending='';
+   if(!checkpoints.length)checkpoints.push({snapshot:pending,writeId:crypto.randomUUID()});
+   const entry=checkpoints[0],snapshot=entry.snapshot;
+   if(snapshot!==last){await authorize();await send(entry);}
+   checkpoints.shift();
+   if(!checkpoints.length&&pending===snapshot)pending='';
   }
   status('Đã đồng bộ dữ liệu');
   return true;
@@ -19313,19 +19418,30 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
   if(!pending)return Promise.resolve(true);
   status('Đang lưu…');
   writing=write().catch(e=>{
+   if(e.code==='P0001'){
+    console.warn('Save rejected',e.reason);
+    status('Máy chủ từ chối bản lưu · Hãy tải lại để kiểm tra tiến trình');
+    blocked=true;return false;
+   }
    blocked=e.status===409;
+   if(!blocked&&!obsolete&&!timer)timer=setTimeout(flush,5000);
    status(blocked?'Bản lưu đã thay đổi ở máy khác. Đăng nhập lại.':'Chưa lưu được · Thử lại');
    return false;
   }).finally(()=>{writing=null;});
   return writing;
  }
- function save(character){
+ function save(character,force=false){
   if(obsolete||!session||!character||character.testServer||blocked)return;
   const snapshot=JSON.stringify(character);
   if(!pending && snapshot===last)return;
+  const key=stateKey(character);
+  if((force||economicState!==key)&&checkpoints.at(-1)?.snapshot!==snapshot)
+   checkpoints.push({snapshot,writeId:crypto.randomUUID()});
+  economicState=key;
   pending=snapshot;
   if(!writing&&!timer){status('Đang lưu…');timer=setTimeout(flush,800);}
  }
+ window.addEventListener('online',()=>{if(session&&pending&&!blocked)flush();});
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&pending)flush();});
  window.addEventListener('beforeunload',e=>{if(pending){e.preventDefault();e.returnValue='';}});
  $('#new-character').insertAdjacentHTML('beforebegin',`
@@ -19349,11 +19465,6 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
     <button class="primary" id="cloud-submit"></button>
     <button type="button" id="cloud-cancel">Quay lại</button>
    </form>
-   <div id="cloud-choice" hidden>
-    <p id="cloud-character"></p>
-    <button class="primary" id="cloud-adopt">Dùng nhân vật này</button>
-    <button id="cloud-fresh">Tạo nhân vật mới</button>
-   </div>
    <p role="status" id="cloud-message"></p>
   </dialog>`);
  const dialog=$('#cloud-dialog'),message=$('#cloud-message'),password=$('#cloud-password');
@@ -19534,26 +19645,14 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
    if(!Array.isArray(rows)||rows.length>1)throw Error('Không đọc được bản lưu.');
    const row=rows[0],choice=row?decode(JSON.stringify(row.save_data)):null;
    if(row&&(choice.mode!=='normal'||row.save_data.character.testServer||!Number.isSafeInteger(row.revision)||row.revision<1))throw Error('Bản lưu tài khoản không hợp lệ.');
-   const local=row?null:localCharacter();
+
    session=token;revision=row?.revision||0;
    remember(email,choice?.character);
    $('#cloud-email').textContent=email;
    status(row?'Đã tải nhân vật':'Chưa tạo nhân vật');
    if(choice?.character.level>=30)await arena().catch(()=>{});
    onLogin(choice);
-   if(local){
-    $('#cloud-form').hidden=true;$('#cloud-choice').hidden=false;
-    $('#cloud-title').textContent='Dùng nhân vật trên máy?';
-    $('#cloud-character').textContent=local.name+' · '+local.classId+' · Lv.'+local.level;
-    message.textContent='Bạn có muốn sao chép nhân vật và tiến trình này vào tài khoản? Bản trên máy vẫn được giữ riêng.';
-    $('#cloud-adopt').onclick=async()=>{
-     $('#cloud-adopt').disabled=$('#cloud-fresh').disabled=true;
-     message.textContent='Đang lưu nhân vật…';save(local);
-     if(await flush()){onLogin({character:local,mode:'normal'});dialog.close();}
-     else{message.textContent=$('#cloud-state').textContent;$('#cloud-adopt').disabled=blocked;$('#cloud-fresh').disabled=false;$('#cloud-fresh').textContent='Quay lại';$('#cloud-fresh').onclick=()=>location.reload();}
-    };
-    $('#cloud-fresh').onclick=()=>{dialog.close();onCreate();};
-   }else{dialog.close();if(!row)onCreate();}
+   dialog.close();if(!row)onCreate();
   }catch(e){
    if(candidate&&!session){
     if(claimed)await lease('leave',candidate).catch(()=>{});
@@ -19573,7 +19672,7 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
   history.replaceState(null,'',location.pathname+location.search);
   auth('login');message.textContent=failed?'Liên kết không còn hợp lệ.':'Email đã xác nhận. Hãy đăng nhập để tiếp tục.';
  }
- return {get active(){return !!session;},get season(){return season;},arena,social,party,rename,render,save,flush,syncTime};
+ return {get active(){return !!session;},get season(){return season;},arena,social,party,prize,rename,render,save,flush,syncTime};
 };
 
 ;
@@ -19650,6 +19749,22 @@ function open(p,id,random=Math.random){
  if(drop)E.grantLoot(p,[{...drop,amount:n}]);
  add(p,id,-1);
  return name+(n>1?' ×'+n:'');
+}
+function applyPrize(p,box,{kind,id,amount:n}){
+ if(!['gift','chest'].includes(box)||!amount(p,box)||!Number.isSafeInteger(n)||n<1)return '';
+ let name;
+ if(kind==='coins'){E.grantLoot(p,[],n);name=E.format(n)+' Relz';}
+ else if(kind==='gifts'){add(p,id,n);name=items[id][0];}
+ else if(kind==='recall'){p.recallStones=(p.recallStones||0)+n;name=E.RECALL_ITEM.name;}
+ else{
+  const value=kind==='material'?root.RemnantWorld.MATERIALS[id]:kind==='gear'?root.RemnantProgression.standardItems().find(i=>i.id===id):
+    kind==='scroll'?E.KNOWLEDGE_SCROLLS[id]:E.ITEMS[id];
+  if(!value)return '';
+  name=value.name+(kind==='gear'?' · Lv.'+value.requiredLevel+' · '+value.rarity:'');
+  E.grantLoot(p,[{kind,id,amount:n}]);
+ }
+ add(p,box,-1);
+ return name+(kind!=='coins'&&n>1?' ×'+n:'');
 }
 function monthInfo(p,day){
  const month=day.slice(0,7),year=Number(day.slice(0,4)),m=Number(day.slice(5,7));
@@ -19788,7 +19903,7 @@ function create({cloud,current,blocked,refresh}){
  window.addEventListener('online',()=>{retry=0;check();});
  return {check,close:()=>dialog.close()};
 }
-root.RemnantCheckIn={entries,amount,add,open,exchange,exchangeUI,create,monthInfo,claim,markup};
+root.RemnantCheckIn={entries,amount,add,open,applyPrize,exchange,exchangeUI,create,monthInfo,claim,markup};
 })(globalThis);
 
 ;
@@ -22001,7 +22116,7 @@ function prepareTestServerUI(){
  if(!$('#test-creation-level'))$('.creator-server-field').insertAdjacentHTML('beforeend',`<label id="test-creation-level-control" class="test-level-choice" hidden for="test-creation-level">Cấp thử nghiệm <input id="test-creation-level" type="number" min="1" max="${R.MAX_LEVEL}" step="1" value="1" inputmode="numeric"></label>`);
 }
 prepareTestServerUI();
-const NORMAL_SAVE='remnant-character-v4',TEST_SAVE='remnant-test-characters-v1';
+const TEST_SAVE='remnant-test-characters-v1';
 function prepareHomeUI(){
  const screen=$('#character-screen'),creator=screen.querySelector('.creator-wrap');creator.id='creator-panel';creator.hidden=true;
  const home=document.createElement('div');home.id='game-home';home.className='game-home';home.innerHTML=`<div class="home-brand"><img src="assets/remnant-logo.png" width="1774" height="887" alt="Remnant of the Empire — Đế Chế Hoang Tàn"></div><span class="eyebrow">ĐẾ CHẾ HOANG TÀN</span><h1 id="home-title">Hành trình đang chờ bạn</h1><p class="home-intro">Trở về Solgaard. Viết tiếp câu chuyện của bạn.</p><div class="home-actions"></div><button type="button" id="new-character">Tạo nhân vật mới <span aria-hidden="true">＋</span></button><small class="home-local-note">Đăng nhập bằng email để chơi trên server chính.</small>`;
@@ -22017,14 +22132,6 @@ let updating=false;
 const cloud=globalThis.RemnantCloud?.({
  onUpdate(){checkIn?.close();updating=true;epoch++;ended=true;busy=true;battleTransition=false;},
  decode:decodeSave,
- localCharacter(){
-  try{
-   const raw=JSON.parse(localStorage.getItem(NORMAL_SAVE));
-   if(!raw||raw.testServer)return null;
-   const choice=decodeSave(JSON.stringify(raw));
-   return choice.mode==='normal'?choice.character:null;
-  }catch{return null;}
- },
  onLogin(choice){
   exploration.reset();profile=null;playingTest=creatorTest=false;homeChoice=choice;
   $('#test-session-bar').hidden=true;
@@ -22392,7 +22499,8 @@ const checkIn=globalThis.RemnantCheckIn.create({
   (battleLaunched&&!ended)||(profile||homeChoice?.character)?.ranked?.current?.status==='active',
  refresh:p=>{if(profile===p)menus.refresh();}
 });
-function useGift(id){
+let openingGift=false;
+async function useGift(id){
  const gifts=globalThis.RemnantCheckIn,p=profile;
  if(!p||!gifts.amount(p,id))return;
  if(!canEquip())return notify('Hãy kết thúc trận hoặc bỏ sẵn sàng trước khi dùng vật phẩm.');
@@ -22428,7 +22536,24 @@ function useGift(id){
   if(!P.resetSkills(p,'stone'))return;
   refreshHeroStats();buildSkills();resetChoice();notify('Đã hoàn toàn bộ điểm kỹ năng.');
  }else{
-  const reward=gifts.open(p,id);
+  if(openingGift)return;
+  let reward;
+  if(p.testServer)reward=gifts.open(p,id);
+  else{
+   openingGift=true;
+   try{
+    const result=await cloud.prize(p,id);
+    if(profile!==p||!canEquip()||!gifts.amount(p,id))return;
+    reward=gifts.applyPrize(p,id,result);
+    saveProfile();
+    if(!await cloud.flush()){
+     menus.refresh();commerce.inventory();
+     return notify('Đang chờ máy chủ xác nhận phần thưởng.');
+    }
+    if(profile!==p)return;
+   }catch{return notify('Chưa thể xác nhận quà. Thử lại khi kết nối ổn định.');}
+   finally{openingGift=false;}
+  }
   if(!reward)return notify('Chưa thể mở vật phẩm.');
   sound.cue(id==='chest'?'chestDivine':'pickup');notify('Nhận được '+reward);
  }
@@ -22442,6 +22567,7 @@ questUI=Q.createUI({profile:()=>profile,notify,
   if(!await cloud.flush())throw Error('save');
   await cloud.syncTime();
  },
+ beforeReward(){if(cloud?.active)cloud.save(profile,true);},
  flushDaily:()=>cloud?.active?cloud.flush():Promise.resolve(true),
  changed(){saveProfile();menus.refresh();},reward(rewards){if(rewards.some(r=>r.type==='relz'&&r.amount>0))sound.cue('coins');for(const reward of rewards){if(reward.type==='relz')profile.relz=Math.min(E.MAX_RELZ,profile.relz+reward.amount);else if(reward.type==='item')profile.consumables[reward.id]=Math.min(1e9,(profile.consumables[reward.id]||0)+reward.amount);else if(reward.type==='material')E.grantLoot(profile,[{kind:'material',id:reward.id,amount:reward.amount}]);else if(reward.type==='companionToken')E.awardStarterToken(profile);else if(reward.type==='scroll')E.addScrolls(profile,reward.id,reward.amount);else if(reward.type==='gear')profile.gearCounts[reward.id]=Math.min(1e9,(profile.gearCounts[reward.id]||0)+reward.amount);}gainXP(rewards.filter(r=>r.type==='xp').reduce((n,r)=>n+r.amount,0));refreshHeroStats();buildSkills();menus.refresh();}});
 exploration=globalThis.RemnantExplorer.create({party:group,clockServer:cloud,profile:()=>profile,travelReason:travelBlockReason,stats:()=>P.characterStats(profile),save:saveProfile,notify,inventory:()=>menus.show('inventory'),quest:(id,options)=>questUI.open(id,options),shop:(host,mode,back,exit,vendor)=>commerce.shop(host,mode,back,exit,vendor),tombExchange:(host,back,exit)=>commerce.tombExchange(host,back,exit),crafting:(host,back,exit,vendor)=>commerce.crafting(host,back,exit,vendor),enhancement:commerce.enhancement,preparation:(host,kind,back,exit,npc)=>commerce.preparation(host,kind,back,exit,npc),training:(host,back,trainer)=>companionUI.training(host,back,trainer),disassembly:(host,back,exit,vendor)=>commerce.disassembly(host,back,exit,vendor),inventoryChanged(){if(activeView==='inventory'){exploration.bag();commerce.inventory();}},ranked:()=>menus.show('ranked'),fight:launchEncounter});
@@ -22509,7 +22635,7 @@ async function preparePartyBattle(overlay,token){
  const images=new Set(overlay.querySelectorAll('img'));
  for(const u of units()){
   const sheet=globalThis.RemnantActors.identity(u).sheet;
-  const img=document.getElementById('actor-texture-'+sheet);
+  const img=globalThis.RemnantTextures.get('actor-texture-'+sheet);
   if(img)images.add(img);
  }
  const urls=new Set();
@@ -22519,7 +22645,18 @@ async function preparePartyBattle(overlay,token){
  }
  for(const url of urls)if(url){const img=new Image();img.src=url;images.add(img);}
  try{
-  await Promise.all([document.fonts.ready, ...Array.from(images,img=>img.decode()),new Promise(done=>actionFrame(done,1400))]);
+  async function decode(img){
+   for(let attempt=0;token===epoch;attempt++){
+    try{await img.decode();return;}
+    catch(error){
+     if(performance.now()-loading.started>80000)throw error;
+     $('#battle-loading-status').textContent='Đang thử tải lại tài nguyên…';
+     await new Promise(done=>setTimeout(done,Math.min(4000,500*2**attempt)));
+     if(token===epoch&&navigator.onLine!==false&&!img.naturalWidth&&img.complete)img.src=img.src;
+    }
+   }
+  }
+  await Promise.all([document.fonts.ready, ...Array.from(images,decode),new Promise(done=>actionFrame(done,1400))]);
   while(token===epoch&&!terrain.artReady&&performance.now()-loading.started<85000){
    buildTerrain();
    if(!terrain.artReady)await new Promise(done=>actionFrame(done,400));
@@ -22533,6 +22670,8 @@ async function preparePartyBattle(overlay,token){
 }
 function showBattleLoading(continueBattle){
  sound.prepareBattleMusic(mainHero,encounterContext?.ranked);
+ for(const unit of units())globalThis.RemnantTextures.get('actor-texture-'+globalThis.RemnantActors.identity(unit).sheet);
+ globalThis.RemnantTextures.get('actor-texture-effects');
  const overlay=$('#battle-loading'),token=epoch;
  $('#battle-loading-status').textContent='Đang tiến vào chiến trường…';
  $('#battle-loading-map').textContent=encounterContext?.zoneName||arena.name;$('#battle-loading-arena').textContent=arena.name;
@@ -22579,10 +22718,14 @@ function launchEncounter(encounter){
   notify('Chỉ trưởng nhóm có thể chọn chốt trong phụ bản tổ đội.');return false;
  }
  encounterContext={...world.encounterForLevel(zone,pack,profile.level),tomb:!!zone.dungeon,zoneId:zone.id,zoneName:zone.name,arenaId:pack.arenaId||(pack.members.some(m=>m.type===zone.dungeon?.boss)&&zone.dungeon?.bossArena||A.chooseForZone(zone.id))};
+ if(cloud?.active){
+  profile.rewardFight={id:pack.id,levels:encounterContext.members.map(m=>m.level)};
+  saveProfile();
+ }
  battleLaunched=false;init();showBattleLoading(()=>menus.show('battle'));return true;
 }
 function restartBattle(){if(encounterContext?.party)return;if(!profile)return;if(encounterContext?.ranked)return notify('Trận xếp hạng không thể chơi lại.');if(encounterContext?.miniboss&&!globalThis.RemnantWorld.encounterAvailable(exploration.state,encounterContext.zoneId,encounterContext)){returnExploration();notify('Miniboss đang hồi sinh.');return;}init();sound.battleMusic(mainHero,false);notify('Đã bắt đầu lại giao tranh.');}
-function leaveBattle(){if(encounterContext?.party){group.open();return;}if(profile?.pendingDungeon){delete profile.pendingDungeon;saveProfile();}if(!profile)return;if(encounterContext?.ranked){if(!ended)finishRanked('loss');returnRanked();return;}epoch++;busy=false;cycleRunning=false;encounterContext=null;battleLaunched=false;init();menus.show('exploration');menus.refresh();notify('Đã rời chiến đấu. Không nhận phần thưởng.');}
+function leaveBattle(){if(profile?.rewardFight){delete profile.rewardFight;saveProfile();}if(encounterContext?.party){group.open();return;}if(profile?.pendingDungeon){delete profile.pendingDungeon;saveProfile();}if(!profile)return;if(encounterContext?.ranked){if(!ended)finishRanked('loss');returnRanked();return;}epoch++;busy=false;cycleRunning=false;encounterContext=null;battleLaunched=false;init();menus.show('exploration');menus.refresh();notify('Đã rời chiến đấu. Không nhận phần thưởng.');}
 function returnExploration(){if(partyFight)return;if(encounterContext?.ranked){if(ended)returnRanked();return;}if(!encounterContext||!ended||busy)return;encounterContext=null;battleLaunched=false;epoch++;init();menus.show('exploration');menus.refresh();}
 function refreshHeroStats(){if(!mainHero||!profile)return;const stats=P.characterStats(profile),unit=mainHero,hp=unit.hp,mana=unit.mana,move=unit.move;Object.assign(unit,stats,{baseStats:{...stats},equipmentItems:P.equippedItems(profile),passives:{...stats.passiveFlags},maxhp:stats.health,maxMana:stats.energy,hp:battleLaunched?Math.min(hp,stats.health):stats.health,mana:battleLaunched?Math.min(mana,stats.energy):stats.energy,baseMove:stats.speed,maxMove:stats.speed,move:battleLaunched?Math.min(move,stats.speed):stats.speed});if(!battleLaunched)currentOrder=turnOrder(units());}
 function relocate(unit,point){const from={x:unit.x,y:unit.y};Object.assign(unit,point);globalThis.RemnantRobin.motion(unit,from,point,combatContext);M.sync(combatContext);globalThis.RemnantBruno.sync(combatContext);}
@@ -22659,6 +22802,7 @@ function startOpening(){profile.world=globalThis.RemnantWorld.normalize(profile.
 function advanceOpening(){if(!openingActive)return;if(profile.opening.index<4){profile.opening.index++;renderOpening();saveProfile();return;}profile.opening.completed=true;openingActive=false;$('#opening-scene').hidden=true;lockOpeningUI(false);saveProfile();exploration.step(0);$('#exploration-field').focus();}
 function enterGame(nextProfile,{test=false}={}){if(test ? !testUnlocked||cloud?.active : !cloud?.active)return;const next=normalizeProfile(nextProfile,{test});if(!next)return;playingTest=test;creatorTest=test;profile=next;
  // A solo dungeon resumes at its map on an ordinary login.
+ delete profile.rewardFight;
  if(profile.pendingDungeon&&!profile.pendingDungeon.room)delete profile.pendingDungeon;
  if(cloud?.active&&cloud.season){
   const reward=K.syncSeason(profile,cloud.season);if(reward)sound.cue('coins');
@@ -22707,7 +22851,7 @@ function init(){
   syncBattleSpeed();
   rankedTurnDeadline=0;
   $('#next-battle').disabled=false;
-  if(!profile)return;thinkingActorId=null;cancelArenaPan();zoomSurface();arenaCamera.x=0;arenaCamera.y=0;field.dataset.cameraX='0';field.dataset.cameraY='0';epoch++;questKills=new Set();battleTotals.clear();globalThis.RemnantUI.closeModal($('#battle-report'));arena=A.get(encounterContext?.arenaId);obstacles=arena.obstacles;buildTerrain();$('#battle-view').dataset.arena=arena.id;const locked=battleProfile(),stats=P.characterStats(locked),cls=CLASSES[locked.classId];
+  if(!profile)return;thinkingActorId=null;cancelArenaPan();zoomSurface();arenaCamera.x=0;arenaCamera.y=0;field.dataset.cameraX='0';field.dataset.cameraY='0';epoch++;questKills=new Set();battleTotals.clear();globalThis.RemnantUI.closeModal($('#battle-report'));arena=A.get(encounterContext?.arenaId);obstacles=arena.obstacles;if(encounterContext||activeView==='battle')buildTerrain();else terrain=null;$('#battle-view').dataset.arena=arena.id;const locked=battleProfile(),stats=P.characterStats(locked),cls=CLASSES[locked.classId];
   hero=C.makeActor(stats,{id:'hero',name:locked.name,classId:locked.classId,gender:locked.gender,role:cls.role,x:4.5,y:7.5,icon:cls.icon,team:'hero',equipmentItems:P.equippedItems(locked)});
   mainHero=hero;
   enemies=encounterContext?.ranked?K.actors(arenaMatch().opponent.profile,'enemy'):encounterContext?encounterContext.members.map((member,index)=>makeEnemy(member,index,encounterContext.members.length)):[{type:'bandit',level:hero.level},{type:'archer',level:hero.level},{type:'shaman',level:hero.level}].map((member,index)=>makeEnemy(member,index,3));
@@ -23256,9 +23400,10 @@ function finishCheck(){
  if(partyFight){
   partyFight.result=win;$('#next-battle').disabled=true;$('#result-text').textContent='Đang đồng bộ kết quả tổ đội…';renderUI();return true;
  }
+ delete profile.rewardFight;
  if(tomb)delete profile.pendingDungeon;
  if(win){
-  const firstWin=!encounterContext||exploration.complete(encounterContext.id,{save:!tomb});
+  const firstWin=!encounterContext||exploration.complete(encounterContext.id,{save:false});
   const relz=firstWin?Math.round((dungeon?.relz||1)*E.reward(encounterContext?.members||enemies.filter(a=>!a.sativaReanimated))):0;
   let drops=[];
   if(firstWin){
@@ -23832,6 +23977,7 @@ document.addEventListener('load',event=>{
 },true);
 const ARENA_SKIRT=144;
 function buildTerrain(){
+ globalThis.RemnantTextures.world(['ground','props','resources','landscape-props',...(arena.theme==='cave'?['cave','caveprops','cavewalls']:[])]);
  terrainDirty=false;
  if(arena.theme==='cave'||arena.theme==='tomb'){
   terrain=document.createElement('canvas');
@@ -23992,7 +24138,7 @@ function frame(now){
   }
  }
  const art=globalThis.RemnantWorldArt;
- if(terrainDirty&&!terrain.artReady&&(arena.theme==='cave'?art?.caveReady():art?.ready()))buildTerrain();
+ if(!terrain||terrainDirty&&!terrain.artReady)buildTerrain();
  const bakedCave=arena.theme==='cave'&&terrain.artReady;
  ctx.fillStyle='#030605';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.save();
  ctx.translate((canvas.width-W)/2+arenaCamera.x,(canvas.height-H)/2+arenaCamera.y+FLOOR_TOP);ctx.scale(1,FLOOR_Y);ctx.drawImage(arenaBackdrop||terrain,arenaBackdrop?-ARENA_SKIRT:0,arenaBackdrop?-ARENA_SKIRT:0);
@@ -24232,7 +24378,7 @@ globalThis.RemnantGame={get arenaCamera(){return {...arenaCamera,limit:{...ARENA
 prepareOpeningUI();$('#opening-scene').addEventListener('click',advanceOpening);
 document.addEventListener('click',event=>{if(openingActive&&!$('#opening-scene').contains(event.target)){event.preventDefault();event.stopImmediatePropagation();}},true);
 document.addEventListener('keydown',event=>{if(!openingActive)return;event.preventDefault();event.stopImmediatePropagation();if(event.key==='Enter'||event.code==='Space'||event.key===' ')advanceOpening();else if(event.key==='Tab')$('#opening-next').focus();},true);
-buildTerrain();renderClassCards();showHome();requestAnimationFrame(frame);globalThis.RemnantBoot?.ready();
+renderClassCards();showHome();requestAnimationFrame(frame);globalThis.RemnantBoot?.ready();
 }
 function loadRemnantDependency(symbol,file,next){if(globalThis[symbol])return next();const loader=document.createElement('script');loader.src=file+'?v=0.54.1';loader.onload=next;document.head.append(loader);}
 loadRemnantDependency('RemnantCompanionGear','companion-gear.js',()=>loadRemnantDependency('RemnantCompanions','companions.js',()=>loadRemnantDependency('RemnantPsychic','psychic.js',()=>loadRemnantDependency('RemnantMind','mind.js',()=>loadRemnantDependency('RemnantBruno','bruno.js',()=>loadRemnantDependency('RemnantCarlia','carlia.js',()=>loadRemnantDependency('RemnantTide','tide.js',()=>loadRemnantDependency('RemnantRobin','robin.js',()=>loadRemnantDependency('RemnantMartial','martial.js',()=>loadRemnantDependency('RemnantCaster','caster.js',()=>loadRemnantDependency('RemnantTesting','testing.js',()=>loadRemnantDependency('RemnantWrathnar','wrathnar.js',()=>loadRemnantDependency('RemnantZagreus','zagreus.js',startRemnantGame)))))))))))));

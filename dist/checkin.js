@@ -71,6 +71,22 @@ function open(p,id,random=Math.random){
  add(p,id,-1);
  return name+(n>1?' ×'+n:'');
 }
+function applyPrize(p,box,{kind,id,amount:n}){
+ if(!['gift','chest'].includes(box)||!amount(p,box)||!Number.isSafeInteger(n)||n<1)return '';
+ let name;
+ if(kind==='coins'){E.grantLoot(p,[],n);name=E.format(n)+' Relz';}
+ else if(kind==='gifts'){add(p,id,n);name=items[id][0];}
+ else if(kind==='recall'){p.recallStones=(p.recallStones||0)+n;name=E.RECALL_ITEM.name;}
+ else{
+  const value=kind==='material'?root.RemnantWorld.MATERIALS[id]:kind==='gear'?root.RemnantProgression.standardItems().find(i=>i.id===id):
+    kind==='scroll'?E.KNOWLEDGE_SCROLLS[id]:E.ITEMS[id];
+  if(!value)return '';
+  name=value.name+(kind==='gear'?' · Lv.'+value.requiredLevel+' · '+value.rarity:'');
+  E.grantLoot(p,[{kind,id,amount:n}]);
+ }
+ add(p,box,-1);
+ return name+(kind!=='coins'&&n>1?' ×'+n:'');
+}
 function monthInfo(p,day){
  const month=day.slice(0,7),year=Number(day.slice(0,4)),m=Number(day.slice(5,7));
  const length=new Date(Date.UTC(year,m,0)).getUTCDate(),today=Number(day.slice(-2));
@@ -208,5 +224,5 @@ function create({cloud,current,blocked,refresh}){
  window.addEventListener('online',()=>{retry=0;check();});
  return {check,close:()=>dialog.close()};
 }
-root.RemnantCheckIn={entries,amount,add,open,exchange,exchangeUI,create,monthInfo,claim,markup};
+root.RemnantCheckIn={entries,amount,add,open,applyPrize,exchange,exchangeUI,create,monthInfo,claim,markup};
 })(globalThis);

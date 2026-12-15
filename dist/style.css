@@ -2308,3 +2308,8 @@ html.battle-expanded main#battle-view{
  html:not(.battle-expanded) #battle-view .command-bottom:has(.martial-controls[hidden]) #end-turn{grid-column:1/-1}
  html:not(.battle-expanded) #battle-view .combat-player-panel{--cell:clamp(36px,10dvh,46px)}
 }
+
+#server-news{position:fixed;z-index:99000;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:16px;width:max-content;max-width:min(540px,94vw);box-sizing:border-box;padding:10px 12px 10px 16px;border:1px solid #ab965b;border-radius:10px;background:#142c25f7;color:#faf5df;box-shadow:0 6px 24px #080e0c66;font:13px/1.5 "Be Vietnam Pro",sans-serif}
+#server-news strong{color:#ffdb88}
+#server-news p{margin:2px 0;white-space:pre-line;overflow-wrap:anywhere;max-height:22vh;overflow:auto}
+#server-news button{min-width:34px;height:34px;font-size:20px;line-height:1;padding:0}

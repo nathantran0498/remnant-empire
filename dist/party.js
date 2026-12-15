@@ -7,6 +7,11 @@ function dungeonLevel(room){
 }
 function create(b){
  let picking=false,room=null,near=[],invites=[],jobs=Promise.resolve(),polling=false,acting=false,shown='',next=0,started=false,commands=[],offline=false;
+ let failures=0,generation=0,forceSnapshot=false;
+ function disconnected(){
+  generation++;offline=true;forceSnapshot=true;
+  if(room){bar.hidden=false;bar.textContent='Đang kết nối lại…';}
+ }
  const dialog=document.createElement('dialog'),bar=document.createElement('button');
  dialog.id='party-lobby';bar.id='party-bar';bar.hidden=true;document.body.append(dialog,bar);
  const self=()=>room?.members.find(a=>a.self),running=()=>room&&room.phase!=='lobby';
@@ -18,7 +23,7 @@ function create(b){
   const map=root.RemnantWorld.ZONES[room?.dungeon||invite?.dungeon],title=map?.name||'Cần cập nhật game',min=map?.minLevel||1;
   bar.hidden=!b.active()||(!room&&!invite);
   bar.textContent=offline?'Đang kết nối lại…':!room?'✉ Lời mời tổ đội':room.phase==='lobby'?'⚑ Tổ đội · '+room.members.length+'/5':room.phase==='battle'?(room.mine?'Lượt của bạn':room.members.find(m=>room.actor?.startsWith(room.members.indexOf(m)+':'))?.handle||'Giao chiến')+' · '+Math.max(0,room.seconds||0)+'s':'⚑ '+title+' · '+room.stage+'/'+room.total+' · '+(room.leader?'Trưởng nhóm':'Theo đội');
-  if(room?.check){
+  if(room?.check&&!offline){
    const vote=room.check,ready=room.members.filter(m=>m.ready).length;
    const remaining=Math.max(0,Math.ceil((vote.until-room.now)/1000));
    bar.textContent='Sẵn sàng · '+ready+'/'+room.members.length+' · '+remaining+'s';
@@ -54,13 +59,21 @@ function create(b){
  }
  function sync(op='sync',extra={}){
   const job=async()=>{
-   if(!b.active())return;
+   if(!b.active()||navigator.onLine===false||offline&&op!=='sync')return;
+   const ticket=generation;
    const info=b.location();
-   if(['ready','create','join'].includes(op)&&!await b.cloud.flush())throw Error('Chưa đồng bộ nhân vật.');
-   const data=await b.cloud.party(op,{...info,room:room?.id,known:room?.fight,count:commands.length,...extra});
-   if(data.error){if(op!=='turn'&&op!=='finish'&&op!=='play')b.notify(errors[data.error]||data.error);next=0;return;}
-   if(!b.active())return;
-   const old=room;room=data.room;offline=false;
+   if(['ready','create','join','leave'].includes(op)&&!await b.cloud.flush())throw Error('Chưa đồng bộ nhân vật.');
+   const full=forceSnapshot;
+   forceSnapshot=false;
+   const data=await b.cloud.party(op,{...info,room:room?.id,known:full?null:room?.fight,count:full?-1:commands.length,...extra});
+   if(ticket!==generation||!b.active())return;
+   if(data.error){forceSnapshot=true;if(op!=='turn'&&op!=='finish'&&op!=='play')b.notify(errors[data.error]||data.error);next=0;return;}
+   const old=room,resumed=offline;
+   if(data.room?.phase==='battle'&&((full&&!Array.isArray(data.room.commands))||data.room.ver!=null&&(data.room.commands||commands).length!==data.room.ver))
+    throw Error('Chưa nhận đủ lịch sử trận.');
+   room=data.room;offline=false;failures=0;
+   if(old?.id!==room?.id||old?.fight!==room?.fight)commands=[];
+   if(resumed&&room)b.notify('Đã kết nối lại tổ đội.');
    if(room&&!room.dungeon){room.dungeon=root.RemnantWorld.TOMB_ID;room.total=root.RemnantWorld.ZONES[room.dungeon].dungeon.total;}
    if(room?.commands)commands=room.commands;
    if(!room)commands=[];
@@ -77,13 +90,21 @@ function create(b){
     if(room?.phase==='map')b.notify('Đã hủy giao chiến. Trưởng nhóm có thể chọn lại bãi quái.');
    }
    b.update(room,commands);draw();
-   if(op==='chest')await b.cloud.flush();
+   if(op==='chest'||room&&room.phase==='map'&&(resumed||old?.stage!==room.stage||old?.phase==='battle'))
+    await b.cloud.flush();
    return true;
   };
-  jobs=jobs.then(job).catch(e=>{console.warn('Party',e.message);offline=true;if(op!=='sync')b.notify('Không kết nối được tổ đội. Kiểm tra SQL và mạng.');next=performance.now()+5000;});return jobs;
+  jobs=jobs.then(job).catch(e=>{
+   if(!b.active())return;
+   disconnected();
+   if(op!=='sync')b.notify('Mất kết nối · Đang kiểm tra lại trạng thái tổ đội.');
+   const delay=Math.min(8000,600*2**Math.min(4,failures++));
+   next=performance.now()+delay*(.85+.3*Math.random());
+  });return jobs;
  }
  function act(op,args){
-  if(acting)return;acting=true;
+  if(acting||offline||navigator.onLine===false)return;
+  acting=true;
   return sync(op,args).finally(()=>{acting=false;});
  }
  dialog.oncancel=e=>{if(room?.check)e.preventDefault();};
@@ -102,13 +123,19 @@ function create(b){
  function start(){
   if(started||!b.cloud?.active)return;started=true;
   async function poll(){
-   if(!b.active()){bar.hidden=true;return;}if(polling||acting||performance.now()<next)return;
+   if(!b.active()){bar.hidden=true;return;}if(navigator.onLine===false||polling||acting||performance.now()<next)return;
    polling=true;next=performance.now()+(room?.phase==='battle'?500:room||near.length?850:3500);
    try{await sync();}finally{polling=false;}
   }
   setInterval(poll,200);
   root.RemnantClock.onBackground(()=>{if(room)poll();});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden){next=0;poll();}});
+  function resume(){
+   failures=0;next=0;forceSnapshot=true;poll();
+  }
+  root.addEventListener('offline',disconnected);
+  root.addEventListener('online',resume);
+  root.addEventListener('pageshow',resume);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)resume();});
  }
  const sprites=new Map();
  function positions(zone,now){

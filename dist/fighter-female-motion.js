@@ -26,9 +26,9 @@ const repaired=new WeakMap();
 root.RemnantFighterFemaleMotion.withGreaves=function(im,key){
  const anchors=legs[key];if(!anchors)return im;
  if(repaired.has(im))return repaired.get(im);
- const boots=root.document.getElementById('actor-texture-fighter-female-front-hit');
+ const boots=globalThis.RemnantTextures.get('actor-texture-fighter-female-front-hit');
  if(!boots?.naturalWidth)return im;
- const guard=root.document.getElementById('actor-texture-fighter-female-front-guard');
+ const guard=globalThis.RemnantTextures.get('actor-texture-fighter-female-front-guard');
  if(!guard?.naturalWidth)return im;
  const surface=root.document.createElement('canvas');
  surface.width=960;surface.height=160;

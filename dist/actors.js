@@ -196,7 +196,7 @@ function motion(unit={},now=0){
 }
 const bronzeTextures=new WeakMap();
 function texture(sheet){
- const im=root.document?.getElementById('actor-texture-'+sheet);
+ const im=globalThis.RemnantTextures.get('actor-texture-'+sheet);
  if(!im?.complete||!im.naturalWidth)return null;
  if(sheet.startsWith('fighter-female-front-'))return root.RemnantFighterFemaleMotion.withGreaves(im,sheet.slice(21));
  if(sheet!=='factory-control-bronzeAutomaton')return im;
@@ -1296,7 +1296,7 @@ function westLayout(unit,x,y,h,now){
  if(!pack)return;
  const i=pack.types.indexOf(unit.foeType||unit.species),n=pack.people.indexOf(unit.id);
  if(i<0&&n<0)return;
- const im=root.document?.getElementById('world-texture-west-'+(n>=0?'station':'poses'));
+ const im=globalThis.RemnantTextures.get('world-texture-west-'+(n>=0?'station':'poses'));
  if(!im?.naturalWidth)return;
  const m=motion(unit,now),c=unit.fxCast,move=c?.skillId?.split('-').pop()||'attack';
  const phase=c?clamp((now-c.start-c.release)/Math.max(1,c.flight)):0;

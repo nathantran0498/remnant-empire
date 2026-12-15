@@ -1,5 +1,5 @@
 // Public browser credentials. Access to each row is enforced by Supabase RLS.
-globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpdate,onDailySaved}) {
+globalThis.RemnantCloud = function({decode,onLogin,onCreate,onUpdate,onDailySaved}) {
  const url='https://qclplpqsvlnniuuhqbda.supabase.co';
  const apikey='sb_publishable_kGU4g2ompleBVr5V7dez4A_h_RV0Lnx';
  const $=s=>document.querySelector(s);
@@ -73,15 +73,41 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
   // Keep the mandatory prompt above any pending game dialogs.
   for(const child of document.body.children)if(child!==panel)child.inert=true;
  }
+ let banner,hiddenNotice,expiry;
+ function showNotice(news){
+  clearTimeout(expiry);
+  if(!news||!news.message||news.id===hiddenNotice){banner?.remove();banner=null;return;}
+  if(!banner){
+   banner=document.createElement('aside');banner.id='server-news';banner.setAttribute('role','status');
+   banner.innerHTML='<div><strong></strong><p></p></div><button type="button" aria-label="Ẩn thông báo">×</button>';
+   document.body.append(banner);
+  }
+  if(banner.dataset.id!==news.id){
+   banner.dataset.id=news.id;
+   banner.querySelector('strong').textContent=news.kind==='maintenance'?'Lịch bảo trì':'Tin cập nhật';
+   banner.querySelector('p').textContent=news.message;
+   banner.querySelector('button').onclick=()=>{hiddenNotice=news.id;showNotice(null);};
+  }
+  expiry=setTimeout(()=>showNotice(null),Math.min(2147483647,Math.max(0,news.remaining)));
+ }
  function checkRelease(){
   if(!build||obsolete)return Promise.resolve();
   if(!checking)checking=api(releasePath,{}).then(r=>{
    if(!r?.build)throw Error('Máy chủ đang chuẩn bị phiên bản mới. Vui lòng thử lại sau.');
-   if(r.build!==build)requireUpdate();
+   if(r.build!==build)requireUpdate();else showNotice(r.notice);
   }).catch(e=>{if(e.code==='PGRST202')throw Error('Máy chủ chưa kích hoạt phiên bản.');throw e;}).finally(()=>{checking=null;});
   return checking;
  }
  let session=null, revision=0, last='', pending='', writing=null, timer, blocked=false;
+ // Coalesce position changes, but never merge a purchase, reward or battle
+ // start into its successor. The database validates each against the prior row.
+ const checkpoints=[];
+ let economicState='';
+ function stateKey(c){
+  const w=c.world;
+  return JSON.stringify([c.relz,c.level,c.knowledgeScrolls,c.gearCounts,c.consumables,c.recallStones,w?.materials,c.companionTokens,c.gifts,c.checkIn,c.rewardFight,c.tombParty?.stage,
+   c.ranked?.current?.status,w?.zoneId]);
+ }
  const table='/rest/v1/rote_saves?select=revision';
  const owner=()=> '&user_id=eq.'+encodeURIComponent(session.user.id);
  async function api(path,body,token,method=body?'POST':'GET',keepalive=false){
@@ -89,7 +115,7 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
   const headers={apikey,'Content-Type':'application/json'};
   if(token)headers.Authorization='Bearer '+token;
   if(path.startsWith('/rest/')&&body)headers.Prefer='return=representation';
-  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),20000);
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),path.endsWith('/rote_party')?7500:20000);
   try{
    const response=await fetch(url+path,{headers,method,keepalive,body:body?JSON.stringify(body):undefined,signal:controller.signal});
    const result=await response.json().catch(()=>null);
@@ -99,7 +125,7 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
    if(result?.message==='friend_limit')return {error:'limit'};
    const errors={otp_expired:'Mã OTP không đúng hoặc đã hết hạn. Hãy kiểm tra mã mới nhất.',same_password:'Hãy chọn mật khẩu khác mật khẩu cũ.',over_email_send_rate_limit:'Đã đạt giới hạn gửi email. Vui lòng thử lại sau.',invalid_credentials:'Email hoặc mật khẩu không đúng.',email_not_confirmed:'Hãy xác nhận email trước khi đăng nhập.',user_already_exists:'Email đã đăng ký. Hãy đăng nhập.',weak_password:'Hãy chọn mật khẩu mạnh hơn.',email_address_invalid:'Địa chỉ email không hợp lệ.'};
    const message=errors[result?.error_code] || (response.status===429?'Quá nhiều yêu cầu. Vui lòng thử lại sau.':path.startsWith('/rest/')?'Không thể truy cập bản lưu trực tuyến.':'Không thể xác thực tài khoản.');
-   throw Object.assign(Error(message),{status:response.status,code:result?.error_code});
+   throw Object.assign(Error(message),{status:response.status,code:result?.error_code||result?.code,reason:result?.message});
   }catch(e){if(e.status)throw e;throw Error('Không kết nối được máy chủ. Hãy kiểm tra mạng và thử lại.');}
   finally{clearTimeout(timeout);}
  }
@@ -166,7 +192,7 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
    if(!leaving&&hint)remember(hint.email,character);
    character.gifts.rename--;
    last='';
-   pending=JSON.stringify(character);
+   checkpoints.length=0;pending=JSON.stringify(character);economicState=stateKey(character);
    return true;
   })().finally(()=>{writing=null;if(pending)flush();});
   await writing;
@@ -184,24 +210,40 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
   season=globalThis.RemnantRanked.calendar(await api('/rest/v1/rpc/rote_arena',{},session.access_token));
   return season;
  }
+ async function prize(character,box){
+  save(character);
+  if(!session||!await flush()||blocked||pending||writing)throw Error('save');
+  await authorize();
+  return api('/rest/v1/rpc/rote_prize',{box,expected_revision:revision},session.access_token);
+ }
+ async function send(entry){
+  const {snapshot,writeId}=entry;
+  const save_data={writeId,build,format:'rote-character-save',version:1,mode:'normal',savedAt:new Date(globalThis.RemnantClock.now()).toISOString(),character:JSON.parse(snapshot)};
+  const daily=save_data.character.quests?.entries?.irrawaThreat;
+  const receipt=daily?',daily:save_data->character->quests->entries->irrawaThreat':'';
+  const select=table+receipt+',receipt:save_data->>writeId';
+  let rows;
+  try{
+   rows=await api(select+(revision?owner()+'&revision=eq.'+revision:''),{save_data},session.access_token,revision?'PATCH':'POST');
+  }catch(e){if(e.status!==409)throw e;}
+  // May have committed before we lost the response. Verify the *same* write.
+  if(!rows?.length)rows=await api(select+owner(),null,session.access_token);
+  if(rows?.length!==1||rows[0].revision!==revision+1||rows[0].receipt!==writeId)
+   throw Object.assign(Error(),{status:409});
+  revision=rows[0].revision;
+  if(!leaving&&hint)remember(hint.email,save_data.character);
+  last=snapshot;
+  const actual=rows[0].daily;
+  if(actual?.dailyDay&&actual.completed===daily?.completed&&
+    (actual.dailyCount!==daily.dailyCount||actual.dailyDay!==daily.dailyDay))onDailySaved?.(actual);
+ }
  async function write(){
   while(pending && !blocked){
-   const snapshot=pending;
-   if(snapshot!==last){
-    await authorize();
-    const save_data={build,format:'rote-character-save',version:1,mode:'normal',savedAt:new Date(globalThis.RemnantClock.now()).toISOString(),character:JSON.parse(snapshot)};
-    const daily=save_data.character.quests?.entries?.irrawaThreat;
-    const receipt=daily?',daily:save_data->character->quests->entries->irrawaThreat':'';
-    const rows=await api(table+receipt+(revision?owner()+'&revision=eq.'+revision:''),{save_data},session.access_token,revision?'PATCH':'POST');
-    if(rows?.length!==1 || rows[0].revision!==revision+1)throw Object.assign(Error(),{status:409});
-    revision=rows[0].revision;
-    if(!leaving&&hint)remember(hint.email,save_data.character);
-    last=snapshot;
-    const actual=rows[0].daily;
-    if(actual?.dailyDay&&actual.completed===daily?.completed&&
-      (actual.dailyCount!==daily.dailyCount||actual.dailyDay!==daily.dailyDay))onDailySaved?.(actual);
-   }
-   if(pending===snapshot)pending='';
+   if(!checkpoints.length)checkpoints.push({snapshot:pending,writeId:crypto.randomUUID()});
+   const entry=checkpoints[0],snapshot=entry.snapshot;
+   if(snapshot!==last){await authorize();await send(entry);}
+   checkpoints.shift();
+   if(!checkpoints.length&&pending===snapshot)pending='';
   }
   status('Đã đồng bộ dữ liệu');
   return true;
@@ -213,19 +255,30 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
   if(!pending)return Promise.resolve(true);
   status('Đang lưu…');
   writing=write().catch(e=>{
+   if(e.code==='P0001'){
+    console.warn('Save rejected',e.reason);
+    status('Máy chủ từ chối bản lưu · Hãy tải lại để kiểm tra tiến trình');
+    blocked=true;return false;
+   }
    blocked=e.status===409;
+   if(!blocked&&!obsolete&&!timer)timer=setTimeout(flush,5000);
    status(blocked?'Bản lưu đã thay đổi ở máy khác. Đăng nhập lại.':'Chưa lưu được · Thử lại');
    return false;
   }).finally(()=>{writing=null;});
   return writing;
  }
- function save(character){
+ function save(character,force=false){
   if(obsolete||!session||!character||character.testServer||blocked)return;
   const snapshot=JSON.stringify(character);
   if(!pending && snapshot===last)return;
+  const key=stateKey(character);
+  if((force||economicState!==key)&&checkpoints.at(-1)?.snapshot!==snapshot)
+   checkpoints.push({snapshot,writeId:crypto.randomUUID()});
+  economicState=key;
   pending=snapshot;
   if(!writing&&!timer){status('Đang lưu…');timer=setTimeout(flush,800);}
  }
+ window.addEventListener('online',()=>{if(session&&pending&&!blocked)flush();});
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&pending)flush();});
  window.addEventListener('beforeunload',e=>{if(pending){e.preventDefault();e.returnValue='';}});
  $('#new-character').insertAdjacentHTML('beforebegin',`
@@ -249,11 +302,6 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
     <button class="primary" id="cloud-submit"></button>
     <button type="button" id="cloud-cancel">Quay lại</button>
    </form>
-   <div id="cloud-choice" hidden>
-    <p id="cloud-character"></p>
-    <button class="primary" id="cloud-adopt">Dùng nhân vật này</button>
-    <button id="cloud-fresh">Tạo nhân vật mới</button>
-   </div>
    <p role="status" id="cloud-message"></p>
   </dialog>`);
  const dialog=$('#cloud-dialog'),message=$('#cloud-message'),password=$('#cloud-password');
@@ -434,26 +482,14 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
    if(!Array.isArray(rows)||rows.length>1)throw Error('Không đọc được bản lưu.');
    const row=rows[0],choice=row?decode(JSON.stringify(row.save_data)):null;
    if(row&&(choice.mode!=='normal'||row.save_data.character.testServer||!Number.isSafeInteger(row.revision)||row.revision<1))throw Error('Bản lưu tài khoản không hợp lệ.');
-   const local=row?null:localCharacter();
+
    session=token;revision=row?.revision||0;
    remember(email,choice?.character);
    $('#cloud-email').textContent=email;
    status(row?'Đã tải nhân vật':'Chưa tạo nhân vật');
    if(choice?.character.level>=30)await arena().catch(()=>{});
    onLogin(choice);
-   if(local){
-    $('#cloud-form').hidden=true;$('#cloud-choice').hidden=false;
-    $('#cloud-title').textContent='Dùng nhân vật trên máy?';
-    $('#cloud-character').textContent=local.name+' · '+local.classId+' · Lv.'+local.level;
-    message.textContent='Bạn có muốn sao chép nhân vật và tiến trình này vào tài khoản? Bản trên máy vẫn được giữ riêng.';
-    $('#cloud-adopt').onclick=async()=>{
-     $('#cloud-adopt').disabled=$('#cloud-fresh').disabled=true;
-     message.textContent='Đang lưu nhân vật…';save(local);
-     if(await flush()){onLogin({character:local,mode:'normal'});dialog.close();}
-     else{message.textContent=$('#cloud-state').textContent;$('#cloud-adopt').disabled=blocked;$('#cloud-fresh').disabled=false;$('#cloud-fresh').textContent='Quay lại';$('#cloud-fresh').onclick=()=>location.reload();}
-    };
-    $('#cloud-fresh').onclick=()=>{dialog.close();onCreate();};
-   }else{dialog.close();if(!row)onCreate();}
+   dialog.close();if(!row)onCreate();
   }catch(e){
    if(candidate&&!session){
     if(claimed)await lease('leave',candidate).catch(()=>{});
@@ -473,5 +509,5 @@ globalThis.RemnantCloud = function({decode,localCharacter,onLogin,onCreate,onUpd
   history.replaceState(null,'',location.pathname+location.search);
   auth('login');message.textContent=failed?'Liên kết không còn hợp lệ.':'Email đã xác nhận. Hãy đăng nhập để tiếp tục.';
  }
- return {get active(){return !!session;},get season(){return season;},arena,social,party,rename,render,save,flush,syncTime};
+ return {get active(){return !!session;},get season(){return season;},arena,social,party,prize,rename,render,save,flush,syncTime};
 };
