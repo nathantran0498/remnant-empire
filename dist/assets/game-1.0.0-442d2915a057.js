@@ -1656,11 +1656,26 @@ function dungeon(p,members,bossType){
  addCount(p,'kills',members.filter(m=>m.type!==bossType).length);
  if(members.some(m=>m.type===bossType))addCount(p,'dungeons');
 }
-function paint(g,id,x,y){
- const name=title(id);if(!name)return;
- g.save();g.textAlign='center';g.font='bold .29px "Be Vietnam Pro",sans-serif';
- g.lineJoin='round';g.strokeStyle='#182015';g.lineWidth=.085;g.fillStyle='#ffdb8e';
- g.strokeText(name,x,y);g.fillText(name,x,y);g.restore();
+// Both lines share an anchor, even near the edge of the map or on a zoomed-out floor.
+function paint(g,id,name,x,y,scale,camera,view,self,battle){
+ const honor=title(id),size=Math.max(11,Math.round(.29*scale)),line=size+4;
+ const top=(y-camera.y)*scale-1.98*scale-(honor?line:0);
+ const first=Math.max(size+4+(battle?1.2*scale:0),top);
+ g.save();
+ g.translate(camera.x,camera.y);g.scale(1/scale,1/scale);
+ g.font='bold '+size+'px "Be Vietnam Pro",sans-serif';
+ g.textAlign='center';g.textBaseline='alphabetic';g.lineJoin='round';
+ g.strokeStyle='#0d1915';g.lineWidth=3.2;
+ const width=view.w*scale,limit=width-14;
+ const half=Math.min(limit,Math.max(g.measureText(name).width,honor?g.measureText(honor).width:0))/2+6;
+ const center=Math.max(half,Math.min(width-half,(x-camera.x)*scale));
+ function draw(text,at,color){
+  g.fillStyle=color;g.strokeText(text,center,at,limit);g.fillText(text,center,at,limit);
+ }
+ if(honor)draw(honor,first,'#ffdb8e');
+ draw(name,first+(honor?line:0),self?'#f6fff1':'#88f2c2');
+ g.restore();
+ return camera.y+(first-size)/scale;
 }
 // Only newly crossed milestones belong in the queue. Restoring a save must
 // neither announce every historical unlock nor discard an unseen one.
@@ -1753,12 +1768,19 @@ function createPanel(bridge){
   panel.hidden=!tab;
   if(!tab)return;
   if(tab===2){
+   const section=(unlocked,label)=>{
+    const rows=titles.filter(a=>done(a)===unlocked);
+    return `<section class="title-group ${unlocked?'unlocked':'locked'}" aria-label="${label}">
+     <h3>${label} <span>${rows.length}</span></h3>
+     ${rows.length?`<div class="record-titles">${rows.map(a=>{
+      const active=a.id===s.title;
+      return `<article class="${active?'wearing':''} ${unlocked?'earned':''}">${icon(a.group)}<div><b>${a.title}</b><small>${a.name}</small></div>
+       ${unlocked?`<button data-wear="${a.id}" ${active?'disabled':''}>${active?'Đang dùng':'Sử dụng'}</button>`:`<button data-find="${a.id}">Xem mốc</button>`}</article>`;
+     }).join('')}</div>`:`<p class="title-empty">${unlocked?'Hoàn thành các mốc bên dưới để mở khóa danh hiệu.':'Bạn đã mở khóa tất cả danh hiệu.'}</p>`}
+    </section>`;
+   };
    panel.innerHTML=`<header><div><small>DANH HIỆU ĐANG DÙNG</small><h2>${title(s.title)||'Chưa chọn danh hiệu'}</h2></div>${s.title?'<button data-wear="">Tháo danh hiệu</button>':''}</header>
-    <div class="record-titles">${[...titles].sort((a,b)=>Number(done(b))-Number(done(a))).map(a=>{
-     const active=a.id===s.title;
-     return `<article class="${active?'wearing':''} ${done(a)?'earned':''}">${icon(a.group)}<div><b>${a.title}</b><small>${a.name}</small></div>
-      ${done(a)?`<button data-wear="${a.id}" ${active?'disabled':''}>${active?'Đang dùng':'Sử dụng'}</button>`:`<button data-find="${a.id}">Xem mốc</button>`}</article>`;
-    }).join('')}</div>`;
+    ${section(true,'Đã mở khóa')}${section(false,'Chưa mở khóa')}`;
    return;
   }
   const entries=i=>all.filter(a=>a.group===i);
@@ -5756,13 +5778,13 @@ function create({cloud,profile,notify}){
   const friends=subset('friend').sort((a,b)=>Number(b.online)-Number(a.online)||a.handle.localeCompare(b.handle,'vi'));
   const online=friends.filter(r=>r.online).length;
   $('#friend-add').hidden=!data;
-  $('#friend-me').innerHTML=data?`<div><small>Mã kết bạn của bạn</small><b>${label(data.handle)}</b><button id="copy-handle">Sao chép</button></div><span><i></i>${online} / ${friends.length} đang online · ${friends.length}/30 bạn</span>`:'';
+  $('#friend-me').innerHTML=data?`<div><small>Mã kết bạn của bạn</small><div>${titleHTML({titleId:profile()?.achievements?.title})}<b>${label(data.handle)}</b></div><button id="copy-handle">Sao chép</button></div><span><i></i>${online} / ${friends.length} đang online · ${friends.length}/30 bạn</span>`:'';
   $('#friend-me').hidden=!data;
   $('#friend-tabs').innerHTML=data?Object.entries({friend:'Bạn bè',received:'Lời mời',sent:'Đã gửi'}).map(([id,title])=>`<button data-tab="${id}" aria-pressed="${id===tab}">${title} <b>${subset(id).length}</b></button>`).join(''):'';
   message.textContent=cloud?.active?(issue||(!data?'Đang tải danh sách…':'')):'Đăng nhập bằng email để kết bạn và xem hồ sơ người chơi.';
   if(issue&&cloud?.active)message.insertAdjacentHTML('beforeend',' <button id="friends-retry">Thử lại</button>');
   const rows=tab==='friend'?friends:subset(tab);
-  $('#friend-list').innerHTML=rows.map(r=>`<article>${avatar(r)}<div class="friend-id"><b>${label(r.handle)}</b>${titleHTML(r)}<small>${esc(r.classId)} · Lv.${Number(r.level)}${r.state==='friend'?' · '+(r.online?'Online':'Offline'):r.state==='received'?' · Muốn kết bạn':' · Đang chờ'}</small></div>
+  $('#friend-list').innerHTML=rows.map(r=>`<article>${avatar(r)}<div class="friend-id">${titleHTML(r)}<b>${label(r.handle)}</b><small>${esc(r.classId)} · Lv.${Number(r.level)}${r.state==='friend'?' · '+(r.online?'Online':'Offline'):r.state==='received'?' · Muốn kết bạn':' · Đang chờ'}</small></div>
   <div class="friend-actions">${tab==='friend'?job('profile',r,'Xem hồ sơ'):tab==='received'?job('accept',r,'Chấp nhận')+job('decline',r,'Từ chối'):job('cancel',r,'Thu hồi')}</div></article>`).join('')||(data?`<div class="friends-empty">${{friend:'Chưa có bạn bè. Chọn Thêm bạn để gửi lời mời.',received:'Không có lời mời mới.',sent:'Không có lời mời đang chờ.'}[tab]}</div>`:'');
  }
  function popup(content){
@@ -5772,7 +5794,7 @@ function create({cloud,profile,notify}){
  function details(row){
   opened=row;
   const current=row.history.find(h=>h.number===row.season);
-  popup(`<header>${avatar({...row,...person(row.handle)})}<div><h2 id="friend-title">${label(row.handle)}</h2>${titleHTML(row)}<small>${esc(row.classId)} · Lv.${Number(row.level)}</small></div></header>
+  popup(`<header>${avatar({...row,...person(row.handle)})}<div>${titleHTML(row)}<h2 id="friend-title">${label(row.handle)}</h2><small>${esc(row.classId)} · Lv.${Number(row.level)}</small></div></header>
    <div class="friend-standing"><small>ĐẤU TRƯỜNG · MÙA ${Number(row.season)}</small>${rankInfo(current)}</div>
    <div class="friend-switch"><button aria-pressed="true" data-section="stats">Hồ sơ</button><button aria-pressed="false" data-section="history">Lịch sử xếp hạng</button></div>
    <section data-pane="stats">${profileHTML(row)}</section>
@@ -6021,16 +6043,16 @@ function create(b){
  }
  function paint(g,p,now){
   g.save();root.RemnantActors.draw(g,p,p.x,p.y,1.65*root.RemnantActors.heightFor(p),now);
-  g.translate(p.x,p.y-1.98);g.textAlign='center';g.font='bold .28px "Be Vietnam Pro",sans-serif';g.strokeStyle='#091a18';g.lineWidth=.075;g.strokeText(p.handle,0,0);g.fillStyle='#88f2c2';g.fillText(p.handle,0,0);
-  if(p.battle){
-   g.translate(0,p.titleId?-1.15:-.78);g.shadowColor='#ff7a25';g.shadowBlur=8+5*Math.sin(now/220);
-   for(const side of [-1,1]){
-    g.save();g.rotate(side*.73);g.fillStyle='#fff4ce';g.beginPath();g.moveTo(0,-.59);g.lineTo(.067,-.39);g.lineTo(.045,.21);g.lineTo(-.045,.21);g.lineTo(-.067,-.39);g.closePath();g.fill();g.fillStyle='#f6b842';g.fillRect(-.18,.19,.36,.07);g.fillRect(-.037,.24,.074,.23);g.fillRect(-.07,.44,.14,.065);g.restore();
-   }
+  g.restore();
+ }
+ function paintBattle(g,x,top,now){
+  g.save();g.translate(x,top-.61);g.shadowColor='#ff7a25';g.shadowBlur=8+5*Math.sin(now/220);
+  for(const side of [-1,1]){
+   g.save();g.rotate(side*.73);g.fillStyle='#fff4ce';g.beginPath();g.moveTo(0,-.59);g.lineTo(.067,-.39);g.lineTo(.045,.21);g.lineTo(-.045,.21);g.lineTo(-.067,-.39);g.closePath();g.fill();g.fillStyle='#f6b842';g.fillRect(-.18,.19,.36,.07);g.fillRect(-.037,.24,.074,.23);g.fillRect(-.07,.44,.14,.065);g.restore();
   }
   g.restore();
  }
- return {start,act,open,positions,paint,available:b.available,get room(){return room;},get running(){return !!running();},get locked(){return running()||self()?.ready;},get follower(){return running()&&!room.leader;},get mine(){return room?.mine&&!offline;},get commands(){return commands;},get near(){return near;}};
+ return {start,act,open,positions,paint,paintBattle,available:b.available,get room(){return room;},get running(){return !!running();},get locked(){return running()||self()?.ready;},get follower(){return running()&&!room.leader;},get mine(){return room?.mine&&!offline;},get commands(){return commands;},get near(){return near;}};
 }
 root.RemnantParty={create,dungeonLevel};
 })(globalThis);
@@ -13444,12 +13466,18 @@ function create(bridge){
    if(opacity<1)g.restore();
   }
   while(actorIndex<actors.length)drawActor(actors[actorIndex++]);
-  for(const item of actors){
-   if(item.player)root.RemnantAchievements.paint(g,bridge.profile().achievements?.title,player.x,Math.max(camera.y+.36,player.y-2));
-   else if(item.friend)root.RemnantAchievements.paint(g,item.friend.titleId,item.friend.x,item.friend.y-2.35);
-  }
   if(zone.id==='solgaard'){g.font='.25px "Be Vietnam Pro",sans-serif';g.fillStyle='#e5d6a6';g.textAlign='center';for(const [name,x,y]of [['CỔNG BẮC',36,4],['CỔNG NAM',36,36.5],['CỔNG TÂY',5,19],['CỔNG ĐÔNG',67,19]])g.fillText(name,x,y);}
   if(!zone.factory&&!zone.tomb&&zone.id!=='arragona')art?.atmosphere(g,zone.id,{x:camera.x,y:camera.y,w:v.w,h:v.h},now);
+  // Draw names after scenery so neither the name nor the title can be clipped by a prop.
+  for(const item of actors){
+   if(!item.player&&!item.friend)continue;
+   const actor=item.friend||player;
+   if(actor.x<camera.x||actor.x>camera.x+v.w||actor.y<camera.y||actor.y>camera.y+v.h+1.65)continue;
+   const profile=item.player?bridge.profile():null;
+   const top=root.RemnantAchievements.paint(g,item.player?profile.achievements?.title:actor.titleId,
+    item.player?profile.name:actor.handle,actor.x,actor.y,scale,camera,v,item.player,item.friend?.battle);
+   if(item.friend?.battle)bridge.party.paintBattle(g,actor.x,top,now);
+  }
  }
  function drawPortal(e,now){const allowed=W.zoneAccess(bridge.profile(),e.destination).allowed,motion=!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches,t=motion?now/1000:0,color=allowed?e.color:'#a5b2ac',texture=$('#portal-texture');g.save();g.translate(e.x,e.y);oval(0,.06,1.3,.64,'#092a2b88');g.shadowColor=color;g.shadowBlur=allowed?12:3;
   const aura=g.createRadialGradient(0,0,.08,0,0,1.65);aura.addColorStop(0,allowed?'#74eadc55':'#91a6a518');aura.addColorStop(1,'#74eadc00');g.save();g.scale(1,.5);g.fillStyle=aura;g.beginPath();g.arc(0,0,1.65,0,Math.PI*2);g.fill();g.rotate(t*.55);g.globalAlpha=allowed?.9:.28;if(!allowed)g.filter='grayscale(1)';if(texture?.complete&&texture.naturalWidth>0)g.drawImage(texture,-1.6,-1.6,3.2,3.2);else{g.strokeStyle=color;g.lineWidth=.075;for(let arm=0;arm<3;arm++){g.beginPath();for(let j=0;j<=40;j++){const a=arm*Math.PI*2/3+j*.11,r=.12+j*.026;j?g.lineTo(Math.cos(a)*r,Math.sin(a)*r):g.moveTo(Math.cos(a)*r,Math.sin(a)*r);}g.stroke();}}g.restore();

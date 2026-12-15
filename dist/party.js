@@ -154,16 +154,16 @@ function create(b){
  }
  function paint(g,p,now){
   g.save();root.RemnantActors.draw(g,p,p.x,p.y,1.65*root.RemnantActors.heightFor(p),now);
-  g.translate(p.x,p.y-1.98);g.textAlign='center';g.font='bold .28px "Be Vietnam Pro",sans-serif';g.strokeStyle='#091a18';g.lineWidth=.075;g.strokeText(p.handle,0,0);g.fillStyle='#88f2c2';g.fillText(p.handle,0,0);
-  if(p.battle){
-   g.translate(0,p.titleId?-1.15:-.78);g.shadowColor='#ff7a25';g.shadowBlur=8+5*Math.sin(now/220);
-   for(const side of [-1,1]){
-    g.save();g.rotate(side*.73);g.fillStyle='#fff4ce';g.beginPath();g.moveTo(0,-.59);g.lineTo(.067,-.39);g.lineTo(.045,.21);g.lineTo(-.045,.21);g.lineTo(-.067,-.39);g.closePath();g.fill();g.fillStyle='#f6b842';g.fillRect(-.18,.19,.36,.07);g.fillRect(-.037,.24,.074,.23);g.fillRect(-.07,.44,.14,.065);g.restore();
-   }
+  g.restore();
+ }
+ function paintBattle(g,x,top,now){
+  g.save();g.translate(x,top-.61);g.shadowColor='#ff7a25';g.shadowBlur=8+5*Math.sin(now/220);
+  for(const side of [-1,1]){
+   g.save();g.rotate(side*.73);g.fillStyle='#fff4ce';g.beginPath();g.moveTo(0,-.59);g.lineTo(.067,-.39);g.lineTo(.045,.21);g.lineTo(-.045,.21);g.lineTo(-.067,-.39);g.closePath();g.fill();g.fillStyle='#f6b842';g.fillRect(-.18,.19,.36,.07);g.fillRect(-.037,.24,.074,.23);g.fillRect(-.07,.44,.14,.065);g.restore();
   }
   g.restore();
  }
- return {start,act,open,positions,paint,available:b.available,get room(){return room;},get running(){return !!running();},get locked(){return running()||self()?.ready;},get follower(){return running()&&!room.leader;},get mine(){return room?.mine&&!offline;},get commands(){return commands;},get near(){return near;}};
+ return {start,act,open,positions,paint,paintBattle,available:b.available,get room(){return room;},get running(){return !!running();},get locked(){return running()||self()?.ready;},get follower(){return running()&&!room.leader;},get mine(){return room?.mine&&!offline;},get commands(){return commands;},get near(){return near;}};
 }
 root.RemnantParty={create,dungeonLevel};
 })(globalThis);

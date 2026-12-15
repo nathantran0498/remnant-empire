@@ -2214,14 +2214,21 @@ html.battle-expanded main#battle-view{
 .earned progress::-webkit-progress-value{background:#dfbc72}
 .earned progress::-moz-progress-bar{background:#dfbc72}
 .record-empty{padding:20px;text-align:center;color:#bdcdbd}
-.record-titles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:10px;margin-top:12px}
+.record-titles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(345px,100%),1fr));gap:10px;margin-top:12px}
 #record-panel .record-titles svg{padding:8px;width:40px;height:40px;border-radius:50%;color:#a7bea9;border:1px solid #586e58}
 #record-panel .record-titles small{color:#b9ccbe}
 #record-panel .record-titles button{margin-left:auto;white-space:nowrap}
 #record-panel .record-titles .wearing{background:#364630;border-color:#c7aa65;color:#f9db95}
 #record-panel .record-titles .earned svg{color:#f9db95;border-color:#c7aa65}
 #record-panel .record-titles .wearing button{opacity:1;color:#f9db95}
-.friend-honor{font-size:11px;font-weight:600}
+.friend-honor{font-size:11px;font-weight:600;margin:0 0 3px}
+#record-panel>.title-group{margin-top:22px}
+.title-group h3{display:flex;align-items:center;gap:9px;font-size:15px;margin:0;color:#f1d69d}
+.title-group h3::after{content:"";height:1px;flex:1;background:#526347}
+.title-group h3 span{border:1px solid #65795a;border-radius:12px;min-width:24px;padding:2px 7px;font-size:12px;text-align:center}
+.title-group.locked h3,.title-group.locked article b{color:#bbccbf}
+.title-group.locked article{background:#15281f;border-color:#384d40}
+.title-empty{margin:10px 0;font-size:13px;color:#b8c9bc}
 @media(max-width:800px){
  .record-layout{grid-template-columns:1fr;gap:10px}
  .record-layout nav{grid-template-columns:repeat(2,minmax(0,1fr))}

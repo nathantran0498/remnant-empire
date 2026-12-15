@@ -563,12 +563,18 @@ function create(bridge){
    if(opacity<1)g.restore();
   }
   while(actorIndex<actors.length)drawActor(actors[actorIndex++]);
-  for(const item of actors){
-   if(item.player)root.RemnantAchievements.paint(g,bridge.profile().achievements?.title,player.x,Math.max(camera.y+.36,player.y-2));
-   else if(item.friend)root.RemnantAchievements.paint(g,item.friend.titleId,item.friend.x,item.friend.y-2.35);
-  }
   if(zone.id==='solgaard'){g.font='.25px "Be Vietnam Pro",sans-serif';g.fillStyle='#e5d6a6';g.textAlign='center';for(const [name,x,y]of [['CỔNG BẮC',36,4],['CỔNG NAM',36,36.5],['CỔNG TÂY',5,19],['CỔNG ĐÔNG',67,19]])g.fillText(name,x,y);}
   if(!zone.factory&&!zone.tomb&&zone.id!=='arragona')art?.atmosphere(g,zone.id,{x:camera.x,y:camera.y,w:v.w,h:v.h},now);
+  // Draw names after scenery so neither the name nor the title can be clipped by a prop.
+  for(const item of actors){
+   if(!item.player&&!item.friend)continue;
+   const actor=item.friend||player;
+   if(actor.x<camera.x||actor.x>camera.x+v.w||actor.y<camera.y||actor.y>camera.y+v.h+1.65)continue;
+   const profile=item.player?bridge.profile():null;
+   const top=root.RemnantAchievements.paint(g,item.player?profile.achievements?.title:actor.titleId,
+    item.player?profile.name:actor.handle,actor.x,actor.y,scale,camera,v,item.player,item.friend?.battle);
+   if(item.friend?.battle)bridge.party.paintBattle(g,actor.x,top,now);
+  }
  }
  function drawPortal(e,now){const allowed=W.zoneAccess(bridge.profile(),e.destination).allowed,motion=!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches,t=motion?now/1000:0,color=allowed?e.color:'#a5b2ac',texture=$('#portal-texture');g.save();g.translate(e.x,e.y);oval(0,.06,1.3,.64,'#092a2b88');g.shadowColor=color;g.shadowBlur=allowed?12:3;
   const aura=g.createRadialGradient(0,0,.08,0,0,1.65);aura.addColorStop(0,allowed?'#74eadc55':'#91a6a518');aura.addColorStop(1,'#74eadc00');g.save();g.scale(1,.5);g.fillStyle=aura;g.beginPath();g.arc(0,0,1.65,0,Math.PI*2);g.fill();g.rotate(t*.55);g.globalAlpha=allowed?.9:.28;if(!allowed)g.filter='grayscale(1)';if(texture?.complete&&texture.naturalWidth>0)g.drawImage(texture,-1.6,-1.6,3.2,3.2);else{g.strokeStyle=color;g.lineWidth=.075;for(let arm=0;arm<3;arm++){g.beginPath();for(let j=0;j<=40;j++){const a=arm*Math.PI*2/3+j*.11,r=.12+j*.026;j?g.lineTo(Math.cos(a)*r,Math.sin(a)*r):g.moveTo(Math.cos(a)*r,Math.sin(a)*r);}g.stroke();}}g.restore();

@@ -99,11 +99,26 @@ function dungeon(p,members,bossType){
  addCount(p,'kills',members.filter(m=>m.type!==bossType).length);
  if(members.some(m=>m.type===bossType))addCount(p,'dungeons');
 }
-function paint(g,id,x,y){
- const name=title(id);if(!name)return;
- g.save();g.textAlign='center';g.font='bold .29px "Be Vietnam Pro",sans-serif';
- g.lineJoin='round';g.strokeStyle='#182015';g.lineWidth=.085;g.fillStyle='#ffdb8e';
- g.strokeText(name,x,y);g.fillText(name,x,y);g.restore();
+// Both lines share an anchor, even near the edge of the map or on a zoomed-out floor.
+function paint(g,id,name,x,y,scale,camera,view,self,battle){
+ const honor=title(id),size=Math.max(11,Math.round(.29*scale)),line=size+4;
+ const top=(y-camera.y)*scale-1.98*scale-(honor?line:0);
+ const first=Math.max(size+4+(battle?1.2*scale:0),top);
+ g.save();
+ g.translate(camera.x,camera.y);g.scale(1/scale,1/scale);
+ g.font='bold '+size+'px "Be Vietnam Pro",sans-serif';
+ g.textAlign='center';g.textBaseline='alphabetic';g.lineJoin='round';
+ g.strokeStyle='#0d1915';g.lineWidth=3.2;
+ const width=view.w*scale,limit=width-14;
+ const half=Math.min(limit,Math.max(g.measureText(name).width,honor?g.measureText(honor).width:0))/2+6;
+ const center=Math.max(half,Math.min(width-half,(x-camera.x)*scale));
+ function draw(text,at,color){
+  g.fillStyle=color;g.strokeText(text,center,at,limit);g.fillText(text,center,at,limit);
+ }
+ if(honor)draw(honor,first,'#ffdb8e');
+ draw(name,first+(honor?line:0),self?'#f6fff1':'#88f2c2');
+ g.restore();
+ return camera.y+(first-size)/scale;
 }
 // Only newly crossed milestones belong in the queue. Restoring a save must
 // neither announce every historical unlock nor discard an unseen one.
@@ -196,12 +211,19 @@ function createPanel(bridge){
   panel.hidden=!tab;
   if(!tab)return;
   if(tab===2){
+   const section=(unlocked,label)=>{
+    const rows=titles.filter(a=>done(a)===unlocked);
+    return `<section class="title-group ${unlocked?'unlocked':'locked'}" aria-label="${label}">
+     <h3>${label} <span>${rows.length}</span></h3>
+     ${rows.length?`<div class="record-titles">${rows.map(a=>{
+      const active=a.id===s.title;
+      return `<article class="${active?'wearing':''} ${unlocked?'earned':''}">${icon(a.group)}<div><b>${a.title}</b><small>${a.name}</small></div>
+       ${unlocked?`<button data-wear="${a.id}" ${active?'disabled':''}>${active?'Đang dùng':'Sử dụng'}</button>`:`<button data-find="${a.id}">Xem mốc</button>`}</article>`;
+     }).join('')}</div>`:`<p class="title-empty">${unlocked?'Hoàn thành các mốc bên dưới để mở khóa danh hiệu.':'Bạn đã mở khóa tất cả danh hiệu.'}</p>`}
+    </section>`;
+   };
    panel.innerHTML=`<header><div><small>DANH HIỆU ĐANG DÙNG</small><h2>${title(s.title)||'Chưa chọn danh hiệu'}</h2></div>${s.title?'<button data-wear="">Tháo danh hiệu</button>':''}</header>
-    <div class="record-titles">${[...titles].sort((a,b)=>Number(done(b))-Number(done(a))).map(a=>{
-     const active=a.id===s.title;
-     return `<article class="${active?'wearing':''} ${done(a)?'earned':''}">${icon(a.group)}<div><b>${a.title}</b><small>${a.name}</small></div>
-      ${done(a)?`<button data-wear="${a.id}" ${active?'disabled':''}>${active?'Đang dùng':'Sử dụng'}</button>`:`<button data-find="${a.id}">Xem mốc</button>`}</article>`;
-    }).join('')}</div>`;
+    ${section(true,'Đã mở khóa')}${section(false,'Chưa mở khóa')}`;
    return;
   }
   const entries=i=>all.filter(a=>a.group===i);

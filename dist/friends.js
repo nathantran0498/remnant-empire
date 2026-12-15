@@ -47,13 +47,13 @@ function create({cloud,profile,notify}){
   const friends=subset('friend').sort((a,b)=>Number(b.online)-Number(a.online)||a.handle.localeCompare(b.handle,'vi'));
   const online=friends.filter(r=>r.online).length;
   $('#friend-add').hidden=!data;
-  $('#friend-me').innerHTML=data?`<div><small>Mã kết bạn của bạn</small><b>${label(data.handle)}</b><button id="copy-handle">Sao chép</button></div><span><i></i>${online} / ${friends.length} đang online · ${friends.length}/30 bạn</span>`:'';
+  $('#friend-me').innerHTML=data?`<div><small>Mã kết bạn của bạn</small><div>${titleHTML({titleId:profile()?.achievements?.title})}<b>${label(data.handle)}</b></div><button id="copy-handle">Sao chép</button></div><span><i></i>${online} / ${friends.length} đang online · ${friends.length}/30 bạn</span>`:'';
   $('#friend-me').hidden=!data;
   $('#friend-tabs').innerHTML=data?Object.entries({friend:'Bạn bè',received:'Lời mời',sent:'Đã gửi'}).map(([id,title])=>`<button data-tab="${id}" aria-pressed="${id===tab}">${title} <b>${subset(id).length}</b></button>`).join(''):'';
   message.textContent=cloud?.active?(issue||(!data?'Đang tải danh sách…':'')):'Đăng nhập bằng email để kết bạn và xem hồ sơ người chơi.';
   if(issue&&cloud?.active)message.insertAdjacentHTML('beforeend',' <button id="friends-retry">Thử lại</button>');
   const rows=tab==='friend'?friends:subset(tab);
-  $('#friend-list').innerHTML=rows.map(r=>`<article>${avatar(r)}<div class="friend-id"><b>${label(r.handle)}</b>${titleHTML(r)}<small>${esc(r.classId)} · Lv.${Number(r.level)}${r.state==='friend'?' · '+(r.online?'Online':'Offline'):r.state==='received'?' · Muốn kết bạn':' · Đang chờ'}</small></div>
+  $('#friend-list').innerHTML=rows.map(r=>`<article>${avatar(r)}<div class="friend-id">${titleHTML(r)}<b>${label(r.handle)}</b><small>${esc(r.classId)} · Lv.${Number(r.level)}${r.state==='friend'?' · '+(r.online?'Online':'Offline'):r.state==='received'?' · Muốn kết bạn':' · Đang chờ'}</small></div>
   <div class="friend-actions">${tab==='friend'?job('profile',r,'Xem hồ sơ'):tab==='received'?job('accept',r,'Chấp nhận')+job('decline',r,'Từ chối'):job('cancel',r,'Thu hồi')}</div></article>`).join('')||(data?`<div class="friends-empty">${{friend:'Chưa có bạn bè. Chọn Thêm bạn để gửi lời mời.',received:'Không có lời mời mới.',sent:'Không có lời mời đang chờ.'}[tab]}</div>`:'');
  }
  function popup(content){
@@ -63,7 +63,7 @@ function create({cloud,profile,notify}){
  function details(row){
   opened=row;
   const current=row.history.find(h=>h.number===row.season);
-  popup(`<header>${avatar({...row,...person(row.handle)})}<div><h2 id="friend-title">${label(row.handle)}</h2>${titleHTML(row)}<small>${esc(row.classId)} · Lv.${Number(row.level)}</small></div></header>
+  popup(`<header>${avatar({...row,...person(row.handle)})}<div>${titleHTML(row)}<h2 id="friend-title">${label(row.handle)}</h2><small>${esc(row.classId)} · Lv.${Number(row.level)}</small></div></header>
    <div class="friend-standing"><small>ĐẤU TRƯỜNG · MÙA ${Number(row.season)}</small>${rankInfo(current)}</div>
    <div class="friend-switch"><button aria-pressed="true" data-section="stats">Hồ sơ</button><button aria-pressed="false" data-section="history">Lịch sử xếp hạng</button></div>
    <section data-pane="stats">${profileHTML(row)}</section>
