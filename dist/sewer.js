@@ -81,7 +81,10 @@ function status(s,now){
  const t=Math.max(0,Math.ceil((s.deadline-now)/1000));
  return 'Thẻ nhân viên ×'+countKeys(s)+(s.deadline?' · Mở bảng '+(s.first==='w'?'Đông':'Tây')+' · '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0'):s.w&&s.e?' · Kích hoạt hai bảng':' · Mở cửa Đông và Tây');
 }
-const flow={fresh,tick,use,ready,status,opened,gates,switches};
+function statusItem(s,now){
+ return s.opens&&s.opens<=now&&!s.done?'sewer-staff-card':null;
+}
+const flow={fresh,tick,use,ready,status,statusItem,opened,gates,switches};
 const sewer=W.registerDungeon({
  slug:'sewer',minLevel:50,entryNpc:'justin',insideNpc:'justin-sewer',shop:'isaac',xp:1.15,relz:1.8,fixedRewards:true,flow,
  boss,bossArena:'factory-control-command',battleLoot,chestLoot,

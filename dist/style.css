@@ -441,6 +441,9 @@ body{padding-left:var(--nav-width)}
 #quest-dialog .quest-giver{color:#c5b7dc;font-weight:600}
 #quest-dialog h3{font-size:13px;margin:24px 0 12px;color:#e7d7a8}
 .quest-objective{display:flex;align-items:center;justify-content:space-between;gap:18px;background:#142c2266;border:1px solid #7d906366;border-radius:6px;padding:14px;font-size:12px;line-height:1.8}
+.quest-item-preview,.dungeon-item-icon{display:block;flex:none;width:40px;height:40px;overflow:hidden;border:1px solid #ab9364;border-radius:5px;background:#100f13;line-height:0}
+.quest-item-preview{cursor:help}.quest-item-preview+span{flex:1;min-width:0}
+.dungeon-item-icon{width:24px;height:24px}
 .quest-objective strong{flex-shrink:0;color:#e2ca89;font-variant-numeric:tabular-nums}.objective-done strong{color:#a4df9b}
 .quest-rewards{display:flex;gap:12px;flex-wrap:wrap}.quest-reward{width:62px;height:62px;display:grid;place-items:center;background:linear-gradient(135deg,#56614a,#263b2c);border:1px solid #ac9868;border-radius:6px;cursor:help}
 .quest-reward:focus-visible{outline:2px solid #e6c681;outline-offset:3px}.quest-coin{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#e7be58;border:3px double #80551f;box-shadow:inset 0 0 0 2px #fff0b4;color:#80551f;font-size:23px;font-weight:800}.quest-xp{color:#a9d8f4;font-size:16px;font-weight:800}
@@ -817,7 +820,30 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 
 #equipment-list{max-height:min(520px,60dvh);overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#c4af79 #172b21;padding-right:6px}#equipment-list>.inventory-item{flex-shrink:0}#equipment-list::-webkit-scrollbar{width:8px}#equipment-list::-webkit-scrollbar-track{background:#172b21;border-radius:6px}#equipment-list::-webkit-scrollbar-thumb{background:#c4af79;border:2px solid #172b21;border-radius:6px}#equipment-list::-webkit-scrollbar-thumb:hover{background:#e3cd94}
 
-.world-questpoint-icon{display:block;margin:0 auto;color:#ffe39a;font-size:25px;line-height:1;text-shadow:0 0 10px #efc368}.world-questpoint .world-entity-label{color:#ffe39a;background:#13231dcc;border:1px solid #c5a85d66;border-radius:4px;padding:3px 7px}.mini-marker.mini-questpoint{background:#243d30;color:#ffe39a;width:19px;height:19px;border:1px solid #d0b36c;font-size:13px;line-height:17px}
+/* Interaction points. The marker follows the map, only the halo animates. */
+.quest-pin{display:block;color:var(--pin-color);pointer-events:none;filter:drop-shadow(0 2px 2px #061713bd)}
+.world-marker.world-questpoint{width:48px;height:64px;z-index:1;overflow:visible;color:var(--pin-color)}
+.world-questpoint .quest-pin{position:absolute;width:32px;height:42px;top:7px;left:8px}
+.world-questpoint::before,.world-questpoint::after{content:"";position:absolute;left:3px;top:41px;width:42px;height:14px;border:1.5px solid currentColor;border-radius:50%;box-sizing:border-box;pointer-events:none}
+.world-questpoint::before{background:#172a244f;box-shadow:0 0 5px #07120ec9,inset 0 0 4px currentColor}
+.world-questpoint::after{display:none}
+.world-questpoint .world-entity-label{bottom:-14px;max-width:180px;text-align:center;line-height:1.3;white-space:normal;width:max-content;color:var(--pin-color);background:#0c211ded;border:1px solid #aec29666;border-radius:5px;padding:3px 7px}
+.world-questpoint.pin-above .world-entity-label{bottom:100%}
+.world-questpoint.pin-left .world-entity-label{left:35%;transform:none}
+.world-questpoint.pin-right .world-entity-label{left:auto;right:35%;transform:none}
+.world-questpoint:is(:hover,:focus-visible,.is-tracked) .world-entity-label{border-color:currentColor}
+.world-questpoint:is(:hover,:focus-visible){z-index:2}
+@media(prefers-reduced-motion:no-preference){
+ .world-questpoint:is(:hover,:focus-visible,.is-tracked)::after{display:block;animation:quest-pulse 2s ease-out infinite}
+}
+@keyframes quest-pulse{from{opacity:.95;transform:scale(.9)}to{opacity:0;transform:scale(1.6)}}
+.mini-marker.mini-questpoint,.mini-marker.mini-questpoint:hover:not(:disabled){background:transparent;box-shadow:none;border:0;width:24px;height:28px;z-index:3;transform:translate(-50%,-88%);overflow:visible}
+.mini-questpoint .quest-pin{width:20px;height:26px;margin:auto}
+.mini-questpoint:is(:hover,:focus-visible) .quest-pin{filter:drop-shadow(0 0 3px var(--pin-color))}
+.mini-legend .point-key{display:none}
+.mini-map-surface:has(.mini-questpoint)+.mini-legend .point-key{display:inline-flex;align-items:center;gap:5px}
+.point-key::before{content:"";width:10px;height:10px;transform:rotate(-45deg);border-radius:50% 50% 50% 0;background:currentColor;box-shadow:0 1px 3px #091d18}
+.point-key.main{color:#f0cc64}.point-key.side{color:#77c8ff}
 
 /* Guide: light paper, gold edging and navy ink. */
 #help{--guide-ink:#18375b;--guide-gold:#bb963f;width:min(960px,calc(100vw - 40px));height:min(660px,calc(100dvh - 40px));max-width:none;max-height:calc(100dvh - 40px);padding:0;overflow:hidden;background:#fff;color:var(--guide-ink);border:2px solid var(--guide-gold);border-radius:14px;box-shadow:0 28px 100px #030e224d;scrollbar-color:#bb963f #f4f6fa}
@@ -1823,4 +1849,171 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
  #audio-options label{font-size:12px}
  #audio-options button{padding:8px}
  #audio-options .primary{min-width:62px}
+}
+
+/* Player skill board. Keep combat keys visible while scrolling through the tree. */
+#skills-view{--pc-gold:#f1d391;--pc-mint:#98e2bd;--pc-edge:#445c4b;--pc-top:64px;max-width:1350px;padding:18px 24px 28px;color:#f5f1df}
+.pc-top,.pc-tools,.pc-heading,.pc-row,.pc-preview,.pc-condition{display:flex;align-items:center;gap:10px}
+.pc-top,.pc-row{justify-content:space-between;flex-wrap:wrap}
+.pc-top{margin-bottom:13px}
+.pc-top>div:first-child{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.pc-top h1{font-size:26px;letter-spacing:-.7px;margin:0}
+#skills-heading,.pc-row span,.pc-heading small,.pc-condition,#pc-hint{font-size:12px;color:#b8cbba}
+.pc-points{background:#413b267a;color:var(--pc-gold);padding:8px 13px;font-size:12px;border-radius:6px;border:1px solid #837046}
+.pc-points b{font-size:15px}
+#skills-view .pc-tools button{background:#233c31;color:var(--pc-gold);border:1px solid #64735b;border-radius:7px}
+#skills-view .pc-tools button:hover:not(:disabled){background:#36503d;border-color:var(--pc-gold)}
+.pc-panel{padding:15px 17px;min-width:0;background:linear-gradient(130deg,#1d322a,#14271f);border:1px solid var(--pc-edge);box-shadow:0 8px 21px #050e0a25;border-radius:11px}
+.pc-belt{position:sticky;top:var(--pc-top);z-index:6;margin-bottom:14px;box-shadow:0 6px 15px #07161170}
+.pc-row{gap:5px;margin-bottom:11px}
+.pc-row h2{font-size:15px;letter-spacing:-.2px;margin:0}
+.pc-belt .pc-row h2{font-size:11px;letter-spacing:1.3px;text-transform:uppercase;color:var(--pc-gold)}
+#skill-loadout{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#skills-view :is(.pc-slot,.pc-choice){background:#10231d;color:#f3efda;display:flex;text-align:left;align-items:center;gap:10px;padding:7px 9px;min-width:0;width:100%;border:1px solid #49614e;border-radius:7px;line-height:1.35;position:relative}
+#skills-view :is(.pc-slot,.pc-choice) strong{font-size:12px;font-weight:600;display:block}
+#skills-view :is(.pc-slot,.pc-choice) small{font-size:10px;color:#afc2ae;font-weight:500;display:inline-block;margin-top:4px}
+#skills-view .pc-slot kbd{border:1px solid #7b7954;color:#ffdf94;background:#172c23;line-height:20px;width:21px;text-align:center;border-radius:4px;font:700 12px/20px "Be Vietnam Pro",sans-serif;text-align:center;flex:none}
+.pc-art,.pc-empty{flex:none;display:grid;place-items:center;position:relative;width:44px;height:44px;overflow:hidden;border:1px solid #8c8056;border-radius:6px;background:#081711}
+.pc-empty{border:1px dashed #536c5b;color:#97b59d;font-size:19px}
+.pc-art .skill-art{display:block;width:100%;height:100%;pointer-events:none}
+.pc-layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(295px,29vw,380px);gap:14px;align-items:start}
+#talent-tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pc-lane{display:grid;grid-template-rows:auto repeat(7,minmax(55px,1fr));gap:11px;min-width:0}
+.pc-lane h3{margin:0;text-align:center;letter-spacing:1.2px;font-size:10px;text-transform:uppercase;color:var(--pc-gold);display:flex;align-items:center;gap:10px}
+.pc-lane h3:before,.pc-lane h3:after{content:'';height:1px;flex:1;background:#526048}
+.pc-tile{position:relative;min-width:0}
+.pc-tile.linked:before{content:'';position:absolute;top:-11px;height:11px;left:50%;width:2px;background:#536954}
+.pc-tile.known.linked:before{background:#c5b274}
+#skills-view .pc-choice{height:100%;padding:6px;gap:8px}
+.pc-choice .pc-art{width:40px;height:40px}
+#skills-view .pc-tile:has(.pc-plus) .pc-choice{padding-right:24px}
+#skills-view .pc-plus{position:absolute;right:3px;bottom:4px;font-size:17px;line-height:21px;width:22px;background:#385841;color:#c4f8c9;border:1px solid #638864;border-radius:5px;padding:0}
+#skills-view .pc-plus:hover{background:#467555}
+#skills-view .pc-choice:hover,#skills-view .pc-slot:hover{background:#243e30;border-color:#baa46c}
+#skills-view :is(.pc-choice,.pc-slot)[aria-pressed=true]{border-color:#edd38c;background:#373d2b;box-shadow:0 0 0 1px #eac7787d}
+.pc-ranks{display:inline-flex;vertical-align:middle;gap:2px;margin-left:7px}
+.pc-ranks i{background:#445848;width:6px;height:4px;border-radius:1px}
+.pc-ranks i.on{background:#edd18d}
+.pc-passive,.pc-p-label,.pc-equipped{font:bold 10px/15px 'Be Vietnam Pro',sans-serif;display:inline-block;text-align:center;border:1px solid #8cd6b4;border-radius:4px;color:#b5ffdf;background:#0a4135;width:16px}
+.pc-passive{position:absolute;top:0;right:0}
+.pc-equipped{position:absolute;bottom:0;right:0;background:#16251b;color:#ffe8a7;border-color:#ba9b53}
+.pc-tile.unlearned .pc-art{border-color:#49584d}
+.pc-tile.unlearned .skill-art{opacity:.74}
+.pc-tile.locked .skill-art{opacity:.46;filter:grayscale(.84)}
+#skills-view .pc-tile.locked strong{color:#acb9ac}
+.pc-lock{position:absolute;width:15px;height:15px;fill:#101b17;stroke:#e4ecda;stroke-width:1.7;bottom:2px;left:2px}
+#skill-inspector{position:sticky;top:calc(var(--pc-top) + 136px);font-size:13px;line-height:1.6;scroll-margin-top:calc(var(--pc-top) + 140px)}
+.pc-heading .pc-art{width:54px;height:54px}
+.pc-heading h2{font-size:18px;color:#f6e7bc;line-height:1.25;margin:3px 0 0}
+.pc-preview{gap:6px;margin-top:15px;border-block:1px solid #405445;padding:12px 0;color:#c3d2bf;font-size:12px}
+#skill-inspector .pc-preview button{width:28px;height:27px;border-radius:5px;border:1px solid #516752;background:#11231d;font-size:12px;color:#e9e8d0;padding:0}
+#skill-inspector .pc-preview button:is([aria-pressed=true],:hover){background:#efd796;color:#263224;border-color:#edd299}
+#skill-inspector .skill-meta-chips{margin:14px 0 8px;font-size:11px}
+#skill-inspector .skill-cost-line{font-size:12px;color:#f0d391}
+#skill-inspector p{margin:7px 0;font-size:13px;line-height:1.6}
+.pc-description{margin-top:12px}
+.pc-condition{flex-wrap:wrap;border-top:1px solid #445340;padding-top:11px;margin-top:13px;gap:5px 12px}
+#skills-view .pc-condition button{font-size:12px;background:none;border:0;padding:0;color:#ffd191;text-decoration:underline;text-underline-offset:3px}
+#skills-view .pc-condition button.met{color:var(--pc-mint)}
+.pc-next{margin-top:14px;border:1px solid #415848;border-radius:6px;padding:10px;background:#10211b}
+.pc-next summary{color:var(--pc-gold);cursor:pointer;font-size:12px}
+.pc-apply{margin-top:16px}
+#skill-inspector .pc-apply p{color:#dfc99f;font-size:12px}
+#skill-inspector .pc-apply button{width:100%;padding:10px;border-radius:6px;font-size:13px}
+#skill-inspector .pc-apply button:not(:disabled){background:linear-gradient(#f6dc99,#d5ad61);color:#242819;border:1px solid #efcf86}
+#skills-view [data-drag-skill]{cursor:grab;touch-action:none;-webkit-touch-callout:none}
+#skills-view :is(.pc-slot,.pc-choice)>*{pointer-events:none}
+#skills-view :is(.pc-slot,.pc-choice),.pc-dragging{user-select:none}
+#skills-view.pc-dragging .pc-slot{background:#254536;border:1px dashed #90dcba}
+#skills-view.pc-dragging #pc-hint{color:var(--pc-mint)}
+#skills-view.pc-dragging .pc-slot.pc-over{background:#504529;border:1px solid #ffdc89;box-shadow:0 0 0 1px #ffd57f,0 0 11px #e7bd6055}
+.pc-drag-origin .pc-art{opacity:.35}
+.pc-ghost{position:fixed;left:0;top:0;z-index:95;pointer-events:none;border:2px solid #ffe5a6;width:50px;height:50px;box-shadow:0 6px 18px #06130caa}
+@media(max-width:1200px){
+ #skills-view{padding:14px}
+ .pc-panel{padding:12px}
+ #talent-tiers,.pc-layout{gap:9px}
+ #skills-view .pc-choice strong{font-size:11px}
+ .pc-choice .pc-art{width:36px;height:36px}
+ #skills-view .pc-choice{gap:6px}
+ .pc-ranks i{width:4px}
+}
+@media(max-width:900px){
+ .pc-layout{grid-template-columns:1fr}
+ #skill-inspector{position:static}
+ .pc-slot .pc-art{width:36px;height:36px}
+ #skills-view .pc-slot{justify-content:center;padding:5px;gap:6px}
+ #skills-view .pc-slot>span:last-child{display:none}
+}
+@media(max-width:720px){
+ #skills-view{--pc-top:58px;padding:12px 8px}
+ .pc-top>div:first-child{display:block}
+ .pc-top h1{font-size:20px;margin-bottom:3px}
+ #skills-heading,.pc-row span,#pc-hint{font-size:10px}
+ .pc-panel{padding:10px}
+ .pc-points{padding:5px 9px}
+ .pc-points b{font-size:13px}
+ .pc-row h2{font-size:13px}
+ .pc-tools{gap:7px}
+ .pc-belt{margin-bottom:9px}
+ #skill-loadout{gap:5px}
+ #skills-view .pc-slot kbd{position:absolute;left:0;top:0;z-index:1;font-size:10px;width:15px;line-height:15px}
+ .pc-ranks{display:flex;justify-content:center;margin:4px auto 0}
+ #skills-view .pc-choice{flex-direction:column;gap:3px;padding:5px 1px!important;text-align:center;justify-content:flex-start}
+ #skills-view .pc-choice small{margin-top:1px}
+ #skills-view .pc-choice strong{font-size:10px}
+ .pc-lane h3{letter-spacing:0;gap:3px;font-size:9px}
+ #talent-tiers{gap:5px}
+ .pc-lane{grid-template-rows:auto repeat(7,1fr)}
+ #skills-view .pc-plus{top:0;right:0;bottom:auto;width:18px;font-size:14px;line-height:17px}
+ #skills-view .pc-choice[data-drag-skill]{touch-action:pan-y}
+ #skills-view .pc-choice[data-drag-skill] .pc-art{pointer-events:auto;touch-action:none}
+}
+
+/* Direct conversations on the exploration map. Only the introduction uses this layout. */
+#world-modal .world-dialog:has(.npc-dialogue){
+ width:min(630px,100%);padding:25px;border-radius:15px;border:1px solid #bba56a;
+ box-shadow:inset 0 0 0 4px #10241d,inset 0 0 0 5px #9785544d,0 22px 60px #020b08aa;
+ background:radial-gradient(ellipse at 0 0,#2a4837,transparent 54%),linear-gradient(115deg,#1b3228,#12251e)
+}
+#world-modal .world-dialog:has(.npc-dialogue) #close-world-modal{background:transparent;color:#dfe6d7;border-color:transparent;font-size:20px}
+.npc-dialogue{--npc-gold:#edce8c;--npc-mint:#88ebc1;color:#f6f2e2;line-height:1.5;text-align:left}
+.npc-dialogue header{display:flex;align-items:center;gap:21px;padding-right:21px}
+#world-modal .npc-dialogue .world-dialog-portrait{flex:none;float:none;margin:0;width:104px;height:104px;border:1px solid #ffe2a0;border-radius:9px;box-shadow:0 0 0 3px #12241c,0 0 0 4px #ac975f,0 3px 13px #071912}
+.npc-role,.npc-dialogue h3{font-size:11px;letter-spacing:1.65px;font-weight:700;text-transform:uppercase;color:var(--npc-gold)}
+.npc-role span{color:#b0c4b4;font-weight:500;letter-spacing:.9px}
+.npc-dialogue header h2{font-size:26px;line-height:1.3;margin:3px 0 7px;letter-spacing:-.6px;padding:0}
+.npc-dialogue header p{color:#d4dfd3;margin:0;font-size:13px;line-height:1.6;text-wrap:pretty}
+.npc-dialogue h3{display:flex;gap:12px;align-items:center;margin:23px 0 10px}
+.npc-dialogue h3:after{content:"";flex:auto;height:1px;background:linear-gradient(90deg,#baa56688,#baa56626)}
+.npc-quests,.npc-services{display:grid;gap:7px}
+.npc-services{grid-template-columns:repeat(2,minmax(0,1fr))}
+.npc-services button:only-child{grid-column:1/-1}
+#world-modal .npc-dialogue .npc-entry{padding:10px 14px;background:linear-gradient(115deg,#213c31,#192f26);color:inherit;box-shadow:0 2px 3px #0002;border:1px solid #465e49;border-radius:7px;display:flex;gap:15px;text-align:left;align-items:center;font-size:14px;line-height:1.5;min-width:0}
+#world-modal .npc-entry.ready{background:linear-gradient(110deg,#204e3d,#19372d);border-color:#619b75}
+#world-modal .npc-entry:disabled{background:#1d3029;color:#a5b2a6;border-color:#3a5145;opacity:.8}
+.npc-entry i{height:29px;width:29px;flex:none;display:grid;place-items:center;border:1px solid currentColor;transform:rotate(45deg);border-radius:6px;background:#11271e;color:var(--npc-gold);margin:0 5px}
+.npc-entry svg{width:20px;height:20px;flex:none;pointer-events:none}
+.npc-entry i svg{transform:rotate(-45deg);width:19px;height:19px}
+.npc-entry.ready i,.npc-entry em{color:var(--npc-mint)}
+.npc-entry.ongoing i{color:#b4c8d8}
+.npc-entry em{font-style:normal;white-space:nowrap}
+.npc-entry small{display:block;font-size:11.5px;font-weight:400;color:#b5c6b8;margin-top:3px}
+.npc-entry>svg:last-child{margin-left:auto;color:#b6c7ad;width:16px}
+#world-modal .npc-services .npc-entry{padding:12px;font-weight:600;font-size:13px;gap:10px}
+.npc-services .npc-entry svg:first-child{color:var(--npc-gold);width:22px;height:22px}
+.npc-dialogue footer{display:flex;justify-content:center;margin-top:21px}
+#world-modal .npc-dialogue footer button{padding:9px 20px;background:#0f241c;border:1px solid #607459;color:inherit;border-radius:7px;font-size:13px}
+#world-modal .npc-dialogue button:is(:hover,:focus-visible):enabled{border-color:#f8daa1;filter:brightness(1.14)}
+@media(max-width:560px){
+ #world-modal .world-dialog:has(.npc-dialogue){padding:21px 15px}
+ .npc-dialogue header{gap:12px}
+ #world-modal .npc-dialogue .world-dialog-portrait{width:73px;height:73px}
+ .npc-role{letter-spacing:.8px}
+ .npc-dialogue header h2{font-size:20px}
+ .npc-dialogue header p{font-size:12px}
+ #world-modal .npc-dialogue .npc-entry{font-size:13px;gap:10px;padding:10px 8px}
+ #world-modal .npc-services .npc-entry{font-size:12px;padding:10px 7px}
+ .npc-services .npc-entry svg:last-child{display:none}
+ .npc-entry small{font-size:11px}
 }

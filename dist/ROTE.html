@@ -21,7 +21,7 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
  window.addEventListener('error',event=>{if(event.error||event.target?.matches?.('script[data-game-build],link[data-game-style]'))fail();},true);
 })();
 </script>
-<link rel="stylesheet" href="assets/style-1.0.0-823ec94ce007.css" data-game-style>
+<link rel="stylesheet" href="assets/style-1.0.0-848bd2c65d13.css" data-game-style>
 </head>
 <body>
 <div id="game-loader" role="status" aria-live="polite" aria-label="Đang tải Remnant of the Empire">
@@ -97,6 +97,9 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
 <img id="actor-texture-arachnids" src="assets/actor-arachnids.webp" alt="" aria-hidden="true" hidden>
 <img id="actor-texture-arragona" src="assets/actor-arragona.webp" alt="" aria-hidden="true" hidden>
 <img id="actor-texture-arragonaportraits" src="assets/actor-arragonaportraits.webp" alt="" aria-hidden="true" hidden>
+<img src="assets/quest-items-1.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" hidden>
+<img src="assets/quest-items-2.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" hidden>
+<img src="assets/quest-items-3.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" hidden>
 <img src="assets/item-hearth-meals.webp" alt="" aria-hidden="true" hidden>
 <img src="assets/item-veyrath-cooking.webp" alt="" aria-hidden="true" hidden>
 <img id="world-texture-veyrathharvest" src="assets/world-veyrathharvest.webp" alt="" aria-hidden="true" hidden>
@@ -468,9 +471,22 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
 <div class="workspace-footer"><span><i class="equipped-dot inline-dot"></i> Đang trang bị</span><button data-view="skills">Phát triển kỹ năng →</button></div>
 </section>
 <section id="skills-view" class="workspace-view" aria-label="Kỹ năng" hidden>
-<div class="workspace-topline"><span class="eyebrow">HÀNH TRÌNH / KỸ NĂNG</span><span class="section-subtitle">Mỗi cấp nhận 1 điểm · Mỗi kỹ năng tối đa bậc 5</span></div><div id="skills-heading"></div>
-<div class="skills-layout"><section class="talent-panel"><div class="workspace-panel-title"><div><span class="eyebrow">LỐI ĐI CỦA BẠN</span><h2 id="skills-class-title"></h2></div><div class="skill-point-tools"><span id="class-change-control" tabindex="0" data-tooltip-heading="Đổi class" data-tooltip="Lần đầu miễn phí; các lần sau 10,000 Relz"><button id="change-class" class="skill-reset-button" type="button" aria-label="Đổi class" aria-haspopup="dialog" aria-controls="class-change-dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4"/></svg></button></span><span id="skill-reset-control" tabindex="0" data-tooltip-heading="Đặt lại kỹ năng" data-tooltip="Hoàn lại điểm đã cộng · 5,000 Relz mỗi lần"><button id="reset-skills" class="skill-reset-button" type="button" aria-label="Đặt lại điểm kỹ năng, phí 5,000 Relz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.3 6.4M4 4v6h6"/></svg></button></span><div class="points-counter"><b id="points-available">0</b><span>ĐIỂM KỸ NĂNG</span></div></div></div><div id="skill-branches"></div><div id="talent-canvas"><svg id="talent-connections" aria-hidden="true" preserveAspectRatio="none"></svg><div id="talent-tiers"></div></div><p class="talent-legend"><span>✦ Đã học</span><span>⌁ Có kỹ năng tiên quyết</span><span>+ Học / Nâng cấp</span></p><p id="skill-update" class="sr-only" role="status" aria-live="polite"></p></section>
-<aside class="skill-sidebar"><section class="loadout-panel"><div class="workspace-panel-title"><h2>Kỹ năng mang theo</h2><span>4 Ô</span></div><p class="section-subtitle">Bấm kỹ năng đã học để gắn vào ô.</p><div id="skill-loadout"></div><p class="sheet-note">Di chuyển và Đánh thường luôn có. Bị động đã học luôn áp dụng.</p></section><section id="tree-innate" class="innate-panel"></section><div class="tree-help"><b>Nuôi dưỡng sức mạnh</b><p>Mỗi cấp nhận 1 điểm kỹ năng. Mỗi bậc nâng thêm yêu cầu cao hơn 1 cấp so với bậc trước.</p><p>Rê chuột, lấy nét hoặc bấm ô kỹ năng để xem thông tin và điều kiện học.</p></div></aside></div>
+<header class="pc-top">
+  <div><h1>Kỹ năng</h1><span id="skills-heading"></span></div>
+  <div class="pc-tools"><span class="pc-points"><b id="points-available">0</b> điểm kỹ năng</span><span id="class-change-control" tabindex="0" data-tooltip-heading="Đổi class" data-tooltip="Lần đầu miễn phí; các lần sau 10,000 Relz"><button id="change-class" class="skill-reset-button" type="button" aria-label="Đổi class" aria-haspopup="dialog" aria-controls="class-change-dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4"/></svg></button></span><span id="skill-reset-control" tabindex="0" data-tooltip-heading="Đặt lại kỹ năng" data-tooltip="Hoàn lại điểm đã cộng · 5,000 Relz mỗi lần"><button id="reset-skills" class="skill-reset-button" type="button" aria-label="Đặt lại điểm kỹ năng, phí 5,000 Relz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.3 6.4M4 4v6h6"/></svg></button></span></div>
+</header>
+<section class="pc-panel pc-belt">
+  <div class="pc-row"><h2>Mang vào chiến đấu</h2><span id="pc-hint"></span></div>
+  <div id="skill-loadout"></div>
+</section>
+<div class="pc-layout">
+  <section class="pc-panel pc-tree">
+    <div class="pc-row"><h2>Cây kỹ năng</h2><span><b class="pc-p-label">P</b> Nội tại</span></div>
+    <div id="talent-tiers"></div>
+  </section>
+  <aside id="skill-inspector" class="pc-panel" aria-label="Chi tiết kỹ năng"></aside>
+</div>
+<p id="skill-update" class="sr-only" role="status" aria-live="polite"></p>
 </section>
 <section id="inventory-view" class="workspace-view" hidden><div class="inventory-top"><div><span class="eyebrow">HÀNH TRÌNH / TÚI ĐỒ</span><h1>Túi đồ</h1></div><div id="inventory-wallet" class="relz-wallet"></div></div><h2>Vật phẩm mang theo</h2><p class="inventory-caption">Chọn một ô, rồi gắn thuốc trong túi. Các ô cùng loại dùng chung số lượng.</p><div id="item-loadout" class="item-loadout"></div><button id="clear-item-slot">Tháo vật phẩm khỏi ô đang chọn</button><div id="inventory-filters" class="inventory-filters" aria-label="Nhóm vật phẩm"></div><div id="inventory-grid" class="inventory-grid"></div><button class="primary" data-view="character">Quản lý trang bị →</button></section>
 <section id="exploration-view" aria-label="Thám hiểm" hidden><div class="exploration-topline"><div><span class="eyebrow">HÀNH TRÌNH / THÁM HIỂM</span><h1 id="world-place-name">Thành Solgaard</h1><p id="world-place-level"></p></div><div class="world-tools"><button id="world-recenter">◎ Về nhân vật</button><button id="world-mini-button">Bản đồ <kbd>M</kbd></button><button id="world-bag">▣ <span id="world-bag-count">0</span></button></div></div>
@@ -478,7 +494,7 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
 </div></section>
 <div id="location-drawer" class="world-modal-overlay location-overlay" role="dialog" aria-modal="true" aria-labelledby="location-title" hidden><div class="world-dialog location-dialog"><button class="bubble-close" id="close-locations" aria-label="Đóng danh sách địa điểm">×</button><span class="eyebrow" id="location-breadcrumb">THÁM HIỂM / VÙNG ĐẤT</span><h2 id="location-title">Chọn vùng đất</h2><p id="location-intro">Những con đường còn lại của đế chế.</p><button id="location-back" class="location-back" hidden>← Chọn vùng đất khác</button><div id="region-list"></div><div id="location-list" hidden></div></div></div>
 <div id="world-modal" class="world-modal-overlay" role="dialog" aria-modal="true" aria-label="Tương tác trên bản đồ" hidden><div class="world-dialog"><button class="bubble-close" id="close-world-modal" aria-label="Đóng hội thoại">×</button><div id="world-modal-content"></div></div></div>
-<div id="world-minimap" class="world-modal-overlay" role="dialog" aria-modal="true" aria-label="Bản đồ nhỏ" hidden><div class="minimap-dialog"><button class="bubble-close" id="close-minimap" aria-label="Đóng bản đồ nhỏ">×</button><span class="eyebrow">BẢN ĐỒ KHU VỰC · M</span><h2 id="mini-map-title"></h2><div id="mini-map-surface" class="mini-map-surface"></div><p class="mini-legend"><span>◆ Bạn</span><span>🟡 NPC · Rê chuột để xem tên</span><span>● Nhóm địch</span></p></div></div>
+<div id="world-minimap" class="world-modal-overlay" role="dialog" aria-modal="true" aria-label="Bản đồ nhỏ" hidden><div class="minimap-dialog"><button class="bubble-close" id="close-minimap" aria-label="Đóng bản đồ nhỏ">×</button><span class="eyebrow">BẢN ĐỒ KHU VỰC · M</span><h2 id="mini-map-title"></h2><div id="mini-map-surface" class="mini-map-surface"></div><p class="mini-legend"><span>◆ Bạn</span><span>🟡 NPC · Rê chuột để xem tên</span><span>● Nhóm địch</span><span class="point-key main">Điểm chính tuyến</span><span class="point-key side">Điểm phụ tuyến</span></p></div></div>
 <section id="quests-view" class="workspace-view" hidden><span class="eyebrow">HÀNH TRÌNH / NHIỆM VỤ</span><h1>Nhiệm vụ</h1><h2>Nhiệm vụ chính tuyến</h2><div id="quest-list-main" class="quest-grid"></div><h2>Nhiệm vụ phụ tuyến</h2><div id="quest-list-side" class="quest-grid"></div></section>
 <div id="quest-dialog" class="world-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="quest-dialog-title" hidden><div class="world-dialog"><button class="bubble-close" id="close-quest-dialog" aria-label="Đóng nhiệm vụ">×</button><div id="quest-dialog-content"></div></div></div>
 <main id="battle-view" hidden>
@@ -506,7 +522,7 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
 <div class="creator-grid"><div class="creator-selection"><div id="gender-choice" class="creator-gender" role="group" aria-label="Giới tính nhân vật"><span>GIỚI TÍNH</span><button type="button" data-gender="male" aria-pressed="true">Nam</button><button type="button" data-gender="female" aria-pressed="false">Nữ</button></div><div class="creator-heading">CHỌN CLASS <span>6 lối chơi · 6 cây kỹ năng</span></div><div class="class-grid" id="class-grid"></div><p id="character-error" role="alert"></p><div class="creator-actions"><button type="submit" class="primary" id="create-character">Bắt đầu hành trình →</button><button type="button" id="continue-character" hidden>Tiếp tục nhân vật đã lưu</button><button type="button" id="close-creator" hidden>Trở lại trận</button></div><small class="local-save-note">Nhân vật và tiến trình được lưu trên thiết bị này. Hành trình thường bắt đầu ở cấp 1.</small></div><aside class="class-preview" id="class-preview"></aside></div></form></div></section>
 <div id="class-change-dialog" class="world-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="class-change-title" aria-describedby="class-change-description" hidden><div class="world-dialog class-change-dialog"><span class="eyebrow">PHÁT TRIỂN NHÂN VẬT</span><h2 id="class-change-title">Đổi class</h2><p id="class-change-current"></p><p id="class-change-description">Trang bị đang mặc được tháo về túi. Toàn bộ điểm kỹ năng được hoàn lại và các ô kỹ năng mang theo được xóa. Giữ nguyên cấp, XP, vật phẩm và tiến độ nhiệm vụ.</p><div id="class-change-grid" class="class-change-grid" aria-label="Chọn class mới"></div><div id="class-change-preview" class="class-change-preview" aria-live="polite"></div><p id="class-change-price"></p><div id="class-change-wallet" class="shop-wallet"></div><p id="class-change-error" class="skill-reset-error" role="status" aria-live="polite"></p><div class="world-dialog-actions"><button type="button" id="cancel-class-change">Hủy</button><button type="button" id="confirm-class-change" class="primary" disabled>Xác nhận đổi class</button></div></div></div>
 <div id="skill-reset-confirm" class="world-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="skill-reset-title" aria-describedby="skill-reset-description" hidden><div class="world-dialog"><span class="eyebrow">PHÁT TRIỂN NHÂN VẬT</span><h2 id="skill-reset-title">Đặt lại điểm kỹ năng?</h2><p id="skill-reset-description"></p><p>Toàn bộ kỹ năng đã học sẽ về bậc 0, kỹ năng mang theo được tháo để bạn học và chọn lại.</p><div id="skill-reset-wallet" class="shop-wallet"></div><p id="skill-reset-error" class="skill-reset-error" role="status" aria-live="polite"></p><div class="world-dialog-actions"><button type="button" id="cancel-skill-reset">Hủy</button><button type="button" id="confirm-skill-reset" class="primary">Đặt lại · 5,000 Relz</button></div></div></div>
-<div id="effect-bubble" class="effect-bubble" role="tooltip" hidden></div><div id="skill-bubble" class="skill-bubble" role="region" aria-label="Thông tin kỹ năng" hidden></div>
+<div id="effect-bubble" class="effect-bubble" role="tooltip" hidden></div>
 <div id="game-tooltip" class="game-tooltip" role="tooltip" hidden><div class="game-tooltip-heading"><span aria-hidden="true">✦</span><strong id="game-tooltip-heading"></strong></div><div id="game-tooltip-content" class="game-tooltip-content"></div><p id="game-tooltip-note" hidden></p></div>
 
 <template id="music-library">
@@ -528,5 +544,5 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
  <source data-scene="dungeon" src="assets/music/dungeon.mp3">
  <source data-scene="arena" src="assets/music/arena.mp3">
 </template>
-<script defer src="assets/game-1.0.0-ee5239c9b5cb.js" data-release="a23f5930d5f9d9f4" data-game-build="1.0.0"></script>
+<script defer src="assets/game-1.0.0-08a136ed084b.js" data-release="6460d6cc812bf6d5" data-game-build="1.0.0"></script>
 </body></html>

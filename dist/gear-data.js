@@ -516,13 +516,7 @@ const PREPARATION_ART_KEYS=["consumable:vegetable-stew","consumable:cabbage-chic
 const VEYRATH_COOKING_KEYS=["consumable:chicken-curry", "consumable:meat-sandwich", "consumable:fried-potatoes", "consumable:battered-fish", "consumable:gin", "consumable:grape-wine", "consumable:mushroom-chicken", "consumable:sashimi", "material:lemon", "material:lemon-leaf", "material:juniper", "material:grapes", "material:forest-mushroom", "material:dried-fruit"];
 const HEARTH_MEAL_KEYS=["consumable:ginger-tea", "consumable:honey-corn-cake", "consumable:dried-fruit-cookie", "consumable:mushroom-porridge"];
 const ART_KEYS=[...new Set([...HARVEST_ART_IDS.filter(id=>!LEGACY_ART_KEYS.includes('material:'+id)).map(id=>'material:'+id),...LEGACY_ART_KEYS,...NEW_GEAR_ART.filter(a=>!LEGACY_ART_KEYS.includes(a.key)).map(a=>a.key),...PREPARATION_ART_KEYS,...VEYRATH_COOKING_KEYS,...HEARTH_MEAL_KEYS])];
-const ART_ALIASES={
- 'quest:side-soldier-badge':'quest:intel-fragment','quest:side-thief-pouch':'ui:bag',
- 'quest:side-dressing':'ui:bag','quest:side-lotus-pollen':'quest:strange-spore',
- 'quest:side-cobra-scale':'material:gem','quest:side-spider-silk':'ui:bag','quest:late-pressure-joint':'ui:bag','quest:late-hound-fluid':'quest:mutant-bile','quest:late-bronze-order':'quest:intel-fragment','quest:factory-pressure-seal':'ui:bag','quest:factory-reverse-circuit':'material:water-spirit','quest:depth-insulation-plate':'material:industrial-copper-1','quest:depth-charged-scale':'material:water-spirit',
- 'quest:arragona-crab-shell':'material:hide','quest:arragona-deep-residue':'material:gem',
- 'quest:arragona-water-report':'quest:intel-fragment','quest:hannah-spore-pouch':'quest:strange-spore',
- 'quest:mawles-fur':'material:hide','quest:mawles-stones':'material:gem','quest:mawles-report':'quest:intel-fragment','quest:frontier-supply':'ui:bag','quest:frontier-dispatch':'quest:intel-fragment','quest:frontier-fang':'material:hide','quest:frontier-repair-kit':'material:industrial-wood-1','quest:frontier-report':'quest:intel-fragment','quest:rear-intel-fragment':'quest:intel-fragment','quest:rear-strange-spore':'quest:strange-spore'};
+const ART_ALIASES={};
 const ART_INDEX=new Map(LEGACY_ART_KEYS.map((key,index)=>[key,{key,atlas:String(Math.floor(index/16)+1).padStart(2,'0'),index:index%16}]));
 for(const art of NEW_GEAR_ART)ART_INDEX.set(art.key,art);
 ['iron-heal','iron-energy','copper-heal','copper-energy'].forEach((id,index)=>{const key='consumable:'+id;ART_INDEX.set(key,{key,atlas:'09',index});});
@@ -564,4 +558,29 @@ function gearArtHTML(item){
 function registerArt(entries){for(const entry of entries)ART_INDEX.set(entry.key,entry);root.RemnantItemArt.keys=Object.freeze([...new Set([...root.RemnantItemArt.keys,...entries.map(e=>e.key)])]);}
 root.RemnantItemArt={registerArt,keys:Object.freeze(ART_KEYS),aliases:Object.freeze(ART_ALIASES),get:artFor,html:itemArtHTML,gear:gearArtHTML,material:id=>itemArtHTML('material:'+id),consumable:id=>itemArtHTML('consumable:'+id),quest:id=>itemArtHTML('quest:'+id),reward:type=>itemArtHTML('reward:'+type)};
 root.RemnantGear={TEMPLATES,TOMB_SET_TEMPLATES};
+// Row-major, four 128px cells per row. Keep legacy atlas positions intact for non-quest items.
+const QUEST_SHEETS=[
+ [
+  'intel-fragment','rusty-axe','crocodile-meat','strange-spore',
+  'pain-medicine','rear-intel-fragment','rear-strange-spore','mutant-bile',
+  'max-pain-medicine','infected-blood','mutant-bird-meat','frontier-supply',
+  'frontier-dispatch','frontier-fang','frontier-repair-kit','frontier-report'
+ ],
+ [
+  'mawles-fur','mawles-stones','mawles-report','arragona-crab-shell',
+  'arragona-deep-residue','arragona-water-report','hannah-spore-pouch','side-soldier-badge',
+  'side-thief-pouch','side-dressing','side-lotus-pollen','side-cobra-scale',
+  'side-spider-silk','veyrath-station-tag','veyrath-pressure-core','veyrath-repair-core'
+ ],
+ [
+  'factory-pressure-seal','factory-reverse-circuit','depth-insulation-plate','depth-charged-scale',
+  'west-lead-seal','west-wolf-clasp','west-brake-band','late-pressure-joint',
+  'late-hound-fluid','late-bronze-order','sewer-staff-card'
+ ]
+];
+registerArt(QUEST_SHEETS.flatMap((ids,sheet)=>ids.map((id,index)=>({
+ key:'quest:'+id,file:'quest-items-'+(sheet+1)+'.webp',
+ width:512,height:Math.ceil(ids.length/4)*128,
+ rect:[index%4*128+1,Math.floor(index/4)*128+1,126,126]
+}))));
 })(globalThis);

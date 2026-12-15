@@ -92,7 +92,7 @@ add('west-stray','Chiếc vòng cổ bỏ trống','ginkel','ginkel',1300,850,
 add('west-rations','Phần ăn thứ mười ba','yolanda','yolanda',1400,950,
  inspect(west,
   ['Sổ chia phần ở sân trạm',30,22,'Đếm suất ăn','Mười hai người lĩnh lương. Suất cuối cùng chỉ có dấu một bàn tay nhỏ.'],
-  ['Bát gỗ bên đường phía đông',35,29,'Lật đáy bát','Tên một đứa trẻ được khắc cạnh số hiệu của đội phu xe.']),
+  ['Bát gỗ bên đường phía đông',35,27.4,'Lật đáy bát','Tên một đứa trẻ được khắc cạnh số hiệu của đội phu xe.']),
  'Ta nấu cho mười hai người, ngày nào cũng hết mười ba phần. Xem sổ và tìm chiếc bát thất lạc. Nếu ai đó đang đói, ta muốn biết đường mà nấu thêm.',
  'Con gái bác phu xe mới đến hôm qua đấy. Ta sẽ ghi tên con bé vào sổ. Chẳng ai phải ăn vụng ở trạm này cả.',62);
 add('west-night-watch','Ca gác không trăng','patrick','patrick',1500,1000,

@@ -2,6 +2,33 @@
 'use strict';
 const W=root.RemnantWorld,R=root.RemnantRules,Q=root.RemnantQuests,$=s=>document.querySelector(s),esc=R.escapeHTML,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const NPC_SERVICES={harrington:'Dược Phẩm',tommo:'Dược Phẩm',arch:'Tiệm rèn',mustafa:'Tiệm rèn',remy:'Nấu nướng',orton:'Nấu nướng',anderson:'Huấn luyện',petersen:'Huấn luyện',isaac:'Phụ bản','isaac-tomb':'Phụ bản'};
+// The tip and the ground ring share the interaction coordinate at every zoom.
+const QUEST_PIN=`<svg class="quest-pin" aria-hidden="true" viewBox="0 0 32 42">
+ <path d="M16 40C13 31 2 26 2 16a14 14 0 1 1 28 0c0 10-11 15-14 24Z" fill="#102720" stroke="#091c18" stroke-width="3"/>
+ <path d="M16 39C13 30 2 26 2 16a14 14 0 1 1 28 0c0 10-11 14-14 23Z" fill="none" stroke="currentColor" stroke-width="2"/>
+ <circle cx="16" cy="16" r="10.5" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".5"/>
+ <path d="m16 4 3.2 9 6.8 3-6.8 3L16 29l-3.2-10L6 16l6.8-3Z" fill="currentColor"/>
+ <path d="m16 10 2.5 6-2.5 5.5-2.5-5.5Z" fill="#fffbe0"/>
+</svg>`;
+function pointInfo(point){
+ const quest=Q.DEFINITIONS[point.questId],type=quest.type;
+ return {type,color:Q.COLORS[type],title:(type==='main'?'Chính tuyến':'Phụ tuyến')+' · '+quest.name,action:point.action+' · '+point.name};
+}
+const dialoguePaths={
+next:'M9 5l7 7-7 7',ready:'M5 12l5 5L20 7',new:'M12 5v9M12 18v1',ongoing:'M5 4h14M5 20h14M7 4v4l10 8v4M17 4v4L7 16v4',
+train:'M3 3l4 1 13 14-2 2L4 7zM16 21l5-5M3 21l6-6M15 9l5-5M17 4l4-1-1 4M4 16l4 4',trade:'M3 8h17l-4-4M21 16H4l4 4',
+buy:'M4 9h16l1 12H3zM8 11V7a4 4 0 018 0v4',sell:'M5 9l4-3-2-3h10l-2 3 4 3c6 11 0 12-7 12S-1 20 5 9zM9 6h6M12 11v6M9 14h6',
+alchemy:'M8 3h8M10 3v6l-6 9q-1 3 2 3h12q3 0 2-3l-6-9V3M8 14h8',
+craft:'M3 7l5-5 9 8-5 5zM10 13l-7 7 2 2 7-7M16 10l5 2-1 3-5-2',disassemble:'M3 8l9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5',
+enhance:'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z',refine:'M2 9l5-6h10l5 6-10 12zM2 9h20M7 9l5 12 5-12-5-6z',
+arena:'M4 3l4 1 12 14-2 2L4 7zM16 21l5-5M3 21l6-6M15 9l5-5M17 4l4-1-1 4M4 16l4 4',
+party:'M3 21v-3a5 5 0 0110 0v3M8 10a4 4 0 110-8 4 4 0 010 8M16 3a4 4 0 010 8M16 14a5 5 0 015 5v2',
+enter:'M3 21V11a9 9 0 0118 0v10H3M8 21V11a4 4 0 018 0v10',
+exit:'M11 3H3v18h8M9 12h12l-5-5M21 12l-5 5',
+travel:'M3 10l18-7-7 18-3-8z',bind:'M2 11L12 3l10 8M5 10v11h14V10M10 21v-7h4v7',
+cook:'M3 10h18v3a9 8 0 01-18 0zM7 7V3M12 7V3M17 7V3'};
+dialoguePaths.shop=dialoguePaths.buy;
+const dialogIcon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+dialoguePaths[k]+'"/></svg>';
 function npcOverhead(npc){const service=npc.service||(npc.coach?'Xa phu':npc.arenaEnvoy?'Đấu trường':npc.envoy?'Trao đổi':NPC_SERVICES[npc.id]||'');const name=npc.mapName||(service?npc.name.replace(/^(Thầy thuốc|Thần y|Thợ rèn|Đầu bếp|Nhà khảo cổ|Dân quân)\s+/,''):npc.name);return {service,name};}
 function artwork(id){const preview=root.RemnantWorldArt?.minimap(W.ZONES[id]);if(preview)return `<svg viewBox="0 0 220 140" aria-hidden="true"><image href="${preview}" width="220" height="140" preserveAspectRatio="xMidYMid slice"/></svg>`;if(id==='frontier')return `<svg viewBox="0 0 220 140" aria-hidden="true"><path fill="#43453d" d="M0 0h220v140H0z"/><path fill="#8c8061" d="M0 0h75l65 140H0z"/><path stroke="#b4a782" stroke-width="13" d="M75 0l28 58m13 27 24 55"/><path fill="#292c27" d="M94 56h35v29H94z"/><path fill="#b6a486" d="M15 90l23-28 22 28zm25 32 24-32 24 32z"/><path fill="#8d7460" d="M8 15h40v33H8z"/><path stroke="#d8c6a1" stroke-width="8" d="M5 130l102-61 90-37"/><g fill="#272a27"><ellipse cx="165" cy="100" rx="24" ry="10"/><path d="M184 65l-6-35 11 8-2 29zM149 46l-5-36 9 10 1 24z"/></g><path fill="#da813d" d="M172 114l7-25 7 11 6-18 8 32z"/></svg>`;if(id==='bolspock')return `<svg viewBox="0 0 220 140" aria-hidden="true"><defs><linearGradient id="bolspock-sky" x2="0" y2="1"><stop stop-color="#222b32"/><stop offset="1" stop-color="#65534a"/></linearGradient></defs><path fill="url(#bolspock-sky)" d="M0 0h220v140H0z"/><path fill="#333d37" d="M0 90l40-18 35 8 45-26 60 20 40-8v74H0z"/><path stroke="#34312d" stroke-width="8" d="M27 126L23 30M23 64L4 45M24 78L49 41M170 131L180 17M177 58L150 35M177 80L206 51"/><path fill="#5d6457" d="M68 105l16-48 32 51zM125 119l9-45 31 45z"/><path fill="#bd6033" d="M20 136l14-42 8 23 10-35 14 54zM149 132l15-54 7 20 12-33 20 67z"/><path fill="#efac50" d="M31 136l9-26 8 26zM163 132l10-29 10 29z"/><path fill="#202627" d="M0 134l43-5 42 7 52-9 83 7v6H0z"/></svg>`;if(id==='taxorr')return `<svg viewBox="0 0 220 140" aria-hidden="true"><defs><linearGradient id="taxorr-green"><stop stop-color="#91b968"/><stop offset="1" stop-color="#153d35"/></linearGradient></defs><path fill="url(#taxorr-green)" d="M0 0h220v140H0z"/><path fill="#5d877b" opacity=".55" d="M0 93q50-23 95 2t125-5v50H0z"/><path stroke="#535448" stroke-width="9" fill="none" d="M34 140L30 22M30 58L8 36M31 75L57 42M164 140L173 12M170 49L145 21M169 77L209 36M98 110L94 53M95 74L76 57"/><path stroke="#a09576" stroke-width="2" d="M34 135L30 27M166 133L173 17"/><g fill="#9462ad" opacity=".6"><ellipse cx="60" cy="121" rx="18" ry="5"/><ellipse cx="186" cy="110" rx="13" ry="5"/><ellipse cx="121" cy="100" rx="9" ry="3"/></g><path stroke="#666149" stroke-width="12" d="M8 123l57-11"/><path stroke="#9ba970" stroke-width="2" d="M77 125l-5-12m7 10 5-13m52 23 4-14"/></svg>`;return id==='solgaard'?`<svg viewBox="0 0 220 140" aria-hidden="true"><defs><linearGradient id="city-sky" x2="0" y2="1"><stop stop-color="#6e7e7d"/><stop offset="1" stop-color="#b7aa83"/></linearGradient></defs><path fill="url(#city-sky)" d="M0 0h220v140H0z"/><circle cx="168" cy="35" r="21" fill="#e5d5aa" opacity=".65"/><path fill="#344740" d="M0 83l40-38 35 32 56-30 41 33 48-17v77H0z"/><path fill="#8c8c73" d="M28 49h30v72H28zM157 37h32v84h-32zM58 83h99v38H58z"/><path fill="#b5ae8f" d="M24 46h10v-9h7v9h8v-9h8v9h6v10H24zM153 33h10V23h8v10h9V23h9v10h5v11h-41z"/><path fill="#23372f" d="M96 121V97q13-25 26 0v24zM39 69h10v16H39zM168 57h10v16h-10z"/><path fill="#5a6651" d="M0 120l30-10 23 11 12-13 27 22 56-11 35 9 37-21v33H0z"/><path fill="#a29470" d="M84 140l22-38 10 2 24 36z"/></svg>`:`<svg viewBox="0 0 220 140" aria-hidden="true"><defs><linearGradient id="forest-sky" x2="0" y2="1"><stop stop-color="#4b7774"/><stop offset="1" stop-color="#b1be8e"/></linearGradient></defs><path fill="url(#forest-sky)" d="M0 0h220v140H0z"/><circle cx="141" cy="36" r="24" fill="#e0d7a2" opacity=".6"/><path fill="#2c5343" d="M0 95l26-38 28 18 18-32 30 41 30-27 32 32 24-36 32 36v51H0z"/><path stroke="#594d36" stroke-width="13" d="M27 0l10 140M190 0l-9 140M78 0l-4 86"/><g fill="#234b39"><ellipse cx="30" cy="20" rx="60" ry="36"/><ellipse cx="190" cy="16" rx="64" ry="45"/><ellipse cx="76" cy="4" rx="56" ry="25"/></g><path fill="#50704a" d="M0 119q45-23 102 5t118-9v25H0z"/><path fill="#b0a77c" d="M93 140l34-55 8 1-15 54z"/><path fill="#b1b9aa" d="M151 126l6-14 20-4 10 18z"/><path fill="#a8805c" d="M165 116l10-6 5 9-11 4z"/></svg>`;}
 function create(bridge){
@@ -57,12 +84,23 @@ function create(bridge){
     button.dataset.worldEntity=e.id;button.setAttribute('aria-label',e.name);
     button.dataset.tooltipHeading=e.name;
     button.dataset.tooltip=e.kind==='mechanism'?'Đến gần để sử dụng.':e.kind==='questpoint'?e.action:e.kind==='npc'?'Nhấn để đến gần và trò chuyện.':e.kind==='encounter'?'Nhấn để đến gần và xem nhóm đối thủ.':e.kind==='chest'?'Nhấn để đến gần và mở rương.':e.type==='wood'?'Nhặt 1–3 que gỗ.':'Khai thác 1–3 tài nguyên.';
-    const icon=e.kind==='questpoint'?'<span class="world-questpoint-icon" aria-hidden="true">✦</span>':e.kind==='npc'?'<span class="npc-quest-mark" aria-hidden="true" hidden></span>':(e.miniboss||boss)?'<span class="miniboss-crown" aria-hidden="true"><svg viewBox="0 0 24 18"><path d="M3 13 1 3l6 5 5-7 5 7 6-5-2 10ZM3 15h18v2H3Z"/></svg></span>':'';
+    const icon=e.kind==='questpoint'?QUEST_PIN:e.kind==='npc'?'<span class="npc-quest-mark" aria-hidden="true" hidden></span>':(e.miniboss||boss)?'<span class="miniboss-crown" aria-hidden="true"><svg viewBox="0 0 24 18"><path d="M3 13 1 3l6 5 5-7 5 7 6-5-2 10ZM3 15h18v2H3Z"/></svg></span>':'';
     const detail=e.kind==='encounter'?`<small>${e.miniboss?'MINIBOSS · ':zone.dungeon?.boss&&e.members[0]?.type===zone.dungeon.boss?'BOSS · ':''}Lv.${Math.min(...e.members.map(m=>m.level))} · ${e.members.length} đối thủ</small>`:e.kind==='portal'?'<small></small>':'';
     const npc=e.kind==='npc'?npcOverhead(e):null;
     button.innerHTML=`${icon}<span class="world-entity-label">${npc?`${npc.service?`<small class="npc-service">${esc(npc.service)}</small>`:''}<strong class="npc-name">${esc(npc.name)}</strong>`:esc(e.name)+detail}</span>`;
     if(npc){button.style.setProperty('--npc-label-height',npc.service?'32px':'17px');button.setAttribute('aria-label',npc.name+(npc.service?' · '+npc.service:''));}
     button.addEventListener('click',()=>interact(e.id));layer.append(button);markerButtons.set(e.id,button);
+   }
+   if(e.kind==='questpoint'){
+    const {type,color,title,action}=pointInfo(e);
+    if(button.dataset.questId!==e.questId){
+     button.dataset.questId=e.questId;
+     button.style.setProperty('--pin-color',color);
+     button.dataset.tooltipHeading=title;
+     button.dataset.tooltip=action;
+     button.setAttribute('aria-label',title+' · '+action);
+    }
+    button.classList.toggle('is-tracked',profile.quests.tracked?.[type]===e.questId);
    }
    if(e.miniboss||boss)button.style.setProperty('--boss-head-height',1.65*(root.RemnantActors?.heightFor({foeType:e.members[0].type})||1)*scale+'px');
    if(e.kind==='npc'){
@@ -91,13 +129,33 @@ function create(bridge){
    if(button.hidden!==offscreen)button.hidden=offscreen;
    if(offscreen)continue;
    button.style.left=x*scale+'px';button.style.top=y*scale+'px';
+   if(e.kind==='questpoint'){
+    button.classList.toggle('pin-above',(bounds.h-y)*scale<86);
+    button.classList.toggle('pin-left',x*scale<95);
+    button.classList.toggle('pin-right',(bounds.w-x)*scale<95);
+   }
    if(e.kind==='portal')button.dataset.portalEdge=x>bounds.w-2?'right':x<2?'left':'center';
   }
  }
  function hud(){
   const {width,height}=W.dimensions(zone);
-  $('.world-hud').classList.toggle('device-progress',!!zone.flow);
-  setText($('.world-hud span:last-child'),zone.flow?zone.dungeon.flow.status(zone.flow,globalThis.RemnantClock.now()+(state.clockOffset||0)):`${width} × ${height}m · Bấm trái để đi · Giữ trái và kéo để xem bản đồ`);
+  const bar=$('.world-hud'),message=bar.lastElementChild;
+  bar.classList.toggle('device-progress',!!zone.flow);
+  const clock=zone.flow?root.RemnantClock.now()+(state.clockOffset||0):0;
+  const flow=zone.flow&&zone.dungeon.flow;
+  const statusItem=flow?.statusItem?.(zone.flow,clock);
+  const previous=bar.querySelector('.dungeon-item-icon');
+  if(previous?.dataset.item!==statusItem){
+   previous?.remove();
+   if(statusItem){
+    const icon=document.createElement('i');
+    icon.className='dungeon-item-icon';
+    icon.dataset.item=statusItem;
+    icon.innerHTML=root.RemnantItemArt.quest(statusItem);
+    bar.insertBefore(icon,message);
+   }
+  }
+  setText(message,flow?flow.status(zone.flow,clock):`${width} × ${height}m · Bấm trái để đi · Giữ trái và kéo để xem bản đồ`);
   const label=`${zone.name}, ${width} × ${height} mét`;
   if(canvas.getAttribute('aria-label')!==label)canvas.setAttribute('aria-label',label);
   setText($('#world-place-name'),zone.name);const band=zone.dungeon?`Quái Lv.${zone.tombLevel} · ${W.dungeonStage(state)}/${zone.dungeon.total} trận`:zone.levelLabel;
@@ -149,30 +207,32 @@ function create(bridge){
   if(e.kind==='npc'&&['harrington','tommo'].includes(e.id)){healer(body,e);return;}
   if(e.kind==='npc'&&['remy','orton'].includes(e.id)){chef(body,e);return;}
   if(e.kind==='npc'&&['arch','mustafa'].includes(e.id)){blacksmith(body,e);return;}
-  if(e.kind==='npc')body.innerHTML=`<div class="world-dialog-portrait" style="--npc-color:${e.color}">${(root.RemnantActors?.html({...e,kind:"npc",wounded:e.id==="ivan"&&!Q.ivanRecovered(bridge.profile())})||e.icon)}</div><span class="eyebrow">${['cedric','anderson'].includes(e.id)||e.faction==='army'?'QUÂN ĐỘI TEBACIA':zone.id==='arragona'?'LÀNG ARRAGONA':'NGƯỜI DÂN SOLGAARD'}</span><h2>${esc(e.name)}</h2><p>${e.id==='ivan'?(Q.ivanRecovered(bridge.profile())?'Nhờ thuốc của Ulricht, ta đã đủ sức trở lại chiến đấu. Hậu tuyến vẫn cần chúng ta bảo vệ.':'Ivan ngồi tựa vào tảng đá, một tay giữ vết thương ở bụng. Ngươi từ Solgaard tới sao? Hãy nói cho ta biết tình hình.'):e.quote||W.NPC_QUOTES[e.id]||'Hãy giữ vững hy vọng. Những người còn ở đây vẫn đang cùng nhau vượt qua bóng tối.'}</p><button class="primary" data-world-close>Quay lại →</button>`;
+  if(e.kind==='npc'){
+   const quote=e.id==='ivan'?(Q.ivanRecovered(bridge.profile())?'Nhờ thuốc của Ulricht, ta đã đủ sức trở lại chiến đấu. Hậu tuyến vẫn cần chúng ta bảo vệ.':'Ivan ngồi tựa vào tảng đá, một tay giữ vết thương ở bụng. Ngươi từ Solgaard tới sao? Hãy nói cho ta biết tình hình.'):e.quote;
+   return npcDialogue(body,e,[],{quote});
+  }
   else if(e.kind==='questpoint')body.innerHTML=`<span class="eyebrow">NHIỆM VỤ · ${esc(zone.name.toUpperCase())}</span><h2>${esc(e.name)}</h2><p>${esc(e.description)}</p><div class="world-dialog-actions"><button data-world-close>Quay lại</button><button class="primary" id="world-quest-interact">${esc(e.action)}</button></div>`;
   else body.innerHTML=`<span class="eyebrow">${e.miniboss?'MINIBOSS':zone.dungeon?.boss&&e.members[0]?.type===zone.dungeon.boss?'BOSS':'GIAO TRANH'} · ${esc(zone.name.toLocaleUpperCase('vi'))}</span><h2>${esc(e.name)}</h2><p>Nhóm đối thủ đang chặn con đường phía trước.</p><div class="encounter-members">${e.members.map((member,index)=>encounterMember(member,index,e.members.length)).join('')}</div><p class="encounter-reward">Thưởng chiến thắng: <b>${e.reward} XP · ${root.RemnantEconomy.format(root.RemnantEconomy.reward(e.members))} Relz</b></p>${Q.companions(bridge.profile(),{...e,zoneId:zone.id}).map(id=>{const ally=root.RemnantNPCSkills.COMPANIONS[id];return `<p class="encounter-allies">${esc(ally.name)} · ${ally.role} Lv${ally.level} sẽ tự động tham chiến cùng bạn.</p>`;}).join('')}${e.miniboss?`<p>${esc(root.RemnantEconomy.minibossLootSummary(e.members))}</p>`:''}<div class="world-dialog-actions"><button data-world-close>Quay lại</button><button class="primary" id="world-fight">⚔ Chiến đấu</button></div>`;
-  if(e.kind==='npc')addQuestOptions(body,e);
   body.querySelector('#world-quest-interact')?.addEventListener('click',()=>{if(selectedEntity?.id!==e.id||!Q.recordInteract(bridge.profile(),zone.id,e.id))return;if(e.group==='supplies')root.RemnantSFX?.cue('pickup');persist();bridge.inventoryChanged();closeModal();render();bridge.notify(e.group==='repairs'?'Đã gia cố một vị trí chiến lũy.':e.group==='supplies'?'+1 Kiện Quân Nhu.':'Đã ghi nhận dấu vết.');});
   body.querySelectorAll('[data-world-close]').forEach(b=>b.addEventListener('click',closeModal));body.querySelector('#world-fight')?.addEventListener('click',()=>{const current=selectedEntity;if(!current||!W.encounterAvailable(state,zone.id,current))return;persist();if(bridge.fight({...current,zoneId:zone.id,zoneName:zone.name})!==false)closeModal();});body.querySelector('button')?.focus();
  }
  function arenaEnvoyDialogue(body,npc){
   const blocked=root.RemnantRanked.access(bridge.profile());
-  body.innerHTML=`<div class="world-dialog-portrait">${root.RemnantActors.html({...npc,kind:'npc'})}</div><span class="eyebrow">ĐẤU TRƯỜNG TEBACIA</span><h2>${esc(npc.name)}</h2><p>${esc(npc.quote)}</p><div class="harrington-options"><button id="arena-envoy-enter" class="primary" ${blocked?'disabled':''}>${blocked?esc(blocked):'Vào Đấu trường'}</button></div><div class="world-dialog-actions"><button data-world-close>Quay lại</button></div>`;
-  addQuestOptions(body,npc);
+  npcDialogue(body,npc,[['arena','arena-envoy-enter',blocked||'Vào Đấu trường',!!blocked]]);
   body.querySelector('#arena-envoy-enter').onclick=()=>{if(blocked)return;closeModal();bridge.ranked();};
-  body.querySelector('[data-world-close]').onclick=closeModal;
-  body.querySelector('button:not([disabled])')?.focus();
  }
  function dungeonDialogue(body,npc){
   const d=zone.dungeon?.insideNpc===npc.id?zone.dungeon:W.dungeonForNPC(npc.id),title=W.ZONES[d.id].name,inside=zone.id===d.id,cleared=inside&&zone.portals.length>0;
   const access=W.zoneAccess(bridge.profile(),d.id);
-  body.parentElement.classList.remove('shop-wide');
-  const options=inside?(d.shop?'<button id="isaac-shop">Mua thuốc</button>':''):`
-   <button id="isaac-enter" ${access.allowed?'':'disabled'}>Vào Phụ bản – Đơn thể${access.allowed?'':' · Cần Lv'+d.minLevel}</button><button class="primary" id="isaac-party" ${access.allowed?'':'disabled'}>Vào Phụ bản – Tổ đội</button>`;
-  body.innerHTML=`<div class="world-dialog-portrait" style="--npc-color:${npc.color}">${root.RemnantActors?.html({...npc,kind:'npc'})||npc.icon}</div><span class="eyebrow">${esc(title)}</span><h2>${esc(npc.name)}</h2><p>${esc(npc.quote)}</p><div class="harrington-options">${options}</div><div class="world-dialog-actions"><button data-world-close>Quay lại</button>${inside&&!cleared?'<button id="isaac-leave" class="primary">Kết thúc phụ bản sớm</button>':''}</div>`;
-  if(!inside)addQuestOptions(body,npc);
-  body.querySelector('[data-world-close]').onclick=closeModal;
+  const services=[];
+  if(inside){
+   if(d.shop)services.push(['buy','isaac-shop','Mua thuốc']);
+   if(!cleared)services.push(['exit','isaac-leave','Kết thúc phụ bản sớm']);
+  }else{
+   services.push(['enter','isaac-enter','Vào Phụ bản – Đơn thể'+(access.allowed?'':' · Cần Lv'+d.minLevel),!access.allowed],
+    ['party','isaac-party','Vào Phụ bản – Tổ đội',!access.allowed]);
+  }
+  npcDialogue(body,npc,services,{role:'Phụ bản',extra:inside?'':'<p>'+esc(title)+'</p>',inside});
   const shop=body.querySelector('#isaac-shop');
   if(shop)shop.onclick=()=>{
    body.parentElement.classList.add('shop-wide');
@@ -192,9 +252,7 @@ function create(bridge){
   body.querySelector('button')?.focus();
  }
  function signatureEnvoyDialogue(body,npc){
-  body.parentElement.classList.remove('shop-wide');
-  body.innerHTML=`<div class="world-dialog-portrait" style="--npc-color:${npc.color}">${root.RemnantActors?.html({...npc,kind:'npc'})||npc.icon}</div><span class="eyebrow">${esc(zone.name.toLocaleUpperCase('vi'))}</span><h2>${esc(npc.name)}</h2><p>${esc(npc.quote)}</p><div class="harrington-options"><button id="signature-envoy-exchange" class="primary">Trao đổi trang bị trấn phái</button></div><div class="world-dialog-actions"><button data-world-close>Quay lại</button></div>`;
-  body.querySelector('[data-world-close]').onclick=closeModal;
+  npcDialogue(body,npc,[['trade','signature-envoy-exchange','Trao đổi trang bị trấn phái']]);
   const exchange=body.querySelector('#signature-envoy-exchange');
   exchange.onclick=()=>{
    body.parentElement.classList.add('shop-wide');
@@ -254,24 +312,20 @@ function create(bridge){
   }).join('');
   return `<div class="encounter-member-with-skills"><span class="foe-avatar">${portrait}</span><span><b>${esc(stats.name)}</b><small>${esc(stats.role)} · ${stats.damageType==='magic'?'Sát thương Phép':'Sát thương Vật lý'}</small><small>Giáp ${Math.floor(stats.armor)} · Kháng phép ${Math.floor(stats.magicResist)} · Tầm ${stats.range}m</small></span><strong>Lv.${stats.level}</strong><small>${stats.health} Máu</small><div class="encounter-skill-list" role="group" aria-label="Kỹ năng của ${esc(stats.name)}">${skills}</div></div>`;
  }
- function merchantDialogue(body,e,{icon,greeting,options,key,choose}){
-  body.parentElement.classList.remove('shop-wide');
-  body.innerHTML=`<div class="world-dialog-portrait" style="--npc-color:${e.color}">${root.RemnantActors?.html(e)||icon}</div><span class="eyebrow">${esc(e.name.toLocaleUpperCase('vi'))}</span><h2>${greeting}</h2><p>${esc(e.quote||W.NPC_QUOTES[e.id])}</p><div class="harrington-options">${options.map(([action,label],i)=>`<button data-${key}="${action}">${i+1}. ${label}</button>`).join('')}</div>`;
-  addQuestOptions(body,e);
+ function merchantDialogue(body,e,{options,key,choose}){
+  npcDialogue(body,e,options.map(([action,label])=>[action,'',label]),{key});
   body.querySelectorAll(`[data-${key}]`).forEach(button=>button.onclick=()=>choose(button.dataset[key]));
-  body.querySelector('button').focus();
  }
  function chef(body,e){
-  merchantDialogue(body,e,{icon:'♨',greeting:'Một bữa ăn ấm bụng cho hành trình.',key:'chef',
-   options:[...(root.RemnantEconomy.preparationUnlocked(bridge.profile(),'cooking')?[['cook','Nấu ăn']]:[]),['exit','Thoát ra']],
-   choose(action){if(action==='exit')return closeModal();body.parentElement.classList.add('shop-wide');bridge.preparation(body,'cooking',()=>chef(body,e),closeModal,e);}});
+  merchantDialogue(body,e,{key:'chef',
+   options:root.RemnantEconomy.preparationUnlocked(bridge.profile(),'cooking')?[['cook','Nấu ăn']]:[],
+   choose(action){body.parentElement.classList.add('shop-wide');bridge.preparation(body,'cooking',()=>chef(body,e),closeModal,e);}});
  }
  function healer(body,e){
   const back=()=>healer(body,e);
-  merchantDialogue(body,e,{icon:'✚',greeting:'Bình an, người lữ hành.',key:'harrington',
-   options:[['buy','Mua thuốc'],['sell','Bán đồ'],...(root.RemnantEconomy.preparationUnlocked(bridge.profile(),'alchemy')?[['alchemy','Chế thuốc']]:[]),['exit','Thoát ra']],
+  merchantDialogue(body,e,{key:'harrington',
+   options:[['buy','Mua thuốc'],['sell','Bán đồ'],...(root.RemnantEconomy.preparationUnlocked(bridge.profile(),'alchemy')?[['alchemy','Chế thuốc']]:[])],
    choose(action){
-    if(action==='exit')return closeModal();
     body.parentElement.classList.add('shop-wide');
     if(action==='alchemy')return bridge.preparation(body,'alchemy',back,closeModal,e);
     bridge.shop(body,action,back,closeModal,e.id);
@@ -279,10 +333,9 @@ function create(bridge){
  }
  function blacksmith(body,e){
   const back=()=>blacksmith(body,e);
-  merchantDialogue(body,e,{icon:'⚒',greeting:'Chào mừng đến lò rèn.',key:'arch',
-   options:[['buy','Mua'],['sell','Bán'],['craft','Chế tạo'],['disassemble','Phân Giải Trang Bị'],['enhance','Cường hóa'],['refine','Luyện Hoá'],['exit','Thoát']],
+  merchantDialogue(body,e,{key:'arch',
+   options:[['buy','Mua'],['sell','Bán'],['craft','Chế tạo'],['disassemble','Phân giải trang bị'],['enhance','Cường hóa'],['refine','Luyện hóa']],
    choose(action){
-    if(action==='exit')return closeModal();
     body.parentElement.classList.add('shop-wide');
     if(action==='enhance'||action==='refine'){
      bridge.enhancement(body,back,closeModal,e.id,action==='refine');
@@ -296,46 +349,64 @@ function create(bridge){
     }else bridge.shop(body,action,back,closeModal,e.id);
    }});
  }
- function coach(body,e){const E=root.RemnantEconomy,p=bridge.profile();body.parentElement.classList.remove('shop-wide');body.innerHTML=`<div class="world-dialog-portrait" style="--npc-color:${e.color}">${root.RemnantActors?.html({...e,kind:'npc'})||e.icon}</div><div class="coach-heading"><div><span class="eyebrow">TRẠM XA PHU</span><h2>${esc(e.name)}</h2></div><div class="shop-wallet coach-wallet">${E.walletHTML(p.relz)}</div></div><p>Đường dài luôn có chuyến xe chờ người lữ hành. Ngươi muốn đi đâu?</p><p class="coach-home">Điểm hồi thành: <b>${esc(E.recallTarget(p).name)}</b></p><div class="harrington-options"><button data-coach-option="shop">1. Mua Bán</button><button data-coach-option="travel">2. Dịch chuyển</button><button data-coach-option="bind">3. Chọn Điểm Hồi Thành${p.recallCoachId===e.id?' ✓':''}</button></div><div class="world-dialog-actions"><button data-coach-exit>Thoát</button></div>`;body.querySelector('[data-coach-exit]').onclick=closeModal;body.querySelectorAll('[data-coach-option]').forEach(b=>b.onclick=()=>{if(b.dataset.coachOption==='shop'){body.parentElement.classList.add('shop-wide');return bridge.shop(body,'buy',()=>coach(body,e),closeModal,e.id);}if(b.dataset.coachOption==='travel')return coachDestinations(body,e);p.recallCoachId=e.id;persist();bridge.notify('Đã chọn '+e.name+' làm điểm hồi thành.');coach(body,e);});body.querySelector('button').focus();}
+ function coach(body,e){
+  const E=root.RemnantEconomy,p=bridge.profile();
+  npcDialogue(body,e,[['shop','','Mua bán'],['travel','','Dịch chuyển'],['bind','','Chọn điểm hồi thành'+(p.recallCoachId===e.id?' ✓':'')]],{
+   key:'coach-option',role:'Xa phu',quote:'Đường dài luôn có chuyến xe chờ người lữ hành. Ngươi muốn đi đâu?',
+   extra:`<div class="coach-heading"><p class="coach-home">Điểm hồi thành: <b>${esc(E.recallTarget(p).name)}</b></p><div class="shop-wallet coach-wallet">${E.walletHTML(p.relz)}</div></div>`
+  });
+  body.querySelectorAll('[data-coach-option]').forEach(b=>b.onclick=()=>{
+   if(b.dataset.coachOption==='shop'){body.parentElement.classList.add('shop-wide');return bridge.shop(body,'buy',()=>coach(body,e),closeModal,e.id);}
+   if(b.dataset.coachOption==='travel')return coachDestinations(body,e);
+   p.recallCoachId=e.id;persist();bridge.notify('Đã chọn '+e.name+' làm điểm hồi thành.');coach(body,e);
+  });
+ }
  function coachDestinations(body,e){const E=root.RemnantEconomy,p=bridge.profile();body.innerHTML=`<div class="coach-heading"><div><span class="eyebrow">TRẠM XA PHU</span><h2>Dịch chuyển</h2></div><div class="shop-wallet coach-wallet">${E.walletHTML(p.relz)}</div></div><div class="coach-destinations">${Object.values(W.COACHES).map(to=>{const reason=E.coachTravelReason(p,e.id,to.id),z=W.ZONES[to.zoneId];return `<div class="coach-destination-wrap" ${reason?`tabindex="0" data-tooltip-heading="${esc(to.name)}" data-tooltip="${esc(reason)}"`:''}><button data-coach-destination="${to.id}" ${reason?'disabled':''}><span><b>${esc(to.name)}</b><small>${esc(z.name)} · Lv${z.minLevel||1}${to.id===e.id?' · Bạn đang ở đây':''}</small></span><strong>50 Relz</strong></button></div>`;}).join('')}</div><div class="world-dialog-actions"><button data-coach-back>← Quay lại</button><button data-coach-exit>Thoát</button></div>`;body.querySelector('[data-coach-back]').onclick=()=>coach(body,e);body.querySelector('[data-coach-exit]').onclick=closeModal;body.querySelectorAll('[data-coach-destination]').forEach(b=>b.onclick=()=>travelToCoach(b.dataset.coachDestination,e.id));body.querySelector('button:not(:disabled)')?.focus();}
- function addQuestOptions(body,npc){
-  const profile=bridge.profile(),quests=Q.forNPC(profile,npc.id);
-  const canTrain=['anderson','petersen'].includes(npc.id)&&profile.level>=root.RemnantCompanions.TRAINING_MIN_LEVEL;
-  if(npc.id==='von'&&Q.state(profile,'irrawaThreat').status==='completed'){
-   const note=document.createElement('p');
-   note.textContent='Thanh trừ hiểm họa · Đã trả 3/3 lượt. Đặt lại lúc 00:00 (giờ Việt Nam).';
-   body.insertBefore(note,body.querySelector('[data-world-close]'));
+ // Only the NPC reached on the map supplies quests and services for this dialogue.
+ function npcDialogue(body,npc,services,{role,quote,extra='',key,inside=false}={}){
+  const profile=bridge.profile(),overhead=npcOverhead(npc);
+  const title=role||overhead.service,back=()=>openModal({...npc,kind:'npc'});
+  const portrait=root.RemnantActors.html({...npc,kind:'npc',wounded:npc.id==='ivan'&&!Q.ivanRecovered(profile)});
+  const quests=inside?[]:Q.forNPC(profile,npc.id);
+  const rows=quests.map(q=>{
+   const entry=profile.quests.entries[q.id];
+   const ready=entry.status==='ready'&&Q.isReturn(q,npc.id),available=entry.status==='available';
+   const state=ready?'ready':available?'new':'ongoing';
+   const meta=[q.dailyLimit?'Hằng ngày':q.type==='main'?'Chính tuyến':'Phụ tuyến'];
+   if(q.chainName)meta.push(q.chainName);
+   if(q.minLevel)meta.push('Lv.'+q.minLevel);
+   if(q.dailyLimit)meta.push('Còn '+(q.dailyLimit-entry.dailyCount)+'/'+q.dailyLimit+' lượt');
+   if(available)meta.push('Có thể nhận');
+   else if(!ready)meta.push(entry.status==='ready'?'Trả tại NPC khác':'Đang làm'+(q.required?' · '+entry.count+'/'+q.required:''));
+   const html=`<button type="button" class="npc-entry ${state}" data-npc-quest="${esc(q.id)}">
+     <i>${dialogIcon(state)}</i><span><b>${esc(q.name)}${ready?' <em>(Hoàn thành)</em>':''}</b><small>${esc(meta.join(' · '))}</small></span>${dialogIcon('next')}</button>`;
+   return {priority:ready?0:available?1:2,html};
+  }).sort((a,b)=>a.priority-b.priority);
+  const daily=npc.id==='von'&&profile.quests.entries.irrawaThreat?.status==='completed';
+  if(['anderson','petersen'].includes(npc.id)){
+   if(profile.level>=root.RemnantCompanions.TRAINING_MIN_LEVEL)services.push(['train','open-companion-training','Huấn luyện Đồng Hành']);
+   services.push(['trade','exchange-shards','Trao đổi']);
   }
-  const exchange=['anderson','petersen'].includes(npc.id);
-  if(!quests.length&&!canTrain&&!exchange)return;
-  let options=body.querySelector('.harrington-options');
-  if(!options){
-   options=document.createElement('div');options.className='harrington-options';
-   body.insertBefore(options,body.querySelector('[data-world-close]'));
-  }
-  const back=()=>openModal({...npc,kind:'npc'});
-  for(const quest of quests){
-   const button=document.createElement('button');
-   button.dataset.npcQuest=quest.id;
-   button.textContent=(quest.dailyLimit?'Hằng ngày · Còn '+(quest.dailyLimit-profile.quests.entries[quest.id].dailyCount)+'/3 lượt · ':'Nhiệm vụ: ')+(quest.chainName?quest.chainName+' · '+quest.name:quest.name);
-   button.onclick=()=>bridge.quest(quest.id,{npcId:npc.id,onBack:back});
-   options.append(button);
-  }
-  if(exchange){
-   const button=document.createElement('button');
-   button.textContent='Trao đổi';
-   button.onclick=()=>root.RemnantCheckIn.exchangeUI(body,profile,back,persist);
-   options.append(button);
-  }
-  if(canTrain){
-   const button=document.createElement('button');
-   button.id='open-companion-training';button.textContent='Huấn luyện Đồng Hành';
-   button.onclick=()=>{
-    if(npc.id==='anderson'&&Q.recordTrainingVisit(bridge.profile())){persist();render();}
-    bridge.training(body,back,npc.id);
-   };
-   options.append(button);
-  }
+  const actions=services.map(([action,id,label,disabled])=>`<button type="button" class="npc-entry" ${id?'id="'+id+'"':''} ${key?'data-'+key+'="'+action+'"':''} ${disabled?'disabled':''}>${dialogIcon(action)}<span>${esc(label)}</span>${dialogIcon('next')}</button>`);
+  body.parentElement.classList.remove('shop-wide');
+  body.innerHTML=`<div class="npc-dialogue">
+   <header><div class="world-dialog-portrait">${portrait}</div><div>
+    <div class="npc-role">${title?esc(title)+' · ':''}<span>${esc(zone.name)}</span></div>
+    <h2>${esc(overhead.name)}</h2><p>${esc(quote||npc.quote||W.NPC_QUOTES[npc.id]||'Hãy giữ vững hy vọng. Những người còn ở đây vẫn đang cùng nhau vượt qua bóng tối.')}</p></div></header>
+   ${extra}
+   ${rows.length||daily?'<h3>Nhiệm vụ</h3><div class="npc-quests">'+rows.map(row=>row.html).join('')+(daily?'<p>Thanh trừ hiểm họa · Đã trả 3/3 lượt. Đặt lại lúc 00:00 (giờ Việt Nam).</p>':'')+'</div>':''}
+   ${actions.length?'<h3>Dịch vụ</h3><div class="npc-services">'+actions.join('')+'</div>':''}
+   <footer><button type="button" data-world-close>Kết thúc hội thoại</button></footer></div>`;
+  body.querySelector('[data-world-close]').onclick=closeModal;
+  body.querySelectorAll('[data-npc-quest]').forEach(b=>b.onclick=()=>bridge.quest(b.dataset.npcQuest,{npcId:npc.id,onBack:back}));
+  const exchange=body.querySelector('#exchange-shards'),train=body.querySelector('#open-companion-training');
+  if(exchange)exchange.onclick=()=>root.RemnantCheckIn.exchangeUI(body,profile,back,persist);
+  if(train)train.onclick=()=>{
+   if(npc.id==='anderson'&&Q.recordTrainingVisit(bridge.profile())){persist();render();}
+   bridge.training(body,back,npc.id);
+  };
+  body.parentElement.scrollTop=0;
+  body.querySelector('button:not(:disabled)').focus({preventScroll:true});
  }
  function interact(id){if(bridge.party?.follower){const e=entities().find(a=>a.id===id);if(e?.kind==='chest'&&Math.hypot(e.x-player.x,e.y-player.y)<3)return openModal(e);if(e?.id===zone.dungeon?.insideNpc&&Math.hypot(e.x-player.x,e.y-player.y)<3)return openModal(e);return bridge.notify('Trưởng nhóm dẫn đường và chọn bãi quái.');}if(storyLocked||!ensure()||!visible||!drawer.hidden||!modal.hidden||!mini.hidden)return;const e=entities().find(e=>e.id===id);if(!e)return;if(e.kind==='portal'){const access=W.zoneAccess(bridge.profile(),e.destination);if(!access.allowed)return bridge.notify(access.reason);}const route=W.approach(zone,player,e);if(!route)return bridge.notify('Không có đường đi tới vị trí này.');path=route;destination=e;
   if(!path.length)arrive();
@@ -371,7 +442,11 @@ function create(bridge){
   if(path.length||destination||zone?.flow)update(dt);
  });
  function frame(now){if(!visible){running=false;return;}const dt=Math.min(.08,Math.max(0,(now-lastNow)/1000));lastNow=now;update(dt);render(now,false);requestAnimationFrame(frame);}
- function miniMarkup(){const d=W.dimensions(zone);const npc=zone.npcs.map(e=>{const mark=Q.marker(bridge.profile(),e.id);return `<button class="mini-marker mini-npc ${mark?'mini-quest':''}" style="left:${e.x/d.width*100}%;top:${e.y/d.height*100}%;${mark?`--quest-color:${mark.color}`:''}" data-mini-npc="${e.id}" ${mark?`data-quest-status="${mark.status}"`:''} data-tooltip="${mark?mark.label+' · ':''}Nhấn để đến gặp NPC." data-tooltip-heading="${esc(e.name)}" aria-label="${esc(e.name)}${mark?' · '+mark.label:''}">${mark?mark.symbol:''}</button>`;}).join('');const portals=(zone.portals||[]).map(e=>{const access=W.zoneAccess(bridge.profile(),e.destination);return `<button class="mini-marker mini-portal ${access.allowed?'':'portal-locked'}" style="left:${e.x/d.width*100}%;top:${e.y/d.height*100}%;--portal-color:${access.allowed?e.color:'#a6b2ac'}" data-mini-portal="${e.id}" aria-disabled="${!access.allowed}" data-tooltip-heading="${esc(e.name)}" data-tooltip="${esc(access.allowed?'Nhấn để đi tới cổng và dịch chuyển.':access.reason)}" aria-label="${esc(e.name)}">◎</button>`;}).join('');syncQuestBoss();const points=Q.worldPoints(bridge.profile(),zone.id).map(e=>`<button class="mini-marker mini-questpoint" style="left:${e.x/d.width*100}%;top:${e.y/d.height*100}%" data-mini-point="${e.id}" data-tooltip-heading="${esc(e.name)}" data-tooltip="${esc(e.action)}" aria-label="${esc(e.name)}">✦</button>`).join('');const enemies=zone.encounters.filter(e=>W.encounterAvailable(state,zone.id,e)).map(e=>`<span class="mini-enemy ${e.miniboss?'mini-miniboss':''}" style="left:${e.x/d.width*100}%;top:${e.y/d.height*100}%" data-tooltip="${e.members.length} đối thủ · Lv.${e.members[0].level}" data-tooltip-heading="${esc(e.name)}" tabindex="0"></span>`).join('');const preview=root.RemnantWorldArt?.minimap(zone),shapes=preview?`<image href="${preview}" width="${d.width}" height="${d.height}" preserveAspectRatio="none"/>`:zone.obstacles.map(o=>o.r?`<circle cx="${o.x}" cy="${o.y}" r="${o.r*1.4}" fill="#416547"/>`:`<rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" fill="${o.type==='ruin'?'#8b8875':'#afa58b'}"/>`).join('');const v=viewport();return `<svg viewBox="0 0 ${d.width} ${d.height}" preserveAspectRatio="none" aria-hidden="true"><rect width="${d.width}" height="${d.height}" fill="${zone.id==='solgaard'?'#4c5a49':zone.id==='taxorr'?'#314c42':zone.id==='bolspock'?'#343a39':'#263f32'}"/><path d="${zone.id==='solgaard'?'M36 0V40M0 20H72':`M0 ${d.height-3}L${d.width} 8`}" fill="none" stroke="#ad9d6e" stroke-width="1.5" opacity=".6"/>${shapes}<rect x="${camera.x}" y="${camera.y}" width="${v.w}" height="${v.h}" fill="none" stroke="#f4e5ad" stroke-width=".25"/></svg>${npc}${portals}${points}${enemies}${(bridge.party?.positions(zone,performance.now())||[]).map(f=>`<span class="mini-friend" title="${esc(f.handle)}" style="left:${f.x/d.width*100}%;top:${f.y/d.height*100}%">${f.battle?'⚔':'●'}</span>`).join('')}<span class="mini-player" style="left:${player.x/d.width*100}%;top:${player.y/d.height*100}%" aria-label="Vị trí của bạn">◆</span>`;}
+ function miniPoint(e,d){
+  const {color,title,action}=pointInfo(e);
+  return `<button type="button" class="mini-marker mini-questpoint" style="left:${e.x/d.width*100}%;top:${e.y/d.height*100}%;--pin-color:${color}" data-mini-point="${esc(e.id)}" data-tooltip-heading="${esc(title)}" data-tooltip="${esc(action)}" aria-label="${esc(title+' · '+action)}">${QUEST_PIN}</button>`;
+ }
+ function miniMarkup(){const d=W.dimensions(zone);const npc=zone.npcs.map(e=>{const mark=Q.marker(bridge.profile(),e.id);return `<button class="mini-marker mini-npc ${mark?'mini-quest':''}" style="left:${e.x/d.width*100}%;top:${e.y/d.height*100}%;${mark?`--quest-color:${mark.color}`:''}" data-mini-npc="${e.id}" ${mark?`data-quest-status="${mark.status}"`:''} data-tooltip="${mark?mark.label+' · ':''}Nhấn để đến gặp NPC." data-tooltip-heading="${esc(e.name)}" aria-label="${esc(e.name)}${mark?' · '+mark.label:''}">${mark?mark.symbol:''}</button>`;}).join('');const portals=(zone.portals||[]).map(e=>{const access=W.zoneAccess(bridge.profile(),e.destination);return `<button class="mini-marker mini-portal ${access.allowed?'':'portal-locked'}" style="left:${e.x/d.width*100}%;top:${e.y/d.height*100}%;--portal-color:${access.allowed?e.color:'#a6b2ac'}" data-mini-portal="${e.id}" aria-disabled="${!access.allowed}" data-tooltip-heading="${esc(e.name)}" data-tooltip="${esc(access.allowed?'Nhấn để đi tới cổng và dịch chuyển.':access.reason)}" aria-label="${esc(e.name)}">◎</button>`;}).join('');syncQuestBoss();const points=Q.worldPoints(bridge.profile(),zone.id).map(e=>miniPoint(e,d)).join('');const enemies=zone.encounters.filter(e=>W.encounterAvailable(state,zone.id,e)).map(e=>`<span class="mini-enemy ${e.miniboss?'mini-miniboss':''}" style="left:${e.x/d.width*100}%;top:${e.y/d.height*100}%" data-tooltip="${e.members.length} đối thủ · Lv.${e.members[0].level}" data-tooltip-heading="${esc(e.name)}" tabindex="0"></span>`).join('');const preview=root.RemnantWorldArt?.minimap(zone),shapes=preview?`<image href="${preview}" width="${d.width}" height="${d.height}" preserveAspectRatio="none"/>`:zone.obstacles.map(o=>o.r?`<circle cx="${o.x}" cy="${o.y}" r="${o.r*1.4}" fill="#416547"/>`:`<rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" fill="${o.type==='ruin'?'#8b8875':'#afa58b'}"/>`).join('');const v=viewport();return `<svg viewBox="0 0 ${d.width} ${d.height}" preserveAspectRatio="none" aria-hidden="true"><rect width="${d.width}" height="${d.height}" fill="${zone.id==='solgaard'?'#4c5a49':zone.id==='taxorr'?'#314c42':zone.id==='bolspock'?'#343a39':'#263f32'}"/><path d="${zone.id==='solgaard'?'M36 0V40M0 20H72':`M0 ${d.height-3}L${d.width} 8`}" fill="none" stroke="#ad9d6e" stroke-width="1.5" opacity=".6"/>${shapes}<rect x="${camera.x}" y="${camera.y}" width="${v.w}" height="${v.h}" fill="none" stroke="#f4e5ad" stroke-width=".25"/></svg>${npc}${portals}${points}${enemies}${(bridge.party?.positions(zone,performance.now())||[]).map(f=>`<span class="mini-friend" title="${esc(f.handle)}" style="left:${f.x/d.width*100}%;top:${f.y/d.height*100}%">${f.battle?'⚔':'●'}</span>`).join('')}<span class="mini-player" style="left:${player.x/d.width*100}%;top:${player.y/d.height*100}%" aria-label="Vị trí của bạn">◆</span>`;}
  function renderMini(){miniBossReady=W.minibossRemaining(state,zone.id)===0;$('#mini-map-title').textContent=zone.name;const d=W.dimensions(zone);$('#mini-map-surface').classList.toggle('tomb-minimap',!!zone.tomb);$('#mini-map-surface').style.aspectRatio=d.width+' / '+d.height;$('#mini-map-surface').innerHTML=miniMarkup();$('#mini-map-surface').querySelectorAll('[data-mini-npc]').forEach(b=>b.addEventListener('click',()=>{mini.hidden=true;interact(b.dataset.miniNpc);}));$('#mini-map-surface').querySelectorAll('[data-mini-portal]').forEach(b=>b.addEventListener('click',()=>{mini.hidden=true;interact(b.dataset.miniPortal);}));$('#mini-map-surface').querySelectorAll('[data-mini-point]').forEach(b=>b.addEventListener('click',()=>{mini.hidden=true;interact(b.dataset.miniPoint);}));}
  function toggleMini(){if(storyLocked||!visible||!ensure()||!modal.hidden)return;mini.hidden=!mini.hidden;if(!mini.hidden){drawer.hidden=true;cancelPan();pointer=null;root.RemnantUI.announcePopup('world-minimap');renderMini();$('#close-minimap').focus();}}
  function bag(){if(!ensure())return;return state.materials;}
@@ -505,7 +580,7 @@ function create(bridge){
   if(root.RemnantActors?.draw(g,actor,e.x,e.y,height,now,{collapse}))return;
   oval(e.x,e.y+.06,height*.48,height*.17,'#24272188');
  }
- function drawEntity(e,now){if(e.kind==='mechanism')return;if(e.kind==='portal'||e.landmark)return;if(e.kind==='fallen-miniboss'){drawFallenMiniboss(e,now);return;}if(e.kind==='chest'){drawTombChest(e,now);return;}if(e.kind==='questpoint'){root.RemnantWorldArt?.frontierProp(g,{...e,type:e.prop,size:1.5});g.strokeStyle='#f0cc64';g.lineWidth=.045;g.beginPath();g.ellipse(e.x,e.y+.1,.65,.3,0,0,Math.PI*2);g.stroke();return;}if(e.kind==='resource'&&root.RemnantWorldArt?.resource(g,e,1,now))return;if(e.kind==='npc'){if(npcMarks.get(e.id)?.wounded){if(!root.RemnantActors?.draw(g,{...e,kind:'npc',wounded:true,hp:1},e.x,e.y,1.2,now))root.RemnantArenas.drawWoundedIvan(g,e.x,e.y);}else drawPerson(e,e.color,false,now);}else if(e.kind==='encounter'){const actor=encounterActor(e,1);if(root.RemnantActors?.draw(g,actor,e.x,e.y,1.65*(root.RemnantActors?.heightFor(actor)||1),now))return;oval(e.x,e.y+.15,.45,.2,'#2e17187a');if(root.RemnantArenas.drawCreature(g,W.FOES[e.members[0].type]?.species,e.x,e.y,e.miniboss?1.15:.8,now,!!e.miniboss)){}else if(W.FOES[e.members[0].type]?.species==='wolf'){g.fillStyle=e.miniboss?'#d6cbb1':'#aaa995';g.beginPath();g.ellipse(e.x,e.y-.35,.5,.23,-.1,0,Math.PI*2);g.fill();g.fillRect(e.x-.36,e.y-.25,.1,.4);g.fillRect(e.x+.23,e.y-.25,.1,.4);g.beginPath();g.moveTo(e.x+.3,e.y-.4);g.lineTo(e.x+.55,e.y-.77);g.lineTo(e.x+.7,e.y-.35);g.fill();}else drawPerson(e,'#a67760');g.strokeStyle=e.miniboss?'#edc967':'#e49981';g.lineWidth=e.miniboss?.06:.035;g.beginPath();g.arc(e.x,e.y+.12,e.miniboss?.7:.56,0,Math.PI*2);g.stroke();}else if(e.type==='wood'){g.strokeStyle='#4c3928';g.lineWidth=.15;g.beginPath();g.moveTo(e.x-.5,e.y+.2);g.lineTo(e.x+.45,e.y-.25);g.stroke();g.strokeStyle='#b59b67';g.lineWidth=.07;g.stroke();}else{oval(e.x+.15,e.y+.13,.55,.25,'#172b2277');g.fillStyle='#b7c0ba';g.beginPath();g.moveTo(e.x-.5,e.y+.2);g.lineTo(e.x-.3,e.y-.42);g.lineTo(e.x+.18,e.y-.6);g.lineTo(e.x+.55,e.y);g.lineTo(e.x+.35,e.y+.3);g.fill();g.fillStyle=e.type==='copper'?'#a37b59':'#d9ded2';g.beginPath();g.moveTo(e.x-.15,e.y-.3);g.lineTo(e.x+.18,e.y-.5);g.lineTo(e.x+.31,e.y-.1);g.lineTo(e.x+.05,e.y+.1);g.fill();}}
+ function drawEntity(e,now){if(e.kind==='mechanism')return;if(e.kind==='portal'||e.landmark)return;if(e.kind==='fallen-miniboss'){drawFallenMiniboss(e,now);return;}if(e.kind==='chest'){drawTombChest(e,now);return;}if(e.kind==='questpoint'){root.RemnantWorldArt?.frontierProp(g,{...e,type:e.prop,size:1.5});return;}if(e.kind==='resource'&&root.RemnantWorldArt?.resource(g,e,1,now))return;if(e.kind==='npc'){if(npcMarks.get(e.id)?.wounded){if(!root.RemnantActors?.draw(g,{...e,kind:'npc',wounded:true,hp:1},e.x,e.y,1.2,now))root.RemnantArenas.drawWoundedIvan(g,e.x,e.y);}else drawPerson(e,e.color,false,now);}else if(e.kind==='encounter'){const actor=encounterActor(e,1);if(root.RemnantActors?.draw(g,actor,e.x,e.y,1.65*(root.RemnantActors?.heightFor(actor)||1),now))return;oval(e.x,e.y+.15,.45,.2,'#2e17187a');if(root.RemnantArenas.drawCreature(g,W.FOES[e.members[0].type]?.species,e.x,e.y,e.miniboss?1.15:.8,now,!!e.miniboss)){}else if(W.FOES[e.members[0].type]?.species==='wolf'){g.fillStyle=e.miniboss?'#d6cbb1':'#aaa995';g.beginPath();g.ellipse(e.x,e.y-.35,.5,.23,-.1,0,Math.PI*2);g.fill();g.fillRect(e.x-.36,e.y-.25,.1,.4);g.fillRect(e.x+.23,e.y-.25,.1,.4);g.beginPath();g.moveTo(e.x+.3,e.y-.4);g.lineTo(e.x+.55,e.y-.77);g.lineTo(e.x+.7,e.y-.35);g.fill();}else drawPerson(e,'#a67760');g.strokeStyle=e.miniboss?'#edc967':'#e49981';g.lineWidth=e.miniboss?.06:.035;g.beginPath();g.arc(e.x,e.y+.12,e.miniboss?.7:.56,0,Math.PI*2);g.stroke();}else if(e.type==='wood'){g.strokeStyle='#4c3928';g.lineWidth=.15;g.beginPath();g.moveTo(e.x-.5,e.y+.2);g.lineTo(e.x+.45,e.y-.25);g.stroke();g.strokeStyle='#b59b67';g.lineWidth=.07;g.stroke();}else{oval(e.x+.15,e.y+.13,.55,.25,'#172b2277');g.fillStyle='#b7c0ba';g.beginPath();g.moveTo(e.x-.5,e.y+.2);g.lineTo(e.x-.3,e.y-.42);g.lineTo(e.x+.18,e.y-.6);g.lineTo(e.x+.55,e.y);g.lineTo(e.x+.35,e.y+.3);g.fill();g.fillStyle=e.type==='copper'?'#a37b59':'#d9ded2';g.beginPath();g.moveTo(e.x-.15,e.y-.3);g.lineTo(e.x+.18,e.y-.5);g.lineTo(e.x+.31,e.y-.1);g.lineTo(e.x+.05,e.y+.1);g.fill();}}
  canvas.addEventListener('click',event=>{if(event.button!==0)return;const rect=canvas.getBoundingClientRect();go({x:camera.x+(event.clientX-rect.left)/rect.width*width/scale,y:camera.y+(event.clientY-rect.top)/rect.height*height/scale});});
  function canPan(){return !storyLocked&&visible&&zone&&drawer.hidden&&modal.hidden&&mini.hidden&&$('#character-screen').hidden;}
  function endPan(){const gesture=panGesture;panGesture=null;pointer=null;frameEl.classList.remove('map-dragging');if(gesture)try{if(frameEl.hasPointerCapture?.(gesture.id))frameEl.releasePointerCapture(gesture.id);}catch{/* The pointer may already have been released. */}}
