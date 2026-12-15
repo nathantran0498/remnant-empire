@@ -19822,8 +19822,7 @@ function register(entry,node,ranks,raw){
 }
 let current={revision:0,values:{}},latest=current,queued=false;
 
-function applySkill(key,rank,obj,scale=1){
- const path=key+'/'+rank,changes=current.values[path];
+function applySkill(key,rank,obj,scale=1,changes=current.values[key+'/'+rank]){
  if(!changes)return obj;
  const original=skills.get(key)?.defaults[rank];if(!original)return obj;
  const out={...obj};
@@ -19965,7 +19964,7 @@ function create({cloud,create:play,resume}){
  const screen=document.querySelector('#character-screen'),host=document.createElement('section');
  host.hidden=true;host.id='dev-desk';screen.append(host);
  const $=sel=>host.querySelector(sel);
- let ticket,source,changes={},type='h',region=B.regions.keys().next().value,actor,skill,level=1,search='',saving=false;
+ let ticket,source,changes={},type='h',region=B.regions.keys().next().value,actor,skill,previewRank=1,level=1,search='',saving=false;
  function entities(){return [...B.actors.values()].filter(a=>a.key.startsWith(type+'/')&&(type!=='m'||B.regions.get(region).ids.has(a.key)));}
  function original(key,path){
   const a=B.actors.get(key);
@@ -19983,7 +19982,8 @@ function create({cloud,create:play,resume}){
  function field(key,path){
   const initial=original(key,path),v=value(key,path),[min,max,step]=B.bounds(key,path,initial);
   const rank=B.actors.has(key)?'':' · Bậc '+key.split('/').at(-1);
-  return `<input type="number" inputmode="decimal" min="${min}" max="${max}" step="${step||'any'}" data-key="${key}" data-path="${path}" class="${v!==was(key,path)?'edited':''}" aria-label="${esc(describe(path)+rank)}" title="Máy chủ · ${fmt(was(key,path))}   /   Mặc định · ${fmt(initial)}" value="${v}">`;
+  const label=rank?fieldLabel(path,skill.raw(1)):describe(path);
+  return `<input type="number" inputmode="decimal" min="${min}" max="${max}" step="${step||'any'}" data-key="${key}" data-path="${path}" class="${v!==was(key,path)?'edited':''}" aria-label="${esc(label+rank)}" title="Máy chủ · ${fmt(was(key,path))}   /   Mặc định · ${fmt(initial)}" value="${v}">`;
  }
  function feedback(text,error=false){const el=$('[role=status]');el.textContent=text;el.classList.toggle('error',error);}
  function footer(){
@@ -20007,13 +20007,47 @@ function create({cloud,create:play,resume}){
    <div class="dev-scroll"><table><thead><tr><th>Chỉ số</th><th>Gốc · Lv.${a.min}</th>${a.min===a.max?'':'<th>Mỗi cấp</th>'}<th id="dev-preview"></th></tr></thead>
    <tbody>${Object.keys(a.base).map(k=>`<tr><th>${esc(describe(k))}</th><td>${field(a.key,'base.'+k)}</td>${a.min===a.max?'':'<td>'+field(a.key,'growth.'+k)+'</td>'}<td data-stat="${k}"></td></tr>`).join('')}</tbody></table></div>`;
  }
+ // Build previews from the immutable catalog, server revision and unsaved inputs.
+ // Never switch the balance revision of a running test battle for the editor.
+ function previewSkill(draft){
+  const rank=previewRank,s=skill,key=s.key+'/'+rank;
+  const unit=B.applySkill(s.key,rank,{...s.raw(rank),rank},1,{...source.values[key],...changes[key]});
+  const at=type==='m'?actor.min:Math.max(level,s.level+rank-1);
+  const stats=B.preview(actor,at,draft);
+  const id=actor.key.slice(2);
+  if(type==='h')stats.classId=id;
+  if(type==='c')stats.companionId=id;
+  Object.assign(stats,{level:at,maxhp:stats.health,hp:stats.health,maxMana:stats.energy,mana:stats.energy});
+  const meta=R.skillMetadata(unit);
+  const info=[meta.method];
+  if(unit.activation!=='passive')info.push(fmt(meta.cost)+' Năng lượng',meta.cd?'Hồi '+fmt(meta.cd)+' lượt':'Không hồi chiêu');
+  $('#dev-cast').textContent=info.join(' · ');
+  $('#dev-reference').textContent='Lv.'+at+' · '+['strength','innerPower','health'].map(k=>describe(k)+' '+fmt(stats[k])).join(' · ');
+  $('#dev-description').innerHTML=R.skillBodyHTML(unit,stats);
+  for(const b of host.querySelectorAll('[data-rank]'))b.setAttribute('aria-pressed',Number(b.dataset.rank)===rank);
+  for(const col of host.querySelectorAll('[data-rank-column]'))col.classList.toggle('dev-selected-rank',Number(col.dataset.rankColumn)===rank);
+ }
+ function fieldLabel(path,unit){
+  const keys=path.split('.');
+  let part=unit;
+  for(let i=0;i<keys.length-1;i++){
+   part=part?.[keys[i]];
+   if(root.RemnantEffects.DEFINITIONS[part?.type]){
+    const name=part.name||root.RemnantEffects.DEFINITIONS[part.type].name;
+    const tail=keys.slice(i+1).join('.');
+    const label=({healthRatioOverride:'Máu tối đa mỗi lượt',applicationChance:'Xác suất nhận (%)'})[tail]||describe(tail);
+    return name+' · '+label;
+   }
+  }
+  return describe(path);
+ }
  function preview(){
-  if(skill)return;
   const k=actor.key,draft={...source.values[k]};
   for(const [path,v] of Object.entries(changes[k]||{})){
    if(v===original(k,path))delete draft[path];
    else draft[path]=v;
   }
+  if(skill)return previewSkill(draft);
   const after=B.preview(actor,level,draft);
   const before=B.preview(actor,level,source.values[k]||{});
   $('#dev-preview').textContent='Lv.'+level;
@@ -20028,9 +20062,15 @@ function create({cloud,create:play,resume}){
   const unit=s.raw(1),details=[unit.activation==='passive'?'Nội tại':unit.type==='bonus'?'Bonus Action':'Action',({cone:'Hình nón',line:'Đường thẳng',semicircle:'Nửa vòng tròn'})[unit.shape],unit.radius?'R '+unit.radius+' m':''].filter(Boolean);
   return `<div class="dev-skills">${actor.skills.map(n=>`<button data-skill="${n.key}" title="${esc(n.name)}" aria-label="${esc(n.name)}" aria-pressed="${n===s}">${R.skillIconHTML(n.raw(1))}<small>${n.id==='attack'?'Đánh':type==='m'?n.raw(1).activation==='passive'?'NT':'Kỹ năng':'Lv.'+n.level}</small></button>`).join('')}</div>
    <div class="dev-section"><div><h3>${esc(s.name)}</h3><small>${esc(details.join(' · '))} · ${type==='m'?'Lv.'+actor.min:s.id==='attack'?'Đánh thường':'Mở tại Lv.'+s.level}</small></div><small>Khóa tầm, cơ chế và cấp yêu cầu</small></div>
-   <div class="dev-scroll"><table><thead><tr><th>Thông số</th>${ranks.map(i=>`<th>${type==='m'?'Giá trị':'Bậc '+i}</th>`).join('')}</tr></thead>
+   <section class="dev-description-card" aria-label="Mô tả kỹ năng">
+    <div class="dev-description-heading"><h4>Mô tả kỹ năng</h4>
+    ${s.ranks>1?`<nav aria-label="Bậc xem trước">${ranks.map(i=>`<button data-rank="${i}" aria-label="Xem bậc ${i}">${i}</button>`).join('')}</nav>`:''}
+    <small id="dev-reference"></small></div>
+    <div id="dev-cast"></div><div id="dev-description"></div>
+   </section>
+   <div class="dev-scroll"><table><thead><tr><th>Thông số</th>${ranks.map(i=>`<th data-rank-column="${i}">${type==='m'?'Giá trị':'Bậc '+i}</th>`).join('')}</tr></thead>
    <tbody>${unit.range!=null?`<tr><th>Tầm hoạt động</th>${ranks.map(i=>'<td>'+fmt(s.raw(i).range)+' m</td>').join('')}</tr>`:''}
-   ${paths.map(k=>`<tr><th>${esc(describe(k))}</th>${ranks.map(i=>`<td>${k in s.defaults[i]?field(s.key+'/'+i,k):'—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+   ${paths.map(k=>`<tr><th>${esc(fieldLabel(k,unit))}</th>${ranks.map(i=>`<td>${k in s.defaults[i]?field(s.key+'/'+i,k):'—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
    <p>${paths.length?'Hệ số nhân dùng số thập phân, ví dụ 0,65 tương ứng 65%. Điểm và xác suất (%) nhập trực tiếp.':'Kỹ năng này chỉ có cơ chế cố định.'}</p>`;
  }
  function body(){
@@ -20052,36 +20092,69 @@ function create({cloud,create:play,resume}){
     <input type="search" placeholder="Tìm theo tên…" aria-label="Tìm theo tên" id="dev-filter"><div id="dev-roster"></div></aside>
    <article id="dev-main"></article></div>
    <footer><strong id="dev-count"></strong><span role="status"></span><button id="dev-reload">Tải lại</button><button id="dev-undo">Hủy sửa</button><button class="primary" id="dev-review">Xem và lưu</button></footer>
-   <dialog class="hub-dialog" id="dev-confirm"><h2>Cập nhật máy chủ chính</h2><p>Nhân vật đang giao chiến sẽ nhận thông số mới sau trận.</p><div class="dev-diff"></div><div class="dev-tools"><button id="dev-cancel">Quay lại</button><button id="dev-save" class="primary">Xác nhận lưu</button></div></dialog>`;
+   <dialog class="hub-dialog" id="dev-confirm"><h2>Cập nhật máy chủ chính</h2><p>Nhân vật đang giao chiến sẽ nhận thông số mới sau trận.</p><div class="dev-diff"></div>
+    <p id="dev-save-message" role="alert"></p>
+    <label id="dev-reauth" hidden>Mật khẩu Developer<input type="password" autocomplete="current-password" id="dev-password"></label>
+    <div class="dev-tools"><button id="dev-cancel">Quay lại</button><button id="dev-save" class="primary">Xác nhận lưu</button></div></dialog>`;
+  $('#dev-confirm').addEventListener('close',()=>{$('#dev-password').value='';});
+  $('#dev-confirm').addEventListener('cancel',e=>{if(saving)e.preventDefault();});
+  $('#dev-password').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();publish();}};
   $('#dev-region').value=region;actor??=entities()[0];sidebar();body();
  }
- function review(){
+ function review(message=''){
   if(!rows().length)return;
   const dialog=$('#dev-confirm');
   dialog.querySelector('.dev-diff').innerHTML=rows().map(({key,path,v})=>{
    const [t,a,s,r]=key.split('/'),person=B.actors.get(t+'/'+a);
-   const desc=[person.name,s?B.skills.get(t+'/'+a+'/'+s).name+' · B'+r:'',describe(path)].filter(Boolean).join(' · ');
+   const node=s&&B.skills.get(t+'/'+a+'/'+s);
+   const desc=[person.name,node?node.name+' · B'+r:'',node?fieldLabel(path,node.raw(+r)):describe(path)].filter(Boolean).join(' · ');
    return `<div><span>${esc(desc)}</span><strong>${fmt(was(key,path))} → ${fmt(v)}</strong></div>`;
   }).join('');
-  dialog.showModal();
+  $('#dev-save-message').textContent=message||(!ticket?'Phiên đã hết hạn. Nhập lại mật khẩu để lưu các thay đổi đang giữ.':'');
+  $('#dev-reauth').hidden=!!ticket;
+  $('#dev-save').textContent=ticket?'Xác nhận lưu':'Đăng nhập và lưu';
+  if(!dialog.open)dialog.showModal();
+  if(!ticket)$('#dev-password').focus();
  }
  async function publish(){
   if(saving)return;
   const dialog=$('#dev-confirm'),patch={};
   for(const {key,path,v} of rows())(patch[key]??={})[path]=v===original(key,path)?null:v;
-  saving=true;dialog.querySelectorAll('button').forEach(b=>b.disabled=true);
+  const password=$('#dev-password');
+  if(!ticket&&!password.value){password.focus();return;}
+  saving=true;password.disabled=true;dialog.querySelectorAll('button').forEach(b=>b.disabled=true);
   try{
+   if(!ticket)ticket=await cloud.devLogin(password.value);
    const result=await cloud.saveBalance(ticket,source.revision,patch);
-   if(result.error==='expired')throw Error('Phiên Developer đã hết hạn. Vui lòng đăng nhập lại.');
-   if(result.error==='stale')throw Error('Đã có bản mới. Tải lại dữ liệu trước khi chỉnh tiếp.');
+   if(result.error==='expired'){ticket=null;review();return;}
+   if(result.error==='stale'){
+    // Rebase pending inputs only. Require a fresh confirmation before overwriting anything.
+    const draft=rows();
+    source=await cloud.refreshBalance();changes={};
+    for(const {key,path,v} of draft)edit(key,path,v);
+    body();
+    if(rows().length)review('Máy chủ vừa thay đổi. Kiểm tra lại giá trị mới bên trái trước khi xác nhận.');
+    else{dialog.close();feedback('Các thay đổi đã có trên máy chủ.');}
+    return;
+   }
    if(!result.values)throw Error('Không thể lưu. Vui lòng thử lại.');
-   source=result;changes={};body();feedback('Đã lưu lên máy chủ.');
+   source=result;changes={};body();dialog.close();feedback('Đã lưu lên máy chủ.');
   }catch(e){
    const errors={invalid_range:'Giá trị tối đa phải lớn hơn hoặc bằng giá trị tối thiểu.',invalid_number:'Giá trị ngoài giới hạn cho phép.',invalid_field:'Thông số bị khóa hoặc danh mục máy chủ chưa cập nhật.',invalid_path:'Máy chủ chưa có dữ liệu cho mục này.'};
-   feedback(errors[e.reason]||e.message,true);
+   review(errors[e.reason]||e.message);
   }
-  finally{saving=false;dialog.querySelectorAll('button').forEach(b=>b.disabled=false);dialog.close();}
+  finally{
+   saving=false;password.disabled=false;password.value='';
+   dialog.querySelectorAll('button').forEach(b=>b.disabled=false);
+   if(dialog.open&&!ticket)password.focus();
+  }
  }
+ host.addEventListener('focusin',e=>{
+  if(skill&&e.target.dataset.key){
+   const rank=Number(e.target.dataset.key.split('/').at(-1));
+   if(rank!==previewRank){previewRank=rank;preview();}
+  }
+ });
  host.addEventListener('input',e=>{
   const el=e.target;
   if(el.id==='dev-filter'){search=el.value;drawList();return;}
@@ -20106,7 +20179,7 @@ function create({cloud,create:play,resume}){
   if(b.id==='dev-out'){
    if(rows().length&&!confirm('Đăng xuất và bỏ các thay đổi chưa lưu?'))return;
    saving=true;
-   try{await cloud.devLogout(ticket);}finally{ticket=null;location.reload();}return;
+   try{if(ticket)await cloud.devLogout(ticket);}finally{ticket=null;location.reload();}return;
   }
   if(d.clear||b.id==='dev-undo'){
    if(b.id==='dev-undo')changes={};
@@ -20127,9 +20200,10 @@ function create({cloud,create:play,resume}){
   if(b.id==='dev-save')return publish();
   if(b.id==='dev-resume')return resume();
   if(b.id==='dev-play')return play();
+  if(d.rank){previewRank=Number(d.rank);preview();return;}
   if(d.type){type=d.type;search='';level=1;select(entities()[0]);}
   if(d.actor)select(B.actors.get(d.actor));
-  if(d.mode||d.skill){skill=d.skill?B.skills.get(d.skill):d.mode==='skills'?actor.skills[0]:null;body();}
+  if(d.mode||d.skill){previewRank=1;skill=d.skill?B.skills.get(d.skill):d.mode==='skills'?actor.skills[0]:null;body();}
  });
  return {start(token){ticket=token;source=B.latest;},show,hide(){host.hidden=true;}};
 }
@@ -20356,6 +20430,12 @@ globalThis.RemnantCloud = function({decode,onLogin,onCreate,onUpdate,onDailySave
   const data=await api('/rest/v1/rpc/rote_balance',{requested:revision});
   if(!data?.values||data.revision!==revision)throw Error('Không tải được bộ chỉ số của trận.');
   B.accept(data);return data;
+ }
+ async function devLogin(passphrase){
+  if(session||obsolete)throw Error('Vui lòng trở về màn hình đăng nhập.');
+  const result=await api('/rest/v1/rpc/rote_dev_login',{login_id:'dev@rote.vn',passphrase});
+  if(!result?.ticket)throw Error(result?.error==='slow'?'Quá nhiều lần thử. Vui lòng chờ một phút.':result?.error==='disabled'?'Dashboard chưa được kích hoạt.':'Email hoặc mật khẩu không đúng.');
+  return result.ticket;
  }
  async function saveBalance(ticket,expected,patch){
   await checkRelease();
@@ -20628,9 +20708,8 @@ globalThis.RemnantCloud = function({decode,onLogin,onCreate,onUpdate,onDailySave
    await checkRelease();if(obsolete)return;
    if(email.toLowerCase()==='dev@rote.vn'){
     if(mode!=='login')throw Error('Tài khoản này chỉ dùng để đăng nhập.');
-    const result=await api('/rest/v1/rpc/rote_dev_login',{login_id:email,passphrase:password.value});
-    if(!result?.ticket)throw Error(result?.error==='slow'?'Quá nhiều lần thử. Vui lòng chờ một phút.':result?.error==='disabled'?'Dashboard chưa được kích hoạt.':'Email hoặc mật khẩu không đúng.');
-    clearSecrets();await refreshBalance();dialog.close();onDeveloper(result.ticket);return;
+    const ticket=await devLogin(password.value);
+    clearSecrets();await refreshBalance();dialog.close();onDeveloper(ticket);return;
    }
    if(mode==='recover')return await sendCode(email);
    if(mode==='verify'&&signupCode){
@@ -20698,7 +20777,7 @@ globalThis.RemnantCloud = function({decode,onLogin,onCreate,onUpdate,onDailySave
   history.replaceState(null,'',location.pathname+location.search);
   auth('login');message.textContent=failed?'Liên kết không còn hợp lệ.':'Email đã xác nhận. Hãy đăng nhập để tiếp tục.';
  }
- return {get active(){return !!session;},get season(){return season;},arena,social,party,prize,rename,render,save,flush,syncTime,saveBalance,devLogout,refreshBalance,checkBalance};
+ return {get active(){return !!session;},get season(){return season;},arena,social,party,prize,rename,render,save,flush,syncTime,saveBalance,devLogin,devLogout,refreshBalance,checkBalance};
 };
 
 ;

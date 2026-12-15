@@ -2622,3 +2622,26 @@ html.battle-expanded main#battle-view{
  #dev-desk [role=status]{width:100%}
  #dev-desk h2{font-size:18px}
 }
+
+/* Live description and rank selection in the balance editor. */
+.dev-description-card{padding:13px 16px;margin:0 0 10px;background:#102820;border:1px solid #466453;border-radius:10px}
+.dev-description-heading{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}
+.dev-description-heading h4{margin:0;font-size:14px;color:var(--dev-gold)}
+#dev-desk .dev-description-heading nav{gap:4px}
+#dev-desk [data-rank]{min-width:31px;min-height:30px;padding:3px 7px;font-variant-numeric:tabular-nums}
+#dev-desk .dev-selected-rank{color:var(--dev-gold);background:#d3b5640f;box-shadow:inset 0 -2px #e7c67c}
+#dev-reference{margin-left:auto}
+#dev-cast{margin-top:6px;font-size:12px;color:#b1c8b9}
+#dev-description{margin-top:8px}
+#dev-desk #dev-description,#dev-desk #dev-description p{color:#ebf1e5;font-size:14px;line-height:1.55}
+#dev-desk #dev-description p{margin:4px 0 0}
+#dev-confirm #dev-save-message{color:#ffce98}
+#dev-save-message:empty{display:none}
+#dev-reauth:not([hidden]){display:grid;gap:6px;margin:10px 0;font-size:13px}
+#dev-desk #dev-password{font-size:16px}
+@media(max-width:700px){
+ .dev-description-card{padding:10px}
+ #dev-reference{margin-left:0}
+ #dev-desk [data-rank]{min-width:32px;min-height:34px}
+ #dev-desk .dev-description-heading nav{gap:5px}
+}

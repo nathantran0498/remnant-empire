@@ -39,8 +39,7 @@ function register(entry,node,ranks,raw){
 }
 let current={revision:0,values:{}},latest=current,queued=false;
 
-function applySkill(key,rank,obj,scale=1){
- const path=key+'/'+rank,changes=current.values[path];
+function applySkill(key,rank,obj,scale=1,changes=current.values[key+'/'+rank]){
  if(!changes)return obj;
  const original=skills.get(key)?.defaults[rank];if(!original)return obj;
  const out={...obj};

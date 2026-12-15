@@ -15,18 +15,18 @@ create or replace function public.rote_dev_login(login_id text, passphrase text)
 language plpgsql security definer set search_path='' as $$
 declare a rote_private.dev_access; secret text;
 begin
- select * into a from rote_private.dev_access where singleton for update;
+ select * into a from rote_private.dev_access where singleton is true for update;
  if not found then return '{"error":"disabled"}';end if;
  if a.window_start is null or a.window_start<now()-interval '1 minute' then
-  update rote_private.dev_access set window_start=now(),failures=0;
+  update rote_private.dev_access set window_start=now(),failures=0 where singleton is true;
  elsif a.failures>=5 then return '{"error":"slow"}';end if;
  if lower(login_id) is distinct from 'dev@rote.vn' or passphrase is null or octet_length(passphrase)>72
     or extensions.crypt(passphrase,a.verifier) is distinct from a.verifier then
-  update rote_private.dev_access set failures=failures+1;
+  update rote_private.dev_access set failures=failures+1 where singleton is true;
   return '{"error":"denied"}';
  end if;
  secret:=encode(extensions.gen_random_bytes(32),'hex');
- update rote_private.dev_access set failures=0,token_hash=extensions.digest(secret,'sha256'),expires=now()+interval '4 hours';
+ update rote_private.dev_access set failures=0,token_hash=extensions.digest(secret,'sha256'),expires=now()+interval '4 hours' where singleton is true;
  return jsonb_build_object('ticket',secret);
 end $$;
 create or replace function public.rote_dev_logout(ticket text) returns boolean

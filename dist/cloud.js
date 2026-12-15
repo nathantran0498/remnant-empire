@@ -217,6 +217,12 @@ globalThis.RemnantCloud = function({decode,onLogin,onCreate,onUpdate,onDailySave
   if(!data?.values||data.revision!==revision)throw Error('Không tải được bộ chỉ số của trận.');
   B.accept(data);return data;
  }
+ async function devLogin(passphrase){
+  if(session||obsolete)throw Error('Vui lòng trở về màn hình đăng nhập.');
+  const result=await api('/rest/v1/rpc/rote_dev_login',{login_id:'dev@rote.vn',passphrase});
+  if(!result?.ticket)throw Error(result?.error==='slow'?'Quá nhiều lần thử. Vui lòng chờ một phút.':result?.error==='disabled'?'Dashboard chưa được kích hoạt.':'Email hoặc mật khẩu không đúng.');
+  return result.ticket;
+ }
  async function saveBalance(ticket,expected,patch){
   await checkRelease();
   const result=await api('/rest/v1/rpc/rote_dev_save',{ticket,expected,patch});
@@ -488,9 +494,8 @@ globalThis.RemnantCloud = function({decode,onLogin,onCreate,onUpdate,onDailySave
    await checkRelease();if(obsolete)return;
    if(email.toLowerCase()==='dev@rote.vn'){
     if(mode!=='login')throw Error('Tài khoản này chỉ dùng để đăng nhập.');
-    const result=await api('/rest/v1/rpc/rote_dev_login',{login_id:email,passphrase:password.value});
-    if(!result?.ticket)throw Error(result?.error==='slow'?'Quá nhiều lần thử. Vui lòng chờ một phút.':result?.error==='disabled'?'Dashboard chưa được kích hoạt.':'Email hoặc mật khẩu không đúng.');
-    clearSecrets();await refreshBalance();dialog.close();onDeveloper(result.ticket);return;
+    const ticket=await devLogin(password.value);
+    clearSecrets();await refreshBalance();dialog.close();onDeveloper(ticket);return;
    }
    if(mode==='recover')return await sendCode(email);
    if(mode==='verify'&&signupCode){
@@ -558,5 +563,5 @@ globalThis.RemnantCloud = function({decode,onLogin,onCreate,onUpdate,onDailySave
   history.replaceState(null,'',location.pathname+location.search);
   auth('login');message.textContent=failed?'Liên kết không còn hợp lệ.':'Email đã xác nhận. Hãy đăng nhập để tiếp tục.';
  }
- return {get active(){return !!session;},get season(){return season;},arena,social,party,prize,rename,render,save,flush,syncTime,saveBalance,devLogout,refreshBalance,checkBalance};
+ return {get active(){return !!session;},get season(){return season;},arena,social,party,prize,rename,render,save,flush,syncTime,saveBalance,devLogin,devLogout,refreshBalance,checkBalance};
 };
