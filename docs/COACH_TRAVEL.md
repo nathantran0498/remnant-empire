@@ -5,7 +5,7 @@
 |Xa Phu Thành Solgaard|Thành Solgaard|46.3,14.4|1|
 |Xa Phu Biên giới|Tiền đồn Biên giới|28.7,37.3|19|
 
-Mỗi Xa Phu có Mua Bán / Dịch chuyển / Chọn Điểm Hồi Thành và nút thoát. Shop có tab Mua/Bán, bán Đá Hồi Thành50 Relz, mua lại25 Relz theo quy tắc bán nửa giá hiện hành; tab Bán cũng nhận các vật phẩm có giá bán hợp lệ, không bán nhiệm vụ hoặc phần trang bị đang mặc được giữ chỗ.
+Mỗi Xa phu có các mục Mua bán, Dịch chuyển và Chọn điểm hồi thành. Trong Mua bán, chọn Đá Hồi Thành ở bên phải để mua với giá 50 Relz hoặc chọn một viên trong túi bên trái để bán với giá 25 Relz. Có thể bán các vật phẩm có giá bán hợp lệ. Trang bị đang mặc và vật phẩm nhiệm vụ được giữ lại.
 
 Dịch chuyển qua Xa Phu tốn50 Relz/lần, kiểm tra cấp bản đồ và số tiền ngay khi thực hiện. Không cần làm nhiệm vụ hoặc kích hoạt Xa Phu đích trước. Nút xám nếu đang ở đúng trạm, thiếu cấp hoặc thiếu tiền; bubble cho biết lý do. Chọn điểm hồi thành miễn phí.
 

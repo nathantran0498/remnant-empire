@@ -246,7 +246,7 @@ function omniTeleportDetails(){return `<div class="item-details">${detailHeading
 const COMBINE_COSTS=Object.freeze({1:5,2:10,3:15,4:20,5:30}),COMBINE_RECIPES=[];
 for(const family of ['wood','sandal','stone','copper','hide','gem','fine-hide','water-spirit'])for(let tier=1;tier<=5;tier++)COMBINE_RECIPES.push({id:`industrial-${family}-${tier}`,input:tier===1?family:`industrial-${family}-${tier-1}`,output:`industrial-${family}-${tier}`,amount:3,cost:COMBINE_COSTS[tier]});
 function combineReason(p,id){const recipe=COMBINE_RECIPES.find(r=>r.id===id);if(!recipe)return 'Không có công thức hợp thành này.';const bag=p.world?.materials||{};if(integer(bag[recipe.input])<recipe.amount)return 'Cần 3 nguyên liệu cùng loại và cùng cấp.';if(integer(bag[recipe.output])>=MAX_COUNT)return 'Nguyên liệu thành phẩm đã đạt số lượng tối đa.';if(integer(p.relz,0,MAX_RELZ)<recipe.cost)return 'Không đủ Relz.';return '';}
-function combine(p,id){if(combineReason(p,id))return false;const r=COMBINE_RECIPES.find(r=>r.id===id),bag=p.world.materials;bag[r.input]=integer(bag[r.input])-r.amount;bag[r.output]=integer(bag[r.output])+1;p.relz=integer(p.relz,0,MAX_RELZ)-r.cost;return true;}
+function combine(p,id){if(combineReason(p,id))return false;const r=COMBINE_RECIPES.find(r=>r.id===id),bag=p.world.materials;bag[r.input]=integer(bag[r.input])-r.amount;bag[r.output]=integer(bag[r.output])+1;p.relz=integer(p.relz,0,MAX_RELZ)-r.cost;root.RemnantAchievements.addCount(p,'materials');return true;}
 const CRAFT_MAX_CHANCE=65;
 const CRAFT_RARITIES=['Common','Uncommon','Rare','Epic','Legendary'];
 const CRAFT_LEVEL_GROUPS=[[5,10],[15,20],[25,30],[35,40],[45,50],[55,60],[65]],CRAFT_LEVELS=CRAFT_LEVEL_GROUPS.flat();
@@ -273,14 +273,15 @@ function enhanceReason(p,id){const item=ownedGear(p,id);if(!item)return 'Chọn 
 function replaceGearCopy(p,item,id){
  const P=root.RemnantProgression;
  const count=P.quantity(p,item.id);if(count===1)delete p.gearCounts[item.id];else p.gearCounts[item.id]=count-1;
- p.gearCounts[id]=(p.gearCounts[id]||0)+1;
+ id=P.distinctGearId(p,id);p.gearCounts[id]=1;
  for(const [slot,worn]of Object.entries(p.equipment||{}))if(worn===item.id)p.equipment[slot]=id;
+ return id;
 }
 function setEnhancement(p,item,level){
  const P=root.RemnantProgression,baseId=item.enhancementBaseId||item.id;
  const serial=level?(item.enhancementSerial||nextEnhancementSerial(p)):0;
- const id=level?`${baseId}~enh-${serial}-${level}`:baseId;
- replaceGearCopy(p,item,id);
+ let id=level?`${baseId}~enh-${serial}-${level}`:baseId;
+ id=replaceGearCopy(p,item,id);
  if(level)p.enhancementSerial=Math.max(integer(p.enhancementSerial),serial);
  return P.enhancedItem(id)||ownedGear(p,id);
 }
@@ -346,13 +347,13 @@ function refine(p,id,mode,index,random=Math.random){
  if(same&&tick>=Math.round(line.value*scale))tick++;
  const next=P.withAffixes(item,item.affixes.map((a,i)=>i===index?{stat:def.stat,value:tick/scale}:a));
  if(!next||P.quantity(p,next.id)>=MAX_COUNT)return null;
- replaceGearCopy(p,item,next.id);
+ const key=replaceGearCopy(p,item,next.id);
  p.relz-=REFINE_COST;
- return {item:next,before:line,after:next.affixes[index]};
+ return {item:key===next.id?next:ownedGear(p,key),before:line,after:next.affixes[index]};
 }
 function craftChances(firstTier,secondTier){if(!Number.isInteger(firstTier)||!Number.isInteger(secondTier)||firstTier<1||firstTier>5||secondTier<1||secondTier>5)return [];const high=Math.max(firstTier,secondTier),low=Math.min(firstTier,secondTier);if(high===1)return [{rarity:'Common',chance:100}];const top=CRAFT_MAX_CHANCE*low/high,total=2**(high-1)-1,out=CRAFT_RARITIES.slice(0,high).map((rarity,i)=>({rarity,chance:i===high-1?top:Math.min(CRAFT_MAX_CHANCE,(100-top)*2**i/total)}));out[0].chance=100-out.slice(1).reduce((sum,r)=>sum+r.chance,0);return out;}
 function craftReason(p,id,firstTier,secondTier){const recipe=craftRecipes().find(r=>r.id===id);if(!recipe)return 'Chưa có công thức chế tạo này.';if(!craftChances(firstTier,secondTier).length)return 'Chọn cấp nguyên liệu từ 1 đến 5.';const tiers=[firstTier,secondTier];if(recipe.inputs.some((input,i)=>integer(p.world?.materials?.[`industrial-${input.family}-${tiers[i]}`])<input.amount))return 'Không đủ nguyên liệu ở các cấp đã chọn.';if(integer(p.relz,0,MAX_RELZ)<recipe.price)return 'Không đủ Relz.';const P=root.RemnantProgression;if(craftChances(firstTier,secondTier).some(r=>P.quantity(p,P.standardId(recipe.templateId,r.rarity))>=MAX_COUNT))return 'Trang bị thành phẩm đã đạt số lượng tối đa.';return '';}
-function craft(p,id,firstTier,secondTier,random=Math.random){if(craftReason(p,id,firstTier,secondTier))return null;const recipe=craftRecipes().find(r=>r.id===id),chances=craftChances(firstTier,secondTier),roll=Number(random());if(!Number.isFinite(roll))return null;const value=Math.max(0,Math.min(.999999999,roll))*100;let threshold=0;const rarity=chances.find(r=>(threshold+=r.chance)>value)?.rarity||chances.at(-1).rarity,item=root.RemnantProgression.standardItems().find(i=>i.templateId===recipe.templateId&&i.rarity===rarity);if(!item)return null;const result=root.RemnantProgression.rollCraftedItem(p,item,random);if(!result)return null;const bag=p.world.materials,tiers=[firstTier,secondTier];recipe.inputs.forEach((input,i)=>{const id=`industrial-${input.family}-${tiers[i]}`;bag[id]=integer(bag[id])-input.amount;});p.relz=integer(p.relz,0,MAX_RELZ)-recipe.price;p.gearCounts||={};p.gearCounts[result.id]=integer(p.gearCounts[result.id])+1;if(result.crafted)p.craftSerial=result.craftSerial;return result;}
+function craft(p,id,firstTier,secondTier,random=Math.random){if(craftReason(p,id,firstTier,secondTier))return null;const recipe=craftRecipes().find(r=>r.id===id),chances=craftChances(firstTier,secondTier),roll=Number(random());if(!Number.isFinite(roll))return null;const value=Math.max(0,Math.min(.999999999,roll))*100;let threshold=0;const rarity=chances.find(r=>(threshold+=r.chance)>value)?.rarity||chances.at(-1).rarity,item=root.RemnantProgression.standardItems().find(i=>i.templateId===recipe.templateId&&i.rarity===rarity);if(!item)return null;const result=root.RemnantProgression.rollCraftedItem(p,item,random);if(!result)return null;const bag=p.world.materials,tiers=[firstTier,secondTier];recipe.inputs.forEach((input,i)=>{const id=`industrial-${input.family}-${tiers[i]}`;bag[id]=integer(bag[id])-input.amount;});p.relz=integer(p.relz,0,MAX_RELZ)-recipe.price;p.gearCounts||={};const piece=root.RemnantProgression.distinctGearId(p,result.id);p.gearCounts[piece]=1;if(result.crafted)p.craftSerial=result.craftSerial;root.RemnantAchievements.addCount(p,'gear');return piece===result.id?result:ownedGear(p,piece);}
 const MATERIAL_DROPS={silverlion:{zone:'mawles',id:'hide',min:3,max:5},monkey:{zone:'mawles',id:'hide',min:3,max:5},flowerchomper:{zone:'mawles',id:'gem',min:3,max:5},wolf:{zone:'irrowa',id:'hide'},crocodile:{zone:'taxorr',id:'hide'},bat:{zone:'taxorr',id:'hide'},bird:{zone:'bolspock',id:'hide'},shaman:{zone:'irrowa',id:'gem'},darktree:{zone:'taxorr',id:'gem'},darkSorcerer:{zone:'bolspock',id:'gem'},leopard:{zone:'frontier',id:'hide',min:2,max:4,chance:.75},greatBear:{zone:'frontier',id:'hide',min:2,max:5,chance:.8},bearCub:{zone:'frontier',id:'hide',min:2,max:5,chance:.8}};
 Object.assign(MATERIAL_DROPS,{
  hydraulicMachine:{zone:'abandoned-factory',choices:['copper','water-spirit'],min:1,max:2,chance:.5},
@@ -409,7 +410,7 @@ foodDrops('west-relay',['westBreaker'],'fish',1,3,.6);
 foodDrops('west-relay',['westBreaker'],'healing-herb',1,3,.4);
 MATERIAL_DROPS.ironBoar={zone:'veyrath',id:'fine-hide',min:2,max:5};MATERIAL_DROPS.ashVulture={zone:'veyrath',id:'fine-hide',min:2,max:5};MATERIAL_DROPS.waterEffigy={zone:'veyrath',id:'water-spirit',min:2,max:5};
 const integer=(n,fallback=0,max=MAX_COUNT)=>Number.isFinite(Number(n))?Math.min(max,Math.max(0,Math.floor(Number(n)))):fallback;
-function normalize(p){for(const id of Object.keys(root.RemnantWorld?.MATERIALS||{}))if(materialSellPrice(id))MATERIAL_PRICES[id]=1;if(p.testServer===true)Object.defineProperty(p,'relz',{enumerable:true,configurable:true,get:()=>999999999,set:()=>{}});else p.relz=p.relz===undefined?100:integer(p.relz,0,MAX_RELZ);p.consumables=Object.fromEntries(Object.keys(ITEMS).map(id=>[id,integer(p.consumables?.[id])]));p.recallStones=integer(p.recallStones);p.companionTokens=integer(p.companionTokens);p.recallCoachId=root.RemnantWorld?.COACHES?.[p.recallCoachId]?p.recallCoachId:'coach-solgaard';p.knowledgeScrolls=Object.fromEntries(Object.keys(KNOWLEDGE_SCROLLS).map(id=>[id,integer(p.knowledgeScrolls?.[id])]));p.itemLoadout=Array.from({length:4},(_,i)=>ITEMS[p.itemLoadout?.[i]]?p.itemLoadout[i]:null);delete p.soldEquipment;if(!p.gearCounts||typeof p.gearCounts!=='object'||Array.isArray(p.gearCounts))p.gearCounts={};return p;}
+function normalize(p){for(const id of Object.keys(root.RemnantWorld?.MATERIALS||{}))if(materialSellPrice(id))MATERIAL_PRICES[id]=1;if(p.testServer===true)Object.defineProperty(p,'relz',{enumerable:true,configurable:true,get:()=>999999999,set:()=>{}});else p.relz=p.relz===undefined?100:integer(p.relz,0,MAX_RELZ);p.consumables=Object.fromEntries(Object.keys(ITEMS).map(id=>[id,integer(p.consumables?.[id])]));p.recallStones=integer(p.recallStones);p.companionTokens=integer(p.companionTokens);p.recallCoachId=root.RemnantWorld?.COACHES?.[p.recallCoachId]?p.recallCoachId:'coach-solgaard';p.knowledgeScrolls=Object.fromEntries(Object.keys(KNOWLEDGE_SCROLLS).map(id=>[id,integer(p.knowledgeScrolls?.[id])]));p.itemLoadout=Array.from({length:4},(_,i)=>ITEMS[p.itemLoadout?.[i]]?p.itemLoadout[i]:null);delete p.soldEquipment;if(!p.gearCounts||typeof p.gearCounts!=='object'||Array.isArray(p.gearCounts))p.gearCounts={};root.RemnantProgression.splitGearStacks(p);return p;}
 const format=n=>integer(n,0,MAX_RELZ).toLocaleString('en-US');
 function walletHTML(n,id=''){n=integer(n,0,MAX_RELZ);const digits=String(n).padStart(12,'0'),first=n?12-String(n).length:12;let muted='',active='';for(let i=0;i<12;i++){const chunk=(i&&i%3===0?',':'')+digits[i];if(i<first)muted+=chunk;else active+=chunk;}return `<span class="wallet-content" role="img" aria-label="Relz ${format(n)}"><svg class="coin-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#e7be58" stroke="#a7782e" stroke-width="1.5"/><circle cx="12" cy="12" r="7.5" fill="none" stroke="#fff0b4"/><path d="M9 17V7h3.5a3 3 0 0 1 0 6H9m3-1 4 5" fill="none" stroke="#80551f" stroke-width="2"/></svg><span class="wallet-label">Relz</span><strong ${id?`id="${id}"`:''} class="wallet-digits" aria-hidden="true"><span class="wallet-muted">${muted}</span><span>${active}</span></strong></span>`;}
 function itemHTML(id){return ITEMS[id]?consumableDetails(id):'';}
@@ -521,7 +522,9 @@ function grantLoot(p,drops,relz=0){
   if(kind==='scroll')addScrolls(p,id,amount);
   else{
    const inventory=kind==='material'?p.world.materials:kind==='item'?p.consumables:p.gearCounts;
-   inventory[id]=Math.min(MAX_COUNT,integer(inventory[id])+amount);
+   if(inventory===p.gearCounts){
+    for(let n=0;n<amount;n++)inventory[root.RemnantProgression.distinctGearId(p,id)]=1;
+   }else inventory[id]=Math.min(MAX_COUNT,integer(inventory[id])+amount);
   }
  }
 }
@@ -552,7 +555,7 @@ function smithStock(item,vendor){
  const smith=SMITHS[vendor];
  return smith&&item.rarity==='Common'&&item.requiredLevel>=smith.min&&item.requiredLevel<=smith.max;
 }
-function buyGear(p,id,vendor='arch'){normalize(p);const P=root.RemnantProgression,item=P.standardItems().find(i=>i.id===id&&smithStock(i,vendor));if(!item||p.relz<item.price||P.quantity(p,id)>=MAX_COUNT)return false;p.relz-=item.price;p.gearCounts[id]=P.quantity(p,id)+1;return true;}
+function buyGear(p,id,vendor='arch'){normalize(p);const P=root.RemnantProgression,item=P.standardItems().find(i=>i.id===id&&smithStock(i,vendor));if(!item||p.relz<item.price||P.quantity(p,id)>=MAX_COUNT)return false;p.relz-=item.price;p.gearCounts[P.distinctGearId(p,id)]=1;return true;}
 function sell(p,key){normalize(p);const [kind,id]=key.split(':');let price=0;if(kind==='recall'&&id===RECALL_ITEM.id&&p.recallStones>0){p.recallStones--;price=RECALL_ITEM.sell;}else if(kind==='item'&&ITEMS[id]?.sell>0&&p.consumables[id]>0){p.consumables[id]--;price=ITEMS[id].sell;}else if(kind==='material'&&materialSellPrice(id)&&p.world?.materials?.[id]>0){p.world.materials[id]--;price=materialSellPrice(id);}else if(kind==='gear'){const P=root.RemnantProgression,item=P.ownedItems(p).find(i=>i.id===id),count=P.quantity(p,id),reserved=Number(Object.values(p.equipment||{}).includes(id));if(!item||count<=reserved)return false;if(count===1)delete p.gearCounts[id];else p.gearCounts[id]=count-1;price=gearSellPrice(item);}else return false;p.relz=Math.min(MAX_RELZ,p.relz+price);return true;}
 function itemUseReason(p,id,level=p.level){const item=ITEMS[id];if(!item)return 'Vật phẩm không hợp lệ.';if(R.clampLevel(level)<(item.requiredLevel||1))return `Cần đạt cấp ${item.requiredLevel} để sử dụng.`;if(integer(p.consumables?.[id])<1)return 'Đã hết vật phẩm.';return '';}
 function assign(p,slot,id){normalize(p);if(slot<0||slot>3||id!==null&&!!itemUseReason(p,id))return false;p.itemLoadout[slot]=id;return true;}
@@ -560,9 +563,11 @@ function ability(p,slot){const id=p.itemLoadout?.[slot],i=ITEMS[id];return i?{..
 function consume(p,slot,level=p.level){normalize(p);const id=p.itemLoadout[slot];if(itemUseReason(p,id,level))return false;p.consumables[id]--;return true;}
 const reward=members=>members.reduce((n,m)=>n+2+3*m.level,0);
 function avatar(id){return I.consumable(id);}
-function gearEntry(i,p){const P=root.RemnantProgression,equipped=Object.values(p.equipment||{}).includes(i.id);return {key:'gear:'+i.id,id:i.id,kind:'equipment',slot:i.slot,name:i.name,rarity:i.rarity,color:P.RARITIES.find(r=>r.id===i.rarity).color,icon:I.gear(i),html:gearHTML(i,{equipped}),count:P.quantity(p,i.id),price:gearSellPrice(i),equipped,requiredLevel:i.requiredLevel||1,classes:i.classes};}
+function gearEntry(i,p){const P=root.RemnantProgression,equipped=Object.values(p.equipment||{}).includes(i.id);return {key:'gear:'+i.id,id:i.id,kind:'equipment',slot:i.slot,name:i.name,level:i.enhancementLevel||0,
+ rolls:[...i.affixes.map(P.affixText),P.CORE_EFFECTS[i.special?.effect]?.name].filter(Boolean).join(' · '),
+ rarity:i.rarity,color:P.RARITIES.find(r=>r.id===i.rarity).color,icon:I.gear(i),html:gearHTML(i,{equipped}),count:P.quantity(p,i.id),price:gearSellPrice(i),equipped,requiredLevel:i.requiredLevel||1,classes:i.classes};}
 function inventoryEntries(p){normalize(p);const P=root.RemnantProgression,out=P.ownedItems(p).map(i=>gearEntry(i,p));out.push(...(root.RemnantCheckIn?.entries(p)||[]));if(p.testServer===true)out.push({key:'utility:'+OMNI_TELEPORT_ITEM.id,id:OMNI_TELEPORT_ITEM.id,kind:'consumable',omniTeleport:true,name:OMNI_TELEPORT_ITEM.name,icon:I.consumable(OMNI_TELEPORT_ITEM.id),html:omniTeleportDetails(),count:1,price:0});for(const i of Object.values(ITEMS))if(p.consumables[i.id])out.push({key:'item:'+i.id,id:i.id,kind:'consumable',name:i.name,icon:avatar(i.id),html:consumableDetails(i.id),count:p.consumables[i.id],price:i.sell,requiredLevel:i.requiredLevel||1,useReason:itemUseReason(p,i.id)});if(p.recallStones)out.push({key:'recall:'+RECALL_ITEM.id,id:RECALL_ITEM.id,kind:'consumable',recallStone:true,name:RECALL_ITEM.name,rarity:'Common',color:'#ffffff',icon:I.consumable(RECALL_ITEM.id),html:recallDetails(p),count:p.recallStones,price:RECALL_ITEM.sell});if(p.companionTokens)out.push({key:'token:'+COMPANION_TOKEN.id,id:COMPANION_TOKEN.id,kind:'consumable',companionToken:true,name:COMPANION_TOKEN.name,icon:I.consumable(COMPANION_TOKEN.id),html:companionTokenDetails(),count:p.companionTokens,price:0});for(const item of Object.values(KNOWLEDGE_SCROLLS))if(p.knowledgeScrolls[item.id])out.push({key:'scroll:'+item.id,id:item.id,kind:'consumable',knowledgeScroll:true,name:item.name,rarity:item.rarity,color:P.RARITIES.find(r=>r.id===item.rarity).color,icon:I.consumable(item.id),html:scrollDetails(item.id),count:p.knowledgeScrolls[item.id],price:0});for(const [id,r]of Object.entries(root.RemnantWorld.MATERIALS))if(p.world?.materials?.[id]>0)out.push({key:'material:'+id,id,kind:'material',name:r.name,icon:I.material(id),rarity:r.rarity||'Common',color:P.RARITIES.find(x=>x.id===(r.rarity||'Common')).color,html:materialDetails(id,r),count:p.world.materials[id],price:materialSellPrice(id)});for(const item of root.RemnantQuests.questItems(p))out.push({key:'quest:'+item.id,id:item.id,kind:'quest',name:item.name,icon:I.quest(item.id),count:item.amount,html:`<div class="item-details">${detailHeading(item.name,I.quest(item.id),'Vật phẩm nhiệm vụ')}<div class="item-primary"><div><span>Thu thập</span><b>${item.amount} / ${item.required}</b></div></div><p>${R.escapeHTML(item.description)}</p></div>`,blocked:true});return out;}
-function createUI(bridge){let chosenSlot=0,bagGroup='all';const shopGroups={},$=s=>document.querySelector(s),esc=R.escapeHTML;
+function createUI(bridge){let chosenSlot=0,bagGroup='all';const $=s=>document.querySelector(s),esc=R.escapeHTML;
  function enhancement(host,onBack,onExit,vendor='arch',refining=false){
   const tabs=refining?[['replace','Thần Luyện'],['value','Tinh Luyện'],['reset','Thoái Luyện']]:[['enhance','Cường hóa'],['transfer','Chuyển dịch']];
   const title=refining?'Luyện Hoá':'Cường hóa trang bị';
@@ -655,17 +660,144 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const shopGroups={},$=
   render();
  }
  function tip(i){return `tabindex="0" data-tooltip-style="item" data-tooltip="${esc(i.name)}" data-tooltip-heading="${esc(i.name)}" data-tooltip-html="${esc(i.html)}"`;}
- function inventory(){const p=normalize(bridge.profile()),P=root.RemnantProgression;$('#inventory-wallet').innerHTML=walletHTML(p.relz,'relz-balance');$('#item-loadout').innerHTML=p.itemLoadout.map((id,slot)=>`<button class="item-equip-slot ${slot===chosenSlot?'chosen-item-slot':''}" data-equip-item-slot="${slot}" aria-label="Ô vật phẩm ${slot+1}"><small>${slot+1}</small>${id?avatar(id):'<span>+</span>'}<b>${id?ITEMS[id].name:'Ô trống'}</b></button>`).join('');
- const groups=[['all','Tất cả'],['equipment','Trang bị'],['consumable','Vật phẩm tiêu thụ'],['material','Nguyên liệu'],['quest','Nhiệm vụ']];$('#inventory-filters').innerHTML=groups.map(([id,name])=>`<button data-bag-group="${id}" class="${bagGroup===id?'filter-active':''}" aria-pressed="${bagGroup===id}">${name}</button>`).join('');const list=inventoryEntries(p).filter(i=>bagGroup==='all'||i.kind===bagGroup);
- $('#inventory-grid').innerHTML=list.map(i=>`<div class="bag-item" data-bag-item="${i.key}" data-item-kind="${i.kind}"><span class="bag-avatar" style="--rarity:${i.color||'#b8a781'}" ${tip(i)}>${i.icon}${i.equipped?'<i class="equipped-dot" aria-label="Đang trang bị"></i>':''}<b class="bag-quantity" ${i.kind==='material'?`data-material="${i.id}"`:''}>${i.count}</b></span><strong style="color:${i.color||'#ede4ce'}">${esc(i.name)}</strong>${i.kind==='equipment'?`<small>Lv.${i.requiredLevel}${i.equipped?' · Đang mặc':''}</small>${i.classes.includes(p.classId)?`<button data-inspect-gear="${i.id}">Xem trang bị</button>`:''}`:i.gift?(i.id==='shard'?'<small>Trao đổi · 20 mảnh</small>':`<button data-gift="${i.id}">${['gift','chest'].includes(i.id)?'Mở':'Sử dụng'}</button>`):i.omniTeleport?`<small>Dùng nhiều lần · Ngoài chiến đấu</small><button data-use-omni-teleport ${bridge.recallReason?.()?`disabled data-tooltip="${esc(bridge.recallReason())}"`:""}>Dịch chuyển</button>`:i.recallStone?`<small>${esc(recallTarget(p).name)}</small><button data-use-recall ${(bridge.recallReason?.()||recallUseReason(p))?`disabled data-tooltip="${esc(bridge.recallReason?.()||recallUseReason(p))}"`:''}>Hồi Thành</button>`:i.companionToken?'<small>Mở khóa một Đồng Hành</small><button data-open-companions>Đồng Hành →</button>':i.knowledgeScroll?'<small>Dùng tại hồ sơ Đồng Hành</small><button data-open-companions>Đồng Hành →</button>':i.kind==='consumable'?`<small>Yêu cầu Lv.${i.requiredLevel}</small><button data-equip-consumable="${i.id}" ${i.useReason?`disabled data-tooltip="${esc(i.useReason)}" data-tooltip-heading="Yêu cầu sử dụng"`:""}>Gắn vào ô ${chosenSlot+1}</button>`:''}</div>`).join('')||'<p class="bag-empty">Chưa có vật phẩm trong nhóm này.</p>';
- $('#inventory-grid').querySelectorAll('[data-gift]').forEach(b=>b.onclick=()=>bridge.useGift(b.dataset.gift));
- $('#inventory-filters').querySelectorAll('[data-bag-group]').forEach(b=>b.onclick=()=>{bagGroup=b.dataset.bagGroup;inventory();});$('#item-loadout').querySelectorAll('[data-equip-item-slot]').forEach(b=>b.onclick=()=>{chosenSlot=Number(b.dataset.equipItemSlot);inventory();});$('#inventory-grid').querySelectorAll('[data-equip-consumable]').forEach(b=>b.onclick=()=>{if(assign(p,chosenSlot,b.dataset.equipConsumable)){bridge.changed();inventory();}});$('#inventory-grid').querySelectorAll('[data-inspect-gear]').forEach(b=>b.onclick=()=>bridge.openEquipment?.(b.dataset.inspectGear));$('#inventory-grid').querySelectorAll('[data-open-companions]').forEach(b=>b.onclick=()=>bridge.openCompanions?.());$('#inventory-grid').querySelectorAll('[data-use-recall]').forEach(b=>b.onclick=()=>{if(bridge.recallStone?.())inventory();});$('#inventory-grid').querySelectorAll('[data-use-omni-teleport]').forEach(b=>b.onclick=()=>bridge.openTestTeleport?.());$('#clear-item-slot').onclick=()=>{assign(p,chosenSlot,null);bridge.changed();inventory();};}
- function shop(host,mode,onBack,onExit,vendor='harrington'){const p=normalize(bridge.profile()),P=root.RemnantProgression,smith=SMITHS[vendor],isSmith=!!smith,coach=root.RemnantWorld.COACHES[vendor];let entries=[];
- if(mode==='buy')entries=coach?[{key:RECALL_ITEM.id,name:RECALL_ITEM.name,price:RECALL_ITEM.price,icon:I.consumable(RECALL_ITEM.id),html:recallDetails(p),count:p.recallStones}]:isSmith?P.standardItems().filter(item=>smithStock(item,vendor)).map(i=>({...gearEntry(i,p),key:i.id,price:i.price})):Object.values(ITEMS).filter(i=>!i.food).map(i=>({key:i.id,name:i.name,price:i.price,icon:avatar(i.id),html:consumableDetails(i.id),count:p.consumables[i.id],requiredLevel:i.requiredLevel||1}));else entries=inventoryEntries(p).filter(i=>i.kind!=='quest'&&i.price>0).map(i=>({...i,blocked:i.kind==='quest'||i.kind==='equipment'&&i.equipped&&i.count<=1}));
- const merchant=coach?.name||smith?.name||(vendor===root.RemnantWorld.ISAAC.id?root.RemnantWorld.ISAAC.name:vendor==='tommo'?'Thần y Tommo':'Thầy thuốc Harrington');
- const group=mode==='buy'?shopGroups[vendor]||'all':'all';if(isSmith&&group!=='all')entries=entries.filter(i=>i.slot===group);if(isSmith)entries.sort((a,b)=>P.SLOTS.findIndex(s=>s.id===a.slot)-P.SLOTS.findIndex(s=>s.id===b.slot)||a.requiredLevel-b.requiredLevel||a.name.localeCompare(b.name,'vi'));
- host.innerHTML=`<span class="eyebrow">${esc(merchant.toLocaleUpperCase('vi'))}</span><h2>${mode==='buy'?(coach?'Mua hàng':isSmith?'Mua trang bị':'Mua thuốc'):'Bán đồ'}</h2><div class="shop-wallet">${walletHTML(p.relz)}</div><p>${mode==='buy'?(coach?'Vật dụng dành cho những chuyến đi.':isSmith?'Trang bị Common · Chọn nhóm để xem danh sách.':'Thuốc dùng bằng Bonus Action. Gắn thuốc vào ô vật phẩm trong Túi đồ.'):'Giá bán mỗi đơn vị. Chỉ bán được số lượng chưa trang bị.'}</p>${coach?`<div class="shop-filters">${[['buy','Mua'],['sell','Bán']].map(([key,label])=>`<button data-coach-shop-mode="${key}" class="${mode===key?'filter-active':''}">${label}</button>`).join('')}</div>`:''}${isSmith&&mode==='buy'?`<div class="shop-filters">${[{id:'all',name:'Tất cả'},...P.SLOTS].map(s=>`<button data-shop-group="${s.id}" class="${group===s.id?'filter-active':''}" aria-pressed="${group===s.id}">${s.name}</button>`).join('')}</div>`:''}<div class="shop-list">${entries.map(i=>`<div class="shop-entry"><span class="shop-avatar" style="--rarity:${i.color||'#b8a781'}" ${tip(i)}>${i.icon}</span><div><b style="color:${i.color||'#f0e4c5'}">${esc(i.name)}</b>${i.requiredLevel?`<small>Lv.${i.requiredLevel} · ${i.classes?(i.classes.length===6?'Mọi class':i.classes.join(' / ')):'Thuốc'}</small>`:''}<small>${format(i.price)} Relz · Có ${i.count}</small><button data-trade="${i.key}" ${i.blocked||mode==='buy'&&p.relz<i.price?'disabled':''}>${i.blocked?'Đang trang bị':mode==='buy'?'Mua 1':'Bán 1'}</button></div></div>`).join('')||'<p>Không có vật phẩm trong nhóm này.</p>'}</div><div class="world-dialog-actions"><button id="shop-back">← Quay lại</button><button id="shop-exit">Thoát</button></div>`;
- host.querySelectorAll('[data-coach-shop-mode]').forEach(b=>b.onclick=()=>shop(host,b.dataset.coachShopMode,onBack,onExit,vendor));host.querySelectorAll('[data-shop-group]').forEach(b=>b.onclick=()=>{shopGroups[vendor]=b.dataset.shopGroup;shop(host,mode,onBack,onExit,vendor);});host.querySelectorAll('[data-trade]').forEach(b=>b.onclick=()=>{if(mode==='buy'?(isSmith?buyGear(p,b.dataset.trade,vendor):buy(p,b.dataset.trade)):sell(p,b.dataset.trade)){root.RemnantSFX?.cue('coins');bridge.changed();shop(host,mode,onBack,onExit,vendor);}});host.querySelector('#shop-back').onclick=onBack;host.querySelector('#shop-exit').onclick=onExit;
+ let bagOwner,bagKey=null,page=0,starsOnly=false,stars;
+ const pageSize=40,groups=[['all','Tất cả'],['equipment','Trang bị'],['consumable','Tiêu hao'],['material','Nguyên liệu'],['quest','Nhiệm vụ']];
+ function inventory(){
+  const p=normalize(bridge.profile()),P=root.RemnantProgression,U=root.RemnantUI;
+  const host=$('#inventory-view'),starKey='rote.favorites.'+(p.testServer?'test':p.name);
+  if(bagOwner!==p){
+   bagOwner=p;bagKey=null;bagGroup='all';page=chosenSlot=0;starsOnly=false;
+   try{stars=new Set(JSON.parse(localStorage.getItem(starKey)||'[]'));}catch{stars=new Set();}
+   host.innerHTML=`<header class="hub-head">${U.heading('bag','Túi đồ')}<span>${p.classId} · Lv.<b id="bag-level"></b></span><div id="inventory-wallet"></div></header>
+    <div class="bag-layout"><div class="bag-main"><section class="hub-box">
+     <nav class="hub-tabs" id="inventory-filters" aria-label="Nhóm vật phẩm"></nav>
+     <div class="hub-tools"><input type="search" id="bag-query" aria-label="Tìm vật phẩm" placeholder="Tìm vật phẩm…">
+     <select id="bag-type" aria-label="Lọc độ hiếm"><option value="">Mọi độ hiếm</option>${P.RARITIES.map(r=>`<option>${r.id}</option>`).join('')}</select>
+     <select id="bag-order" aria-label="Sắp xếp"><option value="">Mặc định</option><option value="name">Tên A – Z</option><option value="count">Số lượng ↓</option><option value="level">Cấp ↓</option><option value="rarity">Độ hiếm ↓</option><option value="price">Giá bán ↓</option></select>
+     <button id="bag-stars" aria-label="Chỉ hiện yêu thích"></button></div>
+     <div id="inventory-grid"></div><div class="hub-tools" id="bag-paging"></div></section>
+     <section class="hub-box bag-belt"><div class="hub-tools"><h3>Mang vào chiến đấu</h3><button id="clear-item-slot"></button></div><div id="item-loadout"></div></section></div>
+     <aside class="hub-box" id="bag-inspect" aria-label="Chi tiết vật phẩm"></aside></div>`;
+   for(const sel of ['#bag-query','#bag-order','#bag-type'])$(sel).oninput=()=>{page=0;inventory();};
+  }
+  $('#bag-level').textContent=p.level;
+  $('#inventory-wallet').innerHTML=walletHTML(p.relz,'relz-balance');
+  const entries=inventoryEntries(p),query=U.fold($('#bag-query').value),type=$('#bag-type').value;
+  const matches=entries.filter(i=>(!starsOnly||stars.has(i.key))&&(!type||(i.rarity||'Common')===type)&&U.fold(i.name).includes(query));
+  $('#inventory-filters').innerHTML=groups.map(([id,name])=>`<button data-bag-group="${id}" aria-pressed="${bagGroup===id}">${name} <small>${id==='all'?matches.length:matches.filter(i=>i.kind===id).length}</small></button>`).join('');
+  const list=matches.filter(i=>bagGroup==='all'||i.kind===bagGroup);
+  const rarity=i=>P.RARITIES.findIndex(r=>r.id===(i.rarity||'Common'));
+  const order={name:(a,b)=>a.name.localeCompare(b.name,'vi'),count:(a,b)=>b.count-a.count,level:(a,b)=>(b.requiredLevel||0)-(a.requiredLevel||0),price:(a,b)=>(b.price||0)-(a.price||0),rarity:(a,b)=>rarity(b)-rarity(a)}[$('#bag-order').value];
+  if(order)list.sort(order);
+  const pages=Math.max(1,Math.ceil(list.length/pageSize));
+  page=Math.min(page,pages-1);
+  const start=page*pageSize,rows=list.slice(start,start+pageSize),i=rows.find(r=>r.key===bagKey)||rows[0];
+  bagKey=i?.key;
+  $('#bag-stars').textContent=starsOnly?'★':'☆';$('#bag-stars').setAttribute('aria-pressed',starsOnly);
+  $('#inventory-grid').innerHTML=rows.map(r=>`<button class="bag-cell" data-bag-item="${esc(r.key)}" aria-label="${esc(r.name)} ×${r.count}" ${r.kind==='equipment'?tip(r):`data-tooltip="${esc(r.name)}"`} aria-pressed="${i===r}" style="--rim:${r.color||'#b8a781'}">${r.icon}${r.equipped?'<i>✓</i>':''}${stars.has(r.key)?'<em>★</em>':''}${r.count>1||r.kind!=='equipment'?`<b ${r.kind==='material'?`data-material="${r.id}"`:''}>${format(r.count)}</b>`:''}</button>`).join('')||'<p>Không có vật phẩm phù hợp.</p>';
+  $('#bag-paging').innerHTML=`<span>${list.length?start+1:0}–${start+rows.length} / ${list.length} mục</span><button data-page="-1" aria-label="Trang trước" ${!page?'disabled':''}>‹</button> Trang ${page+1} / ${pages} <button data-page="1" aria-label="Trang sau" ${page+1>=pages?'disabled':''}>›</button>`;
+  const slots=()=>p.itemLoadout.map((id,k)=>`<button data-equip-item-slot="${k}" aria-pressed="${chosenSlot===k}">${id?avatar(id):'<i>＋</i>'}<span><small>Ô ${[7,8,9,0][k]}${id?' · ×'+format(p.consumables[id]):''}</small>${id?ITEMS[id].name:'Trống'}</span></button>`).join('');
+  const remove=$('#clear-item-slot');remove.disabled=!p.itemLoadout[chosenSlot];remove.textContent='Tháo ô '+[7,8,9,0][chosenSlot];
+  $('#item-loadout').innerHTML=slots();
+  const panel=$('#bag-inspect'),gear=i?.kind==='equipment'?P.ownedItems(p).find(g=>g.id===i.id):null;
+  const worn=gear&&!i.equipped&&P.equippedItems(p).find(g=>g.slot===i.slot);
+  const attach=i&&ITEMS[i.id]&&i.kind==='consumable';
+  const reason=gear?P.equipReason(gear,p)||(!bridge.canEdit()?'Kết thúc giao tranh để thay trang bị.':''):i?.recallStone?bridge.recallReason?.()||recallUseReason(p):i?.omniTeleport?bridge.recallReason?.():i?.useReason;
+  const label=gear?(i.equipped?'Tháo trang bị':'Trang bị'):i?.gift?(i.id==='shard'?'':['gift','chest'].includes(i.id)?'Mở':'Sử dụng'):i?.omniTeleport?'Dịch chuyển':i?.recallStone?'Hồi thành':i?.companionToken||i?.knowledgeScroll?'Đồng hành →':attach?'Gắn vào ô '+[7,8,9,0][chosenSlot]:'';
+  const action=label?`<button class="primary" data-bag-action ${reason?'disabled':''}>${label}</button>`:'';
+  panel.innerHTML=i?`<div class="hub-tools"><h3>Chi tiết vật phẩm</h3><button data-star aria-label="Yêu thích" aria-pressed="${stars.has(i.key)}">${stars.has(i.key)?'★':'☆'}</button></div>${i.html}
+   ${worn?`<button class="bag-worn" data-compare>${I.gear(worn)}<span><small>Đang trang bị</small>${esc(worn.name)}</span> ›</button>`:''}
+   ${attach?`<h3>Chọn ô chiến đấu</h3><div class="bag-pick">${slots()}</div><p>Các ô cùng loại dùng chung số lượng.</p>`:''}
+   ${i.gift&&i.id==='shard'?'<p>Đổi 20 mảnh tại Anderson hoặc Petersen.</p>':''}
+   <footer>${reason?'<p>'+esc(reason)+'</p>':''}<div class="hub-tools"><span>Trong túi ×${format(i.count)}</span>${i.price?'<b>'+format(i.price)+' Relz / món</b>':'Không thể bán'}</div>
+   <div class="hub-tools">${gear&&i.classes.includes(p.classId)?`<button data-inspect-gear>Quản lý</button>${worn?'<button data-compare>So sánh</button>':''}`:''}${action}</div></footer>`:'<h3>Chi tiết vật phẩm</h3><p>Chọn một vật phẩm trong túi.</p>';
+  function use(){
+   if(!i||reason)return;
+   if(gear)bridge.toggleEquipment(i.id,i.slot);
+   else if(i.gift)bridge.useGift(i.id);
+   else if(i.omniTeleport)bridge.openTestTeleport();
+   else if(i.recallStone){if(bridge.recallStone())inventory();}
+   else if(i.companionToken||i.knowledgeScroll)bridge.openCompanions();
+   else if(attach&&assign(p,chosenSlot,i.id))bridge.changed();
+  }
+  host.onclick=e=>{
+   const b=e.target.closest('button');if(!b||b.disabled)return;
+   const d=b.dataset;
+   if(d.bagGroup){bagGroup=d.bagGroup;page=0;}
+   else if(d.bagItem){bagKey=d.bagItem;}
+   else if(d.page)page+=Number(d.page);
+   else if(b.id==='bag-stars'){starsOnly=!starsOnly;page=0;}
+   else if('star' in d){if(stars.has(i.key))stars.delete(i.key);else stars.add(i.key);try{localStorage.setItem(starKey,JSON.stringify([...stars]));}catch{}}
+   else if('compare' in d){
+    const modal=U.inspectPanel('So sánh trang bị',`<div class="bag-compare"><section><h3>Đang mặc</h3>${gearHTML(worn)}</section><section><h3>Đang chọn</h3>${i.html}</section></div>${action}`);
+    modal.querySelector('[data-bag-action]').onclick=()=>{modal.close();use();};return;
+   }else if('bagAction' in d)return use();
+   else if('inspectGear' in d)return bridge.openEquipment(i.id);
+   else if('equipItemSlot' in d)chosenSlot=Number(d.equipItemSlot);
+   else if(b===remove){assign(p,chosenSlot,null);return bridge.changed();}
+   else return;
+   inventory();
+   if(d.bagItem&&matchMedia('(max-width:850px)').matches)panel.scrollIntoView({block:'nearest'});
+  };
+ }
+ function shop(host,onBack,onExit,vendor='harrington'){
+  const p=normalize(bridge.profile()),P=root.RemnantProgression,W=root.RemnantWorld,smith=SMITHS[vendor],coach=W.COACHES[vendor];
+  const merchant=coach?.name||smith?.name||Object.values(W.ZONES).flatMap(z=>z.npcs).find(n=>n.id===vendor)?.name||'Thầy thuốc';
+  const trade=vendor!==W.ISAAC.id;
+  const pane=(side,title,filters)=>`<section class="hub-box" data-side="${side}"><h3>${title}</h3>
+   <div class="hub-tools"><input type="search" aria-label="Tìm trong ${title}" placeholder="Tìm vật phẩm…">
+   ${filters?`<select aria-label="Lọc ${title}">${filters.map(([id,name])=>`<option value="${id}">${name}</option>`).join('')}</select>`:''}</div>
+   <div class="market-list"></div></section>`;
+  const stockFilters=smith?[['all','Mọi vị trí'],...P.SLOTS.map(s=>[s.id,s.name])]:null;
+  host.innerHTML=`<div class="market"><header class="hub-head"><div><small>${esc(merchant)}</small><h2>${trade?'Mua/Bán':'Mua thuốc'}</h2></div><div class="shop-wallet"></div></header>
+   <div class="market-panes">${trade?pane('sell','Túi đồ',groups):''}${pane('buy',smith?'Trang bị':coach?'Hàng hóa':'Dược phẩm',stockFilters)}</div>
+   <div class="world-dialog-actions"><button id="shop-back">← Quay lại</button><span role="status"></span><button id="shop-exit">Thoát</button></div></div>`;
+  const stock=coach?[{key:RECALL_ITEM.id,name:RECALL_ITEM.name,price:RECALL_ITEM.price,icon:I.consumable(RECALL_ITEM.id),html:recallDetails(p)}]:smith?
+   P.standardItems().filter(item=>smithStock(item,vendor)).map(i=>({...gearEntry(i,p),key:i.id,price:i.price,html:gearHTML(i)})).sort((a,b)=>P.SLOTS.findIndex(s=>s.id===a.slot)-P.SLOTS.findIndex(s=>s.id===b.slot)||a.requiredLevel-b.requiredLevel||a.name.localeCompare(b.name,'vi')):
+   Object.values(ITEMS).filter(i=>!i.food).map(i=>({key:i.id,name:i.name,price:i.price,icon:avatar(i.id),html:consumableDetails(i.id),requiredLevel:i.requiredLevel||1}));
+  const sides=[...host.querySelectorAll('[data-side]')];
+  let items;
+  const held=new Map();
+  function draw(side){
+   const buying=side.dataset.side==='buy',group=side.querySelector('select')?.value||'all',q=root.RemnantUI.fold(side.querySelector('input').value);
+   const list=side.querySelector('.market-list'),offset=list.scrollTop;
+   list.innerHTML=(buying?stock:items).filter(i=>(group==='all'||(buying?i.slot:i.kind)===group)&&root.RemnantUI.fold(i.name).includes(q)).map(i=>{
+    const count=buying?(coach?p.recallStones:smith?held.get(i.key)||0:p.consumables[i.key]):i.count;
+    const reason=buying?(p.relz<i.price?'Thiếu Relz':count>=MAX_COUNT?'Đã đầy':''):!i.price?'Không bán':i.equipped&&count===1?'Đang mặc':'';
+    const piece=!buying&&i.kind==='equipment';
+    return `<article class="market-row"><span class="shop-avatar" style="--rarity:${i.color||'#b8a781'}" ${tip(i)}>${i.icon}</span>
+      <div><strong style="color:${i.color||'#f0e4c5'}">${esc(i.name)}${piece&&!i.level?' +0':''}</strong><small>${i.requiredLevel?'Lv.'+i.requiredLevel+' · ':''}${i.classes?(i.classes.length===6?'Mọi class':i.classes.join(' / '))+(piece?'':' · '):''}${piece?'':'Có '+format(count||0)}</small>
+      ${piece&&i.rolls?`<small class="market-rolls">${esc(i.rolls)}</small>`:''}
+      ${i.price?`<b>${format(i.price)} Relz</b>`:''}</div>
+      <button data-trade="${esc(i.key)}" ${reason?'disabled':''}>${reason||(buying?'Mua 1':'Bán 1')}</button></article>`;
+   }).join('')||'<p>Không có vật phẩm phù hợp.</p>';
+   list.scrollTop=offset;
+  }
+  function refresh(){
+   host.querySelector('.shop-wallet').innerHTML=walletHTML(p.relz);
+   if(trade)items=inventoryEntries(p);
+   if(smith){
+    held.clear();
+    for(const item of items)if(item.kind==='equipment'){
+     const base=item.id.split('~')[0];held.set(base,(held.get(base)||0)+item.count);
+    }
+   }
+   sides.forEach(draw);
+  }
+  for(const side of sides){
+   side.oninput=()=>{side.querySelector('.market-list').scrollTop=0;draw(side);};
+   side.onclick=e=>{
+    const button=e.target.closest('[data-trade]');if(!button||button.disabled)return;
+    const id=button.dataset.trade,buying=side.dataset.side==='buy',item=(buying?stock:items).find(i=>i.key===id);
+    if(!item)return;
+    if(buying?(smith?buyGear(p,id,vendor):buy(p,id)):sell(p,id)){
+     root.RemnantUI.hideTooltip();root.RemnantSFX?.cue('coins');bridge.changed();refresh();
+     host.querySelector('[role=status]').textContent=(buying?'Đã mua ':'Đã bán ')+item.name+' · '+(buying?'−':'+')+format(item.price)+' Relz';
+    }
+   };
+  }
+  refresh();
+  host.querySelector('#shop-back').onclick=onBack;host.querySelector('#shop-exit').onclick=onExit;
  }
  function tombExchange(host,onBack,onExit){
   const P=root.RemnantProgression,W=root.RemnantWorld,classes=Object.keys(R.CLASSES),tiers=[30,50];

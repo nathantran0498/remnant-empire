@@ -141,6 +141,10 @@ function create(b){
  function positions(zone,now){
   const people=zone.dungeon?(running()?room.members.map((m,i)=>({...m,...m.team,x:m.x+[0,-.65,.65,-.65,.65][i],y:m.y+[0,.45,.45,1,1][i]})).filter(m=>!m.self):[]):near;
   return people.filter(f=>f.zone===zone.id&&Object.hasOwn(root.RemnantRules.CLASSES,f.classId)).map(f=>{
+   if(zone.dungeon){
+    const live=near.find(person=>person.handle===f.handle);
+    if(live)f.titleId=live.titleId;
+   }
    let p=sprites.get(f.handle);
    if(!p||p.zone!==f.zone||f.battle||Math.hypot(p.x-f.x,p.y-f.y)>10)p={...f,time:now};
    const dx=f.x-p.x,dy=f.y-p.y,d=Math.hypot(dx,dy),k=Math.min(1,(now-p.time)/240);
@@ -152,7 +156,7 @@ function create(b){
   g.save();root.RemnantActors.draw(g,p,p.x,p.y,1.65*root.RemnantActors.heightFor(p),now);
   g.translate(p.x,p.y-1.98);g.textAlign='center';g.font='bold .28px "Be Vietnam Pro",sans-serif';g.strokeStyle='#091a18';g.lineWidth=.075;g.strokeText(p.handle,0,0);g.fillStyle='#88f2c2';g.fillText(p.handle,0,0);
   if(p.battle){
-   g.translate(0,-.78);g.shadowColor='#ff7a25';g.shadowBlur=8+5*Math.sin(now/220);
+   g.translate(0,p.titleId?-1.15:-.78);g.shadowColor='#ff7a25';g.shadowBlur=8+5*Math.sin(now/220);
    for(const side of [-1,1]){
     g.save();g.rotate(side*.73);g.fillStyle='#fff4ce';g.beginPath();g.moveTo(0,-.59);g.lineTo(.067,-.39);g.lineTo(.045,.21);g.lineTo(-.045,.21);g.lineTo(-.067,-.39);g.closePath();g.fill();g.fillStyle='#f6b842';g.fillRect(-.18,.19,.36,.07);g.fillRect(-.037,.24,.074,.23);g.fillRect(-.07,.44,.14,.065);g.restore();
    }

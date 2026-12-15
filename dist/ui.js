@@ -180,5 +180,83 @@
   definition.addEventListener('mouseenter',()=>{clearTimeout(definitionTimer);clearTimeout(tooltipTimer);document.dispatchEvent(new CustomEvent('remnant-definition-enter'));});definition.addEventListener('mouseleave',event=>{hideDefinition();if(!tooltip.contains(event.relatedTarget)&&!definition.contains(event.relatedTarget)&&!tooltipPinned)scheduleTooltipClose();document.dispatchEvent(new CustomEvent('remnant-definition-leave',{detail:event.relatedTarget}));});
   new MutationObserver(()=>{if(definitionAnchor&&hidden(definitionAnchor))hideDefinition();}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
   addEventListener('resize',hideDefinition);addEventListener('scroll',event=>{if(!event.target.closest?.('#definition-bubble,#game-tooltip'))hideDefinition();},true);
-  root.RemnantUI={panStep,combatAmount,healthText,healthBarState,renderHealthMeter,drawHealthBar,hideTooltip,showTooltip,refreshTooltip,syncSelect,registerPopup,announcePopup,openModal,closeModal};
+  const fold=value=>String(value??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d').trim();
+  function heading(kind,title){
+    const paths={bag:'M5 9V7a7 7 0 0 1 14 0v2M4 8h16l2 13H2zM4 12l8 3 8-3M12 14v4',journal:'M2 4q5-2 10 1 5-3 10-1v16q-5-2-10 1-5-3-10-1zM12 5v16M5 9l4 1m-4 3 4 1m6-4 4-1m-4 5 4-1',party:'M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M2 21v-2a7 6 0 0 1 14 0v2zM16 4a4 4 0 0 1 0 7m1 2q6 1 5 8h-3'};
+    return '<h1><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[kind]+'"/></svg>'+title+'</h1>';
+  }
+  function inspectPanel(title,html){
+    const dialog=document.createElement('dialog');
+    dialog.className='hub-dialog';dialog.setAttribute('aria-label',title);
+    dialog.innerHTML='<header class="hub-head"><h2>'+root.RemnantRules.escapeHTML(title)+'</h2><button aria-label="Đóng">×</button></header>'+html;
+    dialog.querySelector('button').onclick=()=>dialog.close();
+    dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+    document.body.append(dialog);hideTooltip();dialog.showModal();
+    return dialog;
+  }
+  function bindLoadout(board,bridge,loadout,assignSkill,loadoutHint){
+    const profile=()=>bridge.profile();
+    let drag=null,cancelledSource=null;
+    function cancelDrag(){
+      if(!drag)return;
+      const {source,pointer,ghost}=drag;drag=null;
+      if(ghost)cancelledSource=source;
+      if(source.hasPointerCapture(pointer))source.releasePointerCapture(pointer);
+      ghost?.remove();source.classList.remove('pc-drag-origin');
+      board.classList.remove('pc-dragging');
+      board.querySelector('.pc-over')?.classList.remove('pc-over');
+      board.querySelector('[data-loadout-hint]')?.parentElement.style.removeProperty('height');
+      const hint=board.querySelector('[data-loadout-hint]');if(hint)hint.textContent=loadoutHint();
+    }
+    function dropAt(e){const slot=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-drop-slot]');return board.contains(slot)?slot:null;}
+    board.addEventListener('pointerdown',e=>{
+      cancelledSource=null;
+      const source=e.target.closest('[data-drag-skill]');
+      if(!source||drag||!e.isPrimary||e.button!==0||!bridge.canEdit())return;
+      source.setPointerCapture(e.pointerId);
+      drag={source,pointer:e.pointerId,x:e.clientX,y:e.clientY,id:source.dataset.dragSkill,owner:profile(),slots:loadout()};
+    });
+    board.addEventListener('pointermove',e=>{
+      if(!drag||drag.pointer!==e.pointerId)return;
+      if(!drag.ghost){
+        if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;
+        root.RemnantUI.hideTooltip();
+        const ghost=drag.source.querySelector('.pc-art').cloneNode(true);
+        ghost.classList.add('pc-ghost');ghost.setAttribute('aria-hidden','true');
+        document.body.append(ghost);drag.ghost=ghost;
+        // Keep the drop targets still when the hint changes line count.
+        const row=board.querySelector('[data-loadout-hint]').parentElement;
+        row.style.height=row.getBoundingClientRect().height+'px';
+        drag.source.classList.add('pc-drag-origin');board.classList.add('pc-dragging');
+      }
+      drag.ghost.style.transform=`translate3d(${e.clientX-25}px,${e.clientY-39}px,0) rotate(-6deg)`;
+      const target=dropAt(e);
+      if(target===drag.target)return;
+      drag.target?.classList.remove('pc-over');drag.target=target;target?.classList.add('pc-over');
+      const i=target?Number(target.dataset.dropSlot):-1,from=drag.slots.indexOf(drag.id);
+      board.querySelector('[data-loadout-hint]').textContent=i<0?'Thả vào ô sáng để gắn kỹ năng. Thả ra ngoài để hủy.':
+        'Ô '+(i+3)+' · '+(from===i?'Giữ nguyên':!drag.slots[i]?'Gắn kỹ năng':from>=0?'Đổi chỗ':'Thay thế');
+    });
+    board.addEventListener('pointerup',e=>{
+      if(drag?.pointer!==e.pointerId)return;
+      const {owner,id,ghost}=drag,target=dropAt(e);
+      cancelDrag();
+      if(ghost&&target&&owner===profile())assignSkill(id,Number(target.dataset.dropSlot));
+    });
+    for(const type of ['pointercancel','lostpointercapture'])board.addEventListener(type,e=>{if(e.pointerId===drag?.pointer)cancelDrag();});
+    board.addEventListener('dragstart',e=>e.preventDefault());
+    board.addEventListener('contextmenu',e=>{if(e.target.closest('[data-drag-skill]'))e.preventDefault();});
+    addEventListener('blur',cancelDrag);
+    board.addEventListener('keydown',e=>{
+      const source=e.target.closest('[data-drag-skill]');
+      if(!source||e.altKey||e.ctrlKey||e.metaKey||!/^([3-6])$/.test(e.key))return;
+      e.preventDefault();assignSkill(source.dataset.dragSkill,Number(e.key)-3);
+      board.querySelector(`[data-drop-slot="${Number(e.key)-3}"]`)?.focus();
+    });
+    board.addEventListener('click',event=>{
+      if(event.detail&&event.target.closest('button')===cancelledSource&&cancelledSource){event.preventDefault();event.stopImmediatePropagation();}
+    },true);
+    return cancelDrag;
+  }
+  root.RemnantUI={heading,inspectPanel,fold,bindLoadout,panStep,combatAmount,healthText,healthBarState,renderHealthMeter,drawHealthBar,hideTooltip,showTooltip,refreshTooltip,syncSelect,registerPopup,announcePopup,openModal,closeModal};
 })(globalThis);

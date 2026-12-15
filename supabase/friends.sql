@@ -94,13 +94,13 @@ begin
    into payload from (select season,player,rating,placed,wins,games,
     row_number() over(partition by season order by placed desc,rating desc,stamp,player) pos,
     count(*) filter(where placed) over(partition by season) players from rote_private.scores) s where player=other_id;
-   return jsonb_build_object('handle',target,'level',c->'level','classId',c->>'classId','gender',c->>'gender',
+   return jsonb_build_object('handle',target,'titleId',left(c#>>'{achievements,title}',32),'level',c->'level','classId',c->>'classId','gender',c->>'gender',
     'ranks',c->'ranks','equipment',c->'equipment','season',rote_private.season_no(),'history',payload);
   else raise exception 'Unknown action';
   end case;
   if not found then return jsonb_build_object('error','changed');end if;
  end if;
- select coalesce(jsonb_agg(jsonb_build_object('handle',p.handle,'classId',s.save_data#>>'{character,classId}',
+ select coalesce(jsonb_agg(jsonb_build_object('handle',p.handle,'titleId',case when f.accepted then left(s.save_data#>>'{character,achievements,title}',32) end,'classId',s.save_data#>>'{character,classId}',
   'gender',s.save_data#>>'{character,gender}','level',s.save_data#>'{character,level}',
   'state',case when f.accepted then 'friend' when f.sender=me then 'sent' else 'received' end,
   'online',f.accepted and exists(select from rote_private.presence a where a.player=p.player and a.seen>now()-interval '90 seconds'))

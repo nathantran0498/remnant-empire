@@ -1,8 +1,8 @@
-# Đồng Hành — v0.39.0
+# Đồng hành
 
-Chỉ số hiện tại của cả bốn người nằm trong [bảng cân bằng v0.39.0](COMPANION_BALANCE.md), thay các bảng chỉ số lịch sử phía dưới. Cơ chế XP giữ nguyên.
+Danh sách cho phép tìm theo tên, lọc theo trạng thái và sắp xếp đồng hành. Màn hình rộng hiển thị tối đa năm thẻ mỗi hàng. Thẻ chưa mở khóa có chân dung xám. Dùng một Lệnh Bài Hiệu Triệu để mở khóa.
 
-Giao diện Đồng Hành nằm ngay dưới Nhân vật. Danh sách dùng portrait, tối đa bốn ô mỗi hàng; đồng hành chưa mở khóa có màu xám. Nút Vào Đội/Rời Đội và chấm tròn xanh biểu thị một vị trí đồng hành duy nhất. Samaira Raven mở sẵn ở Lv1, chưa tự vào đội. Đội hình/kỹ năng được chỉnh ngoài giao tranh; không có trang bị riêng và không hiện đồng hành trên bản đồ thám hiểm.
+Chọn một đồng hành vào đội khi ở ngoài trận. Trên thẻ có thể xem trạng thái tham chiến và số điểm kỹ năng chưa dùng.
 
 ## Thuốc dùng chung — v0.48.1
 
@@ -50,9 +50,11 @@ Portrait và16 tư thế chiến đấu Samaira/Quỷ Cẩu tạo mới; Sam the
 Dữ liệu nằm trong `profile.companions = {version:1, activeId, roster}`. Save cũ tự thêm Samaira Lv1 và một điểm, không thay tiến độ/chỉ số của người chơi. Lưu riêng theo nhân vật/server thử nghiệm hiện có.
 
 
-## Giao diện v0.36.1
+## Hồ sơ và kỹ năng
 
-Danh sách có tóm tắt người đang trong đội, trạng thái trên portrait và lối tắt vào hồ sơ. Hồ sơ đặt portrait/XP/chỉ số trong cột gọn; bên cạnh là bốn ô kỹ năng, danh sách kỹ năng có dấu bậc và khung chi tiết luôn cạnh danh sách. So sánh bậc tiếp theo có thể mở/thu gọn; gắn kỹ năng trực tiếp bằng nút Ô3–6. Đánh thường có thể bấm xem nhưng không nâng bậc. Sau khi học/gắn/đổi đội, giữ lựa chọn và focus thao tác. Màn hình nhỏ có tab Hồ sơ & chỉ số/Kỹ năng, hỗ trợ mũi tên và Home/End. Điều hướng chính dùng icon SVG cùng bộ, nền sáng/chữ tối, dấu chọn và focus rõ.
+Hồ sơ có ảnh dọc, cấp và XP, chỉ số, ba trang bị và cuộn XP. Trên điện thoại, chuyển giữa Hồ sơ, Chỉ số và Kỹ năng.
+
+Chọn một kỹ năng để xem bậc hiện tại và bậc kế tiếp. Đòn thường có tối đa 5 bậc, kỹ năng trong cây có tối đa 7 bậc. Kéo kỹ năng chủ động đã học vào ô 3–6 hoặc kéo giữa hai ô để đổi chỗ. Kỹ năng có dấu P là bị động.
 
 
 ## Cập nhật thăng tiến v0.36.2

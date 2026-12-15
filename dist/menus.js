@@ -84,6 +84,7 @@
     prepareNavigation();
     const resetMobileView=compactNavigation();
     const friends=root.RemnantFriends.create(bridge);
+    const records=root.RemnantAchievements.createPanel(bridge);
     // Current scripts also support a cached document from before class switching.
     if(!$('#change-class'))$('#skill-reset-control').insertAdjacentHTML('beforebegin',`<span id="class-change-control" tabindex="0" data-tooltip-heading="Đổi class" data-tooltip="Lần đầu miễn phí; các lần sau 10,000 Relz"><button id="change-class" class="skill-reset-button" type="button" aria-label="Đổi class" aria-haspopup="dialog" aria-controls="class-change-dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4"/></svg></button></span>`);
     if(!$('#class-change-dialog'))document.body.insertAdjacentHTML('beforeend',`<div id="class-change-dialog" class="world-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="class-change-title" aria-describedby="class-change-description" hidden><div class="world-dialog class-change-dialog"><span class="eyebrow">PHÁT TRIỂN NHÂN VẬT</span><h2 id="class-change-title">Đổi class</h2><p id="class-change-current"></p><p id="class-change-description">Trang bị đang mặc được tháo về túi. Toàn bộ điểm kỹ năng được hoàn lại và các ô kỹ năng mang theo được xóa. Giữ nguyên cấp, XP, vật phẩm và tiến độ nhiệm vụ.</p><div id="class-change-grid" class="class-change-grid" aria-label="Chọn class mới"></div><div id="class-change-preview" class="class-change-preview" aria-live="polite"></div><p id="class-change-price"></p><div id="class-change-wallet" class="shop-wallet"></div><p id="class-change-error" class="skill-reset-error" role="status" aria-live="polite"></p><div class="world-dialog-actions"><button type="button" id="cancel-class-change">Hủy</button><button type="button" id="confirm-class-change" class="primary" disabled>Xác nhận đổi class</button></div></div></div>`);
@@ -141,6 +142,7 @@
     function renderCharacter(){
       const p=profile(),items=P.equippedItems(p);
       $('#character-heading').innerHTML=identity();
+      records.render();
       $('#character-heading .identity-seal').innerHTML=root.RemnantActors.combatPortrait(p);
       $('#equipment-slots').innerHTML=P.SLOTS.map(s=>{const item=items.find(i=>i.slot===s.id);return `<button class="equipment-slot ${slot===s.id?'slot-selected':''} ${item?'slot-filled':''}" data-equipment-slot="${s.id}" aria-pressed="${slot===s.id}" aria-label="${s.name}: ${item?esc(item.name):'Chưa trang bị'}"><span class="slot-icon" style="--rarity:${item?rarityOf(item).color:'#788c74'}">${item?itemIcon(item):s.icon}${item?'<i class="equipped-dot" aria-label="Đang trang bị"></i>':''}</span><span><b>${s.name}${item?` · Lv.${item.requiredLevel}`: ''}</b><small>${item?itemName(item):'Chưa trang bị'}</small></span></button>`;}).join('');
       $('#equipment-count').textContent=`${items.length} / ${P.SLOTS.length} ô đã trang bị`;
@@ -164,14 +166,14 @@
       bubble.innerHTML=`<p class="gear-worn">Đang mặc · ${esc(worn?.name||'Ô trống')}</p><button class="bubble-close" data-close-item aria-label="Đóng thông tin trang bị">×</button>${root.RemnantEconomy.gearHTML(current,{equipped})}<div class="item-detail-footer"><span>${equipped?'● Đang trang bị':'Có trong túi đồ'}</span><button class="primary equip-button" data-toggle-equipment="${current.id}" ${bridge.canEdit()&&!unavailable?'':'disabled'}>${equipped?'Tháo trang bị':'Trang bị'} ${equipped?'−':'→'}</button></div>${unavailable?`<small>${unavailable}</small>`:bridge.canEdit()?'':'<small>Kết thúc giao tranh để thay trang bị.</small>'}`;
       bubble.scrollTop=0;
     }
-    function toggleEquipment(id){
+    function toggleEquipment(id,targetSlot=slot){
       if(!bridge.canEdit())return bridge.notify('Thay trang bị trước hoặc sau giao tranh.');
-      const p=profile(),item=P.inventoryFor(p.classId,p).find(i=>i.id===id);if(!item||P.equipReason(item,p,slot))return bridge.notify(P.equipReason(item,p,slot));
-      if(p.equipment[slot]===id)delete p.equipment[slot];else p.equipment[slot]=id;
-      root.RemnantSFX?.cue(p.equipment[slot]?'equip':'unequip');bridge.changed('equipment');refresh();$('#sheet-update').textContent='Đã cập nhật chỉ số nhân vật.';
+      const p=profile(),item=P.inventoryFor(p.classId,p).find(i=>i.id===id);if(!item||P.equipReason(item,p,targetSlot))return bridge.notify(P.equipReason(item,p,targetSlot));
+      if(p.equipment[targetSlot]===id)delete p.equipment[targetSlot];else p.equipment[targetSlot]=id;
+      root.RemnantSFX?.cue(p.equipment[targetSlot]?'equip':'unequip');bridge.changed('equipment');refresh();$('#sheet-update').textContent='Đã cập nhật chỉ số nhân vật.';
     }
     const board=$('#skills-view'),belt=$('#skill-loadout'),tree=$('#talent-tiers'),inspector=$('#skill-inspector');
-    let skillId=null,previewRank=null,drag=null,cancelledSource=null;
+    let skillId=null,previewRank=null;
     function closeSkill(){cancelDrag();skillId=null;previewRank=null;}
     function loadoutHint(){
       return bridge.canEdit()?'Kéo chiêu đã học vào ô 3–6 hoặc kéo giữa hai ô để đổi chỗ.':'Kết thúc giao tranh để thay đổi kỹ năng.';
@@ -250,65 +252,11 @@
       bridge.changed('loadout');refresh();
       $('#skill-update').textContent='Đã cập nhật ô '+(to+3)+'.';
     }
-    function cancelDrag(){
-      if(!drag)return;
-      const {source,pointer,ghost}=drag;drag=null;
-      if(ghost)cancelledSource=source;
-      if(source.hasPointerCapture(pointer))source.releasePointerCapture(pointer);
-      ghost?.remove();source.classList.remove('pc-drag-origin');
-      board.classList.remove('pc-dragging');
-      belt.querySelector('.pc-over')?.classList.remove('pc-over');
-      $('#pc-hint').parentElement.style.removeProperty('height');
-      $('#pc-hint').textContent=loadoutHint();
-    }
-    function dropAt(e){return document.elementFromPoint(e.clientX,e.clientY)?.closest('#skill-loadout [data-drop-slot]');}
-    board.addEventListener('pointerdown',e=>{
-      cancelledSource=null;
-      const source=e.target.closest('[data-drag-skill]');
-      if(!source||drag||!e.isPrimary||e.button!==0||!bridge.canEdit())return;
-      source.setPointerCapture(e.pointerId);
-      drag={source,pointer:e.pointerId,x:e.clientX,y:e.clientY,id:source.dataset.dragSkill,owner:profile()};
-    });
-    board.addEventListener('pointermove',e=>{
-      if(!drag||drag.pointer!==e.pointerId)return;
-      if(!drag.ghost){
-        if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;
-        root.RemnantUI.hideTooltip();
-        const ghost=drag.source.querySelector('.pc-art').cloneNode(true);
-        ghost.classList.add('pc-ghost');ghost.setAttribute('aria-hidden','true');
-        document.body.append(ghost);drag.ghost=ghost;
-        // Keep the drop targets still when the hint changes line count.
-        const row=$('#pc-hint').parentElement;
-        row.style.height=row.getBoundingClientRect().height+'px';
-        drag.source.classList.add('pc-drag-origin');board.classList.add('pc-dragging');
-      }
-      drag.ghost.style.transform=`translate3d(${e.clientX-25}px,${e.clientY-39}px,0) rotate(-6deg)`;
-      const target=dropAt(e);
-      if(target===drag.target)return;
-      drag.target?.classList.remove('pc-over');drag.target=target;target?.classList.add('pc-over');
-      const i=target?Number(target.dataset.dropSlot):-1,from=drag.owner.loadout.indexOf(drag.id);
-      $('#pc-hint').textContent=i<0?'Thả vào ô sáng để gắn kỹ năng. Thả ra ngoài để hủy.':
-        'Ô '+(i+3)+' · '+(from===i?'Giữ nguyên':!drag.owner.loadout[i]?'Gắn kỹ năng':from>=0?'Đổi chỗ':'Thay thế');
-    });
-    board.addEventListener('pointerup',e=>{
-      if(drag?.pointer!==e.pointerId)return;
-      const {owner,id,ghost}=drag,target=dropAt(e);
-      cancelDrag();
-      if(ghost&&target&&owner===profile())assignSkill(id,Number(target.dataset.dropSlot));
-    });
-    for(const type of ['pointercancel','lostpointercapture'])board.addEventListener(type,e=>{if(e.pointerId===drag?.pointer)cancelDrag();});
-    board.addEventListener('dragstart',e=>e.preventDefault());
-    board.addEventListener('contextmenu',e=>{if(e.target.closest('[data-drag-skill]'))e.preventDefault();});
-    addEventListener('blur',cancelDrag);
-    board.addEventListener('keydown',e=>{
-      const source=e.target.closest('[data-drag-skill]');
-      if(!source||e.altKey||e.ctrlKey||e.metaKey||!/^([3-6])$/.test(e.key))return;
-      e.preventDefault();assignSkill(source.dataset.dragSkill,Number(e.key)-3);
-      belt.querySelector(`[data-drop-slot="${Number(e.key)-3}"]`)?.focus();
-    });
+    $('#pc-hint').setAttribute('data-loadout-hint','');
+    const cancelDrag=root.RemnantUI.bindLoadout(board,bridge,()=>profile().loadout,assignSkill,loadoutHint);
     board.addEventListener('click',e=>{
       const button=e.target.closest('button');if(!button)return;
-      if(e.detail&&button===cancelledSource)return;
+
       const {learn,talent,showSkill,previewRank:preview}=button.dataset;
       if(learn)return learnSkill(learn);
       if(preview){inspectSkill(skillId,Number(preview));inspector.querySelector(`[data-preview-rank="${preview}"]`).focus({preventScroll:true});return;}
@@ -361,7 +309,7 @@
     document.addEventListener('keydown',event=>{if(event.key==='Escape'){cancelDrag();itemId=null;if(view==='character'&&profile())renderInventory();}});
     $('#workspace-change-character').addEventListener('click',()=>bridge.creator());
     globalThis.RemnantUI.registerPopup('equipment-bubble',(restore=false)=>{const id=itemId;itemId=null;if(profile())renderInventory();else $('#equipment-bubble').hidden=true;if(restore&&id)$(`[data-item="${id}"]`)?.focus();});
-    return {friends,refresh,show,openEquipment(id){const item=P.ownedItems(profile()).find(i=>i.id===id);if(!item)return;slot=item.slot;itemId=id;show('character');},get view(){return view;},reset(){slot='weapon';itemId=null;closeSkill();show('character');}};
+    return {friends,refresh,show,toggleEquipment,openEquipment(id){const item=P.ownedItems(profile()).find(i=>i.id===id);if(!item)return;records.reset();slot=item.slot;itemId=id;show('character');},get view(){return view;},reset(){records.reset();slot='weapon';itemId=null;closeSkill();show('character');}};
   }
   function createCreatorPreview(){
     if(!$('#creator-skill-preview'))document.body.insertAdjacentHTML('beforeend',`<div id="creator-skill-preview" class="world-modal-overlay creator-tree-overlay" role="dialog" aria-modal="true" aria-labelledby="creator-tree-title" hidden><section class="world-dialog creator-tree-dialog"><header class="creator-tree-header"><div id="creator-tree-identity"></div><button type="button" class="bubble-close" id="close-creator-tree" aria-label="Đóng xem trước cây kỹ năng">×</button></header><div class="creator-tree-toolbar"><p>Thử tự do bậc 1–5 · Chỉ số mẫu Lv1, chưa trang bị.</p><div><span id="creator-tree-points" aria-live="polite"></span><button type="button" id="reset-creator-tree">Đặt lại điểm mẫu</button></div></div><div class="creator-tree-body"><div class="creator-tree-scroll" tabindex="0" aria-label="Cây kỹ năng xem trước"><div id="creator-tree-canvas"><svg id="creator-tree-connections" aria-hidden="true"></svg><div id="creator-tree-tiers"></div></div></div><aside id="creator-tree-detail" class="creator-tree-detail" aria-label="Thông tin kỹ năng đang xem" tabindex="0"></aside></div><footer class="creator-tree-footer"><span>Điểm mẫu chỉ dùng để xem trước.</span><button type="button" id="done-creator-tree">Trở lại chọn class</button></footer></section></div>`);

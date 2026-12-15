@@ -961,7 +961,7 @@ for(const retired of [true,false]){
    foes:random=>Array.from({length:3},()=>TOMB_FOES[Math.floor(random()*TOMB_FOES.length)])})),
   {name:FOES[TOMB_BOSS].name,...tombPoint(4.5),foes:[TOMB_BOSS],icon:'♛'}
  ],
- battleLoot:(...args)=>root.RemnantEconomy.tombBattleLoot(...args),
+ battleLoot:(level,boss,pack,random)=>root.RemnantEconomy.tombBattleLoot(level,boss,random),
  chestLoot:(...args)=>root.RemnantEconomy.tombChestLoot(...args)
 });
 }

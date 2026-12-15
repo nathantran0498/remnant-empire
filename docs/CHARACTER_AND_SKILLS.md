@@ -33,11 +33,11 @@ V0.11 cân lại chỉ số, sát thương, hồi Máu và Khiên theo CLASS_BAL
 
 V0.13.4: xem trước trang bị bằng hover/focus/chọn. Dòng chỉ số giữ giá trị đang áp dụng; bên trái hiện ↑ xanh hoặc ↓ đỏ kèm độ chênh nhỏ hơn. Tính tổng trước/sau bằng cùng bộ tính chỉ số của nhân vật, thay đúng slot và bỏ chỉ số món cũ, không chỉ trừ hai dòng gốc. Không đổi/save trang bị khi so sánh. Không hiện chênh nếu số sau định dạng không đổi; khi equip xong hoặc đóng/chuyển slot thì xóa preview. Chọn món đang mặc không hiện thay đổi.
 
-## Danh mục và túi đồ · v0.15.0
+## Túi đồ và trang bị
 
-Danh mục mới theo [ITEM.docx](EQUIPMENT_CATALOG.md), có yêu cầu cấp/class và75 mẫu. Nhân vật mới bắt đầu với túi trang bị rỗng; mua Common ở Arch. Bộ sinh sáu độ hiếm và pool phụ được giữ cho hệ thống đồ rơi về sau; shop không bán các độ hiếm khác.
+Túi đồ có bộ lọc nhóm và độ hiếm, tìm kiếm, đánh dấu sao và phân trang. Chọn trang bị để xem chỉ số, so sánh với món đang mặc cùng vị trí, mặc hoặc tháo. Chọn vật phẩm tiêu hao để gắn vào ô 7, 8, 9 hoặc 0.
 
-`gearCounts` là số lượng sở hữu, tách khỏi danh mục; một món đang mặc chiếm một đơn vị. Trang bị không thuộc túi, sai class hoặc thiếu cấp không được mặc và không cộng chỉ số. Từ v0.18.15, toàn bộ đồ ngoài ITEM bị xóa khỏi cả túi và ô đang mặc trong save thường và mọi class thử nghiệm, không chuyển đổi hay hoàn tiền. Danh mục chỉ có 75 mẫu ITEM × 6 độ hiếm; không còn bộ sinh hoặc tự cấp đồ mẫu cũ. Các món ITEM đang sở hữu giữ nguyên số lượng, dòng phụ và điều kiện mặc.
+Mỗi trang bị chiếm một ô, kể cả khi trùng tên, độ hiếm, chỉ số và cấp cường hóa. Khi đọc dữ liệu cũ, game tách các bản trùng trong `gearCounts`, giữ mã gốc cho món đang mặc và thêm `~copy-N` cho từng bản còn lại. Phần này nằm trước thông tin luyện hóa và cường hóa để giữ nguyên chỉ số. Bán, phân giải hoặc nâng cấp chỉ tác động đến món đã chọn. Thuốc và nguyên liệu vẫn cộng dồn theo loại.
 
 
 V0.24.6: Cường Lực (Fighter) cộng2 Sức mạnh mỗi bậc: +2 / +4 / +6 / +8 / +10, tối đa5 bậc. Giữ điều kiện học, giá1 điểm/bậc và bậc trong save; bảng chỉ số và chiến đấu tự tính lại theo mức mới.

@@ -123,7 +123,7 @@ begin
   select save_data->'character' into c from public.rote_saves where user_id=me;
   if coalesce((c->>'level')::int,0) not between required_level and 105 or rote_private.is_dungeon(c#>>'{world,zoneId}') or c#>>'{ranked,current,status}'='active' then return '{"error":"level"}';end if;
   member_id:=c#>>'{companions,activeId}';member:=c#>'{companions,roster}'->member_id;
- team:=jsonb_build_object('name',left(c->>'name',24),'gender',c->>'gender','classId',c->>'classId',
+ team:=jsonb_build_object('titleId',left(c#>>'{achievements,title}',32),'name',left(c->>'name',24),'gender',c->>'gender','classId',c->>'classId',
  'level',c->'level','ranks',c->'ranks','loadout',c->'loadout','equipment',c->'equipment',
  'companion',case when member->>'unlocked'='true' then jsonb_build_object('id',member_id,
  'level',member->'level','ranks',member->'ranks','basicRank',member->'basicRank',
@@ -289,7 +289,7 @@ begin
  select jsonb_agg(jsonb_build_object('id',i.room,'dungeon',a.dungeon,'name',p.handle,'size',(select count(*) from seats where room=i.room)))
   into invitations from invites i join parties a on a.id=i.room join players p on p.player=a.leader
   where i.guest=me and i.expires>now() and a.phase='lobby' and exists(select from friendships where accepted and me in(sender,recipient) and a.leader in(sender,recipient));
- select jsonb_agg(jsonb_build_object('handle',p.handle,'zone',l.zone,'x',l.x,'y',l.y,'battle',l.fighting,
+ select jsonb_agg(jsonb_build_object('handle',p.handle,'titleId',left(s.save_data#>>'{character,achievements,title}',32),'zone',l.zone,'x',l.x,'y',l.y,'battle',l.fighting,
    'classId',s.save_data#>>'{character,classId}','gender',s.save_data#>>'{character,gender}','level',s.save_data#>'{character,level}'))
  into neighbors from friendships f join players p on p.player=case when f.sender=me then f.recipient else f.sender end
  join locations l on l.player=p.player join public.rote_saves s on s.user_id=p.player

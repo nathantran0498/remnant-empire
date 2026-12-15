@@ -67,6 +67,7 @@ function remaining(live,at=root.RemnantClock.now()){
 }
 function syncSeason(p,live){
  if(!live||p.testServer)return 0;
+ root.RemnantAchievements.arena(p,live);
  const s=normalize(p);
  if(s.season!==live.season){
   if(s.current?.status==='active')p.relz=Math.min(root.RemnantEconomy.MAX_RELZ,p.relz+s.current.stake);
@@ -433,9 +434,9 @@ function createUI(bridge){
  }
  function historyRow(row,current=false){
   const rate=row.games?(row.wins*100/row.games).toLocaleString('vi-VN',{maximumFractionDigits:1})+'%':'—';
-  const extra=row.placed&&!current?top50(Array(Math.min(50,row.players)).fill({rating:0}),row.number).filter(b=>b.bot&&b.rating>row.rating).length:0;
+  const position=current?row.position:root.RemnantAchievements.finalPosition(row);
   return `<article class="season-record">${badge(row.number)}<div><b>Mùa ${row.number}${current?' (hiện tại)':''} · ${row.placed?rankAt(row.rating).label:'Chưa phân hạng'}</b><small>${dates(row.number)}</small></div>
-   <span>Thứ hạng<b>${row.placed?'#'+(row.position+extra):'—'}</b></span><span>Điểm<b>${row.placed?E.format(row.rating):'—'}</b></span>
+   <span>Thứ hạng<b>${row.placed?'#'+position:'—'}</b></span><span>Điểm<b>${row.placed?E.format(row.rating):'—'}</b></span>
    <span>Thắng / Trận<b>${row.wins} / ${row.games}</b></span><span>Tỉ lệ thắng<b>${rate}</b></span><span>Thưởng<b>${current?'—':E.format(row.reward)+' Relz'}</b></span></article>`;
  }
  function panel(p,s){

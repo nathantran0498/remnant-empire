@@ -1,6 +1,6 @@
-# Lò chế tạo Arch · v0.43.4
+# Lò rèn Arch và Mustafa
 
-Thay lựa chọn Cường hóa bằng **Chế tạo**. Popup dùng phong cách game, hai tab folder **Hợp thành / Chế tạo**, nút quay lại hội thoại Arch và Thoát. Mua, Bán và lựa chọn nhiệm vụ giữ nguyên; Khảm nạm tiếp tục khóa.
+Tới gần Arch hoặc Mustafa và chọn **Mua/Bán** để mở túi đồ bên trái và danh mục trang bị bên phải. Mỗi bên có bộ lọc và tìm kiếm riêng. Chọn **Chế tạo** để hợp thành nguyên liệu hoặc chế tạo trang bị. Cường hóa và Luyện hóa có mục riêng.
 
 ## Nguyên liệu và hợp thành
 
@@ -62,7 +62,7 @@ Bảng tỷ lệ hiển thị một chữ số thập phân trước khi chế t
 
 ## Lưu và túi đồ
 
-`world.materials` chứa nguyên liệu: `wood`, `stone`, `copper`, `hide`, `gem` và `industrial-{wood|stone|copper|hide|gem}-{1..5}`. `MATERIALS` chứa cả nguyên liệu thô/công nghiệp; `RESOURCES` vẫn chỉ có ba loại xuất hiện trên bản đồ. Tải lại, đổi khu vực, nhận XP và tiếp tục nhân vật giữ nguyên nguyên liệu/đồ đã tạo. Túi đồ chỉ hiện số lượng dương, màu tên theo độ hiếm và bubble vật phẩm thống nhất. Chưa có giá bán Da/Ngọc và nguyên liệu công nghiệp, nên cửa hàng không liệt kê chúng trong đồ bán.
+Nguyên liệu lưu trong `world.materials`, cộng dồn theo loại và bậc. Nguyên liệu có thể bán tại NPC với giá 1 Relz mỗi đơn vị. Thành phẩm trang bị có ô riêng trong Túi đồ.
 
 
 ## Chỉ số ngẫu nhiên và số dư Relz · v0.33.1
@@ -73,7 +73,7 @@ Bubble trước khi chế tạo chỉ hiện số dòng bổ sung. Sau khi tạo
 
 ## Phân Giải Trang Bị · v0.43.2
 
-Menu Arch:1 Mua /2 Bán /3 Chế tạo /4 Phân Giải Trang Bị /5 Khảm nạm /6 Thoát. Giao diện phân giải có bộ lọc loại trang bị, danh sách có thanh cuộn, xem trước món/nguồn nguyên liệu có thể nhận, xác nhận và hủy theo giao diện game. Không thu Relz. Mỗi lần tiêu hao đúng1 trang bị, nhận đúng1 nguyên liệu; chọn đều giữa hai loại liên quan:
+Chọn **Phân giải trang bị**, lọc theo loại, chọn món và xem trước nguyên liệu trước khi xác nhận. Mỗi lần phân giải dùng một trang bị, nhận một nguyên liệu ngẫu nhiên từ hai loại liên quan và không tốn Relz.
 
 | Trang bị | Có thể nhận1 trong2 loại |
 |---|---|
@@ -84,7 +84,7 @@ Menu Arch:1 Mua /2 Bán /3 Chế tạo /4 Phân Giải Trang Bị /5 Khảm nạ
 
 Từ Lv40, phân giải dùng cặp nguyên liệu tương ứng ở bảng chế tạo, với Đàn Mộc, Đồng Thỏi, Da Tinh Xảo và Thủy Linh Thạch thay các nguyên liệu tương ứng của bậc dưới. Độ hiếm quyết định cấp nguyên liệu nhận được, từ Common cấp 1 đến Legendary cấp 5. Mythic chưa thể phân giải.
 
-Trang bị đang mặc được bảo vệ. Nếu có nhiều bản cùng ID, có thể phân giải bản dư và luôn giữ ít nhất1 bản đang mặc. Hỗ trợ đồ chế tạo có ID riêng, đồ mọi class và mọi cấp đã có trong túi. Xem trước, hủy, đổi nhóm hoặc đóng không trừ trang bị. Khi xác nhận, kiểm tra lại quyền sở hữu và sức chứa trước khi đồng thời trừ món/cộng nguyên liệu. Tiến độ, XP, tiền và bộ trang bị đang mặc giữ nguyên; kết quả được lưu và có trong nhóm Nguyên liệu của Túi đồ.
+Trang bị đang mặc được bảo vệ. Mỗi món trùng tên có ô riêng. Khi xác nhận, game kiểm tra lại món đã chọn và sức chứa. Nguyên liệu nhận được nằm trong nhóm Nguyên liệu của Túi đồ.
 
 Đồng Thỏi và Đàn Mộc cấp 1–5 dùng cùng quy tắc hợp thành 3:1 và phí 5/10/15/20/30 Relz theo cấp thành phẩm. Nguyên liệu thô tương ứng là Quặng đồng và Thô Mộc.
 

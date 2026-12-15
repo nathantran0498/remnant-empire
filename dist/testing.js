@@ -10,10 +10,10 @@ const sessions=new WeakMap();
 function write(storage,key,value){const data=JSON.stringify(value);try{storage.setItem(key,data);sessions.get(storage)?.delete(key);}catch{let cache=sessions.get(storage);if(!cache)sessions.set(storage,cache=new Map());cache.set(key,data);}}
 function read(storage,key){try{let data=sessions.get(storage)?.get(key);if(data===undefined)data=storage.getItem(key);const value=JSON.parse(data||'null');return value&&typeof value==='object'&&!Array.isArray(value)?value:{};}catch{return {};}}
 function profiles(storage){return read(storage,PROFILES_KEY);}
-function inventoryOf(p){return {version:2,...Object.fromEntries(fields.map(key=>[key,{...p[key]}])),materials:{...p.world?.materials},recallStones:count(p.recallStones),companionTokens:count(p.companionTokens),craftSerial:count(p.craftSerial),enhancementSerial:count(p.enhancementSerial)};}
+function inventoryOf(p){return {version:2,...Object.fromEntries(fields.map(key=>[key,{...p[key]}])),materials:{...p.world?.materials},recallStones:count(p.recallStones),companionTokens:count(p.companionTokens),gearSerial:count(p.gearSerial),craftSerial:count(p.craftSerial),enhancementSerial:count(p.enhancementSerial)};}
 function mergeInventory(bag,other){
  for(const field of [...fields,'materials'])for(const [id,value]of Object.entries(other[field]||{}))if(count(value))bag[field][id]=Math.max(count(bag[field][id]),count(value));
- for(const field of ['recallStones','companionTokens','craftSerial','enhancementSerial'])bag[field]=Math.max(count(bag[field]),count(other[field]));
+ for(const field of ['recallStones','companionTokens','gearSerial','craftSerial','enhancementSerial'])bag[field]=Math.max(count(bag[field]),count(other[field]));
 }
 function inventory(storage){
  const existing=read(storage,INVENTORY_KEY);if(existing.version===2)return existing;
@@ -34,8 +34,8 @@ function inventory(storage){
  }
  write(storage,INVENTORY_KEY,bag);write(storage,PROFILES_KEY,saved);return bag;
 }
-function hydrate(p,bag){for(const field of fields)p[field]=copy(bag[field]||{});p.world={...p.world,materials:{...bag.materials}};for(const field of ['recallStones','companionTokens','craftSerial','enhancementSerial'])p[field]=count(bag[field]);return p;}
-function save(p,storage){if(p.testServer!==true)return false;const saved=profiles(storage),bag=inventoryOf(p);p.testRulesVersion=2;E.normalize(p);saved[p.classId]=p;write(storage,INVENTORY_KEY,bag);write(storage,PROFILES_KEY,saved);return true;}
+function hydrate(p,bag){for(const field of fields)p[field]=copy(bag[field]||{});p.world={...p.world,materials:{...bag.materials}};for(const field of ['recallStones','companionTokens','gearSerial','craftSerial','enhancementSerial'])p[field]=count(bag[field]);return p;}
+function save(p,storage){if(p.testServer!==true)return false;p.testRulesVersion=2;E.normalize(p);const saved=profiles(storage),bag=inventoryOf(p);saved[p.classId]=p;write(storage,INVENTORY_KEY,bag);write(storage,PROFILES_KEY,saved);return true;}
 function validLevel(level){return Number.isInteger(level)&&level>=1&&level<=R.MAX_LEVEL;}
 function setLevel(p,level){
  if(p.testServer!==true||!validLevel(level)||level===p.level||p.ranked?.current?.status==='active')return false;

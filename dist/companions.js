@@ -555,7 +555,7 @@ function skillBody(skill,stats,target=null){
 }
 function createUI(bridge){
  const $=s=>root.document.querySelector(s);let detail=null,chosen=null,pane='profile',scrollNotice='',treeFilter='all',treeQuery='',previewRank=null;
- const arrow='<svg class="companion-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>',backArrow='<svg class="companion-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7M7 12h13"/></svg>';
+ const backArrow='<svg class="companion-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7M7 12h13"/></svg>';
  if(!$('[data-view="companions"]'))$('[data-view="character"]').insertAdjacentHTML('afterend','<button data-view="companions"><span>⚓</span>Đồng Hành</button>');
  if(!$('#nav-companion-points'))$('[data-view="companions"]').insertAdjacentHTML('beforeend','<b id="nav-companion-points" hidden></b>');
  if(!$('#companions-view'))$('#character-view').insertAdjacentHTML('afterend','<section id="companions-view" class="workspace-view" aria-label="Đồng Hành" hidden><div id="companion-content"></div></section>');
@@ -626,71 +626,104 @@ function createUI(bridge){
  function scrolls(p,id,canEdit){const E=root.RemnantEconomy;return `<section class="companion-scrolls" aria-label="Cuộn Sách Tri Thức"><div class="companion-scroll-heading"><h3>Cuộn Sách Tri Thức</h3><span>XP Đồng Hành</span></div><div class="companion-scroll-grid">${Object.values(E.KNOWLEDGE_SCROLLS).map(item=>{const count=integer(p.knowledgeScrolls?.[item.id]),reason=!canEdit?'Kết thúc giao tranh để sử dụng.':scrollUseReason(p,id,item.id),color=root.RemnantProgression.RARITIES.find(r=>r.id===item.rarity).color;return `<span class="companion-scroll-wrap" data-scroll-entry="${item.id}" tabindex="0" data-tooltip-style="item" data-tooltip-heading="${esc(item.name)}" data-tooltip="${esc(item.name)}" data-tooltip-html="${esc(E.scrollDetails(item.id)+(reason?'<p>'+esc(reason)+'</p>':''))}"><button class="companion-scroll" data-companion-scroll="${item.id}" style="--rarity:${color}" aria-label="Dùng ${item.name}, +${item.xp} XP, có ${count}" ${reason?'disabled':''}><span class="companion-scroll-art">${root.RemnantItemArt.consumable(item.id)}<b>${count}</b><small>${item.tier}</small></span><strong>+${item.xp} XP</strong></button></span>`;}).join('')}</div><p class="companion-scroll-notice" role="status" aria-live="polite">${esc(scrollNotice)}</p></section>`;}
  function focus(selector){$('#companion-content').querySelector(selector)?.focus({preventScroll:true});}
  function changed(selector){bridge.changed();render();if(selector)focus(selector);}
- function revealSkill(){if(root.matchMedia?.('(max-width:1100px)').matches)$('#companion-skill-detail').scrollIntoView?.({block:'start',behavior:root.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
  function unlockButton(p,d,canEdit){
   const reason=!canEdit?'Kết thúc giao tranh để mở khóa Đồng Hành.':'Cần 1 Lệnh Bài Hiệu Triệu.';
-  return `<button type="button" class="companion-join companion-unlock" data-companion-unlock="${d.id}" aria-label="Mở khóa ${esc(d.name)}" data-tooltip-style="item" data-tooltip="Lệnh Bài Hiệu Triệu" data-tooltip-html="${esc(root.RemnantEconomy.companionTokenDetails())}" ${!canEdit||!p.companionTokens?`disabled aria-description="${reason}"`:''}>Mở khóa</button>`;
+  return `<button type="button" class="companion-unlock" data-companion-unlock="${d.id}" aria-label="Mở khóa ${esc(d.name)}" data-tooltip-style="item" data-tooltip="Lệnh Bài Hiệu Triệu" data-tooltip-html="${esc(root.RemnantEconomy.companionTokenDetails())}" ${!canEdit||!p.companionTokens?`disabled aria-description="${reason}"`:''}>Mở khóa</button>`;
  }
  function tokenBalance(p){
   const {id,name}=root.RemnantEconomy.COMPANION_TOKEN;
   return `<span class="companion-token-balance"><span class="companion-token-icon">${root.RemnantItemArt.consumable(id)}</span><span>${name}</span><b data-companion-token-count>${root.RemnantEconomy.format(p.companionTokens)}</b></span>`;
  }
+ let rosterTab='all',rosterQuery='',sortBy='name';
+ const content=$('#companion-content'),hint=()=> 'Kéo kỹ năng vào ô 3–6. Kéo giữa hai ô để đổi chỗ.';
+ const cancelDrag=root.RemnantUI.bindLoadout(content,bridge,()=>state(bridge.profile(),detail).loadout,(id,index)=>{
+  const p=bridge.profile();
+  if(!detail||$('#companions-view').hidden||!bridge.canEdit()||nodeById(id)?.ownerId!==detail||!assign(p,id,index))return;
+  chosen=id;previewRank=null;changed(`[data-companion-slot="${index}"]`);
+ },hint);
+ function renderRoster(p,party,canEdit){
+  const U=root.RemnantUI,states=party.roster,active=CATALOG[party.activeId];
+  const tabs=[['all','Tất cả',()=>true],['open','Đã mở',s=>s.unlocked],['points','Còn điểm',s=>s.unlocked&&points(s)>0],['locked','Chưa mở',s=>!s.unlocked]];
+  const all=Object.values(CATALOG),match=tabs.find(t=>t[0]===rosterTab)[2];
+  const rows=all.filter(d=>match(states[d.id])&&U.fold(d.name+' '+d.role).includes(U.fold(rosterQuery))).sort((a,b)=>{
+   const x=states[a.id],y=states[b.id];
+   return Number(y.unlocked)-Number(x.unlocked)||(sortBy==='level'?y.level-x.level:sortBy==='points'?points(y)-points(x):0)||a.name.localeCompare(b.name,'vi');
+  });
+  content.innerHTML=`<header class="hub-head">${U.heading('party','Đồng hành')}
+   ${active?`<button data-companion="${active.id}">Trong đội · <b>${esc(active.name)}</b></button>`:'<span>Chưa vào đội</span>'}${tokenBalance(p)}</header>
+   <div class="hub-tools roster-tools"><nav class="hub-tabs" aria-label="Lọc đồng hành">${tabs.map(([id,label,test])=>`<button data-roster-tab="${id}" aria-pressed="${id===rosterTab}">${label} <small>${all.filter(d=>test(states[d.id])).length}</small></button>`).join('')}</nav>
+   <input type="search" data-roster-search placeholder="Tìm đồng hành…" aria-label="Tìm đồng hành" value="${esc(rosterQuery)}"><select data-roster-sort aria-label="Sắp xếp đồng hành">${[['name','Tên A – Z'],['level','Cấp ↓'],['points','Điểm ↓']].map(([id,name])=>`<option value="${id}" ${id===sortBy?'selected':''}>${name}</option>`).join('')}</select></div>
+   <div class="roster-grid">${rows.map(d=>{
+    const s=states[d.id],joined=d===active,spare=s.unlocked?points(s):0;
+    return `<article class="roster-card ${joined?'joined':''} ${s.unlocked?'':'sealed'}" data-companion-card="${d.id}">
+      <button data-companion="${d.id}" aria-label="Xem ${esc(d.name)}"><img src="${esc(d.portrait)}" alt="" decoding="async">
+       <small>${s.unlocked?'Lv.'+s.level:'Chưa mở'}</small><strong>${esc(d.name)}</strong><span>${esc(d.role)}</span></button>
+      ${spare?`<b class="spare" data-companion-points="${d.id}" data-tooltip="${spare} điểm kỹ năng chưa dùng">+${spare}</b>`:''}
+      ${s.unlocked?`<button data-party="${d.id}" aria-label="${joined?'Rời đội':'Vào đội'} · ${d.name}" ${canEdit?'':'disabled'}>${joined?'✓ Trong đội · Rời đội':'+ Vào đội'}</button>`:unlockButton(p,d,canEdit)}
+     </article>`;
+   }).join('')||'<p>Không có đồng hành phù hợp.</p>'}</div>
+   <p class="roster-note"><b>+3</b> Điểm kỹ năng chưa dùng · Mở khóa bằng 1 Lệnh Bài Hiệu Triệu.</p>`;
+ }
  function skillRow(p,id,s,can,node=null){
   const key=node?.id||'attack',rank=node?s.ranks[key]||0:s.basicRank,max=node?MAX_SKILL_RANK:MAX_BASIC_RANK;
-  const skill=node?ability(p,key,Math.max(1,rank)):basic(id,s.basicRank);
-  const reason=learnReason(p,key,id),locked=node&&s.level<node.level;
-  const label=node?`Lv.${node.level} · ${node.activation==='passive'?'Bị động':'Chủ động'}`:'Đòn thường · Luôn có';
-  const marks=Array.from({length:max},(_,i)=>`<i class="${i<rank?'filled':''}"></i>`).join('');
-  return `<div class="companion-node ${node?'':'basic'} ${chosen===key?'is-selected':''} ${locked?'node-locked':''} ${rank?'node-learned':''} ${node?.activation==='passive'?'node-passive':'node-active'}" data-node-level="${node?.level||1}">
-   <button ${node?`data-companion-skill="${key}"`:'data-companion-basic'} aria-pressed="${chosen===key}" ${tip(skill)}>${R.skillIconHTML(skill)}<span>${skill.name}<small>${label}<span class="companion-rank-readout">${rank}/${max}</span><span class="companion-rank-marks" aria-label="Bậc ${rank} trên ${max}">${marks}</span></small></span></button>
-   <button class="companion-learn" data-companion-learn="${key}" aria-label="Nâng ${skill.name}" ${reason||!can?'disabled':''} data-tooltip-heading="${esc(skill.name)}" data-tooltip="${esc(reason||'Dùng 1 điểm để học hoặc nâng kỹ năng')}">+</button>
-  </div>`;
+  const skill=node?ability(p,key,Math.max(1,rank)):basic(id,s.basicRank),passive=node?.activation==='passive',locked=node&&s.level<node.level;
+  const slot=s.loadout.indexOf(key);
+  return `<button ${node?`data-companion-skill="${key}"`:'data-companion-basic'} aria-pressed="${chosen===key}" ${tip(skill)}
+   aria-label="${esc(skill.name)} · Bậc ${rank}/${max}${passive?' · Nội tại':''}" ${node&&can&&!passive&&rank?'data-drag-skill="'+key+'" aria-keyshortcuts="3 4 5 6"':''}>
+   <span class="pc-art ${locked?'sealed':''}">${R.skillIconHTML(skill)}${passive?'<b class="passive-tag">P</b>':''}${slot>=0?'<small>'+(slot+3)+'</small>':''}</span>
+   <i>${Array.from({length:max},(_,i)=>`<i class="${i<rank?'lit':''}"></i>`).join('')}</i>${node?'Lv.'+node.level:'Thường'}</button>`;
  }
  function render(){
-  const p=bridge.profile();if(!p)return;const party=normalize(p),host=$('#companion-content'),canEdit=bridge.canEdit(),treeScroll=host.querySelector('.companion-tree')?.scrollTop||0,oldInspector=host.querySelector('#companion-skill-detail'),inspectorScroll=oldInspector?.dataset.inspectedSkill===chosen?oldInspector.scrollTop:0;
-  if(!detail){
-   const member=party.activeId&&CATALOG[party.activeId],available=Object.values(party.roster).filter(s=>s.unlocked).length;
-   host.innerHTML=`<header class="companion-page-heading"><div><span class="eyebrow">HÀNH TRÌNH / ĐỒNG HÀNH</span><h1>Đồng Hành</h1><p>Chọn một người đồng hành bước vào trận chiến cùng bạn.</p></div><div class="companion-roster-meta">${tokenBalance(p)}<span class="companion-count">${available} đã mở khóa</span></div></header><section class="companion-party-summary" aria-label="Đội hình hiện tại"><span class="companion-summary-icon">${member?portrait(member.id):root.RemnantRules.skillIconHTML(basic())}</span><div><span class="eyebrow">ĐỘI HÌNH HIỆN TẠI · ${member?'1':'0'}/1</span><strong>${member?member.name:'Chưa có đồng hành trong đội'}</strong><small>${member?`Cấp ${party.roster[member.id].level} · Sẵn sàng cùng bạn chiến đấu`:available?'Bấm Vào Đội trên chân dung để chọn người đồng hành.':'Nhận Lệnh Bài Hiệu Triệu khi hoàn thành Chính tuyến 1.'}</small></div>${member?`<button class="companion-secondary" data-companion="${member.id}">Xem hồ sơ ${arrow}</button>`:'<span class="companion-capacity">Tối đa 1 đồng hành</span>'}</section><div class="companion-roster-heading"><h2>Danh sách đồng hành</h2><span>${Object.keys(CATALOG).length} nhân vật</span></div><div class="companion-grid">${Object.values(CATALOG).sort((a,b)=>Number(party.roster[b.id].unlocked)-Number(party.roster[a.id].unlocked)||a.name.localeCompare(b.name,'vi',{sensitivity:'base'})||a.id.localeCompare(b.id)).map(d=>{const s=party.roster[d.id],active=party.activeId===d.id,spare=s.unlocked?points(s):0;return `<article data-companion-card="${d.id}" class="companion-card ${s.unlocked?'':'is-locked'} ${spare?'has-skill-points':''}"><div class="companion-art-wrap"><button class="companion-open" data-companion="${d.id}" aria-label="Xem ${d.name}">${portrait(d.id)}</button><span class="companion-status ${active?'in-party':''}">${!s.unlocked?'Chưa mở khóa':active?'Đang trong đội':'Sẵn sàng'}</span>${active?'<i class="equipped-dot companion-party-dot" aria-label="Đang trong đội"></i>':''}${spare?`<span class="companion-skill-alert" tabindex="0" data-companion-points="${d.id}" data-tooltip-heading="Điểm kỹ năng chưa dùng" data-tooltip="${esc(d.name)} còn ${spare} điểm kỹ năng chưa dùng."><i aria-hidden="true">✦</i> ${spare} điểm</span>`:''}${s.unlocked?`<button class="companion-join" data-party="${d.id}" ${!canEdit?'disabled':''}>${active?'Rời Đội':'+ Vào Đội'}</button>`:unlockButton(p,d,canEdit)}</div><button class="companion-card-name" data-companion="${d.id}"><span><strong>${d.name}</strong><small>${d.role}</small></span>${arrow}</button><div class="companion-card-footer"><span>Lv.${s.level}</span><span>${spare?`${spare} điểm chưa dùng`:s.unlocked?'Đã dùng hết điểm':'Cần 1 Lệnh Bài'}</span></div></article>`;}).join('')}</div>`;
-   return;
-  }
+  cancelDrag();
+  const p=bridge.profile();if(!p)return;const party=normalize(p),host=content,canEdit=bridge.canEdit();
+  if(!detail)return renderRoster(p,party,canEdit);
   const s=party.roster[detail],d=CATALOG[detail],values=stats(p,detail),can=canEdit&&s.unlocked,active=party.activeId===detail;
-  const nodes=nodesFor(detail),selected=nodes.find(n=>n.id===chosen),equippable=selected?.activation==='active'&&(s.ranks[chosen]||0)>0;
-  const matches=(name,activation)=>!treeQuery||name.toLocaleLowerCase('vi').includes(treeQuery.toLocaleLowerCase('vi')),shown=nodes.filter(n=>(treeFilter==='all'||(treeFilter==='passive')===(n.activation==='passive'))&&matches(n.name)),showBasic=treeFilter!=='passive'&&matches(basic(detail).name),ceiling=Math.max(...nodes.map(n=>n.level));
-  host.innerHTML=`
-   <header class="companion-detail-heading"><button class="companion-back companion-secondary" data-companion-back>${backArrow}<span>Đồng Hành</span></button><div class="companion-heading-title"><h1>${d.name}</h1><p>${d.role}</p></div><label class="companion-switch"><span>Chuyển hồ sơ</span><select data-companion-switch aria-label="Chọn đồng hành">${Object.values(CATALOG).sort((a,b)=>Number(party.roster[b.id].unlocked)-Number(party.roster[a.id].unlocked)||a.name.localeCompare(b.name,'vi')).map(c=>`<option value="${c.id}" ${detail===c.id?'selected':''}>${esc(c.name)} · ${party.roster[c.id].unlocked?'Lv.'+party.roster[c.id].level:'Chưa mở khóa'}</option>`).join('')}</select></label><span class="companion-heading-state ${active?'in-party':''}"><i></i>${active?'Đang trong đội':s.unlocked?'Chưa vào đội':'Chưa mở khóa'}</span></header>
-   <div class="companion-detail-tabs" role="tablist" aria-label="Đi tới khu vực"><button role="tab" id="companion-tab-profile" data-companion-tab="profile" tabindex="${pane==='profile'?0:-1}" aria-controls="companion-profile" aria-selected="${pane==='profile'}">Hồ sơ</button><button role="tab" id="companion-tab-skills" data-companion-tab="skills" tabindex="${pane==='skills'?0:-1}" aria-controls="companion-workbench" aria-selected="${pane==='skills'}">Kỹ năng <span>${points(s)}</span></button><button role="tab" data-companion-tab="preview" tabindex="${pane==='preview'?0:-1}" aria-controls="companion-skill-detail" aria-selected="${pane==='preview'}">Chi tiết</button></div>
-   <div class="companion-detail ${s.unlocked?'':'is-locked'}" data-companion-pane="${pane}">
-    <div id="companion-profile" class="companion-profile">
-     <section class="companion-portrait-card"><div class="companion-splash"><img class="companion-full-portrait" src="${esc(d.portrait)}" alt="Chân dung ${esc(d.name)}" decoding="async"></div><div class="companion-profile-meta"><div class="companion-profile-level"><span>Lv.${s.level}</span>${s.unlocked?`<button data-party="${detail}" ${!can?'disabled':''}>${active?'Rời Đội':'Vào Đội'}</button>`:unlockButton(p,d,canEdit)}</div>${progress(s)}${scrolls(p,detail,canEdit)}${p.testServer?`<div class="companion-test-level"><label for="companion-test-level">Cấp thử nghiệm</label><input id="companion-test-level" type="number" min="1" max="${R.MAX_LEVEL}" step="1" value="${s.level}" inputmode="numeric" ${!canEdit?'disabled':''}><button data-companion-test-level ${!canEdit?'disabled':''}>Áp dụng</button></div>`:''}${s.unlocked?'':`<p class="companion-unlock-hint">Cần 1 Lệnh Bài Hiệu Triệu · Đang có ${root.RemnantEconomy.format(p.companionTokens)}.</p>`}</div></section>
-     <section class="companion-stat-panel"><div class="companion-panel-heading"><h2>Chỉ số</h2><span>Gồm trang bị & bị động</span></div><div class="companion-stat-grid">${statSchema(detail).map(([key,label,help])=>`<div class="stat-row" tabindex="0" data-tooltip-heading="${label}" data-tooltip="${esc(help)}"><span>${label}</span><b data-companion-stat="${key}">${key==='speed'?R.round2(values[key])+' m':root.RemnantProgression.formatStat(key,values[key])}</b></div>`).join('')}</div></section>
-    </div>
-    <section id="companion-workbench" class="companion-skills companion-workbench">
-     ${G.panel(p,detail,s,canEdit)}
-     <section class="companion-loadout-panel" aria-label="Kỹ năng mang theo"><div><h3>Mang vào chiến đấu</h3><span>4 kỹ năng chủ động</span></div><div class="companion-loadout">${s.loadout.map((id,i)=>{const a=ability(p,id);return `<button data-companion-slot="${i}" class="${equippable?'can-equip':''}" aria-label="Ô ${i+3}: ${a?a.name:'Chưa gắn kỹ năng'}" ${a?tip(a):''} ${!can?'disabled':''}><span class="companion-slot-icon">${a?R.skillIconHTML(a):'<span class="companion-slot-plus">+</span>'}<small>${i+3}</small></span><span class="companion-slot-name">${a?a.name:'Ô trống'}</span></button>`;}).join('')}</div><p class="companion-loadout-hint ${equippable?'is-actionable':''}" aria-live="polite">${equippable?`Chọn ô 3–6 để gắn <b>${esc(selected.name)}</b>.`:''}</p></section>
-     <div class="companion-learning-layout">
-      <section class="companion-skill-list" aria-label="Cây kỹ năng"><div class="companion-list-title"><div><h3>Cây kỹ năng</h3><span>${nodes.length} kỹ năng · Lv.1–${ceiling}</span></div><span class="companion-points-label"><b class="companion-points">${points(s)}</b> điểm</span></div><div class="companion-tree-tools"><div class="companion-tree-filters" role="group" aria-label="Lọc kỹ năng">${[['all','Tất cả'],['active','Chủ động'],['passive','Bị động']].map(([id,name])=>`<button data-companion-filter="${id}" aria-pressed="${treeFilter===id}">${name}</button>`).join('')}</div><input type="search" data-companion-search aria-label="Tìm kỹ năng" placeholder="Tìm kỹ năng…" value="${esc(treeQuery)}"></div><div class="companion-tree" tabindex="0" aria-label="Danh sách kỹ năng">${showBasic?skillRow(p,detail,s,can):''}${shown.map(n=>skillRow(p,detail,s,can,n)).join('')}${!shown.length&&!showBasic?'<p class="companion-tree-empty">Không có kỹ năng phù hợp.</p>':''}</div></section>
-      <aside id="companion-skill-detail" class="companion-skill-inspector" data-inspected-skill="${chosen||''}" aria-label="Chi tiết kỹ năng"><div class="companion-inspector-header"><span>Xem kỹ năng</span><button class="companion-inspector-back companion-secondary" data-companion-tree>${backArrow} Cây kỹ năng</button></div>${chosen?skillDetail(p,chosen,can):'<p class="companion-inspector-empty">Chọn kỹ năng để xem chi tiết.</p>'}</aside>
-     </div>${!canEdit?'<p class="companion-edit-note">Hoàn thành giao tranh để chỉnh đội hình và kỹ năng.</p>':''}
-    </section>
-   </div>`;
-  host.querySelector('.companion-tree').scrollTop=treeScroll;host.querySelector('#companion-skill-detail').scrollTop=inspectorScroll;
+  const matches=name=>root.RemnantUI.fold(name).includes(root.RemnantUI.fold(treeQuery));
+  const shown=nodesFor(detail).filter(n=>(treeFilter==='all'||(treeFilter==='passive')===(n.activation==='passive'))&&matches(n.name));
+  const showBasic=treeFilter!=='passive'&&matches(basic(detail).name);
+  host.innerHTML=`<header class="hub-head ally-head"><button data-companion-back>${backArrow} Đồng hành</button>
+    <div><h1>${esc(d.name)}</h1><small>${esc(d.role)}</small></div>
+    ${s.unlocked?`<button data-party="${detail}" ${!can?'disabled':''}>${active?'✓ Rời đội':'+ Vào đội'}</button>`:unlockButton(p,d,canEdit)}
+    <div class="hub-tools"><button data-cycle="-1" aria-label="Đồng hành trước">‹</button>
+    <select data-companion-switch aria-label="Chọn đồng hành">${Object.values(CATALOG).sort((a,b)=>Number(party.roster[b.id].unlocked)-Number(party.roster[a.id].unlocked)||a.name.localeCompare(b.name,'vi')).map(c=>`<option value="${c.id}" ${detail===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+    <button data-cycle="1" aria-label="Đồng hành sau">›</button></div></header>
+    <nav class="hub-tabs ally-tabs">${[['profile','Hồ sơ'],['stats','Chỉ số'],['skills','Kỹ năng']].map(([id,text])=>`<button data-companion-tab="${id}" aria-pressed="${pane===id}">${text}</button>`).join('')}</nav>
+    <div class="ally-layout" data-pane="${pane}">
+     <section id="companion-profile" class="hub-box"><button class="ally-cover" data-portrait aria-label="Xem toàn bộ chân dung"><img class="${s.unlocked?'':'sealed'}" src="${esc(d.portrait)}" alt="${esc(d.name)}"><span>⛶</span></button>
+     ${progress(s)}${scrolls(p,detail,canEdit)}
+     ${p.testServer?`<div class="companion-test-level"><label for="companion-test-level">Cấp thử nghiệm</label><input id="companion-test-level" type="number" min="1" max="${R.MAX_LEVEL}" step="1" value="${s.level}" inputmode="numeric" ${!canEdit?'disabled':''}><button data-companion-test-level ${!canEdit?'disabled':''}>Áp dụng</button></div>`:''}
+     ${s.unlocked?'':`<p>Cần 1 Lệnh Bài Hiệu Triệu · Có ${root.RemnantEconomy.format(p.companionTokens)}.</p>`}</section>
+     <div class="ally-stats"><section class="hub-box"><h3>Chỉ số</h3>${statSchema(detail).map(([key,label,help])=>`<div tabindex="0" data-tooltip-heading="${label}" data-tooltip="${esc(help)}"><span>${label}</span><b data-companion-stat="${key}">${key==='speed'?R.round2(values[key])+' m':root.RemnantProgression.formatStat(key,values[key])}</b></div>`).join('')}</section>
+     ${G.panel(p,detail,s,canEdit)}</div>
+     <section id="companion-workbench">
+      <div class="hub-box ally-belt"><h3>Mang vào chiến đấu</h3><div>${s.loadout.map((id,i)=>{
+       const a=ability(p,id);return `<button data-companion-slot="${i}" data-drop-slot="${i}" ${a&&can?'data-drag-skill="'+id+'" aria-keyshortcuts="3 4 5 6"':''} aria-label="Ô ${i+3}: ${a?a.name:'Chưa gắn kỹ năng'}" ${a?tip(a):''}><span class="pc-art">${a?R.skillIconHTML(a):'＋'}</span><small>${i+3}</small></button>`;
+      }).join('')}</div><p data-loadout-hint aria-live="polite">${hint()}</p></div>
+      <div class="hub-box"><div class="hub-tools"><h3>Kỹ năng</h3><b>${points(s)} điểm</b><input type="search" data-companion-search aria-label="Tìm kỹ năng" placeholder="Tìm chiêu…" value="${esc(treeQuery)}">
+      <select data-tree-filter aria-label="Lọc kỹ năng">${[['all','Tất cả'],['active','Chủ động'],['passive','Nội tại']].map(([id,label])=>`<option value="${id}" ${id===treeFilter?'selected':''}>${label}</option>`).join('')}</select></div>
+      <div class="ally-tree">${showBasic?skillRow(p,detail,s,can):''}${shown.map(n=>skillRow(p,detail,s,can,n)).join('')}${!shown.length&&!showBasic?'<p>Không có kỹ năng phù hợp.</p>':''}</div>
+      <aside id="companion-skill-detail" aria-label="Chi tiết kỹ năng">${skillDetail(p,chosen,can)}</aside></div>
+      ${!canEdit?'<p>Hoàn thành giao tranh để chỉnh đội hình và kỹ năng.</p>':''}</section>
+    </div>`;
  }
  function skillDetail(p,id,can){
   const isBasic=id==='attack',n=nodeById(id),s=state(p,detail);
   const rank=isBasic?s.basicRank:s.ranks[id]||0,max=isBasic?MAX_BASIC_RANK:MAX_SKILL_RANK;
   const at=r=>isBasic?basic(detail,r):ability(p,id,r);
   const shownRank=previewRank??Math.max(1,rank),skill=at(shownRank),next=shownRank<max?at(shownRank+1):null;
-  const reason=learnReason(p,id,detail),values=stats(p,detail),slots=!isBasic&&rank&&n.activation==='active';
+  const reason=learnReason(p,id,detail),values=stats(p,detail);
   return `<div class="companion-inspector-title">${R.skillIconHTML(skill)}<div><span class="eyebrow">${rank?'BẬC '+rank+' / '+max:'CHƯA HỌC'}</span><h3>${skill.name}</h3></div></div>
    <div class="companion-preview-controls" role="group" aria-label="Xem thử bậc kỹ năng"><span>Xem bậc</span><button data-companion-preview-step="-1" aria-label="Xem bậc trước" ${shownRank===1?'disabled':''}>−</button><b>${shownRank}/${max}</b><button data-companion-preview-step="1" aria-label="Xem bậc sau" ${shownRank===max?'disabled':''}>+</button><button data-companion-preview-current>Hiện tại</button></div>${R.skillMetaHTML(skill)}<section class="companion-current-rank"><h4>${shownRank!==Math.max(1,rank)?'Xem trước · Bậc '+shownRank:rank?'Hiện tại · Bậc '+rank:'Khi học · Bậc 1'} · Lv.${skillRankLevel(id,shownRank)}</h4>${R.skillBodyHTML(skill,values)}</section>
    ${next?`<details class="companion-next-rank"><summary>Bậc tiếp theo · ${shownRank+1} · Lv.${skillRankLevel(id,shownRank+1)}<span>+</span></summary>${R.skillBodyHTML(next,values)}</details>`:''}
    <div class="companion-inspector-actions"><button class="companion-upgrade" data-companion-learn="${id}" ${reason||!can?'disabled':''}>${rank>=max?'Đã đạt bậc tối đa':rank?'Nâng bậc · 1 điểm':'Học kỹ năng · 1 điểm'}</button>${reason&&rank<max?`<p>${esc(reason)}</p>`:''}</div>
-   ${slots?`<div class="companion-assign-actions"><h4>Gắn vào ô chiến đấu</h4><div>${[0,1,2,3].map(i=>`<button data-companion-equip="${i}" ${!can?'disabled':''} aria-label="Gắn ${skill.name} vào ô ${i+3}">Ô ${i+3}${s.loadout[i]===id?' ✓':''}</button>`).join('')}</div></div>`:isBasic?'<p class="companion-inspector-note">Đòn đánh thường luôn ở ô 2. Bậc 1 có sẵn.</p>':n.activation==='passive'?'<p class="companion-inspector-note">Bị động tự áp dụng sau khi học, không chiếm ô kỹ năng.</p>':''}`;
+   ${isBasic?'<p>Đòn đánh thường luôn ở ô 2.</p>':n.activation==='passive'?'<p>Nội tại · Không chiếm ô kỹ năng.</p>':''}`;
  }
  $('#companion-content').addEventListener('click',event=>{
-  const p=bridge.profile(),scroll=event.target.closest('[data-companion-scroll]'),tree=event.target.closest('[data-companion-tree]'),open=event.target.closest('[data-companion]'),back=event.target.closest('[data-companion-back]'),tab=event.target.closest('[data-companion-tab]'),join=event.target.closest('[data-party]'),openLock=event.target.closest('[data-companion-unlock]'),learnButton=event.target.closest('[data-companion-learn]'),basicButton=event.target.closest('[data-companion-basic]'),skill=event.target.closest('[data-companion-skill]'),slot=event.target.closest('[data-companion-slot],[data-companion-equip]');
-  const filter=event.target.closest('[data-companion-filter]'),step=event.target.closest('[data-companion-preview-step]');
-  if(filter){treeFilter=filter.dataset.companionFilter;render();focus(`[data-companion-filter="${treeFilter}"]`);return;}
+  const p=bridge.profile(),scroll=event.target.closest('[data-companion-scroll]'),open=event.target.closest('[data-companion]'),back=event.target.closest('[data-companion-back]'),tab=event.target.closest('[data-companion-tab]'),join=event.target.closest('[data-party]'),openLock=event.target.closest('[data-companion-unlock]'),learnButton=event.target.closest('[data-companion-learn]'),basicButton=event.target.closest('[data-companion-basic]'),skill=event.target.closest('[data-companion-skill]'),slot=event.target.closest('[data-companion-slot]');
+  const step=event.target.closest('[data-companion-preview-step]'),cycle=event.target.closest('[data-cycle]'),group=event.target.closest('[data-roster-tab]');
+  if(group){rosterTab=group.dataset.rosterTab;render();return;}
+  if(cycle){const select=$('[data-companion-switch]');select.selectedIndex=(select.selectedIndex+Number(cycle.dataset.cycle)+select.length)%select.length;select.dispatchEvent(new Event('change',{bubbles:true}));return;}
+  if(event.target.closest('[data-portrait]')){const d=CATALOG[detail];root.RemnantUI.inspectPanel(d.name,`<img class="ally-full" src="${esc(d.portrait)}" alt="${esc(d.name)}">`);return;}
   if(step&&chosen){const member=state(p,detail),isBasic=chosen==='attack',max=isBasic?MAX_BASIC_RANK:MAX_SKILL_RANK,actual=isBasic?member.basicRank:member.ranks[chosen]||1;previewRank=Math.max(1,Math.min(max,(previewRank??actual)+Number(step.dataset.companionPreviewStep)));render();focus(`[data-companion-preview-step="${step.dataset.companionPreviewStep}"]`);return;}
   if(event.target.closest('[data-companion-preview-current]')){previewRank=null;render();focus('[data-companion-preview-current]');return;}
   if(event.target.closest('[data-companion-test-level]')){
@@ -714,10 +747,9 @@ function createUI(bridge){
   else if(event.target.closest('[data-companion-gear-info]')){
    root.RemnantUI.showTooltip(event.target.closest('[data-companion-gear-info]'),true);
   }
-  else if(tree){const node=$('#companion-content').querySelector(chosen==='attack'?'[data-companion-basic]':`[data-companion-skill="${chosen}"]`);node?.focus({preventScroll:true});node?.scrollIntoView?.({block:'center',behavior:'auto'});}
-  else if(open){detail=open.dataset.companion;scrollNotice='';chosen='attack';previewRank=null;treeFilter='all';treeQuery='';pane='profile';render();focus('[data-companion-back]');$('#companions-view').scrollIntoView?.({block:'start'});}
+  else if(open){detail=open.dataset.companion;scrollNotice='';chosen='attack';previewRank=null;treeFilter='all';treeQuery='';pane='profile';render();focus('[data-companion-back]');window.scrollTo({top:0,behavior:'instant'});}
   else if(back){const id=detail;detail=null;chosen=null;render();focus(`[data-companion="${id}"]`);}
-  else if(tab){pane=tab.dataset.companionTab;render();focus(`[data-companion-tab="${pane}"]`);$('#'+(pane==='profile'?'companion-profile':pane==='skills'?'companion-workbench':'companion-skill-detail')).scrollIntoView?.({block:'start',behavior:'auto'});}
+  else if(tab){pane=tab.dataset.companionTab;render();focus(`[data-companion-tab="${pane}"]`);}
   else if(openLock){
    if(!bridge.canEdit())return bridge.notify('Kết thúc giao tranh để mở khóa Đồng Hành.');
    const id=openLock.dataset.companionUnlock;
@@ -725,14 +757,24 @@ function createUI(bridge){
   }
   else if(join){if(!bridge.canEdit())return bridge.notify('Kết thúc giao tranh để chỉnh đội hình.');const id=join.dataset.party;if(setParty(p,p.companions.activeId===id?null:id))changed(`[data-party="${id}"]`);}
   else if(learnButton){if(bridge.canEdit()&&learn(p,learnButton.dataset.companionLearn,detail)){root.RemnantSFX?.cue('learn');chosen=learnButton.dataset.companionLearn;previewRank=null;changed(chosen==='attack'?'[data-companion-basic]':`[data-companion-skill="${chosen}"]`);}}
-  else if(basicButton){chosen='attack';previewRank=null;render();focus('[data-companion-basic]');revealSkill();}
-  else if(skill){chosen=skill.dataset.companionSkill;previewRank=null;render();focus(`[data-companion-skill="${chosen}"]`);revealSkill();}
-  else if(slot){const index=Number(slot.dataset.companionSlot??slot.dataset.companionEquip);if(chosen&&nodeById(chosen)?.activation==='active'&&bridge.canEdit()&&assign(p,chosen,index))changed(`[data-companion-slot="${index}"]`);else if(state(p,detail).loadout[index]){chosen=state(p,detail).loadout[index];previewRank=null;render();focus(`[data-companion-slot="${index}"]`);}}
+  else if(basicButton){chosen='attack';previewRank=null;render();focus('[data-companion-basic]');}
+  else if(skill){chosen=skill.dataset.companionSkill;previewRank=null;render();focus(`[data-companion-skill="${chosen}"]`);}
+  else if(slot){const index=Number(slot.dataset.companionSlot),id=state(p,detail).loadout[index];if(id){chosen=id;previewRank=null;render();focus(`[data-companion-slot="${index}"]`);}}
  });
- $('#companion-content').addEventListener('input',event=>{if(!event.target.matches('[data-companion-search]'))return;const position=event.target.selectionStart;treeQuery=event.target.value;render();const input=$('[data-companion-search]');input.focus({preventScroll:true});input.setSelectionRange(position,position);});
- $('#companion-content').addEventListener('change',event=>{if(!event.target.matches('[data-companion-switch]')||!Object.hasOwn(CATALOG,event.target.value))return;detail=event.target.value;chosen='attack';previewRank=null;treeFilter='all';treeQuery='';scrollNotice='';render();focus('[data-companion-switch]');});
- $('#companion-content').addEventListener('keydown',event=>{const tab=event.target.closest('[data-companion-tab]');if(tab&&['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();const tabs=['profile','skills','preview'];pane=event.key==='Home'?'profile':event.key==='End'?'preview':tabs[(tabs.indexOf(pane)+(event.key==='ArrowRight'?1:2))%3];render();focus(`[data-companion-tab="${pane}"]`);}});
- return {render,training,reset(){detail=null;chosen=null;pane='profile';scrollNotice='';treeFilter='all';treeQuery='';previewRank=null;}};
+ content.addEventListener('input',event=>{
+  const selector=detail?'[data-companion-search]':'[data-roster-search]';
+  if(!event.target.matches(selector))return;
+  const position=event.target.selectionStart;
+  if(detail)treeQuery=event.target.value;else rosterQuery=event.target.value;
+  render();focus(selector);$(selector).setSelectionRange(position,position);
+ });
+ content.addEventListener('change',event=>{
+  if(event.target.matches('[data-roster-sort]')){sortBy=event.target.value;render();focus('[data-roster-sort]');return;}
+  if(event.target.matches('[data-tree-filter]')){treeFilter=event.target.value;render();focus('[data-tree-filter]');return;}
+  if(!event.target.matches('[data-companion-switch]')||!Object.hasOwn(CATALOG,event.target.value))return;
+  detail=event.target.value;chosen='attack';previewRank=null;treeFilter='all';treeQuery='';scrollNotice='';render();focus('[data-companion-switch]');
+ });
+ return {render,training,reset(){cancelDrag();rosterTab="all";rosterQuery="";sortBy="name";detail=null;chosen=null;pane='profile';scrollNotice='';treeFilter='all';treeQuery='';previewRank=null;}};
 }
 root.RemnantCompanions={xpRequired,XP_VERSION,STAT_GROWTH_MULTIPLIER,MAX_SKILL_RANK,MAX_BASIC_RANK,MAX_SKILL_POINTS,CATALOG,NODES,SATIVA_NODES,ZAGREUS_NODES,ROBIN_NODES,WRATHNAR_NODES,CARLIA_NODES,BRUNO_NODES,FLEURDELYS_NODES,CYNTHIA_NODES,ANASTASIA_NODES,ANASTASIA_EXTRA_NODES,BRUNO_EXTRA_NODES,CARLIA_EXTRA_NODES,FLEURDELYS_EXTRA_NODES,ROBIN_EXTRA_NODES,SAMAIRA_EXTRA_NODES,SATIVA_EXTRA_NODES,ZAGREUS_EXTRA_NODES,nodesFor,statSchema,normalize,state,points,setTestLevel,unspentPoints,stats,basic,ability,skillRankLevel,learnReason,learn,assign,setParty,unlock,gainXP,grantXP,TRAINING_MIN_LEVEL,trainingOffer,train,scrollUseReason,useScroll,makeActor,summon,portrait,createUI,hitState,onHit,basicPassiveHit,electricChargeDamage,markShield,houndFollowUp,lifelineAfterHit,redirectDamage,utility,forcedStep,skillBody};
 })(globalThis);

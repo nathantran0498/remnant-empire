@@ -434,7 +434,7 @@ function journalEmpty(p,type){if(type==='side')return 'Chưa nhận nhiệm vụ
 function companions(p,encounter){if(encounter?.zoneId==='irrowa'&&encounter.members?.some(m=>m.type==='alpha')&&state(p,'forest-vargan').status==='active')return ['mickey'];if(encounter?.zoneId==='taxorr'&&encounter.members?.some(m=>m.type==='krokk')&&state(p,'rear-krokk').status==='active')return ['ivan'];return [];}
 function ivanRecovered(p){return state(p,'rear-route').completed>0;}
 
-function rewardHTML(rewards,p){
+function rewardHTML(rewards,p,amounts=false){
  const E=root.RemnantEconomy,I=root.RemnantItemArt;
  return `<div class="quest-rewards">${resolveRewards(rewards,p).map(r=>{
   const money=r.type==='relz',xp=r.type==='xp',gear=r.type==='gear',token=r.type==='companionToken',scroll=r.type==='scroll',material=r.type==='material';
@@ -444,7 +444,7 @@ function rewardHTML(rewards,p){
    :xp?`<p>Nhận <b>${r.amount} XP</b> khi trả nhiệm vụ. XP được cộng vào tiến trình lên cấp.</p>`
    :`<p>Phần thưởng: ${r.amount} ${esc(name)}.</p>`+(material?E.materialDetails(r.id,item):token?E.companionTokenDetails():gear?E.gearHTML(item):scroll?E.scrollDetails(r.id):E.itemHTML(r.id));
   const icon=money||xp?I.reward(r.type):material?I.material(r.id):gear?I.gear(item):I.consumable(item.id);
-  return `<span class="quest-reward" tabindex="0" ${money||xp?'':'data-tooltip-style="item"'} data-tooltip="${esc(name)}" data-tooltip-heading="${esc(name)}" data-tooltip-html="${esc(html)}" aria-label="${esc(name)}">${icon}</span>`;
+  return `<span class="quest-reward" tabindex="0" ${money||xp?'':'data-tooltip-style="item"'} data-tooltip="${esc(name)}" data-tooltip-heading="${esc(name)}" data-tooltip-html="${esc(html)}" aria-label="${esc(name)}">${icon}</span>${amounts?`<b>${E.format(r.amount)} ${xp?"XP":esc(name)}</b>`:""}`;
  }).join('')}</div>`;
 }
 
@@ -476,8 +476,104 @@ function questItemPreview(item){
 function createUI(bridge){const $=s=>document.querySelector(s),modal=$('#quest-dialog'),body=$('#quest-dialog-content');let selected=null,context=null,focusReturn=null;
  // Upgrade cached HTML as well as the current document.
  if(!$('#world-quest-tracker'))$('#exploration-field')?.insertAdjacentHTML('beforeend','<aside id="world-quest-tracker" class="world-quest-tracker" aria-label="Nhiệm vụ đang theo dõi" aria-live="polite" aria-atomic="true" hidden></aside>');
- function render(){const p=bridge.profile();if(!p)return;for(const type of ['main','side']){const list=journal(p,type),host=$('#quest-list-'+type);host.innerHTML=list.map(d=>{const active=['active','ready'].includes(p.quests.entries[d.id].status),pinned=p.quests.tracked[type]===d.id,label=(pinned?'Bỏ gắn cờ':'Gắn cờ')+' nhiệm vụ: '+d.name,tip=active?(pinned?'Bỏ theo dõi nhiệm vụ này.':'Hiện mục tiêu trên bản đồ thám hiểm. Mỗi loại theo dõi một nhiệm vụ.'):'Nhận nhiệm vụ trước khi gắn cờ.';return `<div class="quest-entry" data-quest-type="${type}"><button class="quest-card" data-quest="${d.id}">${esc(d.chainName||d.name)}${d.dailyLimit?'<small>'+dailyLabel(d,p.quests.entries[d.id])+'</small>':''}${d.chain?`<small>Chặng ${d.stage}/${chainFor(d).ids.length} · ${esc(d.name)}</small>`:''}</button><span class="quest-flag-control" ${active?'':'tabindex="0"'} data-tooltip-heading="Theo dõi nhiệm vụ" data-tooltip="${esc(tip)}"><button type="button" class="quest-flag ${pinned?'is-tracked':''}" data-track-quest="${d.id}" aria-label="${esc(label)}" aria-pressed="${pinned}" ${active?'':'disabled'}>${FLAG_ICON}</button></span></div>`;}).join('')||`<p class="quest-empty">${esc(journalEmpty(p,type))}</p>`;host.querySelectorAll('[data-quest]').forEach(b=>b.onclick=()=>open(b.dataset.quest));host.querySelectorAll('[data-track-quest]').forEach(button=>button.onclick=event=>{event.stopPropagation();const id=button.dataset.trackQuest;if(!toggleTracked(bridge.profile(),id))return;root.RemnantUI.hideTooltip();bridge.changed();render();host.querySelector(`[data-track-quest="${id}"]`)?.focus();});}renderTracker(p);}
-
+ let journalOwner,tab,choice,query;
+ const groups=[['main','Chính tuyến'],['side','Phụ tuyến'],['daily','Hằng ngày']];
+ const tabs=[['active','Đang làm'],['available','Có thể nhận'],['completed','Đã hoàn thành']];
+ function contact(id){
+  const zones=Object.values(root.RemnantWorld.ZONES),zone=zones.find(z=>z.npcs.some(n=>n.id===id));
+  return {zone,npc:zone?.npcs.find(n=>n.id===id)};
+ }
+ function portrait(npc){
+  return '<span class="journal-face">'+(npc&&root.RemnantActors?.html({...npc,kind:'npc'})||'◇')+'</span>';
+ }
+ function mapArt(el,zone){
+  if(!zone)return;
+  const T=root.RemnantTextures;
+  const images=zone.id==='west-relay'?T.world(['world-west']):[...T.world(['ground','props','resources']),...T.scene(zone)];
+  Promise.allSettled(images.filter(Boolean).map(img=>img.decode())).then(()=>{
+   if(!el.isConnected)return;
+   const url=root.RemnantWorldArt.minimap(zone);
+   if(url)el.style.backgroundImage='url("'+url+'")';
+  });
+ }
+ function showMap(p,d,zone,npc){
+  const W=root.RemnantWorld,{width,height}=W.dimensions(zone),points=[];
+  if(npc)points.push({...npc,art:portrait(npc)});
+  if(tab==='active'&&p.quests.entries[d.id].status==='active'&&d.zoneId===zone.id){
+   const s=p.quests.entries[d.id],types=new Set(d.eligible||d.objectives?.filter(o=>o.target&&s.progress[o.target]!==o.required).map(o=>o.target)||[s.target]);
+   if(d.kind==='interact')points.push(...worldPoints(p,zone.id).filter(pt=>pt.questId===d.id));
+   else if(['hunt','cull','boss','drop'].includes(d.kind))for(const pack of W.getZone(p.world,zone.id).encounters){
+    const foe=pack.members.find(m=>types.has(m.type)||d.anyTarget);
+    if(foe)points.push({...pack,name:W.FOES[foe.type].name,art:portrait({foeType:foe.type})});
+   }
+  }
+  const modal=root.RemnantUI.inspectPanel(zone.name,`<div class="journal-map" style="aspect-ratio:${width}/${height}">${points.map(pt=>`<span style="left:${100*pt.x/width}%;top:${100*pt.y/height}%" title="${esc(pt.name||d.name)}">${pt.art||'◆'}</span>`).join('')}</div><p>${[...new Set(points.map(pt=>esc(pt.name||d.name)))].join(' · ')||esc(d.name)}</p>`);
+  mapArt(modal.querySelector('.journal-map'),zone);
+ }
+ function render(){
+  const p=bridge.profile();if(!p)return;normalize(p);
+  const U=root.RemnantUI,host=$('#quests-view'),entries=p.quests.entries,tracked=p.quests.tracked;
+  const lists={active:[],available:[],completed:[]};
+  for(const base of Object.values(DEFINITIONS)){
+   const s=entries[base.id];if(s.status==='locked')continue;
+   const d=questFor(p,base),giver=contact(d.npcId),receiver=contact(returnNPC(d));
+   const search=U.fold([d.name,d.chainName,d.npcName,returnName(d),giver.zone?.name,receiver.zone?.name,root.RemnantWorld.ZONES[d.zoneId]?.name,d.objective].join(' '));
+   lists[s.status==='ready'?'active':s.status].push({d,s,search,giver,receiver,group:d.dailyLimit?'daily':d.type});
+  }
+  if(journalOwner!==p){
+   journalOwner=p;choice=null;query='';tab=lists.active.length?'active':'available';
+   host.innerHTML=`<header class="hub-head">${U.heading('journal','Nhật ký nhiệm vụ')}<nav class="hub-tabs" aria-label="Trạng thái nhiệm vụ"></nav></header>
+   <div class="journal-layout"><section class="hub-box journal-index"><input type="search" aria-label="Tìm nhiệm vụ" placeholder="Tìm nhiệm vụ, NPC, khu vực…"><div id="journal-results"></div><p>Theo dõi 1 chính tuyến và 1 phụ tuyến. Nhiệm vụ hằng ngày dùng chung cờ phụ tuyến.</p></section><article class="hub-box" id="journal-page"></article></div>`;
+   host.querySelector('input').oninput=e=>{query=U.fold(e.target.value);render();};
+  }
+  const index=$('#journal-results'),page=$('#journal-page'),rows=lists[tab].filter(r=>r.search.includes(query));
+  const current=rows.find(r=>r.d.id===choice)||rows.find(r=>tracked[r.d.type]===r.d.id)||rows[0];
+  choice=current?.d.id;
+  host.querySelector('nav').innerHTML=tabs.map(([id,label])=>`<button data-journal-tab="${id}" aria-pressed="${id===tab}">${label} <small>${lists[id].length}</small></button>`).join('');
+  const flag=(d,full=false)=>{
+   const pinned=tracked[d.type]===d.id,label=pinned?'Bỏ theo dõi':'Theo dõi';
+   return tab==='active'?`<button class="journal-flag" data-track-quest="${d.id}" aria-pressed="${pinned}" aria-label="${label} ${esc(d.name)}">${FLAG_ICON}${full?label:''}</button>`:'';
+  };
+  index.innerHTML=groups.map(([group,label])=>{
+   const items=rows.filter(r=>r.group===group);if(!items.length)return '';
+   return `<h3 class="group-${group}">${label}</h3>`+items.map(({d,s,giver,receiver})=>{
+    const hint=d.dailyLimit?dailyLabel(d,s):s.status==='ready'?'✓ Có thể trả · '+returnName(d):tab==='available'?d.npcName:tab==='completed'?returnName(d):d.chain?'Chặng '+d.stage+'/'+chainFor(d).ids.length+' · '+d.chainName:s.count+' / '+d.required+' · '+returnName(d);
+    return `<div class="journal-row ${d.id===choice?'highlight':''}"><button data-quest="${d.id}" aria-pressed="${d.id===choice}">${portrait((tab==='available'?giver:receiver).npc)}<span>${esc(d.name)}<small>${esc(hint)}</small></span></button>${flag(d)}</div>`;
+   }).join('');
+  }).join('')||'<p>Không có nhiệm vụ phù hợp.</p>';
+  host.onclick=e=>{
+   const b=e.target.closest('button');if(!b)return;
+   const data=b.dataset;
+   if(data.journalTab){tab=data.journalTab;query='';host.querySelector('input').value='';choice=null;index.scrollTop=0;}
+   else if(data.quest)choice=data.quest;
+   else if(data.trackQuest){if(toggleTracked(p,data.trackQuest)){bridge.changed();renderTracker(p);}return;}
+   else return;
+   render();
+   if(data.quest&&matchMedia('(max-width:850px)').matches)page.scrollIntoView({block:'start'});
+  };
+  renderTracker(p);
+  if(!current){page.innerHTML='<p>'+(query?'Thử tìm theo tên NPC hoặc khu vực.':tab==='active'?esc(journalEmpty(p,'main')):'Chưa có nhiệm vụ trong mục này.')+'</p>';return;}
+  const {d,s,giver,receiver,group}=current,available=tab==='available',contactPoint=available?giver:receiver;
+  const zone=s.status==='active'&&root.RemnantWorld.ZONES[d.zoneId]||contactPoint.zone;
+  const chain=chainFor(d),objectives=objectivesFor(d,s),rewards=resolveRewards(d.rewards,p);
+  page.innerHTML=`<header><div class="journal-art"></div><h3>${groups.find(g=>g[0]===group)[1]} ${chain?' · Chặng '+d.stage+' / '+chain.ids.length:''}</h3>
+   <h2>${esc(d.name)}</h2>${d.chainName?esc(d.chainName):''}
+   ${chain?`<div class="journal-steps">${chain.ids.map((id,j)=>`<i class="${j<d.stage?'lit':''}"></i>`).join('')}</div>`:''}</header>
+   <p>${esc(s.status==='ready'&&d.readyText||d.intro||d.objective||'')}</p>${d.dailyLimit?'<p>'+dailyLabel(d,s)+' · Đặt lại lúc 00:00</p>':''}
+   <h3>Mục tiêu <small>${esc(zone?.name||'')}</small></h3>
+   ${objectives.map((o,k)=>{
+     const type=d.objectives?.[k]?.target,art=type?portrait({foeType:type}):k===0?questItemPreview(d.questItem):'';
+     const count=tab==='completed'?o.required:o.count;
+     return `<div class="journal-goal ${count===o.required?'done':''}">${art}<span>${esc(o.text)}</span><i><i style="width:${100*count/o.required}%"></i></i><b>${count===o.required?'✓ ':''}${count}/${o.required}</b></div>`;
+   }).join('')}
+   ${rewards.length?'<h3>Phần thưởng</h3>'+rewardHTML(d.rewards,p,true):''}
+   <footer>${portrait(contactPoint.npc)}<div><small>${available?'Nhận tại':tab==='completed'?'Đã trả tại':'Trả tại'} ${esc(contactPoint.zone?.name||'')}</small>${esc(available?d.npcName:returnName(d))}</div>
+   ${zone?'<button data-journal-map>Xem bản đồ</button>':''}${flag(d,true)}</footer>`;
+  if(zone){
+   mapArt(page.querySelector('.journal-art'),zone);
+   page.querySelector('[data-journal-map]').onclick=()=>showMap(p,d,zone,zone===contactPoint.zone?contactPoint.npc:null);
+  }
+ }
  function close(){modal.hidden=true;root.RemnantUI.hideTooltip();selected=null;context=null;if(focusReturn?.isConnected&&!focusReturn.closest('[hidden]'))focusReturn.focus();}
  function details(){const p=bridge.profile(),base=DEFINITIONS[selected];if(!p||!base)return close();const s=state(p,base.id),d=questFor(p,base),atGiver=isGiver(d,context?.npcId),atReturn=isReturn(d,context?.npcId),status={available:'Chưa nhận',active:'Đang thực hiện',ready:'Đã hoàn thành',completed:lastStage(d)?'Đã hoàn thành tuyến':d.kind==='tutorial'?'Đã hoàn thành':'Đã trả nhiệm vụ'}[s.status],next=nextStage(d);
  const speaker=Object.values(root.RemnantWorld.ZONES).flatMap(z=>z.npcs).find(n=>n.id===(context?.npcId||d.npcId));

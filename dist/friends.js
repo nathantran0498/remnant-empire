@@ -9,8 +9,12 @@ function avatar(row){
 function rankInfo(row){
  if(!row?.placed)return '<b>Chưa phân hạng</b>';
  const K=root.RemnantRanked,rank=K.rankAt(row.rating);
- const ahead=K.top50(Array(Math.min(row.players,50)).fill({rating:0}),row.number).filter(b=>b.bot&&b.rating>row.rating).length;
- return `<div class="friend-rank">${K.crest(rank)}<b>${rank.label}</b><span>${root.RemnantEconomy.format(row.rating)} điểm</span><strong>#${row.position+ahead}</strong></div>`;
+ const position=root.RemnantAchievements.finalPosition(row);
+ return `<div class="friend-rank">${K.crest(rank)}<b>${rank.label}</b><span>${root.RemnantEconomy.format(row.rating)} điểm</span><strong>#${position}</strong></div>`;
+}
+function titleHTML(row){
+ const name=root.RemnantAchievements.title(row.titleId);
+ return name?'<span class="friend-honor">'+esc(name)+'</span>':'';
 }
 function profileHTML(row){
  const equipment=Object.fromEntries(P.SLOTS.map(s=>[s.id,row.equipment?.[s.id]]).filter(([,id])=>typeof id==='string'&&id.startsWith('gear-')&&id.length<200));
@@ -49,7 +53,7 @@ function create({cloud,profile,notify}){
   message.textContent=cloud?.active?(issue||(!data?'Đang tải danh sách…':'')):'Đăng nhập bằng email để kết bạn và xem hồ sơ người chơi.';
   if(issue&&cloud?.active)message.insertAdjacentHTML('beforeend',' <button id="friends-retry">Thử lại</button>');
   const rows=tab==='friend'?friends:subset(tab);
-  $('#friend-list').innerHTML=rows.map(r=>`<article>${avatar(r)}<div class="friend-id"><b>${label(r.handle)}</b><small>${esc(r.classId)} · Lv.${Number(r.level)}${r.state==='friend'?' · '+(r.online?'Online':'Offline'):r.state==='received'?' · Muốn kết bạn':' · Đang chờ'}</small></div>
+  $('#friend-list').innerHTML=rows.map(r=>`<article>${avatar(r)}<div class="friend-id"><b>${label(r.handle)}</b>${titleHTML(r)}<small>${esc(r.classId)} · Lv.${Number(r.level)}${r.state==='friend'?' · '+(r.online?'Online':'Offline'):r.state==='received'?' · Muốn kết bạn':' · Đang chờ'}</small></div>
   <div class="friend-actions">${tab==='friend'?job('profile',r,'Xem hồ sơ'):tab==='received'?job('accept',r,'Chấp nhận')+job('decline',r,'Từ chối'):job('cancel',r,'Thu hồi')}</div></article>`).join('')||(data?`<div class="friends-empty">${{friend:'Chưa có bạn bè. Chọn Thêm bạn để gửi lời mời.',received:'Không có lời mời mới.',sent:'Không có lời mời đang chờ.'}[tab]}</div>`:'');
  }
  function popup(content){
@@ -59,7 +63,7 @@ function create({cloud,profile,notify}){
  function details(row){
   opened=row;
   const current=row.history.find(h=>h.number===row.season);
-  popup(`<header>${avatar({...row,...person(row.handle)})}<div><h2 id="friend-title">${label(row.handle)}</h2><small>${esc(row.classId)} · Lv.${Number(row.level)}</small></div></header>
+  popup(`<header>${avatar({...row,...person(row.handle)})}<div><h2 id="friend-title">${label(row.handle)}</h2>${titleHTML(row)}<small>${esc(row.classId)} · Lv.${Number(row.level)}</small></div></header>
    <div class="friend-standing"><small>ĐẤU TRƯỜNG · MÙA ${Number(row.season)}</small>${rankInfo(current)}</div>
    <div class="friend-switch"><button aria-pressed="true" data-section="stats">Hồ sơ</button><button aria-pressed="false" data-section="history">Lịch sử xếp hạng</button></div>
    <section data-pane="stats">${profileHTML(row)}</section>

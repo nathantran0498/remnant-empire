@@ -116,12 +116,45 @@ for(const [id,name,trigger,description] of [
     return {min:Math.round(lo*scale),max:Math.round(hi*scale),scale};
   }
   // Store the current lines once, before the optional enhancement suffix.
+  // A copy segment identifies one item. The original roll remains the seed,
+  // and the refinement/enhancement suffixes still describe that exact piece.
+  function copiedItem(id){
+    const match=typeof id==='string'&&/^(gear-[a-z0-9-]+(?:~craft2?-[1-9]\d{0,8}-[0-9a-f]{8})?)~copy-([1-9]\d{0,14})$/i.exec(id);
+    if(!match)return null;
+    const item=catalogItem(match[1])||craftedItem(match[1]);
+    return item?{...item,baseId:item.baseId||item.id,id}:null;
+  }
+  function distinctGearId(p,id){
+    // Reserve the unenhanced ID for a future reset and its Relz refund.
+    if(!quantity(p,id)&&!Object.keys(p.gearCounts).some(key=>key.startsWith(id+'~enh-')))return id;
+    const rootId=id.replace(/~copy-\d+/,'');
+    let serial=Number.isSafeInteger(p.gearSerial)&&p.gearSerial>0?p.gearSerial:0,key;
+    do{
+      serial=serial>=999999999999999?1:serial+1;
+      key=rootId.replace(/(?=~ref-|~enh-|$)/,'~copy-'+serial);
+    }while(Object.hasOwn(p.gearCounts,key));
+    p.gearSerial=serial;
+    return key;
+  }
+  function splitGearStacks(p){
+    // Keep the original key for the worn piece. Bound work on malformed saves.
+    const entries=Object.entries(p.gearCounts||{});
+    // Never partially expand an implausibly large legacy stack on each render.
+    if(entries.reduce((extra,[,n])=>extra+Math.max(0,n-1),0)>100000)return;
+    for(const [id,count] of entries){
+      if(!Number.isSafeInteger(count)||count<2)continue;
+      for(let n=1;n<count;n++){
+        p.gearCounts[distinctGearId(p,id)]=1;
+        p.gearCounts[id]--;
+      }
+    }
+  }
   // Rebuilding from the original seed preserves the separate special effect.
   function refinedItem(id){
     if(typeof id!=='string'||!id.includes('~ref-')||id.includes('~enh-'))return null;
     const [source,data,extra]=id.split('~ref-');
     if(extra!==undefined||!data||data.length>100)return null;
-    const base=catalogItem(source)||craftedItem(source),lines=data.split('-');
+    const base=catalogItem(source)||craftedItem(source)||copiedItem(source),lines=data.split('-');
     if(!base||lines.length!==base.affixes.length)return null;
     const affixes=[];
     for(const line of lines){
@@ -142,15 +175,15 @@ for(const [id,name,trigger,description] of [
   }
   function enhancedItem(id){
     const match=typeof id==='string'&&/^(gear-[a-z0-9~-]+)~enh-([1-9][0-9]{0,8})-([1-9]|1[0-2])$/i.exec(id);if(!match)return null;
-    const base=catalogItem(match[1])||craftedItem(match[1])||refinedItem(match[1]);if(!base)return null;
+    const base=catalogItem(match[1])||craftedItem(match[1])||copiedItem(match[1])||refinedItem(match[1]);if(!base)return null;
     const level=Number(match[3]);return {...base,id,baseId:base.baseId||base.id,enhancementBaseId:base.id,enhancementSerial:Number(match[2]),enhancementLevel:level,basePrimary:{...base.primary},name:`${base.name} +${level}`,primary:enhancementPrimary(base.primary,level)};
   }
-  function inventoryFor(classId,profile){return R.CLASSES[classId]?[...standardItems(),...tombSetItems(),...Object.keys(profile?.gearCounts||{}).map(id=>legacyCatalog.get(id)||craftedItem(id)||refinedItem(id)||enhancedItem(id)).filter(Boolean)]:[];}
+  function inventoryFor(classId,profile){return R.CLASSES[classId]?[...standardItems(),...tombSetItems(),...Object.keys(profile?.gearCounts||{}).map(id=>legacyCatalog.get(id)||craftedItem(id)||copiedItem(id)||refinedItem(id)||enhancedItem(id)).filter(Boolean)]:[];}
   function pruneEquipment(value){
     if(!value||typeof value!=='object'||Array.isArray(value))return value;
     if(!catalogIds)catalogIds=new Set([...standardItems(),...tombSetItems()].map(item=>item.id));
     const counts=Object.entries(value.gearCounts||{}),worn=Object.entries(value.equipment||{});
-    const valid=id=>catalogIds.has(id)||legacyCatalog.has(id)||!!craftedItem(id)||!!refinedItem(id)||!!enhancedItem(id);
+    const valid=id=>catalogIds.has(id)||legacyCatalog.has(id)||!!craftedItem(id)||!!copiedItem(id)||!!refinedItem(id)||!!enhancedItem(id);
     const keptCounts=counts.filter(([id])=>valid(id)),keptWorn=worn.filter(([,id])=>valid(id));
     if(keptCounts.length===counts.length&&keptWorn.length===worn.length&&!Object.hasOwn(value,'soldEquipment'))return value;
     const cleaned={...value,gearCounts:Object.fromEntries(keptCounts),equipment:Object.fromEntries(keptWorn)};
@@ -253,5 +286,5 @@ const affixText=a=>`+${a.kind==='percent'||RATE_KEYS.has(a.stat)?Number(a.value)
 function specialText(s){const e=CORE_EFFECTS[s.effect];if(e.customText)return `${s.chance}% ${e.description}`;return `${s.chance}% ${e.trigger==='receivedHit'?'khi bị đánh trúng':'khi đánh trúng'}: ${e.description}${E.details(e)?' '+E.details(e)+'.':''}${e.turns?` Hiệu lực ${e.turns} lượt.`:''}`;}
 function coreStatus(id,source,options={}){return R.createTimedEffect(source,{...CORE_EFFECTS[id],...options,type:id});}
 function effectDetails(type,effect,unit){const e={...effect,type:effect.type||type};if(type==='shield')e.amount=unit.shield||0;if(type==='iceArmor')e.reflectAmount=e.scale*R.effectiveStat(unit,'innerPower');return E.info(e);}
-root.RemnantProgression={RARITIES,SLOTS,RATE_KEYS,labels,AFFIX_POOL,CORE_EFFECTS,standardId,standardItems,tombSetItems,tombSetBonuses,ENHANCEMENT_LEVELS,enhancementPrimary,enhancedItem,affixBounds,withAffixes,craftedItem,rollCraftedItem,pruneEquipment,inventoryFor,quantity,ownedItems,equipReason,compatible,inventoryInSlot,equippedItems,nodesFor,rankOf,spentPoints,earnedSkillPoints,skillPoints,MAX_SKILL_POINTS,SKILL_RESET_COST,resetSkillReason,resetSkills,CLASS_CHANGE_COST,classChangeCost,changeClassReason,changeClass,skillRankLevel,learnReason,learn,normalizeProgress,sumStats,characterStats,abilityFor,learnedSkills,passiveFlags,passiveDescription,formatStat,affixText,specialText,coreStatus,effectDetails};
+root.RemnantProgression={distinctGearId,splitGearStacks,RARITIES,SLOTS,RATE_KEYS,labels,AFFIX_POOL,CORE_EFFECTS,standardId,standardItems,tombSetItems,tombSetBonuses,ENHANCEMENT_LEVELS,enhancementPrimary,enhancedItem,affixBounds,withAffixes,craftedItem,rollCraftedItem,pruneEquipment,inventoryFor,quantity,ownedItems,equipReason,compatible,inventoryInSlot,equippedItems,nodesFor,rankOf,spentPoints,earnedSkillPoints,skillPoints,MAX_SKILL_POINTS,SKILL_RESET_COST,resetSkillReason,resetSkills,CLASS_CHANGE_COST,classChangeCost,changeClassReason,changeClass,skillRankLevel,learnReason,learn,normalizeProgress,sumStats,characterStats,abilityFor,learnedSkills,passiveFlags,passiveDescription,formatStat,affixText,specialText,coreStatus,effectDetails};
 })(globalThis);

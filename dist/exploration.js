@@ -237,7 +237,7 @@ function create(bridge){
   const shop=body.querySelector('#isaac-shop');
   if(shop)shop.onclick=()=>{
    body.parentElement.classList.add('shop-wide');
-   bridge.shop(body,'buy',()=>dungeonDialogue(body,npc),closeModal,d.shop);
+   bridge.shop(body,()=>dungeonDialogue(body,npc),closeModal,d.shop);
    body.querySelector('#shop-back').focus();
   };
   const travel=(id,options)=>{
@@ -325,17 +325,17 @@ function create(bridge){
  function healer(body,e){
   const back=()=>healer(body,e);
   merchantDialogue(body,e,{key:'harrington',
-   options:[['buy','Mua thuốc'],['sell','Bán đồ'],...(root.RemnantEconomy.preparationUnlocked(bridge.profile(),'alchemy')?[['alchemy','Chế thuốc']]:[])],
+   options:[['shop','Mua/Bán'],...(root.RemnantEconomy.preparationUnlocked(bridge.profile(),'alchemy')?[['alchemy','Chế thuốc']]:[])],
    choose(action){
     body.parentElement.classList.add('shop-wide');
     if(action==='alchemy')return bridge.preparation(body,'alchemy',back,closeModal,e);
-    bridge.shop(body,action,back,closeModal,e.id);
+    bridge.shop(body,back,closeModal,e.id);
    }});
  }
  function blacksmith(body,e){
   const back=()=>blacksmith(body,e);
   merchantDialogue(body,e,{key:'arch',
-   options:[['buy','Mua'],['sell','Bán'],['craft','Chế tạo'],['disassemble','Phân giải trang bị'],['enhance','Cường hóa'],['refine','Luyện hóa']],
+   options:[['shop','Mua/Bán'],['craft','Chế tạo'],['disassemble','Phân giải trang bị'],['enhance','Cường hóa'],['refine','Luyện hóa']],
    choose(action){
     body.parentElement.classList.add('shop-wide');
     if(action==='enhance'||action==='refine'){
@@ -347,7 +347,7 @@ function create(bridge){
     }else if(action==='disassemble'){
      bridge.disassembly(body,back,closeModal,e.id);
      body.querySelector('button')?.focus();
-    }else bridge.shop(body,action,back,closeModal,e.id);
+    }else bridge.shop(body,back,closeModal,e.id);
    }});
  }
  function coach(body,e){
@@ -357,7 +357,7 @@ function create(bridge){
    extra:`<div class="coach-heading"><p class="coach-home">Điểm hồi thành: <b>${esc(E.recallTarget(p).name)}</b></p><div class="shop-wallet coach-wallet">${E.walletHTML(p.relz)}</div></div>`
   });
   body.querySelectorAll('[data-coach-option]').forEach(b=>b.onclick=()=>{
-   if(b.dataset.coachOption==='shop'){body.parentElement.classList.add('shop-wide');return bridge.shop(body,'buy',()=>coach(body,e),closeModal,e.id);}
+   if(b.dataset.coachOption==='shop'){body.parentElement.classList.add('shop-wide');return bridge.shop(body,()=>coach(body,e),closeModal,e.id);}
    if(b.dataset.coachOption==='travel')return coachDestinations(body,e);
    p.recallCoachId=e.id;persist();bridge.notify('Đã chọn '+e.name+' làm điểm hồi thành.');coach(body,e);
   });
@@ -563,6 +563,10 @@ function create(bridge){
    if(opacity<1)g.restore();
   }
   while(actorIndex<actors.length)drawActor(actors[actorIndex++]);
+  for(const item of actors){
+   if(item.player)root.RemnantAchievements.paint(g,bridge.profile().achievements?.title,player.x,Math.max(camera.y+.36,player.y-2));
+   else if(item.friend)root.RemnantAchievements.paint(g,item.friend.titleId,item.friend.x,item.friend.y-2.35);
+  }
   if(zone.id==='solgaard'){g.font='.25px "Be Vietnam Pro",sans-serif';g.fillStyle='#e5d6a6';g.textAlign='center';for(const [name,x,y]of [['CỔNG BẮC',36,4],['CỔNG NAM',36,36.5],['CỔNG TÂY',5,19],['CỔNG ĐÔNG',67,19]])g.fillText(name,x,y);}
   if(!zone.factory&&!zone.tomb&&zone.id!=='arragona')art?.atmosphere(g,zone.id,{x:camera.x,y:camera.y,w:v.w,h:v.h},now);
  }
