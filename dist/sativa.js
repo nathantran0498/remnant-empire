@@ -14,7 +14,7 @@ function capture(source,target,skill,ctx){return skill.sativaRefresh?refreshChoi
 function refresh(source,target,snapshot,skill,ctx){if(!snapshot||target.hp<=0)return false;const [key,e]=snapshot;if(target.statuses[key]!==e||!refreshable(e))return false;const chance=owned(e,source,ctx)?skill.sativaRefresh.own:skill.sativaRefresh.other;if(rng(ctx)()*100>=chance)return false;const clock=e.durationClock==='target'?target:all(ctx).find(a=>a.id===e.sourceId);e.turns=e.initialTurns;e.createdSourceTurn=clock?.turnCount||0;e.lastSourceEndTurn=e.createdSourceTurn;ctx.log?.(`${source.name} làm mới ${e.name||E.resolve(e).name} trên ${target.name}: ${e.turns} lượt.`);fx(ctx,source,target,'renew');return true;}
 function onHit(source,target,skill,ctx,state,snapshot){
  const owner=ownerOf(source,ctx);
- if(skill.sativaFinal){const e=target.statuses?.mutantPoison;if(e&&e===skill.sativaPoisonRef&&e.sourceId===(skill.sativaPoisonOwnerId||source.id)){delete target.statuses.mutantPoison;ctx.emit?.('expire',{target,type:'mutantPoison',effect:e});}}
+ if(skill.sativaFinal){const e=target.statuses?.mutantPoison;if(e&&e===skill.sativaPoisonRef&&e.sourceId===(skill.sativaPoisonOwnerId||source.id)){delete target.statuses.mutantPoison;ctx.emit?.('expire',{target,type:'mutantPoison',effect:e,consumedBy:'sativa-final'});}}
  if(target.hp>0&&skill.sativaNeedle&&owner)poison(owner,target,2,ctx);
  if(target.hp>0&&skill.sativaRefresh)refresh(source,target,snapshot,skill,ctx);
  if(target.hp>0&&source.sativaReanimated&&owner&&!skill.sativaNoInnate&&direct(skill)){const seen=state.sativaPoisonRolls||(state.sativaPoisonRolls=new Set());if(!seen.has(target.id)){seen.add(target.id);poison(owner,target,1,ctx,{chance:15});}}

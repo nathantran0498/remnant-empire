@@ -631,7 +631,7 @@ main#battle-view{height:auto;min-height:0;padding-top:12px;padding-bottom:10px}
 
 /* Painted 2D actors share their source with canvas sprites and offline art. */
 .actor-art{display:inline-block;flex-shrink:0;background-repeat:no-repeat;vertical-align:middle;pointer-events:none;image-rendering:auto}
-.actor-art[data-actor-sheet="heroes"]{background-image:url(actor-heroes.webp)}
+
 .actor-art[data-actor-sheet="hostiles"]{background-image:url(actor-hostiles.webp)}
 .actor-art[data-actor-sheet="foes"]{background-image:url(actor-foes.webp)}
 .actor-art[data-actor-sheet="npcs"]{background-image:url(actor-npcs.webp)}
@@ -856,7 +856,7 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 
 
 .creator-gender{display:flex;align-items:center;gap:9px;margin:0 0 20px;padding:12px 14px;background:#1a3026;border:1px solid #6e815e;border-radius:9px}.creator-gender>span{font-size:10px;letter-spacing:1.4px;color:#d7d3b2;margin-right:auto}.creator-gender button{min-width:78px;padding:9px 18px;border:1px solid #a49c77;border-radius:6px;background:#e6e2cf;color:#243e35;font-weight:600}.creator-gender button[aria-pressed="true"]{background:#ffe6a5;border-color:#d6b35e;box-shadow:inset 0 -2px #a78339}.creator-gender button:focus-visible{outline:2px solid #f1d59a;outline-offset:3px}.class-portrait{display:inline-block;flex:none;background-image:url(actor-portraits.webp);background-size:300% 400%;background-position:var(--portrait-x) var(--portrait-y);background-repeat:no-repeat;aspect-ratio:4/3;border-radius:inherit}
-#class-grid .class-card{padding:7px 7px 13px;gap:8px;justify-content:flex-start;overflow:hidden;min-height:0}#class-grid .class-emblem{height:auto;display:block;aspect-ratio:4/3;overflow:hidden;border-radius:5px;background:#192722}#class-grid .class-portrait{display:block;width:100%;height:100%;aspect-ratio:4/3;border-radius:5px}#class-grid .class-card strong{font-size:20px}#class-grid .class-card small{font-size:9px;line-height:1.5;padding:0 4px}.creator-portrait-preview{aspect-ratio:4/3;overflow:hidden;border-radius:6px;margin-bottom:20px;border:1px solid #b79a5d66}.creator-portrait-preview .class-portrait{display:block;width:100%;height:100%}.class-preview .creator-portrait-preview~h2{font-size:28px;margin:9px 0 12px}.actor-art[data-actor-sheet="female"]{background-image:url(actor-female.webp)}.actor-art[data-actor-sheet="femalerear"]{background-image:url(actor-femalerear.webp)}
+#class-grid .class-card{padding:7px 7px 13px;gap:8px;justify-content:flex-start;overflow:hidden;min-height:0}#class-grid .class-emblem{height:auto;display:block;aspect-ratio:4/3;overflow:hidden;border-radius:5px;background:#192722}#class-grid .class-portrait{display:block;width:100%;height:100%;aspect-ratio:4/3;border-radius:5px}#class-grid .class-card strong{font-size:20px}#class-grid .class-card small{font-size:9px;line-height:1.5;padding:0 4px}.creator-portrait-preview{aspect-ratio:4/3;overflow:hidden;border-radius:6px;margin-bottom:20px;border:1px solid #b79a5d66}.creator-portrait-preview .class-portrait{display:block;width:100%;height:100%}.class-preview .creator-portrait-preview~h2{font-size:28px;margin:9px 0 12px}
 #nav-avatar .class-portrait,.identity-seal .class-portrait,#portrait-icon .class-portrait,.unit-portrait .class-portrait{width:100%;height:100%;aspect-ratio:auto}
 @media(max-width:600px){.creator-gender{margin-bottom:16px;padding:10px}.creator-gender button{min-width:65px;padding:8px 13px}#class-grid .class-card{padding:5px 5px 10px;gap:6px}#class-grid .class-card strong{font-size:15px}#class-grid .class-card small{font-size:8px}.creator-portrait-preview{max-width:400px;margin:0 auto 18px}}
 
@@ -1333,12 +1333,6 @@ button.quest-flag{display:grid;place-items:center;width:34px;height:36px;padding
 .skill-value-heal{color:#78e29a}
 .skill-value-shield{color:#8bd4ff}
 .skill-value b,.skill-value strong,.skill-damage b,.skill-damage strong{color:inherit}
-
-/* Stable open-grimoire base model for full-body UI and missing action textures. */
-.actor-art[data-actor-sheet="warlock-male-front-idle"]{background-image:url("actor-warlock-male-front-idle.webp")}
-.actor-art[data-actor-sheet="warlock-male-rear-idle"]{background-image:url("actor-warlock-male-rear-idle.webp")}
-.actor-art[data-actor-sheet="warlock-female-front-idle"]{background-image:url("actor-warlock-female-front-idle.webp")}
-.actor-art[data-actor-sheet="warlock-female-rear-idle"]{background-image:url("actor-warlock-female-rear-idle.webp")}
 
 /* Tài khoản và nhân vật trực tuyến */
 #cloud-dialog{color:#eff2db;background:linear-gradient(155deg,#233d30,#10241d);border:1px solid #b99d60;border-radius:14px;padding:28px;width:min(410px,92vw);box-shadow:0 24px 90px #0009;font:inherit}

@@ -1,6 +1,6 @@
 (function(root){
 'use strict';
-const ATLAS={"heroes": {"width": 1024, "height": 1536, "cols": 4, "rows": 6, "rects": [[64, 2, 122, 249, 0, 0, 256, 256], [316, 9, 137, 244, 256, 0, 256, 256], [565, 10, 134, 237, 512, 0, 256, 256], [792, 20, 223, 230, 768, 0, 256, 256], [56, 261, 150, 246, 0, 256, 256, 256], [305, 263, 148, 246, 256, 256, 256, 256], [567, 263, 149, 245, 512, 256, 256, 256], [789, 275, 193, 235, 768, 256, 256, 256], [67, 516, 124, 246, 0, 512, 256, 256], [308, 521, 154, 242, 256, 512, 256, 256], [567, 521, 155, 242, 512, 512, 256, 256], [786, 537, 229, 223, 768, 512, 256, 256], [53, 772, 159, 244, 0, 768, 256, 256], [295, 777, 172, 239, 256, 768, 256, 256], [568, 774, 158, 240, 512, 768, 256, 256], [782, 769, 231, 254, 768, 768, 256, 256], [57, 1026, 124, 245, 0, 1024, 256, 256], [308, 1031, 147, 244, 256, 1024, 256, 256], [569, 1030, 130, 243, 512, 1024, 256, 256], [786, 1040, 215, 235, 768, 1024, 256, 256], [51, 1286, 157, 245, 0, 1280, 256, 256], [302, 1290, 163, 241, 256, 1280, 256, 256], [560, 1290, 157, 239, 512, 1280, 256, 256], [778, 1300, 241, 231, 768, 1280, 256, 256]]}, "foes": {"width": 1263, "height": 1246, "cols": 4, "rows": 4, "rects": [[90, 128, 149, 117, 0, 0, 316, 312], [383, 99, 174, 150, 316, 0, 316, 312], [687, 138, 168, 103, 632, 0, 315, 312], [989, 99, 205, 145, 947, 0, 316, 312], [97, 437, 149, 87, 0, 312, 316, 311], [379, 395, 194, 153, 316, 312, 316, 311], [699, 431, 156, 111, 632, 312, 315, 311], [998, 396, 180, 162, 947, 312, 316, 311], [92, 689, 142, 153, 0, 623, 316, 311], [396, 668, 158, 176, 316, 623, 316, 311], [686, 674, 163, 169, 632, 623, 315, 311], [1015, 691, 154, 152, 947, 623, 316, 311], [108, 976, 108, 161, 0, 934, 316, 312], [393, 968, 147, 171, 316, 934, 316, 312], [707, 972, 125, 166, 632, 934, 315, 312], [995, 1007, 185, 122, 947, 934, 316, 312]]}, "npcs": {"width": 1774, "height": 887, "cols": 4, "rows": 2, "rects": [[118, 12, 202, 425, 0, 0, 444, 444], [564, 10, 196, 426, 444, 0, 443, 444], [1005, 10, 190, 424, 887, 0, 443, 444], [1404, 8, 242, 428, 1330, 0, 444, 444], [117, 451, 216, 431, 0, 444, 444, 443], [577, 451, 167, 431, 444, 444, 443, 443], [1000, 451, 194, 431, 887, 444, 443, 443], [1369, 514, 374, 357, 1330, 444, 444, 443]]}, "wildlife": {"width": 1254, "height": 1254, "cols": 4, "rows": 4, "rects": [[31, 65, 252, 223, 0, 0, 314, 314], [341, 66, 256, 226, 314, 0, 313, 314], [650, 67, 264, 225, 627, 0, 313, 314], [962, 65, 266, 236, 940, 0, 314, 314], [17, 394, 279, 193, 0, 314, 314, 313], [330, 388, 280, 205, 314, 314, 313, 313], [643, 388, 280, 206, 627, 314, 313, 313], [956, 384, 275, 222, 940, 314, 314, 313], [15, 717, 293, 145, 0, 627, 314, 313], [334, 646, 272, 204, 314, 627, 313, 313], [644, 738, 286, 187, 627, 627, 313, 313], [963, 721, 259, 148, 940, 627, 314, 313], [29, 1014, 247, 210, 0, 940, 314, 314], [336, 998, 254, 223, 314, 940, 313, 314], [644, 989, 260, 235, 627, 940, 313, 314], [951, 968, 285, 256, 940, 940, 314, 314]]}, "effects": {"width": 1263, "height": 1245, "cols": 4, "rows": 4, "rects": [[100, 147, 94, 100, 0, 0, 316, 311], [349, 78, 283, 196, 316, 0, 316, 311], [632, 23, 296, 284, 632, 0, 315, 311], [970, 38, 240, 226, 947, 0, 316, 311], [82, 427, 113, 113, 0, 311, 316, 311], [318, 376, 314, 196, 316, 311, 316, 311], [632, 341, 287, 257, 632, 311, 315, 311], [965, 340, 265, 242, 947, 311, 316, 311], [71, 710, 245, 117, 0, 622, 316, 312], [316, 641, 316, 240, 316, 622, 316, 312], [632, 632, 299, 254, 632, 622, 315, 312], [1030, 641, 181, 293, 947, 622, 316, 312], [17, 938, 272, 263, 0, 934, 316, 311], [322, 935, 278, 256, 316, 934, 316, 311], [654, 939, 250, 241, 632, 934, 315, 311], [961, 934, 253, 263, 947, 934, 316, 311]]}, "rear": {"width": 1024, "height": 1536, "cols": 4, "rows": 6, "rects": [[73, 12, 149, 241, 0, 0, 256, 256], [319, 13, 140, 241, 256, 0, 256, 256], [579, 13, 154, 238, 512, 0, 256, 256], [783, 16, 229, 234, 768, 0, 256, 256], [56, 266, 163, 242, 0, 256, 256, 256], [308, 267, 155, 245, 256, 256, 256, 256], [564, 268, 159, 240, 512, 256, 256, 256], [768, 275, 244, 236, 768, 256, 256, 256], [53, 521, 141, 241, 0, 512, 256, 256], [300, 522, 151, 244, 256, 512, 256, 256], [538, 523, 230, 238, 512, 512, 256, 256], [768, 537, 245, 231, 768, 512, 256, 256], [51, 777, 151, 239, 0, 768, 256, 256], [291, 778, 164, 241, 256, 768, 256, 256], [553, 781, 156, 238, 512, 768, 256, 256], [770, 768, 225, 250, 768, 768, 256, 256], [63, 1029, 146, 243, 0, 1024, 256, 256], [304, 1032, 168, 244, 256, 1024, 256, 256], [561, 1032, 207, 244, 512, 1024, 256, 256], [768, 1037, 233, 237, 768, 1024, 256, 256], [43, 1290, 154, 235, 0, 1280, 256, 256], [287, 1291, 173, 236, 256, 1280, 256, 256], [546, 1292, 222, 236, 512, 1280, 256, 256], [768, 1295, 239, 232, 768, 1280, 256, 256]]}, "hostiles": {"width": 1263, "height": 1246, "cols": 4, "rows": 6, "rects": [[90, 38, 142, 165, 0, 0, 316, 220], [402, 38, 145, 170, 316, 0, 316, 220], [711, 41, 120, 170, 632, 0, 315, 220], [1003, 51, 214, 160, 947, 0, 316, 220], [82, 245, 160, 171, 0, 220, 316, 210], [393, 245, 164, 171, 316, 220, 316, 210], [706, 245, 154, 176, 632, 220, 315, 210], [1001, 229, 196, 191, 947, 220, 316, 210], [79, 439, 171, 184, 0, 430, 316, 199], [395, 443, 161, 183, 316, 430, 316, 199], [698, 443, 154, 183, 632, 430, 315, 199], [980, 445, 219, 181, 947, 430, 316, 199], [83, 650, 163, 170, 0, 629, 316, 204], [395, 649, 161, 170, 316, 629, 316, 204], [723, 653, 135, 168, 632, 629, 315, 204], [1003, 631, 160, 196, 947, 629, 316, 204], [92, 841, 129, 176, 0, 833, 316, 197], [401, 840, 134, 177, 316, 833, 316, 197], [714, 839, 120, 180, 632, 833, 315, 197], [989, 850, 228, 167, 947, 833, 316, 197], [82, 1043, 146, 174, 0, 1030, 316, 216], [392, 1041, 147, 177, 316, 1030, 316, 216], [710, 1045, 139, 173, 632, 1030, 315, 216], [985, 1041, 198, 176, 947, 1030, 316, 216]]}};
+const ATLAS={"foes": {"width": 1263, "height": 1246, "cols": 4, "rows": 4, "rects": [[90, 128, 149, 117, 0, 0, 316, 312], [383, 99, 174, 150, 316, 0, 316, 312], [687, 138, 168, 103, 632, 0, 315, 312], [989, 99, 205, 145, 947, 0, 316, 312], [97, 437, 149, 87, 0, 312, 316, 311], [379, 395, 194, 153, 316, 312, 316, 311], [699, 431, 156, 111, 632, 312, 315, 311], [998, 396, 180, 162, 947, 312, 316, 311], [92, 689, 142, 153, 0, 623, 316, 311], [396, 668, 158, 176, 316, 623, 316, 311], [686, 674, 163, 169, 632, 623, 315, 311], [1015, 691, 154, 152, 947, 623, 316, 311], [108, 976, 108, 161, 0, 934, 316, 312], [393, 968, 147, 171, 316, 934, 316, 312], [707, 972, 125, 166, 632, 934, 315, 312], [995, 1007, 185, 122, 947, 934, 316, 312]]}, "npcs": {"width": 1774, "height": 887, "cols": 4, "rows": 2, "rects": [[118, 12, 202, 425, 0, 0, 444, 444], [564, 10, 196, 426, 444, 0, 443, 444], [1005, 10, 190, 424, 887, 0, 443, 444], [1404, 8, 242, 428, 1330, 0, 444, 444], [117, 451, 216, 431, 0, 444, 444, 443], [577, 451, 167, 431, 444, 444, 443, 443], [1000, 451, 194, 431, 887, 444, 443, 443], [1369, 514, 374, 357, 1330, 444, 444, 443]]}, "wildlife": {"width": 1254, "height": 1254, "cols": 4, "rows": 4, "rects": [[31, 65, 252, 223, 0, 0, 314, 314], [341, 66, 256, 226, 314, 0, 313, 314], [650, 67, 264, 225, 627, 0, 313, 314], [962, 65, 266, 236, 940, 0, 314, 314], [17, 394, 279, 193, 0, 314, 314, 313], [330, 388, 280, 205, 314, 314, 313, 313], [643, 388, 280, 206, 627, 314, 313, 313], [956, 384, 275, 222, 940, 314, 314, 313], [15, 717, 293, 145, 0, 627, 314, 313], [334, 646, 272, 204, 314, 627, 313, 313], [644, 738, 286, 187, 627, 627, 313, 313], [963, 721, 259, 148, 940, 627, 314, 313], [29, 1014, 247, 210, 0, 940, 314, 314], [336, 998, 254, 223, 314, 940, 313, 314], [644, 989, 260, 235, 627, 940, 313, 314], [951, 968, 285, 256, 940, 940, 314, 314]]}, "effects": {"width": 1263, "height": 1245, "cols": 4, "rows": 4, "rects": [[100, 147, 94, 100, 0, 0, 316, 311], [349, 78, 283, 196, 316, 0, 316, 311], [632, 23, 296, 284, 632, 0, 315, 311], [970, 38, 240, 226, 947, 0, 316, 311], [82, 427, 113, 113, 0, 311, 316, 311], [318, 376, 314, 196, 316, 311, 316, 311], [632, 341, 287, 257, 632, 311, 315, 311], [965, 340, 265, 242, 947, 311, 316, 311], [71, 710, 245, 117, 0, 622, 316, 312], [316, 641, 316, 240, 316, 622, 316, 312], [632, 632, 299, 254, 632, 622, 315, 312], [1030, 641, 181, 293, 947, 622, 316, 312], [17, 938, 272, 263, 0, 934, 316, 311], [322, 935, 278, 256, 316, 934, 316, 311], [654, 939, 250, 241, 632, 934, 315, 311], [961, 934, 253, 263, 947, 934, 316, 311]]}, "hostiles": {"width": 1263, "height": 1246, "cols": 4, "rows": 6, "rects": [[90, 38, 142, 165, 0, 0, 316, 220], [402, 38, 145, 170, 316, 0, 316, 220], [711, 41, 120, 170, 632, 0, 315, 220], [1003, 51, 214, 160, 947, 0, 316, 220], [82, 245, 160, 171, 0, 220, 316, 210], [393, 245, 164, 171, 316, 220, 316, 210], [706, 245, 154, 176, 632, 220, 315, 210], [1001, 229, 196, 191, 947, 220, 316, 210], [79, 439, 171, 184, 0, 430, 316, 199], [395, 443, 161, 183, 316, 430, 316, 199], [698, 443, 154, 183, 632, 430, 315, 199], [980, 445, 219, 181, 947, 430, 316, 199], [83, 650, 163, 170, 0, 629, 316, 204], [395, 649, 161, 170, 316, 629, 316, 204], [723, 653, 135, 168, 632, 629, 315, 204], [1003, 631, 160, 196, 947, 629, 316, 204], [92, 841, 129, 176, 0, 833, 316, 197], [401, 840, 134, 177, 316, 833, 316, 197], [714, 839, 120, 180, 632, 833, 315, 197], [989, 850, 228, 167, 947, 833, 316, 197], [82, 1043, 146, 174, 0, 1030, 316, 216], [392, 1041, 147, 177, 316, 1030, 316, 216], [710, 1045, 139, 173, 632, 1030, 315, 216], [985, 1041, 198, 176, 947, 1030, 316, 216]]}};
 ATLAS.frontier={"width":1024,"height":1536,"cols":4,"rows":6,"rects":[[46,7,161,246,0,0,256,256],[304,7,158,246,256,0,256,256],[565,7,145,244,512,0,256,256],[791,15,209,239,768,0,256,256],[43,261,167,251,0,256,256,256],[309,263,153,249,256,256,256,256],[563,262,144,250,512,256,256,256],[802,257,208,255,768,256,256,256],[43,512,172,256,0,512,256,256],[322,512,139,256,256,512,256,256],[568,512,152,256,512,512,256,256],[790,512,226,256,768,512,256,256],[6,768,233,256,0,768,256,256],[263,768,235,256,256,768,256,256],[527,768,241,256,512,768,256,256],[768,768,246,256,768,768,256,256],[7,1024,235,256,0,1024,256,256],[265,1024,235,256,256,1024,256,256],[525,1024,243,256,512,1024,256,256],[768,1024,252,256,768,1024,256,256],[32,1358,183,162,0,1280,256,256],[284,1359,178,162,256,1280,256,256],[547,1357,162,163,512,1280,256,256],[776,1360,230,147,768,1280,256,256]]};
 ATLAS.samaira={"width":1265,"height":1243,"cols":4,"rows":4,"rects":[[80,15,151,282,0,0,316,311],[374,14,165,284,316,0,316,311],[692,15,164,282,632,0,317,311],[961,24,278,272,949,0,316,311],[88,318,200,304,0,311,316,311],[373,318,232,304,316,311,316,311],[684,320,212,302,632,311,317,311],[951,327,293,295,949,311,316,311],[51,622,196,310,0,622,316,310],[354,622,208,310,316,622,316,310],[674,622,176,310,632,622,317,310],[959,622,290,310,949,622,316,310],[49,932,202,273,0,932,316,311],[344,932,204,277,316,932,316,311],[676,932,273,277,632,932,317,311],[949,932,296,277,949,932,316,311]]};
 ATLAS.sativa={"width":1536,"height":1024,"cols":4,"rows":2,"rects":[[84,13,248,466,0,0,384,512],[465,14,247,458,384,0,384,512],[839,14,313,469,768,0,384,512],[1152,4,338,508,1152,0,384,512],[67,524,248,473,0,512,384,512],[413,526,271,471,384,512,384,512],[788,525,364,472,768,512,384,512],[1152,512,340,486,1152,512,384,512]]};
@@ -8,8 +8,6 @@ ATLAS.zagreus={"width":1774,"height":887,"cols":4,"rows":2,"rects":[[75,8,259,41
 ATLAS.robin={"width":1774,"height":887,"cols":4,"rows":2,"rects":[[61,10,259,422,0,0,444,444],[511,10,292,420,444,0,443,444],[962,10,295,420,887,0,443,444],[1340,24,422,406,1330,0,444,444],[63,451,267,423,0,444,444,443],[498,451,293,423,444,444,443,443],[948,450,382,424,887,444,443,443],[1330,465,432,405,1330,444,444,443]]};
 ATLAS.wrathnar={"width":1774,"height":887,"cols":4,"rows":2,"rects":[[56,11,317,418,0,0,444,444],[494,11,323,418,444,0,443,444],[934,10,329,418,887,0,443,444],[1345,57,421,369,1330,0,444,444],[73,453,295,417,0,444,444,443],[519,454,287,419,444,444,443,443],[965,456,308,417,887,444,443,443],[1357,451,377,419,1330,444,444,443]]};
 ATLAS.coach={"width":1774,"height":887,"cols":2,"rows":1,"rects":[[229,4,458,880,0,0,887,887],[1118,5,423,878,887,0,887,887]]};
-ATLAS.female={"width":1024,"height":1536,"cols":4,"rows":6,"rects":[[53,5,133,243,0,0,256,256],[308,4,139,245,256,0,256,256],[567,5,142,242,512,0,256,256],[788,12,224,233,768,0,256,256],[47,258,154,247,0,256,256,256],[307,260,149,246,256,256,256,256],[561,260,147,247,512,256,256,256],[789,256,219,248,768,256,256,256],[63,517,137,243,0,512,256,256],[309,517,150,240,256,512,256,256],[580,517,135,243,512,512,256,256],[784,538,232,230,768,512,256,256],[52,770,155,246,0,768,256,256],[304,770,166,246,256,768,256,256],[570,771,148,246,512,768,256,256],[788,768,204,249,768,768,256,256],[70,1026,126,247,0,1024,256,256],[319,1027,130,247,256,1024,256,256],[584,1028,121,246,512,1024,256,256],[788,1036,222,241,768,1024,256,256],[61,1286,126,243,0,1280,256,256],[307,1289,138,241,256,1280,256,256],[573,1290,130,239,512,1280,256,256],[787,1285,228,243,768,1280,256,256]]};
-ATLAS.femalerear={"width":1024,"height":1536,"cols":4,"rows":6,"rects":[[74,8,137,239,0,0,256,256],[324,8,142,235,256,0,256,256],[588,8,118,239,512,0,256,256],[804,8,207,239,768,0,256,256],[59,263,156,240,0,256,256,256],[310,263,160,241,256,256,256,256],[569,263,152,240,512,256,256,256],[810,263,199,240,768,256,256,256],[59,520,132,240,0,512,256,256],[315,523,131,238,256,512,256,256],[577,522,122,238,512,512,256,256],[789,532,222,236,768,512,256,256],[54,777,157,240,0,768,256,256],[311,781,154,236,256,768,256,256],[567,780,147,237,512,768,256,256],[796,768,186,249,768,768,256,256],[70,1032,125,239,0,1024,256,256],[336,1034,114,240,256,1024,256,256],[590,1033,107,240,512,1024,256,256],[797,1030,211,245,768,1024,256,256],[70,1288,128,239,0,1280,256,256],[325,1289,125,238,256,1280,256,256],[578,1289,126,239,512,1280,256,256],[794,1286,216,241,768,1280,256,256]]};
 ATLAS.carlia={"width":1774,"height":887,"cols":4,"rows":2,"rects":[[137,10,196,418,0,0,444,444],[552,11,223,417,444,0,443,444],[1002,11,216,418,887,0,443,444],[1431,9,273,419,1330,0,444,444],[128,449,183,423,0,444,444,443],[572,449,216,423,444,444,443,443],[1018,449,209,423,887,444,443,443],[1424,449,272,423,1330,444,444,443]]};
 ATLAS.bruno={"width":1774,"height":887,"cols":4,"rows":2,"rects":[[77,11,253,418,0,0,444,444],[511,12,265,412,444,0,443,444],[953,13,268,414,887,0,443,444],[1340,36,413,392,1330,0,444,444],[95,454,273,421,0,444,444,443],[513,454,296,421,444,444,443,443],[960,454,298,421,887,444,443,443],[1339,483,424,390,1330,444,444,443]]};
 ATLAS.fleurdelys={"width":1774,"height":887,"cols":4,"rows":2,"rects":[[74,5,265,420,0,0,444,444],[528,6,254,423,444,0,443,444],[964,5,272,424,887,0,443,444],[1346,18,395,426,1330,0,444,444],[61,451,321,402,0,444,444,443],[516,452,308,409,444,444,443,443],[966,451,302,414,887,444,443,443],[1355,444,408,414,1330,444,444,443]]};
@@ -73,7 +71,7 @@ const MONSTER_RIGS={
  tombDigger:'heavyFighter',tombBrawler:'brawler',tattankhamun:'mummyKing',tombMummy:'mummy'
 };
 Object.assign(MONSTER_RIGS,{mutantSpider:'spider',failedSubject:'brawler',bronzeAutomaton:'archer',transcendentMachine:'heavyFighter',mutantHound:'runner',primordialMachine:'caster',electricPython:'serpent',scrapMachine:'heavyFighter',hydraulicMachine:'archer',madMachine:'heavyFighter',arcaneMachine:'caster',ironBoar:'crawler',ashVulture:'flyer',lostSentinel:'heavyFighter',waterEffigy:'caster',vaulden:'heavyFighter'});
-const RIG_PACE={runner:1.45,houndBrute:1.05,crawler:1.1,flyer:1.1,bird:1.65,heavy:.9,ape:1.25,serpent:.9,spider:1.5,scorpion:1.15,crab:1.35,plant:.7,caster:1,archer:1.1,fighter:1.1,heavyFighter:.95,duelist:1.35,brawler:1,mummyKing:.8,mummy:.7};
+const RIG_PACE={runner:1.45,crawler:1.1,flyer:1.1,bird:1.65,heavy:.9,ape:1.25,serpent:.9,spider:1.5,scorpion:1.15,crab:1.35,plant:.7,caster:1,archer:1.1,fighter:1.1,heavyFighter:.95,duelist:1.35,brawler:1,mummyKing:.8,mummy:.7};
 function monsterRig(unit={}){return unit.classId||unit.companionId||unit.kind==='npc'||unit.npc?null:MONSTER_RIGS[unit.foeType||unit.species||unit.archetype||unit.id]||null;}
 function actionFor(unit,skill={},visual={}){
  const rig=monsterRig(unit);if(!rig)return null;
@@ -103,7 +101,7 @@ function actionFor(unit,skill={},visual={}){
 }
 const smooth=value=>{const t=clamp(value);return t*t*(3-2*t);};
 function creatureMotion(unit,now,m,castActive,elapsed){
- const rig=monsterRig(unit);if(!rig)return m;if(m.still||['down','frozen'].includes(m.state))return {...m,rig,scaleX:1,scaleY:1};
+ const rig=monsterRig(unit);if(!rig)return m;if(rig==='houndBrute')return {...m,rig,frame:0,gait:companionGait(unit,now)};if(m.still||['down','frozen'].includes(m.state))return {...m,rig,scaleX:1,scaleY:1};
  const moving=!!unit.walk&&!unit.fxForcedMove,pace=RIG_PACE[rig],phase=(unit.fxStride||unit.walk||0)*pace*TAU;
  const start=Number.isFinite(unit.fxMoveStart)?smooth((now-unit.fxMoveStart)/120):1;
  const fade=Number.isFinite(unit.fxMoveStop)?(unit.fxMoveStopGait??1)*(1-smooth((now-unit.fxMoveStop)/140)):0;
@@ -112,7 +110,7 @@ function creatureMotion(unit,now,m,castActive,elapsed){
  // The rig supplies continuous in-between poses instead of snapping four atlas
  // frames. Authored attack poses remain available for the player and companions.
  m.frame=0;m.offset=0;m.lean=0;m.lift=-(unit.fxLeapHeight||0);
- const low=['crawler','serpent','spider','scorpion','crab'].includes(rig),weight=['heavy','heavyFighter','mummyKing','houndBrute'].includes(rig)?1.35:1;
+ const low=['crawler','serpent','spider','scorpion','crab'].includes(rig),weight=['heavy','heavyFighter','mummyKing'].includes(rig)?1.35:1;
  m.scaleY+=breathe*.004;m.scaleX-=breathe*.002;
  if(gait){m.lift-=Math.abs(step)*(low?.28:rig==='bird'?2.2:1.25)*gait;m.lean=step*(low?.008:.014)*gait;m.scaleY-=Math.abs(step)*.008*gait;}
  if(castActive){
@@ -138,15 +136,21 @@ function creatureMotion(unit,now,m,castActive,elapsed){
  m.offset*=m.facing;
  return m;
 }
+// Share the same equipped pose across exploration, NPC stand-ins and the full-body UI.
+function classBase(classId,unit={}){
+ const model=root.RemnantClassMotion.forUnit({classId,gender:unit.gender,fxRear:unit.fxRear});
+ const clip=model.model.views[model.view].clips.idle;
+ return {sheet:clip.sheet,index:0,frames:clip.cols,classBase:true};
+}
 function identity(unit={}){
- if(unit.id==='justin'||unit.id==='justin-sewer')return {sheet:'npcs',index:6,frames:1,filter:'sepia(.42) saturate(1.4)'};const classModel=root.RemnantClassMotion?.forUnit(unit);if(classModel?.pack.replaceBase)return {sheet:classModel.model.views[classModel.view].clips.idle.sheet,index:0,frames:6};if(unit.companionId==='anastasia'||unit.classId==='Anastasia')return {sheet:'anastasia',index:unit.fxRear?4:0,frames:4};if(unit.companionId==='cynthia'||unit.classId==='Cynthia')return {sheet:'cynthia',index:unit.fxRear?4:0,frames:4};if(unit.companionId==='fleurdelys'||unit.classId==='Fleurdelys')return {sheet:'fleurdelys',index:unit.fxRear?4:0,frames:4};if(unit.companionId==='bruno'||unit.classId==='Bruno')return {sheet:'bruno',index:unit.fxRear?4:0,frames:4};
+ if(unit.id==='justin'||unit.id==='justin-sewer')return {sheet:'npcs',index:6,frames:1,filter:'sepia(.42) saturate(1.4)'};if(unit.companionId==='anastasia'||unit.classId==='Anastasia')return {sheet:'anastasia',index:unit.fxRear?4:0,frames:4};if(unit.companionId==='cynthia'||unit.classId==='Cynthia')return {sheet:'cynthia',index:unit.fxRear?4:0,frames:4};if(unit.companionId==='fleurdelys'||unit.classId==='Fleurdelys')return {sheet:'fleurdelys',index:unit.fxRear?4:0,frames:4};if(unit.companionId==='bruno'||unit.classId==='Bruno')return {sheet:'bruno',index:unit.fxRear?4:0,frames:4};
  if(unit.companionId==='carlia'||unit.classId==='Carlia')return {sheet:'carlia',index:unit.fxRear?4:0,frames:4};
  if(unit.companionId==='wrathnar'||unit.classId==='Wrathnar')return {sheet:'wrathnar',index:unit.fxRear?4:0,frames:4};
  if(unit.companionId==='robin'||unit.classId==='Robin')return {sheet:'robin',index:unit.fxRear?4:0,frames:4};
  if(unit.companionId==='zagreus'||unit.classId==='Zagreus')return {sheet:'zagreus',index:unit.fxRear?4:0,frames:4};
  if(unit.companionId==='sativa'||unit.classId==='Sativa')return {sheet:'sativa',index:unit.fxRear?4:0,frames:4};
  if(unit.companionId==='samaira'||unit.classId==='Samaira')return {sheet:'samaira',index:unit.fxRear?4:0,frames:4};if(unit.species==='soulHound')return {sheet:'samaira',index:unit.fxRear?12:8,frames:4,baseline:unit.fxRear?274:258};
- if(unit.classId&&CLASS_ROWS.includes(unit.classId))return {sheet:unit.gender==='female'?(unit.fxRear?'femalerear':'female'):(unit.fxRear?'rear':'heroes'),index:CLASS_ROWS.indexOf(unit.classId)*4,frames:4};
+ if(CLASS_ROWS.includes(unit.classId))return classBase(unit.classId,unit);
  const id=unit.foeType||unit.species||unit.archetype||unit.id;
  const valeIndex=VALE_ART.indexOf(id);
  if(valeIndex>=0)return {sheet:'beastvale',index:valeIndex,frames:1};
@@ -159,7 +163,7 @@ function identity(unit={}){
   if(arragonaIndex>=0)return {sheet:'arragona',index:arragonaIndex,frames:1,fixed:true};
   if(unit.id==='orton')return {sheet:'npcs',index:4,frames:1};
   if(unit.id==='elise')return {sheet:'elise',index:0,frames:1};
-  if(unit.actorClass&&CLASS_ROWS.includes(unit.actorClass))return {sheet:'heroes',index:CLASS_ROWS.indexOf(unit.actorClass)*4,frames:4};if(unit.id==='oren')return {sheet:'npcs',index:6,frames:1};if(unit.id==='coach-solgaard'||unit.id==='coach-frontier'||unit.id==='coach-arragona')return {sheet:'coach',index:unit.id==='coach-frontier'?1:0,frames:1};if(unit.id==='anderson')return {sheet:'foes',index:14,frames:1};if(unit.id==='ivan'&&!unit.wounded)return {sheet:'heroes',index:4,frames:4};const key=unit.id==='von'?'von-schwarzer':unit.id;return {sheet:'npcs',index:NPC_INDEX[key]??2,frames:1};
+  if(unit.actorClass&&CLASS_ROWS.includes(unit.actorClass))return classBase(unit.actorClass,unit);if(unit.id==='oren')return {sheet:'npcs',index:6,frames:1};if(unit.id==='coach-solgaard'||unit.id==='coach-frontier'||unit.id==='coach-arragona')return {sheet:'coach',index:unit.id==='coach-frontier'?1:0,frames:1};if(unit.id==='anderson')return {sheet:'foes',index:14,frames:1};if(unit.id==='ivan'&&!unit.wounded)return classBase('Paladin',unit);const key=unit.id==='von'?'von-schwarzer':unit.id;return {sheet:'npcs',index:NPC_INDEX[key]??2,frames:1};
  }
  if(id==='venomCobra')return {sheet:'venom',index:0,frames:4};
  if(id==='venomSpider'||id==='venomScorpion'||id==='littleScorpion')return {sheet:'arachnids',index:id==='venomSpider'?0:4,frames:4};
@@ -230,7 +234,7 @@ function meshGeometry(f,height,now){
  const {m,dx,dy,dw,dh}=f,rig=m.rig;
  if(m.authored||!rig||m.still||['down','frozen'].includes(m.state)||!(m.gait>0||m.windup>0||m.strike>0||rig==='flyer'))return null;
  const vertices=new Float64Array((MESH_COLS+1)*(MESH_ROWS+1)*2),phase=m.phase||0,gait=m.gait||0,w=m.windup||0,s=m.strike||0;
- const flap=Math.sin(now/125),humanoid=['fighter','heavyFighter','duelist','brawler','caster','archer','mummy','mummyKing','houndBrute'].includes(rig);
+ const flap=Math.sin(now/125),humanoid=['fighter','heavyFighter','duelist','brawler','caster','archer','mummy','mummyKing'].includes(rig);
  for(let row=0;row<=MESH_ROWS;row++)for(let col=0;col<=MESH_COLS;col++){
   const u=col/MESH_COLS,v=row/MESH_ROWS,upper=(1-v)*(1-v),leg=Math.max(0,(v-.5)*2),side=(u-.5)*2,edge=side*side;
   let ox=0,oy=0;
@@ -246,13 +250,6 @@ function meshGeometry(f,height,now){
    if(m.action==='punch'){ox+=arm*(side>0?-.045*w+.1*s:.025*w-.02*s);oy-=arm*.018*s;}
    if(m.action==='dig'){oy+=upper*(-.045*w+.06*s);ox+=arm*(-.025*w+.05*s);}
    if(m.action==='slash'){ox+=side*arm*(-.025*w+.04*s);oy-=arm*.025*Math.sin(s*Math.PI);}
-   if(rig==='houndBrute'){
-    // Upright plush brute: alternating planted feet, counter-swinging heavy arms,
-    // then a shoulder-led claw sweep rather than the quadruped's jaw lunge.
-    ox-=side*arm*Math.sin(phase)*.025*gait;oy+=upper*Math.abs(Math.sin(phase))*.01*gait;
-    ox+=arm*(side>0?-.055*w+.09*s:.025*w-.035*s);oy+=arm*(-.04*w+.045*s);
-    ox+=upper*(-.015*w+.025*s);oy+=upper*(.02*w-.015*s);
-   }
    if(rig==='mummy'||rig==='mummyKing')ox+=Math.sin(phase)*leg*.012*gait;
   }else if(rig==='flyer'){
    oy+=flap*edge*.12*(.7+.3*(1-v));ox+=side*flap*.025;
@@ -626,6 +623,140 @@ function ironPose(unit,m,now,rear){
  if(Math.abs(reach)>=48)weapon();
  return parts;
 }
+// Quỷ Cẩu is upright. Cut the two original views at their actual joints.
+// Polygons share the cached layers and inverse hit test used by Robin.
+const houndFront={
+ tail:[48,119,67,126,73,154,87,156,93,180,73,187,51,184],
+ body:[91,90,90,44,106,0,156,0,179,36,209,69,195,110,178,135,178,156,162,168,150,168,141,151,127,138,112,101],
+ head:[136,29,162,0,218,0,237,27,231,71,207,78,189,72,162,60],
+ ear:[147,24,167,7,187,6,178,41,167,60,149,56],
+ farArm:[186,70,210,72,236,108,235,139,215,154,181,116],
+ farPaw:[197,112,220,95,248,126,250,193,221,213,198,198,202,164,209,149,198,135],
+ nearArm:[64,99,80,75,117,45,140,38,166,57,157,88,129,117,96,131],
+ nearPaw:[71,100,91,87,119,93,127,132,151,154,158,184,138,209,93,208,75,174],
+ leftThigh:[76,185,79,171,87,156,101,147,118,145,130,155,136,170,135,187,127,201,118,212,95,216,82,210,74,199],
+ leftShin:[75,205,96,193,126,204,126,237,79,238],
+ leftFoot:[74,226,106,216,136,227,142,260,72,260],
+ rightThigh:[146,163,176,131,206,162,204,193,177,218,147,204],
+ rightShin:[147,191,184,183,199,195,190,214,191,227,178,232,159,229],
+ rightFoot:[153,219,185,211,228,232,223,251,155,252]
+};
+const houndRear={
+ haunch:[128,170,138,145,160,130,181,146,193,174,188,190,162,200,136,188],
+ tail:[41,142,63,141,84,163,121,149,135,169,110,195,47,202],
+ body:[77,30,145,0,203,5,219,64,182,111,186,141,159,178,103,182,73,150,77,95],
+ head:[137,30,161,0,218,3,236,59,207,84,163,71],
+ ear:[172,19,188,8,206,14,213,39,206,50,178,44],
+ farArm:[62,100,89,49,135,45,130,94,99,143,66,136],
+ farPaw:[47,128,64,90,108,111,103,161,71,181,51,170],
+ nearArm:[143,65,167,37,202,44,221,81,222,112,186,135,159,112],
+ nearPaw:[170,98,195,79,229,94,251,142,251,194,210,211,192,177,194,139],
+ leftThigh:[82,169,105,142,142,148,141,198,116,222,76,212],
+ leftShin:[80,188,129,192,116,244,76,248],
+ leftFoot:[73,229,111,221,136,240,132,266,72,266],
+ rightThigh:[120,151,153,127,185,153,203,192,185,219,138,210],
+ rightShin:[139,202,159,193,197,199,190,243,148,250],
+ rightFoot:[144,233,183,221,226,249,222,279,146,279]
+};
+function houndPose(f,unit,now,height){
+ const {m,def}=f,rear=def.index===12,shapes=rear?houndRear:houndFront;
+ f.pivot=145;f.baseline=rear?274:255;f.scale=height/(rear?304:286);
+ const row=f.r[5],parts=f.parts=[];
+ const add=(key,pose)=>parts.push({poly:shapes[key],row,pose});
+ const joint=([c,s,x,y],u,v,r)=>{
+  const a=c*Math.cos(r)-s*Math.sin(r),b=s*Math.cos(r)+c*Math.sin(r);
+  return [a,b,x+u*(c-a)-v*(s-b),y+u*(s-b)+v*(c-a)];
+ };
+ const base=[1,0,0,0],down=unit.hp<=0,locked=m.still||!!unit.statuses?.freeze;
+ const stun=!locked&&unit.statuses?.stun&&!down?1:0,live=!locked&&!down&&!stun;
+ const daze=stun*Math.sin(now/225);
+ // Footfalls share the half-cycle boundaries used for houndStep.
+ const gait=live?m.gait:0,phase=((unit.fxStride||unit.walk||0)-.25)*TAU;
+ const stride=Math.sin(phase)*gait,beat=Math.sin(2*phase),breath=live?Math.sin(now/440):0;
+ const hurt=live&&m.state==='hit'?Math.sin(Math.PI*(now-unit.hit)/240):0;
+ const recoil=live&&m.state==='dodge'?Math.sin(Math.PI*(now-unit.fxDodge)/280):0;
+ const ramp=(v,l,r)=>smooth((v-l)/(r-l));
+ const bell=(v,l,peak,r)=>ramp(v,l,peak)*(1-ramp(v,peak,r));
+ const cast=unit.fxCast,age=cast?now-cast.start:-1,flight=cast?.flight||1;
+ const command=cast?.skillId==='samaira-commanded-pounce';
+ const contact=(cast?.release||0)+flight;
+ const finish=Math.max(cast?.duration||0,contact+flight*.45);
+ const active=live&&age>=0&&age<finish;
+ const load=active?bell(age,0,contact*.32,contact*.67):0;
+ const reach=active?bell(age,contact*.31,contact*.85,finish):0;
+ const rake=active?bell(age,contact*.53,contact,finish):0;
+ const jump=unit.samairaMotion,t=jump?(now-jump.start)/jump.duration:-1;
+ const airborne=live&&t>=0&&t<1,arc=airborne?Math.sin(Math.PI*ramp(t,.12,1)):0;
+ const takeoff=live?bell(t,0,.12,.28):0;
+ const land=live?bell(t,.91,1.13,1.72):0;
+ const slash=live?bell(t,.43,.92,1.45):0;
+ const spawn=unit.fxHoundArrival,life=spawn?(now-spawn.start)/spawn.duration:-1;
+ const howl=live?bell(life,.02,.36,1):0;
+ const rise=live&&life>=0?1-ramp(life,0,.26):0;
+ const exit=unit.fxHoundExit;
+ const fall=down?(locked||!exit?1:smooth((now-exit.start)/exit.duration)):0;
+ m.offset=m.lean=m.lift=0;m.scaleX=m.scaleY=1;m.gait=gait;
+ if(airborne){
+  const k=(1-ramp(t,.1,1))*60*height/(80*heightFor(unit));
+  f.groundX=(jump.from.x-jump.to.x)*k;
+  f.groundY=(jump.from.y-jump.to.y)*k*(jump.projection??1);
+  m.lift=-25*arc;
+ }
+ if(down){
+  m.fall={opacity:exit?.expired?1-fall:1-.67*fall,depth:1-.54*fall};
+  m.lean=exit?.expired?0:-.74*fall;
+ }
+ // The pelvis follows the supporting leg. All rotations above it propagate
+ // through the shoulder and elbow, with the ear and tail trailing the turn.
+ const crouch=load*13+18*takeoff+23*land+18*rise+10*stun+9*recoil+14*fall;
+ const dx=4*stride+reach*(command?34:22)-11*load-13*hurt-21*recoil+10*arc;
+ const dy=crouch-7*arc-4*howl+gait*(5*beat-3);
+ const hip=[1,0,dx,dy],sway=.03*stride+.012*breath;
+ const tilt=sway+.14*reach-.09*load+.11*arc+.12*land-.12*howl-.12*hurt-.06*recoil+.1*gait+.18*stun+.044*daze+.12*fall;
+ const trunk=joint([1,0,dx,dy+2.6*breath],143,158,tilt);
+ const head=joint(trunk,174,59,-.52*tilt+.024*breath-.43*howl-.18*hurt+.24*stun+.06*daze+.13*land+.08*reach);
+ const tail=joint(hip,100,164,live ? .13*Math.sin(now/280)+.19*stride+.29*arc-.2*land:.13*fall);
+ function arm(near){
+  const sign=near!==rear?1:-1;
+  const swing=.42*stride*sign+breath*.046+.17*hurt-.14*howl;
+  const draw=near ? .46:-.29;
+  const lift=(near?-.68:-.88)*reach+(near?-.8:-.43)*arc;
+  const sweep=near?-.37*rake-.54*slash:.27*rake-.37*slash;
+  const [sx,sy,ex,ey]=near?(rear?[181,72,197,111]:[130,70,102,111]):(rear?[103,76,85,120]:[199,89,215,126]);
+  const upper=joint(trunk,sx,sy,swing+draw*load+lift+sweep+.21*land);
+  const paw=joint(upper,ex,ey,-.12*stride*sign-.23*load-.45*reach-.36*arc+.57*rake+.12*land+.14*stun);
+  add(near?'nearArm':'farArm',upper);add(near?'nearPaw':'farPaw',paw);
+ }
+ function leg(left){
+  const side=left?'left':'right',sign=left?1:-1;
+  const x=left?103:174,knee=rear?206:199,ankle=rear?244:230;
+  // Lower the moving foot before transferring weight. Keep the other sole
+  // on its original contact line, including during breathing and recovery.
+  const lift=Math.max(0,sign*Math.cos(phase))**1.5*gait;
+  const step=sign*stride*53;
+  const footX=x+step+sign*(arc*16-4*land);
+  const footY=ankle-31*lift-(left?16:26)*arc;
+  const kneeX=x+.56*(step+dx)+lift*16+arc*13+crouch*.43;
+  const kneeY=knee+dy*.52+(footY-ankle)*.53;
+  function bone(ax,ay,bx,by,top,len){
+   const r=Math.atan2(ax-bx,by-ay),a=Math.cos(r),b=Math.sin(r),stretch=Math.hypot(bx-ax,by-ay)/len;
+   return [a,b,ax-x*a+b*top*stretch,ay-x*b-a*top*stretch,stretch];
+  }
+  const thigh=bone(x+dx,157+dy,kneeX,kneeY,157,knee-157);
+  const shin=bone(kneeX,kneeY,footX,footY,knee,ankle-knee);
+  const foot=joint([1,0,footX-x,footY-ankle],x,ankle,.26*lift+.29*arc);
+  add(side+'Foot',foot);add(side+'Shin',shin);add(side+'Thigh',thigh);
+ }
+ arm(false);if(!rear)add('tail',tail);
+ if(!rear){
+  // Continue the flank hidden beneath the resting arm with fur from the rear view.
+  parts.push({poly:houndRear.haunch,row:ATLAS.samaira.rects[12][5],pose:[1,0,dx-33,dy-19]});
+ }
+ leg(rear);leg(!rear);
+ add('body',trunk);if(rear)add('tail',tail);
+ add('head',head);add('ear',joint(head,rear?188:174,20,live ? .07*breath+.19*stride-.28*arc+.21*land+.24*hurt:0));
+ arm(true);
+}
 const partLayers=new WeakMap();
 function drawParts(g,im,f){
  let layers=partLayers.get(im);
@@ -649,6 +780,11 @@ function drawParts(g,im,f){
     const silk=ctx.createLinearGradient(0,0,canvas.width,0);
     ['#283329','#111a17','#26342d','#141815','#303732'].forEach((c,i)=>silk.addColorStop(i/4,c));
     ctx.fillStyle=silk;ctx.fillRect(0,0,canvas.width,canvas.height);
+   }else if(poly===houndFront.leftThigh||poly===houndFront.leftShin){
+    // The resting claws cover the thigh. Mirror exposed fur from the far leg.
+    ctx.save();ctx.translate(279-x,-y);ctx.scale(-1,1);
+    ctx.drawImage(im,136,ATLAS.samaira.rects[12][5]+140,59,71,140,144,67,74);ctx.restore();
+    if(poly===houndFront.leftShin)ctx.drawImage(im,74,row+207,53,31,74-x,207-y,53,31);
    }else ctx.drawImage(im,-x,-y-row);
    if(poly===ironAxe){
     // Continue the haft originally hidden behind the visor.
@@ -1010,7 +1146,15 @@ function classBodyHit(f,x,y){
 }
 function spriteLayout(unit,x,y,height,now=0){
  let def=identity(unit),im=texture(def.sheet);
- const m=motion(unit,now),authored=root.RemnantClassMotion?.sample(unit,now,m)||root.RemnantForestMotion?.sample(unit,now,m);
+ const m=motion(unit,now);
+ if(unit.species==='soulHound'&&def.sheet==='samaira'){
+  const {sheet,r}=crop(def,0),f={def,im,m,sheet,r};
+  houndPose(f,unit,now,height);
+  // Preserve the target bounds used by orbiting marks such as Dị Độc.
+  f.dx=(r[0]-r[4]-f.pivot)*f.scale;f.dy=(r[1]-r[5]-f.baseline)*f.scale;
+  f.dw=r[2]*f.scale;f.dh=r[3]*f.scale;return f;
+ }
+ const authored=root.RemnantClassMotion?.sample(unit,now,m)||root.RemnantForestMotion?.sample(unit,now,m);
  if(authored&&texture(authored.sheet)){
   def={sheet:authored.sheet,index:0,frames:authored.frames||36};im=texture(def.sheet);
   Object.assign(m,{authored:true,clip:authored.name,frame:authored.frame,scaleX:1,scaleY:1,lift:-(unit.fxLeapHeight||0)});
@@ -1042,9 +1186,7 @@ function spriteLayout(unit,x,y,height,now=0){
  const {baseline,bodyHeight}=metrics(def),scale=height/(sativa?478:bodyHeight);
  const flying=FLYING_FOES.includes(unit.foeType||unit.species),flap=flying&&!m.still&&!['down','frozen'].includes(m.state)?Math.sin(now/135):0;
  const f={def,im,m,sheet,r,scale,baseline,flap,flying,dx:(sx-tx-tw/2)*scale,dy:(sy-ty-baseline)*scale,dw:sw*scale,dh:sh*scale};
- // A commanded hound leap moves its ground projection and shadow together.
- // The vertical arc is separate and ends exactly at the planted paw anchor.
- const leap=unit.species==='soulHound'?unit.samairaMotion:unit.wrathMotion||unit.zagMotion;
+ const leap=unit.wrathMotion||unit.zagMotion;
  if(leap&&now>=leap.start&&now<leap.start+leap.duration&&!m.still&&unit.hp>0){const t=clamp((now-leap.start)/Math.max(1,leap.duration)),worldScale=height/(80*heightFor(unit))*60;f.groundX=(leap.from.x-leap.to.x)*(1-t)*worldScale;f.groundY=(leap.from.y-leap.to.y)*(1-t)*worldScale*(leap.projection??1);m.offset=0;m.lean=0;if(!unit.zagMotion)m.lift-=Math.sin(t*Math.PI)*height*.4*80/height;}
  if(m.authored&&authored?.body){
   f.joints=root.RemnantClassMotion.joints(authored.body);
@@ -1190,7 +1332,11 @@ function draw(g,unit,x,y,height,now=0,{collapse=null,shadow=true}={}){
  const f=spriteLayout(unit,x,y,height,now),{def,im,m,r,scale,flap,flying,dx,dy,dw,dh}=f;if(!im)return false;
  const [sx,atlasY,sw,sh]=r,recolored=def.filter?recoloredSprite(def,im):null;
  const source=recolored?.canvas||im,sy=atlasY-(recolored?.top||0);
- x+=f.groundX||0;y+=f.groundY||0;if(shadow)actorShadow(g,unit,x,y,height);
+ x+=f.groundX||0;y+=f.groundY||0;
+ if(shadow&&unit.species==='soulHound'){
+  g.save();g.globalAlpha*=unit.fxHoundExit?.expired&&m.fall?m.fall.opacity:1+m.lift/50;
+  actorShadow(g,unit,x,y,height);g.restore();
+ }else if(shadow)actorShadow(g,unit,x,y,height);
  if(m.state==='walk'&&!m.still&&!flying){g.save();g.globalAlpha*=.11;const dustX=x-(f.def.sheet==='sativa'||f.def.sheet==='wrathnar'&&f.def.index===4?-1:1)*m.facing*height*.1;g.fillStyle='#c3b597';g.beginPath();g.ellipse(dustX,y+1,height*.15*(1+Math.abs(m.step)),height*.04,0,0,TAU);g.fill();g.restore();}
  g.save();
  const lift=flying?height*(.12+.025*flap)*(1-(collapse??0)):0;
@@ -1274,9 +1420,12 @@ function html(unit={},full=false){
   const index=FOE_PORTRAITS.indexOf(artId);
   if(index>=0)return `<span class="actor-art actor-portrait foe-portrait" data-actor-sheet="foe-portraits" data-actor-id="${foeType}" aria-hidden="true" style="background-position:${index%4*100/3}% ${Math.floor(index/4)*25}%"></span>`;
  }
- const def=identity({...unit,fxRear:false}),{sheet,r}=crop(def);let [x,y,w,h]=r;if(!full){const id=unit.foeType||unit.species,wide=['wolf','alpha','crocodile','krokk','leopard','greatBear','bearCub','soulHound'].includes(id),flying=['bat','racule'].includes(id);if(wide||flying||id==='bird'||id==='darktree'){const size=Math.min(w,h*(wide?.65:.62)),center=x+w*(wide?.76:id==='bird'?.72:.5);x=Math.max(r[0],Math.min(r[0]+r[2]-size,center-size/2));w=size;y+=h*(id==='alpha'?.12:wide?.3:flying?.28:id==='bird'?.05:.25);h*=wide?.65:.6;}else{const center=x+w*.48;w=Math.min(w,h*.52);x=center-w/2;h*=.41;y+=r[3]*.015;}}
+ const def=identity({...unit,fxRear:false});
+ // CSS cannot run withGreaves. Use the complete pose it uses for this idle frame.
+ if(def.sheet==='fighter-female-front-idle')def.sheet='fighter-female-front-hit';
+ const {sheet,r}=crop(def);let [x,y,w,h]=r;if(!full){const id=unit.foeType||unit.species,wide=['wolf','alpha','crocodile','krokk','leopard','greatBear','bearCub','soulHound'].includes(id),flying=['bat','racule'].includes(id);if(wide||flying||id==='bird'||id==='darktree'){const size=Math.min(w,h*(wide?.65:.62)),center=x+w*(wide?.76:id==='bird'?.72:.5);x=Math.max(r[0],Math.min(r[0]+r[2]-size,center-size/2));w=size;y+=h*(id==='alpha'?.12:wide?.3:flying?.28:id==='bird'?.05:.25);h*=wide?.65:.6;}else{const center=x+w*.48;w=Math.min(w,h*.52);x=center-w/2;h*=.41;y+=r[3]*.015;}}
  const position=(start,total,size)=>total===size?0:start/(total-size)*100;
- return `<span class="actor-art ${full?'actor-full':'actor-portrait'}" data-actor-sheet="${def.sheet}" data-actor-id="${unit.classId||unit.foeType||unit.species||unit.id||'guard'}" aria-hidden="true" style="background-size:${sheet.width/w*100}% ${sheet.height/h*100}%;background-position:${position(x,sheet.width,w)}% ${position(y,sheet.height,h)}%;--actor-ratio:${w/h}"></span>`;
+ return `<span class="actor-art ${full?'actor-full':'actor-portrait'}" data-actor-sheet="${def.sheet}" data-actor-id="${unit.classId||unit.foeType||unit.species||unit.id||'guard'}" aria-hidden="true" style="${def.classBase?`background-image:url('assets/actor-${def.sheet}.webp');`:''}background-size:${sheet.width/w*100}% ${sheet.height/h*100}%;background-position:${position(x,sheet.width,w)}% ${position(y,sheet.height,h)}%;--actor-ratio:${w/h}"></span>`;
 }
 function fxTexture(g,index,x,y,size,alpha=1,angle=0){const im=texture('effects');if(!im)return false;const sheet=ATLAS.effects,r=sheet.rects[Math.max(0,Math.min(15,index))];g.save();g.translate(x,y);g.rotate(angle);g.globalAlpha*=clamp(alpha);g.drawImage(im,r[0],r[1],r[2],r[3],-size/2,-size/2,size,size);g.restore();return true;}
 root.RemnantActors={ATLAS,CLASS_ROWS,NPC_INDEX,FOE_INDEX,MONSTER_RIGS,monsterRig,actionFor,identity,heightFor,motion,layout:spriteLayout,groundMetrics,actorShadow,indicator,hitTest,draw,html,combatPortrait,npcPortrait,portraitHTML,texture,fxTexture,reduced};

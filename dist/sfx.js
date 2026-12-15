@@ -36,6 +36,104 @@ function instrument(ctx,name){
  function cracks(start,n,gain){
   for(let i=0;i<n;i++)air(start+i*i*.43/(n*n),.018+.05*Math.abs(noise()),3600+noise()*2200,860,gain*(1-i/n),.015);
  }
+ // Short rising resonances in the wake of individual drops. Spread a spray
+ // over the receding phase so that a sheet of water breaks into fine foam.
+ function droplet(start,f,len,gain){
+  layer(start,len,(t,x)=>gain*Math.exp(-5*x)*Math.sin(tau*f*t*(1+.21*x+.38*x*x)));
+  air(start,len*.42,Math.min(6100,f*2.7),f,.32*gain,.035);
+ }
+ function spray(start,duration,count,gain,pitch=1){
+  for(let i=0;i<count;i++){
+   const x=(i+.5+.48*noise())/count,at=start+duration*x*x;
+   const f=pitch*(350+1050*x+260*noise());
+   droplet(at,f,.043+.048*Math.abs(noise()),gain*(1-.74*x)*(.7+.3*noise()));
+   air(at,.021+.029*Math.abs(noise()),2900+noise()*1900,690,gain*(1-x),.06);
+  }
+ }
+ // Soft voiced harmonics, with a slow pitch drift and breath at the edges.
+ function hum(at,f,len,gain,bend=0){
+  layer(at,len,(t,x)=>{
+   const p=tau*(f*t+bend*t*x*.5)+.11*Math.sin(tau*4.7*t);
+   const envelope=Math.sin(Math.PI*x)**1.65;
+   return gain*envelope*(Math.sin(p)+.36*Math.sin(2*p)+.18*Math.sin(3*p)+.05*Math.sin(6*p));
+  });
+ }
+ // Breath through moving vowel resonances. The second voice drifts against
+ // the first, then vanishes into the pitched wake of the projectile.
+ function revenant(at,len,f,bend,gain,attack=.21){
+  let phi=0,low=0,band=0;
+  layer(at,len,(t,x)=>{
+   const rise=Math.sin(Math.PI*x),sweep=Math.sin(Math.PI*Math.min(1,x/attack)*.5);
+   const hz=f*(1+.014*Math.sin(t*31)+.006*Math.sin(t*43))+bend*(1-(1-x)**3);
+   phi+=tau*hz/rate;
+   const tone=Math.sin(phi)+.5*Math.sin(2*phi+.15*Math.sin(27*t))+.25*Math.sin(3*phi);
+   const k=2*Math.sin(Math.PI*(810+1250*rise)/rate);
+   low+=k*band;band+=k*(noise()-low-.23*band);
+   return gain*sweep*sweep*(1-x)**1.6*(tone+.48*Math.sin(phi*1.028+.5)+.23*band);
+  });
+ }
+ // Tiny air pockets bursting at different depths in a viscous brew.
+ function ferment(at,len,n,base,gain){
+  for(let i=0;i<n;i++){
+   const p=(i+.45+.43*noise())/n,f=base*(1+.63*noise()+p*.47);
+   const start=at+len*p,life=.038+.044*Math.abs(noise());
+   layer(start,life,(t,x)=>gain*(1-.53*p)*Math.exp(-5*x)*
+    Math.sin(tau*t*f*(.67+1.24*x-.51*x*x)+.36*Math.sin(tau*t*f*2.1)));
+   air(start,life*.8,1350+f,450,gain*.42,.07,.42);
+  }
+ }
+ // Sativa's close, low male invocation. A rough glottal pulse through
+ // three moving vowel resonances, with a short exhaled consonant.
+ function murmur(at,len,hz,bend,gain){
+  let phase=0,jitter=0;
+  const mouth=[[0,0],[0,0],[0,0]];
+  function formant(i,input,f,bw){
+   const m=mouth[i],k=2*Math.sin(Math.PI*f/rate);
+   m[0]+=m[1]*k;m[1]+=k*(input-m[0]-bw*m[1]);return m[1];
+  }
+  layer(at,len,(t,x)=>{
+   const v=Math.sin(Math.PI*x)**1.45,n=noise();
+   jitter=.989*jitter+.011*n;
+   phase+=tau*(hz+bend*x+5*v)*(1+.013*Math.sin(32*t)+.18*jitter)/rate;
+   const pulse=Math.max(0,Math.sin(phase))**5;
+   const glottis=(pulse-.17)*(1+.19*Math.cos(.5*phase))+.043*n;
+   const throat=formant(0,glottis,325+315*v,.21)+.55*formant(1,glottis,815+310*v,.16)
+    +.24*formant(2,glottis,2370-260*v,.12);
+   return gain*Math.sin(Math.PI*x)**.85*Math.tanh(1.25*throat+.31*Math.sin(phase));
+  });
+  air(at,len*.28,3050,690,gain*.46,.26,.46);
+  air(at+len*.63,len*.49,1870,380,gain*.35,.19,.34);
+ }
+ // A rough laryngeal pulse train with subharmonics, two mouth resonances
+ // and turbulent breath. Pitch, throat opening and rasp vary by action.
+ function houndVoice(at,len,pitch,open,rasp,gain){
+  let phi=0,drift=0,l1=0,b1=0,l2=0,b2=0;
+  layer(at,len,(t,x)=>{
+   const v=open(x),n=noise();
+   drift=.993*drift+.007*n;
+   phi+=tau*pitch(x)*(1+drift*.9+.024*Math.sin(t*51))/rate;
+   const pulse=Math.max(0,Math.sin(phi+.27*Math.sin(phi*.501)))**4;
+   const throat=(pulse-.1875)*(1+rasp*(.65*Math.sin(phi*.498)+.44*Math.sin(phi*.328)+.58*n));
+   const breath=throat+rasp*n*.14;
+   l1+=(.056+.078*v)*b1;b1+=(.056+.078*v)*(breath-l1-.32*b1);
+   l2+=(.18+.16*v)*b2;b2+=(.18+.16*v)*(breath-l2-.26*b2);
+   return gain*Math.tanh(1.5*(b1+.55*b2+.22*Math.sin(phi)+.22*rasp*Math.sin(.5*phi)))*
+    Math.min(1,30*x,7*(1-x));
+  });
+ }
+ // Paired psionic edges: a moving harmonic centre, breath and a detuned
+ // afterimage. The second blade bends in the opposite direction.
+ function soul(at,len,low,high,gain,attack=.14){
+  let phi=0;
+  layer(at,len,(t,x)=>{
+   const bend=1-(1-x)**4;
+   phi+=tau*(low+(high-low)*bend)/rate;
+   const env=Math.sin(Math.PI*.5*Math.min(1,x/attack))**2*(1-x)**2;
+   const wave=phi+.15*Math.sin(37*t)+.9*(1-x)**5*Math.sin(phi*2);
+   return env*gain*(Math.sin(wave)+.47*Math.sin(wave+15*t)+
+    .38*Math.sin(2*wave-11*t)+.16*Math.sin(3*wave+6*t));
+  });
+ }
  // Voiced breath through three vocal-tract resonances. Separate contours for effort and pain.
  function voice(female,pain){
   const len=pain ? 0.32:.245,base=female?208:122,scale=female?1.22:1;
@@ -112,6 +210,475 @@ function instrument(ctx,name){
    air(.24,.65,3530,731,.31,.36);break;
   case 'spellHit':
    thump(0,93,.75);air(.01,.18,1480,225,.67,.04);break;
+  // Rogue: close, dry transients. No resonant metal or heavy impact tail.
+  case 'rogueSleeve':
+   for(let i=0;i<7;i++)air(.017*i,.058,1900+noise()*900,520,.38,.29);
+   air(.018,.19,515,138,.52,.24);break;
+  case 'rogueSlice':
+   air(0,.145,660,4300,.62,.43);air(.042,.119,4120,580,.73,.18);
+   air(.028,.155,950,172,.91,.41,.38);break;
+  case 'rogueFlick':
+   air(0,.051,3200,1150,.43,.06);
+   air(.022,.23,4180,780,.45,.18,.28);
+   layer(.018,.207,(t,x)=>.095*Math.sin(tau*t*(1980-650*x))*Math.sin(Math.PI*x)**2);
+   break;
+  case 'rogueSwarm':case 'rogueFan':{
+   const count=name==='rogueFan'?7:12;
+   for(let i=0;i<count;i++){
+    const t=i*.31/count,high=3550+noise()*1200;
+    air(t,.086,high,890,.48,.15,.31);
+    air(t+.014,.095,1140+noise()*480,350,.37);
+   }
+   air(0,.43,420,1480,.51,.42);break;}
+  case 'roguePierce':case 'rogueDeep':{
+   // A small surface snap, a damped body, then a close cluster of wet clicks.
+   const deep=name==='rogueDeep';
+   air(0,.033,5100,1240,.49,.035);
+   air(.005,.076,1830,320,.88,.04,.54);
+   air(.013,deep ? .18:.123,575,105,.95,.065,.4);
+   note(.008,deep?78:112,deep ? .21:.14,.49,124);
+   for(let i=0;i<(deep?13:8);i++){
+    const t=.012+i*.008+noise()*.003;
+    air(t,.022+.014*Math.abs(noise()),830+noise()*500,245,.57,.055,.34);
+    note(t+.003,180+noise()*88,.027,.25,350+noise()*210);
+   }
+   break;}
+  case 'rogueFade':
+   // A release of pressure and cloth settling, even for critical kills.
+   air(0,.26,1520,380,.34,.38,.42);air(.078,.38,670,96,.51,.2);
+   note(.044,89,.36,.19,58);break;
+  case 'rogueShade':
+   air(0,.39,310,2110,.52,.61,.31);air(.128,.41,1840,167,.46,.16,.3);
+   for(const f of [163,170,247])layer(.055,.62,(t,x)=>
+    .13*Math.sin(tau*f*t*(1.24-.33*x))*Math.sin(Math.PI*x)**2);
+   break;
+  case 'roguePowder':
+   air(0,.059,1640,230,.8,.05);note(.004,93,.19,.32,153);
+   air(.015,.52,680,194,.88,.16);air(.05,1.15,3560,394,.45,.13);
+   for(let i=0;i<14;i++)air(.047+i*.039,.22,1800+noise()*1100,400,.27*(1-i/14),.31);
+   break;
+  case 'rogueVenom':
+   air(0,.38,3750,1270,.22,.22);
+   for(let i=0;i<7;i++){
+    const t=.014+i*i*.009;
+    note(t,440+noise()*220,.077,.16,-194);air(t,.041,1980,610,.21,.06);
+   }
+   break;
+  case 'rogueBind':
+   air(0,.32,510,2360,.34,.47,.28);
+   for(const f of [291,295,438])layer(0,.58,(t,x)=>
+    .17*Math.sin(tau*t*f*(.84+.17*x))*Math.sin(Math.PI*x)**2);
+   break;
+  case 'rogueSeal':
+   for(const t of [0,.165]){
+    note(t,73,.25,.38,47);air(t,.129,462,95,.56,.1,.42);
+   }
+   air(.045,.64,1400,176,.21,.45,.27);break;
+  // Wrathnar: haft creak, broad air displacement, then the biting edge.
+  case 'axeGrip':
+   air(0,.17,780,160,.92,.26);note(.008,146,.16,.23,85);
+   steel(.032,338,.09);air(.073,.087,1920,450,.42);break;
+  case 'axeArc':
+   air(0,.42,210,740,2.9,.48,.58);air(.055,.29,480,2450,1.3,.42);
+   air(.127,.21,3100,430,.79,.12);air(.153,.31,460,80,1.85);
+   note(.122,83,.235,.19,180);break;
+  case 'axeBite':
+   air(0,.056,4700,910,.72,.018);cracks(.004,6,.41);
+   thump(.009,71,.94);note(.01,154,.26,.47,126);
+   air(.032,.21,1130,164,.83,.07);steel(.013,297,.24);
+   note(.021,468,.46,.115);note(.025,473,.43,.09);break;
+  case 'axeHook':
+   for(let j=0;j<7;j++)air(.013*j,.064,2700-180*j,650,.53-j*.042,.04);
+   steel(.015,394,.26);air(.04,.35,1230,136,1.02,.18);break;
+  case 'axeRift':
+   thump(0,48,1);cracks(.009,23,.6);air(.012,1.08,355,56,1.56,.04);
+   for(let j=1;j<=8;j++)thump(.035*j+.007*noise(),68+j*7,.36/j);
+   note(.02,62,.88,.42,45);break;
+  case 'axeRampart':
+   steel(0,216,.35);thump(.016,92,.62);steel(.093,322,.24);
+   [146.83,220,440,663].forEach((f,j)=>note(.055+j*.025,f,.94,.24/(1+j*.6),8));break;
+  case 'axeHorn':
+   for(const f of [98,147])for(let j=1;j<=7;j++)
+    note(.013*j,f*j,1.33,.42/Math.pow(j,.8),-f*j*.19);
+   air(0,.83,790,185,.36,.27);note(.21,73.4,.91,.23);break;
+  case 'axeOath':
+   air(0,.57,290,1640,.5,.35);
+   [293.66,440,587.33].forEach((f,j)=>chime(.073*j,f,.23-.036*j,1.15));break;
+  case 'herbBrew':
+   ferment(0,.3,15,550,.38);air(.01,.37,410,1720,.34,.34,.43);
+   hum(.01,179,.38,.16,79);break;
+  case 'herbMist':
+   air(0,.43,490,3700,.52,.31,.4);air(.06,.36,3380,220,.43,.12,.49);
+   ferment(.016,.23,9,782,.27);hum(0,289,.34,.22,-151);break;
+  case 'herbSplash':
+   note(0,96,.32,.55,143);air(0,.2,2200,320,.6,.04,.39);
+   ferment(.008,.29,17,423,.49);air(.08,.38,5170,1040,.15,.2);break;
+  case 'herbMark':
+   droplet(0,624,.13,.51);note(.019,349.23,.48,.38,-24);
+   note(.024,698.46,.34,.17);note(.039,1045,.25,.09);break;
+  case 'herbFull':
+   note(0,88,.79,.6,107);hum(.01,112,.74,.29,-28);hum(.04,153,.83,.23,-30);
+   ferment(.025,.45,19,257,.35);air(.01,.65,2500,340,.29,.19,.35);break;
+  case 'herbTick':
+   ferment(0,.18,8,333,.46);air(0,.29,3620,915,.27,.06,.54);
+   note(.03,124,.24,.25,48);break;
+  case 'herbChant':
+   murmur(0,.48,103,-15,.63);hum(.03,86,.61,.19,-10);break;
+  case 'herbHex':
+   air(0,.52,3700,360,.23,.19,.17);hum(0,147,.62,.28,-49);
+   note(.018,211,.67,.34,73);note(.074,316,.53,.26,-35);
+   note(.13,223,.64,.13,47);break;
+  case 'herbRoot':
+   // Roots tear through earth, followed by fibres tightening.
+   thump(0,68,.51);
+   for(let i=0;i<11;i++){
+    const at=.025+.36*(i/11)**1.5;
+    air(at,.045+.08*Math.abs(noise()),600+350*noise(),2300,.53,.035,.35);
+    note(at,196+noise()*69,.18,.31,80);
+   }
+   air(.14,.55,560,2360,.3,.58,.22);break;
+  case 'herbTether':
+   for(let i=0;i<4;i++){
+    const f=460+i*88;
+    note(i*.052,f,.32,.31,117);note(i*.052,f*1.52,.25,.13);
+    air(i*.052,.082,2790,470,.27,.035,.28);
+   }
+   hum(.02,246,.48,.22,-108);break;
+  case 'herbSpore':
+   for(let j=0;j<5;j++){
+    const at=.043*j;
+    air(at,.26,1600+j*650,640,.23,.24,.49);
+    droplet(at,380+110*j,.097,.19);
+   }
+   cracks(.1,13,.12);break;
+  case 'herbDart':
+   air(0,.16,5100,740,.42,.06,.29);note(.004,524,.18,.27,560);
+   air(.025,.19,830,3920,.29,.12,.33);break;
+  case 'herbDraw':
+   air(0,.46,2700,401,.36,.38,.35);hum(0,141,.42,.37,273);
+   hum(.048,212,.43,.21,409);note(.31,586,.51,.22,-74);break;
+  case 'herbSeal':
+   for(const [i,f] of [196,293.66,392].entries()){
+    note(.057*i,f,.81,.42,-14);note(.057*i,f*2,.47,.13);
+   }
+   air(.01,.52,770,3620,.25,.26,.38);break;
+  case 'herbRebirth':
+   note(0,61,.83,.49,89);air(0,.82,185,1770,.34,.42,.42);
+   hum(.05,92,.86,.34,92);hum(.096,138,.92,.22,138);
+   murmur(.15,.66,91,23,.31);hum(.45,370,.83,.13,14);break;
+  case 'herbWilt':
+   air(0,.65,2560,218,.29,.24,.35);hum(0,220,.6,.26,-158);
+   ferment(.1,.52,12,231,.21);break;
+  case 'herbRupture':
+   thump(0,59,.57);air(.013,.42,1960,166,.59,.04,.27);
+   ferment(.02,.53,32,341,.57);cracks(.056,15,.32);
+   hum(.014,128,.84,.34,-63);murmur(.145,.52,98,-21,.24);break;
+  case 'ravenWhisper':
+   air(0,.45,670,3400,.45,.41,.45);air(.105,.47,4100,1200,.27,.3,.57);
+   revenant(.025,.66,213,64,.31,.28);revenant(.094,.62,346,-55,.16,.23);break;
+  case 'ravenShot':
+   // The muzzle collapses inward; a high dissonant wail follows it.
+   air(0,.13,3300,380,.9,.04,.48);note(0,79,.38,.87,240);
+   revenant(.01,.3,770,-563,.67,.04);
+   revenant(.052,.74,382,-116,.31,.16);hum(.061,324,.58,.1,-79);break;
+  case 'ravenScythe':
+   air(0,.36,610,3640,.65,.36,.45);air(.101,.24,2940,340,.49,.13);
+   revenant(.015,.44,128,356,.42,.25);revenant(.09,.57,502,-303,.35,.16);break;
+  case 'ravenPierce':
+   note(0,84,.34,.71,132);air(0,.15,2450,255,.68,.046,.45);
+   revenant(.006,.36,493,-344,.55,.05);air(.023,.3,1640,230,.38,.14);break;
+  case 'ravenSeize':
+   revenant(0,.87,468,-316,.5,.12);revenant(.045,1.04,566,-374,.32,.13);
+   hum(.18,119,.76,.32,-47);air(.1,.72,1730,250,.42,.19,.36);break;
+  case 'ravenRise':
+   revenant(0,.73,116,246,.35,.4);revenant(.075,.79,178,309,.18,.31);
+   air(0,.65,270,2140,.34,.57,.42);hum(.059,226,.82,.1,109);break;
+  case 'ravenRose':
+   air(0,.64,580,3200,.29,.3,.35);
+   for(const [i,f] of [330,493,659,622].entries())hum(i*.095,f,.58,.22-i*.034,17);
+   for(let j=0;j<10;j++)air(j*.047,.14,3700+800*noise(),1210,.18,.37);
+   break;
+  case 'ravenFire':
+   air(0,.54,1480,115,.92,.12,.53);cracks(.005,13,.45);
+   revenant(.045,.69,287,-186,.29,.12);note(.018,54,.56,.76,130);break;
+  case 'ravenMark':
+   revenant(0,.42,230,238,.45,.18);revenant(.08,.52,577,-119,.27,.125);
+   hum(.04,482,.49,.14,-48);break;
+  case 'houndHowl':
+   houndVoice(.01,1.46,x=>135+174*Math.sin(Math.PI*x**.61)-65*x,x=>.34+.47*Math.sin(Math.PI*x),.29,.74);
+   revenant(.19,1.65,210,83,.22,.29);air(0,1.5,810,211,.25,.17);break;
+  case 'houndSnarl':
+   houndVoice(0,.46,x=>62+34*Math.sin(x*Math.PI)+8*x,x=>.23+.31*x,1.15,.8);
+   air(0,.47,590,310,.52,.13,.4);break;
+  case 'houndBark':
+   houndVoice(0,.326,x=>91+129*Math.sin(Math.PI*x**.54)-33*x,x=>.3+.7*Math.sin(Math.PI*x**.65),.83,.86);
+   air(.026,.33,1770,320,.66,.07);note(.028,92,.25,.55,89);break;
+  case 'houndRush':
+   air(0,.32,453,2020,.67,.15,.49);air(.078,.26,2180,217,.62,.22);
+   revenant(.014,.37,191,-109,.37,.15);break;
+  case 'houndBite':
+   air(0,.094,3120,850,.68,.035);cracks(.004,5,.36);
+   note(0,89,.23,.86,167);air(.011,.172,980,232,.88,.06,.55);
+   houndVoice(.016,.23,x=>129-58*x,x=>.48-.36*x,.98,.46);break;
+  case 'houndLand':
+   thump(0,52,.88);air(0,.57,750,121,.89,.078,.39);cracks(.033,10,.33);
+   note(.032,42,.63,.67,41);revenant(.027,.62,227,-132,.29,.15);break;
+  case 'houndPaws':
+   for(const at of [0,.064]){
+    note(at,114,.115,.48,97);air(at,.1,990,203,.78,.07);air(at,.062,3210,1510,.32,.09);
+   }break;
+  case 'houndHurt':
+   houndVoice(0,.27,x=>166+158*Math.sin(Math.PI*x**.45)-54*x,x=>.59-.33*x,.58,.79);
+   air(.04,.28,1220,467,.36);break;
+  case 'houndFade':
+   houndVoice(0,.71,x=>201+46*Math.sin(x*6)-103*x,x=>.55-.48*x,.43,.42);
+   revenant(.097,1.22,344,-204,.44,.26);air(.19,.86,1430,251,.29,.27);break;
+  case 'soulRise':
+   air(0,.29,510,4450,.45,.33,.49);
+   soul(.017,.33,125,590,.55,.23);soul(.062,.46,285,880,.18);
+   hum(.09,438,.42,.078,9);break;
+  case 'soulDive':
+   air(0,.32,3300,320,.63,.25,.58);
+   soul(.01,.29,825,148,.49,.19);soul(.045,.43,490,220,.3);
+   hum(.046,334,.45,.09,-9);break;
+  case 'soulTouch':
+   // A hollow, pressure-like release, without a metal or flesh impact.
+   air(0,.17,2200,185,.68,.055,.55);
+   soul(0,.19,414,74,.85,.052);soul(.016,.38,660,329,.31,.065);
+   note(.007,96,.27,.64,21);break;
+  case 'soulKindle':
+   air(0,.29,560,1840,.36,.44);
+   soul(.006,.31,167,330,.45,.32);hum(.04,215,.31,.22,9);
+   hum(.019,428,.36,.115,19);break;
+  case 'soulFade':
+   air(0,.52,1620,217,.41,.29,.4);
+   soul(.015,.45,337,111,.33,.19);
+   hum(.046,218,.65,.13,-56);hum(.095,328,.71,.083,-92);break;
+  case 'soulVeil':
+   air(0,.53,290,2400,.35,.62,.39);air(.14,.51,2380,214,.44,.22);
+   hum(0,142,.62,.42,-38);hum(.058,215,.61,.23,-49);
+   soul(.15,.69,662,167,.16,.18);break;
+  case 'soulSever':
+   soul(.005,.36,295,57,.8,.19);soul(.023,.38,1040,208,.37,.16);
+   air(0,.35,3100,270,.64,.14,.58);
+   note(.065,66,.43,.68,91);hum(.06,224,.75,.18,-59);break;
+  case 'soulBloom':
+   for(const [i,f] of [220,330,440,660].entries()){
+    soul(.046*i,.43,f*.83,f,.27,.26);hum(.046*i,f+2,.69,.105,-3);
+   }
+   air(.03,.46,480,1750,.18,.52);break;
+  case 'soulPulse':
+   for(const at of [0,.143]){
+    note(at,69,.32,.93,107);soul(at,.28,231,110,.41,.084);
+    air(at,.21,830,195,.52,.09);
+   }
+   hum(.057,152,.41,.17,16);break;
+  case 'soulDraw':
+   air(0,.54,240,2150,.43,.55,.45);
+   soul(.015,.48,82,331,.36,.48);hum(.06,299,.56,.125,36);
+   soul(.2,.51,313,666,.15,.28);break;
+  // Cynthia: a clear steel edge over a softer, pitched psychic resonance.
+  case 'lionBlade':
+   air(0,.21,530,4250,.81,.38);air(.052,.18,3460,390,.68,.24);
+   layer(.039,.19,(t,x)=>.19*Math.sin(tau*(1470*t-1630*t*t))*Math.sin(Math.PI*x)**2);
+   for(const [f,g] of [[735,.21],[1480,.13],[2513,.09],[4120,.055]])note(.076,f,.4,g,73);
+   break;
+  case 'lionContact':
+   air(0,.083,5800,1010,.58,.03);air(.008,.174,770,150,.85,.06);
+   note(.012,101,.25,.51,125);
+   for(const [f,g] of [[490,.23],[983,.18],[2190,.12],[3530,.09]])note(.013,f,.42,g,-28);
+   break;
+  case 'lionFocus':
+   air(0,.4,970,3350,.27,.37,.35);
+   for(const f of [246.94,370,739.99])hum(0,f,.39,.14,32);
+   break;
+  case 'lionCrown':
+   for(const [i,f] of [246.94,370,493.88,739.99].entries()){
+    note(.061*i,f,.81,.22,-38);hum(.035*i,1.004*f,.86,.09,-2);
+   }
+   air(.065,.64,550,2240,.31,.42);break;
+  case 'lionRoar':
+   // A low, irregular growl under the mane and the blood-lion proc.
+   for(const f of [73,78,147])layer(0,.78,(t,x)=>{
+    const p=tau*f*t*(1.24-.32*x)+.36*Math.sin(96*t);
+    return .24*Math.sin(p+1.6*Math.sin(2*p))*(.75+.25*Math.sin(127*t))*Math.sin(Math.PI*x)**1.3;
+   });
+   air(.055,.73,735,130,.64,.24,.29);air(.11,.57,2490,740,.33,.18);break;
+  case 'lionPush':
+   note(.013,79,.48,.6,187);air(0,.42,1100,128,.91,.06,.41);
+   air(.024,.41,3970,740,.47,.14);note(.064,245,.56,.19,170);break;
+  case 'lionPull':
+   layer(0,.39,(t,x)=>.3*Math.sin(tau*t*(114+196*x))*Math.sin(Math.PI*x*x));
+   air(0,.47,470,2450,.74,.61,.25);air(.075,.38,3150,477,.41,.56);
+   note(.302,88,.26,.38,90);break;
+  case 'lionThread':
+   // Pluck, snap, and two halves of a string ringing out of tune.
+   air(0,.038,5330,1520,.65,.04);
+   for(const f of [659,665,1322,1975])note(0,f,.55,.19,340);
+   for(const f of [328,371])note(.038,f,.62,.24,104);break;
+  case 'lionDrift':
+   air(0,.32,490,2410,.55,.39,.27);air(.076,.29,3200,346,.54,.31);
+   for(const f of [415,421])layer(.02,.36,(t,x)=>
+    .16*Math.sin(tau*t*f*(1.32-.41*x))*Math.sin(Math.PI*x)**2);
+   break;
+  case 'tideDrop':
+   droplet(0,624,.135,.62);droplet(.065,1080,.105,.28);
+   note(.055,1174.66,.52,.093,-69);air(0,.2,2200,630,.18);break;
+  case 'tideCascade':
+   // Falling column, low splash at the foot, then turbulent water and spray.
+   air(0,.28,4500,530,.67,.57,.45);
+   air(.026,.34,1300,145,1.04,.42,.34);
+   layer(0,.185,(t,x)=>.21*Math.sin(tau*t*(460-184*x))*Math.sin(Math.PI*x)**2);
+   air(.122,.52,352,78,1.32,.07,.44);note(.131,69,.47,.53,118);
+   air(.125,.54,1550,390,.84,.065);air(.15,.97,5230,1050,.44,.16);
+   for(let i=0;i<23;i++)air(.14+i*.035,.21,630+430*noise(),180,.62*(1-i/23),.16,.38);
+   spray(.136,.89,142,.29);spray(.37,.79,60,.21,1.27);
+   break;
+  case 'tideStream':
+   air(0,.53,1030,2950,.29,.35);air(.09,.55,720,228,.43,.18,.39);
+   spray(0,.64,74,.18);break;
+  case 'tideSurf':
+   air(0,.88,175,445,.87,.34,.44);air(.12,.91,540,137,.73,.24);
+   air(.23,1.09,2680,580,.47,.13);air(.36,.99,5750,1840,.26,.09);
+   spray(.29,.76,97,.17);break;
+  case 'tideDraw':
+   air(0,.61,2650,370,.53,.41,.27);
+   air(.07,.54,1340,145,.71,.45,.35);
+   for(let i=0;i<39;i++){
+    const x=i/39;
+    droplet(.4*x,1390-1110*x+noise()*114,.068,.075+.12*x);
+   }
+   break;
+  case 'tideBlade':
+   air(0,.23,380,3150,.84,.37,.48);air(.058,.18,4530,510,.56,.31);
+   spray(.066,.22,29,.24,1.19);break;
+  case 'tideSplash':
+   air(0,.084,2480,390,.61,.054);
+   air(.017,.215,570,112,.98,.08,.43);note(.017,112,.18,.39,65);
+   spray(.012,.32,47,.33,.89);break;
+  case 'tideWind':
+   air(0,.54,300,1460,.62,.38,.25);air(.105,.61,2120,287,.51,.25,.45);
+   air(.13,.46,5080,1240,.18,.25);
+   layer(.014,.51,(t,x)=>.12*Math.sin(tau*t*(564+75*Math.sin(Math.PI*x)))*Math.sin(Math.PI*x)**3);
+   break;
+  case 'tideBloom':
+   for(const [at,f] of [[0,392],[.093,587.33],[.21,783.99]]){
+    droplet(at,f,.11,.19);
+    hum(at,f,.97,.11,3);hum(at+.054,f*1.007,.89,.064,-4);
+   }
+   air(.036,.9,690,2500,.18,.42);spray(.2,.78,31,.09);break;
+  case 'scimitar':
+   // Curved sweep with a brief singing edge as the blade passes.
+   air(0,.21,430,2950,.92,.43);air(.06,.21,3800,510,.59,.23);
+   layer(.04,.215,(t,x)=>.16*Math.sin(tau*(1820*t-2700*t*t))*Math.sin(Math.PI*x)**3);
+   note(.098,105,.22,.29,128);break;
+  case 'outlawCoin':
+   // Spinning coin: inharmonic ringing, flutter, then a soft catch.
+   for(const [f,g] of [[1262,.31],[2120,.14],[3195,.09],[4403,.034]]){
+    layer(0,.59,(t,x)=>g*Math.sin(tau*f*t+.21*Math.sin(tau*18*t))*
+     (.71+.29*Math.cos(tau*t*(27-18*t)))*Math.exp(-5*x));
+   }
+   air(0,.044,5300,1400,.26);note(.24,949,.32,.15,14);air(.24,.07,2250,670,.25);break;
+  case 'hookLock':
+   for(const t of [0,.062]){
+    air(t,.045,4900,970,.52,.06);note(t,380+5200*t,.071,.36,105);
+    note(t+.005,1810,.089,.16);
+   }
+   note(.065,121,.105,.41,100);break;
+  case 'hookFlight':
+   thump(0,116,.61);air(.018,.31,3520,710,.61,.13);
+   for(let i=0;i<13;i++){
+    const t=.021+i*.011+i*i*.00098;
+    air(t,.02,4320,2110,.38,.02);note(t,1270-55*i,.032,.17,120);
+   }
+   break;
+  case 'hookReel':
+   // Take up slack, accelerating ratchet, abrupt stop.
+   layer(0,.32,(t,x)=>Math.sin(tau*(112*t+453*t*t)+.54*Math.sin(194*t))*.23*Math.sin(Math.PI*x));
+   air(0,.36,620,3150,.46,.47);
+   for(let i=0;i<14;i++){
+    const t=i*(.033-.00095*i);
+    air(t,.026,2520+110*i,1090,.48,.05);note(t,430+i*31,.039,.21);
+   }
+   note(.304,129,.14,.43,98);air(.305,.1,2650,430,.6);break;
+  case 'bladeCatch':
+   steel(0,787,.43);note(.006,274,.29,.46,71);
+   air(.027,.18,4900,980,.47,.23);note(.08,1105,.36,.13,264);break;
+  case 'outlawDrain':
+   for(let i=0;i<3;i++)layer(i*.064,.34,(t,x)=>
+    .25*Math.sin(tau*((193+i*76)*t+875*t*t))*Math.sin(Math.PI*x)**2);
+   air(0,.44,730,3190,.32,.47);break;
+  case 'dreamBreath':
+   air(0,.59,760,2350,.23,.46,.23);air(.08,.51,2500,740,.13,.34,.34);
+   hum(0,294,.54,.085,55);break;
+  case 'dreamVoice':
+   hum(0,391.99,1.14,.21,-24);hum(.08,393.8,1.26,.16,-28);
+   hum(.29,293.66,1.18,.13,-7);air(.05,1.3,1610,820,.09,.4);break;
+  case 'dreamMirror':
+   for(let i=0;i<4;i++){
+    const f=[880,659.25,932.33,440][i];
+    note(i*.108,f,.79,.26/(1+i*.6),-18);note(i*.108+.05,f*2.01,.54,.056);
+   }
+   air(.04,.73,3900,970,.09,.25);break;
+  case 'dreamPull':
+   hum(0,196,.65,.31,-117);hum(.06,201,.7,.21,-127);
+   air(0,.7,1800,320,.28,.34,.28);note(.26,82,.68,.25,37);break;
+  case 'dreamTouch':
+   note(0,147,.54,.36,120);note(.022,440,.44,.085,-16);
+   air(0,.31,1200,230,.35,.09);break;
+  case 'dreamMark':
+   note(0,587.33,.88,.35,-14);note(.012,1175,.53,.11);
+   hum(.015,293.66,.67,.16,6);note(.19,585,.64,.07);break;
+  case 'dreamMadness':
+   // The two earlier pitches fracture into a falling tritone and a distant choir.
+   for(const [at,f] of [[0,880],[.18,622.25],[.54,440]]){
+    note(at,f,1.24,.28);note(at+.026,f*.991,1.35,.18);
+    note(at+.12,f*2,.59,.045);
+   }
+   hum(0,311.13,1.78,.16,-35);hum(.09,309,1.85,.16,-45);
+   hum(.14,146.83,1.78,.18,-8);air(0,1.59,2190,550,.12,.24);
+   break;
+  case 'zagPip':
+   // Short arc into a tuned, glassy overtone. Pitch is fixed by the attained tier.
+   air(0,.055,6200,1800,.18,.03);
+   note(.008,370,.40,.57,-93);note(.011,740,.28,.25,-155);note(.017,1113,.16,.10);
+   break;
+  case 'zagOmen':
+   // Two distant impacts behind a falling, beating minor second.
+   thump(0,56,.65);thump(.38,47,.82);cracks(.36,9,.20);
+   air(.02,1.74,480,62,.72,.25);
+   for(const f of [73.4,146.8,155.56,220.2]){
+    layer(.04,1.7,(t,x)=>{
+     const p=tau*f*t*(1.065-.094*x);
+     return .21*Math.sin(p+.45*Math.sin(2*p))*Math.min(1,x*9)*(1-x*x)**2;
+    });
+   }
+   break;
+  case 'zagCoil':
+   layer(0,.39,(t,x)=>Math.sin(tau*(95*t+350*t*t)+(1+2*x)*Math.sin(tau*101*t))*
+    Math.sin(Math.PI*x)*(.47+.22*Math.cos(tau*(12*t+37*t*t))));
+   air(.04,.34,840,4300,.38,.52);cracks(.09,6,.18);
+   break;
+  case 'zagDischarge':
+   for(const t of [0,.034,.098]){
+    air(t,.093,5700,570,.52,.015);
+    note(t,165,.135,.35,960);
+   }
+   cracks(.018,12,.48);thump(.024,76,.74);air(.08,.75,800,90,.48);
+   break;
+  case 'zagFlux':
+   for(const f of [134,138,268])layer(0,.87,(t,x)=>
+    Math.sin(tau*f*t*(1.84-x*.72)+1.2*Math.sin(tau*57*t))*.26*Math.sin(Math.PI*x)**2);
+   air(0,.74,3400,240,.53,.36);note(.41,68,.51,.56,100);
+   break;
+  case 'zagRain':
+   air(0,1.51,2900,1600,.2,.22);
+   for(let i=0;i<76;i++){
+    const t=.04+i*.014;
+    note(t,950+620*noise(),.052,.13*(1-t*.8),-410);
+    air(t,.035,4800,2500,.12*(1-t*.8));
+   }
+   break;
   case 'folio':
    air(0,.21,1100,4550,.65,.32);air(.064,.19,4020,630,.64,.55);
    for(let i=0;i<6;i++)air(.104+.018*i,.033,1750+noise()*700,650,.53,.1);
@@ -212,11 +779,6 @@ function instrument(ctx,name){
   case 'needle':
    air(0,.16,4700,820,.85,.05);note(.006,1180,.165,.41,2370);
    note(.018,2550,.22,.23,340);thump(.018,138,.62);break;
-  case 'dart':
-   for(let i=0;i<4;i++){
-    air(.046*i,.076,5200-i*440,1450,.62,.23);
-    note(.046*i,1840-i*290,.09,.15,1720);
-   }break;
   case 'slip':
    air(0,.28,320,2700,.9,.58);air(.086,.27,2350,170,.86,.34);
    air(.15,.27,4700,1050,.36,.22);note(.086,86,.32,.25,230);break;
@@ -354,24 +916,24 @@ const paladinCues={
 };
 const rogue=u=>u?.classId==='Rogue'&&!u.companionId;
 const rogueCues={
- attack:{travel:[['edge',.54]],impact:[['needle',.43]]},
- dagger:{travel:[['dart',.49,1.15]],impact:[['needle',.47,1.27]]},
- evasion:{cast:[['veil',.35]],travel:[['slip',.49,1.23]]},
- finisher:{cast:[['pulse',.32]],travel:[['dart',.52,.83]],impact:[['needle',.58,.78],['blood',.33,1.29]]},
- step:{cast:[['slip',.28,1.36]],travel:[['edge',.33,.86],['veil',.27,1.16]]},
- backstab:{cast:[['veil',.23,.84]],travel:[['edge',.47,.81]],impact:[['needle',.6,.76],['pulse',.36]]},
- enchant:{cast:[['draw',.23,1.19]],travel:[['edge',.37],['edge',.34,1.5,.1],['magic',.28,1.33]]},
- assassinate:{transit:[['slip',.66,.86],['veil',.29]],cast:[['pulse',.32]],effort:true,
-  travel:[['edge',.64,1.2],['edge',.56,.83,.072]],impact:[['needle',.62,.74],['blood',.48,.85]]},
- mirage:{cast:[['veil',.38]],travel:[['slip',.44],['slip',.32,1.27,.113]]},
- storm:{effort:true,travel:[['sweep',.45,1.28],['dart',.59],['dart',.46,1.24,.12]],impact:[['edge',.45,.78]]},
- opportunist:{travel:[['edge',.55,.88],['edge',.4,1.38,.065]],impact:[['needle',.53],['critical',.26,1.25]]},
- smoke:{travel:[['miss',.37,1.25]],impact:[['smoke',.79]]},
- 'poison-twin':{travel:[['edge',.49,1.23],['edge',.51,.92,.09]],impact:[['needle',.43,1.15],['veil',.29,.8]]},
- 'void-step':{transit:[['slip',.67,1.12],['veil',.34,.81]],travel:[['edge',.27,1.34]]},
- 'blade-fan':{travel:[['dart',.57,1.27],['dart',.41,.82,.058],['sweep',.29,1.18]],impact:[['edge',.44]]},
- heartbreak:{cast:[['pulse',.48]],effort:true,travel:[['edge',.6,.75]],impact:[['needle',.64,.77],['blood',.48],['glass',.27,1.32,.05]]},
- 'death-seal':{cast:[['veil',.43,.67]],travel:[['pulse',.5,.92],['edge',.26,.65,.12]]}
+ attack:{travel:[['rogueSlice',.42,1.21]]},
+ dagger:{travel:[['rogueFlick',.47]]},
+ evasion:{cast:[['rogueSleeve',.28]],travel:[['rogueShade',.37,1.37]]},
+ finisher:{cast:[['rogueSeal',.18,1.37]],travel:[['rogueFlick',.4,.91],['rogueFlick',.23,1.32,.067]]},
+ step:{travel:[['rogueSleeve',.41,.92],['rogueSleeve',.32,1.18,.136]]},
+ backstab:{cast:[['rogueShade',.19,1.27]],travel:[['rogueSlice',.38,.79]]},
+ enchant:{cast:[['rogueSleeve',.22]],travel:[['rogueBind',.34,1.15],['rogueBind',.24,1.51,.094]]},
+ assassinate:{transit:[['rogueShade',.34,.91]],cast:[['rogueSleeve',.14,.79]],effort:true,
+  travel:[['rogueSlice',.31,1.29],['rogueSlice',.28,.94,.08]]},
+ mirage:{cast:[['rogueBind',.2,.87]],travel:[['rogueShade',.31,.87],['rogueShade',.22,1.21,.1]]},
+ storm:{cast:[['rogueSleeve',.26]],travel:[['rogueSwarm',.61]]},
+ opportunist:{travel:[['rogueSlice',.48,.92],['rogueSlice',.31,1.34,.082]]},
+ smoke:{cast:[['rogueSleeve',.24]],travel:[['rogueFlick',.29,.7]],impact:[['roguePowder',.62]]},
+ 'poison-twin':{travel:[['rogueSlice',.4,1.22],['rogueSlice',.39,.99,.09]],second:[['roguePierce',.41,1.22,.09]]},
+ 'void-step':{transit:[['rogueShade',.42,1.25]],travel:[['rogueSleeve',.2,1.34]]},
+ 'blade-fan':{travel:[['rogueFan',.56,1.12]]},
+ heartbreak:{cast:[['rogueSeal',.29,1.11]],travel:[['rogueSlice',.45,.76]]},
+ 'death-seal':{cast:[['rogueShade',.23,.87]],travel:[['rogueSeal',.42]]}
 };
 const ranger=u=>u?.classId==='Ranger'&&!u.companionId;
 const arrow=[['string',.55],['flight',.46,1,.023]];
@@ -438,6 +1000,196 @@ const wizardCues={
  blink:{transit:[['slip',.59],['rime',.28,1.24]],travel:[['halo',.27,1.29]]},
  goldbind:{cast:[['charge',.26]],travel:[['magic',.39]],impact:[['fetter',.52],['belfry',.39,1.2]]}
 };
+const sativa=u=>u?.companionId==='sativa'&&!u.sativaReanimated;
+// Keep the four notes in tune across repeats, even at double speed.
+const venomPitch=[1,1.189207,1.498307,1.887749];
+const wrathnar=u=>u?.companionId==='wrathnar';
+const axeCues={
+ attack:{cast:[['axeGrip',.26]],travel:[['axeArc',.55]],impact:[['axeBite',.65]]},
+ dance:{cast:[['axeGrip',.34,.91]],travel:[['axeArc',.6,1.24],['axeArc',.51,.91,.145]],impact:[['axeBite',.59,.95]]},
+ guard:{cast:[['axeGrip',.31,.77]],travel:[['axeRampart',.55]],impact:[['axeOath',.22,.83]]},
+ blessing:{cast:[['axeHorn',.31,1.25]],travel:[['axeOath',.46]]},
+ suppress:{cast:[['axeGrip',.36,.82]],travel:[['axeArc',.56,.82]],impact:[['axeHook',.44,.84],['axeBite',.51,.86]]},
+ fate:{cast:[['axeHorn',.32]],transit:[['axeArc',.46,.78]],travel:[['axeArc',.63,1.07]],impact:[['axeBite',.74,.77],['axeRift',.39,1.23,.03]]},
+ vanguard:{cast:[['axeRampart',.33,1.18]],travel:[['axeOath',.4,.74]]},
+ hamstring:{cast:[['axeGrip',.29,1.2]],travel:[['axeArc',.47,1.35]],impact:[['axeBite',.62,1.14],['axeHook',.26,.71,.06]]},
+ line:{cast:[['axeHorn',.26,1.48]],travel:[['axeRampart',.47,.93],['axeOath',.24,1.06,.075]]},
+ disarm:{cast:[['axeGrip',.32]],travel:[['axeArc',.47,1.19]],impact:[['axeHook',.51,1.31],['axeBite',.54,.97,.025]]},
+ crash:{cast:[['axeGrip',.38,.71]],travel:[['axeHorn',.32,.85]],impact:[['axeRift',.78,.86,.32]]},
+ sovereign:{cast:[['axeRampart',.46,.72]],travel:[['axeHorn',.56,.97]],impact:[['axeOath',.28,.7],['axeRift',.34,1.25]]}
+};
+const herbalCues={
+ attack:{cast:[['herbBrew',.22,1.38]],travel:[['herbMist',.41,1.25]]},
+ poison:{cast:[['herbBrew',.42,.91]],travel:[['herbMist',.56,.86],['herbHex',.26,1.23]]},
+ curse:{cast:[['herbChant',.4]],travel:[['herbHex',.41,.91]]},
+ vines:{cast:[['herbChant',.33,1.06]],travel:[['herbRoot',.33,1.38]],impact:[['herbRoot',.58,.82]]},
+ bind:{cast:[['herbChant',.39,.98]],travel:[['herbTether',.46,.82]]},
+ parasite:{cast:[['herbBrew',.3,.87]],travel:[['herbSpore',.5,1.08]]},
+ 'spore-transfer':{cast:[['herbBrew',.34,1.18]],travel:[['herbSpore',.5,.74],['herbMist',.23,1.24,.08]]},
+ needle:{cast:[['herbBrew',.33,1.6]],travel:[['herbDart',.56,1.22],['herbDart',.49,.92,.066]]},
+ seal:{cast:[['herbChant',.33,1.09]],travel:[['herbDraw',.28,1.28]]},
+ raise:{cast:[['herbChant',.46,.91],['herbHex',.22,.82]],travel:[['herbDraw',.39,.86]]},
+ renew:{cast:[['herbChant',.32],['herbBrew',.21]],travel:[['herbMist',.42,1.04]],impact:[['herbSpore',.43,.85]]},
+ final:{cast:[['herbChant',.51,.88],['herbHex',.34,.76]],
+  travel:[['herbMist',.44,1.25],['herbMist',.47,1,.071],['herbMist',.5,.77,.142]],
+  impact:[['herbHex',.48,.71]]}
+};
+const samaira=u=>u?.companionId==='samaira';
+const hound=u=>u?.species==='soulHound';
+const ravenCues={
+ melee:{travel:[['ravenScythe',.52,1.17]]},
+ ranged:{travel:[['ravenShot',.49,1.18]]},
+ shot:{cast:[['ravenWhisper',.32,.93]],travel:[['ravenShot',.6,.95],['ravenRise',.21,1.44,.05]]},
+ rose:{cast:[['ravenWhisper',.23,1.39]],travel:[['ravenRose',.45]],impact:[['ravenRise',.24,1.23]]},
+ summon:{cast:[['ravenWhisper',.37,.76]],travel:[['ravenSeize',.43,.82]]},
+ slash:{transit:[['ravenWhisper',.38,1.47]],travel:[['ravenScythe',.63,.83],['ravenScythe',.32,1.26,.12]]},
+ burst:{cast:[['ravenWhisper',.31,.78]],travel:[['ravenShot',.63,.73]],impact:[['ravenFire',.61,.84]]},
+ 'hunt-order':{cast:[['ravenMark',.36,1.23]],travel:[['ravenShot',.55,1.05]]},
+ guide:{cast:[['ravenWhisper',.28,1.25]],travel:[['ravenShot',.5,1.36],['ravenRise',.24,1.5,.084]]},
+ landing:{cast:[['ravenWhisper',.33,.93]],travel:[['ravenMark',.4,.91]]},
+ cross:{cast:[['ravenSeize',.25,1.47]],travel:[['ravenShot',.55,1.12],['ravenScythe',.31,1.46,.08]]},
+ bind:{cast:[['ravenRose',.24,.88]],travel:[['ravenWhisper',.29,1.24]]},
+ final:{cast:[['ravenSeize',.35,.88],['ravenWhisper',.27,1.17]],travel:[['ravenShot',.69,.68],['ravenScythe',.42,1.15,.078]],
+  impact:[['ravenFire',.48,1.22],['ravenSeize',.42,.76,.05]]}
+};
+const soulGap=(root.RemnantVFX?.volleyInterval??90)/1000;
+const robin=u=>u?.companionId==='robin';
+const soulCues={
+ attack:{travel:[['soulRise',.46],['soulDive',.48,1,soulGap]]},
+ twin:{cast:[['soulKindle',.25]],travel:[['soulRise',.42,1.35],['soulDive',.39,1.38,soulGap]]},
+ step:{transit:[['soulFade',.41,1.34]],cast:[['soulKindle',.24,1.35]],travel:[['soulDraw',.35,1.5]]},
+ darkblade:{cast:[['soulVeil',.26,1.2]],travel:[['soulDive',.45,.78],['soulSever',.32,1.27,.091]]},
+ hide:{cast:[['soulFade',.32,1.54]],travel:[['soulVeil',.47,.91]]},
+ dance:{cast:[['soulKindle',.35,1.16]],travel:[['soulRise',.36,.87],['soulDraw',.27,1.3,.08]],
+  impact:[['soulDive',.32,1.28],['soulRise',.36,1.25,.117],['soulDive',.37,.93,.234],['soulBloom',.27,1.12,.38]]},
+ bloodseal:{cast:[['soulPulse',.39,1.16]],travel:[['soulRise',.42,.86],['soulDive',.49,.91,soulGap]]},
+ dart:{cast:[['soulPulse',.26,1.53]],travel:[['soulRise',.39,1.72],['soulFade',.27,1.45,.073]]},
+ shadow:{cast:[['soulKindle',.35,.78]],travel:[['soulVeil',.43,.96]]},
+ pulse:{cast:[['soulPulse',.47]],travel:[['soulDive',.41,1.15],['soulPulse',.39,.87,.124]]},
+ pursuit:{cast:[['soulPulse',.29,1.35]],travel:[['soulKindle',.27,1.16]]},
+ final:{cast:[['soulDraw',.45,1.64]],travel:[['soulRise',.42,.83],['soulDive',.41,.81,.054],['soulSever',.63,.9,.139]]}
+};
+const cynthia=u=>u?.companionId==='cynthia';
+const lionCues={
+ attack:{travel:[['lionBlade',.56]]},
+ echo:{cast:[['lionFocus',.25,1.26]],travel:[['lionBlade',.46,1.26],['lionBlade',.35,1.06,.067],['lionBlade',.29,.91,.135]]},
+ force:{cast:[['lionFocus',.41]]},
+ swap:{cast:[['lionFocus',.33,1.3]],travel:[['lionDrift',.34]]},
+ pincer:{cast:[['lionFocus',.34]],travel:[['lionBlade',.56,.81],['lionBlade',.37,1.26,.117]]},
+ aegis:{cast:[['lionFocus',.34,.91]],travel:[['lionCrown',.53,.89]]},
+ sworddash:{cast:[['lionFocus',.35,1.22]],travel:[['lionBlade',.6,.84],['lionPush',.41,1.41,.064]]},
+ bloodslash:{cast:[['lionRoar',.26,1.32]],travel:[['lionBlade',.61,.78],['lionBlade',.46,1.13,.102]]},
+ confluence:{cast:[['lionFocus',.37,.79]],travel:[['lionPull',.45,.93]]},
+ lionfist:{cast:[['lionFocus',.26]],travel:[['lionRoar',.48,1.27],['lionPush',.33,1.34,.19]]},
+ liondance:{cast:[['lionRoar',.37]],travel:[['lionBlade',.53,.84],['lionBlade',.42,1.14,.08],['lionBlade',.4,1.3,.16],['lionPush',.37,.85,.22]]},
+ goldmane:{cast:[['lionFocus',.34,.71]],travel:[['lionRoar',.55,.87],['lionCrown',.44,1.01,.126]]}
+};
+// Render once per source sample. The sword keeps the original attack contour
+// with a rolled-off edge and increasingly diffuse, darker reflections.
+function swordEcho(ctx,dry){
+ const input=dry.getChannelData(0),buffer=ctx.createBuffer(1,input.length+Math.ceil(.55*rate),rate);
+ const out=buffer.getChannelData(0);
+ let lo=0,body=0,far=0;
+ const taps=[[.069,.19],[.112,.28],[.178,.17],[.253,.14],[.324,.105],[.412,.067],[.514,.037]]
+  .map(([time,level])=>[Math.round(time*rate),level]);
+ for(let i=0;i<input.length;i++){
+  lo+=.41*(input[i]-lo);body+=.41*(lo-body);far+=.23*(body-far);
+  out[i]+=.79*body;
+  for(const [delay,level] of taps)out[i+delay]+=level*far;
+ }
+ return buffer;
+}
+const fleurdelys=u=>u?.companionId==='fleurdelys';
+const tideCues={
+ attack:{travel:[['tideBlade',.45,1.15]]},
+ tide:{cast:[['tideStream',.28,1.42]],travel:[['tideBlade',.56,.9],['tideSurf',.3,1.42]]},
+ step:{transit:[['tideWind',.42,1.24],['tideStream',.27,1.54]],travel:[['tideBlade',.24,1.48]]},
+ wind:{cast:[['tideWind',.26,1.38]],travel:[['tideBlade',.36,1.54],['tideWind',.38,1.76,.051],['tideBlade',.29,1.25,.115]]},
+ reflux:{cast:[['tideDraw',.26,1.56]]},
+ rebirth:{cast:[['tideWind',.24,.91]],travel:[['tideStream',.33,.87]]},
+ tidewind:{cast:[['tideWind',.33,.81]],travel:[['tideSurf',.49,1.13],['tideBlade',.35,1.26,.07]]},
+ edge:{cast:[['tideDraw',.33,1.42]],travel:[['tideBlade',.61,.78],['tideBlade',.35,1.21,.083]]},
+ inscribe:{cast:[['tideDrop',.25,1.32]],travel:[['tideDraw',.41,1.13]]},
+ undertow:{cast:[['tideSurf',.28,1.55]],travel:[['tideBlade',.42],['tideDraw',.46,1.06,.06]]},
+ accord:{cast:[['tideStream',.27,1.26]],travel:[['tideWind',.3,1.12]]},
+ twin:{cast:[['tideSurf',.36,1.43]],travel:[['tideBlade',.59,.92]]}
+};
+const tideEffects={
+ waterMark:['tideDrop',.46],waterHarmony:['tideBloom',.16,1.26],
+ lifeFlow:['tideBloom',.39,1.06],tideWave:['tideSurf',.23,1.51],
+ tideAccord:['tideBloom',.29,1.33],tideUndertow:['tideDraw',.25,.86]
+};
+const bruno=u=>u?.companionId==='bruno';
+const brunoCues={
+ attack:{cast:[['draw',.17,1.25]],travel:[['scimitar',.58]]},
+ flank:{travel:[['scimitar',.48,1.22],['scimitar',.55,.94,.094]],transit:[['slip',.51,1.18]]},
+ challenge:{cast:[['outlawCoin',.48]],travel:[['brush',.24,1.26]],impact:[['outlawCoin',.34,.75],['pulse',.22]]},
+ disarm:{cast:[['draw',.24,1.38]],travel:[['scimitar',.49,1.32]],impact:[['edge',.28,.84]]},
+ hook:{cast:[['hookLock',.54]],travel:[['hookFlight',.65]],transit:[['bladeCatch',.48,.68],['slip',.39,1.11]]},
+ heist:{cast:[['outlawCoin',.36,1.14]],travel:[['scimitar',.43,1.54],['scimitar',.46,1.29,.078],['scimitar',.53,1.03,.155]],impact:[['outlawCoin',.28,1.29,.07]]},
+ escape:{travel:[['scimitar',.58,.91]],transit:[['hookLock',.34,1.32],['slip',.45,.88]]},
+ siphon:{cast:[['tension',.24,1.25]],travel:[['scimitar',.51,1.08]]},
+ taunt:{cast:[['edge',.31]],travel:[['flight',.32,1.44]],impact:[['pulse',.47,.88],['bladeCatch',.27,.75]]},
+ feint:{cast:[['brush',.24]],travel:[['flight',.34,.9]],impact:[['smoke',.68,.88]]},
+ shatter:{cast:[['draw',.33,.71]],travel:[['scimitar',.69,.72]],impact:[['deepHit',.41,.85]]},
+ riposte:{cast:[['draw',.32]],travel:[['scimitar',.35,1.23],['edge',.27,1.14,.077]],impact:[['bladeCatch',.32,.83]]}
+};
+// Reaction sounds are separate from the initial cast. Only play on confirmed procs.
+const brunoFX={
+ 'bruno-opportunity':[['hookLock',.37,1.43],['outlawCoin',.26,1.2,.08]],
+ 'bruno-pressure':[['pulse',.31,.83],['edge',.17,.82]],
+ 'bruno-opening':[['edge',.31,1.33],['outlawCoin',.19,1.45,.035]],
+ 'bruno-taunt':[['outlawCoin',.32],['outlawCoin',.27,1.26,.12]],
+ 'bruno-shatter':[['glass',.46,.72],['bladeCatch',.42,.62]],
+ 'bruno-riposte':[['bladeCatch',.62],['scimitar',.51,1.34,.096],['needle',.4,.92,.19]]
+};
+const anastasia=u=>u?.companionId==='anastasia'||!!u?.basic?.mindBasic;
+const dreamCues={
+ attack:{cast:[['dreamBreath',.23,1.42]],travel:[['dreamMirror',.17,1.33]]},
+ lock:{cast:[['dreamBreath',.26]],travel:[['dreamVoice',.17,1.31]],impact:[['dreamMirror',.3,.88]]},
+ charm:{cast:[['dreamVoice',.28,1.12]],travel:[['dreamBreath',.23,1.24]],impact:[['dreamVoice',.21,1.5]]},
+ veil:{cast:[['dreamBreath',.25,.87]],impact:[['dreamVoice',.23],['dreamMirror',.18,1.5,.12]]},
+ prison:{cast:[['dreamPull',.27]],travel:[['dreamBreath',.26,.84]],impact:[['dreamVoice',.29,.75],['dreamMirror',.21,.75,.13]]},
+ push:{cast:[['dreamBreath',.29,1.17]],travel:[['dreamPull',.4,1.3]],impact:[['dreamVoice',.19,.88]]},
+ nightmare:{cast:[['dreamMirror',.29]],travel:[['dreamPull',.25,.92]],impact:[['dreamMirror',.26,.69,.08]]},
+ burden:{cast:[['dreamBreath',.25,.72]],impact:[['dreamPull',.33,.71],['dreamTouch',.26,.78,.31]]},
+ chaos:{cast:[['dreamVoice',.24,.96]],travel:[['dreamMirror',.27,1.22]],impact:[['dreamVoice',.22,.7],['dreamMirror',.19,.81,.12]]},
+ speech:{cast:[['dreamVoice',.24,1.4]],travel:[['dreamBreath',.33,.91]],impact:[['dreamPull',.37,1.65]]},
+ memory:{cast:[['dreamMirror',.23,1.12]],travel:[['dreamPull',.28,1.36]]},
+ 'memory-copy':{cast:[['dreamMirror',.26,.9]],travel:[['dreamVoice',.25,1.33]]},
+ surrogate:{cast:[['dreamVoice',.22,.76]],impact:[['dreamBreath',.27,.72],['dreamVoice',.24,1.02,.14]]}
+};
+const dreamFX={
+ 'anastasia-insight':['dreamMirror',.24,1.55],
+ 'anastasia-dread':['dreamBreath',.21,.81],
+ 'anastasia-memory':['dreamMirror',.28,1.41],
+ 'anastasia-surrogate':['dreamPull',.25,1.39]
+};
+const prioritySounds=new Set(['herbMark','herbFull','herbRupture','herbRebirth','houndBite','houndLand','houndFade','ravenSeize','tideCascade','zagPip','zagOmen','dreamMark','dreamMadness']);
+const zagreus=u=>u?.companionId==='zagreus'||!!u?.basic?.electricCharge;
+const chargePitch=[1,1.12246,1.25992,1.49831,1.68179,2];
+const zagreusCues={
+ attack:{cast:[['draw',.19]],travel:[['slash',.45,1.12],['arc',.29,1.41,.06]],impact:[['edge',.29]]},
+ shock:{cast:[['zagCoil',.49]],travel:[['gust',.39,1.33]],impact:[['zagDischarge',.8,.83],['thunder',.48,.88,.07]]},
+ armor:{cast:[['zagCoil',.34,.83]],impact:[['shield',.47,.85],['arc',.32,1.22,.13]]},
+ windblade:{cast:[['arc',.31]],travel:[['sweep',.51],['gust',.51,1.3]],impact:[['bolt',.52,1.24]]},
+ rain:{cast:[['gust',.29,.87]],travel:[['zagRain',.44]],impact:[['thunder',.23,.83],['halo',.29,1.38,.12]]},
+ storm:{cast:[['zagCoil',.34,.9]],travel:[['gust',.6,.74],['arc',.44,.9,.07]],impact:[['zagDischarge',.54,1.13]]},
+ 'storm-ring':{cast:[['pulse',.33]],travel:[['gust',.37]],impact:[['zagFlux',.48,1.28],['arc',.36,.74,.14]]},
+ thunderfield:{cast:[['thunder',.32,.73]],travel:[['zagCoil',.35,1.4]]},
+ chain:{cast:[['zagCoil',.42,1.3]],impact:[['arc',.45,1.16],['arc',.3,1.49,.14]]},
+ step:{cast:[['arc',.28,1.7]],dash:[['slip',.53,1.32],['bolt',.43,1.63]],impact:[['zagDischarge',.32,1.72]]},
+ beam:{cast:[['zagCoil',.49,.83]],travel:[['bolt',.61,.85]],impact:[['zagDischarge',.64,.74],['thunder',.53,1.1,.09]]},
+ tempest:{cast:[['zagFlux',.46,.83]],impact:[['gust',.45,.68],['thunder',.47,.76,.16]]},
+ magnet:{cast:[['zagCoil',.43,.72]],travel:[['zagFlux',.53]],impact:[['zagDischarge',.57,.92]]}
+};
+// These follow actual secondary strikes, including the field's next-turn pulse.
+const zagreusFX={
+ 'zagreus-chain':['bolt',.44,1.47],'zagreus-ring':['halo',.29,1.36],
+ 'zagreus-step':['pulse',.31,1.48],'zagreus-storm-hit':['zagDischarge',.41,1.28],
+ 'zagreus-thunderfield':['bolt',.73,.76],'zagreus-tempest':['zagDischarge',.51,1.08],
+ 'zagreus-magnet':['fetter',.45,.81]
+};
 function mixer(ctx){
  let variant=0;
  const cache=new Map(),recent=new Map(),bus={},playing=new Set(),master=ctx.createGain(),limiter=ctx.createDynamicsCompressor();
@@ -453,15 +1205,18 @@ function mixer(ctx){
   }
  }
  sync();
- const get=id=>{if(!cache.has(id))cache.set(id,instrument(ctx,id));return cache.get(id);};
+ const get=id=>{
+  if(!cache.has(id))cache.set(id,id.startsWith('sword/')?swordEcho(ctx,get(id.slice(6))):instrument(ctx,id));
+  return cache.get(id);
+ };
  function play(id,at,gain=1,pitch=1,delay=0,channel='combat',gap=0,group=id,arrival=null){
-  if(settings.mute||!settings.master||!settings[channel==='turn'?'alerts':channel]||playing.size>=22)return;
+  if(settings.mute||!settings.master||!settings[channel==='turn'?'alerts':channel]||playing.size>=(prioritySounds.has(id)?30:22))return;
   if(document.hidden&&((settings.quiet&&channel!=='turn')||(channel==='turn'&&!settings.notify)))return;
   const now=ctx.currentTime;
   if(gap&&now-(recent.get(group)??-Infinity)<gap)return;
   if(gap)recent.set(group,now);
   const src=ctx.createBufferSource(),vol=ctx.createGain();
-  src.buffer=get(id);src.playbackRate.value=pitch*([.961,.985,1,1.025,1.043][(variant++*3)%5]);
+  src.buffer=get(id);src.playbackRate.value=(id==='herbMark'||id==='zagPip'||id==='dreamMark'||id==='dreamMadness')?pitch:pitch*([.961,.985,1,1.025,1.043][(variant++*3)%5]);
   vol.gain.value=gain;src.connect(vol);
   if(ctx.createStereoPanner){const stereo=ctx.createStereoPanner();stereo.pan.value=pan(at);
    if(arrival){
@@ -474,12 +1229,129 @@ function mixer(ctx){
   src.start(ctx.currentTime+delay);
  }
  const layers=(list,u,speed)=>list?.forEach(([id,gain,pitch=1,delay=0])=>play(id,u,gain,pitch,delay/speed));
- function grunt(u,hurt,speed){
+ const swordLayers=(list,origin,speed)=>list?.forEach(([id,gain,pitch=1,delay=0])=>
+  play('sword/'+id,origin,gain,pitch,delay/speed));
+ function grunt(u,hurt,speed,gain=1){
   if(!(fighter(u)||paladin(u)||rogue(u)||ranger(u)||warlock(u)||wizard(u))||!settings.grunts)return;
   const voice=u.gender==='female'?'female':'male';
-  play(voice+(hurt?'Hurt':''),u,hurt ? 0.27:.34,1,0,'combat',.52/speed,'voice');
+  play(voice+(hurt?'Hurt':''),u,gain*(hurt ? 0.27:.34),1,0,'combat',.52/speed,'voice');
  }
- function phase(stage,u,skill,dest,speed){
+ // The shadow resolves damage immediately but its animation starts only then.
+ // Schedule its original phrase once, from the shadow, at a lower register.
+ function soulPhrase(stage,skill,origin,aim,speed,results=[],shadow=false,delay=0){
+  const key=skill.id?.replace(/^robin-/,'');
+  const cues=soulCues[key];
+  if(!cues)return;
+  const volume=shadow ? .63:1,register=shadow ? .76:1;
+  const at=stage==='impact'?aim:origin;
+  const hits=skill.radius?[results.find(h=>h.hit&&!h.parried)]:results;
+  for(const [id,gain,pitch=1,time=0] of cues[stage]||[]){
+   const index=time&&(skill.strikes||skill.projectiles)?1:0;
+   if(shadow&&index&&!results[index])continue;
+   const to=stage==='transit'||stage==='travel'?(results[index]?.target||aim):null;
+   play(id,at,gain*volume,pitch*register,(delay+time)/speed,'combat',0,id,to);
+  }
+  if(stage!=='impact')return;
+  hits.forEach((hit,i)=>{
+   if(!hit?.hit||hit.parried)return;
+   const when=(delay+i*soulGap)/speed;
+   play('soulTouch',hit.target,(hit.critical ? .56:.39)*volume,(hit.critical ? .78:i?1.22:1)*register,when);
+  });
+ }
+ function soulCopy(d,speed){
+  if(!d.results.length)return;
+  const V=root.RemnantVFX,def=V.describe(d.skill,d.source);
+  const release=V.duration(def,'cast')/1000,impact=release+V.duration(def,'travel')/1000;
+  for(const [stage,delay] of [['cast',0],['travel',release],['impact',impact]])
+   soulPhrase(stage,d.skill,d.origin,d.aim,speed,d.results,true,delay);
+  if(!def.area)d.results.forEach((hit,i)=>{
+   if(!hit.hit)play('soulFade',hit.target,.14,1.24,(impact+i*soulGap)/speed);
+  });
+ }
+ function phase(stage,u,skill,dest,speed,result){
+  if(hound(u)){
+   if(stage==='cast')play('houndSnarl',u,.4,1.26);
+   if(stage==='travel')play('houndRush',u,.38,1.21,0,'combat',0,'houndRush',dest);
+   return;
+  }
+  if(wrathnar(u)){
+   const key=skill.id?.replace(/^wrathnar-/,'');
+   const moving=stage==='travel'||stage==='transit';
+   if(stage==='travel'&&settings.grunts&&['dance','fate','crash','suppress'].includes(key))
+    play('male',u,.22,.79);
+   const cues=axeCues[key]?.[stage]||[];
+   if(stage==='impact'&&result?.hits===0&&cues.some(([sound])=>sound==='axeBite'))return;
+   for(const [id,gain,pitch=1,time=0] of cues){
+    play(id,stage==='impact'?dest||u:u,gain,pitch,time/speed,'combat',0,id,moving?dest:null);
+   }
+   return;
+  }
+  if(sativa(u)){
+   const key=skill.id?.replace(/^sativa-/,'');
+   if(stage==='impact'&&skill.sativaFinal&&!result?.hits)return;
+   const from=stage==='impact'?dest||u:u;
+   for(const [id,gain,pitch=1,time=0] of herbalCues[key]?.[stage]||[])
+    play(id,from,gain,pitch,time/speed,'combat',0,id,stage==='travel'?dest:null);
+   return;
+  }
+  if(samaira(u)){
+   const key=skill.id==='attack'?(u.fxRanged?'ranged':'melee'):skill.id?.replace(/^samaira-/,'');
+   const from=stage==='impact'?dest||u:u;
+   for(const [id,gain,pitch=1,time=0] of ravenCues[key]?.[stage]||[])
+    play(id,from,gain,pitch,time/speed,'combat',0,id,stage==='travel'||stage==='transit'?dest:null);
+   if(stage==='travel'&&skill.samairaFinal&&root.RemnantSamaira?.bitten(u,dest))
+    play('houndSnarl',dest,.29,.84);
+   return;
+  }
+  if(robin(u)){
+   soulPhrase(stage,skill,u,dest||u,speed,result?.results||skill.projectilePoints?.map(target=>({target})));
+   return;
+  }
+  if(cynthia(u)){
+   const key=skill.psychicFollow?'attack':skill.id?.replace(/^cynthia-/,'');
+   const anchor=root.RemnantPsychic?.anchor(u);
+   const fromSword=skill.psychicSourceKind==='anchor'||skill.psychicForce||skill.psychicDash||
+    skill.psychicWard||(skill.psychicOrigin&&skill.sourceMode==='anchor');
+   const origin=skill.castOrigin||(fromSword?anchor:u);
+   if(!origin||!lionCues[key])return;
+   const cues=lionCues[key][stage];
+   if(fromSword)swordLayers(cues,origin,speed);
+   else layers(cues,origin,speed);
+   if(stage==='travel'&&key==='force'){
+    const pull=skill.forceMode==='pull';
+    play(pull?'sword/lionPull':'sword/lionPush',pull?dest:origin,.64,1,0,'combat',0,'force',pull?origin:dest);
+   }
+   if(stage==='travel'&&key==='confluence'&&anchor)
+    play('sword/lionPull',anchor,.48,1.16,0,'combat',0,'joint',u);
+   return;
+  }
+  if(fleurdelys(u)){
+   const key=skill.id?.replace(/^fleurdelys-/,'');
+   // Follow the actual turn-around of the blade, including reduced motion.
+   if(key==='reflux'){
+    if(stage==='travel')play('tideStream',u,.47,1.39,0,'combat',0,'outgoing',dest);
+    if(stage==='return')play('tideWind',dest,.48,1.53,0,'combat',0,'returning',u);
+   }
+   layers(tideCues[key]?.[stage],u,speed);
+   return;
+  }
+  if(bruno(u)){
+   const key=skill.id?.replace(/^bruno-/,'');
+   if(stage==='transit'&&(key==='escape'||key==='hook'))
+    play('hookReel',u,.52,speed===2?1.42:1,0,'combat',0,'hookReel',dest);
+   layers(brunoCues[key]?.[stage],stage==='impact'?dest||u:u,speed);
+   return;
+  }
+  if(anastasia(u)){
+   const cues=dreamCues[skill.id?.replace(/^anastasia-/,'')];
+   layers(cues?.[stage],stage==='impact'?dest||u:u,speed);
+   return;
+  }
+  if(zagreus(u)){
+   const cues=zagreusCues[skill.id?.replace(/^zagreus-/,'')];
+   layers(cues?.[stage],stage==='impact'?dest||u:u,speed);
+   return;
+  }
   if(wizard(u)){
    const cues=wizardCues[skill.id?.replace(/^wizard-/,'')];
    if(!cues)return;
@@ -505,10 +1377,27 @@ function mixer(ctx){
    if(stage==='travel'&&cues.effort)grunt(u,false,speed);
    return;
   }
-  if(rogue(u)||paladin(u)){
-   const cues=rogue(u)?rogueCues[skill.id?.replace(/^rogue-/,'')]:paladinCues[skill.id?.replace(/^paladin-/,'')];
+  if(rogue(u)){
+   const key=skill.id?.replace(/^rogue-/,'');
+   const cues=rogueCues[key];
    if(!cues)return;
-   if(stage==='cast'&&!cues.cast)play('draw',u,.19,rogue(u)?1.42:.72);
+   layers(cues[stage],stage==='impact'||stage==='second'?dest||u:u,speed);
+   if(stage==='travel'&&cues.effort)grunt(u,false,speed,.19);
+   // Two silhouettes for evasion, four for Mirage. Keep the centre clear for the strike.
+   if(stage==='travel'&&(key==='mirage'||key==='evasion')){
+    const count=key==='mirage'?4:2;
+    for(let i=0;i<count;i++){
+     const side=i%2?1:-1;
+     play('rogueSleeve',u,.24-i*.026,1.23-i*.12,.064*i/speed,'combat',0,'shade',{x:u.x+side*6});
+    }
+   }
+   if(stage==='transit')play('rogueSleeve',u,.32,1.06,0,'combat',0,'drift',dest);
+   return;
+  }
+  if(paladin(u)){
+   const cues=paladinCues[skill.id?.replace(/^paladin-/,'')];
+   if(!cues)return;
+   if(stage==='cast'&&!cues.cast)play('draw',u,.19,.72);
    layers(cues[stage],stage==='impact'?dest||u:u,speed);
    if(stage==='travel'&&cues.effort)grunt(u,false,speed);
    return;
@@ -523,13 +1412,175 @@ function mixer(ctx){
    if(heavy.has(id)||id==='rally'||id==='ascendance')grunt(u,false,speed);
   }else if(stage==='impact')layers(impacts[id],dest||u,speed);
  }
+ function houndDelay(action,speed){
+  if(action==='samaira-commanded-pounce'){
+   const V=root.RemnantVFX;
+   return V.duration(V.describe({id:action}),'travel')/1000/speed;
+  }
+  return action==='samaira-hound-landing'||action==='samaira-cross-pounce'?root.RemnantSamaira.leapMs/1000/speed:0;
+ }
  function event(type,d,speed){
+  if(type==='robinCopy'&&robin(d.source)){soulCopy(d,speed);return;}
   const u=d.target;
   if(!u)return;
   const once=(name,volume,pitch=1,gap=.115,group=name)=>play(name,u,volume,pitch,0,'combat',gap/speed,group);
   switch(type){
+   case 'wrathLeap':play('axeArc',d.from,.62,.96,0,'combat',0,'axeLeap',d.to);break;
+   case 'sativaRaised':once('herbRebirth',.55,speed===2?1.17:1);break;
+   case 'sativaFade':once('herbWilt',.36);break;
+   case 'expire':
+    if(d.consumedBy==='sativa-final')once('herbRupture',.38+.065*d.effect.stacks,1.13-.07*d.effect.stacks);
+    break;
+   case 'houndArrival':
+    play('houndHowl',u,.48,speed===2?1.23:1);
+    if(d.source.passives?.houndCrit)play('ravenRose',d.source,.19,1.38,.16/speed);
+    break;
+   case 'houndDepart':
+    play('houndFade',u,.43,d.expired?1.18:.86);break;
+   case 'houndStep':
+    once('houndPaws',.27,d.left ? .92:1.08,.11,'paws/'+u.id);break;
+   case 'samairaLeap':
+    play('houndBark',d.from,.41,1.04);
+    play('houndRush',d.from,.42,speed===2?1.56:1,0,'combat',0,'leap',d.to);
+    break;
+   case 'healthHold':
+    if(!d.released&&samaira(d.source))once('ravenSeize',.48,.94);
+    else if(d.released&&u.hp>0&&d.amount>0)once('ravenRise',.26,.92);
+    break;
+   case 'robinMove':
+    play('soulRise',d.from,.42,speed===2?1.52:1.12,0,'combat',0,'soulRush',d.to);
+    play('soulTouch',d.to,.29,.89,.27/speed);break;
+   case 'robinFX':
+    switch(d.skill.id){
+     case 'robin-shadow':play('soulFade',u,.45,.78);break;
+     case 'robin-breath':play('soulDraw',u,.39,1.13,0,'combat',0,'breath',d.source);break;
+     case 'robin-escape':play('soulFade',u,.39,1.46);break;
+     case 'robin-siphon':play('soulDraw',d.origin,.46,speed===2?1.47:1,0,'combat',0,'siphon',u);break;
+    }
+    break;
+   case 'psychicRefund':
+    play('sword/lionFocus',d.from,.39,1.43,0,'combat',0,'refund',u);break;
+   case 'psychicSwordMove':
+    play('sword/lionDrift',d.from,.44,speed===2?1.43:1,0,'combat',0,'swordMove',d.to);
+    break;
+   case 'psychicSwap':
+    play('lionDrift',d.from,.36,1.32,0,'combat',0,'swap',d.to);break;
+   case 'psychicCircle':
+    swordLayers(lionCues.pincer.travel,d.point,speed);break;
+   case 'psychicTrip':
+    play('sword/lionThread',u,.64);break;
+   // A single burst event covers direct hits, Inscribe and an ally using Accord.
+   case 'waterBurst':once('tideCascade',.79,speed===2?1.18:1,.085);break;
+   case 'fleurReturn':once('tideWind',.23,1.72);break;
+   case 'brunoPull':play('hookReel',u,.52,speed===2?1.42:1,0,'combat',0,'hookReel',d.source);break;
+   case 'zagMove':layers(zagreusCues.step.dash,u,speed);break;
+   case 'companionSkillFX':{
+    switch(d.skill?.id){
+     case 'wrathnar-steadfast':once('axeRampart',.34,.82);break;
+     case 'wrathnar-dominion':once('axeHorn',.32,.68);break;
+     case 'wrathnar-sovereign':once('axeRampart',.28,1.44);break;
+     case 'wrathnar-vanguard':play('axeOath',d.source,.33,1.21,0,'combat',.15,'axeLink',u);break;
+     case 'sativa-feed':play('herbDraw',d.source,.4,1.06,0,'combat',.12,'feed',u);break;
+     case 'sativa-conduit':
+     case 'sativa-spore-transfer':
+      play('herbSpore',d.source,.34,1.36,0,'combat',.09/speed,'spread',u);break;
+     case 'sativa-seal':play('herbTether',d.source,.42,1.25,0,'combat',.1,'reflectSeal',u);break;
+     case 'sativa-renew':once('herbDraw',.31,1.42);break;
+     case 'samaira-commanded-pounce':
+      play('houndBark',d.source,.39,1.27);
+      play('houndRush',d.source,.34,1.36,0,'combat',0,'command',u);break;
+     case 'samaira-landing':play('houndLand',u,.68,.91,houndDelay('samaira-hound-landing',speed));break;
+     case 'samaira-cross':play('houndLand',d.source,.31,1.32,houndDelay('samaira-cross-pounce',speed));break;
+     case 'samaira-hunt':once('ravenSeize',.42,1.26);break;
+     case 'samaira-bind':play('ravenRise',d.source,.48,1.14,0,'combat',0,'bind',u);break;
+     case 'samaira-oath':play('ravenRise',d.source,.44,.82,.14/speed,'combat',0,'oath',u);break;
+    }
+    if(d.skill?.id==='cynthia-bloodlion')once(d.psychicSourceKind==='anchor'?'sword/lionRoar':'lionRoar',.38,1.44);
+    if(d.skill?.id==='fleurdelys-twin-second'){
+     // Match the delayed second blade in the combat renderer.
+     play('tideBlade',d.source,.5,1.28,.16/speed,'combat',0,'secondBlade',u);
+     if(d.phase==='impact')play('tideSplash',u,.39,1.17,.19/speed);
+    }
+    if(d.skill?.id==='fleurdelys-concord')once('tideDrop',.26,1.51);
+    if(d.skill?.id==='bruno-siphon')
+     play('outlawDrain',u,.43,1,0,'combat',.1/speed,'outlawDrain',d.source);
+    const reaction=brunoFX[d.skill?.id];
+    if(reaction)layers(reaction,u,speed);
+    const cue=zagreusFX[d.skill?.id]||dreamFX[d.skill?.id];
+    if(cue)once(...cue,.06,d.skill.id);
+    break;}
    case 'damage':{
-    const arrowHit=ranger(d.source),darkHit=warlock(d.source),spell=wizard(d.source);
+    if(hound(u)&&d.amount>0&&u.hp>0&&!d.effect)once('houndHurt',.34,1,.34,'hurt/'+u.id);
+    if(hound(d.source)){
+     // Pounce damage is resolved before the hound animation arrives.
+     if(!d.effect&&d.houndAction!=='samaira-hound-landing')
+      play('houndBite',u,d.critical ? .57:.46,d.critical ? .85:1,houndDelay(d.houndAction,speed),'combat',.06/speed,'bite/'+d.source.id);
+     if(u.hp<=0)once('softFall',.44,1,.25);
+     break;
+    }
+    if(wrathnar(d.source)&&!d.effect){
+     // Contact is voiced once by the impact phase, even on a group hit.
+     if(d.absorbed>0)once('axeRampart',.25,1.41);
+     if(d.critical&&d.amount>0)once('axeRift',.28,1.35);
+     if(u.hp<=0)once('softFall',.4,.84,.25);
+     else if(d.amount>0)grunt(u,true,speed,.43);
+     break;
+    }
+    if(sativa(d.source)){
+     if(!d.effect)once('herbSplash',d.critical ? .58:.41,d.critical ? .8:1,.09);
+     if(d.effect==='mutantPoison'||d.effect==='poison')once('herbTick',.29,1.14);
+     if(d.effect==='sativaCurse'||d.effect==='sativaSeal')once('herbHex',.43,.76);
+     if(u.hp<=0)once('softFall',.42,.92,.25);
+     break;
+    }
+    if(samaira(d.source)){
+     if(!d.effect)once('ravenPierce',d.critical ? .54:.38,d.critical ? .78:1,.09);
+     if(d.effect==='soulFire')once('ravenFire',.24,1.34,.14);
+     if(u.hp<=0)once('softFall',.44,1,.25);
+     break;
+    }
+    if(robin(d.source)){
+     // Direct hits use the resolved strike list, not individual damage packets.
+     if(d.effect==='bleed'||d.effect==='deepWound')once('soulPulse',.2,1.25);
+     if(u.hp<=0)once('soulFade',.35,.8,.25);
+     break;
+    }
+    if(cynthia(d.source)){
+     // Group mixed damage packets, but let both circles sound on a shared victim.
+     const kind=d.psychicSourceKind||'self',prefix=kind==='anchor'?'sword/':'';
+     if(d.effect==='lionFist')once(prefix+'lionPush',.28,1.48);
+     else if(!d.effect&&(d.amount>0||d.absorbed>0)){
+      const sample=kind==='joint'?'lionPush':'lionContact';
+      once(prefix+sample,d.critical ? .58:.43,d.critical ? .82:1,.085,'lionContact/'+kind);
+     }
+     if(u.hp<=0)once('softFall',.45,1,.25);
+     break;
+    }
+    if(fleurdelys(d.source)){
+     // One contact per mixed hit. Mark damage has its own waterBurst cue.
+     if(!d.effect&&(d.amount>0||d.absorbed>0))
+      once('tideSplash',d.critical ? .56:.39,d.critical ? .81:1,.083,'tideContact');
+     if(u.hp<=0)once('softFall',.44,1,.25);
+     break;
+    }
+    if(rogue(d.source)){
+     // A hit may emit several damage packets. Only the physical one pierces.
+     if(d.amount>0&&!d.effect&&d.type==='physical')
+      once(d.critical?'rogueDeep':'roguePierce',u.hp<=0 ? .30:d.critical ? .63:.54,1,.08,'rogueContact');
+     else if(d.absorbed>0&&!d.amount)once('rogueBind',.26,1.36);
+     else if(d.amount>0&&d.effect==='poison')once('rogueVenom',.17,.8);
+     if(u.hp<=0)play('rogueFade',u,.105,1.16,.066/speed,'combat',.16/speed);
+     else if(d.amount>0&&!d.effect&&d.type==='physical')grunt(u,true,speed,.35);
+     break;
+    }
+    if(anastasia(d.source)){
+     if(d.amount>0||d.absorbed>0)once('dreamTouch',d.critical ? .47:.31,d.critical ? .72:1,.085,'dreamHit');
+     if(d.amount>0&&!d.effect)grunt(u,true,speed);
+     if(u.hp<=0)once('softFall',.53,1,.25);
+     break;
+    }
+    const arrowHit=ranger(d.source),darkHit=warlock(d.source),spell=wizard(d.source)||zagreus(d.source);
+    if(d.effect==='thunderArmor')once('zagDischarge',.5,1.36);
     if(d.absorbed>0){
      if(spell)once('spellHit',.29,1.4);
      else if(darkHit)once('veil',.37,.86);
@@ -540,7 +1591,10 @@ function mixer(ctx){
      // Wizard spell colour comes from the cast, with a short dry hit beneath it.
      let sample=d.critical?'critical':d.type==='magic'?'magic':'hit';
      let volume=d.critical ? .82:d.effect ? .28:.58,pitch=d.type==='true'?1.22:1;
-     if(spell){
+     if(bruno(d.source)&&d.type==='physical'){
+      sample=d.critical?'deepHit':'flesh';
+      pitch=d.critical ? .93:1.19;volume=d.critical ? .72:d.effect ? .28:.48;
+     }else if(spell){
       sample=d.effect==='burn'?'flame':'spellHit';
       volume=d.critical ? .54:d.effect ? .31:.36;
       pitch=d.critical ? .73:1;
@@ -553,10 +1607,19 @@ function mixer(ctx){
      once(sample,volume,pitch,.085,'impact');
      if(!d.effect||u.hp<=0)grunt(u,true,speed);
     }
-    if(u.hp<=0)once(arrowHit||darkHit||spell?'softFall':'fall',.65,1,.25);
+    if(u.hp<=0&&!hound(u))once(arrowHit||darkHit||spell?'softFall':'fall',.65,1,.25);
     break;}
    case 'heal':
     if(!(d.amount>0))break;
+    if(d.kind==='soulBind'&&sativa(u)){
+     play('herbDraw',d.source,.3,1.31,0,'combat',.17/speed,'bindDrain',u);break;
+    }
+    if(d.kind==='houndBind')break; // The bond already has an arrival cue.
+    if(d.kind==='drain'&&samaira(u)){
+     play('ravenRise',d.source,.32,1.28,0,'combat',.16,'soulDrain',u);break;
+    }
+    if(d.kind==='robinPulse'){once('soulBloom',.23,1.26);break;}
+    if(d.kind==='madnessEcho'){once('dreamVoice',.16,1.5,.26);break;}
     if(warlock(u)&&soulRecovery.has(d.kind)){
      const from=(d.sources||[d.source]).find(v=>v&&v.team!==u.team);
      if(from)play('reclaim',from,.46,speed===2?1.35:1,0,'combat',.18/speed,'reclaim',u);
@@ -565,21 +1628,94 @@ function mixer(ctx){
    case 'buffSteal':
     if(warlock(d.source))play('veil',u,.47,1.31,0,'combat',.15,'steal',d.source);
     break;
-   case 'shield':once(warlock(u)&&warlock(d.source)?'veil':'shield',.45,1,.22);break;
-   case 'revive':once('revive',.64);break;
-   case 'miss':once('miss',.52);break;
+   case 'shield':
+    if(sativa(d.source)){once('herbSeal',.39,1.26);break;}
+    if(samaira(d.source)){once('ravenRose',.31,1.45);break;}
+    if(cynthia(d.source))once('sword/lionCrown',.33,1.13);
+    else if(fleurdelys(d.source))once('tideBloom',.28,1.48,.21);
+    else if(rogue(d.source))once('rogueBind',.3,.93,.22);
+    else once(warlock(u)&&warlock(d.source)?'veil':'shield',.45,1,.22);
+    break;
+   case 'revive':
+    if(fleurdelys(d.source))layers([['tideSurf',.35],['tideBloom',.46,.88,.08],['tideBloom',.25,1.31,.31]],u,speed);
+    else once('revive',.64);
+    break;
+   case 'miss':
+    if(d.robinCopy)break;
+    if(d.houndAction){
+     play('houndRush',u,.17,1.66,houndDelay(d.houndAction,speed),'combat',.09/speed,'houndMiss');break;
+    }
+    if(robin(d.source)){once('soulFade',.17,1.63,.082);break;}
+    if(d.psychicSourceKind==='anchor')once('sword/miss',.42);
+    else if(rogue(u))once(u.buffs?.mirage?'rogueShade':'rogueSleeve',.32,1.3);
+    else once('miss',.52);
+    break;
    case 'collision':once('stone',.6,.68);break;
    case 'martialBurst':
-    if(d.skillId==='rogue-death-seal'&&rogue(d.source))layers([['pulse',.58,.8],['glass',.43,1.23],['needle',.52,.72]],u,speed);
+    if(d.skillId==='rogue-death-seal'&&rogue(d.source))layers([['rogueDeep',.43,.84],['rogueShade',.23,1.24,.04]],u,speed);
     if(d.skillId==='paladin-dragonquake'&&paladin(d.source))once('quake',.48,1.26,.18,'aftershock');
     break;
    case 'counter':
-    if(d.skill?.id==='rogue-reprisal-hit')layers([['slip',.38,1.4],['dart',.54,1.2,.055]],d.source,speed);
+    if(d.skill?.id==='rogue-reprisal-hit')layers([['rogueSleeve',.29,1.4],['rogueFlick',.45,1.22,.055]],d.source,speed);
     else layers(releases.riposte,d.source,speed);
     break;
    case 'comboReady':once('select',.24,1.18);break;
    case 'resist':once('guard',.25,1.47);break;
-   case 'effect':if(d.effect.type==='darkShroud'&&warlock(u))once('hex',.22,.8+.09*(d.effect.stacks||1));
+   case 'effect':
+    if(sativa(d.source)){
+     const e=d.effect,dark=d.source.buffs?.darkArts?.stacks;
+     if(dark>d.previousDarkArts)
+      play('herbHex',d.source,.19,.74+.11*dark,.14/speed,'combat',.14/speed,'darkArts');
+     if(e.type==='mutantPoison'&&e.stacks>d.previousStacks){
+      // Sound only the attained tier, including a double application by Dị Độc Châm.
+      const wait=(e.sativaSpread ? .25:.07)/speed;
+      play('herbMark',u,.29+.042*e.stacks,venomPitch[e.stacks-1],wait,'combat',.09/speed,'venom'+e.stacks);
+      if(e.stacks===4)play('herbFull',u,.54,1,wait+.106/speed,'combat',.26/speed);
+     }
+     if(e.type==='sativaCurse')once('herbHex',.36,1.32);
+     if(e.type==='sativaSeal')once('herbSeal',.44);
+     if(e.type==='entangle')once('herbTether',.32,.77);
+     if(e.type==='parasite')once('herbBrew',.43,.72);
+     if(e.type==='soulBind')once('herbTether',.34,1.25);
+    }
+    if(samaira(d.source)){
+     if(d.effect.type==='soulGuide')once('ravenMark',.32,1.2);
+     if(d.effect.type==='soulHunt')once('ravenMark',.32,.88);
+     if(d.effect.type==='soulFire')once('ravenWhisper',.23,1.48);
+    }
+    if(robin(d.source)){
+     if(d.effect.type==='deathblade')layers([['soulVeil',.33,.89],['soulBloom',.3,.72,.12]],u,speed);
+     if(d.effect.type==='deepWound'||d.effect.type==='bleed')once('soulPulse',.24,1.15);
+    }
+    if(cynthia(d.source)){
+     if(d.effect.type==='psychicSword')play('sword/lionCrown',d.effect,.37,1.19);
+     if(d.effect.type==='lionPride')once('lionCrown',.35,1.32);
+    }
+    if(fleurdelys(d.source)&&tideEffects[d.effect.type])once(...tideEffects[d.effect.type]);
+    if(rogue(d.source)){
+     if(d.effect.type==='poison')once('rogueVenom',.32,1.12);
+     if(d.effect.type==='deathSeal')once('rogueBind',.27,.72);
+    }
+    if(bruno(d.source)){
+     if(d.effect.type==='disarm')layers([['bladeCatch',.55,1.18],['hookLock',.25,.85,.14]],u,speed);
+     if(d.effect.type==='elation')once('outlawCoin',.31,1.28);
+     if(d.effect.type==='pull'&&d.effect.fixedDistance)once('bladeCatch',.43,.81);
+    }
+    if(d.effect.type==='threat'){
+     const tier=d.effect.stacks;
+     play('dreamMark',u,tier===2 ? .35:.29,tier===2?1.49831:1,.06/speed,'combat',.12/speed,'dreamMark'+tier);
+    }
+    if(d.effect.type==='madness'&&d.newMadness)
+     play('dreamMadness',u,.56,1,.04/speed,'combat',.36/speed);
+    if(d.effect.type==='zagCharge'){
+     const tier=d.effect.stacks;
+     if(tier>d.previousStacks&&chargePitch[tier-1]){
+      // Coalesce same-tier AoE hits. Refreshing a full mark is silent.
+      play('zagPip',u,.31+.035*tier,chargePitch[tier-1],.075/speed,'combat',.09/speed,'zagPip'+tier);
+      if(tier===6)play('zagOmen',u,.74,1,.21/speed,'combat',.32/speed);
+     }
+    }
+    if(d.effect.type==='darkShroud'&&warlock(u))once('hex',.22,.8+.09*(d.effect.stacks||1));
     if(d.effect.type==='endurance')once('guard',.26,.91);break;
   }
  }
@@ -588,62 +1724,149 @@ function mixer(ctx){
 let ctx,engine,disabled=false;
 // Inert source tags keep the packaged asset list in sync without preloading songs.
 const tracks=new Map(),battleSongs=new WeakMap();
-let requested='',playingSong='',player,fade,changeTimer;
+const decks=[];
+let requested='',active=null;
 function loadTracks(){
  for(const node of document.querySelector('#music-library').content.querySelectorAll('source')){
   for(const scene of node.dataset.scene.split(' '))tracks.set(scene,node.getAttribute('src'));
  }
 }
-function battleMusic(battle,ranked){
+function battleTrack(battle,ranked){
  if(!battleSongs.has(battle)){
   const choice=ranked?'arena':'combat-'+(1+Math.floor(Math.random()*3));
   battleSongs.set(battle,choice);
  }
- music(battleSongs.get(battle));
+ return tracks.get(battleSongs.get(battle));
+}
+function musicEnabled(){
+ return engine&&!settings.mute&&settings.master&&settings.music&&!(document.hidden&&settings.quiet);
+}
+function prepareBattleMusic(battle,ranked){
+ prepareTrack(battleTrack(battle,ranked));
+}
+function prepareTrack(song){
+ if(!song||!musicEnabled()||song===requested)return;
+ try{
+  // Never displace a map still starting up. Loading audio must not gate entry.
+  if(active?.song===requested||!requested)stageTrack(song);
+ }catch(error){console.warn('Music',error);}
+}
+function battleMusic(battle,ranked){
+ music(battleTrack(battle,ranked));
+}
+function mapTrack(zone){
+ return tracks.get(zone?.dungeon?'dungeon':zone?.id);
+}
+function prepareMapMusic(zone){
+ prepareTrack(mapTrack(zone));
 }
 function mapMusic(zone){
- music(zone?.dungeon?'dungeon':zone?.id);
+ music(mapTrack(zone));
 }
-function music(scene){
- const next=tracks.get(scene)||'';
- if(next===requested)return;
- requested=next;
- clearTimeout(changeTimer);
- if(player&&!player.paused&&playingSong!==requested){
-  if(fade)fade.gain.setTargetAtTime(0,ctx.currentTime,.085);
-  else player.pause();
-  changeTimer=setTimeout(()=>{changeTimer=null;syncMusic();},fade?340:0);
+function music(song){
+ requested=song||'';
+ syncMusic();
+}
+// Equal-power cross-fade. Keep the music bus independent of the two track gains.
+const crossfadeSeconds=.9;
+function setLevel(deck,value){
+ deck.level=value;
+ deck.player.volume=value*settings.master*settings.music/10000;
+}
+function fadeTo(deck,target,duration){
+ clearTimeout(deck.timer);deck.timer=null;
+ const finish=()=>{
+  deck.timer=null;
+  if(!target&&active!==deck)deck.player.pause();
+ };
+ const from=deck.fade?deck.fade.value:deck.level;
+ const a=Math.asin(Math.max(0,Math.min(1,from))),b=target*Math.PI/2;
+ const level=t=>Math.sin(a+(b-a)*t);
+ if(deck.fade){
+  const now=ctx.currentTime;
+  deck.fade.cancelScheduledValues(now);
+  deck.fade.setValueAtTime(from,now);
+  for(let i=1;i<=24;i++)deck.fade.linearRampToValueAtTime(level(i/24),now+duration*i/24);
+  if(!target)deck.timer=setTimeout(finish,duration*1000+30);
  }else{
-  changeTimer=null;syncMusic();
+  // Native volume fallback for file://, where Web Audio may be blocked.
+  const began=performance.now();
+  function step(){
+   const t=Math.min(1,(performance.now()-began)/(duration*1000));
+   setLevel(deck,level(t));
+   if(t<1)deck.timer=setTimeout(step,20);
+   else finish();
+  }
+  step();
  }
 }
-function syncMusic(){
- if(!engine||changeTimer)return;
- try{
-  if(!requested){
-   if(player&&playingSong){player.pause();player.removeAttribute('src');player.load();playingSong='';}
-   return;
+function silence(deck){
+ clearTimeout(deck.timer);deck.timer=null;
+ deck.player.pause();
+ if(deck.fade){
+  deck.fade.cancelScheduledValues(ctx.currentTime);
+  deck.fade.setValueAtTime(0,ctx.currentTime);
+ }else setLevel(deck,0);
+}
+function startTrack(deck){
+ if(deck.player.paused||requested!==deck.song||!musicEnabled())return;
+ const previous=active;
+ if(previous===deck)return;
+ active=deck;
+ // Start the overlap only when the incoming stream can actually play.
+ fadeTo(deck,1,previous?crossfadeSeconds:.15);
+ if(previous)fadeTo(previous,0,crossfadeSeconds);
+}
+function stageTrack(song){
+ let deck=decks.find(d=>d.song===song)||decks.find(d=>d!==active);
+ if(!deck){
+  const player=new Audio();
+  player.loop=true;player.preload='auto';
+  deck={player,song:'',level:0};
+  // file URLs have opaque origins. Keep the native output for offline play.
+  if(location.protocol!=='file:'&&ctx.createMediaElementSource){
+   const gain=ctx.createGain();gain.gain.value=0;
+   ctx.createMediaElementSource(player).connect(gain).connect(engine.musicBus);
+   deck.fade=gain.gain;
   }
-  if(settings.mute||!settings.master||!settings.music||document.hidden&&settings.quiet){
-   player?.pause();return;
-  }
-  if(!player){
-   player=new Audio();player.loop=true;
-   // file URLs have opaque origins. Keep the native output for offline play.
-   if(location.protocol!=='file:'&&ctx.createMediaElementSource){
-    fade=ctx.createGain();fade.gain.value=0;
-    ctx.createMediaElementSource(player).connect(fade).connect(engine.musicBus);
-   }
-  }
-  if(!fade)player.volume=settings.master*settings.music/10000;
-  if(playingSong!==requested){
-   player.pause();player.src=requested;playingSong=requested;
-   if(fade)fade.gain.setValueAtTime(0,ctx.currentTime);
-  }
-  if(fade)fade.gain.setTargetAtTime(1,ctx.currentTime,.16);
-  if(player.paused&&!player.error)player.play().catch(error=>{
-   if(!['AbortError','NotAllowedError'].includes(error.name))console.warn('Music',error);
+  player.addEventListener('playing',()=>startTrack(deck));
+  player.addEventListener('error',()=>{
+   if(!player.error||!requested||deck.song!==requested)return;
+   // A missing file must not leave the previous scene looping indefinitely.
+   if(active)silence(active);
+   active=null;
+   console.warn('Music',deck.song,player.error.message);
   });
+  decks.push(deck);
+ }
+ if(deck.song!==song||deck.player.error){
+  silence(deck);
+  if(active===deck)active=null;
+  deck.song=song;deck.player.src=song;
+ }
+ return deck;
+}
+function syncMusic(){
+ if(!engine)return;
+ try{
+  if(!requested||!musicEnabled()){
+   for(const deck of decks){
+    silence(deck);
+    if(!requested&&deck.song){
+     deck.song='';deck.player.removeAttribute('src');deck.player.load();
+    }
+   }
+   active=null;return;
+  }
+  const deck=stageTrack(requested);
+  // A rapid return can cancel a pending switch or reverse an unfinished fade.
+  for(const other of decks)if(other!==deck&&other!==active&&!other.timer)silence(other);
+  for(const d of decks)if(!d.fade)setLevel(d,d.level);
+  if(deck.player.paused){
+   deck.player.play().catch(error=>{
+    if(!['AbortError','NotAllowedError'].includes(error.name))console.warn('Music',error);
+   });
+  }else if(deck.timer)startTrack(deck);
  }catch(error){console.warn('Music',error);}
 }
 function unlock(){
@@ -659,7 +1882,7 @@ function unlock(){
    setTimeout(warm,90);
   }
   if(ctx.state==='suspended'||ctx.state==='interrupted')ctx.resume().catch(()=>{});
-  if(!player||player.paused)syncMusic();
+  if(requested&&!decks.some(d=>d.song===requested&&!d.player.paused))syncMusic();
  }catch{disabled=true;engine=null;}
 }
 function audio(fn){
@@ -679,6 +1902,9 @@ function cue(id,u,speed=1){
 // One gait cycle is 2.2 m. Sample both feet, never replay missed frames.
 function footsteps(zone,previous,current,unit=null,speed=1){
  if(current<=previous||Math.floor(previous*2)===Math.floor(current*2))return;
+ if(hound(unit)){
+  audio(m=>m.event('houndStep',{target:unit,left:Math.floor(current*2)%2},speed));return;
+ }
  const surface=/factory|sewer/.test(zone)?'metal':
   /cave|tomb|dungeon|solgaard|ranked/.test(zone)?'stone':
   /irrowa|irrawa|forest|vale|mawles|west-relay/.test(zone)?'grass':'dirt';
@@ -730,5 +1956,5 @@ function install(){
  document.addEventListener('click',e=>{if(e.target.closest('button:enabled')&&!e.target.closest('#field,[data-test]'))cue('click');},true);
  document.addEventListener('visibilitychange',()=>{engine?.sync();syncMusic();});
 }
-root.RemnantSFX={install,mapMusic,battleMusic,stopMusic:()=>music(null),cue,footsteps,phase:(...args)=>audio(m=>m.phase(...args)),event:(...args)=>audio(m=>m.event(...args))};
+root.RemnantSFX={install,mapMusic,prepareMapMusic,prepareBattleMusic,battleMusic,stopMusic:()=>music(null),cue,footsteps,phase:(...args)=>audio(m=>m.phase(...args)),event:(...args)=>audio(m=>m.event(...args))};
 })(globalThis);

@@ -2368,7 +2368,7 @@ function damage(unit,amount,{source=null,type='physical',critical=false,effect=n
  }
  const nightmare=root.RemnantMind?.redirectDamage(unit,n-absorbed,{source,type,strike,redirected:redirected||exact},ctx)||0;
  const shared=nightmare+(root.RemnantCompanions?.redirectDamage(unit,n-absorbed-nightmare,{source,type,strike,redirected:redirected||exact},ctx)||0);
- if(strike)strike.absorbed=(strike.absorbed||0)+absorbed;const incoming=root.RemnantCarlia?.preventDeath(unit,n-absorbed-shared,{source,strike,type,effect,redirected:redirected||exact},ctx)??(n-absorbed-shared);const actual=Math.min(unit.hp,incoming);unit.hp-=actual;root.RemnantPsychic?.received(unit,source,actual,ctx,{strike,redirected:redirected||exact});if(actual||absorbed)emit(ctx,'damage',{source,target:unit,amount:actual,absorbed,type,critical,...(effect?{effect}:{})});root.RemnantMartial?.afterDamage(unit,source,actual,absorbed,ctx,effect);if(actual>0&&unit.statuses.soulBind){const bind=unit.statuses.soulBind,owner=actors(ctx).find(a=>a.id===bind.sourceId);if(owner?.hp>0)heal(owner,Math.max(bind.healingMin,owner.maxhp*bind.healingRatio),ctx,{source:unit,healer:owner,kind:'soulBind'});}if(unit.hp===0&&!unit.magnetAnchor){root.RemnantSamaira?.departed(unit,ctx);root.RemnantCarlia?.defeated(unit,source,ctx);root.RemnantBruno?.defeated(unit,source,ctx);companionGear()?.defeated(unit,actors(ctx),ctx);root.RemnantNPCSkills?.afterDeath(unit,ctx);}if(unit.hp===0)log(ctx,`${unit.name} đã bị hạ.`);return actual;}
+ if(strike)strike.absorbed=(strike.absorbed||0)+absorbed;const incoming=root.RemnantCarlia?.preventDeath(unit,n-absorbed-shared,{source,strike,type,effect,redirected:redirected||exact},ctx)??(n-absorbed-shared);const actual=Math.min(unit.hp,incoming);unit.hp-=actual;root.RemnantPsychic?.received(unit,source,actual,ctx,{strike,redirected:redirected||exact});if(actual||absorbed)emit(ctx,'damage',{source,target:unit,amount:actual,absorbed,type,critical,...(strike?.houndAction?{houndAction:strike.houndAction}:{}),...(strike?.psychicSourceKind?{psychicSourceKind:strike.psychicSourceKind}:{}),...(effect?{effect}:{})});root.RemnantMartial?.afterDamage(unit,source,actual,absorbed,ctx,effect);if(actual>0&&unit.statuses.soulBind){const bind=unit.statuses.soulBind,owner=actors(ctx).find(a=>a.id===bind.sourceId);if(owner?.hp>0)heal(owner,Math.max(bind.healingMin,owner.maxhp*bind.healingRatio),ctx,{source:unit,healer:owner,kind:'soulBind'});}if(unit.hp===0&&!unit.magnetAnchor){root.RemnantSamaira?.departed(unit,ctx);root.RemnantCarlia?.defeated(unit,source,ctx);root.RemnantBruno?.defeated(unit,source,ctx);companionGear()?.defeated(unit,actors(ctx),ctx);root.RemnantNPCSkills?.afterDeath(unit,ctx);}if(unit.hp===0)log(ctx,`${unit.name} đã bị hạ.`);return actual;}
 function shield(source,target,amount,turns,ctx,{separate=false,layerKey=null,fixed=false}={}){
  const n=Math.max(1,Math.floor(amount*(fixed?1:(1+(target.passives.healingBonus||0)+(target.buffs.carliaTuning?.received||0))*(target.statuses.mortalWound ? .6 : 1)*(root.RemnantTide?.recovery(target)??1))+1e-9));
  target.shield+=n;
@@ -2393,7 +2393,9 @@ function applyEffect(source,target,spec,ctx,{roll=true,qualified=false,prepared=
  if(e.type==='knockback'){target.pendingKnockback={distance:e.distance,sourceId:source.id,origin:e.origin||{x:source.x,y:source.y},collision:e.collision||null};emit(ctx,'effect',{source,target,effect:e});return true;}
  if(['stun','freeze','goldBind','fear'].includes(e.type)&&!target.statuses.stun&&!target.statuses.freeze&&!target.statuses.goldBind&&!target.statuses.fear)target.controlAction=target.action;if(['stun','freeze','goldBind','fear','paralysis','electricShock'].includes(e.type)&&!target.statuses.stun&&!target.statuses.freeze&&!target.statuses.goldBind&&!target.statuses.fear&&!target.statuses.paralysis&&!target.statuses.electricShock)target.controlBonus=target.bonus;
  const spentMove=Math.max(0,target.maxMove-target.move),effect=R.createTimedEffect(source,e),group=e.polarity==='positive'?'buffs':'statuses';if(e.durationClock==='target'){effect.createdSourceTurn=(target.turnCount||0)-(e.expireThisTargetTurn?1:0);effect.lastSourceEndTurn=effect.createdSourceTurn;}if(sourceOffense)effect.sourceOffense={...sourceOffense};if(group==='statuses'){for(const unit of actors(ctx))for(const old of Object.values(unit.statuses||{}))effectOrder=Math.max(effectOrder,old.appliedOrder||0);effect.appliedOrder=++effectOrder;}if(['root','entangle','stun','freeze','goldBind'].includes(e.type)&&target.maxMove>0)target.controlSpentMove=spentMove;if(group==='buffs'&&e.food)for(const [key,old]of Object.entries(target.buffs))if(old?.food||E.DEFINITIONS[old?.type||key]?.food){if(old?.foodShield)target.shield=Math.max(0,target.shield-(old.amount||0));delete target.buffs[key];}if(e.foodShield){effect.amount=Math.max(1,Math.floor(target.maxhp*e.foodShield*(1+(target.passives.healingBonus||0)+(target.buffs.carliaTuning?.received||0))*(target.statuses.mortalWound ? .6 : 1)*(root.RemnantTide?.recovery(target)??1)+1e-9));target.shield+=effect.amount;}R.applyHealthHold(target,effect,previous);target[group][e.storageKey||e.type]=effect;root.RemnantZagreus?.applied(source,target,effect,ctx,previous);if(e.foodShield)emit(ctx,'shield',{target,amount:effect.amount});
- if(e.type==='soulShock'){const refreshed=previous?.healthHold&&!previous.healthHold.released;log(ctx,`${target.name}: Hoảng Hồn ${refreshed?'được làm mới, vẫn':'tạm'} giữ ${R.round2(effect.healthHold.amount)} Máu; trần Máu còn ${R.round2(target.maxhp)}.`);if(!refreshed)emit(ctx,'healthHold',{source,target,amount:effect.healthHold.amount,released:false});}emit(ctx,'effect',{source,target,effect});root.RemnantWrathnar?.applied(source,target,effect,ctx);root.RemnantSativa?.applied(source,target,effect,ctx);root.RemnantSamaira?.applied(source,target,effect);root.RemnantMind?.applied(source,target,effect,previous,ctx);root.RemnantRobin?.applied(source,target,effect,ctx);root.RemnantMartial?.successfulEffect(source,target,effect,ctx);
+ if(e.type==='soulShock'){const refreshed=previous?.healthHold&&!previous.healthHold.released;log(ctx,`${target.name}: Hoảng Hồn ${refreshed?'được làm mới, vẫn':'tạm'} giữ ${R.round2(effect.healthHold.amount)} Máu; trần Máu còn ${R.round2(target.maxhp)}.`);if(!refreshed)emit(ctx,'healthHold',{source,target,amount:effect.healthHold.amount,released:false});}emit(ctx,'effect',{source,target,effect,
+  ...(source.passives?.darkArts?{previousDarkArts:source.buffs?.darkArts?.stacks||0}:{}),
+  ...(effect.type==='mutantPoison'?{previousStacks:previous?.turns>0&&previous.sourceId===source.id?previous.stacks||0:0}:effect.type==='zagCharge'?{previousStacks:previous?.turns>0?previous.stacks||0:0}:effect.type==='madness'?{newMadness:!previous}: {})});root.RemnantWrathnar?.applied(source,target,effect,ctx);root.RemnantSativa?.applied(source,target,effect,ctx);root.RemnantSamaira?.applied(source,target,effect);root.RemnantMind?.applied(source,target,effect,previous,ctx);root.RemnantRobin?.applied(source,target,effect,ctx);root.RemnantMartial?.successfulEffect(source,target,effect,ctx);
  if(e.statFlat?.speed||['nextMove','flourish','stormStride','trapHaste','chokingSmoke','fear','brunoIntimidate','slow','tideUndertow','root','entangle','stun','freeze','goldBind'].includes(e.type)){target.maxMove=R.effectiveStat(target,'speed');target.move=Math.max(0,target.maxMove-spentMove);}if(['stun','freeze','goldBind','fear'].includes(e.type)){target.action=false;target.bonus=false;}if(['paralysis','electricShock'].includes(e.type))target.bonus=false;
  return true;
 }
@@ -2486,10 +2488,12 @@ function attackHit(source,target,skill,ctx,{reaction=false,deferLifesteal=false,
  if(castState.soundColorEarned)skill={...skill,skipSoundColor:true};
  const initialIgnore=Math.min(1,R.armorIgnore(source,skill)+(root.RemnantRobin?.ignore(source,target,skill)||0)),next=single?source.buffs.nextStrike:null,mult=R.attackMultiplier(source,skill,target);if(single&&next)delete source.buffs.nextStrike;if(single&&source.buffs.nextPierce)delete source.buffs.nextPierce;
  const focus=!skill.guaranteedHit&&skill.psychicHitResult===undefined?gearAccuracy(source,ctx):0;
- if(!skill.guaranteedHit&&(skill.psychicHitResult===undefined?rand(ctx)()>=R.hitChance(source,target,(skill.accuracyBonus||0)+focus,skill):!skill.psychicHitResult)){addMirage(target);onDodge(source,target,ctx,reaction);root.RemnantMartial?.releaseEdict(source,target);emit(ctx,'miss',{target});log(ctx,`${target.name} né được ${skill.name||'đòn đánh'}.`);attackEffects(source,target,skill,ctx,false);return {hit:false,damage:0,hpDamage:0,target};}
+ const houndAction=source.species==='soulHound'?skill.id:null;
+ const psychicSourceKind=skill.psychicThreadHit?'anchor':skill.psychicSourceKind;
+ if(!skill.guaranteedHit&&(skill.psychicHitResult===undefined?rand(ctx)()>=R.hitChance(source,target,(skill.accuracyBonus||0)+focus,skill):!skill.psychicHitResult)){addMirage(target);onDodge(source,target,ctx,reaction);root.RemnantMartial?.releaseEdict(source,target);emit(ctx,'miss',houndAction?{target,houndAction}:psychicSourceKind?{target,psychicSourceKind}:source.companionId==='robin'?{source,target}:{target});log(ctx,`${target.name} né được ${skill.name||'đòn đánh'}.`);attackEffects(source,target,skill,ctx,false);return {hit:false,damage:0,hpDamage:0,target};}
  skill=root.RemnantNPCSkills?.prepareAttack(source,target,skill,ctx)||skill;skill=root.RemnantMartial?.hitPrep(source,target,skill,ctx)||skill;const brunoHit=root.RemnantBruno?.hitPrep(source,target,skill,ctx,{reaction});const ignore=Math.min(1,initialIgnore+(brunoHit?.ignore||0)+(skill.npcPierceBonus||0)+(skill.procStatus?skill.ignoreArmor||0:0));let imprint=!skill.fleurNoMark&&!root.RemnantTide?.accordOwner(source,ctx)&&!!(source.passives.waterImprint||skill.waterImprint)&&(single||skill.waterMarkHits),consumedMark=!skill.fleurNoMark&&!root.RemnantTide?.accordOwner(source,ctx)&&skill.waterMarkBonus&&(castState.waterMarks||0)<(skill.waterMarkCap??Infinity)&&target.statuses.waterMark?.sourceId===source.id?target.statuses.waterMark:null;if(consumedMark)delete target.statuses.waterMark;
  const companionHit=root.RemnantCompanions?.hitState(source,target,skill);
- const wrathGuard=root.RemnantWrathnar?.incoming(source,target,skill),strike={castState},parry=root.RemnantBruno?.intercept(source,target,skill,ctx,castState,{reaction}),deal=(n,meta)=>{if(parry){parry.amount+=Math.max(1,Math.floor(n*(root.RemnantMartial?.protection(meta.source||source,target,ctx)??1)));return 0;}return damage(target,n*(wrathGuard?.factor??1),{source,strike,...meta},ctx);};
+ const wrathGuard=root.RemnantWrathnar?.incoming(source,target,skill),strike={castState,psychicSourceKind,houndAction},parry=root.RemnantBruno?.intercept(source,target,skill,ctx,castState,{reaction}),deal=(n,meta)=>{if(parry){parry.amount+=Math.max(1,Math.floor(n*(root.RemnantMartial?.protection(meta.source||source,target,ctx)??1)));return 0;}return damage(target,n*(wrathGuard?.factor??1),{source,strike,...meta},ctx);};
  if(parry&&skill.fleurExpansion){if(consumedMark)target.statuses.waterMark=consumedMark;consumedMark=null;imprint=false;}const defenseTarget=root.RemnantCarlia?.defenseTarget(target)||target,protection=attackProtection(target);root.RemnantPsychic?.guard(target,ctx);if(target.buffs.hide?.guardAvailable!==false&&target.buffs.hide){target.buffs.hide.guardAvailable=false;emit(ctx,'effect',{source:target,target,effect:target.buffs.hide});}
  const critical=source.buffs.westRage?.stacks===3||!!root.RemnantMartial?.critical(source,target,skill)||(single&&rand(ctx)()*100<R.effectiveStat(source,'critChance')+(elation?.critBonus||0));root.RemnantMartial?.releaseEdict(source,target);
  const foodBonus=R.foodAttackBonus(source,target,skill),range=R.damageRange(skill,source,target);for(const edge of ['min','max'])for(const type of Object.keys(R.DAMAGE_TYPES))range[edge][type]*=mult;
@@ -2861,7 +2865,7 @@ function companionEquipment(build){
 }
 function companion(id){const build=COMPANIONS[id];if(!build)return null;const P=root.RemnantProgression,C=root.RemnantCombat,items=companionEquipment(build),p={classId:build.classId,level:build.level,ranks:build.ranks,equipment:Object.fromEntries(items.map(item=>[item.slot,item.id])),gearCounts:Object.fromEntries(items.map(item=>[item.id,1]))};
  const actor=C.makeActor(P.characterStats(p),{id,name:build.name,classId:build.classId,role:build.role+' · Đồng minh',level:build.level,team:'hero',equipmentItems:items,archetype:'guard',range:1.5,icon:R.CLASSES[build.classId].icon,x:3.5,y:7.5});actor.kit=[R.basicAttack(build.classId),...build.skills.map(id=>P.abilityFor(p,id))];actor.basic=actor.kit[0];return actor;}
-function usable(actor,skill){return !root.RemnantPsychic?.reason(actor,skill,{})&&!actor.statuses.madness&&!actor.statuses.fear&&!root.RemnantMind?.skillReason(actor,skill)&&!(skill.type==='bonus'&&actor.statuses.mindFatigue)&&skill.activation!=='passive'&&!(skill.id==='attack'&&actor.statuses.disarm)&&actor.hp>0&&!incapacitated(actor)&&(!actor.statuses.silence||skill.id==='attack'||skill.activation==='item')&&(!skill.minHealthRatio||actor.hp/actor.maxhp>skill.minHealthRatio)&&(!skill.hpCost||actor.hp>Math.max(1,Math.floor(actor.maxhp*skill.hpCost)))&&(skill.type==='bonus'?actor.bonus&&!actor.statuses.paralysis&&!actor.statuses.electricShock:actor.action)&&actor.mana>=root.RemnantCombat.skillCost(actor,skill)&&!R.cooldownRemaining(actor.cooldowns?.[skill.id],actor.turnCount);}
+function usable(actor,skill){return !root.RemnantPsychic?.reason(actor,skill,{})&&!actor.statuses.madness&&!actor.statuses.fear&&!root.RemnantMind?.skillReason(actor,skill)&&!(skill.type==='bonus'&&actor.statuses.mindFatigue)&&skill.activation!=='passive'&&!((skill.id==='attack'||skill.psychicFollow)&&actor.statuses.disarm)&&actor.hp>0&&!incapacitated(actor)&&(!actor.statuses.silence||skill.id==='attack'||skill.psychicFollow||skill.activation==='item')&&(!skill.minHealthRatio||actor.hp/actor.maxhp>skill.minHealthRatio)&&(!skill.hpCost||actor.hp>Math.max(1,Math.floor(actor.maxhp*skill.hpCost)))&&(skill.type==='bonus'?actor.bonus&&!actor.statuses.paralysis&&!actor.statuses.electricShock:actor.action)&&actor.mana>=root.RemnantCombat.skillCost(actor,skill)&&!R.cooldownRemaining(actor.cooldowns?.[skill.id],actor.turnCount);}
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const incapacitated=unit=>unit.statuses.stun||unit.statuses.freeze||unit.statuses.goldBind;
 const canReposition=unit=>!incapacitated(unit)&&R.effectiveStat(unit,'speed')>0;
@@ -3383,7 +3387,7 @@ const CYNTHIA_NODES=[
  {id:'cynthia-thread',name:'Sợi Tơ Không Gian',level:15,activation:'passive',get:r=>({cd:4,passive:{psychicThread:{health:.03+.005*(r-1),chance:35+5*(r-1)}}})},
  {id:'cynthia-pincer',name:'Song Kiếm Khoá Mệnh',level:20,get:r=>({kind:'self',range:0,radius:1.5,cost:39,cd:4,...cynthiaHeavy(23,27,r),psychicCircles:{power:.3+.025*(r-1),armor:.15+.02*(r-1),heal:.08+.01*(r-1)}})},
  {id:'cynthia-aegis',name:'Linh Kiếm Hộ Thân',level:25,get:r=>({kind:'self',range:4,type:'bonus',cost:46,cd:6,psychicWard:{power:.12+.02*(r-1),turns:2,radius:2}})},
- {id:'cynthia-bloodlion',name:'Huyết Sư Toàn Kích',level:30,activation:'passive',get:r=>({bonus:{strength:3*r},passive:{psychicBloodlion:true}})},
+ {id:'cynthia-bloodlion',name:'Huyết Sư Toàn Kích',level:30,activation:'passive',get:r=>({cd:2,passive:{psychicBloodlion:.4+.025*(r-1)}})},
  {id:'cynthia-sworddash',name:'Nộ Sư Xuyên Phá',level:35,get:r=>({kind:'area',shape:'line',width:1,range:3+.25*(r-1),cost:54,cd:4,...cynthiaHeavy(42,46,r),psychicDash:true,status:{type:'stun',turns:1,chance:25+5*(r-1),requiresHit:true}})},
  {id:'cynthia-bloodslash',name:'Thị Huyết Cuồng Trảm',level:40,get:r=>({kind:'enemy',range:1.5,cost:59,cd:4,...cynthiaHeavy(49,53,r),psychicOrigin:true,status:{type:'bleed',turns:2,chance:35+5*(r-1),requiresHit:true}})},
  {id:'cynthia-confluence',name:'Lực Hút Vô Hướng',level:45,get:r=>({kind:'self',range:4,shape:'line',width:1,cost:64,cd:6,damageType:'magic',magic:{min:{base:56+3*(r-1),strength:.6,innerPower:1+.025*Math.floor((r-1)/2)},max:{base:60+3*(r-1),strength:.6,innerPower:1+.025*Math.floor((r-1)/2)}},psychicConfluence:true})},
@@ -4036,49 +4040,107 @@ function beginBattle(units,ctx){for(const unit of units)if(owner(unit)){delete u
 function create(unit,ctx,origin=null){if(!owner(unit)||unit.hp<=0||anchor(unit))return false;const p=origin&&landing(unit,origin,ctx)?point(origin):nearby(unit,ctx);return !!p&&C.applyEffect(unit,unit,{type:'psychicSword',turns:1,permanent:true,displayCount:'∞',...p},ctx,{roll:false});}
 // Ranked checkpoints contain actors as well as the profile. Upgrade only old
 // Cynthia actors, retaining battle identity, health, action state and positions.
-function restoreActor(unit,profile,ctx){if(unit?.companionId!=='cynthia'||unit.psychicKitVersion===1)return false;const fresh=root.RemnantCompanions.makeActor(profile,'cynthia');if(!fresh)return false;const spent=Math.max(0,unit.maxMove-unit.move);for(const key of Object.keys(fresh.baseStats))unit[key]=fresh[key];for(const key of ['baseStats','passives','basic','activeSkills','kit','maxhp','maxMana','baseMove'])unit[key]=fresh[key];unit.hp=Math.min(unit.hp,unit.maxhp);unit.mana=Math.min(unit.mana,unit.maxMana);unit.cooldowns=Object.fromEntries(Object.entries(unit.cooldowns||{}).filter(([id])=>fresh.kit.some(s=>s.id===id)));delete unit.passiveCooldowns.psychicGuardTurn;delete unit.buffs.psychicWire;delete unit.psychicHits;delete unit.psychicPrideActive;const a=unit.buffs.psychicSword;if(a&&Number.isFinite(a.x)&&Number.isFinite(a.y)&&landing(unit,a,ctx)){unit.buffs.psychicSword=R.createTimedEffect(unit,{type:'psychicSword',turns:1,permanent:true,displayCount:'∞',...point(a)});}else{delete unit.buffs.psychicSword;create(unit,ctx);}unit.maxMove=R.effectiveStat(unit,'speed');unit.move=Math.max(0,unit.maxMove-spent);unit.psychicKitVersion=1;sync(ctx);return true;}
+function restoreActor(unit,profile,ctx){if(unit?.companionId!=='cynthia'||unit.psychicKitVersion===1&&unit.passives?.psychicBloodlion!==true)return false;const fresh=root.RemnantCompanions.makeActor(profile,'cynthia');if(!fresh)return false;const spent=Math.max(0,unit.maxMove-unit.move);for(const key of Object.keys(fresh.baseStats))unit[key]=fresh[key];for(const key of ['baseStats','passives','basic','activeSkills','kit','maxhp','maxMana','baseMove'])unit[key]=fresh[key];unit.hp=Math.min(unit.hp,unit.maxhp);unit.mana=Math.min(unit.mana,unit.maxMana);unit.cooldowns=Object.fromEntries(Object.entries(unit.cooldowns||{}).filter(([id])=>fresh.kit.some(s=>s.id===id)));delete unit.passiveCooldowns.psychicGuardTurn;delete unit.buffs.psychicWire;delete unit.psychicHits;delete unit.psychicPrideActive;const a=unit.buffs.psychicSword;if(a&&Number.isFinite(a.x)&&Number.isFinite(a.y)&&landing(unit,a,ctx)){unit.buffs.psychicSword=R.createTimedEffect(unit,{type:'psychicSword',turns:1,permanent:true,displayCount:'∞',...point(a)});}else{delete unit.buffs.psychicSword;create(unit,ctx);}unit.maxMove=R.effectiveStat(unit,'speed');unit.move=Math.max(0,unit.maxMove-spent);unit.psychicKitVersion=1;sync(ctx);return true;}
 function consume(){return false;}
 function moved(unit,to,ctx){const a=anchor(unit);if(!a||distance(a,to)<1e-7)return false;const from=point(a);Object.assign(a,point(to));emit(ctx,'psychicSwordMove',{source:unit,target:unit,from,to:point(a)});const p=unit.passives.psychicPride;if(p&&!live(unit.buffs.lionPride)&&R.cooldownRemaining(unit.passiveCooldowns.psychicPride,unit.turnCount)===0){C.applyEffect(unit,unit,{type:'lionPride',turns:2,statFlat:{critChance:p.critChance,critDamage:p.critDamage}},ctx,{roll:false});unit.psychicPrideActive=true;}return true;}
 function recall(unit,ctx){if(!owner(unit))return;const p=nearby(unit,ctx);if(p)moved(unit,p,ctx);else ctx.log?.('Không có điểm trống để gọi Tâm Kiếm về.');}
 const immobilized=u=>['root','entangle','freeze','stun','goldBind','fear','mindFatigue'].some(k=>u.statuses[k])||R.effectiveStat(u,'speed')<=0;
 function swapReason(unit,ctx){const a=usableAnchor(unit);if(!a)return 'Cần Tâm Kiếm trong 4 m.';if(immobilized(unit))return 'Không thể hoán vị khi bị ngăn di chuyển.';if(distance(unit,a)<.05)return 'Hai vị trí phải khác nhau.';if(!landing(unit,a,ctx)||!landing(unit,unit,ctx))return 'Điểm hoán vị bị chiếm hoặc có vật cản.';if(!clear(unit,a,ctx)||ctx.moveAllowed?.(unit,unit,a)===false)return 'Đường hoán vị bị chặn.';return '';}
-function reason(unit,skill,ctx={}){if(!skill)return '';if(!skill.psychicKit)return skill.psychicSwap?swapReason(unit,ctx):skill.psychicWire||skill.psychicSever?'Cần Tâm Kiếm để sử dụng.':'';if(['cynthia-wire','cynthia-guard','cynthia-sever'].includes(skill.id))return 'Kỹ năng đã được thay thế.';const needs=skill.psychicForce||skill.psychicDash||skill.psychicWard||skill.psychicConfluence||skill.psychicOrigin&&skill.sourceMode==='anchor';if(needs&&!usableAnchor(unit))return 'Cần Tâm Kiếm trong 4 m.';if(skill.psychicSwap)return swapReason(unit,ctx);if(skill.psychicConfluence){const a=usableAnchor(unit),limit=Math.min(4,(root.RemnantMartial?.skillFor(unit,skill)||skill).range);if(a&&distance(unit,a)>limit+1e-9)return `Cần Tâm Kiếm trong ${R.round2(limit)} m.`;if(!a||distance(unit,a)<.05)return 'Hai nguồn phải khác vị trí.';if(!clear(unit,a,ctx))return 'Đường nối Tâm Kiếm bị tường chặn.';}return '';}
+// The opportunity lasts for this turn only. A double circle can unlock both
+// origins, but the two choices spend the same bonus action and cooldown.
+function followModes(unit){
+ const ready=unit?.psychicFollowReady;
+ return ready&&ready.turn===unit.turnCount?ready.modes:[];
+}
+function followSkill(unit,mode){
+ const power=unit?.passives?.psychicBloodlion;
+ if(!power||!unit.basic?.psychicBasic)return null;
+ const modes=followModes(unit),sourceMode=modes.length===1?modes[0]:mode||'self';
+ return {...unit.basic,id:'cynthia-follow',name:'Huyết Sư Toàn Kích',type:'bonus',cost:0,cd:2,
+  psychicFollow:true,comboAttack:true,psychicOrigin:true,sourceMode,psychicScale:power,
+  art:{atlas:'cynthia-rework',rows:4,index:7}};
+}
+function followAfter(unit,skill,results,ctx){
+ if(!unit.passives?.psychicBloodlion)return;
+ if(skill.psychicFollow){delete unit.psychicFollowReady;return;}
+ if(skill.psychicThreadHit||skill.psychicConfluence||skill.kind==='trap'||skill.madnessAttack||unit.hp<=0||
+    (ctx.activeActorId&&ctx.activeActorId!==unit.id)||
+    R.cooldownRemaining(unit.cooldowns?.['cynthia-follow'],unit.turnCount))return;
+ const modes=new Set(followModes(unit));
+ for(const r of results){
+  if(!r.hit||r.parried||!(r.damage>0))continue;
+  if(r.psychicSourceKind==='self')modes.add('anchor');
+  if(r.psychicSourceKind==='anchor')modes.add('self');
+ }
+ if(modes.size)unit.psychicFollowReady={turn:unit.turnCount,modes:[...modes]};
+}
+function reason(unit,skill,ctx={}){if(!skill)return '';
+ if(skill.psychicFollow&&!followModes(unit).includes(skill.sourceMode))return 'Cần gây sát thương từ nguồn còn lại trong lượt này.';
+if(!skill.psychicKit)return skill.psychicSwap?swapReason(unit,ctx):skill.psychicWire||skill.psychicSever?'Cần Tâm Kiếm để sử dụng.':'';if(['cynthia-wire','cynthia-guard','cynthia-sever'].includes(skill.id))return 'Kỹ năng đã được thay thế.';const needs=skill.psychicForce||skill.psychicDash||skill.psychicWard||skill.psychicConfluence||skill.psychicOrigin&&skill.sourceMode==='anchor';if(needs&&!usableAnchor(unit))return 'Cần Tâm Kiếm trong 4 m.';if(skill.psychicSwap)return swapReason(unit,ctx);if(skill.psychicConfluence){const a=usableAnchor(unit),limit=Math.min(4,(root.RemnantMartial?.skillFor(unit,skill)||skill).range);if(a&&distance(unit,a)>limit+1e-9)return `Cần Tâm Kiếm trong ${R.round2(limit)} m.`;if(!a||distance(unit,a)<.05)return 'Hai nguồn phải khác vị trí.';if(!clear(unit,a,ctx))return 'Đường nối Tâm Kiếm bị tường chặn.';}return '';}
 function dashPlan(unit,skill,aim,ctx){const a=anchor(unit),error=reason(unit,skill,ctx);if(error||!aim||!a)return {valid:false,error:error||'Chọn điểm đáp cho Tâm Kiếm.',point:a?point(a):point(unit)};const length=distance(a,aim),budget=Math.min(length,skill.range);if(length<.05)return {valid:false,error:'Chọn điểm đáp khác vị trí kiếm.',point:point(a)};let end=point(a);for(let i=1,n=Math.ceil(budget/.05);i<=n;i++){const p={x:a.x+(aim.x-a.x)*budget*i/n/length,y:a.y+(aim.y-a.y)*budget*i/n/length};if(ctx.terrainFree?.(p,unit)===false||!clear(a,p,ctx)||ctx.moveAllowed?.(unit,a,p)===false)break;if(landing(unit,p,ctx))end=p;}return {kind:skill.id,origin:point(a),point:end,aim:point(aim),valid:distance(a,end)>.05,error:'Không có điểm đáp hợp lệ cho Tâm Kiếm.'};}
 function choice(unit,skill,p,ctx={}){if(!skill?.psychicKit)return null;const error=reason(unit,skill,ctx),a=anchor(unit);if(skill.psychicDash)return dashPlan(unit,skill,p,ctx);if(skill.kind==='self')return {kind:skill.id,target:unit,point:skill.psychicConfluence||skill.psychicWard||skill.psychicSwap?a?point(a):point(unit):point(unit),valid:!error,error};const origin=sourcePoint(unit,skill);let problem=error;if(!problem&&(!p||distance(origin,p)>skill.range+1e-9))problem=`Mục tiêu ngoài tầm ${R.round2(skill.range)} m.`;if(!problem&&(!origin||!clear(origin,p,ctx)))problem='Đường ngắm bị vật cản chặn.';if(!problem&&skill.shape&&distance(origin,p)<.05)problem='Chọn hướng chém.';return {kind:skill.id,point:p?point(p):point(unit),origin:origin?point(origin):null,target:p?.id?p:null,valid:!problem,error:problem};}
 function inLine(t,a,b,width){const dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy);if(l<1e-7)return false;const x=t.x-a.x,y=t.y-a.y,p=(x*dx+y*dy)/l;return p>=-1e-9&&p<=l+1e-9&&Math.abs(x*dy-y*dx)/l<=width/2+1e-9;}
-function targets(unit,skill,p,units,ctx={}){if(!skill?.psychicKit)return null;const a=anchor(unit),from=sourcePoint(unit,skill),foes=units.filter(t=>enemy(unit,t));if(skill.psychicCircles)return foes.filter(t=>distance(unit,t)<=1.5+1e-9&&clear(unit,t,ctx)||a&&distance(unit,a)<=2+1e-9&&distance(a,t)<=1.5+1e-9&&clear(a,t,ctx));if(skill.psychicConfluence)return a?foes.filter(t=>inLine(t,unit,a,1)&&clear(unit,t,ctx)):[];if(skill.psychicDash){const plan=skill.psychicLanding?{valid:true,origin:skill.castOrigin,point:skill.psychicLanding}:dashPlan(unit,skill,p,ctx);return plan.valid?foes.filter(t=>inLine(t,plan.origin,plan.point,1)&&clear(plan.origin,t,ctx)):[];}if(skill.shape)return from?R.affected(skill,from,p,foes).filter(t=>clear(from,t,ctx)):[];return null;}
+// World coordinates only. The arena projects both rings onto the floor once.
+function pincerCircles(unit,skill){
+ const radius=skill.radius||1.5,sword=skill.psychicSwordStart||anchor(unit);
+ const circles=[{kind:'self',origin:unit,radius,power:1}];
+ if(sword&&distance(unit,sword)<=2+1e-9)
+  circles.push({kind:'anchor',origin:sword,radius,power:skill.psychicCircles.power});
+ return circles;
+}
+function inCircle({origin,radius},target,ctx){
+ return distance(origin,target)<=radius+1e-9&&clear(origin,target,ctx);
+}
+function targets(unit,skill,p,units,ctx={}){if(!skill?.psychicKit)return null;const a=anchor(unit),from=sourcePoint(unit,skill),foes=units.filter(t=>enemy(unit,t));if(skill.psychicCircles){
+ const circles=pincerCircles(unit,skill);
+ return foes.filter(t=>circles.some(c=>inCircle(c,t,ctx)));
+}
+if(skill.psychicConfluence)return a?foes.filter(t=>inLine(t,unit,a,1)&&clear(unit,t,ctx)):[];if(skill.psychicDash){const plan=skill.psychicLanding?{valid:true,origin:skill.castOrigin,point:skill.psychicLanding}:dashPlan(unit,skill,p,ctx);return plan.valid?foes.filter(t=>inLine(t,plan.origin,plan.point,1)&&clear(plan.origin,t,ctx)):[];}if(skill.shape)return from?R.affected(skill,from,p,foes).filter(t=>clear(from,t,ctx)):[];return null;}
 function castReason(unit,skill,list,ctx={}){if(!skill?.psychicKit)return '';const e=reason(unit,skill,ctx);if(e)return e;const p=ctx.castPoint||list?.[0],c=choice(unit,skill,p,ctx);if(!c?.valid)return c?.error||'Mục tiêu không hợp lệ.';if(skill.kind==='enemy'&&(!list?.length||list.some(t=>!(skill.madnessAttack?t?.hp>0&&t!==unit:enemy(unit,t))||!choice(unit,skill,t,ctx).valid)))return 'Mục tiêu ngoài tầm hoặc bị che khuất.';return '';}
 function previewSkill(unit,target,skill,ctx={}){if(!skill?.psychicKit||skill.psychicPrepared)return skill;const origin=sourcePoint(unit,skill);return {...skill,castOrigin:origin?point(origin):null,psychicSourceKind:skill.psychicConfluence?'joint':skill.psychicDash||skill.psychicForce||skill.psychicOrigin&&skill.sourceMode==='anchor'?'anchor':'self'};}
-function release(unit,skill,list,ctx){if(!skill?.psychicKit||skill.psychicPrepared)return skill;const error=castReason(unit,skill,list,ctx);if(error)return {...skill,psychicPrepared:true,psychicInvalid:true};const a=anchor(unit),s=previewSkill(unit,list[0],skill,ctx);if(skill.psychicOrigin||skill.psychicForce||skill.psychicDash)ctx.log?.(`${unit.name}: ${skill.name} · Nguồn ${s.psychicSourceKind==='anchor'?'Tâm Kiếm':'Cynthia'}.`);return {...s,psychicPrepared:true,psychicSwordStart:a?point(a):null,...(skill.psychicDash?{psychicLanding:dashPlan(unit,skill,ctx.castPoint,ctx).point}:{})};}
+function release(unit,skill,list,ctx){if(!skill?.psychicKit||skill.psychicPrepared)return skill;const error=castReason(unit,skill,list,ctx);if(error)return {...skill,psychicPrepared:true,psychicInvalid:true};const a=anchor(unit),s=previewSkill(unit,list[0],skill,ctx);if(skill.psychicOrigin||skill.psychicForce||skill.psychicDash)ctx.log?.(`${unit.name}: ${skill.name} · Nguồn ${s.psychicSourceKind==='anchor'?'Tâm Kiếm':'Cynthia'}.`);return {...s,...(s.psychicFollow?{id:'attack'}:{}),psychicPrepared:true,psychicSwordStart:a?point(a):null,...(skill.psychicDash?{psychicLanding:dashPlan(unit,skill,ctx.castPoint,ctx).point}:{})};}
 function ledger(unit){return unit.psychicHits?.turn===unit.turnCount?unit.psychicHits.targets:{};}
 function prepareHit(unit,target,skill){if(!skill?.psychicKit)return skill;const kind=skill.psychicSourceKind||(skill.id==='attack'?'self':null),prior=ledger(unit)[target.id],other=kind==='self'?'anchor':kind==='anchor'?'self':null,bonus=unit.passives.psychicBloodlion&&other&&prior?.[other]&&!prior.spent?Math.min(3,Math.floor((1-target.hp/target.maxhp)*4+1e-9))*.1:0;const a=skill.psychicSwordStart||anchor(unit),close=a&&distance(unit,target)<=2+1e-9&&distance(a,target)<=2+1e-9;return {...skill,psychicPower:1+bonus,psychicDisarmChance:skill.psychicDisarm?skill.psychicDisarm+(close?15:0):0};}
-function hitPlans(unit,skill,list,ctx){if(!skill?.psychicKit)return null;const foes=all(ctx).filter(t=>enemy(unit,t)),a=skill.psychicSwordStart||anchor(unit),p=ctx.castPoint||list[0];if(skill.psychicCircles){const plans=[];for(const [kind,origin,power]of [['self',unit,1],['anchor',a,skill.psychicCircles.power]])if(origin&&(kind==='self'||distance(unit,origin)<=2+1e-9)){if(kind==='anchor'&&!ctx.psychicPreview)emit(ctx,'psychicCircle',{source:unit,target:unit,point:point(origin),radius:1.5});for(const t of foes)if(distance(origin,t)<=1.5+1e-9&&clear(origin,t,ctx))plans.push({target:t,skill:{...skill,castOrigin:point(origin),psychicSourceKind:kind,psychicScale:power}});}return plans;}if(skill.psychicConfluence){const set=targets(unit,skill,p,foes,ctx),rolls=set.map(target=>({target,hit:random(ctx)()<R.hitChance(unit,target,skill.accuracyBonus||0)})),n=rolls.filter(x=>x.hit).length;return rolls.map(({target,hit})=>({target,skill:{...skill,psychicSourceKind:'joint',psychicHitResult:hit,psychicScale:1+.1*Math.max(0,n-1)}}));}const set=targets(unit,skill,p,foes,ctx);return set?set.map(target=>({target,skill})):null;}
+function hitPlans(unit,skill,list,ctx){if(!skill?.psychicKit)return null;const foes=all(ctx).filter(t=>enemy(unit,t)),p=ctx.castPoint||list[0];
+ if(skill.psychicCircles){
+  const plans=[];
+  for(const circle of pincerCircles(unit,skill)){
+   const {kind,origin,radius,power}=circle;
+   if(kind==='anchor'&&!ctx.psychicPreview)emit(ctx,'psychicCircle',{source:unit,target:unit,point:point(origin),radius});
+   for(const t of foes)if(inCircle(circle,t,ctx))plans.push({target:t,skill:{...skill,castOrigin:point(origin),psychicSourceKind:kind,psychicScale:power}});
+  }
+  return plans;
+ }
+ if(skill.psychicConfluence){const set=targets(unit,skill,p,foes,ctx),rolls=set.map(target=>({target,hit:random(ctx)()<R.hitChance(unit,target,skill.accuracyBonus||0)})),n=rolls.filter(x=>x.hit).length;return rolls.map(({target,hit})=>({target,skill:{...skill,psychicSourceKind:'joint',psychicHitResult:hit,psychicScale:1+.1*Math.max(0,n-1)}}));}const set=targets(unit,skill,p,foes,ctx);return set?set.map(target=>({target,skill})):null;}
 function onHit(unit,target,skill,ctx,state={},meta={}){if(!skill?.psychicKit||meta.parried)return;if(skill.psychicForce&&target.hp>0){const pull=skill.forceMode==='pull';C.applyEffect(unit,target,{type:pull?'pull':'knockback',meleeRange:pull?1.5:undefined,distance:1.5,origin:skill.castOrigin||point(anchor(unit))},ctx,{roll:false});}if(skill.psychicDisarm&&target.hp>0)C.applyEffect(unit,target,{type:'disarm',turns:1,chance:skill.psychicDisarmChance},ctx);if(!unit.passives.psychicBloodlion||skill.psychicThreadHit)return;const kind=skill.psychicSourceKind||(skill.id==='attack'?'self':null);if(!['self','anchor'].includes(kind))return;if(unit.psychicHits?.turn!==unit.turnCount)unit.psychicHits={turn:unit.turnCount,targets:{}};const seen=unit.psychicHits.targets[target.id]||(unit.psychicHits.targets[target.id]={}),other=kind==='self'?'anchor':'self';if(seen[other]){
- if(!seen.spent&&skill.psychicPower>1)emit(ctx,'companionSkillFX',{source:unit,target,skill:{id:'cynthia-bloodlion'},phase:'impact'});
+ if(!seen.spent&&skill.psychicPower>1)emit(ctx,'companionSkillFX',{source:unit,target,psychicSourceKind:kind,skill:{id:'cynthia-bloodlion'},phase:'impact'});
  seen.spent=true;
 }seen[kind]=true;}
 function extraHit(unit,target,skill,ctx,state,{deal,defenseTarget=target,parried=false}={}){const buff=unit.buffs?.lionFist;if(!skill?.psychicKit||skill.psychicThreadHit||!live(buff)||target.hp<=0||parried)return 0;const seen=state.psychicLionFist||(state.psychicLionFist=new Set());if(seen.has(target.id))return 0;seen.add(target.id);const parts={magic:target.maxhp*buff.power},n=R.finalDamageRange({min:parts,max:parts},unit,defenseTarget).min;return deal(n,{type:'magic',effect:'lionFist'});}
-function afterCast(unit,skill,results,ctx){if(!skill?.psychicKit)return;if(skill.psychicCircles){const masks=new Map();for(const r of results)if(r.hit&&!r.parried)masks.set(r.target,(masks.get(r.target)||0)|(r.psychicSourceKind==='anchor'?2:1));let heal=false;for(const [target,mask]of masks)if(mask===3){heal=true;if(target.hp>0)C.applyEffect(unit,target,{type:'armorBreak',turns:2,power:skill.psychicCircles.armor},ctx,{roll:false});}if(heal&&unit.hp>0)C.heal(unit,(unit.maxhp-unit.hp)*skill.psychicCircles.heal,ctx,{source:unit,kind:'psychicCircles'});}if(unit.hp<=0)return;if(skill.psychicDash){const plan=skill.psychicLanding?{valid:true,point:skill.psychicLanding}:dashPlan(unit,skill,ctx.castPoint,ctx);if(plan.valid)moved(unit,plan.point,ctx);}if(skill.psychicOrigin&&skill.sourceMode!=='anchor')recall(unit,ctx);}
+function afterCast(unit,skill,results,ctx){if(!skill?.psychicKit)return;followAfter(unit,skill,results,ctx);if(skill.psychicCircles){const masks=new Map();for(const r of results)if(r.hit&&!r.parried)masks.set(r.target,(masks.get(r.target)||0)|(r.psychicSourceKind==='anchor'?2:1));let heal=false;for(const [target,mask]of masks)if(mask===3){heal=true;if(target.hp>0)C.applyEffect(unit,target,{type:'armorBreak',turns:2,power:skill.psychicCircles.armor},ctx,{roll:false});}if(heal&&unit.hp>0)C.heal(unit,(unit.maxhp-unit.hp)*skill.psychicCircles.heal,ctx,{source:unit,kind:'psychicCircles'});}if(unit.hp<=0)return;if(skill.psychicDash){const plan=skill.psychicLanding?{valid:true,point:skill.psychicLanding}:dashPlan(unit,skill,ctx.castPoint,ctx);if(plan.valid)moved(unit,plan.point,ctx);}if(skill.psychicOrigin&&!skill.psychicFollow&&skill.sourceMode!=='anchor')recall(unit,ctx);}
 function utility(unit,skill,ctx){if(!skill?.psychicKit)return true;if(reason(unit,skill,ctx))return false;if(skill.psychicSwap){const a=anchor(unit),from=point(unit),to=point(a);Object.assign(unit,to);moved(unit,from,ctx);emit(ctx,'psychicSwap',{source:unit,target:unit,from,to});}if(skill.psychicWard)C.applyEffect(unit,unit,{type:'swordWard',...skill.psychicWard},ctx,{roll:false});return true;}
 function expire(unit,key,e){if(e.type==='lionPride'&&e.sourceId===unit.id&&unit.psychicPrideActive){unit.psychicPrideActive=false;unit.passiveCooldowns.psychicPride=R.createCooldown(unit.turnCount,4);}}
 function sync(ctx){for(const unit of all(ctx))if(owner(unit)){if(unit.psychicPrideActive&&!live(unit.buffs.lionPride))expire(unit,'lionPride',{type:'lionPride',sourceId:unit.id});const t=unit.passives.psychicThread;if(t){const cooldown=R.cooldownRemaining(unit.passiveCooldowns.psychicThread,unit.turnCount);unit.buffs.spatialThread=R.createTimedEffect(unit,{type:'spatialThread',turns:1,permanent:true,...t,cooldown,displayCount:cooldown||'∞',durationLabel:cooldown?'Đang hồi':'Tơ tự động khi đủ điều kiện'});}const rest=R.cooldownRemaining(unit.passiveCooldowns.psychicPride,unit.turnCount);if(rest)unit.buffs.lionPrideRest=R.createTimedEffect(unit,{type:'lionPrideRest',turns:1,permanent:true,cooldown:rest,displayCount:rest,durationLabel:'Đang hồi'});else delete unit.buffs.lionPrideRest;}}
 function beginTurn(unit,ctx){sync(ctx);if(owner(unit)&&!anchor(unit))create(unit,ctx);}
 function protection(source,target,ctx){let factor=1;for(const unit of all(ctx)){const a=anchor(unit),ward=unit.buffs?.swordWard;if(unit.hp>0&&unit.team===target.team&&a&&live(ward)&&distance(a,target)<=ward.radius+1e-9)factor=Math.min(factor,1-ward.power);}return factor;}
-function received(unit,source,amount,ctx,{strike,redirected=false}={}){const b=unit.buffs?.goldMane;if(unit.hp<=0||!live(b)||amount<=0||!strike||redirected||!source||source.team===unit.team||!usableAnchor(unit,2)||unit.psychicRefundTurn===unit.turnCount||unit.mana>=unit.maxMana)return;const state=strike.castState||(strike.castState={}),seen=state.psychicRefundChecked||(state.psychicRefundChecked=new Set());if(seen.has(unit.id))return;seen.add(unit.id);if(R.statusSucceeds({chance:b.chance},random(ctx))&&C.restoreEnergy(unit,b.energy,ctx)>0)unit.psychicRefundTurn=unit.turnCount;}
+function received(unit,source,amount,ctx,{strike,redirected=false}={}){const b=unit.buffs?.goldMane;if(unit.hp<=0||!live(b)||amount<=0||!strike||redirected||!source||source.team===unit.team||!usableAnchor(unit,2)||unit.psychicRefundTurn===unit.turnCount||unit.mana>=unit.maxMana)return;const state=strike.castState||(strike.castState={}),seen=state.psychicRefundChecked||(state.psychicRefundChecked=new Set());if(seen.has(unit.id))return;seen.add(unit.id);if(R.statusSucceeds({chance:b.chance},random(ctx))&&C.restoreEnergy(unit,b.energy,ctx)>0){unit.psychicRefundTurn=unit.turnCount;emit(ctx,'psychicRefund',{source:unit,target:unit,from:point(anchor(unit))});}}
 function segmentHit(from,to,a,b){const dx=to.x-from.x,dy=to.y-from.y,sx=b.x-a.x,sy=b.y-a.y,den=dx*sy-dy*sx;if(Math.hypot(dx,dy)<1e-6||Math.hypot(sx,sy)<.05)return null;const cross=(from.x-a.x)*sy-(from.y-a.y)*sx;if(Math.abs(den)<1e-9)return null;const t=((a.x-from.x)*sy-(a.y-from.y)*sx)/den,u=((a.x-from.x)*dy-(a.y-from.y)*dx)/den;return t>=-1e-9&&t<=1+1e-9&&u>=-1e-9&&u<=1+1e-9&&Math.abs(cross)>.0001?Math.max(0,t):null;}
 function wire(unit,ctx){const a=usableAnchor(unit),p=unit.passives?.psychicThread;if(!a||!p||distance(unit,a)<.05||!clear(unit,a,ctx)||R.cooldownRemaining(unit.passiveCooldowns.psychicThread,unit.turnCount)>0)return null;return {a:point(unit),b:point(a),...p};}
 function triggerWires(target,from,ctx,{teleport=false}={}){if(teleport||target.hp<=0)return false;const hits=all(ctx).filter(u=>enemy(u,target)&&u.hp>0).map(owner=>({owner,wire:wire(owner,ctx)})).filter(o=>o.wire).map(o=>({...o,t:segmentHit(from,target,o.wire.a,o.wire.b)})).filter(o=>o.t!==null).sort((a,b)=>a.t-b.t);for(const {owner,wire:w}of hits){if(target.hp<=0)break;owner.passiveCooldowns.psychicThread=R.createCooldown(owner.turnCount,4);const skill={id:'cynthia-thread-hit',name:'Sợi Tơ Không Gian',ownerId:'cynthia',activation:'passive',kind:'trap',type:'reaction',damageType:'magic',magic:{min:{base:target.maxhp*w.health},max:{base:target.maxhp*w.health}},psychicThreadHit:true,psychicPrepared:true,status:{type:'slow',turns:1,power:.3,chance:w.chance,requiresHit:true}};const result=C.attack(owner,target,skill,ctx,{reaction:true});emit(ctx,'psychicTrip',{source:owner,target,wire:w,result});ctx.log?.(`${owner.name}: Sợi Tơ Không Gian ${result.hit?'gây '+result.damage+' sát thương':'bị né'}.`);}return target.hp<=0;}
 function previewExtra(unit,target,skill,ctx){const buff=unit.buffs?.lionFist;if(!skill.psychicKit||skill.psychicThreadHit||skill.psychicPreviewSkipExtra||!live(buff))return 0;const p={magic:target.maxhp*buff.power},n=R.finalDamageRange({min:p,max:p},unit,target).min;return Math.max(1,Math.floor(n*protection(unit,target,ctx)));}
-function previewAttack(unit,target,skill,ctx){if(!skill.psychicCircles||skill.psychicCirclePreview)return null;const plans=hitPlans(unit,{...skill,psychicPrepared:true,psychicSwordStart:anchor(unit)},[target],{...ctx,psychicPreview:true,actors:all(ctx).length?all(ctx):[unit,target]}).filter(p=>p.target===target),totals={};for(const edge of ['min','max']){const actor={...unit,psychicHits:unit.psychicHits?JSON.parse(JSON.stringify(unit.psychicHits)):{turn:unit.turnCount,targets:{}}},victim={...target};let total=0;for(const [index,p]of plans.entries()){const hit={...p.skill,psychicCirclePreview:true,psychicPreviewSkipExtra:index>0},q=C.previewAttack(actor,victim,hit,ctx),damage=q[edge];total+=damage;victim.hp=Math.max(0,victim.hp-Math.max(0,damage-(victim.shield||0)));victim.shield=Math.max(0,(victim.shield||0)-damage);if(actor.psychicHits.turn!==actor.turnCount)actor.psychicHits={turn:actor.turnCount,targets:{}};const seen=actor.psychicHits.targets[target.id]||(actor.psychicHits.targets[target.id]={}),kind=hit.psychicSourceKind,other=kind==='self'?'anchor':'self';if(seen[other]){
- if(!seen.spent&&skill.psychicPower>1)emit(ctx,'companionSkillFX',{source:unit,target,skill:{id:'cynthia-bloodlion'},phase:'impact'});
- seen.spent=true;
-}seen[kind]=true;if(victim.hp<=0)break;}totals[edge]=total;}return totals;}
-function attackPlan(unit,foes,ctx,{scorePlan=null}={}){let best=null;for(const raw of unit.kit||[]){if(!raw||raw.activation==='passive'||!R.damageTypeOf(raw)||!root.RemnantNPCSkills.usable(unit,raw))continue;for(const mode of raw.psychicOrigin?['self','anchor']:raw.psychicForce?['pull','push']:['self']){const skill={...raw,sourceMode:raw.psychicForce?'anchor':mode,...(raw.psychicForce?{forceMode:mode}:{})};if(reason(unit,skill,ctx))continue;const a=anchor(unit),aims=raw.kind==='self'?[a||unit]:raw.psychicDash?foes.map(t=>{const d=distance(a,t),l=Math.min(skill.range,d+1);return d>.001?{x:a.x+(t.x-a.x)*l/d,y:a.y+(t.y-a.y)*l/d}:point(t);}):foes;for(const aim of aims){const c=choice(unit,skill,aim,ctx);if(!c.valid)continue;const list=targets(unit,skill,c.point,foes,ctx)||[aim];if(!list.length||castReason(unit,skill,list,{...ctx,castPoint:c.point}))continue;let score=0,kills=0;for(const t of list){const q=C.previewAttack(unit,t,skill,ctx),value=(q.min+q.max)/2;score+=R.hitChance(unit,t)*Math.min(value,t.hp+(t.shield||0))/Math.max(7,R.effectiveStat(unit,'strength'))*10;if(value>=t.hp+(t.shield||0))kills++;}if(skill.psychicForce&&list[0]){const t=list[0],options={actors:all(ctx),terrainFree:p=>ctx.terrainFree?.(p,t)!==false},plan=(skill.forceMode==='pull'?C.pullPath:C.knockbackPath)(a,t,1.5,options);score+=(distance(unit,t)-distance(unit,plan.point))*(unit.hp<unit.maxhp*.35?-1:1)*2;}score+=kills*6;score-=C.skillCost(unit,skill)/Math.max(1,unit.mana)*2;const plan={skill:{...skill,castOrigin:point(sourcePoint(unit,skill))},point:c.point,targets:list,target:list[0],score,kills};if(scorePlan)plan.score+=scorePlan(plan)||0;if(!best||plan.score>best.score)best=plan;}}}return best;}
+function previewAttack(unit,target,skill,ctx){if(!skill.psychicCircles||skill.psychicCirclePreview)return null;const plans=hitPlans(unit,{...skill,psychicPrepared:true,psychicSwordStart:anchor(unit)},[target],{...ctx,psychicPreview:true,actors:all(ctx).length?all(ctx):[unit,target]}).filter(p=>p.target===target),totals={};for(const edge of ['min','max']){const actor={...unit,psychicHits:unit.psychicHits?JSON.parse(JSON.stringify(unit.psychicHits)):{turn:unit.turnCount,targets:{}}},victim={...target};let total=0;for(const [index,p]of plans.entries()){const hit={...p.skill,psychicCirclePreview:true,psychicPreviewSkipExtra:index>0},q=C.previewAttack(actor,victim,hit,ctx),damage=q[edge];total+=damage;victim.hp=Math.max(0,victim.hp-Math.max(0,damage-(victim.shield||0)));victim.shield=Math.max(0,(victim.shield||0)-damage);if(actor.psychicHits.turn!==actor.turnCount)actor.psychicHits={turn:actor.turnCount,targets:{}};const seen=actor.psychicHits.targets[target.id]||(actor.psychicHits.targets[target.id]={}),kind=hit.psychicSourceKind,other=kind==='self'?'anchor':'self';if(seen[other])seen.spent=true;seen[kind]=true;if(victim.hp<=0)break;}totals[edge]=total;}return totals;}
+function attackPlan(unit,foes,ctx,{scorePlan=null}={}){let best=null;const follow=followSkill(unit);for(const raw of [...(unit.kit||[]),...(follow?followModes(unit).map(mode=>followSkill(unit,mode)):[])]){if(!raw||raw.activation==='passive'||!R.damageTypeOf(raw)||!root.RemnantNPCSkills.usable(unit,raw))continue;for(const mode of raw.psychicFollow?[raw.sourceMode]:raw.psychicOrigin?['self','anchor']:raw.psychicForce?['pull','push']:['self']){const skill={...raw,sourceMode:raw.psychicForce?'anchor':mode,...(raw.psychicForce?{forceMode:mode}:{})};if(reason(unit,skill,ctx))continue;const a=anchor(unit),aims=raw.kind==='self'?[a||unit]:raw.psychicDash?foes.map(t=>{const d=distance(a,t),l=Math.min(skill.range,d+1);return d>.001?{x:a.x+(t.x-a.x)*l/d,y:a.y+(t.y-a.y)*l/d}:point(t);}):foes;for(const aim of aims){const c=choice(unit,skill,aim,ctx);if(!c.valid)continue;const list=targets(unit,skill,c.point,foes,ctx)||[aim];if(!list.length||castReason(unit,skill,list,{...ctx,castPoint:c.point}))continue;let score=0,kills=0;for(const t of list){const q=C.previewAttack(unit,t,skill,ctx),value=(q.min+q.max)/2;score+=R.hitChance(unit,t)*Math.min(value,t.hp+(t.shield||0))/Math.max(7,R.effectiveStat(unit,'strength'))*10;if(value>=t.hp+(t.shield||0))kills++;}if(skill.psychicForce&&list[0]){const t=list[0],options={actors:all(ctx),terrainFree:p=>ctx.terrainFree?.(p,t)!==false},plan=(skill.forceMode==='pull'?C.pullPath:C.knockbackPath)(a,t,1.5,options);score+=(distance(unit,t)-distance(unit,plan.point))*(unit.hp<unit.maxhp*.35?-1:1)*2;}score+=kills*6;score-=C.skillCost(unit,skill)/Math.max(1,unit.mana)*2;const plan={skill:{...skill,castOrigin:point(sourcePoint(unit,skill))},point:c.point,targets:list,target:list[0],score,kills};if(scorePlan)plan.score+=scorePlan(plan)||0;if(!best||plan.score>best.score)best=plan;}}}return best;}
 function supportPlan(unit,units,foes,attack,ctx){let best=null;for(const s of unit.kit||[]){if(!s||s.activation==='passive'||R.damageTypeOf(s)||!root.RemnantNPCSkills.usable(unit,s)||reason(unit,s,ctx))continue;const near=foes.some(t=>distance(unit,t)<6),a=anchor(unit);let value=0;if(s.psychicSwap&&a&&foes.some(t=>distance(a,t)<distance(unit,t)-.5))value=5;if(s.psychicWard&&!live(unit.buffs.swordWard)&&units.some(t=>t.hp>0&&t.team===unit.team&&distance(a,t)<=2))value=near?6:0;if(s.buffs?.some(b=>!live(unit.buffs[b.type])))value=near?5:0;if(value&&(!best||value>best.value))best={skill:s,target:unit,point:null,value};}return best;}
 function body(skill,stats){if(!skill.psychicKit)return '';const ref=t=>R.effectNameHTML({type:t},stats),pct=n=>R.round2(n*100),out=[];if(skill.buffs?.some(b=>b.type==='goldMane')){const b=skill.buffs.find(b=>b.type==='goldMane');out.push(`Tâm Kiếm trong 2m: bị đánh mất Máu có ${b.chance}% hồi ${b.energy} Năng lượng, tối đa một lần thành công mỗi lượt.`);}
- if(skill.psychicBasic)out.push(`Nội tại — ${ref('psychicSword')}: bắt đầu trận có một kiếm, tồn tại suốt trận.<br>Điều khiển kiếm trong 4m. Kỹ năng chọn nguồn từ Cynthia gọi kiếm về; từ kiếm giữ nguyên vị trí.`);else if(skill.psychicOrigin)out.push(`Chọn nguồn Cynthia hoặc ${ref('psychicSword')}. Đánh từ Cynthia gọi kiếm về sau đòn.`);if(skill.psychicForce)out.push(`Từ ${ref('psychicSword')}, đánh trúng kéo địch về cách kiếm 1.5m hoặc đẩy ra xa 1.5m.`);if(skill.psychicSwap)out.push(`Đổi vị trí với ${ref('psychicSword')} trong 4m.`);if(skill.passive?.psychicThread){const p=skill.passive.psychicThread;out.push(`Tơ nối Cynthia và ${ref('psychicSword')} trong 4m.<br>Địch đầu tiên di chuyển qua chịu sát thương Phép bằng ${pct(p.health)}% Máu tối đa; ${p.chance}% gây ${ref('slow')} 30% trong 1 lượt. Tơ hồi sau 4 lượt.`);}if(skill.psychicCircles){const p=skill.psychicCircles;out.push(`Xoay kiếm quanh bản thân. ${ref('psychicSword')} trong 2m xoay thêm một vòng, gây ${pct(p.power)}% sát thương.<br>Trúng cả hai vòng: ${ref('armorBreak')} ${pct(p.armor)}% trong 2 lượt và hồi ${pct(p.heal)}% Máu đã mất một lần.`);}if(skill.psychicWard)out.push(`Tạo vùng R2m theo ${ref('psychicSword')} trong 2 lượt. Đồng minh bên trong giảm ${pct(skill.psychicWard.power)}% sát thương nhận.`);if(skill.passive?.psychicBloodlion)out.push('Hai nguồn đánh trúng cùng mục tiêu trong một lượt: đòn thứ hai tăng 10/20/30% sát thương khi mục tiêu mất ít nhất 25/50/75% Máu. Mỗi mục tiêu một lần mỗi lượt.');if(skill.psychicDash)out.push(`Cho ${ref('psychicSword')} lướt tối đa ${R.round2(skill.range)}m, chém địch dọc đường.`);if(skill.psychicConfluence)out.push(`Tấn công dải rộng 1m giữa Cynthia và ${ref('psychicSword')}. Mỗi địch trúng thêm tăng 10% sát thương cho cả dải.`);if(skill.psychicDisarm)out.push(`Đánh trúng: ${skill.psychicDisarm}% gây ${ref('disarm')} 1 lượt. Tăng thêm 15 điểm % nếu mục tiêu cách cả hai nguồn tối đa 2m.`);if(skill.passive?.psychicPride){const p=skill.passive.psychicPride;out.push(`Kỹ năng đổi vị trí ${ref('psychicSword')} nhận ${ref('lionPride')} trong 2 lượt: +${p.critChance} điểm % Tỉ lệ chí mạng và +${p.critDamage} điểm % Sát thương chí mạng.<br>Nội tại hồi 4 lượt sau khi buff hết.`);}return out.map(t=>'<p>'+t+'</p>').join('');}
+ if(skill.psychicFollow)out.push(`Đánh thường từ ${skill.sourceMode==='anchor'?ref('psychicSword'):'Cynthia'} với ${pct(skill.psychicScale)}% sát thương Sư Hồng Kiếm.`);else if(skill.psychicBasic)out.push(`Nội tại — ${ref('psychicSword')}: bắt đầu trận có một kiếm, tồn tại suốt trận.<br>Điều khiển kiếm trong 4m. Kỹ năng chọn nguồn từ Cynthia gọi kiếm về; từ kiếm giữ nguyên vị trí.`);else if(skill.psychicOrigin)out.push(`Chọn nguồn Cynthia hoặc ${ref('psychicSword')}. Đánh từ Cynthia gọi kiếm về sau đòn.`);if(skill.psychicForce)out.push(`Từ ${ref('psychicSword')}, đánh trúng kéo địch về cách kiếm 1.5m hoặc đẩy ra xa 1.5m.`);if(skill.psychicSwap)out.push(`Đổi vị trí với ${ref('psychicSword')} trong 4m.`);if(skill.passive?.psychicThread){const p=skill.passive.psychicThread;out.push(`Tơ nối Cynthia và ${ref('psychicSword')} trong 4m.<br>Địch đầu tiên di chuyển qua chịu sát thương Phép bằng ${pct(p.health)}% Máu tối đa; ${p.chance}% gây ${ref('slow')} 30% trong 1 lượt. Tơ hồi sau 4 lượt.`);}if(skill.psychicCircles){const p=skill.psychicCircles;out.push(`Xoay kiếm quanh bản thân. ${ref('psychicSword')} trong 2m xoay thêm một vòng, gây ${pct(p.power)}% sát thương.<br>Trúng cả hai vòng: ${ref('armorBreak')} ${pct(p.armor)}% trong 2 lượt và hồi ${pct(p.heal)}% Máu đã mất một lần.`);}if(skill.psychicWard)out.push(`Tạo vùng R2m theo ${ref('psychicSword')} trong 2 lượt. Đồng minh bên trong giảm ${pct(skill.psychicWard.power)}% sát thương nhận.`);if(skill.passive?.psychicBloodlion)out.push(`Sau khi Cynthia hoặc ${ref('psychicSword')} gây sát thương trực tiếp, dùng Bonus Action trong lượt để đánh thường từ nguồn còn lại với ${pct(skill.passive.psychicBloodlion)}% sát thương Sư Hồng Kiếm. Hồi 2 lượt.<br>Hai nguồn cùng đánh trúng một địch trong lượt: đòn thứ hai tăng 10/20/30% sát thương khi địch mất ít nhất 25/50/75% Máu. Mỗi địch một lần mỗi lượt.`);if(skill.psychicDash)out.push(`Cho ${ref('psychicSword')} lướt tối đa ${R.round2(skill.range)}m, chém địch dọc đường.`);if(skill.psychicConfluence)out.push(`Tấn công dải rộng 1m giữa Cynthia và ${ref('psychicSword')}. Mỗi địch trúng thêm tăng 10% sát thương cho cả dải.`);if(skill.psychicDisarm)out.push(`Đánh trúng: ${skill.psychicDisarm}% gây ${ref('disarm')} 1 lượt. Tăng thêm 15 điểm % nếu mục tiêu cách cả hai nguồn tối đa 2m.`);if(skill.passive?.psychicPride){const p=skill.passive.psychicPride;out.push(`Kỹ năng đổi vị trí ${ref('psychicSword')} nhận ${ref('lionPride')} trong 2 lượt: +${p.critChance} điểm % Tỉ lệ chí mạng và +${p.critDamage} điểm % Sát thương chí mạng.<br>Nội tại hồi 4 lượt sau khi buff hết.`);}return out.map(t=>'<p>'+t+'</p>').join('');}
 function guardMultiplier(){return 1;}function guard(){return 1;}function isPincer(){return false;}function wireReason(){return 'Sợi Tơ Không Gian là nội tại.';}function severReason(unit,ctx){return reason(unit,{psychicKit:1,psychicConfluence:true},ctx);}
-function drawChoice(g,unit,skill,pending,hover,S,ctx){if(!skill?.psychicKit)return false;const a=anchor(unit),origin=sourcePoint(unit,skill),p=pending?.point||hover;g.save();g.strokeStyle='#c8b2ff99';g.fillStyle='#c2a0f522';g.lineWidth=1.5;const circle=(o,r)=>{if(!o)return;g.beginPath();g.arc(o.x*S,o.y*S,r*S,0,Math.PI*2);g.fill();g.stroke();};if(skill.psychicForce&&pending?.target&&origin){const to=pending.target,plan=skill.forceMode==='pull'?C.pullPath(origin,to,1.5,ctx):C.knockbackPath(origin,to,1.5,ctx);g.beginPath();g.moveTo(to.x*S,to.y*S);g.lineTo(plan.point.x*S,plan.point.y*S);g.stroke();circle(plan.point,.2);}if(skill.psychicSwap){circle(unit,.35);circle(a,.35);}if(skill.psychicCircles){circle(unit,1.5);if(a&&distance(unit,a)<=2)circle(a,1.5);}else if(skill.psychicWard)circle(a,2);else if(skill.psychicConfluence||skill.psychicDash){const c=skill.psychicDash&&p?dashPlan(unit,skill,p,ctx):null,from=skill.psychicDash?a:unit,to=c?.point||a;if(from&&to){g.save();g.translate(from.x*S,from.y*S);g.rotate(Math.atan2(to.y-from.y,to.x-from.x));g.beginPath();g.rect(0,-S/2,distance(from,to)*S,S);g.fill();g.stroke();g.restore();if(c)circle(to,.2);}if(skill.psychicDash)circle(a,skill.range);}else{if(skill.range)circle(origin,skill.range);if(skill.shape==='cone'&&origin&&p){g.save();g.translate(origin.x*S,origin.y*S);g.rotate(Math.atan2(p.y-origin.y,p.x-origin.x));g.beginPath();g.moveTo(0,0);g.arc(0,0,skill.range*S,-skill.angle/2,skill.angle/2);g.closePath();g.fill();g.stroke();g.restore();}}g.restore();return true;}
+function drawChoice(g,unit,skill,pending,hover,S,ctx){if(!skill?.psychicKit)return false;const a=anchor(unit),origin=sourcePoint(unit,skill),p=pending?.point||hover;g.save();g.strokeStyle='#c8b2ff99';g.fillStyle='#c2a0f522';g.lineWidth=1.5;const circle=(o,r)=>{if(!o)return;g.beginPath();g.arc(o.x*S,o.y*S,r*S,0,Math.PI*2);g.fill();g.stroke();};if(skill.psychicForce&&pending?.target&&origin){const to=pending.target,plan=skill.forceMode==='pull'?C.pullPath(origin,to,1.5,ctx):C.knockbackPath(origin,to,1.5,ctx);g.beginPath();g.moveTo(to.x*S,to.y*S);g.lineTo(plan.point.x*S,plan.point.y*S);g.stroke();circle(plan.point,.2);}if(skill.psychicSwap){circle(unit,.35);circle(a,.35);}if(skill.psychicCircles){
+ for(const {kind,origin,radius} of pincerCircles(unit,skill)){
+  const color=kind==='self'?'#ffcc71':'#af95ff';
+  g.strokeStyle=color+'ed';g.fillStyle=color+'24';
+  circle(origin,radius);
+ }
+}else if(skill.psychicWard)circle(a,2);else if(skill.psychicConfluence||skill.psychicDash){const c=skill.psychicDash&&p?dashPlan(unit,skill,p,ctx):null,from=skill.psychicDash?a:unit,to=c?.point||a;if(from&&to){g.save();g.translate(from.x*S,from.y*S);g.rotate(Math.atan2(to.y-from.y,to.x-from.x));g.beginPath();g.rect(0,-S/2,distance(from,to)*S,S);g.fill();g.stroke();g.restore();if(c)circle(to,.2);}if(skill.psychicDash)circle(a,skill.range);}else{if(skill.range)circle(origin,skill.range);if(skill.shape==='cone'&&origin&&p){g.save();g.translate(origin.x*S,origin.y*S);g.rotate(Math.atan2(p.y-origin.y,p.x-origin.x));g.beginPath();g.moveTo(0,0);g.arc(0,0,skill.range*S,-skill.angle/2,skill.angle/2);g.closePath();g.fill();g.stroke();g.restore();}}g.restore();return true;}
 function draw(g,units,now,S,controlled,skill,pending,ctx,floorY=1){
  const V=root.RemnantVFX;
  for(const u of units){
@@ -4103,7 +4165,7 @@ function draw(g,units,now,S,controlled,skill,pending,ctx,floorY=1){
   V.drawPsychicAnchor(g,u,shown,now,S,selected,!!usableAnchor(u),floorY);
  }
 }
-root.RemnantPsychic={anchor,usableAnchor,sourcePoint,beginBattle,create,restoreActor,consume,moved,recall,reason,choice,dashPlan,targets,castReason,previewSkill,release,prepareHit,hitPlans,onHit,extraHit,afterCast,utility,expire,sync,beginTurn,protection,received,segmentHit,wire,triggerWires,previewAttack,previewExtra,attackPlan,supportPlan,body,draw,drawChoice,guardMultiplier,guard,isPincer,wireReason,swapReason,severReason,basicDescription:()=>''};
+root.RemnantPsychic={followSkill,followModes,anchor,usableAnchor,sourcePoint,beginBattle,create,restoreActor,consume,moved,recall,reason,choice,dashPlan,targets,castReason,previewSkill,release,prepareHit,hitPlans,onHit,extraHit,afterCast,utility,expire,sync,beginTurn,protection,received,segmentHit,wire,triggerWires,previewAttack,previewExtra,attackPlan,supportPlan,body,draw,drawChoice,guardMultiplier,guard,isPincer,wireReason,swapReason,severReason,basicDescription:()=>''};
 })(globalThis);
 
 ;
@@ -4404,7 +4466,7 @@ function applied(source,target,e,ctx){const p=source.passives?.robinBreath;if(!p
 function extraTick(source,target,skill,ctx){const e=wound(source,target);if(!e||target.hp<=0)return;const actual=C.tickEffect(target,e,ctx,{extra:true});if(actual>0&&C.heal(source,actual*skill.robinPulse,ctx,{source,kind:'robinPulse'})>0)fx(ctx,source,source,'siphon',target,'travel');}
 // Shadow attacks are geometric copies only: no normal attack hooks, buffs or proc recursion.
 function copyPlan(source,skill,targets,ctx){const s=shadow(source);if(!s||source.robinShadowUsedTurn===source.turnCount||!direct(skill))return null;const raw=root.RemnantMartial?.skillFor(source,skill)||skill,aim=ctx.castPoint||targets[0],origin={...source,...point(s)};if(!aim)return null;let eligible=(ctx.robinResolvedTargets?targets:[...new Set(targets)]).filter(t=>t&&t.hp>0&&t.team!==source.team);if(R.isArea(raw)){if(!(raw.kind==='self'&&!raw.shape)&&d(s,aim)>raw.range+1e-9||ctx.lineClear?.(s,aim)===false)return null;eligible=all(ctx).filter(t=>t.hp>0&&t.team!==source.team&&R.affected(raw,origin,aim,[t]).length&&ctx.lineClear?.(s,t)!==false);}else eligible=eligible.filter(t=>d(s,t)<=raw.range+1e-9&&ctx.lineClear?.(s,t)!==false);if(!eligible.length)return null;return {shadow:s,skill:raw,targets:!ctx.robinResolvedTargets&&(raw.strikes||raw.projectiles)?C.volleyTargets(raw,eligible):eligible,aim};}
-function copy(source,skill,targets,ctx){const p=copyPlan(source,skill,targets,ctx);if(!p)return;source.robinShadowUsedTurn=source.turnCount;const castState={},results=[];for(const t of p.targets){if(source.hp<=0||t.hp<=0)continue;const s=p.skill.bloodSeal&&results[0]?.hit&&t.hp<t.maxhp*p.skill.bloodSeal.threshold?{...p.skill,strikePower:p.skill.bloodSeal.bonus}:p.skill;if(rng(ctx)()>=R.hitChance(source,t,s.accuracyBonus||0,s)){ctx.emit?.('miss',{source,target:t});results.push({target:t,hit:false});continue;}const crit=rng(ctx)()*100<R.effectiveStat(source,'critChance')?R.effectiveStat(source,'critDamage')/100:1,range=R.projectedDamageRange({...s,openingPower:0,robinApproach:0},source,t),defense=root.RemnantCarlia?.defenseTarget(t)||t,protection=C.attackProtection(t);if(t.buffs.hide)t.buffs.hide.guardAvailable=false;root.RemnantPsychic?.guard(t,ctx);let actual=0;for(const type of Object.keys(R.DAMAGE_TYPES)){const lo=range.min[type]||0,hi=range.max[type]||0;if(lo<=0&&hi<=0)continue;const n=R.rollInt(lo*p.shadow.power,hi*p.shadow.power,rng(ctx)),part={[type]:n},amount=R.finalDamageRange({min:part,max:part},source,defense,s.ignoreArmor||0,crit,protection).min;actual+=C.damage(t,amount,{source,type,critical:crit!==1,effect:'robinShadow',strike:{castState}},ctx);}if(s.secondary&&!s.memoryCopy&&t.hp>0){const type=s.secondary.type,part={[type]:R.rollInt(R.coefficient(s.secondary.min,source)*R.attackMultiplier(source,s,t)*p.shadow.power,R.coefficient(s.secondary.max,source)*R.attackMultiplier(source,s,t)*p.shadow.power,rng(ctx))},amount=R.finalDamageRange({min:part,max:part},source,defense,type==='physical'?s.ignoreArmor||0:0,crit,protection).min;actual+=C.damage(t,amount,{source,type,effect:'robinShadow',critical:crit!==1,strike:{castState}},ctx);}results.push({target:t,hit:true,damage:actual});}ctx.log?.(`${source.name}: Bóng Đen sao chép ${skill.name}, ${results.filter(r=>r.hit).length} nhát trúng.`);ctx.emit?.('robinCopy',{source,results,skill:p.skill,origin:point(p.shadow),aim:point(p.aim)});}
+function copy(source,skill,targets,ctx){const p=copyPlan(source,skill,targets,ctx);if(!p)return;source.robinShadowUsedTurn=source.turnCount;const castState={},results=[];for(const t of p.targets){if(source.hp<=0||t.hp<=0)continue;const s=p.skill.bloodSeal&&results[0]?.hit&&t.hp<t.maxhp*p.skill.bloodSeal.threshold?{...p.skill,strikePower:p.skill.bloodSeal.bonus}:p.skill;if(rng(ctx)()>=R.hitChance(source,t,s.accuracyBonus||0,s)){ctx.emit?.('miss',{source,target:t,robinCopy:true});results.push({target:t,hit:false});continue;}const crit=rng(ctx)()*100<R.effectiveStat(source,'critChance')?R.effectiveStat(source,'critDamage')/100:1,range=R.projectedDamageRange({...s,openingPower:0,robinApproach:0},source,t),defense=root.RemnantCarlia?.defenseTarget(t)||t,protection=C.attackProtection(t);if(t.buffs.hide)t.buffs.hide.guardAvailable=false;root.RemnantPsychic?.guard(t,ctx);let actual=0;for(const type of Object.keys(R.DAMAGE_TYPES)){const lo=range.min[type]||0,hi=range.max[type]||0;if(lo<=0&&hi<=0)continue;const n=R.rollInt(lo*p.shadow.power,hi*p.shadow.power,rng(ctx)),part={[type]:n},amount=R.finalDamageRange({min:part,max:part},source,defense,s.ignoreArmor||0,crit,protection).min;actual+=C.damage(t,amount,{source,type,critical:crit!==1,effect:'robinShadow',strike:{castState}},ctx);}if(s.secondary&&!s.memoryCopy&&t.hp>0){const type=s.secondary.type,part={[type]:R.rollInt(R.coefficient(s.secondary.min,source)*R.attackMultiplier(source,s,t)*p.shadow.power,R.coefficient(s.secondary.max,source)*R.attackMultiplier(source,s,t)*p.shadow.power,rng(ctx))},amount=R.finalDamageRange({min:part,max:part},source,defense,type==='physical'?s.ignoreArmor||0:0,crit,protection).min;actual+=C.damage(t,amount,{source,type,effect:'robinShadow',critical:crit!==1,strike:{castState}},ctx);}results.push({target:t,hit:true,damage:actual});}ctx.log?.(`${source.name}: Bóng Đen sao chép ${skill.name}, ${results.filter(r=>r.hit).length} nhát trúng.`);ctx.emit?.('robinCopy',{source,results,skill:p.skill,origin:point(p.shadow),aim:point(p.aim)});}
 function afterCast(source,skill,results,ctx,{reaction=false}={}){if(reaction||!direct(skill)||source.hp<=0)return;const hits=results.filter(r=>r.hit&&!r.parried);if(hits.length&&!R.isArea(skill)){const m=source.robinMotion||(source.robinMotion={turn:source.turnCount,segments:[],afterHit:0,escaped:false});m.armed=true;}if(skill.robinBleed&&hits.length){const t=hits[0].target;if(t.hp>0)C.applyEffect(source,t,{type:'bleed',turns:2,chance:skill.robinBleed},ctx);}if(skill.robinPulse&&hits[0]?.target.hp>0)extraTick(source,hits[0].target,skill,ctx);copy(source,skill,results.map(r=>r.target).filter(Boolean),{...ctx,robinResolvedTargets:true});}
 function supportPlan(source,observers,ctx){let best=null;for(const skill of source.kit||[]){if(!root.RemnantNPCSkills.usable(source,skill))continue;if(skill.robinPursuit){for(const target of observers){const p=landing(source,skill,target,ctx);if(!p||castReason(source,skill,[target],ctx))continue;const value=4+Math.min(4,d(source,target));if(!best||value>best.value)best={skill,target,point:null,robinLanding:p,value};}}if(skill.robinShadow){if(shadow(source)||!source.action)continue;for(const t of observers){for(let i=0;i<12;i++){const a=i*Math.PI/6,p={x:t.x+Math.cos(a),y:t.y+Math.sin(a)};if(castReason(source,skill,[],{...ctx,castPoint:p}))continue;const value=6+(d(source,t)<=1.5?2:0);if(!best||value>best.value)best={skill,target:source,point:p,robinStationary:true,value};}}}}return best;}
 function attackValue(source,skill,targets,ctx){let n=0;if(skill.robinPulse&&targets.some(t=>wound(source,t)))n+=3;if(skill.robinFinal&&targets.some(t=>approach(source,t)>=2-1e-9))n+=3;if(copyPlan(source,skill,targets,ctx))n+=2;return n;}
@@ -4467,7 +4529,7 @@ function approach(source,target,ctx){if(ctx.lineClear?.(source,target)===false)r
 function afterCast(source,skill,results,ctx){if(skill.samairaGuide)for(const r of results)if(r.hit&&r.target.hp>0)C.applyEffect(source,r.target,{type:'soulGuide',turns:2,...skill.samairaGuide},ctx,{roll:false});
  if(!skill.samairaCross||source.hp<=0)return;const shot=results[0],dog=shot?.samairaCrossDogId&&all(ctx).find(a=>a.id===shot.samairaCrossDogId&&a.summonerId===source.id&&a.species==='soulHound'&&a.hp>0);if(!shot?.hit||!dog)return;const target=shot.target;if(target.hp>0)C.applyEffect(source,target,{type:'soulShock',turns:2,chance:skill.samairaCross.chance},ctx);
  if(target.hp<=0||dog.hp<=0)return;const to=approach(dog,target,ctx);if(!to)return;const from={x:dog.x,y:dog.y};Object.assign(dog,to);ctx.emit?.('samairaLeap',{source:dog,target:dog,from,to});const raw=R.effectiveStat(source,'strength')*skill.samairaCross.scale;fx(ctx,dog,target,'cross','travel');C.attack(dog,target,{id:'samaira-cross-pounce',name:'Vồ Giao Tuyến',activation:'active',type:'reaction',kind:'enemy',range:1.5,damageType:'physical',physical:{min:{base:raw},max:{base:raw}},samairaCommand:true},ctx,{reaction:true});}
-function departed(dog,ctx,{replaced=false,finished=false}={}){if(replaced||finished||ctx.battleEnded||dog.species!=='soulHound'||dog.houndDepartureHandled)return;dog.houndDepartureHandled=true;const owner=ownerOf(dog,ctx),p=owner?.passives?.soulOath;if(owner?.hp>0&&p){C.applyEffect(owner,owner,{type:'soulOath',turns:2,...p},ctx,{roll:false});fx(ctx,dog,owner,'oath');ctx.log?.(`${owner.name} nhận Thệ Ước sau khi Quỷ Cẩu rời trận.`);}}
+function departed(dog,ctx,{replaced=false,finished=false,expired=false}={}){if(replaced||finished||ctx.battleEnded||dog.species!=='soulHound'||dog.houndDepartureHandled)return;dog.houndDepartureHandled=true;ctx.emit?.('houndDepart',{target:dog,expired});const owner=ownerOf(dog,ctx),p=owner?.passives?.soulOath;if(owner?.hp>0&&p){C.applyEffect(owner,owner,{type:'soulOath',turns:2,...p},ctx,{roll:false});fx(ctx,dog,owner,'oath');ctx.log?.(`${owner.name} nhận Thệ Ước sau khi Quỷ Cẩu rời trận.`);}}
 function supportPlan(source,enemies,ctx){const skill=(source.kit||[]).find(s=>s.samairaBind&&root.RemnantNPCSkills.usable(source,s)),dog=dogOf(source,ctx);if(!skill||!dog||castReason(source,skill,[dog],ctx))return null;const value=(1-dog.hp/dog.maxhp)*12+(!dog.houndExtended?5:0);return value>1?{skill,target:dog,point:null,value}:null;}
 function attackPlan(source,enemies,ctx,{visible=()=>true}={}){let best=null;for(const skill of source.kit||[])if(skill.samairaLanding&&root.RemnantNPCSkills.usable(source,skill)){const dog=dogOf(source,ctx);if(!dog||reason(source,skill,ctx))continue;for(const t of enemies)for(const radius of [.9,1.3])for(let i=0;i<8;i++){const p={x:t.x+Math.cos(i*Math.PI/4)*radius,y:t.y+Math.sin(i*Math.PI/4)*radius};if(castReason(source,skill,[],{...ctx,castPoint:p}))continue;const targets=enemies.filter(e=>e.hp>0&&d(e,p)<=2&&visible(p,e));const score=targets.reduce((n,e)=>n+(skill.physical.min.base+R.effectiveStat(source,'strength')*skill.physical.min.strength)*R.hitChance(dog,e),0);if(score>(best?.score||0))best={skill,point:p,target:t,targets,score};}}return best;}
 function body(skill,stats,target=null){if(!skill.samairaExpansion)return '';const out=[],ref=t=>R.effectNameHTML({type:t},stats),pct=x=>R.round2(x*100),bold=t=>'<b>'+t+'</b>';
@@ -4481,7 +4543,7 @@ function body(skill,stats,target=null){if(!skill.samairaExpansion)return '';cons
  return out.map(t=>'<p>'+t+'</p>').join('');}
 function drawChoice(g,source,skill,pending,hover,S,ctx){if(!skill?.samairaLanding)return false;const dog=dogOf(source,ctx);if(!dog)return true;const p=pending?.point||hover;g.save();g.strokeStyle='#82e5e4';g.setLineDash([6,5]);g.beginPath();g.arc(dog.x*S,dog.y*S,skill.range*S,0,Math.PI*2);g.stroke();if(p){g.setLineDash([]);g.fillStyle='#59cfdf22';g.strokeStyle=pending?.valid===false?'#db7977':'#a7f6ed';g.beginPath();g.arc(p.x*S,p.y*S,2*S,0,Math.PI*2);g.fill();g.stroke();g.beginPath();g.moveTo(dog.x*S,dog.y*S);g.lineTo(p.x*S,p.y*S);g.stroke();g.beginPath();g.ellipse(p.x*S,p.y*S,20,10,0,0,Math.PI*2);g.stroke();}g.restore();return true;}
 function renderFX(g,e,p,S){if(!e.samairaExtra)return;const x=e.b.x*S,y=e.b.y*S-25,k=Math.sin(Math.PI*p);g.save();g.translate(x,y);g.globalAlpha*=k;g.strokeStyle='#8cf8ef';g.fillStyle='#49d6de33';g.lineWidth=2;for(let i=0;i<3;i++){const r=12+p*32+i*7;g.beginPath();g.ellipse(0,10,r,r*.45,0,0,Math.PI*2);g.stroke();}g.beginPath();g.moveTo(-22,4);g.quadraticCurveTo(0,-34,24,-8);g.lineTo(12,12);g.stroke();g.restore();}
-root.RemnantSamaira={direct,dogOf,ownerOf,stat,accuracy,capture,prepare,bitten,multiplier,extraHit,applied,targetReason,reason,landing,castReason,landingStrike,preview,resolveLanding,utility,afterCast,departed,supportPlan,attackPlan,body,drawChoice,renderFX};
+root.RemnantSamaira={leapMs:320,direct,dogOf,ownerOf,stat,accuracy,capture,prepare,bitten,multiplier,extraHit,applied,targetReason,reason,landing,castReason,landingStrike,preview,resolveLanding,utility,afterCast,departed,supportPlan,attackPlan,body,drawChoice,renderFX};
 })(globalThis);
 
 ;
@@ -4502,7 +4564,7 @@ function capture(source,target,skill,ctx){return skill.sativaRefresh?refreshChoi
 function refresh(source,target,snapshot,skill,ctx){if(!snapshot||target.hp<=0)return false;const [key,e]=snapshot;if(target.statuses[key]!==e||!refreshable(e))return false;const chance=owned(e,source,ctx)?skill.sativaRefresh.own:skill.sativaRefresh.other;if(rng(ctx)()*100>=chance)return false;const clock=e.durationClock==='target'?target:all(ctx).find(a=>a.id===e.sourceId);e.turns=e.initialTurns;e.createdSourceTurn=clock?.turnCount||0;e.lastSourceEndTurn=e.createdSourceTurn;ctx.log?.(`${source.name} làm mới ${e.name||E.resolve(e).name} trên ${target.name}: ${e.turns} lượt.`);fx(ctx,source,target,'renew');return true;}
 function onHit(source,target,skill,ctx,state,snapshot){
  const owner=ownerOf(source,ctx);
- if(skill.sativaFinal){const e=target.statuses?.mutantPoison;if(e&&e===skill.sativaPoisonRef&&e.sourceId===(skill.sativaPoisonOwnerId||source.id)){delete target.statuses.mutantPoison;ctx.emit?.('expire',{target,type:'mutantPoison',effect:e});}}
+ if(skill.sativaFinal){const e=target.statuses?.mutantPoison;if(e&&e===skill.sativaPoisonRef&&e.sourceId===(skill.sativaPoisonOwnerId||source.id)){delete target.statuses.mutantPoison;ctx.emit?.('expire',{target,type:'mutantPoison',effect:e,consumedBy:'sativa-final'});}}
  if(target.hp>0&&skill.sativaNeedle&&owner)poison(owner,target,2,ctx);
  if(target.hp>0&&skill.sativaRefresh)refresh(source,target,snapshot,skill,ctx);
  if(target.hp>0&&source.sativaReanimated&&owner&&!skill.sativaNoInnate&&direct(skill)){const seen=state.sativaPoisonRolls||(state.sativaPoisonRolls=new Set());if(!seen.has(target.id)){seen.add(target.id);poison(owner,target,1,ctx,{chance:15});}}
@@ -7152,8 +7214,7 @@ const CLIPS={
  shaman:{names:['idle','walk','bolt','fire','pulse','ward'],pace:.85,projectiles:[2,3],skills:{attack:2,'npc-mage-fire':3,'npc-mage-pulse':4,'npc-mage-ward':5},actions:{cast:2,guard:5}},
  alpha:{names:['idle','walk','bite','rend','roar','hunt'],pace:1.1,skills:{attack:2,'npc-alpha-rend':3,'npc-alpha-roar':4,'npc-alpha-hunt':5},actions:{bite:2,roar:4,guard:5}}
 };
-const HOUND_SHEET=/* HOUND_SHEET_START */{"width":1056,"height":1056,"cols":6,"rows":6,"baseline":164,"bodyHeight":124,"rects":[[34,39,107,124,0,-1,176,176],[212,40,105,125,176,1,176,176],[390,40,105,124,352,0,176,176],[565,41,106,124,528,1,176,176],[740,41,106,124,704,1,176,176],[915,40,107,125,880,1,176,176],[31,218,105,122,0,176,176,176],[208,220,106,121,176,177,176,176],[384,219,108,121,352,176,176,176],[560,219,103,122,528,177,176,176],[737,218,107,123,704,177,176,176],[919,218,102,123,880,177,176,176],[33,392,107,124,0,352,176,176],[206,391,122,125,176,352,176,176],[376,390,125,127,352,353,176,176],[548,392,137,125,528,353,176,176],[735,393,125,124,704,353,176,176],[911,393,117,123,880,352,176,176],[28,576,116,117,0,529,176,176],[207,573,114,118,176,527,176,176],[378,568,122,123,352,527,176,176],[550,569,141,122,528,527,176,176],[733,571,132,121,704,528,176,176],[914,570,114,122,880,528,176,176],[29,765,111,104,0,705,176,176],[196,758,127,110,176,704,176,176],[365,756,142,112,352,704,176,176],[545,761,150,107,528,704,176,176],[735,771,121,97,704,704,176,176],[911,754,116,115,880,705,176,176],[32,919,114,126,0,881,176,176],[206,911,122,133,176,880,176,176],[378,909,119,135,352,880,176,176],[554,917,117,126,528,879,176,176],[734,919,116,126,704,881,176,176],[912,917,112,127,880,880,176,176]]}/* HOUND_SHEET_END */;
-const PACKS=[{region:'summon',SHEETS:{soulHound:HOUND_SHEET},CLIPS:{soulHound:{names:['idle','walk','claw','sweep','pounce','stagger'],pace:1.05,idleMs:180,skills:{attack:2,'samaira-commanded-pounce':4,'samaira-hound-landing':4,'samaira-cross-pounce':4},actions:{claw:2,slash:3,cleave:3,pounce:4,guard:5}}}},{region:'irrawa',SHEETS,CLIPS},...(root.RemnantMotionPacks||[])];
+const PACKS=[{region:'irrawa',SHEETS,CLIPS},...(root.RemnantMotionPacks||[])];
 const clamp=n=>Math.max(0,Math.min(1,n));
 const active=(cast,now)=>cast&&now>=cast.start&&now<cast.start+cast.duration;
 const phaseOffset=(unit,type)=>Array.from(String(unit.id||type)).reduce((n,c)=>n+c.charCodeAt(0),0)*19;
@@ -7176,9 +7237,7 @@ function sample(unit,now=0,{still=false,state='idle'}={}){
  }else if(clip.reactions&&!still&&state==='hit'){
   row=6;frame=Math.min(5,Math.floor(clamp((now-unit.hit)/240)*6));
  }else if(!still&&!['down','frozen'].includes(state)){
-  if(def.type==='soulHound'&&state==='hit'){row=5;frame=Math.min(5,Math.floor(clamp((now-(unit.hit||0))/240)*6));}
-  else if(def.type==='soulHound'&&active(unit.samairaMotion,now)){row=4;frame=Math.min(5,Math.floor(clamp((now-unit.samairaMotion.start)/Math.max(1,unit.samairaMotion.duration))*6));}
-  else if(cast&&elapsed>=0&&elapsed<cast.duration){
+  if(cast&&elapsed>=0&&elapsed<cast.duration){
    row=clip.skills[cast.skillId]??clip.actions[cast.action]??2;
    const release=Math.max(0,cast.release??cast.duration*.3),flight=Math.max(0,cast.flight??cast.duration*.5),projectile=clip.projectiles?.includes(row);
    if(elapsed<release){const phases=projectile?[0,1,2,3]:[0,1,2];frame=phases[Math.min(phases.length-1,Math.floor(elapsed/Math.max(1,release)*phases.length))];}
@@ -7983,7 +8042,7 @@ const casting=new Set(['bolt','curse','drain','ward','harvest','ritual','reap','
 function drawOverlay(g,unit,height,now,m){if(m.still||unit.hp<=0||!casting.has(m.clip))return;const cast=unit.fxCast&&now>=unit.fxCast.start&&now<unit.fxCast.start+unit.fxCast.duration?unit.fxCast:unit.fxClassCue;if(!cast||now<cast.start||now>=cast.start+cast.duration)return;const p=(now-cast.start)/cast.duration,pulse=Math.sin(p*Math.PI);if(pulse<=0)return;const bx=height*.13,by=-height*.58,reach=Math.sin(Math.min(1,p*2)*Math.PI/2),tx=bx+height*(m.clip==='ward'?.04:m.clip==='ritual'?-.05:.26)*reach,ty=by-height*(m.clip==='ritual'?.32:m.clip==='ward'?.16:.05)*reach;
  g.save();g.globalAlpha*=pulse*.55;g.strokeStyle='#c7a9f2';g.lineWidth=Math.max(.65,height*.012);g.shadowColor='#ac83e4';g.shadowBlur=height*.055;g.beginPath();g.moveTo(bx,by);g.bezierCurveTo(bx+height*.08,by-height*.12,tx-height*.08,ty-height*.08,tx,ty);g.stroke();g.fillStyle='#eadbff';for(let i=0;i<3;i++){const t=(p*2+i/3)%1,x=bx+(tx-bx)*t,y=by+(ty-by)*t-height*.08*Math.sin(t*Math.PI);g.beginPath();g.arc(x,y,Math.max(.5,height*.008),0,Math.PI*2);g.fill();}g.restore();
 }
-const pack={classId:'Warlock',replaceBase:true,drawOverlay,genders:{male:root.RemnantWarlockMaleMotion,female:root.RemnantWarlockFemaleMotion},bankNames,clips,skills,defaultClip:'bolt',received:{heal:'convert',shield:'ward'},styles:{darkbolt:'bolt',arcane:'bolt',curse:'curse',chain:'curse',drain:'drain',harvest:'harvest',scythe:'reap',bloodshield:'ward',shield:'ward',armor:'ward',convert:'convert',heal:'convert',energy:'convert',blessing:'convert',eclipse:'ritual',bloodmoon:'ritual'},effects:{darkShroud:'ward',healingAmp:'convert',soulFurnace:'convert',armorWard:'ward'},hitMs:280};
+const pack={classId:'Warlock',drawOverlay,genders:{male:root.RemnantWarlockMaleMotion,female:root.RemnantWarlockFemaleMotion},bankNames,clips,skills,defaultClip:'bolt',received:{heal:'convert',shield:'ward'},styles:{darkbolt:'bolt',arcane:'bolt',curse:'curse',chain:'curse',drain:'drain',harvest:'harvest',scythe:'reap',bloodshield:'ward',shield:'ward',armor:'ward',convert:'convert',heal:'convert',energy:'convert',blessing:'convert',eclipse:'ritual',bloodmoon:'ritual'},effects:{darkShroud:'ward',healingAmp:'convert',soulFurnace:'convert',armorWard:'ward'},hitMs:280};
 root.RemnantWarlockMotion=pack;root.RemnantClassMotion.register('Warlock',pack);
 })(globalThis);
 
@@ -8100,7 +8159,7 @@ root.RemnantWizardMotion=pack;root.RemnantClassMotion.register('Wizard',pack);
 /* actors.js */
 (function(root){
 'use strict';
-const ATLAS={"heroes": {"width": 1024, "height": 1536, "cols": 4, "rows": 6, "rects": [[64, 2, 122, 249, 0, 0, 256, 256], [316, 9, 137, 244, 256, 0, 256, 256], [565, 10, 134, 237, 512, 0, 256, 256], [792, 20, 223, 230, 768, 0, 256, 256], [56, 261, 150, 246, 0, 256, 256, 256], [305, 263, 148, 246, 256, 256, 256, 256], [567, 263, 149, 245, 512, 256, 256, 256], [789, 275, 193, 235, 768, 256, 256, 256], [67, 516, 124, 246, 0, 512, 256, 256], [308, 521, 154, 242, 256, 512, 256, 256], [567, 521, 155, 242, 512, 512, 256, 256], [786, 537, 229, 223, 768, 512, 256, 256], [53, 772, 159, 244, 0, 768, 256, 256], [295, 777, 172, 239, 256, 768, 256, 256], [568, 774, 158, 240, 512, 768, 256, 256], [782, 769, 231, 254, 768, 768, 256, 256], [57, 1026, 124, 245, 0, 1024, 256, 256], [308, 1031, 147, 244, 256, 1024, 256, 256], [569, 1030, 130, 243, 512, 1024, 256, 256], [786, 1040, 215, 235, 768, 1024, 256, 256], [51, 1286, 157, 245, 0, 1280, 256, 256], [302, 1290, 163, 241, 256, 1280, 256, 256], [560, 1290, 157, 239, 512, 1280, 256, 256], [778, 1300, 241, 231, 768, 1280, 256, 256]]}, "foes": {"width": 1263, "height": 1246, "cols": 4, "rows": 4, "rects": [[90, 128, 149, 117, 0, 0, 316, 312], [383, 99, 174, 150, 316, 0, 316, 312], [687, 138, 168, 103, 632, 0, 315, 312], [989, 99, 205, 145, 947, 0, 316, 312], [97, 437, 149, 87, 0, 312, 316, 311], [379, 395, 194, 153, 316, 312, 316, 311], [699, 431, 156, 111, 632, 312, 315, 311], [998, 396, 180, 162, 947, 312, 316, 311], [92, 689, 142, 153, 0, 623, 316, 311], [396, 668, 158, 176, 316, 623, 316, 311], [686, 674, 163, 169, 632, 623, 315, 311], [1015, 691, 154, 152, 947, 623, 316, 311], [108, 976, 108, 161, 0, 934, 316, 312], [393, 968, 147, 171, 316, 934, 316, 312], [707, 972, 125, 166, 632, 934, 315, 312], [995, 1007, 185, 122, 947, 934, 316, 312]]}, "npcs": {"width": 1774, "height": 887, "cols": 4, "rows": 2, "rects": [[118, 12, 202, 425, 0, 0, 444, 444], [564, 10, 196, 426, 444, 0, 443, 444], [1005, 10, 190, 424, 887, 0, 443, 444], [1404, 8, 242, 428, 1330, 0, 444, 444], [117, 451, 216, 431, 0, 444, 444, 443], [577, 451, 167, 431, 444, 444, 443, 443], [1000, 451, 194, 431, 887, 444, 443, 443], [1369, 514, 374, 357, 1330, 444, 444, 443]]}, "wildlife": {"width": 1254, "height": 1254, "cols": 4, "rows": 4, "rects": [[31, 65, 252, 223, 0, 0, 314, 314], [341, 66, 256, 226, 314, 0, 313, 314], [650, 67, 264, 225, 627, 0, 313, 314], [962, 65, 266, 236, 940, 0, 314, 314], [17, 394, 279, 193, 0, 314, 314, 313], [330, 388, 280, 205, 314, 314, 313, 313], [643, 388, 280, 206, 627, 314, 313, 313], [956, 384, 275, 222, 940, 314, 314, 313], [15, 717, 293, 145, 0, 627, 314, 313], [334, 646, 272, 204, 314, 627, 313, 313], [644, 738, 286, 187, 627, 627, 313, 313], [963, 721, 259, 148, 940, 627, 314, 313], [29, 1014, 247, 210, 0, 940, 314, 314], [336, 998, 254, 223, 314, 940, 313, 314], [644, 989, 260, 235, 627, 940, 313, 314], [951, 968, 285, 256, 940, 940, 314, 314]]}, "effects": {"width": 1263, "height": 1245, "cols": 4, "rows": 4, "rects": [[100, 147, 94, 100, 0, 0, 316, 311], [349, 78, 283, 196, 316, 0, 316, 311], [632, 23, 296, 284, 632, 0, 315, 311], [970, 38, 240, 226, 947, 0, 316, 311], [82, 427, 113, 113, 0, 311, 316, 311], [318, 376, 314, 196, 316, 311, 316, 311], [632, 341, 287, 257, 632, 311, 315, 311], [965, 340, 265, 242, 947, 311, 316, 311], [71, 710, 245, 117, 0, 622, 316, 312], [316, 641, 316, 240, 316, 622, 316, 312], [632, 632, 299, 254, 632, 622, 315, 312], [1030, 641, 181, 293, 947, 622, 316, 312], [17, 938, 272, 263, 0, 934, 316, 311], [322, 935, 278, 256, 316, 934, 316, 311], [654, 939, 250, 241, 632, 934, 315, 311], [961, 934, 253, 263, 947, 934, 316, 311]]}, "rear": {"width": 1024, "height": 1536, "cols": 4, "rows": 6, "rects": [[73, 12, 149, 241, 0, 0, 256, 256], [319, 13, 140, 241, 256, 0, 256, 256], [579, 13, 154, 238, 512, 0, 256, 256], [783, 16, 229, 234, 768, 0, 256, 256], [56, 266, 163, 242, 0, 256, 256, 256], [308, 267, 155, 245, 256, 256, 256, 256], [564, 268, 159, 240, 512, 256, 256, 256], [768, 275, 244, 236, 768, 256, 256, 256], [53, 521, 141, 241, 0, 512, 256, 256], [300, 522, 151, 244, 256, 512, 256, 256], [538, 523, 230, 238, 512, 512, 256, 256], [768, 537, 245, 231, 768, 512, 256, 256], [51, 777, 151, 239, 0, 768, 256, 256], [291, 778, 164, 241, 256, 768, 256, 256], [553, 781, 156, 238, 512, 768, 256, 256], [770, 768, 225, 250, 768, 768, 256, 256], [63, 1029, 146, 243, 0, 1024, 256, 256], [304, 1032, 168, 244, 256, 1024, 256, 256], [561, 1032, 207, 244, 512, 1024, 256, 256], [768, 1037, 233, 237, 768, 1024, 256, 256], [43, 1290, 154, 235, 0, 1280, 256, 256], [287, 1291, 173, 236, 256, 1280, 256, 256], [546, 1292, 222, 236, 512, 1280, 256, 256], [768, 1295, 239, 232, 768, 1280, 256, 256]]}, "hostiles": {"width": 1263, "height": 1246, "cols": 4, "rows": 6, "rects": [[90, 38, 142, 165, 0, 0, 316, 220], [402, 38, 145, 170, 316, 0, 316, 220], [711, 41, 120, 170, 632, 0, 315, 220], [1003, 51, 214, 160, 947, 0, 316, 220], [82, 245, 160, 171, 0, 220, 316, 210], [393, 245, 164, 171, 316, 220, 316, 210], [706, 245, 154, 176, 632, 220, 315, 210], [1001, 229, 196, 191, 947, 220, 316, 210], [79, 439, 171, 184, 0, 430, 316, 199], [395, 443, 161, 183, 316, 430, 316, 199], [698, 443, 154, 183, 632, 430, 315, 199], [980, 445, 219, 181, 947, 430, 316, 199], [83, 650, 163, 170, 0, 629, 316, 204], [395, 649, 161, 170, 316, 629, 316, 204], [723, 653, 135, 168, 632, 629, 315, 204], [1003, 631, 160, 196, 947, 629, 316, 204], [92, 841, 129, 176, 0, 833, 316, 197], [401, 840, 134, 177, 316, 833, 316, 197], [714, 839, 120, 180, 632, 833, 315, 197], [989, 850, 228, 167, 947, 833, 316, 197], [82, 1043, 146, 174, 0, 1030, 316, 216], [392, 1041, 147, 177, 316, 1030, 316, 216], [710, 1045, 139, 173, 632, 1030, 315, 216], [985, 1041, 198, 176, 947, 1030, 316, 216]]}};
+const ATLAS={"foes": {"width": 1263, "height": 1246, "cols": 4, "rows": 4, "rects": [[90, 128, 149, 117, 0, 0, 316, 312], [383, 99, 174, 150, 316, 0, 316, 312], [687, 138, 168, 103, 632, 0, 315, 312], [989, 99, 205, 145, 947, 0, 316, 312], [97, 437, 149, 87, 0, 312, 316, 311], [379, 395, 194, 153, 316, 312, 316, 311], [699, 431, 156, 111, 632, 312, 315, 311], [998, 396, 180, 162, 947, 312, 316, 311], [92, 689, 142, 153, 0, 623, 316, 311], [396, 668, 158, 176, 316, 623, 316, 311], [686, 674, 163, 169, 632, 623, 315, 311], [1015, 691, 154, 152, 947, 623, 316, 311], [108, 976, 108, 161, 0, 934, 316, 312], [393, 968, 147, 171, 316, 934, 316, 312], [707, 972, 125, 166, 632, 934, 315, 312], [995, 1007, 185, 122, 947, 934, 316, 312]]}, "npcs": {"width": 1774, "height": 887, "cols": 4, "rows": 2, "rects": [[118, 12, 202, 425, 0, 0, 444, 444], [564, 10, 196, 426, 444, 0, 443, 444], [1005, 10, 190, 424, 887, 0, 443, 444], [1404, 8, 242, 428, 1330, 0, 444, 444], [117, 451, 216, 431, 0, 444, 444, 443], [577, 451, 167, 431, 444, 444, 443, 443], [1000, 451, 194, 431, 887, 444, 443, 443], [1369, 514, 374, 357, 1330, 444, 444, 443]]}, "wildlife": {"width": 1254, "height": 1254, "cols": 4, "rows": 4, "rects": [[31, 65, 252, 223, 0, 0, 314, 314], [341, 66, 256, 226, 314, 0, 313, 314], [650, 67, 264, 225, 627, 0, 313, 314], [962, 65, 266, 236, 940, 0, 314, 314], [17, 394, 279, 193, 0, 314, 314, 313], [330, 388, 280, 205, 314, 314, 313, 313], [643, 388, 280, 206, 627, 314, 313, 313], [956, 384, 275, 222, 940, 314, 314, 313], [15, 717, 293, 145, 0, 627, 314, 313], [334, 646, 272, 204, 314, 627, 313, 313], [644, 738, 286, 187, 627, 627, 313, 313], [963, 721, 259, 148, 940, 627, 314, 313], [29, 1014, 247, 210, 0, 940, 314, 314], [336, 998, 254, 223, 314, 940, 313, 314], [644, 989, 260, 235, 627, 940, 313, 314], [951, 968, 285, 256, 940, 940, 314, 314]]}, "effects": {"width": 1263, "height": 1245, "cols": 4, "rows": 4, "rects": [[100, 147, 94, 100, 0, 0, 316, 311], [349, 78, 283, 196, 316, 0, 316, 311], [632, 23, 296, 284, 632, 0, 315, 311], [970, 38, 240, 226, 947, 0, 316, 311], [82, 427, 113, 113, 0, 311, 316, 311], [318, 376, 314, 196, 316, 311, 316, 311], [632, 341, 287, 257, 632, 311, 315, 311], [965, 340, 265, 242, 947, 311, 316, 311], [71, 710, 245, 117, 0, 622, 316, 312], [316, 641, 316, 240, 316, 622, 316, 312], [632, 632, 299, 254, 632, 622, 315, 312], [1030, 641, 181, 293, 947, 622, 316, 312], [17, 938, 272, 263, 0, 934, 316, 311], [322, 935, 278, 256, 316, 934, 316, 311], [654, 939, 250, 241, 632, 934, 315, 311], [961, 934, 253, 263, 947, 934, 316, 311]]}, "hostiles": {"width": 1263, "height": 1246, "cols": 4, "rows": 6, "rects": [[90, 38, 142, 165, 0, 0, 316, 220], [402, 38, 145, 170, 316, 0, 316, 220], [711, 41, 120, 170, 632, 0, 315, 220], [1003, 51, 214, 160, 947, 0, 316, 220], [82, 245, 160, 171, 0, 220, 316, 210], [393, 245, 164, 171, 316, 220, 316, 210], [706, 245, 154, 176, 632, 220, 315, 210], [1001, 229, 196, 191, 947, 220, 316, 210], [79, 439, 171, 184, 0, 430, 316, 199], [395, 443, 161, 183, 316, 430, 316, 199], [698, 443, 154, 183, 632, 430, 315, 199], [980, 445, 219, 181, 947, 430, 316, 199], [83, 650, 163, 170, 0, 629, 316, 204], [395, 649, 161, 170, 316, 629, 316, 204], [723, 653, 135, 168, 632, 629, 315, 204], [1003, 631, 160, 196, 947, 629, 316, 204], [92, 841, 129, 176, 0, 833, 316, 197], [401, 840, 134, 177, 316, 833, 316, 197], [714, 839, 120, 180, 632, 833, 315, 197], [989, 850, 228, 167, 947, 833, 316, 197], [82, 1043, 146, 174, 0, 1030, 316, 216], [392, 1041, 147, 177, 316, 1030, 316, 216], [710, 1045, 139, 173, 632, 1030, 315, 216], [985, 1041, 198, 176, 947, 1030, 316, 216]]}};
 ATLAS.frontier={"width":1024,"height":1536,"cols":4,"rows":6,"rects":[[46,7,161,246,0,0,256,256],[304,7,158,246,256,0,256,256],[565,7,145,244,512,0,256,256],[791,15,209,239,768,0,256,256],[43,261,167,251,0,256,256,256],[309,263,153,249,256,256,256,256],[563,262,144,250,512,256,256,256],[802,257,208,255,768,256,256,256],[43,512,172,256,0,512,256,256],[322,512,139,256,256,512,256,256],[568,512,152,256,512,512,256,256],[790,512,226,256,768,512,256,256],[6,768,233,256,0,768,256,256],[263,768,235,256,256,768,256,256],[527,768,241,256,512,768,256,256],[768,768,246,256,768,768,256,256],[7,1024,235,256,0,1024,256,256],[265,1024,235,256,256,1024,256,256],[525,1024,243,256,512,1024,256,256],[768,1024,252,256,768,1024,256,256],[32,1358,183,162,0,1280,256,256],[284,1359,178,162,256,1280,256,256],[547,1357,162,163,512,1280,256,256],[776,1360,230,147,768,1280,256,256]]};
 ATLAS.samaira={"width":1265,"height":1243,"cols":4,"rows":4,"rects":[[80,15,151,282,0,0,316,311],[374,14,165,284,316,0,316,311],[692,15,164,282,632,0,317,311],[961,24,278,272,949,0,316,311],[88,318,200,304,0,311,316,311],[373,318,232,304,316,311,316,311],[684,320,212,302,632,311,317,311],[951,327,293,295,949,311,316,311],[51,622,196,310,0,622,316,310],[354,622,208,310,316,622,316,310],[674,622,176,310,632,622,317,310],[959,622,290,310,949,622,316,310],[49,932,202,273,0,932,316,311],[344,932,204,277,316,932,316,311],[676,932,273,277,632,932,317,311],[949,932,296,277,949,932,316,311]]};
 ATLAS.sativa={"width":1536,"height":1024,"cols":4,"rows":2,"rects":[[84,13,248,466,0,0,384,512],[465,14,247,458,384,0,384,512],[839,14,313,469,768,0,384,512],[1152,4,338,508,1152,0,384,512],[67,524,248,473,0,512,384,512],[413,526,271,471,384,512,384,512],[788,525,364,472,768,512,384,512],[1152,512,340,486,1152,512,384,512]]};
@@ -8108,8 +8167,6 @@ ATLAS.zagreus={"width":1774,"height":887,"cols":4,"rows":2,"rects":[[75,8,259,41
 ATLAS.robin={"width":1774,"height":887,"cols":4,"rows":2,"rects":[[61,10,259,422,0,0,444,444],[511,10,292,420,444,0,443,444],[962,10,295,420,887,0,443,444],[1340,24,422,406,1330,0,444,444],[63,451,267,423,0,444,444,443],[498,451,293,423,444,444,443,443],[948,450,382,424,887,444,443,443],[1330,465,432,405,1330,444,444,443]]};
 ATLAS.wrathnar={"width":1774,"height":887,"cols":4,"rows":2,"rects":[[56,11,317,418,0,0,444,444],[494,11,323,418,444,0,443,444],[934,10,329,418,887,0,443,444],[1345,57,421,369,1330,0,444,444],[73,453,295,417,0,444,444,443],[519,454,287,419,444,444,443,443],[965,456,308,417,887,444,443,443],[1357,451,377,419,1330,444,444,443]]};
 ATLAS.coach={"width":1774,"height":887,"cols":2,"rows":1,"rects":[[229,4,458,880,0,0,887,887],[1118,5,423,878,887,0,887,887]]};
-ATLAS.female={"width":1024,"height":1536,"cols":4,"rows":6,"rects":[[53,5,133,243,0,0,256,256],[308,4,139,245,256,0,256,256],[567,5,142,242,512,0,256,256],[788,12,224,233,768,0,256,256],[47,258,154,247,0,256,256,256],[307,260,149,246,256,256,256,256],[561,260,147,247,512,256,256,256],[789,256,219,248,768,256,256,256],[63,517,137,243,0,512,256,256],[309,517,150,240,256,512,256,256],[580,517,135,243,512,512,256,256],[784,538,232,230,768,512,256,256],[52,770,155,246,0,768,256,256],[304,770,166,246,256,768,256,256],[570,771,148,246,512,768,256,256],[788,768,204,249,768,768,256,256],[70,1026,126,247,0,1024,256,256],[319,1027,130,247,256,1024,256,256],[584,1028,121,246,512,1024,256,256],[788,1036,222,241,768,1024,256,256],[61,1286,126,243,0,1280,256,256],[307,1289,138,241,256,1280,256,256],[573,1290,130,239,512,1280,256,256],[787,1285,228,243,768,1280,256,256]]};
-ATLAS.femalerear={"width":1024,"height":1536,"cols":4,"rows":6,"rects":[[74,8,137,239,0,0,256,256],[324,8,142,235,256,0,256,256],[588,8,118,239,512,0,256,256],[804,8,207,239,768,0,256,256],[59,263,156,240,0,256,256,256],[310,263,160,241,256,256,256,256],[569,263,152,240,512,256,256,256],[810,263,199,240,768,256,256,256],[59,520,132,240,0,512,256,256],[315,523,131,238,256,512,256,256],[577,522,122,238,512,512,256,256],[789,532,222,236,768,512,256,256],[54,777,157,240,0,768,256,256],[311,781,154,236,256,768,256,256],[567,780,147,237,512,768,256,256],[796,768,186,249,768,768,256,256],[70,1032,125,239,0,1024,256,256],[336,1034,114,240,256,1024,256,256],[590,1033,107,240,512,1024,256,256],[797,1030,211,245,768,1024,256,256],[70,1288,128,239,0,1280,256,256],[325,1289,125,238,256,1280,256,256],[578,1289,126,239,512,1280,256,256],[794,1286,216,241,768,1280,256,256]]};
 ATLAS.carlia={"width":1774,"height":887,"cols":4,"rows":2,"rects":[[137,10,196,418,0,0,444,444],[552,11,223,417,444,0,443,444],[1002,11,216,418,887,0,443,444],[1431,9,273,419,1330,0,444,444],[128,449,183,423,0,444,444,443],[572,449,216,423,444,444,443,443],[1018,449,209,423,887,444,443,443],[1424,449,272,423,1330,444,444,443]]};
 ATLAS.bruno={"width":1774,"height":887,"cols":4,"rows":2,"rects":[[77,11,253,418,0,0,444,444],[511,12,265,412,444,0,443,444],[953,13,268,414,887,0,443,444],[1340,36,413,392,1330,0,444,444],[95,454,273,421,0,444,444,443],[513,454,296,421,444,444,443,443],[960,454,298,421,887,444,443,443],[1339,483,424,390,1330,444,444,443]]};
 ATLAS.fleurdelys={"width":1774,"height":887,"cols":4,"rows":2,"rects":[[74,5,265,420,0,0,444,444],[528,6,254,423,444,0,443,444],[964,5,272,424,887,0,443,444],[1346,18,395,426,1330,0,444,444],[61,451,321,402,0,444,444,443],[516,452,308,409,444,444,443,443],[966,451,302,414,887,444,443,443],[1355,444,408,414,1330,444,444,443]]};
@@ -8173,7 +8230,7 @@ const MONSTER_RIGS={
  tombDigger:'heavyFighter',tombBrawler:'brawler',tattankhamun:'mummyKing',tombMummy:'mummy'
 };
 Object.assign(MONSTER_RIGS,{mutantSpider:'spider',failedSubject:'brawler',bronzeAutomaton:'archer',transcendentMachine:'heavyFighter',mutantHound:'runner',primordialMachine:'caster',electricPython:'serpent',scrapMachine:'heavyFighter',hydraulicMachine:'archer',madMachine:'heavyFighter',arcaneMachine:'caster',ironBoar:'crawler',ashVulture:'flyer',lostSentinel:'heavyFighter',waterEffigy:'caster',vaulden:'heavyFighter'});
-const RIG_PACE={runner:1.45,houndBrute:1.05,crawler:1.1,flyer:1.1,bird:1.65,heavy:.9,ape:1.25,serpent:.9,spider:1.5,scorpion:1.15,crab:1.35,plant:.7,caster:1,archer:1.1,fighter:1.1,heavyFighter:.95,duelist:1.35,brawler:1,mummyKing:.8,mummy:.7};
+const RIG_PACE={runner:1.45,crawler:1.1,flyer:1.1,bird:1.65,heavy:.9,ape:1.25,serpent:.9,spider:1.5,scorpion:1.15,crab:1.35,plant:.7,caster:1,archer:1.1,fighter:1.1,heavyFighter:.95,duelist:1.35,brawler:1,mummyKing:.8,mummy:.7};
 function monsterRig(unit={}){return unit.classId||unit.companionId||unit.kind==='npc'||unit.npc?null:MONSTER_RIGS[unit.foeType||unit.species||unit.archetype||unit.id]||null;}
 function actionFor(unit,skill={},visual={}){
  const rig=monsterRig(unit);if(!rig)return null;
@@ -8203,7 +8260,7 @@ function actionFor(unit,skill={},visual={}){
 }
 const smooth=value=>{const t=clamp(value);return t*t*(3-2*t);};
 function creatureMotion(unit,now,m,castActive,elapsed){
- const rig=monsterRig(unit);if(!rig)return m;if(m.still||['down','frozen'].includes(m.state))return {...m,rig,scaleX:1,scaleY:1};
+ const rig=monsterRig(unit);if(!rig)return m;if(rig==='houndBrute')return {...m,rig,frame:0,gait:companionGait(unit,now)};if(m.still||['down','frozen'].includes(m.state))return {...m,rig,scaleX:1,scaleY:1};
  const moving=!!unit.walk&&!unit.fxForcedMove,pace=RIG_PACE[rig],phase=(unit.fxStride||unit.walk||0)*pace*TAU;
  const start=Number.isFinite(unit.fxMoveStart)?smooth((now-unit.fxMoveStart)/120):1;
  const fade=Number.isFinite(unit.fxMoveStop)?(unit.fxMoveStopGait??1)*(1-smooth((now-unit.fxMoveStop)/140)):0;
@@ -8212,7 +8269,7 @@ function creatureMotion(unit,now,m,castActive,elapsed){
  // The rig supplies continuous in-between poses instead of snapping four atlas
  // frames. Authored attack poses remain available for the player and companions.
  m.frame=0;m.offset=0;m.lean=0;m.lift=-(unit.fxLeapHeight||0);
- const low=['crawler','serpent','spider','scorpion','crab'].includes(rig),weight=['heavy','heavyFighter','mummyKing','houndBrute'].includes(rig)?1.35:1;
+ const low=['crawler','serpent','spider','scorpion','crab'].includes(rig),weight=['heavy','heavyFighter','mummyKing'].includes(rig)?1.35:1;
  m.scaleY+=breathe*.004;m.scaleX-=breathe*.002;
  if(gait){m.lift-=Math.abs(step)*(low?.28:rig==='bird'?2.2:1.25)*gait;m.lean=step*(low?.008:.014)*gait;m.scaleY-=Math.abs(step)*.008*gait;}
  if(castActive){
@@ -8238,15 +8295,21 @@ function creatureMotion(unit,now,m,castActive,elapsed){
  m.offset*=m.facing;
  return m;
 }
+// Share the same equipped pose across exploration, NPC stand-ins and the full-body UI.
+function classBase(classId,unit={}){
+ const model=root.RemnantClassMotion.forUnit({classId,gender:unit.gender,fxRear:unit.fxRear});
+ const clip=model.model.views[model.view].clips.idle;
+ return {sheet:clip.sheet,index:0,frames:clip.cols,classBase:true};
+}
 function identity(unit={}){
- if(unit.id==='justin'||unit.id==='justin-sewer')return {sheet:'npcs',index:6,frames:1,filter:'sepia(.42) saturate(1.4)'};const classModel=root.RemnantClassMotion?.forUnit(unit);if(classModel?.pack.replaceBase)return {sheet:classModel.model.views[classModel.view].clips.idle.sheet,index:0,frames:6};if(unit.companionId==='anastasia'||unit.classId==='Anastasia')return {sheet:'anastasia',index:unit.fxRear?4:0,frames:4};if(unit.companionId==='cynthia'||unit.classId==='Cynthia')return {sheet:'cynthia',index:unit.fxRear?4:0,frames:4};if(unit.companionId==='fleurdelys'||unit.classId==='Fleurdelys')return {sheet:'fleurdelys',index:unit.fxRear?4:0,frames:4};if(unit.companionId==='bruno'||unit.classId==='Bruno')return {sheet:'bruno',index:unit.fxRear?4:0,frames:4};
+ if(unit.id==='justin'||unit.id==='justin-sewer')return {sheet:'npcs',index:6,frames:1,filter:'sepia(.42) saturate(1.4)'};if(unit.companionId==='anastasia'||unit.classId==='Anastasia')return {sheet:'anastasia',index:unit.fxRear?4:0,frames:4};if(unit.companionId==='cynthia'||unit.classId==='Cynthia')return {sheet:'cynthia',index:unit.fxRear?4:0,frames:4};if(unit.companionId==='fleurdelys'||unit.classId==='Fleurdelys')return {sheet:'fleurdelys',index:unit.fxRear?4:0,frames:4};if(unit.companionId==='bruno'||unit.classId==='Bruno')return {sheet:'bruno',index:unit.fxRear?4:0,frames:4};
  if(unit.companionId==='carlia'||unit.classId==='Carlia')return {sheet:'carlia',index:unit.fxRear?4:0,frames:4};
  if(unit.companionId==='wrathnar'||unit.classId==='Wrathnar')return {sheet:'wrathnar',index:unit.fxRear?4:0,frames:4};
  if(unit.companionId==='robin'||unit.classId==='Robin')return {sheet:'robin',index:unit.fxRear?4:0,frames:4};
  if(unit.companionId==='zagreus'||unit.classId==='Zagreus')return {sheet:'zagreus',index:unit.fxRear?4:0,frames:4};
  if(unit.companionId==='sativa'||unit.classId==='Sativa')return {sheet:'sativa',index:unit.fxRear?4:0,frames:4};
  if(unit.companionId==='samaira'||unit.classId==='Samaira')return {sheet:'samaira',index:unit.fxRear?4:0,frames:4};if(unit.species==='soulHound')return {sheet:'samaira',index:unit.fxRear?12:8,frames:4,baseline:unit.fxRear?274:258};
- if(unit.classId&&CLASS_ROWS.includes(unit.classId))return {sheet:unit.gender==='female'?(unit.fxRear?'femalerear':'female'):(unit.fxRear?'rear':'heroes'),index:CLASS_ROWS.indexOf(unit.classId)*4,frames:4};
+ if(CLASS_ROWS.includes(unit.classId))return classBase(unit.classId,unit);
  const id=unit.foeType||unit.species||unit.archetype||unit.id;
  const valeIndex=VALE_ART.indexOf(id);
  if(valeIndex>=0)return {sheet:'beastvale',index:valeIndex,frames:1};
@@ -8259,7 +8322,7 @@ function identity(unit={}){
   if(arragonaIndex>=0)return {sheet:'arragona',index:arragonaIndex,frames:1,fixed:true};
   if(unit.id==='orton')return {sheet:'npcs',index:4,frames:1};
   if(unit.id==='elise')return {sheet:'elise',index:0,frames:1};
-  if(unit.actorClass&&CLASS_ROWS.includes(unit.actorClass))return {sheet:'heroes',index:CLASS_ROWS.indexOf(unit.actorClass)*4,frames:4};if(unit.id==='oren')return {sheet:'npcs',index:6,frames:1};if(unit.id==='coach-solgaard'||unit.id==='coach-frontier'||unit.id==='coach-arragona')return {sheet:'coach',index:unit.id==='coach-frontier'?1:0,frames:1};if(unit.id==='anderson')return {sheet:'foes',index:14,frames:1};if(unit.id==='ivan'&&!unit.wounded)return {sheet:'heroes',index:4,frames:4};const key=unit.id==='von'?'von-schwarzer':unit.id;return {sheet:'npcs',index:NPC_INDEX[key]??2,frames:1};
+  if(unit.actorClass&&CLASS_ROWS.includes(unit.actorClass))return classBase(unit.actorClass,unit);if(unit.id==='oren')return {sheet:'npcs',index:6,frames:1};if(unit.id==='coach-solgaard'||unit.id==='coach-frontier'||unit.id==='coach-arragona')return {sheet:'coach',index:unit.id==='coach-frontier'?1:0,frames:1};if(unit.id==='anderson')return {sheet:'foes',index:14,frames:1};if(unit.id==='ivan'&&!unit.wounded)return classBase('Paladin',unit);const key=unit.id==='von'?'von-schwarzer':unit.id;return {sheet:'npcs',index:NPC_INDEX[key]??2,frames:1};
  }
  if(id==='venomCobra')return {sheet:'venom',index:0,frames:4};
  if(id==='venomSpider'||id==='venomScorpion'||id==='littleScorpion')return {sheet:'arachnids',index:id==='venomSpider'?0:4,frames:4};
@@ -8330,7 +8393,7 @@ function meshGeometry(f,height,now){
  const {m,dx,dy,dw,dh}=f,rig=m.rig;
  if(m.authored||!rig||m.still||['down','frozen'].includes(m.state)||!(m.gait>0||m.windup>0||m.strike>0||rig==='flyer'))return null;
  const vertices=new Float64Array((MESH_COLS+1)*(MESH_ROWS+1)*2),phase=m.phase||0,gait=m.gait||0,w=m.windup||0,s=m.strike||0;
- const flap=Math.sin(now/125),humanoid=['fighter','heavyFighter','duelist','brawler','caster','archer','mummy','mummyKing','houndBrute'].includes(rig);
+ const flap=Math.sin(now/125),humanoid=['fighter','heavyFighter','duelist','brawler','caster','archer','mummy','mummyKing'].includes(rig);
  for(let row=0;row<=MESH_ROWS;row++)for(let col=0;col<=MESH_COLS;col++){
   const u=col/MESH_COLS,v=row/MESH_ROWS,upper=(1-v)*(1-v),leg=Math.max(0,(v-.5)*2),side=(u-.5)*2,edge=side*side;
   let ox=0,oy=0;
@@ -8346,13 +8409,6 @@ function meshGeometry(f,height,now){
    if(m.action==='punch'){ox+=arm*(side>0?-.045*w+.1*s:.025*w-.02*s);oy-=arm*.018*s;}
    if(m.action==='dig'){oy+=upper*(-.045*w+.06*s);ox+=arm*(-.025*w+.05*s);}
    if(m.action==='slash'){ox+=side*arm*(-.025*w+.04*s);oy-=arm*.025*Math.sin(s*Math.PI);}
-   if(rig==='houndBrute'){
-    // Upright plush brute: alternating planted feet, counter-swinging heavy arms,
-    // then a shoulder-led claw sweep rather than the quadruped's jaw lunge.
-    ox-=side*arm*Math.sin(phase)*.025*gait;oy+=upper*Math.abs(Math.sin(phase))*.01*gait;
-    ox+=arm*(side>0?-.055*w+.09*s:.025*w-.035*s);oy+=arm*(-.04*w+.045*s);
-    ox+=upper*(-.015*w+.025*s);oy+=upper*(.02*w-.015*s);
-   }
    if(rig==='mummy'||rig==='mummyKing')ox+=Math.sin(phase)*leg*.012*gait;
   }else if(rig==='flyer'){
    oy+=flap*edge*.12*(.7+.3*(1-v));ox+=side*flap*.025;
@@ -8726,6 +8782,140 @@ function ironPose(unit,m,now,rear){
  if(Math.abs(reach)>=48)weapon();
  return parts;
 }
+// Quỷ Cẩu is upright. Cut the two original views at their actual joints.
+// Polygons share the cached layers and inverse hit test used by Robin.
+const houndFront={
+ tail:[48,119,67,126,73,154,87,156,93,180,73,187,51,184],
+ body:[91,90,90,44,106,0,156,0,179,36,209,69,195,110,178,135,178,156,162,168,150,168,141,151,127,138,112,101],
+ head:[136,29,162,0,218,0,237,27,231,71,207,78,189,72,162,60],
+ ear:[147,24,167,7,187,6,178,41,167,60,149,56],
+ farArm:[186,70,210,72,236,108,235,139,215,154,181,116],
+ farPaw:[197,112,220,95,248,126,250,193,221,213,198,198,202,164,209,149,198,135],
+ nearArm:[64,99,80,75,117,45,140,38,166,57,157,88,129,117,96,131],
+ nearPaw:[71,100,91,87,119,93,127,132,151,154,158,184,138,209,93,208,75,174],
+ leftThigh:[76,185,79,171,87,156,101,147,118,145,130,155,136,170,135,187,127,201,118,212,95,216,82,210,74,199],
+ leftShin:[75,205,96,193,126,204,126,237,79,238],
+ leftFoot:[74,226,106,216,136,227,142,260,72,260],
+ rightThigh:[146,163,176,131,206,162,204,193,177,218,147,204],
+ rightShin:[147,191,184,183,199,195,190,214,191,227,178,232,159,229],
+ rightFoot:[153,219,185,211,228,232,223,251,155,252]
+};
+const houndRear={
+ haunch:[128,170,138,145,160,130,181,146,193,174,188,190,162,200,136,188],
+ tail:[41,142,63,141,84,163,121,149,135,169,110,195,47,202],
+ body:[77,30,145,0,203,5,219,64,182,111,186,141,159,178,103,182,73,150,77,95],
+ head:[137,30,161,0,218,3,236,59,207,84,163,71],
+ ear:[172,19,188,8,206,14,213,39,206,50,178,44],
+ farArm:[62,100,89,49,135,45,130,94,99,143,66,136],
+ farPaw:[47,128,64,90,108,111,103,161,71,181,51,170],
+ nearArm:[143,65,167,37,202,44,221,81,222,112,186,135,159,112],
+ nearPaw:[170,98,195,79,229,94,251,142,251,194,210,211,192,177,194,139],
+ leftThigh:[82,169,105,142,142,148,141,198,116,222,76,212],
+ leftShin:[80,188,129,192,116,244,76,248],
+ leftFoot:[73,229,111,221,136,240,132,266,72,266],
+ rightThigh:[120,151,153,127,185,153,203,192,185,219,138,210],
+ rightShin:[139,202,159,193,197,199,190,243,148,250],
+ rightFoot:[144,233,183,221,226,249,222,279,146,279]
+};
+function houndPose(f,unit,now,height){
+ const {m,def}=f,rear=def.index===12,shapes=rear?houndRear:houndFront;
+ f.pivot=145;f.baseline=rear?274:255;f.scale=height/(rear?304:286);
+ const row=f.r[5],parts=f.parts=[];
+ const add=(key,pose)=>parts.push({poly:shapes[key],row,pose});
+ const joint=([c,s,x,y],u,v,r)=>{
+  const a=c*Math.cos(r)-s*Math.sin(r),b=s*Math.cos(r)+c*Math.sin(r);
+  return [a,b,x+u*(c-a)-v*(s-b),y+u*(s-b)+v*(c-a)];
+ };
+ const base=[1,0,0,0],down=unit.hp<=0,locked=m.still||!!unit.statuses?.freeze;
+ const stun=!locked&&unit.statuses?.stun&&!down?1:0,live=!locked&&!down&&!stun;
+ const daze=stun*Math.sin(now/225);
+ // Footfalls share the half-cycle boundaries used for houndStep.
+ const gait=live?m.gait:0,phase=((unit.fxStride||unit.walk||0)-.25)*TAU;
+ const stride=Math.sin(phase)*gait,beat=Math.sin(2*phase),breath=live?Math.sin(now/440):0;
+ const hurt=live&&m.state==='hit'?Math.sin(Math.PI*(now-unit.hit)/240):0;
+ const recoil=live&&m.state==='dodge'?Math.sin(Math.PI*(now-unit.fxDodge)/280):0;
+ const ramp=(v,l,r)=>smooth((v-l)/(r-l));
+ const bell=(v,l,peak,r)=>ramp(v,l,peak)*(1-ramp(v,peak,r));
+ const cast=unit.fxCast,age=cast?now-cast.start:-1,flight=cast?.flight||1;
+ const command=cast?.skillId==='samaira-commanded-pounce';
+ const contact=(cast?.release||0)+flight;
+ const finish=Math.max(cast?.duration||0,contact+flight*.45);
+ const active=live&&age>=0&&age<finish;
+ const load=active?bell(age,0,contact*.32,contact*.67):0;
+ const reach=active?bell(age,contact*.31,contact*.85,finish):0;
+ const rake=active?bell(age,contact*.53,contact,finish):0;
+ const jump=unit.samairaMotion,t=jump?(now-jump.start)/jump.duration:-1;
+ const airborne=live&&t>=0&&t<1,arc=airborne?Math.sin(Math.PI*ramp(t,.12,1)):0;
+ const takeoff=live?bell(t,0,.12,.28):0;
+ const land=live?bell(t,.91,1.13,1.72):0;
+ const slash=live?bell(t,.43,.92,1.45):0;
+ const spawn=unit.fxHoundArrival,life=spawn?(now-spawn.start)/spawn.duration:-1;
+ const howl=live?bell(life,.02,.36,1):0;
+ const rise=live&&life>=0?1-ramp(life,0,.26):0;
+ const exit=unit.fxHoundExit;
+ const fall=down?(locked||!exit?1:smooth((now-exit.start)/exit.duration)):0;
+ m.offset=m.lean=m.lift=0;m.scaleX=m.scaleY=1;m.gait=gait;
+ if(airborne){
+  const k=(1-ramp(t,.1,1))*60*height/(80*heightFor(unit));
+  f.groundX=(jump.from.x-jump.to.x)*k;
+  f.groundY=(jump.from.y-jump.to.y)*k*(jump.projection??1);
+  m.lift=-25*arc;
+ }
+ if(down){
+  m.fall={opacity:exit?.expired?1-fall:1-.67*fall,depth:1-.54*fall};
+  m.lean=exit?.expired?0:-.74*fall;
+ }
+ // The pelvis follows the supporting leg. All rotations above it propagate
+ // through the shoulder and elbow, with the ear and tail trailing the turn.
+ const crouch=load*13+18*takeoff+23*land+18*rise+10*stun+9*recoil+14*fall;
+ const dx=4*stride+reach*(command?34:22)-11*load-13*hurt-21*recoil+10*arc;
+ const dy=crouch-7*arc-4*howl+gait*(5*beat-3);
+ const hip=[1,0,dx,dy],sway=.03*stride+.012*breath;
+ const tilt=sway+.14*reach-.09*load+.11*arc+.12*land-.12*howl-.12*hurt-.06*recoil+.1*gait+.18*stun+.044*daze+.12*fall;
+ const trunk=joint([1,0,dx,dy+2.6*breath],143,158,tilt);
+ const head=joint(trunk,174,59,-.52*tilt+.024*breath-.43*howl-.18*hurt+.24*stun+.06*daze+.13*land+.08*reach);
+ const tail=joint(hip,100,164,live ? .13*Math.sin(now/280)+.19*stride+.29*arc-.2*land:.13*fall);
+ function arm(near){
+  const sign=near!==rear?1:-1;
+  const swing=.42*stride*sign+breath*.046+.17*hurt-.14*howl;
+  const draw=near ? .46:-.29;
+  const lift=(near?-.68:-.88)*reach+(near?-.8:-.43)*arc;
+  const sweep=near?-.37*rake-.54*slash:.27*rake-.37*slash;
+  const [sx,sy,ex,ey]=near?(rear?[181,72,197,111]:[130,70,102,111]):(rear?[103,76,85,120]:[199,89,215,126]);
+  const upper=joint(trunk,sx,sy,swing+draw*load+lift+sweep+.21*land);
+  const paw=joint(upper,ex,ey,-.12*stride*sign-.23*load-.45*reach-.36*arc+.57*rake+.12*land+.14*stun);
+  add(near?'nearArm':'farArm',upper);add(near?'nearPaw':'farPaw',paw);
+ }
+ function leg(left){
+  const side=left?'left':'right',sign=left?1:-1;
+  const x=left?103:174,knee=rear?206:199,ankle=rear?244:230;
+  // Lower the moving foot before transferring weight. Keep the other sole
+  // on its original contact line, including during breathing and recovery.
+  const lift=Math.max(0,sign*Math.cos(phase))**1.5*gait;
+  const step=sign*stride*53;
+  const footX=x+step+sign*(arc*16-4*land);
+  const footY=ankle-31*lift-(left?16:26)*arc;
+  const kneeX=x+.56*(step+dx)+lift*16+arc*13+crouch*.43;
+  const kneeY=knee+dy*.52+(footY-ankle)*.53;
+  function bone(ax,ay,bx,by,top,len){
+   const r=Math.atan2(ax-bx,by-ay),a=Math.cos(r),b=Math.sin(r),stretch=Math.hypot(bx-ax,by-ay)/len;
+   return [a,b,ax-x*a+b*top*stretch,ay-x*b-a*top*stretch,stretch];
+  }
+  const thigh=bone(x+dx,157+dy,kneeX,kneeY,157,knee-157);
+  const shin=bone(kneeX,kneeY,footX,footY,knee,ankle-knee);
+  const foot=joint([1,0,footX-x,footY-ankle],x,ankle,.26*lift+.29*arc);
+  add(side+'Foot',foot);add(side+'Shin',shin);add(side+'Thigh',thigh);
+ }
+ arm(false);if(!rear)add('tail',tail);
+ if(!rear){
+  // Continue the flank hidden beneath the resting arm with fur from the rear view.
+  parts.push({poly:houndRear.haunch,row:ATLAS.samaira.rects[12][5],pose:[1,0,dx-33,dy-19]});
+ }
+ leg(rear);leg(!rear);
+ add('body',trunk);if(rear)add('tail',tail);
+ add('head',head);add('ear',joint(head,rear?188:174,20,live ? .07*breath+.19*stride-.28*arc+.21*land+.24*hurt:0));
+ arm(true);
+}
 const partLayers=new WeakMap();
 function drawParts(g,im,f){
  let layers=partLayers.get(im);
@@ -8749,6 +8939,11 @@ function drawParts(g,im,f){
     const silk=ctx.createLinearGradient(0,0,canvas.width,0);
     ['#283329','#111a17','#26342d','#141815','#303732'].forEach((c,i)=>silk.addColorStop(i/4,c));
     ctx.fillStyle=silk;ctx.fillRect(0,0,canvas.width,canvas.height);
+   }else if(poly===houndFront.leftThigh||poly===houndFront.leftShin){
+    // The resting claws cover the thigh. Mirror exposed fur from the far leg.
+    ctx.save();ctx.translate(279-x,-y);ctx.scale(-1,1);
+    ctx.drawImage(im,136,ATLAS.samaira.rects[12][5]+140,59,71,140,144,67,74);ctx.restore();
+    if(poly===houndFront.leftShin)ctx.drawImage(im,74,row+207,53,31,74-x,207-y,53,31);
    }else ctx.drawImage(im,-x,-y-row);
    if(poly===ironAxe){
     // Continue the haft originally hidden behind the visor.
@@ -9110,7 +9305,15 @@ function classBodyHit(f,x,y){
 }
 function spriteLayout(unit,x,y,height,now=0){
  let def=identity(unit),im=texture(def.sheet);
- const m=motion(unit,now),authored=root.RemnantClassMotion?.sample(unit,now,m)||root.RemnantForestMotion?.sample(unit,now,m);
+ const m=motion(unit,now);
+ if(unit.species==='soulHound'&&def.sheet==='samaira'){
+  const {sheet,r}=crop(def,0),f={def,im,m,sheet,r};
+  houndPose(f,unit,now,height);
+  // Preserve the target bounds used by orbiting marks such as Dị Độc.
+  f.dx=(r[0]-r[4]-f.pivot)*f.scale;f.dy=(r[1]-r[5]-f.baseline)*f.scale;
+  f.dw=r[2]*f.scale;f.dh=r[3]*f.scale;return f;
+ }
+ const authored=root.RemnantClassMotion?.sample(unit,now,m)||root.RemnantForestMotion?.sample(unit,now,m);
  if(authored&&texture(authored.sheet)){
   def={sheet:authored.sheet,index:0,frames:authored.frames||36};im=texture(def.sheet);
   Object.assign(m,{authored:true,clip:authored.name,frame:authored.frame,scaleX:1,scaleY:1,lift:-(unit.fxLeapHeight||0)});
@@ -9142,9 +9345,7 @@ function spriteLayout(unit,x,y,height,now=0){
  const {baseline,bodyHeight}=metrics(def),scale=height/(sativa?478:bodyHeight);
  const flying=FLYING_FOES.includes(unit.foeType||unit.species),flap=flying&&!m.still&&!['down','frozen'].includes(m.state)?Math.sin(now/135):0;
  const f={def,im,m,sheet,r,scale,baseline,flap,flying,dx:(sx-tx-tw/2)*scale,dy:(sy-ty-baseline)*scale,dw:sw*scale,dh:sh*scale};
- // A commanded hound leap moves its ground projection and shadow together.
- // The vertical arc is separate and ends exactly at the planted paw anchor.
- const leap=unit.species==='soulHound'?unit.samairaMotion:unit.wrathMotion||unit.zagMotion;
+ const leap=unit.wrathMotion||unit.zagMotion;
  if(leap&&now>=leap.start&&now<leap.start+leap.duration&&!m.still&&unit.hp>0){const t=clamp((now-leap.start)/Math.max(1,leap.duration)),worldScale=height/(80*heightFor(unit))*60;f.groundX=(leap.from.x-leap.to.x)*(1-t)*worldScale;f.groundY=(leap.from.y-leap.to.y)*(1-t)*worldScale*(leap.projection??1);m.offset=0;m.lean=0;if(!unit.zagMotion)m.lift-=Math.sin(t*Math.PI)*height*.4*80/height;}
  if(m.authored&&authored?.body){
   f.joints=root.RemnantClassMotion.joints(authored.body);
@@ -9290,7 +9491,11 @@ function draw(g,unit,x,y,height,now=0,{collapse=null,shadow=true}={}){
  const f=spriteLayout(unit,x,y,height,now),{def,im,m,r,scale,flap,flying,dx,dy,dw,dh}=f;if(!im)return false;
  const [sx,atlasY,sw,sh]=r,recolored=def.filter?recoloredSprite(def,im):null;
  const source=recolored?.canvas||im,sy=atlasY-(recolored?.top||0);
- x+=f.groundX||0;y+=f.groundY||0;if(shadow)actorShadow(g,unit,x,y,height);
+ x+=f.groundX||0;y+=f.groundY||0;
+ if(shadow&&unit.species==='soulHound'){
+  g.save();g.globalAlpha*=unit.fxHoundExit?.expired&&m.fall?m.fall.opacity:1+m.lift/50;
+  actorShadow(g,unit,x,y,height);g.restore();
+ }else if(shadow)actorShadow(g,unit,x,y,height);
  if(m.state==='walk'&&!m.still&&!flying){g.save();g.globalAlpha*=.11;const dustX=x-(f.def.sheet==='sativa'||f.def.sheet==='wrathnar'&&f.def.index===4?-1:1)*m.facing*height*.1;g.fillStyle='#c3b597';g.beginPath();g.ellipse(dustX,y+1,height*.15*(1+Math.abs(m.step)),height*.04,0,0,TAU);g.fill();g.restore();}
  g.save();
  const lift=flying?height*(.12+.025*flap)*(1-(collapse??0)):0;
@@ -9374,9 +9579,12 @@ function html(unit={},full=false){
   const index=FOE_PORTRAITS.indexOf(artId);
   if(index>=0)return `<span class="actor-art actor-portrait foe-portrait" data-actor-sheet="foe-portraits" data-actor-id="${foeType}" aria-hidden="true" style="background-position:${index%4*100/3}% ${Math.floor(index/4)*25}%"></span>`;
  }
- const def=identity({...unit,fxRear:false}),{sheet,r}=crop(def);let [x,y,w,h]=r;if(!full){const id=unit.foeType||unit.species,wide=['wolf','alpha','crocodile','krokk','leopard','greatBear','bearCub','soulHound'].includes(id),flying=['bat','racule'].includes(id);if(wide||flying||id==='bird'||id==='darktree'){const size=Math.min(w,h*(wide?.65:.62)),center=x+w*(wide?.76:id==='bird'?.72:.5);x=Math.max(r[0],Math.min(r[0]+r[2]-size,center-size/2));w=size;y+=h*(id==='alpha'?.12:wide?.3:flying?.28:id==='bird'?.05:.25);h*=wide?.65:.6;}else{const center=x+w*.48;w=Math.min(w,h*.52);x=center-w/2;h*=.41;y+=r[3]*.015;}}
+ const def=identity({...unit,fxRear:false});
+ // CSS cannot run withGreaves. Use the complete pose it uses for this idle frame.
+ if(def.sheet==='fighter-female-front-idle')def.sheet='fighter-female-front-hit';
+ const {sheet,r}=crop(def);let [x,y,w,h]=r;if(!full){const id=unit.foeType||unit.species,wide=['wolf','alpha','crocodile','krokk','leopard','greatBear','bearCub','soulHound'].includes(id),flying=['bat','racule'].includes(id);if(wide||flying||id==='bird'||id==='darktree'){const size=Math.min(w,h*(wide?.65:.62)),center=x+w*(wide?.76:id==='bird'?.72:.5);x=Math.max(r[0],Math.min(r[0]+r[2]-size,center-size/2));w=size;y+=h*(id==='alpha'?.12:wide?.3:flying?.28:id==='bird'?.05:.25);h*=wide?.65:.6;}else{const center=x+w*.48;w=Math.min(w,h*.52);x=center-w/2;h*=.41;y+=r[3]*.015;}}
  const position=(start,total,size)=>total===size?0:start/(total-size)*100;
- return `<span class="actor-art ${full?'actor-full':'actor-portrait'}" data-actor-sheet="${def.sheet}" data-actor-id="${unit.classId||unit.foeType||unit.species||unit.id||'guard'}" aria-hidden="true" style="background-size:${sheet.width/w*100}% ${sheet.height/h*100}%;background-position:${position(x,sheet.width,w)}% ${position(y,sheet.height,h)}%;--actor-ratio:${w/h}"></span>`;
+ return `<span class="actor-art ${full?'actor-full':'actor-portrait'}" data-actor-sheet="${def.sheet}" data-actor-id="${unit.classId||unit.foeType||unit.species||unit.id||'guard'}" aria-hidden="true" style="${def.classBase?`background-image:url('assets/actor-${def.sheet}.webp');`:''}background-size:${sheet.width/w*100}% ${sheet.height/h*100}%;background-position:${position(x,sheet.width,w)}% ${position(y,sheet.height,h)}%;--actor-ratio:${w/h}"></span>`;
 }
 function fxTexture(g,index,x,y,size,alpha=1,angle=0){const im=texture('effects');if(!im)return false;const sheet=ATLAS.effects,r=sheet.rects[Math.max(0,Math.min(15,index))];g.save();g.translate(x,y);g.rotate(angle);g.globalAlpha*=clamp(alpha);g.drawImage(im,r[0],r[1],r[2],r[3],-size/2,-size/2,size,size);g.restore();return true;}
 root.RemnantActors={ATLAS,CLASS_ROWS,NPC_INDEX,FOE_INDEX,MONSTER_RIGS,monsterRig,actionFor,identity,heightFor,motion,layout:spriteLayout,groundMetrics,actorShadow,indicator,hitTest,draw,html,combatPortrait,npcPortrait,portraitHTML,texture,fxTexture,reduced};
@@ -11945,7 +12153,7 @@ function create(bridge){
  function regionMenu(){$('#location-list').classList.remove('test-teleport-list');const regions=Object.values(W.REGIONS);$('#location-title').textContent='Chọn vùng đất';$('#location-breadcrumb').textContent='THÁM HIỂM / VÙNG ĐẤT';$('#location-intro').textContent='Chọn vùng đất để xem những địa điểm có thể thám hiểm.';$('#location-back').hidden=true;$('#location-list').hidden=true;$('#location-list').replaceChildren();$('#region-list').hidden=false;$('#region-list').innerHTML=regions.map(r=>`<button class="location-card region-card" data-region="${r.id}"><span class="location-art">${artwork('solgaard')}</span><span class="location-copy"><b>${r.name}</b><small>${r.levelLabel}</small><span>Khám phá vùng đất →</span></span></button>`).join('');$('#region-list').querySelectorAll('[data-region]').forEach(b=>b.onclick=()=>showRegion(b.dataset.region));}
  function showRegion(id){const region=W.REGIONS[id];if(!region)return;$('#region-list').hidden=true;$('#location-list').hidden=false;$('#location-back').hidden=false;$('#location-title').textContent=region.name+' · '+region.levelLabel;$('#location-breadcrumb').textContent='THÁM HIỂM / '+region.name;$('#location-intro').textContent='Chọn địa điểm để tiếp tục hành trình.';$('#location-list').innerHTML=region.zones.map(id=>W.ZONES[id]).map(z=>{const access=W.zoneAccess(bridge.profile(),z.id),card=`<button class="location-card ${z.id===zone.id?'current-zone':''}" data-zone="${z.id}" ${access.allowed?'':'disabled aria-disabled="true"'}><span class="location-art">${artwork(z.id)}</span><span class="location-copy"><b>${z.name}</b><small>${z.levelLabel}</small><span>${access.allowed?z.subtitle+' →':'Đang khóa · '+access.reason}</span></span></button>`;return access.allowed?card:`<div class="locked-location" tabindex="0" data-tooltip-heading="${esc(z.name)}" data-tooltip="${esc(access.reason)}">${card}</div>`;}).join('');drawer.querySelectorAll('[data-zone]').forEach(b=>b.onclick=()=>enterZone(b.dataset.zone));$('#location-list button')?.focus();}
  function showLocations(){if(storyLocked||!ensure())return;cancelPan();path=[];destination=null;pointer=null;root.RemnantUI.announcePopup('location-drawer');locationFocus=document.activeElement;regionMenu();drawer.hidden=false;$('#close-locations').focus();}
- function enterZone(id,{arrivalPortalId=null,arrivalCoachId=null,arrivalNpcId=null,testTeleport=false,partyExit=false}={}){if(!partyExit&&bridge.party?.room){bridge.party.open();return false;}if(storyLocked||!W.ZONES[id]||!ensure())return;const p=bridge.profile(),bypass=testTeleport&&p.testServer===true;if(testTeleport&&(!bypass||bridge.travelReason?.()))return false;const access=W.zoneAccess(p,id);if(!access.allowed&&!bypass)return bridge.notify(access.reason);cancelPan();persist();const nextState={...state,flow:id===state.zoneId?state.flow:undefined,clockOffset:0,tombLevel:W.ZONES[id].dungeon?(id===state.zoneId?state.tombLevel||p.level:p.level):null,seeds:{...state.seeds},positions:{...state.positions}},nextZone=id!==state.zoneId?W.regenerate(nextState,id):W.getZone(nextState,id),point=arrivalCoachId||arrivalNpcId?W.coachArrival(nextZone,arrivalCoachId||arrivalNpcId):arrivalPortalId?W.portalArrival(nextZone,arrivalPortalId):{...nextState.positions[id]};if(!point)return bridge.notify('Không có vị trí dịch chuyển an toàn.');state=nextState;state.zoneId=id;zone=W.visitZone(state);player=point;path=[];destination=null;drawer.hidden=true;mini.hidden=true;closeModal();root.RemnantUI.hideTooltip();resetScene();resize();center();persist();render();frameEl.focus();return true;}
+ function enterZone(id,{arrivalPortalId=null,arrivalCoachId=null,arrivalNpcId=null,testTeleport=false,partyExit=false}={}){if(!partyExit&&bridge.party?.room){bridge.party.open();return false;}if(storyLocked||!W.ZONES[id]||!ensure())return;const p=bridge.profile(),bypass=testTeleport&&p.testServer===true;if(testTeleport&&(!bypass||bridge.travelReason?.()))return false;const access=W.zoneAccess(p,id);if(!access.allowed&&!bypass)return bridge.notify(access.reason);cancelPan();persist();const nextState={...state,flow:id===state.zoneId?state.flow:undefined,clockOffset:0,tombLevel:W.ZONES[id].dungeon?(id===state.zoneId?state.tombLevel||p.level:p.level):null,seeds:{...state.seeds},positions:{...state.positions}},nextZone=id!==state.zoneId?W.regenerate(nextState,id):W.getZone(nextState,id),point=arrivalCoachId||arrivalNpcId?W.coachArrival(nextZone,arrivalCoachId||arrivalNpcId):arrivalPortalId?W.portalArrival(nextZone,arrivalPortalId):{...nextState.positions[id]};if(!point)return bridge.notify('Không có vị trí dịch chuyển an toàn.');if(visible)root.RemnantSFX.mapMusic(nextZone);state=nextState;state.zoneId=id;zone=W.visitZone(state);player=point;path=[];destination=null;drawer.hidden=true;mini.hidden=true;closeModal();root.RemnantUI.hideTooltip();resetScene();resize();center();persist();render();frameEl.focus();return true;}
  function showTestLocations(onTravel){
   if(bridge.profile()?.testServer!==true||storyLocked||bridge.travelReason?.()||!ensure())return false;
   cancelPan();path=[];destination=null;pointer=null;root.RemnantUI.announcePopup('location-drawer');locationFocus=document.activeElement;
@@ -12154,7 +12362,10 @@ function create(bridge){
    options.append(button);
   }
  }
- function interact(id){if(bridge.party?.follower){const e=entities().find(a=>a.id===id);if(e?.kind==='chest'&&Math.hypot(e.x-player.x,e.y-player.y)<3)return openModal(e);if(e?.id===zone.dungeon?.insideNpc&&Math.hypot(e.x-player.x,e.y-player.y)<3)return openModal(e);return bridge.notify('Trưởng nhóm dẫn đường và chọn bãi quái.');}if(storyLocked||!ensure()||!visible||!drawer.hidden||!modal.hidden||!mini.hidden)return;const e=entities().find(e=>e.id===id);if(!e)return;if(e.kind==='portal'){const access=W.zoneAccess(bridge.profile(),e.destination);if(!access.allowed)return bridge.notify(access.reason);}const route=W.approach(zone,player,e);if(!route)return bridge.notify('Không có đường đi tới vị trí này.');path=route;destination=e;if(!path.length)arrive();}
+ function interact(id){if(bridge.party?.follower){const e=entities().find(a=>a.id===id);if(e?.kind==='chest'&&Math.hypot(e.x-player.x,e.y-player.y)<3)return openModal(e);if(e?.id===zone.dungeon?.insideNpc&&Math.hypot(e.x-player.x,e.y-player.y)<3)return openModal(e);return bridge.notify('Trưởng nhóm dẫn đường và chọn bãi quái.');}if(storyLocked||!ensure()||!visible||!drawer.hidden||!modal.hidden||!mini.hidden)return;const e=entities().find(e=>e.id===id);if(!e)return;if(e.kind==='portal'){const access=W.zoneAccess(bridge.profile(),e.destination);if(!access.allowed)return bridge.notify(access.reason);}const route=W.approach(zone,player,e);if(!route)return bridge.notify('Không có đường đi tới vị trí này.');path=route;destination=e;
+  if(!path.length)arrive();
+  else if(e.kind==='portal')root.RemnantSFX.prepareMapMusic(W.ZONES[e.destination]);
+ }
  function arrive(){const e=destination;destination=null;if(!e)return;
   if(e.kind==='encounter'&&zone.dungeon&&bridge.party?.running){
    persist();bridge.fight({...e,zoneId:zone.id});return;
@@ -12597,6 +12808,7 @@ function forestVisual(skill,actor){
  return {forestType:type,forestMove:clip.names[row],forestColor:palette[type][row-2],forestFacing:actor.fxFacing||1};
 }
 function describe(skill,actor={}){
+ if(skill?.psychicFollow)skill={...skill,id:'attack'};
  const ironId=skill.id?.startsWith('wrathnar-')?skill.id.slice(9):skill.id==='attack'&&(skill.ownerId==='wrathnar'||actor.companionId==='wrathnar')?'attack':null;
  const somnusId=skill.id?.startsWith('sativa-')?skill.id.slice(7):skill.id==='attack'&&(skill.ownerId==='sativa'||skill.mutantPoison)?'attack':null;
  const talosId=skill.id?.startsWith('zagreus-')?skill.id.slice(8):skill.id==='attack'&&(skill.ownerId==='zagreus'||skill.electricCharge)?'attack':null;
@@ -12619,7 +12831,13 @@ function duration(def,phase){
  const ms=(def.forestMove==='pounce'||def.forestMove==='dive')&&phase==='transit'?420:def.ironId&&phase==='transit'?(def.ironId==='crash'?320:420):def.ironId&&phase==='recover'?260:def.talosId==='shock'&&phase==='travel'?300:def.talosId==='step'&&phase==='transit'?240:def.rosePetals?910:def.robinId==='dance'&&phase==='impact'?820:def.lifeRay?680:def.tideId==='reflux'&&phase==='travel'?620:phase==='transit'&&def.skillId==='paladin-leap'?420:phase==='recover'?(def.monsterAction?220:160):phase==='cast'?(anticipation[def.monsterAction]||240):phase==='impact'?(['meteor','bloodmoon','quake'].includes(def.style)?760:520):def.style==='meteor'?500:def.style==='lightning'?170:MELEE.has(def.style)?280:SUPPORT.has(def.style)?300:420;
  return reduced()?Math.min(ms,110):ms;
 }
-function entry(def,from,to,phase,now,speed=1){const point=(p,fallback)=>({x:Number.isFinite(p?.x)?p.x:Number.isFinite(fallback?.x)?fallback.x:0,y:Number.isFinite(p?.y)?p.y:Number.isFinite(fallback?.y)?fallback.y:0});return {...def,type:'skill-fx',phase,start:now,duration:((def.banditId||def.ravenId==='slash'||def.tideId==='step')&&phase==='transit'?Math.hypot(to.x-from.x,to.y-from.y)*165:duration(def,phase))/Math.max(.1,speed||1)/(phase==='travel'&&def.skillId==='wizard-fangshards'?2:1),a:point(from,to),b:point(to,from)};}
+function entry(def,from,to,phase,now,speed=1){
+ // Each pincer sweep is centred on its own source, even with a separate aim point.
+ if(def.lionId==='pincer'){
+  def={...def,area:true,ground:true};
+  to=from||to;
+ }
+ const point=(p,fallback)=>({x:Number.isFinite(p?.x)?p.x:Number.isFinite(fallback?.x)?fallback.x:0,y:Number.isFinite(p?.y)?p.y:Number.isFinite(fallback?.y)?fallback.y:0});return {...def,type:'skill-fx',phase,start:now,duration:((def.banditId||def.ravenId==='slash'||def.tideId==='step')&&phase==='transit'?Math.hypot(to.x-from.x,to.y-from.y)*165:duration(def,phase))/Math.max(.1,speed||1)/(phase==='travel'&&def.skillId==='wizard-fangshards'?2:1),a:point(from,to),b:point(to,from)};}
 function statusDef(type,actor={}){if(['zagCharge','zagRing','zagField','zagChain','zagStorm','zagMagnet'].includes(type))return {statusType:type,style:type==='zagMagnet'?'chain':'lightning',color:'#b49af6',radius:0,area:false,self:true,ground:false};if(['wrathStand','wrathLine','wrathDread','wrathMight'].includes(type))return {statusType:type,style:type==='wrathDread'?'curse':type==='wrathStand'?'armor':'shield',color:'#f2cf82',radius:0,range:0,area:false,self:true,ground:false};if(['robinEscape','robinBreath','robinShadow','robinPursuit'].includes(type))return {statusType:type,style:type==='robinShadow'?'mirage':type==='robinEscape'?'evade':type==='robinBreath'?'blessing':'precision',color:'#f47e9f',radius:0,area:false,self:true,ground:false};if(['mindBurden','mindFatigue','mindSkillLock','stolenMemory','nightmareVessel','nightmareLink'].includes(type))return {statusType:type,style:{mindBurden:'chain',mindFatigue:'slow',mindSkillLock:'silence',stolenMemory:'mastery',nightmareVessel:'curse',nightmareLink:'shield'}[type],color:'#99baff',radius:0,range:0,area:false,self:true,ground:false};if(type.startsWith('threat:'))type='threat';if(['waterMark','waterHarmony','lifeFlow','tidalForce'].includes(type))return {statusType:type,style:type==='lifeFlow'?'heal':type==='tidalForce'?'blessing':type==='waterHarmony'?'shield':'frost',color:'#7fdbea',radius:0,range:0,area:false,self:true,ground:false};const d=STATUS[type]||['arcane','white'];if(['electricShock','thunderArmor','stormStride','stormCollision'].includes(type))return {statusType:type,style:type==='thunderArmor'?'armor':type==='stormStride'?'step':'lightning',color:'#b598f3',radius:0,range:0,area:false,self:true,ground:false};return {statusType:type,style:type==='shield'&&actor.classId==='Warlock'?'bloodshield':type==='shield'&&actor.classId==='Paladin'?'shield':d[0],color:type==='shield'&&(actor.archetype==='mage'||actor.id==='mage')?COLORS.shadow:type==='shield'&&actor.classId==='Warlock'?COLORS.blood:type==='shield'&&actor.classId==='Paladin'?COLORS.gold:COLORS[d[1]],radius:0,range:0,width:1,angle:Math.PI/3,area:false,self:true,ground:false};}
 function ring(g,x,y,r,color,width=2){g.strokeStyle=color;g.lineWidth=width;g.beginPath();g.arc(x,y,Math.max(.1,r),0,TAU);g.stroke();}
 function ellipse(g,x,y,rx,ry,color){g.fillStyle=color;g.beginPath();g.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,TAU);g.fill();}
@@ -12839,21 +13057,58 @@ function statusBurst(g,e,p,S){
  g.restore();
 }
 function drawPsychicAnchor(g,unit,anchor,now,S,selected=false,available=true,floorY=1){
- const phase=reduced()?0:now/1000,x=anchor.x*S,y=anchor.y*S,scale=S/60;
- const tint=available?(selected?'#fff196':'#bca3ff'):'#ed997c';
- g.save();g.translate(x,y);g.scale(scale,scale);g.shadowBlur=0;
- light(g,0,0,31,tint);ring(g,0,0,18,tint,1.5);
+ const t=reduced()?0:now/1000,scale=S/60,lit=available&&selected;
+ const tint=!available?'#f49776':lit?'#ffde84':'#b398ff',core=lit?'#fff4bf':'#c3faff';
+ g.save();g.translate(anchor.x*S,anchor.y*S);
+ // Cancel the arena projection before drawing the upright sword and actor-style footprint.
+ g.scale(scale,scale/floorY);g.shadowBlur=0;
+ g.save();g.scale(1,.5);
+ g.fillStyle='#140d30ad';g.beginPath();g.arc(0,0,19,0,TAU);g.fill();
+ light(g,0,0,30,tint);ring(g,0,0,15,tint+'99',.9);
+ g.rotate(t*.45);g.shadowColor=tint;g.shadowBlur=4*scale;
  for(let i=0;i<4;i++){
-  const a=i*TAU/4+phase*.7;
-  shard(g,Math.cos(a)*19,Math.sin(a)*19,selected?7:4,tint,a+Math.PI/2);
+  g.rotate(TAU/4);g.strokeStyle=tint;g.lineWidth=lit?2.2:1.5;
+  g.beginPath();g.arc(0,0,19,.14,TAU/4-.14);g.stroke();
+  shard(g,19,0,lit?5:3.8,lit?'#fff8cb':'#f4eaff',Math.PI/2);
  }
- g.scale(1,1/floorY);g.translate(0,-29+Math.sin(phase*2)*2);light(g,0,-7,32,tint);
- const grad=g.createLinearGradient(-5,-28,5,13);grad.addColorStop(0,'#f5ffff');grad.addColorStop(.45,'#aebce4');grad.addColorStop(.5,'#f8f7ff');grad.addColorStop(1,'#615c9a');
- g.fillStyle=grad;g.beginPath();g.moveTo(0,-33);g.lineTo(5,-17);g.lineTo(4,1);g.lineTo(0,10);g.lineTo(-4,1);g.lineTo(-5,-17);g.closePath();g.fill();
- line(g,0,-29,0,6,'#ddfbff',.8);g.strokeStyle='#cebbf8';g.lineWidth=2;g.beginPath();g.moveTo(-10,11);g.lineTo(-6,6);g.lineTo(0,9);g.lineTo(6,6);g.lineTo(10,11);g.stroke();line(g,0,10,0,22,'#8476ac',3);shard(g,0,9,4,'#9ce8f7');
- for(let i=0;i<2;i++){const a=i*Math.PI+phase*.6;g.strokeStyle='#b4a0e866';g.lineWidth=.8;g.beginPath();g.ellipse(0,-8,12,25,a*.12,a,a+Math.PI);g.stroke();}
+ g.restore();
+ light(g,0,0,8,tint);
+ g.translate(0,-6+1.7*Math.sin(t*2.2));
+ light(g,0,-27,28,tint,.8);
+ for(let i=0;i<6;i++){
+  const p=(i/6+t*.32)%1;
+  g.save();g.globalAlpha*=Math.sin(p*Math.PI)*.9;
+  shard(g,(i%2?1:-1)*(6+7*p+Math.sin(i+t*2)*2),-p*44,1.8,core);g.restore();
+ }
+ const facet=(color,...pts)=>{
+  g.fillStyle=color;g.beginPath();g.moveTo(pts[0],pts[1]);
+  for(let i=2;i<pts.length;i+=2)g.lineTo(pts[i],pts[i+1]);
+  g.closePath();g.fill();
+ };
+ const blade=g.createLinearGradient(0,-40,0,0);
+ blade.addColorStop(0,'#393084');blade.addColorStop(.38,'#8262f4');blade.addColorStop(.8,'#93dcff');blade.addColorStop(1,'#ffffff');
+ g.shadowColor=tint;g.shadowBlur=7*scale;
+ facet('#f4fcff',0,0,-4,-19,-5,-33,0,-41,5,-33,4,-19);
+ g.shadowBlur=0;
+ facet(blade,0,-1,-3,-20,-4,-33,0,-40,4,-33,3,-20);
+ facet('#38267799',0,-2,0,-39,4,-33,3,-20);
+ facet(core,0,-3,-.7,-25,0,-32,.7,-25);
+ line(g,0,-41,0,-54,'#30204c',4);
+ line(g,-.6,-42,-.6,-54,'#b8b2e2',1.3);
+ for(let i=0;i<3;i++)line(g,-2,-46-i*2.5,2,-47-i*2.5,tint,.9);
+ shard(g,0,-54,5,tint);shard(g,0,-54,2.7,core);
+ for(const side of [-1,1]){
+  g.save();g.scale(side,1);
+  facet('#261942',0,-42,8,-43,16,-49,13,-40,7,-37,10,-31,1,-37);
+  facet(lit?'#d69742':'#8577ba',1,-41,9,-42,15,-48,12,-40,6,-38,9,-32,2,-37);
+  facet('#fff9ef',1,-41,9,-42,15,-48,11,-41,5,-39);
+  facet('#e5dfff',2,-39,9,-32,3,-36,6,-29,0,-34);
+  g.restore();
+ }
+ shard(g,0,-39,8,'#39275c');shard(g,0,-39,6.5,lit?'#ffbf56':'#83acff');
+ light(g,0,-40,9,core);shard(g,0,-40,4,'#ffffff');
  g.font='bold 12px "Be Vietnam Pro",sans-serif';g.textAlign='center';g.fillStyle=tint;
- g.shadowColor='#11082d';g.shadowBlur=4;g.fillText(!available?'Ngoài tầm':selected?'◆ Tâm Kiếm':'Tâm Kiếm',0,-44);g.restore();
+ g.shadowColor='#11082d';g.shadowBlur=4;g.fillText(!available?'Ngoài tầm':lit?'◆ Tâm Kiếm':'Tâm Kiếm',0,-67);g.restore();
 }
 function drawPsychicWire(g,wire,now,S){
  const phase=reduced()?0:now/1600,ax=wire.a.x*S,ay=wire.a.y*S,bx=wire.b.x*S,by=wire.b.y*S;
@@ -15808,6 +16063,7 @@ function martialTrails(g,e,p,S,floor=false){
   }
   if(id==='pincer'||id==='aegis'){
    const R=e.radius*S*(travel?.4+.6*t:1);
+   if(id==='pincer'&&travel)ring(g,x,y,e.radius*S,c+'a8',1.5);
    g.save();g.translate(X,Y);g.beginPath();g.arc(0,0,R,0,TAU);g.clip();
    light(g,0,0,R,c);seal(0,0,R,1,16);
    if(id==='pincer'){
@@ -17922,7 +18178,7 @@ function uprightArea(e){
  if(!cast&&(e.phase!=='travel'||e.shape||e.forestType==='tattankhamun'&&e.forestMove==='wrath'||e.forestType==='tombBrawler'&&e.forestMove==='smash'||e.forestMove==='pack'||e.forestMove==='command'||e.forestMove==='slam'||e.forestType==='failedSubject'&&e.forestMove==='roar'||e.forestType==='transcendentMachine'&&e.forestMove==='pulse'))return false;
  return !!(e.forestMove||e.ravenId||e.robinId||e.casterFamily==='Wizard'||e.songId||e.dreamId||cast&&(e.ironId||e.tideId||e.lionId));
 }
-root.RemnantVFX={uprightArea,behindActor,roseTrail,drawPsychicAnchor,drawPsychicWire,drawMindField,BUFF_BODY,BODY_STATUS,statusBody,statusGeometry,companionFields,CATALOG,STATUS,COLORS,describe,statusDef,duration,entry,render,martialFloor,rangerMist,demonWard,pose,actor,ground,reduced};
+root.RemnantVFX={volleyInterval:90,uprightArea,behindActor,roseTrail,drawPsychicAnchor,drawPsychicWire,drawMindField,BUFF_BODY,BODY_STATUS,statusBody,statusGeometry,companionFields,CATALOG,STATUS,COLORS,describe,statusDef,duration,entry,render,martialFloor,rangerMist,demonWard,pose,actor,ground,reduced};
 })(globalThis);
 
 ;
@@ -19243,6 +19499,104 @@ function instrument(ctx,name){
  function cracks(start,n,gain){
   for(let i=0;i<n;i++)air(start+i*i*.43/(n*n),.018+.05*Math.abs(noise()),3600+noise()*2200,860,gain*(1-i/n),.015);
  }
+ // Short rising resonances in the wake of individual drops. Spread a spray
+ // over the receding phase so that a sheet of water breaks into fine foam.
+ function droplet(start,f,len,gain){
+  layer(start,len,(t,x)=>gain*Math.exp(-5*x)*Math.sin(tau*f*t*(1+.21*x+.38*x*x)));
+  air(start,len*.42,Math.min(6100,f*2.7),f,.32*gain,.035);
+ }
+ function spray(start,duration,count,gain,pitch=1){
+  for(let i=0;i<count;i++){
+   const x=(i+.5+.48*noise())/count,at=start+duration*x*x;
+   const f=pitch*(350+1050*x+260*noise());
+   droplet(at,f,.043+.048*Math.abs(noise()),gain*(1-.74*x)*(.7+.3*noise()));
+   air(at,.021+.029*Math.abs(noise()),2900+noise()*1900,690,gain*(1-x),.06);
+  }
+ }
+ // Soft voiced harmonics, with a slow pitch drift and breath at the edges.
+ function hum(at,f,len,gain,bend=0){
+  layer(at,len,(t,x)=>{
+   const p=tau*(f*t+bend*t*x*.5)+.11*Math.sin(tau*4.7*t);
+   const envelope=Math.sin(Math.PI*x)**1.65;
+   return gain*envelope*(Math.sin(p)+.36*Math.sin(2*p)+.18*Math.sin(3*p)+.05*Math.sin(6*p));
+  });
+ }
+ // Breath through moving vowel resonances. The second voice drifts against
+ // the first, then vanishes into the pitched wake of the projectile.
+ function revenant(at,len,f,bend,gain,attack=.21){
+  let phi=0,low=0,band=0;
+  layer(at,len,(t,x)=>{
+   const rise=Math.sin(Math.PI*x),sweep=Math.sin(Math.PI*Math.min(1,x/attack)*.5);
+   const hz=f*(1+.014*Math.sin(t*31)+.006*Math.sin(t*43))+bend*(1-(1-x)**3);
+   phi+=tau*hz/rate;
+   const tone=Math.sin(phi)+.5*Math.sin(2*phi+.15*Math.sin(27*t))+.25*Math.sin(3*phi);
+   const k=2*Math.sin(Math.PI*(810+1250*rise)/rate);
+   low+=k*band;band+=k*(noise()-low-.23*band);
+   return gain*sweep*sweep*(1-x)**1.6*(tone+.48*Math.sin(phi*1.028+.5)+.23*band);
+  });
+ }
+ // Tiny air pockets bursting at different depths in a viscous brew.
+ function ferment(at,len,n,base,gain){
+  for(let i=0;i<n;i++){
+   const p=(i+.45+.43*noise())/n,f=base*(1+.63*noise()+p*.47);
+   const start=at+len*p,life=.038+.044*Math.abs(noise());
+   layer(start,life,(t,x)=>gain*(1-.53*p)*Math.exp(-5*x)*
+    Math.sin(tau*t*f*(.67+1.24*x-.51*x*x)+.36*Math.sin(tau*t*f*2.1)));
+   air(start,life*.8,1350+f,450,gain*.42,.07,.42);
+  }
+ }
+ // Sativa's close, low male invocation. A rough glottal pulse through
+ // three moving vowel resonances, with a short exhaled consonant.
+ function murmur(at,len,hz,bend,gain){
+  let phase=0,jitter=0;
+  const mouth=[[0,0],[0,0],[0,0]];
+  function formant(i,input,f,bw){
+   const m=mouth[i],k=2*Math.sin(Math.PI*f/rate);
+   m[0]+=m[1]*k;m[1]+=k*(input-m[0]-bw*m[1]);return m[1];
+  }
+  layer(at,len,(t,x)=>{
+   const v=Math.sin(Math.PI*x)**1.45,n=noise();
+   jitter=.989*jitter+.011*n;
+   phase+=tau*(hz+bend*x+5*v)*(1+.013*Math.sin(32*t)+.18*jitter)/rate;
+   const pulse=Math.max(0,Math.sin(phase))**5;
+   const glottis=(pulse-.17)*(1+.19*Math.cos(.5*phase))+.043*n;
+   const throat=formant(0,glottis,325+315*v,.21)+.55*formant(1,glottis,815+310*v,.16)
+    +.24*formant(2,glottis,2370-260*v,.12);
+   return gain*Math.sin(Math.PI*x)**.85*Math.tanh(1.25*throat+.31*Math.sin(phase));
+  });
+  air(at,len*.28,3050,690,gain*.46,.26,.46);
+  air(at+len*.63,len*.49,1870,380,gain*.35,.19,.34);
+ }
+ // A rough laryngeal pulse train with subharmonics, two mouth resonances
+ // and turbulent breath. Pitch, throat opening and rasp vary by action.
+ function houndVoice(at,len,pitch,open,rasp,gain){
+  let phi=0,drift=0,l1=0,b1=0,l2=0,b2=0;
+  layer(at,len,(t,x)=>{
+   const v=open(x),n=noise();
+   drift=.993*drift+.007*n;
+   phi+=tau*pitch(x)*(1+drift*.9+.024*Math.sin(t*51))/rate;
+   const pulse=Math.max(0,Math.sin(phi+.27*Math.sin(phi*.501)))**4;
+   const throat=(pulse-.1875)*(1+rasp*(.65*Math.sin(phi*.498)+.44*Math.sin(phi*.328)+.58*n));
+   const breath=throat+rasp*n*.14;
+   l1+=(.056+.078*v)*b1;b1+=(.056+.078*v)*(breath-l1-.32*b1);
+   l2+=(.18+.16*v)*b2;b2+=(.18+.16*v)*(breath-l2-.26*b2);
+   return gain*Math.tanh(1.5*(b1+.55*b2+.22*Math.sin(phi)+.22*rasp*Math.sin(.5*phi)))*
+    Math.min(1,30*x,7*(1-x));
+  });
+ }
+ // Paired psionic edges: a moving harmonic centre, breath and a detuned
+ // afterimage. The second blade bends in the opposite direction.
+ function soul(at,len,low,high,gain,attack=.14){
+  let phi=0;
+  layer(at,len,(t,x)=>{
+   const bend=1-(1-x)**4;
+   phi+=tau*(low+(high-low)*bend)/rate;
+   const env=Math.sin(Math.PI*.5*Math.min(1,x/attack))**2*(1-x)**2;
+   const wave=phi+.15*Math.sin(37*t)+.9*(1-x)**5*Math.sin(phi*2);
+   return env*gain*(Math.sin(wave)+.47*Math.sin(wave+15*t)+
+    .38*Math.sin(2*wave-11*t)+.16*Math.sin(3*wave+6*t));
+  });
+ }
  // Voiced breath through three vocal-tract resonances. Separate contours for effort and pain.
  function voice(female,pain){
   const len=pain ? 0.32:.245,base=female?208:122,scale=female?1.22:1;
@@ -19319,6 +19673,475 @@ function instrument(ctx,name){
    air(.24,.65,3530,731,.31,.36);break;
   case 'spellHit':
    thump(0,93,.75);air(.01,.18,1480,225,.67,.04);break;
+  // Rogue: close, dry transients. No resonant metal or heavy impact tail.
+  case 'rogueSleeve':
+   for(let i=0;i<7;i++)air(.017*i,.058,1900+noise()*900,520,.38,.29);
+   air(.018,.19,515,138,.52,.24);break;
+  case 'rogueSlice':
+   air(0,.145,660,4300,.62,.43);air(.042,.119,4120,580,.73,.18);
+   air(.028,.155,950,172,.91,.41,.38);break;
+  case 'rogueFlick':
+   air(0,.051,3200,1150,.43,.06);
+   air(.022,.23,4180,780,.45,.18,.28);
+   layer(.018,.207,(t,x)=>.095*Math.sin(tau*t*(1980-650*x))*Math.sin(Math.PI*x)**2);
+   break;
+  case 'rogueSwarm':case 'rogueFan':{
+   const count=name==='rogueFan'?7:12;
+   for(let i=0;i<count;i++){
+    const t=i*.31/count,high=3550+noise()*1200;
+    air(t,.086,high,890,.48,.15,.31);
+    air(t+.014,.095,1140+noise()*480,350,.37);
+   }
+   air(0,.43,420,1480,.51,.42);break;}
+  case 'roguePierce':case 'rogueDeep':{
+   // A small surface snap, a damped body, then a close cluster of wet clicks.
+   const deep=name==='rogueDeep';
+   air(0,.033,5100,1240,.49,.035);
+   air(.005,.076,1830,320,.88,.04,.54);
+   air(.013,deep ? .18:.123,575,105,.95,.065,.4);
+   note(.008,deep?78:112,deep ? .21:.14,.49,124);
+   for(let i=0;i<(deep?13:8);i++){
+    const t=.012+i*.008+noise()*.003;
+    air(t,.022+.014*Math.abs(noise()),830+noise()*500,245,.57,.055,.34);
+    note(t+.003,180+noise()*88,.027,.25,350+noise()*210);
+   }
+   break;}
+  case 'rogueFade':
+   // A release of pressure and cloth settling, even for critical kills.
+   air(0,.26,1520,380,.34,.38,.42);air(.078,.38,670,96,.51,.2);
+   note(.044,89,.36,.19,58);break;
+  case 'rogueShade':
+   air(0,.39,310,2110,.52,.61,.31);air(.128,.41,1840,167,.46,.16,.3);
+   for(const f of [163,170,247])layer(.055,.62,(t,x)=>
+    .13*Math.sin(tau*f*t*(1.24-.33*x))*Math.sin(Math.PI*x)**2);
+   break;
+  case 'roguePowder':
+   air(0,.059,1640,230,.8,.05);note(.004,93,.19,.32,153);
+   air(.015,.52,680,194,.88,.16);air(.05,1.15,3560,394,.45,.13);
+   for(let i=0;i<14;i++)air(.047+i*.039,.22,1800+noise()*1100,400,.27*(1-i/14),.31);
+   break;
+  case 'rogueVenom':
+   air(0,.38,3750,1270,.22,.22);
+   for(let i=0;i<7;i++){
+    const t=.014+i*i*.009;
+    note(t,440+noise()*220,.077,.16,-194);air(t,.041,1980,610,.21,.06);
+   }
+   break;
+  case 'rogueBind':
+   air(0,.32,510,2360,.34,.47,.28);
+   for(const f of [291,295,438])layer(0,.58,(t,x)=>
+    .17*Math.sin(tau*t*f*(.84+.17*x))*Math.sin(Math.PI*x)**2);
+   break;
+  case 'rogueSeal':
+   for(const t of [0,.165]){
+    note(t,73,.25,.38,47);air(t,.129,462,95,.56,.1,.42);
+   }
+   air(.045,.64,1400,176,.21,.45,.27);break;
+  // Wrathnar: haft creak, broad air displacement, then the biting edge.
+  case 'axeGrip':
+   air(0,.17,780,160,.92,.26);note(.008,146,.16,.23,85);
+   steel(.032,338,.09);air(.073,.087,1920,450,.42);break;
+  case 'axeArc':
+   air(0,.42,210,740,2.9,.48,.58);air(.055,.29,480,2450,1.3,.42);
+   air(.127,.21,3100,430,.79,.12);air(.153,.31,460,80,1.85);
+   note(.122,83,.235,.19,180);break;
+  case 'axeBite':
+   air(0,.056,4700,910,.72,.018);cracks(.004,6,.41);
+   thump(.009,71,.94);note(.01,154,.26,.47,126);
+   air(.032,.21,1130,164,.83,.07);steel(.013,297,.24);
+   note(.021,468,.46,.115);note(.025,473,.43,.09);break;
+  case 'axeHook':
+   for(let j=0;j<7;j++)air(.013*j,.064,2700-180*j,650,.53-j*.042,.04);
+   steel(.015,394,.26);air(.04,.35,1230,136,1.02,.18);break;
+  case 'axeRift':
+   thump(0,48,1);cracks(.009,23,.6);air(.012,1.08,355,56,1.56,.04);
+   for(let j=1;j<=8;j++)thump(.035*j+.007*noise(),68+j*7,.36/j);
+   note(.02,62,.88,.42,45);break;
+  case 'axeRampart':
+   steel(0,216,.35);thump(.016,92,.62);steel(.093,322,.24);
+   [146.83,220,440,663].forEach((f,j)=>note(.055+j*.025,f,.94,.24/(1+j*.6),8));break;
+  case 'axeHorn':
+   for(const f of [98,147])for(let j=1;j<=7;j++)
+    note(.013*j,f*j,1.33,.42/Math.pow(j,.8),-f*j*.19);
+   air(0,.83,790,185,.36,.27);note(.21,73.4,.91,.23);break;
+  case 'axeOath':
+   air(0,.57,290,1640,.5,.35);
+   [293.66,440,587.33].forEach((f,j)=>chime(.073*j,f,.23-.036*j,1.15));break;
+  case 'herbBrew':
+   ferment(0,.3,15,550,.38);air(.01,.37,410,1720,.34,.34,.43);
+   hum(.01,179,.38,.16,79);break;
+  case 'herbMist':
+   air(0,.43,490,3700,.52,.31,.4);air(.06,.36,3380,220,.43,.12,.49);
+   ferment(.016,.23,9,782,.27);hum(0,289,.34,.22,-151);break;
+  case 'herbSplash':
+   note(0,96,.32,.55,143);air(0,.2,2200,320,.6,.04,.39);
+   ferment(.008,.29,17,423,.49);air(.08,.38,5170,1040,.15,.2);break;
+  case 'herbMark':
+   droplet(0,624,.13,.51);note(.019,349.23,.48,.38,-24);
+   note(.024,698.46,.34,.17);note(.039,1045,.25,.09);break;
+  case 'herbFull':
+   note(0,88,.79,.6,107);hum(.01,112,.74,.29,-28);hum(.04,153,.83,.23,-30);
+   ferment(.025,.45,19,257,.35);air(.01,.65,2500,340,.29,.19,.35);break;
+  case 'herbTick':
+   ferment(0,.18,8,333,.46);air(0,.29,3620,915,.27,.06,.54);
+   note(.03,124,.24,.25,48);break;
+  case 'herbChant':
+   murmur(0,.48,103,-15,.63);hum(.03,86,.61,.19,-10);break;
+  case 'herbHex':
+   air(0,.52,3700,360,.23,.19,.17);hum(0,147,.62,.28,-49);
+   note(.018,211,.67,.34,73);note(.074,316,.53,.26,-35);
+   note(.13,223,.64,.13,47);break;
+  case 'herbRoot':
+   // Roots tear through earth, followed by fibres tightening.
+   thump(0,68,.51);
+   for(let i=0;i<11;i++){
+    const at=.025+.36*(i/11)**1.5;
+    air(at,.045+.08*Math.abs(noise()),600+350*noise(),2300,.53,.035,.35);
+    note(at,196+noise()*69,.18,.31,80);
+   }
+   air(.14,.55,560,2360,.3,.58,.22);break;
+  case 'herbTether':
+   for(let i=0;i<4;i++){
+    const f=460+i*88;
+    note(i*.052,f,.32,.31,117);note(i*.052,f*1.52,.25,.13);
+    air(i*.052,.082,2790,470,.27,.035,.28);
+   }
+   hum(.02,246,.48,.22,-108);break;
+  case 'herbSpore':
+   for(let j=0;j<5;j++){
+    const at=.043*j;
+    air(at,.26,1600+j*650,640,.23,.24,.49);
+    droplet(at,380+110*j,.097,.19);
+   }
+   cracks(.1,13,.12);break;
+  case 'herbDart':
+   air(0,.16,5100,740,.42,.06,.29);note(.004,524,.18,.27,560);
+   air(.025,.19,830,3920,.29,.12,.33);break;
+  case 'herbDraw':
+   air(0,.46,2700,401,.36,.38,.35);hum(0,141,.42,.37,273);
+   hum(.048,212,.43,.21,409);note(.31,586,.51,.22,-74);break;
+  case 'herbSeal':
+   for(const [i,f] of [196,293.66,392].entries()){
+    note(.057*i,f,.81,.42,-14);note(.057*i,f*2,.47,.13);
+   }
+   air(.01,.52,770,3620,.25,.26,.38);break;
+  case 'herbRebirth':
+   note(0,61,.83,.49,89);air(0,.82,185,1770,.34,.42,.42);
+   hum(.05,92,.86,.34,92);hum(.096,138,.92,.22,138);
+   murmur(.15,.66,91,23,.31);hum(.45,370,.83,.13,14);break;
+  case 'herbWilt':
+   air(0,.65,2560,218,.29,.24,.35);hum(0,220,.6,.26,-158);
+   ferment(.1,.52,12,231,.21);break;
+  case 'herbRupture':
+   thump(0,59,.57);air(.013,.42,1960,166,.59,.04,.27);
+   ferment(.02,.53,32,341,.57);cracks(.056,15,.32);
+   hum(.014,128,.84,.34,-63);murmur(.145,.52,98,-21,.24);break;
+  case 'ravenWhisper':
+   air(0,.45,670,3400,.45,.41,.45);air(.105,.47,4100,1200,.27,.3,.57);
+   revenant(.025,.66,213,64,.31,.28);revenant(.094,.62,346,-55,.16,.23);break;
+  case 'ravenShot':
+   // The muzzle collapses inward; a high dissonant wail follows it.
+   air(0,.13,3300,380,.9,.04,.48);note(0,79,.38,.87,240);
+   revenant(.01,.3,770,-563,.67,.04);
+   revenant(.052,.74,382,-116,.31,.16);hum(.061,324,.58,.1,-79);break;
+  case 'ravenScythe':
+   air(0,.36,610,3640,.65,.36,.45);air(.101,.24,2940,340,.49,.13);
+   revenant(.015,.44,128,356,.42,.25);revenant(.09,.57,502,-303,.35,.16);break;
+  case 'ravenPierce':
+   note(0,84,.34,.71,132);air(0,.15,2450,255,.68,.046,.45);
+   revenant(.006,.36,493,-344,.55,.05);air(.023,.3,1640,230,.38,.14);break;
+  case 'ravenSeize':
+   revenant(0,.87,468,-316,.5,.12);revenant(.045,1.04,566,-374,.32,.13);
+   hum(.18,119,.76,.32,-47);air(.1,.72,1730,250,.42,.19,.36);break;
+  case 'ravenRise':
+   revenant(0,.73,116,246,.35,.4);revenant(.075,.79,178,309,.18,.31);
+   air(0,.65,270,2140,.34,.57,.42);hum(.059,226,.82,.1,109);break;
+  case 'ravenRose':
+   air(0,.64,580,3200,.29,.3,.35);
+   for(const [i,f] of [330,493,659,622].entries())hum(i*.095,f,.58,.22-i*.034,17);
+   for(let j=0;j<10;j++)air(j*.047,.14,3700+800*noise(),1210,.18,.37);
+   break;
+  case 'ravenFire':
+   air(0,.54,1480,115,.92,.12,.53);cracks(.005,13,.45);
+   revenant(.045,.69,287,-186,.29,.12);note(.018,54,.56,.76,130);break;
+  case 'ravenMark':
+   revenant(0,.42,230,238,.45,.18);revenant(.08,.52,577,-119,.27,.125);
+   hum(.04,482,.49,.14,-48);break;
+  case 'houndHowl':
+   houndVoice(.01,1.46,x=>135+174*Math.sin(Math.PI*x**.61)-65*x,x=>.34+.47*Math.sin(Math.PI*x),.29,.74);
+   revenant(.19,1.65,210,83,.22,.29);air(0,1.5,810,211,.25,.17);break;
+  case 'houndSnarl':
+   houndVoice(0,.46,x=>62+34*Math.sin(x*Math.PI)+8*x,x=>.23+.31*x,1.15,.8);
+   air(0,.47,590,310,.52,.13,.4);break;
+  case 'houndBark':
+   houndVoice(0,.326,x=>91+129*Math.sin(Math.PI*x**.54)-33*x,x=>.3+.7*Math.sin(Math.PI*x**.65),.83,.86);
+   air(.026,.33,1770,320,.66,.07);note(.028,92,.25,.55,89);break;
+  case 'houndRush':
+   air(0,.32,453,2020,.67,.15,.49);air(.078,.26,2180,217,.62,.22);
+   revenant(.014,.37,191,-109,.37,.15);break;
+  case 'houndBite':
+   air(0,.094,3120,850,.68,.035);cracks(.004,5,.36);
+   note(0,89,.23,.86,167);air(.011,.172,980,232,.88,.06,.55);
+   houndVoice(.016,.23,x=>129-58*x,x=>.48-.36*x,.98,.46);break;
+  case 'houndLand':
+   thump(0,52,.88);air(0,.57,750,121,.89,.078,.39);cracks(.033,10,.33);
+   note(.032,42,.63,.67,41);revenant(.027,.62,227,-132,.29,.15);break;
+  case 'houndPaws':
+   for(const at of [0,.064]){
+    note(at,114,.115,.48,97);air(at,.1,990,203,.78,.07);air(at,.062,3210,1510,.32,.09);
+   }break;
+  case 'houndHurt':
+   houndVoice(0,.27,x=>166+158*Math.sin(Math.PI*x**.45)-54*x,x=>.59-.33*x,.58,.79);
+   air(.04,.28,1220,467,.36);break;
+  case 'houndFade':
+   houndVoice(0,.71,x=>201+46*Math.sin(x*6)-103*x,x=>.55-.48*x,.43,.42);
+   revenant(.097,1.22,344,-204,.44,.26);air(.19,.86,1430,251,.29,.27);break;
+  case 'soulRise':
+   air(0,.29,510,4450,.45,.33,.49);
+   soul(.017,.33,125,590,.55,.23);soul(.062,.46,285,880,.18);
+   hum(.09,438,.42,.078,9);break;
+  case 'soulDive':
+   air(0,.32,3300,320,.63,.25,.58);
+   soul(.01,.29,825,148,.49,.19);soul(.045,.43,490,220,.3);
+   hum(.046,334,.45,.09,-9);break;
+  case 'soulTouch':
+   // A hollow, pressure-like release, without a metal or flesh impact.
+   air(0,.17,2200,185,.68,.055,.55);
+   soul(0,.19,414,74,.85,.052);soul(.016,.38,660,329,.31,.065);
+   note(.007,96,.27,.64,21);break;
+  case 'soulKindle':
+   air(0,.29,560,1840,.36,.44);
+   soul(.006,.31,167,330,.45,.32);hum(.04,215,.31,.22,9);
+   hum(.019,428,.36,.115,19);break;
+  case 'soulFade':
+   air(0,.52,1620,217,.41,.29,.4);
+   soul(.015,.45,337,111,.33,.19);
+   hum(.046,218,.65,.13,-56);hum(.095,328,.71,.083,-92);break;
+  case 'soulVeil':
+   air(0,.53,290,2400,.35,.62,.39);air(.14,.51,2380,214,.44,.22);
+   hum(0,142,.62,.42,-38);hum(.058,215,.61,.23,-49);
+   soul(.15,.69,662,167,.16,.18);break;
+  case 'soulSever':
+   soul(.005,.36,295,57,.8,.19);soul(.023,.38,1040,208,.37,.16);
+   air(0,.35,3100,270,.64,.14,.58);
+   note(.065,66,.43,.68,91);hum(.06,224,.75,.18,-59);break;
+  case 'soulBloom':
+   for(const [i,f] of [220,330,440,660].entries()){
+    soul(.046*i,.43,f*.83,f,.27,.26);hum(.046*i,f+2,.69,.105,-3);
+   }
+   air(.03,.46,480,1750,.18,.52);break;
+  case 'soulPulse':
+   for(const at of [0,.143]){
+    note(at,69,.32,.93,107);soul(at,.28,231,110,.41,.084);
+    air(at,.21,830,195,.52,.09);
+   }
+   hum(.057,152,.41,.17,16);break;
+  case 'soulDraw':
+   air(0,.54,240,2150,.43,.55,.45);
+   soul(.015,.48,82,331,.36,.48);hum(.06,299,.56,.125,36);
+   soul(.2,.51,313,666,.15,.28);break;
+  // Cynthia: a clear steel edge over a softer, pitched psychic resonance.
+  case 'lionBlade':
+   air(0,.21,530,4250,.81,.38);air(.052,.18,3460,390,.68,.24);
+   layer(.039,.19,(t,x)=>.19*Math.sin(tau*(1470*t-1630*t*t))*Math.sin(Math.PI*x)**2);
+   for(const [f,g] of [[735,.21],[1480,.13],[2513,.09],[4120,.055]])note(.076,f,.4,g,73);
+   break;
+  case 'lionContact':
+   air(0,.083,5800,1010,.58,.03);air(.008,.174,770,150,.85,.06);
+   note(.012,101,.25,.51,125);
+   for(const [f,g] of [[490,.23],[983,.18],[2190,.12],[3530,.09]])note(.013,f,.42,g,-28);
+   break;
+  case 'lionFocus':
+   air(0,.4,970,3350,.27,.37,.35);
+   for(const f of [246.94,370,739.99])hum(0,f,.39,.14,32);
+   break;
+  case 'lionCrown':
+   for(const [i,f] of [246.94,370,493.88,739.99].entries()){
+    note(.061*i,f,.81,.22,-38);hum(.035*i,1.004*f,.86,.09,-2);
+   }
+   air(.065,.64,550,2240,.31,.42);break;
+  case 'lionRoar':
+   // A low, irregular growl under the mane and the blood-lion proc.
+   for(const f of [73,78,147])layer(0,.78,(t,x)=>{
+    const p=tau*f*t*(1.24-.32*x)+.36*Math.sin(96*t);
+    return .24*Math.sin(p+1.6*Math.sin(2*p))*(.75+.25*Math.sin(127*t))*Math.sin(Math.PI*x)**1.3;
+   });
+   air(.055,.73,735,130,.64,.24,.29);air(.11,.57,2490,740,.33,.18);break;
+  case 'lionPush':
+   note(.013,79,.48,.6,187);air(0,.42,1100,128,.91,.06,.41);
+   air(.024,.41,3970,740,.47,.14);note(.064,245,.56,.19,170);break;
+  case 'lionPull':
+   layer(0,.39,(t,x)=>.3*Math.sin(tau*t*(114+196*x))*Math.sin(Math.PI*x*x));
+   air(0,.47,470,2450,.74,.61,.25);air(.075,.38,3150,477,.41,.56);
+   note(.302,88,.26,.38,90);break;
+  case 'lionThread':
+   // Pluck, snap, and two halves of a string ringing out of tune.
+   air(0,.038,5330,1520,.65,.04);
+   for(const f of [659,665,1322,1975])note(0,f,.55,.19,340);
+   for(const f of [328,371])note(.038,f,.62,.24,104);break;
+  case 'lionDrift':
+   air(0,.32,490,2410,.55,.39,.27);air(.076,.29,3200,346,.54,.31);
+   for(const f of [415,421])layer(.02,.36,(t,x)=>
+    .16*Math.sin(tau*t*f*(1.32-.41*x))*Math.sin(Math.PI*x)**2);
+   break;
+  case 'tideDrop':
+   droplet(0,624,.135,.62);droplet(.065,1080,.105,.28);
+   note(.055,1174.66,.52,.093,-69);air(0,.2,2200,630,.18);break;
+  case 'tideCascade':
+   // Falling column, low splash at the foot, then turbulent water and spray.
+   air(0,.28,4500,530,.67,.57,.45);
+   air(.026,.34,1300,145,1.04,.42,.34);
+   layer(0,.185,(t,x)=>.21*Math.sin(tau*t*(460-184*x))*Math.sin(Math.PI*x)**2);
+   air(.122,.52,352,78,1.32,.07,.44);note(.131,69,.47,.53,118);
+   air(.125,.54,1550,390,.84,.065);air(.15,.97,5230,1050,.44,.16);
+   for(let i=0;i<23;i++)air(.14+i*.035,.21,630+430*noise(),180,.62*(1-i/23),.16,.38);
+   spray(.136,.89,142,.29);spray(.37,.79,60,.21,1.27);
+   break;
+  case 'tideStream':
+   air(0,.53,1030,2950,.29,.35);air(.09,.55,720,228,.43,.18,.39);
+   spray(0,.64,74,.18);break;
+  case 'tideSurf':
+   air(0,.88,175,445,.87,.34,.44);air(.12,.91,540,137,.73,.24);
+   air(.23,1.09,2680,580,.47,.13);air(.36,.99,5750,1840,.26,.09);
+   spray(.29,.76,97,.17);break;
+  case 'tideDraw':
+   air(0,.61,2650,370,.53,.41,.27);
+   air(.07,.54,1340,145,.71,.45,.35);
+   for(let i=0;i<39;i++){
+    const x=i/39;
+    droplet(.4*x,1390-1110*x+noise()*114,.068,.075+.12*x);
+   }
+   break;
+  case 'tideBlade':
+   air(0,.23,380,3150,.84,.37,.48);air(.058,.18,4530,510,.56,.31);
+   spray(.066,.22,29,.24,1.19);break;
+  case 'tideSplash':
+   air(0,.084,2480,390,.61,.054);
+   air(.017,.215,570,112,.98,.08,.43);note(.017,112,.18,.39,65);
+   spray(.012,.32,47,.33,.89);break;
+  case 'tideWind':
+   air(0,.54,300,1460,.62,.38,.25);air(.105,.61,2120,287,.51,.25,.45);
+   air(.13,.46,5080,1240,.18,.25);
+   layer(.014,.51,(t,x)=>.12*Math.sin(tau*t*(564+75*Math.sin(Math.PI*x)))*Math.sin(Math.PI*x)**3);
+   break;
+  case 'tideBloom':
+   for(const [at,f] of [[0,392],[.093,587.33],[.21,783.99]]){
+    droplet(at,f,.11,.19);
+    hum(at,f,.97,.11,3);hum(at+.054,f*1.007,.89,.064,-4);
+   }
+   air(.036,.9,690,2500,.18,.42);spray(.2,.78,31,.09);break;
+  case 'scimitar':
+   // Curved sweep with a brief singing edge as the blade passes.
+   air(0,.21,430,2950,.92,.43);air(.06,.21,3800,510,.59,.23);
+   layer(.04,.215,(t,x)=>.16*Math.sin(tau*(1820*t-2700*t*t))*Math.sin(Math.PI*x)**3);
+   note(.098,105,.22,.29,128);break;
+  case 'outlawCoin':
+   // Spinning coin: inharmonic ringing, flutter, then a soft catch.
+   for(const [f,g] of [[1262,.31],[2120,.14],[3195,.09],[4403,.034]]){
+    layer(0,.59,(t,x)=>g*Math.sin(tau*f*t+.21*Math.sin(tau*18*t))*
+     (.71+.29*Math.cos(tau*t*(27-18*t)))*Math.exp(-5*x));
+   }
+   air(0,.044,5300,1400,.26);note(.24,949,.32,.15,14);air(.24,.07,2250,670,.25);break;
+  case 'hookLock':
+   for(const t of [0,.062]){
+    air(t,.045,4900,970,.52,.06);note(t,380+5200*t,.071,.36,105);
+    note(t+.005,1810,.089,.16);
+   }
+   note(.065,121,.105,.41,100);break;
+  case 'hookFlight':
+   thump(0,116,.61);air(.018,.31,3520,710,.61,.13);
+   for(let i=0;i<13;i++){
+    const t=.021+i*.011+i*i*.00098;
+    air(t,.02,4320,2110,.38,.02);note(t,1270-55*i,.032,.17,120);
+   }
+   break;
+  case 'hookReel':
+   // Take up slack, accelerating ratchet, abrupt stop.
+   layer(0,.32,(t,x)=>Math.sin(tau*(112*t+453*t*t)+.54*Math.sin(194*t))*.23*Math.sin(Math.PI*x));
+   air(0,.36,620,3150,.46,.47);
+   for(let i=0;i<14;i++){
+    const t=i*(.033-.00095*i);
+    air(t,.026,2520+110*i,1090,.48,.05);note(t,430+i*31,.039,.21);
+   }
+   note(.304,129,.14,.43,98);air(.305,.1,2650,430,.6);break;
+  case 'bladeCatch':
+   steel(0,787,.43);note(.006,274,.29,.46,71);
+   air(.027,.18,4900,980,.47,.23);note(.08,1105,.36,.13,264);break;
+  case 'outlawDrain':
+   for(let i=0;i<3;i++)layer(i*.064,.34,(t,x)=>
+    .25*Math.sin(tau*((193+i*76)*t+875*t*t))*Math.sin(Math.PI*x)**2);
+   air(0,.44,730,3190,.32,.47);break;
+  case 'dreamBreath':
+   air(0,.59,760,2350,.23,.46,.23);air(.08,.51,2500,740,.13,.34,.34);
+   hum(0,294,.54,.085,55);break;
+  case 'dreamVoice':
+   hum(0,391.99,1.14,.21,-24);hum(.08,393.8,1.26,.16,-28);
+   hum(.29,293.66,1.18,.13,-7);air(.05,1.3,1610,820,.09,.4);break;
+  case 'dreamMirror':
+   for(let i=0;i<4;i++){
+    const f=[880,659.25,932.33,440][i];
+    note(i*.108,f,.79,.26/(1+i*.6),-18);note(i*.108+.05,f*2.01,.54,.056);
+   }
+   air(.04,.73,3900,970,.09,.25);break;
+  case 'dreamPull':
+   hum(0,196,.65,.31,-117);hum(.06,201,.7,.21,-127);
+   air(0,.7,1800,320,.28,.34,.28);note(.26,82,.68,.25,37);break;
+  case 'dreamTouch':
+   note(0,147,.54,.36,120);note(.022,440,.44,.085,-16);
+   air(0,.31,1200,230,.35,.09);break;
+  case 'dreamMark':
+   note(0,587.33,.88,.35,-14);note(.012,1175,.53,.11);
+   hum(.015,293.66,.67,.16,6);note(.19,585,.64,.07);break;
+  case 'dreamMadness':
+   // The two earlier pitches fracture into a falling tritone and a distant choir.
+   for(const [at,f] of [[0,880],[.18,622.25],[.54,440]]){
+    note(at,f,1.24,.28);note(at+.026,f*.991,1.35,.18);
+    note(at+.12,f*2,.59,.045);
+   }
+   hum(0,311.13,1.78,.16,-35);hum(.09,309,1.85,.16,-45);
+   hum(.14,146.83,1.78,.18,-8);air(0,1.59,2190,550,.12,.24);
+   break;
+  case 'zagPip':
+   // Short arc into a tuned, glassy overtone. Pitch is fixed by the attained tier.
+   air(0,.055,6200,1800,.18,.03);
+   note(.008,370,.40,.57,-93);note(.011,740,.28,.25,-155);note(.017,1113,.16,.10);
+   break;
+  case 'zagOmen':
+   // Two distant impacts behind a falling, beating minor second.
+   thump(0,56,.65);thump(.38,47,.82);cracks(.36,9,.20);
+   air(.02,1.74,480,62,.72,.25);
+   for(const f of [73.4,146.8,155.56,220.2]){
+    layer(.04,1.7,(t,x)=>{
+     const p=tau*f*t*(1.065-.094*x);
+     return .21*Math.sin(p+.45*Math.sin(2*p))*Math.min(1,x*9)*(1-x*x)**2;
+    });
+   }
+   break;
+  case 'zagCoil':
+   layer(0,.39,(t,x)=>Math.sin(tau*(95*t+350*t*t)+(1+2*x)*Math.sin(tau*101*t))*
+    Math.sin(Math.PI*x)*(.47+.22*Math.cos(tau*(12*t+37*t*t))));
+   air(.04,.34,840,4300,.38,.52);cracks(.09,6,.18);
+   break;
+  case 'zagDischarge':
+   for(const t of [0,.034,.098]){
+    air(t,.093,5700,570,.52,.015);
+    note(t,165,.135,.35,960);
+   }
+   cracks(.018,12,.48);thump(.024,76,.74);air(.08,.75,800,90,.48);
+   break;
+  case 'zagFlux':
+   for(const f of [134,138,268])layer(0,.87,(t,x)=>
+    Math.sin(tau*f*t*(1.84-x*.72)+1.2*Math.sin(tau*57*t))*.26*Math.sin(Math.PI*x)**2);
+   air(0,.74,3400,240,.53,.36);note(.41,68,.51,.56,100);
+   break;
+  case 'zagRain':
+   air(0,1.51,2900,1600,.2,.22);
+   for(let i=0;i<76;i++){
+    const t=.04+i*.014;
+    note(t,950+620*noise(),.052,.13*(1-t*.8),-410);
+    air(t,.035,4800,2500,.12*(1-t*.8));
+   }
+   break;
   case 'folio':
    air(0,.21,1100,4550,.65,.32);air(.064,.19,4020,630,.64,.55);
    for(let i=0;i<6;i++)air(.104+.018*i,.033,1750+noise()*700,650,.53,.1);
@@ -19419,11 +20242,6 @@ function instrument(ctx,name){
   case 'needle':
    air(0,.16,4700,820,.85,.05);note(.006,1180,.165,.41,2370);
    note(.018,2550,.22,.23,340);thump(.018,138,.62);break;
-  case 'dart':
-   for(let i=0;i<4;i++){
-    air(.046*i,.076,5200-i*440,1450,.62,.23);
-    note(.046*i,1840-i*290,.09,.15,1720);
-   }break;
   case 'slip':
    air(0,.28,320,2700,.9,.58);air(.086,.27,2350,170,.86,.34);
    air(.15,.27,4700,1050,.36,.22);note(.086,86,.32,.25,230);break;
@@ -19561,24 +20379,24 @@ const paladinCues={
 };
 const rogue=u=>u?.classId==='Rogue'&&!u.companionId;
 const rogueCues={
- attack:{travel:[['edge',.54]],impact:[['needle',.43]]},
- dagger:{travel:[['dart',.49,1.15]],impact:[['needle',.47,1.27]]},
- evasion:{cast:[['veil',.35]],travel:[['slip',.49,1.23]]},
- finisher:{cast:[['pulse',.32]],travel:[['dart',.52,.83]],impact:[['needle',.58,.78],['blood',.33,1.29]]},
- step:{cast:[['slip',.28,1.36]],travel:[['edge',.33,.86],['veil',.27,1.16]]},
- backstab:{cast:[['veil',.23,.84]],travel:[['edge',.47,.81]],impact:[['needle',.6,.76],['pulse',.36]]},
- enchant:{cast:[['draw',.23,1.19]],travel:[['edge',.37],['edge',.34,1.5,.1],['magic',.28,1.33]]},
- assassinate:{transit:[['slip',.66,.86],['veil',.29]],cast:[['pulse',.32]],effort:true,
-  travel:[['edge',.64,1.2],['edge',.56,.83,.072]],impact:[['needle',.62,.74],['blood',.48,.85]]},
- mirage:{cast:[['veil',.38]],travel:[['slip',.44],['slip',.32,1.27,.113]]},
- storm:{effort:true,travel:[['sweep',.45,1.28],['dart',.59],['dart',.46,1.24,.12]],impact:[['edge',.45,.78]]},
- opportunist:{travel:[['edge',.55,.88],['edge',.4,1.38,.065]],impact:[['needle',.53],['critical',.26,1.25]]},
- smoke:{travel:[['miss',.37,1.25]],impact:[['smoke',.79]]},
- 'poison-twin':{travel:[['edge',.49,1.23],['edge',.51,.92,.09]],impact:[['needle',.43,1.15],['veil',.29,.8]]},
- 'void-step':{transit:[['slip',.67,1.12],['veil',.34,.81]],travel:[['edge',.27,1.34]]},
- 'blade-fan':{travel:[['dart',.57,1.27],['dart',.41,.82,.058],['sweep',.29,1.18]],impact:[['edge',.44]]},
- heartbreak:{cast:[['pulse',.48]],effort:true,travel:[['edge',.6,.75]],impact:[['needle',.64,.77],['blood',.48],['glass',.27,1.32,.05]]},
- 'death-seal':{cast:[['veil',.43,.67]],travel:[['pulse',.5,.92],['edge',.26,.65,.12]]}
+ attack:{travel:[['rogueSlice',.42,1.21]]},
+ dagger:{travel:[['rogueFlick',.47]]},
+ evasion:{cast:[['rogueSleeve',.28]],travel:[['rogueShade',.37,1.37]]},
+ finisher:{cast:[['rogueSeal',.18,1.37]],travel:[['rogueFlick',.4,.91],['rogueFlick',.23,1.32,.067]]},
+ step:{travel:[['rogueSleeve',.41,.92],['rogueSleeve',.32,1.18,.136]]},
+ backstab:{cast:[['rogueShade',.19,1.27]],travel:[['rogueSlice',.38,.79]]},
+ enchant:{cast:[['rogueSleeve',.22]],travel:[['rogueBind',.34,1.15],['rogueBind',.24,1.51,.094]]},
+ assassinate:{transit:[['rogueShade',.34,.91]],cast:[['rogueSleeve',.14,.79]],effort:true,
+  travel:[['rogueSlice',.31,1.29],['rogueSlice',.28,.94,.08]]},
+ mirage:{cast:[['rogueBind',.2,.87]],travel:[['rogueShade',.31,.87],['rogueShade',.22,1.21,.1]]},
+ storm:{cast:[['rogueSleeve',.26]],travel:[['rogueSwarm',.61]]},
+ opportunist:{travel:[['rogueSlice',.48,.92],['rogueSlice',.31,1.34,.082]]},
+ smoke:{cast:[['rogueSleeve',.24]],travel:[['rogueFlick',.29,.7]],impact:[['roguePowder',.62]]},
+ 'poison-twin':{travel:[['rogueSlice',.4,1.22],['rogueSlice',.39,.99,.09]],second:[['roguePierce',.41,1.22,.09]]},
+ 'void-step':{transit:[['rogueShade',.42,1.25]],travel:[['rogueSleeve',.2,1.34]]},
+ 'blade-fan':{travel:[['rogueFan',.56,1.12]]},
+ heartbreak:{cast:[['rogueSeal',.29,1.11]],travel:[['rogueSlice',.45,.76]]},
+ 'death-seal':{cast:[['rogueShade',.23,.87]],travel:[['rogueSeal',.42]]}
 };
 const ranger=u=>u?.classId==='Ranger'&&!u.companionId;
 const arrow=[['string',.55],['flight',.46,1,.023]];
@@ -19645,6 +20463,196 @@ const wizardCues={
  blink:{transit:[['slip',.59],['rime',.28,1.24]],travel:[['halo',.27,1.29]]},
  goldbind:{cast:[['charge',.26]],travel:[['magic',.39]],impact:[['fetter',.52],['belfry',.39,1.2]]}
 };
+const sativa=u=>u?.companionId==='sativa'&&!u.sativaReanimated;
+// Keep the four notes in tune across repeats, even at double speed.
+const venomPitch=[1,1.189207,1.498307,1.887749];
+const wrathnar=u=>u?.companionId==='wrathnar';
+const axeCues={
+ attack:{cast:[['axeGrip',.26]],travel:[['axeArc',.55]],impact:[['axeBite',.65]]},
+ dance:{cast:[['axeGrip',.34,.91]],travel:[['axeArc',.6,1.24],['axeArc',.51,.91,.145]],impact:[['axeBite',.59,.95]]},
+ guard:{cast:[['axeGrip',.31,.77]],travel:[['axeRampart',.55]],impact:[['axeOath',.22,.83]]},
+ blessing:{cast:[['axeHorn',.31,1.25]],travel:[['axeOath',.46]]},
+ suppress:{cast:[['axeGrip',.36,.82]],travel:[['axeArc',.56,.82]],impact:[['axeHook',.44,.84],['axeBite',.51,.86]]},
+ fate:{cast:[['axeHorn',.32]],transit:[['axeArc',.46,.78]],travel:[['axeArc',.63,1.07]],impact:[['axeBite',.74,.77],['axeRift',.39,1.23,.03]]},
+ vanguard:{cast:[['axeRampart',.33,1.18]],travel:[['axeOath',.4,.74]]},
+ hamstring:{cast:[['axeGrip',.29,1.2]],travel:[['axeArc',.47,1.35]],impact:[['axeBite',.62,1.14],['axeHook',.26,.71,.06]]},
+ line:{cast:[['axeHorn',.26,1.48]],travel:[['axeRampart',.47,.93],['axeOath',.24,1.06,.075]]},
+ disarm:{cast:[['axeGrip',.32]],travel:[['axeArc',.47,1.19]],impact:[['axeHook',.51,1.31],['axeBite',.54,.97,.025]]},
+ crash:{cast:[['axeGrip',.38,.71]],travel:[['axeHorn',.32,.85]],impact:[['axeRift',.78,.86,.32]]},
+ sovereign:{cast:[['axeRampart',.46,.72]],travel:[['axeHorn',.56,.97]],impact:[['axeOath',.28,.7],['axeRift',.34,1.25]]}
+};
+const herbalCues={
+ attack:{cast:[['herbBrew',.22,1.38]],travel:[['herbMist',.41,1.25]]},
+ poison:{cast:[['herbBrew',.42,.91]],travel:[['herbMist',.56,.86],['herbHex',.26,1.23]]},
+ curse:{cast:[['herbChant',.4]],travel:[['herbHex',.41,.91]]},
+ vines:{cast:[['herbChant',.33,1.06]],travel:[['herbRoot',.33,1.38]],impact:[['herbRoot',.58,.82]]},
+ bind:{cast:[['herbChant',.39,.98]],travel:[['herbTether',.46,.82]]},
+ parasite:{cast:[['herbBrew',.3,.87]],travel:[['herbSpore',.5,1.08]]},
+ 'spore-transfer':{cast:[['herbBrew',.34,1.18]],travel:[['herbSpore',.5,.74],['herbMist',.23,1.24,.08]]},
+ needle:{cast:[['herbBrew',.33,1.6]],travel:[['herbDart',.56,1.22],['herbDart',.49,.92,.066]]},
+ seal:{cast:[['herbChant',.33,1.09]],travel:[['herbDraw',.28,1.28]]},
+ raise:{cast:[['herbChant',.46,.91],['herbHex',.22,.82]],travel:[['herbDraw',.39,.86]]},
+ renew:{cast:[['herbChant',.32],['herbBrew',.21]],travel:[['herbMist',.42,1.04]],impact:[['herbSpore',.43,.85]]},
+ final:{cast:[['herbChant',.51,.88],['herbHex',.34,.76]],
+  travel:[['herbMist',.44,1.25],['herbMist',.47,1,.071],['herbMist',.5,.77,.142]],
+  impact:[['herbHex',.48,.71]]}
+};
+const samaira=u=>u?.companionId==='samaira';
+const hound=u=>u?.species==='soulHound';
+const ravenCues={
+ melee:{travel:[['ravenScythe',.52,1.17]]},
+ ranged:{travel:[['ravenShot',.49,1.18]]},
+ shot:{cast:[['ravenWhisper',.32,.93]],travel:[['ravenShot',.6,.95],['ravenRise',.21,1.44,.05]]},
+ rose:{cast:[['ravenWhisper',.23,1.39]],travel:[['ravenRose',.45]],impact:[['ravenRise',.24,1.23]]},
+ summon:{cast:[['ravenWhisper',.37,.76]],travel:[['ravenSeize',.43,.82]]},
+ slash:{transit:[['ravenWhisper',.38,1.47]],travel:[['ravenScythe',.63,.83],['ravenScythe',.32,1.26,.12]]},
+ burst:{cast:[['ravenWhisper',.31,.78]],travel:[['ravenShot',.63,.73]],impact:[['ravenFire',.61,.84]]},
+ 'hunt-order':{cast:[['ravenMark',.36,1.23]],travel:[['ravenShot',.55,1.05]]},
+ guide:{cast:[['ravenWhisper',.28,1.25]],travel:[['ravenShot',.5,1.36],['ravenRise',.24,1.5,.084]]},
+ landing:{cast:[['ravenWhisper',.33,.93]],travel:[['ravenMark',.4,.91]]},
+ cross:{cast:[['ravenSeize',.25,1.47]],travel:[['ravenShot',.55,1.12],['ravenScythe',.31,1.46,.08]]},
+ bind:{cast:[['ravenRose',.24,.88]],travel:[['ravenWhisper',.29,1.24]]},
+ final:{cast:[['ravenSeize',.35,.88],['ravenWhisper',.27,1.17]],travel:[['ravenShot',.69,.68],['ravenScythe',.42,1.15,.078]],
+  impact:[['ravenFire',.48,1.22],['ravenSeize',.42,.76,.05]]}
+};
+const soulGap=(root.RemnantVFX?.volleyInterval??90)/1000;
+const robin=u=>u?.companionId==='robin';
+const soulCues={
+ attack:{travel:[['soulRise',.46],['soulDive',.48,1,soulGap]]},
+ twin:{cast:[['soulKindle',.25]],travel:[['soulRise',.42,1.35],['soulDive',.39,1.38,soulGap]]},
+ step:{transit:[['soulFade',.41,1.34]],cast:[['soulKindle',.24,1.35]],travel:[['soulDraw',.35,1.5]]},
+ darkblade:{cast:[['soulVeil',.26,1.2]],travel:[['soulDive',.45,.78],['soulSever',.32,1.27,.091]]},
+ hide:{cast:[['soulFade',.32,1.54]],travel:[['soulVeil',.47,.91]]},
+ dance:{cast:[['soulKindle',.35,1.16]],travel:[['soulRise',.36,.87],['soulDraw',.27,1.3,.08]],
+  impact:[['soulDive',.32,1.28],['soulRise',.36,1.25,.117],['soulDive',.37,.93,.234],['soulBloom',.27,1.12,.38]]},
+ bloodseal:{cast:[['soulPulse',.39,1.16]],travel:[['soulRise',.42,.86],['soulDive',.49,.91,soulGap]]},
+ dart:{cast:[['soulPulse',.26,1.53]],travel:[['soulRise',.39,1.72],['soulFade',.27,1.45,.073]]},
+ shadow:{cast:[['soulKindle',.35,.78]],travel:[['soulVeil',.43,.96]]},
+ pulse:{cast:[['soulPulse',.47]],travel:[['soulDive',.41,1.15],['soulPulse',.39,.87,.124]]},
+ pursuit:{cast:[['soulPulse',.29,1.35]],travel:[['soulKindle',.27,1.16]]},
+ final:{cast:[['soulDraw',.45,1.64]],travel:[['soulRise',.42,.83],['soulDive',.41,.81,.054],['soulSever',.63,.9,.139]]}
+};
+const cynthia=u=>u?.companionId==='cynthia';
+const lionCues={
+ attack:{travel:[['lionBlade',.56]]},
+ echo:{cast:[['lionFocus',.25,1.26]],travel:[['lionBlade',.46,1.26],['lionBlade',.35,1.06,.067],['lionBlade',.29,.91,.135]]},
+ force:{cast:[['lionFocus',.41]]},
+ swap:{cast:[['lionFocus',.33,1.3]],travel:[['lionDrift',.34]]},
+ pincer:{cast:[['lionFocus',.34]],travel:[['lionBlade',.56,.81],['lionBlade',.37,1.26,.117]]},
+ aegis:{cast:[['lionFocus',.34,.91]],travel:[['lionCrown',.53,.89]]},
+ sworddash:{cast:[['lionFocus',.35,1.22]],travel:[['lionBlade',.6,.84],['lionPush',.41,1.41,.064]]},
+ bloodslash:{cast:[['lionRoar',.26,1.32]],travel:[['lionBlade',.61,.78],['lionBlade',.46,1.13,.102]]},
+ confluence:{cast:[['lionFocus',.37,.79]],travel:[['lionPull',.45,.93]]},
+ lionfist:{cast:[['lionFocus',.26]],travel:[['lionRoar',.48,1.27],['lionPush',.33,1.34,.19]]},
+ liondance:{cast:[['lionRoar',.37]],travel:[['lionBlade',.53,.84],['lionBlade',.42,1.14,.08],['lionBlade',.4,1.3,.16],['lionPush',.37,.85,.22]]},
+ goldmane:{cast:[['lionFocus',.34,.71]],travel:[['lionRoar',.55,.87],['lionCrown',.44,1.01,.126]]}
+};
+// Render once per source sample. The sword keeps the original attack contour
+// with a rolled-off edge and increasingly diffuse, darker reflections.
+function swordEcho(ctx,dry){
+ const input=dry.getChannelData(0),buffer=ctx.createBuffer(1,input.length+Math.ceil(.55*rate),rate);
+ const out=buffer.getChannelData(0);
+ let lo=0,body=0,far=0;
+ const taps=[[.069,.19],[.112,.28],[.178,.17],[.253,.14],[.324,.105],[.412,.067],[.514,.037]]
+  .map(([time,level])=>[Math.round(time*rate),level]);
+ for(let i=0;i<input.length;i++){
+  lo+=.41*(input[i]-lo);body+=.41*(lo-body);far+=.23*(body-far);
+  out[i]+=.79*body;
+  for(const [delay,level] of taps)out[i+delay]+=level*far;
+ }
+ return buffer;
+}
+const fleurdelys=u=>u?.companionId==='fleurdelys';
+const tideCues={
+ attack:{travel:[['tideBlade',.45,1.15]]},
+ tide:{cast:[['tideStream',.28,1.42]],travel:[['tideBlade',.56,.9],['tideSurf',.3,1.42]]},
+ step:{transit:[['tideWind',.42,1.24],['tideStream',.27,1.54]],travel:[['tideBlade',.24,1.48]]},
+ wind:{cast:[['tideWind',.26,1.38]],travel:[['tideBlade',.36,1.54],['tideWind',.38,1.76,.051],['tideBlade',.29,1.25,.115]]},
+ reflux:{cast:[['tideDraw',.26,1.56]]},
+ rebirth:{cast:[['tideWind',.24,.91]],travel:[['tideStream',.33,.87]]},
+ tidewind:{cast:[['tideWind',.33,.81]],travel:[['tideSurf',.49,1.13],['tideBlade',.35,1.26,.07]]},
+ edge:{cast:[['tideDraw',.33,1.42]],travel:[['tideBlade',.61,.78],['tideBlade',.35,1.21,.083]]},
+ inscribe:{cast:[['tideDrop',.25,1.32]],travel:[['tideDraw',.41,1.13]]},
+ undertow:{cast:[['tideSurf',.28,1.55]],travel:[['tideBlade',.42],['tideDraw',.46,1.06,.06]]},
+ accord:{cast:[['tideStream',.27,1.26]],travel:[['tideWind',.3,1.12]]},
+ twin:{cast:[['tideSurf',.36,1.43]],travel:[['tideBlade',.59,.92]]}
+};
+const tideEffects={
+ waterMark:['tideDrop',.46],waterHarmony:['tideBloom',.16,1.26],
+ lifeFlow:['tideBloom',.39,1.06],tideWave:['tideSurf',.23,1.51],
+ tideAccord:['tideBloom',.29,1.33],tideUndertow:['tideDraw',.25,.86]
+};
+const bruno=u=>u?.companionId==='bruno';
+const brunoCues={
+ attack:{cast:[['draw',.17,1.25]],travel:[['scimitar',.58]]},
+ flank:{travel:[['scimitar',.48,1.22],['scimitar',.55,.94,.094]],transit:[['slip',.51,1.18]]},
+ challenge:{cast:[['outlawCoin',.48]],travel:[['brush',.24,1.26]],impact:[['outlawCoin',.34,.75],['pulse',.22]]},
+ disarm:{cast:[['draw',.24,1.38]],travel:[['scimitar',.49,1.32]],impact:[['edge',.28,.84]]},
+ hook:{cast:[['hookLock',.54]],travel:[['hookFlight',.65]],transit:[['bladeCatch',.48,.68],['slip',.39,1.11]]},
+ heist:{cast:[['outlawCoin',.36,1.14]],travel:[['scimitar',.43,1.54],['scimitar',.46,1.29,.078],['scimitar',.53,1.03,.155]],impact:[['outlawCoin',.28,1.29,.07]]},
+ escape:{travel:[['scimitar',.58,.91]],transit:[['hookLock',.34,1.32],['slip',.45,.88]]},
+ siphon:{cast:[['tension',.24,1.25]],travel:[['scimitar',.51,1.08]]},
+ taunt:{cast:[['edge',.31]],travel:[['flight',.32,1.44]],impact:[['pulse',.47,.88],['bladeCatch',.27,.75]]},
+ feint:{cast:[['brush',.24]],travel:[['flight',.34,.9]],impact:[['smoke',.68,.88]]},
+ shatter:{cast:[['draw',.33,.71]],travel:[['scimitar',.69,.72]],impact:[['deepHit',.41,.85]]},
+ riposte:{cast:[['draw',.32]],travel:[['scimitar',.35,1.23],['edge',.27,1.14,.077]],impact:[['bladeCatch',.32,.83]]}
+};
+// Reaction sounds are separate from the initial cast. Only play on confirmed procs.
+const brunoFX={
+ 'bruno-opportunity':[['hookLock',.37,1.43],['outlawCoin',.26,1.2,.08]],
+ 'bruno-pressure':[['pulse',.31,.83],['edge',.17,.82]],
+ 'bruno-opening':[['edge',.31,1.33],['outlawCoin',.19,1.45,.035]],
+ 'bruno-taunt':[['outlawCoin',.32],['outlawCoin',.27,1.26,.12]],
+ 'bruno-shatter':[['glass',.46,.72],['bladeCatch',.42,.62]],
+ 'bruno-riposte':[['bladeCatch',.62],['scimitar',.51,1.34,.096],['needle',.4,.92,.19]]
+};
+const anastasia=u=>u?.companionId==='anastasia'||!!u?.basic?.mindBasic;
+const dreamCues={
+ attack:{cast:[['dreamBreath',.23,1.42]],travel:[['dreamMirror',.17,1.33]]},
+ lock:{cast:[['dreamBreath',.26]],travel:[['dreamVoice',.17,1.31]],impact:[['dreamMirror',.3,.88]]},
+ charm:{cast:[['dreamVoice',.28,1.12]],travel:[['dreamBreath',.23,1.24]],impact:[['dreamVoice',.21,1.5]]},
+ veil:{cast:[['dreamBreath',.25,.87]],impact:[['dreamVoice',.23],['dreamMirror',.18,1.5,.12]]},
+ prison:{cast:[['dreamPull',.27]],travel:[['dreamBreath',.26,.84]],impact:[['dreamVoice',.29,.75],['dreamMirror',.21,.75,.13]]},
+ push:{cast:[['dreamBreath',.29,1.17]],travel:[['dreamPull',.4,1.3]],impact:[['dreamVoice',.19,.88]]},
+ nightmare:{cast:[['dreamMirror',.29]],travel:[['dreamPull',.25,.92]],impact:[['dreamMirror',.26,.69,.08]]},
+ burden:{cast:[['dreamBreath',.25,.72]],impact:[['dreamPull',.33,.71],['dreamTouch',.26,.78,.31]]},
+ chaos:{cast:[['dreamVoice',.24,.96]],travel:[['dreamMirror',.27,1.22]],impact:[['dreamVoice',.22,.7],['dreamMirror',.19,.81,.12]]},
+ speech:{cast:[['dreamVoice',.24,1.4]],travel:[['dreamBreath',.33,.91]],impact:[['dreamPull',.37,1.65]]},
+ memory:{cast:[['dreamMirror',.23,1.12]],travel:[['dreamPull',.28,1.36]]},
+ 'memory-copy':{cast:[['dreamMirror',.26,.9]],travel:[['dreamVoice',.25,1.33]]},
+ surrogate:{cast:[['dreamVoice',.22,.76]],impact:[['dreamBreath',.27,.72],['dreamVoice',.24,1.02,.14]]}
+};
+const dreamFX={
+ 'anastasia-insight':['dreamMirror',.24,1.55],
+ 'anastasia-dread':['dreamBreath',.21,.81],
+ 'anastasia-memory':['dreamMirror',.28,1.41],
+ 'anastasia-surrogate':['dreamPull',.25,1.39]
+};
+const prioritySounds=new Set(['herbMark','herbFull','herbRupture','herbRebirth','houndBite','houndLand','houndFade','ravenSeize','tideCascade','zagPip','zagOmen','dreamMark','dreamMadness']);
+const zagreus=u=>u?.companionId==='zagreus'||!!u?.basic?.electricCharge;
+const chargePitch=[1,1.12246,1.25992,1.49831,1.68179,2];
+const zagreusCues={
+ attack:{cast:[['draw',.19]],travel:[['slash',.45,1.12],['arc',.29,1.41,.06]],impact:[['edge',.29]]},
+ shock:{cast:[['zagCoil',.49]],travel:[['gust',.39,1.33]],impact:[['zagDischarge',.8,.83],['thunder',.48,.88,.07]]},
+ armor:{cast:[['zagCoil',.34,.83]],impact:[['shield',.47,.85],['arc',.32,1.22,.13]]},
+ windblade:{cast:[['arc',.31]],travel:[['sweep',.51],['gust',.51,1.3]],impact:[['bolt',.52,1.24]]},
+ rain:{cast:[['gust',.29,.87]],travel:[['zagRain',.44]],impact:[['thunder',.23,.83],['halo',.29,1.38,.12]]},
+ storm:{cast:[['zagCoil',.34,.9]],travel:[['gust',.6,.74],['arc',.44,.9,.07]],impact:[['zagDischarge',.54,1.13]]},
+ 'storm-ring':{cast:[['pulse',.33]],travel:[['gust',.37]],impact:[['zagFlux',.48,1.28],['arc',.36,.74,.14]]},
+ thunderfield:{cast:[['thunder',.32,.73]],travel:[['zagCoil',.35,1.4]]},
+ chain:{cast:[['zagCoil',.42,1.3]],impact:[['arc',.45,1.16],['arc',.3,1.49,.14]]},
+ step:{cast:[['arc',.28,1.7]],dash:[['slip',.53,1.32],['bolt',.43,1.63]],impact:[['zagDischarge',.32,1.72]]},
+ beam:{cast:[['zagCoil',.49,.83]],travel:[['bolt',.61,.85]],impact:[['zagDischarge',.64,.74],['thunder',.53,1.1,.09]]},
+ tempest:{cast:[['zagFlux',.46,.83]],impact:[['gust',.45,.68],['thunder',.47,.76,.16]]},
+ magnet:{cast:[['zagCoil',.43,.72]],travel:[['zagFlux',.53]],impact:[['zagDischarge',.57,.92]]}
+};
+// These follow actual secondary strikes, including the field's next-turn pulse.
+const zagreusFX={
+ 'zagreus-chain':['bolt',.44,1.47],'zagreus-ring':['halo',.29,1.36],
+ 'zagreus-step':['pulse',.31,1.48],'zagreus-storm-hit':['zagDischarge',.41,1.28],
+ 'zagreus-thunderfield':['bolt',.73,.76],'zagreus-tempest':['zagDischarge',.51,1.08],
+ 'zagreus-magnet':['fetter',.45,.81]
+};
 function mixer(ctx){
  let variant=0;
  const cache=new Map(),recent=new Map(),bus={},playing=new Set(),master=ctx.createGain(),limiter=ctx.createDynamicsCompressor();
@@ -19660,15 +20668,18 @@ function mixer(ctx){
   }
  }
  sync();
- const get=id=>{if(!cache.has(id))cache.set(id,instrument(ctx,id));return cache.get(id);};
+ const get=id=>{
+  if(!cache.has(id))cache.set(id,id.startsWith('sword/')?swordEcho(ctx,get(id.slice(6))):instrument(ctx,id));
+  return cache.get(id);
+ };
  function play(id,at,gain=1,pitch=1,delay=0,channel='combat',gap=0,group=id,arrival=null){
-  if(settings.mute||!settings.master||!settings[channel==='turn'?'alerts':channel]||playing.size>=22)return;
+  if(settings.mute||!settings.master||!settings[channel==='turn'?'alerts':channel]||playing.size>=(prioritySounds.has(id)?30:22))return;
   if(document.hidden&&((settings.quiet&&channel!=='turn')||(channel==='turn'&&!settings.notify)))return;
   const now=ctx.currentTime;
   if(gap&&now-(recent.get(group)??-Infinity)<gap)return;
   if(gap)recent.set(group,now);
   const src=ctx.createBufferSource(),vol=ctx.createGain();
-  src.buffer=get(id);src.playbackRate.value=pitch*([.961,.985,1,1.025,1.043][(variant++*3)%5]);
+  src.buffer=get(id);src.playbackRate.value=(id==='herbMark'||id==='zagPip'||id==='dreamMark'||id==='dreamMadness')?pitch:pitch*([.961,.985,1,1.025,1.043][(variant++*3)%5]);
   vol.gain.value=gain;src.connect(vol);
   if(ctx.createStereoPanner){const stereo=ctx.createStereoPanner();stereo.pan.value=pan(at);
    if(arrival){
@@ -19681,12 +20692,129 @@ function mixer(ctx){
   src.start(ctx.currentTime+delay);
  }
  const layers=(list,u,speed)=>list?.forEach(([id,gain,pitch=1,delay=0])=>play(id,u,gain,pitch,delay/speed));
- function grunt(u,hurt,speed){
+ const swordLayers=(list,origin,speed)=>list?.forEach(([id,gain,pitch=1,delay=0])=>
+  play('sword/'+id,origin,gain,pitch,delay/speed));
+ function grunt(u,hurt,speed,gain=1){
   if(!(fighter(u)||paladin(u)||rogue(u)||ranger(u)||warlock(u)||wizard(u))||!settings.grunts)return;
   const voice=u.gender==='female'?'female':'male';
-  play(voice+(hurt?'Hurt':''),u,hurt ? 0.27:.34,1,0,'combat',.52/speed,'voice');
+  play(voice+(hurt?'Hurt':''),u,gain*(hurt ? 0.27:.34),1,0,'combat',.52/speed,'voice');
  }
- function phase(stage,u,skill,dest,speed){
+ // The shadow resolves damage immediately but its animation starts only then.
+ // Schedule its original phrase once, from the shadow, at a lower register.
+ function soulPhrase(stage,skill,origin,aim,speed,results=[],shadow=false,delay=0){
+  const key=skill.id?.replace(/^robin-/,'');
+  const cues=soulCues[key];
+  if(!cues)return;
+  const volume=shadow ? .63:1,register=shadow ? .76:1;
+  const at=stage==='impact'?aim:origin;
+  const hits=skill.radius?[results.find(h=>h.hit&&!h.parried)]:results;
+  for(const [id,gain,pitch=1,time=0] of cues[stage]||[]){
+   const index=time&&(skill.strikes||skill.projectiles)?1:0;
+   if(shadow&&index&&!results[index])continue;
+   const to=stage==='transit'||stage==='travel'?(results[index]?.target||aim):null;
+   play(id,at,gain*volume,pitch*register,(delay+time)/speed,'combat',0,id,to);
+  }
+  if(stage!=='impact')return;
+  hits.forEach((hit,i)=>{
+   if(!hit?.hit||hit.parried)return;
+   const when=(delay+i*soulGap)/speed;
+   play('soulTouch',hit.target,(hit.critical ? .56:.39)*volume,(hit.critical ? .78:i?1.22:1)*register,when);
+  });
+ }
+ function soulCopy(d,speed){
+  if(!d.results.length)return;
+  const V=root.RemnantVFX,def=V.describe(d.skill,d.source);
+  const release=V.duration(def,'cast')/1000,impact=release+V.duration(def,'travel')/1000;
+  for(const [stage,delay] of [['cast',0],['travel',release],['impact',impact]])
+   soulPhrase(stage,d.skill,d.origin,d.aim,speed,d.results,true,delay);
+  if(!def.area)d.results.forEach((hit,i)=>{
+   if(!hit.hit)play('soulFade',hit.target,.14,1.24,(impact+i*soulGap)/speed);
+  });
+ }
+ function phase(stage,u,skill,dest,speed,result){
+  if(hound(u)){
+   if(stage==='cast')play('houndSnarl',u,.4,1.26);
+   if(stage==='travel')play('houndRush',u,.38,1.21,0,'combat',0,'houndRush',dest);
+   return;
+  }
+  if(wrathnar(u)){
+   const key=skill.id?.replace(/^wrathnar-/,'');
+   const moving=stage==='travel'||stage==='transit';
+   if(stage==='travel'&&settings.grunts&&['dance','fate','crash','suppress'].includes(key))
+    play('male',u,.22,.79);
+   const cues=axeCues[key]?.[stage]||[];
+   if(stage==='impact'&&result?.hits===0&&cues.some(([sound])=>sound==='axeBite'))return;
+   for(const [id,gain,pitch=1,time=0] of cues){
+    play(id,stage==='impact'?dest||u:u,gain,pitch,time/speed,'combat',0,id,moving?dest:null);
+   }
+   return;
+  }
+  if(sativa(u)){
+   const key=skill.id?.replace(/^sativa-/,'');
+   if(stage==='impact'&&skill.sativaFinal&&!result?.hits)return;
+   const from=stage==='impact'?dest||u:u;
+   for(const [id,gain,pitch=1,time=0] of herbalCues[key]?.[stage]||[])
+    play(id,from,gain,pitch,time/speed,'combat',0,id,stage==='travel'?dest:null);
+   return;
+  }
+  if(samaira(u)){
+   const key=skill.id==='attack'?(u.fxRanged?'ranged':'melee'):skill.id?.replace(/^samaira-/,'');
+   const from=stage==='impact'?dest||u:u;
+   for(const [id,gain,pitch=1,time=0] of ravenCues[key]?.[stage]||[])
+    play(id,from,gain,pitch,time/speed,'combat',0,id,stage==='travel'||stage==='transit'?dest:null);
+   if(stage==='travel'&&skill.samairaFinal&&root.RemnantSamaira?.bitten(u,dest))
+    play('houndSnarl',dest,.29,.84);
+   return;
+  }
+  if(robin(u)){
+   soulPhrase(stage,skill,u,dest||u,speed,result?.results||skill.projectilePoints?.map(target=>({target})));
+   return;
+  }
+  if(cynthia(u)){
+   const key=skill.psychicFollow?'attack':skill.id?.replace(/^cynthia-/,'');
+   const anchor=root.RemnantPsychic?.anchor(u);
+   const fromSword=skill.psychicSourceKind==='anchor'||skill.psychicForce||skill.psychicDash||
+    skill.psychicWard||(skill.psychicOrigin&&skill.sourceMode==='anchor');
+   const origin=skill.castOrigin||(fromSword?anchor:u);
+   if(!origin||!lionCues[key])return;
+   const cues=lionCues[key][stage];
+   if(fromSword)swordLayers(cues,origin,speed);
+   else layers(cues,origin,speed);
+   if(stage==='travel'&&key==='force'){
+    const pull=skill.forceMode==='pull';
+    play(pull?'sword/lionPull':'sword/lionPush',pull?dest:origin,.64,1,0,'combat',0,'force',pull?origin:dest);
+   }
+   if(stage==='travel'&&key==='confluence'&&anchor)
+    play('sword/lionPull',anchor,.48,1.16,0,'combat',0,'joint',u);
+   return;
+  }
+  if(fleurdelys(u)){
+   const key=skill.id?.replace(/^fleurdelys-/,'');
+   // Follow the actual turn-around of the blade, including reduced motion.
+   if(key==='reflux'){
+    if(stage==='travel')play('tideStream',u,.47,1.39,0,'combat',0,'outgoing',dest);
+    if(stage==='return')play('tideWind',dest,.48,1.53,0,'combat',0,'returning',u);
+   }
+   layers(tideCues[key]?.[stage],u,speed);
+   return;
+  }
+  if(bruno(u)){
+   const key=skill.id?.replace(/^bruno-/,'');
+   if(stage==='transit'&&(key==='escape'||key==='hook'))
+    play('hookReel',u,.52,speed===2?1.42:1,0,'combat',0,'hookReel',dest);
+   layers(brunoCues[key]?.[stage],stage==='impact'?dest||u:u,speed);
+   return;
+  }
+  if(anastasia(u)){
+   const cues=dreamCues[skill.id?.replace(/^anastasia-/,'')];
+   layers(cues?.[stage],stage==='impact'?dest||u:u,speed);
+   return;
+  }
+  if(zagreus(u)){
+   const cues=zagreusCues[skill.id?.replace(/^zagreus-/,'')];
+   layers(cues?.[stage],stage==='impact'?dest||u:u,speed);
+   return;
+  }
   if(wizard(u)){
    const cues=wizardCues[skill.id?.replace(/^wizard-/,'')];
    if(!cues)return;
@@ -19712,10 +20840,27 @@ function mixer(ctx){
    if(stage==='travel'&&cues.effort)grunt(u,false,speed);
    return;
   }
-  if(rogue(u)||paladin(u)){
-   const cues=rogue(u)?rogueCues[skill.id?.replace(/^rogue-/,'')]:paladinCues[skill.id?.replace(/^paladin-/,'')];
+  if(rogue(u)){
+   const key=skill.id?.replace(/^rogue-/,'');
+   const cues=rogueCues[key];
    if(!cues)return;
-   if(stage==='cast'&&!cues.cast)play('draw',u,.19,rogue(u)?1.42:.72);
+   layers(cues[stage],stage==='impact'||stage==='second'?dest||u:u,speed);
+   if(stage==='travel'&&cues.effort)grunt(u,false,speed,.19);
+   // Two silhouettes for evasion, four for Mirage. Keep the centre clear for the strike.
+   if(stage==='travel'&&(key==='mirage'||key==='evasion')){
+    const count=key==='mirage'?4:2;
+    for(let i=0;i<count;i++){
+     const side=i%2?1:-1;
+     play('rogueSleeve',u,.24-i*.026,1.23-i*.12,.064*i/speed,'combat',0,'shade',{x:u.x+side*6});
+    }
+   }
+   if(stage==='transit')play('rogueSleeve',u,.32,1.06,0,'combat',0,'drift',dest);
+   return;
+  }
+  if(paladin(u)){
+   const cues=paladinCues[skill.id?.replace(/^paladin-/,'')];
+   if(!cues)return;
+   if(stage==='cast'&&!cues.cast)play('draw',u,.19,.72);
    layers(cues[stage],stage==='impact'?dest||u:u,speed);
    if(stage==='travel'&&cues.effort)grunt(u,false,speed);
    return;
@@ -19730,13 +20875,175 @@ function mixer(ctx){
    if(heavy.has(id)||id==='rally'||id==='ascendance')grunt(u,false,speed);
   }else if(stage==='impact')layers(impacts[id],dest||u,speed);
  }
+ function houndDelay(action,speed){
+  if(action==='samaira-commanded-pounce'){
+   const V=root.RemnantVFX;
+   return V.duration(V.describe({id:action}),'travel')/1000/speed;
+  }
+  return action==='samaira-hound-landing'||action==='samaira-cross-pounce'?root.RemnantSamaira.leapMs/1000/speed:0;
+ }
  function event(type,d,speed){
+  if(type==='robinCopy'&&robin(d.source)){soulCopy(d,speed);return;}
   const u=d.target;
   if(!u)return;
   const once=(name,volume,pitch=1,gap=.115,group=name)=>play(name,u,volume,pitch,0,'combat',gap/speed,group);
   switch(type){
+   case 'wrathLeap':play('axeArc',d.from,.62,.96,0,'combat',0,'axeLeap',d.to);break;
+   case 'sativaRaised':once('herbRebirth',.55,speed===2?1.17:1);break;
+   case 'sativaFade':once('herbWilt',.36);break;
+   case 'expire':
+    if(d.consumedBy==='sativa-final')once('herbRupture',.38+.065*d.effect.stacks,1.13-.07*d.effect.stacks);
+    break;
+   case 'houndArrival':
+    play('houndHowl',u,.48,speed===2?1.23:1);
+    if(d.source.passives?.houndCrit)play('ravenRose',d.source,.19,1.38,.16/speed);
+    break;
+   case 'houndDepart':
+    play('houndFade',u,.43,d.expired?1.18:.86);break;
+   case 'houndStep':
+    once('houndPaws',.27,d.left ? .92:1.08,.11,'paws/'+u.id);break;
+   case 'samairaLeap':
+    play('houndBark',d.from,.41,1.04);
+    play('houndRush',d.from,.42,speed===2?1.56:1,0,'combat',0,'leap',d.to);
+    break;
+   case 'healthHold':
+    if(!d.released&&samaira(d.source))once('ravenSeize',.48,.94);
+    else if(d.released&&u.hp>0&&d.amount>0)once('ravenRise',.26,.92);
+    break;
+   case 'robinMove':
+    play('soulRise',d.from,.42,speed===2?1.52:1.12,0,'combat',0,'soulRush',d.to);
+    play('soulTouch',d.to,.29,.89,.27/speed);break;
+   case 'robinFX':
+    switch(d.skill.id){
+     case 'robin-shadow':play('soulFade',u,.45,.78);break;
+     case 'robin-breath':play('soulDraw',u,.39,1.13,0,'combat',0,'breath',d.source);break;
+     case 'robin-escape':play('soulFade',u,.39,1.46);break;
+     case 'robin-siphon':play('soulDraw',d.origin,.46,speed===2?1.47:1,0,'combat',0,'siphon',u);break;
+    }
+    break;
+   case 'psychicRefund':
+    play('sword/lionFocus',d.from,.39,1.43,0,'combat',0,'refund',u);break;
+   case 'psychicSwordMove':
+    play('sword/lionDrift',d.from,.44,speed===2?1.43:1,0,'combat',0,'swordMove',d.to);
+    break;
+   case 'psychicSwap':
+    play('lionDrift',d.from,.36,1.32,0,'combat',0,'swap',d.to);break;
+   case 'psychicCircle':
+    swordLayers(lionCues.pincer.travel,d.point,speed);break;
+   case 'psychicTrip':
+    play('sword/lionThread',u,.64);break;
+   // A single burst event covers direct hits, Inscribe and an ally using Accord.
+   case 'waterBurst':once('tideCascade',.79,speed===2?1.18:1,.085);break;
+   case 'fleurReturn':once('tideWind',.23,1.72);break;
+   case 'brunoPull':play('hookReel',u,.52,speed===2?1.42:1,0,'combat',0,'hookReel',d.source);break;
+   case 'zagMove':layers(zagreusCues.step.dash,u,speed);break;
+   case 'companionSkillFX':{
+    switch(d.skill?.id){
+     case 'wrathnar-steadfast':once('axeRampart',.34,.82);break;
+     case 'wrathnar-dominion':once('axeHorn',.32,.68);break;
+     case 'wrathnar-sovereign':once('axeRampart',.28,1.44);break;
+     case 'wrathnar-vanguard':play('axeOath',d.source,.33,1.21,0,'combat',.15,'axeLink',u);break;
+     case 'sativa-feed':play('herbDraw',d.source,.4,1.06,0,'combat',.12,'feed',u);break;
+     case 'sativa-conduit':
+     case 'sativa-spore-transfer':
+      play('herbSpore',d.source,.34,1.36,0,'combat',.09/speed,'spread',u);break;
+     case 'sativa-seal':play('herbTether',d.source,.42,1.25,0,'combat',.1,'reflectSeal',u);break;
+     case 'sativa-renew':once('herbDraw',.31,1.42);break;
+     case 'samaira-commanded-pounce':
+      play('houndBark',d.source,.39,1.27);
+      play('houndRush',d.source,.34,1.36,0,'combat',0,'command',u);break;
+     case 'samaira-landing':play('houndLand',u,.68,.91,houndDelay('samaira-hound-landing',speed));break;
+     case 'samaira-cross':play('houndLand',d.source,.31,1.32,houndDelay('samaira-cross-pounce',speed));break;
+     case 'samaira-hunt':once('ravenSeize',.42,1.26);break;
+     case 'samaira-bind':play('ravenRise',d.source,.48,1.14,0,'combat',0,'bind',u);break;
+     case 'samaira-oath':play('ravenRise',d.source,.44,.82,.14/speed,'combat',0,'oath',u);break;
+    }
+    if(d.skill?.id==='cynthia-bloodlion')once(d.psychicSourceKind==='anchor'?'sword/lionRoar':'lionRoar',.38,1.44);
+    if(d.skill?.id==='fleurdelys-twin-second'){
+     // Match the delayed second blade in the combat renderer.
+     play('tideBlade',d.source,.5,1.28,.16/speed,'combat',0,'secondBlade',u);
+     if(d.phase==='impact')play('tideSplash',u,.39,1.17,.19/speed);
+    }
+    if(d.skill?.id==='fleurdelys-concord')once('tideDrop',.26,1.51);
+    if(d.skill?.id==='bruno-siphon')
+     play('outlawDrain',u,.43,1,0,'combat',.1/speed,'outlawDrain',d.source);
+    const reaction=brunoFX[d.skill?.id];
+    if(reaction)layers(reaction,u,speed);
+    const cue=zagreusFX[d.skill?.id]||dreamFX[d.skill?.id];
+    if(cue)once(...cue,.06,d.skill.id);
+    break;}
    case 'damage':{
-    const arrowHit=ranger(d.source),darkHit=warlock(d.source),spell=wizard(d.source);
+    if(hound(u)&&d.amount>0&&u.hp>0&&!d.effect)once('houndHurt',.34,1,.34,'hurt/'+u.id);
+    if(hound(d.source)){
+     // Pounce damage is resolved before the hound animation arrives.
+     if(!d.effect&&d.houndAction!=='samaira-hound-landing')
+      play('houndBite',u,d.critical ? .57:.46,d.critical ? .85:1,houndDelay(d.houndAction,speed),'combat',.06/speed,'bite/'+d.source.id);
+     if(u.hp<=0)once('softFall',.44,1,.25);
+     break;
+    }
+    if(wrathnar(d.source)&&!d.effect){
+     // Contact is voiced once by the impact phase, even on a group hit.
+     if(d.absorbed>0)once('axeRampart',.25,1.41);
+     if(d.critical&&d.amount>0)once('axeRift',.28,1.35);
+     if(u.hp<=0)once('softFall',.4,.84,.25);
+     else if(d.amount>0)grunt(u,true,speed,.43);
+     break;
+    }
+    if(sativa(d.source)){
+     if(!d.effect)once('herbSplash',d.critical ? .58:.41,d.critical ? .8:1,.09);
+     if(d.effect==='mutantPoison'||d.effect==='poison')once('herbTick',.29,1.14);
+     if(d.effect==='sativaCurse'||d.effect==='sativaSeal')once('herbHex',.43,.76);
+     if(u.hp<=0)once('softFall',.42,.92,.25);
+     break;
+    }
+    if(samaira(d.source)){
+     if(!d.effect)once('ravenPierce',d.critical ? .54:.38,d.critical ? .78:1,.09);
+     if(d.effect==='soulFire')once('ravenFire',.24,1.34,.14);
+     if(u.hp<=0)once('softFall',.44,1,.25);
+     break;
+    }
+    if(robin(d.source)){
+     // Direct hits use the resolved strike list, not individual damage packets.
+     if(d.effect==='bleed'||d.effect==='deepWound')once('soulPulse',.2,1.25);
+     if(u.hp<=0)once('soulFade',.35,.8,.25);
+     break;
+    }
+    if(cynthia(d.source)){
+     // Group mixed damage packets, but let both circles sound on a shared victim.
+     const kind=d.psychicSourceKind||'self',prefix=kind==='anchor'?'sword/':'';
+     if(d.effect==='lionFist')once(prefix+'lionPush',.28,1.48);
+     else if(!d.effect&&(d.amount>0||d.absorbed>0)){
+      const sample=kind==='joint'?'lionPush':'lionContact';
+      once(prefix+sample,d.critical ? .58:.43,d.critical ? .82:1,.085,'lionContact/'+kind);
+     }
+     if(u.hp<=0)once('softFall',.45,1,.25);
+     break;
+    }
+    if(fleurdelys(d.source)){
+     // One contact per mixed hit. Mark damage has its own waterBurst cue.
+     if(!d.effect&&(d.amount>0||d.absorbed>0))
+      once('tideSplash',d.critical ? .56:.39,d.critical ? .81:1,.083,'tideContact');
+     if(u.hp<=0)once('softFall',.44,1,.25);
+     break;
+    }
+    if(rogue(d.source)){
+     // A hit may emit several damage packets. Only the physical one pierces.
+     if(d.amount>0&&!d.effect&&d.type==='physical')
+      once(d.critical?'rogueDeep':'roguePierce',u.hp<=0 ? .30:d.critical ? .63:.54,1,.08,'rogueContact');
+     else if(d.absorbed>0&&!d.amount)once('rogueBind',.26,1.36);
+     else if(d.amount>0&&d.effect==='poison')once('rogueVenom',.17,.8);
+     if(u.hp<=0)play('rogueFade',u,.105,1.16,.066/speed,'combat',.16/speed);
+     else if(d.amount>0&&!d.effect&&d.type==='physical')grunt(u,true,speed,.35);
+     break;
+    }
+    if(anastasia(d.source)){
+     if(d.amount>0||d.absorbed>0)once('dreamTouch',d.critical ? .47:.31,d.critical ? .72:1,.085,'dreamHit');
+     if(d.amount>0&&!d.effect)grunt(u,true,speed);
+     if(u.hp<=0)once('softFall',.53,1,.25);
+     break;
+    }
+    const arrowHit=ranger(d.source),darkHit=warlock(d.source),spell=wizard(d.source)||zagreus(d.source);
+    if(d.effect==='thunderArmor')once('zagDischarge',.5,1.36);
     if(d.absorbed>0){
      if(spell)once('spellHit',.29,1.4);
      else if(darkHit)once('veil',.37,.86);
@@ -19747,7 +21054,10 @@ function mixer(ctx){
      // Wizard spell colour comes from the cast, with a short dry hit beneath it.
      let sample=d.critical?'critical':d.type==='magic'?'magic':'hit';
      let volume=d.critical ? .82:d.effect ? .28:.58,pitch=d.type==='true'?1.22:1;
-     if(spell){
+     if(bruno(d.source)&&d.type==='physical'){
+      sample=d.critical?'deepHit':'flesh';
+      pitch=d.critical ? .93:1.19;volume=d.critical ? .72:d.effect ? .28:.48;
+     }else if(spell){
       sample=d.effect==='burn'?'flame':'spellHit';
       volume=d.critical ? .54:d.effect ? .31:.36;
       pitch=d.critical ? .73:1;
@@ -19760,10 +21070,19 @@ function mixer(ctx){
      once(sample,volume,pitch,.085,'impact');
      if(!d.effect||u.hp<=0)grunt(u,true,speed);
     }
-    if(u.hp<=0)once(arrowHit||darkHit||spell?'softFall':'fall',.65,1,.25);
+    if(u.hp<=0&&!hound(u))once(arrowHit||darkHit||spell?'softFall':'fall',.65,1,.25);
     break;}
    case 'heal':
     if(!(d.amount>0))break;
+    if(d.kind==='soulBind'&&sativa(u)){
+     play('herbDraw',d.source,.3,1.31,0,'combat',.17/speed,'bindDrain',u);break;
+    }
+    if(d.kind==='houndBind')break; // The bond already has an arrival cue.
+    if(d.kind==='drain'&&samaira(u)){
+     play('ravenRise',d.source,.32,1.28,0,'combat',.16,'soulDrain',u);break;
+    }
+    if(d.kind==='robinPulse'){once('soulBloom',.23,1.26);break;}
+    if(d.kind==='madnessEcho'){once('dreamVoice',.16,1.5,.26);break;}
     if(warlock(u)&&soulRecovery.has(d.kind)){
      const from=(d.sources||[d.source]).find(v=>v&&v.team!==u.team);
      if(from)play('reclaim',from,.46,speed===2?1.35:1,0,'combat',.18/speed,'reclaim',u);
@@ -19772,21 +21091,94 @@ function mixer(ctx){
    case 'buffSteal':
     if(warlock(d.source))play('veil',u,.47,1.31,0,'combat',.15,'steal',d.source);
     break;
-   case 'shield':once(warlock(u)&&warlock(d.source)?'veil':'shield',.45,1,.22);break;
-   case 'revive':once('revive',.64);break;
-   case 'miss':once('miss',.52);break;
+   case 'shield':
+    if(sativa(d.source)){once('herbSeal',.39,1.26);break;}
+    if(samaira(d.source)){once('ravenRose',.31,1.45);break;}
+    if(cynthia(d.source))once('sword/lionCrown',.33,1.13);
+    else if(fleurdelys(d.source))once('tideBloom',.28,1.48,.21);
+    else if(rogue(d.source))once('rogueBind',.3,.93,.22);
+    else once(warlock(u)&&warlock(d.source)?'veil':'shield',.45,1,.22);
+    break;
+   case 'revive':
+    if(fleurdelys(d.source))layers([['tideSurf',.35],['tideBloom',.46,.88,.08],['tideBloom',.25,1.31,.31]],u,speed);
+    else once('revive',.64);
+    break;
+   case 'miss':
+    if(d.robinCopy)break;
+    if(d.houndAction){
+     play('houndRush',u,.17,1.66,houndDelay(d.houndAction,speed),'combat',.09/speed,'houndMiss');break;
+    }
+    if(robin(d.source)){once('soulFade',.17,1.63,.082);break;}
+    if(d.psychicSourceKind==='anchor')once('sword/miss',.42);
+    else if(rogue(u))once(u.buffs?.mirage?'rogueShade':'rogueSleeve',.32,1.3);
+    else once('miss',.52);
+    break;
    case 'collision':once('stone',.6,.68);break;
    case 'martialBurst':
-    if(d.skillId==='rogue-death-seal'&&rogue(d.source))layers([['pulse',.58,.8],['glass',.43,1.23],['needle',.52,.72]],u,speed);
+    if(d.skillId==='rogue-death-seal'&&rogue(d.source))layers([['rogueDeep',.43,.84],['rogueShade',.23,1.24,.04]],u,speed);
     if(d.skillId==='paladin-dragonquake'&&paladin(d.source))once('quake',.48,1.26,.18,'aftershock');
     break;
    case 'counter':
-    if(d.skill?.id==='rogue-reprisal-hit')layers([['slip',.38,1.4],['dart',.54,1.2,.055]],d.source,speed);
+    if(d.skill?.id==='rogue-reprisal-hit')layers([['rogueSleeve',.29,1.4],['rogueFlick',.45,1.22,.055]],d.source,speed);
     else layers(releases.riposte,d.source,speed);
     break;
    case 'comboReady':once('select',.24,1.18);break;
    case 'resist':once('guard',.25,1.47);break;
-   case 'effect':if(d.effect.type==='darkShroud'&&warlock(u))once('hex',.22,.8+.09*(d.effect.stacks||1));
+   case 'effect':
+    if(sativa(d.source)){
+     const e=d.effect,dark=d.source.buffs?.darkArts?.stacks;
+     if(dark>d.previousDarkArts)
+      play('herbHex',d.source,.19,.74+.11*dark,.14/speed,'combat',.14/speed,'darkArts');
+     if(e.type==='mutantPoison'&&e.stacks>d.previousStacks){
+      // Sound only the attained tier, including a double application by Dị Độc Châm.
+      const wait=(e.sativaSpread ? .25:.07)/speed;
+      play('herbMark',u,.29+.042*e.stacks,venomPitch[e.stacks-1],wait,'combat',.09/speed,'venom'+e.stacks);
+      if(e.stacks===4)play('herbFull',u,.54,1,wait+.106/speed,'combat',.26/speed);
+     }
+     if(e.type==='sativaCurse')once('herbHex',.36,1.32);
+     if(e.type==='sativaSeal')once('herbSeal',.44);
+     if(e.type==='entangle')once('herbTether',.32,.77);
+     if(e.type==='parasite')once('herbBrew',.43,.72);
+     if(e.type==='soulBind')once('herbTether',.34,1.25);
+    }
+    if(samaira(d.source)){
+     if(d.effect.type==='soulGuide')once('ravenMark',.32,1.2);
+     if(d.effect.type==='soulHunt')once('ravenMark',.32,.88);
+     if(d.effect.type==='soulFire')once('ravenWhisper',.23,1.48);
+    }
+    if(robin(d.source)){
+     if(d.effect.type==='deathblade')layers([['soulVeil',.33,.89],['soulBloom',.3,.72,.12]],u,speed);
+     if(d.effect.type==='deepWound'||d.effect.type==='bleed')once('soulPulse',.24,1.15);
+    }
+    if(cynthia(d.source)){
+     if(d.effect.type==='psychicSword')play('sword/lionCrown',d.effect,.37,1.19);
+     if(d.effect.type==='lionPride')once('lionCrown',.35,1.32);
+    }
+    if(fleurdelys(d.source)&&tideEffects[d.effect.type])once(...tideEffects[d.effect.type]);
+    if(rogue(d.source)){
+     if(d.effect.type==='poison')once('rogueVenom',.32,1.12);
+     if(d.effect.type==='deathSeal')once('rogueBind',.27,.72);
+    }
+    if(bruno(d.source)){
+     if(d.effect.type==='disarm')layers([['bladeCatch',.55,1.18],['hookLock',.25,.85,.14]],u,speed);
+     if(d.effect.type==='elation')once('outlawCoin',.31,1.28);
+     if(d.effect.type==='pull'&&d.effect.fixedDistance)once('bladeCatch',.43,.81);
+    }
+    if(d.effect.type==='threat'){
+     const tier=d.effect.stacks;
+     play('dreamMark',u,tier===2 ? .35:.29,tier===2?1.49831:1,.06/speed,'combat',.12/speed,'dreamMark'+tier);
+    }
+    if(d.effect.type==='madness'&&d.newMadness)
+     play('dreamMadness',u,.56,1,.04/speed,'combat',.36/speed);
+    if(d.effect.type==='zagCharge'){
+     const tier=d.effect.stacks;
+     if(tier>d.previousStacks&&chargePitch[tier-1]){
+      // Coalesce same-tier AoE hits. Refreshing a full mark is silent.
+      play('zagPip',u,.31+.035*tier,chargePitch[tier-1],.075/speed,'combat',.09/speed,'zagPip'+tier);
+      if(tier===6)play('zagOmen',u,.74,1,.21/speed,'combat',.32/speed);
+     }
+    }
+    if(d.effect.type==='darkShroud'&&warlock(u))once('hex',.22,.8+.09*(d.effect.stacks||1));
     if(d.effect.type==='endurance')once('guard',.26,.91);break;
   }
  }
@@ -19795,62 +21187,149 @@ function mixer(ctx){
 let ctx,engine,disabled=false;
 // Inert source tags keep the packaged asset list in sync without preloading songs.
 const tracks=new Map(),battleSongs=new WeakMap();
-let requested='',playingSong='',player,fade,changeTimer;
+const decks=[];
+let requested='',active=null;
 function loadTracks(){
  for(const node of document.querySelector('#music-library').content.querySelectorAll('source')){
   for(const scene of node.dataset.scene.split(' '))tracks.set(scene,node.getAttribute('src'));
  }
 }
-function battleMusic(battle,ranked){
+function battleTrack(battle,ranked){
  if(!battleSongs.has(battle)){
   const choice=ranked?'arena':'combat-'+(1+Math.floor(Math.random()*3));
   battleSongs.set(battle,choice);
  }
- music(battleSongs.get(battle));
+ return tracks.get(battleSongs.get(battle));
+}
+function musicEnabled(){
+ return engine&&!settings.mute&&settings.master&&settings.music&&!(document.hidden&&settings.quiet);
+}
+function prepareBattleMusic(battle,ranked){
+ prepareTrack(battleTrack(battle,ranked));
+}
+function prepareTrack(song){
+ if(!song||!musicEnabled()||song===requested)return;
+ try{
+  // Never displace a map still starting up. Loading audio must not gate entry.
+  if(active?.song===requested||!requested)stageTrack(song);
+ }catch(error){console.warn('Music',error);}
+}
+function battleMusic(battle,ranked){
+ music(battleTrack(battle,ranked));
+}
+function mapTrack(zone){
+ return tracks.get(zone?.dungeon?'dungeon':zone?.id);
+}
+function prepareMapMusic(zone){
+ prepareTrack(mapTrack(zone));
 }
 function mapMusic(zone){
- music(zone?.dungeon?'dungeon':zone?.id);
+ music(mapTrack(zone));
 }
-function music(scene){
- const next=tracks.get(scene)||'';
- if(next===requested)return;
- requested=next;
- clearTimeout(changeTimer);
- if(player&&!player.paused&&playingSong!==requested){
-  if(fade)fade.gain.setTargetAtTime(0,ctx.currentTime,.085);
-  else player.pause();
-  changeTimer=setTimeout(()=>{changeTimer=null;syncMusic();},fade?340:0);
+function music(song){
+ requested=song||'';
+ syncMusic();
+}
+// Equal-power cross-fade. Keep the music bus independent of the two track gains.
+const crossfadeSeconds=.9;
+function setLevel(deck,value){
+ deck.level=value;
+ deck.player.volume=value*settings.master*settings.music/10000;
+}
+function fadeTo(deck,target,duration){
+ clearTimeout(deck.timer);deck.timer=null;
+ const finish=()=>{
+  deck.timer=null;
+  if(!target&&active!==deck)deck.player.pause();
+ };
+ const from=deck.fade?deck.fade.value:deck.level;
+ const a=Math.asin(Math.max(0,Math.min(1,from))),b=target*Math.PI/2;
+ const level=t=>Math.sin(a+(b-a)*t);
+ if(deck.fade){
+  const now=ctx.currentTime;
+  deck.fade.cancelScheduledValues(now);
+  deck.fade.setValueAtTime(from,now);
+  for(let i=1;i<=24;i++)deck.fade.linearRampToValueAtTime(level(i/24),now+duration*i/24);
+  if(!target)deck.timer=setTimeout(finish,duration*1000+30);
  }else{
-  changeTimer=null;syncMusic();
+  // Native volume fallback for file://, where Web Audio may be blocked.
+  const began=performance.now();
+  function step(){
+   const t=Math.min(1,(performance.now()-began)/(duration*1000));
+   setLevel(deck,level(t));
+   if(t<1)deck.timer=setTimeout(step,20);
+   else finish();
+  }
+  step();
  }
 }
-function syncMusic(){
- if(!engine||changeTimer)return;
- try{
-  if(!requested){
-   if(player&&playingSong){player.pause();player.removeAttribute('src');player.load();playingSong='';}
-   return;
+function silence(deck){
+ clearTimeout(deck.timer);deck.timer=null;
+ deck.player.pause();
+ if(deck.fade){
+  deck.fade.cancelScheduledValues(ctx.currentTime);
+  deck.fade.setValueAtTime(0,ctx.currentTime);
+ }else setLevel(deck,0);
+}
+function startTrack(deck){
+ if(deck.player.paused||requested!==deck.song||!musicEnabled())return;
+ const previous=active;
+ if(previous===deck)return;
+ active=deck;
+ // Start the overlap only when the incoming stream can actually play.
+ fadeTo(deck,1,previous?crossfadeSeconds:.15);
+ if(previous)fadeTo(previous,0,crossfadeSeconds);
+}
+function stageTrack(song){
+ let deck=decks.find(d=>d.song===song)||decks.find(d=>d!==active);
+ if(!deck){
+  const player=new Audio();
+  player.loop=true;player.preload='auto';
+  deck={player,song:'',level:0};
+  // file URLs have opaque origins. Keep the native output for offline play.
+  if(location.protocol!=='file:'&&ctx.createMediaElementSource){
+   const gain=ctx.createGain();gain.gain.value=0;
+   ctx.createMediaElementSource(player).connect(gain).connect(engine.musicBus);
+   deck.fade=gain.gain;
   }
-  if(settings.mute||!settings.master||!settings.music||document.hidden&&settings.quiet){
-   player?.pause();return;
-  }
-  if(!player){
-   player=new Audio();player.loop=true;
-   // file URLs have opaque origins. Keep the native output for offline play.
-   if(location.protocol!=='file:'&&ctx.createMediaElementSource){
-    fade=ctx.createGain();fade.gain.value=0;
-    ctx.createMediaElementSource(player).connect(fade).connect(engine.musicBus);
-   }
-  }
-  if(!fade)player.volume=settings.master*settings.music/10000;
-  if(playingSong!==requested){
-   player.pause();player.src=requested;playingSong=requested;
-   if(fade)fade.gain.setValueAtTime(0,ctx.currentTime);
-  }
-  if(fade)fade.gain.setTargetAtTime(1,ctx.currentTime,.16);
-  if(player.paused&&!player.error)player.play().catch(error=>{
-   if(!['AbortError','NotAllowedError'].includes(error.name))console.warn('Music',error);
+  player.addEventListener('playing',()=>startTrack(deck));
+  player.addEventListener('error',()=>{
+   if(!player.error||!requested||deck.song!==requested)return;
+   // A missing file must not leave the previous scene looping indefinitely.
+   if(active)silence(active);
+   active=null;
+   console.warn('Music',deck.song,player.error.message);
   });
+  decks.push(deck);
+ }
+ if(deck.song!==song||deck.player.error){
+  silence(deck);
+  if(active===deck)active=null;
+  deck.song=song;deck.player.src=song;
+ }
+ return deck;
+}
+function syncMusic(){
+ if(!engine)return;
+ try{
+  if(!requested||!musicEnabled()){
+   for(const deck of decks){
+    silence(deck);
+    if(!requested&&deck.song){
+     deck.song='';deck.player.removeAttribute('src');deck.player.load();
+    }
+   }
+   active=null;return;
+  }
+  const deck=stageTrack(requested);
+  // A rapid return can cancel a pending switch or reverse an unfinished fade.
+  for(const other of decks)if(other!==deck&&other!==active&&!other.timer)silence(other);
+  for(const d of decks)if(!d.fade)setLevel(d,d.level);
+  if(deck.player.paused){
+   deck.player.play().catch(error=>{
+    if(!['AbortError','NotAllowedError'].includes(error.name))console.warn('Music',error);
+   });
+  }else if(deck.timer)startTrack(deck);
  }catch(error){console.warn('Music',error);}
 }
 function unlock(){
@@ -19866,7 +21345,7 @@ function unlock(){
    setTimeout(warm,90);
   }
   if(ctx.state==='suspended'||ctx.state==='interrupted')ctx.resume().catch(()=>{});
-  if(!player||player.paused)syncMusic();
+  if(requested&&!decks.some(d=>d.song===requested&&!d.player.paused))syncMusic();
  }catch{disabled=true;engine=null;}
 }
 function audio(fn){
@@ -19886,6 +21365,9 @@ function cue(id,u,speed=1){
 // One gait cycle is 2.2 m. Sample both feet, never replay missed frames.
 function footsteps(zone,previous,current,unit=null,speed=1){
  if(current<=previous||Math.floor(previous*2)===Math.floor(current*2))return;
+ if(hound(unit)){
+  audio(m=>m.event('houndStep',{target:unit,left:Math.floor(current*2)%2},speed));return;
+ }
  const surface=/factory|sewer/.test(zone)?'metal':
   /cave|tomb|dungeon|solgaard|ranked/.test(zone)?'stone':
   /irrowa|irrawa|forest|vale|mawles|west-relay/.test(zone)?'grass':'dirt';
@@ -19937,7 +21419,7 @@ function install(){
  document.addEventListener('click',e=>{if(e.target.closest('button:enabled')&&!e.target.closest('#field,[data-test]'))cue('click');},true);
  document.addEventListener('visibilitychange',()=>{engine?.sync();syncMusic();});
 }
-root.RemnantSFX={install,mapMusic,battleMusic,stopMusic:()=>music(null),cue,footsteps,phase:(...args)=>audio(m=>m.phase(...args)),event:(...args)=>audio(m=>m.event(...args))};
+root.RemnantSFX={install,mapMusic,prepareMapMusic,prepareBattleMusic,battleMusic,stopMusic:()=>music(null),cue,footsteps,phase:(...args)=>audio(m=>m.phase(...args)),event:(...args)=>audio(m=>m.event(...args))};
 })(globalThis);
 
 ;
@@ -20394,7 +21876,7 @@ function arenaMatch(){return encounterContext?.ranked?profile?.ranked?.current:n
 function battleProfile(){if(partyFight)return partyProfiles[hero?.seat??0];return arenaMatch()?.player||profile;}
 function captureRanked(turnStarted=true){
  const m=arenaMatch();if(!m||ended)return;
- const clean=unit=>{const out={...unit};for(const key of ['fxCast','fxClassCue','walk','hit','fxLeapHeight','fxMoveStart','fxMoveStop','fxMoveStopGait','fxRobinRush','fxForcedMove','samairaMotion','wrathMotion','zagMotion','zagCasting'])delete out[key];return out;};
+ const clean=unit=>{const out={...unit};for(const key of ['fxCast','fxClassCue','walk','hit','fxLeapHeight','fxMoveStart','fxMoveStop','fxMoveStopGait','fxRobinRush','fxForcedMove','fxHoundArrival','fxHoundExit','samairaMotion','wrathMotion','zagMotion','zagCasting'])delete out[key];return out;};
  m.snapshot=JSON.parse(JSON.stringify({mainHero:clean(mainHero),allies:allies.map(clean),enemies:enemies.map(clean),order:currentOrder.map(a=>a.id),turnIndex,round,turn,turnStarted,turnDeadline:turnStarted?rankedTurnDeadline:null,traps,zones:zones.map(z=>({...z,visited:[...z.visited]})),totals:[...battleTotals],summonSerial,itemUses:{...K.consumableUses(m)},rivalItemUses:{...K.consumableUses(m,true)},medicineUses:m.medicineUses||0,rivalMedicineUses:m.rivalMedicineUses||0,foodUses:m.foodUses||0,rivalFoodUses:m.rivalFoodUses||0}));
  saveProfile();
 }
@@ -20474,6 +21956,7 @@ async function preparePartyBattle(overlay,token){
  if(token===epoch&&partyFight?.loading===loading)checkPartyLoading(group.room);
 }
 function showBattleLoading(continueBattle){
+ sound.prepareBattleMusic(mainHero,encounterContext?.ranked);
  const overlay=$('#battle-loading'),token=epoch;
  $('#battle-loading-status').textContent='Đang tiến vào chiến trường…';
  $('#battle-loading-map').textContent=encounterContext?.zoneName||arena.name;$('#battle-loading-arena').textContent=arena.name;
@@ -20655,11 +22138,11 @@ function init(){
   if(battleLaunched)C.beginBattle(units(),currentOrder,combatContext);
   log(`${hero.name} · ${hero.classId} cấp ${hero.level} tiến vào tàn tích.`,true);log(`Lượt của bạn: ${hero.baseMove} m di chuyển, 1 Action và 1 Bonus Action.`);renderUI();if(battleLaunched)runTurnCycle(epoch);
 }
-function skillBy(id){let skill=id==='fighter-combo'?globalThis.RemnantMartial.comboSkill(hero):[...skills,...itemAbilities].find(skill=>skill?.id===id);skill=globalThis.RemnantMartial.skillFor(hero,skill);return skill?.ownerId==='cynthia'?{...skill,sourceMode:psychicSource,forceMode:psychicForce}:skill;}
+function skillBy(id){if(id==='cynthia-follow')return Y.followSkill(hero,psychicSource);let skill=id==='fighter-combo'?globalThis.RemnantMartial.comboSkill(hero):[...skills,...itemAbilities].find(skill=>skill?.id===id);skill=globalThis.RemnantMartial.skillFor(hero,skill);return skill?.ownerId==='cynthia'?{...skill,sourceMode:psychicSource,forceMode:psychicForce}:skill;}
 function itemRemaining(skill){return Math.max(0,Math.min(profile.consumables[skill.itemId]||0,encounterContext?.ranked?K.consumableRemaining(arenaMatch(),skill):Infinity));}
 function itemReason(skill){if(partyFight&&applying)return '';return E.itemUseReason(profile,skill.itemId,hero.level)||(encounterContext?.ranked&&K.consumableRemaining(arenaMatch(),skill)<=0?`Đã dùng hết ${K.CONSUMABLE_LIMIT} ${skill.name} trong trận Đấu trường này.`:'');}
-function canUse(skill){if(!partyAllows())return false;if(globalThis.RemnantSamaira.reason(hero,skill,combatContext))return false;if(globalThis.RemnantRobin.reason(hero,skill,combatContext))return false;if(globalThis.RemnantTide.reason(hero,skill,combatContext))return false;if(M.skillReason(hero,skill)||skill?.type==='bonus'&&hero?.statuses.mindFatigue)return false;if(hero?.statuses.madness||hero?.statuses.fear)return false;if(!hero||hero.hp<=0||!skill||busy||ended||!battleLaunched||activeView!=='battle'||turn!==hero?.id||!$('#character-screen').hidden)return false;if((skill.id==='attack'||skill.comboAttack)&&hero.statuses.disarm)return false;if(hero.statuses.silence&&skill.activation!=='item'&&!['attack','move','fighter-combo'].includes(skill.id))return false;if(Y.reason(hero,skill,combatContext))return false;if(skill.comboAttack&&!hero.comboReady)return false;if(skill.id==='move')return hero.move>.04;if(skill.type==='action'&&!hero.action||skill.type==='bonus'&&!hero.bonus)return false;if(hero.mana<C.skillCost(hero,skill)||cooldownRemaining(cooldowns[skill.id],hero.turnCount)>0)return false;if(skill.hpCost&&hero.hp<=Math.max(1,Math.floor(hero.maxhp*skill.hpCost)))return false;if(skill.minHealthRatio&&hero.hp<hero.maxhp*skill.minHealthRatio)return false;if(skill.dash&&(hero.statuses.root||R.effectiveStat(hero,'speed')===0))return false;if(skill.activation==='item'&&(itemReason(skill)||skill.healing&&(hero.hp===hero.maxhp||hero.statuses.disease)||skill.manaRestore&&hero.mana===hero.maxMana))return false;return true;}
-function reason(skill){if(globalThis.RemnantSamaira.reason(hero,skill,combatContext))return globalThis.RemnantSamaira.reason(hero,skill,combatContext);if(globalThis.RemnantRobin.reason(hero,skill,combatContext))return globalThis.RemnantRobin.reason(hero,skill,combatContext);if(globalThis.RemnantTide.reason(hero,skill,combatContext))return globalThis.RemnantTide.reason(hero,skill,combatContext);if(M.skillReason(hero,skill))return M.skillReason(hero,skill);if(skill?.type==='bonus'&&hero?.statuses.mindFatigue)return 'Đang Mệt: không thể sử dụng Bonus Action trong lượt này.';if((skill.id==='attack'||skill.comboAttack)&&hero?.statuses.disarm)return 'Đang Giải Giới: không thể đánh thường.';if(hero?.statuses.fear)return 'Đang Hoảng Sợ: nhân vật tự chạy ra xa nguồn gây hiệu ứng.';if(hero?.statuses.stun||hero?.statuses.freeze||hero?.statuses.goldBind)return 'Đang '+(hero.statuses.freeze?'Đóng Băng':hero.statuses.goldBind?'Định Thân':'Choáng')+': không thể thao tác trong lượt này.';if(skill.type==='bonus'&&(hero?.statuses.paralysis||hero?.statuses.electricShock))return `Đang ${hero.statuses.electricShock?'Sốc Điện':'Tê Liệt'}: không thể sử dụng Bonus Action.`;if(hero?.statuses.silence&&skill.activation!=='item'&&!['attack','move','fighter-combo'].includes(skill.id))return 'Đang Câm Lặng: chỉ được đánh thường, di chuyển hoặc dùng vật phẩm.';if(!hero||busy||turn!==hero?.id)return 'Hãy chờ tới lượt của bạn.';if(Y.reason(hero,skill,combatContext))return Y.reason(hero,skill,combatContext);if(skill.id==='move')return 'Đã dùng hết quãng đường di chuyển.';const cd=cooldownRemaining(cooldowns[skill.id],hero.turnCount);if(cd>0)return `Kỹ năng hồi sau ${cd} lượt.`;if(skill.comboAttack&&!hero.comboReady)return 'Cần gây sát thương bằng Action trong lượt này.';if(skill.type==='action'&&!hero.action)return 'Bạn đã dùng Action trong lượt này.';if(skill.type==='bonus'&&!hero.bonus)return 'Bạn đã dùng Bonus Action trong lượt này.';if(hero.mana<C.skillCost(hero,skill))return `Thiếu ${pretty(C.skillCost(hero,skill)-hero.mana)} năng lượng.`;if(skill.hpCost&&hero.hp<=Math.max(1,Math.floor(hero.maxhp*skill.hpCost)))return 'Không đủ HP để chuyển hóa an toàn.';if(skill.minHealthRatio&&hero.hp<hero.maxhp*skill.minHealthRatio)return `Cần còn ít nhất ${skill.minHealthRatio*100}% Máu để sử dụng.`;if(skill.dash&&(hero.statuses.root||R.effectiveStat(hero,'speed')===0))return 'Không thể lướt khi đang bị ngăn di chuyển.';if(skill.activation==='item')return itemReason(skill)||(skill.healing?hero.statuses.disease?'Bệnh Tật ngăn hồi máu.':'Máu đang đầy.':'Năng lượng đang đầy.');return 'Không thể sử dụng lúc này.';}
+function canUse(skill){if(!partyAllows())return false;if(globalThis.RemnantSamaira.reason(hero,skill,combatContext))return false;if(globalThis.RemnantRobin.reason(hero,skill,combatContext))return false;if(globalThis.RemnantTide.reason(hero,skill,combatContext))return false;if(M.skillReason(hero,skill)||skill?.type==='bonus'&&hero?.statuses.mindFatigue)return false;if(hero?.statuses.madness||hero?.statuses.fear)return false;if(!hero||hero.hp<=0||!skill||busy||ended||!battleLaunched||activeView!=='battle'||turn!==hero?.id||!$('#character-screen').hidden)return false;if((skill.id==='attack'||skill.comboAttack)&&hero.statuses.disarm)return false;if(hero.statuses.silence&&skill.activation!=='item'&&!['attack','move','fighter-combo','cynthia-follow'].includes(skill.id))return false;if(Y.reason(hero,skill,combatContext))return false;if(skill.comboAttack&&!skill.psychicFollow&&!hero.comboReady)return false;if(skill.id==='move')return hero.move>.04;if(skill.type==='action'&&!hero.action||skill.type==='bonus'&&!hero.bonus)return false;if(hero.mana<C.skillCost(hero,skill)||cooldownRemaining(cooldowns[skill.id],hero.turnCount)>0)return false;if(skill.hpCost&&hero.hp<=Math.max(1,Math.floor(hero.maxhp*skill.hpCost)))return false;if(skill.minHealthRatio&&hero.hp<hero.maxhp*skill.minHealthRatio)return false;if(skill.dash&&(hero.statuses.root||R.effectiveStat(hero,'speed')===0))return false;if(skill.activation==='item'&&(itemReason(skill)||skill.healing&&(hero.hp===hero.maxhp||hero.statuses.disease)||skill.manaRestore&&hero.mana===hero.maxMana))return false;return true;}
+function reason(skill){if(globalThis.RemnantSamaira.reason(hero,skill,combatContext))return globalThis.RemnantSamaira.reason(hero,skill,combatContext);if(globalThis.RemnantRobin.reason(hero,skill,combatContext))return globalThis.RemnantRobin.reason(hero,skill,combatContext);if(globalThis.RemnantTide.reason(hero,skill,combatContext))return globalThis.RemnantTide.reason(hero,skill,combatContext);if(M.skillReason(hero,skill))return M.skillReason(hero,skill);if(skill?.type==='bonus'&&hero?.statuses.mindFatigue)return 'Đang Mệt: không thể sử dụng Bonus Action trong lượt này.';if((skill.id==='attack'||skill.comboAttack)&&hero?.statuses.disarm)return 'Đang Giải Giới: không thể đánh thường.';if(hero?.statuses.fear)return 'Đang Hoảng Sợ: nhân vật tự chạy ra xa nguồn gây hiệu ứng.';if(hero?.statuses.stun||hero?.statuses.freeze||hero?.statuses.goldBind)return 'Đang '+(hero.statuses.freeze?'Đóng Băng':hero.statuses.goldBind?'Định Thân':'Choáng')+': không thể thao tác trong lượt này.';if(skill.type==='bonus'&&(hero?.statuses.paralysis||hero?.statuses.electricShock))return `Đang ${hero.statuses.electricShock?'Sốc Điện':'Tê Liệt'}: không thể sử dụng Bonus Action.`;if(hero?.statuses.silence&&skill.activation!=='item'&&!['attack','move','fighter-combo','cynthia-follow'].includes(skill.id))return 'Đang Câm Lặng: chỉ được đánh thường, di chuyển hoặc dùng vật phẩm.';if(!hero||busy||turn!==hero?.id)return 'Hãy chờ tới lượt của bạn.';if(Y.reason(hero,skill,combatContext))return Y.reason(hero,skill,combatContext);if(skill.id==='move')return 'Đã dùng hết quãng đường di chuyển.';const cd=cooldownRemaining(cooldowns[skill.id],hero.turnCount);if(cd>0)return `Kỹ năng hồi sau ${cd} lượt.`;if(skill.comboAttack&&!skill.psychicFollow&&!hero.comboReady)return 'Cần gây sát thương bằng Action trong lượt này.';if(skill.type==='action'&&!hero.action)return 'Bạn đã dùng Action trong lượt này.';if(skill.type==='bonus'&&!hero.bonus)return 'Bạn đã dùng Bonus Action trong lượt này.';if(hero.mana<C.skillCost(hero,skill))return `Thiếu ${pretty(C.skillCost(hero,skill)-hero.mana)} năng lượng.`;if(skill.hpCost&&hero.hp<=Math.max(1,Math.floor(hero.maxhp*skill.hpCost)))return 'Không đủ HP để chuyển hóa an toàn.';if(skill.minHealthRatio&&hero.hp<hero.maxhp*skill.minHealthRatio)return `Cần còn ít nhất ${skill.minHealthRatio*100}% Máu để sử dụng.`;if(skill.dash&&(hero.statuses.root||R.effectiveStat(hero,'speed')===0))return 'Không thể lướt khi đang bị ngăn di chuyển.';if(skill.activation==='item')return itemReason(skill)||(skill.healing?hero.statuses.disease?'Bệnh Tật ngăn hồi máu.':'Máu đang đầy.':'Năng lượng đang đầy.');return 'Không thể sử dụng lúc này.';}
 function stageChoice(choice){const tolerance=10/Math.max(1,S*mapBounds().scale);const same=pending&&pending.kind===choice.kind&&((pending.target&&choice.target&&pending.target.id===choice.target.id)||Math.hypot(pending.point.x-choice.point.x,(pending.point.y-choice.point.y)*FLOOR_Y)<=tolerance);if(same)confirmOpen=true;else{pending=choice;confirmOpen=false;}renderUI();}
 function stageMultiTarget(skill,unit){const choice=targetPending(skill,unit);if(!choice.valid){notify(choice.error);return;}const targets=pending?.kind===skill.id?(pending.targets||[pending.target].filter(Boolean)):[];if(targets.includes(unit)){pending={...choice,targets};confirmOpen=true;}else if(targets.length>=skill.maxTargets){confirmOpen=true;notify('Đã chọn đủ mục tiêu. Dùng dấu × trong khung xác nhận để bỏ một mục tiêu.');}else{pending={...choice,targets:[...targets,unit]};confirmOpen=false;}renderUI();}
 function selfChoice(skill){const choice=selfChoiceInner(skill),error=globalThis.RemnantBruno.castReason(hero,skill,choice.target?[choice.target]:[],{...combatContext,castPoint:choice.point});return error?{...choice,valid:false,error}:choice;}
@@ -20824,10 +22307,12 @@ const combatContext={random:fightRand,get activeActorId(){return turn;},get batt
  if(data.effect==='thunderArmor'&&data.source)pushFX(V.describe({id:'zagreus-reflect'}),data.source,unit,'travel');
  if(unit.team==='enemy'&&!unit.sativaReanimated&&!unit.magnetAnchor&&unit.hp===0&&encounterContext?.zoneId&&!encounterContext.tomb&&!questKills.has(unit.id)){questKills.add(unit.id);const beforeItems=new Map(Q.questItems(profile).map(i=>[i.id,i.amount]));if(Q.recordKill(profile,encounterContext.zoneId,unit.foeType,Math.random,unit.level)){saveProfile();const gained=Q.questItems(profile).find(i=>i.amount>(beforeItems.get(i.id)||0));if(gained)notify(`+1 ${gained.name} · ${gained.amount} / ${gained.required}`);else if(unit.foeType==='alpha'&&Q.state(profile,'forest-vargan').status==='ready')notify('Đã tiêu diệt Sói Vương Vargan. Trở về Mickey để nhận thưởng.');else if(unit.foeType==='krokk'&&Q.state(profile,'rear-krokk').status==='ready')notify('Đã tiêu diệt Cá Sấu Chúa Krokk. Trở về Ivan để nhận thưởng.');else if(Q.state(profile,'irrawaThreat').status==='ready')notify('Đã hoàn thành Thanh trừ hiểm họa. Trở về Tu sĩ Von Schwarzer để nhận thưởng.');}}unit.hit=performance.now();if(data.absorbed)floating(unit,`◇ ${data.absorbed}`,'#a6e2da');if(data.amount)floatingDamage(unit,data.amount,data.type,data.critical);if(data.effect)pushFX({...V.statusDef(data.effect,data.source),status:true},data.source||unit,unit);if(data.critical)pushFX({style:'stab',color:'#ffb86b',radius:0,area:false,ground:false},unit,unit);}if(type==='waterBurst')tideCue('burst',data.source,unit);if(type==='fleurReturn'){floating(unit,`+${pretty(data.amount)}m`,'#92e8ed');tideCue('return',unit,unit);}if(type==='cooldownReset'){floating(unit,'HỒI CHIÊU','#a2e8ff');pushFX(V.statusDef('tidalForce',unit),unit,unit);}if(type==='revive'){floating(unit,`HỒI SINH +${data.amount}`,'#a8f0e6');if(data.source?.companionId==='fleurdelys')tideCue('rebirth',data.source,unit,{revive:true});else pushFX(V.statusDef('lifeFlow',unit),data.source||unit,unit);}if(type==='zagMove'){unit.zagMotion={projection:FLOOR_Y,from:data.from,to:data.to,start:performance.now(),duration:240/speed};pushFX(V.describe({id:'zagreus-step',ownerId:'zagreus',zagExpansion:true},unit),data.from,data.to,'transit');}
  if(type==='wrathLeap'){unit.wrathMotion={projection:FLOOR_Y,from:data.from,to:data.to,start:performance.now(),duration:320/speed};pushFX(V.describe(data.skill||{id:'wrathnar-crash',ownerId:'wrathnar',wrathExpansion:true,radius:1.8},unit),data.from,data.to,'transit');}
+ if(type==='houndDepart')unit.fxHoundExit={start:performance.now(),duration:(data.expired?680:450)/speed,expired:data.expired};
  if(type==='samairaLeap'){
+  unit.fxRear=data.to.y-data.from.y<-.02;
   const leap=pushFX(V.describe({id:'samaira-cross-pounce'},unit),data.from,data.to,'transit');
-  leap.duration=320/speed;
-  unit.samairaMotion={projection:FLOOR_Y,from:data.from,to:data.to,start:performance.now(),duration:320/speed};unit.fxFacing=data.to.x>=data.from.x?1:-1;}if(type==='healthHold'&&data.amount&&unit.hp>0)floating(unit,`${data.released?'Trả':'Giữ'} ${globalThis.RemnantUI.combatAmount(data.amount)} Máu`,'#9cd6f5');if(data.amount>0&&data.source?.companionId==='carlia'&&(type==='shield'||type==='heal'&&['heal','lifeline','concerto','carliaDelay'].includes(data.kind))){
+  leap.duration=globalThis.RemnantSamaira.leapMs/speed;
+  unit.samairaMotion={projection:FLOOR_Y,from:data.from,to:data.to,start:performance.now(),duration:globalThis.RemnantSamaira.leapMs/speed};unit.fxFacing=data.to.x>=data.from.x?1:-1;}if(type==='healthHold'&&data.amount&&unit.hp>0)floating(unit,`${data.released?'Trả':'Giữ'} ${globalThis.RemnantUI.combatAmount(data.amount)} Máu`,'#9cd6f5');if(data.amount>0&&data.source?.companionId==='carlia'&&(type==='shield'||type==='heal'&&['heal','lifeline','concerto','carliaDelay'].includes(data.kind))){
  if(data.source.passives?.supportOutput)songArrival('echo',data.source,unit);
  if(type==='shield')songArrival('shelter',data.source,unit);
 }
@@ -20866,15 +22351,16 @@ if(type==='heal'){floating(unit,`+${data.amount}`,data.kind==='drain'||data.kind
   if(def.talosId==='thunderfield')Object.assign(fx,{area:true,ground:true,radius:1.8});
   if(def.ravenId==='landing'){
    Object.assign(fx,{area:true,ground:true,radius:2});
-   fx.start+=320/speed;
+   fx.start+=globalThis.RemnantSamaira.leapMs/speed;
   }
   if(def.ravenId==='guide')fx.guideShield=true;
   if(def.ravenId==='cross'&&data.source.species==='soulHound'){
-   fx.ravenId='cross-pounce';fx.phase='impact';fx.start+=320/speed;
+   fx.ravenId='cross-pounce';fx.phase='impact';fx.start+=globalThis.RemnantSamaira.leapMs/speed;
   }
   if(def.tideId==='twin-second')fx.start+=160/speed;
  }
  if(data.skill.id==='samaira-commanded-pounce'||data.animateBasic){
+  if(data.source.species==='soulHound')data.source.fxRear=unit.y-data.source.y<-.02;
   data.source.fxFacing=unit.x<data.source.x?-1:1;
   data.source.fxCast={style:def.style,action:def.monsterAction,skillId:(data.skill||data.source.basic)?.id,start:performance.now(),release:0,flight:V.duration(def,'travel')/speed,duration:V.duration(def,'travel')/speed,point:{x:unit.x,y:unit.y}};
  }
@@ -20892,7 +22378,7 @@ function floatingDamage(unit,amount,type,critical){
 function positionFloatingDamage(){const rect=mapBounds(),bounds=field.getBoundingClientRect();for(const node of $('#damage-numbers').querySelectorAll('[data-world-x]')){const lane=Number(node.dataset.damageLane)||0;node.style.left=`${rect.left-bounds.left+Number(node.dataset.worldX)/MW*rect.width+(lane%2?16:0)}px`;node.style.top=`${rect.top-bounds.top+Number(node.dataset.worldY)/MH*rect.height-45*rect.scale-lane*19}px`;}}
 function landingNear(target,source=hero,maxDistance=Infinity){const candidates=[];for(let i=0;i<24;i++){const a=i*Math.PI/12,p={x:target.x+Math.cos(a),y:target.y+Math.sin(a)};if(free(p,source)&&M.segmentAllowed(source,source,p,combatContext)&&dist(source,p)<=maxDistance)candidates.push(p);}return candidates.sort((a,b)=>dist(source,a)-dist(source,b))[0]||null;}
 function checkZones(unit,from={x:unit.x,y:unit.y}){globalThis.RemnantCaster.touch(unit,from,combatContext);if(unit.hp<=0)return;for(const zone of zones)if(units().find(a=>a.id===zone.sourceId)?.team!==unit.team&&!zone.visited.has(unit.id)&&crossingFraction(from,unit,zone)!==null){zone.visited.add(unit.id);C.applyEffect(units().find(a=>a.id===zone.sourceId)||mainHero,unit,zone.skill.zoneStatus,combatContext);}}
-async function resolveKnockbacks(source,token){for(const target of units()){if(!target.pendingKnockback)continue;const raw=target.pendingKnockback;delete target.pendingKnockback;if(target.hp<=0)continue;const spec=typeof raw==='number'?{distance:raw,sourceId:source.id,origin:source}:raw,owner=units().find(a=>a.id===spec.sourceId)||source;if(globalThis.RemnantWrathnar.blocksMove(owner,target))continue;const plan=(spec.pull?C.pullPath:C.knockbackPath)(spec.origin||owner,target,spec.pull?(spec.fixedDistance?Math.max(.78,dist(spec.origin||owner,target)-spec.fixedDistance):spec.meleeRange):spec.distance,{actors:units(),terrainFree:p=>free(p,target,false),source:owner});if(dist(plan.point,plan.from)>.001){await animateMove(target,[plan.from,plan.point],token,true);globalThis.RemnantWrathnar.forcedMoved(owner,target,plan.from,combatContext);if(spec.fixedDistance)target.lastBrunoPull={sourceId:owner.id,turn:owner.turnCount};}if(token!==epoch)return;C.knockbackCollision(owner,target,plan.blocker,spec.collision,combatContext);}}
+async function resolveKnockbacks(source,token){for(const target of units()){if(!target.pendingKnockback)continue;const raw=target.pendingKnockback;delete target.pendingKnockback;if(target.hp<=0)continue;const spec=typeof raw==='number'?{distance:raw,sourceId:source.id,origin:source}:raw,owner=units().find(a=>a.id===spec.sourceId)||source;if(globalThis.RemnantWrathnar.blocksMove(owner,target))continue;const plan=(spec.pull?C.pullPath:C.knockbackPath)(spec.origin||owner,target,spec.pull?(spec.fixedDistance?Math.max(.78,dist(spec.origin||owner,target)-spec.fixedDistance):spec.meleeRange):spec.distance,{actors:units(),terrainFree:p=>free(p,target,false),source:owner});if(dist(plan.point,plan.from)>.001){if(spec.pull&&spec.fixedDistance&&owner.companionId==='bruno'&&liveAudio())sound.event('brunoPull',{source:owner,target},speed);await animateMove(target,[plan.from,plan.point],token,true);globalThis.RemnantWrathnar.forcedMoved(owner,target,plan.from,combatContext);if(spec.fixedDistance)target.lastBrunoPull={sourceId:owner.id,turn:owner.turnCount};}if(token!==epoch)return;C.knockbackCollision(owner,target,plan.blocker,spec.collision,combatContext);}}
 function crossingFraction(from,to,trap){
   const dx=to.x-from.x,dy=to.y-from.y,fx=from.x-trap.x,fy=from.y-trap.y;
   const c=fx*fx+fy*fy-trap.radius*trap.radius;if(c<=0)return 0;
@@ -20942,7 +22428,7 @@ function warlockRecovery(unit,data){
  }
 }
 function pushFX(def,from,to,phase='impact'){const e=V.entry(def,from,to,phase,performance.now(),speed);effects.push(e);if(effects.length>180)effects=effects.slice(-180);return e;}
-const volleyInterval=90;
+const volleyInterval=V.volleyInterval;
 async function playSkill(source,skill,point,token,bladeCast=null){if(token!==epoch)return false;source.fxRanged=!!skill.dualAttack&&dist(source,point)>1.5;// Freeze both endpoints before a dash, recall or swap can move the live sword.
  const def=V.describe(skill,source),start=performance.now();
  if(skill.zagBeam)def.range=globalThis.RemnantZagreus.beamRange(source,point,combatContext);
@@ -20950,7 +22436,8 @@ async function playSkill(source,skill,point,token,bladeCast=null){if(token!==epo
  if(skill.returningBlade)def.range=C.bladeRange(source,skill,point,combatContext);
  let swordCast;
  if(def.lionId){
-  const a=Y.anchor(source),origin=skill.castOrigin||Y.sourcePoint(source,skill);
+  const a=Y.anchor(source),origin=skill.psychicCircles?source:skill.castOrigin||Y.sourcePoint(source,skill);
+  if(skill.psychicCircles)point=source;
   if(!origin)return false;
   if((skill.psychicWard||skill.psychicSwap||skill.psychicConfluence)&&a)point={x:a.x,y:a.y};
   skill={...skill,castOrigin:{x:origin.x,y:origin.y}};
@@ -20965,12 +22452,17 @@ async function playSkill(source,skill,point,token,bladeCast=null){if(token!==epo
  if(i===1&&skill.rangerTwin&&liveAudio())sound.phase('second',source,skill,point,speed);
  pushFX({...def,...(skill.rangerTwin&&i===1?{color:'#ffffff'}:{}),waveIndex:i},skill.castOrigin||source,point,'travel');await delay(V.duration(def,'travel')/(bladeCast.count===4?2:1));if(token!==epoch)return false;const hit=bladeCast.strike();
  if(skill.rangerTwin&&hit?.hit)pushFX({...def,waveIndex:i},source,hit.target);
- }return token===epoch;}if(skill.projectilePoints){for(const [index,target]of skill.projectilePoints.entries()){if(index)await delay(volleyInterval);if(token!==epoch)return false;pushFX({...def,waveIndex:index},skill.castOrigin||source,target,'travel');}}else pushFX(def,skill.castOrigin||source,point,'travel');if(skill.psychicPincer&&Y.isPincer(source,point,combatContext))pushFX({...def,style:'cleave'},Y.anchor(source),point,'travel');if(bladeCast){await delay(V.duration(def,'travel')/2);if(token!==epoch)return false;bladeCast.strike();await delay(V.duration(def,'travel')/2);if(token!==epoch)return false;bladeCast.strike();}else await delay(V.duration(def,'travel'));return token===epoch;}
+ }return token===epoch;}if(skill.projectilePoints){for(const [index,target]of skill.projectilePoints.entries()){if(index)await delay(volleyInterval);if(token!==epoch)return false;pushFX({...def,waveIndex:index},skill.castOrigin||source,target,'travel');}}else pushFX(def,skill.castOrigin||source,point,'travel');if(skill.psychicPincer&&Y.isPincer(source,point,combatContext))pushFX({...def,style:'cleave'},Y.anchor(source),point,'travel');if(bladeCast){await delay(V.duration(def,'travel')/2);if(token!==epoch)return false;bladeCast.strike();if(skill.returningBlade&&liveAudio())sound.phase('return',source,skill,point,speed);await delay(V.duration(def,'travel')/2);if(token!==epoch)return false;bladeCast.strike();}else await delay(V.duration(def,'travel'));return token===epoch;}
 async function playTransit(source,skill,destination,token){
  if(liveAudio())sound.phase('transit',source,skill,destination,speed);
  source.fxFacing=destination.x<source.x?-1:1;source.fxRear=destination.y<source.y;const def=V.describe(skill,source);if(!globalThis.RemnantActors?.reduced())globalThis.RemnantClassMotion?.beginTransit(source,skill,performance.now(),V.duration(def,'travel')/speed);pushFX(def,source,destination,'transit');if((skill.leap||source.classId==='Paladin'&&skill.id==='paladin-leap')&&!globalThis.RemnantActors?.reduced()){const start=performance.now(),from={x:source.x,y:source.y},duration=420/speed;source.fxCast={style:def.style,action:def.monsterAction,skillId:skill.id,start,release:source.classId==='Paladin'?duration*.25:0,flight:source.classId==='Paladin'?duration*.5:duration,duration:duration+100};await new Promise(resolve=>{function jump(now){if(token!==epoch)return resolve();const p=Math.min(1,(now-start)/duration);source.x=from.x+(destination.x-from.x)*p;source.y=from.y+(destination.y-from.y)*p;source.fxLeapHeight=Math.sin(p*Math.PI)*42;if(p<1)actionFrame(jump);else resolve();}actionFrame(jump);});delete source.fxLeapHeight;if(source.classId==='Paladin'&&skill.id==='paladin-leap'){source.x=from.x;source.y=from.y;}}else await delay(V.duration(def,'travel'));if(token!==epoch)return false;if(def.ironId!=='fate'&&def.forestMove!=='stride'&&def.forestMove!=='coil')pushFX({...def,area:false,ground:false},destination,destination);return true;}
 function skillImpact(source,skill,point,result){
- if(liveAudio()&&(result?.hits||skill.kind==='self'||skill.kind==='area'||skill.kind==='zone'))sound.phase('impact',source,skill,point,speed);
+ if(liveAudio()&&(result?.hits||skill.kind==='self'||skill.kind==='area'||skill.kind==='zone')){
+  sound.phase('impact',source,skill,point,speed,result);
+  // Both knives resolve in the same tick. Keep the second contact only for two real hits.
+  if(skill.id==='rogue-poison-twin'&&result?.results?.filter(h=>h.hpDamage>0).length===2)
+   sound.phase('second',source,skill,point,speed);
+ }
  // Twin shots already resolve at each arrow's arrival.
  if(skill.rangerTwin)return;
  const def=V.describe(skill,source);
@@ -21083,7 +22575,7 @@ async function execute(replay=false){
  if(!pending||!confirmOpen||!pending.valid||busy||ended||turn!==hero?.id)return;
  if(partyFight&&replay!==true){
   const p=pending.aim||pending.point||pending.target||hero;
-  return submitParty({type:'cast',skill:mode,source:psychicSource,force:psychicForce,target:pending.target?.id,targets:pending.targets?.map(a=>a.id),point:{x:p.x,y:p.y}});
+  return submitParty({type:'cast',skill:mode,source:skillBy(mode)?.sourceMode||psychicSource,force:psychicForce,target:pending.target?.id,targets:pending.targets?.map(a=>a.id),point:{x:p.x,y:p.y}});
  }
  let choice=pending;let skill=skillBy(mode);if(skill?.zagExpansion){const error=globalThis.RemnantZagreus.castReason(hero,skill,choice.target?[choice.target]:[],{...combatContext,castPoint:choice.point});if(error)return notify(error);}if(skill?.wrathExpansion){const error=globalThis.RemnantWrathnar.castReason(hero,skill,choice.target?[choice.target]:[],{...combatContext,castPoint:choice.point});if(error)return notify(error);}if(skill?.sativaExpansion){const error=globalThis.RemnantSativa.castReason(hero,skill,choice.target?[choice.target]:[],{...combatContext,castPoint:choice.point});if(error)return notify(error);}if(skill?.samairaExpansion){const error=globalThis.RemnantSamaira.castReason(hero,skill,skill.samairaBind?[choice.target]:choice.target?[choice.target]:[],{...combatContext,castPoint:choice.point});if(error)return notify(error);}if(skill?.psychicKit){const fresh=Y.choice(hero,skill,choice.aim||choice.target||choice.point,combatContext);if(!fresh.valid)return notify(fresh.error);choice=fresh;}if(skill?.grapple){const fresh=areaChoice(skill,choice.aim||choice.point);if(!fresh.valid)return notify(fresh.error||'Không có điểm móc hợp lệ.');choice=fresh;}if(!canUse(skill))return notify(reason(skill));const robinReason=globalThis.RemnantRobin.castReason(hero,skill,choice.target?[choice.target]:[],{...combatContext,castPoint:choice.point});if(robinReason)return notify(robinReason);const tideReason=globalThis.RemnantTide.castReason(hero,skill,choice.target?[choice.target]:[],combatContext);if(tideReason)return notify(tideReason);const brunoReason=globalThis.RemnantBruno.castReason(hero,skill,choice.target?[choice.target]:[],{...combatContext,castPoint:choice.point});if(brunoReason)return notify(brunoReason);if(skill.kind==='enemy'&&choice.target&&!targetPending(skill,choice.target).valid)return notify('Mục tiêu không còn hợp lệ. Hãy chọn lại.');if(skill.kind==='buff'&&!targetPending(skill,choice.target).valid)return notify('Mục tiêu không còn hợp lệ. Hãy chọn lại.');if(skill.revive&&choice.target.hp<=0&&!C.revivePoint(hero,choice.target,combatContext))return notify('Không có vị trí trống để hồi sinh đồng minh.');if(skill.maxTargets){for(const target of choice.targets||[choice.target])if(!target||target.hp<=0||!targetPending(skill,target).valid)return notify('Một mục tiêu đã không còn hợp lệ. Hãy chọn lại.');}
  // Revalidate a landing before consuming any resource.
@@ -21119,7 +22611,7 @@ async function execute(replay=false){
   if(skill.psychicSever)skill={...skill,range:dist(hero,choice.point)};
   const visualPoint=skill.id==='samaira-slash'&&choice.aim?{x:hero.x+choice.aim.x,y:hero.y+choice.aim.y}:choice.point;
   await playSkill(hero,(skill.projectiles||skill.strikes)?{...skill,projectilePoints:C.volleyTargets(skill,choice.targets||[choice.target])}:{...skill,castOrigin:choice.origin||Y.sourcePoint(hero,skill),anchorGround:skill.grapple&&!choice.target},skill.kind==='self'&&!skill.psychicSever&&!skill.psychicKit?hero:visualPoint,token,bladeCast);if(token!==epoch)return;
-  if(skill.grapple&&!choice.target){if(hero.statuses.root||R.effectiveStat(hero,'speed')===0){busy=false;return resetChoice();}pushFX({...V.describe(skill,hero),anchorGround:true},hero,choice.point,'transit');await animateMove(hero,[{x:hero.x,y:hero.y},choice.point],token);M.afterCast(hero,skill,[],combatContext);log(`${hero.name} lướt theo dây móc.`,true);}
+  if(skill.grapple&&!choice.target){if(hero.statuses.root||R.effectiveStat(hero,'speed')===0){busy=false;return resetChoice();}if(liveAudio())sound.phase('transit',hero,skill,choice.point,speed);pushFX({...V.describe(skill,hero),anchorGround:true},hero,choice.point,'transit');await animateMove(hero,[{x:hero.x,y:hero.y},choice.point],token);M.afterCast(hero,skill,[],combatContext);log(`${hero.name} lướt theo dây móc.`,true);}
   else if(skill.summon){spawnCompanionSummon(hero,skill.summon,choice.point);skillImpact(hero,skill,choice.point);M.afterCast(hero,skill,[],combatContext);log(`${hero.name} triệu hồi Quỷ Cẩu.`,true);}
   else if(skill.kind==='trap'){traps.push({...choice.point,radius:skill.radius,skill:M.detachedSkill(skill),sourceId:hero.id,expiresOnEndTurn:hero.turnCount+(skill.trapTurns??3)});skillImpact(hero,skill,choice.point);M.afterCast(hero,skill,[],combatContext);log(`${hero.name} đặt ${skill.name}.`,true);}
   else if(skill.kind==='zone'){zones.push({...choice.point,radius:skill.radius,skill:M.detachedSkill(skill),sourceId:hero.id,visited:new Set(),expiresOnEndTurn:hero.turnCount+skill.zoneTurns});living().forEach(unit=>checkZones(unit));skillImpact(hero,skill,choice.point);M.afterCast(hero,skill,[],combatContext);log(`${hero.name} tạo ${skill.name}.`,true);}
@@ -21128,11 +22620,11 @@ async function execute(replay=false){
    if(skill.grappleReturn&&choice.retreat!==false&&result.hits&&hero.hp>0){
     const point=grappleReturnPoint(hero,skill);
     if(point){
-     pushFX(V.describe(skill,hero),hero,point,'transit');
+     if(liveAudio())sound.phase('transit',hero,skill,point,speed);pushFX(V.describe(skill,hero),hero,point,'transit');
      await animateMove(hero,[{x:hero.x,y:hero.y},point],token);
     }
    }
-   if(skill.flank&&choice.flank!==false&&result.hits&&hero.hp>0&&choice.target?.hp>0&&!hero.statuses.root&&R.effectiveStat(hero,'speed')>0){const landing=C.flankLanding(hero,choice.target,{actors:units(),free:p=>free(p,hero),terrainFree:p=>free(p,hero,false)});if(landing){pushFX(V.describe(skill,hero),hero,landing,'transit');await animateMove(hero,[{x:hero.x,y:hero.y},landing],token);}}}
+   if(skill.flank&&choice.flank!==false&&result.hits&&hero.hp>0&&choice.target?.hp>0&&!hero.statuses.root&&R.effectiveStat(hero,'speed')>0){const landing=C.flankLanding(hero,choice.target,{actors:units(),free:p=>free(p,hero),terrainFree:p=>free(p,hero,false)});if(landing){if(liveAudio())sound.phase('transit',hero,skill,landing,speed);pushFX(V.describe(skill,hero),hero,landing,'transit');await animateMove(hero,[{x:hero.x,y:hero.y},landing],token);}}}
  }
  if(token!==epoch)return;globalThis.RemnantBruno.finishCast(brunoScope,castContext);globalThis.RemnantBruno.sync(combatContext);await delay(skill.id==='move'?160:Math.min(V.duration(V.describe(skill,hero),'impact'),380));if(token!==epoch)return;busy=false;resetChoice();captureRanked();if(!finishCheck()&&hero.hp>0&&(hero.statuses.madness||hero.statuses.fear)){busy=true;await (hero.statuses.fear?fearAction(hero,token):madnessAction(hero,token));if(token!==epoch)return;await finishActorTurn(hero);turnIndex++;await runTurnCycle(token);return;}if(!finishCheck()&&hero.hp<=0){await finishActorTurn(hero);turnIndex++;await runTurnCycle(token);}
 }
@@ -21452,6 +22944,15 @@ function renderMartialControls(){
   host.className='martial-controls';
   $('#skills').after(host);
  }
+ const follow=Y.followSkill(hero,psychicSource);
+ if(follow){
+  host.hidden=false;
+  const cd=cooldownRemaining(cooldowns[follow.id],hero.turnCount),modes=Y.followModes(hero);
+  const caption=cd?`Hồi sau ${cd} lượt`:!modes.length?'Chờ gây sát thương':!hero.bonus?'Đã dùng Bonus Action':modes.length===2?'Chọn nguồn':follow.sourceMode==='anchor'?(Y.usableAnchor(hero)?'Từ Tâm Kiếm':'Tâm Kiếm ngoài 4 m'):'Từ Cynthia';
+  host.innerHTML=`<button type="button" data-id="${follow.id}" data-cooldown="${cd}" data-tooltip-heading="${follow.name}" data-tooltip-html="${escapeHTML(skillTooltip(follow,hero))}" ${canUse(follow)?'':'disabled'}><span>${R.skillIconHTML(follow)}</span><i class="resource-icon bonus-diamond"></i>${follow.name}<small>${caption}</small></button>`;
+  host.querySelector('button').onclick=()=>setMode(follow.id);
+  return;
+ }
  const skill=globalThis.RemnantMartial.comboSkill(hero);
  host.hidden=!skill;
  if(!skill){host.replaceChildren();return;}
@@ -21460,7 +22961,7 @@ function renderMartialControls(){
  host.innerHTML=`<button type="button" id="fighter-combo-button" data-id="${skill.id}" data-cooldown="${cd}" data-tooltip-heading="Liên Kích" data-tooltip-html="${escapeHTML(skillTooltip(skill,hero))}" ${canUse(skill)?'':'disabled'}><span>${R.skillIconHTML(skill)}</span><i class="resource-icon bonus-diamond"></i>Liên Kích<small>${caption}</small></button>`;
  host.querySelector('button').onclick=()=>setMode(skill.id);
 }
-function renderPsychicControls(){let host=$('#psychic-controls');if(!host){host=document.createElement('section');host.id='psychic-controls';host.className='psychic-controls';host.setAttribute('aria-label','Nguồn thi triển tâm lực');$('#battle-items').before(host);}const skill=skillBy(mode);host.hidden=!(skill?.psychicOrigin||skill?.psychicForce);if(host.hidden){host.replaceChildren();return;}host.innerHTML=skill.psychicForce?`<small>TỪ TÂM KIẾM</small><div><button data-psychic-force="push" aria-pressed="${psychicForce==='push'}">Đẩy 1.5m</button><button data-psychic-force="pull" aria-pressed="${psychicForce==='pull'}">Kéo về mốc 1.5m</button></div>`:`<small>NGUỒN THI TRIỂN</small><div><button data-psychic-source="self" aria-pressed="${psychicSource==='self'}">Cynthia</button><button data-psychic-source="anchor" aria-pressed="${psychicSource==='anchor'}" ${Y.usableAnchor(hero)?'':'disabled'}>Tâm Kiếm</button></div>`;host.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.psychicSource)psychicSource=b.dataset.psychicSource;if(b.dataset.psychicForce)psychicForce=b.dataset.psychicForce;if(pending)pending=Y.choice(hero,skillBy(mode),pending.aim||pending.target||pending.point,combatContext);renderUI();});}
+function renderPsychicControls(){let host=$('#psychic-controls');if(!host){host=document.createElement('section');host.id='psychic-controls';host.className='psychic-controls';host.setAttribute('aria-label','Nguồn thi triển tâm lực');$('#battle-items').before(host);}const skill=skillBy(mode);host.hidden=!(skill?.psychicOrigin||skill?.psychicForce)||skill.psychicFollow&&Y.followModes(hero).length<2;if(host.hidden){host.replaceChildren();return;}host.innerHTML=skill.psychicForce?`<small>TỪ TÂM KIẾM</small><div><button data-psychic-force="push" aria-pressed="${psychicForce==='push'}">Đẩy 1.5m</button><button data-psychic-force="pull" aria-pressed="${psychicForce==='pull'}">Kéo về mốc 1.5m</button></div>`:`<small>NGUỒN THI TRIỂN</small><div><button data-psychic-source="self" aria-pressed="${psychicSource==='self'}">Cynthia</button><button data-psychic-source="anchor" aria-pressed="${psychicSource==='anchor'}" ${Y.usableAnchor(hero)?'':'disabled'}>Tâm Kiếm</button></div>`;host.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.psychicSource)psychicSource=b.dataset.psychicSource;if(b.dataset.psychicForce)psychicForce=b.dataset.psychicForce;if(pending)pending=Y.choice(hero,skillBy(mode),pending.aim||pending.target||pending.point,combatContext);renderUI();});}
 function renderPartyTabs(){
  let host=$('#combat-party-tabs');if(!host){$('.command-panel').insertAdjacentHTML('afterbegin','<div id="combat-party-tabs" class="combat-party-tabs" aria-label="Nhân vật điều khiển"></div>');host=$('#combat-party-tabs');}
  const revive=skillBy(mode)?.revive,party=units().filter(u=>isControlled(u)&&(!partyFight||revive||group.room.members[u.seat]?.self));host.hidden=party.length<2;
@@ -21479,8 +22980,8 @@ let summonSerial=0;
 function queueSummon(unit){
  R.rollInitiative([unit],fightRand);currentOrder=[...currentOrder.slice(0,turnIndex+1),...turnOrder([...currentOrder.slice(turnIndex+1),unit])];
 }
-function spawnCompanionSummon(source,definition,point){for(const old of units().filter(a=>a.summonerId===source.id))old.hp=0;C.syncCompanionPassives(combatContext);const dog=CP.summon(source,definition,point);dog.id+='-'+(++summonSerial);dog.team=source.team;if(partyFight)dog.seat=source.seat;if(source.team==='enemy'){dog.rankedAI=!!encounterContext?.ranked;dog.kit=[dog.basic];enemies.push(dog);}else allies.push(dog);C.syncCompanionPassives(combatContext);queueSummon(dog);pushFX({style:'curse',color:'#bc86ee',radius:.8,area:true,ground:true},point,point);return dog;}
-function expireSummons(actor){for(const dog of units().filter(a=>a.summonerId&&a.species==='soulHound'&&a.hp>0)){const owner=units().find(a=>a.id===dog.summonerId);if(actor===owner&&actor.hp>0&&actor.turnCount>dog.createdSourceTurn||actor===dog&&(!owner||owner.hp<=0)){dog.summonTurns--;if(dog.summonTurns<=0){dog.hp=0;globalThis.RemnantSamaira.departed(dog,combatContext);log('Quỷ Cẩu trở về dạng chó bông.');}}}}
+function spawnCompanionSummon(source,definition,point){for(const old of units().filter(a=>a.summonerId===source.id))old.hp=0;C.syncCompanionPassives(combatContext);const dog=CP.summon(source,definition,point);dog.id+='-'+(++summonSerial);dog.team=source.team;if(partyFight)dog.seat=source.seat;if(source.team==='enemy'){dog.rankedAI=!!encounterContext?.ranked;dog.kit=[dog.basic];enemies.push(dog);}else allies.push(dog);C.syncCompanionPassives(combatContext);queueSummon(dog);dog.fxHoundArrival={start:performance.now(),duration:1350/(speed===2?1.23:1)};if(liveAudio())sound.event('houndArrival',{source,target:dog},speed);pushFX({style:'curse',color:'#bc86ee',radius:.8,area:true,ground:true},point,point);return dog;}
+function expireSummons(actor){for(const dog of units().filter(a=>a.summonerId&&a.species==='soulHound'&&a.hp>0)){const owner=units().find(a=>a.id===dog.summonerId);if(actor===owner&&actor.hp>0&&actor.turnCount>dog.createdSourceTurn||actor===dog&&(!owner||owner.hp<=0)){dog.summonTurns--;if(dog.summonTurns<=0){dog.hp=0;globalThis.RemnantSamaira.departed(dog,combatContext,{expired:true});log('Quỷ Cẩu trở về dạng chó bông.');}}}}
 async function runTurnCycle(token){
   if(cycleRunning)return;cycleRunning=true;rankedTurnDeadline=0;
   try{
