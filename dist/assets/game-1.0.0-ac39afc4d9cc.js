@@ -228,7 +228,7 @@ function details(spec){const e=resolve(spec),n=number;switch(e.type){case 'zagCh
  case 'foodRation':return "+3 Nội năng · +3% Hút máu toàn phần";
  case 'foodHoneyWine':return "+10% Sức mạnh · +10% Nội lực · −10 Chính xác · Không giảm dưới 10";
  case 'foodBourbon':return "+4% Giảm thương · −10 Né tránh · Không giảm dưới 10";
- case 'factoryWard':return '+25% Kháng phép · −35% xác suất nhận hiệu ứng bất lợi';case 'npcStats':case 'npcVengeance':return [...Object.entries(e.statPercent||{}).map(([k,v])=>`+${pct(v)} ${{strength:'Sức mạnh',armor:'Giáp',magicResist:'Kháng phép',evasion:'Né tránh',accuracy:'Chính xác'}[k]||k}`),...Object.entries(e.statFlat||{}).map(([k,v])=>`+${number(v)}${['critChance','armorPenetration','omniVamp'].includes(k)?'%':''} ${{speed:'Tốc độ',evasion:'Né tránh',critChance:'Tỉ lệ chí mạng',armorPenetration:'Xuyên Giáp',omniVamp:'Hút máu toàn phần'}[k]||k}`)].join(' · ');
+ case 'factoryWard':return (e.statPercent?.magicResist?'+'+pct(e.statPercent.magicResist)+' Kháng phép · ':'')+'−'+pct(e.statusResistance??.35)+' xác suất nhận hiệu ứng bất lợi';case 'npcStats':case 'npcVengeance':return [...Object.entries(e.statPercent||{}).map(([k,v])=>`+${pct(v)} ${{strength:'Sức mạnh',armor:'Giáp',magicResist:'Kháng phép',evasion:'Né tránh',accuracy:'Chính xác'}[k]||k}`),...Object.entries(e.statFlat||{}).map(([k,v])=>`+${number(v)}${['critChance','armorPenetration','omniVamp'].includes(k)?'%':''} ${{speed:'Tốc độ',evasion:'Né tránh',critChance:'Tỉ lệ chí mạng',armorPenetration:'Xuyên Giáp',omniVamp:'Hút máu toàn phần'}[k]||k}`)].join(' · ');
  case 'preyStrike':return `+${pct(e.power)} sát thương ở lần đánh trúng kế tiếp`;
  case 'npcFury':return `+${pct(e.power)} sát thương${e.executePower?` · +${pct(e.executePower)} nếu địch dưới 35% Máu`:''}`;
  case 'npcPredator':return `+${pct(e.healthRatio)} Máu tối đa đối thủ, sát thương Vật lý mỗi đòn`;
@@ -317,8 +317,8 @@ const DAMAGE_TYPES={physical:{label:'Vật lý',color:'#f16d68'},magic:{label:'P
 const escapeHTML=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function aliases(s){return {...s,hp:s.health,ad:s.strength,ap:s.innerPower,resist:s.magicResist,move:s.speed,maxMana:s.energy,manaRegen:energyRegen(s),crit:s.critChance};}
 function energyRegen(actor){return round2(Math.max(0,effectiveStat(actor,'internalEnergy')));}
-function basicAttack(id){const cls=CLASSES[id];return {id:'attack',name:id==='Wizard'?'Tia phép':id==='Warlock'?'Xung hỗn mang':id==='Ranger'?'Bắn thường':'Đánh thường',icon:cls.icon,activation:'active',type:'action',kind:'enemy',cost:0,cd:0,range:cls.range,...cls.basic};}
-function statsFor(id,level=1){if(!CLASSES[id])throw Error('Class không hợp lệ');level=clampLevel(level);const c=CLASSES[id],s={};for(const [k,v] of Object.entries(c.base))s[k]=round2(v+(c.growth[k]||0)*(level-1));s.health=Math.floor(s.health);s.energy=Math.floor(s.energy);return aliases({...s,level,range:c.range,classId:id});}
+function basicAttack(id,raw=false){const cls=CLASSES[id];const skill={id:'attack',name:id==='Wizard'?'Tia phép':id==='Warlock'?'Xung hỗn mang':id==='Ranger'?'Bắn thường':'Đánh thường',icon:cls.icon,activation:'active',type:'action',kind:'enemy',cost:0,cd:0,range:cls.range,...cls.basic};return raw?skill:root.RemnantBalance?.applySkill('h/'+id+'/attack',1,skill)||skill;}
+function statsFor(id,level=1){if(!CLASSES[id])throw Error('Class không hợp lệ');level=clampLevel(level);const c=CLASSES[id],s={};for(const [k,v] of Object.entries(c.base))s[k]=round2(v+(c.growth[k]||0)*(level-1));root.RemnantBalance?.adjustStats('h/'+id,level,s);s.health=Math.floor(s.health);s.energy=Math.floor(s.energy);return aliases({...s,level,range:c.range,classId:id});}
 function effectiveStat(actor,key){let value=actor.baseStats?.[key]??actor[key]??({health:actor.maxhp,magicResist:actor.resist}[key])??0;const b=actor.buffs||{},s=actor.statuses||{};
  if(['armor','magicResist'].includes(key))value*=1+(b.armorWard?.power||0)+(b.endurance?.power||0)*(b.endurance?.stacks||0);
  if(key==='speed'){value=(value+(b.nextMove?.amount||0)+(b.flourish?.amount||0)+(b.stormStride?.amount||0)+(b.trapHaste?.amount||0))*(1-Math.max(s.slow?.power||0,s.fieldSlow?.power||0,s.fear?.power||0,s.chokingSmoke?.slow||0))+(actor.turnMoveBonus||0);if(s.root||s.entangle||s.stun||s.freeze||s.goldBind||s.mindFatigue)value=0;}
@@ -3159,13 +3159,13 @@ function buildKit(actor){
   hit('fang','Lang Nha Truy Liệp','♞',3,4,4,5,10,{type:'bleed',turns:2,chance:45}),
   {...buff('howl','Tiếng Hú Hoang Dã','☾',{type:'npcStats',name:'Tiếng Hú Hoang Dã',turns:2,statFlat:{armorPenetration:25}}),cd:4}];
  if(kind==='westHexer')return [{...basic,name:'Ma Linh Đạn',range:4},
-  {...hit('siphon','Đoạt Linh Chú','✧',4,3,4,4,8,null,.9),westDrain:true,description:'Khi trúng có 50% hút 12% Năng lượng hiện tại.'},
+  {...hit('siphon','Đoạt Linh Chú','✧',4,3,4,4,8,null,.9),westDrain:{chance:50,ratio:.12}},
   hit('lance','Tà Linh Xuyên Tâm','✦',4,5,4,10,15,null,1.25),
   {...shield('ward','Ma Văn Hộ Trận',0,.15,4,6),buffs:[{type:'factoryWard',name:'Ma Văn Hộ Trận',polarity:'positive',turns:2,statusResistance:.35}],description:'Giảm 35% xác suất nhận hiệu ứng bất lợi trong 2 lượt.'}];
  if(kind==='westBreaker')return [{...basic,name:'Thiết Quyền'},
   {...hit('smash','Bạo Quyền Liệt Địa','✹',0,4,4,6,10,{type:'stun',turns:1,chance:35}),kind:'area',radius:1.7},
-  {id:'npc-westBreaker-rage',name:'Cuồng Nộ Tích Tụ',activation:'passive',npcPassive:true,description:'Đánh trúng tích 1 tầng trong 3 lượt. Đủ 3 tầng, đòn trúng kế tiếp chắc chắn chí mạng.'},
-  {...buff('thirst','Khát Máu Man Hoang','♥',{type:'npcStats',name:'Khát Máu Man Hoang',turns:2,statFlat:{omniVamp:10}}),cd:4}];
+  {id:'npc-westBreaker-rage',name:'Cuồng Nộ Tích Tụ',activation:'passive',npcPassive:true,turns:3},
+  {...buff('thirst','Khát Máu Man Hoang','♥',{type:'npcStats',name:'Khát Máu Man Hoang',turns:2,statFlat:{omniVamp:10}}),cd:4,woundedVamp:20}];
  if(kind==='shadowLeopard')return [{...basic,name:'Vệt Trảo Huyền'},
   {...hit('pounce','Vồ Qua Mành Lá','♞',3.8,5,4,4,9,{type:'slow',turns:1,chance:35,power:.22},1.06),teleportToTarget:true,leap:true},
   hit('rootclaw','Trảo Vướng Rễ','✦',1.5,4,3,3,8,{type:'slow',turns:2,chance:60,power:.32},1),
@@ -3298,7 +3298,7 @@ function mawlesKit(actor){const k=kindFor(actor),K=actor.damageScale||1,magic=k=
  const hit=(id,name,range,cost,cd,lo,hi,extra={})=>({id:id==='attack'?id:`npc-${k}-${id}`,name,icon:magic?'✿':k==='silverlion'?'♞':'➶',activation:'active',kind:'enemy',type:'action',damageType:t,range,cost,cd,[t]:{min:{[attr]:lo*K},max:{[attr]:hi*K}},...extra});
  const bonus=(id,name,cost,cd,extra)=>({id:`npc-${k}-${id}`,name,icon:'✦',activation:'active',kind:'self',type:'bonus',range:0,cost,cd,...extra});
  if(k==='flowerchomper')return [hit('attack','Hà Hoa Giảo',1.8,0,0,.925,1,{status:{type:'lotusWeakness',turns:2,chance:15,requiresHit:true,power:.03,maxStacks:4}}),hit('vines','Dây Leo Gai',2,3,2,.95,1.05,{kind:'area',shape:'cone',angle:65*Math.PI/180,status:{type:'thornScar',turns:2,chance:25,requiresHit:true}}),bonus('mirage','Huyễn Thảo',5,5,{npcHeal:{missingRatio:.12,minimum:5},range:3,npcAllyTarget:true,kind:'buff',buffs:[{type:'npcStats',name:'Huyễn Thảo',turns:2,statPercent:{magicResist:.12}}]}),hit('thorn','Độc Thứ',4,4,3,.975,1.075,{status:{type:'poison',turns:2,chance:25,requiresHit:true}})];
- if(k==='silverlion')return [hit('attack','Bạch Sư Trảo',1.5,0,0,.85,1.05,{pierceProc:{chance:30,power:.175}}),hit('fang','Liệt Thú Nha',1.5,3,3,.875,1.075,{targetHealthDamage:.04*K,npcHitHeal:{flat:18,healthRatio:.04}}),bonus('pack','Bầy Đàn Thiện Chiến',4,4,{npcAllies:true,radius:2.2,buffs:[{type:'preyStrike',turns:2,power:.15}]}),{id:'npc-silverlion-vengeance',name:'Báo Thù',icon:'♞',activation:'passive',npcPassive:true,description:'Mỗi đồng minh bị hạ tăng vĩnh viễn 15% Sức mạnh và 10 điểm % Tỉ lệ chí mạng đến hết giao tranh.'}];
+ if(k==='silverlion')return [hit('attack','Bạch Sư Trảo',1.5,0,0,.85,1.05,{pierceProc:{chance:30,power:.175}}),hit('fang','Liệt Thú Nha',1.5,3,3,.875,1.075,{targetHealthDamage:.04*K,npcHitHeal:{flat:18,healthRatio:.04}}),bonus('pack','Bầy Đàn Thiện Chiến',4,4,{npcAllies:true,radius:2.2,buffs:[{type:'preyStrike',turns:2,power:.15}]}),{id:'npc-silverlion-vengeance',name:'Báo Thù',icon:'♞',activation:'passive',npcPassive:true,vengeance:{strength:.15,critChance:10}}];
  return [hit('attack','Phi Thạch',4,0,0,.85,1),hit('spear','Ném Lao Nhọn',4,2,2,.925,1.075,{status:{type:'armorBreak',turns:2,chance:25,power:.2,requiresHit:true}}),hit('banana','Đặc Sản Hầu Gia',4,4,3,.9,1,{status:{type:'offBalance',turns:2,chance:35,power:.2,requiresHit:true}}),bonus('stride','Thân Pháp Nhanh Nhẹn',4,4,{npcDash:2,buffs:[{type:'npcStats',name:'Thân Pháp',turns:2,statFlat:{speed:.5,critChance:10},statPercent:{evasion:.15}}]})];
 }
 function prepareAttack(source,target,skill,ctx,{preview=false}={}){if(!source.foeType&&!skill.memoryCopy)return skill;let out={...skill};if(out.pierceProc){out={...out,npcPierceBonus:(!preview&&(ctx.random||Math.random)()*100<out.pierceProc.chance?out.pierceProc.power:0)};}
@@ -3309,22 +3309,22 @@ function onHit(source,target,skill,ctx){
  if(source.foeType==='westBreaker'&&skill.damageType){
   const stacks=source.buffs.westRage?.stacks||0;
   if(stacks===3)delete source.buffs.westRage;
-  else C.applyEffect(source,source,{type:'westRage',name:'Cuồng Nộ Tích Tụ',polarity:'positive',turns:3,stacks:stacks+1},ctx,{roll:false});
+  else C.applyEffect(source,source,{type:'westRage',name:'Cuồng Nộ Tích Tụ',polarity:'positive',turns:source.kit?.find(s=>s.id==='npc-westBreaker-rage')?.turns??3,stacks:stacks+1},ctx,{roll:false});
  }
- if(skill.westDrain&&target.mana>0&&(ctx.random||Math.random)()<.5){
-  const amount=C.restoreEnergy(source,target.mana*.12,ctx);
+ if(skill.westDrain&&target.mana>0&&(ctx.random||Math.random)()*100<skill.westDrain.chance){
+  const amount=C.restoreEnergy(source,target.mana*skill.westDrain.ratio,ctx);
   if(amount>0){
    target.mana=R.round2(Math.max(0,target.mana-amount));
    ctx.emit?.('westSiphon',{source,target,amount});
   }
  }
  if(source.buffs?.preyStrike)delete source.buffs.preyStrike;if(skill.npcHitHeal)C.heal(source,skill.npcHitHeal.flat+source.maxhp*skill.npcHitHeal.healthRatio,ctx,{source,kind:'skill'});}
-function afterDeath(dead,ctx){const all=typeof ctx.actors==='function'?ctx.actors():ctx.actors||[];for(const unit of all)if(unit!==dead&&unit.hp>0&&unit.team===dead.team&&unit.foeType==='silverlion'){const prev=unit.buffs.npcVengeance;root.RemnantCombat.applyEffect(unit,unit,{type:'npcVengeance',turns:1,permanent:true,displayCount:'∞',stacks:(prev?.stacks||0)+1,statPercent:{strength:.15*((prev?.stacks||0)+1)},statFlat:{critChance:10*((prev?.stacks||0)+1)}},ctx,{roll:false});}}
+function afterDeath(dead,ctx){const all=typeof ctx.actors==='function'?ctx.actors():ctx.actors||[];for(const unit of all)if(unit!==dead&&unit.hp>0&&unit.team===dead.team&&unit.foeType==='silverlion'){const prev=unit.buffs.npcVengeance,bonus=unit.kit?.find(s=>s.vengeance)?.vengeance;root.RemnantCombat.applyEffect(unit,unit,{type:'npcVengeance',turns:1,permanent:true,displayCount:'∞',stacks:(prev?.stacks||0)+1,statPercent:{strength:(bonus?.strength??.15)*((prev?.stacks||0)+1)},statFlat:{critChance:(bonus?.critChance??10)*((prev?.stacks||0)+1)}},ctx,{roll:false});}}
 function stat(actor,key,value){ if(key==='magicResist'&&actor.statuses?.lotusWeakness)value*=1-actor.statuses.lotusWeakness.power*actor.statuses.lotusWeakness.stacks;if(key==='accuracy'&&actor.statuses?.thornScar)value*=.88;return value;}
 function multiplier(source,skill,target){const fury=source.buffs?.npcFury;return (1+(source.buffs?.preyStrike?.power||0))*(1+(fury?(fury.executePower&&target?.hp<target.maxhp*.35?fury.executePower:fury.power):0));}
 function utility(source,skill,target,ctx){
  if(skill.id==='npc-westBreaker-thirst'){
-  const omniVamp=10+20*(1-source.hp/source.maxhp);
+  const omniVamp=skill.buffs[0].statFlat.omniVamp+skill.woundedVamp*(1-source.hp/source.maxhp);
   root.RemnantCombat.applyEffect(source,source,{...skill.buffs[0],statFlat:{omniVamp}},ctx);
   return true;
  }
@@ -3332,7 +3332,17 @@ function utility(source,skill,target,ctx){
  const recipients=skill.npcAllies?all.filter(a=>a.hp>0&&a.team===source.team&&(!skill.radius||Math.hypot(a.x-source.x,a.y-source.y)<=skill.radius)&&(!skill.allySpecies||skill.allySpecies.includes(a.foeType))):[target||source];
  for(const ally of recipients){if(skill.npcHeal)C.heal(ally,Math.max(skill.npcHeal.minimum,(ally.maxhp-ally.hp)*skill.npcHeal.missingRatio),ctx,{source,kind:'npcHeal'});for(const b of skill.buffs||[])C.applyEffect(source,ally,b,ctx);}return true;
 }
-function body(skill,stats){if(!stats.foeType&&!skill.id.startsWith('npc-')&&!skill.memoryCopy)return '';const out=[];if(skill.description)out.push(R.escapeHTML(skill.description));if(skill.pierceProc)out.push(`${skill.pierceProc.chance}% xác suất bỏ qua ${R.round2(skill.pierceProc.power*100)}% Giáp khi đòn đánh trúng.`);if(skill.secondaryMissing)out.push(`Gây thêm sát thương Phép bằng ${skill.secondaryMissing.ratio*100}% Máu đã mất của mục tiêu, tối thiểu ${skill.secondaryMissing.minimum}.`);if(skill.npcHitHeal)out.push(`Khi đánh trúng hồi ${Math.floor(skill.npcHitHeal.flat+(stats.maxhp||stats.health)*skill.npcHitHeal.healthRatio)} Máu.`);if(skill.npcHeal)out.push(`Hồi ${skill.npcHeal.missingRatio*100}% Máu đã mất cho bản thân hoặc đồng minh trong ${skill.range}m, tối thiểu ${skill.npcHeal.minimum} Máu.`);if(skill.npcAllies)out.push(skill.allySpecies?'Áp dụng cho bản thân và Tiểu Hùng Quái còn sống.':`Áp dụng cho bản thân và đồng minh trong ${skill.radius}m.`);if(skill.npcDash)out.push(`Lướt tối đa ${skill.npcDash}m tới vị trí trống trước khi nhận hiệu ứng.`);return out.map(t=>'<p>'+t+'</p>').join('');}
+function body(skill,stats){if(!stats.foeType&&!skill.id.startsWith('npc-')&&!skill.memoryCopy)return '';const out=[];if(skill.vengeance)out.push(`Mỗi đồng minh bị hạ tăng ${R.round2(skill.vengeance.strength*100)}% Sức mạnh và ${skill.vengeance.critChance} điểm % Tỉ lệ chí mạng đến hết giao tranh.`);
+ else if(skill.id==='npc-westBreaker-rage')out.push(`Đánh trúng tích 1 tầng trong ${skill.turns} lượt. Đủ 3 tầng, đòn trúng kế tiếp chắc chắn chí mạng.`);
+ else if(skill.westDrain)out.push(`Khi trúng có ${skill.westDrain.chance}% hút ${R.round2(skill.westDrain.ratio*100)}% Năng lượng hiện tại.`);
+ else if(skill.woundedVamp!=null)out.push(`Nhận thêm tối đa ${skill.woundedVamp}% Hút máu toàn phần theo Máu đã mất.`);
+ else if(skill.factoryMissingHealth!=null)out.push(`Gây thêm sát thương Vật lý bằng ${R.round2(skill.factoryMissingHealth*100)}% Máu đã mất của mục tiêu.`);
+ else if(skill.factoryEnergySiphon!=null)out.push(`Khi đánh trúng, chuyển tối đa ${R.round2(skill.factoryEnergySiphon*100)}% Năng lượng tối đa của mục tiêu sang bản thân.`);
+ else if(skill.buffs?.[0]?.type==='factoryWard'){
+  const buff=skill.buffs[0],resist=buff.statPercent?.magicResist;
+  out.push(`${resist?'Tăng '+R.round2(resist*100)+'% Kháng phép và giảm':'Giảm'} ${R.round2(buff.statusResistance*100)}% xác suất nhận hiệu ứng bất lợi trong ${buff.turns} lượt.`);
+ }else if(skill.description)out.push(R.escapeHTML(skill.description));
+ if(skill.pierceProc)out.push(`${skill.pierceProc.chance}% xác suất bỏ qua ${R.round2(skill.pierceProc.power*100)}% Giáp khi đòn đánh trúng.`);if(skill.secondaryMissing)out.push(`Gây thêm sát thương Phép bằng ${skill.secondaryMissing.ratio*100}% Máu đã mất của mục tiêu, tối thiểu ${skill.secondaryMissing.minimum}.`);if(skill.npcHitHeal)out.push(`Khi đánh trúng hồi ${Math.floor(skill.npcHitHeal.flat+(stats.maxhp||stats.health)*skill.npcHitHeal.healthRatio)} Máu.`);if(skill.npcHeal)out.push(`Hồi ${skill.npcHeal.missingRatio*100}% Máu đã mất cho bản thân hoặc đồng minh trong ${skill.range}m, tối thiểu ${skill.npcHeal.minimum} Máu.`);if(skill.npcAllies)out.push(skill.allySpecies?'Áp dụng cho bản thân và Tiểu Hùng Quái còn sống.':`Áp dụng cho bản thân và đồng minh trong ${skill.radius}m.`);if(skill.npcDash)out.push(`Lướt tối đa ${skill.npcDash}m tới vị trí trống trước khi nhận hiệu ứng.`);return out.map(t=>'<p>'+t+'</p>').join('');}
 
 // Companions spend the same rank budget and use the same stats/skills as player classes.
 const COMPANIONS={
@@ -4047,7 +4057,7 @@ function setTestLevel(p,id,level){
 }
 function unspentPoints(p){return Object.values(normalize(p).roster).reduce((sum,s)=>sum+(s.unlocked?points(s):0),0);}
 function state(p,id='samaira'){return normalize(p).roster[id];}
-function stats(p,id='samaira'){const s=state(p,id),d=CATALOG[id],out={};for(const [key,value]of Object.entries(d.base))out[key]=R.round2(value+(d.growth[key]||0)*(s.level-1));out.health=Math.floor(out.health);out.energy=Math.floor(out.energy);for(const n of nodesFor(id))if(s.ranks[n.id])for(const [key,value]of Object.entries(n.get(s.ranks[n.id]).bonus||{}))out[key]=(out[key]||0)+value;out.passiveFlags={};for(const n of nodesFor(id))if(s.ranks[n.id])Object.assign(out.passiveFlags,n.get(s.ranks[n.id]).passive||{});if(id==='fleurdelys')out.passiveFlags.waterImprint=true;if(id==='cynthia')out.passiveFlags.psychicSword=true;if(id==='anastasia')out.passiveFlags.mindThreat=true;G.applyStats(out,id,s.gearRanks);out.health=Math.floor(out.health);out.level=s.level;return out;}
+function stats(p,id='samaira'){const s=state(p,id),d=CATALOG[id],out={};for(const [key,value]of Object.entries(d.base))out[key]=R.round2(value+(d.growth[key]||0)*(s.level-1));root.RemnantBalance?.adjustStats('c/'+id,s.level,out);out.health=Math.floor(out.health);out.energy=Math.floor(out.energy);for(const n of nodesFor(id))if(s.ranks[n.id])for(const [key,value]of Object.entries(n.get(s.ranks[n.id]).bonus||{}))out[key]=(out[key]||0)+value;out.passiveFlags={};for(const n of nodesFor(id))if(s.ranks[n.id])Object.assign(out.passiveFlags,n.get(s.ranks[n.id]).passive||{});if(id==='fleurdelys')out.passiveFlags.waterImprint=true;if(id==='cynthia')out.passiveFlags.psychicSword=true;if(id==='anastasia')out.passiveFlags.mindThreat=true;G.applyStats(out,id,s.gearRanks);out.health=Math.floor(out.health);out.level=s.level;return out;}
 const BASIC_ATTACKS={
  anastasia:{name:'Tâm Chú',range:4.5,rows:2,mindBasic:true,damageType:'magic',scaling:[.85,1,.025,[0,2,4,7,10]]},
  bruno:{name:'Vung Scimitar',rows:2,scaling:[.95,1,.025,3]},
@@ -4063,7 +4073,7 @@ const BASIC_ATTACKS={
 const CARLIA_ENERGY_RESTORE={chance:7.5,perRank:2.5,missingRatio:.1};
 const MUTANT_POISON={chance:15,turns:2,maxStacks:4,healthRatio:.02,resistLoss:.025};
 const ELECTRIC_CHARGE={turns:2,maxStacks:6,healthRatio:.015};
-function basic(id='samaira',rank=1){
+function basic(id='samaira',rank=1,raw=false){
  const r=Math.max(1,integer(rank,MAX_BASIC_RANK)),step=r-1;
  const {scaling,rangedScaling,secondary,rows,damageType='physical',...meta}=BASIC_ATTACKS[id]||BASIC_ATTACKS.samaira;
  const range=(type,lo,hi,increase,base)=>{
@@ -4084,7 +4094,7 @@ function basic(id='samaira',rank=1){
  if(id==='carlia')skill.energyRefrain={chance:CARLIA_ENERGY_RESTORE.chance+CARLIA_ENERGY_RESTORE.perRank*step,missingRatio:CARLIA_ENERGY_RESTORE.missingRatio};
  if(id==='sativa')skill.mutantPoison=MUTANT_POISON;
  if(id==='zagreus')skill.electricCharge=ELECTRIC_CHARGE;
- return skill;
+ return raw?skill:root.RemnantBalance?.applySkill('c/'+id+'/attack',r,skill)||skill;
 }
 function ability(p,id,rank=null){
  const n=nodeById(id);
@@ -19429,7 +19439,7 @@ function match(p,random=Math.random,rivals=[]){
  s.current=current;return current;
 }
 function readyReason(p){const s=normalize(p);return access(p)||(!s.current?'Hãy ghép trận trước.':s.current.status==='active'?'Trận đấu đã bắt đầu.':p.relz<s.current.stake?'Không đủ Relz để đặt cọc.':'');}
-function ready(p){if(readyReason(p))return false;const s=p.ranked;s.current.status='active';s.current.player=copy(p);if(p.testServer===true)root.RemnantEconomy.normalize(s.current.player);delete s.current.player.ranked;s.current.player.relz-=s.current.stake;p.relz-=s.current.stake;return true;}
+function ready(p){if(readyReason(p))return false;const s=p.ranked;s.current.status='active';s.current.balanceRevision=root.RemnantBalance.revision;s.current.player=copy(p);if(p.testServer===true)root.RemnantEconomy.normalize(s.current.player);delete s.current.player.ranked;s.current.player.relz-=s.current.stake;p.relz-=s.current.stake;return true;}
 function cancel(p){const s=normalize(p);if(s.current?.status!=='matched')return false;s.current=null;return true;}
 function settle(p,outcome,dominance=0){
  const s=normalize(p),m=s.current;if(m?.status!=='active'||!['win','loss','draw'].includes(outcome))return null;
@@ -19770,9 +19780,366 @@ root.RemnantTesting={PROFILES_KEY,INVENTORY_KEY,BACKUP_KEY,BALANCE,profiles,inve
 })(globalThis);
 
 ;
+/* balance.js */
+// Only numerical leaves defined by the shipped kit can be overridden.
+// Keep the original functions around for previews, resets and NPC level curves.
+(function(root){
+'use strict';
+const R=root.RemnantRules,C=root.RemnantCompanions,W=root.RemnantWorld,N=root.RemnantNPCSkills;
+const actors=new Map(),regions=new Map(),skills=new Map();
+const names=Object.fromEntries([...R.STAT_SCHEMA,...R.GEAR_STATS].map(([key,text])=>[key,text]));
+const stats=['health','energy','internalEnergy','strength','innerPower','armor','magicResist','accuracy','evasion','agility','speed','critChance','critDamage','damageReduction','omniVamp'];
+const nativeStats=W.enemyStats,nativeKit=N.kit;
+const copy=n=>Math.round(n*1e6)/1e6;
+const numeric=new Set(('turns shieldTurns debuffTurns trapTurns zoneTurns buffTurns markShieldTurns stunTurns accuracy accuracyLoss agility amount anchorHealth anyDebuffBonus applicationChance armor armorPenetration base bonus brunoOpening brunoSiphon cap cd celestialStep chance cost crit critBonus critChance critDamage damage damageReduction darkArts darkShroud deathblade defense drain drainMin endurance energy eternalMana evasion evasionIgnore evasionLoss evasionPercent executePower executeThreshold extendChance extendDebuffChance extraCost factoryEnergySiphon factoryMissingHealth fatigueChance fireChance firstHitReduction flat fleurConcord fleurIsolation fleurReturn fleurTwin fullHitEnergy guaranteedStatusBelow heal healHealth healing healingBonus healingMin healingRatio health healthRatio healthRatioOverride houndCrit hpCost ignore ignoreArmor innerPower innerScale internalEnergy killHeal killPower lifeFlow madnessBonus magicPenetration magicResist manaGainRatio markShield markShieldHealth max min minHealthRatio mindInsight minimum missingRatio mutantPoisonBonus omniVamp other own ownedDebuffBonus penetration per perThreat power procChance psychicBloodlion psychicDisarm ratio received recovery reduction reflect reflectRatio refund refundRatio resistLoss retaliationHealth retaliationPower revive robinBleed robinEscape robinFinal robinPulse robinPursuit robinShadow samairaFinal sativaConduit sativaFinal sativaNeedle sativaRaise scale shield shieldFlat shieldHealth shieldInner shieldInnerPower shieldMana shieldPerHit shieldRatio singleTargetVampMin slow slowChance speed statusResistance stealBuffChance strength supportOutput targetHealth targetHealthDamage targetMissingDamage threshold trueDamageBelow trueOnHit waterMarkStun woundedRecovery woundedVamp wrathDisarm wrathDread zagRing zagStep zagStride').split(' '));
+function fields(skill){
+ const result={};
+ function visit(obj,path){
+  for(const [key,v] of Object.entries(obj)){
+   if(['art','prereqs','icon','range','shape','movement'].includes(key))continue;
+   if(v&&typeof v==='object')visit(v,path+key+'.');
+   else if(Number.isFinite(v)&&numeric.has(key)){
+    if(/turns$/i.test(key)&&v<=0)continue;
+    if((key==='cost'||key==='cd')&&(skill.activation==='passive'||skill.id==='attack'||key==='cd'&&!v))continue;
+    result[path+key]=copy(v);
+   }
+  }
+ }
+ visit(skill,'');return result;
+}
+function addActor(key,name,base,growth,min=1,max=R.MAX_LEVEL){
+ const entry={key,name,min,max,base:{},growth:{},skills:[]};
+ for(const k of stats)if(Number.isFinite(base[k])){
+  entry.base[k]=base[k];if(max>min)entry.growth[k]=copy(growth[k]||0);
+ }
+ actors.set(key,entry);return entry;
+}
+function register(entry,node,ranks,raw){
+ const key=entry.key+'/'+node.id,skill={key,id:node.id,name:node.name,level:node.level||1,ranks,raw,defaults:[]};
+ entry.skills.push(skill);skills.set(key,skill);
+ for(let r=1;r<=ranks;r++)skill.defaults[r]=fields(raw(r));
+ return skill;
+}
+let current={revision:0,values:{}},latest=current,queued=false;
+
+function applySkill(key,rank,obj,scale=1){
+ const path=key+'/'+rank,changes=current.values[path];
+ if(!changes)return obj;
+ const original=skills.get(key)?.defaults[rank];if(!original)return obj;
+ const out={...obj};
+ for(const [field,value] of Object.entries(changes)){
+  if(!Object.hasOwn(original,field)||!Number.isFinite(value))continue;
+  const keys=field.split('.'),leaf=keys.pop();
+  let dst=out;
+  for(const k of keys){
+   if(!dst[k]){dst=null;break;}
+   dst=dst[k]=Array.isArray(dst[k])?dst[k].slice():{...dst[k]};
+  }
+  if(!dst)continue;
+  // Preserve native per-level damage and pack/party multipliers.
+  if(key.startsWith('m/')&&/^(physical|magic|secondary)\.(min|max)\./.test(field))
+   dst[leaf]=Math.max(0,copy(dst[leaf]+(value-original[field])*scale));
+  else dst[leaf]=value;
+ }
+ return out;
+}
+for(const [type,catalog] of [['h',R.CLASSES],['c',C.CATALOG]])for(const [id,def] of Object.entries(catalog)){
+ const hero=type==='h',entry=addActor(type+'/'+id,hero?id:def.name,def.base,def.growth);
+ const basic=r=>hero?R.basicAttack(id,true):C.basic(id,r,true);
+ register(entry,basic(1),hero?1:5,basic);
+ for(const node of hero?def.skills:C.nodesFor(id)){
+  const getter=hero?'at':'get',original=node[getter];
+  const s=register(entry,node,hero?5:7,r=>({...node,...original(r)}));
+  node[getter]=r=>applySkill(s.key,r,original(r));
+ }
+}
+// Group reused species by their canonical ID, including summons and dungeon pools.
+const levels=new Map();
+for(const [id,z] of Object.entries(W.ZONES)){
+ if(id==='lake-tomb')continue;
+ const include=(type,level)=>{
+  if(!W.FOES[type])return;
+  if(!regions.has(id))regions.set(id,{name:z.name,ids:new Set()});
+  regions.get(id).ids.add('m/'+type);
+  const bounds=levels.get(type)||[Infinity,0];
+  levels.set(type,[Math.min(level,bounds[0]),Math.max(bounds[1],z.dungeon?R.MAX_LEVEL:level)]);
+ };
+ for(const e of z.encounters||[])for(const m of e.members||[])include(m.type,m.level);
+ if(z.dungeon?.boss==='tattankhamun')for(const type of ['tombThief','tombMage','tombBrawler','tombDigger','tombMummy'])include(type,z.minLevel);
+}
+for(const [type,[min,max]] of levels){
+ const base=nativeStats({type,level:min}),next=nativeStats({type,level:min+1});
+ const growth=Object.fromEntries(stats.map(k=>[k,Math.max(0,(next[k]||0)-(base[k]||0))]));
+ const entry=addActor('m/'+type,base.name,base,growth,min,max);
+ for(const skill of nativeKit(base))register(entry,skill,1,()=>skill);
+}
+function adjustStats(key,level,out,values=current.values,healthFactor=1){
+ const row=values[key];if(!row)return out;
+ const entry=actors.get(key);if(!entry)return out;
+ const monster=key.startsWith('m/'),n=level-entry.min;
+ for(const k of Object.keys(entry.base)){
+  const base=row['base.'+k],growth=row['growth.'+k];
+  if(base==null&&growth==null)continue;
+  const factor=monster&&k==='health'?healthFactor:1;
+  const v=growth==null?out[k]+(base-entry.base[k])*factor:((base??entry.base[k])+growth*n)*factor;
+  out[k]=R.round2(Math.max(['health','energy','speed'].includes(k)?1:0,v));
+  if(k==='health'||k==='energy'||monster&&k==='internalEnergy')out[k]=Math.floor(out[k]);
+ }
+ if(monster){
+  out.hp=out.health;out.move=out.speed;out.resist=out.magicResist;
+  out.damage=out[out.damageType==='magic'?'innerPower':'strength'];
+ }
+ return out;
+}
+// Install after the regional and dungeon adapters so their custom kits and
+// alternate models use the same catalog as ordinary encounters.
+N.kit=actor=>{
+ const kit=nativeKit(actor),type=actor.balanceType||actor.dungeonType||actor.foeType;
+ if(!type)return kit;
+ return kit.map(s=>applySkill('m/'+type+'/'+s.id,1,s,actor.damageScale||1));
+};
+W.enemyStats=(member,...args)=>{
+ const out=nativeStats(member,...args);
+ out.balanceType=member.type;
+ const key='m/'+member.type,row=current.values[key];
+ // Some maps reduce pack health differently from outgoing damage.
+ const pack=args[1]>1&&row&&(row['base.health']!=null||row['growth.health']!=null);
+ return adjustStats(key,out.level,out,current.values,pack?out.health/nativeStats(member).health:1);
+};
+function preview(entry,level,changes){
+ const raw=entry.key.startsWith('m/')?nativeStats({type:entry.key.slice(2),level}):Object.fromEntries(Object.entries(entry.base).map(([k,v])=>[k,R.round2(v+entry.growth[k]*(level-1))]));
+ adjustStats(entry.key,level,raw,{[entry.key]:changes});
+ raw.health=Math.floor(raw.health);raw.energy=Math.floor(raw.energy);return raw;
+}
+function bounds(key,path,base){
+ if(/turns$/i.test(path))return [1,100,1];
+ if(path==='westDrain.ratio'||path==='factoryEnergySiphon'||path.endsWith('.statusResistance'))return [0,1,0];
+ if(path==='zagStep')return [0.000001,1,0];
+ if(path==='cost')return [0,9999,1];
+ if(path==='cd')return key.startsWith('m/')?[1,100,1]:[2,100,2];
+ if(/chance$|^psychicDisarm$|^wrathDisarm$|^waterMarkStun$/i.test(path))return [0,100,0];
+ if(path==='base.speed')return [1,30,0];
+ if(path==='base.health'||path==='base.energy')return [1,1000000,0];
+ if(path==='base.critChance'||path==='base.omniVamp')return [0,100,0];
+ if(path==='base.damageReduction')return [0,95,0];
+ if(path==='growth.speed')return [0,1,0];
+ if(path.startsWith('growth.'))return [0,10000,0];
+ if(key.split('/').length>2&&/\.(min|max)\.(strength|health|innerPower)$/.test(path))return [0,100,0];
+ return [base<0?-10000:0,1000000,0];
+}
+function accept(data){
+ if(!Number.isSafeInteger(data?.revision)||!data.values||data.revision<latest.revision)return;
+ latest=data;queued=latest.revision!==current.revision;
+}
+function flush(){
+ if(!queued)return false;
+ current=latest;queued=false;return true;
+}
+function pin(data){
+ current=data;queued=current.revision!==latest.revision;
+}
+root.RemnantBalance={actors,regions,skills,names,preview,adjustStats,applySkill,bounds,accept,flush,pin,
+ get current(){return current;},get revision(){return current.revision;},get latest(){return latest;},get pending(){return queued;}};
+})(globalThis);
+
+;
+/* developer.js */
+(function(root){
+'use strict';
+const B=root.RemnantBalance,R=root.RemnantRules,esc=x=>R.escapeHTML(String(x)),fmt=x=>Number(x).toLocaleString('vi-VN',{maximumFractionDigits:6});
+const labels={...B.names,base:'Gốc',growth:'Mỗi cấp',physical:'Vật lý',magic:'Phép',secondary:'Sát thương kèm',rangedPhysical:'Vật lý tầm xa',healing:'Hồi máu',min:'Tối thiểu',max:'Tối đa',cost:'Năng lượng',cd:'Hồi chiêu',shieldFlat:'Khiên gốc',shieldHealth:'Khiên theo Máu',shieldInnerPower:'Khiên theo Nội lực',shieldMana:'Khiên theo năng lượng',aura:'Hào quang',status:'Hiệu ứng',statuses:'Hiệu ứng',buffs:'Có lợi',passive:'Nội tại',bonus:'Cộng thêm',onHitBuffs:'Khi đánh trúng',statFlat:'Điểm',statPercent:'Tỉ lệ',amount:'Lượng',minimum:'Tối thiểu',ratio:'Tỉ lệ',chance:'Xác suất (%)',power:'Cường độ',scale:'Hệ số',healthRatio:'Tỉ lệ Máu',innerScale:'Hệ số Nội lực',threshold:'Ngưỡng',missingRatio:'Tỉ lệ đã mất',damage:'Sát thương',drain:'Hút',targetHealthDamage:'Theo Máu tối đa địch',targetMissingDamage:'Theo Máu đã mất của địch',ignoreArmor:'Bỏ qua Giáp',heal:'Hồi máu',critBonus:'Chí mạng cộng thêm',revive:'Hồi sinh',flat:'Cố định',summon:'Triệu hồi',defense:'Phòng thủ',shield:'Khiên',onHitEnergy:'Hồi năng lượng',cap:'Giới hạn',procChance:'Xác suất kích hoạt (%)',applicationChance:'Xác suất áp dụng (%)',crit:'Chí mạng',waterMarkBonus:'Thủy Ấn',slowChance:'Xác suất làm chậm (%)',psychicBloodlion:'Huyết Sư Toàn Kích',psychicDisarm:'Giải giới (%)',robinBleed:'Chảy máu (%)',sativaRaise:'Hồi sinh',trueOnHit:'Sát thương Chuẩn',healHealth:'Hồi theo Máu',hpCost:'Máu tiêu hao',reflect:'Phản sát thương',penetration:'Xuyên',per:'Mỗi lớp',turns:'Số lượt',shieldTurns:'Lượt khiên',stunTurns:'Lượt choáng',buffTurns:'Lượt có lợi',trapTurns:'Lượt bẫy',zoneTurns:'Số lượt vùng',debuffTurns:'Lượt bất lợi'};
+Object.assign(labels,{
+ vengeance:'Báo Thù',westDrain:'Hút Năng lượng',woundedVamp:'Hút máu thêm tối đa (%)',regen:'Hồi phục mỗi lượt',healthRatioOverride:'Tỉ lệ Máu thay thế',endurance:'Bền bỉ',shieldBurst:'Khiên phát nổ',combination:'Phối hợp',missingHealPerHit:'Hồi theo Máu đã mất mỗi đòn',penetrationProc:'Kích hoạt xuyên giáp',ignore:'Bỏ qua',statusResistance:'Kháng hiệu ứng',healingBonus:'Hồi máu cộng thêm',statusGroup:'Nhóm hiệu ứng',effects:'Hiệu ứng',areaSupport:'Hỗ trợ vùng',buff:'Có lợi',extendDebuffChance:'Xác suất kéo dài bất lợi (%)',protectiveField:'Vùng bảo vệ',reduction:'Mức giảm',aftershock:'Dư chấn',targetHealth:'Theo Máu mục tiêu',executeThreshold:'Ngưỡng kết liễu',bonusBelow:'Thưởng dưới ngưỡng',shieldPerHit:'Khiên mỗi đòn',debuffDamage:'Sát thương theo bất lợi',celestialStep:'Chí mạng mỗi lớp',poisonVolley:'Loạt độc',mortalWound:'Vết thương',dodgeDagger:'Né đòn',evasionIgnore:'Bỏ qua Né tránh',trapStatus:'Hiệu ứng bẫy',rangerTwin:'Mũi tên thứ hai',trueMin:'Chuẩn tối thiểu',trueMax:'Chuẩn tối đa',bloodSpirit:'Huyết linh',casterField:'Vùng phép',ownedDebuffBonus:'Theo bất lợi tự gây',drainMin:'Hút tối thiểu',minHealthRatio:'Ngưỡng Máu tối thiểu',singleTargetVampMin:'Hút máu đơn tối thiểu',manaGainRatio:'Tỉ lệ hồi Năng lượng',healingRatio:'Tỉ lệ hồi máu',healingMin:'Hồi tối thiểu',reflectRatio:'Tỉ lệ phản',darkShroud:'Áo choàng bóng tối',killHeal:'Hồi khi hạ địch',trueProc:'Kích hoạt sát thương Chuẩn',anyDebuffBonus:'Theo bất lợi bất kỳ',stealBuffChance:'Xác suất cướp hiệu ứng (%)',zoneStatus:'Hiệu ứng vùng',extraCost:'Tiêu hao thêm',eternalMana:'Nội năng cộng thêm',
+ mindCharm:'Quyến Rũ',perThreat:'Mỗi lớp Đe Dọa',madnessBonus:'Thưởng Điên Loạn',refundRatio:'Tỉ lệ hoàn trả',mindField:'Giới Hạn Tâm Linh',shieldInner:'Khiên theo Nội lực',madnessEcho:'Dư âm',fatigueChance:'Xác suất kiệt sức (%)',mindInsight:'Tâm linh',mindChaos:'Kịch Bản Hỗn Loạn',extendChance:'Xác suất kéo dài (%)',mindSilence:'Đoạt Ngôn',refund:'Hoàn lại',mindMemory:'Đánh Cắp Ký Ức',psychicThread:'Sợi Tơ Không Gian',psychicCircles:'Song Kiếm Khoá Mệnh',psychicWard:'Linh Kiếm Hộ Thân',psychicPride:'Kiếm Sư Kiêu Hãnh',tidalStep:'Vũ Phong Hồi Bộ',waterMarkStun:'Xác suất Choáng (%)',lifeFlow:'Sinh lực',waterHarmony:'Thủy Phong Giao Hòa',markShield:'Khiên từ ấn',markShieldHealth:'Khiên theo Máu',markShieldTurns:'Lượt khiên từ ấn',fleurIsolation:'Thưởng đơn mục tiêu',fleurReturn:'Hoàn di chuyển (m)',fleurUndertow:'Nghịch Triều Kiếm',recovery:'Hồi phục',slow:'Làm Chậm',evasionLoss:'Giảm Né tránh',fleurConcord:'Cộng hưởng',fleurAccord:'Hiệp Triều',fleurTwin:'Đòn thứ hai',challenge:'Canh Bạc Kiêu Ngạo',hookCombo:'Cú Cướp Ngoạn Mục',brunoSiphon:'Hút Năng lượng',brunoPressure:'Áp chế',killPower:'Thưởng khi hạ địch',brunoSmoke:'Hư Chiêu',brunoOpening:'Đòn mở đầu',brunoShatter:'Phá Thế',
+ energyRefrain:'Âm Ba',areaShield:'Khiên vùng',missingHeal:'Hồi theo Máu đã mất',areaHealing:'Hồi máu vùng',supportOutput:'Hỗ trợ',carliaResonance:'Cộng Âm',carliaHarmony:'Hòa âm',carliaDelay:'Lưu Phách',carliaTuning:'Định Âm',received:'Nhận vào',carliaGuidance:'Thanh Âm Dẫn Lối',carliaDuet:'Song Tấu',carliaCoda:'Vãn Khúc Hộ Thân',houndCrit:'Chí mạng cùng Quỷ Cẩu',houndOrder:'Lệnh Săn Hồn',samairaGuide:'Dẫn Hồn Đạn',soulHunt:'Săn hồn',fireChance:'Xác suất thiêu đốt (%)',samairaCross:'Giao Tuyến Kinh Hoàng',soulOath:'Khế ước',samairaBind:'Dương Gian Trói Buộc',samairaFinal:'Đòn cuối',mutantPoison:'Độc biến dị',resistLoss:'Giảm kháng',mutantPoisonBonus:'Thưởng độc biến dị',retaliationHealth:'Phản đòn theo Máu',retaliationPower:'Phản đòn theo sức công',darkArts:'Bí Thuật Hắc Ám',sporeTransfer:'Chuyển bào tử',sativaNeedle:'Kim độc',sativaFeed:'Hấp thu',sativaSeal:'Phong ấn',sativaConduit:'Dẫn truyền',sativaRefresh:'Làm mới',own:'Bản thân',other:'Đối tượng khác',sativaFinal:'Đòn cuối',
+ electricCharge:'Điện Tích',collision:'Va chạm',stormRing:'Vòng sét',zagField:'Điện trường',zagStep:'Tỉ lệ hồi Máu',zagRing:'Vòng sét',zagStride:'Nhanh nhẹn',zagStorm:'Bão Điện Từ',zagMagnet:'Từ trường',anchorHealth:'Mốc Máu',trueDamageBelow:'Ngưỡng sát thương Chuẩn',woundedRecovery:'Hồi khi bị thương',shieldRatio:'Tỉ lệ khiên',wrathStand:'Trụ vững',wrathDisarm:'Xác suất Giải Giới (%)',wrathDread:'Kinh hãi',fullHitEnergy:'Hồi Năng lượng khi trúng đủ',accuracyLoss:'Giảm Chính xác',guaranteedStatusBelow:'Ngưỡng chắc chắn áp dụng',evasionPercent:'Tỉ lệ Né tránh',firstHitReduction:'Giảm sát thương đầu tiên',deathblade:'Lưỡi Đao Tử Thần',bloodSeal:'Huyết ấn',robinEscape:'Né tránh',robinShadow:'Bóng đen',robinPulse:'Xung lực',robinBreath:'Vận khí',robinPursuit:'Truy kích',robinFinal:'Đòn cuối',pierceProc:'Kích hoạt xuyên giáp',secondaryMissing:'Sát thương kèm theo Máu đã mất',executePower:'Kết liễu',npcHeal:'Hồi máu',npcHitHeal:'Hồi khi đánh trúng',factoryEnergySiphon:'Hút Năng lượng',factoryMissingHealth:'Theo Máu đã mất'
+});
+const describe=path=>path.split('.').map(k=>labels[k]||(/^\d+$/.test(k)?Number(k)+1:k.replace(/([a-z])([A-Z])/g,'$1 $2'))).join(' · ');
+const categories={h:'Class',c:'Đồng hành',m:'Quái vật'};
+function portrait(a){
+ const [type,id]=a.key.split('/');
+ return root.RemnantActors.combatPortrait(type==='h'?{classId:id}:type==='c'?{companionId:id}:{foeType:WModel(id),archetype:root.RemnantWorld.FOES[id].kind});
+}
+function WModel(id){return root.RemnantWorld.FOES[id].model||id;}
+function create({cloud,create:play,resume}){
+ const screen=document.querySelector('#character-screen'),host=document.createElement('section');
+ host.hidden=true;host.id='dev-desk';screen.append(host);
+ const $=sel=>host.querySelector(sel);
+ let ticket,source,changes={},type='h',region=B.regions.keys().next().value,actor,skill,level=1,search='',saving=false;
+ function entities(){return [...B.actors.values()].filter(a=>a.key.startsWith(type+'/')&&(type!=='m'||B.regions.get(region).ids.has(a.key)));}
+ function original(key,path){
+  const a=B.actors.get(key);
+  if(a){const [block,k]=path.split('.');return a[block][k];}
+  const i=key.lastIndexOf('/');return B.skills.get(key.slice(0,i)).defaults[+key.slice(i+1)][path];
+ }
+ const was=(key,path)=>source.values[key]?.[path]??original(key,path);
+ const value=(key,path)=>changes[key]?.[path]??was(key,path);
+ function edit(key,path,v){
+  if(v===was(key,path)){
+   if(changes[key]){delete changes[key][path];if(!Object.keys(changes[key]).length)delete changes[key];}
+  }else (changes[key]??={})[path]=v;
+ }
+ function rows(){return Object.entries(changes).flatMap(([key,fields])=>Object.entries(fields).map(([path,v])=>({key,path,v})));}
+ function field(key,path){
+  const initial=original(key,path),v=value(key,path),[min,max,step]=B.bounds(key,path,initial);
+  const rank=B.actors.has(key)?'':' · Bậc '+key.split('/').at(-1);
+  return `<input type="number" inputmode="decimal" min="${min}" max="${max}" step="${step||'any'}" data-key="${key}" data-path="${path}" class="${v!==was(key,path)?'edited':''}" aria-label="${esc(describe(path)+rank)}" title="Máy chủ · ${fmt(was(key,path))}   /   Mặc định · ${fmt(initial)}" value="${v}">`;
+ }
+ function feedback(text,error=false){const el=$('[role=status]');el.textContent=text;el.classList.toggle('error',error);}
+ function footer(){
+  const count=rows().length;
+  $('#dev-count').textContent=count?count+' thay đổi chưa lưu':'Đã đồng bộ · v'+source.revision;
+  $('#dev-review').disabled=$('#dev-undo').disabled=!count;
+ }
+ function drawList(){
+  const list=entities().filter(a=>root.RemnantUI.fold(a.name).includes(root.RemnantUI.fold(search)));
+  $('#dev-roster').innerHTML=list.map(a=>`<button data-actor="${a.key}" aria-pressed="${a===actor}"><i>${portrait(a)}</i><span>${esc(a.name)}<small>${a.skills.length} kỹ năng${type==='m'?' · Lv.'+a.min+(a.max>a.min?'–'+a.max:''):''}</small></span></button>`).join('')||'<p>Không có kết quả.</p>';
+ }
+ function sidebar(){
+  $('#dev-branch').innerHTML=Object.entries(categories).map(([key,name])=>`<button data-type="${key}" aria-pressed="${key===type}">${name}</button>`).join('');
+  $('#dev-region').hidden=type!=='m';$('#dev-filter').value=search;
+  drawList();
+ }
+ function drawStats(){
+  const a=actor;
+  return `<div class="dev-section"><div><h3>Chỉ số cơ bản</h3><small>${type==='m'?'Quái đơn lẻ · Mặc định hiển thị mức tăng của cấp đầu. Mức tăng tự đặt áp dụng đều mỗi cấp.':'Chưa tính trang bị và nội tại đã học.'}</small></div>
+   <label>Xem ở cấp <input type="number" id="dev-level" min="${a.min}" max="${a.max}" value="${level}" ${a.min===a.max?'disabled':''}></label></div>
+   <div class="dev-scroll"><table><thead><tr><th>Chỉ số</th><th>Gốc · Lv.${a.min}</th>${a.min===a.max?'':'<th>Mỗi cấp</th>'}<th id="dev-preview"></th></tr></thead>
+   <tbody>${Object.keys(a.base).map(k=>`<tr><th>${esc(describe(k))}</th><td>${field(a.key,'base.'+k)}</td>${a.min===a.max?'':'<td>'+field(a.key,'growth.'+k)+'</td>'}<td data-stat="${k}"></td></tr>`).join('')}</tbody></table></div>`;
+ }
+ function preview(){
+  if(skill)return;
+  const k=actor.key,draft={...source.values[k]};
+  for(const [path,v] of Object.entries(changes[k]||{})){
+   if(v===original(k,path))delete draft[path];
+   else draft[path]=v;
+  }
+  const after=B.preview(actor,level,draft);
+  const before=B.preview(actor,level,source.values[k]||{});
+  $('#dev-preview').textContent='Lv.'+level;
+  for(const td of host.querySelectorAll('[data-stat]')){
+   const id=td.dataset.stat;td.innerHTML=(before[id]!==after[id]?'<del>'+fmt(before[id])+'</del> ':'')+fmt(after[id]);
+  }
+ }
+ function drawSkills(){
+  const s=skill,ranks=Array.from({length:s.ranks},(_,i)=>i+1);
+  const paths=[...new Set(ranks.flatMap(i=>Object.keys(s.defaults[i])))];
+  const order=k=>k==='cost'?0:k==='cd'?1:2;paths.sort((a,b)=>order(a)-order(b));
+  const unit=s.raw(1),details=[unit.activation==='passive'?'Nội tại':unit.type==='bonus'?'Bonus Action':'Action',({cone:'Hình nón',line:'Đường thẳng',semicircle:'Nửa vòng tròn'})[unit.shape],unit.radius?'R '+unit.radius+' m':''].filter(Boolean);
+  return `<div class="dev-skills">${actor.skills.map(n=>`<button data-skill="${n.key}" title="${esc(n.name)}" aria-label="${esc(n.name)}" aria-pressed="${n===s}">${R.skillIconHTML(n.raw(1))}<small>${n.id==='attack'?'Đánh':type==='m'?n.raw(1).activation==='passive'?'NT':'Kỹ năng':'Lv.'+n.level}</small></button>`).join('')}</div>
+   <div class="dev-section"><div><h3>${esc(s.name)}</h3><small>${esc(details.join(' · '))} · ${type==='m'?'Lv.'+actor.min:s.id==='attack'?'Đánh thường':'Mở tại Lv.'+s.level}</small></div><small>Khóa tầm, cơ chế và cấp yêu cầu</small></div>
+   <div class="dev-scroll"><table><thead><tr><th>Thông số</th>${ranks.map(i=>`<th>${type==='m'?'Giá trị':'Bậc '+i}</th>`).join('')}</tr></thead>
+   <tbody>${unit.range!=null?`<tr><th>Tầm hoạt động</th>${ranks.map(i=>'<td>'+fmt(s.raw(i).range)+' m</td>').join('')}</tr>`:''}
+   ${paths.map(k=>`<tr><th>${esc(describe(k))}</th>${ranks.map(i=>`<td>${k in s.defaults[i]?field(s.key+'/'+i,k):'—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+   <p>${paths.length?'Hệ số nhân dùng số thập phân, ví dụ 0,65 tương ứng 65%. Điểm và xác suất (%) nhập trực tiếp.':'Kỹ năng này chỉ có cơ chế cố định.'}</p>`;
+ }
+ function body(){
+  $('#dev-main').innerHTML=`<div class="dev-person"><i>${portrait(actor)}</i><h2>${esc(actor.name)}</h2>
+   <nav><button data-mode="stats" aria-pressed="${!skill}">Chỉ số</button><button data-mode="skills" aria-pressed="${!!skill}">Kỹ năng</button></nav></div>
+   ${skill?drawSkills():drawStats()}
+   <div class="dev-tools"><button data-clear="current">Bỏ sửa mục này</button><button data-clear="default">Về mặc định</button></div>`;
+  preview();footer();
+ }
+ function select(a){actor=a;level=Math.max(a.min,Math.min(level,a.max));skill=null;sidebar();body();}
+ function show(saved){
+  if(!rows().length)source=B.latest;
+  host.hidden=false;screen.scrollTop=0;
+  host.innerHTML=`<header><div><small>REMNANT OF THE EMPIRE</small><h1>Developer</h1></div>
+   <div class="dev-tools">${saved?'<button id="dev-resume">Tiếp tục · '+esc(saved.name)+'</button>':''}<button id="dev-play">Chơi thử</button><button id="dev-out">Đăng xuất</button></div></header>
+   <div class="dev-note">Chơi thử lưu riêng trên thiết bị. Dev Tool cập nhật máy chủ chính sau khi xác nhận. Trận đang diễn ra giữ chỉ số cũ.</div>
+   <div class="dev-layout"><aside><h3>Dev Tool</h3><nav id="dev-branch"></nav>
+    <select aria-label="Khu vực" id="dev-region">${[...B.regions].map(([id,r])=>`<option value="${id}">${esc(r.name)}</option>`).join('')}</select>
+    <input type="search" placeholder="Tìm theo tên…" aria-label="Tìm theo tên" id="dev-filter"><div id="dev-roster"></div></aside>
+   <article id="dev-main"></article></div>
+   <footer><strong id="dev-count"></strong><span role="status"></span><button id="dev-reload">Tải lại</button><button id="dev-undo">Hủy sửa</button><button class="primary" id="dev-review">Xem và lưu</button></footer>
+   <dialog class="hub-dialog" id="dev-confirm"><h2>Cập nhật máy chủ chính</h2><p>Nhân vật đang giao chiến sẽ nhận thông số mới sau trận.</p><div class="dev-diff"></div><div class="dev-tools"><button id="dev-cancel">Quay lại</button><button id="dev-save" class="primary">Xác nhận lưu</button></div></dialog>`;
+  $('#dev-region').value=region;actor??=entities()[0];sidebar();body();
+ }
+ function review(){
+  if(!rows().length)return;
+  const dialog=$('#dev-confirm');
+  dialog.querySelector('.dev-diff').innerHTML=rows().map(({key,path,v})=>{
+   const [t,a,s,r]=key.split('/'),person=B.actors.get(t+'/'+a);
+   const desc=[person.name,s?B.skills.get(t+'/'+a+'/'+s).name+' · B'+r:'',describe(path)].filter(Boolean).join(' · ');
+   return `<div><span>${esc(desc)}</span><strong>${fmt(was(key,path))} → ${fmt(v)}</strong></div>`;
+  }).join('');
+  dialog.showModal();
+ }
+ async function publish(){
+  if(saving)return;
+  const dialog=$('#dev-confirm'),patch={};
+  for(const {key,path,v} of rows())(patch[key]??={})[path]=v===original(key,path)?null:v;
+  saving=true;dialog.querySelectorAll('button').forEach(b=>b.disabled=true);
+  try{
+   const result=await cloud.saveBalance(ticket,source.revision,patch);
+   if(result.error==='expired')throw Error('Phiên Developer đã hết hạn. Vui lòng đăng nhập lại.');
+   if(result.error==='stale')throw Error('Đã có bản mới. Tải lại dữ liệu trước khi chỉnh tiếp.');
+   if(!result.values)throw Error('Không thể lưu. Vui lòng thử lại.');
+   source=result;changes={};body();feedback('Đã lưu lên máy chủ.');
+  }catch(e){
+   const errors={invalid_range:'Giá trị tối đa phải lớn hơn hoặc bằng giá trị tối thiểu.',invalid_number:'Giá trị ngoài giới hạn cho phép.',invalid_field:'Thông số bị khóa hoặc danh mục máy chủ chưa cập nhật.',invalid_path:'Máy chủ chưa có dữ liệu cho mục này.'};
+   feedback(errors[e.reason]||e.message,true);
+  }
+  finally{saving=false;dialog.querySelectorAll('button').forEach(b=>b.disabled=false);dialog.close();}
+ }
+ host.addEventListener('input',e=>{
+  const el=e.target;
+  if(el.id==='dev-filter'){search=el.value;drawList();return;}
+  if(el.id==='dev-level'){if(el.validity.valid&&el.value!==''){level=el.valueAsNumber;preview();}return;}
+  if(!el.dataset.key)return;
+  const {key,path}=el.dataset;
+  if(!el.validity.valid||el.value===''||Math.abs(el.valueAsNumber*1e6-Math.round(el.valueAsNumber*1e6))>.00001){
+   el.setAttribute('aria-invalid','true');feedback('Kiểm tra giới hạn và số thập phân.',true);return;
+  }
+  el.removeAttribute('aria-invalid');edit(key,path,el.valueAsNumber);
+  el.classList.toggle('edited',el.valueAsNumber!==was(key,path));feedback('');preview();footer();
+ });
+ host.addEventListener('change',e=>{
+  if(e.target.id==='dev-level'){e.target.value=level;return;}
+  if(e.target.id==='dev-region'){
+   const bad=$('[aria-invalid=true]');if(bad){e.target.value=region;bad.focus();return;}
+   region=e.target.value;search='';select(entities()[0]);}
+ });
+ host.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b||saving)return;
+  const d=b.dataset;
+  if(b.id==='dev-out'){
+   if(rows().length&&!confirm('Đăng xuất và bỏ các thay đổi chưa lưu?'))return;
+   saving=true;
+   try{await cloud.devLogout(ticket);}finally{ticket=null;location.reload();}return;
+  }
+  if(d.clear||b.id==='dev-undo'){
+   if(b.id==='dev-undo')changes={};
+   else for(const el of host.querySelectorAll('input[data-key]')){
+    const {key,path}=el.dataset;edit(key,path,d.clear==='default'?original(key,path):was(key,path));
+   }
+   feedback('');body();return;
+  }
+  if(b.id==='dev-reload'){
+   if(rows().length&&!confirm('Tải lại và bỏ các thay đổi chưa lưu?'))return;
+   saving=true;
+   try{source=await cloud.refreshBalance();changes={};body();feedback('Đã tải lại.');}
+   catch(err){feedback(err.message,true);}finally{saving=false;}return;
+  }
+  const bad=$('[aria-invalid=true]');if(bad){bad.focus();return;}
+  if(b.id==='dev-review')return review();
+  if(b.id==='dev-cancel')return $('#dev-confirm').close();
+  if(b.id==='dev-save')return publish();
+  if(b.id==='dev-resume')return resume();
+  if(b.id==='dev-play')return play();
+  if(d.type){type=d.type;search='';level=1;select(entities()[0]);}
+  if(d.actor)select(B.actors.get(d.actor));
+  if(d.mode||d.skill){skill=d.skill?B.skills.get(d.skill):d.mode==='skills'?actor.skills[0]:null;body();}
+ });
+ return {start(token){ticket=token;source=B.latest;},show,hide(){host.hidden=true;}};
+}
+root.RemnantDeveloper={create};
+})(globalThis);
+
+;
 /* cloud.js */
 // Public browser credentials. Access to each row is enforced by Supabase RLS.
-globalThis.RemnantCloud = function({decode,onLogin,onCreate,onUpdate,onDailySaved}) {
+globalThis.RemnantCloud = function({decode,onLogin,onCreate,onUpdate,onDailySaved,onDeveloper,onBalance}) {
  const url='https://qclplpqsvlnniuuhqbda.supabase.co';
  const apikey='sb_publishable_kGU4g2ompleBVr5V7dez4A_h_RV0Lnx';
  const $=s=>document.querySelector(s);
@@ -19976,7 +20343,45 @@ globalThis.RemnantCloud = function({decode,onLogin,onCreate,onUpdate,onDailySave
   await authorize();
   return api('/rest/v1/rpc/rote_friends',{action,target,device_id:device},session.access_token);
  }
- async function party(op,payload){await authorize();return api('/rest/v1/rpc/rote_party',{op,payload:{...payload,build}},session.access_token);}
+ const B=globalThis.RemnantBalance;
+ async function refreshBalance(){
+  const data=await api('/rest/v1/rpc/rote_balance',{known:B.latest.revision});
+  if(!Number.isSafeInteger(data?.revision))throw Error('Chưa tải được cấu hình cân bằng.');
+  B.accept(data);onBalance();
+  return B.latest;
+ }
+ async function balanceAt(revision){
+  if(revision===B.latest.revision)return B.latest;
+  if(revision===0)return {revision:0,values:{}};
+  const data=await api('/rest/v1/rpc/rote_balance',{requested:revision});
+  if(!data?.values||data.revision!==revision)throw Error('Không tải được bộ chỉ số của trận.');
+  B.accept(data);return data;
+ }
+ async function saveBalance(ticket,expected,patch){
+  await checkRelease();
+  const result=await api('/rest/v1/rpc/rote_dev_save',{ticket,expected,patch});
+  if(result?.values){B.accept(result);onBalance();}
+  return result;
+ }
+ const devLogout=ticket=>api('/rest/v1/rpc/rote_dev_logout',{ticket});
+ let syncing=false;
+ function checkBalance(){
+  if(syncing||obsolete||!session||document.hidden)return;
+  syncing=true;refreshBalance().catch(()=>{}).finally(()=>{syncing=false;});
+ }
+ setInterval(checkBalance,10000);
+ for(const event of ['online','focus','pageshow'])window.addEventListener(event,checkBalance);
+ document.addEventListener('visibilitychange',checkBalance);
+ async function party(op,payload){
+  await authorize();
+  const data=await api('/rest/v1/rpc/rote_party',{op,payload:{...payload,build}},session.access_token);
+  const r=data?.room;
+  if(r?.phase==='battle'){
+   const version=r.balanceRevision??0;
+   r.balanceSnapshot=version===B.revision?B.current:await balanceAt(version);
+  }
+  return data;
+ }
  async function arena(){
   if(!session||!await flush())throw Error('Chưa đồng bộ tài khoản.');
   await authorize();
@@ -20202,10 +20607,10 @@ globalThis.RemnantCloud = function({decode,onLogin,onCreate,onUpdate,onDailySave
   if(!session)renderHint();
   $('#cloud-guest').hidden=!!session;
   $('#cloud-user').hidden=$('#sync-panel').hidden=!session;
-  $('#new-character').hidden=!!session&&hasCharacter;
-  $('#new-character').textContent=session?'Tạo nhân vật mới':'Vào Server Thử nghiệm';
+  $('#new-character').hidden=!session||hasCharacter;
+  $('#new-character').textContent='Tạo nhân vật mới';
   $('#new-character').classList.toggle('primary',!!session);
-  $('.home-local-note').textContent=session?'Đăng nhập bằng email này để chơi trên máy khác.':'Tiến trình thử nghiệm được lưu riêng trên trình duyệt này.';
+  $('.home-local-note').textContent=session?'Đăng nhập bằng email này để chơi trên máy khác.':'Đăng nhập bằng email để tiếp tục hành trình.';
   $('.creator-server-field').hidden=!!session;
  }
  $('#cloud-form').onsubmit=async event=>{
@@ -20221,6 +20626,12 @@ globalThis.RemnantCloud = function({decode,onLogin,onCreate,onUpdate,onDailySave
   let candidate=null,claimed=false;
   try{
    await checkRelease();if(obsolete)return;
+   if(email.toLowerCase()==='dev@rote.vn'){
+    if(mode!=='login')throw Error('Tài khoản này chỉ dùng để đăng nhập.');
+    const result=await api('/rest/v1/rpc/rote_dev_login',{login_id:email,passphrase:password.value});
+    if(!result?.ticket)throw Error(result?.error==='slow'?'Quá nhiều lần thử. Vui lòng chờ một phút.':result?.error==='disabled'?'Dashboard chưa được kích hoạt.':'Email hoặc mật khẩu không đúng.');
+    clearSecrets();await refreshBalance();dialog.close();onDeveloper(result.ticket);return;
+   }
    if(mode==='recover')return await sendCode(email);
    if(mode==='verify'&&signupCode){
     const verified=await api('/auth/v1/verify',{type:'signup',email,token:otp.value.trim()});
@@ -20256,11 +20667,16 @@ globalThis.RemnantCloud = function({decode,onLogin,onCreate,onUpdate,onDailySave
    const row=rows[0],choice=row?decode(JSON.stringify(row.save_data)):null;
    if(row&&(choice.mode!=='normal'||row.save_data.character.testServer||!Number.isSafeInteger(row.revision)||row.revision<1))throw Error('Bản lưu tài khoản không hợp lệ.');
 
+   // Existing servers may still be waiting for the optional Developer migration.
+   try{await refreshBalance();}catch(e){if(e.code!=='PGRST202'||B.latest.revision)throw e;}
+   const match=choice?.character.ranked?.current;
+   const snapshot=match?.status==='active'?await balanceAt(match.balanceRevision??0):null;
    session=token;revision=row?.revision||0;
    remember(email,choice?.character);
    $('#cloud-email').textContent=email;
    status(row?'Đã tải nhân vật':'Chưa tạo nhân vật');
    if(choice?.character.level>=30)await arena().catch(()=>{});
+   if(snapshot)B.pin(snapshot);
    onLogin(choice);
    dialog.close();if(!row)onCreate();
   }catch(e){
@@ -20282,7 +20698,7 @@ globalThis.RemnantCloud = function({decode,onLogin,onCreate,onUpdate,onDailySave
   history.replaceState(null,'',location.pathname+location.search);
   auth('login');message.textContent=failed?'Liên kết không còn hợp lệ.':'Email đã xác nhận. Hãy đăng nhập để tiếp tục.';
  }
- return {get active(){return !!session;},get season(){return season;},arena,social,party,prize,rename,render,save,flush,syncTime};
+ return {get active(){return !!session;},get season(){return season;},arena,social,party,prize,rename,render,save,flush,syncTime,saveBalance,devLogout,refreshBalance,checkBalance};
 };
 
 ;
@@ -22719,18 +23135,15 @@ function prepareBattleLootUI(){if($('#result-loot'))return;$('#result .result-bu
 prepareBattleLootUI();
 // Also upgrade the old level-picker document when it loads current mutable scripts.
 function prepareTestServerUI(){
- const legacy=$('.creator-level-field');if(legacy)legacy.outerHTML='<div class="creator-server-field"><span>CHẾ ĐỘ CHƠI</span><button type="button" id="test-server-button" aria-haspopup="dialog" aria-controls="test-server-dialog">Server thử nghiệm ↗</button></div>';
  $('#character-level-options')?.remove();
- if(!$('#test-server-dialog'))document.body.insertAdjacentHTML('beforeend',`<div id="test-server-dialog" class="world-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="test-server-title" aria-describedby="test-server-description" hidden><form id="test-server-form" class="world-dialog" novalidate><span class="eyebrow">KHU VỰC THỬ NGHIỆM</span><h2 id="test-server-title">Server thử nghiệm</h2><p id="test-server-description">Tự chọn cấp và phân điểm kỹ năng cho nhân vật, Đồng Hành. Các class dùng chung một kho đồ; Relz luôn ở 999,999,999. Tiến trình thử nghiệm được lưu riêng.</p><label class="test-password-label" for="test-server-password">Mật khẩu truy cập</label><input id="test-server-password" type="password" autocomplete="off" spellcheck="false" required aria-describedby="test-server-error"><p id="test-server-error" role="alert" aria-live="polite"></p><div class="world-dialog-actions"><button id="cancel-test-server" type="button">Hủy</button><button id="unlock-test-server" type="submit" class="primary">Mở khóa</button></div></form></div>`);
  if(!$('#test-session-bar'))$('.topbar').insertAdjacentHTML('afterend',`<div id="test-session-bar" class="test-session-bar" hidden><span><b>SERVER THỬ NGHIỆM</b> · Kho đồ dùng chung · Relz cố định</span><form id="test-level-form" novalidate><label for="test-character-level">Cấp nhân vật</label><input id="test-character-level" type="number" min="1" max="${R.MAX_LEVEL}" step="1" inputmode="numeric"><button type="submit" id="test-apply-level">Áp dụng cấp</button></form><div><button id="test-switch-class" type="button">Đổi class</button><button id="test-return-normal" type="button">Chế độ thường</button></div></div>`);
- $('#test-server-description').textContent=`Tự chọn cấp 1–${R.MAX_LEVEL}, phân điểm kỹ năng và điều chỉnh bậc trang bị Đồng Hành. Sáu class dùng chung kho đồ. Relz luôn giữ ở 999,999,999; vật phẩm được mua và thu thập khi chơi. Save thử nghiệm tách riêng chế độ thường.`;
  if(!$('#test-creation-level'))$('.creator-server-field').insertAdjacentHTML('beforeend',`<label id="test-creation-level-control" class="test-level-choice" hidden for="test-creation-level">Cấp thử nghiệm <input id="test-creation-level" type="number" min="1" max="${R.MAX_LEVEL}" step="1" value="1" inputmode="numeric"></label>`);
 }
 prepareTestServerUI();
 const TEST_SAVE='remnant-test-characters-v1';
 function prepareHomeUI(){
  const screen=$('#character-screen'),creator=screen.querySelector('.creator-wrap');creator.id='creator-panel';creator.hidden=true;
- const home=document.createElement('div');home.id='game-home';home.className='game-home';home.innerHTML=`<div class="home-brand"><img src="assets/remnant-logo.png" width="1774" height="887" alt="Remnant of the Empire — Đế Chế Hoang Tàn"></div><span class="eyebrow">ĐẾ CHẾ HOANG TÀN</span><h1 id="home-title">Hành trình đang chờ bạn</h1><p class="home-intro">Trở về Solgaard. Viết tiếp câu chuyện của bạn.</p><div class="home-actions"></div><button type="button" id="new-character">Tạo nhân vật mới <span aria-hidden="true">＋</span></button><small class="home-local-note">Đăng nhập bằng email để chơi trên server chính.</small>`;
+ const home=document.createElement('div');home.id='game-home';home.className='game-home';home.innerHTML=`<div class="home-brand"><img src="assets/remnant-logo.png" width="1774" height="887" alt="Remnant of the Empire — Đế Chế Hoang Tàn"></div><span class="eyebrow">ĐẾ CHẾ HOANG TÀN</span><h1 id="home-title">Hành trình đang chờ bạn</h1><p class="home-intro">Trở về Solgaard. Viết tiếp câu chuyện của bạn.</p><div class="home-actions"></div><button type="button" id="new-character" hidden>Tạo nhân vật mới <span aria-hidden="true">＋</span></button><small class="home-local-note">Đăng nhập bằng email để chơi trên server chính.</small>`;
  screen.prepend(home);const resume=$('#continue-character');resume.classList.add('home-play');home.querySelector('.home-actions').append(resume);
  const tools=document.createElement('div');tools.className='nav-save-actions';tools.innerHTML='<button type="button" id="game-home-button">Màn hình chính</button>';$('.nav-bottom').prepend(tools);
 }
@@ -22760,24 +23173,35 @@ const cloud=globalThis.RemnantCloud?.({
   q.dailyDay=receipt.dailyDay;q.dailyCount=receipt.dailyCount;
   Q.normalize(profile);menus.refresh();
  },
- onCreate:showCreator
+ onCreate:showCreator,
+ onBalance:applyBalance,
+ onDeveloper(ticket){
+  testUnlocked=true;creatorTest=true;
+  developer.start(ticket);showHome();
+ }
 });
- $('#test-server-button').hidden=true;
- $('.creator-server-field span').hidden=true;
- $('#test-return-normal').textContent='Màn hình chính';
+ const B=globalThis.RemnantBalance;
+ const developer=globalThis.RemnantDeveloper.create({cloud,create:showCreator,resume:startHomeSave});
+ $('#test-return-normal').textContent='Dashboard';
+ function applyBalance(){
+  if(!B.pending||battleTransition||busy||partyFight||group.room?.phase==='battle'||battleLaunched&&!ended||
+     (profile||homeChoice?.character)?.ranked?.current?.status==='active')return;
+  if(!B.flush())return;
+  if(profile){menus.refresh();notify('Đã cập nhật chỉ số nhân vật và kỹ năng.');}
+  if(!$('#creator-panel').hidden)renderClassCards();
+ }
+ setInterval(()=>{if(B.pending)applyBalance();},500);
+
 function renderHome(){
  const p=homeChoice?.character,button=$('#continue-character');button.hidden=!p;
  $('#home-title').textContent=p?'Tiếp nối hành trình':'Hành trình đang chờ bạn';
  if(p){button.innerHTML=`<span class="home-character-art">${globalThis.RemnantActors.portraitHTML(p)}</span><span class="home-play-copy"><b>Bắt đầu chơi</b><span>${escapeHTML(p.name+menus.friends.tag())} – ${escapeHTML(p.classId)} – Lv.${p.level}</span>${homeChoice.mode==='test'?'<small>SERVER THỬ NGHIỆM</small>':''}</span><span class="home-play-arrow" aria-hidden="true">→</span>`;}
  $('#new-character').classList.toggle('primary',!p);
  cloud?.render(!!p);
- if(!cloud?.active){
-  if(!cloud)$('#new-character').textContent='Vào Server Thử nghiệm';
-  $('#new-character').setAttribute('aria-haspopup','dialog');
-  $('#new-character').setAttribute('aria-controls','test-server-dialog');
- }else{
-  $('#new-character').removeAttribute('aria-haspopup');
-  $('#new-character').removeAttribute('aria-controls');
+ if(!cloud)button.hidden=$('#new-character').hidden=true;
+ if(testUnlocked){
+  $('#game-home').hidden=true;
+  developer.show(homeChoice?.mode==='test'?homeChoice.character:null);
  }
 }
 function showHome(keepSelection=false){
@@ -22791,6 +23215,7 @@ function showHome(keepSelection=false){
 function startHomeSave(){
  const choice=homeChoice;
  if(!choice || (choice.mode==='test' ? !testUnlocked||cloud?.active : !cloud?.active))return;
+ developer.hide();
  if(choice.current&&profile===choice.character){$('#character-screen').hidden=true;menus.show(activeView);return;}
  enterGame(choice.character,{test:choice.mode==='test'});
 }
@@ -22812,9 +23237,7 @@ try{
  }
 }catch{/* Unavailable test storage must not prevent login. */}
 
-// A local preview gate, not server authentication. Never persist the entered password.
-const TEST_PASSWORD_HASH='542e6bf764176809c68b4856943886d64e25dd6f0d1e19ab1635de900de29cf9';
-let testUnlocked=false,creatorTest=false,playingTest=false,passwordAttempt=0,creationTestLevel=null;
+let testUnlocked=false,creatorTest=false,playingTest=false,creationTestLevel=null;
 function testProfiles(){return T.profiles(localStorage);}
 function testProfile(classId,name,gender){return T.character(classId,name,gender,creationTestLevel??R.clampLevel(testProfiles()[classId]?.level),localStorage);}
 function renderTestControls(){
@@ -22828,12 +23251,6 @@ function applyTestLevel(event){
  if(!T.setLevel(profile,level))return;
  battleLaunched=false;encounterContext=null;epoch++;init();saveProfile();if(activeView==='battle')menus.show('exploration');menus.refresh();renderTestControls();notify(`Đã đặt cấp ${level}; hoàn lại toàn bộ điểm kỹ năng.`);
 }
-function closeTestPassword(restore=true){passwordAttempt++;$('#test-server-dialog').hidden=true;$('#test-server-password').value='';$('#test-server-error').textContent='';$('#unlock-test-server').disabled=false;if(restore)($('#game-home').hidden?$('#test-server-button'):!$('#new-character').hidden?$('#new-character'):$('#continue-character')).focus();}
-function openTestPassword(){
- if(cloud?.active)return;
- if(testUnlocked)return showCreator();
- globalThis.RemnantUI.announcePopup('test-server-dialog');$('#test-server-dialog').hidden=false;$('#test-server-error').textContent='';$('#test-server-password').value='';$('#test-server-password').focus();}
-async function unlockTestServer(event){event.preventDefault();if($('#unlock-test-server').disabled)return;const attempt=++passwordAttempt,value=$('#test-server-password').value;$('#unlock-test-server').disabled=true;$('#test-server-error').textContent='';try{const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),byte=>byte.toString(16).padStart(2,'0')).join('');if(attempt!==passwordAttempt)return;if(hash!==TEST_PASSWORD_HASH){$('#test-server-error').textContent='Mật khẩu chưa đúng. Vui lòng thử lại.';$('#test-server-password').value='';$('#test-server-password').focus();return;}testUnlocked=true;creatorTest=true;closeTestPassword(false);showCreator();}catch{if(attempt===passwordAttempt)$('#test-server-error').textContent='Không thể kiểm tra mật khẩu. Hãy mở game bằng HTTPS hoặc trình duyệt hỗ trợ bảo mật.';}finally{if(attempt===passwordAttempt)$('#unlock-test-server').disabled=false;}}
 function returnToNormal(){showHome();}
 const canvas=$('#battle'),ctx=canvas.getContext('2d'),field=$('#field');
 const W=1200,H=720,S=60,MW=20,MH=12,STEP=.25;
@@ -23020,6 +23437,7 @@ function updateGroup(r,commands){
  }
  if(r.phase==='battle'){
   if(encounterContext){partyFight=null;ended=true;returnExploration();}
+  if(r.balanceSnapshot)B.pin(r.balanceSnapshot);
   partyFight={id:r.fight,history:r.ver||0,prior:ledger?.length,stage:r.stage,at:0,enabled:false};
   partySeed=(r.seed^Math.imul(r.fight,2654435761))>>>0;summonSerial=0;
   encounterContext=partyEncounter(r,r.flow?.target??r.stage);battleLaunched=false;init();showBattleLoading(()=>menus.show('battle'));
@@ -23320,7 +23738,7 @@ function finishRanked(outcome){globalThis.RemnantZagreus.cleanup(combatContext);
  const result=K.settle(profile,outcome,dominance);if(!result)return;
  if(outcome==='win')achievements.victory(profile,mainHero,match.opponent.profile.level,usedMedicine);
  if(result.payout)sound.cue('coins');if(outcome!=='draw')sound.cue(outcome);
- epoch++;ended=true;globalThis.RemnantZagreus.cleanup(combatContext);globalThis.RemnantSativa.cleanup(combatContext);busy=false;cycleRunning=false;mode=null;pending=null;confirmOpen=false;
+ epoch++;ended=true;queueMicrotask(()=>{applyBalance();cloud?.checkBalance();});globalThis.RemnantZagreus.cleanup(combatContext);globalThis.RemnantSativa.cleanup(combatContext);busy=false;cycleRunning=false;mode=null;pending=null;confirmOpen=false;
  $('#result').hidden=false;$('#result-title').textContent={win:'Chiến thắng Đấu trường',loss:'Thất bại Đấu trường',draw:'Trận đấu hòa'}[outcome];
  $('#result-text').textContent=(result.placement?`Phân hạng ${result.placementCount}/3${result.placementCount===3?' · '+K.rankAt(result.rating).label:''}`:`${result.delta>0?'+':''}${result.delta} điểm · ${K.rankAt(result.rating).label}`)+` · Nhận ${E.format(result.payout)} Relz${result.payout?' (gồm tiền hoàn cọc)':''}.`;
  $('#next-battle').hidden=false;$('#next-battle').textContent='Về Đấu trường →';$('#again').hidden=true;$('#restart').hidden=true;$('#return-exploration').disabled=false;renderBattleLoot([]);saveProfile();if(cloud?.active)cloud.flush();menus.refresh();renderUI();
@@ -23399,7 +23817,6 @@ const creatorTreePreview=globalThis.RemnantMenus.createCreatorPreview();
 function renderClassCards(){
   if(!$('#gender-choice'))$('.creator-selection .creator-heading').insertAdjacentHTML('beforebegin','<div id="gender-choice" class="creator-gender" role="group" aria-label="Giới tính nhân vật"><span>GIỚI TÍNH</span><button type="button" data-gender="male">Nam</button><button type="button" data-gender="female">Nữ</button></div>');
   document.querySelectorAll('[data-gender]').forEach(button=>{button.setAttribute('aria-pressed',String(button.dataset.gender===creationGender));button.classList.toggle('selected',button.dataset.gender===creationGender);button.onclick=()=>{creationGender=button.dataset.gender;renderClassCards();};});
-  $('#test-server-button').textContent=creatorTest?'← Chế độ thường':'Server thử nghiệm ↗';
   $('#create-character').textContent=creatorTest?'Vào server thử nghiệm →':'Bắt đầu hành trình →';
 
   $('.local-save-note').textContent=cloud?.active?'Tiến trình sẽ tự động lưu vào tài khoản email.':creatorTest?`Chọn cấp 1–${R.MAX_LEVEL} · Kho đồ dùng chung · Relz cố định 999,999,999. Thay cấp sẽ hoàn điểm kỹ năng.`:'Nhân vật và tiến trình được lưu trên thiết bị này. Hành trình thường bắt đầu ở cấp 1.';
@@ -23409,10 +23826,11 @@ function renderClassCards(){
   $('#class-preview').innerHTML=`<div class="creator-portrait-preview">${globalThis.RemnantActors?.portraitHTML({classId:creationClass,gender:creationGender})||cls.icon}</div><div class="eyebrow">${cls.role} · ${creationGender==='female'?'Nữ':'Nam'}</div><div class="creator-class-heading"><h2>${creationClass} <small>Lv.${level}</small></h2><button type="button" id="open-creator-tree" class="creator-tree-open" aria-haspopup="dialog" aria-controls="creator-skill-preview">Xem Cây Kỹ Năng</button></div><p>${cls.summary}</p>${statMarkup(stats,cls,true)}<div class="class-passive"><b>${creatorTest?P.earnedSkillPoints({level})+' điểm kỹ năng theo cấp':'1 điểm kỹ năng khi khởi đầu'}</b><p>${creatorTest?'Chọn học và gắn kỹ năng của class. Bản dựng đã thử sẽ được giữ khi đổi class.':'Chọn học một trong hai kỹ năng cấp 1. Các bị động chỉ có tác dụng sau khi học bằng điểm.'}</p></div><p class="class-weakness">${cls.weakness}</p><div class="branch-chips">${cls.branches.map(branch=>`<span>${branch}</span>`).join('')}</div><div class="starter-skills"><b>Có thể học ở cấp ${level}</b>${skillList(creationClass,level).filter(skill=>skill.level<=level).map(skill=>`<span>${skill.icon} ${skill.name}</span>`).join('')}</div>`;
   $('#open-creator-tree').onclick=event=>creatorTreePreview.open({classId:creationClass,gender:creationGender},event.currentTarget);
 }
-function showCreator(){if(busy){notify('Hãy chờ hành động hiện tại kết thúc.');return;}if(!cloud?.active&&!testUnlocked)return openTestPassword();
+function showCreator(){if(busy){notify('Hãy chờ hành động hiện tại kết thúc.');return;}if(!cloud?.active&&!testUnlocked)return;
+ developer.hide();
  creatorTest=!cloud?.active;
  if(creatorTest&&!playingTest)$('#character-name').value='Nhân vật thử nghiệm';
- $('#character-screen').hidden=false;$('#character-screen').setAttribute('aria-label','Tạo nhân vật');$('#game-home').hidden=true;$('#creator-panel').hidden=false;$('#close-creator').hidden=false;$('#close-creator').textContent='← Màn hình chính';$('#character-error').textContent='';if(profile&&playingTest===creatorTest){creationClass=profile.classId;creationGender=profile.gender;$('#character-name').value=profile.name;}renderClassCards();}
+ $('#character-screen').hidden=false;$('#character-screen').setAttribute('aria-label','Tạo nhân vật');$('#game-home').hidden=true;$('.creator-server-field').hidden=!creatorTest;$('#creator-panel').hidden=false;$('#close-creator').hidden=false;$('#close-creator').textContent=creatorTest?'← Dashboard':'← Màn hình chính';$('#character-error').textContent='';if(profile&&playingTest===creatorTest){creationClass=profile.classId;creationGender=profile.gender;$('#character-name').value=profile.name;}renderClassCards();}
 
 const OPENING_PAGES=[
  ['Suốt hàng thế kỷ, chiến kỳ của Tebacia tung bay trên những vùng đất chưa từng biết đến thất bại hay khuất phục.','Đoàn quân của đế chế đã chinh phạt biết bao vương quốc. Những bức tường thành sừng sững trường tồn qua bao thế hệ. Thần dân của đế chế từng tin rằng Tebacia sẽ vĩnh viễn trường tồn, cho đến tận cùng của thời gian.'],
@@ -24028,7 +24446,7 @@ function finishCheck(){
  const win=[mainHero,...allies.filter(a=>a.controllable)].some(a=>a.hp>0);
  if(win&&living().some(a=>!a.magnetAnchor))return false;
  sound.cue(win?'win':'loss');
- ended=true;globalThis.RemnantZagreus.cleanup(combatContext);globalThis.RemnantSativa.cleanup(combatContext);busy=false;mode=null;pending=null;confirmOpen=false;
+ ended=true;queueMicrotask(()=>{applyBalance();cloud?.checkBalance();});globalThis.RemnantZagreus.cleanup(combatContext);globalThis.RemnantSativa.cleanup(combatContext);busy=false;mode=null;pending=null;confirmOpen=false;
  $('#result').hidden=false;$('#next-battle').hidden=!win&&!encounterContext;
  $('#result-title').textContent=win?(boss||encounterContext?.miniboss?`${encounterContext.name} đã bị đánh bại`:tomb?'Đã giải phóng chốt phụ bản':'Tàn tích đã được giải phóng'):`${mainHero.name} đã gục ngã`;
  renderBattleLoot([]);
@@ -25010,10 +25428,7 @@ addEventListener('resize',scheduleArenaFit);globalThis.visualViewport?.addEventL
 if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(scheduleArenaFit);for(const selector of ['#field','.topbar','#battle-view .page-title','#battle-view .initiative','#battle-view .context-bar','#battle-view .bottom-note'])observer.observe($(selector));}
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{if(hero){renderUnitButtons();if(confirmOpen)renderActionPopover();}}).observe(field);
 globalThis.RemnantUI.registerPopup('effect-bubble',hideEffectBubble);globalThis.RemnantUI.registerPopup('action-popover',resetChoice);
-globalThis.RemnantUI.registerPopup('test-server-dialog',closeTestPassword);
-$('#test-server-button').addEventListener('click',openTestPassword);$('#test-server-form').addEventListener('submit',unlockTestServer);$('#cancel-test-server').addEventListener('click',()=>closeTestPassword());$('#test-server-dialog').addEventListener('click',event=>{if(event.target===$('#test-server-dialog'))closeTestPassword();});
 $('#test-level-form').addEventListener('submit',applyTestLevel);$('#test-creation-level').addEventListener('input',()=>{const level=Number($('#test-creation-level').value);if(T.validLevel(level)){creationTestLevel=level;renderClassCards();}});$('#test-switch-class').addEventListener('click',()=>{creationTestLevel=null;showCreator();});$('#test-return-normal').addEventListener('click',returnToNormal);
-document.addEventListener('keydown',event=>{if($('#test-server-dialog').hidden||event.key!=='Tab')return;const first=$('#test-server-password'),last=$('#unlock-test-server').disabled?$('#cancel-test-server'):$('#unlock-test-server');if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}},true);
 
 $('#resume-battle').addEventListener('click',()=>{const next=resumeDestination();if(next)menus.show(next);});
 $('#explore-button')?.remove();$('#return-exploration').addEventListener('click',returnExploration);

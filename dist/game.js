@@ -15,18 +15,15 @@ function prepareBattleLootUI(){if($('#result-loot'))return;$('#result .result-bu
 prepareBattleLootUI();
 // Also upgrade the old level-picker document when it loads current mutable scripts.
 function prepareTestServerUI(){
- const legacy=$('.creator-level-field');if(legacy)legacy.outerHTML='<div class="creator-server-field"><span>CHẾ ĐỘ CHƠI</span><button type="button" id="test-server-button" aria-haspopup="dialog" aria-controls="test-server-dialog">Server thử nghiệm ↗</button></div>';
  $('#character-level-options')?.remove();
- if(!$('#test-server-dialog'))document.body.insertAdjacentHTML('beforeend',`<div id="test-server-dialog" class="world-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="test-server-title" aria-describedby="test-server-description" hidden><form id="test-server-form" class="world-dialog" novalidate><span class="eyebrow">KHU VỰC THỬ NGHIỆM</span><h2 id="test-server-title">Server thử nghiệm</h2><p id="test-server-description">Tự chọn cấp và phân điểm kỹ năng cho nhân vật, Đồng Hành. Các class dùng chung một kho đồ; Relz luôn ở 999,999,999. Tiến trình thử nghiệm được lưu riêng.</p><label class="test-password-label" for="test-server-password">Mật khẩu truy cập</label><input id="test-server-password" type="password" autocomplete="off" spellcheck="false" required aria-describedby="test-server-error"><p id="test-server-error" role="alert" aria-live="polite"></p><div class="world-dialog-actions"><button id="cancel-test-server" type="button">Hủy</button><button id="unlock-test-server" type="submit" class="primary">Mở khóa</button></div></form></div>`);
  if(!$('#test-session-bar'))$('.topbar').insertAdjacentHTML('afterend',`<div id="test-session-bar" class="test-session-bar" hidden><span><b>SERVER THỬ NGHIỆM</b> · Kho đồ dùng chung · Relz cố định</span><form id="test-level-form" novalidate><label for="test-character-level">Cấp nhân vật</label><input id="test-character-level" type="number" min="1" max="${R.MAX_LEVEL}" step="1" inputmode="numeric"><button type="submit" id="test-apply-level">Áp dụng cấp</button></form><div><button id="test-switch-class" type="button">Đổi class</button><button id="test-return-normal" type="button">Chế độ thường</button></div></div>`);
- $('#test-server-description').textContent=`Tự chọn cấp 1–${R.MAX_LEVEL}, phân điểm kỹ năng và điều chỉnh bậc trang bị Đồng Hành. Sáu class dùng chung kho đồ. Relz luôn giữ ở 999,999,999; vật phẩm được mua và thu thập khi chơi. Save thử nghiệm tách riêng chế độ thường.`;
  if(!$('#test-creation-level'))$('.creator-server-field').insertAdjacentHTML('beforeend',`<label id="test-creation-level-control" class="test-level-choice" hidden for="test-creation-level">Cấp thử nghiệm <input id="test-creation-level" type="number" min="1" max="${R.MAX_LEVEL}" step="1" value="1" inputmode="numeric"></label>`);
 }
 prepareTestServerUI();
 const TEST_SAVE='remnant-test-characters-v1';
 function prepareHomeUI(){
  const screen=$('#character-screen'),creator=screen.querySelector('.creator-wrap');creator.id='creator-panel';creator.hidden=true;
- const home=document.createElement('div');home.id='game-home';home.className='game-home';home.innerHTML=`<div class="home-brand"><img src="assets/remnant-logo.png" width="1774" height="887" alt="Remnant of the Empire — Đế Chế Hoang Tàn"></div><span class="eyebrow">ĐẾ CHẾ HOANG TÀN</span><h1 id="home-title">Hành trình đang chờ bạn</h1><p class="home-intro">Trở về Solgaard. Viết tiếp câu chuyện của bạn.</p><div class="home-actions"></div><button type="button" id="new-character">Tạo nhân vật mới <span aria-hidden="true">＋</span></button><small class="home-local-note">Đăng nhập bằng email để chơi trên server chính.</small>`;
+ const home=document.createElement('div');home.id='game-home';home.className='game-home';home.innerHTML=`<div class="home-brand"><img src="assets/remnant-logo.png" width="1774" height="887" alt="Remnant of the Empire — Đế Chế Hoang Tàn"></div><span class="eyebrow">ĐẾ CHẾ HOANG TÀN</span><h1 id="home-title">Hành trình đang chờ bạn</h1><p class="home-intro">Trở về Solgaard. Viết tiếp câu chuyện của bạn.</p><div class="home-actions"></div><button type="button" id="new-character" hidden>Tạo nhân vật mới <span aria-hidden="true">＋</span></button><small class="home-local-note">Đăng nhập bằng email để chơi trên server chính.</small>`;
  screen.prepend(home);const resume=$('#continue-character');resume.classList.add('home-play');home.querySelector('.home-actions').append(resume);
  const tools=document.createElement('div');tools.className='nav-save-actions';tools.innerHTML='<button type="button" id="game-home-button">Màn hình chính</button>';$('.nav-bottom').prepend(tools);
 }
@@ -56,24 +53,35 @@ const cloud=globalThis.RemnantCloud?.({
   q.dailyDay=receipt.dailyDay;q.dailyCount=receipt.dailyCount;
   Q.normalize(profile);menus.refresh();
  },
- onCreate:showCreator
+ onCreate:showCreator,
+ onBalance:applyBalance,
+ onDeveloper(ticket){
+  testUnlocked=true;creatorTest=true;
+  developer.start(ticket);showHome();
+ }
 });
- $('#test-server-button').hidden=true;
- $('.creator-server-field span').hidden=true;
- $('#test-return-normal').textContent='Màn hình chính';
+ const B=globalThis.RemnantBalance;
+ const developer=globalThis.RemnantDeveloper.create({cloud,create:showCreator,resume:startHomeSave});
+ $('#test-return-normal').textContent='Dashboard';
+ function applyBalance(){
+  if(!B.pending||battleTransition||busy||partyFight||group.room?.phase==='battle'||battleLaunched&&!ended||
+     (profile||homeChoice?.character)?.ranked?.current?.status==='active')return;
+  if(!B.flush())return;
+  if(profile){menus.refresh();notify('Đã cập nhật chỉ số nhân vật và kỹ năng.');}
+  if(!$('#creator-panel').hidden)renderClassCards();
+ }
+ setInterval(()=>{if(B.pending)applyBalance();},500);
+
 function renderHome(){
  const p=homeChoice?.character,button=$('#continue-character');button.hidden=!p;
  $('#home-title').textContent=p?'Tiếp nối hành trình':'Hành trình đang chờ bạn';
  if(p){button.innerHTML=`<span class="home-character-art">${globalThis.RemnantActors.portraitHTML(p)}</span><span class="home-play-copy"><b>Bắt đầu chơi</b><span>${escapeHTML(p.name+menus.friends.tag())} – ${escapeHTML(p.classId)} – Lv.${p.level}</span>${homeChoice.mode==='test'?'<small>SERVER THỬ NGHIỆM</small>':''}</span><span class="home-play-arrow" aria-hidden="true">→</span>`;}
  $('#new-character').classList.toggle('primary',!p);
  cloud?.render(!!p);
- if(!cloud?.active){
-  if(!cloud)$('#new-character').textContent='Vào Server Thử nghiệm';
-  $('#new-character').setAttribute('aria-haspopup','dialog');
-  $('#new-character').setAttribute('aria-controls','test-server-dialog');
- }else{
-  $('#new-character').removeAttribute('aria-haspopup');
-  $('#new-character').removeAttribute('aria-controls');
+ if(!cloud)button.hidden=$('#new-character').hidden=true;
+ if(testUnlocked){
+  $('#game-home').hidden=true;
+  developer.show(homeChoice?.mode==='test'?homeChoice.character:null);
  }
 }
 function showHome(keepSelection=false){
@@ -87,6 +95,7 @@ function showHome(keepSelection=false){
 function startHomeSave(){
  const choice=homeChoice;
  if(!choice || (choice.mode==='test' ? !testUnlocked||cloud?.active : !cloud?.active))return;
+ developer.hide();
  if(choice.current&&profile===choice.character){$('#character-screen').hidden=true;menus.show(activeView);return;}
  enterGame(choice.character,{test:choice.mode==='test'});
 }
@@ -108,9 +117,7 @@ try{
  }
 }catch{/* Unavailable test storage must not prevent login. */}
 
-// A local preview gate, not server authentication. Never persist the entered password.
-const TEST_PASSWORD_HASH='542e6bf764176809c68b4856943886d64e25dd6f0d1e19ab1635de900de29cf9';
-let testUnlocked=false,creatorTest=false,playingTest=false,passwordAttempt=0,creationTestLevel=null;
+let testUnlocked=false,creatorTest=false,playingTest=false,creationTestLevel=null;
 function testProfiles(){return T.profiles(localStorage);}
 function testProfile(classId,name,gender){return T.character(classId,name,gender,creationTestLevel??R.clampLevel(testProfiles()[classId]?.level),localStorage);}
 function renderTestControls(){
@@ -124,12 +131,6 @@ function applyTestLevel(event){
  if(!T.setLevel(profile,level))return;
  battleLaunched=false;encounterContext=null;epoch++;init();saveProfile();if(activeView==='battle')menus.show('exploration');menus.refresh();renderTestControls();notify(`Đã đặt cấp ${level}; hoàn lại toàn bộ điểm kỹ năng.`);
 }
-function closeTestPassword(restore=true){passwordAttempt++;$('#test-server-dialog').hidden=true;$('#test-server-password').value='';$('#test-server-error').textContent='';$('#unlock-test-server').disabled=false;if(restore)($('#game-home').hidden?$('#test-server-button'):!$('#new-character').hidden?$('#new-character'):$('#continue-character')).focus();}
-function openTestPassword(){
- if(cloud?.active)return;
- if(testUnlocked)return showCreator();
- globalThis.RemnantUI.announcePopup('test-server-dialog');$('#test-server-dialog').hidden=false;$('#test-server-error').textContent='';$('#test-server-password').value='';$('#test-server-password').focus();}
-async function unlockTestServer(event){event.preventDefault();if($('#unlock-test-server').disabled)return;const attempt=++passwordAttempt,value=$('#test-server-password').value;$('#unlock-test-server').disabled=true;$('#test-server-error').textContent='';try{const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),byte=>byte.toString(16).padStart(2,'0')).join('');if(attempt!==passwordAttempt)return;if(hash!==TEST_PASSWORD_HASH){$('#test-server-error').textContent='Mật khẩu chưa đúng. Vui lòng thử lại.';$('#test-server-password').value='';$('#test-server-password').focus();return;}testUnlocked=true;creatorTest=true;closeTestPassword(false);showCreator();}catch{if(attempt===passwordAttempt)$('#test-server-error').textContent='Không thể kiểm tra mật khẩu. Hãy mở game bằng HTTPS hoặc trình duyệt hỗ trợ bảo mật.';}finally{if(attempt===passwordAttempt)$('#unlock-test-server').disabled=false;}}
 function returnToNormal(){showHome();}
 const canvas=$('#battle'),ctx=canvas.getContext('2d'),field=$('#field');
 const W=1200,H=720,S=60,MW=20,MH=12,STEP=.25;
@@ -316,6 +317,7 @@ function updateGroup(r,commands){
  }
  if(r.phase==='battle'){
   if(encounterContext){partyFight=null;ended=true;returnExploration();}
+  if(r.balanceSnapshot)B.pin(r.balanceSnapshot);
   partyFight={id:r.fight,history:r.ver||0,prior:ledger?.length,stage:r.stage,at:0,enabled:false};
   partySeed=(r.seed^Math.imul(r.fight,2654435761))>>>0;summonSerial=0;
   encounterContext=partyEncounter(r,r.flow?.target??r.stage);battleLaunched=false;init();showBattleLoading(()=>menus.show('battle'));
@@ -616,7 +618,7 @@ function finishRanked(outcome){globalThis.RemnantZagreus.cleanup(combatContext);
  const result=K.settle(profile,outcome,dominance);if(!result)return;
  if(outcome==='win')achievements.victory(profile,mainHero,match.opponent.profile.level,usedMedicine);
  if(result.payout)sound.cue('coins');if(outcome!=='draw')sound.cue(outcome);
- epoch++;ended=true;globalThis.RemnantZagreus.cleanup(combatContext);globalThis.RemnantSativa.cleanup(combatContext);busy=false;cycleRunning=false;mode=null;pending=null;confirmOpen=false;
+ epoch++;ended=true;queueMicrotask(()=>{applyBalance();cloud?.checkBalance();});globalThis.RemnantZagreus.cleanup(combatContext);globalThis.RemnantSativa.cleanup(combatContext);busy=false;cycleRunning=false;mode=null;pending=null;confirmOpen=false;
  $('#result').hidden=false;$('#result-title').textContent={win:'Chiến thắng Đấu trường',loss:'Thất bại Đấu trường',draw:'Trận đấu hòa'}[outcome];
  $('#result-text').textContent=(result.placement?`Phân hạng ${result.placementCount}/3${result.placementCount===3?' · '+K.rankAt(result.rating).label:''}`:`${result.delta>0?'+':''}${result.delta} điểm · ${K.rankAt(result.rating).label}`)+` · Nhận ${E.format(result.payout)} Relz${result.payout?' (gồm tiền hoàn cọc)':''}.`;
  $('#next-battle').hidden=false;$('#next-battle').textContent='Về Đấu trường →';$('#again').hidden=true;$('#restart').hidden=true;$('#return-exploration').disabled=false;renderBattleLoot([]);saveProfile();if(cloud?.active)cloud.flush();menus.refresh();renderUI();
@@ -695,7 +697,6 @@ const creatorTreePreview=globalThis.RemnantMenus.createCreatorPreview();
 function renderClassCards(){
   if(!$('#gender-choice'))$('.creator-selection .creator-heading').insertAdjacentHTML('beforebegin','<div id="gender-choice" class="creator-gender" role="group" aria-label="Giới tính nhân vật"><span>GIỚI TÍNH</span><button type="button" data-gender="male">Nam</button><button type="button" data-gender="female">Nữ</button></div>');
   document.querySelectorAll('[data-gender]').forEach(button=>{button.setAttribute('aria-pressed',String(button.dataset.gender===creationGender));button.classList.toggle('selected',button.dataset.gender===creationGender);button.onclick=()=>{creationGender=button.dataset.gender;renderClassCards();};});
-  $('#test-server-button').textContent=creatorTest?'← Chế độ thường':'Server thử nghiệm ↗';
   $('#create-character').textContent=creatorTest?'Vào server thử nghiệm →':'Bắt đầu hành trình →';
 
   $('.local-save-note').textContent=cloud?.active?'Tiến trình sẽ tự động lưu vào tài khoản email.':creatorTest?`Chọn cấp 1–${R.MAX_LEVEL} · Kho đồ dùng chung · Relz cố định 999,999,999. Thay cấp sẽ hoàn điểm kỹ năng.`:'Nhân vật và tiến trình được lưu trên thiết bị này. Hành trình thường bắt đầu ở cấp 1.';
@@ -705,10 +706,11 @@ function renderClassCards(){
   $('#class-preview').innerHTML=`<div class="creator-portrait-preview">${globalThis.RemnantActors?.portraitHTML({classId:creationClass,gender:creationGender})||cls.icon}</div><div class="eyebrow">${cls.role} · ${creationGender==='female'?'Nữ':'Nam'}</div><div class="creator-class-heading"><h2>${creationClass} <small>Lv.${level}</small></h2><button type="button" id="open-creator-tree" class="creator-tree-open" aria-haspopup="dialog" aria-controls="creator-skill-preview">Xem Cây Kỹ Năng</button></div><p>${cls.summary}</p>${statMarkup(stats,cls,true)}<div class="class-passive"><b>${creatorTest?P.earnedSkillPoints({level})+' điểm kỹ năng theo cấp':'1 điểm kỹ năng khi khởi đầu'}</b><p>${creatorTest?'Chọn học và gắn kỹ năng của class. Bản dựng đã thử sẽ được giữ khi đổi class.':'Chọn học một trong hai kỹ năng cấp 1. Các bị động chỉ có tác dụng sau khi học bằng điểm.'}</p></div><p class="class-weakness">${cls.weakness}</p><div class="branch-chips">${cls.branches.map(branch=>`<span>${branch}</span>`).join('')}</div><div class="starter-skills"><b>Có thể học ở cấp ${level}</b>${skillList(creationClass,level).filter(skill=>skill.level<=level).map(skill=>`<span>${skill.icon} ${skill.name}</span>`).join('')}</div>`;
   $('#open-creator-tree').onclick=event=>creatorTreePreview.open({classId:creationClass,gender:creationGender},event.currentTarget);
 }
-function showCreator(){if(busy){notify('Hãy chờ hành động hiện tại kết thúc.');return;}if(!cloud?.active&&!testUnlocked)return openTestPassword();
+function showCreator(){if(busy){notify('Hãy chờ hành động hiện tại kết thúc.');return;}if(!cloud?.active&&!testUnlocked)return;
+ developer.hide();
  creatorTest=!cloud?.active;
  if(creatorTest&&!playingTest)$('#character-name').value='Nhân vật thử nghiệm';
- $('#character-screen').hidden=false;$('#character-screen').setAttribute('aria-label','Tạo nhân vật');$('#game-home').hidden=true;$('#creator-panel').hidden=false;$('#close-creator').hidden=false;$('#close-creator').textContent='← Màn hình chính';$('#character-error').textContent='';if(profile&&playingTest===creatorTest){creationClass=profile.classId;creationGender=profile.gender;$('#character-name').value=profile.name;}renderClassCards();}
+ $('#character-screen').hidden=false;$('#character-screen').setAttribute('aria-label','Tạo nhân vật');$('#game-home').hidden=true;$('.creator-server-field').hidden=!creatorTest;$('#creator-panel').hidden=false;$('#close-creator').hidden=false;$('#close-creator').textContent=creatorTest?'← Dashboard':'← Màn hình chính';$('#character-error').textContent='';if(profile&&playingTest===creatorTest){creationClass=profile.classId;creationGender=profile.gender;$('#character-name').value=profile.name;}renderClassCards();}
 
 const OPENING_PAGES=[
  ['Suốt hàng thế kỷ, chiến kỳ của Tebacia tung bay trên những vùng đất chưa từng biết đến thất bại hay khuất phục.','Đoàn quân của đế chế đã chinh phạt biết bao vương quốc. Những bức tường thành sừng sững trường tồn qua bao thế hệ. Thần dân của đế chế từng tin rằng Tebacia sẽ vĩnh viễn trường tồn, cho đến tận cùng của thời gian.'],
@@ -1324,7 +1326,7 @@ function finishCheck(){
  const win=[mainHero,...allies.filter(a=>a.controllable)].some(a=>a.hp>0);
  if(win&&living().some(a=>!a.magnetAnchor))return false;
  sound.cue(win?'win':'loss');
- ended=true;globalThis.RemnantZagreus.cleanup(combatContext);globalThis.RemnantSativa.cleanup(combatContext);busy=false;mode=null;pending=null;confirmOpen=false;
+ ended=true;queueMicrotask(()=>{applyBalance();cloud?.checkBalance();});globalThis.RemnantZagreus.cleanup(combatContext);globalThis.RemnantSativa.cleanup(combatContext);busy=false;mode=null;pending=null;confirmOpen=false;
  $('#result').hidden=false;$('#next-battle').hidden=!win&&!encounterContext;
  $('#result-title').textContent=win?(boss||encounterContext?.miniboss?`${encounterContext.name} đã bị đánh bại`:tomb?'Đã giải phóng chốt phụ bản':'Tàn tích đã được giải phóng'):`${mainHero.name} đã gục ngã`;
  renderBattleLoot([]);
@@ -2306,10 +2308,7 @@ addEventListener('resize',scheduleArenaFit);globalThis.visualViewport?.addEventL
 if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(scheduleArenaFit);for(const selector of ['#field','.topbar','#battle-view .page-title','#battle-view .initiative','#battle-view .context-bar','#battle-view .bottom-note'])observer.observe($(selector));}
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{if(hero){renderUnitButtons();if(confirmOpen)renderActionPopover();}}).observe(field);
 globalThis.RemnantUI.registerPopup('effect-bubble',hideEffectBubble);globalThis.RemnantUI.registerPopup('action-popover',resetChoice);
-globalThis.RemnantUI.registerPopup('test-server-dialog',closeTestPassword);
-$('#test-server-button').addEventListener('click',openTestPassword);$('#test-server-form').addEventListener('submit',unlockTestServer);$('#cancel-test-server').addEventListener('click',()=>closeTestPassword());$('#test-server-dialog').addEventListener('click',event=>{if(event.target===$('#test-server-dialog'))closeTestPassword();});
 $('#test-level-form').addEventListener('submit',applyTestLevel);$('#test-creation-level').addEventListener('input',()=>{const level=Number($('#test-creation-level').value);if(T.validLevel(level)){creationTestLevel=level;renderClassCards();}});$('#test-switch-class').addEventListener('click',()=>{creationTestLevel=null;showCreator();});$('#test-return-normal').addEventListener('click',returnToNormal);
-document.addEventListener('keydown',event=>{if($('#test-server-dialog').hidden||event.key!=='Tab')return;const first=$('#test-server-password'),last=$('#unlock-test-server').disabled?$('#cancel-test-server'):$('#unlock-test-server');if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}},true);
 
 $('#resume-battle').addEventListener('click',()=>{const next=resumeDestination();if(next)menus.show(next);});
 $('#explore-button')?.remove();$('#return-exploration').addEventListener('click',returnExploration);

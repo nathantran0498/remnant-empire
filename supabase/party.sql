@@ -26,6 +26,7 @@ create table if not exists rote_private.parties(
  owner_id uuid, actor text, deadline timestamptz, commands jsonb not null default '[]',
  touched timestamptz not null default now());
 alter table rote_private.parties add column if not exists party_size int;
+alter table rote_private.parties add column if not exists balance_revision bigint not null default 0;
 alter table rote_private.parties add column if not exists dungeon_level int;
 -- Existing rooms retain the legacy map. New keys encode level and encounter count.
 alter table rote_private.parties add column if not exists dungeon text not null default 'lake-tomb';
@@ -279,7 +280,7 @@ begin
   ver:=jsonb_array_length(r.commands);
   result:=jsonb_build_object('id',rid,'dungeon',r.dungeon,'total',total,'leader',r.leader=me,'abandoned',not exists(select from locations where player=r.leader and seen>now()-interval '90 seconds'),'control',controller=me,'phase',r.phase,'seed',r.seed,'stage',r.stage,
    'opened',(select opened from seats where room=rid and player=me),
-   'loadingUntil',case when r.phase='battle' then r.loading_until end,'check',r.fight_check,'flow',r.flow,'now',ms,'size',r.party_size,'level',r.dungeon_level,'fight',r.fight,'arena',r.arena,'actor',r.actor,'mine',r.owner_id=me,'turnDeadline',floor(extract(epoch from r.deadline)*1000),'seconds',greatest(0,ceil(extract(epoch from r.deadline-clock_timestamp()))),
+   'balanceRevision',r.balance_revision,'loadingUntil',case when r.phase='battle' then r.loading_until end,'check',r.fight_check,'flow',r.flow,'now',ms,'size',r.party_size,'level',r.dungeon_level,'fight',r.fight,'arena',r.arena,'actor',r.actor,'mine',r.owner_id=me,'turnDeadline',floor(extract(epoch from r.deadline)*1000),'seconds',greatest(0,ceil(extract(epoch from r.deadline-clock_timestamp()))),
    'absent',not exists(select from locations where player=r.owner_id and seen>now()-interval '12 seconds'),
    'ver',ver,'commands',case when r.fight is distinct from (payload->>'known')::int or ver is distinct from (payload->>'count')::int then r.commands end,
    'members',(select jsonb_agg(jsonb_build_object('handle',p.handle,'team',s.team,'loaded',coalesce(s.loaded_fight=r.fight,false),'ready',s.ready,'self',s.player=me,

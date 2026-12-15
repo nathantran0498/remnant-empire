@@ -277,7 +277,7 @@ function setTestLevel(p,id,level){
 }
 function unspentPoints(p){return Object.values(normalize(p).roster).reduce((sum,s)=>sum+(s.unlocked?points(s):0),0);}
 function state(p,id='samaira'){return normalize(p).roster[id];}
-function stats(p,id='samaira'){const s=state(p,id),d=CATALOG[id],out={};for(const [key,value]of Object.entries(d.base))out[key]=R.round2(value+(d.growth[key]||0)*(s.level-1));out.health=Math.floor(out.health);out.energy=Math.floor(out.energy);for(const n of nodesFor(id))if(s.ranks[n.id])for(const [key,value]of Object.entries(n.get(s.ranks[n.id]).bonus||{}))out[key]=(out[key]||0)+value;out.passiveFlags={};for(const n of nodesFor(id))if(s.ranks[n.id])Object.assign(out.passiveFlags,n.get(s.ranks[n.id]).passive||{});if(id==='fleurdelys')out.passiveFlags.waterImprint=true;if(id==='cynthia')out.passiveFlags.psychicSword=true;if(id==='anastasia')out.passiveFlags.mindThreat=true;G.applyStats(out,id,s.gearRanks);out.health=Math.floor(out.health);out.level=s.level;return out;}
+function stats(p,id='samaira'){const s=state(p,id),d=CATALOG[id],out={};for(const [key,value]of Object.entries(d.base))out[key]=R.round2(value+(d.growth[key]||0)*(s.level-1));root.RemnantBalance?.adjustStats('c/'+id,s.level,out);out.health=Math.floor(out.health);out.energy=Math.floor(out.energy);for(const n of nodesFor(id))if(s.ranks[n.id])for(const [key,value]of Object.entries(n.get(s.ranks[n.id]).bonus||{}))out[key]=(out[key]||0)+value;out.passiveFlags={};for(const n of nodesFor(id))if(s.ranks[n.id])Object.assign(out.passiveFlags,n.get(s.ranks[n.id]).passive||{});if(id==='fleurdelys')out.passiveFlags.waterImprint=true;if(id==='cynthia')out.passiveFlags.psychicSword=true;if(id==='anastasia')out.passiveFlags.mindThreat=true;G.applyStats(out,id,s.gearRanks);out.health=Math.floor(out.health);out.level=s.level;return out;}
 const BASIC_ATTACKS={
  anastasia:{name:'Tâm Chú',range:4.5,rows:2,mindBasic:true,damageType:'magic',scaling:[.85,1,.025,[0,2,4,7,10]]},
  bruno:{name:'Vung Scimitar',rows:2,scaling:[.95,1,.025,3]},
@@ -293,7 +293,7 @@ const BASIC_ATTACKS={
 const CARLIA_ENERGY_RESTORE={chance:7.5,perRank:2.5,missingRatio:.1};
 const MUTANT_POISON={chance:15,turns:2,maxStacks:4,healthRatio:.02,resistLoss:.025};
 const ELECTRIC_CHARGE={turns:2,maxStacks:6,healthRatio:.015};
-function basic(id='samaira',rank=1){
+function basic(id='samaira',rank=1,raw=false){
  const r=Math.max(1,integer(rank,MAX_BASIC_RANK)),step=r-1;
  const {scaling,rangedScaling,secondary,rows,damageType='physical',...meta}=BASIC_ATTACKS[id]||BASIC_ATTACKS.samaira;
  const range=(type,lo,hi,increase,base)=>{
@@ -314,7 +314,7 @@ function basic(id='samaira',rank=1){
  if(id==='carlia')skill.energyRefrain={chance:CARLIA_ENERGY_RESTORE.chance+CARLIA_ENERGY_RESTORE.perRank*step,missingRatio:CARLIA_ENERGY_RESTORE.missingRatio};
  if(id==='sativa')skill.mutantPoison=MUTANT_POISON;
  if(id==='zagreus')skill.electricCharge=ELECTRIC_CHARGE;
- return skill;
+ return raw?skill:root.RemnantBalance?.applySkill('c/'+id+'/attack',r,skill)||skill;
 }
 function ability(p,id,rank=null){
  const n=nodeById(id);

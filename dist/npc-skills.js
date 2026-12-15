@@ -38,13 +38,13 @@ function buildKit(actor){
   hit('fang','Lang Nha Truy Liệp','♞',3,4,4,5,10,{type:'bleed',turns:2,chance:45}),
   {...buff('howl','Tiếng Hú Hoang Dã','☾',{type:'npcStats',name:'Tiếng Hú Hoang Dã',turns:2,statFlat:{armorPenetration:25}}),cd:4}];
  if(kind==='westHexer')return [{...basic,name:'Ma Linh Đạn',range:4},
-  {...hit('siphon','Đoạt Linh Chú','✧',4,3,4,4,8,null,.9),westDrain:true,description:'Khi trúng có 50% hút 12% Năng lượng hiện tại.'},
+  {...hit('siphon','Đoạt Linh Chú','✧',4,3,4,4,8,null,.9),westDrain:{chance:50,ratio:.12}},
   hit('lance','Tà Linh Xuyên Tâm','✦',4,5,4,10,15,null,1.25),
   {...shield('ward','Ma Văn Hộ Trận',0,.15,4,6),buffs:[{type:'factoryWard',name:'Ma Văn Hộ Trận',polarity:'positive',turns:2,statusResistance:.35}],description:'Giảm 35% xác suất nhận hiệu ứng bất lợi trong 2 lượt.'}];
  if(kind==='westBreaker')return [{...basic,name:'Thiết Quyền'},
   {...hit('smash','Bạo Quyền Liệt Địa','✹',0,4,4,6,10,{type:'stun',turns:1,chance:35}),kind:'area',radius:1.7},
-  {id:'npc-westBreaker-rage',name:'Cuồng Nộ Tích Tụ',activation:'passive',npcPassive:true,description:'Đánh trúng tích 1 tầng trong 3 lượt. Đủ 3 tầng, đòn trúng kế tiếp chắc chắn chí mạng.'},
-  {...buff('thirst','Khát Máu Man Hoang','♥',{type:'npcStats',name:'Khát Máu Man Hoang',turns:2,statFlat:{omniVamp:10}}),cd:4}];
+  {id:'npc-westBreaker-rage',name:'Cuồng Nộ Tích Tụ',activation:'passive',npcPassive:true,turns:3},
+  {...buff('thirst','Khát Máu Man Hoang','♥',{type:'npcStats',name:'Khát Máu Man Hoang',turns:2,statFlat:{omniVamp:10}}),cd:4,woundedVamp:20}];
  if(kind==='shadowLeopard')return [{...basic,name:'Vệt Trảo Huyền'},
   {...hit('pounce','Vồ Qua Mành Lá','♞',3.8,5,4,4,9,{type:'slow',turns:1,chance:35,power:.22},1.06),teleportToTarget:true,leap:true},
   hit('rootclaw','Trảo Vướng Rễ','✦',1.5,4,3,3,8,{type:'slow',turns:2,chance:60,power:.32},1),
@@ -177,7 +177,7 @@ function mawlesKit(actor){const k=kindFor(actor),K=actor.damageScale||1,magic=k=
  const hit=(id,name,range,cost,cd,lo,hi,extra={})=>({id:id==='attack'?id:`npc-${k}-${id}`,name,icon:magic?'✿':k==='silverlion'?'♞':'➶',activation:'active',kind:'enemy',type:'action',damageType:t,range,cost,cd,[t]:{min:{[attr]:lo*K},max:{[attr]:hi*K}},...extra});
  const bonus=(id,name,cost,cd,extra)=>({id:`npc-${k}-${id}`,name,icon:'✦',activation:'active',kind:'self',type:'bonus',range:0,cost,cd,...extra});
  if(k==='flowerchomper')return [hit('attack','Hà Hoa Giảo',1.8,0,0,.925,1,{status:{type:'lotusWeakness',turns:2,chance:15,requiresHit:true,power:.03,maxStacks:4}}),hit('vines','Dây Leo Gai',2,3,2,.95,1.05,{kind:'area',shape:'cone',angle:65*Math.PI/180,status:{type:'thornScar',turns:2,chance:25,requiresHit:true}}),bonus('mirage','Huyễn Thảo',5,5,{npcHeal:{missingRatio:.12,minimum:5},range:3,npcAllyTarget:true,kind:'buff',buffs:[{type:'npcStats',name:'Huyễn Thảo',turns:2,statPercent:{magicResist:.12}}]}),hit('thorn','Độc Thứ',4,4,3,.975,1.075,{status:{type:'poison',turns:2,chance:25,requiresHit:true}})];
- if(k==='silverlion')return [hit('attack','Bạch Sư Trảo',1.5,0,0,.85,1.05,{pierceProc:{chance:30,power:.175}}),hit('fang','Liệt Thú Nha',1.5,3,3,.875,1.075,{targetHealthDamage:.04*K,npcHitHeal:{flat:18,healthRatio:.04}}),bonus('pack','Bầy Đàn Thiện Chiến',4,4,{npcAllies:true,radius:2.2,buffs:[{type:'preyStrike',turns:2,power:.15}]}),{id:'npc-silverlion-vengeance',name:'Báo Thù',icon:'♞',activation:'passive',npcPassive:true,description:'Mỗi đồng minh bị hạ tăng vĩnh viễn 15% Sức mạnh và 10 điểm % Tỉ lệ chí mạng đến hết giao tranh.'}];
+ if(k==='silverlion')return [hit('attack','Bạch Sư Trảo',1.5,0,0,.85,1.05,{pierceProc:{chance:30,power:.175}}),hit('fang','Liệt Thú Nha',1.5,3,3,.875,1.075,{targetHealthDamage:.04*K,npcHitHeal:{flat:18,healthRatio:.04}}),bonus('pack','Bầy Đàn Thiện Chiến',4,4,{npcAllies:true,radius:2.2,buffs:[{type:'preyStrike',turns:2,power:.15}]}),{id:'npc-silverlion-vengeance',name:'Báo Thù',icon:'♞',activation:'passive',npcPassive:true,vengeance:{strength:.15,critChance:10}}];
  return [hit('attack','Phi Thạch',4,0,0,.85,1),hit('spear','Ném Lao Nhọn',4,2,2,.925,1.075,{status:{type:'armorBreak',turns:2,chance:25,power:.2,requiresHit:true}}),hit('banana','Đặc Sản Hầu Gia',4,4,3,.9,1,{status:{type:'offBalance',turns:2,chance:35,power:.2,requiresHit:true}}),bonus('stride','Thân Pháp Nhanh Nhẹn',4,4,{npcDash:2,buffs:[{type:'npcStats',name:'Thân Pháp',turns:2,statFlat:{speed:.5,critChance:10},statPercent:{evasion:.15}}]})];
 }
 function prepareAttack(source,target,skill,ctx,{preview=false}={}){if(!source.foeType&&!skill.memoryCopy)return skill;let out={...skill};if(out.pierceProc){out={...out,npcPierceBonus:(!preview&&(ctx.random||Math.random)()*100<out.pierceProc.chance?out.pierceProc.power:0)};}
@@ -188,22 +188,22 @@ function onHit(source,target,skill,ctx){
  if(source.foeType==='westBreaker'&&skill.damageType){
   const stacks=source.buffs.westRage?.stacks||0;
   if(stacks===3)delete source.buffs.westRage;
-  else C.applyEffect(source,source,{type:'westRage',name:'Cuồng Nộ Tích Tụ',polarity:'positive',turns:3,stacks:stacks+1},ctx,{roll:false});
+  else C.applyEffect(source,source,{type:'westRage',name:'Cuồng Nộ Tích Tụ',polarity:'positive',turns:source.kit?.find(s=>s.id==='npc-westBreaker-rage')?.turns??3,stacks:stacks+1},ctx,{roll:false});
  }
- if(skill.westDrain&&target.mana>0&&(ctx.random||Math.random)()<.5){
-  const amount=C.restoreEnergy(source,target.mana*.12,ctx);
+ if(skill.westDrain&&target.mana>0&&(ctx.random||Math.random)()*100<skill.westDrain.chance){
+  const amount=C.restoreEnergy(source,target.mana*skill.westDrain.ratio,ctx);
   if(amount>0){
    target.mana=R.round2(Math.max(0,target.mana-amount));
    ctx.emit?.('westSiphon',{source,target,amount});
   }
  }
  if(source.buffs?.preyStrike)delete source.buffs.preyStrike;if(skill.npcHitHeal)C.heal(source,skill.npcHitHeal.flat+source.maxhp*skill.npcHitHeal.healthRatio,ctx,{source,kind:'skill'});}
-function afterDeath(dead,ctx){const all=typeof ctx.actors==='function'?ctx.actors():ctx.actors||[];for(const unit of all)if(unit!==dead&&unit.hp>0&&unit.team===dead.team&&unit.foeType==='silverlion'){const prev=unit.buffs.npcVengeance;root.RemnantCombat.applyEffect(unit,unit,{type:'npcVengeance',turns:1,permanent:true,displayCount:'∞',stacks:(prev?.stacks||0)+1,statPercent:{strength:.15*((prev?.stacks||0)+1)},statFlat:{critChance:10*((prev?.stacks||0)+1)}},ctx,{roll:false});}}
+function afterDeath(dead,ctx){const all=typeof ctx.actors==='function'?ctx.actors():ctx.actors||[];for(const unit of all)if(unit!==dead&&unit.hp>0&&unit.team===dead.team&&unit.foeType==='silverlion'){const prev=unit.buffs.npcVengeance,bonus=unit.kit?.find(s=>s.vengeance)?.vengeance;root.RemnantCombat.applyEffect(unit,unit,{type:'npcVengeance',turns:1,permanent:true,displayCount:'∞',stacks:(prev?.stacks||0)+1,statPercent:{strength:(bonus?.strength??.15)*((prev?.stacks||0)+1)},statFlat:{critChance:(bonus?.critChance??10)*((prev?.stacks||0)+1)}},ctx,{roll:false});}}
 function stat(actor,key,value){ if(key==='magicResist'&&actor.statuses?.lotusWeakness)value*=1-actor.statuses.lotusWeakness.power*actor.statuses.lotusWeakness.stacks;if(key==='accuracy'&&actor.statuses?.thornScar)value*=.88;return value;}
 function multiplier(source,skill,target){const fury=source.buffs?.npcFury;return (1+(source.buffs?.preyStrike?.power||0))*(1+(fury?(fury.executePower&&target?.hp<target.maxhp*.35?fury.executePower:fury.power):0));}
 function utility(source,skill,target,ctx){
  if(skill.id==='npc-westBreaker-thirst'){
-  const omniVamp=10+20*(1-source.hp/source.maxhp);
+  const omniVamp=skill.buffs[0].statFlat.omniVamp+skill.woundedVamp*(1-source.hp/source.maxhp);
   root.RemnantCombat.applyEffect(source,source,{...skill.buffs[0],statFlat:{omniVamp}},ctx);
   return true;
  }
@@ -211,7 +211,17 @@ function utility(source,skill,target,ctx){
  const recipients=skill.npcAllies?all.filter(a=>a.hp>0&&a.team===source.team&&(!skill.radius||Math.hypot(a.x-source.x,a.y-source.y)<=skill.radius)&&(!skill.allySpecies||skill.allySpecies.includes(a.foeType))):[target||source];
  for(const ally of recipients){if(skill.npcHeal)C.heal(ally,Math.max(skill.npcHeal.minimum,(ally.maxhp-ally.hp)*skill.npcHeal.missingRatio),ctx,{source,kind:'npcHeal'});for(const b of skill.buffs||[])C.applyEffect(source,ally,b,ctx);}return true;
 }
-function body(skill,stats){if(!stats.foeType&&!skill.id.startsWith('npc-')&&!skill.memoryCopy)return '';const out=[];if(skill.description)out.push(R.escapeHTML(skill.description));if(skill.pierceProc)out.push(`${skill.pierceProc.chance}% xác suất bỏ qua ${R.round2(skill.pierceProc.power*100)}% Giáp khi đòn đánh trúng.`);if(skill.secondaryMissing)out.push(`Gây thêm sát thương Phép bằng ${skill.secondaryMissing.ratio*100}% Máu đã mất của mục tiêu, tối thiểu ${skill.secondaryMissing.minimum}.`);if(skill.npcHitHeal)out.push(`Khi đánh trúng hồi ${Math.floor(skill.npcHitHeal.flat+(stats.maxhp||stats.health)*skill.npcHitHeal.healthRatio)} Máu.`);if(skill.npcHeal)out.push(`Hồi ${skill.npcHeal.missingRatio*100}% Máu đã mất cho bản thân hoặc đồng minh trong ${skill.range}m, tối thiểu ${skill.npcHeal.minimum} Máu.`);if(skill.npcAllies)out.push(skill.allySpecies?'Áp dụng cho bản thân và Tiểu Hùng Quái còn sống.':`Áp dụng cho bản thân và đồng minh trong ${skill.radius}m.`);if(skill.npcDash)out.push(`Lướt tối đa ${skill.npcDash}m tới vị trí trống trước khi nhận hiệu ứng.`);return out.map(t=>'<p>'+t+'</p>').join('');}
+function body(skill,stats){if(!stats.foeType&&!skill.id.startsWith('npc-')&&!skill.memoryCopy)return '';const out=[];if(skill.vengeance)out.push(`Mỗi đồng minh bị hạ tăng ${R.round2(skill.vengeance.strength*100)}% Sức mạnh và ${skill.vengeance.critChance} điểm % Tỉ lệ chí mạng đến hết giao tranh.`);
+ else if(skill.id==='npc-westBreaker-rage')out.push(`Đánh trúng tích 1 tầng trong ${skill.turns} lượt. Đủ 3 tầng, đòn trúng kế tiếp chắc chắn chí mạng.`);
+ else if(skill.westDrain)out.push(`Khi trúng có ${skill.westDrain.chance}% hút ${R.round2(skill.westDrain.ratio*100)}% Năng lượng hiện tại.`);
+ else if(skill.woundedVamp!=null)out.push(`Nhận thêm tối đa ${skill.woundedVamp}% Hút máu toàn phần theo Máu đã mất.`);
+ else if(skill.factoryMissingHealth!=null)out.push(`Gây thêm sát thương Vật lý bằng ${R.round2(skill.factoryMissingHealth*100)}% Máu đã mất của mục tiêu.`);
+ else if(skill.factoryEnergySiphon!=null)out.push(`Khi đánh trúng, chuyển tối đa ${R.round2(skill.factoryEnergySiphon*100)}% Năng lượng tối đa của mục tiêu sang bản thân.`);
+ else if(skill.buffs?.[0]?.type==='factoryWard'){
+  const buff=skill.buffs[0],resist=buff.statPercent?.magicResist;
+  out.push(`${resist?'Tăng '+R.round2(resist*100)+'% Kháng phép và giảm':'Giảm'} ${R.round2(buff.statusResistance*100)}% xác suất nhận hiệu ứng bất lợi trong ${buff.turns} lượt.`);
+ }else if(skill.description)out.push(R.escapeHTML(skill.description));
+ if(skill.pierceProc)out.push(`${skill.pierceProc.chance}% xác suất bỏ qua ${R.round2(skill.pierceProc.power*100)}% Giáp khi đòn đánh trúng.`);if(skill.secondaryMissing)out.push(`Gây thêm sát thương Phép bằng ${skill.secondaryMissing.ratio*100}% Máu đã mất của mục tiêu, tối thiểu ${skill.secondaryMissing.minimum}.`);if(skill.npcHitHeal)out.push(`Khi đánh trúng hồi ${Math.floor(skill.npcHitHeal.flat+(stats.maxhp||stats.health)*skill.npcHitHeal.healthRatio)} Máu.`);if(skill.npcHeal)out.push(`Hồi ${skill.npcHeal.missingRatio*100}% Máu đã mất cho bản thân hoặc đồng minh trong ${skill.range}m, tối thiểu ${skill.npcHeal.minimum} Máu.`);if(skill.npcAllies)out.push(skill.allySpecies?'Áp dụng cho bản thân và Tiểu Hùng Quái còn sống.':`Áp dụng cho bản thân và đồng minh trong ${skill.radius}m.`);if(skill.npcDash)out.push(`Lướt tối đa ${skill.npcDash}m tới vị trí trống trước khi nhận hiệu ứng.`);return out.map(t=>'<p>'+t+'</p>').join('');}
 
 // Companions spend the same rank budget and use the same stats/skills as player classes.
 const COMPANIONS={

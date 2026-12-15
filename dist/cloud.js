@@ -1,5 +1,5 @@
 // Public browser credentials. Access to each row is enforced by Supabase RLS.
-globalThis.RemnantCloud = function({decode,onLogin,onCreate,onUpdate,onDailySaved}) {
+globalThis.RemnantCloud = function({decode,onLogin,onCreate,onUpdate,onDailySaved,onDeveloper,onBalance}) {
  const url='https://qclplpqsvlnniuuhqbda.supabase.co';
  const apikey='sb_publishable_kGU4g2ompleBVr5V7dez4A_h_RV0Lnx';
  const $=s=>document.querySelector(s);
@@ -203,7 +203,45 @@ globalThis.RemnantCloud = function({decode,onLogin,onCreate,onUpdate,onDailySave
   await authorize();
   return api('/rest/v1/rpc/rote_friends',{action,target,device_id:device},session.access_token);
  }
- async function party(op,payload){await authorize();return api('/rest/v1/rpc/rote_party',{op,payload:{...payload,build}},session.access_token);}
+ const B=globalThis.RemnantBalance;
+ async function refreshBalance(){
+  const data=await api('/rest/v1/rpc/rote_balance',{known:B.latest.revision});
+  if(!Number.isSafeInteger(data?.revision))throw Error('Chưa tải được cấu hình cân bằng.');
+  B.accept(data);onBalance();
+  return B.latest;
+ }
+ async function balanceAt(revision){
+  if(revision===B.latest.revision)return B.latest;
+  if(revision===0)return {revision:0,values:{}};
+  const data=await api('/rest/v1/rpc/rote_balance',{requested:revision});
+  if(!data?.values||data.revision!==revision)throw Error('Không tải được bộ chỉ số của trận.');
+  B.accept(data);return data;
+ }
+ async function saveBalance(ticket,expected,patch){
+  await checkRelease();
+  const result=await api('/rest/v1/rpc/rote_dev_save',{ticket,expected,patch});
+  if(result?.values){B.accept(result);onBalance();}
+  return result;
+ }
+ const devLogout=ticket=>api('/rest/v1/rpc/rote_dev_logout',{ticket});
+ let syncing=false;
+ function checkBalance(){
+  if(syncing||obsolete||!session||document.hidden)return;
+  syncing=true;refreshBalance().catch(()=>{}).finally(()=>{syncing=false;});
+ }
+ setInterval(checkBalance,10000);
+ for(const event of ['online','focus','pageshow'])window.addEventListener(event,checkBalance);
+ document.addEventListener('visibilitychange',checkBalance);
+ async function party(op,payload){
+  await authorize();
+  const data=await api('/rest/v1/rpc/rote_party',{op,payload:{...payload,build}},session.access_token);
+  const r=data?.room;
+  if(r?.phase==='battle'){
+   const version=r.balanceRevision??0;
+   r.balanceSnapshot=version===B.revision?B.current:await balanceAt(version);
+  }
+  return data;
+ }
  async function arena(){
   if(!session||!await flush())throw Error('Chưa đồng bộ tài khoản.');
   await authorize();
@@ -429,10 +467,10 @@ globalThis.RemnantCloud = function({decode,onLogin,onCreate,onUpdate,onDailySave
   if(!session)renderHint();
   $('#cloud-guest').hidden=!!session;
   $('#cloud-user').hidden=$('#sync-panel').hidden=!session;
-  $('#new-character').hidden=!!session&&hasCharacter;
-  $('#new-character').textContent=session?'Tạo nhân vật mới':'Vào Server Thử nghiệm';
+  $('#new-character').hidden=!session||hasCharacter;
+  $('#new-character').textContent='Tạo nhân vật mới';
   $('#new-character').classList.toggle('primary',!!session);
-  $('.home-local-note').textContent=session?'Đăng nhập bằng email này để chơi trên máy khác.':'Tiến trình thử nghiệm được lưu riêng trên trình duyệt này.';
+  $('.home-local-note').textContent=session?'Đăng nhập bằng email này để chơi trên máy khác.':'Đăng nhập bằng email để tiếp tục hành trình.';
   $('.creator-server-field').hidden=!!session;
  }
  $('#cloud-form').onsubmit=async event=>{
@@ -448,6 +486,12 @@ globalThis.RemnantCloud = function({decode,onLogin,onCreate,onUpdate,onDailySave
   let candidate=null,claimed=false;
   try{
    await checkRelease();if(obsolete)return;
+   if(email.toLowerCase()==='dev@rote.vn'){
+    if(mode!=='login')throw Error('Tài khoản này chỉ dùng để đăng nhập.');
+    const result=await api('/rest/v1/rpc/rote_dev_login',{login_id:email,passphrase:password.value});
+    if(!result?.ticket)throw Error(result?.error==='slow'?'Quá nhiều lần thử. Vui lòng chờ một phút.':result?.error==='disabled'?'Dashboard chưa được kích hoạt.':'Email hoặc mật khẩu không đúng.');
+    clearSecrets();await refreshBalance();dialog.close();onDeveloper(result.ticket);return;
+   }
    if(mode==='recover')return await sendCode(email);
    if(mode==='verify'&&signupCode){
     const verified=await api('/auth/v1/verify',{type:'signup',email,token:otp.value.trim()});
@@ -483,11 +527,16 @@ globalThis.RemnantCloud = function({decode,onLogin,onCreate,onUpdate,onDailySave
    const row=rows[0],choice=row?decode(JSON.stringify(row.save_data)):null;
    if(row&&(choice.mode!=='normal'||row.save_data.character.testServer||!Number.isSafeInteger(row.revision)||row.revision<1))throw Error('Bản lưu tài khoản không hợp lệ.');
 
+   // Existing servers may still be waiting for the optional Developer migration.
+   try{await refreshBalance();}catch(e){if(e.code!=='PGRST202'||B.latest.revision)throw e;}
+   const match=choice?.character.ranked?.current;
+   const snapshot=match?.status==='active'?await balanceAt(match.balanceRevision??0):null;
    session=token;revision=row?.revision||0;
    remember(email,choice?.character);
    $('#cloud-email').textContent=email;
    status(row?'Đã tải nhân vật':'Chưa tạo nhân vật');
    if(choice?.character.level>=30)await arena().catch(()=>{});
+   if(snapshot)B.pin(snapshot);
    onLogin(choice);
    dialog.close();if(!row)onCreate();
   }catch(e){
@@ -509,5 +558,5 @@ globalThis.RemnantCloud = function({decode,onLogin,onCreate,onUpdate,onDailySave
   history.replaceState(null,'',location.pathname+location.search);
   auth('login');message.textContent=failed?'Liên kết không còn hợp lệ.':'Email đã xác nhận. Hãy đăng nhập để tiếp tục.';
  }
- return {get active(){return !!session;},get season(){return season;},arena,social,party,prize,rename,render,save,flush,syncTime};
+ return {get active(){return !!session;},get season(){return season;},arena,social,party,prize,rename,render,save,flush,syncTime,saveBalance,devLogout,refreshBalance,checkBalance};
 };
