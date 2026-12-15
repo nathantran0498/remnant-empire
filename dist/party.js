@@ -64,7 +64,9 @@ function create(b){
    if(room&&!room.dungeon){room.dungeon=root.RemnantWorld.TOMB_ID;room.total=root.RemnantWorld.ZONES[room.dungeon].dungeon.total;}
    if(room?.commands)commands=room.commands;
    if(!room)commands=[];
-   near=data.near;const was=invites[0];invites=data.invites;
+   near=data.near;const was=invites[0];
+   if(!room&&data.invites.some(i=>!invites.some(prev=>prev.id===i.id)))root.RemnantSFX?.cue('partyPing');
+   invites=data.invites;
    if(!room&&old){dialog.close();if(old.phase!=='lobby')b.exit();b.notify('Đã rời tổ đội.');}
    if(op==='invite'){b.notify('Đã gửi lời mời.');picking=false;}
    if(op==='create'||op==='join'||!old&&room?.phase==='lobby'||!room&&invites[0]&&was?.id!==invites[0].id&&!info.battle&&!root.RemnantWorld.ZONES[info.zone]?.dungeon)open();

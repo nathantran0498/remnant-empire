@@ -92,7 +92,10 @@ function create({cloud,profile,notify}){
    if(action==='invite'){tab='sent';dialog.close();}
    if(action==='remove')dialog.close();
    if(opened&&person(opened.handle)?.state!=='friend')dialog.close();
-   if(old&&subset('received').some(r=>!old.people.some(o=>o.handle===r.handle&&o.state==='received')))notify('Bạn có lời mời kết bạn mới.');
+   if(subset('received').some(r=>!old?.people.some(o=>o.handle===r.handle&&o.state==='received'))){
+    root.RemnantSFX?.cue('friendPing');
+    if(old)notify('Bạn có lời mời kết bạn mới.');
+   }
    if(action!=='list')notify(({invite:'Đã gửi lời mời.',accept:'Đã trở thành bạn bè.',decline:'Đã từ chối lời mời.',cancel:'Đã thu hồi lời mời.',remove:'Đã hủy kết bạn.'})[action]);
    if(profile())$('#nav-name').textContent=profile().name+tag();
    const heading=$('#character-heading .friend-tag');if(heading)heading.textContent=tag();

@@ -38,7 +38,9 @@
       if(!profile())return;
       if(bridge.canNavigate&&!bridge.canNavigate(next))return;
       if(bridge.busy()){bridge.notify('Hãy chờ hành động hiện tại kết thúc.');return;}
-      closeSkill();closeSkillReset(false);closeClassChange(false);view=next;
+      closeSkill();closeSkillReset(false);closeClassChange(false);
+      if(view!==next&&next!=='battle'&&view!=='battle')root.RemnantSFX?.cue(next==='exploration'?'menuClose':'menuOpen');
+      view=next;
       for(const id of ['character','companions','skills','inventory','quests','friends','battle','exploration','ranked'])$('#'+id+'-view').hidden=id!==next;
       document.querySelectorAll('[data-view]').forEach(button=>{button.classList.toggle('nav-current',button.dataset.view===next);button.setAttribute('aria-current',button.dataset.view===next?'page':'false');});
       $('#active-location').textContent={character:'Nhân vật',companions:'Đồng Hành',skills:'Kỹ năng',inventory:'Túi đồ',quests:'Nhiệm vụ',friends:'Bạn Bè',battle:'Chiến trường',exploration:'Thám hiểm',ranked:'Đấu trường'}[next];
@@ -107,7 +109,7 @@
       if(!bridge.canEdit())return bridge.notify('Thay trang bị trước hoặc sau giao tranh.');
       const p=profile(),item=P.inventoryFor(p.classId,p).find(i=>i.id===id);if(!item||P.equipReason(item,p,slot))return bridge.notify(P.equipReason(item,p,slot));
       if(p.equipment[slot]===id)delete p.equipment[slot];else p.equipment[slot]=id;
-      bridge.changed('equipment');refresh();$('#sheet-update').textContent='Đã cập nhật chỉ số nhân vật.';
+      root.RemnantSFX?.cue(p.equipment[slot]?'equip':'unequip');bridge.changed('equipment');refresh();$('#sheet-update').textContent='Đã cập nhật chỉ số nhân vật.';
     }
     function renderSkills(){
       const p=profile(),cls=R.CLASSES[p.classId],nodes=P.nodesFor(p.classId);

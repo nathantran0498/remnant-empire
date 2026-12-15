@@ -365,7 +365,9 @@ function grantXP(p,id,amount){
  const member=state(p,id),xp=Math.min(integer(amount),xpRoom(p,member));
  if(!xp)return {xp:0,levels:0};
  member.xp+=xp;
- return {xp,levels:normalize(p).roster[id].level-member.level};
+ const levels=normalize(p).roster[id].level-member.level;
+ if(levels>0)root.RemnantSFX?.cue('level');
+ return {xp,levels};
 }
 function gainXP(p,id,amount){return grantXP(p,id,amount).levels;}
 const TRAINING_MIN_LEVEL=10;
@@ -703,6 +705,7 @@ function createUI(bridge){
   else if(event.target.closest('[data-companion-gear-upgrade]')){
    const itemId=event.target.closest('[data-companion-gear-upgrade]').dataset.companionGearUpgrade;
    if(bridge.canEdit()&&G.upgrade(p,detail,itemId)){
+    root.RemnantSFX?.cue('forge');
     root.RemnantUI.hideTooltip();
     bridge.notify('Đã nâng '+G.items(detail).find(item=>item.id===itemId).name+'.');
     changed(`[data-companion-gear-info="${itemId}"]`);
@@ -721,7 +724,7 @@ function createUI(bridge){
    if(unlock(p,id)){bridge.notify(`Đã mở khóa ${CATALOG[id].name}.`);changed(`[data-party="${id}"]`);}
   }
   else if(join){if(!bridge.canEdit())return bridge.notify('Kết thúc giao tranh để chỉnh đội hình.');const id=join.dataset.party;if(setParty(p,p.companions.activeId===id?null:id))changed(`[data-party="${id}"]`);}
-  else if(learnButton){if(bridge.canEdit()&&learn(p,learnButton.dataset.companionLearn,detail)){chosen=learnButton.dataset.companionLearn;previewRank=null;changed(chosen==='attack'?'[data-companion-basic]':`[data-companion-skill="${chosen}"]`);}}
+  else if(learnButton){if(bridge.canEdit()&&learn(p,learnButton.dataset.companionLearn,detail)){root.RemnantSFX?.cue('learn');chosen=learnButton.dataset.companionLearn;previewRank=null;changed(chosen==='attack'?'[data-companion-basic]':`[data-companion-skill="${chosen}"]`);}}
   else if(basicButton){chosen='attack';previewRank=null;render();focus('[data-companion-basic]');revealSkill();}
   else if(skill){chosen=skill.dataset.companionSkill;previewRank=null;render();focus(`[data-companion-skill="${chosen}"]`);revealSkill();}
   else if(slot){const index=Number(slot.dataset.companionSlot??slot.dataset.companionEquip);if(chosen&&nodeById(chosen)?.activation==='active'&&bridge.canEdit()&&assign(p,chosen,index))changed(`[data-companion-slot="${index}"]`);else if(state(p,detail).loadout[index]){chosen=state(p,detail).loadout[index];previewRank=null;render();focus(`[data-companion-slot="${index}"]`);}}

@@ -514,7 +514,7 @@ function createUI(bridge){
    if(m?.status==='active')return bridge.resume();
    if(m){const reason=readyReason(p)||bridge.blocked();if(reason)return bridge.notify(reason);if(ready(p)){bridge.save();bridge.start();}return;}
    if(bridge.blocked())return bridge.notify(bridge.blocked());
-   elapsed=0;searchTimer=root.setInterval(()=>{elapsed++;if(elapsed>=3){root.clearInterval(searchTimer);searchTimer=null;if(!expired()&&!failed){match(p,Math.random,live?.rivals);bridge.save();}}render();},1000);render();
+   elapsed=0;searchTimer=root.setInterval(()=>{elapsed++;if(elapsed>=3){root.clearInterval(searchTimer);searchTimer=null;if(!expired()&&!failed){if(match(p,Math.random,live?.rivals))root.RemnantSFX?.cue('matchPing');bridge.save();}}render();},1000);render();
   };
   host.querySelector('#ranked-cancel')?.addEventListener('click',()=>{if(searchTimer)root.clearInterval(searchTimer);searchTimer=null;cancel(p);bridge.save();render();});
   host.querySelector('#ranked-inspect')?.addEventListener('click',()=>{let box=host.querySelector('.ranked-rival-details');if(box)box.remove();else host.querySelector('.ranked-duel').insertAdjacentHTML('afterend',details(m));});

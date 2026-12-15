@@ -154,7 +154,93 @@ function instrument(ctx,name){
   });
   air(.07,len,1750,500,.37,.2);
  }
+ // A short brass attack followed by a sustained, slightly wavering column of air.
+ function brass(at,f,len,gain){
+  air(at,.09,1800,525,.09*gain,.15);
+  layer(at,len,(t,x)=>{
+   const p=tau*f*(t-.0013*(1-Math.exp(-t*46)))+.06*Math.sin(32*t);
+   const env=Math.min(1,t/.037)*Math.pow(1-x,1.1)*Math.min(1,(1-x)*5);
+   return gain*env*(Math.sin(p)+.73*Math.sin(2*p)+.39*Math.sin(3*p)+.2*Math.sin(4*p)+.1*Math.sin(5*p));
+  });
+ }
+ function choir(voices){
+  voices.forEach((f,i)=>{
+   const at=.105*i,len=1.43-.045*i;
+   for(const offset of [-.004,.003]){
+    layer(at,len,(t,x)=>{
+     const p=tau*f*((1+offset)*t-.002*(1-Math.exp(-32*t)))+.135*Math.sin(31*t+i);
+     const env=Math.sin(Math.PI*Math.pow(x,.78))**1.6;
+     let vowel=0;
+     for(let k=1;k<=8;k++){
+      const hz=f*k;
+      vowel+=Math.sin(p*k)*(.36/k+.48*Math.exp(-(((hz-760)/210)**2))+.19*Math.exp(-(((hz-1220)/235)**2)));
+     }
+     return env*vowel/voices.length;
+    });
+   }
+  });
+  air(.01,1.47,1350,3100,.075,.35);
+  chime(.12,voices.at(-1)*2,.17,1.22);
+ }
  switch(name){
+  case 'uiTap':case 'menuIn':case 'menuOut':{
+   const tap=name==='uiTap',up=name==='menuIn';
+   note(0,tap?470:up?330:495,tap?.107:.19,.48,42);
+   note(.013,tap?705:up?495:330,tap?.085:.24,.22,-27);
+   air(0,tap?.055:.21,up?400:1300,up?1450:320,.26,.25);break;
+  }
+  case 'questStart':case 'questDone':case 'forgeWin':case 'forgeFail':{
+   const win=name==='forgeWin',short=win||name==='forgeFail';
+   const phrase=short?(win?[293.66,369.99,440]:[440,349.23,293.66]):
+    name==='questStart'?[220,293.66,293.66,440]:[293.66,369.99,440,587.33,554.37,587.33];
+   const beat=short?.126:.179,last=phrase.length-1;
+   phrase.forEach((f,i)=>brass(i*beat,f,i===last?(short?.48:.79):beat*1.27,.46));
+   brass(last*beat,short?(win?369.99:174.61):146.83,short?.47:.8,.23);
+   break;
+  }
+  case 'skillLearn':case 'levelSoft':{
+   const rise=name==='levelSoft';
+   (rise?[293.66,440,587.33,739.99]:[392,493.88,587.33]).forEach((f,i)=>{
+    note(.087*i,f,.77,.45);hum(.087*i,f*.5,.53,.11);
+   });
+   break;
+  }
+  case 'gather':
+   air(0,.34,700,3150,.55,.41);air(.13,.35,2700,480,.44,.26);
+   for(let i=0;i<27;i++)air(.01+i*.011,.028,1800+noise()*940,5300,.092,.21);
+   note(.23,193,.13,.13,60);break;
+  case 'attach':case 'detach':{
+   const on=name==='attach';
+   air(0,.18,on?520:1620,on?1690:430,.62,.38);
+   for(const t of [0,.102]){
+    const lock=on===(t>0);
+    note(t,lock?148:438,.114,.63,95);air(t,.05,2950,810,.48,.04);
+    note(t,lock?732:1080,.106,.17);
+   }
+   break;
+  }
+  case 'coins':
+   for(const at of [0,.156]){
+    air(at,.29,540,1610,.67,.26);
+    for(let i=0;i<8;i++){
+     const f=1160+noise()*440,t=at+i*.014;
+     note(t,f,.145,.116,11);note(t,f*2.43,.086,.052);air(t,.04,4700,1700,.092);
+    }
+   }
+   break;
+  case 'forge':
+   for(const [t,f] of [[0,358],[.205,420],[.415,352]]){
+    thump(t,102,.52);steel(t,f,.51);note(t,f*2.09,.49,.21);
+   }
+   break;
+  case 'chestSilver':choir([220,329.63,440]);break;
+  case 'chestGold':choir([220,277.18,329.63,440,659.26]);break;
+  case 'chestDivine':choir([196,293.66,392,493.88,587.33,783.99]);break;
+  case 'friendPing':case 'partyPing':case 'matchPing':
+   (name==='friendPing'?[494,659]:name==='partyPing'?[440,554,659]:[523,784,1046]).forEach((f,i)=>{
+    note(i*.093,f,.235,.53,-f*.51);note(i*.093,f*2,.112,.076,-f);
+   });break;
+
   case 'male':case 'female':case 'maleHurt':case 'femaleHurt':voice(name.startsWith('female'),name.endsWith('Hurt'));break;
   case 'flame':{
    // Turbulent roar beneath scattered crackles and embers.
@@ -275,6 +361,23 @@ function instrument(ctx,name){
    }
    air(.045,.64,1400,176,.21,.45,.27);break;
   // Wrathnar: haft creak, broad air displacement, then the biting edge.
+  case 'luteBass':case 'luteTreble':case 'luteHarmonic':{
+   // Paired strings, short pick noise and the two low resonances of the soundboard.
+   const bass=name==='luteBass',soft=name==='luteHarmonic',f=bass?146.832:soft?587.33:293.665;
+   const duration=bass?1.18:soft?1.45:.91;
+   air(0,.041,soft?2200:4700,810,soft?.08:.24,.03);
+   note(0,185,.14,.19,14);note(.003,351,.09,.13);
+   for(let k=1;k<=9;k++){
+    const amp=Math.sin(.71*k)/k**(soft?1.95:1.23),hz=f*k*(1+.000056*k*k);
+    const len=duration/(1+.22*(k-1));
+    note(0,hz,len,amp,hz*.007);note(.006,hz*1.004,len,.48*amp,-hz*.003);
+   }
+   if(soft){air(0,.81,1280,3160,.058,.36);note(.087,f*2,1.18,.14);}
+   break;
+  }
+  case 'luteStrike':
+   thump(0,119,.52);air(0,.22,3100,510,.59,.045);
+   note(.004,587.33,.43,.33,58);note(.016,880,.5,.21,-36);break;
   case 'axeGrip':
    air(0,.17,780,160,.92,.26);note(.008,146,.16,.23,85);
    steel(.032,338,.09);air(.073,.087,1920,450,.42);break;
@@ -844,7 +947,6 @@ function instrument(ctx,name){
   case 'turn':chime(0,660,.34,.5);chime(.091,990,.27,.58);break;
   case 'tick':note(0,800,.115,.44);air(0,.048,4000,1850,.65);break;
   case 'select':steel(0,807,.36);chime(.045,1318,.22,.27);break;
-  case 'click':air(0,.065,3600,590,.77,.02);note(.004,415,.093,.4,240);break;
   default:throw Error('Unknown SFX '+name);
  }
  const buffer=ctx.createBuffer(1,end,rate),out=buffer.getChannelData(0);
@@ -1003,6 +1105,25 @@ const wizardCues={
 const sativa=u=>u?.companionId==='sativa'&&!u.sativaReanimated;
 // Keep the four notes in tune across repeats, even at double speed.
 const venomPitch=[1,1.189207,1.498307,1.887749];
+// Semitones from D4. Negative notes use the lower course of the lute.
+const carlia=u=>u?.companionId==='carlia';
+const luteScore={
+ attack:[[0],[7,12]],dissonance:[[-5,0],[6,7,13,12]],
+ courage:[[-12,-5],[0,4,7,12]],serenity:[[4,7],[9,7,4,12]],
+ shelter:[[-7,0],[5,9,12,17]],concerto:[[-12,-5,0],[4,7,12,16,19]],
+ lifeline:[[-3,4],[9,12,16]],resonance:[[0,7],[12,7,12]],
+ delay:[[7,4],[0,7,9]],tuning:[[-5,2],[7,14,7,19]],
+ guidance:[[2,5],[9,12,14,21]],duet:[[0,4],[7,12,4,9]],
+ coda:[[-12,-5,0],[12,9,7,4,0]]
+};
+// Syncopated answer in two groups of three, timed from the arrival of the melody.
+const luteCadences={
+ concerto:[12,16,19,21,19,16,12],lifeline:[9,12,16,9,4],
+ resonance:[0,7,12,7,0],delay:[4,7,9,7,4],
+ tuning:[7,14,19,14,7],guidance:[9,14,17,21,14],
+ duet:[4,12,7,16,9,19,12],coda:[12,9,7,4,0,-5,0]
+};
+const luteReplies={lifeline:[9,16],delay:[7,4,0],guidance:[14,21],resonance:[12,7],duet:[4,7,12],tuning:[7,14],coda:[0,7,12,19]};
 const wrathnar=u=>u?.companionId==='wrathnar';
 const axeCues={
  attack:{cast:[['axeGrip',.26]],travel:[['axeArc',.55]],impact:[['axeBite',.65]]},
@@ -1216,7 +1337,7 @@ function mixer(ctx){
   if(gap&&now-(recent.get(group)??-Infinity)<gap)return;
   if(gap)recent.set(group,now);
   const src=ctx.createBufferSource(),vol=ctx.createGain();
-  src.buffer=get(id);src.playbackRate.value=(id==='herbMark'||id==='zagPip'||id==='dreamMark'||id==='dreamMadness')?pitch:pitch*([.961,.985,1,1.025,1.043][(variant++*3)%5]);
+  src.buffer=get(id);src.playbackRate.value=(id.startsWith('lute')||id==='herbMark'||id==='zagPip'||id==='dreamMark'||id==='dreamMadness')?pitch:pitch*([.961,.985,1,1.025,1.043][(variant++*3)%5]);
   vol.gain.value=gain;src.connect(vol);
   if(ctx.createStereoPanner){const stereo=ctx.createStereoPanner();stereo.pan.value=pan(at);
    if(arrival){
@@ -1268,10 +1389,39 @@ function mixer(ctx){
    if(!hit.hit)play('soulFade',hit.target,.14,1.24,(impact+i*soulGap)/speed);
   });
  }
+ function arpeggio(notes,from,to,speed,volume,step,soft=false,offset=0){
+  notes.forEach((n,i)=>{
+   const harmonic=soft&&n>=7;
+   const id=harmonic?'luteHarmonic':n<0?'luteBass':'luteTreble';
+   const pitch=2**((n-(harmonic?12:n<0?-12:0))/12);
+   play(id,from,volume*(1-.064*i),pitch,(offset+i*step)/speed,'combat',0,id,to);
+  });
+ }
  function phase(stage,u,skill,dest,speed,result){
   if(hound(u)){
    if(stage==='cast')play('houndSnarl',u,.4,1.26);
    if(stage==='travel')play('houndRush',u,.38,1.21,0,'combat',0,'houndRush',dest);
+   return;
+  }
+  if(carlia(u)){
+   const key=skill.id?.replace(/^carlia-/,''),score=luteScore[key];
+   if(!score)return;
+   if(stage==='cast')arpeggio(score[0],u,null,speed,.31,.061);
+   if(stage==='travel'){
+    const ending=luteCadences[key];
+    arpeggio(score[1],u,dest,speed,.42,ending?.078:.054,skill.kind==='buff');
+    if(ending){
+     const V=root.RemnantVFX,arrival=V.duration(V.describe(skill,u),'travel')/1000;
+     const beats=ending.length===7?[0,1,2,3,4.5,5,6]:[0,1,3,4,6];
+     ending.forEach((n,i)=>{
+      const beat=beats[i],accent=beat%3===0;
+      arpeggio([n],key==='duet'&&i%2?u:dest,null,speed,accent?.31:.19,0,true,arrival+.15*beat);
+     });
+     arpeggio([score[0][0],ending.at(-1)+12],dest,null,speed,.145,.045,true,arrival+.92);
+    }
+   }
+   if(stage==='impact'&&skill.damageType&&result?.hits)
+    play('luteStrike',dest,skill.kind==='area'?.47:.36,key==='dissonance'?.75:1);
    return;
   }
   if(wrathnar(u)){
@@ -1475,6 +1625,15 @@ function mixer(ctx){
    case 'brunoPull':play('hookReel',u,.52,speed===2?1.42:1,0,'combat',0,'hookReel',d.source);break;
    case 'zagMove':layers(zagreusCues.step.dash,u,speed);break;
    case 'companionSkillFX':{
+    if(d.skill?.id?.startsWith('carlia-')){
+     const key=d.skill.id.slice(7),notes=luteReplies[key];
+     const group='lute/'+key;
+     if(notes&&ctx.currentTime-(recent.get(group)??-Infinity)>=.18/speed){
+      recent.set(group,ctx.currentTime);
+      arpeggio(notes,d.source,u,speed,.3,.075,true);
+     }
+     break;
+    }
     switch(d.skill?.id){
      case 'wrathnar-steadfast':once('axeRampart',.34,.82);break;
      case 'wrathnar-dominion':once('axeHorn',.32,.68);break;
@@ -1516,6 +1675,11 @@ function mixer(ctx){
      if(!d.effect&&d.houndAction!=='samaira-hound-landing')
       play('houndBite',u,d.critical ? .57:.46,d.critical ? .85:1,houndDelay(d.houndAction,speed),'combat',.06/speed,'bite/'+d.source.id);
      if(u.hp<=0)once('softFall',.44,1,.25);
+     break;
+    }
+    if(carlia(d.source)&&(!d.effect||d.effect==='carliaResonance')){
+     if(d.critical)once('luteHarmonic',.28,1.5);
+     if(u.hp<=0)once('softFall',.37);
      break;
     }
     if(wrathnar(d.source)&&!d.effect){
@@ -1611,6 +1775,10 @@ function mixer(ctx){
     break;}
    case 'heal':
     if(!(d.amount>0))break;
+    if(carlia(d.healer||d.source)){
+     if(d.kind!=='lifeline'&&d.kind!=='carliaDelay')once('luteHarmonic',.36,1,.2);
+     break;
+    }
     if(d.kind==='soulBind'&&sativa(u)){
      play('herbDraw',d.source,.3,1.31,0,'combat',.17/speed,'bindDrain',u);break;
     }
@@ -1629,6 +1797,7 @@ function mixer(ctx){
     if(warlock(d.source))play('veil',u,.47,1.31,0,'combat',.15,'steal',d.source);
     break;
    case 'shield':
+    if(carlia(d.source)){once('luteHarmonic',.29,1.5,.2);break;}
     if(sativa(d.source)){once('herbSeal',.39,1.26);break;}
     if(samaira(d.source)){once('ravenRose',.31,1.45);break;}
     if(cynthia(d.source))once('sword/lionCrown',.33,1.13);
@@ -1877,7 +2046,7 @@ function unlock(){
    if(!Audio){disabled=true;return;}
    ctx=new Audio({latencyHint:'interactive'});engine=mixer(ctx);
    // Warm common sounds gradually, leaving less frequent cues lazy.
-   const queue=['click','select','turn','draw','slash','hit','charge','sweep','female','male','guard'];
+   const queue=['uiTap','menuIn','menuOut','select','turn','draw','slash','hit','charge','sweep','female','male','guard'];
    function warm(){if(!engine||settings.mute)return;audio(m=>m.get(queue.shift()));if(queue.length)setTimeout(warm,90);}
    setTimeout(warm,90);
   }
@@ -1889,13 +2058,29 @@ function audio(fn){
  if(!engine||ctx.state==='closed'||ctx.state==='interrupted'||(ctx.state==='suspended'&&document.hidden))return;
  try{fn(engine);}catch(error){console.warn('SFX',error);engine=null;disabled=true;}
 }
+// Button feedback yields to a more specific action in the same interaction.
+const feedback={
+ click:['uiTap',.19],menuOpen:['menuIn',.25],menuClose:['menuOut',.22],
+ questStart:['questStart',.4,'alerts'],questDone:['questDone',.4,'alerts'],
+ level:['levelSoft',.38,'alerts',.65],learn:['skillLearn',.36],
+ pickup:['gather',.34],equip:['attach',.36],unequip:['detach',.33],
+ coins:['coins',.29,'ui',.13],forge:['forge',.38],forgeWin:['forgeWin',.4],forgeFail:['forgeFail',.4],
+ chestSilver:['chestSilver',.42],chestGold:['chestGold',.45],chestDivine:['chestDivine',.48],
+ friendPing:['friendPing',.31,'alerts'],partyPing:['partyPing',.31,'alerts'],matchPing:['matchPing',.34,'alerts']
+};
+let clickTimer;
 function cue(id,u,speed=1){
+ if(Object.hasOwn(feedback,id)){
+  clearTimeout(clickTimer);
+  const [sample,gain,channel='ui',delay=0]=feedback[id];
+  audio(m=>m.play(sample,null,gain,1,delay,channel,id==='click'?.038:id==='level'?.8:.105));
+  return;
+ }
  audio(m=>{
   if(id==='turn')m.play('turn',u,.51,1,0,'turn',.24);
   else if(id==='tick')m.play('tick',u,.37,1,0,'alerts',.6);
-  else if(id==='equip'||id==='learn')m.play(id==='equip'?'guard':'turn',null,.38,1.14,0,'ui');
-  else if(id==='click'||id==='select')m.play(id,u,id==='click' ? 0.29:.35,1,0,'ui',.038);
-  else if(id==='level'||id==='win'||id==='loss')m.play(id,u,.56,1,id==='level' ? 0.65:0,'alerts',.8);
+  else if(id==='select')m.play(id,u,.35,1,0,'ui',.038);
+  else if(id==='win'||id==='loss')m.play(id,u,.56,1,0,'alerts',.8);
 
  });
 }
@@ -1953,7 +2138,20 @@ function install(){
  dialog.querySelector('[data-default]').onclick=()=>{Object.assign(settings,defaults);save();};
  dialog.querySelector('[data-test]').onclick=()=>audio(m=>{m.play('slash',null,.48);m.play('hit',null,.62,1,.19);});
  for(const event of ['pointerdown','keydown','touchend'])document.addEventListener(event,unlock,{capture:true,passive:true});
- document.addEventListener('click',e=>{if(e.target.closest('button:enabled')&&!e.target.closest('#field,[data-test]'))cue('click');},true);
+ document.addEventListener('click',e=>{
+  if(!e.target.closest('button:enabled')||e.target.closest('#field,[data-test]'))return;
+  clearTimeout(clickTimer);clickTimer=setTimeout(()=>cue('click'),24);
+ },true);
+ document.addEventListener('toggle',e=>{
+  if(e.target.tagName==='DIALOG')cue(e.target.open?'menuOpen':'menuClose');
+ },true);
+ const menus=new MutationObserver(records=>{
+  for(const {target,oldValue} of records)if(target.hidden!==(oldValue!==null)){
+   cue(target.hidden?'menuClose':'menuOpen');break;
+  }
+ });
+ for(const el of document.querySelectorAll('.world-modal-overlay[role="dialog"]'))
+  menus.observe(el,{attributes:true,attributeFilter:['hidden'],attributeOldValue:true});
  document.addEventListener('visibilitychange',()=>{engine?.sync();syncMusic();});
 }
 root.RemnantSFX={install,mapMusic,prepareMapMusic,prepareBattleMusic,battleMusic,stopMusic:()=>music(null),cue,footsteps,phase:(...args)=>audio(m=>m.phase(...args)),event:(...args)=>audio(m=>m.event(...args))};

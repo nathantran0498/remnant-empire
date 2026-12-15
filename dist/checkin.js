@@ -91,6 +91,7 @@ function claim(p,day){
  const bonus=milestones.find(r=>r.at===days.length);
  // The date and loot travel together in one revision of the cloud save.
  E.normalize(p);
+ if(bonus?.coins)root.RemnantSFX?.cue('coins');
  p.relz=Math.min(E.MAX_RELZ,p.relz+(bonus?.coins||0));
  add(p,'gift',1);
  if(bonus?.chest)add(p,'chest',1);

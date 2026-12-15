@@ -1,2 +1,2 @@
 -- Run only once BOTH hosts serve this build.
-select rote_private.publish_build('028468dc8112bdc7');
+select rote_private.publish_build('9f73666ad20858ef');

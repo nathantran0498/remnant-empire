@@ -6,7 +6,7 @@ Hướng âm thanh fantasy trung cổ. Giữ tiếng vung, va chạm và tín hi
 
 1. Web Audio, cài đặt, thao tác giao diện, âm thanh giao chiến chung và Fighter nam/nữ. Nghe thử đòn đơn, đánh vùng, phòng thủ, hồi phục, phản đòn, né, chí mạng, gục ngã và hồi sinh ở ×1 và ×2.
 2. Hoàn thiện sáu class. Fighter dùng thép nặng và địa chấn, Paladin dùng chuông thánh và khiên, Rogue dùng tiếng dao xuyên gọn, bóng lướt hai bên và khói tản dần. Khi kết liễu chỉ còn tiếng vải khẽ lắng xuống. Ranger dùng dây cung và bẫy, Warlock dùng cổ thư và hút sinh khí, Wizard dùng lửa, băng và sét.
-3. Đồng hành. Anastasia dùng tiếng vọng tâm linh, Bruno dùng dây móc, Carlia dùng đàn lute. Cynthia có tiếng kiếm rõ và sắc, Tâm Kiếm dùng cùng âm gốc với dải cao dịu hơn và đuôi vọng dài. Fleurdelys dùng gió nước, Robin dùng hai lưỡi kiếm tâm linh có cao độ lướt ngược chiều nhau. Bóng Đen lặp lại âm chiêu gốc ở âm vực trầm theo nhịp hoạt ảnh. Đoạn Tử Mạch Khí có tiếng hút về khi hồi Máu thành công. Samaira dùng tiếng thì thầm, tiếng chém và đạn linh hồn. Quỷ Cẩu có tiếng hú, bước chân, gầm, vồ, cắn, chịu đòn và tan biến. Sativa dùng tiếng dược dịch, bào tử, rễ cây và giọng niệm nam trầm. Dị Độc tăng cao độ theo 4 lớp, chỉ báo đầy khi vừa đạt lớp 4. Tam Chú Tận Diệt có ba nhịp và tiếng vỡ khi tiêu hao độc. Wrathnar dùng va đập trầm, Zagreus dùng điện tích. Tăng cao độ theo cộng dồn và tách tiếng báo đầy.
+3. Đồng hành. Anastasia dùng tiếng vọng tâm linh, Bruno dùng dây móc, Carlia dùng đàn lute với 13 câu đàn cho đòn thường và kỹ năng chủ động. Giữ cao độ khi đổi tốc độ trận. Bảy hiệu ứng từ Hòa Tấu Hộ Mệnh đến Vãn Khúc Hộ Thân có câu đàn đáp riêng khi kích hoạt. Cynthia có tiếng kiếm rõ và sắc, Tâm Kiếm dùng cùng âm gốc với dải cao dịu hơn và đuôi vọng dài. Fleurdelys dùng gió nước, Robin dùng hai lưỡi kiếm tâm linh có cao độ lướt ngược chiều nhau. Bóng Đen lặp lại âm chiêu gốc ở âm vực trầm theo nhịp hoạt ảnh. Đoạn Tử Mạch Khí có tiếng hút về khi hồi Máu thành công. Samaira dùng tiếng thì thầm, tiếng chém và đạn linh hồn. Quỷ Cẩu có tiếng hú, bước chân, gầm, vồ, cắn, chịu đòn và tan biến. Sativa dùng tiếng dược dịch, bào tử, rễ cây và giọng niệm nam trầm. Dị Độc tăng cao độ theo 4 lớp, chỉ báo đầy khi vừa đạt lớp 4. Tam Chú Tận Diệt có ba nhịp và tiếng vỡ khi tiêu hao độc. Wrathnar dùng va đập trầm, Zagreus dùng điện tích. Tăng cao độ theo cộng dồn và tách tiếng báo đầy.
 4. Quái và boss. Tách tiếng bước, cảnh báo, tấn công, chịu đòn và gục theo loài. Báo trước kỹ năng nguy hiểm theo hoạt cảnh.
 5. Môi trường. Solgaard có chuông và tiếng rèn, Irrawa có chim và lá, Taxorr có bùn nước và côn trùng, Bolspock có quạ và gió, Biên Giới có cờ và lửa trại, Mawles có thác nước, Thủy Động có tiếng vọng, Arragona có gia súc, Bách Thú Cốc có thú hoang, Veyrath có cối xay, Nhà Máy có hơi nước và điện, Tây Thành Giao có xe hàng và ngựa, Cổ Mộ có đá dịch chuyển, Đường Cống Ngầm có nước và ống rung.
 6. Nhạc nền riêng cho thám hiểm, giao tranh, boss và đấu trường. Chuyển cảnh nhẹ và hạ nhạc khi có thông báo quan trọng.
@@ -18,6 +18,12 @@ Hướng âm thanh fantasy trung cổ. Giữ tiếng vung, va chạm và tín hi
 - Vận chiêu, tung chiêu và kết quả bám theo sự kiện thật. Không dùng bộ sinh số ngẫu nhiên của combat. Không phát lại âm thanh lịch sử khi kết nối lại tổ đội. Không để lỗi âm thanh ảnh hưởng trận đấu.
 - Giao diện và hoạt động gồm chọn, xác nhận, lên cấp, học kỹ năng, nhận/trả nhiệm vụ, thu thập, mặc/tháo đồ, mua bán, chế tạo, phân giải, luyện hóa, cường hóa, mở rương, nhận đồ hiếm, lời mời, ghép trận và thăng hạng. Bổ sung từng sự kiện theo kết quả thực tế.
 - Khi duyệt, kiểm tra tắt tiếng, đổi tab, âm lượng nhỏ và lớn, bàn phím, màn hình hẹp, nhiều mục tiêu và tổ đội. Lưu video duyệt ngoài gói game.
+
+## Giao diện và hoạt động
+
+- Nút, menu, trang bị, vật phẩm, mua bán, rèn và rương dùng thanh âm lượng giao diện. Nhiệm vụ, lên cấp, mời bạn, tổ đội và ghép trận dùng thanh thông báo.
+- Chỉ phát tiếng kết quả khi thao tác đã được xử lý. Tiếng bấm nút chờ 24 ms để nhường chỗ cho âm thanh riêng của thao tác.
+- Từ Đại Hòa Tấu Mộng Mơ, các chiêu chủ động của Carlia có thêm câu kết theo nhịp 150 ms. Hiệu ứng sau khi chạm mục tiêu kéo dài 1,5 giây ở tốc độ thường. Thời gian thi triển và xử lý lượt giữ nguyên.
 
 ## Nhạc nền
 
