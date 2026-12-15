@@ -20,10 +20,10 @@ E.details=spec=>{const e=E.resolve(spec);if(!D[e.type])return details(spec);cons
  if(e.type==='fear')return '−40.0% Tốc độ · Chạy ra xa nguồn gây hiệu ứng';
  if(e.type==='soulReap')return 'Hồi '+pct(e.healingRatio)+' sát thương thực nhận vào, tối thiểu '+e.healingMin+' Máu · Phản '+pct(e.reflectRatio)+' sát thương thực gây ra';
  if(e.type==='darkShroud'||e.type==='eternalMana')return '+'+(e.power*(e.stacks||1)).toFixed(1)+'% '+(e.type==='darkShroud'?'Giảm thương':'Xuyên Kháng phép')+' · '+e.stacks+'/'+e.maxStacks+' lớp';
- if(e.type==='soulFurnace')return '+'+pct(e.power)+' sát thương mỗi 20.0% Máu mục tiêu đã mất · Tối đa '+pct(e.power*4)+' · Hạ địch hồi 10.0% Máu tối đa';
+ if(e.type==='soulFurnace')return '+'+pct(e.power)+' sát thương mỗi 20.0% Máu mục tiêu đã mất · Tối đa '+pct(e.power*4)+' · Hạ địch hồi '+pct(e.killHeal)+' Máu tối đa';
  if(e.type==='goldBind')return 'Chí mạng khi trúng từ khoảng cách tối đa 1.8 m';
  if(e.type==='fangBlood')return '3.0% Máu tối đa thành sát thương Chuẩn / đầu lượt · −20.0% Chính xác, hồi Máu và Năng lượng tối đa';
- for(const [key,value]of Object.entries(e.statFlat||{}))out.push((value<0?'−':'+')+(root.RemnantProgression.RATE_KEYS.has(key)?Math.abs(value).toFixed(1)+'%':Math.max(1,Math.floor(Math.abs(value))))+' '+statNames[key]);
+ for(const [key,value]of Object.entries(e.statFlat||{}))out.push((value<0?'−':'+')+(root.RemnantProgression.RATE_KEYS.has(key)?Math.abs(value).toFixed(1)+'%':R.round2(Math.abs(value)))+' '+statNames[key]);
  for(const [key,value]of Object.entries(e.statPercent||{}))out.push((value<0?'−':'+')+pct(Math.abs(value))+' '+statNames[key]);return out.join(' · ')||details(spec);
 };
 function syncEnergy(unit){if(!unit?.baseStats)return;const cap=R.round2(R.effectiveStat(unit,'energy'));if(Number.isFinite(cap)){unit.maxMana=cap;unit.mana=R.round2(Math.min(unit.mana,cap));}}

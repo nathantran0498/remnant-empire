@@ -690,8 +690,10 @@ function saveProfile(){
 const energyDisplay=value=>Math.max(0,Math.floor(value||0));
 function pretty(value){return Number(value.toFixed(2)).toString();}
 function statMarkup(stats,cls,compact=false){
+  const overrides=B.current.values['h/'+stats.classId];
+  const growth=key=>overrides?.['growth.'+key]??cls.growth[key];
   const visible=compact?R.CREATION_STATS.map(key=>STAT_SCHEMA.find(([id])=>id===key)):STAT_SCHEMA;
-  return `<div class="class-stat-grid ${compact?'compact-stats':'full-stats'}">${visible.map(([key,label,help])=>`<div data-tooltip="${help}" data-tooltip-heading="${label}" tabindex="0" data-tooltip-static><small>${label}</small><b>${P.formatStat(key,stats[key])}</b><span>${cls.growth[key]?`+${cls.growth[key]} / cấp`:key==='speed'?'Cố định theo class':key==='critDamage'?'Tổng khi chí mạng':key==='accuracy'||key==='evasion'?'Điểm đối kháng':'Chỉ số cơ bản'}</span></div>`).join('')}</div>`;
+  return `<div class="class-stat-grid ${compact?'compact-stats':'full-stats'}">${visible.map(([key,label,help])=>`<div data-tooltip="${help}" data-tooltip-heading="${label}" tabindex="0" data-tooltip-static><small>${label}</small><b>${P.formatStat(key,stats[key])}</b><span>${growth(key)?`+${growth(key)} / cấp`:key==='speed'?'Cố định theo class':key==='critDamage'?'Tổng khi chí mạng':key==='accuracy'||key==='evasion'?'Điểm đối kháng':'Chỉ số cơ bản'}</span></div>`).join('')}</div>`;
 }
 const creatorTreePreview=globalThis.RemnantMenus.createCreatorPreview();
 function renderClassCards(){

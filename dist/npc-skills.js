@@ -217,10 +217,7 @@ function body(skill,stats){if(!stats.foeType&&!skill.id.startsWith('npc-')&&!ski
  else if(skill.woundedVamp!=null)out.push(`Nhận thêm tối đa ${skill.woundedVamp}% Hút máu toàn phần theo Máu đã mất.`);
  else if(skill.factoryMissingHealth!=null)out.push(`Gây thêm sát thương Vật lý bằng ${R.round2(skill.factoryMissingHealth*100)}% Máu đã mất của mục tiêu.`);
  else if(skill.factoryEnergySiphon!=null)out.push(`Khi đánh trúng, chuyển tối đa ${R.round2(skill.factoryEnergySiphon*100)}% Năng lượng tối đa của mục tiêu sang bản thân.`);
- else if(skill.buffs?.[0]?.type==='factoryWard'){
-  const buff=skill.buffs[0],resist=buff.statPercent?.magicResist;
-  out.push(`${resist?'Tăng '+R.round2(resist*100)+'% Kháng phép và giảm':'Giảm'} ${R.round2(buff.statusResistance*100)}% xác suất nhận hiệu ứng bất lợi trong ${buff.turns} lượt.`);
- }else if(skill.description)out.push(R.escapeHTML(skill.description));
+ else if(skill.description&&skill.buffs?.[0]?.type!=='factoryWard')out.push(R.escapeHTML(skill.description));
  if(skill.pierceProc)out.push(`${skill.pierceProc.chance}% xác suất bỏ qua ${R.round2(skill.pierceProc.power*100)}% Giáp khi đòn đánh trúng.`);if(skill.secondaryMissing)out.push(`Gây thêm sát thương Phép bằng ${skill.secondaryMissing.ratio*100}% Máu đã mất của mục tiêu, tối thiểu ${skill.secondaryMissing.minimum}.`);if(skill.npcHitHeal)out.push(`Khi đánh trúng hồi ${Math.floor(skill.npcHitHeal.flat+(stats.maxhp||stats.health)*skill.npcHitHeal.healthRatio)} Máu.`);if(skill.npcHeal)out.push(`Hồi ${skill.npcHeal.missingRatio*100}% Máu đã mất cho bản thân hoặc đồng minh trong ${skill.range}m, tối thiểu ${skill.npcHeal.minimum} Máu.`);if(skill.npcAllies)out.push(skill.allySpecies?'Áp dụng cho bản thân và Tiểu Hùng Quái còn sống.':`Áp dụng cho bản thân và đồng minh trong ${skill.radius}m.`);if(skill.npcDash)out.push(`Lướt tối đa ${skill.npcDash}m tới vị trí trống trước khi nhận hiệu ứng.`);return out.map(t=>'<p>'+t+'</p>').join('');}
 
 // Companions spend the same rank budget and use the same stats/skills as player classes.

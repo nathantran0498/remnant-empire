@@ -9,6 +9,32 @@ Object.assign(labels,{
  electricCharge:'Điện Tích',collision:'Va chạm',stormRing:'Vòng sét',zagField:'Điện trường',zagStep:'Tỉ lệ hồi Máu',zagRing:'Vòng sét',zagStride:'Nhanh nhẹn',zagStorm:'Bão Điện Từ',zagMagnet:'Từ trường',anchorHealth:'Mốc Máu',trueDamageBelow:'Ngưỡng sát thương Chuẩn',woundedRecovery:'Hồi khi bị thương',shieldRatio:'Tỉ lệ khiên',wrathStand:'Trụ vững',wrathDisarm:'Xác suất Giải Giới (%)',wrathDread:'Kinh hãi',fullHitEnergy:'Hồi Năng lượng khi trúng đủ',accuracyLoss:'Giảm Chính xác',guaranteedStatusBelow:'Ngưỡng chắc chắn áp dụng',evasionPercent:'Tỉ lệ Né tránh',firstHitReduction:'Giảm sát thương đầu tiên',deathblade:'Lưỡi Đao Tử Thần',bloodSeal:'Huyết ấn',robinEscape:'Né tránh',robinShadow:'Bóng đen',robinPulse:'Xung lực',robinBreath:'Vận khí',robinPursuit:'Truy kích',robinFinal:'Đòn cuối',pierceProc:'Kích hoạt xuyên giáp',secondaryMissing:'Sát thương kèm theo Máu đã mất',executePower:'Kết liễu',npcHeal:'Hồi máu',npcHitHeal:'Hồi khi đánh trúng',factoryEnergySiphon:'Hút Năng lượng',factoryMissingHealth:'Theo Máu đã mất'
 });
 const describe=path=>path.split('.').map(k=>labels[k]||(/^\d+$/.test(k)?Number(k)+1:k.replace(/([a-z])([A-Z])/g,'$1 $2'))).join(' · ');
+const pathLabels={
+ 'passive.combination.min':'Đánh thêm · Tỉ lệ tối thiểu','passive.combination.max':'Đánh thêm · Tỉ lệ tối đa',
+ 'penetrationProc.ignore':'Tỉ lệ Giáp bỏ qua','debuffDamage.per':'Tăng sát thương mỗi bất lợi','debuffDamage.max':'Tăng sát thương tối đa',
+ 'mindCharm.perThreat':'Quyến Rũ · Xác suất mỗi lớp Đe Doạ (điểm %)','passive.mindInsight':'Năng lượng hồi khi địch trượt','mindChaos.power':'Tăng sát thương khi Điên Loạn','mindSilence.refund':'Năng lượng hồi mỗi địch Câm Lặng',
+ 'psychicCircles.power':'Vòng Tâm Kiếm · Tỉ lệ sát thương','psychicCircles.armor':'Phá Giáp · Tỉ lệ','psychicCircles.heal':'Hồi theo Máu đã mất','psychicWard.power':'Giảm sát thương nhận',
+ 'passive.psychicBloodlion':'Đánh thêm · Tỉ lệ Sư Hồng Kiếm','passive.psychicThread.health':'Phép · Tỉ lệ Máu tối đa địch','passive.psychicThread.chance':'Xác suất Làm Chậm (%)',
+ 'passive.fleurConcord':'Chính xác đồng minh','fleurTwin':'Nhát hai · Tỉ lệ sát thương','fleurIsolation':'Thủy Ấn · Tăng sát thương khi đơn độc',
+ 'brunoSmoke.power':'Nhược Thị · Giảm tầm đánh','brunoSmoke.accuracy':'Nhược Thị · Giảm Chính xác','passive.brunoOpening':'Tỉ lệ Giáp bỏ qua',
+ 'carliaCoda.power':'Miễn Tử · Tăng Giáp và Kháng phép','carliaTuning.penetration':'Xuyên Giáp và Kháng phép (điểm %)','carliaTuning.received':'Tăng hồi Máu và Khiên Ảo nhận vào',
+ 'summon.evasion':'Quỷ Cẩu · Hệ số Né tránh','summon.defense':'Quỷ Cẩu · Hệ số Giáp, Kháng phép, Chính xác','summon.chance':'Quỷ Cẩu · Chảy Máu (%)',
+ 'samairaGuide.scale':'Dẫn Hồn · Hệ số Sức mạnh','samairaGuide.health':'Khiên theo Máu tối đa','samairaCross.scale':'Vồ · Hệ số Sức mạnh','houndOrder.scale':'Vồ · Hệ số Sức mạnh','samairaBind.ratio':'Hồi theo Máu đã mất','samairaFinal':'Tăng sát thương sau khi cắn',
+ 'sativaRaise':'Hồi sinh · Tỉ lệ chỉ số','passive.sativaConduit':'Xác suất lây (%)','sativaFinal':'Tăng sát thương mỗi lớp Dị Độc','sativaNeedle':'Tăng sát thương khi đủ lớp',
+ 'stormRing.scale':'Phép · Hệ số Nội lực','stormRing.slow':'Làm Chậm · Giảm Tốc độ','electricCharge.healthRatio':'Điện Tích · Máu tối đa địch mỗi lớp',
+ 'zagStorm.min':'Phép mỗi nhịp · Gốc tối thiểu','zagStorm.max':'Phép mỗi nhịp · Gốc tối đa','zagStorm.scale':'Phép mỗi nhịp · Hệ số Nội lực','zagStorm.chance':'Phá Giáp / Giảm Kháng (%)',
+ 'zagField.bonus':'Phép trong vùng · Hệ số Nội lực','zagMagnet.healthRatio':'Phép mỗi lượt · Máu tối đa địch','zagMagnet.anchorHealth':'Máu mốc · Máu tối đa Zagreus','passive.zagRing':'Điện Hoàn · Tăng Sức mạnh',
+ 'robinShadow':'Bóng Đen · Tỉ lệ sát thương','robinPulse':'Hồi theo Máu địch thực mất','robinPursuit':'Xuyên Giáp (điểm %)','robinFinal':'Tăng sát thương sau áp sát',
+ 'passive.wrathDread':'Giảm sát thương lên đồng minh','passive.wrathStand.defense':'Thủ Thế · Tăng Giáp và Kháng phép',
+ 'secondaryMissing.ratio':'Phép kèm · Máu đã mất của địch','secondaryMissing.minimum':'Phép kèm · Tối thiểu','factoryMissingHealth':'Vật lý · Máu đã mất của địch'
+};
+const effectLabels={
+ mindLock:{power:'Giảm Kháng phép và Chính xác'},mindBurden:{power:'Giảm Nội năng'},nightmareVessel:{power:'Tỉ lệ chuyển sát thương'},
+ goldMane:{chance:'Xác suất hồi Năng lượng (%)',energy:'Năng lượng hồi'},brunoTaunt:{power:'Giảm sát thương gây ra',missingRatio:'Máu đã mất của địch',killPower:'Tăng Sức mạnh khi hạ địch'},
+ slow:{power:'Giảm Tốc độ'},offBalance:{power:'Giảm Né tránh'},armorBreak:{power:'Giảm Giáp'},resistBreak:{power:'Giảm Kháng phép'},
+ zagChain:{chance:'Xác suất thêm Điện Tích (%)'},lifelineSong:{ratio:'Hồi theo Máu đã mất'},vanguardOath:{ratio:'Tỉ lệ chuyển sát thương'},
+ wrathMight:{defense:'Tăng Giáp và Kháng phép',ratio:'Khiên theo sát thương',cap:'Giới hạn theo Máu tối đa'}
+};
 const categories={h:'Class',c:'Đồng hành',m:'Quái vật'};
 function portrait(a){
  const [type,id]=a.key.split('/');
@@ -21,12 +47,13 @@ function create({cloud,create:play,resume}){
  const $=sel=>host.querySelector(sel);
  let ticket,source,changes={},type='h',region=B.regions.keys().next().value,actor,skill,previewRank=1,level=1,search='',saving=false;
  function entities(){return [...B.actors.values()].filter(a=>a.key.startsWith(type+'/')&&(type!=='m'||B.regions.get(region).ids.has(a.key)));}
- function original(key,path){
+ function nativeValue(key,path){
   const a=B.actors.get(key);
   if(a){const [block,k]=path.split('.');return a[block][k];}
   const i=key.lastIndexOf('/');return B.skills.get(key.slice(0,i)).defaults[+key.slice(i+1)][path];
  }
- const was=(key,path)=>source.values[key]?.[path]??original(key,path);
+ const shippedValue=(key,path)=>B.packaged.values[key]?.[path]??nativeValue(key,path);
+ const was=(key,path)=>source.values[key]?.[path]??nativeValue(key,path);
  const value=(key,path)=>changes[key]?.[path]??was(key,path);
  function edit(key,path,v){
   if(v===was(key,path)){
@@ -35,10 +62,10 @@ function create({cloud,create:play,resume}){
  }
  function rows(){return Object.entries(changes).flatMap(([key,fields])=>Object.entries(fields).map(([path,v])=>({key,path,v})));}
  function field(key,path){
-  const initial=original(key,path),v=value(key,path),[min,max,step]=B.bounds(key,path,initial);
+  const initial=nativeValue(key,path),v=value(key,path),[min,max,step]=B.bounds(key,path,initial);
   const rank=B.actors.has(key)?'':' · Bậc '+key.split('/').at(-1);
-  const label=rank?fieldLabel(path,skill.raw(1)):describe(path);
-  return `<input type="number" inputmode="decimal" min="${min}" max="${max}" step="${step||'any'}" data-key="${key}" data-path="${path}" class="${v!==was(key,path)?'edited':''}" aria-label="${esc(label+rank)}" title="Máy chủ · ${fmt(was(key,path))}   /   Mặc định · ${fmt(initial)}" value="${v}">`;
+  const label=rank?fieldLabel(path,skill.raw(Number(key.split('/').at(-1)))):describe(path);
+  return `<input type="number" inputmode="decimal" min="${min}" max="${max}" step="${step||'any'}" data-key="${key}" data-path="${path}" class="${v!==was(key,path)?'edited':''}" aria-label="${esc(label+rank)}" title="Máy chủ · ${fmt(was(key,path))}   /   Mặc định v${B.packaged.revision} · ${fmt(shippedValue(key,path))}" value="${v}">`;
  }
  function feedback(text,error=false){const el=$('[role=status]');el.textContent=text;el.classList.toggle('error',error);}
  function footer(){
@@ -66,23 +93,42 @@ function create({cloud,create:play,resume}){
  // Never switch the balance revision of a running test battle for the editor.
  function previewSkill(draft){
   const rank=previewRank,s=skill,key=s.key+'/'+rank;
-  const unit=B.applySkill(s.key,rank,{...s.raw(rank),rank},1,{...source.values[key],...changes[key]});
-  const at=type==='m'?actor.min:Math.max(level,s.level+rank-1);
+  const required=type==='m'?actor.min:s.level+rank-1;
+  const at=Math.max(level,required);
   const stats=B.preview(actor,at,draft);
   const id=actor.key.slice(2);
   if(type==='h')stats.classId=id;
   if(type==='c')stats.companionId=id;
   Object.assign(stats,{level:at,maxhp:stats.health,hp:stats.health,maxMana:stats.energy,mana:stats.energy});
+  const unit=B.previewSkill(s,rank,stats,{...source.values[key],...changes[key]});
   const meta=R.skillMetadata(unit);
   const info=[meta.method];
+  if(type!=='m'&&s.ranks>1)info.push('Bậc '+rank+' cần Lv.'+required);
+  if(meta.range&&meta.range!=='S')info.push(rangeText(unit));
   if(unit.activation!=='passive')info.push(fmt(meta.cost)+' Năng lượng',meta.cd?'Hồi '+fmt(meta.cd)+' lượt':'Không hồi chiêu');
+  else if(meta.cd)info.push('Hồi nội tại '+fmt(meta.cd)+' lượt');
   $('#dev-cast').textContent=info.join(' · ');
   $('#dev-reference').textContent='Lv.'+at+' · '+['strength','innerPower','health'].map(k=>describe(k)+' '+fmt(stats[k])).join(' · ');
   $('#dev-description').innerHTML=R.skillBodyHTML(unit,stats);
   for(const b of host.querySelectorAll('[data-rank]'))b.setAttribute('aria-pressed',Number(b.dataset.rank)===rank);
   for(const col of host.querySelectorAll('[data-rank-column]'))col.classList.toggle('dev-selected-rank',Number(col.dataset.rankColumn)===rank);
+  const selected=$('thead .dev-selected-rank'),scroll=$('.dev-scroll');
+  if(selected&&scroll.scrollWidth>scroll.clientWidth){
+   const cell=selected.getBoundingClientRect(),left=$('thead th').getBoundingClientRect().right,right=scroll.getBoundingClientRect().right;
+   if(cell.right>right)scroll.scrollLeft+=Math.ceil(cell.right-right);
+   else if(cell.left<left)scroll.scrollLeft-=Math.ceil(left-cell.left);
+  }
+ }
+ function rangeText(unit){
+  const {range}=R.skillMetadata(unit);
+  return range.replace(/^S(?= |$)/,'Bản thân').replace(/R: /g,'Bán kính ').replace(/(\d)\.(\d)/g,'$1,$2');
  }
  function fieldLabel(path,unit){
+  if(path.startsWith('secondary.')){
+   const type={physical:'Vật lý',magic:'Phép',true:'Chuẩn'}[unit.secondary?.type];
+   return (type?type+' kèm':'Sát thương kèm')+' · '+describe(path.slice(10));
+  }
+  if(pathLabels[path])return pathLabels[path];
   const keys=path.split('.');
   let part=unit;
   for(let i=0;i<keys.length-1;i++){
@@ -90,7 +136,7 @@ function create({cloud,create:play,resume}){
    if(root.RemnantEffects.DEFINITIONS[part?.type]){
     const name=part.name||root.RemnantEffects.DEFINITIONS[part.type].name;
     const tail=keys.slice(i+1).join('.');
-    const label=({healthRatioOverride:'Máu tối đa mỗi lượt',applicationChance:'Xác suất nhận (%)'})[tail]||describe(tail);
+    const label=effectLabels[part.type]?.[tail]||({healthRatioOverride:'Máu tối đa mỗi lượt',healthRatio:'Tỉ lệ Máu tối đa',applicationChance:'Xác suất nhận (%)',scale:'Hệ số Nội lực',killHeal:'Hồi theo Máu tối đa khi hạ địch'})[tail]||describe(tail);
     return name+' · '+label;
    }
   }
@@ -99,7 +145,7 @@ function create({cloud,create:play,resume}){
  function preview(){
   const k=actor.key,draft={...source.values[k]};
   for(const [path,v] of Object.entries(changes[k]||{})){
-   if(v===original(k,path))delete draft[path];
+   if(v===nativeValue(k,path))delete draft[path];
    else draft[path]=v;
   }
   if(skill)return previewSkill(draft);
@@ -112,27 +158,33 @@ function create({cloud,create:play,resume}){
  }
  function drawSkills(){
   const s=skill,ranks=Array.from({length:s.ranks},(_,i)=>i+1);
-  const paths=[...new Set(ranks.flatMap(i=>Object.keys(s.defaults[i])))];
+  const unit=s.raw(1);
+  // Legacy fields remain in older server snapshots but have no combat effect.
+  const paths=[...new Set(ranks.flatMap(i=>Object.keys(s.defaults[i])))].filter(k=>
+   !(k==='buffs.0.power'&&unit.buffs?.[0]?.type==='goldMane')&&
+   !(k==='shieldTurns'&&unit.id==='npc-darkSorcerer-ward'));
   const order=k=>k==='cost'?0:k==='cd'?1:2;paths.sort((a,b)=>order(a)-order(b));
-  const unit=s.raw(1),details=[unit.activation==='passive'?'Nội tại':unit.type==='bonus'?'Bonus Action':'Action',({cone:'Hình nón',line:'Đường thẳng',semicircle:'Nửa vòng tròn'})[unit.shape],unit.radius?'R '+unit.radius+' m':''].filter(Boolean);
+  const action=unit.activation==='passive'?'Nội tại':R.skillMetadata(unit).resource;
+  const ranges=ranks.map(i=>rangeText(s.raw(i)));
   return `<div class="dev-skills">${actor.skills.map(n=>`<button data-skill="${n.key}" title="${esc(n.name)}" aria-label="${esc(n.name)}" aria-pressed="${n===s}">${R.skillIconHTML(n.raw(1))}<small>${n.id==='attack'?'Đánh':type==='m'?n.raw(1).activation==='passive'?'NT':'Kỹ năng':'Lv.'+n.level}</small></button>`).join('')}</div>
-   <div class="dev-section"><div><h3>${esc(s.name)}</h3><small>${esc(details.join(' · '))} · ${type==='m'?'Lv.'+actor.min:s.id==='attack'?'Đánh thường':'Mở tại Lv.'+s.level}</small></div><small>Khóa tầm, cơ chế và cấp yêu cầu</small></div>
+   <div class="dev-section"><div><h3>${esc(s.name)}</h3><small>${esc(action)} · ${type==='m'?'Gốc Lv.'+actor.min:s.id==='attack'?'Đánh thường':'Mở tại Lv.'+s.level}</small></div><small>Khóa tầm, cơ chế và cấp yêu cầu</small></div>
    <section class="dev-description-card" aria-label="Mô tả kỹ năng">
-    <div class="dev-description-heading"><h4>Mô tả kỹ năng</h4>
+    <div class="dev-description-heading"><h4>${esc(s.name)}</h4>
     ${s.ranks>1?`<nav aria-label="Bậc xem trước">${ranks.map(i=>`<button data-rank="${i}" aria-label="Xem bậc ${i}">${i}</button>`).join('')}</nav>`:''}
+    ${actor.min===actor.max?'':`<label>Cấp xem thử <input type="number" id="dev-level" min="${actor.min}" max="${actor.max}" value="${level}"></label>`}
     <small id="dev-reference"></small></div>
     <div id="dev-cast"></div><div id="dev-description"></div>
    </section>
    <div class="dev-scroll"><table><thead><tr><th>Thông số</th>${ranks.map(i=>`<th data-rank-column="${i}">${type==='m'?'Giá trị':'Bậc '+i}</th>`).join('')}</tr></thead>
-   <tbody>${unit.range!=null?`<tr><th>Tầm hoạt động</th>${ranks.map(i=>'<td>'+fmt(s.raw(i).range)+' m</td>').join('')}</tr>`:''}
-   ${paths.map(k=>`<tr><th>${esc(fieldLabel(k,unit))}</th>${ranks.map(i=>`<td>${k in s.defaults[i]?field(s.key+'/'+i,k):'—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
-   <p>${paths.length?'Hệ số nhân dùng số thập phân, ví dụ 0,65 tương ứng 65%. Điểm và xác suất (%) nhập trực tiếp.':'Kỹ năng này chỉ có cơ chế cố định.'}</p>`;
+   <tbody>${ranges.some(Boolean)?`<tr><th>Tầm hoạt động</th>${ranges.map((text,i)=>'<td data-rank-column="'+(i+1)+'">'+esc(text)+'</td>').join('')}</tr>`:''}
+   ${paths.map(k=>`<tr><th>${esc(fieldLabel(k,unit))}</th>${ranks.map(i=>`<td data-rank-column="${i}">${k in s.defaults[i]?field(s.key+'/'+i,k):'—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+   <p>${type==='m'&&actor.min!==actor.max?'Các ô sửa là giá trị gốc ở Lv.'+actor.min+'. Mô tả tính theo cấp xem thử. ':''}${paths.length?'Hệ số và tỉ lệ dùng số thập phân (0,65 = 65%). Điểm và ô ghi (%) nhập trực tiếp.':'Kỹ năng này chỉ có cơ chế cố định.'}</p>`;
  }
  function body(){
   $('#dev-main').innerHTML=`<div class="dev-person"><i>${portrait(actor)}</i><h2>${esc(actor.name)}</h2>
    <nav><button data-mode="stats" aria-pressed="${!skill}">Chỉ số</button><button data-mode="skills" aria-pressed="${!!skill}">Kỹ năng</button></nav></div>
    ${skill?drawSkills():drawStats()}
-   <div class="dev-tools"><button data-clear="current">Bỏ sửa mục này</button><button data-clear="default">Về mặc định</button></div>`;
+   <div class="dev-tools"><button data-clear="current">Bỏ sửa mục này</button><button data-clear="default">Về mặc định v${B.packaged.revision}</button></div>`;
   preview();footer();
  }
  function select(a){actor=a;level=Math.max(a.min,Math.min(level,a.max));skill=null;sidebar();body();}
@@ -174,7 +226,9 @@ function create({cloud,create:play,resume}){
  async function publish(){
   if(saving)return;
   const dialog=$('#dev-confirm'),patch={};
-  for(const {key,path,v} of rows())(patch[key]??={})[path]=v===original(key,path)?null:v;
+  // The server deletes an override on null. Restoring a shipped value
+  // different from the native formula must therefore send the actual number.
+  for(const {key,path,v} of rows())(patch[key]??={})[path]=v===nativeValue(key,path)?null:v;
   const password=$('#dev-password');
   if(!ticket&&!password.value){password.focus();return;}
   saving=true;password.disabled=true;dialog.querySelectorAll('button').forEach(b=>b.disabled=true);
@@ -239,7 +293,7 @@ function create({cloud,create:play,resume}){
   if(d.clear||b.id==='dev-undo'){
    if(b.id==='dev-undo')changes={};
    else for(const el of host.querySelectorAll('input[data-key]')){
-    const {key,path}=el.dataset;edit(key,path,d.clear==='default'?original(key,path):was(key,path));
+    const {key,path}=el.dataset;edit(key,path,d.clear==='default'?shippedValue(key,path):was(key,path));
    }
    feedback('');body();return;
   }

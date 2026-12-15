@@ -37,7 +37,14 @@ function register(entry,node,ranks,raw){
  for(let r=1;r<=ranks;r++)skill.defaults[r]=fields(raw(r));
  return skill;
 }
-let current={revision:0,values:{}},latest=current,queued=false;
+// The packaged revision is a complete set of overrides. Never layer it under
+// another revision: missing keys in a later snapshot are deliberate resets.
+// Keep native defaults intact for SQL validation and already-started fights.
+const packaged=root.RemnantBalanceDefaults;
+for(const row of Object.values(packaged.values))Object.freeze(row);
+Object.freeze(packaged.values);
+Object.freeze(packaged);
+let current=packaged,latest=current,queued=false;
 
 function applySkill(key,rank,obj,scale=1,changes=current.values[key+'/'+rank]){
  if(!changes)return obj;
@@ -56,6 +63,8 @@ function applySkill(key,rank,obj,scale=1,changes=current.values[key+'/'+rank]){
   if(key.startsWith('m/')&&/^(physical|magic|secondary)\.(min|max)\./.test(field))
    dst[leaf]=Math.max(0,copy(dst[leaf]+(value-original[field])*scale));
   else dst[leaf]=value;
+  // Per-skill overrides for fixed DoTs must survive effect resolution.
+  if(field==='status.healthRatio'&&root.RemnantEffects.DEFINITIONS[dst.type]?.fixedDamage)dst.healthRatioOverride=value;
  }
  return out;
 }
@@ -122,10 +131,17 @@ W.enemyStats=(member,...args)=>{
  const pack=args[1]>1&&row&&(row['base.health']!=null||row['growth.health']!=null);
  return adjustStats(key,out.level,out,current.values,pack?out.health/nativeStats(member).health:1);
 };
-function preview(entry,level,changes){
+function preview(entry,level,changes=current.values[entry.key]){
  const raw=entry.key.startsWith('m/')?nativeStats({type:entry.key.slice(2),level}):Object.fromEntries(Object.entries(entry.base).map(([k,v])=>[k,R.round2(v+entry.growth[k]*(level-1))]));
  adjustStats(entry.key,level,raw,{[entry.key]:changes});
  raw.health=Math.floor(raw.health);raw.energy=Math.floor(raw.energy);return raw;
+}
+// NPC fields are stored relative to the lowest level. Preview the same
+// native level curve and patch as combat, even before publishing a draft.
+function previewSkill(s,rank,stats,changes){
+ const monster=s.key.startsWith('m/');
+ const unit=monster?nativeKit(stats).find(n=>n.id===s.id):s.raw(rank);
+ return applySkill(s.key,rank,{...unit,rank},monster?stats.damageScale||1:1,changes);
 }
 function bounds(key,path,base){
  if(/turns$/i.test(path))return [1,100,1];
@@ -154,6 +170,6 @@ function flush(){
 function pin(data){
  current=data;queued=current.revision!==latest.revision;
 }
-root.RemnantBalance={actors,regions,skills,names,preview,adjustStats,applySkill,bounds,accept,flush,pin,
+root.RemnantBalance={packaged,actors,regions,skills,names,preview,previewSkill,adjustStats,applySkill,bounds,accept,flush,pin,
  get current(){return current;},get revision(){return current.revision;},get latest(){return latest;},get pending(){return queued;}};
 })(globalThis);
