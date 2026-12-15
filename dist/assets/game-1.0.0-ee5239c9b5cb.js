@@ -19714,15 +19714,37 @@ function instrument(ctx,name){
    }
    break;
   }
-  case 'coins':
-   for(const at of [0,.156]){
-    air(at,.29,540,1610,.67,.26);
-    for(let i=0;i<8;i++){
-     const f=1160+noise()*440,t=at+i*.014;
-     note(t,f,.145,.116,11);note(t,f*2.43,.086,.052);air(t,.04,4700,1700,.092);
+  case 'coins':case 'coins2':case 'coins3':{
+   // A small set of discs, with shorter rings where cloth damps the edges.
+   seed+=name==='coins2'?317:name==='coins3'?857:0;
+   const discs=[1750,2130,2590,3140,3690,4410];
+   function clink(at,gain,ring){
+    const i=Math.floor((noise()+1)*3),j=(i+1+Math.floor((noise()+1)*2.5))%6;
+    air(at,.013,5450,2300,gain*.32,.025);
+    air(at,.031,1480,550,gain*.24,.045);
+    for(const k of [i,j]){
+     const f=discs[k]*(1+noise()*.009),g=gain*(k===i?1:.67);
+     const len=ring*(k===i?1:.58);
+     note(at,f,len,g*.49);
+     note(at,f*1.714,len*.64,g*.32);
+     note(at,f*2.36,len*.43,g*.14);
     }
    }
+   // The contents slide, bunch up at each reversal, then settle one by one.
+   const turn=.178+noise()*.021;
+   for(const [at,weight] of [[0,.86],[turn,1]]){
+    air(at,.195,580,1360,.19*weight,.24);
+    air(at+.036,.098,370,165,.43*weight,.085);
+    air(at+.044,.083,940,510,.24*weight,.12);
+    for(const [offset,g] of [[.008,.16],[.027,.31],[.042,.74],[.047,.55],[.054,1],[.066,.58],[.081,.73],[.104,.39],[.132,.24]]){
+     clink(at+offset+noise()*.004,weight*g*(1+noise()*.16),g===1 ? .175 : .077+noise()*.03);
+    }
+   }
+   clink(turn+.174,.43,.14);
+   clink(turn+.236+noise()*.015,.23,.106);
+   clink(turn+.316+noise()*.02,.12,.074);
    break;
+  }
   case 'forge':
    for(const [t,f] of [[0,358],[.205,420],[.415,352]]){
     thump(t,102,.52);steel(t,f,.51);note(t,f*2.09,.49,.21);
@@ -20807,7 +20829,7 @@ const zagreusFX={
  'zagreus-magnet':['fetter',.45,.81]
 };
 function mixer(ctx){
- let variant=0;
+ let variant=0,purseIndex=0;
  const cache=new Map(),recent=new Map(),bus={},playing=new Set(),master=ctx.createGain(),limiter=ctx.createDynamicsCompressor();
  limiter.threshold.value=-13;limiter.ratio.value=6;limiter.attack.value=.003;limiter.release.value=.18;
  master.connect(limiter).connect(ctx.destination);
@@ -20832,7 +20854,8 @@ function mixer(ctx){
   if(gap&&now-(recent.get(group)??-Infinity)<gap)return;
   if(gap)recent.set(group,now);
   const src=ctx.createBufferSource(),vol=ctx.createGain();
-  src.buffer=get(id);src.playbackRate.value=(id.startsWith('lute')||id==='herbMark'||id==='zagPip'||id==='dreamMark'||id==='dreamMadness')?pitch:pitch*([.961,.985,1,1.025,1.043][(variant++*3)%5]);
+  src.buffer=get(id==='coins'?['coins','coins2','coins3'][purseIndex++%3]:id);
+  src.playbackRate.value=(id.startsWith('lute')||id==='herbMark'||id==='zagPip'||id==='dreamMark'||id==='dreamMadness')?pitch:pitch*([.961,.985,1,1.025,1.043][(variant++*3)%5]);
   vol.gain.value=gain;src.connect(vol);
   if(ctx.createStereoPanner){const stereo=ctx.createStereoPanner();stereo.pan.value=pan(at);
    if(arrival){
@@ -21559,7 +21582,7 @@ const feedback={
  questStart:['questStart',.4,'alerts'],questDone:['questDone',.4,'alerts'],
  level:['levelSoft',.38,'alerts',.65],learn:['skillLearn',.36],
  pickup:['gather',.34],equip:['attach',.36],unequip:['detach',.33],
- coins:['coins',.29,'ui',.13],forge:['forge',.38],forgeWin:['forgeWin',.4],forgeFail:['forgeFail',.4],
+ coins:['coins',.37,'ui',.13],forge:['forge',.38],forgeWin:['forgeWin',.4],forgeFail:['forgeFail',.4],
  chestSilver:['chestSilver',.42],chestGold:['chestGold',.45],chestDivine:['chestDivine',.48],
  friendPing:['friendPing',.31,'alerts'],partyPing:['partyPing',.31,'alerts'],matchPing:['matchPing',.34,'alerts']
 };
