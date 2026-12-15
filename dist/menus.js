@@ -23,8 +23,66 @@
       if(badge)button.append(badge);
     });
   }
+  // Keep one set of navigation buttons, including the live ribbons and server actions.
+  function compactNavigation(){
+    const compact=root.matchMedia('(max-width:950px), (max-height:540px) and (max-width:1200px)');
+    const nav=$('.app-navigation'),drawer=document.createElement('dialog');
+    drawer.id='journey-menu';
+    drawer.setAttribute('aria-label','Điều hướng');
+    drawer.innerHTML='<button type="button" class="journey-close" aria-label="Đóng menu" autofocus>×</button>';
+    nav.before(drawer);
+    const toggle=document.createElement('button');
+    toggle.id='journey-toggle';
+    toggle.type='button';
+    toggle.setAttribute('aria-controls',drawer.id);
+    toggle.setAttribute('aria-haspopup','dialog');
+    toggle.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 5h20M2 12h20M2 19h20"/></svg>Menu';
+    $('.topbar').prepend(toggle);
+    function close(){
+      if(drawer.open)drawer.close();
+      toggle.setAttribute('aria-expanded','false');
+    }
+    const testBar=$('#test-session-bar');
+    function sync(){
+      close();
+      if(compact.matches){
+        drawer.append(nav);
+        if(testBar)nav.append(testBar);
+      }else{
+        drawer.after(nav);
+        if(testBar)$('.topbar').after(testBar);
+      }
+    }
+    sync();
+    compact.addEventListener('change',sync);
+    toggle.onclick=()=>{drawer.showModal();drawer.scrollTop=0;toggle.setAttribute('aria-expanded','true');};
+    drawer.addEventListener('close',()=>toggle.setAttribute('aria-expanded','false'));
+    drawer.addEventListener('click',e=>{
+      if(e.target===drawer||e.target.closest('button:enabled:not(#test-apply-level)'))close();
+    },true);
+    const tracker=$('#world-quest-tracker');
+    if(tracker){
+      const flag=document.createElement('button');
+      flag.id='tracker-toggle';
+      flag.type='button';
+      flag.setAttribute('aria-controls',tracker.id);
+      function setOpen(open){
+        flag.setAttribute('aria-expanded',String(open));
+        flag.textContent=open?'Thu gọn ↑':'⚑ Nhiệm vụ';
+      }
+      setOpen(true);
+      flag.onclick=()=>setOpen(flag.getAttribute('aria-expanded')!=='true');
+      tracker.before(flag);
+    }
+    return function navigate(){
+      if(!compact.matches)return;
+      close();
+      root.scrollTo(0,0);
+    };
+  }
   function createMenus(bridge){
     prepareNavigation();
+    const resetMobileView=compactNavigation();
     const friends=root.RemnantFriends.create(bridge);
     // Current scripts also support a cached document from before class switching.
     if(!$('#change-class'))$('#skill-reset-control').insertAdjacentHTML('beforebegin',`<span id="class-change-control" tabindex="0" data-tooltip-heading="Đổi class" data-tooltip="Lần đầu miễn phí; các lần sau 10,000 Relz"><button id="change-class" class="skill-reset-button" type="button" aria-label="Đổi class" aria-haspopup="dialog" aria-controls="class-change-dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4"/></svg></button></span>`);
@@ -40,6 +98,7 @@
       if(bridge.busy()){bridge.notify('Hãy chờ hành động hiện tại kết thúc.');return;}
       closeSkill();closeSkillReset(false);closeClassChange(false);
       if(view!==next&&next!=='battle'&&view!=='battle')root.RemnantSFX?.cue(next==='exploration'?'menuClose':'menuOpen');
+      if(view!==next)resetMobileView();
       view=next;
       for(const id of ['character','companions','skills','inventory','quests','friends','battle','exploration','ranked'])$('#'+id+'-view').hidden=id!==next;
       document.querySelectorAll('[data-view]').forEach(button=>{button.classList.toggle('nav-current',button.dataset.view===next);button.setAttribute('aria-current',button.dataset.view===next?'page':'false');});

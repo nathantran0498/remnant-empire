@@ -52,7 +52,7 @@ function create(bridge){
  function viewport(){const d=W.dimensions(zone);return {w:Math.min(d.width,width/scale),h:Math.min(d.height,height/scale)};}
  function clampCamera(){const v=viewport(),d=W.dimensions(zone);camera.x=clamp(camera.x,0,d.width-v.w);camera.y=clamp(camera.y,0,d.height-v.h);}
  function center(){manualCamera=false;const v=viewport();camera={x:player.x-v.w/2,y:player.y-v.h/2};clampCamera();}
- function resize(){const rect=frameEl.getBoundingClientRect();width=Math.max(1,rect.width||1200);height=Math.max(300,rect.height||720);scale=zone?.tomb?width/W.dimensions(zone).width:width<600?32:44;const dpr=Math.min(root.devicePixelRatio||1,2);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);vignette=null;g.setTransform(dpr,0,0,dpr,0,0);if(zone){clampCamera();render();}}
+ function resize(){const rect=frameEl.getBoundingClientRect();if(!rect.width||!rect.height)return;width=frameEl.clientWidth;height=frameEl.clientHeight;scale=zone?.tomb?width/W.dimensions(zone).width:width<600?32:44;const dpr=Math.min(root.devicePixelRatio||1,2);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);vignette=null;g.setTransform(dpr,0,0,dpr,0,0);if(zone){if(manualCamera||!player)clampCamera();else center();render();}}
  function syncQuestBoss(){if(zone?.id!=='frontier')return;const active=bridge.profile().quests?.entries?.['frontier-bear']?.status==='active';zone.encounters=zone.encounters.map(e=>{if(e.id!==W.FRONTIER_MINIBOSS.id||!!e.questId===active)return e;const {questId,...boss}=e;return active?{...boss,questId:'frontier-bear'}:boss;});}
  function entities(wallNow=globalThis.RemnantClock.now()){syncQuestBoss();return [...(zone.devices||[]),...Q.worldPoints(bridge.profile(),zone.id).map(e=>({...e,kind:'questpoint'})),...(zone.portals||[]).map(e=>({...e,kind:'portal'})),...zone.npcs.map(e=>({...e,kind:'npc'})),...zone.encounters.filter(e=>W.encounterAvailable(state,zone.id,e,wallNow)).map(e=>({...(zone.dungeon&&bridge.party?.running?bridge.party.preview(e.tombStage):W.encounterForLevel(zone,e,bridge.profile().level)),kind:'encounter'})),...(zone.chests||[]).filter(e=>!state.collected.includes(e.id)&&e.stage<=W.dungeonStage(state)).map(e=>({...e,kind:'chest'})),...zone.resources.filter(e=>!state.collected.includes(e.id)).map(e=>({...e,kind:'resource'}))];}
  function setText(node,value){if(node.textContent!==value)node.textContent=value;}
@@ -433,7 +433,7 @@ function create(bridge){
   while(path.length&&budget>0){const p=path[0],d=Math.hypot(p.x-player.x,p.y-player.y),travelled=Math.min(d,budget);player.fxRear=p.y-player.y<-.02;player.fxFacing=p.x-player.x<-.001?-1:p.x-player.x>.001?1:player.fxFacing||1;if(d<=budget){player={...player,...p};path.shift();budget-=d;}else{player.x+=(p.x-player.x)/d*budget;player.y+=(p.y-player.y)/d*budget;budget=0;}walking+=travelled/2.2;if(travelled>0)walkingSinceSave=true;}
   if(walking>previousGait)root.RemnantSFX.footsteps(zone.id,previousGait,walking);
   if(!path.length&&destination)arrive();
-  const v=viewport(),edge=40,pan=9*dt;let panning=!!panGesture?.dragging;if(pointer&&!panGesture){if(pointer.x<edge){camera.x-=pan*(1-pointer.x/edge);panning=true;}if(pointer.x>width-edge){camera.x+=pan*(1-(width-pointer.x)/edge);panning=true;}if(pointer.y<edge){camera.y-=pan*(1-pointer.y/edge);panning=true;}if(pointer.y>height-edge){camera.y+=pan*(1-(height-pointer.y)/edge);panning=true;}}
+  const v=viewport(),edge=40,pan=13*dt;let panning=!!panGesture?.dragging;if(pointer&&!panGesture){if(pointer.x<edge){camera.x-=pan*(1-pointer.x/edge);panning=true;}if(pointer.x>width-edge){camera.x+=pan*(1-(width-pointer.x)/edge);panning=true;}if(pointer.y<edge){camera.y-=pan*(1-pointer.y/edge);panning=true;}if(pointer.y>height-edge){camera.y+=pan*(1-(height-pointer.y)/edge);panning=true;}}
   if(path.length&&!manualCamera&&!panning&&(player.x<camera.x+2||player.x>camera.x+v.w-2||player.y<camera.y+2||player.y>camera.y+v.h-2))center();clampCamera();if(walkingSinceSave){saveClock+=dt;if(saveClock>=1||!path.length)persist();}
  }
  root.RemnantClock.onBackground(now=>{
@@ -585,10 +585,31 @@ function create(bridge){
  function canPan(){return !storyLocked&&visible&&zone&&drawer.hidden&&modal.hidden&&mini.hidden&&$('#character-screen').hidden;}
  function endPan(){const gesture=panGesture;panGesture=null;pointer=null;frameEl.classList.remove('map-dragging');if(gesture)try{if(frameEl.hasPointerCapture?.(gesture.id))frameEl.releasePointerCapture(gesture.id);}catch{/* The pointer may already have been released. */}}
  function cancelPan(){endPan();suppressPanClick=false;}
- frameEl.addEventListener('pointerdown',event=>{if(event.button!==0||event.isPrimary===false||!canPan()||panGesture)return;if(event.target!==canvas&&event.target!==frameEl&&!event.target.closest('[data-world-entity]'))return;suppressPanClick=false;panGesture={id:event.pointerId,x:event.clientX,y:event.clientY,camera:{...camera},dragging:false};});
- frameEl.addEventListener('pointermove',event=>{if(panGesture&&event.pointerId===panGesture.id){const dx=event.clientX-panGesture.x,dy=event.clientY-panGesture.y;if(!panGesture.dragging&&Math.hypot(dx,dy)>=6){panGesture.dragging=true;suppressPanClick=true;manualCamera=true;root.RemnantUI.hideTooltip();frameEl.classList.add('map-dragging');try{frameEl.setPointerCapture?.(event.pointerId);}catch{/* Synthetic or cancelled pointer. */}}if(panGesture.dragging){event.preventDefault();pointer=null;camera.x=panGesture.camera.x-dx/scale;camera.y=panGesture.camera.y-dy/scale;clampCamera();render();}return;}const r=frameEl.getBoundingClientRect();pointer={x:event.clientX-r.left,y:event.clientY-r.top};});
+ frameEl.addEventListener('pointerdown',event=>{if(event.button!==0||event.isPrimary===false||!canPan()||panGesture)return;if(event.target!==canvas&&event.target!==frameEl&&!event.target.closest('[data-world-entity]'))return;suppressPanClick=false;panGesture={id:event.pointerId,x:event.clientX,y:event.clientY,dragging:false};});
+ frameEl.addEventListener('pointermove',event=>{
+  if(!panGesture){
+   if(event.pointerType==='mouse'){
+    const r=frameEl.getBoundingClientRect();
+    pointer={x:event.clientX-r.left,y:event.clientY-r.top};
+   }
+   return;
+  }
+  if(event.pointerId!==panGesture.id)return;
+  const delta=root.RemnantUI.panStep(panGesture,event);
+  if(!delta)return;
+  if(!panGesture.dragging){
+   panGesture.dragging=true;suppressPanClick=true;manualCamera=true;
+   root.RemnantUI.hideTooltip();frameEl.classList.add('map-dragging');
+   try{frameEl.setPointerCapture?.(event.pointerId);}catch{/* Synthetic or cancelled pointer. */}
+  }
+  event.preventDefault();pointer=null;
+  // The exploration frame already draws the terrain and repositions the markers.
+  camera.x-=delta.x/scale;
+  camera.y-=delta.y/scale;
+  clampCamera();
+ });
  frameEl.addEventListener('pointerup',event=>{if(panGesture&&event.pointerId===panGesture.id)endPan();});
- for(const type of ['pointercancel','lostpointercapture'])frameEl.addEventListener(type,event=>{if(panGesture&&event.pointerId===panGesture.id)endPan();});
+ for(const type of ['pointercancel','lostpointercapture'])frameEl.addEventListener(type,event=>{if(event.type==='lostpointercapture'&&event.target!==frameEl)return;if(panGesture&&event.pointerId===panGesture.id)endPan();});
  frameEl.addEventListener('pointerleave',()=>{pointer=null;if(panGesture&&!panGesture.dragging)endPan();});
  frameEl.addEventListener('click',event=>{if(!suppressPanClick)return;suppressPanClick=false;if(event.detail!==0){event.preventDefault();event.stopImmediatePropagation();}},true);
  frameEl.addEventListener('dragstart',event=>event.preventDefault());addEventListener('blur',cancelPan);

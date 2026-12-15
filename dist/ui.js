@@ -1,6 +1,16 @@
 (function(root){
   'use strict';
   const $=selector=>document.querySelector(selector),surfaces=new Map(),selects=new Map();
+  // Work in CSS pixels. Incremental deltas discard overshoot at a map boundary,
+  // so reversing the gesture immediately moves the camera back into the map.
+  function panStep(gesture,event){
+    const dx=event.clientX-gesture.x,dy=event.clientY-gesture.y;
+    if(!gesture.dragging&&Math.hypot(dx,dy)<6)return null;
+    gesture.x=event.clientX;
+    gesture.y=event.clientY;
+    const gain=event.pointerType==='touch'?1.35:1.2;
+    return {x:dx*gain,y:dy*gain};
+  }
   const combatAmount=value=>Number.isFinite(Number(value))&&Number(value)>0?Math.max(1,Math.floor(Number(value))):0;
   function healthText(unit={}){const state=healthBarState(unit);return `${state.hp} / ${state.maxhp}${state.shield?` +${state.shield}`:''}`;}
   function healthBarState(unit={}){
@@ -170,5 +180,5 @@
   definition.addEventListener('mouseenter',()=>{clearTimeout(definitionTimer);clearTimeout(tooltipTimer);document.dispatchEvent(new CustomEvent('remnant-definition-enter'));});definition.addEventListener('mouseleave',event=>{hideDefinition();if(!tooltip.contains(event.relatedTarget)&&!definition.contains(event.relatedTarget)&&!tooltipPinned)scheduleTooltipClose();document.dispatchEvent(new CustomEvent('remnant-definition-leave',{detail:event.relatedTarget}));});
   new MutationObserver(()=>{if(definitionAnchor&&hidden(definitionAnchor))hideDefinition();}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
   addEventListener('resize',hideDefinition);addEventListener('scroll',event=>{if(!event.target.closest?.('#definition-bubble,#game-tooltip'))hideDefinition();},true);
-  root.RemnantUI={combatAmount,healthText,healthBarState,renderHealthMeter,drawHealthBar,hideTooltip,showTooltip,refreshTooltip,syncSelect,registerPopup,announcePopup,openModal,closeModal};
+  root.RemnantUI={panStep,combatAmount,healthText,healthBarState,renderHealthMeter,drawHealthBar,hideTooltip,showTooltip,refreshTooltip,syncSelect,registerPopup,announcePopup,openModal,closeModal};
 })(globalThis);
