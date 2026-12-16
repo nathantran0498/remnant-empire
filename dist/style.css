@@ -2199,6 +2199,7 @@ html.battle-expanded main#battle-view{
 #record-panel header{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:16px 18px;background:linear-gradient(110deg,#304534,#192d24);border-radius:10px 10px 0 0}
 #record-panel h2{font-size:17px;color:#f1d69d;margin:0}
 #record-panel article{display:flex;align-items:center;gap:14px;padding:14px 18px;color:#eae8d9;font-size:13px}
+.companion-record-note{margin:0;padding:10px 15px;color:#c2d6ba;font-size:12px}
 .record-layout article{border-top:1px solid #3b5142}
 #record-panel article:focus{outline:2px solid #f1d69d;outline-offset:-3px}
 #record-panel article p{margin:3px 0 0;font-size:12px;color:#b8c9bc;line-height:1.6}
@@ -2647,3 +2648,29 @@ html.battle-expanded main#battle-view{
  #dev-desk [data-rank]{min-width:32px;min-height:34px}
  #dev-desk .dev-description-heading nav{gap:5px}
 }
+
+/* The guide leaves the map, drag targets and combat inputs interactive. */
+#first-journey{position:fixed;inset:0;z-index:20000;pointer-events:none;color:#fff1c6;text-align:left}
+#first-journey [hidden],#first-journey[hidden],#first-journey.collapsed>:not(.fj-show),#first-journey:not(.collapsed) .fj-show{display:none!important}
+#first-journey aside,#first-journey .fj-show{position:fixed;pointer-events:auto;background:radial-gradient(ellipse at 95% 0%,#354833,transparent 68%),linear-gradient(130deg,#122d29,#0d211e);border:1px solid #e5be6d;box-shadow:0 8px 28px #06120fcc,inset 0 0 0 3px #11251f,inset 0 0 0 4px #c5a66040;border-radius:12px}
+#first-journey aside{box-sizing:border-box;width:min(315px,calc(100vw - 24px));padding:12px 16px 13px;max-height:calc(100dvh - 24px);overflow:auto}
+#first-journey header,#first-journey footer{display:flex;align-items:center;gap:8px}
+#first-journey header{color:#efcb7b;font-size:11px;text-transform:uppercase;letter-spacing:1.15px}
+#first-journey header span{font-size:19px;line-height:1;text-shadow:0 0 12px #ffc13a}
+#first-journey button{min-width:0;min-height:0;color:#c1cfbb;background:none;border:0;box-shadow:none;font-size:12px;padding:5px 0;line-height:1.25}
+#first-journey button:hover{color:white;text-decoration:underline}
+#first-journey header button{margin-left:auto;font-size:19px;padding:0 6px}
+#first-journey .fj-show{right:14px;top:64px;padding:10px 14px;color:#ffdc8a}
+.fj-progress{height:3px;margin:6px 0 10px;background:linear-gradient(to right,#edbf62 var(--done),#4f6153 var(--done));mask:repeating-linear-gradient(90deg,black 0 calc(100% / 6 - 3px),transparent 0 calc(100% / 6))}
+#first-journey h3{font-size:18px;line-height:1.25;margin:0;color:#ffefc5}
+#first-journey p{font-size:14px;line-height:1.45;color:#e1e9de;margin:5px 0 9px}
+#first-journey footer button:last-child{background:linear-gradient(#ffe4a2,#d8ac59);color:#202b21;font-weight:800;padding:7px 13px;margin-left:auto;border-radius:6px}
+.fj-focus,.fj-drop{position:fixed;outline:2px solid #ffdb70;box-shadow:0 0 0 3px #392604a3,inset 0 0 10px #ffc44a63;animation:fj-glow 1.45s ease-in-out infinite alternate;border-radius:9px}
+.fj-focus:before,.fj-drop:before{content:"";position:absolute;left:calc(50% - 7px);top:-22px;width:14px;height:14px;background:#ffe28e;clip-path:polygon(0 0,50% 32%,100% 0,50% 100%);animation:fj-bob 850ms ease infinite alternate}
+.fj-focus.pin{border-radius:50%;outline-style:dashed}
+.fj-hand{position:fixed;margin:-14px;width:28px;height:28px;display:grid;place-items:center;background:#eacc83;color:#10322b;border-radius:50%;box-shadow:0 0 18px #ffcc58;animation:fj-drag 2.1s ease infinite}
+@keyframes fj-glow{to{box-shadow:0 0 0 4px #c9913988,0 0 17px 4px #ffc0338c,inset 0 0 8px #fbdb8988}}
+@keyframes fj-bob{to{transform:translateY(5px)}}
+@keyframes fj-drag{0%,100%{opacity:0}16%{opacity:1;transform:translate(0,0)}75%,95%{transform:translate(var(--dx),var(--dy));opacity:1}}
+@media(max-width:759px),(max-height:560px){#first-journey aside{padding:8px 13px}#first-journey h3{font-size:16px}#first-journey p{font-size:13px;margin:4px 0}#first-journey .fj-progress{margin:3px 0 6px}}
+@media(prefers-reduced-motion:reduce){#first-journey * ,#first-journey *:before{animation:none!important}#first-journey .fj-hand{display:none}}

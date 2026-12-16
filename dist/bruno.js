@@ -6,6 +6,21 @@ const fx=(ctx,source,target,key)=>ctx.emit?.('companionSkillFX',{source,target,s
 const direct=skill=>!!R.damageTypeOf(skill)&&skill.kind!=='trap'&&!skill.brunoIndirect;
 const single=skill=>direct(skill)&&!R.isArea(skill);
 const hostile=skill=>skill.activation!=='item'&&!skill.brunoIndirect&&skill.type!=='reaction'&&(!!R.damageTypeOf(skill)||!!skill.casterField||skill.kind==='enemy'||skill.aura&&E.DEFINITIONS[skill.aura.type]?.polarity==='negative');
+function onDodge(unit,ctx){
+ if(!unit.passives.hookOpportunity||R.cooldownRemaining(unit.passiveCooldowns.hookOpportunity,unit.turnCount))return;
+ const nodes=root.RemnantCompanions.nodesFor('bruno');
+ const cooling=nodes.filter(n=>n.activation==='active'&&R.cooldownRemaining(unit.cooldowns[n.id],unit.turnCount)>0);
+ if(!cooling.length)return;
+ const skill=cooling.length===1?cooling[0]:cooling[R.rollInt(0,cooling.length-1,ctx.random)];
+ const cd=unit.cooldowns[skill.id];
+ // The displayed count is capped by duration on the turn the skill was cast.
+ cd.readyTurn--;
+ cd.duration--;
+ const passive=nodes.find(n=>n.id==='bruno-opportunity');
+ unit.passiveCooldowns.hookOpportunity=R.createCooldown(unit.turnCount,passive.get(1).cd);
+ fx(ctx,unit,unit,'opportunity');
+ ctx.log?.(`${unit.name} · ${passive.name} giảm 1 lượt hồi chiêu của ${skill.name}.`);
+}
 function stat(unit,key,value){const s=unit.statuses||{},b=unit.buffs||{};if(key==='accuracy'){const loss=Math.max(s.brunoIntimidate?.accuracy||0,s.brunoBlur?.accuracy||0);if(loss)value=Math.max(1,value-loss);}if(key==='speed'&&s.brunoIntimidate)value*=.75;if(key==='armor'&&s.brunoShatter)value*=1-s.brunoShatter.power;if(key==='evasion'&&s.brunoShatter)value=Math.max(0,value-s.brunoShatter.evasion);if(key==='strength'&&b.brunoVictory)value*=1+b.brunoVictory.power;if(key==='armorPenetration')value+=b.brunoPierce?.amount||0;return value;}
 function skillFor(unit,skill){if(!skill||skill.brunoRangeFor===unit?.id||!unit?.statuses?.brunoBlur||!hostile(skill)||!skill.range||skill.kind==='self'&&!skill.shape)return skill;return {...skill,brunoRangeFor:unit.id,range:skill.range<1.5?skill.range:Math.max(1.5,skill.range*(1-unit.statuses.brunoBlur.power))};}
 function singleReason(source,skill,target){const t=source?.statuses?.brunoTaunt;if(!t||!hostile(skill)||R.isArea(skill)||!target)return '';return target.id!==t.sourceId?'Khiêu Khích: chỉ có thể tấn công '+(t.sourceName||'Bruno')+'.':'';}
@@ -79,5 +94,5 @@ function renderFX(g,e,p,S){if(!e.brunoExtra)return;const key=e.brunoExtra,a={x:e
  else if(key==='shatter'){g.strokeStyle='#8dcff4';for(let i=0;i<8;i++){const angle=i*Math.PI/4,r=12+28*p;g.save();g.rotate(angle);g.beginPath();g.moveTo(r,0);g.lineTo(r+9,-5);g.lineTo(r+5,7);g.closePath();g.stroke();g.restore();}g.strokeStyle='#ffe0a0';g.beginPath();g.moveTo(-25,22);g.lineTo(26,-26);g.stroke();}
  else if(key==='riposte'){g.lineWidth=3;ring(25,-2.8,.4);g.strokeStyle='#a8defb';g.beginPath();g.moveTo(-24,18);g.quadraticCurveTo(7,-20,28,-17);g.moveTo(-17,-23);g.lineTo(19,24);g.stroke();for(let i=0;i<8;i++){g.rotate(Math.PI/4);g.strokeStyle='#f5d58c';g.beginPath();g.moveTo(9+10*p,0);g.lineTo(16+14*p,0);g.stroke();}}
  g.restore();}
-root.RemnantBruno={stat,skillFor,singleReason,castReason,beginCast,finishCast,tauntBonus,openingIgnore,hitPrep,afterHit,defeated,intercept,finishIntercept,beginTurn,endTurn,sync,aiValue,effectDescription,body,draw,renderFX};
+root.RemnantBruno={onDodge,stat,skillFor,singleReason,castReason,beginCast,finishCast,tauntBonus,openingIgnore,hitPrep,afterHit,defeated,intercept,finishIntercept,beginTurn,endTurn,sync,aiValue,effectDescription,body,draw,renderFX};
 })(globalThis);

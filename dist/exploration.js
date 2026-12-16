@@ -198,7 +198,7 @@ function create(bridge){
 
  function setVisible(value){cancelPan();visible=value;if(!value){path=[];destination=null;pointer=null;if(state)persist();closeModal();mini.hidden=true;drawer.hidden=true;return;}if(!ensure())return;resize();if(!running){running=true;lastNow=performance.now();requestAnimationFrame(frame);}}
  function closeModal(){modal.hidden=true;selectedEntity=null;if(focusReturn?.isConnected)focusReturn.focus();}
- function openModal(e){if(storyLocked)return;if(e.kind==='npc'&&Q.recordTalk(bridge.profile(),e.id))persist();cancelPan();path=[];destination=null;selectedEntity=e;focusReturn=document.activeElement;root.RemnantUI.announcePopup('world-modal');modal.hidden=false;const body=$('#world-modal-content');body.parentElement.classList.remove('shop-wide');
+ function openModal(e){if(storyLocked)return;if(e.kind==='npc'&&Q.recordTalk(bridge.profile(),e.id))persist();cancelPan();path=[];destination=null;selectedEntity=e;modal.dataset.guideEntity=e.id;focusReturn=document.activeElement;root.RemnantUI.announcePopup('world-modal');modal.hidden=false;const body=$('#world-modal-content');body.parentElement.classList.remove('shop-wide');
   if(e.kind==='mechanism'){closeModal();triggerDevice(e.id);return;}
   if(e.kind==='chest'){dungeonChest(body,e);return;}
   if(e.kind==='npc'&&W.dungeonForNPC(e.id)){dungeonDialogue(body,e);return;}
@@ -546,6 +546,7 @@ function create(bridge){
   if(inView(player))actors.push({y:player.y,player:true});
   for(const friend of bridge.party?.positions(zone,now)||[])if(inView(friend))actors.push({friend,y:friend.y});
   actors.sort((a,b)=>a.y-b.y);
+  root.RemnantTutorial.paint(g,zone,player,path,destination,now);
   const standing=actors.filter(a=>a.friend||a.player||a.entity.kind==='npc'||a.entity.kind==='encounter').map(a=>a.friend||a.entity||player);
   let actorIndex=0;
   function drawActor(item){
@@ -572,7 +573,7 @@ function create(bridge){
    if(actor.x<camera.x||actor.x>camera.x+v.w||actor.y<camera.y||actor.y>camera.y+v.h+1.65)continue;
    const profile=item.player?bridge.profile():null;
    const top=root.RemnantAchievements.paint(g,item.player?profile.achievements?.title:actor.titleId,
-    item.player?profile.name:actor.handle,actor.x,actor.y,scale,camera,v,item.player,item.friend?.battle);
+    item.player?profile.name:actor.handle,actor.x,actor.y,scale,camera,v,item.player,item.friend?.battle,root.RemnantVFX?.reduced?.()?0:now);
    if(item.friend?.battle)bridge.party.paintBattle(g,actor.x,top,now);
   }
  }
@@ -659,7 +660,7 @@ function create(bridge){
    else if(Math.hypot(player.x-at.x,player.y-at.y)>.15){path=[at];destination=null;}
   }
  }
- return {teamMap,encounterMember,setStoryLocked(value){storyLocked=value;cancelPan();path=[];destination=null;pointer=null;drawer.hidden=true;mini.hidden=true;closeModal();},flush:persist,showLocations,showTestLocations,enterZone,testTeleport(id){if(bridge.profile()?.testServer!==true||bridge.travelReason?.())return false;return enterZone(id,{testTeleport:true});},recall(){return travelToCoach(root.RemnantEconomy.recallTarget(bridge.profile()).id);},setVisible,bag,reset,complete,interact,go,step(dt){update(dt);render();},get state(){ensure();return state;},get position(){return {x:player.x,y:player.y};},get camera(){return {...camera};},get zone(){ensure();return zone;},get currentZone(){ensure();return zone?.id;}};
+ return {get guideEntities(){return sceneEntities;},get walkingTo(){return destination?.id;},teamMap,encounterMember,setStoryLocked(value){storyLocked=value;cancelPan();path=[];destination=null;pointer=null;drawer.hidden=true;mini.hidden=true;closeModal();},flush:persist,showLocations,showTestLocations,enterZone,testTeleport(id){if(bridge.profile()?.testServer!==true||bridge.travelReason?.())return false;return enterZone(id,{testTeleport:true});},recall(){return travelToCoach(root.RemnantEconomy.recallTarget(bridge.profile()).id);},setVisible,bag,reset,complete,interact,go,step(dt){update(dt);render();},get state(){ensure();return state;},get position(){return {x:player.x,y:player.y};},get camera(){return {...camera};},get zone(){ensure();return zone;},get currentZone(){ensure();return zone?.id;}};
 }
 root.RemnantExplorer={create,artwork};
 })(globalThis);

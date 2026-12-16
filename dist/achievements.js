@@ -10,17 +10,17 @@ const groups=[
  ['Thành tựu ẩn','M4 10h16v11H4Z M7 10V7a5 5 0 0 1 10 0v3 M12 14v3']
 ];
 const journeys=[
- ['Bước tới rừng già','Rừng rậm Irrawa','irrowa'],
- ['Chơi với cá sấu','Đầm lầy Taxorr','taxorr'],
- ['Hậu phương vững chãi','Hậu tuyến Bolspock','bolspock'],
- ['Bên kia chiến tuyến','Tiền đồn Biên giới','frontier'],
- ['Cánh đồng hoa','Thung lũng Mawles','mawles'],
- ['Thủy động sau thác','Thủy động Mawles','mawles-cave','mawles-cave-depths'],
- ['Thôn làng bình yên','Làng Arragona','arragona'],
- ['Quái thú chờ đợi','Bách Thú Cốc','beast-vale'],
- ['Giữa nơi đồng hoang','Đồng hoang Veyrath','veyrath'],
- ['Thám hiểm thủy lực','Nhà Máy Bỏ Hoang','abandoned-factory','abandoned-factory-depths','abandoned-factory-control'],
- ['Tây tiến','Tây Thành Giao','west-relay']
+ ['Bước Tới Rừng Già','Rừng rậm Irrawa','irrowa'],
+ ['Chơi Với Cá Sấu','Đầm lầy Taxorr','taxorr'],
+ ['Hậu Phương Vững Chãi','Hậu tuyến Bolspock','bolspock'],
+ ['Bên Kia Chiến Tuyến','Tiền đồn Biên giới','frontier'],
+ ['Cánh Đồng Hoa','Thung lũng Mawles','mawles'],
+ ['Thủy Động Sau Thác','Thủy động Mawles','mawles-cave','mawles-cave-depths'],
+ ['Thôn Làng Bình Yên','Làng Arragona','arragona'],
+ ['Quái Thú Chờ Đợi','Bách Thú Cốc','beast-vale'],
+ ['Giữa Nơi Đồng Hoang','Đồng hoang Veyrath','veyrath'],
+ ['Thám Hiểm Thủy Lực','Nhà Máy Bỏ Hoang','abandoned-factory','abandoned-factory-depths','abandoned-factory-control'],
+ ['Tây Tiến','Tây Thành Giao','west-relay']
 ];
 const all=[];
 function add(group,key,goal,name,description,title='',zones=null){
@@ -31,15 +31,29 @@ for(const [name,area,...zones] of journeys)add(0,zones[0],zones.length,name,
 function series(group,key,goals,names,action,title){
  goals.forEach((goal,i)=>add(group,key,goal,names[i],action.replace('#',goal),i===goals.length-1?title:''));
 }
-series(1,'kills',[100,500,2000],['Nhập nghề thợ săn','Khuynh đảo chốn thành','Chấn động thiên hạ'],'Tiêu diệt # quái vật thường','Thợ Săn Cuồng Nộ');
-series(1,'minis',[5,30,100],['Thợ săn tiền thưởng','Thợ săn cấp cao','Không hề sợ hãi'],'Hạ gục Miniboss # lần','Thú Săn Mồi');
-add(1,'survive',1,'Kẻ sống sót cuối cùng','Thắng đối thủ bằng cấp hoặc cao hơn khi còn từ 5% Máu trở xuống','Kẻ Sống Sót');
-add(1,'unassisted',1,'Tay không đánh giặc','Thắng đối thủ bằng cấp hoặc cao hơn mà không dùng thuốc','Đấu Sĩ Tay Đôi');
-series(2,'companions',[1,5,10],['Con đường độc đạo','Có thêm đồng đội','Doanh trại'],'Mở khóa # Đồng hành','Thủ Lĩnh');
-series(3,'materials',[10,50,200],['Nhập môn luyện kim','Luyện kim nâng cao','Bậc thầy luyện kim'],'Luyện thành công nguyên liệu # lần','Bậc Thầy Luyện Kim');
-series(3,'gear',[5,30,100],['Nhập môn chế tạo','Bếp lò bỏng cháy','Bậc thầy chế tạo'],'Chế tạo trang bị # lần','Bậc Thầy Chế Tạo');
-series(4,'dungeons',[1,10,25],['Vượt vũ môn','Người khai quật','Nhà khảo cổ'],'Vượt phụ bản # lần','Nhà Khảo Cổ');
-for(const [place,name] of [[50,'Đấu sĩ ngoan cường'],[10,'Vang danh tam giới'],[1,'Hùng bá thiên hạ']])
+series(1,'kills',[100,500,2000],['Nhập Nghề Thợ Săn','Khuynh Đảo Chốn Thành','Chấn Động Thiên Hạ'],'Tiêu diệt # quái vật thường','Thợ Săn Cuồng Nộ');
+series(1,'minis',[5,30,100],['Thợ Săn Tiền Thưởng','Thợ Săn Cấp Cao','Không Hề Sợ Hãi'],'Hạ gục Miniboss # lần','Thú Săn Mồi');
+add(1,'survive',1,'Kẻ Sống Sót Cuối Cùng','Thắng đối thủ bằng cấp hoặc cao hơn khi còn từ 5% Máu trở xuống','Kẻ Sống Sót');
+add(1,'unassisted',1,'Tay Không Đánh Giặc','Thắng đối thủ bằng cấp hoặc cao hơn mà không dùng thuốc','Đấu Sĩ Tay Đôi');
+add(2,'soloTraveler',300,'Lữ Khách Độc Hành','Thắng 300 trận có địch bằng cấp hoặc cao hơn khi không mang Đồng Hành. Không tính Đấu Trường.','Lữ Khách Độc Hành');
+series(2,'companions',[1,5,10],['Con Đường Độc Đạo','Có Thêm Đồng Đội','Doanh Trại'],'Mở khóa # Đồng hành','Thủ Lĩnh');
+const companionHonors=[
+ ['anastasia',100,'Thuật Nữ Tâm Linh','Cùng Anastasia Le Fay kích hoạt Điên Loạn 100 lần','Khoá Tâm Trí'],
+ ['bruno',150,'Đạo Chích Kiêu Ngạo','Để Bruno đánh chí mạng 150 lần','Canh Bạc Kiêu Ngạo'],
+ ['carlia',3000,'Tiếng Đàn Mộng Mơ','Cùng Carlia Toccata hồi Máu và tạo Khiên Ảo với tổng giá trị 3.000 điểm','Khúc Nhạc An Lành'],
+ ['cynthia',200,'Hạt Sư Kiêu Nữ','Cùng Cynthia Aphelion chọn Tâm Kiếm làm nguồn thi triển kỹ năng 200 lần','Linh Kiếm Hộ Thân'],
+ ['fleurdelys',200,'Vũ Phong Thần Tỷ','Cùng Fleurdelys kích hoạt Thuỷ Ấn 200 lần','Thuỷ Phong Giao Hoà'],
+ ['robin',2500,'Bóng Ma Tóc Đỏ','Cùng Robin Black gây 2.500 sát thương từ Chảy Máu hoặc Vết Thương Sâu','Vũ Điệu Ma Pháp'],
+ ['samaira',150,'Bông Hồng Tử Thần','Cùng Samaira Raven và Quỷ Cẩu chiến đấu trong 150 trận','Bông Hồng Hào Hoa'],
+ ['sativa',250,'Dược Sư Kỳ Bí','Cùng Sativa Somniferum gây Dị Độc 250 lần','Trói Buộc Linh Hồn'],
+ ['wrathnar',2500,'Chiến Binh Công Lý','Để Wrathnar nhận tổng cộng 2.500 điểm Khiên Ảo','Hộ Pháp Kim Cang'],
+ ['zagreus',250,'Cơn Thịnh Nộ Talos','Cùng Zagreus Aphelion đặt dấu ấn Điện Kích lên địch 250 lần','Bão Tố Nổi Dậy']
+];
+for(const [id,goal,name,description,honor] of companionHonors)add(2,id,goal,name,description,honor);
+series(3,'materials',[10,50,200],['Nhập Môn Luyện Kim','Luyện Kim Nâng Cao','Bậc Thầy Luyện Kim'],'Luyện thành công nguyên liệu # lần','Bậc Thầy Luyện Kim');
+series(3,'gear',[5,30,100],['Nhập Môn Chế Tạo','Bếp Lò Bỏng Cháy','Bậc Thầy Chế Tạo'],'Chế tạo trang bị # lần','Bậc Thầy Chế Tạo');
+series(4,'dungeons',[1,10,25],['Vượt Vũ Môn','Người Khai Quật','Nhà Khảo Cổ'],'Vượt phụ bản # lần','Nhà Khảo Cổ');
+for(const [place,name] of [[50,'Đấu Sĩ Ngoan Cường'],[10,'Vang Danh Tam Giới'],[1,'Hùng Bá Thiên Hạ']])
  add(5,'top'+place,1,name,'Lọt vào Top '+place+' Đấu trường',place===1?'Hùng Bá Thiên Hạ':'');
 add(5,'champion',1,'Bá Vương','Kết thúc mùa giải ở hạng Thách Đấu','Bá Vương');
 const titles=all.filter(a=>a.title),byId=new Map(titles.map(a=>[a.id,a]));
@@ -99,26 +113,205 @@ function dungeon(p,members,bossType){
  addCount(p,'kills',members.filter(m=>m.type!==bossType).length);
  if(members.some(m=>m.type===bossType))addCount(p,'dungeons');
 }
+// Bind to the actual party seat, even when several players bring the same companion.
+// Pending credit stays on the actor across ranked snapshots. Party replays rebuild it.
+function battleHonors(main,allies,enemies,activeId,members,ranked){
+ const seat=members?.findIndex(m=>m.self);
+ const player=members?[main,...allies].find(a=>a.seat===seat&&!a.companionId&&!a.summonerId):main;
+ if(!player||seat===-1)return {};
+ const unit=allies.find(a=>a.team==='hero'&&a.companionId&&a.controllable&&!a.summonerId&&!a.sativaReanimated&&
+  (members?a.seat===seat:a.companionId===activeId));
+ const brought=members?members[seat].team?.companion:activeId;
+ const solo=!ranked&&!unit&&!brought&&enemies.some(e=>e.team==='enemy'&&!e.summonerId&&e.level>=player.level);
+ return {unit,solo};
+}
+function companionEvent(unit,type,data){
+ if(!unit)return;
+ const {source,target,effect,amount}=data;
+ const hostile=target&&target.team!==unit.team&&!target.magnetAnchor;
+ let credit=0;
+ switch(unit.companionId){
+  case 'anastasia':
+   if(source===unit&&hostile&&type==='effect'&&effect.type==='madness'&&data.newMadness)credit=1;
+   break;
+  case 'bruno':
+   if(source===unit&&hostile&&type==='criticalHit')credit=1;
+   break;
+  case 'carlia':
+   if((type==='heal'&&(data.healer||source)===unit)||(type==='shield'&&source===unit))credit=amount;
+   break;
+  case 'cynthia':
+   if(source===unit&&type==='anchorCast')credit=1;
+   break;
+  case 'fleurdelys':
+   if(source===unit&&hostile&&type==='waterBurst')credit=1;
+   break;
+  case 'robin':
+   if(source===unit&&hostile&&type==='damage'&&(effect==='bleed'||effect==='deepWound'))credit=amount;
+   break;
+  case 'samaira':
+   if(source===unit&&type==='houndArrival'&&target.species==='soulHound'&&target.summonerId===unit.id)unit.honorValue=1;
+   return;
+  case 'sativa':
+  case 'zagreus':
+   if(source===unit&&hostile&&type==='effect'&&effect.type===(unit.companionId==='sativa'?'mutantPoison':'zagCharge')&&
+    effect.stacks>(data.previousStacks||0))credit=1;
+   break;
+  case 'wrathnar':
+   if(target===unit&&type==='shield')credit=amount;
+ }
+ if(Number.isFinite(credit)&&credit>0)unit.honorValue=(unit.honorValue||0)+credit;
+}
+function settleBattle(p,battle,win,fight){
+ if(!battle||battle.settled)return false;
+ const {unit,solo}=battle;
+ const record=solo&&win?['soloTraveler',300]:unit?.honorValue&&companionHonors.find(([id])=>id===unit.companionId);
+ battle.settled=true;
+ if(!record)return false;
+ if(fight!=null){
+  if(!p.tombParty||p.tombParty.lastHonorFight>=fight)return false;
+  p.tombParty.lastHonorFight=fight;
+ }
+ const [key,goal]=record,s=state(p);
+ s[key]=Math.min(goal,count(s[key])+(solo?1:Math.floor(unit.honorValue+1e-9)));
+ if(unit)delete unit.honorValue;
+ return true;
+}
+// The same small crest identifies a title in the collection and over its wearer.
+const crests={
+ kills:['#ff673e','#ffcf9e','M2 4Q9 7 11 18L5 10Z M8 2Q17 7 18 22L12 10Z M16 3Q23 8 22 16L18 9Z'],
+ minis:['#ffd048','#fff2b0','M2 5Q12 6 22 2Q19 16 8 15Z M4 16 9 20 17 18 M12 7 14 10 12 14 10 10Z'],
+ survive:['#ff6488','#ffdae6','M12 22C7 17 2 13 2 8C2 2 9 1 12 6C15 1 22 2 22 8C22 13 17 17 12 22Z M3 12H8L10 9 13 15 15 12H21'],
+ unassisted:['#90caff','#ebf8ff','M4 3 8 4 20 21 M20 3 16 4 4 21 M2 14 10 20 M22 14 14 20'],
+ companions:['#6ae4af','#d3ffea','M5 2V22 M5 5Q9 1 15 5Q18 7 22 4L20 14Q17 17 12 14Q8 12 5 15Z M11 8 14 10'],
+ materials:['#6fe7ff','#c2fbff','M7 3H17 M9 3V10L3 19Q2 22 6 22H18Q22 22 21 19L15 10V3 M6 15Q10 13 13 15T18 15'],
+ gear:['#ffad52','#ffe4b5','M10 2H14L15 5 19 4 21 8 19 10V14L21 16 19 20 15 19 14 22H10L9 19 5 20 3 16 5 14V10L3 8 5 4 9 5Z M16 12A4 4 0 1 1 8 12A4 4 0 1 1 16 12Z'],
+ dungeons:['#7edccb','#ffe5ab','M4 2H20 M4 22H20 M6 3Q6 9 12 12Q18 9 18 3 M6 21Q6 15 12 12Q18 15 18 21 M8 6H16 M8 19H16'],
+ top1:['#c693ff','#f5e3ff','M1 12 6 5 11 12 6 19Z M9 5 22 2 18 8 12 10 M13 13 20 10 16 16 11 17 M11 20 15 19 11 23'],
+ champion:['#ffd35b','#fff5c2','M2 6 8 11 12 2 16 11 22 6 19 18H5Z M6 22H18 M12 10 14 13 12 16 10 13Z'],
+ soloTraveler:['#ffbc62','#fff2c3','M12 1 15 9 23 12 15 15 12 23 9 15 1 12 9 9Z M12 8 15 12 12 16 9 12Z M4 7Q6 4 8 4 M16 20Q19 19 20 16'],
+ anastasia:['#d383ff','#f7d7ff','M1 12Q12 -1 23 12Q12 25 1 12Z M12 6 16 12 12 18 8 12Z M12 1V4 M12 20V23'],
+ bruno:['#ff933f','#ffe394','M12 1 21 12 12 23 3 12Z M12 7 16 12 12 17 8 12Z M2 5 5 2 M19 22 22 19'],
+ carlia:['#ffa7d2','#fff3c2','M8 17V6L20 2V14 M8 10 20 6 M8 17a3.5 3 0 1 1-7 1 3.5 3 0 1 1 7-1 M20 14a3.5 3 0 1 1-7 1 3.5 3 0 1 1 7-1'],
+ cynthia:['#ff7265','#ffe7aa','M12 1 15 6 12 18 9 6Z M5 14 12 18 19 14 M12 18V23 M2 6 6 12 M22 6 18 12'],
+ fleurdelys:['#42dfed','#cdffff','M12 1Q2 13 6 18Q12 25 18 18Q22 13 12 1Z M2 16Q7 10 12 15T22 14 M10 11 12 8'],
+ robin:['#aa91ff','#eddfff','M3 2 9 6 19 20 M21 2 15 6 5 20 M2 13 11 21 M22 13 13 21 M12 1V5'],
+ samaira:['#ff497f','#ffd7e4','M12 4Q19 0 20 8Q26 14 18 18Q12 25 6 18Q-2 13 4 8Q5 0 12 4Z M4 8Q16 3 17 13Q13 21 8 13Q7 9 13 11 M18 18 17 13 M6 18 8 13'],
+ sativa:['#78e68a','#d9ffac','M3 21Q1 2 22 2Q22 23 3 21ZM3 21 17 7 M9 15V8 M9 15H16'],
+ wrathnar:['#ff803d','#ffdb88','M12 2 22 6 20 15 12 23 4 15 2 6Z M12 6V18 M6 9 12 13 18 9'],
+ zagreus:['#59baff','#ddf8ff','M9 2 2 6V18L9 22 M15 22 22 18V6L15 2 M15 1 6 14H12L9 23 18 10H12Z']
+};
+const glyphs=new Map();
+// Local 24-unit icon space keeps the animations clear of both lines of text.
+function crestMotion(g,key,time){
+ const phase=time*Math.PI;
+ switch(key){
+  case 'gear':g.rotate(phase/4);break;
+  case 'minis':g.scale(1,1-.76*Math.pow(Math.max(0,Math.cos(phase*.75-2)),56));break;
+  case 'survive':{
+   const beat=(time%1.6)*10;
+   const pulse=1+.17*Math.exp(-((beat-2)**2))+.11*Math.exp(-((beat-4.6)**2));
+   g.scale(pulse,pulse);break;
+  }
+  case 'companions':g.transform(1,Math.sin(phase)*.14,0,1,0,0);break;
+  case 'unassisted':g.rotate(.12*Math.sin(phase));break;
+  case 'dungeons':g.rotate(Math.PI*Math.max(0,Math.min(1,(time%4-3)*2)));break;
+  case 'top1':g.rotate(.18*Math.sin(phase));g.translate(0,-1.6*Math.sin(phase));break;
+ }
+}
+function crestDetail(g,key,time,ink){
+ g.fillStyle=ink;
+ if(key==='kills'||key==='materials'){
+  for(let i=0;i<3;i++){
+   const t=(time*.65+i/3)%1;
+   g.globalAlpha=Math.sin(Math.PI*t);
+   g.beginPath();
+   if(key==='kills'){
+    const x=4+6*i+6*t,y=4+15*t;
+    g.moveTo(x,y);g.lineTo(x+3,y+4);g.lineTo(x+2,y-2);g.fill();
+   }else{
+    g.arc(12+Math.sin(t*7+i)*2.5,17-21*t,1.9-t*.6,0,Math.PI*2);g.fill();
+   }
+  }
+ }else if(key==='dungeons'){
+  const fall=(time*10)%6;
+  g.fillRect(11,time%4<3.25?11+fall:11-fall,2,2);
+ }else if(key==='unassisted'||key==='top1'||key==='champion'){
+  const royal=key==='champion';
+  if(royal){
+   g.fillStyle='#ff425d';g.shadowColor='#ff254b';g.shadowBlur=3;
+   g.beginPath();g.moveTo(12,9);g.lineTo(15,13);g.lineTo(12,17);g.lineTo(9,13);g.fill();
+   g.fillStyle=ink;
+  }
+  const flash=Math.pow(Math.max(0,Math.sin(time*4)),3);
+  g.globalAlpha*=flash;
+  g.translate(royal?12:key==='top1'?6:12,royal?2:12);
+  g.beginPath();g.moveTo(-6,0);g.lineTo(-1,-1);g.lineTo(0,-6);g.lineTo(1,-1);
+  g.lineTo(6,0);g.lineTo(1,1);g.lineTo(0,6);g.lineTo(-1,1);g.fill();
+ }
+}
+function paintCrest(g,key,center,y,half,size,now){
+ const [accent,ink,path]=crests[key],time=now*.001;
+ if(!glyphs.has(key))glyphs.set(key,new Path2D(path));
+ g.save();g.translate(center,y-size*.38);
+ const bg=g.createLinearGradient(-half,0,half,0);
+ for(const [at,color] of [[0,'#0b101600'],[.14,'#0b1016c7'],[.5,'#0b1016e6'],[.86,'#0b1016c7'],[1,'#0b101600']])bg.addColorStop(at,color);
+ const h=size*.78;
+ g.fillStyle=bg;g.fillRect(-half,-h,2*half,2*h);
+ for(const side of [-1,1]){
+  g.save();g.scale(side,1);
+  const rail=half-size*1.75,edge=g.createLinearGradient(0,0,rail,0);
+  edge.addColorStop(0,accent+'16');edge.addColorStop(.8,accent+'cc');edge.addColorStop(1,ink);
+  g.lineWidth=1;g.strokeStyle=edge;g.beginPath();
+  for(const sign of [-1,1]){
+   g.moveTo(0,sign*h);g.lineTo(rail-5,sign*h);g.lineTo(rail,sign*(h-3));
+  }
+  g.stroke();
+  g.save();g.translate(half-size*.92,0);
+  if(side<0&&(key==='carlia'||key==='zagreus'))g.scale(-1,1);
+  g.scale(size/20,size/20);crestMotion(g,key,time);g.translate(-12,-12);
+  g.strokeStyle='#0c101a';g.lineWidth=4.6;g.stroke(glyphs.get(key));
+  g.shadowColor=accent;g.shadowBlur=3+1.5*Math.sin(time*3);g.strokeStyle=accent;g.lineWidth=2.3;g.stroke(glyphs.get(key));
+  crestDetail(g,key,time,ink);
+  g.restore();
+  // Keep moving highlights outside the lettering.
+  g.fillStyle=ink;g.strokeStyle=accent;
+  const t=(time*.45+(side>0?.5:0))%1;
+  g.globalAlpha*=Math.sin(t*Math.PI);
+  g.translate(rail*(1-t),side*h);
+  g.beginPath();g.moveTo(-3,0);g.lineTo(-.7,-.55);g.lineTo(0,-2.3);g.lineTo(.7,-.55);g.lineTo(3,0);g.lineTo(.7,.55);g.lineTo(0,2.3);g.lineTo(-.7,.55);g.fill();
+  g.restore();
+ }
+ g.restore();
+}
 // Both lines share an anchor, even near the edge of the map or on a zoomed-out floor.
-function paint(g,id,name,x,y,scale,camera,view,self,battle){
- const honor=title(id),size=Math.max(11,Math.round(.29*scale)),line=size+4;
+function paint(g,id,name,x,y,scale,camera,view,self,battle,now=0){
+ const honor=title(id),key=byId.get(id)?.key,crest=crests[key];
+ const size=Math.max(11,Math.round(.29*scale)),small=crest?Math.min(12,size):size;
+ const line=size+(crest?8:4),margin=crest?5:0;
  const top=(y-camera.y)*scale-1.98*scale-(honor?line:0);
- const first=Math.max(size+4+(battle?1.2*scale:0),top);
+ const first=Math.max(size+4+margin+(battle?1.2*scale:0),top);
  g.save();
  g.translate(camera.x,camera.y);g.scale(1/scale,1/scale);
- g.font='bold '+size+'px "Be Vietnam Pro",sans-serif';
+ const font=n=>'bold '+n+'px "Be Vietnam Pro",sans-serif';
+ g.font=font(small);
  g.textAlign='center';g.textBaseline='alphabetic';g.lineJoin='round';
  g.strokeStyle='#0d1915';g.lineWidth=3.2;
- const width=view.w*scale,limit=width-14;
- const half=Math.min(limit,Math.max(g.measureText(name).width,honor?g.measureText(honor).width:0))/2+6;
+ const width=view.w*scale,limit=width-14,pad=crest?small*1.9:0;
+ const textWidth=Math.min(limit-2*pad,honor?g.measureText(honor).width:0);
+ g.font=font(size);
+ const half=Math.min(limit,Math.max(g.measureText(name).width,textWidth+2*pad))/2+6;
  const center=Math.max(half,Math.min(width-half,(x-camera.x)*scale));
- function draw(text,at,color){
-  g.fillStyle=color;g.strokeText(text,center,at,limit);g.fillText(text,center,at,limit);
+ function draw(text,at,color,maxWidth=limit){
+  g.fillStyle=color;g.strokeText(text,center,at,maxWidth);g.fillText(text,center,at,maxWidth);
  }
- if(honor)draw(honor,first,'#ffdb8e');
+ if(honor){
+  if(crest)paintCrest(g,key,center,first,textWidth/2+pad,small,now);
+  g.font=font(small);draw(honor,first,crest?.[1]||'#ffdb8e',textWidth);g.font=font(size);
+ }
  draw(name,first+(honor?line:0),self?'#f6fff1':'#88f2c2');
  g.restore();
- return camera.y+(first-size)/scale;
+ return camera.y+(first-size-margin)/scale;
 }
 // Only newly crossed milestones belong in the queue. Restoring a save must
 // neither announce every historical unlock nor discard an unseen one.
@@ -199,7 +392,7 @@ function createPanel(bridge){
  const doc=root.document,nav=doc.querySelector('#record-nav'),panel=doc.querySelector('#record-panel');
  const profile=bridge.profile;
  let tab=0,group=0;
- const icon=i=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${groups[i][1]}"/></svg>`;
+ const icon=(i,key)=>`<svg viewBox="0 0 24 24" aria-hidden="true"${crests[key]?' style="color:'+crests[key][0]+'"':''}><path d="${crests[key]?.[2]||groups[i][1]}"/></svg>`;
  function render(){
   const p=profile(),s=sync(p),done=a=>progress(p,a)===a.goal;
   const heading=doc.querySelector('#character-heading .eyebrow');
@@ -217,7 +410,7 @@ function createPanel(bridge){
      <h3>${label} <span>${rows.length}</span></h3>
      ${rows.length?`<div class="record-titles">${rows.map(a=>{
       const active=a.id===s.title;
-      return `<article class="${active?'wearing':''} ${unlocked?'earned':''}">${icon(a.group)}<div><b>${a.title}</b><small>${a.name}</small></div>
+      return `<article class="${active?'wearing':''} ${unlocked?'earned':''}">${icon(a.group,a.key)}<div><b>${a.title}</b><small>${a.name}</small></div>
        ${unlocked?`<button data-wear="${a.id}" ${active?'disabled':''}>${active?'Đang dùng':'Sử dụng'}</button>`:`<button data-find="${a.id}">Xem mốc</button>`}</article>`;
      }).join('')}</div>`:`<p class="title-empty">${unlocked?'Hoàn thành các mốc bên dưới để mở khóa danh hiệu.':'Bạn đã mở khóa tất cả danh hiệu.'}</p>`}
     </section>`;
@@ -232,6 +425,7 @@ function createPanel(bridge){
    const rows=entries(i);
    return `<button data-group="${i}" aria-pressed="${i===group}">${icon(i)}${name}<small>${rows.length?rows.filter(done).length+'/'+rows.length:'?'}</small></button>`;
   }).join('')}</nav><section><header><h2>${groups[group][0]}</h2>${list.length?`<small>${list.filter(done).length} / ${list.length} hoàn thành</small>`:''}</header>
+  ${group===2?'<p class="companion-record-note">Trong tổ đội, chỉ tính thành tích của Đồng Hành bạn mang theo.</p>':''}
   ${list.map(a=>{
     const value=progress(p,a);
     return `<article id="record-${a.id}" tabindex="-1" class="${done(a)?'earned':''}"><i aria-hidden="true">${done(a)?'✓':'◇'}</i>
@@ -255,5 +449,5 @@ function createPanel(bridge){
  };
  return {render,reset(){tab=group=0;}};
 }
-root.RemnantAchievements={all,titles,title,sync,progress,equip,addCount,victory,dungeon,arena,finalPosition,paint,createPanel,createAnnouncements};
+root.RemnantAchievements={battleHonors,companionEvent,settleBattle,all,titles,title,sync,progress,equip,addCount,victory,dungeon,arena,finalPosition,paint,createPanel,createAnnouncements};
 })(globalThis);

@@ -293,7 +293,7 @@
     document.addEventListener('keydown',event=>{const dialog=$('#class-change-dialog');if(dialog.hidden||event.key!=='Tab')return;const buttons=[...dialog.querySelectorAll('button:not(:disabled)')],first=buttons[0],last=buttons.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}},true);
     root.RemnantUI.registerPopup('class-change-dialog',closeClassChange);
     function learnSkill(id){
-      if(!bridge.canEdit()||!P.learn(profile(),id))return;
+      if(!bridge.canEdit()||!P.learn(profile(),id,{manualSlot:!!profile().opening?.guide&&!profile().loadout.some(Boolean)}))return;
       skillId=id;previewRank=null;bridge.changed('skill');refresh();
       $('#skill-update').textContent='Đã học hoặc nâng cấp kỹ năng. Còn '+P.skillPoints(profile())+' điểm.';
     }

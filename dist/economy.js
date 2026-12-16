@@ -791,6 +791,7 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const $=s=>document.qu
     const id=button.dataset.trade,buying=side.dataset.side==='buy',item=(buying?stock:items).find(i=>i.key===id);
     if(!item)return;
     if(buying?(smith?buyGear(p,id,vendor):buy(p,id)):sell(p,id)){
+     if(buying&&id==='heal'&&vendor==='harrington'&&p.opening?.guide)p.opening.guide.bought=true;
      root.RemnantUI.hideTooltip();root.RemnantSFX?.cue('coins');bridge.changed();refresh();
      host.querySelector('[role=status]').textContent=(buying?'Đã mua ':'Đã bán ')+item.name+' · '+(buying?'−':'+')+format(item.price)+' Relz';
     }
