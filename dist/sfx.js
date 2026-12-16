@@ -202,6 +202,38 @@ function instrument(ctx,name){
   chime(.12,voices.at(-1)*2,.17,1.22);
  }
  switch(name){
+  case 'bossOverture':case 'bossSeal':{
+   const low=name==='bossOverture';
+   const chord=low?[48.99,73.42,98,146.83]:[55,110,164.81,220,261.63];
+   for(const f of chord)layer(0,1.98,(t,x)=>Math.min(1,t*4)*Math.pow(1-x,1.24)*(.23*Math.sin(tau*f*t)+.15*Math.sin(tau*(f+.83)*t)+.042*Math.sin(tau*3*f*t)));
+   if(!low){thump(0,65,.7);chime(.02,660,.17,1.6);}
+   air(0,1.93,157,690,.42,.52);break;
+  }
+  case 'bossWind':
+   air(0,1.12,255,1530,2.1,.51);air(.14,1.22,1070,127,.86,.21);air(.22,.72,4300,970,.46,.3);break;
+  case 'bossSurf':
+   spray(0,1.37,84,.74,.76);air(0,1.62,1600,233,1.8,.095);air(.11,1.03,3400,1200,.94,.1);thump(.025,94,.6);break;
+  case 'bossEngine':
+   for(const f of [48,96,139,340,680])layer(0,1.93,(t,x)=>Math.sin(tau*f*t*(.36+.41*x))*Math.sin(Math.PI*x)**.65*(.15+.04*Math.sin(tau*t*(11+27*x))));
+   steel(.02,158,.42);air(0,1.9,221,2370,1.1,.48);break;
+  case 'bossShriek':
+   for(const f of [650,842,1350])layer(.02,1.31,(t,x)=>Math.sin(tau*f*t*(1.2-.46*x)+2*Math.sin(t*91))*.11*Math.pow(1-x,2));
+   air(0,1.5,2600,220,1.1,.11);break;
+  case 'bossSnarl':case 'bossRoar':{
+   const roar=name==='bossRoar';
+   let phase=0,grit=0;
+   layer(0,roar?1.92:1.2,(t,x)=>{
+    const rise=1-Math.exp(-t*17),f=roar?66+100*rise*(1-x)**.68:53+12*Math.sin(5*x);
+    grit=.81*grit+.19*noise();
+    phase+=tau*f*(1+.3*grit+.061*Math.sin(89*t)+.056*Math.sin(41*t))/rate;
+    const pulse=.78+.16*Math.sin(phase*.5)+.14*Math.sin(147*t);
+    const voice=Math.tanh(2.5*Math.sin(phase)+.84*Math.sin(phase*2.04)+.57*Math.sin(phase*.51));
+    return rise*Math.min(1,(1-x)*2)*pulse*(voice*.72+grit*1.85+Math.sin(phase*3+grit)*.26);
+   });
+   air(.012,1.7,890,170,1.2,.13);air(.04,1.43,2250,341,.53,.16);
+   if(roar){thump(.018,59,.74);air(.22,1.6,670,220,1.13,.14);}
+   break;
+  }
   case 'uiTap':case 'menuIn':case 'menuOut':{
    const tap=name==='uiTap',up=name==='menuIn';
    note(0,tap?470:up?330:495,tap?.107:.19,.48,42);
@@ -1533,6 +1565,7 @@ function mixer(ctx){
   else vol.connect(bus[channel]);
   playing.add(src);src.onended=()=>playing.delete(src);
   src.start(ctx.currentTime+delay);
+  return src;
  }
  const layers=(list,u,speed)=>list?.forEach(([id,gain,pitch=1,delay=0])=>play(id,u,gain,pitch,delay/speed));
  const swordLayers=(list,origin,speed)=>list?.forEach(([id,gain,pitch=1,delay=0])=>
@@ -2395,5 +2428,19 @@ function install(){
   menus.observe(el,{attributes:true,attributeFilter:['hidden'],attributeOldValue:true});
  document.addEventListener('visibilitychange',()=>{engine?.sync();syncMusic();});
 }
-root.RemnantSFX={install,mapMusic,prepareMapMusic,prepareBattleMusic,battleMusic,stopMusic:()=>music(null),cue,footsteps,phase:(...args)=>audio(m=>m.phase(...args)),event:(...args)=>audio(m=>m.event(...args))};
+function prepareBossAudio(keys){
+ const pending=[...new Set(keys)];
+ function warm(){
+  if(!engine||settings.mute||!settings.master||!settings.combat)return;
+  audio(m=>m.get(pending.shift()));
+  if(pending.length)setTimeout(warm,65);
+ }
+ setTimeout(warm,0);
+}
+function bossCue(key,gain,pitch=1,delay=0){
+ let node;
+ audio(m=>{node=m.play(key,null,gain,pitch,delay);});
+ return node;
+}
+root.RemnantSFX={prepareBossAudio,bossCue,install,mapMusic,prepareMapMusic,prepareBattleMusic,battleMusic,stopMusic:()=>music(null),cue,footsteps,phase:(...args)=>audio(m=>m.phase(...args)),event:(...args)=>audio(m=>m.event(...args))};
 })(globalThis);

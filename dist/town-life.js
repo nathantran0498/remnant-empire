@@ -1,0 +1,171 @@
+// Ambient pedestrians live in the exploration renderer only. Coordinates are in
+// map metres. Each route goes out and back, pausing at both ends.
+(function(root){
+'use strict';
+const WATCH=0,VENDOR=1,PORTER=2,COURIER=3,SHIELD=4,HAWKER=5,MEDIC=6,COT=7;
+const FARMER=8,GRANDMA=9,BOY=10,GIRL=11;
+// Costume, start, end, initial fraction of the round trip.
+const routes={
+ solgaard:[
+  [WATCH,42,19.8,53.2,19.8,.21],
+  [COURIER,38,21.4,53.8,21.6,.61],
+  [PORTER,39,25.3,44.5,25.8,.35],
+  [WATCH,62.5,20.7,66.6,20.7,.75],
+  [HAWKER,28.9,27.7,35.4,30.6,.53],
+  [PORTER,16.1,20.7,31.7,20.7,.16],
+  [COURIER,23,16.6,35.3,18.7,.32],
+  [WATCH,4.8,20,7.8,20,.47],
+  [WATCH,34.9,7.2,37.2,15.3,.19],
+  [VENDOR,17.5,32.8,22.6,32.2,.87],
+  [MEDIC,6.7,32.1,8.6,33.5,.21],
+  [COT,7.6,35.1,7.6,35.1,0],
+  [COT,14.7,34.3,14.7,34.3,1]
+ ],
+ arragona:[
+  [FARMER,8.5,23.9,17.3,23.9,.1],
+  [GRANDMA,10.4,16.65,10.4,16.65,0],
+  [WATCH,61.1,25.4,70.3,25.8,.16],
+  [HAWKER,38.7,21.4,44.0,20.6,.19],
+  [PORTER,35,30.6,45.6,28.8,.57],
+  [COURIER,42.4,15.9,47.3,20.8,.84],
+  [PORTER,59.6,16.7,62.1,21.9,.12],
+  [COURIER,52,27.5,57.2,27.3,.7],
+  [HAWKER,66.2,37.4,72.2,36.3,.38],
+  [PORTER,14.8,14.4,21,14.2,.96],
+  [PORTER,14.8,33.4,26.2,33.1,.26]
+ ],
+ 'west-relay':[
+  [WATCH,5,26.9,11.5,26.8,.18],
+  [PORTER,18.3,24.9,24.6,24.1,.52],
+  [COURIER,22.8,28.7,30.6,28.9,.27],
+  [WATCH,29.6,24.8,34.3,25.3,.64],
+  [HAWKER,23.1,26.3,26.6,26.1,.47]
+ ]
+};
+const heights=[1.69,1.56,1.63,1.58,1.73,1.56,1.57],speeds=[1.12,1.01,.94,1.58,1.12,.92,1.05];
+// Atlas cell heights vary slightly. Keep boots on the same baseline.
+const soles=[[126,124,125,124],[254,251,252,251],[380,377,379,378],[508,505,507,505],
+ [631,629,630,629],[759,757,758,757],[888,887,887,887]];
+
+// A single continuous circuit via both bridges. Distance, not waypoint count,
+// determines speed, so neither child slows down on bends.
+const circuit=[
+ [67,23.4],[72.9,23.8],[73.6,26.4],[72.9,27.1],[64,27.0],[61,27],
+ [60.5,29.4],[56.8,30.5],[53,30.2],[46,29.4],[35,31.8],[28,33.6],
+ [20,33.6],[19.4,28.2],[14,27.7],[8,26.9],[7.2,20.5],[12,18.3],
+ [17.9,17.9],[21.4,14.6],[31,14.6],[41.1,14],[42.3,19],[41.8,23.3],
+ [44.3,23.4],[46,21.7],[50.5,20],[56.5,19.5],[62,21.9],[67,23.4]
+];
+function villageLife(zone,residents){
+ const image=root.RemnantTextures.get('arragona-life');
+ const legs=[];
+ let length=0;
+ for(let i=1;i<circuit.length;i++){
+  const [x,y]=circuit[i-1],[u,v]=circuit[i],dx=u-x,dy=v-y,d=Math.hypot(dx,dy);
+  if(!root.RemnantWorld.lineClear(zone,{x,y},{x:u,y:v}))return image;
+  legs.push({x,y,dx,dy,d,from:length});length+=d;
+ }
+ for(const role of [BOY,GIRL])residents.push({resident:true,role,legs,length,index:0});
+ return image;
+}
+function run(a,clock){
+ const distance=(clock*2.68+(a.role===BOY?3.4:0))%a.length;
+ if(distance<a.legs[a.index].from)a.index=0;
+ while(a.index+1<a.legs.length&&distance>=a.legs[a.index+1].from)a.index++;
+ const leg=a.legs[a.index],p=(distance-leg.from)/leg.d;
+ a.x=leg.x+p*leg.dx;a.y=leg.y+p*leg.dy;
+ a.facing=leg.dx>0?1:-1;
+ a.frame=Math.floor(distance*4/1.54)%4;
+}
+// The wind direction is shared. String and tail bend independently of turns.
+function kite(g,a,clock){
+ const red=a.role===BOY,t=clock*2.1+(red?0:2.3),wind=Math.sin(t);
+ const x=1.67+.38*wind,y=(red?-3.95:-3.35)+.21*Math.cos(t*1.3);
+ g.strokeStyle='#fff4cecc';g.lineWidth=.021;g.beginPath();
+ g.moveTo(.24*a.facing,-1.06);g.quadraticCurveTo(x*.7,y*.48,x,y);g.stroke();
+ g.save();g.translate(x,y);g.rotate(.26+.18*wind);
+ const color=red?'#da4532':'#127da6';
+ g.strokeStyle=color;g.lineWidth=.04;g.beginPath();g.moveTo(0,.36);
+ g.bezierCurveTo(-.18,.75,.42+.25*wind,.84,.16+.3*wind,1.29);g.stroke();
+ g.fillStyle=color;g.strokeStyle='#ffe2a1';g.lineWidth=.035;g.beginPath();
+ g.moveTo(0,-.43);g.lineTo(.34,-.09);g.lineTo(0,.43);g.lineTo(-.34,-.09);g.closePath();g.fill();g.stroke();
+ g.fillStyle=red?'#ffca58':'#87f1d4';g.beginPath();g.moveTo(0,-.43);g.lineTo(.34,-.09);g.lineTo(-.34,-.09);g.lineTo(0,.43);g.fill();
+ g.restore();
+}
+function drawVillage(g,town,a){
+ const child=a.role>=BOY,farmer=a.role===FARMER;
+ const row=farmer?0:child?a.role-BOY+2:1;
+ let frame=a.frame;
+ if(child)kite(g,a,town.clock);
+ if(a.role===GRANDMA)frame=GREENS[Math.floor(town.clock*2.2)%GREENS.length];
+ const x=farmer?PLOW_X[frame]:128*frame,w=farmer?PLOW_X[frame+1]-x:128;
+ const height=farmer?1.68:child?1.2:1.14;
+ const bounce=child&&frame%2===0 ? .065 : 0;
+ g.scale(a.facing||1,1);
+ g.drawImage(town.village,x,row*128,w,128,-height*.5,-height-bounce,height,height);
+}
+const GREENS=[0,0,1,1,2,2,3,3,1,3,0],PLOW_X=[0,126,245,387,512];
+function prepare(zone){
+ const paths=routes[zone.id];
+ if(!paths)return null;
+ const image=root.RemnantTextures.get('town-residents'),residents=[];
+ for(const [role,x,y,u,v,phase] of paths){
+  // Ruins can shift between visits. Never run navigation inside a frame.
+  const clear=(ox,oy)=>root.RemnantWorld.walkable(zone,{x:x+ox,y:y+oy})&&
+   root.RemnantWorld.lineClear(zone,{x:x+ox,y:y+oy},{x:u+ox,y:v+oy});
+  if(!clear(0,0))continue;
+  if(role===COT||role===GRANDMA){residents.push({resident:true,role,x,y,variant:phase});continue;}
+  const dx=u-x,dy=v-y,length=Math.hypot(dx,dy),travel=length/(role===FARMER ? .52 : speeds[role]),half=travel+2.8+phase*3;
+  const path={resident:true,role,startX:x,startY:y,dx,dy,length,travel,half,phase};
+  // Both lanes share a clock and turn as a pair, with a slight offset in footfall.
+  if(role===WATCH){
+   if(!clear(.99,-.48))continue;
+   residents.push({...path,role:SHIELD,startX:x+.99,startY:y-.48});
+  }
+  residents.push(path);
+ }
+ const village=zone.id==='arragona'?villageLife(zone,residents):null;
+ return {image,village,residents,clock:0};
+}
+function collect(town,actors,camera,view,player,still){
+ if(!town.image?.naturalWidth)return;
+ for(const a of town.residents){
+  if(a.role>=FARMER&&!town.village?.naturalWidth)continue;
+  const child=a.role>=BOY;
+  if(child)run(a,town.clock);
+  else if(a.travel){
+   const time=(town.clock+a.phase*2*a.half)%(2*a.half),back=time>=a.half;
+   const leg=back?time-a.half:time,t=Math.min(1,leg/a.travel),fraction=back?1-t:t;
+   a.x=a.startX+a.dx*fraction;a.y=a.startY+a.dy*fraction;
+   a.facing=back?-1:1;
+   a.resting=still||t>=1;
+   a.frame=a.resting?0:Math.floor(t*a.length*4/(a.role===FARMER ? .68 : 1.26)+(a.role===SHIELD ? .6 : 0))%4;
+  }
+  if(a.x<camera.x-(child?2.6:1.25)||a.x>camera.x+view.w+1.25||a.y<camera.y-.2||a.y>camera.y+view.h+(child?4.8:1.85))continue;
+  // Leave the player and their selection ring visible even at a crossing.
+  a.opacity=Math.min(1,Math.max(0,(Math.hypot(player.x-a.x,(player.y-a.y)*.65)-.45)*1.55));
+  if(a.opacity>0)actors.push(a);
+ }
+}
+function draw(g,town,a,now,still){
+ g.save();g.translate(a.x,a.y);g.globalAlpha*=a.opacity;
+ const patient=a.role===COT;
+ g.fillStyle='#110e0c62';g.beginPath();
+ if(patient)g.ellipse(0,-.22,1.14,.31,.15,0,Math.PI*2);
+ else g.ellipse(0,0,.37,.12,0,0,Math.PI*2);
+ g.fill();
+ if(a.role>=FARMER)drawVillage(g,town,a);
+ else if(patient){
+  if(!still)g.scale(1,1+.012*Math.sin(now/680+a.x));
+  g.drawImage(town.image,a.variant*256,904,256,120,-1.2,-1.08,2.4,1.125);
+ }else{
+  const row=a.role*128,sole=soles[a.role][a.frame],h=heights[a.role];
+  const scale=h/(soles[a.role][0]-row);
+  g.scale(a.facing,1);
+  if(!still&&a.resting)root.RemnantActors.breathe(g,now,a.startX,a.startY);
+  g.drawImage(town.image,a.frame*128,row,128,128,-64*scale,(row-sole)*scale,128*scale,128*scale);
+ }
+ g.restore();
+}
+root.RemnantTownLife={prepare,collect,draw};
+})(globalThis);

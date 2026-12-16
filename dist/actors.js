@@ -57,7 +57,8 @@ const CLASS_ROWS=['Fighter','Paladin','Rogue','Ranger','Warlock','Wizard'];
 const NPC_INDEX={harrington:0,arch:1,'von-schwarzer':2,cedric:3,remy:4,mickey:5,ulricht:6,ivan:7};
 const FOE_INDEX={wolf:0,alpha:1,crocodile:2,krokk:3,bat:4,racule:5,bird:6,darktree:7,guard:8,bandit:8,archer:9,mage:10,shaman:10,lumberjack:11,poisonSoldier:12,infected:12,darkSorcerer:13};
 const clamp=n=>Math.max(0,Math.min(1,n)),TAU=Math.PI*2;
-const reduced=()=>!!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const motionPreference=root.matchMedia?.('(prefers-reduced-motion: reduce)');
+const reduced=()=>!!motionPreference?.matches;
 // A small shared rig per body type. Only a moving/casting creature needs a mesh;
 // resting grounded creatures remain a single sprite draw, with no texture copies.
 const MONSTER_RIGS={
@@ -186,6 +187,13 @@ function companionGait(unit,now){
  if(unit.walk)return Number.isFinite(unit.fxMoveStart)?smooth((now-unit.fxMoveStart)/110):1;
  return Number.isFinite(unit.fxMoveStop)?(unit.fxMoveStopGait??1)*(1-smooth((now-unit.fxMoveStop)/165)):0;
 }
+// Idle NPCs share a planted pivot. One affine transform replaces the old
+// strip-by-strip sway, including the station sprites and seated patients.
+function breathe(g,now,x,y){
+ const phase=x*1.73+y*.83,t=now/(535+65*Math.sin(phase))+phase;
+ const inhale=Math.sin(t);
+ g.transform(1+.006*inhale,0,.009*Math.sin(t-.62),1+.018*inhale,0,0);
+}
 function motion(unit={},now=0){
  const still=reduced(),cast=unit.fxCast,elapsed=cast?now-cast.start:-1,castActive=!!cast&&elapsed>=0&&elapsed<cast.duration,hit=Number.isFinite(unit.hit)?now-unit.hit:Infinity,dodge=Number.isFinite(unit.fxDodge)?now-unit.fxDodge:Infinity;
  const frozen=!!(unit.statuses?.freeze||unit.statuses?.stun),walking=!!unit.walk&&!frozen&&!still,phase=still?0:(unit.fxStride||unit.walk||0),step=walking?Math.sin(phase*TAU):0;
@@ -195,7 +203,7 @@ function motion(unit={},now=0){
  if(dodge>=0&&dodge<280){state='dodge';if(!still){lean=-.1*Math.sin(dodge/280*Math.PI);offset=-8*Math.sin(dodge/280*Math.PI);}}
  if(unit.hp<=0){state='down';frame=0;lean=still?-.9:-1.1*clamp(hit/380);offset=0;}
  if(frozen&&unit.hp>0){frame=0;lean=0;offset=0;state='frozen';}
- if(!still&&state==='idle')lift=Math.sin(now/650+(unit.x||0))*.35;
+ if(!still&&state==='idle'&&unit.kind!=='npc'&&!unit.npc)lift=Math.sin(now/650+(unit.x||0))*.35;
  lift-=unit.fxLeapHeight||0;const gait=(unit.companionId==='wrathnar'||unit.companionId==='sativa'||companionsMotion.packs.has(unit.companionId)||companionStyles[unit.companionId])?companionGait(unit,now):undefined;return creatureMotion(unit,now,{gait,state,frame,lean,offset,lift,step,facing:Number.isFinite(unit.fxFacing)?(unit.fxFacing<0?-1:1):unit.team==='enemy'?-1:1,still,flash:hit>=0&&hit<100},castActive,elapsed);
 }
 const bronzeTextures=new WeakMap();
@@ -1335,11 +1343,56 @@ function westDraw(g,unit,f,x,y,h,now,shadow){
  if(shadow)actorShadow(g,unit,x,y,h);
  g.save();g.translate(x+m.offset*h/80,y+m.lift*h/80);g.scale(m.facing,1);
  g.rotate(m.lean);if(m.state==='down')g.globalAlpha*=.48;
+ if(!m.still&&m.state==='idle'&&(unit.kind==='npc'||unit.npc))breathe(g,now,x,y);
  g.drawImage(im,l*k,t*k,w*k,b*k,(l-centre)*scale,-h,w*scale,b*scale);g.restore();
  if(wolf)draw(g,wolf.unit,wolf.x,wolf.y,h*.54,now);
  return true;
 }
+// Named exploration NPCs have six painted poses each. All poses in a row
+// share one foot anchor and scale, including capes and handheld props.
+const npcIdleClips=new Map();
+for(const [sheet,ids] of Object.entries({
+ solgaard:['cedric','anderson','harrington','arch','von','remy','mickey','ulricht','coach-solgaard','godric'],
+ bolspock:['ivan','ivan-wounded'],
+ frontier:['coach-frontier','alaric','elise','garrick','oren','lukas'],
+ mawles:['simon','isaac'],
+ arragona:['yonnes','mustafa','tommo','petersen','hannah','kit','regan','orton','coach-arragona'],
+ veyrath:['maren','justin'],
+ west:['unerstall','yolanda','ginkel','patrick','fabian'],
+ envoys:['signature-envoy','arena-envoy']
+})){
+ ids.forEach((id,row)=>{
+  let seed=0;
+  for(const c of id)seed=(seed*31+c.charCodeAt(0))%997;
+  npcIdleClips.set(id,{sheet:'npc-idle-'+sheet,row,period:2350+seed,phase:seed/997});
+ });
+}
+function npcIdleClip(unit){
+ if(unit.id==='ivan'&&unit.wounded)return npcIdleClips.get('ivan-wounded');
+ if(unit.arenaEnvoy)return npcIdleClips.get('arena-envoy');
+ if(unit.envoy)return npcIdleClips.get('signature-envoy');
+ const id=unit.id==='isaac-tomb'?'isaac':unit.id==='justin-sewer'?'justin':unit.id;
+ return npcIdleClips.get(id);
+}
+function prepareNPCs(npcs){
+ for(const npc of npcs||[]){
+  const clip=npcIdleClip(npc);
+  if(clip)root.RemnantTextures.get(clip.sheet);
+ }
+}
+function drawNPCIdle(g,unit,x,y,height,now,shadow){
+ const clip=npcIdleClip(unit);
+ if(!clip)return false;
+ const im=root.RemnantTextures.get(clip.sheet);
+ if(!im?.complete||!im.naturalWidth)return false;
+ const frame=reduced()?0:Math.floor((now/clip.period+clip.phase)*6)%6;
+ const scale=height/144;
+ if(shadow)actorShadow(g,unit,x,y,height);
+ g.drawImage(im,frame*176,clip.row*160,176,160,x-88*scale,y-155*scale,176*scale,160*scale);
+ return true;
+}
 function draw(g,unit,x,y,height,now=0,{collapse=null,shadow=true}={}){
+ if(unit.kind==='npc'&&drawNPCIdle(g,unit,x,y,height,now,shadow))return true;
  const west=westLayout(unit,x,y,height,now);if(west)return westDraw(g,unit,west,x,y,height,now,shadow);
  const f=spriteLayout(unit,x,y,height,now),{def,im,m,r,scale,flap,flying,dx,dy,dw,dh}=f;if(!im)return false;
  const [sx,atlasY,sw,sh]=r,recolored=def.filter?recoloredSprite(def,im):null;
@@ -1373,6 +1426,10 @@ function draw(g,unit,x,y,height,now=0,{collapse=null,shadow=true}={}){
  if(f.joints&&classBuffers())drawClassBody(g,f);
  else if(f.parts)drawParts(g,source,f);
  else if(f.mesh)drawMesh(g,source,f,sx,sy,sw,sh);
+ else if(!m.still&&m.state==='idle'&&(unit.kind==='npc'||unit.npc)){
+  breathe(g,now,x,y);
+  g.drawImage(source,sx,sy,sw,sh,dx,dy,dw,dh);
+ }
  else if(!m.rig&&def.frames===1&&!def.fixed&&!m.still&&m.state!=='down'){
   const strips=8;for(let i=0;i<strips;i++){const top=Math.floor(sh*i/strips),bottom=Math.floor(sh*(i+1)/strips),weight=Math.sin(i/strips*Math.PI),sway=(m.state==='walk'?m.step*1.2:Math.sin(now/850+(unit.x||0))*.35)*height/80*weight;g.drawImage(source,sx,sy+top,sw,bottom-top,dx+sway,dy+top*scale,dw,(bottom-top)*scale+.15*height/80);}
  }else g.drawImage(source,sx,sy,sw,sh,dx,dy,dw,dh);
@@ -1440,5 +1497,5 @@ function html(unit={},full=false){
  return `<span class="actor-art ${full?'actor-full':'actor-portrait'}" data-actor-sheet="${def.sheet}" data-actor-id="${unit.classId||unit.foeType||unit.species||unit.id||'guard'}" aria-hidden="true" style="${def.classBase?`background-image:url('assets/actor-${def.sheet}.webp');`:''}background-size:${sheet.width/w*100}% ${sheet.height/h*100}%;background-position:${position(x,sheet.width,w)}% ${position(y,sheet.height,h)}%;--actor-ratio:${w/h}"></span>`;
 }
 function fxTexture(g,index,x,y,size,alpha=1,angle=0){const im=texture('effects');if(!im)return false;const sheet=ATLAS.effects,r=sheet.rects[Math.max(0,Math.min(15,index))];g.save();g.translate(x,y);g.rotate(angle);g.globalAlpha*=clamp(alpha);g.drawImage(im,r[0],r[1],r[2],r[3],-size/2,-size/2,size,size);g.restore();return true;}
-root.RemnantActors={ATLAS,CLASS_ROWS,NPC_INDEX,FOE_INDEX,MONSTER_RIGS,monsterRig,actionFor,identity,heightFor,motion,layout:spriteLayout,groundMetrics,actorShadow,indicator,hitTest,draw,html,combatPortrait,npcPortrait,portraitHTML,texture,fxTexture,reduced};
+root.RemnantActors={prepareNPCs,breathe,ATLAS,CLASS_ROWS,NPC_INDEX,FOE_INDEX,MONSTER_RIGS,monsterRig,actionFor,identity,heightFor,motion,layout:spriteLayout,groundMetrics,actorShadow,indicator,hitTest,draw,html,combatPortrait,npcPortrait,portraitHTML,texture,fxTexture,reduced};
 })(globalThis);

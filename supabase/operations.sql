@@ -622,7 +622,10 @@ begin
    encounter:=c#>>'{rewardFight,id}';roster:=c#>'{rewardFight,levels}';
    if (area is not null and qty(c->'level')>=qty(area->'min')
     and (area->'groups' ? encounter or (stages is null and encounter~('^'||zone||'-roaming-[0-9]{1,2}$')))
-    and jsonb_array_length(roster) between 1 and case when stages is not null or encounter=area->>'boss' then 7 else 3 end
+    and jsonb_array_length(roster) between 1 and case
+      when stages is not null or encounter=area->>'boss' then 7
+      when qty(roster->0) between 1 and 19 then 2
+      else 3 end
     and not coalesce(w->'defeated' ? encounter,false)
     and not exists(select from jsonb_array_elements(roster) where qty(value) not between 1 and qty(area->'max'))
    ) is not true then raise exception 'invalid_encounter';end if;

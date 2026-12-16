@@ -35,15 +35,17 @@ function create(bridge){
  const canvas=$('#exploration-canvas'),g=canvas.getContext('2d'),frameEl=$('#exploration-field'),layer=$('#world-markers'),drawer=$('#location-drawer'),modal=$('#world-modal'),mini=$('#world-minimap');
  let miniBossReady=null,storyLocked=false,state=null,zone=null,player={x:36,y:31},camera={x:0,y:0},path=[],destination=null,pointer=null,visible=false,running=false,lastNow=0,saveClock=0,width=1200,height=720,scale=44,focusReturn=null,selectedEntity=null,walking=0,locationFocus=null,panGesture=null,suppressPanClick=false,manualCamera=false;
  const art=root.RemnantWorldArt,markerButtons=new Map(),npcMarks=new Map();
- let sceneZone=null,backdrop=null,vignette=null,scenery=[],sceneEntities=[],markerCamera=null,overlayAt=-Infinity,walkingSinceSave=false;
+ let town=null,sceneZone=null,backdrop=null,vignette=null,scenery=[],sceneEntities=[],markerCamera=null,overlayAt=-Infinity,walkingSinceSave=false;
  function resetScene(){
-  sceneZone=null;backdrop=null;scenery=[];sceneEntities=[];markerCamera=null;
+  town=null;sceneZone=null;backdrop=null;scenery=[];sceneEntities=[];markerCamera=null;
   markerButtons.clear();npcMarks.clear();layer.replaceChildren();overlayAt=-Infinity;
  }
  function prepareScene(){
   if(sceneZone===zone)return;
   if(visible)root.RemnantSFX.mapMusic(zone);
   root.RemnantTextures.scene(zone);
+  root.RemnantActors.prepareNPCs(zone.npcs);
+  town=root.RemnantTownLife.prepare(zone);
   sceneZone=zone;backdrop=null;vignette=null;
   scenery=[...(zone.props||[]).map(prop=>({y:prop.y,prop})),
    ...zone.obstacles.filter(o=>o.type!=='arragonaWater').map(obstacle=>({y:obstacle.y+(obstacle.h||0),obstacle}))].sort((a,b)=>a.y-b.y);
@@ -430,6 +432,7 @@ function create(bridge){
    path=[];destination=null;closeModal();refreshFlow();bridge.notify('Hết 10 phút. Hai đội bảo vệ đã trở lại.');
   }
   if(storyLocked||!visible||!zone||!drawer.hidden||!modal.hidden||!mini.hidden)return;dt=Math.max(0,Math.min(dt,5));let budget=path.length?(bridge.stats().speed||5)*dt:0;
+  if(town&&!root.RemnantActors.reduced())town.clock+=dt;
   const previousGait=walking;
   while(path.length&&budget>0){const p=path[0],d=Math.hypot(p.x-player.x,p.y-player.y),travelled=Math.min(d,budget);player.fxRear=p.y-player.y<-.02;player.fxFacing=p.x-player.x<-.001?-1:p.x-player.x>.001?1:player.fxFacing||1;if(d<=budget){player={...player,...p};path.shift();budget-=d;}else{player.x+=(p.x-player.x)/d*budget;player.y+=(p.y-player.y)/d*budget;budget=0;}walking+=travelled/2.2;if(travelled>0)walkingSinceSave=true;}
   if(walking>previousGait)root.RemnantSFX.footsteps(zone.id,previousGait,walking);
@@ -545,13 +548,19 @@ function create(bridge){
   const actors=sceneEntities.filter(e=>inView(e)&&e.kind!=='portal').map(entity=>({y:entity.y,entity}));
   if(inView(player))actors.push({y:player.y,player:true});
   for(const friend of bridge.party?.positions(zone,now)||[])if(inView(friend))actors.push({friend,y:friend.y});
-  actors.sort((a,b)=>a.y-b.y);
   root.RemnantTutorial.paint(g,zone,player,path,destination,now);
   const standing=actors.filter(a=>a.friend||a.player||a.entity.kind==='npc'||a.entity.kind==='encounter').map(a=>a.friend||a.entity||player);
+  // Residents participate in depth ordering, never in quest targeting or prop fading.
+  const still=town&&root.RemnantActors.reduced();
+  if(town&&!storyLocked)root.RemnantTownLife.collect(town,actors,camera,v,player,still);
+  actors.sort((a,b)=>a.y-b.y);
   let actorIndex=0;
   function drawActor(item){
-   if(zone.clipActor){g.save();zone.clipActor(g,item.friend||item.entity||player);}
-   if(item.friend)bridge.party.paint(g,item.friend,now);else if(item.entity)drawEntity(item.entity,now);else drawPerson(player,R.CLASSES[bridge.profile().classId].color,true,now);
+   const npc=item.entity;
+   if(npc?.kind==='npc'&&(npc.x<camera.x-1.5||npc.x>camera.x+v.w+1.5||npc.y<camera.y-.5||npc.y>camera.y+v.h+2.25))return;
+   if(zone.clipActor){g.save();zone.clipActor(g,item.resident?item:item.friend||item.entity||player);}
+   if(item.resident)root.RemnantTownLife.draw(g,town,item,now,still);
+   else if(item.friend)bridge.party.paint(g,item.friend,now);else if(item.entity)drawEntity(item.entity,now);else drawPerson(player,R.CLASSES[bridge.profile().classId].color,true,now);
    if(zone.clipActor)g.restore();
   }
   for(const item of scenery){

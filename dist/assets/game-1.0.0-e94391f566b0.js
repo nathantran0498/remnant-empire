@@ -6480,7 +6480,7 @@ function create(b){
    (!room?invite?`<p><b>${esc(invite.name)}</b> mời bạn vào đội · ${invite.size}/5</p><footer>${button('decline','Từ chối',invite.id)}${button('join','Chấp nhận',invite.id)}</footer>`:'<p>Lời mời đã hết hạn.</p>':
    `<div class="party-seats">${[0,1,2,3,4].map(i=>card(room.members[i],i)).join('')}</div>
    ${room.leader&&!running()&&room.members.length<5?`${button('picker',picking?'Đóng danh sách':'＋ Mời bạn bè')}<div class="party-friends" ${picking?'':'hidden'}>${friends.map(f=>`<div>${esc(f.handle)} · Lv.${Number(f.level)} ${button('invite',f.battle?'Đang giao chiến':'Mời',f.handle,f.battle||f.level<min)}</div>`).join('')||'Không có bạn bè khả dụng.'}</div>`:''}
-   <p>${running()?'Cấp quái cố định · Lv.'+(dungeonLevel(room)):'Cấp quái dự kiến · Lv.'+dungeonLevel(room)+' · Trung bình cấp người chơi · 45 giây/lượt'} · ${esc(lead.handle)} dẫn đường</p>
+   <p>${running()?'Cấp quái cố định · Lv.'+(dungeonLevel(room)):'Cấp quái dự kiến · Lv.'+dungeonLevel(room)+' · Trung bình cấp người chơi · 30 giây/lượt'} · ${esc(lead.handle)} dẫn đường</p>
    <footer>${!running()||room.leader||room.abandoned||room.stage===room.total?button('leave',room.stage!==room.total&&(room.leader||room.abandoned)?'Giải tán':'Rời đội'):''}${running()?button('close','Tiếp tục'):me.ready?button('edit','Hủy sẵn sàng'):button('config','Đổi Đồng hành')+button('ready','Sẵn sàng')}${room.leader&&!running()?button('start','Bắt đầu','',room.members.length<2||!room.members.every(m=>m.ready&&m.online)):''}</footer>`);
  }
  function sync(op='sync',extra={}){
@@ -6641,9 +6641,10 @@ root.RemnantParty={create,dungeonLevel};
       toggle.setAttribute('aria-expanded','false');
     }
     const testBar=$('#test-session-bar');
+    let fighting=false;
     function sync(){
       close();
-      if(compact.matches){
+      if(fighting||compact.matches){
         drawer.append(nav);
         if(testBar)nav.append(testBar);
       }else{
@@ -6672,8 +6673,9 @@ root.RemnantParty={create,dungeonLevel};
       flag.onclick=()=>setOpen(flag.getAttribute('aria-expanded')!=='true');
       tracker.before(flag);
     }
-    return function navigate(){
-      if(!compact.matches)return;
+    return function navigate(next){
+      if(fighting!==(next==='battle')){fighting=next==='battle';sync();}
+      if(!compact.matches&&!fighting)return;
       close();
       root.scrollTo(0,0);
     };
@@ -6697,7 +6699,7 @@ root.RemnantParty={create,dungeonLevel};
       if(bridge.busy()){bridge.notify('Hãy chờ hành động hiện tại kết thúc.');return;}
       closeSkill();closeSkillReset(false);closeClassChange(false);
       if(view!==next&&next!=='battle'&&view!=='battle')root.RemnantSFX?.cue(next==='exploration'?'menuClose':'menuOpen');
-      if(view!==next)resetMobileView();
+      if(view!==next)resetMobileView(next);
       view=next;
       for(const id of ['character','companions','skills','inventory','quests','friends','battle','exploration','ranked'])$('#'+id+'-view').hidden=id!==next;
       document.querySelectorAll('[data-view]').forEach(button=>{button.classList.toggle('nav-current',button.dataset.view===next);button.setAttribute('aria-current',button.dataset.view===next?'page':'false');});
@@ -7058,7 +7060,14 @@ Object.assign(FOES,{
   bossLevel:35,health:1570,strength:155,armor:85,magicResist:68,accuracy:56,evasion:20,agility:24,energy:15,regen:4.85,move:6,range:1.5,critChance:10,critDamage:135,type:'physical'}
 });
 const member=(type,level)=>({type,level});
-function encounter([id,name,x,y,members]){const first=members[0],foe=FOES[first.type],pack=['wolf','crocodile','bat','leopard'].includes(foe.species)&&foe.rank!=='miniboss';const roster=pack?Array.from({length:3},()=>({...first})):members;return {id,name,x,y,members:roster,icon:foe.icon,reward:roster.reduce((sum,m)=>sum+enemyXP(m),0)};}
+function encounter([id,name,x,y,members]){
+ const first=members[0],foe=FOES[first.type];
+ const pack=['wolf','crocodile','bat','leopard'].includes(foe.species)&&foe.rank!=='miniboss';
+ const early=first.level>=1&&first.level<=19&&!members.some(m=>FOES[m.type].rank==='miniboss');
+ const count=early?Math.min(2,members.length):pack?3:members.length;
+ const roster=pack?Array.from({length:count},()=>({...first})):members.slice(0,count);
+ return {id,name,x,y,members:roster,icon:foe.icon,reward:roster.reduce((sum,m)=>sum+enemyXP(m),0)};
+}
 
 function enemyXP(m){const boss=FOES[m.type]?.rank==='miniboss',level=boss?FOES[m.type].bossLevel:root.RemnantRules.clampLevel(m.level);return Math.floor(root.RemnantRules.xpForMonster(level)*(boss?2.25:1));}
 const TOMB_FOES=['tombDigger','tombMage','tombBrawler','tombThief'];
@@ -7687,6 +7696,7 @@ function generateCave(id,seed){
 }
 function segmentDistance(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy)));return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy);}
 
+// Preserve random draws for saved seeds. encounter() limits the resulting roster.
 function bolspockMembers(type,level,count,random){
  if(type==='darkSorcerer')return [member(type,level),...Array.from({length:count-1},()=>member('poisonSoldier',level))];
  const soldier=type==='poisonSoldier';
@@ -7711,7 +7721,7 @@ function generateFrontier(seed){
  const random=seeded(seed||817231),base=ZONES.frontier,n=(a,b)=>a+Math.floor(random()*(b-a+1)),zone={...base,spawn:{...base.spawn},npcs:base.npcs.map(n=>({...n})),encounters:[],resources:[],obstacles:base.obstacles.map(o=>({...o})),props:frontierProps.map(o=>({...o})),fires:[]},occupied=[zone.spawn,...zone.npcs,...base.portals,FRONTIER_GATE,...FRONTIER_QUEST_POINTS,FRONTIER_QUEST_BOSS_POINT];
  const outside=p=>p.x>frontierBoundary(p.y)+4;
  const place=(battle=false,spacing=3.4)=>{for(let tries=0;tries<1000;tries++){const p={x:4+random()*88,y:4+random()*44};if(battle&&!outside(p)||!walkable(zone,p)||occupied.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<spacing)||frontierCamp.some(o=>p.x>o.x-2&&p.x<o.x+o.w+2&&p.y>o.y-2&&p.y<o.y+o.h+2))continue;occupied.push(p);return p;}throw Error('Cannot place frontier entity');};
- for(const [id,name,type,level]of frontierGroups){const count=type==='leopard'?3:n(2,3),members=Array.from({length:count},()=>member(type,level)),e=encounter(['frontier-'+id,name,0,0,members]);zone.encounters.push({...e,...place(true)});}
+ for(const [id,name,type,level]of frontierGroups){const count=level<=19?n(1,2):type==='leopard'?3:n(2,3),members=Array.from({length:count},()=>member(type,level)),e=encounter(['frontier-'+id,name,0,0,members]);zone.encounters.push({...e,...place(true)});}
  for(const [type,range]of Object.entries(RESOURCE_COUNTS.frontier))for(let i=0,count=n(...range);i<count;i++)zone.resources.push({id:`frontier-${type==='sandal'?'wood':type}-${i}`,type,name:RESOURCES[type].name,icon:RESOURCES[type].icon,...place()});
  // Decorative wreckage has no invisible collision; solid dead trees are added with matching footprints.
  for(let i=0;i<82;i++){const p=place(true,1.8),type=['wagon','wheel','grain','barrels','crater','rubble'][i%6];const prop={...p,type,size:type==='wagon'?3.6:type==='crater'?2.8:1.5+random()};if(['wagon','barrels'].includes(type)){zone.obstacles.push({...prop,r:type==='wagon'?.9:.45});collisionCache.delete(zone);}else zone.props.push(prop);}
@@ -7737,7 +7747,7 @@ const ROAMING_TYPES={
 };
 
 function roamingMembers(type,level,id,random){
- const [min,max]=id==='bolspock'?[1,3]:id==='irrowa'&&level<=2?[1,2]:[2,3];
+ const [min,max]=id==='bolspock'?[1,3]:level<=19?[1,2]:[2,3];
  const count=min+Math.floor(random()*(max-min+1));
  if(id==='bolspock')return bolspockMembers(type,level,count,random);
  return Array.from({length:type==='monkey'?2:count},()=>member(type,level));
@@ -9722,7 +9732,8 @@ const CLASS_ROWS=['Fighter','Paladin','Rogue','Ranger','Warlock','Wizard'];
 const NPC_INDEX={harrington:0,arch:1,'von-schwarzer':2,cedric:3,remy:4,mickey:5,ulricht:6,ivan:7};
 const FOE_INDEX={wolf:0,alpha:1,crocodile:2,krokk:3,bat:4,racule:5,bird:6,darktree:7,guard:8,bandit:8,archer:9,mage:10,shaman:10,lumberjack:11,poisonSoldier:12,infected:12,darkSorcerer:13};
 const clamp=n=>Math.max(0,Math.min(1,n)),TAU=Math.PI*2;
-const reduced=()=>!!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const motionPreference=root.matchMedia?.('(prefers-reduced-motion: reduce)');
+const reduced=()=>!!motionPreference?.matches;
 // A small shared rig per body type. Only a moving/casting creature needs a mesh;
 // resting grounded creatures remain a single sprite draw, with no texture copies.
 const MONSTER_RIGS={
@@ -9851,6 +9862,13 @@ function companionGait(unit,now){
  if(unit.walk)return Number.isFinite(unit.fxMoveStart)?smooth((now-unit.fxMoveStart)/110):1;
  return Number.isFinite(unit.fxMoveStop)?(unit.fxMoveStopGait??1)*(1-smooth((now-unit.fxMoveStop)/165)):0;
 }
+// Idle NPCs share a planted pivot. One affine transform replaces the old
+// strip-by-strip sway, including the station sprites and seated patients.
+function breathe(g,now,x,y){
+ const phase=x*1.73+y*.83,t=now/(535+65*Math.sin(phase))+phase;
+ const inhale=Math.sin(t);
+ g.transform(1+.006*inhale,0,.009*Math.sin(t-.62),1+.018*inhale,0,0);
+}
 function motion(unit={},now=0){
  const still=reduced(),cast=unit.fxCast,elapsed=cast?now-cast.start:-1,castActive=!!cast&&elapsed>=0&&elapsed<cast.duration,hit=Number.isFinite(unit.hit)?now-unit.hit:Infinity,dodge=Number.isFinite(unit.fxDodge)?now-unit.fxDodge:Infinity;
  const frozen=!!(unit.statuses?.freeze||unit.statuses?.stun),walking=!!unit.walk&&!frozen&&!still,phase=still?0:(unit.fxStride||unit.walk||0),step=walking?Math.sin(phase*TAU):0;
@@ -9860,7 +9878,7 @@ function motion(unit={},now=0){
  if(dodge>=0&&dodge<280){state='dodge';if(!still){lean=-.1*Math.sin(dodge/280*Math.PI);offset=-8*Math.sin(dodge/280*Math.PI);}}
  if(unit.hp<=0){state='down';frame=0;lean=still?-.9:-1.1*clamp(hit/380);offset=0;}
  if(frozen&&unit.hp>0){frame=0;lean=0;offset=0;state='frozen';}
- if(!still&&state==='idle')lift=Math.sin(now/650+(unit.x||0))*.35;
+ if(!still&&state==='idle'&&unit.kind!=='npc'&&!unit.npc)lift=Math.sin(now/650+(unit.x||0))*.35;
  lift-=unit.fxLeapHeight||0;const gait=(unit.companionId==='wrathnar'||unit.companionId==='sativa'||companionsMotion.packs.has(unit.companionId)||companionStyles[unit.companionId])?companionGait(unit,now):undefined;return creatureMotion(unit,now,{gait,state,frame,lean,offset,lift,step,facing:Number.isFinite(unit.fxFacing)?(unit.fxFacing<0?-1:1):unit.team==='enemy'?-1:1,still,flash:hit>=0&&hit<100},castActive,elapsed);
 }
 const bronzeTextures=new WeakMap();
@@ -11000,11 +11018,56 @@ function westDraw(g,unit,f,x,y,h,now,shadow){
  if(shadow)actorShadow(g,unit,x,y,h);
  g.save();g.translate(x+m.offset*h/80,y+m.lift*h/80);g.scale(m.facing,1);
  g.rotate(m.lean);if(m.state==='down')g.globalAlpha*=.48;
+ if(!m.still&&m.state==='idle'&&(unit.kind==='npc'||unit.npc))breathe(g,now,x,y);
  g.drawImage(im,l*k,t*k,w*k,b*k,(l-centre)*scale,-h,w*scale,b*scale);g.restore();
  if(wolf)draw(g,wolf.unit,wolf.x,wolf.y,h*.54,now);
  return true;
 }
+// Named exploration NPCs have six painted poses each. All poses in a row
+// share one foot anchor and scale, including capes and handheld props.
+const npcIdleClips=new Map();
+for(const [sheet,ids] of Object.entries({
+ solgaard:['cedric','anderson','harrington','arch','von','remy','mickey','ulricht','coach-solgaard','godric'],
+ bolspock:['ivan','ivan-wounded'],
+ frontier:['coach-frontier','alaric','elise','garrick','oren','lukas'],
+ mawles:['simon','isaac'],
+ arragona:['yonnes','mustafa','tommo','petersen','hannah','kit','regan','orton','coach-arragona'],
+ veyrath:['maren','justin'],
+ west:['unerstall','yolanda','ginkel','patrick','fabian'],
+ envoys:['signature-envoy','arena-envoy']
+})){
+ ids.forEach((id,row)=>{
+  let seed=0;
+  for(const c of id)seed=(seed*31+c.charCodeAt(0))%997;
+  npcIdleClips.set(id,{sheet:'npc-idle-'+sheet,row,period:2350+seed,phase:seed/997});
+ });
+}
+function npcIdleClip(unit){
+ if(unit.id==='ivan'&&unit.wounded)return npcIdleClips.get('ivan-wounded');
+ if(unit.arenaEnvoy)return npcIdleClips.get('arena-envoy');
+ if(unit.envoy)return npcIdleClips.get('signature-envoy');
+ const id=unit.id==='isaac-tomb'?'isaac':unit.id==='justin-sewer'?'justin':unit.id;
+ return npcIdleClips.get(id);
+}
+function prepareNPCs(npcs){
+ for(const npc of npcs||[]){
+  const clip=npcIdleClip(npc);
+  if(clip)root.RemnantTextures.get(clip.sheet);
+ }
+}
+function drawNPCIdle(g,unit,x,y,height,now,shadow){
+ const clip=npcIdleClip(unit);
+ if(!clip)return false;
+ const im=root.RemnantTextures.get(clip.sheet);
+ if(!im?.complete||!im.naturalWidth)return false;
+ const frame=reduced()?0:Math.floor((now/clip.period+clip.phase)*6)%6;
+ const scale=height/144;
+ if(shadow)actorShadow(g,unit,x,y,height);
+ g.drawImage(im,frame*176,clip.row*160,176,160,x-88*scale,y-155*scale,176*scale,160*scale);
+ return true;
+}
 function draw(g,unit,x,y,height,now=0,{collapse=null,shadow=true}={}){
+ if(unit.kind==='npc'&&drawNPCIdle(g,unit,x,y,height,now,shadow))return true;
  const west=westLayout(unit,x,y,height,now);if(west)return westDraw(g,unit,west,x,y,height,now,shadow);
  const f=spriteLayout(unit,x,y,height,now),{def,im,m,r,scale,flap,flying,dx,dy,dw,dh}=f;if(!im)return false;
  const [sx,atlasY,sw,sh]=r,recolored=def.filter?recoloredSprite(def,im):null;
@@ -11038,6 +11101,10 @@ function draw(g,unit,x,y,height,now=0,{collapse=null,shadow=true}={}){
  if(f.joints&&classBuffers())drawClassBody(g,f);
  else if(f.parts)drawParts(g,source,f);
  else if(f.mesh)drawMesh(g,source,f,sx,sy,sw,sh);
+ else if(!m.still&&m.state==='idle'&&(unit.kind==='npc'||unit.npc)){
+  breathe(g,now,x,y);
+  g.drawImage(source,sx,sy,sw,sh,dx,dy,dw,dh);
+ }
  else if(!m.rig&&def.frames===1&&!def.fixed&&!m.still&&m.state!=='down'){
   const strips=8;for(let i=0;i<strips;i++){const top=Math.floor(sh*i/strips),bottom=Math.floor(sh*(i+1)/strips),weight=Math.sin(i/strips*Math.PI),sway=(m.state==='walk'?m.step*1.2:Math.sin(now/850+(unit.x||0))*.35)*height/80*weight;g.drawImage(source,sx,sy+top,sw,bottom-top,dx+sway,dy+top*scale,dw,(bottom-top)*scale+.15*height/80);}
  }else g.drawImage(source,sx,sy,sw,sh,dx,dy,dw,dh);
@@ -11105,7 +11172,7 @@ function html(unit={},full=false){
  return `<span class="actor-art ${full?'actor-full':'actor-portrait'}" data-actor-sheet="${def.sheet}" data-actor-id="${unit.classId||unit.foeType||unit.species||unit.id||'guard'}" aria-hidden="true" style="${def.classBase?`background-image:url('assets/actor-${def.sheet}.webp');`:''}background-size:${sheet.width/w*100}% ${sheet.height/h*100}%;background-position:${position(x,sheet.width,w)}% ${position(y,sheet.height,h)}%;--actor-ratio:${w/h}"></span>`;
 }
 function fxTexture(g,index,x,y,size,alpha=1,angle=0){const im=texture('effects');if(!im)return false;const sheet=ATLAS.effects,r=sheet.rects[Math.max(0,Math.min(15,index))];g.save();g.translate(x,y);g.rotate(angle);g.globalAlpha*=clamp(alpha);g.drawImage(im,r[0],r[1],r[2],r[3],-size/2,-size/2,size,size);g.restore();return true;}
-root.RemnantActors={ATLAS,CLASS_ROWS,NPC_INDEX,FOE_INDEX,MONSTER_RIGS,monsterRig,actionFor,identity,heightFor,motion,layout:spriteLayout,groundMetrics,actorShadow,indicator,hitTest,draw,html,combatPortrait,npcPortrait,portraitHTML,texture,fxTexture,reduced};
+root.RemnantActors={prepareNPCs,breathe,ATLAS,CLASS_ROWS,NPC_INDEX,FOE_INDEX,MONSTER_RIGS,monsterRig,actionFor,identity,heightFor,motion,layout:spriteLayout,groundMetrics,actorShadow,indicator,hitTest,draw,html,combatPortrait,npcPortrait,portraitHTML,texture,fxTexture,reduced};
 })(globalThis);
 
 ;
@@ -13648,6 +13715,180 @@ root.RemnantWorldArt.minimap=z=>{
 })(globalThis);
 
 ;
+/* town-life.js */
+// Ambient pedestrians live in the exploration renderer only. Coordinates are in
+// map metres. Each route goes out and back, pausing at both ends.
+(function(root){
+'use strict';
+const WATCH=0,VENDOR=1,PORTER=2,COURIER=3,SHIELD=4,HAWKER=5,MEDIC=6,COT=7;
+const FARMER=8,GRANDMA=9,BOY=10,GIRL=11;
+// Costume, start, end, initial fraction of the round trip.
+const routes={
+ solgaard:[
+  [WATCH,42,19.8,53.2,19.8,.21],
+  [COURIER,38,21.4,53.8,21.6,.61],
+  [PORTER,39,25.3,44.5,25.8,.35],
+  [WATCH,62.5,20.7,66.6,20.7,.75],
+  [HAWKER,28.9,27.7,35.4,30.6,.53],
+  [PORTER,16.1,20.7,31.7,20.7,.16],
+  [COURIER,23,16.6,35.3,18.7,.32],
+  [WATCH,4.8,20,7.8,20,.47],
+  [WATCH,34.9,7.2,37.2,15.3,.19],
+  [VENDOR,17.5,32.8,22.6,32.2,.87],
+  [MEDIC,6.7,32.1,8.6,33.5,.21],
+  [COT,7.6,35.1,7.6,35.1,0],
+  [COT,14.7,34.3,14.7,34.3,1]
+ ],
+ arragona:[
+  [FARMER,8.5,23.9,17.3,23.9,.1],
+  [GRANDMA,10.4,16.65,10.4,16.65,0],
+  [WATCH,61.1,25.4,70.3,25.8,.16],
+  [HAWKER,38.7,21.4,44.0,20.6,.19],
+  [PORTER,35,30.6,45.6,28.8,.57],
+  [COURIER,42.4,15.9,47.3,20.8,.84],
+  [PORTER,59.6,16.7,62.1,21.9,.12],
+  [COURIER,52,27.5,57.2,27.3,.7],
+  [HAWKER,66.2,37.4,72.2,36.3,.38],
+  [PORTER,14.8,14.4,21,14.2,.96],
+  [PORTER,14.8,33.4,26.2,33.1,.26]
+ ],
+ 'west-relay':[
+  [WATCH,5,26.9,11.5,26.8,.18],
+  [PORTER,18.3,24.9,24.6,24.1,.52],
+  [COURIER,22.8,28.7,30.6,28.9,.27],
+  [WATCH,29.6,24.8,34.3,25.3,.64],
+  [HAWKER,23.1,26.3,26.6,26.1,.47]
+ ]
+};
+const heights=[1.69,1.56,1.63,1.58,1.73,1.56,1.57],speeds=[1.12,1.01,.94,1.58,1.12,.92,1.05];
+// Atlas cell heights vary slightly. Keep boots on the same baseline.
+const soles=[[126,124,125,124],[254,251,252,251],[380,377,379,378],[508,505,507,505],
+ [631,629,630,629],[759,757,758,757],[888,887,887,887]];
+
+// A single continuous circuit via both bridges. Distance, not waypoint count,
+// determines speed, so neither child slows down on bends.
+const circuit=[
+ [67,23.4],[72.9,23.8],[73.6,26.4],[72.9,27.1],[64,27.0],[61,27],
+ [60.5,29.4],[56.8,30.5],[53,30.2],[46,29.4],[35,31.8],[28,33.6],
+ [20,33.6],[19.4,28.2],[14,27.7],[8,26.9],[7.2,20.5],[12,18.3],
+ [17.9,17.9],[21.4,14.6],[31,14.6],[41.1,14],[42.3,19],[41.8,23.3],
+ [44.3,23.4],[46,21.7],[50.5,20],[56.5,19.5],[62,21.9],[67,23.4]
+];
+function villageLife(zone,residents){
+ const image=root.RemnantTextures.get('arragona-life');
+ const legs=[];
+ let length=0;
+ for(let i=1;i<circuit.length;i++){
+  const [x,y]=circuit[i-1],[u,v]=circuit[i],dx=u-x,dy=v-y,d=Math.hypot(dx,dy);
+  if(!root.RemnantWorld.lineClear(zone,{x,y},{x:u,y:v}))return image;
+  legs.push({x,y,dx,dy,d,from:length});length+=d;
+ }
+ for(const role of [BOY,GIRL])residents.push({resident:true,role,legs,length,index:0});
+ return image;
+}
+function run(a,clock){
+ const distance=(clock*2.68+(a.role===BOY?3.4:0))%a.length;
+ if(distance<a.legs[a.index].from)a.index=0;
+ while(a.index+1<a.legs.length&&distance>=a.legs[a.index+1].from)a.index++;
+ const leg=a.legs[a.index],p=(distance-leg.from)/leg.d;
+ a.x=leg.x+p*leg.dx;a.y=leg.y+p*leg.dy;
+ a.facing=leg.dx>0?1:-1;
+ a.frame=Math.floor(distance*4/1.54)%4;
+}
+// The wind direction is shared. String and tail bend independently of turns.
+function kite(g,a,clock){
+ const red=a.role===BOY,t=clock*2.1+(red?0:2.3),wind=Math.sin(t);
+ const x=1.67+.38*wind,y=(red?-3.95:-3.35)+.21*Math.cos(t*1.3);
+ g.strokeStyle='#fff4cecc';g.lineWidth=.021;g.beginPath();
+ g.moveTo(.24*a.facing,-1.06);g.quadraticCurveTo(x*.7,y*.48,x,y);g.stroke();
+ g.save();g.translate(x,y);g.rotate(.26+.18*wind);
+ const color=red?'#da4532':'#127da6';
+ g.strokeStyle=color;g.lineWidth=.04;g.beginPath();g.moveTo(0,.36);
+ g.bezierCurveTo(-.18,.75,.42+.25*wind,.84,.16+.3*wind,1.29);g.stroke();
+ g.fillStyle=color;g.strokeStyle='#ffe2a1';g.lineWidth=.035;g.beginPath();
+ g.moveTo(0,-.43);g.lineTo(.34,-.09);g.lineTo(0,.43);g.lineTo(-.34,-.09);g.closePath();g.fill();g.stroke();
+ g.fillStyle=red?'#ffca58':'#87f1d4';g.beginPath();g.moveTo(0,-.43);g.lineTo(.34,-.09);g.lineTo(-.34,-.09);g.lineTo(0,.43);g.fill();
+ g.restore();
+}
+function drawVillage(g,town,a){
+ const child=a.role>=BOY,farmer=a.role===FARMER;
+ const row=farmer?0:child?a.role-BOY+2:1;
+ let frame=a.frame;
+ if(child)kite(g,a,town.clock);
+ if(a.role===GRANDMA)frame=GREENS[Math.floor(town.clock*2.2)%GREENS.length];
+ const x=farmer?PLOW_X[frame]:128*frame,w=farmer?PLOW_X[frame+1]-x:128;
+ const height=farmer?1.68:child?1.2:1.14;
+ const bounce=child&&frame%2===0 ? .065 : 0;
+ g.scale(a.facing||1,1);
+ g.drawImage(town.village,x,row*128,w,128,-height*.5,-height-bounce,height,height);
+}
+const GREENS=[0,0,1,1,2,2,3,3,1,3,0],PLOW_X=[0,126,245,387,512];
+function prepare(zone){
+ const paths=routes[zone.id];
+ if(!paths)return null;
+ const image=root.RemnantTextures.get('town-residents'),residents=[];
+ for(const [role,x,y,u,v,phase] of paths){
+  // Ruins can shift between visits. Never run navigation inside a frame.
+  const clear=(ox,oy)=>root.RemnantWorld.walkable(zone,{x:x+ox,y:y+oy})&&
+   root.RemnantWorld.lineClear(zone,{x:x+ox,y:y+oy},{x:u+ox,y:v+oy});
+  if(!clear(0,0))continue;
+  if(role===COT||role===GRANDMA){residents.push({resident:true,role,x,y,variant:phase});continue;}
+  const dx=u-x,dy=v-y,length=Math.hypot(dx,dy),travel=length/(role===FARMER ? .52 : speeds[role]),half=travel+2.8+phase*3;
+  const path={resident:true,role,startX:x,startY:y,dx,dy,length,travel,half,phase};
+  // Both lanes share a clock and turn as a pair, with a slight offset in footfall.
+  if(role===WATCH){
+   if(!clear(.99,-.48))continue;
+   residents.push({...path,role:SHIELD,startX:x+.99,startY:y-.48});
+  }
+  residents.push(path);
+ }
+ const village=zone.id==='arragona'?villageLife(zone,residents):null;
+ return {image,village,residents,clock:0};
+}
+function collect(town,actors,camera,view,player,still){
+ if(!town.image?.naturalWidth)return;
+ for(const a of town.residents){
+  if(a.role>=FARMER&&!town.village?.naturalWidth)continue;
+  const child=a.role>=BOY;
+  if(child)run(a,town.clock);
+  else if(a.travel){
+   const time=(town.clock+a.phase*2*a.half)%(2*a.half),back=time>=a.half;
+   const leg=back?time-a.half:time,t=Math.min(1,leg/a.travel),fraction=back?1-t:t;
+   a.x=a.startX+a.dx*fraction;a.y=a.startY+a.dy*fraction;
+   a.facing=back?-1:1;
+   a.resting=still||t>=1;
+   a.frame=a.resting?0:Math.floor(t*a.length*4/(a.role===FARMER ? .68 : 1.26)+(a.role===SHIELD ? .6 : 0))%4;
+  }
+  if(a.x<camera.x-(child?2.6:1.25)||a.x>camera.x+view.w+1.25||a.y<camera.y-.2||a.y>camera.y+view.h+(child?4.8:1.85))continue;
+  // Leave the player and their selection ring visible even at a crossing.
+  a.opacity=Math.min(1,Math.max(0,(Math.hypot(player.x-a.x,(player.y-a.y)*.65)-.45)*1.55));
+  if(a.opacity>0)actors.push(a);
+ }
+}
+function draw(g,town,a,now,still){
+ g.save();g.translate(a.x,a.y);g.globalAlpha*=a.opacity;
+ const patient=a.role===COT;
+ g.fillStyle='#110e0c62';g.beginPath();
+ if(patient)g.ellipse(0,-.22,1.14,.31,.15,0,Math.PI*2);
+ else g.ellipse(0,0,.37,.12,0,0,Math.PI*2);
+ g.fill();
+ if(a.role>=FARMER)drawVillage(g,town,a);
+ else if(patient){
+  if(!still)g.scale(1,1+.012*Math.sin(now/680+a.x));
+  g.drawImage(town.image,a.variant*256,904,256,120,-1.2,-1.08,2.4,1.125);
+ }else{
+  const row=a.role*128,sole=soles[a.role][a.frame],h=heights[a.role];
+  const scale=h/(soles[a.role][0]-row);
+  g.scale(a.facing,1);
+  if(!still&&a.resting)root.RemnantActors.breathe(g,now,a.startX,a.startY);
+  g.drawImage(town.image,a.frame*128,row,128,128,-64*scale,(row-sole)*scale,128*scale,128*scale);
+ }
+ g.restore();
+}
+root.RemnantTownLife={prepare,collect,draw};
+})(globalThis);
+
+;
 /* exploration.js */
 (function(root){
 'use strict';
@@ -13686,15 +13927,17 @@ function create(bridge){
  const canvas=$('#exploration-canvas'),g=canvas.getContext('2d'),frameEl=$('#exploration-field'),layer=$('#world-markers'),drawer=$('#location-drawer'),modal=$('#world-modal'),mini=$('#world-minimap');
  let miniBossReady=null,storyLocked=false,state=null,zone=null,player={x:36,y:31},camera={x:0,y:0},path=[],destination=null,pointer=null,visible=false,running=false,lastNow=0,saveClock=0,width=1200,height=720,scale=44,focusReturn=null,selectedEntity=null,walking=0,locationFocus=null,panGesture=null,suppressPanClick=false,manualCamera=false;
  const art=root.RemnantWorldArt,markerButtons=new Map(),npcMarks=new Map();
- let sceneZone=null,backdrop=null,vignette=null,scenery=[],sceneEntities=[],markerCamera=null,overlayAt=-Infinity,walkingSinceSave=false;
+ let town=null,sceneZone=null,backdrop=null,vignette=null,scenery=[],sceneEntities=[],markerCamera=null,overlayAt=-Infinity,walkingSinceSave=false;
  function resetScene(){
-  sceneZone=null;backdrop=null;scenery=[];sceneEntities=[];markerCamera=null;
+  town=null;sceneZone=null;backdrop=null;scenery=[];sceneEntities=[];markerCamera=null;
   markerButtons.clear();npcMarks.clear();layer.replaceChildren();overlayAt=-Infinity;
  }
  function prepareScene(){
   if(sceneZone===zone)return;
   if(visible)root.RemnantSFX.mapMusic(zone);
   root.RemnantTextures.scene(zone);
+  root.RemnantActors.prepareNPCs(zone.npcs);
+  town=root.RemnantTownLife.prepare(zone);
   sceneZone=zone;backdrop=null;vignette=null;
   scenery=[...(zone.props||[]).map(prop=>({y:prop.y,prop})),
    ...zone.obstacles.filter(o=>o.type!=='arragonaWater').map(obstacle=>({y:obstacle.y+(obstacle.h||0),obstacle}))].sort((a,b)=>a.y-b.y);
@@ -14081,6 +14324,7 @@ function create(bridge){
    path=[];destination=null;closeModal();refreshFlow();bridge.notify('Hết 10 phút. Hai đội bảo vệ đã trở lại.');
   }
   if(storyLocked||!visible||!zone||!drawer.hidden||!modal.hidden||!mini.hidden)return;dt=Math.max(0,Math.min(dt,5));let budget=path.length?(bridge.stats().speed||5)*dt:0;
+  if(town&&!root.RemnantActors.reduced())town.clock+=dt;
   const previousGait=walking;
   while(path.length&&budget>0){const p=path[0],d=Math.hypot(p.x-player.x,p.y-player.y),travelled=Math.min(d,budget);player.fxRear=p.y-player.y<-.02;player.fxFacing=p.x-player.x<-.001?-1:p.x-player.x>.001?1:player.fxFacing||1;if(d<=budget){player={...player,...p};path.shift();budget-=d;}else{player.x+=(p.x-player.x)/d*budget;player.y+=(p.y-player.y)/d*budget;budget=0;}walking+=travelled/2.2;if(travelled>0)walkingSinceSave=true;}
   if(walking>previousGait)root.RemnantSFX.footsteps(zone.id,previousGait,walking);
@@ -14196,13 +14440,19 @@ function create(bridge){
   const actors=sceneEntities.filter(e=>inView(e)&&e.kind!=='portal').map(entity=>({y:entity.y,entity}));
   if(inView(player))actors.push({y:player.y,player:true});
   for(const friend of bridge.party?.positions(zone,now)||[])if(inView(friend))actors.push({friend,y:friend.y});
-  actors.sort((a,b)=>a.y-b.y);
   root.RemnantTutorial.paint(g,zone,player,path,destination,now);
   const standing=actors.filter(a=>a.friend||a.player||a.entity.kind==='npc'||a.entity.kind==='encounter').map(a=>a.friend||a.entity||player);
+  // Residents participate in depth ordering, never in quest targeting or prop fading.
+  const still=town&&root.RemnantActors.reduced();
+  if(town&&!storyLocked)root.RemnantTownLife.collect(town,actors,camera,v,player,still);
+  actors.sort((a,b)=>a.y-b.y);
   let actorIndex=0;
   function drawActor(item){
-   if(zone.clipActor){g.save();zone.clipActor(g,item.friend||item.entity||player);}
-   if(item.friend)bridge.party.paint(g,item.friend,now);else if(item.entity)drawEntity(item.entity,now);else drawPerson(player,R.CLASSES[bridge.profile().classId].color,true,now);
+   const npc=item.entity;
+   if(npc?.kind==='npc'&&(npc.x<camera.x-1.5||npc.x>camera.x+v.w+1.5||npc.y<camera.y-.5||npc.y>camera.y+v.h+2.25))return;
+   if(zone.clipActor){g.save();zone.clipActor(g,item.resident?item:item.friend||item.entity||player);}
+   if(item.resident)root.RemnantTownLife.draw(g,town,item,now,still);
+   else if(item.friend)bridge.party.paint(g,item.friend,now);else if(item.entity)drawEntity(item.entity,now);else drawPerson(player,R.CLASSES[bridge.profile().classId].color,true,now);
    if(zone.clipActor)g.restore();
   }
   for(const item of scenery){
@@ -23645,6 +23895,38 @@ function instrument(ctx,name){
   chime(.12,voices.at(-1)*2,.17,1.22);
  }
  switch(name){
+  case 'bossOverture':case 'bossSeal':{
+   const low=name==='bossOverture';
+   const chord=low?[48.99,73.42,98,146.83]:[55,110,164.81,220,261.63];
+   for(const f of chord)layer(0,1.98,(t,x)=>Math.min(1,t*4)*Math.pow(1-x,1.24)*(.23*Math.sin(tau*f*t)+.15*Math.sin(tau*(f+.83)*t)+.042*Math.sin(tau*3*f*t)));
+   if(!low){thump(0,65,.7);chime(.02,660,.17,1.6);}
+   air(0,1.93,157,690,.42,.52);break;
+  }
+  case 'bossWind':
+   air(0,1.12,255,1530,2.1,.51);air(.14,1.22,1070,127,.86,.21);air(.22,.72,4300,970,.46,.3);break;
+  case 'bossSurf':
+   spray(0,1.37,84,.74,.76);air(0,1.62,1600,233,1.8,.095);air(.11,1.03,3400,1200,.94,.1);thump(.025,94,.6);break;
+  case 'bossEngine':
+   for(const f of [48,96,139,340,680])layer(0,1.93,(t,x)=>Math.sin(tau*f*t*(.36+.41*x))*Math.sin(Math.PI*x)**.65*(.15+.04*Math.sin(tau*t*(11+27*x))));
+   steel(.02,158,.42);air(0,1.9,221,2370,1.1,.48);break;
+  case 'bossShriek':
+   for(const f of [650,842,1350])layer(.02,1.31,(t,x)=>Math.sin(tau*f*t*(1.2-.46*x)+2*Math.sin(t*91))*.11*Math.pow(1-x,2));
+   air(0,1.5,2600,220,1.1,.11);break;
+  case 'bossSnarl':case 'bossRoar':{
+   const roar=name==='bossRoar';
+   let phase=0,grit=0;
+   layer(0,roar?1.92:1.2,(t,x)=>{
+    const rise=1-Math.exp(-t*17),f=roar?66+100*rise*(1-x)**.68:53+12*Math.sin(5*x);
+    grit=.81*grit+.19*noise();
+    phase+=tau*f*(1+.3*grit+.061*Math.sin(89*t)+.056*Math.sin(41*t))/rate;
+    const pulse=.78+.16*Math.sin(phase*.5)+.14*Math.sin(147*t);
+    const voice=Math.tanh(2.5*Math.sin(phase)+.84*Math.sin(phase*2.04)+.57*Math.sin(phase*.51));
+    return rise*Math.min(1,(1-x)*2)*pulse*(voice*.72+grit*1.85+Math.sin(phase*3+grit)*.26);
+   });
+   air(.012,1.7,890,170,1.2,.13);air(.04,1.43,2250,341,.53,.16);
+   if(roar){thump(.018,59,.74);air(.22,1.6,670,220,1.13,.14);}
+   break;
+  }
   case 'uiTap':case 'menuIn':case 'menuOut':{
    const tap=name==='uiTap',up=name==='menuIn';
    note(0,tap?470:up?330:495,tap?.107:.19,.48,42);
@@ -24976,6 +25258,7 @@ function mixer(ctx){
   else vol.connect(bus[channel]);
   playing.add(src);src.onended=()=>playing.delete(src);
   src.start(ctx.currentTime+delay);
+  return src;
  }
  const layers=(list,u,speed)=>list?.forEach(([id,gain,pitch=1,delay=0])=>play(id,u,gain,pitch,delay/speed));
  const swordLayers=(list,origin,speed)=>list?.forEach(([id,gain,pitch=1,delay=0])=>
@@ -25838,7 +26121,21 @@ function install(){
   menus.observe(el,{attributes:true,attributeFilter:['hidden'],attributeOldValue:true});
  document.addEventListener('visibilitychange',()=>{engine?.sync();syncMusic();});
 }
-root.RemnantSFX={install,mapMusic,prepareMapMusic,prepareBattleMusic,battleMusic,stopMusic:()=>music(null),cue,footsteps,phase:(...args)=>audio(m=>m.phase(...args)),event:(...args)=>audio(m=>m.event(...args))};
+function prepareBossAudio(keys){
+ const pending=[...new Set(keys)];
+ function warm(){
+  if(!engine||settings.mute||!settings.master||!settings.combat)return;
+  audio(m=>m.get(pending.shift()));
+  if(pending.length)setTimeout(warm,65);
+ }
+ setTimeout(warm,0);
+}
+function bossCue(key,gain,pitch=1,delay=0){
+ let node;
+ audio(m=>{node=m.play(key,null,gain,pitch,delay);});
+ return node;
+}
+root.RemnantSFX={prepareBossAudio,bossCue,install,mapMusic,prepareMapMusic,prepareBattleMusic,battleMusic,stopMusic:()=>music(null),cue,footsteps,phase:(...args)=>audio(m=>m.phase(...args)),event:(...args)=>audio(m=>m.event(...args))};
 })(globalThis);
 
 ;
@@ -25985,41 +26282,64 @@ function create({state,save}){
   const slot=$('[data-equip-item-slot][aria-pressed="true"]');
   return {...hint(6,'Gắn thuốc vào thanh nhanh','Chọn một ô từ 7 đến 0, rồi nhấn Gắn vào ô để mang thuốc vào trận.','#bag-inspect [data-bag-action]'),drop:slot};
  }
+ // Skills are rebuilt by renderUI when the selection or combat state changes.
+ // Avoid pathfinding every 140 ms while a player reads the same hint.
+ const approachTargets=new WeakMap();
  function combat(s,data){
   const {hero,turn,mode,skills,pending,confirmOpen,nav}=s;
   const tip=(...args)=>hint(4,...args);
-  if(s.ended)return tip('Kết thúc giao tranh','Trở về bản đồ để kiểm tra tiến độ của nhiệm vụ.','#next-battle');
-  if(!hero||hero!==s.mainHero||turn!==hero.id)return tip('Chờ đến lượt','Viền sáng cho biết ai đang hành động. Khi đến lượt bạn, thanh kỹ năng sẽ sáng.','#turns .current');
+  if(s.ended)return tip('Kết thúc giao tranh','Xem thống kê nếu muốn, rồi trở về bản đồ để kiểm tra nhiệm vụ.','#next-battle');
+  if(!hero||hero!==s.mainHero||turn!==hero.id)return tip('Chờ đến lượt','Viền sáng đánh dấu người đang hành động. Đến lượt bạn, các ô có thể dùng sẽ sáng lên.','#turns .current');
   if(s.busy)return null;
-  const lessons=[
-   ['Thứ tự lượt','Thanh chân dung cho biết thứ tự hành động. Viền sáng là lượt hiện tại. Muốn chờ vòng sau, nhấn Kết thúc lượt.','#turns .current'],
-   ['Giữ Máu và Năng lượng','Máu về 0, bạn gục ngã. Mỗi chiêu tốn Năng lượng. Khi thiếu, hãy dùng đòn đánh thường.','#hero-hp'],
-   ['Action và Bonus Action','Mỗi lượt có 1 Action để đánh và 1 Bonus Action để dùng thuốc hoặc chiêu phụ. Di chuyển tính riêng theo mét.','#action-state']
-  ];
   const i=data.lesson||0;
-  if(i<lessons.length)return {...tip(...lessons[i],i===2?'Thực hành':'Tiếp theo',()=>record({lesson:i+1})),drop:[null,'#hero-mp','#bonus-state'][i]};
+  const nextLesson=()=>record({lesson:i+1});
+  if(i===0)return tip('Thứ tự lượt','Viền sáng đánh dấu lượt hiện tại. Chọn chân dung đối thủ để xem chỉ số.','#turns .current','Tiếp theo',nextLesson);
+  if(i<3){
+   // Compact layouts share the inspector between the player and the selected unit.
+   const desktop=visible($('#hero-hp'));
+   if(!desktop&&visible($('#target-panel .target-close')))
+    return tip('Xem lại nhân vật','Nhấn × cạnh tên mục tiêu để trở lại bảng chỉ số của bạn.','#target-panel .target-close');
+   if(i===1)return tip('Máu và Năng lượng','Hết Máu, bạn gục ngã. Thiếu Năng lượng, hãy đánh thường ở ô 2.',
+    desktop?'.arena-status .arena-resource-line':'#target-panel.viewing-self .target-health','Tiếp theo',nextLesson);
+   return tip('Action và Bonus Action','Mỗi lượt có 1 Action (tròn xanh) để đánh và 1 Bonus Action (thoi cam) để dùng thuốc hoặc chiêu phụ.',
+    desktop?'.arena-actions':'#target-panel.viewing-self .target-resource','Thực hành',nextLesson);
+  }
   const unit=u=>'#unit-buttons [data-unit="'+u.id+'"]',key=k=>'#skills [data-id="'+k+'"]';
   if(pending?.valid){
-   if(confirmOpen)return tip('Xác nhận hành động','Nhấn ✓ để thực hiện hoặc × để đổi lựa chọn.','#confirm');
+   const approach=pending.approach?'Bạn sẽ tự đi '+s.pretty(pending.approach.length).replace('.',',')+' m rồi tấn công. ':'';
    const point=pending.target?unit(pending.target):s.project(pending.point);
-   return tip('Kiểm tra lựa chọn','Chạm lại '+(pending.target?'mục tiêu':'điểm vừa chọn')+' để hiện dấu ✓ xác nhận.',point);
+   const h=confirmOpen?tip('Xác nhận hành động',approach+'Nhấn ✓ để thực hiện hoặc × để chọn lại.','#confirm'):
+    tip('Kiểm tra lựa chọn',approach+'Chọn lại '+(pending.target?'mục tiêu':'điểm vừa chọn')+' để mở ✓ và ×.',point);
+   if(pending.target?.team==='enemy'&&$('#target-panel').dataset.targetId===pending.target.id){
+    h.drop='#target-panel .target-top';
+    if(!approach)h.text='Bảng mục tiêu cho biết Máu và tỉ lệ đánh trúng. '+h.text;
+   }
+   return h;
   }
-  const end=()=>tip('Kết thúc lượt','Dùng Bonus Action nếu cần, rồi kết thúc lượt để đối thủ hành động. Vòng sau bạn có lượt mới.','#end-turn');
+  const end=()=>tip('Kết thúc lượt','Khi đã hành động xong, nhấn Kết thúc lượt để nhường lượt cho người tiếp theo.','#end-turn');
   const foes=s.enemies.filter(e=>e.hp>0).sort((a,b)=>s.dist(hero,a)-s.dist(hero,b));
   if(!foes.length)return null;
   const selected=skills.find(k=>k?.id===mode);
   const attacks=skills.slice(2).filter(k=>k&&['enemy','area'].includes(k.kind)&&s.canUse(k));
   if(s.canUse(skills[1]))attacks.push(skills[1]);
-  if(!attacks.length)return end();
+  if(!attacks.length&&mode!=='move')return end();
   if(attacks.includes(selected))attacks.unshift(...attacks.splice(attacks.indexOf(selected),1));
-  for(const k of attacks){
-   const foe=foes.find(f=>(k.kind==='area'?s.areaChoice(k,f,f):s.targetPending(k,f)).valid);
-   if(!foe)continue;
-   if(mode===k.id)return tip('Chọn mục tiêu',pending&&!pending.valid?'Mục tiêu cũ không hợp lệ. Hãy chọn địch được đánh dấu.':'Chạm vào kẻ địch trong tầm sáng để xem trước đòn đánh.',unit(foe));
-   return tip(k.id==='attack'?'Đánh thường':'Dùng '+k.name,k.id==='attack'?'Đánh thường không tốn Năng lượng. Chọn ô 2 rồi chọn mục tiêu.':'Chọn chiêu ở ô '+k.key+' rồi chọn kẻ địch trong tầm. Để ý số lượt hồi sau khi dùng.',key(k.id));
+  if(mode!=='move')for(const k of attacks){
+   const choice=f=>k.kind==='area'?s.areaChoice(k,f,f):s.targetPending(k,f);
+   const foe=foes.find(f=>choice(f).valid);
+   if(!foe){
+    if(k===selected){
+     if(!approachTargets.has(k))approachTargets.set(k,foes.find(f=>s.approachChoice(k,choice(f)).valid));
+     const reachable=approachTargets.get(k);
+     if(reachable)return tip('Tự tiến vào tầm','Chọn địch được đánh dấu để xem đường đi. Khi xác nhận, bạn sẽ bước tới vừa tầm rồi tấn công.',unit(reachable));
+    }
+    continue;
+   }
+   if(mode===k.id)return tip('Chọn mục tiêu','Chọn địch được đánh dấu. Bảng mục tiêu sẽ hiện Máu, hiệu ứng và tỉ lệ đánh trúng.',unit(foe));
+   return tip(k.id==='attack'?'Đánh thường':'Dùng '+k.name,k.id==='attack'?'Chọn ô 2 trên thanh dưới. Đánh thường không tốn Năng lượng.':'Chọn ô '+k.key+' trên thanh dưới rồi chọn địch. Số trên ô sau khi dùng cho biết lượt hồi còn lại.',key(k.id));
   }
   if(hero.move<.25||!s.canUse(skills[0]))return end();
-  if(mode!=='move'||!nav)return tip('Di chuyển đến gần địch','Chọn ô 1. Quãng đường còn lại hiển thị theo mét. Bạn vẫn có thể tấn công sau khi đi.',key('move'));
+  if(mode!=='move'||!nav)return tip('Di chuyển đến gần địch','Dùng ô 1 để đi từng đoạn. Khi chọn địch hoặc vùng ngoài tầm, nhấn ✓ để tự tiến tới nếu còn đủ quãng đi.',key('move'));
   if(moveNav!==nav){
    moveNav=nav;moveTile=null;
    // Leave room for rounding and finger placement near a wall or the move limit.
@@ -26038,6 +26358,40 @@ function create({state,save}){
   if(!moveTile)return end();
   return tip('Chọn điểm đến',pending?'Điểm cũ bị chắn hoặc quá xa. Chọn một điểm trong vùng di chuyển.':'Chạm mặt đất trong vùng di chuyển để xem đường đi. Vòng vàng là điểm gợi ý.',s.project(moveTile));
  }
+ // Prefer an empty corner of the battlefield. Reserve the entire command bar,
+ // including the second row of items on portrait phones.
+ function placeCombatCard(w,b,primary,secondary){
+  const field=$('#field').getBoundingClientRect();
+  const rect=selector=>$(selector)?.getBoundingClientRect();
+  const pad=8,bar=rect('#skills'),strip=rect('#turns'),inspector=rect('#battle-inspector');
+  const floor=Math.min(innerHeight,bar?.height?bar.top:innerHeight)-pad;
+  const arrow=primary&&new DOMRect(primary.left+primary.width/2-10,primary.top-26,20,26);
+  const right=innerWidth-w-pad,bottom=floor-b;
+  const left=Math.max(pad,field.left+pad),top=Math.max(pad,field.top+pad);
+  const far=Math.min(right,field.right-w-pad),low=Math.min(bottom,field.bottom-b-pad);
+  const spots=[[left,top],[far,top],[left,low],[far,low]];
+  if(inspector?.width>=w){
+   const side=inspector.left+(inspector.width-w)/2;
+   spots.push([side,inspector.bottom-b-pad]);
+  }
+  spots.push([pad,bottom],[right,bottom],[pad,pad],[right,pad]);
+  const units=Array.from(document.querySelectorAll('#unit-buttons [data-unit]'),a=>a.getBoundingClientRect());
+  const centerHit=(r,x,y)=>r.left+r.width/2>x&&r.left+r.width/2<x+w&&r.top+r.height/2>y&&r.top+r.height/2<y+b;
+  const controls=[primary,secondary,arrow,rect('#action-popover'),rect('#next-battle'),rect('#end-turn'),rect('#battle-fullscreen')];
+  const camera=[rect('#arena-zoom'),rect('#arena-recenter')];
+  if(camera[0]?.width)spots.push([camera[0].left-w-pad,top],[camera[0].left-w-pad,low]);
+  let best=Infinity;
+  for(const [x,y]of spots){
+   const l=Math.max(pad,Math.min(right,x)),t=Math.max(pad,Math.min(bottom,y));
+   const overlaps=r=>r?.width&&r.height&&l<r.right+pad&&l+w>r.left-pad&&t<r.bottom+pad&&t+b>r.top-pad;
+   const cost=controls.filter(overlaps).length*100+units.filter(overlaps).length*5+units.filter(r=>centerHit(r,l,t)).length*10+
+    camera.filter(overlaps).length*4+(overlaps(strip)?2:0)+(overlaps(inspector)?1:0);
+   if(cost<best){
+    best=cost;card.style.left=l+'px';card.style.top=t+'px';
+    if(!cost)break;
+   }
+  }
+ }
  function tick(){
   const s=state(),data=s.profile?.opening?.guide;
   target=null;
@@ -26051,13 +26405,15 @@ function create({state,save}){
   const h=collapsed?{}:journey(s,data);
   host.hidden=!h;
   if(!h)return;
+  const combatView=s.activeView==='battle';
+  host.classList.toggle('combat-guide',combatView);
   host.classList.toggle('collapsed',collapsed);
   if(collapsed){target=null;last='';return;}
   if(confirmSkip){
    target=null;
    Object.assign(h,{title:'Dừng hướng dẫn?',text:'Bạn vẫn giữ nhiệm vụ và có thể tự tiếp tục hành trình.',button:'Dừng hẳn',action:finish,anchor:null,drop:null});
   }
-  const key=[h.step,h.title,h.text,h.button].join('|');
+  const key=[h.step,h.title,h.text,h.button,combatView?innerWidth:0].join('|');
   const changed=key!==last;
   if(changed){
    last=key;
@@ -26074,8 +26430,16 @@ function create({state,save}){
    if(!a){node.hidden=true;return null;}
    const point=typeof a.x==='number'&&!a.nodeType;
    if(!point&&!visible(a)){node.hidden=true;return null;}
-   if(changed&&node===focus&&!point&&!a.matches('[data-world-entity],[data-unit],.turn-token'))a.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
-   const r=point?new DOMRect(a.x-13,a.y-13,26,26):a.getBoundingClientRect();
+   if(changed&&node===focus&&!point&&!a.matches('[data-world-entity],[data-unit],.turn-token')){
+    if(combatView&&a.closest('#battle-inspector'))$('#battle-inspector').scrollTop=0;
+    a.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+   }
+   let r=point?new DOMRect(a.x-13,a.y-13,26,26):a.getBoundingClientRect();
+   if(combatView&&!point&&a.matches('.target-health,.arena-resource-line')){
+    // The two resource rows share one outline so the arrows never overlap.
+    const end=a.nextElementSibling.getBoundingClientRect();
+    r=new DOMRect(r.left,r.top,r.width,end.bottom-r.top);
+   }
    if(r.right<0||r.bottom<0||r.left>W||r.top>H){node.hidden=true;return null;}
    node.hidden=false;node.classList.toggle('pin',point||a.matches('[data-world-entity],[data-unit]'));
    Object.assign(node.style,{left:r.left-4+'px',top:r.top-4+'px',width:r.width+8+'px',height:r.height+8+'px'});
@@ -26090,15 +26454,11 @@ function create({state,save}){
   const w=card.offsetWidth,b=card.offsetHeight,pad=12;
   const clamp=(a,limit)=>Math.max(pad,Math.min(limit-pad,a));
   let left=W-w-pad,top=H-b-pad;
-  if(s.activeView==='battle')top=65;
-  if(r&&!target&&W>=760&&s.activeView!=='battle'){
+  if(combatView)return placeCombatCard(w,b,r,d);
+  if(r&&!target&&W>=760){
    left=r.right+24+w<W?r.right+24:r.left-w-24;
    if(left<pad){left=r.left;top=r.bottom+26+b<H?r.bottom+26:r.top-b-26;}
    else top=r.top+(r.height-b)/2;
-  }
-  if(s.activeView==='battle'&&W>=760){
-   left=pad;top=H-b-pad;
-   if(r&&r.left<w+40&&r.bottom>top-20)left=W-w-pad;
   }
   if(visible($('#shop-exit'))&&r&&W>=760){
    left=r.left>w+80?r.left-w-95:r.right+30;top=r.bottom+b+45<H?r.bottom+22:r.top-b-22;
@@ -26113,6 +26473,323 @@ function create({state,save}){
  return {start};
 }
 root.RemnantTutorial={create,paint};
+})(globalThis);
+
+;
+/* boss-intro.js */
+// Cinematics use a separate clock, read-only actor art and a deterministic particle field.
+(function(root){
+'use strict';
+const duration=4500;
+const scenes={
+ alpha:{tile:0,light:'#92daff',size:326,impact:1.14,voice:1.68,
+  line:'Một tiếng tru xé rừng. Cả bầy im bặt.',sounds:[[.17,'bossSnarl',.35,.85],[.58,'bossWind',.43,1.25],[1.14,'quake',.63],[1.64,'bossRoar',.8,1.05]]},
+ krokk:{tile:1,light:'#9fffe1',size:280,impact:1.75,
+  line:'Mặt đầm phẳng lặng. Dưới chân ngươi, hàm răng đã mở.',sounds:[[.02,'bossSurf',.42,.72],[.9,'bossSnarl',.45,.72],[1.47,'bossSurf',.69,1.19],[1.75,'blood',.6,.8],[1.83,'bossRoar',.6,.85]]},
+ racule:{tile:2,light:'#ff6952',size:330,impact:1.48,
+  line:'Đôi cánh khép lại, nuốt chửng ánh trăng.',sounds:[[.03,'bossWind',.42,1.5],[.55,'bossWind',.46,1.28],[1.1,'bossWind',.63],[1.48,'soulDive',.7,.67],[1.58,'bossShriek',.54]]},
+ greatBear:{tile:3,light:'#ffe0ad',size:339,impact:1.27,voice:1.92,
+  line:'Đất rung dưới từng bước chân của chúa tể biên giới.',sounds:[[.14,'stone',.55,.62],[.56,'stone',.65,.6],[1.26,'quake',.8,.87],[1.89,'bossRoar',.86,.76]]},
+ greatScorpion:{tile:4,light:'#ffb953',size:320,impact:1.24,
+  line:'Trong cát bụi, chiếc đuôi độc cong lên chờ đợi.',sounds:[[.08,'bossWind',.65,.55],[.54,'stone',.45],[1.23,'quake',.64,1.3],[1.98,'slash',.62,.72],[2.13,'bossShriek',.34,.68]]},
+ vaulden:{tile:5,light:'#ffc470',size:340,impact:1.76,
+  line:'“Qua trạm của ta, ngươi định trả giá bằng gì?”',sounds:[[.2,'metal',.42],[.63,'metal',.53,.91],[1.08,'charge',.42],[1.73,'guard',.54,.58],[1.76,'tideCascade',.55,.86]]},
+ transcendentMachine:{tile:6,light:'#6decff',size:298,impact:1.62,
+  line:'Cảnh báo xâm nhập. Kích hoạt chế độ hủy diệt.',sounds:[[.08,'bossEngine',.67],[1.54,'zagDischarge',.63],[1.62,'thunder',.64,.8],[2.16,'metal',.54,.53]]},
+ tattankhamun:{tile:7,light:'#ffce63',size:369,impact:1.86,
+  line:'“Kẻ đánh thức ta sẽ ngủ vùi trong ngôi mộ này.”',sounds:[[.09,'bossWind',.47,.58],[.47,'soulRise',.53,.66],[1.83,'quake',.46,.87],[1.88,'soulBloom',.65,.72]]},
+ metalWarden:{tile:8,light:'#e594ff',size:300,impact:1.36,
+  line:'Cửa cống khép lại. Tiếng kim loại nghiến vang trong bóng tối.',sounds:[[.08,'bossEngine',.54,.77],[.49,'bossSurf',.55,.86],[1.35,'bossSurf',.62],[1.36,'quake',.7],[2.06,'zagDischarge',.58,.69]]}
+};
+const tau=2*Math.PI,clamp=t=>Math.max(0,Math.min(1,t)),ramp=(t,a,b)=>clamp((t-a)/(b-a));
+const smooth=t=>t*t*(3-2*t),ease=(t,a,b)=>smooth(ramp(t,a,b));
+const wave=(t,start,len)=>Math.sin(Math.PI*ramp(t,start,start+len));
+function prepare(boss,party=false){
+ const id=boss.dungeonType||boss.foeType,scene=scenes[id];
+ if(!scene)return null;
+ const motion=root.RemnantForestMotion.forUnit(boss),sheet=motion?.sheet||root.RemnantActors.identity(boss).sheet;
+ const actor=root.RemnantTextures.get('actor-texture-'+sheet),bg=root.RemnantTextures.get('boss-scenes');
+ // Party images use the same strict decoding and retry path as the arena.
+ root.RemnantSFX.prepareBossAudio(score(scene).map(cue=>cue[1]));
+ const ready=party ? null : Promise.race([
+  Promise.allSettled([actor,bg].map(img=>img?.decode?.())),
+  new Promise(done=>root.RemnantClock.schedule(done,2250))
+ ]);
+ return {...scene,id,actor,bg,sheet,party,ready};
+}
+// Poses are sampled from the same authored six-frame rows as the combat actors.
+function pose(s,t){
+ let x=400,y=571,jump=0,row=0,frame=Math.floor(t*5)%6,depth=1,buried=0,light=1;
+ function walk(hz){row=1;frame=Math.floor(t*hz)%6;}
+ function cast(track,start,length,hold=0){
+  const age=t-start;
+  if(age<0||age>=length+hold)return;
+  row=track;frame=Math.min(5,Math.floor((age<length/2?age:Math.max(length/2,age-hold))*6/length));
+ }
+ function leap(start,end,height){
+  const p=ramp(t,start,end);
+  jump=height*4*p*(1-p);
+ }
+ switch(s.id){
+  case 'alpha':{
+   const p=ease(t,.47,1.18);
+   x=64+330*p;depth=.42+.58*p;light=.05+.95*ease(t,.47,1.04);
+   if(t<1.21)walk(10);
+   leap(.55,1.14,170);cast(3,.5,.67);cast(4,1.32,.85,1.12);
+   break;
+  }
+  case 'krokk':
+   x=145+212*ease(t,.18,1.79)+47*ease(t,1.54,1.82);
+   depth=.58+.42*ease(t,.24,1.93);buried=.95*(1-ease(t,.12,1.98));
+   if(t<1.42)walk(7);cast(3,1.42,.84,.64);
+   if(t>=1.7&&t<2.48)frame=2;break;
+  case 'racule':
+   x=225+171*ease(t,.53,1.64)+Math.sin(t*4)*12;
+   y=178+330*ease(t,.39,1.42)-42*ease(t,1.52,2.28)+Math.sin(9*t)*18;
+   depth=.09+.91*ease(t,.49,1.58);light=.31+.69*ease(t,1,1.64);break;
+  case 'greatBear':
+   x=68+156*ease(t,0,.84)+175*ease(t,.83,1.29);
+   depth=.54+.46*ease(t,0,1.29);
+   if(t<.78)walk(7);leap(.82,1.27,65);cast(3,.73,.81);cast(4,1.54,.93,.93);break;
+  case 'greatScorpion':
+   buried=1.05*(1-ease(t,.49,1.38));x=296+89*ease(t,.67,1.52)+36*wave(t,1.8,.8);
+   if(t<1.44)walk(9);cast(3,1.62,.95,.3);break;
+  case 'vaulden':
+   x=115+267*ease(t,.02,1.32);depth=.77+.23*ease(t,0,1.27);
+   if(t<1.18)walk(9);cast(4,1.26,1,.38);cast(5,2.71,1.15,.27);break;
+  case 'transcendentMachine':
+   y-=66*(1-ease(t,.67,1.62));light=.035+.965*ease(t,.65,1.65);
+   cast(5,.63,1.06,.53);cast(4,2.34,1,.37);break;
+  case 'tattankhamun':
+   buried=1.04*(1-ease(t,.11,1.69));jump=18*ease(t,1.42,2.31)+Math.sin(t*3)*6;
+   cast(4,1.2,1.31,.81);
+   if(t>1.63&&t<2.66)frame=2;break;
+  case 'metalWarden':
+   x=232+168*ease(t,.02,1.46);depth=.35+.65*ease(t,.06,1.46);
+   if(t<1.53)walk(7);leap(.78,1.36,98);cast(3,1.64,1,.25);break;
+ }
+ return {x,y:y-68*(1-depth),jump,h:s.size*depth,row,frame,buried,light};
+}
+function renderer(canvas,boss,s,terrain){
+ const g=canvas.getContext('2d',{alpha:false}),art=root.RemnantActors,atlas=art.ATLAS[s.sheet];
+ const film=document.createElement('canvas');film.width=film.height=384;
+ const ink=film.getContext('2d'),bat={...boss,fxFacing:1,x:0,y:0};
+ const tint=s.light;
+ const rand=i=>{const n=Math.sin(i*832.19+11.38)*18739;return n-Math.floor(n);};
+ const grains=Array.from({length:100},(_,i)=>[rand(i),rand(100+i),rand(200+i),rand(300+i)]);
+ function oval(x,y,w,h,color,alpha=1){
+  if(alpha<=0||w<=0||h<=0)return;
+  g.save();g.globalAlpha*=clamp(alpha);g.fillStyle=color;g.beginPath();g.ellipse(x,y,w,h,0,0,tau);g.fill();g.restore();
+ }
+ function halo(x,y,r,color,alpha,flat=1){
+  if(alpha<=.001)return;
+  g.save();g.translate(x,y);g.scale(1,flat);
+  const shade=g.createRadialGradient(0,0,0,0,0,r);
+  shade.addColorStop(0,color);shade.addColorStop(1,color+'00');
+  g.globalAlpha*=clamp(alpha);g.fillStyle=shade;g.fillRect(-r,-r,r*2,r*2);g.restore();
+ }
+ function ring(x,y,r,flat,alpha,width=2,color=tint){
+  if(r<1||alpha<=0)return;
+  g.save();g.globalAlpha*=clamp(alpha);g.lineWidth=width;g.strokeStyle=color;
+  g.beginPath();g.ellipse(x,y,r,flat*r,0,0,tau);g.stroke();g.restore();
+ }
+ function burst(x,y,age,color,power=1){
+  if(age<0||age>1.6)return;
+  g.save();g.strokeStyle=color;g.lineCap='round';
+  for(const [a,b,c,d]of grains){
+   const v=(a-.5)*760*power,vy=(95+b*442)*power,dt=age-.14*c;
+   if(dt<=0||dt>vy/445)continue;
+   const u=x+v*dt+(a-.5)*220,z=y+dt*(445*dt-vy)+19*(d-.5);
+   g.globalAlpha=.85*(1-dt*445/vy);g.lineWidth=1+3*d;
+   g.beginPath();g.moveTo(u,z);g.lineTo(u-v*.021,z-(890*dt-vy)*.021);g.stroke();
+  }
+  g.restore();
+ }
+ function shock(x,y,age,flat){
+  for(let i=0;i<3;i++){
+   const p=ramp(age-i*.15,0,.85);
+   if(!p)continue;
+   ring(x,y,28+430*p,flat,.52*(1-p)**2,5-4*p);
+  }
+ }
+ function arc(x,y,u,v,t){
+  g.save();g.globalCompositeOperation='lighter';g.beginPath();g.moveTo(x,y);
+  for(let i=1;i<14;i++){
+   const p=i/14,n=Math.floor(t*16)+i*19+u;
+   g.lineTo(x+(u-x)*p+rand(n)*32-16,y+(v-y)*p+rand(n+1)*46-23);
+  }
+  g.lineTo(u,v);g.strokeStyle=tint;
+  for(const [w,alpha]of [[13,.1],[5,.26],[1.6,.96]]){g.lineWidth=w;g.globalAlpha=alpha;g.stroke();}
+  g.restore();
+ }
+ function body(p,t){
+  const {x,y,h,jump,buried,frame,row,light}=p;
+  const base=y-jump+buried*h;
+  if(!s.actor?.naturalWidth)return;
+  if(s.id==='racule'){
+   art.draw(g,bat,x,base+h*.52,h,t*1760,{shadow:false});
+   return;
+  }
+  let [ax,ay,w,k,cx,cy,cell]=atlas.rects[row*6+frame];
+  // Three cells include stray pixels from the adjacent bear pose at the row boundary.
+  if(s.id==='greatBear'){
+   if(row===4&&(frame===2||frame===3)){ay=640;k=138;cy=630;}
+   if(row===3&&frame===3){k=116;cy=448;}
+  }
+  const scale=h/atlas.bodyHeight;
+  const left=x+(ax-cx-cell/2)*scale,top=base+(ay-cy-atlas.baseline)*scale;
+  ink.clearRect(0,0,384,384);
+  ink.drawImage(s.actor,ax,ay,w,k,0,0,w,k);
+  ink.globalCompositeOperation='source-atop';
+  ink.fillStyle=s.id==='transcendentMachine'?'#00adb744':tint+'18';ink.fillRect(0,0,w,k);
+  ink.fillStyle='rgba(2,6,12,'+(1-light)+')';ink.fillRect(0,0,w,k);
+  ink.globalCompositeOperation='source-over';
+  function paint(){
+   const lift=s.voice?wave(t,s.voice,1.21)*h*.048:0;
+   g.drawImage(film,0,0,w,k,left,top-lift,w*scale,k*scale+lift);
+  }
+  g.save();
+  if(buried>0){
+   g.beginPath();g.rect(-200,-200,1800,200+y);g.clip();
+  }
+  g.shadowColor=tint+'bb';g.shadowOffsetX=-3;g.shadowBlur=8;paint();g.restore();
+  if(s.id==='krokk'||s.id==='metalWarden'){
+   g.save();g.globalAlpha=.19;g.translate(0,1.42*y);g.scale(1,-.42);
+   g.beginPath();g.rect(-200,-200,1800,200+y);g.clip();paint();g.restore();
+  }
+ }
+ function scenery(t){
+  const im=s.bg;
+  if(im?.naturalWidth){
+   const w=im.naturalWidth/3,h=im.naturalHeight/3;
+   g.drawImage(im,w*(s.tile%3)+3,h*Math.floor(s.tile/3)+3,w-6,h-6,-36,-20,1352,760);
+  }else if(terrain)g.drawImage(terrain,-36,-20,1352,760);
+  const shade=g.createLinearGradient(0,0,1280,0);
+  shade.addColorStop(0,'#03040833');shade.addColorStop(.37,'#00000000');shade.addColorStop(.67,'#040709aa');shade.addColorStop(1,'#040608ca');
+  g.fillStyle=shade;g.fillRect(-36,-20,1352,760);
+  for(const [a,b,c]of grains.slice(0,8)){
+   halo((a*1530+56*t)%1530-140,445+65*b,200+c*200,tint,.09,.16);
+  }
+ }
+ function action(p,t){
+  const {x,y,h,buried}=p,age=t-s.impact;
+  if(s.id==='krokk'||s.id==='metalWarden'){
+   for(let i=0;i<6;i++){
+    const f=(t*.76+i/6)%1;
+    ring(x,y,55+f*335,.13,.58*(1-f),2.4-f);
+   }
+   burst(x,y,age,tint,1.15);burst(x,y,t-.56,'#d5fff8',.58);
+   halo(x,y,278,tint,.28+buried*.21,.09);
+  }else if(s.id==='racule'){
+   for(const [a,b,c,d]of grains.slice(0,26)){
+    const f=ramp(t,a*.67,.87+1.5*c);
+    if(!f||f===1)continue;
+    const dx=225+f*(960*b-280),dy=165+f*(620*d-250),wing=11*Math.sin(t*31+d*33);
+    g.fillStyle='#1c0c15';g.beginPath();g.moveTo(dx-16,dy+wing);g.lineTo(dx,dy);g.lineTo(dx+16,dy+wing);g.lineTo(dx,dy+5);g.fill();
+   }
+   shock(x,y-h*.12,age,.88);
+  }else if(s.id==='greatScorpion'){
+   for(const [a,b,c]of grains.slice(0,18)){
+    const f=ramp(t,.15+c*.74,1.9+c);
+    halo(x+(a-.5)*(115+750*f),y-146*f*b,68+85*f,'#de9447',.44*Math.sin(f*Math.PI),.55);
+   }
+   burst(x,y,t-.72,'#ffd181',.92);burst(x,y,age,'#fba845',.8);
+  }else if(s.id==='tattankhamun'){
+   for(let i=0;i<3;i++)ring(x,y,245-i*35,.21,ease(t,0,.8)*.82,2);
+   for(const [a,b,c]of grains){
+    const f=(t*.46+a)%1,u=x+Math.cos(b*tau+.65*t)*200,v=y-f*440;
+    oval(u,v,1+c,2+c*7,tint,Math.sin(f*Math.PI)*.72);
+   }
+   shock(x,y,age,.22);
+  }else{
+   shock(x,y,age,.2);burst(x,y,age,tint,.76);
+  }
+  if(s.id==='vaulden')burst(x+113,y,age,'#90e3ff',1);
+  if(s.voice){
+   const howl=t-s.voice;
+   const muzzle=x+(s.id==='alpha' ? .54 : .36)*h;
+   shock(muzzle,y-h,howl,.8);
+   halo(muzzle,y-h,155,tint,.25*wave(howl,0,1.15));
+  }
+  if(s.id==='transcendentMachine'||s.id==='metalWarden'){
+   const offset=s.id==='metalWarden' ? .62 : 0;
+   if(age>offset-.29&&age<offset+.78){
+    const core=y-.61*h;
+    for(let i=0;i<5;i++){
+     const angle=tau*i/5+t*.49;
+     arc(x,core,x+335*Math.cos(angle),core+215*Math.sin(angle),t);
+    }
+    halo(x,core,154,tint,.76);halo(x,core,48,'#ffffff',.92);
+   }
+  }
+  for(const [a,b,c,d]of grains){
+   const snow=s.id==='greatBear',speed=32+52*c;
+   const u=(a*1440+t*speed*(snow?2:.62))%1440-72,v=(b*810+810+t*speed*(snow?1:-.77))%810-44;
+   oval(u,v,1+2*c*c,1+c,tint,(.24+d*.55)*(.62+.38*Math.sin(4*t+70*a)));
+  }
+ }
+ return function draw(t){
+  const p=pose(s,t),{x,y,h}=p,age=t-s.impact;
+  const quake=age<0?0:11*Math.exp(-age*6);
+  const shake=quake+(s.voice?5*wave(t,s.voice,1.15):0);
+  const zoom=1+.08*ease(t,.4,4.4)+.038*wave(t,s.impact,.39);
+  g.setTransform(canvas.width/1280,0,0,canvas.height/720,0,0);
+  g.fillStyle='#050709';g.fillRect(0,0,1280,720);g.save();
+  g.translate(390+shake*Math.sin(t*105),400+shake*Math.sin(t*81));g.scale(zoom,zoom);g.translate(-390,-400);
+  scenery(t);
+  halo(x,y,Math.max(110,h*.87),'#020308',.96,.17);
+  halo(x,y-h*.55,h,tint,.31*p.light);
+  if(s.id==='transcendentMachine'&&t<1.7){
+   for(const sign of [-1,1])arc(x,y-h*.62,x+sign*240,-15,t);
+  }
+  if(s.id==='tattankhamun'){
+   g.fillStyle='rgba(255,216,109,'+(.25*wave(t,0,2.3))+')';
+   g.beginPath();g.moveTo(x-55,-20);g.lineTo(x+55,-20);g.lineTo(x+160,y);g.lineTo(x-160,y);g.fill();
+  }
+  body(p,t);action(p,t);
+  if(s.id==='alpha'&&t<.9){
+   const dark=1-ease(t,.4,.9);
+   g.fillStyle='rgba(0,3,10,'+(.68*dark)+')';g.fillRect(-36,-20,1352,760);
+   halo(x+.39*h,y-p.jump-.64*h,24,'#ffc36b',dark,.35);
+  }
+  g.restore();
+  const mask=g.createRadialGradient(510,355,145,580,355,770);
+  mask.addColorStop(0,'#00000000');mask.addColorStop(1,'#000305cf');g.fillStyle=mask;g.fillRect(0,0,1280,720);
+  if(quake>.2){g.globalAlpha=quake*.028;g.fillStyle=tint;g.fillRect(0,0,1280,720);g.globalAlpha=1;}
+  g.fillStyle='rgba(3,5,7,'+(1-ease(t,0,.44)+(s.party?0:ease(t,4.16,4.5)))+')';g.fillRect(0,0,1280,720);
+ };
+}
+function score(s){return [[0,'bossOverture',.46],...s.sounds,[2.34,'bossSeal',.32]];}
+function play(panel,boss,s,terrain,valid){
+ const reduced=root.RemnantActors.reduced();
+ const canvas=panel.querySelector('canvas'),draw=renderer(canvas,boss,s,terrain);
+ const start=performance.now(),sounds=score(s);
+ let last=-1,scheduled=-1,raf,stopped=false;
+ const sources=[];
+ function stop(){
+  if(stopped)return;
+  stopped=true;cancelAnimationFrame(raf);
+  for(const source of sources)source.stop();
+ }
+ function frame(now){
+  if(!valid()||stopped)return stop();
+  const t=Math.max(0,(now-start)/1000);
+  if(t>=duration/1000)return stop();
+  if(last<0||t-last>=.029){
+   if(!reduced||last<0)draw(reduced?2.23:t);
+   // Schedule on the audio clock just ahead of the canvas, including the opening splash.
+   const horizon=t+.3;
+   for(const [time,key,gain,pitch]of sounds)if(time>scheduled&&time<=horizon&&t-time<.25){
+    const source=root.RemnantSFX.bossCue(key,gain,pitch,Math.max(0,time-t));
+    if(source)sources.push(source);
+   }
+   scheduled=horizon;last=t;
+  }
+  raf=requestAnimationFrame(frame);
+ }
+ frame(start);return stop;
+}
+root.RemnantBossIntro={duration,prepare,play};
 })(globalThis);
 
 ;
@@ -26140,13 +26817,57 @@ function prepareTestServerUI(){
 }
 prepareTestServerUI();
 const TEST_SAVE='remnant-test-characters-v1';
+// Use the existing frame clock. Require two slow seconds after warm-up
+// so that a single image decode or a background tab won't disable motion.
+function homeMotionMonitor(screen,home){
+ let start=0,frames=0,slow=0,warming=true;
+ return now=>{
+  if(screen.hidden||home.hidden||document.hidden||home.classList.contains('home-static')){
+   start=0;warming=true;return;
+  }
+  if(!start||now-start>2000){start=now;frames=slow=0;return;}
+  frames++;
+  const elapsed=now-start;
+  if(elapsed<1000)return;
+  slow=!warming&&frames*1000/elapsed<45?slow+1:0;
+  warming=false;
+  if(slow>=2)home.classList.add('home-static');
+  start=now;frames=0;
+ };
+}
 function prepareHomeUI(){
  const screen=$('#character-screen'),creator=screen.querySelector('.creator-wrap');creator.id='creator-panel';creator.hidden=true;
- const home=document.createElement('div');home.id='game-home';home.className='game-home';home.innerHTML=`<div class="home-brand"><img src="assets/remnant-logo.png" width="1774" height="887" alt="Remnant of the Empire — Đế Chế Hoang Tàn"></div><span class="eyebrow">ĐẾ CHẾ HOANG TÀN</span><h1 id="home-title">Hành trình đang chờ bạn</h1><p class="home-intro">Trở về Solgaard. Viết tiếp câu chuyện của bạn.</p><div class="home-actions"></div><button type="button" id="new-character" hidden>Tạo nhân vật mới <span aria-hidden="true">＋</span></button><small class="home-local-note">Đăng nhập bằng email để chơi trên server chính.</small>`;
+ const home=document.createElement('div');home.id='game-home';home.className='game-home';home.innerHTML=`
+ <div class="home-scene" aria-hidden="true">
+  <div class="home-land">
+   <i class="home-cloak"></i>
+   <i class="home-sun"></i>
+   <svg class="home-flock" viewBox="0 0 96 34" fill="#261f1c">
+    <path d="M0 23Q9 17 15 22Q20 15 31 16Q21 18 16 26Q11 21 0 23"/>
+    <path d="M35 7Q43 6 46 10Q49 4 56 2Q50 6 47 13Q43 9 35 7"/>
+    <path d="M53 30Q59 25 64 29Q67 24 74 24Q68 26 65 32Q60 28 53 30"/>
+    <path d="M77 16Q82 13 85 16Q89 12 95 13Q89 14 86 19Q82 16 77 16"/>
+   </svg>
+  </div>
+  <i class="home-embers"></i><i class="home-embers"></i>
+ </div>
+ <div class="home-brand"></div>
+ <h1 id="home-title">Hành trình đang chờ bạn</h1>
+ <p class="home-intro">Trở về Solgaard. Viết tiếp câu chuyện của bạn.</p>
+ <div class="home-actions"></div>
+ <button type="button" id="new-character" hidden>Tạo nhân vật mới</button>
+ <small class="home-local-note"></small>`;
+ // Reuse the versioned logo already fetched by the loading screen.
+ const logo=$('.boot-logo').cloneNode(true);logo.removeAttribute('class');
+ home.querySelector('.home-brand').append(logo);
+ const pauseHome=()=>home.classList.toggle('home-paused',document.hidden);
+ document.addEventListener('visibilitychange',pauseHome);
+ pauseHome();
  screen.prepend(home);const resume=$('#continue-character');resume.classList.add('home-play');home.querySelector('.home-actions').append(resume);
  const tools=document.createElement('div');tools.className='nav-save-actions';tools.innerHTML='<button type="button" id="game-home-button">Màn hình chính</button>';$('.nav-bottom').prepend(tools);
+ return homeMotionMonitor(screen,home);
 }
-prepareHomeUI();
+const checkHomeMotion=prepareHomeUI();
 const sound=globalThis.RemnantSFX;
 sound.install();
 const achievementBanners=achievements.createAnnouncements(
@@ -26317,6 +27038,7 @@ group.createRoom=dungeon=>{
  group.act('create',{dungeon,chests});
 };
 function exitGroup(){
+ partyFight?.loading?.stopIntro?.();
  partyFight=null;partyProfiles=[];epoch++;cycleRunning=false;busy=false;encounterContext=null;battleLaunched=false;
  battleTransition=false;$('#battle-loading').hidden=true;delete profile.tombParty;delete profile.pendingDungeon;
  const exit=exploration.zone.dungeon?.exit;
@@ -26383,6 +27105,7 @@ function updateGroup(r,commands){
    checkPartyLoading(r);
    return;
   }
+  partyFight.loading.stopIntro?.();
   battleTransition=false;$('#battle-loading').hidden=true;
   partyFight=null;epoch++;ended=true;encounterContext=null;battleLaunched=false;
   menus.show('exploration');exploration.setVisible(true);
@@ -26429,7 +27152,7 @@ function updateGroup(r,commands){
   if(profile.pendingDungeon?.room===r.id){delete profile.pendingDungeon;saveProfile();}
   if(partyFight){
    if(ledger&&ledger.length===partyFight.prior)$('#result-text').textContent=r.flow.expired?'Hết 10 phút. Hãy hạ lại hai đội bảo vệ.':partyFight.result?'Đã hạ nhóm bảo vệ. Phần thưởng mỗi chốt chỉ nhận một lần.':'Hãy thử lại.';
-   if(!ended){epoch++;cycleRunning=false;busy=false;ended=true;$('#result').hidden=false;$('#result-title').textContent=r.stage>partyFight.stage?'Chiến thắng!':'Thất bại';}
+   if(!ended){epoch++;cycleRunning=false;busy=false;ended=true;presentResult(r.stage>partyFight.stage?'win':'loss');}
    partyFight=null;$('#next-battle').hidden=false;$('#next-battle').disabled=false;
    $('#again').hidden=true;$('#restart').hidden=true;menus.refresh();
   }
@@ -26519,6 +27242,7 @@ async function applyPartyCommand(unit,cmd){
     pending.targets=targets;
    }
   }else pending=areaChoice(skill,p,target);
+  pending=approachChoice(skill,pending);
   if(pending?.valid){confirmOpen=true;await execute(true);}
  }finally{applying=false;if(partyFight){partyFight.enabled=false;renderUI();}}
 }
@@ -26661,19 +27385,25 @@ function checkPartyLoading(room){
  if(!loading||room?.fight!==f.id||room.phase!=='battle')return;
  if(!room.loadingUntil&&loading.ready){
   delete f.loading;
-  loading.start();
+  loading.enter();
   return;
  }
  const count=room.members.filter(m=>m.loaded).length;
  const remaining=Math.max(0,Math.ceil((room.loadingUntil-room.now)/1000));
- const status=loading.failed?'Không tải được tài nguyên. Hãy tải lại trang.':loading.ready?'Chờ tổ đội':'Đang tải chiến trường';
+ const status=loading.failed?'Không tải được tài nguyên. Hãy tải lại trang.':loading.ready?'Chờ tổ đội':loading.intro?'Đang tải cảnh giới thiệu':'Đang tải chiến trường';
+ if(loading.wait){
+  const message=count===room.members.length?'Đang đồng bộ tổ đội…':`Chờ tổ đội · ${count}/${room.members.length} sẵn sàng`;
+  if(loading.wait.textContent!==message)loading.wait.textContent=message;
+ }
  $('#battle-loading-status').textContent=room.loadingUntil?`${status} · ${count}/${room.members.length} đã tải xong · ${remaining}s`:status;
- if(loading.ready&&(!room.members.some(m=>m.self&&m.loaded)||count===room.members.length))
+ if(loading.ready&&room.loadingUntil>room.now&&(!room.members.some(m=>m.self&&m.loaded)||count===room.members.length))
   group.act('loaded',{fight:f.id});
 }
-async function preparePartyBattle(overlay,token){
+async function preparePartyBattle(overlay,token,boss,scene){
  const loading=partyFight.loading;
+ const valid=()=>token===epoch&&partyFight?.loading===loading&&battleTransition;
  const images=new Set(overlay.querySelectorAll('img'));
+ if(scene){images.add(scene.actor);images.add(scene.bg);}
  for(const u of units()){
   const sheet=globalThis.RemnantActors.identity(u).sheet;
   const img=globalThis.RemnantTextures.get('actor-texture-'+sheet);
@@ -26687,17 +27417,17 @@ async function preparePartyBattle(overlay,token){
  for(const url of urls)if(url){const img=new Image();img.src=url;images.add(img);}
  try{
   async function decode(img){
-   for(let attempt=0;token===epoch;attempt++){
+   for(let attempt=0;valid();attempt++){
     try{await img.decode();return;}
     catch(error){
      if(performance.now()-loading.started>80000)throw error;
      $('#battle-loading-status').textContent='Đang thử tải lại tài nguyên…';
      await new Promise(done=>setTimeout(done,Math.min(4000,500*2**attempt)));
-     if(token===epoch&&navigator.onLine!==false&&!img.naturalWidth&&img.complete)img.src=img.src;
+     if(valid()&&navigator.onLine!==false&&!img.naturalWidth&&img.complete)img.src=img.src;
     }
    }
   }
-  await Promise.all([document.fonts.ready, ...Array.from(images,decode),new Promise(done=>actionFrame(done,1400))]);
+  await Promise.all([document.fonts.ready,...Array.from(images,decode),new Promise(done=>actionFrame(done,1400))]);
   while(token===epoch&&!terrain.artReady&&performance.now()-loading.started<85000){
    buildTerrain();
    if(!terrain.artReady)await new Promise(done=>actionFrame(done,400));
@@ -26705,9 +27435,48 @@ async function preparePartyBattle(overlay,token){
   if(token!==epoch)return;
   if(!terrain.artReady)throw Error('Arena unavailable');
   await new Promise(done=>actionFrame(()=>actionFrame(done)));
+  if(!valid())return;
+  // 'loaded' is the server barrier for turn 1. Never acknowledge a running intro.
+  if(scene){
+   const finished=()=>{
+    if(!valid())return;
+    loading.stopIntro?.();
+    loading.wait=$('#boss-intro .boss-wait');
+    loading.ready=true;
+    checkPartyLoading(group.room);
+   };
+   loading.stopIntro=showBossIntro(boss,scene,finished,valid);
+   return;
+  }
   loading.ready=true;
  }catch{loading.failed=true;}
- if(token===epoch&&partyFight?.loading===loading)checkPartyLoading(group.room);
+ if(valid())checkPartyLoading(group.room);
+}
+function encounterBoss(){
+ const e=encounterContext;
+ if(!e||e.ranked)return null;
+ if(e.miniboss)return enemies.find(u=>u.rank==='miniboss')||enemies[0];
+ const id=e.tomb&&globalThis.RemnantWorld.ZONES[e.zoneId]?.dungeon?.boss;
+ return id&&enemies.find(u=>(u.dungeonType||u.foeType)===id);
+}
+function showBossIntro(boss,scene,finish,valid){
+ const panel=$('#boss-intro');
+ $('#battle-loading .battle-loading-content').hidden=true;
+ panel.style.setProperty('--rim',scene.light);
+ const width=innerWidth<=950?960:1280;
+ panel.innerHTML=`<canvas width="${width}" height="${width*9/16}" aria-hidden="true"></canvas>
+  ${scene.actor?.naturalWidth?'':'<div class="boss-fallback">'+combatPortraitHTML(boss)+'</div>'}
+  <div class="boss-copy${scene.party?' party-intro':''}"><small>${escapeHTML(encounterContext.zoneName)}</small>
+  <div>${encounterContext.miniboss?'MINIBOSS':'BOSS PHỤ BẢN'} &nbsp; ◆ &nbsp; Lv.${boss.level}</div>
+  <h2>${escapeHTML(boss.name)}</h2><p>${escapeHTML(scene.line)}</p></div>
+  ${scene.party?'<div class="boss-wait" role="status"></div>':'<button type="button">Bỏ qua ›</button>'}`;
+ panel.hidden=false;
+ const skip=panel.querySelector('button');
+ if(skip)skip.onclick=finish;
+ const stop=globalThis.RemnantBossIntro.play(panel,boss,scene,terrain,valid);
+ // Background tabs still finish on the real-time clock.
+ actionFrame(finish,globalThis.RemnantBossIntro.duration);
+ return stop;
 }
 function showBattleLoading(continueBattle){
  sound.prepareBattleMusic(mainHero,encounterContext?.ranked);
@@ -26718,14 +27487,32 @@ function showBattleLoading(continueBattle){
  $('#battle-loading-map').textContent=encounterContext?.zoneName||arena.name;$('#battle-loading-arena').textContent=arena.name;
  $('#battle-loading-party').innerHTML=loadingRoster([mainHero,...allies],false);$('#battle-loading-opponents').innerHTML=loadingRoster(enemies,true);
  checkIn?.close();globalThis.RemnantUI.announcePopup('battle-loading');exploration.setVisible(false);rankedUI.close();battleTransition=true;overlay.hidden=false;overlay.focus({preventScroll:true});
- const start=()=>{if(token!==epoch)return;battleTransition=false;overlay.hidden=true;continueBattle();field.focus({preventScroll:true});};
+ const intro=$('#boss-intro'),loading=overlay.querySelector('.battle-loading-content');
+ intro.hidden=true;loading.hidden=false;
+ // Rejoining a live fight or an already acknowledged seat must not replay the intro.
+ const replay=partyFight&&(!group.room?.loadingUntil||partyFight.history||group.room.actor||group.room.members.some(m=>m.self&&m.loaded));
+ const boss=!replay&&encounterBoss(),scene=boss&&globalThis.RemnantBossIntro.prepare(boss,!!partyFight);
+ let entered=false,stopIntro;
+ const enter=()=>{
+  if(entered||token!==epoch||!battleTransition)return;
+  entered=true;stopIntro?.();intro.hidden=true;overlay.hidden=true;intro.replaceChildren();
+  battleTransition=false;continueBattle();
+  if(mobileCombat.matches)requestAnimationFrame(frameMobileBattle);
+  field.focus({preventScroll:true});
+ };
  if(partyFight){
-  partyFight.loading={start,ready:false,started:performance.now()};
+  partyFight.loading={enter,ready:false,intro:!!scene,started:performance.now()};
   checkPartyLoading(group.room);
-  preparePartyBattle(overlay,token);
- }else actionFrame(()=>actionFrame(()=>actionFrame(start,1400)));
+  preparePartyBattle(overlay,token,boss,scene);
+ }else{
+  const valid=()=>!entered&&token===epoch&&battleTransition;
+  const loaded=scene ? ()=>scene.ready.then(()=>{
+   if(valid())stopIntro=showBossIntro(boss,scene,enter,valid);
+  }) : enter;
+  actionFrame(()=>actionFrame(()=>actionFrame(loaded,1400)));
+ }
 }
-document.addEventListener('keydown',event=>{if(!battleTransition)return;event.preventDefault();event.stopImmediatePropagation();},true);
+document.addEventListener('keydown',event=>{if(!battleTransition)return;if(!event.repeat&&!$('#boss-intro').hidden&&['Escape','Enter',' '].includes(event.key))$('#boss-intro button')?.click();event.preventDefault();event.stopImmediatePropagation();},true);
 document.addEventListener('click',event=>{if(battleTransition&&!$('#battle-loading').contains(event.target)){event.preventDefault();event.stopImmediatePropagation();}},true);
 function finishRanked(outcome){globalThis.RemnantZagreus.cleanup(combatContext);
  if(ended||!arenaMatch())return;
@@ -26741,7 +27528,7 @@ function finishRanked(outcome){globalThis.RemnantZagreus.cleanup(combatContext);
  if(outcome==='win')achievements.victory(profile,mainHero,match.opponent.profile.level,usedMedicine);
  if(result.payout)sound.cue('coins');if(outcome!=='draw')sound.cue(outcome);
  epoch++;ended=true;queueMicrotask(()=>{applyBalance();cloud?.checkBalance();});globalThis.RemnantZagreus.cleanup(combatContext);globalThis.RemnantSativa.cleanup(combatContext);busy=false;cycleRunning=false;mode=null;pending=null;confirmOpen=false;
- $('#result').hidden=false;$('#result-title').textContent={win:'Chiến thắng Đấu trường',loss:'Thất bại Đấu trường',draw:'Trận đấu hòa'}[outcome];
+ presentResult(outcome);
  $('#result-text').textContent=(result.placement?`Phân hạng ${result.placementCount}/3${result.placementCount===3?' · '+K.rankAt(result.rating).label:''}`:`${result.delta>0?'+':''}${result.delta} điểm · ${K.rankAt(result.rating).label}`)+` · Nhận ${E.format(result.payout)} Relz${result.payout?' (gồm tiền hoàn cọc)':''}.`;
  $('#next-battle').hidden=false;$('#next-battle').textContent='Về Đấu trường →';$('#again').hidden=true;$('#restart').hidden=true;$('#return-exploration').disabled=false;renderBattleLoot([]);saveProfile();if(cloud?.active)cloud.flush();menus.refresh();renderUI();
 }
@@ -26784,10 +27571,10 @@ function totalsFor(id){
  if(!battleTotals.has(id))battleTotals.set(id,{dealt:0,taken:0,healed:0});
  return battleTotals.get(id);
 }
-function recordBattleStats(type,{source,target,amount,absorbed,healer}){
+function recordBattleStats(type,{source,target,amount=0,absorbed=0,healer}){
  if(type==='damage'){
   const damage=amount+absorbed;
-  totalsFor(target.id).taken+=damage;
+  const stats=totalsFor(target.id);stats.taken+=damage;stats.absorbed=(stats.absorbed||0)+absorbed;
   if(source?.id)totalsFor(source.id).dealt+=damage;
  }else if(type==='heal'||type==='revive')totalsFor((healer||source||target).id).healed+=amount;
 }
@@ -26858,7 +27645,8 @@ function enterGame(nextProfile,{test=false}={}){if(test ? !testUnlocked||cloud?.
   if(reward)notify('Thưởng mùa giải +'+E.format(reward)+' Relz');
  }
  $('#test-session-bar').hidden=!test;const refunded=profile.refundedSkills;delete profile.refundedSkills;saveProfile();if(refunded)notify('Cây kỹ năng đã đổi: điểm cũ đã được hoàn lại. Hãy học và gắn kỹ năng mới.');$('#character-screen').hidden=true;battleLaunched=false;lastAdventure=null;encounterContext=null;exploration.reset();companionUI.reset();init();menus.reset();if(cloud?.active){menus.friends.start();group.start();}if(!test&&profile.opening?.completed===false)startOpening();else if(K.normalize(profile).current?.status==='active')launchRanked();else menus.show('exploration');}
-function buildSkills(){const basic=hero.companionId||hero.sativaReanimated?hero.basic:R.basicAttack(battleProfile().classId);hero.basic=basic;if(!hero.companionId&&!hero.sativaReanimated){const active=P.learnedSkills(battleProfile());hero.activeSkills=[0,1,2,3].map(i=>active.find(skill=>skill.id===battleProfile().loadout[i])||null);}skills=[{id:'move',name:'Di chuyển',icon:'↗',type:'move',kind:'move'},basic,...M.skillList(hero,hero.activeSkills)].map((skill,index)=>skill?{...skill,key:String(index+1)}:null);itemAbilities=[0,1,2,3].map(i=>{const item=E.ability(partyFight?{itemLoadout:group.room.members[hero.seat??0].team.itemLoadout}:profile,i);return item?{...item,key:['7','8','9','0'][i]}:null;});}
+const itemKeys=['7','8','9','0'];
+function buildSkills(){const basic=hero.companionId||hero.sativaReanimated?hero.basic:R.basicAttack(battleProfile().classId);hero.basic=basic;if(!hero.companionId&&!hero.sativaReanimated){const active=P.learnedSkills(battleProfile());hero.activeSkills=[0,1,2,3].map(i=>active.find(skill=>skill.id===battleProfile().loadout[i])||null);}skills=[{id:'move',name:'Di chuyển',icon:'↗',type:'move',kind:'move'},basic,...M.skillList(hero,hero.activeSkills)].map((skill,index)=>skill?{...skill,key:String(index+1)}:null);itemAbilities=[0,1,2,3].map(i=>{const item=E.ability(partyFight?{itemLoadout:group.room.members[hero.seat??0].team.itemLoadout}:profile,i);return item?{...item,key:itemKeys[i]}:null;});}
 function placeUnits(){
  const occupied=[],displaced=[];
  // Preserve authored positions that already work before relocating any blocked unit.
@@ -26917,8 +27705,84 @@ function itemRemaining(skill){return Math.max(0,Math.min(profile.consumables[ski
 function itemReason(skill){if(partyFight&&applying)return '';return E.itemUseReason(profile,skill.itemId,hero.level)||(encounterContext?.ranked&&K.consumableRemaining(arenaMatch(),skill)<=0?`Đã dùng hết ${K.CONSUMABLE_LIMIT} ${skill.name} trong trận Đấu trường này.`:'');}
 function canUse(skill){if(!partyAllows())return false;if(globalThis.RemnantSamaira.reason(hero,skill,combatContext))return false;if(globalThis.RemnantRobin.reason(hero,skill,combatContext))return false;if(globalThis.RemnantTide.reason(hero,skill,combatContext))return false;if(M.skillReason(hero,skill)||skill?.type==='bonus'&&hero?.statuses.mindFatigue)return false;if(hero?.statuses.madness||hero?.statuses.fear)return false;if(!hero||hero.hp<=0||!skill||busy||ended||!battleLaunched||activeView!=='battle'||turn!==hero?.id||!$('#character-screen').hidden)return false;if((skill.id==='attack'||skill.comboAttack)&&hero.statuses.disarm)return false;if(hero.statuses.silence&&skill.activation!=='item'&&!['attack','move','fighter-combo','cynthia-follow'].includes(skill.id))return false;if(Y.reason(hero,skill,combatContext))return false;if(skill.comboAttack&&!skill.psychicFollow&&!hero.comboReady)return false;if(skill.id==='move')return hero.move>.04;if(skill.type==='action'&&!hero.action||skill.type==='bonus'&&!hero.bonus)return false;if(hero.mana<C.skillCost(hero,skill)||cooldownRemaining(cooldowns[skill.id],hero.turnCount)>0)return false;if(skill.hpCost&&hero.hp<=Math.max(1,Math.floor(hero.maxhp*skill.hpCost)))return false;if(skill.minHealthRatio&&hero.hp<hero.maxhp*skill.minHealthRatio)return false;if((skill.dash||skill.foxBlink)&&(hero.statuses.root||R.effectiveStat(hero,'speed')===0))return false;if(skill.activation==='item'&&(itemReason(skill)||skill.healing&&(hero.hp===hero.maxhp||hero.statuses.disease)||skill.manaRestore&&hero.mana===hero.maxMana))return false;return true;}
 function reason(skill){if(globalThis.RemnantSamaira.reason(hero,skill,combatContext))return globalThis.RemnantSamaira.reason(hero,skill,combatContext);if(globalThis.RemnantRobin.reason(hero,skill,combatContext))return globalThis.RemnantRobin.reason(hero,skill,combatContext);if(globalThis.RemnantTide.reason(hero,skill,combatContext))return globalThis.RemnantTide.reason(hero,skill,combatContext);if(M.skillReason(hero,skill))return M.skillReason(hero,skill);if(skill?.type==='bonus'&&hero?.statuses.mindFatigue)return 'Đang Mệt: không thể sử dụng Bonus Action trong lượt này.';if((skill.id==='attack'||skill.comboAttack)&&hero?.statuses.disarm)return 'Đang Giải Giới: không thể đánh thường.';if(hero?.statuses.fear)return 'Đang Hoảng Sợ: nhân vật tự chạy ra xa nguồn gây hiệu ứng.';if(hero?.statuses.stun||hero?.statuses.freeze||hero?.statuses.goldBind)return 'Đang '+(hero.statuses.freeze?'Đóng Băng':hero.statuses.goldBind?'Định Thân':'Choáng')+': không thể thao tác trong lượt này.';if(skill.type==='bonus'&&(hero?.statuses.paralysis||hero?.statuses.electricShock))return `Đang ${hero.statuses.electricShock?'Sốc Điện':'Tê Liệt'}: không thể sử dụng Bonus Action.`;if(hero?.statuses.silence&&skill.activation!=='item'&&!['attack','move','fighter-combo','cynthia-follow'].includes(skill.id))return 'Đang Câm Lặng: chỉ được đánh thường, di chuyển hoặc dùng vật phẩm.';if(!hero||busy||turn!==hero?.id)return 'Hãy chờ tới lượt của bạn.';if(Y.reason(hero,skill,combatContext))return Y.reason(hero,skill,combatContext);if(skill.id==='move')return 'Đã dùng hết quãng đường di chuyển.';const cd=cooldownRemaining(cooldowns[skill.id],hero.turnCount);if(cd>0)return `Kỹ năng hồi sau ${cd} lượt.`;if(skill.comboAttack&&!skill.psychicFollow&&!hero.comboReady)return 'Cần gây sát thương bằng Action trong lượt này.';if(skill.type==='action'&&!hero.action)return 'Bạn đã dùng Action trong lượt này.';if(skill.type==='bonus'&&!hero.bonus)return 'Bạn đã dùng Bonus Action trong lượt này.';if(hero.mana<C.skillCost(hero,skill))return `Thiếu ${pretty(C.skillCost(hero,skill)-hero.mana)} năng lượng.`;if(skill.hpCost&&hero.hp<=Math.max(1,Math.floor(hero.maxhp*skill.hpCost)))return 'Không đủ HP để chuyển hóa an toàn.';if(skill.minHealthRatio&&hero.hp<hero.maxhp*skill.minHealthRatio)return `Cần còn ít nhất ${skill.minHealthRatio*100}% Máu để sử dụng.`;if((skill.dash||skill.foxBlink)&&(hero.statuses.root||R.effectiveStat(hero,'speed')===0))return 'Không thể lướt khi đang bị ngăn di chuyển.';if(skill.activation==='item')return itemReason(skill)||(skill.healing?hero.statuses.disease?'Bệnh Tật ngăn hồi máu.':'Máu đang đầy.':'Năng lượng đang đầy.');return 'Không thể sử dụng lúc này.';}
-function stageChoice(choice,fromUnit=false){const tolerance=10/Math.max(1,S*mapBounds().scale);const same=pending&&pending.kind===choice.kind&&((pending.target&&choice.target&&pending.target.id===choice.target.id)||Math.hypot(pending.point.x-choice.point.x,(pending.point.y-choice.point.y)*FLOOR_Y)<=tolerance);if(same)confirmOpen=true;else{pending=choice;confirmOpen=mobileCombat.matches&&(fromUnit||!!choice.target);}renderUI();}
-function stageMultiTarget(skill,unit){const choice=targetPending(skill,unit);if(!choice.valid){notify(choice.error);return;}const targets=pending?.kind===skill.id?(pending.targets||[pending.target].filter(Boolean)):[];if(targets.includes(unit)){pending={...choice,targets};confirmOpen=true;}else if(targets.length>=skill.maxTargets){confirmOpen=true;notify('Đã chọn đủ mục tiêu. Dùng dấu × trong khung xác nhận để bỏ một mục tiêu.');}else{pending={...choice,targets:[...targets,unit]};confirmOpen=mobileCombat.matches;}renderUI();}
+function stageChoice(choice,fromUnit=false){const tolerance=10/Math.max(1,S*mapBounds().scale);const same=pending&&pending.kind===choice.kind&&((pending.target&&choice.target&&pending.target.id===choice.target.id)||Math.hypot(pending.point.x-choice.point.x,(pending.point.y-choice.point.y)*FLOOR_Y)<=tolerance);if(same)confirmOpen=true;else{pending=approachChoice(skillBy(mode),choice);confirmOpen=mobileCombat.matches&&(fromUnit||!!choice.target);}renderUI();}
+// Projections are synchronous. Keep actor identity for targeting, fields and summons.
+function fromCastPoint(point,read){
+ if(!point)return read();
+ const {x,y}=hero;
+ try{hero.x=point.x;hero.y=point.y;return read();}
+ finally{hero.x=x;hero.y=y;}
+}
+function castAtCurrentPosition(skill,pick){
+ if(skill.kind!=='enemy')return areaChoice(skill,pick.point,pick.target);
+ const choice=targetPending(skill,pick.target);
+ if(skill.flank)choice.flank=pick.flank;
+ if(!pick.targets)return choice;
+ for(const t of pick.targets){
+  const check=targetPending(skill,t);
+  if(!check.valid)return {...choice,valid:false,error:check.error,targets:pick.targets};
+ }
+ return {...choice,targets:pick.targets};
+}
+function approachChoice(skill,pick){
+ if(!skill||!pick||!['enemy','area','zone','trap'].includes(skill.kind)||!(skill.range>0)
+  ||skill.teleport||skill.summon||skill.dash||skill.foxBlink||skill.grapple||skill.wrathLeap
+  ||skill.zagStep||skill.samairaLanding||skill.robinShadow||Y.sourcePoint(hero,skill)!==hero)return pick;
+ const aims=skill.kind==='enemy'?pick.targets||[pick.target]:[pick.point];
+ if(aims.some(t=>!t||skill.kind==='enemy'&&(t.team===hero.team||t.hp<=0)))return pick;
+ const original=pick.targets||pick.approach?castAtCurrentPosition(skill,pick):pick;
+ const range=skill.range,need=Math.max(...aims.map(p=>dist(hero,p)))-range;
+ if(original.valid||need<=0)return original;
+ const reject=error=>({...original,valid:false,error});
+ const st=hero.statuses;
+ if(st.root||st.entangle||st.freeze||st.stun||st.goldBind||R.effectiveStat(hero,'speed')<=0)return reject('Không thể di chuyển để vào tầm.');
+ if(need>hero.move+.000001)return reject('Ngoài tầm · Cần đi ít nhất '+Math.ceil(need*100)/100+' m, còn '+pretty(hero.move)+' m.');
+ // Nearest point on the range disk, or the intersection of two disks for split shots.
+ let best=null,grid;
+ function test(p){
+  const d=dist(hero,p);
+  if(d>hero.move+1e-6||best&&d>=best.approach.length||aims.some(t=>dist(p,t)>range)||!free(p,hero))return;
+  const choice=fromCastPoint(p,()=>castAtCurrentPosition(skill,pick));
+  if(!choice.valid)return;
+  const route=lineFree(hero,p,hero)?{path:[{x:hero.x,y:hero.y},p],length:d}:routeTo(p,grid??=navigate(hero));
+  if(!route||route.length>hero.move+1e-6||best&&route.length>=best.approach.length)return;
+  best={...choice,approach:route};
+ }
+ const r=range-1e-8;
+ for(const a of aims){
+  const d=dist(hero,a);
+  if(d>range)test({x:a.x+(hero.x-a.x)*r/d,y:a.y+(hero.y-a.y)*r/d});
+ }
+ if(aims.length===2){
+  const [a,b]=aims,d=dist(a,b);
+  if(d>0&&d<=2*range)for(const sign of [-1,1]){
+   const h=sign*Math.sqrt(Math.max(0,r*r-d*d/4))/d;
+   test({x:(a.x+b.x)/2+(a.y-b.y)*h,y:(a.y+b.y)/2+(b.x-a.x)*h});
+  }
+ }
+ if(best?.approach.path.length===2)return best;
+ // Search around blockers only on selection, never in the animation loop.
+ for(const a of aims){
+  const angle=Math.atan2(hero.y-a.y,hero.x-a.x),n=Math.ceil(Math.PI*r/.1);
+  for(let i=1;i<=n;i++)for(const sign of [-1,1]){
+   const theta=angle+sign*i*Math.PI/n;
+   test({x:a.x+r*Math.cos(theta),y:a.y+r*Math.sin(theta)});
+  }
+ }
+ grid??=navigate(hero);
+ const nearby=gridTerrain.points.filter((p,i)=>Number.isFinite(grid.costs[i])&&dist(hero,p)<=hero.move&&aims.every(a=>dist(a,p)<=range));
+ nearby.sort((a,b)=>dist(hero,a)-dist(hero,b));
+ for(const p of nearby)test(p);
+ return best||reject('Không có đường tới vị trí thi triển hợp lệ trong lượt này.');
+}
+function stageMultiTarget(skill,unit){
+ const targets=pending?.kind===skill.id?(pending.targets||[pending.target].filter(Boolean)):[];
+ const repeat=targets.includes(unit);
+ if(!repeat&&targets.length>=skill.maxTargets){confirmOpen=true;notify('Đã chọn đủ mục tiêu. Dùng dấu × để bỏ một mục tiêu.');renderUI();return;}
+ const choice=approachChoice(skill,{...targetPending(skill,unit),targets:repeat?targets:[...targets,unit]});
+ if(!choice.valid){notify(choice.error);return;}
+ pending=choice;confirmOpen=repeat||mobileCombat.matches;renderUI();
+}
 function selfChoice(skill){const choice=selfChoiceInner(skill),error=globalThis.RemnantBruno.castReason(hero,skill,choice.target?[choice.target]:[],{...combatContext,castPoint:choice.point});return error?{...choice,valid:false,error}:choice;}
 function selfChoiceInner(skill){
  if(skill.foxWarmth)return {kind:skill.id,target:hero,point:{x:hero.x,y:hero.y},valid:true};if(skill.psychicKit)return Y.choice(hero,skill,null,combatContext);
@@ -26934,7 +27798,7 @@ function dashChoice(skill,point){const distance=dist(hero,point),limit=Math.min(
 function areaChoice(skill,point,target){const choice=areaChoiceInner(skill,point,target),error=globalThis.RemnantBruno.castReason(hero,skill,choice.target?[choice.target]:[],{...combatContext,castPoint:choice.point});return error?{...choice,valid:false,error}:choice;}
 function areaChoiceInner(skill,point,target){
  if(skill.foxBlink&&dist(hero,point)<.001)return {kind:skill.id,point,valid:false,error:'Chọn điểm dịch chuyển khác vị trí hiện tại.'};if(skill.zagStep||skill.zagField||skill.zagBeam){const error=globalThis.RemnantZagreus.castReason(hero,skill,[],{...combatContext,castPoint:point});return {kind:skill.id,point:{x:point.x,y:point.y},valid:!error,error};}if(skill.wrathLeap){const error=globalThis.RemnantWrathnar.castReason(hero,skill,[],{...combatContext,castPoint:point});return {kind:skill.id,point:{x:point.x,y:point.y},valid:!error,error};}if(skill.samairaLanding){const error=globalThis.RemnantSamaira.castReason(hero,skill,[],{...combatContext,castPoint:point});const dog=globalThis.RemnantSamaira.dogOf(hero,combatContext);return {kind:skill.id,point:{x:point.x,y:point.y},origin:dog&&{x:dog.x,y:dog.y},valid:!error,error};}if(skill.robinShadow){const error=globalThis.RemnantRobin.castReason(hero,skill,[],{...combatContext,castPoint:point});return {kind:skill.id,point:{x:point.x,y:point.y},valid:!error,error};}if(skill.psychicKit)return Y.choice(hero,skill,point,combatContext);if(skill.grapple){const plan=C.grapplePlan(hero,point,{actors:units(),terrainFree:p=>free(p,hero,false),free:p=>free(p,hero)});if(!plan.target&&(hero.statuses.root||R.effectiveStat(hero,'speed')===0)){plan.valid=false;plan.error='Không thể lướt khi đang bị ngăn di chuyển.';}return {kind:skill.id,point:{...point},...plan,aim:{...point}};}if(skill.dash)return dashChoice(skill,point);let error='';if(skill.shape&&dist(hero,point)<.01)error='Chọn một hướng khác vị trí nhân vật.';else if(dist(hero,point)>skill.range)error=`Tâm vùng ngoài tầm ${skill.range} m.`;else if(skill.teleport&&!M.segmentAllowed(hero,hero,point,combatContext))error='Không thể vượt Giới Hạn Tâm Linh.';else if((skill.teleport||skill.summon)&&!free(point,hero))error='Cần một vị trí dịch chuyển trống.';else if(skill.kind==='trap'&&!free(point,hero))error='Hãy đặt bẫy trên đất trống.';else if(skill.kind==='trap'&&traps.some(trap=>dist(trap,point)<1))error='Vị trí quá gần một bẫy khác.';else if(!skill.overWalls&&!lineOfSight(hero,point))error='Không có đường nhìn tới tâm vùng.';return {kind:skill.id,point:{x:point.x,y:point.y},target,valid:!error,error};}
-function setMode(id){if(mode!==id){psychicSource='self';psychicForce='push';}const skill=skillBy(id);if(!skill||!canUse(skill)){if(skill)notify(reason(skill));return;}if(mode===id&&pending){confirmOpen=true;renderUI();return;}mode=id;unitHoverId=null;if(id==='move')selected=null;pending=null;confirmOpen=false;nav=id==='move'?navigate(hero):null;if(skill.kind==='buff'&&!skill.canSelf){selected=null;}else if(skill.kind==='self'||skill.kind==='buff'){selected=null;pending=selfChoice(skill);confirmOpen=true;}else if(!skill.maxTargets&&selected&&selected.id!=='hero'&&selected.hp>0&&skill.kind!=='move'){pending=['area','trap','zone','dash'].includes(skill.kind)?areaChoice(skill,selected,selected):targetPending(skill,selected);if(mobileCombat.matches)confirmOpen=true;}renderUI();}
+function setMode(id){if(mode!==id){psychicSource='self';psychicForce='push';}const skill=skillBy(id);if(!skill||!canUse(skill)){if(skill)notify(reason(skill));return;}if(mode===id&&pending){confirmOpen=true;renderUI();return;}mode=id;unitHoverId=null;if(id==='move')selected=null;pending=null;confirmOpen=false;nav=id==='move'?navigate(hero):null;if(skill.kind==='buff'&&!skill.canSelf){selected=null;}else if(skill.kind==='self'||skill.kind==='buff'){selected=null;pending=selfChoice(skill);confirmOpen=true;}else if(!skill.maxTargets&&selected&&selected.id!=='hero'&&selected.hp>0&&skill.kind!=='move'){pending=['area','trap','zone','dash'].includes(skill.kind)?areaChoice(skill,selected,selected):targetPending(skill,selected);pending=approachChoice(skill,pending);if(mobileCombat.matches)confirmOpen=true;}renderUI();}
 function resetChoice(){unitHoverId=null;mode=null;pending=null;confirmOpen=false;hover=null;nav=null;renderUI();}
 function canTargetHero(){const skill=skillBy(mode);return !!skill&&!busy&&!ended&&turn===hero?.id&&(skill.kind==='self'||skill.kind==='buff'&&skill.canSelf);}
 function heroSelfTargeted(){return canTargetHero()&&pending?.target===hero;}
@@ -26954,14 +27818,20 @@ function arenaViewport(){const rect=canvas.getBoundingClientRect(),scale=Math.mi
 function mapBounds(){const rect=arenaViewport();return {...rect,left:rect.left+arenaCamera.x*rect.scale,height:rect.height*FLOOR_Y,top:rect.top+(arenaCamera.y+FLOOR_TOP)*rect.scale};}
 function mapPoint(event,allowSprite=false){const view=arenaViewport();if(!allowSprite&&(event.clientX<view.left||event.clientX>view.left+view.width||event.clientY<view.top||event.clientY>view.top+view.height))return null;const rect=mapBounds(),point={x:(event.clientX-rect.left)/rect.width*MW,y:(event.clientY-rect.top)/rect.height*MH};return allowSprite||point.x>=0&&point.x<=MW&&point.y>=0&&point.y<=MH?point:null;}
 function affectedChoice(skill,choice){
+ if(choice.approach)return fromCastPoint(choice.approach.path.at(-1),()=>affectedChoice(skill,{...choice,approach:null}));
  if(skill.foxWarmth)return R.affected(skill,hero,hero,units().filter(a=>a.hp>0&&a.team===hero.team&&!a.noSupport));if(skill.zagBeam)return globalThis.RemnantZagreus.targets(hero,skill,choice.point,living(),combatContext)||[];if(skill.psychicKit)return Y.targets(hero,skill,choice.point,living(),combatContext)||[];
  if(skill.psychicSever)return R.affected({...skill,range:dist(hero,choice.point)},hero,choice.point,living());
  const source=skill.dash?{...hero,x:choice.point.x,y:choice.point.y}:hero,point=skill.dash?{x:source.x+(choice.aim?.x||0),y:source.y+(choice.aim?.y||0)}:choice.point;return skill.returningBlade?C.bladeTargets(source,skill,point,living(),combatContext):R.affected(skill,source,point,living());}
 function previewDamage(skill,target){return C.previewAttack(hero,target,skill,combatContext);}
 function context(){
- if(ended)return ['✧','Giao tranh kết thúc. Chọn Trận tiếp theo hoặc chơi lại.'];
+ const route=pending?.approach;
+ const [icon,detail]=fromCastPoint(route?.path.at(-1),castContextText);
+ return [icon,route?'Tự đi '+pretty(route.length)+' m · '+detail:detail];
+}
+function castContextText(){
+ if(ended)return ['✧','Giao tranh kết thúc. Mở thống kê để xem đóng góp của từng đơn vị.'];
  if(busy||turn!==hero?.id)return ['◷',`${units().find(u=>u.id===turn)?.name||'Địch'} ${thinkingActorId===turn?'đang cân nhắc…':'đang hành động.'}`];
- if(!mode)return ['✧','Chọn Di chuyển hoặc kỹ năng trong bảng nhân vật. Bấm sprite hoặc ô thứ tự hành động để xem thông tin.'];
+ if(!mode)return ['✧','Chọn thao tác ở thanh dưới. Chọn nhân vật hoặc chân dung trên thanh lượt để xem chỉ số.'];
  const skill=skillBy(mode);if(pending){if(!pending.valid)return ['!',pending.error];if(skill.id==='move')return ['↗',`Đi ${pending.route.length.toFixed(1)} m · Còn ${(hero.move-pending.route.length).toFixed(1)} m.`];
  const targets=pending.targets|| (R.isArea(skill)?affectedChoice(skill,pending):pending.target&&pending.target!==hero?[pending.target]:[]);
  if(skill.rangerTwin){const preview=C.previewVolley(hero,targets,skill);return [skill.icon,`Hai mũi tên cùng đánh một mục tiêu · ${preview.min}–${preview.max} tổng sát thương nếu cả hai trúng · ${C.skillCost(hero,skill)} Năng lượng.`];}if(skill.projectiles||skill.strikes){const preview=C.previewVolley(hero,targets,skill);return [skill.icon,`${targets.length} mục tiêu · ${skill.projectiles||skill.strikes} ${skill.strikes?'nhát chém':'đao'} · ${preview.min}–${preview.max} tổng sát thương nếu cả hai trúng · ${C.skillCost(hero,skill)} Năng lượng. ${skill.strikes?'Hai nhát cùng đánh một mục tiêu.':targets.length===1?'Chọn thêm một địch để chia đao, hoặc bấm lại mục tiêu để dồn hai đao.':'Bấm lại một mục tiêu để xác nhận.'}`];}
@@ -27001,8 +27871,8 @@ function renderUI(){if(!hero)return;buildSkills();renderTestControls();C.syncCom
   renderHeroVitals();updateCombatPanel($('#action-state'),`${resourceIcon('action',hero.action)} Action ${hero.action?'1/1':'0/1'}`);updateCombatPanel($('#bonus-state'),`${resourceIcon('bonus',hero.bonus)} Bonus ${hero.bonus?'1/1':'0/1'}`);updateCombatPanel($('#move-state'),`<b>↗</b> ${hero.move.toFixed(1)} / ${pretty(hero.maxMove)} m`);$('#action-state').className=hero.action?'':'spent';$('#bonus-state').className=hero.bonus?'':'spent';
   renderPartyTabs();renderSativaCorpses();renderPsychicControls();renderMartialControls();$('#battle-items').hidden=false;
   updateCombatPanel($('#skills'),skills.map((skill,index)=>skillCard(skill,index)).join(''));
-  updateCombatPanel($('#battle-items'),itemAbilities.map((skill,index)=>skill?skillCard(skill,index,true):`<span class="battle-item-empty" tabindex="0" data-tooltip="Gắn thuốc vào ô ${index+1} trong Túi đồ." data-tooltip-heading="Ô vật phẩm ${index+1}">+<small>${index+1}</small></span>`).join(''));
-  document.querySelectorAll('#skills [data-id],#battle-items [data-id]').forEach(button=>button.onclick=()=>setMode(button.dataset.id));$('#end-turn').disabled=!partyAllows()||busy||ended||!battleLaunched||activeView!=='battle'||turn!==hero?.id;const [icon,detail]=context();$('#context-symbol').textContent=icon;$('#context-text').textContent=pending&&!confirmOpen?`${detail} Bấm lại vị trí hoặc mục tiêu để mở ✓ / ✕.`:detail;$('#map-hint').textContent=thinkingActorId===turn?'Đối thủ đang cân nhắc…':busy||turn!==hero?.id?'Nhân vật đang thực hiện lượt…':pending&&!confirmOpen?'Đã chọn · Bấm lại để mở ✓ / ✕':mode?skillBy(mode).name:'Dùng các nút hành động trong bảng nhân vật';$('#map-hint').hidden=ended;const killed=enemies.filter(unit=>unit.hp<=0).length;$('#kill-count').textContent=`${killed} / ${enemies.length}`;$('#kill-fill').style.width=killed/enemies.length*100+'%';renderTarget();renderHeroEffects();renderUnitButtons();renderHeroCombatStats();renderActionPopover();scheduleArenaFit();
+  updateCombatPanel($('#battle-items'),itemAbilities.map((skill,index)=>skill?skillCard(skill,index,true):`<span class="battle-item-empty" tabindex="0" data-tooltip="Gắn thuốc vào ô ${itemKeys[index]} trong Túi đồ." data-tooltip-heading="Ô vật phẩm ${itemKeys[index]}">+<small>${itemKeys[index]}</small></span>`).join(''));
+  document.querySelectorAll('#skills [data-id],#battle-items [data-id]').forEach(button=>button.onclick=()=>setMode(button.dataset.id));$('#end-turn').disabled=!partyAllows()||busy||ended||!battleLaunched||activeView!=='battle'||turn!==hero?.id;const [icon,detail]=context();$('#context-symbol').textContent=icon;$('#context-text').textContent=pending&&!confirmOpen?`${detail} Bấm lại vị trí hoặc mục tiêu để mở ✓ / ✕.`:detail;$('#map-hint').textContent=thinkingActorId===turn?'Đối thủ đang cân nhắc…':busy||turn!==hero?.id?'Nhân vật đang thực hiện lượt…':pending&&!confirmOpen?'Đã chọn · Bấm lại để mở ✓ / ✕':mode?skillBy(mode).name:'Chọn hành động trên thanh dưới';$('#map-hint').hidden=ended;const killed=enemies.filter(unit=>unit.hp<=0).length;$('#kill-count').textContent=`${killed} / ${enemies.length}`;$('#kill-fill').style.width=killed/enemies.length*100+'%';renderTarget();renderHeroEffects();renderUnitButtons();renderHeroCombatStats();renderActionPopover();scheduleArenaFit();
 }
 // Leave space for the soft border when the field is wider or taller than
 // the arena. Padding only uses spare pixels, so the metre scale never changes.
@@ -27014,11 +27884,17 @@ function fitArenaBuffer(){
  if(canvas.width!==W+2*padX)canvas.width=W+2*padX;
  if(canvas.height!==H+2*padY)canvas.height=H+2*padY;
 }
-function scheduleArenaFit(){if(arenaResizeQueued)return;arenaResizeQueued=true;requestAnimationFrame(()=>{arenaResizeQueued=false;if(activeView!=='battle'||$('#battle-view').hidden)return;fitArenaBuffer();if(getComputedStyle(field).getPropertyValue('--compact-arena')){
+function scheduleArenaFit(){
+ if(arenaResizeQueued)return;
+ arenaResizeQueued=true;
+ requestAnimationFrame(()=>{
+  arenaResizeQueued=false;
+  if(activeView!=='battle'||$('#battle-view').hidden)return;
+  fitArenaBuffer();
   field.style.setProperty('--scale-2m',(2*S*arenaViewport().scale)+'px');
-  renderUnitButtons();positionFloatingDamage();if(confirmOpen)renderActionPopover();return;
- }
- const main=$('#battle-view'),context=main.querySelector('.context-bar'),note=main.querySelector('.bottom-note'),footer=context.getBoundingClientRect().height+note.getBoundingClientRect().height+(parseFloat(getComputedStyle(note).marginTop)||0),available=innerHeight-field.getBoundingClientRect().top-footer-(parseFloat(getComputedStyle(main).paddingBottom)||0)-12,height=Math.floor(Math.max(0,Math.min(available,innerHeight-(innerWidth<=720?354:294))));const panel=$('.combat-player-panel'),sideHeight=Math.floor(Math.max(0,innerHeight-panel.getBoundingClientRect().top-(parseFloat(getComputedStyle(main).paddingBottom)||0)-12));panel.style.setProperty('--combat-side-height',sideHeight+'px');if(field.style.getPropertyValue('--arena-height')!==height+'px')field.style.setProperty('--arena-height',height+'px');renderUnitButtons();if(confirmOpen)renderActionPopover();});}
+  renderUnitButtons();positionFloatingDamage();if(confirmOpen)renderActionPopover();
+ });
+}
 function statusText(unit){return [...Object.entries(unit.statuses||{}),...Object.entries(unit.buffs||{})].map(([type,status])=>`${status.name||STATUS_LABELS[status.type||type]||status.type||type} ${status.turns} (${status.sourceName||status.sourceId})`).join(' · ');}
 function skillDescriptionTarget(skill,unit){
  if(unit!==hero||skill.areaHealing)return null;
@@ -27047,26 +27923,22 @@ function setupBattleInspector(){
  dock.id='battle-inspector';dock.setAttribute('aria-label','Thông tin chiến đấu');
  info.id='battle-aim';
  dock.append(info);
- $('.combat-player-panel .arena-status').before(dock);
+ const commands=$('.command-bottom'),side=$('.combat-player-panel');
+ side.append(dock);dock.append(panel);
+ for(const node of [...popover.children])if(!node.classList.contains('popover-buttons'))info.append(node);
+ const wide=matchMedia('(min-width:951px) and (min-height:541px), (min-width:1201px)');
  function sync(){
-  const compact=mobileCombat.matches;
-  dock.hidden=!compact;
-  if(compact){
-   dock.append(panel);
-   for(const node of [...popover.children])if(!node.classList.contains('popover-buttons'))info.append(node);
-  }else{
-   field.prepend(panel);
-   popover.prepend(...info.childNodes);
-  }
+  const keys=$('#battle-view .bottom-note');
+  if(wide.matches){$('.combat-column').append(commands);side.append(keys);}
+  else{side.append(commands);$('.combat-column').append(keys);}
   delete panel.dataset.targetId;
-  if(hero&&activeView==='battle')renderUI();
+  if(hero&&activeView==='battle'){renderUI();scheduleArenaFit();}
  }
  sync();
- mobileCombat.addEventListener('change',sync);
+ wide.addEventListener('change',sync);
 }
-function renderTarget(){const panel=$('#target-panel'),compact=mobileCombat.matches,unit=selected!==hero&&(selected?.hp>0||skillBy(mode)?.sativaRaise&&selected?.hp<=0&&selected?.team!==hero.team||skillBy(mode)?.revive&&selected?.team===hero?.team)?selected:compact?hero:null;panel.hidden=!unit;if(!unit){if(panel.childNodes.length)panel.replaceChildren();delete panel.dataset.targetId;return;}
- if(panel.dataset.targetId!==unit.id){panel.dataset.targetId=unit.id;if(compact)panel.parentElement.scrollTop=0;panel.innerHTML=`<div class="target-top"><span class="target-icon" tabindex="0" data-tooltip="Chỉ số hiện tại"></span><div><h3></h3><small></small></div><button class="target-close" aria-label="Bỏ chọn mục tiêu">×</button></div><div class="target-health"><div><span>Máu</span><span data-target-hp></span></div><div class="meter hp"><i></i></div></div><div class="target-health"><div><span>Năng lượng</span><span data-target-mana></span></div><div class="meter mana"><i></i></div></div><div class="target-resource"></div><div class="target-hit-chance"><div><span>Tỉ lệ đánh trúng</span><b data-target-hit-chance></b></div><small data-target-hit-skill></small></div><div class="target-effect-groups"></div><div class="target-kit"></div>`;panel.querySelector('.target-close').onclick=()=>{selected=null;if(compact&&pending)resetChoice();else renderUI();};
-  if(compact){
+function renderTarget(){const panel=$('#target-panel'),unit=selected!==hero&&(selected?.hp>0||skillBy(mode)?.sativaRaise&&selected?.hp<=0&&selected?.team!==hero.team||skillBy(mode)?.revive&&selected?.team===hero?.team)?selected:hero;panel.hidden=!unit;if(!unit){if(panel.childNodes.length)panel.replaceChildren();delete panel.dataset.targetId;return;}
+ if(panel.dataset.targetId!==unit.id){panel.dataset.targetId=unit.id;panel.classList.toggle('viewing-self',unit===hero);panel.parentElement.scrollTop=0;panel.innerHTML=`<div class="target-top"><span class="target-icon" tabindex="0" data-tooltip="Chỉ số hiện tại"></span><div><h3></h3><small></small></div><button class="target-close" aria-label="Bỏ chọn mục tiêu">×</button></div><div class="target-health"><div><span>Máu</span><span data-target-hp></span></div><div class="meter hp"><i></i></div></div><div class="target-health"><div><span>Năng lượng</span><span data-target-mana></span></div><div class="meter mana"><i></i></div></div><div class="target-resource"></div><div class="target-hit-chance"><div><span>Tỉ lệ đánh trúng</span><b data-target-hit-chance></b></div><small data-target-hit-skill></small></div><div class="target-effect-groups"></div><div class="target-kit"></div>`;panel.querySelector('.target-close').onclick=()=>{selected=null;if(pending)resetChoice();else renderUI();};
    panel.querySelector('.target-close').hidden=unit===hero;
    panel.insertAdjacentHTML('beforeend','<details class="combat-numbers"><summary>Chỉ số chi tiết</summary><div></div></details>');
    const icon=panel.querySelector('.target-icon');
@@ -27074,20 +27946,19 @@ function renderTarget(){const panel=$('#target-panel'),compact=mobileCombat.matc
    icon.setAttribute('role','button');icon.setAttribute('aria-label','Xem chỉ số');
    icon.onclick=()=>panel.querySelector('summary').click();
    icon.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();icon.click();}};
-  }
+   if(unit===hero&&!mobileCombat.matches)panel.querySelector('details').open=true;
  }
  const hit=panel.querySelector('.target-hit-chance');hit.hidden=unit.team===hero.team;if(!hit.hidden){const info=targetHitInfo(unit);hit.querySelector('[data-target-hit-chance]').textContent=info.percent+'%';hit.querySelector('[data-target-hit-skill]').textContent=info.skill.name;}
- const icon=panel.querySelector('.target-icon');icon.innerHTML=combatPortraitHTML(unit);if(compact){
+ const icon=panel.querySelector('.target-icon');icon.innerHTML=combatPortraitHTML(unit);
   const stats=panel.querySelector('.combat-numbers');
   stats.ontoggle=()=>{if(stats.open)syncHTML(stats.querySelector('div'),combatStatsHTML(unit));};
   if(stats.open)syncHTML(stats.querySelector('div'),combatStatsHTML(unit));
- }
- else{icon.dataset.tooltipHeading=unit.name;icon.dataset.tooltipHtml=combatStatsHTML(unit);globalThis.RemnantUI.refreshTooltip(icon);}const name=panel.querySelector('h3');name.textContent=unit.name;name.dataset.combatName=combatNameKind(unit);panel.querySelector('.target-top small').textContent=`${unit.role} · Lv.${unit.level}`;panel.querySelector('[data-target-hp]').textContent=globalThis.RemnantUI.healthText(unit);globalThis.RemnantUI.renderHealthMeter(panel.querySelector('.meter.hp'),unit);panel.querySelector('[data-target-mana]').textContent=`${energyDisplay(unit.mana)} / ${energyDisplay(unit.maxMana)}`;panel.querySelector('.meter.mana i').style.width=unit.mana/unit.maxMana*100+'%';const resources=resourceIcon('action',unit.action)+resourceIcon('bonus',unit.bonus);
- syncHTML(panel.querySelector('.target-resource'),resources+(compact&&Number.isFinite(unit.move)?'<span>↗ '+unit.move.toFixed(1)+' m</span>':''));
+ const name=panel.querySelector('h3');name.textContent=unit.name;name.dataset.combatName=combatNameKind(unit);panel.querySelector('.target-top small').textContent=`${unit.role} · Lv.${unit.level}`;panel.querySelector('[data-target-hp]').textContent=globalThis.RemnantUI.healthText(unit);globalThis.RemnantUI.renderHealthMeter(panel.querySelector('.meter.hp'),unit);panel.querySelector('[data-target-mana]').textContent=`${energyDisplay(unit.mana)} / ${energyDisplay(unit.maxMana)}`;panel.querySelector('.meter.mana i').style.width=unit.mana/unit.maxMana*100+'%';const resources=resourceIcon('action',unit.action)+resourceIcon('bonus',unit.bonus);
+ syncHTML(panel.querySelector('.target-resource'),resources+(Number.isFinite(unit.move)?'<span>↗ '+unit.move.toFixed(1)+' m</span>':''));
  renderEffectGroups(panel.querySelector('.target-effect-groups'),unit,['positive','negative']);
  const kit=panel.querySelector('.target-kit'),ranked=!!encounterContext?.ranked;
- const list=compact&&unit.activeSkills&&unit.basic?[unit.basic,...unit.activeSkills]:unit.kit||[];
- const entries=M.skillList(unit,list),count=compact?Math.max(ranked?5:0,entries.length):ranked?5:4;
+ const list=unit.activeSkills&&unit.basic?[unit.basic,...unit.activeSkills]:unit.kit||[];
+ const entries=M.skillList(unit,list),count=Math.max(ranked?5:0,entries.length);
  kit.classList.toggle('ranked-kit',ranked||count>=5);
  kit.setAttribute('aria-label',ranked?'Đánh thường và bốn kỹ năng mang vào Đấu trường':'Kỹ năng của mục tiêu');
  syncHTML(kit,Array.from({length:count},(_,i)=>targetSkillCard(entries[i],unit)).join(''));
@@ -27147,7 +28018,7 @@ function grappleReturnPoint(unit,skill){
 }
 // Prefer empty space near the selected point, even after panning or changing
 // orientation. Use world positions rather than reading each label's DOM rect.
-function placeTouchActions(popover,rect,bounds){
+function placeCastActions(popover,rect,bounds){
  const width=popover.offsetWidth,height=popover.offsetHeight;
  const x=p=>rect.left-bounds.left+p.x/MW*rect.width;
  const y=p=>rect.top-bounds.top+p.y/MH*rect.height;
@@ -27172,7 +28043,7 @@ function placeTouchActions(popover,rect,bounds){
 function renderActionPopover(){const popover=$('#action-popover'),open=!!pending&&confirmOpen&&!busy&&!ended&&turn===hero?.id;popover.hidden=!open;
  const aim=$('#battle-aim');
  aim.hidden=!open;
- if(open&&mobileCombat.matches){
+ if(open){
   aim.classList.toggle('multiple',!!pending.targets);
   if(aim.dataset.skill!==pending.kind)aim.parentElement.scrollTop=0;
   aim.dataset.skill=pending.kind;
@@ -27188,8 +28059,8 @@ function renderActionPopover(){const popover=$('#action-popover'),open=!!pending
   retreat.onclick=()=>{pending.retreat=pending.retreat===false;renderActionPopover();};
  }else retreat?.remove();
  popover.classList.toggle('invalid',!pending.valid);
- if(mobileCombat.matches)return placeTouchActions(popover,rect,bounds);
- const width=popover.offsetWidth||224,height=popover.offsetHeight||132,anchorX=rect.left-bounds.left+pending.point.x/MW*rect.width,anchorY=rect.top-bounds.top+pending.point.y/MH*rect.height-(pending.target?Math.max(76,120*rect.scale):12),left=clamp(anchorX,width/2+8,bounds.width-width/2-8);let top=anchorY-height,below=false;if(top<8){top=rect.top-bounds.top+pending.point.y/MH*rect.height+20;below=true;}popover.style.left=`${left}px`;popover.style.top=`${clamp(top,8,Math.max(8,bounds.height-height-8))}px`;popover.style.setProperty('--arrow-x',`${clamp(anchorX-left+width/2,16,width-16)}px`);popover.dataset.placement=below?'below':'above';}
+ placeCastActions(popover,rect,bounds);
+}
 // One arrival cue per named buff. Step's second buff keeps its own indicator.
 const rogueBuffCues={evasionBuff:'rogue-evasion',nextMove:'rogue-step',enchant:'rogue-enchant',mirage:'rogue-mirage',deathSeal:'rogue-death-seal'};
 // Replay the original geometry from the stationary shadow. One disc covers all AoE victims.
@@ -27341,8 +28212,9 @@ function triggerTraps(unit,from={x:unit.x,y:unit.y}){
 }
 async function animateMove(unit,path,token,forced=false,motionSkill=null){
  const surface=encounterContext?.ranked?'ranked':encounterContext?.zoneId;
+ let travelled=0,interrupted=false;
  const shedRoses=forced?null:V.roseTrail(unit,(def,at)=>pushFX(def,at,at));
- if(!forced)globalThis.RemnantClassMotion?.beginMove(unit,motionSkill,path,performance.now(),speed);unit.fxMoveStart=performance.now();unit.fxForcedMove=forced;for(let index=1;index<path.length;index++){if(unit.hp<=0||!forced&&(unit.statuses.root||unit.statuses.entangle||unit.statuses.freeze||unit.statuses.stun||unit.statuses.goldBind))break;const from={x:unit.x,y:unit.y},to=path[index],distance=dist(from,to);if(distance<.005)continue;const duration=distance*165/speed,start=performance.now();let stopped=false;await new Promise(resolve=>{function tick(now){if(token!==epoch)return resolve();
+ if(!forced)globalThis.RemnantClassMotion?.beginMove(unit,motionSkill,path,performance.now(),speed);unit.fxMoveStart=performance.now();unit.fxForcedMove=forced;for(let index=1;index<path.length;index++){if(unit.hp<=0||!forced&&(unit.statuses.root||unit.statuses.entangle||unit.statuses.freeze||unit.statuses.stun||unit.statuses.goldBind))break;const from={x:unit.x,y:unit.y},to=path[index],distance=dist(from,to);if(distance<1e-9)continue;const duration=distance*165/speed,start=performance.now();let stopped=false;await new Promise(resolve=>{function tick(now){if(token!==epoch)return resolve();
  // Process identical collision samples at every refresh rate, including background wakes.
  const steps=Math.ceil(distance/.11),due=Math.min(steps,Math.floor((now-start)*60/1000));
  if(partyFight&&(tick.step||0)>=due)return actionFrame(tick);
@@ -27353,10 +28225,11 @@ async function animateMove(unit,path,token,forced=false,motionSkill=null){
  if(!forced&&!motionSkill&&liveAudio())sound.footsteps(surface,gait,unit.fxStride,unit,speed);
  unit.walk=unit.fxStride||.001;globalThis.RemnantIrisha.syncAura(units());checkZones(unit,previous);
  const blocked=fieldStopped||unit.hp<=0||unit.statuses.goldBind||unit.statuses.stun||unit.statuses.freeze||Y.triggerWires(unit,previous,combatContext)||triggerTraps(unit,previous);
+ travelled+=dist(previous,unit);
  if(forced)CP.forcedStep(unit,previous,combatContext);
- if(blocked||unit.hp<=0){stopped=true;return resolve();}if(progress>=1)return resolve();
+ if(blocked||unit.hp<=0){interrupted=true;stopped=true;return resolve();}if(progress>=1)return resolve();
  }while(partyFight&&tick.step<due);
- actionFrame(tick);}actionFrame(tick);});if(token!==epoch||stopped)break;}unit.fxMoveStopGait=globalThis.RemnantActors?.motion(unit,performance.now()).gait??1;unit.walk=0;unit.fxMoveStop=performance.now();delete unit.fxForcedMove;renderUnitButtons();}
+ actionFrame(tick);}actionFrame(tick);});if(token!==epoch||stopped)break;}unit.fxMoveStopGait=globalThis.RemnantActors?.motion(unit,performance.now()).gait??1;unit.walk=0;unit.fxMoveStop=performance.now();delete unit.fxForcedMove;renderUnitButtons();return {travelled,interrupted};}
 function warlockRecovery(unit,data){
  if(!(data.amount>0))return;
  const now=performance.now();
@@ -27453,17 +28326,39 @@ function floating(unit,text,color,options={}){
  effects.push({...options,...(options.healAmount?{healingUnit:unit.id}:{}),type:'text',start:now,duration:1100/speed,a:{x:unit.x,y:unit.y-1},text,color});
 }
 function gainXP(amount){profile.xp+=amount;const previous=profile.level;while(profile.level<R.MAX_LEVEL&&profile.xp>=xpRequired(profile.level)){profile.xp-=xpRequired(profile.level);profile.level++;}if(profile.level===R.MAX_LEVEL)profile.xp=0;profile=normalizeProfile(profile,{test:playingTest});if(profile.level>previous)sound.cue('level');return profile.level-previous;}
+const reportKeys=['dealt','taken','healed','absorbed'];
+function teamTotals(members){
+ return reportKeys.map(key=>members.reduce((sum,u)=>sum+(totalsFor(u.id)[key]||0),0));
+}
+function presentResult(outcome){
+ const e=encounterContext,boss=encounterBoss(),panel=$('#result');
+ panel.hidden=false;
+ panel.dataset.outcome=outcome;
+ panel.dataset.battle=e?.ranked?'ranked':e?.tomb?'dungeon':e?.miniboss?'mini':'wild';
+ const caption=e?.ranked?'Đấu trường':e?.tomb?(e.party?'Phụ bản tổ đội':'Phụ bản đơn')+(boss?' · Boss':' · Chốt '+(e.tombStage+1)):e?.miniboss?'Miniboss':'Thám hiểm';
+ $('#result-mode').textContent=caption+'  ◆  Vòng '+round;
+ $('#result-title').textContent={win:'Chiến thắng',loss:'Thất bại',draw:'Hòa trận'}[outcome];
+ $('#result-place').textContent=e?.ranked?'Đối thủ · '+(enemies[0]?.name||'Đấu sĩ'): [e?.zoneName,boss?.name||e?.name||arena.name].filter(Boolean).join(' · ');
+ const [dealt,taken,healed]=teamTotals([mainHero,...allies]);
+ $('#result-summary').innerHTML=['Gây sát thương','Gánh chịu','Hồi máu'].map((label,i)=>`<span>${label}<b>${E.format(Math.round([dealt,taken,healed][i]))}</b></span>`).join('');
+}
 function renderBattleReport(){
- const group=(title,members)=>`<tbody><tr class="battle-report-team"><th scope="rowgroup" colspan="4">${title}</th></tr>${members.map(unit=>{
-  const {dealt,taken,healed}=totalsFor(unit.id);
-  const sameName=members.filter(other=>other.name===unit.name);
-  const number=sameName.length>1?' #'+(sameName.indexOf(unit)+1):'';
-  const portrait=globalThis.RemnantActors?.html(unit)||'';
-  return `<tr><th scope="row"><span class="battle-report-unit"><span class="battle-report-portrait">${portrait}</span><span data-combat-name="${combatNameKind(unit)}">${escapeHTML(unit.name)}${number}<small>Lv.${unit.level}</small></span></span></th><td>${E.format(dealt)}</td><td>${E.format(taken)}</td><td>${E.format(healed)}</td></tr>`;
+ const own=[mainHero,...allies],all=[...own,...enemies];
+ const peaks=reportKeys.map(k=>Math.max(1,...all.map(u=>totalsFor(u.id)[k]||0)));
+ const group=(title,members)=>`<tbody><tr class="battle-report-team"><th scope="rowgroup">${title}</th>${teamTotals(members).map(n=>'<td>'+E.format(Math.round(n))+'</td>').join('')}</tr>${members.map(unit=>{
+  const stats=totalsFor(unit.id),same=members.filter(other=>other.name===unit.name);
+  const number=same.length>1?' #'+(same.indexOf(unit)+1):'';
+  const portrait=globalThis.RemnantActors.combatPortrait(unit);
+  const cells=reportKeys.map((key,i)=>{
+   const n=stats[key]||0;
+   return `<td><span style="--share:${100*n/peaks[i]}%">${E.format(Math.round(n))}</span></td>`;
+  }).join('');
+  return `<tr><th scope="row"><span class="battle-report-unit"><span class="battle-report-portrait">${portrait}</span><span data-combat-name="${combatNameKind(unit)}">${escapeHTML(unit.name)}${number}<small>Lv.${unit.level} · ${unit.hp>0?'Còn sống':'Đã gục'}</small></span></span></th>${cells}</tr>`;
  }).join('')}</tbody>`;
+ $('#battle-report-title').textContent=$('#result-title').textContent+' · '+$('#result-mode').textContent;
  const table=$('#battle-report-table');
  for(const body of [...table.tBodies])body.remove();
- table.insertAdjacentHTML('beforeend',group('Phe của bạn',[mainHero,...allies])+group('Đối thủ',enemies));
+ table.insertAdjacentHTML('beforeend',group('Phe của bạn',own)+group('Đối thủ',enemies));
 }
 function openBattleReport(){
  if(!ended)return;
@@ -27476,14 +28371,13 @@ function renderBattleLoot(drops){
 function finishCheck(){
  if(ended)return true;
  if(encounterContext?.ranked){const own=[mainHero,...allies.filter(a=>a.controllable)].some(a=>a.hp>0),foes=enemies.some(a=>!a.summonerId&&a.hp>0);if(own&&foes)return false;finishRanked(own?'win':'loss');return true;}
- const world=globalThis.RemnantWorld,tomb=encounterContext?.tomb,dungeon=tomb&&world.ZONES[encounterContext.zoneId].dungeon,boss=dungeon?.boss&&enemies.find(enemy=>(enemy.dungeonType||enemy.foeType)===dungeon.boss);
+ const world=globalThis.RemnantWorld,tomb=encounterContext?.tomb,dungeon=tomb&&world.ZONES[encounterContext.zoneId].dungeon,boss=tomb&&encounterBoss();
  if(boss?.hp===0)for(const unit of enemies)if(unit.summonerId===boss.id)unit.hp=0;
  const win=[mainHero,...allies.filter(a=>a.controllable)].some(a=>a.hp>0);
  if(win&&living().some(a=>!a.magnetAnchor))return false;
  sound.cue(win?'win':'loss');
  ended=true;queueMicrotask(()=>{applyBalance();cloud?.checkBalance();});globalThis.RemnantZagreus.cleanup(combatContext);globalThis.RemnantSativa.cleanup(combatContext);busy=false;mode=null;pending=null;confirmOpen=false;
- $('#result').hidden=false;$('#next-battle').hidden=!win&&!encounterContext;
- $('#result-title').textContent=win?(boss||encounterContext?.miniboss?`${encounterContext.name} đã bị đánh bại`:tomb?'Đã giải phóng chốt phụ bản':'Tàn tích đã được giải phóng'):`${mainHero.name} đã gục ngã`;
+ presentResult(win?'win':'loss');$('#next-battle').hidden=!win&&!encounterContext;
  renderBattleLoot([]);
  const honorChanged=achievements.settleBattle(profile,battleHonors,win,partyFight?.id);
  if(partyFight){
@@ -27528,6 +28422,30 @@ async function execute(replay=false){
  if(partyFight&&replay!==true){
   const p=pending.aim||pending.point||pending.target||hero;
   return submitParty({type:'cast',skill:mode,source:skillBy(mode)?.sourceMode||psychicSource,force:psychicForce,target:pending.target?.id,targets:pending.targets?.map(a=>a.id),point:{x:p.x,y:p.y}});
+ }
+ if(pending.approach){
+  const actor=hero,token=epoch,skill=skillBy(mode);
+  if(!skill||!canUse(skill))return resetChoice();
+  const pick=approachChoice(skill,pending);
+  if(!pick.valid){notify(pick.error);return resetChoice();}
+  pending=pick;
+  if(pick.approach){
+   const route=pick.approach;
+   busy=true;started=true;pending=null;confirmOpen=false;renderUI();
+   const {travelled,interrupted}=await animateMove(actor,route.path,token);
+   if(token!==epoch||actor!==hero||turn!==actor.id||ended)return;
+   actor.move=Math.max(0,actor.move-travelled);
+   log(actor.name+' di chuyển '+pretty(travelled)+' m.');
+   busy=false;
+   const current=skillBy(mode);
+   if(interrupted||actor.hp<=0||!current||dist(actor,route.path.at(-1))>.00001||!canUse(current)||!living().length){
+    notify('Dừng di chuyển, chưa thi triển kỹ năng.');
+    return completeAction(token);
+   }
+   pending=castAtCurrentPosition(current,pick);
+   if(!pending.valid){notify(pending.error);return completeAction(token);}
+   confirmOpen=true;
+  }
  }
  let choice=pending;let skill=skillBy(mode);if(skill&&choice?.target){const error=globalThis.RemnantIrisha.targetReason(hero,skill,choice.target);if(error)return notify(error);}if(skill?.zagExpansion){const error=globalThis.RemnantZagreus.castReason(hero,skill,choice.target?[choice.target]:[],{...combatContext,castPoint:choice.point});if(error)return notify(error);}if(skill?.wrathExpansion){const error=globalThis.RemnantWrathnar.castReason(hero,skill,choice.target?[choice.target]:[],{...combatContext,castPoint:choice.point});if(error)return notify(error);}if(skill?.sativaExpansion){const error=globalThis.RemnantSativa.castReason(hero,skill,choice.target?[choice.target]:[],{...combatContext,castPoint:choice.point});if(error)return notify(error);}if(skill?.samairaExpansion){const error=globalThis.RemnantSamaira.castReason(hero,skill,skill.samairaBind?[choice.target]:choice.target?[choice.target]:[],{...combatContext,castPoint:choice.point});if(error)return notify(error);}if(skill?.psychicKit){const fresh=Y.choice(hero,skill,choice.aim||choice.target||choice.point,combatContext);if(!fresh.valid)return notify(fresh.error);choice=fresh;}if(skill?.grapple){const fresh=areaChoice(skill,choice.aim||choice.point);if(!fresh.valid)return notify(fresh.error||'Không có điểm móc hợp lệ.');choice=fresh;}if(!canUse(skill))return notify(reason(skill));const robinReason=globalThis.RemnantRobin.castReason(hero,skill,choice.target?[choice.target]:[],{...combatContext,castPoint:choice.point});if(robinReason)return notify(robinReason);const tideReason=globalThis.RemnantTide.castReason(hero,skill,choice.target?[choice.target]:[],combatContext);if(tideReason)return notify(tideReason);const brunoReason=globalThis.RemnantBruno.castReason(hero,skill,choice.target?[choice.target]:[],{...combatContext,castPoint:choice.point});if(brunoReason)return notify(brunoReason);if(skill.kind==='enemy'&&choice.target&&!targetPending(skill,choice.target).valid)return notify('Mục tiêu không còn hợp lệ. Hãy chọn lại.');if(skill.kind==='buff'&&!targetPending(skill,choice.target).valid)return notify('Mục tiêu không còn hợp lệ. Hãy chọn lại.');if(skill.revive&&choice.target.hp<=0&&!C.revivePoint(hero,choice.target,combatContext))return notify('Không có vị trí trống để hồi sinh đồng minh.');if(skill.maxTargets){for(const target of choice.targets||[choice.target])if(!target||target.hp<=0||!targetPending(skill,target).valid)return notify('Một mục tiêu đã không còn hợp lệ. Hãy chọn lại.');}
  // Revalidate a landing before consuming any resource.
@@ -27580,7 +28498,10 @@ async function execute(replay=false){
    }
    if(skill.flank&&choice.flank!==false&&result.hits&&hero.hp>0&&choice.target?.hp>0&&!hero.statuses.root&&R.effectiveStat(hero,'speed')>0){const landing=C.flankLanding(hero,choice.target,{actors:units(),free:p=>free(p,hero),terrainFree:p=>free(p,hero,false)});if(landing){if(liveAudio())sound.phase('transit',hero,skill,landing,speed);pushFX(V.describe(skill,hero),hero,landing,'transit');await animateMove(hero,[{x:hero.x,y:hero.y},landing],token);}}}
  }
- if(token!==epoch)return;globalThis.RemnantBruno.finishCast(brunoScope,castContext);globalThis.RemnantBruno.sync(combatContext);await delay(skill.id==='move'?160:Math.min(V.duration(V.describe(skill,hero),'impact'),380));if(token!==epoch)return;busy=false;resetChoice();captureRanked();if(!finishCheck()&&hero.hp>0&&(hero.statuses.madness||hero.statuses.fear)){busy=true;await (hero.statuses.fear?fearAction(hero,token):madnessAction(hero,token));if(token!==epoch)return;await finishActorTurn(hero);turnIndex++;await runTurnCycle(token);return;}if(!finishCheck()&&hero.hp<=0){await finishActorTurn(hero);turnIndex++;await runTurnCycle(token);}
+ if(token!==epoch)return;globalThis.RemnantBruno.finishCast(brunoScope,castContext);globalThis.RemnantBruno.sync(combatContext);await delay(skill.id==='move'?160:Math.min(V.duration(V.describe(skill,hero),'impact'),380));if(token!==epoch)return;return completeAction(token);
+}
+async function completeAction(token){
+ busy=false;resetChoice();captureRanked();if(!finishCheck()&&hero.hp>0&&(hero.statuses.madness||hero.statuses.fear)){busy=true;await (hero.statuses.fear?fearAction(hero,token):madnessAction(hero,token));if(token!==epoch)return;await finishActorTurn(hero);turnIndex++;await runTurnCycle(token);return;}if(!finishCheck()&&hero.hp<=0){await finishActorTurn(hero);turnIndex++;await runTurnCycle(token);}
 }
 // Spend movement on a clear firing line or make progress toward one beyond this turn's budget.
 function bestEnemyMove(unit,targets,attack,grid=null){
@@ -27915,7 +28836,7 @@ function renderMartialControls(){
  updateCombatPanel(host,`<button type="button" id="fighter-combo-button" data-id="${skill.id}" data-cooldown="${cd}" data-tooltip-heading="Liên Kích" data-tooltip-html="${escapeHTML(skillTooltip(skill,hero))}" ${canUse(skill)?'':'disabled'}><span>${R.skillIconHTML(skill)}</span><i class="resource-icon bonus-diamond"></i>Liên Kích<small>${caption}</small></button>`);
  host.querySelector('button').onclick=()=>setMode(skill.id);
 }
-function renderPsychicControls(){let host=$('#psychic-controls');if(!host){host=document.createElement('section');host.id='psychic-controls';host.className='psychic-controls';host.setAttribute('aria-label','Nguồn thi triển tâm lực');$('#battle-items').before(host);}const skill=skillBy(mode);host.hidden=!(skill?.psychicOrigin||skill?.psychicForce)||skill.psychicFollow&&Y.followModes(hero).length<2;if(host.hidden){host.replaceChildren();return;}host.innerHTML=skill.psychicForce?`<small>TỪ TÂM KIẾM</small><div><button data-psychic-force="push" aria-pressed="${psychicForce==='push'}">Đẩy 1.5m</button><button data-psychic-force="pull" aria-pressed="${psychicForce==='pull'}">Kéo về mốc 1.5m</button></div>`:`<small>NGUỒN THI TRIỂN</small><div><button data-psychic-source="self" aria-pressed="${psychicSource==='self'}">Cynthia</button><button data-psychic-source="anchor" aria-pressed="${psychicSource==='anchor'}" ${Y.usableAnchor(hero)?'':'disabled'}>Tâm Kiếm</button></div>`;host.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.psychicSource)psychicSource=b.dataset.psychicSource;if(b.dataset.psychicForce)psychicForce=b.dataset.psychicForce;if(pending)pending=Y.choice(hero,skillBy(mode),pending.aim||pending.target||pending.point,combatContext);renderUI();});}
+function renderPsychicControls(){let host=$('#psychic-controls');if(!host){host=document.createElement('section');host.id='psychic-controls';host.className='psychic-controls';host.setAttribute('aria-label','Nguồn thi triển tâm lực');$('#battle-items').before(host);}const skill=skillBy(mode);host.hidden=!(skill?.psychicOrigin||skill?.psychicForce)||skill.psychicFollow&&Y.followModes(hero).length<2;if(host.hidden){host.replaceChildren();return;}host.innerHTML=skill.psychicForce?`<small>TỪ TÂM KIẾM</small><div><button data-psychic-force="push" aria-pressed="${psychicForce==='push'}">Đẩy 1.5m</button><button data-psychic-force="pull" aria-pressed="${psychicForce==='pull'}">Kéo về mốc 1.5m</button></div>`:`<small>NGUỒN THI TRIỂN</small><div><button data-psychic-source="self" aria-pressed="${psychicSource==='self'}">Cynthia</button><button data-psychic-source="anchor" aria-pressed="${psychicSource==='anchor'}" ${Y.usableAnchor(hero)?'':'disabled'}>Tâm Kiếm</button></div>`;host.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.psychicSource)psychicSource=b.dataset.psychicSource;if(b.dataset.psychicForce)psychicForce=b.dataset.psychicForce;if(pending){const next=skillBy(mode);pending=approachChoice(next,Y.choice(hero,next,pending.aim||pending.target||pending.point,combatContext));}renderUI();});}
 function renderPartyTabs(){
  let host=$('#combat-party-tabs');if(!host){$('.command-panel').insertAdjacentHTML('afterbegin','<div id="combat-party-tabs" class="combat-party-tabs" aria-label="Nhân vật điều khiển"></div>');host=$('#combat-party-tabs');}
  const revive=skillBy(mode)?.revive,party=units().filter(u=>isControlled(u)&&(!partyFight||revive||group.room.members[u.seat]?.self));host.hidden=party.length<2;
@@ -28221,9 +29142,21 @@ function drawBrunoPreview(skill){
  }
  if(skill.flank&&pending?.valid&&pending.flank!==false&&pending.target){const landing=C.flankLanding(hero,pending.target,{actors:units(),free:p=>free(p,hero),terrainFree:p=>free(p,hero,false)});if(landing){ctx.save();ctx.strokeStyle='#eed18a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(landing.x*S,landing.y*S,18,0,Math.PI*2);ctx.stroke();ctx.restore();}}
 }
-function drawRange(){if(!hero||turn!==hero?.id||busy||!mode)return;const skill=skillBy(mode);if(!skill)return;ctx.save();if(globalThis.RemnantWrathnar.drawChoice(ctx,hero,skill,pending,hover,S,combatContext)||globalThis.RemnantSamaira.drawChoice(ctx,hero,skill,pending,hover,S,combatContext)||globalThis.RemnantRobin.drawChoice(ctx,hero,skill,pending,hover,S,combatContext)||Y.drawChoice(ctx,hero,skill,pending,hover,S,combatContext)){ctx.restore();return;}if(skill.ownerId==='bruno')drawBrunoPreview(skill);if(mode==='move'&&nav){drawMoveOverlay(nav,hero.move);const point=pending?.point||hover;if(point){const route=pending?.route||routeTo(point);if(route){ctx.strokeStyle=route.length<=hero.move+.001?'#c4e7b7':'#e59d7c';ctx.lineWidth=3;ctx.setLineDash([7,6]);ctx.beginPath();route.path.forEach((node,index)=>index?ctx.lineTo(node.x*S,node.y*S):ctx.moveTo(node.x*S,node.y*S));ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(point.x*S,point.y*S,10,0,Math.PI*2);ctx.stroke();}}}else{if(skill.range>0){ctx.strokeStyle='#ffe3a8d9';ctx.lineWidth=2;ctx.setLineDash([10,5]);ctx.beginPath();const origin=Y.sourcePoint(hero,skill);ctx.arc(origin.x*S,origin.y*S,skill.range*S,0,Math.PI*2);ctx.fillStyle='#ffe4a510';ctx.fill();ctx.stroke();ctx.setLineDash([]);}if(skill.shape){const point=pending?.point||hover;if(point){const landing=skill.dash?(pending||dashChoice(skill,point)).point:hero,aim=pending?.aim||{x:point.x-hero.x,y:point.y-hero.y},a=Math.atan2(aim.y,aim.x);if(skill.dash){ctx.strokeStyle='#7fe1e0';ctx.beginPath();ctx.moveTo(hero.x*S,hero.y*S);ctx.lineTo(landing.x*S,landing.y*S);ctx.stroke();}ctx.translate(landing.x*S,landing.y*S);ctx.rotate(a);ctx.fillStyle='#e8a25d29';ctx.strokeStyle='#efc488';ctx.beginPath();if(skill.shape==='line')ctx.rect(0,-skill.width*S/2,(skill.returningBlade?C.bladeRange(hero,skill,point,combatContext):skill.psychicSever?dist(hero,point):skill.range)*S,skill.width*S);else{ctx.moveTo(0,0);ctx.arc(0,0,(skill.length||skill.range)*S,-skill.angle/2,skill.angle/2);ctx.closePath();}ctx.fill();ctx.stroke();}}else if(skill.dash){const aim=pending?.point||hover;if(aim){const choice=dashChoice(skill,aim);ctx.strokeStyle=choice.valid?'#c4e7b7':'#e59d7c';ctx.lineWidth=3;ctx.setLineDash([6,5]);ctx.beginPath();ctx.moveTo(hero.x*S,hero.y*S);ctx.lineTo(choice.point.x*S,choice.point.y*S);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(choice.point.x*S,choice.point.y*S,12,0,Math.PI*2);ctx.stroke();}}else if(skill.radius){const point=previewPoint(skill);if(point){ctx.fillStyle=skill.kind==='trap'?'#e3bf7433':'#e8a25d29';ctx.strokeStyle='#efc488';ctx.lineWidth=2;ctx.beginPath();ctx.arc(point.x*S,point.y*S,skill.radius*S,0,Math.PI*2);ctx.fill();ctx.stroke();}}else if(pending?.target&&pending.target!==hero){ctx.strokeStyle=pending.valid?'#e6c788':'#d58272';ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(hero.x*S,hero.y*S);ctx.lineTo(pending.target.x*S,pending.target.y*S);ctx.stroke();}}ctx.restore();}
+function drawRange(){
+ const route=pending?.approach;
+ if(!route||busy||turn!==hero?.id)return drawCastRange();
+ const end=route.path.at(-1);
+ fromCastPoint(end,drawCastRange);
+ ctx.save();ctx.strokeStyle='#9dffda';ctx.lineWidth=3;ctx.setLineDash([7,5]);ctx.beginPath();
+ route.path.forEach((p,i)=>i?ctx.lineTo(p.x*S,p.y*S):ctx.moveTo(p.x*S,p.y*S));ctx.stroke();
+ ctx.setLineDash([]);ctx.fillStyle='#124b40';ctx.beginPath();ctx.arc(end.x*S,end.y*S,9,0,2*Math.PI);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#ecffda';ctx.textAlign='center';ctx.font='bold 17px system-ui';ctx.strokeStyle='#10221e';ctx.lineWidth=5;
+ const label=pretty(route.length)+' m';ctx.strokeText(label,end.x*S,end.y*S-17);ctx.fillText(label,end.x*S,end.y*S-17);ctx.restore();
+}
+function drawCastRange(){if(!hero||turn!==hero?.id||busy||!mode)return;const skill=skillBy(mode);if(!skill)return;ctx.save();if(globalThis.RemnantWrathnar.drawChoice(ctx,hero,skill,pending,hover,S,combatContext)||globalThis.RemnantSamaira.drawChoice(ctx,hero,skill,pending,hover,S,combatContext)||globalThis.RemnantRobin.drawChoice(ctx,hero,skill,pending,hover,S,combatContext)||Y.drawChoice(ctx,hero,skill,pending,hover,S,combatContext)){ctx.restore();return;}if(skill.ownerId==='bruno')drawBrunoPreview(skill);if(mode==='move'&&nav){drawMoveOverlay(nav,hero.move);const point=pending?.point||hover;if(point){const route=pending?.route||routeTo(point);if(route){ctx.strokeStyle=route.length<=hero.move+.001?'#c4e7b7':'#e59d7c';ctx.lineWidth=3;ctx.setLineDash([7,6]);ctx.beginPath();route.path.forEach((node,index)=>index?ctx.lineTo(node.x*S,node.y*S):ctx.moveTo(node.x*S,node.y*S));ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(point.x*S,point.y*S,10,0,Math.PI*2);ctx.stroke();}}}else{if(skill.range>0){ctx.strokeStyle='#ffe3a8d9';ctx.lineWidth=2;ctx.setLineDash([10,5]);ctx.beginPath();const origin=Y.sourcePoint(hero,skill);ctx.arc(origin.x*S,origin.y*S,skill.range*S,0,Math.PI*2);ctx.fillStyle='#ffe4a510';ctx.fill();ctx.stroke();ctx.setLineDash([]);}if(skill.shape){const point=pending?.point||hover;if(point){const landing=skill.dash?(pending||dashChoice(skill,point)).point:hero,aim=pending?.aim||{x:point.x-hero.x,y:point.y-hero.y},a=Math.atan2(aim.y,aim.x);if(skill.dash){ctx.strokeStyle='#7fe1e0';ctx.beginPath();ctx.moveTo(hero.x*S,hero.y*S);ctx.lineTo(landing.x*S,landing.y*S);ctx.stroke();}ctx.translate(landing.x*S,landing.y*S);ctx.rotate(a);ctx.fillStyle='#e8a25d29';ctx.strokeStyle='#efc488';ctx.beginPath();if(skill.shape==='line')ctx.rect(0,-skill.width*S/2,(skill.returningBlade?C.bladeRange(hero,skill,point,combatContext):skill.psychicSever?dist(hero,point):skill.range)*S,skill.width*S);else{ctx.moveTo(0,0);ctx.arc(0,0,(skill.length||skill.range)*S,-skill.angle/2,skill.angle/2);ctx.closePath();}ctx.fill();ctx.stroke();}}else if(skill.dash){const aim=pending?.point||hover;if(aim){const choice=dashChoice(skill,aim);ctx.strokeStyle=choice.valid?'#c4e7b7':'#e59d7c';ctx.lineWidth=3;ctx.setLineDash([6,5]);ctx.beginPath();ctx.moveTo(hero.x*S,hero.y*S);ctx.lineTo(choice.point.x*S,choice.point.y*S);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(choice.point.x*S,choice.point.y*S,12,0,Math.PI*2);ctx.stroke();}}else if(skill.radius){const point=previewPoint(skill);if(point){ctx.fillStyle=skill.kind==='trap'?'#e3bf7433':'#e8a25d29';ctx.strokeStyle='#efc488';ctx.lineWidth=2;ctx.beginPath();ctx.arc(point.x*S,point.y*S,skill.radius*S,0,Math.PI*2);ctx.fill();ctx.stroke();}}else if(pending?.target&&pending.target!==hero){ctx.strokeStyle=pending.valid?'#e6c788':'#d58272';ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(hero.x*S,hero.y*S);ctx.lineTo(pending.target.x*S,pending.target.y*S);ctx.stroke();}}ctx.restore();}
 let nextClockUpdate=0;
 function frame(now){
+ checkHomeMotion(now);
  if(activeView!=='battle'){requestAnimationFrame(frame);return;}
  applyArenaPan();
  if(encounterContext?.tomb&&now>=nextClockUpdate){
@@ -28341,7 +29274,7 @@ function setupBattleFullscreen(){
  // Frame the starting formation once. During play only the user's drag or
  // zoom changes the camera, so walking to an edge never pulls it away.
  function fitFormation(){
-  if(!expanded||!hero||activeView!=='battle')return;
+  if(!mobile.matches||!hero||activeView!=='battle')return;
   const width=canvas.clientWidth,height=canvas.clientHeight;
   const base=Math.min(width/W,height/H);
   if(!base)return;
@@ -28415,7 +29348,7 @@ function setupBattleFullscreen(){
  });
  document.addEventListener('fullscreenchange',changed);
  document.addEventListener('webkitfullscreenchange',changed);
- return leave;
+ return {leave,fitFormation};
 }
 const zoomButton=document.createElement('button');
 zoomButton.id='arena-zoom';
@@ -28423,7 +29356,7 @@ zoomButton.type='button';
 zoomButton.className='arena-camera-reset';
 zoomButton.setAttribute('aria-label','Phóng to chiến trường');
 setupBattleInspector();
-const leaveBattleFullscreen=setupBattleFullscreen();
+const {leave:leaveBattleFullscreen,fitFormation:frameMobileBattle}=setupBattleFullscreen();
 zoomButton.onclick=()=>{
  if(arenaZoom.factor>1)return resetArenaCamera();
  cancelArenaPan();
@@ -28453,13 +29386,13 @@ $('#battle-view').addEventListener('focusout',event=>{if(!event.target.closest('
 $('#battle-view').addEventListener('click',event=>{const button=event.target.closest('[data-effect]');if(button)showEffectBubble(button,true);});
 document.addEventListener('click',event=>{if(!event.target.closest('[data-effect]'))hideEffectBubble();});
 document.addEventListener('keydown',event=>{if(event.key==='Escape')hideEffectBubble();});
-$('#popover-target').addEventListener('click',event=>{const button=event.target.closest('[data-remove-pick]');if(!button||!pending?.targets)return;event.stopPropagation();const targets=pending.targets.filter(t=>t.id!==button.dataset.removePick);if(!targets.length){resetChoice();return;}const target=targets[targets.length-1];pending={...targetPending(skillBy(pending.kind),target),targets};selected=target;confirmOpen=true;renderUI();});
+$('#popover-target').addEventListener('click',event=>{const button=event.target.closest('[data-remove-pick]');if(!button||!pending?.targets)return;event.stopPropagation();const targets=pending.targets.filter(t=>t.id!==button.dataset.removePick);if(!targets.length){resetChoice();return;}const target=targets[targets.length-1];pending=approachChoice(skillBy(pending.kind),{...targetPending(skillBy(pending.kind),target),targets});selected=target;confirmOpen=true;renderUI();});
 $('#open-battle-report').addEventListener('click',openBattleReport);
 $('#close-battle-report').addEventListener('click',()=>globalThis.RemnantUI.closeModal($('#battle-report')));
 $('#action-popover').addEventListener('click',event=>event.stopPropagation());$('#confirm').addEventListener('click',execute);$('#cancel').addEventListener('click',resetChoice);$('#end-turn').addEventListener('click',endTurn);$('#restart').addEventListener('click',restartBattle);$('#again').addEventListener('click',restartBattle);$('#next-battle').addEventListener('click',()=>encounterContext?.ranked?returnRanked():encounterContext?returnExploration():init());$('#speed').addEventListener('click',toggleSoloSpeed);$('#guide').addEventListener('click',()=>globalThis.RemnantUI.openModal($('#help'),$('#guide')));$('#close-help').addEventListener('click',()=>globalThis.RemnantUI.closeModal($('#help')));$('#start-help').addEventListener('click',()=>{globalThis.RemnantUI.closeModal($('#help'));});$('#character-menu').addEventListener('click',()=>showHome());$('#close-creator').addEventListener('click',()=>showHome(true));$('#open-tree').addEventListener('click',openTree);
 $('#character-form').addEventListener('submit',event=>{event.preventDefault();const name=normalizeName($('#character-name').value);if(!validName(name)){$('#character-error').textContent='Tên gồm 2–24 ký tự: chữ, số, dấu cách, gạch nối hoặc dấu nháy.';return;}if(creatorTest){const level=Number($('#test-creation-level').value);if(!T.validLevel(level)){$('#character-error').textContent=`Chọn cấp nguyên từ 1 đến ${R.MAX_LEVEL}.`;return;}creationTestLevel=level;if(testUnlocked)enterGame(testProfile(creationClass,name,creationGender),{test:true});return;}const level=1;enterGame({version:10,name,classId:creationClass,gender:creationGender,level,xp:0,ranks:{},inventoryVersion:1,gearCounts:{},loadout:[null,null,null,null],opening:{completed:false,index:0}});});$('#continue-character').addEventListener('click',startHomeSave);
 $('#new-character').addEventListener('click',showCreator);$('#game-home-button').addEventListener('click',()=>showHome());
-document.addEventListener('keydown',event=>{if(!hero||!$('#character-screen').hidden||$('#help').open||$('#audio-options').open||$('#battle-report').open||activeView!=='battle'||['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;if(event.key==='Escape'){resetChoice();return;}if(event.key==='Enter'){if(document.activeElement.tagName==='BUTTON')return;event.preventDefault();if(pending&&!confirmOpen){confirmOpen=true;renderUI();}else execute();return;}if(event.code==='Space'&&document.activeElement.tagName!=='BUTTON'){event.preventDefault();endTurn();return;}if(event.key.toLowerCase()==='m')setMode('move');const skill=[...skills,...itemAbilities].find(item=>item?.key===event.key);if(skill)setMode(skill.id);});
+document.addEventListener('keydown',event=>{if(!hero||!$('#character-screen').hidden||$('#help').open||$('#audio-options').open||$('#battle-report').open||$('#journey-menu').open||activeView!=='battle'||['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;if(event.key==='Escape'){resetChoice();return;}if(event.key==='Enter'){if(document.activeElement.tagName==='BUTTON')return;event.preventDefault();if(pending&&!confirmOpen){confirmOpen=true;renderUI();}else execute();return;}if(event.code==='Space'&&document.activeElement.tagName!=='BUTTON'){event.preventDefault();endTurn();return;}if(event.key.toLowerCase()==='m')setMode('move');const skill=[...skills,...itemAbilities].find(item=>item?.key===event.key);if(skill)setMode(skill.id);});
 $('.combat-player-panel')?.addEventListener('scroll',hideEffectBubble,{passive:true});
 addEventListener('resize',scheduleArenaFit);globalThis.visualViewport?.addEventListener('resize',scheduleArenaFit);
 if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(scheduleArenaFit);for(const selector of ['#field','.topbar','#battle-view .page-title','#battle-view .initiative','#battle-view .context-bar','#battle-view .bottom-note'])observer.observe($(selector));}
@@ -28478,7 +29411,7 @@ const tutorial=globalThis.RemnantTutorial.create({
  state:()=>({
   profile,activeView,openingActive,battleTransition,partyFight,exploration,encounterContext,
   hero,mainHero,turn,mode,skills,ended,busy,pending,confirmOpen,enemies,
-  canUse,targetPending,dist,nav,moveOverlay,routeTo,areaChoice,
+  canUse,targetPending,dist,nav,moveOverlay,routeTo,areaChoice,approachChoice,pretty,
   project(p){const r=mapBounds();return {x:r.left+p.x/MW*r.width,y:r.top+p.y/MH*r.height};}
  }),
  save:saveProfile

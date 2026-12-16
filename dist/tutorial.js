@@ -140,41 +140,64 @@ function create({state,save}){
   const slot=$('[data-equip-item-slot][aria-pressed="true"]');
   return {...hint(6,'Gắn thuốc vào thanh nhanh','Chọn một ô từ 7 đến 0, rồi nhấn Gắn vào ô để mang thuốc vào trận.','#bag-inspect [data-bag-action]'),drop:slot};
  }
+ // Skills are rebuilt by renderUI when the selection or combat state changes.
+ // Avoid pathfinding every 140 ms while a player reads the same hint.
+ const approachTargets=new WeakMap();
  function combat(s,data){
   const {hero,turn,mode,skills,pending,confirmOpen,nav}=s;
   const tip=(...args)=>hint(4,...args);
-  if(s.ended)return tip('Kết thúc giao tranh','Trở về bản đồ để kiểm tra tiến độ của nhiệm vụ.','#next-battle');
-  if(!hero||hero!==s.mainHero||turn!==hero.id)return tip('Chờ đến lượt','Viền sáng cho biết ai đang hành động. Khi đến lượt bạn, thanh kỹ năng sẽ sáng.','#turns .current');
+  if(s.ended)return tip('Kết thúc giao tranh','Xem thống kê nếu muốn, rồi trở về bản đồ để kiểm tra nhiệm vụ.','#next-battle');
+  if(!hero||hero!==s.mainHero||turn!==hero.id)return tip('Chờ đến lượt','Viền sáng đánh dấu người đang hành động. Đến lượt bạn, các ô có thể dùng sẽ sáng lên.','#turns .current');
   if(s.busy)return null;
-  const lessons=[
-   ['Thứ tự lượt','Thanh chân dung cho biết thứ tự hành động. Viền sáng là lượt hiện tại. Muốn chờ vòng sau, nhấn Kết thúc lượt.','#turns .current'],
-   ['Giữ Máu và Năng lượng','Máu về 0, bạn gục ngã. Mỗi chiêu tốn Năng lượng. Khi thiếu, hãy dùng đòn đánh thường.','#hero-hp'],
-   ['Action và Bonus Action','Mỗi lượt có 1 Action để đánh và 1 Bonus Action để dùng thuốc hoặc chiêu phụ. Di chuyển tính riêng theo mét.','#action-state']
-  ];
   const i=data.lesson||0;
-  if(i<lessons.length)return {...tip(...lessons[i],i===2?'Thực hành':'Tiếp theo',()=>record({lesson:i+1})),drop:[null,'#hero-mp','#bonus-state'][i]};
+  const nextLesson=()=>record({lesson:i+1});
+  if(i===0)return tip('Thứ tự lượt','Viền sáng đánh dấu lượt hiện tại. Chọn chân dung đối thủ để xem chỉ số.','#turns .current','Tiếp theo',nextLesson);
+  if(i<3){
+   // Compact layouts share the inspector between the player and the selected unit.
+   const desktop=visible($('#hero-hp'));
+   if(!desktop&&visible($('#target-panel .target-close')))
+    return tip('Xem lại nhân vật','Nhấn × cạnh tên mục tiêu để trở lại bảng chỉ số của bạn.','#target-panel .target-close');
+   if(i===1)return tip('Máu và Năng lượng','Hết Máu, bạn gục ngã. Thiếu Năng lượng, hãy đánh thường ở ô 2.',
+    desktop?'.arena-status .arena-resource-line':'#target-panel.viewing-self .target-health','Tiếp theo',nextLesson);
+   return tip('Action và Bonus Action','Mỗi lượt có 1 Action (tròn xanh) để đánh và 1 Bonus Action (thoi cam) để dùng thuốc hoặc chiêu phụ.',
+    desktop?'.arena-actions':'#target-panel.viewing-self .target-resource','Thực hành',nextLesson);
+  }
   const unit=u=>'#unit-buttons [data-unit="'+u.id+'"]',key=k=>'#skills [data-id="'+k+'"]';
   if(pending?.valid){
-   if(confirmOpen)return tip('Xác nhận hành động','Nhấn ✓ để thực hiện hoặc × để đổi lựa chọn.','#confirm');
+   const approach=pending.approach?'Bạn sẽ tự đi '+s.pretty(pending.approach.length).replace('.',',')+' m rồi tấn công. ':'';
    const point=pending.target?unit(pending.target):s.project(pending.point);
-   return tip('Kiểm tra lựa chọn','Chạm lại '+(pending.target?'mục tiêu':'điểm vừa chọn')+' để hiện dấu ✓ xác nhận.',point);
+   const h=confirmOpen?tip('Xác nhận hành động',approach+'Nhấn ✓ để thực hiện hoặc × để chọn lại.','#confirm'):
+    tip('Kiểm tra lựa chọn',approach+'Chọn lại '+(pending.target?'mục tiêu':'điểm vừa chọn')+' để mở ✓ và ×.',point);
+   if(pending.target?.team==='enemy'&&$('#target-panel').dataset.targetId===pending.target.id){
+    h.drop='#target-panel .target-top';
+    if(!approach)h.text='Bảng mục tiêu cho biết Máu và tỉ lệ đánh trúng. '+h.text;
+   }
+   return h;
   }
-  const end=()=>tip('Kết thúc lượt','Dùng Bonus Action nếu cần, rồi kết thúc lượt để đối thủ hành động. Vòng sau bạn có lượt mới.','#end-turn');
+  const end=()=>tip('Kết thúc lượt','Khi đã hành động xong, nhấn Kết thúc lượt để nhường lượt cho người tiếp theo.','#end-turn');
   const foes=s.enemies.filter(e=>e.hp>0).sort((a,b)=>s.dist(hero,a)-s.dist(hero,b));
   if(!foes.length)return null;
   const selected=skills.find(k=>k?.id===mode);
   const attacks=skills.slice(2).filter(k=>k&&['enemy','area'].includes(k.kind)&&s.canUse(k));
   if(s.canUse(skills[1]))attacks.push(skills[1]);
-  if(!attacks.length)return end();
+  if(!attacks.length&&mode!=='move')return end();
   if(attacks.includes(selected))attacks.unshift(...attacks.splice(attacks.indexOf(selected),1));
-  for(const k of attacks){
-   const foe=foes.find(f=>(k.kind==='area'?s.areaChoice(k,f,f):s.targetPending(k,f)).valid);
-   if(!foe)continue;
-   if(mode===k.id)return tip('Chọn mục tiêu',pending&&!pending.valid?'Mục tiêu cũ không hợp lệ. Hãy chọn địch được đánh dấu.':'Chạm vào kẻ địch trong tầm sáng để xem trước đòn đánh.',unit(foe));
-   return tip(k.id==='attack'?'Đánh thường':'Dùng '+k.name,k.id==='attack'?'Đánh thường không tốn Năng lượng. Chọn ô 2 rồi chọn mục tiêu.':'Chọn chiêu ở ô '+k.key+' rồi chọn kẻ địch trong tầm. Để ý số lượt hồi sau khi dùng.',key(k.id));
+  if(mode!=='move')for(const k of attacks){
+   const choice=f=>k.kind==='area'?s.areaChoice(k,f,f):s.targetPending(k,f);
+   const foe=foes.find(f=>choice(f).valid);
+   if(!foe){
+    if(k===selected){
+     if(!approachTargets.has(k))approachTargets.set(k,foes.find(f=>s.approachChoice(k,choice(f)).valid));
+     const reachable=approachTargets.get(k);
+     if(reachable)return tip('Tự tiến vào tầm','Chọn địch được đánh dấu để xem đường đi. Khi xác nhận, bạn sẽ bước tới vừa tầm rồi tấn công.',unit(reachable));
+    }
+    continue;
+   }
+   if(mode===k.id)return tip('Chọn mục tiêu','Chọn địch được đánh dấu. Bảng mục tiêu sẽ hiện Máu, hiệu ứng và tỉ lệ đánh trúng.',unit(foe));
+   return tip(k.id==='attack'?'Đánh thường':'Dùng '+k.name,k.id==='attack'?'Chọn ô 2 trên thanh dưới. Đánh thường không tốn Năng lượng.':'Chọn ô '+k.key+' trên thanh dưới rồi chọn địch. Số trên ô sau khi dùng cho biết lượt hồi còn lại.',key(k.id));
   }
   if(hero.move<.25||!s.canUse(skills[0]))return end();
-  if(mode!=='move'||!nav)return tip('Di chuyển đến gần địch','Chọn ô 1. Quãng đường còn lại hiển thị theo mét. Bạn vẫn có thể tấn công sau khi đi.',key('move'));
+  if(mode!=='move'||!nav)return tip('Di chuyển đến gần địch','Dùng ô 1 để đi từng đoạn. Khi chọn địch hoặc vùng ngoài tầm, nhấn ✓ để tự tiến tới nếu còn đủ quãng đi.',key('move'));
   if(moveNav!==nav){
    moveNav=nav;moveTile=null;
    // Leave room for rounding and finger placement near a wall or the move limit.
@@ -193,6 +216,40 @@ function create({state,save}){
   if(!moveTile)return end();
   return tip('Chọn điểm đến',pending?'Điểm cũ bị chắn hoặc quá xa. Chọn một điểm trong vùng di chuyển.':'Chạm mặt đất trong vùng di chuyển để xem đường đi. Vòng vàng là điểm gợi ý.',s.project(moveTile));
  }
+ // Prefer an empty corner of the battlefield. Reserve the entire command bar,
+ // including the second row of items on portrait phones.
+ function placeCombatCard(w,b,primary,secondary){
+  const field=$('#field').getBoundingClientRect();
+  const rect=selector=>$(selector)?.getBoundingClientRect();
+  const pad=8,bar=rect('#skills'),strip=rect('#turns'),inspector=rect('#battle-inspector');
+  const floor=Math.min(innerHeight,bar?.height?bar.top:innerHeight)-pad;
+  const arrow=primary&&new DOMRect(primary.left+primary.width/2-10,primary.top-26,20,26);
+  const right=innerWidth-w-pad,bottom=floor-b;
+  const left=Math.max(pad,field.left+pad),top=Math.max(pad,field.top+pad);
+  const far=Math.min(right,field.right-w-pad),low=Math.min(bottom,field.bottom-b-pad);
+  const spots=[[left,top],[far,top],[left,low],[far,low]];
+  if(inspector?.width>=w){
+   const side=inspector.left+(inspector.width-w)/2;
+   spots.push([side,inspector.bottom-b-pad]);
+  }
+  spots.push([pad,bottom],[right,bottom],[pad,pad],[right,pad]);
+  const units=Array.from(document.querySelectorAll('#unit-buttons [data-unit]'),a=>a.getBoundingClientRect());
+  const centerHit=(r,x,y)=>r.left+r.width/2>x&&r.left+r.width/2<x+w&&r.top+r.height/2>y&&r.top+r.height/2<y+b;
+  const controls=[primary,secondary,arrow,rect('#action-popover'),rect('#next-battle'),rect('#end-turn'),rect('#battle-fullscreen')];
+  const camera=[rect('#arena-zoom'),rect('#arena-recenter')];
+  if(camera[0]?.width)spots.push([camera[0].left-w-pad,top],[camera[0].left-w-pad,low]);
+  let best=Infinity;
+  for(const [x,y]of spots){
+   const l=Math.max(pad,Math.min(right,x)),t=Math.max(pad,Math.min(bottom,y));
+   const overlaps=r=>r?.width&&r.height&&l<r.right+pad&&l+w>r.left-pad&&t<r.bottom+pad&&t+b>r.top-pad;
+   const cost=controls.filter(overlaps).length*100+units.filter(overlaps).length*5+units.filter(r=>centerHit(r,l,t)).length*10+
+    camera.filter(overlaps).length*4+(overlaps(strip)?2:0)+(overlaps(inspector)?1:0);
+   if(cost<best){
+    best=cost;card.style.left=l+'px';card.style.top=t+'px';
+    if(!cost)break;
+   }
+  }
+ }
  function tick(){
   const s=state(),data=s.profile?.opening?.guide;
   target=null;
@@ -206,13 +263,15 @@ function create({state,save}){
   const h=collapsed?{}:journey(s,data);
   host.hidden=!h;
   if(!h)return;
+  const combatView=s.activeView==='battle';
+  host.classList.toggle('combat-guide',combatView);
   host.classList.toggle('collapsed',collapsed);
   if(collapsed){target=null;last='';return;}
   if(confirmSkip){
    target=null;
    Object.assign(h,{title:'Dừng hướng dẫn?',text:'Bạn vẫn giữ nhiệm vụ và có thể tự tiếp tục hành trình.',button:'Dừng hẳn',action:finish,anchor:null,drop:null});
   }
-  const key=[h.step,h.title,h.text,h.button].join('|');
+  const key=[h.step,h.title,h.text,h.button,combatView?innerWidth:0].join('|');
   const changed=key!==last;
   if(changed){
    last=key;
@@ -229,8 +288,16 @@ function create({state,save}){
    if(!a){node.hidden=true;return null;}
    const point=typeof a.x==='number'&&!a.nodeType;
    if(!point&&!visible(a)){node.hidden=true;return null;}
-   if(changed&&node===focus&&!point&&!a.matches('[data-world-entity],[data-unit],.turn-token'))a.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
-   const r=point?new DOMRect(a.x-13,a.y-13,26,26):a.getBoundingClientRect();
+   if(changed&&node===focus&&!point&&!a.matches('[data-world-entity],[data-unit],.turn-token')){
+    if(combatView&&a.closest('#battle-inspector'))$('#battle-inspector').scrollTop=0;
+    a.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+   }
+   let r=point?new DOMRect(a.x-13,a.y-13,26,26):a.getBoundingClientRect();
+   if(combatView&&!point&&a.matches('.target-health,.arena-resource-line')){
+    // The two resource rows share one outline so the arrows never overlap.
+    const end=a.nextElementSibling.getBoundingClientRect();
+    r=new DOMRect(r.left,r.top,r.width,end.bottom-r.top);
+   }
    if(r.right<0||r.bottom<0||r.left>W||r.top>H){node.hidden=true;return null;}
    node.hidden=false;node.classList.toggle('pin',point||a.matches('[data-world-entity],[data-unit]'));
    Object.assign(node.style,{left:r.left-4+'px',top:r.top-4+'px',width:r.width+8+'px',height:r.height+8+'px'});
@@ -245,15 +312,11 @@ function create({state,save}){
   const w=card.offsetWidth,b=card.offsetHeight,pad=12;
   const clamp=(a,limit)=>Math.max(pad,Math.min(limit-pad,a));
   let left=W-w-pad,top=H-b-pad;
-  if(s.activeView==='battle')top=65;
-  if(r&&!target&&W>=760&&s.activeView!=='battle'){
+  if(combatView)return placeCombatCard(w,b,r,d);
+  if(r&&!target&&W>=760){
    left=r.right+24+w<W?r.right+24:r.left-w-24;
    if(left<pad){left=r.left;top=r.bottom+26+b<H?r.bottom+26:r.top-b-26;}
    else top=r.top+(r.height-b)/2;
-  }
-  if(s.activeView==='battle'&&W>=760){
-   left=pad;top=H-b-pad;
-   if(r&&r.left<w+40&&r.bottom>top-20)left=W-w-pad;
   }
   if(visible($('#shop-exit'))&&r&&W>=760){
    left=r.left>w+80?r.left-w-95:r.right+30;top=r.bottom+b+45<H?r.bottom+22:r.top-b-22;

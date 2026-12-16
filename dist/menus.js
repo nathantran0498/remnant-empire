@@ -43,9 +43,10 @@
       toggle.setAttribute('aria-expanded','false');
     }
     const testBar=$('#test-session-bar');
+    let fighting=false;
     function sync(){
       close();
-      if(compact.matches){
+      if(fighting||compact.matches){
         drawer.append(nav);
         if(testBar)nav.append(testBar);
       }else{
@@ -74,8 +75,9 @@
       flag.onclick=()=>setOpen(flag.getAttribute('aria-expanded')!=='true');
       tracker.before(flag);
     }
-    return function navigate(){
-      if(!compact.matches)return;
+    return function navigate(next){
+      if(fighting!==(next==='battle')){fighting=next==='battle';sync();}
+      if(!compact.matches&&!fighting)return;
       close();
       root.scrollTo(0,0);
     };
@@ -99,7 +101,7 @@
       if(bridge.busy()){bridge.notify('Hãy chờ hành động hiện tại kết thúc.');return;}
       closeSkill();closeSkillReset(false);closeClassChange(false);
       if(view!==next&&next!=='battle'&&view!=='battle')root.RemnantSFX?.cue(next==='exploration'?'menuClose':'menuOpen');
-      if(view!==next)resetMobileView();
+      if(view!==next)resetMobileView(next);
       view=next;
       for(const id of ['character','companions','skills','inventory','quests','friends','battle','exploration','ranked'])$('#'+id+'-view').hidden=id!==next;
       document.querySelectorAll('[data-view]').forEach(button=>{button.classList.toggle('nav-current',button.dataset.view===next);button.setAttribute('aria-current',button.dataset.view===next?'page':'false');});

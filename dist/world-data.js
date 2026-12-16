@@ -123,7 +123,14 @@ Object.assign(FOES,{
   bossLevel:35,health:1570,strength:155,armor:85,magicResist:68,accuracy:56,evasion:20,agility:24,energy:15,regen:4.85,move:6,range:1.5,critChance:10,critDamage:135,type:'physical'}
 });
 const member=(type,level)=>({type,level});
-function encounter([id,name,x,y,members]){const first=members[0],foe=FOES[first.type],pack=['wolf','crocodile','bat','leopard'].includes(foe.species)&&foe.rank!=='miniboss';const roster=pack?Array.from({length:3},()=>({...first})):members;return {id,name,x,y,members:roster,icon:foe.icon,reward:roster.reduce((sum,m)=>sum+enemyXP(m),0)};}
+function encounter([id,name,x,y,members]){
+ const first=members[0],foe=FOES[first.type];
+ const pack=['wolf','crocodile','bat','leopard'].includes(foe.species)&&foe.rank!=='miniboss';
+ const early=first.level>=1&&first.level<=19&&!members.some(m=>FOES[m.type].rank==='miniboss');
+ const count=early?Math.min(2,members.length):pack?3:members.length;
+ const roster=pack?Array.from({length:count},()=>({...first})):members.slice(0,count);
+ return {id,name,x,y,members:roster,icon:foe.icon,reward:roster.reduce((sum,m)=>sum+enemyXP(m),0)};
+}
 
 function enemyXP(m){const boss=FOES[m.type]?.rank==='miniboss',level=boss?FOES[m.type].bossLevel:root.RemnantRules.clampLevel(m.level);return Math.floor(root.RemnantRules.xpForMonster(level)*(boss?2.25:1));}
 const TOMB_FOES=['tombDigger','tombMage','tombBrawler','tombThief'];
@@ -752,6 +759,7 @@ function generateCave(id,seed){
 }
 function segmentDistance(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy)));return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy);}
 
+// Preserve random draws for saved seeds. encounter() limits the resulting roster.
 function bolspockMembers(type,level,count,random){
  if(type==='darkSorcerer')return [member(type,level),...Array.from({length:count-1},()=>member('poisonSoldier',level))];
  const soldier=type==='poisonSoldier';
@@ -776,7 +784,7 @@ function generateFrontier(seed){
  const random=seeded(seed||817231),base=ZONES.frontier,n=(a,b)=>a+Math.floor(random()*(b-a+1)),zone={...base,spawn:{...base.spawn},npcs:base.npcs.map(n=>({...n})),encounters:[],resources:[],obstacles:base.obstacles.map(o=>({...o})),props:frontierProps.map(o=>({...o})),fires:[]},occupied=[zone.spawn,...zone.npcs,...base.portals,FRONTIER_GATE,...FRONTIER_QUEST_POINTS,FRONTIER_QUEST_BOSS_POINT];
  const outside=p=>p.x>frontierBoundary(p.y)+4;
  const place=(battle=false,spacing=3.4)=>{for(let tries=0;tries<1000;tries++){const p={x:4+random()*88,y:4+random()*44};if(battle&&!outside(p)||!walkable(zone,p)||occupied.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<spacing)||frontierCamp.some(o=>p.x>o.x-2&&p.x<o.x+o.w+2&&p.y>o.y-2&&p.y<o.y+o.h+2))continue;occupied.push(p);return p;}throw Error('Cannot place frontier entity');};
- for(const [id,name,type,level]of frontierGroups){const count=type==='leopard'?3:n(2,3),members=Array.from({length:count},()=>member(type,level)),e=encounter(['frontier-'+id,name,0,0,members]);zone.encounters.push({...e,...place(true)});}
+ for(const [id,name,type,level]of frontierGroups){const count=level<=19?n(1,2):type==='leopard'?3:n(2,3),members=Array.from({length:count},()=>member(type,level)),e=encounter(['frontier-'+id,name,0,0,members]);zone.encounters.push({...e,...place(true)});}
  for(const [type,range]of Object.entries(RESOURCE_COUNTS.frontier))for(let i=0,count=n(...range);i<count;i++)zone.resources.push({id:`frontier-${type==='sandal'?'wood':type}-${i}`,type,name:RESOURCES[type].name,icon:RESOURCES[type].icon,...place()});
  // Decorative wreckage has no invisible collision; solid dead trees are added with matching footprints.
  for(let i=0;i<82;i++){const p=place(true,1.8),type=['wagon','wheel','grain','barrels','crater','rubble'][i%6];const prop={...p,type,size:type==='wagon'?3.6:type==='crater'?2.8:1.5+random()};if(['wagon','barrels'].includes(type)){zone.obstacles.push({...prop,r:type==='wagon'?.9:.45});collisionCache.delete(zone);}else zone.props.push(prop);}
@@ -802,7 +810,7 @@ const ROAMING_TYPES={
 };
 
 function roamingMembers(type,level,id,random){
- const [min,max]=id==='bolspock'?[1,3]:id==='irrowa'&&level<=2?[1,2]:[2,3];
+ const [min,max]=id==='bolspock'?[1,3]:level<=19?[1,2]:[2,3];
  const count=min+Math.floor(random()*(max-min+1));
  if(id==='bolspock')return bolspockMembers(type,level,count,random);
  return Array.from({length:type==='monkey'?2:count},()=>member(type,level));
