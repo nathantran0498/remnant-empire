@@ -4,7 +4,13 @@ const R=root.RemnantRules,C=root.RemnantCombat,shadowSprites=new WeakMap();
 const all=ctx=>typeof ctx?.actors==='function'?ctx.actors():ctx?.actors||[],d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),point=p=>({x:p.x,y:p.y}),live=e=>e&&(e.permanent||e.turns>0),rng=ctx=>ctx.random||Math.random;
 const fx=(ctx,source,target,key,origin=source,phase='impact')=>ctx.emit?.('robinFX',{source,target,origin:point(origin),skill:{id:'robin-'+key,ownerId:'robin'},phase});
 const direct=s=>s&&!!R.damageTypeOf(s)&&s.activation!=='passive'&&!['trap','zone','reaction'].includes(s.kind)&&!s.robinCopy&&!s.brunoIndirect;
-function wound(source,target){return ['deepWound','bleed'].map(k=>target?.statuses?.[k]).filter(e=>live(e)&&e.sourceId===source.id).sort((a,b)=>(b.healthRatio||0)-(a.healthRatio||0))[0]||null;}
+function wound(source,target){
+ const owned=['deepWound','bleed'].map(k=>target?.statuses?.[k]).filter(e=>live(e)&&e.sourceId===source.id);
+ if(owned.length<2)return owned[0]||null;
+ // A physical bleed can lose to a smaller true-damage wound on armored targets.
+ const amount=e=>C.periodicDamage(target,root.RemnantEffects.resolve(e),source);
+ return amount(owned[1])>amount(owned[0])?owned[1]:owned[0];
+}
 function shadow(source){const e=source.robinShadow;return source.hp>0&&live(source.buffs?.robinShadow)&&e&&source.turnCount<e.expiresTurn?e:null;}
 function stat(unit,key,value){if(key==='strength'&&live(unit.buffs?.robinBreath))value+=unit.buffs.robinBreath.amount;if(key==='evasion'&&live(unit.buffs?.robinEscape))value+=unit.buffs.robinEscape.amount;return value;}
 function free(source,p,ctx,{placement=false}={}){return Number.isFinite(p?.x)&&Number.isFinite(p?.y)&&ctx.terrainFree?.(p,source)!==false&&!all(ctx).some(a=>a.hp>0&&(placement||a!==source)&&d(a,p)<(placement ? .5 : .78));}

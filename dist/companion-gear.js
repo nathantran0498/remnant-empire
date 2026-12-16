@@ -8,6 +8,7 @@ const plans=[
  [[5,150,1,1],[15,250,2,2],[25,500,3,2],[35,850,3,4],[45,1200,4,2],[55,1675,4,4],[65,2250,5,2]]
   .map(([level,relz,tier,amount])=>cost(level,relz,['hide',tier,amount],['gem',tier,amount]))
 ];
+const crown={foxMissingRatio:.0025,foxMinimum:1};
 const sets={
  anastasia:[
   ['Dây Chuyền Ma Mị',{innerPower:2.5},{internalEnergy:.4}],
@@ -58,11 +59,16 @@ const sets={
   ['Tử Tinh Lôi Kiếm',{strength:2.5,innerPower:1.5}],
   ['Thiểm Lôi Giáp',{armor:2,magicResist:1.5}],
   ['Găng Tay Pháp Thuật',null,null,{lightning:2.5},r=>`Đánh trúng bằng kỹ năng sát thương có ${R.round2(2.5*r)}% xác suất gây thêm sát thương Phép bằng 1% Máu tối đa mục tiêu.`]
+ ],
+ irisha:[
+  ['Hồ Ly Pháp Cầu',{innerPower:2.5,accuracy:2.5}],
+  ['Môn Đồ Sekhmet',{armor:1,magicResist:2.5}],
+  ['Vương Miện Nữ Hồ',null,null,crown,r=>`Mỗi lượt, Hoả Hồ gây thêm sát thương bằng ${R.round2(r*crown.foxMissingRatio*100)}% Máu đã mất của mục tiêu. Tăng ${r*crown.foxMinimum} Sát thương Phép tối thiểu.`]
  ]
 };
 const itemsByOwner=Object.fromEntries(Object.entries(sets).map(([owner,defs],row)=>[
  owner,defs.map(([name,percent,flat,flags,describe],slot)=>({
-  id:owner+'-'+(slot+1),name,percent,flat,flags,describe,plans:plans[slot],art:{atlas:Math.floor(row/5)+1,row:row%5,col:slot}
+  id:owner+'-'+(slot+1),name,percent,flat,flags,describe,exactPercent:owner==='irisha',plans:plans[slot],art:{atlas:Math.floor(row/5)+1,row:row%5,col:slot}
  }))
 ]));
 const items=id=>itemsByOwner[id]||[];
@@ -74,6 +80,8 @@ function normalize(id,old,level){
 const minimum=key=>root.RemnantProgression.RATE_KEYS.has(key)?.1:1;
 function statBonus(item,key,rank,base=0){
  const percent=item.percent?.[key],flat=item.flat?.[key];
+ // At low levels a one-point floor would turn 1% armour into up to 14%.
+ if(item.exactPercent&&percent)return R.round2(base*percent*rank/100);
  return R.round2((percent>0?Math.max(base*percent/100,minimum(key))*rank:0)
   +(flat>0?Math.max(flat,minimum(key))*rank:0));
 }

@@ -36,10 +36,10 @@ Samaira có cấp và XP độc lập (tối đa30), dùng cùng mốc XP lên c
 |5|Bông Hồng Hào Hoa|Bonus,3 NL|Bản thân,4 lượt|Hào Hoa2 lượt, cộng ngay1.5m di chuyển; Chính xác7/9/11/13/15.|
 |10|Triệu Hồi Quỷ Cẩu|Bonus,5 NL|Đất trống4m,10 lượt|Một Quỷ Cẩu, tồn tại4 lượt của Samaira. Triệu hồi lại thay con cũ.|
 |15|Trảm Hồn|Action,4 NL|Lướt2m, nón1.8m/60° tại điểm đến;3 lượt|Cơ bản12–17/15–20/18–23/21–26/24–29 +105% Sức mạnh; hồi15/17.5/20/22.5/25% tổng sát thương thực gây ra, không chịu giảm hiệu năng hút máu AoE.|
-|20|Đạn Bộc Phá|Action,4 NL|Mục tiêu4.5m/R2m,3 lượt|Cơ bản15–21/18–24/21–27/24–29/27–32 +100% Sức mạnh, cùng sát thương lên địch trong bán kính; khi trúng30/32.5/35/37.5/40% Lửa Hồn2 lượt: sát thương Phép4% Máu tối đa + cấp nạn nhân đầu lượt.|
+|20|Đạn Bộc Phá|Action,4 NL|Mục tiêu4.5m/R2m,3 lượt|Cơ bản15–21/18–24/21–27/24–29/27–32 +100% Sức mạnh, cùng sát thương lên địch trong bán kính; khi trúng30/32.5/35/37.5/40% Lửa Hồn trong 2 lượt. Đầu lượt gây Sát thương Phép bằng 7,5% Máu tối đa cộng cấp mục tiêu, bỏ qua 25% Kháng Phép.|
 |25|Nhanh Nhẹn|Bị động|Vĩnh viễn|+3/6/9/12/15 Né tránh.|
 
-Quỷ Cẩu chụp chỉ số Samaira tại lúc triệu hồi: Máu180/185/190/195/200%, Giáp/Kháng phép/Chính xác75/77.5/80/82.5/85%, Né tránh50/52.5/55/57.5/60%. Nhanh nhẹn và chí mạng kế thừa, di chuyển6m. Đánh thường1.5m:110–125/115–130/120–140/125–145/135–155% Sức mạnh Samaira (dãy năm bậc đã xác nhận); khi trúng30/32.5/35/37.5/40% Chảy Máu2 lượt,3% Máu tối đa sát thương Chuẩn. Có lượt và Action riêng, tự di chuyển/đánh. Không tiêu hao điểm đội hình, không nhận XP riêng. Lượt triệu hồi không trừ thời lượng; sau bốn lượt tiếp theo của Samaira kết thúc thì biến mất. Nếu Samaira bị hạ, thời lượng còn lại giảm ở cuối lượt Quỷ Cẩu. Các hiệu ứng do đơn vị đã hạ tạo ra vẫn giảm theo lượt nguồn ở từng vòng, tránh tồn tại vô hạn.
+Quỷ Cẩu chụp chỉ số Samaira tại lúc triệu hồi: Máu180/185/190/195/200%, Giáp/Kháng phép/Chính xác75/77.5/80/82.5/85%, Né tránh50/52.5/55/57.5/60%. Nhanh nhẹn và chí mạng kế thừa, di chuyển6m. Đánh thường1.5m:110–125/115–130/120–140/125–145/135–155% Sức mạnh Samaira (dãy năm bậc đã xác nhận); khi trúng30/32.5/35/37.5/40% Chảy Máu trong 2 lượt, gây Sát thương Vật lý bằng 7,5% Máu tối đa mỗi lượt, bỏ qua 20% Giáp. Có lượt và Action riêng, tự di chuyển/đánh. Không tiêu hao điểm đội hình, không nhận XP riêng. Lượt triệu hồi không trừ thời lượng; sau bốn lượt tiếp theo của Samaira kết thúc thì biến mất. Nếu Samaira bị hạ, thời lượng còn lại giảm ở cuối lượt Quỷ Cẩu. Các hiệu ứng do đơn vị đã hạ tạo ra vẫn giảm theo lượt nguồn ở từng vòng, tránh tồn tại vô hạn.
 
 ## Điều khiển và hình ảnh
 
@@ -83,8 +83,8 @@ Chỉ số còn thiếu theo cùng mặc định Samaira. Xuyên Kháng phép kh
 
 | Cấp | Kỹ năng | Tài nguyên | Tầm / hồi | Bậc1 → Bậc5 |
 |---|---|---|---|---|
-|1|Ma Pháp Kỳ Bí|Action,0 NL|4.5m,0|80–105% Nội lực sát thương Phép; luôn có, không nâng bậc.|
-|1|Độc Chú|Action,2 NL|4.5m,2 lượt|Cơ bản3–7/5–9/7–11/9–13/11–15 +100% Nội lực;25/27.5/30/32.5/35% Trúng Độc2 lượt,4% Máu tối đa sát thương Phép đầu lượt nạn nhân, tối thiểu1 sau giảm trừ. Không ghi điều kiện đánh trúng nên hiệu ứng roll độc lập với ACC.|
+|1|Ma Pháp Kỳ Bí|Action,0 NL|4.5m,0|80–105% Nội lực sát thương Phép. Mỗi tầng Dị Độc giảm 2,5% Kháng Phép và gây Sát thương Phép bằng 2,5% Máu tối đa địch cộng 2,5% Nội lực Sativa. Dị Độc bỏ qua 25% Kháng Phép.|
+|1|Độc Chú|Action,2 NL|4.5m,2 lượt|Cơ bản3–7/5–9/7–11/9–13/11–15 +100% Nội lực;25/27.5/30/32.5/35% Trúng Độc 2 lượt, gây Sát thương Phép bằng 5% Sức mạnh và 5% Nội lực của người gây độc, bỏ qua 25% Kháng Phép, tối thiểu1 sau giảm trừ. Không ghi điều kiện đánh trúng nên hiệu ứng roll độc lập với ACC.|
 |5|Nguyền Rủa|Bonus,3 NL|4.5m,4 lượt|100% Nguyền Rủa2 lượt; khi kẻ bị nguyền đánh trúng Sativa, chịu sát thương Phép bằng25% Máu thực vừa gây mất +5/5.5/6/6.5/7% Máu tối đa của chính kẻ bị nguyền +30/32.5/35/37.5/40% Nội lực Sativa.|
 |10|Dây Leo Căm Hận|Action,4 NL|Đất4m/R2.2m,4 lượt|Cơ bản8–14/11–17/14–20/17–23/20–26 +100% Nội lực; khi trúng35/37.5/40/42.5/45% Trói Chân1 lượt.|
 |15|Trói Buộc Linh Hồn|Action,4 NL|4.5m,5 lượt|Cơ bản13–19/16–22/19–25/22–28/25–31 +100% Nội lực; khi trúng35/37.5/40/42.5/45% Trói Hồn2 lượt; mỗi lần mục tiêu mất Máu do sát thương, hồi2% Máu tối đa Sativa, tối thiểu2.|

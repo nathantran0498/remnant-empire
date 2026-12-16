@@ -142,7 +142,11 @@ function classBase(classId,unit={}){
  const clip=model.model.views[model.view].clips.idle;
  return {sheet:clip.sheet,index:0,frames:clip.cols,classBase:true};
 }
+const companionsMotion=root.RemnantCompanionMotion;
+Object.assign(ATLAS,companionsMotion.sheets);
 function identity(unit={}){
+ const rig=companionsMotion.identity(unit);
+ if(rig)return rig;
  if(unit.id==='justin'||unit.id==='justin-sewer')return {sheet:'npcs',index:6,frames:1,filter:'sepia(.42) saturate(1.4)'};if(unit.companionId==='anastasia'||unit.classId==='Anastasia')return {sheet:'anastasia',index:unit.fxRear?4:0,frames:4};if(unit.companionId==='cynthia'||unit.classId==='Cynthia')return {sheet:'cynthia',index:unit.fxRear?4:0,frames:4};if(unit.companionId==='fleurdelys'||unit.classId==='Fleurdelys')return {sheet:'fleurdelys',index:unit.fxRear?4:0,frames:4};if(unit.companionId==='bruno'||unit.classId==='Bruno')return {sheet:'bruno',index:unit.fxRear?4:0,frames:4};
  if(unit.companionId==='carlia'||unit.classId==='Carlia')return {sheet:'carlia',index:unit.fxRear?4:0,frames:4};
  if(unit.companionId==='wrathnar'||unit.classId==='Wrathnar')return {sheet:'wrathnar',index:unit.fxRear?4:0,frames:4};
@@ -192,7 +196,7 @@ function motion(unit={},now=0){
  if(unit.hp<=0){state='down';frame=0;lean=still?-.9:-1.1*clamp(hit/380);offset=0;}
  if(frozen&&unit.hp>0){frame=0;lean=0;offset=0;state='frozen';}
  if(!still&&state==='idle')lift=Math.sin(now/650+(unit.x||0))*.35;
- lift-=unit.fxLeapHeight||0;const gait=(unit.companionId==='wrathnar'||unit.companionId==='sativa'||companionStyles[unit.companionId])?companionGait(unit,now):undefined;return creatureMotion(unit,now,{gait,state,frame,lean,offset,lift,step,facing:Number.isFinite(unit.fxFacing)?(unit.fxFacing<0?-1:1):unit.team==='enemy'?-1:1,still,flash:hit>=0&&hit<100},castActive,elapsed);
+ lift-=unit.fxLeapHeight||0;const gait=(unit.companionId==='wrathnar'||unit.companionId==='sativa'||companionsMotion.packs.has(unit.companionId)||companionStyles[unit.companionId])?companionGait(unit,now):undefined;return creatureMotion(unit,now,{gait,state,frame,lean,offset,lift,step,facing:Number.isFinite(unit.fxFacing)?(unit.fxFacing<0?-1:1):unit.team==='enemy'?-1:1,still,flash:hit>=0&&hit<100},castActive,elapsed);
 }
 const bronzeTextures=new WeakMap();
 function texture(sheet){
@@ -1147,6 +1151,13 @@ function classBodyHit(f,x,y){
 function spriteLayout(unit,x,y,height,now=0){
  let def=identity(unit),im=texture(def.sheet);
  const m=motion(unit,now);
+ const motionView=companionsMotion.views.get(def.sheet);
+ if(motionView){
+  const alternative=motionView.pack.views[motionView.rear?'front':'rear'].sheet;
+  const alt=texture(alternative);
+  if(!im&&alt){im=alt;def={...def,sheet:alternative};}
+  m.frame=0;
+ }
  if(unit.species==='soulHound'&&def.sheet==='samaira'){
   const {sheet,r}=crop(def,0),f={def,im,m,sheet,r};
   houndPose(f,unit,now,height);
@@ -1194,6 +1205,7 @@ function spriteLayout(unit,x,y,height,now=0){
   f.nextImage=f.blend.sheet?texture(f.blend.sheet):null;
  }
  const style=def.index<8&&companionStyles[def.sheet];
+ if(motionView)companionsMotion.pose(f,unit,now);
  if(style&&!m.still&&m.state!=='down'&&!unit.statuses?.freeze&&root.RemnantClassMotion?.joints)companionBody(f,unit,now,style);
  if(iron&&!m.still&&m.state!=='down'&&!unit.statuses?.freeze){
   f.baseline=427;f.parts=ironPose(unit,m,now,def.index===4);

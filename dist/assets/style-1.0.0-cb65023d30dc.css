@@ -2753,3 +2753,10 @@ html.battle-expanded main#battle-view{
 #dev-gifts .error{color:#ffbba9}
 @media(max-width:880px){.dg-body{grid-template-columns:1fr}#dev-gifts{padding:12px}.dg-body>form,.dg-body>section{padding:12px}}
 @media(max-width:530px){.dg-pair{grid-template-columns:minmax(0,1fr)}.dg-line{grid-template-columns:minmax(0,1fr) 74px 34px}#dev-gifts .dg-line .ci-art{display:none}#dev-gifts input,#dev-gifts select{padding:7px 4px}}
+
+/* Irisha Nefares */
+.companion-portrait-art.companion-portrait-irisha{background-image:url(companion-irisha.webp);background-position:50% 12%}
+.companion-gear-art.companion-gear-atlas-3{background-image:url(companion-gear-3.webp);background-size:300% 100%}
+.art-irisha{background-image:url(skill-irisha.webp)}
+[data-actor-sheet="irisha-rear"]{background-image:url(actor-irisha-rear.webp)}
+[data-actor-sheet="irisha"]{background-image:url(actor-irisha.webp)}

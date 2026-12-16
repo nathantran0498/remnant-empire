@@ -8,6 +8,8 @@ npm run build
 node scripts/package-game.mjs --check
 ```
 
+Khi thêm class, đồng hành hoặc kỹ năng, áp dụng [chuẩn chuyển động và VFX](VISUAL_EFFECTS.md). Chạy riêng bằng `npm run check:presentation` hoặc chạy cùng `npm run check`.
+
 Chỉnh sửa các mô-đun trong `dist`. Lệnh build cập nhật `dist/ROTE.html`, tạo hai tệp JS và CSS theo mã băm nội dung, rồi xóa các bản cũ. Giữ các mô-đun nguồn để có thể xây dựng lại game.
 
 Chạy `npm run package:game` để tạo gói ZIP trong `releases/`. Giữ thư mục `assets` cạnh `ROTE.html`. Không đưa ZIP vào Git.

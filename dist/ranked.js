@@ -379,7 +379,7 @@ function supportPlan(unit,all,targets,ctx,{free,visible,dashPoint,attack=null,ou
   let candidates=skill.kind==='buff'?all.filter(t=>t.team===unit.team&&(t.hp>0||skill.revive)&&Math.hypot(t.x-unit.x,t.y-unit.y)<=skill.range&&(t===unit||visible(unit,t))):[unit];
   for(const target of candidates){
    if(skill.kind==='buff'&&!R.targetAllowed(skill,unit,target,Math.hypot(unit.x-target.x,unit.y-target.y)))continue;
-   let value=0,point=null;
+   let value=root.RemnantIrisha?.support(unit,target,skill,{actors:all})||0,point=null;
    if(skill.summon){
     if(all.some(a=>a.summonerId===unit.id&&a.hp>0))continue;
     for(let ring=.9;ring<=skill.range&&!point;ring+=.5)for(let i=0;i<12&&!point;i++){const p={x:unit.x+Math.cos(i*Math.PI/6)*ring,y:unit.y+Math.sin(i*Math.PI/6)*ring};if(free(p,unit))point=p;}

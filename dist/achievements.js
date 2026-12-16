@@ -33,8 +33,8 @@ function series(group,key,goals,names,action,title){
 }
 series(1,'kills',[100,500,2000],['Nhập Nghề Thợ Săn','Khuynh Đảo Chốn Thành','Chấn Động Thiên Hạ'],'Tiêu diệt # quái vật thường','Thợ Săn Cuồng Nộ');
 series(1,'minis',[5,30,100],['Thợ Săn Tiền Thưởng','Thợ Săn Cấp Cao','Không Hề Sợ Hãi'],'Hạ gục Miniboss # lần','Thú Săn Mồi');
-add(1,'survive',1,'Kẻ Sống Sót Cuối Cùng','Thắng đối thủ bằng cấp hoặc cao hơn khi còn từ 5% Máu trở xuống','Kẻ Sống Sót');
-add(1,'unassisted',1,'Tay Không Đánh Giặc','Thắng đối thủ bằng cấp hoặc cao hơn mà không dùng thuốc','Đấu Sĩ Tay Đôi');
+add(1,'survive',50,'Kẻ Sống Sót Cuối Cùng','Thắng 50 trận trước đối thủ bằng cấp hoặc cao hơn khi còn tối đa 5% Máu','Kẻ Sống Sót');
+add(1,'unassisted',50,'Tay Không Đánh Giặc','Thắng 50 trận trước đối thủ bằng cấp hoặc cao hơn mà không dùng thuốc','Đấu Sĩ Tay Đôi');
 add(2,'soloTraveler',300,'Lữ Khách Độc Hành','Thắng 300 trận có địch bằng cấp hoặc cao hơn khi không mang Đồng Hành. Không tính Đấu Trường.','Lữ Khách Độc Hành');
 series(2,'companions',[1,5,10],['Con Đường Độc Đạo','Có Thêm Đồng Đội','Doanh Trại'],'Mở khóa # Đồng hành','Thủ Lĩnh');
 const companionHonors=[
@@ -47,7 +47,8 @@ const companionHonors=[
  ['samaira',150,'Bông Hồng Tử Thần','Cùng Samaira Raven và Quỷ Cẩu chiến đấu trong 150 trận','Bông Hồng Hào Hoa'],
  ['sativa',250,'Dược Sư Kỳ Bí','Cùng Sativa Somniferum gây Dị Độc 250 lần','Trói Buộc Linh Hồn'],
  ['wrathnar',2500,'Chiến Binh Công Lý','Để Wrathnar nhận tổng cộng 2.500 điểm Khiên Ảo','Hộ Pháp Kim Cang'],
- ['zagreus',250,'Cơn Thịnh Nộ Talos','Cùng Zagreus Aphelion đặt dấu ấn Điện Kích lên địch 250 lần','Bão Tố Nổi Dậy']
+ ['zagreus',250,'Cơn Thịnh Nộ Talos','Cùng Zagreus Aphelion đặt dấu ấn Điện Kích lên địch 250 lần','Bão Tố Nổi Dậy'],
+ ['irisha',2500,'Hồng Diễm Linh Hồ','Cùng Irisha Nefares gây 2.500 sát thương từ dấu ấn Hoả Hồ','Hồng Hoả Hồ Ly']
 ];
 for(const [id,goal,name,description,honor] of companionHonors)add(2,id,goal,name,description,honor);
 series(3,'materials',[10,50,200],['Nhập Môn Luyện Kim','Luyện Kim Nâng Cao','Bậc Thầy Luyện Kim'],'Luyện thành công nguyên liệu # lần','Bậc Thầy Luyện Kim');
@@ -105,9 +106,8 @@ function finalPosition(row){
 }
 function victory(p,actor,opponentLevel,usedMedicine){
  if(!actor||!(opponentLevel>=actor.level))return;
- const s=state(p);
- if(actor.hp>0&&actor.hp*20<=actor.maxhp)s.survive=1;
- if(!usedMedicine)s.unassisted=1;
+ if(actor.hp>0&&actor.hp*20<=actor.maxhp)addCount(p,'survive');
+ if(!usedMedicine)addCount(p,'unassisted');
 }
 function dungeon(p,members,bossType){
  addCount(p,'kills',members.filter(m=>m.type!==bossType).length);
@@ -145,6 +145,9 @@ function companionEvent(unit,type,data){
    break;
   case 'fleurdelys':
    if(source===unit&&hostile&&type==='waterBurst')credit=1;
+   break;
+  case 'irisha':
+   if(source===unit&&hostile&&type==='damage'&&effect==='foxFire')credit=amount;
    break;
   case 'robin':
    if(source===unit&&hostile&&type==='damage'&&(effect==='bleed'||effect==='deepWound'))credit=amount;
@@ -199,6 +202,7 @@ const crests={
  samaira:['#ff497f','#ffd7e4','M12 4Q19 0 20 8Q26 14 18 18Q12 25 6 18Q-2 13 4 8Q5 0 12 4Z M4 8Q16 3 17 13Q13 21 8 13Q7 9 13 11 M18 18 17 13 M6 18 8 13'],
  sativa:['#78e68a','#d9ffac','M3 21Q1 2 22 2Q22 23 3 21ZM3 21 17 7 M9 15V8 M9 15H16'],
  wrathnar:['#ff803d','#ffdb88','M12 2 22 6 20 15 12 23 4 15 2 6Z M12 6V18 M6 9 12 13 18 9'],
+ irisha:['#ff8e62','#ffe1a5','M2 2 9 7 Q12 6 15 7 L22 2 20 13 12 22 4 13Z M6 11 10 14 M18 11 14 14'],
  zagreus:['#59baff','#ddf8ff','M9 2 2 6V18L9 22 M15 22 22 18V6L15 2 M15 1 6 14H12L9 23 18 10H12Z']
 };
 const glyphs=new Map();
@@ -206,6 +210,7 @@ const glyphs=new Map();
 function crestMotion(g,key,time){
  const phase=time*Math.PI;
  switch(key){
+  case 'irisha':g.translate(0,.8*Math.sin(phase*1.2));break;
   case 'gear':g.rotate(phase/4);break;
   case 'minis':g.scale(1,1-.76*Math.pow(Math.max(0,Math.cos(phase*.75-2)),56));break;
   case 'survive':{
@@ -221,7 +226,21 @@ function crestMotion(g,key,time){
 }
 function crestDetail(g,key,time,ink){
  g.fillStyle=ink;
- if(key==='kills'||key==='materials'){
+ if(key==='irisha'){
+  // Each tail rises away from the name, mirrored by the two crest rails.
+  const wave=Math.sin(time*4);
+  g.shadowColor='#ff4371';g.shadowBlur=4;
+  g.fillStyle='#ff477b';g.beginPath();
+  g.moveTo(12,13);g.quadraticCurveTo(6,10,12+wave,1);
+  g.quadraticCurveTo(13,5,15,7);g.quadraticCurveTo(17,10,12,13);g.fill();
+  g.fillStyle=ink;g.beginPath();g.moveTo(12,12);g.lineTo(10,9);g.lineTo(12,6);g.lineTo(14,9);g.fill();
+  for(let i=0;i<2;i++){
+   const t=(time*.65+i*.5)%1;
+   g.globalAlpha=Math.sin(Math.PI*t);g.strokeStyle=i?ink:'#ff668c';g.lineWidth=2.5-1.5*t;
+   g.beginPath();g.moveTo(15,21-10*t);
+   g.bezierCurveTo(23,23-12*t,28+wave,14-9*t,25+3*t,9-10*t);g.stroke();
+  }
+ }else if(key==='kills'||key==='materials'){
   for(let i=0;i<3;i++){
    const t=(time*.65+i/3)%1;
    g.globalAlpha=Math.sin(Math.PI*t);

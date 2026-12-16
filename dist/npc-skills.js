@@ -275,8 +275,9 @@ function attackPlan(unit,observers,ctx,{visible=()=>true,landingNear=()=>null,lo
  for(const skill of skills){
   if(skill.samairaLanding)continue;
   const area=R.isArea(skill),self=skill.kind==='self'&&area&&!skill.shape;
-  const aims=area?areaAims(unit,skill,observers):observers,previews=new Map();
+  const aims=area&&skill.id!=='irisha-burst'?areaAims(unit,skill,observers):observers,previews=new Map();
   for(const aim of aims){
+   if(root.RemnantIrisha?.targetReason(unit,skill,aim))continue;
    const gap=distance(unit,aim);
    if(!self&&gap>(skill.range||0)+1e-6||!skill.overWalls&&!visible(unit,aim))continue;
    const landing=skill.teleportToTarget&&canReposition(unit)?landingNear(aim,unit,skill.range):null;
@@ -304,9 +305,9 @@ function attackPlan(unit,observers,ctx,{visible=()=>true,landingNear=()=>null,lo
       const prepared=root.RemnantEffects.DEFINITIONS[effect.type]?R.effectPrepared(effect,unit):effect;
       let utility=control?7:5;
       if(['root','slow','entangle'].includes(effect.type)&&distance(unit,victim)>(victim.basic?.range||victim.range||1.5)&&R.effectiveStat(victim,'speed')>0)utility+=4;
-      if(prepared.healthRatio&&prepared.tickOn==='targetStart'){
-       const part={[prepared.damageType]:victim.maxhp*prepared.healthRatio+(prepared.levelDamage?victim.level||1:0)},ticks=Math.max(0,Math.min(2,prepared.turns||1)-(current?.turns||0));
-       const dot=R.finalDamageRange({min:part,max:part},unit,victim).min*ticks;
+      if((prepared.healthRatio||prepared.type==='poison')&&prepared.tickOn==='targetStart'){
+       const ticks=Math.max(0,Math.min(2,prepared.turns||1)-(current?.turns||0));
+       const dot=C.periodicDamage(victim,prepared,unit)*ticks;
        utility+=Math.min(6,Math.max(0,Math.min(health-average,dot))/power*10);
       }
       score+=(effect.chance??100)/100*(R.effectRequiresHit(effect)?chance:1)*utility;
@@ -323,7 +324,7 @@ function attackPlan(unit,observers,ctx,{visible=()=>true,landingNear=()=>null,lo
     score-=Math.max(0,.3-(unit.mana-cost)/Math.max(1,unit.maxMana))*2.5;
     if(!kills&&reserveCost&&unit.mana-cost+reserve<reserveCost)score-=7;
    }
-   const target=targets.reduce((best,t)=>t.hp+(t.shield||0)<best.hp+(best.shield||0)?t:best,targets[0]);
+   const target=skill.id==='irisha-burst'?aim:targets.reduce((best,t)=>t.hp+(t.shield||0)<best.hp+(best.shield||0)?t:best,targets[0]);
    const candidate={skill,target,point,targets,landing,score,kills,reserveCost};
    if(scorePlan)candidate.score=scorePlan(candidate,unit);
    if(!best||candidate.score>best.score)best=candidate;
@@ -373,7 +374,7 @@ function supportPlan(unit,all,enemies,attack,visible,dashFrom,summonNear,ctx={})
   for(const target of potential){
    if(skill.kind==='buff'&&!R.targetAllowed(skill,unit,target,distance(unit,target)))continue;
    const cost=C.skillCost(unit,skill);
-   let value=(root.RemnantWrathnar?.supportValue(unit,target,skill,enemies)||0)+(root.RemnantCarlia?.supportValue(unit,target,skill,enemies)||0)+(root.RemnantTide?.supportValue(unit,target,skill,enemies)||0),point=null,summonPoint=null;
+   let value=(root.RemnantIrisha?.support(unit,target,skill,{actors:all})||0)+(root.RemnantWrathnar?.supportValue(unit,target,skill,enemies)||0)+(root.RemnantCarlia?.supportValue(unit,target,skill,enemies)||0)+(root.RemnantTide?.supportValue(unit,target,skill,enemies)||0),point=null,summonPoint=null;
    if(skill.npcSummon){
     if(all.some(ally=>ally.hp>0&&ally.summonerId===unit.id))continue;
     summonPoint=summonNear?.(unit);
@@ -395,6 +396,12 @@ function supportPlan(unit,all,enemies,attack,visible,dashFrom,summonNear,ctx={})
     const damageType=protection.length===1&&protection[0]==='magicResist'?'magic':protection.length===1&&protection[0]==='armor'?'physical':null;
     if(defensive&&fresh.some(ally=>threatens(ally,damageType)))value+=target.hp/target.maxhp<.6?4:2.8;
     if(fresh.length>1&&(threatened||attack))value+=2*(fresh.length-1);
+   }
+   if(skill.foxBlink){
+    if(!canReposition(unit)||ownHealth>.85&&near>2.2)continue;
+    point=dashFrom(skill.range);
+    if(!point||distance(unit,point)>skill.range+1e-6)continue;
+    value+=4+4*(1-ownHealth);
    }
    if(skill.npcDash&&canReposition(unit)&&(near<2.2||!attack&&near>(unit.basic?.range||unit.range||1.5))){
     point=dashFrom(skill.npcDash);

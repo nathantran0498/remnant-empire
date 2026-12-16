@@ -29,7 +29,7 @@ Người chơi xác nhận dùng bảng B1→B5 khi mô tả lệch số liệu 
 - Ưng Nhãn Thuật tăng tỷ lệ và sát thương chí mạng, không tăng Chính xác.
 - Chuyển Hoá tăng hồi Máu từ mọi nguồn; không tăng Khiên Ảo. Hấp Huyết Giáp bị khóa khi dưới 10% Máu.
 - Hiệu ứng ghi “khi đánh trúng” phải vượt qua roll Chính xác trước. Hiệu Triệu và vùng Hồ Nước Ăn Mòn vẫn độc lập với roll đòn đánh.
-- Chảy Máu từ Lạc Huyết Trảm/Bẫy Gai là 3% Máu tối đa sát thương Chuẩn mỗi lượt. Chảy Máu mặc định từ trang bị giữ 2%; thông tin cụ thể nằm cạnh tên hiệu ứng, bubble định nghĩa chỉ giải thích tác dụng chung.
+- Chảy Máu từ kỹ năng và trang bị đều gây Sát thương Vật lý bằng 7,5% Máu tối đa mỗi lượt, bỏ qua 20% Giáp.
 
 ## Kiểm tra
 

@@ -10,9 +10,11 @@ Thời lượng trừ ở cuối lượt nguồn kế tiếp, không trừ cuố
 |root|Bất Động|Không thể di chuyển; vẫn có thể đánh thường và sử dụng kỹ năng trong tầm.|
 |stun|Choáng|Không thể di chuyển hoặc sử dụng Action và Bonus Action.|
 |freeze|Đóng Băng|Không thể di chuyển hoặc sử dụng Action và Bonus Action.|
-|bleed|Chảy Máu|Đầu lượt nạn nhân nhận sát thương Chuẩn bằng 2% Máu tối đa. Chỉ Giảm thương làm giảm lượng sát thương.|
-|burn|Thiêu Đốt|Đầu lượt nạn nhân nhận sát thương Phép bằng 4% Máu tối đa. Kháng phép và Giảm thương có thể giảm sát thương.|
-|poison|Trúng Độc|Đầu lượt nạn nhân nhận sát thương Phép bằng 4% Máu tối đa. Kháng phép và Giảm thương có thể giảm sát thương.|
+|bleed|Chảy Máu|Mỗi lượt gây Sát thương Vật lý bằng 7,5% Máu tối đa của mục tiêu, bỏ qua 20% Giáp.|
+|burn|Thiêu Đốt|Mỗi lượt gây Sát thương Phép bằng 7,5% Máu tối đa của mục tiêu, bỏ qua 20% Kháng Phép.|
+|poison|Trúng Độc|Mỗi lượt gây Sát thương Phép bằng 5% Sức mạnh và 5% Nội lực của người gây độc, bỏ qua 25% Kháng Phép.|
+|mutantPoison|Dị Độc|Mỗi tầng giảm 2,5% Kháng Phép và gây Sát thương Phép bằng 2,5% Máu tối đa mục tiêu cộng 2,5% Nội lực Sativa. Cộng sát thương tối đa 4 tầng rồi bỏ qua 25% Kháng Phép một lần.|
+|foxFire|Hoả Hồ|Mỗi lượt gây Sát thương Phép bằng 5% Máu đã mất, tối thiểu 10% Nội lực Irisha trước thưởng trang bị. Bỏ qua 20% Kháng Phép.|
 |armorBreak|Phá Giáp|Giảm 25% Giáp.|
 |resistBreak|Ăn Mòn Kháng Phép|Giảm 10% Kháng phép.|
 |silence|Câm Lặng|Không thể dùng kỹ năng chủ động; vẫn được đánh thường, di chuyển và dùng vật phẩm.|
@@ -43,7 +45,7 @@ Thời lượng trừ ở cuối lượt nguồn kế tiếp, không trừ cuố
 |reflect|Phản Chấn|Khi bị đánh trúng, phản 15% Máu thực mất bằng cùng loại sát thương; không kích hoạt chuỗi phản lại.|
 |energyRestore|Hồi Năng Lượng|Khi đánh trúng, hồi 10% Năng lượng đang thiếu.|
 
-Các giá trị minh họa trong bảng không phải giá trị bắt buộc của mọi kỹ năng. Trang bị có xác suất2–5%, tối đa một hiệu ứng đặc biệt/món, tính trong tổng dòng phụ. Burn: Phép4% Máu tối đa; Bleed: Chuẩn2%; Poison: Phép4%. Hút máu tính trên Máu thực gây; phản sát thương và phản công không tạo chuỗi vô hạn.
+Trang bị dùng chung các quy tắc sát thương trên. Hút máu tính trên Máu thực gây. Phản sát thương và phản công không tạo chuỗi vô hạn.
 
 ## Hiển thị chiến đấu · v0.18.1
 
@@ -60,9 +62,9 @@ Hiệu ứng của nhân vật chính nằm cuối bảng điều khiển bên p
 
 - Hoảng Hồn: giảm hồi Máu và Khiên Ảo nhận vào; từng kỹ năng định nghĩa mức giảm và thời lượng.
 - Hào Hoa: tăng ngay quãng đường di chuyển còn lại/tối đa và Chính xác; thời lượng theo lượt nguồn.
-- Lửa Hồn: sát thương Phép ở đầu lượt nạn nhân, theo Máu tối đa và cấp nạn nhân; chịu Kháng phép/Giảm thương.
+- Lửa Hồn gây Sát thương Phép bằng 7,5% Máu tối đa cộng cấp mục tiêu vào đầu lượt, bỏ qua 25% Kháng Phép.
 
-Mô tả hover giữ tác dụng chung; con số và thời lượng nằm ngoài phần định nghĩa. Samaira dùng40% giảm hồi/Khiên, +1.5m di chuyển và7–15 Chính xác, Lửa Hồn4% Máu tối đa + cấp nạn nhân trong2 lượt. Chảy Máu của Quỷ Cẩu dùng3% Máu tối đa sát thương Chuẩn trong2 lượt.
+Chảy Máu của Quỷ Cẩu dùng công thức chung trong 2 lượt. Phần bỏ qua phòng thủ của các hiệu ứng cộng với chỉ số xuyên tương ứng của nguồn, tối đa 100% phòng thủ còn lại sau các hiệu ứng giảm chỉ số.
 
 
 ## Hiệu ứng Sativa (v0.37.0)

@@ -72,6 +72,25 @@ function instrument(ctx,name){
    return gain*sweep*sweep*(1-x)**1.6*(tone+.48*Math.sin(phi*1.028+.5)+.23*band);
   });
  }
+ // Irisha's wordless, sliding vowel. The upper partials open as the
+ // breath swells, then fade into a slightly detuned second voice.
+ function foxVoice(at,len,from,to,gain,rise=.23){
+  let phase=0;
+  layer(at,len,(t,x)=>{
+   const open=Math.sin(Math.PI*x),glide=1-.45*Math.exp(-9*x);
+   phase+=tau*(from+(to-from)*glide)*(1+.006*open*Math.sin(32*t))/rate;
+   const envelope=Math.sin(1.571*Math.min(1,x/rise))**2*(1-x)**1.75;
+   return gain*envelope*(Math.sin(phase)+.43*Math.sin(phase*1.006+.8)
+    +(.12+.15*open)*Math.sin(2*phase)+.085*open*Math.sin(3*phase+.22*Math.sin(19*t)));
+  });
+  air(at,len,1120,1550,gain*.54,rise,.28);
+  air(at,len*.84,4750,2830,gain*.57,rise,.41);
+ }
+ // Bell-like droplets with a fine, beating overtone instead of a metal attack.
+ function foxPearl(at,f,len,gain){
+  layer(at,len,(t,x)=>gain*Math.min(1,t/.013)*Math.exp(-5*x)*
+   (Math.sin(tau*f*t)+.45*Math.sin(tau*(f+3)*t)+.29*Math.sin(tau*f*2.012*t)+.12*Math.sin(tau*f*3.97*t)));
+ }
  // Tiny air pockets bursting at different depths in a viscous brew.
  function ferment(at,len,n,base,gain){
   for(let i=0;i<n;i++){
@@ -264,6 +283,52 @@ function instrument(ctx,name){
    });break;
 
   case 'male':case 'female':case 'maleHurt':case 'femaleHurt':voice(name.startsWith('female'),name.endsWith('Hurt'));break;
+  // Shared ailments: light onset for the emblem, stronger response for
+  // actual HP loss. Each pulse is one voice even if all three trigger.
+  case 'burnMark':case 'burnPulse':{
+   const tick=name==='burnPulse',len=tick?.58:.38;
+   // Flint catches, then a low rolling flare with a trail of embers.
+   air(0,.11,4200,1380,tick?.31:.64,.09,.46);
+   air(.012,len*.77,185,1120,tick?.83:1.13,.28,.43);
+   air(.033,len,2360,480,.45,.21);
+   for(let i=0;i<(tick?6:3);i++)
+    air(.025+i*.042,len*.56,290+noise()*119,104,(tick?1.55:1)-i*.105,.29,.28);
+   if(tick){air(.065,.48,390,103,1.4,.14,.32);note(.073,83,.42,.24,51);}
+   for(let i=0;i<18;i++){
+    const x=(i+.47*noise())/18;
+    air(.037+x*len*.88,.009+.022*Math.abs(noise()),4200+noise()*1530,930,(1-x*.53)*(tick?.52:.68),.045,.52);
+   }
+   break;}
+  case 'poisonMark':
+   // Two drops with different cavity sizes, followed by a thin hiss.
+   droplet(0,472,.095,.68);droplet(.093,715,.085,.45);
+   ferment(.052,.27,7,387,.37);air(.036,.38,4550,1870,.32,.32);
+   break;
+  case 'poisonPulse':
+   ferment(0,.31,15,289,.48);
+   droplet(.047,226,.16,.53);droplet(.144,387,.118,.63);
+   air(.098,.41,3730,1180,.53,.17,.61);
+   ferment(.26,.21,9,587,.21);droplet(.355,870,.067,.17);
+   break;
+  case 'bleedMark':
+   air(0,.135,1320,4410,.58,.34);air(.022,.159,3250,390,.79,.19);
+   air(.03,.18,790,106,1.22,.11,.36);
+   cracks(.036,6,.43);air(.109,.16,620,118,.76,.08,.37);
+   break;
+  case 'bleedPulse':
+   // Three short cuts on the red streaks, then a wet, descending double beat.
+   for(let i=0;i<3;i++){
+    const t=i*.046;
+    air(t,.094,3540-i*440,420,.72,.23,.45);
+    air(t+.013,.15,867-i*156,118,1.15,.16,.35);
+   }
+   note(.041,89,.31,.52,66);note(.192,69,.26,.38,46);
+   for(let i=0;i<13;i++){
+    const at=.075+i*.018+noise()*.007;
+    air(at,.032,1990+noise()*980,240,.66*(1-i/16),.05,.24);
+   }
+   air(.19,.19,435,92,.74,.1,.31);
+   break;
   case 'flame':{
    // Turbulent roar beneath scattered crackles and embers.
    for(let i=0;i<10;i++)air(i*.087,.45,405+noise()*204,101,1.06-i*.068,.23,.32);
@@ -365,13 +430,6 @@ function instrument(ctx,name){
    air(.015,.52,680,194,.88,.16);air(.05,1.15,3560,394,.45,.13);
    for(let i=0;i<14;i++)air(.047+i*.039,.22,1800+noise()*1100,400,.27*(1-i/14),.31);
    break;
-  case 'rogueVenom':
-   air(0,.38,3750,1270,.22,.22);
-   for(let i=0;i<7;i++){
-    const t=.014+i*i*.009;
-    note(t,440+noise()*220,.077,.16,-194);air(t,.041,1980,610,.21,.06);
-   }
-   break;
   case 'rogueBind':
    air(0,.32,510,2360,.34,.47,.28);
    for(const f of [291,295,438])layer(0,.58,(t,x)=>
@@ -429,6 +487,59 @@ function instrument(ctx,name){
   case 'axeOath':
    air(0,.57,290,1640,.5,.35);
    [293.66,440,587.33].forEach((f,j)=>chime(.073*j,f,.23-.036*j,1.15));break;
+  // Foxfire motif centred on D, with a falling minor second and a bright third.
+  case 'foxBreath':
+   foxVoice(0,.89,277,293.66,.46,.22);air(0,.58,1350,3850,1.23,.31,.5);
+   foxPearl(.09,1174.66,.89,.14);foxPearl(.182,1760,.65,.069);
+   hum(.08,587.33,.56,.14,3);break;
+  case 'foxPrayer':
+   foxVoice(0,1.14,311.13,293.66,.6);foxVoice(.17,1.18,350,370,.31);
+   foxPearl(.26,880,1.14,.19);break;
+  case 'foxWisp':
+   air(0,.58,3100,950,1.4,.24,.39);air(.07,.48,780,2650,.62,.25,.29);
+   foxVoice(.02,.68,510,440,.34,.32);foxPearl(.124,1320,.8,.14);break;
+  case 'foxVeil':
+   for(let i=0;i<3;i++){
+    air(i*.072,.43,2950-i*420,380,.92,.24,.36);
+    foxVoice(i*.072,.48,460-i*45,197+i*32,.36);
+   }
+   break;
+  case 'foxTouch':
+   note(0,110,.46,.61,68);air(0,.4,1970,510,1.16,.08,.38);
+   foxPearl(.025,880,1.17,.34);foxVoice(.018,1.05,311,293.66,.27);
+   foxPearl(.135,1174.66,.91,.13);foxPearl(.24,1760,.79,.09);break;
+  case 'foxNova':
+   note(0,73.42,1.04,1,195);note(.04,146.83,.74,.48,41);
+   air(0,.68,970,190,2.1,.07,.38);air(.01,.47,2230,610,.67,.11);
+   foxVoice(.025,1.26,293.66,220,.49);hum(.12,146.83,.86,.16);
+   for(let j=0;j<5;j++)foxPearl(.082*j+.03,[1174.66,932.33,880,1760,1480][j],1.18,.29-.042*j);break;
+  case 'foxSpiral':
+   air(0,.72,320,2600,1.2,.61,.29);foxVoice(0,.78,110,293.66,.52,.57);
+   for(let i=0;i<4;i++)foxPearl(.09*i,[440,466.16,587.33,740][i],.57,.17+.04*i);
+   break;
+  case 'foxMark':
+   foxPearl(0,932.33,.52,.41);foxPearl(.077,880,.93,.52);
+   hum(.018,440,.42,.24);break;
+  case 'foxBloom':
+   // The mark flares at about 130 ms and settles in half a second.
+   air(0,.49,480,1780,1.22,.29,.29);air(.11,.36,1960,290,.67,.08);
+   foxVoice(0,.6,246,370,.49,.29);note(.12,146.83,.36,.55,66);
+   foxPearl(.13,880,.69,.28);foxPearl(.2,1174.66,.61,.14);break;
+  case 'foxBind':
+   foxPearl(0,622.25,.52,.55);foxVoice(.025,.69,440,233.08,.64,.13);
+   air(0,.22,2430,880,.85,.06);break;
+  case 'foxGem':
+   foxPearl(0,587.33,1,.57);hum(.02,293.66,.56,.19);
+   foxPearl(.103,880,.83,.22);break;
+  case 'foxGrace':
+   foxVoice(0,1.18,370,440,.55,.37);foxVoice(.19,1.28,554.37,587.33,.34);
+   foxPearl(.045,740,.93,.23);foxPearl(.24,880,1.12,.19);break;
+  case 'foxDraw':
+   air(0,.71,380,2250,1,.53,.33);foxVoice(0,.82,147,440,.47,.58);foxPearl(.32,1320,.88,.22);
+   hum(.08,293.66,.68,.28);break;
+  case 'foxCharm':
+   foxVoice(0,1.28,466.16,440,.56);foxPearl(.16,1396.91,1.15,.18);foxVoice(.235,1.2,369.99,311.13,.43);
+   foxVoice(.53,1.09,311.13,293.66,.36);foxPearl(.59,880,1,.23);break;
   case 'herbBrew':
    ferment(0,.3,15,550,.38);air(.01,.37,410,1720,.34,.34,.43);
    hum(.01,179,.38,.16,79);break;
@@ -971,6 +1082,31 @@ function instrument(ctx,name){
   case 'select':steel(0,807,.36);chime(.045,1318,.22,.27);break;
   default:throw Error('Unknown SFX '+name);
  }
+ // Diffuse the last syllable offline so repeated casts only play cached buffers.
+ if(name.startsWith('fox')){
+  // Unequal delay lines and two all-pass filters blur the early echoes.
+  const tail=name==='foxBloom'||name==='foxBind'?.56:.93;
+  end=Math.min(a.length,end+Math.round(tail*rate));
+  const room=new Float32Array(end);
+  for(const n of [1193,1559,1777,2081]){
+   const line=new Float32Array(n);
+   let soft=0;
+   for(let i=0,j=0;i<end;i++,j=j+1===n?0:j+1){
+    soft+=.66*(line[j]-soft);
+    room[i]+=.22*soft;
+    line[j]=a[i]+.74*soft;
+   }
+  }
+  for(const n of [493,229]){
+   const line=new Float32Array(n);
+   for(let i=0,j=0;i<end;i++,j=j+1===n?0:j+1){
+    const echo=line[j]-.6*room[i];
+    line[j]=room[i]+.6*echo;
+    room[i]=echo;
+   }
+  }
+  for(let i=0;i<end;i++)a[i]=(a[i]+room[i])*Math.min(1,(end-i)/3200);
+ }
  const buffer=ctx.createBuffer(1,end,rate),out=buffer.getChannelData(0);
  let peak=.015;
  for(let i=0;i<end;i++)peak=Math.max(peak,Math.abs(a[i]));
@@ -1177,6 +1313,24 @@ const herbalCues={
   travel:[['herbMist',.44,1.25],['herbMist',.47,1,.071],['herbMist',.5,.77,.142]],
   impact:[['herbHex',.48,.71]]}
 };
+const irisha=u=>u?.companionId==='irisha';
+// Each phase is scheduled from the same combat animation as the visual.
+// Tuples are instrument, gain, pitch ratio, optional offset in seconds.
+const foxCues={
+ attack:{cast:[['foxBreath',.31]],travel:[['foxWisp',.35]],impact:[['foxTouch',.49]]},
+ line:{cast:[['foxBreath',.37,1.26]],travel:[['foxVeil',.45,1.26]],impact:[['foxTouch',.52,.75],['foxBind',.19,1.5,.08]]},
+ warmth:{cast:[['foxPrayer',.32]],travel:[['foxBreath',.23,1.5]],impact:[['foxGem',.27,.75]]},
+ steps:{cast:[['foxBreath',.32,.75]],travel:[['foxWisp',.36,.84]],impact:[['foxTouch',.41,.7937]]},
+ burst:{cast:[['foxBreath',.36],['foxGem',.17,.75]],travel:[['foxWisp',.43,.75]],impact:[['foxNova',.57]]},
+ blessing:{cast:[['foxPrayer',.33,1.333]],travel:[['foxWisp',.21,1.333]]},
+ souls:{cast:[['foxPrayer',.29,.75]],travel:[['foxSpiral',.35,.75]],impact:[['foxNova',.49,1.26]]},
+ blink:{transit:[['foxVeil',.38,1.5]],cast:[['foxGem',.26,1.5]],travel:[['foxBreath',.22,1.26]]},
+ fan:{cast:[['foxBreath',.36,1.5]],travel:[['foxVeil',.48]],impact:[['foxTouch',.44,1.26],['foxTouch',.22,1.5,.083]]},
+ vortex:{cast:[['foxBreath',.36,.75],['foxPrayer',.25]],travel:[['foxSpiral',.47]],impact:[['foxNova',.63,.89]]},
+ charm:{cast:[['foxPrayer',.37]],travel:[['foxWisp',.27,1.5]],impact:[['foxTouch',.34]]},
+ claw:{cast:[['foxPrayer',.34,.75],['foxGem',.18]],travel:[['foxVeil',.43,.89],['foxSpiral',.25]],
+  impact:[['foxTouch',.41,1.5],['foxTouch',.43,1.26,.081],['foxNova',.61,1,.175]]}
+};
 const samaira=u=>u?.companionId==='samaira';
 const hound=u=>u?.species==='soulHound';
 const ravenCues={
@@ -1308,7 +1462,14 @@ const dreamFX={
  'anastasia-memory':['dreamMirror',.28,1.41],
  'anastasia-surrogate':['dreamPull',.25,1.39]
 };
-const prioritySounds=new Set(['herbMark','herbFull','herbRupture','herbRebirth','houndBite','houndLand','houndFade','ravenSeize','tideCascade','zagPip','zagOmen','dreamMark','dreamMadness']);
+// Offset the attacks by a few milliseconds so simultaneous ticks remain audible.
+const ailmentSounds={
+ __proto__:null,
+ burn:{mark:'burnMark',pulse:'burnPulse',applyGain:.32,tickGain:.43,delay:.074},
+ poison:{mark:'poisonMark',pulse:'poisonPulse',applyGain:.26,tickGain:.35,delay:.037},
+ bleed:{mark:'bleedMark',pulse:'bleedPulse',applyGain:.31,tickGain:.36,delay:0}
+};
+const prioritySounds=new Set([...Object.values(ailmentSounds).flatMap(s=>[s.mark,s.pulse]),'foxMark','foxBloom','foxCharm','herbMark','herbFull','herbRupture','herbRebirth','houndBite','houndLand','houndFade','ravenSeize','tideCascade','zagPip','zagOmen','dreamMark','dreamMadness']);
 const zagreus=u=>u?.companionId==='zagreus'||!!u?.basic?.electricCharge;
 const chargePitch=[1,1.12246,1.25992,1.49831,1.68179,2];
 const zagreusCues={
@@ -1352,7 +1513,7 @@ function mixer(ctx){
   if(!cache.has(id))cache.set(id,id.startsWith('sword/')?swordEcho(ctx,get(id.slice(6))):instrument(ctx,id));
   return cache.get(id);
  };
- function play(id,at,gain=1,pitch=1,delay=0,channel='combat',gap=0,group=id,arrival=null){
+ function play(id,at,gain=1,pitch=1,delay=0,channel='combat',gap=0,group=id,arrival=null,flight=null){
   if(settings.mute||!settings.master||!settings[channel==='turn'?'alerts':channel]||playing.size>=(prioritySounds.has(id)?30:22))return;
   if(document.hidden&&((settings.quiet&&channel!=='turn')||(channel==='turn'&&!settings.notify)))return;
   const now=ctx.currentTime;
@@ -1360,12 +1521,13 @@ function mixer(ctx){
   if(gap)recent.set(group,now);
   const src=ctx.createBufferSource(),vol=ctx.createGain();
   src.buffer=get(id==='coins'?['coins','coins2','coins3'][purseIndex++%3]:id);
-  src.playbackRate.value=(id.startsWith('lute')||id==='herbMark'||id==='zagPip'||id==='dreamMark'||id==='dreamMadness')?pitch:pitch*([.961,.985,1,1.025,1.043][(variant++*3)%5]);
+  src.playbackRate.value=(id.startsWith('lute')||id.startsWith('fox')||id==='herbMark'||id==='zagPip'||id==='dreamMark'||id==='dreamMadness')?pitch:pitch*([.961,.985,1,1.025,1.043][(variant++*3)%5]);
   vol.gain.value=gain;src.connect(vol);
   if(ctx.createStereoPanner){const stereo=ctx.createStereoPanner();stereo.pan.value=pan(at);
    if(arrival){
-    stereo.pan.setValueAtTime(pan(at),now);
-    stereo.pan.linearRampToValueAtTime(pan(arrival),now+.37/src.playbackRate.value);
+    const start=flight==null?now:now+delay;
+    stereo.pan.setValueAtTime(pan(at),start);
+    stereo.pan.linearRampToValueAtTime(pan(arrival),start+(flight??.37/src.playbackRate.value));
    }
    vol.connect(stereo).connect(bus[channel]);}
   else vol.connect(bus[channel]);
@@ -1421,6 +1583,15 @@ function mixer(ctx){
   });
  }
  function phase(stage,u,skill,dest,speed,result){
+  if(irisha(u)&&(skill.id==='attack'||skill.id?.startsWith('irisha-'))){
+   if(stage==='impact'&&skill.damageType&&!result?.hits)return;
+   const key=skill.id.replace(/^irisha-/,''),moving=stage==='travel'||stage==='transit';
+   const origin=stage==='impact'?dest||u:u;
+   const flight=moving?(root.RemnantFoxArt?.duration({foxId:key},stage)??370)/(1000*speed):null;
+   foxCues[key]?.[stage]?.forEach(([id,volume,pitch=1,offset=0])=>
+    play(id,origin,volume,pitch,offset/speed,'combat',0,id,moving?dest:null,flight));
+   return;
+  }
   if(hound(u)){
    if(stage==='cast')play('houndSnarl',u,.4,1.26);
    if(stage==='travel')play('houndRush',u,.38,1.21,0,'combat',0,'houndRush',dest);
@@ -1692,7 +1863,25 @@ function mixer(ctx){
     if(cue)once(...cue,.06,d.skill.id);
     break;}
    case 'damage':{
+    // Resolve by status, even when the original caster is gone. Keep a
+    // separate debounce key per sound so different marks never silence each other.
+    const cue=ailmentSounds[d.effect];
+    if(cue){
+     if(d.absorbed>0)once(u.shield>0?'guard':'glass',.31);
+     if(d.amount>0)play(cue.pulse,u,cue.tickGain,1,cue.delay/speed,'combat',.075/speed);
+     if(u.hp<=0&&!hound(u))once('softFall',.44,1,.25);
+     break;
+    }
     if(hound(u)&&d.amount>0&&u.hp>0&&!d.effect)once('houndHurt',.34,1,.34,'hurt/'+u.id);
+    if(d.effect==='foxFire'||d.effect==='foxSteps'||(irisha(d.source)&&!d.effect)){
+     if(d.amount>0){
+      if(d.effect==='foxFire')once('foxBloom',.38);
+      else if(d.effect==='foxSteps')once('foxBind',.28,1.26);
+      else if(d.critical)once('foxGem',.21,1.5);
+     }
+     if(u.hp<=0)once('softFall',.36,1,.25);
+     break;
+    }
     if(hound(d.source)){
      // Pounce damage is resolved before the hound animation arrives.
      if(!d.effect&&d.houndAction!=='samaira-hound-landing')
@@ -1715,7 +1904,7 @@ function mixer(ctx){
     }
     if(sativa(d.source)){
      if(!d.effect)once('herbSplash',d.critical ? .58:.41,d.critical ? .8:1,.09);
-     if(d.effect==='mutantPoison'||d.effect==='poison')once('herbTick',.29,1.14);
+     if(d.effect==='mutantPoison')once('herbTick',.29,1.14);
      if(d.effect==='sativaCurse'||d.effect==='sativaSeal')once('herbHex',.43,.76);
      if(u.hp<=0)once('softFall',.42,.92,.25);
      break;
@@ -1728,7 +1917,7 @@ function mixer(ctx){
     }
     if(robin(d.source)){
      // Direct hits use the resolved strike list, not individual damage packets.
-     if(d.effect==='bleed'||d.effect==='deepWound')once('soulPulse',.2,1.25);
+     if(d.effect==='deepWound')once('soulPulse',.2,1.25);
      if(u.hp<=0)once('soulFade',.35,.8,.25);
      break;
     }
@@ -1755,7 +1944,6 @@ function mixer(ctx){
      if(d.amount>0&&!d.effect&&d.type==='physical')
       once(d.critical?'rogueDeep':'roguePierce',u.hp<=0 ? .30:d.critical ? .63:.54,1,.08,'rogueContact');
      else if(d.absorbed>0&&!d.amount)once('rogueBind',.26,1.36);
-     else if(d.amount>0&&d.effect==='poison')once('rogueVenom',.17,.8);
      if(u.hp<=0)play('rogueFade',u,.105,1.16,.066/speed,'combat',.16/speed);
      else if(d.amount>0&&!d.effect&&d.type==='physical')grunt(u,true,speed,.35);
      break;
@@ -1782,7 +1970,7 @@ function mixer(ctx){
       sample=d.critical?'deepHit':'flesh';
       pitch=d.critical ? .93:1.19;volume=d.critical ? .72:d.effect ? .28:.48;
      }else if(spell){
-      sample=d.effect==='burn'?'flame':'spellHit';
+      sample='spellHit';
       volume=d.critical ? .54:d.effect ? .31:.36;
       pitch=d.critical ? .73:1;
      }else if(darkHit){
@@ -1798,6 +1986,12 @@ function mixer(ctx){
     break;}
    case 'heal':
     if(!(d.amount>0))break;
+    if(d.foxHeal){
+     const draw=d.foxHeal.team!==u.team;
+     play(draw?'foxDraw':'foxGrace',d.foxHeal,.32,1,0,'combat',.14/speed,'foxHeal',u,.56/speed);
+     play('foxGem',u,.2,draw?1:1.5,.48/speed,'combat',.14/speed,'foxArrival');
+     break;
+    }
     if(carlia(d.healer||d.source)){
      if(d.kind!=='lifeline'&&d.kind!=='carliaDelay')once('luteHarmonic',.36,1,.2);
      break;
@@ -1820,6 +2014,7 @@ function mixer(ctx){
     if(warlock(d.source))play('veil',u,.47,1.31,0,'combat',.15,'steal',d.source);
     break;
    case 'shield':
+    if(irisha(d.source)){once('foxGem',.35,1.26);break;}
     if(carlia(d.source)){once('luteHarmonic',.29,1.5,.2);break;}
     if(sativa(d.source)){once('herbSeal',.39,1.26);break;}
     if(samaira(d.source)){once('ravenRose',.31,1.45);break;}
@@ -1833,6 +2028,7 @@ function mixer(ctx){
     else once('revive',.64);
     break;
    case 'miss':
+    if(irisha(d.source)){once('foxWisp',.15,1.5);break;}
     if(d.robinCopy)break;
     if(d.houndAction){
      play('houndRush',u,.17,1.66,houndDelay(d.houndAction,speed),'combat',.09/speed,'houndMiss');break;
@@ -1853,7 +2049,29 @@ function mixer(ctx){
     break;
    case 'comboReady':once('select',.24,1.18);break;
    case 'resist':once('guard',.25,1.47);break;
-   case 'effect':
+   case 'effect':{
+    const cue=ailmentSounds[d.effect.type];
+    if(cue)play(cue.mark,u,cue.applyGain,1,cue.delay/speed,'combat',.095/speed);
+    if(irisha(d.source)){
+     const e=d.effect;
+     switch(e.type){
+      case 'foxFire':once('foxMark',.23);break;
+      case 'foxSteps':once('foxBind',.28);break;
+      case 'foxCharm':once('foxCharm',.38);break;
+      case 'foxBlessing':once('foxGrace',.33,1.333);break;
+      case 'foxFocus':once('foxPrayer',.25,1.5);break;
+      case 'foxSpirit':
+       if(e.stacks>d.previousStacks){
+        once('foxGem',.22,[0,1,1.26,1.5][e.stacks]);
+        if(e.stacks===3)once('foxPrayer',.26);
+       }
+       break;
+      case 'pull':once('foxDraw',.23,.75);break;
+      case 'stun':case 'resistBreak':case 'offBalance':case 'disarm':case 'slow':
+       once('foxBind',.17,.75);break;
+     }
+     break;
+    }
     if(sativa(d.source)){
      const e=d.effect,dark=d.source.buffs?.darkArts?.stacks;
      if(dark>d.previousDarkArts)
@@ -1877,7 +2095,7 @@ function mixer(ctx){
     }
     if(robin(d.source)){
      if(d.effect.type==='deathblade')layers([['soulVeil',.33,.89],['soulBloom',.3,.72,.12]],u,speed);
-     if(d.effect.type==='deepWound'||d.effect.type==='bleed')once('soulPulse',.24,1.15);
+     if(d.effect.type==='deepWound')once('soulPulse',.24,1.15);
     }
     if(cynthia(d.source)){
      if(d.effect.type==='psychicSword')play('sword/lionCrown',d.effect,.37,1.19);
@@ -1885,7 +2103,6 @@ function mixer(ctx){
     }
     if(fleurdelys(d.source)&&tideEffects[d.effect.type])once(...tideEffects[d.effect.type]);
     if(rogue(d.source)){
-     if(d.effect.type==='poison')once('rogueVenom',.32,1.12);
      if(d.effect.type==='deathSeal')once('rogueBind',.27,.72);
     }
     if(bruno(d.source)){
@@ -1909,6 +2126,7 @@ function mixer(ctx){
     }
     if(d.effect.type==='darkShroud'&&warlock(u))once('hex',.22,.8+.09*(d.effect.stacks||1));
     if(d.effect.type==='endurance')once('guard',.26,.91);break;
+   }
   }
  }
  return {sync,play,event,phase,get,musicBus:bus.music};
