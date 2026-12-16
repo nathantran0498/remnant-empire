@@ -12538,8 +12538,8 @@ const ARRAGONA_CHAIN=['arragona-orders','arragona-traces','arragona-patrol','arr
 const CHAINS={soldierDuty:{ids:CHAIN,name:'Nghĩa vụ người lính',number:1},solgaardSupply:{ids:SUPPLY_CHAIN,name:'Tiếp tế cho Solgaard',number:2},deepForest:{ids:FOREST_CHAIN,name:'Hiểm họa rừng sâu',number:3,minLevel:10},rearSupport:{ids:REAR_CHAIN,name:'Hỗ trợ Hậu tuyến',number:4},rearCoordination:{ids:COORDINATION_CHAIN,name:'Điều phối Hậu tuyến',number:5},frontierDefense:{ids:FRONTIER_CHAIN,name:'Giữ lấy Biên cương',number:6,minLevel:19},mawlesResearch:{ids:MAWLES_CHAIN,name:'Bí mật dưới hồ sen',number:7,minLevel:26},arragonaWater:{ids:ARRAGONA_CHAIN,name:'Mạch nước dưới Arragona',number:8,minLevel:35}};
 const DEFINITIONS={};
 const chapters=[
- {title:'Kiểm tra cổng Tây',npcId:'cedric',npcName:'Tướng Quân Cedric',turnInNpcId:'anderson',turnInNpcName:'Anderson',kind:'talk',required:1,objective:'Gặp Anderson tại cổng Tây Thành Solgaard',intro:'Các doanh trại vòng ngoài đã thất thủ. Binh sĩ bị thương đang rút về Solgaard, và quân y vẫn còn ngoài thành. Ta cần ngươi ra cổng Tây, gặp Anderson và kiểm tra tình hình ngay.',readyText:'Quân do thám vẫn chưa phát hiện động tĩnh mới. Kinh thành tạm thời ổn, nhưng đường về của quân y đang bị sói và cướp rừng đe dọa.',rewards:[{type:'xp',amount:25},{type:'relz',amount:10}]},
- {title:'Mở đường cho quân y',npcId:'anderson',npcName:'Anderson',kind:'cull',zoneId:'irrowa',required:6,objectives:[{target:'wolf',required:3},{target:'bandit',required:3}],intro:'Quân y đang trở về từ vùng chiến trận. Sói và cướp rừng khiến họ không thể đi qua Irrawa an toàn. Hãy hạ 3 Sói Irrowa và 3 Cướp rừng, rồi trở lại báo cáo với ta.',readyText:'Con đường đã an toàn hơn. Nhờ ngươi, các quân y có thể đưa người bị thương về Solgaard. Hãy mang tình hình này báo lại cho tướng quân.',rewards:[{type:'xp',amount:300},{type:'relz',amount:100},{type:'item',id:'heal',amount:3}]},
+ {title:'Kiểm tra cổng Tây',npcId:'cedric',npcName:'Tướng Quân Cedric',turnInNpcId:'anderson',turnInNpcName:'Anderson',kind:'talk',required:1,objective:'Gặp Anderson tại cổng Tây Thành Solgaard',intro:'Các doanh trại vòng ngoài đã thất thủ. Binh sĩ bị thương đang rút về Solgaard, và quân y vẫn còn ngoài thành. Ta cần ngươi ra cổng Tây, gặp Anderson và kiểm tra tình hình ngay.',readyText:'Quân do thám vẫn chưa phát hiện động tĩnh mới. Kinh thành tạm thời ổn, nhưng một con sói đang chặn đường về của quân y.',rewards:[{type:'xp',amount:25},{type:'relz',amount:10}]},
+ {title:'Mở đường cho quân y',npcId:'anderson',npcName:'Anderson',kind:'cull',zoneId:'irrowa',required:1,objectives:[{target:'wolf',required:1}],intro:'Một con sói đang chặn đường đoàn quân y. Hãy vào rừng Irrawa, hạ 1 Sói Irrowa rồi về báo cho ta.',readyText:'Con đường đã an toàn hơn. Nhờ ngươi, các quân y có thể đưa người bị thương về Solgaard. Hãy mang tình hình này báo lại cho tướng quân.',rewards:[{type:'xp',amount:300},{type:'relz',amount:100},{type:'item',id:'heal',amount:3}]},
  {title:'Báo cáo về Cedric',npcId:'anderson',npcName:'Anderson',turnInNpcId:'cedric',turnInNpcName:'Tướng Quân Cedric',kind:'talk',required:1,objective:'Báo cáo tình hình cổng Tây cho Tướng Quân Cedric',intro:'Hãy báo lại với Tướng Quân Cedric: quân do thám chưa thấy động tĩnh bất thường, và mối đe dọa đối với quân y trên đường rừng đã được xử lý.',readyText:'Ngươi đã làm tốt nhiệm vụ. Nhưng quân do thám vừa báo một vấn đề cấp bách khác: mật báo của họ đã bị mất trong rừng.',rewards:[{type:'xp',amount:25},{type:'relz',amount:10}]},
  {title:'Thu hồi mật báo',npcId:'cedric',npcName:'Tướng Quân Cedric',turnInNpcId:'anderson',turnInNpcName:'Anderson',kind:'drop',zoneId:'irrowa',required:3,eligible:['bandit','archer','shaman'],objective:'Thu thập 3 Mảnh Mật Báo tại rừng Irrawa',intro:'Quân do thám đã đánh mất mật báo trong Irrawa. Có thể nó đã rơi vào tay Cướp rừng, Cung thủ lưu vong hoặc Pháp sư hoang dã. Hãy thu hồi 3 Mảnh Mật Báo từ chúng và đưa cho Anderson.',readyText:'Ba mảnh đã đầy đủ. Ta sẽ chuyển mật báo cho tướng quân ngay. Hãy trở lại gặp Cedric để nhận chỉ thị tiếp theo.',rewards:[{type:'xp',amount:300},{type:'relz',amount:100},{type:'item',id:'heal',amount:3}]},
  {title:'Chuẩn bị chiến đấu',npcId:'cedric',npcName:'Tướng Quân Cedric',turnInNpcId:'arch',turnInNpcName:'Thợ rèn Arch',kind:'talk',required:1,objective:'Gặp Thợ rèn Arch để chuẩn bị vũ khí',intro:'Ta đã đọc mật báo. Từ lúc này, hãy cảnh giác cao độ và sẵn sàng cho bất cứ bất trắc nào. Đến gặp Thợ rèn Arch, ông ấy sẽ chuẩn bị một vũ khí phù hợp cho ngươi.',readyText:'Cedric đã dặn ta chuẩn bị cho ngươi. Cầm lấy vũ khí này và giữ nó thật tốt. Ngươi đã hoàn thành tuyến nhiệm vụ Nghĩa vụ người lính.',rewards:[{type:'xp',amount:100},{type:'relz',amount:50},{type:'classWeapon',level:5,rarity:'Uncommon',amount:1},{type:'companionToken',amount:1}]}
@@ -23653,14 +23653,17 @@ function create({cloud,current,blocked,refresh}){
  }
  async function check(){
   const p=current();
-  if(!p||!cloud.active||p.testServer||blocked()){
+  if(!p||!cloud.active||p.testServer||p.opening?.completed===false||blocked()){
    if(dialog.open)dialog.close();
    manual=false;return;
   }
   if(running||redeeming||!clock.synced||performance.now()<retry)return;
   const day=clock.day(),{days,today}=monthInfo(p,day);
   const due=!days.includes(today);
-  if(!due&&!pending&&!manual)return;
+  // Keep the daily reward on its server date. Only the automatic popup waits
+  // for the guide, including when the player resumes on another device.
+  if(!due&&p.opening?.guide?.checkInDay===day)pending=day;
+  if(!due&&!manual&&(!pending||p.opening?.guide))return;
   running=true;
   try{
    if(due){
@@ -23668,6 +23671,7 @@ function create({cloud,current,blocked,refresh}){
     if(current()!==p||blocked()||!cloud.active||clock.day()!==day)return;
     if(claim(p,day)){
      pending=day;
+     if(p.opening?.guide)p.opening.guide.checkInDay=day;
      cloud.save(p);
      refresh(p);
     }
@@ -23675,7 +23679,14 @@ function create({cloud,current,blocked,refresh}){
    if(pending&&!await cloud.flush()){retry=performance.now()+15000;return;}
    if(current()!==p||blocked()||day!==clock.day()||!cloud.active)return;
    if(document.querySelector('dialog[open]:not(#checkin)'))return;
-   if(pending===day||manual)show(p,day);
+   if(p.opening?.guide&&!manual)return;
+   if(pending===day||manual){
+    show(p,day);
+    if(p.opening?.guide?.checkInDay===day){
+     delete p.opening.guide.checkInDay;
+     cloud.save(p);
+    }
+   }
    pending='';manual=false;
   }catch{retry=performance.now()+15000;}
   finally{running=false;}
@@ -26248,6 +26259,7 @@ function create({state,save}){
   if(!town&&hunt.status!=='active'){
    const portal=x.guideEntities.find(e=>e.destination==='solgaard');
    if(!portal)return hint(step,'Trở về Solgaard','Dùng lối về thành để tiếp tục.');
+   if(hunt.status==='ready')return travel(s,step,portal.id,'Trở về Solgaard','Đã hạ 1 con sói. Theo vệt sáng về thành để trả nhiệm vụ cho Anderson.');
    return travel(s,step,portal.id,'Trở về Solgaard','Theo vệt sáng tới cổng về thành. Gặp '+(done(report)?'Harrington':person)+' để tiếp tục.');
   }
   if(step===6){
@@ -26257,12 +26269,9 @@ function create({state,save}){
   if(hunt.status!=='active')return travel(s,step,id,'Gặp '+person,fresh(west)?'Chạm vào Cedric dưới dấu vàng để nhận nhiệm vụ chính đầu tiên.':titles[quest]+' · Theo vệt sáng đến gặp '+person+'.');
   if(town)return travel(s,3,'portal-solgaard-irrowa','Tiến vào Rừng Irrawa','Đi theo vệt sáng tới cổng dịch chuyển ở phía đông thành.');
   if(x.currentZone!=='irrowa')return hint(3,'Đến Rừng Irrawa','Hãy tới Rừng Irrawa để tiếp tục nhiệm vụ.');
-  const {wolf=0,bandit=0}=hunt.progress;
-  const kind=wolf<3?'wolf':'bandit';
-  const groups=x.guideEntities.filter(e=>e.kind==='encounter'&&e.members?.some(m=>m.type===kind));
+  const groups=x.guideEntities.filter(e=>e.kind==='encounter'&&e.members?.some(m=>m.type==='wolf'));
   const group=groups.find(e=>e.id==='wolves-1')||groups.sort((a,b)=>a.members[0].level-b.members[0].level)[0];
-  const label='Sói '+wolf+'/3 · Cướp rừng '+bandit+'/3';
-  return group?travel(s,3,group.id,kind==='wolf'?'Tìm bầy sói':'Truy tìm cướp rừng',label+'. Chạm vào bãi quái được đánh dấu.'):hint(3,label,'Chờ bãi quái xuất hiện lại.');
+  return group?travel(s,3,group.id,'Hạ 1 con sói','Chạm vào bãi quái được đánh dấu. Hạ 1 con sói rồi về gặp Anderson.'):hint(3,'Hạ 1 con sói','Chờ bãi sói xuất hiện lại.');
  }
  function shop(p,data){
   if(data.shop&&p.consumables.heal)return hint(6,'Rời cửa hàng','Chọn Thoát rồi mở Túi đồ để gắn thuốc.','#shop-exit');

@@ -279,14 +279,17 @@ function create({cloud,current,blocked,refresh}){
  }
  async function check(){
   const p=current();
-  if(!p||!cloud.active||p.testServer||blocked()){
+  if(!p||!cloud.active||p.testServer||p.opening?.completed===false||blocked()){
    if(dialog.open)dialog.close();
    manual=false;return;
   }
   if(running||redeeming||!clock.synced||performance.now()<retry)return;
   const day=clock.day(),{days,today}=monthInfo(p,day);
   const due=!days.includes(today);
-  if(!due&&!pending&&!manual)return;
+  // Keep the daily reward on its server date. Only the automatic popup waits
+  // for the guide, including when the player resumes on another device.
+  if(!due&&p.opening?.guide?.checkInDay===day)pending=day;
+  if(!due&&!manual&&(!pending||p.opening?.guide))return;
   running=true;
   try{
    if(due){
@@ -294,6 +297,7 @@ function create({cloud,current,blocked,refresh}){
     if(current()!==p||blocked()||!cloud.active||clock.day()!==day)return;
     if(claim(p,day)){
      pending=day;
+     if(p.opening?.guide)p.opening.guide.checkInDay=day;
      cloud.save(p);
      refresh(p);
     }
@@ -301,7 +305,14 @@ function create({cloud,current,blocked,refresh}){
    if(pending&&!await cloud.flush()){retry=performance.now()+15000;return;}
    if(current()!==p||blocked()||day!==clock.day()||!cloud.active)return;
    if(document.querySelector('dialog[open]:not(#checkin)'))return;
-   if(pending===day||manual)show(p,day);
+   if(p.opening?.guide&&!manual)return;
+   if(pending===day||manual){
+    show(p,day);
+    if(p.opening?.guide?.checkInDay===day){
+     delete p.opening.guide.checkInDay;
+     cloud.save(p);
+    }
+   }
    pending='';manual=false;
   }catch{retry=performance.now()+15000;}
   finally{running=false;}

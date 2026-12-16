@@ -106,6 +106,7 @@ function create({state,save}){
   if(!town&&hunt.status!=='active'){
    const portal=x.guideEntities.find(e=>e.destination==='solgaard');
    if(!portal)return hint(step,'Trở về Solgaard','Dùng lối về thành để tiếp tục.');
+   if(hunt.status==='ready')return travel(s,step,portal.id,'Trở về Solgaard','Đã hạ 1 con sói. Theo vệt sáng về thành để trả nhiệm vụ cho Anderson.');
    return travel(s,step,portal.id,'Trở về Solgaard','Theo vệt sáng tới cổng về thành. Gặp '+(done(report)?'Harrington':person)+' để tiếp tục.');
   }
   if(step===6){
@@ -115,12 +116,9 @@ function create({state,save}){
   if(hunt.status!=='active')return travel(s,step,id,'Gặp '+person,fresh(west)?'Chạm vào Cedric dưới dấu vàng để nhận nhiệm vụ chính đầu tiên.':titles[quest]+' · Theo vệt sáng đến gặp '+person+'.');
   if(town)return travel(s,3,'portal-solgaard-irrowa','Tiến vào Rừng Irrawa','Đi theo vệt sáng tới cổng dịch chuyển ở phía đông thành.');
   if(x.currentZone!=='irrowa')return hint(3,'Đến Rừng Irrawa','Hãy tới Rừng Irrawa để tiếp tục nhiệm vụ.');
-  const {wolf=0,bandit=0}=hunt.progress;
-  const kind=wolf<3?'wolf':'bandit';
-  const groups=x.guideEntities.filter(e=>e.kind==='encounter'&&e.members?.some(m=>m.type===kind));
+  const groups=x.guideEntities.filter(e=>e.kind==='encounter'&&e.members?.some(m=>m.type==='wolf'));
   const group=groups.find(e=>e.id==='wolves-1')||groups.sort((a,b)=>a.members[0].level-b.members[0].level)[0];
-  const label='Sói '+wolf+'/3 · Cướp rừng '+bandit+'/3';
-  return group?travel(s,3,group.id,kind==='wolf'?'Tìm bầy sói':'Truy tìm cướp rừng',label+'. Chạm vào bãi quái được đánh dấu.'):hint(3,label,'Chờ bãi quái xuất hiện lại.');
+  return group?travel(s,3,group.id,'Hạ 1 con sói','Chạm vào bãi quái được đánh dấu. Hạ 1 con sói rồi về gặp Anderson.'):hint(3,'Hạ 1 con sói','Chờ bãi sói xuất hiện lại.');
  }
  function shop(p,data){
   if(data.shop&&p.consumables.heal)return hint(6,'Rời cửa hàng','Chọn Thoát rồi mở Túi đồ để gắn thuốc.','#shop-exit');
