@@ -270,6 +270,7 @@ function partyAward(e){
  const w=globalThis.RemnantWorld,level=e.members[0].level,d=w.ZONES[e.zoneId].dungeon,boss=e.members.some(m=>m.type===d.boss);
  const drops=[...d.battleLoot(level,boss,e),...E.materialDrops(e.members,e.zoneId)],coins=Math.round((d.relz||1)*E.reward(d.fixedRewards?d.stages[e.tombStage].foes.map(()=>({level})):e.members));
  achievements.dungeon(profile,e.members,d.boss);
+ globalThis.RemnantBestiary.victory(profile,e,partyFight?.result&&partyFight.id===group.room.fight&&encounterContext?.id===e.id?enemies:[]);
  // Reconnected players can receive stage rewards without having replayed the fight.
  if(partyFight?.result&&encounterContext?.id===e.id&&partyFight.id===group.room.fight){
   const seat=group.room.members.findIndex(m=>m.self);
@@ -839,7 +840,7 @@ function lockOpeningUI(locked){for(const selector of ['.app-navigation','.topbar
 function renderOpening(){const index=profile.opening.index;$('#opening-text').innerHTML=OPENING_PAGES[index].map(text=>`<p>${escapeHTML(text)}</p>`).join('');$('#opening-progress').textContent=`${String(index+1).padStart(2,'0')} / 05`;$('#opening-next').textContent=index===4?'TIẾP TỤC →':'Tiếp tục →';$('#opening-next').focus();}
 function startOpening(){profile.world=globalThis.RemnantWorld.normalize(profile.world);profile.world.zoneId='solgaard';profile.world.positions.solgaard={x:52,y:20.3};profile.opening={completed:false,index:clamp(Math.floor(Number(profile.opening?.index)||0),0,4)};exploration.reset();menus.show('exploration');openingActive=true;lockOpeningUI(true);$('#opening-scene').hidden=false;renderOpening();saveProfile();}
 function advanceOpening(){if(!openingActive)return;if(profile.opening.index<4){profile.opening.index++;renderOpening();saveProfile();return;}profile.opening.completed=true;profile.opening.guide={};openingActive=false;tutorial.start();$('#opening-scene').hidden=true;lockOpeningUI(false);saveProfile();exploration.step(0);$('#exploration-field').focus();}
-function enterGame(nextProfile,{test=false}={}){if(test ? !testUnlocked||cloud?.active : !cloud?.active)return;const next=normalizeProfile(nextProfile,{test});if(!next)return;playingTest=test;creatorTest=test;profile=next;tutorial.start();
+function enterGame(nextProfile,{test=false}={}){if(test ? !testUnlocked||cloud?.active : !cloud?.active)return;const next=normalizeProfile(nextProfile,{test});if(!next)return;playingTest=test;creatorTest=test;profile=next;globalThis.RemnantBestiary.initialize(profile);tutorial.start();
  achievementBanners.reset(profile);
  // A solo dungeon resumes at its map on an ordinary login.
  delete profile.rewardFight;
@@ -1296,6 +1297,8 @@ function trackCompanion(type,data){
 }
 const combatContext={trackCompanion,random:fightRand,get activeActorId(){return turn;},get battleEnded(){return ended;},addReanimated(unit){if(partyFight)unit.seat=units().find(a=>a.id===turn)?.seat;R.rollInitiative([unit],fightRand);if(unit.team==='hero')allies.push(unit);else enemies.push(unit);},actors:()=>units(),moveAllowed:(unit,from,to)=>M.segmentAllowed(unit,from,to,combatContext),lineClear:(a,b)=>lineOfSight(a,b),terrainFree:(p,unit=hero)=>free(p,unit,false),log:text=>log(text),emit(type,data){if(type==='resist'||type==='comboReady'){if(liveAudio())sound.event(type,data,speed);return;}if(type==='westSiphon')pushFX({lifeRay:true,westRay:true},data.target,data.source,'siphon');trackCompanion(type,data);recordBattleStats(type,data);if(liveAudio())sound.event(type,data,speed);scheduleCombatInfo();globalThis.RemnantClassMotion?.onEvent(type,data,performance.now(),speed);const unit=data.target;if(type==='damage'){
  if(data.effect==='thunderArmor'&&data.source)pushFX(V.describe({id:'zagreus-reflect'}),data.source,unit,'travel');
+ // A boss death also despawns its living summons. Only count a recorded killing hit.
+ if(unit.summonerId&&unit.foeType==='tombMummy'&&unit.team==='enemy'&&!unit.sativaReanimated&&unit.hp===0)unit.defeatedInCombat=true;
  if(unit.team==='enemy'&&!unit.sativaReanimated&&!unit.magnetAnchor&&unit.hp===0&&encounterContext?.zoneId&&!partyFight&&!questKills.has(unit.id)){
   questKills.add(unit.id);
   const dungeonBoss=globalThis.RemnantWorld.ZONES[encounterContext.zoneId]?.dungeon?.boss;
@@ -1594,6 +1597,7 @@ function finishCheck(){
   const firstWin=!encounterContext||exploration.complete(encounterContext.id,{save:false});
   if(firstWin&&encounterContext){
    const e=encounterContext;
+   globalThis.RemnantBestiary.victory(profile,e,enemies);
    if(boss)achievements.addCount(profile,'dungeons');
    if(e.miniboss)achievements.addCount(profile,'minis');
    achievements.victory(profile,mainHero,Math.max(...e.members.map(m=>m.level)),mainHero.usedMedicine);

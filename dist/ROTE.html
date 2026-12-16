@@ -21,7 +21,7 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
  window.addEventListener('error',event=>{if(event.error||event.target?.matches?.('script[data-game-build],link[data-game-style]'))fail();},true);
 })();
 </script>
-<link rel="stylesheet" href="assets/style-1.0.0-9710d3104712.css" data-game-style>
+<link rel="stylesheet" href="assets/style-1.0.0-cd5be2904be6.css" data-game-style>
 </head>
 <body>
 <div id="game-loader" role="status" aria-live="polite" aria-label="Đang tải Remnant of the Empire">
@@ -510,7 +510,7 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
 </div></section>
 <div id="location-drawer" class="world-modal-overlay location-overlay" role="dialog" aria-modal="true" aria-labelledby="location-title" hidden><div class="world-dialog location-dialog"><button class="bubble-close" id="close-locations" aria-label="Đóng danh sách địa điểm">×</button><span class="eyebrow" id="location-breadcrumb">THÁM HIỂM / VÙNG ĐẤT</span><h2 id="location-title">Chọn vùng đất</h2><p id="location-intro">Những con đường còn lại của đế chế.</p><button id="location-back" class="location-back" hidden>← Chọn vùng đất khác</button><div id="region-list"></div><div id="location-list" hidden></div></div></div>
 <div id="world-modal" class="world-modal-overlay" role="dialog" aria-modal="true" aria-label="Tương tác trên bản đồ" hidden><div class="world-dialog"><button class="bubble-close" id="close-world-modal" aria-label="Đóng hội thoại">×</button><div id="world-modal-content"></div></div></div>
-<div id="world-minimap" class="world-modal-overlay" role="dialog" aria-modal="true" aria-label="Bản đồ nhỏ" hidden><div class="minimap-dialog"><button class="bubble-close" id="close-minimap" aria-label="Đóng bản đồ nhỏ">×</button><span class="eyebrow">BẢN ĐỒ KHU VỰC · M</span><h2 id="mini-map-title"></h2><div id="mini-map-surface" class="mini-map-surface"></div><p class="mini-legend"><span>◆ Bạn</span><span>🟡 NPC · Rê chuột để xem tên</span><span>● Nhóm địch</span><span class="point-key main">Điểm chính tuyến</span><span class="point-key side">Điểm phụ tuyến</span></p></div></div>
+<div id="world-minimap" class="world-modal-overlay" role="dialog" aria-modal="true" aria-label="Bản đồ nhỏ" hidden><div class="minimap-dialog"><button class="bubble-close" id="close-minimap" aria-label="Đóng bản đồ nhỏ">×</button><div class="bk-nav"><button id="bk-map" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M2 5L9 2L15 5L22 2V19L15 22L9 19L2 22ZM9 2V19M15 5V22"/></svg>Bản đồ khu vực <kbd>M</kbd></button><button id="bk-open" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21M5 9L9 10M15 10L19 9"/></svg>Bách Khoa</button><span id="bk-total"></span></div><section id="bestiary" aria-label="Bách Khoa Quái Vật" hidden></section><div id="bk-region"><h2 id="mini-map-title"></h2><div id="mini-map-surface" class="mini-map-surface"></div><p class="mini-legend"><span>◆ Bạn</span><span>🟡 NPC · Rê chuột để xem tên</span><span>● Nhóm địch</span><span class="point-key main">Điểm chính tuyến</span><span class="point-key side">Điểm phụ tuyến</span></p></div></div></div>
 <section id="quests-view" class="workspace-view" hidden></section>
 <div id="quest-dialog" class="world-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="quest-dialog-title" hidden><div class="world-dialog"><button class="bubble-close" id="close-quest-dialog" aria-label="Đóng nhiệm vụ">×</button><div id="quest-dialog-content"></div></div></div>
 <main id="battle-view" hidden>
@@ -560,5 +560,5 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
  <source data-scene="dungeon" src="assets/music/dungeon.mp3">
  <source data-scene="arena" src="assets/music/arena.mp3">
 </template>
-<script defer src="assets/game-1.0.0-98b4eddc211d.js" data-release="2131bad2782a7950" data-game-build="1.0.0"></script>
+<script defer src="assets/game-1.0.0-2616f3d95cdc.js" data-release="fc6b966ca946f134" data-game-build="1.0.0"></script>
 </body></html>

@@ -2522,7 +2522,7 @@ function consumableDetails(id){const i=ITEMS[id];if(i.food)return `<div class="i
 function materialDetails(id,r){const recipe=COMBINE_RECIPES.find(x=>x.output===id),input=recipe&&root.RemnantWorld.MATERIALS[recipe.input];return `<div class="item-details">${detailHeading(r.name,I.material(id),`${r.rarity||'Common'} · Nguyên liệu${r.tier?' chế tạo · Cấp '+r.tier:''}`,root.RemnantProgression.RARITIES.find(x=>x.id===(r.rarity||'Common')).color)}<div class="item-class-rule">${recipe?`Hợp thành tại lò rèn Arch từ 3 ${R.escapeHTML(input.name)}.`:R.escapeHTML(r.description||'Thu thập khi thám hiểm.')}</div>${r.tier?`<p class="item-description">${r.tier<5?'Dùng 3 nguyên liệu này để hợp thành nguyên liệu cùng loại cấp '+(r.tier+1)+'.':'Đã đạt cấp hợp thành tối đa 5.'}</p>`:''}${materialSellPrice(id)?`<div class="item-primary"><div><span>Giá bán / đơn vị</span><b>${materialSellPrice(id)} Relz</b></div></div>`:''}</div>`;}
 
 const gearSellPrice=item=>Math.floor(item.price/2);
-const NORMAL_GEAR_DROP_CHANCE=.2;
+const NORMAL_GEAR_DROP_CHANCE=.2,MINIBOSS_GEAR_COUNT=[2,4];
 const NORMAL_LOOT=[{rarity:'Common',weight:55},{rarity:'Uncommon',weight:30},{rarity:'Rare',weight:12},{rarity:'Epic',weight:3}];
 const MINIBOSS_LOOT=[{rarity:'Uncommon',weight:50},{rarity:'Rare',weight:30},{rarity:'Epic',weight:15},{rarity:'Legendary',weight:5}];
 const lootRoll=random=>Math.max(0,Math.min(.999999999,Number(random())||0));
@@ -2612,10 +2612,12 @@ function tombChestLoot(level,grade,random=Math.random){
  });
  return {relz,drops};
 }
+const TOMB_BATTLE={tokens:[1,2],bossTokens:[7,10],gear:[1,3],scrolls:[2,3],tiers:[2,4]};
 function tombBattleLoot(level,boss,random=Math.random){
- if(!boss)return [tombTokens(R.rollInt(1,2,random))];
- return [...tombGear(level,'boss',R.rollInt(1,3,random),random),
-  ...tombScrolls(R.rollInt(2,3,random),2,4,random),tombTokens(R.rollInt(7,10,random))];
+ const roll=range=>R.rollInt(...range,random);
+ if(!boss)return [tombTokens(roll(TOMB_BATTLE.tokens))];
+ return [...tombGear(level,'boss',roll(TOMB_BATTLE.gear),random),
+  ...tombScrolls(roll(TOMB_BATTLE.scrolls),...TOMB_BATTLE.tiers,random),tombTokens(roll(TOMB_BATTLE.bossTokens))];
 }
 function grantLoot(p,drops,relz=0){
  if(relz>0)root.RemnantSFX?.cue('coins');
@@ -2645,7 +2647,7 @@ function lootHTML(drops){
   return `<div class="battle-loot-item" data-loot-kind="${!kind||kind==='gear'?'equipment':kind}" data-loot-id="${id}" tabindex="0" data-tooltip-style="item" data-tooltip="${esc(item.name)}" data-tooltip-heading="${esc(item.name)}" data-tooltip-html="${esc(details)}"><span class="item-avatar" style="--rarity:${rarity.color}">${icon}</span><span style="color:${rarity.color}">${esc(item.name)}<small>${kind==='scroll'?item.rarity+' · +'+item.xp+' XP Đồng Hành':kind==='material'?'Nguyên liệu':kind==='item'?'Vật phẩm tiêu thụ':item.rarity+' · Lv.'+item.requiredLevel} · ×${amount}</small></span></div>`;
  }).join('');
 }
-function equipmentDrops(members,random=Math.random){const drops=[];for(const member of members){const foe=root.RemnantWorld.FOES[member.type];if(!foe)continue;const boss=foe.rank==='miniboss';if(!boss&&lootRoll(random)>=NORMAL_GEAR_DROP_CHANCE)continue;const count=boss?R.rollInt(2,4,random):1,level=boss?foe.bossLevel:member.level;for(let i=0;i<count;i++){const roll=lootRoll(random)*100;let threshold=0;const rarity=(boss?MINIBOSS_LOOT:NORMAL_LOOT).find(t=>(threshold+=t.weight)>roll).rarity,pool=equipmentDropPool(level,rarity),item=pool[Math.floor(lootRoll(random)*pool.length)];if(item)drops.push({id:item.id,amount:1});}}return drops;}
+function equipmentDrops(members,random=Math.random){const drops=[];for(const member of members){const foe=root.RemnantWorld.FOES[member.type];if(!foe)continue;const boss=foe.rank==='miniboss';if(!boss&&lootRoll(random)>=NORMAL_GEAR_DROP_CHANCE)continue;const count=boss?R.rollInt(...MINIBOSS_GEAR_COUNT,random):1,level=boss?foe.bossLevel:member.level;for(let i=0;i<count;i++){const roll=lootRoll(random)*100;let threshold=0;const rarity=(boss?MINIBOSS_LOOT:NORMAL_LOOT).find(t=>(threshold+=t.weight)>roll).rarity,pool=equipmentDropPool(level,rarity),item=pool[Math.floor(lootRoll(random)*pool.length)];if(item)drops.push({id:item.id,amount:1});}}return drops;}
 function minibossDrops(members,random=Math.random){return equipmentDrops(members.filter(m=>root.RemnantWorld.FOES[m.type]?.rank==='miniboss'),random);}
 function minibossLootSummary(members){const f=members.map(m=>root.RemnantWorld.FOES[m.type]).find(f=>f?.rank==='miniboss');if(!f)return '';return `Miniboss bảo đảm rơi 2–4 trang bị Uncommon–Legendary, lấy bậc cao nhất của từng loại không vượt Lv${f.bossLevel}; có thể thuộc bất kỳ class nào. Quái hộ vệ có tỷ lệ rơi trang bị riêng như quái thường.`;}
 function buy(p,id){normalize(p);if(id===RECALL_ITEM.id){if(p.relz<RECALL_ITEM.price||p.recallStones>=MAX_COUNT)return false;p.relz-=RECALL_ITEM.price;p.recallStones++;return true;}const i=ITEMS[id];if(!i||i.food||p.relz<i.price||p.consumables[id]>=MAX_COUNT)return false;p.relz-=i.price;p.consumables[id]++;return true;}
@@ -3095,7 +3097,7 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const $=s=>document.qu
   render();
  }
  return {inventory,shop,tombExchange,crafting,disassembly,enhancement,preparation};}
-root.RemnantEconomy={OMNI_TELEPORT_ITEM,testTeleportDestinations,omniTeleportDetails,materialSellPrice,FOODS,COOKING_DROPS,PREPARATION_RECIPES,preparationUnlocked,preparationReason,prepare,tombChestLoot,tombBattleLoot,tombExchangeRequirements,exchangeTombGear,grantLoot,lootHTML,COACH_FARE,RECALL_ITEM,COMPANION_TOKEN,awardStarterToken,companionTokenDetails,recallTarget,recallUseReason,coachTravelReason,recallDetails,KNOWLEDGE_SCROLLS,SCROLL_DROP_RATES,scrollDrops,addScrolls,scrollDetails,ITEMS,MATERIAL_PRICES,COMBINE_COSTS,COMBINE_RECIPES,combineReason,combine,CRAFT_RARITIES,CRAFT_LEVEL_GROUPS,CRAFT_COSTS,craftRecipes,weaponRecipes,TRANSFER_COST,refine,refundFor,enhancementPreview,enhanceReason,enhance,transferReason,transferEnhancement,DISASSEMBLY_TIERS,disassemblyMaterials,disassembleReason,disassemble,craftChances,craftReason,craft,MATERIAL_DROPS,materialDrops,materialDetails,MAX_RELZ,normalize,format,walletHTML,itemHTML,gearHTML,gearSellPrice,NORMAL_GEAR_DROP_CHANCE,NORMAL_LOOT,MINIBOSS_LOOT,equipmentDropPool,equipmentDrops,minibossDrops,minibossLootSummary,buy,buyGear,sell,itemUseReason,assign,ability,consume,reward,inventoryEntries,createUI};
+root.RemnantEconomy={TOMB_BATTLE,MINIBOSS_GEAR_COUNT,OMNI_TELEPORT_ITEM,testTeleportDestinations,omniTeleportDetails,materialSellPrice,FOODS,COOKING_DROPS,PREPARATION_RECIPES,preparationUnlocked,preparationReason,prepare,tombChestLoot,tombBattleLoot,tombExchangeRequirements,exchangeTombGear,grantLoot,lootHTML,COACH_FARE,RECALL_ITEM,COMPANION_TOKEN,awardStarterToken,companionTokenDetails,recallTarget,recallUseReason,coachTravelReason,recallDetails,KNOWLEDGE_SCROLLS,SCROLL_DROP_RATES,scrollDrops,addScrolls,scrollDetails,ITEMS,MATERIAL_PRICES,COMBINE_COSTS,COMBINE_RECIPES,combineReason,combine,CRAFT_RARITIES,CRAFT_LEVEL_GROUPS,CRAFT_COSTS,craftRecipes,weaponRecipes,TRANSFER_COST,refine,refundFor,enhancementPreview,enhanceReason,enhance,transferReason,transferEnhancement,DISASSEMBLY_TIERS,disassemblyMaterials,disassembleReason,disassemble,craftChances,craftReason,craft,MATERIAL_DROPS,materialDrops,materialDetails,MAX_RELZ,normalize,format,walletHTML,itemHTML,gearHTML,gearSellPrice,NORMAL_GEAR_DROP_CHANCE,NORMAL_LOOT,MINIBOSS_LOOT,equipmentDropPool,equipmentDrops,minibossDrops,minibossLootSummary,buy,buyGear,sell,itemUseReason,assign,ability,consume,reward,inventoryEntries,createUI};
 })(globalThis);
 
 ;
@@ -6059,6 +6061,17 @@ root.RemnantCaster={D,syncEnergy,twins,healed,fields,touch,blocksSight,sequenceC
     if(!activeAnchor||hidden(activeAnchor))return hideTooltip();
     const rect=activeAnchor.getBoundingClientRect(),width=Math.min(activeAnchor.dataset.tooltipStyle==='item'?330:340,innerWidth-24);tooltip.style.width=width+'px';
     const height=Math.min(tooltip.offsetHeight||180,innerHeight-24),below=rect.bottom+10+height<=innerHeight-12;
+    // Keep the navigation row reachable while inspecting a skill or a drop.
+    const book=activeAnchor.closest('#bestiary');
+    if(book){
+      const tabs=book.querySelector('.bk-tabs').getBoundingClientRect();
+      if(height+20<=tabs.top){
+        tooltip.dataset.placement='above';
+        tooltip.style.left=Math.max(12,Math.min(rect.left+(rect.width-width)/2,innerWidth-width-12))+'px';
+        tooltip.style.top=(tabs.top-height-8)+'px';
+        return;
+      }
+    }
     tooltip.dataset.placement=below?'below':'above';tooltip.style.left=Math.max(12,Math.min(rect.left+rect.width/2-width/2,innerWidth-width-12))+'px';
     tooltip.style.top=Math.max(12,Math.min(below?rect.bottom+10:rect.top-height-10,innerHeight-height-12))+'px';
   }
@@ -7910,7 +7923,7 @@ for(const retired of [true,false]){
  chestLoot:(...args)=>root.RemnantEconomy.tombChestLoot(...args)
 });
 }
-root.RemnantWorld={bolspockGroups,chestReward,registerDungeon,dungeonStage,dungeonForNPC:id=>dungeons.get(id),invalidateCollision:zone=>collisionCache.delete(zone),registerZone,VALE_ID,VALE_MINIBOSS,TOMB_ID,TOMB_BOSS,TOMB_TOKEN,NIGHTMOON_TOKEN,ISAAC,tombCrossSection,tombStage,encounterForLevel,visitZone,MINIBOSS_RESPAWN_MS,minibossRemaining,encounterAvailable,defeatMiniboss,WIDTH,HEIGHT,STEP,MAWLES_QUEST_POINTS,QUEST_POINTS_BY_ZONE,MAWLES_CAVE,ZONE_LEVELS,ENCOUNTER_COUNTS,RESOURCE_COUNTS,NPC_QUOTES,FRONTIER_NPCS,FRONTIER_QUEST_POINTS,FRONTIER_QUEST_BOSS_POINT,FRONTIER_GATE,frontierBoundary,REGIONS,HARVEST_PLANTS,PRODUCE_BY_ZONE,COOKING_MATERIALS,COACHES,coachArrival,PORTALS,portalArrival,RESOURCES,MATERIALS,MATERIAL_FAMILIES,FOES,ZONES,MINIBOSS,TAXORR_MINIBOSS,MINIBOSSES,BOLSPOCK_MINIBOSS,FRONTIER_MINIBOSS,dimensions,zoneAccess,enemyStats,enemyXP,walkable,lineClear,pathTo,approach,normalize,collect,getZone,generateZone,regenerate};
+root.RemnantWorld={TOMB_FOES,ROAMING_TYPES,bolspockGroups,chestReward,registerDungeon,dungeonStage,dungeonForNPC:id=>dungeons.get(id),invalidateCollision:zone=>collisionCache.delete(zone),registerZone,VALE_ID,VALE_MINIBOSS,TOMB_ID,TOMB_BOSS,TOMB_TOKEN,NIGHTMOON_TOKEN,ISAAC,tombCrossSection,tombStage,encounterForLevel,visitZone,MINIBOSS_RESPAWN_MS,minibossRemaining,encounterAvailable,defeatMiniboss,WIDTH,HEIGHT,STEP,MAWLES_QUEST_POINTS,QUEST_POINTS_BY_ZONE,MAWLES_CAVE,ZONE_LEVELS,ENCOUNTER_COUNTS,RESOURCE_COUNTS,NPC_QUOTES,FRONTIER_NPCS,FRONTIER_QUEST_POINTS,FRONTIER_QUEST_BOSS_POINT,FRONTIER_GATE,frontierBoundary,REGIONS,HARVEST_PLANTS,PRODUCE_BY_ZONE,COOKING_MATERIALS,COACHES,coachArrival,PORTALS,portalArrival,RESOURCES,MATERIALS,MATERIAL_FAMILIES,FOES,ZONES,MINIBOSS,TAXORR_MINIBOSS,MINIBOSSES,BOLSPOCK_MINIBOSS,FRONTIER_MINIBOSS,dimensions,zoneAccess,enemyStats,enemyXP,walkable,lineClear,pathTo,approach,normalize,collect,getZone,generateZone,regenerate};
 })(globalThis);
 
 ;
@@ -13527,10 +13540,12 @@ function gear(level,grades,random){
  const pick=list=>list[Math.floor(random()*list.length)];
  return item(pick(E.equipmentDropPool(level,pick(grades))).id,1,'gear');
 }
+const battleRewards={tokens:[1,2],bossTokens:[7,10],tokenChance:.4,gearChance:.65,gear:[1,3],
+ grades:['Uncommon','Uncommon','Rare','Rare','Epic','Legendary']};
 function battleLoot(level,chief,pack,random=Math.random){
  const roll=(a,b)=>root.RemnantRules.rollInt(a,b,random),drops=[];
- if(chief||random()<.4)drops.push(item(W.NIGHTMOON_TOKEN,chief?roll(7,10):roll(1,2)));
- if(chief&&random()<.65)for(let n=roll(1,3);n;n--)drops.push(gear(level,['Uncommon','Uncommon','Rare','Rare','Epic','Legendary'],random));
+ if(chief||random()<battleRewards.tokenChance)drops.push(item(W.NIGHTMOON_TOKEN,roll(...(chief?battleRewards.bossTokens:battleRewards.tokens))));
+ if(chief&&random()<battleRewards.gearChance)for(let n=roll(...battleRewards.gear);n;n--)drops.push(gear(level,battleRewards.grades,random));
  return drops;
 }
 function chestLoot(level,grade,random){
@@ -13583,7 +13598,7 @@ function statusItem(s,now){
 const flow={fresh,tick,use,ready,status,statusItem,opened,gates,switches};
 const sewer=W.registerDungeon({
  slug:'sewer',minLevel:50,entryNpc:'justin',insideNpc:'justin-sewer',shop:'isaac',xp:1.15,relz:1.8,fixedRewards:true,flow,
- boss,bossArena:'factory-control-command',battleLoot,chestLoot,
+ boss,bossArena:'factory-control-command',battleLoot,battleRewards,chestLoot,
  zone:{name:'Đường Cống Ngầm',subtitle:'Trạm điều áp Veyrath',width:50,height:42,color:'#477a82',spawn:{x:25,y:38.4},
   floorAreas:areas.map(([x,y,w,h])=>({x,y,w,h})),
   npcs:[{...npc,id:'justin-sewer',x:21.2,y:36.6,quote:'Kéo cần gạt để mở cửa. Hai bảng điều áp phải được bật cách nhau không quá mười phút. Ta có thuốc nếu ngươi cần.'}],
@@ -13886,6 +13901,336 @@ function draw(g,town,a,now,still){
  g.restore();
 }
 root.RemnantTownLife={prepare,collect,draw};
+})(globalThis);
+
+;
+/* bestiary.js */
+// The book lives in the map overlay. A species has one kill counter, even
+// when it appears in several regions with different levels and loot.
+(function(root){
+'use strict';
+const W=root.RemnantWorld,R=root.RemnantRules,E=root.RemnantEconomy,art=root.RemnantActors;
+const esc=R.escapeHTML,canonical=id=>id==='lake-tomb'?W.TOMB_ID:id;
+const num=n=>Number(n||0).toLocaleString('vi-VN',{maximumFractionDigits:2});
+const percent=n=>num(n*100)+'%',span=(a,b)=>a===b?String(a):a+'–'+b;
+const fold=s=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/đ/g,'d').trim();
+const lore={
+ wolf:'Dưới những tán cây dày, sói Irrowa lần theo mùi của đoàn lữ hành từ lúc trời còn sáng.',
+ bandit:'Dọc lối mòn có những cành cây bị bẻ ngang. Đó là dấu hiệu bọn cướp để lại cho đồng bọn.',
+ archer:'Sau ngày bị trục xuất, những tay cung năm xưa của thành đã tìm được chỗ ẩn mình giữa rừng già.',
+ shaman:'Khói thảo mộc lẫn trong sương sớm thường báo hiệu một pháp sư đang ở rất gần.',
+ alpha:'Lính gác kể rằng tiếng tru đầu tiên của Vargan luôn vang lên từ phía trước. Đến tiếng tru thứ hai, cả bầy đã ở sau lưng người lữ khách.',
+ bat:'Giữa màn đêm, đôi tai nhọn của chúng vẫn nghe rõ cả tiếng giày chạm đất.',
+ crocodile:'Có những khúc gỗ trên đầm lầy vẫn lặng lẽ trôi ngược dòng nước.',
+ lumberjack:'Mỗi nhát bổ lại làm kinh động lũ chim. Từ lâu những thân cây đã chẳng còn là mục tiêu duy nhất của chúng.',
+ darktree:'Những chiếc rễ đen ngòm bò dưới lớp bùn, lần theo từng gợn sóng trên mặt đầm.',
+ krokk:'Trên bờ đầm còn in hai vệt sâu. Đó là nơi Krokk từng kéo cả một chiếc bè xuống nước.',
+ bird:'Từ trên cao, đàn chim nhẫn nại lượn vòng quanh những đoàn tiếp viện.',
+ poisonSoldier:'Dưới lớp giáp đã xỉn màu, người lính vẫn bước theo nhịp trống trận từ nhiều năm trước.',
+ darkSorcerer:'Chẳng ai nhận ra lời nguyền giữa những câu kinh quen thuộc cho đến khi ngọn đuốc cuối cùng tắt lịm.',
+ racule:'Khi đôi cánh của Racule mở rộng trên hậu tuyến, lính gác thường tưởng trời vừa nổi giông.',
+ frontierThief:'Gã thuộc lòng từng phiên đổi gác và cả tiếng bước chân của từng người lính nơi biên ải.',
+ frontierInfantry:'Chiếc khiên của hắn còn mang những vết chém từ trận chiến giành tiền đồn.',
+ frontierArcher:'Chỉ một thoáng ánh kim giữa bụi gai đủ khiến cả đoàn quân tìm chỗ nấp.',
+ leopard:'Những đốm lông lẫn trong cỏ úa khiến con mồi khó nhận ra nó đã áp sát.',
+ bearCub:'Tiếng gầm còn non nớt của gấu con luôn được đáp lại bằng một âm thanh trầm hơn.',
+ greatBear:'Dân biên giới biết phải quay đầu khi thấy vết móng cào cao quá đầu người trên thân cây.',
+ flowerchomper:'Giữa thung lũng đầy hoa, vài cánh sen khép lại ngay cả lúc nắng đang lên.',
+ silverlion:'Bờm bạc bắt ánh trăng khiến người đi đường dễ lầm nó với một dải sương mỏng.',
+ monkey:'Nó thường rời đỉnh núi từ khi trời còn mờ sương để giành lấy những quả chín đầu mùa.',
+ venomCobra:'Tiếng nước đổ át đi tiếng rít của con rắn lớn đang cuộn mình sau thác.',
+ caveApe:'Từ những gờ đá trơn trượt, bầy hầu dõi theo ánh đuốc của khách lạ.',
+ caveBear:'Mật ong vương trên vách đá là dấu vết quen thuộc của loài gấu sống trong hang.',
+ venomSpider:'Tơ mảnh giăng ngang dòng nước chỉ hiện ra khi có giọt sương đọng lại.',
+ venomScorpion:'Đuôi cong của nó lấp ló sau những mảnh đá vỡ dưới đáy hang.',
+ shadowLeopard:'Chỉ đôi mắt sáng hé lộ dáng báo đen giữa những bóng cây chồng lên nhau.',
+ blackWolf:'Một tiếng tru ngắn vang lên giữa cốc, rồi những bụi cỏ quanh con mồi cùng lay động.',
+ mutantCrab:'Lớp mai phủ rêu trông như đá ven suối cho đến khi hai chiếc càng khổng lồ mở ra.',
+ stormRaptor:'Luồng gió mạnh từ đôi cánh khiến lá khô cuộn thành những vòng xoáy nhỏ dưới chân nó.',
+ littleScorpion:'Từng đàn bọ cạp nhỏ trú dưới những phiến đá nóng ran giữa cốc.',
+ greatScorpion:'Dấu đuôi kéo dài trên đất dẫn tới nơi cả đàn bọ cạp bảo vệ con đầu đàn.',
+ tombDigger:'Kẻ đào mộ vẫn gõ vào từng viên đá, lắng nghe tiếng vọng của những căn phòng rỗng.',
+ tombMage:'Những dòng chữ khắc trên vách mộ đã dạy hắn nhiều hơn tất cả sách vở từng mang theo.',
+ tombBrawler:'Hắn canh lối xuống mộ, thu phí của bất cứ ai còn giữ được túi tiền.',
+ tombThief:'Một tiếng khóa bật rất khẽ giữa lòng mộ là dấu hiệu duy nhất hắn vừa đi qua.',
+ tattankhamun:'Qua bao thế kỷ, lời thề bảo vệ lăng mộ vẫn giữ vị vua cổ thức giấc trong bóng tối.',
+ tombMummy:'Theo lời gọi của Tattankhamun, những dải vải liệm cũ lại quấn quanh bộ xương người canh mộ.',
+ ironBoar:'Cặp nanh cứng như thép để lại những đường cày sâu trên nền đất khô cằn.',
+ ashVulture:'Từ những cột khói xám, đàn kền kền sà xuống khi phát hiện chuyển động bên dưới.',
+ lostSentinel:'Không còn ai ra lệnh, người lính vẫn tuần tra con đường đã bị bỏ hoang.',
+ waterEffigy:'Nước rỉ ra từ những vết nứt trên thân tượng rồi chảy ngược về viên lõi.',
+ vaulden:'Tiếng còi của Vaulden vẫn vang đúng giờ đổi ca, dù trạm gác đã vắng người từ lâu.',
+ hydraulicMachine:'Từng nhịp bơm đều đặn giữ cho cỗ máy này hoạt động suốt những năm nhà máy đóng cửa.',
+ madMachine:'Một lệnh lỗi lặp đi lặp lại khiến nó lao vào bất cứ thứ gì cản đường.',
+ arcaneMachine:'Ánh sáng từ lõi ma thuật vẫn hắt qua các khe nối đã hoen gỉ.',
+ scrapMachine:'Mỗi lần hỏng hóc, nó lại tự vá mình bằng những linh kiện nhặt được.',
+ mutantHound:'Nó vẫn nhớ tiếng chuông báo ca và đường tắt qua những ống dẫn hơi.',
+ primordialMachine:'Bên dưới lớp vỏ sần sùi là mẫu động cơ đầu tiên của cả dây chuyền.',
+ electricPython:'Loài trăn này thường cuộn quanh đường dây dẫn, hút lấy dòng điện còn sót lại.',
+ mutantSpider:'Những sợi tơ của nó đan xen với dây cáp trên trần phòng điều khiển.',
+ failedSubject:'Sau tấm kính nứt của buồng thí nghiệm, đôi mắt ấy vẫn dõi theo người qua lại.',
+ bronzeAutomaton:'Thân đồng đã ngả màu, nhưng mệnh lệnh bảo vệ trung tâm điều khiển vẫn còn nguyên.',
+ transcendentMachine:'Mọi dây dẫn trong phòng đều hội tụ về cỗ máy từng điều hành cả nhà máy.',
+ westTamer:'Chỉ một cái nghiêng đầu của người thuần thú cũng đủ để con sói bên cạnh đổi hướng.',
+ westHexer:'Người gác trạm kể rằng bùa chú của hắn khiến ngọn đèn dầu lụi dần ngay giữa ban ngày.',
+ westBreaker:'Sau mỗi cú đánh, nhịp thở của gã lại dồn dập hơn trước.',
+ waterServo:'Nó tích nước trong khoang kín rồi phóng ra thành từng tia có áp lực cao.',
+ boreServo:'Mũi khoan từng dùng để phá đá mở đường cống giờ quay về phía người lạ.',
+ shortServo:'Tia lửa xanh nhảy qua những mối nối ẩm ướt mỗi khi bộ máy khởi động.',
+ magnetServo:'Đinh ốc rơi trên sàn rung lên báo hiệu cỗ máy từ tính đang đến gần.',
+ metalWarden:'Sau cánh cửa cuối đường cống, người gác bằng kim loại vẫn giữ tay trên cần điều áp.'
+};
+function initialize(p){
+ if(p.bestiary&&typeof p.bestiary==='object'&&!Array.isArray(p.bestiary))return p.bestiary;
+ const counts=p.bestiary={},w=p.world;
+ if(!w)return counts;
+ // Only evidence retained by legacy saves. Never redistribute aggregate achievement counts.
+ for(const [id,boss] of Object.entries(W.MINIBOSSES))if(w.minibossRespawnAt?.[id]>0)counts[boss.members[0].type]=1;
+ if(W.ZONES[w.zoneId]&&Array.isArray(w.defeated)){
+  for(const e of W.getZone(w).encounters)if(!e.miniboss&&w.defeated.includes(e.id))
+   for(const m of e.members)counts[m.type]=(counts[m.type]||0)+1;
+ }
+ return counts;
+}
+const kills=(counts,type)=>Number.isSafeInteger(counts[type])&&counts[type]>0?counts[type]:0;
+function victory(p,e,enemies=[]){
+ if(!e?.zoneId||e.ranked||!W.ZONES[e.zoneId])return;
+ const counts=initialize(p);
+ function add(type){if(Object.hasOwn(W.FOES,type))counts[type]=kills(counts,type)+1;}
+ for(const m of e.members)add(m.type);
+ for(const u of enemies)if(u.defeatedInCombat&&u.summonerId&&u.foeType==='tombMummy')add(u.foeType);
+}
+function catalog(){
+ const areas=[];
+ for(const z of Object.values(W.ZONES)){
+  if(z.dungeon?.retired||!z.encounters.length)continue;
+  const entries=new Map();
+  function include(type,min,max=min){
+   const entry=entries.get(type)||{type,min,max,zone:z};
+   entry.min=Math.min(min,entry.min);entry.max=Math.max(max,entry.max);
+   entries.set(type,entry);
+  }
+  for(const group of z.encounters)for(const m of group.members){
+   const f=W.FOES[m.type];
+   if(z.dungeon)include(m.type,z.minLevel,z.maxLevel);
+   else if(!group.miniboss&&f.minLevel)include(m.type,f.minLevel,f.maxLevel);
+   else include(m.type,m.level);
+  }
+  for(const [type,min] of Object.entries(W.ROAMING_TYPES[z.id]||{}))include(type,min,W.FOES[type].maxLevel||z.maxLevel);
+  if(z.id===W.TOMB_ID)for(const type of [...W.TOMB_FOES,'tombMummy'])include(type,z.minLevel,z.maxLevel);
+  const list=[...entries.values()].sort((a,b)=>!!W.FOES[a.type].rank-!!W.FOES[b.type].rank||a.min-b.min);
+  areas.push({zone:z,list});
+ }
+ return areas.sort((a,b)=>a.zone.minLevel-b.zone.minLevel);
+}
+function visited(p,state,id){
+ const known=k=>state.zoneId===k||state.seeds?.[k]>0||p.achievements?.[k]===1;
+ return known(id)||id===W.TOMB_ID&&known('lake-tomb');
+}
+// Probabilities are per enemy, except the clearly labelled group rewards.
+function drops({zone,type},level){
+ const rows=[],boss=zone.dungeon?.boss===type,mini=W.FOES[type].rank==='miniboss';
+ const material=(id,min,max,chance=1,group=false)=>rows.push({id,name:W.MATERIALS[id].name,quantity:span(min,max),chance,group});
+ const scroll=(tier,chance)=>{const id='knowledge-scroll-'+tier;rows.push({id,name:E.KNOWLEDGE_SCROLLS[id].name,quantity:'1',chance,scroll:true});};
+ const equipment=(quantity,chance,weights)=>rows.push({name:'Trang bị ngẫu nhiên · Tối đa Lv.'+level,quantity,chance,weights});
+ if(type==='tombMummy')return rows;
+ if(!zone.dungeon){
+  equipment(mini?span(...E.MINIBOSS_GEAR_COUNT):'1',mini?1:E.NORMAL_GEAR_DROP_CHANCE,mini?E.MINIBOSS_LOOT:E.NORMAL_LOOT);
+ }else if(zone.id===W.TOMB_ID){
+  const r=E.TOMB_BATTLE;
+  material(W.TOMB_TOKEN,...(boss?r.bossTokens:r.tokens),1,true);
+  if(boss){
+   equipment(span(...r.gear),1,E.MINIBOSS_LOOT);
+   rows.push({name:'Cuộn Sách Tri Thức cấp '+span(...r.tiers),id:'knowledge-scroll-3',scroll:true,quantity:span(...r.scrolls),chance:1,tip:'Các cấp có tỉ lệ ngang nhau cho mỗi cuộn.'});
+  }
+ }else if(zone.dungeon.slug==='sewer'){
+  const r=zone.dungeon.battleRewards;
+  material(W.NIGHTMOON_TOKEN,...(boss?r.bossTokens:r.tokens),boss?1:r.tokenChance,true);
+  if(boss)equipment(span(...r.gear),r.gearChance,[...new Set(r.grades)].map(rarity=>({
+   rarity,weight:100*r.grades.filter(v=>v===rarity).length/r.grades.length
+  })));
+ }
+ for(const rule of [...[].concat(E.MATERIAL_DROPS[type]||[]),...(E.COOKING_DROPS[type]||[])]){
+  if(rule.zone!==zone.id)continue;
+  // A choice may contain both materials. Display the marginal chance for each.
+  const choices=rule.choices||[rule.id];
+  for(const id of new Set(choices.flat())){
+   const hits=choices.filter(option=>[].concat(option).includes(id)).length;
+   material(id,rule.min||1,rule.max||3,(rule.chance??1)*hits/choices.length);
+  }
+ }
+ if(type==='vaulden')for(const id of ['fish','water-spirit'])material(id,2,5,.65);
+ if(!zone.dungeon)E.SCROLL_DROP_RATES[mini?'miniboss':'normal'].forEach((chance,i)=>scroll(i+1,chance));
+ return rows;
+}
+function dropHTML(entry,level){
+ const rows=drops(entry,level),I=root.RemnantItemArt;
+ if(!rows.length)return '<p>Quái triệu hồi không rơi vật phẩm riêng.</p>';
+ return '<div class="bk-rewards"><div><b>Vật phẩm</b><span>Số lượng</span><strong>Tỉ lệ rơi</strong></div>'+rows.map(r=>{
+  const icon=r.weights?'<i class="bk-gear"></i>':r.scroll?I.consumable(r.id):I.material(r.id);
+  const tip=r.weights?'Tỉ lệ cho mỗi món<br>'+r.weights.map(o=>esc(o.rarity)+' · '+num(o.weight)+'%').join('<br>'):r.tip;
+  return `<div ${tip?`tabindex="0" data-tooltip-static data-tooltip="${esc(r.name)}" data-tooltip-heading="${esc(r.name)}" data-tooltip-html="${esc(tip)}"`:''}><b>${icon}<span>${esc(r.name)}${r.group?' · Mỗi trận':''}${tip?'　ⓘ':''}</span></b><span>${r.quantity}</span><strong>${percent(r.chance)}</strong></div>`;
+ }).join('')+'</div>';
+}
+function statsHTML(unit){
+ const fields=[['health','Máu'],['energy','Năng lượng'],['strength','Sức mạnh'],['innerPower','Nội lực'],
+ ['armor','Giáp'],['magicResist','Kháng Phép'],['accuracy','Chính xác'],['evasion','Né tránh'],
+ ['critChance','Tỉ lệ chí mạng','%'],['critDamage','Sát thương chí mạng','%'],['agility','Nhanh nhẹn'],['internalEnergy','Nội năng'],
+ ['move','Di chuyển',' m'],['range','Tầm đánh',' m'],['damageReduction','Giảm thương','%'],['omniVamp','Hút máu toàn phần','%']];
+ return '<div class="bk-stats">'+fields.map(([key,name,suffix=''])=>`<div>${name}<b>${num(unit[key])}${suffix}</b></div>`).join('')+'</div><small>Chỉ số cơ bản trước điều chỉnh theo quy mô nhóm và tổ đội.</small>';
+}
+function overview(entry,unit){
+ const kit=root.RemnantNPCSkills.kit(unit);
+ return `<p>${esc(lore[entry.type]||unit.role)}</p><h4>KỸ NĂNG</h4><div class="bk-skills">${kit.map(s=>{
+  const title=esc(s.name),html=esc(R.skillMetaHTML(s)+R.skillBodyHTML(s,unit));
+  return `<span tabindex="0" data-tooltip-static data-tooltip="${title}" data-tooltip-heading="${title}" data-tooltip-html="${html}"><span class="encounter-skill">${R.skillIconHTML(s)}</span>${title}</span>`;
+ }).join('')}</div>`;
+}
+const scenes={irrowa:0,taxorr:1,bolspock:2,frontier:4,mawles:1,'mawles-cave':6,'mawles-cave-depths':6,'beast-vale':0,veyrath:4,'west-relay':1,[W.TOMB_ID]:7};
+const tabs=['Tổng quan','Chỉ số','Vật phẩm rơi'];
+const levelText=e=>'Lv.'+span(e.min,e.max);
+const tag=e=>({miniboss:'Miniboss',boss:'Boss'})[W.FOES[e.type].rank]||(e.type==='tombMummy'?'Triệu hồi':'');
+function create(mini,bridge,current,renderMap){
+ const $=s=>mini.querySelector(s),host=$('#bestiary'),dialog=$('.minimap-dialog');
+ const map=$('#bk-region'),openButton=$('#bk-open'),mapButton=$('#bk-map');
+ const mobile=root.matchMedia('(max-width: 780px)');
+ let areas,selected,level,tab,mark,expanded,frame=0,counts,entries;
+ function showMap(type){
+  dialog.scrollTop=0;
+  cancelAnimationFrame(frame);
+  mark=type;host.hidden=true;map.hidden=false;dialog.classList.remove('bk-wide');
+  openButton.setAttribute('aria-pressed','false');mapButton.setAttribute('aria-pressed','true');
+  $('#bk-total').textContent='';host.replaceChildren();
+  mini.setAttribute('aria-label','Bản đồ khu vực');
+  if(type!==undefined){renderMap();mapButton.focus();}
+ }
+ function available(type){
+  const {zone,state}=current();
+  return zone.encounters.some(e=>e.members.some(m=>m.type===type)&&W.encounterAvailable(state,zone.id,e));
+ }
+ function open(){
+  if(!host.hidden)return;
+  dialog.scrollTop=0;
+  const p=bridge.profile(),{zone,state}=current();
+  areas??=catalog();counts=initialize(p);selected=null;tab=0;
+  entries=areas.map(a=>visited(p,state,a.zone.id)?a:null);
+  const first=entries.find(a=>a?.zone.id===canonical(zone.id))||entries.find(Boolean);
+  expanded=new Set(first?[first.zone.id]:[]);
+  const types=new Set(areas.flatMap(a=>a.list.map(e=>e.type)));
+  $('#bk-total').textContent='Đã mở　'+[...types].filter(t=>kills(counts,t)).length+' / '+types.size+' loài';
+  mini.setAttribute('aria-label','Bách Khoa Quái Vật');
+  host.hidden=false;map.hidden=true;dialog.classList.add('bk-wide');
+  openButton.setAttribute('aria-pressed','true');mapButton.setAttribute('aria-pressed','false');
+  host.className='';
+  host.innerHTML=`<div class="bk-index"><input type="search" autocomplete="off" aria-label="Tìm quái hoặc vật phẩm rơi" placeholder="Tìm quái hoặc vật phẩm rơi"><div class="bk-list"></div></div><div class="bk-detail"></div>`;
+  if(first)choose(first.list.find(e=>kills(counts,e.type))||first.list[0],false);
+  else $('.bk-detail').innerHTML='<div class="bk-empty">Đến một khu vực có quái vật để bắt đầu khám phá.</div>';
+  drawList();
+ }
+ function drawList(){
+  const list=$('.bk-list'),term=fold($('.bk-index input').value),y=list.scrollTop;
+  list.innerHTML=entries.map(a=>{
+   if(!a)return term?'':'<div class="bk-secret"><span>◇　???</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 10H19V21H5ZM8 10V7A4 4 0 0 1 16 7V10M12 15V17"/></svg></div>';
+   const {zone,list}=a,n=list.filter(e=>kills(counts,e.type)).length;
+   const matches=term?list.filter(e=>kills(counts,e.type)&&[W.FOES[e.type].name,zone.name,...drops(e,e.min).map(r=>r.name)].some(s=>fold(s).includes(term))):list;
+   if(!matches.length)return '';
+   const visible=!!term||expanded.has(zone.id);
+   const heading=`<button data-region="${zone.id}" aria-expanded="${visible}" ${term?'disabled':''}><span>${n===list.length?'✓':'◇'}　${esc(zone.name)}</span><b>${n} / ${list.length}</b>${visible?'⌄':'›'}</button>`;
+   return heading+(visible?matches.map(e=>{
+    const known=kills(counts,e.type),name=known?W.FOES[e.type].name.split(' — ')[0]:'???';
+    const portrait=known?art.html(W.enemyStats({type:e.type,level:e.min})):'?';
+    return `<button data-entry="${zone.id}/${list.indexOf(e)}" aria-pressed="${selected===e}"><span class="foe-avatar">${portrait}</span><span>${esc(name)}${known?`<small>${levelText(e)}${tag(e)?' · '+tag(e):''}</small>`:''}</span>›</button>`;
+   }).join(''):'');
+  }).join('')||'<p>Không tìm thấy trong các hồ sơ đã mở.</p>';
+  list.scrollTop=y;
+ }
+ function animate(unit){
+  cancelAnimationFrame(frame);
+  const canvas=$('.bk-actor');
+  if(!canvas||!canvas.getClientRects().length)return;
+  const g=canvas.getContext('2d');
+  // Reserve the whole wing stroke above the flying sprites' ground anchor.
+  const height=['bat','stormRaptor','ashVulture','racule'].includes(unit.foeType)?238:unit.species==='wolf'?280:302;
+  let last=-Infinity;
+  function draw(now){
+   if(!canvas.isConnected||mini.hidden||!canvas.getClientRects().length)return;
+   if(now-last>=60){
+    last=now;g.clearRect(0,0,canvas.width,canvas.height);
+    art.draw(g,unit,255,362,height,now);
+   }
+   frame=requestAnimationFrame(draw);
+  }
+  frame=requestAnimationFrame(draw);
+ }
+ function choose(e,detail=true){
+  cancelAnimationFrame(frame);selected=e;tab=0;
+  const {zone,state}=current(),p=bridge.profile(),known=kills(counts,e.type);
+  const local=canonical(zone.id)===e.zone.id,scene=scenes[e.zone.id]??(e.zone.dungeon?6:5);
+  level=Math.max(e.min,Math.min(e.max,local&&state.tombLevel||p.level||1));
+  host.classList.toggle('bk-page',detail);
+  const [name,sub]=known?W.FOES[e.type].name.split(' — '):['???'];
+  const adjustable=known&&e.min!==e.max;
+  const step=adjustable?'<div class="bk-level"><button aria-label="Giảm cấp xem trước" data-step="-1">−</button><label>Lv.<input type="number" aria-label="Cấp xem trước"></label><button aria-label="Tăng cấp xem trước" data-step="1">+</button></div>':'';
+  const header=`<header class="bk-hero" style="--scene-x:${scene%3*50}%;--scene-y:${Math.floor(scene/3)*50}%">
+   <div>${known?`<strong>${tag(e)||'Quái thường'}　·　${tag(e)==='Boss'?'Lv.'+level:levelText(e)}</strong>`:''}
+   <h3>${esc(name)}</h3>${sub?`<b>${esc(sub)}</b>`:''}<small>⌖　${esc(e.zone.name)}</small>${step}</div>
+   ${known?'<canvas class="bk-actor" width="510" height="414" aria-hidden="true"></canvas>':'<div class="bk-question">?</div>'}</header>`;
+  const pin=known&&local&&available(e.type);
+  $('.bk-detail').innerHTML=`<button class="bk-back">←　Danh sách quái</button><article>${header}
+   ${known?`<div class="bk-tabs">${tabs.map((t,i)=>`<button data-panel="${i}">${t}</button>`).join('')}</div><div class="bk-content"></div>
+   <footer><div>Đã hạ gục　<b>${num(known)} lần</b></div>${pin?'<button class="bk-mark">⚑　Đánh dấu trên bản đồ</button>':`<small>${local?'Chưa có bãi quái khả dụng':'Đến khu vực này để đánh dấu'}</small>`}</footer>`:
+   '<div class="bk-empty"><b>Trang chưa mở khóa</b>Đánh bại quái vật này lần đầu để mở hồ sơ.</div>'}</article>`;
+  if(known&&(!mobile.matches||detail))renderPanel(true);
+  if(mobile.matches&&detail){dialog.scrollTop=0;$('.bk-back').focus({preventScroll:true});}
+ }
+ function renderPanel(updateActor=false){
+  const u=W.enemyStats({type:selected.type,level});
+  if($('.bk-level')){
+   Object.assign($('.bk-level input'),{min:selected.min,max:selected.max,value:level});
+   $('[data-step="-1"]').disabled=level<=selected.min;
+   $('[data-step="1"]').disabled=level>=selected.max;
+   if(tag(selected)==='Boss')$('.bk-hero strong').textContent='Boss　·　Lv.'+level;
+  }
+  mini.querySelectorAll('[data-panel]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.panel===tab)));
+  const panel=$('.bk-content');
+  panel.innerHTML=tab===0?overview(selected,u):tab===1?statsHTML(u):dropHTML(selected,level);
+  panel.scrollTop=0;
+  if(!root.matchMedia('(prefers-reduced-motion: reduce)').matches)
+   panel.animate([{opacity:.3,transform:'translateX(8px)'},{opacity:1,transform:'none'}],{duration:190,easing:'ease-out'});
+  if(updateActor)animate(u);
+ }
+ host.addEventListener('input',event=>{
+  if(event.target.matches('.bk-index input')){drawList();$('.bk-list').scrollTop=0;}
+ });
+ host.addEventListener('change',event=>{
+  if(!event.target.matches('.bk-level input'))return;
+  const input=event.target.valueAsNumber;
+  if(Number.isInteger(input))level=Math.max(selected.min,Math.min(selected.max,input));
+  renderPanel();
+ });
+ host.addEventListener('click',event=>{
+  const b=event.target.closest('button');if(!b)return;
+  const {region,entry,panel,step}=b.dataset;
+  if(region){
+   if(expanded.has(region))expanded.delete(region);else expanded.add(region);
+   drawList();$(`[data-region="${region}"]`).focus({preventScroll:true});
+  }else if(entry){
+   const [id,index]=entry.split('/'),e=entries.find(a=>a?.zone.id===id).list[index];
+   mini.querySelectorAll('[data-entry]').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));
+   choose(e);
+  }else if(panel!==undefined){tab=+panel;renderPanel();}
+  else if(step){level=Math.max(selected.min,Math.min(selected.max,level+Number(step)));renderPanel();}
+  else if(b.matches('.bk-mark'))showMap(selected.type);
+  else if(b.matches('.bk-back')){
+   host.classList.remove('bk-page');$('[data-entry][aria-pressed="true"]')?.focus({preventScroll:true});
+  }
+ });
+ mobile.addEventListener('change',()=>{if(!mini.hidden&&!host.hidden&&$('.bk-actor'))renderPanel(true);});
+ openButton.addEventListener('click',open);
+ mapButton.addEventListener('click',()=>showMap(null));
+ return {reset:()=>showMap(undefined),marked:e=>mark&&e.members.some(m=>m.type===mark)};
+}
+root.RemnantBestiary={create,initialize,victory,catalog,visited,drops,lore};
 })(globalThis);
 
 ;
@@ -14342,9 +14687,10 @@ function create(bridge){
   const {color,title,action}=pointInfo(e);
   return `<button type="button" class="mini-marker mini-questpoint" style="left:${e.x/d.width*100}%;top:${e.y/d.height*100}%;--pin-color:${color}" data-mini-point="${esc(e.id)}" data-tooltip-heading="${esc(title)}" data-tooltip="${esc(action)}" aria-label="${esc(title+' · '+action)}">${QUEST_PIN}</button>`;
  }
- function miniMarkup(){const d=W.dimensions(zone);const npc=zone.npcs.map(e=>{const mark=Q.marker(bridge.profile(),e.id);return `<button class="mini-marker mini-npc ${mark?'mini-quest':''}" style="left:${e.x/d.width*100}%;top:${e.y/d.height*100}%;${mark?`--quest-color:${mark.color}`:''}" data-mini-npc="${e.id}" ${mark?`data-quest-status="${mark.status}"`:''} data-tooltip="${mark?mark.label+' · ':''}Nhấn để đến gặp NPC." data-tooltip-heading="${esc(e.name)}" aria-label="${esc(e.name)}${mark?' · '+mark.label:''}">${mark?mark.symbol:''}</button>`;}).join('');const portals=(zone.portals||[]).map(e=>{const access=W.zoneAccess(bridge.profile(),e.destination);return `<button class="mini-marker mini-portal ${access.allowed?'':'portal-locked'}" style="left:${e.x/d.width*100}%;top:${e.y/d.height*100}%;--portal-color:${access.allowed?e.color:'#a6b2ac'}" data-mini-portal="${e.id}" aria-disabled="${!access.allowed}" data-tooltip-heading="${esc(e.name)}" data-tooltip="${esc(access.allowed?'Nhấn để đi tới cổng và dịch chuyển.':access.reason)}" aria-label="${esc(e.name)}">◎</button>`;}).join('');syncQuestBoss();const points=Q.worldPoints(bridge.profile(),zone.id).map(e=>miniPoint(e,d)).join('');const enemies=zone.encounters.filter(e=>W.encounterAvailable(state,zone.id,e)).map(e=>`<span class="mini-enemy ${e.miniboss?'mini-miniboss':''}" style="left:${e.x/d.width*100}%;top:${e.y/d.height*100}%" data-tooltip="${e.members.length} đối thủ · Lv.${e.members[0].level}" data-tooltip-heading="${esc(e.name)}" tabindex="0"></span>`).join('');const preview=root.RemnantWorldArt?.minimap(zone),shapes=preview?`<image href="${preview}" width="${d.width}" height="${d.height}" preserveAspectRatio="none"/>`:zone.obstacles.map(o=>o.r?`<circle cx="${o.x}" cy="${o.y}" r="${o.r*1.4}" fill="#416547"/>`:`<rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" fill="${o.type==='ruin'?'#8b8875':'#afa58b'}"/>`).join('');const v=viewport();return `<svg viewBox="0 0 ${d.width} ${d.height}" preserveAspectRatio="none" aria-hidden="true"><rect width="${d.width}" height="${d.height}" fill="${zone.id==='solgaard'?'#4c5a49':zone.id==='taxorr'?'#314c42':zone.id==='bolspock'?'#343a39':'#263f32'}"/><path d="${zone.id==='solgaard'?'M36 0V40M0 20H72':`M0 ${d.height-3}L${d.width} 8`}" fill="none" stroke="#ad9d6e" stroke-width="1.5" opacity=".6"/>${shapes}<rect x="${camera.x}" y="${camera.y}" width="${v.w}" height="${v.h}" fill="none" stroke="#f4e5ad" stroke-width=".25"/></svg>${npc}${portals}${points}${enemies}${(bridge.party?.positions(zone,performance.now())||[]).map(f=>`<span class="mini-friend" title="${esc(f.handle)}" style="left:${f.x/d.width*100}%;top:${f.y/d.height*100}%">${f.battle?'⚔':'●'}</span>`).join('')}<span class="mini-player" style="left:${player.x/d.width*100}%;top:${player.y/d.height*100}%" aria-label="Vị trí của bạn">◆</span>`;}
+ const book=root.RemnantBestiary.create(mini,bridge,()=>({state,zone}),renderMini);
+ function miniMarkup(){const d=W.dimensions(zone);const npc=zone.npcs.map(e=>{const mark=Q.marker(bridge.profile(),e.id);return `<button class="mini-marker mini-npc ${mark?'mini-quest':''}" style="left:${e.x/d.width*100}%;top:${e.y/d.height*100}%;${mark?`--quest-color:${mark.color}`:''}" data-mini-npc="${e.id}" ${mark?`data-quest-status="${mark.status}"`:''} data-tooltip="${mark?mark.label+' · ':''}Nhấn để đến gặp NPC." data-tooltip-heading="${esc(e.name)}" aria-label="${esc(e.name)}${mark?' · '+mark.label:''}">${mark?mark.symbol:''}</button>`;}).join('');const portals=(zone.portals||[]).map(e=>{const access=W.zoneAccess(bridge.profile(),e.destination);return `<button class="mini-marker mini-portal ${access.allowed?'':'portal-locked'}" style="left:${e.x/d.width*100}%;top:${e.y/d.height*100}%;--portal-color:${access.allowed?e.color:'#a6b2ac'}" data-mini-portal="${e.id}" aria-disabled="${!access.allowed}" data-tooltip-heading="${esc(e.name)}" data-tooltip="${esc(access.allowed?'Nhấn để đi tới cổng và dịch chuyển.':access.reason)}" aria-label="${esc(e.name)}">◎</button>`;}).join('');syncQuestBoss();const points=Q.worldPoints(bridge.profile(),zone.id).map(e=>miniPoint(e,d)).join('');const enemies=zone.encounters.filter(e=>W.encounterAvailable(state,zone.id,e)).map(e=>`<span class="mini-enemy ${book.marked(e)?'bk-pin ':''}${e.miniboss?'mini-miniboss':''}" style="left:${e.x/d.width*100}%;top:${e.y/d.height*100}%" data-tooltip="${e.members.length} đối thủ · Lv.${e.members[0].level}" data-tooltip-heading="${esc(e.name)}" tabindex="0"></span>`).join('');const preview=root.RemnantWorldArt?.minimap(zone),shapes=preview?`<image href="${preview}" width="${d.width}" height="${d.height}" preserveAspectRatio="none"/>`:zone.obstacles.map(o=>o.r?`<circle cx="${o.x}" cy="${o.y}" r="${o.r*1.4}" fill="#416547"/>`:`<rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" fill="${o.type==='ruin'?'#8b8875':'#afa58b'}"/>`).join('');const v=viewport();return `<svg viewBox="0 0 ${d.width} ${d.height}" preserveAspectRatio="none" aria-hidden="true"><rect width="${d.width}" height="${d.height}" fill="${zone.id==='solgaard'?'#4c5a49':zone.id==='taxorr'?'#314c42':zone.id==='bolspock'?'#343a39':'#263f32'}"/><path d="${zone.id==='solgaard'?'M36 0V40M0 20H72':`M0 ${d.height-3}L${d.width} 8`}" fill="none" stroke="#ad9d6e" stroke-width="1.5" opacity=".6"/>${shapes}<rect x="${camera.x}" y="${camera.y}" width="${v.w}" height="${v.h}" fill="none" stroke="#f4e5ad" stroke-width=".25"/></svg>${npc}${portals}${points}${enemies}${(bridge.party?.positions(zone,performance.now())||[]).map(f=>`<span class="mini-friend" title="${esc(f.handle)}" style="left:${f.x/d.width*100}%;top:${f.y/d.height*100}%">${f.battle?'⚔':'●'}</span>`).join('')}<span class="mini-player" style="left:${player.x/d.width*100}%;top:${player.y/d.height*100}%" aria-label="Vị trí của bạn">◆</span>`;}
  function renderMini(){miniBossReady=W.minibossRemaining(state,zone.id)===0;$('#mini-map-title').textContent=zone.name;const d=W.dimensions(zone);$('#mini-map-surface').classList.toggle('tomb-minimap',!!zone.tomb);$('#mini-map-surface').style.aspectRatio=d.width+' / '+d.height;$('#mini-map-surface').innerHTML=miniMarkup();$('#mini-map-surface').querySelectorAll('[data-mini-npc]').forEach(b=>b.addEventListener('click',()=>{mini.hidden=true;interact(b.dataset.miniNpc);}));$('#mini-map-surface').querySelectorAll('[data-mini-portal]').forEach(b=>b.addEventListener('click',()=>{mini.hidden=true;interact(b.dataset.miniPortal);}));$('#mini-map-surface').querySelectorAll('[data-mini-point]').forEach(b=>b.addEventListener('click',()=>{mini.hidden=true;interact(b.dataset.miniPoint);}));}
- function toggleMini(){if(storyLocked||!visible||!ensure()||!modal.hidden)return;mini.hidden=!mini.hidden;if(!mini.hidden){drawer.hidden=true;cancelPan();pointer=null;root.RemnantUI.announcePopup('world-minimap');renderMini();$('#close-minimap').focus();}}
+ function toggleMini(){if(storyLocked||!visible||!ensure()||!modal.hidden)return;mini.hidden=!mini.hidden;if(!mini.hidden){drawer.hidden=true;cancelPan();pointer=null;root.RemnantUI.announcePopup('world-minimap');book.reset();renderMini();$('#close-minimap').focus();}}
  function bag(){if(!ensure())return;return state.materials;}
  function reset(){cancelPan();manualCamera=false;state=null;path=[];destination=null;resetScene();if(visible){ensure();render();}}
  function refreshFlow(save=true){
@@ -14529,7 +14875,7 @@ function create(bridge){
 
  $('#close-locations').addEventListener('click',()=>closeLocations());$('#location-back').addEventListener('click',()=>{regionMenu();$('#region-list button')?.focus();});drawer.addEventListener('click',event=>{if(event.target===drawer)closeLocations();});$('#world-locations')?.remove();$('#world-recenter').addEventListener('click',()=>{center();render();});$('#world-mini-button').addEventListener('click',toggleMini);$('#close-minimap').addEventListener('click',()=>mini.hidden=true);$('#close-world-modal').addEventListener('click',closeModal);$('#world-bag').addEventListener('click',()=>bridge.inventory());
  for(const surface of [modal,mini])surface.addEventListener('click',event=>{if(event.target===surface){surface.hidden=true;root.RemnantUI.hideTooltip();}});
- document.addEventListener('keydown',event=>{if(storyLocked||!visible||!$('#character-screen').hidden||['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))return;if(event.key.toLowerCase()==='m'){event.preventDefault();event.stopImmediatePropagation();if(drawer.hidden)toggleMini();return;}if(event.key==='Escape'){if(!mini.hidden)mini.hidden=true;else if(!modal.hidden)closeModal();else closeLocations();event.preventDefault();event.stopImmediatePropagation();}if(event.key==='Tab'){const surface=!modal.hidden?modal:!mini.hidden?mini:!drawer.hidden?drawer:null;if(!surface)return;const buttons=[...surface.querySelectorAll('button:not([disabled])')].filter(b=>!b.closest('[hidden]')),first=buttons[0],last=buttons.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}},true);
+ document.addEventListener('keydown',event=>{if(storyLocked||!visible||!$('#character-screen').hidden||['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))return;if(event.key.toLowerCase()==='m'){event.preventDefault();event.stopImmediatePropagation();if(drawer.hidden)toggleMini();return;}if(event.key==='Escape'){if(!mini.hidden)mini.hidden=true;else if(!modal.hidden)closeModal();else closeLocations();event.preventDefault();event.stopImmediatePropagation();}if(event.key==='Tab'){const surface=!modal.hidden?modal:!mini.hidden?mini:!drawer.hidden?drawer:null;if(!surface)return;const buttons=[...surface.querySelectorAll('button:not([disabled]),input:not([disabled]),[tabindex="0"]')].filter(b=>b.getClientRects().length),first=buttons[0],last=buttons.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}},true);
  if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(frameEl);addEventListener('resize',resize);addEventListener('pagehide',()=>{if(state)persist();});root.RemnantUI.registerPopup('location-drawer',(restore=false)=>closeLocations(restore));root.RemnantUI.registerPopup('world-modal',closeModal);root.RemnantUI.registerPopup('world-minimap',()=>mini.hidden=true);
  function teamMap(room,level){
   ensure();const fresh=state.zoneId!==room.dungeon||state.seeds[room.dungeon]!==room.seed;
@@ -21295,7 +21641,11 @@ root.RemnantTesting={PROFILES_KEY,INVENTORY_KEY,BACKUP_KEY,BALANCE,profiles,inve
 ;
 /* balance-defaults.js */
 // Generated by scripts/import-balance.mjs from the public balance RPC.
-globalThis.RemnantBalanceDefaults={revision:236,values:{
+globalThis.RemnantBalanceDefaults={revision:263,values:{
+ "c/anastasia":{"base.agility":9,"base.critDamage":115,"base.energy":45,"growth.health":8.42,"growth.innerPower":2.96,"growth.internalEnergy":0.364},
+ "c/bruno":{"base.critChance":12.5,"base.critDamage":127.5,"growth.armor":1.28,"growth.energy":3.098,"growth.health":8.195,"growth.magicResist":1.28,"growth.strength":3.048},
+ "c/carlia":{"base.critDamage":115,"base.health":67,"growth.health":8.4,"growth.innerPower":2.525,"growth.internalEnergy":0.37,"growth.magicResist":2.12},
+ "c/cynthia":{"base.critDamage":127.5,"base.energy":40,"growth.armor":1.798,"growth.energy":3.14,"growth.health":9.51,"growth.magicResist":1.798},
  "c/cynthia/attack/1":{"secondary.max.base":2,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
  "c/cynthia/attack/2":{"secondary.max.base":3,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
  "c/cynthia/attack/3":{"secondary.max.base":4,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
@@ -21348,6 +21698,7 @@ globalThis.RemnantBalanceDefaults={revision:236,values:{
  "c/cynthia/cynthia-sworddash/5":{"secondary.max.innerPower":1,"secondary.min.innerPower":1},
  "c/cynthia/cynthia-sworddash/6":{"secondary.max.innerPower":1,"secondary.min.innerPower":1},
  "c/cynthia/cynthia-sworddash/7":{"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/fleurdelys":{"base.critDamage":120,"growth.accuracy":1.29,"growth.armor":1.57,"growth.energy":3.32,"growth.innerPower":2.076,"growth.internalEnergy":0.34,"growth.magicResist":1.66,"growth.strength":1.005},
  "c/fleurdelys/attack/1":{"secondary.max.base":1,"secondary.max.strength":1,"secondary.min.strength":1},
  "c/fleurdelys/attack/2":{"secondary.max.base":2,"secondary.max.strength":1,"secondary.min.strength":1},
  "c/fleurdelys/attack/3":{"secondary.max.base":3,"secondary.max.strength":1,"secondary.min.strength":1},
@@ -21420,7 +21771,12 @@ globalThis.RemnantBalanceDefaults={revision:236,values:{
  "c/fleurdelys/fleurdelys-wind/5":{"secondary.max.strength":1,"secondary.min.strength":1},
  "c/fleurdelys/fleurdelys-wind/6":{"secondary.max.strength":1,"secondary.min.strength":1},
  "c/fleurdelys/fleurdelys-wind/7":{"secondary.max.strength":1,"secondary.min.strength":1},
- "c/zagreus":{"base.innerPower":5},
+ "c/irisha":{"base.critDamage":110,"base.speed":6,"growth.energy":4.1,"growth.health":8.22,"growth.innerPower":2.922,"growth.internalEnergy":0.345},
+ "c/robin":{"base.critChance":7.5,"base.critDamage":135,"growth.armor":1.3625,"growth.energy":3.12,"growth.internalEnergy":0.309,"growth.magicResist":1.3625,"growth.strength":3.082},
+ "c/samaira":{"growth.agility":0.39,"growth.armor":1.56,"growth.health":8.32,"growth.magicResist":1.34,"growth.strength":3.039},
+ "c/sativa":{"base.agility":10.35,"base.critDamage":110,"base.energy":50,"growth.accuracy":1.34,"growth.agility":0.422,"growth.energy":4.14,"growth.evasion":0.84,"growth.health":8.2,"growth.innerPower":3.019,"growth.internalEnergy":0.357},
+ "c/wrathnar":{"growth.agility":0.336,"growth.energy":3,"growth.health":10.89,"growth.internalEnergy":0.303},
+ "c/zagreus":{"base.critDamage":127.5,"base.innerPower":5,"growth.agility":0.475,"growth.armor":2.12,"growth.energy":3.22,"growth.health":10.2,"growth.innerPower":0.79,"growth.magicResist":1.98,"growth.strength":2.096},
  "c/zagreus/attack/1":{"secondary.max.innerPower":1,"secondary.min.base":0,"secondary.min.innerPower":1},
  "c/zagreus/attack/2":{"secondary.max.innerPower":1,"secondary.min.base":1,"secondary.min.innerPower":1},
  "c/zagreus/attack/3":{"secondary.max.innerPower":1,"secondary.min.base":2,"secondary.min.innerPower":1},
@@ -27075,6 +27431,7 @@ function partyAward(e){
  const w=globalThis.RemnantWorld,level=e.members[0].level,d=w.ZONES[e.zoneId].dungeon,boss=e.members.some(m=>m.type===d.boss);
  const drops=[...d.battleLoot(level,boss,e),...E.materialDrops(e.members,e.zoneId)],coins=Math.round((d.relz||1)*E.reward(d.fixedRewards?d.stages[e.tombStage].foes.map(()=>({level})):e.members));
  achievements.dungeon(profile,e.members,d.boss);
+ globalThis.RemnantBestiary.victory(profile,e,partyFight?.result&&partyFight.id===group.room.fight&&encounterContext?.id===e.id?enemies:[]);
  // Reconnected players can receive stage rewards without having replayed the fight.
  if(partyFight?.result&&encounterContext?.id===e.id&&partyFight.id===group.room.fight){
   const seat=group.room.members.findIndex(m=>m.self);
@@ -27644,7 +28001,7 @@ function lockOpeningUI(locked){for(const selector of ['.app-navigation','.topbar
 function renderOpening(){const index=profile.opening.index;$('#opening-text').innerHTML=OPENING_PAGES[index].map(text=>`<p>${escapeHTML(text)}</p>`).join('');$('#opening-progress').textContent=`${String(index+1).padStart(2,'0')} / 05`;$('#opening-next').textContent=index===4?'TIẾP TỤC →':'Tiếp tục →';$('#opening-next').focus();}
 function startOpening(){profile.world=globalThis.RemnantWorld.normalize(profile.world);profile.world.zoneId='solgaard';profile.world.positions.solgaard={x:52,y:20.3};profile.opening={completed:false,index:clamp(Math.floor(Number(profile.opening?.index)||0),0,4)};exploration.reset();menus.show('exploration');openingActive=true;lockOpeningUI(true);$('#opening-scene').hidden=false;renderOpening();saveProfile();}
 function advanceOpening(){if(!openingActive)return;if(profile.opening.index<4){profile.opening.index++;renderOpening();saveProfile();return;}profile.opening.completed=true;profile.opening.guide={};openingActive=false;tutorial.start();$('#opening-scene').hidden=true;lockOpeningUI(false);saveProfile();exploration.step(0);$('#exploration-field').focus();}
-function enterGame(nextProfile,{test=false}={}){if(test ? !testUnlocked||cloud?.active : !cloud?.active)return;const next=normalizeProfile(nextProfile,{test});if(!next)return;playingTest=test;creatorTest=test;profile=next;tutorial.start();
+function enterGame(nextProfile,{test=false}={}){if(test ? !testUnlocked||cloud?.active : !cloud?.active)return;const next=normalizeProfile(nextProfile,{test});if(!next)return;playingTest=test;creatorTest=test;profile=next;globalThis.RemnantBestiary.initialize(profile);tutorial.start();
  achievementBanners.reset(profile);
  // A solo dungeon resumes at its map on an ordinary login.
  delete profile.rewardFight;
@@ -28101,6 +28458,8 @@ function trackCompanion(type,data){
 }
 const combatContext={trackCompanion,random:fightRand,get activeActorId(){return turn;},get battleEnded(){return ended;},addReanimated(unit){if(partyFight)unit.seat=units().find(a=>a.id===turn)?.seat;R.rollInitiative([unit],fightRand);if(unit.team==='hero')allies.push(unit);else enemies.push(unit);},actors:()=>units(),moveAllowed:(unit,from,to)=>M.segmentAllowed(unit,from,to,combatContext),lineClear:(a,b)=>lineOfSight(a,b),terrainFree:(p,unit=hero)=>free(p,unit,false),log:text=>log(text),emit(type,data){if(type==='resist'||type==='comboReady'){if(liveAudio())sound.event(type,data,speed);return;}if(type==='westSiphon')pushFX({lifeRay:true,westRay:true},data.target,data.source,'siphon');trackCompanion(type,data);recordBattleStats(type,data);if(liveAudio())sound.event(type,data,speed);scheduleCombatInfo();globalThis.RemnantClassMotion?.onEvent(type,data,performance.now(),speed);const unit=data.target;if(type==='damage'){
  if(data.effect==='thunderArmor'&&data.source)pushFX(V.describe({id:'zagreus-reflect'}),data.source,unit,'travel');
+ // A boss death also despawns its living summons. Only count a recorded killing hit.
+ if(unit.summonerId&&unit.foeType==='tombMummy'&&unit.team==='enemy'&&!unit.sativaReanimated&&unit.hp===0)unit.defeatedInCombat=true;
  if(unit.team==='enemy'&&!unit.sativaReanimated&&!unit.magnetAnchor&&unit.hp===0&&encounterContext?.zoneId&&!partyFight&&!questKills.has(unit.id)){
   questKills.add(unit.id);
   const dungeonBoss=globalThis.RemnantWorld.ZONES[encounterContext.zoneId]?.dungeon?.boss;
@@ -28399,6 +28758,7 @@ function finishCheck(){
   const firstWin=!encounterContext||exploration.complete(encounterContext.id,{save:false});
   if(firstWin&&encounterContext){
    const e=encounterContext;
+   globalThis.RemnantBestiary.victory(profile,e,enemies);
    if(boss)achievements.addCount(profile,'dungeons');
    if(e.miniboss)achievements.addCount(profile,'minis');
    achievements.victory(profile,mainHero,Math.max(...e.members.map(m=>m.level)),mainHero.usedMedicine);

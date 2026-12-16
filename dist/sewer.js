@@ -31,10 +31,12 @@ function gear(level,grades,random){
  const pick=list=>list[Math.floor(random()*list.length)];
  return item(pick(E.equipmentDropPool(level,pick(grades))).id,1,'gear');
 }
+const battleRewards={tokens:[1,2],bossTokens:[7,10],tokenChance:.4,gearChance:.65,gear:[1,3],
+ grades:['Uncommon','Uncommon','Rare','Rare','Epic','Legendary']};
 function battleLoot(level,chief,pack,random=Math.random){
  const roll=(a,b)=>root.RemnantRules.rollInt(a,b,random),drops=[];
- if(chief||random()<.4)drops.push(item(W.NIGHTMOON_TOKEN,chief?roll(7,10):roll(1,2)));
- if(chief&&random()<.65)for(let n=roll(1,3);n;n--)drops.push(gear(level,['Uncommon','Uncommon','Rare','Rare','Epic','Legendary'],random));
+ if(chief||random()<battleRewards.tokenChance)drops.push(item(W.NIGHTMOON_TOKEN,roll(...(chief?battleRewards.bossTokens:battleRewards.tokens))));
+ if(chief&&random()<battleRewards.gearChance)for(let n=roll(...battleRewards.gear);n;n--)drops.push(gear(level,battleRewards.grades,random));
  return drops;
 }
 function chestLoot(level,grade,random){
@@ -87,7 +89,7 @@ function statusItem(s,now){
 const flow={fresh,tick,use,ready,status,statusItem,opened,gates,switches};
 const sewer=W.registerDungeon({
  slug:'sewer',minLevel:50,entryNpc:'justin',insideNpc:'justin-sewer',shop:'isaac',xp:1.15,relz:1.8,fixedRewards:true,flow,
- boss,bossArena:'factory-control-command',battleLoot,chestLoot,
+ boss,bossArena:'factory-control-command',battleLoot,battleRewards,chestLoot,
  zone:{name:'Đường Cống Ngầm',subtitle:'Trạm điều áp Veyrath',width:50,height:42,color:'#477a82',spawn:{x:25,y:38.4},
   floorAreas:areas.map(([x,y,w,h])=>({x,y,w,h})),
   npcs:[{...npc,id:'justin-sewer',x:21.2,y:36.6,quote:'Kéo cần gạt để mở cửa. Hai bảng điều áp phải được bật cách nhau không quá mười phút. Ta có thuốc nếu ngươi cần.'}],

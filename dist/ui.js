@@ -56,6 +56,17 @@
     if(!activeAnchor||hidden(activeAnchor))return hideTooltip();
     const rect=activeAnchor.getBoundingClientRect(),width=Math.min(activeAnchor.dataset.tooltipStyle==='item'?330:340,innerWidth-24);tooltip.style.width=width+'px';
     const height=Math.min(tooltip.offsetHeight||180,innerHeight-24),below=rect.bottom+10+height<=innerHeight-12;
+    // Keep the navigation row reachable while inspecting a skill or a drop.
+    const book=activeAnchor.closest('#bestiary');
+    if(book){
+      const tabs=book.querySelector('.bk-tabs').getBoundingClientRect();
+      if(height+20<=tabs.top){
+        tooltip.dataset.placement='above';
+        tooltip.style.left=Math.max(12,Math.min(rect.left+(rect.width-width)/2,innerWidth-width-12))+'px';
+        tooltip.style.top=(tabs.top-height-8)+'px';
+        return;
+      }
+    }
     tooltip.dataset.placement=below?'below':'above';tooltip.style.left=Math.max(12,Math.min(rect.left+rect.width/2-width/2,innerWidth-width-12))+'px';
     tooltip.style.top=Math.max(12,Math.min(below?rect.bottom+10:rect.top-height-10,innerHeight-height-12))+'px';
   }
