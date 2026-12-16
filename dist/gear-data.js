@@ -522,6 +522,7 @@ for(const art of NEW_GEAR_ART)ART_INDEX.set(art.key,art);
 ['iron-heal','iron-energy','copper-heal','copper-energy'].forEach((id,index)=>{const key='consumable:'+id;ART_INDEX.set(key,{key,atlas:'09',index});});
 ['greater-heal','greater-energy'].forEach((id,index)=>{const key='consumable:'+id;ART_INDEX.set(key,{key,atlas:'22',index});});
 [1,2,3,4].forEach((tier,index)=>{const key='consumable:knowledge-scroll-'+tier;ART_INDEX.set(key,{key,atlas:'10',index});});
+ART_INDEX.set('consumable:knowledge-scroll-5',{key:'consumable:knowledge-scroll-5',file:'knowledge-scroll-5.webp',width:256,height:256,rect:[0,0,256,256]});
 ART_INDEX.set('consumable:recall-stone',{key:'consumable:recall-stone',atlas:'11',index:0});
 ART_INDEX.set('consumable:companion-sigil',{key:'consumable:companion-sigil',kind:'companion-sigil',atlas:'companion-sigil'});
 for(const [row,family] of ['copper','sandal'].entries())for(let tier=1;tier<=5;tier++){

@@ -192,7 +192,7 @@ function create({cloud,create:play,resume}){
   if(!rows().length)source=B.latest;
   host.hidden=false;screen.scrollTop=0;
   host.innerHTML=`<header><div><small>REMNANT OF THE EMPIRE</small><h1>Developer</h1></div>
-   <div class="dev-tools">${saved?'<button id="dev-resume">Tiếp tục · '+esc(saved.name)+'</button>':''}<button id="dev-play">Chơi thử</button><button id="dev-out">Đăng xuất</button></div></header>
+   <div class="dev-tools"><button id="dev-gift-open">Giftcode</button>${saved?'<button id="dev-resume">Tiếp tục · '+esc(saved.name)+'</button>':''}<button id="dev-play">Chơi thử</button><button id="dev-out">Đăng xuất</button></div></header>
    <div class="dev-note">Chơi thử lưu riêng trên thiết bị. Dev Tool cập nhật máy chủ chính sau khi xác nhận. Trận đang diễn ra giữ chỉ số cũ.</div>
    <div class="dev-layout"><aside><h3>Dev Tool</h3><nav id="dev-branch"></nav>
     <select aria-label="Khu vực" id="dev-region">${[...B.regions].map(([id,r])=>`<option value="${id}">${esc(r.name)}</option>`).join('')}</select>
@@ -203,6 +203,17 @@ function create({cloud,create:play,resume}){
     <p id="dev-save-message" role="alert"></p>
     <label id="dev-reauth" hidden>Mật khẩu Developer<input type="password" autocomplete="current-password" id="dev-password"></label>
     <div class="dev-tools"><button id="dev-cancel">Quay lại</button><button id="dev-save" class="primary">Xác nhận lưu</button></div></dialog>`;
+  let giftAdmin;
+  $('#dev-gift-open').onclick=()=>{
+   giftAdmin??=root.RemnantGiftcodeAdmin.create(host,async(op,payload,password)=>{
+    if(password)ticket=await cloud.devLogin(password);
+    if(!ticket)return {error:'expired'};
+    const result=await cloud.devGiftcodes(ticket,op,payload);
+    if(result.error==='expired')ticket=null;
+    return result;
+   });
+   giftAdmin();
+  };
   $('#dev-confirm').addEventListener('close',()=>{$('#dev-password').value='';});
   $('#dev-confirm').addEventListener('cancel',e=>{if(saving)e.preventDefault();});
   $('#dev-password').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();publish();}};
@@ -283,7 +294,7 @@ function create({cloud,create:play,resume}){
    region=e.target.value;search='';select(entities()[0]);}
  });
  host.addEventListener('click',async e=>{
-  const b=e.target.closest('button');if(!b||saving)return;
+  const b=e.target.closest('button');if(!b||saving||b.closest('#dev-gifts')||b.id==='dev-gift-open')return;
   const d=b.dataset;
   if(b.id==='dev-out'){
    if(rows().length&&!confirm('Đăng xuất và bỏ các thay đổi chưa lưu?'))return;

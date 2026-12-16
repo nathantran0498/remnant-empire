@@ -229,6 +229,7 @@ globalThis.RemnantCloud = function({decode,onLogin,onCreate,onUpdate,onDailySave
   if(result?.values){B.accept(result);onBalance();}
   return result;
  }
+ const devGiftcodes=(ticket,op,payload)=>api('/rest/v1/rpc/rote_dev_giftcodes',{ticket,op,payload});
  const devLogout=ticket=>api('/rest/v1/rpc/rote_dev_logout',{ticket});
  let syncing=false;
  function checkBalance(){
@@ -253,6 +254,40 @@ globalThis.RemnantCloud = function({decode,onLogin,onCreate,onUpdate,onDailySave
   await authorize();
   season=globalThis.RemnantRanked.calendar(await api('/rest/v1/rpc/rote_arena',{},session.access_token));
   return season;
+ }
+ // A redemption owns one save revision. Retry transport failures with the same
+ // request ID, and rebase any snapshots queued while the RPC was in flight.
+ async function redeem(character,code){
+  if(!session||character.testServer||leaving||blocked)throw Error('Cần đăng nhập máy chủ chính.');
+  save(character);
+  if(!await flush()||pending||writing||blocked)throw Error('Hãy chờ đồng bộ nhân vật rồi thử lại.');
+  const request={code,expected_revision:revision,request_id:crypto.randomUUID()};
+  let result,failure;
+  writing=(async()=>{
+   await authorize();
+   const sendCode=()=>api('/rest/v1/rpc/rote_redeem_code',request,session.access_token);
+   try{result=await sendCode();}
+   catch(e){
+    if(e.code==='PGRST202')throw Error('Giftcode chưa được kích hoạt trên máy chủ.');
+    if(e.status&&e.status<500)throw e;
+    try{result=await sendCode();}
+    catch{throw Error('Chưa xác nhận được lượt nhận. Hãy kiểm tra túi đồ khi kết nối lại.');}
+   }
+   if(result?.error)return true;
+   if(result?.revision!==revision+1||!result.rewards)throw Error('Không xác nhận được phần thưởng.');
+   const credit=c=>globalThis.RemnantCheckIn.creditCode(c,result.rewards);
+   const rebase=s=>JSON.stringify(credit(JSON.parse(s)));
+   last=rebase(last);
+   for(const entry of checkpoints)entry.snapshot=rebase(entry.snapshot);
+   if(pending)pending=rebase(pending);
+   credit(character);
+   revision=result.revision;
+   economicState=stateKey(character);
+   return true;
+  })().catch(e=>{failure=e;return false;}).finally(()=>{writing=null;if(pending)flush();});
+  await writing;
+  if(failure)throw failure;
+  return result;
  }
  async function prize(character,box){
   save(character);
@@ -563,5 +598,5 @@ globalThis.RemnantCloud = function({decode,onLogin,onCreate,onUpdate,onDailySave
   history.replaceState(null,'',location.pathname+location.search);
   auth('login');message.textContent=failed?'Liên kết không còn hợp lệ.':'Email đã xác nhận. Hãy đăng nhập để tiếp tục.';
  }
- return {get active(){return !!session;},get season(){return season;},arena,social,party,prize,rename,render,save,flush,syncTime,saveBalance,devLogin,devLogout,refreshBalance,checkBalance};
+ return {get active(){return !!session;},get season(){return season;},arena,social,party,prize,redeem,rename,render,save,flush,syncTime,saveBalance,devLogin,devLogout,devGiftcodes,refreshBalance,checkBalance};
 };

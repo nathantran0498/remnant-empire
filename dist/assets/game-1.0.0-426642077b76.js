@@ -1197,6 +1197,7 @@ for(const art of NEW_GEAR_ART)ART_INDEX.set(art.key,art);
 ['iron-heal','iron-energy','copper-heal','copper-energy'].forEach((id,index)=>{const key='consumable:'+id;ART_INDEX.set(key,{key,atlas:'09',index});});
 ['greater-heal','greater-energy'].forEach((id,index)=>{const key='consumable:'+id;ART_INDEX.set(key,{key,atlas:'22',index});});
 [1,2,3,4].forEach((tier,index)=>{const key='consumable:knowledge-scroll-'+tier;ART_INDEX.set(key,{key,atlas:'10',index});});
+ART_INDEX.set('consumable:knowledge-scroll-5',{key:'consumable:knowledge-scroll-5',file:'knowledge-scroll-5.webp',width:256,height:256,rect:[0,0,256,256]});
 ART_INDEX.set('consumable:recall-stone',{key:'consumable:recall-stone',atlas:'11',index:0});
 ART_INDEX.set('consumable:companion-sigil',{key:'consumable:companion-sigil',kind:'companion-sigil',atlas:'companion-sigil'});
 for(const [row,family] of ['copper','sandal'].entries())for(let tier=1;tier<=5;tier++){
@@ -2242,7 +2243,7 @@ function recallTarget(p){const coaches=root.RemnantWorld.COACHES;return coaches[
 function recallUseReason(p){if(integer(p.recallStones)<1)return 'Đã hết Đá Hồi Thành.';const target=recallTarget(p);return root.RemnantWorld.zoneAccess(p,target.zoneId).reason;}
 function coachTravelReason(p,fromId,toId){const W=root.RemnantWorld,from=W.COACHES[fromId],to=W.COACHES[toId];if(!from||!to)return 'Điểm dịch chuyển không hợp lệ.';if(fromId===toId)return 'Bạn đang ở địa điểm này.';const access=W.zoneAccess(p,to.zoneId);return !access.allowed?access.reason:integer(p.relz,0,MAX_RELZ)<COACH_FARE?'Cần 50 Relz để dịch chuyển.':'';}
 function recallDetails(p){const target=recallTarget(p);return `<div class="item-details">${detailHeading(RECALL_ITEM.name,I.consumable(RECALL_ITEM.id),'Common · Vật phẩm tiêu thụ')}<div class="item-primary"><div><span>Điểm hồi thành</span><b>${R.escapeHTML(target.name)}</b></div></div><p class="item-description">Dịch chuyển tới điểm hồi thành đã chọn. Chỉ dùng ngoài chiến đấu; tiêu hao 1 viên, không tốn thêm Relz.</p></div>`;}
-const KNOWLEDGE_SCROLLS=Object.freeze(Object.fromEntries([25,75,200,500].map((xp,i)=>{const tier=i+1,id='knowledge-scroll-'+tier;return [id,Object.freeze({id,tier,xp,name:'Cuộn Sách Tri Thức cấp '+tier,rarity:['Common','Uncommon','Rare','Epic'][i]})];})));
+const KNOWLEDGE_SCROLLS=Object.freeze(Object.fromEntries([25,75,200,500,2000].map((xp,i)=>{const tier=i+1,id='knowledge-scroll-'+tier;return [id,Object.freeze({id,tier,xp,name:'Cuộn Sách Tri Thức cấp '+tier,rarity:['Common','Uncommon','Rare','Epic','Legendary'][i]})];})));
 const SCROLL_DROP_RATES=Object.freeze({normal:Object.freeze([.15,.06,.02]),miniboss:Object.freeze([.15,.35,.20])});
 function scrollDrops(members,random=Math.random){const counts={};for(const member of members){const foe=root.RemnantWorld.FOES[member.type||member.foeType||member.id];if(!foe||foe.rank==='boss')continue;const rates=SCROLL_DROP_RATES[foe.rank==='miniboss'?'miniboss':'normal'],roll=Number(random());if(!Number.isFinite(roll)||roll<0||roll>=1)continue;let threshold=0;const index=rates.findIndex(chance=>(threshold+=chance)>roll);if(index>=0){const id='knowledge-scroll-'+(index+1);counts[id]=(counts[id]||0)+1;}}return Object.entries(counts).map(([id,amount])=>({kind:'scroll',id,amount}));}
 function addScrolls(p,id,amount){
@@ -20959,6 +20960,167 @@ root.RemnantBalance={packaged,actors,regions,skills,names,preview,previewSkill,a
 })(globalThis);
 
 ;
+/* giftcode-admin.js */
+(function(root){
+'use strict';
+const esc=x=>root.RemnantRules.escapeHTML(String(x)),fmt=n=>Number(n).toLocaleString('vi-VN');
+const stateNames={disabled:'Đã tắt',expired:'Hết hạn',exhausted:'Hết lượt',early:'Sắp mở',active:'Đang mở'};
+const messages={missing:'Mã này đã được xóa. Hãy tải lại danh sách.',code:'Mã phải có 4–48 ký tự A–Z, số, dấu gạch ngang hoặc gạch dưới.',duplicate:'Giftcode đã tồn tại. Hãy chọn mã khác.',target:'Không tìm thấy nhân vật. Kiểm tra tên và mã #.',ambiguous:'Có nhiều nhân vật trùng tên. Hãy nhập cả mã # và 4 chữ số.',dates:'Hạn dùng phải sau thời điểm bắt đầu và sau giờ hiện tại.',limit:'Số lượt tối đa phải là số nguyên dương.',expired:'Phiên đã hết hạn. Nhập mật khẩu Developer rồi thử lại.',invalid:'Kiểm tra tên đợt, số lượng, cấp và thời gian áp dụng.'};
+function create(host,request){
+ const groups=[
+  ['Tiền và vật phẩm',['relz','chest','companionTokens','reset','rename']],
+  ['XP Đồng Hành',Object.keys(root.RemnantEconomy.KNOWLEDGE_SCROLLS)],
+  ...[1,2,3,4,5].map(t=>['Nguyên liệu cấp '+t,Object.keys(root.RemnantWorld.MATERIALS).filter(id=>root.RemnantWorld.MATERIALS[id].tier===t)])
+ ];
+ const items=new Map();
+ for(const [,ids] of groups)for(const id of ids){
+  const [,name,art]=root.RemnantCheckIn.codeItem({},id),scroll=root.RemnantEconomy.KNOWLEDGE_SCROLLS[id];
+  items.set(id,{name:scroll?'Cuộn XP Lv'+scroll.tier+' · '+fmt(scroll.xp)+' XP':name,art});
+ }
+ const dialog=document.createElement('dialog');dialog.id='dev-gifts';dialog.setAttribute('aria-labelledby','dg-title');
+ host.append(dialog);
+ const $=s=>dialog.querySelector(s);
+ dialog.innerHTML=`<div class="dg-top"><div><small>MÁY CHỦ CHÍNH</small><h2 id="dg-title">Quản lý Giftcode</h2></div><button id="dg-close" aria-label="Đóng">×</button></div>
+  <div class="dg-body">
+   <form id="dg-create" autocomplete="off">
+    <h3>Phát hành mã</h3>
+    <div class="dg-pair">
+     <label>Tên đợt phát hành<input name="label" placeholder="Ví dụ: Quà đầu năm" maxlength="100" required></label>
+     <label>Giftcode<input name="code" placeholder="4–48 ký tự" maxlength="48" minlength="4" required spellcheck="false"></label>
+     <label>Người nhận<select name="audience"><option value="all">Tất cả tài khoản</option><option value="player">Tài khoản cụ thể</option></select></label>
+     <label>Tổng lượt nhận<select name="quota"><option value="unlimited">Không giới hạn</option><option value="limited">Có giới hạn</option></select></label>
+     <label hidden>Tên nhân vật<input name="target" placeholder="Tên hoặc Tên#1234" maxlength="29"></label>
+     <label hidden>Số lượt tối đa<input type="number" name="limit" min="1" max="2147483647" value="1"></label>
+     <label>Lượt mỗi tài khoản<select name="frequency"><option value="once">Một lần</option><option value="repeat">Nhiều lần có giới hạn</option><option value="unlimited">Không giới hạn</option></select></label>
+     <label hidden>Số lượt mỗi tài khoản<input name="perAccount" type="number" min="2" max="2147483647" value="2"></label>
+     <label hidden>Thời gian chờ<input type="number" name="cooldown" min="0" max="1000000" value="24"></label>
+     <label hidden>Đơn vị<select name="unit"><option value="60">Phút</option><option value="3600" selected>Giờ</option><option value="86400">Ngày</option></select></label>
+    </div>
+    <small>Nhập thêm # và 4 chữ số nếu trùng tên. Thời gian chờ tính riêng cho từng tài khoản.</small>
+    <details><summary>Thời hạn, cấp và class</summary><div class="dg-pair">
+      <label>Bắt đầu · giờ Việt Nam<input name="starts" type="datetime-local"></label>
+      <label>Kết thúc · giờ Việt Nam<input name="ends" type="datetime-local"></label>
+      <label>Cấp tối thiểu<input name="minLevel" type="number" min="1" max="105" value="1" required></label>
+      <label>Cấp tối đa<input name="maxLevel" type="number" min="1" max="105" value="105" required></label>
+      <label>Class<select name="classId"><option value="">Tất cả class</option>${Object.keys(root.RemnantRules.CLASSES).map(id=>'<option>'+esc(id)+'</option>').join('')}</select></label>
+    </div><small>Bỏ trống thời gian để mở ngay và không hết hạn.</small></details>
+    <div class="dg-top"><h3>Quà mỗi lượt</h3><button id="dg-add" type="button">+ Thêm vật phẩm</button></div>
+    <div id="dg-lines"></div>
+    <button class="primary" type="submit">Phát hành Giftcode</button>
+   </form>
+   <section><div class="dg-top"><h3>Đã phát hành</h3><button id="dg-load">Tải lại</button></div>
+    <div id="dg-list"></div><div class="dg-top"><button id="dg-prev" hidden>← Trang trước</button><button id="dg-next" hidden>Trang sau →</button></div>
+   </section>
+  </div>
+  <div class="dg-info"><span role="status"></span><input id="dg-password" type="password" autocomplete="current-password" placeholder="Mật khẩu Developer" aria-label="Mật khẩu Developer" hidden></div>`;
+ const form=$('#dg-create'),f=form.elements,lines=$('#dg-lines'),status=$('[role=status]'),password=$('#dg-password');
+ let offset=0,busy=false;
+ const note=(text,error=false)=>{status.textContent=text;status.classList.toggle('error',error);};
+ function conditions(){
+  const multi=f.frequency.value!=='once';
+  for(const [input,show] of [[f.target,f.audience.value==='player'],[f.limit,f.quota.value==='limited'],[f.perAccount,f.frequency.value==='repeat'],[f.cooldown,multi],[f.unit,multi]]){
+   input.parentElement.hidden=!show;input.disabled=!show;input.required=show;
+  }
+ }
+ f.audience.onchange=f.quota.onchange=f.frequency.onchange=conditions;conditions();
+ function add(){
+  const existing=[...lines.querySelectorAll('select')].map(s=>s.value);
+  const row=document.createElement('div');row.className='dg-line';
+  row.innerHTML=`<i class="ci-art"></i><select aria-label="Vật phẩm">${groups.map(([title,ids])=>'<optgroup label="'+title+'">'+ids.map(id=>'<option value="'+id+'">'+esc(items.get(id).name)+'</option>').join('')+'</optgroup>').join('')}</select>
+  <input type="number" aria-label="Số lượng" title="Số lượng" min="1" max="1000000000" value="1" required><button type="button" aria-label="Gỡ vật phẩm">×</button>`;
+  const picker=row.querySelector('select');
+  picker.value=[...items.keys()].find(id=>!existing.includes(id));
+  picker.onchange=()=>{row.firstElementChild.innerHTML=items.get(picker.value).art;};picker.onchange();
+  row.querySelector('button').onclick=()=>{row.remove();$('#dg-add').disabled=false;};
+  lines.append(row);$('#dg-add').disabled=lines.children.length>=items.size;
+ }
+ add();$('#dg-add').onclick=add;
+ function delay(seconds){
+  return seconds%86400===0?seconds/86400+' ngày':seconds%3600===0?seconds/3600+' giờ':seconds/60+' phút';
+ }
+ const date=v=>new Date(v).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',dateStyle:'short',timeStyle:'short'});
+ function render(rows){
+  $('#dg-list').innerHTML=rows.slice(0,30).map(r=>`<article>
+   <div class="dg-top"><b>${esc(r.code_text)}</b><small>${stateNames[r.status]}</small></div>
+   <p>${esc(r.label)} · ${esc(r.recipient||'Tất cả tài khoản')} · ${fmt(r.claimed)} / ${r.max_claims?fmt(r.max_claims):'∞'} lượt</p>
+   <small>${r.per_account?fmt(r.per_account)+' lượt/tài khoản':'Không giới hạn mỗi tài khoản'}${r.cooldown_seconds?' · Chờ '+delay(r.cooldown_seconds):''}</small><br>
+   <small>${date(r.starts)} – ${r.ends?date(r.ends):'Không hết hạn'} · Lv.${r.min_level}–${r.max_level} · ${esc(r.class_id||'Tất cả class')}</small>
+   <div class="dg-prizes">${Object.entries(r.rewards).map(([id,n])=>'<span><i class="ci-art">'+(items.get(id)?.art||'')+'</i>'+esc(items.get(id)?.name||id)+' ×'+fmt(n)+'</span>').join('')}</div>
+   <div class="dg-actions"><button data-history="${esc(r.id)}" data-page="0">Lịch sử nhận</button>
+   <button data-toggle="${esc(r.id)}" data-enable="${!r.enabled}">${r.enabled?'Tắt mã':'Bật lại'}</button>
+   <button data-delete="${esc(r.id)}">Xóa mã</button></div>
+   <div class="dg-history" hidden></div>
+  </article>`).join('')||'<p>Chưa có mã nào.</p>';
+  $('#dg-next').hidden=rows.length<=30;$('#dg-prev').hidden=!offset;
+ }
+ function history(id,page,rows){
+  const box=$('[data-history="'+id+'"]').closest('article').querySelector('.dg-history');
+  box.hidden=false;
+  const nav=(n,title)=>'<button data-history="'+id+'" data-page="'+n+'">'+title+'</button>';
+  box.innerHTML=rows.length?'<div><b>Tài khoản</b><b>Lượt</b><b>Lần cuối · VN</b></div>'+rows.slice(0,30).map(row=>
+   '<div><span>'+esc(row.handle)+'</span><strong>'+fmt(row.uses)+'</strong><span>'+date(row.latest)+'</span></div>').join('')+
+   (page?nav(page-30,'← Trước'):'')+(rows.length>30?nav(page+30,'Sau →'):''):'Chưa có lượt nhận thành công.';
+ }
+ async function run(op,payload={},page=offset){
+  if(busy)return;
+  busy=true;$('.dg-body').inert=true;note('Đang đồng bộ…');
+  try{
+   const pass=password.value;password.value='';
+   const result=await request(op,{...payload,offset:page},pass);
+   password.hidden=result.error!=='expired';
+   if(result.error){note(messages[result.error]||'Không thực hiện được thao tác.',true);if(!password.hidden)password.focus();return;}
+   if(op==='history'){note('');return history(payload.id,page,result.history);}
+   offset=page;render(result.items);
+   if(op!=='toggle')$('#dg-list').scrollTop=0;
+   note(op==='create'?'Đã phát hành '+payload.code+' · '+payload.label:op==='toggle'?'Đã cập nhật trạng thái mã.':op==='delete'?'Đã xóa mã khỏi danh sách.':'');
+  }catch(e){note(e.code==='PGRST202'?'Chưa cài SQL Giftcode.':e.message,true);}
+  finally{busy=false;$('.dg-body').inert=false;}
+ }
+ form.onsubmit=e=>{
+  e.preventDefault();if(busy)return;
+  const data=Object.fromEntries(new FormData(form));
+  data.code=data.code.trim().toUpperCase();data.label=data.label.trim();
+  if(!/^[A-Z0-9_-]{4,48}$/.test(data.code))return note(messages.code,true);
+  if(!data.label||+data.minLevel>+data.maxLevel)return note(messages.invalid,true);
+  if(data.audience==='player'&&!data.target.trim())return note(messages.target,true);
+  for(const key of ['starts','ends'])data[key]=data[key]?data[key]+':00+07:00':null;
+  data.cooldown=data.frequency==='once'?0:Number(data.cooldown)*Number(data.unit);
+  if(data.cooldown>2147483647)return note('Thời gian chờ quá dài.',true);
+  const rewards={};
+  for(const row of lines.children){
+   const id=row.querySelector('select').value;
+   if(Object.hasOwn(rewards,id))return note('Vật phẩm trùng nhau. Hãy gộp số lượng vào một dòng.',true);
+   rewards[id]=row.querySelector('input').valueAsNumber;
+  }
+  if(!lines.children.length)return note('Hãy thêm ít nhất một vật phẩm.',true);
+  const summary=Object.entries(rewards).map(([id,n])=>items.get(id).name+' ×'+fmt(n)).join('\n');
+  const to=data.audience==='player'?data.target:'tất cả tài khoản';
+  const terms=data.frequency==='once'?'1 lần':data.frequency==='repeat'?data.perAccount+' lần':'không giới hạn';
+  if(confirm('Phát hành '+data.code+' cho '+to+'?\n'+(data.limit?data.limit+' lượt':'Không giới hạn lượt')+', mỗi tài khoản '+terms+(data.cooldown?' · Chờ '+delay(data.cooldown):'')+'\n\n'+summary))run('create',{...data,rewards},0);
+ };
+ $('#dg-list').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.history){
+   const box=b.closest('article').querySelector('.dg-history');
+   if(!box.hidden&&b.closest('.dg-actions')){box.hidden=true;return;}
+   return run('history',{id:b.dataset.history},Number(b.dataset.page));
+  }
+  if(b.dataset.delete){
+   if(confirm('Xóa Giftcode '+b.closest('article').querySelector('b').textContent+'? Mã sẽ ngừng hoạt động và không thể phát hành lại. Người chơi vẫn giữ quà đã nhận.'))run('delete',{id:b.dataset.delete},0);
+   return;
+  }
+  if(confirm(b.textContent+' · '+b.closest('article').querySelector('b').textContent+'?'))run('toggle',{id:b.dataset.toggle,enabled:b.dataset.enable==='true'});
+ };
+ $('#dg-load').onclick=()=>run('list');$('#dg-next').onclick=()=>run('list',{},offset+30);
+ $('#dg-prev').onclick=()=>run('list',{},Math.max(0,offset-30));
+ $('#dg-close').onclick=()=>dialog.close();dialog.onclose=()=>{password.value='';};
+ dialog.onkeydown=e=>e.stopPropagation();
+ return ()=>{dialog.showModal();run('list',{},0);};
+}
+root.RemnantGiftcodeAdmin={create};
+})(globalThis);
+
+;
 /* developer.js */
 (function(root){
 'use strict';
@@ -21154,7 +21316,7 @@ function create({cloud,create:play,resume}){
   if(!rows().length)source=B.latest;
   host.hidden=false;screen.scrollTop=0;
   host.innerHTML=`<header><div><small>REMNANT OF THE EMPIRE</small><h1>Developer</h1></div>
-   <div class="dev-tools">${saved?'<button id="dev-resume">Tiếp tục · '+esc(saved.name)+'</button>':''}<button id="dev-play">Chơi thử</button><button id="dev-out">Đăng xuất</button></div></header>
+   <div class="dev-tools"><button id="dev-gift-open">Giftcode</button>${saved?'<button id="dev-resume">Tiếp tục · '+esc(saved.name)+'</button>':''}<button id="dev-play">Chơi thử</button><button id="dev-out">Đăng xuất</button></div></header>
    <div class="dev-note">Chơi thử lưu riêng trên thiết bị. Dev Tool cập nhật máy chủ chính sau khi xác nhận. Trận đang diễn ra giữ chỉ số cũ.</div>
    <div class="dev-layout"><aside><h3>Dev Tool</h3><nav id="dev-branch"></nav>
     <select aria-label="Khu vực" id="dev-region">${[...B.regions].map(([id,r])=>`<option value="${id}">${esc(r.name)}</option>`).join('')}</select>
@@ -21165,6 +21327,17 @@ function create({cloud,create:play,resume}){
     <p id="dev-save-message" role="alert"></p>
     <label id="dev-reauth" hidden>Mật khẩu Developer<input type="password" autocomplete="current-password" id="dev-password"></label>
     <div class="dev-tools"><button id="dev-cancel">Quay lại</button><button id="dev-save" class="primary">Xác nhận lưu</button></div></dialog>`;
+  let giftAdmin;
+  $('#dev-gift-open').onclick=()=>{
+   giftAdmin??=root.RemnantGiftcodeAdmin.create(host,async(op,payload,password)=>{
+    if(password)ticket=await cloud.devLogin(password);
+    if(!ticket)return {error:'expired'};
+    const result=await cloud.devGiftcodes(ticket,op,payload);
+    if(result.error==='expired')ticket=null;
+    return result;
+   });
+   giftAdmin();
+  };
   $('#dev-confirm').addEventListener('close',()=>{$('#dev-password').value='';});
   $('#dev-confirm').addEventListener('cancel',e=>{if(saving)e.preventDefault();});
   $('#dev-password').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();publish();}};
@@ -21245,7 +21418,7 @@ function create({cloud,create:play,resume}){
    region=e.target.value;search='';select(entities()[0]);}
  });
  host.addEventListener('click',async e=>{
-  const b=e.target.closest('button');if(!b||saving)return;
+  const b=e.target.closest('button');if(!b||saving||b.closest('#dev-gifts')||b.id==='dev-gift-open')return;
   const d=b.dataset;
   if(b.id==='dev-out'){
    if(rows().length&&!confirm('Đăng xuất và bỏ các thay đổi chưa lưu?'))return;
@@ -21514,6 +21687,7 @@ globalThis.RemnantCloud = function({decode,onLogin,onCreate,onUpdate,onDailySave
   if(result?.values){B.accept(result);onBalance();}
   return result;
  }
+ const devGiftcodes=(ticket,op,payload)=>api('/rest/v1/rpc/rote_dev_giftcodes',{ticket,op,payload});
  const devLogout=ticket=>api('/rest/v1/rpc/rote_dev_logout',{ticket});
  let syncing=false;
  function checkBalance(){
@@ -21538,6 +21712,40 @@ globalThis.RemnantCloud = function({decode,onLogin,onCreate,onUpdate,onDailySave
   await authorize();
   season=globalThis.RemnantRanked.calendar(await api('/rest/v1/rpc/rote_arena',{},session.access_token));
   return season;
+ }
+ // A redemption owns one save revision. Retry transport failures with the same
+ // request ID, and rebase any snapshots queued while the RPC was in flight.
+ async function redeem(character,code){
+  if(!session||character.testServer||leaving||blocked)throw Error('Cần đăng nhập máy chủ chính.');
+  save(character);
+  if(!await flush()||pending||writing||blocked)throw Error('Hãy chờ đồng bộ nhân vật rồi thử lại.');
+  const request={code,expected_revision:revision,request_id:crypto.randomUUID()};
+  let result,failure;
+  writing=(async()=>{
+   await authorize();
+   const sendCode=()=>api('/rest/v1/rpc/rote_redeem_code',request,session.access_token);
+   try{result=await sendCode();}
+   catch(e){
+    if(e.code==='PGRST202')throw Error('Giftcode chưa được kích hoạt trên máy chủ.');
+    if(e.status&&e.status<500)throw e;
+    try{result=await sendCode();}
+    catch{throw Error('Chưa xác nhận được lượt nhận. Hãy kiểm tra túi đồ khi kết nối lại.');}
+   }
+   if(result?.error)return true;
+   if(result?.revision!==revision+1||!result.rewards)throw Error('Không xác nhận được phần thưởng.');
+   const credit=c=>globalThis.RemnantCheckIn.creditCode(c,result.rewards);
+   const rebase=s=>JSON.stringify(credit(JSON.parse(s)));
+   last=rebase(last);
+   for(const entry of checkpoints)entry.snapshot=rebase(entry.snapshot);
+   if(pending)pending=rebase(pending);
+   credit(character);
+   revision=result.revision;
+   economicState=stateKey(character);
+   return true;
+  })().catch(e=>{failure=e;return false;}).finally(()=>{writing=null;if(pending)flush();});
+  await writing;
+  if(failure)throw failure;
+  return result;
  }
  async function prize(character,box){
   save(character);
@@ -21848,7 +22056,7 @@ globalThis.RemnantCloud = function({decode,onLogin,onCreate,onUpdate,onDailySave
   history.replaceState(null,'',location.pathname+location.search);
   auth('login');message.textContent=failed?'Liên kết không còn hợp lệ.':'Email đã xác nhận. Hãy đăng nhập để tiếp tục.';
  }
- return {get active(){return !!session;},get season(){return season;},arena,social,party,prize,rename,render,save,flush,syncTime,saveBalance,devLogin,devLogout,refreshBalance,checkBalance};
+ return {get active(){return !!session;},get season(){return season;},arena,social,party,prize,redeem,rename,render,save,flush,syncTime,saveBalance,devLogin,devLogout,devGiftcodes,refreshBalance,checkBalance};
 };
 
 ;
@@ -21995,23 +22203,95 @@ function attendancePanel({m,length,first,today,days,milestones}){
  <section><h3>Thưởng tích luỹ</h3><ol>${rows}</ol></section></div>
  <footer><span>${next?'Còn '+(next.at-count)+' ngày đến mốc '+next.at+' ngày.':'Đã nhận đủ quà tích luỹ tháng này.'}</span><button class="primary">Tiếp tục</button></footer>`;
 }
+const giftSymbol='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11v10h16V11M2 7h20v4H2zM12 7v14M12 7C3 8 4 2 7 2c2 0 4 2 5 5Zm0 0c9 1 8-5 5-5-2 0-4 2-5 5Z"/></svg>';
+function codeItem(p,id){
+ if(id==='relz')return [p,'Relz',icon('coins')];
+ if(id==='companionTokens')return [p,E.COMPANION_TOKEN.name,art.consumable(E.COMPANION_TOKEN.id)];
+ if(Object.hasOwn(items,id)&&id!=='coins')return [p.gifts??={},items[id][0],icon(id)];
+ if(Object.hasOwn(E.KNOWLEDGE_SCROLLS,id))return [p.knowledgeScrolls??={},E.KNOWLEDGE_SCROLLS[id].name,art.consumable(id)];
+ if(root.RemnantWorld.MATERIALS[id]?.tier){
+  p.world??={};return [p.world.materials??={},root.RemnantWorld.MATERIALS[id].name,art.material(id)];
+ }
+ throw Error('Cần cập nhật game để xem phần thưởng.');
+}
+function creditCode(p,rewards){
+ for(const [id,n] of Object.entries(rewards)){
+  if(!Number.isSafeInteger(n)||n<1)throw Error('Không xác nhận được số lượng quà.');
+  const [inventory]=codeItem(p,id);
+  inventory[id]=(inventory[id]||0)+n;
+ }
+ return p;
+}
+function giftPanel(){
+ return '<div class="gc-poster"><div class="gc-art" role="img" aria-label="Fighter và Warlock tựa lưng giữa thành Solgaard"></div>'+
+  '<img class="gc-logo" src="assets/remnant-logo.png" alt="Remnant of the Empire">'+
+  '<div class="gc-caption"><div class="gc-ornament" aria-hidden="true">✦</div><h3>Giftcode</h3>'+
+  '<p>Nhập mã để nhận quà vào túi đồ.</p></div>'+
+  '<form class="gc-form" autocomplete="off"><div class="gc-field">'+giftSymbol+
+  '<input type="text" name="code" aria-label="Nhập Giftcode" aria-describedby="gc-status" placeholder="Nhập Giftcode" maxlength="50" autocapitalize="characters" spellcheck="false" enterkeyhint="go"></div>'+
+  '<button class="primary" type="submit">Xác nhận</button></form>'+
+  '<div id="gc-status" role="status" aria-live="polite">Số lượt và thời gian nhận tùy theo từng mã.</div></div>';
+}
+const messages={
+ invalid:'Mã không hợp lệ hoặc đã bị thu hồi.',early:'Mã chưa đến thời gian sử dụng.',expired:'Mã đã hết hạn.',
+ used:'Bạn đã nhận đủ số lượt của mã này.',exhausted:'Mã đã hết lượt sử dụng.',slow:'Bạn đã thử quá nhiều lần. Hãy đợi một phút.',
+ capacity:'Túi đồ hoặc số dư đã đạt giới hạn. Bạn vẫn còn lượt nhận.',battle:'Hãy kết thúc trận đấu rồi nhận quà.',
+ stale:'Dữ liệu đã thay đổi. Hãy đăng nhập lại để đồng bộ.'
+};
+function bindGift(dialog,p,redeem){
+ const form=dialog.querySelector('.gc-form'),input=form.elements.code,button=form.querySelector('button');
+ const status=dialog.querySelector('#gc-status'),note=status.textContent;
+ function inform(text,type='error'){status.dataset.state=type;status.textContent=text;}
+ input.oninput=()=>inform(note,'');
+ form.onsubmit=async event=>{
+  event.preventDefault();
+  if(button.disabled)return;
+  const code=input.value.trim().toUpperCase();
+  if(!/^[A-Z0-9_-]{4,48}$/.test(code)){
+   inform('Nhập 4–48 ký tự gồm chữ A–Z, số, dấu gạch ngang hoặc gạch dưới.');input.focus();return;
+  }
+  button.disabled=input.disabled=true;button.textContent='Đang kiểm tra…';inform('Đang xác nhận với máy chủ.','');
+  try{
+   const r=await redeem(code);
+   if(r.error){
+    if(r.error==='cooldown'){
+     const when=new Date(clock.now()+r.seconds*1000);
+     inform('Có thể nhận lại lúc '+when.toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})+' (giờ Việt Nam).');
+    }else if(r.error==='level')inform('Mã dành cho nhân vật cấp '+r.min+'–'+r.max+'.');
+    else if(r.error==='class')inform('Mã chỉ áp dụng cho '+r.classId+'.');
+    else inform(messages[r.error]||'Không thể nhận quà. Vui lòng thử lại.');
+    return;
+   }
+   input.value='';
+   inform('Đã nhận quà vào túi đồ','success');
+   const list=document.createElement('div');list.className='gc-rewards';
+   for(const [id,n] of Object.entries(r.rewards)){
+    const [,name,artwork]=codeItem(p,id),item=document.createElement('span');
+    item.innerHTML='<i class="ci-art">'+artwork+'</i>';
+    item.append(name+' ×'+E.format(n));list.append(item);
+   }
+   status.append(list);root.RemnantSFX?.cue('questDone');
+  }catch(e){inform(e.message||'Chưa nhận được quà. Vui lòng thử lại.');}
+  finally{button.disabled=input.disabled=false;button.textContent='Xác nhận';}
+ };
+}
 function markup(p,day){
  const info=monthInfo(p,day),month=String(info.m).padStart(2,'0');
  const events=[{
   id:'attendance',title:`Điểm Danh Tháng ${month}/${info.year}`,
   period:`01/${month} – ${info.length}/${month}/${info.year}`,
   content:attendancePanel(info)
- }];
+ },{id:'giftcode',title:'Giftcode',content:giftPanel()}];
  return `<header>${seal}<h2 id="ci-title">Sự Kiện</h2><button aria-label="Đóng" value="close">×</button></header>
  <div class="event-layout">
   <div role="tablist" aria-label="Sự kiện đang diễn ra" aria-orientation="vertical" class="event-tabs">
    <small>ĐANG DIỄN RA</small>
    ${events.map((e,i)=>`<button type="button" role="tab" id="tab-${e.id}" aria-controls="event-${e.id}" aria-selected="${i===0}" tabindex="${i?-1:0}">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15l3 3 5-5"/></svg>
+    ${e.id==='giftcode'?giftSymbol:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15l3 3 5-5"/></svg>'}
     <span>${e.title}</span></button>`).join('')}
   </div>
   ${events.map((e,i)=>`<section role="tabpanel" class="event-detail" id="event-${e.id}" aria-labelledby="tab-${e.id}" ${i?'hidden':''}>
-   <div class="event-title"><strong>${e.title}</strong><span>${e.period}</span></div>${e.content}</section>`).join('')}
+   ${e.period?`<div class="event-title"><strong>${e.title}</strong><span>${e.period}</span></div>`:''}${e.content}</section>`).join('')}
  </div>`;
 }
 function create({cloud,current,blocked,refresh}){
@@ -22021,9 +22301,25 @@ function create({cloud,current,blocked,refresh}){
  const opener=panel.querySelector('#ci-open'),dialog=document.createElement('dialog');
  dialog.id='checkin';dialog.setAttribute('aria-labelledby','ci-title');document.body.append(dialog);
  dialog.addEventListener('keydown',e=>e.stopPropagation());
- let running=false,pending='',retry=0,manual=false;
+ let running=false,redeeming=false,pending='',retry=0,manual=false;
+ dialog.addEventListener('cancel',e=>{if(redeeming)e.preventDefault();});
  function show(p,day){
-  dialog.innerHTML='<form method="dialog">'+markup(p,day)+'</form>';
+  dialog.innerHTML='<div class="event-shell">'+markup(p,day)+'</div>';
+  const closers=dialog.querySelectorAll('header button,footer button');
+  for(const button of closers)button.onclick=()=>dialog.close();
+  bindGift(dialog,p,async code=>{
+   if(redeeming||running||p!==current()||blocked()||!cloud.active||p.testServer)throw Error('Vui lòng đợi đồng bộ nhân vật.');
+   redeeming=true;
+   for(const button of [...closers,...tabs])button.disabled=true;
+   try{
+    const result=await cloud.redeem(p,code);
+    if(!result.error&&current()===p)refresh(p);
+    return result;
+   }finally{
+    redeeming=false;
+    for(const button of [...closers,...tabs])button.disabled=false;
+   }
+  });
   const tabs=[...dialog.querySelectorAll('[role=tab]')];
   function select(active){
    for(const tab of tabs){
@@ -22031,7 +22327,7 @@ function create({cloud,current,blocked,refresh}){
     tab.tabIndex=tab===active?0:-1;
     dialog.querySelector('#'+tab.getAttribute('aria-controls')).hidden=tab!==active;
    }
-   active.focus();
+   active.focus({preventScroll:true});dialog.scrollTop=0;
   }
   tabs.forEach((tab,i)=>{
    tab.onclick=()=>select(tab);
@@ -22050,7 +22346,7 @@ function create({cloud,current,blocked,refresh}){
    if(dialog.open)dialog.close();
    manual=false;return;
   }
-  if(running||!clock.synced||performance.now()<retry)return;
+  if(running||redeeming||!clock.synced||performance.now()<retry)return;
   const day=clock.day(),{days,today}=monthInfo(p,day);
   const due=!days.includes(today);
   if(!due&&!pending&&!manual)return;
@@ -22079,7 +22375,7 @@ function create({cloud,current,blocked,refresh}){
  window.addEventListener('online',()=>{retry=0;check();});
  return {check,close:()=>dialog.close()};
 }
-root.RemnantCheckIn={entries,amount,add,open,applyPrize,exchange,exchangeUI,create,monthInfo,claim,markup};
+root.RemnantCheckIn={codeItem,creditCode,entries,amount,add,open,applyPrize,exchange,exchangeUI,create,monthInfo,claim,markup};
 })(globalThis);
 
 ;

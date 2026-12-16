@@ -1,9 +1,22 @@
 // Usage: node scripts/import-balance.mjs <full JSON response from rote_balance({})>
 import {readFileSync, writeFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
 import {model} from './model.mjs';
 
 const {Balance:B}=model();
-const {revision,values}=JSON.parse(readFileSync(process.argv[2]||0,'utf8'));
+// Read the same public endpoint as the game. No developer credentials or player saves.
+function fetchBalance(){
+ const cloud=readFileSync(new URL('../dist/cloud.js',import.meta.url),'utf8');
+ const url=cloud.match(/const url='(https:\/\/[a-z0-9]+\.supabase\.co)'/)?.[1];
+ const key=cloud.match(/const apikey='(sb_publishable_[a-zA-Z0-9_-]+)'/)?.[1];
+ if(!url||!key)throw Error('Missing public Supabase configuration');
+ return execFileSync('curl',['--silent','--show-error','--fail','--max-time','20','--retry','2',
+  '-H','apikey: '+key,'-H','Content-Type: application/json','-d','{}',url+'/rest/v1/rpc/rote_balance'],
+  {encoding:'utf8',maxBuffer:16*1024*1024});
+}
+const mode=process.argv[2];
+const verify=mode==='--verify-head';
+const {revision,values}=JSON.parse(verify||mode==='--live'?fetchBalance():readFileSync(mode||0,'utf8'));
 const record=x=>x!=null&&typeof x==='object'&&!Array.isArray(x);
 if(!Number.isSafeInteger(revision)||revision<B.revision||!record(values))throw Error('Expected a full, current balance revision');
 const rows=[];
@@ -33,5 +46,12 @@ globalThis.RemnantBalanceDefaults={revision:${revision},values:{
 ${rows.join(',\n')}
 }};
 `;
-writeFileSync(new URL('../dist/balance-defaults.js',import.meta.url),source);
+if(verify){
+ // Inspect the committed snapshot and the bundle served by that commit, not local edits.
+ const committed=file=>execFileSync('git',['show','HEAD:dist/'+file],{encoding:'utf8',maxBuffer:32*1024*1024});
+ const bundle=committed('ROTE.html').match(/assets\/game-[\d.]+-[a-f0-9]+\.js/)?.[0];
+ if(!bundle||committed('balance-defaults.js')!==source||!committed(bundle).includes(source)){
+  throw Error('HEAD differs from Supabase. Run npm run release:prepare and commit the updated files before pushing.');
+ }
+}else writeFileSync(new URL('../dist/balance-defaults.js',import.meta.url),source);
 console.log('Balance v'+revision+': '+count+' values in '+rows.length+' rows');

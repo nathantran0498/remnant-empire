@@ -140,23 +140,95 @@ function attendancePanel({m,length,first,today,days,milestones}){
  <section><h3>Thưởng tích luỹ</h3><ol>${rows}</ol></section></div>
  <footer><span>${next?'Còn '+(next.at-count)+' ngày đến mốc '+next.at+' ngày.':'Đã nhận đủ quà tích luỹ tháng này.'}</span><button class="primary">Tiếp tục</button></footer>`;
 }
+const giftSymbol='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11v10h16V11M2 7h20v4H2zM12 7v14M12 7C3 8 4 2 7 2c2 0 4 2 5 5Zm0 0c9 1 8-5 5-5-2 0-4 2-5 5Z"/></svg>';
+function codeItem(p,id){
+ if(id==='relz')return [p,'Relz',icon('coins')];
+ if(id==='companionTokens')return [p,E.COMPANION_TOKEN.name,art.consumable(E.COMPANION_TOKEN.id)];
+ if(Object.hasOwn(items,id)&&id!=='coins')return [p.gifts??={},items[id][0],icon(id)];
+ if(Object.hasOwn(E.KNOWLEDGE_SCROLLS,id))return [p.knowledgeScrolls??={},E.KNOWLEDGE_SCROLLS[id].name,art.consumable(id)];
+ if(root.RemnantWorld.MATERIALS[id]?.tier){
+  p.world??={};return [p.world.materials??={},root.RemnantWorld.MATERIALS[id].name,art.material(id)];
+ }
+ throw Error('Cần cập nhật game để xem phần thưởng.');
+}
+function creditCode(p,rewards){
+ for(const [id,n] of Object.entries(rewards)){
+  if(!Number.isSafeInteger(n)||n<1)throw Error('Không xác nhận được số lượng quà.');
+  const [inventory]=codeItem(p,id);
+  inventory[id]=(inventory[id]||0)+n;
+ }
+ return p;
+}
+function giftPanel(){
+ return '<div class="gc-poster"><div class="gc-art" role="img" aria-label="Fighter và Warlock tựa lưng giữa thành Solgaard"></div>'+
+  '<img class="gc-logo" src="assets/remnant-logo.png" alt="Remnant of the Empire">'+
+  '<div class="gc-caption"><div class="gc-ornament" aria-hidden="true">✦</div><h3>Giftcode</h3>'+
+  '<p>Nhập mã để nhận quà vào túi đồ.</p></div>'+
+  '<form class="gc-form" autocomplete="off"><div class="gc-field">'+giftSymbol+
+  '<input type="text" name="code" aria-label="Nhập Giftcode" aria-describedby="gc-status" placeholder="Nhập Giftcode" maxlength="50" autocapitalize="characters" spellcheck="false" enterkeyhint="go"></div>'+
+  '<button class="primary" type="submit">Xác nhận</button></form>'+
+  '<div id="gc-status" role="status" aria-live="polite">Số lượt và thời gian nhận tùy theo từng mã.</div></div>';
+}
+const messages={
+ invalid:'Mã không hợp lệ hoặc đã bị thu hồi.',early:'Mã chưa đến thời gian sử dụng.',expired:'Mã đã hết hạn.',
+ used:'Bạn đã nhận đủ số lượt của mã này.',exhausted:'Mã đã hết lượt sử dụng.',slow:'Bạn đã thử quá nhiều lần. Hãy đợi một phút.',
+ capacity:'Túi đồ hoặc số dư đã đạt giới hạn. Bạn vẫn còn lượt nhận.',battle:'Hãy kết thúc trận đấu rồi nhận quà.',
+ stale:'Dữ liệu đã thay đổi. Hãy đăng nhập lại để đồng bộ.'
+};
+function bindGift(dialog,p,redeem){
+ const form=dialog.querySelector('.gc-form'),input=form.elements.code,button=form.querySelector('button');
+ const status=dialog.querySelector('#gc-status'),note=status.textContent;
+ function inform(text,type='error'){status.dataset.state=type;status.textContent=text;}
+ input.oninput=()=>inform(note,'');
+ form.onsubmit=async event=>{
+  event.preventDefault();
+  if(button.disabled)return;
+  const code=input.value.trim().toUpperCase();
+  if(!/^[A-Z0-9_-]{4,48}$/.test(code)){
+   inform('Nhập 4–48 ký tự gồm chữ A–Z, số, dấu gạch ngang hoặc gạch dưới.');input.focus();return;
+  }
+  button.disabled=input.disabled=true;button.textContent='Đang kiểm tra…';inform('Đang xác nhận với máy chủ.','');
+  try{
+   const r=await redeem(code);
+   if(r.error){
+    if(r.error==='cooldown'){
+     const when=new Date(clock.now()+r.seconds*1000);
+     inform('Có thể nhận lại lúc '+when.toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})+' (giờ Việt Nam).');
+    }else if(r.error==='level')inform('Mã dành cho nhân vật cấp '+r.min+'–'+r.max+'.');
+    else if(r.error==='class')inform('Mã chỉ áp dụng cho '+r.classId+'.');
+    else inform(messages[r.error]||'Không thể nhận quà. Vui lòng thử lại.');
+    return;
+   }
+   input.value='';
+   inform('Đã nhận quà vào túi đồ','success');
+   const list=document.createElement('div');list.className='gc-rewards';
+   for(const [id,n] of Object.entries(r.rewards)){
+    const [,name,artwork]=codeItem(p,id),item=document.createElement('span');
+    item.innerHTML='<i class="ci-art">'+artwork+'</i>';
+    item.append(name+' ×'+E.format(n));list.append(item);
+   }
+   status.append(list);root.RemnantSFX?.cue('questDone');
+  }catch(e){inform(e.message||'Chưa nhận được quà. Vui lòng thử lại.');}
+  finally{button.disabled=input.disabled=false;button.textContent='Xác nhận';}
+ };
+}
 function markup(p,day){
  const info=monthInfo(p,day),month=String(info.m).padStart(2,'0');
  const events=[{
   id:'attendance',title:`Điểm Danh Tháng ${month}/${info.year}`,
   period:`01/${month} – ${info.length}/${month}/${info.year}`,
   content:attendancePanel(info)
- }];
+ },{id:'giftcode',title:'Giftcode',content:giftPanel()}];
  return `<header>${seal}<h2 id="ci-title">Sự Kiện</h2><button aria-label="Đóng" value="close">×</button></header>
  <div class="event-layout">
   <div role="tablist" aria-label="Sự kiện đang diễn ra" aria-orientation="vertical" class="event-tabs">
    <small>ĐANG DIỄN RA</small>
    ${events.map((e,i)=>`<button type="button" role="tab" id="tab-${e.id}" aria-controls="event-${e.id}" aria-selected="${i===0}" tabindex="${i?-1:0}">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15l3 3 5-5"/></svg>
+    ${e.id==='giftcode'?giftSymbol:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15l3 3 5-5"/></svg>'}
     <span>${e.title}</span></button>`).join('')}
   </div>
   ${events.map((e,i)=>`<section role="tabpanel" class="event-detail" id="event-${e.id}" aria-labelledby="tab-${e.id}" ${i?'hidden':''}>
-   <div class="event-title"><strong>${e.title}</strong><span>${e.period}</span></div>${e.content}</section>`).join('')}
+   ${e.period?`<div class="event-title"><strong>${e.title}</strong><span>${e.period}</span></div>`:''}${e.content}</section>`).join('')}
  </div>`;
 }
 function create({cloud,current,blocked,refresh}){
@@ -166,9 +238,25 @@ function create({cloud,current,blocked,refresh}){
  const opener=panel.querySelector('#ci-open'),dialog=document.createElement('dialog');
  dialog.id='checkin';dialog.setAttribute('aria-labelledby','ci-title');document.body.append(dialog);
  dialog.addEventListener('keydown',e=>e.stopPropagation());
- let running=false,pending='',retry=0,manual=false;
+ let running=false,redeeming=false,pending='',retry=0,manual=false;
+ dialog.addEventListener('cancel',e=>{if(redeeming)e.preventDefault();});
  function show(p,day){
-  dialog.innerHTML='<form method="dialog">'+markup(p,day)+'</form>';
+  dialog.innerHTML='<div class="event-shell">'+markup(p,day)+'</div>';
+  const closers=dialog.querySelectorAll('header button,footer button');
+  for(const button of closers)button.onclick=()=>dialog.close();
+  bindGift(dialog,p,async code=>{
+   if(redeeming||running||p!==current()||blocked()||!cloud.active||p.testServer)throw Error('Vui lòng đợi đồng bộ nhân vật.');
+   redeeming=true;
+   for(const button of [...closers,...tabs])button.disabled=true;
+   try{
+    const result=await cloud.redeem(p,code);
+    if(!result.error&&current()===p)refresh(p);
+    return result;
+   }finally{
+    redeeming=false;
+    for(const button of [...closers,...tabs])button.disabled=false;
+   }
+  });
   const tabs=[...dialog.querySelectorAll('[role=tab]')];
   function select(active){
    for(const tab of tabs){
@@ -176,7 +264,7 @@ function create({cloud,current,blocked,refresh}){
     tab.tabIndex=tab===active?0:-1;
     dialog.querySelector('#'+tab.getAttribute('aria-controls')).hidden=tab!==active;
    }
-   active.focus();
+   active.focus({preventScroll:true});dialog.scrollTop=0;
   }
   tabs.forEach((tab,i)=>{
    tab.onclick=()=>select(tab);
@@ -195,7 +283,7 @@ function create({cloud,current,blocked,refresh}){
    if(dialog.open)dialog.close();
    manual=false;return;
   }
-  if(running||!clock.synced||performance.now()<retry)return;
+  if(running||redeeming||!clock.synced||performance.now()<retry)return;
   const day=clock.day(),{days,today}=monthInfo(p,day);
   const due=!days.includes(today);
   if(!due&&!pending&&!manual)return;
@@ -224,5 +312,5 @@ function create({cloud,current,blocked,refresh}){
  window.addEventListener('online',()=>{retry=0;check();});
  return {check,close:()=>dialog.close()};
 }
-root.RemnantCheckIn={entries,amount,add,open,applyPrize,exchange,exchangeUI,create,monthInfo,claim,markup};
+root.RemnantCheckIn={codeItem,creditCode,entries,amount,add,open,applyPrize,exchange,exchangeUI,create,monthInfo,claim,markup};
 })(globalThis);
