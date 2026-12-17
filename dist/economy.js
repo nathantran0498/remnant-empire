@@ -518,6 +518,7 @@ function tombBattleLoot(level,boss,random=Math.random){
   ...tombScrolls(roll(TOMB_BATTLE.scrolls),...TOMB_BATTLE.tiers,random),tombTokens(roll(TOMB_BATTLE.bossTokens))];
 }
 function grantLoot(p,drops,relz=0){
+ const gearIds=[];
  if(relz>0)root.RemnantSFX?.cue('coins');
  p.relz=Math.min(MAX_RELZ,p.relz+relz);
  for(const {kind,id,amount} of drops){
@@ -525,10 +526,14 @@ function grantLoot(p,drops,relz=0){
   else{
    const inventory=kind==='material'?p.world.materials:kind==='item'?p.consumables:p.gearCounts;
    if(inventory===p.gearCounts){
-    for(let n=0;n<amount;n++)inventory[root.RemnantProgression.distinctGearId(p,id)]=1;
+    for(let n=0;n<amount;n++){
+     const key=root.RemnantProgression.distinctGearId(p,id);
+     inventory[key]=1;gearIds.push(key);
+    }
    }else inventory[id]=Math.min(MAX_COUNT,integer(inventory[id])+amount);
   }
  }
+ return gearIds;
 }
 function lootHTML(drops){
  const P=root.RemnantProgression,M=root.RemnantWorld.MATERIALS,esc=R.escapeHTML,grouped=new Map();

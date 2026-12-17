@@ -101,7 +101,7 @@
       if(bridge.busy()){bridge.notify('Hãy chờ hành động hiện tại kết thúc.');return;}
       closeSkill();closeSkillReset(false);closeClassChange(false);
       if(view!==next&&next!=='battle'&&view!=='battle')root.RemnantSFX?.cue(next==='exploration'?'menuClose':'menuOpen');
-      if(view!==next)resetMobileView(next);
+      if(view!==next){endCarry();resetMobileView(next);if(next==='character')window.scrollTo({top:0,behavior:'instant'});}
       view=next;
       for(const id of ['character','companions','skills','inventory','quests','friends','battle','exploration','ranked'])$('#'+id+'-view').hidden=id!==next;
       document.querySelectorAll('[data-view]').forEach(button=>{button.classList.toggle('nav-current',button.dataset.view===next);button.setAttribute('aria-current',button.dataset.view===next?'page':'false');});
@@ -141,31 +141,81 @@
       const rows=Array.from(effects,([effect,chance])=>`<div class="gear-effect" tabindex="0" data-tooltip-static data-tooltip-heading="${P.CORE_EFFECTS[effect].name}" data-tooltip="${esc(P.specialText({effect,chance}))}">${P.CORE_EFFECTS[effect].name}<b>${chance}%</b></div>`).join('');
       $('#sheet-effects').innerHTML=rows||'Chưa có hiệu ứng đặc biệt.';
     }
+    const figure=$('#sheet-hero'),paint=figure.getContext('2d'),hover=$('#gear-hover');
+    let onScreen=false,pose=null,lastFrame=-1,slotItems=new Map();
+    new IntersectionObserver(([entry])=>{onScreen=entry.isIntersecting;}).observe(figure);
+    function drawFigure(now){
+      if(!onScreen||document.hidden||!profile())return;
+      const {classId,gender}=profile();
+      if(pose?.classId!==classId||pose.gender!==gender){
+        const image=$('#sheet-'+classId.toLowerCase()+'-'+(gender==='female'?'female':'male'));
+        if(!image.src)image.src=image.dataset.src;
+        pose={image,classId,gender};lastFrame=-1;
+        paint.clearRect(0,0,640,960);
+      }
+      const {image}=pose,frame=Math.floor(now/420)%6;
+      if(!image.complete||frame===lastFrame)return;
+      lastFrame=frame;
+      paint.clearRect(0,0,640,960);
+      if(!image.naturalWidth)return root.RemnantActors.draw(paint,{classId,gender,hp:1,fxFacing:1},320,709,512,now);
+      paint.save();paint.translate(320,714);paint.scale(1,.19);
+      const shade=paint.createRadialGradient(0,0,20,0,0,156);
+      shade.addColorStop(0,'#100c0aef');shade.addColorStop(1,'#100c0a00');
+      paint.fillStyle=shade;paint.fillRect(-156,-156,312,312);paint.restore();
+      // Six native-resolution poses, 3 columns by 2 rows. Keep boots on the same baseline.
+      paint.drawImage(image,frame%3*512,Math.floor(frame/3)*512,512,512,48,218,512,512);
+    }
+    const glyph={
+      helmet:'M4 15V9a8 8 0 0 1 16 0v6l-5 5v-7l3-3-6 2-6-2 3 3v7zM12 2v7',
+      necklace:'M3 3q1 10 9 10T21 3M6 4q1 6 6 6t6-6M12 13l4 4-4 5-4-5z',
+      armor:'M8 3q4 5 8 0l6 3-2 5-3-1 1 10-6 2-6-2 1-10-3 1-2-5zM7 10l5 3 5-3M12 13v8',
+      gloves:'M6 20v-4l-4-6q1-3 5 1V4a1.5 1.5 0 0 1 3 0v5-7h3v7-6h3v7-4h3v7l-3 4v4H6zM6 17h10',
+      ring:'M8 3h8l3 4-7 6-7-6zM5 7h14M7 9a7 7 0 1 0 10 0',
+      weapon:'M8 14L17 3l5-1-1 5-11 9M5 12l8 8M9 16l-6 6-1-1 6-6M12 12l7-7',
+      boots:'M6 2h11v4h-1l-1 7 6 4v4H4v-6l3-9H6zM7 6h9M4 18h17M7 10h6'
+    };
+    function slotHTML(s,items){
+      const item=items.find(i=>i.slot===s.id),name=item?esc(item.name):'Chưa trang bị';
+      const icon=item?itemIcon(item):`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${glyph[s.id]}"/></svg>`;
+      return `<button class="equipment-slot ${slot===s.id?'slot-selected':''}" data-equipment-slot="${s.id}" aria-pressed="${slot===s.id}" aria-label="${s.name} · ${name}" ${item?'data-tooltip-style="item" data-tooltip="'+name+'" data-tooltip-html="'+esc(root.RemnantEconomy.gearHTML(item,{equipped:true}))+'"':''}>
+        <span class="slot-icon" style="--rarity:${item?rarityOf(item).color:'#c4a674'}">${icon}${item?'<i class="equipped-dot"></i>':''}</span>
+        <b>${s.name}</b></button>`;
+    }
     function renderCharacter(){
       const p=profile(),items=P.equippedItems(p);
       $('#character-heading').innerHTML=identity();
       records.render();
       $('#character-heading .identity-seal').innerHTML=root.RemnantActors.combatPortrait(p);
-      $('#equipment-slots').innerHTML=P.SLOTS.map(s=>{const item=items.find(i=>i.slot===s.id);return `<button class="equipment-slot ${slot===s.id?'slot-selected':''} ${item?'slot-filled':''}" data-equipment-slot="${s.id}" aria-pressed="${slot===s.id}" aria-label="${s.name}: ${item?esc(item.name):'Chưa trang bị'}"><span class="slot-icon" style="--rarity:${item?rarityOf(item).color:'#788c74'}">${item?itemIcon(item):s.icon}${item?'<i class="equipped-dot" aria-label="Đang trang bị"></i>':''}</span><span><b>${s.name}${item?` · Lv.${item.requiredLevel}`: ''}</b><small>${item?itemName(item):'Chưa trang bị'}</small></span></button>`;}).join('');
+      $('#equipment-slots').innerHTML=P.SLOTS.map(s=>slotHTML(s,items)).join('');
       $('#equipment-count').textContent=`${items.length} / ${P.SLOTS.length} ô đã trang bị`;
       renderInventory();
     }
     function renderInventory(){
+      endCarry();
       const p=profile(),all=P.inventoryInSlot(p,slot),current=all.find(i=>i.id===itemId),slotInfo=P.SLOTS.find(s=>s.id===slot);
+      hover.hidden=true;
+      slotItems=new Map(all.map(i=>[i.id,i]));
       const sorting=$('#sheet-sort').value;
       if(sorting==='level')all.sort((a,b)=>b.requiredLevel-a.requiredLevel);
       if(sorting==='enhance')all.sort((a,b)=>(b.enhancementLevel||0)-(a.enhancementLevel||0));
+      // Keep both ends of the first guided drag on a phone screen, even with duplicate weapons.
+      const lesson=p.opening?.recruit;
+      const teach=lesson?.equipment&&slot==='weapon'&&p.equipment.weapon!==lesson.weapon&&matchMedia('(max-width:720px)').matches;
+      if(teach)all.sort((a,b)=>Number(b.id===lesson.weapon)-Number(a.id===lesson.weapon));
       $('#equipment-list-title').textContent=slotInfo.name+' trong túi';$('#equipment-list-count').textContent=`${all.length} phù hợp · ${p.classId}`;
       const list=$('#equipment-list'),scrollTop=list.dataset.slot===slot?list.scrollTop:0;list.dataset.slot=slot;
-      list.innerHTML=all.map(item=>{const equipped=p.equipment[slot]===item.id;return `<button class="inventory-item ${item.id===itemId?'item-selected':''}" data-item="${item.id}" aria-pressed="${item.id===itemId}" aria-label="${esc(item.name)} ${item.rarity}${equipped?', Đang trang bị':''}"><span class="item-avatar" style="--rarity:${rarityOf(item).color}">${itemIcon(item)}${equipped?'<i class="equipped-dot" aria-label="Đang trang bị"></i>':''}</span><span class="item-summary">${itemName(item)}<small>${item.rarity} <span>·</span> Lv.${item.requiredLevel||1} <span>·</span> ${Object.entries(item.primary).map(([key,value])=>`${P.labels[key]} ${P.formatStat(key,value)}`).join(' · ')}</small></span><span class="item-chevron">${equipped?'✓':'›'}</span></button>`;}).join('');
+      list.innerHTML=all.map(item=>{const equipped=p.equipment[slot]===item.id;return `<button class="inventory-item ${item.id===itemId?'item-selected':''}" data-item="${item.id}" ${teach&&item.id===lesson.weapon?'data-lesson-weapon':''} ${!equipped&&bridge.canEdit()&&!P.equipReason(item,p,slot)?'data-can-drag':''} aria-pressed="${item.id===itemId}" aria-label="${esc(item.name)} ${item.rarity}${equipped?', Đang trang bị':''}"><span class="item-avatar" style="--rarity:${rarityOf(item).color}">${itemIcon(item)}${equipped?'<i class="equipped-dot" aria-label="Đang trang bị"></i>':''}</span><span class="item-summary">${itemName(item)}<small>${item.rarity} <span>·</span> Lv.${item.requiredLevel||1} <span>·</span> ${Object.entries(item.primary).map(([key,value])=>`${P.labels[key]} ${P.formatStat(key,value)}`).join(' · ')}</small></span><span class="item-chevron">${equipped?'✓':'›'}</span></button>`;}).join('');
       list.scrollTop=scrollTop;
+      $('#equipment-empty h3').textContent=all.length?'Chọn một trang bị':'Chưa có '+slotInfo.name.toLowerCase();
+      $('#equipment-empty p').textContent=all.length?'Chọn để xem chi tiết hoặc kéo biểu tượng vào ô sáng để trang bị.':'Chọn ô khác trên hình nhân vật để xem trang bị trong túi.';
       renderCharacterStats(current?.id);
       const bubble=$('#equipment-bubble');bubble.hidden=!current;
       if(!current){$('#equipment-empty').hidden=false;return;}
       $('#equipment-empty').hidden=true;
       const equipped=p.equipment[slot]===current.id,unavailable=P.equipReason(current,p,slot);globalThis.RemnantUI.announcePopup('equipment-bubble');
       const worn=P.equippedItems(p).find(i=>i.slot===slot);
-      bubble.innerHTML=`<p class="gear-worn">Đang mặc · ${esc(worn?.name||'Ô trống')}</p><button class="bubble-close" data-close-item aria-label="Đóng thông tin trang bị">×</button>${root.RemnantEconomy.gearHTML(current,{equipped})}<div class="item-detail-footer"><span>${equipped?'● Đang trang bị':'Có trong túi đồ'}</span><button class="primary equip-button" data-toggle-equipment="${current.id}" ${bridge.canEdit()&&!unavailable?'':'disabled'}>${equipped?'Tháo trang bị':'Trang bị'} ${equipped?'−':'→'}</button></div>${unavailable?`<small>${unavailable}</small>`:bridge.canEdit()?'':'<small>Kết thúc giao tranh để thay trang bị.</small>'}`;
+      bubble.innerHTML=`<p class="gear-worn">${equipped?'ĐANG MẶC':'ĐANG CHỌN'}</p><button class="bubble-close" data-close-item aria-label="Đóng thông tin trang bị">×</button>${root.RemnantEconomy.gearHTML(current,{equipped})}<div class="item-detail-footer"><span>${equipped?'● Đang trang bị':'Có trong túi đồ'}</span><button class="primary equip-button" data-toggle-equipment="${current.id}" ${bridge.canEdit()&&!unavailable?'':'disabled'}>${equipped?'Tháo trang bị':'Trang bị'} ${equipped?'−':'→'}</button></div>${unavailable?`<small>${unavailable}</small>`:bridge.canEdit()?'':'<small>Kết thúc giao tranh để thay trang bị.</small>'}`;
+      if(worn&&!equipped)bubble.insertAdjacentHTML('beforeend',`<section class="gear-current"><p class="gear-worn">ĐANG MẶC</p>${root.RemnantEconomy.gearHTML(worn,{equipped:true})}</section>`);
       bubble.scrollTop=0;
     }
     function toggleEquipment(id,targetSlot=slot){
@@ -300,18 +350,110 @@
       $('#skill-update').textContent='Đã học hoặc nâng cấp kỹ năng. Còn '+P.skillPoints(profile())+' điểm.';
     }
     document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>show(button.dataset.view)));
-    $('#equipment-slots').addEventListener('click',event=>{const button=event.target.closest('[data-equipment-slot]');if(!button)return;slot=button.dataset.equipmentSlot;itemId=profile().equipment[slot]||null;renderCharacter();});
-    $('#sheet-sort').addEventListener('change',()=>{renderInventory();$('#equipment-list').scrollTop=0;});
-    $('#equipment-list').addEventListener('click',event=>{const button=event.target.closest('[data-item]');if(!button)return;itemId=button.dataset.item;renderInventory();});
-    $('#equipment-list').addEventListener('mouseover',event=>{const button=event.target.closest('[data-item]');if(button&&!button.contains(event.relatedTarget))renderCharacterStats(button.dataset.item);});
-    $('#equipment-list').addEventListener('mouseout',event=>{if(!$('#equipment-list').contains(event.relatedTarget))renderCharacterStats();});
-    $('#equipment-list').addEventListener('focusin',event=>{const button=event.target.closest('[data-item]');if(button)renderCharacterStats(button.dataset.item);});
-    $('#equipment-list').addEventListener('focusout',event=>{if(!$('#equipment-list').contains(event.relatedTarget))renderCharacterStats();});
+    const list=$('#equipment-list');
+    function inspect(button){
+      if(carrying?.ghost)return;
+      const item=slotItems.get(button.dataset.item);
+      if(!item)return;
+      renderCharacterStats(item.id);
+      const worn=slotItems.get(profile().equipment[slot]),rect=button.getBoundingClientRect();
+      const pair=worn&&worn!==item;
+      const w=pair?Math.min(610,rect.left-26):Math.min(306,rect.left-26);
+      if(w<(pair?458:230))return;
+      const card=(gear,caption)=>`<section class="item-bubble"><p class="gear-worn">${caption}</p>${root.RemnantEconomy.gearHTML(gear,{equipped:gear===worn})}</section>`;
+      hover.innerHTML=(pair?card(worn,'ĐANG MẶC'):'')+card(item,worn===item?'ĐANG MẶC':'TRONG TÚI');
+      hover.style.width=w+'px';hover.hidden=false;
+      hover.style.left=rect.left-w-14+'px';
+      hover.style.top=Math.max(10,Math.min(innerHeight-hover.offsetHeight-10,rect.top+(rect.height-hover.offsetHeight)/2))+'px';
+    }
+    function hidePreview(){
+      if(!hover.hidden)hover.hidden=true;
+      if(view==='character'&&profile())renderCharacterStats();
+    }
+    // A drag can only equip. Dropping worn gear or missing the slot must never unequip it.
+    let carrying=null,ignoreClick=null;
+    function endCarry(){
+      if(!carrying)return;
+      const {source,pointer,ghost,destination}=carrying;
+      carrying=null;
+      if(source.hasPointerCapture(pointer))source.releasePointerCapture(pointer);
+      if(!ghost)return;
+      ignoreClick=source;
+      ghost.remove();source.classList.remove('gear-origin');
+      destination.classList.remove('gear-ready','gear-over');
+      $('#character-view').classList.remove('gear-dragging');
+    }
+    function overSlot(e){
+      return document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-equipment-slot]')===carrying.destination;
+    }
+    list.addEventListener('pointerdown',e=>{
+      ignoreClick=null;
+      const source=e.target.closest('[data-item]'),item=slotItems.get(source?.dataset.item);
+      if(!item||carrying||!e.isPrimary||e.button!==0||!bridge.canEdit())return;
+      const owner=profile();
+      if(owner.equipment[item.slot]===item.id||P.equipReason(item,owner,item.slot))return;
+      const destination=$('[data-equipment-slot="'+item.slot+'"]');
+      source.setPointerCapture(e.pointerId);
+      carrying={source,pointer:e.pointerId,owner,item,destination,x:e.clientX,y:e.clientY};
+    });
+    list.addEventListener('pointermove',e=>{
+      if(!carrying||e.pointerId!==carrying.pointer)return;
+      const {source,destination,x,y}=carrying;
+      if(!carrying.ghost){
+        if(Math.hypot(e.clientX-x,e.clientY-y)<7)return;
+        hover.hidden=true;root.RemnantUI.hideTooltip();
+        const ghost=source.querySelector('.item-avatar').cloneNode(true);
+        ghost.classList.add('gear-ghost');ghost.setAttribute('aria-hidden','true');
+        document.body.append(ghost);carrying.ghost=ghost;
+        source.classList.add('gear-origin');destination.classList.add('gear-ready');
+        $('#character-view').classList.add('gear-dragging');
+        const box=destination.getBoundingClientRect();
+        if(box.top<100||box.bottom>innerHeight-16)destination.scrollIntoView({block:'center',behavior:'instant'});
+      }
+      carrying.ghost.style.transform='translate3d('+(e.clientX-25)+'px,'+(e.clientY-54)+'px,0)';
+      destination.classList.toggle('gear-over',overSlot(e));
+    });
+    list.addEventListener('pointerup',e=>{
+      if(!carrying||e.pointerId!==carrying.pointer)return;
+      const {owner,item,ghost}=carrying,drop=ghost&&overSlot(e);
+      endCarry();
+      if(drop&&profile()===owner&&view==='character'&&owner.equipment[item.slot]!==item.id){
+        itemId=item.id;
+        toggleEquipment(item.id,item.slot);
+      }
+    });
+    for(const type of ['pointercancel','lostpointercapture'])list.addEventListener(type,e=>{if(e.pointerId===carrying?.pointer)endCarry();});
+    list.addEventListener('dragstart',e=>e.preventDefault());
+    list.addEventListener('contextmenu',e=>{if(carrying)e.preventDefault();});
+    addEventListener('blur',endCarry);
+    $('#equipment-slots').addEventListener('click',event=>{
+      const button=event.target.closest('[data-equipment-slot]');if(!button)return;
+      root.RemnantUI.hideTooltip();slot=button.dataset.equipmentSlot;
+      if(slot==='weapon'&&profile().opening?.recruit)profile().opening.recruit.slotSeen=true;
+      itemId=profile().equipment[slot]||null;renderCharacter();
+      if(matchMedia('(max-width:720px)').matches&&!$('[data-lesson-weapon]'))$('#character-view .gear-panel').scrollIntoView({block:'start'});
+    });
+    $('#sheet-sort').addEventListener('change',()=>{renderInventory();list.scrollTop=0;});
+    list.addEventListener('click',event=>{
+      const button=event.target.closest('[data-item]');if(!button)return;
+      if(ignoreClick===button&&event.detail){ignoreClick=null;return;}
+      itemId=button.dataset.item;renderInventory();
+      if(matchMedia('(max-width:900px)').matches||event.pointerType==='touch')$('#equipment-bubble').scrollIntoView({block:'start'});
+    });
+    list.addEventListener('pointerover',e=>{
+      const button=e.target.closest('[data-item]');
+      if(e.pointerType!=='touch'&&button&&!button.contains(e.relatedTarget))inspect(button);
+    });
+    list.addEventListener('pointerleave',hidePreview);
+    list.addEventListener('focusin',e=>{const button=e.target.closest('[data-item]:focus-visible');if(button)inspect(button);});
+    list.addEventListener('focusout',hidePreview);
+    addEventListener('scroll',()=>{if(!hover.hidden)hidePreview();},true);
+    addEventListener('resize',()=>{if(!hover.hidden)hidePreview();});
     $('#equipment-bubble').addEventListener('click',event=>{event.stopPropagation();if(event.target.closest('[data-close-item]')){itemId=null;renderInventory();}const button=event.target.closest('[data-toggle-equipment]');if(button)toggleEquipment(button.dataset.toggleEquipment);});
     document.addEventListener('keydown',event=>{if(event.key==='Escape'){cancelDrag();itemId=null;if(view==='character'&&profile())renderInventory();}});
     $('#workspace-change-character').addEventListener('click',()=>bridge.creator());
     globalThis.RemnantUI.registerPopup('equipment-bubble',(restore=false)=>{const id=itemId;itemId=null;if(profile())renderInventory();else $('#equipment-bubble').hidden=true;if(restore&&id)$(`[data-item="${id}"]`)?.focus();});
-    return {friends,refresh,show,toggleEquipment,openEquipment(id){const item=P.ownedItems(profile()).find(i=>i.id===id);if(!item)return;records.reset();slot=item.slot;itemId=id;show('character');},get view(){return view;},reset(){records.reset();slot='weapon';itemId=null;closeSkill();show('character');}};
+    return {friends,refresh,show,drawFigure,toggleEquipment,openEquipment(id){const item=P.ownedItems(profile()).find(i=>i.id===id);if(!item)return;records.reset();slot=item.slot;itemId=id;show('character');},get view(){return view;},reset(){records.reset();slot='weapon';itemId=null;closeSkill();show('character');}};
   }
   function createCreatorPreview(){
     if(!$('#creator-skill-preview'))document.body.insertAdjacentHTML('beforeend',`<div id="creator-skill-preview" class="world-modal-overlay creator-tree-overlay" role="dialog" aria-modal="true" aria-labelledby="creator-tree-title" hidden><section class="world-dialog creator-tree-dialog"><header class="creator-tree-header"><div id="creator-tree-identity"></div><button type="button" class="bubble-close" id="close-creator-tree" aria-label="Đóng xem trước cây kỹ năng">×</button></header><div class="creator-tree-toolbar"><p>Thử tự do bậc 1–5 · Chỉ số mẫu Lv1, chưa trang bị.</p><div><span id="creator-tree-points" aria-live="polite"></span><button type="button" id="reset-creator-tree">Đặt lại điểm mẫu</button></div></div><div class="creator-tree-body"><div class="creator-tree-scroll" tabindex="0" aria-label="Cây kỹ năng xem trước"><div id="creator-tree-canvas"><svg id="creator-tree-connections" aria-hidden="true"></svg><div id="creator-tree-tiers"></div></div></div><aside id="creator-tree-detail" class="creator-tree-detail" aria-label="Thông tin kỹ năng đang xem" tabindex="0"></aside></div><footer class="creator-tree-footer"><span>Điểm mẫu chỉ dùng để xem trước.</span><button type="button" id="done-creator-tree">Trở lại chọn class</button></footer></section></div>`);

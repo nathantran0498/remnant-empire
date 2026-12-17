@@ -25,7 +25,7 @@ globalThis.RemnantTextures=(()=>{
   if(zone.id==='west-relay')return world(['world-west','west-station','west-poses']);
   if(zone.factory||zone.flow)return world(['factory','factory-surfaces','landscape-floor']);
   if(zone.cave||zone.tomb)return world(['cave','cavewalls','caveprops','props','landscape-floor']);
-  const extras={arragona:['fields','farm','livestock','arragona'],mawles:['mawles','ridge'],frontier:['frontier'],veyrath:['veyrath','ridge'],'beast-vale':['mawles','ridge','veyrath']};
+  const extras={arragona:['fields','farm','livestock','arragona'],mawles:['mawles','ridge'],frontier:['frontier','garrison'],veyrath:['veyrath','ridge'],'beast-vale':['mawles','ridge','veyrath']};
   return world(['ground','props','resources','landscape-floor','terrain-structures','landscape-props',...(extras[zone.id]||[])]);
  }
  return {get,world,scene};
@@ -2620,6 +2620,7 @@ function tombBattleLoot(level,boss,random=Math.random){
   ...tombScrolls(roll(TOMB_BATTLE.scrolls),...TOMB_BATTLE.tiers,random),tombTokens(roll(TOMB_BATTLE.bossTokens))];
 }
 function grantLoot(p,drops,relz=0){
+ const gearIds=[];
  if(relz>0)root.RemnantSFX?.cue('coins');
  p.relz=Math.min(MAX_RELZ,p.relz+relz);
  for(const {kind,id,amount} of drops){
@@ -2627,10 +2628,14 @@ function grantLoot(p,drops,relz=0){
   else{
    const inventory=kind==='material'?p.world.materials:kind==='item'?p.consumables:p.gearCounts;
    if(inventory===p.gearCounts){
-    for(let n=0;n<amount;n++)inventory[root.RemnantProgression.distinctGearId(p,id)]=1;
+    for(let n=0;n<amount;n++){
+     const key=root.RemnantProgression.distinctGearId(p,id);
+     inventory[key]=1;gearIds.push(key);
+    }
    }else inventory[id]=Math.min(MAX_COUNT,integer(inventory[id])+amount);
   }
  }
+ return gearIds;
 }
 function lootHTML(drops){
  const P=root.RemnantProgression,M=root.RemnantWorld.MATERIALS,esc=R.escapeHTML,grouped=new Map();
@@ -4635,6 +4640,7 @@ function unlock(p,id){
  const member=state(p,id),tokens=integer(p.companionTokens);
  if(member.unlocked||!tokens)return false;
  member.unlocked=true;
+ if(p.opening?.recruit)p.opening.recruit.owner=id;
  p.companionTokens=tokens-1;
  return true;
 }
@@ -6712,7 +6718,7 @@ root.RemnantParty={create,dungeonLevel};
       if(bridge.busy()){bridge.notify('Hãy chờ hành động hiện tại kết thúc.');return;}
       closeSkill();closeSkillReset(false);closeClassChange(false);
       if(view!==next&&next!=='battle'&&view!=='battle')root.RemnantSFX?.cue(next==='exploration'?'menuClose':'menuOpen');
-      if(view!==next)resetMobileView(next);
+      if(view!==next){endCarry();resetMobileView(next);if(next==='character')window.scrollTo({top:0,behavior:'instant'});}
       view=next;
       for(const id of ['character','companions','skills','inventory','quests','friends','battle','exploration','ranked'])$('#'+id+'-view').hidden=id!==next;
       document.querySelectorAll('[data-view]').forEach(button=>{button.classList.toggle('nav-current',button.dataset.view===next);button.setAttribute('aria-current',button.dataset.view===next?'page':'false');});
@@ -6752,31 +6758,81 @@ root.RemnantParty={create,dungeonLevel};
       const rows=Array.from(effects,([effect,chance])=>`<div class="gear-effect" tabindex="0" data-tooltip-static data-tooltip-heading="${P.CORE_EFFECTS[effect].name}" data-tooltip="${esc(P.specialText({effect,chance}))}">${P.CORE_EFFECTS[effect].name}<b>${chance}%</b></div>`).join('');
       $('#sheet-effects').innerHTML=rows||'Chưa có hiệu ứng đặc biệt.';
     }
+    const figure=$('#sheet-hero'),paint=figure.getContext('2d'),hover=$('#gear-hover');
+    let onScreen=false,pose=null,lastFrame=-1,slotItems=new Map();
+    new IntersectionObserver(([entry])=>{onScreen=entry.isIntersecting;}).observe(figure);
+    function drawFigure(now){
+      if(!onScreen||document.hidden||!profile())return;
+      const {classId,gender}=profile();
+      if(pose?.classId!==classId||pose.gender!==gender){
+        const image=$('#sheet-'+classId.toLowerCase()+'-'+(gender==='female'?'female':'male'));
+        if(!image.src)image.src=image.dataset.src;
+        pose={image,classId,gender};lastFrame=-1;
+        paint.clearRect(0,0,640,960);
+      }
+      const {image}=pose,frame=Math.floor(now/420)%6;
+      if(!image.complete||frame===lastFrame)return;
+      lastFrame=frame;
+      paint.clearRect(0,0,640,960);
+      if(!image.naturalWidth)return root.RemnantActors.draw(paint,{classId,gender,hp:1,fxFacing:1},320,709,512,now);
+      paint.save();paint.translate(320,714);paint.scale(1,.19);
+      const shade=paint.createRadialGradient(0,0,20,0,0,156);
+      shade.addColorStop(0,'#100c0aef');shade.addColorStop(1,'#100c0a00');
+      paint.fillStyle=shade;paint.fillRect(-156,-156,312,312);paint.restore();
+      // Six native-resolution poses, 3 columns by 2 rows. Keep boots on the same baseline.
+      paint.drawImage(image,frame%3*512,Math.floor(frame/3)*512,512,512,48,218,512,512);
+    }
+    const glyph={
+      helmet:'M4 15V9a8 8 0 0 1 16 0v6l-5 5v-7l3-3-6 2-6-2 3 3v7zM12 2v7',
+      necklace:'M3 3q1 10 9 10T21 3M6 4q1 6 6 6t6-6M12 13l4 4-4 5-4-5z',
+      armor:'M8 3q4 5 8 0l6 3-2 5-3-1 1 10-6 2-6-2 1-10-3 1-2-5zM7 10l5 3 5-3M12 13v8',
+      gloves:'M6 20v-4l-4-6q1-3 5 1V4a1.5 1.5 0 0 1 3 0v5-7h3v7-6h3v7-4h3v7l-3 4v4H6zM6 17h10',
+      ring:'M8 3h8l3 4-7 6-7-6zM5 7h14M7 9a7 7 0 1 0 10 0',
+      weapon:'M8 14L17 3l5-1-1 5-11 9M5 12l8 8M9 16l-6 6-1-1 6-6M12 12l7-7',
+      boots:'M6 2h11v4h-1l-1 7 6 4v4H4v-6l3-9H6zM7 6h9M4 18h17M7 10h6'
+    };
+    function slotHTML(s,items){
+      const item=items.find(i=>i.slot===s.id),name=item?esc(item.name):'Chưa trang bị';
+      const icon=item?itemIcon(item):`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${glyph[s.id]}"/></svg>`;
+      return `<button class="equipment-slot ${slot===s.id?'slot-selected':''}" data-equipment-slot="${s.id}" aria-pressed="${slot===s.id}" aria-label="${s.name} · ${name}" ${item?'data-tooltip-style="item" data-tooltip="'+name+'" data-tooltip-html="'+esc(root.RemnantEconomy.gearHTML(item,{equipped:true}))+'"':''}>
+        <span class="slot-icon" style="--rarity:${item?rarityOf(item).color:'#c4a674'}">${icon}${item?'<i class="equipped-dot"></i>':''}</span>
+        <b>${s.name}</b></button>`;
+    }
     function renderCharacter(){
       const p=profile(),items=P.equippedItems(p);
       $('#character-heading').innerHTML=identity();
       records.render();
       $('#character-heading .identity-seal').innerHTML=root.RemnantActors.combatPortrait(p);
-      $('#equipment-slots').innerHTML=P.SLOTS.map(s=>{const item=items.find(i=>i.slot===s.id);return `<button class="equipment-slot ${slot===s.id?'slot-selected':''} ${item?'slot-filled':''}" data-equipment-slot="${s.id}" aria-pressed="${slot===s.id}" aria-label="${s.name}: ${item?esc(item.name):'Chưa trang bị'}"><span class="slot-icon" style="--rarity:${item?rarityOf(item).color:'#788c74'}">${item?itemIcon(item):s.icon}${item?'<i class="equipped-dot" aria-label="Đang trang bị"></i>':''}</span><span><b>${s.name}${item?` · Lv.${item.requiredLevel}`: ''}</b><small>${item?itemName(item):'Chưa trang bị'}</small></span></button>`;}).join('');
+      $('#equipment-slots').innerHTML=P.SLOTS.map(s=>slotHTML(s,items)).join('');
       $('#equipment-count').textContent=`${items.length} / ${P.SLOTS.length} ô đã trang bị`;
       renderInventory();
     }
     function renderInventory(){
+      endCarry();
       const p=profile(),all=P.inventoryInSlot(p,slot),current=all.find(i=>i.id===itemId),slotInfo=P.SLOTS.find(s=>s.id===slot);
+      hover.hidden=true;
+      slotItems=new Map(all.map(i=>[i.id,i]));
       const sorting=$('#sheet-sort').value;
       if(sorting==='level')all.sort((a,b)=>b.requiredLevel-a.requiredLevel);
       if(sorting==='enhance')all.sort((a,b)=>(b.enhancementLevel||0)-(a.enhancementLevel||0));
+      // Keep both ends of the first guided drag on a phone screen, even with duplicate weapons.
+      const lesson=p.opening?.recruit;
+      const teach=lesson?.equipment&&slot==='weapon'&&p.equipment.weapon!==lesson.weapon&&matchMedia('(max-width:720px)').matches;
+      if(teach)all.sort((a,b)=>Number(b.id===lesson.weapon)-Number(a.id===lesson.weapon));
       $('#equipment-list-title').textContent=slotInfo.name+' trong túi';$('#equipment-list-count').textContent=`${all.length} phù hợp · ${p.classId}`;
       const list=$('#equipment-list'),scrollTop=list.dataset.slot===slot?list.scrollTop:0;list.dataset.slot=slot;
-      list.innerHTML=all.map(item=>{const equipped=p.equipment[slot]===item.id;return `<button class="inventory-item ${item.id===itemId?'item-selected':''}" data-item="${item.id}" aria-pressed="${item.id===itemId}" aria-label="${esc(item.name)} ${item.rarity}${equipped?', Đang trang bị':''}"><span class="item-avatar" style="--rarity:${rarityOf(item).color}">${itemIcon(item)}${equipped?'<i class="equipped-dot" aria-label="Đang trang bị"></i>':''}</span><span class="item-summary">${itemName(item)}<small>${item.rarity} <span>·</span> Lv.${item.requiredLevel||1} <span>·</span> ${Object.entries(item.primary).map(([key,value])=>`${P.labels[key]} ${P.formatStat(key,value)}`).join(' · ')}</small></span><span class="item-chevron">${equipped?'✓':'›'}</span></button>`;}).join('');
+      list.innerHTML=all.map(item=>{const equipped=p.equipment[slot]===item.id;return `<button class="inventory-item ${item.id===itemId?'item-selected':''}" data-item="${item.id}" ${teach&&item.id===lesson.weapon?'data-lesson-weapon':''} ${!equipped&&bridge.canEdit()&&!P.equipReason(item,p,slot)?'data-can-drag':''} aria-pressed="${item.id===itemId}" aria-label="${esc(item.name)} ${item.rarity}${equipped?', Đang trang bị':''}"><span class="item-avatar" style="--rarity:${rarityOf(item).color}">${itemIcon(item)}${equipped?'<i class="equipped-dot" aria-label="Đang trang bị"></i>':''}</span><span class="item-summary">${itemName(item)}<small>${item.rarity} <span>·</span> Lv.${item.requiredLevel||1} <span>·</span> ${Object.entries(item.primary).map(([key,value])=>`${P.labels[key]} ${P.formatStat(key,value)}`).join(' · ')}</small></span><span class="item-chevron">${equipped?'✓':'›'}</span></button>`;}).join('');
       list.scrollTop=scrollTop;
+      $('#equipment-empty h3').textContent=all.length?'Chọn một trang bị':'Chưa có '+slotInfo.name.toLowerCase();
+      $('#equipment-empty p').textContent=all.length?'Chọn để xem chi tiết hoặc kéo biểu tượng vào ô sáng để trang bị.':'Chọn ô khác trên hình nhân vật để xem trang bị trong túi.';
       renderCharacterStats(current?.id);
       const bubble=$('#equipment-bubble');bubble.hidden=!current;
       if(!current){$('#equipment-empty').hidden=false;return;}
       $('#equipment-empty').hidden=true;
       const equipped=p.equipment[slot]===current.id,unavailable=P.equipReason(current,p,slot);globalThis.RemnantUI.announcePopup('equipment-bubble');
       const worn=P.equippedItems(p).find(i=>i.slot===slot);
-      bubble.innerHTML=`<p class="gear-worn">Đang mặc · ${esc(worn?.name||'Ô trống')}</p><button class="bubble-close" data-close-item aria-label="Đóng thông tin trang bị">×</button>${root.RemnantEconomy.gearHTML(current,{equipped})}<div class="item-detail-footer"><span>${equipped?'● Đang trang bị':'Có trong túi đồ'}</span><button class="primary equip-button" data-toggle-equipment="${current.id}" ${bridge.canEdit()&&!unavailable?'':'disabled'}>${equipped?'Tháo trang bị':'Trang bị'} ${equipped?'−':'→'}</button></div>${unavailable?`<small>${unavailable}</small>`:bridge.canEdit()?'':'<small>Kết thúc giao tranh để thay trang bị.</small>'}`;
+      bubble.innerHTML=`<p class="gear-worn">${equipped?'ĐANG MẶC':'ĐANG CHỌN'}</p><button class="bubble-close" data-close-item aria-label="Đóng thông tin trang bị">×</button>${root.RemnantEconomy.gearHTML(current,{equipped})}<div class="item-detail-footer"><span>${equipped?'● Đang trang bị':'Có trong túi đồ'}</span><button class="primary equip-button" data-toggle-equipment="${current.id}" ${bridge.canEdit()&&!unavailable?'':'disabled'}>${equipped?'Tháo trang bị':'Trang bị'} ${equipped?'−':'→'}</button></div>${unavailable?`<small>${unavailable}</small>`:bridge.canEdit()?'':'<small>Kết thúc giao tranh để thay trang bị.</small>'}`;
+      if(worn&&!equipped)bubble.insertAdjacentHTML('beforeend',`<section class="gear-current"><p class="gear-worn">ĐANG MẶC</p>${root.RemnantEconomy.gearHTML(worn,{equipped:true})}</section>`);
       bubble.scrollTop=0;
     }
     function toggleEquipment(id,targetSlot=slot){
@@ -6911,18 +6967,110 @@ root.RemnantParty={create,dungeonLevel};
       $('#skill-update').textContent='Đã học hoặc nâng cấp kỹ năng. Còn '+P.skillPoints(profile())+' điểm.';
     }
     document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>show(button.dataset.view)));
-    $('#equipment-slots').addEventListener('click',event=>{const button=event.target.closest('[data-equipment-slot]');if(!button)return;slot=button.dataset.equipmentSlot;itemId=profile().equipment[slot]||null;renderCharacter();});
-    $('#sheet-sort').addEventListener('change',()=>{renderInventory();$('#equipment-list').scrollTop=0;});
-    $('#equipment-list').addEventListener('click',event=>{const button=event.target.closest('[data-item]');if(!button)return;itemId=button.dataset.item;renderInventory();});
-    $('#equipment-list').addEventListener('mouseover',event=>{const button=event.target.closest('[data-item]');if(button&&!button.contains(event.relatedTarget))renderCharacterStats(button.dataset.item);});
-    $('#equipment-list').addEventListener('mouseout',event=>{if(!$('#equipment-list').contains(event.relatedTarget))renderCharacterStats();});
-    $('#equipment-list').addEventListener('focusin',event=>{const button=event.target.closest('[data-item]');if(button)renderCharacterStats(button.dataset.item);});
-    $('#equipment-list').addEventListener('focusout',event=>{if(!$('#equipment-list').contains(event.relatedTarget))renderCharacterStats();});
+    const list=$('#equipment-list');
+    function inspect(button){
+      if(carrying?.ghost)return;
+      const item=slotItems.get(button.dataset.item);
+      if(!item)return;
+      renderCharacterStats(item.id);
+      const worn=slotItems.get(profile().equipment[slot]),rect=button.getBoundingClientRect();
+      const pair=worn&&worn!==item;
+      const w=pair?Math.min(610,rect.left-26):Math.min(306,rect.left-26);
+      if(w<(pair?458:230))return;
+      const card=(gear,caption)=>`<section class="item-bubble"><p class="gear-worn">${caption}</p>${root.RemnantEconomy.gearHTML(gear,{equipped:gear===worn})}</section>`;
+      hover.innerHTML=(pair?card(worn,'ĐANG MẶC'):'')+card(item,worn===item?'ĐANG MẶC':'TRONG TÚI');
+      hover.style.width=w+'px';hover.hidden=false;
+      hover.style.left=rect.left-w-14+'px';
+      hover.style.top=Math.max(10,Math.min(innerHeight-hover.offsetHeight-10,rect.top+(rect.height-hover.offsetHeight)/2))+'px';
+    }
+    function hidePreview(){
+      if(!hover.hidden)hover.hidden=true;
+      if(view==='character'&&profile())renderCharacterStats();
+    }
+    // A drag can only equip. Dropping worn gear or missing the slot must never unequip it.
+    let carrying=null,ignoreClick=null;
+    function endCarry(){
+      if(!carrying)return;
+      const {source,pointer,ghost,destination}=carrying;
+      carrying=null;
+      if(source.hasPointerCapture(pointer))source.releasePointerCapture(pointer);
+      if(!ghost)return;
+      ignoreClick=source;
+      ghost.remove();source.classList.remove('gear-origin');
+      destination.classList.remove('gear-ready','gear-over');
+      $('#character-view').classList.remove('gear-dragging');
+    }
+    function overSlot(e){
+      return document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-equipment-slot]')===carrying.destination;
+    }
+    list.addEventListener('pointerdown',e=>{
+      ignoreClick=null;
+      const source=e.target.closest('[data-item]'),item=slotItems.get(source?.dataset.item);
+      if(!item||carrying||!e.isPrimary||e.button!==0||!bridge.canEdit())return;
+      const owner=profile();
+      if(owner.equipment[item.slot]===item.id||P.equipReason(item,owner,item.slot))return;
+      const destination=$('[data-equipment-slot="'+item.slot+'"]');
+      source.setPointerCapture(e.pointerId);
+      carrying={source,pointer:e.pointerId,owner,item,destination,x:e.clientX,y:e.clientY};
+    });
+    list.addEventListener('pointermove',e=>{
+      if(!carrying||e.pointerId!==carrying.pointer)return;
+      const {source,destination,x,y}=carrying;
+      if(!carrying.ghost){
+        if(Math.hypot(e.clientX-x,e.clientY-y)<7)return;
+        hover.hidden=true;root.RemnantUI.hideTooltip();
+        const ghost=source.querySelector('.item-avatar').cloneNode(true);
+        ghost.classList.add('gear-ghost');ghost.setAttribute('aria-hidden','true');
+        document.body.append(ghost);carrying.ghost=ghost;
+        source.classList.add('gear-origin');destination.classList.add('gear-ready');
+        $('#character-view').classList.add('gear-dragging');
+        const box=destination.getBoundingClientRect();
+        if(box.top<100||box.bottom>innerHeight-16)destination.scrollIntoView({block:'center',behavior:'instant'});
+      }
+      carrying.ghost.style.transform='translate3d('+(e.clientX-25)+'px,'+(e.clientY-54)+'px,0)';
+      destination.classList.toggle('gear-over',overSlot(e));
+    });
+    list.addEventListener('pointerup',e=>{
+      if(!carrying||e.pointerId!==carrying.pointer)return;
+      const {owner,item,ghost}=carrying,drop=ghost&&overSlot(e);
+      endCarry();
+      if(drop&&profile()===owner&&view==='character'&&owner.equipment[item.slot]!==item.id){
+        itemId=item.id;
+        toggleEquipment(item.id,item.slot);
+      }
+    });
+    for(const type of ['pointercancel','lostpointercapture'])list.addEventListener(type,e=>{if(e.pointerId===carrying?.pointer)endCarry();});
+    list.addEventListener('dragstart',e=>e.preventDefault());
+    list.addEventListener('contextmenu',e=>{if(carrying)e.preventDefault();});
+    addEventListener('blur',endCarry);
+    $('#equipment-slots').addEventListener('click',event=>{
+      const button=event.target.closest('[data-equipment-slot]');if(!button)return;
+      root.RemnantUI.hideTooltip();slot=button.dataset.equipmentSlot;
+      if(slot==='weapon'&&profile().opening?.recruit)profile().opening.recruit.slotSeen=true;
+      itemId=profile().equipment[slot]||null;renderCharacter();
+      if(matchMedia('(max-width:720px)').matches&&!$('[data-lesson-weapon]'))$('#character-view .gear-panel').scrollIntoView({block:'start'});
+    });
+    $('#sheet-sort').addEventListener('change',()=>{renderInventory();list.scrollTop=0;});
+    list.addEventListener('click',event=>{
+      const button=event.target.closest('[data-item]');if(!button)return;
+      if(ignoreClick===button&&event.detail){ignoreClick=null;return;}
+      itemId=button.dataset.item;renderInventory();
+      if(matchMedia('(max-width:900px)').matches||event.pointerType==='touch')$('#equipment-bubble').scrollIntoView({block:'start'});
+    });
+    list.addEventListener('pointerover',e=>{
+      const button=e.target.closest('[data-item]');
+      if(e.pointerType!=='touch'&&button&&!button.contains(e.relatedTarget))inspect(button);
+    });
+    list.addEventListener('pointerleave',hidePreview);
+    list.addEventListener('focusin',e=>{const button=e.target.closest('[data-item]:focus-visible');if(button)inspect(button);});
+    list.addEventListener('focusout',hidePreview);
+    addEventListener('scroll',()=>{if(!hover.hidden)hidePreview();},true);
+    addEventListener('resize',()=>{if(!hover.hidden)hidePreview();});
     $('#equipment-bubble').addEventListener('click',event=>{event.stopPropagation();if(event.target.closest('[data-close-item]')){itemId=null;renderInventory();}const button=event.target.closest('[data-toggle-equipment]');if(button)toggleEquipment(button.dataset.toggleEquipment);});
     document.addEventListener('keydown',event=>{if(event.key==='Escape'){cancelDrag();itemId=null;if(view==='character'&&profile())renderInventory();}});
     $('#workspace-change-character').addEventListener('click',()=>bridge.creator());
     globalThis.RemnantUI.registerPopup('equipment-bubble',(restore=false)=>{const id=itemId;itemId=null;if(profile())renderInventory();else $('#equipment-bubble').hidden=true;if(restore&&id)$(`[data-item="${id}"]`)?.focus();});
-    return {friends,refresh,show,toggleEquipment,openEquipment(id){const item=P.ownedItems(profile()).find(i=>i.id===id);if(!item)return;records.reset();slot=item.slot;itemId=id;show('character');},get view(){return view;},reset(){records.reset();slot='weapon';itemId=null;closeSkill();show('character');}};
+    return {friends,refresh,show,drawFigure,toggleEquipment,openEquipment(id){const item=P.ownedItems(profile()).find(i=>i.id===id);if(!item)return;records.reset();slot=item.slot;itemId=id;show('character');},get view(){return view;},reset(){records.reset();slot='weapon';itemId=null;closeSkill();show('character');}};
   }
   function createCreatorPreview(){
     if(!$('#creator-skill-preview'))document.body.insertAdjacentHTML('beforeend',`<div id="creator-skill-preview" class="world-modal-overlay creator-tree-overlay" role="dialog" aria-modal="true" aria-labelledby="creator-tree-title" hidden><section class="world-dialog creator-tree-dialog"><header class="creator-tree-header"><div id="creator-tree-identity"></div><button type="button" class="bubble-close" id="close-creator-tree" aria-label="Đóng xem trước cây kỹ năng">×</button></header><div class="creator-tree-toolbar"><p>Thử tự do bậc 1–5 · Chỉ số mẫu Lv1, chưa trang bị.</p><div><span id="creator-tree-points" aria-live="polite"></span><button type="button" id="reset-creator-tree">Đặt lại điểm mẫu</button></div></div><div class="creator-tree-body"><div class="creator-tree-scroll" tabindex="0" aria-label="Cây kỹ năng xem trước"><div id="creator-tree-canvas"><svg id="creator-tree-connections" aria-hidden="true"></svg><div id="creator-tree-tiers"></div></div></div><aside id="creator-tree-detail" class="creator-tree-detail" aria-label="Thông tin kỹ năng đang xem" tabindex="0"></aside></div><footer class="creator-tree-footer"><span>Điểm mẫu chỉ dùng để xem trước.</span><button type="button" id="done-creator-tree">Trở lại chọn class</button></footer></section></div>`);
@@ -7296,16 +7444,60 @@ for(const x of [10,21,46,58])for(const y of [9,26])wall(x,y,5.5,5,'ruin');for(co
 const forest=[],rnd=seeded(94417),clearings=[{x:8,y:34},...PORTALS.irrowa,...groups,...resources];for(let i=0;i<220;i++){const x=1+rnd()*70,y=1+rnd()*38;if(clearings.some(p=>Math.hypot(p.x-x,p.y-y)<2.4)||Math.abs(y-(37-x*.4))<1.8)continue;forest.push({x,y,r:.45+rnd()*.35,type:'tree',variant:i%3});}
 const swamp=[],swampRnd=seeded(731903),swampClear=[{x:8,y:34},...PORTALS.taxorr,...taxorrGroups,...taxorrResources];for(let i=0;i<200;i++){const x=1+swampRnd()*70,y=1+swampRnd()*38;if(swampClear.some(p=>Math.hypot(p.x-x,p.y-y)<2.1)||Math.abs(y-(37-x*.4))<1.8)continue;swamp.push({x,y,r:.4+swampRnd()*.3,type:i%3===0?'deadTrunk':'deadTree',variant:i%3});}
 const ZONES={solgaard:{id:'solgaard',name:'Thành Solgaard',subtitle:'Thành cổ đổ nát',levelLabel:'Khu an toàn · Không có quái',spawn:{x:36,y:31},npcs,encounters:[],resources:[],obstacles:city,color:'#8e9275'},irrowa:{id:'irrowa',name:'Rừng Irrawa',subtitle:'Dưới những tán cây già',spawn:{x:8,y:34},npcs:[],encounters:groups,resources,obstacles:forest,color:'#64895c'},taxorr:{id:'taxorr',name:'Đầm lầy Taxorr',subtitle:'Rễ chết và dấu tích ô nhiễm',spawn:{x:8,y:34},npcs:[],encounters:taxorrGroups,resources:taxorrResources,obstacles:swamp,color:'#415c47'},bolspock:{id:'bolspock',name:'Hậu tuyến Bolspock',subtitle:'Tro tàn và chiến hỏa',width:65,height:35,spawn:bolspockSpawn,npcs:[ivan],encounters:bolspockGroups,resources:[],obstacles:[ivanRock],fires:[],color:'#484b46'}};
-// The diagonal palisade divides a safe camp from the ruined frontier battlefield.
-const FRONTIER_GATE={x:42.2,y:26},frontierBoundary=y=>24+.7*y;
-const frontierCamp=[{x:8,y:33,w:5.8,h:3.6,type:'tent'},{x:18,y:40,w:6,h:3.8,type:'medicalTent'},{x:12,y:20,w:7.5,h:5.5,type:'guardhouse'},{x:26,y:40,w:5,h:3,type:'tent'},{x:4,y:25,w:5,h:3,type:'tent'}];
-const frontierWall=[];for(let y=.7;y<52;y+=.7)if(Math.abs(y-FRONTIER_GATE.y)>2.25)frontierWall.push({x:frontierBoundary(y),y,r:.53,type:'palisade'});
-const frontierProps=[{x:FRONTIER_GATE.x,y:FRONTIER_GATE.y,type:'gate',size:4.5},{x:7,y:31,type:'grain',size:2},{x:22,y:46,type:'barrels',size:1.8}];
+// Keep both travel endpoints and every named NPC at their original coordinates.
+// The NE corner of the stockade is open between the two gate towers.
+const FRONTIER_GATE={x:42.2,y:26};
+const frontierBoundary=y=>y<20.8?0:Math.min(43.7,37.4+(y-20.8)*.92);
+const frontierRoad=[
+ [8,45],[12.4,41],[15,36],[19,34],[24,33],[30,30],[37,27.4],[42.2,26],
+ [50,24.6],[58,25.2],[65,23],[71,22.8],[78,26],[83,28.3],[89,26],[95,26]
+].map(([x,y])=>({x,y}));
+const offFrontierRoad=(p,margin)=>{
+ for(let i=1;i<frontierRoad.length;i++)if(segmentDistance(p,frontierRoad[i-1],frontierRoad[i])<=margin)return false;
+ return true;
+};
+const battlefieldPoint=(p,margin=2.6)=>(p.y<17.3||p.x>frontierBoundary(Math.max(p.y,20.8))+3.8)&&offFrontierRoad(p,margin);
+// Bottom-centred artwork, with only the base blocking movement.
+const outpostBuilding=([type,cx,bottom,w,h])=>({type,x:cx-w/2,y:bottom-h,w,h});
+const frontierCamp=[
+ ['command',15.6,26,6.9,3.6],['bunk',4.3,26.4,4.7,2.6],['bunk',9.1,26.4,4.4,2.5],
+ ['bunk',26.8,25.4,4.6,2.5],['bunk',31.8,25.4,4.5,2.5],
+ ['bunk',4.3,33,4.7,2.5],['bunk',9.4,32.8,4.6,2.5],
+ ['infirmary',20.6,42,5.2,2.9],['commissary',28,42.6,4.8,2.45],
+ ['supplyStack',32.6,42.9,3.45,1.75],['supplyStack',36.3,42.9,3.25,1.7],
+ ['supplyStack',4.6,40.7,3.3,1.65],['horseCart',9.1,39.7,5.6,1.65],
+ ['horseCart',34.5,35.7,6.4,1.8],['supplyStack',39.6,35.6,2.7,1.45],
+ ['watch',1.8,22.1,3,1.65],['watch',22.8,21.5,2.8,1.5],
+ ['watch',39.5,24,3.3,1.75],['watch',43.5,30.8,3.3,1.75],
+ ['watch',43.5,46,3.25,2],
+ // Distinct landmarks along the old convoy route. Leave the interaction anchors clear.
+ ['burntCart',58,22.45,3.65,1.65],['burntCart',85,11.45,3.7,1.65],
+ ['ruin',87,38.35,4.6,3],['ruin',14,9.5,4.3,3.1],['ruin',36,13.1,5.3,3.1],
+ ['ruin',68,40,4.4,3.5],['ruin',75,8.6,4.65,3.3]
+].map(outpostBuilding);
+const frontierWall=[];
+for(let i=0;i<18;i++)frontierWall.push({type:'stockade',x:i*2.08,y:20.45,w:2.08,h:.7});
+for(let y=30;y<48;y+=2){
+  if(y===44)continue; // The southern watchtower occupies this section.
+  frontierWall.push({type:'stockadeSide',x:43.3,y,w:.8,h:2,atTower:y===30||y===46});
+}
+frontierWall.push({type:'stockade',x:37.4,y:21.05,w:1.5,h:.85});
+const frontierProps=[
+ ...[[6.3,27],[12,25.9],[19,26.6],[25.1,26.2],[34.2,25.6],[30.7,43.3],[38.6,43.1],
+ [6.7,40.5],[11.4,40.3],[2.9,35],[38.8,36.7],[18.6,42.7],[23,42.8]].map(([x,y],i)=>({type:i%3?'barrels':'grain',x,y,size:1.4+i%3*.2})),
+ ...[[13,26.6],[18.35,26.6],[40.8,24.3],[42.4,29.8],[24,42.5],[11.9,39.8]].map(([x,y])=>({type:'antiqueLamp',x,y})),
+ {type:'stretcher',x:16,y:40},{type:'aidBox',x:15,y:43},
+ {type:'crater',x:76,y:18,size:3.1},{type:'frontierDeadTree',x:65,y:9,size:3.6},
+ {type:'bearTrack',x:79,y:44},
+ ...[[52,32],[61,35],[72,32],[82,26],[63,17],[53,12]].flatMap(([x,y],i)=>[
+  {type:'grain',x,y,size:1.4},{type:i%2?'wheel':'rubble',x:x-1.65,y:y-.45,size:1.6}
+ ])
+];
 const NPC_QUOTES={
  cedric:'Tebacia đang trông cậy vào những người lính còn đứng vững.',anderson:'Cổng Tây vẫn đang được canh giữ. Hãy nói cho ta biết chỉ thị của tướng quân.',
- von:'Khi bóng tối phủ xuống, một ngọn đèn nhỏ cũng có thể dẫn người lạc lối trở về.',harrington:'Đường ngoài thành chẳng mấy yên lành. Hãy mang theo thuốc trước khi lên đường.',arch:'Một vũ khí tốt sẽ giúp ngươi đi xa hơn trong đống tàn tích này.',remy:'Hy vọng ngoài tiền tuyến quân đội chúng ta vẫn có đủ lương thực',ulricht:'Dịch bệnh hoành hành quá, giá mà có phương thuốc để chữa trị căn bệnh kỳ lạ đó cho quân đội',mickey:'Nào, thử thách tiếp theo là gì đây?',ivan:'Hậu tuyến còn đứng vững thì những người ngoài tiền tuyến vẫn còn đường trở về.',
+ von:'Khi bóng tối phủ xuống, một ngọn đèn nhỏ cũng có thể dẫn người lạc lối trở về.',harrington:'Đường ngoài thành chẳng mấy yên lành. Hãy mang theo thuốc trước khi lên đường.',arch:'Một vũ khí tốt sẽ giúp ngươi đi xa hơn trong đống tàn tích này.',remy:'Elise báo kho lương vẫn đầy. Ta chỉ mong đoàn xe kế tiếp đến nơi an toàn.',ulricht:'Dịch bệnh hoành hành quá, giá mà có phương thuốc để chữa trị căn bệnh kỳ lạ đó cho quân đội',mickey:'Nào, thử thách tiếp theo là gì đây?',ivan:'Hậu tuyến còn đứng vững thì những người ngoài tiền tuyến vẫn còn đường trở về.',
  simon:'Thung lũng trông thật yên bình… nhưng dấu vết trên những cánh sen lại kể một câu chuyện khác.',
- alaric:'Chừng nào chiến lũy này còn đứng vững, Solgaard vẫn còn một tấm khiên nơi biên cương.',elise:'Một bao lương đến đúng lúc có thể cứu cả một đội quân.',garrick:'Ta sẽ giữ cổng. Ngươi cứ lo phần đường ngoài kia.',oren:'Ta không hứa chữa được mọi vết thương, nhưng sẽ không bỏ mặc một ai.',lukas:'Đừng để sự yên lặng ngoài chiến lũy đánh lừa ngươi. Ta vẫn thấy những bóng đen di chuyển.',
+ alaric:'Chừng nào chiến lũy này còn đứng vững, Solgaard vẫn còn một tấm khiên nơi biên cương.',elise:'Kho phía nam đã đủ gạo và lúa mì. Ta đang kiểm lại hàng cho đoàn xe kế tiếp.',garrick:'Ta sẽ giữ cổng. Ngươi cứ lo phần đường ngoài kia.',oren:'Ta không hứa chữa được mọi vết thương, nhưng sẽ không bỏ mặc một ai.',lukas:'Đừng để sự yên lặng ngoài chiến lũy đánh lừa ngươi. Ta vẫn thấy những bóng đen di chuyển.',
  'coach-solgaard':'Đường dài luôn có chuyến xe chờ người lữ hành. Ngươi muốn đi đâu?','coach-frontier':'Đường dài luôn có chuyến xe chờ người lữ hành. Ngươi muốn đi đâu?'
 };
 const FRONTIER_NPCS=[
@@ -7319,11 +7511,11 @@ const FRONTIER_QUEST_BOSS_POINT={x:FRONTIER_MINIBOSS.x,y:FRONTIER_MINIBOSS.y};
 const FRONTIER_QUEST_POINTS=[
  ...[[52,32],[61,35],[72,32],[82,26],[63,17],[53,12]].map(([x,y],i)=>({id:'frontier-supply-'+(i+1),group:'supplies',name:'Kiện quân nhu '+(i+1),x,y,prop:'grain',action:'Thu hồi quân nhu',description:'Một kiện quân nhu còn nguyên vẹn cạnh xác xe tiếp tế. Có thể mang về cho Elise.'})),
  ...[['Xe quân nhu cháy',58,23,'wagon','Lớp tro trên xe che giấu dấu niêm phong Tebacia và những đường vân tím.'],['Hố nổ có vệt tím',76,18,'crater','Chất tím đọng giữa hố nổ, giống dấu vết bám trên quân lệnh.'],['Chốt gác bỏ hoang',87,39,'rubble','Chốt gác bị bỏ lại vội vã. Dấu vết chất lạ kéo dài theo tuyến vận chuyển.']].map(([name,x,y,prop,description],i)=>({id:'frontier-investigate-'+(i+1),group:'investigate',name,x,y,prop,action:'Khảo sát',description})),
- ...[[36,22],[40,28],[42,32]].map(([x,y],i)=>({id:'frontier-repair-'+(i+1),group:'repairs',name:'Chiến lũy hư hỏng '+(i+1),x,y,prop:'rubble',action:'Gia cố chiến lũy',description:'Gia cố điểm phòng thủ này bằng một Bộ Vật Tư Gia Cố do Elise cung cấp.'})),
+ ...[[35.8,22],[40.5,29.8],[42,37.5]].map(([x,y],i)=>({id:'frontier-repair-'+(i+1),group:'repairs',name:['Lũy bắc gần Garrick','Lũy cạnh tháp cổng đông','Lũy đông cạnh kho quân nhu'][i],x,y,prop:'rubble',action:'Gia cố chiến lũy',description:'Gia cố điểm phòng thủ này bằng một Bộ Vật Tư Gia Cố do Elise cung cấp.'})),
  ...[['Thân cây bị bẻ',65,9,'rubble','Thân cây bị bẻ gãy bởi sức mạnh khổng lồ. Trên vỏ cây còn hằn vết móng.'],['Xác xe bị nghiền',85,12,'wagon','Chiếc xe nặng bị nghiền nát. Dấu chân lớn hướng về phía doanh trại.'],['Dấu chân khổng lồ',79,44,'crater','Dấu chân sâu và rộng bất thường. Có cả dấu chân nhỏ hơn đi theo bên cạnh.']].map(([name,x,y,prop,description],i)=>({id:'frontier-track-'+(i+1),group:'tracks',name,x,y,prop,action:'Kiểm tra dấu vết',description}))
 ];
 const frontierGroups=[['thieves-18','Dao găm nơi biên giới','frontierThief',19],['thieves-20','Toán đạo tặc phục kích','frontierThief',20],['thieves-22','Bóng tối sau chiến lũy','frontierThief',22],['infantry-20','Đội bộ binh lạc lối','frontierInfantry',20],['infantry-22','Lưỡi kiếm nơi tiền đồn','frontierInfantry',22],['infantry-24','Bộ binh giữa tro tàn','frontierInfantry',24],['archers-19','Mũi tên nơi biên ải','frontierArcher',19],['archers-21','Xạ binh trên đường tiếp tế','frontierArcher',21],['leopards-22','Bầy báo săn hoang','leopard',22],['leopards-25','Nan vuốt miền biên giới','leopard',25]];
-ZONES.frontier={id:'frontier',name:'Tiền đồn Biên giới',subtitle:'Qua chiến lũy là chiến trường hoang tàn',width:96,height:52,spawn:{x:10,y:45},npcs:[{...COACHES['coach-frontier']},...FRONTIER_NPCS],encounters:[],resources:[],obstacles:[...frontierCamp,...frontierWall],props:frontierProps,fires:[],gate:FRONTIER_GATE,road:[{x:10,y:45},{x:27,y:35},FRONTIER_GATE,{x:72,y:17},{x:94,y:12}],color:'#6f6653'};
+ZONES.frontier={id:'frontier',name:'Tiền đồn Biên giới',subtitle:'Qua chiến lũy là chiến trường hoang tàn',width:95,height:48,spawn:{x:10,y:45},npcs:[{...COACHES['coach-frontier']},...FRONTIER_NPCS],encounters:[],resources:[],obstacles:[...frontierCamp,...frontierWall],props:frontierProps,fires:[],gate:FRONTIER_GATE,road:frontierRoad,color:'#6f6653'};
 
 const MAWLES_QUEST_POINTS=[
  {id:'mawles-water',group:'water',name:'Mẫu nước hồ sen',x:24,y:18,prop:'lotus',action:'Lấy mẫu nước',description:'Những hạt sáng tím lắng dưới cánh sen. Thu một mẫu nước để Simon đối chiếu.'},
@@ -7372,7 +7564,7 @@ ZONES['mawles-cave-depths']={
 RESOURCE_COUNTS['mawles-cave-depths']={copper:[6,9],stone:[2,4]};
 
 const QUEST_POINTS_BY_ZONE={
- frontier:FRONTIER_QUEST_POINTS,
+ frontier:[...FRONTIER_QUEST_POINTS],
  mawles:MAWLES_QUEST_POINTS,
  arragona:[
   {id:'arragona-reed-bank',group:'village-traces',name:'Váng tím ở bờ kênh',x:31,y:15.6,prop:'rock',action:'Kiểm tra váng nước',description:'Váng tím chỉ tụ lại ở những nhánh bèo sát bờ. Đám bèo nằm ngược hướng dòng nước chính.'},
@@ -7397,14 +7589,19 @@ const QUEST_POINTS_BY_ZONE={
 const SIDE_QUEST_POINTS=[
  ['bolspock','side-ivan-cache','ivan-cache-1','Hòm thuốc bên đường trại',5.2,27.8,'grain','Kiểm tra hòm thuốc'],
  ['bolspock','side-ivan-cache','ivan-cache-2','Hòm thuốc dưới chân đá',6.1,31,'barrels','Kiểm tra hòm thuốc'],
- ['frontier','side-oren-dressings','oren-dressing-1','Giá cáng cạnh lán cứu thương',16,40,'rubble','Kiểm tra giá cáng'],
- ['frontier','side-oren-dressings','oren-dressing-2','Hộp dụng cụ cấp cứu',15,43,'barrels','Kiểm tra dụng cụ'],
+ ['frontier','side-oren-dressings','oren-dressing-1','Giá cáng cạnh lán cứu thương',16,40,'stretcher','Kiểm tra giá cáng'],
+ ['frontier','side-oren-dressings','oren-dressing-2','Hộp dụng cụ cấp cứu',15,43,'aidBox','Kiểm tra dụng cụ'],
  ['mawles','side-lukas-tracks','lukas-tracks-1','Vết cào cạnh đường thư',76.5,37.8,'rock','Ghi lại dấu cào'],
  ['mawles','side-lukas-tracks','lukas-tracks-2','Lông bạc mắc trên cỏ',79.4,40,'flowers','Xem dấu lông bạc'],
  ['mawles-cave','side-von-lights','von-lights-1','Vệt sáng trên đá ướt',6.1,24,'crystal','Quan sát ánh phản chiếu'],
  ['mawles-cave','side-von-lights','von-lights-2','Ánh khoáng cạnh lối đi',9.2,26.4,'crystal','Ghi lại vệt khoáng']
 ].map(([zoneId,group,id,name,x,y,prop,action])=>({zoneId,group,id:'side-'+id,name,x,y,prop,action,description:'Quan sát và ghi lại tình trạng tại đây để báo cáo cho người giao nhiệm vụ.'}));
+for(const point of FRONTIER_QUEST_POINTS)if(point.group!=='repairs')point.landmark=true;
 for(const point of SIDE_QUEST_POINTS){
+ if(point.zoneId==='frontier'){
+  point.landmark=true;
+  point.description=point.prop==='stretcher'?'Kiểm tra dây buộc và hai đòn khiêng trước khi đón thương binh.':'Kiểm lại số cuộn băng còn sạch trong hộp của Oren.';
+ }
  (QUEST_POINTS_BY_ZONE[point.zoneId]||=[]).push(point);
 }
 
@@ -7731,15 +7928,38 @@ function generateBolspock(seed){
  return installFixedMiniboss(zone);
 }
 function generateFrontier(seed){
- const random=seeded(seed||817231),base=ZONES.frontier,n=(a,b)=>a+Math.floor(random()*(b-a+1)),zone={...base,spawn:{...base.spawn},npcs:base.npcs.map(n=>({...n})),encounters:[],resources:[],obstacles:base.obstacles.map(o=>({...o})),props:frontierProps.map(o=>({...o})),fires:[]},occupied=[zone.spawn,...zone.npcs,...base.portals,FRONTIER_GATE,...FRONTIER_QUEST_POINTS,FRONTIER_QUEST_BOSS_POINT];
- const outside=p=>p.x>frontierBoundary(p.y)+4;
- const place=(battle=false,spacing=3.4)=>{for(let tries=0;tries<1000;tries++){const p={x:4+random()*88,y:4+random()*44};if(battle&&!outside(p)||!walkable(zone,p)||occupied.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<spacing)||frontierCamp.some(o=>p.x>o.x-2&&p.x<o.x+o.w+2&&p.y>o.y-2&&p.y<o.y+o.h+2))continue;occupied.push(p);return p;}throw Error('Cannot place frontier entity');};
- for(const [id,name,type,level]of frontierGroups){const count=level<=19?n(1,2):type==='leopard'?3:n(2,3),members=Array.from({length:count},()=>member(type,level)),e=encounter(['frontier-'+id,name,0,0,members]);zone.encounters.push({...e,...place(true)});}
- for(const [type,range]of Object.entries(RESOURCE_COUNTS.frontier))for(let i=0,count=n(...range);i<count;i++)zone.resources.push({id:`frontier-${type==='sandal'?'wood':type}-${i}`,type,name:RESOURCES[type].name,icon:RESOURCES[type].icon,...place()});
- // Decorative wreckage has no invisible collision; solid dead trees are added with matching footprints.
- for(let i=0;i<82;i++){const p=place(true,1.8),type=['wagon','wheel','grain','barrels','crater','rubble'][i%6];const prop={...p,type,size:type==='wagon'?3.6:type==='crater'?2.8:1.5+random()};if(['wagon','barrels'].includes(type)){zone.obstacles.push({...prop,r:type==='wagon'?.9:.45});collisionCache.delete(zone);}else zone.props.push(prop);}
- for(let i=0;i<55;i++){const p={x:5+random()*87,y:3+random()*46};if(!outside(p)||occupied.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<2.4)||Math.abs(p.y-(36-p.x*.26))<2)continue;zone.obstacles.push({...p,r:.42+random()*.25,type:'deadTree'});}
- collisionCache.delete(zone);for(let i=0;i<9;i++){const p=place(true,2);zone.fires.push({...p,r:.55+random()*.6});}
+ const random=seeded(seed||817231),base=ZONES.frontier,n=(a,b)=>a+Math.floor(random()*(b-a+1));
+ // ZONES also holds the zero-seed preview. Never inherit its random wreckage.
+ const zone={...base,spawn:{...base.spawn},npcs:base.npcs.map(n=>({...n})),encounters:[],resources:[],obstacles:[...frontierCamp,...frontierWall],props:[...frontierProps],fires:[{x:56.9,y:22.2,r:.5}]};
+ const occupied=[zone.spawn,...zone.npcs,...base.portals,FRONTIER_GATE,...FRONTIER_QUEST_POINTS,FRONTIER_QUEST_BOSS_POINT];
+ function place(spacing,margin=2.6){
+  for(let tries=0;tries<1000;tries++){
+   const p={x:2.8+random()*(zone.width-5.6),y:2.8+random()*(zone.height-5.6)};
+   if(!battlefieldPoint(p,margin))continue;
+   if(occupied.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<spacing))continue;
+   if(frontierCamp.some(o=>p.x>o.x-1.3&&p.x<o.x+o.w+1.3&&p.y>o.y-2&&p.y<o.y+o.h+1.3))continue;
+   occupied.push(p);return p;
+  }
+  throw Error('Cannot place frontier entity');
+ }
+ for(const [id,name,type,level]of frontierGroups){
+  const count=level<=19?n(1,2):type==='leopard'?3:n(2,3),members=Array.from({length:count},()=>member(type,level));
+  zone.encounters.push({...encounter(['frontier-'+id,name,0,0,members]),...place(4.2)});
+ }
+ for(const [type,range]of Object.entries(RESOURCE_COUNTS.frontier))for(let i=0,count=n(...range);i<count;i++)
+  zone.resources.push({id:`frontier-${type==='sandal'?'wood':type}-${i}`,type,name:RESOURCES[type].name,icon:RESOURCES[type].icon,...place(2.8)});
+ // Cluster wreckage, ash and fires instead of scattering single props across the road.
+ for(let i=0;i<45;i++){
+  const p=place(3.3,3.4),type=['burntCart','deadTree','rock','deadTree','wagon'][i%5];
+  if(type==='burntCart')zone.obstacles.push(outpostBuilding([type,p.x,p.y,3.35,1.4]));
+  else zone.obstacles.push({...p,r:type==='wagon'?.94:.48+random()*.27,type});
+  zone.props.push({x:p.x-1.3,y:p.y+.42,type:i%3?'rubble':'wheel',size:1.45});
+  if(i%5===0)zone.fires.push({x:p.x+1.52,y:p.y+.28,r:.63});
+ }
+ for(let i=0;i<64;i++){
+  const p=place(2,2.65);
+  zone.props.push({...p,type:['crater','rubble','wheel','barrels'][i%4],size:i%4?1.15+random()*.78:2.35});
+ }
  return installFixedMiniboss(zone);
 }
 function installFixedMiniboss(zone){const boss=MINIBOSSES[zone.id];if(!boss)return zone;const hadBoss=zone.encounters.some(e=>e.miniboss);zone.encounters=zone.encounters.filter(e=>!e.miniboss);zone.encounters.splice(Math.min(1,zone.encounters.length),!hadBoss&&zone.encounters.length?1:0,{...boss,members:boss.members.map(m=>({...m}))});
@@ -7777,7 +7997,7 @@ function addRoamingEncounters(zone,seed){
   }
  }
  const reserved=[zone.spawn,...zone.npcs,...zone.portals,...(id==='frontier'?[FRONTIER_GATE,...FRONTIER_QUEST_POINTS,FRONTIER_QUEST_BOSS_POINT]:id==='mawles'?MAWLES_QUEST_POINTS:[])];
- const levelCounts=new Map(),typeCounts=new Map(),usedPairs=new Set(),anchors=[zone.spawn];
+ const levelCounts=new Map(),typeCounts=new Map(),usedPairs=new Set(),anchors=[id==='frontier'?FRONTIER_GATE:zone.spawn];
  const features=[...zone.resources,...(zone.fires||[])];
  const count=(map,key)=>map.get(key)||0;
  const register=({type,level})=>{
@@ -7789,7 +8009,7 @@ function addRoamingEncounters(zone,seed){
  function place(){
   for(let tries=0;tries<1000;tries++){
    const p={x:3+random()*(width-6),y:3+random()*(height-6)};
-   if(id==='frontier'&&p.x<=frontierBoundary(p.y)+4)continue;
+   if(id==='frontier'&&!battlefieldPoint(p))continue;
    if(id==='mawles'&&(p.y<17||zone.road.slice(1).some((end,i)=>segmentDistance(p,zone.road[i],end)<1.8)))continue;
    if(reserved.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<3.8)||zone.encounters.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<4.2)||features.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<2.2))continue;
    if(!walkable(zone,p))continue;
@@ -7894,7 +8114,12 @@ const solCity=ZONES.solgaard;
 for(const x of [21.25,30.95]){
  solCity.obstacles.push({type:'tree',x,y:13.7,variant:1,height:4.65,r:.5},{type:'tree',x,y:10.3,variant:1,height:4,r:.46});
 }
-solCity.props=[24.2,28].flatMap(x=>[14.1,18].map(y=>({x,y,type:'antiqueLamp'})));
+solCity.props=[
+ [24.2,14.1],[28,14.1],[24.2,18],[28,18],
+ [7.6,18.2],[16.9,18.2],[33.6,18.2],[38.3,18.2],[46.5,18.2],[53.4,18.2],[65,18.2],
+ [16.9,23.4],[24.2,23.4],[33.6,23.4],[38.3,23.4],[46.5,23.4],[53.4,23.4],[65,23.4],
+ [33.6,8],[38.3,8],[33.6,31],[38.3,31],[9,32.3],[28.7,32.3]
+].map(([x,y])=>({x,y,type:'antiqueLamp'}));
 const chapel=solCity.obstacles.find(o=>o.type==='ruin'&&o.x===21&&o.y===9);
 Object.assign(chapel,{type:'chapel',x:22.8,y:7.1,w:6.6,h:6.45});
 solCity.obstacles=solCity.obstacles.filter(o=>!(o.type==='ruin'&&o.x===25&&o.y===5));
@@ -11355,7 +11580,7 @@ function dressLandscape(g,zone,S,cell){
   }
  }
  // Dress existing footprints, leaving traversable space and sightlines free.
- if(cell>=1&&cell<=5||cell===9){
+ if(cell>=1&&cell<=5&&cell!==4||cell===9){
   for(const o of zone.obstacles){
    if(!['tree','deadTree','rock','log','deadTrunk','tent','medicalTent','palisade'].includes(o.type))continue;
    const x=o.x+(o.w||0)/2,y=o.y+(o.h||0);
@@ -11490,7 +11715,7 @@ function landscapeBackdrop(zone,base){
  }
  g.save();g.resetTransform();
  g.fillStyle=g.createPattern(tile,'repeat');
- g.globalAlpha=cell===0?.72:cell<5?.32:cell>=10?.08:cell===9?.12:.16;g.fillRect(0,0,w,h);
+ g.globalAlpha=cell===0?.72:cell===4?.18:cell<5?.32:cell>=10?.08:cell===9?.12:.16;g.fillRect(0,0,w,h);
  g.globalAlpha=1;
  if(cell===0){
   // Worn paving and gold edging on the two city axes and church approach.
@@ -11735,6 +11960,158 @@ function caveCrystal(g,p,S){
  g.restore();return true;
 }
 function wall(g,o,S){const x=o.x*S,y=o.y*S,w=o.w*S,h=o.h*S,rise=.48*S;g.save();shade(g,x+w/2+.3*S,y+h+.18*S,w*.65,h*.55+.25*S,.32);g.fillStyle='#514c42';g.fillRect(x,y-rise,w,h+rise);g.save();g.beginPath();g.rect(x,y-rise,w,h+rise);g.clip();terrain(g,'solgaard',{x,y:y-rise,w,h:h+rise},S,.85);g.restore();const cap=g.createLinearGradient(x,y-rise,x,y+h);if(cap?.addColorStop){cap.addColorStop(0,'#c0b59c55');cap.addColorStop(.5,'#38372e28');cap.addColorStop(1,'#101c1777');g.fillStyle=cap;g.fillRect(x,y-rise,w,h+rise);}g.strokeStyle='#1c272359';g.lineWidth=.025*S;const block=.44*S;for(let yy=y-rise;yy<y+h;yy+=block){g.beginPath();g.moveTo(x,yy);g.lineTo(x+w,yy);g.stroke();for(let xx=x+(Math.round(yy/block)%2)*block;xx<x+w;xx+=block*1.8){g.beginPath();g.moveTo(xx,yy);g.lineTo(xx,Math.min(y+h,yy+block));g.stroke();}}g.fillStyle='#c7bda255';g.fillRect(x,y-rise,w,.065*S);g.restore();return true;}
+// Anchors match the bottom of each sprite, independently of its collision depth.
+ATLAS.garrison={rects:[
+ [0,0,443,422],[452,10,427,412],[883,90,450,291],[1341,8,433,415],
+ [94,430,284,457],[449,460,428,418],[905,478,408,387],[1335,514,435,331]
+]};
+const postArt={command:0,infirmary:1,horseCart:2,commissary:3,watch:4,supplyStack:5,bunk:6,burntCart:7};
+// A side view needs upright posts. Cache a two-metre section with braces.
+let eastPalisade;
+function eastWall(){
+ if(eastPalisade)return eastPalisade;
+ const c=root.document.createElement('canvas');c.width=128;c.height=400;
+ const g=c.getContext('2d');g.translate(64,0);
+ for(let i=0;i<10;i++){
+  const x=(i%2)*37-18.5,y=214+(i>>1)*40+i%2*13,h=142+(i*17)%26;
+  const wood=g.createLinearGradient(x-16,0,x+16,0);
+  ['#3b241b','#aa8058','#815638','#5e3a27','#2e1c19'].forEach((color,j)=>wood.addColorStop(j/4,color));
+  g.fillStyle=wood;g.fillRect(x-16,y-h,32,h);
+  g.fillStyle=i%3?'#ad835c':'#c5996f';g.beginPath();g.moveTo(x-16,y-h);g.lineTo(x-2,y-h-30);g.lineTo(x+16,y-h);g.fill();
+  g.fillStyle='#8b5837';g.beginPath();g.moveTo(x-2,y-h-30);g.lineTo(x+16,y-h);g.lineTo(x,y-h+4);g.fill();
+  for(const shift of [-8,-2,6]){g.fillStyle='#311f195e';g.fillRect(x+shift,y-h+7,2,h*.72);}
+  for(const shift of [16,20,h-24]){
+   g.fillStyle='#33231b';g.fillRect(x-17,y-h+shift,34,5);
+   g.fillStyle='#b08557';g.fillRect(x-13,y-h+shift,19,2);
+  }
+ }
+ eastPalisade=c;return c;
+}
+function garrison(g,o,S){
+ const i=postArt[o.type],x=o.x*S,y=(o.y+o.h)*S,w=o.w*S;
+ if(i!==undefined){
+  const r=ATLAS.garrison.rects[i],h=w*r[3]/r[2];
+  shade(g,x+w*.55,y-.11*S,w*.65,Math.max(.4*S,o.h*S*.44),.56);
+  shade(g,x+w*.51,y-.05*S,w*.51,.23*S,.62);
+  return bitmap('garrison',i,g,x,y-h,w,h);
+ }
+ if(o.type==='stockade'||o.type==='stockadeSide'){
+  const side=o.type==='stockadeSide';
+  shade(g,x+w*.52,y-.18*S,w*.8,side?1.37*S:.52*S,.56);
+  if(side){
+   // Low end caps leave the towers' doors and banners visible.
+   const h=o.atTower?2.45:4;
+   g.drawImage(eastWall(),x+w*.5-.64*S,y-h*S,1.28*S,h*S);
+  }else{
+   g.save();g.translate(x,y);g.transform(1,.18,0,1,0,0);
+   bitmap('frontier',3,g,-w*.12,-2.47*S,w*1.24,2.28*S);g.restore();
+  }
+  return true;
+ }
+ return false;
+}
+function fieldDetail(g,p,S){
+ g.save();g.translate(p.x*S,p.y*S);g.scale(S,S);
+ if(p.type==='bearTrack'){
+  g.fillStyle='#28190cc9';
+  for(let j=0;j<3;j++){
+   const x=(j%2)*.8-.3,y=-j*1.07;
+   g.beginPath();g.ellipse(x,y,.33,.24,.13,0,TAU);g.fill();
+   for(let k=-2;k<=2;k++){g.beginPath();g.ellipse(x+k*.173,y-.35+k*k*.031,.067,.114,k*.12,0,TAU);g.fill();}
+  }
+ }else if(p.type==='stretcher'){
+  shade(g,0,.04,1.39,.39,.55);
+  g.rotate(-.16);g.fillStyle='#412415';
+  for(const x of [-.72,.68])g.fillRect(x,-.57,.105,.66);
+  g.fillStyle='#856440';g.fillRect(-1.23,-.61,2.46,.11);g.fillRect(-1.23,-.22,2.46,.11);
+  g.fillStyle='#e0c598';g.fillRect(-.92,-.57,1.84,.39);
+  g.fillStyle='#ae9370';g.fillRect(-.92,-.23,1.84,.1);g.fillStyle='#fff4d8';g.fillRect(-.87,-.55,.37,.32);
+ }else{
+  shade(g,0,0,.77,.23,.61);
+  g.fillStyle='#51301e';g.fillRect(-.49,-.76,.98,.77);
+  g.fillStyle='#93683c';g.fillRect(-.46,-.72,.92,.16);
+  g.fillStyle='#d9b076';for(const x of [-.41,.34])g.fillRect(x,-.74,.074,.73);
+  g.fillStyle='#ecdab2';g.fillRect(-.24,-.51,.48,.45);
+  g.fillStyle='#ae3320';g.fillRect(-.055,-.46,.11,.34);g.fillRect(-.17,-.34,.34,.11);
+ }
+ g.restore();
+}
+// Road edges, cart tracks, scorch marks and windblown grasses are baked once.
+function outpostGround(g,zone,S){
+ const {width,height}=zone;
+ g.save();g.scale(S,S);
+ let seed=590;
+ const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+ function stain(x,y,w,h,color){
+  g.save();g.translate(x,y);g.scale(w,h);
+  const fill=g.createRadialGradient(0,0,0,0,0,1);
+  fill.addColorStop(0,color);fill.addColorStop(1,'transparent');g.fillStyle=fill;
+  g.fillRect(-1,-1,2,2);g.restore();
+ }
+ g.fillStyle='#982d0a38';g.fillRect(0,0,width,height);
+ for(let i=0;i<250;i++){
+  const x=width*rand(),y=height*rand();
+  stain(x,y,2+rand()*8,1+rand()*4,['#3f251aac','#c57c465e','#1d1a1c9e','#d491503e'][i%4]);
+ }
+ g.fillStyle='#b6895085';g.beginPath();g.moveTo(0,20.8);g.lineTo(37.4,20.8);g.lineTo(43.7,28);
+ g.lineTo(43.7,height);g.lineTo(0,height);g.closePath();g.fill();
+ stain(20,33,24,15,'#c79c567d');
+ for(const o of zone.obstacles){
+  if(o.type==='burntCart'||o.type==='ruin'||o.type==='deadTree')stain(o.x+(o.w||0)*.5,o.y,4.1,2.4,'#170e0bde');
+ }
+ for(let i=0;i<525;i++){
+  const x=width*rand(),y=height*rand();
+  if(x<43.7&&y>20.8&&rand()>.2)continue;
+  g.strokeStyle=rand()<.5?'#9d713784':'#37220f80';g.lineWidth=.034;g.beginPath();
+  for(let k=0;k<14;k++){
+   const px=x+rand()*1.1,py=y+rand()*.38;
+   g.moveTo(px,py);g.lineTo(px+rand()*.26-.08,py-rand()*.31);
+  }g.stroke();
+ }
+ function road(points,w,main=false){
+  const route=roundedRoute(points,w);
+  g.lineCap='round';g.lineJoin='round';
+  g.beginPath();for(const [x,y] of route)g.lineTo(x,y);
+  for(const [factor,col] of [[1.38,'#45231126'],[1.19,'#dfa45e46'],[1,'#e7b36f51'],[.8,'#f1c88c3d']]){
+   g.strokeStyle=col;g.lineWidth=w*factor;g.stroke();
+  }
+  for(let i=1;i<route.length;i++){
+   const [x,y]=route[i-1],dx=route[i][0]-x,dy=route[i][1]-y,len=Math.hypot(dx,dy);
+   if(!len)continue;
+   g.save();g.translate(x,y);g.rotate(Math.atan2(dy,dx));
+   for(const side of [-1,1]){
+    if(main){
+     g.fillStyle='#47240d64';g.fillRect(0,side*.67,len,.083);
+     g.fillStyle='#f6cd864d';g.fillRect(0,side*.67+.087,len,.052);
+    }
+    for(let d=0;d<len;d+=.055){
+     const offset=side*w*(rand()*.35+.32);
+     g.fillStyle=rand()>.5?'#43231350':'#f1cf954c';
+     g.fillRect(d,offset,.04+rand()*.19,.025+rand()*.082);
+    }
+   }
+   g.restore();
+  }
+ }
+ road([[3,28],[16,28.3],[24,28],[32,30]],1.92);
+ road([[20.8,22],[21.1,29],[19.2,34],[16,38],[16,44.8],[25,45],[38,45]],1.82);
+ road([[23,33.5],[28,37],[25,41],[25,45]],2.15);
+ road([[28,37],[37,37],[41,39],[40,43]],1.6);
+ road([[50,24.6],[45,16],[29,9],[15,13],[1,10]],1.52);
+ road([[66,23],[69,32],[78,37],[91,40]],1.33);
+ road(zone.road,3.16,true);
+ for(let i=0;i<28;i++){
+  const x=rand()*95,y=rand()*48;
+  if(x<45&&y>19||Math.abs(y-25)<5)continue;
+  stain(x,y,2.6,1.65,'#281b19bf');
+  for(let j=0;j<16;j++){
+   g.save();g.translate(x+(rand()-.5)*3.2,y+(rand()-.5)*1.82);g.rotate(rand()*Math.PI);
+   const l=.13+rand()*.98;g.fillStyle='#261916c7';g.fillRect(0,0,l,.1);g.fillStyle='#ba825895';g.fillRect(0,0,l,.031);g.restore();
+  }
+ }
+ g.restore();
+}
+
 const FRONTIER_PROPS={tent:0,medicalTent:1,guardhouse:2,palisade:3,gate:4,wagon:5,wheel:6,frontierDeadTree:7,grain:8,barrels:9,crater:10,rubble:11};
 function frontierPropBox(o){
  const index=FRONTIER_PROPS[o.type];
@@ -11761,6 +12138,7 @@ function frontierObstacleOpacity(o,actors,S=60){
 }
 function frontierProp(g,o,S=1){
  if(o.type==='caveCrystal')return caveCrystal(g,o,S);
+ if(o.type==='aidBox'||o.type==='stretcher'||o.type==='bearTrack'){fieldDetail(g,o,S);return true;}
  if(meadowProp(g,o,S))return true;
  const box=frontierPropBox(o);
  if(!box)return false;
@@ -11768,9 +12146,9 @@ function frontierProp(g,o,S=1){
  if(o.r||o.w)shade(g,x+.08*S,y-.06*S,w*.63,Math.max(.18*S,w*.21),.39);
  if(bitmap('frontier',index,g,box.x*S,box.y*S,w,h))return true;
  g.save();g.fillStyle=o.type==='medicalTent'?'#c4b9a1':o.type==='crater'?'#202321':'#75694f';g.strokeStyle='#302d24';g.lineWidth=.04*S;if(o.type==='palisade'){for(let i=0;i<5;i++){const xx=x-w/2+i*w/5;g.beginPath();g.moveTo(xx,y);g.lineTo(xx,y-h*.8);g.lineTo(xx+w/10,y-h);g.lineTo(xx+w/5,y-h*.8);g.lineTo(xx+w/5,y);g.closePath();g.fill();g.stroke();}}else if(o.type==='wheel'){g.beginPath();g.ellipse(x,y,w/2,w/3,0,0,TAU);g.stroke();for(let i=0;i<6;i++){g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(i*TAU/6)*w/2,y+Math.sin(i*TAU/6)*w/3);g.stroke();}}else{g.fillRect(x-w/2,y-h,w,h);g.strokeRect(x-w/2,y-h,w,h);}g.restore();return true;}
-function frontierGround(g,zone,S=1){if(zone.id==='mawles'){mawlesGround(g,zone,S);return;}if(zone.id!=='frontier')return;g.save();const d=root.RemnantWorld?.dimensions(zone)||{width:96,height:52};g.beginPath();g.moveTo(0,0);g.lineTo(24*S,0);g.lineTo(60.4*S,d.height*S);g.lineTo(0,d.height*S);g.closePath();g.fillStyle='#8c80622e';g.fill();
- if(zone.road){stoneWalk(g,zone.road.slice(0,3),2.1,S);dirtRoad(g,zone.road.slice(2),1.5,S,'war');}g.restore();}
+function frontierGround(g,zone,S=1){if(zone.id==='mawles'){mawlesGround(g,zone,S);return;}if(zone.id==='frontier')outpostGround(g,zone,S);}
 function obstacle(g,o,{S=1,zoneId='irrowa',viewer=null,landmarks=[]}={}){
+ if(zoneId==='frontier'&&garrison(g,o,S))return true;
  if(landscapeObject(g,o,S,zoneId,landmarks))return true;
  if(zoneId==='arragona'&&arragonaProp(g,o,S,viewer))return true;
  if(o.type==='caveWall')return caveWall(g,o,S);
@@ -11867,6 +12245,14 @@ function shrubSprite(prop){
  if(prop.type==='flowerBush')for(let i=0;i<5;i++)meadowProp(ctx,{x:1+(i%3-1)*.24,y:anchorY/scale-(.2+Math.floor(i/3)*.23),type:'flowers',size:.55,variant:prop.variant||0},scale);
  shrubSprites.set(key,canvas);return canvas;
 }
+let lampSprite;
+function streetLamp(){
+ if(lampSprite)return lampSprite;
+ const canvas=document.createElement('canvas');canvas.width=100;canvas.height=200;
+ const g=canvas.getContext('2d');g.setTransform(80,0,0,80,40,180);
+ shade(g,.08,.08,.4,.14,.27);g.strokeStyle='#3e4d42';g.lineWidth=.075;g.beginPath();g.moveTo(0,.05);g.lineTo(0,-1.85);g.quadraticCurveTo(0,-2.25,.4,-2.05);g.stroke();g.fillStyle='#445443';g.fillRect(-.15,-.07,.3,.16);g.fillStyle='#b6b098';g.fillRect(.23,-2,.3,.36);g.strokeStyle='#6d694b';g.lineWidth=.04;g.strokeRect(.23,-2,.3,.36);g.beginPath();g.moveTo(.15,-2);g.lineTo(.38,-2.18);g.lineTo(.61,-2);g.closePath();g.fillStyle='#495a49';g.fill();g.stroke();g.beginPath();g.moveTo(.38,-2);g.lineTo(.38,-1.64);g.stroke();
+ lampSprite=canvas;return canvas;
+}
 function meadowProp(g,o,S=1){const type=o.type;
  if(type==='shrub'||type==='flowerBush'){
   const sprite=shrubSprite(o);if(!sprite)return false;
@@ -11876,7 +12262,7 @@ function meadowProp(g,o,S=1){const type=o.type;
  if(!['flowers','meadowGrass','antiqueLamp','twigFence','lotus','crystal'].includes(type))return false;g.save();g.translate(o.x*S,o.y*S);g.scale(S,S);const size=o.size||1;
  if(type==='flowers'||type==='meadowGrass'){g.strokeStyle='#537c35';g.lineWidth=.027;for(let i=0;i<7;i++){const x=(i%3-1)*size*.17,y=-((i*7%5)*.06);g.beginPath();g.moveTo(x,.07);g.quadraticCurveTo(x-.08,-.2*size,x+.06,-(.25+(i%3)*.12)*size);g.stroke();if(type==='flowers'){const cy=-(.25+(i%3)*.12)*size,cx=x+.06,r=.055*size;g.fillStyle=['#fff3c4','#eebaca','#cbbcf7','#e5edff','#f6d2a0'][o.variant||0];for(let j=0;j<5;j++){g.beginPath();g.ellipse(cx+Math.cos(j*TAU/5)*r,cy+Math.sin(j*TAU/5)*r,r*.8,r*.6,j,0,TAU);g.fill();}g.fillStyle='#e7b74d';g.beginPath();g.arc(cx,cy,.028*size,0,TAU);g.fill();}}}
  if(type==='twigFence'){shade(g,(o.w||1.35)/2,.04,(o.w||1.35)*.65,.18,.44);g.strokeStyle='#4e392a';g.lineCap='round';g.lineWidth=.095;for(const y of [-.4,-.7]){g.beginPath();g.moveTo(0,y);g.lineTo(o.w||1.35,y+.07);g.stroke();}g.lineWidth=.12;for(const x of [.1,(o.w||1.35)-.1]){g.beginPath();g.moveTo(x,.1);g.lineTo(x,-.95);g.stroke();g.strokeStyle='#b69665';g.lineWidth=.026;g.beginPath();g.moveTo(x-.04,-.65);g.lineTo(x+.04,-.45);g.moveTo(x+.04,-.65);g.lineTo(x-.04,-.45);g.stroke();g.strokeStyle='#4e392a';g.lineWidth=.12;}}
- if(type==='antiqueLamp'){shade(g,.08,.08,.4,.14,.27);g.strokeStyle='#3e4d42';g.lineWidth=.075;g.beginPath();g.moveTo(0,.05);g.lineTo(0,-1.85);g.quadraticCurveTo(0,-2.25,.4,-2.05);g.stroke();g.fillStyle='#445443';g.fillRect(-.15,-.07,.3,.16);const light=g.createRadialGradient(.38,-1.85,0,.38,-1.85,.7);light.addColorStop(0,'#fff2a956');light.addColorStop(1,'#fff2a900');g.fillStyle=light;g.beginPath();g.arc(.38,-1.85,.7,0,TAU);g.fill();g.fillStyle='#f9d98c';g.fillRect(.23,-2,.3,.36);g.strokeStyle='#6d694b';g.lineWidth=.04;g.strokeRect(.23,-2,.3,.36);g.beginPath();g.moveTo(.15,-2);g.lineTo(.38,-2.18);g.lineTo(.61,-2);g.closePath();g.fillStyle='#495a49';g.fill();g.stroke();g.beginPath();g.moveTo(.38,-2);g.lineTo(.38,-1.64);g.stroke();}
+ if(type==='antiqueLamp')g.drawImage(streetLamp(),-.5,-2.25,1.25,2.5);
  if(type==='lotus'){g.fillStyle='#7aa864';g.beginPath();g.ellipse(0,0,size*.43,size*.2,-.3,0,TAU);g.fill();g.strokeStyle='#c0d38c';g.lineWidth=.012;g.beginPath();g.moveTo(0,0);g.lineTo(-size*.35,-size*.1);g.stroke();for(let i=-2;i<=2;i++)petal(g,0,-size*.08,size*.18,['#df91b2','#f4b4ce','#fbd5db'][Math.abs(i)%3],i*.55);g.fillStyle='#f0cc69';g.beginPath();g.ellipse(0,-size*.05,size*.1,size*.04,0,0,TAU);g.fill();}
  if(type==='crystal'){g.fillStyle='#c8a0e9';g.strokeStyle='#eee0ff';g.lineWidth=.015;for(let i=0;i<3;i++){g.beginPath();g.moveTo(-.18+i*.17,.04);g.lineTo(-.21+i*.17,-.25-i%2*.2);g.lineTo(-.1+i*.17,-.45-i%2*.2);g.lineTo(-.01+i*.17,-.25-i%2*.2);g.lineTo(0+i*.17,.04);g.closePath();g.fill();g.stroke();}}
  g.restore();return true;
@@ -12124,7 +12510,7 @@ function arragonaProp(g,p,S=1,viewer=null,now=0){
   beam(0,0,0,-1.25,.076,'#453c2b');
   beam(-.018,-.18,-.018,-1.23,.024,'#a1865b');
   g.fillStyle='#55462e';g.fillRect(-.14,-1.19,.28,.24);
-  g.fillStyle='#ffe1a0';g.fillRect(-.09,-1.15,.18,.15);
+  g.fillStyle='#b6ab89';g.fillRect(-.09,-1.15,.18,.15);
   beam(-.17,-1.21,0,-1.35,.05,'#483829');beam(0,-1.35,.17,-1.21,.05,'#483829');
  }
  g.restore();
@@ -12175,7 +12561,7 @@ function minimap(zone){if(zone.id==='west-relay'){
   try{mapPreviews.set(im,preview.toDataURL('image/png'));}catch{return im.src;}
  }
  return mapPreviews.get(im);
-}if(!ready()||zone.id==='frontier'&&!image('frontier')||zone.id==='mawles'&&(!image('mawles')||!image('ridge')))return null;if(mapPreviews.has(zone))return mapPreviews.get(zone);const d=root.RemnantWorld.dimensions(zone),S=12,c=root.document.createElement('canvas');c.width=Math.round(d.width*S);c.height=Math.round(d.height*S);const g=c.getContext('2d');g.fillStyle='#293d32';g.fillRect(0,0,c.width,c.height);const bounds={x:0,y:0,w:c.width,h:c.height};if(zone.tomb){const background=tombBackdrop(zone);if(!background)return null;g.drawImage(background,0,0,c.width,c.height);}else if(zone.id==='arragona'||zone.id==='beast-vale'){const village=zone.id==='arragona',background=village?arragonaBackdrop(zone):valeBackdrop(zone);if(!background||village&&!image('arragona'))return null;g.drawImage(background,0,0,c.width,c.height);const depth=o=>o.y+(o.h||0);for(const o of [...zone.obstacles,...(village?zone.props:[])].sort((a,b)=>depth(a)-depth(b)))obstacle(g,o,{S,zoneId:zone.id});}else if(zone.cave){if(!caveReady())return null;caveScenery(g,bounds,zone.obstacles.filter(o=>o.type==='cavePool'),zone,S);}else{const background=outdoorBackdrop(zone);if(background)g.drawImage(background,0,0,c.width,c.height);else{if(!terrain(g,zone.id,bounds,S))return null;frontierGround(g,zone,S);}for(const p of zone.props||[])frontierProp(g,p,S);for(const o of [...zone.obstacles].sort((a,b)=>a.y+(a.h||0)-b.y-(b.h||0)))obstacle(g,o,{S,zoneId:zone.id});}let url=null;try{url=c.toDataURL('image/png');}catch{/* Some file:// browsers disallow canvas readback; use the existing vector minimap. */}mapPreviews.set(zone,url);return url;}
+}if(!ready()||zone.id==='frontier'&&(!image('frontier')||!image('garrison'))||zone.id==='mawles'&&(!image('mawles')||!image('ridge')))return null;if(mapPreviews.has(zone))return mapPreviews.get(zone);const d=root.RemnantWorld.dimensions(zone),S=12,c=root.document.createElement('canvas');c.width=Math.round(d.width*S);c.height=Math.round(d.height*S);const g=c.getContext('2d');g.fillStyle='#293d32';g.fillRect(0,0,c.width,c.height);const bounds={x:0,y:0,w:c.width,h:c.height};if(zone.tomb){const background=tombBackdrop(zone);if(!background)return null;g.drawImage(background,0,0,c.width,c.height);}else if(zone.id==='arragona'||zone.id==='beast-vale'){const village=zone.id==='arragona',background=village?arragonaBackdrop(zone):valeBackdrop(zone);if(!background||village&&!image('arragona'))return null;g.drawImage(background,0,0,c.width,c.height);const depth=o=>o.y+(o.h||0);for(const o of [...zone.obstacles,...(village?zone.props:[])].sort((a,b)=>depth(a)-depth(b)))obstacle(g,o,{S,zoneId:zone.id});}else if(zone.cave){if(!caveReady())return null;caveScenery(g,bounds,zone.obstacles.filter(o=>o.type==='cavePool'),zone,S);}else{const background=outdoorBackdrop(zone);if(background)g.drawImage(background,0,0,c.width,c.height);else{if(!terrain(g,zone.id,bounds,S))return null;frontierGround(g,zone,S);}for(const p of zone.props||[])frontierProp(g,p,S);for(const o of [...zone.obstacles].sort((a,b)=>a.y+(a.h||0)-b.y-(b.h||0)))obstacle(g,o,{S,zoneId:zone.id});}let url=null;try{url=c.toDataURL('image/png');}catch{/* Some file:// browsers disallow canvas readback; use the existing vector minimap. */}mapPreviews.set(zone,url);return url;}
 root.RemnantWorldArt={structure,westBackdrop:()=>image('world-west'),landscapeBackdrop,landscapeArena,sceneryOpacity,livestockPose,LIVESTOCK_LOOP,wetPatch,timberBridge,dirtRoad,canalSurface,cubicRoad,outdoorBackdrop,valeBackdrop,arragonaBackdrop,arragonaProp,tombGround,tombBackdrop,caveGround,caveBackdrop,caveReady,mawlesBackdrop,isMawlesGroundCover,arenaMotion,mawlesArenaGround,MAWLES_FLOW_MS,meadowProp,mawlesGround,mawlesMotion,ATLAS,GROUND,RESOURCE,RESOURCE_ART,image,ready,minimap,bitmap,terrain,frontierGround,frontierProp,frontierObstacleOpacity,FRONTIER_PROPS,obstacle,resource,arena,fire,atmosphere};
 })(globalThis);
 
@@ -12601,17 +12987,17 @@ const coordinationChapters=[
 ];
 coordinationChapters.forEach((d,i)=>DEFINITIONS[COORDINATION_CHAIN[i]]={...d,id:COORDINATION_CHAIN[i],name:d.title,chain:'rearCoordination',chainName:CHAINS.rearCoordination.name,stage:i+1,type:'main',repeatable:false,previous:COORDINATION_CHAIN[i-1]||REAR_CHAIN.at(-1)});
 const frontierChapters=[
- {title:'Quân lệnh nơi biên ải',npcId:'cedric',npcName:'Tướng Quân Cedric',turnInNpcId:'alaric',turnInNpcName:'Phó Chỉ huy Alaric',kind:'talk',required:1,objective:'Tới Tiền đồn Biên giới, gặp Phó Chỉ huy Alaric',intro:'Hậu tuyến đã thông, nhưng tiền đồn vẫn bị cô lập. Hãy mang quân lệnh của ta tới Phó Chỉ huy Alaric tại Tiền đồn Biên giới và giúp ông ấy khôi phục tuyến tiếp tế.',readyText:'Quân lệnh của Cedric đến đúng lúc. Các đoàn xe mất tích, quân phòng thủ đang cạn lương. Ta cần ngươi mở lại con đường ngoài chiến lũy.',rewards:[{type:'xp',amount:150},{type:'relz',amount:100}]},
- {title:'Mở đường tiếp tế',npcId:'alaric',npcName:'Phó Chỉ huy Alaric',kind:'cull',required:12,objectives:[{target:'frontierThief',required:6},{target:'frontierArcher',required:6}],intro:'Đạo tặc và xạ binh đang phục kích những người vận chuyển. Hãy hạ 6 Đạo Tặc Biên giới và 6 Xạ Binh Biên giới ngoài chiến lũy, rồi báo lại cho ta.',readyText:'Các toán phục kích đã bị đẩy lùi. Giờ chúng ta có thể tìm lại số quân nhu còn sót trên những chuyến xe.',rewards:[{type:'xp',amount:550},{type:'relz',amount:350}]},
- {title:'Những chuyến xe không trở về',npcId:'alaric',npcName:'Phó Chỉ huy Alaric',turnInNpcId:'elise',turnInNpcName:'Quân nhu Elise',kind:'interact',required:6,pointGroup:'supplies',questItem:{id:'frontier-supply',name:'Kiện Quân Nhu',icon:'▣',description:'Quân nhu thu hồi từ xe tiếp tế ngoài chiến lũy. Giao đủ 6 kiện cho Quân nhu Elise tại doanh trại Tiền đồn Biên giới.'},intro:'Những chiếc xe ngoài chiến trường vẫn còn quân nhu sử dụng được. Thu hồi 6 Kiện Quân Nhu từ các xe đổ nát và mang về cho Quân nhu Elise trong doanh trại.',readyText:'Đủ sáu kiện rồi. Những người giữ trại sẽ có thêm vài ngày lương. Nhưng trên một số kiện lại có dấu niêm phong của chính quân đội Tebacia...',rewards:[{type:'xp',amount:300},{type:'relz',amount:175},{type:'item',id:'iron-heal',amount:3}]},
+ {title:'Quân lệnh nơi biên ải',npcId:'cedric',npcName:'Tướng Quân Cedric',turnInNpcId:'alaric',turnInNpcName:'Phó Chỉ huy Alaric',kind:'talk',required:1,objective:'Qua cổng Bolspock, gặp Alaric bên lều chỉ huy phía bắc doanh trại',intro:'Từ Hậu tuyến Bolspock, qua cổng vào doanh trại Tiền đồn Biên giới. Tìm lều cờ xanh phía bắc trại và trao quân lệnh cho Phó Chỉ huy Alaric.',readyText:'Quân lệnh đến đúng lúc. Trại vẫn vững, kho lương còn đầy. Nhưng ba xe chở hàng đã mất tích ngoài cổng đông bắc. Ta cần ngươi mở lại đường tiếp tế.',rewards:[{type:'xp',amount:150},{type:'relz',amount:100}]},
+ {title:'Mở đường tiếp tế',npcId:'alaric',npcName:'Phó Chỉ huy Alaric',kind:'cull',required:12,objectives:[{target:'frontierThief',required:6},{target:'frontierArcher',required:6}],intro:'Qua hai tháp canh ở góc đông bắc trại, ngươi sẽ thấy con đường bị phục kích. Hãy hạ 6 Đạo Tặc Biên giới và 6 Xạ Binh Biên giới ngoài chiến lũy, rồi báo lại cho ta.',readyText:'Các toán phục kích đã bị đẩy lùi. Giờ chúng ta có thể tìm lại số quân nhu còn sót trên những chuyến xe.',rewards:[{type:'xp',amount:550},{type:'relz',amount:350}]},
+ {title:'Những chuyến xe không trở về',npcId:'alaric',npcName:'Phó Chỉ huy Alaric',turnInNpcId:'elise',turnInNpcName:'Quân nhu Elise',kind:'interact',required:6,pointGroup:'supplies',questItem:{id:'frontier-supply',name:'Kiện Quân Nhu',icon:'▣',description:'Quân nhu thu hồi từ xe tiếp tế ngoài chiến lũy. Giao đủ 6 kiện cho Quân nhu Elise tại doanh trại Tiền đồn Biên giới.'},intro:'Tìm 6 Kiện Quân Nhu cạnh những xe đổ ngoài chiến lũy. Mang về cho Elise ở kho phía nam trại, bên cạnh lán cứu thương.',readyText:'Đủ sáu kiện rồi. Ta sẽ cho người kiểm hàng trước khi nhập kho. Nhưng trên một số kiện lại có dấu niêm phong của chính quân đội Tebacia...',rewards:[{type:'xp',amount:300},{type:'relz',amount:175},{type:'item',id:'iron-heal',amount:3}]},
  {title:'Quân lệnh bị bóp méo',npcId:'elise',npcName:'Quân nhu Elise',kind:'drop',required:5,eligible:['frontierInfantry'],dropChance:QUEST_ITEM_DROP_CHANCE,objective:'Thu thập 5 Quân Lệnh Rách từ Bộ Binh Biên giới, mang về cho Elise',questItem:{id:'frontier-dispatch',name:'Quân Lệnh Rách',icon:'▤',description:'Mệnh lệnh thu được từ Bộ Binh Biên giới có dấu hiệu bị sửa đổi. Mang đủ 5 bản về cho Quân nhu Elise tại Tiền đồn Biên giới.'},intro:'Vì sao binh sĩ Tebacia lại tấn công xe tiếp tế của chúng ta? Hãy tìm 5 Quân Lệnh Rách từ Bộ Binh Biên giới để ta đối chiếu chữ viết và con dấu.',readyText:'Những mệnh lệnh này đã bị sửa. Có kẻ muốn binh sĩ chặn chính đường sống của tiền đồn. Ta còn thấy thứ chất tím bám trên giấy.',rewards:[{type:'xp',amount:550},{type:'relz',amount:350}]},
- {title:'Dấu vết dưới tro tàn',npcId:'elise',npcName:'Quân nhu Elise',turnInNpcId:'alaric',turnInNpcName:'Phó Chỉ huy Alaric',kind:'interact',required:3,pointGroup:'investigate',intro:'Hãy kiểm tra xe quân nhu cháy, hố nổ có vệt tím và chốt gác bỏ hoang ngoài chiến lũy. Mang những điều ngươi phát hiện về báo cho Phó Chỉ huy Alaric.',readyText:'Cùng một chất lạ dọc tuyến vận chuyển... Chuyện này liên quan đến những gì đã xảy ra ở Bolspock. Trước mắt, ta phải bảo vệ người thu gom quân nhu.',rewards:[{type:'xp',amount:300},{type:'relz',amount:175}]},
+ {title:'Dấu vết dưới tro tàn',npcId:'elise',npcName:'Quân nhu Elise',turnInNpcId:'alaric',turnInNpcName:'Phó Chỉ huy Alaric',kind:'interact',required:3,pointGroup:'investigate',intro:'Kiểm tra xe cháy bên đường tiếp tế, hố nổ phía bắc con đường và chốt gác đổ nát ở đông nam chiến trường. Mang những điều ngươi phát hiện về báo cho Phó Chỉ huy Alaric.',readyText:'Cùng một chất lạ dọc tuyến vận chuyển... Chuyện này liên quan đến những gì đã xảy ra ở Bolspock. Trước mắt, ta phải bảo vệ người thu gom quân nhu.',rewards:[{type:'xp',amount:300},{type:'relz',amount:175}]},
  {title:'Bầy săn ngoài chiến lũy',npcId:'alaric',npcName:'Phó Chỉ huy Alaric',kind:'cull',required:9,objectives:[{target:'leopard',required:9}],intro:'Báo Đốm hoang liên tục tấn công những người ra ngoài trại. Tiêu diệt 9 con để đội quân nhu có thể tiếp tục công việc an toàn.',readyText:'Các đội thu gom đã có thể ra ngoài. Trên nanh của một con báo có những đường vân đen giống dấu vết trên quân nhu. Elise cần xem thứ này.',rewards:[{type:'xp',amount:650},{type:'relz',amount:425}]},
  {title:'Chứng cứ từ nanh vuốt',npcId:'alaric',npcName:'Phó Chỉ huy Alaric',turnInNpcId:'elise',turnInNpcName:'Quân nhu Elise',kind:'talk',required:1,carriedItem:true,questItem:{id:'frontier-fang',name:'Nanh Báo Vân Đen',icon:'◈',description:'Mẫu nanh do Alaric cung cấp, có những đường vân bất thường. Mang tới Quân nhu Elise trong doanh trại Tiền đồn Biên giới.'},objective:'Mang Nanh Báo Vân Đen tới Quân nhu Elise',intro:'Cầm mẫu nanh này tới Elise. Nếu thứ chất lạ ảnh hưởng cả binh sĩ lẫn thú hoang, chúng ta phải biết nó đang lan tới đâu.',readyText:'Đường vân trên nanh có màu giống chất bám trên quân lệnh. Ta sẽ niêm phong chứng cứ. Còn chiến lũy cần được sửa ngay trước đợt tấn công tiếp theo.',rewards:[{type:'xp',amount:150},{type:'relz',amount:100}]},
- {title:'Gia cố tuyến phòng thủ',npcId:'elise',npcName:'Quân nhu Elise',kind:'interact',required:3,pointGroup:'repairs',carriedItem:true,carriedAmount:3,consumeOnInteract:true,questItem:{id:'frontier-repair-kit',name:'Bộ Vật Tư Gia Cố',icon:'⚒',description:'Vật tư do Elise cung cấp để sửa ba vị trí chiến lũy gần cổng doanh trại. Mỗi vị trí dùng một bộ, không tiêu hao nguyên liệu trong túi.'},intro:'Ta đã chuẩn bị 3 Bộ Vật Tư Gia Cố. Hãy dùng chúng sửa ba vị trí chiến lũy hư hỏng ở phía trong cổng trại rồi quay lại gặp ta.',readyText:'Chiến lũy đã vững hơn. Nhưng trinh sát vừa phát hiện bộ binh đang áp sát. Hãy giúp Alaric chặn chúng trước khi quá muộn.',rewards:[{type:'xp',amount:350},{type:'relz',amount:225},{type:'item',id:'iron-energy',amount:3}]},
+ {title:'Gia cố tuyến phòng thủ',npcId:'elise',npcName:'Quân nhu Elise',kind:'interact',required:3,pointGroup:'repairs',carriedItem:true,carriedAmount:3,consumeOnInteract:true,questItem:{id:'frontier-repair-kit',name:'Bộ Vật Tư Gia Cố',icon:'⚒',description:'Vật tư do Elise cung cấp để sửa ba vị trí chiến lũy gần cổng doanh trại. Mỗi vị trí dùng một bộ, không tiêu hao nguyên liệu trong túi.'},intro:'Dùng 3 Bộ Vật Tư Gia Cố để sửa một đoạn lũy phía bắc gần Garrick và hai đoạn dọc hàng rào phía đông. Xong việc hãy về kho gặp ta.',readyText:'Chiến lũy đã vững hơn. Nhưng trinh sát vừa phát hiện bộ binh đang áp sát. Hãy giúp Alaric chặn chúng trước khi quá muộn.',rewards:[{type:'xp',amount:350},{type:'relz',amount:225},{type:'item',id:'iron-energy',amount:3}]},
  {title:'Đẩy lùi quân áp sát',npcId:'elise',npcName:'Quân nhu Elise',turnInNpcId:'alaric',turnInNpcName:'Phó Chỉ huy Alaric',kind:'cull',required:6,objectives:[{target:'frontierInfantry',required:6}],intro:'Tiêu diệt 6 Bộ Binh Biên giới ngoài chiến lũy, ngăn chúng tiến sát doanh trại. Sau đó báo cáo với Phó Chỉ huy Alaric.',readyText:'Đợt áp sát đã bị chặn. Nhưng những dấu vết mới ngoài kia còn đáng lo hơn: một thứ khổng lồ đang tiến về doanh trại.',rewards:[{type:'xp',amount:650},{type:'relz',amount:425}]},
  {title:'Dấu chân khổng lồ',npcId:'alaric',npcName:'Phó Chỉ huy Alaric',kind:'interact',required:3,pointGroup:'tracks',intro:'Kiểm tra thân cây bị bẻ, xác xe bị nghiền và dấu chân khổng lồ ngoài chiến trường. Ta cần biết thứ gì đang tiến về tiền đồn.',readyText:'Đó là Đại Hùng Quái. Nếu để nó tới chiến lũy, tất cả công sức của chúng ta sẽ thành tro. Hãy ngăn nó ngay ngoài chiến trường.',rewards:[{type:'xp',amount:200},{type:'relz',amount:150}]},
- {title:'Đại Hùng giữa chiến trường',npcId:'alaric',npcName:'Phó Chỉ huy Alaric',kind:'boss',required:1,eligible:['greatBear'],objective:'Tiêu diệt Đại Hùng Quái Lv25 tại Tiền đồn Biên giới',intro:'Trinh sát đã xác định vị trí Đại Hùng Quái. Nó đi cùng hai Tiểu Hùng Quái Lv25. Hãy tiêu diệt nó, bảo vệ tiền đồn rồi trở về báo tin cho ta.',readyText:'Đại Hùng Quái đã bị hạ. Tuyến tiếp tế cuối cùng cũng có thể hoạt động trở lại. Hãy mang báo cáo cùng chứng cứ về cho Cedric.',rewards:[{type:'xp',amount:650},{type:'relz',amount:600}]},
+ {title:'Đại Hùng giữa chiến trường',npcId:'alaric',npcName:'Phó Chỉ huy Alaric',kind:'boss',required:1,eligible:['greatBear'],objective:'Tiêu diệt Đại Hùng Quái Lv25 tại Tiền đồn Biên giới',intro:'Đại Hùng Quái ở phía nam đường tiếp tế, gần chốt gác đổ nát. Nó đi cùng hai Tiểu Hùng Quái Lv25. Hãy tiêu diệt nó, bảo vệ tiền đồn rồi trở về báo tin cho ta.',readyText:'Đại Hùng Quái đã bị hạ. Tuyến tiếp tế cuối cùng cũng có thể hoạt động trở lại. Hãy mang báo cáo cùng chứng cứ về cho Cedric.',rewards:[{type:'xp',amount:650},{type:'relz',amount:600}]},
  {title:'Biên cương còn đứng vững',npcId:'alaric',npcName:'Phó Chỉ huy Alaric',turnInNpcId:'cedric',turnInNpcName:'Tướng Quân Cedric',kind:'talk',required:1,carriedItem:true,questItem:{id:'frontier-report',name:'Báo Cáo Biên Cương',icon:'▤',description:'Báo cáo của Alaric cùng chứng cứ đã niêm phong về quân lệnh bị sửa và chất lạ. Giao cho Tướng Quân Cedric tại Thành Solgaard.'},objective:'Mang báo cáo và chứng cứ về cho Tướng Quân Cedric tại Solgaard',intro:'Báo cáo đã ghi rõ mọi việc, chứng cứ cũng được Elise niêm phong. Hãy trở về Solgaard và giao tận tay Cedric. Ta sẽ tiếp tục giữ tiền đồn.',readyText:'Tiền đồn còn đứng vững nhờ ngươi. Những quân lệnh này cho thấy có kẻ đang chủ động điều khiển binh sĩ. Ta sẽ cho điều tra. Chuỗi Giữ lấy Biên cương đã hoàn thành; Elise đang cần người tiếp tục tuần tra khu vực.',rewards:[{type:'xp',amount:300},{type:'relz',amount:300},{type:'classGear',slot:'armor',level:25,rarity:'Rare',amount:1}]}
 ];
 frontierChapters.forEach((d,i)=>{const points=d.pointGroup?root.RemnantWorld.FRONTIER_QUEST_POINTS.filter(p=>p.group===d.pointGroup):null;DEFINITIONS[FRONTIER_CHAIN[i]]={...d,...(points?{objectives:points.map(p=>({point:p.id,text:p.name,required:1}))}:{}),zoneId:'frontier',id:FRONTIER_CHAIN[i],name:d.title,chain:'frontierDefense',chainName:CHAINS.frontierDefense.name,stage:i+1,type:'main',repeatable:false,previous:FRONTIER_CHAIN[i-1]||COORDINATION_CHAIN.at(-1)};});
@@ -12795,12 +13181,12 @@ const SIDE_STORIES=[
  {id:'harrington-antidote',name:'Đơn thuốc đường dài',npcId:'harrington',minLevel:19,stages:[
   {kind:'drop',zoneId:'frontier',eligible:['frontierThief'],required:4,questItem:{id:'side-thief-pouch',name:'Túi Dược Liệu Khô',icon:'▣',description:'Dược liệu bị Đạo Tặc Biên giới lấy từ những đoàn xe. Giao cho Harrington.'},
    objective:'Thu 4 Túi Dược Liệu Khô từ Đạo Tặc Biên giới',
-   intro:'Đoàn xe thuốc bị cướp gần tiền đồn. Lấy lại bốn túi dược liệu từ đám đạo tặc, ta còn kịp nấu một mẻ cho người đi xa.',
+   intro:'Đoàn xe thuốc bị cướp ngoài chiến lũy Tiền đồn Biên giới. Lấy lại bốn túi dược liệu từ đám đạo tặc, ta còn kịp nấu một mẻ cho người đi xa.',
    readyText:'Các túi vẫn buộc kín. Đây là phần thuốc dành cho công sức của ngươi.',xp:420,relz:295,bonus:[{type:'item',id:'iron-heal',amount:2},{type:'item',id:'iron-energy',amount:1}]}
  ]},
  {id:'oren-field-dressing',name:'Trạm cứu thương tiền đồn',npcId:'oren',minLevel:21,stages:[
   {kind:'interact',zoneId:'frontier',pointGroup:'side-oren-dressings',
-   intro:'Kiểm tra hai điểm đặt cáng ở trong doanh trại. Ta cần biết băng và dụng cụ nào còn dùng được trước khi nhận thương binh.',
+   intro:'Kiểm tra giá cáng và hộp dụng cụ ở phía tây lán cứu thương có dấu đỏ. Ta cần chuẩn bị đón thương binh.',
    readyText:'Cáng còn chắc, nhưng băng không đủ. Đám bộ binh ngoài kia đang giữ các túi cứu thương lấy từ xe.',xp:180,relz:125},
   {kind:'drop',zoneId:'frontier',eligible:['frontierInfantry'],required:3,questItem:{id:'side-dressing',name:'Cuộn Băng Còn Nguyên',icon:'▤',description:'Băng cứu thương thu từ Bộ Binh Biên giới. Mang về cho Quân y Oren.'},
    objective:'Thu 3 Cuộn Băng Còn Nguyên từ Bộ Binh Biên giới',
@@ -12812,12 +13198,12 @@ const SIDE_STORIES=[
    intro:'Các xạ binh lạc lối đang ép đoàn xe đi đường vòng. Hạ bốn tên để đoàn hộ tống có thể giữ đường cũ.',
    readyText:'Đường đã thông. Lukas đang ghi vị trí phục kích, hãy báo để anh ấy đánh dấu lên bản đồ.',xp:360,relz:250},
   {kind:'talk',turnInNpcId:'lukas',zoneId:'frontier',objective:'Báo vị trí các toán xạ binh cho Lukas',
-   intro:'Gặp Lukas trong trại và mô tả đoạn đường vừa dọn. Ta đã gửi ít vật liệu để anh ấy sửa dây cung cho người gác.',
+   intro:'Gặp Lukas tại ngã đường giữa trại và mô tả đoạn đường vừa dọn. Ta đã gửi ít vật liệu để anh ấy sửa dây cung cho người gác.',
    readyText:'Ta sẽ gạch các điểm đó và bố trí người quan sát. Phần vật liệu này ngươi mang theo mà sửa trang bị.',xp:200,relz:140,bonus:[{type:'material',id:'industrial-wood-2',amount:2}]}
  ]},
  {id:'garrick-outer-path',name:'Ca gác ngoài chiến lũy',npcId:'garrick',minLevel:25,stages:[
   {kind:'cull',zoneId:'frontier',objectives:[{target:'leopard',required:5},{target:'frontierInfantry',required:3}],
-   intro:'Bầy báo ép người gác phải rời chốt, rồi bộ binh tràn vào ngay sau đó. Hạ năm Báo Đốm hoang và ba Bộ Binh Biên giới để ta đưa đội tuần tra trở lại.',
+   intro:'Bầy báo ép người gác phải rời chốt, rồi bộ binh tràn vào ngay sau đó. Hạ năm Báo Đốm hoang và ba Bộ Binh Biên giới để ta đưa đội tuần tra ra ngoài cổng.',
    readyText:'Đội tuần tra đã về đủ. Ta giữ chỗ vật liệu này từ kho chốt gác, ngươi sẽ dùng được.',xp:600,relz:420,bonus:[{type:'material',id:'industrial-stone-2',amount:2}]}
  ]},
  {id:'cedric-meadow-samples',name:'Chuyến thư qua đồng hoa',npcId:'cedric',minLevel:27,stages:[
@@ -13097,7 +13483,7 @@ function createUI(bridge){const $=s=>document.querySelector(s),modal=$('#quest-d
   page.innerHTML=`<header><div class="journal-art"></div><h3>${groups.find(g=>g[0]===group)[1]} ${chain?' · Chặng '+d.stage+' / '+chain.ids.length:''}</h3>
    <h2>${esc(d.name)}</h2>${d.chainName?esc(d.chainName):''}
    ${chain?`<div class="journal-steps">${chain.ids.map((id,j)=>`<i class="${j<d.stage?'lit':''}"></i>`).join('')}</div>`:''}</header>
-   <p>${esc(s.status==='ready'&&d.readyText||d.intro||d.objective||'')}</p>${d.dailyLimit?'<p>'+dailyLabel(d,s)+' · Đặt lại lúc 00:00</p>':''}
+   <p class="npc-speech">${esc(s.status==='ready'&&d.readyText||d.intro||d.objective||'')}</p>${d.dailyLimit?'<p>'+dailyLabel(d,s)+' · Đặt lại lúc 00:00</p>':''}
    <h3>Mục tiêu <small>${esc(zone?.name||'')}</small></h3>
    ${objectives.map((o,k)=>{
      const type=d.objectives?.[k]?.target,art=type?portrait({foeType:type}):k===0?questItemPreview(d.questItem):'';
@@ -13117,7 +13503,7 @@ function createUI(bridge){const $=s=>document.querySelector(s),modal=$('#quest-d
  const speaker=Object.values(root.RemnantWorld.ZONES).flatMap(z=>z.npcs).find(n=>n.id===(context?.npcId||d.npcId));
  const description=d.chain?(s.status==='completed'?next?`Chặng này đã hoàn tất. Hãy gặp ${next.npcName} để tiếp tục nhiệm vụ.`:`Ngươi đã hoàn thành chuỗi ${d.chainName}. Hãy chuẩn bị cho hành trình phía trước.`:s.status==='ready'?d.readyText:d.intro):['ready','completed'].includes(s.status)?d.readyText||'Ngươi đã giúp những người lữ hành được an toàn hơn. Hãy nhận chút lộ phí này, và cả kinh nghiệm từ hành trình vừa qua.':d.intro||`Những con đường xuyên rừng Irrawa ngày càng nguy hiểm. ${targetName(s)} đang đe dọa người qua lại. Ta nhờ ngươi hạ ${d.required} đối thủ thuộc loại này để bảo vệ con đường về Solgaard.`;
  const objectives=objectivesFor(d,s),contactId=['active','ready'].includes(s.status)?returnNPC(d):d.npcId,contactZone=Object.values(root.RemnantWorld.ZONES).find(z=>z.npcs.some(n=>n.id===contactId));
- body.innerHTML=`<div class="world-dialog-portrait" style="--npc-color:${speaker?.color||'#b9b1cb'}">${(speaker&&root.RemnantActors?.html({...speaker,kind:'npc'}))||speaker?.icon||(d.type==='main'?'⚑':'✦')}</div><span class="eyebrow" style="color:${COLORS[d.type]}">${d.type==='main'?`NHIỆM VỤ CHÍNH TUYẾN ${chainFor(d).number}`:d.dailyLimit?'NHIỆM VỤ HẰNG NGÀY':'NHIỆM VỤ PHỤ TUYẾN'} · ${status}</span><h2 id="quest-dialog-title">${esc(d.chainName||d.name)}</h2>${d.chain?`<h3>Chặng ${d.stage}/${chainFor(d).ids.length} · ${esc(d.name)}</h3>`:''}<p class="quest-giver">${esc(speaker?.name||d.npcName)}</p>${d.dailyLimit?`<p><b>${dailyLabel(d,s)}</b> · Đặt lại lúc 00:00 (giờ Việt Nam). Lượt tính theo ngày trả nhiệm vụ.</p>`:''}<p>${esc(description)}</p><h3>Yêu cầu</h3>${objectives.map((o,i)=>`<div class="quest-objective ${o.count===o.required?'objective-done':''}">${i===0?questItemPreview(d.questItem):''}<span>${esc(o.text)}</span><strong>${o.count} / ${o.required}</strong></div>`).join('')}<p>${s.status==='ready'?atReturn&&d.kind==='tutorial'?'':`Trở về ${esc(returnName(d))} để trả nhiệm vụ.`:s.status==='active'?d.kind==='tutorial'?'Chỉ cần xem các gói để hoàn thành bước này.':d.kind==='preparation'?'Mở dịch vụ trong hội thoại và chế biến thành công một lần; sau đó quay lại nhận thưởng.':d.kind==='talk'?'Bấm vào người cần gặp để báo cáo.':d.kind==='materials'?'Nguyên liệu có sẵn trong túi được tính. Khi trả nhiệm vụ sẽ tiêu hao 20 Gỗ và 20 Đá.':d.kind==='interact'?'Bấm các điểm nhiệm vụ trên bản đồ để tới gần và tương tác.':'Chỉ tính vật phẩm và đối thủ sau khi nhận nhiệm vụ.':d.dailyLimit&&s.status==='completed'?'Hôm nay đã đủ 3 lượt. Hãy trở lại vào ngày mai.':d.repeatable?'Tiến độ đang làm được giữ qua ngày mới.':s.status==='completed'?'Phần thưởng chặng này đã được nhận.':`Gặp ${esc(d.npcName)} để nhận chỉ thị.`}</p>${d.rewards.length?`<h3>${s.status==='completed'?'Phần thưởng đã nhận':'Phần thưởng'}</h3>${rewardHTML(d.rewards,p)}`:''}${s.status!=='completed'&&!atGiver&&!atReturn?`<p>Gặp ${esc(['active','ready'].includes(s.status)?returnName(d):d.npcName)} tại ${esc(contactZone?.name||'địa điểm của NPC')} để nhận hoặc trả nhiệm vụ.</p>`:''}<div class="world-dialog-actions"><button id="quest-back">${context?.onBack?'← Quay lại':'Đóng'}</button>${atGiver&&s.status==='available'?'<button class="primary" id="quest-accept">Nhận nhiệm vụ</button>':''}${atReturn&&s.status==='ready'?`<button class="primary" id="quest-claim">${d.rewards.length?'Trả nhiệm vụ · Nhận thưởng':'Hoàn thành nhiệm vụ'}</button>`:''}${s.status==='completed'&&next&&context?.npcId===next.npcId?'<button class="primary" id="quest-next">Nhiệm vụ tiếp theo →</button>':''}</div>`;
+ body.innerHTML=`<div class="quest-reading"><div class="world-dialog-portrait" style="--npc-color:${speaker?.color||'#b9b1cb'}">${(speaker&&root.RemnantActors?.html({...speaker,kind:'npc'}))||speaker?.icon||(d.type==='main'?'⚑':'✦')}</div><span class="eyebrow" style="color:${COLORS[d.type]}">${d.type==='main'?`NHIỆM VỤ CHÍNH TUYẾN ${chainFor(d).number}`:d.dailyLimit?'NHIỆM VỤ HẰNG NGÀY':'NHIỆM VỤ PHỤ TUYẾN'} · ${status}</span><h2 id="quest-dialog-title">${esc(d.chainName||d.name)}</h2>${d.chain?`<h3>Chặng ${d.stage}/${chainFor(d).ids.length} · ${esc(d.name)}</h3>`:''}<p class="quest-giver">${esc(speaker?.name||d.npcName)}</p>${d.dailyLimit?`<p><b>${dailyLabel(d,s)}</b> · Đặt lại lúc 00:00 (giờ Việt Nam). Lượt tính theo ngày trả nhiệm vụ.</p>`:''}<p class="npc-speech">${esc(description)}</p><h3>Yêu cầu</h3>${objectives.map((o,i)=>`<div class="quest-objective ${o.count===o.required?'objective-done':''}">${i===0?questItemPreview(d.questItem):''}<span>${esc(o.text)}</span><strong>${o.count} / ${o.required}</strong></div>`).join('')}<p>${s.status==='ready'?atReturn&&d.kind==='tutorial'?'':`Trở về ${esc(returnName(d))} để trả nhiệm vụ.`:s.status==='active'?d.kind==='tutorial'?'Chỉ cần xem các gói để hoàn thành bước này.':d.kind==='preparation'?'Mở dịch vụ trong hội thoại và chế biến thành công một lần; sau đó quay lại nhận thưởng.':d.kind==='talk'?'Bấm vào người cần gặp để báo cáo.':d.kind==='materials'?'Nguyên liệu có sẵn trong túi được tính. Khi trả nhiệm vụ sẽ tiêu hao 20 Gỗ và 20 Đá.':d.kind==='interact'?'Bấm các điểm nhiệm vụ trên bản đồ để tới gần và tương tác.':'Chỉ tính vật phẩm và đối thủ sau khi nhận nhiệm vụ.':d.dailyLimit&&s.status==='completed'?'Hôm nay đã đủ 3 lượt. Hãy trở lại vào ngày mai.':d.repeatable?'Tiến độ đang làm được giữ qua ngày mới.':s.status==='completed'?'Phần thưởng chặng này đã được nhận.':`Gặp ${esc(d.npcName)} để nhận chỉ thị.`}</p>${d.rewards.length?`<h3>${s.status==='completed'?'Phần thưởng đã nhận':'Phần thưởng'}</h3>${rewardHTML(d.rewards,p)}`:''}${s.status!=='completed'&&!atGiver&&!atReturn?`<p>Gặp ${esc(['active','ready'].includes(s.status)?returnName(d):d.npcName)} tại ${esc(contactZone?.name||'địa điểm của NPC')} để nhận hoặc trả nhiệm vụ.</p>`:''}</div><div class="world-dialog-actions"><button id="quest-back">${context?.onBack?'← Quay lại':'Đóng'}</button>${atGiver&&s.status==='available'?'<button class="primary" id="quest-accept">Nhận nhiệm vụ</button>':''}${atReturn&&s.status==='ready'?`<button class="primary" id="quest-claim">${d.rewards.length?'Trả nhiệm vụ · Nhận thưởng':'Hoàn thành nhiệm vụ'}</button>`:''}${s.status==='completed'&&next&&context?.npcId===next.npcId?'<button class="primary" id="quest-next">Nhiệm vụ tiếp theo →</button>':''}</div>`;
  body.querySelector('#quest-back').onclick=()=>{const back=context?.onBack;close();back?.();};body.querySelector('#quest-accept')?.addEventListener('click',()=>{if(accept(bridge.profile(),selected,context?.npcId)){root.RemnantSFX?.cue('questStart');bridge.changed();renderTracker(bridge.profile());bridge.notify('Đã nhận: '+(d.chainName||d.name));details();}});body.querySelector('#quest-claim')?.addEventListener('click',async event=>{
   if(d.dailyLimit){
    const button=event.currentTarget;
@@ -13130,14 +13516,17 @@ function createUI(bridge){const $=s=>document.querySelector(s),modal=$('#quest-d
   const rewards=claim(bridge.profile(),selected,context?.npcId);
   if(!rewards)return;
   root.RemnantSFX?.cue('questDone');
-  if(rewards.length)bridge.reward(rewards);
+  if(rewards.length)bridge.reward(rewards,d.id);
   bridge.changed();
   if(d.dailyLimit){
    const saved=await bridge.flushDaily();
    if(!saved)bridge.notify('Chưa lưu được lượt trả. Hãy đồng bộ trước khi đổi máy.');
    if(!saved||selected!==d.id||modal.hidden){if(selected===d.id&&!modal.hidden)details();return;}
   }
-  bridge.notify(d.repeatable?'Đã trả nhiệm vụ: '+rewards.map(r=>`+${r.amount} ${r.type==='xp'?'XP':'Relz'}`).join(' · ')+(d.dailyLimit?'. '+dailyLabel(d,state(bridge.profile(),d.id)):'. Có thể nhận lượt tiếp theo.'):lastStage(d)?'Đã hoàn thành tuyến: '+d.chainName+'.':'Đã nhận phần thưởng: '+d.name);details();});body.querySelector('#quest-next')?.addEventListener('click',()=>{selected=next.id;details();});body.querySelector('button')?.focus();}
+  bridge.notify(d.repeatable?'Đã trả nhiệm vụ: '+rewards.map(r=>`+${r.amount} ${r.type==='xp'?'XP':'Relz'}`).join(' · ')+(d.dailyLimit?'. '+dailyLabel(d,state(bridge.profile(),d.id)):'. Có thể nhận lượt tiếp theo.'):lastStage(d)?'Đã hoàn thành tuyến: '+d.chainName+'.':'Đã nhận phần thưởng: '+d.name);details();});body.querySelector('#quest-next')?.addEventListener('click',()=>{selected=next.id;details();});
+ // Opening a new stage should start at the speaker, even on short screens.
+ $('#close-quest-dialog').focus({preventScroll:true});
+ }
  function open(id,options=null){if(!DEFINITIONS[id]||!bridge.profile()||state(bridge.profile(),id).status==='locked')return;selected=id;context=options;root.RemnantUI.announcePopup('quest-dialog');focusReturn=document.activeElement;modal.hidden=false;details();}
  let lastDay=root.RemnantClock.day();
  root.setInterval(()=>{
@@ -13280,14 +13669,14 @@ function add(id,name,npcId,turnInNpcId,xp,relz,task,intro,readyText,minLevel){
   repeatable:false,intro,readyText,rewards:[{type:'xp',amount:xp},{type:'relz',amount:relz}]};
 }
 add('west-orders','Lệnh vượt biên','cedric','alaric',950,650,
- talk('frontier','Gặp Phó Chỉ huy Alaric tại Tiền Đồn Biên Giới'),
+ talk('frontier','Gặp Alaric bên lều chỉ huy phía bắc doanh trại Tiền đồn Biên giới'),
  'Godric vừa cho ta nghe bản lệnh thu được ở nhà máy. Ba nhịp ngắn, một nhịp dài. Đêm qua lính gác biên giới nghe đúng nhịp ấy trước khi ba xe lương mất tích. Đến gặp Alaric. Lần này ngươi sẽ đi xa hơn tuyến gác cuối cùng.',
  'Trước lúc mất liên lạc, người đánh xe nói hắn trông thấy đèn dẫn đường của quân ta. Lạ ở chỗ đêm ấy ta đã ra lệnh tắt đèn.');
 add('west-axles','Vết bánh xe trên đất đỏ','alaric','unerstall',1600,1100,
  inspect('frontier',
   ['Xe cháy trên đường tiếp tế',58,23,'So dấu trục xe','Chốt trục còn nguyên. Có ba vệt bánh mới lăn qua lớp tro cũ.'],
   ['Kiện hàng sát lối sang Tây Thành Giao',82,26,'Lật kiện hàng','Một vệt sơn trắng dưới đáy kiện chỉ về phía đông. Bên cạnh là dấu chân sói.']),
- 'Xem chiếc xe cháy và kiện hàng dọc đường tiếp tế. Từ đó đi tiếp về mép đông Tiền Đồn, qua lối Tây Thành Giao rồi báo cho Vệ Úy Unerstall ở Dịch Trạm.',
+ 'Ra cổng giữa hai tháp canh, men theo đường xe về phía đông. Kiểm tra xe cháy rồi tới kiện hàng ở khúc cua cuối. Qua cổng Tây Thành Giao và báo cho Vệ Úy Unerstall ở Dịch Trạm.',
  'Sơn trắng là dấu của đội dẫn xe. Người của ta chỉ sơn lên cọc đường. Có kẻ muốn dấu ấy di chuyển theo đoàn xe.');
 add('west-trail','Đường về của bầy sói','unerstall','ginkel',1400,950,
  inspect(west,
@@ -13475,7 +13864,7 @@ const STORIES=[
   {kind:'cull',zoneId:F3,objectives:[{target:'bronzeAutomaton',required:6}],xp:1150,relz:800,
    intro:'Ba xe lương của Elise vừa gãy chốt trục trên đường sang Tây Thành Giao. Ta cần sáu khớp đồng để rèn chốt mới. Hãy hạ sáu Đồng Nhân Cơ Khí ở tầng 3 Nhà Máy Bỏ Hoang rồi quay lại đây.',
    readyText:'Vừa đủ hai chốt mỗi xe. Ta đã tiện chúng theo đúng cỡ trục mà Elise ghi trong thư.'},
-  {kind:'talk',zoneId:'frontier',turnInNpcId:'elise',objective:'Giao hộp chốt trục cho Quân nhu Elise tại Tiền Đồn Biên Giới',xp:500,relz:300,
+  {kind:'talk',zoneId:'frontier',turnInNpcId:'elise',objective:'Giao hộp chốt trục cho Elise tại kho phía nam doanh trại Tiền đồn Biên giới',xp:500,relz:300,
    intro:'Đem hộp chốt này đến cho Quân nhu Elise ở Tiền Đồn Biên Giới. Đoàn xe phải khởi hành trước bình minh mới kịp phiên đổi gác.',
    readyText:'May mà ngươi tới kịp! Đoàn xe sẽ đi theo đường phía đông tới Dịch Trạm Tây Thành Giao. Vệ Úy Unerstall vừa báo có dấu chân sói lẫn trong vết bánh xe.'}
  ]}
@@ -13730,6 +14119,262 @@ root.RemnantWorldArt.minimap=z=>{
 })(globalThis);
 
 ;
+/* weather.js */
+// Exploration only. The server clock drives daylight, the existing frame drives motion.
+(function(root){
+'use strict';
+const weather={irrowa:'rain',taxorr:'mist','west-relay':'mist',mawles:'petals',frontier:'sand',veyrath:'sand'};
+const options={weather:true,dayNight:true};
+function configure({weather,dayNight}){
+ options.weather=weather!==false;
+ options.dayNight=dayNight!==false;
+}
+const clamp=n=>Math.max(0,Math.min(1,n));
+const wrap=(n,m)=>n-m*Math.floor(n/m);
+const hour=ms=>wrap(ms/3600000+7,24);
+function smooth(n){n=clamp(n);return n*n*(3-2*n);}
+function daylight(h){
+ const dawn=smooth((h-5)/2),dusk=smooth((h-17)/2);
+ return {hour:h,night:1-dawn+dusk,lamps:1-smooth((h-5.4)/.9)+smooth((h-17.6)/.9),
+  sunrise:4*dawn*(1-dawn),sunset:4*dusk*(1-dusk)};
+}
+function surface(w,h){
+ const c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d');
+}
+// A single small colour plate replaces the old full-size radial vignette.
+// Its colours only change during twilight, at most once per server minute.
+function sky(s,w,h){
+ const g=s.sky||(s.sky=surface(224,128)),{night,sunrise,sunset}=s.sun;
+ g.clearRect(0,0,224,128);
+ if(night){
+  g.globalAlpha=night;
+  const blue=g.createLinearGradient(0,0,30,128);
+  blue.addColorStop(0,'#10235782');blue.addColorStop(1,'#040f3290');
+  g.fillStyle=blue;g.fillRect(0,0,224,128);
+ }
+ if(sunrise||sunset){
+  g.globalAlpha=sunrise+sunset;
+  const sun=g.createLinearGradient(sunrise?0:224,0,sunrise?224:0,94);
+  sun.addColorStop(0,sunrise?'#ffdc8e99':'#ff943396');
+  sun.addColorStop(.48,sunrise?'#ffb68342':'#f969453f');
+  sun.addColorStop(1,sunrise?'#b57fad28':'#7b346449');
+  g.fillStyle=sun;g.fillRect(0,0,224,128);
+ }
+ g.globalAlpha=1;
+ const tint=s.kind==='rain'?'#447ab020':s.kind==='mist'?'#ccedeb18':s.kind==='sand'?'#e896402b':null;
+ if(tint){g.fillStyle=tint;g.fillRect(0,0,224,128);}
+ if(!s.baked||night){
+  const r=Math.min(w,h),edge=Math.max(w,h)*.7;
+  g.save();g.scale(224/w,128/h);
+  const v=g.createRadialGradient(w/2,h/2,r*.25,w/2,h/2,edge);
+  v.addColorStop(0,'#07122200');v.addColorStop(1,s.baked?'#04102c66':s.kind==='petals'?'#29482a33':'#08152485');
+  if(s.baked)g.globalAlpha=night;
+  g.fillStyle=v;g.fillRect(0,0,w,h);g.restore();
+ }
+ s.w=w;s.h=h;s.dirty=false;s.bankFrame=-1;s.litFrame=-1;
+}
+function glow(g,x,y,w,h,center,mid){
+ g.save();g.translate(x,y);g.scale(w,h);
+ const grad=g.createRadialGradient(0,0,0,0,0,1);
+ grad.addColorStop(0,center);grad.addColorStop(.39,mid);grad.addColorStop(1,'#ff8c2300');
+ g.fillStyle=grad;g.fillRect(-1,-1,2,2);g.restore();
+}
+const halos=new Map();
+function halo(type){
+ if(halos.has(type))return halos.get(type);
+ const street=type==='street',lamp=street||type==='village',glass=type==='glass';
+ const g=surface(192,192),d=street?1.82:lamp?1.075:1.09;
+ g.translate(96,68);g.scale(48,48);
+ glow(g,0,d,1.98,.56,lamp?'#ffbf568c':'#ffb2515c','#ffac3635');
+ const ray=g.createLinearGradient(0,0,0,d+.18);
+ ray.addColorStop(0,'#ffcf6c35');ray.addColorStop(1,'#ffb34700');
+ g.fillStyle=ray;g.beginPath();g.moveTo(-.12,0);g.lineTo(.12,0);g.lineTo(1.1,d+.15);g.lineTo(-1.1,d+.15);g.fill();
+ glow(g,0,0,1.42,1.39,'#ffdf84d5','#ff98283e');
+ glow(g,0,0,.54,.54,'#fff6c3','#ffb33385');
+ // Leave the central mullion and window frames visible.
+ const w=street?.133:lamp?.081:glass?.093:.151,h=street?.16:lamp?.065:glass?.235:.155;
+ g.fillStyle='#fff2ae';
+ g.fillRect(-w,-h,w-.017,h*2);g.fillRect(.017,-h,w-.017,h*2);
+ if(!lamp){g.fillStyle='#9d491f';g.fillRect(-w,-.023,2*w,.037);}
+ halos.set(type,g.canvas);return g.canvas;
+}
+// Window anchors are fractions of the terrain-structures sprite, including its rise.
+function lightSources(scenery){
+ const lights=[];
+ for(const item of scenery){
+  const p=item.prop||item.obstacle;
+  const add=(x,y,type)=>lights.push({x,y,type,item});
+  const windowAt=(u,v,rise,type='window')=>add(p.x+p.w*u,p.y-rise+(p.h+rise)*v,type);
+  if(p.type==='antiqueLamp')add(p.x+.38,p.y-1.82,'street');
+  if(p.type==='arragonaLamp')add(p.x,p.y-1.075,'village');
+  if(p.type==='chapel'){
+   windowAt(.2,.85,1.54,'glass');windowAt(.8,.85,1.54,'glass');
+   windowAt(.5,.81,1.54,'glass');
+  }
+  if(p.type==='arragonaBuilding'){
+   if(p.artIndex===0){windowAt(.284,.789,1.6);windowAt(.766,.789,1.6);}
+   if(p.artIndex===1){windowAt(.22,.817,1.6);windowAt(.921,.817,1.6);}
+  }
+ }
+ return lights;
+}
+function illuminate(g,s,x,y,w,h,t){
+ const amount=s.sun.lamps;
+ if(!amount)return;
+ for(const a of s.lights){
+  if(a.x<x-2||a.x>x+w+2||a.y<y-2.6||a.y>y+h+1.42)continue;
+  g.globalAlpha=amount*(a.item.opacity??1)*(.94+.06*Math.sin(t*3.2+a.x));
+  g.drawImage(halo(a.type),a.x-2,a.y-68/48,4,4);
+ }
+ g.globalAlpha=1;
+}
+// Soft, irregular banks of vapour shared by the mist and sand. No live blur.
+const banks=new Map();
+function cloud(sand){
+ if(banks.has(sand))return banks.get(sand);
+ const g=surface(256,80),rgb=sand?'255,189,107':'213,239,244';
+ for(let i=0;i<40;i++){
+  const x=30+wrap(i*73.317,196),y=39+Math.sin(i*7.4)*9+7*Math.cos(x*.037);
+  g.save();g.translate(x,y);g.scale(Math.min(x,256-x,44+i%6*10),6+i%5*4);
+  const grad=g.createRadialGradient(0,0,0,0,0,1);
+  grad.addColorStop(0,'rgba('+rgb+',.27)');grad.addColorStop(1,'rgba('+rgb+',0)');
+  g.fillStyle=grad;g.fillRect(-1,-1,2,2);g.restore();
+ }
+ banks.set(sand,g.canvas);return g.canvas;
+}
+function haze(g,s,w,h,t,sand){
+ const bank=cloud(sand),gust=sand?2.9*t+1.7*Math.sin(t*1.25):.39*t;
+ const n=s.lean?3:5;
+ for(let i=0;i<n;i++){
+  const span=w*(.73+.09*(i%3)),height=Math.min(h*.4,5.8);
+  const x=wrap((.24+i*.37)*(w+span)+gust*(1+i*.17),w+span)-span;
+  const y=h*(.04+wrap(i*.41+.34,1)*.93)+.55*Math.sin(i+t*.68);
+  g.globalAlpha=(sand?.44:s.id==='taxorr'?.41:.33)*(1-s.sun.night*.35);
+  g.drawImage(bank,x,y-height*.5,span,height);
+ }
+ g.globalAlpha=1;
+}
+// Composite translucent clouds at the size of the sky, never at device resolution.
+// The camera, characters and the fine grains of sand still update every frame.
+function skyLayer(s,w,h,t){
+ const base=s.sky.canvas;
+ if(s.kind!=='mist'&&s.kind!=='sand')return base;
+ const sand=s.kind==='sand',frame=Math.floor(t*(sand?30:15));
+ const g=s.banks||(s.banks=surface(base.width,base.height));
+ if(s.bankFrame!==frame){
+  g.resetTransform();g.clearRect(0,0,base.width,base.height);
+  g.drawImage(base,0,0);g.scale(base.width/w,base.height/h);
+  haze(g,s,w,h,t,sand);s.bankFrame=frame;
+ }
+ return g.canvas;
+}
+function streaks(g,s,w,h,t,sand){
+ const density=Math.min(1,w*h/350)*(s.lean?.54:1);
+ const gust=1+.28*Math.cos(t*1.5);
+ for(let layer=0;layer<2;layer++){
+  const speed=layer?15:10,n=Math.ceil(density*(layer?30:62));
+  g.strokeStyle=sand?layer?'#ffde94ab':'#ffcb7378':layer?'#ddf4ff8a':'#b8ddff69';
+  g.lineWidth=layer?.028:.019;g.beginPath();
+  for(let i=0;i<n;i++){
+   const a=i*1.618+layer*3.72,b=i*2.391+layer*.31;
+   const travel=(speed+i%5)*t;
+   if(sand){
+    const x=wrap(w*a+travel+1.6*Math.sin(t*1.5),w+1)-1;
+    const y=wrap(h*b+Math.sin(i*.45+t*3)*.32-t*1.3,h);
+    g.moveTo(x,y);g.lineTo(x+gust*(i%4===0?.56:.1),y-.04);
+   }else{
+    const x=wrap(w*a-travel*.29,w+.25),y=wrap(h*b+travel,h+.6)-.6;
+    const length=layer?.49:.28;
+    g.moveTo(x,y);g.lineTo(x-length*.29,y+length);
+   }
+  }
+  g.stroke();
+ }
+ if(sand||s.lean)return;
+ g.lineWidth=.018;g.strokeStyle='#d2f0ff73';g.beginPath();
+ for(let i=0;i<12*density;i++){
+  const p=wrap(t*1.8+i*.39,1);
+  if(p>.56)continue;
+  const k=Math.floor(t*1.8+i*.39);
+  const x=w*wrap(i*.63+k*.301,1),y=h*wrap(i*.387+k*.69,1);
+  g.moveTo(x+p*.34,y);g.ellipse(x,y,p*.34,p*.105,0,0,Math.PI*2);
+ }
+ g.stroke();
+}
+function petals(g,s,w,h,t){
+ const wind=t*2.4+1.3*Math.sin(t*1.35);
+ const count=Math.min(38,Math.ceil(w*h*.107))*(s.lean?.52:1);
+ for(let i=0;i<count;i++){
+  const a=t*2.8+i*4.3,x=wrap(w*i*.627+wind*(.7+i%5*.14),w+.5)-.25;
+  const y=wrap(h*i*.415+t*(.55+i%4*.23)+.34*Math.cos(a*.76),h+.5)-.25;
+  const r=.063+.018*(i%4);
+  g.fillStyle=i%3===0?'#ffedd5':i%3===1?'#ffaac3':'#ffd4de';
+  g.beginPath();g.ellipse(x,y,r,r*(.16+.43*Math.abs(Math.cos(a))),a,0,Math.PI*2);g.fill();
+ }
+ g.lineWidth=.024;g.strokeStyle='#fffadc61';g.beginPath();
+ for(let i=0;i<3;i++){
+  const x=wrap(i*.38*(w+6)+wind*2,w+6)-6,y=h*(.17+.32*i)+Math.sin(t*1.2+i);
+  g.moveTo(x,y);g.bezierCurveTo(x+2,y+.7,x+3,y-.7,x+5,y-.4);
+ }
+ g.stroke();
+}
+function prepare(zone,scenery){
+ if(zone.dungeon||zone.factory||zone.cave||zone.tomb||zone.flow)return null;
+ return {id:zone.id,climate:weather[zone.id],kind:weather[zone.id],baked:zone.id==='arragona'||zone.id===root.RemnantWorld.VALE_ID,
+  lights:lightSources(scenery),average:17,lean:false};
+}
+function sync(s,ms){
+ const minute=Math.floor(ms/60000),kind=options.weather?s.climate:undefined;
+ if(minute===s.minute&&s.kind===kind&&s.dayNight===options.dayNight)return;
+ if(s.kind!==kind)s.dirty=true;
+ s.kind=kind;s.dayNight=options.dayNight;s.hour=hour(ms);
+ const previous=s.sun,sun=daylight(s.dayNight?s.hour:12);
+ s.minute=minute;s.sun=sun;
+ if(!previous||previous.night!==sun.night||previous.sunrise!==sun.sunrise)s.dirty=true;
+}
+// Solgaard has tightly clustered lamps. Combine their overlapping light on dense phone screens.
+// Only one translucent texture is scaled to the device's full pixel density.
+function litSky(s,x,y,w,h,t){
+ const frame=Math.floor(t*12);
+ if(s.litFrame===frame&&x===s.litX&&y===s.litY)return s.lit.canvas;
+ s.litFrame=frame;s.litX=x;s.litY=y;
+ const width=Math.ceil(w*24),height=Math.ceil(h*24);
+ if(!s.lit||s.lit.canvas.width!==width||s.lit.canvas.height!==height)s.lit=surface(width,height);
+ const g=s.lit;
+ g.resetTransform();g.clearRect(0,0,width,height);
+ g.drawImage(s.sky.canvas,0,0,width,height);
+ g.scale(width/w,height/h);g.translate(-x,-y);
+ illuminate(g,s,x,y,w,h,t);
+ return g.canvas;
+}
+function paint(g,s,camera,v,now,still){
+ const {w,h}=v,{x,y}=camera,t=still?0:now/1000;
+ if(s.last&&now>s.last&&now-s.last<120){
+  s.average+=(now-s.last-s.average)*.055;
+  if(s.average>19.5)s.lean=true;
+  else if(s.average<18)s.lean=false;
+ }
+ s.last=now;
+ if(s.dirty||w!==s.w||h!==s.h)sky(s,w,h);
+ g.save();
+ if(s.sun.lamps&&s.id==='solgaard'&&g.canvas.width/w>=60&&w*h<420){
+  g.drawImage(litSky(s,x,y,w,h,t),x,y,w,h);
+ }else{
+  if(!s.baked||s.sun.night||s.kind)g.drawImage(skyLayer(s,w,h,t),x,y,w,h);
+  illuminate(g,s,x,y,w,h,t);
+ }
+ g.translate(x,y);
+ switch(s.kind){
+  case 'rain':streaks(g,s,w,h,t,false);break;
+  case 'sand':streaks(g,s,w,h,t,true);break;
+  case 'petals':petals(g,s,w,h,t);break;
+ }
+ g.restore();
+}
+root.RemnantWeather={configure,prepare,sync,paint,hour,daylight};
+})(globalThis);
+
+;
 /* town-life.js */
 // Ambient pedestrians live in the exploration renderer only. Coordinates are in
 // map metres. Each route goes out and back, pausing at both ends.
@@ -13739,6 +14384,13 @@ const WATCH=0,VENDOR=1,PORTER=2,COURIER=3,SHIELD=4,HAWKER=5,MEDIC=6,COT=7;
 const FARMER=8,GRANDMA=9,BOY=10,GIRL=11;
 // Costume, start, end, initial fraction of the round trip.
 const routes={
+ frontier:[
+  [WATCH,13,28.45,38.2,27.1,.31],
+  [PORTER,24.65,39.3,30,36.6,.42],
+  [PORTER,12.4,39.5,17.1,35.5,.82],
+  [COURIER,15.5,27.5,23.5,32.55,.68],
+  [MEDIC,17.15,39.2,17.15,42.45,.17]
+ ],
  solgaard:[
   [WATCH,42,19.8,53.2,19.8,.21],
   [COURIER,38,21.4,53.8,21.6,.61],
@@ -13860,9 +14512,27 @@ function prepare(zone){
  const village=zone.id==='arragona'?villageLife(zone,residents):null;
  return {image,village,residents,clock:0};
 }
-function collect(town,actors,camera,view,player,still){
+// Cosmetic residents only. Guards, medics and patients stay through the night.
+// Stagger shifts and fade at their boundaries without restarting a walking route.
+const shifts={
+ [FARMER]:[[5.25,11.5],[14,17.75]], [GRANDMA]:[[6,10],[15,18]],
+ [BOY]:[[7,11],[15,18.5]], [GIRL]:[[7,11],[15,18.5]],
+ [PORTER]:[[5.5,12],[13,18]], [COURIER]:[[6,21]],
+ [VENDOR]:[[6,19]], [HAWKER]:[[8,13],[15.5,20]]
+};
+function attendance(role,hour){
+ const periods=shifts[role];
+ if(!periods)return 1;
+ for(const [start,end] of periods){
+  if(hour>start&&hour<end)return Math.min(1,(hour-start)*12,(end-hour)*12);
+ }
+ return 0;
+}
+function collect(town,actors,camera,view,player,still,hour){
  if(!town.image?.naturalWidth)return;
  for(const a of town.residents){
+  const present=attendance(a.role,hour);
+  if(!present)continue;
   if(a.role>=FARMER&&!town.village?.naturalWidth)continue;
   const child=a.role>=BOY;
   if(child)run(a,town.clock);
@@ -13876,7 +14546,7 @@ function collect(town,actors,camera,view,player,still){
   }
   if(a.x<camera.x-(child?2.6:1.25)||a.x>camera.x+view.w+1.25||a.y<camera.y-.2||a.y>camera.y+view.h+(child?4.8:1.85))continue;
   // Leave the player and their selection ring visible even at a crossing.
-  a.opacity=Math.min(1,Math.max(0,(Math.hypot(player.x-a.x,(player.y-a.y)*.65)-.45)*1.55));
+  a.opacity=present*Math.min(1,Math.max(0,(Math.hypot(player.x-a.x,(player.y-a.y)*.65)-.45)*1.55));
   if(a.opacity>0)actors.push(a);
  }
 }
@@ -13900,7 +14570,7 @@ function draw(g,town,a,now,still){
  }
  g.restore();
 }
-root.RemnantTownLife={prepare,collect,draw};
+root.RemnantTownLife={prepare,collect,draw,attendance};
 })(globalThis);
 
 ;
@@ -14267,14 +14937,14 @@ cook:'M3 10h18v3a9 8 0 01-18 0zM7 7V3M12 7V3M17 7V3'};
 dialoguePaths.shop=dialoguePaths.buy;
 const dialogIcon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+dialoguePaths[k]+'"/></svg>';
 function npcOverhead(npc){const service=npc.service||(npc.coach?'Xa phu':npc.arenaEnvoy?'Đấu trường':npc.envoy?'Trao đổi':NPC_SERVICES[npc.id]||'');const name=npc.mapName||(service?npc.name.replace(/^(Thầy thuốc|Thần y|Thợ rèn|Đầu bếp|Nhà khảo cổ|Dân quân)\s+/,''):npc.name);return {service,name};}
-function artwork(id){const preview=root.RemnantWorldArt?.minimap(W.ZONES[id]);if(preview)return `<svg viewBox="0 0 220 140" aria-hidden="true"><image href="${preview}" width="220" height="140" preserveAspectRatio="xMidYMid slice"/></svg>`;if(id==='frontier')return `<svg viewBox="0 0 220 140" aria-hidden="true"><path fill="#43453d" d="M0 0h220v140H0z"/><path fill="#8c8061" d="M0 0h75l65 140H0z"/><path stroke="#b4a782" stroke-width="13" d="M75 0l28 58m13 27 24 55"/><path fill="#292c27" d="M94 56h35v29H94z"/><path fill="#b6a486" d="M15 90l23-28 22 28zm25 32 24-32 24 32z"/><path fill="#8d7460" d="M8 15h40v33H8z"/><path stroke="#d8c6a1" stroke-width="8" d="M5 130l102-61 90-37"/><g fill="#272a27"><ellipse cx="165" cy="100" rx="24" ry="10"/><path d="M184 65l-6-35 11 8-2 29zM149 46l-5-36 9 10 1 24z"/></g><path fill="#da813d" d="M172 114l7-25 7 11 6-18 8 32z"/></svg>`;if(id==='bolspock')return `<svg viewBox="0 0 220 140" aria-hidden="true"><defs><linearGradient id="bolspock-sky" x2="0" y2="1"><stop stop-color="#222b32"/><stop offset="1" stop-color="#65534a"/></linearGradient></defs><path fill="url(#bolspock-sky)" d="M0 0h220v140H0z"/><path fill="#333d37" d="M0 90l40-18 35 8 45-26 60 20 40-8v74H0z"/><path stroke="#34312d" stroke-width="8" d="M27 126L23 30M23 64L4 45M24 78L49 41M170 131L180 17M177 58L150 35M177 80L206 51"/><path fill="#5d6457" d="M68 105l16-48 32 51zM125 119l9-45 31 45z"/><path fill="#bd6033" d="M20 136l14-42 8 23 10-35 14 54zM149 132l15-54 7 20 12-33 20 67z"/><path fill="#efac50" d="M31 136l9-26 8 26zM163 132l10-29 10 29z"/><path fill="#202627" d="M0 134l43-5 42 7 52-9 83 7v6H0z"/></svg>`;if(id==='taxorr')return `<svg viewBox="0 0 220 140" aria-hidden="true"><defs><linearGradient id="taxorr-green"><stop stop-color="#91b968"/><stop offset="1" stop-color="#153d35"/></linearGradient></defs><path fill="url(#taxorr-green)" d="M0 0h220v140H0z"/><path fill="#5d877b" opacity=".55" d="M0 93q50-23 95 2t125-5v50H0z"/><path stroke="#535448" stroke-width="9" fill="none" d="M34 140L30 22M30 58L8 36M31 75L57 42M164 140L173 12M170 49L145 21M169 77L209 36M98 110L94 53M95 74L76 57"/><path stroke="#a09576" stroke-width="2" d="M34 135L30 27M166 133L173 17"/><g fill="#9462ad" opacity=".6"><ellipse cx="60" cy="121" rx="18" ry="5"/><ellipse cx="186" cy="110" rx="13" ry="5"/><ellipse cx="121" cy="100" rx="9" ry="3"/></g><path stroke="#666149" stroke-width="12" d="M8 123l57-11"/><path stroke="#9ba970" stroke-width="2" d="M77 125l-5-12m7 10 5-13m52 23 4-14"/></svg>`;return id==='solgaard'?`<svg viewBox="0 0 220 140" aria-hidden="true"><defs><linearGradient id="city-sky" x2="0" y2="1"><stop stop-color="#6e7e7d"/><stop offset="1" stop-color="#b7aa83"/></linearGradient></defs><path fill="url(#city-sky)" d="M0 0h220v140H0z"/><circle cx="168" cy="35" r="21" fill="#e5d5aa" opacity=".65"/><path fill="#344740" d="M0 83l40-38 35 32 56-30 41 33 48-17v77H0z"/><path fill="#8c8c73" d="M28 49h30v72H28zM157 37h32v84h-32zM58 83h99v38H58z"/><path fill="#b5ae8f" d="M24 46h10v-9h7v9h8v-9h8v9h6v10H24zM153 33h10V23h8v10h9V23h9v10h5v11h-41z"/><path fill="#23372f" d="M96 121V97q13-25 26 0v24zM39 69h10v16H39zM168 57h10v16h-10z"/><path fill="#5a6651" d="M0 120l30-10 23 11 12-13 27 22 56-11 35 9 37-21v33H0z"/><path fill="#a29470" d="M84 140l22-38 10 2 24 36z"/></svg>`:`<svg viewBox="0 0 220 140" aria-hidden="true"><defs><linearGradient id="forest-sky" x2="0" y2="1"><stop stop-color="#4b7774"/><stop offset="1" stop-color="#b1be8e"/></linearGradient></defs><path fill="url(#forest-sky)" d="M0 0h220v140H0z"/><circle cx="141" cy="36" r="24" fill="#e0d7a2" opacity=".6"/><path fill="#2c5343" d="M0 95l26-38 28 18 18-32 30 41 30-27 32 32 24-36 32 36v51H0z"/><path stroke="#594d36" stroke-width="13" d="M27 0l10 140M190 0l-9 140M78 0l-4 86"/><g fill="#234b39"><ellipse cx="30" cy="20" rx="60" ry="36"/><ellipse cx="190" cy="16" rx="64" ry="45"/><ellipse cx="76" cy="4" rx="56" ry="25"/></g><path fill="#50704a" d="M0 119q45-23 102 5t118-9v25H0z"/><path fill="#b0a77c" d="M93 140l34-55 8 1-15 54z"/><path fill="#b1b9aa" d="M151 126l6-14 20-4 10 18z"/><path fill="#a8805c" d="M165 116l10-6 5 9-11 4z"/></svg>`;}
+function artwork(id){const preview=root.RemnantWorldArt?.minimap(W.ZONES[id]);if(preview)return `<svg viewBox="0 0 220 140" aria-hidden="true"><image href="${preview}" width="220" height="140" preserveAspectRatio="xMidYMid slice"/></svg>`;if(id==='frontier')return `<svg viewBox="0 0 95 48" aria-hidden="true"><path fill="#704432" d="M0 0h95v48H0z"/><path fill="#ad8158" stroke="#493529" d="M0 21H37L44 29V48H0Z"/><path fill="none" stroke="#e3b875" stroke-width="2.8" d="M8 45L19 34 42 26 58 25 70 22 83 28 95 26"/><path fill="#eddab3" d="M12 26l4-6 4 6zm6 16l3-5 3 5zm7 0l3-5 3 5z"/></svg>`;if(id==='bolspock')return `<svg viewBox="0 0 220 140" aria-hidden="true"><defs><linearGradient id="bolspock-sky" x2="0" y2="1"><stop stop-color="#222b32"/><stop offset="1" stop-color="#65534a"/></linearGradient></defs><path fill="url(#bolspock-sky)" d="M0 0h220v140H0z"/><path fill="#333d37" d="M0 90l40-18 35 8 45-26 60 20 40-8v74H0z"/><path stroke="#34312d" stroke-width="8" d="M27 126L23 30M23 64L4 45M24 78L49 41M170 131L180 17M177 58L150 35M177 80L206 51"/><path fill="#5d6457" d="M68 105l16-48 32 51zM125 119l9-45 31 45z"/><path fill="#bd6033" d="M20 136l14-42 8 23 10-35 14 54zM149 132l15-54 7 20 12-33 20 67z"/><path fill="#efac50" d="M31 136l9-26 8 26zM163 132l10-29 10 29z"/><path fill="#202627" d="M0 134l43-5 42 7 52-9 83 7v6H0z"/></svg>`;if(id==='taxorr')return `<svg viewBox="0 0 220 140" aria-hidden="true"><defs><linearGradient id="taxorr-green"><stop stop-color="#91b968"/><stop offset="1" stop-color="#153d35"/></linearGradient></defs><path fill="url(#taxorr-green)" d="M0 0h220v140H0z"/><path fill="#5d877b" opacity=".55" d="M0 93q50-23 95 2t125-5v50H0z"/><path stroke="#535448" stroke-width="9" fill="none" d="M34 140L30 22M30 58L8 36M31 75L57 42M164 140L173 12M170 49L145 21M169 77L209 36M98 110L94 53M95 74L76 57"/><path stroke="#a09576" stroke-width="2" d="M34 135L30 27M166 133L173 17"/><g fill="#9462ad" opacity=".6"><ellipse cx="60" cy="121" rx="18" ry="5"/><ellipse cx="186" cy="110" rx="13" ry="5"/><ellipse cx="121" cy="100" rx="9" ry="3"/></g><path stroke="#666149" stroke-width="12" d="M8 123l57-11"/><path stroke="#9ba970" stroke-width="2" d="M77 125l-5-12m7 10 5-13m52 23 4-14"/></svg>`;return id==='solgaard'?`<svg viewBox="0 0 220 140" aria-hidden="true"><defs><linearGradient id="city-sky" x2="0" y2="1"><stop stop-color="#6e7e7d"/><stop offset="1" stop-color="#b7aa83"/></linearGradient></defs><path fill="url(#city-sky)" d="M0 0h220v140H0z"/><circle cx="168" cy="35" r="21" fill="#e5d5aa" opacity=".65"/><path fill="#344740" d="M0 83l40-38 35 32 56-30 41 33 48-17v77H0z"/><path fill="#8c8c73" d="M28 49h30v72H28zM157 37h32v84h-32zM58 83h99v38H58z"/><path fill="#b5ae8f" d="M24 46h10v-9h7v9h8v-9h8v9h6v10H24zM153 33h10V23h8v10h9V23h9v10h5v11h-41z"/><path fill="#23372f" d="M96 121V97q13-25 26 0v24zM39 69h10v16H39zM168 57h10v16h-10z"/><path fill="#5a6651" d="M0 120l30-10 23 11 12-13 27 22 56-11 35 9 37-21v33H0z"/><path fill="#a29470" d="M84 140l22-38 10 2 24 36z"/></svg>`:`<svg viewBox="0 0 220 140" aria-hidden="true"><defs><linearGradient id="forest-sky" x2="0" y2="1"><stop stop-color="#4b7774"/><stop offset="1" stop-color="#b1be8e"/></linearGradient></defs><path fill="url(#forest-sky)" d="M0 0h220v140H0z"/><circle cx="141" cy="36" r="24" fill="#e0d7a2" opacity=".6"/><path fill="#2c5343" d="M0 95l26-38 28 18 18-32 30 41 30-27 32 32 24-36 32 36v51H0z"/><path stroke="#594d36" stroke-width="13" d="M27 0l10 140M190 0l-9 140M78 0l-4 86"/><g fill="#234b39"><ellipse cx="30" cy="20" rx="60" ry="36"/><ellipse cx="190" cy="16" rx="64" ry="45"/><ellipse cx="76" cy="4" rx="56" ry="25"/></g><path fill="#50704a" d="M0 119q45-23 102 5t118-9v25H0z"/><path fill="#b0a77c" d="M93 140l34-55 8 1-15 54z"/><path fill="#b1b9aa" d="M151 126l6-14 20-4 10 18z"/><path fill="#a8805c" d="M165 116l10-6 5 9-11 4z"/></svg>`;}
 function create(bridge){
  const canvas=$('#exploration-canvas'),g=canvas.getContext('2d'),frameEl=$('#exploration-field'),layer=$('#world-markers'),drawer=$('#location-drawer'),modal=$('#world-modal'),mini=$('#world-minimap');
  let miniBossReady=null,storyLocked=false,state=null,zone=null,player={x:36,y:31},camera={x:0,y:0},path=[],destination=null,pointer=null,visible=false,running=false,lastNow=0,saveClock=0,width=1200,height=720,scale=44,focusReturn=null,selectedEntity=null,walking=0,locationFocus=null,panGesture=null,suppressPanClick=false,manualCamera=false;
  const art=root.RemnantWorldArt,markerButtons=new Map(),npcMarks=new Map();
- let town=null,sceneZone=null,backdrop=null,vignette=null,scenery=[],sceneEntities=[],markerCamera=null,overlayAt=-Infinity,walkingSinceSave=false;
+ let weather=null,town=null,sceneZone=null,backdrop=null,vignette=null,scenery=[],sceneEntities=[],markerCamera=null,overlayAt=-Infinity,walkingSinceSave=false;
  function resetScene(){
-  town=null;sceneZone=null;backdrop=null;scenery=[];sceneEntities=[];markerCamera=null;
+  weather=null;town=null;sceneZone=null;backdrop=null;scenery=[];sceneEntities=[];markerCamera=null;
   markerButtons.clear();npcMarks.clear();layer.replaceChildren();overlayAt=-Infinity;
  }
  function prepareScene(){
@@ -14286,6 +14956,7 @@ function create(bridge){
   sceneZone=zone;backdrop=null;vignette=null;
   scenery=[...(zone.props||[]).map(prop=>({y:prop.y,prop})),
    ...zone.obstacles.filter(o=>o.type!=='arragonaWater').map(obstacle=>({y:obstacle.y+(obstacle.h||0),obstacle}))].sort((a,b)=>a.y-b.y);
+  weather=root.RemnantWeather.prepare(zone,scenery);
  }
  const ensure=()=>{if(!bridge.profile())return false;if(!state){state=W.normalize(bridge.profile().world);const relocated=!W.zoneAccess(bridge.profile(),state.zoneId).allowed;if(relocated){state.zoneId='solgaard';state.collected=[];state.defeated=[];}if(W.ZONES[state.zoneId].dungeon&&!state.tombLevel)state.tombLevel=bridge.profile().level;bridge.profile().world=state;zone=W.visitZone(state);player={...state.positions[state.zoneId]};center();if(relocated)bridge.save();}return true;};
  function persist(){if(!state)return;state.positions[zone.id]={x:player.x,y:player.y};bridge.profile().world=state;bridge.save();walkingSinceSave=false;saveClock=0;}
@@ -14410,6 +15081,7 @@ function create(bridge){
   if(refresh){
    overlayAt=now;
    const wallNow=globalThis.RemnantClock.now(),remaining=W.minibossRemaining(state,zone.id,wallNow),boss=W.MINIBOSSES[zone.id];
+   if(weather)root.RemnantWeather.sync(weather,wallNow);
    if(!mini.hidden&&(bridge.party?.near.length||miniBossReady!==(remaining===0)))renderMini();
    Q.renderTracker?.(bridge.profile());sceneEntities=entities(wallNow);
    if(boss&&remaining>0){
@@ -14632,7 +15304,7 @@ function create(bridge){
   body.innerHTML=`<div class="npc-dialogue">
    <header><div class="world-dialog-portrait">${portrait}</div><div>
     <div class="npc-role">${title?esc(title)+' · ':''}<span>${esc(zone.name)}</span></div>
-    <h2>${esc(overhead.name)}</h2><p>${esc(quote||npc.quote||W.NPC_QUOTES[npc.id]||'Hãy giữ vững hy vọng. Những người còn ở đây vẫn đang cùng nhau vượt qua bóng tối.')}</p></div></header>
+    <h2>${esc(overhead.name)}</h2></div><p class="npc-speech">${esc(quote||npc.quote||W.NPC_QUOTES[npc.id]||'Hãy giữ vững hy vọng. Những người còn ở đây vẫn đang cùng nhau vượt qua bóng tối.')}</p></header>
    ${extra}
    ${rows.length||daily?'<h3>Nhiệm vụ</h3><div class="npc-quests">'+rows.map(row=>row.html).join('')+(daily?'<p>Thanh trừ hiểm họa · Đã trả 3/3 lượt. Đặt lại lúc 00:00 (giờ Việt Nam).</p>':'')+'</div>':''}
    ${actions.length?'<h3>Dịch vụ</h3><div class="npc-services">'+actions.join('')+'</div>':''}
@@ -14757,7 +15429,7 @@ function create(bridge){
   if(backdrop){if(!zone.flow)backdrop=art.landscapeBackdrop(zone,backdrop);const {width,height}=W.dimensions(zone),sx=backdrop.width/width,sy=backdrop.height/height;g.drawImage(backdrop,camera.x*sx,camera.y*sy,v.w*sx,v.h*sy,camera.x,camera.y,v.w,v.h);}
   else drawGround(v);
   drawScene(now,v);g.restore();
-  if(zone.factory||zone.cave||zone.tomb||zone.id==='arragona'||zone.id===W.VALE_ID)return; // The baked background has its own lighting.
+  if(weather||zone.factory||zone.cave||zone.tomb)return; // The baked background has its own lighting.
   if(!vignette){
    vignette=g.createRadialGradient(width/2,height/2,Math.min(width,height)*.25,width/2,height/2,Math.max(width,height)*.7);
    vignette.addColorStop(0,'#081b1400');vignette.addColorStop(1,zone.id==='mawles'?'#29482a33':'#081b1480');
@@ -14789,8 +15461,8 @@ function create(bridge){
   root.RemnantTutorial.paint(g,zone,player,path,destination,now);
   const standing=actors.filter(a=>a.friend||a.player||a.entity.kind==='npc'||a.entity.kind==='encounter').map(a=>a.friend||a.entity||player);
   // Residents participate in depth ordering, never in quest targeting or prop fading.
-  const still=town&&root.RemnantActors.reduced();
-  if(town&&!storyLocked)root.RemnantTownLife.collect(town,actors,camera,v,player,still);
+  const still=root.RemnantActors.reduced();
+  if(town&&!storyLocked)root.RemnantTownLife.collect(town,actors,camera,v,player,still,weather.hour);
   actors.sort((a,b)=>a.y-b.y);
   let actorIndex=0;
   function drawActor(item){
@@ -14806,13 +15478,15 @@ function create(bridge){
    if(object.x+(object.w||0)<left||object.x>right||object.y+(object.h||0)<top||object.y>bottom)continue;
    while(actorIndex<actors.length&&actors[actorIndex].y<item.y)drawActor(actors[actorIndex++]);
    const opacity=art?.sceneryOpacity(object,standing)??1;
+   item.opacity=opacity;
    if(opacity<1){g.save();g.globalAlpha*=opacity;}
    if(item.prop){if(zone.id==='arragona')art?.arragonaProp(g,item.prop,1,player,now);else art?.frontierProp(g,item.prop);}else drawObstacle(object,now);
    if(opacity<1)g.restore();
   }
   while(actorIndex<actors.length)drawActor(actors[actorIndex++]);
   if(zone.id==='solgaard'){g.font='.25px "Be Vietnam Pro",sans-serif';g.fillStyle='#e5d6a6';g.textAlign='center';for(const [name,x,y]of [['CỔNG BẮC',36,4],['CỔNG NAM',36,36.5],['CỔNG TÂY',5,19],['CỔNG ĐÔNG',67,19]])g.fillText(name,x,y);}
-  if(!zone.factory&&!zone.tomb&&zone.id!=='arragona')art?.atmosphere(g,zone.id,{x:camera.x,y:camera.y,w:v.w,h:v.h},now);
+  if(!weather?.climate&&!zone.factory&&!zone.tomb&&zone.id!=='arragona')art?.atmosphere(g,zone.id,{x:camera.x,y:camera.y,w:v.w,h:v.h},now);
+  if(weather)root.RemnantWeather.paint(g,weather,camera,v,now,still);
   // Draw names after scenery so neither the name nor the title can be clipped by a prop.
   for(const item of actors){
    if(!item.player&&!item.friend)continue;
@@ -25206,12 +25880,13 @@ function instrument(ctx,name){
  for(let i=0;i<end;i++)out[i]=.78*Math.tanh(1.6*(a[i]+.13*(a[i-1089]||0)+.08*(a[i-1997]||0))/peak);
  return buffer;
 }
-const defaults={master:80,combat:80,ui:60,alerts:70,music:35,ambient:40,mute:false,grunts:true,quiet:true,notify:true};
+const defaults={master:80,combat:80,ui:60,alerts:70,music:35,ambient:40,mute:false,grunts:true,quiet:true,notify:true,weather:true,dayNight:true};
 const key='rote.audio.v1',settings={...defaults};
 try{
  const saved=JSON.parse(localStorage.getItem(key));
  for(const [k,v] of Object.entries(defaults))if(typeof saved?.[k]===typeof v)settings[k]=typeof v==='boolean'?saved[k]:Math.min(100,Math.max(0,saved[k]));
 }catch{}
+root.RemnantWeather?.configure(settings);
 const clamp=x=>Math.min(1,Math.max(-1,x));
 const pan=u=>clamp(((u?.x??10)-10)/13);
 const fighter=u=>u?.classId==='Fighter'&&!u.companionId;
@@ -26439,7 +27114,13 @@ function install(){
  const dialog=document.createElement('dialog');dialog.id='audio-options';dialog.setAttribute('aria-labelledby','audio-title');
  const volumes={master:'Âm lượng tổng',music:'Nhạc nền',combat:'Hiệu ứng chiến đấu',ambient:'Âm thanh môi trường',ui:'Âm thanh giao diện',alerts:'Âm thanh thông báo'};
  const flags={quiet:'Tắt âm khi chuyển tab',notify:'Thông báo đến lượt khi chuyển tab',grunts:'Tiếng gắng sức, chịu đòn và niệm chú',mute:'Tắt toàn bộ âm thanh'};
- dialog.innerHTML=`<form method="dialog"><header><h2 id="audio-title">Cài đặt âm thanh</h2><button aria-label="Đóng">×</button></header>
+ dialog.innerHTML=`<form method="dialog"><header><h2 id="audio-title">Cài đặt</h2><button aria-label="Đóng">×</button></header>
+ <section class="world-settings" aria-labelledby="world-options-title">
+ <h3 id="world-options-title">Thám hiểm</h3>
+ <label>Hiệu ứng Thời tiết<input type="checkbox" role="switch" name="weather"></label>
+ <label>Hiệu ứng Ngày/Đêm<input type="checkbox" role="switch" name="dayNight"></label>
+ </section>
+ <h3>Âm thanh</h3>
  <div class="audio-levels">${Object.entries(volumes).map(([k,label])=>`<label><span>${label}</span><input type="range" min="0" max="100" name="${k}" aria-label="${label}"><output></output></label>`).join('')}</div>
  <div class="audio-flags">${Object.entries(flags).map(([k,label])=>`<label>${label}<input type="checkbox" role="switch" name="${k}"></label>`).join('')}</div>
  <footer><button type="button" data-default>Mặc định</button><button type="button" data-test>Nghe thử</button><button class="primary">Xong</button></footer>
@@ -26456,18 +27137,20 @@ function install(){
     input.style.setProperty('--level',v+'%');
    }
   }
-  home.textContent=settings.mute||!settings.master?'Cài đặt âm thanh · Tắt':'Cài đặt âm thanh';
+  home.textContent=settings.mute||!settings.master?'Cài đặt · Âm thanh tắt':'Cài đặt';
   status.textContent=disabled?'Trình duyệt chưa hỗ trợ phát âm thanh.':'';
  }
- function save(){
-  render();unlock();engine?.sync();syncMusic();
+ function save(visualOnly=false){
+  root.RemnantWeather?.configure(settings);
+  render();
+  if(!visualOnly){unlock();engine?.sync();syncMusic();}
   try{localStorage.setItem(key,JSON.stringify(settings));}catch{status.textContent='Cài đặt chỉ có hiệu lực trong phiên này.';}
  }
  render();
  home.onclick=button.onclick=e=>{render();root.RemnantUI.openModal(dialog,e.currentTarget);};
  dialog.oninput=e=>{
   const i=e.target;if(i.tagName!=='INPUT')return;
-  settings[i.name]=i.type==='checkbox'?i.checked:i.valueAsNumber;save();
+  settings[i.name]=i.type==='checkbox'?i.checked:i.valueAsNumber;save(!!i.closest('.world-settings'));
  };
  dialog.querySelector('[data-default]').onclick=()=>{Object.assign(settings,defaults);save();};
  dialog.querySelector('[data-test]').onclick=()=>audio(m=>{m.play('slash',null,.48);m.play('hit',null,.62,1,.19);});
@@ -26512,6 +27195,7 @@ root.RemnantSFX={prepareBossAudio,bossCue,install,mapMusic,prepareMapMusic,prepa
 const $=s=>document.querySelector(s),P=root.RemnantProgression;
 const visible=e=>e&&e.getClientRects().length>0;
 const chapters=['Nhận nhiệm vụ','Kỹ năng','Đường vào rừng','Giao chiến','Báo cáo','Dược phẩm'];
+const recruitChapters=['Nhận thưởng','Mở khóa','Vào đội','Học kỹ năng','Chuẩn bị','Trang bị Đồng Hành','Vũ khí'];
 const hint=(step,title,text,anchor,button,action)=>({step,title,text,anchor,button,action});
 const entity=id=>'[data-world-entity="'+id+'"]';
 let target,trail;
@@ -26546,12 +27230,13 @@ function create({state,save}){
  host.innerHTML='<div class="fj-focus"></div><div class="fj-drop"></div><div class="fj-hand">✦</div><aside aria-label="Hướng dẫn tân thủ"><header><span>✦</span><b></b><button aria-label="Thu gọn hướng dẫn">−</button></header><div class="fj-progress"></div><div aria-live="polite"><h3></h3><p></p></div><footer><button>Bỏ qua</button><button></button></footer></aside><button class="fj-show">✦ Hướng dẫn</button>';
  document.body.append(host);
  const el=s=>host.querySelector(s),card=el('aside'),focus=el('.fj-focus'),drop=el('.fj-drop'),hand=el('.fj-hand'),next=el('footer button:last-child');
- const record=fields=>{const data=state().profile?.opening?.guide;if(data){Object.assign(data,fields);save();tick();}};
- function finish(){delete state().profile.opening.guide;save();stop();}
+ const current=()=>state().profile?.opening?.recruit||state().profile?.opening?.guide;
+ const record=fields=>{const data=current();if(data){Object.assign(data,fields);save();tick();}};
+ function finish(){const o=state().profile.opening;if(o.recruit)delete o.recruit;else delete o.guide;save();start();}
  function stop(){clearInterval(timer);host.hidden=true;target=trail=moveNav=moveTile=null;last='';}
  function start(){
   stop();collapsed=confirmSkip=false;
-  if(state().profile?.opening?.guide)timer=setInterval(tick,140);
+  if(current())timer=setInterval(tick,140);
  }
  el('header button').onclick=()=>{collapsed=true;tick();};
  el('.fj-show').onclick=()=>{collapsed=false;tick();};
@@ -26569,6 +27254,75 @@ function create({state,save}){
  function openView(step,view,title,text){
   const link=view==='inventory'?'#world-bag':'.app-navigation [data-view="'+view+'"]';
   return hint(step,title,text,visible($(link))?link:'#journey-toggle');
+ }
+ // The quest awards a specific item instance. Never substitute a same-name copy.
+ function recruit(weapon){
+  const opening=state().profile.opening??={completed:true};
+  opening.recruit={weapon};
+  start();
+ }
+ function recruitment(s,data){
+  const p=s.profile,CP=root.RemnantCompanions,party=p.companions;
+  if(s.activeView==='battle'||(s.encounterContext&&!s.ended))return null;
+  const reward='Bạn vừa nhận 1 Lệnh Bài Hiệu Triệu và vũ khí Uncommon Lv5.';
+  if(s.activeView==='exploration'){
+   const close=visible($('#close-quest-dialog'))?'#close-quest-dialog':visible($('#close-world-modal'))?'#close-world-modal':null;
+   if(close)return data.owner||data.equipment?closePanel(data.equipment?7:3,close==='#close-quest-dialog'):hint(1,'Quà từ Arch',reward+' Đóng cửa sổ để chọn Đồng Hành.',close);
+  }
+  if(data.equipment)return weaponGuide(p,data,s.activeView);
+  const member=party?.roster[data.owner],id=data.owner;
+  const toWeapon=()=>record({equipment:true});
+  if(s.activeView!=='companions')return openView(member?3:1,'companions',member?'Tiếp tục cùng '+CP.CATALOG[id].name:'Lệnh Bài Hiệu Triệu',
+   (member?'':reward+' ')+'Mở mục Đồng Hành để tiếp tục.');
+  const detail=$('[data-companion-switch]')?.value;
+  if(!member?.unlocked){
+   const available=Object.keys(party.roster).filter(k=>party.roster[k].unlocked);
+   if(!p.companionTokens||available.length===Object.keys(CP.CATALOG).length){
+    const existing=party.activeId||available[0];
+    return existing?hint(2,'Đồng Hành đã mở','Tiếp tục hướng dẫn với '+CP.CATALOG[existing].name+'.',null,'Tiếp tục',()=>record({owner:existing})):
+     hint(2,'Chưa có Lệnh Bài','Bạn có thể mở Đồng Hành khi có Lệnh Bài Hiệu Triệu.',null,'Xem vũ khí',toWeapon);
+   }
+   if(detail&&$('[data-companion-unlock]'))return hint(2,'Mở khóa '+CP.CATALOG[detail].name,'Nhấn Mở khóa để dùng 1 Lệnh Bài. Bạn có thể quay lại danh sách để chọn người khác.','[data-companion-unlock]');
+   if(detail)return hint(2,'Chọn Đồng Hành','Quay lại danh sách để chọn một Đồng Hành chưa mở.','[data-companion-back]');
+   if(!$('[data-companion-unlock]'))return rosterFilter(2);
+   return hint(2,'Chọn bạn đồng hành','Chạm chân dung để xem kỹ năng. Nhấn Mở khóa bên người bạn thích để dùng 1 Lệnh Bài.','.companion-token-balance');
+  }
+  const name=CP.CATALOG[id].name;
+  if(detail&&detail!==id)return hint(3,'Tìm '+name,'Trở lại danh sách để tiếp tục với người vừa mở khóa.','[data-companion-back]');
+  if(!detail&&!$('[data-companion="'+id+'"]'))return rosterFilter(3);
+  if(party.activeId!==id)return hint(3,'Mời '+name+' vào đội','Nhấn + Vào đội để cùng tham chiến. Bạn có thể đổi Đồng Hành trước khi vào trận.','[data-party="'+id+'"]');
+  if(!detail)return hint(4,'Chuẩn bị cho '+name,'Mở hồ sơ của Đồng Hành trong đội để học kỹ năng.','[data-companion="'+id+'"]');
+  const first=CP.nodesFor(id).find(n=>n.activation==='active'&&n.level===1);
+  const node=member.ranks[first.id]?first:CP.nodesFor(id).find(n=>n.activation==='active'&&member.ranks[n.id])||first;
+  const learned=member.ranks[node.id]>0;
+  if(!member.loadout.includes(node.id)&&(learned||CP.points(member))){
+   const step=learned?5:4;
+   if(!visible($('#companion-workbench')))return hint(step,'Kỹ năng Đồng Hành','Mở thẻ Kỹ năng để xem cây chiêu và bốn ô chuẩn bị.','[data-companion-tab="skills"]');
+   const source='[data-companion-skill="'+node.id+'"]',learn='[data-companion-learn="'+node.id+'"]';
+   if(!$(source))return hint(step,'Tìm '+node.name,'Xóa từ khóa và chọn bộ lọc Tất cả.',$('[data-companion-search]').value?'[data-companion-search]':'[data-tree-filter]');
+   if(!learned){
+    if(!$(learn))return hint(4,'Chọn '+node.name,'Chạm kỹ năng chủ động Lv1 để xem mô tả và học chiêu.',source);
+    return hint(4,'Học '+node.name,'Dùng 1 điểm để học bậc 1. Khi Đồng Hành lên cấp, bạn có thể nâng tiếp nếu đủ điểm.',learn);
+   }
+   const index=Math.max(0,member.loadout.findIndex(v=>!v));
+   return {...hint(5,'Kéo '+node.name+' vào ô '+(index+3),'Giữ biểu tượng trong cây kỹ năng rồi kéo vào ô sáng phía trên. Bạn có thể chuẩn bị tối đa 4 chiêu.',source),drop:'[data-companion-slot="'+index+'"]',drag:true};
+  }
+  if(!visible($('.companion-gear-panel')))return hint(6,'Trang bị Đồng Hành','Mở thẻ Chỉ số để xem ba món trang bị riêng.','[data-companion-tab="stats"]');
+  return hint(6,'Ba món trang bị riêng','Chạm từng món để xem chỉ số. Dùng Relz và nguyên liệu để nâng cấp khi Đồng Hành đủ cấp.','.companion-gear-panel','Xem vũ khí của bạn',toWeapon);
+ }
+ function rosterFilter(step){
+  return hint(step,'Tìm Đồng Hành','Xóa từ khóa và chọn Tất cả để xem đầy đủ danh sách.',$('[data-roster-search]')?.value?'[data-roster-search]':'[data-roster-tab="all"]');
+ }
+ function weaponGuide(p,data,view){
+  const slot='[data-equipment-slot="weapon"]';
+  if(view!=='character')return openView(7,'character','Vũ khí của bạn','Mở mục Nhân Vật để trang bị vũ khí Uncommon Lv5 mà Arch vừa trao.');
+  if(visible($('#record-panel')))return hint(7,'Mở hồ sơ','Chọn Hồ sơ để xem các ô trang bị.','[data-record="0"]');
+  if(p.equipment.weapon===data.weapon)return hint(7,'Đã trang bị vũ khí','Dấu chấm xanh đánh dấu món đang mặc. Chỉ số nhân vật đã được cập nhật.',slot,'Hoàn tất',finish);
+  const key=CSS.escape(data.weapon),item=$('#equipment-list [data-item="'+key+'"]');
+  const equip=$('#equipment-bubble [data-toggle-equipment="'+key+'"]');
+  if(!$(slot+'.slot-selected')||(!data.slotSeen&&!equip))return hint(7,'Chọn ô Vũ khí','Chạm ô Vũ khí cạnh nhân vật để xem các món phù hợp trong túi.',slot);
+  if(!item?.hasAttribute('data-can-drag'))return hint(7,'Chưa thể trang bị','Bạn có thể đổi vũ khí ở ô này khi có món phù hợp với cấp và class.',slot,'Hoàn tất',finish);
+  return {...hint(7,'Kéo vũ khí vào ô sáng','Giữ biểu tượng vũ khí Uncommon Lv5 vừa nhận, kéo đến ô Vũ khí cạnh nhân vật rồi thả tay.',item.querySelector('.item-avatar')),drop:slot,drag:true};
  }
  function journey(s,data){
   const p=s.profile,x=s.exploration,q=p.quests.entries,west=q['duty-west'],hunt=q['duty-hunt'],report=q['duty-report'];
@@ -26758,7 +27512,7 @@ function create({state,save}){
   }
  }
  function tick(){
-  const s=state(),data=s.profile?.opening?.guide;
+  const s=state(),data=current(),recruiting=!!s.profile?.opening?.recruit;
   target=null;
   if(!data)return stop();
   if(s.activeView!=='battle')moveNav=moveTile=null;
@@ -26767,12 +27521,15 @@ function create({state,save}){
   const fullscreen=document.fullscreenElement;
   const parent=$('#journey-menu[open]')||(fullscreen&&fullscreen!==document.documentElement?fullscreen:document.body);
   if(host.parentNode!==parent)parent.append(host);
-  const h=collapsed?{}:journey(s,data);
+  const h=collapsed?{}:recruiting?recruitment(s,data):journey(s,data);
   host.hidden=!h;
-  if(!h)return;
+  if(!h){last='';return;}
   const combatView=s.activeView==='battle';
   host.classList.toggle('combat-guide',combatView);
   host.classList.toggle('collapsed',collapsed);
+  const reading=!collapsed&&!confirmSkip&&!combatView&&innerWidth<1400&&
+   (!$('#quest-dialog').hidden||(!$('#world-modal').hidden&&!!$('#world-modal .npc-dialogue')));
+  host.classList.toggle('reading',reading);
   if(collapsed){target=null;last='';return;}
   if(confirmSkip){
    target=null;
@@ -26782,9 +27539,10 @@ function create({state,save}){
   const changed=key!==last;
   if(changed){
    last=key;
-   el('header b').textContent='Tân thủ  '+h.step+'/6  ·  '+chapters[h.step-1];
+   const names=recruiting?recruitChapters:chapters;
+   el('header b').textContent='Tân thủ  '+h.step+'/'+names.length+'  ·  '+names[h.step-1];
    el('h3').textContent=h.title;el('p').textContent=h.text;
-   el('.fj-progress').style.setProperty('--done',h.step/6*100+'%');
+   el('.fj-progress').style.setProperty('--done',h.step/names.length*100+'%');
    el('footer button:first-child').textContent=confirmSkip?'Quay lại':'Bỏ qua';
    next.hidden=!h.button;next.textContent=h.button||'';
   }
@@ -26797,7 +27555,16 @@ function create({state,save}){
    if(!point&&!visible(a)){node.hidden=true;return null;}
    if(changed&&node===focus&&!point&&!a.matches('[data-world-entity],[data-unit],.turn-token')){
     if(combatView&&a.closest('#battle-inspector'))$('#battle-inspector').scrollTop=0;
-    a.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+    // A quest footer stays in view. Scrolling to it would skip the NPC's opening lines.
+    if(h.drag&&h.step===7&&W<=720){
+     const list=$('#equipment-list');
+     list.scrollTop+=a.getBoundingClientRect().top-list.getBoundingClientRect().top-14;
+     const goal=$(h.drop);
+     goal.scrollIntoView({block:'center',behavior:'instant'});
+     const end=a.getBoundingClientRect().bottom,begin=goal.getBoundingClientRect().top;
+     window.scrollBy({top:Math.max(0,Math.min(begin-92,end-H+42)),behavior:'instant'});
+     if(a.getBoundingClientRect().bottom>H)window.scrollBy({top:a.getBoundingClientRect().bottom-H+46,behavior:'instant'});
+    }else if(!a.closest('#quest-dialog .world-dialog-actions'))a.scrollIntoView({block:recruiting&&!a.closest('nav,.app-navigation,#character-view')?'center':'nearest',inline:'nearest',behavior:'instant'});
    }
    let r=point?new DOMRect(a.x-13,a.y-13,26,26):a.getBoundingClientRect();
    if(combatView&&!point&&a.matches('.target-health,.arena-resource-line')){
@@ -26811,11 +27578,12 @@ function create({state,save}){
    return r;
   }
   const r=mark(h.anchor,focus),d=mark(h.drop,drop);
-  hand.hidden=!(r&&d&&h.step===2);
+  hand.hidden=!(r&&d&&(h.step===2||h.drag));
   if(!hand.hidden){
    const x=r.left+r.width/2,y=r.top+r.height/2;
    hand.style.cssText='left:'+x+'px;top:'+y+'px;--dx:'+(d.left+d.width/2-x)+'px;--dy:'+(d.top+d.height/2-y)+'px';
   }
+  if(reading){card.style.left='';card.style.top='';return;}
   const w=card.offsetWidth,b=card.offsetHeight,pad=12;
   const clamp=(a,limit)=>Math.max(pad,Math.min(limit-pad,a));
   let left=W-w-pad,top=H-b-pad;
@@ -26825,6 +27593,9 @@ function create({state,save}){
    if(left<pad){left=r.left;top=r.bottom+26+b<H?r.bottom+26:r.top-b-26;}
    else top=r.top+(r.height-b)/2;
   }
+  if(recruiting&&h.step===7&&r&&W>1080&&s.activeView==='character'){
+   left=$('.sheet-panel').getBoundingClientRect().left;top=r.top-b/2;
+  }
   if(visible($('#shop-exit'))&&r&&W>=760){
    left=r.left>w+80?r.left-w-95:r.right+30;top=r.bottom+b+45<H?r.bottom+22:r.top-b-22;
   }
@@ -26833,9 +27604,10 @@ function create({state,save}){
    if(r&&r.top<top+b+18&&r.bottom>top-18)top=r.top>H/2?pad:H-b-pad;
   }
   for(const a of [r,d])if(a&&a.right>=left&&a.left<=left+w&&a.top<top+b+12&&a.bottom>top-12)top=a.top>b+30?a.top-b-25:a.bottom+25;
+  if(recruiting&&h.step===7&&h.drag&&W<=720&&d&&r&&r.top-d.bottom>b+32)top=r.top-b-30;
   card.style.left=clamp(left,W-w)+'px';card.style.top=clamp(top,H-b)+'px';
  }
- return {start};
+ return {start,recruit};
 }
 root.RemnantTutorial={create,paint};
 })(globalThis);
@@ -27699,7 +28471,12 @@ questUI=Q.createUI({profile:()=>profile,notify,
  },
  beforeReward(){if(cloud?.active)cloud.save(profile,true);},
  flushDaily:()=>cloud?.active?cloud.flush():Promise.resolve(true),
- changed(){saveProfile();menus.refresh();},reward(rewards){if(rewards.some(r=>r.type==='relz'&&r.amount>0))sound.cue('coins');for(const reward of rewards){if(reward.type==='relz')profile.relz=Math.min(E.MAX_RELZ,profile.relz+reward.amount);else if(reward.type==='item')profile.consumables[reward.id]=Math.min(1e9,(profile.consumables[reward.id]||0)+reward.amount);else if(reward.type==='material')E.grantLoot(profile,[{kind:'material',id:reward.id,amount:reward.amount}]);else if(reward.type==='companionToken')E.awardStarterToken(profile);else if(reward.type==='scroll')E.addScrolls(profile,reward.id,reward.amount);else if(reward.type==='gear')E.grantLoot(profile,[{kind:'gear',id:reward.id,amount:reward.amount}]);}gainXP(rewards.filter(r=>r.type==='xp').reduce((n,r)=>n+r.amount,0));refreshHeroStats();buildSkills();menus.refresh();}});
+ changed(){saveProfile();menus.refresh();},reward(rewards,questId){let weaponId;if(rewards.some(r=>r.type==='relz'&&r.amount>0))sound.cue('coins');for(const reward of rewards){if(reward.type==='relz')profile.relz=Math.min(E.MAX_RELZ,profile.relz+reward.amount);else if(reward.type==='item')profile.consumables[reward.id]=Math.min(1e9,(profile.consumables[reward.id]||0)+reward.amount);else if(reward.type==='material')E.grantLoot(profile,[{kind:'material',id:reward.id,amount:reward.amount}]);else if(reward.type==='companionToken')E.awardStarterToken(profile);else if(reward.type==='scroll')E.addScrolls(profile,reward.id,reward.amount);else if(reward.type==='gear'){
+   const [id]=E.grantLoot(profile,[{kind:'gear',id:reward.id,amount:reward.amount}]);
+   if(questId==='duty-arm')weaponId=id;
+  }}
+  if(weaponId&&rewards.some(r=>r.type==='companionToken'))tutorial.recruit(weaponId);
+  gainXP(rewards.filter(r=>r.type==='xp').reduce((n,r)=>n+r.amount,0));refreshHeroStats();buildSkills();menus.refresh();}});
 exploration=globalThis.RemnantExplorer.create({party:group,clockServer:cloud,profile:()=>profile,travelReason:travelBlockReason,stats:()=>P.characterStats(profile),save:saveProfile,notify,inventory:()=>menus.show('inventory'),quest:(id,options)=>questUI.open(id,options),shop:(host,back,exit,vendor)=>commerce.shop(host,back,exit,vendor),tombExchange:(host,back,exit)=>commerce.tombExchange(host,back,exit),crafting:(host,back,exit,vendor)=>commerce.crafting(host,back,exit,vendor),enhancement:commerce.enhancement,preparation:(host,kind,back,exit,npc)=>commerce.preparation(host,kind,back,exit,npc),training:(host,back,trainer)=>companionUI.training(host,back,trainer),disassembly:(host,back,exit,vendor)=>commerce.disassembly(host,back,exit,vendor),inventoryChanged(){if(activeView==='inventory'){exploration.bag();commerce.inventory();}},ranked:()=>menus.show('ranked'),fight:launchEncounter});
 function travelBlockReason(){if(group.room)return 'Hãy rời tổ đội trước khi dịch chuyển.';return battleTransition?'Đang chuẩn bị giao tranh.':!profile?'Chưa có nhân vật.':openingActive?'Hãy hoàn thành phần mở đầu.':busy||battleLaunched&&!ended?'Chỉ dùng ngoài chiến đấu.':'';}
 function openTestTeleport(){if(profile?.testServer!==true)return false;const reason=travelBlockReason();if(reason){notify(reason);return false;}menus.show('exploration');return exploration.showTestLocations(id=>{if(!exploration.testTeleport(id))return;if(battleLaunched){encounterContext=null;battleLaunched=false;epoch++;init();}menus.show('exploration');menus.refresh();notify('Đã tới '+globalThis.RemnantWorld.ZONES[id].name+'.');});}
@@ -28060,7 +28837,7 @@ function init(){
   enemies=encounterContext?.ranked?K.actors(arenaMatch().opponent.profile,'enemy'):encounterContext?encounterContext.members.map((member,index)=>makeEnemy(member,index,encounterContext.members.length)):[{type:'bandit',level:hero.level},{type:'archer',level:hero.level},{type:'shaman',level:hero.level}].map((member,index)=>makeEnemy(member,index,3));
   allies=(encounterContext?.ranked?[]:Q.companions(profile,encounterContext)).map(id=>N.companion(id)).filter(Boolean);const party=CP.normalize(locked);if(party.activeId){const companion=CP.makeActor(locked,party.activeId);if(companion)allies.push(companion);}if(encounterContext?.ranked){const left=arenaMatch().side==='left';mainHero.x=left?3.5:16.5;mainHero.y=6;allies.forEach((a,i)=>Object.assign(a,{x:left?3.5:16.5,y:8+i}));enemies.forEach((a,i)=>Object.assign(a,{x:left?16.5:3.5,y:6+i*2}));}if(partyFight)partyRoster();placeUnits();
   battleHonors=achievements.battleHonors(mainHero,allies,enemies,party.activeId,partyFight?group.room.members:null,encounterContext?.ranked);
-  $('#battle-view .page-title h1').textContent=encounterContext?.name||'Tàn tích Thạch Lâm';$('#battle-view .page-title .eyebrow').textContent=encounterContext?.zoneName||'CHƯƠNG I / RỪNG TÀN TRO';$('#field .map-label').textContent=(encounterContext?.zoneName||'THẠCH LÂM')+' · '+arena.name+' · 20 × 12m';$('#return-exploration').hidden=!encounterContext;$('#return-exploration').disabled=true;$('#next-battle').textContent=encounterContext?'Tiếp tục thám hiểm →':'Trận tiếp theo →';$('#again').hidden=false;$('#restart').hidden=false;$('#character-menu').hidden=!!encounterContext;if(encounterContext?.ranked){$('#restart').hidden=true;$('#again').hidden=true;$('#return-exploration').hidden=true;$('#next-battle').textContent='Về Đấu trường →';}
+  $('#battle-view .page-title h1').textContent=encounterContext?.name||arena.name||'Giao tranh';$('#battle-view .page-title .eyebrow').textContent=encounterContext?.zoneName||'CHIẾN ĐẤU';$('#field .map-label').textContent=[encounterContext?.zoneName,arena.name,'20 × 12 m'].filter(Boolean).join(' · ');$('#return-exploration').hidden=!encounterContext;$('#return-exploration').disabled=true;$('#next-battle').textContent=encounterContext?'Tiếp tục thám hiểm →':'Trận tiếp theo →';$('#again').hidden=false;$('#restart').hidden=false;$('#character-menu').hidden=!!encounterContext;if(encounterContext?.ranked){$('#restart').hidden=true;$('#again').hidden=true;$('#return-exploration').hidden=true;$('#next-battle').textContent='Về Đấu trường →';}
   if(partyFight){$('#again').hidden=$('#restart').hidden=$('#return-exploration').hidden=true;}
   round=1;currentOrder=battleLaunched?R.rollInitiative(units(),fightRand):turnOrder(units());turnIndex=0;cycleRunning=false;turn=currentOrder[0].id;unitHoverId=null;mode=null;selected=null;pending=null;hover=null;nav=null;busy=false;ended=false;started=false;confirmOpen=false;effects=[];$('#damage-numbers').replaceChildren();traps=[];zones=[];logEntries=[];cooldowns=hero.cooldowns;$('#result').hidden=true;$('#result-loot').replaceChildren();$('#result-loot').hidden=true;buildSkills();
   if(battleLaunched)C.beginBattle(units(),currentOrder,combatContext);
@@ -29526,6 +30303,7 @@ function drawCastRange(){if(!hero||turn!==hero?.id||busy||!mode)return;const ski
 let nextClockUpdate=0;
 function frame(now){
  checkHomeMotion(now);
+ if(activeView==='character')menus.drawFigure(now);
  if(activeView!=='battle'){requestAnimationFrame(frame);return;}
  applyArenaPan();
  if(encounterContext?.tomb&&now>=nextClockUpdate){

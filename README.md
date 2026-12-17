@@ -1,12 +1,12 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **v1.0.0 Alpha**
+Game RPG chiến thuật theo lượt · **version 1.5.263 build 16/12/2026**
 
 ## Chơi trên web
 
 [Mở game](https://nathantran0498.github.io/remnant-empire/) và chọn **Tạo nhân vật bằng email**. Xác nhận email rồi chọn **Đăng nhập**. Mỗi tài khoản có một nhân vật và tự động lưu tiến trình. Khi chuyển máy, hãy đợi thông báo **Đã lưu trực tuyến** rồi đăng nhập trên máy mới.
 
-Tài khoản mới tạo nhân vật Lv1 trên máy chủ. Bản thử nghiệm trên thiết bị được lưu riêng. Xem [hướng dẫn vận hành, sao lưu và thông báo](supabase/operations.md).
+Tài khoản mới tạo nhân vật Lv1 trên máy chủ. Dữ liệu của server thử nghiệm được lưu riêng trên thiết bị. Xem [hướng dẫn vận hành, sao lưu và thông báo](supabase/operations.md).
 
 ## Chơi ngoại tuyến
 
@@ -38,4 +38,4 @@ Với dự án đã có bảng `rote_saves`, chạy [arena.sql](supabase/arena.s
 
 Kết quả và đội hình được ghi khi đồng bộ trận đấu. Thưởng từ 500 Relz ở Sắt, tăng 250 Relz mỗi hạng, tối đa 2.750 Relz ở Thách Đấu. Nhân vật đã phân hạng nhận thưởng khi trở lại sau khi mùa kết thúc. Các trận đang dở khi qua mùa được hoàn cọc.
 
-Bản Alpha vẫn xử lý trận đấu trên trình duyệt. Máy chủ kiểm tra mùa, số thứ tự trận và giới hạn biến động điểm nhưng chưa xác minh độc lập diễn biến trận đấu.
+Game xử lý trận đấu trên trình duyệt. Máy chủ kiểm tra mùa, số thứ tự trận và giới hạn biến động điểm nhưng chưa xác minh độc lập diễn biến trận đấu.

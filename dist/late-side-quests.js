@@ -109,7 +109,7 @@ const STORIES=[
   {kind:'cull',zoneId:F3,objectives:[{target:'bronzeAutomaton',required:6}],xp:1150,relz:800,
    intro:'Ba xe lương của Elise vừa gãy chốt trục trên đường sang Tây Thành Giao. Ta cần sáu khớp đồng để rèn chốt mới. Hãy hạ sáu Đồng Nhân Cơ Khí ở tầng 3 Nhà Máy Bỏ Hoang rồi quay lại đây.',
    readyText:'Vừa đủ hai chốt mỗi xe. Ta đã tiện chúng theo đúng cỡ trục mà Elise ghi trong thư.'},
-  {kind:'talk',zoneId:'frontier',turnInNpcId:'elise',objective:'Giao hộp chốt trục cho Quân nhu Elise tại Tiền Đồn Biên Giới',xp:500,relz:300,
+  {kind:'talk',zoneId:'frontier',turnInNpcId:'elise',objective:'Giao hộp chốt trục cho Elise tại kho phía nam doanh trại Tiền đồn Biên giới',xp:500,relz:300,
    intro:'Đem hộp chốt này đến cho Quân nhu Elise ở Tiền Đồn Biên Giới. Đoàn xe phải khởi hành trước bình minh mới kịp phiên đổi gác.',
    readyText:'May mà ngươi tới kịp! Đoàn xe sẽ đi theo đường phía đông tới Dịch Trạm Tây Thành Giao. Vệ Úy Unerstall vừa báo có dấu chân sói lẫn trong vết bánh xe.'}
  ]}

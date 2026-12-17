@@ -1146,12 +1146,13 @@ function instrument(ctx,name){
  for(let i=0;i<end;i++)out[i]=.78*Math.tanh(1.6*(a[i]+.13*(a[i-1089]||0)+.08*(a[i-1997]||0))/peak);
  return buffer;
 }
-const defaults={master:80,combat:80,ui:60,alerts:70,music:35,ambient:40,mute:false,grunts:true,quiet:true,notify:true};
+const defaults={master:80,combat:80,ui:60,alerts:70,music:35,ambient:40,mute:false,grunts:true,quiet:true,notify:true,weather:true,dayNight:true};
 const key='rote.audio.v1',settings={...defaults};
 try{
  const saved=JSON.parse(localStorage.getItem(key));
  for(const [k,v] of Object.entries(defaults))if(typeof saved?.[k]===typeof v)settings[k]=typeof v==='boolean'?saved[k]:Math.min(100,Math.max(0,saved[k]));
 }catch{}
+root.RemnantWeather?.configure(settings);
 const clamp=x=>Math.min(1,Math.max(-1,x));
 const pan=u=>clamp(((u?.x??10)-10)/13);
 const fighter=u=>u?.classId==='Fighter'&&!u.companionId;
@@ -2379,7 +2380,13 @@ function install(){
  const dialog=document.createElement('dialog');dialog.id='audio-options';dialog.setAttribute('aria-labelledby','audio-title');
  const volumes={master:'Âm lượng tổng',music:'Nhạc nền',combat:'Hiệu ứng chiến đấu',ambient:'Âm thanh môi trường',ui:'Âm thanh giao diện',alerts:'Âm thanh thông báo'};
  const flags={quiet:'Tắt âm khi chuyển tab',notify:'Thông báo đến lượt khi chuyển tab',grunts:'Tiếng gắng sức, chịu đòn và niệm chú',mute:'Tắt toàn bộ âm thanh'};
- dialog.innerHTML=`<form method="dialog"><header><h2 id="audio-title">Cài đặt âm thanh</h2><button aria-label="Đóng">×</button></header>
+ dialog.innerHTML=`<form method="dialog"><header><h2 id="audio-title">Cài đặt</h2><button aria-label="Đóng">×</button></header>
+ <section class="world-settings" aria-labelledby="world-options-title">
+ <h3 id="world-options-title">Thám hiểm</h3>
+ <label>Hiệu ứng Thời tiết<input type="checkbox" role="switch" name="weather"></label>
+ <label>Hiệu ứng Ngày/Đêm<input type="checkbox" role="switch" name="dayNight"></label>
+ </section>
+ <h3>Âm thanh</h3>
  <div class="audio-levels">${Object.entries(volumes).map(([k,label])=>`<label><span>${label}</span><input type="range" min="0" max="100" name="${k}" aria-label="${label}"><output></output></label>`).join('')}</div>
  <div class="audio-flags">${Object.entries(flags).map(([k,label])=>`<label>${label}<input type="checkbox" role="switch" name="${k}"></label>`).join('')}</div>
  <footer><button type="button" data-default>Mặc định</button><button type="button" data-test>Nghe thử</button><button class="primary">Xong</button></footer>
@@ -2396,18 +2403,20 @@ function install(){
     input.style.setProperty('--level',v+'%');
    }
   }
-  home.textContent=settings.mute||!settings.master?'Cài đặt âm thanh · Tắt':'Cài đặt âm thanh';
+  home.textContent=settings.mute||!settings.master?'Cài đặt · Âm thanh tắt':'Cài đặt';
   status.textContent=disabled?'Trình duyệt chưa hỗ trợ phát âm thanh.':'';
  }
- function save(){
-  render();unlock();engine?.sync();syncMusic();
+ function save(visualOnly=false){
+  root.RemnantWeather?.configure(settings);
+  render();
+  if(!visualOnly){unlock();engine?.sync();syncMusic();}
   try{localStorage.setItem(key,JSON.stringify(settings));}catch{status.textContent='Cài đặt chỉ có hiệu lực trong phiên này.';}
  }
  render();
  home.onclick=button.onclick=e=>{render();root.RemnantUI.openModal(dialog,e.currentTarget);};
  dialog.oninput=e=>{
   const i=e.target;if(i.tagName!=='INPUT')return;
-  settings[i.name]=i.type==='checkbox'?i.checked:i.valueAsNumber;save();
+  settings[i.name]=i.type==='checkbox'?i.checked:i.valueAsNumber;save(!!i.closest('.world-settings'));
  };
  dialog.querySelector('[data-default]').onclick=()=>{Object.assign(settings,defaults);save();};
  dialog.querySelector('[data-test]').onclick=()=>audio(m=>{m.play('slash',null,.48);m.play('hit',null,.62,1,.19);});

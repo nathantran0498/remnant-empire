@@ -3,6 +3,7 @@
 const $=s=>document.querySelector(s),P=root.RemnantProgression;
 const visible=e=>e&&e.getClientRects().length>0;
 const chapters=['Nhận nhiệm vụ','Kỹ năng','Đường vào rừng','Giao chiến','Báo cáo','Dược phẩm'];
+const recruitChapters=['Nhận thưởng','Mở khóa','Vào đội','Học kỹ năng','Chuẩn bị','Trang bị Đồng Hành','Vũ khí'];
 const hint=(step,title,text,anchor,button,action)=>({step,title,text,anchor,button,action});
 const entity=id=>'[data-world-entity="'+id+'"]';
 let target,trail;
@@ -37,12 +38,13 @@ function create({state,save}){
  host.innerHTML='<div class="fj-focus"></div><div class="fj-drop"></div><div class="fj-hand">✦</div><aside aria-label="Hướng dẫn tân thủ"><header><span>✦</span><b></b><button aria-label="Thu gọn hướng dẫn">−</button></header><div class="fj-progress"></div><div aria-live="polite"><h3></h3><p></p></div><footer><button>Bỏ qua</button><button></button></footer></aside><button class="fj-show">✦ Hướng dẫn</button>';
  document.body.append(host);
  const el=s=>host.querySelector(s),card=el('aside'),focus=el('.fj-focus'),drop=el('.fj-drop'),hand=el('.fj-hand'),next=el('footer button:last-child');
- const record=fields=>{const data=state().profile?.opening?.guide;if(data){Object.assign(data,fields);save();tick();}};
- function finish(){delete state().profile.opening.guide;save();stop();}
+ const current=()=>state().profile?.opening?.recruit||state().profile?.opening?.guide;
+ const record=fields=>{const data=current();if(data){Object.assign(data,fields);save();tick();}};
+ function finish(){const o=state().profile.opening;if(o.recruit)delete o.recruit;else delete o.guide;save();start();}
  function stop(){clearInterval(timer);host.hidden=true;target=trail=moveNav=moveTile=null;last='';}
  function start(){
   stop();collapsed=confirmSkip=false;
-  if(state().profile?.opening?.guide)timer=setInterval(tick,140);
+  if(current())timer=setInterval(tick,140);
  }
  el('header button').onclick=()=>{collapsed=true;tick();};
  el('.fj-show').onclick=()=>{collapsed=false;tick();};
@@ -60,6 +62,75 @@ function create({state,save}){
  function openView(step,view,title,text){
   const link=view==='inventory'?'#world-bag':'.app-navigation [data-view="'+view+'"]';
   return hint(step,title,text,visible($(link))?link:'#journey-toggle');
+ }
+ // The quest awards a specific item instance. Never substitute a same-name copy.
+ function recruit(weapon){
+  const opening=state().profile.opening??={completed:true};
+  opening.recruit={weapon};
+  start();
+ }
+ function recruitment(s,data){
+  const p=s.profile,CP=root.RemnantCompanions,party=p.companions;
+  if(s.activeView==='battle'||(s.encounterContext&&!s.ended))return null;
+  const reward='Bạn vừa nhận 1 Lệnh Bài Hiệu Triệu và vũ khí Uncommon Lv5.';
+  if(s.activeView==='exploration'){
+   const close=visible($('#close-quest-dialog'))?'#close-quest-dialog':visible($('#close-world-modal'))?'#close-world-modal':null;
+   if(close)return data.owner||data.equipment?closePanel(data.equipment?7:3,close==='#close-quest-dialog'):hint(1,'Quà từ Arch',reward+' Đóng cửa sổ để chọn Đồng Hành.',close);
+  }
+  if(data.equipment)return weaponGuide(p,data,s.activeView);
+  const member=party?.roster[data.owner],id=data.owner;
+  const toWeapon=()=>record({equipment:true});
+  if(s.activeView!=='companions')return openView(member?3:1,'companions',member?'Tiếp tục cùng '+CP.CATALOG[id].name:'Lệnh Bài Hiệu Triệu',
+   (member?'':reward+' ')+'Mở mục Đồng Hành để tiếp tục.');
+  const detail=$('[data-companion-switch]')?.value;
+  if(!member?.unlocked){
+   const available=Object.keys(party.roster).filter(k=>party.roster[k].unlocked);
+   if(!p.companionTokens||available.length===Object.keys(CP.CATALOG).length){
+    const existing=party.activeId||available[0];
+    return existing?hint(2,'Đồng Hành đã mở','Tiếp tục hướng dẫn với '+CP.CATALOG[existing].name+'.',null,'Tiếp tục',()=>record({owner:existing})):
+     hint(2,'Chưa có Lệnh Bài','Bạn có thể mở Đồng Hành khi có Lệnh Bài Hiệu Triệu.',null,'Xem vũ khí',toWeapon);
+   }
+   if(detail&&$('[data-companion-unlock]'))return hint(2,'Mở khóa '+CP.CATALOG[detail].name,'Nhấn Mở khóa để dùng 1 Lệnh Bài. Bạn có thể quay lại danh sách để chọn người khác.','[data-companion-unlock]');
+   if(detail)return hint(2,'Chọn Đồng Hành','Quay lại danh sách để chọn một Đồng Hành chưa mở.','[data-companion-back]');
+   if(!$('[data-companion-unlock]'))return rosterFilter(2);
+   return hint(2,'Chọn bạn đồng hành','Chạm chân dung để xem kỹ năng. Nhấn Mở khóa bên người bạn thích để dùng 1 Lệnh Bài.','.companion-token-balance');
+  }
+  const name=CP.CATALOG[id].name;
+  if(detail&&detail!==id)return hint(3,'Tìm '+name,'Trở lại danh sách để tiếp tục với người vừa mở khóa.','[data-companion-back]');
+  if(!detail&&!$('[data-companion="'+id+'"]'))return rosterFilter(3);
+  if(party.activeId!==id)return hint(3,'Mời '+name+' vào đội','Nhấn + Vào đội để cùng tham chiến. Bạn có thể đổi Đồng Hành trước khi vào trận.','[data-party="'+id+'"]');
+  if(!detail)return hint(4,'Chuẩn bị cho '+name,'Mở hồ sơ của Đồng Hành trong đội để học kỹ năng.','[data-companion="'+id+'"]');
+  const first=CP.nodesFor(id).find(n=>n.activation==='active'&&n.level===1);
+  const node=member.ranks[first.id]?first:CP.nodesFor(id).find(n=>n.activation==='active'&&member.ranks[n.id])||first;
+  const learned=member.ranks[node.id]>0;
+  if(!member.loadout.includes(node.id)&&(learned||CP.points(member))){
+   const step=learned?5:4;
+   if(!visible($('#companion-workbench')))return hint(step,'Kỹ năng Đồng Hành','Mở thẻ Kỹ năng để xem cây chiêu và bốn ô chuẩn bị.','[data-companion-tab="skills"]');
+   const source='[data-companion-skill="'+node.id+'"]',learn='[data-companion-learn="'+node.id+'"]';
+   if(!$(source))return hint(step,'Tìm '+node.name,'Xóa từ khóa và chọn bộ lọc Tất cả.',$('[data-companion-search]').value?'[data-companion-search]':'[data-tree-filter]');
+   if(!learned){
+    if(!$(learn))return hint(4,'Chọn '+node.name,'Chạm kỹ năng chủ động Lv1 để xem mô tả và học chiêu.',source);
+    return hint(4,'Học '+node.name,'Dùng 1 điểm để học bậc 1. Khi Đồng Hành lên cấp, bạn có thể nâng tiếp nếu đủ điểm.',learn);
+   }
+   const index=Math.max(0,member.loadout.findIndex(v=>!v));
+   return {...hint(5,'Kéo '+node.name+' vào ô '+(index+3),'Giữ biểu tượng trong cây kỹ năng rồi kéo vào ô sáng phía trên. Bạn có thể chuẩn bị tối đa 4 chiêu.',source),drop:'[data-companion-slot="'+index+'"]',drag:true};
+  }
+  if(!visible($('.companion-gear-panel')))return hint(6,'Trang bị Đồng Hành','Mở thẻ Chỉ số để xem ba món trang bị riêng.','[data-companion-tab="stats"]');
+  return hint(6,'Ba món trang bị riêng','Chạm từng món để xem chỉ số. Dùng Relz và nguyên liệu để nâng cấp khi Đồng Hành đủ cấp.','.companion-gear-panel','Xem vũ khí của bạn',toWeapon);
+ }
+ function rosterFilter(step){
+  return hint(step,'Tìm Đồng Hành','Xóa từ khóa và chọn Tất cả để xem đầy đủ danh sách.',$('[data-roster-search]')?.value?'[data-roster-search]':'[data-roster-tab="all"]');
+ }
+ function weaponGuide(p,data,view){
+  const slot='[data-equipment-slot="weapon"]';
+  if(view!=='character')return openView(7,'character','Vũ khí của bạn','Mở mục Nhân Vật để trang bị vũ khí Uncommon Lv5 mà Arch vừa trao.');
+  if(visible($('#record-panel')))return hint(7,'Mở hồ sơ','Chọn Hồ sơ để xem các ô trang bị.','[data-record="0"]');
+  if(p.equipment.weapon===data.weapon)return hint(7,'Đã trang bị vũ khí','Dấu chấm xanh đánh dấu món đang mặc. Chỉ số nhân vật đã được cập nhật.',slot,'Hoàn tất',finish);
+  const key=CSS.escape(data.weapon),item=$('#equipment-list [data-item="'+key+'"]');
+  const equip=$('#equipment-bubble [data-toggle-equipment="'+key+'"]');
+  if(!$(slot+'.slot-selected')||(!data.slotSeen&&!equip))return hint(7,'Chọn ô Vũ khí','Chạm ô Vũ khí cạnh nhân vật để xem các món phù hợp trong túi.',slot);
+  if(!item?.hasAttribute('data-can-drag'))return hint(7,'Chưa thể trang bị','Bạn có thể đổi vũ khí ở ô này khi có món phù hợp với cấp và class.',slot,'Hoàn tất',finish);
+  return {...hint(7,'Kéo vũ khí vào ô sáng','Giữ biểu tượng vũ khí Uncommon Lv5 vừa nhận, kéo đến ô Vũ khí cạnh nhân vật rồi thả tay.',item.querySelector('.item-avatar')),drop:slot,drag:true};
  }
  function journey(s,data){
   const p=s.profile,x=s.exploration,q=p.quests.entries,west=q['duty-west'],hunt=q['duty-hunt'],report=q['duty-report'];
@@ -249,7 +320,7 @@ function create({state,save}){
   }
  }
  function tick(){
-  const s=state(),data=s.profile?.opening?.guide;
+  const s=state(),data=current(),recruiting=!!s.profile?.opening?.recruit;
   target=null;
   if(!data)return stop();
   if(s.activeView!=='battle')moveNav=moveTile=null;
@@ -258,12 +329,15 @@ function create({state,save}){
   const fullscreen=document.fullscreenElement;
   const parent=$('#journey-menu[open]')||(fullscreen&&fullscreen!==document.documentElement?fullscreen:document.body);
   if(host.parentNode!==parent)parent.append(host);
-  const h=collapsed?{}:journey(s,data);
+  const h=collapsed?{}:recruiting?recruitment(s,data):journey(s,data);
   host.hidden=!h;
-  if(!h)return;
+  if(!h){last='';return;}
   const combatView=s.activeView==='battle';
   host.classList.toggle('combat-guide',combatView);
   host.classList.toggle('collapsed',collapsed);
+  const reading=!collapsed&&!confirmSkip&&!combatView&&innerWidth<1400&&
+   (!$('#quest-dialog').hidden||(!$('#world-modal').hidden&&!!$('#world-modal .npc-dialogue')));
+  host.classList.toggle('reading',reading);
   if(collapsed){target=null;last='';return;}
   if(confirmSkip){
    target=null;
@@ -273,9 +347,10 @@ function create({state,save}){
   const changed=key!==last;
   if(changed){
    last=key;
-   el('header b').textContent='Tân thủ  '+h.step+'/6  ·  '+chapters[h.step-1];
+   const names=recruiting?recruitChapters:chapters;
+   el('header b').textContent='Tân thủ  '+h.step+'/'+names.length+'  ·  '+names[h.step-1];
    el('h3').textContent=h.title;el('p').textContent=h.text;
-   el('.fj-progress').style.setProperty('--done',h.step/6*100+'%');
+   el('.fj-progress').style.setProperty('--done',h.step/names.length*100+'%');
    el('footer button:first-child').textContent=confirmSkip?'Quay lại':'Bỏ qua';
    next.hidden=!h.button;next.textContent=h.button||'';
   }
@@ -288,7 +363,16 @@ function create({state,save}){
    if(!point&&!visible(a)){node.hidden=true;return null;}
    if(changed&&node===focus&&!point&&!a.matches('[data-world-entity],[data-unit],.turn-token')){
     if(combatView&&a.closest('#battle-inspector'))$('#battle-inspector').scrollTop=0;
-    a.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+    // A quest footer stays in view. Scrolling to it would skip the NPC's opening lines.
+    if(h.drag&&h.step===7&&W<=720){
+     const list=$('#equipment-list');
+     list.scrollTop+=a.getBoundingClientRect().top-list.getBoundingClientRect().top-14;
+     const goal=$(h.drop);
+     goal.scrollIntoView({block:'center',behavior:'instant'});
+     const end=a.getBoundingClientRect().bottom,begin=goal.getBoundingClientRect().top;
+     window.scrollBy({top:Math.max(0,Math.min(begin-92,end-H+42)),behavior:'instant'});
+     if(a.getBoundingClientRect().bottom>H)window.scrollBy({top:a.getBoundingClientRect().bottom-H+46,behavior:'instant'});
+    }else if(!a.closest('#quest-dialog .world-dialog-actions'))a.scrollIntoView({block:recruiting&&!a.closest('nav,.app-navigation,#character-view')?'center':'nearest',inline:'nearest',behavior:'instant'});
    }
    let r=point?new DOMRect(a.x-13,a.y-13,26,26):a.getBoundingClientRect();
    if(combatView&&!point&&a.matches('.target-health,.arena-resource-line')){
@@ -302,11 +386,12 @@ function create({state,save}){
    return r;
   }
   const r=mark(h.anchor,focus),d=mark(h.drop,drop);
-  hand.hidden=!(r&&d&&h.step===2);
+  hand.hidden=!(r&&d&&(h.step===2||h.drag));
   if(!hand.hidden){
    const x=r.left+r.width/2,y=r.top+r.height/2;
    hand.style.cssText='left:'+x+'px;top:'+y+'px;--dx:'+(d.left+d.width/2-x)+'px;--dy:'+(d.top+d.height/2-y)+'px';
   }
+  if(reading){card.style.left='';card.style.top='';return;}
   const w=card.offsetWidth,b=card.offsetHeight,pad=12;
   const clamp=(a,limit)=>Math.max(pad,Math.min(limit-pad,a));
   let left=W-w-pad,top=H-b-pad;
@@ -316,6 +401,9 @@ function create({state,save}){
    if(left<pad){left=r.left;top=r.bottom+26+b<H?r.bottom+26:r.top-b-26;}
    else top=r.top+(r.height-b)/2;
   }
+  if(recruiting&&h.step===7&&r&&W>1080&&s.activeView==='character'){
+   left=$('.sheet-panel').getBoundingClientRect().left;top=r.top-b/2;
+  }
   if(visible($('#shop-exit'))&&r&&W>=760){
    left=r.left>w+80?r.left-w-95:r.right+30;top=r.bottom+b+45<H?r.bottom+22:r.top-b-22;
   }
@@ -324,9 +412,10 @@ function create({state,save}){
    if(r&&r.top<top+b+18&&r.bottom>top-18)top=r.top>H/2?pad:H-b-pad;
   }
   for(const a of [r,d])if(a&&a.right>=left&&a.left<=left+w&&a.top<top+b+12&&a.bottom>top-12)top=a.top>b+30?a.top-b-25:a.bottom+25;
+  if(recruiting&&h.step===7&&h.drag&&W<=720&&d&&r&&r.top-d.bottom>b+32)top=r.top-b-30;
   card.style.left=clamp(left,W-w)+'px';card.style.top=clamp(top,H-b)+'px';
  }
- return {start};
+ return {start,recruit};
 }
 root.RemnantTutorial={create,paint};
 })(globalThis);

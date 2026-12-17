@@ -6,6 +6,13 @@ const WATCH=0,VENDOR=1,PORTER=2,COURIER=3,SHIELD=4,HAWKER=5,MEDIC=6,COT=7;
 const FARMER=8,GRANDMA=9,BOY=10,GIRL=11;
 // Costume, start, end, initial fraction of the round trip.
 const routes={
+ frontier:[
+  [WATCH,13,28.45,38.2,27.1,.31],
+  [PORTER,24.65,39.3,30,36.6,.42],
+  [PORTER,12.4,39.5,17.1,35.5,.82],
+  [COURIER,15.5,27.5,23.5,32.55,.68],
+  [MEDIC,17.15,39.2,17.15,42.45,.17]
+ ],
  solgaard:[
   [WATCH,42,19.8,53.2,19.8,.21],
   [COURIER,38,21.4,53.8,21.6,.61],
@@ -127,9 +134,27 @@ function prepare(zone){
  const village=zone.id==='arragona'?villageLife(zone,residents):null;
  return {image,village,residents,clock:0};
 }
-function collect(town,actors,camera,view,player,still){
+// Cosmetic residents only. Guards, medics and patients stay through the night.
+// Stagger shifts and fade at their boundaries without restarting a walking route.
+const shifts={
+ [FARMER]:[[5.25,11.5],[14,17.75]], [GRANDMA]:[[6,10],[15,18]],
+ [BOY]:[[7,11],[15,18.5]], [GIRL]:[[7,11],[15,18.5]],
+ [PORTER]:[[5.5,12],[13,18]], [COURIER]:[[6,21]],
+ [VENDOR]:[[6,19]], [HAWKER]:[[8,13],[15.5,20]]
+};
+function attendance(role,hour){
+ const periods=shifts[role];
+ if(!periods)return 1;
+ for(const [start,end] of periods){
+  if(hour>start&&hour<end)return Math.min(1,(hour-start)*12,(end-hour)*12);
+ }
+ return 0;
+}
+function collect(town,actors,camera,view,player,still,hour){
  if(!town.image?.naturalWidth)return;
  for(const a of town.residents){
+  const present=attendance(a.role,hour);
+  if(!present)continue;
   if(a.role>=FARMER&&!town.village?.naturalWidth)continue;
   const child=a.role>=BOY;
   if(child)run(a,town.clock);
@@ -143,7 +168,7 @@ function collect(town,actors,camera,view,player,still){
   }
   if(a.x<camera.x-(child?2.6:1.25)||a.x>camera.x+view.w+1.25||a.y<camera.y-.2||a.y>camera.y+view.h+(child?4.8:1.85))continue;
   // Leave the player and their selection ring visible even at a crossing.
-  a.opacity=Math.min(1,Math.max(0,(Math.hypot(player.x-a.x,(player.y-a.y)*.65)-.45)*1.55));
+  a.opacity=present*Math.min(1,Math.max(0,(Math.hypot(player.x-a.x,(player.y-a.y)*.65)-.45)*1.55));
   if(a.opacity>0)actors.push(a);
  }
 }
@@ -167,5 +192,5 @@ function draw(g,town,a,now,still){
  }
  g.restore();
 }
-root.RemnantTownLife={prepare,collect,draw};
+root.RemnantTownLife={prepare,collect,draw,attendance};
 })(globalThis);

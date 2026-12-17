@@ -30,14 +30,14 @@ cook:'M3 10h18v3a9 8 0 01-18 0zM7 7V3M12 7V3M17 7V3'};
 dialoguePaths.shop=dialoguePaths.buy;
 const dialogIcon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+dialoguePaths[k]+'"/></svg>';
 function npcOverhead(npc){const service=npc.service||(npc.coach?'Xa phu':npc.arenaEnvoy?'Đấu trường':npc.envoy?'Trao đổi':NPC_SERVICES[npc.id]||'');const name=npc.mapName||(service?npc.name.replace(/^(Thầy thuốc|Thần y|Thợ rèn|Đầu bếp|Nhà khảo cổ|Dân quân)\s+/,''):npc.name);return {service,name};}
-function artwork(id){const preview=root.RemnantWorldArt?.minimap(W.ZONES[id]);if(preview)return `<svg viewBox="0 0 220 140" aria-hidden="true"><image href="${preview}" width="220" height="140" preserveAspectRatio="xMidYMid slice"/></svg>`;if(id==='frontier')return `<svg viewBox="0 0 220 140" aria-hidden="true"><path fill="#43453d" d="M0 0h220v140H0z"/><path fill="#8c8061" d="M0 0h75l65 140H0z"/><path stroke="#b4a782" stroke-width="13" d="M75 0l28 58m13 27 24 55"/><path fill="#292c27" d="M94 56h35v29H94z"/><path fill="#b6a486" d="M15 90l23-28 22 28zm25 32 24-32 24 32z"/><path fill="#8d7460" d="M8 15h40v33H8z"/><path stroke="#d8c6a1" stroke-width="8" d="M5 130l102-61 90-37"/><g fill="#272a27"><ellipse cx="165" cy="100" rx="24" ry="10"/><path d="M184 65l-6-35 11 8-2 29zM149 46l-5-36 9 10 1 24z"/></g><path fill="#da813d" d="M172 114l7-25 7 11 6-18 8 32z"/></svg>`;if(id==='bolspock')return `<svg viewBox="0 0 220 140" aria-hidden="true"><defs><linearGradient id="bolspock-sky" x2="0" y2="1"><stop stop-color="#222b32"/><stop offset="1" stop-color="#65534a"/></linearGradient></defs><path fill="url(#bolspock-sky)" d="M0 0h220v140H0z"/><path fill="#333d37" d="M0 90l40-18 35 8 45-26 60 20 40-8v74H0z"/><path stroke="#34312d" stroke-width="8" d="M27 126L23 30M23 64L4 45M24 78L49 41M170 131L180 17M177 58L150 35M177 80L206 51"/><path fill="#5d6457" d="M68 105l16-48 32 51zM125 119l9-45 31 45z"/><path fill="#bd6033" d="M20 136l14-42 8 23 10-35 14 54zM149 132l15-54 7 20 12-33 20 67z"/><path fill="#efac50" d="M31 136l9-26 8 26zM163 132l10-29 10 29z"/><path fill="#202627" d="M0 134l43-5 42 7 52-9 83 7v6H0z"/></svg>`;if(id==='taxorr')return `<svg viewBox="0 0 220 140" aria-hidden="true"><defs><linearGradient id="taxorr-green"><stop stop-color="#91b968"/><stop offset="1" stop-color="#153d35"/></linearGradient></defs><path fill="url(#taxorr-green)" d="M0 0h220v140H0z"/><path fill="#5d877b" opacity=".55" d="M0 93q50-23 95 2t125-5v50H0z"/><path stroke="#535448" stroke-width="9" fill="none" d="M34 140L30 22M30 58L8 36M31 75L57 42M164 140L173 12M170 49L145 21M169 77L209 36M98 110L94 53M95 74L76 57"/><path stroke="#a09576" stroke-width="2" d="M34 135L30 27M166 133L173 17"/><g fill="#9462ad" opacity=".6"><ellipse cx="60" cy="121" rx="18" ry="5"/><ellipse cx="186" cy="110" rx="13" ry="5"/><ellipse cx="121" cy="100" rx="9" ry="3"/></g><path stroke="#666149" stroke-width="12" d="M8 123l57-11"/><path stroke="#9ba970" stroke-width="2" d="M77 125l-5-12m7 10 5-13m52 23 4-14"/></svg>`;return id==='solgaard'?`<svg viewBox="0 0 220 140" aria-hidden="true"><defs><linearGradient id="city-sky" x2="0" y2="1"><stop stop-color="#6e7e7d"/><stop offset="1" stop-color="#b7aa83"/></linearGradient></defs><path fill="url(#city-sky)" d="M0 0h220v140H0z"/><circle cx="168" cy="35" r="21" fill="#e5d5aa" opacity=".65"/><path fill="#344740" d="M0 83l40-38 35 32 56-30 41 33 48-17v77H0z"/><path fill="#8c8c73" d="M28 49h30v72H28zM157 37h32v84h-32zM58 83h99v38H58z"/><path fill="#b5ae8f" d="M24 46h10v-9h7v9h8v-9h8v9h6v10H24zM153 33h10V23h8v10h9V23h9v10h5v11h-41z"/><path fill="#23372f" d="M96 121V97q13-25 26 0v24zM39 69h10v16H39zM168 57h10v16h-10z"/><path fill="#5a6651" d="M0 120l30-10 23 11 12-13 27 22 56-11 35 9 37-21v33H0z"/><path fill="#a29470" d="M84 140l22-38 10 2 24 36z"/></svg>`:`<svg viewBox="0 0 220 140" aria-hidden="true"><defs><linearGradient id="forest-sky" x2="0" y2="1"><stop stop-color="#4b7774"/><stop offset="1" stop-color="#b1be8e"/></linearGradient></defs><path fill="url(#forest-sky)" d="M0 0h220v140H0z"/><circle cx="141" cy="36" r="24" fill="#e0d7a2" opacity=".6"/><path fill="#2c5343" d="M0 95l26-38 28 18 18-32 30 41 30-27 32 32 24-36 32 36v51H0z"/><path stroke="#594d36" stroke-width="13" d="M27 0l10 140M190 0l-9 140M78 0l-4 86"/><g fill="#234b39"><ellipse cx="30" cy="20" rx="60" ry="36"/><ellipse cx="190" cy="16" rx="64" ry="45"/><ellipse cx="76" cy="4" rx="56" ry="25"/></g><path fill="#50704a" d="M0 119q45-23 102 5t118-9v25H0z"/><path fill="#b0a77c" d="M93 140l34-55 8 1-15 54z"/><path fill="#b1b9aa" d="M151 126l6-14 20-4 10 18z"/><path fill="#a8805c" d="M165 116l10-6 5 9-11 4z"/></svg>`;}
+function artwork(id){const preview=root.RemnantWorldArt?.minimap(W.ZONES[id]);if(preview)return `<svg viewBox="0 0 220 140" aria-hidden="true"><image href="${preview}" width="220" height="140" preserveAspectRatio="xMidYMid slice"/></svg>`;if(id==='frontier')return `<svg viewBox="0 0 95 48" aria-hidden="true"><path fill="#704432" d="M0 0h95v48H0z"/><path fill="#ad8158" stroke="#493529" d="M0 21H37L44 29V48H0Z"/><path fill="none" stroke="#e3b875" stroke-width="2.8" d="M8 45L19 34 42 26 58 25 70 22 83 28 95 26"/><path fill="#eddab3" d="M12 26l4-6 4 6zm6 16l3-5 3 5zm7 0l3-5 3 5z"/></svg>`;if(id==='bolspock')return `<svg viewBox="0 0 220 140" aria-hidden="true"><defs><linearGradient id="bolspock-sky" x2="0" y2="1"><stop stop-color="#222b32"/><stop offset="1" stop-color="#65534a"/></linearGradient></defs><path fill="url(#bolspock-sky)" d="M0 0h220v140H0z"/><path fill="#333d37" d="M0 90l40-18 35 8 45-26 60 20 40-8v74H0z"/><path stroke="#34312d" stroke-width="8" d="M27 126L23 30M23 64L4 45M24 78L49 41M170 131L180 17M177 58L150 35M177 80L206 51"/><path fill="#5d6457" d="M68 105l16-48 32 51zM125 119l9-45 31 45z"/><path fill="#bd6033" d="M20 136l14-42 8 23 10-35 14 54zM149 132l15-54 7 20 12-33 20 67z"/><path fill="#efac50" d="M31 136l9-26 8 26zM163 132l10-29 10 29z"/><path fill="#202627" d="M0 134l43-5 42 7 52-9 83 7v6H0z"/></svg>`;if(id==='taxorr')return `<svg viewBox="0 0 220 140" aria-hidden="true"><defs><linearGradient id="taxorr-green"><stop stop-color="#91b968"/><stop offset="1" stop-color="#153d35"/></linearGradient></defs><path fill="url(#taxorr-green)" d="M0 0h220v140H0z"/><path fill="#5d877b" opacity=".55" d="M0 93q50-23 95 2t125-5v50H0z"/><path stroke="#535448" stroke-width="9" fill="none" d="M34 140L30 22M30 58L8 36M31 75L57 42M164 140L173 12M170 49L145 21M169 77L209 36M98 110L94 53M95 74L76 57"/><path stroke="#a09576" stroke-width="2" d="M34 135L30 27M166 133L173 17"/><g fill="#9462ad" opacity=".6"><ellipse cx="60" cy="121" rx="18" ry="5"/><ellipse cx="186" cy="110" rx="13" ry="5"/><ellipse cx="121" cy="100" rx="9" ry="3"/></g><path stroke="#666149" stroke-width="12" d="M8 123l57-11"/><path stroke="#9ba970" stroke-width="2" d="M77 125l-5-12m7 10 5-13m52 23 4-14"/></svg>`;return id==='solgaard'?`<svg viewBox="0 0 220 140" aria-hidden="true"><defs><linearGradient id="city-sky" x2="0" y2="1"><stop stop-color="#6e7e7d"/><stop offset="1" stop-color="#b7aa83"/></linearGradient></defs><path fill="url(#city-sky)" d="M0 0h220v140H0z"/><circle cx="168" cy="35" r="21" fill="#e5d5aa" opacity=".65"/><path fill="#344740" d="M0 83l40-38 35 32 56-30 41 33 48-17v77H0z"/><path fill="#8c8c73" d="M28 49h30v72H28zM157 37h32v84h-32zM58 83h99v38H58z"/><path fill="#b5ae8f" d="M24 46h10v-9h7v9h8v-9h8v9h6v10H24zM153 33h10V23h8v10h9V23h9v10h5v11h-41z"/><path fill="#23372f" d="M96 121V97q13-25 26 0v24zM39 69h10v16H39zM168 57h10v16h-10z"/><path fill="#5a6651" d="M0 120l30-10 23 11 12-13 27 22 56-11 35 9 37-21v33H0z"/><path fill="#a29470" d="M84 140l22-38 10 2 24 36z"/></svg>`:`<svg viewBox="0 0 220 140" aria-hidden="true"><defs><linearGradient id="forest-sky" x2="0" y2="1"><stop stop-color="#4b7774"/><stop offset="1" stop-color="#b1be8e"/></linearGradient></defs><path fill="url(#forest-sky)" d="M0 0h220v140H0z"/><circle cx="141" cy="36" r="24" fill="#e0d7a2" opacity=".6"/><path fill="#2c5343" d="M0 95l26-38 28 18 18-32 30 41 30-27 32 32 24-36 32 36v51H0z"/><path stroke="#594d36" stroke-width="13" d="M27 0l10 140M190 0l-9 140M78 0l-4 86"/><g fill="#234b39"><ellipse cx="30" cy="20" rx="60" ry="36"/><ellipse cx="190" cy="16" rx="64" ry="45"/><ellipse cx="76" cy="4" rx="56" ry="25"/></g><path fill="#50704a" d="M0 119q45-23 102 5t118-9v25H0z"/><path fill="#b0a77c" d="M93 140l34-55 8 1-15 54z"/><path fill="#b1b9aa" d="M151 126l6-14 20-4 10 18z"/><path fill="#a8805c" d="M165 116l10-6 5 9-11 4z"/></svg>`;}
 function create(bridge){
  const canvas=$('#exploration-canvas'),g=canvas.getContext('2d'),frameEl=$('#exploration-field'),layer=$('#world-markers'),drawer=$('#location-drawer'),modal=$('#world-modal'),mini=$('#world-minimap');
  let miniBossReady=null,storyLocked=false,state=null,zone=null,player={x:36,y:31},camera={x:0,y:0},path=[],destination=null,pointer=null,visible=false,running=false,lastNow=0,saveClock=0,width=1200,height=720,scale=44,focusReturn=null,selectedEntity=null,walking=0,locationFocus=null,panGesture=null,suppressPanClick=false,manualCamera=false;
  const art=root.RemnantWorldArt,markerButtons=new Map(),npcMarks=new Map();
- let town=null,sceneZone=null,backdrop=null,vignette=null,scenery=[],sceneEntities=[],markerCamera=null,overlayAt=-Infinity,walkingSinceSave=false;
+ let weather=null,town=null,sceneZone=null,backdrop=null,vignette=null,scenery=[],sceneEntities=[],markerCamera=null,overlayAt=-Infinity,walkingSinceSave=false;
  function resetScene(){
-  town=null;sceneZone=null;backdrop=null;scenery=[];sceneEntities=[];markerCamera=null;
+  weather=null;town=null;sceneZone=null;backdrop=null;scenery=[];sceneEntities=[];markerCamera=null;
   markerButtons.clear();npcMarks.clear();layer.replaceChildren();overlayAt=-Infinity;
  }
  function prepareScene(){
@@ -49,6 +49,7 @@ function create(bridge){
   sceneZone=zone;backdrop=null;vignette=null;
   scenery=[...(zone.props||[]).map(prop=>({y:prop.y,prop})),
    ...zone.obstacles.filter(o=>o.type!=='arragonaWater').map(obstacle=>({y:obstacle.y+(obstacle.h||0),obstacle}))].sort((a,b)=>a.y-b.y);
+  weather=root.RemnantWeather.prepare(zone,scenery);
  }
  const ensure=()=>{if(!bridge.profile())return false;if(!state){state=W.normalize(bridge.profile().world);const relocated=!W.zoneAccess(bridge.profile(),state.zoneId).allowed;if(relocated){state.zoneId='solgaard';state.collected=[];state.defeated=[];}if(W.ZONES[state.zoneId].dungeon&&!state.tombLevel)state.tombLevel=bridge.profile().level;bridge.profile().world=state;zone=W.visitZone(state);player={...state.positions[state.zoneId]};center();if(relocated)bridge.save();}return true;};
  function persist(){if(!state)return;state.positions[zone.id]={x:player.x,y:player.y};bridge.profile().world=state;bridge.save();walkingSinceSave=false;saveClock=0;}
@@ -173,6 +174,7 @@ function create(bridge){
   if(refresh){
    overlayAt=now;
    const wallNow=globalThis.RemnantClock.now(),remaining=W.minibossRemaining(state,zone.id,wallNow),boss=W.MINIBOSSES[zone.id];
+   if(weather)root.RemnantWeather.sync(weather,wallNow);
    if(!mini.hidden&&(bridge.party?.near.length||miniBossReady!==(remaining===0)))renderMini();
    Q.renderTracker?.(bridge.profile());sceneEntities=entities(wallNow);
    if(boss&&remaining>0){
@@ -395,7 +397,7 @@ function create(bridge){
   body.innerHTML=`<div class="npc-dialogue">
    <header><div class="world-dialog-portrait">${portrait}</div><div>
     <div class="npc-role">${title?esc(title)+' · ':''}<span>${esc(zone.name)}</span></div>
-    <h2>${esc(overhead.name)}</h2><p>${esc(quote||npc.quote||W.NPC_QUOTES[npc.id]||'Hãy giữ vững hy vọng. Những người còn ở đây vẫn đang cùng nhau vượt qua bóng tối.')}</p></div></header>
+    <h2>${esc(overhead.name)}</h2></div><p class="npc-speech">${esc(quote||npc.quote||W.NPC_QUOTES[npc.id]||'Hãy giữ vững hy vọng. Những người còn ở đây vẫn đang cùng nhau vượt qua bóng tối.')}</p></header>
    ${extra}
    ${rows.length||daily?'<h3>Nhiệm vụ</h3><div class="npc-quests">'+rows.map(row=>row.html).join('')+(daily?'<p>Thanh trừ hiểm họa · Đã trả 3/3 lượt. Đặt lại lúc 00:00 (giờ Việt Nam).</p>':'')+'</div>':''}
    ${actions.length?'<h3>Dịch vụ</h3><div class="npc-services">'+actions.join('')+'</div>':''}
@@ -520,7 +522,7 @@ function create(bridge){
   if(backdrop){if(!zone.flow)backdrop=art.landscapeBackdrop(zone,backdrop);const {width,height}=W.dimensions(zone),sx=backdrop.width/width,sy=backdrop.height/height;g.drawImage(backdrop,camera.x*sx,camera.y*sy,v.w*sx,v.h*sy,camera.x,camera.y,v.w,v.h);}
   else drawGround(v);
   drawScene(now,v);g.restore();
-  if(zone.factory||zone.cave||zone.tomb||zone.id==='arragona'||zone.id===W.VALE_ID)return; // The baked background has its own lighting.
+  if(weather||zone.factory||zone.cave||zone.tomb)return; // The baked background has its own lighting.
   if(!vignette){
    vignette=g.createRadialGradient(width/2,height/2,Math.min(width,height)*.25,width/2,height/2,Math.max(width,height)*.7);
    vignette.addColorStop(0,'#081b1400');vignette.addColorStop(1,zone.id==='mawles'?'#29482a33':'#081b1480');
@@ -552,8 +554,8 @@ function create(bridge){
   root.RemnantTutorial.paint(g,zone,player,path,destination,now);
   const standing=actors.filter(a=>a.friend||a.player||a.entity.kind==='npc'||a.entity.kind==='encounter').map(a=>a.friend||a.entity||player);
   // Residents participate in depth ordering, never in quest targeting or prop fading.
-  const still=town&&root.RemnantActors.reduced();
-  if(town&&!storyLocked)root.RemnantTownLife.collect(town,actors,camera,v,player,still);
+  const still=root.RemnantActors.reduced();
+  if(town&&!storyLocked)root.RemnantTownLife.collect(town,actors,camera,v,player,still,weather.hour);
   actors.sort((a,b)=>a.y-b.y);
   let actorIndex=0;
   function drawActor(item){
@@ -569,13 +571,15 @@ function create(bridge){
    if(object.x+(object.w||0)<left||object.x>right||object.y+(object.h||0)<top||object.y>bottom)continue;
    while(actorIndex<actors.length&&actors[actorIndex].y<item.y)drawActor(actors[actorIndex++]);
    const opacity=art?.sceneryOpacity(object,standing)??1;
+   item.opacity=opacity;
    if(opacity<1){g.save();g.globalAlpha*=opacity;}
    if(item.prop){if(zone.id==='arragona')art?.arragonaProp(g,item.prop,1,player,now);else art?.frontierProp(g,item.prop);}else drawObstacle(object,now);
    if(opacity<1)g.restore();
   }
   while(actorIndex<actors.length)drawActor(actors[actorIndex++]);
   if(zone.id==='solgaard'){g.font='.25px "Be Vietnam Pro",sans-serif';g.fillStyle='#e5d6a6';g.textAlign='center';for(const [name,x,y]of [['CỔNG BẮC',36,4],['CỔNG NAM',36,36.5],['CỔNG TÂY',5,19],['CỔNG ĐÔNG',67,19]])g.fillText(name,x,y);}
-  if(!zone.factory&&!zone.tomb&&zone.id!=='arragona')art?.atmosphere(g,zone.id,{x:camera.x,y:camera.y,w:v.w,h:v.h},now);
+  if(!weather?.climate&&!zone.factory&&!zone.tomb&&zone.id!=='arragona')art?.atmosphere(g,zone.id,{x:camera.x,y:camera.y,w:v.w,h:v.h},now);
+  if(weather)root.RemnantWeather.paint(g,weather,camera,v,now,still);
   // Draw names after scenery so neither the name nor the title can be clipped by a prop.
   for(const item of actors){
    if(!item.player&&!item.friend)continue;

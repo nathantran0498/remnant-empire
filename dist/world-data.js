@@ -346,16 +346,60 @@ for(const x of [10,21,46,58])for(const y of [9,26])wall(x,y,5.5,5,'ruin');for(co
 const forest=[],rnd=seeded(94417),clearings=[{x:8,y:34},...PORTALS.irrowa,...groups,...resources];for(let i=0;i<220;i++){const x=1+rnd()*70,y=1+rnd()*38;if(clearings.some(p=>Math.hypot(p.x-x,p.y-y)<2.4)||Math.abs(y-(37-x*.4))<1.8)continue;forest.push({x,y,r:.45+rnd()*.35,type:'tree',variant:i%3});}
 const swamp=[],swampRnd=seeded(731903),swampClear=[{x:8,y:34},...PORTALS.taxorr,...taxorrGroups,...taxorrResources];for(let i=0;i<200;i++){const x=1+swampRnd()*70,y=1+swampRnd()*38;if(swampClear.some(p=>Math.hypot(p.x-x,p.y-y)<2.1)||Math.abs(y-(37-x*.4))<1.8)continue;swamp.push({x,y,r:.4+swampRnd()*.3,type:i%3===0?'deadTrunk':'deadTree',variant:i%3});}
 const ZONES={solgaard:{id:'solgaard',name:'Thành Solgaard',subtitle:'Thành cổ đổ nát',levelLabel:'Khu an toàn · Không có quái',spawn:{x:36,y:31},npcs,encounters:[],resources:[],obstacles:city,color:'#8e9275'},irrowa:{id:'irrowa',name:'Rừng Irrawa',subtitle:'Dưới những tán cây già',spawn:{x:8,y:34},npcs:[],encounters:groups,resources,obstacles:forest,color:'#64895c'},taxorr:{id:'taxorr',name:'Đầm lầy Taxorr',subtitle:'Rễ chết và dấu tích ô nhiễm',spawn:{x:8,y:34},npcs:[],encounters:taxorrGroups,resources:taxorrResources,obstacles:swamp,color:'#415c47'},bolspock:{id:'bolspock',name:'Hậu tuyến Bolspock',subtitle:'Tro tàn và chiến hỏa',width:65,height:35,spawn:bolspockSpawn,npcs:[ivan],encounters:bolspockGroups,resources:[],obstacles:[ivanRock],fires:[],color:'#484b46'}};
-// The diagonal palisade divides a safe camp from the ruined frontier battlefield.
-const FRONTIER_GATE={x:42.2,y:26},frontierBoundary=y=>24+.7*y;
-const frontierCamp=[{x:8,y:33,w:5.8,h:3.6,type:'tent'},{x:18,y:40,w:6,h:3.8,type:'medicalTent'},{x:12,y:20,w:7.5,h:5.5,type:'guardhouse'},{x:26,y:40,w:5,h:3,type:'tent'},{x:4,y:25,w:5,h:3,type:'tent'}];
-const frontierWall=[];for(let y=.7;y<52;y+=.7)if(Math.abs(y-FRONTIER_GATE.y)>2.25)frontierWall.push({x:frontierBoundary(y),y,r:.53,type:'palisade'});
-const frontierProps=[{x:FRONTIER_GATE.x,y:FRONTIER_GATE.y,type:'gate',size:4.5},{x:7,y:31,type:'grain',size:2},{x:22,y:46,type:'barrels',size:1.8}];
+// Keep both travel endpoints and every named NPC at their original coordinates.
+// The NE corner of the stockade is open between the two gate towers.
+const FRONTIER_GATE={x:42.2,y:26};
+const frontierBoundary=y=>y<20.8?0:Math.min(43.7,37.4+(y-20.8)*.92);
+const frontierRoad=[
+ [8,45],[12.4,41],[15,36],[19,34],[24,33],[30,30],[37,27.4],[42.2,26],
+ [50,24.6],[58,25.2],[65,23],[71,22.8],[78,26],[83,28.3],[89,26],[95,26]
+].map(([x,y])=>({x,y}));
+const offFrontierRoad=(p,margin)=>{
+ for(let i=1;i<frontierRoad.length;i++)if(segmentDistance(p,frontierRoad[i-1],frontierRoad[i])<=margin)return false;
+ return true;
+};
+const battlefieldPoint=(p,margin=2.6)=>(p.y<17.3||p.x>frontierBoundary(Math.max(p.y,20.8))+3.8)&&offFrontierRoad(p,margin);
+// Bottom-centred artwork, with only the base blocking movement.
+const outpostBuilding=([type,cx,bottom,w,h])=>({type,x:cx-w/2,y:bottom-h,w,h});
+const frontierCamp=[
+ ['command',15.6,26,6.9,3.6],['bunk',4.3,26.4,4.7,2.6],['bunk',9.1,26.4,4.4,2.5],
+ ['bunk',26.8,25.4,4.6,2.5],['bunk',31.8,25.4,4.5,2.5],
+ ['bunk',4.3,33,4.7,2.5],['bunk',9.4,32.8,4.6,2.5],
+ ['infirmary',20.6,42,5.2,2.9],['commissary',28,42.6,4.8,2.45],
+ ['supplyStack',32.6,42.9,3.45,1.75],['supplyStack',36.3,42.9,3.25,1.7],
+ ['supplyStack',4.6,40.7,3.3,1.65],['horseCart',9.1,39.7,5.6,1.65],
+ ['horseCart',34.5,35.7,6.4,1.8],['supplyStack',39.6,35.6,2.7,1.45],
+ ['watch',1.8,22.1,3,1.65],['watch',22.8,21.5,2.8,1.5],
+ ['watch',39.5,24,3.3,1.75],['watch',43.5,30.8,3.3,1.75],
+ ['watch',43.5,46,3.25,2],
+ // Distinct landmarks along the old convoy route. Leave the interaction anchors clear.
+ ['burntCart',58,22.45,3.65,1.65],['burntCart',85,11.45,3.7,1.65],
+ ['ruin',87,38.35,4.6,3],['ruin',14,9.5,4.3,3.1],['ruin',36,13.1,5.3,3.1],
+ ['ruin',68,40,4.4,3.5],['ruin',75,8.6,4.65,3.3]
+].map(outpostBuilding);
+const frontierWall=[];
+for(let i=0;i<18;i++)frontierWall.push({type:'stockade',x:i*2.08,y:20.45,w:2.08,h:.7});
+for(let y=30;y<48;y+=2){
+  if(y===44)continue; // The southern watchtower occupies this section.
+  frontierWall.push({type:'stockadeSide',x:43.3,y,w:.8,h:2,atTower:y===30||y===46});
+}
+frontierWall.push({type:'stockade',x:37.4,y:21.05,w:1.5,h:.85});
+const frontierProps=[
+ ...[[6.3,27],[12,25.9],[19,26.6],[25.1,26.2],[34.2,25.6],[30.7,43.3],[38.6,43.1],
+ [6.7,40.5],[11.4,40.3],[2.9,35],[38.8,36.7],[18.6,42.7],[23,42.8]].map(([x,y],i)=>({type:i%3?'barrels':'grain',x,y,size:1.4+i%3*.2})),
+ ...[[13,26.6],[18.35,26.6],[40.8,24.3],[42.4,29.8],[24,42.5],[11.9,39.8]].map(([x,y])=>({type:'antiqueLamp',x,y})),
+ {type:'stretcher',x:16,y:40},{type:'aidBox',x:15,y:43},
+ {type:'crater',x:76,y:18,size:3.1},{type:'frontierDeadTree',x:65,y:9,size:3.6},
+ {type:'bearTrack',x:79,y:44},
+ ...[[52,32],[61,35],[72,32],[82,26],[63,17],[53,12]].flatMap(([x,y],i)=>[
+  {type:'grain',x,y,size:1.4},{type:i%2?'wheel':'rubble',x:x-1.65,y:y-.45,size:1.6}
+ ])
+];
 const NPC_QUOTES={
  cedric:'Tebacia đang trông cậy vào những người lính còn đứng vững.',anderson:'Cổng Tây vẫn đang được canh giữ. Hãy nói cho ta biết chỉ thị của tướng quân.',
- von:'Khi bóng tối phủ xuống, một ngọn đèn nhỏ cũng có thể dẫn người lạc lối trở về.',harrington:'Đường ngoài thành chẳng mấy yên lành. Hãy mang theo thuốc trước khi lên đường.',arch:'Một vũ khí tốt sẽ giúp ngươi đi xa hơn trong đống tàn tích này.',remy:'Hy vọng ngoài tiền tuyến quân đội chúng ta vẫn có đủ lương thực',ulricht:'Dịch bệnh hoành hành quá, giá mà có phương thuốc để chữa trị căn bệnh kỳ lạ đó cho quân đội',mickey:'Nào, thử thách tiếp theo là gì đây?',ivan:'Hậu tuyến còn đứng vững thì những người ngoài tiền tuyến vẫn còn đường trở về.',
+ von:'Khi bóng tối phủ xuống, một ngọn đèn nhỏ cũng có thể dẫn người lạc lối trở về.',harrington:'Đường ngoài thành chẳng mấy yên lành. Hãy mang theo thuốc trước khi lên đường.',arch:'Một vũ khí tốt sẽ giúp ngươi đi xa hơn trong đống tàn tích này.',remy:'Elise báo kho lương vẫn đầy. Ta chỉ mong đoàn xe kế tiếp đến nơi an toàn.',ulricht:'Dịch bệnh hoành hành quá, giá mà có phương thuốc để chữa trị căn bệnh kỳ lạ đó cho quân đội',mickey:'Nào, thử thách tiếp theo là gì đây?',ivan:'Hậu tuyến còn đứng vững thì những người ngoài tiền tuyến vẫn còn đường trở về.',
  simon:'Thung lũng trông thật yên bình… nhưng dấu vết trên những cánh sen lại kể một câu chuyện khác.',
- alaric:'Chừng nào chiến lũy này còn đứng vững, Solgaard vẫn còn một tấm khiên nơi biên cương.',elise:'Một bao lương đến đúng lúc có thể cứu cả một đội quân.',garrick:'Ta sẽ giữ cổng. Ngươi cứ lo phần đường ngoài kia.',oren:'Ta không hứa chữa được mọi vết thương, nhưng sẽ không bỏ mặc một ai.',lukas:'Đừng để sự yên lặng ngoài chiến lũy đánh lừa ngươi. Ta vẫn thấy những bóng đen di chuyển.',
+ alaric:'Chừng nào chiến lũy này còn đứng vững, Solgaard vẫn còn một tấm khiên nơi biên cương.',elise:'Kho phía nam đã đủ gạo và lúa mì. Ta đang kiểm lại hàng cho đoàn xe kế tiếp.',garrick:'Ta sẽ giữ cổng. Ngươi cứ lo phần đường ngoài kia.',oren:'Ta không hứa chữa được mọi vết thương, nhưng sẽ không bỏ mặc một ai.',lukas:'Đừng để sự yên lặng ngoài chiến lũy đánh lừa ngươi. Ta vẫn thấy những bóng đen di chuyển.',
  'coach-solgaard':'Đường dài luôn có chuyến xe chờ người lữ hành. Ngươi muốn đi đâu?','coach-frontier':'Đường dài luôn có chuyến xe chờ người lữ hành. Ngươi muốn đi đâu?'
 };
 const FRONTIER_NPCS=[
@@ -369,11 +413,11 @@ const FRONTIER_QUEST_BOSS_POINT={x:FRONTIER_MINIBOSS.x,y:FRONTIER_MINIBOSS.y};
 const FRONTIER_QUEST_POINTS=[
  ...[[52,32],[61,35],[72,32],[82,26],[63,17],[53,12]].map(([x,y],i)=>({id:'frontier-supply-'+(i+1),group:'supplies',name:'Kiện quân nhu '+(i+1),x,y,prop:'grain',action:'Thu hồi quân nhu',description:'Một kiện quân nhu còn nguyên vẹn cạnh xác xe tiếp tế. Có thể mang về cho Elise.'})),
  ...[['Xe quân nhu cháy',58,23,'wagon','Lớp tro trên xe che giấu dấu niêm phong Tebacia và những đường vân tím.'],['Hố nổ có vệt tím',76,18,'crater','Chất tím đọng giữa hố nổ, giống dấu vết bám trên quân lệnh.'],['Chốt gác bỏ hoang',87,39,'rubble','Chốt gác bị bỏ lại vội vã. Dấu vết chất lạ kéo dài theo tuyến vận chuyển.']].map(([name,x,y,prop,description],i)=>({id:'frontier-investigate-'+(i+1),group:'investigate',name,x,y,prop,action:'Khảo sát',description})),
- ...[[36,22],[40,28],[42,32]].map(([x,y],i)=>({id:'frontier-repair-'+(i+1),group:'repairs',name:'Chiến lũy hư hỏng '+(i+1),x,y,prop:'rubble',action:'Gia cố chiến lũy',description:'Gia cố điểm phòng thủ này bằng một Bộ Vật Tư Gia Cố do Elise cung cấp.'})),
+ ...[[35.8,22],[40.5,29.8],[42,37.5]].map(([x,y],i)=>({id:'frontier-repair-'+(i+1),group:'repairs',name:['Lũy bắc gần Garrick','Lũy cạnh tháp cổng đông','Lũy đông cạnh kho quân nhu'][i],x,y,prop:'rubble',action:'Gia cố chiến lũy',description:'Gia cố điểm phòng thủ này bằng một Bộ Vật Tư Gia Cố do Elise cung cấp.'})),
  ...[['Thân cây bị bẻ',65,9,'rubble','Thân cây bị bẻ gãy bởi sức mạnh khổng lồ. Trên vỏ cây còn hằn vết móng.'],['Xác xe bị nghiền',85,12,'wagon','Chiếc xe nặng bị nghiền nát. Dấu chân lớn hướng về phía doanh trại.'],['Dấu chân khổng lồ',79,44,'crater','Dấu chân sâu và rộng bất thường. Có cả dấu chân nhỏ hơn đi theo bên cạnh.']].map(([name,x,y,prop,description],i)=>({id:'frontier-track-'+(i+1),group:'tracks',name,x,y,prop,action:'Kiểm tra dấu vết',description}))
 ];
 const frontierGroups=[['thieves-18','Dao găm nơi biên giới','frontierThief',19],['thieves-20','Toán đạo tặc phục kích','frontierThief',20],['thieves-22','Bóng tối sau chiến lũy','frontierThief',22],['infantry-20','Đội bộ binh lạc lối','frontierInfantry',20],['infantry-22','Lưỡi kiếm nơi tiền đồn','frontierInfantry',22],['infantry-24','Bộ binh giữa tro tàn','frontierInfantry',24],['archers-19','Mũi tên nơi biên ải','frontierArcher',19],['archers-21','Xạ binh trên đường tiếp tế','frontierArcher',21],['leopards-22','Bầy báo săn hoang','leopard',22],['leopards-25','Nan vuốt miền biên giới','leopard',25]];
-ZONES.frontier={id:'frontier',name:'Tiền đồn Biên giới',subtitle:'Qua chiến lũy là chiến trường hoang tàn',width:96,height:52,spawn:{x:10,y:45},npcs:[{...COACHES['coach-frontier']},...FRONTIER_NPCS],encounters:[],resources:[],obstacles:[...frontierCamp,...frontierWall],props:frontierProps,fires:[],gate:FRONTIER_GATE,road:[{x:10,y:45},{x:27,y:35},FRONTIER_GATE,{x:72,y:17},{x:94,y:12}],color:'#6f6653'};
+ZONES.frontier={id:'frontier',name:'Tiền đồn Biên giới',subtitle:'Qua chiến lũy là chiến trường hoang tàn',width:95,height:48,spawn:{x:10,y:45},npcs:[{...COACHES['coach-frontier']},...FRONTIER_NPCS],encounters:[],resources:[],obstacles:[...frontierCamp,...frontierWall],props:frontierProps,fires:[],gate:FRONTIER_GATE,road:frontierRoad,color:'#6f6653'};
 
 const MAWLES_QUEST_POINTS=[
  {id:'mawles-water',group:'water',name:'Mẫu nước hồ sen',x:24,y:18,prop:'lotus',action:'Lấy mẫu nước',description:'Những hạt sáng tím lắng dưới cánh sen. Thu một mẫu nước để Simon đối chiếu.'},
@@ -422,7 +466,7 @@ ZONES['mawles-cave-depths']={
 RESOURCE_COUNTS['mawles-cave-depths']={copper:[6,9],stone:[2,4]};
 
 const QUEST_POINTS_BY_ZONE={
- frontier:FRONTIER_QUEST_POINTS,
+ frontier:[...FRONTIER_QUEST_POINTS],
  mawles:MAWLES_QUEST_POINTS,
  arragona:[
   {id:'arragona-reed-bank',group:'village-traces',name:'Váng tím ở bờ kênh',x:31,y:15.6,prop:'rock',action:'Kiểm tra váng nước',description:'Váng tím chỉ tụ lại ở những nhánh bèo sát bờ. Đám bèo nằm ngược hướng dòng nước chính.'},
@@ -447,14 +491,19 @@ const QUEST_POINTS_BY_ZONE={
 const SIDE_QUEST_POINTS=[
  ['bolspock','side-ivan-cache','ivan-cache-1','Hòm thuốc bên đường trại',5.2,27.8,'grain','Kiểm tra hòm thuốc'],
  ['bolspock','side-ivan-cache','ivan-cache-2','Hòm thuốc dưới chân đá',6.1,31,'barrels','Kiểm tra hòm thuốc'],
- ['frontier','side-oren-dressings','oren-dressing-1','Giá cáng cạnh lán cứu thương',16,40,'rubble','Kiểm tra giá cáng'],
- ['frontier','side-oren-dressings','oren-dressing-2','Hộp dụng cụ cấp cứu',15,43,'barrels','Kiểm tra dụng cụ'],
+ ['frontier','side-oren-dressings','oren-dressing-1','Giá cáng cạnh lán cứu thương',16,40,'stretcher','Kiểm tra giá cáng'],
+ ['frontier','side-oren-dressings','oren-dressing-2','Hộp dụng cụ cấp cứu',15,43,'aidBox','Kiểm tra dụng cụ'],
  ['mawles','side-lukas-tracks','lukas-tracks-1','Vết cào cạnh đường thư',76.5,37.8,'rock','Ghi lại dấu cào'],
  ['mawles','side-lukas-tracks','lukas-tracks-2','Lông bạc mắc trên cỏ',79.4,40,'flowers','Xem dấu lông bạc'],
  ['mawles-cave','side-von-lights','von-lights-1','Vệt sáng trên đá ướt',6.1,24,'crystal','Quan sát ánh phản chiếu'],
  ['mawles-cave','side-von-lights','von-lights-2','Ánh khoáng cạnh lối đi',9.2,26.4,'crystal','Ghi lại vệt khoáng']
 ].map(([zoneId,group,id,name,x,y,prop,action])=>({zoneId,group,id:'side-'+id,name,x,y,prop,action,description:'Quan sát và ghi lại tình trạng tại đây để báo cáo cho người giao nhiệm vụ.'}));
+for(const point of FRONTIER_QUEST_POINTS)if(point.group!=='repairs')point.landmark=true;
 for(const point of SIDE_QUEST_POINTS){
+ if(point.zoneId==='frontier'){
+  point.landmark=true;
+  point.description=point.prop==='stretcher'?'Kiểm tra dây buộc và hai đòn khiêng trước khi đón thương binh.':'Kiểm lại số cuộn băng còn sạch trong hộp của Oren.';
+ }
  (QUEST_POINTS_BY_ZONE[point.zoneId]||=[]).push(point);
 }
 
@@ -781,15 +830,38 @@ function generateBolspock(seed){
  return installFixedMiniboss(zone);
 }
 function generateFrontier(seed){
- const random=seeded(seed||817231),base=ZONES.frontier,n=(a,b)=>a+Math.floor(random()*(b-a+1)),zone={...base,spawn:{...base.spawn},npcs:base.npcs.map(n=>({...n})),encounters:[],resources:[],obstacles:base.obstacles.map(o=>({...o})),props:frontierProps.map(o=>({...o})),fires:[]},occupied=[zone.spawn,...zone.npcs,...base.portals,FRONTIER_GATE,...FRONTIER_QUEST_POINTS,FRONTIER_QUEST_BOSS_POINT];
- const outside=p=>p.x>frontierBoundary(p.y)+4;
- const place=(battle=false,spacing=3.4)=>{for(let tries=0;tries<1000;tries++){const p={x:4+random()*88,y:4+random()*44};if(battle&&!outside(p)||!walkable(zone,p)||occupied.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<spacing)||frontierCamp.some(o=>p.x>o.x-2&&p.x<o.x+o.w+2&&p.y>o.y-2&&p.y<o.y+o.h+2))continue;occupied.push(p);return p;}throw Error('Cannot place frontier entity');};
- for(const [id,name,type,level]of frontierGroups){const count=level<=19?n(1,2):type==='leopard'?3:n(2,3),members=Array.from({length:count},()=>member(type,level)),e=encounter(['frontier-'+id,name,0,0,members]);zone.encounters.push({...e,...place(true)});}
- for(const [type,range]of Object.entries(RESOURCE_COUNTS.frontier))for(let i=0,count=n(...range);i<count;i++)zone.resources.push({id:`frontier-${type==='sandal'?'wood':type}-${i}`,type,name:RESOURCES[type].name,icon:RESOURCES[type].icon,...place()});
- // Decorative wreckage has no invisible collision; solid dead trees are added with matching footprints.
- for(let i=0;i<82;i++){const p=place(true,1.8),type=['wagon','wheel','grain','barrels','crater','rubble'][i%6];const prop={...p,type,size:type==='wagon'?3.6:type==='crater'?2.8:1.5+random()};if(['wagon','barrels'].includes(type)){zone.obstacles.push({...prop,r:type==='wagon'?.9:.45});collisionCache.delete(zone);}else zone.props.push(prop);}
- for(let i=0;i<55;i++){const p={x:5+random()*87,y:3+random()*46};if(!outside(p)||occupied.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<2.4)||Math.abs(p.y-(36-p.x*.26))<2)continue;zone.obstacles.push({...p,r:.42+random()*.25,type:'deadTree'});}
- collisionCache.delete(zone);for(let i=0;i<9;i++){const p=place(true,2);zone.fires.push({...p,r:.55+random()*.6});}
+ const random=seeded(seed||817231),base=ZONES.frontier,n=(a,b)=>a+Math.floor(random()*(b-a+1));
+ // ZONES also holds the zero-seed preview. Never inherit its random wreckage.
+ const zone={...base,spawn:{...base.spawn},npcs:base.npcs.map(n=>({...n})),encounters:[],resources:[],obstacles:[...frontierCamp,...frontierWall],props:[...frontierProps],fires:[{x:56.9,y:22.2,r:.5}]};
+ const occupied=[zone.spawn,...zone.npcs,...base.portals,FRONTIER_GATE,...FRONTIER_QUEST_POINTS,FRONTIER_QUEST_BOSS_POINT];
+ function place(spacing,margin=2.6){
+  for(let tries=0;tries<1000;tries++){
+   const p={x:2.8+random()*(zone.width-5.6),y:2.8+random()*(zone.height-5.6)};
+   if(!battlefieldPoint(p,margin))continue;
+   if(occupied.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<spacing))continue;
+   if(frontierCamp.some(o=>p.x>o.x-1.3&&p.x<o.x+o.w+1.3&&p.y>o.y-2&&p.y<o.y+o.h+1.3))continue;
+   occupied.push(p);return p;
+  }
+  throw Error('Cannot place frontier entity');
+ }
+ for(const [id,name,type,level]of frontierGroups){
+  const count=level<=19?n(1,2):type==='leopard'?3:n(2,3),members=Array.from({length:count},()=>member(type,level));
+  zone.encounters.push({...encounter(['frontier-'+id,name,0,0,members]),...place(4.2)});
+ }
+ for(const [type,range]of Object.entries(RESOURCE_COUNTS.frontier))for(let i=0,count=n(...range);i<count;i++)
+  zone.resources.push({id:`frontier-${type==='sandal'?'wood':type}-${i}`,type,name:RESOURCES[type].name,icon:RESOURCES[type].icon,...place(2.8)});
+ // Cluster wreckage, ash and fires instead of scattering single props across the road.
+ for(let i=0;i<45;i++){
+  const p=place(3.3,3.4),type=['burntCart','deadTree','rock','deadTree','wagon'][i%5];
+  if(type==='burntCart')zone.obstacles.push(outpostBuilding([type,p.x,p.y,3.35,1.4]));
+  else zone.obstacles.push({...p,r:type==='wagon'?.94:.48+random()*.27,type});
+  zone.props.push({x:p.x-1.3,y:p.y+.42,type:i%3?'rubble':'wheel',size:1.45});
+  if(i%5===0)zone.fires.push({x:p.x+1.52,y:p.y+.28,r:.63});
+ }
+ for(let i=0;i<64;i++){
+  const p=place(2,2.65);
+  zone.props.push({...p,type:['crater','rubble','wheel','barrels'][i%4],size:i%4?1.15+random()*.78:2.35});
+ }
  return installFixedMiniboss(zone);
 }
 function installFixedMiniboss(zone){const boss=MINIBOSSES[zone.id];if(!boss)return zone;const hadBoss=zone.encounters.some(e=>e.miniboss);zone.encounters=zone.encounters.filter(e=>!e.miniboss);zone.encounters.splice(Math.min(1,zone.encounters.length),!hadBoss&&zone.encounters.length?1:0,{...boss,members:boss.members.map(m=>({...m}))});
@@ -827,7 +899,7 @@ function addRoamingEncounters(zone,seed){
   }
  }
  const reserved=[zone.spawn,...zone.npcs,...zone.portals,...(id==='frontier'?[FRONTIER_GATE,...FRONTIER_QUEST_POINTS,FRONTIER_QUEST_BOSS_POINT]:id==='mawles'?MAWLES_QUEST_POINTS:[])];
- const levelCounts=new Map(),typeCounts=new Map(),usedPairs=new Set(),anchors=[zone.spawn];
+ const levelCounts=new Map(),typeCounts=new Map(),usedPairs=new Set(),anchors=[id==='frontier'?FRONTIER_GATE:zone.spawn];
  const features=[...zone.resources,...(zone.fires||[])];
  const count=(map,key)=>map.get(key)||0;
  const register=({type,level})=>{
@@ -839,7 +911,7 @@ function addRoamingEncounters(zone,seed){
  function place(){
   for(let tries=0;tries<1000;tries++){
    const p={x:3+random()*(width-6),y:3+random()*(height-6)};
-   if(id==='frontier'&&p.x<=frontierBoundary(p.y)+4)continue;
+   if(id==='frontier'&&!battlefieldPoint(p))continue;
    if(id==='mawles'&&(p.y<17||zone.road.slice(1).some((end,i)=>segmentDistance(p,zone.road[i],end)<1.8)))continue;
    if(reserved.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<3.8)||zone.encounters.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<4.2)||features.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<2.2))continue;
    if(!walkable(zone,p))continue;
@@ -944,7 +1016,12 @@ const solCity=ZONES.solgaard;
 for(const x of [21.25,30.95]){
  solCity.obstacles.push({type:'tree',x,y:13.7,variant:1,height:4.65,r:.5},{type:'tree',x,y:10.3,variant:1,height:4,r:.46});
 }
-solCity.props=[24.2,28].flatMap(x=>[14.1,18].map(y=>({x,y,type:'antiqueLamp'})));
+solCity.props=[
+ [24.2,14.1],[28,14.1],[24.2,18],[28,18],
+ [7.6,18.2],[16.9,18.2],[33.6,18.2],[38.3,18.2],[46.5,18.2],[53.4,18.2],[65,18.2],
+ [16.9,23.4],[24.2,23.4],[33.6,23.4],[38.3,23.4],[46.5,23.4],[53.4,23.4],[65,23.4],
+ [33.6,8],[38.3,8],[33.6,31],[38.3,31],[9,32.3],[28.7,32.3]
+].map(([x,y])=>({x,y,type:'antiqueLamp'}));
 const chapel=solCity.obstacles.find(o=>o.type==='ruin'&&o.x===21&&o.y===9);
 Object.assign(chapel,{type:'chapel',x:22.8,y:7.1,w:6.6,h:6.45});
 solCity.obstacles=solCity.obstacles.filter(o=>!(o.type==='ruin'&&o.x===25&&o.y===5));

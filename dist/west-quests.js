@@ -27,14 +27,14 @@ function add(id,name,npcId,turnInNpcId,xp,relz,task,intro,readyText,minLevel){
   repeatable:false,intro,readyText,rewards:[{type:'xp',amount:xp},{type:'relz',amount:relz}]};
 }
 add('west-orders','Lệnh vượt biên','cedric','alaric',950,650,
- talk('frontier','Gặp Phó Chỉ huy Alaric tại Tiền Đồn Biên Giới'),
+ talk('frontier','Gặp Alaric bên lều chỉ huy phía bắc doanh trại Tiền đồn Biên giới'),
  'Godric vừa cho ta nghe bản lệnh thu được ở nhà máy. Ba nhịp ngắn, một nhịp dài. Đêm qua lính gác biên giới nghe đúng nhịp ấy trước khi ba xe lương mất tích. Đến gặp Alaric. Lần này ngươi sẽ đi xa hơn tuyến gác cuối cùng.',
  'Trước lúc mất liên lạc, người đánh xe nói hắn trông thấy đèn dẫn đường của quân ta. Lạ ở chỗ đêm ấy ta đã ra lệnh tắt đèn.');
 add('west-axles','Vết bánh xe trên đất đỏ','alaric','unerstall',1600,1100,
  inspect('frontier',
   ['Xe cháy trên đường tiếp tế',58,23,'So dấu trục xe','Chốt trục còn nguyên. Có ba vệt bánh mới lăn qua lớp tro cũ.'],
   ['Kiện hàng sát lối sang Tây Thành Giao',82,26,'Lật kiện hàng','Một vệt sơn trắng dưới đáy kiện chỉ về phía đông. Bên cạnh là dấu chân sói.']),
- 'Xem chiếc xe cháy và kiện hàng dọc đường tiếp tế. Từ đó đi tiếp về mép đông Tiền Đồn, qua lối Tây Thành Giao rồi báo cho Vệ Úy Unerstall ở Dịch Trạm.',
+ 'Ra cổng giữa hai tháp canh, men theo đường xe về phía đông. Kiểm tra xe cháy rồi tới kiện hàng ở khúc cua cuối. Qua cổng Tây Thành Giao và báo cho Vệ Úy Unerstall ở Dịch Trạm.',
  'Sơn trắng là dấu của đội dẫn xe. Người của ta chỉ sơn lên cọc đường. Có kẻ muốn dấu ấy di chuyển theo đoàn xe.');
 add('west-trail','Đường về của bầy sói','unerstall','ginkel',1400,950,
  inspect(west,

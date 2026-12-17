@@ -11,7 +11,7 @@
 - Máy chủ đã có đủ SQL trước bản này chỉ cần `operations.sql` rồi `publish.sql`. Sao lưu database trước khi cập nhật. Chỉ kích hoạt khi cả hai địa chỉ web đã trả đúng mã `data-release` trong HTML. Chuyển phiên bản theo quy tắc hoàn cọc và hủy trận cũ của `publish_build`.
 - Khi thay đổi dữ liệu phần thưởng, quái, trang bị hoặc giá, chạy `node scripts/economy-rules.mjs` từ thư mục gốc. Kiểm tra bằng `node scripts/economy-rules.mjs --check` và cập nhật lại `operations.sql`. Nếu chạy lại `release.sql`, chạy lại `operations.sql` sau cùng để giữ thông báo.
 - Điểm danh, quà ngẫu nhiên, tiến độ nhiệm vụ, giá bán, giới hạn thưởng giao chiến, đồ trấn phái và lệnh bài được kiểm tra theo từng lần lưu. Máy chủ giữ lần rút quà chưa nhận và đánh dấu chốt, rương của từng thành viên. Game vẫn xử lý diễn biến chiến đấu, nhặt nguyên liệu và một phần quay đồ trên thiết bị. Các kiểm tra giới hạn chưa xác minh được toàn bộ diễn biến trận.
-- Bản thử nghiệm vẫn dùng dữ liệu riêng. Nhân vật mới trên máy chủ chính khởi tạo Lv1 với 100 Relz. Việc đưa bản lưu cũ từ máy lên cần quản trị viên kiểm tra.
+- Server thử nghiệm dùng dữ liệu riêng. Nhân vật mới trên máy chủ chính khởi tạo Lv1 với 100 Relz. Việc đưa bản lưu cũ từ máy lên cần quản trị viên kiểm tra.
 
 ## Giftcode
 

@@ -24,7 +24,7 @@ globalThis.RemnantTextures=(()=>{
   if(zone.id==='west-relay')return world(['world-west','west-station','west-poses']);
   if(zone.factory||zone.flow)return world(['factory','factory-surfaces','landscape-floor']);
   if(zone.cave||zone.tomb)return world(['cave','cavewalls','caveprops','props','landscape-floor']);
-  const extras={arragona:['fields','farm','livestock','arragona'],mawles:['mawles','ridge'],frontier:['frontier'],veyrath:['veyrath','ridge'],'beast-vale':['mawles','ridge','veyrath']};
+  const extras={arragona:['fields','farm','livestock','arragona'],mawles:['mawles','ridge'],frontier:['frontier','garrison'],veyrath:['veyrath','ridge'],'beast-vale':['mawles','ridge','veyrath']};
   return world(['ground','props','resources','landscape-floor','terrain-structures','landscape-props',...(extras[zone.id]||[])]);
  }
  return {get,world,scene};

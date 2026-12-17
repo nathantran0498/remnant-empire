@@ -355,6 +355,7 @@ function unlock(p,id){
  const member=state(p,id),tokens=integer(p.companionTokens);
  if(member.unlocked||!tokens)return false;
  member.unlocked=true;
+ if(p.opening?.recruit)p.opening.recruit.owner=id;
  p.companionTokens=tokens-1;
  return true;
 }
