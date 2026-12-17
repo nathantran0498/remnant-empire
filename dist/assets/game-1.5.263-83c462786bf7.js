@@ -22,6 +22,7 @@ globalThis.RemnantTextures=(()=>{
  }
  function world(keys){return keys.map(key=>get('world-texture-'+key));}
  function scene(zone){
+  if(zone.backdropKey)return world([zone.backdropKey]);
   if(zone.id==='west-relay')return world(['world-west','west-station','west-poses']);
   if(zone.factory||zone.flow)return world(['factory','factory-surfaces','landscape-floor']);
   if(zone.cave||zone.tomb)return world(['cave','cavewalls','caveprops','props','landscape-floor']);
@@ -2658,6 +2659,7 @@ function minibossLootSummary(members){const f=members.map(m=>root.RemnantWorld.F
 function buy(p,id){normalize(p);if(id===RECALL_ITEM.id){if(p.relz<RECALL_ITEM.price||p.recallStones>=MAX_COUNT)return false;p.relz-=RECALL_ITEM.price;p.recallStones++;return true;}const i=ITEMS[id];if(!i||i.food||p.relz<i.price||p.consumables[id]>=MAX_COUNT)return false;p.relz-=i.price;p.consumables[id]++;return true;}
 const SMITHS={
  arch:{name:'Thợ rèn Arch',zone:'Lò rèn Solgaard',min:1,max:35},
+ faustino:{name:'Thợ rèn Faustino',zone:'Vương Thành Tebacia',min:40,max:65},
  mustafa:{name:'Thợ rèn Mustafa',zone:'Làng Arragona',min:40,max:75}
 };
 function smithStock(item,vendor){
@@ -2996,7 +2998,7 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const $=s=>document.qu
    {label:'Lv40–65',families:Object.values(HIGH_LEVEL_CRAFT_MATERIALS)}
   ];
   const recipes=craftRecipes().sort((a,b)=>a.level-b.level||a.name.localeCompare(b.name,'vi'));
-  const state={tab:'combine',group:vendor==='mustafa'?1:0,slot:'weapon',mine:true,
+  const state={tab:'combine',group:smith.min>=40?1:0,slot:'weapon',mine:true,
    tiers:Object.fromEntries(Object.keys(W.MATERIAL_FAMILIES).map(f=>[f,1])),notice:'',result:null};
   const stock=(p,id)=>integer(p.world?.materials?.[id]);
   const rarityColor=id=>P.RARITIES.find(r=>r.id===id).color;
@@ -4854,7 +4856,7 @@ function createUI(bridge){
  const tip=skill=>`data-tooltip-heading="${esc(skill.name)}" data-tooltip="${esc(skill.name)}" data-tooltip-html="${esc(R.skillMetaHTML(skill)+R.skillBodyHTML(skill,stats(bridge.profile(),skill.ownerId||detail||'samaira')))}"`;
  const progress=s=>`<div class="companion-progress"><div><span>Cấp ${s.level}</span><b>${s.level===R.MAX_LEVEL?'Cấp tối đa':`${s.xp} / ${xpRequired(s.level)} XP`}</b></div><span class="xp-track"><i style="width:${s.level===R.MAX_LEVEL?100:s.xp/xpRequired(s.level)*100}%"></i></span></div>`;
  function training(host,onBack,trainerId){
-  const trainer=trainerId==='petersen'?'DÂN QUÂN PETERSEN · LÀNG ARRAGONA':'ANDERSON · THÀNH SOLGAARD';
+  const trainer=trainerId==='jamison'?'ĐÔ UÝ JAMISON · VƯƠNG THÀNH TEBACIA':trainerId==='petersen'?'DÂN QUÂN PETERSEN · LÀNG ARRAGONA':'ANDERSON · THÀNH SOLGAARD';
   const E=root.RemnantEconomy;
   const party=normalize(bridge.profile());
   const roster=Object.values(CATALOG).filter(d=>party.roster[d.id].unlocked).sort((a,b)=>a.name.localeCompare(b.name,'vi'));
@@ -8046,7 +8048,7 @@ function addRoamingEncounters(zone,seed){
 const visits=new Map();
 const zoneGenerators={[VALE_ID]:generateBeastVale,bolspock:generateBolspock,frontier:generateFrontier,mawles:generateMawles,
  'mawles-cave':seed=>generateCave('mawles-cave',seed),'mawles-cave-depths':seed=>generateCave('mawles-cave-depths',seed)};
-function generateTerrainZone(id,seed){if(!seed||id==='arragona')return ZONES[id];const key=id+':'+seed;if(visits.has(key))return visits.get(key);if(zoneGenerators[id]){const zone=zoneGenerators[id](seed);if(!zone.dungeon)addRoamingEncounters(zone,seed);visits.set(key,zone);if(visits.size>20)visits.delete(visits.keys().next().value);return zone;}const random=seeded(seed),base=ZONES[id],zone={...base,npcs:base.npcs.map(n=>({...n})),encounters:[],resources:[],obstacles:[]};const n=(min,max)=>min+Math.floor(random()*(max-min+1));
+function generateTerrainZone(id,seed){if(!seed||id==='arragona'||ZONES[id]?.fixedTerrain)return ZONES[id];const key=id+':'+seed;if(visits.has(key))return visits.get(key);if(zoneGenerators[id]){const zone=zoneGenerators[id](seed);if(!zone.dungeon)addRoamingEncounters(zone,seed);visits.set(key,zone);if(visits.size>20)visits.delete(visits.keys().next().value);return zone;}const random=seeded(seed),base=ZONES[id],zone={...base,npcs:base.npcs.map(n=>({...n})),encounters:[],resources:[],obstacles:[]};const n=(min,max)=>min+Math.floor(random()*(max-min+1));
  if(id==='solgaard'){zone.obstacles=base.obstacles.map(o=>{if(o.type!=='ruin')return {...o};const moved={...o,x:o.x+(random()-.5)*1.4,y:o.y+(random()-.5)*1.4};return zone.npcs.some(p=>p.x>moved.x-.28&&p.x<moved.x+moved.w+.28&&p.y>moved.y-.28&&p.y<moved.y+moved.h+.28)?{...o}:moved;});zone.spawn=[{x:36,y:34},{x:36,y:6},{x:6,y:20},{x:66,y:20}][n(0,3)];}
  else{zone.spawn={x:4+random()*5,y:32+random()*4};const occupied=[zone.spawn,MINIBOSSES[id],...(base.portals||[])];const place=(near)=>{for(let attempt=0;attempt<300;attempt++){const point=near?{x:near.x+2+random()*3,y:near.y-1-random()*3}:{x:4+random()*64,y:4+random()*32};if(occupied.every(p=>Math.hypot(p.x-point.x,p.y-point.y)>2.3)){occupied.push(point);return point;}}const point={x:10+random()*50,y:5+random()*29};occupied.push(point);return point;};
  const roster=BASE_FOREST_ROSTERS[id],first=roster[0],last=roster.find(g=>g.id===(id==='taxorr'?'taxorr-heart-10':'chief-5'));const middle=roster.filter(g=>g!==first&&g!==last).map(g=>({g,order:random()})).sort((a,b)=>a.order-b.order).slice(0,BASE_ENCOUNTER_COUNTS[id]-2).map(x=>x.g);zone.encounters=[first,...middle,last].map((group,i)=>({...group,...place(i===0?zone.spawn:null),members:group.members.map(m=>({...m}))}));
@@ -8574,6 +8576,258 @@ function portrait(unit){
  return '<svg class="actor-art actor-portrait '+(i<5?'npc-portrait npc-square-portrait':'foe-portrait')+'" data-actor-sheet="west-faces" viewBox="'+i%4*240+' '+Math.floor(i/4)*240+' 240 240" preserveAspectRatio="xMidYMid slice"><image href="assets/west-faces.webp" width="960" height="480"/></svg>';
 }
 root.RemnantWest={ID,types,people,portrait};
+})(globalThis);
+
+;
+/* tebacia.js */
+// The painted streets use a 1050 × 609 reference frame (10.5 px per world unit).
+(function(root){
+'use strict';
+const W=root.RemnantWorld,id='tebacia',west='west-relay',name='Vương Thành Tebacia';
+const entrance={id:'portal-west-tebacia',x:81.4,y:16.4,name,destination:id,arrivalPortalId:'portal-tebacia-west',color:'#ffdc85'};
+W.PORTALS[west].push(entrance);
+const portals=[{id:entrance.arrivalPortalId,name:'Tây Thành Giao',destination:west,arrivalPortalId:entrance.id,x:2.2,y:30.8,color:'#a6e3ab'}];
+
+const citizens=[
+ ['nathan','Đại Tướng Nathan',50,21.1,'Từ bậc thềm này ta trông thấy cả bốn cổng thành. Điều ta lo nhất lại nằm ngoài tầm mắt, trên con đường ngươi vừa đi qua.'],
+ ['merlin','Tể Tướng Merlin',44.2,22.6,'Mỗi sáng ta đếm xe lương vào Cổng Tây. Mỗi chiều ta đếm số xe có thể gửi trở lại tiền đồn.'],
+ ['minh','Thái Sư Minh',54.5,22.6,'Thuở ta còn trẻ, người ta trồng bốn hàng cây dọc con đường này để lính xa nhà biết mùa xuân đã về.'],
+ ['vanah','Thái Phó Vanah',59.5,21.6,'Sứ thần đang đợi ở nhà khách phía tây. Trước khi diện kiến đại tướng, ta muốn nghe chính miệng ông ấy kể lại chuyến đi.'],
+ ['faustino','Thợ rèn Faustino',39.95,30.2,'Đặt vũ khí lên đe đi. Chỉ cần nghe tiếng gõ, ta sẽ biết nó có chịu nổi trận sau hay không.','Tiệm rèn','⚒'],
+ ['angus','Angus',59.1,30.2,'Lá mới hái ở bờ suối phải sắc ngay trong ngày. Ngươi cần mang theo loại thuốc nào?','Dược phẩm','✚'],
+ ['jamison','Đô uý Jamison',71.5,29.1,'Ở thao trường này, ta dạy các ngươi biết giữ lưng cho đồng đội.','Huấn luyện','⚑'],
+ null, // the four gates share one sentry
+ ['berkins','Berkins',23,31.4,'Táo mới về sáng nay đấy! Cả đoàn xe phải xếp hàng từ tận đầu cầu.'],
+ ['nathalie','Nathalie',26.6,34.2,'Tôi dành những cành hoa đẹp nhất cho quân y xá. Qua quảng trường rồi đi về phía đông là tới.'],
+ ['anya','Anya',32.4,41.6,'Ở phố này, nhà nào cũng có một cây hồng trước cửa. Mùa hoa rụng, quét sân cả ngày cũng chẳng xuể.'],
+ ['gadot','Quân y trưởng Gadot',80.7,27.8,'Thương binh từ tiền đồn vừa tới. Xin nhường lối cho những người khiêng cáng.'],
+ ['huth','Huth',63.5,40.8,'Gỗ sồi tốt phải để khô trọn hai mùa. Ta vẫn còn một ít để sửa bánh xe cho trạm ngựa.'],
+ ['teh-albaz','Sứ thần Teh-Albaz',37.2,19.7,'Gió trên đường về mang theo hương hoa. Đã lâu lắm rồi ta mới được đón mùa xuân ở Tebacia.'],
+ ['tebacia-beggar','Kẻ ăn mày',48.9,45.1,'Ngồi gần cổng, ta nghe đủ chuyện. Có người vào thành giữa ban ngày mà chỉ chịu đi khi đèn đã tắt.'],
+ ['coach-tebacia','Xa Phu Vương Thành Tebacia',16.9,29.6,'Ngựa vừa thay móng. Ngươi muốn lên đường ngay chứ?','Xa Phu','⌖']
+];
+const npcs=[];
+citizens.forEach((entry,figure)=>{
+ if(!entry)return;
+ const [id,name,x,y,quote,service,icon='✦']=entry;
+ npcs.push({id,name,x,y,quote,service,icon,figure,color:figure<4?'#eac576':'#a9cdb1'});
+});
+const coach=npcs.find(n=>n.id==='coach-tebacia');
+W.COACHES[coach.id]=Object.assign(coach,{coach:true,zoneId:id});
+for(const [key,x,y] of [['envoy',61.4,32.4],['arenaEnvoy',69.5,33.1]]){
+ const npc=W.ZONES.solgaard.npcs.find(n=>n[key]);
+ npcs.push({...npc,id:npc.id.replace('solgaard',id),x,y,contactShadow:true});
+}
+// Keep the map numbers grouped by purpose, independent of the art atlas.
+const directory=[
+ ['Bộ chỉ huy',['nathan','merlin','minh','vanah']],
+ ['Dịch vụ',['coach-tebacia','faustino','angus','jamison','signature-envoy-tebacia','arena-envoy-tebacia']],
+ ['Cư dân',['berkins','nathalie','anya','gadot','huth','teh-albaz','tebacia-beggar']]
+];
+let number=0;
+for(const [,ids] of directory)for(const key of ids)npcs.find(n=>n.id===key).number=++number;
+const sentries=[[15.1,30.2],[15.8,32.5],[85.1,30.2],[85.1,32.5],[47.8,8.1],[52.3,8.1],[48.6,52.8],[51.8,52.8]]
+ .map(([x,y],i)=>({x,y,id:'tebacia-guard-'+i,kind:'npc',figure:7}));
+
+// Rasterise just the public space once. Navigation and tap tests then cost one
+// byte lookup, irrespective of how many houses or trees are in the painting.
+let streets;
+function makeStreets(){
+ const mask=new Uint8Array(1050*609);
+ function road(r,...path){
+  for(let i=2;i<path.length;i+=2){
+   const x=path[i-2],y=path[i-1],dx=path[i]-x,dy=path[i+1]-y,len=dx*dx+dy*dy;
+   for(let b=Math.max(0,y+Math.min(0,dy)-r);b<=Math.min(608,y+Math.max(0,dy)+r);b++){
+    for(let a=Math.max(0,x+Math.min(0,dx)-r);a<=Math.min(1049,x+Math.max(0,dx)+r);a++){
+     const t=Math.min(1,Math.max(0,((a-x)*dx+(b-y)*dy)/len));
+     if((a-x-t*dx)**2+(b-y-t*dy)**2<=r*r)mask[b*1050+a]=1;
+    }
+   }
+  }
+ }
+ // Bridge, stable yard and winding aisles between the awnings.
+ road(7,3,324,62,318,124,326,188,330,255,329,271,325,326,320,368,318,440,330,470,332);
+ road(5,191,331,194,324);
+ road(6,173,328,174,299,175,291);
+ road(5,207,294,272,293,296,292,329,293,334,319);
+ road(8,341,319,361,317,422,318,444,326);
+ road(5,310,327,318,346,353,351,366,349,382,332,393,332,433,338);
+ road(5,317,348,307,354,306,361,285,360,267,352,260,334);
+ road(7,287,373,311,373);
+ road(6,262,378,265,360,259,353,259,329);
+ road(8,292,369,263,375,264,395,278,424,286,443);
+ road(6,368,349,372,327,388,322);
+ road(6,365,352,366,377,404,377,432,378,436,337);
+ // The fence has two openings. Skirt the targets and tents on the way through.
+ road(7,582,333,625,331,648,333);
+ road(8,666,329,697,328,706,315,763,309,772,336,818,334);
+ road(7,840,333,858,333,908,326,967,324,1046,320);
+ road(10,945,324,962,305,994,297,1014,320,1027,340);
+ road(7,635,331,645,331,645,359);
+ road(5,647,286,667,274,694,274,724,277,734,281);
+ road(4,676,376,746,376);
+ road(5,611,329,607,369,628,382,661,382,695,378);
+ road(5,838,351,838,288,855,285,885,306);
+ road(7,619,331,619,302,650,286,693,281,733,282,784,278,805,278);
+ road(7,860,331,847,329,846,293,863,283);
+ road(8,667,330,668,308,682,301,768,301,774,339);
+ road(9,695,303,700,335,721,351,750,352,758,340);
+ road(8,700,340,726,343,763,340);
+ road(7,741,350,741,380);
+ road(5,733,304,735,282,733,275);
+ // Royal court and the two avenues around the palace to the north gate.
+ road(15,527,291,527,209);
+ road(9,525,209,525,197);
+ road(11,442,236,479,236,524,232,570,236,609,231);
+ road(7,449,237,413,220,393,210,389,184,403,148,421,116,446,96,484,89,528,87,580,89,608,96,632,116,651,147,665,193,655,212,602,232);
+ road(9,526,88,526,4);
+ // End these alleys at the gardens. The canopies between them are not streets.
+ road(5,394,209,386,212);
+ road(5,345,231,330,224,314,218,296,217);
+ road(5,330,291,335,271,343,267);
+ road(5,297,217,270,215,228,214,209,217,180,252,172,270,172,330);
+ road(5,757,231,783,231,810,222,849,216,875,241,886,280,886,322);
+ // South boulevard and residential streets.
+ road(16,526,383,526,483);
+ road(10,526,476,526,605);
+ road(7,351,439,378,423,397,405,420,393,448,381,462,377);
+ road(6,523,489,489,497,449,505,386,503,349,496,339,465,349,444);
+ road(5,349,443,328,438,285,441,269,450,253,453);
+ road(6,524,493,584,504,648,505,698,505,751,500,752,463,772,441,757,409,748,383,743,376);
+ road(6,752,463,715,468,703,462,693,456,685,450,674,446,664,436,670,424,677,420);
+ road(6,696,382,742,376,785,375,829,374,840,363,845,358,851,331);
+ // Keep the raised fountain, terrace wall and flowerbeds impassable.
+ for(let y=273;y<=403;y++)for(let x=445;x<=608;x++){
+  if(((x-526)/78)**2+((y-338)/60)**2<=1)mask[y*1050+x]=1;
+  if(((x-525)/47)**2+((y-337)/34)**2<=1||x>=513&&x<=539&&y>=288&&y<313)mask[y*1050+x]=0;
+ }
+ excludeProps(mask);
+ return mask;
+}
+function floorTest({x,y}){
+ streets??=makeStreets();
+ return !!streets[Math.round(y*10.5)*1050+Math.round(x*10.5)];
+}
+// Pixel coordinates follow the same reference as the streets. Reject foot
+// positions inside raised objects and clip silhouettes only on the far side.
+const fronts=[
+ // Tents and awnings
+ [260,354,264,333,279,324,311,333,308,353,287,358],
+ [324,342,331,325,359,322,371,330,367,340,344,345],
+ [371,364,374,346,393,334,417,344,416,368,393,372],
+ [300,361,319,347,352,357,357,374,338,385,311,378],
+ // Forge, anvils, stable and flower beds
+ [344,305,351,277,398,252,438,283,439,306,421,310,361,308],
+ [388,318,388,311,407,310,414,317,409,320],
+ [202,290,202,282,278,282,278,290],
+ [198,320,202,304,236,298,325,298,329,302,328,315,283,320],
+ [182,302,188,278,198,300,198,319,182,319],
+ // Stables, west guesthouse, east tenements and infirmary
+ [195,280,195,255,215,239,219,224,305,224,320,230,322,257,328,265,325,286,281,286],
+ [324,258,326,237,352,237,352,231,359,231,359,237,377,237,381,256,376,266,325,266],
+ [408,254,421,231,445,240,472,264,468,289,436,285],
+ [575,270,623,230,640,243,638,258,591,291,576,280],
+ [638,240,644,223,664,223,664,217,671,217,671,223,710,226,723,239,722,266,644,258],
+ [732,257,746,233,763,250,762,265,731,265],
+ [774,276,776,246,784,246,788,236,858,236,864,260,861,276],
+ [626,321,633,307,654,298,656,320],
+ [628,376,625,353,652,343,659,372,644,377],
+ // Pennants, palisades, training equipment and field tent
+ [655,351,655,282,660,282,660,351],
+ [829,343,827,282,832,282,834,343],
+ [665,289,666,280,727,280,726,289],
+ [744,289,744,281,823,281,824,289],
+ [661,371,661,362,731,362,731,371],
+ [752,371,752,362,831,362,831,371],
+ [672,348,681,326,691,331,693,350],
+ [716,334,715,320,760,318,761,334],
+ [776,318,787,293,815,295,822,323,797,327],
+ [794,363,794,351,821,344,824,361],
+ // Southwest, including the narrow lane from Anya to the plaza
+ [190,382,195,341,228,341,228,334,233,334,233,341,252,341,260,369,247,385],
+ [208,444,216,413,243,390,262,407,273,435,251,448],
+ [237,502,242,475,259,457,294,457,294,448,301,448,301,459,322,459,325,503],
+ [278,406,304,379,319,386,344,386,344,379,351,379,351,386,368,387,373,403,366,431,289,432],
+ [347,476,351,449,369,442,383,445,412,445,417,439,431,446,437,478,397,489],
+ [402,425,406,406,422,396,436,400,441,400,441,394,447,394,447,400,475,400,482,421,484,472,437,467],
+ // Southeast, either side of the bell tower
+ [574,438,575,411,587,398,598,398,611,379,630,388,654,388,658,412,657,433],
+ [575,481,581,442,613,428,641,451,643,484],
+ [678,436,685,419,701,398,735,405,745,446,715,453],
+ [763,411,763,386,800,380,804,390,817,390,826,376,858,375,862,410,858,438,801,441],
+ [648,483,649,465,664,451,694,458,702,467,703,494,661,497],
+ [760,498,760,465,792,442,806,449,852,448,867,438,888,457,888,497],
+ // Deer fountain
+ [482,350,484,324,503,315,510,314,512,289,540,286,540,314,562,322,569,342,546,364,509,365]
+];
+// Spires and projecting eaves hide the far lane but leave it passable.
+// Trace the visible ridge separately from the footprint where they differ.
+const overhangs=[
+ [236,302,245,292,275,292,308,287,329,299,328,308,236,308],
+ [442,158,442,138,453,105,463,138,463,158],
+ [466,158,466,116,477,75,488,116,488,158],
+ [484,161,488,110,513,109,524,93,527,77,530,93,541,109,566,110,569,161],
+ [566,158,566,116,577,75,589,116,589,158],
+ [592,158,592,138,602,105,613,138,613,158],
+ [215,248,218,215,261,215,261,212,269,212,269,215,303,215,325,235,322,253],
+ [813,252,815,224,823,214,825,214,833,224,835,252],
+ [604,421,611,376,630,387,655,387,658,412],
+ [709,423,709,392,718,369,727,392,727,423],
+ [761,402,765,382,787,382,801,378,809,395],
+ [818,415,826,374,858,374,879,351,898,371,899,402],
+ [351,467,354,443,368,431,372,431,372,435,382,444,379,467],
+ [647,480,647,461,666,446,666,441,671,441,671,447,694,451,708,470,697,481]
+];
+const silhouettes=[];
+function outline(points,footprint='solid'){
+ const xs=points.filter((_,i)=>!(i%2)),ys=points.filter((_,i)=>i%2);
+ silhouettes.push({points,footprint,left:Math.min(...xs),right:Math.max(...xs),top:Math.min(...ys),base:Math.max(...ys)});
+}
+for(const p of fronts)outline(p);
+for(const p of overhangs)outline(p,'overhang');
+for(const [x,y] of [[444,289],[610,289],[437,336],[613,336],[498,222],[557,222],[500,389],[551,389],[710,338],[776,338]]){
+ outline([x-4,y+32,x-4,y,x+4,y,x+4,y+32],'pole');
+}
+function excludeProps(mask){
+ for(const {points:p,footprint,left,right,top,base} of silhouettes){
+  if(footprint==='overhang')continue;
+  const low=footprint==='pole'?base-5:top; // Only the base of a pennant blocks movement.
+  for(let y=low;y<=base;y++)for(let x=left;x<=right;x++){
+   if(!mask[y*1050+x])continue;
+   let inside=false;
+   for(let i=0,j=p.length-2;i<p.length;j=i,i+=2){
+    if((p[i+1]>y)!==(p[j+1]>y)&&x<p[i]+(y-p[i+1])*(p[j]-p[i])/(p[j+1]-p[i+1]))inside=!inside;
+   }
+   if(inside)mask[y*1050+x]=0;
+  }
+ }
+}
+function clipActor(g,p){
+ const x=p.x*10.5,y=p.y*10.5;
+ // East and west have open roads. Only north and south have arches.
+ if(p.figure!==7&&x>491&&x<560&&(y<83||y>477&&y<556)){
+  const top=y<83?57:520;
+  g.beginPath();g.rect(0,0,100,58);
+  g.rect(494/10.5,(top-30)/10.5,64/10.5,61/10.5);
+  g.moveTo(513/10.5,(top+31)/10.5);
+  g.lineTo(513/10.5,(top+11)/10.5);
+  g.quadraticCurveTo(526/10.5,(top-9)/10.5,539/10.5,(top+11)/10.5);
+  g.lineTo(539/10.5,(top+31)/10.5);
+  g.clip('evenodd');
+ }
+ for(const f of silhouettes){
+  if(y>=f.base||y<f.top-4||x<f.left-10||x>f.right+10)continue;
+  g.beginPath();g.rect(0,0,100,58);
+  g.moveTo(f.points[0]/10.5,f.points[1]/10.5);
+  for(let i=2;i<f.points.length;i+=2)g.lineTo(f.points[i]/10.5,f.points[i+1]/10.5);
+  g.closePath();g.clip('evenodd');
+ }
+}
+const lamps=[[14,24.7],[14,32.4],[86.6,24.7],[86.6,32.4],[48,6.6],[52.3,6.6],[48.3,51],[52,51],
+ [41.8,31.5],[58.5,31.5],[47.2,21.4],[53,21.4],[47.4,37.4],[52.6,37.4],[38,28.1],[78.4,25.7],[50.2,16.5]];
+W.registerZone({id,name,subtitle:'Kinh đô mùa xuân',levelLabel:'Khu an toàn · Từ Lv60',minLevel:60,width:100,height:58,
+ spawn:{x:4,y:30.6},npcs,directory,portals,sentries,lamps,floorTest,clipActor,backdropKey:'world-tebacia',fixedTerrain:true,
+ props:[],obstacles:[],encounters:[],resources:[],color:'#87a567'});
 })(globalThis);
 
 ;
@@ -11263,6 +11517,12 @@ function westDraw(g,unit,f,x,y,h,now,shadow){
 }
 // Named exploration NPCs have six painted poses each. All poses in a row
 // share one foot anchor and scale, including capes and handheld props.
+// Full figures and dialogue portraits share one texture. Measured row
+// boundaries keep the spear and neighbouring feet out of the portrait crop.
+const citizenRows=[0,313,627,941,1254];
+const citizenFaces=[158,476,792,1102,163,467,773,1100,159,465,781,1105,160,469,810,1103];
+const citizenSoles=[309,305,305,305,307,308,308,308,307,307,307,308,308,308,309,308];
+const citizenBreath=[0,.009,.018,.023,.017,.007];
 const npcIdleClips=new Map();
 for(const [sheet,ids] of Object.entries({
  solgaard:['cedric','anderson','harrington','arch','von','remy','mickey','ulricht','coach-solgaard','godric'],
@@ -11289,18 +11549,34 @@ function npcIdleClip(unit){
 }
 function prepareNPCs(npcs){
  for(const npc of npcs||[]){
+  if(npc.figure!=null)root.RemnantTextures.get('tebacia-citizens');
   const clip=npcIdleClip(npc);
   if(clip)root.RemnantTextures.get(clip.sheet);
  }
 }
 function drawNPCIdle(g,unit,x,y,height,now,shadow){
+ if(unit.figure!=null){
+  const im=root.RemnantTextures.get('tebacia-citizens');
+  if(!im?.complete||!im.naturalWidth)return false;
+  g.imageSmoothingQuality='medium';
+  const i=unit.figure,row=i>>2,top=citizenRows[row],h=citizenRows[row+1]-top;
+  const frame=reduced()?0:Math.floor(now/(386+i*7)+i+unit.x)%6;
+  const rise=height*(1+citizenBreath[frame]),width=height*310/h;
+  if(shadow){
+   g.fillStyle='#24190c66';g.beginPath();g.ellipse(x,y,.37,.095,0,0,Math.PI*2);g.fill();
+  }
+  g.drawImage(im,2+(i%4)*313,top,310,h,x-width/2,y-rise*citizenSoles[i]/h+.016,width,rise);
+  return true;
+ }
  const clip=npcIdleClip(unit);
  if(!clip)return false;
  const im=root.RemnantTextures.get(clip.sheet);
  if(!im?.complete||!im.naturalWidth)return false;
  const frame=reduced()?0:Math.floor((now/clip.period+clip.phase)*6)%6;
  const scale=height/144;
- if(shadow)actorShadow(g,unit,x,y,height);
+ if(shadow&&unit.contactShadow){
+  g.fillStyle='#24190c66';g.beginPath();g.ellipse(x,y,.37,.095,0,0,Math.PI*2);g.fill();
+ }else if(shadow)actorShadow(g,unit,x,y,height);
  g.drawImage(im,frame*176,clip.row*160,176,160,x-88*scale,y-155*scale,176*scale,160*scale);
  return true;
 }
@@ -11354,6 +11630,10 @@ function npcPortrait(unit){
  if(unit.id==='maren')return root.RemnantVeyrath.portrait(unit);
  const id=['justin','justin-sewer'].includes(unit.id)?'ulricht':unit.id,esc=root.RemnantRules.escapeHTML;
  const render=(file,x,y,w,h,width,height,sheet)=>`<svg class="actor-art actor-portrait npc-portrait npc-square-portrait ${sheet==='arragonaportraits'?'arragona-portrait':sheet==='envoyportrait'?'envoy-portrait':''}" data-actor-sheet="${sheet}" data-actor-id="${esc(id||'npc')}" viewBox="${x} ${y} ${w} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="assets/${file}" width="${width}" height="${height}"/></svg>`;
+ if(unit.figure!=null){
+  const i=unit.figure;
+  return render('tebacia-citizens.webp',citizenFaces[i]-64,citizenRows[i>>2],128,128,1254,1254,'tebacia-citizens');
+ }
  if(id==='orton')return render('item-cooking.webp',1086,724,362,362,1448,1086,'cooking');
  if(unit.envoy||unit.arenaEnvoy)return render('actor-envoyportrait.webp',0,0,320,320,320,320,'envoyportrait');
  const village=ARRAGONA_NPCS.indexOf(id);
@@ -12553,16 +12833,16 @@ function mawlesArenaGround(g,layout,S=60){g.save();g.scale(S,S);
  const b=layout.waterfallBackdrop;if(b)bitmap('mawles',0,g,b.x,b.y,b.w,b.h);g.restore();}
 function arenaMotion(g,layout,now=0,S=60){const b=layout.waterfallBackdrop;if(!b)return;const scale=b.w/36;g.save();g.translate((b.x-2*scale)*S,(b.y+.6*scale)*S);mawlesMotion(g,{id:'mawles'},now,scale*S);g.restore();}
 const mapPreviews=new WeakMap();
-function minimap(zone){if(zone.id==='west-relay'){
- const im=image('world-west');if(!im)return null;
+function minimap(zone){if(zone.backdropKey||zone.id==='west-relay'){
+ const im=image(zone.backdropKey||'world-west');if(!im)return null;
  if(!mapPreviews.has(im)){
-  const preview=root.document.createElement('canvas');preview.width=576;preview.height=324;
-  preview.getContext('2d').drawImage(im,0,0,576,324);
+  const preview=root.document.createElement('canvas');preview.width=zone.backdropKey?1024:576;preview.height=Math.round(preview.width*zone.height/zone.width);
+  preview.getContext('2d').drawImage(im,0,0,preview.width,preview.height);
   try{mapPreviews.set(im,preview.toDataURL('image/png'));}catch{return im.src;}
  }
  return mapPreviews.get(im);
 }if(!ready()||zone.id==='frontier'&&(!image('frontier')||!image('garrison'))||zone.id==='mawles'&&(!image('mawles')||!image('ridge')))return null;if(mapPreviews.has(zone))return mapPreviews.get(zone);const d=root.RemnantWorld.dimensions(zone),S=12,c=root.document.createElement('canvas');c.width=Math.round(d.width*S);c.height=Math.round(d.height*S);const g=c.getContext('2d');g.fillStyle='#293d32';g.fillRect(0,0,c.width,c.height);const bounds={x:0,y:0,w:c.width,h:c.height};if(zone.tomb){const background=tombBackdrop(zone);if(!background)return null;g.drawImage(background,0,0,c.width,c.height);}else if(zone.id==='arragona'||zone.id==='beast-vale'){const village=zone.id==='arragona',background=village?arragonaBackdrop(zone):valeBackdrop(zone);if(!background||village&&!image('arragona'))return null;g.drawImage(background,0,0,c.width,c.height);const depth=o=>o.y+(o.h||0);for(const o of [...zone.obstacles,...(village?zone.props:[])].sort((a,b)=>depth(a)-depth(b)))obstacle(g,o,{S,zoneId:zone.id});}else if(zone.cave){if(!caveReady())return null;caveScenery(g,bounds,zone.obstacles.filter(o=>o.type==='cavePool'),zone,S);}else{const background=outdoorBackdrop(zone);if(background)g.drawImage(background,0,0,c.width,c.height);else{if(!terrain(g,zone.id,bounds,S))return null;frontierGround(g,zone,S);}for(const p of zone.props||[])frontierProp(g,p,S);for(const o of [...zone.obstacles].sort((a,b)=>a.y+(a.h||0)-b.y-(b.h||0)))obstacle(g,o,{S,zoneId:zone.id});}let url=null;try{url=c.toDataURL('image/png');}catch{/* Some file:// browsers disallow canvas readback; use the existing vector minimap. */}mapPreviews.set(zone,url);return url;}
-root.RemnantWorldArt={structure,westBackdrop:()=>image('world-west'),landscapeBackdrop,landscapeArena,sceneryOpacity,livestockPose,LIVESTOCK_LOOP,wetPatch,timberBridge,dirtRoad,canalSurface,cubicRoad,outdoorBackdrop,valeBackdrop,arragonaBackdrop,arragonaProp,tombGround,tombBackdrop,caveGround,caveBackdrop,caveReady,mawlesBackdrop,isMawlesGroundCover,arenaMotion,mawlesArenaGround,MAWLES_FLOW_MS,meadowProp,mawlesGround,mawlesMotion,ATLAS,GROUND,RESOURCE,RESOURCE_ART,image,ready,minimap,bitmap,terrain,frontierGround,frontierProp,frontierObstacleOpacity,FRONTIER_PROPS,obstacle,resource,arena,fire,atmosphere};
+root.RemnantWorldArt={structure,image,westBackdrop:()=>image('world-west'),landscapeBackdrop,landscapeArena,sceneryOpacity,livestockPose,LIVESTOCK_LOOP,wetPatch,timberBridge,dirtRoad,canalSurface,cubicRoad,outdoorBackdrop,valeBackdrop,arragonaBackdrop,arragonaProp,tombGround,tombBackdrop,caveGround,caveBackdrop,caveReady,mawlesBackdrop,isMawlesGroundCover,arenaMotion,mawlesArenaGround,MAWLES_FLOW_MS,meadowProp,mawlesGround,mawlesMotion,ATLAS,GROUND,RESOURCE,RESOURCE_ART,image,ready,minimap,bitmap,terrain,frontierGround,frontierProp,frontierObstacleOpacity,FRONTIER_PROPS,obstacle,resource,arena,fire,atmosphere};
 })(globalThis);
 
 ;
@@ -13413,7 +13693,7 @@ function createUI(bridge){const $=s=>document.querySelector(s),modal=$('#quest-d
  function mapArt(el,zone){
   if(!zone)return;
   const T=root.RemnantTextures;
-  const images=zone.id==='west-relay'?T.world(['world-west']):[...T.world(['ground','props','resources']),...T.scene(zone)];
+  const images=zone.backdropKey?T.scene(zone):zone.id==='west-relay'?T.world(['world-west']):[...T.world(['ground','props','resources']),...T.scene(zone)];
   Promise.allSettled(images.filter(Boolean).map(img=>img.decode())).then(()=>{
    if(!el.isConnected)return;
    const url=root.RemnantWorldArt.minimap(zone);
@@ -14136,7 +14416,7 @@ root.RemnantWorldArt.minimap=z=>{
 // Exploration only. The server clock drives daylight, the existing frame drives motion.
 (function(root){
 'use strict';
-const weather={irrowa:'rain',taxorr:'mist','west-relay':'mist',mawles:'petals',frontier:'sand',veyrath:'sand'};
+const weather={irrowa:'rain',taxorr:'mist','west-relay':'mist',mawles:'petals',tebacia:'petals',frontier:'sand',veyrath:'sand'};
 const options={weather:true,dayNight:true};
 function configure({weather,dayNight}){
  options.weather=weather!==false;
@@ -14333,8 +14613,8 @@ function petals(g,s,w,h,t){
 }
 function prepare(zone,scenery){
  if(zone.dungeon||zone.factory||zone.cave||zone.tomb||zone.flow)return null;
- return {id:zone.id,climate:weather[zone.id],kind:weather[zone.id],baked:zone.id==='arragona'||zone.id===root.RemnantWorld.VALE_ID,
-  lights:lightSources(scenery),average:17,lean:false};
+ return {id:zone.id,climate:weather[zone.id],kind:weather[zone.id],baked:!!zone.backdropKey||zone.id==='arragona'||zone.id===root.RemnantWorld.VALE_ID,
+  lights:zone.lamps?.map(([x,y])=>({x,y,type:'street',item:{}}))||lightSources(scenery),average:17,lean:false};
 }
 function sync(s,ms){
  const minute=Math.floor(ms/60000),kind=options.weather?s.climate:undefined;
@@ -14503,7 +14783,87 @@ function drawVillage(g,town,a){
  g.drawImage(town.village,x,row*128,w,128,-height*.5,-height-bounce,height,height);
 }
 const GREENS=[0,0,1,1,2,2,3,3,1,3,0],PLOW_X=[0,126,245,387,512];
+// Two walkers meet at a stall or promenade, pause for an exchange, then
+// return home. The two ends of a rendezvous always share a shift and clock.
+const pairs=[
+ // Costume A, costume B, left, right, baseline, phase, activity.
+ [2,1,19.4,22.2,31.6,.36,'trade'],
+ [3,0,32.2,36.2,30.1,.13,'trade'],
+ [2,0,26.7,29.2,35.6,.52,'trade'],
+ [0,3,48.3,52.1,22.9,.74,'talk'],
+ [1,2,46.7,53.5,36.2,.19,'talk'],
+ [3,1,69.6,73.9,35.9,.46,'talk']
+];
+function prepareCity(){
+ const residents=[];
+ function add(row,x,y,u,v,phase,activity,side=0){
+  const length=Math.hypot(u-x,v-y);
+  const duration=activity==='walk'?length/1.16:Math.max(2.3,length/.94);
+  residents.push({resident:true,row,x,y,dx:u-x,dy:v-y,startX:x,startY:y,phase,activity,side,duration});
+ }
+ for(const [a,b,x,u,y,phase,activity] of pairs){
+  const mid=(x+u)/2;
+  add(a,x,y,mid-.59,y,phase,activity,1);
+  add(b,u,y,mid+.59,y,phase,activity,-1);
+ }
+ add(1,49.3,24.3,49.3,26.9,.19,'walk');
+ add(2,80.5,28.9,80.5,31.6,.65,'walk');
+ add(3,49.9,39,49.9,45.7,.23,'walk');
+ for(let i=0;i<4;i++)residents.push({resident:true,child:true,row:4+i%2,phase:i%2*.49,south:i>=2});
+ return {image:root.RemnantTextures.get('tebacia-life'),residents,clock:0,city:true};
+}
+function cityPose(a,clock){
+ if(a.child){
+  const angle=clock*(a.south?.71:.49)+a.phase;
+  a.x=50+(a.south?.95:5.93)*Math.cos(angle);
+  const sine=Math.sin(angle);
+  a.y=a.south?41.6+3.42*sine:32.18+(sine<0?5.43:5.04)*sine;
+  a.facing=sine>0?-1:1;
+  a.frame=Math.floor((clock+a.phase)*(a.south?6:8))%4;
+  return;
+ }
+ const pause=a.side?5:2,period=2*a.duration+pause+2;
+ const t=(clock+a.phase*period)%period;
+ const back=t>=a.duration+pause;
+ const frac=back?Math.max(0,1-(t-a.duration-pause)/a.duration):Math.min(1,t/a.duration);
+ a.x=a.startX+frac*a.dx;a.y=a.startY+frac*a.dy;
+ a.facing=(a.dx<0?-1:1)*(back?-1:1);
+ a.resting=frac===1||frac===0;
+ a.beat=frac===1?t-a.duration:-1;
+ a.frame=a.resting?0:Math.floor(frac*Math.hypot(a.dx,a.dy)*4/1.53)%4;
+}
+// Foot contact varies between strides, especially the two running rows.
+// Coordinates are source texels, measured to the last opaque boot pixel.
+const citySoles=[[123,122,123,122],[124,124,124,124],[124,124,124,123],
+ [125,124,124,124],[123,119,120,117],[121,120,120,115]];
+function drawCity(g,town,a,now,still){
+ g.imageSmoothingQuality='medium';
+ const height=a.child?1.06:1.56;
+ const frame=still?0:a.frame;
+ const size=height*128/(a.child?114:120);
+ const beat=still?-1:a.beat;
+ g.scale(a.facing,1);
+ if(!still&&a.resting)root.RemnantActors.breathe(g,now,a.startX,a.startY);
+ const speaking=beat>=0&&a.side===(beat<2.5?1:-1);
+ if(speaking)g.transform(1,0,-.035*Math.sin(beat*6),1,0,0);
+ g.drawImage(town.image,frame*128,a.row*128,128,128,-size/2,-size*citySoles[a.row][frame]/128+.016,size,size);
+ if(!speaking)return;
+ // Brief hand-to-hand coin or a quiet three-dot exchange, no DOM labels.
+ const t=beat%2.5;
+ g.globalAlpha*=Math.min(1,t*4,(2.5-t)*4);
+ if(a.activity==='trade'){
+  g.fillStyle='#965421';g.beginPath();
+  g.arc(.42+t*.14,-1-.16*Math.sin(t*1.26),.098,0,Math.PI*2);g.fill();
+  g.fillStyle='#ffdb64';g.beginPath();
+  g.arc(.42+t*.14,-1.02-.16*Math.sin(t*1.26),.07,0,Math.PI*2);g.fill();
+ }else{
+  g.fillStyle='#172e29de';g.beginPath();g.ellipse(.16,-1.81,.32,.16,0,0,Math.PI*2);g.fill();
+  g.fillStyle='#ffe7b3';
+  for(let i=0;i<3;i++){g.beginPath();g.arc(.02+.14*i,-1.8-.036*Math.sin(t*6-i),.039,0,Math.PI*2);g.fill();}
+ }
+}
 function prepare(zone){
+ if(zone.id==='tebacia')return prepareCity();
  const paths=routes[zone.id];
  if(!paths)return null;
  const image=root.RemnantTextures.get('town-residents'),residents=[];
@@ -14544,11 +14904,12 @@ function attendance(role,hour){
 function collect(town,actors,camera,view,player,still,hour){
  if(!town.image?.naturalWidth)return;
  for(const a of town.residents){
-  const present=attendance(a.role,hour);
+  const present=town.city?attendance(a.child?BOY:a.activity==='trade'?VENDOR:COURIER,hour):attendance(a.role,hour);
   if(!present)continue;
   if(a.role>=FARMER&&!town.village?.naturalWidth)continue;
   const child=a.role>=BOY;
-  if(child)run(a,town.clock);
+  if(town.city)cityPose(a,town.clock);
+  else if(child)run(a,town.clock);
   else if(a.travel){
    const time=(town.clock+a.phase*2*a.half)%(2*a.half),back=time>=a.half;
    const leg=back?time-a.half:time,t=Math.min(1,leg/a.travel),fraction=back?1-t:t;
@@ -14567,10 +14928,15 @@ function draw(g,town,a,now,still){
  g.save();g.translate(a.x,a.y);g.globalAlpha*=a.opacity;
  const patient=a.role===COT;
  g.fillStyle='#110e0c62';g.beginPath();
- if(patient)g.ellipse(0,-.22,1.14,.31,.15,0,Math.PI*2);
+ if(town.city){
+  const stride=a.frame%2&&!still;
+  g.fillStyle='#24190c66';
+  g.ellipse(0,0,(a.child?.24:.36)+(stride?.12:0),a.child?.072:.098,0,0,Math.PI*2);
+ }else if(patient)g.ellipse(0,-.22,1.14,.31,.15,0,Math.PI*2);
  else g.ellipse(0,0,.37,.12,0,0,Math.PI*2);
  g.fill();
- if(a.role>=FARMER)drawVillage(g,town,a);
+ if(town.city)drawCity(g,town,a,now,still);
+ else if(a.role>=FARMER)drawVillage(g,town,a);
  else if(patient){
   if(!still)g.scale(1,1+.012*Math.sin(now/680+a.x));
   g.drawImage(town.image,a.variant*256,904,256,120,-1.2,-1.08,2.4,1.125);
@@ -14949,7 +15315,7 @@ travel:'M3 10l18-7-7 18-3-8z',bind:'M2 11L12 3l10 8M5 10v11h14V10M10 21v-7h4v7',
 cook:'M3 10h18v3a9 8 0 01-18 0zM7 7V3M12 7V3M17 7V3'};
 dialoguePaths.shop=dialoguePaths.buy;
 const dialogIcon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+dialoguePaths[k]+'"/></svg>';
-function npcOverhead(npc){const service=npc.service||(npc.coach?'Xa phu':npc.arenaEnvoy?'Đấu trường':npc.envoy?'Trao đổi':NPC_SERVICES[npc.id]||'');const name=npc.mapName||(service?npc.name.replace(/^(Thầy thuốc|Thần y|Thợ rèn|Đầu bếp|Nhà khảo cổ|Dân quân)\s+/,''):npc.name);return {service,name};}
+function npcOverhead(npc){const service=npc.service||(npc.coach?'Xa phu':npc.arenaEnvoy?'Đấu trường':npc.envoy?'Trao đổi':NPC_SERVICES[npc.id]||'');const name=service?npc.name.replace(/^(Thầy thuốc|Thần y|Thợ rèn|Đầu bếp|Nhà khảo cổ|Dân quân)\s+/,''):npc.name;return {service,name};}
 function artwork(id){const preview=root.RemnantWorldArt?.minimap(W.ZONES[id]);if(preview)return `<svg viewBox="0 0 220 140" aria-hidden="true"><image href="${preview}" width="220" height="140" preserveAspectRatio="xMidYMid slice"/></svg>`;if(id==='frontier')return `<svg viewBox="0 0 95 48" aria-hidden="true"><path fill="#704432" d="M0 0h95v48H0z"/><path fill="#ad8158" stroke="#493529" d="M0 21H37L44 29V48H0Z"/><path fill="none" stroke="#e3b875" stroke-width="2.8" d="M8 45L19 34 42 26 58 25 70 22 83 28 95 26"/><path fill="#eddab3" d="M12 26l4-6 4 6zm6 16l3-5 3 5zm7 0l3-5 3 5z"/></svg>`;if(id==='bolspock')return `<svg viewBox="0 0 220 140" aria-hidden="true"><defs><linearGradient id="bolspock-sky" x2="0" y2="1"><stop stop-color="#222b32"/><stop offset="1" stop-color="#65534a"/></linearGradient></defs><path fill="url(#bolspock-sky)" d="M0 0h220v140H0z"/><path fill="#333d37" d="M0 90l40-18 35 8 45-26 60 20 40-8v74H0z"/><path stroke="#34312d" stroke-width="8" d="M27 126L23 30M23 64L4 45M24 78L49 41M170 131L180 17M177 58L150 35M177 80L206 51"/><path fill="#5d6457" d="M68 105l16-48 32 51zM125 119l9-45 31 45z"/><path fill="#bd6033" d="M20 136l14-42 8 23 10-35 14 54zM149 132l15-54 7 20 12-33 20 67z"/><path fill="#efac50" d="M31 136l9-26 8 26zM163 132l10-29 10 29z"/><path fill="#202627" d="M0 134l43-5 42 7 52-9 83 7v6H0z"/></svg>`;if(id==='taxorr')return `<svg viewBox="0 0 220 140" aria-hidden="true"><defs><linearGradient id="taxorr-green"><stop stop-color="#91b968"/><stop offset="1" stop-color="#153d35"/></linearGradient></defs><path fill="url(#taxorr-green)" d="M0 0h220v140H0z"/><path fill="#5d877b" opacity=".55" d="M0 93q50-23 95 2t125-5v50H0z"/><path stroke="#535448" stroke-width="9" fill="none" d="M34 140L30 22M30 58L8 36M31 75L57 42M164 140L173 12M170 49L145 21M169 77L209 36M98 110L94 53M95 74L76 57"/><path stroke="#a09576" stroke-width="2" d="M34 135L30 27M166 133L173 17"/><g fill="#9462ad" opacity=".6"><ellipse cx="60" cy="121" rx="18" ry="5"/><ellipse cx="186" cy="110" rx="13" ry="5"/><ellipse cx="121" cy="100" rx="9" ry="3"/></g><path stroke="#666149" stroke-width="12" d="M8 123l57-11"/><path stroke="#9ba970" stroke-width="2" d="M77 125l-5-12m7 10 5-13m52 23 4-14"/></svg>`;return id==='solgaard'?`<svg viewBox="0 0 220 140" aria-hidden="true"><defs><linearGradient id="city-sky" x2="0" y2="1"><stop stop-color="#6e7e7d"/><stop offset="1" stop-color="#b7aa83"/></linearGradient></defs><path fill="url(#city-sky)" d="M0 0h220v140H0z"/><circle cx="168" cy="35" r="21" fill="#e5d5aa" opacity=".65"/><path fill="#344740" d="M0 83l40-38 35 32 56-30 41 33 48-17v77H0z"/><path fill="#8c8c73" d="M28 49h30v72H28zM157 37h32v84h-32zM58 83h99v38H58z"/><path fill="#b5ae8f" d="M24 46h10v-9h7v9h8v-9h8v9h6v10H24zM153 33h10V23h8v10h9V23h9v10h5v11h-41z"/><path fill="#23372f" d="M96 121V97q13-25 26 0v24zM39 69h10v16H39zM168 57h10v16h-10z"/><path fill="#5a6651" d="M0 120l30-10 23 11 12-13 27 22 56-11 35 9 37-21v33H0z"/><path fill="#a29470" d="M84 140l22-38 10 2 24 36z"/></svg>`:`<svg viewBox="0 0 220 140" aria-hidden="true"><defs><linearGradient id="forest-sky" x2="0" y2="1"><stop stop-color="#4b7774"/><stop offset="1" stop-color="#b1be8e"/></linearGradient></defs><path fill="url(#forest-sky)" d="M0 0h220v140H0z"/><circle cx="141" cy="36" r="24" fill="#e0d7a2" opacity=".6"/><path fill="#2c5343" d="M0 95l26-38 28 18 18-32 30 41 30-27 32 32 24-36 32 36v51H0z"/><path stroke="#594d36" stroke-width="13" d="M27 0l10 140M190 0l-9 140M78 0l-4 86"/><g fill="#234b39"><ellipse cx="30" cy="20" rx="60" ry="36"/><ellipse cx="190" cy="16" rx="64" ry="45"/><ellipse cx="76" cy="4" rx="56" ry="25"/></g><path fill="#50704a" d="M0 119q45-23 102 5t118-9v25H0z"/><path fill="#b0a77c" d="M93 140l34-55 8 1-15 54z"/><path fill="#b1b9aa" d="M151 126l6-14 20-4 10 18z"/><path fill="#a8805c" d="M165 116l10-6 5 9-11 4z"/></svg>`;}
 function create(bridge){
  const canvas=$('#exploration-canvas'),g=canvas.getContext('2d'),frameEl=$('#exploration-field'),layer=$('#world-markers'),drawer=$('#location-drawer'),modal=$('#world-modal'),mini=$('#world-minimap');
@@ -14966,6 +15332,7 @@ function create(bridge){
   root.RemnantTextures.scene(zone);
   root.RemnantActors.prepareNPCs(zone.npcs);
   town=root.RemnantTownLife.prepare(zone);
+  layer.classList.toggle('city-markers',!!zone.directory);
   sceneZone=zone;backdrop=null;vignette=null;
   scenery=[...(zone.props||[]).map(prop=>({y:prop.y,prop})),
    ...zone.obstacles.filter(o=>o.type!=='arragonaWater').map(obstacle=>({y:obstacle.y+(obstacle.h||0),obstacle}))].sort((a,b)=>a.y-b.y);
@@ -14976,7 +15343,7 @@ function create(bridge){
  function viewport(){const d=W.dimensions(zone);return {w:Math.min(d.width,width/scale),h:Math.min(d.height,height/scale)};}
  function clampCamera(){const v=viewport(),d=W.dimensions(zone);camera.x=clamp(camera.x,0,d.width-v.w);camera.y=clamp(camera.y,0,d.height-v.h);}
  function center(){manualCamera=false;const v=viewport();camera={x:player.x-v.w/2,y:player.y-v.h/2};clampCamera();}
- function resize(){const rect=frameEl.getBoundingClientRect();if(!rect.width||!rect.height)return;width=frameEl.clientWidth;height=frameEl.clientHeight;scale=zone?.tomb?width/W.dimensions(zone).width:width<600?32:44;const dpr=Math.min(root.devicePixelRatio||1,2);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);vignette=null;g.setTransform(dpr,0,0,dpr,0,0);if(zone){if(manualCamera||!player)clampCamera();else center();render();}}
+ function resize(){const rect=frameEl.getBoundingClientRect();if(!rect.width||!rect.height)return;width=frameEl.clientWidth;height=frameEl.clientHeight;scale=zone?.tomb?width/W.dimensions(zone).width:zone?.backdropKey?(width<600?30:36):width<600?32:44;const dpr=Math.min(root.devicePixelRatio||1,2);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);vignette=null;g.setTransform(dpr,0,0,dpr,0,0);if(zone){if(manualCamera||!player)clampCamera();else center();render();}}
  function syncQuestBoss(){if(zone?.id!=='frontier')return;const active=bridge.profile().quests?.entries?.['frontier-bear']?.status==='active';zone.encounters=zone.encounters.map(e=>{if(e.id!==W.FRONTIER_MINIBOSS.id||!!e.questId===active)return e;const {questId,...boss}=e;return active?{...boss,questId:'frontier-bear'}:boss;});}
  function entities(wallNow=globalThis.RemnantClock.now()){syncQuestBoss();return [...(zone.devices||[]),...Q.worldPoints(bridge.profile(),zone.id).map(e=>({...e,kind:'questpoint'})),...(zone.portals||[]).map(e=>({...e,kind:'portal'})),...zone.npcs.map(e=>({...e,kind:'npc'})),...zone.encounters.filter(e=>W.encounterAvailable(state,zone.id,e,wallNow)).map(e=>({...(zone.dungeon&&bridge.party?.running?bridge.party.preview(e.tombStage):W.encounterForLevel(zone,e,bridge.profile().level)),kind:'encounter'})),...(zone.chests||[]).filter(e=>!state.collected.includes(e.id)&&e.stage<=W.dungeonStage(state)).map(e=>({...e,kind:'chest'})),...zone.resources.filter(e=>!state.collected.includes(e.id)).map(e=>({...e,kind:'resource'}))];}
  function setText(node,value){if(node.textContent!==value)node.textContent=value;}
@@ -15129,9 +15496,9 @@ function create(bridge){
   if(e.kind==='npc'&&e.arenaEnvoy){arenaEnvoyDialogue(body,e);return;}
   if(e.kind==='npc'&&e.envoy){signatureEnvoyDialogue(body,e);return;}
   if(e.kind==='npc'&&W.COACHES[e.id]){coach(body,e);return;}
-  if(e.kind==='npc'&&['harrington','tommo'].includes(e.id)){healer(body,e);return;}
+  if(e.kind==='npc'&&['harrington','tommo','angus'].includes(e.id)){healer(body,e);return;}
   if(e.kind==='npc'&&['remy','orton'].includes(e.id)){chef(body,e);return;}
-  if(e.kind==='npc'&&['arch','mustafa'].includes(e.id)){blacksmith(body,e);return;}
+  if(e.kind==='npc'&&['arch','mustafa','faustino'].includes(e.id)){blacksmith(body,e);return;}
   if(e.kind==='npc'){
    const quote=e.id==='ivan'?(Q.ivanRecovered(bridge.profile())?'Nhờ thuốc của Ulricht, ta đã đủ sức trở lại chiến đấu. Hậu tuyến vẫn cần chúng ta bảo vệ.':'Ivan ngồi tựa vào tảng đá, một tay giữ vết thương ở bụng. Ngươi từ Solgaard tới sao? Hãy nói cho ta biết tình hình.'):e.quote;
    return npcDialogue(body,e,[],{quote});
@@ -15277,7 +15644,7 @@ function create(bridge){
  function coach(body,e){
   const E=root.RemnantEconomy,p=bridge.profile();
   npcDialogue(body,e,[['shop','','Mua bán'],['travel','','Dịch chuyển'],['bind','','Chọn điểm hồi thành'+(p.recallCoachId===e.id?' ✓':'')]],{
-   key:'coach-option',role:'Xa phu',quote:'Đường dài luôn có chuyến xe chờ người lữ hành. Ngươi muốn đi đâu?',
+   key:'coach-option',role:e.service||'Xa phu',quote:'Đường dài luôn có chuyến xe chờ người lữ hành. Ngươi muốn đi đâu?',
    extra:`<div class="coach-heading"><p class="coach-home">Điểm hồi thành: <b>${esc(E.recallTarget(p).name)}</b></p><div class="shop-wallet coach-wallet">${E.walletHTML(p.relz)}</div></div>`
   });
   body.querySelectorAll('[data-coach-option]').forEach(b=>b.onclick=()=>{
@@ -15308,7 +15675,7 @@ function create(bridge){
    return {priority:ready?0:available?1:2,html};
   }).sort((a,b)=>a.priority-b.priority);
   const daily=npc.id==='von'&&profile.quests.entries.irrawaThreat?.status==='completed';
-  if(['anderson','petersen'].includes(npc.id)){
+  if(['anderson','petersen','jamison'].includes(npc.id)){
    if(profile.level>=root.RemnantCompanions.TRAINING_MIN_LEVEL)services.push(['train','open-companion-training','Huấn luyện Đồng Hành']);
    services.push(['trade','exchange-shards','Trao đổi']);
   }
@@ -15373,8 +15740,25 @@ function create(bridge){
   return `<button type="button" class="mini-marker mini-questpoint" style="left:${e.x/d.width*100}%;top:${e.y/d.height*100}%;--pin-color:${color}" data-mini-point="${esc(e.id)}" data-tooltip-heading="${esc(title)}" data-tooltip="${esc(action)}" aria-label="${esc(title+' · '+action)}">${QUEST_PIN}</button>`;
  }
  const book=root.RemnantBestiary.create(mini,bridge,()=>({state,zone}),renderMini);
- function miniMarkup(){const d=W.dimensions(zone);const npc=zone.npcs.map(e=>{const mark=Q.marker(bridge.profile(),e.id);return `<button class="mini-marker mini-npc ${mark?'mini-quest':''}" style="left:${e.x/d.width*100}%;top:${e.y/d.height*100}%;${mark?`--quest-color:${mark.color}`:''}" data-mini-npc="${e.id}" ${mark?`data-quest-status="${mark.status}"`:''} data-tooltip="${mark?mark.label+' · ':''}Nhấn để đến gặp NPC." data-tooltip-heading="${esc(e.name)}" aria-label="${esc(e.name)}${mark?' · '+mark.label:''}">${mark?mark.symbol:''}</button>`;}).join('');const portals=(zone.portals||[]).map(e=>{const access=W.zoneAccess(bridge.profile(),e.destination);return `<button class="mini-marker mini-portal ${access.allowed?'':'portal-locked'}" style="left:${e.x/d.width*100}%;top:${e.y/d.height*100}%;--portal-color:${access.allowed?e.color:'#a6b2ac'}" data-mini-portal="${e.id}" aria-disabled="${!access.allowed}" data-tooltip-heading="${esc(e.name)}" data-tooltip="${esc(access.allowed?'Nhấn để đi tới cổng và dịch chuyển.':access.reason)}" aria-label="${esc(e.name)}">◎</button>`;}).join('');syncQuestBoss();const points=Q.worldPoints(bridge.profile(),zone.id).map(e=>miniPoint(e,d)).join('');const enemies=zone.encounters.filter(e=>W.encounterAvailable(state,zone.id,e)).map(e=>`<span class="mini-enemy ${book.marked(e)?'bk-pin ':''}${e.miniboss?'mini-miniboss':''}" style="left:${e.x/d.width*100}%;top:${e.y/d.height*100}%" data-tooltip="${e.members.length} đối thủ · Lv.${e.members[0].level}" data-tooltip-heading="${esc(e.name)}" tabindex="0"></span>`).join('');const preview=root.RemnantWorldArt?.minimap(zone),shapes=preview?`<image href="${preview}" width="${d.width}" height="${d.height}" preserveAspectRatio="none"/>`:zone.obstacles.map(o=>o.r?`<circle cx="${o.x}" cy="${o.y}" r="${o.r*1.4}" fill="#416547"/>`:`<rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" fill="${o.type==='ruin'?'#8b8875':'#afa58b'}"/>`).join('');const v=viewport();return `<svg viewBox="0 0 ${d.width} ${d.height}" preserveAspectRatio="none" aria-hidden="true"><rect width="${d.width}" height="${d.height}" fill="${zone.id==='solgaard'?'#4c5a49':zone.id==='taxorr'?'#314c42':zone.id==='bolspock'?'#343a39':'#263f32'}"/><path d="${zone.id==='solgaard'?'M36 0V40M0 20H72':`M0 ${d.height-3}L${d.width} 8`}" fill="none" stroke="#ad9d6e" stroke-width="1.5" opacity=".6"/>${shapes}<rect x="${camera.x}" y="${camera.y}" width="${v.w}" height="${v.h}" fill="none" stroke="#f4e5ad" stroke-width=".25"/></svg>${npc}${portals}${points}${enemies}${(bridge.party?.positions(zone,performance.now())||[]).map(f=>`<span class="mini-friend" title="${esc(f.handle)}" style="left:${f.x/d.width*100}%;top:${f.y/d.height*100}%">${f.battle?'⚔':'●'}</span>`).join('')}<span class="mini-player" style="left:${player.x/d.width*100}%;top:${player.y/d.height*100}%" aria-label="Vị trí của bạn">◆</span>`;}
- function renderMini(){miniBossReady=W.minibossRemaining(state,zone.id)===0;$('#mini-map-title').textContent=zone.name;const d=W.dimensions(zone);$('#mini-map-surface').classList.toggle('tomb-minimap',!!zone.tomb);$('#mini-map-surface').style.aspectRatio=d.width+' / '+d.height;$('#mini-map-surface').innerHTML=miniMarkup();$('#mini-map-surface').querySelectorAll('[data-mini-npc]').forEach(b=>b.addEventListener('click',()=>{mini.hidden=true;interact(b.dataset.miniNpc);}));$('#mini-map-surface').querySelectorAll('[data-mini-portal]').forEach(b=>b.addEventListener('click',()=>{mini.hidden=true;interact(b.dataset.miniPortal);}));$('#mini-map-surface').querySelectorAll('[data-mini-point]').forEach(b=>b.addEventListener('click',()=>{mini.hidden=true;interact(b.dataset.miniPoint);}));}
+ function miniMarkup(){const d=W.dimensions(zone);const npc=zone.npcs.map(e=>{const mark=Q.marker(bridge.profile(),e.id);return `<button class="mini-marker mini-npc ${mark?'mini-quest':''}" style="left:${e.x/d.width*100}%;top:${e.y/d.height*100}%;${mark?`--quest-color:${mark.color}`:''}" data-mini-npc="${e.id}" ${mark?`data-quest-status="${mark.status}"`:''} data-tooltip="${mark?mark.label+' · ':''}Nhấn để đến gặp NPC." data-tooltip-heading="${esc(e.name)}" aria-label="${esc(e.name)}${mark?' · '+mark.label:''}">${mark?mark.symbol:e.number||''}</button>`;}).join('');const portals=(zone.portals||[]).map(e=>{const access=W.zoneAccess(bridge.profile(),e.destination);return `<button class="mini-marker mini-portal ${access.allowed?'':'portal-locked'}" style="left:${e.x/d.width*100}%;top:${e.y/d.height*100}%;--portal-color:${access.allowed?e.color:'#a6b2ac'}" data-mini-portal="${e.id}" aria-disabled="${!access.allowed}" data-tooltip-heading="${esc(e.name)}" data-tooltip="${esc(access.allowed?'Nhấn để đi tới cổng và dịch chuyển.':access.reason)}" aria-label="${esc(e.name)}">◎</button>`;}).join('');syncQuestBoss();const points=Q.worldPoints(bridge.profile(),zone.id).map(e=>miniPoint(e,d)).join('');const enemies=zone.encounters.filter(e=>W.encounterAvailable(state,zone.id,e)).map(e=>`<span class="mini-enemy ${book.marked(e)?'bk-pin ':''}${e.miniboss?'mini-miniboss':''}" style="left:${e.x/d.width*100}%;top:${e.y/d.height*100}%" data-tooltip="${e.members.length} đối thủ · Lv.${e.members[0].level}" data-tooltip-heading="${esc(e.name)}" tabindex="0"></span>`).join('');const preview=root.RemnantWorldArt?.minimap(zone),shapes=preview?`<image href="${preview}" width="${d.width}" height="${d.height}" preserveAspectRatio="none"/>`:zone.obstacles.map(o=>o.r?`<circle cx="${o.x}" cy="${o.y}" r="${o.r*1.4}" fill="#416547"/>`:`<rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" fill="${o.type==='ruin'?'#8b8875':'#afa58b'}"/>`).join('');const v=viewport();return `<svg viewBox="0 0 ${d.width} ${d.height}" preserveAspectRatio="none" aria-hidden="true"><rect width="${d.width}" height="${d.height}" fill="${zone.id==='solgaard'?'#4c5a49':zone.id==='taxorr'?'#314c42':zone.id==='bolspock'?'#343a39':'#263f32'}"/><path d="${zone.id==='solgaard'?'M36 0V40M0 20H72':`M0 ${d.height-3}L${d.width} 8`}" fill="none" stroke="#ad9d6e" stroke-width="1.5" opacity=".6"/>${shapes}<rect x="${camera.x}" y="${camera.y}" width="${v.w}" height="${v.h}" fill="none" stroke="#f4e5ad" stroke-width=".25"/></svg>${npc}${portals}${points}${enemies}${(bridge.party?.positions(zone,performance.now())||[]).map(f=>`<span class="mini-friend" title="${esc(f.handle)}" style="left:${f.x/d.width*100}%;top:${f.y/d.height*100}%">${f.battle?'⚔':'●'}</span>`).join('')}<span class="mini-player" style="left:${player.x/d.width*100}%;top:${player.y/d.height*100}%" aria-label="Vị trí của bạn">◆</span>`;}
+ function renderDirectory(){
+  const list=$('#city-directory');
+  if(list.dataset.zone===zone.id)return;
+  list.dataset.zone=zone.id;
+  list.hidden=!zone.directory;
+  $('#bk-region').classList.toggle('city-map',!list.hidden);
+  list.replaceChildren();
+  if(list.hidden)return;
+  list.innerHTML=zone.directory.map(([group,keys])=>`<section><h3>${esc(group)}</h3>${keys.map(id=>{
+   const e=zone.npcs.find(n=>n.id===id);
+   const label=e.name+(e.id==='angus'||e.id==='jamison'?' · '+e.service:'');
+   return `<button type="button" data-visit="${esc(e.id)}"><b>${e.number}</b>${esc(label)}</button>`;
+  }).join('')}</section>`).join('');
+  for(const button of list.querySelectorAll('[data-visit]')){
+   button.onclick=()=>{mini.hidden=true;interact(button.dataset.visit);};
+  }
+ }
+ function renderMini(){renderDirectory();miniBossReady=W.minibossRemaining(state,zone.id)===0;$('#mini-map-title').textContent=zone.name;const d=W.dimensions(zone);$('#mini-map-surface').classList.toggle('tomb-minimap',!!zone.tomb);$('#mini-map-surface').style.aspectRatio=d.width+' / '+d.height;$('#mini-map-surface').innerHTML=miniMarkup();$('#mini-map-surface').querySelectorAll('[data-mini-npc]').forEach(b=>b.addEventListener('click',()=>{mini.hidden=true;interact(b.dataset.miniNpc);}));$('#mini-map-surface').querySelectorAll('[data-mini-portal]').forEach(b=>b.addEventListener('click',()=>{mini.hidden=true;interact(b.dataset.miniPortal);}));$('#mini-map-surface').querySelectorAll('[data-mini-point]').forEach(b=>b.addEventListener('click',()=>{mini.hidden=true;interact(b.dataset.miniPoint);}));}
  function toggleMini(){if(storyLocked||!visible||!ensure()||!modal.hidden)return;mini.hidden=!mini.hidden;if(!mini.hidden){drawer.hidden=true;cancelPan();pointer=null;root.RemnantUI.announcePopup('world-minimap');book.reset();renderMini();$('#close-minimap').focus();}}
  function bag(){if(!ensure())return;return state.materials;}
  function reset(){cancelPan();manualCamera=false;state=null;path=[];destination=null;resetScene();if(visible){ensure();render();}}
@@ -15420,6 +15804,7 @@ function create(bridge){
  // Canvas painting is viewport-cropped; the map is never a giant DOM grid.
  function oval(x,y,rx,ry,color){g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill();}
  function draw(now,v){g.clearRect(0,0,width,height);g.save();g.scale(scale,scale);g.translate(-camera.x,-camera.y);
+  if(zone.backdropKey&&!backdrop)backdrop=art?.image(zone.backdropKey);
   if(zone.id==='west-relay'&&!backdrop)backdrop=art?.westBackdrop();
   if(zone.flow&&!backdrop)backdrop=root.RemnantSewer.backdrop();
   if(zone.factory&&!backdrop){backdrop=art?.factoryBackdrop(zone);if(backdrop)scenery=scenery.filter(item=>!item.prop||!art.isFactoryGround(item.prop));}
@@ -15438,8 +15823,8 @@ function create(bridge){
    backdrop=art?.caveBackdrop(zone);
    if(backdrop)scenery=[]; // The cached cave bitmap already includes the rocks, pools and crystals.
   }
-  if(!backdrop&&!zone.flow)backdrop=art?.outdoorBackdrop(zone);
-  if(backdrop){if(!zone.flow)backdrop=art.landscapeBackdrop(zone,backdrop);const {width,height}=W.dimensions(zone),sx=backdrop.width/width,sy=backdrop.height/height;g.drawImage(backdrop,camera.x*sx,camera.y*sy,v.w*sx,v.h*sy,camera.x,camera.y,v.w,v.h);}
+  if(!backdrop&&!zone.flow&&!zone.backdropKey)backdrop=art?.outdoorBackdrop(zone);
+  if(backdrop){if(!zone.flow&&!zone.backdropKey)backdrop=art.landscapeBackdrop(zone,backdrop);const {width,height}=W.dimensions(zone),sx=backdrop.width/width,sy=backdrop.height/height;g.drawImage(backdrop,camera.x*sx,camera.y*sy,v.w*sx,v.h*sy,camera.x,camera.y,v.w,v.h);}
   else drawGround(v);
   drawScene(now,v);g.restore();
   if(weather||zone.factory||zone.cave||zone.tomb)return; // The baked background has its own lighting.
@@ -15469,6 +15854,7 @@ function create(bridge){
   if(zone.factory)art?.factoryMotion(g,zone,now,{x:camera.x,y:camera.y,w:v.w,h:v.h});
   if(zone.id==='veyrath')art?.veyrathMotion(g,zone,now,{x:camera.x,y:camera.y,w:v.w,h:v.h});
   const actors=sceneEntities.filter(e=>inView(e)&&e.kind!=='portal').map(entity=>({y:entity.y,entity}));
+  for(const entity of zone.sentries||[])if(inView(entity))actors.push({y:entity.y,entity});
   if(inView(player))actors.push({y:player.y,player:true});
   for(const friend of bridge.party?.positions(zone,now)||[])if(inView(friend))actors.push({friend,y:friend.y});
   root.RemnantTutorial.paint(g,zone,player,path,destination,now);
@@ -27130,7 +27516,7 @@ function footsteps(zone,previous,current,unit=null,speed=1){
   audio(m=>m.event('houndStep',{target:unit,left:Math.floor(current*2)%2},speed));return;
  }
  const surface=/factory|sewer/.test(zone)?'metal':
-  /cave|tomb|dungeon|solgaard|ranked/.test(zone)?'stone':
+  /cave|tomb|dungeon|solgaard|tebacia|ranked/.test(zone)?'stone':
   /irrowa|irrawa|forest|vale|mawles|west-relay/.test(zone)?'grass':'dirt';
  const left=Math.floor(current*2)%2;
  audio(m=>m.play(surface,unit,left ? .27:.24,left ? .96:1.04,0,unit?'combat':'ambient',.11/speed,'step'));

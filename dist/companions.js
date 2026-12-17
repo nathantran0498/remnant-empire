@@ -569,7 +569,7 @@ function createUI(bridge){
  const tip=skill=>`data-tooltip-heading="${esc(skill.name)}" data-tooltip="${esc(skill.name)}" data-tooltip-html="${esc(R.skillMetaHTML(skill)+R.skillBodyHTML(skill,stats(bridge.profile(),skill.ownerId||detail||'samaira')))}"`;
  const progress=s=>`<div class="companion-progress"><div><span>Cấp ${s.level}</span><b>${s.level===R.MAX_LEVEL?'Cấp tối đa':`${s.xp} / ${xpRequired(s.level)} XP`}</b></div><span class="xp-track"><i style="width:${s.level===R.MAX_LEVEL?100:s.xp/xpRequired(s.level)*100}%"></i></span></div>`;
  function training(host,onBack,trainerId){
-  const trainer=trainerId==='petersen'?'DÂN QUÂN PETERSEN · LÀNG ARRAGONA':'ANDERSON · THÀNH SOLGAARD';
+  const trainer=trainerId==='jamison'?'ĐÔ UÝ JAMISON · VƯƠNG THÀNH TEBACIA':trainerId==='petersen'?'DÂN QUÂN PETERSEN · LÀNG ARRAGONA':'ANDERSON · THÀNH SOLGAARD';
   const E=root.RemnantEconomy;
   const party=normalize(bridge.profile());
   const roster=Object.values(CATALOG).filter(d=>party.roster[d.id].unlocked).sort((a,b)=>a.name.localeCompare(b.name,'vi'));

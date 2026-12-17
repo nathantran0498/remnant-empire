@@ -1,7 +1,7 @@
 // Exploration only. The server clock drives daylight, the existing frame drives motion.
 (function(root){
 'use strict';
-const weather={irrowa:'rain',taxorr:'mist','west-relay':'mist',mawles:'petals',frontier:'sand',veyrath:'sand'};
+const weather={irrowa:'rain',taxorr:'mist','west-relay':'mist',mawles:'petals',tebacia:'petals',frontier:'sand',veyrath:'sand'};
 const options={weather:true,dayNight:true};
 function configure({weather,dayNight}){
  options.weather=weather!==false;
@@ -198,8 +198,8 @@ function petals(g,s,w,h,t){
 }
 function prepare(zone,scenery){
  if(zone.dungeon||zone.factory||zone.cave||zone.tomb||zone.flow)return null;
- return {id:zone.id,climate:weather[zone.id],kind:weather[zone.id],baked:zone.id==='arragona'||zone.id===root.RemnantWorld.VALE_ID,
-  lights:lightSources(scenery),average:17,lean:false};
+ return {id:zone.id,climate:weather[zone.id],kind:weather[zone.id],baked:!!zone.backdropKey||zone.id==='arragona'||zone.id===root.RemnantWorld.VALE_ID,
+  lights:zone.lamps?.map(([x,y])=>({x,y,type:'street',item:{}}))||lightSources(scenery),average:17,lean:false};
 }
 function sync(s,ms){
  const minute=Math.floor(ms/60000),kind=options.weather?s.climate:undefined;

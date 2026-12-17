@@ -21,7 +21,7 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
  window.addEventListener('error',event=>{if(event.error||event.target?.matches?.('script[data-game-build],link[data-game-style]'))fail();},true);
 })();
 </script>
-<link rel="stylesheet" href="assets/style-1.5.263-7139ed055b78.css" data-game-style>
+<link rel="stylesheet" href="assets/style-1.5.263-c4f3d12b63dc.css" data-game-style>
 </head>
 <body>
 <div id="game-loader" role="status" aria-live="polite" aria-label="Đang tải Remnant of the Empire">
@@ -48,6 +48,9 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
 <img hidden id="world-texture-courts-1" data-src="assets/courts-1.webp" alt="">
 <img hidden id="world-texture-courts-2" data-src="assets/courts-2.webp" alt="">
 <img hidden id="world-texture-courts-3" data-src="assets/courts-3.webp" alt="">
+<img hidden id="world-texture-world-tebacia" data-src="assets/world-tebacia.webp" alt="">
+<img hidden id="tebacia-life" data-src="assets/tebacia-life.webp" alt="">
+<img hidden id="tebacia-citizens" data-src="assets/tebacia-citizens.webp" alt="">
 <img hidden id="world-texture-world-west" data-src="assets/world-west.webp?v=relay2" alt="">
 <img hidden id="world-texture-west-court" data-src="assets/west-court.webp" alt="">
 <img hidden id="world-texture-west-poses" data-src="assets/west-poses.webp" alt="">
@@ -526,7 +529,7 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
 </div></section>
 <div id="location-drawer" class="world-modal-overlay location-overlay" role="dialog" aria-modal="true" aria-labelledby="location-title" hidden><div class="world-dialog location-dialog"><button class="bubble-close" id="close-locations" aria-label="Đóng danh sách địa điểm">×</button><span class="eyebrow" id="location-breadcrumb">THÁM HIỂM / VÙNG ĐẤT</span><h2 id="location-title">Chọn vùng đất</h2><p id="location-intro">Những con đường còn lại của đế chế.</p><button id="location-back" class="location-back" hidden>← Chọn vùng đất khác</button><div id="region-list"></div><div id="location-list" hidden></div></div></div>
 <div id="world-modal" class="world-modal-overlay" role="dialog" aria-modal="true" aria-label="Tương tác trên bản đồ" hidden><div class="world-dialog"><button class="bubble-close" id="close-world-modal" aria-label="Đóng hội thoại">×</button><div id="world-modal-content"></div></div></div>
-<div id="world-minimap" class="world-modal-overlay" role="dialog" aria-modal="true" aria-label="Bản đồ nhỏ" hidden><div class="minimap-dialog"><button class="bubble-close" id="close-minimap" aria-label="Đóng bản đồ nhỏ">×</button><div class="bk-nav"><button id="bk-map" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M2 5L9 2L15 5L22 2V19L15 22L9 19L2 22ZM9 2V19M15 5V22"/></svg>Bản đồ khu vực <kbd>M</kbd></button><button id="bk-open" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21M5 9L9 10M15 10L19 9"/></svg>Bách Khoa</button><span id="bk-total"></span></div><section id="bestiary" aria-label="Bách Khoa Quái Vật" hidden></section><div id="bk-region"><h2 id="mini-map-title"></h2><div id="mini-map-surface" class="mini-map-surface"></div><p class="mini-legend"><span>◆ Bạn</span><span>🟡 NPC · Rê chuột để xem tên</span><span>● Nhóm địch</span><span class="point-key main">Điểm chính tuyến</span><span class="point-key side">Điểm phụ tuyến</span></p></div></div></div>
+<div id="world-minimap" class="world-modal-overlay" role="dialog" aria-modal="true" aria-label="Bản đồ nhỏ" hidden><div class="minimap-dialog"><button class="bubble-close" id="close-minimap" aria-label="Đóng bản đồ nhỏ">×</button><div class="bk-nav"><button id="bk-map" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M2 5L9 2L15 5L22 2V19L15 22L9 19L2 22ZM9 2V19M15 5V22"/></svg>Bản đồ khu vực <kbd>M</kbd></button><button id="bk-open" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21M5 9L9 10M15 10L19 9"/></svg>Bách Khoa</button><span id="bk-total"></span></div><section id="bestiary" aria-label="Bách Khoa Quái Vật" hidden></section><div id="bk-region"><h2 id="mini-map-title"></h2><div id="mini-map-surface" class="mini-map-surface"></div><div id="city-directory" hidden></div><p class="mini-legend"><span>◆ Bạn</span><span>🟡 NPC · Rê chuột để xem tên</span><span>● Nhóm địch</span><span class="point-key main">Điểm chính tuyến</span><span class="point-key side">Điểm phụ tuyến</span></p></div></div></div>
 <section id="quests-view" class="workspace-view" hidden></section>
 <div id="quest-dialog" class="world-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="quest-dialog-title" hidden><div class="world-dialog"><button class="bubble-close" id="close-quest-dialog" aria-label="Đóng nhiệm vụ">×</button><div id="quest-dialog-content"></div></div></div>
 <main id="battle-view" hidden>
@@ -558,7 +561,7 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
 <div id="game-tooltip" class="game-tooltip" role="tooltip" hidden><div class="game-tooltip-heading"><span aria-hidden="true">✦</span><strong id="game-tooltip-heading"></strong></div><div id="game-tooltip-content" class="game-tooltip-content"></div><p id="game-tooltip-note" hidden></p></div>
 
 <template id="music-library">
- <source data-scene="solgaard" src="assets/music/solgaard.mp3">
+ <source data-scene="solgaard tebacia" src="assets/music/solgaard.mp3">
  <source data-scene="irrowa" src="assets/music/irrowa.mp3">
  <source data-scene="taxorr" src="assets/music/taxorr.mp3">
  <source data-scene="bolspock" src="assets/music/bolspock.mp3">
@@ -642,5 +645,5 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
  </div>
  <div class="film-line"><i></i></div>
 </dialog>
-<script defer src="assets/game-1.5.263-8e48ad909c74.js" data-release="8845052a859b652d" data-game-build="1.5.263"></script>
+<script defer src="assets/game-1.5.263-83c462786bf7.js" data-release="ab2778f849d6e101" data-game-build="1.5.263"></script>
 </body></html>

@@ -556,6 +556,7 @@ function minibossLootSummary(members){const f=members.map(m=>root.RemnantWorld.F
 function buy(p,id){normalize(p);if(id===RECALL_ITEM.id){if(p.relz<RECALL_ITEM.price||p.recallStones>=MAX_COUNT)return false;p.relz-=RECALL_ITEM.price;p.recallStones++;return true;}const i=ITEMS[id];if(!i||i.food||p.relz<i.price||p.consumables[id]>=MAX_COUNT)return false;p.relz-=i.price;p.consumables[id]++;return true;}
 const SMITHS={
  arch:{name:'Thợ rèn Arch',zone:'Lò rèn Solgaard',min:1,max:35},
+ faustino:{name:'Thợ rèn Faustino',zone:'Vương Thành Tebacia',min:40,max:65},
  mustafa:{name:'Thợ rèn Mustafa',zone:'Làng Arragona',min:40,max:75}
 };
 function smithStock(item,vendor){
@@ -894,7 +895,7 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const $=s=>document.qu
    {label:'Lv40–65',families:Object.values(HIGH_LEVEL_CRAFT_MATERIALS)}
   ];
   const recipes=craftRecipes().sort((a,b)=>a.level-b.level||a.name.localeCompare(b.name,'vi'));
-  const state={tab:'combine',group:vendor==='mustafa'?1:0,slot:'weapon',mine:true,
+  const state={tab:'combine',group:smith.min>=40?1:0,slot:'weapon',mine:true,
    tiers:Object.fromEntries(Object.keys(W.MATERIAL_FAMILIES).map(f=>[f,1])),notice:'',result:null};
   const stock=(p,id)=>integer(p.world?.materials?.[id]);
   const rarityColor=id=>P.RARITIES.find(r=>r.id===id).color;

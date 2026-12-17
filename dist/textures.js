@@ -21,6 +21,7 @@ globalThis.RemnantTextures=(()=>{
  }
  function world(keys){return keys.map(key=>get('world-texture-'+key));}
  function scene(zone){
+  if(zone.backdropKey)return world([zone.backdropKey]);
   if(zone.id==='west-relay')return world(['world-west','west-station','west-poses']);
   if(zone.factory||zone.flow)return world(['factory','factory-surfaces','landscape-floor']);
   if(zone.cave||zone.tomb)return world(['cave','cavewalls','caveprops','props','landscape-floor']);

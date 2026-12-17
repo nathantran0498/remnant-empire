@@ -12,7 +12,7 @@ for(const [h,n,s,e] of [[0,1,0,0],[6,.5,1,0],[12,0,0,0],[18,.5,0,1],[23,1,0,0]])
  if(s===0&&e===0)assert.equal(sun.lamps,n);
 }
 for(const flag of ['dungeon','factory','cave','tomb','flow'])assert.equal(W.prepare({[flag]:true},[]),null);
-for(const [id,kind] of Object.entries({irrowa:'rain',taxorr:'mist','west-relay':'mist',mawles:'petals',frontier:'sand',veyrath:'sand'})){
+for(const [id,kind] of Object.entries({irrowa:'rain',taxorr:'mist','west-relay':'mist',mawles:'petals',tebacia:'petals',frontier:'sand',veyrath:'sand'})){
  const state=W.prepare({id},[]);
  assert.equal(state.kind,kind);W.sync(state,vn(12));assert.equal(state.sun.lamps,0);
  state.dirty=false;W.sync(state,vn(13));assert.equal(state.dirty,false);
@@ -23,7 +23,7 @@ for(const role of [1,2,3,5,8,9,10,11]){
  assert.equal(T.attendance(role,0),0);
  assert.equal(T.attendance(role,9),1);
 }
-const outside=['solgaard','irrowa','taxorr','bolspock','frontier','mawles','arragona','beast-vale','veyrath','west-relay'];
+const outside=['solgaard','irrowa','taxorr','bolspock','frontier','mawles','arragona','beast-vale','veyrath','west-relay','tebacia'];
 for(const id of outside){
  const zone=globalThis.RemnantWorld.ZONES[id];
  const scenery=[...(zone.props||[]).map(prop=>({prop})),...zone.obstacles.map(obstacle=>({obstacle}))];
@@ -50,4 +50,4 @@ for(const weather of [false,true])for(const dayNight of [false,true]){
  assert.equal(scene.sun.night,dayNight?1:0);
  assert.equal(scene.sun.lamps,dayNight?1:0);
 }
-console.log('Daylight in 10 outdoor zones, schedules, lighting, weather and settings passed.');
+console.log('Daylight in 11 outdoor zones, schedules, lighting, weather and settings passed.');

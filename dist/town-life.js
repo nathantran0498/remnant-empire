@@ -112,7 +112,87 @@ function drawVillage(g,town,a){
  g.drawImage(town.village,x,row*128,w,128,-height*.5,-height-bounce,height,height);
 }
 const GREENS=[0,0,1,1,2,2,3,3,1,3,0],PLOW_X=[0,126,245,387,512];
+// Two walkers meet at a stall or promenade, pause for an exchange, then
+// return home. The two ends of a rendezvous always share a shift and clock.
+const pairs=[
+ // Costume A, costume B, left, right, baseline, phase, activity.
+ [2,1,19.4,22.2,31.6,.36,'trade'],
+ [3,0,32.2,36.2,30.1,.13,'trade'],
+ [2,0,26.7,29.2,35.6,.52,'trade'],
+ [0,3,48.3,52.1,22.9,.74,'talk'],
+ [1,2,46.7,53.5,36.2,.19,'talk'],
+ [3,1,69.6,73.9,35.9,.46,'talk']
+];
+function prepareCity(){
+ const residents=[];
+ function add(row,x,y,u,v,phase,activity,side=0){
+  const length=Math.hypot(u-x,v-y);
+  const duration=activity==='walk'?length/1.16:Math.max(2.3,length/.94);
+  residents.push({resident:true,row,x,y,dx:u-x,dy:v-y,startX:x,startY:y,phase,activity,side,duration});
+ }
+ for(const [a,b,x,u,y,phase,activity] of pairs){
+  const mid=(x+u)/2;
+  add(a,x,y,mid-.59,y,phase,activity,1);
+  add(b,u,y,mid+.59,y,phase,activity,-1);
+ }
+ add(1,49.3,24.3,49.3,26.9,.19,'walk');
+ add(2,80.5,28.9,80.5,31.6,.65,'walk');
+ add(3,49.9,39,49.9,45.7,.23,'walk');
+ for(let i=0;i<4;i++)residents.push({resident:true,child:true,row:4+i%2,phase:i%2*.49,south:i>=2});
+ return {image:root.RemnantTextures.get('tebacia-life'),residents,clock:0,city:true};
+}
+function cityPose(a,clock){
+ if(a.child){
+  const angle=clock*(a.south?.71:.49)+a.phase;
+  a.x=50+(a.south?.95:5.93)*Math.cos(angle);
+  const sine=Math.sin(angle);
+  a.y=a.south?41.6+3.42*sine:32.18+(sine<0?5.43:5.04)*sine;
+  a.facing=sine>0?-1:1;
+  a.frame=Math.floor((clock+a.phase)*(a.south?6:8))%4;
+  return;
+ }
+ const pause=a.side?5:2,period=2*a.duration+pause+2;
+ const t=(clock+a.phase*period)%period;
+ const back=t>=a.duration+pause;
+ const frac=back?Math.max(0,1-(t-a.duration-pause)/a.duration):Math.min(1,t/a.duration);
+ a.x=a.startX+frac*a.dx;a.y=a.startY+frac*a.dy;
+ a.facing=(a.dx<0?-1:1)*(back?-1:1);
+ a.resting=frac===1||frac===0;
+ a.beat=frac===1?t-a.duration:-1;
+ a.frame=a.resting?0:Math.floor(frac*Math.hypot(a.dx,a.dy)*4/1.53)%4;
+}
+// Foot contact varies between strides, especially the two running rows.
+// Coordinates are source texels, measured to the last opaque boot pixel.
+const citySoles=[[123,122,123,122],[124,124,124,124],[124,124,124,123],
+ [125,124,124,124],[123,119,120,117],[121,120,120,115]];
+function drawCity(g,town,a,now,still){
+ g.imageSmoothingQuality='medium';
+ const height=a.child?1.06:1.56;
+ const frame=still?0:a.frame;
+ const size=height*128/(a.child?114:120);
+ const beat=still?-1:a.beat;
+ g.scale(a.facing,1);
+ if(!still&&a.resting)root.RemnantActors.breathe(g,now,a.startX,a.startY);
+ const speaking=beat>=0&&a.side===(beat<2.5?1:-1);
+ if(speaking)g.transform(1,0,-.035*Math.sin(beat*6),1,0,0);
+ g.drawImage(town.image,frame*128,a.row*128,128,128,-size/2,-size*citySoles[a.row][frame]/128+.016,size,size);
+ if(!speaking)return;
+ // Brief hand-to-hand coin or a quiet three-dot exchange, no DOM labels.
+ const t=beat%2.5;
+ g.globalAlpha*=Math.min(1,t*4,(2.5-t)*4);
+ if(a.activity==='trade'){
+  g.fillStyle='#965421';g.beginPath();
+  g.arc(.42+t*.14,-1-.16*Math.sin(t*1.26),.098,0,Math.PI*2);g.fill();
+  g.fillStyle='#ffdb64';g.beginPath();
+  g.arc(.42+t*.14,-1.02-.16*Math.sin(t*1.26),.07,0,Math.PI*2);g.fill();
+ }else{
+  g.fillStyle='#172e29de';g.beginPath();g.ellipse(.16,-1.81,.32,.16,0,0,Math.PI*2);g.fill();
+  g.fillStyle='#ffe7b3';
+  for(let i=0;i<3;i++){g.beginPath();g.arc(.02+.14*i,-1.8-.036*Math.sin(t*6-i),.039,0,Math.PI*2);g.fill();}
+ }
+}
 function prepare(zone){
+ if(zone.id==='tebacia')return prepareCity();
  const paths=routes[zone.id];
  if(!paths)return null;
  const image=root.RemnantTextures.get('town-residents'),residents=[];
@@ -153,11 +233,12 @@ function attendance(role,hour){
 function collect(town,actors,camera,view,player,still,hour){
  if(!town.image?.naturalWidth)return;
  for(const a of town.residents){
-  const present=attendance(a.role,hour);
+  const present=town.city?attendance(a.child?BOY:a.activity==='trade'?VENDOR:COURIER,hour):attendance(a.role,hour);
   if(!present)continue;
   if(a.role>=FARMER&&!town.village?.naturalWidth)continue;
   const child=a.role>=BOY;
-  if(child)run(a,town.clock);
+  if(town.city)cityPose(a,town.clock);
+  else if(child)run(a,town.clock);
   else if(a.travel){
    const time=(town.clock+a.phase*2*a.half)%(2*a.half),back=time>=a.half;
    const leg=back?time-a.half:time,t=Math.min(1,leg/a.travel),fraction=back?1-t:t;
@@ -176,10 +257,15 @@ function draw(g,town,a,now,still){
  g.save();g.translate(a.x,a.y);g.globalAlpha*=a.opacity;
  const patient=a.role===COT;
  g.fillStyle='#110e0c62';g.beginPath();
- if(patient)g.ellipse(0,-.22,1.14,.31,.15,0,Math.PI*2);
+ if(town.city){
+  const stride=a.frame%2&&!still;
+  g.fillStyle='#24190c66';
+  g.ellipse(0,0,(a.child?.24:.36)+(stride?.12:0),a.child?.072:.098,0,0,Math.PI*2);
+ }else if(patient)g.ellipse(0,-.22,1.14,.31,.15,0,Math.PI*2);
  else g.ellipse(0,0,.37,.12,0,0,Math.PI*2);
  g.fill();
- if(a.role>=FARMER)drawVillage(g,town,a);
+ if(town.city)drawCity(g,town,a,now,still);
+ else if(a.role>=FARMER)drawVillage(g,town,a);
  else if(patient){
   if(!still)g.scale(1,1+.012*Math.sin(now/680+a.x));
   g.drawImage(town.image,a.variant*256,904,256,120,-1.2,-1.08,2.4,1.125);

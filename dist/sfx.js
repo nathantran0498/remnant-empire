@@ -2383,7 +2383,7 @@ function footsteps(zone,previous,current,unit=null,speed=1){
   audio(m=>m.event('houndStep',{target:unit,left:Math.floor(current*2)%2},speed));return;
  }
  const surface=/factory|sewer/.test(zone)?'metal':
-  /cave|tomb|dungeon|solgaard|ranked/.test(zone)?'stone':
+  /cave|tomb|dungeon|solgaard|tebacia|ranked/.test(zone)?'stone':
   /irrowa|irrawa|forest|vale|mawles|west-relay/.test(zone)?'grass':'dirt';
  const left=Math.floor(current*2)%2;
  audio(m=>m.play(surface,unit,left ? .27:.24,left ? .96:1.04,0,unit?'combat':'ambient',.11/speed,'step'));

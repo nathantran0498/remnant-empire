@@ -489,7 +489,7 @@ function createUI(bridge){const $=s=>document.querySelector(s),modal=$('#quest-d
  function mapArt(el,zone){
   if(!zone)return;
   const T=root.RemnantTextures;
-  const images=zone.id==='west-relay'?T.world(['world-west']):[...T.world(['ground','props','resources']),...T.scene(zone)];
+  const images=zone.backdropKey?T.scene(zone):zone.id==='west-relay'?T.world(['world-west']):[...T.world(['ground','props','resources']),...T.scene(zone)];
   Promise.allSettled(images.filter(Boolean).map(img=>img.decode())).then(()=>{
    if(!el.isConnected)return;
    const url=root.RemnantWorldArt.minimap(zone);

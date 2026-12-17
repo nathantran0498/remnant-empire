@@ -1350,6 +1350,12 @@ function westDraw(g,unit,f,x,y,h,now,shadow){
 }
 // Named exploration NPCs have six painted poses each. All poses in a row
 // share one foot anchor and scale, including capes and handheld props.
+// Full figures and dialogue portraits share one texture. Measured row
+// boundaries keep the spear and neighbouring feet out of the portrait crop.
+const citizenRows=[0,313,627,941,1254];
+const citizenFaces=[158,476,792,1102,163,467,773,1100,159,465,781,1105,160,469,810,1103];
+const citizenSoles=[309,305,305,305,307,308,308,308,307,307,307,308,308,308,309,308];
+const citizenBreath=[0,.009,.018,.023,.017,.007];
 const npcIdleClips=new Map();
 for(const [sheet,ids] of Object.entries({
  solgaard:['cedric','anderson','harrington','arch','von','remy','mickey','ulricht','coach-solgaard','godric'],
@@ -1376,18 +1382,34 @@ function npcIdleClip(unit){
 }
 function prepareNPCs(npcs){
  for(const npc of npcs||[]){
+  if(npc.figure!=null)root.RemnantTextures.get('tebacia-citizens');
   const clip=npcIdleClip(npc);
   if(clip)root.RemnantTextures.get(clip.sheet);
  }
 }
 function drawNPCIdle(g,unit,x,y,height,now,shadow){
+ if(unit.figure!=null){
+  const im=root.RemnantTextures.get('tebacia-citizens');
+  if(!im?.complete||!im.naturalWidth)return false;
+  g.imageSmoothingQuality='medium';
+  const i=unit.figure,row=i>>2,top=citizenRows[row],h=citizenRows[row+1]-top;
+  const frame=reduced()?0:Math.floor(now/(386+i*7)+i+unit.x)%6;
+  const rise=height*(1+citizenBreath[frame]),width=height*310/h;
+  if(shadow){
+   g.fillStyle='#24190c66';g.beginPath();g.ellipse(x,y,.37,.095,0,0,Math.PI*2);g.fill();
+  }
+  g.drawImage(im,2+(i%4)*313,top,310,h,x-width/2,y-rise*citizenSoles[i]/h+.016,width,rise);
+  return true;
+ }
  const clip=npcIdleClip(unit);
  if(!clip)return false;
  const im=root.RemnantTextures.get(clip.sheet);
  if(!im?.complete||!im.naturalWidth)return false;
  const frame=reduced()?0:Math.floor((now/clip.period+clip.phase)*6)%6;
  const scale=height/144;
- if(shadow)actorShadow(g,unit,x,y,height);
+ if(shadow&&unit.contactShadow){
+  g.fillStyle='#24190c66';g.beginPath();g.ellipse(x,y,.37,.095,0,0,Math.PI*2);g.fill();
+ }else if(shadow)actorShadow(g,unit,x,y,height);
  g.drawImage(im,frame*176,clip.row*160,176,160,x-88*scale,y-155*scale,176*scale,160*scale);
  return true;
 }
@@ -1441,6 +1463,10 @@ function npcPortrait(unit){
  if(unit.id==='maren')return root.RemnantVeyrath.portrait(unit);
  const id=['justin','justin-sewer'].includes(unit.id)?'ulricht':unit.id,esc=root.RemnantRules.escapeHTML;
  const render=(file,x,y,w,h,width,height,sheet)=>`<svg class="actor-art actor-portrait npc-portrait npc-square-portrait ${sheet==='arragonaportraits'?'arragona-portrait':sheet==='envoyportrait'?'envoy-portrait':''}" data-actor-sheet="${sheet}" data-actor-id="${esc(id||'npc')}" viewBox="${x} ${y} ${w} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="assets/${file}" width="${width}" height="${height}"/></svg>`;
+ if(unit.figure!=null){
+  const i=unit.figure;
+  return render('tebacia-citizens.webp',citizenFaces[i]-64,citizenRows[i>>2],128,128,1254,1254,'tebacia-citizens');
+ }
  if(id==='orton')return render('item-cooking.webp',1086,724,362,362,1448,1086,'cooking');
  if(unit.envoy||unit.arenaEnvoy)return render('actor-envoyportrait.webp',0,0,320,320,320,320,'envoyportrait');
  const village=ARRAGONA_NPCS.indexOf(id);
