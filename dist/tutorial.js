@@ -325,7 +325,8 @@ function create({state,save}){
   if(!data)return stop();
   if(s.activeView!=='battle')moveNav=moveTile=null;
   const dialog=$('dialog[open]:not(#journey-menu)');
-  if(s.openingActive||s.battleTransition||s.partyFight||dialog||!$('#character-screen').hidden){host.hidden=true;last='';return;}
+  const inMemories=s.activeView==='quests'&&$('#quests-view [data-journal-tab="memory"][aria-pressed="true"]');
+  if(inMemories||s.openingActive||s.battleTransition||s.partyFight||dialog||!$('#character-screen').hidden){host.hidden=true;last='';return;}
   const fullscreen=document.fullscreenElement;
   const parent=$('#journey-menu[open]')||(fullscreen&&fullscreen!==document.documentElement?fullscreen:document.body);
   if(host.parentNode!==parent)parent.append(host);

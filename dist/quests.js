@@ -478,7 +478,7 @@ function createUI(bridge){const $=s=>document.querySelector(s),modal=$('#quest-d
  if(!$('#world-quest-tracker'))$('#exploration-field')?.insertAdjacentHTML('beforeend','<aside id="world-quest-tracker" class="world-quest-tracker" aria-label="Nhiệm vụ đang theo dõi" aria-live="polite" aria-atomic="true" hidden></aside>');
  let journalOwner,tab,choice,query;
  const groups=[['main','Chính tuyến'],['side','Phụ tuyến'],['daily','Hằng ngày']];
- const tabs=[['active','Đang làm'],['available','Có thể nhận'],['completed','Đã hoàn thành']];
+ const tabs=[['active','Đang làm'],['available','Có thể nhận'],['completed','Đã hoàn thành'],['memory','Hồi ức']];
  function contact(id){
   const zones=Object.values(root.RemnantWorld.ZONES),zone=zones.find(z=>z.npcs.some(n=>n.id===id));
   return {zone,npc:zone?.npcs.find(n=>n.id===id)};
@@ -526,6 +526,9 @@ function createUI(bridge){const $=s=>document.querySelector(s),modal=$('#quest-d
    <div class="journal-layout"><section class="hub-box journal-index"><input type="search" aria-label="Tìm nhiệm vụ" placeholder="Tìm nhiệm vụ, NPC, khu vực…"><div id="journal-results"></div><p>Theo dõi 1 chính tuyến và 1 phụ tuyến. Nhiệm vụ hằng ngày dùng chung cờ phụ tuyến.</p></section><article class="hub-box" id="journal-page"></article></div>`;
    host.querySelector('input').oninput=e=>{query=U.fold(e.target.value);render();};
   }
+  lists.memory=lists.completed.filter(({d})=>root.RemnantMemories.has(d.id))
+   .sort((a,b)=>chainFor(a.d).number-chainFor(b.d).number);
+  host.querySelector('.journal-index p').hidden=tab==='memory';
   const index=$('#journal-results'),page=$('#journal-page'),rows=lists[tab].filter(r=>r.search.includes(query));
   const current=rows.find(r=>r.d.id===choice)||rows.find(r=>tracked[r.d.type]===r.d.id)||rows[0];
   choice=current?.d.id;
@@ -537,8 +540,8 @@ function createUI(bridge){const $=s=>document.querySelector(s),modal=$('#quest-d
   index.innerHTML=groups.map(([group,label])=>{
    const items=rows.filter(r=>r.group===group);if(!items.length)return '';
    return `<h3 class="group-${group}">${label}</h3>`+items.map(({d,s,giver,receiver})=>{
-    const hint=d.dailyLimit?dailyLabel(d,s):s.status==='ready'?'✓ Có thể trả · '+returnName(d):tab==='available'?d.npcName:tab==='completed'?returnName(d):d.chain?'Chặng '+d.stage+'/'+chainFor(d).ids.length+' · '+d.chainName:s.count+' / '+d.required+' · '+returnName(d);
-    return `<div class="journal-row ${d.id===choice?'highlight':''}"><button data-quest="${d.id}" aria-pressed="${d.id===choice}">${portrait((tab==='available'?giver:receiver).npc)}<span>${esc(d.name)}<small>${esc(hint)}</small></span></button>${flag(d)}</div>`;
+    const hint=d.dailyLimit?dailyLabel(d,s):s.status==='ready'?'✓ Có thể trả · '+returnName(d):tab==='available'?d.npcName:tab==='completed'?returnName(d):tab==='memory'?'Tuyến '+chainFor(d).number+' · 30 giây':d.chain?'Chặng '+d.stage+'/'+chainFor(d).ids.length+' · '+d.chainName:s.count+' / '+d.required+' · '+returnName(d);
+    return `<div class="journal-row ${d.id===choice?'highlight':''}"><button data-quest="${d.id}" aria-pressed="${d.id===choice}">${portrait((tab==='available'?giver:receiver).npc)}<span>${esc(tab==='memory'?d.chainName:d.name)}<small>${esc(hint)}</small></span></button>${flag(d)}</div>`;
    }).join('');
   }).join('')||'<p>Không có nhiệm vụ phù hợp.</p>';
   host.onclick=e=>{
@@ -552,8 +555,15 @@ function createUI(bridge){const $=s=>document.querySelector(s),modal=$('#quest-d
    if(data.quest&&matchMedia('(max-width:850px)').matches)page.scrollIntoView({block:'start'});
   };
   renderTracker(p);
-  if(!current){page.innerHTML='<p>'+(query?'Thử tìm theo tên NPC hoặc khu vực.':tab==='active'?esc(journalEmpty(p,'main')):'Chưa có nhiệm vụ trong mục này.')+'</p>';return;}
+  if(!current){page.innerHTML='<p>'+(query?'Thử tìm theo tên NPC hoặc khu vực.':tab==='active'?esc(journalEmpty(p,'main')):tab==='memory'?'Hoàn thành tuyến Nghĩa Vụ Người Lính để mở hồi ức đầu tiên.':'Chưa có nhiệm vụ trong mục này.')+'</p>';return;}
   const {d,s,giver,receiver,group}=current,available=tab==='available',contactPoint=available?giver:receiver;
+  if(tab==='memory'){
+   page.innerHTML='<button class="film-replay"><span>Xem lại</span><strong>'+esc(d.chainName)+'</strong></button>';
+   const replay=page.querySelector('.film-replay');
+   root.RemnantMemories.setCover(replay,d.id);
+   replay.onclick=()=>bridge.playMemory(d.id);
+   return;
+  }
   const zone=s.status==='active'&&root.RemnantWorld.ZONES[d.zoneId]||contactPoint.zone;
   const chain=chainFor(d),objectives=objectivesFor(d,s),rewards=resolveRewards(d.rewards,p);
   page.innerHTML=`<header><div class="journal-art"></div><h3>${groups.find(g=>g[0]===group)[1]} ${chain?' · Chặng '+d.stage+' / '+chain.ids.length:''}</h3>
@@ -576,6 +586,7 @@ function createUI(bridge){const $=s=>document.querySelector(s),modal=$('#quest-d
  }
  function close(){modal.hidden=true;root.RemnantUI.hideTooltip();selected=null;context=null;if(focusReturn?.isConnected&&!focusReturn.closest('[hidden]'))focusReturn.focus();}
  function details(){$('#quest-dialog').dataset.guideQuest=selected;const p=bridge.profile(),base=DEFINITIONS[selected];if(!p||!base)return close();const s=state(p,base.id),d=questFor(p,base),atGiver=isGiver(d,context?.npcId),atReturn=isReturn(d,context?.npcId),status={available:'Chưa nhận',active:'Đang thực hiện',ready:'Đã hoàn thành',completed:lastStage(d)?'Đã hoàn thành tuyến':d.kind==='tutorial'?'Đã hoàn thành':'Đã trả nhiệm vụ'}[s.status],next=nextStage(d);
+ if(s.status==='ready'&&atReturn)root.RemnantMemories.prepare(selected);
  const speaker=Object.values(root.RemnantWorld.ZONES).flatMap(z=>z.npcs).find(n=>n.id===(context?.npcId||d.npcId));
  const description=d.chain?(s.status==='completed'?next?`Chặng này đã hoàn tất. Hãy gặp ${next.npcName} để tiếp tục nhiệm vụ.`:`Ngươi đã hoàn thành chuỗi ${d.chainName}. Hãy chuẩn bị cho hành trình phía trước.`:s.status==='ready'?d.readyText:d.intro):['ready','completed'].includes(s.status)?d.readyText||'Ngươi đã giúp những người lữ hành được an toàn hơn. Hãy nhận chút lộ phí này, và cả kinh nghiệm từ hành trình vừa qua.':d.intro||`Những con đường xuyên rừng Irrawa ngày càng nguy hiểm. ${targetName(s)} đang đe dọa người qua lại. Ta nhờ ngươi hạ ${d.required} đối thủ thuộc loại này để bảo vệ con đường về Solgaard.`;
  const objectives=objectivesFor(d,s),contactId=['active','ready'].includes(s.status)?returnNPC(d):d.npcId,contactZone=Object.values(root.RemnantWorld.ZONES).find(z=>z.npcs.some(n=>n.id===contactId));
@@ -599,7 +610,9 @@ function createUI(bridge){const $=s=>document.querySelector(s),modal=$('#quest-d
    if(!saved)bridge.notify('Chưa lưu được lượt trả. Hãy đồng bộ trước khi đổi máy.');
    if(!saved||selected!==d.id||modal.hidden){if(selected===d.id&&!modal.hidden)details();return;}
   }
-  bridge.notify(d.repeatable?'Đã trả nhiệm vụ: '+rewards.map(r=>`+${r.amount} ${r.type==='xp'?'XP':'Relz'}`).join(' · ')+(d.dailyLimit?'. '+dailyLabel(d,state(bridge.profile(),d.id)):'. Có thể nhận lượt tiếp theo.'):lastStage(d)?'Đã hoàn thành tuyến: '+d.chainName+'.':'Đã nhận phần thưởng: '+d.name);details();});body.querySelector('#quest-next')?.addEventListener('click',()=>{selected=next.id;details();});
+  bridge.notify(d.repeatable?'Đã trả nhiệm vụ: '+rewards.map(r=>`+${r.amount} ${r.type==='xp'?'XP':'Relz'}`).join(' · ')+(d.dailyLimit?'. '+dailyLabel(d,state(bridge.profile(),d.id)):'. Có thể nhận lượt tiếp theo.'):lastStage(d)?'Đã hoàn thành tuyến: '+d.chainName+'.':'Đã nhận phần thưởng: '+d.name);details();
+  if(lastStage(d)&&root.RemnantMemories.has(d.id))bridge.playMemory(d.id,close);
+ });body.querySelector('#quest-next')?.addEventListener('click',()=>{selected=next.id;details();});
  // Opening a new stage should start at the speaker, even on short screens.
  $('#close-quest-dialog').focus({preventScroll:true});
  }

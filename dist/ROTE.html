@@ -21,7 +21,7 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
  window.addEventListener('error',event=>{if(event.error||event.target?.matches?.('script[data-game-build],link[data-game-style]'))fail();},true);
 })();
 </script>
-<link rel="stylesheet" href="assets/style-1.5.263-edeac3d6368a.css" data-game-style>
+<link rel="stylesheet" href="assets/style-1.5.263-7139ed055b78.css" data-game-style>
 </head>
 <body>
 <div id="game-loader" role="status" aria-live="polite" aria-label="Đang tải Remnant of the Empire">
@@ -576,5 +576,71 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
  <source data-scene="dungeon" src="assets/music/dungeon.mp3">
  <source data-scene="arena" src="assets/music/arena.mp3">
 </template>
-<script defer src="assets/game-1.5.263-31611eaae8c4.js" data-release="39e5016f8d4dd796" data-game-build="1.5.263"></script>
+<template id="duty-film">
+ <img src="assets/duty-city.webp" alt=""><img src="assets/duty-stores.webp" alt=""><img src="assets/duty-forge.webp" alt="">
+ <audio src="assets/duty-score.mp3" preload="auto" data-bus="music"></audio>
+ <audio src="assets/duty-foley.mp3" preload="auto" data-bus="ambient"></audio>
+</template>
+<template id="film-02">
+ <img src="assets/memory-02.webp" alt="">
+ <audio src="assets/memory-02-score.mp3" preload="auto" data-bus="music"></audio>
+ <audio src="assets/memory-02-foley.mp3" preload="auto" data-bus="ambient"></audio>
+</template>
+<template id="film-03">
+ <img src="assets/memory-03.webp" alt="">
+ <audio src="assets/memory-03-score.mp3" preload="auto" data-bus="music"></audio>
+ <audio src="assets/memory-03-foley.mp3" preload="auto" data-bus="ambient"></audio>
+</template>
+<template id="film-04">
+ <img src="assets/memory-04.webp" alt="">
+ <audio src="assets/memory-04-score.mp3" preload="auto" data-bus="music"></audio>
+ <audio src="assets/memory-04-foley.mp3" preload="auto" data-bus="ambient"></audio>
+</template>
+<template id="film-05">
+ <img src="assets/memory-05.webp" alt="">
+ <audio src="assets/memory-05-score.mp3" preload="auto" data-bus="music"></audio>
+ <audio src="assets/memory-05-foley.mp3" preload="auto" data-bus="ambient"></audio>
+</template>
+<template id="film-06">
+ <img src="assets/memory-06.webp" alt="">
+ <audio src="assets/memory-06-score.mp3" preload="auto" data-bus="music"></audio>
+ <audio src="assets/memory-06-foley.mp3" preload="auto" data-bus="ambient"></audio>
+</template>
+<template id="film-07">
+ <img src="assets/memory-07.webp" alt="">
+ <audio src="assets/memory-07-score.mp3" preload="auto" data-bus="music"></audio>
+ <audio src="assets/memory-07-foley.mp3" preload="auto" data-bus="ambient"></audio>
+</template>
+<template id="film-08">
+ <img src="assets/memory-08.webp" alt="">
+ <audio src="assets/memory-08-score.mp3" preload="auto" data-bus="music"></audio>
+ <audio src="assets/memory-08-foley.mp3" preload="auto" data-bus="ambient"></audio>
+</template>
+<template id="film-09">
+ <img src="assets/memory-09.webp" alt="">
+ <audio src="assets/memory-09-score.mp3" preload="auto" data-bus="music"></audio>
+ <audio src="assets/memory-09-foley.mp3" preload="auto" data-bus="ambient"></audio>
+</template>
+<template id="film-10">
+ <img src="assets/memory-10.webp" alt="">
+ <audio src="assets/memory-10-score.mp3" preload="auto" data-bus="music"></audio>
+ <audio src="assets/memory-10-foley.mp3" preload="auto" data-bus="ambient"></audio>
+</template>
+<template id="film-11">
+ <img src="assets/memory-11.webp" alt="">
+ <audio src="assets/memory-11-score.mp3" preload="auto" data-bus="music"></audio>
+ <audio src="assets/memory-11-foley.mp3" preload="auto" data-bus="ambient"></audio>
+</template>
+<dialog id="memory-film" aria-label="Hồi ức · Nghĩa Vụ Người Lính">
+ <canvas width="1440" height="720" aria-hidden="true"></canvas>
+ <div class="film-caption" aria-live="polite"><b></b><p></p></div>
+ <div class="film-next"><span>TIẾP THEO</span><strong></strong><i>◆</i></div>
+ <div class="film-tools">
+  <button type="button" data-pause aria-label="Tạm dừng"></button>
+  <button type="button" data-cc aria-pressed="true" aria-label="Phụ đề">CC</button>
+  <button type="button" data-skip>Bỏ qua</button>
+ </div>
+ <div class="film-line"><i></i></div>
+</dialog>
+<script defer src="assets/game-1.5.263-8e48ad909c74.js" data-release="8845052a859b652d" data-game-build="1.5.263"></script>
 </body></html>

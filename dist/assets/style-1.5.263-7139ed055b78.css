@@ -3401,3 +3401,46 @@ body:has(>#first-journey.reading:not([hidden])) .world-dialog:has(.npc-speech){
  .bk-wide .bk-nav{position:sticky;top:0;z-index:2}
  #world-minimap .bk-wide #close-minimap{position:sticky;float:right;top:10px;margin-right:7px}
 }
+
+/* Main quest memories */
+#memory-film{position:fixed;inset:0;width:100%;max-width:none;height:100dvh;max-height:none;overflow:hidden;margin:0;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none;color:#fff5dc;outline:none}
+#memory-film::backdrop{background:transparent;backdrop-filter:none}
+#memory-film.show-film{display:grid;place-items:center;background:#040709}
+#memory-film:not(.show-film)>*{visibility:hidden}
+#memory-film canvas{display:block;width:min(100vw,200dvh);height:auto;aspect-ratio:2;max-width:none;border-radius:0}
+#memory-film.show-film:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,transparent 50%,#02040680),linear-gradient(#04070980,transparent 17%,transparent 64%,#010406de 94%)}
+.film-tools{position:absolute;display:flex;gap:9px;right:max(2.3vw,env(safe-area-inset-right));top:max(3dvh,env(safe-area-inset-top));align-items:center}
+#memory-film button{height:36px;font:500 12px 'Be Vietnam Pro',sans-serif;border-radius:18px;border:1px solid #f8e2aa54;min-width:36px;padding:0 10px;background:#0b0c0f8c;box-shadow:none;color:#fff6e2}
+#memory-film [data-pause]::after{content:"";display:block;width:4px;height:12px;border-inline:3px solid currentColor;box-sizing:content-box;margin:auto}
+#memory-film [data-pause].paused::after{width:0;height:0;border:6px solid transparent;border-left:10px solid currentColor;margin-right:-3px}
+#memory-film [data-skip]{padding:0 16px}
+#memory-film button:is(:hover,:focus-visible){background:#3b2d1d;color:white;border-color:#f6c979}
+#memory-film button[aria-pressed=false]{opacity:.6;text-decoration:line-through}
+#memory-film .film-caption,.film-next{position:absolute;text-align:center;pointer-events:none;text-shadow:0 2px 7px #000,0 1px 3px #000}
+#memory-film .film-caption{bottom:max(6.3dvh,env(safe-area-inset-bottom));max-width:92vw}
+.film-caption b,.film-next span{color:#f2cd83;text-transform:uppercase;font:600 clamp(11px,1.05vw,17px) 'Be Vietnam Pro',sans-serif;letter-spacing:.25em;display:flex;justify-content:center;align-items:center;gap:1.2em}
+.film-caption b:before,.film-caption b:after,.film-next span:before,.film-next span:after{content:"";height:1px;width:5em;background:linear-gradient(90deg,transparent,#debe85)}
+.film-caption b:after,.film-next span:after{transform:rotate(180deg)}
+#memory-film p{margin:10px auto 0;color:#fffbef;font:500 clamp(17px,1.68vw,31px)/1.52 'Be Vietnam Pro',sans-serif;text-wrap:balance}
+.film-next{width:95%;opacity:0}
+.film-next strong{display:block;margin:20px auto 10px;font:500 clamp(30px,5vw,86px)/1.3 Georgia,serif;color:#fae7ba}
+.film-next i{color:#dcb86b;font:17px serif}
+.film-line{position:absolute;bottom:2.7dvh;left:4vw;right:4vw;height:2px;background:#eedaa92e}
+.film-line i{display:block;transform-origin:left;height:100%;background:#edc680}
+#quests-view #journal-page .film-replay{margin:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:10px;min-height:142px;width:100%;aspect-ratio:2.2;padding:20px;white-space:normal;text-align:left;border:1px solid #957b48;position:relative;isolation:isolate;overflow:hidden;color:#ffde9d}
+#journal-page .film-replay:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent,#101a1b 99%),var(--memory-cover) var(--memory-position,center top)/var(--memory-size,cover) no-repeat}
+#journal-page .film-replay:hover:before{filter:brightness(1.15)}
+#journal-page .film-replay strong{font:clamp(20px,2.1vw,34px) Georgia,serif;color:#fff5dc}
+@media(max-aspect-ratio: 1/1){
+ #memory-film canvas{width:100vw;height:min(64vw,60dvh);object-fit:cover}
+ #memory-film .film-caption{bottom:auto;top:min(calc(50% + 34vw),76dvh);padding:0 8px}
+ #memory-film .film-caption b{font-size:10px}
+ #memory-film p{font-size:clamp(13px,2.25dvh,18px)}
+ #quests-view .hub-tabs{flex-wrap:wrap}
+}
+@media(max-height:500px){
+ #memory-film .film-caption{bottom:5dvh}
+ #memory-film p{font-size:14px;margin-top:4px}
+ .film-caption b{font-size:10px}
+ #memory-film button{font-size:11px;height:30px;min-width:30px}
+}

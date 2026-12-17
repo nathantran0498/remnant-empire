@@ -447,7 +447,7 @@ function create(bridge){
   const dt=(now-lastNow)/1000;lastNow=now;
   if(path.length||destination||zone?.flow)update(dt);
  });
- function frame(now){if(!visible){running=false;return;}const dt=Math.min(.08,Math.max(0,(now-lastNow)/1000));lastNow=now;update(dt);render(now,false);requestAnimationFrame(frame);}
+ function frame(now){if(!visible){running=false;return;}if(root.RemnantMemories?.active){lastNow=now;requestAnimationFrame(frame);return;}const dt=Math.min(.08,Math.max(0,(now-lastNow)/1000));lastNow=now;update(dt);render(now,false);requestAnimationFrame(frame);}
  function miniPoint(e,d){
   const {color,title,action}=pointInfo(e);
   return `<button type="button" class="mini-marker mini-questpoint" style="left:${e.x/d.width*100}%;top:${e.y/d.height*100}%;--pin-color:${color}" data-mini-point="${esc(e.id)}" data-tooltip-heading="${esc(title)}" data-tooltip="${esc(action)}" aria-label="${esc(title+' · '+action)}">${QUEST_PIN}</button>`;

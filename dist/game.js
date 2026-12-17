@@ -82,7 +82,7 @@ const SAVE_FORMAT='rote-character-save';
 let homeChoice=null;
 let updating=false;
 const cloud=globalThis.RemnantCloud?.({
- onUpdate(){checkIn?.close();updating=true;epoch++;ended=true;busy=true;battleTransition=false;},
+ onUpdate(){globalThis.RemnantMemories.stop();checkIn?.close();updating=true;epoch++;ended=true;busy=true;battleTransition=false;},
  decode:decodeSave,
  onLogin(choice){
   achievementBanners.reset(null);exploration.reset();profile=null;playingTest=creatorTest=false;homeChoice=choice;
@@ -464,7 +464,7 @@ const menus=globalThis.RemnantMenus.createMenus({cloud,profile:()=>profile,busy:
 });
 const checkIn=globalThis.RemnantCheckIn.create({
  cloud,current:()=>profile||homeChoice?.character,
- blocked:()=>updating||playingTest||openingActive||battleTransition||partyFight||busy||
+ blocked:()=>updating||playingTest||openingActive||globalThis.RemnantMemories.active||battleTransition||partyFight||busy||
   (battleLaunched&&!ended)||(profile||homeChoice?.character)?.ranked?.current?.status==='active',
  refresh:p=>{if(profile===p)menus.refresh();}
 });
@@ -530,6 +530,13 @@ async function useGift(id){
 }
 commerce=E.createUI({useGift,toggleEquipment:menus.toggleEquipment,profile:()=>profile,canEdit:()=>canEquip(),recallReason:travelBlockReason,recallStone:useRecallStone,openTestTeleport,openCompanions:()=>menus.show('companions'),openEquipment:id=>menus.openEquipment(id),changed(kind){saveProfile();if(kind==='equipment')refreshHeroStats();buildSkills();resetChoice();menus.refresh();}});
 questUI=Q.createUI({profile:()=>profile,notify,
+ playMemory(id,afterReward){
+  if(!profile||profile.quests.entries[id]?.status!=='completed'||updating||battleTransition||partyFight||battleLaunched&&!ended){
+   if(!afterReward)notify('Kết thúc trận đấu để xem hồi ức.');
+   return;
+  }
+  globalThis.RemnantMemories.play(id,afterReward,()=>notify('Chưa tải được phim. Hãy mở Hồi ức để thử lại.'));
+ },
  async confirmTime(){
   if(!cloud?.active)return;
   saveProfile();

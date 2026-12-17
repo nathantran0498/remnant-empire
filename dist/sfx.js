@@ -2163,13 +2163,30 @@ function mixer(ctx){
    }
   }
  }
- return {sync,play,event,phase,get,musicBus:bus.music};
+ return {sync,play,event,phase,get,musicBus:bus.music,bus};
 }
 let ctx,engine,disabled=false;
 // Inert source tags keep the packaged asset list in sync without preloading songs.
 const tracks=new Map(),battleSongs=new WeakMap();
 const decks=[];
-let requested='',active=null;
+let requested='',active=null,filmPlaying=false;
+// Keep the selected map and its playback position while the chapter score takes over.
+const movieSources=new WeakMap();
+function filmAudio(stems){
+ filmPlaying=!!stems;
+ if(!stems){syncMusic();return;}
+ unlock();
+ if(active){const previous=active;active=null;fadeTo(previous,0,.48);}
+ for(const track of stems){
+  const bus=track.dataset.bus;
+  if(engine&&ctx.createMediaElementSource&&location.protocol!=='file:'){
+   if(!movieSources.has(track)){
+    const source=ctx.createMediaElementSource(track);
+    source.connect(engine.bus[bus]);movieSources.set(track,source);
+   }
+  }else track.volume=settings.mute?0:settings.master*settings[bus]/10000;
+ }
+}
 function loadTracks(){
  for(const node of document.querySelector('#music-library').content.querySelectorAll('source')){
   for(const scene of node.dataset.scene.split(' '))tracks.set(scene,node.getAttribute('src'));
@@ -2183,7 +2200,7 @@ function battleTrack(battle,ranked){
  return tracks.get(battleSongs.get(battle));
 }
 function musicEnabled(){
- return engine&&!settings.mute&&settings.master&&settings.music&&!(document.hidden&&settings.quiet);
+ return !filmPlaying&&engine&&!settings.mute&&settings.master&&settings.music&&!(document.hidden&&settings.quiet);
 }
 function prepareBattleMusic(battle,ranked){
  prepareTrack(battleTrack(battle,ranked));
@@ -2451,5 +2468,5 @@ function bossCue(key,gain,pitch=1,delay=0){
  audio(m=>{node=m.play(key,null,gain,pitch,delay);});
  return node;
 }
-root.RemnantSFX={prepareBossAudio,bossCue,install,mapMusic,prepareMapMusic,prepareBattleMusic,battleMusic,stopMusic:()=>music(null),cue,footsteps,phase:(...args)=>audio(m=>m.phase(...args)),event:(...args)=>audio(m=>m.event(...args))};
+root.RemnantSFX={filmAudio,prepareBossAudio,bossCue,install,mapMusic,prepareMapMusic,prepareBattleMusic,battleMusic,stopMusic:()=>music(null),cue,footsteps,phase:(...args)=>audio(m=>m.phase(...args)),event:(...args)=>audio(m=>m.event(...args))};
 })(globalThis);
