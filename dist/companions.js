@@ -633,6 +633,11 @@ function createUI(bridge){
  function scrolls(p,id,canEdit){const E=root.RemnantEconomy;return `<section class="companion-scrolls" aria-label="Cuộn Sách Tri Thức"><div class="companion-scroll-heading"><h3>Cuộn Sách Tri Thức</h3><span>XP Đồng Hành</span></div><div class="companion-scroll-grid">${Object.values(E.KNOWLEDGE_SCROLLS).map(item=>{const count=integer(p.knowledgeScrolls?.[item.id]),reason=!canEdit?'Kết thúc giao tranh để sử dụng.':scrollUseReason(p,id,item.id),color=root.RemnantProgression.RARITIES.find(r=>r.id===item.rarity).color;return `<span class="companion-scroll-wrap" data-scroll-entry="${item.id}" tabindex="0" data-tooltip-style="item" data-tooltip-heading="${esc(item.name)}" data-tooltip="${esc(item.name)}" data-tooltip-html="${esc(E.scrollDetails(item.id)+(reason?'<p>'+esc(reason)+'</p>':''))}"><button class="companion-scroll" data-companion-scroll="${item.id}" style="--rarity:${color}" aria-label="Dùng ${item.name}, +${item.xp} XP, có ${count}" ${reason?'disabled':''}><span class="companion-scroll-art">${root.RemnantItemArt.consumable(item.id)}<b>${count}</b><small>${item.tier}</small></span><strong>+${item.xp} XP</strong></button></span>`;}).join('')}</div><p class="companion-scroll-notice" role="status" aria-live="polite">${esc(scrollNotice)}</p></section>`;}
  function focus(selector){$('#companion-content').querySelector(selector)?.focus({preventScroll:true});}
  function changed(selector){bridge.changed();render();if(selector)focus(selector);}
+ function playStory(id){
+  const films=root.RemnantMemories;
+  if(films.active||!state(bridge.profile(),id).unlocked)return;
+  films.play('ally-'+id,null,()=>bridge.notify('Chưa tải được phim. Hãy thử lại trong Hồ sơ đồng hành.'));
+ }
  function unlockButton(p,d,canEdit){
   const reason=!canEdit?'Kết thúc giao tranh để mở khóa Đồng Hành.':'Cần 1 Lệnh Bài Hiệu Triệu.';
   return `<button type="button" class="companion-unlock" data-companion-unlock="${d.id}" aria-label="Mở khóa ${esc(d.name)}" data-tooltip-style="item" data-tooltip="Lệnh Bài Hiệu Triệu" data-tooltip-html="${esc(root.RemnantEconomy.companionTokenDetails())}" ${!canEdit||!p.companionTokens?`disabled aria-description="${reason}"`:''}>Mở khóa</button>`;
@@ -697,6 +702,7 @@ function createUI(bridge){
     <nav class="hub-tabs ally-tabs">${[['profile','Hồ sơ'],['stats','Chỉ số'],['skills','Kỹ năng']].map(([id,text])=>`<button data-companion-tab="${id}" aria-pressed="${pane===id}">${text}</button>`).join('')}</nav>
     <div class="ally-layout" data-pane="${pane}">
      <section id="companion-profile" class="hub-box"><button class="ally-cover" data-portrait aria-label="Xem toàn bộ chân dung"><img class="${s.unlocked?'':'sealed'}" src="${esc(d.portrait)}" alt="${esc(d.name)}"><span>⛶</span></button>
+     ${s.unlocked&&root.RemnantMemories.has('ally-'+detail)?`<button type="button" class="ally-story" data-ally-story ${canEdit?'':'disabled'}><span aria-hidden="true">▶</span> Hồi ức · ${esc(root.RemnantCompanionStories[detail].name)}</button>`:''}
      ${progress(s)}${scrolls(p,detail,canEdit)}
      ${p.testServer?`<div class="companion-test-level"><label for="companion-test-level">Cấp thử nghiệm</label><input id="companion-test-level" type="number" min="1" max="${R.MAX_LEVEL}" step="1" value="${s.level}" inputmode="numeric" ${!canEdit?'disabled':''}><button data-companion-test-level ${!canEdit?'disabled':''}>Áp dụng</button></div>`:''}
      ${s.unlocked?'':`<p>Cần 1 Lệnh Bài Hiệu Triệu · Có ${root.RemnantEconomy.format(p.companionTokens)}.</p>`}</section>
@@ -730,6 +736,10 @@ function createUI(bridge){
   const step=event.target.closest('[data-companion-preview-step]'),cycle=event.target.closest('[data-cycle]'),group=event.target.closest('[data-roster-tab]');
   if(group){rosterTab=group.dataset.rosterTab;render();return;}
   if(cycle){const select=$('[data-companion-switch]');select.selectedIndex=(select.selectedIndex+Number(cycle.dataset.cycle)+select.length)%select.length;select.dispatchEvent(new Event('change',{bubbles:true}));return;}
+  if(event.target.closest('[data-ally-story]')){
+   if(bridge.canEdit()&&detail)playStory(detail);
+   return;
+  }
   if(event.target.closest('[data-portrait]')){const d=CATALOG[detail];root.RemnantUI.inspectPanel(d.name,`<img class="ally-full" src="${esc(d.portrait)}" alt="${esc(d.name)}">`);return;}
   if(step&&chosen){const member=state(p,detail),isBasic=chosen==='attack',max=isBasic?MAX_BASIC_RANK:MAX_SKILL_RANK,actual=isBasic?member.basicRank:member.ranks[chosen]||1;previewRank=Math.max(1,Math.min(max,(previewRank??actual)+Number(step.dataset.companionPreviewStep)));render();focus(`[data-companion-preview-step="${step.dataset.companionPreviewStep}"]`);return;}
   if(event.target.closest('[data-companion-preview-current]')){previewRank=null;render();focus('[data-companion-preview-current]');return;}
@@ -760,7 +770,12 @@ function createUI(bridge){
   else if(openLock){
    if(!bridge.canEdit())return bridge.notify('Kết thúc giao tranh để mở khóa Đồng Hành.');
    const id=openLock.dataset.companionUnlock;
-   if(unlock(p,id)){bridge.notify(`Đã mở khóa ${CATALOG[id].name}.`);changed(`[data-party="${id}"]`);}
+   if(unlock(p,id)){
+    bridge.notify(`Đã mở khóa ${CATALOG[id].name}.`);
+    changed(`[data-party="${id}"]`);
+    // Commit the unlock before loading any media. Replays never spend a token.
+    if(root.RemnantMemories.has('ally-'+id))playStory(id);
+   }
   }
   else if(join){if(!bridge.canEdit())return bridge.notify('Kết thúc giao tranh để chỉnh đội hình.');const id=join.dataset.party;if(setParty(p,p.companions.activeId===id?null:id))changed(`[data-party="${id}"]`);}
   else if(learnButton){if(bridge.canEdit()&&learn(p,learnButton.dataset.companionLearn,detail)){root.RemnantSFX?.cue('learn');chosen=learnButton.dataset.companionLearn;previewRank=null;changed(chosen==='attack'?'[data-companion-basic]':`[data-companion-skill="${chosen}"]`);}}

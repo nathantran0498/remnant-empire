@@ -4970,6 +4970,11 @@ function createUI(bridge){
  function scrolls(p,id,canEdit){const E=root.RemnantEconomy;return `<section class="companion-scrolls" aria-label="Cuộn Sách Tri Thức"><div class="companion-scroll-heading"><h3>Cuộn Sách Tri Thức</h3><span>XP Đồng Hành</span></div><div class="companion-scroll-grid">${Object.values(E.KNOWLEDGE_SCROLLS).map(item=>{const count=integer(p.knowledgeScrolls?.[item.id]),reason=!canEdit?'Kết thúc giao tranh để sử dụng.':scrollUseReason(p,id,item.id),color=root.RemnantProgression.RARITIES.find(r=>r.id===item.rarity).color;return `<span class="companion-scroll-wrap" data-scroll-entry="${item.id}" tabindex="0" data-tooltip-style="item" data-tooltip-heading="${esc(item.name)}" data-tooltip="${esc(item.name)}" data-tooltip-html="${esc(E.scrollDetails(item.id)+(reason?'<p>'+esc(reason)+'</p>':''))}"><button class="companion-scroll" data-companion-scroll="${item.id}" style="--rarity:${color}" aria-label="Dùng ${item.name}, +${item.xp} XP, có ${count}" ${reason?'disabled':''}><span class="companion-scroll-art">${root.RemnantItemArt.consumable(item.id)}<b>${count}</b><small>${item.tier}</small></span><strong>+${item.xp} XP</strong></button></span>`;}).join('')}</div><p class="companion-scroll-notice" role="status" aria-live="polite">${esc(scrollNotice)}</p></section>`;}
  function focus(selector){$('#companion-content').querySelector(selector)?.focus({preventScroll:true});}
  function changed(selector){bridge.changed();render();if(selector)focus(selector);}
+ function playStory(id){
+  const films=root.RemnantMemories;
+  if(films.active||!state(bridge.profile(),id).unlocked)return;
+  films.play('ally-'+id,null,()=>bridge.notify('Chưa tải được phim. Hãy thử lại trong Hồ sơ đồng hành.'));
+ }
  function unlockButton(p,d,canEdit){
   const reason=!canEdit?'Kết thúc giao tranh để mở khóa Đồng Hành.':'Cần 1 Lệnh Bài Hiệu Triệu.';
   return `<button type="button" class="companion-unlock" data-companion-unlock="${d.id}" aria-label="Mở khóa ${esc(d.name)}" data-tooltip-style="item" data-tooltip="Lệnh Bài Hiệu Triệu" data-tooltip-html="${esc(root.RemnantEconomy.companionTokenDetails())}" ${!canEdit||!p.companionTokens?`disabled aria-description="${reason}"`:''}>Mở khóa</button>`;
@@ -5034,6 +5039,7 @@ function createUI(bridge){
     <nav class="hub-tabs ally-tabs">${[['profile','Hồ sơ'],['stats','Chỉ số'],['skills','Kỹ năng']].map(([id,text])=>`<button data-companion-tab="${id}" aria-pressed="${pane===id}">${text}</button>`).join('')}</nav>
     <div class="ally-layout" data-pane="${pane}">
      <section id="companion-profile" class="hub-box"><button class="ally-cover" data-portrait aria-label="Xem toàn bộ chân dung"><img class="${s.unlocked?'':'sealed'}" src="${esc(d.portrait)}" alt="${esc(d.name)}"><span>⛶</span></button>
+     ${s.unlocked&&root.RemnantMemories.has('ally-'+detail)?`<button type="button" class="ally-story" data-ally-story ${canEdit?'':'disabled'}><span aria-hidden="true">▶</span> Hồi ức · ${esc(root.RemnantCompanionStories[detail].name)}</button>`:''}
      ${progress(s)}${scrolls(p,detail,canEdit)}
      ${p.testServer?`<div class="companion-test-level"><label for="companion-test-level">Cấp thử nghiệm</label><input id="companion-test-level" type="number" min="1" max="${R.MAX_LEVEL}" step="1" value="${s.level}" inputmode="numeric" ${!canEdit?'disabled':''}><button data-companion-test-level ${!canEdit?'disabled':''}>Áp dụng</button></div>`:''}
      ${s.unlocked?'':`<p>Cần 1 Lệnh Bài Hiệu Triệu · Có ${root.RemnantEconomy.format(p.companionTokens)}.</p>`}</section>
@@ -5067,6 +5073,10 @@ function createUI(bridge){
   const step=event.target.closest('[data-companion-preview-step]'),cycle=event.target.closest('[data-cycle]'),group=event.target.closest('[data-roster-tab]');
   if(group){rosterTab=group.dataset.rosterTab;render();return;}
   if(cycle){const select=$('[data-companion-switch]');select.selectedIndex=(select.selectedIndex+Number(cycle.dataset.cycle)+select.length)%select.length;select.dispatchEvent(new Event('change',{bubbles:true}));return;}
+  if(event.target.closest('[data-ally-story]')){
+   if(bridge.canEdit()&&detail)playStory(detail);
+   return;
+  }
   if(event.target.closest('[data-portrait]')){const d=CATALOG[detail];root.RemnantUI.inspectPanel(d.name,`<img class="ally-full" src="${esc(d.portrait)}" alt="${esc(d.name)}">`);return;}
   if(step&&chosen){const member=state(p,detail),isBasic=chosen==='attack',max=isBasic?MAX_BASIC_RANK:MAX_SKILL_RANK,actual=isBasic?member.basicRank:member.ranks[chosen]||1;previewRank=Math.max(1,Math.min(max,(previewRank??actual)+Number(step.dataset.companionPreviewStep)));render();focus(`[data-companion-preview-step="${step.dataset.companionPreviewStep}"]`);return;}
   if(event.target.closest('[data-companion-preview-current]')){previewRank=null;render();focus('[data-companion-preview-current]');return;}
@@ -5097,7 +5107,12 @@ function createUI(bridge){
   else if(openLock){
    if(!bridge.canEdit())return bridge.notify('Kết thúc giao tranh để mở khóa Đồng Hành.');
    const id=openLock.dataset.companionUnlock;
-   if(unlock(p,id)){bridge.notify(`Đã mở khóa ${CATALOG[id].name}.`);changed(`[data-party="${id}"]`);}
+   if(unlock(p,id)){
+    bridge.notify(`Đã mở khóa ${CATALOG[id].name}.`);
+    changed(`[data-party="${id}"]`);
+    // Commit the unlock before loading any media. Replays never spend a token.
+    if(root.RemnantMemories.has('ally-'+id))playStory(id);
+   }
   }
   else if(join){if(!bridge.canEdit())return bridge.notify('Kết thúc giao tranh để chỉnh đội hình.');const id=join.dataset.party;if(setParty(p,p.companions.activeId===id?null:id))changed(`[data-party="${id}"]`);}
   else if(learnButton){if(bridge.canEdit()&&learn(p,learnButton.dataset.companionLearn,detail)){root.RemnantSFX?.cue('learn');chosen=learnButton.dataset.companionLearn;previewRank=null;changed(chosen==='attack'?'[data-companion-basic]':`[data-companion-skill="${chosen}"]`);}}
@@ -29661,6 +29676,100 @@ root.RemnantMemoryScenes=chapters;
 })(globalThis);
 
 ;
+/* companion-stories.js */
+// Six shots per recruitment. The film player gets the name and epithet from the roster.
+globalThis.RemnantCompanionStories={
+ anastasia:{name:'Sợi chỉ dẫn đường',scenes:[
+  ['Trinh sát','Sợi dây chuông đã đứt từ mùa đông trước.','mist',.48,.4],
+  ['Trinh sát','Vậy mà tôi cứ nghe nó gọi tên mình.','veil',.5,.42],
+  ['Anastasia','Nhắm mắt lại. Nói ta nghe, anh thấy mấy cánh cửa?','mist',.55,.46],
+  ['Trinh sát','Ba… Khoan, cô vừa rút gì ra thế?','veil',.55,.5],
+  ['Anastasia','Một ý nghĩ mà ai đó đã khâu vào đầu anh.','mist',.5,.51],
+  ['Anastasia','Giữ đầu chỉ này nhé. Ta sẽ đi tìm kẻ cầm kim.','veil',.45,.42]
+ ]},
+ bruno:{name:'Món nợ của cả phố',scenes:[
+  ['Lính áp tải','Canh chừng cái rương. Cả khu phố nợ ông chủ đấy.','mist',.52,.57],
+  ['Bruno','Cả phố cơ à? Vậy thì đáng để ta xuống tận nơi.','wind',.52,.43],
+  ['Bruno','Mượn chìa một lát nhé. Trả anh cái đẹp hơn.','wind',.48,.53],
+  ['Bruno','Chà. Toàn giấy nợ… Cả tên mẹ ta cũng ở đây.','fire',.51,.57],
+  ['Bruno','Sáng mai, cả phố sẽ được ngủ nướng.','fire',.46,.55],
+  ['Bruno','Còn ngươi, cầm lấy. Kho vàng ở ngay bên cạnh!','wind',.52,.41]
+ ]},
+ carlia:{name:'Nhịp phách còn thiếu',scenes:[
+  ['Chủ quán','Đêm ấy mưa to. Đoàn lính về muộn mất một ngày.','rain',.43,.5],
+  ['Chủ quán','Họ chừa một ghế cho cậu lính đánh trống.','fire',.5,.55],
+  ['Carlia','Đến cả đàn của em cũng đứt mất một dây rồi.','wind',.52,.53],
+  ['Carlia','Các anh còn nhớ cậu ấy vào nhịp thế nào không?','fire',.48,.43],
+  ['Lính già','Hai nhịp ngắn, một nhịp dài! Nào, thêm lần nữa!','fire',.54,.5],
+  ['Carlia','Mai cho em theo với. Em nhớ nhịp của cậu ấy rồi.','fire',.48,.4]
+ ]},
+ cynthia:{name:'Lưỡi kiếm thứ hai',scenes:[
+  ['Cynthia','Ở sân tập cũ có một thanh kiếm chẳng ai rút nổi.','mist',.5,.52],
+  ['Cynthia','Ta từng mất cả mùa đông để thử, cũng như ngươi.','wind',.5,.5],
+  ['Cynthia','Rồi thầy bảo ta nghe tiếng dây cung.','wind',.52,.42],
+  ['Cynthia','Đừng quay lại. Để Tâm Kiếm của ta lo.','crystal',.47,.51],
+  ['Cynthia','Nghe thấy chưa? Hôm nay có kẻ muốn giết ngươi.','wind',.53,.53],
+  ['Cynthia','Đi tiếp đi. Từ giờ, ta sẽ trông chừng phía sau.','wind',.5,.43]
+ ]},
+ fleurdelys:{name:'Bước qua ngọn sóng',scenes:[
+  ['Người đưa thư','Nước cuốn chiếc cầu đi ngay trước mắt tôi.','spray',.49,.54],
+  ['Người đưa thư','Bên kia còn ba người. Trời sắp tối rồi!','water',.53,.46],
+  ['Fleurdelys','Tôi nghe thấy họ rồi. Xin mọi người lùi lại.','water',.45,.5],
+  ['Fleurdelys','Khi Thuỷ Ấn nở, hãy bước theo nhịp kiếm.','spray',.5,.52],
+  ['Người đưa thư','Tôi đã chạy qua sông mà chẳng ướt lá thư nào!','spray',.5,.44],
+  ['Fleurdelys','Đến lượt bạn rồi. Nắm tay tôi, ta cùng qua.','water',.54,.39]
+ ]},
+ robin:{name:'Kẻ thuê sát thủ',scenes:[
+  ['Lính gác','Ông chủ bảo cứ nhốt nó đến khi mẹ nó nộp đủ tiền.','fire',.56,.49],
+  ['Robin','Ta nhận được một đồng xu để lấy mạng ông chủ các ngươi.','mist',.51,.44],
+  ['Lính gác','Hai tên sát thủ! Đuổi theo đứa bên trái!','veil',.45,.5],
+  ['Robin','Ta luôn đi một mình. Cái kia chỉ là bóng thôi.','veil',.53,.52],
+  ['Robin','Về với mẹ đi. Bảo bà cứ giữ lại đồng xu.','fire',.48,.48],
+  ['Robin','Ta thích săn những kẻ chỉ dám ra tay với người yếu.','wind',.52,.42]
+ ]},
+ samaira:{name:'Đường chỉ của cha',scenes:[
+  ['Feitus','Tai bên này hơi lệch… Con bé có thích không nhỉ?','fire',.48,.51],
+  ['Samaira','Cha à, con vẫn mang chú chó bông cha khâu cho con.','mist',.53,.43],
+  ['Feitus','Hồn cha mắc kẹt trong này. Con có nghe thấy không?','mist',.48,.49],
+  ['Feitus','Samaira! Cúi xuống!','spray',.5,.5],
+  ['Feitus','Miễn còn hoá được Quỷ Cẩu, cha vẫn bảo vệ được con.','mist',.5,.45],
+  ['Samaira','Giá mà cha ở đây… Con muốn kể cha nghe về nó.','wind',.49,.43]
+ ]},
+ sativa:{name:'Bàn tay im lặng',scenes:[
+  ['Người lính','Muốn tìm gã dược sư ấy, cứ lần theo ánh nấm xanh.','mist',.48,.46],
+  ['Người lính','Tôi vẫn thấy tay mình. Sao nó chẳng chịu nghe lời?','mist',.55,.53],
+  ['Sativa','Nấm Ophyodyceps. Ta đã nghiên cứu nó nhiều năm rồi.','wind',.52,.42],
+  ['Sativa','Độc thần kinh cực mạnh. May cho anh, ta có thuốc giải.','wind',.51,.54],
+  ['Người lính','Ngón tay tôi… cử động lại được rồi!','mist',.51,.55],
+  ['Sativa','Dẫn ta đến nơi anh tìm thấy nó. Ta mang theo thuốc.','wind',.46,.41]
+ ]},
+ wrathnar:{name:'Người qua cổng cuối cùng',scenes:[
+  ['Lính giữ thành','Khép cổng! Quân cung đã vào tầm!','sand',.47,.45],
+  ['Dân làng','Chờ đã! Vẫn còn người ở ngoài!','wind',.55,.47],
+  ['Wrathnar','Giữ cổng mở. Ta sẽ đứng ở đây.','sand',.51,.47],
+  ['Lính giữ thành','Khiên của ngài sắp vỡ rồi!','forge',.48,.5],
+  ['Wrathnar','Đếm người đi. Đừng đếm mũi tên.','sand',.52,.48],
+  ['Wrathnar','Đủ cả rồi chứ? Tốt. Ta sẽ đi đoạn hậu.','wind',.5,.38]
+ ]},
+ zagreus:{name:'Lời đáp của sấm',scenes:[
+  ['Lính gác','Lôi Thần Talos nổi giận rồi! Cả thành tắt đèn!','rain',.55,.42],
+  ['Lính gác','Ngài là con trai thần Talos. Xin ngài cầu cha cứu lấy họ!','rain',.49,.51],
+  ['Zagreus','Ngày ấy ta đã cầu xin rồi. Cha ta đáp lại bằng im lặng.','arc',.52,.46],
+  ['Zagreus','Lần này, ta tự trả lời.','arc',.49,.5],
+  ['Lính gác','Đèn sáng rồi! Đoàn quân đã thấy đường về!','rain',.54,.51],
+  ['Zagreus','Đi thôi. Chuyện giữa ta và cha vẫn chưa xong.','arc',.46,.43]
+ ]},
+ irisha:{name:'Dấu chân trên cát',scenes:[
+  ['Người dẫn đoàn','Bão cát đã xoá cả con đường lẫn dấu chân lạc đà.','sand',.49,.5],
+  ['Người dẫn đoàn','Đến giọt dầu cuối cùng cũng hết.','sand',.51,.57],
+  ['Irisha','Ai bảo thắp lửa thì phải có dầu?','fire',.49,.43],
+  ['Irisha','Đi nào, bé con. Tìm cho ta một mạch nước.','fire',.54,.52],
+  ['Người dẫn đoàn','Dưới mỗi dấu chân, cát vẫn còn ấm.','sand',.48,.49],
+  ['Irisha','Dâu ngọt lắm. Chia ta một nửa, ta dẫn đường cho.','petals',.52,.43]
+ ]}
+};
+
+;
 /* memories.js */
 (function(root){
 'use strict';
@@ -29696,9 +29805,16 @@ for(const [key,chapter] of Object.entries(root.RemnantMemoryScenes)){
  ])||words;
  films.set(chain.ids.at(-1),{...chapter,title,cues,name:chain.name,template:document.getElementById(chapter.library)});
 }
-for(const [id,story] of Object.entries(root.RemnantBossIntro.stories)){
+function registerStory(key,story,library,credits={}){
  const cues=story.scenes.map(([speaker,text],i)=>[starts[i]+.29,(starts[i+1]||titleAt)-.15,speaker,text]);
- films.set('boss-'+id,{...story,cues,template:document.getElementById('memory-'+id)});
+ films.set(key,{...story,...credits,cues,template:document.getElementById(library)});
+}
+for(const [id,story] of Object.entries(root.RemnantBossIntro.stories)){
+ registerStory('boss-'+id,story,'memory-'+id);
+}
+for(const [id,story] of Object.entries(root.RemnantCompanionStories)){
+ const actor=root.RemnantCompanions.CATALOG[id];
+ registerStory('ally-'+id,story,'memory-ally-'+id,{title:actor.name,eyebrow:actor.role});
 }
 let images,stems,ready,run,prepared;
 const has=id=>films.has(id);
@@ -29933,7 +30049,7 @@ async function play(id,closeReward,onError,onEnd,encounter){
  const session=run={film:films.get(id),party,canSkip,onEnd,closeReward,focus:closeReward?null:document.activeElement,at:0,last:-1};
  root.RemnantUI.hideTooltip();
  dialog.setAttribute('aria-label',(encounter?'Giới thiệu · ':'Hồi ức · ')+session.film.name);
- next.querySelector('span').textContent=encounter?.eyebrow||'TIẾP THEO';
+ next.querySelector('span').textContent=encounter?.eyebrow||session.film.eyebrow||'TIẾP THEO';
  next.querySelector('strong').textContent=encounter?.title||session.film.title;
  dialog.showModal();
  pause.classList.remove('paused');pause.setAttribute('aria-label','Tạm dừng');

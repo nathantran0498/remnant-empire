@@ -2685,6 +2685,9 @@ html.battle-expanded main#battle-view{
 .ally-layout{grid-template-columns:minmax(0,1.03fr) minmax(255px,1fr) minmax(368px,1.4fr);gap:13px}
 .ally-layout .hub-box{padding:15px}
 #companion-profile{overflow:hidden}
+#companion-profile .ally-story{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 10px;margin:0 0 14px;width:100%;min-height:38px;height:auto;white-space:normal;font:600 13px/1.45 'Be Vietnam Pro',sans-serif;color:#f5d8a0;border:1px solid #997b48;border-radius:7px;background:linear-gradient(110deg,#1b302a,#344036,#1b302a)}
+#companion-profile .ally-story:is(:hover,:focus-visible){border-color:#edc680;color:#fff6dc}
+#companion-profile .ally-story span{font-size:11px;color:#eec171}
 .ally-cover{position:relative;display:block;width:calc(100% + 30px);margin:-15px -15px 16px;background:#091912;border:0;border-radius:0;padding:0}
 .ally-cover img{width:100%;display:block;aspect-ratio:3/4;object-fit:cover;object-position:center top}
 .ally-cover span{position:absolute;top:12px;right:12px;padding:4px 8px;color:white;background:#0a1412cc;border-radius:5px;font-size:20px}

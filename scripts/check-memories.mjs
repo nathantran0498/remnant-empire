@@ -5,8 +5,9 @@ import {runtimeFiles} from './runtime-assets.mjs';
 import '../dist/memory-scenes.js';
 
 import '../dist/boss-intro.js';
+import '../dist/companion-stories.js';
 
-const {J,W,P}=model();
+const {J,W,P,CP}=model();
 const films=globalThis.RemnantMemoryScenes;
 const chains=Object.entries(J.CHAINS).sort((a,b)=>a[1].number-b[1].number);
 const html=readFileSync(new URL('../dist/ROTE.html',import.meta.url),'utf8');
@@ -60,4 +61,18 @@ for(const id of bosses){
  assert.equal(intros.encounter(unit,'Test',{},true).canSkip,false);
  checkFilm({...intros.stories[id],library:'memory-'+id},id);
 }
+const stories=globalThis.RemnantCompanionStories;
+assert.deepEqual(Object.keys(stories).sort(),Object.keys(CP.CATALOG).sort());
+for(const [id,story] of Object.entries(stories)){
+ assert.ok(story.name&&story.scenes&&CP.CATALOG[id].role,id);
+ checkFilm({...story,library:'memory-ally-'+id},id);
+ const hero={name:'Recruit',level:5,classId:'Fighter',companionTokens:0};
+ assert.equal(CP.unlock(hero,id),false);
+ hero.companionTokens=2;
+ assert.equal(CP.unlock(hero,id),true);
+ assert.equal(CP.unlock(hero,id),false);
+ assert.equal(hero.companionTokens,1);
+ assert.equal(CP.state(hero,id).unlocked,true);
+}
+console.log('Recruitment films OK · '+Object.keys(stories).length+' companions');
 console.log('Memories OK · '+Object.keys(films).length+' endings · '+bosses.size+' boss intros · '+used.size+' assets · '+chains.at(-1)[0]+' reserved');

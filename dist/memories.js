@@ -32,9 +32,16 @@ for(const [key,chapter] of Object.entries(root.RemnantMemoryScenes)){
  ])||words;
  films.set(chain.ids.at(-1),{...chapter,title,cues,name:chain.name,template:document.getElementById(chapter.library)});
 }
-for(const [id,story] of Object.entries(root.RemnantBossIntro.stories)){
+function registerStory(key,story,library,credits={}){
  const cues=story.scenes.map(([speaker,text],i)=>[starts[i]+.29,(starts[i+1]||titleAt)-.15,speaker,text]);
- films.set('boss-'+id,{...story,cues,template:document.getElementById('memory-'+id)});
+ films.set(key,{...story,...credits,cues,template:document.getElementById(library)});
+}
+for(const [id,story] of Object.entries(root.RemnantBossIntro.stories)){
+ registerStory('boss-'+id,story,'memory-'+id);
+}
+for(const [id,story] of Object.entries(root.RemnantCompanionStories)){
+ const actor=root.RemnantCompanions.CATALOG[id];
+ registerStory('ally-'+id,story,'memory-ally-'+id,{title:actor.name,eyebrow:actor.role});
 }
 let images,stems,ready,run,prepared;
 const has=id=>films.has(id);
@@ -269,7 +276,7 @@ async function play(id,closeReward,onError,onEnd,encounter){
  const session=run={film:films.get(id),party,canSkip,onEnd,closeReward,focus:closeReward?null:document.activeElement,at:0,last:-1};
  root.RemnantUI.hideTooltip();
  dialog.setAttribute('aria-label',(encounter?'Giới thiệu · ':'Hồi ức · ')+session.film.name);
- next.querySelector('span').textContent=encounter?.eyebrow||'TIẾP THEO';
+ next.querySelector('span').textContent=encounter?.eyebrow||session.film.eyebrow||'TIẾP THEO';
  next.querySelector('strong').textContent=encounter?.title||session.film.title;
  dialog.showModal();
  pause.classList.remove('paused');pause.setAttribute('aria-label','Tạm dừng');
