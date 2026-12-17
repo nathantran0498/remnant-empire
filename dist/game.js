@@ -470,7 +470,7 @@ const checkIn=globalThis.RemnantCheckIn.create({
  refresh:p=>{if(profile===p)menus.refresh();}
 });
 let openingGift=false;
-async function useGift(id){
+async function useGift(id,quantity=1){
  const gifts=globalThis.RemnantCheckIn,p=profile;
  if(!p||!gifts.amount(p,id))return;
  if(!canEquip())return notify('Hãy kết thúc trận hoặc bỏ sẵn sàng trước khi dùng vật phẩm.');
@@ -506,26 +506,21 @@ async function useGift(id){
   if(!P.resetSkills(p,'stone'))return;
   refreshHeroStats();buildSkills();resetChoice();notify('Đã hoàn toàn bộ điểm kỹ năng.');
  }else{
-  if(openingGift)return;
-  let reward;
-  if(p.testServer)reward=gifts.open(p,id);
-  else{
-   openingGift=true;
-   try{
-    const result=await cloud.prize(p,id);
-    if(profile!==p||!canEquip()||!gifts.amount(p,id))return;
-    reward=gifts.applyPrize(p,id,result);
-    saveProfile();
-    if(!await cloud.flush()){
-     menus.refresh();commerce.inventory();
-     return notify('Đang chờ máy chủ xác nhận phần thưởng.');
-    }
-    if(profile!==p)return;
-   }catch{return notify('Chưa thể xác nhận quà. Thử lại khi kết nối ổn định.');}
-   finally{openingGift=false;}
-  }
-  if(!reward)return notify('Chưa thể mở vật phẩm.');
-  sound.cue(id==='chest'?'chestDivine':'pickup');notify('Nhận được '+reward);
+  if(openingGift||updating||!Number.isInteger(quantity)||quantity<1||quantity>gifts.openLimit(p,id))return;
+  openingGift=true;
+  try{
+   const prizes=p.testServer?Array.from({length:quantity},()=>gifts.rollPrize(p,id)):await cloud.prize(p,id,quantity);
+   if(updating||profile!==p||!canEquip())return;
+   const rows=gifts.applyPrizes(p,id,quantity,prizes);
+   if(!rows)return notify('Chưa thể nhận đủ quà. Hãy kiểm tra số lượng trong túi.');
+   saveProfile();menus.refresh();commerce.inventory();
+   if(!p.testServer&&!await cloud.flush())return notify('Đang chờ máy chủ xác nhận phần thưởng.');
+   if(profile!==p)return;
+   sound.cue(id==='chest'?'chestDivine':'pickup');
+   gifts.showPrizes(id,quantity,rows);
+  }catch(err){console.error(err);notify('Chưa thể xác nhận quà. Thử lại khi kết nối ổn định.');}
+  finally{openingGift=false;}
+  return;
  }
  saveProfile();menus.refresh();commerce.inventory();
 }

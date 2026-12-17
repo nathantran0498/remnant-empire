@@ -424,45 +424,64 @@ alter table rote_private.seats add column if not exists claimed jsonb not null d
 
 -- A retry always returns the same roll, even after reconnecting. The reservation
 -- is consumed by the save trigger, in the same transaction as payment and loot.
-create or replace function public.rote_prize(box text,expected_revision bigint)
+-- One pending queue per player and box. A retry, even for a smaller
+-- quantity, can never discard a roll or select a different prefix.
+create or replace function public.rote_prizes(box text,expected_revision bigint,quantity integer)
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare
- me uuid:=auth.uid(); c jsonb; prize jsonb; dice int:=floor(random()*100);
- kind text; item text; n int:=1; choices jsonb; prefix text; lvl text;
+ me uuid:=auth.uid(); c jsonb; queue jsonb; dice int; owned int;
+ kind text; item text; n int; choices jsonb; prefix text; lvl text;
 begin
+ if me is null or box is null or box not in ('gift','chest') or quantity is null or quantity not between 1 and 50
+  then raise exception 'invalid_bag';end if;
  select s.save_data->'character' into strict c from public.rote_saves s
  join rote_private.game_sessions g on g.player=s.user_id
  join rote_private.game_release r on r.build=g.build
  where s.user_id=me and s.revision=expected_revision and g.sid=(auth.jwt()->>'session_id')::uuid
  for update of s;
- if box not in ('gift','chest') or coalesce((c->'gifts'->>box)::int,0)<1 then raise exception 'missing_bag';end if;
- select result into prize from rote_private.prizes where player=me and bag=box;
- if found then return prize;end if;
+ owned:=coalesce((c->'gifts'->>box)::int,0);
+ if owned<quantity or (quantity>1 and owned<10) then raise exception 'missing_bag';end if;
+ select result into queue from rote_private.prizes where player=me and bag=box;
+ if not found then queue:='[]';
+ elsif jsonb_typeof(queue)='object' then queue:=jsonb_build_array(queue);end if;
  lvl:=lpad(c->>'level',3,'0');
- if box='gift' then
-  if dice<25 then kind:='coins';n:=500+floor(random()*501);
-  elsif dice<50 then kind:='scroll';item:='knowledge-scroll-'||(1+floor(random()*2))::text;n:=1+floor(random()*3);
-  elsif dice<53 then kind:='gifts';item:='chest';
-  elsif dice<65 then
-   kind:='gear';prefix:='drop:'||(c->>'classId')||case when random()<.25 then ':Rare:' else ':Uncommon:' end;
-  elsif dice<80 then kind:='recall';n:=1+floor(random()*3);
-  else kind:='item';prefix:='potion:';n:=1+floor(random()*3);end if;
-  if prefix is not null then
-   select data into strict choices from rote_private.rules where key between prefix||'000' and prefix||lvl order by key desc limit 1;
+ while jsonb_array_length(queue)<quantity loop
+  dice:=floor(random()*100);n:=1;item:=null;prefix:=null;choices:=null;
+  if box='gift' then
+   if dice<25 then kind:='coins';n:=500+floor(random()*501);
+   elsif dice<50 then kind:='scroll';item:='knowledge-scroll-'||(1+floor(random()*2))::text;n:=1+floor(random()*3);
+   elsif dice<53 then kind:='gifts';item:='chest';
+   elsif dice<65 then
+    kind:='gear';prefix:='drop:'||(c->>'classId')||case when random()<.25 then ':Rare:' else ':Uncommon:' end;
+   elsif dice<80 then kind:='recall';n:=1+floor(random()*3);
+   else kind:='item';prefix:='potion:';n:=1+floor(random()*3);end if;
+   if prefix is not null then
+    select data into strict choices from rote_private.rules where key between prefix||'000' and prefix||lvl order by key desc limit 1;
+   end if;
+  else
+   if dice<30 then kind:='material';item:=case when dice<15 then 'tomb-token' else 'nightmoon-token' end;n:=1+floor(random()*3);
+   elsif dice<50 then kind:='scroll';item:=case when dice<42 then 'knowledge-scroll-3' else 'knowledge-scroll-4' end;n:=1+floor(random()*2);
+   elsif dice<65 then kind:='coins';n:=2000+floor(random()*3001);
+   elsif dice<77 then kind:='material';select data into strict choices from rote_private.rules where key='materials';n:=1+floor(random()*3);
+   elsif dice<92 then kind:='gifts';item:='shard';n:=1+floor(random()*3);
+   else kind:='gifts';item:=case when dice<97 then 'reset' else 'rename' end;end if;
   end if;
- else
-  if dice<30 then kind:='material';item:=case when dice<15 then 'tomb-token' else 'nightmoon-token' end;n:=1+floor(random()*3);
-  elsif dice<50 then kind:='scroll';item:=case when dice<42 then 'knowledge-scroll-3' else 'knowledge-scroll-4' end;n:=1+floor(random()*2);
-  elsif dice<65 then kind:='coins';n:=2000+floor(random()*3001);
-  elsif dice<77 then kind:='material';select data into strict choices from rote_private.rules where key='materials';n:=1+floor(random()*3);
-  elsif dice<92 then kind:='gifts';item:='shard';n:=1+floor(random()*3);
-  else kind:='gifts';item:=case when dice<97 then 'reset' else 'rename' end;end if;
- end if;
- if choices is not null then item:=choices->>floor(random()*jsonb_array_length(choices))::int;end if;
- prize:=jsonb_build_object('kind',kind,'id',item,'amount',n);
- insert into rote_private.prizes values(me,box,prize);
- return prize;
+  if choices is not null then item:=choices->>floor(random()*jsonb_array_length(choices))::int;end if;
+  if item is null and kind not in ('coins','recall') then raise exception 'missing_reward';end if;
+  queue:=queue||jsonb_build_object('kind',kind,'id',item,'amount',n);
+ end loop;
+ insert into rote_private.prizes(player,bag,result) values(me,box,queue)
+ on conflict(player,bag) do update set result=excluded.result;
+ return (select jsonb_agg(value order by ord) from jsonb_array_elements(queue) with ordinality as a(value,ord)
+         where ord<=quantity);
 end $$;
+revoke all on function public.rote_prizes(text,bigint,integer) from public,anon;
+grant execute on function public.rote_prizes(text,bigint,integer) to authenticated;
+
+create or replace function public.rote_prize(box text,expected_revision bigint)
+returns jsonb language sql security invoker set search_path='' as $$
+ select public.rote_prizes(box,expected_revision,1)->0
+$$;
 revoke all on function public.rote_prize(text,bigint) from public,anon;
 grant execute on function public.rote_prize(text,bigint) to authenticated;
 
@@ -481,7 +500,7 @@ create or replace function rote_private.validate_economy() returns trigger
 language plpgsql security definer set search_path=pg_catalog,rote_private as $$
 declare
  c jsonb:=new.save_data->'character'; p jsonb:='{}'; delta bigint; cash bigint:=0;
- g jsonb:=coalesce(c->'gifts','{}'); prev jsonb; box text; prize jsonb; item text;
+ g jsonb:=coalesce(c->'gifts','{}'); prev jsonb; box text; prize jsonb; item text; queue jsonb; used int; total_opened int:=0;
  n int; keyname text; q record; allowance jsonb:='{}'; tokens bigint:=0; tm bigint:=0; nm bigint:=0;
  xp bigint:=0; earned bigint; scrolls int:=0; xp_table jsonb; thresholds jsonb;
  supplies bigint:=0; raw_amount bigint:=0; recall bigint:=0; raw_spent bigint:=0;
@@ -532,22 +551,34 @@ begin
  foreach box in array array['gift','chest'] loop
   n:=qty(prev->box)+qty(allowance->box)-qty(g->box);
   if n=0 then continue;end if;
-  if n<>1 then raise exception 'invalid_bag';end if;
-  delete from prizes where player=new.user_id and bag=box returning prizes.result into prize;
+  used:=n;total_opened:=total_opened+used;
+  if total_opened>50 or used not between 1 and 50 or used>qty(prev->box) or (used>1 and qty(prev->box)<10)
+   then raise exception 'invalid_bag';end if;
+  delete from prizes where player=new.user_id and bag=box returning prizes.result into queue;
   if not found then raise exception 'missing_prize';end if;
-  item:=prize->>'id';n:=qty(prize->'amount');
-  case prize->>'kind'
-   when 'recall' then recall:=recall+n;
-   when 'item' then supplies:=supplies+n;
-   when 'gear' then gear:=gear+1;
-   when 'scroll' then scrolls:=scrolls+n;
-   when 'coins' then cash:=cash+n;
-   when 'gifts' then allowance:=allowance||jsonb_build_object(item,n);
-   when 'material' then
-    raw_amount:=raw_amount+n;
-    if item='tomb-token' then tm:=tm+n;elsif item='nightmoon-token' then nm:=nm+n;end if;
-   else null;
-  end case;
+  if jsonb_typeof(queue)='object' then queue:=jsonb_build_array(queue);end if;
+  if used>jsonb_array_length(queue) then raise exception 'missing_prize';end if;
+  for i in 0..used-1 loop
+   prize:=queue->i;
+   item:=prize->>'id';n:=qty(prize->'amount');
+   case prize->>'kind'
+    when 'recall' then recall:=recall+n;
+    when 'item' then supplies:=supplies+n;
+    when 'gear' then gear:=gear+1;
+    when 'scroll' then scrolls:=scrolls+n;
+    when 'coins' then cash:=cash+n;
+    when 'gifts' then allowance:=allowance||jsonb_build_object(item,qty(allowance->item)+n);
+    when 'material' then
+     raw_amount:=raw_amount+n;
+     if item='tomb-token' then tm:=tm+n;elsif item='nightmoon-token' then nm:=nm+n;end if;
+    else null;
+   end case;
+  end loop;
+  if used<jsonb_array_length(queue) then
+   insert into prizes(player,bag,result)
+   select new.user_id,box,jsonb_agg(value order by ord)
+    from jsonb_array_elements(queue) with ordinality as a(value,ord) where ord>used;
+  end if;
  end loop;
  foreach item in array array['reset','rename','shard'] loop
   n:=qty(prev->item)+qty(allowance->item)-qty(g->item);

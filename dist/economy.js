@@ -711,14 +711,16 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const $=s=>document.qu
   const worn=gear&&!i.equipped&&P.equippedItems(p).find(g=>g.slot===i.slot);
   const attach=i&&ITEMS[i.id]&&i.kind==='consumable';
   const reason=gear?P.equipReason(gear,p)||(!bridge.canEdit()?'Kết thúc giao tranh để thay trang bị.':''):i?.recallStone?bridge.recallReason?.()||recallUseReason(p):i?.omniTeleport?bridge.recallReason?.():i?.useReason;
-  const label=gear?(i.equipped?'Tháo trang bị':'Trang bị'):i?.gift?(i.id==='shard'?'':['gift','chest'].includes(i.id)?'Mở':'Sử dụng'):i?.omniTeleport?'Dịch chuyển':i?.recallStone?'Hồi thành':i?.companionToken||i?.knowledgeScroll?'Đồng hành →':attach?'Gắn vào ô '+[7,8,9,0][chosenSlot]:'';
-  const action=label?`<button class="primary" data-bag-action ${reason?'disabled':''}>${label}</button>`:'';
+  const many=i?.gift&&root.RemnantCheckIn.openLimit(p,i.id)>1;
+  const label=many?'Mở 1':gear?(i.equipped?'Tháo trang bị':'Trang bị'):i?.gift?(i.id==='shard'?'':['gift','chest'].includes(i.id)?'Mở':'Sử dụng'):i?.omniTeleport?'Dịch chuyển':i?.recallStone?'Hồi thành':i?.companionToken||i?.knowledgeScroll?'Đồng hành →':attach?'Gắn vào ô '+[7,8,9,0][chosenSlot]:'';
+  const batch=many?'<button data-bag-many class="primary">Mở nhiều</button>':'';
+  const action=label?`<button class="${many?'':'primary'}" data-bag-action ${reason?'disabled':''}>${label}</button>`:'';
   panel.innerHTML=i?`<div class="hub-tools"><h3>Chi tiết vật phẩm</h3><button data-star aria-label="Yêu thích" aria-pressed="${stars.has(i.key)}">${stars.has(i.key)?'★':'☆'}</button></div>${i.html}
    ${worn?`<button class="bag-worn" data-compare>${I.gear(worn)}<span><small>Đang trang bị</small>${esc(worn.name)}</span> ›</button>`:''}
    ${attach?`<h3>Chọn ô chiến đấu</h3><div class="bag-pick">${slots()}</div><p>Các ô cùng loại dùng chung số lượng.</p>`:''}
    ${i.gift&&i.id==='shard'?'<p>Đổi 20 mảnh tại Anderson hoặc Petersen.</p>':''}
    <footer>${reason?'<p>'+esc(reason)+'</p>':''}<div class="hub-tools"><span>Trong túi ×${format(i.count)}</span>${i.price?'<b>'+format(i.price)+' Relz / món</b>':'Không thể bán'}</div>
-   <div class="hub-tools">${gear&&i.classes.includes(p.classId)?`<button data-inspect-gear>Quản lý</button>${worn?'<button data-compare>So sánh</button>':''}`:''}${action}</div></footer>`:'<h3>Chi tiết vật phẩm</h3><p>Chọn một vật phẩm trong túi.</p>';
+   <div class="hub-tools">${gear&&i.classes.includes(p.classId)?`<button data-inspect-gear>Quản lý</button>${worn?'<button data-compare>So sánh</button>':''}`:''}${action}${batch}</div></footer>`:'<h3>Chi tiết vật phẩm</h3><p>Chọn một vật phẩm trong túi.</p>';
   function use(){
    if(!i||reason)return;
    if(gear)bridge.toggleEquipment(i.id,i.slot);
@@ -739,7 +741,10 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const $=s=>document.qu
    else if('compare' in d){
     const modal=U.inspectPanel('So sánh trang bị',`<div class="bag-compare"><section><h3>Đang mặc</h3>${gearHTML(worn)}</section><section><h3>Đang chọn</h3>${i.html}</section></div>${action}`);
     modal.querySelector('[data-bag-action]').onclick=()=>{modal.close();use();};return;
-   }else if('bagAction' in d)return use();
+   }else if('bagMany' in d&&many)return root.RemnantCheckIn.chooseQuantity(p,i.id,n=>{
+    if(p===bridge.profile())bridge.useGift(i.id,n);
+   });
+   else if('bagAction' in d)return use();
    else if('inspectGear' in d)return bridge.openEquipment(i.id);
    else if('equipItemSlot' in d)chosenSlot=Number(d.equipItemSlot);
    else if(b===remove){assign(p,chosenSlot,null);return bridge.changed();}
@@ -1001,5 +1006,5 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const $=s=>document.qu
   render();
  }
  return {inventory,shop,tombExchange,crafting,disassembly,enhancement,preparation};}
-root.RemnantEconomy={TOMB_BATTLE,MINIBOSS_GEAR_COUNT,OMNI_TELEPORT_ITEM,testTeleportDestinations,omniTeleportDetails,materialSellPrice,FOODS,COOKING_DROPS,PREPARATION_RECIPES,preparationUnlocked,preparationReason,prepare,tombChestLoot,tombBattleLoot,tombExchangeRequirements,exchangeTombGear,grantLoot,lootHTML,COACH_FARE,RECALL_ITEM,COMPANION_TOKEN,awardStarterToken,companionTokenDetails,recallTarget,recallUseReason,coachTravelReason,recallDetails,KNOWLEDGE_SCROLLS,SCROLL_DROP_RATES,scrollDrops,addScrolls,scrollDetails,ITEMS,MATERIAL_PRICES,COMBINE_COSTS,COMBINE_RECIPES,combineReason,combine,CRAFT_RARITIES,CRAFT_LEVEL_GROUPS,CRAFT_COSTS,craftRecipes,weaponRecipes,TRANSFER_COST,refine,refundFor,enhancementPreview,enhanceReason,enhance,transferReason,transferEnhancement,DISASSEMBLY_TIERS,disassemblyMaterials,disassembleReason,disassemble,craftChances,craftReason,craft,MATERIAL_DROPS,materialDrops,materialDetails,MAX_RELZ,normalize,format,walletHTML,itemHTML,gearHTML,gearSellPrice,NORMAL_GEAR_DROP_CHANCE,NORMAL_LOOT,MINIBOSS_LOOT,equipmentDropPool,equipmentDrops,minibossDrops,minibossLootSummary,buy,buyGear,sell,itemUseReason,assign,ability,consume,reward,inventoryEntries,createUI};
+root.RemnantEconomy={MAX_COUNT,TOMB_BATTLE,MINIBOSS_GEAR_COUNT,OMNI_TELEPORT_ITEM,testTeleportDestinations,omniTeleportDetails,materialSellPrice,FOODS,COOKING_DROPS,PREPARATION_RECIPES,preparationUnlocked,preparationReason,prepare,tombChestLoot,tombBattleLoot,tombExchangeRequirements,exchangeTombGear,grantLoot,lootHTML,COACH_FARE,RECALL_ITEM,COMPANION_TOKEN,awardStarterToken,companionTokenDetails,recallTarget,recallUseReason,coachTravelReason,recallDetails,KNOWLEDGE_SCROLLS,SCROLL_DROP_RATES,scrollDrops,addScrolls,scrollDetails,ITEMS,MATERIAL_PRICES,COMBINE_COSTS,COMBINE_RECIPES,combineReason,combine,CRAFT_RARITIES,CRAFT_LEVEL_GROUPS,CRAFT_COSTS,craftRecipes,weaponRecipes,TRANSFER_COST,refine,refundFor,enhancementPreview,enhanceReason,enhance,transferReason,transferEnhancement,DISASSEMBLY_TIERS,disassemblyMaterials,disassembleReason,disassemble,craftChances,craftReason,craft,MATERIAL_DROPS,materialDrops,materialDetails,MAX_RELZ,normalize,format,walletHTML,itemHTML,gearHTML,gearSellPrice,NORMAL_GEAR_DROP_CHANCE,NORMAL_LOOT,MINIBOSS_LOOT,equipmentDropPool,equipmentDrops,minibossDrops,minibossLootSummary,buy,buyGear,sell,itemUseReason,assign,ability,consume,reward,inventoryEntries,createUI};
 })(globalThis);

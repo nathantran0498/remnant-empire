@@ -289,11 +289,11 @@ globalThis.RemnantCloud = function({decode,onLogin,onCreate,onUpdate,onDailySave
   if(failure)throw failure;
   return result;
  }
- async function prize(character,box){
+ async function prize(character,box,quantity){
   save(character);
   if(!session||!await flush()||blocked||pending||writing)throw Error('save');
   await authorize();
-  return api('/rest/v1/rpc/rote_prize',{box,expected_revision:revision},session.access_token);
+  return api('/rest/v1/rpc/rote_prizes',{box,quantity,expected_revision:revision},session.access_token);
  }
  async function send(entry){
   const {snapshot,writeId}=entry;

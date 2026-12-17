@@ -2817,14 +2817,16 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const $=s=>document.qu
   const worn=gear&&!i.equipped&&P.equippedItems(p).find(g=>g.slot===i.slot);
   const attach=i&&ITEMS[i.id]&&i.kind==='consumable';
   const reason=gear?P.equipReason(gear,p)||(!bridge.canEdit()?'Kết thúc giao tranh để thay trang bị.':''):i?.recallStone?bridge.recallReason?.()||recallUseReason(p):i?.omniTeleport?bridge.recallReason?.():i?.useReason;
-  const label=gear?(i.equipped?'Tháo trang bị':'Trang bị'):i?.gift?(i.id==='shard'?'':['gift','chest'].includes(i.id)?'Mở':'Sử dụng'):i?.omniTeleport?'Dịch chuyển':i?.recallStone?'Hồi thành':i?.companionToken||i?.knowledgeScroll?'Đồng hành →':attach?'Gắn vào ô '+[7,8,9,0][chosenSlot]:'';
-  const action=label?`<button class="primary" data-bag-action ${reason?'disabled':''}>${label}</button>`:'';
+  const many=i?.gift&&root.RemnantCheckIn.openLimit(p,i.id)>1;
+  const label=many?'Mở 1':gear?(i.equipped?'Tháo trang bị':'Trang bị'):i?.gift?(i.id==='shard'?'':['gift','chest'].includes(i.id)?'Mở':'Sử dụng'):i?.omniTeleport?'Dịch chuyển':i?.recallStone?'Hồi thành':i?.companionToken||i?.knowledgeScroll?'Đồng hành →':attach?'Gắn vào ô '+[7,8,9,0][chosenSlot]:'';
+  const batch=many?'<button data-bag-many class="primary">Mở nhiều</button>':'';
+  const action=label?`<button class="${many?'':'primary'}" data-bag-action ${reason?'disabled':''}>${label}</button>`:'';
   panel.innerHTML=i?`<div class="hub-tools"><h3>Chi tiết vật phẩm</h3><button data-star aria-label="Yêu thích" aria-pressed="${stars.has(i.key)}">${stars.has(i.key)?'★':'☆'}</button></div>${i.html}
    ${worn?`<button class="bag-worn" data-compare>${I.gear(worn)}<span><small>Đang trang bị</small>${esc(worn.name)}</span> ›</button>`:''}
    ${attach?`<h3>Chọn ô chiến đấu</h3><div class="bag-pick">${slots()}</div><p>Các ô cùng loại dùng chung số lượng.</p>`:''}
    ${i.gift&&i.id==='shard'?'<p>Đổi 20 mảnh tại Anderson hoặc Petersen.</p>':''}
    <footer>${reason?'<p>'+esc(reason)+'</p>':''}<div class="hub-tools"><span>Trong túi ×${format(i.count)}</span>${i.price?'<b>'+format(i.price)+' Relz / món</b>':'Không thể bán'}</div>
-   <div class="hub-tools">${gear&&i.classes.includes(p.classId)?`<button data-inspect-gear>Quản lý</button>${worn?'<button data-compare>So sánh</button>':''}`:''}${action}</div></footer>`:'<h3>Chi tiết vật phẩm</h3><p>Chọn một vật phẩm trong túi.</p>';
+   <div class="hub-tools">${gear&&i.classes.includes(p.classId)?`<button data-inspect-gear>Quản lý</button>${worn?'<button data-compare>So sánh</button>':''}`:''}${action}${batch}</div></footer>`:'<h3>Chi tiết vật phẩm</h3><p>Chọn một vật phẩm trong túi.</p>';
   function use(){
    if(!i||reason)return;
    if(gear)bridge.toggleEquipment(i.id,i.slot);
@@ -2845,7 +2847,10 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const $=s=>document.qu
    else if('compare' in d){
     const modal=U.inspectPanel('So sánh trang bị',`<div class="bag-compare"><section><h3>Đang mặc</h3>${gearHTML(worn)}</section><section><h3>Đang chọn</h3>${i.html}</section></div>${action}`);
     modal.querySelector('[data-bag-action]').onclick=()=>{modal.close();use();};return;
-   }else if('bagAction' in d)return use();
+   }else if('bagMany' in d&&many)return root.RemnantCheckIn.chooseQuantity(p,i.id,n=>{
+    if(p===bridge.profile())bridge.useGift(i.id,n);
+   });
+   else if('bagAction' in d)return use();
    else if('inspectGear' in d)return bridge.openEquipment(i.id);
    else if('equipItemSlot' in d)chosenSlot=Number(d.equipItemSlot);
    else if(b===remove){assign(p,chosenSlot,null);return bridge.changed();}
@@ -3107,7 +3112,7 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const $=s=>document.qu
   render();
  }
  return {inventory,shop,tombExchange,crafting,disassembly,enhancement,preparation};}
-root.RemnantEconomy={TOMB_BATTLE,MINIBOSS_GEAR_COUNT,OMNI_TELEPORT_ITEM,testTeleportDestinations,omniTeleportDetails,materialSellPrice,FOODS,COOKING_DROPS,PREPARATION_RECIPES,preparationUnlocked,preparationReason,prepare,tombChestLoot,tombBattleLoot,tombExchangeRequirements,exchangeTombGear,grantLoot,lootHTML,COACH_FARE,RECALL_ITEM,COMPANION_TOKEN,awardStarterToken,companionTokenDetails,recallTarget,recallUseReason,coachTravelReason,recallDetails,KNOWLEDGE_SCROLLS,SCROLL_DROP_RATES,scrollDrops,addScrolls,scrollDetails,ITEMS,MATERIAL_PRICES,COMBINE_COSTS,COMBINE_RECIPES,combineReason,combine,CRAFT_RARITIES,CRAFT_LEVEL_GROUPS,CRAFT_COSTS,craftRecipes,weaponRecipes,TRANSFER_COST,refine,refundFor,enhancementPreview,enhanceReason,enhance,transferReason,transferEnhancement,DISASSEMBLY_TIERS,disassemblyMaterials,disassembleReason,disassemble,craftChances,craftReason,craft,MATERIAL_DROPS,materialDrops,materialDetails,MAX_RELZ,normalize,format,walletHTML,itemHTML,gearHTML,gearSellPrice,NORMAL_GEAR_DROP_CHANCE,NORMAL_LOOT,MINIBOSS_LOOT,equipmentDropPool,equipmentDrops,minibossDrops,minibossLootSummary,buy,buyGear,sell,itemUseReason,assign,ability,consume,reward,inventoryEntries,createUI};
+root.RemnantEconomy={MAX_COUNT,TOMB_BATTLE,MINIBOSS_GEAR_COUNT,OMNI_TELEPORT_ITEM,testTeleportDestinations,omniTeleportDetails,materialSellPrice,FOODS,COOKING_DROPS,PREPARATION_RECIPES,preparationUnlocked,preparationReason,prepare,tombChestLoot,tombBattleLoot,tombExchangeRequirements,exchangeTombGear,grantLoot,lootHTML,COACH_FARE,RECALL_ITEM,COMPANION_TOKEN,awardStarterToken,companionTokenDetails,recallTarget,recallUseReason,coachTravelReason,recallDetails,KNOWLEDGE_SCROLLS,SCROLL_DROP_RATES,scrollDrops,addScrolls,scrollDetails,ITEMS,MATERIAL_PRICES,COMBINE_COSTS,COMBINE_RECIPES,combineReason,combine,CRAFT_RARITIES,CRAFT_LEVEL_GROUPS,CRAFT_COSTS,craftRecipes,weaponRecipes,TRANSFER_COST,refine,refundFor,enhancementPreview,enhanceReason,enhance,transferReason,transferEnhancement,DISASSEMBLY_TIERS,disassemblyMaterials,disassembleReason,disassemble,craftChances,craftReason,craft,MATERIAL_DROPS,materialDrops,materialDetails,MAX_RELZ,normalize,format,walletHTML,itemHTML,gearHTML,gearSellPrice,NORMAL_GEAR_DROP_CHANCE,NORMAL_LOOT,MINIBOSS_LOOT,equipmentDropPool,equipmentDrops,minibossDrops,minibossLootSummary,buy,buyGear,sell,itemUseReason,assign,ability,consume,reward,inventoryEntries,createUI};
 })(globalThis);
 
 ;
@@ -25869,11 +25874,11 @@ globalThis.RemnantCloud = function({decode,onLogin,onCreate,onUpdate,onDailySave
   if(failure)throw failure;
   return result;
  }
- async function prize(character,box){
+ async function prize(character,box,quantity){
   save(character);
   if(!session||!await flush()||blocked||pending||writing)throw Error('save');
   await authorize();
-  return api('/rest/v1/rpc/rote_prize',{box,expected_revision:revision},session.access_token);
+  return api('/rest/v1/rpc/rote_prizes',{box,quantity,expected_revision:revision},session.access_token);
  }
  async function send(entry){
   const {snapshot,writeId}=entry;
@@ -26218,59 +26223,122 @@ function exchangeUI(body,p,back,save){
  trade.onclick=()=>{if(exchange(p)){save();exchangeUI(body,p,back,save);}};
  exit.onclick=back;
 }
-function open(p,id,random=Math.random){
+function openLimit(p,id){
+ if(id!=='gift'&&id!=='chest')return 0;
+ const count=amount(p,id);
+ return count<10?Math.min(count,1):Math.min(count,50);
+}
+function rollPrize(p,id,random=Math.random){
  if(!['gift','chest'].includes(id)||!amount(p,id))return '';
  const W=root.RemnantWorld,roll=(a,b)=>root.RemnantRules.rollInt(a,b,random),pick=a=>a[roll(0,a.length-1)];
  const weights=id==='gift'?{coins:25,scroll:25,chest:3,gear:12,recall:15,potion:20}:
   {tomb:15,silver:15,scroll3:12,scroll4:8,coins:15,material:12,shard:15,reset:5,rename:3};
  let ticket=roll(1,100);
  const type=Object.keys(weights).find(k=>(ticket-=weights[k])<=0);
- let n=1,name,drop;
- if(type==='coins'){
-  const sum=id==='gift'?roll(500,1000):roll(2000,5000);
-  E.grantLoot(p,[],sum);name=E.format(sum)+' Relz';
- }else if(type==='gear'){
+ if(type==='coins')return {kind:'coins',amount:id==='gift'?roll(500,1000):roll(2000,5000)};
+ if(type==='gear'){
   const pool=t=>E.equipmentDropPool(p.level,t).filter(i=>i.classes.includes(p.classId));
   const tier=roll(1,4)===1?'Rare':'Uncommon',a=pool(tier);
   const i=pick(a.length?a:pool(tier==='Rare'?'Uncommon':'Rare'));
-  if(!i)return '';
-  drop={kind:'gear',id:i.id};name=i.name+' · Lv.'+i.requiredLevel+' · '+i.rarity;
- }else if(type==='recall'){
-  n=roll(1,3);p.recallStones=(p.recallStones||0)+n;name=E.RECALL_ITEM.name;
- }else if(type==='potion'){
+  return {kind:'gear',id:i?.id,amount:1};
+ }
+ if(type==='recall')return {kind:'recall',amount:roll(1,3)};
+ if(type==='potion'){
   const list=Object.values(E.ITEMS).filter(i=>!i.food&&(i.requiredLevel||1)<=p.level);
   const tier=Math.max(...list.map(i=>i.requiredLevel||1)),i=pick(list.filter(i=>(i.requiredLevel||1)===tier));
-  n=roll(1,3);drop={kind:'item',id:i.id};name=i.name;
- }else if(type.startsWith('scroll')){
+  return {kind:'item',id:i.id,amount:roll(1,3)};
+ }
+ if(type.startsWith('scroll')){
   const key='knowledge-scroll-'+(type==='scroll'?roll(1,2):type.slice(-1));
-  n=roll(1,id==='gift'?3:2);drop={kind:'scroll',id:key};name=E.KNOWLEDGE_SCROLLS[key].name;
- }else if(['material','tomb','silver'].includes(type)){
+  return {kind:'scroll',id:key,amount:roll(1,id==='gift'?3:2)};
+ }
+ if(['material','tomb','silver'].includes(type)){
   const key=type==='material'?pick(Object.keys(W.MATERIALS).filter(k=>W.MATERIALS[k].tier===4)):
    type==='tomb'?W.TOMB_TOKEN:W.NIGHTMOON_TOKEN;
-  n=roll(1,3);drop={kind:'material',id:key};name=W.MATERIALS[key].name;
- }else{
-  if(type==='shard')n=roll(1,3);
-  add(p,type,n);name=items[type][0];
+  return {kind:'material',id:key,amount:roll(1,3)};
  }
- if(drop)E.grantLoot(p,[{...drop,amount:n}]);
- add(p,id,-1);
- return name+(n>1?' ×'+n:'');
+ return {kind:'gifts',id:type,amount:type==='shard'?roll(1,3):1};
 }
-function applyPrize(p,box,{kind,id,amount:n}){
- if(!['gift','chest'].includes(box)||!amount(p,box)||!Number.isSafeInteger(n)||n<1)return '';
- let name;
- if(kind==='coins'){E.grantLoot(p,[],n);name=E.format(n)+' Relz';}
- else if(kind==='gifts'){add(p,id,n);name=items[id][0];}
- else if(kind==='recall'){p.recallStones=(p.recallStones||0)+n;name=E.RECALL_ITEM.name;}
- else{
-  const value=kind==='material'?root.RemnantWorld.MATERIALS[id]:kind==='gear'?root.RemnantProgression.standardItems().find(i=>i.id===id):
-    kind==='scroll'?E.KNOWLEDGE_SCROLLS[id]:E.ITEMS[id];
-  if(!value)return '';
-  name=value.name+(kind==='gear'?' · Lv.'+value.requiredLevel+' · '+value.rarity:'');
-  E.grantLoot(p,[{kind,id,amount:n}]);
+function prizeInfo(p,kind,id){
+ switch(kind){
+  case 'coins':return {name:'Relz',owned:p.relz};
+  case 'recall':return {name:E.RECALL_ITEM.name,owned:p.recallStones};
+  case 'gifts':return {name:['chest','shard','reset','rename'].includes(id)&&items[id][0],owned:amount(p,id)};
+  case 'item':return {name:E.ITEMS[id]?.name,owned:p.consumables[id]};
+  case 'material':return {name:root.RemnantWorld.MATERIALS[id]?.name,owned:p.world.materials[id]};
+  case 'scroll':return {name:E.KNOWLEDGE_SCROLLS[id]?.name,owned:p.knowledgeScrolls?.[id]};
+  case 'gear':{
+   const gear=root.RemnantProgression.standardItems().find(i=>i.id===id);
+   return gear&&{gear,name:gear.name+' · Lv.'+gear.requiredLevel+' · '+gear.rarity};
+  }
  }
- add(p,box,-1);
- return name+(kind!=='coins'&&n>1?' ×'+n:'');
+}
+// Check the entire receipt before deducting boxes or granting any of its contents.
+function applyPrizes(p,box,quantity,prizes){
+ if(!Array.isArray(prizes)||!quantity||prizes.length!==quantity||quantity>openLimit(p,box))return;
+ const rows=new Map();
+ for(const prize of prizes){
+  if(!Number.isSafeInteger(prize?.amount)||prize.amount<1)return;
+  const {kind,id,amount:n}=prize,key=kind+':'+(id||'');
+  if((kind==='coins'||kind==='recall')&&id!=null||kind==='gear'&&n!==1)return;
+  const row=rows.get(key)||{kind,id,amount:0,...prizeInfo(p,kind,id)};
+  if(!row.name)return;
+  row.amount+=n;
+  if((row.owned||0)+row.amount>(kind==='coins'?E.MAX_RELZ:E.MAX_COUNT))return;
+  rows.set(key,row);
+ }
+ const drops=[];
+ let coins=0;
+ for(const {kind,id,amount:n} of rows.values()){
+  if(kind==='gifts')add(p,id,n);
+  else if(kind==='recall')p.recallStones=(p.recallStones||0)+n;
+  else if(kind==='coins')coins=n;
+  else drops.push({kind,id,amount:n});
+ }
+ E.grantLoot(p,drops,coins);
+ add(p,box,-quantity);
+ return [...rows.values()];
+}
+function chooseQuantity(p,id,submit){
+ const max=openLimit(p,id);
+ if(max<2)return;
+ const dialog=root.RemnantUI.inspectPanel('Mở nhiều',`<form class="gift-quantity">
+  <div class="gift-source">${icon(id)}<div><strong>${items[id][0]}</strong><p>Đang có ${E.format(amount(p,id))} · Tối đa 50 mỗi lần</p></div></div>
+  <div class="gift-counter"><button type="button" aria-label="Giảm">−</button>
+   <input aria-label="Số lượng" inputmode="numeric" type="number" required min="1" max="${max}" value="${max}">
+   <button type="button" aria-label="Tăng">+</button><button type="button">Tối đa</button></div>
+  <button class="primary" type="submit"></button></form>`);
+ dialog.classList.add('gift-popup');
+ dialog.onkeydown=e=>e.stopPropagation();
+ const form=dialog.querySelector('form'),input=form.querySelector('input');
+ const [minus,plus,all,ok]=form.querySelectorAll('button');
+ function update(){
+  const n=input.valueAsNumber;
+  minus.disabled=n<=1;plus.disabled=all.disabled=n>=max;
+  ok.disabled=!input.validity.valid;
+  ok.textContent=ok.disabled?'Nhập từ 1 đến '+max:'Mở '+n;
+ }
+ minus.onclick=()=>{input.stepDown();update();};
+ plus.onclick=()=>{input.stepUp();update();};
+ all.onclick=()=>{input.value=max;update();};
+ form.onsubmit=e=>{
+  e.preventDefault();
+  if(!dialog.open||!input.validity.valid)return;
+  dialog.close();submit(input.valueAsNumber);
+ };
+ input.oninput=update;update();
+}
+function showPrizes(box,quantity,rows){
+ const list=rows.map(({kind,id,gear,name,amount:n})=>{
+  const image=kind==='coins'?icon('coins'):kind==='gifts'?icon(id):gear?art.gear(gear):
+   kind==='material'?art.material(id):art.consumable(kind==='recall'?E.RECALL_ITEM.id:id);
+  return `<li><span>${image}</span>${root.RemnantRules.escapeHTML(name)}<b>×${E.format(n)}</b></li>`;
+ }).join('');
+ const dialog=root.RemnantUI.inspectPanel('Quà đã nhận',`<div class="gift-source">${icon(box)}<strong>${items[box][0]} ×${quantity}</strong><small>${rows.length} loại</small></div>
+  <ul class="gift-receipt">${list}</ul><button class="primary">Xong</button>`);
+ dialog.classList.add('gift-popup');
+ dialog.onkeydown=e=>e.stopPropagation();
+ dialog.querySelector('.primary').onclick=()=>dialog.close();
 }
 function monthInfo(p,day){
  const month=day.slice(0,7),year=Number(day.slice(0,4)),m=Number(day.slice(5,7));
@@ -26508,7 +26576,7 @@ function create({cloud,current,blocked,refresh}){
  window.addEventListener('online',()=>{retry=0;check();});
  return {check,close:()=>dialog.close()};
 }
-root.RemnantCheckIn={codeItem,creditCode,entries,amount,add,open,applyPrize,exchange,exchangeUI,create,monthInfo,claim,markup};
+root.RemnantCheckIn={codeItem,creditCode,entries,amount,add,openLimit,rollPrize,applyPrizes,chooseQuantity,showPrizes,exchange,exchangeUI,create,monthInfo,claim,markup};
 })(globalThis);
 
 ;
@@ -30555,7 +30623,7 @@ const checkIn=globalThis.RemnantCheckIn.create({
  refresh:p=>{if(profile===p)menus.refresh();}
 });
 let openingGift=false;
-async function useGift(id){
+async function useGift(id,quantity=1){
  const gifts=globalThis.RemnantCheckIn,p=profile;
  if(!p||!gifts.amount(p,id))return;
  if(!canEquip())return notify('Hãy kết thúc trận hoặc bỏ sẵn sàng trước khi dùng vật phẩm.');
@@ -30591,26 +30659,21 @@ async function useGift(id){
   if(!P.resetSkills(p,'stone'))return;
   refreshHeroStats();buildSkills();resetChoice();notify('Đã hoàn toàn bộ điểm kỹ năng.');
  }else{
-  if(openingGift)return;
-  let reward;
-  if(p.testServer)reward=gifts.open(p,id);
-  else{
-   openingGift=true;
-   try{
-    const result=await cloud.prize(p,id);
-    if(profile!==p||!canEquip()||!gifts.amount(p,id))return;
-    reward=gifts.applyPrize(p,id,result);
-    saveProfile();
-    if(!await cloud.flush()){
-     menus.refresh();commerce.inventory();
-     return notify('Đang chờ máy chủ xác nhận phần thưởng.');
-    }
-    if(profile!==p)return;
-   }catch{return notify('Chưa thể xác nhận quà. Thử lại khi kết nối ổn định.');}
-   finally{openingGift=false;}
-  }
-  if(!reward)return notify('Chưa thể mở vật phẩm.');
-  sound.cue(id==='chest'?'chestDivine':'pickup');notify('Nhận được '+reward);
+  if(openingGift||updating||!Number.isInteger(quantity)||quantity<1||quantity>gifts.openLimit(p,id))return;
+  openingGift=true;
+  try{
+   const prizes=p.testServer?Array.from({length:quantity},()=>gifts.rollPrize(p,id)):await cloud.prize(p,id,quantity);
+   if(updating||profile!==p||!canEquip())return;
+   const rows=gifts.applyPrizes(p,id,quantity,prizes);
+   if(!rows)return notify('Chưa thể nhận đủ quà. Hãy kiểm tra số lượng trong túi.');
+   saveProfile();menus.refresh();commerce.inventory();
+   if(!p.testServer&&!await cloud.flush())return notify('Đang chờ máy chủ xác nhận phần thưởng.');
+   if(profile!==p)return;
+   sound.cue(id==='chest'?'chestDivine':'pickup');
+   gifts.showPrizes(id,quantity,rows);
+  }catch(err){console.error(err);notify('Chưa thể xác nhận quà. Thử lại khi kết nối ổn định.');}
+  finally{openingGift=false;}
+  return;
  }
  saveProfile();menus.refresh();commerce.inventory();
 }

@@ -3423,3 +3423,27 @@ body:has(>#first-journey.reading:not([hidden])) .world-dialog:has(.npc-speech){
  #city-directory button{padding:7px 0}
  .city-map .mini-npc:not(.mini-quest){width:14px;min-width:14px;height:14px;font-size:9px}
 }
+
+/* Inventory gift picker and grouped receipt */
+.hub-dialog.gift-popup[open]{display:flex;flex-direction:column;gap:14px;width:min(425px,94vw);padding:clamp(14px,3vw,22px);border:1px solid #b7985d95;background:radial-gradient(ellipse at top,#2b4838,#13271f 85%);box-shadow:0 16px 60px #0009}
+.gift-popup .hub-head{margin:0}
+.gift-source,.gift-receipt li{display:flex;align-items:center;gap:12px}
+.gift-source{padding:10px;border-radius:9px;background:#0a191577;color:#f3d59b}
+.gift-source .gift-icon{flex:0 0 46px;height:46px}
+.gift-source p{margin:2px 0 0}
+.gift-quantity{display:grid;gap:14px}
+.gift-counter{display:grid;grid-template-columns:42px minmax(56px,1fr) 42px auto;gap:7px}
+.gift-counter input{min-width:0;width:100%;background:#0c1e19;border:1px solid #57725c;border-radius:7px;color:#ffdf98;text-align:center;font-size:18px;appearance:textfield}
+.gift-counter input::-webkit-inner-spin-button,.gift-counter input::-webkit-outer-spin-button{appearance:none}
+.gift-popup .primary,.gift-counter button{min-height:42px}
+.gift-popup .gift-receipt{margin:0;list-style:none;padding:0 5px 0 0;overflow:auto;overscroll-behavior:contain;min-height:60px;scrollbar-color:#ac935c #17271c}
+.gift-receipt li{padding:7px 2px;font-size:14px;line-height:1.3;color:#eff3e7}
+.gift-receipt li+li{border-top:1px solid #a8ba9c30}
+.gift-receipt li>span{flex:0 0 40px;height:40px}
+.gift-receipt li>span>*{width:100%;height:100%}
+.gift-receipt b{color:#ffe0a1;margin-left:auto;font-variant-numeric:tabular-nums}
+.gift-popup>.primary{flex:none}
+.gift-popup .gift-counter button{border-radius:7px;border:1px solid #59765e;background:#213b30;color:#f5e4bd;font:inherit;padding:0 10px}
+.gift-popup .gift-counter button[aria-label]{font-size:19px}
+.gift-popup>.gift-source small{margin-left:auto;text-align:right;color:#c8d8c7;white-space:nowrap}
+#bag-inspect [data-bag-action]:has(+[data-bag-many]){min-height:42px}
