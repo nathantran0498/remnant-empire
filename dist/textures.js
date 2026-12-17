@@ -21,6 +21,7 @@ globalThis.RemnantTextures=(()=>{
  }
  function world(keys){return keys.map(key=>get('world-texture-'+key));}
  function scene(zone){
+  if(zone.id==='east-coast')return world([zone.backdropKey,...new Set(zone.encounters.flatMap(e=>e.members.map(m=>globalThis.RemnantCoastMotion.pack({foeType:m.type})?.sheet)).filter(Boolean))]);
   if(zone.backdropKey)return world([zone.backdropKey]);
   if(zone.id==='west-relay')return world(['world-west','west-station','west-poses']);
   if(zone.factory||zone.flow)return world(['factory','factory-surfaces','landscape-floor']);

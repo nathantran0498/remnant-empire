@@ -180,7 +180,7 @@ function identity(unit={}){
  if(animal>=0&&unit.rank!=='miniboss')return {sheet:'wildlife',index:animal*4,frames:4,...(VALE_TINTS[id]?{filter:VALE_TINTS[id]}:{})};
  return {sheet:'foes',index:FOE_INDEX[id]??(unit.archetype==='mage'?10:unit.archetype==='archer'?9:8),frames:1};
 }
-function heightFor(unit={}){if(unit.magnetAnchor)return .6;const id=unit.foeType||unit.species||unit.archetype;if(id==='mutantSpider')return .85;if(id==='failedSubject')return 1.08;if(id==='bronzeAutomaton')return 1.12;if(id==='transcendentMachine')return 1.65;if(id==='mutantHound')return .8;if(id==='primordialMachine')return 1.13;if(id==='electricPython')return .92;if(id==='scrapMachine')return 1.3;if(id==='hydraulicMachine')return 1.1;if(id==='madMachine')return 1.3;if(id==='arcaneMachine')return 1.12;if(id==='ironBoar')return .75;if(id==='ashVulture')return 1.1;if(id==='vaulden')return 1.18;if(id==='waterEffigy')return 1.15;if(id==='soulHound')return 1.4;if(unit.classId||unit.kind==='npc')return unit.id==='ivan'&&unit.wounded?.68:({kit:.71,regan:.78,mustafa:1.11})[unit.id]||1;return ({shadowLeopard:.7,blackWolf:.69,mutantCrab:.96,stormRaptor:1.14,greatScorpion:1.57,littleScorpion:.77,tattankhamun:1.31,tombMummy:.85,tombBrawler:1.05,flowerchomper:1.03,silverlion:.85,monkey:.94,caveApe:.96,caveBear:.9,venomCobra:.92,venomSpider:.9,venomScorpion:1.09,leopard:.68,greatBear:1.55,bearCub:.6,wolf:.65,alpha:1.04,crocodile:.59,krokk:1.05,bat:.75,racule:1.18,bird:.67,darktree:1.22})[id]||1;}
+function heightFor(unit={}){if(unit.beacon)return 1.85;if(unit.foeType==='orven'||unit.species==='orven')return 1.48;if(unit.magnetAnchor)return .6;const id=unit.foeType||unit.species||unit.archetype;if(id==='mutantSpider')return .85;if(id==='failedSubject')return 1.08;if(id==='bronzeAutomaton')return 1.12;if(id==='transcendentMachine')return 1.65;if(id==='mutantHound')return .8;if(id==='primordialMachine')return 1.13;if(id==='electricPython')return .92;if(id==='scrapMachine')return 1.3;if(id==='hydraulicMachine')return 1.1;if(id==='madMachine')return 1.3;if(id==='arcaneMachine')return 1.12;if(id==='ironBoar')return .75;if(id==='ashVulture')return 1.1;if(id==='vaulden')return 1.18;if(id==='waterEffigy')return 1.15;if(id==='soulHound')return 1.4;if(unit.classId||unit.kind==='npc')return unit.id==='ivan'&&unit.wounded?.68:({kit:.71,regan:.78,mustafa:1.11,edrik:.76})[unit.id]||1;return ({shadowLeopard:.7,blackWolf:.69,mutantCrab:.96,stormRaptor:1.14,greatScorpion:1.57,littleScorpion:.77,tattankhamun:1.31,tombMummy:.85,tombBrawler:1.05,flowerchomper:1.03,silverlion:.85,monkey:.94,caveApe:.96,caveBear:.9,venomCobra:.92,venomSpider:.9,venomScorpion:1.09,leopard:.68,greatBear:1.55,bearCub:.6,wolf:.65,alpha:1.04,crocodile:.59,krokk:1.05,bat:.75,racule:1.18,bird:.67,darktree:1.22})[id]||1;}
 // Pure presentation state: combat values and RNG are never changed by the renderer.
 function companionGait(unit,now){
  if(unit.fxForcedMove)return 0;
@@ -1271,6 +1271,9 @@ function meshSample(f,x,y){
 }
 // Invert the exact rendered pose; alpha sampling excludes names, HP bars, shadows and empty atlas pixels.
 function hitTest(unit,px,py,x,y,height,now=0){
+ if(unit.beacon)return Math.abs(px-x)<(py>y-36?65:40)&&py>=y-164&&py<=y+27;
+ if(unit.coastShell)return Math.hypot(px-x,py-y+19)<20;
+ if(root.RemnantCoastFX?.has(unit))return root.RemnantCoastMotion.hitTest(unit,px,py,x,y,height,now,motion(unit,now));
  const west=westLayout(unit,x,y,height,now);
  if(west){
   const {wolf}=west;
@@ -1350,10 +1353,8 @@ function westDraw(g,unit,f,x,y,h,now,shadow){
 }
 // Named exploration NPCs have six painted poses each. All poses in a row
 // share one foot anchor and scale, including capes and handheld props.
-// Full figures and dialogue portraits share one texture. Measured row
-// boundaries keep the spear and neighbouring feet out of the portrait crop.
+// Tebacia street sprites use measured row boundaries and foot anchors.
 const citizenRows=[0,313,627,941,1254];
-const citizenFaces=[158,476,792,1102,163,467,773,1100,159,465,781,1105,160,469,810,1103];
 const citizenSoles=[309,305,305,305,307,308,308,308,307,307,307,308,308,308,309,308];
 const citizenBreath=[0,.009,.018,.023,.017,.007];
 const npcIdleClips=new Map();
@@ -1364,6 +1365,7 @@ for(const [sheet,ids] of Object.entries({
  mawles:['simon','isaac'],
  arragona:['yonnes','mustafa','tommo','petersen','hannah','kit','regan','orton','coach-arragona'],
  veyrath:['maren','justin'],
+ coast:['mira','edrik'],
  west:['unerstall','yolanda','ginkel','patrick','fabian'],
  envoys:['signature-envoy','arena-envoy']
 })){
@@ -1414,6 +1416,7 @@ function drawNPCIdle(g,unit,x,y,height,now,shadow){
  return true;
 }
 function draw(g,unit,x,y,height,now=0,{collapse=null,shadow=true}={}){
+ if(root.RemnantCoastFX?.has(unit))return root.RemnantCoastFX.draw(g,unit,x,y,height,now,motion(unit,now),shadow);
  if(unit.kind==='npc'&&drawNPCIdle(g,unit,x,y,height,now,shadow))return true;
  const west=westLayout(unit,x,y,height,now);if(west)return westDraw(g,unit,west,x,y,height,now,shadow);
  const f=spriteLayout(unit,x,y,height,now),{def,im,m,r,scale,flap,flying,dx,dy,dw,dh}=f;if(!im)return false;
@@ -1463,21 +1466,23 @@ function npcPortrait(unit){
  if(unit.id==='maren')return root.RemnantVeyrath.portrait(unit);
  const id=['justin','justin-sewer'].includes(unit.id)?'ulricht':unit.id,esc=root.RemnantRules.escapeHTML;
  const render=(file,x,y,w,h,width,height,sheet)=>`<svg class="actor-art actor-portrait npc-portrait npc-square-portrait ${sheet==='arragonaportraits'?'arragona-portrait':sheet==='envoyportrait'?'envoy-portrait':''}" data-actor-sheet="${sheet}" data-actor-id="${esc(id||'npc')}" viewBox="${x} ${y} ${w} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="assets/${file}" width="${width}" height="${height}"/></svg>`;
- if(unit.figure!=null){
-  const i=unit.figure;
-  return render('tebacia-citizens.webp',citizenFaces[i]-64,citizenRows[i>>2],128,128,1254,1254,'tebacia-citizens');
- }
+ if(id==='mira'||id==='edrik')return render('coast-portraits.webp',id==='mira'?2:258,2,252,252,512,256,'coast-portraits');
  if(id==='orton')return render('item-cooking.webp',1086,724,362,362,1448,1086,'cooking');
  if(unit.envoy||unit.arenaEnvoy)return render('actor-envoyportrait.webp',0,0,320,320,320,320,'envoyportrait');
  const village=ARRAGONA_NPCS.indexOf(id);
  if(village>=0)return render('actor-arragonaportraits.webp',village%4*252,Math.floor(village/4)*378,252,252,1008,756,'arragonaportraits');
- const index=NPC_PORTRAITS.indexOf(id==='coach-arragona'?'coach-solgaard':id);
+ const index=NPC_PORTRAITS.indexOf(id==='coach-arragona'||id==='coach-tebacia'?'coach-solgaard':id);
  if(index>=0)return render('npc-portraits.webp',index%3*192,Math.floor(index/3)*192,192,192,576,1152,'npc-portraits');
+ // Match the city sprite order, inset two pixels to avoid the adjacent portrait.
+ if(unit.figure!=null){
+  const i=unit.figure;
+  return render('tebacia-portraits.webp',i%4*224+2,Math.floor(i/4)*224+2,220,220,896,896,'tebacia-portraits');
+ }
  if(id==='godric')return render('actor-portraits.webp',0,313.5,418,313.5,1254,1254,'portraits');
  if(id==='isaac'||id==='isaac-tomb')return render('tomb-portraits.webp',512,256,256,256,1024,512,'tomb-portraits');
  return '';
 }
-function combatPortrait(unit={}){if(unit.magnetAnchor)return '<svg class="actor-art actor-portrait" viewBox="512 256 256 256" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="assets/skill-zagreus-extra.webp" width="1024" height="512"/></svg>';
+function combatPortrait(unit={}){if(unit.coastShell||unit.beacon)return root.RemnantCoastFX.portrait(unit);if(unit.magnetAnchor)return '<svg class="actor-art actor-portrait" viewBox="512 256 256 256" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="assets/skill-zagreus-extra.webp" width="1024" height="512"/></svg>';
  const companion=unit.companionId;
  if(companion&&root.RemnantCompanions?.CATALOG[companion])return `<span class="actor-art actor-portrait companion-combat-portrait" data-actor-sheet="companion-portraits" data-actor-id="${companion}" aria-hidden="true"><span class="companion-summary-icon">${root.RemnantCompanions.portrait(companion)}</span></span>`;
  const npc=npcPortrait(unit);if(npc)return npc;
@@ -1492,6 +1497,7 @@ function combatPortrait(unit={}){if(unit.magnetAnchor)return '<svg class="actor-
  return `<svg class="actor-art actor-portrait combat-fallback-portrait" data-actor-sheet="${def.sheet}" data-actor-id="${root.RemnantRules.escapeHTML(unit.foeType||unit.species||unit.id||'creature')}" viewBox="${w>h?x+w-size:x} ${y} ${size} ${size}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="assets/actor-${def.sheet}.webp" width="${sheet.width}" height="${sheet.height}"/></svg>`;
 }
 function html(unit={},full=false){
+ const coast=root.RemnantCoastFX?.portrait(unit);if(coast)return coast;
  const west=root.RemnantWest?.portrait(unit);if(west)return west;
  if(!full){const type=unit.foeType||unit.species||unit.id;if(root.RemnantFactoryControl?.TYPES.includes(type))return root.RemnantFactoryControl.portrait(unit);if(root.RemnantFactoryDepths?.TYPES.includes(type))return root.RemnantFactoryDepths.portrait(unit);if(root.RemnantFactory?.TYPES.includes(type))return root.RemnantFactory.portrait(unit);if(root.RemnantVeyrath?.TYPES.includes(type))return root.RemnantVeyrath.portrait(unit);}
  if(!full){

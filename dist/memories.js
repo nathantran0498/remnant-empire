@@ -32,6 +32,10 @@ for(const [key,chapter] of Object.entries(root.RemnantMemoryScenes)){
  ])||words;
  films.set(chain.ids.at(-1),{...chapter,title,cues,name:chain.name,template:document.getElementById(chapter.library)});
 }
+for(const [id,story] of Object.entries(root.RemnantBossIntro.stories)){
+ const cues=story.scenes.map(([speaker,text],i)=>[starts[i]+.29,(starts[i+1]||titleAt)-.15,speaker,text]);
+ films.set('boss-'+id,{...story,cues,template:document.getElementById('memory-'+id)});
+}
 let images,stems,ready,run,prepared;
 const has=id=>films.has(id);
 function setCover(button,id){
@@ -44,8 +48,9 @@ function setCover(button,id){
   button.style.setProperty('--memory-position','1.5% 1%');
  }
 }
-function prepare(id){
- if(run||!has(id)||(prepared===id&&ready))return;
+function prepare(id,decode=image=>image.decode()){
+ if(run||!has(id))return;
+ if(prepared===id&&ready)return ready;
  // Keep one chapter warm, releasing the last pair of media decoders on a switch.
  for(const audio of stems||[]){
   audio.pause();audio.removeAttribute('src');audio.load();
@@ -54,7 +59,13 @@ function prepare(id){
  const assets=document.importNode(films.get(id).template.content,true);
  images=[...assets.querySelectorAll('img')];stems=[...assets.querySelectorAll('audio')];
  for(const audio of stems)audio.load();
- ready=Promise.all(images.map(image=>image.decode())).then(()=>true,()=>false);
+ // A failed party download must not poison the next attempt for this boss.
+ const pending=Promise.all(images.map(decode)).then(()=>true,()=>{
+  if(ready===pending)ready=null;
+  return false;
+ });
+ ready=pending;
+ return ready;
 }
 function clamp(x){return Math.max(0,Math.min(1,x));}
 function ramp(x){x=clamp(x);return x*x*(3-2*x);}
@@ -196,7 +207,7 @@ function paint(t){
  if(!reduced.matches)next.style.transform='scale('+(1+.018*(t-26))+')';
  line.style.transform='scaleX('+t/seconds+')';
 }
-function stop(){
+function stop(reason){
  if(!run)return;
  const session=run;run=null;
  cancelAnimationFrame(session.frame);clearTimeout(session.delay);
@@ -205,6 +216,10 @@ function stop(){
  if(session.started)root.RemnantSFX.filmAudio(null);
  dialog.close();dialog.classList.remove('show-film');
  session.focus?.focus?.({preventScroll:true});
+ if(reason&&session.onEnd)queueMicrotask(()=>session.onEnd(reason));
+}
+function skip(){
+ if(run?.started&&run.canSkip)stop('skip');
 }
 function alignTrack(track){
  // A non-seekable response may still be fully buffered. Seeking it repeatedly
@@ -227,7 +242,7 @@ function playAudio(){
 function tick(now){
  if(!run||run.paused)return;
  run.at=Math.max(0,(now-run.origin)/1000);
- if(run.at>=seconds)return stop();
+ if(run.at>=seconds)return stop('complete');
  if(run.at-run.last>=1/30){
   paint(run.at);run.last=run.at;
   for(const track of stems)if(!track.paused&&track.readyState>=3)alignTrack(track);
@@ -235,7 +250,7 @@ function tick(now){
  run.frame=requestAnimationFrame(tick);
 }
 function toggle(){
- if(!run?.started)return;
+ if(!run?.started||run.party)return;
  run.paused=!run.paused;
  pause.classList.toggle('paused',run.paused);
  pause.setAttribute('aria-label',run.paused?'Tiếp tục':'Tạm dừng');
@@ -245,13 +260,17 @@ function toggle(){
   run.origin=performance.now()-run.at*1000;playAudio();tick(performance.now());
  }
 }
-async function play(id,closeReward,onError){
- if(run||!has(id))return;
+async function play(id,closeReward,onError,onEnd,encounter){
+ if(run||!has(id)){onError?.();return;}
  prepare(id);
- const session=run={film:films.get(id),closeReward,focus:closeReward?null:document.activeElement,at:0,last:-1};
+ const canSkip=encounter?.canSkip??true,party=!!encounter?.party;
+ pick('[data-skip]').hidden=!canSkip;
+ pause.hidden=party;
+ const session=run={film:films.get(id),party,canSkip,onEnd,closeReward,focus:closeReward?null:document.activeElement,at:0,last:-1};
  root.RemnantUI.hideTooltip();
- dialog.setAttribute('aria-label','Hồi ức · '+session.film.name);
- next.querySelector('strong').textContent=session.film.title;
+ dialog.setAttribute('aria-label',(encounter?'Giới thiệu · ':'Hồi ức · ')+session.film.name);
+ next.querySelector('span').textContent=encounter?.eyebrow||'TIẾP THEO';
+ next.querySelector('strong').textContent=encounter?.title||session.film.title;
  dialog.showModal();
  pause.classList.remove('paused');pause.setAttribute('aria-label','Tạm dừng');
  const loaded=await Promise.race([ready,new Promise(resolve=>{session.delay=setTimeout(()=>resolve(false),4500);})]);
@@ -264,14 +283,19 @@ async function play(id,closeReward,onError){
  dialog.classList.add('show-film');session.started=true;
  root.RemnantSFX.filmAudio(stems);
  session.origin=performance.now();playAudio();tick(session.origin);
- if(document.hidden)toggle();
+ // Party timers continue in background tabs. A cancelled session must never
+ // acknowledge a later fight that happens to be playing the same film.
+ if(party)root.RemnantClock.schedule(()=>{
+  if(run===session&&performance.now()-session.origin>=seconds*1000)stop('complete');
+ },seconds*1000+50);
+ else if(document.hidden)toggle();
 }
-pause.onclick=toggle;pick('[data-skip]').onclick=stop;
+pause.onclick=toggle;pick('[data-skip]').onclick=skip;
 cc.onclick=()=>{
  cc.setAttribute('aria-pressed',String(cc.getAttribute('aria-pressed')!=='true'));
  if(run?.started)paint(run.at);
 };
-dialog.oncancel=e=>{e.preventDefault();stop();};
+dialog.oncancel=e=>{e.preventDefault();skip();};
 dialog.onkeydown=e=>{e.stopPropagation();if(e.code==='Space'&&!e.repeat){e.preventDefault();toggle();}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&run?.started&&!run.paused)toggle();});
 root.RemnantMemories={prepare,has,setCover,play,stop,get active(){return !!run;}};

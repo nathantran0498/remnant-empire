@@ -232,6 +232,11 @@ function courtEdge(g,layout){
 }
 // Keep the painted floor, cutting away the distant horizon and non-playable scenery.
 function landscapeArena(g,layout,S){
+ if(layout.id==='orven-court')return root.RemnantOrven.floor(g,S);
+ if(layout.theme==='east-coast'){
+  const coast=image('coast-court');if(!coast)return false;
+  g.drawImage(coast,0,0,S*20,S*12);return true;
+ }
  const theme=layout.theme,west=theme==='west-relay';
  const cell=theme==='factory'?(layout.factoryControl?11:layout.factoryDepths?10:9):courtCells[theme];
  if(!west&&cell==null)return true;

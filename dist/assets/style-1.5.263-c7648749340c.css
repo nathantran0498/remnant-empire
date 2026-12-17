@@ -3056,52 +3056,8 @@ body:has(>#first-journey.reading:not([hidden])) .world-dialog:has(.npc-speech){
 [data-actor-sheet="irisha-rear"]{background-image:url(actor-irisha-rear.webp)}
 [data-actor-sheet="irisha"]{background-image:url(actor-irisha.webp)}
 
-/* The landscape always contains the actor's landing and the typography safe area. */
-#boss-intro:not([hidden]){
- position:absolute;inset:0;isolation:isolate;overflow:hidden;background:#030608;color:#f3d69d
-}
-#boss-intro canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,196dvh);height:auto}
-.boss-fallback{position:absolute;width:min(28vw,50dvh);aspect-ratio:1;left:31%;top:50%;transform:translate(-50%,-50%)}
-.boss-fallback .actor-art{display:block;width:100%;height:100%}
-#boss-intro::after{
- content:'';position:absolute;inset:0;pointer-events:none;
- background:linear-gradient(180deg,#030608 0 5%,transparent 11% 86%,#030608 95%);
-}
-.boss-copy{
- position:absolute;z-index:1;left:56%;width:39%;top:50%;transform:translateY(-50%);
- text-shadow:0 3px 9px #000,0 1px 2px #000;animation:boss-title 4.5s ease both
-}
-.boss-copy small,.boss-copy>div,#result-mode{font-size:clamp(10px,1.1vw,15px);letter-spacing:.16em;text-transform:uppercase;font-weight:700}
-.boss-copy small{color:#e5dbc4;letter-spacing:.14em}
-.boss-copy>div{margin-top:1em;color:var(--rim);display:flex;align-items:center;gap:14px}
-.boss-copy>div::after{content:'';background:linear-gradient(90deg,var(--rim),transparent);height:1px;flex:1}
-.boss-copy h2{text-wrap:balance;margin:.29em 0 0;font:700 clamp(26px,min(4.25vw,8dvh),78px)/1.08 Georgia,serif;color:#fff1cf}
-.boss-copy h2::after{content:"";display:block;height:1px;margin:.38em 0;background:linear-gradient(90deg,#ffd68e,transparent);transform-origin:left;animation:boss-line .7s 1.83s both}
-.boss-copy p{font:italic clamp(15px,1.65vw,26px)/1.5 Georgia,serif;color:#f6e3c3;margin:0;max-width:26em;text-wrap:balance}
-#boss-intro button{position:absolute;z-index:2;right:max(4%,env(safe-area-inset-right));bottom:max(5%,env(safe-area-inset-bottom));color:#efd6a4;background:#100e0d99;border:1px solid #98806088;padding:10px 18px;border-radius:4px}
-.boss-copy.party-intro{--intro-end:1}
-.boss-wait{
- position:absolute;z-index:2;bottom:max(6%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
- font-size:clamp(13px,1.1vw,17px);font-weight:600;letter-spacing:.04em;color:#fff2d6;white-space:nowrap;
- text-shadow:0 1px 4px #000
-}
-.boss-wait:not(:empty)::before{content:'◆';color:var(--rim);margin-right:.75em}
-@keyframes boss-title{0%,33%{opacity:0;translate:5% 0}46%,92%{opacity:1;translate:0 0}100%{opacity:var(--intro-end,0);translate:0 0}}
-@keyframes boss-line{from{transform:scaleX(0)}}
+#result-mode{font-size:clamp(10px,1.1vw,15px);letter-spacing:.16em;text-transform:uppercase;font-weight:700}
 @keyframes boss-reveal{from{transform:scale(1.35);opacity:0}}
-@media(orientation:portrait){
- .boss-fallback{left:50%;top:32%;width:min(58vw,42dvh)}
- #boss-intro canvas{width:min(161vw,112dvh);top:32%;left:50%;transform:translate(-31%,-50%);mask-image:linear-gradient(transparent,#000 12% 80%,transparent)}
- .boss-copy{left:6%;width:88%;top:70%;text-align:center}
- .boss-copy>div{justify-content:center}
- .boss-copy>div::after{display:none}
- .boss-copy p{margin:auto}
- .boss-copy h2{font-size:clamp(25px,7vw,48px)}
- .boss-copy h2::after{background:linear-gradient(90deg,transparent,#ffd68e,transparent)}
-}
-@media(prefers-reduced-motion:reduce){
- .boss-copy h2::after{animation:none}
-}
 .battle-report-portrait .actor-art{display:block;width:100%;height:100%;max-width:none;max-height:none}
 
 /* Battle results stay inside the field, including in mobile fullscreen. */
@@ -3160,7 +3116,7 @@ body:has(>#first-journey.reading:not([hidden])) .world-dialog:has(.npc-speech){
  #result h2{font-size:23px}
 }
 @media(prefers-reduced-motion:reduce){
- #boss-intro *,#result .battle-crest{animation:none}
+ #result .battle-crest{animation:none}
 }
 
 /* Wide battle desk. The map and the action bar share a column. */

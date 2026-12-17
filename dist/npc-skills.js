@@ -18,6 +18,10 @@ ART_SHEETS.deepcave={rows:2,width:768,height:384,aspect:1};
 ART_SHEETS.beastvale={rows:6,width:768,height:1152,aspect:1};
 ART_SHEETS.tomb={rows:6,width:768,height:1152,aspect:1};
 ['westTamer','westHexer','westBreaker'].forEach((type,i)=>ART_GROUPS[type]=['west',i]);
+['tideCrab','sandRay','reefSiren','ghostSailor'].forEach((type,i)=>ART_GROUPS[type]=['coast',i]);
+ART_GROUPS.orven=['orven',0];
+ART_SHEETS.orven={rows:1,width:768,height:192,aspect:4};
+ART_SHEETS.coast={rows:4,width:768,height:768,aspect:1};
 ART_SHEETS.west={rows:3,width:768,height:576,aspect:1};
 function artFor(atlas,index){const sheet=ART_SHEETS[atlas];return {atlas,index,...sheet,cols:sheet.cols||4,file:sheet.file||`skill-${atlas}.webp`};}
 function kindFor(actor){return actor.rank==='miniboss'?(actor.archetype||'alpha'):actor.species==='wolf'?'wolf':actor.archetype||actor.id;}
@@ -33,6 +37,27 @@ function buildKit(actor){
  const withFist=(skill,portion=.23)=>({...skill,physical:{min:{innerPower:portion*scale},max:{innerPower:(portion+.07)*scale}}});
  const shield=(id,name,flat,ratio,cost,cd)=>({id:`npc-${kind}-${id}`,name,icon:'◇',activation:'active',kind:'self',type:'bonus',range:0,cost,cd,
   shieldFlat:flat,shieldHealth:ratio,shieldTurns:2});
+ if(kind==='orven')return [
+  {...basic,name:'Đao Đoạt Hồn'},
+  {...hit('anchor','Neo Đắm Tàu','⚓',3.5,4,4,10,16,{type:'pull',chance:45,fixedDistance:1.5,meleeRange:1.5},1.03),kind:'area',shape:'cone',angle:Math.PI/2},
+  {...hit('salvo','Pháo Tử Hải','✹',5,5,4,16,24,{type:'burn',turns:2,chance:35},1.12),kind:'area',radius:1.55},
+  shield('lantern','Đèn Gọi Hồn',38,.075,4,6)];
+ if(kind==='tideCrab')return [{...basic,name:'Càng Sắt'},
+  hit('crush','Nghiền Giáp','✹',1.5,4,4,8,14,{type:'armorBreak',turns:2,chance:35,power:.25},1.08),
+  {...shield('guard','Giáp Triều',0,.12,4,6),tideGuard:true,description:'Giảm 50% sát thương khi còn khiên. Khiên vỡ gây Sát thương Phép bằng 20% Máu đã mất của từng địch trong 2,5 m. Từ lượt sau có thể xả sớm với 12%. Có thể né. Hết hạn không tạo sóng.'},
+  {...hit('undertow','Triều Rút','≈',3.5,4,4,4,10,{type:'pull',chance:40,fixedDistance:1.5,meleeRange:1.5},.96),kind:'area',shape:'cone',angle:70*Math.PI/180}];
+ if(kind==='sandRay')return [{...basic,name:'Roi Đuôi'},
+  {...hit('sand','Cát Tạt','◡',2.5,4,4,6,11,{type:'blind',chance:30,turns:1}),kind:'area',shape:'cone',angle:70*Math.PI/180},
+  {id:'npc-sandRay-dive',name:'Lặn Cát',activation:'active',type:'action',kind:'enemy',range:4,cost:4,cd:4,coastDelay:'dive',description:'Lặn đến đầu lượt sau, miễn hiệu ứng mới và không thể bị chọn trực tiếp. Chỉ nhận 25% sát thương diện rộng. Khóa hướng Phóng Gai.'},
+  {...hit('spike','Phóng Gai','➶',4,0,0,10,16,{type:'bleed',chance:40,turns:2},1.24),kind:'area',shape:'line',width:1,activation:'passive',npcPassive:true,description:'Khi trồi lên, lao theo vệt cát thay cho đòn tấn công.'}];
+ if(kind==='reefSiren')return [{...basic,name:'Âm Châu'},
+  {...hit('song','Khúc Triều Xuống','♫',4,4,4,6,12,{type:'slow',turns:1,chance:35,power:.3}),kind:'area',radius:1.5},
+  {...hit('shell','Dư Âm Vỏ Ốc','◉',4,5,6,11,18,{type:'silence',turns:1,chance:30},1.2),kind:'area',radius:2,coastDelay:'shell',description:'Đặt ốc phát nổ đầu lượt sau. Một đòn trúng sẽ phá ốc.'},
+  {id:'npc-reefSiren-echo',name:'Hồi Âm',activation:'passive',npcPassive:true,description:'Nhận Khiên Ảo bằng 8% Máu tối đa trong 1 lượt nếu Dư Âm Vỏ Ốc trúng ít nhất một địch.'}];
+ if(kind==='ghostSailor')return [{...basic,name:'Đao Rỉ'},
+  {...hit('rend','Trảm Phách','⚔',1.5,4,2,5,10,null,.83),magic:{min:{strength:.3*scale},max:{strength:.38*scale}}},
+  {...hit('wave','Lưỡi Sóng','≈',3,4,4,4,9),physical:undefined,magic:{min:{base:12*scale,strength:.95*scale},max:{base:17*scale,strength:1.05*scale}},damageType:'magic',kind:'area',shape:'line',width:1},
+  {id:'npc-ghostSailor-steal',name:'Đoạt Bóng',activation:'passive',npcPassive:true,description:'Kỹ năng trúng có 35% cướp tối đa 10 điểm Né tránh trong 2 lượt. Chỉ giữ của một mục tiêu. Hoàn trả khi hết hạn hoặc bị hạ.'}];
  if(kind==='westTamer')return [{...basic,name:'Roi Da Thú',range:2},
   {...hit('sweep','Cuồng Tiên Quét Trận','◡',2.5,4,4,6,10,{type:'offBalance',turns:1,chance:30,power:.2}),kind:'area',shape:'cone',angle:2*Math.PI/3},
   hit('fang','Lang Nha Truy Liệp','♞',3,4,4,5,10,{type:'bleed',turns:2,chance:45}),
@@ -184,6 +209,7 @@ function prepareAttack(source,target,skill,ctx,{preview=false}={}){if(!source.fo
  if(out.secondaryMissing){const n=Math.max(out.secondaryMissing.minimum,(target.maxhp-target.hp)*out.secondaryMissing.ratio);out.secondary={type:'magic',min:n,max:n};}
  if(source.buffs?.npcPredator)out.targetHealthDamage=(out.targetHealthDamage||0)+source.buffs.npcPredator.healthRatio*(source.damageScale||1);return out;}
 function onHit(source,target,skill,ctx){
+ if(source.foeType==='ghostSailor')root.RemnantCoast.steal(source,target,skill,ctx);
  const C=root.RemnantCombat;
  if(source.foeType==='westBreaker'&&skill.damageType){
   const stacks=source.buffs.westRage?.stacks||0;
@@ -202,6 +228,7 @@ function afterDeath(dead,ctx){const all=typeof ctx.actors==='function'?ctx.actor
 function stat(actor,key,value){ if(key==='magicResist'&&actor.statuses?.lotusWeakness)value*=1-actor.statuses.lotusWeakness.power*actor.statuses.lotusWeakness.stacks;if(key==='accuracy'&&actor.statuses?.thornScar)value*=.88;return value;}
 function multiplier(source,skill,target){const fury=source.buffs?.npcFury;return (1+(source.buffs?.preyStrike?.power||0))*(1+(fury?(fury.executePower&&target?.hp<target.maxhp*.35?fury.executePower:fury.power):0));}
 function utility(source,skill,target,ctx){
+ if(skill.tideGuard){root.RemnantCoast.shield(source,skill,ctx);return true;}
  if(skill.id==='npc-westBreaker-thirst'){
   const omniVamp=skill.buffs[0].statFlat.omniVamp+skill.woundedVamp*(1-source.hp/source.maxhp);
   root.RemnantCombat.applyEffect(source,source,{...skill.buffs[0],statFlat:{omniVamp}},ctx);
@@ -277,7 +304,7 @@ function attackPlan(unit,observers,ctx,{visible=()=>true,landingNear=()=>null,lo
   const area=R.isArea(skill),self=skill.kind==='self'&&area&&!skill.shape;
   const aims=area&&skill.id!=='irisha-burst'?areaAims(unit,skill,observers):observers,previews=new Map();
   for(const aim of aims){
-   if(root.RemnantIrisha?.targetReason(unit,skill,aim))continue;
+   if(root.RemnantCoast?.targetReason(skill,aim)||root.RemnantIrisha?.targetReason(unit,skill,aim))continue;
    const gap=distance(unit,aim);
    if(!self&&gap>(skill.range||0)+1e-6||!skill.overWalls&&!visible(unit,aim))continue;
    const landing=skill.teleportToTarget&&canReposition(unit)?landingNear(aim,unit,skill.range):null;
@@ -325,6 +352,9 @@ function attackPlan(unit,observers,ctx,{visible=()=>true,landingNear=()=>null,lo
     if(!kills&&reserveCost&&unit.mana-cost+reserve<reserveCost)score-=7;
    }
    const target=skill.id==='irisha-burst'?aim:targets.reduce((best,t)=>t.hp+(t.shield||0)<best.hp+(best.shield||0)?t:best,targets[0]);
+   if(skill.coastDelay==='dive'&&!unit.sandDive)score+=(unit.hp/unit.maxhp<.95||gap>2)?18:5;
+   if(skill.coastDelay==='shell'&&!unit.echoShell)score+=4;
+   if(skill.id==='npc-tideCrab-undertow'&&targets.some(t=>distance(unit,t)>2.5))score+=6;
    const candidate={skill,target,point,targets,landing,score,kills,reserveCost};
    if(scorePlan)candidate.score=scorePlan(candidate,unit);
    if(!best||candidate.score>best.score)best=candidate;
@@ -382,6 +412,7 @@ function supportPlan(unit,all,enemies,attack,visible,dashFrom,summonNear,ctx={})
     value+=8;
    }
    if((skill.npcHeal||skill.healing)&&!target.statuses.disease&&target.hp/target.maxhp<.72)value+=5+4*(1-target.hp/target.maxhp);
+   if(skill.tideGuard&&!root.RemnantCoast.guard(unit)&&near<=5)value+=9;
    if(skill.shieldFlat&&!target.shield&&(threatened||ownHealth<.55))value+=ownHealth<.55?5.5:3.5;
    const recipients=skill.npcAllies?all.filter(ally=>ally.team===unit.team&&ally.hp>0
     &&(!skill.radius||distance(unit,ally)<=skill.radius)&&(!skill.allySpecies||skill.allySpecies.includes(ally.foeType))):[target];

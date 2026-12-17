@@ -870,6 +870,7 @@ function installFixedMiniboss(zone){const boss=MINIBOSSES[zone.id];if(!boss)retu
 }
 function minibossRemaining(state,id,now=globalThis.RemnantClock.now()){return Math.max(0,(state.minibossRespawnAt?.[id]||0)-now);}
 function encounterAvailable(state,zoneId,encounter,now=globalThis.RemnantClock.now()){const flow=ZONES[zoneId]?.dungeon?.flow;
+ if(encounter.miniboss&&MINIBOSSES[zoneId]?.availableAt&&!MINIBOSSES[zoneId].availableAt(now))return false;
  if(flow)return !!state.flow&&flow.ready(state.flow,encounter.tombStage,now+(state.clockOffset||0));
  if(ZONES[zoneId]?.dungeon&&encounter.tombStage!==dungeonStage(state))return false;return encounter.miniboss?!!MINIBOSSES[zoneId]&&minibossRemaining(state,zoneId,now)===0:!state.defeated.includes(encounter.id);}
 function defeatMiniboss(state,id,now=globalThis.RemnantClock.now()){if(!MINIBOSSES[id]||minibossRemaining(state,id,now)>0)return false;state.minibossRespawnAt||={};state.minibossRespawnAt[id]=now+MINIBOSS_RESPAWN_MS;return true;}

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {model} from './model.mjs';
 import '../dist/town-life.js';
 
-const {W}=model(),city=W.generateZone('tebacia',124),west=W.generateZone('west-relay',654);
+const {W,Art,Q}=model(),city=W.generateZone('tebacia',124),west=W.generateZone('west-relay',654);
 assert.deepEqual([city.width,city.height,city.encounters.length],[100,58,0]);
 const gate=west.portals.find(p=>p.destination===city.id),back=city.portals.find(p=>p.destination===west.id);
 assert.deepEqual([gate.x,gate.y],[81.4,16.4]);
@@ -20,6 +20,29 @@ for(const npc of city.npcs.filter(n=>n.number<=4)){
 assert.ok(W.coachArrival(city,'coach-tebacia'));
 const coach=city.npcs.find(n=>n.id==='coach-tebacia');
 assert.deepEqual([coach.service,coach.name],['Xa Phu','Xa Phu Vương Thành Tebacia']);
+assert.match(city.levelLabel,/Lv65$/);
+for(const level of [64,65]){
+ const p={level,relz:50,recallStones:1,recallCoachId:coach.id};
+ const reason=level<65?'Cần đạt cấp 65.':'';
+ assert.equal(W.zoneAccess(p,gate.destination).allowed,level>=65);
+ assert.equal(Q.coachTravelReason(p,'coach-solgaard',coach.id),reason);
+ assert.equal(Q.recallUseReason(p),reason);
+ assert.equal(W.zoneAccess(p,west.id).allowed,true);
+}
+const cityFaces=new Set();
+for(const npc of city.npcs){
+ const portrait=Art.html({...npc,kind:'npc'});
+ const crop=portrait.match(/viewBox="([^"]+)"/)?.[1];
+ assert.ok(crop,npc.id);
+ if(npc.coach||npc.envoy||npc.arenaEnvoy){
+  const shared=W.ZONES.solgaard.npcs.find(n=>npc.coach?n.coach:npc.envoy?n.envoy:n.arenaEnvoy);
+  assert.equal(portrait.replace(npc.id,shared.id),Art.html({...shared,kind:'npc'}),npc.id);
+ }else{
+  assert.ok(portrait.includes('assets/tebacia-portraits.webp'),npc.id);
+  cityFaces.add(crop);
+ }
+}
+assert.equal(cityFaces.size,14);
 assert.equal(city.sentries.length,8);
 assert.equal(city.npcs.length,17);
 assert.equal(new Set(city.npcs.map(n=>n.number)).size,17);

@@ -48,6 +48,7 @@ foodCurry:{"name": "Cơm Cari Gà", "polarity": "positive", "turns": 2, "food": 
 };
 Object.assign(D,{
  westRage:{name:'Cuồng Nộ Tích Tụ',polarity:'positive'},
+ shadowTaken:{name:'Đoạt Bóng',polarity:'positive'},shadowLost:{name:'Mất Bóng',polarity:'negative'},
  npcStats:{name:'Cường Hóa',polarity:'positive'},preyStrike:{name:'Săn Mồi',polarity:'positive'},npcFury:{name:'Cuồng Săn',polarity:'positive'},npcPredator:{name:'Bản Năng Săn Mồi',polarity:'positive'},npcVengeance:{name:'Báo Thù',polarity:'positive'},lotusWeakness:{name:'Nhược Kháng',polarity:'negative',power:.03,stacks:1,maxStacks:4},thornScar:{name:'Thương Ngân',polarity:'negative',tickOn:'targetStart',damageType:'physical',healthRatio:.05}
 });
 Object.assign(D,{
@@ -229,7 +230,7 @@ function details(spec){const e=resolve(spec),n=number;switch(e.type){
   return amount==null?'Sát thương bằng '+pct(e.offenseRatio)+' Sức mạnh và '+pct(e.offenseRatio)+' Nội lực của người gây độc':Math.max(1,Math.floor(amount+1e-9))+' Sát thương Phép mỗi lượt';
  }
  case 'armorBreak':return `−${pct(e.power)} Giáp`;case 'resistBreak':return `−${pct(e.power)} Kháng phép`;
- case 'accuracyDown':return `−${Math.floor(e.amount)} Chính xác, tối thiểu 5`;case 'blind':return `−${pct(e.power)} Chính xác`;case 'offBalance':return `−${pct(e.power)} Né tránh`;case 'wounded':case 'chill':return `−${pct(e.power)} hồi Máu nhận vào`;
+ case 'shadowTaken':case 'shadowLost':return (e.type==='shadowLost'?'−':'+')+e.amount+' Né tránh';case 'accuracyDown':return `−${Math.floor(e.amount)} Chính xác, tối thiểu 5`;case 'blind':return `−${pct(e.power)} Chính xác`;case 'offBalance':return `−${pct(e.power)} Né tránh`;case 'wounded':case 'chill':return `−${pct(e.power)} hồi Máu nhận vào`;
  case 'weakness':return `−${pct(e.power)} sát thương gây ra, +${pct(e.power)} sát thương nhận vào`;
  case 'divineDot':return `${Math.max(1,Math.floor(e.dotAmount||0))} sát thương Phép mỗi lượt`;case 'knockback':return `${n(e.distance)} m`;
  case 'regen':return `${e.healing?.min||0}–${e.healing?.max||0} Máu mỗi lượt`;case 'shield':return `${Math.max(0,Math.floor(e.amount||0))} điểm`;

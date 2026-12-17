@@ -627,5 +627,30 @@ function createUI(bridge){const $=s=>document.querySelector(s),modal=$('#quest-d
   if(!modal.hidden&&DEFINITIONS[selected]?.dailyLimit)details();
  },1000);
  $('#close-quest-dialog').onclick=close;modal.addEventListener('click',e=>{if(e.target===modal)close();});document.addEventListener('keydown',e=>{if(modal.hidden)return;if(e.key==='Escape'){if(!$('#game-tooltip').hidden){root.RemnantUI.hideTooltip();}else close();e.preventDefault();e.stopImmediatePropagation();}else if(e.key.toLowerCase()==='m'){e.preventDefault();e.stopImmediatePropagation();}else if(e.key==='Tab'){const controls=[...modal.querySelectorAll('button:not([disabled]),[tabindex="0"]')],first=controls[0],last=controls.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}e.stopImmediatePropagation();}},true);root.RemnantUI.registerPopup('quest-dialog',close);return {render,open,close};}
-root.RemnantQuests={QUEST_ITEM_DROP_CHANCE,DEFINITIONS,REPEATABLES,SIDE_STORIES,CHAIN,SUPPLY_CHAIN,FOREST_CHAIN,REAR_CHAIN,COORDINATION_CHAIN,FRONTIER_CHAIN,MAWLES_CHAIN,ARRAGONA_CHAIN,CHAINS,COLORS,TARGETS,normalize,state,forNPC,isReturn,marker,accept,ARENA_QUEST,ARENA_NPCS,recordArenaPlacement,recordTalk,recordPreparation,recordTrainingVisit,recordKill,recordInteract,worldPoints,claim,targetName,questItems,chainComplete,journal,companions,ivanRecovered,toggleTracked,tracked,trackerHTML,renderTracker,createUI};
+// All main stages in a chapter unlock in order. Local side quests use their own level gate.
+function chapterQuests(chain,name,number,minLevel,previous,home){
+ const W=root.RemnantWorld,chapter=CHAINS[chain]={ids:[],name,number,minLevel};
+ const names=new Map(Object.values(W.ZONES).flatMap(z=>z.npcs.map(n=>[n.id,n.name])));
+ const talk=(zoneId,objective)=>({kind:'talk',zoneId,objective});
+ const hunt=targets=>({kind:'cull',objectives:Object.entries(targets).map(([target,required])=>({target,required}))});
+ function inspect(zoneId,...points){return {zoneId,kind:'interact',points};}
+ function add(id,name,npcId,turnInNpcId,xp,relz,task,intro,readyText,minLevel){
+  const {points,zoneId=home,...details}=task;
+  if(points){
+   details.pointGroup=id;
+   details.objectives=points.map(([text,x,y,action,description],i)=>{
+    const point=id+'-'+(i+1);
+    (W.QUEST_POINTS_BY_ZONE[zoneId]??=[]).push({id:point,group:id,name:text,x,y,action,description,landmark:true});
+    return {point,text,required:1};
+   });
+  }
+  const route=minLevel?{type:'side',minLevel}:{type:'main',chain,chainName:chapter.name,stage:chapter.ids.length+1,previous:chapter.ids.at(-1)||previous};
+  if(!minLevel)chapter.ids.push(id);
+  DEFINITIONS[id]={id,name,...route,npcId,npcName:names.get(npcId),turnInNpcId,turnInNpcName:names.get(turnInNpcId),
+   zoneId,...details,required:details.required??details.objectives?.reduce((n,o)=>n+o.required,0)??1,
+   repeatable:false,intro,readyText,rewards:[{type:'xp',amount:xp},{type:'relz',amount:relz}]};
+ }
+ return {talk,hunt,inspect,add};
+}
+root.RemnantQuests={chapterQuests,QUEST_ITEM_DROP_CHANCE,DEFINITIONS,REPEATABLES,SIDE_STORIES,CHAIN,SUPPLY_CHAIN,FOREST_CHAIN,REAR_CHAIN,COORDINATION_CHAIN,FRONTIER_CHAIN,MAWLES_CHAIN,ARRAGONA_CHAIN,CHAINS,COLORS,TARGETS,normalize,state,forNPC,isReturn,marker,accept,ARENA_QUEST,ARENA_NPCS,recordArenaPlacement,recordTalk,recordPreparation,recordTrainingVisit,recordKill,recordInteract,worldPoints,claim,targetName,questItems,chainComplete,journal,companions,ivanRecovered,toggleTracked,tracked,trackerHTML,renderTracker,createUI};
 })(globalThis);

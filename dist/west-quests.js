@@ -1,30 +1,10 @@
 (function(root){
 'use strict';
 const Q=root.RemnantQuests,W=root.RemnantWorld,west=root.RemnantWest.ID;
-const chain='westConvoy',chapter=Q.CHAINS[chain]={ids:[],name:'Ba Hồi Còi Giữa Biên Thùy',number:12,minLevel:60};
-const names=new Map(Object.values(W.ZONES).flatMap(z=>z.npcs.map(n=>[n.id,n.name])));
-const talk=(zoneId,objective)=>({kind:'talk',zoneId,objective});
-const hunt=targets=>({kind:'cull',objectives:Object.entries(targets).map(([target,required])=>({target,required}))});
+const {talk,hunt,inspect,add}=Q.chapterQuests('westConvoy','Ba Hồi Còi Giữa Biên Thùy',12,60,Q.FACTORY_DEPTHS_CHAIN.at(-1),west);
 function recover(target,required,id,name,icon){
  const objective='Thu '+required+' '+name+' từ '+W.FOES[target].name+' tại Tây Thành Giao';
  return {kind:'drop',eligible:[target],required,dropChance:Q.QUEST_ITEM_DROP_CHANCE,objective,questItem:{id,name,icon,description:objective+'.'}};
-}
-function inspect(zoneId,...points){return {zoneId,kind:'interact',points};}
-function add(id,name,npcId,turnInNpcId,xp,relz,task,intro,readyText,minLevel){
- const {points,zoneId=west,...details}=task;
- if(points){
-  details.pointGroup=id;
-  details.objectives=points.map(([text,x,y,action,description],i)=>{
-   const point=id+'-'+(i+1);
-   (W.QUEST_POINTS_BY_ZONE[zoneId]??=[]).push({id:point,group:id,name:text,x,y,action,description,landmark:true});
-   return {point,text,required:1};
-  });
- }
- const route=minLevel?{type:'side',minLevel}:{type:'main',chain,chainName:chapter.name,stage:chapter.ids.length+1,previous:chapter.ids.at(-1)||Q.FACTORY_DEPTHS_CHAIN.at(-1)};
- if(!minLevel)chapter.ids.push(id);
- Q.DEFINITIONS[id]={id,name,...route,npcId,npcName:names.get(npcId),turnInNpcId,turnInNpcName:names.get(turnInNpcId),
-  zoneId,...details,required:details.required??details.objectives?.reduce((n,o)=>n+o.required,0)??1,
-  repeatable:false,intro,readyText,rewards:[{type:'xp',amount:xp},{type:'relz',amount:relz}]};
 }
 add('west-orders','Lệnh vượt biên','cedric','alaric',950,650,
  talk('frontier','Gặp Alaric bên lều chỉ huy phía bắc doanh trại Tiền đồn Biên giới'),

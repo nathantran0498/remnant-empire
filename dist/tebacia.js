@@ -1,7 +1,7 @@
 // The painted streets use a 1050 × 609 reference frame (10.5 px per world unit).
 (function(root){
 'use strict';
-const W=root.RemnantWorld,id='tebacia',west='west-relay',name='Vương Thành Tebacia';
+const W=root.RemnantWorld,id='tebacia',west='west-relay',minLevel=65,name='Vương Thành Tebacia';
 const entrance={id:'portal-west-tebacia',x:81.4,y:16.4,name,destination:id,arrivalPortalId:'portal-tebacia-west',color:'#ffdc85'};
 W.PORTALS[west].push(entrance);
 const portals=[{id:entrance.arrivalPortalId,name:'Tây Thành Giao',destination:west,arrivalPortalId:entrance.id,x:2.2,y:30.8,color:'#a6e3ab'}];
@@ -243,7 +243,7 @@ function clipActor(g,p){
 }
 const lamps=[[14,24.7],[14,32.4],[86.6,24.7],[86.6,32.4],[48,6.6],[52.3,6.6],[48.3,51],[52,51],
  [41.8,31.5],[58.5,31.5],[47.2,21.4],[53,21.4],[47.4,37.4],[52.6,37.4],[38,28.1],[78.4,25.7],[50.2,16.5]];
-W.registerZone({id,name,subtitle:'Kinh đô mùa xuân',levelLabel:'Khu an toàn · Từ Lv60',minLevel:60,width:100,height:58,
+W.registerZone({id,name,subtitle:'Kinh đô mùa xuân',levelLabel:'Khu an toàn · Từ Lv'+minLevel,minLevel,width:100,height:58,
  spawn:{x:4,y:30.6},npcs,directory,portals,sentries,lamps,floorTest,clipActor,backdropKey:'world-tebacia',fixedTerrain:true,
  props:[],obstacles:[],encounters:[],resources:[],color:'#87a567'});
 })(globalThis);

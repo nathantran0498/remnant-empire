@@ -44,3 +44,13 @@ V0.24.3: số bãi sau reset cố định Irrowa9 / Taxorr9 / Bolspock7, bao g�
 ## Miniboss cố định — v0.49.0
 
 Vargan tại Irrowa (53.4, 29.8), Krokk tại Taxorr (58.9, 5.0), Racule tại Bolspock (57.1, 13.4), Đại Hùng Quái tại Tiền đồn (81.0, 34.9). Vương miện vàng được đặt trên sprite theo chiều cao từng loại. Thắng toàn nhóm lưu mốc hồi sinh tuyệt đối sau 10 phút trong `world.minibossRespawnAt`, độc lập với seed và danh sách bãi thường đã hạ. Thời gian ngoại tuyến được tính; rời/đổi map, tải lại hoặc mở menu không đặt lại đồng hồ. Khi hết thời gian, boss tự xuất hiện lại cả trên bản đồ và minimap đang mở. Bãi nhiệm vụ Đại Hùng Quái dùng chung boss và đồng hồ này, không tạo bản sao. Xem [chi tiết hồi sinh](MINIBOSS_RESPAWN.md).
+
+## Phối cảnh và lớp che trên bản đồ vẽ sẵn
+
+- Lấy điểm tiếp đất giữa hai chân làm mốc. Bản đồ, đường đi, bóng, điểm tương tác và ảnh che đều dùng cùng phép đổi từ kích thước ảnh gốc sang kích thước khu vực. Đổi riêng từng trục để tránh lệch dần ở mép ảnh.
+- Vẽ đường đi trên phần mặt đất nhìn thấy, mở thêm lối phía sau những chi tiết nhô cao. Dùng `floorTest` để chặn chân tường, thân cây, thùng hàng, đá và mặt nước. Tách đường viền mái, ống khói, tán, cột và buồm khỏi phần chiếm đất.
+- Trong `drawScene`, sắp thứ tự theo tung độ chân. Dùng `clipActor` cho người chơi, bạn bè, NPC và quái trước khi vẽ cả bóng lẫn thân. Mỗi đường viền tiền cảnh cắt riêng để hai hình chồng nhau không tạo lỗ. Tên và danh hiệu được vẽ sau cảnh vật.
+- Với thân tàu hoặc vật thể nghiêng dài, xác định mép trước theo hoành độ của nhân vật. Với cầu và cổng, tách thành phía xa, lối đi và thành phía gần. Chừa khoảng trống của cửa và giữa các cọc.
+- Chỉ tạo mặt nạ đi lại khi vào khu vực. Loại các đường viền nằm ngoài vùng nhân vật đang đứng trước khi tạo đường cắt. Không đọc lại điểm ảnh trong từng khung hình.
+
+Bờ Biển Phía Đông dùng ảnh 1672 × 941 cho khu vực 96 × 54. Cổng Đông Tebacia nằm tại (98.1, 30.8), cổng về ở (2.2, 29.5). Cả hai khu mở từ Lv65. Chạy `node scripts/check-east-coast.mjs` để kiểm tra hai chiều, đường đến các khu, phần cản chân và điểm bị che. Khi thay nền, đi thử cả hai phía của dãy nhà, cầu, tháp, lều và tàu bằng nhân vật trong game.

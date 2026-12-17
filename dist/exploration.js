@@ -176,9 +176,11 @@ function create(bridge){
    overlayAt=now;
    const wallNow=globalThis.RemnantClock.now(),remaining=W.minibossRemaining(state,zone.id,wallNow),boss=W.MINIBOSSES[zone.id];
    if(weather)root.RemnantWeather.sync(weather,wallNow);
-   if(!mini.hidden&&(bridge.party?.near.length||miniBossReady!==(remaining===0)))renderMini();
+   const inHours=!boss?.availableAt||boss.availableAt(wallNow);
+   if(!inHours&&selectedEntity?.id===boss.id)closeModal();
+   if(!mini.hidden&&(bridge.party?.near.length||miniBossReady!==(inHours&&remaining===0)))renderMini();
    Q.renderTracker?.(bridge.profile());sceneEntities=entities(wallNow);
-   if(boss&&remaining>0){
+   if(boss&&inHours&&remaining>0){
     sceneEntities.push({...boss,id:`fallen-${boss.id}`,encounterId:boss.id,kind:'fallen-miniboss',remaining,defeatedAt:wallNow+remaining-W.MINIBOSS_RESPAWN_MS});
    }
    updateMarkers(sceneEntities);hud();
@@ -472,7 +474,7 @@ function create(bridge){
    button.onclick=()=>{mini.hidden=true;interact(button.dataset.visit);};
   }
  }
- function renderMini(){renderDirectory();miniBossReady=W.minibossRemaining(state,zone.id)===0;$('#mini-map-title').textContent=zone.name;const d=W.dimensions(zone);$('#mini-map-surface').classList.toggle('tomb-minimap',!!zone.tomb);$('#mini-map-surface').style.aspectRatio=d.width+' / '+d.height;$('#mini-map-surface').innerHTML=miniMarkup();$('#mini-map-surface').querySelectorAll('[data-mini-npc]').forEach(b=>b.addEventListener('click',()=>{mini.hidden=true;interact(b.dataset.miniNpc);}));$('#mini-map-surface').querySelectorAll('[data-mini-portal]').forEach(b=>b.addEventListener('click',()=>{mini.hidden=true;interact(b.dataset.miniPortal);}));$('#mini-map-surface').querySelectorAll('[data-mini-point]').forEach(b=>b.addEventListener('click',()=>{mini.hidden=true;interact(b.dataset.miniPoint);}));}
+ function renderMini(){renderDirectory();miniBossReady=!W.MINIBOSSES[zone.id]||W.encounterAvailable(state,zone.id,W.MINIBOSSES[zone.id]);$('#mini-map-title').textContent=zone.name;const d=W.dimensions(zone);$('#mini-map-surface').classList.toggle('tomb-minimap',!!zone.tomb);$('#mini-map-surface').style.aspectRatio=d.width+' / '+d.height;$('#mini-map-surface').innerHTML=miniMarkup();$('#mini-map-surface').querySelectorAll('[data-mini-npc]').forEach(b=>b.addEventListener('click',()=>{mini.hidden=true;interact(b.dataset.miniNpc);}));$('#mini-map-surface').querySelectorAll('[data-mini-portal]').forEach(b=>b.addEventListener('click',()=>{mini.hidden=true;interact(b.dataset.miniPortal);}));$('#mini-map-surface').querySelectorAll('[data-mini-point]').forEach(b=>b.addEventListener('click',()=>{mini.hidden=true;interact(b.dataset.miniPoint);}));}
  function toggleMini(){if(storyLocked||!visible||!ensure()||!modal.hidden)return;mini.hidden=!mini.hidden;if(!mini.hidden){drawer.hidden=true;cancelPan();pointer=null;root.RemnantUI.announcePopup('world-minimap');book.reset();renderMini();$('#close-minimap').focus();}}
  function bag(){if(!ensure())return;return state.materials;}
  function reset(){cancelPan();manualCamera=false;state=null;path=[];destination=null;resetScene();if(visible){ensure();render();}}
@@ -507,14 +509,15 @@ function create(bridge){
    }
   }
  }
- function complete(id,{save=true}={}){if(!ensure())return false;const encounter=zone.encounters.find(e=>e.id===id);if(zone.dungeon?.flow&&encounter){
+ function complete(id,{save=true,admittedAt}={}){if(!ensure())return false;const encounter=zone.encounters.find(e=>e.id===id);if(zone.dungeon?.flow&&encounter){
    const i=encounter.tombStage,s=state.flow,flow=zone.dungeon.flow;
    const expired=flow.tick(s,globalThis.RemnantClock.now());
    if((expired&&i>=2)||!flow.ready(s,i,globalThis.RemnantClock.now())){refreshFlow(save);return false;}
    const first=!s.paid.includes(i);if(first)s.paid.push(i);
    s.won.push(i);refreshFlow(save);return first;
   }
-  if(!encounter||!W.encounterAvailable(state,zone.id,encounter))return false;if(encounter?.miniboss){if(!W.defeatMiniboss(state,zone.id))return false;}else{if(state.defeated.includes(id))return false;state.defeated.push(id);}if(zone.dungeon){zone=W.visitZone(state);resetScene();}if(save)persist();return true;}
+  // Admission is checked at entry. A night battle may finish after sunrise.
+  if(!encounter||!W.encounterAvailable(state,zone.id,encounter,encounter.availableAt?admittedAt:undefined))return false;if(encounter?.miniboss){if(!W.defeatMiniboss(state,zone.id))return false;}else{if(state.defeated.includes(id))return false;state.defeated.push(id);}if(zone.dungeon){zone=W.visitZone(state);resetScene();}if(save)persist();return true;}
  // Canvas painting is viewport-cropped; the map is never a giant DOM grid.
  function oval(x,y,rx,ry,color){g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill();}
  function draw(now,v){g.clearRect(0,0,width,height);g.save();g.scale(scale,scale);g.translate(-camera.x,-camera.y);
@@ -558,6 +561,9 @@ function create(bridge){
   if(zone.id==='solgaard'){g.strokeStyle='#aba27f66';g.lineWidth=3;g.beginPath();g.moveTo(36,0);g.lineTo(36,40);g.moveTo(0,20);g.lineTo(72,20);g.stroke();}
  }
  function drawScene(now,v){
+  const still=root.RemnantActors.reduced();
+  if(!still&&backdrop)zone.ambientMotion?.(g,camera,v,now,weather?.lean);
+  if(zone.whirlpool&&!W.MINIBOSSES[zone.id].availableAt(root.RemnantClock.now()))zone.whirlpool(g,camera,v,now,still);
   if(path.length){g.strokeStyle='#e3d4a0aa';g.lineWidth=.045;g.setLineDash([.15,.16]);g.beginPath();g.moveTo(player.x,player.y);for(const p of path)g.lineTo(p.x,p.y);g.stroke();g.setLineDash([]);const p=path.at(-1);g.strokeStyle='#f9e5a9';g.beginPath();g.arc(p.x,p.y,.22,0,Math.PI*2);g.stroke();}
   const left=camera.x-3,right=camera.x+v.w+3,top=camera.y-3,bottom=camera.y+v.h+9;
   const inView=point=>point.x>=left&&point.x<=right&&point.y>=top&&point.y<=bottom;
@@ -574,7 +580,6 @@ function create(bridge){
   root.RemnantTutorial.paint(g,zone,player,path,destination,now);
   const standing=actors.filter(a=>a.friend||a.player||a.entity.kind==='npc'||a.entity.kind==='encounter').map(a=>a.friend||a.entity||player);
   // Residents participate in depth ordering, never in quest targeting or prop fading.
-  const still=root.RemnantActors.reduced();
   if(town&&!storyLocked)root.RemnantTownLife.collect(town,actors,camera,v,player,still,weather.hour);
   actors.sort((a,b)=>a.y-b.y);
   let actorIndex=0;

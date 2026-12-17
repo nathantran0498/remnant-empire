@@ -21,7 +21,7 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
  window.addEventListener('error',event=>{if(event.error||event.target?.matches?.('script[data-game-build],link[data-game-style]'))fail();},true);
 })();
 </script>
-<link rel="stylesheet" href="assets/style-1.5.263-c4f3d12b63dc.css" data-game-style>
+<link rel="stylesheet" href="assets/style-1.5.263-c7648749340c.css" data-game-style>
 </head>
 <body>
 <div id="game-loader" role="status" aria-live="polite" aria-label="Đang tải Remnant of the Empire">
@@ -37,7 +37,6 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
  <div class="battle-loading-content"><header><span class="battle-loading-kicker">CHUẨN BỊ GIAO TRANH</span><h1 id="battle-loading-map"></h1><p id="battle-loading-arena"></p></header>
  <div class="battle-loading-teams"><section aria-label="Đội của bạn"><h2>Đội của bạn</h2><div id="battle-loading-party" class="battle-loading-roster"></div></section><span class="battle-loading-versus" aria-hidden="true">VS</span><section aria-label="Đối thủ"><h2>Đối thủ</h2><div id="battle-loading-opponents" class="battle-loading-roster"></div></section></div>
  <footer><div class="boot-track" aria-hidden="true"></div><p id="battle-loading-status" class="boot-status" role="status">Đang tiến vào chiến trường…</p></footer></div>
- <section id="boss-intro" aria-live="assertive" hidden></section>
 </div>
 <img src="assets/skill-sativa-extra.webp" alt="" loading="lazy" hidden><img src="assets/skill-samaira-extra.webp" alt="" loading="lazy" hidden><img src="assets/skill-robin-extra.webp" alt="" loading="lazy" hidden><img src="assets/skill-fleurdelys-extra.webp" alt="" loading="lazy" hidden><img data-src="assets/skill-cynthia-rework.webp" alt="" aria-hidden="true" hidden>
 <img data-src="assets/skill-carlia-extra.webp" alt="" aria-hidden="true" hidden>
@@ -49,10 +48,27 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
 <img hidden id="world-texture-courts-2" data-src="assets/courts-2.webp" alt="">
 <img hidden id="world-texture-courts-3" data-src="assets/courts-3.webp" alt="">
 <img hidden id="world-texture-world-tebacia" data-src="assets/world-tebacia.webp" alt="">
+<img hidden id="world-texture-world-east-coast" data-src="assets/world-east-coast.webp" alt="">
 <img hidden id="tebacia-life" data-src="assets/tebacia-life.webp" alt="">
 <img hidden id="tebacia-citizens" data-src="assets/tebacia-citizens.webp" alt="">
+<img hidden id="tebacia-portraits" data-src="assets/tebacia-portraits.webp" alt="">
 <img hidden id="world-texture-world-west" data-src="assets/world-west.webp?v=relay2" alt="">
 <img hidden id="world-texture-west-court" data-src="assets/west-court.webp" alt="">
+<img hidden id="world-texture-coast-skills" data-src="assets/skill-coast.webp" alt="">
+<img hidden id="world-texture-orven-sea" data-src="assets/orven-sea.webp" alt="">
+<img hidden id="world-texture-orven-wreck" data-src="assets/orven-wreck.webp" alt="">
+<img hidden id="world-texture-orven-face" data-src="assets/orven-face.webp" alt="">
+<img hidden id="world-texture-skill-orven" data-src="assets/skill-orven.webp" alt="">
+<img hidden id="world-texture-orven-vortex" data-src="assets/orven-vortex.webp" alt="">
+<img hidden id="world-texture-orven-lamp" data-src="assets/orven-lamp.webp" alt="">
+<img hidden id="world-texture-orven-court" data-src="assets/orven-court.webp" alt="">
+<img hidden id="world-texture-coast-motion-orven" data-src="assets/coast-motion-orven.webp" alt="">
+<img hidden id="world-texture-coast-faces" data-src="assets/coast-faces.webp" alt="">
+<img hidden id="world-texture-coast-motion-crab" data-src="assets/coast-motion-crab.webp" alt="">
+<img hidden id="world-texture-coast-motion-ray" data-src="assets/coast-motion-ray.webp" alt="">
+<img hidden id="world-texture-coast-motion-siren" data-src="assets/coast-motion-siren.webp" alt="">
+<img hidden id="world-texture-coast-motion-sailor" data-src="assets/coast-motion-sailor.webp" alt="">
+<img hidden id="world-texture-coast-court" data-src="assets/coast-court.webp" alt="">
 <img hidden id="world-texture-west-poses" data-src="assets/west-poses.webp" alt="">
 <img hidden id="world-texture-west-station" data-src="assets/west-station.webp" alt="">
 <img hidden id="world-texture-west-faces" data-src="assets/west-faces.webp" alt="">
@@ -440,6 +456,8 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
 <img id="npc-idle-arragona" data-src="assets/npc-idle-arragona.webp" alt="" aria-hidden="true" hidden>
 <img id="npc-idle-veyrath" data-src="assets/npc-idle-veyrath.webp" alt="" aria-hidden="true" hidden>
 <img id="npc-idle-west" data-src="assets/npc-idle-west.webp" alt="" aria-hidden="true" hidden>
+<img id="npc-idle-coast" data-src="assets/npc-idle-coast.webp" alt="" aria-hidden="true" hidden>
+<img id="coast-portraits" data-src="assets/coast-portraits.webp" alt="" aria-hidden="true" hidden>
 <img id="npc-idle-envoys" data-src="assets/npc-idle-envoys.webp" alt="" aria-hidden="true" hidden>
 <img id="town-residents" data-src="assets/town-residents.webp" alt="" aria-hidden="true" hidden>
 <img id="arragona-life" data-src="assets/arragona-life.webp" alt="" aria-hidden="true" hidden>
@@ -474,7 +492,6 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
 <img id="actor-texture-irrawa-shaman" data-src="assets/actor-irrawa-shaman.webp" alt="" aria-hidden="true" decoding="async" fetchpriority="low" hidden>
 <img id="actor-texture-irrawa-alpha" data-src="assets/actor-irrawa-alpha.webp" alt="" aria-hidden="true" decoding="async" fetchpriority="low" hidden>
 <img id="actor-texture-wildlife" data-src="assets/actor-wildlife.webp" alt="" aria-hidden="true" hidden>
-<img id="boss-scenes" data-src="assets/boss-scenes.webp" alt="" decoding="async" hidden>
 <img id="actor-texture-effects" data-src="assets/actor-effects.webp" alt="" aria-hidden="true" hidden>
 
 <img id="portal-texture" src="assets/portal-vortex.webp" width="1254" height="1254" alt="" aria-hidden="true" hidden>
@@ -634,6 +651,61 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
  <audio src="assets/memory-11-score.mp3" preload="auto" data-bus="music"></audio>
  <audio src="assets/memory-11-foley.mp3" preload="auto" data-bus="ambient"></audio>
 </template>
+<template id="film-12">
+ <img src="assets/memory-12.webp" alt="">
+ <audio src="assets/memory-12-score.mp3" preload="auto" data-bus="music"></audio>
+ <audio src="assets/memory-12-foley.mp3" preload="auto" data-bus="ambient"></audio>
+</template>
+<template id="memory-alpha">
+ <img src="assets/memory-alpha.webp" alt="">
+ <audio src="assets/memory-alpha-score.mp3" preload="auto" data-bus="music"></audio>
+ <audio src="assets/memory-alpha-foley.mp3" preload="auto" data-bus="ambient"></audio>
+</template>
+<template id="memory-krokk">
+ <img src="assets/memory-krokk.webp" alt="">
+ <audio src="assets/memory-krokk-score.mp3" preload="auto" data-bus="music"></audio>
+ <audio src="assets/memory-krokk-foley.mp3" preload="auto" data-bus="ambient"></audio>
+</template>
+<template id="memory-racule">
+ <img src="assets/memory-racule.webp" alt="">
+ <audio src="assets/memory-racule-score.mp3" preload="auto" data-bus="music"></audio>
+ <audio src="assets/memory-racule-foley.mp3" preload="auto" data-bus="ambient"></audio>
+</template>
+<template id="memory-greatBear">
+ <img src="assets/memory-greatBear.webp" alt="">
+ <audio src="assets/memory-greatBear-score.mp3" preload="auto" data-bus="music"></audio>
+ <audio src="assets/memory-greatBear-foley.mp3" preload="auto" data-bus="ambient"></audio>
+</template>
+<template id="memory-greatScorpion">
+ <img src="assets/memory-greatScorpion.webp" alt="">
+ <audio src="assets/memory-greatScorpion-score.mp3" preload="auto" data-bus="music"></audio>
+ <audio src="assets/memory-greatScorpion-foley.mp3" preload="auto" data-bus="ambient"></audio>
+</template>
+<template id="memory-vaulden">
+ <img src="assets/memory-vaulden.webp" alt="">
+ <audio src="assets/memory-vaulden-score.mp3" preload="auto" data-bus="music"></audio>
+ <audio src="assets/memory-vaulden-foley.mp3" preload="auto" data-bus="ambient"></audio>
+</template>
+<template id="memory-transcendentMachine">
+ <img src="assets/memory-transcendentMachine.webp" alt="">
+ <audio src="assets/memory-transcendentMachine-score.mp3" preload="auto" data-bus="music"></audio>
+ <audio src="assets/memory-transcendentMachine-foley.mp3" preload="auto" data-bus="ambient"></audio>
+</template>
+<template id="memory-tattankhamun">
+ <img src="assets/memory-tattankhamun.webp" alt="">
+ <audio src="assets/memory-tattankhamun-score.mp3" preload="auto" data-bus="music"></audio>
+ <audio src="assets/memory-tattankhamun-foley.mp3" preload="auto" data-bus="ambient"></audio>
+</template>
+<template id="memory-metalWarden">
+ <img src="assets/memory-metalWarden.webp" alt="">
+ <audio src="assets/memory-metalWarden-score.mp3" preload="auto" data-bus="music"></audio>
+ <audio src="assets/memory-metalWarden-foley.mp3" preload="auto" data-bus="ambient"></audio>
+</template>
+<template id="memory-orven">
+ <img src="assets/memory-orven.webp" alt="">
+ <audio src="assets/memory-orven-score.mp3" preload="auto" data-bus="music"></audio>
+ <audio src="assets/memory-orven-foley.mp3" preload="auto" data-bus="ambient"></audio>
+</template>
 <dialog id="memory-film" aria-label="Hồi ức · Nghĩa Vụ Người Lính">
  <canvas width="1440" height="720" aria-hidden="true"></canvas>
  <div class="film-caption" aria-live="polite"><b></b><p></p></div>
@@ -645,5 +717,5 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
  </div>
  <div class="film-line"><i></i></div>
 </dialog>
-<script defer src="assets/game-1.5.263-83c462786bf7.js" data-release="ab2778f849d6e101" data-game-build="1.5.263"></script>
+<script defer src="assets/game-1.5.263-ffe352811d79.js" data-release="588e88d8f646cb22" data-game-build="1.5.263"></script>
 </body></html>

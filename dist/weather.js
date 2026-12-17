@@ -63,6 +63,20 @@ function halo(type){
  const street=type==='street',lamp=street||type==='village',glass=type==='glass';
  const g=surface(192,192),d=street?1.82:lamp?1.075:1.09;
  g.translate(96,68);g.scale(48,48);
+ if(type==='beacon'){
+  // Follow the lantern room's painted panes, leaving the balcony and roof dark.
+  glow(g,0,0,1.99,1.34,'#ffb54c69','#ffae392e');
+  for(const x of [-.85,0,.85]){
+   glow(g,x,0,x===0 ? .59 : .42,.68,'#ffce65e6','#ffae3891');
+   glow(g,x,0,.32,.37,'#fff4bfed','#ffe59c80');
+  }
+  halos.set(type,g.canvas);return g.canvas;
+ }
+ if(type==='hearth'){
+  glow(g,0,0,2,1.04,'#ffb0498f','#ff8b2534');
+  glow(g,0,-.43,.95,.93,'#ffcb6b97','#ff742523');
+  halos.set(type,g.canvas);return g.canvas;
+ }
  glow(g,0,d,1.98,.56,lamp?'#ffbf568c':'#ffb2515c','#ffac3635');
  const ray=g.createLinearGradient(0,0,0,d+.18);
  ray.addColorStop(0,'#ffcf6c35');ray.addColorStop(1,'#ffb34700');
@@ -101,7 +115,8 @@ function illuminate(g,s,x,y,w,h,t){
  if(!amount)return;
  for(const a of s.lights){
   if(a.x<x-2||a.x>x+w+2||a.y<y-2.6||a.y>y+h+1.42)continue;
-  g.globalAlpha=amount*(a.item.opacity??1)*(.94+.06*Math.sin(t*3.2+a.x));
+  const pulse=a.type==='beacon' ? .84+.12*Math.sin(t*.96) : .94+.06*Math.sin(t*3.2+a.x);
+  g.globalAlpha=amount*(a.item.opacity??1)*pulse;
   g.drawImage(halo(a.type),a.x-2,a.y-68/48,4,4);
  }
  g.globalAlpha=1;
@@ -129,6 +144,20 @@ function haze(g,s,w,h,t,sand){
   const y=h*(.04+wrap(i*.41+.34,1)*.93)+.55*Math.sin(i+t*.68);
   g.globalAlpha=(sand?.44:s.id==='taxorr'?.41:.33)*(1-s.sun.night*.35);
   g.drawImage(bank,x,y-height*.5,span,height);
+ }
+ g.globalAlpha=1;
+}
+// Unlike screen-space weather, sea mist stays over the water while panning.
+// Use the existing soft texture and cull each bank before any canvas work.
+function seaMist(g,s,x,y,w,h,t){
+ const banks=s.mistBanks;
+ for(let i=0;i<banks.length;i++){
+  const [cx,cy,span]=banks[i];
+  if(cy<y-4||cy>y+h+4||cx<x-span/2-3||cx>x+w+span/2+3)continue;
+  const phase=i*2.37+t*(.13+i%3*.023);
+  const left=cx-span/2+2.8*Math.sin(phase),top=cy-3+.62*Math.cos(phase*.81);
+  g.globalAlpha=s.mistAmount*(.31+.09*Math.cos(phase*1.38));
+  g.drawImage(cloud(false),left,top,span,6);
  }
  g.globalAlpha=1;
 }
@@ -198,16 +227,17 @@ function petals(g,s,w,h,t){
 }
 function prepare(zone,scenery){
  if(zone.dungeon||zone.factory||zone.cave||zone.tomb||zone.flow)return null;
- return {id:zone.id,climate:weather[zone.id],kind:weather[zone.id],baked:!!zone.backdropKey||zone.id==='arragona'||zone.id===root.RemnantWorld.VALE_ID,
-  lights:zone.lamps?.map(([x,y])=>({x,y,type:'street',item:{}}))||lightSources(scenery),average:17,lean:false};
+ return {id:zone.id,mistBanks:zone.mistBanks,climate:weather[zone.id],kind:weather[zone.id],baked:!!zone.backdropKey||zone.id==='arragona'||zone.id===root.RemnantWorld.VALE_ID,
+  lights:zone.lamps?.map(([x,y,type='street'])=>({x,y,type,item:{}}))||lightSources(scenery),average:17,lean:false};
 }
 function sync(s,ms){
  const minute=Math.floor(ms/60000),kind=options.weather?s.climate:undefined;
- if(minute===s.minute&&s.kind===kind&&s.dayNight===options.dayNight)return;
+ if(minute===s.minute&&s.kind===kind&&s.dayNight===options.dayNight&&s.weather===options.weather)return;
  if(s.kind!==kind)s.dirty=true;
- s.kind=kind;s.dayNight=options.dayNight;s.hour=hour(ms);
+ s.kind=kind;s.weather=options.weather;s.dayNight=options.dayNight;s.hour=hour(ms);
  const previous=s.sun,sun=daylight(s.dayNight?s.hour:12);
  s.minute=minute;s.sun=sun;
+ s.mistAmount=s.mistBanks&&s.weather ? Math.min(1,sun.night+.35*sun.sunset) : 0;
  if(!previous||previous.night!==sun.night||previous.sunrise!==sun.sunrise)s.dirty=true;
 }
 // Solgaard has tightly clustered lamps. Combine their overlapping light on dense phone screens.
@@ -239,6 +269,7 @@ function paint(g,s,camera,v,now,still){
   g.drawImage(litSky(s,x,y,w,h,t),x,y,w,h);
  }else{
   if(!s.baked||s.sun.night||s.kind)g.drawImage(skyLayer(s,w,h,t),x,y,w,h);
+  if(s.mistAmount)seaMist(g,s,x,y,w,h,t);
   illuminate(g,s,x,y,w,h,t);
  }
  g.translate(x,y);

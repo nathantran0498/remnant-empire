@@ -202,6 +202,49 @@ function instrument(ctx,name){
   chime(.12,voices.at(-1)*2,.17,1.22);
  }
  switch(name){
+  // Short separate stems let windup, travel, hit and delayed events follow combat speed.
+  case 'coastCarapace':
+   thump(.008,112,.53);cracks(.015,6,.3);thump(.071,176,.32);
+   [384,637,1056].forEach((f,i)=>note(.006,f,.17-i*.025,.22/(1+i),-26));break;
+  case 'coastSurge':
+   air(0,.74,190,1780,.58,.31);air(.14,.67,3100,310,.39,.12);
+   spray(.17,.56,21,.19,.74);thump(.15,64,.32);break;
+  case 'coastBell':
+   for(const [f,v] of [[311,.34],[622,.21],[827,.11],[1296,.08],[1730,.04]])chime(.008,f,v,1.46);
+   thump(0,168,.26);air(.08,.93,520,170,.16);break;
+  case 'coastChain':
+   for(let i=0;i<7;i++){steel(.049*i,442+i%3*176,.18);air(.049*i,.057,2380,560,.17);}
+   thump(.29,85,.28);break;
+  case 'coastCannon':
+   thump(.003,51,.67);thump(.044,90,.44);cracks(.02,13,.31);
+   air(0,.25,2560,360,.58);air(.03,1.06,410,68,.63,.52);air(.23,.85,890,160,.31);break;
+  case 'coastSignal':
+   hum(0,146,.89,.38,-6);hum(.014,220,.88,.29,-6);hum(.02,440,.74,.09,7);
+   air(.04,.68,235,990,.42);chime(.06,1174,.22,.81);break;
+  case 'coastFoam':
+   air(.01,.51,650,3200,.31,.48);spray(.026,.44,15,.22,1.16);
+   droplet(.12,402,.21,.21);droplet(.26,618,.18,.14);break;
+  case 'coastGrit':
+   air(.009,.45,470,3700,.41,.23);air(.097,.42,3900,570,.22);
+   for(let i=0;i<25;i++)air(.017+i*.014,.024,1600+1100*noise(),4600,.26*(1-i/28),.04);
+   break;
+  case 'coastSpine':
+   air(0,.21,214,4900,.43,.64);air(.116,.18,3400,328,.45);cracks(.144,4,.31);thump(.152,112,.4);break;
+  case 'coastConch':
+   hum(0,242,.84,.36,54);hum(.035,485,.67,.12,104);air(0,.78,460,940,.22,.33);
+   hum(.305,439,.82,.18,-7);chime(.43,882,.105,.65);break;
+  case 'coastPearl':
+   droplet(0,526,.22,.36);chime(.04,886,.32,.66);
+   chime(.155,1329,.16,.46);spray(.03,.34,8,.07);break;
+  case 'coastHaunt':
+   soul(0,.7,224,77,.28);revenant(.022,.92,171,-52,.34);air(.05,.6,1100,285,.14);
+   note(.19,413,.53,.12,-87);break;
+  case 'coastCut':
+   air(0,.225,260,3900,.51,.48);steel(.112,412,.37);thump(.12,84,.4);
+   note(.12,1027,.265,.19,-138);break;
+  case 'coastShatter':
+   thump(.006,59,.45);cracks(.012,11,.28);air(.018,.53,3800,320,.48,.08);
+   [1472,1976,935,2812,1278].forEach((f,i)=>note(.011+i*.024,f,.35,.13,-70));spray(.08,.45,18,.19);break;
   case 'bossOverture':case 'bossSeal':{
    const low=name==='bossOverture';
    const chord=low?[48.99,73.42,98,146.83]:[55,110,164.81,220,261.63];
@@ -1527,6 +1570,29 @@ const zagreusFX={
  'zagreus-thunderfield':['bolt',.73,.76],'zagreus-tempest':['zagDischarge',.51,1.08],
  'zagreus-magnet':['fetter',.45,.81]
 };
+const coastPhrases={
+ cutlass:[['Haunt',.86,.26],['Cut',.72,.57],['Carapace',.75,.46]],
+ anchor:[['Chain',.8,.46],['Surge',.87,.48],['Chain',.72,.6]],
+ salvo:[['Spine',.58,.36],['Cannon',1.38,.51],['Cannon',.81,.75]],
+ lantern:[['Haunt',.86,.32],['Bell',.74,.53],['Surge',.92,.38]],
+ warning:[,,['Bell',1,.52]],beam:[,,['Signal',.98,.74]],collapse:[,,['Shatter',.57,.79]],
+ clamp:[['Carapace',.91,.31],['Spine',1.33],['Carapace',1.24]],
+ crush:[['Carapace',.75],['Spine',.78],['Carapace',.69,.69]],
+ guard:[['Foam',.88],['Surge',1.19],['Pearl',.71,.33]],
+ undertow:[['Foam'],['Surge',.82],['Foam',.69]],
+ release:[,,['Surge',1.16,.56]],break:[,,['Shatter',.84,.78]],
+ tail:[['Grit',1.38,.24],['Spine',1.18],['Carapace',1.43,.36]],
+ dive:[['Grit',.85],['Grit',.61],['Spine',.58,.27]],
+ spike:[,,['Spine',.75,.74]],sand:[['Spine',1.35,.28],['Grit'],['Grit',1.24,.35]],
+ pearl:[['Pearl',1.12,.27],['Foam',1.21,.35],['Pearl',.93]],
+ song:[['Conch',1.18],['Surge',1.21,.31],['Pearl',.72]],
+ shell:[['Conch',.84],['Pearl',.84],['Foam',1.34,.31]],
+ resonate:[,,['Conch',1.02,.56]],echo:[,,['Pearl',1.5,.32]],
+ saber:[['Haunt',1.44,.19],['Cut',1.1],['Carapace',.84,.33]],
+ rend:[['Haunt',1.03,.37],['Cut',.81],['Haunt',.81,.39]],
+ wave:[['Cut',.87,.42],['Surge',.96],['Haunt',1.18,.33]],
+ steal:[,,['Haunt',1.31,.52]]
+};
 function mixer(ctx){
  let variant=0,purseIndex=0;
  const cache=new Map(),recent=new Map(),bus={},playing=new Set(),master=ctx.createGain(),limiter=ctx.createDynamicsCompressor();
@@ -1617,6 +1683,14 @@ function mixer(ctx){
   });
  }
  function phase(stage,u,skill,dest,speed,result){
+  const coast=root.RemnantCoastFX?.describe(skill,u)?.coast;
+  if(coast){
+   const index=['cast','travel','impact'].indexOf(stage);
+   const [id,pitch=1,level=.51]=coastPhrases[coast]?.[index]||[];
+   if(id&&!(stage==='impact'&&result?.hits===0&&!result.prepared))
+    play('coast'+id,stage==='impact'?dest:u,level,pitch*Math.min(1.28,Math.sqrt(speed||1)),0,'combat',.055,'coast'+id,stage==='travel'?dest:null);
+   return;
+  }
   if(irisha(u)&&(skill.id==='attack'||skill.id?.startsWith('irisha-'))){
    if(stage==='impact'&&skill.damageType&&!result?.hits)return;
    const key=skill.id.replace(/^irisha-/,''),moving=stage==='travel'||stage==='transit';
@@ -2362,6 +2436,7 @@ const feedback={
 };
 let clickTimer;
 function cue(id,u,speed=1){
+ if(id==="orvenSurf"){audio(m=>m.play("bossSurf",null,.37,.85,0,"ambient",2.9));return;}
  if(Object.hasOwn(feedback,id)){
   clearTimeout(clickTimer);
   const [sample,gain,channel='ui',delay=0]=feedback[id];
@@ -2454,19 +2529,5 @@ function install(){
   menus.observe(el,{attributes:true,attributeFilter:['hidden'],attributeOldValue:true});
  document.addEventListener('visibilitychange',()=>{engine?.sync();syncMusic();});
 }
-function prepareBossAudio(keys){
- const pending=[...new Set(keys)];
- function warm(){
-  if(!engine||settings.mute||!settings.master||!settings.combat)return;
-  audio(m=>m.get(pending.shift()));
-  if(pending.length)setTimeout(warm,65);
- }
- setTimeout(warm,0);
-}
-function bossCue(key,gain,pitch=1,delay=0){
- let node;
- audio(m=>{node=m.play(key,null,gain,pitch,delay);});
- return node;
-}
-root.RemnantSFX={filmAudio,prepareBossAudio,bossCue,install,mapMusic,prepareMapMusic,prepareBattleMusic,battleMusic,stopMusic:()=>music(null),cue,footsteps,phase:(...args)=>audio(m=>m.phase(...args)),event:(...args)=>audio(m=>m.event(...args))};
+root.RemnantSFX={filmAudio,install,mapMusic,prepareMapMusic,prepareBattleMusic,battleMusic,stopMusic:()=>music(null),cue,footsteps,phase:(...args)=>audio(m=>m.phase(...args)),event:(...args)=>audio(m=>m.event(...args))};
 })(globalThis);

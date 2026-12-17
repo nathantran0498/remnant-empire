@@ -23,7 +23,7 @@ for(const role of [1,2,3,5,8,9,10,11]){
  assert.equal(T.attendance(role,0),0);
  assert.equal(T.attendance(role,9),1);
 }
-const outside=['solgaard','irrowa','taxorr','bolspock','frontier','mawles','arragona','beast-vale','veyrath','west-relay','tebacia'];
+const outside=['solgaard','irrowa','taxorr','bolspock','frontier','mawles','arragona','beast-vale','veyrath','west-relay','tebacia','east-coast'];
 for(const id of outside){
  const zone=globalThis.RemnantWorld.ZONES[id];
  const scenery=[...(zone.props||[]).map(prop=>({prop})),...zone.obstacles.map(obstacle=>({obstacle}))];
@@ -41,6 +41,25 @@ for(const zone of Object.values(globalThis.RemnantWorld.ZONES)){
  if(zone.factory||zone.cave||zone.dungeon)assert.equal(W.prepare(zone,[]),null,zone.id);
 }
 
+const coast=W.prepare(globalThis.RemnantWorld.ZONES['east-coast'],[]);
+assert.equal(coast.lights.filter(l=>l.type==='beacon').length,1);
+assert.ok(coast.lights.some(l=>l.type==='hearth'));
+for(const [h,level] of [[17.5,0],[18.5,1],[23,1],[5.25,1],[6.5,0],[12,0]]){
+ W.sync(coast,vn(h));assert.equal(coast.sun.lamps,level);
+}
+for(const h of [6,18]){
+ W.sync(coast,vn(h));assert.ok(coast.sun.lamps>0&&coast.sun.lamps<1);
+}
+for(const [h,present] of [[5,true],[7,false],[12,false],[17,false],[18,true],[22,true]]){
+ W.sync(coast,vn(h));assert.equal(coast.mistAmount>0,present);
+}
+W.configure({dayNight:false});
+W.sync(coast,vn(22));assert.equal(coast.sun.lamps,0);assert.equal(coast.mistAmount,0);
+W.configure({dayNight:true,weather:false});
+W.sync(coast,vn(22));assert.equal(coast.sun.lamps,1);assert.equal(coast.mistAmount,0);
+W.configure({weather:true,dayNight:true});
+W.sync(coast,vn(22));assert.equal(coast.mistAmount,1);
+
 const scene=W.prepare({id:'irrowa'},[]);
 for(const weather of [false,true])for(const dayNight of [false,true]){
  W.configure({weather,dayNight});
@@ -50,4 +69,4 @@ for(const weather of [false,true])for(const dayNight of [false,true]){
  assert.equal(scene.sun.night,dayNight?1:0);
  assert.equal(scene.sun.lamps,dayNight?1:0);
 }
-console.log('Daylight in 11 outdoor zones, schedules, lighting, weather and settings passed.');
+console.log('Daylight in '+outside.length+' outdoor zones, schedules, lighting, weather and settings passed.');

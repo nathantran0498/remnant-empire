@@ -83,6 +83,14 @@ const chapters={
   ['Bản sao tín hiệu','Ba nhịp ngắn. Một nhịp dài.','signal',.49,.51],
   ['Trinh sát Godric','Khoan, phát lại đi. Ta đã nghe nhịp này ở đâu rồi…','fire',.46,.41],
   ['Lính gác biên giới','Đêm ba xe lương mất tích, ta nghe chính tiếng ấy.','beacon',.61,.47]
+ ]},
+ westConvoy:{library:'film-12',next:'tebaciaSeal',scenes:[
+  ['Vệ Úy Unerstall','Ba xe lương về trạm. Sáu phu xe đều còn sống.','mist',.38,.51],
+  ['Vệ Úy Unerstall','Dưới ghế xe cuối có một quân lệnh. Ngày ký là ngày mai.','fire',.62,.58],
+  ['Tướng Quân Cedric','Ta nhớ vết mực này. Khi ấy, ngòi bút của ta bị gãy.','fire',.49,.39],
+  ['Tướng Quân Cedric','Bản gốc vẫn ở đây. Vậy ai đã viết bản thứ hai?','signal',.52,.45],
+  ['Tướng Quân Cedric','Mang cả hai về Tebacia. Chỉ giao tận tay Đại Tướng Nathan.','wind',.34,.44],
+  ['Lính gác Cổng Tây','Quân của Cedric ư? Nhưng… các vị vừa vào thành sáng nay mà!','petals',.5,.47]
  ]}
 };
 root.RemnantMemoryScenes=chapters;
