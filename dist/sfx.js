@@ -2601,6 +2601,21 @@ function rockCue(m,id,contacts,speed){
  }
 }
 function cue(id,u,speed=1){
+ if(id==='whistleShort'||id==='whistleLong'){
+  clearTimeout(clickTimer);
+  audio(m=>{
+   const t=ctx.currentTime,long=id==='whistleLong',end=t+(long ? .56:.16);
+   const tone=ctx.createOscillator(),gain=ctx.createGain();
+   tone.frequency.setValueAtTime(long?638:855,t);
+   tone.frequency.exponentialRampToValueAtTime(long?659:880,t+.03);
+   gain.gain.setValueAtTime(0,t);
+   gain.gain.linearRampToValueAtTime(.09,t+.02);
+   gain.gain.exponentialRampToValueAtTime(.046,end-.06);
+   gain.gain.linearRampToValueAtTime(0,end);
+   tone.connect(gain).connect(m.bus.ui);tone.start(t);tone.stop(end);
+  });
+  return;
+ }
  if(id==='fallWarning'||id==='fallWhoosh'||id==='fallImpact'){audio(m=>rockCue(m,id,u,speed));return;}
  if(id==="orvenSurf"){audio(m=>m.play("bossSurf",null,.37,.85,0,"ambient",2.9));return;}
  if(Object.hasOwn(feedback,id)){

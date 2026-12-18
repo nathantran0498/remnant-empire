@@ -401,14 +401,18 @@ function recordKill(p,zoneId,foeType,random=Math.random,level=null){if(zoneId===
  else if((!d.kind||d.kind==='hunt')&&(d.anyTarget||s.target===foeType)){s.count=Math.min(d.required,s.count+1);gained=true;}
  if(gained){if(s.count===d.required)s.status='ready';changed=true;}
  }return changed;}
-function recordInteract(p,zoneId,pointId){
- if(!root.RemnantWorld.QUEST_POINTS_BY_ZONE[zoneId]?.some(point=>point.id===pointId))return false;
+function recordInteract(p,zoneId,pointId,solution=[]){
+ const point=root.RemnantWorld.QUEST_POINTS_BY_ZONE[zoneId]?.find(point=>point.id===pointId);
+ if(!point)return false;
+ const answer=point.puzzle?.answer;
+ if(answer&&(answer.length!==solution.length||answer.some((n,i)=>n!==solution[i])))return false;
  normalize(p);
  for(const d of Object.values(DEFINITIONS)){
   const s=p.quests.entries[d.id];
   if(d.kind!=='interact'||d.zoneId!==zoneId||s.status!=='active')continue;
   const objective=d.objectives.find(o=>o.point===pointId);
   if(!objective||s.progress[pointId]>=objective.required)continue;
+  if(d.ordered&&d.objectives.find(o=>!s.progress[o.point])!==objective)continue;
   s.progress[pointId]=objective.required;
   s.count=Object.values(s.progress).reduce((a,b)=>a+b,0);
   if(s.count===d.required)s.status='ready';
@@ -418,7 +422,10 @@ function recordInteract(p,zoneId,pointId){
 }
 function worldPoints(p,zoneId){
  return Object.values(DEFINITIONS).filter(d=>d.kind==='interact'&&d.zoneId===zoneId&&p.quests?.entries?.[d.id]?.status==='active')
-  .flatMap(d=>questPointsFor(d).filter(point=>!p.quests.entries[d.id].progress[point.id]).map(point=>({...point,questId:d.id})));
+  .flatMap(d=>{
+   const remaining=questPointsFor(d).filter(point=>!p.quests.entries[d.id].progress[point.id]);
+   return (d.ordered?remaining.slice(0,1):remaining).map(point=>({...point,questId:d.id}));
+  });
 }
 function resolveRewards(rewards,p){return rewards.map(r=>{if(!['classWeapon','classGear'].includes(r.type))return {...r};const item=root.RemnantProgression.standardItems().find(i=>i.slot===(r.type==='classWeapon'?'weapon':r.slot)&&i.classes.includes(p.classId)&&i.requiredLevel===r.level&&i.rarity===r.rarity);return item?{type:'gear',id:item.id,amount:r.amount}:null;}).filter(Boolean);}
 function claim(p,id,npcId,random=Math.random){const s=state(p,id),d=questFor(p,DEFINITIONS[id]);if(!d||!isReturn(d,npcId)||s.status!=='ready')return null;const rewards=resolveRewards(d.rewards,p);if(rewards.length!==d.rewards.length)return null;if(d.kind==='materials')for(const o of d.objectives)p.world.materials[o.material]=integer(p.world.materials[o.material])-o.required;if(p.quests.tracked[d.type]===id)p.quests.tracked[d.type]=null;s.completed=Math.min(1e9,s.completed+1);
@@ -638,9 +645,9 @@ function chapterQuests(chain,name,number,minLevel,previous,home){
   const {points,zoneId=home,...details}=task;
   if(points){
    details.pointGroup=id;
-   details.objectives=points.map(([text,x,y,action,description],i)=>{
+   details.objectives=points.map(([text,x,y,action,description,puzzle],i)=>{
     const point=id+'-'+(i+1);
-    (W.QUEST_POINTS_BY_ZONE[zoneId]??=[]).push({id:point,group:id,name:text,x,y,action,description,landmark:true});
+    (W.QUEST_POINTS_BY_ZONE[zoneId]??=[]).push({id:point,group:id,name:text,x,y,action,description,puzzle,landmark:true});
     return {point,text,required:1};
    });
   }

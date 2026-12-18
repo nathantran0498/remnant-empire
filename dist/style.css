@@ -3469,3 +3469,9 @@ body:has(>#first-journey.reading:not([hidden])) .world-dialog:has(.npc-speech){
 #dev-log article{display:grid;grid-template-columns:38% 1fr;gap:10px;padding:12px 4px;border-top:1px solid #415948;align-items:center;overflow-wrap:anywhere}
 #dev-log small,#dev-log time{display:block;color:#bed0bf;font-size:13px}
 #dev-log form[hidden]{display:none}
+
+.quest-puzzle{margin:12px 0;padding:12px;background:#10241e;border:1px solid #796947;border-radius:9px}
+.quest-puzzle output{display:block;text-align:center;color:#ffdc96;font-weight:700;line-height:1.5;margin-bottom:10px}
+.quest-puzzle>div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.quest-puzzle button{flex:1 1 auto;min-height:42px}
+.quest-puzzle [data-clear]{background:transparent;color:#c2d0bf}

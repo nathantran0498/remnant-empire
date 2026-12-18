@@ -249,14 +249,56 @@ function create(bridge){
    const quote=e.id==='ivan'?(Q.ivanRecovered(bridge.profile())?'Nhờ thuốc của Ulricht, ta đã đủ sức trở lại chiến đấu. Hậu tuyến vẫn cần chúng ta bảo vệ.':'Ivan ngồi tựa vào tảng đá, một tay giữ vết thương ở bụng. Ngươi từ Solgaard tới sao? Hãy nói cho ta biết tình hình.'):e.quote;
    return npcDialogue(body,e,[],{quote});
   }
-  else if(e.kind==='questpoint')body.innerHTML=`<span class="eyebrow">NHIỆM VỤ · ${esc(zone.name.toUpperCase())}</span><h2>${esc(e.name)}</h2><p>${esc(e.description)}</p><div class="world-dialog-actions"><button data-world-close>Quay lại</button><button class="primary" id="world-quest-interact">${esc(e.action)}</button></div>`;
+  else if(e.kind==='questpoint')return questPointDialogue(body,e);
   else body.innerHTML=`<span class="eyebrow">${W.encounterLabel(e).boss?'BOSS':'GIAO TRANH'} · ${esc(zone.name.toLocaleUpperCase('vi'))}</span><h2>${esc(W.encounterLabel(e).text)}</h2><p>${esc(e.hazard||'Nhóm đối thủ đang chặn con đường phía trước.')}</p><div class="encounter-members">${e.members.map((member,index)=>encounterMember(member,index,e.members.length)).join('')}</div><p class="encounter-reward">Thưởng chiến thắng: <b>${e.reward} XP · ${root.RemnantEconomy.format(e.tower?root.RemnantTower.coins(e):root.RemnantEconomy.reward(e.members))} Relz${e.tower&&e.tombStage===3?' · 7–10 Lôi Tháp Lệnh Bài':''}</b></p>${Q.companions(bridge.profile(),{...e,zoneId:zone.id}).map(id=>{const ally=root.RemnantNPCSkills.COMPANIONS[id];return `<p class="encounter-allies">${esc(ally.name)} · ${ally.role} Lv${ally.level} sẽ tự động tham chiến cùng bạn.</p>`;}).join('')}${e.miniboss?`<p>${esc(root.RemnantEconomy.minibossLootSummary(e.members))}</p>`:''}<div class="world-dialog-actions"><button data-world-close>Quay lại</button>${e.miniboss?'<button id="world-boss-party">Mời bạn bè</button>':''}<button class="primary" id="world-fight">${e.miniboss?'Đánh đơn':'⚔ Chiến đấu'}</button></div>`;
   body.querySelector('#world-boss-party')?.addEventListener('click',()=>{
    if(!selectedEntity?.miniboss||!W.encounterAvailable(state,zone.id,selectedEntity))return;
    persist();closeModal();bridge.party.createRoom(zone.id);
   });
-  body.querySelector('#world-quest-interact')?.addEventListener('click',()=>{if(selectedEntity?.id!==e.id||!Q.recordInteract(bridge.profile(),zone.id,e.id))return;if(e.group==='supplies')root.RemnantSFX?.cue('pickup');persist();bridge.inventoryChanged();closeModal();render();bridge.notify(e.group==='repairs'?'Đã gia cố một vị trí chiến lũy.':e.group==='supplies'?'+1 Kiện Quân Nhu.':'Đã ghi nhận dấu vết.');});
+
   body.querySelectorAll('[data-world-close]').forEach(b=>b.addEventListener('click',closeModal));body.querySelector('#world-fight')?.addEventListener('click',()=>{const current=selectedEntity;if(!current||!W.encounterAvailable(state,zone.id,current))return;persist();if(bridge.fight({...current,zoneId:zone.id,zoneName:zone.name})!==false)closeModal();});body.querySelector('button')?.focus();
+ }
+ function questPointDialogue(body,e){
+  const input=[],puzzle=e.puzzle;
+  body.innerHTML=`<span class="eyebrow">NHIỆM VỤ · ${esc(zone.name.toUpperCase())}</span><h2>${esc(e.name)}</h2><p>${esc(e.description)}</p><div class="world-dialog-actions"><button data-world-close>Quay lại</button><button class="primary" id="world-quest-interact">${esc(e.action)}</button></div>`;
+  const submit=body.querySelector('#world-quest-interact');
+  const back=body.querySelector('[data-world-close]');
+  back.onclick=closeModal;
+  let output,refresh;
+  if(puzzle){
+   const panel=document.createElement('div');
+   panel.className='quest-puzzle';
+   panel.innerHTML=`<output aria-live="polite"></output><div>${puzzle.choices.map((label,i)=>`<button data-choice="${i}">${esc(label)}</button>`).join('')}<button data-clear>Nhập lại</button></div>`;
+   submit.parentElement.before(panel);
+   output=panel.querySelector('output');
+   const choices=panel.querySelectorAll('[data-choice]');
+   refresh=()=>{
+    output.textContent=input.map(n=>puzzle.choices[n]).join('  ·  ')||'Chọn từng bước';
+    output.textContent+='  ('+input.length+'/'+puzzle.answer.length+')';
+    submit.disabled=input.length!==puzzle.answer.length;
+    for(const b of choices)b.disabled=!submit.disabled;
+   };
+   for(const b of choices)b.onclick=()=>{
+    const n=Number(b.dataset.choice);input.push(n);
+    if(puzzle.whistle)root.RemnantSFX?.cue(n?'whistleLong':'whistleShort');
+    refresh();
+    if(!submit.disabled)submit.focus();
+   };
+   panel.querySelector('[data-clear]').onclick=()=>{input.length=0;refresh();choices[0].focus();};
+   refresh();
+  }
+  submit.onclick=()=>{
+   if(selectedEntity?.id!==e.id)return;
+   if(!Q.recordInteract(bridge.profile(),zone.id,e.id,input)){
+    if(puzzle){input.length=0;refresh();output.textContent='Thử lại nhé. '+puzzle.hint;}
+    return;
+   }
+   if(e.group==='supplies')root.RemnantSFX?.cue('pickup');
+   if(puzzle)root.RemnantSFX?.cue('learn');
+   persist();bridge.inventoryChanged();closeModal();render();
+   bridge.notify(e.group==='repairs'?'Đã gia cố một vị trí chiến lũy.':e.group==='supplies'?'+1 Kiện Quân Nhu.':puzzle?'Đã giải đúng.':'Đã ghi nhận dấu vết.');
+  };
+  body.querySelector('button').focus();
  }
  function arenaEnvoyDialogue(body,npc){
   const blocked=root.RemnantRanked.access(bridge.profile());

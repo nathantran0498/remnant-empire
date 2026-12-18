@@ -91,6 +91,14 @@ const chapters={
   ['Tướng Quân Cedric','Bản gốc vẫn ở đây. Vậy ai đã viết bản thứ hai?','signal',.52,.45],
   ['Tướng Quân Cedric','Mang cả hai về Tebacia. Chỉ giao tận tay Đại Tướng Nathan.','wind',.34,.44],
   ['Lính gác Cổng Tây','Quân của Cedric ư? Nhưng… các vị vừa vào thành sáng nay mà!','petals',.5,.47]
+ ]},
+ tebaciaSeal:{library:'film-13',next:'southEcho',scenes:[
+  ['Đại Tướng Nathan','Lão xem dòng cuối. Ai đã thổi còi trên con tàu ấy?','fire',.54,.44],
+  ['Người giữ ấn','Lysa… Con gái ta. Mười năm rồi.','mist',.42,.43],
+  ['Lysa · Mười năm trước','Hai tiếng ngắn, cha nhé. Để cha biết con về.','fire',.48,.42],
+  ['Chiếc còi trên xe thứ tư','Ba tiếng ngắn. Một tiếng dài. Lệnh tập hợp.','signal',.61,.56],
+  ['Nam Thành Giao','Từ đỉnh Lôi Tháp, một hồi còi đáp lại.','arc',.78,.44],
+  ['Lysa','Cha ơi, đừng để họ điểm danh lần nữa!','crystal',.62,.4]
  ]}
 };
 root.RemnantMemoryScenes=chapters;
