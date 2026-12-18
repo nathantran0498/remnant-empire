@@ -198,21 +198,56 @@ function create({cloud,create:play,resume}){
   preview();footer();
  }
  function select(a){actor=a;level=Math.max(a.min,Math.min(level,a.max));skill=null;sidebar();body();}
+ function security(){
+  const labels={mailbox_bound:'Cài đặt email xác thực',challenge:'Yêu cầu OTP',login:'Đăng nhập thành công',logout:'Đăng xuất',password_changed:'Đã đổi mật khẩu',delivery_error:'Gửi OTP thất bại',password_denied:'Sai mật khẩu',code_denied:'Xác thực OTP thất bại',balance:'Cập nhật chỉ số',gift_list:'Xem danh sách Giftcode',gift_toggle:'Đổi trạng thái Giftcode',gift_delete:'Xóa Giftcode',gift_create:'Tạo Giftcode',gift_history:'Xem lịch sử nhận',rate_limit:'Quá nhiều yêu cầu',rejected:'Từ chối thay đổi',large_gain:'Biến động tài sản',fast_battles:'Tần suất giao chiến cao'};
+  const button=$('#dev-security'),box=$('#dev-log'),list=box.querySelector('section'),note=box.querySelector('p');
+  const form=box.querySelector('form'),reload=box.querySelector('[data-refresh]');
+  async function load(password){
+   reload.disabled=true;note.textContent='Đang đọc nhật ký…';
+   try{
+    if(password)ticket=await cloud.devLogin(password);
+    const checked=ticket,result=checked?await cloud.devAudit(checked):{error:'expired'};
+    if(ticket!==checked||!host.contains(box))return;
+    if(result.error==='expired'){
+     ticket=null;form.hidden=false;list.replaceChildren();note.textContent='Hãy xác thực lại để xem nhật ký.';return;
+    }
+    if(!result.events)throw Error('Chưa tải được nhật ký.');
+    form.hidden=true;
+    const events=result.events,alerts=events.filter(e=>e.warning).length;
+    button.textContent=alerts?'Bảo mật · '+alerts:'Bảo mật';
+    button.classList.toggle('security-alert',!!alerts);
+    note.textContent=events.length+' sự kiện gần nhất · '+alerts+' cảnh báo · Giờ Việt Nam';
+    list.innerHTML=events.map(e=>`<article class="${e.warning?'security-alert':''}"><time>${esc(new Date(e.time).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'}))}</time><div><b>${e.warning?'⚠ ':''}${esc(labels[e.event]||e.event)}</b><small>${esc([e.player,e.detail].filter(Boolean).join(' · '))}</small></div></article>`).join('');
+   }catch(err){note.textContent=err.message;}
+   finally{reload.disabled=false;}
+  }
+  form.onsubmit=e=>{e.preventDefault();if(reload.disabled)return;load(form.elements.password.value);form.reset();};
+  button.onclick=()=>{box.showModal();load();};
+  box.querySelector('[data-close]').onclick=()=>box.close();
+  box.onclose=()=>form.reset();
+  reload.onclick=()=>load();
+  load();
+ }
  function show(saved){
   if(!rows().length)source=B.latest;
   host.hidden=false;screen.scrollTop=0;
   host.innerHTML=`<header><div><small>REMNANT OF THE EMPIRE</small><h1>Developer</h1></div>
-   <div class="dev-tools"><button id="dev-gift-open">Giftcode</button>${saved?'<button id="dev-resume">Tiếp tục · '+esc(saved.name)+'</button>':''}<button id="dev-play">Chơi thử</button><button id="dev-out">Đăng xuất</button></div></header>
+   <div class="dev-tools"><button id="dev-security">Bảo mật</button><button id="dev-gift-open">Giftcode</button>${saved?'<button id="dev-resume">Tiếp tục · '+esc(saved.name)+'</button>':''}<button id="dev-play">Chơi thử</button><button id="dev-out">Đăng xuất</button></div></header>
    <div class="dev-note">Chơi thử lưu riêng trên thiết bị. Dev Tool cập nhật máy chủ chính sau khi xác nhận. Trận đang diễn ra giữ chỉ số cũ.</div>
    <div class="dev-layout"><aside><h3>Dev Tool</h3><nav id="dev-branch"></nav>
     <select aria-label="Khu vực" id="dev-region">${[...B.regions].map(([id,r])=>`<option value="${id}">${esc(r.name)}</option>`).join('')}</select>
     <input type="search" placeholder="Tìm theo tên…" aria-label="Tìm theo tên" id="dev-filter"><div id="dev-roster"></div></aside>
    <article id="dev-main"></article></div>
    <footer><strong id="dev-count"></strong><span role="status"></span><button id="dev-reload">Tải lại</button><button id="dev-undo">Hủy sửa</button><button class="primary" id="dev-review">Xem và lưu</button></footer>
+   <dialog class="hub-dialog" id="dev-log" aria-label="Nhật ký bảo mật">
+    <div class="hub-head"><h2>Nhật ký bảo mật</h2><button data-refresh>Làm mới</button><button data-close aria-label="Đóng">×</button></div>
+    <p role="status"></p><form hidden><input name="password" autocomplete="current-password" type="password" placeholder="Mật khẩu Developer" required><button>Xác thực</button></form><section></section>
+   </dialog>
    <dialog class="hub-dialog" id="dev-confirm"><h2>Cập nhật máy chủ chính</h2><p>Nhân vật đang giao chiến sẽ nhận thông số mới sau trận.</p><div class="dev-diff"></div>
     <p id="dev-save-message" role="alert"></p>
     <label id="dev-reauth" hidden>Mật khẩu Developer<input type="password" autocomplete="current-password" id="dev-password"></label>
     <div class="dev-tools"><button id="dev-cancel">Quay lại</button><button id="dev-save" class="primary">Xác nhận lưu</button></div></dialog>`;
+  security();
   let giftAdmin;
   $('#dev-gift-open').onclick=()=>{
    giftAdmin??=root.RemnantGiftcodeAdmin.create(host,async(op,payload,password)=>{
@@ -254,7 +289,7 @@ function create({cloud,create:play,resume}){
   if(!ticket&&!password.value){password.focus();return;}
   saving=true;password.disabled=true;dialog.querySelectorAll('button').forEach(b=>b.disabled=true);
   try{
-   if(!ticket)ticket=await cloud.devLogin(password.value);
+   if(!ticket){const login=cloud.devLogin(password.value);password.value='';ticket=await login;}
    const result=await cloud.saveBalance(ticket,source.revision,patch);
    if(result.error==='expired'){ticket=null;review();return;}
    if(result.error==='stale'){
@@ -304,7 +339,7 @@ function create({cloud,create:play,resume}){
    region=e.target.value;search='';select(entities()[0]);}
  });
  host.addEventListener('click',async e=>{
-  const b=e.target.closest('button');if(!b||saving||b.closest('#dev-gifts')||b.id==='dev-gift-open')return;
+  const b=e.target.closest('button');if(!b||saving||b.closest('#dev-gifts,#dev-log,#dev-security')||b.id==='dev-gift-open')return;
   const d=b.dataset;
   if(b.id==='dev-out'){
    if(rows().length&&!confirm('Đăng xuất và bỏ các thay đổi chưa lưu?'))return;

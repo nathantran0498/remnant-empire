@@ -79,6 +79,9 @@ begin
   end if;
  end if;
  select handle into nick from players where player=me;
+ if to_regprocedure('rote_private.allowed(uuid,text,integer)') is not null then
+  if op in ('create','invite','join','fight_request') and not rote_private.allowed(me,'group_actions',40) then return '{"error":"slow"}';end if;
+ end if;
  if nick is null then raise exception 'Login required';end if;
  if x1 between 0 and 200 and y1 between 0 and 200 and z ~ '^[a-z0-9-]+$' then
   insert into locations values(me,z,x1,y1,coalesce((payload->>'battle')::boolean,false),now())

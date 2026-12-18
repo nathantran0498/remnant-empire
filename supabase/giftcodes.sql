@@ -118,6 +118,9 @@ begin
  join game_sessions g on g.player=s.user_id and g.sid=(auth.jwt()->>'session_id')::uuid
  where s.user_id=me for update of s;
  if not found then raise exception 'session_lost';end if;
+ if to_regprocedure('rote_private.allowed(uuid,text,integer)') is not null then
+  if not rote_private.allowed(me,'giftcode',15) then return '{"error":"slow"}';end if;
+ end if;
  select * into receipt from gift_claims h where h.player=me and h.request_id=$3;
  if found and v=receipt.save_revision and v=expected_revision+1 then
   return jsonb_build_object('revision',v,'rewards',receipt.rewards);
@@ -164,7 +167,7 @@ revoke all on function public.rote_redeem_code(text,bigint,uuid) from public,ano
 grant execute on function public.rote_redeem_code(text,bigint,uuid) to authenticated;
 -- The Dashboard already authenticates with a short-lived developer ticket.
 -- Player eligibility uses the immutable account UUID, never a mutable display name.
-create or replace function public.rote_dev_giftcodes(ticket text,op text,payload jsonb default '{}')
+create or replace function rote_private.rote_dev_giftcodes(ticket text,op text,payload jsonb default '{}')
 returns jsonb language plpgsql security definer set search_path=pg_catalog,rote_private as $$
 declare
  who uuid; target text; found_ids uuid[]; normalized text; chosen uuid;
@@ -235,6 +238,5 @@ exception
  when unique_violation then return '{"error":"duplicate"}';
  when check_violation or not_null_violation or data_exception or raise_exception then return '{"error":"invalid"}';
 end $$;
-revoke all on function public.rote_dev_giftcodes(text,text,jsonb) from public;
-grant execute on function public.rote_dev_giftcodes(text,text,jsonb) to anon,authenticated;
+revoke all on function rote_private.rote_dev_giftcodes(text,text,jsonb) from public,anon,authenticated;
 commit;

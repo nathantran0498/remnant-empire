@@ -1,0 +1,4 @@
+[functions.rote-admin]
+# The first request precedes sign-in. The gateway checks both factors and
+# only accepts a server-issued Developer ticket for privileged operations.
+verify_jwt = false

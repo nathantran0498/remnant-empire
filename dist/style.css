@@ -3456,3 +3456,16 @@ body:has(>#first-journey.reading:not([hidden])) .world-dialog:has(.npc-speech){
 .gift-popup .gift-counter button[aria-label]{font-size:19px}
 .gift-popup>.gift-source small{margin-left:auto;text-align:right;color:#c8d8c7;white-space:nowrap}
 #bag-inspect [data-bag-action]:has(+[data-bag-many]){min-height:42px}
+.dev-otp{width:min(410px,94vw);padding:24px;color:#f5ecd9}
+.dev-otp small,.dev-otp h2,#dev-log h2{color:#f5d290}
+.dev-otp h2{margin:8px 0}
+.dev-otp p,.dev-otp label,#dev-log p{font-size:14px;line-height:1.55}
+.dev-otp label{display:block;margin-top:12px}
+.dev-otp input{width:100%;display:block;padding:10px;border-radius:6px;background:#0c1d18;color:#fff;border:1px solid #6d856d;font-size:16px;margin-top:4px}
+.dev-otp input[name=code]{font:22px monospace;text-align:center;letter-spacing:.24em}
+.dev-otp [role=alert],#dev-desk .security-alert{color:#ffb07d}
+.dev-otp button{flex:1;padding:12px}
+#dev-log section{max-height:58dvh;overflow:auto}
+#dev-log article{display:grid;grid-template-columns:38% 1fr;gap:10px;padding:12px 4px;border-top:1px solid #415948;align-items:center;overflow-wrap:anywhere}
+#dev-log small,#dev-log time{display:block;color:#bed0bf;font-size:13px}
+#dev-log form[hidden]{display:none}

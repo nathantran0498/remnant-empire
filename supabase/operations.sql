@@ -435,6 +435,9 @@ declare
  me uuid:=auth.uid(); c jsonb; queue jsonb; dice int; owned int;
  kind text; item text; n int; choices jsonb; prefix text; lvl text;
 begin
+ if to_regprocedure('rote_private.allowed(uuid,text,integer)') is not null then
+  if not rote_private.allowed(me,'prizes',45) then return '{"error":"slow"}';end if;
+ end if;
  if me is null or box is null or box not in ('gift','chest') or quantity is null or quantity not between 1 and 50
   then raise exception 'invalid_bag';end if;
  select s.save_data->'character' into strict c from public.rote_saves s

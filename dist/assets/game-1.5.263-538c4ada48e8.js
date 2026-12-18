@@ -28355,21 +28355,56 @@ function create({cloud,create:play,resume}){
   preview();footer();
  }
  function select(a){actor=a;level=Math.max(a.min,Math.min(level,a.max));skill=null;sidebar();body();}
+ function security(){
+  const labels={mailbox_bound:'Cài đặt email xác thực',challenge:'Yêu cầu OTP',login:'Đăng nhập thành công',logout:'Đăng xuất',password_changed:'Đã đổi mật khẩu',delivery_error:'Gửi OTP thất bại',password_denied:'Sai mật khẩu',code_denied:'Xác thực OTP thất bại',balance:'Cập nhật chỉ số',gift_list:'Xem danh sách Giftcode',gift_toggle:'Đổi trạng thái Giftcode',gift_delete:'Xóa Giftcode',gift_create:'Tạo Giftcode',gift_history:'Xem lịch sử nhận',rate_limit:'Quá nhiều yêu cầu',rejected:'Từ chối thay đổi',large_gain:'Biến động tài sản',fast_battles:'Tần suất giao chiến cao'};
+  const button=$('#dev-security'),box=$('#dev-log'),list=box.querySelector('section'),note=box.querySelector('p');
+  const form=box.querySelector('form'),reload=box.querySelector('[data-refresh]');
+  async function load(password){
+   reload.disabled=true;note.textContent='Đang đọc nhật ký…';
+   try{
+    if(password)ticket=await cloud.devLogin(password);
+    const checked=ticket,result=checked?await cloud.devAudit(checked):{error:'expired'};
+    if(ticket!==checked||!host.contains(box))return;
+    if(result.error==='expired'){
+     ticket=null;form.hidden=false;list.replaceChildren();note.textContent='Hãy xác thực lại để xem nhật ký.';return;
+    }
+    if(!result.events)throw Error('Chưa tải được nhật ký.');
+    form.hidden=true;
+    const events=result.events,alerts=events.filter(e=>e.warning).length;
+    button.textContent=alerts?'Bảo mật · '+alerts:'Bảo mật';
+    button.classList.toggle('security-alert',!!alerts);
+    note.textContent=events.length+' sự kiện gần nhất · '+alerts+' cảnh báo · Giờ Việt Nam';
+    list.innerHTML=events.map(e=>`<article class="${e.warning?'security-alert':''}"><time>${esc(new Date(e.time).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'}))}</time><div><b>${e.warning?'⚠ ':''}${esc(labels[e.event]||e.event)}</b><small>${esc([e.player,e.detail].filter(Boolean).join(' · '))}</small></div></article>`).join('');
+   }catch(err){note.textContent=err.message;}
+   finally{reload.disabled=false;}
+  }
+  form.onsubmit=e=>{e.preventDefault();if(reload.disabled)return;load(form.elements.password.value);form.reset();};
+  button.onclick=()=>{box.showModal();load();};
+  box.querySelector('[data-close]').onclick=()=>box.close();
+  box.onclose=()=>form.reset();
+  reload.onclick=()=>load();
+  load();
+ }
  function show(saved){
   if(!rows().length)source=B.latest;
   host.hidden=false;screen.scrollTop=0;
   host.innerHTML=`<header><div><small>REMNANT OF THE EMPIRE</small><h1>Developer</h1></div>
-   <div class="dev-tools"><button id="dev-gift-open">Giftcode</button>${saved?'<button id="dev-resume">Tiếp tục · '+esc(saved.name)+'</button>':''}<button id="dev-play">Chơi thử</button><button id="dev-out">Đăng xuất</button></div></header>
+   <div class="dev-tools"><button id="dev-security">Bảo mật</button><button id="dev-gift-open">Giftcode</button>${saved?'<button id="dev-resume">Tiếp tục · '+esc(saved.name)+'</button>':''}<button id="dev-play">Chơi thử</button><button id="dev-out">Đăng xuất</button></div></header>
    <div class="dev-note">Chơi thử lưu riêng trên thiết bị. Dev Tool cập nhật máy chủ chính sau khi xác nhận. Trận đang diễn ra giữ chỉ số cũ.</div>
    <div class="dev-layout"><aside><h3>Dev Tool</h3><nav id="dev-branch"></nav>
     <select aria-label="Khu vực" id="dev-region">${[...B.regions].map(([id,r])=>`<option value="${id}">${esc(r.name)}</option>`).join('')}</select>
     <input type="search" placeholder="Tìm theo tên…" aria-label="Tìm theo tên" id="dev-filter"><div id="dev-roster"></div></aside>
    <article id="dev-main"></article></div>
    <footer><strong id="dev-count"></strong><span role="status"></span><button id="dev-reload">Tải lại</button><button id="dev-undo">Hủy sửa</button><button class="primary" id="dev-review">Xem và lưu</button></footer>
+   <dialog class="hub-dialog" id="dev-log" aria-label="Nhật ký bảo mật">
+    <div class="hub-head"><h2>Nhật ký bảo mật</h2><button data-refresh>Làm mới</button><button data-close aria-label="Đóng">×</button></div>
+    <p role="status"></p><form hidden><input name="password" autocomplete="current-password" type="password" placeholder="Mật khẩu Developer" required><button>Xác thực</button></form><section></section>
+   </dialog>
    <dialog class="hub-dialog" id="dev-confirm"><h2>Cập nhật máy chủ chính</h2><p>Nhân vật đang giao chiến sẽ nhận thông số mới sau trận.</p><div class="dev-diff"></div>
     <p id="dev-save-message" role="alert"></p>
     <label id="dev-reauth" hidden>Mật khẩu Developer<input type="password" autocomplete="current-password" id="dev-password"></label>
     <div class="dev-tools"><button id="dev-cancel">Quay lại</button><button id="dev-save" class="primary">Xác nhận lưu</button></div></dialog>`;
+  security();
   let giftAdmin;
   $('#dev-gift-open').onclick=()=>{
    giftAdmin??=root.RemnantGiftcodeAdmin.create(host,async(op,payload,password)=>{
@@ -28411,7 +28446,7 @@ function create({cloud,create:play,resume}){
   if(!ticket&&!password.value){password.focus();return;}
   saving=true;password.disabled=true;dialog.querySelectorAll('button').forEach(b=>b.disabled=true);
   try{
-   if(!ticket)ticket=await cloud.devLogin(password.value);
+   if(!ticket){const login=cloud.devLogin(password.value);password.value='';ticket=await login;}
    const result=await cloud.saveBalance(ticket,source.revision,patch);
    if(result.error==='expired'){ticket=null;review();return;}
    if(result.error==='stale'){
@@ -28461,7 +28496,7 @@ function create({cloud,create:play,resume}){
    region=e.target.value;search='';select(entities()[0]);}
  });
  host.addEventListener('click',async e=>{
-  const b=e.target.closest('button');if(!b||saving||b.closest('#dev-gifts')||b.id==='dev-gift-open')return;
+  const b=e.target.closest('button');if(!b||saving||b.closest('#dev-gifts,#dev-log,#dev-security')||b.id==='dev-gift-open')return;
   const d=b.dataset;
   if(b.id==='dev-out'){
    if(rows().length&&!confirm('Đăng xuất và bỏ các thay đổi chưa lưu?'))return;
@@ -28622,6 +28657,8 @@ globalThis.RemnantCloud = function({decode,onLogin,onCreate,onUpdate,onDailySave
    const result=await response.json().catch(()=>null);
    if(result?.message==='session_lost')requireUpdate(true);
    if(result?.message==='update_required')requireUpdate();
+   if(result?.error==='slow'&&['rote_party','rote_prizes','rote_friends'].includes(path.split('/').pop()))
+    throw Object.assign(Error('Thao tác quá nhanh. Vui lòng chờ một phút.'),{status:429});
    if(response.ok&&(!obsolete||path===releasePath))return result;
    if(result?.message==='friend_limit')return {error:'limit'};
    const errors={otp_expired:'Mã OTP không đúng hoặc đã hết hạn. Hãy kiểm tra mã mới nhất.',same_password:'Hãy chọn mật khẩu khác mật khẩu cũ.',over_email_send_rate_limit:'Đã đạt giới hạn gửi email. Vui lòng thử lại sau.',invalid_credentials:'Email hoặc mật khẩu không đúng.',email_not_confirmed:'Hãy xác nhận email trước khi đăng nhập.',user_already_exists:'Email đã đăng ký. Hãy đăng nhập.',weak_password:'Hãy chọn mật khẩu mạnh hơn.',email_address_invalid:'Địa chỉ email không hợp lệ.'};
@@ -28718,20 +28755,61 @@ globalThis.RemnantCloud = function({decode,onLogin,onCreate,onUpdate,onDailySave
   if(!data?.values||data.revision!==revision)throw Error('Không tải được bộ chỉ số của trận.');
   B.accept(data);return data;
  }
- async function devLogin(passphrase){
+ async function admin(action,data){
   if(session||obsolete)throw Error('Vui lòng trở về màn hình đăng nhập.');
-  const result=await api('/rest/v1/rpc/rote_dev_login',{login_id:'dev@rote.vn',passphrase});
-  if(!result?.ticket)throw Error(result?.error==='slow'?'Quá nhiều lần thử. Vui lòng chờ một phút.':result?.error==='disabled'?'Dashboard chưa được kích hoạt.':'Email hoặc mật khẩu không đúng.');
-  return result.ticket;
+  const r=await api('/functions/v1/rote-admin',{...data,action});
+  const errors={slow:'Quá nhiều yêu cầu. Chờ một phút rồi thử lại.',disabled:'Xác thực Developer chưa được cấu hình.',denied:'Email hoặc mật khẩu không đúng.',delivery:'Không gửi được mã. Hãy thử lại sau một phút.',code:'Mã OTP không hợp lệ hoặc đã hết hạn.',password:'Cần mật khẩu mới khác mật khẩu cũ, dài ít nhất 14 ký tự, có chữ và số, tối đa 72 byte.'};
+  if(!r)throw Error('Máy chủ chưa phản hồi.');
+  if(errors[r.error])throw Error(errors[r.error]);
+  return r;
+ }
+ async function devLogin(passphrase){
+  const {challenge,rotate}=await admin('begin',{passphrase});
+  if(!challenge)throw Error('Không thể bắt đầu xác thực.');
+  return new Promise((resolve,reject)=>{
+   const panel=document.createElement('dialog');
+   panel.className='hub-dialog dev-otp';panel.setAttribute('aria-labelledby','dev-otp-title');
+   panel.innerHTML=`<form><small>DEVELOPER · BƯỚC 2 / 2</small><h2 id="dev-otp-title">Xác thực qua email</h2>
+    <p>Nhập mã vừa gửi tới email quản trị. Mã có hiệu lực trong 5 phút và chỉ dùng một lần.</p>
+    <label>Mã OTP<input name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6,10}" maxlength="10" required></label>
+    ${rotate?`<p>Đặt mật khẩu Developer mới cho lần đăng nhập sau. Dùng ít nhất 14 ký tự, gồm chữ và số.</p>
+    <label>Mật khẩu mới<input type="password" name="replacement" minlength="14" autocomplete="new-password" required></label>
+    <label>Nhập lại mật khẩu mới<input type="password" name="repeat" autocomplete="new-password" required></label>`:''}
+    <p role="alert"></p><div class="dev-tools"><button type="button">Quay lại</button><button class="primary">Xác nhận</button></div></form>`;
+   document.body.append(panel);
+   const form=panel.querySelector('form'),fields=form.elements,notice=panel.querySelector('[role=alert]');
+   let busy=false;
+   panel.oncancel=e=>{if(busy)e.preventDefault();};
+   panel.onclose=()=>{form.reset();panel.remove();reject(Error('Đã đóng xác thực. Đăng nhập lại để nhận mã mới.'));};
+   panel.querySelector('button').onclick=()=>panel.close();
+   form.onsubmit=async e=>{
+    e.preventDefault();if(busy)return;
+    const replacement=fields.replacement?.value;
+    if(rotate&&replacement!==fields.repeat.value){notice.textContent='Mật khẩu xác nhận không khớp.';return;}
+    if(rotate&&(replacement===passphrase||new TextEncoder().encode(replacement).length>72||!/[a-z]/i.test(replacement)||!/[0-9]/.test(replacement))){
+     notice.textContent='Hãy dùng mật khẩu khác, có chữ và số, tối đa 72 byte.';return;
+    }
+    busy=true;notice.textContent='Đang xác thực…';
+    for(const el of fields)el.disabled=true;
+    try{
+     const r=await admin('verify',{challenge,code:fields.code.value,replacement});
+     if(!r.ticket)throw Error('Phiên xác thực đã hết hạn. Hãy quay lại để đăng nhập.');
+     resolve(r.ticket);panel.close();
+    }catch(err){notice.textContent=err.message;fields.code.value='';}
+    finally{busy=false;for(const el of fields)el.disabled=false;fields.code.focus();}
+   };
+   panel.showModal();fields.code.focus();
+  });
  }
  async function saveBalance(ticket,expected,patch){
   await checkRelease();
-  const result=await api('/rest/v1/rpc/rote_dev_save',{ticket,expected,patch});
+  const result=await admin('save',{ticket,expected,patch});
   if(result?.values){B.accept(result);onBalance();}
   return result;
  }
- const devGiftcodes=(ticket,op,payload)=>api('/rest/v1/rpc/rote_dev_giftcodes',{ticket,op,payload});
- const devLogout=ticket=>api('/rest/v1/rpc/rote_dev_logout',{ticket});
+ const devGiftcodes=(ticket,op,payload)=>admin('gift',{ticket,op,payload});
+ const devLogout=ticket=>admin('logout',{ticket});
+ const devAudit=ticket=>admin('audit',{ticket});
  let syncing=false;
  function checkBalance(){
   if(syncing||obsolete||!session||document.hidden)return;
@@ -29030,7 +29108,7 @@ globalThis.RemnantCloud = function({decode,onLogin,onCreate,onUpdate,onDailySave
    await checkRelease();if(obsolete)return;
    if(email.toLowerCase()==='dev@rote.vn'){
     if(mode!=='login')throw Error('Tài khoản này chỉ dùng để đăng nhập.');
-    const ticket=await devLogin(password.value);
+    const login=devLogin(password.value);clearSecrets();const ticket=await login;
     clearSecrets();await refreshBalance();dialog.close();onDeveloper(ticket);return;
    }
    if(mode==='recover')return await sendCode(email);
@@ -29099,7 +29177,7 @@ globalThis.RemnantCloud = function({decode,onLogin,onCreate,onUpdate,onDailySave
   history.replaceState(null,'',location.pathname+location.search);
   auth('login');message.textContent=failed?'Liên kết không còn hợp lệ.':'Email đã xác nhận. Hãy đăng nhập để tiếp tục.';
  }
- return {get active(){return !!session;},get season(){return season;},arena,social,party,prize,redeem,rename,render,save,flush,syncTime,saveBalance,devLogin,devLogout,devGiftcodes,refreshBalance,checkBalance};
+ return {get active(){return !!session;},get season(){return season;},arena,social,party,prize,redeem,rename,render,save,flush,syncTime,saveBalance,devLogin,devLogout,devAudit,devGiftcodes,refreshBalance,checkBalance};
 };
 
 ;

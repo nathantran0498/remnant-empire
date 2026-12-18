@@ -57,6 +57,9 @@ declare
 begin
  if me is null or device_id is null then raise exception 'Login required';end if;
  select handle into mine from rote_private.players where player=me;
+ if to_regprocedure('rote_private.allowed(uuid,text,integer)') is not null then
+  if action in ('invite','profile','accept','decline','remove') and not rote_private.allowed(me,'friends',60) then return '{"error":"slow"}';end if;
+ end if;
  if mine is null then raise exception 'No character';end if;
  if action='leave' then
   delete from rote_private.presence where player=me and device=device_id;

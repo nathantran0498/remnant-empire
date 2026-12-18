@@ -10,26 +10,11 @@ create table if not exists rote_private.tuning(
 insert into rote_private.tuning values(0,'{}',now(),null) on conflict do nothing;
 create table if not exists rote_private.tuning_fields(
  path text primary key, fields jsonb not null);
+alter table rote_private.dev_access enable row level security;
+alter table rote_private.tuning enable row level security;
+alter table rote_private.tuning_fields enable row level security;
 revoke all on rote_private.dev_access,rote_private.tuning,rote_private.tuning_fields from anon,authenticated,public;
-create or replace function public.rote_dev_login(login_id text, passphrase text) returns jsonb
-language plpgsql security definer set search_path='' as $$
-declare a rote_private.dev_access; secret text;
-begin
- select * into a from rote_private.dev_access where singleton is true for update;
- if not found then return '{"error":"disabled"}';end if;
- if a.window_start is null or a.window_start<now()-interval '1 minute' then
-  update rote_private.dev_access set window_start=now(),failures=0 where singleton is true;
- elsif a.failures>=5 then return '{"error":"slow"}';end if;
- if lower(login_id) is distinct from 'dev@rote.vn' or passphrase is null or octet_length(passphrase)>72
-    or extensions.crypt(passphrase,a.verifier) is distinct from a.verifier then
-  update rote_private.dev_access set failures=failures+1 where singleton is true;
-  return '{"error":"denied"}';
- end if;
- secret:=encode(extensions.gen_random_bytes(32),'hex');
- update rote_private.dev_access set failures=0,token_hash=extensions.digest(secret,'sha256'),expires=now()+interval '4 hours' where singleton is true;
- return jsonb_build_object('ticket',secret);
-end $$;
-create or replace function public.rote_dev_logout(ticket text) returns boolean
+create or replace function rote_private.rote_dev_logout(ticket text) returns boolean
 language sql security definer set search_path='' as $$
  update rote_private.dev_access set token_hash=null,expires=null where token_hash=extensions.digest(ticket,'sha256') returning true;
 $$;
@@ -40,7 +25,7 @@ language sql stable security definer set search_path='' as $$
  from rote_private.tuning where requested is null or revision=requested order by revision desc limit 1;
 $$;
 -- One atomic batch. Reject stale edits and fields that are not in the server catalog.
-create or replace function public.rote_dev_save(ticket text, expected bigint, patch jsonb) returns jsonb
+create or replace function rote_private.rote_dev_save(ticket text, expected bigint, patch jsonb) returns jsonb
 language plpgsql security definer set search_path='' as $$
 declare old rote_private.tuning; item record; field record; rules jsonb; spec jsonb; val numeric; part jsonb; other_key text; lower_value numeric; upper_value numeric;
 begin
@@ -76,8 +61,7 @@ begin
  insert into rote_private.tuning(revision,payload,changed) values(old.revision+1,old.payload,patch);
  return jsonb_build_object('revision',old.revision+1,'values',old.payload);
 end $$;
-revoke all on function public.rote_dev_login(text,text),public.rote_dev_logout(text),public.rote_dev_save(text,bigint,jsonb),public.rote_balance(bigint,bigint) from public,anon,authenticated;
-grant execute on function public.rote_dev_login(text,text),public.rote_dev_logout(text),public.rote_dev_save(text,bigint,jsonb) to anon;
+revoke all on function rote_private.rote_dev_logout(text),rote_private.rote_dev_save(text,bigint,jsonb),public.rote_balance(bigint,bigint) from public,anon,authenticated;
 grant execute on function public.rote_balance(bigint,bigint) to anon,authenticated;
 alter table rote_private.parties add column if not exists balance_revision bigint not null default 0;
 create or replace function rote_private.freeze_tuning() returns trigger
