@@ -495,7 +495,9 @@ with dictionary(id,name,bounds) as (values
 (491,'westDrain.chance','[0,100,0]'),
 (492,'westDrain.ratio','[0,1,0]'),
 (493,'turns','[1,100,1]'),
-(494,'woundedVamp','[0,1000000,0]')
+(494,'woundedVamp','[0,1000000,0]'),
+(495,'bladeVamp.chance','[0,100,0]'),
+(496,'gourd.chance','[0,100,0]')
 ), batches(path,ranks) as (values
 ('h/Fighter','1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30'),
 ('h/Fighter/attack','31:0.9,32:1.05'),
@@ -1117,7 +1119,7 @@ with dictionary(id,name,bounds) as (values
 ('m/reefSiren/npc-reefSiren-echo',''),
 ('m/ghostSailor','1,2,3,4,5,6,7,8,9,10,11,12,13,14,16,17,18,19,20,21,22,23,24,25,26,27,28,29'),
 ('m/ghostSailor/attack','31:0.85,32:1.05'),
-('m/ghostSailor/npc-ghostSailor-rend','33,467,31:0.83,35:18.2,32:0.83,36:23.2,239:0.3,240:0.38'),
+('m/ghostSailor/npc-ghostSailor-rend','33,467,31:0.83,35:17.8,32:0.83,36:22.8,239:0.3,240:0.38'),
 ('m/ghostSailor/npc-ghostSailor-wave','33,467,85:12,239:0.95,88:17,240:1.05'),
 ('m/ghostSailor/npc-ghostSailor-steal',''),
 ('m/orven','1,2,3,4,5,6,7,8,9,10,11,12,13,14'),
@@ -1132,8 +1134,8 @@ with dictionary(id,name,bounds) as (values
 ('m/stormWolf/npc-stormWolf-howl','33,467,46,47'),
 ('m/emberBoar','1,2,3,4,5,6,7,8,9,10,11,12,13,14,16,17,18,19,20,21,22,23,24,25,26,27,28,29'),
 ('m/emberBoar/attack','31:0.85,32:1.05'),
-('m/emberBoar/npc-emberBoar-charge','33,467,31:1,35:22,32:1,36:28,49,50'),
-('m/emberBoar/npc-emberBoar-stomp','33,467,31:1,35:19,32:1,36:25,49,50,55'),
+('m/emberBoar/npc-emberBoar-charge','33,467,31:1,35:21.8,32:1,36:27.8,49,50'),
+('m/emberBoar/npc-emberBoar-stomp','33,467,31:1,35:18.8,32:1,36:24.8,49,50,55'),
 ('m/emberBoar/npc-emberBoar-armor','33,467,46,47'),
 ('m/riftEye','1,2,3,4,5,6,7,8,9,10,11,12,13,14,16,17,18,19,20,21,22,23,24,25,26,27,28,29'),
 ('m/riftEye/attack','86:0.85,89:1.05'),
@@ -1179,7 +1181,23 @@ with dictionary(id,name,bounds) as (values
 ('m/metalWarden/attack','31:0.8,32:0.95,83:0.55,84:0.7'),
 ('m/metalWarden/npc-transcendentMachine-sweep','33,467,31:0.85,32:1.05,83:0.65,84:0.8,50'),
 ('m/metalWarden/npc-transcendentMachine-pulse','33,467,31:0.75,32:0.9,83:0.7,84:0.85,49,50,55'),
-('m/metalWarden/npc-transcendentMachine-overclock','33,467,57,58,59,46,486,490')
+('m/metalWarden/npc-transcendentMachine-overclock','33,467,57,58,59,46,486,490'),
+('m/towerLance','1,2,3,4,5,6,7,8,9,10,11,12,13,14,16,17,18,19,20,21,22,23,24,25,26,27,28,29'),
+('m/towerLance/attack','31:0.85,32:1.05'),
+('m/towerLance/npc-towerLance-pierce','33,467,31:1.12,35:25.8,32:1.12,36:39.8,49,50,55'),
+('m/towerBow','1,2,3,4,5,6,7,8,9,10,11,12,13,14,16,17,18,19,20,21,22,23,24,25,26,27,28,29'),
+('m/towerBow/attack','31:0.85,32:1.05'),
+('m/towerBow/npc-towerBow-bolt','33,467,31:1.15,35:27.8,32:1.15,36:37.8,49,50,55'),
+('m/goldHorn','1,2,3,4,5,6,7,8,9,10,11,12,13,14,16,17,18,19,20,21,22,23,24,25,26,27,28,29'),
+('m/goldHorn/attack','31:0.85,32:1.05'),
+('m/goldHorn/npc-goldHorn-sword','33,467,31:1.28,35:37.8,32:1.28,36:53.8,495'),
+('m/goldHorn/npc-goldHorn-gourd','33,467,31:0.6,35:25.8,32:0.6,36:33.8,496'),
+('m/goldHorn/npc-goldHorn-ray','33,467,31:1.1,35:32.8,32:1.1,36:45.8,49,50,55'),
+('m/silverHorn','1,2,3,4,5,6,7,8,9,10,11,12,13,14,16,17,18,19,20,21,22,23,24,25,26,27,28,29'),
+('m/silverHorn/attack','31:0.85,32:1.05'),
+('m/silverHorn/npc-silverHorn-rope','33,467,31:1.18,35:31.8,32:1.18,36:43.8,49,50'),
+('m/silverHorn/npc-silverHorn-moon','33,467'),
+('m/silverHorn/npc-silverHorn-crescent','33,467,31:1.08,35:29.8,32:1.08,36:45.8,49,50,55')
 )
 insert into rote_private.tuning_fields(path,fields)
 select path || case when path like '%/%/%' then '/'||rank else '' end, jsonb_object_agg(name,

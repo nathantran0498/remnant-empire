@@ -35,7 +35,7 @@ for(const [id,z] of Object.entries(W.ZONES)){
   ...(moon.enabled&&!z.dungeon?{bossGroups:z.encounters.filter(e=>e.members.some(m=>E.bossRemnant(id,m.type,m.level))).map(e=>e.id)}:{}),
   bossXp:z.encounters.find(e=>e.miniboss)?.reward,
   boss:z.encounters.find(e=>e.miniboss)?.id,
-  stages:z.dungeon?.stages.map((s,i)=>z.dungeon.fixedRewards?s.foes.length:i===z.dungeon.total-1?1:3),
+  stages:z.tower?[3,10,2,1]:z.dungeon?.stages.map((s,i)=>z.dungeon.fixedRewards?s.foes.length:i===z.dungeon.total-1?1:3),
   chests:Object.fromEntries((z.chests||[]).map(c=>[c.id,[c.stage,c.grade]]))
  };
 }

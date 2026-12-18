@@ -70,7 +70,8 @@ for(const [id,name,trigger,description] of [
     const offense=setId==='wizard'?{stats:['innerPower'],value:4}
       :['paladin','warlock'].includes(setId)?{stats:['strength','innerPower'],value:2}
       :{stats:['strength'],value:4};
-    return TOMB_SET_BONUSES.map(bonus=>{const result=bonus.count===4?{...bonus,...offense}:{...bonus};return {...result,value:result.value*(setTier>=50?1.5:1)};});
+    const multiplier=setTier===70?2:setTier===50?1.5:1;
+    return TOMB_SET_BONUSES.map(bonus=>{const result=bonus.count===4?{...bonus,...offense}:{...bonus};return {...result,value:result.value*multiplier};});
   }
   let tombSetCatalog=null;
   function tombSetItems(){
@@ -282,11 +283,16 @@ function passiveDescription(skill,stats){const parts=[],ref=type=>R.effectNameHT
  if(skill.passive?.trueOnHit){const amount=Math.max(1,Math.floor(R.effectiveStat(stats,'strength')*skill.passive.trueOnHit));parts.push(`Đánh thường và kỹ năng${skill.passive.trueOnHitSingle?' đơn mục tiêu':''} trúng gây thêm <span class="skill-damage skill-damage-true">${amount} sát thương chuẩn</span>.`);}
  return parts.map(x=>'<p>'+x+'</p>').join('');}
 const formatStat=(key,value)=>RATE_KEYS.has(key)?`${Math.max(0,value||0).toFixed(1)}%`:`${Math.max(1,Math.floor(value||0))}${key==='speed'?' m':''}`;
+function formatGearStat(item,key){
+ const value=item.primary[key];
+ if(item.setTier!==70)return formatStat(key,value);
+ return String(value).replace('.',',')+(RATE_KEYS.has(key)?'%':'');
+}
 const affixText=a=>`+${a.kind==='percent'||RATE_KEYS.has(a.stat)?Number(a.value).toFixed(1):Math.max(1,Math.floor(a.value))}${a.kind==='percent'||RATE_KEYS.has(a.stat)?'%':''} ${labels[a.stat]}`;
 function specialText(s){const e=CORE_EFFECTS[s.effect];if(e.customText)return `${s.chance}% ${e.description}`;
  if(e.bypass)return `${s.chance}% khi đánh trúng gây ${e.name} trong ${e.turns} lượt. ${e.description}${e.type==='poison'?' '+E.details(e)+'.':''}`;
  return `${s.chance}% ${e.trigger==='receivedHit'?'khi bị đánh trúng':'khi đánh trúng'}: ${e.description}${E.details(e)?' '+E.details(e)+'.':''}${e.turns?` Hiệu lực ${e.turns} lượt.`:''}`;}
 function coreStatus(id,source,options={}){return R.createTimedEffect(source,{...CORE_EFFECTS[id],...options,type:id});}
 function effectDetails(type,effect,unit){const e={...effect,type:effect.type||type};if(type==='shield')e.amount=unit.shield||0;if(type==='iceArmor')e.reflectAmount=e.scale*R.effectiveStat(unit,'innerPower');return E.info(e);}
-root.RemnantProgression={distinctGearId,splitGearStacks,RARITIES,SLOTS,RATE_KEYS,labels,AFFIX_POOL,CORE_EFFECTS,standardId,standardItems,tombSetItems,tombSetBonuses,ENHANCEMENT_LEVELS,enhancementPrimary,enhancedItem,affixBounds,withAffixes,craftedItem,rollCraftedItem,pruneEquipment,inventoryFor,quantity,ownedItems,equipReason,compatible,inventoryInSlot,equippedItems,nodesFor,rankOf,spentPoints,earnedSkillPoints,skillPoints,MAX_SKILL_POINTS,SKILL_RESET_COST,resetSkillReason,resetSkills,CLASS_CHANGE_COST,classChangeCost,changeClassReason,changeClass,skillRankLevel,learnReason,learn,normalizeProgress,sumStats,characterStats,abilityFor,learnedSkills,passiveFlags,passiveDescription,formatStat,affixText,specialText,coreStatus,effectDetails};
+root.RemnantProgression={distinctGearId,splitGearStacks,RARITIES,SLOTS,RATE_KEYS,labels,AFFIX_POOL,CORE_EFFECTS,standardId,standardItems,tombSetItems,tombSetBonuses,ENHANCEMENT_LEVELS,enhancementPrimary,enhancedItem,affixBounds,withAffixes,craftedItem,rollCraftedItem,pruneEquipment,inventoryFor,quantity,ownedItems,equipReason,compatible,inventoryInSlot,equippedItems,nodesFor,rankOf,spentPoints,earnedSkillPoints,skillPoints,MAX_SKILL_POINTS,SKILL_RESET_COST,resetSkillReason,resetSkills,CLASS_CHANGE_COST,classChangeCost,changeClassReason,changeClass,skillRankLevel,learnReason,learn,normalizeProgress,sumStats,characterStats,abilityFor,learnedSkills,passiveFlags,passiveDescription,formatStat,formatGearStat,affixText,specialText,coreStatus,effectDetails};
 })(globalThis);

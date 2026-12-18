@@ -73,6 +73,14 @@ const lore={
  riftEye:'Giữa những mảnh tinh thể lơ lửng có một con mắt. Đừng nhìn lại khi nó mở ra.',
  stoneMother:'Mỗi khi sét đánh xuống Lôi Tháp, nó ôm hai con vào lồng ngực. Người đi đường thường nhầm tiếng tim nó đập với tiếng sấm.',
  stoneChild:'Hai Thạch Nhân con lần theo tiếng gõ của mẹ dưới lòng đất. Thấy người lạ, chúng cuộn mình lao thẳng tới.',
+ towerLance:'Thương dài chặn lối đến cổng thành. Mũi thương có thể phá giáp.',
+ towerBow:'Từ sau hàng thương, xạ thủ của tháp ghìm bước những kẻ tiến công.',
+ goldHorn:'Hồ lô của Kim Giác có thể giam kẻ địch trúng đòn. Thất Tinh Bảo Kiếm có cơ hội hút máu. Hạ cả hai anh em trong vòng sáu lượt.',
+ silverHorn:'Ngân Giác trói chân và chữa lành cho hai anh em. Khi một người ngã xuống, người kia giữ hồn suốt sáu lượt.',
+ towerKeeper:'Người giữ đỉnh tháp đã nghe tiếng sét thay tiếng trống đổi canh suốt hàng trăm năm.',
+ towerRetainer:'Mũi thương này đã thề không rời chủ tướng nửa bước.',
+ towerArbalist:'Tiếng dây nỏ bật lên giữa những hồi sấm trên đỉnh tháp.',
+ towerMirror:'Chiếc gương sao chép kỹ năng và bậc kỹ năng, bỏ qua trang bị. Mỗi Bản Ngã có chỉ số riêng theo class và cấp phụ bản. Một bản thể vỡ khiến mỗi bản thể còn lại mất 5% Máu tối đa.',
  thunderGuard:'Đã nhiều năm không ai ra lệnh đổi ca. Những người lính đá vẫn tuần tra trên đường đến Lôi Tháp.',
  ghostSailor:'Hắn trôi dạt vào bờ cùng xác tàu và đánh cắp từng bước chân của những người sống.',
  westTamer:'Chỉ một cái nghiêng đầu của người thuần thú cũng đủ để con sói bên cạnh đổi hướng.',
@@ -114,6 +122,8 @@ function catalog(){
    entry.min=Math.min(min,entry.min);entry.max=Math.max(max,entry.max);
    entries.set(type,entry);
   }
+  if(z.tower){for(const type of [...root.RemnantTower.bosses,'silverHorn','towerLance','towerBow','towerRetainer','towerArbalist'])include(type,z.minLevel,z.maxLevel);}
+  else
   for(const group of z.encounters)for(const m of group.members){
    const f=W.FOES[m.type];
    if(z.dungeon)include(m.type,z.minLevel,z.maxLevel);
@@ -149,6 +159,8 @@ function drops({zone,type},level){
    equipment(span(...r.gear),1,E.MINIBOSS_LOOT);
    rows.push({name:'Cuộn Sách Tri Thức cấp '+span(...r.tiers),id:'knowledge-scroll-3',scroll:true,quantity:span(...r.scrolls),chance:1,tip:'Các cấp có tỉ lệ ngang nhau cho mỗi cuộn.'});
   }
+ }else if(zone.tower){
+  if(W.FOES[type].rank==='boss')material(root.RemnantTower.token,7,10,1,true);
  }else if(zone.dungeon.slug==='sewer'){
   const r=zone.dungeon.battleRewards;
   material(W.NIGHTMOON_TOKEN,...(boss?r.bossTokens:r.tokens),boss?1:r.tokenChance,true);

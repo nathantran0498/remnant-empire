@@ -3,6 +3,30 @@
 (function(root){
 'use strict';
 const stories={
+ goldHorn:{name:'Một tiếng chuông, hai lời thề',scenes:[
+  ['Volta','Ngày trước, người gác tháp chỉ đánh chuông khi một trong hai anh em ngã xuống.','rain',.5,.48],
+  ['Người lữ hành','Ai vừa kéo chuông? Tay ta còn chưa chạm vào…','fire',.55,.54],
+  ['Kim Giác','Ta gọi tên ngươi. Hễ đáp lại, ngươi sẽ thành một giọt rượu trong hồ lô này.','veil',.5,.28],
+  ['Ngân Giác','Cứ im lặng đi. Sợi thừng này vẫn tìm được chân ngươi.','wind',.5,.29],
+  ['Volta','Đếm cho kỹ. Sau sáu nhịp chuông, kẻ đã gục sẽ đứng lên.','fire',.5,.5],
+  ['Kim Giác','Đệ còn đứng đó, huynh sẽ còn trở lại!','mist',.5,.47]
+ ]},
+ towerMirror:{name:'Bước chân thứ hai',scenes:[
+  ['Volta','Qua cửa này, nếu nghe tiếng bước chân sau lưng thì đừng quay lại.','mist',.48,.48],
+  ['Người lữ hành','Ta đã dừng bước. Sao mặt nước vẫn rung?','water',.59,.52],
+  ['Tiếng vọng','Ngươi đã luyện đường kiếm ấy bao nhiêu đêm?','veil',.5,.43],
+  ['Tiếng vọng','Ta cũng vậy. Ở bên này, ta chưa từng ngủ.','mist',.5,.5],
+  ['Volta','Nhìn kìa! Một vết nứt lan qua tất cả các tấm gương!','spray',.5,.5],
+  ['Bản Ngã','Hôm nay đến lượt ta bước ra ngoài.','wind',.5,.38]
+ ]},
+ towerKeeper:{name:'Ca gác không có bình minh',scenes:[
+  ['Volta','Mỗi đêm mưa, người dưới chân tháp đều nghe thấy một nhát búa.','rain',.5,.44],
+  ['Tuỳ tùng','Bẩm ngài, có người đã phá cổng. Chúng tôi có nên đánh chuông?','fire',.5,.47],
+  ['Thủ Tháp Nhân','Không. Lần cuối chuông ngân, cả một thành đã biến mất.','mist',.5,.47],
+  ['Thủ Tháp Nhân','Ta nhận ca gác từ đêm ấy. Chưa một ai tới thay.','veil',.5,.42],
+  ['Tuỳ tùng','Sấm đã về! Dàn hàng bên chủ tướng!','rain',.5,.32],
+  ['Thủ Tháp Nhân','Muốn cầm lệnh bài, hãy cho ta biết ngươi giữ nổi ngọn tháp này.','wind',.5,.42]
+ ]},
  alpha:{name:'Chiếc đèn trên cành thông',scenes:[
   ['Người dẫn đường','Ta treo đèn ở đây để người đi sau khỏi lạc.','mist',.39,.43],
   ['Người dẫn đường','Lúc treo đèn, đất dưới chân ta còn nguyên.','mist',.6,.5],
@@ -97,7 +121,7 @@ function encounter(boss,zoneName,profile,party){
  if(!Object.hasOwn(stories,id))return null;
  const foe=root.RemnantWorld.FOES[id],kind=foe.rank==='boss'?'BOSS PHỤ BẢN':'BOSS';
  const eyebrow=zoneName+'  ◆  '+kind+' LV.'+boss.level;
- return {key:'boss-'+id,id,eyebrow,title:foe.name,party,canSkip:profile.bossIntros?.[id]===true};
+ return {key:'boss-'+id,id,eyebrow,title:id==='goldHorn'?'Kim Giác & Ngân Giác':foe.name,party,canSkip:profile.bossIntros?.[id]===true};
 }
 function remember(profile,id){
  if(!Object.hasOwn(stories,id)||profile.bossIntros?.[id]===true)return false;

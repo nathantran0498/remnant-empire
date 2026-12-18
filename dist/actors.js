@@ -3,6 +3,17 @@
 const ATLAS={"foes": {"width": 1263, "height": 1246, "cols": 4, "rows": 4, "rects": [[90, 128, 149, 117, 0, 0, 316, 312], [383, 99, 174, 150, 316, 0, 316, 312], [687, 138, 168, 103, 632, 0, 315, 312], [989, 99, 205, 145, 947, 0, 316, 312], [97, 437, 149, 87, 0, 312, 316, 311], [379, 395, 194, 153, 316, 312, 316, 311], [699, 431, 156, 111, 632, 312, 315, 311], [998, 396, 180, 162, 947, 312, 316, 311], [92, 689, 142, 153, 0, 623, 316, 311], [396, 668, 158, 176, 316, 623, 316, 311], [686, 674, 163, 169, 632, 623, 315, 311], [1015, 691, 154, 152, 947, 623, 316, 311], [108, 976, 108, 161, 0, 934, 316, 312], [393, 968, 147, 171, 316, 934, 316, 312], [707, 972, 125, 166, 632, 934, 315, 312], [995, 1007, 185, 122, 947, 934, 316, 312]]}, "npcs": {"width": 1774, "height": 887, "cols": 4, "rows": 2, "rects": [[118, 12, 202, 425, 0, 0, 444, 444], [564, 10, 196, 426, 444, 0, 443, 444], [1005, 10, 190, 424, 887, 0, 443, 444], [1404, 8, 242, 428, 1330, 0, 444, 444], [117, 451, 216, 431, 0, 444, 444, 443], [577, 451, 167, 431, 444, 444, 443, 443], [1000, 451, 194, 431, 887, 444, 443, 443], [1369, 514, 374, 357, 1330, 444, 444, 443]]}, "wildlife": {"width": 1254, "height": 1254, "cols": 4, "rows": 4, "rects": [[31, 65, 252, 223, 0, 0, 314, 314], [341, 66, 256, 226, 314, 0, 313, 314], [650, 67, 264, 225, 627, 0, 313, 314], [962, 65, 266, 236, 940, 0, 314, 314], [17, 394, 279, 193, 0, 314, 314, 313], [330, 388, 280, 205, 314, 314, 313, 313], [643, 388, 280, 206, 627, 314, 313, 313], [956, 384, 275, 222, 940, 314, 314, 313], [15, 717, 293, 145, 0, 627, 314, 313], [334, 646, 272, 204, 314, 627, 313, 313], [644, 738, 286, 187, 627, 627, 313, 313], [963, 721, 259, 148, 940, 627, 314, 313], [29, 1014, 247, 210, 0, 940, 314, 314], [336, 998, 254, 223, 314, 940, 313, 314], [644, 989, 260, 235, 627, 940, 313, 314], [951, 968, 285, 256, 940, 940, 314, 314]]}, "effects": {"width": 1263, "height": 1245, "cols": 4, "rows": 4, "rects": [[100, 147, 94, 100, 0, 0, 316, 311], [349, 78, 283, 196, 316, 0, 316, 311], [632, 23, 296, 284, 632, 0, 315, 311], [970, 38, 240, 226, 947, 0, 316, 311], [82, 427, 113, 113, 0, 311, 316, 311], [318, 376, 314, 196, 316, 311, 316, 311], [632, 341, 287, 257, 632, 311, 315, 311], [965, 340, 265, 242, 947, 311, 316, 311], [71, 710, 245, 117, 0, 622, 316, 312], [316, 641, 316, 240, 316, 622, 316, 312], [632, 632, 299, 254, 632, 622, 315, 312], [1030, 641, 181, 293, 947, 622, 316, 312], [17, 938, 272, 263, 0, 934, 316, 311], [322, 935, 278, 256, 316, 934, 316, 311], [654, 939, 250, 241, 632, 934, 315, 311], [961, 934, 253, 263, 947, 934, 316, 311]]}, "hostiles": {"width": 1263, "height": 1246, "cols": 4, "rows": 6, "rects": [[90, 38, 142, 165, 0, 0, 316, 220], [402, 38, 145, 170, 316, 0, 316, 220], [711, 41, 120, 170, 632, 0, 315, 220], [1003, 51, 214, 160, 947, 0, 316, 220], [82, 245, 160, 171, 0, 220, 316, 210], [393, 245, 164, 171, 316, 220, 316, 210], [706, 245, 154, 176, 632, 220, 315, 210], [1001, 229, 196, 191, 947, 220, 316, 210], [79, 439, 171, 184, 0, 430, 316, 199], [395, 443, 161, 183, 316, 430, 316, 199], [698, 443, 154, 183, 632, 430, 315, 199], [980, 445, 219, 181, 947, 430, 316, 199], [83, 650, 163, 170, 0, 629, 316, 204], [395, 649, 161, 170, 316, 629, 316, 204], [723, 653, 135, 168, 632, 629, 315, 204], [1003, 631, 160, 196, 947, 629, 316, 204], [92, 841, 129, 176, 0, 833, 316, 197], [401, 840, 134, 177, 316, 833, 316, 197], [714, 839, 120, 180, 632, 833, 315, 197], [989, 850, 228, 167, 947, 833, 316, 197], [82, 1043, 146, 174, 0, 1030, 316, 216], [392, 1041, 147, 177, 316, 1030, 316, 216], [710, 1045, 139, 173, 632, 1030, 315, 216], [985, 1041, 198, 176, 947, 1030, 316, 216]]}};
 // Aligned by the soles of each pose, independent of the height of raised arms.
 const southRows=['stormWolf','emberBoar','riftEye','thunderGuard','volta'];
+const towerSprites={towerLance:0,towerRetainer:0,towerBow:1,towerArbalist:1,towerKeeper:2,goldHorn:3,silverHorn:4,towerStone:5,towerGate:5,towerMirror:2};
+const towerIndex=u=>towerSprites[u.foeType||u.species||u.id];
+ATLAS.tower={width:1536,height:1024,cols:3,rows:2,rects:[
+ [114,3,248,466],[523,45,460,419],[1066,8,437,470],[4,512,492,494],[553,512,416,494],[1053,512,449,494]
+].map(r=>[...r,...r])};
+function towerPortrait(u){
+ const i=towerIndex(u);
+ if(i==null)return '';
+ const box=['167 83 114 114','705 76 125 125','1250 15 139 139','188 545 147 147','704 525 132 132','1050 514 460 460'][i];
+ return '<svg class="actor-art actor-portrait" data-actor-sheet="tower" viewBox="'+box+'" aria-hidden="true"><image href="assets/actor-tower.webp" width="1536" height="1024"/></svg>';
+}
 ATLAS.south={width:1122,height:1402,cols:4,rows:5,rects:[
  [[8,25,257,208],[283,46,270,178],[562,20,241,212],[823,33,299,207]],
  [[1,298,273,212],[282,302,275,207],[566,288,250,217],[817,304,305,214]],
@@ -167,6 +178,7 @@ function classBase(classId,unit={}){
 const companionsMotion=root.RemnantCompanionMotion;
 Object.assign(ATLAS,companionsMotion.sheets);
 function identity(unit={}){
+ if(towerIndex(unit)!=null)return {sheet:"tower",index:towerIndex(unit),frames:1};
  const kind=unit.foeType||unit.species||unit.archetype||unit.id;
  if(kind==='stoneMother'||kind==='stoneChild')return {sheet:root.RemnantSouthFX.sheetFor(unit),index:0,frames:16};
  const south=southRows.indexOf(unit.foeType||unit.species||unit.archetype||unit.id);
@@ -205,7 +217,7 @@ function identity(unit={}){
  if(animal>=0&&unit.rank!=='miniboss')return {sheet:'wildlife',index:animal*4,frames:4,...(VALE_TINTS[id]?{filter:VALE_TINTS[id]}:{})};
  return {sheet:'foes',index:FOE_INDEX[id]??(unit.archetype==='mage'?10:unit.archetype==='archer'?9:8),frames:1};
 }
-function heightFor(unit={}){if(unit.beacon)return root.RemnantOrven.lamp.height/80;if(unit.foeType==='orven'||unit.species==='orven')return 1.48;if(unit.magnetAnchor)return .6;const id=unit.foeType||unit.species||unit.archetype;if(id==='stoneMother')return 1.72;if(id==='stoneChild')return .84;if(id==='mutantSpider')return .85;if(id==='failedSubject')return 1.08;if(id==='bronzeAutomaton')return 1.12;if(id==='transcendentMachine')return 1.65;if(id==='mutantHound')return .8;if(id==='primordialMachine')return 1.13;if(id==='electricPython')return .92;if(id==='scrapMachine')return 1.3;if(id==='hydraulicMachine')return 1.1;if(id==='madMachine')return 1.3;if(id==='arcaneMachine')return 1.12;if(id==='ironBoar')return .75;if(id==='ashVulture')return 1.1;if(id==='vaulden')return 1.18;if(id==='waterEffigy')return 1.15;if(id==='soulHound')return 1.4;if(unit.classId||unit.kind==='npc')return unit.id==='ivan'&&unit.wounded?.68:({kit:.71,regan:.78,mustafa:1.11,edrik:.76})[unit.id]||1;return ({shadowLeopard:.7,blackWolf:.69,mutantCrab:.96,stormRaptor:1.14,greatScorpion:1.57,littleScorpion:.77,tattankhamun:1.31,tombMummy:.85,tombBrawler:1.05,flowerchomper:1.03,silverlion:.85,monkey:.94,caveApe:.96,caveBear:.9,venomCobra:.92,venomSpider:.9,venomScorpion:1.09,leopard:.68,greatBear:1.55,bearCub:.6,wolf:.65,alpha:1.04,crocodile:.59,krokk:1.05,bat:.75,racule:1.18,bird:.67,darktree:1.22})[id]||1;}
+function heightFor(unit={}){if(['towerKeeper','goldHorn','silverHorn'].includes(unit.foeType||unit.species))return 1.22;if(unit.beacon)return root.RemnantOrven.lamp.height/80;if(unit.foeType==='orven'||unit.species==='orven')return 1.48;if(unit.magnetAnchor)return .6;const id=unit.foeType||unit.species||unit.archetype;if(id==='stoneMother')return 1.72;if(id==='stoneChild')return .84;if(id==='mutantSpider')return .85;if(id==='failedSubject')return 1.08;if(id==='bronzeAutomaton')return 1.12;if(id==='transcendentMachine')return 1.65;if(id==='mutantHound')return .8;if(id==='primordialMachine')return 1.13;if(id==='electricPython')return .92;if(id==='scrapMachine')return 1.3;if(id==='hydraulicMachine')return 1.1;if(id==='madMachine')return 1.3;if(id==='arcaneMachine')return 1.12;if(id==='ironBoar')return .75;if(id==='ashVulture')return 1.1;if(id==='vaulden')return 1.18;if(id==='waterEffigy')return 1.15;if(id==='soulHound')return 1.4;if(unit.classId||unit.kind==='npc')return unit.id==='ivan'&&unit.wounded?.68:({kit:.71,regan:.78,mustafa:1.11,edrik:.76})[unit.id]||1;return ({shadowLeopard:.7,blackWolf:.69,mutantCrab:.96,stormRaptor:1.14,greatScorpion:1.57,littleScorpion:.77,tattankhamun:1.31,tombMummy:.85,tombBrawler:1.05,flowerchomper:1.03,silverlion:.85,monkey:.94,caveApe:.96,caveBear:.9,venomCobra:.92,venomSpider:.9,venomScorpion:1.09,leopard:.68,greatBear:1.55,bearCub:.6,wolf:.65,alpha:1.04,crocodile:.59,krokk:1.05,bat:.75,racule:1.18,bird:.67,darktree:1.22})[id]||1;}
 // Pure presentation state: combat values and RNG are never changed by the renderer.
 function companionGait(unit,now){
  if(unit.fxForcedMove)return 0;
@@ -799,13 +811,14 @@ function drawParts(g,im,f){
  let layers=partLayers.get(im);
  if(!layers){layers=new Map();partLayers.set(im,layers);}
  g.save();g.scale(f.scale,f.scale);g.translate(-(f.pivot??222),-f.baseline);
- for(const {poly,pose,row} of f.parts){
+ for(const {poly,pose,row,cuts,retouch} of f.parts){
   let layer=layers.get(poly);
   if(!layer){
    const xs=poly.filter((_,i)=>!(i%2)),ys=poly.filter((_,i)=>i%2);
    const x=Math.min(...xs),y=Math.min(...ys),canvas=root.document.createElement('canvas');
    canvas.width=Math.max(...xs)-x;canvas.height=Math.max(...ys)-y;
    const ctx=canvas.getContext('2d');
+   if(retouch)ctx.save();
    ctx.beginPath();for(let i=0;i<xs.length;i++)ctx.lineTo(xs[i]-x,ys[i]-y);
    ctx.closePath();ctx.clip();
    if(poly===robinFront.cloak){
@@ -823,6 +836,15 @@ function drawParts(g,im,f){
     ctx.drawImage(im,136,ATLAS.samaira.rects[12][5]+140,59,71,140,144,67,74);ctx.restore();
     if(poly===houndFront.leftShin)ctx.drawImage(im,74,row+207,53,31,74-x,207-y,53,31);
    }else ctx.drawImage(im,-x,-y-row);
+   if(retouch){ctx.restore();retouch(ctx,im,x,y);}
+   if(cuts){
+    ctx.save();ctx.globalCompositeOperation='destination-out';
+    for(const mask of cuts){
+     ctx.beginPath();for(let j=0;j<mask.length;j+=2)ctx.lineTo(mask[j]-x,mask[j+1]-y);
+     ctx.closePath();ctx.fill();
+    }
+    ctx.restore();
+   }
    if(poly===ironAxe){
     // Continue the haft originally hidden behind the visor.
     ctx.save();ctx.translate(190-x,99-y);ctx.rotate(-.245);
@@ -844,17 +866,22 @@ function drawParts(g,im,f){
   const [a,b,x,y,stretch=1]=pose;
   g.save();g.transform(a,b,-b*stretch,a*stretch,x,y);g.drawImage(layer.canvas,0,0,layer.canvas.width,layer.canvas.height,layer.x,layer.y,layer.canvas.width,layer.canvas.height);g.restore();
  }
+ if(f.cord)root.RemnantTowerMotion.drawCord(g,f.cord);
  g.restore();
+}
+function partContains(poly,u,v){
+ let inside=false;
+ for(let i=0,j=poly.length-2;i<poly.length;j=i,i+=2){
+  if((poly[i+1]>v)!==(poly[j+1]>v)&&u<(poly[j]-poly[i])*(v-poly[i+1])/(poly[j+1]-poly[i+1])+poly[i])inside=!inside;
+ }
+ return inside;
 }
 function partsHit(f,x,y){
  const alpha=f.im&&spriteAlpha(f.im);
  x=x/f.scale+(f.pivot??222);y=y/f.scale+f.baseline;
- for(const {poly,pose:[a,b,tx,ty,stretch=1],row} of f.parts){
-  const u=(x-tx)*a+(y-ty)*b,v=((y-ty)*a-(x-tx)*b)/stretch;
-  let inside=false;
-  for(let i=0,j=poly.length-2;i<poly.length;j=i,i+=2){
-   if((poly[i+1]>v)!==(poly[j+1]>v)&&u<(poly[j]-poly[i])*(v-poly[i+1])/(poly[j+1]-poly[i+1])+poly[i])inside=!inside;
-  }
+ for(const {poly,pose:[a,b,tx,ty,stretch=1],row,cuts} of f.parts){
+  const norm=f.def.sheet==='tower'?a*a+b*b:1,u=((x-tx)*a+(y-ty)*b)/norm,v=((y-ty)*a-(x-tx)*b)/(stretch*norm);
+  const inside=partContains(poly,u,v)&&!cuts?.some(mask=>partContains(mask,u,v));
   if(inside&&(!alpha||alpha.pixels[((row+Math.floor(v))*alpha.width+Math.floor(u))*4+3]>=32))return true;
  }
  return false;
@@ -1249,6 +1276,12 @@ function spriteLayout(unit,x,y,height,now=0){
  const f={def,im,m,sheet,r,scale,baseline,flap,flying,dx:(sx-tx-tw/2)*scale,dy:(sy-ty-baseline)*scale,dw:sw*scale,dh:sh*scale};
  const leap=unit.wrathMotion||unit.zagMotion;
  if(leap&&now>=leap.start&&now<leap.start+leap.duration&&!m.still&&unit.hp>0){const t=clamp((now-leap.start)/Math.max(1,leap.duration)),worldScale=height/(80*heightFor(unit))*60;f.groundX=(leap.from.x-leap.to.x)*(1-t)*worldScale;f.groundY=(leap.from.y-leap.to.y)*(1-t)*worldScale*(leap.projection??1);m.offset=0;m.lean=0;if(!unit.zagMotion)m.lift-=Math.sin(t*Math.PI)*height*.4*80/height;}
+ if(unit.mirror)f.strideStrip=authored?.strideStrip;
+ if(def.sheet==='tower'&&def.index<5){
+  if(def.index<2)root.RemnantTowerFX.pose(f,unit,now);
+  else root.RemnantTowerMotion.pose(f,unit,now,companionGait(unit,now));
+  return f;
+ }
  if(m.authored&&authored?.body){
   f.joints=root.RemnantClassMotion.joints(authored.body);
   f.blend=authored.blend;
@@ -1490,7 +1523,12 @@ function draw(g,unit,x,y,height,now=0,{collapse=null,shadow=true}={}){
  if(effect)g.filter=effect;
  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
  // Subtle torso deformation preserves planted feet, while the authored poses carry the stride.
- if(f.joints&&classBuffers())drawClassBody(g,f);
+ if(unit.mirror&&shadow&&unit.classId){
+  root.RemnantMirrorFX.draw(g,f,unit,now,height,layer=>{
+   if(f.joints&&classBuffers())drawClassBody(layer,f);
+   else layer.drawImage(source,sx,sy,sw,sh,dx,dy,dw,dh);
+  });
+ }else if(f.joints&&classBuffers())drawClassBody(g,f);
  else if(f.parts)drawParts(g,source,f);
  else if(f.mesh)drawMesh(g,source,f,sx,sy,sw,sh);
  else if(!m.still&&m.state==='idle'&&(unit.kind==='npc'||unit.npc)){
@@ -1532,7 +1570,7 @@ function combatPortrait(unit={}){if(unit.coastShell||unit.beacon)return root.Rem
  const row=CLASS_ROWS.indexOf(unit.classId);
  if(row>=0){
   const index=row+(unit.gender==='female'?6:0),w=1254/3,h=1254/4;
-  return `<svg class="actor-art actor-portrait combat-class-portrait" data-actor-sheet="portraits" data-actor-id="${unit.classId}" data-portrait-gender="${unit.gender==='female'?'female':'male'}" viewBox="${index%3*w+(w-h)/2} ${Math.floor(index/3)*h} ${h} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="assets/actor-portraits.webp" width="1254" height="1254"/></svg>`;
+  return `<svg class="actor-art actor-portrait combat-class-portrait" data-actor-sheet="portraits" data-actor-id="${unit.classId}" data-portrait-gender="${unit.gender==='female'?'female':'male'}" viewBox="${index%3*w+(w-h)/2} ${Math.floor(index/3)*h} ${h} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="assets/actor-portraits.webp" width="1254" height="1254"/>${unit.mirror?root.RemnantMirrorFX.portrait(index,w,h):''}</svg>`;
  }
  const portrait=html(unit);
  if(!portrait.includes('--actor-ratio:'))return portrait;
@@ -1540,6 +1578,8 @@ function combatPortrait(unit={}){if(unit.coastShell||unit.beacon)return root.Rem
  return `<svg class="actor-art actor-portrait combat-fallback-portrait" data-actor-sheet="${def.sheet}" data-actor-id="${root.RemnantRules.escapeHTML(unit.foeType||unit.species||unit.id||'creature')}" viewBox="${w>h?x+w-size:x} ${y} ${size} ${size}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="assets/actor-${def.sheet}.webp" width="${sheet.width}" height="${sheet.height}"/></svg>`;
 }
 function html(unit={},full=false){
+ if(unit.mirror&&!full&&CLASS_ROWS.includes(unit.classId))return combatPortrait(unit);
+ if(towerIndex(unit)!=null)return towerPortrait(unit);
  const south=southPortrait(unit);if(south)return south;
  const coast=root.RemnantCoastFX?.portrait(unit);if(coast)return coast;
  const west=root.RemnantWest?.portrait(unit);if(west)return west;

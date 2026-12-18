@@ -26,6 +26,7 @@ create table if not exists rote_private.parties(
  owner_id uuid, actor text, deadline timestamptz, commands jsonb not null default '[]',
  touched timestamptz not null default now());
 alter table rote_private.parties add column if not exists party_size int;
+alter table rote_private.parties add column if not exists tower_floor int not null default 0;
 alter table rote_private.parties add column if not exists balance_revision bigint not null default 0;
 alter table rote_private.parties add column if not exists dungeon_level int;
 -- Existing rooms retain the legacy map. New keys encode level and encounter count.
@@ -151,6 +152,9 @@ begin
   delete from parties where touched<now()-interval '30 minutes';
   if rid is not null then return '{"error":"busy"}';end if;
   layout:=case when hunt is null then coalesce(payload->'chests','{}') else '{}' end;
+  if dungeon_key='dungeon-70-4-thunder-tower' then
+   select jsonb_object_agg('tower-chest-'||i,jsonb_build_array(i+1,14.7,6.5)) into layout from generate_series(0,3) i;
+  end if;
   if jsonb_typeof(layout)<>'object' or octet_length(layout::text)>16384 then return '{"error":"dungeon"}';end if;
   for chest_id,chest in select key,value from jsonb_each(layout) loop
    if chest_id !~ '^[a-zA-Z0-9_-]{1,64}$' or jsonb_typeof(chest)<>'array' or
@@ -248,14 +252,19 @@ begin
    update parties set flow=f where id=rid;
   elsif op='chest' then
    chest:=r.chest_layout->chest_id;
-   if r.phase<>'map' or z is distinct from r.dungeon or chest is null or r.stage<(chest->>0)::int
+   if r.phase<>'map' or z is distinct from r.dungeon or chest is null or (r.dungeon='dungeon-70-4-thunder-tower' and r.tower_floor+1<>(chest->>0)::int) or r.stage<(chest->>0)::int
     or ((x1-(chest->>1)::real)^2+(y1-(chest->>2)::real)^2<=12.25) is not true
     then return '{"error":"chest"}';end if;
    select (save_data#>>'{character,level}')::int into loot_level from public.rote_saves where user_id=me;
    update seats set opened=opened||jsonb_build_object(chest_id,jsonb_build_object(
      'seed',1+floor(random()*2147483646)::int,'level',loot_level))
     where player=me and room=rid and not (opened ? chest_id);
+  elsif op='ascend' and r.dungeon='dungeon-70-4-thunder-tower' and r.phase='map' and me=r.leader then
+   if r.stage not between 1 and 3 or r.tower_floor+1<>r.stage or r.stage is distinct from (payload->>'stage')::int
+     or z is distinct from r.dungeon or ((x1-12)^2+(y1-3.8)^2<=6.25) is not true then return '{"error":"changed"}';end if;
+   update parties set tower_floor=r.stage where id=rid;
   elsif op='fight_request' and hunt is null and z=r.dungeon and me=r.leader and r.phase='map' and r.stage<total and r.fight=(payload->>'fight')::int then
+   if r.dungeon='dungeon-70-4-thunder-tower' and r.tower_floor<>r.stage then return '{"error":"changed"}';end if;
    target_stage:=(payload->>'stage')::int;
    if f is null then
     if target_stage is distinct from r.stage then return '{"error":"changed"}';end if;
@@ -288,7 +297,12 @@ begin
      f:=jsonb_set(f,'{won}',(f->'won')||(f->'target'));
      if not (f->'paid' @> jsonb_build_array(f->'target')) then f:=jsonb_set(f,'{paid}',(f->'paid')||(f->'target'));end if;
     end if;
+    if r.dungeon='dungeon-70-4-thunder-tower' and r.stage=1 and not (payload->>'win')::boolean then
+     delete from parties where id=rid;
+     rid:=null;
+    else
     update parties set phase='map',flow=f,stage=case when f is null then stage+(payload->>'win')::boolean::int else jsonb_array_length(f->'won') end,owner_id=null,actor=null,deadline=null where id=rid;
+    end if;
    elsif op='play' and r.owner_id is not null and r.actor=payload->>'actor' and jsonb_typeof(cmd)='object' and octet_length(cmd::text)<2048 and
     ((r.owner_id=me and clock_timestamp()<r.deadline and cmd->>'type' in ('cast','end')) or
      (me=controller and cmd->>'type'='auto' and not exists(select from locations where player=r.owner_id and seen>now()-interval '12 seconds'))) then
@@ -303,7 +317,7 @@ begin
     order by (s.player=r.leader) desc,joined limit 1;
   ver:=jsonb_array_length(r.commands);
   result:=jsonb_build_object('id',rid,'dungeon',r.dungeon,'boss',area->>'boss','total',total,'leader',r.leader=me,'abandoned',not exists(select from locations where player=r.leader and seen>now()-interval '90 seconds'),'control',controller=me,'phase',r.phase,'seed',r.seed,'stage',r.stage,
-   'opened',(select opened from seats where room=rid and player=me),
+   'floor',r.tower_floor,'opened',(select opened from seats where room=rid and player=me),
    'balanceRevision',r.balance_revision,'loadingUntil',case when r.phase='battle' then r.loading_until end,'check',r.fight_check,'flow',r.flow,'now',ms,'size',r.party_size,'level',r.dungeon_level,'fight',r.fight,'arena',r.arena,'actor',r.actor,'mine',r.owner_id=me,'turnDeadline',floor(extract(epoch from r.deadline)*1000),'seconds',greatest(0,ceil(extract(epoch from r.deadline-clock_timestamp()))),
    'absent',not exists(select from locations where player=r.owner_id and seen>now()-interval '12 seconds'),
    'ver',ver,'commands',case when r.fight is distinct from (payload->>'known')::int or ver is distinct from (payload->>'count')::int then r.commands end,

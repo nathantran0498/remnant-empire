@@ -65,6 +65,8 @@ function kit(actor){
  const kind=kindFor(actor),[atlas,row]=ART_GROUPS[kind]||ART_GROUPS.guard;
  return reviseKit(actor,buildKit(actor)).map((skill,index)=>{
   const s={...skill,cost:(skill.cost||0)*5,art:artFor(atlas,row*4+index)};
+  const towerIcon=root.RemnantTowerFX?.key(actor,s);
+  if(towerIcon)s.towerIcon=towerIcon;
   return s.id===beamId?beamForm(s,actor.riftCharges===2):s;
  });
 }
@@ -76,6 +78,21 @@ function buildKit(actor){
  const withFist=(skill,portion=.23)=>({...skill,physical:{min:{innerPower:portion*scale},max:{innerPower:(portion+.07)*scale}}});
  const shield=(id,name,flat,ratio,cost,cd)=>({id:`npc-${kind}-${id}`,name,icon:'◇',activation:'active',kind:'self',type:'bonus',range:0,cost,cd,
   shieldFlat:flat,shieldHealth:ratio,shieldTurns:2});
+ if(kind==='goldHorn')return [basic,
+  {...hit('sword','Thất Tinh Bảo Kiếm','⚔',1.6,3,3,24,40,null,1.28),bladeVamp:{chance:50}},
+  {...hit('gourd','Tử Kim Hồ Lô','◈',32,3,3,12,20,null,.6),type:'bonus',towerSpecial:true,gourd:{chance:50}},
+  {...hit('ray','Kim Quang Trảm','✧',4.2,3,2,19,32,{type:'armorBreak',turns:2,chance:40,power:.15},1.1),shape:'line',width:.9,kind:'area'}];
+ if(kind==='silverHorn')return [basic,
+  hit('rope','Hoàng Kim Thừng','➰',5,3,2,18,30,{type:'root',turns:2,chance:65},1.18),
+  {id:'npc-silverHorn-moon',name:'Ngân Quang Hồi Phục',icon:'✧',activation:'active',kind:'buff',type:'bonus',range:32,canSelf:true,cost:3,cd:2,towerSpecial:true,description:'Hồi 15% Máu tối đa cho người có tỉ lệ Máu thấp nhất trong hai anh em.'},
+  {...hit('crescent','Ngân Nguyệt Phá','☾',4.5,3,3,16,32,{type:'slow',turns:2,chance:40,power:.4},1.08),kind:'area',radius:1.8}];
+ if(kind==='towerKeeper')return [basic,
+  {...hit('smash','Thiên Lôi Phá','ϟ',0,4,3,32,48,{type:'stun',turns:1,chance:35},1.25),kind:'self',radius:3},
+  shield('aegis','Giáp Thiên Lôi',50,.085,4,5),
+  {...buff('command','Hiệu Lệnh Thủ Tháp','⚑',{type:'npcStats',name:'Hiệu Lệnh Thủ Tháp',turns:2,statPercent:{strength:.2,accuracy:.15}}),cost:3,cd:5,npcAllies:true,allySpecies:['towerRetainer','towerArbalist']},
+  {id:'npc-towerKeeper-bulwark',name:'Bất Động Minh Vương',icon:'♜',activation:'passive',npcPassive:true,kind:'self',type:'passive',range:0,cost:0,cd:0,description:'Mỗi Thủ Tháp Tuỳ Tùng còn sống giúp giảm 8% sát thương Vật lý và Phép phải nhận, tối đa 40%.'}];
+ if(['towerLance','towerRetainer'].includes(kind))return [basic,hit('pierce','Kim Thương','⚔',2.4,3,2,12,26,{type:'armorBreak',turns:2,chance:40,power:.15},1.12)];
+ if(['towerBow','towerArbalist'].includes(kind))return [basic,hit('bolt','Xuyên Tiễn','➶',5.5,3,3,14,24,{type:'slow',turns:2,chance:40,power:.4},1.15)];
  if(kind==='stormWolf')return [{...basic,name:'Nanh Sét'},
   hit('claw','Trảo Phóng Điện','ϟ',1.5,4,2,6,12,{type:'electricShock',turns:1,chance:40,power:.25}),
   {...hit('pounce','Lôi Ảnh Vồ','♞',3.8,5,4,8,14,{type:'slow',turns:1,chance:35,power:.25}),teleportToTarget:true,leap:true},
@@ -318,7 +335,11 @@ function body(skill,stats){if(!stats.foeType&&!skill.id.startsWith('npc-')&&!ski
  else if(skill.woundedVamp!=null)out.push(`Nhận thêm tối đa ${skill.woundedVamp}% Hút máu toàn phần theo Máu đã mất.`);
  else if(skill.factoryMissingHealth!=null)out.push(`Gây thêm sát thương Vật lý bằng ${R.round2(skill.factoryMissingHealth*100)}% Máu đã mất của mục tiêu.`);
  else if(skill.factoryEnergySiphon!=null)out.push(`Khi đánh trúng, chuyển tối đa ${R.round2(skill.factoryEnergySiphon*100)}% Năng lượng tối đa của mục tiêu sang bản thân.`);
+ else if(skill.gourd)out.push(`Chọn ngẫu nhiên một đối thủ. Khi đánh trúng, có ${skill.gourd.chance}% xác suất giam mục tiêu trong 2 lượt. Hạ Kim Giác sẽ giải thoát mục tiêu ngay.`);
+ else if(skill.bladeVamp)out.push(`Khi đánh trúng, có ${skill.bladeVamp.chance}% xác suất nhận 25% Hút máu trong 2 lượt, tính cả đòn này.`);
  else if(skill.description&&skill.buffs?.[0]?.type!=='factoryWard')out.push(R.escapeHTML(skill.description));
+ if((stats.foeType==='goldHorn'||stats.foeType==='silverHorn'||/^npc-(goldHorn|silverHorn)-/.test(skill.id))&&skill.damageType)
+  out.push('Đánh trúng mục tiêu đã bị Bất Động có 35% xác suất gây Choáng trong 1 lượt.');
  if(skill.pierceProc)out.push(`${skill.pierceProc.chance}% xác suất bỏ qua ${R.round2(skill.pierceProc.power*100)}% Giáp khi đòn đánh trúng.`);if(skill.secondaryMissing)out.push(`Gây thêm sát thương Phép bằng ${skill.secondaryMissing.ratio*100}% Máu đã mất của mục tiêu, tối thiểu ${skill.secondaryMissing.minimum}.`);if(skill.npcHitHeal)out.push(`Khi đánh trúng hồi ${Math.floor(skill.npcHitHeal.flat+(stats.maxhp||stats.health)*skill.npcHitHeal.healthRatio)} Máu.`);if(skill.npcHeal)out.push(`Hồi ${skill.npcHeal.missingRatio*100}% Máu đã mất cho bản thân hoặc đồng minh trong ${skill.range}m, tối thiểu ${skill.npcHeal.minimum} Máu.`);if(skill.npcAllies)out.push(skill.allySpecies?'Áp dụng cho bản thân và Tiểu Hùng Quái còn sống.':`Áp dụng cho bản thân và đồng minh trong ${skill.radius}m.`);if(skill.npcDash)out.push(`Lướt tối đa ${skill.npcDash}m tới vị trí trống trước khi nhận hiệu ứng.`);return out.map(t=>'<p>'+t+'</p>').join('');}
 
 // Companions spend the same rank budget and use the same stats/skills as player classes.
@@ -475,7 +496,7 @@ function supportPlan(unit,all,enemies,attack,visible,dashFrom,summonNear,ctx={})
  const ownHealth=unit.hp/unit.maxhp,candidateCost=attack?C.skillCost(unit,attack.skill):0;
  let best=root.RemnantZagreus?.supportPlan(unit,enemies,{...ctx,actors:all,lineClear:ctx.lineClear||visible})||root.RemnantSativa?.supportPlan(unit,enemies,{...ctx,actors:all,lineClear:ctx.lineClear||visible})||root.RemnantSamaira?.supportPlan(unit,enemies,{...ctx,actors:all,lineClear:ctx.lineClear||visible})||root.RemnantRobin?.supportPlan(unit,enemies,{...ctx,actors:all,lineClear:ctx.lineClear||visible})||null;
  for(const skill of root.RemnantMind?.skillList(unit,unit.kit)||unit.kit){
-  if(skill.zagStep||skill.zagStorm||skill.sativaSeal||skill.sativaRaise||skill.samairaBind||skill.robinExpansion||(skill.type!=='bonus'&&!skill.memoryCopy)||hostile(skill)||!usable(unit,skill))continue;
+  if(skill.towerSpecial||skill.zagStep||skill.zagStorm||skill.sativaSeal||skill.sativaRaise||skill.samairaBind||skill.robinExpansion||(skill.type!=='bonus'&&!skill.memoryCopy)||hostile(skill)||!usable(unit,skill))continue;
   const potential=skill.npcAllyTarget||skill.kind==='buff'
    ? all.filter(ally=>ally.hp>0&&!ally.noSupport&&ally.team===unit.team&&distance(unit,ally)<=skill.range&&(ally===unit||visible(unit,ally)))
    : [unit];

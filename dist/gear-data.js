@@ -321,7 +321,7 @@ const SIGNATURE_30_TEMPLATES=TOMB_SET_CLASSES.flatMap(([classId,setName,family,s
   name:`${setName} ${suffix}`,classes:[classId],primary,price:15*(requiredLevel+1)
  }));
 });
-const TOMB_SET_TEMPLATES=[...SIGNATURE_30_TEMPLATES,...SIGNATURE_30_TEMPLATES.map(item=>{
+const SIGNATURE_50_TEMPLATES=SIGNATURE_30_TEMPLATES.map(item=>{
  const classId=item.classes[0];
  const family=TOMB_SET_CLASSES.find(([id])=>id===classId)[2];
  const primary={
@@ -333,7 +333,19 @@ const TOMB_SET_TEMPLATES=[...SIGNATURE_30_TEMPLATES,...SIGNATURE_30_TEMPLATES.ma
  const requiredLevel=item.requiredLevel+20;
  return {...item,id:`${item.id}-50`,setTier:50,exchangeBase:`gear-${item.id}-Mythic`,
   requiredLevel,primary,price:15*(requiredLevel+1)};
-})];
+});
+// Match the Common piece by level, class and slot, including the two jewelry variants.
+// Only primary stats scale. The inherited artTemplateId stays on the original Lv30–35 set.
+const SIGNATURE_70_TEMPLATES=SIGNATURE_50_TEMPLATES.map(item=>{
+ const classId=item.classes[0],requiredLevel=item.requiredLevel+20;
+ const jewelry=item.slot==='ring'||item.slot==='necklace';
+ const common=TEMPLATES.find(t=>t.requiredLevel===requiredLevel&&t.slot===item.slot&&t.classes.includes(classId)
+  &&(!jewelry||Object.hasOwn(t.primary,'innerPower')===signatureMagicJewelry(classId,item.slot)));
+ const primary=Object.fromEntries(Object.entries(common.primary).map(([key,value])=>[key,Math.round(value*152)/100]));
+ return {...item,id:`tomb-${item.setId}-${item.slot}-70`,setTier:70,exchangeBase:`gear-${item.id}-Mythic`,
+  requiredLevel,primary,price:15*(requiredLevel+1)};
+});
+const TOMB_SET_TEMPLATES=[...SIGNATURE_30_TEMPLATES,...SIGNATURE_50_TEMPLATES,...SIGNATURE_70_TEMPLATES];
 // Item illustrations share a stable atlas cell across rarities and crafted instances.
 // Keep this explicit order: adding catalog entries must never shift existing artwork.
 const LEGACY_ART_KEYS=["gear:weapon-fighter-1","gear:weapon-fighter-5","gear:weapon-fighter-10","gear:weapon-fighter-20","gear:weapon-fighter-30","gear:weapon-paladin-1","gear:weapon-paladin-5","gear:weapon-paladin-10","gear:weapon-paladin-20","gear:weapon-paladin-30","gear:weapon-rogue-1","gear:weapon-rogue-5","gear:weapon-rogue-10","gear:weapon-rogue-20","gear:weapon-rogue-30","gear:weapon-ranger-1","gear:weapon-ranger-5","gear:weapon-ranger-10","gear:weapon-ranger-20","gear:weapon-ranger-30","gear:weapon-warlock-1","gear:weapon-warlock-5","gear:weapon-warlock-10","gear:weapon-warlock-20","gear:weapon-warlock-30","gear:weapon-wizard-1","gear:weapon-wizard-5","gear:weapon-wizard-10","gear:weapon-wizard-20","gear:weapon-wizard-30","gear:armor-heavy-1","gear:armor-heavy-5","gear:armor-heavy-15","gear:armor-heavy-25","gear:helmet-heavy-1","gear:helmet-heavy-5","gear:helmet-heavy-10","gear:helmet-heavy-20","gear:helmet-heavy-30","gear:armor-light-1","gear:armor-light-5","gear:armor-light-15","gear:armor-light-25","gear:helmet-light-1","gear:helmet-light-5","gear:helmet-light-10","gear:helmet-light-20","gear:helmet-light-30","gear:armor-cloth-1","gear:armor-cloth-5","gear:armor-cloth-15","gear:armor-cloth-25","gear:helmet-cloth-1","gear:helmet-cloth-5","gear:helmet-cloth-10","gear:helmet-cloth-20","gear:helmet-cloth-30","gear:gloves-1","gear:gloves-5","gear:gloves-15","gear:gloves-25","gear:boots-1","gear:boots-5","gear:boots-15","gear:boots-25","gear:necklace-shell","gear:necklace-pearl","gear:necklace-green","gear:necklace-gem","gear:necklace-silver","gear:necklace-agate","gear:ring-shell","gear:ring-pearl","gear:ring-green","gear:ring-gem","material:wood","material:stone","material:copper","material:hide","material:gem","material:industrial-wood-1","material:industrial-wood-2","material:industrial-wood-3","material:industrial-wood-4","material:industrial-wood-5","material:industrial-stone-1","material:industrial-stone-2","material:industrial-stone-3","material:industrial-stone-4","material:industrial-stone-5","material:industrial-hide-1","material:industrial-hide-2","material:industrial-hide-3","material:industrial-hide-4","material:industrial-hide-5","material:industrial-gem-1","material:industrial-gem-2","material:industrial-gem-3","material:industrial-gem-4","material:industrial-gem-5","consumable:heal","consumable:energy","quest:intel-fragment","quest:rusty-axe","quest:crocodile-meat","quest:strange-spore","quest:pain-medicine","quest:mutant-bile","quest:max-pain-medicine","reward:relz","reward:xp","ui:bag","quest:infected-blood","quest:mutant-bird-meat","consumable:iron-heal","consumable:iron-energy","consumable:copper-heal","consumable:copper-energy"];
@@ -530,6 +542,7 @@ for(const [row,family] of ['copper','sandal'].entries())for(let tier=1;tier<=5;t
  ART_INDEX.set(key,{key,atlas:'24',index:row*5+tier-1});
 }
 ART_INDEX.set('material:tomb-token',{key:'material:tomb-token',kind:'tomb-token',atlas:'tomb-token'});
+ART_INDEX.set('material:tower-token',{key:'material:tower-token',file:'material-tower-token.webp',width:256,height:256,rect:[0,0,256,256]});
 for(const [index,key]of ['consumable:omni-teleport-stone','material:nightmoon-token'].entries())ART_INDEX.set(key,{key,file:'item-silverwater-teleport.webp',width:768,height:384,rect:[index*384+1,1,382,382]});
 [
  'fine-hide','water-spirit',

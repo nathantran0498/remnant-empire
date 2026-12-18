@@ -10,6 +10,7 @@ Object.assign(labels,{
 });
 const describe=path=>path.split('.').map(k=>labels[k]||(/^\d+$/.test(k)?Number(k)+1:k.replace(/([a-z])([A-Z])/g,'$1 $2'))).join(' · ');
 const pathLabels={
+ 'gourd.chance':'Hồ Lô · Xác suất giam (%)','bladeVamp.chance':'Bảo Kiếm · Xác suất hút máu (%)',
  'foxFire.scale':'Hoả Hồ · Tối thiểu theo Nội lực','foxFire.missingRatio':'Hoả Hồ · Máu đã mất của địch',
  'foxSteps.procChance':'Bỏng Chân · Xác suất mỗi mét (%)','foxSteps.scale':'Bỏng Chân · Nội lực',
  'foxWarmth.healingRatio':'Hồi theo Máu đã mất','foxWarmth.missingRatio':'Hồi theo Năng lượng đã mất',

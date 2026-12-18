@@ -55,14 +55,14 @@ function create(bridge){
  const ensure=()=>{if(!bridge.profile())return false;if(!state){state=W.normalize(bridge.profile().world);const relocated=!W.zoneAccess(bridge.profile(),state.zoneId).allowed;if(relocated){state.zoneId='solgaard';state.collected=[];state.defeated=[];}if(W.ZONES[state.zoneId].dungeon&&!state.tombLevel)state.tombLevel=bridge.profile().level;bridge.profile().world=state;zone=W.visitZone(state);player={...state.positions[state.zoneId]};center();if(relocated)bridge.save();}return true;};
  function persist(){if(!state)return;state.positions[zone.id]={x:player.x,y:player.y};bridge.profile().world=state;bridge.save();walkingSinceSave=false;saveClock=0;}
  function viewport(){const d=W.dimensions(zone);return {w:Math.min(d.width,width/scale),h:Math.min(d.height,height/scale)};}
- function clampCamera(){const v=viewport(),d=W.dimensions(zone);camera.x=clamp(camera.x,0,d.width-v.w);camera.y=clamp(camera.y,0,d.height-v.h);}
+ function clampCamera(){const v=viewport(),d=W.dimensions(zone);if(zone.tower){camera.x=v.w>d.width?(d.width-v.w)/2:clamp(camera.x,0,d.width-v.w);camera.y=v.h>d.height?(d.height-v.h)/2:clamp(camera.y,0,d.height-v.h);return;}camera.x=clamp(camera.x,0,d.width-v.w);camera.y=clamp(camera.y,0,d.height-v.h);}
  function center(){manualCamera=false;const v=viewport();camera={x:player.x-v.w/2,y:player.y-v.h/2};clampCamera();}
- function resize(){const rect=frameEl.getBoundingClientRect();if(!rect.width||!rect.height)return;width=frameEl.clientWidth;height=frameEl.clientHeight;scale=zone?.tomb?width/W.dimensions(zone).width:zone?.backdropKey?(width<600?30:36):width<600?32:44;const dpr=Math.min(root.devicePixelRatio||1,2);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);vignette=null;g.setTransform(dpr,0,0,dpr,0,0);if(zone){if(manualCamera||!player)clampCamera();else center();render();}}
+ function resize(){const rect=frameEl.getBoundingClientRect();if(!rect.width||!rect.height)return;width=frameEl.clientWidth;height=frameEl.clientHeight;scale=zone?.tower?Math.max(32,Math.min(width/22,height/13)):zone?.tomb?width/W.dimensions(zone).width:zone?.backdropKey?(width<600?30:36):width<600?32:44;const dpr=Math.min(root.devicePixelRatio||1,2);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);vignette=null;g.setTransform(dpr,0,0,dpr,0,0);if(zone){if(manualCamera||!player)clampCamera();else center();render();}}
  function syncQuestBoss(){if(zone?.id!=='frontier')return;const active=bridge.profile().quests?.entries?.['frontier-bear']?.status==='active';zone.encounters=zone.encounters.map(e=>{if(e.id!==W.FRONTIER_MINIBOSS.id||!!e.questId===active)return e;const {questId,...boss}=e;return active?{...boss,questId:'frontier-bear'}:boss;});}
  function displayedEncounter(e){
   return zone.dungeon&&bridge.party?.running?bridge.party.preview(e.tombStage):W.encounterForLevel(zone,e,bridge.profile().level);
  }
- function entities(wallNow=globalThis.RemnantClock.now()){syncQuestBoss();return [...(zone.devices||[]),...Q.worldPoints(bridge.profile(),zone.id).map(e=>({...e,kind:'questpoint'})),...(zone.portals||[]).map(e=>({...e,kind:'portal'})),...zone.npcs.map(e=>({...e,kind:'npc'})),...zone.encounters.filter(e=>W.encounterAvailable(state,zone.id,e,wallNow)).map(e=>({...displayedEncounter(e),kind:'encounter'})),...(zone.chests||[]).filter(e=>!state.collected.includes(e.id)&&e.stage<=W.dungeonStage(state)).map(e=>({...e,kind:'chest'})),...zone.resources.filter(e=>!state.collected.includes(e.id)).map(e=>({...e,kind:'resource'}))];}
+ function entities(wallNow=globalThis.RemnantClock.now()){syncQuestBoss();return [...(zone.devices||[]),...Q.worldPoints(bridge.profile(),zone.id).map(e=>({...e,kind:'questpoint'})),...(zone.portals||[]).map(e=>({...e,kind:'portal'})),...zone.npcs.map(e=>({...e,kind:'npc'})),...zone.encounters.filter(e=>W.encounterAvailable(state,zone.id,e,wallNow)).map(e=>({...displayedEncounter(e),kind:'encounter'})),...(zone.chests||[]).filter(e=>!state.collected.includes(e.id)&&(!zone.tower||zone.floor+1===e.stage)&&e.stage<=W.dungeonStage(state)).map(e=>({...e,kind:'chest'})),...zone.resources.filter(e=>!state.collected.includes(e.id)).map(e=>({...e,kind:'resource'}))];}
  function setText(node,value){if(node.textContent!==value)node.textContent=value;}
  const BOSS_CROWN='<span class="miniboss-crown" aria-hidden="true"><svg viewBox="0 0 24 18"><path d="M3 13 1 3l6 5 5-7 5 7 6-5-2 10ZM3 15h18v2H3Z"/></svg></span>';
  function updateFallenMarker(boss){
@@ -223,7 +223,7 @@ function create(bridge){
  function regionMenu(){$('#location-list').classList.remove('test-teleport-list');const regions=Object.values(W.REGIONS);$('#location-title').textContent='Chọn vùng đất';$('#location-breadcrumb').textContent='THÁM HIỂM / VÙNG ĐẤT';$('#location-intro').textContent='Chọn vùng đất để xem những địa điểm có thể thám hiểm.';$('#location-back').hidden=true;$('#location-list').hidden=true;$('#location-list').replaceChildren();$('#region-list').hidden=false;$('#region-list').innerHTML=regions.map(r=>`<button class="location-card region-card" data-region="${r.id}"><span class="location-art">${artwork('solgaard')}</span><span class="location-copy"><b>${r.name}</b><small>${r.levelLabel}</small><span>Khám phá vùng đất →</span></span></button>`).join('');$('#region-list').querySelectorAll('[data-region]').forEach(b=>b.onclick=()=>showRegion(b.dataset.region));}
  function showRegion(id){const region=W.REGIONS[id];if(!region)return;$('#region-list').hidden=true;$('#location-list').hidden=false;$('#location-back').hidden=false;$('#location-title').textContent=region.name+' · '+region.levelLabel;$('#location-breadcrumb').textContent='THÁM HIỂM / '+region.name;$('#location-intro').textContent='Chọn địa điểm để tiếp tục hành trình.';$('#location-list').innerHTML=region.zones.map(id=>W.ZONES[id]).map(z=>{const access=W.zoneAccess(bridge.profile(),z.id),card=`<button class="location-card ${z.id===zone.id?'current-zone':''}" data-zone="${z.id}" ${access.allowed?'':'disabled aria-disabled="true"'}><span class="location-art">${artwork(z.id)}</span><span class="location-copy"><b>${z.name}</b><small>${z.levelLabel}</small><span>${access.allowed?z.subtitle+' →':'Đang khóa · '+access.reason}</span></span></button>`;return access.allowed?card:`<div class="locked-location" tabindex="0" data-tooltip-heading="${esc(z.name)}" data-tooltip="${esc(access.reason)}">${card}</div>`;}).join('');drawer.querySelectorAll('[data-zone]').forEach(b=>b.onclick=()=>enterZone(b.dataset.zone));$('#location-list button')?.focus();}
  function showLocations(){if(storyLocked||!ensure())return;cancelPan();path=[];destination=null;pointer=null;root.RemnantUI.announcePopup('location-drawer');locationFocus=document.activeElement;regionMenu();drawer.hidden=false;$('#close-locations').focus();}
- function enterZone(id,{arrivalPortalId=null,arrivalCoachId=null,arrivalNpcId=null,testTeleport=false,partyExit=false}={}){if(!partyExit&&bridge.party?.room){bridge.party.open();return false;}if(storyLocked||!W.ZONES[id]||!ensure())return;const p=bridge.profile(),bypass=testTeleport&&p.testServer===true;if(testTeleport&&(!bypass||bridge.travelReason?.()))return false;const access=W.zoneAccess(p,id);if(!access.allowed&&!bypass)return bridge.notify(access.reason);cancelPan();persist();const nextState={...state,flow:id===state.zoneId?state.flow:undefined,clockOffset:0,tombLevel:W.ZONES[id].dungeon?(id===state.zoneId?state.tombLevel||p.level:p.level):null,seeds:{...state.seeds},positions:{...state.positions}},nextZone=id!==state.zoneId?W.regenerate(nextState,id):W.getZone(nextState,id),point=arrivalCoachId||arrivalNpcId?W.coachArrival(nextZone,arrivalCoachId||arrivalNpcId):arrivalPortalId?W.portalArrival(nextZone,arrivalPortalId):{...nextState.positions[id]};if(!point)return bridge.notify('Không có vị trí dịch chuyển an toàn.');if(visible)root.RemnantSFX.mapMusic(nextZone);state=nextState;state.zoneId=id;zone=W.visitZone(state);player=point;path=[];destination=null;drawer.hidden=true;mini.hidden=true;closeModal();root.RemnantUI.hideTooltip();resetScene();resize();center();persist();render();frameEl.focus();return true;}
+ function enterZone(id,{arrivalPortalId=null,arrivalCoachId=null,arrivalNpcId=null,testTeleport=false,partyExit=false}={}){if(!partyExit&&bridge.party?.room){bridge.party.open();return false;}if(storyLocked||!W.ZONES[id]||!ensure())return;const p=bridge.profile(),bypass=testTeleport&&p.testServer===true;if(testTeleport&&(!bypass||bridge.travelReason?.()))return false;const access=W.zoneAccess(p,id);if(!access.allowed&&!bypass)return bridge.notify(access.reason);cancelPan();persist();const nextState={...state,towerFloor:id===state.zoneId?state.towerFloor:undefined,flow:id===state.zoneId?state.flow:undefined,clockOffset:0,tombLevel:W.ZONES[id].dungeon?(id===state.zoneId?state.tombLevel||p.level:p.level):null,seeds:{...state.seeds},positions:{...state.positions}},nextZone=id!==state.zoneId?W.regenerate(nextState,id):W.getZone(nextState,id),point=arrivalCoachId||arrivalNpcId?W.coachArrival(nextZone,arrivalCoachId||arrivalNpcId):arrivalPortalId?W.portalArrival(nextZone,arrivalPortalId):{...nextState.positions[id]};if(!point)return bridge.notify('Không có vị trí dịch chuyển an toàn.');if(visible)root.RemnantSFX.mapMusic(nextZone);state=nextState;state.zoneId=id;zone=W.visitZone(state);player=point;path=[];destination=null;drawer.hidden=true;mini.hidden=true;closeModal();root.RemnantUI.hideTooltip();resetScene();resize();center();persist();render();frameEl.focus();return true;}
  function showTestLocations(onTravel){
   if(bridge.profile()?.testServer!==true||storyLocked||bridge.travelReason?.()||!ensure())return false;
   cancelPan();path=[];destination=null;pointer=null;root.RemnantUI.announcePopup('location-drawer');locationFocus=document.activeElement;
@@ -250,7 +250,7 @@ function create(bridge){
    return npcDialogue(body,e,[],{quote});
   }
   else if(e.kind==='questpoint')body.innerHTML=`<span class="eyebrow">NHIỆM VỤ · ${esc(zone.name.toUpperCase())}</span><h2>${esc(e.name)}</h2><p>${esc(e.description)}</p><div class="world-dialog-actions"><button data-world-close>Quay lại</button><button class="primary" id="world-quest-interact">${esc(e.action)}</button></div>`;
-  else body.innerHTML=`<span class="eyebrow">${W.encounterLabel(e).boss?'BOSS':'GIAO TRANH'} · ${esc(zone.name.toLocaleUpperCase('vi'))}</span><h2>${esc(W.encounterLabel(e).text)}</h2><p>${esc(e.hazard||'Nhóm đối thủ đang chặn con đường phía trước.')}</p><div class="encounter-members">${e.members.map((member,index)=>encounterMember(member,index,e.members.length)).join('')}</div><p class="encounter-reward">Thưởng chiến thắng: <b>${e.reward} XP · ${root.RemnantEconomy.format(root.RemnantEconomy.reward(e.members))} Relz</b></p>${Q.companions(bridge.profile(),{...e,zoneId:zone.id}).map(id=>{const ally=root.RemnantNPCSkills.COMPANIONS[id];return `<p class="encounter-allies">${esc(ally.name)} · ${ally.role} Lv${ally.level} sẽ tự động tham chiến cùng bạn.</p>`;}).join('')}${e.miniboss?`<p>${esc(root.RemnantEconomy.minibossLootSummary(e.members))}</p>`:''}<div class="world-dialog-actions"><button data-world-close>Quay lại</button>${e.miniboss?'<button id="world-boss-party">Mời bạn bè</button>':''}<button class="primary" id="world-fight">${e.miniboss?'Đánh đơn':'⚔ Chiến đấu'}</button></div>`;
+  else body.innerHTML=`<span class="eyebrow">${W.encounterLabel(e).boss?'BOSS':'GIAO TRANH'} · ${esc(zone.name.toLocaleUpperCase('vi'))}</span><h2>${esc(W.encounterLabel(e).text)}</h2><p>${esc(e.hazard||'Nhóm đối thủ đang chặn con đường phía trước.')}</p><div class="encounter-members">${e.members.map((member,index)=>encounterMember(member,index,e.members.length)).join('')}</div><p class="encounter-reward">Thưởng chiến thắng: <b>${e.reward} XP · ${root.RemnantEconomy.format(e.tower?root.RemnantTower.coins(e):root.RemnantEconomy.reward(e.members))} Relz${e.tower&&e.tombStage===3?' · 7–10 Lôi Tháp Lệnh Bài':''}</b></p>${Q.companions(bridge.profile(),{...e,zoneId:zone.id}).map(id=>{const ally=root.RemnantNPCSkills.COMPANIONS[id];return `<p class="encounter-allies">${esc(ally.name)} · ${ally.role} Lv${ally.level} sẽ tự động tham chiến cùng bạn.</p>`;}).join('')}${e.miniboss?`<p>${esc(root.RemnantEconomy.minibossLootSummary(e.members))}</p>`:''}<div class="world-dialog-actions"><button data-world-close>Quay lại</button>${e.miniboss?'<button id="world-boss-party">Mời bạn bè</button>':''}<button class="primary" id="world-fight">${e.miniboss?'Đánh đơn':'⚔ Chiến đấu'}</button></div>`;
   body.querySelector('#world-boss-party')?.addEventListener('click',()=>{
    if(!selectedEntity?.miniboss||!W.encounterAvailable(state,zone.id,selectedEntity))return;
    persist();closeModal();bridge.party.createRoom(zone.id);
@@ -269,7 +269,7 @@ function create(bridge){
   const services=[];
   if(inside){
    if(d.shop)services.push(['buy','isaac-shop','Mua thuốc']);
-   if(!cleared)services.push(['exit','isaac-leave','Kết thúc phụ bản sớm']);
+   if(!cleared||zone.tower)services.push(['exit','isaac-leave','Kết thúc phụ bản sớm']);
   }else{
    services.push(['enter','isaac-enter','Vào Phụ bản – Đơn thể'+(access.allowed?'':' · Cần Lv'+d.minLevel),!access.allowed],
     ['party','isaac-party','Vào Phụ bản – Tổ đội',!access.allowed]);
@@ -347,12 +347,14 @@ function create(bridge){
   g.restore();
  }
  function encounterMember(member,index,count){
-  const stats=W.enemyStats(member,index,count),portrait=root.RemnantActors?.html(stats)||stats.icon;
-  const skills=root.RemnantNPCSkills.kit(stats).map(skill=>{
+  const slot=bridge.party?.running&&bridge.party.room.members[index];
+  const mirror=member.type==='towerMirror'&&root.RemnantTower.mirror(slot?root.RemnantRanked.rivalFromSnapshot(slot,1).profile:bridge.profile(),index,member.level);
+  const stats=mirror||W.enemyStats(member,index,count),portrait=root.RemnantActors?.html(stats)||stats.icon;
+  const skills=(mirror?mirror.kit:root.RemnantNPCSkills.kit(stats)).map(skill=>{
    const title=esc(skill.name),details=esc(R.skillMetaHTML(skill)+R.skillBodyHTML(skill,stats));
    return `<span class="encounter-skill" tabindex="0" aria-label="${title}" data-tooltip="${title}" data-tooltip-heading="${title}" data-tooltip-html="${details}">${R.skillIconHTML(skill)}</span>`;
   }).join('');
-  return `<div class="encounter-member-with-skills"><span class="foe-avatar">${portrait}</span><span><b>${esc(W.mapFoeName(member.type))}</b><small>${esc(stats.role.replace(/^(Miniboss|Trùm) · /,'Boss · '))} · ${stats.damageType==='magic'?'Sát thương Phép':'Sát thương Vật lý'}</small><small>Giáp ${Math.floor(stats.armor)} · Kháng phép ${Math.floor(stats.magicResist)} · Tầm ${stats.range}m</small></span><strong>Lv.${stats.level}</strong><small>${stats.health} Máu</small><div class="encounter-skill-list" role="group" aria-label="Kỹ năng của ${esc(stats.name)}">${skills}</div></div>`;
+  return `<div class="encounter-member-with-skills"><span class="foe-avatar">${portrait}</span><span><b>${esc(W.mapFoeName(member.type))}${mirror?' · '+esc(mirror.classId):''}</b><small>${esc(stats.role.replace(/^(Miniboss|Trùm) · /,'Boss · '))} · ${stats.damageType==='magic'?'Sát thương Phép':'Sát thương Vật lý'}</small><small>Giáp ${Math.floor(stats.armor)} · Kháng phép ${Math.floor(stats.magicResist)} · Tầm ${stats.range}m</small></span><strong>Lv.${stats.level}</strong><small>${stats.health} Máu</small><div class="encounter-skill-list" role="group" aria-label="Kỹ năng của ${esc(stats.name)}">${skills}</div></div>`;
  }
  function merchantDialogue(body,e,{options,key,choose}){
   npcDialogue(body,e,options.map(([action,label])=>[action,'',label]),{key});
@@ -457,6 +459,11 @@ function create(bridge){
  function arrive(){const e=destination;destination=null;if(!e)return;
   if(e.kind==='encounter'&&zone.dungeon&&bridge.party?.running){
    persist();bridge.fight({...e,zoneId:zone.id});return;
+  }
+  if(e.up&&zone.tower){
+   if(bridge.party?.running)return bridge.party.act('ascend',{stage:zone.stage});
+   state.towerFloor=zone.stage;zone=W.visitZone(state);player={...zone.spawn};
+   resetScene();center();persist();render();bridge.notify(zone.subtitle);return;
   }
   if(e.kind==='mechanism'){triggerDevice(e.id);return;}if(e.kind==='portal'){if(zone.dungeon&&bridge.party?.running)return bridge.party.act('leave');const access=W.zoneAccess(bridge.profile(),e.destination);if(!access.allowed)return bridge.notify(access.reason);if(enterZone(e.destination,{arrivalPortalId:e.arrivalPortalId,arrivalNpcId:e.arrivalNpcId}))bridge.notify('Đã tới '+zone.name+'.');return;}if(e.kind==='resource'){const item=W.collect(state,e.id);if(item){root.RemnantSFX?.cue('pickup');persist();bridge.notify(`+${item.amount} ${item.name}${item.extras?.map(extra=>' · +'+extra.amount+' '+extra.name).join('')||''} · Đã thêm vào túi đồ.`);bridge.inventoryChanged();render();}}else openModal(e);}
  function go(point){if(bridge.party?.follower)return;if(storyLocked||!ensure()||!visible||!drawer.hidden||!modal.hidden||!mini.hidden)return;if(zone.tomb&&point.y<zone.tombGate)return bridge.notify('Hãy hạ nhóm canh giữ để mở đoạn đường tiếp theo.');const route=W.pathTo(zone,player,point);if(!route)return bridge.notify('Điểm đến bị chặn hoặc không có đường đi.');path=route;destination=null;}
@@ -603,6 +610,17 @@ function create(bridge){
   for(const f of zone.fires||[])if(inView(f))root.RemnantArenas.drawWarFire(g,f.x,f.y,f.r,now);
   for(const portal of zone.portals||[])if(inView(portal))drawPortal(portal,now);
   if(zone.id==='mawles'&&backdrop&&!still&&camera.x<36&&camera.y<18)art?.valleyFalls(g,now,weather?.lean);
+  if(zone.tower){
+   const active=zone.stage>zone.floor;
+   g.save();g.textAlign='center';g.font='bold .38px sans-serif';g.shadowColor='#021220';g.shadowBlur=6;
+   if(active){g.fillStyle='#ffe2a1';g.fillText('✦  THỬ THÁCH HOÀN TẤT  ✦',12,8.93);}
+   else for(const e of sceneEntities)if(e.members?.[0]?.type==='towerMirror'){
+    g.save();g.translate(e.x,e.y);g.scale(1,.55);
+    root.RemnantMirrorFX.aura(g,{x:0,y:0,hp:1},now);g.restore();
+   }
+   g.font='bold .29px sans-serif';g.fillStyle='#e3faff';g.fillText(active?(state.collected.includes('tower-chest-'+zone.floor)?zone.floor===3?'Qua cổng để về Nam Thành Giao.':'Qua cổng để lên tầng tiếp theo.':'Mở rương riêng của bạn trước khi qua cổng.'):zone.subtitle,12,9.42);
+   g.restore();
+  }
   if(zone.flow)root.RemnantSewer.overlay(g,zone,now);
   if(zone.factory)art?.factoryMotion(g,zone,now,{x:camera.x,y:camera.y,w:v.w,h:v.h});
   if(zone.id==='veyrath')art?.veyrathMotion(g,zone,now,{x:camera.x,y:camera.y,w:v.w,h:v.h});
@@ -658,6 +676,10 @@ function create(bridge){
  function drawPerson(p,color,isPlayer=false,now=performance.now()){if(root.RemnantActors){const actor=isPlayer?{...p,classId:bridge.profile().classId,gender:bridge.profile().gender,hp:1,walk:path.length?walking:0,fxStride:walking,fxRear:player.fxRear,fxFacing:player.fxFacing||1}:{...p,kind:'npc',hp:1};if(isPlayer)root.RemnantActors.indicator(g,actor,p.x,p.y,1.65,now,{selected:false});if(root.RemnantActors.draw(g,actor,p.x,p.y,1.65*root.RemnantActors.heightFor(actor),now))return;}oval(p.x,p.y+.12,.38,.17,'#10261a88');if(isPlayer){g.strokeStyle='#e5d28f';g.lineWidth=.055;g.beginPath();g.ellipse(p.x,p.y+.12,.45,.23,0,0,Math.PI*2);g.stroke();}g.fillStyle='#28392c';g.fillRect(p.x-.2,p.y-.25,.15,.35+(isPlayer&&path.length?Math.sin(walking)*.1:0));g.fillRect(p.x+.08,p.y-.25,.15,.35-(isPlayer&&path.length?Math.sin(walking)*.1:0));g.fillStyle=color;g.beginPath();g.moveTo(p.x-.27,p.y-.85);g.lineTo(p.x+.27,p.y-.85);g.lineTo(p.x+.36,p.y-.18);g.lineTo(p.x-.36,p.y-.18);g.fill();oval(p.x,p.y-1,.2,.23,'#d4bc91');g.fillStyle=color;g.fillRect(p.x-.22,p.y-1.2,.44,.12);}
  function encounterActor(encounter,hp){
   const foeType=encounter.members[0].type,foe=W.FOES[foeType];
+  if(foeType==='towerMirror'){
+   const {classId,gender}=bridge.profile();
+   return {id:encounter.id,classId,gender,hp,team:'enemy',fxFacing:-1,mirror:true};
+  }
   return {...encounter,foeType:foe?.model||foeType,species:foe?.species,archetype:foe?.kind,rank:encounter.miniboss?'miniboss':null,hp};
  }
  function drawFallenMiniboss(e,now){
@@ -711,6 +733,11 @@ function create(bridge){
    state.defeated=[];state.collected=[];player={...W.getZone(state).spawn};state.positions[room.dungeon]={...player};
    drawer.hidden=true;mini.hidden=true;closeModal();path=[];destination=null;
   }
+  const tower=W.ZONES[room.dungeon]?.tower,moved=tower&&(fresh||state.towerFloor!==room.floor);
+  if(moved){
+   state.towerFloor=room.floor||0;player={...W.getZone(state).spawn};path=[];destination=null;
+   state.positions[room.dungeon]={...player};closeModal();
+  }
   if(room.flow){
    if(state.flow?.deadline&&!room.flow.deadline&&!room.flow.done)bridge.notify("Hết 10 phút. Hai đội bảo vệ đã trở lại.");
    state.clockOffset=room.now-globalThis.RemnantClock.now();
@@ -719,7 +746,7 @@ function create(bridge){
     zone=W.visitZone(state);resetScene();resize();center();persist();render();
    }
    zone.clockOffset=state.clockOffset;
-  }else if(fresh||state.defeated.length!==room.stage){
+  }else if(fresh||moved||state.defeated.length!==room.stage){
    state.defeated=W.getZone(state).encounters.slice(0,room.stage).map(e=>e.id);
    zone=W.visitZone(state);resetScene();resize();center();persist();render();
   }
@@ -729,7 +756,7 @@ function create(bridge){
    if(receipt&&chest.stage<=room.stage&&!state.collected.includes(chest.id))grantChest(chest,receipt);
   }
   const front=room.members[0];
-  if(!room.leader&&front.zone===room.dungeon&&Number.isFinite(front.x)&&Number.isFinite(front.y)){
+  if(!moved&&!room.leader&&front.zone===room.dungeon&&Number.isFinite(front.x)&&Number.isFinite(front.y)){
    const at={x:front.x,y:front.y};if(Math.hypot(player.x-at.x,player.y-at.y)>5){player=at;center();}
    else if(Math.hypot(player.x-at.x,player.y-at.y)>.15){path=[at];destination=null;}
   }

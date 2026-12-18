@@ -7,7 +7,7 @@ import '../dist/memory-scenes.js';
 import '../dist/boss-intro.js';
 import '../dist/companion-stories.js';
 
-const {J,W,P,CP}=model();
+const {J,W,P,CP,Tower}=model();
 const films=globalThis.RemnantMemoryScenes;
 const chains=Object.entries(J.CHAINS).sort((a,b)=>a[1].number-b[1].number);
 const html=readFileSync(new URL('../dist/ROTE.html',import.meta.url),'utf8');
@@ -44,7 +44,7 @@ function checkFilm(film,key){
 }
 const intros=globalThis.RemnantBossIntro;
 globalThis.RemnantWorld=W;
-const bosses=new Set([...Object.values(W.MINIBOSSES).map(b=>b.members.find(m=>W.FOES[m.type].rank==='miniboss').type),
+const bosses=new Set([...Tower.bosses,...Object.values(W.MINIBOSSES).map(b=>b.members.find(m=>W.FOES[m.type].rank==='miniboss').type),
  ...Object.values(W.ZONES).map(z=>z.dungeon?.boss).filter(Boolean)]);
 assert.deepEqual(Object.keys(intros.stories).sort(),[...bosses].sort());
 let player={name:'Watcher',classId:'Fighter',level:65,version:10};
@@ -52,7 +52,7 @@ for(const id of bosses){
  const unit=W.enemyStats({type:id,level:65},0,1);
  const film=intros.encounter(unit,'Test',player,false);
  assert.equal(film.id,id);
- assert.equal(film.title,W.FOES[id].name);
+ assert.equal(film.title,id==='goldHorn'?'Kim Giác & Ngân Giác':W.FOES[id].name);
  assert.equal(film.canSkip,false);
  assert.ok(intros.remember(player,id));
  assert.ok(!intros.remember(player,id));

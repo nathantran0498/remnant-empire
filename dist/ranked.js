@@ -256,9 +256,13 @@ function settle(p,outcome,dominance=0){
  root.RemnantQuests?.recordArenaPlacement(p);
  return result;
 }
-function actors(build,team){
- const cls=R.CLASSES[build.classId],main=root.RemnantCombat.makeActor(P.characterStats(build),{id:'ranked-rival',name:build.name,classId:build.classId,gender:build.gender,role:cls.role,icon:cls.icon,team,equipmentItems:P.equippedItems(build)});
+function classActor(build,team,stats,equipmentItems=[]){
+ const cls=R.CLASSES[build.classId],main=root.RemnantCombat.makeActor(stats,{id:'ranked-rival',name:build.name,classId:build.classId,gender:build.gender,role:cls.role,icon:cls.icon,team,equipmentItems});
  main.basic=R.basicAttack(build.classId);main.activeSkills=build.loadout.map(id=>id?P.abilityFor(build,id):null);main.kit=[main.basic,...main.activeSkills.filter(Boolean)];main.range=main.basic.range;main.damageType=main.basic.damageType;main.rankedAI=true;
+ return main;
+}
+function actors(build,team){
+ const main=classActor(build,team,P.characterStats(build),P.equippedItems(build));
  const id=CP.normalize(build).activeId,companion=id?CP.makeActor(build,id):null;
  if(companion)Object.assign(companion,{id:'ranked-rival-'+id,team,controllable:false,rankedAI:true,range:companion.basic.range,damageType:companion.basic.damageType});
  return [main,...(companion?[companion]:[])];
@@ -523,5 +527,5 @@ function createUI(bridge){
  function close(){generation++;refreshing=failed=historyOpen=preview=false;live=null;if(clock)root.clearInterval(clock);clock=null;if(searchTimer)root.clearInterval(searchTimer);searchTimer=null;}
  return {render,close};
 }
-root.RemnantRanked={calendar,remaining,syncSeason,top50,rivalFromSnapshot,USER_NAMES,MIN_LEVEL,SEASON,PLACEMENTS,ROUND_LIMIT,RANKS,normalize,access,rankAt,currentRank,crest,seedRating,match,readyReason,ready,cancel,settle,actors,equipOpponent,equipmentFocus,aiProfile,thinkTime,tacticalPoints,createTactics,CONSUMABLE_LIMIT,medicineProfile,consumableUses,consumableRemaining,spendConsumable,consumeFromBag,consumablePlan,supportPlan,createUI};
+root.RemnantRanked={calendar,remaining,syncSeason,top50,rivalFromSnapshot,USER_NAMES,MIN_LEVEL,SEASON,PLACEMENTS,ROUND_LIMIT,RANKS,normalize,access,rankAt,currentRank,crest,seedRating,match,readyReason,ready,cancel,settle,actors,classActor,equipOpponent,equipmentFocus,aiProfile,thinkTime,tacticalPoints,createTactics,CONSUMABLE_LIMIT,medicineProfile,consumableUses,consumableRemaining,spendConsumable,consumeFromBag,consumablePlan,supportPlan,createUI};
 })(globalThis);

@@ -27,6 +27,11 @@ function scaleStats(stats,n,boss){
  for(const key of ['armor','magicResist'])stats[key]*=defense;
  stats.resist=stats.magicResist;
  stats.damageScale=(stats.damageScale??1)*attack;
+ // Keep standard boss HP so the party can beat the six-round revival window.
+ if(boss&&(stats.foeType==='goldHorn'||stats.foeType==='silverHorn')){
+  stats.damageScale*=1+.23*(n-1);
+ }
+ if(boss&&stats.foeType==='towerKeeper')stats.damageScale*=1+.12*(n-1);
  return stats;
 }
 function dungeonLevel(room){
@@ -63,7 +68,7 @@ function create(b){
     shown=key;
     const pack=b.encounter(vote.stage),expanded=dialog.querySelector('.party-opponents')?.open;
     dialog.innerHTML=`<header><div><small>${esc(title)} · LV.${room.level}</small><h2>${esc(pack.name)}</h2></div><strong class="party-countdown"></strong></header>
-     <details class="party-opponents" ${expanded?'open':''}><summary>${pack.members.length} đối thủ · ${pack.reward} XP · Xem chi tiết</summary><div class="encounter-members">${pack.html}</div></details>
+     <details class="party-opponents" ${expanded?'open':''}><summary>${pack.tower&&pack.tombStage===1?'5 đợt × ':''}${pack.members.length} đối thủ · ${pack.reward} XP${pack.tower?' · '+root.RemnantTower.coins(pack)+' Relz':''} · Xem chi tiết</summary>${pack.tower?'<p>'+esc(pack.hazard)+'</p>':''}<div class="encounter-members">${pack.html}</div></details>
      <div class="party-seats" style="--size:${room.members.length}">${room.members.map(card).join('')}</div>
      <p aria-live="polite"><b>${ready}/${room.members.length} sẵn sàng</b> · Một người từ chối hoặc hết giờ sẽ hủy lần giao chiến này.</p>
      <footer>${button('fight_no','Từ chối',vote.id)}${button('fight_yes',me.ready?'Đã sẵn sàng':'Sẵn sàng',vote.id,me.ready)}</footer>`;

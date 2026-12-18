@@ -139,6 +139,7 @@ LAYOUTS['west-road']={id:'west-road',name:'Đường xe lương',theme:'west-rel
 function get(id){const layout=LAYOUTS[id]||LAYOUTS[DEFAULT];return {...layout,...(layout.road?{road:layout.road.map(p=>({...p}))}:{}),obstacles:layout.obstacles.map(o=>({...o})),fires:(layout.fires||[]).map(f=>({...f})),props:(layout.props||[]).map(p=>({...p}))};}
 // Artwork stays in its original 20 × 12 frame. Only collision and actor positions use the larger floor.
 function battleFloor(layout,boss){
+ if(layout.theme==="tower")return {k:1,width:32,height:24,obstacles:[]};
  const circle=layout.id==='orven-court',k=circle?root.RemnantOrven.scale:boss?root.RemnantWorld.BOSS_SCALE:1;
  const obstacles=k===1?layout.obstacles:layout.obstacles.map(o=>{
   const scaled={...o};

@@ -58,6 +58,7 @@ for(const [id,boss] of Object.entries(W.MINIBOSSES)){
  assert.equal(JSON.stringify(boss),original);
 }
 for(const z of Object.values(W.ZONES).filter(z=>z.dungeon&&z.id!=='lake-tomb')){
+ if(z.tower)continue; // Seed-specific lineups and wider court covered in check-tower.mjs.
  const pack=W.encounterForLevel(z,z.encounters.at(-1),75);
  for(let n=1;n<=5;n++){
   const team=Party.reinforce(z,pack,n);

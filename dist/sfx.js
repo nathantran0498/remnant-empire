@@ -281,6 +281,46 @@ function instrument(ctx,name){
    [98,147,196,294].forEach((f,i)=>{hum(i*.04,f,.95,.36);steel(.065*i,f*2,.17);});
    note(.23,784,.84,.21);break;
   // Short separate stems let windup, travel, hit and delayed events follow combat speed.
+  // Lôi Đài Tháp. Articulated weapon attacks and three distinct magic timbres.
+  case 'towerHaft':steel(.02,302,.23);air(0,.26,310,870,.38,.32);break;
+  case 'towerRush':air(0,.34,360,2200,.72,.36);air(.06,.22,2700,240,.32);break;
+  case 'towerAnvil':thump(0,76,.82);steel(.013,312,.57);note(.085,107,.37,.28);break;
+  case 'towerCharge':
+   air(0,.46,190,1890,.64,.5);for(let j=0;j<10;j++)air(j*.038,.032,4800,881,.21+j*.035);note(0,187,.51,.4,-121);break;
+  case 'towerBolt':
+   for(let i=0;i<8;i++){air(i*.035,.07,6900-i*230,470,.68,.06);note(.03*i,117+i*22,.1,.3,418);}break;
+  case 'towerThunder':
+   thump(0,58,.85);air(.04,1.18,650,82,.82);air(.005,.3,6800,841,.71,.02);
+   for(const t of [.06,.15,.27])thump(t,74-t*60,.38);break;
+  case 'towerShell':steel(.03,470,.44);steel(.12,705,.29);air(0,.56,260,1700,.67,.41);break;
+  case 'towerShatter':
+   for(let i=0;i<5;i++)chime(i*.046,952-i*155,.23,.43);
+   air(.01,.41,3800,740,.39);thump(.04,109,.46);break;
+  case 'towerSeal':chime(.01,439,.48);thump(.012,101,.61);note(.08,220,.64,.37);break;
+  case 'towerHorn':
+   for(const [t,f] of [[0,146.83],[.165,220]])for(let j=1;j<=6;j++)
+    layer(t,t?.67:.2,(s,x)=>.37/j*Math.sin(tau*j*f*(s-.002*(1-Math.exp(-45*s))))*Math.min(1,x*13)*(1-x*x));
+   break;
+  case 'towerBell':chime(0,293.66,.54,1.2);thump(.02,110,.37);chime(.113,440,.19);break;
+  case 'towerEdge':steel(0,782,.52);thump(.012,128,.69);air(.012,.16,4910,570,.48);break;
+  case 'towerStars':for(let i=0;i<7;i++)chime(.043*i,[440,494,554,659,740,880,1108][i],.31,.43);break;
+  case 'towerDrain':steel(0,634,.38);thump(.003,119,.57);air(.09,.54,2300,293,.55);note(.12,196,.47,.33,187);break;
+  case 'towerHollow':note(.03,164,.59,.37,-119);note(.067,243,.61,.26,-75);air(0,.5,268,475,.51,.44,.31);break;
+  case 'towerVortex':
+   air(0,.78,1750,207,.49,.55,.29);air(.02,.63,460,2500,.41,.59);
+   layer(.01,.6,(t,x)=>.4*Math.sin(tau*t*(87+170*x)+2*Math.sin(52*t))*Math.sin(Math.PI*x));break;
+  case 'towerCork':note(.01,289,.18,.62,-205);thump(.02,119,.48);chime(.065,538,.21,.51);break;
+  case 'towerBlade':air(.02,.47,3320,478,.61,.25);steel(.035,765,.32);note(0,357,.34,.23,721);break;
+  case 'towerMoon':chime(0,587,.34,.63);chime(.135,880,.25,.57);air(.02,.42,400,1220,.31,.4);break;
+  case 'towerWisp':air(0,.43,1750,760,.53,.36);note(.015,660,.4,.29,-281);note(.065,990,.32,.16,-185);break;
+  case 'towerGlass':chime(0,1175,.21,.51);steel(.008,894,.23);thump(0,168,.47);break;
+  case 'towerHymn':for(let i=0;i<4;i++){const f=[293.66,440,587.33,740][i];chime(i*.085,f,.16,1.12);note(.07*i,f,1.3,.27);}break;
+  case 'towerCord':for(let i=0;i<6;i++)air(.036*i,.071,790+i*171,425,.37);note(.048,173,.29,.23,-104);break;
+  case 'towerWhip':air(0,.33,760,6100,.65,.6);air(.192,.13,5300,945,.92,.013);note(.208,197,.19,.39,634);break;
+  case 'towerKnot':thump(0,146,.62);air(.033,.26,2210,361,.49,.22);air(.116,.18,1968,509,.39);break;
+  case 'towerFrost':
+   thump(.003,86,.6);air(0,.49,5020,810,.51);
+   for(let i=0;i<9;i++)chime(i*.026,780+((i*537)%1141),.19,.47);break;
   case 'coastCarapace':
    thump(.008,112,.53);cracks(.015,6,.3);thump(.071,176,.32);
    [384,637,1056].forEach((f,i)=>note(.006,f,.17-i*.025,.22/(1+i),-26));break;
@@ -1770,6 +1810,12 @@ function mixer(ctx){
   });
  }
  function phase(stage,u,skill,dest,speed,result){
+  const cue=root.RemnantTowerFX?.sound(u,skill,stage,result);
+  if(cue){
+   const [id,volume,pitch]=cue;
+   play(id,stage==='impact'?dest:u,volume,pitch*Math.min(1.28,Math.sqrt(speed||1)),0,'combat',.045,id,stage==='travel'?dest:null);
+   return;
+  }
   const south=southCues[u.foeType||u.species];
   if(south){
    const index=['cast','travel','impact','transit'].indexOf(stage);

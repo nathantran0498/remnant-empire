@@ -15,7 +15,7 @@ for(const [map,p,q] of [[city,gate,back],[zone,back,gate]]){
 const [npc]=zone.npcs;
 assert.equal(npc.service,'Phụ bản');
 assert.match(npc.quote,/Lôi Tháp/);
-assert.ok(!W.dungeonForNPC(npc.id));
+assert.equal(W.dungeonForNPC(npc.id).minLevel,70);
 assert.match(Art.html(npc),/actor-south/);
 assert.equal(A.chooseForZone(id),'south-court');
 assert.equal(zone.encounters.filter(e=>!e.miniboss).length,20);
