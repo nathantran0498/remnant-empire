@@ -371,6 +371,7 @@ function marker(p,npcId){const list=forNPC(p,npcId).map(d=>({d,s:p.quests.entrie
 function accept(p,id,npcId){
  const d=DEFINITIONS[id],s=state(p,id);
  if(!d||!isGiver(d,npcId)||s.status!=='available')return false;
+ if(id==='cooking-introduction')root.RemnantKitchen.book(p);
  s.status='active';
  s.count=0;
  if(d.levelHunt)s.levelBand=huntBand(p.level);

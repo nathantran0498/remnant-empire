@@ -111,7 +111,7 @@ function tick(t,e,ctx){
  if(magic<=0)return;
  const bypass=e.type==='foxFire'?root.RemnantEffects.DEFINITIONS.foxFire.bypass:undefined;
  const amount=R.finalDamageRange({min:{magic},max:{magic}},s,t,bypass).min;
- C.damage(t,amount,{source:s,type:'magic',effect:e.type},ctx);
+ C.damage(t,t.buffs?.['meal:storm-cake']&&e.type==='foxFire'?amount*.9:amount,{source:s,type:'magic',effect:e.type},ctx);
 }
 function move(t,from,to,ctx,options){
  const e=t.statuses?.foxSteps;

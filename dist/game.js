@@ -306,7 +306,9 @@ function partyAward(e){
   achievements.victory(profile,actor,level,mainHero.usedMedicine);
  }
  for(const m of kills.members)Q.recordKill(profile,e.zoneId,m.type,Math.random,m.level);
- if(drops.length)sound.cue('pickup');E.grantLoot(profile,drops,coins);gainXP(e.reward);
+ if(drops.length)sound.cue('pickup');
+ if(globalThis.RemnantKitchen.victory(profile,e,drops))notify('Đã ghi thêm một trang vào sổ bếp!');
+ E.grantLoot(profile,drops,coins);gainXP(e.reward);
  const id=group.room.members.find(m=>m.self).team.companion?.id;
  if(id)CP.grantXP(profile,id,e.reward);
  profile.tombParty.stage++;saveProfile();
@@ -1380,7 +1382,7 @@ function liveAudio(){return !partyFight||!partyFight.history||partyFight.at>part
 function trackCompanion(type,data){
  if(battleLaunched&&!ended)achievements.companionEvent(battleHonors?.unit,type,data);
 }
-const combatContext={trackCompanion,random:fightRand,get tower(){return tower;},get activeActorId(){return turn;},get battleEnded(){return ended;},addReanimated(unit){if(partyFight)unit.seat=units().find(a=>a.id===turn)?.seat;R.rollInitiative([unit],fightRand);if(unit.team==='hero')allies.push(unit);else enemies.push(unit);},actors:()=>units(),moveAllowed:(unit,from,to)=>M.segmentAllowed(unit,from,to,combatContext),lineClear:(a,b)=>lineOfSight(a,b),terrainFree:(p,unit=hero)=>free(p,unit,false),log:text=>log(text),emit(type,data){
+const combatContext={get ranked(){return !!encounterContext?.ranked;},trackCompanion,random:fightRand,get tower(){return tower;},get activeActorId(){return turn;},get battleEnded(){return ended;},addReanimated(unit){if(partyFight)unit.seat=units().find(a=>a.id===turn)?.seat;R.rollInitiative([unit],fightRand);if(unit.team==='hero')allies.push(unit);else enemies.push(unit);},actors:()=>units(),moveAllowed:(unit,from,to)=>M.segmentAllowed(unit,from,to,combatContext),lineClear:(a,b)=>lineOfSight(a,b),terrainFree:(p,unit=hero)=>free(p,unit,false),log:text=>log(text),emit(type,data){
  if(type==='towerFreed'||type==='towerRevived'){
   const {source,target}=data;
   const def=globalThis.RemnantTowerFX.returnEffect(target,type==='towerRevived');
@@ -1546,6 +1548,7 @@ async function animateMove(unit,path,token,forced=false,motionSkill=null){
  unit.walk=unit.fxStride||.001;globalThis.RemnantIrisha.syncAura(units());checkZones(unit,previous);
  const blocked=fieldStopped||unit.hp<=0||unit.statuses.goldBind||unit.statuses.stun||unit.statuses.freeze||Y.triggerWires(unit,previous,combatContext)||triggerTraps(unit,previous);
  travelled+=dist(previous,unit);
+ if(!forced&&!motionSkill)C.walked(unit,dist(previous,unit),combatContext);
  if(forced)CP.forcedStep(unit,previous,combatContext);
  if(blocked||unit.hp<=0){interrupted=true;stopped=true;return resolve();}if(progress>=1)return resolve();
  }while(partyFight&&tick.step<due);
@@ -1738,7 +1741,9 @@ function finishCheck(){
    }
    if(encounterContext)drops.push(...E.materialDrops(encounterContext.members,encounterContext.zoneId));
   }
-  if(drops.length)sound.cue('pickup');E.grantLoot(profile,drops,relz);renderBattleLoot(drops);
+  if(drops.length)sound.cue('pickup');
+  if(firstWin&&encounterContext&&globalThis.RemnantKitchen.victory(profile,encounterContext,drops))notify('Đã ghi thêm một trang vào sổ bếp!');
+  E.grantLoot(profile,drops,relz);renderBattleLoot(drops);
   const reward=firstWin?(encounterContext?.reward??enemies.filter(a=>!a.sativaReanimated).reduce((sum,enemy)=>sum+R.xpForMonster(enemy.level),0)):0;
   const levels=gainXP(reward),companionXP=allies.filter(a=>a.companionId).map(a=>({name:a.name,...CP.grantXP(profile,a.companionId,reward)}));
   saveProfile();

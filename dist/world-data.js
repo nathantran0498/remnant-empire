@@ -64,7 +64,10 @@ const COOKING_MATERIALS={
  ginger:{name:'Gừng',icon:'❧',color:'#e7c297',description:'Nguyên liệu nấu ăn, thu thập từ những bụi gừng.'},
  meat:{name:'Thịt tươi',icon:'▰',color:'#e7a3a0',description:'Nguyên liệu nấu ăn, thu được khi đánh bại các loài thú.'}
 };
-const HARVEST_PLANTS=['potato','carrot','cabbage','garlic','rice','corn','tomato','lettuce','sugarcane','ginger','lemon','juniper','grapes','forest-mushroom'];
+for(const [id,item]of Object.entries(root.RemnantKitchen.materials)){
+ COOKING_MATERIALS[id]={icon:'✦',color:'#edc98e',...COOKING_MATERIALS[id],...item};
+}
+const HARVEST_PLANTS=['egg','milk','shrimp','fish','chili','lotus','cress','kelp','spark','honey','healing-herb','energy-herb','potato','carrot','cabbage','garlic','rice','corn','tomato','lettuce','sugarcane','ginger','lemon','juniper','grapes','forest-mushroom'];
 for(const id of HARVEST_PLANTS)RESOURCES[id]=COOKING_MATERIALS[id];
 for(const [id,nodeName]of Object.entries({lemon:'Cây Chanh',juniper:'Bụi Bách Xù',grapes:'Bụi Nho','forest-mushroom':'Bụi Nấm'}))RESOURCES[id]={...RESOURCES[id],nodeName};
 const MATERIALS={...RESOURCES,...COOKING_MATERIALS,'fine-hide':{name:'Thô Bì',icon:'▱',color:'#a9b7c9'},'water-spirit':{name:'Thủy Linh Thô',icon:'◈',color:'#84d4e9'},hide:{name:'Da thô',icon:'▱',color:'#c5976c'},gem:{name:'Ngọc thạch thô',icon:'◈',color:'#98c6cb'}};
@@ -1084,7 +1087,7 @@ const HIGH_LEVEL_PRODUCE=['rice','corn','tomato','lettuce','sugarcane','ginger']
 const PRODUCE_BY_ZONE={irrowa:['potato','carrot','cabbage'],taxorr:['potato','garlic'],bolspock:['carrot','cabbage','garlic'],mawles:['cabbage','potato',...HIGH_LEVEL_PRODUCE],arragona:[...HIGH_LEVEL_PRODUCE],'beast-vale':['carrot','potato','cabbage',...HIGH_LEVEL_PRODUCE]};
 const produceZones=new WeakMap();
 function produceField(zone){
- const step=1,d=dimensions(zone),nx=Math.ceil(d.width/step)+1,ny=Math.ceil(d.height/step)+1,seen=new Uint8Array(nx*ny),queue=[],points=[];
+ const step=zone.id==='east-coast'?.4:1,d=dimensions(zone),nx=Math.ceil(d.width/step)+1,ny=Math.ceil(d.height/step)+1,seen=new Uint8Array(nx*ny),queue=[],points=[];
  const sx=Math.round(zone.spawn.x/step),sy=Math.round(zone.spawn.y/step);
  for(let y=Math.max(1,sy-1);y<=Math.min(ny-2,sy+1);y++)for(let x=Math.max(1,sx-1);x<=Math.min(nx-2,sx+1);x++){const p={x:x*step,y:y*step},i=y*nx+x;if(walkable(zone,p)&&lineClear(zone,zone.spawn,p)){seen[i]=1;queue.push(i);}}
  for(let head=0;head<queue.length;head++){const i=queue[head],x=i%nx,y=Math.floor(i/nx),p={x:x*step,y:y*step};points.push(p);
@@ -1092,17 +1095,42 @@ function produceField(zone){
  }
  return points;
 }
+// Target shoreline and farm landmarks, then find the closest reachable free ground.
+// Coordinates are in map metres, not projected screen pixels.
+const harvestSites={
+ 'east-coast':{kelp:[[75,30],[76,35],[68,48]],shrimp:[[64,43],[68,37],[61,48]],fish:[[25,39],[54,41],[67,40]]},
+ mawles:{lotus:[[11,19],[22,17],[34,12]],fish:[[17,19],[29,15],[34,9]]},
+ arragona:{milk:[[53,32],[59,32],[49,36]],lotus:[[28,8],[25,20],[27,35]]},
+ bolspock:{fish:[[12,16],[32,22],[44,13]]}
+};
 function generateZone(id,seed){
- const terrain=generateTerrainZone(id,seed),types=PRODUCE_BY_ZONE[id];
+ const terrain=generateTerrainZone(id,seed),extra=root.RemnantKitchen.gather[id];
+ const types=extra?[...new Set([...(PRODUCE_BY_ZONE[id]||[]),...extra])]:PRODUCE_BY_ZONE[id];
  if(!types)return terrain;if(produceZones.has(terrain))return produceZones.get(terrain);
  const zone={...terrain,resources:[...terrain.resources]},random=seeded((seed||1)^Array.from(id).reduce((n,c)=>n*31+c.charCodeAt(0),719));
- const occupied=[zone.spawn,...zone.resources,...zone.encounters,...zone.npcs,...(zone.portals||[])],field=produceField(zone);
- for(const type of types)for(let i=0;i<3;i++)for(let attempt=0;attempt<180;attempt++){
-  const anchor=field[Math.floor(random()*field.length)];if(!anchor)break;
-  const point={x:anchor.x+(random()-.5)*.5,y:anchor.y+(random()-.5)*.5};
-  if(!walkable(zone,point)||occupied.some(p=>Math.hypot(p.x-point.x,p.y-point.y)<1.8))continue;
-  if(!lineClear(zone,anchor,point))continue;
-  zone.resources.push({id:`produce-${type}-${i}`,type,...RESOURCES[type],name:RESOURCES[type].nodeName||RESOURCES[type].name,yieldName:RESOURCES[type].name,...point});occupied.push(point);break;
+ const occupied=[zone.spawn,...zone.resources,...zone.encounters,...zone.npcs,...(zone.portals||[]),...(zone.fires||[])],field=produceField(zone);
+ const quests=root.RemnantQuests;
+ if(extra&&quests){
+  const entries=Object.fromEntries(Object.values(quests.DEFINITIONS).filter(d=>d.zoneId===id&&d.kind==='interact').map(d=>[d.id,{status:'active',progress:{}}]));
+  occupied.push(...quests.worldPoints({quests:{entries}},id));
+ }
+ for(const type of types)for(let i=0;i<3;i++){
+  const site=harvestSites[id]?.[type]?.[i],gap=extra?.includes(type)?2.5:1.8;
+  const free=p=>!occupied.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<(q.miniboss?5.1:gap));
+  let point;
+  if(site){
+   let best=Infinity;
+   for(const p of field){
+    const d=(p.x-site[0])**2+(p.y-site[1])**2;
+    if(d<best&&free(p)){best=d;point=p;}
+   }
+  }else for(let attempt=0;attempt<180;attempt++){
+   const anchor=field[Math.floor(random()*field.length)];if(!anchor)break;
+   const p={x:anchor.x+(random()-.5)*.5,y:anchor.y+(random()-.5)*.5};
+   if(walkable(zone,p)&&free(p)&&lineClear(zone,anchor,p)){point=p;break;}
+  }
+  if(!point)continue;
+  zone.resources.push({id:`produce-${type}-${i}`,type,...RESOURCES[type],name:RESOURCES[type].nodeName||RESOURCES[type].name,yieldName:RESOURCES[type].name,...point});occupied.push(point);
  }
  produceZones.set(terrain,zone);return zone;
 }

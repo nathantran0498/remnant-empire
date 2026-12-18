@@ -8,7 +8,7 @@ for(const [zoneId,copper,sandal] of [['west-relay',12,6],['east-coast',6,12]]){
  const zone=W.getZone(state),nodes=zone.resources;
  const landmarks=[zone.spawn,...zone.portals,...zone.npcs,...zone.encounters,...(zone.fires||[]),...J.worldPoints({quests},zoneId)];
  const ids=nodes.map(n=>n.id);
- assert.equal(new Set(ids).size,copper+sandal);
+ assert.equal(new Set(ids).size,copper+sandal+(zoneId==='east-coast'?9:6));
  for(const [type,count] of Object.entries({copper,sandal})){
   assert.equal(nodes.filter(n=>n.type===type).length,count);
   assert.deepEqual([...W.RESOURCE_COUNTS[zoneId][type]],[count,count]);
@@ -24,7 +24,7 @@ for(const [zoneId,copper,sandal] of [['west-relay',12,6],['east-coast',6,12]]){
    const end=route.at(-1)||start;
    assert.ok(Math.hypot(node.x-end.x,node.y-end.y)<=1.6,node.id);
   }
-  assert.equal(W.collect(state,node.id,()=>.99).amount,3);
+  assert.equal(W.collect(state,node.id,()=>.99).amount,node.id.startsWith('produce-')?2:3);
   assert.equal(W.collect(state,node.id),null);
  }
  const saved=W.normalize(JSON.parse(JSON.stringify(state)));
@@ -61,4 +61,4 @@ for(const [zoneId,ore,timber] of [['east-coast','copper','sandal'],['south-outsk
  harvest(timber,[.99,.25],{});
 }
 console.log('Harvest bonuses: independent rolls, quantities, repeat protection and persistence passed.');
-console.log('West relay and east coast: 36 harvest sites, portal routes, quest clearance and repeat visits passed.');
+console.log('West relay and east coast: 51 harvest sites, portal routes, quest clearance and repeat visits passed.');

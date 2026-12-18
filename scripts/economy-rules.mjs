@@ -15,6 +15,7 @@ rules.scrolls=Object.fromEntries(Object.values(J.DEFINITIONS).map(q=>[q.id,q.rew
 rules.gearAwards=Object.fromEntries(Object.values(J.DEFINITIONS).map(q=>[q.id,q.rewards.filter(r=>['classWeapon','classGear','gear'].includes(r.type)).reduce((v,r)=>v+r.amount,0)]));
 rules.stock=Object.fromEntries(P.standardItems().filter(i=>i.rarity==='Common'&&i.requiredLevel<=75).map(i=>[i.id,i.price]));
 rules.recipes=Object.fromEntries(E.craftRecipes().map(r=>[r.templateId,[r.price,r.inputs,...(r.fixedCost?[r.fixedCost.amount]:[])]]));
+rules.kitchenPrep=Object.fromEntries(E.PREPARATION_RECIPES.filter(i=>i.kind==='cooking'&&i.outputKind==='material').map(i=>[i.id,i.ingredients]));
 rules.preparation=Object.fromEntries(E.PREPARATION_RECIPES.map(i=>[i.id,i.ingredients]));
 rules.purchases=Object.fromEntries(Object.values(E.ITEMS).filter(i=>!i.food).map(i=>[i.id,i.price]));
 for(const type of ['material','item'])rules[type+'Awards']=Object.fromEntries(Object.values(J.DEFINITIONS).map(q=>[q.id,q.rewards.filter(r=>r.type===type).reduce((v,r)=>v+r.amount,0)]));

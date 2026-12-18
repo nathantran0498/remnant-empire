@@ -58,13 +58,13 @@ for(const [x,y] of [[1530,500],[140,366],[440,484],[894,251],[967,428]]){
  assert.ok(!W.walkable(zone,{x:x*96/1672,y:y*54/941}));
 }
 for(const n of zone.resources){
- assert.equal(W.collect(state,n.id,()=>.99)?.amount,3);
+ assert.equal(W.collect(state,n.id,()=>.99)?.amount,n.id.startsWith('produce-')?2:3);
  assert.equal(W.collect(state,n.id),null);
 }
 const saved=W.normalize(JSON.parse(JSON.stringify(state)));
 assert.equal(saved.materials.moonstone,30);
 assert.equal(saved.materials.bloodwood,30);
-assert.equal(saved.collected.length,20);
+assert.equal(saved.collected.length,26);
 W.regenerate(saved,id);
 assert.equal(saved.collected.length,0);
 const seen=new Set(),levels=new Set();
@@ -102,7 +102,7 @@ for(const e of zone.encounters){
 }
 assert.equal(seen.size,6);
 assert.deepEqual([...levels].sort(),[70,71,72,73,74,75,76]);
-console.log('South outskirts: both gates, Volta, 20 nodes, 20 packs, one boss with two escorts, 24 skills and drops passed.');
+console.log('South outskirts: both gates, Volta, 26 nodes, 20 packs, one boss with two escorts, 24 skills and drops passed.');
 
 // Per-unit clips, scaled timings and the two forms of the same skill slot.
 for(const type of seen){

@@ -13,6 +13,8 @@ ATLAS.veyrath={"width":1024,"height":1024,"rects":[[21,4,214,248],[260,11,248,24
 ATLAS.farm={"width":1536,"height":768,"rects":[[4,98,376,282],[388,133,376,247],[772,151,376,229],[1156,152,376,228],[15,388,354,376],[390,497,371,267],[772,546,376,218],[1156,449,376,315]]};
 ATLAS.livestock={"width":1024,"height":768,"cols":8,"rows":6,"baseline":123,"bodyHeights":[115,115,115,114,89,88,88,86],"rects":[[0,0,128,128],[128,0,128,128],[256,0,128,128],[384,0,128,128],[512,0,128,128],[640,0,128,128],[768,0,128,128],[896,0,128,128],[0,128,128,128],[128,128,128,128],[256,128,128,128],[384,128,128,128],[512,128,128,128],[640,128,128,128],[768,128,128,128],[896,128,128,128],[0,256,128,128],[128,256,128,128],[256,256,128,128],[384,256,128,128],[512,256,128,128],[640,256,128,128],[768,256,128,128],[896,256,128,128],[0,384,128,128],[128,384,128,128],[256,384,128,128],[384,384,128,128],[512,384,128,128],[640,384,128,128],[768,384,128,128],[896,384,128,128],[0,512,128,128],[128,512,128,128],[256,512,128,128],[384,512,128,128],[512,512,128,128],[640,512,128,128],[768,512,128,128],[896,512,128,128],[0,640,128,128],[128,640,128,128],[256,640,128,128],[384,640,128,128],[512,640,128,128],[640,640,128,128],[768,640,128,128],[896,640,128,128]]};
 ATLAS.fields={"width":1774,"height":887,"rects":[[3,54,634,328],[637,4,464,399],[1101,32,670,350],[2,425,642,419],[652,404,401,479],[1068,455,703,381]]};
+for(let i=0;i<3;i++)ATLAS['garden'+i]={width:1774,height:887,rects:Array.from({length:8},(_,j)=>[Math.round(j%4*443.5)+3,Math.floor(j/4)*444+3,437,437])};
+ATLAS.kitchen={width:1448,height:1086,rects:Array.from({length:12},(_,i)=>[i%4*362,Math.floor(i/4)*362,362,362])};
 ATLAS.veyrathharvest={"width": 1024, "height": 256, "rects": [[0, 0, 256, 256], [256, 0, 256, 256], [512, 0, 256, 256], [768, 0, 256, 256]]};
 const TAU=Math.PI*2,GROUND={solgaard:0,ruins:0,irrowa:1,clearing:1,brook:1,taxorr:2,swamp:2,bolspock:3,war:3,frontier:3,mawles:1},RESOURCE={wood:0,stone:1,copper:2,sandal:3};
 const tiles=new Map(),patterns=new WeakMap();
@@ -767,9 +769,33 @@ function obstacle(g,o,{S=1,zoneId='irrowa',viewer=null,landmarks=[]}={}){
 const RESOURCE_ART=Object.freeze({
  moonstone:{sheet:'moon',index:0,width:1.48},bloodwood:{sheet:'moon',index:1,width:1.64},
  wood:{index:0,width:1.38},stone:{index:1,width:1.18},copper:{index:2,width:1.2},sandal:{index:3,width:1.4},
- potato:{index:4,width:1.3,plant:true},carrot:{index:5,width:1.15,plant:true},cabbage:{index:6,width:1.25,plant:true},garlic:{index:7,width:1.06,plant:true},
- rice:{sheet:'produce',index:0,width:1.1,plant:true},corn:{sheet:'produce',index:1,width:1.05,plant:true},tomato:{sheet:'produce',index:2,width:1.15,plant:true},
- lettuce:{sheet:'produce',index:3,width:1.05,plant:true},sugarcane:{sheet:'produce',index:4,width:1.12,plant:true},ginger:{sheet:'produce',index:5,width:1.1,plant:true},lemon:{sheet:'veyrathharvest',index:0,width:1.9,plant:true},juniper:{sheet:'veyrathharvest',index:1,width:1.35,plant:true},grapes:{sheet:'veyrathharvest',index:2,width:1.5,plant:true},'forest-mushroom':{sheet:'veyrathharvest',index:3,width:1,plant:true}
+ 'potato':{sheet:'garden0',index:0,width:1.24,plant:true},
+ 'carrot':{sheet:'garden0',index:1,width:1.22,plant:true},
+ 'cabbage':{sheet:'garden0',index:2,width:1.26,plant:true},
+ 'garlic':{sheet:'garden0',index:3,width:1.12,plant:true},
+ 'rice':{sheet:'garden0',index:4,width:1.39,plant:true},
+ 'corn':{sheet:'garden0',index:5,width:1.53,plant:true},
+ 'tomato':{sheet:'garden0',index:6,width:1.35,plant:true},
+ 'lettuce':{sheet:'garden0',index:7,width:1.12,plant:true},
+ 'sugarcane':{sheet:'garden1',index:0,width:1.58,plant:true},
+ 'ginger':{sheet:'garden1',index:1,width:1.2,plant:true},
+ 'lemon':{sheet:'garden1',index:2,width:1.92,plant:true},
+ 'juniper':{sheet:'garden1',index:3,width:1.55,plant:true},
+ 'grapes':{sheet:'garden1',index:4,width:1.64,plant:true},
+ 'forest-mushroom':{sheet:'garden1',index:5,width:1.17,plant:true},
+ 'lotus':{sheet:'garden1',index:6,width:1.52,plant:true},
+ 'honey':{sheet:'garden1',index:7,width:1.37,plant:true,still:true},
+ 'egg':{sheet:'garden2',index:0,width:1.05,plant:true,still:true},
+ 'milk':{sheet:'garden2',index:1,width:1.38,plant:true,still:true},
+ 'shrimp':{sheet:'garden2',index:2,width:1.25,plant:true,still:true},
+ 'fish':{sheet:'garden2',index:3,width:1.26,plant:true,still:true},
+ 'chili':{sheet:'garden2',index:4,width:1.19,plant:true},
+ 'cress':{sheet:'garden2',index:5,width:1.26,plant:true,still:true},
+ 'kelp':{sheet:'garden2',index:6,width:1.18,plant:true,still:true},
+ 'spark':{sheet:'garden2',index:7,width:1.3,plant:true},
+ 'healing-herb':{sheet:'kitchen',index:10,width:1.15,plant:true},
+ 'energy-herb':{sheet:'kitchen',index:11,width:1.15,plant:true},
+
 });
 const resourceSprites=new Map();
 function resourceSprite(type){
@@ -783,13 +809,21 @@ function resourceSprite(type){
  c.drawImage(source,...rect,8,4,w-16,h-16);
  const sprite={canvas,source,aspect:h/w,foot:(h-10)/h};resourceSprites.set(type,sprite);return sprite;
 }
-function resource(g,object,S=1,now=0){
+function resource(g,object,S=1,now=0,lit=false){
  const spec=RESOURCE_ART[object.type];if(!spec)return false;
  const sprite=resourceSprite(object.type);if(!sprite)return true; // Avoid flashing the primitive fallback while textures load.
  const w=spec.width*S,h=w*sprite.aspect,x=object.x*S,y=object.y*S,still=reduced();
  g.save();g.translate(x,y);
- if(spec.plant&&!still)g.rotate(Math.sin(now/1800+object.x*.71+object.y*.37)*.008);
- g.drawImage(sprite.canvas,-w/2,-h*sprite.foot,w,h);
+ if(spec.plant&&!spec.still&&!still)g.rotate(Math.sin(now/1800+object.x*.71+object.y*.37)*.008);
+ if(lit&&!sprite.highlight){
+  const glow=root.document.createElement('canvas');
+  glow.width=sprite.canvas.width;glow.height=sprite.canvas.height;
+  const c=glow.getContext('2d');
+  c.shadowColor='#83ff87';c.shadowBlur=12;
+  c.drawImage(sprite.canvas,0,0);c.globalCompositeOperation='screen';c.globalAlpha=.55;
+  c.drawImage(sprite.canvas,0,0);sprite.highlight=glow;
+ }
+ g.drawImage(lit?sprite.highlight:sprite.canvas,-w/2,-h*sprite.foot,w,h);
  // Copper catches a brief, restrained glint. Wood and vegetables keep their natural material finish.
  const glint=still?0:Math.sin(now/1350+object.x*.51+object.y*.83);
  if((object.type==='copper'||object.type==='moonstone')&&glint>.9){g.globalAlpha*=Math.min(.45,(glint-.9)*4);g.fillStyle='#ffebc5';g.beginPath();g.arc(w*.15,-h*.54,.022*S,0,TAU);g.fill();}

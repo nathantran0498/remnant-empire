@@ -18,6 +18,52 @@ function restoreEffects(unit){root.RemnantZagreus?.restore(unit);root.RemnantWra
 function releaseAttack(source,skill,ctx){if(skill.openingPower!==undefined)return skill;const buff=source.buffs?.deathblade,power=source.hp>0&&!(skill.id==='attack'&&source.statuses.disarm)&&R.damageTypeOf(skill)?buff?.power||0:0;if(power){delete source.buffs.deathblade;emit(ctx,'expire',{target:source,type:'deathblade',effect:buff});}return {...skill,openingPower:power};}
 function makeActor(stats,extra={}){return {...stats,...extra,baseStats:{...stats},hp:extra.hp??stats.health,maxhp:stats.health,mana:extra.mana??stats.energy,maxMana:stats.energy,baseMove:stats.speed,move:stats.speed,maxMove:stats.speed,turnMoveBonus:0,shield:0,turnCount:0,action:true,bonus:true,statuses:{},buffs:{},passives:{...(stats.passiveFlags||{})},passiveCooldowns:{},cooldowns:{},equipmentItems:extra.equipmentItems||[]};}
 function heal(unit,amount,ctx,visual={}){if(unit.hp<=0||unit.statuses.disease)return 0;const bonus=1+R.receivedHealingBonus(unit),chill=1-Math.min(1,(unit.statuses.chill?.power||0)+(unit.statuses.wounded?.power||0)+(unit.statuses.mortalWound ? .4 : 0)+(unit.statuses.fangBlood?.healingPenalty||0)),n=Math.max(0,Math.min(unit.maxhp-unit.hp,Math.floor(amount*bonus*chill*(root.RemnantTide?.recovery(unit)??1)+1e-9)));unit.hp+=n;if(n){emit(ctx,'heal',{target:unit,amount:n,...visual,healer:visual.healer||visual.source||unit});root.RemnantCaster?.healed(unit,n,visual,ctx);}return n;}
+// Meal state lives on the timed buff, so replacement, replays and battle snapshots agree.
+const mealOf=unit=>Object.values(unit.buffs||{}).find(e=>e?.mealId);
+function mealShield(unit,e,ratio,ctx){
+ if(unit.hp<=0||e.used)return;
+ e.used=true;e.foodShield=ratio;
+ e.amount=Math.max(1,Math.floor(unit.maxhp*ratio+1e-9));
+ unit.shield+=e.amount;emit(ctx,'shield',{target:unit,amount:e.amount});
+}
+function walked(unit,metres,ctx){
+ unit.walkedMetres=(unit.walkedMetres||0)+metres;
+ const e=unit.buffs?.['meal:captain']||unit.buffs?.['meal:shrimp-roll'];
+ if(!e||e.used||unit.hp<=0)return;
+ if(e.mealId==='captain'&&unit.walkedMetres>=2-1e-8)mealShield(unit,e,.06,ctx);
+ if(e.mealId==='shrimp-roll'&&unit.walkedMetres>=1.5-1e-8){e.statFlat={evasion:10};e.used=true;}
+}
+function mealEnd(unit,ctx){
+ const e=mealOf(unit);
+ if(!e||unit.hp<=0||e.lastMealTurn===unit.turnCount)return;
+ e.lastMealTurn=unit.turnCount;
+ const restore=ratio=>heal(unit,(unit.maxhp-unit.hp)*ratio,ctx,{source:unit,kind:'food'});
+ switch(e.mealId){
+  case 'pepper-soup':restoreEnergy(unit,4,ctx);break;
+  case 'shrimp-soup':restoreEnergy(unit,3,ctx);restore(.05);break;
+  case 'soup':restore(.05);break;
+  case 'stew':if(!unit.walkedMetres&&unit.hp<unit.maxhp*.5)restore(.08);break;
+  case 'night-shift':if(unit.mealAction&&unit.mealBonus)restore(.06);break;
+ }
+}
+function mealHit(source,target,skill,ctx){
+ const e=mealOf(source);
+ if(!e||e.used||skill.kind==='trap')return 1;
+ const moved=source.walkedMetres||0;
+ switch(e.mealId){
+  case 'spicy-egg':if(moved>=1-1e-8){e.used=true;return 1.06;}break;
+  case 'ash':if(target.hp>target.maxhp*.8){e.used=true;return 1.07;}break;
+  case 'fish-butter':if(!moved&&R.damageTypeOf(skill)==='magic'&&e.lastHit!==source.turnCount){e.lastHit=source.turnCount;return 1.05;}break;
+  case 'pan':if(moved>=2-1e-8&&Math.hypot(source.x-target.x,source.y-target.y)<=1.5){e.used=true;return 1.08;}break;
+  case 'spark-boar':if(e.primed){e.used=true;return 1.08;}break;
+ }
+ return 1;
+}
+function mealAim(source,target,ctx){
+ const e=source.buffs['meal:coast'];
+ if(!e||source.walkedMetres||e.aimTurn===source.turnCount||Math.hypot(source.x-target.x,source.y-target.y)<=1.5)return 0;
+ e.aimTurn=source.turnCount;return 10;
+}
 function damage(unit,amount,{source=null,type='physical',critical=false,effect=null,strike=null,redirected=false,exact=false}={},ctx){if(unit.hp<=0||amount<=0)return 0;if(source?.mirror&&!exact)amount*=.75;if(!redirected&&!exact)amount*=(root.RemnantMartial?.protection(source,unit,ctx)??1)*(root.RemnantPsychic?.protection(source,unit,ctx)??1);
  if(!exact&&!redirected&&type!=='true'&&unit.foeType==='towerKeeper')amount*=root.RemnantTower.protection(unit,ctx);
  if(!exact)amount*=root.RemnantCoast?.protection(unit)??1;
@@ -38,6 +84,17 @@ function damage(unit,amount,{source=null,type='physical',critical=false,effect=n
  const nightmare=root.RemnantMind?.redirectDamage(unit,n-absorbed,{source,type,strike,redirected:redirected||exact},ctx)||0;
  const shared=nightmare+(root.RemnantCompanions?.redirectDamage(unit,n-absorbed-nightmare,{source,type,strike,redirected:redirected||exact},ctx)||0);
  if(strike)strike.absorbed=(strike.absorbed||0)+absorbed;const incoming=root.RemnantCarlia?.preventDeath(unit,n-absorbed-shared,{source,strike,type,effect,redirected:redirected||exact},ctx)??(n-absorbed-shared);const actual=Math.min(unit.hp,incoming);unit.hp-=actual;root.RemnantPsychic?.received(unit,source,actual,ctx,{strike,redirected:redirected||exact});if(actual||absorbed)emit(ctx,'damage',{source,target:unit,amount:actual,absorbed,type,critical,...(strike?.houndAction?{houndAction:strike.houndAction}:{}),...(strike?.psychicSourceKind?{psychicSourceKind:strike.psychicSourceKind}:{}),...(effect?{effect}:{})});if(shattered)root.RemnantCoast.wave(unit,ctx,false);
+ if(unit.hp>0&&(actual||absorbed)&&source&&source.team!==unit.team){
+  const meal=mealOf(unit);
+  if(meal&&!meal.used){
+   if(absorbed&&unit.shield===0){
+    if(meal.mealId==='hotpot'){meal.used=true;heal(unit,(unit.maxhp-unit.hp)*.1,ctx,{source:unit,kind:'food'});}
+    if(meal.mealId==='spark-boar')meal.primed=true;
+   }
+   if(strike&&meal.mealId==='electric-fish'){meal.used=true;meal.statFlat={accuracy:8};}
+   if(strike&&meal.mealId==='worker'&&type==='magic'){meal.used=true;restoreEnergy(unit,8,ctx);}
+  }
+ }
  if(unit.hp===0&&unit.foeType==='goldHorn'&&ctx?.tower?.enemies.includes(unit))root.RemnantTower.releaseGourd(ctx.tower,ctx,true);
  if(unit.hp===0&&unit.beacon)root.RemnantOrven.extinguish(unit,ctx);
  if(unit.hp===0)root.RemnantCoast?.sync(ctx);
@@ -66,7 +123,10 @@ function applyEffect(source,target,spec,ctx,{roll=true,qualified=false,prepared=
  if(e.type==='pull'){target.pendingKnockback={pull:true,fixedDistance:e.fixedDistance,meleeRange:e.meleeRange,sourceId:source.id,origin:e.origin||(e.pullToCastPoint?{x:(ctx.castPoint||target).x,y:(ctx.castPoint||target).y}:{x:source.x,y:source.y})};emit(ctx,'effect',{source,target,effect:e});return true;}
  if(e.type==='knockback'){target.pendingKnockback={distance:e.distance,sourceId:source.id,origin:e.origin||{x:source.x,y:source.y},collision:e.collision||null};emit(ctx,'effect',{source,target,effect:e});return true;}
  if(['stun','freeze','goldBind','fear'].includes(e.type)&&!target.statuses.stun&&!target.statuses.freeze&&!target.statuses.goldBind&&!target.statuses.fear)target.controlAction=target.action;if(['stun','freeze','goldBind','fear','paralysis','electricShock'].includes(e.type)&&!target.statuses.stun&&!target.statuses.freeze&&!target.statuses.goldBind&&!target.statuses.fear&&!target.statuses.paralysis&&!target.statuses.electricShock)target.controlBonus=target.bonus;
- const spentMove=Math.max(0,target.maxMove-target.move),effect=R.createTimedEffect(source,e),group=e.polarity==='positive'?'buffs':'statuses';if(e.durationClock==='target'){effect.createdSourceTurn=(target.turnCount||0)-(e.expireThisTargetTurn?1:0);effect.lastSourceEndTurn=effect.createdSourceTurn;}if(sourceOffense)effect.sourceOffense={...sourceOffense};if(group==='statuses'){for(const unit of actors(ctx))for(const old of Object.values(unit.statuses||{}))effectOrder=Math.max(effectOrder,old.appliedOrder||0);effect.appliedOrder=++effectOrder;}if(['root','entangle','stun','freeze','goldBind'].includes(e.type)&&target.maxMove>0)target.controlSpentMove=spentMove;if(group==='buffs'&&e.food)for(const [key,old]of Object.entries(target.buffs))if(old?.food||E.DEFINITIONS[old?.type||key]?.food){if(old?.foodShield)target.shield=Math.max(0,target.shield-(old.amount||0));delete target.buffs[key];}if(e.foodShield){effect.amount=Math.max(1,Math.floor(target.maxhp*e.foodShield*(1+(target.passives.healingBonus||0)+(target.buffs.carliaTuning?.received||0))*(target.statuses.mortalWound ? .6 : 1)*(root.RemnantTide?.recovery(target)??1)+1e-9));target.shield+=effect.amount;}R.applyHealthHold(target,effect,previous);target[group][e.storageKey||e.type]=effect;root.RemnantZagreus?.applied(source,target,effect,ctx,previous);if(e.foodShield)emit(ctx,'shield',{target,amount:effect.amount});
+ const spentMove=Math.max(0,target.maxMove-target.move),effect=R.createTimedEffect(source,e),group=e.polarity==='positive'?'buffs':'statuses';if(e.durationClock==='target'){effect.createdSourceTurn=(target.turnCount||0)-(e.expireThisTargetTurn?1:0);effect.lastSourceEndTurn=effect.createdSourceTurn;}if(sourceOffense)effect.sourceOffense={...sourceOffense};if(group==='statuses'){for(const unit of actors(ctx))for(const old of Object.values(unit.statuses||{}))effectOrder=Math.max(effectOrder,old.appliedOrder||0);effect.appliedOrder=++effectOrder;}if(['root','entangle','stun','freeze','goldBind'].includes(e.type)&&target.maxMove>0)target.controlSpentMove=spentMove;if(group==='buffs'&&e.food)for(const [key,old]of Object.entries(target.buffs))if(old?.food||E.DEFINITIONS[old?.type||key]?.food){if(old?.foodShield)target.shield=Math.max(0,target.shield-(old.amount||0));delete target.buffs[key];}if(e.foodShield){effect.amount=Math.max(1,Math.floor(target.maxhp*e.foodShield*(1+(target.passives.healingBonus||0)+(target.buffs.carliaTuning?.received||0))*(target.statuses.mortalWound ? .6 : 1)*(root.RemnantTide?.recovery(target)??1)+1e-9));target.shield+=effect.amount;}R.applyHealthHold(target,effect,previous);if(e.food){effect.createdSourceTurn--;effect.lastSourceEndTurn--;}
+ target[group][e.storageKey||e.type]=effect;
+ if(target.buffs['meal:guard']&&['root','entangle','slow','goldBind'].includes(e.type))mealShield(target,target.buffs['meal:guard'],.06,ctx);
+ root.RemnantZagreus?.applied(source,target,effect,ctx,previous);if(e.foodShield)emit(ctx,'shield',{target,amount:effect.amount});
  if(e.type==='soulShock'){const refreshed=previous?.healthHold&&!previous.healthHold.released;log(ctx,`${target.name}: Hoảng Hồn ${refreshed?'được làm mới, vẫn':'tạm'} giữ ${R.round2(effect.healthHold.amount)} Máu; trần Máu còn ${R.round2(target.maxhp)}.`);if(!refreshed)emit(ctx,'healthHold',{source,target,amount:effect.healthHold.amount,released:false});}emit(ctx,'effect',{source,target,effect,
   ...(source.passives?.darkArts?{previousDarkArts:source.buffs?.darkArts?.stacks||0}:{}),
   ...(effect.type==='mutantPoison'?{previousStacks:previous?.turns>0&&previous.sourceId===source.id?previous.stacks||0:0}:effect.type==='zagCharge'||effect.type==='foxSpirit'?{previousStacks:previous?.turns>0?previous.stacks||0:0}:effect.type==='madness'?{newMadness:!previous}: {})});root.RemnantWrathnar?.applied(source,target,effect,ctx);root.RemnantSativa?.applied(source,target,effect,ctx);root.RemnantSamaira?.applied(source,target,effect);root.RemnantMind?.applied(source,target,effect,previous,ctx);root.RemnantRobin?.applied(source,target,effect,ctx);root.RemnantMartial?.successfulEffect(source,target,effect,ctx);
@@ -81,7 +141,7 @@ function periodicBase(unit,e,source){
  return e.dotAmount;
 }
 function periodicDamage(unit,e,source){
- const amount=periodicBase(unit,e,source);
+ const amount=periodicBase(unit,e,source)*(unit.buffs?.['meal:storm-cake']&&e.damageType!=='true'?.9:1);
  const part={[e.damageType]:amount*(1-(source.statuses?.weakness?.power||0))*(companionGear()?.afflictedMultiplier(source,unit)??1)};
  return R.finalDamageRange({min:part,max:part},source,unit,e.bypass).min;
 }
@@ -97,7 +157,7 @@ function tickEffect(unit,e,ctx,{extra=false}={}){
  return actual;
 }
 function restoreEnergy(unit,amount,ctx){root.RemnantCaster?.syncEnergy(unit);const before=unit.mana;unit.mana=R.round2(Math.min(unit.maxMana,unit.mana+amount));const gained=R.round2(unit.mana-before);if(gained>0)emit(ctx,'energy',{target:unit,gained});return gained;}
-function startTurn(actor,ctx){root.RemnantBruno?.sync(ctx);root.RemnantMind?.sync(ctx);syncCompanionPassives(ctx);
+function startTurn(actor,ctx){actor.walkedMetres=0;actor.mealAction=actor.mealBonus=false;root.RemnantBruno?.sync(ctx);root.RemnantMind?.sync(ctx);syncCompanionPassives(ctx);
  for(const e of Object.values(actor.statuses))if(e.tickOn==='targetStart'&&actor.hp>0)tickEffect(actor,e,ctx);
  if(actor.hp>0&&actor.buffs.foxBlessing)root.RemnantIrisha.tick(actor,actor.buffs.foxBlessing,ctx);
  R.beginSourceTurn(actor,actors(ctx),{tick(unit,key,e){if(key==='regen'){const amount=R.rollInt(e.healing.min,e.healing.max,rand(ctx));heal(unit,amount,ctx,{source:actor,kind:'regen'});}}});
@@ -107,6 +167,7 @@ function startTurn(actor,ctx){root.RemnantBruno?.sync(ctx);root.RemnantMind?.syn
  if(actor.sandDive||actor.echoShell)root.RemnantCoast.begin(actor,ctx);
 }
 function endTurn(actor,ctx){
+ mealEnd(actor,ctx);
  if(actor.riftDue!=null)root.RemnantNPCSkills.expireBeam(actor);
  root.RemnantZagreus?.endTurn(actor,ctx);root.RemnantWrathnar?.endTurn(actor,ctx);root.RemnantSativa?.endTurn(actor,ctx);root.RemnantBruno?.endTurn(actor,ctx);R.endSourceTurn(actor,actors(ctx),{expire(unit,key,e){healthHoldReturned(unit,e,ctx);root.RemnantMartial?.expire(unit,key,e,ctx);root.RemnantPsychic?.expire(unit,key,e,ctx);if(key==='shield')unit.shield=Object.entries(unit.buffs).reduce((sum,[name,layer])=>sum+(name.startsWith('shield:')||layer?.foodShield?layer?.amount||0:0),0);
  else if(key.startsWith('shield:')||e.foodShield)unit.shield=Math.max(0,unit.shield-e.amount);if(key==='endurance')unit.passiveCooldowns.endurance=R.createCooldown(unit.turnCount,2);emit(ctx,'expire',{target:unit,type:key,effect:e});}});root.RemnantCoast?.sync(ctx);root.RemnantCarlia?.endTurn(actor,ctx);root.RemnantMind?.sync(ctx);root.RemnantBruno?.sync(ctx);syncCompanionPassives(ctx);}
@@ -166,7 +227,13 @@ function gearHit(source,target,ctx){
   else if(target.hp>0)applyEffect(source,target,{...P.CORE_EFFECTS[type],type},ctx,{roll:false});
  }
 }
-function onDodge(source,target,ctx,reaction=false){gearDodge(target,ctx);root.RemnantMartial?.reactionDodge(source,target,ctx,reaction);root.RemnantMind?.dodge(target,ctx,source);companionGear()?.dodged(target,ctx);const mark=target.buffs.challenge;if(mark?.targetId===source.id)applyEffect(target,target,{type:'elation',turns:2,critBonus:mark.critBonus},ctx);root.RemnantBruno?.onDodge(target,ctx);}
+function onDodge(source,target,ctx,reaction=false){
+ const meal=mealOf(target);
+ if(meal&&!meal.used&&source.team!==target.team){
+  if(meal.mealId==='border'){meal.used=true;restoreEnergy(target,6,ctx);}
+  if(meal.mealId==='captains-pot')meal.primed=true;
+ }
+ gearDodge(target,ctx);root.RemnantMartial?.reactionDodge(source,target,ctx,reaction);root.RemnantMind?.dodge(target,ctx,source);companionGear()?.dodged(target,ctx);const mark=target.buffs.challenge;if(mark?.targetId===source.id)applyEffect(target,target,{type:'elation',turns:2,critBonus:mark.critBonus},ctx);root.RemnantBruno?.onDodge(target,ctx);}
 function attackEffects(source,target,skill,ctx,hit){for(const effect of [skill.status,skill.trapStatus,...(skill.statuses||[])])if(effect&&(hit||!R.effectRequiresHit(effect)))applyEffect(source,target,effect,ctx);}
 function rollAttackDamage(range,type,source,target,ignore,crit,protection,ctx){
  if(type==='magic'){
@@ -189,8 +256,10 @@ function attackHit(source,target,skill,ctx,{reaction=false,deferLifesteal=false,
  if(skill.guaranteedStatusBelow&&target.hp<target.maxhp*skill.guaranteedStatusBelow)skill={...skill,status:{...skill.status,chance:100}};const stalk=source.buffs.stalk;if(stalk)delete source.buffs.stalk;
  const half=n=>skill.madnessAttack&&n>0?Math.max(1,Math.floor(n*.5)):n;
  if(castState.soundColorEarned)skill={...skill,skipSoundColor:true};
- const initialIgnore=Math.min(1,R.armorIgnore(source,skill)+(root.RemnantRobin?.ignore(source,target,skill)||0)),next=single?source.buffs.nextStrike:null,mult=R.attackMultiplier(source,skill,target);if(single&&next)delete source.buffs.nextStrike;if(single&&source.buffs.nextPierce)delete source.buffs.nextPierce;
- const focus=!skill.guaranteedHit&&skill.psychicHitResult===undefined?gearAccuracy(source,ctx):0;
+ const initialIgnore=Math.min(1,R.armorIgnore(source,skill)+(root.RemnantRobin?.ignore(source,target,skill)||0)),next=single?source.buffs.nextStrike:null;let mult=R.attackMultiplier(source,skill,target);if(single&&next)delete source.buffs.nextStrike;if(single&&source.buffs.nextPierce)delete source.buffs.nextPierce;
+ const focus=mealAim(source,target,ctx)+(!skill.guaranteedHit&&skill.psychicHitResult===undefined?gearAccuracy(source,ctx):0);
+ const pot=source.buffs['meal:captains-pot'],mealCrit=pot?.primed&&!pot.used?15:0;
+ if(mealCrit)pot.used=true;
  const houndAction=source.species==='soulHound'?skill.id:null;
  const psychicSourceKind=skill.psychicThreadHit?'anchor':skill.psychicSourceKind;
  if(!skill.guaranteedHit&&(skill.psychicHitResult===undefined?rand(ctx)()>=R.hitChance(source,target,(skill.accuracyBonus||0)+focus,skill):!skill.psychicHitResult)){addMirage(target);onDodge(source,target,ctx,reaction);root.RemnantMartial?.releaseEdict(source,target);emit(ctx,'miss',houndAction?{target,houndAction}:psychicSourceKind?{target,psychicSourceKind}:source.companionId==='robin'?{source,target}:{target});log(ctx,`${target.name} né được ${skill.name||'đòn đánh'}.`);attackEffects(source,target,skill,ctx,false);return {hit:false,damage:0,hpDamage:0,target};}
@@ -198,11 +267,16 @@ function attackHit(source,target,skill,ctx,{reaction=false,deferLifesteal=false,
  const companionHit=root.RemnantCompanions?.hitState(source,target,skill);
  const wrathGuard=root.RemnantWrathnar?.incoming(source,target,skill),strike={castState,psychicSourceKind,houndAction},parry=root.RemnantBruno?.intercept(source,target,skill,ctx,castState,{reaction}),deal=(n,meta)=>{if(parry){parry.amount+=Math.max(1,Math.floor(n*(root.RemnantMartial?.protection(meta.source||source,target,ctx)??1)));return 0;}return damage(target,n*(wrathGuard?.factor??1),{source,strike,...meta},ctx);};
  if(parry&&skill.fleurExpansion){if(consumedMark)target.statuses.waterMark=consumedMark;consumedMark=null;imprint=false;}const defenseTarget=root.RemnantCarlia?.defenseTarget(target)||target,protection=attackProtection(target);root.RemnantPsychic?.guard(target,ctx);if(target.buffs.hide?.guardAvailable!==false&&target.buffs.hide){target.buffs.hide.guardAvailable=false;emit(ctx,'effect',{source:target,target,effect:target.buffs.hide});}
- const critical=source.buffs.westRage?.stacks===3||!!root.RemnantMartial?.critical(source,target,skill)||(single&&rand(ctx)()*100<R.effectiveStat(source,'critChance')+(elation?.critBonus||0));root.RemnantMartial?.releaseEdict(source,target);
+ mult*=mealHit(source,target,skill,ctx);
+ const critical=source.buffs.westRage?.stacks===3||!!root.RemnantMartial?.critical(source,target,skill)||(single&&rand(ctx)()*100<R.effectiveStat(source,'critChance')+mealCrit+(elation?.critBonus||0));root.RemnantMartial?.releaseEdict(source,target);
  const foodBonus=R.foodAttackBonus(source,target,skill),range=R.damageRange(skill,source,target);for(const edge of ['min','max'])for(const type of Object.keys(R.DAMAGE_TYPES))range[edge][type]*=mult;
  const fleurRaw=root.RemnantTide?.rawSnapshot(source,skill,range,mult);const type=R.damageTypeOf(skill),crit=critical?R.effectiveStat(source,'critDamage')/100:1,n=half(rollAttackDamage(range,type,source,defenseTarget,ignore,crit,protection,ctx)),actualByType={physical:0,magic:0,true:0};
  let total=n,actual=deal(n,{type,critical});actualByType[type]+=actual;
- for(const [bonusType,raw]of Object.entries(foodBonus))if(raw>0&&target.hp>0){const part={[bonusType]:raw*mult},m=half(R.finalDamageRange({min:part,max:part},source,defenseTarget,bonusType==='physical'?Math.min(1,(brunoHit?.ignore||0)+(root.RemnantRobin?.ignore(source,target,skill)||0)):0,crit,protection).min),a=deal(m,{type:bonusType,critical,effect:'foodAttack'});total+=m;actual+=a;actualByType[bonusType]+=a;}
+ if(critical&&source.buffs['meal:lion'])mealShield(source,source.buffs['meal:lion'],.05,ctx);
+ const attackMeal=source.buffs.foodCurry||source.buffs.foodSandwich;
+ if(attackMeal&&(foodBonus.magic||foodBonus.physical))attackMeal.lastHit=source.turnCount;
+ const bonusCap=ctx.ranked?.15:target.boss||target.miniboss||['boss','miniboss'].includes(root.RemnantWorld?.FOES[target.foeType]?.rank)?.30:Infinity;
+ for(const [bonusType,raw]of Object.entries(foodBonus))if(raw>0&&target.hp>0){const part={[bonusType]:raw*mult},m=Math.min(Number.isFinite(bonusCap)?Math.floor(n*bonusCap):Infinity,half(R.finalDamageRange({min:part,max:part},source,defenseTarget,bonusType==='physical'?Math.min(1,(brunoHit?.ignore||0)+(root.RemnantRobin?.ignore(source,target,skill)||0)):0,crit,protection).min)),a=deal(m,{type:bonusType,critical,effect:'foodAttack'});total+=m;actual+=a;actualByType[bonusType]+=a;}
  if(skill.secondary&&!skill.memoryCopy&&target.hp>0){const p={min:{[skill.secondary.type]:(fleurRaw?.min[skill.secondary.type]??R.coefficient(skill.secondary.min,source)*mult)},max:{[skill.secondary.type]:(fleurRaw?.max[skill.secondary.type]??R.coefficient(skill.secondary.max,source)*mult)}},m=half(rollAttackDamage(p,skill.secondary.type,source,defenseTarget,skill.secondary.type==='physical'?Math.min(1,(brunoHit?.ignore||0)+(root.RemnantRobin?.ignore(source,target,skill)||0)):0,crit,protection,ctx)),a=deal(m,{type:skill.secondary.type,critical});total+=m;actual+=a;actualByType[skill.secondary.type]+=a;}
  if(brunoHit?.bonus&&target.hp>0){const p={physical:brunoHit.bonus*mult},m=R.finalDamageRange({min:p,max:p},source,defenseTarget,ignore,1,protection).min,a=deal(m,{type:'physical',effect:'brunoTaunt'});total+=m;actual+=a;actualByType.physical+=a;}
  if(consumedMark){
@@ -254,7 +328,7 @@ function utility(source,skill,target,ctx){if(skill.ownerId==='irisha')root.Remna
  }
  if(skill.regen)applyEffect(source,target,{type:'regen',turns:skill.regen.turns,healing:R.healingRange(skill.regen,source)},ctx);
  if(skill.shieldFlat||skill.shieldHealth||skill.shieldInnerPower||skill.shieldMana)shield(source,target,R.shieldAmount(skill,source),skill.shieldTurns,ctx);
- for(const buff of skill.buffs||[])applyEffect(source,target,buff,ctx);if(skill.foodHealing){const h=skill.foodHealing;heal(target,h.maxRatio?target.maxhp*h.maxRatio:R.rollInt(h.min,h.max,rand(ctx)),ctx,{source,kind:'food'});}if(skill.foodMana){const h=skill.foodMana;restoreEnergy(target,h.missingRatio?Math.max(0,target.maxMana-target.mana)*h.missingRatio:R.rollInt(h.min,h.max,rand(ctx)),ctx);}
+ for(const buff of skill.buffs||[])applyEffect(source,target,buff,ctx);if(skill.foodHealing){const h=skill.foodHealing;heal(target,h.missingRatio?(target.maxhp-target.hp)*h.missingRatio:h.maxRatio?target.maxhp*h.maxRatio:R.rollInt(h.min,h.max,rand(ctx)),ctx,{source,kind:'food'});}if(skill.foodMana){const h=skill.foodMana;restoreEnergy(target,h.missingRatio?Math.max(0,target.maxMana-target.mana)*h.missingRatio:R.rollInt(h.min,h.max,rand(ctx)),ctx);}
  if(skill.extraMove){const before=R.effectiveStat(source,'speed');source.turnMoveBonus=(source.turnMoveBonus||0)+skill.extraMove;source.maxMove=R.effectiveStat(source,'speed');source.move+=source.maxMove-before;}
  if(skill.manaGainRatio)restoreEnergy(source,R.effectiveStat(source,'energy')*skill.manaGainRatio,ctx);root.RemnantMartial?.utility(source,skill,target,ctx);
 }
@@ -355,7 +429,15 @@ function previewAttack(source,target,skill,ctx={}){skill=root.RemnantSativa?.pre
 }
 function grapplePlan(source,point,{actors:all=[],terrainFree=()=>true,free=()=>true}={}){const distance=Math.hypot(point.x-source.x,point.y-source.y);if(distance>2.5+1e-9||distance<.05)return {valid:false,error:'Chọn điểm trong tầm 2.5 m.'};let landing={x:source.x,y:source.y};for(let d=.025;d<=distance+.025;d+=.025){const t=Math.min(d,distance)/distance,p={x:source.x+(point.x-source.x)*t,y:source.y+(point.y-source.y)*t};if(!terrainFree(p))return {valid:Math.hypot(landing.x-source.x,landing.y-source.y)>.05,point:landing};const hit=all.find(a=>a!==source&&a.hp>0&&Math.hypot(a.x-p.x,a.y-p.y)<.4);if(hit){if(hit.team===source.team)return {valid:false,error:'Đồng minh chặn đường dây móc.'};if(Math.hypot(hit.x-source.x,hit.y-source.y)>2.5+1e-9)return {valid:false,error:'Địch ngoài tầm 2.5 m.'};return {valid:true,point:{x:hit.x,y:hit.y},target:hit};}if(free(p))landing=p;}return {valid:Math.hypot(landing.x-source.x,landing.y-source.y)>.05,point:landing};}
 function flankLanding(source,target,{free=()=>true,terrainFree=()=>true,actors:all=[]}={}){const d=Math.hypot(target.x-source.x,target.y-source.y);if(d<.01)return null;const point={x:target.x+(target.x-source.x)/d*.85,y:target.y+(target.y-source.y)/d*.85},travel=Math.hypot(point.x-source.x,point.y-source.y);if(travel>2.5||!free(point))return null;for(let t=0;t<=1;t+=.025){const p={x:source.x+(point.x-source.x)*t,y:source.y+(point.y-source.y)*t};if(!terrainFree(p)||all.some(a=>a!==source&&a!==target&&a.hp>0&&!a.nonBlocking&&Math.hypot(a.x-p.x,a.y-p.y)<.78))return null;}return point;}
-function paySkillCost(actor,skill,ctx={}){const paid=Math.min(Math.max(0,actor.mana),skillCost(actor,skill));actor.mana=R.round2(actor.mana-paid);root.RemnantZagreus?.paid(actor,skill,paid,ctx);root.RemnantSativa?.paid(actor,skill,paid,ctx);return paid;}
+function paySkillCost(actor,skill,ctx={}){const paid=Math.min(Math.max(0,actor.mana),skillCost(actor,skill));actor.mana=R.round2(actor.mana-paid);root.RemnantZagreus?.paid(actor,skill,paid,ctx);root.RemnantSativa?.paid(actor,skill,paid,ctx);
+ if(skill.type==='action')actor.mealAction=true;
+ if(skill.type==='bonus')actor.mealBonus=true;
+ const meal=mealOf(actor);
+ if(meal&&!meal.used&&!skill.itemId&&skill.activation!=='item'){
+  if(meal.mealId==='relay'&&skill.type==='bonus'){meal.used=true;restoreEnergy(actor,6,ctx);}
+  if(meal.mealId==='spark-tea'&&paid>=20){meal.used=true;restoreEnergy(actor,5,ctx);}
+ }
+ return paid;}
 function skillCost(actor,skill){const active=skill.activation==='active'&&!['attack','move'].includes(skill.id),cost=(skill.cost||0)+(actor.buffs.arcaneMastery&&active?actor.buffs.arcaneMastery.extraCost??1:0);return R.round2(cost*(active?1+(actor.statuses.parasite?.power||0):1));}
-root.RemnantCombat={paySkillCost,restoreEffects,periodicBase,periodicDamage,tickEffect,attackProtection,onDodge,afterReceived,omniVamp,cleanse,restoreEnergy,beginBattle,syncCompanionPassives,returningBladeCast,waterMarkTriggered,waterMarkDamage,revivePoint,bladeRange,bladeTargets,grapplePlan,flankLanding,makeActor,heal,damage,shield,applyEffect,startTurn,endTurn,attack,resolveCast,utility,previewAttack,previewVolley,volleyTargets,skillCost,areaHealingAmount,areaHealingTargets,knockbackPath,pullPath,knockbackCollision};
+root.RemnantCombat={walked,paySkillCost,restoreEffects,periodicBase,periodicDamage,tickEffect,attackProtection,onDodge,afterReceived,omniVamp,cleanse,restoreEnergy,beginBattle,syncCompanionPassives,returningBladeCast,waterMarkTriggered,waterMarkDamage,revivePoint,bladeRange,bladeTargets,grapplePlan,flankLanding,makeActor,heal,damage,shield,applyEffect,startTurn,endTurn,attack,resolveCast,utility,previewAttack,previewVolley,volleyTargets,skillCost,areaHealingAmount,areaHealingTargets,knockbackPath,pullPath,knockbackCollision};
 })(globalThis);

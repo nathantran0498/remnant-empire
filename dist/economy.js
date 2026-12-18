@@ -13,212 +13,18 @@ Object.assign(ITEMS,{
  'crimson-energy':{id:'crimson-energy',name:'Hồng Linh Lộ',requiredLevel:70,icon:'✧',color:'#75b2dc',price:220,sell:110,type:'bonus',manaRestore:{min:26,max:39,missingRatio:.06}}
 });
 const COACH_FARE=50,RECALL_ITEM={id:'recall-stone',name:'Đá Hồi Thành',rarity:'Common',price:50,sell:25};
-const FOODS={
- "vegetable-stew": {
-  "name": "Thịt Hầm Rau Củ",
-  "requiredLevel": 15,
-  "effect": "foodStew",
-  "description": "Tăng 8 Sức mạnh trong 2 lượt.",
-  "statFlat": {
-   "strength": 8
-  },
-  "ingredients": {
-   "meat": 4,
-   "potato": 2,
-   "carrot": 1,
-   "mineral-salt": 2,
-   "pepper": 1
-  }
- },
- "cabbage-chicken": {
-  "name": "Gà Cuộn Bắp Cải",
-  "requiredLevel": 15,
-  "effect": "foodChicken",
-  "description": "Tăng 8 Nội lực trong 2 lượt.",
-  "statFlat": {
-   "innerPower": 8
-  },
-  "ingredients": {
-   "bird-meat": 3,
-   "cabbage": 3,
-   "garlic": 1,
-   "mineral-salt": 2,
-   "pepper": 1
-  }
- },
- "grilled-skewers": {
-  "name": "Cá Xiên Nướng",
-  "requiredLevel": 15,
-  "effect": "foodSkewers",
-  "description": "Tăng 7.5% Tỉ lệ chí mạng và 10% Sát thương chí mạng trong 2 lượt.",
-  "statFlat": {
-   "critChance": 7.5,
-   "critDamage": 10
-  },
-  "ingredients": {
-   "fish": 3,
-   "potato": 1,
-   "pepper": 1,
-   "garlic": 3,
-   "wood": 1
-  }
- },
- "stir-fried-greens": {
-  "name": "Salad Rau Củ",
-  "requiredLevel": 15,
-  "effect": "foodGreens",
-  "description": "Tăng 7 Giáp và 7 Kháng phép trong 2 lượt.",
-  "statFlat": {
-   "armor": 7,
-   "magicResist": 7
-  },
-  "ingredients": {
-   "potato": 2,
-   "carrot": 2,
-   "cabbage": 2,
-   "mineral-salt": 2,
-   "pepper": 1
-  }
- },
- "roasted-meat": {
-  "name": "Thịt Nướng",
-  "requiredLevel": 30,
-  "effect": "foodRoast",
-  "description": "Tăng 15 Sức mạnh trong 2 lượt.",
-  "statFlat": {
-   "strength": 15
-  },
-  "ingredients": {
-   "meat": 4,
-   "tomato": 2,
-   "lettuce": 2,
-   "mineral-salt": 3,
-   "potato": 2
-  }
- },
- "honey-chicken": {
-  "name": "Gà Nướng Mật Ong",
-  "requiredLevel": 30,
-  "effect": "foodHoneyChicken",
-  "description": "Tăng 15 Nội lực trong 2 lượt.",
-  "statFlat": {
-   "innerPower": 15
-  },
-  "ingredients": {
-   "bird-meat": 3,
-   "honey": 2,
-   "ginger": 2,
-   "pepper": 2,
-   "mineral-salt": 1,
-   "garlic": 1
-  }
- },
- "pepper-fish": {
-  "name": "Cá Kho Tiêu",
-  "requiredLevel": 30,
-  "effect": "foodPepperFish",
-  "description": "Tăng 12.5% Tỉ lệ chí mạng và 20% Sát thương chí mạng trong 2 lượt.",
-  "statFlat": {
-   "critChance": 12.5,
-   "critDamage": 20
-  },
-  "ingredients": {
-   "fish": 3,
-   "pepper": 3,
-   "ginger": 2,
-   "garlic": 1,
-   "mineral-salt": 2,
-   "carrot": 2
-  }
- },
- "fried-cabbage": {
-  "name": "Bắp Cải Xào",
-  "requiredLevel": 30,
-  "effect": "foodCabbage",
-  "description": "Tăng 12 Giáp và 12 Kháng phép trong 2 lượt.",
-  "statFlat": {
-   "armor": 12,
-   "magicResist": 12
-  },
-  "ingredients": {
-   "cabbage": 3,
-   "garlic": 2,
-   "ginger": 2,
-   "tomato": 3,
-   "pepper": 1,
-   "mineral-salt": 3
-  }
- },
- "field-ration": {
-  "name": "Lương Khô",
-  "requiredLevel": 30,
-  "effect": "foodRation",
-  "description": "Tăng 3 Nội năng và 3% Hút máu toàn phần trong 2 lượt.",
-  "statFlat": {
-   "internalEnergy": 3,
-   "omniVamp": 3
-  },
-  "ingredients": {
-   "rice-grain": 2,
-   "corn": 5,
-   "mineral-salt": 4
-  }
- },
- "honey-wine": {
-  "name": "Rượu Mật Ong",
-  "requiredLevel": 30,
-  "effect": "foodHoneyWine",
-  "description": "Tăng 10% Sức mạnh và Nội lực, giảm 10 Chính xác trong 2 lượt. Phần giảm không khiến Chính xác xuống dưới 10.",
-  "statFlat": {
-   "accuracy": -10
-  },
-  "ingredients": {
-   "honey": 5,
-   "refined-sugar": 1
-  },
-  "statPercent": {
-   "strength": 0.1,
-   "innerPower": 0.1
-  },
-  "statFloor": {
-   "accuracy": 10
-  }
- },
- "bourbon": {
-  "name": "Rượu Bourbon",
-  "requiredLevel": 30,
-  "effect": "foodBourbon",
-  "description": "Tăng 4% Giảm thương, giảm 10 Né tránh trong 2 lượt. Phần giảm không khiến Né tránh xuống dưới 10.",
-  "statFlat": {
-   "damageReduction": 4,
-   "evasion": -10
-  },
-  "ingredients": {
-   "rice": 2,
-   "corn": 3,
-   "refined-sugar": 1
-  },
-  "statFloor": {
-   "evasion": 10
-  }
- }
-};
-Object.assign(FOODS,{"chicken-curry": {"name": "Cơm Cari Gà", "requiredLevel": 30, "effect": "foodCurry", "description": "Đòn đánh thường cận chiến trong 1.5m gây thêm sát thương Vật lý bằng 6% Máu đã mất của đối phương trong 2 lượt.", "ingredients": {"bird-meat": 3, "carrot": 2, "potato": 2, "rice-grain": 2, "mineral-salt": 2, "pepper": 2}, "attackBonus": {"meleeMissingPhysical": 0.06}}, "meat-sandwich": {"name": "Bánh Mỳ Kẹp Thịt", "requiredLevel": 30, "effect": "foodSandwich", "description": "Đòn đánh hoặc kỹ năng trúng đối thủ ở khoảng cách trên 1.5m gây thêm sát thương Phép bằng 4.5% Máu tối đa của đối phương trong 2 lượt.", "ingredients": {"meat": 3, "carrot": 1, "lettuce": 2, "tomato": 1, "mineral-salt": 1, "pepper": 1}, "attackBonus": {"rangedMaxMagic": 0.045}}, "fried-potatoes": {"name": "Khoai Tây Chiên", "requiredLevel": 15, "effect": "foodFries", "description": "Hồi ngay 10% Năng lượng đã mất. Tăng 5 Né tránh trong 2 lượt.", "ingredients": {"potato": 6, "mineral-salt": 2}, "statFlat": {"evasion": 5}, "foodMana": {"missingRatio": 0.1}}, "battered-fish": {"name": "Cá Tẩm Bột", "requiredLevel": 30, "effect": "foodBatteredFish", "description": "Tăng 2.5% Hút máu toàn phần và 10% hồi Máu nhận vào từ mọi nguồn trong 2 lượt.", "ingredients": {"fish": 4, "flour": 2, "mineral-salt": 1, "pepper": 1, "wood": 3}, "statFlat": {"omniVamp": 2.5}, "receivedHealing": 0.1}, "gin": {"name": "Rượu Gin", "requiredLevel": 40, "effect": "foodGin", "description": "Tăng 15% Giáp, Kháng phép và Né tránh; giảm 7.5% Sức mạnh và Nội lực trong 2 lượt.", "ingredients": {"juniper": 5, "lemon-leaf": 3, "refined-sugar": 2}, "statPercent": {"armor": 0.15, "magicResist": 0.15, "evasion": 0.15, "strength": -0.075, "innerPower": -0.075}}, "grape-wine": {"name": "Rượu Vang", "requiredLevel": 40, "effect": "foodWine", "description": "Hồi ngay 15% Máu tối đa. Giảm 3 Nội năng trong 2 lượt; phần giảm không khiến Nội năng xuống dưới 5 và không nâng chỉ số vốn thấp hơn 5.", "ingredients": {"grapes": 5, "refined-sugar": 2}, "statFlat": {"internalEnergy": -3}, "statFloor": {"internalEnergy": 5}, "foodHealing": {"maxRatio": 0.15}}, "mushroom-chicken": {"name": "Gà Xào Nấm", "requiredLevel": 40, "effect": "foodMushroomChicken", "description": "Hồi ngay 20–40 Máu. Tăng 18 Sức mạnh trong 2 lượt.", "ingredients": {"bird-meat": 5, "carrot": 3, "forest-mushroom": 3, "garlic": 2, "mineral-salt": 1}, "statFlat": {"strength": 18}, "foodHealing": {"min": 20, "max": 40}}, "sashimi": {"name": "Sashimi", "requiredLevel": 40, "effect": "foodSashimi", "description": "Hồi ngay 10–20 Năng lượng. Tăng 18 Nội lực trong 2 lượt.", "ingredients": {"fish": 4, "lemon": 4, "carrot": 1, "ginger": 2}, "statFlat": {"innerPower": 18}, "foodMana": {"min": 10, "max": 20}}});
-Object.assign(FOODS,{"ginger-tea": {"name": "Trà Gừng", "requiredLevel": 30, "effect": "foodGingerTea", "description": "Hồi ngay 8–14 Năng lượng. Tăng 2 Nội năng trong 2 lượt.", "ingredients": {"energy-herb": 3, "ginger": 2, "refined-sugar": 1}, "foodMana": {"min": 8, "max": 14}, "statFlat": {"internalEnergy": 2}}, "honey-corn-cake": {"name": "Bánh Ngô Mật Ong", "requiredLevel": 35, "effect": "foodCornCake", "description": "Nhận Khiên Ảo bằng 8% Máu tối đa và tăng 5 Chính xác trong 2 lượt.", "ingredients": {"corn": 3, "flour": 2, "honey": 2}, "foodShield": 0.08, "statFlat": {"accuracy": 5}}, "dried-fruit-cookie": {"name": "Bánh Quy Quả Khô", "requiredLevel": 40, "effect": "foodFruitCookie", "description": "Hồi ngay 10–16 Năng lượng. Tăng 10% Sát thương chí mạng trong 2 lượt.", "ingredients": {"dried-fruit": 2, "flour": 2, "refined-sugar": 1, "honey": 1}, "foodMana": {"min": 10, "max": 16}, "statFlat": {"critDamage": 10}}, "mushroom-porridge": {"name": "Cháo Nấm Thanh Tâm", "requiredLevel": 40, "effect": "foodMushroomPorridge", "description": "Hồi ngay 25–40 Máu. Tăng 15% Kháng phép trong 2 lượt.", "ingredients": {"rice-grain": 2, "forest-mushroom": 3, "healing-herb": 2, "mineral-salt": 1}, "foodHealing": {"min": 25, "max": 40}, "statPercent": {"magicResist": 0.15}}});
-for(const [id,food]of Object.entries(FOODS))ITEMS[id]={id,name:food.name,requiredLevel:food.requiredLevel,icon:'♨',color:'#b4d289',food:true,type:'bonus',sell:5,foodHealing:food.foodHealing,foodMana:food.foodMana,buffs:[{type:food.effect,food:true,turns:2,statPercent:food.statPercent,statFlat:food.statFlat,statFloor:food.statFloor,attackBonus:food.attackBonus,receivedHealing:food.receivedHealing,foodShield:food.foodShield}]};
+const Kitchen=root.RemnantKitchen,FOODS=Kitchen.dishes;
+for(const [id,food]of Object.entries(FOODS))ITEMS[id]={id,name:food.name,requiredLevel:food.requiredLevel,icon:'♨',color:'#b4d289',food:true,type:'bonus',sell:5,foodHealing:food.foodHealing,foodMana:food.foodMana,buffs:[{type:food.effect,mealId:id,food:true,turns:2,statPercent:food.statPercent,statFlat:food.statFlat,statFloor:food.statFloor,attackBonus:food.attackBonus,receivedHealing:food.receivedHealing,foodShield:food.foodShield}]};
 const PREPARATION_RECIPES=Object.freeze([
  ...Object.entries(FOODS).map(([id,food])=>({id,kind:'cooking',requiredLevel:food.requiredLevel,ingredients:food.ingredients})),
- {id:'refined-sugar',kind:'cooking',outputKind:'material',requiredLevel:15,ingredients:{sugarcane:10}},
- {id:'rice-grain',kind:'cooking',outputKind:'material',requiredLevel:15,ingredients:{rice:10}},
- {id:'flour',kind:'cooking',outputKind:'material',requiredLevel:15,ingredients:{rice:5,'mineral-salt':2}},
- {id:'dried-fruit',kind:'cooking',outputKind:'material',requiredLevel:40,ingredients:{juniper:3,grapes:3}},
+ ...Object.entries(Kitchen.prep).map(([id,data])=>({id,...data,kind:'cooking',outputKind:'material'})),
  ...Object.entries({heal:[3,'gem',1],energy:[3,'gem',1],'iron-heal':[5,'gem',3],'iron-energy':[5,'gem',3],'copper-heal':[7,'gem',5],'copper-energy':[7,'gem',5],'greater-heal':[7,'water-spirit',3],'greater-energy':[7,'water-spirit',3],
   'crimson-heal':[7,'void-crystal',3],'crimson-energy':[7,'void-crystal',3]})
  .map(([id,[herbs,raw,amount]])=>({id,kind:'alchemy',requiredLevel:Math.max(15,ITEMS[id].requiredLevel||1),ingredients:{[id.endsWith('heal')?'healing-herb':'energy-herb']:herbs,[raw]:amount}}))
 ]);
 function preparationUnlocked(p,kind){const s=root.RemnantQuests?.state(p,kind==='cooking'?'cooking-introduction':'alchemy-introduction');return !!s&&['active','ready','completed'].includes(s.status);}
-function preparationReason(p,id){const recipe=PREPARATION_RECIPES.find(r=>r.id===id);if(!recipe)return 'Công thức không hợp lệ.';if(!preparationUnlocked(p,recipe.kind))return 'Nhận nhiệm vụ hướng dẫn để mở khóa.';if(R.clampLevel(p.level)<recipe.requiredLevel)return `Yêu cầu Lv.${recipe.requiredLevel}.`;if(integer(recipe.outputKind==='material'?p.world?.materials?.[id]:p.consumables?.[id])>=MAX_COUNT)return 'Thành phẩm đã đạt số lượng tối đa.';if(Object.entries(recipe.ingredients).some(([key,amount])=>integer(p.world?.materials?.[key])<amount))return 'Chưa đủ nguyên liệu.';return '';}
-function prepare(p,id){if(preparationReason(p,id))return false;const recipe=PREPARATION_RECIPES.find(r=>r.id===id);normalize(p);for(const [key,amount]of Object.entries(recipe.ingredients))p.world.materials[key]-=amount;if(recipe.outputKind==='material')p.world.materials[id]=integer(p.world.materials[id])+1;else p.consumables[id]++;if(recipe.outputKind!=='material')root.RemnantQuests.recordPreparation(p,recipe.kind);return true;}
+function preparationReason(p,id,count=1){if(Kitchen.recipe(id))return Kitchen.quote(p,id,count).reason;const recipe=PREPARATION_RECIPES.find(r=>r.id===id);if(!recipe)return 'Công thức không hợp lệ.';if(!preparationUnlocked(p,recipe.kind))return 'Nhận nhiệm vụ hướng dẫn để mở khóa.';if(R.clampLevel(p.level)<recipe.requiredLevel)return `Yêu cầu Lv.${recipe.requiredLevel}.`;if(integer(recipe.outputKind==='material'?p.world?.materials?.[id]:p.consumables?.[id])>=MAX_COUNT)return 'Thành phẩm đã đạt số lượng tối đa.';if(Object.entries(recipe.ingredients).some(([key,amount])=>integer(p.world?.materials?.[key])<amount))return 'Chưa đủ nguyên liệu.';return '';}
+function prepare(p,id,count=1){if(Kitchen.recipe(id))return Kitchen.make(p,id,count);if(preparationReason(p,id))return false;const recipe=PREPARATION_RECIPES.find(r=>r.id===id);normalize(p);for(const [key,amount]of Object.entries(recipe.ingredients))p.world.materials[key]-=amount;if(recipe.outputKind==='material')p.world.materials[id]=integer(p.world.materials[id])+1;else p.consumables[id]++;if(recipe.outputKind!=='material')root.RemnantQuests.recordPreparation(p,recipe.kind);return true;}
 const COMPANION_TOKEN={id:'companion-sigil',name:'Lệnh Bài Hiệu Triệu'};
 function awardStarterToken(p){
  if(p.starterTokenGranted===true)return;
@@ -464,6 +270,12 @@ foodDrops('south-outskirts',['stoneMother'],'mineral-salt',2,4);
 foodDrops('south-outskirts',['stoneChild'],'mineral-salt',1,2,.45);
 foodDrops('south-outskirts',['thunderGuard'],'mineral-salt',1,3,.5);
 foodDrops('south-outskirts',['thunderGuard'],'energy-herb',1,2,.4);
+foodDrops('frontier',['frontierThief'],'chili',1,2,.40);
+foodDrops('east-coast',['tideCrab'],'kelp',1,2,.45);
+foodDrops('east-coast',['tideCrab'],'shrimp',1,2,.35);
+foodDrops('south-outskirts',['emberBoar'],'spark',1,2,.35);
+foodDrops('bolspock',['bird'],'egg',1,1,.35);
+foodDrops('west-relay',['westTamer'],'bird-meat',1,2,.4);
 MATERIAL_DROPS.ironBoar={zone:'veyrath',id:'fine-hide',min:2,max:5};MATERIAL_DROPS.ashVulture={zone:'veyrath',id:'fine-hide',min:2,max:5};MATERIAL_DROPS.waterEffigy={zone:'veyrath',id:'water-spirit',min:2,max:5};
 const integer=(n,fallback=0,max=MAX_COUNT)=>Number.isFinite(Number(n))?Math.min(max,Math.max(0,Math.floor(Number(n)))):fallback;
 function normalize(p){for(const id of Object.keys(root.RemnantWorld?.MATERIALS||{}))if(materialSellPrice(id))MATERIAL_PRICES[id]=1;if(p.testServer===true)Object.defineProperty(p,'relz',{enumerable:true,configurable:true,get:()=>999999999,set:()=>{}});else p.relz=p.relz===undefined?100:integer(p.relz,0,MAX_RELZ);p.consumables=Object.fromEntries(Object.keys(ITEMS).map(id=>[id,integer(p.consumables?.[id])]));p.recallStones=integer(p.recallStones);p.companionTokens=integer(p.companionTokens);p.recallCoachId=root.RemnantWorld?.COACHES?.[p.recallCoachId]?p.recallCoachId:'coach-solgaard';p.knowledgeScrolls=Object.fromEntries(Object.keys(KNOWLEDGE_SCROLLS).map(id=>[id,integer(p.knowledgeScrolls?.[id])]));p.itemLoadout=Array.from({length:4},(_,i)=>ITEMS[p.itemLoadout?.[i]]?p.itemLoadout[i]:null);delete p.soldEquipment;if(!p.gearCounts||typeof p.gearCounts!=='object'||Array.isArray(p.gearCounts))p.gearCounts={};root.RemnantProgression.splitGearStacks(p);return p;}
@@ -628,7 +440,7 @@ function smithStock(item,vendor){
 }
 function buyGear(p,id,vendor='arch'){normalize(p);const P=root.RemnantProgression,item=P.standardItems().find(i=>i.id===id&&smithStock(i,vendor));if(!item||p.relz<item.price||P.quantity(p,id)>=MAX_COUNT)return false;p.relz-=item.price;p.gearCounts[P.distinctGearId(p,id)]=1;return true;}
 function sell(p,key){normalize(p);const [kind,id]=key.split(':');let price=0;if(kind==='recall'&&id===RECALL_ITEM.id&&p.recallStones>0){p.recallStones--;price=RECALL_ITEM.sell;}else if(kind==='item'&&ITEMS[id]?.sell>0&&p.consumables[id]>0){p.consumables[id]--;price=ITEMS[id].sell;}else if(kind==='material'&&materialSellPrice(id)&&p.world?.materials?.[id]>0){p.world.materials[id]--;price=materialSellPrice(id);}else if(kind==='gear'){const P=root.RemnantProgression,item=P.ownedItems(p).find(i=>i.id===id),count=P.quantity(p,id),reserved=Number(Object.values(p.equipment||{}).includes(id));if(!item||count<=reserved)return false;if(count===1)delete p.gearCounts[id];else p.gearCounts[id]=count-1;price=gearSellPrice(item);}else return false;p.relz=Math.min(MAX_RELZ,p.relz+price);return true;}
-function itemUseReason(p,id,level=p.level){const item=ITEMS[id];if(!item)return 'Vật phẩm không hợp lệ.';if(R.clampLevel(level)<(item.requiredLevel||1))return `Cần đạt cấp ${item.requiredLevel} để sử dụng.`;if(integer(p.consumables?.[id])<1)return 'Đã hết vật phẩm.';return '';}
+function itemUseReason(p,id,level=p.level){const item=ITEMS[id];if(!item)return 'Vật phẩm không hợp lệ.';if(R.clampLevel(level)<(item.requiredLevel||1)&&!(item.food&&p.kitchen?.legacy?.includes(id)&&R.clampLevel(level)>=FOODS[id].legacyLevel))return `Cần đạt cấp ${item.requiredLevel} để sử dụng.`;if(integer(p.consumables?.[id])<1)return 'Đã hết vật phẩm.';return '';}
 function assign(p,slot,id){normalize(p);if(slot<0||slot>3||id!==null&&!!itemUseReason(p,id))return false;p.itemLoadout[slot]=id;return true;}
 function ability(p,slot){const id=p.itemLoadout?.[slot],i=ITEMS[id];return i?{...i,id:`item-${slot}`,itemId:id,itemSlot:slot,activation:'item',kind:'self',range:0,cost:0,cd:0}:null;}
 function consume(p,slot,level=p.level){normalize(p);const id=p.itemLoadout[slot];if(itemUseReason(p,id,level))return false;p.consumables[id]--;return true;}
@@ -714,6 +526,7 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const $=s=>document.qu
   render();
  }
  function preparation(host,kind,onBack,onExit,npc){
+  if(kind==='cooking')return root.RemnantKitchenMenu(host,bridge,onBack,onExit,npc);
   const allRecipes=PREPARATION_RECIPES.filter(r=>r.kind===kind).sort((a,b)=>kind==='cooking'?(a.requiredLevel-b.requiredLevel||(a.outputKind==='material'?root.RemnantWorld.MATERIALS[a.id].name:ITEMS[a.id].name).localeCompare(b.outputKind==='material'?root.RemnantWorld.MATERIALS[b.id].name:ITEMS[b.id].name,'vi')):0),hasTabs=kind==='cooking';let tab='cooking',selected=allRecipes.find(r=>!hasTabs||r.outputKind!=='material').id,notice='';const selections={cooking:selected},scrolls={};
   function render(focus){
    const previousList=host.querySelector('.preparation-recipes');if(previousList)scrolls[previousList.dataset.preparationList]=previousList.scrollTop;
