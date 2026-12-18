@@ -1,7 +1,34 @@
 (function(root){
 'use strict';
 const $=s=>document.querySelector(s),esc=v=>root.RemnantRules.escapeHTML(String(v));
-const errors={device:'Cơ chế chưa sẵn sàng.',guard:'Hãy hạ nhóm bảo vệ trước.',card:'Cần 1 Thẻ nhân viên từ phòng Trung tâm.',chest:'Cần ở gần rương đã mở khóa và ngoài giao chiến.',busy:'Người chơi đang bận hoặc chưa vào bản đồ.',level:'Chưa đủ cấp hoặc đang ở trong phụ bản.',dungeon:'Phụ bản chưa được hỗ trợ.',ready:'Cần ít nhất hai người, tất cả online và sẵn sàng.',full:'Tổ đội đã đủ 5 người.',expired:'Lời mời đã hết hạn.',changed:'Trạng thái phòng đã thay đổi.',build:'Không đọc được thông tin nhân vật.'};
+const errors={cooldown:'Boss chưa hồi sinh cho tất cả thành viên.',closed:'Orven chỉ xuất hiện từ 19:00 đến trước 07:00.',distance:'Trưởng nhóm cần đứng gần Boss.',device:'Cơ chế chưa sẵn sàng.',guard:'Hãy hạ nhóm bảo vệ trước.',card:'Cần 1 Thẻ nhân viên từ phòng Trung tâm.',chest:'Cần ở gần rương đã mở khóa và ngoài giao chiến.',busy:'Người chơi đang bận hoặc chưa vào bản đồ.',level:'Chưa đủ cấp hoặc đang ở trong phụ bản.',dungeon:'Phụ bản chưa được hỗ trợ.',ready:'Cần ít nhất hai người, tất cả online và sẵn sàng.',full:'Tổ đội đã đủ 5 người.',expired:'Lời mời đã hết hạn.',changed:'Trạng thái phòng đã thay đổi.',build:'Không đọc được thông tin nhân vật.'};
+// Boss fights keep their authored levels and rewards. The extra guards are combat-only.
+const scales={2:[1.7,1.9,1.1,1.05,1.1],3:[2.35,2.7,1.2,1.1,1.2],4:[3,3.5,1.3,1.15,1.3],5:[3.65,4.3,1.4,1.2,1.4]};
+const extraGuards=n=>n>=5?2:n>=3?1:0;
+function reinforce(zone,pack,n){
+ const bossType=zone.dungeon?.boss||pack.members[0].type;
+ const guards=pack.members.filter(m=>m.type!==bossType);
+ if(!guards.length){
+  const fallback=zone.encounters.find(e=>!e.miniboss&&e.members[0].type!==bossType)?.members[0].type;
+  if(fallback)guards.push({type:fallback,level:pack.members[0].level});
+ }
+ const members=pack.members.slice();
+ for(let i=0;guards.length&&i<extraGuards(n);i++)members.push({...guards[i%guards.length],reinforcement:true});
+ return {...pack,members};
+}
+function bossEncounter(room){
+ const W=root.RemnantWorld,z=W.ZONES[room.dungeon],pack=W.MINIBOSSES[z.id];
+ const arenaId=pack.arenaId||root.RemnantArenas.chooseForZone(z.id,()=>((room.seed+room.fight)%100)/100);
+ return {...reinforce(z,pack,room.size||room.members.length),party:true,zoneId:z.id,zoneName:z.name+' · Tổ đội',arenaId};
+}
+function scaleStats(stats,n,boss){
+ const [hp,bossHP,attack,defense]=scales[n];
+ stats.hp=stats.health=Math.round(stats.health*(boss?bossHP:hp));
+ for(const key of ['armor','magicResist'])stats[key]*=defense;
+ stats.resist=stats.magicResist;
+ stats.damageScale=(stats.damageScale??1)*attack;
+ return stats;
+}
 function dungeonLevel(room){
  return room.level||Math.round(room.members.reduce((sum,m)=>sum+Number(m.team.level),0)/room.members.length);
 }
@@ -21,8 +48,12 @@ function create(b){
   const avatar=a=>root.RemnantActors.combatPortrait(a);
   const lead=room?.members[0],me=self(),invite=invites[0];
   const map=root.RemnantWorld.ZONES[room?.dungeon||invite?.dungeon],title=map?.name||'Cần cập nhật game',min=map?.minLevel||1;
+  const boss=root.RemnantWorld.MINIBOSSES[map?.id],count=room?.members.length||invite?.size||1;
+  const bossName=boss&&root.RemnantWorld.encounterLabel(boss).text;
   bar.hidden=!b.active()||(!room&&!invite);
   bar.textContent=offline?'Đang kết nối lại…':!room?'✉ Lời mời tổ đội':room.phase==='lobby'?'⚑ Tổ đội · '+room.members.length+'/5':room.phase==='battle'?(room.mine?'Lượt của bạn':room.members.find(m=>room.actor?.startsWith(room.members.indexOf(m)+':'))?.handle||'Giao chiến')+' · '+Math.max(0,room.seconds||0)+'s':'⚑ '+title+' · '+room.stage+'/'+room.total+' · '+(room.leader?'Trưởng nhóm':'Theo đội');
+  if(boss&&room?.phase==='map')bar.textContent='⚑ Kết thúc · Rời đội';
+  if(room?.phase==='battle'&&!room.actor)bar.textContent=room.loadingUntil?'Đang tải trận':'Đang giao chiến';
   if(room?.check&&!offline){
    const vote=room.check,ready=room.members.filter(m=>m.ready).length;
    const remaining=Math.max(0,Math.ceil((vote.until-room.now)/1000));
@@ -47,15 +78,16 @@ function create(b){
   if(key===shown&&!force)return;shown=key;
   function card(m,i){
    if(!m)return '<article class="empty-seat"><strong>＋</strong>Vị trí trống</article>';
-   const ready=m.ready&&(!running()||room.check),t=m.team,p=root.RemnantRanked.rivalFromSnapshot(m)?.profile;
+   const ready=m.ready&&(!running()||room.check),t=m.team,p=root.RemnantRanked.rivalFromSnapshot(m,1)?.profile;
    return `<article class="${ready?'is-ready':''}"><small>${!i?'♛ TRƯỞNG NHÓM':'THÀNH VIÊN'}${m.self?' · BẠN':''}</small><div class="party-face">${avatar(t)}</div><b>${esc(m.handle)}</b><span>${esc(t.classId)} · Lv.${Number(t.level)}</span><span>${esc(root.RemnantCompanions.CATALOG[t.companion?.id]?.name||'Không có Đồng hành')}</span><strong>${!m.online?'Mất kết nối':ready?'✓ Sẵn sàng':room.check?'Chờ xác nhận':running()?'Trong đội':'Đang chuẩn bị'}</strong>${p?`<details><summary>Trang bị & kỹ năng</summary>${root.RemnantProgression.equippedItems(p).map(g=>esc(g.name)).join(' · ')}<hr>${p.loadout.filter(Boolean).map(id=>esc(root.RemnantProgression.abilityFor(p,id)?.name)).join(' · ')}<hr>${(root.RemnantCompanions.makeActor(p,t.companion?.id||'')?.activeSkills||[]).filter(Boolean).map(s=>esc(s.name)).join(' · ')}</details>`:''}</article>`;
   }
-  dialog.innerHTML=`<header><div><small>PHỤ BẢN TỔ ĐỘI  /  LV.${min}+</small><h2>${esc(title)}</h2></div>${button('close','×')}</header>`+
+  dialog.innerHTML=`<header><div><small>${boss?'BOSS THÁM HIỂM · '+esc(title):'PHỤ BẢN TỔ ĐỘI'} / LV.${min}+</small><h2>${esc(bossName||title)}</h2></div>${button('close','×')}</header>`+
+   (boss?`<p class="party-hunt">Tối đa 5 người · Mỗi người 1 Đồng Hành · 30 giây/lượt<br>${count>1?'Máu Boss ×'+scales[count][1]+' · '+(boss.members.length-1+extraGuards(count))+' quái phụ':(boss.members.length-1)+' quái phụ · Đội 3–4 người thêm 1, đội 5 người thêm 2'} · Thưởng riêng từng người</p>`:'')+
    (!room?invite?`<p><b>${esc(invite.name)}</b> mời bạn vào đội · ${invite.size}/5</p><footer>${button('decline','Từ chối',invite.id)}${button('join','Chấp nhận',invite.id)}</footer>`:'<p>Lời mời đã hết hạn.</p>':
    `<div class="party-seats">${[0,1,2,3,4].map(i=>card(room.members[i],i)).join('')}</div>
    ${room.leader&&!running()&&room.members.length<5?`${button('picker',picking?'Đóng danh sách':'＋ Mời bạn bè')}<div class="party-friends" ${picking?'':'hidden'}>${friends.map(f=>`<div>${esc(f.handle)} · Lv.${Number(f.level)} ${button('invite',f.battle?'Đang giao chiến':'Mời',f.handle,f.battle||f.level<min)}</div>`).join('')||'Không có bạn bè khả dụng.'}</div>`:''}
-   <p>${running()?'Cấp quái cố định · Lv.'+(dungeonLevel(room)):'Cấp quái dự kiến · Lv.'+dungeonLevel(room)+' · Trung bình cấp người chơi · 30 giây/lượt'} · ${esc(lead.handle)} dẫn đường</p>
-   <footer>${!running()||room.leader||room.abandoned||room.stage===room.total?button('leave',room.stage!==room.total&&(room.leader||room.abandoned)?'Giải tán':'Rời đội'):''}${running()?button('close','Tiếp tục'):me.ready?button('edit','Hủy sẵn sàng'):button('config','Đổi Đồng hành')+button('ready','Sẵn sàng')}${room.leader&&!running()?button('start','Bắt đầu','',room.members.length<2||!room.members.every(m=>m.ready&&m.online)):''}</footer>`);
+   <p>${boss?(room.phase==='map'?'Trận đấu đã kết thúc.':running()?'Đang giao chiến.':'Tất cả sẵn sàng để trưởng nhóm bắt đầu.'):running()?'Cấp quái cố định · Lv.'+(dungeonLevel(room)):'Cấp quái dự kiến · Lv.'+dungeonLevel(room)+' · Trung bình cấp người chơi · 30 giây/lượt'}${boss?'':' · '+esc(lead.handle)+' dẫn đường'}</p>
+   <footer>${boss&&room.phase==='map'?button('leave','Rời đội'):!running()||room.leader||room.abandoned||room.stage===room.total?button('leave',room.stage!==room.total&&(room.leader||room.abandoned)?'Giải tán':'Rời đội'):''}${running()?(boss&&room.phase==='map'?'':button('close','Tiếp tục')):me.ready?button('edit','Hủy sẵn sàng'):button('config','Đổi Đồng hành')+button('ready','Sẵn sàng')}${room.leader&&!running()?button('start','Bắt đầu','',room.members.length<2||!room.members.every(m=>m.ready&&m.online)):''}</footer>`);
  }
  function sync(op='sync',extra={}){
   const job=async()=>{
@@ -81,10 +113,12 @@ function create(b){
    if(!room&&data.invites.some(i=>!invites.some(prev=>prev.id===i.id)))root.RemnantSFX?.cue('partyPing');
    invites=data.invites;
    if(!room&&old){dialog.close();if(old.phase!=='lobby')b.exit();b.notify('Đã rời tổ đội.');}
+   if(op==='create')picking=!!room?.boss;
    if(op==='invite'){b.notify('Đã gửi lời mời.');picking=false;}
    if(op==='create'||op==='join'||!old&&room?.phase==='lobby'||!room&&invites[0]&&was?.id!==invites[0].id&&!info.battle&&!root.RemnantWorld.ZONES[info.zone]?.dungeon)open();
    if(op==='decline'&&!invites.length)dialog.close();
    if(running()&&(!old||old.phase==='lobby'))dialog.close();
+   if(room?.boss&&room.phase==='lobby'&&old?.phase==='battle')open();
    if(old?.check&&!room?.check){
     dialog.close();shown='';
     if(room?.phase==='map')b.notify('Đã hủy giao chiến. Trưởng nhóm có thể chọn lại bãi quái.');
@@ -116,7 +150,8 @@ function create(b){
   if(op==='picker'){picking=!picking;return draw(true);}
   if(op==='close')return dialog.close();
   if(op==='config'){dialog.close();return b.config();}
-  if(op==='leave'&&running()&&room.stage!==room.total&&(room.leader||room.abandoned)&&!confirm('Kết thúc phụ bản cho toàn đội?'))return;
+  if(op==='leave'&&room?.boss&&room.phase==='battle'&&!confirm('Dừng trận Boss cho cả đội? Không ai nhận thưởng.'))return;
+  if(op==='leave'&&running()&&!room.boss&&room.stage!==room.total&&(room.leader||room.abandoned)&&!confirm('Kết thúc phụ bản cho toàn đội?'))return;
   if(op==='join'&&!b.available(invites.find(i=>i.id===target)?.dungeon))return;
   act(op,['join','decline'].includes(op)?{room:target}:{target});
  };
@@ -165,5 +200,5 @@ function create(b){
  }
  return {start,act,open,positions,paint,paintBattle,available:b.available,get room(){return room;},get running(){return !!running();},get locked(){return running()||self()?.ready;},get follower(){return running()&&!room.leader;},get mine(){return room?.mine&&!offline;},get commands(){return commands;},get near(){return near;}};
 }
-root.RemnantParty={create,dungeonLevel};
+root.RemnantParty={scales,extraGuards,reinforce,bossEncounter,scaleStats,create,dungeonLevel};
 })(globalThis);

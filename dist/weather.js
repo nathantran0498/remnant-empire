@@ -1,7 +1,7 @@
 // Exploration only. The server clock drives daylight, the existing frame drives motion.
 (function(root){
 'use strict';
-const weather={irrowa:'rain',taxorr:'mist','west-relay':'mist',mawles:'petals',tebacia:'petals',frontier:'sand',veyrath:'sand'};
+const weather={irrowa:'rain',taxorr:'mist','west-relay':'mist',mawles:'petals','south-outskirts':'leaves',tebacia:'petals',frontier:'sand',veyrath:'sand'};
 const options={weather:true,dayNight:true};
 function configure({weather,dayNight}){
  options.weather=weather!==false;
@@ -63,6 +63,30 @@ function halo(type){
  const street=type==='street',lamp=street||type==='village',glass=type==='glass';
  const g=surface(192,192),d=street?1.82:lamp?1.075:1.09;
  g.translate(96,68);g.scale(48,48);
+ if(type==='towerDoor'){
+  // The entrance faces southwest. Keep the light on the arched doors and fan it down the steps.
+  glow(g,0,0,1.58,1.39,'#ffca60cb','#fa862970');
+  for(const x of [-.18,.18])glow(g,x,0,.25,.62,'#ffffd6','#ffdf76cc');
+  g.save();g.transform(1,.29,-.63,1,0,.38);
+  const spill=g.createLinearGradient(0,0,0,1.76);
+  spill.addColorStop(0,'#ffefabde');spill.addColorStop(.42,'#ffbf5389');spill.addColorStop(1,'#ff982300');
+  g.fillStyle=spill;
+  for(let i=0;i<9;i++){
+   g.globalAlpha=.095;
+   g.beginPath();g.moveTo(-.24-i*.022,0);g.lineTo(.24+i*.022,0);
+   g.lineTo(.59+i*.071,1.76);g.lineTo(-.59-i*.071,1.76);g.fill();
+  }
+  g.globalAlpha=1;
+  glow(g,0,.5,1,.59,'#ffdb6994','#ffac4839');
+  g.restore();
+  halos.set(type,g.canvas);return g.canvas;
+ }
+ if(type==='towerGlass'||type==='towerCrystal'){
+  const crystal=type==='towerCrystal';
+  glow(g,0,0,crystal?1.96:1.03,1.4,'#95faffb8','#16ccff50');
+  glow(g,0,0,crystal?.56:.17,crystal?1.3:.66,'#efffffef','#6eefffcc');
+  halos.set(type,g.canvas);return g.canvas;
+ }
  if(type==='beacon'){
   // Follow the lantern room's painted panes, leaving the balcony and roof dark.
   glow(g,0,0,1.99,1.34,'#ffb54c69','#ffae392e');
@@ -114,10 +138,12 @@ function illuminate(g,s,x,y,w,h,t){
  const amount=s.sun.lamps;
  if(!amount)return;
  for(const a of s.lights){
-  if(a.x<x-2||a.x>x+w+2||a.y<y-2.6||a.y>y+h+1.42)continue;
-  const pulse=a.type==='beacon' ? .84+.12*Math.sin(t*.96) : .94+.06*Math.sin(t*3.2+a.x);
+  if(a.x<x-3.5||a.x>x+w+3.5||a.y<y-4.6||a.y>y+h+2.5)continue;
+  const pulse=a.type==='towerCrystal' ? .58+.07*Math.sin(t*3.6) :
+   a.type==='beacon' ? .84+.12*Math.sin(t*.96) : .94+.06*Math.sin(t*3.2+a.x);
   g.globalAlpha=amount*(a.item.opacity??1)*pulse;
-  g.drawImage(halo(a.type),a.x-2,a.y-68/48,4,4);
+  const size=a.type==='towerDoor'?7:a.type==='towerCrystal'?6:a.type==='towerGlass'?3:4;
+  g.drawImage(halo(a.type),a.x-size/2,a.y-size*68/192,size,size);
  }
  g.globalAlpha=1;
 }
@@ -209,13 +235,14 @@ function streaks(g,s,w,h,t,sand){
  g.stroke();
 }
 function petals(g,s,w,h,t){
+ const leaves=s.kind==='leaves';
  const wind=t*2.4+1.3*Math.sin(t*1.35);
  const count=Math.min(38,Math.ceil(w*h*.107))*(s.lean?.52:1);
  for(let i=0;i<count;i++){
   const a=t*2.8+i*4.3,x=wrap(w*i*.627+wind*(.7+i%5*.14),w+.5)-.25;
   const y=wrap(h*i*.415+t*(.55+i%4*.23)+.34*Math.cos(a*.76),h+.5)-.25;
-  const r=.063+.018*(i%4);
-  g.fillStyle=i%3===0?'#ffedd5':i%3===1?'#ffaac3':'#ffd4de';
+  const r=(leaves?.09:.063)+.018*(i%4);
+  g.fillStyle=leaves?(i%3===0?'#ffcb61':i%3===1?'#f07632':'#bc4326'):i%3===0?'#ffedd5':i%3===1?'#ffaac3':'#ffd4de';
   g.beginPath();g.ellipse(x,y,r,r*(.16+.43*Math.abs(Math.cos(a))),a,0,Math.PI*2);g.fill();
  }
  g.lineWidth=.024;g.strokeStyle='#fffadc61';g.beginPath();
@@ -276,6 +303,7 @@ function paint(g,s,camera,v,now,still){
  switch(s.kind){
   case 'rain':streaks(g,s,w,h,t,false);break;
   case 'sand':streaks(g,s,w,h,t,true);break;
+  case 'leaves':
   case 'petals':petals(g,s,w,h,t);break;
  }
  g.restore();

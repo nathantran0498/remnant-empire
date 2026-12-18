@@ -75,6 +75,14 @@ const stories={
   ['Justin','Từ ngày cha mất, lần nào ta gõ cũng có tiếng đáp.','spray',.57,.44],
   ['Justin','Giờ ta biết ai đã ở lại trực thay ông rồi.','steam',.54,.4]
  ]},
+ stoneMother:{name:'Ba nhịp gõ',scenes:[
+  ['Volta','Cứ sau mỗi tiếng sét, ta lại nghe ba nhịp gõ dưới chân tháp.','wind',.6,.42],
+  ['Volta','Sáng nay ta thử gõ lại. Hai hòn đá ven đường bỗng nứt ra.','sand',.5,.59],
+  ['Volta','Hai đứa nhỏ lồm cồm bò dậy. Chúng cứ nhìn ta, chờ đợi.','wind',.48,.48],
+  ['Volta','Rồi có tiếng gõ thứ ba. Lần này, cả con đường bật tung.','sand',.5,.47],
+  ['Volta','Ta hiểu rồi. Đó là tiếng mẹ chúng gọi con về.','mist',.53,.55],
+  ['Volta','Lùi lại! Ngươi đang đứng giữa mẹ con nó!','sand',.5,.42]
+ ]},
  orven:{name:'Ngọn đèn cuối cùng',scenes:[
  ['Edrik','Mười năm trước, đèn trên mũi đá vụt tắt. Tàu chúng tôi đâm vào đá ngầm.','rain',.35,.44],
  ['Thuyền trưởng Orven','Cầm đèn đi, Edrik. Soi cho anh em thấy lối vào bờ.','spray',.62,.48],
@@ -87,7 +95,7 @@ const stories={
 function encounter(boss,zoneName,profile,party){
  const id=boss.dungeonType||boss.foeType;
  if(!Object.hasOwn(stories,id))return null;
- const foe=root.RemnantWorld.FOES[id],kind=foe.rank==='boss'?'BOSS PHỤ BẢN':'MINIBOSS';
+ const foe=root.RemnantWorld.FOES[id],kind=foe.rank==='boss'?'BOSS PHỤ BẢN':'BOSS';
  const eyebrow=zoneName+'  ◆  '+kind+' LV.'+boss.level;
  return {key:'boss-'+id,id,eyebrow,title:foe.name,party,canSkip:profile.bossIntros?.[id]===true};
 }

@@ -128,15 +128,65 @@ LAYOUTS['ranked-court']={id:'ranked-court',name:'Đấu trường Tebacia',theme
 const FRONTIER_IDS=Object.keys(LAYOUTS).filter(id=>LAYOUTS[id].theme==='frontier');
 const FOREST_IDS=Object.keys(LAYOUTS).filter(id=>id!=='ranked-court'&&!['swamp','war','frontier','mawles','cave','tomb','beast-vale','veyrath','factory'].includes(LAYOUTS[id].theme)),SWAMP_IDS=Object.keys(LAYOUTS).filter(id=>LAYOUTS[id].theme==='swamp'),WAR_IDS=Object.keys(LAYOUTS).filter(id=>LAYOUTS[id].theme==='war');
 LAYOUTS['orven-court']={id:'orven-court',name:'Đài Hải Đăng',theme:'east-coast',seed:6565,obstacles:[],props:[],fires:[]};
+LAYOUTS['south-court']={id:'south-court',name:'Bãi cỏ Lôi Tháp',theme:'south-outskirts',seed:7076,obstacles:[],props:[],fires:[]};
+LAYOUTS['stone-court']={...LAYOUTS['south-court'],id:'stone-court',name:'Mạch đá hổ phách',obstacles:[
+ {x:3.3,y:2.6,r:.77,type:'rock',crag:0},{x:7.3,y:4,r:.94,type:'rock',crag:3},
+ {x:12.5,y:2,r:.72,type:'rock',crag:2},{x:12.7,y:8.3,r:.9,type:'rock',crag:0},
+ {x:8.6,y:9.9,r:.77,type:'rock',crag:1},{x:16.9,y:9.95,r:.83,type:'rock',crag:2}
+]};
 LAYOUTS['coast-strand']={id:'coast-strand',name:'Bãi triều',theme:'east-coast',seed:6569,obstacles:[{x:6,y:3,r:.61,type:'rock'},{x:12,y:9,r:.65,type:'rock'}],props:[],fires:[]};
 LAYOUTS['west-road']={id:'west-road',name:'Đường xe lương',theme:'west-relay',seed:6064,obstacles:[{x:6,y:3,r:.65,type:'rock'},{x:13,y:8.5,w:2,h:.65,type:'log'}],props:[],fires:[]};
 function get(id){const layout=LAYOUTS[id]||LAYOUTS[DEFAULT];return {...layout,...(layout.road?{road:layout.road.map(p=>({...p}))}:{}),obstacles:layout.obstacles.map(o=>({...o})),fires:(layout.fires||[]).map(f=>({...f})),props:(layout.props||[]).map(p=>({...p}))};}
+// Artwork stays in its original 20 × 12 frame. Only collision and actor positions use the larger floor.
+function battleFloor(layout,boss){
+ const circle=layout.id==='orven-court',k=circle?root.RemnantOrven.scale:boss?root.RemnantWorld.BOSS_SCALE:1;
+ const obstacles=k===1?layout.obstacles:layout.obstacles.map(o=>{
+  const scaled={...o};
+  for(const key of ['x','y','w','h','r','height','size'])if(typeof o[key]==='number')scaled[key]*=k;
+  return scaled;
+ });
+ return {k,width:circle?root.RemnantOrven.center.x*2:20*k,height:(circle?16:12)*k,obstacles};
+}
+function placeUnits(list,width,height,step,spacing,open,arenaId,desired=1.1){
+ const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+ const occupied=[],displaced=[];
+ // Preserve authored positions that already work before relocating any blocked unit.
+ for(const unit of list){
+  if(unit.hp<=0)continue;
+  const valid=open(unit)&&occupied.every(other=>dist(unit,other)>=spacing);
+  (valid?occupied:displaced).push(unit);
+ }
+ for(const unit of displaced){
+  let closest=null,roomiest=null,closestDistance=Infinity,roomyDistance=Infinity;
+  for(let y=.75;y<=height-.55;y+=step)for(let x=.5;x<=width-.45;x+=step){
+   const point={x,y};
+   if(!open(point)||occupied.some(other=>dist(point,other)<spacing))continue;
+   const distance=dist(point,unit);
+   if(distance<closestDistance){closest=point;closestDistance=distance;}
+   if(distance<roomyDistance&&occupied.every(other=>dist(point,other)>=desired)){roomiest=point;roomyDistance=distance;}
+  }
+  const spawn=roomiest||closest;
+  if(!spawn)throw new Error(`Arena ${arenaId} has no open spawn for ${unit.id}`);
+  Object.assign(unit,spawn);
+  occupied.push(unit);
+ }
+}
+function bossSpawn(circle,seat,companion=false,enemy=false){
+ const k=circle?root.RemnantOrven.scale:root.RemnantWorld.BOSS_SCALE;
+ if(circle){
+  const offset=[0,-1,1,-2,2][seat];
+  const dx=enemy?(seat?3.6:4.95):companion?-5.48:-3.6;
+  return {x:root.RemnantOrven.center.x+dx*k,y:root.RemnantOrven.center.y+offset*(companion?1.64:1.87)*k};
+ }
+ if(enemy)return {x:[17,14.3,14.3,17.6,17.6][seat]*k,y:[6,4,8,2,10][seat]*k};
+ return {x:(companion?1.9:4.8)*k,y:(6+[0,-2.15,2.15,-4.3,4.3][seat])*k};
+}
 function blocksPoint(obstacles,p,padding=0){
  return obstacles.some(o=>o.r?Math.hypot(p.x-o.x,p.y-o.y)<o.r+padding:
   p.x>o.x-padding&&p.x<o.x+o.w+padding&&p.y>o.y-padding&&p.y<o.y+o.h+padding);
 }
 function choose(random=Math.random){const n=Number(random());return FOREST_IDS[Math.floor(Math.max(0,Math.min(.999999,Number.isFinite(n)?n:0))*FOREST_IDS.length)];}
-function chooseForZone(zoneId,random=Math.random){if(zoneId==='east-coast')return 'coast-strand';if(zoneId==='west-relay')return 'west-road';if(zoneId==='abandoned-factory-control')return FACTORY_CONTROL_IDS[root.RemnantRules.rollInt(0,FACTORY_CONTROL_IDS.length-1,random)];if(zoneId==='abandoned-factory-depths')return FACTORY_DEPTHS_IDS[root.RemnantRules.rollInt(0,FACTORY_DEPTHS_IDS.length-1,random)];if(zoneId==='abandoned-factory')return FACTORY_IDS[root.RemnantRules.rollInt(0,FACTORY_IDS.length-1,random)];if(zoneId==='veyrath')return VEYRATH_IDS[root.RemnantRules.rollInt(0,VEYRATH_IDS.length-1,random)];if(zoneId==='lake-tomb'||zoneId==='dungeon-30-4-lake-tomb')return TOMB_HALL;if(zoneId==='beast-vale')return VALE_IDS[root.RemnantRules.rollInt(0,VALE_IDS.length-1,random)];if(zoneId==='mawles-cave-depths')return DEEP_CAVE_IDS[root.RemnantRules.rollInt(0,DEEP_CAVE_IDS.length-1,random)];if(zoneId==='mawles-cave')return CAVE_IDS[root.RemnantRules.rollInt(0,CAVE_IDS.length-1,random)];if(zoneId==='mawles')return MAWLES_IDS[root.RemnantRules.rollInt(0,MAWLES_IDS.length-1,random)];if(zoneId==='frontier')return FRONTIER_IDS[root.RemnantRules.rollInt(0,FRONTIER_IDS.length-1,random)];if(zoneId==='bolspock')return WAR_IDS[root.RemnantRules.rollInt(0,WAR_IDS.length-1,random)];if(zoneId!=='taxorr')return zoneId==='irrowa'?choose(random):DEFAULT;return SWAMP_IDS[root.RemnantRules.rollInt(0,SWAMP_IDS.length-1,random)];}
+function chooseForZone(zoneId,random=Math.random){if(zoneId==='south-outskirts')return 'south-court';if(zoneId==='east-coast')return 'coast-strand';if(zoneId==='west-relay')return 'west-road';if(zoneId==='abandoned-factory-control')return FACTORY_CONTROL_IDS[root.RemnantRules.rollInt(0,FACTORY_CONTROL_IDS.length-1,random)];if(zoneId==='abandoned-factory-depths')return FACTORY_DEPTHS_IDS[root.RemnantRules.rollInt(0,FACTORY_DEPTHS_IDS.length-1,random)];if(zoneId==='abandoned-factory')return FACTORY_IDS[root.RemnantRules.rollInt(0,FACTORY_IDS.length-1,random)];if(zoneId==='veyrath')return VEYRATH_IDS[root.RemnantRules.rollInt(0,VEYRATH_IDS.length-1,random)];if(zoneId==='lake-tomb'||zoneId==='dungeon-30-4-lake-tomb')return TOMB_HALL;if(zoneId==='beast-vale')return VALE_IDS[root.RemnantRules.rollInt(0,VALE_IDS.length-1,random)];if(zoneId==='mawles-cave-depths')return DEEP_CAVE_IDS[root.RemnantRules.rollInt(0,DEEP_CAVE_IDS.length-1,random)];if(zoneId==='mawles-cave')return CAVE_IDS[root.RemnantRules.rollInt(0,CAVE_IDS.length-1,random)];if(zoneId==='mawles')return MAWLES_IDS[root.RemnantRules.rollInt(0,MAWLES_IDS.length-1,random)];if(zoneId==='frontier')return FRONTIER_IDS[root.RemnantRules.rollInt(0,FRONTIER_IDS.length-1,random)];if(zoneId==='bolspock')return WAR_IDS[root.RemnantRules.rollInt(0,WAR_IDS.length-1,random)];if(zoneId!=='taxorr')return zoneId==='irrowa'?choose(random):DEFAULT;return SWAMP_IDS[root.RemnantRules.rollInt(0,SWAMP_IDS.length-1,random)];}
 function oval(g,x,y,rx,ry,color){g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill();}
 // Shared creature art in map metres and arena pixels, without UI or hit geometry.
 function drawCreature(g,species,x,y,size=1,time=0,boss=false){
@@ -153,5 +203,5 @@ function drawDeadTree(g,x,y,size=1,fallen=false){g.save();g.translate(x,y);g.sca
 function drawBoulder(g,x,y,size=1,r=.6){g.save();g.translate(x,y);g.scale(size,size);oval(g,.12,.13,r+.25,r*.38,'#10171870');g.fillStyle='#686e69';g.beginPath();g.moveTo(-r,.12);g.lineTo(-r*.7,-r*.7);g.lineTo(r*.35,-r*1.1);g.lineTo(r,-r*.35);g.lineTo(r*.85,.2);g.closePath();g.fill();g.fillStyle='#93978a';g.beginPath();g.moveTo(-r*.7,-r*.7);g.lineTo(r*.35,-r*1.1);g.lineTo(r*.15,-r*.15);g.closePath();g.fill();g.restore();}
 function drawWoundedIvan(g,x,y,size=1){g.save();g.translate(x,y);g.scale(size,size);oval(g,-.02,.15,.55,.19,'#10191799');g.strokeStyle='#343e35';g.lineWidth=.16;g.lineCap='round';g.beginPath();g.moveTo(.06,-.1);g.lineTo(-.33,-.04);g.lineTo(-.52,.16);g.moveTo(.1,-.09);g.lineTo(-.03,.13);g.lineTo(.18,.22);g.stroke();g.fillStyle='#7a8672';g.beginPath();g.moveTo(-.16,-.17);g.lineTo(-.02,-.78);g.lineTo(.32,-.78);g.lineTo(.29,-.14);g.closePath();g.fill();g.fillStyle='#8c4842';g.fillRect(-.02,-.42,.2,.17);g.strokeStyle='#c6ac89';g.lineWidth=.11;g.beginPath();g.moveTo(.28,-.64);g.lineTo(.31,-.39);g.lineTo(.02,-.37);g.moveTo(-.06,-.62);g.lineTo(-.33,-.28);g.lineTo(-.35,.04);g.stroke();oval(g,.01,-.37,.09,.065,'#d0b793');oval(g,.19,-.98,.18,.21,'#c7b18c');g.fillStyle='#929b80';g.fillRect(-.01,-1.18,.41,.12);g.fillStyle='#d6bc7a';g.fillRect(.15,-1.16,.06,.07);g.restore();}
 function drawWarFire(g,x,y,size=1,time=0){if(root.RemnantWorldArt?.fire(g,x,y,size,time))return;g.save();g.translate(x,y);g.scale(size,size);oval(g,0,.06,1.1,.52,'#161817b0');oval(g,0,-.02,.83,.34,'#803f244c');for(let i=0;i<3;i++){const xx=(i-1)*.32,w=.25+.04*Math.sin(time/180+i),h=.9+.2*Math.sin(time/130+i*2);g.fillStyle=i===1?'#ffb047':'#ed6c2c';g.beginPath();g.moveTo(xx-w,.03);g.quadraticCurveTo(xx-w*.6,-h*.5,xx+.1*Math.sin(time/180+i),-h);g.quadraticCurveTo(xx+w*.7,-h*.5,xx+w,.03);g.closePath();g.fill();g.fillStyle='#ffe1a0';g.beginPath();g.moveTo(xx-w*.5,.02);g.quadraticCurveTo(xx,-h*.8,xx+w*.45,.02);g.fill();}for(let i=0;i<3;i++){const t=((time/2500+i*.3)%1),xx=Math.sin(i+time/1200)*.15;oval(g,xx,-1-t*1.4,.3+t*.2,.22+t*.1,`rgba(31,30,35,${.3*(1-t)})`);}g.restore();}
-root.RemnantArenas={VEYRATH_IDS,VALE_IDS,TOMB_SANCTUM,MAWLES_IDS,CAVE_IDS,DEFAULT,LAYOUTS,FOREST_IDS,SWAMP_IDS,WAR_IDS,FRONTIER_IDS,get,blocksPoint,choose,chooseForZone,drawCreature,drawDeadTree,drawBoulder,drawWoundedIvan,drawWarFire};
+root.RemnantArenas={placeUnits,battleFloor,bossSpawn,VEYRATH_IDS,VALE_IDS,TOMB_SANCTUM,MAWLES_IDS,CAVE_IDS,DEFAULT,LAYOUTS,FOREST_IDS,SWAMP_IDS,WAR_IDS,FRONTIER_IDS,get,blocksPoint,choose,chooseForZone,drawCreature,drawDeadTree,drawBoulder,drawWoundedIvan,drawWarFire};
 })(globalThis);

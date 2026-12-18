@@ -41,9 +41,9 @@ const RESOURCES={wood:{name:'Que gỗ',icon:'╱',color:'#a58655'},sandal:{name:
 const MATERIAL_RARITIES=['Common','Uncommon','Rare','Epic','Legendary'];
 const MATERIAL_FAMILIES={wood:'Gỗ công nghiệp',sandal:'Đàn Mộc',stone:'Đá công nghiệp',copper:'Đồng Thỏi',hide:'Da cứng',gem:'Ngọc tinh chế','fine-hide':'Da Tinh Xảo','water-spirit':'Thủy Linh Thạch'};
 const COOKING_MATERIALS={
-"lemon":{"name": "Chanh", "icon": "◇", "color": "#c6c88f", "requiredLevel": 40, "description": "Thu từ cây chanh ở Đồng Hoang Veyrath."},"lemon-leaf":{"name": "Lá Chanh", "icon": "◇", "color": "#c6c88f", "requiredLevel": 40, "description": "Thỉnh thoảng nhận được khi hái chanh ở Đồng Hoang Veyrath."},"juniper":{"name": "Quả Bách Xù", "icon": "◇", "color": "#c6c88f", "requiredLevel": 40, "description": "Thu từ bụi bách xù ở Đồng Hoang Veyrath."},"grapes":{"name": "Quả Nho", "icon": "◇", "color": "#c6c88f", "requiredLevel": 40, "description": "Thu từ bụi nho ở Đồng Hoang Veyrath."},"forest-mushroom":{"name": "Nấm Rừng", "icon": "◇", "color": "#c6c88f", "requiredLevel": 40, "description": "Thu từ bụi nấm ở Đồng Hoang Veyrath."},"dried-fruit":{"name": "Quả Khô", "icon": "◇", "color": "#c6c88f", "requiredLevel": 40, "description": "Chế biến từ 3 Quả Bách Xù và 3 Quả Nho tại bếp."},
- 'mineral-salt':{name:'Muối khoáng',icon:'◇',color:'#e8e1d1',description:'Gia vị nấu ăn. Có thể nhận thêm khi khai thác Đá hoặc Quặng đồng.'},
- 'energy-herb':{name:'Ích khí thảo',icon:'❧',color:'#86cdb0',description:'Dược liệu chế thuốc Năng lượng. Có thể nhận khi nhặt Gỗ, Thô Mộc hoặc đánh một số loài quái.'},
+"lemon":{"name": "Chanh", "icon": "◇", "color": "#c6c88f", "requiredLevel": 40, "description": "Hái từ cây chanh ở Đồng Hoang Veyrath hoặc thu từ thủy thủ và thuyền trưởng."},"lemon-leaf":{"name": "Lá Chanh", "icon": "◇", "color": "#c6c88f", "requiredLevel": 40, "description": "Thỉnh thoảng nhận được khi hái chanh ở Đồng Hoang Veyrath."},"juniper":{"name": "Quả Bách Xù", "icon": "◇", "color": "#c6c88f", "requiredLevel": 40, "description": "Thu từ bụi bách xù ở Đồng Hoang Veyrath."},"grapes":{"name": "Quả Nho", "icon": "◇", "color": "#c6c88f", "requiredLevel": 40, "description": "Thu từ bụi nho ở Đồng Hoang Veyrath."},"forest-mushroom":{"name": "Nấm Rừng", "icon": "◇", "color": "#c6c88f", "requiredLevel": 40, "description": "Hái ở Đồng Hoang Veyrath hoặc thu từ Nanh Huyết Mộc và Hư Không Nhãn."},"dried-fruit":{"name": "Quả Khô", "icon": "◇", "color": "#c6c88f", "requiredLevel": 40, "description": "Chế biến từ 3 Quả Bách Xù và 3 Quả Nho tại bếp."},
+ 'mineral-salt':{name:'Muối khoáng',icon:'◇',color:'#e8e1d1',description:'Khai thác Đá, Quặng đồng, Dạ Nguyệt Thạch hoặc hạ Cua Thiết Giáp, Hộ Vệ Lôi Tháp.'},
+ 'energy-herb':{name:'Ích khí thảo',icon:'❧',color:'#86cdb0',description:'Dùng để chế thuốc Năng lượng và pha Trà Gừng. Thu từ Que gỗ, Thô Mộc, Huyết Mộc Thô và một số loài quái.'},
  'healing-herb':{name:'Hồi xuân thảo',icon:'❧',color:'#d2c8b3',description:'Dược liệu chế thuốc hồi Máu. Thu được từ một số loài quái.'},
  potato:{name:'Khoai tây',icon:'●',color:'#dfc48a',description:'Nguyên liệu nấu ăn, thu thập trên mặt đất.'},
  carrot:{name:'Cà rốt',icon:'▼',color:'#efa366',description:'Nguyên liệu nấu ăn, thu thập trên mặt đất.'},
@@ -53,9 +53,9 @@ const COOKING_MATERIALS={
  'rice-grain':{name:'Hạt Gạo',icon:'◦',color:'#eee4c7',description:'Nguyên liệu nấu ăn. Chế biến từ 10 Lúa tại bếp.'},
  flour:{name:'Bột Mì',icon:'◇',color:'#eee0bd',description:'Nguyên liệu nấu ăn. Chế biến từ 5 Lúa và 2 Muối khoáng tại bếp.'},
  'bird-meat':{name:'Thịt điểu',icon:'▰',color:'#edb8a2',description:'Nguyên liệu nấu ăn, thu được từ dơi và các loài chim.'},
- fish:{name:'Cá tươi',icon:'◁',color:'#a9d7df',description:'Nguyên liệu nấu ăn, có thể thu được từ cua và các đối thủ người đánh cận chiến.'},
+ fish:{name:'Cá tươi',icon:'◁',color:'#a9d7df',description:'Nguyên liệu nấu ăn thu từ cua, cá đuối, mị ngư, thuyền trưởng và một số đối thủ cận chiến.'},
  honey:{name:'Mật ong',icon:'⬡',color:'#efc269',description:'Nguyên liệu nấu ăn, có thể thu được từ Hùng Quái trong Thủy Động, Huyền Báo và Cuồng Sát Điểu ở Bách Thú Cốc.'},
- pepper:{name:'Hạt tiêu',icon:'•',color:'#d6c5a5',description:'Gia vị nấu ăn, có thể nhận thêm khi khai thác Đá hoặc Quặng đồng.'},
+ pepper:{name:'Hạt tiêu',icon:'•',color:'#d6c5a5',description:'Khai thác Đá, Quặng đồng, Dạ Nguyệt Thạch hoặc hạ thủy thủ, thuyền trưởng.'},
  rice:{name:'Lúa',icon:'❧',color:'#e3cd7f',description:'Nguyên liệu nấu ăn, thu thập từ những bụi lúa chín mọc ngoài trời.'},
  corn:{name:'Ngô',icon:'❧',color:'#edcb65',description:'Nguyên liệu nấu ăn, thu thập từ cây ngô mọc ngoài trời.'},
  tomato:{name:'Cà chua',icon:'●',color:'#ee9a81',description:'Nguyên liệu nấu ăn, thu thập từ bụi cà chua chín.'},
@@ -71,12 +71,56 @@ const MATERIALS={...RESOURCES,...COOKING_MATERIALS,'fine-hide':{name:'Thô Bì',
 MATERIALS[TOMB_TOKEN]={name:'Lệnh bài Cổ Mộ',icon:'✦',color:'#e6c681',rarity:'Rare',description:'Nhận từ rương và các trận thắng trong Cổ Mộ Lòng Hồ. Dùng để đổi trang bị trấn phái nhóm Lv30 với Sứ Giả Trấn Phái.'};
 MATERIALS[NIGHTMOON_TOKEN]={name:'Ngân Thủy Lệnh Bài',icon:'✧',color:'#d8e8f4',rarity:'Epic',description:'Lệnh bài bạch ngân sáng bóng, khắc biểu tượng kỳ bí và có dây tua rua ở đuôi. Dùng để đổi trang bị trấn phái nhóm Lv50 với Sứ Giả Trấn Phái.'};
 for(const [family,icon,color]of [['wood','▤','#bc9862'],['sandal','▤','#c19067'],['stone','⬡','#b7c6cb'],['copper','▰','#ce8a5b'],['hide','▱','#c5976c'],['gem','◈','#98c6cb'],['fine-hide','▱','#a9b7c9'],['water-spirit','◈','#84d4e9']])for(let tier=1;tier<=5;tier++){const id=`industrial-${family}-${tier}`;MATERIALS[id]={id,family,tier,rarity:MATERIAL_RARITIES[tier-1],name:`${MATERIAL_FAMILIES[family]} cấp ${tier}`,icon,color};}
+// The atlas and catalogue can ship ahead of the first Lv70 field. Only
+// register playable items once the field exists, including random loot pools.
+const MOON={
+ enabled:false,minLevel:70,maxLevel:105,atlas:'material-moon.webp',
+ families:{stone:'moonstone',wood:'bloodwood',hide:'beast-hide',gem:'void-crystal'},
+ names:{moonstone:'Dạ Nguyệt Tinh Chế',bloodwood:'Huyết Mộc Tinh Chế','beast-hide':'Ma Bì Cao Cấp','void-crystal':'Hư Không Thạch'},
+ residue:{id:'divine-remnant',amount:10,min:1,max:3},
+ items:{}
+};
+{
+ const raw=[
+  ['moonstone','Dạ Nguyệt Thạch','◆','#96b8ff','Khai thác từ mỏ Dạ Nguyệt.',true],
+  ['bloodwood','Huyết Mộc Thô','╱','#ef7872','Thu thập từ thân Huyết Mộc.',true],
+  ['beast-hide','Ma Bì (thô)','▱','#c99bed','Dùng để hợp thành Ma Bì Cao Cấp.'],
+  ['void-crystal','Tinh Thể Hư Không (thô)','◈','#9bdbea','Dùng để hợp thành Hư Không Thạch.'],
+  [MOON.residue.id,'Tàn Dư Thần Tinh','✦','#ffdc88','Hạ Boss Lv70 trở lên nhận 1–3 mỗi người. Cần 10 để chế tạo một trang bị Lv70–105.']
+ ];
+ const art=[];
+ function record(id,data,col,row){
+  MOON.items[id]={id,...data};
+  // Hand-trim each row so the gems never bleed into the leather above.
+  const cuts=[[0,252,501,754,998,1254],[0,250,497,747,1001,1254],[0,252,498,747,997,1254],
+   [0,249,498,747,997,1254],[0,248,496,738,983,1254]][row];
+  const [y,h]=[[0,247],[250,250],[503,246],[755,227],[985,269]][row];
+  art.push({key:'material:'+id,file:MOON.atlas,width:1254,height:1254,rect:[cuts[col],y,cuts[col+1]-cuts[col],h],fit:true});
+ }
+ raw.forEach(([family,name,icon,color,description,gatherable],i)=>{
+  record(family,{name,icon,color,description,rarity:i===4?'Legendary':'Common',gatherable:!!gatherable},i,0);
+  if(i===4)return;
+  for(let tier=1;tier<=5;tier++){
+   record('industrial-'+family+'-'+tier,{family,tier,name:MOON.names[family]+' Lv'+tier,
+    icon,color,rarity:MATERIAL_RARITIES[tier-1]},tier-1,i+1);
+  }
+ });
+ root.RemnantItemArt.registerArt(art);
+}
+function unlockMoonMaterials(){
+ if(MOON.enabled)return;
+ Object.assign(MATERIALS,MOON.items);
+ Object.assign(MATERIAL_FAMILIES,MOON.names);
+ for(const item of Object.values(MOON.items))if(item.gatherable)RESOURCES[item.id]=item;
+ root.RemnantEconomy.registerMoonRecipes(MOON);
+ MOON.enabled=true;
+}
 const FOES={
- wolf:{name:'Sói Irrowa',icon:'♞',role:'Thú săn mồi',kind:'guard',species:'wolf',health:32,growth:6.5,strength:10,powerGrowth:2.1,range:1.5,move:6,armor:7,armorGrowth:.9,magicResist:5,resistGrowth:.8,accuracy:19,evasion:12,agility:12,energy:6,regen:1.8,type:'physical'},
+ wolf:{name:'Sói Irrowa',mapName:'Sói Hoang',icon:'♞',role:'Thú săn mồi',kind:'guard',species:'wolf',health:32,growth:6.5,strength:10,powerGrowth:2.1,range:1.5,move:6,armor:7,armorGrowth:.9,magicResist:5,resistGrowth:.8,accuracy:19,evasion:12,agility:12,energy:6,regen:1.8,type:'physical'},
  bandit:{name:'Cướp rừng',icon:'⚔',role:'Cận chiến',kind:'guard',health:40,growth:8,strength:12,powerGrowth:2.3,range:1.5,move:5,armor:11,armorGrowth:1.2,magicResist:6,resistGrowth:.85,accuracy:21,evasion:7,agility:9,energy:6,regen:1.6,type:'physical'},
  archer:{name:'Cung thủ lưu vong',icon:'➶',role:'Đánh xa',kind:'archer',health:27,growth:6,strength:11,powerGrowth:2.2,range:4.5,move:5,armor:5,armorGrowth:.8,magicResist:7,resistGrowth:1,accuracy:24,evasion:14,agility:12,energy:7,regen:1.9,type:'physical'},
  shaman:{name:'Pháp sư hoang dã',icon:'☽',role:'Pháp thuật',kind:'mage',health:30,growth:6.8,strength:13,powerGrowth:2.4,range:4,move:4.5,armor:4,armorGrowth:.65,magicResist:11,resistGrowth:1.25,accuracy:22,evasion:6,agility:10,energy:8,regen:2.1,type:'magic'},
- alpha:{name:'Vargan — Nanh Vương Irrowa',icon:'♞',role:'Miniboss · Thú săn đầu đàn',kind:'alpha',species:'wolf',rank:'miniboss',bossLevel:5,health:300,strength:42,armor:32,magicResist:20,critChance:12.5,critDamage:130,omniVamp:0,range:1.5,move:6.5,accuracy:25,evasion:13,agility:15,energy:8,regen:1.75,type:'physical'},
+ alpha:{name:'Vargan — Nanh Vương Irrowa',mapName:'Nanh Vương Vargan',icon:'♞',role:'Miniboss · Thú săn đầu đàn',kind:'alpha',species:'wolf',rank:'miniboss',bossLevel:5,health:300,strength:42,armor:32,magicResist:20,critChance:12.5,critDamage:130,omniVamp:0,range:1.5,move:6.5,accuracy:25,evasion:13,agility:15,energy:8,regen:1.75,type:'physical'},
  bat:{minLevel:6,maxLevel:9,name:'Dơi quỷ dị',icon:'◭',role:'Thú bay · Hút máu',kind:'bat',species:'bat',health:25,growth:5.8,strength:9,powerGrowth:1.9,range:1.5,move:7,armor:4,armorGrowth:.7,magicResist:8,resistGrowth:1,accuracy:23,evasion:18,agility:16,energy:7,regen:2,type:'physical'},
  crocodile:{minLevel:6,maxLevel:8,critChance:6.5,name:'Cá sấu nhiễm bệnh',icon:'◆',role:'Cận chiến · Độc bệnh',kind:'crocodile',species:'crocodile',health:44,growth:8.8,strength:13,powerGrowth:2.5,range:1.5,move:5,armor:13,armorGrowth:1.3,magicResist:7,resistGrowth:.9,accuracy:19,evasion:6,agility:7,energy:8,regen:1.9,type:'physical'},
  lumberjack:{minLevel:8,maxLevel:10,name:'Lâm tặc',icon:'⚒',role:'Cận chiến · Rìu chiến',kind:'lumberjack',health:40,growth:8,strength:12,powerGrowth:2.35,range:1.5,move:5.5,armor:10,armorGrowth:1.15,magicResist:7,resistGrowth:.9,accuracy:22,evasion:8,agility:10,energy:7,regen:1.8,type:'physical'},
@@ -419,16 +463,99 @@ const FRONTIER_QUEST_POINTS=[
 const frontierGroups=[['thieves-18','Dao găm nơi biên giới','frontierThief',19],['thieves-20','Toán đạo tặc phục kích','frontierThief',20],['thieves-22','Bóng tối sau chiến lũy','frontierThief',22],['infantry-20','Đội bộ binh lạc lối','frontierInfantry',20],['infantry-22','Lưỡi kiếm nơi tiền đồn','frontierInfantry',22],['infantry-24','Bộ binh giữa tro tàn','frontierInfantry',24],['archers-19','Mũi tên nơi biên ải','frontierArcher',19],['archers-21','Xạ binh trên đường tiếp tế','frontierArcher',21],['leopards-22','Bầy báo săn hoang','leopard',22],['leopards-25','Nan vuốt miền biên giới','leopard',25]];
 ZONES.frontier={id:'frontier',name:'Tiền đồn Biên giới',subtitle:'Qua chiến lũy là chiến trường hoang tàn',width:95,height:48,spawn:{x:10,y:45},npcs:[{...COACHES['coach-frontier']},...FRONTIER_NPCS],encounters:[],resources:[],obstacles:[...frontierCamp,...frontierWall],props:frontierProps,fires:[],gate:FRONTIER_GATE,road:frontierRoad,color:'#6f6653'};
 
+// Trace the walkable surface in source pixels once per painting. Foreground
+// silhouettes clip only actors whose feet are north of the landmark's base.
+function paintedTerrain(width,height,pixelsX,pixelsY,trace,silhouettes){
+ const sx=pixelsX/width,sy=pixelsY/height;
+ let mask;
+ function polygon(value,...p){
+  const ys=p.filter((_,i)=>i%2);
+  for(let y=Math.min(...ys);y<=Math.max(...ys);y++){
+   const xs=[];
+   for(let i=0,j=p.length-2;i<p.length;j=i,i+=2){
+    if((p[i+1]>y)!==(p[j+1]>y))xs.push(p[i]+(y-p[i+1])*(p[j]-p[i])/(p[j+1]-p[i+1]));
+   }
+   xs.sort((a,b)=>a-b);
+   for(let i=0;i<xs.length;i+=2)mask.fill(value,y*pixelsX+Math.ceil(xs[i]),y*pixelsX+Math.ceil(xs[i+1]));
+  }
+ }
+ function floorTest(p){
+  if(!mask){mask=new Uint8Array(pixelsX*pixelsY);trace(polygon);}
+  return mask[Math.round(p.y*sy)*pixelsX+Math.round(p.x*sx)]===1;
+ }
+ const fronts=silhouettes.map(([base,...v])=>({base,v,top:Math.min(...v.filter((_,i)=>i%2)),left:Math.min(...v.filter((_,i)=>!(i%2))),right:Math.max(...v.filter((_,i)=>!(i%2)))}));
+ function clipActor(g,p){
+  const x=p.x*sx,y=p.y*sy;
+  for(const {base,v,top,left,right} of fronts){
+   if(x<left-32||x>right+32||y>=base||y<top)continue;
+   g.beginPath();g.rect(0,0,width,height);g.moveTo(v[0]/sx,v[1]/sy);
+   for(let i=2;i<v.length;i+=2)g.lineTo(v[i]/sx,v[i+1]/sy);
+   g.closePath();g.clip('evenodd');
+  }
+ }
+ return {floorTest,clipActor};
+}
+
+// Mawles: the waterline, meadow edges and rock bases follow world-mawles.webp.
+const valleyTerrain=paintedTerrain(85,48,1672,941,polygon=>{
+ polygon(1,14,464,80,408,217,382,365,377,454,348,566,303,645,277,704,255,734,218,
+  724,182,668,155,720,136,792,133,837,119,842,104,881,104,899,132,1001,128,
+  1080,84,1193,76,1310,107,1437,166,1536,201,1473,268,1492,307,1587,297,1541,368,
+  1592,411,1522,475,1604,561,1542,634,1652,721,1654,792,1556,836,1454,861,
+  1345,807,1231,840,1143,847,1021,882,800,896,674,843,466,890,362,844,286,792,
+  135,723,110,667,47,627,14,538);
+ const rock=(...points)=>polygon(0,...points);
+ rock(932,244,963,223,1012,223,1047,249,1004,268,947,262);
+ rock(721,368,752,347,784,354,777,378,732,388);
+ rock(1074,400,1117,362,1160,351,1234,353,1263,388,1228,424,1142,429);
+ rock(252,482,281,461,345,478,370,502,329,517,286,497);
+ rock(599,577,625,557,656,561,678,586,645,598,610,592);
+ rock(502,701,531,669,606,659,638,694,609,730,532,724);
+ rock(1022,774,1051,741,1137,739,1173,763,1143,793,1067,804);
+ rock(1328,539,1367,511,1400,510,1421,539,1405,565,1341,553);
+},[
+ [259,947,241,958,222,980,225,994,216,1015,224,1031,247,994,254],
+ [376,726,372,738,348,767,338,782,360,756,372],
+ [403,1094,383,1108,351,1141,334,1155,345,1218,331,1233,342,1252,385,1200,402,1149,393],
+ [502,263,479,275,455,300,458,310,475,349,466,371,494,330,504],
+ [586,610,579,622,557,649,552,669,577,660,586],
+ [717,513,695,521,671,551,650,600,641,621,654,635,690,602,714],
+ [789,1033,770,1056,729,1099,716,1146,718,1163,756,1134,771,1076,790],
+ [545,1343,529,1354,505,1381,494,1395,499,1417,535,1397,546]
+]);
 const MAWLES_QUEST_POINTS=[
  {id:'mawles-water',group:'water',name:'Mẫu nước hồ sen',x:24,y:18,prop:'lotus',action:'Lấy mẫu nước',description:'Những hạt sáng tím lắng dưới cánh sen. Thu một mẫu nước để Simon đối chiếu.'},
  {id:'mawles-pollen',group:'water',name:'Phấn hoa trên bờ hồ',x:37,y:17,prop:'flowers',action:'Thu phấn hoa',description:'Hoa dại nở rực rỡ, nhưng phấn hoa phản chiếu một ánh tím lạ.'},
- {id:'mawles-spring',group:'water',name:'Dòng nước dưới chân thác',x:14,y:15.5,prop:'rock',action:'Kiểm tra nguồn nước',description:'Nguồn nước trong vắt từ vách núi. Sự biến đổi dường như bắt đầu ở phía hồ.'},
+ {id:'mawles-spring',group:'water',name:'Dòng nước dưới chân thác',x:14,y:19.8,prop:'rock',action:'Kiểm tra nguồn nước',description:'Nguồn nước trong vắt từ vách núi. Sự biến đổi dường như bắt đầu ở phía hồ.'},
  {id:'mawles-cave-trace',group:'cave',name:'Dấu vết trước cửa hang',x:41,y:7.1,prop:'crystal',action:'Khảo sát dấu vết',description:'Một vệt khoáng tím chạy sâu vào Thủy Động Mawles. Ghi lại dấu vết ở lối vào để báo Simon.'}
 ];
 const MAWLES_CAVE={x:43,y:4.8}; // Artwork anchor above the walkable threshold of the portal.
-const mawlesRoad=[{x:82,y:41},{x:70,y:37},{x:48,y:30},{x:27,y:27},{x:20,y:20},{x:38,y:18},{x:44,y:8}];
-const mawlesFences=[];for(const [x,y,count]of [[57,37,7],[28,30,8],[45,22,6],[66,18,7]])for(let i=0;i<count;i++)mawlesFences.push({x:x+i*1.4,y,type:'twigFence',w:1.35,h:.15});
-ZONES.mawles={id:'mawles',name:'Thung lũng Mawles',subtitle:'Nắng vàng, hoa dại và bí mật dưới hồ sen',width:85,height:48,spawn:{x:78,y:41},color:'#86b668',npcs:[{id:'simon',faction:'army',name:'Mật thám Simon',x:77,y:39,icon:'⌕',color:'#9fbc94',actorClass:'Rogue'}],encounters:[],resources:[],obstacles:[{x:6,y:3.3,w:27,h:10.4,type:'lotusLake',ellipse:true},{x:4,y:.5,w:32,h:3,type:'cliff'},{x:5.2,y:7.5,r:1.1,type:'cliffBank'},{x:34.7,y:8,r:1.2,type:'cliffBank'},{x:.5,y:.5,w:84,h:3,type:'mountainWall'},...mawlesFences],props:mawlesRoad.slice(1,-1).map((p,i)=>({...p,x:p.x-2,y:p.y+1.8,type:'antiqueLamp',size:2})),road:mawlesRoad,lake:{x:6,y:3.5,w:27,h:10},waterfall:{x:12,y:1,w:11,h:10.5}};
+const valleyPoint=([x,y])=>({x:x*85/1672,y:y*48/941});
+const mawlesRoad=[[1650,774],[1398,748],[1273,709],[1178,648],[1084,626],[941,622],[874,603],[840,546],[740,499],[776,404],[887,344],[892,305],[789,251],[788,206],[856,123]].map(valleyPoint);
+const mawlesWest=[[740,499],[616,532],[464,493],[295,556],[145,511],[12,504]].map(valleyPoint);
+const nearValleyTrail=p=>[mawlesRoad,mawlesWest].some(path=>path.some((end,i)=>i>0&&segmentDistance(p,path[i-1],end)<1.6));
+// Leave room for the sprite and the nearest half-metre pathfinding node.
+const valleyClearance=[[-.65,-.65],[.65,-.65],[-.65,.65],[.65,.65]];
+function valleySite(p){
+ return !nearValleyTrail(p)&&!valleyFences.some(o=>segmentDistance(p,o.start,o.end)<1.35)&&valleyClearance.every(([dx,dy])=>valleyTerrain.floorTest({x:p.x+dx,y:p.y+dy}));
+}
+const valleyLamps=[[1452,721],[1300,759],[1164,607],[994,657],[806,565],[702,460],[570,547],[430,474],[166,540],[848,371],[919,289],[817,182],[365,401],[617,316]].map(a=>({...valleyPoint(a),type:'antiqueLamp',size:2,r:.09}));
+// Short spans sort independently, following the slope at the actor's feet.
+const valleyFences=[
+ [90,472,186,484],[235,594,353,583],[468,532,548,557],[572,490,659,493],
+ [738,541,811,585],[903,570,1024,586],[1062,672,1166,692],[1229,620,1319,689],[1350,788,1441,801],
+ [162,401,242,392],[353,389,439,369],[519,340,611,310],
+ [650,287,708,266],[761,164,735,214],[832,219,914,266],[878,395,814,447]
+].flatMap(([x,y,u,v])=>{
+ const n=Math.ceil(Math.hypot(u-x,v-y)/42);
+ const at=i=>valleyPoint([x+(u-x)*i/n,y+(v-y)*i/n]);
+ return Array.from({length:n},(_,i)=>{
+  const a=at(i),b=at(i+1),[start,end]=a.x<b.x?[a,b]:[b,a];
+  return {type:'valleyFence',start,end,x:start.x,y:Math.min(a.y,b.y),w:end.x-start.x,h:Math.abs(a.y-b.y)};
+ });
+});
+const valleyObstacles=[...valleyFences,...valleyLamps];
+ZONES.mawles={id:'mawles',name:'Thung lũng Mawles',subtitle:'Nắng vàng, hoa dại và bí mật dưới hồ sen',width:85,height:48,spawn:{x:78,y:41},color:'#86b668',npcs:[{id:'simon',faction:'army',name:'Mật thám Simon',x:77,y:39,icon:'⌕',color:'#9fbc94',actorClass:'Rogue'}],encounters:[],resources:[],obstacles:valleyObstacles,props:[],road:mawlesRoad,backdropKey:'world-mawles',...valleyTerrain};
 
 const caveWall=(x,y,w,h)=>({x,y,w,h,type:'caveWall'});
 const cavePool=(x,y,w,h)=>({x,y,w,h,type:'cavePool',ellipse:true});
@@ -586,15 +713,19 @@ function registerDungeon(def){
  if(!def.retired)for(const npc of [entryNpc,insideNpc])dungeons.set(npc,d);
  return base;
 }
+// A map marker represents the first creature drawn, including in mixed packs.
+function mapFoeName(type){return FOES[type].mapName||FOES[type].name;}
+function isMapBoss(type){return ['boss','miniboss'].includes(FOES[type].rank);}
+function encounterLabel(group){
+ const {type,level}=group.members[0];
+ return {text:`${mapFoeName(type)} - Lv.${level}`,boss:isMapBoss(type)||!!group.miniboss};
+}
 function encounterForLevel(zone,group,level){
  if(!zone.dungeon)return group;
  const members=group.members.map(m=>({...m,level:root.RemnantRules.clampLevel(zone.tombLevel||level)}));
  return {...group,members,reward:Math.round(zone.dungeon.xp*members.reduce((total,m)=>total+enemyXP(m),0))};
 }
 
-const MAWLES_BASE_OBSTACLES=ZONES.mawles.obstacles.map(o=>({...o}));
-const MAWLES_BASE_PROPS=ZONES.mawles.props.map(o=>({...o}));
-// Shared access thresholds and displayed monster bands. Encounter IDs remain stable for saves.
 const arragonaNPCs=[
  {...ARENA_ENVOY,id:'arena-envoy-arragona',x:50.5,y:17.1},
  {...SIGNATURE_ENVOY,id:'signature-envoy-arragona',x:47.1,y:13.9},
@@ -692,7 +823,7 @@ function zoneAccess(profile,id){const zone=ZONES[id];if(!zone)return {allowed:fa
 const dimensions=zone=>({width:zone.width||WIDTH,height:zone.height||HEIGHT});
 const collisionCache=new WeakMap();
 function nearbyObstacles(zone,p){let cells=collisionCache.get(zone);if(!cells){cells=new Map();for(const o of zone.obstacles){const left=o.r?o.x-o.r-.28:o.x-.28,top=o.r?o.y-o.r-.28:o.y-.28,right=o.r?o.x+o.r+.28:o.x+o.w+.28,bottom=o.r?o.y+o.r+.28:o.y+o.h+.28;for(let y=Math.floor(top/2);y<=Math.floor(bottom/2);y++)for(let x=Math.floor(left/2);x<=Math.floor(right/2);x++){const key=x+','+y;if(!cells.has(key))cells.set(key,[]);cells.get(key).push(o);}}collisionCache.set(zone,cells);}return cells.get(Math.floor(p.x/2)+','+Math.floor(p.y/2))||[];}
-function walkable(zone,p){const {width,height}=dimensions(zone);if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<.5||p.x>width-.5||p.y<.5||p.y>height-.5)return false;if(zone.dungeon?.passable&&!zone.dungeon.passable(zone,p))return false;if(zone.floorTest&&!zone.floorTest(p))return false;if(zone.floorAreas&&!zone.floorAreas.some(a=>p.x>=a.x&&p.x<=a.x+a.w&&p.y>=a.y&&p.y<=a.y+a.h))return false;if(zone.tomb){const {x,halfWidth}=tombCrossSection(p.y);return p.y>=1&&p.y>= (zone.tombGate||0)&&Math.abs(p.x-x)<=halfWidth-.28;}return !nearbyObstacles(zone,p).some(o=>o.type==='arragonaFence'&&o.end?segmentDistance(p,o.start||o,o.end)<.25:o.ellipse?((p.x-o.x-o.w/2)/(o.w/2+.28))**2+((p.y-o.y-o.h/2)/(o.h/2+.28))**2<1:o.r?Math.hypot(p.x-o.x,p.y-o.y)<o.r+.28:p.x>o.x-.28&&p.x<o.x+o.w+.28&&p.y>o.y-.28&&p.y<o.y+o.h+.28);}
+function walkable(zone,p){const {width,height}=dimensions(zone);if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<.5||p.x>width-.5||p.y<.5||p.y>height-.5)return false;if(zone.dungeon?.passable&&!zone.dungeon.passable(zone,p))return false;if(zone.floorTest&&!zone.floorTest(p))return false;if(zone.floorAreas&&!zone.floorAreas.some(a=>p.x>=a.x&&p.x<=a.x+a.w&&p.y>=a.y&&p.y<=a.y+a.h))return false;if(zone.tomb){const {x,halfWidth}=tombCrossSection(p.y);return p.y>=1&&p.y>= (zone.tombGate||0)&&Math.abs(p.x-x)<=halfWidth-.28;}return !nearbyObstacles(zone,p).some(o=>(o.type==='arragonaFence'||o.type==='valleyFence')&&o.end?segmentDistance(p,o.start||o,o.end)<.25:o.ellipse?((p.x-o.x-o.w/2)/(o.w/2+.28))**2+((p.y-o.y-o.h/2)/(o.h/2+.28))**2<1:o.r?Math.hypot(p.x-o.x,p.y-o.y)<o.r+.28:p.x>o.x-.28&&p.x<o.x+o.w+.28&&p.y>o.y-.28&&p.y<o.y+o.h+.28);}
 function lineClear(zone,a,b){const d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.ceil(d/.15);for(let i=1;i<=n;i++)if(!walkable(zone,{x:a.x+(b.x-a.x)*i/n,y:a.y+(b.y-a.y)*i/n}))return false;return true;}
 class Heap{constructor(){this.a=[];}push(v){let i=this.a.length;this.a.push(v);while(i){const p=(i-1)>>1;if(this.a[p][0]<=v[0])break;this.a[i]=this.a[p];i=p;}this.a[i]=v;}pop(){const first=this.a[0],v=this.a.pop();if(this.a.length){let i=0;while(i*2+1<this.a.length){let j=i*2+1;if(j+1<this.a.length&&this.a[j+1][0]<this.a[j][0])j++;if(this.a[j][0]>=v[0])break;this.a[i]=this.a[j];i=j;}this.a[i]=v;}return first;}get length(){return this.a.length;}}
 function pathTo(zone,from,to){if(!walkable(zone,to))return null;if(lineClear(zone,from,to))return [to];const {width,height}=dimensions(zone),nx=Math.round(width/STEP)+1,ny=Math.round(height/STEP)+1,count=nx*ny,start=Math.round(from.y/STEP)*nx+Math.round(from.x/STEP),goal=Math.round(to.y/STEP)*nx+Math.round(to.x/STEP),cost=new Float64Array(count).fill(Infinity),previous=new Int32Array(count).fill(-1),valid=new Int8Array(count).fill(-1),heap=new Heap();const point=i=>({x:i%nx*STEP,y:Math.floor(i/nx)*STEP}),ok=i=>{if(valid[i]===-1)valid[i]=walkable(zone,point(i))?1:0;return valid[i]===1;};cost[start]=0;valid[start]=1;heap.push([0,start]);let found=false;
@@ -745,9 +876,9 @@ function generateBeastVale(seed){
  return installFixedMiniboss(zone);
 }
 function generateMawles(seed){
- const random=seeded(seed||266125),base=ZONES.mawles,n=(a,b)=>a+Math.floor(random()*(b-a+1)),zone={...base,npcs:base.npcs.map(p=>({...p})),spawn:{...base.spawn},encounters:[],resources:[],obstacles:MAWLES_BASE_OBSTACLES.map(p=>({...p})),props:MAWLES_BASE_PROPS.map(p=>({...p}))},d=dimensions(zone);
- const reserved=[zone.spawn,...zone.npcs,...zone.portals,...MAWLES_QUEST_POINTS],occupied=[...reserved],roadDistance=p=>Math.min(...zone.road.slice(1).map((b,i)=>segmentDistance(p,zone.road[i],b))),nearRoad=p=>roadDistance(p)<1.8;
- const place=()=>{for(let i=0;i<2500;i++){const p={x:5+random()*(d.width-10),y:17+random()*(d.height-21)};if(!walkable(zone,p)||nearRoad(p)||occupied.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<3.4))continue;occupied.push(p);return p;}throw Error('Cannot place Mawles encounter');};
+ const random=seeded(seed||266125),base=ZONES.mawles,n=(a,b)=>a+Math.floor(random()*(b-a+1)),zone={...base,npcs:base.npcs.map(p=>({...p})),spawn:{...base.spawn},encounters:[],resources:[],obstacles:valleyObstacles,props:[]},d=dimensions(zone);
+ const occupied=[zone.spawn,...zone.npcs,...zone.portals,...MAWLES_QUEST_POINTS,...valleyLamps];
+ const place=()=>{for(let i=0;i<2500;i++){const p={x:5+random()*(d.width-10),y:17+random()*(d.height-21)};if(!walkable(zone,p)||!valleySite(p)||occupied.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<3.4))continue;occupied.push(p);return p;}throw Error('Cannot place Mawles encounter');};
  for(let i=0;i<BASE_ENCOUNTER_COUNTS.mawles;i++){
   const type=i<4?'flowerchomper':i<7?'silverlion':'monkey',f=FOES[type],level=i===0?26:i===9?32:n(f.minLevel,f.maxLevel),count=type==='monkey'?2:n(2,3),members=Array.from({length:count},()=>member(type,level));
   if(i===6)members.splice(0,members.length,member('silverlion',30),member('silverlion',30),member('monkey',30));
@@ -756,19 +887,7 @@ function generateMawles(seed){
  // Thô Mộc retains the old wood IDs in saved visits.
  const resourceIds={sandal:'wood',wood:'common-wood'};
  for(const [type,range]of Object.entries(RESOURCE_COUNTS.mawles))for(let i=0,count=n(...range);i<count;i++)zone.resources.push({id:`mawles-${resourceIds[type]||type}-${i}`,type,name:RESOURCES[type].name,icon:RESOURCES[type].icon,...place()});
- // Woodland islands, flowering undergrowth and rocky verges fill every quarter of the valley.
- const groves=[[53,7],[67,10],[78,5],[58,18],[78,23],[63,28],[48,40],[68,43],[24,42],[10,33],[6,21],[43,29],[33,36]].map(([x,y],i)=>({x:x+(random()-.5)*2,y:y+(random()-.5)*2,r:3.7+i%3}));
- const sample=()=>{if(random()<.78){const grove=groves[n(0,groves.length-1)],angle=random()*Math.PI*2,r=Math.sqrt(random())*grove.r;return {x:grove.x+Math.cos(angle)*r,y:grove.y+Math.sin(angle)*r};}return {x:2+random()*(d.width-4),y:2+random()*(d.height-4)};};
- const protectedPoint=(p,verge=1.8)=>p.x<2||p.y<2||p.x>d.width-2||p.y>d.height-2||p.x<40&&p.y<16||roadDistance(p)<verge||reserved.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<3.4)||zone.encounters.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<3)||zone.resources.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<1.8);
- const solids=[];
- for(const [type,count]of [['tree',136],['rock',48],['log',26]])for(let i=0,tries=0;i<count&&tries<count*80;tries++){
-  const p=sample(),spacing=type==='rock'?1.15:type==='log'?1.85:1.6;if(protectedPoint(p)||type==='log'&&(p.x+2.3>d.width-.75||zone.resources.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<3))||!walkable(zone,p)||solids.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<spacing))continue;
-  const o=type==='log'?{...p,w:1.7+random()*.5,h:.55,type}:{...p,r:type==='rock'?.35+random()*.25:.38+random()*.2,type,variant:n(0,5),...(type==='tree'?{height:2.2+random()*1.5}:{})};
-  zone.obstacles.push(o);solids.push(p);collisionCache.delete(zone);i++;
- }
- for(let i=0,tries=0;i<190&&tries<3000;tries++){const p=sample();if(protectedPoint(p,1.25)||!walkable(zone,p))continue;zone.props.push({...p,type:i%3?'flowerBush':'shrub',size:.85+random()*.65,variant:i%5});i++;}
- for(let i=0,tries=0;i<650&&tries<6000;tries++){const p=sample();if(protectedPoint(p,.95)||!walkable(zone,p))continue;zone.props.push({...p,type:i%5===0?'meadowGrass':'flowers',size:.6+random()*.65,variant:Math.floor(p.x/14+p.y/11)%5});i++;}
- collisionCache.delete(zone);return zone;
+ return zone;
 }
 const CAVE_ENCOUNTERS=[
  ['venomCobra',31,7.3,16.7,1],['caveApe',32,6.7,6.1,2],['venomCobra',32,19,8.1,2],
@@ -899,7 +1018,7 @@ function addRoamingEncounters(zone,seed){
    states.push({type,level,key:type+'-'+level,order:random()});
   }
  }
- const reserved=[zone.spawn,...zone.npcs,...zone.portals,...(id==='frontier'?[FRONTIER_GATE,...FRONTIER_QUEST_POINTS,FRONTIER_QUEST_BOSS_POINT]:id==='mawles'?MAWLES_QUEST_POINTS:[])];
+ const reserved=[zone.spawn,...zone.npcs,...zone.portals,...(id==='frontier'?[FRONTIER_GATE,...FRONTIER_QUEST_POINTS,FRONTIER_QUEST_BOSS_POINT]:id==='mawles'?[...MAWLES_QUEST_POINTS,...valleyLamps]:[])];
  const levelCounts=new Map(),typeCounts=new Map(),usedPairs=new Set(),anchors=[id==='frontier'?FRONTIER_GATE:zone.spawn];
  const features=[...zone.resources,...(zone.fires||[])];
  const count=(map,key)=>map.get(key)||0;
@@ -913,7 +1032,7 @@ function addRoamingEncounters(zone,seed){
   for(let tries=0;tries<1000;tries++){
    const p={x:3+random()*(width-6),y:3+random()*(height-6)};
    if(id==='frontier'&&!battlefieldPoint(p))continue;
-   if(id==='mawles'&&(p.y<17||zone.road.slice(1).some((end,i)=>segmentDistance(p,zone.road[i],end)<1.8)))continue;
+   if(id==='mawles'&&(p.y<17||!valleySite(p)))continue;
    if(reserved.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<3.8)||zone.encounters.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<4.2)||features.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<2.2))continue;
    if(!walkable(zone,p))continue;
    const distance=o=>Math.hypot(o.x-p.x,o.y-p.y);
@@ -998,11 +1117,15 @@ function normalize(value={}){const state={version:3,zoneId:ZONES[value.zoneId]?v
  }
  if(forest.dungeon){const visit=dungeonVisit(forest,state);if(!walkable(visit,state.positions[forest.id]))state.positions[forest.id]={...visit.spawn};}return state;}
 function collect(state,id,random=Math.random){
- const item=getZone(state).resources.find(r=>r.id===id);if(!item||state.collected.includes(id))return null;
+ const item=getZone(state).resources.find(r=>r.id===id);if(!item||!RESOURCES[item.type]||state.collected.includes(id))return null;
  const roll=()=>Math.max(0,Math.min(.999999,Number(random())||0)),plant=HARVEST_PLANTS.includes(item.type),amount=1+Math.floor(roll()*(plant?2:3));
- const extras=[];if(item.type==='lemon'&&roll()<.1)extras.push({type:'lemon-leaf',amount:1,name:MATERIALS['lemon-leaf'].name});const extra=['stone','copper'].includes(item.type)?'mineral-salt':['wood','sandal'].includes(item.type)?'energy-herb':null;
- if(extra&&roll()<.25)extras.push({type:extra,amount:1+Math.floor(roll()*2),name:MATERIALS[extra].name});
- if(['stone','copper'].includes(item.type)&&roll()<.25)extras.push({type:'pepper',amount:1+Math.floor(roll()*2),name:MATERIALS.pepper.name});
+ const extras=[];
+ if(item.type==='lemon'&&roll()<.1)extras.push({type:'lemon-leaf',amount:1,name:MATERIALS['lemon-leaf'].name});
+ const ore=['stone','copper',MOON.families.stone].includes(item.type);
+ const timber=['wood','sandal',MOON.families.wood].includes(item.type);
+ for(const type of ore?['mineral-salt','pepper']:timber?['energy-herb']:[]){
+  if(roll()<.25)extras.push({type,amount:1+Math.floor(roll()*2),name:MATERIALS[type].name});
+ }
  state.collected.push(id);state.materials[item.type]=Math.min(1e9,(state.materials[item.type]||0)+amount);
  for(const bonus of extras)state.materials[bonus.type]=Math.min(1e9,(state.materials[bonus.type]||0)+bonus.amount);
  return {type:item.type,amount,name:item.yieldName||item.name,extras};
@@ -1028,7 +1151,17 @@ Object.assign(chapel,{type:'chapel',x:22.8,y:7.1,w:6.6,h:6.45});
 solCity.obstacles=solCity.obstacles.filter(o=>!(o.type==='ruin'&&o.x===25&&o.y===5));
 for(const [x,y,w] of [[15,4.2,4.5],[43,35.3,5],[62,4.4,4]])solCity.obstacles.push({type:'rubble',x,y,w,h:1});
 collisionCache.delete(solCity);
+// Permanent sites use backdrop pixel coordinates. Keep indices stable for saved visits.
+function fixedResources(zoneId,sx,sy,sites){
+ const nodes=[],counts={};
+ for(const [type,points] of Object.entries(sites)){
+  counts[type]=[points.length,points.length];
+  points.forEach(([x,y],i)=>nodes.push({...(RESOURCES[type]||MOON.items[type]),id:zoneId+'-'+type+'-'+i,type,x:x/sx,y:y/sy}));
+ }
+ return {nodes,counts};
+}
 function registerZone(zone,{generate,levels,boss,resources,produce,region='solgaard'}={}){
+ if(!zone.dungeon&&zone.minLevel===MOON.minLevel)unlockMoonMaterials();
  ZONES[zone.id]=zone;if(levels)ZONE_LEVELS[zone.id]=levels;if(boss)MINIBOSSES[zone.id]=boss;
  if(resources)RESOURCE_COUNTS[zone.id]=resources;if(produce)PRODUCE_BY_ZONE[zone.id]=produce;
  PORTALS[zone.id]=zone.portals||[];if(!REGIONS[region].zones.includes(zone.id))REGIONS[region].zones.push(zone.id);
@@ -1051,5 +1184,5 @@ for(const retired of [true,false]){
  chestLoot:(...args)=>root.RemnantEconomy.tombChestLoot(...args)
 });
 }
-root.RemnantWorld={TOMB_FOES,ROAMING_TYPES,bolspockGroups,chestReward,registerDungeon,dungeonStage,dungeonForNPC:id=>dungeons.get(id),invalidateCollision:zone=>collisionCache.delete(zone),registerZone,VALE_ID,VALE_MINIBOSS,TOMB_ID,TOMB_BOSS,TOMB_TOKEN,NIGHTMOON_TOKEN,ISAAC,tombCrossSection,tombStage,encounterForLevel,visitZone,MINIBOSS_RESPAWN_MS,minibossRemaining,encounterAvailable,defeatMiniboss,WIDTH,HEIGHT,STEP,MAWLES_QUEST_POINTS,QUEST_POINTS_BY_ZONE,MAWLES_CAVE,ZONE_LEVELS,ENCOUNTER_COUNTS,RESOURCE_COUNTS,NPC_QUOTES,FRONTIER_NPCS,FRONTIER_QUEST_POINTS,FRONTIER_QUEST_BOSS_POINT,FRONTIER_GATE,frontierBoundary,REGIONS,HARVEST_PLANTS,PRODUCE_BY_ZONE,COOKING_MATERIALS,COACHES,coachArrival,PORTALS,portalArrival,RESOURCES,MATERIALS,MATERIAL_FAMILIES,FOES,ZONES,MINIBOSS,TAXORR_MINIBOSS,MINIBOSSES,BOLSPOCK_MINIBOSS,FRONTIER_MINIBOSS,dimensions,zoneAccess,enemyStats,enemyXP,walkable,lineClear,pathTo,approach,normalize,collect,getZone,generateZone,regenerate};
+root.RemnantWorld={BOSS_SCALE:1.375,paintedTerrain,mapFoeName,isMapBoss,encounterLabel,MOON,TOMB_FOES,ROAMING_TYPES,bolspockGroups,chestReward,fixedResources,registerDungeon,dungeonStage,dungeonForNPC:id=>dungeons.get(id),invalidateCollision:zone=>collisionCache.delete(zone),registerZone,VALE_ID,VALE_MINIBOSS,TOMB_ID,TOMB_BOSS,TOMB_TOKEN,NIGHTMOON_TOKEN,ISAAC,tombCrossSection,tombStage,encounterForLevel,visitZone,MINIBOSS_RESPAWN_MS,minibossRemaining,encounterAvailable,defeatMiniboss,WIDTH,HEIGHT,STEP,MAWLES_QUEST_POINTS,QUEST_POINTS_BY_ZONE,MAWLES_CAVE,ZONE_LEVELS,ENCOUNTER_COUNTS,RESOURCE_COUNTS,NPC_QUOTES,FRONTIER_NPCS,FRONTIER_QUEST_POINTS,FRONTIER_QUEST_BOSS_POINT,FRONTIER_GATE,frontierBoundary,REGIONS,HARVEST_PLANTS,PRODUCE_BY_ZONE,COOKING_MATERIALS,COACHES,coachArrival,PORTALS,portalArrival,RESOURCES,MATERIALS,MATERIAL_FAMILIES,FOES,ZONES,MINIBOSS,TAXORR_MINIBOSS,MINIBOSSES,BOLSPOCK_MINIBOSS,FRONTIER_MINIBOSS,dimensions,zoneAccess,enemyStats,enemyXP,walkable,lineClear,pathTo,approach,normalize,collect,getZone,generateZone,regenerate};
 })(globalThis);

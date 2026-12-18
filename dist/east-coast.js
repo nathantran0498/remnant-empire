@@ -416,14 +416,19 @@ for(const [kind,name,role,minLevel,maxLevel,health,strength,armor,magicResist,ac
 }
 W.FOES.orven={name:'Cố Thuyền trưởng Orven',role:'Miniboss · Người giữ đèn',kind:'orven',species:'orven',icon:'⚓',rank:'miniboss',bossLevel:65,
  health:4250,strength:332,armor:225,magicResist:215,accuracy:103,evasion:20,range:1.5,move:4.5,type:'physical',energy:35,regen:8,agility:37};
-const captain={type:'orven',level:65};
-const boss={id:'orven-65',availableAt:orvenNight,name:W.FOES.orven.name,icon:'⚓',miniboss:true,arenaId:'orven-court',x:1030/sx,y:182/sy,members:[captain],reward:W.enemyXP(captain)};
+const crew=[{type:'orven',level:65},{type:'ghostSailor',level:65},{type:'ghostSailor',level:65}];
+const boss={id:'orven-65',availableAt:orvenNight,name:W.FOES.orven.name,icon:'⚓',miniboss:true,arenaId:'orven-court',x:1030/sx,y:182/sy,members:crew,reward:crew.reduce((sum,m)=>sum+W.enemyXP(m),0)};
 encounters.push(boss);
 W.ENCOUNTER_COUNTS[id]=encounters.length;
+// Cliff paths and dry driftwood near the cottages, wreck and pier.
+const harvest=W.fixedResources(id,sx,sy,{
+ copper:[[543,212],[822,174],[1074,269],[683,632],[1001,644],[468,748]],
+ sandal:[[219,467],[398,452],[551,317],[608,251],[312,604],[436,663],[564,579],[644,720],[810,678],[1058,539],[1203,326],[1185,698]]
+});
 W.registerZone({id,name,subtitle:'Ngọn đèn bên bờ xuân',minLevel:65,maxLevel:69,levelLabel:'Từ Lv65',width,height,
- spawn:{x:4,y:29.2},portals,npcs,props:[],obstacles:[],encounters,resources:[],fires:[hearth],lamps:[[1240/sx,74/sy,'beacon'],[hearth.x,hearth.y,'hearth']],
+ spawn:{x:4,y:29.2},portals,npcs,props:[],obstacles:[],encounters,resources:harvest.nodes,fires:[hearth],lamps:[[1240/sx,74/sy,'beacon'],[hearth.x,hearth.y,'hearth']],
  // Centre and span of each mist bank, following the waterline in world units.
  mistBanks:[[83,3.8,22],[89,8.1,23],[87,14.2,17],[82,19.8,18],[91,24.6,23],
   [88,29.8,17],[84,34.6,22],[91,39,19],[80,43.2,24],[86,48.7,24],[92,53,16]],
- floorTest,clipActor,ambientMotion,whirlpool,backdropKey:'world-east-coast',fixedTerrain:true,color:'#53b9ba'},{levels:[65,69],boss,resources:{}});
+ floorTest,clipActor,ambientMotion,whirlpool,backdropKey:'world-east-coast',fixedTerrain:true,color:'#53b9ba'},{levels:[65,69],boss,resources:harvest.counts});
 })(globalThis);

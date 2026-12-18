@@ -112,7 +112,7 @@ for(const pack of shore.encounters){
   assert.equal(kit.length,4);
   heads.add(Art.combatPortrait(stats).match(/viewBox="([^"]+)"/)[1]);
   for(const skill of kit){
-   assert.equal(skill.art.atlas,pack.miniboss?'orven':'coast');
+   assert.equal(skill.art.atlas,member.type==='orven'?'orven':'coast');
    assert.ok(R.skillInfo(skill,stats),skill.name);
    assert.ok(V.describe(skill,stats).coast,skill.name);
   }
@@ -135,7 +135,8 @@ function fight(type){
 {
  const {a,b,ctx,cast,next,cues}=fight('tideCrab');
  const s=a.kit[2];N.spend(a,s,ctx);cast(2);
- const n=Math.floor(a.maxhp*.12);
+ assert.ok(s.shieldHealth>0);
+ const n=Math.floor(a.maxhp*s.shieldHealth);
  assert.equal(a.shield,n);
  C.damage(a,20,{source:b},ctx);assert.equal(a.shield,n-10);
  b.hp-=800;const before=b.hp;
@@ -271,20 +272,23 @@ console.log('Coast motion: contact poses, combat cues, shortened leap and x1/x2 
 {
  const boss=shore.encounters.find(p=>p.miniboss);
  assert.equal(boss.arenaId,'orven-court');
+ assert.deepEqual(Array.from(boss.members,m=>[m.type,m.level]),[['orven',65],['ghostSailor',65],['ghostSailor',65]]);
  assert.equal(W.MINIBOSSES[shore.id].id,boss.id);
  const {a,b,ctx}=fight('orven'),tower=Orven.create(a);
- Object.assign(b,{x:12,y:8,hp:630,maxhp:1000,armor:10000,magicResist:10000});
- Object.assign(a,{x:13,y:8});
- const friend={...b,id:'ally',x:11,hp:400,maxhp:500};
+ const {x:cx,y:cy}=Orven.center;
+ assert.equal(Orven.radius,7*W.BOSS_SCALE*1.5);
+ Object.assign(b,{x:cx+2,y:cy,hp:630,maxhp:1000,armor:10000,magicResist:10000});
+ Object.assign(a,{x:cx+3,y:cy});
+ const friend={...b,id:'ally',x:cx+1,hp:400,maxhp:500};
  ctx.actors.push(tower,friend);
  assert.ok(!R.rollInitiative(ctx.actors,ctx.random).includes(tower));
- assert.equal(Orven.inside({x:17.001,y:8}),false);
- assert.equal(Orven.sector({x:17,y:8}),0);
- for(const [i,[x,y]] of [[15,8],[10,14],[4,8],[10,2]].entries())assert.equal(Orven.sector({x,y}),i);
+ assert.equal(Orven.inside({x:cx+Orven.radius+.001,y:cy}),false);
+ assert.equal(Orven.sector({x:cx+Orven.radius,y:cy}),0);
+ for(const [i,[x,y]] of [[cx+5,cy],[cx,cy+6],[cx-6,cy],[cx,cy-6]].entries())assert.equal(Orven.sector({x,y}),i);
  for(let i=0;i<4;i++){
   const theta=(i+.5)*Math.PI/2;
   for(const eps of [-.001,.001]){
-   const p={x:10+5*Math.cos(theta+eps),y:8+5*Math.sin(theta+eps)};
+   const p={x:cx+5*Math.cos(theta+eps),y:cy+5*Math.sin(theta+eps)};
    assert.equal(Orven.sector(p),(i+Number(eps>0))%4);
   }
  }
@@ -296,8 +300,8 @@ console.log('Coast motion: contact poses, combat cues, shortened leap and x1/x2 
  Orven.advance(tower,3,ctx);
  assert.equal(b.hp,430);assert.equal(tower.mark,0);
  assert.equal(C.applyEffect(b,tower,{type:'stun',turns:1},ctx),false);
- assert.equal(C.knockbackPath(b,tower,3,{actors:ctx.actors}).point.x,10);
- b.x=11.25;
+ assert.equal(C.knockbackPath(b,tower,3,{actors:ctx.actors}).point.x,cx);
+ b.x=cx+1.25;
  assert.ok(R.targetAllowed(b.basic,b,tower,1.25));
  assert.ok(C.attack(b,tower,{...b.basic,guaranteedHit:true},ctx).hit);
  assert.ok(tower.hp>0&&tower.hp<tower.maxhp);
@@ -323,3 +327,70 @@ console.log('Orven: all sectors, one-round warning, owner immunity, companion, t
  assert.equal(W.encounterAvailable(state,shore.id,boss,vn(19,15)),true);
 }
 console.log('Orven: Vietnam night window, midnight, respawn and daytime regular packs passed.');
+
+for(const kind of ['orven','ghostSailor']){
+ const {a,b,ctx,next}=fight(kind);
+ const {x,y}=Orven.center;
+ for(const [i,hp] of [900,1710,2430,3150,3870].entries()){
+  const t=Orven.create(a,i+1);
+  assert.equal(t.maxhp,hp);assert.equal(t.hp,hp);
+ }
+ const t=Orven.create(a),[west,east]=t.bridges,left={x:2,y},right={x:x*2-2,y};
+ Object.assign(a,{x:x+4,y});Object.assign(b,{x:x-4,y});
+ assert.equal(Orven.bridgeTarget(t,a,ctx),null);
+ for(const p of [left,right,{x:8,y:y+2},{x:2,y:y+3}]){
+  assert.ok(Orven.walkable(t,p));assert.equal(Orven.sector(p),-1);
+  assert.ok(!Orven.walkable(t,p,a));
+  assert.ok(!Orven.walkable(t,{...p,y:y+11.5}));
+ }
+ // Reach five well-spaced positions on either landing, without walking on water.
+ for(const end of [left,right]){
+  const dir=Math.sign(end.x-x);
+  for(let d=Orven.radius-1;d<=Math.abs(end.x-x);d+=.25)assert.ok(Orven.walkable(t,{x:x+dir*d,y},b));
+  for(let dy=-9;dy<=9;dy+=.25){
+   const p={x:end.x,y:y+dy};
+   assert.ok(Orven.walkable(t,p,b));
+   assert.ok(!Orven.walkable(t,p,a));
+   assert.equal(Orven.sector(p),-1);
+  }
+  for(const dy of [-9,-4.5,0,4.5,9]){
+   assert.equal(Orven.bridgeAt(t,{x:end.x,y:y+dy}),end===left?west:east);
+  }
+  for(const dy of [-3,3])assert.ok(!Orven.walkable(t,{x:x+dir*(Orven.radius+2),y:y+dy}));
+ }
+ const summoned={...b,id:'dog',summonerId:b.id,controllable:true,...left};
+ ctx.actors.push(summoned);
+ assert.equal(Orven.bridgeTarget(t,a,ctx),null);
+ ctx.actors.pop();
+ Object.assign(b,left);
+ assert.equal(Orven.bridgeTarget(t,a,ctx),west);
+ assert.equal(Orven.bridgeStrike(t,a,west,ctx),null);
+ assert.equal(west.hp,west.maxhp);
+ Object.assign(a,{x:west.x+1});
+ const stopped=C.knockbackPath({x:a.x+1,y},a,4,{terrainFree:p=>Orven.walkable(t,p,a)});
+ assert.ok(Orven.inside(stopped.point));
+ a.statuses.stun={turns:1};assert.equal(Orven.bridgeTarget(t,a,ctx),null);delete a.statuses.stun;
+ const ally={...b,id:'companion',companionId:'cynthia',...right,buffs:{},statuses:{}};
+ ctx.actors.push(ally);
+ assert.equal(Orven.bridgeTarget(t,a,ctx),west);
+ const hit=Orven.bridgeStrike(t,a,west,ctx);
+ assert.ok(hit.hit&&hit.hpDamage>0&&west.hp>0&&!a.action);
+ assert.equal(west.maxhp-hit.hpDamage,west.hp);
+ assert.equal(Orven.bridgeStrike(t,a,west,ctx),null);
+ next();Object.assign(b,{x,y});
+ assert.equal(Orven.bridgeTarget(t,a,ctx),east);
+ assert.equal(Orven.bridgeStrike(t,a,west,ctx),null);
+ assert.equal(west.maxhp-hit.hpDamage,west.hp);
+ Object.assign(b,{...left,shield:100000});
+ const group=[-9,-4.5,4.5,9].map((dy,i)=>({...b,id:'player'+i,controllable:true,y:y+dy,buffs:{},statuses:{}}));
+ ctx.actors.push(...group);
+ Orven.extinguish(t,ctx);t.hp=0;
+ for(let i=0;i<8&&west.hp;i++){Orven.bridgeStrike(t,a,west,ctx);next();}
+ assert.equal(b.hp,0);assert.equal(west.hp,0);
+ assert.ok(group.every(u=>u.hp===0&&!Orven.walkable(t,u)));
+ assert.ok(ally.hp>0&&a.hp>0&&east.hp===east.maxhp);
+ assert.equal(Orven.walkable(t,left),false);assert.ok(Orven.walkable(t,right));
+ assert.equal(Orven.bridgeTarget(t,a,ctx),east);
+ assert.ok(Orven.walkable(Orven.create(a),left));
+}
+console.log('Orven: independent bridge attacks, reach, retreat, circle, forced movement, collapse and 5 HP tiers passed.');

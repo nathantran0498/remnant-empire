@@ -22,12 +22,14 @@ globalThis.RemnantTextures=(()=>{
  }
  function world(keys){return keys.map(key=>get('world-texture-'+key));}
  function scene(zone){
-  if(zone.id==='east-coast')return world([zone.backdropKey,...new Set(zone.encounters.flatMap(e=>e.members.map(m=>globalThis.RemnantCoastMotion.pack({foeType:m.type})?.sheet)).filter(Boolean))]);
+  if(zone.id==='south-outskirts')return [...world([zone.backdropKey,'moon']),get('actor-texture-south'),...new Set(zone.encounters.map(e=>globalThis.RemnantSouthFX.sheetFor({foeType:e.members[0].type})).map(s=>get('actor-texture-'+s)))];
+  if(zone.id==='east-coast')return world([zone.backdropKey,'resources',...new Set(zone.encounters.flatMap(e=>e.members.map(m=>globalThis.RemnantCoastMotion.pack({foeType:m.type})?.sheet)).filter(Boolean))]);
+  if(zone.id==='mawles')return world([zone.backdropKey,'resources','props']);
   if(zone.backdropKey)return world([zone.backdropKey]);
-  if(zone.id==='west-relay')return world(['world-west','west-station','west-poses']);
+  if(zone.id==='west-relay')return world(['world-west','resources','west-station','west-poses']);
   if(zone.factory||zone.flow)return world(['factory','factory-surfaces','landscape-floor']);
   if(zone.cave||zone.tomb)return world(['cave','cavewalls','caveprops','props','landscape-floor']);
-  const extras={arragona:['fields','farm','livestock','arragona'],mawles:['mawles','ridge'],frontier:['frontier','garrison'],veyrath:['veyrath','ridge'],'beast-vale':['mawles','ridge','veyrath']};
+  const extras={arragona:['fields','farm','livestock','arragona'],frontier:['frontier','garrison'],veyrath:['veyrath','ridge'],'beast-vale':['mawles','ridge','veyrath']};
   return world(['ground','props','resources','landscape-floor','terrain-structures','landscape-props',...(extras[zone.id]||[])]);
  }
  return {get,world,scene};
@@ -1296,7 +1298,13 @@ for(const [index,key]of VEYRATH_COOKING_KEYS.entries())ART_INDEX.set(key,{key,fi
 for(const [index,key]of HEARTH_MEAL_KEYS.entries())ART_INDEX.set(key,{key,file:'item-hearth-meals.webp',width:512,height:512,rect:[index%2*256+1,Math.floor(index/2)*256+1,254,254]});
 function artFor(key){return ART_INDEX.get(ART_ALIASES[key]||key)||null;}
 function singleItemArtHTML(key,file){return `<span class="item-art item-cooking-art item-single-art" data-item-art="${key}" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><image href="assets/${file}" width="100" height="100"/></svg></span>`;}
-function itemArtHTML(key){const found=artFor(key);if(found?.file)return `<span class="item-art item-cooking-art ${found.width/found.rect[2]<2&&found.height/found.rect[3]<2?'item-single-art':''}" data-item-art="${found.key}" aria-hidden="true"><svg viewBox="${found.rect.join(' ')}" preserveAspectRatio="xMidYMid slice"><image href="assets/${found.file}" width="${found.width}" height="${found.height}"/></svg></span>`;if(found?.atlas==='meals'){const x=(found.index%4)*256+1,y=Math.floor(found.index/4)*256+1;return `<span class="item-art item-cooking-art" data-item-art="${found.key}" aria-hidden="true"><svg viewBox="${x} ${y} 254 254" preserveAspectRatio="xMidYMid slice"><image href="assets/item-meals.webp" width="1024" height="1024"/></svg></span>`;}if(found?.atlas==='harvest'){const x=(found.index%4)*256,y=Math.floor(found.index/4)*256;return `<span class="item-art item-cooking-art" data-item-art="${found.key}" aria-hidden="true"><svg viewBox="${x} ${y} 256 256" preserveAspectRatio="xMidYMid slice"><image href="assets/item-harvest.webp" width="1024" height="768"/></svg></span>`;}if(found?.rect)return `<span class="item-art item-premium-art item-atlas-${found.atlas}" data-item-art="${found.key}" aria-hidden="true"><svg viewBox="${found.rect.join(' ')}" preserveAspectRatio="xMidYMid slice"><image href="assets/item-atlas-${found.atlas}.webp" width="${found.width}" height="${found.height}"/></svg></span>`;if(found?.atlas==='cooking'){const x=(found.index%4)*362,y=Math.floor(found.index/4)*362;return `<span class="item-art item-cooking-art" data-item-art="${found.key}" aria-hidden="true"><svg viewBox="${x} ${y} 362 362" preserveAspectRatio="xMidYMid slice"><image href="assets/item-cooking.webp" width="1448" height="1086"/></svg></span>`;}if(found?.kind==='companion-sigil')return singleItemArtHTML(found.key,'companion-sigil.webp');if(found?.kind==='tomb-token')return singleItemArtHTML(found.key,'material-tomb-token.webp');if(found?.kind==='raw-sandal')return singleItemArtHTML(found.key,'material-sandal.webp');const art=found||artFor('ui:bag');return `<span class="item-art item-cooking-art item-atlas-${art.atlas}" data-item-art="${art.key}"${found?'':' data-item-art-fallback'} aria-hidden="true"><svg viewBox="${art.index%4*100+.25} ${Math.floor(art.index/4)*100+.25} 99.5 99.5" preserveAspectRatio="xMidYMid slice"><image href="assets/item-atlas-${art.atlas}.webp" width="400" height="400" preserveAspectRatio="none"/></svg></span>`;}
+function itemArtHTML(key){
+ const found=artFor(key);
+ if(found?.fit){
+  const [x,y,w,h]=found.rect;
+  return `<span class="item-art item-cooking-art" data-item-art="${found.key}" aria-hidden="true"><svg viewBox="0 0 ${w} ${h}"><svg width="${w}" height="${h}" overflow="hidden"><image href="assets/${found.file}" x="${-x}" y="${-y}" width="${found.width}" height="${found.height}"/></svg></svg></span>`;
+ }
+ if(found?.file)return `<span class="item-art item-cooking-art ${found.width/found.rect[2]<2&&found.height/found.rect[3]<2?'item-single-art':''}" data-item-art="${found.key}" aria-hidden="true"><svg viewBox="${found.rect.join(' ')}" preserveAspectRatio="xMidYMid slice"><image href="assets/${found.file}" width="${found.width}" height="${found.height}"/></svg></span>`;if(found?.atlas==='meals'){const x=(found.index%4)*256+1,y=Math.floor(found.index/4)*256+1;return `<span class="item-art item-cooking-art" data-item-art="${found.key}" aria-hidden="true"><svg viewBox="${x} ${y} 254 254" preserveAspectRatio="xMidYMid slice"><image href="assets/item-meals.webp" width="1024" height="1024"/></svg></span>`;}if(found?.atlas==='harvest'){const x=(found.index%4)*256,y=Math.floor(found.index/4)*256;return `<span class="item-art item-cooking-art" data-item-art="${found.key}" aria-hidden="true"><svg viewBox="${x} ${y} 256 256" preserveAspectRatio="xMidYMid slice"><image href="assets/item-harvest.webp" width="1024" height="768"/></svg></span>`;}if(found?.rect)return `<span class="item-art item-premium-art item-atlas-${found.atlas}" data-item-art="${found.key}" aria-hidden="true"><svg viewBox="${found.rect.join(' ')}" preserveAspectRatio="xMidYMid slice"><image href="assets/item-atlas-${found.atlas}.webp" width="${found.width}" height="${found.height}"/></svg></span>`;if(found?.atlas==='cooking'){const x=(found.index%4)*362,y=Math.floor(found.index/4)*362;return `<span class="item-art item-cooking-art" data-item-art="${found.key}" aria-hidden="true"><svg viewBox="${x} ${y} 362 362" preserveAspectRatio="xMidYMid slice"><image href="assets/item-cooking.webp" width="1448" height="1086"/></svg></span>`;}if(found?.kind==='companion-sigil')return singleItemArtHTML(found.key,'companion-sigil.webp');if(found?.kind==='tomb-token')return singleItemArtHTML(found.key,'material-tomb-token.webp');if(found?.kind==='raw-sandal')return singleItemArtHTML(found.key,'material-sandal.webp');const art=found||artFor('ui:bag');return `<span class="item-art item-cooking-art item-atlas-${art.atlas}" data-item-art="${art.key}"${found?'':' data-item-art-fallback'} aria-hidden="true"><svg viewBox="${art.index%4*100+.25} ${Math.floor(art.index/4)*100+.25} 99.5 99.5" preserveAspectRatio="xMidYMid slice"><image href="assets/item-atlas-${art.atlas}.webp" width="400" height="400" preserveAspectRatio="none"/></svg></span>`;}
 function gearArtHTML(item){
  const art=itemArtHTML('gear:'+(item.artTemplateId||item.templateId||item.id)),level=item.enhancementLevel||0;if(!level)return art;
  const glow=level>=12?'gold':level>=11?'violet':level>=9?'blue':level>=7?'green':level>=5?'white':'';
@@ -2344,13 +2352,16 @@ function addScrolls(p,id,amount){
 }
 function scrollDetails(id){const item=KNOWLEDGE_SCROLLS[id];if(!item)return '';const rarity=root.RemnantProgression.RARITIES.find(r=>r.id===item.rarity);return `<div class="item-details">${detailHeading(item.name,I.consumable(id),`${item.rarity} · Vật phẩm tiêu thụ`,rarity.color)}<div class="item-primary"><div><span>Kinh nghiệm Đồng Hành</span><b>+${item.xp} XP</b></div></div><p class="item-description">Dùng tại hồ sơ Đồng Hành. Mỗi lần sử dụng tiêu hao 1 cuộn.</p></div>`;}
 const MATERIAL_PRICES={wood:1,sandal:1,stone:1,copper:1};
-function materialSellPrice(id){const W=root.RemnantWorld;return W?.MATERIALS[id]&&id!==W.TOMB_TOKEN&&id!==W.NIGHTMOON_TOKEN?1:0;}
+function materialSellPrice(id){const W=root.RemnantWorld;return W?.MATERIALS[id]&&id!==W.MOON.residue.id&&id!==W.TOMB_TOKEN&&id!==W.NIGHTMOON_TOKEN?1:0;}
 const OMNI_TELEPORT_ITEM={id:'omni-teleport-stone',name:'Đá Dịch Chuyển Toàn Năng'};
 function testTeleportDestinations(p){return p?.testServer===true?Object.values(root.RemnantWorld.ZONES).filter(z=>!z.dungeon?.retired).sort((a,b)=>(a.minLevel||1)-(b.minLevel||1)||a.name.localeCompare(b.name,'vi')):[];}
 function omniTeleportDetails(){return `<div class="item-details">${detailHeading(OMNI_TELEPORT_ITEM.name,I.consumable(OMNI_TELEPORT_ITEM.id),'Vật phẩm thử nghiệm')}<p class="item-description">Dịch chuyển tới bất cứ bản đồ hoặc địa cung nào. Danh sách sắp theo cấp. Chỉ dùng ngoài chiến đấu, không tiêu hao.</p></div>`;}
 
 const COMBINE_COSTS=Object.freeze({1:5,2:10,3:15,4:20,5:30}),COMBINE_RECIPES=[];
-for(const family of ['wood','sandal','stone','copper','hide','gem','fine-hide','water-spirit'])for(let tier=1;tier<=5;tier++)COMBINE_RECIPES.push({id:`industrial-${family}-${tier}`,input:tier===1?family:`industrial-${family}-${tier-1}`,output:`industrial-${family}-${tier}`,amount:3,cost:COMBINE_COSTS[tier]});
+function addCombineRecipes(families){
+ for(const family of families)for(let tier=1;tier<=5;tier++)COMBINE_RECIPES.push({id:`industrial-${family}-${tier}`,input:tier===1?family:`industrial-${family}-${tier-1}`,output:`industrial-${family}-${tier}`,amount:3,cost:COMBINE_COSTS[tier]});
+}
+addCombineRecipes(['wood','sandal','stone','copper','hide','gem','fine-hide','water-spirit']);
 function combineReason(p,id){const recipe=COMBINE_RECIPES.find(r=>r.id===id);if(!recipe)return 'Không có công thức hợp thành này.';const bag=p.world?.materials||{};if(integer(bag[recipe.input])<recipe.amount)return 'Cần 3 nguyên liệu cùng loại và cùng cấp.';if(integer(bag[recipe.output])>=MAX_COUNT)return 'Nguyên liệu thành phẩm đã đạt số lượng tối đa.';if(integer(p.relz,0,MAX_RELZ)<recipe.cost)return 'Không đủ Relz.';return '';}
 function combine(p,id){if(combineReason(p,id))return false;const r=COMBINE_RECIPES.find(r=>r.id===id),bag=p.world.materials;bag[r.input]=integer(bag[r.input])-r.amount;bag[r.output]=integer(bag[r.output])+1;p.relz=integer(p.relz,0,MAX_RELZ)-r.cost;root.RemnantAchievements.addCount(p,'materials');return true;}
 const CRAFT_MAX_CHANCE=65;
@@ -2358,13 +2369,23 @@ const CRAFT_RARITIES=['Common','Uncommon','Rare','Epic','Legendary'];
 const CRAFT_LEVEL_GROUPS=[[5,10],[15,20],[25,30],[35,40],[45,50],[55,60],[65]],CRAFT_LEVELS=CRAFT_LEVEL_GROUPS.flat();
 const CRAFT_COSTS={weapon:{levels:CRAFT_LEVELS,inputs:[{family:'wood',amount:3},{family:'stone',amount:3}]},helmet:{levels:CRAFT_LEVELS,inputs:[{family:'hide',amount:2},{family:'stone',amount:3}]},armor:{levels:CRAFT_LEVELS,inputs:[{family:'hide',amount:3},{family:'stone',amount:4}]},gloves:{levels:CRAFT_LEVELS,inputs:[{family:'hide',amount:3},{family:'wood',amount:2}]},boots:{levels:CRAFT_LEVELS,inputs:[{family:'hide',amount:3},{family:'wood',amount:2}]},ring:{levels:CRAFT_LEVELS,inputs:[{family:'gem',amount:4},{family:'stone',amount:1}]},necklace:{levels:CRAFT_LEVELS,inputs:[{family:'gem',amount:4},{family:'stone',amount:1}]}};
 const HIGH_LEVEL_CRAFT_MATERIALS={wood:'sandal',stone:'copper',hide:'fine-hide',gem:'water-spirit'};
+function registerMoonRecipes(moon){
+ addCombineRecipes(Object.values(moon.families));
+ for(let lv=moon.minLevel;lv<=moon.maxLevel;lv+=10){
+  CRAFT_LEVEL_GROUPS.push([lv,lv+5]);CRAFT_LEVELS.push(lv,lv+5);
+ }
+}
 function equipmentMaterials(item){
  const inputs=CRAFT_COSTS[item?.slot]?.inputs||[];
+ const moon=root.RemnantWorld.MOON;
+ if(moon.enabled&&item?.requiredLevel>=moon.minLevel&&item.requiredLevel<=moon.maxLevel)
+  return inputs.map(input=>({...input,family:moon.families[input.family]}));
  return item?.requiredLevel>=40
   ?inputs.map(input=>({...input,family:HIGH_LEVEL_CRAFT_MATERIALS[input.family]||input.family}))
   :inputs;
 }
-const craftRecipes=()=>root.RemnantProgression.standardItems().filter(i=>i.rarity==='Common'&&CRAFT_COSTS[i.slot]?.levels.includes(i.requiredLevel)).map(i=>({id:i.templateId,name:i.name,templateId:i.templateId,slot:i.slot,level:i.requiredLevel,classes:i.classes,inputs:equipmentMaterials(i),price:Math.floor(i.price*.75)}));
+const craftRecipes=()=>root.RemnantProgression.standardItems().filter(i=>i.rarity==='Common'&&CRAFT_COSTS[i.slot]?.levels.includes(i.requiredLevel)).map(i=>({id:i.templateId,name:i.name,templateId:i.templateId,slot:i.slot,level:i.requiredLevel,classes:i.classes,inputs:equipmentMaterials(i),
+ ...(i.requiredLevel>=root.RemnantWorld.MOON.minLevel?{fixedCost:root.RemnantWorld.MOON.residue}:{}),price:Math.floor(i.price*.75)}));
 const weaponRecipes=()=>craftRecipes().filter(r=>r.slot==='weapon');
 const DISASSEMBLY_TIERS={Common:1,Uncommon:2,Rare:3,Epic:4,Legendary:5};
 function disassemblyMaterials(item){const tier=DISASSEMBLY_TIERS[item?.rarity];return tier?equipmentMaterials(item).map(input=>`industrial-${input.family}-${tier}`):[];}
@@ -2458,13 +2479,18 @@ function refine(p,id,mode,index,random=Math.random){
  return {item:key===next.id?next:ownedGear(p,key),before:line,after:next.affixes[index]};
 }
 function craftChances(firstTier,secondTier){if(!Number.isInteger(firstTier)||!Number.isInteger(secondTier)||firstTier<1||firstTier>5||secondTier<1||secondTier>5)return [];const high=Math.max(firstTier,secondTier),low=Math.min(firstTier,secondTier);if(high===1)return [{rarity:'Common',chance:100}];const top=CRAFT_MAX_CHANCE*low/high,total=2**(high-1)-1,out=CRAFT_RARITIES.slice(0,high).map((rarity,i)=>({rarity,chance:i===high-1?top:Math.min(CRAFT_MAX_CHANCE,(100-top)*2**i/total)}));out[0].chance=100-out.slice(1).reduce((sum,r)=>sum+r.chance,0);return out;}
-function craftReason(p,id,firstTier,secondTier){const recipe=craftRecipes().find(r=>r.id===id);if(!recipe)return 'Chưa có công thức chế tạo này.';if(!craftChances(firstTier,secondTier).length)return 'Chọn cấp nguyên liệu từ 1 đến 5.';const tiers=[firstTier,secondTier];if(recipe.inputs.some((input,i)=>integer(p.world?.materials?.[`industrial-${input.family}-${tiers[i]}`])<input.amount))return 'Không đủ nguyên liệu ở các cấp đã chọn.';if(integer(p.relz,0,MAX_RELZ)<recipe.price)return 'Không đủ Relz.';const P=root.RemnantProgression;if(craftChances(firstTier,secondTier).some(r=>P.quantity(p,P.standardId(recipe.templateId,r.rarity))>=MAX_COUNT))return 'Trang bị thành phẩm đã đạt số lượng tối đa.';return '';}
-function craft(p,id,firstTier,secondTier,random=Math.random){if(craftReason(p,id,firstTier,secondTier))return null;const recipe=craftRecipes().find(r=>r.id===id),chances=craftChances(firstTier,secondTier),roll=Number(random());if(!Number.isFinite(roll))return null;const value=Math.max(0,Math.min(.999999999,roll))*100;let threshold=0;const rarity=chances.find(r=>(threshold+=r.chance)>value)?.rarity||chances.at(-1).rarity,item=root.RemnantProgression.standardItems().find(i=>i.templateId===recipe.templateId&&i.rarity===rarity);if(!item)return null;const result=root.RemnantProgression.rollCraftedItem(p,item,random);if(!result)return null;const bag=p.world.materials,tiers=[firstTier,secondTier];recipe.inputs.forEach((input,i)=>{const id=`industrial-${input.family}-${tiers[i]}`;bag[id]=integer(bag[id])-input.amount;});p.relz=integer(p.relz,0,MAX_RELZ)-recipe.price;p.gearCounts||={};const piece=root.RemnantProgression.distinctGearId(p,result.id);p.gearCounts[piece]=1;if(result.crafted)p.craftSerial=result.craftSerial;root.RemnantAchievements.addCount(p,'gear');return piece===result.id?result:ownedGear(p,piece);}
+function craftReason(p,id,firstTier,secondTier){const recipe=craftRecipes().find(r=>r.id===id);if(!recipe)return 'Chưa có công thức chế tạo này.';if(!craftChances(firstTier,secondTier).length)return 'Chọn cấp nguyên liệu từ 1 đến 5.';const tiers=[firstTier,secondTier];if(recipe.inputs.some((input,i)=>integer(p.world?.materials?.[`industrial-${input.family}-${tiers[i]}`])<input.amount))return 'Không đủ nguyên liệu ở các cấp đã chọn.';if(recipe.fixedCost&&integer(p.world?.materials?.[recipe.fixedCost.id])<recipe.fixedCost.amount)return 'Cần '+recipe.fixedCost.amount+' Tàn Dư Thần Tinh.';if(integer(p.relz,0,MAX_RELZ)<recipe.price)return 'Không đủ Relz.';const P=root.RemnantProgression;if(craftChances(firstTier,secondTier).some(r=>P.quantity(p,P.standardId(recipe.templateId,r.rarity))>=MAX_COUNT))return 'Trang bị thành phẩm đã đạt số lượng tối đa.';return '';}
+function craft(p,id,firstTier,secondTier,random=Math.random){if(craftReason(p,id,firstTier,secondTier))return null;const recipe=craftRecipes().find(r=>r.id===id),chances=craftChances(firstTier,secondTier),roll=Number(random());if(!Number.isFinite(roll))return null;const value=Math.max(0,Math.min(.999999999,roll))*100;let threshold=0;const rarity=chances.find(r=>(threshold+=r.chance)>value)?.rarity||chances.at(-1).rarity,item=root.RemnantProgression.standardItems().find(i=>i.templateId===recipe.templateId&&i.rarity===rarity);if(!item)return null;const result=root.RemnantProgression.rollCraftedItem(p,item,random);if(!result)return null;const bag=p.world.materials,tiers=[firstTier,secondTier];recipe.inputs.forEach((input,i)=>{const id=`industrial-${input.family}-${tiers[i]}`;bag[id]=integer(bag[id])-input.amount;});if(recipe.fixedCost)bag[recipe.fixedCost.id]-=recipe.fixedCost.amount;p.relz=integer(p.relz,0,MAX_RELZ)-recipe.price;p.gearCounts||={};const piece=root.RemnantProgression.distinctGearId(p,result.id);p.gearCounts[piece]=1;if(result.crafted)p.craftSerial=result.craftSerial;root.RemnantAchievements.addCount(p,'gear');return piece===result.id?result:ownedGear(p,piece);}
 const MATERIAL_DROPS={silverlion:{zone:'mawles',id:'hide',min:3,max:5},monkey:{zone:'mawles',id:'hide',min:3,max:5},flowerchomper:{zone:'mawles',id:'gem',min:3,max:5},wolf:{zone:'irrowa',id:'hide'},crocodile:{zone:'taxorr',id:'hide'},bat:{zone:'taxorr',id:'hide'},bird:{zone:'bolspock',id:'hide'},shaman:{zone:'irrowa',id:'gem'},darktree:{zone:'taxorr',id:'gem'},darkSorcerer:{zone:'bolspock',id:'gem'},leopard:{zone:'frontier',id:'hide',min:2,max:4,chance:.75},greatBear:{zone:'frontier',id:'hide',min:2,max:5,chance:.8},bearCub:{zone:'frontier',id:'hide',min:2,max:5,chance:.8}};
 Object.assign(MATERIAL_DROPS,{
  hydraulicMachine:{zone:'abandoned-factory',choices:['copper','water-spirit'],min:1,max:2,chance:.5},
  madMachine:{zone:'abandoned-factory',choices:['copper','water-spirit'],min:1,max:2,chance:.5},
  arcaneMachine:{zone:'abandoned-factory',choices:['copper','water-spirit'],min:1,max:2,chance:.5},
+ stormWolf:{zone:'south-outskirts',id:'beast-hide',min:1,max:3},
+ emberBoar:{zone:'south-outskirts',id:'beast-hide',min:1,max:3},
+ riftEye:{zone:'south-outskirts',id:'void-crystal',min:1,max:3},
+ stoneChild:{zone:'south-outskirts',id:'void-crystal',min:1,max:3},
+ thunderGuard:{zone:'south-outskirts',id:'void-crystal',min:1,max:3},
  westTamer:{zone:'west-relay',id:'fine-hide',min:2,max:4},
  westHexer:{zone:'west-relay',id:'water-spirit',min:2,max:4},
  westBreaker:{zone:'west-relay',id:'copper',min:2,max:4},
@@ -2477,8 +2503,22 @@ Object.assign(MATERIAL_DROPS,{
  caveApe:{zone:'mawles-cave',id:'hide'},
  venomCobra:{zone:'mawles-cave',id:'gem'}
 });
+function bossRemnant(zoneId,type,level){
+ const W=root.RemnantWorld;
+ if(!W.MOON.enabled||!(level>=W.MOON.minLevel))return null;
+ const zone=W.ZONES[zoneId];
+ if(!zone)return null;
+ if(zone.dungeon)return zone.dungeon.boss===type?W.MOON.residue:null;
+ const leader=W.MINIBOSSES[zoneId]?.members[0];
+ return W.FOES[type]?.rank==='boss'||(leader?.type===type&&leader.level>=W.MOON.minLevel)?W.MOON.residue:null;
+}
 function materialDrops(members,zoneId,random=Math.random){
  const counts={};
+ // Called once per rewarded victory on each player's own save, including party catch-up.
+ for(const {type,level} of members){
+  const rule=bossRemnant(zoneId,type,level);
+  if(rule){counts[rule.id]=R.rollInt(rule.min,rule.max,random);break;}
+ }
  for(const member of members)for(const rule of [].concat(MATERIAL_DROPS[member.type]||[])){
   if(rule.zone!==zoneId||rule.chance!==undefined&&random()>=rule.chance)continue;
   const id=rule.choices?rule.choices[R.rollInt(0,rule.choices.length-1,random)]:rule.id;
@@ -2514,6 +2554,27 @@ foodDrops('west-relay',['westHexer'],'energy-herb',1,3,.5);
 foodDrops('west-relay',['westHexer'],'healing-herb',1,3,.3);
 foodDrops('west-relay',['westBreaker'],'fish',1,3,.6);
 foodDrops('west-relay',['westBreaker'],'healing-herb',1,3,.4);
+// Coastal catches and provisions. Each ingredient rolls independently per defeated foe.
+foodDrops('east-coast',['tideCrab'],'fish',1,2,.6);
+foodDrops('east-coast',['tideCrab'],'mineral-salt',1,3,.5);
+foodDrops('east-coast',['sandRay'],'fish',1,3);
+foodDrops('east-coast',['reefSiren'],'energy-herb',1,3,.5);
+foodDrops('east-coast',['reefSiren'],'fish',1,2,.4);
+foodDrops('east-coast',['ghostSailor'],'pepper',1,2,.5);
+foodDrops('east-coast',['ghostSailor'],'lemon',1,2,.35);
+foodDrops('east-coast',['orven'],'fish',2,5);
+foodDrops('east-coast',['orven'],'lemon',1,3,.6);
+foodDrops('east-coast',['orven'],'pepper',1,3,.5);
+// Woodland game, mushrooms and energy-rich plants near the tower.
+foodDrops('south-outskirts',['stormWolf','emberBoar'],'meat',1,3,.8);
+foodDrops('south-outskirts',['stormWolf'],'energy-herb',1,2,.35);
+foodDrops('south-outskirts',['emberBoar'],'forest-mushroom',1,2,.5);
+foodDrops('south-outskirts',['riftEye'],'forest-mushroom',1,2,.35);
+foodDrops('south-outskirts',['riftEye'],'healing-herb',1,3,.5);
+foodDrops('south-outskirts',['stoneMother'],'mineral-salt',2,4);
+foodDrops('south-outskirts',['stoneChild'],'mineral-salt',1,2,.45);
+foodDrops('south-outskirts',['thunderGuard'],'mineral-salt',1,3,.5);
+foodDrops('south-outskirts',['thunderGuard'],'energy-herb',1,2,.4);
 MATERIAL_DROPS.ironBoar={zone:'veyrath',id:'fine-hide',min:2,max:5};MATERIAL_DROPS.ashVulture={zone:'veyrath',id:'fine-hide',min:2,max:5};MATERIAL_DROPS.waterEffigy={zone:'veyrath',id:'water-spirit',min:2,max:5};
 const integer=(n,fallback=0,max=MAX_COUNT)=>Number.isFinite(Number(n))?Math.min(max,Math.max(0,Math.floor(Number(n)))):fallback;
 function normalize(p){for(const id of Object.keys(root.RemnantWorld?.MATERIALS||{}))if(materialSellPrice(id))MATERIAL_PRICES[id]=1;if(p.testServer===true)Object.defineProperty(p,'relz',{enumerable:true,configurable:true,get:()=>999999999,set:()=>{}});else p.relz=p.relz===undefined?100:integer(p.relz,0,MAX_RELZ);p.consumables=Object.fromEntries(Object.keys(ITEMS).map(id=>[id,integer(p.consumables?.[id])]));p.recallStones=integer(p.recallStones);p.companionTokens=integer(p.companionTokens);p.recallCoachId=root.RemnantWorld?.COACHES?.[p.recallCoachId]?p.recallCoachId:'coach-solgaard';p.knowledgeScrolls=Object.fromEntries(Object.keys(KNOWLEDGE_SCROLLS).map(id=>[id,integer(p.knowledgeScrolls?.[id])]));p.itemLoadout=Array.from({length:4},(_,i)=>ITEMS[p.itemLoadout?.[i]]?p.itemLoadout[i]:null);delete p.soldEquipment;if(!p.gearCounts||typeof p.gearCounts!=='object'||Array.isArray(p.gearCounts))p.gearCounts={};root.RemnantProgression.splitGearStacks(p);return p;}
@@ -2523,7 +2584,7 @@ function itemHTML(id){return ITEMS[id]?consumableDetails(id):'';}
 function detailHeading(name,icon,meta,color='#ffffff',equipped=false){return `<div class="item-detail-heading"><span class="item-avatar large" style="--rarity:${color}">${icon}${equipped?'<i class="equipped-dot" aria-label="Đang trang bị"></i>':''}</span><div><span class="rarity-name" style="--rarity:${color}">${R.escapeHTML(name)}</span><p>${meta}</p></div></div>`;}
 function gearHTML(item,{equipped=false,preview=false}={}){const P=root.RemnantProgression,slot=P.SLOTS.find(s=>s.id===item.slot),rarity=P.RARITIES.find(r=>r.id===item.rarity);return `<div class="item-details">${detailHeading(item.name,I.gear(item),`${item.rarity} · ${slot.name} · Lv.${item.requiredLevel||1}`,rarity.color,equipped)}<div class="item-class-rule">${item.classes.length===6?'Mọi class':item.classes.join(' / ')}</div><div class="item-primary">${Object.entries(item.primary).map(([key,value])=>`<div><span>${P.labels[key]}</span><b>+${P.formatStat(key,value)}</b></div>`).join('')}</div>${rarity.lines?`<div class="item-affixes"><span class="detail-label">CHỈ SỐ THÊM${preview?(item.setId?' NGẪU NHIÊN':''):` · ${item.affixes.length+Number(!!item.special)} DÒNG`}</span>${preview?`<p>${rarity.basicLines} chỉ số thêm</p>${rarity.specialLines?'<div class="item-special"><p>1 chỉ số đặc biệt thêm</p></div>':''}`:`${item.affixes.map(affix=>`<p>${P.affixText(affix)}</p>`).join('')}${item.special?`<div class="item-special"><b>✦ ${P.CORE_EFFECTS[item.special.effect].name}</b><p>${P.specialText(item.special)}</p></div>`:''}`}</div>`:'<p class="no-affixes">Không có dòng chỉ số thêm.</p>'}${item.setName?tombSetBonusesHTML(item):''}</div>`;}
 function consumableDetails(id){const i=ITEMS[id];if(i.food)return `<div class="item-details">${detailHeading(i.name,avatar(id),`Common · Món ăn · Bonus Action · Lv.${i.requiredLevel}`)}<div class="item-class-rule"><i class="resource-icon bonus-diamond"></i> Bản thân · Không tốn Năng lượng</div><p class="item-description">${FOODS[id].description}</p><p class="item-description">Chỉ nhận hiệu ứng từ 1 món ăn. Dùng món khác thay thế hiệu ứng cũ; dùng lại cùng món làm mới thời hạn. Tiêu hao 1 vật phẩm khi xác nhận sử dụng.</p></div>`;return `<div class="item-details">${detailHeading(i.name,avatar(id),`Common · Vật phẩm tiêu thụ · Bonus Action · Lv.${i.requiredLevel||1}`)}<div class="item-class-rule"><i class="resource-icon bonus-diamond"></i> Bản thân · Không tốn Năng lượng</div><div class="item-primary"><div><span>${i.healing?'Hồi phục':'Khôi phục'}</span><b>${i.healing?`${i.healing.min}–${i.healing.max} Máu`:`${i.manaRestore.min}–${i.manaRestore.max} Năng lượng`}</b></div></div><p class="item-description">Tiêu hao 1 vật phẩm khi xác nhận sử dụng.</p></div>`;}
-function materialDetails(id,r){const recipe=COMBINE_RECIPES.find(x=>x.output===id),input=recipe&&root.RemnantWorld.MATERIALS[recipe.input];return `<div class="item-details">${detailHeading(r.name,I.material(id),`${r.rarity||'Common'} · Nguyên liệu${r.tier?' chế tạo · Cấp '+r.tier:''}`,root.RemnantProgression.RARITIES.find(x=>x.id===(r.rarity||'Common')).color)}<div class="item-class-rule">${recipe?`Hợp thành tại lò rèn Arch từ 3 ${R.escapeHTML(input.name)}.`:R.escapeHTML(r.description||'Thu thập khi thám hiểm.')}</div>${r.tier?`<p class="item-description">${r.tier<5?'Dùng 3 nguyên liệu này để hợp thành nguyên liệu cùng loại cấp '+(r.tier+1)+'.':'Đã đạt cấp hợp thành tối đa 5.'}</p>`:''}${materialSellPrice(id)?`<div class="item-primary"><div><span>Giá bán / đơn vị</span><b>${materialSellPrice(id)} Relz</b></div></div>`:''}</div>`;}
+function materialDetails(id,r){const recipe=COMBINE_RECIPES.find(x=>x.output===id),input=recipe&&root.RemnantWorld.MATERIALS[recipe.input];return `<div class="item-details">${detailHeading(r.name,I.material(id),`${r.rarity||'Common'} · Nguyên liệu${r.tier?' chế tạo · Cấp '+r.tier:''}`,root.RemnantProgression.RARITIES.find(x=>x.id===(r.rarity||'Common')).color)}<div class="item-class-rule">${recipe?`Hợp thành tại lò rèn từ 3 ${R.escapeHTML(input.name)}.`:R.escapeHTML(r.description||'Thu thập khi thám hiểm.')}</div>${r.tier?`<p class="item-description">${r.tier<5?'Dùng 3 nguyên liệu này để hợp thành nguyên liệu cùng loại cấp '+(r.tier+1)+'.':'Đã đạt cấp hợp thành tối đa 5.'}</p>`:''}${materialSellPrice(id)?`<div class="item-primary"><div><span>Giá bán / đơn vị</span><b>${materialSellPrice(id)} Relz</b></div></div>`:''}</div>`;}
 
 const gearSellPrice=item=>Math.floor(item.price/2);
 const NORMAL_GEAR_DROP_CHANCE=.2,MINIBOSS_GEAR_COUNT=[2,4];
@@ -2658,7 +2719,7 @@ function lootHTML(drops){
 }
 function equipmentDrops(members,random=Math.random){const drops=[];for(const member of members){const foe=root.RemnantWorld.FOES[member.type];if(!foe)continue;const boss=foe.rank==='miniboss';if(!boss&&lootRoll(random)>=NORMAL_GEAR_DROP_CHANCE)continue;const count=boss?R.rollInt(...MINIBOSS_GEAR_COUNT,random):1,level=boss?foe.bossLevel:member.level;for(let i=0;i<count;i++){const roll=lootRoll(random)*100;let threshold=0;const rarity=(boss?MINIBOSS_LOOT:NORMAL_LOOT).find(t=>(threshold+=t.weight)>roll).rarity,pool=equipmentDropPool(level,rarity),item=pool[Math.floor(lootRoll(random)*pool.length)];if(item)drops.push({id:item.id,amount:1});}}return drops;}
 function minibossDrops(members,random=Math.random){return equipmentDrops(members.filter(m=>root.RemnantWorld.FOES[m.type]?.rank==='miniboss'),random);}
-function minibossLootSummary(members){const f=members.map(m=>root.RemnantWorld.FOES[m.type]).find(f=>f?.rank==='miniboss');if(!f)return '';return `Miniboss bảo đảm rơi 2–4 trang bị Uncommon–Legendary, lấy bậc cao nhất của từng loại không vượt Lv${f.bossLevel}; có thể thuộc bất kỳ class nào. Quái hộ vệ có tỷ lệ rơi trang bị riêng như quái thường.`;}
+function minibossLootSummary(members){const f=members.map(m=>root.RemnantWorld.FOES[m.type]).find(f=>f?.rank==='miniboss');if(!f)return '';return `Boss bảo đảm rơi 2–4 trang bị Uncommon–Legendary, lấy bậc cao nhất của từng loại không vượt Lv${f.bossLevel}; có thể thuộc bất kỳ class nào. Quái hộ vệ có tỷ lệ rơi trang bị riêng như quái thường.${f.bossLevel>=root.RemnantWorld.MOON.minLevel?' Boss còn rơi 1–3 Tàn Dư Thần Tinh.':''}`;}
 function buy(p,id){normalize(p);if(id===RECALL_ITEM.id){if(p.relz<RECALL_ITEM.price||p.recallStones>=MAX_COUNT)return false;p.relz-=RECALL_ITEM.price;p.recallStones++;return true;}const i=ITEMS[id];if(!i||i.food||p.relz<i.price||p.consumables[id]>=MAX_COUNT)return false;p.relz-=i.price;p.consumables[id]++;return true;}
 const SMITHS={
  arch:{name:'Thợ rèn Arch',zone:'Lò rèn Solgaard',min:1,max:35},
@@ -2680,7 +2741,7 @@ function avatar(id){return I.consumable(id);}
 function gearEntry(i,p){const P=root.RemnantProgression,equipped=Object.values(p.equipment||{}).includes(i.id);return {key:'gear:'+i.id,id:i.id,kind:'equipment',slot:i.slot,name:i.name,level:i.enhancementLevel||0,
  rolls:[...i.affixes.map(P.affixText),P.CORE_EFFECTS[i.special?.effect]?.name].filter(Boolean).join(' · '),
  rarity:i.rarity,color:P.RARITIES.find(r=>r.id===i.rarity).color,icon:I.gear(i),html:gearHTML(i,{equipped}),count:P.quantity(p,i.id),price:gearSellPrice(i),equipped,requiredLevel:i.requiredLevel||1,classes:i.classes};}
-function inventoryEntries(p){normalize(p);const P=root.RemnantProgression,out=P.ownedItems(p).map(i=>gearEntry(i,p));out.push(...(root.RemnantCheckIn?.entries(p)||[]));if(p.testServer===true)out.push({key:'utility:'+OMNI_TELEPORT_ITEM.id,id:OMNI_TELEPORT_ITEM.id,kind:'consumable',omniTeleport:true,name:OMNI_TELEPORT_ITEM.name,icon:I.consumable(OMNI_TELEPORT_ITEM.id),html:omniTeleportDetails(),count:1,price:0});for(const i of Object.values(ITEMS))if(p.consumables[i.id])out.push({key:'item:'+i.id,id:i.id,kind:'consumable',name:i.name,icon:avatar(i.id),html:consumableDetails(i.id),count:p.consumables[i.id],price:i.sell,requiredLevel:i.requiredLevel||1,useReason:itemUseReason(p,i.id)});if(p.recallStones)out.push({key:'recall:'+RECALL_ITEM.id,id:RECALL_ITEM.id,kind:'consumable',recallStone:true,name:RECALL_ITEM.name,rarity:'Common',color:'#ffffff',icon:I.consumable(RECALL_ITEM.id),html:recallDetails(p),count:p.recallStones,price:RECALL_ITEM.sell});if(p.companionTokens)out.push({key:'token:'+COMPANION_TOKEN.id,id:COMPANION_TOKEN.id,kind:'consumable',companionToken:true,name:COMPANION_TOKEN.name,icon:I.consumable(COMPANION_TOKEN.id),html:companionTokenDetails(),count:p.companionTokens,price:0});for(const item of Object.values(KNOWLEDGE_SCROLLS))if(p.knowledgeScrolls[item.id])out.push({key:'scroll:'+item.id,id:item.id,kind:'consumable',knowledgeScroll:true,name:item.name,rarity:item.rarity,color:P.RARITIES.find(r=>r.id===item.rarity).color,icon:I.consumable(item.id),html:scrollDetails(item.id),count:p.knowledgeScrolls[item.id],price:0});for(const [id,r]of Object.entries(root.RemnantWorld.MATERIALS))if(p.world?.materials?.[id]>0)out.push({key:'material:'+id,id,kind:'material',name:r.name,icon:I.material(id),rarity:r.rarity||'Common',color:P.RARITIES.find(x=>x.id===(r.rarity||'Common')).color,html:materialDetails(id,r),count:p.world.materials[id],price:materialSellPrice(id)});for(const item of root.RemnantQuests.questItems(p))out.push({key:'quest:'+item.id,id:item.id,kind:'quest',name:item.name,icon:I.quest(item.id),count:item.amount,html:`<div class="item-details">${detailHeading(item.name,I.quest(item.id),'Vật phẩm nhiệm vụ')}<div class="item-primary"><div><span>Thu thập</span><b>${item.amount} / ${item.required}</b></div></div><p>${R.escapeHTML(item.description)}</p></div>`,blocked:true});return out;}
+function inventoryEntries(p){normalize(p);const P=root.RemnantProgression,out=P.ownedItems(p).map(i=>gearEntry(i,p));out.push(...(root.RemnantCheckIn?.entries(p)||[]));if(p.testServer===true)out.unshift({key:'utility:'+OMNI_TELEPORT_ITEM.id,id:OMNI_TELEPORT_ITEM.id,kind:'consumable',omniTeleport:true,name:OMNI_TELEPORT_ITEM.name,icon:I.consumable(OMNI_TELEPORT_ITEM.id),html:omniTeleportDetails(),count:1,price:0});for(const i of Object.values(ITEMS))if(p.consumables[i.id])out.push({key:'item:'+i.id,id:i.id,kind:'consumable',name:i.name,icon:avatar(i.id),html:consumableDetails(i.id),count:p.consumables[i.id],price:i.sell,requiredLevel:i.requiredLevel||1,useReason:itemUseReason(p,i.id)});if(p.recallStones)out.push({key:'recall:'+RECALL_ITEM.id,id:RECALL_ITEM.id,kind:'consumable',recallStone:true,name:RECALL_ITEM.name,rarity:'Common',color:'#ffffff',icon:I.consumable(RECALL_ITEM.id),html:recallDetails(p),count:p.recallStones,price:RECALL_ITEM.sell});if(p.companionTokens)out.push({key:'token:'+COMPANION_TOKEN.id,id:COMPANION_TOKEN.id,kind:'consumable',companionToken:true,name:COMPANION_TOKEN.name,icon:I.consumable(COMPANION_TOKEN.id),html:companionTokenDetails(),count:p.companionTokens,price:0});for(const item of Object.values(KNOWLEDGE_SCROLLS))if(p.knowledgeScrolls[item.id])out.push({key:'scroll:'+item.id,id:item.id,kind:'consumable',knowledgeScroll:true,name:item.name,rarity:item.rarity,color:P.RARITIES.find(r=>r.id===item.rarity).color,icon:I.consumable(item.id),html:scrollDetails(item.id),count:p.knowledgeScrolls[item.id],price:0});for(const [id,r]of Object.entries(root.RemnantWorld.MATERIALS))if(p.world?.materials?.[id]>0)out.push({key:'material:'+id,id,kind:'material',name:r.name,icon:I.material(id),rarity:r.rarity||'Common',color:P.RARITIES.find(x=>x.id===(r.rarity||'Common')).color,html:materialDetails(id,r),count:p.world.materials[id],price:materialSellPrice(id)});for(const item of root.RemnantQuests.questItems(p))out.push({key:'quest:'+item.id,id:item.id,kind:'quest',name:item.name,icon:I.quest(item.id),count:item.amount,html:`<div class="item-details">${detailHeading(item.name,I.quest(item.id),'Vật phẩm nhiệm vụ')}<div class="item-primary"><div><span>Thu thập</span><b>${item.amount} / ${item.required}</b></div></div><p>${R.escapeHTML(item.description)}</p></div>`,blocked:true});return out;}
 function createUI(bridge){let chosenSlot=0,bagGroup='all';const $=s=>document.querySelector(s),esc=R.escapeHTML;
  function enhancement(host,onBack,onExit,vendor='arch',refining=false){
   const tabs=refining?[['replace','Thần Luyện'],['value','Tinh Luyện'],['reset','Thoái Luyện']]:[['enhance','Cường hóa'],['transfer','Chuyển dịch']];
@@ -2782,7 +2843,8 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const $=s=>document.qu
   if(bagOwner!==p){
    bagOwner=p;bagKey=null;bagGroup='all';page=chosenSlot=0;starsOnly=false;
    try{stars=new Set(JSON.parse(localStorage.getItem(starKey)||'[]'));}catch{stars=new Set();}
-   host.innerHTML=`<header class="hub-head">${U.heading('bag','Túi đồ')}<span>${p.classId} · Lv.<b id="bag-level"></b></span><div id="inventory-wallet"></div></header>
+   host.innerHTML=`<header class="hub-head">${U.heading('bag','Túi đồ')}<span>${p.classId} · Lv.<b id="bag-level"></b></span><div id="inventory-wallet"></div>
+    ${p.testServer===true?`<button id="bag-teleport" type="button" title="${OMNI_TELEPORT_ITEM.name}">${I.consumable(OMNI_TELEPORT_ITEM.id)}Dịch chuyển</button>`:''}</header>
     <div class="bag-layout"><div class="bag-main"><section class="hub-box">
      <nav class="hub-tabs" id="inventory-filters" aria-label="Nhóm vật phẩm"></nav>
      <div class="hub-tools"><input type="search" id="bag-query" aria-label="Tìm vật phẩm" placeholder="Tìm vật phẩm…">
@@ -2802,7 +2864,7 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const $=s=>document.qu
   const list=matches.filter(i=>bagGroup==='all'||i.kind===bagGroup);
   const rarity=i=>P.RARITIES.findIndex(r=>r.id===(i.rarity||'Common'));
   const order={name:(a,b)=>a.name.localeCompare(b.name,'vi'),count:(a,b)=>b.count-a.count,level:(a,b)=>(b.requiredLevel||0)-(a.requiredLevel||0),price:(a,b)=>(b.price||0)-(a.price||0),rarity:(a,b)=>rarity(b)-rarity(a)}[$('#bag-order').value];
-  if(order)list.sort(order);
+  if(order)list.sort((a,b)=>Number(!!b.omniTeleport)-Number(!!a.omniTeleport)||order(a,b));
   const pages=Math.max(1,Math.ceil(list.length/pageSize));
   page=Math.min(page,pages-1);
   const start=page*pageSize,rows=list.slice(start,start+pageSize),i=rows.find(r=>r.key===bagKey)||rows[0];
@@ -2839,6 +2901,7 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const $=s=>document.qu
   host.onclick=e=>{
    const b=e.target.closest('button');if(!b||b.disabled)return;
    const d=b.dataset;
+   if(b.id==='bag-teleport'&&p.testServer===true)return bridge.openTestTeleport();
    if(d.bagGroup){bagGroup=d.bagGroup;page=0;}
    else if(d.bagItem){bagKey=d.bagItem;}
    else if(d.page)page+=Number(d.page);
@@ -2894,7 +2957,7 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const $=s=>document.qu
   }
   function refresh(){
    host.querySelector('.shop-wallet').innerHTML=walletHTML(p.relz);
-   if(trade)items=inventoryEntries(p);
+   if(trade)items=inventoryEntries(p).filter(i=>!i.omniTeleport);
    if(smith){
     held.clear();
     for(const item of items)if(item.kind==='equipment'){
@@ -3003,7 +3066,8 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const $=s=>document.qu
   const smith=SMITHS[vendor],W=root.RemnantWorld,P=root.RemnantProgression;
   const groups=[
    {label:'Lv5–35',families:Object.keys(HIGH_LEVEL_CRAFT_MATERIALS)},
-   {label:'Lv40–65',families:Object.values(HIGH_LEVEL_CRAFT_MATERIALS)}
+   {label:'Lv40–65',families:Object.values(HIGH_LEVEL_CRAFT_MATERIALS)},
+   ...(W.MOON.enabled?[{label:'Lv70–105',families:Object.values(W.MOON.families)}]:[])
   ];
   const recipes=craftRecipes().sort((a,b)=>a.level-b.level||a.name.localeCompare(b.name,'vi'));
   const state={tab:'combine',group:smith.min>=40?1:0,slot:'weapon',mine:true,
@@ -3069,6 +3133,7 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const $=s=>document.qu
        return `<button data-craft-family="${family}" data-craft-tier="${t}" aria-pressed="${id===key}" aria-label="${name} cấp ${t}, có ${stock(p,key)}">${materialIcon(key)}<span>Cấp ${t}<b>${format(stock(p,key))}</b></span></button>`;
       }).join('')}</div></div>`;
     }).join('')}
+    ${recipe.fixedCost?`<div class="forge-line">${materialIcon(recipe.fixedCost.id)}<div><b>${W.MATERIALS[recipe.fixedCost.id].name}</b>${requirement(stock(p,recipe.fixedCost.id),recipe.fixedCost.amount)}</div></div>`:''}
     <b class="forge-caption">Tỉ lệ thành phẩm</b><div class="forge-prob">${craftChances(...tiers).map(r=>{
      const i=items.find(i=>i.rarity===r.rarity);
      return `<div data-craft-chance="${r.rarity}" style="--rarity:${rarityColor(r.rarity)}" ${tip({name:i.name,html:gearHTML(i,{preview:true})})}><span class="craft-preview-art">${I.gear(i)}</span><small>${r.rarity}</small><b>${r.chance.toFixed(1)}%</b></div>`;
@@ -3112,7 +3177,7 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const $=s=>document.qu
   render();
  }
  return {inventory,shop,tombExchange,crafting,disassembly,enhancement,preparation};}
-root.RemnantEconomy={MAX_COUNT,TOMB_BATTLE,MINIBOSS_GEAR_COUNT,OMNI_TELEPORT_ITEM,testTeleportDestinations,omniTeleportDetails,materialSellPrice,FOODS,COOKING_DROPS,PREPARATION_RECIPES,preparationUnlocked,preparationReason,prepare,tombChestLoot,tombBattleLoot,tombExchangeRequirements,exchangeTombGear,grantLoot,lootHTML,COACH_FARE,RECALL_ITEM,COMPANION_TOKEN,awardStarterToken,companionTokenDetails,recallTarget,recallUseReason,coachTravelReason,recallDetails,KNOWLEDGE_SCROLLS,SCROLL_DROP_RATES,scrollDrops,addScrolls,scrollDetails,ITEMS,MATERIAL_PRICES,COMBINE_COSTS,COMBINE_RECIPES,combineReason,combine,CRAFT_RARITIES,CRAFT_LEVEL_GROUPS,CRAFT_COSTS,craftRecipes,weaponRecipes,TRANSFER_COST,refine,refundFor,enhancementPreview,enhanceReason,enhance,transferReason,transferEnhancement,DISASSEMBLY_TIERS,disassemblyMaterials,disassembleReason,disassemble,craftChances,craftReason,craft,MATERIAL_DROPS,materialDrops,materialDetails,MAX_RELZ,normalize,format,walletHTML,itemHTML,gearHTML,gearSellPrice,NORMAL_GEAR_DROP_CHANCE,NORMAL_LOOT,MINIBOSS_LOOT,equipmentDropPool,equipmentDrops,minibossDrops,minibossLootSummary,buy,buyGear,sell,itemUseReason,assign,ability,consume,reward,inventoryEntries,createUI};
+root.RemnantEconomy={registerMoonRecipes,bossRemnant,MAX_COUNT,TOMB_BATTLE,MINIBOSS_GEAR_COUNT,OMNI_TELEPORT_ITEM,testTeleportDestinations,omniTeleportDetails,materialSellPrice,FOODS,COOKING_DROPS,PREPARATION_RECIPES,preparationUnlocked,preparationReason,prepare,tombChestLoot,tombBattleLoot,tombExchangeRequirements,exchangeTombGear,grantLoot,lootHTML,COACH_FARE,RECALL_ITEM,COMPANION_TOKEN,awardStarterToken,companionTokenDetails,recallTarget,recallUseReason,coachTravelReason,recallDetails,KNOWLEDGE_SCROLLS,SCROLL_DROP_RATES,scrollDrops,addScrolls,scrollDetails,ITEMS,MATERIAL_PRICES,COMBINE_COSTS,COMBINE_RECIPES,combineReason,combine,CRAFT_RARITIES,CRAFT_LEVEL_GROUPS,CRAFT_COSTS,craftRecipes,weaponRecipes,TRANSFER_COST,refine,refundFor,enhancementPreview,enhanceReason,enhance,transferReason,transferEnhancement,DISASSEMBLY_TIERS,disassemblyMaterials,disassembleReason,disassemble,craftChances,craftReason,craft,MATERIAL_DROPS,materialDrops,materialDetails,MAX_RELZ,normalize,format,walletHTML,itemHTML,gearHTML,gearSellPrice,NORMAL_GEAR_DROP_CHANCE,NORMAL_LOOT,MINIBOSS_LOOT,equipmentDropPool,equipmentDrops,minibossDrops,minibossLootSummary,buy,buyGear,sell,itemUseReason,assign,ability,consume,reward,inventoryEntries,createUI};
 })(globalThis);
 
 ;
@@ -3158,7 +3223,7 @@ function damage(unit,amount,{source=null,type='physical',critical=false,effect=n
  if(strike)strike.absorbed=(strike.absorbed||0)+absorbed;const incoming=root.RemnantCarlia?.preventDeath(unit,n-absorbed-shared,{source,strike,type,effect,redirected:redirected||exact},ctx)??(n-absorbed-shared);const actual=Math.min(unit.hp,incoming);unit.hp-=actual;root.RemnantPsychic?.received(unit,source,actual,ctx,{strike,redirected:redirected||exact});if(actual||absorbed)emit(ctx,'damage',{source,target:unit,amount:actual,absorbed,type,critical,...(strike?.houndAction?{houndAction:strike.houndAction}:{}),...(strike?.psychicSourceKind?{psychicSourceKind:strike.psychicSourceKind}:{}),...(effect?{effect}:{})});if(shattered)root.RemnantCoast.wave(unit,ctx,false);
  if(unit.hp===0&&unit.beacon)root.RemnantOrven.extinguish(unit,ctx);
  if(unit.hp===0)root.RemnantCoast?.sync(ctx);
- root.RemnantMartial?.afterDamage(unit,source,actual,absorbed,ctx,effect);if(actual>0&&unit.statuses.soulBind){const bind=unit.statuses.soulBind,owner=actors(ctx).find(a=>a.id===bind.sourceId);if(owner?.hp>0)heal(owner,Math.max(bind.healingMin,owner.maxhp*bind.healingRatio),ctx,{source:unit,healer:owner,kind:'soulBind'});}if(unit.hp===0&&!unit.magnetAnchor&&!unit.coastShell&&!unit.beacon){root.RemnantIrisha?.defeated(unit,source,ctx);root.RemnantSamaira?.departed(unit,ctx);root.RemnantCarlia?.defeated(unit,source,ctx);root.RemnantBruno?.defeated(unit,source,ctx);companionGear()?.defeated(unit,actors(ctx),ctx);root.RemnantNPCSkills?.afterDeath(unit,ctx);}if(unit.hp===0)log(ctx,`${unit.name} đã bị hạ.`);return actual;}
+ root.RemnantMartial?.afterDamage(unit,source,actual,absorbed,ctx,effect);if(actual>0&&unit.statuses.soulBind){const bind=unit.statuses.soulBind,owner=actors(ctx).find(a=>a.id===bind.sourceId);if(owner?.hp>0)heal(owner,Math.max(bind.healingMin,owner.maxhp*bind.healingRatio),ctx,{source:unit,healer:owner,kind:'soulBind'});}if(unit.hp===0&&!unit.magnetAnchor&&!unit.coastShell&&!unit.beacon&&!unit.bridge){root.RemnantIrisha?.defeated(unit,source,ctx);root.RemnantSamaira?.departed(unit,ctx);root.RemnantCarlia?.defeated(unit,source,ctx);root.RemnantBruno?.defeated(unit,source,ctx);companionGear()?.defeated(unit,actors(ctx),ctx);root.RemnantNPCSkills?.afterDeath(unit,ctx);}if(unit.hp===0)log(ctx,`${unit.name} đã bị hạ.`);return actual;}
 function shield(source,target,amount,turns,ctx,{separate=false,layerKey=null,fixed=false}={}){
  const n=Math.max(1,Math.floor(amount*(fixed?1:(1+(target.passives.healingBonus||0)+(target.buffs.carliaTuning?.received||0))*(target.statuses.mortalWound ? .6 : 1)*(root.RemnantTide?.recovery(target)??1))+1e-9));
  target.shield+=n;
@@ -3222,7 +3287,9 @@ function startTurn(actor,ctx){root.RemnantBruno?.sync(ctx);root.RemnantMind?.syn
  actor.maxMove=move;actor.move=move;root.RemnantTide?.beginTurn(actor);if(actor.statuses.stun||actor.statuses.freeze||actor.statuses.goldBind||actor.statuses.fear)actor.controlAction=true;else delete actor.controlAction;if(actor.statuses.stun||actor.statuses.freeze||actor.statuses.goldBind||actor.statuses.fear||actor.statuses.paralysis||actor.statuses.electricShock)actor.controlBonus=true;else delete actor.controlBonus;actor.action=!(actor.statuses.stun||actor.statuses.freeze||actor.statuses.goldBind||actor.statuses.fear);actor.bonus=actor.action&&!actor.statuses.paralysis&&!actor.statuses.electricShock&&!actor.statuses.mindFatigue;
  if(actor.sandDive||actor.echoShell)root.RemnantCoast.begin(actor,ctx);
 }
-function endTurn(actor,ctx){root.RemnantZagreus?.endTurn(actor,ctx);root.RemnantWrathnar?.endTurn(actor,ctx);root.RemnantSativa?.endTurn(actor,ctx);root.RemnantBruno?.endTurn(actor,ctx);R.endSourceTurn(actor,actors(ctx),{expire(unit,key,e){healthHoldReturned(unit,e,ctx);root.RemnantMartial?.expire(unit,key,e,ctx);root.RemnantPsychic?.expire(unit,key,e,ctx);if(key==='shield')unit.shield=Object.entries(unit.buffs).reduce((sum,[name,layer])=>sum+(name.startsWith('shield:')||layer?.foodShield?layer?.amount||0:0),0);
+function endTurn(actor,ctx){
+ if(actor.riftDue!=null)root.RemnantNPCSkills.expireBeam(actor);
+ root.RemnantZagreus?.endTurn(actor,ctx);root.RemnantWrathnar?.endTurn(actor,ctx);root.RemnantSativa?.endTurn(actor,ctx);root.RemnantBruno?.endTurn(actor,ctx);R.endSourceTurn(actor,actors(ctx),{expire(unit,key,e){healthHoldReturned(unit,e,ctx);root.RemnantMartial?.expire(unit,key,e,ctx);root.RemnantPsychic?.expire(unit,key,e,ctx);if(key==='shield')unit.shield=Object.entries(unit.buffs).reduce((sum,[name,layer])=>sum+(name.startsWith('shield:')||layer?.foodShield?layer?.amount||0:0),0);
  else if(key.startsWith('shield:')||e.foodShield)unit.shield=Math.max(0,unit.shield-e.amount);if(key==='endurance')unit.passiveCooldowns.endurance=R.createCooldown(unit.turnCount,2);emit(ctx,'expire',{target:unit,type:key,effect:e});}});root.RemnantCoast?.sync(ctx);root.RemnantCarlia?.endTurn(actor,ctx);root.RemnantMind?.sync(ctx);root.RemnantBruno?.sync(ctx);syncCompanionPassives(ctx);}
 function addMirage(actor){const e=actor.buffs.mirage;if(e)e.stacks=Math.min(e.maxStacks||4,e.stacks+1);}
 function afterReceived(source,target,actualByType,ctx,reaction,skill=null){const sativaSealed=skill&&root.RemnantSativa?.received(source,target,Object.values(actualByType).reduce((a,b)=>a+b,0),skill,ctx);
@@ -3374,6 +3441,8 @@ function resolveCast(source,skill,targets,ctx,recipient=source){
  try{return resolveCastInner(source,skill,targets,castCtx,recipient);}finally{root.RemnantZagreus?.finishCast(zagScope,castCtx);if(scope)B.finishCast(scope,castCtx);}
 }
 function resolveCastInner(source,skill,targets,ctx,recipient=source){
+ if(skill.id==='npc-riftEye-focus'&&!root.RemnantNPCSkills.beamAvailable(source,skill))
+  return {results:[],hits:0,damage:0,hpDamage:0,criticals:0,blocked:true};
  if(skill.coastDelay)return root.RemnantCoast.prepare(source,skill,ctx.castPoint||targets[0],ctx);
  const zagResolve=root.RemnantZagreus?.resolve(source,skill,targets,ctx);if(zagResolve)return zagResolve;const wrathReason=root.RemnantWrathnar?.castReason(source,skill,skill.kind==='buff'?[recipient]:targets,ctx);if(wrathReason)return {results:[],hits:0,damage:0,hpDamage:0,criticals:0,blocked:true,error:wrathReason};if(skill.wrathLeap)return root.RemnantWrathnar.resolveLeap(source,skill,ctx);if(skill.sativaRaise)recipient=targets[0]||recipient;const sativaError=root.RemnantSativa?.castReason(source,skill,skill.sativaRaise||skill.kind==='buff'?[recipient]:targets,ctx);if(sativaError)return {results:[],hits:0,damage:0,hpDamage:0,criticals:0,blocked:true,error:sativaError};const soulReason=root.RemnantSamaira?.castReason(source,skill,skill.kind==='buff'?[recipient]:targets,ctx);if(soulReason)return {results:[],hits:0,damage:0,hpDamage:0,criticals:0,blocked:true,error:soulReason};if(skill.samairaLanding)return root.RemnantSamaira.resolveLanding(source,skill,ctx);const robinReason=root.RemnantRobin?.castReason(source,skill,targets,ctx);if(robinReason)return {results:[],hits:0,damage:0,hpDamage:0,criticals:0,blocked:true,error:robinReason};if(skill.robinPursuit)ctx={...ctx,robinTarget:targets[0]};if(root.RemnantMind?.skillReason(source,skill))return {results:[],hits:0,damage:0,hpDamage:0,criticals:0,blocked:true};const tideReason=root.RemnantTide?.castReason(source,skill,skill.kind==='buff'?[recipient]:targets,ctx);if(tideReason)return {results:[],hits:0,damage:0,hpDamage:0,criticals:0,blocked:true,error:tideReason};const tide=root.RemnantTide?.resolve(source,skill,targets,ctx);if(tide)return tide;skill=root.RemnantPsychic?.release(source,skill,targets,ctx)||skill;if(skill.psychicInvalid)return {results:[],hits:0,damage:0,hpDamage:0,criticals:0};if(R.damageTypeOf(skill)){skill=root.RemnantMartial?.release(source,skill)||skill;skill=releaseAttack(source,skill,ctx);}if(skill.rangerTwin||skill.shardWaves)return root.RemnantCaster.resolveSequence(source,skill,targets,ctx);if(skill.returningBlade)return resolveReturningBlade(source,skill,targets,ctx);skill={...skill,castTargetCount:new Set(targets.filter(t=>t&&t.hp>0)).size};if(skill.projectiles||skill.strikes)targets=volleyTargets(skill,targets);const plans=root.RemnantPsychic?.hitPlans(source,skill,targets,ctx)||targets.map(target=>({target,skill})),results=[],castState={},deferLifesteal=plans.length>1||!!skill.fleurTwin;if(R.damageTypeOf(skill)){for(const plan of plans){const target=plan.target,hitSkill=plan.skill;
   if(source.hp<=0)break;
@@ -3386,6 +3455,7 @@ function resolveCastInner(source,skill,targets,ctx,recipient=source){
  // Resolve multi-target healing from the complete hit set before retaliation, just as for a single hit.
  if(deferLifesteal)for(const result of results)if(result.hit&&!result.parried)afterReceived(source,result.target,result.actualByType,ctx,false,skill);
  root.RemnantCarlia?.afterCast(source,skill,results,ctx,castState);
+ if(source.foeType==='riftEye'&&skill.id==='npc-riftEye-focus')root.RemnantNPCSkills.resolveBeam(source,skill,results);
  if(skill.houndOrder&&results[0]?.hit)root.RemnantCompanions?.houndFollowUp(source,skill,results[0].target,ctx);
  return {results,hits:results.filter(r=>r.hit).length,damage:results.reduce((n,r)=>n+r.damage,0),hpDamage:results.reduce((n,r)=>n+r.hpDamage,0),criticals:results.filter(r=>r.critical).length};
 }
@@ -3484,15 +3554,54 @@ ART_SHEETS.beastvale={rows:6,width:768,height:1152,aspect:1};
 ART_SHEETS.tomb={rows:6,width:768,height:1152,aspect:1};
 ['westTamer','westHexer','westBreaker'].forEach((type,i)=>ART_GROUPS[type]=['west',i]);
 ['tideCrab','sandRay','reefSiren','ghostSailor'].forEach((type,i)=>ART_GROUPS[type]=['coast',i]);
+['stormWolf','emberBoar','riftEye','thunderGuard'].forEach((type,i)=>ART_GROUPS[type]=['south',i]);
+ART_SHEETS.south={rows:4,width:768,height:768,aspect:1};
+ART_GROUPS.stoneMother=['stone',0];
+ART_GROUPS.stoneChild=['stone',1];
+ART_SHEETS.stone={rows:2,width:1024,height:512,aspect:2};
 ART_GROUPS.orven=['orven',0];
 ART_SHEETS.orven={rows:1,width:768,height:192,aspect:4};
 ART_SHEETS.coast={rows:4,width:768,height:768,aspect:1};
 ART_SHEETS.west={rows:3,width:768,height:576,aspect:1};
 function artFor(atlas,index){const sheet=ART_SHEETS[atlas];return {atlas,index,...sheet,cols:sheet.cols||4,file:sheet.file||`skill-${atlas}.webp`};}
 function kindFor(actor){return actor.rank==='miniboss'?(actor.archetype||'alpha'):actor.species==='wolf'?'wolf':actor.archetype||actor.id;}
+// Both forms share a slot, balance row and cooldown. Keep per-eye state on the combatant.
+const beamId='npc-riftEye-focus';
+function beamForm(skill,ready){
+ return {...skill,annihilation:ready,name:ready?'Tia Hủy Diệt':'Tia Hội Tụ',
+  shape:ready?'cone':'line',angle:ready?Math.PI/6:undefined,
+  art:{atlas:'south',file:'skill-rift-rays.webp',width:1024,height:512,cols:2,rows:1,index:ready?1:0}};
+}
+function beamAvailable(actor,skill){
+ return skill.annihilation?actor.riftCharges===2&&actor.riftDue===actor.turnCount:actor.riftDue==null;
+}
+function resetBeam(actor,skill){
+ actor.riftCharges=0;delete actor.riftDue;
+ actor.cooldowns[beamId]=R.createCooldown(actor.turnCount,skill.cd);
+ if(actor.kit)actor.kit=actor.kit.map(s=>s.id===beamId?beamForm(s,false):s);
+}
+function expireBeam(actor){
+ if(actor.riftDue!=null&&actor.turnCount>=actor.riftDue){
+  const beam=(actor.kit||kit(actor)).find(s=>s.id===beamId);
+  if(beam)resetBeam(actor,beam);
+ }
+}
+function resolveBeam(actor,skill,results){
+ if(skill.annihilation){resetBeam(actor,skill);return;}
+ const hits=new Set(results.filter(r=>r.hit).map(r=>r.target));
+ actor.riftCharges=Math.min(2,(actor.riftCharges||0)+hits.size);
+ if(actor.riftCharges===2){
+  actor.riftDue=actor.turnCount+1;
+  delete actor.cooldowns[beamId];
+  if(actor.kit)actor.kit=actor.kit.map(s=>s.id===beamId?beamForm(s,true):s);
+ }
+}
 function kit(actor){
  const kind=kindFor(actor),[atlas,row]=ART_GROUPS[kind]||ART_GROUPS.guard;
- return reviseKit(actor,buildKit(actor)).map((skill,index)=>({...skill,cost:(skill.cost||0)*5,art:artFor(atlas,row*4+index)}));
+ return reviseKit(actor,buildKit(actor)).map((skill,index)=>{
+  const s={...skill,cost:(skill.cost||0)*5,art:artFor(atlas,row*4+index)};
+  return s.id===beamId?beamForm(s,actor.riftCharges===2):s;
+ });
 }
 function buildKit(actor){
  const lv=actor.level||1,n=lv-1,kind=kindFor(actor),type=actor.damageType||'physical',attr=type==='magic'?'innerPower':'strength',scale=actor.damageScale||1;
@@ -3502,6 +3611,30 @@ function buildKit(actor){
  const withFist=(skill,portion=.23)=>({...skill,physical:{min:{innerPower:portion*scale},max:{innerPower:(portion+.07)*scale}}});
  const shield=(id,name,flat,ratio,cost,cd)=>({id:`npc-${kind}-${id}`,name,icon:'◇',activation:'active',kind:'self',type:'bonus',range:0,cost,cd,
   shieldFlat:flat,shieldHealth:ratio,shieldTurns:2});
+ if(kind==='stormWolf')return [{...basic,name:'Nanh Sét'},
+  hit('claw','Trảo Phóng Điện','ϟ',1.5,4,2,6,12,{type:'electricShock',turns:1,chance:40,power:.25}),
+  {...hit('pounce','Lôi Ảnh Vồ','♞',3.8,5,4,8,14,{type:'slow',turns:1,chance:35,power:.25}),teleportToTarget:true,leap:true},
+  {...buff('howl','Tru Gọi Giông','☾',{type:'npcFury',name:'Tru Gọi Giông',turns:2,power:.15}),cd:4}];
+ if(kind==='emberBoar')return [{...basic,name:'Nanh Cong'},
+  {...hit('charge','Húc Vỡ Trận','➤',3.6,5,4,8,14,{type:'stun',turns:1,chance:30}),teleportToTarget:true,leap:true},
+  {...hit('stomp','Giậm Đất','✹',0,4,4,5,11,{type:'offBalance',turns:2,chance:40,power:.2}),kind:'area',radius:1.8},
+  {...buff('armor','Giáp Huyết Mộc','◇',{type:'armorWard',name:'Giáp Huyết Mộc',turns:2,power:.2}),cd:4}];
+ if(kind==='riftEye')return [{...basic,name:'Hư Không Đạn'},
+  {...hit('rain','Mưa Tinh Thể','✦',4.5,5,4,6,12,{type:'slow',turns:1,chance:40,power:.25}),kind:'area',radius:1.6},
+  {...hit('focus','Tia Hội Tụ','◈',3.5,4,2,5,10),kind:'area',width:1,riftMissing:.1},
+  shield('ward','Màn Pha Lê',25,.1,4,6)];
+ if(kind==='thunderGuard')return [{...basic,name:'Thiết Thủ'},
+  {...hit('slam','Lôi Chấn','✹',0,4,4,7,14,{type:'stun',turns:1,chance:30}),kind:'area',radius:1.8},
+  {...hit('bolt','Song Lôi','ϟ',3.5,5,4,8,13,{type:'electricShock',turns:1,chance:45,power:.25}),kind:'area',shape:'line',width:1},
+  shield('core','Lõi Lôi Tháp',30,.12,4,6)];
+ if(kind==='stoneMother')return [{...basic,name:'Thạch Quyền'},
+  {...hit('slam','Chấn Địa','✹',0,6,4,14,22,{type:'stun',turns:1,chance:35},1.06),kind:'area',radius:2.2},
+  hit('rock','Ném Cự Thạch','◆',4,5,2,12,18,{type:'offBalance',turns:2,chance:40,power:.2}),
+  shield('core','Tâm Thạch',38,.075,5,6)];
+ if(kind==='stoneChild')return [{...basic,name:'Cú Đấm Đá'},
+  {...hit('rush','Lăn Xả','➤',3.2,4,4,6,10,{type:'offBalance',turns:1,chance:30,power:.2}),teleportToTarget:true,leap:true},
+  {...hit('slam','Đá Nhọn','✹',0,4,4,4,9,{type:'slow',turns:1,chance:35,power:.25}),kind:'area',radius:1.5},
+  {...buff('armor','Da Đá','◇',{type:'armorWard',name:'Da Đá',turns:2,power:.2}),cd:4}];
  if(kind==='orven')return [
   {...basic,name:'Đao Đoạt Hồn'},
   {...hit('anchor','Neo Đắm Tàu','⚓',3.5,4,4,10,16,{type:'pull',chance:45,fixedDistance:1.5,meleeRange:1.5},1.03),kind:'area',shape:'cone',angle:Math.PI/2},
@@ -3671,6 +3804,11 @@ function mawlesKit(actor){const k=kindFor(actor),K=actor.damageScale||1,magic=k=
  return [hit('attack','Phi Thạch',4,0,0,.85,1),hit('spear','Ném Lao Nhọn',4,2,2,.925,1.075,{status:{type:'armorBreak',turns:2,chance:25,power:.2,requiresHit:true}}),hit('banana','Đặc Sản Hầu Gia',4,4,3,.9,1,{status:{type:'offBalance',turns:2,chance:35,power:.2,requiresHit:true}}),bonus('stride','Thân Pháp Nhanh Nhẹn',4,4,{npcDash:2,buffs:[{type:'npcStats',name:'Thân Pháp',turns:2,statFlat:{speed:.5,critChance:10},statPercent:{evasion:.15}}]})];
 }
 function prepareAttack(source,target,skill,ctx,{preview=false}={}){if(!source.foeType&&!skill.memoryCopy)return skill;let out={...skill};if(out.pierceProc){out={...out,npcPierceBonus:(!preview&&(ctx.random||Math.random)()*100<out.pierceProc.chance?out.pierceProc.power:0)};}
+ if(out.annihilation){
+  const bonus=Math.max(0,target.maxhp-target.hp)*out.riftMissing;
+  const add=part=>({...part,base:(part.base||0)+bonus});
+  out.magic={min:add(out.magic.min),max:add(out.magic.max)};
+ }
  if(out.secondaryMissing){const n=Math.max(out.secondaryMissing.minimum,(target.maxhp-target.hp)*out.secondaryMissing.ratio);out.secondary={type:'magic',min:n,max:n};}
  if(source.buffs?.npcPredator)out.targetHealthDamage=(out.targetHealthDamage||0)+source.buffs.npcPredator.healthRatio*(source.damageScale||1);return out;}
 function onHit(source,target,skill,ctx){
@@ -3704,6 +3842,12 @@ function utility(source,skill,target,ctx){
  for(const ally of recipients){if(skill.npcHeal)C.heal(ally,Math.max(skill.npcHeal.minimum,(ally.maxhp-ally.hp)*skill.npcHeal.missingRatio),ctx,{source,kind:'npcHeal'});for(const b of skill.buffs||[])C.applyEffect(source,ally,b,ctx);}return true;
 }
 function body(skill,stats){if(!stats.foeType&&!skill.id.startsWith('npc-')&&!skill.memoryCopy)return '';const out=[];if(skill.vengeance)out.push(`Mỗi đồng minh bị hạ tăng ${R.round2(skill.vengeance.strength*100)}% Sức mạnh và ${skill.vengeance.critChance} điểm % Tỉ lệ chí mạng đến hết giao tranh.`);
+ else if(skill.id===beamId){
+  const extra=R.round2(skill.riftMissing*100);
+  out.push(skill.annihilation
+   ?`Quét hình nón 30°, gây thêm Sát thương Phép bằng ${extra}% Máu đã mất của từng mục tiêu. Chỉ dùng được trong lượt kế tiếp. Bỏ lỡ vẫn phải hồi chiêu.`
+   :`Mỗi mục tiêu trúng tia cho 1 tầng (${stats.riftCharges||0}/2). Đủ 2 tầng, hồi ngay và đổi thành Tia Hủy Diệt chỉ trong lượt kế tiếp. Quét hình nón 30°, gây thêm Sát thương Phép bằng ${extra}% Máu đã mất của từng mục tiêu.`);
+ }
  else if(skill.id==='npc-westBreaker-rage')out.push(`Đánh trúng tích 1 tầng trong ${skill.turns} lượt. Đủ 3 tầng, đòn trúng kế tiếp chắc chắn chí mạng.`);
  else if(skill.westDrain)out.push(`Khi trúng có ${skill.westDrain.chance}% hút ${R.round2(skill.westDrain.ratio*100)}% Năng lượng hiện tại.`);
  else if(skill.woundedVamp!=null)out.push(`Nhận thêm tối đa ${skill.woundedVamp}% Hút máu toàn phần theo Máu đã mất.`);
@@ -3724,7 +3868,9 @@ function companionEquipment(build){
 }
 function companion(id){const build=COMPANIONS[id];if(!build)return null;const P=root.RemnantProgression,C=root.RemnantCombat,items=companionEquipment(build),p={classId:build.classId,level:build.level,ranks:build.ranks,equipment:Object.fromEntries(items.map(item=>[item.slot,item.id])),gearCounts:Object.fromEntries(items.map(item=>[item.id,1]))};
  const actor=C.makeActor(P.characterStats(p),{id,name:build.name,classId:build.classId,role:build.role+' · Đồng minh',level:build.level,team:'hero',equipmentItems:items,archetype:'guard',range:1.5,icon:R.CLASSES[build.classId].icon,x:3.5,y:7.5});actor.kit=[R.basicAttack(build.classId),...build.skills.map(id=>P.abilityFor(p,id))];actor.basic=actor.kit[0];return actor;}
-function usable(actor,skill){return !root.RemnantPsychic?.reason(actor,skill,{})&&!actor.statuses.madness&&!actor.statuses.fear&&!root.RemnantMind?.skillReason(actor,skill)&&!(skill.type==='bonus'&&actor.statuses.mindFatigue)&&skill.activation!=='passive'&&!((skill.id==='attack'||skill.psychicFollow)&&actor.statuses.disarm)&&actor.hp>0&&!incapacitated(actor)&&(!actor.statuses.silence||skill.id==='attack'||skill.psychicFollow||skill.activation==='item')&&(!skill.minHealthRatio||actor.hp/actor.maxhp>skill.minHealthRatio)&&(!skill.hpCost||actor.hp>Math.max(1,Math.floor(actor.maxhp*skill.hpCost)))&&(skill.type==='bonus'?actor.bonus&&!actor.statuses.paralysis&&!actor.statuses.electricShock:actor.action)&&actor.mana>=root.RemnantCombat.skillCost(actor,skill)&&!R.cooldownRemaining(actor.cooldowns?.[skill.id],actor.turnCount);}
+function usable(actor,skill){
+ if(skill.id===beamId&&!beamAvailable(actor,skill))return false;
+ return !root.RemnantPsychic?.reason(actor,skill,{})&&!actor.statuses.madness&&!actor.statuses.fear&&!root.RemnantMind?.skillReason(actor,skill)&&!(skill.type==='bonus'&&actor.statuses.mindFatigue)&&skill.activation!=='passive'&&!((skill.id==='attack'||skill.psychicFollow)&&actor.statuses.disarm)&&actor.hp>0&&!incapacitated(actor)&&(!actor.statuses.silence||skill.id==='attack'||skill.psychicFollow||skill.activation==='item')&&(!skill.minHealthRatio||actor.hp/actor.maxhp>skill.minHealthRatio)&&(!skill.hpCost||actor.hp>Math.max(1,Math.floor(actor.maxhp*skill.hpCost)))&&(skill.type==='bonus'?actor.bonus&&!actor.statuses.paralysis&&!actor.statuses.electricShock:actor.action)&&actor.mana>=root.RemnantCombat.skillCost(actor,skill)&&!R.cooldownRemaining(actor.cooldowns?.[skill.id],actor.turnCount);}
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const incapacitated=unit=>unit.statuses.stun||unit.statuses.freeze||unit.statuses.goldBind;
 const canReposition=unit=>!incapacitated(unit)&&R.effectiveStat(unit,'speed')>0;
@@ -3808,6 +3954,8 @@ function attackPlan(unit,observers,ctx,{visible=()=>true,landingNear=()=>null,lo
     score+=root.RemnantBruno?.aiValue(unit,victim,skill,ctx)||0;
     if((skill.drain||skill.npcHitHeal)&&unit.hp<unit.maxhp*.72&&!unit.statuses.disease)score+=chance*2.5;
    }
+   if(skill.annihilation)score+=1000;
+   else if(skill.id===beamId)score+=targets.length+(targets.length+(unit.riftCharges||0)>=2?8:2);
    if(landing)score+=gap>(unit.basic?.range??unit.range)+.05?5.5:-3;
    score+=root.RemnantRobin?.attackValue(unit,skill,targets,{...ctx,castPoint:point})||0;score+=root.RemnantCarlia?.attackValue(unit,skill,targets,ctx)||0;score+=root.RemnantTide?.attackValue(unit,skill,targets,ctx)||0;
    if(skill.id!=='attack'){
@@ -3919,7 +4067,7 @@ function supportPlan(unit,all,enemies,attack,visible,dashFrom,summonNear,ctx={})
  return best;
 }
 function spend(actor,skill,ctx={}){root.RemnantCombat.paySkillCost(actor,skill,ctx);actor[skill.type==='bonus'?'bonus':'action']=false;if(skill.cd)actor.cooldowns[skill.id]=R.createCooldown(actor.turnCount,skill.cd);}
-root.RemnantNPCSkills= {kit,prepareAttack,onHit,afterDeath,stat,multiplier,utility,body,ART_GROUPS,ART_SHEETS,artFor,COMPANIONS,companion,usable,spend,actionSkills,areaAims,energyReservation,repositionCandidates,positionIntent,attackPlan,supportPlan,canReposition};
+root.RemnantNPCSkills= {kit,expireBeam,resolveBeam,beamAvailable,prepareAttack,onHit,afterDeath,stat,multiplier,utility,body,ART_GROUPS,ART_SHEETS,artFor,COMPANIONS,companion,usable,spend,actionSkills,areaAims,energyReservation,repositionCandidates,positionIntent,attackPlan,supportPlan,canReposition};
 })(globalThis);
 
 ;
@@ -6524,7 +6672,34 @@ root.RemnantFriends={create,rankInfo};
 (function(root){
 'use strict';
 const $=s=>document.querySelector(s),esc=v=>root.RemnantRules.escapeHTML(String(v));
-const errors={device:'Cơ chế chưa sẵn sàng.',guard:'Hãy hạ nhóm bảo vệ trước.',card:'Cần 1 Thẻ nhân viên từ phòng Trung tâm.',chest:'Cần ở gần rương đã mở khóa và ngoài giao chiến.',busy:'Người chơi đang bận hoặc chưa vào bản đồ.',level:'Chưa đủ cấp hoặc đang ở trong phụ bản.',dungeon:'Phụ bản chưa được hỗ trợ.',ready:'Cần ít nhất hai người, tất cả online và sẵn sàng.',full:'Tổ đội đã đủ 5 người.',expired:'Lời mời đã hết hạn.',changed:'Trạng thái phòng đã thay đổi.',build:'Không đọc được thông tin nhân vật.'};
+const errors={cooldown:'Boss chưa hồi sinh cho tất cả thành viên.',closed:'Orven chỉ xuất hiện từ 19:00 đến trước 07:00.',distance:'Trưởng nhóm cần đứng gần Boss.',device:'Cơ chế chưa sẵn sàng.',guard:'Hãy hạ nhóm bảo vệ trước.',card:'Cần 1 Thẻ nhân viên từ phòng Trung tâm.',chest:'Cần ở gần rương đã mở khóa và ngoài giao chiến.',busy:'Người chơi đang bận hoặc chưa vào bản đồ.',level:'Chưa đủ cấp hoặc đang ở trong phụ bản.',dungeon:'Phụ bản chưa được hỗ trợ.',ready:'Cần ít nhất hai người, tất cả online và sẵn sàng.',full:'Tổ đội đã đủ 5 người.',expired:'Lời mời đã hết hạn.',changed:'Trạng thái phòng đã thay đổi.',build:'Không đọc được thông tin nhân vật.'};
+// Boss fights keep their authored levels and rewards. The extra guards are combat-only.
+const scales={2:[1.7,1.9,1.1,1.05,1.1],3:[2.35,2.7,1.2,1.1,1.2],4:[3,3.5,1.3,1.15,1.3],5:[3.65,4.3,1.4,1.2,1.4]};
+const extraGuards=n=>n>=5?2:n>=3?1:0;
+function reinforce(zone,pack,n){
+ const bossType=zone.dungeon?.boss||pack.members[0].type;
+ const guards=pack.members.filter(m=>m.type!==bossType);
+ if(!guards.length){
+  const fallback=zone.encounters.find(e=>!e.miniboss&&e.members[0].type!==bossType)?.members[0].type;
+  if(fallback)guards.push({type:fallback,level:pack.members[0].level});
+ }
+ const members=pack.members.slice();
+ for(let i=0;guards.length&&i<extraGuards(n);i++)members.push({...guards[i%guards.length],reinforcement:true});
+ return {...pack,members};
+}
+function bossEncounter(room){
+ const W=root.RemnantWorld,z=W.ZONES[room.dungeon],pack=W.MINIBOSSES[z.id];
+ const arenaId=pack.arenaId||root.RemnantArenas.chooseForZone(z.id,()=>((room.seed+room.fight)%100)/100);
+ return {...reinforce(z,pack,room.size||room.members.length),party:true,zoneId:z.id,zoneName:z.name+' · Tổ đội',arenaId};
+}
+function scaleStats(stats,n,boss){
+ const [hp,bossHP,attack,defense]=scales[n];
+ stats.hp=stats.health=Math.round(stats.health*(boss?bossHP:hp));
+ for(const key of ['armor','magicResist'])stats[key]*=defense;
+ stats.resist=stats.magicResist;
+ stats.damageScale=(stats.damageScale??1)*attack;
+ return stats;
+}
 function dungeonLevel(room){
  return room.level||Math.round(room.members.reduce((sum,m)=>sum+Number(m.team.level),0)/room.members.length);
 }
@@ -6544,8 +6719,12 @@ function create(b){
   const avatar=a=>root.RemnantActors.combatPortrait(a);
   const lead=room?.members[0],me=self(),invite=invites[0];
   const map=root.RemnantWorld.ZONES[room?.dungeon||invite?.dungeon],title=map?.name||'Cần cập nhật game',min=map?.minLevel||1;
+  const boss=root.RemnantWorld.MINIBOSSES[map?.id],count=room?.members.length||invite?.size||1;
+  const bossName=boss&&root.RemnantWorld.encounterLabel(boss).text;
   bar.hidden=!b.active()||(!room&&!invite);
   bar.textContent=offline?'Đang kết nối lại…':!room?'✉ Lời mời tổ đội':room.phase==='lobby'?'⚑ Tổ đội · '+room.members.length+'/5':room.phase==='battle'?(room.mine?'Lượt của bạn':room.members.find(m=>room.actor?.startsWith(room.members.indexOf(m)+':'))?.handle||'Giao chiến')+' · '+Math.max(0,room.seconds||0)+'s':'⚑ '+title+' · '+room.stage+'/'+room.total+' · '+(room.leader?'Trưởng nhóm':'Theo đội');
+  if(boss&&room?.phase==='map')bar.textContent='⚑ Kết thúc · Rời đội';
+  if(room?.phase==='battle'&&!room.actor)bar.textContent=room.loadingUntil?'Đang tải trận':'Đang giao chiến';
   if(room?.check&&!offline){
    const vote=room.check,ready=room.members.filter(m=>m.ready).length;
    const remaining=Math.max(0,Math.ceil((vote.until-room.now)/1000));
@@ -6570,15 +6749,16 @@ function create(b){
   if(key===shown&&!force)return;shown=key;
   function card(m,i){
    if(!m)return '<article class="empty-seat"><strong>＋</strong>Vị trí trống</article>';
-   const ready=m.ready&&(!running()||room.check),t=m.team,p=root.RemnantRanked.rivalFromSnapshot(m)?.profile;
+   const ready=m.ready&&(!running()||room.check),t=m.team,p=root.RemnantRanked.rivalFromSnapshot(m,1)?.profile;
    return `<article class="${ready?'is-ready':''}"><small>${!i?'♛ TRƯỞNG NHÓM':'THÀNH VIÊN'}${m.self?' · BẠN':''}</small><div class="party-face">${avatar(t)}</div><b>${esc(m.handle)}</b><span>${esc(t.classId)} · Lv.${Number(t.level)}</span><span>${esc(root.RemnantCompanions.CATALOG[t.companion?.id]?.name||'Không có Đồng hành')}</span><strong>${!m.online?'Mất kết nối':ready?'✓ Sẵn sàng':room.check?'Chờ xác nhận':running()?'Trong đội':'Đang chuẩn bị'}</strong>${p?`<details><summary>Trang bị & kỹ năng</summary>${root.RemnantProgression.equippedItems(p).map(g=>esc(g.name)).join(' · ')}<hr>${p.loadout.filter(Boolean).map(id=>esc(root.RemnantProgression.abilityFor(p,id)?.name)).join(' · ')}<hr>${(root.RemnantCompanions.makeActor(p,t.companion?.id||'')?.activeSkills||[]).filter(Boolean).map(s=>esc(s.name)).join(' · ')}</details>`:''}</article>`;
   }
-  dialog.innerHTML=`<header><div><small>PHỤ BẢN TỔ ĐỘI  /  LV.${min}+</small><h2>${esc(title)}</h2></div>${button('close','×')}</header>`+
+  dialog.innerHTML=`<header><div><small>${boss?'BOSS THÁM HIỂM · '+esc(title):'PHỤ BẢN TỔ ĐỘI'} / LV.${min}+</small><h2>${esc(bossName||title)}</h2></div>${button('close','×')}</header>`+
+   (boss?`<p class="party-hunt">Tối đa 5 người · Mỗi người 1 Đồng Hành · 30 giây/lượt<br>${count>1?'Máu Boss ×'+scales[count][1]+' · '+(boss.members.length-1+extraGuards(count))+' quái phụ':(boss.members.length-1)+' quái phụ · Đội 3–4 người thêm 1, đội 5 người thêm 2'} · Thưởng riêng từng người</p>`:'')+
    (!room?invite?`<p><b>${esc(invite.name)}</b> mời bạn vào đội · ${invite.size}/5</p><footer>${button('decline','Từ chối',invite.id)}${button('join','Chấp nhận',invite.id)}</footer>`:'<p>Lời mời đã hết hạn.</p>':
    `<div class="party-seats">${[0,1,2,3,4].map(i=>card(room.members[i],i)).join('')}</div>
    ${room.leader&&!running()&&room.members.length<5?`${button('picker',picking?'Đóng danh sách':'＋ Mời bạn bè')}<div class="party-friends" ${picking?'':'hidden'}>${friends.map(f=>`<div>${esc(f.handle)} · Lv.${Number(f.level)} ${button('invite',f.battle?'Đang giao chiến':'Mời',f.handle,f.battle||f.level<min)}</div>`).join('')||'Không có bạn bè khả dụng.'}</div>`:''}
-   <p>${running()?'Cấp quái cố định · Lv.'+(dungeonLevel(room)):'Cấp quái dự kiến · Lv.'+dungeonLevel(room)+' · Trung bình cấp người chơi · 30 giây/lượt'} · ${esc(lead.handle)} dẫn đường</p>
-   <footer>${!running()||room.leader||room.abandoned||room.stage===room.total?button('leave',room.stage!==room.total&&(room.leader||room.abandoned)?'Giải tán':'Rời đội'):''}${running()?button('close','Tiếp tục'):me.ready?button('edit','Hủy sẵn sàng'):button('config','Đổi Đồng hành')+button('ready','Sẵn sàng')}${room.leader&&!running()?button('start','Bắt đầu','',room.members.length<2||!room.members.every(m=>m.ready&&m.online)):''}</footer>`);
+   <p>${boss?(room.phase==='map'?'Trận đấu đã kết thúc.':running()?'Đang giao chiến.':'Tất cả sẵn sàng để trưởng nhóm bắt đầu.'):running()?'Cấp quái cố định · Lv.'+(dungeonLevel(room)):'Cấp quái dự kiến · Lv.'+dungeonLevel(room)+' · Trung bình cấp người chơi · 30 giây/lượt'}${boss?'':' · '+esc(lead.handle)+' dẫn đường'}</p>
+   <footer>${boss&&room.phase==='map'?button('leave','Rời đội'):!running()||room.leader||room.abandoned||room.stage===room.total?button('leave',room.stage!==room.total&&(room.leader||room.abandoned)?'Giải tán':'Rời đội'):''}${running()?(boss&&room.phase==='map'?'':button('close','Tiếp tục')):me.ready?button('edit','Hủy sẵn sàng'):button('config','Đổi Đồng hành')+button('ready','Sẵn sàng')}${room.leader&&!running()?button('start','Bắt đầu','',room.members.length<2||!room.members.every(m=>m.ready&&m.online)):''}</footer>`);
  }
  function sync(op='sync',extra={}){
   const job=async()=>{
@@ -6604,10 +6784,12 @@ function create(b){
    if(!room&&data.invites.some(i=>!invites.some(prev=>prev.id===i.id)))root.RemnantSFX?.cue('partyPing');
    invites=data.invites;
    if(!room&&old){dialog.close();if(old.phase!=='lobby')b.exit();b.notify('Đã rời tổ đội.');}
+   if(op==='create')picking=!!room?.boss;
    if(op==='invite'){b.notify('Đã gửi lời mời.');picking=false;}
    if(op==='create'||op==='join'||!old&&room?.phase==='lobby'||!room&&invites[0]&&was?.id!==invites[0].id&&!info.battle&&!root.RemnantWorld.ZONES[info.zone]?.dungeon)open();
    if(op==='decline'&&!invites.length)dialog.close();
    if(running()&&(!old||old.phase==='lobby'))dialog.close();
+   if(room?.boss&&room.phase==='lobby'&&old?.phase==='battle')open();
    if(old?.check&&!room?.check){
     dialog.close();shown='';
     if(room?.phase==='map')b.notify('Đã hủy giao chiến. Trưởng nhóm có thể chọn lại bãi quái.');
@@ -6639,7 +6821,8 @@ function create(b){
   if(op==='picker'){picking=!picking;return draw(true);}
   if(op==='close')return dialog.close();
   if(op==='config'){dialog.close();return b.config();}
-  if(op==='leave'&&running()&&room.stage!==room.total&&(room.leader||room.abandoned)&&!confirm('Kết thúc phụ bản cho toàn đội?'))return;
+  if(op==='leave'&&room?.boss&&room.phase==='battle'&&!confirm('Dừng trận Boss cho cả đội? Không ai nhận thưởng.'))return;
+  if(op==='leave'&&running()&&!room.boss&&room.stage!==room.total&&(room.leader||room.abandoned)&&!confirm('Kết thúc phụ bản cho toàn đội?'))return;
   if(op==='join'&&!b.available(invites.find(i=>i.id===target)?.dungeon))return;
   act(op,['join','decline'].includes(op)?{room:target}:{target});
  };
@@ -6688,7 +6871,7 @@ function create(b){
  }
  return {start,act,open,positions,paint,paintBattle,available:b.available,get room(){return room;},get running(){return !!running();},get locked(){return running()||self()?.ready;},get follower(){return running()&&!room.leader;},get mine(){return room?.mine&&!offline;},get commands(){return commands;},get near(){return near;}};
 }
-root.RemnantParty={create,dungeonLevel};
+root.RemnantParty={scales,extraGuards,reinforce,bossEncounter,scaleStats,create,dungeonLevel};
 })(globalThis);
 
 ;
@@ -7217,9 +7400,9 @@ const RESOURCES={wood:{name:'Que gỗ',icon:'╱',color:'#a58655'},sandal:{name:
 const MATERIAL_RARITIES=['Common','Uncommon','Rare','Epic','Legendary'];
 const MATERIAL_FAMILIES={wood:'Gỗ công nghiệp',sandal:'Đàn Mộc',stone:'Đá công nghiệp',copper:'Đồng Thỏi',hide:'Da cứng',gem:'Ngọc tinh chế','fine-hide':'Da Tinh Xảo','water-spirit':'Thủy Linh Thạch'};
 const COOKING_MATERIALS={
-"lemon":{"name": "Chanh", "icon": "◇", "color": "#c6c88f", "requiredLevel": 40, "description": "Thu từ cây chanh ở Đồng Hoang Veyrath."},"lemon-leaf":{"name": "Lá Chanh", "icon": "◇", "color": "#c6c88f", "requiredLevel": 40, "description": "Thỉnh thoảng nhận được khi hái chanh ở Đồng Hoang Veyrath."},"juniper":{"name": "Quả Bách Xù", "icon": "◇", "color": "#c6c88f", "requiredLevel": 40, "description": "Thu từ bụi bách xù ở Đồng Hoang Veyrath."},"grapes":{"name": "Quả Nho", "icon": "◇", "color": "#c6c88f", "requiredLevel": 40, "description": "Thu từ bụi nho ở Đồng Hoang Veyrath."},"forest-mushroom":{"name": "Nấm Rừng", "icon": "◇", "color": "#c6c88f", "requiredLevel": 40, "description": "Thu từ bụi nấm ở Đồng Hoang Veyrath."},"dried-fruit":{"name": "Quả Khô", "icon": "◇", "color": "#c6c88f", "requiredLevel": 40, "description": "Chế biến từ 3 Quả Bách Xù và 3 Quả Nho tại bếp."},
- 'mineral-salt':{name:'Muối khoáng',icon:'◇',color:'#e8e1d1',description:'Gia vị nấu ăn. Có thể nhận thêm khi khai thác Đá hoặc Quặng đồng.'},
- 'energy-herb':{name:'Ích khí thảo',icon:'❧',color:'#86cdb0',description:'Dược liệu chế thuốc Năng lượng. Có thể nhận khi nhặt Gỗ, Thô Mộc hoặc đánh một số loài quái.'},
+"lemon":{"name": "Chanh", "icon": "◇", "color": "#c6c88f", "requiredLevel": 40, "description": "Hái từ cây chanh ở Đồng Hoang Veyrath hoặc thu từ thủy thủ và thuyền trưởng."},"lemon-leaf":{"name": "Lá Chanh", "icon": "◇", "color": "#c6c88f", "requiredLevel": 40, "description": "Thỉnh thoảng nhận được khi hái chanh ở Đồng Hoang Veyrath."},"juniper":{"name": "Quả Bách Xù", "icon": "◇", "color": "#c6c88f", "requiredLevel": 40, "description": "Thu từ bụi bách xù ở Đồng Hoang Veyrath."},"grapes":{"name": "Quả Nho", "icon": "◇", "color": "#c6c88f", "requiredLevel": 40, "description": "Thu từ bụi nho ở Đồng Hoang Veyrath."},"forest-mushroom":{"name": "Nấm Rừng", "icon": "◇", "color": "#c6c88f", "requiredLevel": 40, "description": "Hái ở Đồng Hoang Veyrath hoặc thu từ Nanh Huyết Mộc và Hư Không Nhãn."},"dried-fruit":{"name": "Quả Khô", "icon": "◇", "color": "#c6c88f", "requiredLevel": 40, "description": "Chế biến từ 3 Quả Bách Xù và 3 Quả Nho tại bếp."},
+ 'mineral-salt':{name:'Muối khoáng',icon:'◇',color:'#e8e1d1',description:'Khai thác Đá, Quặng đồng, Dạ Nguyệt Thạch hoặc hạ Cua Thiết Giáp, Hộ Vệ Lôi Tháp.'},
+ 'energy-herb':{name:'Ích khí thảo',icon:'❧',color:'#86cdb0',description:'Dùng để chế thuốc Năng lượng và pha Trà Gừng. Thu từ Que gỗ, Thô Mộc, Huyết Mộc Thô và một số loài quái.'},
  'healing-herb':{name:'Hồi xuân thảo',icon:'❧',color:'#d2c8b3',description:'Dược liệu chế thuốc hồi Máu. Thu được từ một số loài quái.'},
  potato:{name:'Khoai tây',icon:'●',color:'#dfc48a',description:'Nguyên liệu nấu ăn, thu thập trên mặt đất.'},
  carrot:{name:'Cà rốt',icon:'▼',color:'#efa366',description:'Nguyên liệu nấu ăn, thu thập trên mặt đất.'},
@@ -7229,9 +7412,9 @@ const COOKING_MATERIALS={
  'rice-grain':{name:'Hạt Gạo',icon:'◦',color:'#eee4c7',description:'Nguyên liệu nấu ăn. Chế biến từ 10 Lúa tại bếp.'},
  flour:{name:'Bột Mì',icon:'◇',color:'#eee0bd',description:'Nguyên liệu nấu ăn. Chế biến từ 5 Lúa và 2 Muối khoáng tại bếp.'},
  'bird-meat':{name:'Thịt điểu',icon:'▰',color:'#edb8a2',description:'Nguyên liệu nấu ăn, thu được từ dơi và các loài chim.'},
- fish:{name:'Cá tươi',icon:'◁',color:'#a9d7df',description:'Nguyên liệu nấu ăn, có thể thu được từ cua và các đối thủ người đánh cận chiến.'},
+ fish:{name:'Cá tươi',icon:'◁',color:'#a9d7df',description:'Nguyên liệu nấu ăn thu từ cua, cá đuối, mị ngư, thuyền trưởng và một số đối thủ cận chiến.'},
  honey:{name:'Mật ong',icon:'⬡',color:'#efc269',description:'Nguyên liệu nấu ăn, có thể thu được từ Hùng Quái trong Thủy Động, Huyền Báo và Cuồng Sát Điểu ở Bách Thú Cốc.'},
- pepper:{name:'Hạt tiêu',icon:'•',color:'#d6c5a5',description:'Gia vị nấu ăn, có thể nhận thêm khi khai thác Đá hoặc Quặng đồng.'},
+ pepper:{name:'Hạt tiêu',icon:'•',color:'#d6c5a5',description:'Khai thác Đá, Quặng đồng, Dạ Nguyệt Thạch hoặc hạ thủy thủ, thuyền trưởng.'},
  rice:{name:'Lúa',icon:'❧',color:'#e3cd7f',description:'Nguyên liệu nấu ăn, thu thập từ những bụi lúa chín mọc ngoài trời.'},
  corn:{name:'Ngô',icon:'❧',color:'#edcb65',description:'Nguyên liệu nấu ăn, thu thập từ cây ngô mọc ngoài trời.'},
  tomato:{name:'Cà chua',icon:'●',color:'#ee9a81',description:'Nguyên liệu nấu ăn, thu thập từ bụi cà chua chín.'},
@@ -7247,12 +7430,56 @@ const MATERIALS={...RESOURCES,...COOKING_MATERIALS,'fine-hide':{name:'Thô Bì',
 MATERIALS[TOMB_TOKEN]={name:'Lệnh bài Cổ Mộ',icon:'✦',color:'#e6c681',rarity:'Rare',description:'Nhận từ rương và các trận thắng trong Cổ Mộ Lòng Hồ. Dùng để đổi trang bị trấn phái nhóm Lv30 với Sứ Giả Trấn Phái.'};
 MATERIALS[NIGHTMOON_TOKEN]={name:'Ngân Thủy Lệnh Bài',icon:'✧',color:'#d8e8f4',rarity:'Epic',description:'Lệnh bài bạch ngân sáng bóng, khắc biểu tượng kỳ bí và có dây tua rua ở đuôi. Dùng để đổi trang bị trấn phái nhóm Lv50 với Sứ Giả Trấn Phái.'};
 for(const [family,icon,color]of [['wood','▤','#bc9862'],['sandal','▤','#c19067'],['stone','⬡','#b7c6cb'],['copper','▰','#ce8a5b'],['hide','▱','#c5976c'],['gem','◈','#98c6cb'],['fine-hide','▱','#a9b7c9'],['water-spirit','◈','#84d4e9']])for(let tier=1;tier<=5;tier++){const id=`industrial-${family}-${tier}`;MATERIALS[id]={id,family,tier,rarity:MATERIAL_RARITIES[tier-1],name:`${MATERIAL_FAMILIES[family]} cấp ${tier}`,icon,color};}
+// The atlas and catalogue can ship ahead of the first Lv70 field. Only
+// register playable items once the field exists, including random loot pools.
+const MOON={
+ enabled:false,minLevel:70,maxLevel:105,atlas:'material-moon.webp',
+ families:{stone:'moonstone',wood:'bloodwood',hide:'beast-hide',gem:'void-crystal'},
+ names:{moonstone:'Dạ Nguyệt Tinh Chế',bloodwood:'Huyết Mộc Tinh Chế','beast-hide':'Ma Bì Cao Cấp','void-crystal':'Hư Không Thạch'},
+ residue:{id:'divine-remnant',amount:10,min:1,max:3},
+ items:{}
+};
+{
+ const raw=[
+  ['moonstone','Dạ Nguyệt Thạch','◆','#96b8ff','Khai thác từ mỏ Dạ Nguyệt.',true],
+  ['bloodwood','Huyết Mộc Thô','╱','#ef7872','Thu thập từ thân Huyết Mộc.',true],
+  ['beast-hide','Ma Bì (thô)','▱','#c99bed','Dùng để hợp thành Ma Bì Cao Cấp.'],
+  ['void-crystal','Tinh Thể Hư Không (thô)','◈','#9bdbea','Dùng để hợp thành Hư Không Thạch.'],
+  [MOON.residue.id,'Tàn Dư Thần Tinh','✦','#ffdc88','Hạ Boss Lv70 trở lên nhận 1–3 mỗi người. Cần 10 để chế tạo một trang bị Lv70–105.']
+ ];
+ const art=[];
+ function record(id,data,col,row){
+  MOON.items[id]={id,...data};
+  // Hand-trim each row so the gems never bleed into the leather above.
+  const cuts=[[0,252,501,754,998,1254],[0,250,497,747,1001,1254],[0,252,498,747,997,1254],
+   [0,249,498,747,997,1254],[0,248,496,738,983,1254]][row];
+  const [y,h]=[[0,247],[250,250],[503,246],[755,227],[985,269]][row];
+  art.push({key:'material:'+id,file:MOON.atlas,width:1254,height:1254,rect:[cuts[col],y,cuts[col+1]-cuts[col],h],fit:true});
+ }
+ raw.forEach(([family,name,icon,color,description,gatherable],i)=>{
+  record(family,{name,icon,color,description,rarity:i===4?'Legendary':'Common',gatherable:!!gatherable},i,0);
+  if(i===4)return;
+  for(let tier=1;tier<=5;tier++){
+   record('industrial-'+family+'-'+tier,{family,tier,name:MOON.names[family]+' Lv'+tier,
+    icon,color,rarity:MATERIAL_RARITIES[tier-1]},tier-1,i+1);
+  }
+ });
+ root.RemnantItemArt.registerArt(art);
+}
+function unlockMoonMaterials(){
+ if(MOON.enabled)return;
+ Object.assign(MATERIALS,MOON.items);
+ Object.assign(MATERIAL_FAMILIES,MOON.names);
+ for(const item of Object.values(MOON.items))if(item.gatherable)RESOURCES[item.id]=item;
+ root.RemnantEconomy.registerMoonRecipes(MOON);
+ MOON.enabled=true;
+}
 const FOES={
- wolf:{name:'Sói Irrowa',icon:'♞',role:'Thú săn mồi',kind:'guard',species:'wolf',health:32,growth:6.5,strength:10,powerGrowth:2.1,range:1.5,move:6,armor:7,armorGrowth:.9,magicResist:5,resistGrowth:.8,accuracy:19,evasion:12,agility:12,energy:6,regen:1.8,type:'physical'},
+ wolf:{name:'Sói Irrowa',mapName:'Sói Hoang',icon:'♞',role:'Thú săn mồi',kind:'guard',species:'wolf',health:32,growth:6.5,strength:10,powerGrowth:2.1,range:1.5,move:6,armor:7,armorGrowth:.9,magicResist:5,resistGrowth:.8,accuracy:19,evasion:12,agility:12,energy:6,regen:1.8,type:'physical'},
  bandit:{name:'Cướp rừng',icon:'⚔',role:'Cận chiến',kind:'guard',health:40,growth:8,strength:12,powerGrowth:2.3,range:1.5,move:5,armor:11,armorGrowth:1.2,magicResist:6,resistGrowth:.85,accuracy:21,evasion:7,agility:9,energy:6,regen:1.6,type:'physical'},
  archer:{name:'Cung thủ lưu vong',icon:'➶',role:'Đánh xa',kind:'archer',health:27,growth:6,strength:11,powerGrowth:2.2,range:4.5,move:5,armor:5,armorGrowth:.8,magicResist:7,resistGrowth:1,accuracy:24,evasion:14,agility:12,energy:7,regen:1.9,type:'physical'},
  shaman:{name:'Pháp sư hoang dã',icon:'☽',role:'Pháp thuật',kind:'mage',health:30,growth:6.8,strength:13,powerGrowth:2.4,range:4,move:4.5,armor:4,armorGrowth:.65,magicResist:11,resistGrowth:1.25,accuracy:22,evasion:6,agility:10,energy:8,regen:2.1,type:'magic'},
- alpha:{name:'Vargan — Nanh Vương Irrowa',icon:'♞',role:'Miniboss · Thú săn đầu đàn',kind:'alpha',species:'wolf',rank:'miniboss',bossLevel:5,health:300,strength:42,armor:32,magicResist:20,critChance:12.5,critDamage:130,omniVamp:0,range:1.5,move:6.5,accuracy:25,evasion:13,agility:15,energy:8,regen:1.75,type:'physical'},
+ alpha:{name:'Vargan — Nanh Vương Irrowa',mapName:'Nanh Vương Vargan',icon:'♞',role:'Miniboss · Thú săn đầu đàn',kind:'alpha',species:'wolf',rank:'miniboss',bossLevel:5,health:300,strength:42,armor:32,magicResist:20,critChance:12.5,critDamage:130,omniVamp:0,range:1.5,move:6.5,accuracy:25,evasion:13,agility:15,energy:8,regen:1.75,type:'physical'},
  bat:{minLevel:6,maxLevel:9,name:'Dơi quỷ dị',icon:'◭',role:'Thú bay · Hút máu',kind:'bat',species:'bat',health:25,growth:5.8,strength:9,powerGrowth:1.9,range:1.5,move:7,armor:4,armorGrowth:.7,magicResist:8,resistGrowth:1,accuracy:23,evasion:18,agility:16,energy:7,regen:2,type:'physical'},
  crocodile:{minLevel:6,maxLevel:8,critChance:6.5,name:'Cá sấu nhiễm bệnh',icon:'◆',role:'Cận chiến · Độc bệnh',kind:'crocodile',species:'crocodile',health:44,growth:8.8,strength:13,powerGrowth:2.5,range:1.5,move:5,armor:13,armorGrowth:1.3,magicResist:7,resistGrowth:.9,accuracy:19,evasion:6,agility:7,energy:8,regen:1.9,type:'physical'},
  lumberjack:{minLevel:8,maxLevel:10,name:'Lâm tặc',icon:'⚒',role:'Cận chiến · Rìu chiến',kind:'lumberjack',health:40,growth:8,strength:12,powerGrowth:2.35,range:1.5,move:5.5,armor:10,armorGrowth:1.15,magicResist:7,resistGrowth:.9,accuracy:22,evasion:8,agility:10,energy:7,regen:1.8,type:'physical'},
@@ -7595,16 +7822,99 @@ const FRONTIER_QUEST_POINTS=[
 const frontierGroups=[['thieves-18','Dao găm nơi biên giới','frontierThief',19],['thieves-20','Toán đạo tặc phục kích','frontierThief',20],['thieves-22','Bóng tối sau chiến lũy','frontierThief',22],['infantry-20','Đội bộ binh lạc lối','frontierInfantry',20],['infantry-22','Lưỡi kiếm nơi tiền đồn','frontierInfantry',22],['infantry-24','Bộ binh giữa tro tàn','frontierInfantry',24],['archers-19','Mũi tên nơi biên ải','frontierArcher',19],['archers-21','Xạ binh trên đường tiếp tế','frontierArcher',21],['leopards-22','Bầy báo săn hoang','leopard',22],['leopards-25','Nan vuốt miền biên giới','leopard',25]];
 ZONES.frontier={id:'frontier',name:'Tiền đồn Biên giới',subtitle:'Qua chiến lũy là chiến trường hoang tàn',width:95,height:48,spawn:{x:10,y:45},npcs:[{...COACHES['coach-frontier']},...FRONTIER_NPCS],encounters:[],resources:[],obstacles:[...frontierCamp,...frontierWall],props:frontierProps,fires:[],gate:FRONTIER_GATE,road:frontierRoad,color:'#6f6653'};
 
+// Trace the walkable surface in source pixels once per painting. Foreground
+// silhouettes clip only actors whose feet are north of the landmark's base.
+function paintedTerrain(width,height,pixelsX,pixelsY,trace,silhouettes){
+ const sx=pixelsX/width,sy=pixelsY/height;
+ let mask;
+ function polygon(value,...p){
+  const ys=p.filter((_,i)=>i%2);
+  for(let y=Math.min(...ys);y<=Math.max(...ys);y++){
+   const xs=[];
+   for(let i=0,j=p.length-2;i<p.length;j=i,i+=2){
+    if((p[i+1]>y)!==(p[j+1]>y))xs.push(p[i]+(y-p[i+1])*(p[j]-p[i])/(p[j+1]-p[i+1]));
+   }
+   xs.sort((a,b)=>a-b);
+   for(let i=0;i<xs.length;i+=2)mask.fill(value,y*pixelsX+Math.ceil(xs[i]),y*pixelsX+Math.ceil(xs[i+1]));
+  }
+ }
+ function floorTest(p){
+  if(!mask){mask=new Uint8Array(pixelsX*pixelsY);trace(polygon);}
+  return mask[Math.round(p.y*sy)*pixelsX+Math.round(p.x*sx)]===1;
+ }
+ const fronts=silhouettes.map(([base,...v])=>({base,v,top:Math.min(...v.filter((_,i)=>i%2)),left:Math.min(...v.filter((_,i)=>!(i%2))),right:Math.max(...v.filter((_,i)=>!(i%2)))}));
+ function clipActor(g,p){
+  const x=p.x*sx,y=p.y*sy;
+  for(const {base,v,top,left,right} of fronts){
+   if(x<left-32||x>right+32||y>=base||y<top)continue;
+   g.beginPath();g.rect(0,0,width,height);g.moveTo(v[0]/sx,v[1]/sy);
+   for(let i=2;i<v.length;i+=2)g.lineTo(v[i]/sx,v[i+1]/sy);
+   g.closePath();g.clip('evenodd');
+  }
+ }
+ return {floorTest,clipActor};
+}
+
+// Mawles: the waterline, meadow edges and rock bases follow world-mawles.webp.
+const valleyTerrain=paintedTerrain(85,48,1672,941,polygon=>{
+ polygon(1,14,464,80,408,217,382,365,377,454,348,566,303,645,277,704,255,734,218,
+  724,182,668,155,720,136,792,133,837,119,842,104,881,104,899,132,1001,128,
+  1080,84,1193,76,1310,107,1437,166,1536,201,1473,268,1492,307,1587,297,1541,368,
+  1592,411,1522,475,1604,561,1542,634,1652,721,1654,792,1556,836,1454,861,
+  1345,807,1231,840,1143,847,1021,882,800,896,674,843,466,890,362,844,286,792,
+  135,723,110,667,47,627,14,538);
+ const rock=(...points)=>polygon(0,...points);
+ rock(932,244,963,223,1012,223,1047,249,1004,268,947,262);
+ rock(721,368,752,347,784,354,777,378,732,388);
+ rock(1074,400,1117,362,1160,351,1234,353,1263,388,1228,424,1142,429);
+ rock(252,482,281,461,345,478,370,502,329,517,286,497);
+ rock(599,577,625,557,656,561,678,586,645,598,610,592);
+ rock(502,701,531,669,606,659,638,694,609,730,532,724);
+ rock(1022,774,1051,741,1137,739,1173,763,1143,793,1067,804);
+ rock(1328,539,1367,511,1400,510,1421,539,1405,565,1341,553);
+},[
+ [259,947,241,958,222,980,225,994,216,1015,224,1031,247,994,254],
+ [376,726,372,738,348,767,338,782,360,756,372],
+ [403,1094,383,1108,351,1141,334,1155,345,1218,331,1233,342,1252,385,1200,402,1149,393],
+ [502,263,479,275,455,300,458,310,475,349,466,371,494,330,504],
+ [586,610,579,622,557,649,552,669,577,660,586],
+ [717,513,695,521,671,551,650,600,641,621,654,635,690,602,714],
+ [789,1033,770,1056,729,1099,716,1146,718,1163,756,1134,771,1076,790],
+ [545,1343,529,1354,505,1381,494,1395,499,1417,535,1397,546]
+]);
 const MAWLES_QUEST_POINTS=[
  {id:'mawles-water',group:'water',name:'Mẫu nước hồ sen',x:24,y:18,prop:'lotus',action:'Lấy mẫu nước',description:'Những hạt sáng tím lắng dưới cánh sen. Thu một mẫu nước để Simon đối chiếu.'},
  {id:'mawles-pollen',group:'water',name:'Phấn hoa trên bờ hồ',x:37,y:17,prop:'flowers',action:'Thu phấn hoa',description:'Hoa dại nở rực rỡ, nhưng phấn hoa phản chiếu một ánh tím lạ.'},
- {id:'mawles-spring',group:'water',name:'Dòng nước dưới chân thác',x:14,y:15.5,prop:'rock',action:'Kiểm tra nguồn nước',description:'Nguồn nước trong vắt từ vách núi. Sự biến đổi dường như bắt đầu ở phía hồ.'},
+ {id:'mawles-spring',group:'water',name:'Dòng nước dưới chân thác',x:14,y:19.8,prop:'rock',action:'Kiểm tra nguồn nước',description:'Nguồn nước trong vắt từ vách núi. Sự biến đổi dường như bắt đầu ở phía hồ.'},
  {id:'mawles-cave-trace',group:'cave',name:'Dấu vết trước cửa hang',x:41,y:7.1,prop:'crystal',action:'Khảo sát dấu vết',description:'Một vệt khoáng tím chạy sâu vào Thủy Động Mawles. Ghi lại dấu vết ở lối vào để báo Simon.'}
 ];
 const MAWLES_CAVE={x:43,y:4.8}; // Artwork anchor above the walkable threshold of the portal.
-const mawlesRoad=[{x:82,y:41},{x:70,y:37},{x:48,y:30},{x:27,y:27},{x:20,y:20},{x:38,y:18},{x:44,y:8}];
-const mawlesFences=[];for(const [x,y,count]of [[57,37,7],[28,30,8],[45,22,6],[66,18,7]])for(let i=0;i<count;i++)mawlesFences.push({x:x+i*1.4,y,type:'twigFence',w:1.35,h:.15});
-ZONES.mawles={id:'mawles',name:'Thung lũng Mawles',subtitle:'Nắng vàng, hoa dại và bí mật dưới hồ sen',width:85,height:48,spawn:{x:78,y:41},color:'#86b668',npcs:[{id:'simon',faction:'army',name:'Mật thám Simon',x:77,y:39,icon:'⌕',color:'#9fbc94',actorClass:'Rogue'}],encounters:[],resources:[],obstacles:[{x:6,y:3.3,w:27,h:10.4,type:'lotusLake',ellipse:true},{x:4,y:.5,w:32,h:3,type:'cliff'},{x:5.2,y:7.5,r:1.1,type:'cliffBank'},{x:34.7,y:8,r:1.2,type:'cliffBank'},{x:.5,y:.5,w:84,h:3,type:'mountainWall'},...mawlesFences],props:mawlesRoad.slice(1,-1).map((p,i)=>({...p,x:p.x-2,y:p.y+1.8,type:'antiqueLamp',size:2})),road:mawlesRoad,lake:{x:6,y:3.5,w:27,h:10},waterfall:{x:12,y:1,w:11,h:10.5}};
+const valleyPoint=([x,y])=>({x:x*85/1672,y:y*48/941});
+const mawlesRoad=[[1650,774],[1398,748],[1273,709],[1178,648],[1084,626],[941,622],[874,603],[840,546],[740,499],[776,404],[887,344],[892,305],[789,251],[788,206],[856,123]].map(valleyPoint);
+const mawlesWest=[[740,499],[616,532],[464,493],[295,556],[145,511],[12,504]].map(valleyPoint);
+const nearValleyTrail=p=>[mawlesRoad,mawlesWest].some(path=>path.some((end,i)=>i>0&&segmentDistance(p,path[i-1],end)<1.6));
+// Leave room for the sprite and the nearest half-metre pathfinding node.
+const valleyClearance=[[-.65,-.65],[.65,-.65],[-.65,.65],[.65,.65]];
+function valleySite(p){
+ return !nearValleyTrail(p)&&!valleyFences.some(o=>segmentDistance(p,o.start,o.end)<1.35)&&valleyClearance.every(([dx,dy])=>valleyTerrain.floorTest({x:p.x+dx,y:p.y+dy}));
+}
+const valleyLamps=[[1452,721],[1300,759],[1164,607],[994,657],[806,565],[702,460],[570,547],[430,474],[166,540],[848,371],[919,289],[817,182],[365,401],[617,316]].map(a=>({...valleyPoint(a),type:'antiqueLamp',size:2,r:.09}));
+// Short spans sort independently, following the slope at the actor's feet.
+const valleyFences=[
+ [90,472,186,484],[235,594,353,583],[468,532,548,557],[572,490,659,493],
+ [738,541,811,585],[903,570,1024,586],[1062,672,1166,692],[1229,620,1319,689],[1350,788,1441,801],
+ [162,401,242,392],[353,389,439,369],[519,340,611,310],
+ [650,287,708,266],[761,164,735,214],[832,219,914,266],[878,395,814,447]
+].flatMap(([x,y,u,v])=>{
+ const n=Math.ceil(Math.hypot(u-x,v-y)/42);
+ const at=i=>valleyPoint([x+(u-x)*i/n,y+(v-y)*i/n]);
+ return Array.from({length:n},(_,i)=>{
+  const a=at(i),b=at(i+1),[start,end]=a.x<b.x?[a,b]:[b,a];
+  return {type:'valleyFence',start,end,x:start.x,y:Math.min(a.y,b.y),w:end.x-start.x,h:Math.abs(a.y-b.y)};
+ });
+});
+const valleyObstacles=[...valleyFences,...valleyLamps];
+ZONES.mawles={id:'mawles',name:'Thung lũng Mawles',subtitle:'Nắng vàng, hoa dại và bí mật dưới hồ sen',width:85,height:48,spawn:{x:78,y:41},color:'#86b668',npcs:[{id:'simon',faction:'army',name:'Mật thám Simon',x:77,y:39,icon:'⌕',color:'#9fbc94',actorClass:'Rogue'}],encounters:[],resources:[],obstacles:valleyObstacles,props:[],road:mawlesRoad,backdropKey:'world-mawles',...valleyTerrain};
 
 const caveWall=(x,y,w,h)=>({x,y,w,h,type:'caveWall'});
 const cavePool=(x,y,w,h)=>({x,y,w,h,type:'cavePool',ellipse:true});
@@ -7762,15 +8072,19 @@ function registerDungeon(def){
  if(!def.retired)for(const npc of [entryNpc,insideNpc])dungeons.set(npc,d);
  return base;
 }
+// A map marker represents the first creature drawn, including in mixed packs.
+function mapFoeName(type){return FOES[type].mapName||FOES[type].name;}
+function isMapBoss(type){return ['boss','miniboss'].includes(FOES[type].rank);}
+function encounterLabel(group){
+ const {type,level}=group.members[0];
+ return {text:`${mapFoeName(type)} - Lv.${level}`,boss:isMapBoss(type)||!!group.miniboss};
+}
 function encounterForLevel(zone,group,level){
  if(!zone.dungeon)return group;
  const members=group.members.map(m=>({...m,level:root.RemnantRules.clampLevel(zone.tombLevel||level)}));
  return {...group,members,reward:Math.round(zone.dungeon.xp*members.reduce((total,m)=>total+enemyXP(m),0))};
 }
 
-const MAWLES_BASE_OBSTACLES=ZONES.mawles.obstacles.map(o=>({...o}));
-const MAWLES_BASE_PROPS=ZONES.mawles.props.map(o=>({...o}));
-// Shared access thresholds and displayed monster bands. Encounter IDs remain stable for saves.
 const arragonaNPCs=[
  {...ARENA_ENVOY,id:'arena-envoy-arragona',x:50.5,y:17.1},
  {...SIGNATURE_ENVOY,id:'signature-envoy-arragona',x:47.1,y:13.9},
@@ -7868,7 +8182,7 @@ function zoneAccess(profile,id){const zone=ZONES[id];if(!zone)return {allowed:fa
 const dimensions=zone=>({width:zone.width||WIDTH,height:zone.height||HEIGHT});
 const collisionCache=new WeakMap();
 function nearbyObstacles(zone,p){let cells=collisionCache.get(zone);if(!cells){cells=new Map();for(const o of zone.obstacles){const left=o.r?o.x-o.r-.28:o.x-.28,top=o.r?o.y-o.r-.28:o.y-.28,right=o.r?o.x+o.r+.28:o.x+o.w+.28,bottom=o.r?o.y+o.r+.28:o.y+o.h+.28;for(let y=Math.floor(top/2);y<=Math.floor(bottom/2);y++)for(let x=Math.floor(left/2);x<=Math.floor(right/2);x++){const key=x+','+y;if(!cells.has(key))cells.set(key,[]);cells.get(key).push(o);}}collisionCache.set(zone,cells);}return cells.get(Math.floor(p.x/2)+','+Math.floor(p.y/2))||[];}
-function walkable(zone,p){const {width,height}=dimensions(zone);if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<.5||p.x>width-.5||p.y<.5||p.y>height-.5)return false;if(zone.dungeon?.passable&&!zone.dungeon.passable(zone,p))return false;if(zone.floorTest&&!zone.floorTest(p))return false;if(zone.floorAreas&&!zone.floorAreas.some(a=>p.x>=a.x&&p.x<=a.x+a.w&&p.y>=a.y&&p.y<=a.y+a.h))return false;if(zone.tomb){const {x,halfWidth}=tombCrossSection(p.y);return p.y>=1&&p.y>= (zone.tombGate||0)&&Math.abs(p.x-x)<=halfWidth-.28;}return !nearbyObstacles(zone,p).some(o=>o.type==='arragonaFence'&&o.end?segmentDistance(p,o.start||o,o.end)<.25:o.ellipse?((p.x-o.x-o.w/2)/(o.w/2+.28))**2+((p.y-o.y-o.h/2)/(o.h/2+.28))**2<1:o.r?Math.hypot(p.x-o.x,p.y-o.y)<o.r+.28:p.x>o.x-.28&&p.x<o.x+o.w+.28&&p.y>o.y-.28&&p.y<o.y+o.h+.28);}
+function walkable(zone,p){const {width,height}=dimensions(zone);if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<.5||p.x>width-.5||p.y<.5||p.y>height-.5)return false;if(zone.dungeon?.passable&&!zone.dungeon.passable(zone,p))return false;if(zone.floorTest&&!zone.floorTest(p))return false;if(zone.floorAreas&&!zone.floorAreas.some(a=>p.x>=a.x&&p.x<=a.x+a.w&&p.y>=a.y&&p.y<=a.y+a.h))return false;if(zone.tomb){const {x,halfWidth}=tombCrossSection(p.y);return p.y>=1&&p.y>= (zone.tombGate||0)&&Math.abs(p.x-x)<=halfWidth-.28;}return !nearbyObstacles(zone,p).some(o=>(o.type==='arragonaFence'||o.type==='valleyFence')&&o.end?segmentDistance(p,o.start||o,o.end)<.25:o.ellipse?((p.x-o.x-o.w/2)/(o.w/2+.28))**2+((p.y-o.y-o.h/2)/(o.h/2+.28))**2<1:o.r?Math.hypot(p.x-o.x,p.y-o.y)<o.r+.28:p.x>o.x-.28&&p.x<o.x+o.w+.28&&p.y>o.y-.28&&p.y<o.y+o.h+.28);}
 function lineClear(zone,a,b){const d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.ceil(d/.15);for(let i=1;i<=n;i++)if(!walkable(zone,{x:a.x+(b.x-a.x)*i/n,y:a.y+(b.y-a.y)*i/n}))return false;return true;}
 class Heap{constructor(){this.a=[];}push(v){let i=this.a.length;this.a.push(v);while(i){const p=(i-1)>>1;if(this.a[p][0]<=v[0])break;this.a[i]=this.a[p];i=p;}this.a[i]=v;}pop(){const first=this.a[0],v=this.a.pop();if(this.a.length){let i=0;while(i*2+1<this.a.length){let j=i*2+1;if(j+1<this.a.length&&this.a[j+1][0]<this.a[j][0])j++;if(this.a[j][0]>=v[0])break;this.a[i]=this.a[j];i=j;}this.a[i]=v;}return first;}get length(){return this.a.length;}}
 function pathTo(zone,from,to){if(!walkable(zone,to))return null;if(lineClear(zone,from,to))return [to];const {width,height}=dimensions(zone),nx=Math.round(width/STEP)+1,ny=Math.round(height/STEP)+1,count=nx*ny,start=Math.round(from.y/STEP)*nx+Math.round(from.x/STEP),goal=Math.round(to.y/STEP)*nx+Math.round(to.x/STEP),cost=new Float64Array(count).fill(Infinity),previous=new Int32Array(count).fill(-1),valid=new Int8Array(count).fill(-1),heap=new Heap();const point=i=>({x:i%nx*STEP,y:Math.floor(i/nx)*STEP}),ok=i=>{if(valid[i]===-1)valid[i]=walkable(zone,point(i))?1:0;return valid[i]===1;};cost[start]=0;valid[start]=1;heap.push([0,start]);let found=false;
@@ -7921,9 +8235,9 @@ function generateBeastVale(seed){
  return installFixedMiniboss(zone);
 }
 function generateMawles(seed){
- const random=seeded(seed||266125),base=ZONES.mawles,n=(a,b)=>a+Math.floor(random()*(b-a+1)),zone={...base,npcs:base.npcs.map(p=>({...p})),spawn:{...base.spawn},encounters:[],resources:[],obstacles:MAWLES_BASE_OBSTACLES.map(p=>({...p})),props:MAWLES_BASE_PROPS.map(p=>({...p}))},d=dimensions(zone);
- const reserved=[zone.spawn,...zone.npcs,...zone.portals,...MAWLES_QUEST_POINTS],occupied=[...reserved],roadDistance=p=>Math.min(...zone.road.slice(1).map((b,i)=>segmentDistance(p,zone.road[i],b))),nearRoad=p=>roadDistance(p)<1.8;
- const place=()=>{for(let i=0;i<2500;i++){const p={x:5+random()*(d.width-10),y:17+random()*(d.height-21)};if(!walkable(zone,p)||nearRoad(p)||occupied.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<3.4))continue;occupied.push(p);return p;}throw Error('Cannot place Mawles encounter');};
+ const random=seeded(seed||266125),base=ZONES.mawles,n=(a,b)=>a+Math.floor(random()*(b-a+1)),zone={...base,npcs:base.npcs.map(p=>({...p})),spawn:{...base.spawn},encounters:[],resources:[],obstacles:valleyObstacles,props:[]},d=dimensions(zone);
+ const occupied=[zone.spawn,...zone.npcs,...zone.portals,...MAWLES_QUEST_POINTS,...valleyLamps];
+ const place=()=>{for(let i=0;i<2500;i++){const p={x:5+random()*(d.width-10),y:17+random()*(d.height-21)};if(!walkable(zone,p)||!valleySite(p)||occupied.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<3.4))continue;occupied.push(p);return p;}throw Error('Cannot place Mawles encounter');};
  for(let i=0;i<BASE_ENCOUNTER_COUNTS.mawles;i++){
   const type=i<4?'flowerchomper':i<7?'silverlion':'monkey',f=FOES[type],level=i===0?26:i===9?32:n(f.minLevel,f.maxLevel),count=type==='monkey'?2:n(2,3),members=Array.from({length:count},()=>member(type,level));
   if(i===6)members.splice(0,members.length,member('silverlion',30),member('silverlion',30),member('monkey',30));
@@ -7932,19 +8246,7 @@ function generateMawles(seed){
  // Thô Mộc retains the old wood IDs in saved visits.
  const resourceIds={sandal:'wood',wood:'common-wood'};
  for(const [type,range]of Object.entries(RESOURCE_COUNTS.mawles))for(let i=0,count=n(...range);i<count;i++)zone.resources.push({id:`mawles-${resourceIds[type]||type}-${i}`,type,name:RESOURCES[type].name,icon:RESOURCES[type].icon,...place()});
- // Woodland islands, flowering undergrowth and rocky verges fill every quarter of the valley.
- const groves=[[53,7],[67,10],[78,5],[58,18],[78,23],[63,28],[48,40],[68,43],[24,42],[10,33],[6,21],[43,29],[33,36]].map(([x,y],i)=>({x:x+(random()-.5)*2,y:y+(random()-.5)*2,r:3.7+i%3}));
- const sample=()=>{if(random()<.78){const grove=groves[n(0,groves.length-1)],angle=random()*Math.PI*2,r=Math.sqrt(random())*grove.r;return {x:grove.x+Math.cos(angle)*r,y:grove.y+Math.sin(angle)*r};}return {x:2+random()*(d.width-4),y:2+random()*(d.height-4)};};
- const protectedPoint=(p,verge=1.8)=>p.x<2||p.y<2||p.x>d.width-2||p.y>d.height-2||p.x<40&&p.y<16||roadDistance(p)<verge||reserved.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<3.4)||zone.encounters.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<3)||zone.resources.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<1.8);
- const solids=[];
- for(const [type,count]of [['tree',136],['rock',48],['log',26]])for(let i=0,tries=0;i<count&&tries<count*80;tries++){
-  const p=sample(),spacing=type==='rock'?1.15:type==='log'?1.85:1.6;if(protectedPoint(p)||type==='log'&&(p.x+2.3>d.width-.75||zone.resources.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<3))||!walkable(zone,p)||solids.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<spacing))continue;
-  const o=type==='log'?{...p,w:1.7+random()*.5,h:.55,type}:{...p,r:type==='rock'?.35+random()*.25:.38+random()*.2,type,variant:n(0,5),...(type==='tree'?{height:2.2+random()*1.5}:{})};
-  zone.obstacles.push(o);solids.push(p);collisionCache.delete(zone);i++;
- }
- for(let i=0,tries=0;i<190&&tries<3000;tries++){const p=sample();if(protectedPoint(p,1.25)||!walkable(zone,p))continue;zone.props.push({...p,type:i%3?'flowerBush':'shrub',size:.85+random()*.65,variant:i%5});i++;}
- for(let i=0,tries=0;i<650&&tries<6000;tries++){const p=sample();if(protectedPoint(p,.95)||!walkable(zone,p))continue;zone.props.push({...p,type:i%5===0?'meadowGrass':'flowers',size:.6+random()*.65,variant:Math.floor(p.x/14+p.y/11)%5});i++;}
- collisionCache.delete(zone);return zone;
+ return zone;
 }
 const CAVE_ENCOUNTERS=[
  ['venomCobra',31,7.3,16.7,1],['caveApe',32,6.7,6.1,2],['venomCobra',32,19,8.1,2],
@@ -8075,7 +8377,7 @@ function addRoamingEncounters(zone,seed){
    states.push({type,level,key:type+'-'+level,order:random()});
   }
  }
- const reserved=[zone.spawn,...zone.npcs,...zone.portals,...(id==='frontier'?[FRONTIER_GATE,...FRONTIER_QUEST_POINTS,FRONTIER_QUEST_BOSS_POINT]:id==='mawles'?MAWLES_QUEST_POINTS:[])];
+ const reserved=[zone.spawn,...zone.npcs,...zone.portals,...(id==='frontier'?[FRONTIER_GATE,...FRONTIER_QUEST_POINTS,FRONTIER_QUEST_BOSS_POINT]:id==='mawles'?[...MAWLES_QUEST_POINTS,...valleyLamps]:[])];
  const levelCounts=new Map(),typeCounts=new Map(),usedPairs=new Set(),anchors=[id==='frontier'?FRONTIER_GATE:zone.spawn];
  const features=[...zone.resources,...(zone.fires||[])];
  const count=(map,key)=>map.get(key)||0;
@@ -8089,7 +8391,7 @@ function addRoamingEncounters(zone,seed){
   for(let tries=0;tries<1000;tries++){
    const p={x:3+random()*(width-6),y:3+random()*(height-6)};
    if(id==='frontier'&&!battlefieldPoint(p))continue;
-   if(id==='mawles'&&(p.y<17||zone.road.slice(1).some((end,i)=>segmentDistance(p,zone.road[i],end)<1.8)))continue;
+   if(id==='mawles'&&(p.y<17||!valleySite(p)))continue;
    if(reserved.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<3.8)||zone.encounters.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<4.2)||features.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<2.2))continue;
    if(!walkable(zone,p))continue;
    const distance=o=>Math.hypot(o.x-p.x,o.y-p.y);
@@ -8174,11 +8476,15 @@ function normalize(value={}){const state={version:3,zoneId:ZONES[value.zoneId]?v
  }
  if(forest.dungeon){const visit=dungeonVisit(forest,state);if(!walkable(visit,state.positions[forest.id]))state.positions[forest.id]={...visit.spawn};}return state;}
 function collect(state,id,random=Math.random){
- const item=getZone(state).resources.find(r=>r.id===id);if(!item||state.collected.includes(id))return null;
+ const item=getZone(state).resources.find(r=>r.id===id);if(!item||!RESOURCES[item.type]||state.collected.includes(id))return null;
  const roll=()=>Math.max(0,Math.min(.999999,Number(random())||0)),plant=HARVEST_PLANTS.includes(item.type),amount=1+Math.floor(roll()*(plant?2:3));
- const extras=[];if(item.type==='lemon'&&roll()<.1)extras.push({type:'lemon-leaf',amount:1,name:MATERIALS['lemon-leaf'].name});const extra=['stone','copper'].includes(item.type)?'mineral-salt':['wood','sandal'].includes(item.type)?'energy-herb':null;
- if(extra&&roll()<.25)extras.push({type:extra,amount:1+Math.floor(roll()*2),name:MATERIALS[extra].name});
- if(['stone','copper'].includes(item.type)&&roll()<.25)extras.push({type:'pepper',amount:1+Math.floor(roll()*2),name:MATERIALS.pepper.name});
+ const extras=[];
+ if(item.type==='lemon'&&roll()<.1)extras.push({type:'lemon-leaf',amount:1,name:MATERIALS['lemon-leaf'].name});
+ const ore=['stone','copper',MOON.families.stone].includes(item.type);
+ const timber=['wood','sandal',MOON.families.wood].includes(item.type);
+ for(const type of ore?['mineral-salt','pepper']:timber?['energy-herb']:[]){
+  if(roll()<.25)extras.push({type,amount:1+Math.floor(roll()*2),name:MATERIALS[type].name});
+ }
  state.collected.push(id);state.materials[item.type]=Math.min(1e9,(state.materials[item.type]||0)+amount);
  for(const bonus of extras)state.materials[bonus.type]=Math.min(1e9,(state.materials[bonus.type]||0)+bonus.amount);
  return {type:item.type,amount,name:item.yieldName||item.name,extras};
@@ -8204,7 +8510,17 @@ Object.assign(chapel,{type:'chapel',x:22.8,y:7.1,w:6.6,h:6.45});
 solCity.obstacles=solCity.obstacles.filter(o=>!(o.type==='ruin'&&o.x===25&&o.y===5));
 for(const [x,y,w] of [[15,4.2,4.5],[43,35.3,5],[62,4.4,4]])solCity.obstacles.push({type:'rubble',x,y,w,h:1});
 collisionCache.delete(solCity);
+// Permanent sites use backdrop pixel coordinates. Keep indices stable for saved visits.
+function fixedResources(zoneId,sx,sy,sites){
+ const nodes=[],counts={};
+ for(const [type,points] of Object.entries(sites)){
+  counts[type]=[points.length,points.length];
+  points.forEach(([x,y],i)=>nodes.push({...(RESOURCES[type]||MOON.items[type]),id:zoneId+'-'+type+'-'+i,type,x:x/sx,y:y/sy}));
+ }
+ return {nodes,counts};
+}
 function registerZone(zone,{generate,levels,boss,resources,produce,region='solgaard'}={}){
+ if(!zone.dungeon&&zone.minLevel===MOON.minLevel)unlockMoonMaterials();
  ZONES[zone.id]=zone;if(levels)ZONE_LEVELS[zone.id]=levels;if(boss)MINIBOSSES[zone.id]=boss;
  if(resources)RESOURCE_COUNTS[zone.id]=resources;if(produce)PRODUCE_BY_ZONE[zone.id]=produce;
  PORTALS[zone.id]=zone.portals||[];if(!REGIONS[region].zones.includes(zone.id))REGIONS[region].zones.push(zone.id);
@@ -8227,7 +8543,7 @@ for(const retired of [true,false]){
  chestLoot:(...args)=>root.RemnantEconomy.tombChestLoot(...args)
 });
 }
-root.RemnantWorld={TOMB_FOES,ROAMING_TYPES,bolspockGroups,chestReward,registerDungeon,dungeonStage,dungeonForNPC:id=>dungeons.get(id),invalidateCollision:zone=>collisionCache.delete(zone),registerZone,VALE_ID,VALE_MINIBOSS,TOMB_ID,TOMB_BOSS,TOMB_TOKEN,NIGHTMOON_TOKEN,ISAAC,tombCrossSection,tombStage,encounterForLevel,visitZone,MINIBOSS_RESPAWN_MS,minibossRemaining,encounterAvailable,defeatMiniboss,WIDTH,HEIGHT,STEP,MAWLES_QUEST_POINTS,QUEST_POINTS_BY_ZONE,MAWLES_CAVE,ZONE_LEVELS,ENCOUNTER_COUNTS,RESOURCE_COUNTS,NPC_QUOTES,FRONTIER_NPCS,FRONTIER_QUEST_POINTS,FRONTIER_QUEST_BOSS_POINT,FRONTIER_GATE,frontierBoundary,REGIONS,HARVEST_PLANTS,PRODUCE_BY_ZONE,COOKING_MATERIALS,COACHES,coachArrival,PORTALS,portalArrival,RESOURCES,MATERIALS,MATERIAL_FAMILIES,FOES,ZONES,MINIBOSS,TAXORR_MINIBOSS,MINIBOSSES,BOLSPOCK_MINIBOSS,FRONTIER_MINIBOSS,dimensions,zoneAccess,enemyStats,enemyXP,walkable,lineClear,pathTo,approach,normalize,collect,getZone,generateZone,regenerate};
+root.RemnantWorld={BOSS_SCALE:1.375,paintedTerrain,mapFoeName,isMapBoss,encounterLabel,MOON,TOMB_FOES,ROAMING_TYPES,bolspockGroups,chestReward,fixedResources,registerDungeon,dungeonStage,dungeonForNPC:id=>dungeons.get(id),invalidateCollision:zone=>collisionCache.delete(zone),registerZone,VALE_ID,VALE_MINIBOSS,TOMB_ID,TOMB_BOSS,TOMB_TOKEN,NIGHTMOON_TOKEN,ISAAC,tombCrossSection,tombStage,encounterForLevel,visitZone,MINIBOSS_RESPAWN_MS,minibossRemaining,encounterAvailable,defeatMiniboss,WIDTH,HEIGHT,STEP,MAWLES_QUEST_POINTS,QUEST_POINTS_BY_ZONE,MAWLES_CAVE,ZONE_LEVELS,ENCOUNTER_COUNTS,RESOURCE_COUNTS,NPC_QUOTES,FRONTIER_NPCS,FRONTIER_QUEST_POINTS,FRONTIER_QUEST_BOSS_POINT,FRONTIER_GATE,frontierBoundary,REGIONS,HARVEST_PLANTS,PRODUCE_BY_ZONE,COOKING_MATERIALS,COACHES,coachArrival,PORTALS,portalArrival,RESOURCES,MATERIALS,MATERIAL_FAMILIES,FOES,ZONES,MINIBOSS,TAXORR_MINIBOSS,MINIBOSSES,BOLSPOCK_MINIBOSS,FRONTIER_MINIBOSS,dimensions,zoneAccess,enemyStats,enemyXP,walkable,lineClear,pathTo,approach,normalize,collect,getZone,generateZone,regenerate};
 })(globalThis);
 
 ;
@@ -8631,7 +8947,12 @@ function clipActor(g,p){
   g.closePath();g.clip('evenodd');
  }
 }
-const base={id:ID,name:'Tây Thành Giao',subtitle:'Dịch Trạm Tây Thành',width:96,height:54,minLevel:60,maxLevel:64,levelLabel:'Quái Lv.60 – 64',color:'#739455',spawn:{x:4,y:27},npcs,portals,props:[],obstacles:[],resources:[],floorTest,clipActor};
+// Road verges, standing stones, fossil bed and the edge of the eastern camp.
+const harvest=W.fixedResources(ID,sx,sy,{
+ copper:[[112,455],[943,209],[1016,203],[928,358],[671,866],[804,770],[931,813],[1028,845],[884,565],[1042,659],[1173,478],[1543,490]],
+ sandal:[[457,586],[475,788],[1019,449],[1148,614],[1334,356],[1334,490]]
+});
+const base={id:ID,name:'Tây Thành Giao',subtitle:'Dịch Trạm Tây Thành',width:96,height:54,minLevel:60,maxLevel:64,levelLabel:'Quái Lv.60 – 64',color:'#739455',spawn:{x:4,y:27},npcs,portals,props:[],obstacles:[],resources:harvest.nodes,floorTest,clipActor};
 const sites=[[0,60,47,25.5],[0,61,54,26],[0,60,24,40],[0,61,31,48.5],[0,62,41,51],[0,62,48.5,44.5],[0,61,56,50],
  [1,61,50,21.5],[1,62,55,16],[1,61,54,9.5],[1,62,62,10],[1,63,67,10.5],[1,63,58,6.5],[1,62,62,27],
  [2,63,65,33],[2,64,66,44],[2,63,70,25],[2,64,79,19.5],[2,63,77,24],[2,64,86,27.5]];
@@ -8643,7 +8964,7 @@ function generate(seed){
  });
  return {...base,encounters};
 }
-W.registerZone(base,{generate,levels:[60,64],resources:{}});
+W.registerZone(base,{generate,levels:[60,64],resources:harvest.counts});
 W.ENCOUNTER_COUNTS[ID]=sites.length;
 W.REGIONS.solgaard.levelLabel='Lv1–64';
 function portrait(unit){
@@ -9327,16 +9648,691 @@ for(const [kind,name,role,minLevel,maxLevel,health,strength,armor,magicResist,ac
 }
 W.FOES.orven={name:'Cố Thuyền trưởng Orven',role:'Miniboss · Người giữ đèn',kind:'orven',species:'orven',icon:'⚓',rank:'miniboss',bossLevel:65,
  health:4250,strength:332,armor:225,magicResist:215,accuracy:103,evasion:20,range:1.5,move:4.5,type:'physical',energy:35,regen:8,agility:37};
-const captain={type:'orven',level:65};
-const boss={id:'orven-65',availableAt:orvenNight,name:W.FOES.orven.name,icon:'⚓',miniboss:true,arenaId:'orven-court',x:1030/sx,y:182/sy,members:[captain],reward:W.enemyXP(captain)};
+const crew=[{type:'orven',level:65},{type:'ghostSailor',level:65},{type:'ghostSailor',level:65}];
+const boss={id:'orven-65',availableAt:orvenNight,name:W.FOES.orven.name,icon:'⚓',miniboss:true,arenaId:'orven-court',x:1030/sx,y:182/sy,members:crew,reward:crew.reduce((sum,m)=>sum+W.enemyXP(m),0)};
 encounters.push(boss);
 W.ENCOUNTER_COUNTS[id]=encounters.length;
+// Cliff paths and dry driftwood near the cottages, wreck and pier.
+const harvest=W.fixedResources(id,sx,sy,{
+ copper:[[543,212],[822,174],[1074,269],[683,632],[1001,644],[468,748]],
+ sandal:[[219,467],[398,452],[551,317],[608,251],[312,604],[436,663],[564,579],[644,720],[810,678],[1058,539],[1203,326],[1185,698]]
+});
 W.registerZone({id,name,subtitle:'Ngọn đèn bên bờ xuân',minLevel:65,maxLevel:69,levelLabel:'Từ Lv65',width,height,
- spawn:{x:4,y:29.2},portals,npcs,props:[],obstacles:[],encounters,resources:[],fires:[hearth],lamps:[[1240/sx,74/sy,'beacon'],[hearth.x,hearth.y,'hearth']],
+ spawn:{x:4,y:29.2},portals,npcs,props:[],obstacles:[],encounters,resources:harvest.nodes,fires:[hearth],lamps:[[1240/sx,74/sy,'beacon'],[hearth.x,hearth.y,'hearth']],
  // Centre and span of each mist bank, following the waterline in world units.
  mistBanks:[[83,3.8,22],[89,8.1,23],[87,14.2,17],[82,19.8,18],[91,24.6,23],
   [88,29.8,17],[84,34.6,22],[91,39,19],[80,43.2,24],[86,48.7,24],[92,53,16]],
- floorTest,clipActor,ambientMotion,whirlpool,backdropKey:'world-east-coast',fixedTerrain:true,color:'#53b9ba'},{levels:[65,69],boss,resources:{}});
+ floorTest,clipActor,ambientMotion,whirlpool,backdropKey:'world-east-coast',fixedTerrain:true,color:'#53b9ba'},{levels:[65,69],boss,resources:harvest.counts});
+})(globalThis);
+
+;
+/* south.js */
+// Nam Thành Giao. All landmarks are foot positions on the 1672 × 941 painting.
+(function(root){
+'use strict';
+const W=root.RemnantWorld,id='south-outskirts',name='Nam Thành Giao';
+const width=96,height=54,sx=1672/width,sy=941/height;
+const point=(x,y)=>({x:x/sx,y:y/sy});
+const gate={id:'portal-tebacia-south',name,x:50.1,y:56.1,destination:id,arrivalPortalId:'portal-south-tebacia',color:'#8cd7ff'};
+W.PORTALS.tebacia.push(gate);
+const portals=[{id:gate.arrivalPortalId,name:W.ZONES.tebacia.name,...point(830,37),destination:'tebacia',arrivalPortalId:gate.id,color:'#ffdc85'}];
+const npcs=[{id:'volta',name:'Volta',service:'Phụ bản',number:1,contactShadow:true,color:'#5083a4',...point(1392,754),
+ quote:'Nghe thấy tiếng sấm dưới chân ngươi chứ? Từ khi viên tinh thạch trên đỉnh tháp sáng trở lại, không ai mở được cánh cửa này. Khi phong ấn được giải, ta sẽ dẫn ngươi vào Lôi Tháp.'}];
+
+// Carve out the paths and clearings once. Keep the pool, cliffs, ruined
+// masonry, tower and its perimeter wall outside the navigable surface.
+const {floorTest,clipActor}=W.paintedTerrain(width,height,1672,941,polygon=>{
+ polygon(1,802,3,858,3,866,84,975,107,1051,143,1125,142,1182,92,1220,94,1234,116,1327,122,1388,171,1425,199,1473,220,
+  1442,293,1383,386,1342,441,1225,496,1115,504,1002,552,1006,600,1144,647,1174,690,1318,668,1375,681,1435,713,
+  1513,767,1490,832,1399,852,1363,891,1333,883,1282,842,1163,825,1111,784,1119,714,983,646,855,708,785,784,
+  660,841,465,840,305,786,296,708,261,668,159,611,170,466,281,390,319,292,455,247,323,213,288,160,397,121,
+  607,114,710,84,787,103);
+ const solid=(...p)=>polygon(0,...p);
+ solid(311,265,459,246,588,214,584,255,506,262,371,283,309,330);
+ solid(598,331,668,307,744,360,715,382,583,356);
+ solid(637,218,704,177,735,206,667,237);
+ solid(779,274,831,221,925,219,977,256,920,311,835,299);
+ solid(902,410,965,404,995,426,984,449,930,444);
+ solid(960,381,989,359,1011,379,987,398);
+ solid(1016,394,1111,347,1182,358,1250,379,1207,425,1028,425);
+ solid(1140,289,1265,240,1355,207,1398,232,1353,269,1227,307);
+ solid(703,486,774,443,823,460,780,510,708,519);
+ solid(847,544,923,514,978,562,933,582,875,580);
+ solid(294,539,356,493,462,469,580,457,591,502,477,505,391,543,468,558,456,590,360,567);
+ solid(202,576,258,538,306,594,269,619,196,609);
+ solid(338,742,398,721,420,748,348,766);
+ solid(662,626,721,589,770,586,812,649,682,650);
+ solid(464,812,497,774,568,792,612,853,479,847);
+ solid(880,700,972,655,1025,723,917,766,801,786);
+},[
+ [548,361,536,361,446,390,431,409,436,435,417,477,402,492,416,492,493,462,504,459,447,445,452,434,521,409,534,402,468,386,478,385,543],
+ [332,631,327,631,293,643,288,650,310,656,282,678,268,681,324],
+ [468,766,462,769,408,789,407,789,467],
+ [256,882,254,887,189,909,188,908,256],
+ [560,909,548,914,470,936,492,946,559],
+ [604,206,596,216,543,230,552,244,525,267,510,265,569,281,553,283,600],
+ [395,1214,385,1218,342,1238,342,1237,396],
+ [721,968,708,971,655,995,651,992,714],
+ [676,1171,665,1182,593,1206,600,1208,674],
+ [772,1071,765,1080,702,1103,701,1114,765],
+ [621,1282,583,1282,526,1302,495,1326,554,1321,618],
+ [428,971,415,976,365,991,354,1000,413],
+ [576,1371,552,1396,440,1400,379,1412,335,1427,391,1427,500,1413,573],
+ [285,1288,266,1292,221,1306,218,1310,259],
+ [678,436,653,444,635,478,627,490,672],
+ [855,1310,819,1316,756,1330,753,1336,819],
+ [850,1503,821,1512,764,1528,764,1534,826]
+]);
+// The painted arcs leave the crystal at the top and return below each brass finial.
+// Each route follows the silhouette of the original conductor, in backdrop pixels.
+const circuits=[
+ [[1512,268],[1496,266],[1482,272],[1469,266],[1457,271],[1450,288],[1441,292],[1430,309],[1441,325],[1455,336],[1471,335],[1483,329],[1492,323]],
+ [[1539,273],[1554,276],[1567,282],[1573,293],[1593,292],[1605,300],[1612,317],[1601,335],[1591,344],[1576,341],[1561,332],[1553,315]]
+];
+let glowSprite;
+function charge(g,x,y,r,opacity){
+ if(!glowSprite){
+  glowSprite=root.document.createElement('canvas');
+  glowSprite.width=glowSprite.height=128;
+  const ctx=glowSprite.getContext('2d'),halo=ctx.createRadialGradient(64,64,0,64,64,64);
+  halo.addColorStop(0,'#ecffff');halo.addColorStop(.14,'#76faffd9');
+  halo.addColorStop(.48,'#09aaff62');halo.addColorStop(1,'#286dff00');
+  ctx.fillStyle=halo;ctx.fillRect(0,0,128,128);
+ }
+ g.globalAlpha=opacity;g.drawImage(glowSprite,x-r,y-r,r*2,r*2);
+}
+function lightMotion(g,camera,v,now,night,lean){
+ if(camera.x*sx>1650||(camera.x+v.w)*sx<1392||camera.y*sy>385||(camera.y+v.h)*sy<182)return;
+ const t=now*.001,beat=.5+.5*Math.sin(t*3.6);
+ g.save();g.scale(1/sx,1/sy);g.lineJoin=g.lineCap='round';
+ g.globalCompositeOperation='lighter';
+ charge(g,1525,273,55+night*24+beat*9,.09+.10*night+.05*beat);
+ for(let side=0;side<2;side++){
+  const route=circuits[side],phase=(t*.74+side*.47)%1,head=phase*(route.length+2);
+  const surge=Math.max(0,1-Math.abs(head-7)/2.2);
+  const strength=.54+.32*night+.12*surge;
+  // Lock the ends and the metal contact. Only the intervening plasma wanders.
+  g.beginPath();
+  for(let i=1;i<route.length;i++){
+   const [x,y]=route[i-1],[u,endY]=route[i],seed=i*17+side*37;
+   g.moveTo(x,y);
+   const bend=3*Math.sin(seed+t*11)+2*Math.sin(seed*2-t*17);
+   g.lineTo(x+(u-x)*.38-bend*.46,y+(endY-y)*.38+bend);
+   g.lineTo(x+(u-x)*.71+bend*.57,y+(endY-y)*.71-bend*.52);
+   g.lineTo(u,endY);
+   if(!lean&&i>1&&i!==7&&Math.abs(head-i)<.95){
+    const d=side?1:-1,h=i<7?-1:1;
+    g.lineTo(u+d*4,endY+h*6);g.lineTo(u+d*(2+bend),endY+h*9);g.lineTo(u+d*(9+bend),endY+h*15);
+   }
+  }
+  if(!lean){g.strokeStyle='#265fff';g.lineWidth=12+night*4;g.globalAlpha=strength*.065;g.stroke();}
+  g.strokeStyle='#168eff';g.lineWidth=5+night*2;g.globalAlpha=strength*.15;g.stroke();
+  g.strokeStyle='#29dfff';g.lineWidth=2.15+night*.4;g.globalAlpha=strength*.43;g.stroke();
+  g.strokeStyle='#deffff';g.lineWidth=.79+night*.18;g.globalAlpha=strength;g.stroke();
+  // Pulses ride the circuit continuously between anchor points.
+  for(let j=0;j<(lean?1:4);j++){
+   const step=head-j*.3,k=Math.floor(step);
+   if(k<0||k>=route.length-1)continue;
+   const [x,y]=route[k],[u,endY]=route[k+1];
+   charge(g,x+(u-x)*(step-k),y+(endY-y)*(step-k),10+night*5-j*2,
+    (.82-j*.16)*Math.min(1,step,route.length-1-step));
+  }
+  charge(g,...route[0],11+night*4,.28+.19*night);
+  charge(g,...route[route.length-1],8+night*3,.2+.14*night);
+  charge(g,...route[7],12+surge*14+night*7,.24+.18*night+surge*.47);
+ }
+ if(!lean){
+  for(let i=0;i<10;i++){
+   const p=(t*.59+i*.618)%1;
+   charge(g,1525+Math.cos(i*9.4+p*2)*(21+p*23),279-p*83,1.2+i%3,Math.sin(p*Math.PI)*(.45+.35*night));
+  }
+ }
+ g.restore();
+}
+function ambientMotion(g,camera,v,now){
+ if(camera.x*sx>187||camera.y*sy>370||(camera.y+v.h)*sy<315)return;
+ const t=now*.001;
+ g.save();g.scale(1/sx,1/sy);
+ g.strokeStyle='#d8fbff';g.lineWidth=1.45;
+ for(let i=0;i<3;i++){
+  const age=(t*.62+i/3)%1;
+  g.globalAlpha=.65*(1-age);g.beginPath();
+  g.ellipse(136,337+13*age,8+39*age,2+8*age,-.15,0,Math.PI);g.stroke();
+ }
+ g.restore();
+}
+const types=[
+ ['stormWolf','Lang Lôi','Cận chiến · Vồ và Sốc Điện',70,72,1320,322,190,198,98,31,1.5,7,'♞',[[686,143],[539,192],[401,342],[546,407],[328,469]]],
+ ['emberBoar','Nanh Huyết Mộc','Cận chiến · Húc và làm choáng',71,73,1580,337,225,182,96,19,1.5,5,'♉',[[580,537],[366,616],[473,701],[651,740],[786,672]]],
+ ['riftEye','Hư Không Nhãn','Phép tầm xa · Trói chân',72,75,1240,346,183,238,101,27,4.5,5,'◉',[[972,315],[1068,222],[1193,165],[1362,187],[1358,342]]],
+ ['thunderGuard','Hộ Vệ Lôi Tháp','Cận chiến phép · Sốc Điện và Khiên Ảo',74,76,1620,358,235,219,102,20,1.5,5,'ϟ',[[1143,472],[1010,508],[845,600],[948,635],[1106,658]]]
+];
+const encounters=[];
+for(const [kind,label,role,minLevel,maxLevel,health,strength,armor,magicResist,accuracy,evasion,range,move,icon,spots] of types){
+ W.FOES[kind]={name:label,kind,species:kind,role,icon,minLevel,maxLevel,anchorLevel:minLevel,health,strength,armor,magicResist,accuracy,evasion,range,move,
+  type:['stormWolf','emberBoar'].includes(kind)?'physical':'magic',growth:51,powerGrowth:8.8,armorGrowth:4.5,resistGrowth:4.3,accuracyGrowth:1.15,evasionGrowth:.65,energy:32,energyGrowth:.45,regen:8,regenGrowth:.2,agility:36};
+ spots.forEach(([x,y],i)=>{
+  const level=Math.min(maxLevel,minLevel+i),members=[{type:kind,level}];
+  if(i%2||i===4)members.push({type:kind,level:Math.max(minLevel,level-1)});
+  encounters.push({id:'south-'+kind+'-'+i,name:label,icon,...point(x,y),members,reward:members.reduce((total,m)=>total+W.enemyXP(m),0)});
+ });
+}
+// One respawn clock for the family. Only the mother grants boss rewards.
+W.FOES.stoneMother={name:'Tử Mẫu Thạch Quái',role:'Boss · Thạch mẫu',kind:'stoneMother',species:'stoneMother',icon:'◆',
+ rank:'miniboss',bossLevel:75,health:4950,strength:379,armor:290,magicResist:219,accuracy:105,evasion:12,
+ range:1.5,move:4,type:'physical',energy:38,regen:9,agility:30};
+W.FOES.stoneChild={name:'Thạch Nhân con',role:'Cận chiến · Húc và làm chậm',kind:'stoneChild',species:'stoneChild',icon:'♦',
+ minLevel:75,maxLevel:75,anchorLevel:75,health:1230,strength:296,armor:206,magicResist:151,accuracy:99,evasion:16,
+ range:1.5,move:5,type:'physical',energy:30,regen:8,agility:34,
+ growth:48,powerGrowth:8,armorGrowth:4,resistGrowth:3,accuracyGrowth:1,evasionGrowth:.6,energyGrowth:.45,regenGrowth:.2};
+const family=['stoneMother','stoneChild','stoneChild'].map(type=>({type,level:75}));
+const radius=1.65,damage=160,shieldPercent=10,shieldTurns=2,stunChance=25;
+const hazard=`Từ vòng 2, cứ 3 vòng sẽ có 5 vùng đỏ. Đầu vòng sau, đá rơi gây ${damage} Sát thương Vật lý và có ${stunChance}% gây Choáng 1 lượt cho người chơi và Đồng Hành. Thạch Quái và Thạch Nhân trúng đá nhận Khiên Ảo bằng ${shieldPercent}% Máu tối đa trong ${shieldTurns} lượt.`;
+const boss={hazard,id:'stone-mother-75',name:W.FOES.stoneMother.name,icon:'◆',miniboss:true,arenaId:'stone-court',
+ ...point(707,430),members:family,reward:family.reduce((sum,m)=>sum+W.enemyXP(m),0)};
+encounters.push(boss);
+W.ENCOUNTER_COUNTS[id]=encounters.length;
+const harvest=W.fixedResources(id,sx,sy,{
+ moonstone:[[784,108],[585,298],[292,398],[192,500],[609,633],[799,535],[958,394],[1103,171],[1400,258],[1004,617]],
+ bloodwood:[[921,120],[471,277],[759,334],[604,464],[296,662],[370,794],[697,814],[1297,158],[1255,419],[1184,694]]
+});
+W.registerZone({id,name,subtitle:'Dưới bóng Lôi Tháp',minLevel:70,maxLevel:76,levelLabel:'Từ Lv70',width,height,spawn:point(829,82),
+ portals,npcs,encounters,resources:harvest.nodes,props:[],obstacles:[],fixedTerrain:true,backdropKey:'world-south',floorTest,clipActor,ambientMotion,lightMotion,
+ lamps:[[1524/sx,278/sy,'towerCrystal'],[1475/sx,533/sy,'towerGlass'],[1598/sx,517/sy,'towerGlass'],
+  [1406/sx,640/sy,'hearth'],[1491/sx,673/sy,'hearth'],[1456/sx,649/sy,'towerDoor']],color:'#84cbb0'},{levels:[70,76],boss,resources:harvest.counts});
+// Sample in combat metres. The fallback is a pre-cleared formation, even with a constant RNG.
+const terrain={id:'rockfall',team:'enemy',name:'Đá rơi',strength:damage,turnCount:0};
+function markRocks({obstacles,width,height},random){
+ const zones=[];
+ for(let i=0;i<100&&zones.length<5;i++){
+  const x=radius+random()*(width-2*radius),y=radius+random()*(height-2*radius);
+  if(root.RemnantArenas.blocksPoint(obstacles,{x,y},.55))continue;
+  if(zones.every(p=>Math.hypot(x-p.x,y-p.y)>radius*2+.1))zones.push({x,y});
+ }
+ return zones.length===5?zones:[{x:4,y:5},{x:6,y:8.8},{x:10,y:5.8},{x:15,y:3.6},{x:16,y:7.5}].map(p=>({x:p.x*width/20,y:p.y*height/12}));
+}
+function impact(zones,ctx){
+ const C=root.RemnantCombat,R=root.RemnantRules,raw={physical:damage},contacts=[];
+ for(const u of ctx.actors()){
+  if(u.hp<=0||u.noTurn||!zones.some(p=>Math.hypot(u.x-p.x,u.y-p.y)<=radius+1e-7))continue;
+  if(u.team==='enemy'&&(u.foeType==='stoneMother'||u.foeType==='stoneChild')){
+   const n=C.shield(u,u,u.maxhp*shieldPercent/100,shieldTurns,ctx,{fixed:true,separate:true,layerKey:'shield:rockfall'});
+   contacts.push({x:u.x,y:u.y,shield:true});
+   ctx.log?.(u.name+' nhận '+n+' Khiên Ảo từ đá rơi.');
+  }else{
+   // The terrain has fixed strength and no penetration. No credit or on-hit skill procs.
+   const n=R.finalDamageRange({min:raw,max:raw},terrain,u).min;
+   const lost=C.damage(u,n,{type:'physical',effect:'rockfall'},ctx);
+   ctx.log?.(u.name+' mất '+lost+' Máu do đá rơi.');
+   const player=u.team==='hero'&&(u.classId||u.companionId)&&!u.summonerId&&!u.sativaReanimated;
+   const stunned=player&&u.hp>0&&C.applyEffect(terrain,u,{type:'stun',turns:1,chance:stunChance,durationClock:'target'},ctx);
+   contacts.push({x:u.x,y:u.y,stunned});
+  }
+ }
+ return contacts;
+}
+function advance(state,round,ctx){
+ if(round<=state.round)return;
+ state.round=round;
+ if(round%3===2){
+  state.zones=markRocks(state,ctx.random);
+  ctx.log?.('Đá sắp rơi! Rời 5 vùng đỏ trước vòng '+(round+1)+'.');
+ }else if(round%3===0&&state.zones.length){
+  const zones=state.zones;
+  state.zones=[];
+  return impact(zones,ctx);
+ }
+}
+root.RemnantRockfall={radius,create:(obstacles,width=20,height=12)=>({round:0,obstacles,width,height,zones:[]}),advance};
+})(globalThis);
+
+;
+/* south-fx.js */
+(function(root){
+'use strict';
+// Raw atlas rectangles. Align the contact point of each painted pose with the shadow.
+const atlases={}, sheets=[];
+function atlas(name,bodyHeight,boxes){
+ const sheet='south-motion-'+name;
+ sheets.push(sheet);
+ atlases[sheet]={width:1254,height:1254,rows:4,cols:4,bodyHeight,baseline:0,
+  rects:boxes.map(([x,y,w,h,pivot=w/2])=>[x,y,w,h,x+pivot-w/2,y+h,w,h])};
+}
+atlas('wolf',249,[
+ [10,55,300,208],[331,59,274,189],[648,47,251,222],[953,54,266,215],
+ [20,386,278,185],[330,344,283,216],[638,327,280,232],[949,369,288,219],
+ [22,637,254,273,100],[327,641,292,265,113],[642,635,258,268],[957,638,258,266],
+ [31,966,247,262,105],[331,990,255,221],[635,1035,292,171],[946,1068,297,130],
+]);
+atlas('boar',250,[
+ [10,52,296,215],[332,58,282,206],[634,52,306,221],[965,56,270,210],
+ [8,375,294,219],[325,350,277,248],[662,325,254,278,95],[954,369,293,233],
+ [6,688,293,216],[324,689,286,219],[635,687,302,209],[954,642,274,266,117],
+ [32,956,238,269,101],[324,983,275,232],[628,1025,286,184],[935,1054,317,147],
+]);
+atlas('eye',241,[
+ [36,37,233,225],[346,37,251,221],[656,37,268,220],[973,37,263,221],
+ [22,351,284,219],[339,351,262,217],[650,352,288,241,123],[977,352,271,214,124],
+ [61,665,200,217],[364,657,221,210],[656,658,282,215],[983,657,236,225],
+ [24,966,266,184],[349,986,239,218],[669,1020,264,194],[952,1079,296,130],
+]);
+atlas('guard',274,[
+ [35,14,261,271],[350,20,250,261],[676,21,257,262],[1010,31,212,254],
+ [29,333,259,265],[344,340,283,259,110],[659,306,254,293],[954,374,287,214],
+ [33,645,254,268],[321,649,313,263,168],[659,652,284,259,113],[974,641,250,271],
+ [14,952,285,268],[350,970,259,255],[628,1019,301,208],[939,1112,315,114],
+]);
+atlas('mother',286,[
+ [37,0,254,296],[352,0,252,295],[669,6,262,290],[996,6,233,288],
+ [18,308,269,298],[331,308,295,297,114],[656,306,263,300],[949,343,300,264],
+ [23,621,272,302],[303,621,338,302],[645,621,294,302,119],[968,621,274,302],
+ [9,932,294,297],[337,943,270,284],[619,1000,315,228],[934,1095,320,133]
+]);
+atlas('child',260,[
+ [39,18,236,274],[349,18,242,272],[664,22,248,269],[990,20,226,270],
+ [25,338,255,265],[336,342,282,261,118],[651,330,255,273],[950,376,289,227],
+ [40,640,232,277],[315,640,309,277],[644,640,281,277,108],[966,640,254,277],
+ [28,961,273,269],[332,965,252,265],[625,1010,284,218],[933,1080,317,150]
+]);
+// Each clip is split at the real release and contact times, including accelerated combat.
+const packs={
+ stoneMother:{row:4,color:'#ffb648',idle:0,walk:[1,2,3,0],moves:{
+  attack:['heavy',360,210,[0,4],[4,5],[5,4]],
+  slam:['quake',490,310,[4,6],[6,7],[7,7,4]],
+  rock:['heavy',420,480,[8,4],[5,9],[9,4]],
+  core:['shield',410,350,[0,8],[8,11],[11,8]]}},
+ stoneChild:{row:5,color:'#ff9745',idle:0,walk:[1,2,3,0],moves:{
+  attack:['heavy',260,185,[0,4],[4,5],[5,4]],
+  rush:['bash',265,195,[11,4],[10,5],[5,4]],
+  slam:['quake',335,240,[4,6],[6,7],[7,4]],
+  armor:['armor',315,300,[0,8],[8,11],[11,8]]}},
+ stormWolf:{row:0,color:'#70c6ff',idle:3,walk:[3,2,0,1],moves:{
+  attack:['fang',270,195,[3,4],[5,6],[7,4]],
+  claw:['claw',310,230,[4,8],[8,9],[9,7,4]],
+  pounce:['lightning',245,195,[7,4],[6,7],[7,4]],
+  howl:['howl',355,365,[4,3,11],[11,10],[10,11]]}},
+ emberBoar:{row:1,color:'#ff9b59',idle:4,walk:[1,0,3,2],moves:{
+  attack:['heavy',270,215,[4,8],[10,11],[11,5]],
+  charge:['bash',245,200,[8,9],[10,11],[11,7]],
+  stomp:['quake',390,255,[4,5,6],[6,5,7],[7,8]],
+  armor:['armor',350,315,[8,9],[4,5],[5,7]]}},
+ riftEye:{row:2,color:'#dc88ff',idle:0,walk:[1,2,3,2],moves:{
+  attack:['darkbolt',290,375,[1,8],[6,7],[7,2]],
+  rain:['tempest',380,510,[4,9,5],[5,10],[10,4]],
+  focus:['beam',360,385,[2,8],[6,7],[7,8]],
+  sweep:['beam',465,530,[8,9,5],[10,7,10],[4,8]],
+  ward:['shield',365,320,[4,8],[11,8],[11,1]]}},
+ thunderGuard:{row:3,color:'#7eeaff',idle:0,walk:[1,2,0,3],moves:{
+  attack:['heavy',340,205,[0,4],[4,5],[5,4]],
+  slam:['quake',410,275,[4,9,6],[6,7],[7,7,4]],
+  bolt:['lightning',380,330,[8,9],[10,10],[10,8]],
+  core:['shield',390,320,[0,8],[8,11],[11,8]]}}
+};
+function describe(skill,u){
+ const id=skill?.id||'',parts=id.split('-'),species=id==='attack'?u.foeType||u.species||u.archetype:parts[0]==='npc'?parts[1]:null;
+ const pack=packs[species],south=skill.annihilation?'sweep':parts.at(-1),move=pack?.moves?.[south];
+ if(!move)return null;
+ const {radius=0,shape,range=0,width=1}=skill,area=!!(radius||shape);
+ return {south,species,skillId:id,style:move[0],color:pack.color,row:pack.row,self:skill.kind==='self',
+  area,ground:area,radius,shape,range,width,angle:skill.angle,leap:!!skill.leap};
+}
+function duration(e,phase){
+ const m=packs[e.species].moves[e.south];
+ switch(phase){
+  case 'transit':return 420;
+  case 'cast':return m[1];
+  case 'travel':return m[2];
+  case 'recover':return e.row===3?300:245;
+  default:return e.area||e.self?685:435;
+ }
+}
+const clamp=x=>Math.max(0,Math.min(1,x)),pi=Math.PI,tau=2*pi;
+const sample=(list,t)=>list[Math.min(list.length-1,Math.floor(clamp(t)*list.length))];
+function pose(u,now,m){
+ const pack=packs[u.foeType||u.species||u.archetype||u.id];
+ if(!pack)return null;
+ const {row,walk,idle}=pack,c=u.fxCast,eye=row===2;
+ const out={sheet:sheets[row],frame:idle,lift:eye?-7:0,offset:0,lean:0,scaleY:1};
+ if(m.state==='down'){
+  out.frame=m.still||!Number.isFinite(u.hit)?15:sample([12,14,15],(now-u.hit)/385);
+  out.lift=0;
+ }else if(m.state==='frozen')out.frame=13;
+ else if(!m.still){
+  const phase=now/(eye?440:535)+(u.x||0);
+  if(eye)out.lift+=3*Math.sin(phase);
+  if(m.state==='hit'||m.state==='dodge'){
+   const dodge=m.state==='dodge',p=clamp((now-(dodge?u.fxDodge:u.hit))/(dodge?280:240));
+   out.frame=sample(dodge?[13,13,idle]:[12,12,13],p);
+   out.offset=-(dodge?12:6)*Math.sin(pi*p)*m.facing;
+  }else if(m.state==='walk'&&!u.fxForcedMove){
+   const step=u.fxStride||u.walk||0;
+   out.frame=sample(walk,step%1);
+   if(!eye)out.lift-=Math.abs(Math.sin(tau*step))*(row===0?5:2);
+  }else if(c&&['windup','attack','recover'].includes(m.state)){
+   const move=pack.moves[c.annihilation?'sweep':c.skillId?.split('-').pop()]||pack.moves.attack;
+   const elapsed=now-c.start,r=c.release,f=c.flight;
+   if(c.transit){
+    const p=clamp(elapsed/f);
+    out.frame=row===0?sample([4,5,6,0,7],p):sample([8,1,0,3,2,1,10],p);
+    out.lift-=u.fxLeapHeight||0;
+   }else{
+    const wind=elapsed<r,flying=!wind&&elapsed<r+f;
+    const t=clamp(wind?elapsed/r:flying?(elapsed-r)/f:(elapsed-r-f)/Math.max(1,c.duration-r-f));
+    out.frame=sample(move[wind?3:flying?4:5],t);
+    const stretch=wind?-t:flying?-1+2*Math.sin(t*pi/2):1-t;
+    out.offset=m.facing*stretch*(eye?2:4);
+   }
+  }else out.scaleY=1+.018*Math.sin(phase);
+ }
+ return out;
+}
+
+// All dimensions below are in arena metres. The battle renderer projects the floor once.
+const palettes=[
+ ['#234aff','#5acaff','#ecffff'],['#c03210','#ff9641','#fff2b5'],
+ ['#6514c8','#db74ff','#ffedff'],['#116bb5','#38f5ff','#fff8d7'],
+ ['#943707','#ffad32','#fff3bf'],['#713323','#f48a36','#ffe5a5']
+];
+function render(g,e,p,S,reduced){
+ const {a,b,row,phase,south:key}=e,[dark,bright,white]=palettes[row];
+ const cast=phase==='cast',flight=phase==='travel',hit=phase==='impact';
+ const t=1-(1-p)**2,pulse=Math.sin(pi*p),dx=b.x-a.x,dy=b.y-a.y,angle=Math.atan2(dy,dx);
+ const step=Math.floor(phase==='travel'?p*7:p*9);
+ g.save();g.scale(S,S);g.lineJoin=g.lineCap='round';
+ g.globalAlpha*=Math.min(1,p*12,(1-p)*4);
+ function path(points,fill,stroke,w=.014){
+  g.beginPath();for(const [x,y] of points)g.lineTo(x,y);
+  if(fill){g.closePath();g.fillStyle=fill;g.fill();}
+  if(stroke){g.lineWidth=w;g.strokeStyle=stroke;g.stroke();}
+ }
+ function ring(x,y,r,c,w=.025,start=0,end=tau){
+  g.beginPath();g.arc(x,y,Math.max(.001,r),start,end);g.lineWidth=w;g.strokeStyle=c;g.stroke();
+ }
+ function glow(x,y,r){
+  if(r<.001)return;
+  const q=g.createRadialGradient(x,y,0,x,y,r);
+  q.addColorStop(0,white);q.addColorStop(.17,bright+'dd');q.addColorStop(.48,dark+'77');q.addColorStop(1,dark+'00');
+  g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2);
+ }
+ function prism(x,y,r,tilt=0){
+  g.save();g.translate(x,y);g.rotate(tilt);
+  path([[0,-r],[r*.41,0],[0,r],[-r*.41,0]],dark,white,.012);
+  path([[0,-r],[r*.41,0],[0,r]],bright);
+  path([[0,-r],[r*.15,-r*.05],[-r*.33,0]],white);
+  g.restore();
+ }
+ function arc(x,y,X,Y,w=.035,jitter=.09){
+  const points=[[x,y]];
+  for(let i=1;i<9;i++){
+   const u=i/9,n=i*18.46+step*5.93+Y*31;
+   points.push([x+(X-x)*u+Math.sin(n*4)*jitter,y+(Y-y)*u+Math.sin(n)*jitter]);
+  }
+  points.push([X,Y]);path(points,null,dark+'88',w*3);path(points,null,bright,w*1.65);path(points,null,white,w*.55);
+ }
+ function sparks(x,y,r,count){
+  for(let i=0;i<count;i++){
+   const q=i*2.4,d=r*(.58+.41*Math.sin(17*i)),X=Math.cos(q)*d,Y=Math.sin(q)*d;
+   path([[x+X*.74,y+Y*.74],[x+X,y+Y]],null,i%3?bright:white,.012+.018*(i%4)/3);
+  }
+ }
+ function slash(x,y,tilt,length,w){
+  g.save();g.translate(x,y);g.rotate(tilt);
+  for(const [k,c] of [[1.6,dark+'99'],[1,bright],[.38,white]]){
+   g.beginPath();g.moveTo(-length,0);g.quadraticCurveTo(0,-w*(2+k),length,0);
+   g.quadraticCurveTo(0,-w*(2-k),-length,0);g.fillStyle=c;g.fill();
+  }
+  g.restore();
+ }
+ if(reduced){
+  if(hit){
+   if(e.shape==='line'){g.translate(a.x,a.y);g.rotate(angle);g.strokeStyle=bright;g.lineWidth=.04;g.strokeRect(0,-e.width/2,e.range,e.width);}
+   else if(e.shape==='cone'){
+    ring(a.x,a.y,e.range,bright,.035,angle-e.angle/2,angle+e.angle/2);
+    for(const q of [angle-e.angle/2,angle+e.angle/2])path([[a.x,a.y],[a.x+Math.cos(q)*e.range,a.y+Math.sin(q)*e.range]],null,bright,.035);
+   }
+   else ring(b.x,b.y-(e.area?0:.52),e.radius||.45,bright,.05);
+  }
+ }else if(cast){
+  const x=a.x+(e.self||!dx?0:Math.sign(dx)*.29),y=a.y-[.58,.39,.78,.77,1.12,.49][row];
+  glow(x,y,.54*t);
+  for(let i=0;i<6;i++){
+   const q=i*tau/6+t*1.7,r=.65-.42*t;
+   const X=x+Math.cos(q)*r,Y=y+Math.sin(q)*r;
+   if(row===2||row>=4)prism(X,Y,.085,q);
+   else if(row===1)slash(X,Y,q,.13,.04);
+   else if(row===3)ring(x,y,r,bright,.055,q,q+.64);
+   else arc(x,y,X,Y,.018,.055);
+  }
+ }else if(phase==='transit'){
+  g.translate(a.x,a.y);g.rotate(angle);
+  const d=Math.hypot(dx,dy)*p;
+  for(const sign of [-1,1]){
+   const y=sign*.24;
+   if(!row)arc(0,y,d,y,.046,.13);
+   else{
+    path([[0,y],[d,y-.085],[d,y+.075]],'#673319',bright,.018);
+    for(let j=0;j<8;j++)prism(d*j/8,y+sign*.13*Math.sin(j),.053+.044*Math.sin(j*4),j);
+   }
+  }
+  glow(d,0,.46*pulse);
+ }else if(e.self){
+  const x=a.x,y=a.y-.62;
+  const r=flight?.29+.43*t:.72+.07*p;
+  if(key==='howl'){
+   for(let j=0;j<3;j++){
+    const R=r*(1-j*.22);
+    ring(x,y-.33,R,bright,.045,-pi+.2,-.2);
+    ring(x,y-.33,R+.043,white,.012,-pi+.2,-.2);
+   }
+   if(hit)sparks(x,y-.42,1.18*t,14);
+  }else{
+   const n=row===3?6:8;
+   for(let j=0;j<n;j++){
+    const q=tau*j/n+(flight?t-1:0),X=x+Math.cos(q)*r,Y=y+Math.sin(q)*r;
+    if(row===2)prism(X,Y,.2,q+.6);
+    else if(row===1||row>=4){
+     g.save();g.translate(X,Y);g.rotate(q+pi/2);
+     path([[-.22,.11],[-.16,-.1],[0,-.22],[.16,-.1],[.22,.11],[0,.19]],'#893822d9',bright,.024);
+     path([[-.11,.08],[0,-.13],[.11,.08]],null,white);g.restore();
+    }else{
+     const Q=q+tau/n;
+     path([[X,Y],[x+Math.cos(Q)*r,y+Math.sin(Q)*r],[x,y]],bright+'14');
+     path([[X,Y],[x+Math.cos(Q)*r,y+Math.sin(Q)*r]],null,white,.032);
+     glow(X,Y,.14);
+    }
+   }
+   if(row===3)ring(x,y,r*.85,bright,.024);
+   if(hit)glow(x,y,.65*(1-p));
+  }
+ }else if(key==='focus'||key==='sweep'){
+  g.translate(a.x,a.y);g.rotate(angle);
+  const sweep=key==='sweep',r=e.range,half=e.angle/2;
+  if(sweep){
+   g.beginPath();g.moveTo(0,0);g.arc(0,0,r,-half,half);g.closePath();
+   g.fillStyle=bright+'40';g.fill();g.strokeStyle=bright;g.lineWidth=.022;g.stroke();
+  }else{
+   g.fillStyle=dark+'55';g.fillRect(0,-e.width/2,r,e.width);
+   for(const side of [-1,1])path([[0,side*e.width/2],[r,side*e.width/2]],null,bright,.02);
+  }
+  // Keep the footprint on the floor, but launch plasma from the floating pupil.
+  g.save();g.rotate(-angle);g.translate(0,-.87);g.rotate(angle);
+  if(sweep&&flight)g.rotate((p-.5)*e.angle);
+  const end=r*(sweep||hit?1:clamp(p*3)),w=(sweep?.18:.12)*(flight?1:1-t);
+  if(flight||!sweep){
+   path([[0,0],[end,0]],null,dark+'cc',w*3);
+   path([[0,0],[end,0]],null,bright,w*1.8);
+   path([[0,0],[end,0]],null,white,w*.66);
+   for(const side of [-1,1])arc(0,0,end,w*side,.018,w*.7);
+   glow(end,0,.39*(flight?1:1-t));
+  }
+  g.restore();
+  if(hit)for(let j=1;j<=12;j++){
+   const q=sweep?half*Math.sin(j*4):0,d=r*(j/13);
+   prism(d*Math.cos(q),sweep?d*Math.sin(q):.36*Math.sin(j*7),.16*(1-p),j+p);
+  }
+ }else if(key==='rock'&&flight){
+  const x=a.x+dx*p,y=a.y+dy*p-1.07+.47*p-3.6*p*(1-p);
+  glow(x,y,.54);g.translate(x,y);g.rotate(p*5);
+  path([[-.27,-.1],[-.12,-.24],[.15,-.2],[.28,.04],[.07,.26],[-.24,.16]],'#49372e',bright,.034);
+  path([[-.12,-.24],[.05,-.07],[-.06,.04],[.07,.26]],null,white,.025);
+ }else if(key==='bolt'){
+  g.translate(a.x,a.y);g.rotate(angle);
+  const end=e.range*(flight?t:1);
+  for(const s of [-1,1]){
+   const y=e.width*s*.25;
+   path([[0,0],[end,y*2],[end,0]],bright+'26');
+   g.save();g.rotate(-angle);g.translate(0,flight?-.78:-(1-t)*.78);g.rotate(angle);
+   arc(0,y,end,y,hit?.038:.065,.105);
+   if(hit)for(let j=1;j<=4;j++)glow(j*end/4,y,.28*(1-p));
+   g.restore();
+  }
+ }else if(key==='rain'&&flight){
+  for(let i=0;i<14;i++){
+   const u=clamp(p*1.54-i*.038),r=Math.sqrt((i+.4)/14)*e.radius;
+   const x=b.x+r*Math.sin(i*2.4),y=b.y+.8*r*Math.cos(i*2.4);
+   if(u>0&&u<1){
+    const Y=y-2.5*(1-u*u);
+    path([[x,Y],[x,Y-.57]],null,bright+'88',.044);prism(x,Y,.185,.07);
+   }else if(u===1)glow(x,y,.23);
+  }
+ }else if(e.radius){
+  const r=e.radius*(flight?.28+.72*t:1);
+  g.translate(b.x,b.y);ring(0,0,r,bright,.048);ring(0,0,r*.92,white,.016);
+  if(hit){
+   glow(0,0,r*.78*(1-p));
+   ring(0,0,e.radius*t,bright,.06);
+   for(let j=0;j<12;j++){
+    g.rotate(pi/6);
+    if(row===1||row>=4){
+     const f=r*(.75+.23*Math.sin(j*4));
+     const line=[[0,0],[f*.38,.12],[f*.54,-.055],[f*.64,.04],[f,0]];
+     path(line,null,'#53180c',.093);path(line,null,bright,.041);
+     prism(f,.11,.105,j);
+    }else if(row===3){
+     if(j%2===0)arc(.1,0,r-.04,0,.039,.11);
+     ring(0,0,r*.68,white,.035,.05,.45);
+    }else prism(r*.87,0,.16,j);
+   }
+  }
+ }else if(flight){
+  const x=a.x+dx*t,y=a.y+dy*t-.62;
+  if(row===2){
+   for(let j=1;j<9;j++)glow(x-dx*j*.026,y-dy*j*.026,.16-j*.015);
+   glow(x,y,.45);prism(x,y,.2,angle+pi/2);
+  }else{
+   g.translate(x,y);g.rotate(angle);
+   if(row===0&&key==='claw'){
+    for(let i=-1;i<=1;i++)slash(0,i*.16,.58,.61,.065);
+   }else if(row===0){
+    const gap=.43*(1-p);
+    for(let i=-1;i<=1;i++)for(const s of [-1,1])prism(i*.17,s*(gap+.095),.16,i*.2);
+    arc(-.6,0,.13,0);
+   }else if(row===1){
+    for(let s of [-1,1])slash(0,s*.1,-.8,.58,.104);
+   }else{
+    for(let s of [-1,1])path([[-.8,s*.18],[0,s*.18]],null,bright,.048);
+    ring(0,0,.25,white,.07);glow(0,0,.37);
+   }
+  }
+ }else{
+  const x=b.x,y=b.y-.59;
+  glow(x,y,(1-p)*.83);sparks(x,y,.36+.52*t,15);
+  if(row===0)for(let i=0;i<3;i++)arc(x,y,x+.5*Math.cos(i*2.1),y+.5*Math.sin(i*2.1),.021);
+  if(row===2||row>=4)for(let j=0;j<7;j++)prism(x+.55*t*Math.cos(j*.9),y+.55*t*Math.sin(j*.9),.12,j);
+  if(row===3)ring(x,y,.58*t,white,.045);
+ }
+ g.restore();
+}
+function sheetFor(u){return sheets[packs[u.foeType||u.species||u.archetype||u.id]?.row];}
+// Shared crag atlas for the six solid obstacles and the falling boulders.
+function crag(g,index,x,y,w){
+ const im=root.RemnantWorldArt.image('stone-crags');
+ if(!im)return false;
+ const cell=im.naturalWidth/2;
+ g.drawImage(im,index%2*cell,Math.floor(index/2)*cell,cell,cell,x-w/2,y-w*.91,w,w);
+ return true;
+}
+const reduceMotion=root.matchMedia?.('(prefers-reduced-motion: reduce)');
+function drawRockfall(g,state,now,S){
+ const fall=state.fall,small=reduceMotion?.matches;
+ const elapsed=fall?.impact==null?-1:(now-fall.impact)*fall.speed/650;
+ const hit=elapsed>=0&&elapsed<1;
+ if(!state.zones.length&&!hit)return;
+ const t=fall&&fall.impact==null?Math.max(0,Math.min(1,(now-fall.start)*fall.speed/480)):0;
+ const r=root.RemnantRockfall.radius,pulse=small?.6:.5+.5*Math.sin(now*.006),tau=Math.PI*2;
+ function ring(size,ink,width,fill){
+  g.beginPath();g.arc(0,0,size,0,tau);
+  if(fill){g.fillStyle=fill;g.fill();}
+  g.strokeStyle=ink;g.lineWidth=width;g.stroke();
+ }
+ g.save();g.scale(S,S);
+ for(const p of hit?fall.zones:state.zones){
+  g.save();g.translate(p.x,p.y);
+  if(!hit){
+   ring(r,'#45130d',.105,'rgba(178,28,8,'+(.34+pulse*.12)+')');
+   ring(r,'#ff7740',.066);ring(r-.09,'#ffdf98',.02);
+   g.setLineDash([.22,.18]);ring(r-.28+.12*pulse,'#ffc57f',.038);g.setLineDash([]);
+   for(let i=0;i<4;i++){
+    g.rotate(Math.PI/2);g.beginPath();g.moveTo(-.14,r);g.lineTo(0,r-.24);g.lineTo(.14,r);g.closePath();
+    g.fillStyle='#fff3b4';g.fill();
+   }
+   g.fillStyle='#fff3bb';g.strokeStyle='#591606';g.lineWidth=.085;
+   g.font='bold .94px sans-serif';g.textAlign='center';g.strokeText('!',0,.34);g.fillText('!',0,.34);
+   if(t&&!small){
+    const y=-6*(1-t*t);
+    ring(.3+t*.65,'#0000',0,'#240d07aa');
+    g.translate(0,y);g.strokeStyle='#ffde79aa';g.lineWidth=.052;
+    for(let j=-2;j<=2;j++){g.beginPath();g.moveTo(j*.25,-.55);g.lineTo(j*.25,-2.7+Math.abs(j)*.52);g.stroke();}
+    g.rotate((1-t)*1.2);
+    const light=g.createRadialGradient(0,0,0,0,0,1.5);
+    light.addColorStop(0,'#ffffcb');light.addColorStop(.53,'#ffa32ee0');light.addColorStop(1,'#ff800000');
+    g.fillStyle=light;g.fillRect(-1.5,-1.5,3,3);
+    crag(g,1,0,.95,2.1);
+    for(let j=0;j<6;j++){
+     g.rotate(tau/6);crag(g,j%4,1.04,.12,.28+.16*(j%2));
+    }
+   }
+  }else{
+   const a=1-elapsed;
+   g.globalAlpha*=a;
+   ring(r*(1-a*a)+.05,'#ffca67',.14*a,'#ff9b373e');ring(r,'#fff5b7',.045);
+   // Split the surface from the contact point outwards, then scatter fragments.
+   for(let i=0;i<9;i++){
+    g.rotate(tau/9);g.beginPath();g.moveTo(0,0);
+    g.lineTo(.18,.43);g.lineTo(-.05,.76);g.lineTo(.11,r*(.65+.15*(i%3)));
+    g.strokeStyle='#381e0d';g.lineWidth=.1;g.stroke();g.strokeStyle='#ffd779';g.lineWidth=.039;g.stroke();
+   }
+   if(!small)for(let j=0;j<18;j++){
+    const angle=j*tau/18,d=(.15+1-a*a)*(j%2?1.7:1.18);
+    g.save();g.translate(d*Math.cos(angle),d*Math.sin(angle)-4*elapsed*a*(.48+j%3*.22));
+    g.rotate(angle+elapsed*5);g.fillStyle=j%3?'#553323':'#ffdb78';
+    if(j%3)crag(g,j%4,0,.14,.35+.14*(j%2));else g.fillRect(-.05,-.08,.1,.27);
+    g.restore();
+   }
+  }
+  g.restore();
+ }
+ if(hit)for(const p of fall.contacts){
+  g.save();g.translate(p.x,p.y);
+  const a=1-elapsed,hue=p.shield?'#ffdf6a':'#ff7037';
+  g.globalAlpha*=Math.sqrt(a);
+  ring(.58+.43*elapsed,hue,.06,hue+'50');
+  // Shield lattice and upward amber rays vs. a sharp burst on a damaging hit.
+  for(let i=0;i<12;i++){
+   const angle=i*tau/12,dx=Math.cos(angle),dy=Math.sin(angle);
+   g.beginPath();g.strokeStyle=i%2?hue:'#fff3cc';g.lineWidth=.064*a+.016;
+   if(p.shield){
+    g.moveTo(dx*.83,dy*.74);g.lineTo(dx*.83,dy*.74-(.6+elapsed*1.4)*(i%2?1:.61));
+   }else{
+    g.moveTo(dx*.36,dy*.36-.44);g.lineTo(dx*(1.2+elapsed),dy*(1.2+elapsed)-.44);
+   }
+   g.stroke();
+  }
+  g.restore();
+ }
+ g.restore();
+}
+root.RemnantSouthFX={drawRockfall,crag,atlases,sheets,sheetFor,pose,describe,duration,render};
 })(globalThis);
 
 ;
@@ -9460,7 +10456,7 @@ root.RemnantCoast={layer,guard,shield,wave,release,prepare,begin,steal,sync,prot
 // The battle renderer applies its own perspective once, outside these routines.
 (function(root){
 'use strict';
-const center={x:10,y:8},radius=7,quarter=Math.PI/2;
+const scale=root.RemnantWorld.BOSS_SCALE*1.5,center={x:24.375,y:8*scale},radius=7*scale,quarter=Math.PI/2;
 const directions=['Đông','Nam','Tây','Bắc'];
 const inside=p=>Math.hypot(p.x-center.x,p.y-center.y)<=radius+1e-7;
 const angle=i=>(i-.5)*quarter;
@@ -9468,10 +10464,68 @@ function sector(p){
  if(!inside(p))return -1;
  return (Math.floor(Math.atan2(p.y-center.y,p.x-center.x)/quarter+.5)+4)%4;
 }
-function create(owner){
- return root.RemnantCombat.makeActor({health:900,energy:0,strength:0,innerPower:0,armor:80,magicResist:80,accuracy:0,evasion:0,speed:0,agility:0,critChance:0,critDamage:100,damageReduction:0},
+// Each pontoon has its own mooring on the rim. Only the stone disc is lit.
+const deckStart=radius-.65,walkEnd=center.x-.8,raftLength=4,raftStart=walkEnd-raftLength;
+// Half extents along Y. Each landing has five 4.5 m bays with an open centre.
+const walkWidth=2.15,bays=5,baySpan=4.5,raftWidth=bays*baySpan/2;
+function bridgeAt(t,p){
+ if(!t||inside(p))return null;
+ const x=Math.abs(p.x-center.x),y=Math.abs(p.y-center.y);
+ if(x<deckStart||x>walkEnd||y>(x>=raftStart?raftWidth:walkWidth))return null;
+ return t.bridges[p.x<center.x?0:1];
+}
+const crew=u=>u?.team==='enemy'&&(u.foeType==='orven'||u.foeType==='ghostSailor');
+function walkable(t,p,mover){
+ return inside(p)||(!crew(mover)&&bridgeAt(t,p)?.hp>0);
+}
+function clip(g,t,S){
+ g.beginPath();g.arc(center.x*S,center.y*S,radius*S,0,quarter*4);
+ for(const {sign,hp} of t.bridges)if(hp>0){
+  for(const [start,w] of [[deckStart,walkWidth],[raftStart,raftWidth]]){
+   g.rect((center.x+(sign<0?-walkEnd:start))*S,(center.y-w)*S,(walkEnd-start)*S,2*w*S);
+  }
+ }
+ g.clip();
+}
+const roster=ctx=>typeof ctx.actors==='function'?ctx.actors():ctx.actors;
+const disabled=u=>['stun','freeze','goldBind','madness','fear','disarm'].some(k=>u.statuses[k]);
+function occupied(t,bridge,all){
+ return bridge.hp>0&&all.some(a=>a.hp>0&&a.team==='hero'&&!a.summonerId&&!a.sativaReanimated&&
+  (a.id==='hero'||a.controllable||a.companionId)&&bridgeAt(t,a)===bridge);
+}
+function bridgeTarget(t,u,ctx){
+ if(!t||!crew(u)||!u.action||u.hp<=0||disabled(u)||!inside(u))return null;
+ const all=roster(ctx);
+ let best=null;
+ for(const b of t.bridges)if(occupied(t,b,all)&&(!best||Math.abs(u.x-b.x)<Math.abs(u.x-best.x)))best=b;
+ return best;
+}
+function canStrike(t,u,b,ctx){
+ return b&&bridgeTarget(t,u,ctx)===b&&Math.hypot(b.x-u.x,b.y-u.y)<=u.basic.range+.001&&ctx.lineClear?.(u,b)!==false;
+}
+function bridgeStrike(t,u,b,ctx){
+ if(!canStrike(t,u,b,ctx))return null;
+ const skill=u.basic;
+ root.RemnantNPCSkills.spend(u,skill,ctx);
+ const hit=root.RemnantCombat.attack(u,b,skill,ctx);
+ if(!hit.hit||b.hp>0)return hit;
+ ctx.log?.('Cầu '+(b.sign<0?'trái':'phải')+' đã sập!');
+ // Take the occupants at impact, never those on the other bridge or disc.
+ const fallen=roster(ctx).filter(a=>a.hp>0&&bridgeAt(t,a)===b);
+ for(const a of fallen)if(a.hp>0)root.RemnantCombat.damage(a,Math.ceil(a.hp),{source:u,type:'true',effect:'bridgeFall',exact:true},ctx);
+ root.RemnantCombat.syncCompanionPassives(ctx);
+ return hit;
+}
+function makeBridge(sign){
+ return root.RemnantCombat.makeActor({health:1000,energy:0,strength:0,innerPower:0,armor:0,magicResist:0,accuracy:0,evasion:0,speed:0,agility:0,critChance:0,critDamage:100,damageReduction:0},
+  {id:'pier-'+sign,sign,bridge:true,name:sign<0?'Cầu trái':'Cầu phải',level:65,team:'hero',noTurn:true,noSupport:true,
+   x:center.x+sign*radius,y:center.y,kit:[],activeSkills:[]});
+}
+function create(owner,size=1){
+ const hp=Math.round(900*(root.RemnantParty.scales[size]?.[1]??1));
+ return root.RemnantCombat.makeActor({health:hp,energy:0,strength:0,innerPower:0,armor:80,magicResist:80,accuracy:0,evasion:0,speed:0,agility:0,critChance:0,critDamage:100,damageReduction:0},
   {...center,id:'orven-light',name:'Hải Đăng',level:owner.level,team:owner.team,noTurn:true,noSupport:true,beacon:true,
-   role:'Chiếu mỗi vòng · 20% Máu tối đa thành Sát thương Chuẩn. Phá tháp để tắt đèn.',kit:[],activeSkills:[],lastRound:0});
+   bridges:[makeBridge(-1),makeBridge(1)],role:'Chiếu mỗi vòng · 20% Máu tối đa thành Sát thương Chuẩn. Phá tháp để tắt đèn. Khi cầu sập, mọi đơn vị trên cầu đó chết ngay.',kit:[],activeSkills:[],lastRound:0});
 }
 function extinguish(t,ctx){
  if(t.extinguished)return;
@@ -9481,7 +10535,7 @@ function extinguish(t,ctx){
 }
 function advance(t,round,ctx){
  if(!t||t.hp<=0||t.extinguished||round<=t.lastRound)return;
- const all=typeof ctx.actors==='function'?ctx.actors():ctx.actors;
+ const all=roster(ctx);
  const old=t.mark;
  t.lastRound=round;
  if(old!=null){
@@ -9517,14 +10571,14 @@ function ocean(g,now,S){
  const sea=texture('sea'),wreck=texture('wreck');
  if(!sea?.naturalWidth)return;
  const still=root.RemnantActors.reduced(),t=still?0:now*.001;
- g.save();g.scale(S,S);
+ g.save();g.translate((center.x-10*scale)*S,0);g.scale(S*scale,S*scale);
  g.drawImage(sea,-3,-3,26,22);
  if(!still){
   g.globalAlpha=.35+.21*Math.sin(t*1.67);
   g.drawImage(sea,-3.2+.34*Math.sin(t*1.13),-3+.49*Math.cos(t*1.76),26.4,22.4);
  }
  g.globalAlpha=.32;g.fillStyle='#001e2c';g.fillRect(-3,-3,26,22);
- g.translate(center.x,center.y);
+ g.translate(10,8);
  if(wreck?.naturalWidth)for(const [id,side,offset,period,size] of drift){
   const elapsed=(t+offset)%period,f=elapsed/(period*.69);
   if(f>=1)continue;
@@ -9567,7 +10621,7 @@ function surf(g,now,S){
  crest||=foamTexture();
  const t=now*.001;
  g.save();g.scale(S,S);g.translate(center.x,center.y);
- g.beginPath();g.rect(-13,-11,26,22);g.moveTo(radius+.04,0);g.arc(0,0,radius+.04,0,quarter*4);g.clip('evenodd');
+ g.scale(scale,scale);g.beginPath();g.rect(-13,-11,26,22);g.moveTo(7.04,0);g.arc(0,0,7.04,0,quarter*4);g.clip('evenodd');
  for(let i=0;i<17;i++){
   const f=(t*(.31+.035*(i%5))+i*.379)%1;
   const r=9.55-2.08*Math.sin(Math.min(1,f*1.6)*Math.PI/2)+Math.max(0,f-.69)*1.65;
@@ -9577,6 +10631,149 @@ function surf(g,now,S){
   g.drawImage(crest,-w/2,-h*.55,w,h);g.restore();
  }
  g.restore();
+}
+// Draw a plank bed once. Rope, buoys and the warning move independently.
+const timberScale=48;
+let pier;
+function timber(){
+ const c=document.createElement('canvas'),s=timberScale;
+ c.width=Math.ceil((walkEnd-deckStart+1.1)*s);c.height=(raftWidth+.5)*2*s;
+ const g=c.getContext('2d');
+ g.scale(s,s);g.translate(.55-deckStart,raftWidth+.5);
+ const board=(x,y,w,h,i)=>{
+  g.fillStyle='#130f0e';g.fillRect(x-.02,y-.025,w+.04,h+.12);
+  const a=g.createLinearGradient(x,y,x+w,y);
+  a.addColorStop(0,'#c19967');a.addColorStop(.13,['#76503a','#98603c','#734d35','#8e6449'][i%4]);a.addColorStop(.88,'#553626');a.addColorStop(1,'#281f1b');
+  g.fillStyle=a;g.fillRect(x,y,w,h);
+  g.fillStyle='#f9d6a688';g.fillRect(x,y,w,.035);
+  for(let j=1;j<10;j++){
+   g.fillStyle=j%2?'#1c0e0a5c':'#efd5a534';
+   g.fillRect(x+j*w/10,y+(.18+.15*Math.sin(2*j+i))*h,.011,h*(.44+.15*Math.sin(j*7)));
+  }
+  for(const v of [y+.19,y+h-.2]){
+   g.fillStyle='#15232c';g.beginPath();g.arc(x+w*.5,v,.055,0,Math.PI*2);g.fill();
+   g.fillStyle='#ffdfa4';g.fillRect(x+w*.5-.025,v-.035,.048,.035);
+  }
+ };
+ const len=(raftStart-deckStart)/15;
+ for(let i=0;i<15;i++)board(deckStart+i*len,-walkWidth+.06*Math.sin(i*6.7),len-.016,walkWidth*2,i);
+ for(let bay=0;bay<bays;bay++){
+  const y=bay*baySpan-raftWidth;
+  for(let i=0;i<10;i++)board(raftStart+i*.4,y,.39,baySpan-.04,i+bay*3);
+  if(bay){
+   g.fillStyle='#272522';g.fillRect(raftStart,y-.1,raftLength,.2);
+   g.fillStyle='#96764e';g.fillRect(raftStart,y-.09,raftLength,.04);
+  }
+  for(const x of [raftStart+.1,walkEnd-.1]){
+   // Leave the entrance from the stone disc free of posts and ropes.
+   if(x<walkEnd-1&&Math.abs(y+baySpan/2)<walkWidth)continue;
+   g.fillStyle='#30261e';g.fillRect(x-.09,y,.18,baySpan);
+   g.fillStyle='#ac8356';g.fillRect(x-.04,y,.05,baySpan);
+   for(const v of [y+.26,y+baySpan-.26]){
+    g.fillStyle='#1d1816';g.beginPath();g.arc(x,v,.17,0,quarter*4);g.fill();
+    g.fillStyle='#c09768';g.beginPath();g.arc(x,v,.11,0,quarter*4);g.fill();
+   }
+  }
+ }
+ for(const sign of [-1,1]){
+  g.save();g.scale(1,sign);
+  for(const [x,end,w] of [[deckStart,raftStart,walkWidth],[raftStart,walkEnd,raftWidth]]){
+   g.fillStyle='#262e31';g.fillRect(x,w-.38,end-x,.18);
+   g.fillStyle='#8a9899';g.fillRect(x,w-.38,end-x,.03);
+   const count=x===deckStart?2:1;
+   for(let i=0;i<=count;i++){
+    const px=x+.12+(end-x-.24)*i/count;
+    g.fillStyle='#181713';g.fillRect(px-.13,w-.23,.26,.37);
+    for(const [r,col] of [[.16,'#221715'],[.132,'#d79650'],[.092,'#65422b']]){
+     g.beginPath();g.arc(px,w-.22,r,0,quarter*4);g.fillStyle=col;g.fill();
+    }
+    if(!i)continue;
+    for(const [line,col] of [[.104,'#302116'],[.052,'#f4c485']]){
+     const prev=px-(end-x-.24)/count;
+     g.beginPath();g.moveTo(prev,w-.22);g.quadraticCurveTo((prev+px)/2,w+.21,px,w-.22);
+     g.strokeStyle=col;g.lineWidth=line;g.stroke();
+    }
+   }
+  }
+  g.restore();
+ }
+ return c;
+}
+function buoy(g,x,y,f){
+ g.save();g.translate(x,y+.08*Math.sin(f));
+ g.strokeStyle='#c3fbffaa';g.lineWidth=.038;
+ g.beginPath();g.arc(0,0,.56+.05*Math.sin(f),f,f+4.9);g.stroke();
+ for(const [r,w,col] of [[.36,.38,'#131e22'],[.36,.27,'#ca381d'],[.41,.065,'#ff9761']]){
+  g.beginPath();g.arc(0,0,r,0,quarter*4);g.strokeStyle=col;g.lineWidth=w;g.stroke();
+ }
+ g.strokeStyle='#fff2ce';g.lineWidth=.25;
+ for(let i=0;i<4;i++){g.beginPath();g.arc(0,0,.36,i*quarter-.25,i*quarter+.25);g.stroke();}
+ g.restore();
+}
+function bridges(g,t,now,S){
+ const still=root.RemnantActors.reduced(),f=still?0:now*.003;
+
+ pier||=timber();
+ g.save();g.scale(S,S);g.translate(center.x,center.y);
+ for(const b of t.bridges){
+  const sign=b.sign,p=b.hp>0?0:still||b.brokeAt==null?1:Math.min(1,Math.max(0,(now-b.brokeAt)/b.breakDuration));
+  g.save();g.scale(sign,1);
+  if(p<1){
+   const bob=.055*Math.sin(f+sign);
+   g.save();g.globalAlpha=1-p;
+   g.translate(p*.75,p*p*2+bob);g.rotate(.047*p);
+   g.fillStyle='#071820aa';g.fillRect(deckStart,-walkWidth+.28,raftStart-deckStart,walkWidth*2);
+   g.fillRect(raftStart,-raftWidth+.32,raftLength,raftWidth*2);
+   g.drawImage(pier,deckStart-.55,-raftWidth-.5,pier.width/timberScale,pier.height/timberScale);
+   for(const side of [-1,1])buoy(g,walkEnd-raftLength/2,side*raftWidth,f+side);
+   if(b.hp>0&&b.hp<=b.maxhp*.4){
+    g.fillStyle='rgba(255,50,15,'+(.32+.12*Math.sin(2*f))+')';
+    g.fillRect(radius,-walkWidth,raftStart-radius,walkWidth*2);
+    g.fillRect(raftStart,-raftWidth,raftLength,raftWidth*2);
+    for(let i=0;i<3;i++){
+     const x=radius+.6+1.5*i+.28*Math.cos(f*2);
+     g.beginPath();g.moveTo(x+.55,-.75);g.lineTo(x,0);g.lineTo(x+.55,.75);
+     g.lineWidth=.15;g.strokeStyle='#ffe8ba';g.stroke();
+    }
+   }
+   g.restore();
+  }
+  if(b.hp>0){
+   // Keep the bar below the deck, away from occupants’ overhead labels.
+   const mid=walkEnd-raftLength/2;
+   g.fillStyle='#08151b';g.fillRect(mid-2.62,raftWidth+.95,5.24,.52);
+   root.RemnantUI.drawHealthBar(g,b,mid-2.53,raftWidth+1.05,5.06,.32);
+  }
+  if(p>0&&p<1){
+   g.save();g.globalAlpha=1-p;
+   g.lineWidth=.1;g.strokeStyle='#fcffff';
+   g.beginPath();g.moveTo(radius-1,-2.5);g.lineTo(radius+1,2.5);g.stroke();
+   for(let i=0;i<58;i++){
+    const x=radius+.18+i%11*.85+Math.sin(7*i)*p;
+    const span=x>=raftStart?raftWidth:walkWidth;
+    const y=span*.92*Math.cos(i*3.67)*(1+p*.22)-4*p*(1-p)*(1+i%4*.45);
+    g.save();g.translate(x,y);g.rotate(6*p+i*8);
+    g.fillStyle=i%4?'#c2f7ff':i%8?'#713f25':'#d5965b';
+    g.fillRect(-.15,0,i%4?.38:1.1,i%4?.1:.23);g.restore();
+   }
+   g.restore();
+  }
+  g.restore();
+ }
+ g.restore();
+}
+function bridgeWarning(g,t,now,S,projection,actors,preview){
+ const broken=t.bridges.find(b=>b.hp<=0&&now-b.brokeAt<1800);
+ const danger=t.bridges.some(b=>b.hp<=b.maxhp*.4&&occupied(t,b,actors));
+ const exposed=preview&&bridgeAt(t,preview)?.hp>0;
+ if(!broken&&!danger&&!exposed)return;
+ const text=broken?'CẦU '+(broken.sign<0?'TRÁI':'PHẢI')+' ĐÃ SẬP':danger?'CẦU SẮP SẬP  ·  VÀO SÂN TRÒN':'KẺ ĐỊCH CÓ THỂ ĐÁNH SẬP CẦU';
+ g.save();g.scale(1,1/projection);g.translate(t.x*S,(t.y-radius+1.4)*S*projection);
+ g.font='bold 19px sans-serif';g.textAlign='center';g.textBaseline='middle';
+ const w=g.measureText(text).width/2+22;
+ g.fillStyle='#390e0bf2';g.strokeStyle='#ffb269';g.lineWidth=1.5;
+ g.beginPath();g.moveTo(-w-12,0);g.lineTo(-w,-18);g.lineTo(w,-18);g.lineTo(w+12,0);g.lineTo(w,18);g.lineTo(-w,18);g.closePath();g.fill();g.stroke();
+ g.fillStyle='#ffebc2';g.fillText(text,0,1);g.restore();
 }
 function wedge(g,index,t,flash){
  const a=angle(index);
@@ -9623,13 +10820,24 @@ function field(g,t,now,S){
  }
  g.restore();
 }
+// Use the same fixed canvas units as the combat sprites. Changing floor metres
+// must not shrink the lighthouse, its health bar or its pointer target.
+const lamp={width:138,height:181,top:147};
+function towerHit(dx,dy,sample){
+ const x=dx/lamp.width+.5,y=(dy+lamp.top)/lamp.height;
+ if(x<0||y<0||x>=1||y>=1)return false;
+ const im=texture('lamp'),alpha=im?.naturalWidth&&sample(im);
+ if(!alpha)return Math.abs(x-.5)<(y>.65?.37:.2);
+ const px=Math.floor(x*alpha.width),py=Math.floor(y*im.naturalHeight);
+ return alpha.pixels[(py*alpha.width+px)*4+3]>=32;
+}
 function tower(g,t,now,S,selected,behind){
  const im=texture('lamp');if(!im?.naturalWidth||t.hp<=0)return;
- g.save();g.translate(t.x*S,t.y*S);g.scale(S*1.5,S*1.5);
+ g.save();g.translate(t.x*S,t.y*S);g.scale(lamp.width/1.68,lamp.height/2.21);
  const still=root.RemnantActors.reduced(),f=still?0:now/280;
  if(selected){g.shadowBlur=12;g.shadowColor='#ffe692';}
- if(behind&&!selected)g.globalAlpha=.48;
- g.drawImage(im,-.84,-1.8,1.68,2.21);
+ if(behind)g.globalAlpha=selected?.62:.38;
+ g.drawImage(im,-.84,-lamp.top*2.21/lamp.height,1.68,2.21);
  g.shadowBlur=0;
  const glow=g.createRadialGradient(0,-1.16,0,0,-1.16,.58+.08*Math.sin(f));
  glow.addColorStop(0,'#fffde5');glow.addColorStop(.32,'#ffb41e9c');glow.addColorStop(1,'#ffa32300');
@@ -9637,11 +10845,11 @@ function tower(g,t,now,S,selected,behind){
  g.globalAlpha=1;
  g.fillStyle='#0a141b';g.fillRect(-.77,-2,1.54,.15);
  root.RemnantUI.drawHealthBar(g,t,-.74,-1.97,1.48,.09);
- g.font='bold 13px sans-serif';g.scale(1/(1.5*S),1/(1.5*S));g.textAlign='center';g.lineWidth=3;g.strokeStyle='#061222';g.fillStyle='#fff3cc';
+ g.font='bold 15px sans-serif';g.scale(1.68/lamp.width,2.21/lamp.height);g.textAlign='center';g.lineWidth=3;g.strokeStyle='#061222';g.fillStyle='#fff3cc';
  const label=Math.ceil(t.hp)+' / '+t.maxhp;
- g.strokeText(label,0,-3.12*S);g.fillText(label,0,-3.12*S);g.restore();
+ g.strokeText(label,0,-lamp.top-23);g.fillText(label,0,-lamp.top-23);g.restore();
 }
-root.RemnantOrven={center,radius,inside,sector,create,advance,extinguish,floor,ocean,surf,field,tower};
+root.RemnantOrven={lamp,towerHit,scale,bridges,bridgeWarning,walkable,clip,bridgeAt,bridgeTarget,canStrike,bridgeStrike,center,radius,inside,sector,create,advance,extinguish,floor,ocean,surf,field,tower};
 })(globalThis);
 
 ;
@@ -11380,6 +12588,27 @@ M.register('irisha',{cycle:2.2,actions,pose,views:{front:view('irisha',front,192
 (function(root){
 'use strict';
 const ATLAS={"foes": {"width": 1263, "height": 1246, "cols": 4, "rows": 4, "rects": [[90, 128, 149, 117, 0, 0, 316, 312], [383, 99, 174, 150, 316, 0, 316, 312], [687, 138, 168, 103, 632, 0, 315, 312], [989, 99, 205, 145, 947, 0, 316, 312], [97, 437, 149, 87, 0, 312, 316, 311], [379, 395, 194, 153, 316, 312, 316, 311], [699, 431, 156, 111, 632, 312, 315, 311], [998, 396, 180, 162, 947, 312, 316, 311], [92, 689, 142, 153, 0, 623, 316, 311], [396, 668, 158, 176, 316, 623, 316, 311], [686, 674, 163, 169, 632, 623, 315, 311], [1015, 691, 154, 152, 947, 623, 316, 311], [108, 976, 108, 161, 0, 934, 316, 312], [393, 968, 147, 171, 316, 934, 316, 312], [707, 972, 125, 166, 632, 934, 315, 312], [995, 1007, 185, 122, 947, 934, 316, 312]]}, "npcs": {"width": 1774, "height": 887, "cols": 4, "rows": 2, "rects": [[118, 12, 202, 425, 0, 0, 444, 444], [564, 10, 196, 426, 444, 0, 443, 444], [1005, 10, 190, 424, 887, 0, 443, 444], [1404, 8, 242, 428, 1330, 0, 444, 444], [117, 451, 216, 431, 0, 444, 444, 443], [577, 451, 167, 431, 444, 444, 443, 443], [1000, 451, 194, 431, 887, 444, 443, 443], [1369, 514, 374, 357, 1330, 444, 444, 443]]}, "wildlife": {"width": 1254, "height": 1254, "cols": 4, "rows": 4, "rects": [[31, 65, 252, 223, 0, 0, 314, 314], [341, 66, 256, 226, 314, 0, 313, 314], [650, 67, 264, 225, 627, 0, 313, 314], [962, 65, 266, 236, 940, 0, 314, 314], [17, 394, 279, 193, 0, 314, 314, 313], [330, 388, 280, 205, 314, 314, 313, 313], [643, 388, 280, 206, 627, 314, 313, 313], [956, 384, 275, 222, 940, 314, 314, 313], [15, 717, 293, 145, 0, 627, 314, 313], [334, 646, 272, 204, 314, 627, 313, 313], [644, 738, 286, 187, 627, 627, 313, 313], [963, 721, 259, 148, 940, 627, 314, 313], [29, 1014, 247, 210, 0, 940, 314, 314], [336, 998, 254, 223, 314, 940, 313, 314], [644, 989, 260, 235, 627, 940, 313, 314], [951, 968, 285, 256, 940, 940, 314, 314]]}, "effects": {"width": 1263, "height": 1245, "cols": 4, "rows": 4, "rects": [[100, 147, 94, 100, 0, 0, 316, 311], [349, 78, 283, 196, 316, 0, 316, 311], [632, 23, 296, 284, 632, 0, 315, 311], [970, 38, 240, 226, 947, 0, 316, 311], [82, 427, 113, 113, 0, 311, 316, 311], [318, 376, 314, 196, 316, 311, 316, 311], [632, 341, 287, 257, 632, 311, 315, 311], [965, 340, 265, 242, 947, 311, 316, 311], [71, 710, 245, 117, 0, 622, 316, 312], [316, 641, 316, 240, 316, 622, 316, 312], [632, 632, 299, 254, 632, 622, 315, 312], [1030, 641, 181, 293, 947, 622, 316, 312], [17, 938, 272, 263, 0, 934, 316, 311], [322, 935, 278, 256, 316, 934, 316, 311], [654, 939, 250, 241, 632, 934, 315, 311], [961, 934, 253, 263, 947, 934, 316, 311]]}, "hostiles": {"width": 1263, "height": 1246, "cols": 4, "rows": 6, "rects": [[90, 38, 142, 165, 0, 0, 316, 220], [402, 38, 145, 170, 316, 0, 316, 220], [711, 41, 120, 170, 632, 0, 315, 220], [1003, 51, 214, 160, 947, 0, 316, 220], [82, 245, 160, 171, 0, 220, 316, 210], [393, 245, 164, 171, 316, 220, 316, 210], [706, 245, 154, 176, 632, 220, 315, 210], [1001, 229, 196, 191, 947, 220, 316, 210], [79, 439, 171, 184, 0, 430, 316, 199], [395, 443, 161, 183, 316, 430, 316, 199], [698, 443, 154, 183, 632, 430, 315, 199], [980, 445, 219, 181, 947, 430, 316, 199], [83, 650, 163, 170, 0, 629, 316, 204], [395, 649, 161, 170, 316, 629, 316, 204], [723, 653, 135, 168, 632, 629, 315, 204], [1003, 631, 160, 196, 947, 629, 316, 204], [92, 841, 129, 176, 0, 833, 316, 197], [401, 840, 134, 177, 316, 833, 316, 197], [714, 839, 120, 180, 632, 833, 315, 197], [989, 850, 228, 167, 947, 833, 316, 197], [82, 1043, 146, 174, 0, 1030, 316, 216], [392, 1041, 147, 177, 316, 1030, 316, 216], [710, 1045, 139, 173, 632, 1030, 315, 216], [985, 1041, 198, 176, 947, 1030, 316, 216]]}};
+// Aligned by the soles of each pose, independent of the height of raised arms.
+const southRows=['stormWolf','emberBoar','riftEye','thunderGuard','volta'];
+ATLAS.south={width:1122,height:1402,cols:4,rows:5,rects:[
+ [[8,25,257,208],[283,46,270,178],[562,20,241,212],[823,33,299,207]],
+ [[1,298,273,212],[282,302,275,207],[566,288,250,217],[817,304,305,214]],
+ [[5,548,265,238],[287,543,267,247],[565,543,252,237],[817,546,305,240]],
+ [[6,803,258,250],[281,809,268,244],[557,793,262,256],[822,802,293,249]],
+ [[23,1084,197,304],[285,1085,208,303],[565,1084,236,304],[837,1083,275,305]]
+].flatMap(row=>row.map(([x,y,w,h])=>[x,y,w,h,x,y+h-310,w,310]))};
+Object.assign(ATLAS,root.RemnantSouthFX.atlases);
+function southPortrait(unit){
+ const type=unit.foeType||unit.species||unit.archetype||unit.id;
+ if(type==='stoneMother'||type==='stoneChild'){
+  const sheet=root.RemnantSouthFX.sheetFor(unit),box=type==='stoneMother'?'139 0 114 114':'63 18 189 189';
+  return `<svg class="actor-art actor-portrait" data-actor-id="${type}" data-actor-sheet="${sheet}" viewBox="${box}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="assets/actor-${sheet}.webp" width="1254" height="1254"/></svg>`;
+ }
+ const row=southRows.indexOf(unit.foeType||unit.species||unit.archetype||unit.id);
+ if(row<0)return '';
+ const box=['141 27 122 122','132 333 143 143','58 569 176 176','85 786 150 150','96 1090 100 100'][row];
+ return `<svg class="actor-art actor-portrait" data-actor-id="${southRows[row]}" data-actor-sheet="south" viewBox="${box}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="assets/actor-south.webp" width="1122" height="1402"/></svg>`;
+}
 ATLAS.frontier={"width":1024,"height":1536,"cols":4,"rows":6,"rects":[[46,7,161,246,0,0,256,256],[304,7,158,246,256,0,256,256],[565,7,145,244,512,0,256,256],[791,15,209,239,768,0,256,256],[43,261,167,251,0,256,256,256],[309,263,153,249,256,256,256,256],[563,262,144,250,512,256,256,256],[802,257,208,255,768,256,256,256],[43,512,172,256,0,512,256,256],[322,512,139,256,256,512,256,256],[568,512,152,256,512,512,256,256],[790,512,226,256,768,512,256,256],[6,768,233,256,0,768,256,256],[263,768,235,256,256,768,256,256],[527,768,241,256,512,768,256,256],[768,768,246,256,768,768,256,256],[7,1024,235,256,0,1024,256,256],[265,1024,235,256,256,1024,256,256],[525,1024,243,256,512,1024,256,256],[768,1024,252,256,768,1024,256,256],[32,1358,183,162,0,1280,256,256],[284,1359,178,162,256,1280,256,256],[547,1357,162,163,512,1280,256,256],[776,1360,230,147,768,1280,256,256]]};
 ATLAS.samaira={"width":1265,"height":1243,"cols":4,"rows":4,"rects":[[80,15,151,282,0,0,316,311],[374,14,165,284,316,0,316,311],[692,15,164,282,632,0,317,311],[961,24,278,272,949,0,316,311],[88,318,200,304,0,311,316,311],[373,318,232,304,316,311,316,311],[684,320,212,302,632,311,317,311],[951,327,293,295,949,311,316,311],[51,622,196,310,0,622,316,310],[354,622,208,310,316,622,316,310],[674,622,176,310,632,622,317,310],[959,622,290,310,949,622,316,310],[49,932,202,273,0,932,316,311],[344,932,204,277,316,932,316,311],[676,932,273,277,632,932,317,311],[949,932,296,277,949,932,316,311]]};
 ATLAS.sativa={"width":1536,"height":1024,"cols":4,"rows":2,"rects":[[84,13,248,466,0,0,384,512],[465,14,247,458,384,0,384,512],[839,14,313,469,768,0,384,512],[1152,4,338,508,1152,0,384,512],[67,524,248,473,0,512,384,512],[413,526,271,471,384,512,384,512],[788,525,364,472,768,512,384,512],[1152,512,340,486,1152,512,384,512]]};
@@ -11525,6 +12754,10 @@ function classBase(classId,unit={}){
 const companionsMotion=root.RemnantCompanionMotion;
 Object.assign(ATLAS,companionsMotion.sheets);
 function identity(unit={}){
+ const kind=unit.foeType||unit.species||unit.archetype||unit.id;
+ if(kind==='stoneMother'||kind==='stoneChild')return {sheet:root.RemnantSouthFX.sheetFor(unit),index:0,frames:16};
+ const south=southRows.indexOf(unit.foeType||unit.species||unit.archetype||unit.id);
+ if(south>=0)return {sheet:'south',index:south*4,frames:4};
  const rig=companionsMotion.identity(unit);
  if(rig)return rig;
  if(unit.id==='justin'||unit.id==='justin-sewer')return {sheet:'npcs',index:6,frames:1,filter:'sepia(.42) saturate(1.4)'};if(unit.companionId==='anastasia'||unit.classId==='Anastasia')return {sheet:'anastasia',index:unit.fxRear?4:0,frames:4};if(unit.companionId==='cynthia'||unit.classId==='Cynthia')return {sheet:'cynthia',index:unit.fxRear?4:0,frames:4};if(unit.companionId==='fleurdelys'||unit.classId==='Fleurdelys')return {sheet:'fleurdelys',index:unit.fxRear?4:0,frames:4};if(unit.companionId==='bruno'||unit.classId==='Bruno')return {sheet:'bruno',index:unit.fxRear?4:0,frames:4};
@@ -11559,7 +12792,7 @@ function identity(unit={}){
  if(animal>=0&&unit.rank!=='miniboss')return {sheet:'wildlife',index:animal*4,frames:4,...(VALE_TINTS[id]?{filter:VALE_TINTS[id]}:{})};
  return {sheet:'foes',index:FOE_INDEX[id]??(unit.archetype==='mage'?10:unit.archetype==='archer'?9:8),frames:1};
 }
-function heightFor(unit={}){if(unit.beacon)return 1.85;if(unit.foeType==='orven'||unit.species==='orven')return 1.48;if(unit.magnetAnchor)return .6;const id=unit.foeType||unit.species||unit.archetype;if(id==='mutantSpider')return .85;if(id==='failedSubject')return 1.08;if(id==='bronzeAutomaton')return 1.12;if(id==='transcendentMachine')return 1.65;if(id==='mutantHound')return .8;if(id==='primordialMachine')return 1.13;if(id==='electricPython')return .92;if(id==='scrapMachine')return 1.3;if(id==='hydraulicMachine')return 1.1;if(id==='madMachine')return 1.3;if(id==='arcaneMachine')return 1.12;if(id==='ironBoar')return .75;if(id==='ashVulture')return 1.1;if(id==='vaulden')return 1.18;if(id==='waterEffigy')return 1.15;if(id==='soulHound')return 1.4;if(unit.classId||unit.kind==='npc')return unit.id==='ivan'&&unit.wounded?.68:({kit:.71,regan:.78,mustafa:1.11,edrik:.76})[unit.id]||1;return ({shadowLeopard:.7,blackWolf:.69,mutantCrab:.96,stormRaptor:1.14,greatScorpion:1.57,littleScorpion:.77,tattankhamun:1.31,tombMummy:.85,tombBrawler:1.05,flowerchomper:1.03,silverlion:.85,monkey:.94,caveApe:.96,caveBear:.9,venomCobra:.92,venomSpider:.9,venomScorpion:1.09,leopard:.68,greatBear:1.55,bearCub:.6,wolf:.65,alpha:1.04,crocodile:.59,krokk:1.05,bat:.75,racule:1.18,bird:.67,darktree:1.22})[id]||1;}
+function heightFor(unit={}){if(unit.beacon)return root.RemnantOrven.lamp.height/80;if(unit.foeType==='orven'||unit.species==='orven')return 1.48;if(unit.magnetAnchor)return .6;const id=unit.foeType||unit.species||unit.archetype;if(id==='stoneMother')return 1.72;if(id==='stoneChild')return .84;if(id==='mutantSpider')return .85;if(id==='failedSubject')return 1.08;if(id==='bronzeAutomaton')return 1.12;if(id==='transcendentMachine')return 1.65;if(id==='mutantHound')return .8;if(id==='primordialMachine')return 1.13;if(id==='electricPython')return .92;if(id==='scrapMachine')return 1.3;if(id==='hydraulicMachine')return 1.1;if(id==='madMachine')return 1.3;if(id==='arcaneMachine')return 1.12;if(id==='ironBoar')return .75;if(id==='ashVulture')return 1.1;if(id==='vaulden')return 1.18;if(id==='waterEffigy')return 1.15;if(id==='soulHound')return 1.4;if(unit.classId||unit.kind==='npc')return unit.id==='ivan'&&unit.wounded?.68:({kit:.71,regan:.78,mustafa:1.11,edrik:.76})[unit.id]||1;return ({shadowLeopard:.7,blackWolf:.69,mutantCrab:.96,stormRaptor:1.14,greatScorpion:1.57,littleScorpion:.77,tattankhamun:1.31,tombMummy:.85,tombBrawler:1.05,flowerchomper:1.03,silverlion:.85,monkey:.94,caveApe:.96,caveBear:.9,venomCobra:.92,venomSpider:.9,venomScorpion:1.09,leopard:.68,greatBear:1.55,bearCub:.6,wolf:.65,alpha:1.04,crocodile:.59,krokk:1.05,bat:.75,racule:1.18,bird:.67,darktree:1.22})[id]||1;}
 // Pure presentation state: combat values and RNG are never changed by the renderer.
 function companionGait(unit,now){
  if(unit.fxForcedMove)return 0;
@@ -11608,7 +12841,7 @@ function texture(sheet){
 }
 function crop(def,frame=0){const sheet=ATLAS[def.sheet],index=def.index+(def.frames>1?Math.max(0,Math.min(def.frames-1,Math.floor(frame))):0),r=sheet.rects[index];return {sheet,r,index};}
 function shadow(g,x,y,width,height,alpha=.55){g.save();g.globalAlpha*=alpha;g.fillStyle='#071211';g.beginPath();g.ellipse(x,y,width,height,0,0,TAU);g.fill();g.restore();}
-function groundMetrics(unit={},height=80){const id=unit.foeType||unit.species,wide=['wolf','alpha','crocodile','krokk','leopard','greatBear','bearCub','caveBear','venomCobra','venomSpider','venomScorpion','silverlion','mutantCrab','greatScorpion','littleScorpion','shadowLeopard','blackWolf','ironBoar'].includes(id),flying=FLYING_FOES.includes(id);return {rx:height*(id==='soulHound'?.34:wide?.48:flying?.38:.27),ry:height*(id==='soulHound'?.14:wide?.17:.13),contact:height*(id==='soulHound'?.2:wide?.32:.16),opacity:flying?.18:unit.hp<=0?.18:.4,cast:height*(flying?.2:.42),flying};}
+function groundMetrics(unit={},height=80){const id=unit.foeType||unit.species,wide=['wolf','alpha','crocodile','krokk','leopard','greatBear','bearCub','caveBear','venomCobra','venomSpider','venomScorpion','silverlion','mutantCrab','greatScorpion','littleScorpion','shadowLeopard','blackWolf','ironBoar','stormWolf','emberBoar'].includes(id),flying=id==='riftEye'||FLYING_FOES.includes(id);return {rx:height*(id==='soulHound'?.34:wide?.48:flying?.38:.27),ry:height*(id==='soulHound'?.14:wide?.17:.13),contact:height*(id==='soulHound'?.2:wide?.32:.16),opacity:flying?.18:unit.hp<=0?.18:.4,cast:height*(flying?.2:.42),flying};}
 function softOval(g,x,y,rx,ry,alpha){g.save();g.translate(x,y);g.scale(1,ry/rx);const grad=g.createRadialGradient(0,0,0,0,0,rx);if(grad?.addColorStop){grad.addColorStop(0,`rgba(3,10,10,${alpha})`);grad.addColorStop(.5,`rgba(3,10,10,${alpha*.7})`);grad.addColorStop(1,'rgba(3,10,10,0)');g.fillStyle=grad;}else g.fillStyle='#07121144';g.beginPath();g.arc(0,0,rx,0,TAU);g.fill();g.restore();}
 function actorShadow(g,unit,x,y,height){const m=groundMetrics(unit,height);softOval(g,x+m.cast*.42,y+m.cast*.2,m.rx+m.cast*.25,m.ry+m.cast*.18,m.opacity*.58);softOval(g,x,y+height*.025,m.contact,m.contact*.35,m.opacity);}
 function indicator(g,unit,x,y,height,now=0,{selected=true,preview=false}={}){const m=groundMetrics(unit,height),rx=m.rx+height*.04,ry=m.ry+height*.025,color=preview?'#ffb382':'#f6d581',t=reduced()?0:now/2200;g.save();g.lineWidth=height*.022;g.strokeStyle=color;g.shadowColor=color;g.shadowBlur=height*.08;g.globalAlpha=.85;g.beginPath();g.ellipse(x,y+height*.035,rx,ry,0,0,TAU);g.stroke();g.shadowBlur=0;g.globalAlpha=.28;g.lineWidth=height*.045;g.beginPath();g.ellipse(x,y+height*.035,rx+height*.025,ry+height*.013,0,0,TAU);g.stroke();if(selected){g.globalAlpha=.92;g.lineWidth=height*.026;for(let i=0;i<4;i++){const a=i*TAU/4+t*.18;g.beginPath();g.ellipse(x,y+height*.035,rx+height*.055,ry+height*.035,0,a,a+.2);g.stroke();}}g.restore();}
@@ -12568,6 +13801,23 @@ function spriteLayout(unit,x,y,height,now=0){
  if(def.sheet==='zagreus'&&unit.fxCast?.skillId==='zagreus-shock'&&['windup','attack','recover'].includes(m.state)){
   def.index=0;m.frame=0;
  }
+ if(def.sheet==='south'&&def.index<16||def.sheet.startsWith('south-motion-')){
+  const pose=root.RemnantSouthFX.pose(unit,now,m),image=pose&&texture(pose.sheet);
+  if(image){
+   def={sheet:pose.sheet,index:0,frames:16};im=image;
+   Object.assign(m,pose);
+  }
+ }
+ if(def.sheet==='south'&&!m.still){
+  if(m.state==='idle'){
+   const phase=now/570+(unit.x||0);
+   if(def.index===16)m.frame=[0,0,0,1,1,1,0,0,0,0,2,3,3,2][Math.floor(now/650)%14];
+   else m.scaleY=1+.019*Math.sin(phase);
+   m.lift=def.index===8?-8+2.5*Math.sin(phase):0;
+  }else if(m.state==='walk')m.frame=m.step>0?1:0;
+  else if(m.state==='windup')m.frame=2;
+  else if(m.state==='recover')m.frame=0;
+ }
  const iron=def.sheet==='wrathnar';
  if(iron){
   if(def.index===4)m.facing*=-1;
@@ -12650,7 +13900,7 @@ function meshSample(f,x,y){
 }
 // Invert the exact rendered pose; alpha sampling excludes names, HP bars, shadows and empty atlas pixels.
 function hitTest(unit,px,py,x,y,height,now=0){
- if(unit.beacon)return Math.abs(px-x)<(py>y-36?65:40)&&py>=y-164&&py<=y+27;
+ if(unit.beacon)return root.RemnantOrven.towerHit(px-x,py-y,spriteAlpha);
  if(unit.coastShell)return Math.hypot(px-x,py-y+19)<20;
  if(root.RemnantCoastFX?.has(unit))return root.RemnantCoastMotion.hitTest(unit,px,py,x,y,height,now,motion(unit,now));
  const west=westLayout(unit,x,y,height,now);
@@ -12806,7 +14056,7 @@ function draw(g,unit,x,y,height,now=0,{collapse=null,shadow=true}={}){
   g.save();g.globalAlpha*=unit.fxHoundExit?.expired&&m.fall?m.fall.opacity:1+m.lift/50;
   actorShadow(g,unit,x,y,height);g.restore();
  }else if(shadow)actorShadow(g,unit,x,y,height);
- if(m.state==='walk'&&!m.still&&!flying){g.save();g.globalAlpha*=.11;const dustX=x-(f.def.sheet==='sativa'||f.def.sheet==='wrathnar'&&f.def.index===4?-1:1)*m.facing*height*.1;g.fillStyle='#c3b597';g.beginPath();g.ellipse(dustX,y+1,height*.15*(1+Math.abs(m.step)),height*.04,0,0,TAU);g.fill();g.restore();}
+ if(m.state==='walk'&&!m.still&&!flying&&unit.foeType!=='riftEye'){g.save();g.globalAlpha*=.11;const dustX=x-(f.def.sheet==='sativa'||f.def.sheet==='wrathnar'&&f.def.index===4?-1:1)*m.facing*height*.1;g.fillStyle='#c3b597';g.beginPath();g.ellipse(dustX,y+1,height*.15*(1+Math.abs(m.step)),height*.04,0,0,TAU);g.fill();g.restore();}
  g.save();
  const lift=flying?height*(.12+.025*flap)*(1-(collapse??0)):0;
  g.translate(x+m.offset*height/80,y+m.lift*height/80-lift);g.scale(m.facing,1);
@@ -12845,6 +14095,7 @@ function npcPortrait(unit){
  if(unit.id==='maren')return root.RemnantVeyrath.portrait(unit);
  const id=['justin','justin-sewer'].includes(unit.id)?'ulricht':unit.id,esc=root.RemnantRules.escapeHTML;
  const render=(file,x,y,w,h,width,height,sheet)=>`<svg class="actor-art actor-portrait npc-portrait npc-square-portrait ${sheet==='arragonaportraits'?'arragona-portrait':sheet==='envoyportrait'?'envoy-portrait':''}" data-actor-sheet="${sheet}" data-actor-id="${esc(id||'npc')}" viewBox="${x} ${y} ${w} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="assets/${file}" width="${width}" height="${height}"/></svg>`;
+ if(id==='volta')return southPortrait(unit);
  if(id==='mira'||id==='edrik')return render('coast-portraits.webp',id==='mira'?2:258,2,252,252,512,256,'coast-portraits');
  if(id==='orton')return render('item-cooking.webp',1086,724,362,362,1448,1086,'cooking');
  if(unit.envoy||unit.arenaEnvoy)return render('actor-envoyportrait.webp',0,0,320,320,320,320,'envoyportrait');
@@ -12876,6 +14127,7 @@ function combatPortrait(unit={}){if(unit.coastShell||unit.beacon)return root.Rem
  return `<svg class="actor-art actor-portrait combat-fallback-portrait" data-actor-sheet="${def.sheet}" data-actor-id="${root.RemnantRules.escapeHTML(unit.foeType||unit.species||unit.id||'creature')}" viewBox="${w>h?x+w-size:x} ${y} ${size} ${size}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="assets/actor-${def.sheet}.webp" width="${sheet.width}" height="${sheet.height}"/></svg>`;
 }
 function html(unit={},full=false){
+ const south=southPortrait(unit);if(south)return south;
  const coast=root.RemnantCoastFX?.portrait(unit);if(coast)return coast;
  const west=root.RemnantWest?.portrait(unit);if(west)return west;
  if(!full){const type=unit.foeType||unit.species||unit.id;if(root.RemnantFactoryControl?.TYPES.includes(type))return root.RemnantFactoryControl.portrait(unit);if(root.RemnantFactoryDepths?.TYPES.includes(type))return root.RemnantFactoryDepths.portrait(unit);if(root.RemnantFactory?.TYPES.includes(type))return root.RemnantFactory.portrait(unit);if(root.RemnantVeyrath?.TYPES.includes(type))return root.RemnantVeyrath.portrait(unit);}
@@ -12916,6 +14168,7 @@ root.RemnantActors={prepareNPCs,breathe,ATLAS,CLASS_ROWS,NPC_INDEX,FOE_INDEX,MON
 (function(root){
 'use strict';
 const ATLAS={"props": {"width": 1274, "height": 1235, "rects": [[11, 36, 302, 265], [367, 86, 236, 193], [700, 9, 200, 300], [1054, 42, 140, 250], [9, 330, 302, 276], [370, 323, 215, 284], [673, 309, 250, 279], [980, 392, 279, 190], [29, 644, 271, 264], [355, 637, 256, 271], [677, 684, 221, 194], [994, 696, 236, 181], [18, 957, 265, 249], [382, 934, 190, 274], [665, 1023, 258, 144], [974, 959, 286, 234]]}, "resources": {"width":1774,"height":887,"rects":[[14,27,415,364],[912,14,400,391],[1354,19,394,371],[452,24,427,362],[18,456,404,398],[456,451,412,410],[899,467,428,373],[1367,444,376,426]]}, "ground": {"width": 1254, "height": 1254, "rects": [[0, 0, 627, 627], [627, 0, 627, 627], [0, 627, 627, 627], [627, 627, 627, 627]]}};
+ATLAS.moon={width:1254,height:1254,rects:[[0,40,248,195],[251,18,248,229]]};
 ATLAS.frontier={"width":1448,"height":1086,"cols":4,"rows":3,"rects":[[13,37,340,315],[372,26,345,326],[757,11,292,343],[1099,15,336,332],[7,387,352,314],[373,405,338,290],[755,433,298,257],[1090,380,349,333],[5,764,350,299],[378,768,331,282],[732,779,346,274],[1095,757,347,297]]};
 ATLAS.mawles={width:1254,height:1254,rects:[[0, 752, 1254, 502]]};
 ATLAS.ridge={"width":1774,"height":887,"rects":[[8,84,873,258],[897,150,869,188],[8,562,874,199],[880,453,883,384]]};
@@ -13148,9 +14401,9 @@ function courtEdge(g,layout){
 // Keep the painted floor, cutting away the distant horizon and non-playable scenery.
 function landscapeArena(g,layout,S){
  if(layout.id==='orven-court')return root.RemnantOrven.floor(g,S);
- if(layout.theme==='east-coast'){
-  const coast=image('coast-court');if(!coast)return false;
-  g.drawImage(coast,0,0,S*20,S*12);return true;
+ if(layout.theme==='east-coast'||layout.theme==='south-outskirts'){
+  const court=image(layout.theme==='east-coast'?'coast-court':layout.id);if(!court)return false;
+  g.drawImage(court,0,0,S*20,S*12);return true;
  }
  const theme=layout.theme,west=theme==='west-relay';
  const cell=theme==='factory'?(layout.factoryControl?11:layout.factoryDepths?10:9):courtCells[theme];
@@ -13649,8 +14902,13 @@ function frontierProp(g,o,S=1){
  if(o.r||o.w)shade(g,x+.08*S,y-.06*S,w*.63,Math.max(.18*S,w*.21),.39);
  if(bitmap('frontier',index,g,box.x*S,box.y*S,w,h))return true;
  g.save();g.fillStyle=o.type==='medicalTent'?'#c4b9a1':o.type==='crater'?'#202321':'#75694f';g.strokeStyle='#302d24';g.lineWidth=.04*S;if(o.type==='palisade'){for(let i=0;i<5;i++){const xx=x-w/2+i*w/5;g.beginPath();g.moveTo(xx,y);g.lineTo(xx,y-h*.8);g.lineTo(xx+w/10,y-h);g.lineTo(xx+w/5,y-h*.8);g.lineTo(xx+w/5,y);g.closePath();g.fill();g.stroke();}}else if(o.type==='wheel'){g.beginPath();g.ellipse(x,y,w/2,w/3,0,0,TAU);g.stroke();for(let i=0;i<6;i++){g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(i*TAU/6)*w/2,y+Math.sin(i*TAU/6)*w/3);g.stroke();}}else{g.fillRect(x-w/2,y-h,w,h);g.strokeRect(x-w/2,y-h,w,h);}g.restore();return true;}
-function frontierGround(g,zone,S=1){if(zone.id==='mawles'){mawlesGround(g,zone,S);return;}if(zone.id==='frontier')outpostGround(g,zone,S);}
+function frontierGround(g,zone,S=1){if(zone.id==='frontier')outpostGround(g,zone,S);}
 function obstacle(g,o,{S=1,zoneId='irrowa',viewer=null,landmarks=[]}={}){
+ if(o.crag!=null){
+  shade(g,o.x*S,o.y*S,o.r*S*1.15,o.r*S*.56,.54);
+  if(root.RemnantSouthFX.crag(g,o.crag,o.x*S,(o.y+o.r*.32)*S,o.r*S*2.35))return true;
+ }
+ if(o.type==='valleyFence')return penFence(g,o,S);
  if(zoneId==='frontier'&&garrison(g,o,S))return true;
  if(landscapeObject(g,o,S,zoneId,landmarks))return true;
  if(zoneId==='arragona'&&arragonaProp(g,o,S,viewer))return true;
@@ -13674,6 +14932,7 @@ function obstacle(g,o,{S=1,zoneId='irrowa',viewer=null,landmarks=[]}={}){
 }
 // Baked at most once per resource type. All map instances share the same transparent bitmap.
 const RESOURCE_ART=Object.freeze({
+ moonstone:{sheet:'moon',index:0,width:1.48},bloodwood:{sheet:'moon',index:1,width:1.64},
  wood:{index:0,width:1.38},stone:{index:1,width:1.18},copper:{index:2,width:1.2},sandal:{index:3,width:1.4},
  potato:{index:4,width:1.3,plant:true},carrot:{index:5,width:1.15,plant:true},cabbage:{index:6,width:1.25,plant:true},garlic:{index:7,width:1.06,plant:true},
  rice:{sheet:'produce',index:0,width:1.1,plant:true},corn:{sheet:'produce',index:1,width:1.05,plant:true},tomato:{sheet:'produce',index:2,width:1.15,plant:true},
@@ -13700,7 +14959,7 @@ function resource(g,object,S=1,now=0){
  g.drawImage(sprite.canvas,-w/2,-h*sprite.foot,w,h);
  // Copper catches a brief, restrained glint. Wood and vegetables keep their natural material finish.
  const glint=still?0:Math.sin(now/1350+object.x*.51+object.y*.83);
- if(object.type==='copper'&&glint>.9){g.globalAlpha*=Math.min(.45,(glint-.9)*4);g.fillStyle='#ffebc5';g.beginPath();g.arc(w*.15,-h*.54,.022*S,0,TAU);g.fill();}
+ if((object.type==='copper'||object.type==='moonstone')&&glint>.9){g.globalAlpha*=Math.min(.45,(glint-.9)*4);g.fillStyle='#ffebc5';g.beginPath();g.arc(w*.15,-h*.54,.022*S,0,TAU);g.fill();}
  g.restore();return true;
 }
 function frontierArenaRoad(g,points,S){dirtRoad(g,points,1.95,S,'war');}
@@ -13770,32 +15029,55 @@ function meadowProp(g,o,S=1){const type=o.type;
  if(type==='crystal'){g.fillStyle='#c8a0e9';g.strokeStyle='#eee0ff';g.lineWidth=.015;for(let i=0;i<3;i++){g.beginPath();g.moveTo(-.18+i*.17,.04);g.lineTo(-.21+i*.17,-.25-i%2*.2);g.lineTo(-.1+i*.17,-.45-i%2*.2);g.lineTo(-.01+i*.17,-.25-i%2*.2);g.lineTo(0+i*.17,.04);g.closePath();g.fill();g.stroke();}}
  g.restore();return true;
 }
-function mawlesGround(g,zone,S=1){g.save();g.scale(S,S);const d=root.RemnantWorld.dimensions(zone),grade=g.createLinearGradient(0,0,d.width,d.height);grade.addColorStop(0,'#d7e8ad30');grade.addColorStop(.5,'#f6e9aa15');grade.addColorStop(1,'#b8d89725');g.fillStyle=grade;g.fillRect(0,0,d.width,d.height);
- dirtRoad(g,zone.road,1.8,1,'gravel');
- if(image('ridge')){for(const [i,x,w,h]of [[0,-.2,30.5,7.6],[1,28,31,7.4],[2,56,29.5,7.3]])bitmap('ridge',i,g,x,-2,w,h);}
- if(!bitmap('mawles',0,g,2,-.6,36,15.5)){
- const lake=zone.lake;if(lake){const {x,y,w,h}=lake;shade(g,x+w/2,y+h/2,w*.56,h*.65,.3);g.fillStyle='#c0c89b';g.beginPath();g.ellipse(x+w/2,y+h/2,w*.53,h*.6,0,0,TAU);g.fill();const water=g.createLinearGradient(x,y,x,y+h);water.addColorStop(0,'#378f98');water.addColorStop(.45,'#6bbdb2');water.addColorStop(1,'#97d4bc');g.fillStyle=water;g.beginPath();g.ellipse(x+w/2,y+h/2,w*.5,h*.52,0,0,TAU);g.fill();g.strokeStyle='#e0f4d47a';g.lineWidth=.035;g.stroke();for(let i=0;i<48;i++){const u=(i*.61803398875)%1,v=(i*.381966011)%1,xx=x+u*w,yy=y+v*h;if(((xx-x-w/2)/(w*.46))**2+((yy-y-h/2)/(h*.47))**2>1)continue;meadowProp(g,{x:xx,y:yy,type:'lotus',size:.4+(i%4)*.16});}}
- // Rocky escarpment, high waterfall and a shaded cave mouth.
- for(let i=0;i<18;i++){const x=3+i*2.1,y=1.3+Math.sin(i*2)*.45;const cliff=g.createLinearGradient(x,y,x,y+4);cliff.addColorStop(0,'#bec8b1');cliff.addColorStop(.35,'#879c88');cliff.addColorStop(1,'#536f62');g.fillStyle=cliff;g.beginPath();g.moveTo(x,y+4);g.lineTo(x-.7,y+.6);g.lineTo(x+.5,y-1);g.lineTo(x+2,y+.2);g.lineTo(x+2.5,y+4.5);g.closePath();g.fill();g.strokeStyle='#d6dbbd70';g.lineWidth=.035;g.stroke();}
- const f=zone.waterfall;if(f){const water=g.createLinearGradient(f.x,0,f.x+f.w,0);water.addColorStop(0,'#c6f6f100');water.addColorStop(.15,'#cbf6f3dd');water.addColorStop(.5,'#f1fffa');water.addColorStop(.85,'#b0e7e6dd');water.addColorStop(1,'#a9dede00');g.fillStyle=water;g.beginPath();g.moveTo(f.x+1,f.y);g.lineTo(f.x+f.w-1,f.y);g.bezierCurveTo(f.x+f.w-2,f.y+4,f.x+f.w+1,f.y+8,f.x+f.w,f.y+f.h);g.quadraticCurveTo(f.x+f.w*.5,f.y+f.h+1,f.x,f.y+f.h);g.bezierCurveTo(f.x-1,f.y+7,f.x+2,f.y+3,f.x+1,f.y);g.fill();for(let i=0;i<24;i++){g.strokeStyle=i%3?'#ffffff66':'#75bdbd66';g.lineWidth=.03+i%4*.015;g.beginPath();const xx=f.x+1+i*(f.w-2)/24;g.moveTo(xx,f.y+.3);g.bezierCurveTo(xx-.5,f.y+3,xx+.4,f.y+7,xx-.4,f.y+f.h);g.stroke();}const mist=g.createRadialGradient(f.x+f.w/2,f.y+f.h,0,f.x+f.w/2,f.y+f.h,5);mist.addColorStop(0,'#edfffba8');mist.addColorStop(1,'#edfffb00');g.fillStyle=mist;g.beginPath();g.ellipse(f.x+f.w/2,f.y+f.h,7,2.2,0,0,TAU);g.fill();}
+// Lip, foot and curtain width of each fall in the exploration painting.
+// The combat arena uses a separate projection and its own cascade atlas.
+const valleyStreams=[[138,168,158,251,29],[215,139,229,207,13],[271,108,302,210,29],
+ [312,79,318,208,20],[427,71,441,169,33],[467,64,479,164,11]];
+const lotusChannels=[[175,277,27,14],[282,239,51,9],[390,213,41,21],[405,272,50,22],
+ [359,314,32,13],[507,223,26,14],[625,251,29,9]];
+const lotusRings=[[300,304,44],[245,264,33],[486,249,32],[586,224,44],[157,254,18],[431,170,27]];
+function valleyFalls(g,now,lean){
+ const t=now*.001;
+ g.save();g.scale(85/1672,48/941);
+ g.lineCap='round';g.strokeStyle='#eeffff';
+ for(const [u,v,x,y,w] of valleyStreams){
+  const n=Math.ceil(w/(lean?4:2));
+  for(let i=0;i<n;i++){
+   const age=(t*(1.1+.09*(i%5))+i*.618+u*.017)%1;
+   const offset=w*((i+.5)/n-.5);
+   const a=u+offset+(x-u)*age*(2-age),b=v+(y-v)*age*age;
+   g.globalAlpha=.54*Math.sin(age*Math.PI);g.lineWidth=.9+i%3*.45;
+   g.beginPath();g.moveTo(a,b);g.lineTo(a+(1-age)*(x-u)*.14,b+age*(8+i%7));g.stroke();
+  }
+  for(let i=0;i<3;i++){
+   const a=(t*.87+i/3+v*.137)%1;
+   g.globalAlpha=.65*Math.sin(a*Math.PI);g.lineWidth=1.3;
+   g.beginPath();g.ellipse(x,y+3+a*7,(.3+a)*w,2+a*6,-.12,0,Math.PI);g.stroke();
+  }
  }
- const cave=root.RemnantWorld.MAWLES_CAVE;if(!bitmap('ridge',3,g,cave.x-3.4,cave.y-4.5,6.8,4.5)){shade(g,cave.x,cave.y,3,1.3,.5);g.fillStyle='#6e8376';g.beginPath();g.ellipse(cave.x,cave.y-1.1,2.7,2.5,0,Math.PI,0);g.lineTo(cave.x+2.7,cave.y);g.lineTo(cave.x-2.7,cave.y);g.fill();const dark=g.createRadialGradient(cave.x,cave.y,.2,cave.x,cave.y,2.3);dark.addColorStop(0,'#101c26');dark.addColorStop(1,'#263b3d');g.fillStyle=dark;g.beginPath();g.ellipse(cave.x,cave.y-.2,1.45,2.5,0,Math.PI,0);g.lineTo(cave.x+1.45,cave.y);g.lineTo(cave.x-1.45,cave.y);g.fill();meadowProp(g,{x:cave.x+1.5,y:cave.y-.2,type:'crystal'});}g.restore();}
-// One bounded bitmap per active Mawles visit. Tall scenery still draws in depth order.
-const mawlesBackgrounds=new WeakMap();
-function mawlesBackdrop(zone){
- if(!ready()||!image('mawles')||!image('ridge'))return null;
- if(mawlesBackgrounds.has(zone.obstacles))return mawlesBackgrounds.get(zone.obstacles);
- const pixelsPerMetre=32,{width,height}=root.RemnantWorld.dimensions(zone);
- const bitmap=root.document.createElement('canvas');
- bitmap.width=width*pixelsPerMetre;bitmap.height=height*pixelsPerMetre;
- const ctx=bitmap.getContext('2d',{alpha:false});if(!ctx)return null;
- ctx.fillStyle='#344f39';ctx.fillRect(0,0,bitmap.width,bitmap.height);
- if(!terrain(ctx,zone.id,{x:0,y:0,w:bitmap.width,h:bitmap.height},pixelsPerMetre))return null;
- mawlesGround(ctx,zone,pixelsPerMetre);
- for(const prop of (zone.props||[]).filter(isMawlesGroundCover).sort((a,b)=>a.y-b.y))meadowProp(ctx,prop,pixelsPerMetre);
- mawlesBackgrounds.set(zone.obstacles,bitmap);return bitmap;
+ // Draw on the open channels between the lotus pads, leaving the blooms still.
+ g.lineWidth=.9;
+ for(const [x,y,w,h] of lotusChannels){
+  for(let i=0;i<(lean?5:13);i++){
+   const phase=t*(1.7+i%3*.4)+i*5.91+x;
+   const u=x+w*Math.sin(i*2.395+y)*.78+4*Math.sin(phase*.31);
+   const v=y+h*Math.cos(i*4.582)*.72-3*Math.sin(phase*.56);
+   const shine=(.5+.5*Math.sin(phase))**3,r=2+shine*6;
+   g.globalAlpha=.18+shine*.68;g.strokeStyle=i%2?'#fff8cb':'#b4ffff';
+   g.beginPath();g.moveTo(u-r,v+1);g.quadraticCurveTo(u,v-1,u+r,v);g.stroke();
+   if(shine>.75&&i%4===0){g.beginPath();g.moveTo(u,v-3);g.lineTo(u,v+3);g.stroke();}
+  }
+ }
+ g.strokeStyle='#eeffff';
+ for(const [x,y,r] of lotusRings){
+  for(let i=0;i<(lean?1:2);i++){
+   const a=(t*.42+i*.46+x*.07)%1;
+   g.globalAlpha=.58*Math.sin(a*Math.PI);
+   g.beginPath();g.ellipse(x,y,r+a*25,5+r*.2+a*7,-.12,.17,Math.PI-.24);g.stroke();
+  }
+ }
+ g.restore();
 }
-function isMawlesGroundCover(prop){return prop.type==='flowers'||prop.type==='meadowGrass';}
 
 function valeGround(g,{width,height,pools,ridge,trails},S,seed=61493){
  g.save();g.scale(S,S);
@@ -14064,8 +15346,8 @@ function minimap(zone){if(zone.backdropKey||zone.id==='west-relay'){
   try{mapPreviews.set(im,preview.toDataURL('image/png'));}catch{return im.src;}
  }
  return mapPreviews.get(im);
-}if(!ready()||zone.id==='frontier'&&(!image('frontier')||!image('garrison'))||zone.id==='mawles'&&(!image('mawles')||!image('ridge')))return null;if(mapPreviews.has(zone))return mapPreviews.get(zone);const d=root.RemnantWorld.dimensions(zone),S=12,c=root.document.createElement('canvas');c.width=Math.round(d.width*S);c.height=Math.round(d.height*S);const g=c.getContext('2d');g.fillStyle='#293d32';g.fillRect(0,0,c.width,c.height);const bounds={x:0,y:0,w:c.width,h:c.height};if(zone.tomb){const background=tombBackdrop(zone);if(!background)return null;g.drawImage(background,0,0,c.width,c.height);}else if(zone.id==='arragona'||zone.id==='beast-vale'){const village=zone.id==='arragona',background=village?arragonaBackdrop(zone):valeBackdrop(zone);if(!background||village&&!image('arragona'))return null;g.drawImage(background,0,0,c.width,c.height);const depth=o=>o.y+(o.h||0);for(const o of [...zone.obstacles,...(village?zone.props:[])].sort((a,b)=>depth(a)-depth(b)))obstacle(g,o,{S,zoneId:zone.id});}else if(zone.cave){if(!caveReady())return null;caveScenery(g,bounds,zone.obstacles.filter(o=>o.type==='cavePool'),zone,S);}else{const background=outdoorBackdrop(zone);if(background)g.drawImage(background,0,0,c.width,c.height);else{if(!terrain(g,zone.id,bounds,S))return null;frontierGround(g,zone,S);}for(const p of zone.props||[])frontierProp(g,p,S);for(const o of [...zone.obstacles].sort((a,b)=>a.y+(a.h||0)-b.y-(b.h||0)))obstacle(g,o,{S,zoneId:zone.id});}let url=null;try{url=c.toDataURL('image/png');}catch{/* Some file:// browsers disallow canvas readback; use the existing vector minimap. */}mapPreviews.set(zone,url);return url;}
-root.RemnantWorldArt={structure,image,westBackdrop:()=>image('world-west'),landscapeBackdrop,landscapeArena,sceneryOpacity,livestockPose,LIVESTOCK_LOOP,wetPatch,timberBridge,dirtRoad,canalSurface,cubicRoad,outdoorBackdrop,valeBackdrop,arragonaBackdrop,arragonaProp,tombGround,tombBackdrop,caveGround,caveBackdrop,caveReady,mawlesBackdrop,isMawlesGroundCover,arenaMotion,mawlesArenaGround,MAWLES_FLOW_MS,meadowProp,mawlesGround,mawlesMotion,ATLAS,GROUND,RESOURCE,RESOURCE_ART,image,ready,minimap,bitmap,terrain,frontierGround,frontierProp,frontierObstacleOpacity,FRONTIER_PROPS,obstacle,resource,arena,fire,atmosphere};
+}if(!ready()||zone.id==='frontier'&&(!image('frontier')||!image('garrison')))return null;if(mapPreviews.has(zone))return mapPreviews.get(zone);const d=root.RemnantWorld.dimensions(zone),S=12,c=root.document.createElement('canvas');c.width=Math.round(d.width*S);c.height=Math.round(d.height*S);const g=c.getContext('2d');g.fillStyle='#293d32';g.fillRect(0,0,c.width,c.height);const bounds={x:0,y:0,w:c.width,h:c.height};if(zone.tomb){const background=tombBackdrop(zone);if(!background)return null;g.drawImage(background,0,0,c.width,c.height);}else if(zone.id==='arragona'||zone.id==='beast-vale'){const village=zone.id==='arragona',background=village?arragonaBackdrop(zone):valeBackdrop(zone);if(!background||village&&!image('arragona'))return null;g.drawImage(background,0,0,c.width,c.height);const depth=o=>o.y+(o.h||0);for(const o of [...zone.obstacles,...(village?zone.props:[])].sort((a,b)=>depth(a)-depth(b)))obstacle(g,o,{S,zoneId:zone.id});}else if(zone.cave){if(!caveReady())return null;caveScenery(g,bounds,zone.obstacles.filter(o=>o.type==='cavePool'),zone,S);}else{const background=outdoorBackdrop(zone);if(background)g.drawImage(background,0,0,c.width,c.height);else{if(!terrain(g,zone.id,bounds,S))return null;frontierGround(g,zone,S);}for(const p of zone.props||[])frontierProp(g,p,S);for(const o of [...zone.obstacles].sort((a,b)=>a.y+(a.h||0)-b.y-(b.h||0)))obstacle(g,o,{S,zoneId:zone.id});}let url=null;try{url=c.toDataURL('image/png');}catch{/* Some file:// browsers disallow canvas readback; use the existing vector minimap. */}mapPreviews.set(zone,url);return url;}
+root.RemnantWorldArt={structure,image,westBackdrop:()=>image('world-west'),landscapeBackdrop,landscapeArena,sceneryOpacity,livestockPose,LIVESTOCK_LOOP,wetPatch,timberBridge,dirtRoad,canalSurface,cubicRoad,outdoorBackdrop,valeBackdrop,arragonaBackdrop,arragonaProp,tombGround,tombBackdrop,caveGround,caveBackdrop,caveReady,valleyFalls,arenaMotion,mawlesArenaGround,MAWLES_FLOW_MS,meadowProp,mawlesMotion,ATLAS,GROUND,RESOURCE,RESOURCE_ART,image,ready,minimap,bitmap,terrain,frontierGround,frontierProp,frontierObstacleOpacity,FRONTIER_PROPS,obstacle,resource,arena,fire,atmosphere};
 })(globalThis);
 
 ;
@@ -14397,15 +15679,65 @@ LAYOUTS['ranked-court']={id:'ranked-court',name:'Đấu trường Tebacia',theme
 const FRONTIER_IDS=Object.keys(LAYOUTS).filter(id=>LAYOUTS[id].theme==='frontier');
 const FOREST_IDS=Object.keys(LAYOUTS).filter(id=>id!=='ranked-court'&&!['swamp','war','frontier','mawles','cave','tomb','beast-vale','veyrath','factory'].includes(LAYOUTS[id].theme)),SWAMP_IDS=Object.keys(LAYOUTS).filter(id=>LAYOUTS[id].theme==='swamp'),WAR_IDS=Object.keys(LAYOUTS).filter(id=>LAYOUTS[id].theme==='war');
 LAYOUTS['orven-court']={id:'orven-court',name:'Đài Hải Đăng',theme:'east-coast',seed:6565,obstacles:[],props:[],fires:[]};
+LAYOUTS['south-court']={id:'south-court',name:'Bãi cỏ Lôi Tháp',theme:'south-outskirts',seed:7076,obstacles:[],props:[],fires:[]};
+LAYOUTS['stone-court']={...LAYOUTS['south-court'],id:'stone-court',name:'Mạch đá hổ phách',obstacles:[
+ {x:3.3,y:2.6,r:.77,type:'rock',crag:0},{x:7.3,y:4,r:.94,type:'rock',crag:3},
+ {x:12.5,y:2,r:.72,type:'rock',crag:2},{x:12.7,y:8.3,r:.9,type:'rock',crag:0},
+ {x:8.6,y:9.9,r:.77,type:'rock',crag:1},{x:16.9,y:9.95,r:.83,type:'rock',crag:2}
+]};
 LAYOUTS['coast-strand']={id:'coast-strand',name:'Bãi triều',theme:'east-coast',seed:6569,obstacles:[{x:6,y:3,r:.61,type:'rock'},{x:12,y:9,r:.65,type:'rock'}],props:[],fires:[]};
 LAYOUTS['west-road']={id:'west-road',name:'Đường xe lương',theme:'west-relay',seed:6064,obstacles:[{x:6,y:3,r:.65,type:'rock'},{x:13,y:8.5,w:2,h:.65,type:'log'}],props:[],fires:[]};
 function get(id){const layout=LAYOUTS[id]||LAYOUTS[DEFAULT];return {...layout,...(layout.road?{road:layout.road.map(p=>({...p}))}:{}),obstacles:layout.obstacles.map(o=>({...o})),fires:(layout.fires||[]).map(f=>({...f})),props:(layout.props||[]).map(p=>({...p}))};}
+// Artwork stays in its original 20 × 12 frame. Only collision and actor positions use the larger floor.
+function battleFloor(layout,boss){
+ const circle=layout.id==='orven-court',k=circle?root.RemnantOrven.scale:boss?root.RemnantWorld.BOSS_SCALE:1;
+ const obstacles=k===1?layout.obstacles:layout.obstacles.map(o=>{
+  const scaled={...o};
+  for(const key of ['x','y','w','h','r','height','size'])if(typeof o[key]==='number')scaled[key]*=k;
+  return scaled;
+ });
+ return {k,width:circle?root.RemnantOrven.center.x*2:20*k,height:(circle?16:12)*k,obstacles};
+}
+function placeUnits(list,width,height,step,spacing,open,arenaId,desired=1.1){
+ const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+ const occupied=[],displaced=[];
+ // Preserve authored positions that already work before relocating any blocked unit.
+ for(const unit of list){
+  if(unit.hp<=0)continue;
+  const valid=open(unit)&&occupied.every(other=>dist(unit,other)>=spacing);
+  (valid?occupied:displaced).push(unit);
+ }
+ for(const unit of displaced){
+  let closest=null,roomiest=null,closestDistance=Infinity,roomyDistance=Infinity;
+  for(let y=.75;y<=height-.55;y+=step)for(let x=.5;x<=width-.45;x+=step){
+   const point={x,y};
+   if(!open(point)||occupied.some(other=>dist(point,other)<spacing))continue;
+   const distance=dist(point,unit);
+   if(distance<closestDistance){closest=point;closestDistance=distance;}
+   if(distance<roomyDistance&&occupied.every(other=>dist(point,other)>=desired)){roomiest=point;roomyDistance=distance;}
+  }
+  const spawn=roomiest||closest;
+  if(!spawn)throw new Error(`Arena ${arenaId} has no open spawn for ${unit.id}`);
+  Object.assign(unit,spawn);
+  occupied.push(unit);
+ }
+}
+function bossSpawn(circle,seat,companion=false,enemy=false){
+ const k=circle?root.RemnantOrven.scale:root.RemnantWorld.BOSS_SCALE;
+ if(circle){
+  const offset=[0,-1,1,-2,2][seat];
+  const dx=enemy?(seat?3.6:4.95):companion?-5.48:-3.6;
+  return {x:root.RemnantOrven.center.x+dx*k,y:root.RemnantOrven.center.y+offset*(companion?1.64:1.87)*k};
+ }
+ if(enemy)return {x:[17,14.3,14.3,17.6,17.6][seat]*k,y:[6,4,8,2,10][seat]*k};
+ return {x:(companion?1.9:4.8)*k,y:(6+[0,-2.15,2.15,-4.3,4.3][seat])*k};
+}
 function blocksPoint(obstacles,p,padding=0){
  return obstacles.some(o=>o.r?Math.hypot(p.x-o.x,p.y-o.y)<o.r+padding:
   p.x>o.x-padding&&p.x<o.x+o.w+padding&&p.y>o.y-padding&&p.y<o.y+o.h+padding);
 }
 function choose(random=Math.random){const n=Number(random());return FOREST_IDS[Math.floor(Math.max(0,Math.min(.999999,Number.isFinite(n)?n:0))*FOREST_IDS.length)];}
-function chooseForZone(zoneId,random=Math.random){if(zoneId==='east-coast')return 'coast-strand';if(zoneId==='west-relay')return 'west-road';if(zoneId==='abandoned-factory-control')return FACTORY_CONTROL_IDS[root.RemnantRules.rollInt(0,FACTORY_CONTROL_IDS.length-1,random)];if(zoneId==='abandoned-factory-depths')return FACTORY_DEPTHS_IDS[root.RemnantRules.rollInt(0,FACTORY_DEPTHS_IDS.length-1,random)];if(zoneId==='abandoned-factory')return FACTORY_IDS[root.RemnantRules.rollInt(0,FACTORY_IDS.length-1,random)];if(zoneId==='veyrath')return VEYRATH_IDS[root.RemnantRules.rollInt(0,VEYRATH_IDS.length-1,random)];if(zoneId==='lake-tomb'||zoneId==='dungeon-30-4-lake-tomb')return TOMB_HALL;if(zoneId==='beast-vale')return VALE_IDS[root.RemnantRules.rollInt(0,VALE_IDS.length-1,random)];if(zoneId==='mawles-cave-depths')return DEEP_CAVE_IDS[root.RemnantRules.rollInt(0,DEEP_CAVE_IDS.length-1,random)];if(zoneId==='mawles-cave')return CAVE_IDS[root.RemnantRules.rollInt(0,CAVE_IDS.length-1,random)];if(zoneId==='mawles')return MAWLES_IDS[root.RemnantRules.rollInt(0,MAWLES_IDS.length-1,random)];if(zoneId==='frontier')return FRONTIER_IDS[root.RemnantRules.rollInt(0,FRONTIER_IDS.length-1,random)];if(zoneId==='bolspock')return WAR_IDS[root.RemnantRules.rollInt(0,WAR_IDS.length-1,random)];if(zoneId!=='taxorr')return zoneId==='irrowa'?choose(random):DEFAULT;return SWAMP_IDS[root.RemnantRules.rollInt(0,SWAMP_IDS.length-1,random)];}
+function chooseForZone(zoneId,random=Math.random){if(zoneId==='south-outskirts')return 'south-court';if(zoneId==='east-coast')return 'coast-strand';if(zoneId==='west-relay')return 'west-road';if(zoneId==='abandoned-factory-control')return FACTORY_CONTROL_IDS[root.RemnantRules.rollInt(0,FACTORY_CONTROL_IDS.length-1,random)];if(zoneId==='abandoned-factory-depths')return FACTORY_DEPTHS_IDS[root.RemnantRules.rollInt(0,FACTORY_DEPTHS_IDS.length-1,random)];if(zoneId==='abandoned-factory')return FACTORY_IDS[root.RemnantRules.rollInt(0,FACTORY_IDS.length-1,random)];if(zoneId==='veyrath')return VEYRATH_IDS[root.RemnantRules.rollInt(0,VEYRATH_IDS.length-1,random)];if(zoneId==='lake-tomb'||zoneId==='dungeon-30-4-lake-tomb')return TOMB_HALL;if(zoneId==='beast-vale')return VALE_IDS[root.RemnantRules.rollInt(0,VALE_IDS.length-1,random)];if(zoneId==='mawles-cave-depths')return DEEP_CAVE_IDS[root.RemnantRules.rollInt(0,DEEP_CAVE_IDS.length-1,random)];if(zoneId==='mawles-cave')return CAVE_IDS[root.RemnantRules.rollInt(0,CAVE_IDS.length-1,random)];if(zoneId==='mawles')return MAWLES_IDS[root.RemnantRules.rollInt(0,MAWLES_IDS.length-1,random)];if(zoneId==='frontier')return FRONTIER_IDS[root.RemnantRules.rollInt(0,FRONTIER_IDS.length-1,random)];if(zoneId==='bolspock')return WAR_IDS[root.RemnantRules.rollInt(0,WAR_IDS.length-1,random)];if(zoneId!=='taxorr')return zoneId==='irrowa'?choose(random):DEFAULT;return SWAMP_IDS[root.RemnantRules.rollInt(0,SWAMP_IDS.length-1,random)];}
 function oval(g,x,y,rx,ry,color){g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill();}
 // Shared creature art in map metres and arena pixels, without UI or hit geometry.
 function drawCreature(g,species,x,y,size=1,time=0,boss=false){
@@ -14422,7 +15754,7 @@ function drawDeadTree(g,x,y,size=1,fallen=false){g.save();g.translate(x,y);g.sca
 function drawBoulder(g,x,y,size=1,r=.6){g.save();g.translate(x,y);g.scale(size,size);oval(g,.12,.13,r+.25,r*.38,'#10171870');g.fillStyle='#686e69';g.beginPath();g.moveTo(-r,.12);g.lineTo(-r*.7,-r*.7);g.lineTo(r*.35,-r*1.1);g.lineTo(r,-r*.35);g.lineTo(r*.85,.2);g.closePath();g.fill();g.fillStyle='#93978a';g.beginPath();g.moveTo(-r*.7,-r*.7);g.lineTo(r*.35,-r*1.1);g.lineTo(r*.15,-r*.15);g.closePath();g.fill();g.restore();}
 function drawWoundedIvan(g,x,y,size=1){g.save();g.translate(x,y);g.scale(size,size);oval(g,-.02,.15,.55,.19,'#10191799');g.strokeStyle='#343e35';g.lineWidth=.16;g.lineCap='round';g.beginPath();g.moveTo(.06,-.1);g.lineTo(-.33,-.04);g.lineTo(-.52,.16);g.moveTo(.1,-.09);g.lineTo(-.03,.13);g.lineTo(.18,.22);g.stroke();g.fillStyle='#7a8672';g.beginPath();g.moveTo(-.16,-.17);g.lineTo(-.02,-.78);g.lineTo(.32,-.78);g.lineTo(.29,-.14);g.closePath();g.fill();g.fillStyle='#8c4842';g.fillRect(-.02,-.42,.2,.17);g.strokeStyle='#c6ac89';g.lineWidth=.11;g.beginPath();g.moveTo(.28,-.64);g.lineTo(.31,-.39);g.lineTo(.02,-.37);g.moveTo(-.06,-.62);g.lineTo(-.33,-.28);g.lineTo(-.35,.04);g.stroke();oval(g,.01,-.37,.09,.065,'#d0b793');oval(g,.19,-.98,.18,.21,'#c7b18c');g.fillStyle='#929b80';g.fillRect(-.01,-1.18,.41,.12);g.fillStyle='#d6bc7a';g.fillRect(.15,-1.16,.06,.07);g.restore();}
 function drawWarFire(g,x,y,size=1,time=0){if(root.RemnantWorldArt?.fire(g,x,y,size,time))return;g.save();g.translate(x,y);g.scale(size,size);oval(g,0,.06,1.1,.52,'#161817b0');oval(g,0,-.02,.83,.34,'#803f244c');for(let i=0;i<3;i++){const xx=(i-1)*.32,w=.25+.04*Math.sin(time/180+i),h=.9+.2*Math.sin(time/130+i*2);g.fillStyle=i===1?'#ffb047':'#ed6c2c';g.beginPath();g.moveTo(xx-w,.03);g.quadraticCurveTo(xx-w*.6,-h*.5,xx+.1*Math.sin(time/180+i),-h);g.quadraticCurveTo(xx+w*.7,-h*.5,xx+w,.03);g.closePath();g.fill();g.fillStyle='#ffe1a0';g.beginPath();g.moveTo(xx-w*.5,.02);g.quadraticCurveTo(xx,-h*.8,xx+w*.45,.02);g.fill();}for(let i=0;i<3;i++){const t=((time/2500+i*.3)%1),xx=Math.sin(i+time/1200)*.15;oval(g,xx,-1-t*1.4,.3+t*.2,.22+t*.1,`rgba(31,30,35,${.3*(1-t)})`);}g.restore();}
-root.RemnantArenas={VEYRATH_IDS,VALE_IDS,TOMB_SANCTUM,MAWLES_IDS,CAVE_IDS,DEFAULT,LAYOUTS,FOREST_IDS,SWAMP_IDS,WAR_IDS,FRONTIER_IDS,get,blocksPoint,choose,chooseForZone,drawCreature,drawDeadTree,drawBoulder,drawWoundedIvan,drawWarFire};
+root.RemnantArenas={placeUnits,battleFloor,bossSpawn,VEYRATH_IDS,VALE_IDS,TOMB_SANCTUM,MAWLES_IDS,CAVE_IDS,DEFAULT,LAYOUTS,FOREST_IDS,SWAMP_IDS,WAR_IDS,FRONTIER_IDS,get,blocksPoint,choose,chooseForZone,drawCreature,drawDeadTree,drawBoulder,drawWoundedIvan,drawWarFire};
 })(globalThis);
 
 ;
@@ -14443,7 +15775,7 @@ const CHAINS={soldierDuty:{ids:CHAIN,name:'Nghĩa vụ người lính',number:1}
 const DEFINITIONS={};
 const chapters=[
  {title:'Kiểm tra cổng Tây',npcId:'cedric',npcName:'Tướng Quân Cedric',turnInNpcId:'anderson',turnInNpcName:'Anderson',kind:'talk',required:1,objective:'Gặp Anderson tại cổng Tây Thành Solgaard',intro:'Các doanh trại vòng ngoài đã thất thủ. Binh sĩ bị thương đang rút về Solgaard, và quân y vẫn còn ngoài thành. Ta cần ngươi ra cổng Tây, gặp Anderson và kiểm tra tình hình ngay.',readyText:'Quân do thám vẫn chưa phát hiện động tĩnh mới. Kinh thành tạm thời ổn, nhưng một con sói đang chặn đường về của quân y.',rewards:[{type:'xp',amount:25},{type:'relz',amount:10}]},
- {title:'Mở đường cho quân y',npcId:'anderson',npcName:'Anderson',kind:'cull',zoneId:'irrowa',required:1,objectives:[{target:'wolf',required:1}],intro:'Một con sói đang chặn đường đoàn quân y. Hãy vào rừng Irrawa, hạ 1 Sói Irrowa rồi về báo cho ta.',readyText:'Con đường đã an toàn hơn. Nhờ ngươi, các quân y có thể đưa người bị thương về Solgaard. Hãy mang tình hình này báo lại cho tướng quân.',rewards:[{type:'xp',amount:300},{type:'relz',amount:100},{type:'item',id:'heal',amount:3}]},
+ {title:'Mở đường cho quân y',npcId:'anderson',npcName:'Anderson',kind:'cull',zoneId:'irrowa',required:1,objectives:[{target:'wolf',required:1}],intro:'Một con sói đang chặn đường đoàn quân y. Hãy vào rừng Irrawa, hạ 1 Sói Hoang rồi về báo cho ta.',readyText:'Con đường đã an toàn hơn. Nhờ ngươi, các quân y có thể đưa người bị thương về Solgaard. Hãy mang tình hình này báo lại cho tướng quân.',rewards:[{type:'xp',amount:300},{type:'relz',amount:100},{type:'item',id:'heal',amount:3}]},
  {title:'Báo cáo về Cedric',npcId:'anderson',npcName:'Anderson',turnInNpcId:'cedric',turnInNpcName:'Tướng Quân Cedric',kind:'talk',required:1,objective:'Báo cáo tình hình cổng Tây cho Tướng Quân Cedric',intro:'Hãy báo lại với Tướng Quân Cedric: quân do thám chưa thấy động tĩnh bất thường, và mối đe dọa đối với quân y trên đường rừng đã được xử lý.',readyText:'Ngươi đã làm tốt nhiệm vụ. Nhưng quân do thám vừa báo một vấn đề cấp bách khác: mật báo của họ đã bị mất trong rừng.',rewards:[{type:'xp',amount:25},{type:'relz',amount:10}]},
  {title:'Thu hồi mật báo',npcId:'cedric',npcName:'Tướng Quân Cedric',turnInNpcId:'anderson',turnInNpcName:'Anderson',kind:'drop',zoneId:'irrowa',required:3,eligible:['bandit','archer','shaman'],objective:'Thu thập 3 Mảnh Mật Báo tại rừng Irrawa',intro:'Quân do thám đã đánh mất mật báo trong Irrawa. Có thể nó đã rơi vào tay Cướp rừng, Cung thủ lưu vong hoặc Pháp sư hoang dã. Hãy thu hồi 3 Mảnh Mật Báo từ chúng và đưa cho Anderson.',readyText:'Ba mảnh đã đầy đủ. Ta sẽ chuyển mật báo cho tướng quân ngay. Hãy trở lại gặp Cedric để nhận chỉ thị tiếp theo.',rewards:[{type:'xp',amount:300},{type:'relz',amount:100},{type:'item',id:'heal',amount:3}]},
  {title:'Chuẩn bị chiến đấu',npcId:'cedric',npcName:'Tướng Quân Cedric',turnInNpcId:'arch',turnInNpcName:'Thợ rèn Arch',kind:'talk',required:1,objective:'Gặp Thợ rèn Arch để chuẩn bị vũ khí',intro:'Ta đã đọc mật báo. Từ lúc này, hãy cảnh giác cao độ và sẵn sàng cho bất cứ bất trắc nào. Đến gặp Thợ rèn Arch, ông ấy sẽ chuẩn bị một vũ khí phù hợp cho ngươi.',readyText:'Cedric đã dặn ta chuẩn bị cho ngươi. Cầm lấy vũ khí này và giữ nó thật tốt. Ngươi đã hoàn thành tuyến nhiệm vụ Nghĩa vụ người lính.',rewards:[{type:'xp',amount:100},{type:'relz',amount:50},{type:'classWeapon',level:5,rarity:'Uncommon',amount:1},{type:'companionToken',amount:1}]}
@@ -14853,7 +16185,7 @@ function resolveRewards(rewards,p){return rewards.map(r=>{if(!['classWeapon','cl
 function claim(p,id,npcId,random=Math.random){const s=state(p,id),d=questFor(p,DEFINITIONS[id]);if(!d||!isReturn(d,npcId)||s.status!=='ready')return null;const rewards=resolveRewards(d.rewards,p);if(rewards.length!==d.rewards.length)return null;if(d.kind==='materials')for(const o of d.objectives)p.world.materials[o.material]=integer(p.world.materials[o.material])-o.required;if(p.quests.tracked[d.type]===id)p.quests.tracked[d.type]=null;s.completed=Math.min(1e9,s.completed+1);
  if(d.dailyLimit)s.dailyCount++;
  s.status=d.repeatable&&!(d.dailyLimit&&s.dailyCount>=d.dailyLimit)?'available':'completed';if(d.repeatable){s.count=0;if(!d.anyTarget){const roll=Number(random());s.target=TARGETS[Math.floor(Math.max(0,Math.min(.999999,Number.isFinite(roll)?roll:0))*TARGETS.length)];}}return rewards;}
-function targetName(s){return root.RemnantWorld.FOES[s.target].name;}
+function targetName(s){return root.RemnantWorld.mapFoeName(s.target);}
 function dailyLabel(d,s){return 'Hằng ngày · Còn '+(d.dailyLimit-s.dailyCount)+'/'+d.dailyLimit+' lượt';}
 const questItemAmount=(d,s)=>d.carriedItem?Math.max(0,(d.carriedAmount||1)-(d.consumeOnInteract?s.count:0)):s.count;
 function questItems(p){normalize(p);return Object.values(DEFINITIONS).filter(d=>d.questItem&&['active','ready'].includes(p.quests.entries[d.id].status)&&questItemAmount(d,p.quests.entries[d.id])>0).map(d=>({...d.questItem,amount:questItemAmount(d,p.quests.entries[d.id]),required:d.required}));}
@@ -14879,7 +16211,7 @@ function rewardHTML(rewards,p,amounts=false){
 
 function journal(p,type){normalize(p);if(type==='side')return Object.values(DEFINITIONS).filter(d=>d.type==='side'&&['active','ready'].includes(p.quests.entries[d.id].status)).map(d=>questFor(p,d));return Object.values(CHAINS).flatMap(chain=>{const main=chain.ids.map(id=>DEFINITIONS[id]);if(!main.some(d=>['active','ready','completed'].includes(p.quests.entries[d.id].status)))return [];const current=main.find(d=>['active','ready','available'].includes(p.quests.entries[d.id].status));return current?[current]:[];});}
 
-function objectivesFor(d,s){return d.objectives?d.objectives.map(o=>({text:o.point?o.text:o.material?`Giao ${o.required} ${o.material==='wood'?'Gỗ':'Đá'} cho ${returnName(d)}`:`Hạ ${o.required} ${root.RemnantWorld.FOES[o.target].name} tại ${d.zoneId==='irrowa'?'rừng Irrawa':root.RemnantWorld.ZONES[d.zoneId].name}`,count:s.progress[objectiveKey(o)]||0,required:o.required})):[{text:d.objective||`Hạ ${d.required} ${targetName(s)} tại rừng Irrawa`,count:s.count,required:d.required}];}
+function objectivesFor(d,s){return d.objectives?d.objectives.map(o=>({text:o.point?o.text:o.material?`Giao ${o.required} ${o.material==='wood'?'Gỗ':'Đá'} cho ${returnName(d)}`:`Hạ ${o.required} ${root.RemnantWorld.mapFoeName(o.target)} tại ${d.zoneId==='irrowa'?'rừng Irrawa':root.RemnantWorld.ZONES[d.zoneId].name}`,count:s.progress[objectiveKey(o)]||0,required:o.required})):[{text:d.objective||`Hạ ${d.required} ${targetName(s)} tại rừng Irrawa`,count:s.count,required:d.required}];}
 function toggleTracked(p,id){normalize(p);const d=Object.hasOwn(DEFINITIONS,id)?DEFINITIONS[id]:null;if(!d||!['active','ready'].includes(p.quests.entries[id].status))return false;p.quests.tracked[d.type]=p.quests.tracked[d.type]===id?null:id;return true;}
 function tracked(p){normalize(p);return ['main','side'].map(type=>p.quests.tracked[type]).filter(Boolean).map(id=>questFor(p,DEFINITIONS[id]));}
 function nextMainLevelHint(p){
@@ -14933,7 +16265,7 @@ function createUI(bridge){const $=s=>document.querySelector(s),modal=$('#quest-d
    if(d.kind==='interact')points.push(...worldPoints(p,zone.id).filter(pt=>pt.questId===d.id));
    else if(['hunt','cull','boss','drop'].includes(d.kind))for(const pack of W.getZone(p.world,zone.id).encounters){
     const foe=pack.members.find(m=>types.has(m.type)||d.anyTarget);
-    if(foe)points.push({...pack,name:W.FOES[foe.type].name,art:portrait({foeType:foe.type})});
+    if(foe)points.push({...pack,name:W.mapFoeName(foe.type),art:portrait({foeType:foe.type})});
    }
   }
   const modal=root.RemnantUI.inspectPanel(zone.name,`<div class="journal-map" style="aspect-ratio:${width}/${height}">${points.map(pt=>`<span style="left:${100*pt.x/width}%;top:${100*pt.y/height}%" title="${esc(pt.name||d.name)}">${pt.art||'◆'}</span>`).join('')}</div><p>${[...new Set(points.map(pt=>esc(pt.name||d.name)))].join(' · ')||esc(d.name)}</p>`);
@@ -15757,7 +17089,7 @@ root.RemnantWorldArt.minimap=z=>{
 // Exploration only. The server clock drives daylight, the existing frame drives motion.
 (function(root){
 'use strict';
-const weather={irrowa:'rain',taxorr:'mist','west-relay':'mist',mawles:'petals',tebacia:'petals',frontier:'sand',veyrath:'sand'};
+const weather={irrowa:'rain',taxorr:'mist','west-relay':'mist',mawles:'petals','south-outskirts':'leaves',tebacia:'petals',frontier:'sand',veyrath:'sand'};
 const options={weather:true,dayNight:true};
 function configure({weather,dayNight}){
  options.weather=weather!==false;
@@ -15819,6 +17151,30 @@ function halo(type){
  const street=type==='street',lamp=street||type==='village',glass=type==='glass';
  const g=surface(192,192),d=street?1.82:lamp?1.075:1.09;
  g.translate(96,68);g.scale(48,48);
+ if(type==='towerDoor'){
+  // The entrance faces southwest. Keep the light on the arched doors and fan it down the steps.
+  glow(g,0,0,1.58,1.39,'#ffca60cb','#fa862970');
+  for(const x of [-.18,.18])glow(g,x,0,.25,.62,'#ffffd6','#ffdf76cc');
+  g.save();g.transform(1,.29,-.63,1,0,.38);
+  const spill=g.createLinearGradient(0,0,0,1.76);
+  spill.addColorStop(0,'#ffefabde');spill.addColorStop(.42,'#ffbf5389');spill.addColorStop(1,'#ff982300');
+  g.fillStyle=spill;
+  for(let i=0;i<9;i++){
+   g.globalAlpha=.095;
+   g.beginPath();g.moveTo(-.24-i*.022,0);g.lineTo(.24+i*.022,0);
+   g.lineTo(.59+i*.071,1.76);g.lineTo(-.59-i*.071,1.76);g.fill();
+  }
+  g.globalAlpha=1;
+  glow(g,0,.5,1,.59,'#ffdb6994','#ffac4839');
+  g.restore();
+  halos.set(type,g.canvas);return g.canvas;
+ }
+ if(type==='towerGlass'||type==='towerCrystal'){
+  const crystal=type==='towerCrystal';
+  glow(g,0,0,crystal?1.96:1.03,1.4,'#95faffb8','#16ccff50');
+  glow(g,0,0,crystal?.56:.17,crystal?1.3:.66,'#efffffef','#6eefffcc');
+  halos.set(type,g.canvas);return g.canvas;
+ }
  if(type==='beacon'){
   // Follow the lantern room's painted panes, leaving the balcony and roof dark.
   glow(g,0,0,1.99,1.34,'#ffb54c69','#ffae392e');
@@ -15870,10 +17226,12 @@ function illuminate(g,s,x,y,w,h,t){
  const amount=s.sun.lamps;
  if(!amount)return;
  for(const a of s.lights){
-  if(a.x<x-2||a.x>x+w+2||a.y<y-2.6||a.y>y+h+1.42)continue;
-  const pulse=a.type==='beacon' ? .84+.12*Math.sin(t*.96) : .94+.06*Math.sin(t*3.2+a.x);
+  if(a.x<x-3.5||a.x>x+w+3.5||a.y<y-4.6||a.y>y+h+2.5)continue;
+  const pulse=a.type==='towerCrystal' ? .58+.07*Math.sin(t*3.6) :
+   a.type==='beacon' ? .84+.12*Math.sin(t*.96) : .94+.06*Math.sin(t*3.2+a.x);
   g.globalAlpha=amount*(a.item.opacity??1)*pulse;
-  g.drawImage(halo(a.type),a.x-2,a.y-68/48,4,4);
+  const size=a.type==='towerDoor'?7:a.type==='towerCrystal'?6:a.type==='towerGlass'?3:4;
+  g.drawImage(halo(a.type),a.x-size/2,a.y-size*68/192,size,size);
  }
  g.globalAlpha=1;
 }
@@ -15965,13 +17323,14 @@ function streaks(g,s,w,h,t,sand){
  g.stroke();
 }
 function petals(g,s,w,h,t){
+ const leaves=s.kind==='leaves';
  const wind=t*2.4+1.3*Math.sin(t*1.35);
  const count=Math.min(38,Math.ceil(w*h*.107))*(s.lean?.52:1);
  for(let i=0;i<count;i++){
   const a=t*2.8+i*4.3,x=wrap(w*i*.627+wind*(.7+i%5*.14),w+.5)-.25;
   const y=wrap(h*i*.415+t*(.55+i%4*.23)+.34*Math.cos(a*.76),h+.5)-.25;
-  const r=.063+.018*(i%4);
-  g.fillStyle=i%3===0?'#ffedd5':i%3===1?'#ffaac3':'#ffd4de';
+  const r=(leaves?.09:.063)+.018*(i%4);
+  g.fillStyle=leaves?(i%3===0?'#ffcb61':i%3===1?'#f07632':'#bc4326'):i%3===0?'#ffedd5':i%3===1?'#ffaac3':'#ffd4de';
   g.beginPath();g.ellipse(x,y,r,r*(.16+.43*Math.abs(Math.cos(a))),a,0,Math.PI*2);g.fill();
  }
  g.lineWidth=.024;g.strokeStyle='#fffadc61';g.beginPath();
@@ -16032,6 +17391,7 @@ function paint(g,s,camera,v,now,still){
  switch(s.kind){
   case 'rain':streaks(g,s,w,h,t,false);break;
   case 'sand':streaks(g,s,w,h,t,true);break;
+  case 'leaves':
   case 'petals':petals(g,s,w,h,t);break;
  }
  g.restore();
@@ -16396,6 +17756,12 @@ const lore={
  sandRay:'Người đi biển nhận ra nó nhờ hai vệt xanh lướt qua dưới lớp cát nóng.',
  reefSiren:'Tiếng hát dứt rồi mà vỏ ốc vẫn ngân. Người nghe lần thứ hai thường chẳng kịp gọi bạn thuyền.',
  orven:'Orven canh đèn từ 19:00 đến trước 07:00. Phá hải đăng để chặn luồng sáng gây Sát thương Chuẩn bằng 20% Máu tối đa mỗi vòng.',
+ stormWolf:'Trước cơn giông, từng sợi lông trên bờm Lang Lôi dựng đứng. Tiếng tru của nó luôn đến sau cú vồ.',
+ emberBoar:'Lớp nhựa đỏ bám đầy hai chiếc nanh cong là dấu tích của những đêm nó đào bới dưới gốc Huyết Mộc.',
+ riftEye:'Giữa những mảnh tinh thể lơ lửng có một con mắt. Đừng nhìn lại khi nó mở ra.',
+ stoneMother:'Mỗi khi sét đánh xuống Lôi Tháp, nó ôm hai con vào lồng ngực. Người đi đường thường nhầm tiếng tim nó đập với tiếng sấm.',
+ stoneChild:'Hai Thạch Nhân con lần theo tiếng gõ của mẹ dưới lòng đất. Thấy người lạ, chúng cuộn mình lao thẳng tới.',
+ thunderGuard:'Đã nhiều năm không ai ra lệnh đổi ca. Những người lính đá vẫn tuần tra trên đường đến Lôi Tháp.',
  ghostSailor:'Hắn trôi dạt vào bờ cùng xác tàu và đánh cắp từng bước chân của những người sống.',
  westTamer:'Chỉ một cái nghiêng đầu của người thuần thú cũng đủ để con sói bên cạnh đổi hướng.',
  westHexer:'Người gác trạm kể rằng bùa chú của hắn khiến ngọn đèn dầu lụi dần ngay giữa ban ngày.',
@@ -16460,6 +17826,8 @@ function drops({zone,type},level){
  const scroll=(tier,chance)=>{const id='knowledge-scroll-'+tier;rows.push({id,name:E.KNOWLEDGE_SCROLLS[id].name,quantity:'1',chance,scroll:true});};
  const equipment=(quantity,chance,weights)=>rows.push({name:'Trang bị ngẫu nhiên · Tối đa Lv.'+level,quantity,chance,weights});
  if(type==='tombMummy')return rows;
+ const remnant=E.bossRemnant(zone.id,type,level);
+ if(remnant)material(remnant.id,remnant.min,remnant.max);
  if(!zone.dungeon){
   equipment(mini?span(...E.MINIBOSS_GEAR_COUNT):'1',mini?1:E.NORMAL_GEAR_DROP_CHANCE,mini?E.MINIBOSS_LOOT:E.NORMAL_LOOT);
  }else if(zone.id===W.TOMB_ID){
@@ -16515,7 +17883,7 @@ function overview(entry,unit){
 const scenes={irrowa:0,taxorr:1,bolspock:2,frontier:4,mawles:1,'mawles-cave':6,'mawles-cave-depths':6,'beast-vale':0,veyrath:4,'west-relay':1,[W.TOMB_ID]:7};
 const tabs=['Tổng quan','Chỉ số','Vật phẩm rơi'];
 const levelText=e=>'Lv.'+span(e.min,e.max);
-const tag=e=>({miniboss:'Miniboss',boss:'Boss'})[W.FOES[e.type].rank]||(e.type==='tombMummy'?'Triệu hồi':'');
+const tag=e=>W.isMapBoss(e.type)?'Boss':(e.type==='tombMummy'?'Triệu hồi':'');
 function create(mini,bridge,current,renderMap){
  const $=s=>mini.querySelector(s),host=$('#bestiary'),dialog=$('.minimap-dialog');
  const map=$('#bk-region'),openButton=$('#bk-open'),mapButton=$('#bk-map');
@@ -16558,12 +17926,12 @@ function create(mini,bridge,current,renderMap){
   list.innerHTML=entries.map(a=>{
    if(!a)return term?'':'<div class="bk-secret"><span>◇　???</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 10H19V21H5ZM8 10V7A4 4 0 0 1 16 7V10M12 15V17"/></svg></div>';
    const {zone,list}=a,n=list.filter(e=>kills(counts,e.type)).length;
-   const matches=term?list.filter(e=>kills(counts,e.type)&&[W.FOES[e.type].name,zone.name,...drops(e,e.min).map(r=>r.name)].some(s=>fold(s).includes(term))):list;
+   const matches=term?list.filter(e=>kills(counts,e.type)&&[W.mapFoeName(e.type),W.FOES[e.type].name,zone.name,...drops(e,e.min).map(r=>r.name)].some(s=>fold(s).includes(term))):list;
    if(!matches.length)return '';
    const visible=!!term||expanded.has(zone.id);
    const heading=`<button data-region="${zone.id}" aria-expanded="${visible}" ${term?'disabled':''}><span>${n===list.length?'✓':'◇'}　${esc(zone.name)}</span><b>${n} / ${list.length}</b>${visible?'⌄':'›'}</button>`;
    return heading+(visible?matches.map(e=>{
-    const known=kills(counts,e.type),name=known?W.FOES[e.type].name.split(' — ')[0]:'???';
+    const known=kills(counts,e.type),name=known?W.mapFoeName(e.type).split(' — ')[0]:'???';
     const portrait=known?art.html(W.enemyStats({type:e.type,level:e.min})):'?';
     return `<button data-entry="${zone.id}/${list.indexOf(e)}" aria-pressed="${selected===e}"><span class="foe-avatar">${portrait}</span><span>${esc(name)}${known?`<small>${levelText(e)}${tag(e)?' · '+tag(e):''}</small>`:''}</span>›</button>`;
    }).join(''):'');
@@ -16594,7 +17962,7 @@ function create(mini,bridge,current,renderMap){
   const local=canonical(zone.id)===e.zone.id,scene=scenes[e.zone.id]??(e.zone.dungeon?6:5);
   level=Math.max(e.min,Math.min(e.max,local&&state.tombLevel||p.level||1));
   host.classList.toggle('bk-page',detail);
-  const [name,sub]=known?W.FOES[e.type].name.split(' — '):['???'];
+  const [name,sub]=known?W.mapFoeName(e.type).split(' — '):['???'];
   const adjustable=known&&e.min!==e.max;
   const step=adjustable?'<div class="bk-level"><button aria-label="Giảm cấp xem trước" data-step="-1">−</button><label>Lv.<input type="number" aria-label="Cấp xem trước"></label><button aria-label="Tăng cấp xem trước" data-step="1">+</button></div>':'';
   const header=`<header class="bk-hero" style="--scene-x:${scene%3*50}%;--scene-y:${Math.floor(scene/3)*50}%">
@@ -16722,15 +18090,19 @@ function create(bridge){
  function center(){manualCamera=false;const v=viewport();camera={x:player.x-v.w/2,y:player.y-v.h/2};clampCamera();}
  function resize(){const rect=frameEl.getBoundingClientRect();if(!rect.width||!rect.height)return;width=frameEl.clientWidth;height=frameEl.clientHeight;scale=zone?.tomb?width/W.dimensions(zone).width:zone?.backdropKey?(width<600?30:36):width<600?32:44;const dpr=Math.min(root.devicePixelRatio||1,2);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);vignette=null;g.setTransform(dpr,0,0,dpr,0,0);if(zone){if(manualCamera||!player)clampCamera();else center();render();}}
  function syncQuestBoss(){if(zone?.id!=='frontier')return;const active=bridge.profile().quests?.entries?.['frontier-bear']?.status==='active';zone.encounters=zone.encounters.map(e=>{if(e.id!==W.FRONTIER_MINIBOSS.id||!!e.questId===active)return e;const {questId,...boss}=e;return active?{...boss,questId:'frontier-bear'}:boss;});}
- function entities(wallNow=globalThis.RemnantClock.now()){syncQuestBoss();return [...(zone.devices||[]),...Q.worldPoints(bridge.profile(),zone.id).map(e=>({...e,kind:'questpoint'})),...(zone.portals||[]).map(e=>({...e,kind:'portal'})),...zone.npcs.map(e=>({...e,kind:'npc'})),...zone.encounters.filter(e=>W.encounterAvailable(state,zone.id,e,wallNow)).map(e=>({...(zone.dungeon&&bridge.party?.running?bridge.party.preview(e.tombStage):W.encounterForLevel(zone,e,bridge.profile().level)),kind:'encounter'})),...(zone.chests||[]).filter(e=>!state.collected.includes(e.id)&&e.stage<=W.dungeonStage(state)).map(e=>({...e,kind:'chest'})),...zone.resources.filter(e=>!state.collected.includes(e.id)).map(e=>({...e,kind:'resource'}))];}
+ function displayedEncounter(e){
+  return zone.dungeon&&bridge.party?.running?bridge.party.preview(e.tombStage):W.encounterForLevel(zone,e,bridge.profile().level);
+ }
+ function entities(wallNow=globalThis.RemnantClock.now()){syncQuestBoss();return [...(zone.devices||[]),...Q.worldPoints(bridge.profile(),zone.id).map(e=>({...e,kind:'questpoint'})),...(zone.portals||[]).map(e=>({...e,kind:'portal'})),...zone.npcs.map(e=>({...e,kind:'npc'})),...zone.encounters.filter(e=>W.encounterAvailable(state,zone.id,e,wallNow)).map(e=>({...displayedEncounter(e),kind:'encounter'})),...(zone.chests||[]).filter(e=>!state.collected.includes(e.id)&&e.stage<=W.dungeonStage(state)).map(e=>({...e,kind:'chest'})),...zone.resources.filter(e=>!state.collected.includes(e.id)).map(e=>({...e,kind:'resource'}))];}
  function setText(node,value){if(node.textContent!==value)node.textContent=value;}
+ const BOSS_CROWN='<span class="miniboss-crown" aria-hidden="true"><svg viewBox="0 0 24 18"><path d="M3 13 1 3l6 5 5-7 5 7 6-5-2 10ZM3 15h18v2H3Z"/></svg></span>';
  function updateFallenMarker(boss){
   let marker=markerButtons.get(boss.id);
   if(!marker){
    marker=document.createElement('div');
    marker.className='world-fallen-miniboss';
    marker.dataset.worldFallenMiniboss=boss.encounterId;
-   marker.innerHTML=`<strong>${esc(boss.name)}</strong><span>Hồi sinh sau <time role="timer"></time></span>`;
+   marker.innerHTML=`${BOSS_CROWN}<strong>${esc(W.encounterLabel(boss).text)}</strong><span>Hồi sinh sau <time role="timer"></time></span>`;
    layer.append(marker);markerButtons.set(boss.id,marker);
   }
   const seconds=Math.ceil(boss.remaining/1000),clock=marker.querySelector('time');
@@ -16744,20 +18116,47 @@ function create(bridge){
   npcMarks.clear();
   for(const e of list){
    if(e.kind==='fallen-miniboss'){updateFallenMarker(e);continue;}
-   const boss=e.kind==='encounter'&&zone.dungeon?.boss&&e.members[0]?.type===zone.dungeon.boss;
+   const label=e.kind==='encounter'?W.encounterLabel(e):null;
    let button=markerButtons.get(e.id);
    if(!button){
     button=document.createElement('button');button.type='button';
-    button.className=`world-marker world-${e.kind}${e.miniboss||boss?' world-miniboss':''}`;
+    button.className=`world-marker world-${e.kind}`;
     button.dataset.worldEntity=e.id;button.setAttribute('aria-label',e.name);
     button.dataset.tooltipHeading=e.name;
-    button.dataset.tooltip=e.kind==='mechanism'?'Đến gần để sử dụng.':e.kind==='questpoint'?e.action:e.kind==='npc'?'Nhấn để đến gần và trò chuyện.':e.kind==='encounter'?'Nhấn để đến gần và xem nhóm đối thủ.':e.kind==='chest'?'Nhấn để đến gần và mở rương.':e.type==='wood'?'Nhặt 1–3 que gỗ.':'Khai thác 1–3 tài nguyên.';
-    const icon=e.kind==='questpoint'?QUEST_PIN:e.kind==='npc'?'<span class="npc-quest-mark" aria-hidden="true" hidden></span>':(e.miniboss||boss)?'<span class="miniboss-crown" aria-hidden="true"><svg viewBox="0 0 24 18"><path d="M3 13 1 3l6 5 5-7 5 7 6-5-2 10ZM3 15h18v2H3Z"/></svg></span>':'';
-    const detail=e.kind==='encounter'?`<small>${e.miniboss?'MINIBOSS · ':zone.dungeon?.boss&&e.members[0]?.type===zone.dungeon.boss?'BOSS · ':''}Lv.${Math.min(...e.members.map(m=>m.level))} · ${e.members.length} đối thủ</small>`:e.kind==='portal'?'<small></small>':'';
+    button.dataset.tooltip=e.kind==='mechanism'?'Đến gần để sử dụng.':e.kind==='questpoint'?e.action:e.kind==='npc'?'Nhấn để đến gần và trò chuyện.':label?'Nhấn để đến gần và xem nhóm đối thủ.':e.kind==='chest'?'Nhấn để đến gần và mở rương.':e.type==='wood'?'Nhặt 1–3 que gỗ.':'Khai thác 1–3 tài nguyên.';
+    const icon=e.kind==='questpoint'?QUEST_PIN:e.kind==='npc'?'<span class="npc-quest-mark" aria-hidden="true" hidden></span>':'';
+    const detail=e.kind==='portal'?'<small></small>':'';
     const npc=e.kind==='npc'?npcOverhead(e):null;
     button.innerHTML=`${icon}<span class="world-entity-label">${npc?`${npc.service?`<small class="npc-service">${esc(npc.service)}</small>`:''}<strong class="npc-name">${esc(npc.name)}</strong>`:esc(e.name)+detail}</span>`;
     if(npc){button.style.setProperty('--npc-label-height',npc.service?'32px':'17px');button.setAttribute('aria-label',npc.name+(npc.service?' · '+npc.service:''));}
     button.addEventListener('click',()=>interact(e.id));layer.append(button);markerButtons.set(e.id,button);
+   }
+   if(label){
+    // A regenerated group or a party preview may reuse the same marker ID.
+    if(button.dataset.tooltipHeading!==label.text||button.classList.contains('world-miniboss')!==label.boss){
+     button.classList.toggle('world-miniboss',label.boss);
+     button.dataset.tooltipHeading=label.text;
+     button.setAttribute('aria-label',(label.boss?'Boss · ':'')+label.text);
+     button.querySelector('.world-entity-label').innerHTML=(label.boss?BOSS_CROWN:'')+esc(label.text);
+     // Measure only when the pack changes. No layout reads while walking.
+     g.save();g.font='700 '+(label.boss?12:11)+'px "Be Vietnam Pro",sans-serif';
+     button.labelHalfWidth=Math.ceil(g.measureText(label.text).width/2)+3;g.restore();
+    }
+    const actor=encounterActor(e,1),art=root.RemnantActors;
+    const height=1.65*(art?.heightFor(actor)||1)*(art?.groundMetrics(actor).flying?1.14:1)*scale;
+    const dx=(e.x-player.x)*scale,dy=(e.y-player.y)*scale;
+    const half=button.labelHalfWidth||55,clearance=half+.55*scale;
+    const overlaps=dy<height+(label.boss?39:21)&&dy>height-2*scale-18;
+    // Keep the name at head height. When standing directly behind the foe,
+    // leave a gap beside the player without pushing the text off the map.
+    let shift=0;
+    if(overlaps&&Math.abs(dx)<clearance){
+     const centre=(e.x-camera.x)*scale;
+     const right=clearance-dx,left=-clearance-dx;
+     shift=(dx>=0&&centre+right+half<=width)||centre+left<half?right:left;
+    }
+    button.style.setProperty('--foe-label-shift',shift+'px');
+    button.style.setProperty('--foe-head-height',height+'px');
    }
    if(e.kind==='questpoint'){
     const {type,color,title,action}=pointInfo(e);
@@ -16770,7 +18169,6 @@ function create(bridge){
     }
     button.classList.toggle('is-tracked',profile.quests.tracked?.[type]===e.questId);
    }
-   if(e.miniboss||boss)button.style.setProperty('--boss-head-height',1.65*(root.RemnantActors?.heightFor({foeType:e.members[0].type})||1)*scale+'px');
    if(e.kind==='npc'){
     const wounded=e.pose==='wounded'&&!(e.id==='ivan'&&Q.ivanRecovered(profile));
     const mark=Q.marker(profile,e.id),badge=button.querySelector('.npc-quest-mark');
@@ -16883,7 +18281,11 @@ function create(bridge){
    return npcDialogue(body,e,[],{quote});
   }
   else if(e.kind==='questpoint')body.innerHTML=`<span class="eyebrow">NHIỆM VỤ · ${esc(zone.name.toUpperCase())}</span><h2>${esc(e.name)}</h2><p>${esc(e.description)}</p><div class="world-dialog-actions"><button data-world-close>Quay lại</button><button class="primary" id="world-quest-interact">${esc(e.action)}</button></div>`;
-  else body.innerHTML=`<span class="eyebrow">${e.miniboss?'MINIBOSS':zone.dungeon?.boss&&e.members[0]?.type===zone.dungeon.boss?'BOSS':'GIAO TRANH'} · ${esc(zone.name.toLocaleUpperCase('vi'))}</span><h2>${esc(e.name)}</h2><p>Nhóm đối thủ đang chặn con đường phía trước.</p><div class="encounter-members">${e.members.map((member,index)=>encounterMember(member,index,e.members.length)).join('')}</div><p class="encounter-reward">Thưởng chiến thắng: <b>${e.reward} XP · ${root.RemnantEconomy.format(root.RemnantEconomy.reward(e.members))} Relz</b></p>${Q.companions(bridge.profile(),{...e,zoneId:zone.id}).map(id=>{const ally=root.RemnantNPCSkills.COMPANIONS[id];return `<p class="encounter-allies">${esc(ally.name)} · ${ally.role} Lv${ally.level} sẽ tự động tham chiến cùng bạn.</p>`;}).join('')}${e.miniboss?`<p>${esc(root.RemnantEconomy.minibossLootSummary(e.members))}</p>`:''}<div class="world-dialog-actions"><button data-world-close>Quay lại</button><button class="primary" id="world-fight">⚔ Chiến đấu</button></div>`;
+  else body.innerHTML=`<span class="eyebrow">${W.encounterLabel(e).boss?'BOSS':'GIAO TRANH'} · ${esc(zone.name.toLocaleUpperCase('vi'))}</span><h2>${esc(W.encounterLabel(e).text)}</h2><p>${esc(e.hazard||'Nhóm đối thủ đang chặn con đường phía trước.')}</p><div class="encounter-members">${e.members.map((member,index)=>encounterMember(member,index,e.members.length)).join('')}</div><p class="encounter-reward">Thưởng chiến thắng: <b>${e.reward} XP · ${root.RemnantEconomy.format(root.RemnantEconomy.reward(e.members))} Relz</b></p>${Q.companions(bridge.profile(),{...e,zoneId:zone.id}).map(id=>{const ally=root.RemnantNPCSkills.COMPANIONS[id];return `<p class="encounter-allies">${esc(ally.name)} · ${ally.role} Lv${ally.level} sẽ tự động tham chiến cùng bạn.</p>`;}).join('')}${e.miniboss?`<p>${esc(root.RemnantEconomy.minibossLootSummary(e.members))}</p>`:''}<div class="world-dialog-actions"><button data-world-close>Quay lại</button>${e.miniboss?'<button id="world-boss-party">Mời bạn bè</button>':''}<button class="primary" id="world-fight">${e.miniboss?'Đánh đơn':'⚔ Chiến đấu'}</button></div>`;
+  body.querySelector('#world-boss-party')?.addEventListener('click',()=>{
+   if(!selectedEntity?.miniboss||!W.encounterAvailable(state,zone.id,selectedEntity))return;
+   persist();closeModal();bridge.party.createRoom(zone.id);
+  });
   body.querySelector('#world-quest-interact')?.addEventListener('click',()=>{if(selectedEntity?.id!==e.id||!Q.recordInteract(bridge.profile(),zone.id,e.id))return;if(e.group==='supplies')root.RemnantSFX?.cue('pickup');persist();bridge.inventoryChanged();closeModal();render();bridge.notify(e.group==='repairs'?'Đã gia cố một vị trí chiến lũy.':e.group==='supplies'?'+1 Kiện Quân Nhu.':'Đã ghi nhận dấu vết.');});
   body.querySelectorAll('[data-world-close]').forEach(b=>b.addEventListener('click',closeModal));body.querySelector('#world-fight')?.addEventListener('click',()=>{const current=selectedEntity;if(!current||!W.encounterAvailable(state,zone.id,current))return;persist();if(bridge.fight({...current,zoneId:zone.id,zoneName:zone.name})!==false)closeModal();});body.querySelector('button')?.focus();
  }
@@ -16981,7 +18383,7 @@ function create(bridge){
    const title=esc(skill.name),details=esc(R.skillMetaHTML(skill)+R.skillBodyHTML(skill,stats));
    return `<span class="encounter-skill" tabindex="0" aria-label="${title}" data-tooltip="${title}" data-tooltip-heading="${title}" data-tooltip-html="${details}">${R.skillIconHTML(skill)}</span>`;
   }).join('');
-  return `<div class="encounter-member-with-skills"><span class="foe-avatar">${portrait}</span><span><b>${esc(stats.name)}</b><small>${esc(stats.role)} · ${stats.damageType==='magic'?'Sát thương Phép':'Sát thương Vật lý'}</small><small>Giáp ${Math.floor(stats.armor)} · Kháng phép ${Math.floor(stats.magicResist)} · Tầm ${stats.range}m</small></span><strong>Lv.${stats.level}</strong><small>${stats.health} Máu</small><div class="encounter-skill-list" role="group" aria-label="Kỹ năng của ${esc(stats.name)}">${skills}</div></div>`;
+  return `<div class="encounter-member-with-skills"><span class="foe-avatar">${portrait}</span><span><b>${esc(W.mapFoeName(member.type))}</b><small>${esc(stats.role.replace(/^(Miniboss|Trùm) · /,'Boss · '))} · ${stats.damageType==='magic'?'Sát thương Phép':'Sát thương Vật lý'}</small><small>Giáp ${Math.floor(stats.armor)} · Kháng phép ${Math.floor(stats.magicResist)} · Tầm ${stats.range}m</small></span><strong>Lv.${stats.level}</strong><small>${stats.health} Máu</small><div class="encounter-skill-list" role="group" aria-label="Kỹ năng của ${esc(stats.name)}">${skills}</div></div>`;
  }
  function merchantDialogue(body,e,{options,key,choose}){
   npcDialogue(body,e,options.map(([action,label])=>[action,'',label]),{key});
@@ -17119,7 +18521,10 @@ function create(bridge){
   return `<button type="button" class="mini-marker mini-questpoint" style="left:${e.x/d.width*100}%;top:${e.y/d.height*100}%;--pin-color:${color}" data-mini-point="${esc(e.id)}" data-tooltip-heading="${esc(title)}" data-tooltip="${esc(action)}" aria-label="${esc(title+' · '+action)}">${QUEST_PIN}</button>`;
  }
  const book=root.RemnantBestiary.create(mini,bridge,()=>({state,zone}),renderMini);
- function miniMarkup(){const d=W.dimensions(zone);const npc=zone.npcs.map(e=>{const mark=Q.marker(bridge.profile(),e.id);return `<button class="mini-marker mini-npc ${mark?'mini-quest':''}" style="left:${e.x/d.width*100}%;top:${e.y/d.height*100}%;${mark?`--quest-color:${mark.color}`:''}" data-mini-npc="${e.id}" ${mark?`data-quest-status="${mark.status}"`:''} data-tooltip="${mark?mark.label+' · ':''}Nhấn để đến gặp NPC." data-tooltip-heading="${esc(e.name)}" aria-label="${esc(e.name)}${mark?' · '+mark.label:''}">${mark?mark.symbol:e.number||''}</button>`;}).join('');const portals=(zone.portals||[]).map(e=>{const access=W.zoneAccess(bridge.profile(),e.destination);return `<button class="mini-marker mini-portal ${access.allowed?'':'portal-locked'}" style="left:${e.x/d.width*100}%;top:${e.y/d.height*100}%;--portal-color:${access.allowed?e.color:'#a6b2ac'}" data-mini-portal="${e.id}" aria-disabled="${!access.allowed}" data-tooltip-heading="${esc(e.name)}" data-tooltip="${esc(access.allowed?'Nhấn để đi tới cổng và dịch chuyển.':access.reason)}" aria-label="${esc(e.name)}">◎</button>`;}).join('');syncQuestBoss();const points=Q.worldPoints(bridge.profile(),zone.id).map(e=>miniPoint(e,d)).join('');const enemies=zone.encounters.filter(e=>W.encounterAvailable(state,zone.id,e)).map(e=>`<span class="mini-enemy ${book.marked(e)?'bk-pin ':''}${e.miniboss?'mini-miniboss':''}" style="left:${e.x/d.width*100}%;top:${e.y/d.height*100}%" data-tooltip="${e.members.length} đối thủ · Lv.${e.members[0].level}" data-tooltip-heading="${esc(e.name)}" tabindex="0"></span>`).join('');const preview=root.RemnantWorldArt?.minimap(zone),shapes=preview?`<image href="${preview}" width="${d.width}" height="${d.height}" preserveAspectRatio="none"/>`:zone.obstacles.map(o=>o.r?`<circle cx="${o.x}" cy="${o.y}" r="${o.r*1.4}" fill="#416547"/>`:`<rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" fill="${o.type==='ruin'?'#8b8875':'#afa58b'}"/>`).join('');const v=viewport();return `<svg viewBox="0 0 ${d.width} ${d.height}" preserveAspectRatio="none" aria-hidden="true"><rect width="${d.width}" height="${d.height}" fill="${zone.id==='solgaard'?'#4c5a49':zone.id==='taxorr'?'#314c42':zone.id==='bolspock'?'#343a39':'#263f32'}"/><path d="${zone.id==='solgaard'?'M36 0V40M0 20H72':`M0 ${d.height-3}L${d.width} 8`}" fill="none" stroke="#ad9d6e" stroke-width="1.5" opacity=".6"/>${shapes}<rect x="${camera.x}" y="${camera.y}" width="${v.w}" height="${v.h}" fill="none" stroke="#f4e5ad" stroke-width=".25"/></svg>${npc}${portals}${points}${enemies}${(bridge.party?.positions(zone,performance.now())||[]).map(f=>`<span class="mini-friend" title="${esc(f.handle)}" style="left:${f.x/d.width*100}%;top:${f.y/d.height*100}%">${f.battle?'⚔':'●'}</span>`).join('')}<span class="mini-player" style="left:${player.x/d.width*100}%;top:${player.y/d.height*100}%" aria-label="Vị trí của bạn">◆</span>`;}
+ function miniMarkup(){const d=W.dimensions(zone);const npc=zone.npcs.map(e=>{const mark=Q.marker(bridge.profile(),e.id);return `<button class="mini-marker mini-npc ${mark?'mini-quest':''}" style="left:${e.x/d.width*100}%;top:${e.y/d.height*100}%;${mark?`--quest-color:${mark.color}`:''}" data-mini-npc="${e.id}" ${mark?`data-quest-status="${mark.status}"`:''} data-tooltip="${mark?mark.label+' · ':''}Nhấn để đến gặp NPC." data-tooltip-heading="${esc(e.name)}" aria-label="${esc(e.name)}${mark?' · '+mark.label:''}">${mark?mark.symbol:e.number||''}</button>`;}).join('');const portals=(zone.portals||[]).map(e=>{const access=W.zoneAccess(bridge.profile(),e.destination);return `<button class="mini-marker mini-portal ${access.allowed?'':'portal-locked'}" style="left:${e.x/d.width*100}%;top:${e.y/d.height*100}%;--portal-color:${access.allowed?e.color:'#a6b2ac'}" data-mini-portal="${e.id}" aria-disabled="${!access.allowed}" data-tooltip-heading="${esc(e.name)}" data-tooltip="${esc(access.allowed?'Nhấn để đi tới cổng và dịch chuyển.':access.reason)}" aria-label="${esc(e.name)}">◎</button>`;}).join('');syncQuestBoss();const points=Q.worldPoints(bridge.profile(),zone.id).map(e=>miniPoint(e,d)).join('');const enemies=zone.encounters.filter(e=>W.encounterAvailable(state,zone.id,e)).map(e=>{
+  const group=displayedEncounter(e),label=W.encounterLabel(group);
+  return `<span class="mini-enemy ${book.marked(e)?'bk-pin ':''}${label.boss?'mini-miniboss':''}" style="left:${e.x/d.width*100}%;top:${e.y/d.height*100}%" data-tooltip="${label.boss?'Boss · ':''}${group.members.length} đối thủ" data-tooltip-heading="${esc(label.text)}" tabindex="0"></span>`;
+ }).join('');const preview=root.RemnantWorldArt?.minimap(zone),shapes=preview?`<image href="${preview}" width="${d.width}" height="${d.height}" preserveAspectRatio="none"/>`:zone.obstacles.map(o=>o.r?`<circle cx="${o.x}" cy="${o.y}" r="${o.r*1.4}" fill="#416547"/>`:`<rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" fill="${o.type==='ruin'?'#8b8875':'#afa58b'}"/>`).join('');const v=viewport();return `<svg viewBox="0 0 ${d.width} ${d.height}" preserveAspectRatio="none" aria-hidden="true"><rect width="${d.width}" height="${d.height}" fill="${zone.id==='solgaard'?'#4c5a49':zone.id==='taxorr'?'#314c42':zone.id==='bolspock'?'#343a39':'#263f32'}"/><path d="${zone.id==='solgaard'?'M36 0V40M0 20H72':`M0 ${d.height-3}L${d.width} 8`}" fill="none" stroke="#ad9d6e" stroke-width="1.5" opacity=".6"/>${shapes}<rect x="${camera.x}" y="${camera.y}" width="${v.w}" height="${v.h}" fill="none" stroke="#f4e5ad" stroke-width=".25"/></svg>${npc}${portals}${points}${enemies}${(bridge.party?.positions(zone,performance.now())||[]).map(f=>`<span class="mini-friend" title="${esc(f.handle)}" style="left:${f.x/d.width*100}%;top:${f.y/d.height*100}%">${f.battle?'⚔':'●'}</span>`).join('')}<span class="mini-player" style="left:${player.x/d.width*100}%;top:${player.y/d.height*100}%" aria-label="Vị trí của bạn">◆</span>`;}
  function renderDirectory(){
   const list=$('#city-directory');
   if(list.dataset.zone===zone.id)return;
@@ -17195,10 +18600,6 @@ function create(bridge){
    if(backdrop)scenery=scenery.filter(item=>item.obstacle&&item.obstacle.type!=='mountainWall'&&item.obstacle.type!=='valePool');
   }
   if(zone.tomb&&!backdrop)backdrop=art?.tombBackdrop(zone);
-  if(zone.id==='mawles'&&!backdrop){
-   backdrop=art?.mawlesBackdrop(zone);
-   if(backdrop)scenery=scenery.filter(item=>!item.prop||!art.isMawlesGroundCover(item.prop));
-  }
   if(zone.cave&&!backdrop){
    backdrop=art?.caveBackdrop(zone);
    if(backdrop)scenery=[]; // The cached cave bitmap already includes the rocks, pools and crystals.
@@ -17232,7 +18633,7 @@ function create(bridge){
   const inView=point=>point.x>=left&&point.x<=right&&point.y>=top&&point.y<=bottom;
   for(const f of zone.fires||[])if(inView(f))root.RemnantArenas.drawWarFire(g,f.x,f.y,f.r,now);
   for(const portal of zone.portals||[])if(inView(portal))drawPortal(portal,now);
-  if(zone.id==='mawles'&&camera.x<38&&camera.y<15)art?.mawlesMotion(g,zone,now);
+  if(zone.id==='mawles'&&backdrop&&!still&&camera.x<36&&camera.y<18)art?.valleyFalls(g,now,weather?.lean);
   if(zone.flow)root.RemnantSewer.overlay(g,zone,now);
   if(zone.factory)art?.factoryMotion(g,zone,now,{x:camera.x,y:camera.y,w:v.w,h:v.h});
   if(zone.id==='veyrath')art?.veyrathMotion(g,zone,now,{x:camera.x,y:camera.y,w:v.w,h:v.h});
@@ -17268,6 +18669,8 @@ function create(bridge){
   if(zone.id==='solgaard'){g.font='.25px "Be Vietnam Pro",sans-serif';g.fillStyle='#e5d6a6';g.textAlign='center';for(const [name,x,y]of [['CỔNG BẮC',36,4],['CỔNG NAM',36,36.5],['CỔNG TÂY',5,19],['CỔNG ĐÔNG',67,19]])g.fillText(name,x,y);}
   if(!weather?.climate&&!zone.factory&&!zone.tomb&&zone.id!=='arragona')art?.atmosphere(g,zone.id,{x:camera.x,y:camera.y,w:v.w,h:v.h},now);
   if(weather)root.RemnantWeather.paint(g,weather,camera,v,now,still);
+  // Emissive landmarks stay bright through the night tint, below overhead labels.
+  if(!still&&backdrop)zone.lightMotion?.(g,camera,v,now,weather?.sun.night??0,weather?.lean);
   // Draw names after scenery so neither the name nor the title can be clipped by a prop.
   for(const item of actors){
    if(!item.player&&!item.friend)continue;
@@ -17949,6 +19352,7 @@ function forestVisual(skill,actor){
  return {forestType:type,forestMove:clip.names[row],forestColor:palette[type][row-2],forestFacing:actor.fxFacing||1};
 }
 function describe(skill,actor={}){
+ const south=root.RemnantSouthFX.describe(skill,actor);if(south)return south;
  const coast=root.RemnantCoastFX?.describe(skill,actor);if(coast)return coast;
  if(skill?.psychicFollow)skill={...skill,id:'attack'};
  const ironId=skill.id?.startsWith('wrathnar-')?skill.id.slice(9):skill.id==='attack'&&(skill.ownerId==='wrathnar'||actor.companionId==='wrathnar')?'attack':null;
@@ -17971,6 +19375,7 @@ function describe(skill,actor={}){
  const dreamId=skill.id?.startsWith('anastasia-')?skill.id.slice(10):skill.mindBasic?'attack':null;
  let def=root.RemnantFactoryControl?.skillVFX(skill,actor)||root.RemnantFactoryDepths?.skillVFX(skill,actor)||root.RemnantFactory?.skillVFX(skill,actor)||root.RemnantVeyrath?.skillVFX(skill,actor)||CATALOG[skill.id]||(skill.id==='attack'?VALE_BASIC[actor.foeType||actor.archetype]:null);if(skill.ownerId==='anastasia')def={style:skill.mindField?'shield':skill.mindCharm?'curse':skill.id==='anastasia-lock'?'chain':skill.id==='anastasia-veil'?'mirage':skill.id==='anastasia-push'?'gale':skill.activation==='passive'?'passive':'darkbolt',color:'#8ebaff'};if(skill.ownerId==='cynthia')def={style:skill.psychicForce?'gale':skill.psychicThreadHit?'chain':skill.psychicSwap?'mirage':skill.psychicWard?'shield':skill.psychicConfluence?'beam':skill.psychicDash?'stab':skill.activation==='passive'?'armor':skill.psychicCircles?'cleave':'cleave',color:skill.id==='cynthia-goldmane'||skill.id==='cynthia-lionfist'||skill.id==='cynthia-pride'?'#f5d184':'#c5a5ff'};if(skill.ownerId==='fleurdelys')def={style:skill.fleurTwin?'waterReflux':skill.fleurDetonate?'tideBurst':skill.fleurAccord?'enchant':skill.fleurIsolation?'waterReflux':skill.returningBlade?'waterReflux':skill.tidalStep?'tidalDash':skill.revive?'heal':skill.element==='wind'?'gale':skill.activation==='passive'?'passive':'cleave',color:skill.element==='wind'?'#b7f2e2':'#6dcff3'};if(skill.ownerId==='bruno')def={style:skill.grapple?'chain':skill.challenge?'precision':skill.flank?'cleave':skill.hookCombo?'assassinate':skill.activation==='passive'?'passive':'stab',color:'#dfbf86'};if(skill.ownerId==='carlia')def={style:skill.id==='carlia-dissonance'?'sonicBurst':skill.id==='carlia-concerto'?'concerto':skill.id==='attack'?'musicBolt':'melody',color:skill.id==='carlia-serenity'?'#92e6b5':'#ebcd7c'};if(skill.ownerId==='wrathnar')def={style:{attack:'heavy','wrathnar-dance':'cleave','wrathnar-guard':'armor','wrathnar-blessing':'blessing','wrathnar-suppress':'chain','wrathnar-fate':'hammer','wrathnar-mastery':'passive'}[skill.id]||'heavy',color:'#e8c17a'};if(skill.ownerId==='robin')def={style:{attack:'cleave','robin-twin':'dagger','robin-step':'mirage','robin-darkblade':'assassinate','robin-hide':'evade','robin-dance':'daggerstorm','robin-deathblade':'passive','robin-dart':'dagger','robin-escape':'evade','robin-shadow':'mirage','robin-pulse':'assassinate','robin-breath':'chain','robin-pursuit':'mirage','robin-final':'assassinate'}[skill.id]||'dagger',color:'#f46783'};if(skill.ownerId==='zagreus')def={style:{attack:'cleave','zagreus-shock':'lightning','zagreus-armor':'armor','zagreus-windblade':'cleave','zagreus-rain':'healingRain','zagreus-storm':'stormVortex','zagreus-bloodline':'passive'}[skill.id]||'lightning',color:'#b598f3'};if(skill.ownerId==='sativa')def={style:{'attack':'darkbolt','sativa-poison':'firebolt','sativa-curse':'curse','sativa-vines':'chain','sativa-bind':'chain','sativa-parasite':'poison','sativa-dark':'passive'}[skill.id]||'arcane',color:'#69d9aa'};if(skill.ownerId==='samaira')def={style:{'samaira-shot':'piercing','samaira-rose':'precision','samaira-summon':'curse','samaira-slash':'cleave','samaira-burst':'fireball','samaira-agile':'passive'}[skill.id]||'arcane',color:'#77ebf1'};if(skill.dualAttack)def={style:actor.fxRanged?'arrow':'cleave',color:'#77ebf1'};if(actor.species==='soulHound')def={style:'claw',color:COLORS.shadow};if(!def&&skill.activation==='item')def=skill.food?{style:'blessing',color:COLORS.nature}:{style:skill.healing?'heal':'energy',color:skill.healing?COLORS.heal:COLORS.energy};if(!def&&skill.id==='attack'){const role=actor.classId||actor.species||actor.archetype||actor.id;const v={flowerchomper:['fang','nature'],silverlion:['claw','steel'],monkey:['stone','steel'],venomCobra:['darkbolt','poison'],venomSpider:['darkbolt','poison'],venomScorpion:['claw','nature'],tombDigger:['heavy','steel'],tombMage:['arcane','energy'],tombBrawler:['hammer','shadow'],tombThief:['stab','steel'],tattankhamun:['heavy','gold'],tombMummy:['claw','steel'],caveApe:['heavy','steel'],caveBear:['claw','steel'],Fighter:['heavy','steel'],Paladin:['hammer','gold'],Rogue:['stab','steel'],Ranger:['arrow','nature'],Wizard:['arcane','ice'],Warlock:['darkbolt','shadow'],frontierThief:['stab','steel'],frontierInfantry:['heavy','steel'],frontierArcher:['arrow','steel'],leopard:['fang','blood'],bear:['claw','steel'],greatBear:['claw','steel'],bearCub:['claw','steel'],wolf:['fang','blood'],bat:['fang','blood'],bird:['claw','steel'],infected:['heavy','poison'],darkSorcerer:['darkbolt','shadow'],crocodile:['fang','poison'],lumberjack:['heavy','steel'],darktree:['darkbolt','nature'],guard:['heavy','steel'],archer:['arrow','nature'],mage:['arcane','shadow']}[role]||['heavy','steel'];def={style:v[0],color:COLORS[v[1]]};}def=COMPANION_FINAL[skill.id]||def||{style:skill.kind==='self'?'blessing':'arcane',color:COLORS.shadow};const casterFamily=Object.keys(CASTER_EXTRA).find(id=>skill.id?.startsWith(id.toLowerCase()+'-')||skill.id==='attack'&&actor.classId===id);const family=Object.keys(MARTIAL_EXTRA).find(id=>skill.id?.startsWith(id.toLowerCase()+'-')||skill.id==='attack'&&actor.classId===id);const monsterAction=root.RemnantActors?.actionFor(actor,skill,def);return {...def,...forestVisual(skill,actor),...(ironId?{ironId}:{}),...(somnusId?{somnusId}:{}),...(talosId?{talosId}:{}),...(ravenId?{ravenId,ravenGun,ravenLength:skill.length||1.8}:{}),...(robinId?{robinId}:{}),...(tideId?{tideId}:{}),...(lionId?{lionId,fromSword:!!(skill.psychicForce||skill.psychicDash||skill.psychicWard||skill.sourceMode==='anchor'),pull:skill.forceMode==='pull'}:{}),...(songId?{songId}:{}),...(banditId?{banditId,anchorGround:!!skill.anchorGround}:{}),...(dreamId?{dreamId}:{}),...(skill.zagExpansion?{zagExtra:skill.id.slice(8),style:skill.zagStep?'mirage':skill.id==='zagreus-magnet'?'chain':'lightning',color:'#b49af6'}:{}),...(skill.wrathExpansion?{wrathExtra:skill.id.slice(9),style:skill.id==='wrathnar-crash'?'quake':skill.id==='wrathnar-hamstring'?'cleave':skill.id==='wrathnar-disarm'?'hammer':'shield',color:'#f2cf82'}:{}),...(skill.sativaExpansion?{sativaExtra:skill.id.slice(7),style:skill.sativaSeal?'shield':skill.sativaRaise?'curse':skill.sativaRefresh?'poison':'darkbolt',cue:skill.sativaRefresh?'spores':def.cue,color:'#86e7a8'}:{}),...(skill.samairaExpansion?{samairaExtra:skill.id.slice(8),style:skill.samairaBind?'heal':skill.samairaLanding?'quake':'bullet',color:'#7ee9e4'}:{}),...(skill.ownerId==='robin'&&['dart','escape','shadow','pulse','breath','pursuit','final','copy'].some(key=>skill.id==='robin-'+key)?{robinExtra:skill.id.slice(6)}:{}),...(skill.ownerId==='carlia'&&['resonance','harmony','delay','tuning','guidance','duet','coda'].some(key=>skill.id==='carlia-'+key)?{carliaExtra:skill.id.slice(7),style:skill.id==='carlia-tuning'?'sonicBurst':def.style}:{}),...(skill.ownerId==='bruno'&&['siphon','pressure','taunt','feint','opening','shatter','riposte'].some(key=>skill.id==='bruno-'+key)?{brunoExtra:skill.id.slice(6),style:skill.id==='bruno-feint'?'smoke':skill.id==='bruno-riposte'?'counter':def.style}:{}),...(skill.ownerId==='anastasia'&&['burden','insight','chaos','speech','dread','memory','surrogate'].some(key=>skill.id==='anastasia-'+key)?{anastasiaExtra:skill.id.slice(10)}:{}),...(monsterAction?{monsterAction}:{}),...(casterFamily?{casterFamily,skillId:skill.id,variant:(GROUPS[casterFamily].findIndex(x=>x[0]===skill.id)+1)||0}:{}),...(family?{martialFamily:family,skillId:skill.id,variant:(GROUPS[family].findIndex(x=>x[0]===skill.id)+1)||0}:{}),passive:skill.activation==='passive',leap:!!skill.leap,radius:skill.psychicWard?.radius||skill.radius||0,range:skill.range||0,width:skill.width||1,angle:skill.angle||Math.PI/3,shape:skill.shape||null,area:!!(skill.psychicWard||skill.radius||skill.shape),self:skill.kind==='self'||skill.kind==='buff'||skill.activation==='item',ground:!!(skill.radius||skill.shape||['trap','zone'].includes(skill.kind))};}
 function duration(def,phase){
+ if(def.south)return reduced()?104:root.RemnantSouthFX.duration(def,phase);
  if(def.coast&&def.row===4)return reduced()?110:phase==='cast'?415:phase==='recover'?250:phase==='travel'?(def.coast==='salvo'?580:355):610;
  if(def.coast)return reduced()?104:phase==='cast'?305:phase==='recover'?205:phase==='travel'?(def.row===2?390:264):def.area?680:460;
  if(def.periodicMark)return reduced()?110:def.damagePulse?590:410;
@@ -17984,6 +19389,10 @@ function duration(def,phase){
 }
 const lingeringSongs=new Set(['concerto','lifeline','resonance','delay','tuning','guidance','duet','coda']);
 function entry(def,from,to,phase,now,speed=1){
+ if(def.south){
+  if(phase==='transit')def={...def,ground:true};
+  if(def.self||def.radius&&!def.range)to=from;
+ }
  if(def.periodicMark)def={...def,recipient:to};
  if(def.foxId&&phase==='travel'&&def.shape==='line'){
   const dx=to.x-from.x,dy=to.y-from.y,k=def.range/(Math.hypot(dx,dy)||1);
@@ -22749,6 +24158,7 @@ function rosePetals(g,e,p,S){
  }
 }
 function render(g,e,progress,S=60){
+ if(e.south)return root.RemnantSouthFX.render(g,e,clamp(progress),S,reduced());
  if(e.coast)return root.RemnantCoastFX.render(g,e,clamp(progress),S,reduced());
  if(e.periodicMark){
   if(e.recipient&&(e.damagePulse||liveEffect(e.recipient.statuses?.[e.statusType])))periodicImpact(g,e,clamp(progress),S);
@@ -23348,6 +24758,17 @@ function actor(g,unit,now,S=60,fields=[],effects=[]){
  if(unit.hp<=0)return;
  const x=unit.x*S,y=unit.y*S,phase=reduced()?0:now/1300,seen=new Set(),marks=[];let box;
  const charges=[];let threat=0,mad=false;
+ if(unit.foeType==='riftEye'&&unit.riftCharges){
+  const ready=unit.riftCharges===2;
+  g.save();
+  for(let i=0;i<2;i++){
+   const X=x+(i-.5)*17,Y=y-84;
+   if(ready)light(g,X,Y,15+3*Math.sin(phase*11),'#fa53ff');
+   shard(g,X,Y,8,i<unit.riftCharges?'#e779ff':'#402549');
+   if(i<unit.riftCharges)shard(g,X,Y,4,'#fff1ff');
+  }
+  g.restore();
+ }
  if(unit.buffs?.westRage){
   const n=unit.buffs.westRage.stacks;
   g.save();
@@ -23502,6 +24923,7 @@ function casterFX(g,e,p,S){if(!e.casterFamily||e.passive||reduced())return;const
 
 // Only a projectile or a cast emblem needs its sprite aspect ratio restored.
 function uprightArea(e){
+ if(e.south)return e.phase==='cast'||e.south==='rain'&&e.phase==='travel';
  if(e.coast)return e.phase==='cast'||(e.row===2||e.coast==='salvo')&&e.phase==='travel';
  if(e.foxId)return e.phase==='cast'||e.phase==='travel'&&['line','burst','vortex'].includes(e.foxId);
  if(e.forestType==='westBreaker'&&e.forestMove==='smash'&&e.phase!=='cast')return false;
@@ -23610,9 +25032,9 @@ function top50(board=[],number=1){
  }
  return rows.sort((a,b)=>b.rating-a.rating);
 }
-function rivalFromSnapshot(row){
+function rivalFromSnapshot(row,minLevel=MIN_LEVEL){
  const t=row.team;
- if(!t||!Object.hasOwn(R.CLASSES,t.classId)||!Number.isInteger(t.level)||t.level<30||t.level>R.MAX_LEVEL||
+ if(!t||!Object.hasOwn(R.CLASSES,t.classId)||!Number.isInteger(t.level)||t.level<minLevel||t.level>R.MAX_LEVEL||
     !/^[\p{L}\p{N}][\p{L}\p{N}\p{M} _'-]{1,23}$/u.test(t.name))return null;
  const equipment=Object.fromEntries(P.SLOTS.map(s=>[s.id,t.equipment?.[s.id]]).filter(([,v])=>typeof v==='string'&&v.startsWith('gear-')&&v.length<200));
  const c=t.companion,companions={version:2,activeId:null,roster:{}};
@@ -24101,7 +25523,7 @@ root.RemnantTesting={PROFILES_KEY,INVENTORY_KEY,BACKUP_KEY,BALANCE,profiles,inve
 ;
 /* balance-defaults.js */
 // Generated by scripts/import-balance.mjs from the public balance RPC.
-globalThis.RemnantBalanceDefaults={revision:263,values:{
+globalThis.RemnantBalanceDefaults={revision:280,values:{
  "c/anastasia":{"base.agility":9,"base.critDamage":115,"base.energy":45,"growth.health":8.42,"growth.innerPower":2.96,"growth.internalEnergy":0.364},
  "c/bruno":{"base.critChance":12.5,"base.critDamage":127.5,"growth.armor":1.28,"growth.energy":3.098,"growth.health":8.195,"growth.magicResist":1.28,"growth.strength":3.048},
  "c/carlia":{"base.critDamage":115,"base.health":67,"growth.health":8.4,"growth.innerPower":2.525,"growth.internalEnergy":0.37,"growth.magicResist":2.12},
@@ -24850,6 +26272,7 @@ globalThis.RemnantBalanceDefaults={revision:263,values:{
  "m/failedSubject/npc-failedSubject-crush/1":{"physical.max.strength":1.1},
  "m/frontierArcher/npc-frontierArcher-wound/1":{"physical.max.strength":1},
  "m/frontierInfantry/npc-frontierInfantry-sweep/1":{"physical.max.strength":1},
+ "m/ghostSailor":{"base.accuracy":101.4,"base.agility":28,"base.armor":247,"base.critChance":10,"base.critDamage":135,"base.evasion":89,"base.magicResist":168,"base.strength":288},
  "m/greatBear/npc-greatBear-roar/1":{"physical.max.strength":1.025},
  "m/greatScorpion/npc-greatScorpion-repel/1":{"physical.min.strength":1.03},
  "m/greatScorpion/npc-greatScorpion-sweep/1":{"physical.max.strength":0.975},
@@ -24870,19 +26293,37 @@ globalThis.RemnantBalanceDefaults={revision:263,values:{
  "m/mutantHound/npc-mutantHound-rend/1":{"physical.max.strength":1.1},
  "m/mutantSpider/npc-mutantSpider-venom/1":{"magic.max.innerPower":1.085},
  "m/mutantSpider/npc-mutantSpider-web/1":{"magic.max.innerPower":1,"magic.min.innerPower":0.8},
+ "m/orven":{"base.accuracy":121.5,"base.agility":42,"base.armor":266,"base.critChance":12.5,"base.critDamage":145,"base.damageReduction":3,"base.energy":200,"base.evasion":67,"base.health":5255,"base.internalEnergy":20,"base.magicResist":266,"base.speed":5.6,"base.strength":385},
+ "m/orven/npc-orven-anchor/1":{"physical.max.base":38,"physical.max.strength":1.09,"physical.min.base":32},
+ "m/orven/npc-orven-lantern/1":{"shieldHealth":0.067},
+ "m/orven/npc-orven-salvo/1":{"physical.max.strength":1.08,"physical.min.strength":1.05},
  "m/poisonSoldier/npc-poisonSoldier-grip/1":{"physical.max.strength":1},
  "m/racule/npc-racule-screech/1":{"physical.max.strength":1,"physical.min.strength":0.925},
+ "m/reefSiren":{"base.accuracy":103.36,"base.agility":41,"base.armor":147,"base.critDamage":110,"base.evasion":79,"base.health":1306,"base.innerPower":286.56,"base.magicResist":251},
+ "m/reefSiren/attack/1":{"magic.max.innerPower":1.033,"magic.min.innerPower":0.965},
+ "m/reefSiren/npc-reefSiren-song/1":{"magic.max.innerPower":1.04},
+ "m/sandRay":{"base.accuracy":116,"base.armor":209,"base.energy":156,"base.evasion":77,"base.health":1359,"base.magicResist":209,"base.speed":6.2,"base.strength":277,"growth.health":35,"growth.strength":6.43},
+ "m/sandRay/attack/1":{"physical.max.strength":1.025,"physical.min.strength":0.7},
+ "m/sandRay/npc-sandRay-sand/1":{"physical.max.strength":1.025},
+ "m/sandRay/npc-sandRay-spike/1":{"physical.max.strength":1.056,"physical.min.strength":1.03},
  "m/scrapMachine/npc-scrapMachine-stun/1":{"physical.max.strength":1.045},
  "m/shortServo/npc-arcaneMachine-shock/1":{"magic.max.innerPower":1.065},
  "m/stormRaptor/npc-stormRaptor-rain/1":{"magic.max.innerPower":0.98},
  "m/tattankhamun/npc-tattankhamun-bind/1":{"magic.max.innerPower":0.98},
  "m/tattankhamun/npc-tattankhamun-wrath/1":{"magic.max.innerPower":1},
+ "m/tideCrab":{"base.accuracy":107,"base.armor":244,"base.evasion":45,"base.magicResist":244,"base.strength":256.55},
+ "m/tideCrab/attack/1":{"physical.max.strength":1,"physical.min.strength":0.8},
+ "m/tideCrab/npc-tideCrab-crush/1":{"physical.max.strength":1.033,"physical.min.strength":0.975},
+ "m/tideCrab/npc-tideCrab-guard/1":{"shieldHealth":0.15},
+ "m/tideCrab/npc-tideCrab-undertow/1":{"physical.max.strength":1.033},
  "m/tombBrawler/npc-tombBrawler-smash/1":{"magic.max.innerPower":0.98},
  "m/tombDigger/npc-tombDigger-shovel/1":{"physical.max.strength":1.02},
  "m/tombMage/npc-tombMage-sand/1":{"magic.max.innerPower":1.03},
  "m/tombMummy/npc-tombMummy-claw/1":{"physical.max.strength":1},
  "m/tombMummy/npc-tombMummy-shove/1":{"physical.max.strength":1},
+ "m/transcendentMachine":{"base.accuracy":100,"base.agility":25,"base.armor":235,"base.critDamage":145,"base.evasion":33,"base.health":4425,"base.innerPower":168,"base.magicResist":156,"base.strength":330},
  "m/transcendentMachine/npc-transcendentMachine-pulse/1":{"physical.max.strength":0.95},
+ "m/vaulden":{"base.accuracy":81,"base.agility":36,"base.armor":135,"base.critChance":10,"base.critDamage":127.5,"base.damageReduction":3,"base.evasion":41,"base.health":3015,"base.innerPower":242,"base.magicResist":120,"base.speed":6.25},
  "m/vaulden/npc-vaulden-lance/1":{"magic.max.innerPower":1.05},
  "m/venomCobra/npc-venomCobra-cloud/1":{"magic.max.innerPower":1},
  "m/venomScorpion/npc-venomScorpion-pinch/1":{"magic.max.innerPower":1},
@@ -24891,12 +26332,17 @@ globalThis.RemnantBalanceDefaults={revision:263,values:{
  "m/venomSpider/npc-venomSpider-web/1":{"magic.max.innerPower":0.975,"magic.min.innerPower":0.8},
  "m/waterEffigy/npc-waterEffigy-jet/1":{"magic.max.innerPower":1.04},
  "m/waterServo/npc-hydraulicMachine-pierce/1":{"physical.max.strength":1.1},
- "m/westBreaker/attack/1":{"physical.max.strength":1.065},
- "m/westBreaker/npc-westBreaker-smash/1":{"physical.max.strength":1.075},
+ "m/westBreaker":{"base.accuracy":90,"base.armor":249,"base.critDamage":140,"base.evasion":33,"base.magicResist":132,"base.speed":5.85},
+ "m/westBreaker/attack/1":{"physical.max.strength":1.04,"physical.min.strength":0.9},
+ "m/westBreaker/npc-westBreaker-smash/1":{"physical.max.base":28,"physical.max.strength":1.075,"physical.min.base":22},
+ "m/westBreaker/npc-westBreaker-thirst/1":{"woundedVamp":10},
+ "m/westHexer":{"base.accuracy":101,"base.armor":189,"base.critDamage":117.5,"base.evasion":47,"base.health":1257,"base.magicResist":204},
+ "m/westHexer/attack/1":{"magic.max.innerPower":1.08,"magic.min.innerPower":0.935},
  "m/westHexer/npc-westHexer-lance/1":{"magic.max.innerPower":1.09,"magic.min.innerPower":1.04},
  "m/westHexer/npc-westHexer-siphon/1":{"magic.max.innerPower":1.075},
- "m/westTamer/npc-westTamer-fang/1":{"physical.max.strength":1.075},
- "m/westTamer/npc-westTamer-sweep/1":{"physical.max.strength":1.08,"physical.min.strength":1.02}
+ "m/westTamer":{"base.accuracy":114,"base.armor":224,"base.critChance":7.5,"base.critDamage":132.5,"base.evasion":79,"base.health":1303,"base.speed":6.5},
+ "m/westTamer/npc-westTamer-fang/1":{"physical.max.strength":1.215,"physical.min.strength":1.075},
+ "m/westTamer/npc-westTamer-sweep/1":{"physical.max.base":27,"physical.max.strength":1.08,"physical.min.base":22,"physical.min.strength":1.02}
 }};
 
 ;
@@ -25088,7 +26534,7 @@ function create(host,request){
  const groups=[
   ['Tiền và vật phẩm',['relz','chest','companionTokens','reset','rename']],
   ['XP Đồng Hành',Object.keys(root.RemnantEconomy.KNOWLEDGE_SCROLLS)],
-  ...[1,2,3,4,5].map(t=>['Nguyên liệu cấp '+t,Object.keys(root.RemnantWorld.MATERIALS).filter(id=>root.RemnantWorld.MATERIALS[id].tier===t)])
+  ...[1,2,3,4,5].map(t=>['Nguyên liệu cấp '+t,Object.keys(root.RemnantWorld.MATERIALS).filter(id=>root.RemnantWorld.MATERIALS[id].tier===t&&!root.RemnantWorld.MOON.items[id])])
  ];
  const items=new Map();
  for(const [,ids] of groups)for(const id of ids){
@@ -26785,6 +28231,84 @@ function instrument(ctx,name){
   chime(.12,voices.at(-1)*2,.17,1.22);
  }
  switch(name){
+  // Nam Thành Giao. Short attacks use separate approach and contact sounds.
+  case 'southPaw':
+   air(0,.103,920,223,.42,.05);thump(.014,161,.25);break;
+  case 'southHoof':
+   thump(0,91,.54);thump(.04,123,.39);air(0,.09,1370,340,.47,.03);break;
+  case 'southDrift':
+   hum(0,472,.35,.16,-160);air(0,.3,1230,390,.13,.4);break;
+  case 'southTread':
+   thump(0,62,.64);air(0,.15,1230,139,.5,.13);steel(.045,188,.16);break;
+  case 'southSnarl':
+   houndVoice(0,.32,x=>129+61*Math.sin(x*3),x=>.3+x*.65,.82,.69);cracks(.09,8,.13);break;
+  case 'southJaws':
+   air(0,.13,3300,520,.65,.04);thump(.025,132,.69);cracks(.03,5,.31);break;
+  case 'southArc':
+   for(const at of [0,.067,.13]){air(at,.15,680,4200,.39,.23);note(at+.042,547,.096,.2,1470);}
+   cracks(.062,12,.42);break;
+  case 'southGale':
+   air(0,.56,400,2900,.67,.51);air(.17,.39,1700,195,.6,.07);cracks(.18,9,.28);break;
+  case 'southHowl':
+   houndVoice(0,1.19,x=>240+196*Math.sin(Math.PI*x**.61)+7*Math.sin(34*x),x=>.58+.26*Math.sin(x*3),.21,.74);
+   hum(.16,396,1.15,.19,-89);air(.18,1.24,1800,300,.2,.26);break;
+  case 'southBristle':
+   for(const t of [0,.115]){houndVoice(t,.18,x=>92-31*x+7*Math.sin(x*29),x=>.18+.12*x,1,.72);air(t,.19,740,295,.49,.04,.32);}break;
+  case 'southTusk':
+   thump(0,83,.72);air(.04,.25,3600,720,.63,.13);note(.042,472,.17,.27,325);cracks(.03,7,.49);break;
+  case 'southHooves':
+   for(const [i,t] of [0,.065,.186,.235,.32,.36].entries()){thump(t,121-i*8,.44);air(t,.11,1850,460,.53,.02);}break;
+  case 'fallWarning':
+   for(const t of [0,.28]){thump(t,79,.67);steel(t+.018,331,.26);cracks(t+.02,5,.18);}
+   hum(.02,116,.85,.35,-39);break;
+  case 'fallWhoosh':
+   air(0,.48,1750,232,.83,.75);air(.095,.385,3100,690,.54,.82);
+   hum(.04,302,.44,.31,-212);cracks(.25,9,.13);break;
+  case 'fallImpact':
+   thump(0,61,1.18);thump(.056,44,.86);cracks(0,16,.64);
+   air(0,.98,540,68,.68,.012);air(.02,.34,2200,305,.42,.03);
+   for(let j=0;j<14;j++)thump(.07+j*j*.004,170+noise()*73,.28*(1-j/15));break;
+  case 'fallWard':
+   for(const [i,f] of [329,494,659,988].entries())chime(.033*i,f,.36,.68);break;
+  case 'southRupture':
+   thump(0,58,1.1);thump(.085,43,.68);air(.02,.86,390,106,.51,.015);
+   for(let j=0;j<12;j++)thump(.035+j*j*.003,156+noise()*67,.22*(1-j/14));break;
+  case 'southBark':
+   for(let i=0;i<6;i++){const t=i*.051;note(t,273+i*52,.15,.53,96);air(t,.09,2250,344,.57,.03);}
+   thump(.28,91,.67);break;
+  case 'southIris':
+   hum(0,284,.43,.43,238);hum(.017,429,.39,.28,353);air(0,.36,425,3300,.16,.73);break;
+  case 'southOrb':
+   layer(0,.38,(t,x)=>.42*Math.sin(Math.PI*x)*Math.sin(tau*(638-622*x*.5)*t+2*Math.sin(96*t)));
+   air(0,.44,2600,280,.22,.25);break;
+  case 'southGlass':
+   for(let j=0;j<10;j++)chime(j*j*.003,803+noise()*520,.19,.51);
+   air(0,.3,5100,1570,.28,.03);thump(0,186,.35);break;
+  case 'southShower':
+   for(let j=0;j<8;j++){const t=j*.046;note(t,901-j*67,.31,.24,1900);air(t,.21,4200,1260,.17,.4);}break;
+  case 'southLaser':
+   note(0,1310,.32,.48,183);hum(.015,408,.39,.35,-230);air(0,.39,2800,850,.36,.35);break;
+  case 'southSweep':
+   thump(0,67,.73);hum(.015,324,.6,.44,-227);hum(.03,488,.55,.37,-341);
+   for(let j=0;j<5;j++)note(j*.098,941-j*77,.22,.22,121);
+   air(0,.58,4400,305,.49,.52);break;
+  case 'southPrism':
+   [370,554,740,1109].forEach((f,i)=>{chime(.053*i,f,.35,1.05);hum(.08,f/2,.76,.11);});break;
+  case 'southServo':
+   layer(0,.36,(t,x)=>Math.sin(x*Math.PI)*(.25+.1*Math.sin(t*192))*Math.sin(tau*(80+126*x)*t+1.6*Math.sin(515*t)));
+   air(.03,.32,1400,450,.37,.31);steel(.25,192,.18);break;
+  case 'southPiston':
+   thump(0,66,.93);steel(.012,161,.46);thump(.072,95,.6);cracks(.029,7,.18);break;
+  case 'southCoil':
+   hum(0,99,.43,.49,299);hum(.04,201,.43,.21,595);cracks(.14,14,.38);break;
+  case 'southBolt':
+   for(const t of [0,.11]){cracks(t,14,.6);air(t,.25,4900,365,.48,.02);note(t,157,.18,.52,1295);}break;
+  case 'southThunder':
+   thump(0,53,.94);steel(.012,137,.43);cracks(.02,19,.42);air(.05,1.12,299,94,.82,.05);
+   for(const t of [.11,.2,.34,.52])thump(t,46+27*noise(),.54*(1-t));break;
+  case 'southCore':
+   [98,147,196,294].forEach((f,i)=>{hum(i*.04,f,.95,.36);steel(.065*i,f*2,.17);});
+   note(.23,784,.84,.21);break;
   // Short separate stems let windup, travel, hit and delayed events follow combat speed.
   case 'coastCarapace':
    thump(.008,112,.53);cracks(.015,6,.3);thump(.071,176,.32);
@@ -28153,6 +29677,15 @@ const zagreusFX={
  'zagreus-thunderfield':['bolt',.73,.76],'zagreus-tempest':['zagDischarge',.51,1.08],
  'zagreus-magnet':['fetter',.45,.81]
 };
+// Each phrase is keyed by the actual move, never by an icon's position.
+const southCues={
+ stoneMother:{attack:['Bristle','Gale','Rupture'],slam:['Core','Thunder','Rupture'],rock:['Glass','Gale','Rupture'],core:['Glass','Core','Prism']},
+ stoneChild:{attack:['Bristle','Gale','Piston'],rush:['Bristle','Hooves','Rupture'],slam:['Bristle','Glass','Rupture'],armor:['Glass','Bark','Prism']},
+ stormWolf:{attack:['Snarl','Gale','Jaws'],claw:['Snarl','Arc','Bolt'],pounce:['Arc','Snarl','Jaws','Gale'],howl:['Coil','Howl','Arc']},
+ emberBoar:{attack:['Bristle','Gale','Tusk'],charge:['Bristle','Tusk','Rupture','Hooves'],stomp:['Hooves','Bristle','Rupture'],armor:['Bristle','Bark','Tusk']},
+ riftEye:{attack:['Iris','Orb','Glass'],rain:['Prism','Shower','Glass'],focus:['Iris','Laser','Glass'],sweep:['Prism','Sweep','Thunder'],ward:['Iris','Prism','Glass']},
+ thunderGuard:{attack:['Servo','Gale','Piston'],slam:['Servo','Coil','Thunder'],bolt:['Coil','Bolt','Piston'],core:['Servo','Core','Bolt']}
+};
 const coastPhrases={
  cutlass:[['Haunt',.86,.26],['Cut',.72,.57],['Carapace',.75,.46]],
  anchor:[['Chain',.8,.46],['Surge',.87,.48],['Chain',.72,.6]],
@@ -28266,6 +29799,19 @@ function mixer(ctx){
   });
  }
  function phase(stage,u,skill,dest,speed,result){
+  const south=southCues[u.foeType||u.species];
+  if(south){
+   const index=['cast','travel','impact','transit'].indexOf(stage);
+   if(stage==='impact'&&skill.riftMissing&&!skill.annihilation&&u.riftCharges===2)
+    play('southPrism',u,.37,1.16,.08,'combat');
+   const voice=south[skill.annihilation?'sweep':skill.id.split('-').pop()]?.[index];
+   if(voice&&(stage!=='impact'||result?.hits||skill.kind==='self')){
+    const id='south'+voice,moving=!skill.radius&&skill.kind!=='self'&&(stage==='travel'||stage==='transit');
+    const pitch=(u.foeType==='emberBoar'?.84:1)*Math.min(1.22,Math.sqrt(speed||1));
+    play(id,stage==='impact'?dest:u,[.35,.43,.56,.55][index],pitch,0,'combat',.04,id,moving?dest:null);
+   }
+   return;
+  }
   const coast=root.RemnantCoastFX?.describe(skill,u)?.coast;
   if(coast){
    const index=['cast','travel','impact'].indexOf(stage);
@@ -28460,6 +30006,11 @@ function mixer(ctx){
   if(!u)return;
   const once=(name,volume,pitch=1,gap=.115,group=name)=>play(name,u,volume,pitch,0,'combat',gap/speed,group);
   switch(type){
+   case 'southStep':{
+    const voice={stormWolf:'Paw',emberBoar:'Hoof',riftEye:'Drift',thunderGuard:'Tread',stoneMother:'Tread',stoneChild:'Hoof'}[u.foeType];
+    if(voice)once('south'+voice,.39,d.left?.94:1.05,.105,'step/'+u.id);
+    break;
+   }
    case 'wrathLeap':play('axeArc',d.from,.62,.96,0,'combat',0,'axeLeap',d.to);break;
    case 'sativaRaised':once('herbRebirth',.55,speed===2?1.17:1);break;
    case 'sativaFade':once('herbWilt',.36);break;
@@ -28562,6 +30113,10 @@ function mixer(ctx){
      if(d.amount>0)play(cue.pulse,u,cue.tickGain,1,cue.delay/speed,'combat',.075/speed);
      if(u.hp<=0&&!hound(u))once('softFall',.44,1,.25);
      break;
+    }
+    if(southCues[u.foeType]&&d.amount>0&&!d.effect){
+     const voice={stormWolf:'Snarl',emberBoar:'Bristle',riftEye:'Glass',thunderGuard:'Piston',stoneMother:'Rupture',stoneChild:'Glass'}[u.foeType];
+     once('south'+voice,.26,u.hp>0?1.16:.63,.26,'hurt/'+u.id);
     }
     if(hound(u)&&d.amount>0&&u.hp>0&&!d.effect)once('houndHurt',.34,1,.34,'hurt/'+u.id);
     if(d.effect==='foxFire'||d.effect==='foxSteps'||(irisha(d.source)&&!d.effect)){
@@ -29018,7 +30573,18 @@ const feedback={
  friendPing:['friendPing',.31,'alerts'],partyPing:['partyPing',.31,'alerts'],matchPing:['matchPing',.34,'alerts']
 };
 let clickTimer;
+function rockCue(m,id,contacts,speed){
+ if(id==='fallWarning')m.play(id,null,.56);
+ if(id==='fallWhoosh')m.play(id,null,.69,speed);
+ if(id==='fallImpact'){
+  m.play(id,null,.86);
+  const guard=contacts.find(p=>p.shield),hit=contacts.find(p=>!p.shield);
+  if(guard)m.play('fallWard',guard,.48,1,.04);
+  if(hit)m.play('southPiston',hit,.46,.85,.015);
+ }
+}
 function cue(id,u,speed=1){
+ if(id==='fallWarning'||id==='fallWhoosh'||id==='fallImpact'){audio(m=>rockCue(m,id,u,speed));return;}
  if(id==="orvenSurf"){audio(m=>m.play("bossSurf",null,.37,.85,0,"ambient",2.9));return;}
  if(Object.hasOwn(feedback,id)){
   clearTimeout(clickTimer);
@@ -29037,12 +30603,15 @@ function cue(id,u,speed=1){
 // One gait cycle is 2.2 m. Sample both feet, never replay missed frames.
 function footsteps(zone,previous,current,unit=null,speed=1){
  if(current<=previous||Math.floor(previous*2)===Math.floor(current*2))return;
+ if(southCues[unit?.foeType]){
+  audio(m=>m.event('southStep',{target:unit,left:Math.floor(current*2)%2},speed));return;
+ }
  if(hound(unit)){
   audio(m=>m.event('houndStep',{target:unit,left:Math.floor(current*2)%2},speed));return;
  }
  const surface=/factory|sewer/.test(zone)?'metal':
   /cave|tomb|dungeon|solgaard|tebacia|ranked/.test(zone)?'stone':
-  /irrowa|irrawa|forest|vale|mawles|west-relay/.test(zone)?'grass':'dirt';
+  /irrowa|irrawa|forest|vale|mawles|west-relay|south-outskirts/.test(zone)?'grass':'dirt';
  const left=Math.floor(current*2)%2;
  audio(m=>m.play(surface,unit,left ? .27:.24,left ? .96:1.04,0,unit?'combat':'ambient',.11/speed,'step'));
 }
@@ -29619,6 +31188,14 @@ const stories={
   ['Justin','Từ ngày cha mất, lần nào ta gõ cũng có tiếng đáp.','spray',.57,.44],
   ['Justin','Giờ ta biết ai đã ở lại trực thay ông rồi.','steam',.54,.4]
  ]},
+ stoneMother:{name:'Ba nhịp gõ',scenes:[
+  ['Volta','Cứ sau mỗi tiếng sét, ta lại nghe ba nhịp gõ dưới chân tháp.','wind',.6,.42],
+  ['Volta','Sáng nay ta thử gõ lại. Hai hòn đá ven đường bỗng nứt ra.','sand',.5,.59],
+  ['Volta','Hai đứa nhỏ lồm cồm bò dậy. Chúng cứ nhìn ta, chờ đợi.','wind',.48,.48],
+  ['Volta','Rồi có tiếng gõ thứ ba. Lần này, cả con đường bật tung.','sand',.5,.47],
+  ['Volta','Ta hiểu rồi. Đó là tiếng mẹ chúng gọi con về.','mist',.53,.55],
+  ['Volta','Lùi lại! Ngươi đang đứng giữa mẹ con nó!','sand',.5,.42]
+ ]},
  orven:{name:'Ngọn đèn cuối cùng',scenes:[
  ['Edrik','Mười năm trước, đèn trên mũi đá vụt tắt. Tàu chúng tôi đâm vào đá ngầm.','rain',.35,.44],
  ['Thuyền trưởng Orven','Cầm đèn đi, Edrik. Soi cho anh em thấy lối vào bờ.','spray',.62,.48],
@@ -29631,7 +31208,7 @@ const stories={
 function encounter(boss,zoneName,profile,party){
  const id=boss.dungeonType||boss.foeType;
  if(!Object.hasOwn(stories,id))return null;
- const foe=root.RemnantWorld.FOES[id],kind=foe.rank==='boss'?'BOSS PHỤ BẢN':'MINIBOSS';
+ const foe=root.RemnantWorld.FOES[id],kind=foe.rank==='boss'?'BOSS PHỤ BẢN':'BOSS';
  const eyebrow=zoneName+'  ◆  '+kind+' LV.'+boss.level;
  return {key:'boss-'+id,id,eyebrow,title:foe.name,party,canSkip:profile.bossIntros?.[id]===true};
 }
@@ -30330,8 +31907,8 @@ function applyTestLevel(event){
 }
 function returnToNormal(){showHome();}
 const canvas=$('#battle'),ctx=canvas.getContext('2d'),field=$('#field');
-const W=1200,H=720,S=60,MW=20,STEP=.25;
-let MH=12;
+const W=1200,H=720,ART_SCALE=60,STEP=.25;
+let S=ART_SCALE,MW=20,MH=12,arenaScale=1;
 // Project the entire floor, then restore upright sprites at their projected feet.
 const FLOOR_Y=.8;let FLOOR_TOP=H*(1-FLOOR_Y)/2;
 function upright(y,paint){ctx.save();ctx.translate(0,y);ctx.scale(1,1/FLOOR_Y);ctx.translate(0,-y);paint();ctx.restore();}
@@ -30381,10 +31958,18 @@ let partyFight=null,applying=false,partyProfiles=[],partySeed=0;
 const partyRand=()=>((partySeed=(Math.imul(1664525,partySeed)+1013904223)>>>0)/4294967296);
 const fightRand=()=>partyFight?partyRand():Math.random();
 // Pack HP, boss HP, damage, defenses, XP (against the original group).
-const groupScale={2:[1.7,1.9,1.1,1.05,1.1],3:[2.35,2.7,1.2,1.1,1.2],4:[3,3.5,1.3,1.15,1.3],5:[3.65,4.3,1.4,1.2,1.4]};
+const parties=globalThis.RemnantParty,groupScale=parties.scales;
 const group=globalThis.RemnantParty.create({cloud,notify,active:()=>!!profile&&cloud?.active&&!playingTest&&$('#character-screen').hidden&&!openingActive,
  location:()=>({zone:exploration.currentZone,...exploration.position,battle:!!(battleLaunched&&!ended||battleTransition)}),
- config:()=>menus.show('companions'),available:(id)=>{const d=globalThis.RemnantWorld.ZONES[id]?.dungeon;if(!d||profile.level<d.minLevel||travelBlockReason()||exploration.zone.dungeon){notify(d?'Cần Lv'+d.minLevel+' và đang ở ngoài phụ bản, ngoài chiến đấu.':'Hãy cập nhật game để vào phụ bản này.');return false;}return true;},
+ config:()=>menus.show('companions'),available:id=>{
+  const world=globalThis.RemnantWorld,d=world.ZONES[id]?.dungeon,boss=world.MINIBOSSES[id];
+  if(boss){
+   const reason=travelBlockReason()||world.zoneAccess(profile,id).reason;
+   if(reason||exploration.zone.dungeon){notify(reason||'Hãy rời phụ bản trước.');return false;}
+   if(!world.encounterAvailable(exploration.state,id,boss)){notify('Boss đang hồi sinh hoặc chưa xuất hiện.');return false;}
+   return true;
+  }
+  if(!d||profile.level<d.minLevel||travelBlockReason()||exploration.zone.dungeon){notify(d?'Cần Lv'+d.minLevel+' và đang ở ngoài phụ bản, ngoài chiến đấu.':'Hãy cập nhật game để vào phụ bản này.');return false;}return true;},
  encounter:i=>{const e=partyEncounter(group.room,i);return {...e,html:e.members.map((m,j)=>exploration.encounterMember(m,j,e.members.length)).join('')};},
  update:updateGroup,exit:exitGroup});
 group.preview=i=>partyEncounter(group.room,i);
@@ -30392,6 +31977,7 @@ group.createRoom=dungeon=>{
  if(!cloud?.active)return notify('Đăng nhập bằng email để lập tổ đội.');
  if(group.room)return group.open();
  if(!group.available(dungeon))return;
+ if(globalThis.RemnantWorld.MINIBOSSES[dungeon])return group.act('create',{dungeon});
  const chests=Object.fromEntries(globalThis.RemnantWorld.ZONES[dungeon].chests.map(c=>[c.id,[c.stage,c.x,c.y]]));
  group.act('create',{dungeon,chests});
 };
@@ -30404,10 +31990,12 @@ function exitGroup(){
  init();menus.show('exploration');saveProfile();
 }
 function partyEncounter(r,index){
+ if(r.boss)return parties.bossEncounter(r);
  const w=globalThis.RemnantWorld,z=exploration.zone,base=z.encounters[index],n=r.size||r.members.length;
  const members=[...base.members];
  if(base.expand!==false&&index<z.dungeon.total-1)for(let j=1;j<n&&members.length<7;j++)members.push(base.members[(r.seed+index+j)%base.members.length]);
- const e=w.encounterForLevel(z,{...base,members},z.tombLevel);
+ let e=w.encounterForLevel(z,{...base,members},z.tombLevel);
+ if(members.some(m=>m.type===z.dungeon.boss))e=parties.reinforce(z,e,n);
  // Keep XP based on the original group, independent of extra spawns.
  e.reward=Math.round(w.encounterForLevel(z,base,z.tombLevel).reward*(z.dungeon.fixedRewards?1:groupScale[n][4]));
  return {...e,tomb:true,party:true,zoneId:z.id,zoneName:z.name+' · Tổ đội',arenaId:base.arenaId||(index===z.dungeon.total-1&&z.dungeon.bossArena)||A.chooseForZone(z.id,()=>((r.seed+r.fight)%100)/100)};
@@ -30421,9 +32009,18 @@ function partyRoster(){
  mainHero=hero=roster.shift();allies=roster;
 }
 function partyAward(e){
- const w=globalThis.RemnantWorld,level=e.members[0].level,d=w.ZONES[e.zoneId].dungeon,boss=e.members.some(m=>m.type===d.boss);
- const drops=[...d.battleLoot(level,boss,e),...E.materialDrops(e.members,e.zoneId)],coins=Math.round((d.relz||1)*E.reward(d.fixedRewards?d.stages[e.tombStage].foes.map(()=>({level})):e.members));
- achievements.dungeon(profile,e.members,d.boss);
+ const w=globalThis.RemnantWorld,level=e.members[0].level,d=w.ZONES[e.zoneId].dungeon,boss=e.members.some(m=>m.type===d?.boss);
+ const original=e.members.filter(m=>!m.reinforcement);
+ if(e.miniboss){
+  w.defeatMiniboss(exploration.state,e.zoneId);
+  achievements.addCount(profile,'minis');
+  for(let i=1;i<e.members.length;i++)achievements.addCount(profile,'kills');
+ }
+
+ const drops=e.miniboss?[...E.equipmentDrops(original),...E.scrollDrops(original)]:d.battleLoot(level,boss,e);
+ drops.push(...E.materialDrops(original,e.zoneId));
+ const coins=Math.round((d?.relz||1)*E.reward(d?.fixedRewards?d.stages[e.tombStage].foes.map(()=>({level})):original));
+ if(d)achievements.dungeon(profile,e.members,d.boss);
  globalThis.RemnantBestiary.victory(profile,e,partyFight?.result&&partyFight.id===group.room.fight&&encounterContext?.id===e.id?enemies:[]);
  // Reconnected players can receive stage rewards without having replayed the fight.
  if(partyFight?.result&&encounterContext?.id===e.id&&partyFight.id===group.room.fight){
@@ -30458,7 +32055,8 @@ function updateGroup(r,commands){
  if(updating)return;
  syncBattleSpeed();
  if(!r){if(profile.tombParty)exitGroup();return;}
- if(!globalThis.RemnantWorld.ZONES[r.dungeon]?.dungeon||globalThis.RemnantWorld.ZONES[r.dungeon].dungeon.total!==r.total)return;
+ const world=globalThis.RemnantWorld;
+ if(r.boss?world.MINIBOSSES[r.dungeon]?.id!==r.boss:world.ZONES[r.dungeon]?.dungeon?.total!==r.total)return;
  if(partyFight?.loading){
   if(r.phase==='battle'&&r.fight===partyFight.id){
    checkPartyLoading(r);
@@ -30470,10 +32068,15 @@ function updateGroup(r,commands){
   menus.show('exploration');exploration.setVisible(true);
   notify('Chưa đủ người tải xong hoặc đã hết giờ. Hãy chọn lại bãi quái.');
  }
- if(r.phase==='lobby'||battleTransition||applying||busy||cycleRunning)return;
+ if(r.phase==='lobby'){
+  partyProfiles=[];
+  if(r.boss&&profile.tombParty?.id===r.id){delete profile.tombParty;saveProfile();}
+  return;
+ }
+ if(battleTransition||applying||busy||cycleRunning)return;
  if(!partyProfiles.length){
-  partyProfiles=r.members.map(m=>K.rivalFromSnapshot(m).profile);
-  if(profile.tombParty?.id!==r.id)profile.tombParty={id:r.id,stage:0,used:[]};
+  partyProfiles=r.members.map(m=>K.rivalFromSnapshot(m,1).profile);
+  if(profile.tombParty?.id!==r.id)profile.tombParty={id:r.id,stage:0,used:[],...(r.boss?{bossZone:r.dungeon}:{})};
   menus.show('exploration');
  }
  const level=globalThis.RemnantParty.dungeonLevel(r);
@@ -30500,7 +32103,7 @@ function updateGroup(r,commands){
   if(f.enabled!==ok){f.enabled=ok;setControlled(unit);renderUI();}
   return;
  }
- exploration.teamMap(r,level);
+ if(!r.boss)exploration.teamMap(r,level);
  const ledger=r.flow?.paid;
  while(profile.tombParty.stage<(ledger?.length??r.stage)){
   const e=partyEncounter(r,ledger?.[profile.tombParty.stage]??profile.tombParty.stage),loot=partyAward(e);
@@ -30510,11 +32113,12 @@ function updateGroup(r,commands){
  if(r.phase==='map'){
   if(profile.pendingDungeon?.room===r.id){delete profile.pendingDungeon;saveProfile();}
   if(partyFight){
+   if(r.boss&&!r.stage)$('#result-text').textContent='Chưa hạ được Boss. Hãy thử lại cùng đồng đội.';
    if(ledger&&ledger.length===partyFight.prior)$('#result-text').textContent=r.flow.expired?'Hết 10 phút. Hãy hạ lại hai đội bảo vệ.':partyFight.result?'Đã hạ nhóm bảo vệ. Phần thưởng mỗi chốt chỉ nhận một lần.':'Hãy thử lại.';
    if(!ended){epoch++;cycleRunning=false;busy=false;ended=true;presentResult(r.stage>partyFight.stage?'win':'loss');}
    partyFight=null;$('#next-battle').hidden=false;$('#next-battle').disabled=false;
    $('#again').hidden=true;$('#restart').hidden=true;menus.refresh();
-  }
+  }else if(r.boss&&!encounterContext&&document.querySelector('#party-lobby')?.open===false)group.open();
   return;
  }
  if(r.phase==='battle'){
@@ -30740,7 +32344,7 @@ function loadingRoster(list,enemy){
   if(owner&&!owner.partner){owner.partner=companion;paired.add(companion);}
  }
  function person(unit){
-  const role=unit.companionId?'Đồng hành':unit.classId||(unit.rank==='miniboss'?'Miniboss':'Đối thủ');
+  const role=unit.companionId?'Đồng hành':unit.classId||(unit.rank==='miniboss'?'Boss':'Đối thủ');
   return `<div class="loading-person" data-loading-unit="${escapeHTML(unit.id)}"><span class="battle-loading-avatar">${globalThis.RemnantActors.combatPortrait(unit)}</span><div class="battle-loading-unit-copy"><b>${escapeHTML(unit.name)}</b><small>Lv.${unit.level} · ${escapeHTML(role)}</small></div></div>`;
  }
  return rows.filter(({unit})=>!paired.has(unit)).map(({unit,partner})=>
@@ -30765,8 +32369,10 @@ async function preparePartyBattle(overlay,token,scene){
  const loading=partyFight.loading;
  const valid=()=>token===epoch&&partyFight?.loading===loading&&battleTransition;
  const images=new Set(overlay.querySelectorAll('img'));
+ const keys=arena.id==='orven-court'?['orven-court','orven-sea','orven-lamp','orven-wreck']:arena.id==='stone-court'?['stone-court','stone-crags']:[];
+ for(const img of globalThis.RemnantTextures.world(keys))if(img)images.add(img);
  for(const u of units()){
-  const sheet=globalThis.RemnantActors.identity(u).sheet;
+  const sheet=globalThis.RemnantSouthFX.sheetFor(u)||globalThis.RemnantActors.identity(u).sheet;
   const img=globalThis.RemnantTextures.get('actor-texture-'+sheet);
   if(img)images.add(img);
  }
@@ -30827,13 +32433,14 @@ function showBossIntro(scene,valid,finish,failed){
  },scene);
 }
 function showBattleLoading(continueBattle){
+ if(arena.theme==='south-outskirts')globalThis.RemnantTextures.world(arena.id==='stone-court'?[arena.id,'stone-crags']:[arena.id]);
  sound.prepareBattleMusic(mainHero,encounterContext?.ranked);
  for(const unit of units()){
   if(unit.beacon)continue;
   if(unit.foeType==='orven')globalThis.RemnantTextures.world(['coast-motion-orven','orven-court','orven-lamp','orven-sea','orven-wreck']);
   else if(globalThis.RemnantCoastFX.has(unit)){
    globalThis.RemnantTextures.world([globalThis.RemnantCoastMotion.pack(unit).sheet,'coast-skills','coast-court','coast-faces']);
-  }else globalThis.RemnantTextures.get('actor-texture-'+globalThis.RemnantActors.identity(unit).sheet);
+  }else globalThis.RemnantTextures.get('actor-texture-'+(globalThis.RemnantSouthFX.sheetFor(unit)||globalThis.RemnantActors.identity(unit).sheet));
  }
  globalThis.RemnantTextures.get('actor-texture-effects');
  const overlay=$('#battle-loading'),token=epoch;
@@ -30911,7 +32518,7 @@ function launchEncounter(encounter){
   if(group.running&&group.room.leader&&zone.dungeon&&(zone.dungeon.flow||pack.tombStage===group.room.stage)&&group.room.phase==='map'){
    group.act('fight_request',{stage:pack.tombStage,fight:group.room.fight});return true;
   }
-  notify('Chỉ trưởng nhóm có thể chọn chốt trong phụ bản tổ đội.');return false;
+  notify(group.room.boss?'Hãy mở phòng đội để sẵn sàng đánh Boss.':'Chỉ trưởng nhóm có thể chọn chốt trong phụ bản tổ đội.');return false;
  }
  encounterContext={...world.encounterForLevel(zone,pack,profile.level),admittedAt,tomb:!!zone.dungeon,zoneId:zone.id,zoneName:zone.name,arenaId:pack.arenaId||(pack.members.some(m=>m.type===zone.dungeon?.boss)&&zone.dungeon?.bossArena||A.chooseForZone(zone.id))};
  if(cloud?.active){
@@ -30922,11 +32529,32 @@ function launchEncounter(encounter){
 }
 function restartBattle(){if(encounterContext?.party)return;if(!profile)return;if(encounterContext?.ranked)return notify('Trận xếp hạng không thể chơi lại.');if(encounterContext?.miniboss&&!globalThis.RemnantWorld.encounterAvailable(exploration.state,encounterContext.zoneId,encounterContext)){const closed=encounterContext.availableAt&&!encounterContext.availableAt(globalThis.RemnantClock.now());returnExploration();notify(closed?'Orven chỉ xuất hiện từ 19:00 đến trước 07:00.':'Miniboss đang hồi sinh.');return;}init();sound.battleMusic(mainHero,false);notify('Đã bắt đầu lại giao tranh.');}
 function leaveBattle(){if(profile?.rewardFight){delete profile.rewardFight;saveProfile();}if(encounterContext?.party){group.open();return;}if(profile?.pendingDungeon){delete profile.pendingDungeon;saveProfile();}if(!profile)return;if(encounterContext?.ranked){if(!ended)finishRanked('loss');returnRanked();return;}epoch++;busy=false;cycleRunning=false;encounterContext=null;battleLaunched=false;init();menus.show('exploration');menus.refresh();notify('Đã rời chiến đấu. Không nhận phần thưởng.');}
-function returnExploration(){if(partyFight)return;if(encounterContext?.ranked){if(ended)returnRanked();return;}if(!encounterContext||!ended||busy)return;encounterContext=null;battleLaunched=false;epoch++;init();menus.show('exploration');menus.refresh();}
+function returnExploration(){if(partyFight)return;
+ if(group.room?.boss&&group.room.phase==='map'&&ended)return group.act('leave');
+ if(encounterContext?.ranked){if(ended)returnRanked();return;}if(!encounterContext||!ended||busy)return;encounterContext=null;battleLaunched=false;epoch++;init();menus.show('exploration');menus.refresh();}
 function refreshHeroStats(){if(!mainHero||!profile)return;const stats=P.characterStats(profile),unit=mainHero,hp=unit.hp,mana=unit.mana,move=unit.move;Object.assign(unit,stats,{baseStats:{...stats},equipmentItems:P.equippedItems(profile),passives:{...stats.passiveFlags},maxhp:stats.health,maxMana:stats.energy,hp:battleLaunched?Math.min(hp,stats.health):stats.health,mana:battleLaunched?Math.min(mana,stats.energy):stats.energy,baseMove:stats.speed,maxMove:stats.speed,move:battleLaunched?Math.min(move,stats.speed):stats.speed});if(!battleLaunched)currentOrder=turnOrder(units());}
 function relocate(unit,point){const from={x:unit.x,y:unit.y};Object.assign(unit,point);globalThis.RemnantIrisha.syncAura(units());globalThis.RemnantRobin.motion(unit,from,point,combatContext);M.sync(combatContext);globalThis.RemnantBruno.sync(combatContext);}
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-let unitHoverId=null,beacon=null;
+let unitHoverId=null,beacon=null,rockfall=null;
+async function tickRockfall(token){
+ const field=rockfall;
+ if(round%3===0&&field.zones.length){
+  busy=true;
+  field.fall={zones:field.zones,start:performance.now(),speed};
+  if(liveAudio())sound.cue('fallWhoosh',null,speed);
+  renderUI();
+  await delay(480);
+  if(token!==epoch||ended)return;
+  field.fall.impact=performance.now();
+ }
+ const contacts=globalThis.RemnantRockfall.advance(field,round,combatContext);
+ if(contacts){
+  field.fall.contacts=contacts;
+  if(liveAudio())sound.cue('fallImpact',contacts,speed);
+  renderUI();
+  await delay(560);
+ }else if(field.zones.length&&liveAudio())sound.cue('fallWarning');
+}
 function tickBeacon(){
  if(beacon&&enemies.some(u=>u.foeType==='orven'&&u.hp>0))globalThis.RemnantOrven.advance(beacon,round,combatContext);
 }
@@ -31018,37 +32646,13 @@ function enterGame(nextProfile,{test=false}={}){if(test ? !testUnlocked||cloud?.
  $('#test-session-bar').hidden=!test;const refunded=profile.refundedSkills;delete profile.refundedSkills;saveProfile();if(refunded)notify('Cây kỹ năng đã đổi: điểm cũ đã được hoàn lại. Hãy học và gắn kỹ năng mới.');$('#character-screen').hidden=true;battleLaunched=false;lastAdventure=null;encounterContext=null;exploration.reset();companionUI.reset();init();menus.reset();if(cloud?.active){menus.friends.start();group.start();}if(!test&&profile.opening?.completed===false)startOpening();else if(K.normalize(profile).current?.status==='active')launchRanked();else menus.show('exploration');}
 const itemKeys=['7','8','9','0'];
 function buildSkills(){const basic=hero.companionId||hero.sativaReanimated?hero.basic:R.basicAttack(battleProfile().classId);hero.basic=basic;if(!hero.companionId&&!hero.sativaReanimated){const active=P.learnedSkills(battleProfile());hero.activeSkills=[0,1,2,3].map(i=>active.find(skill=>skill.id===battleProfile().loadout[i])||null);}skills=[{id:'move',name:'Di chuyển',icon:'↗',type:'move',kind:'move'},basic,...M.skillList(hero,hero.activeSkills)].map((skill,index)=>skill?{...skill,key:String(index+1)}:null);itemAbilities=[0,1,2,3].map(i=>{const item=E.ability(partyFight?{itemLoadout:group.room.members[hero.seat??0].team.itemLoadout}:profile,i);return item?{...item,key:itemKeys[i]}:null;});}
-function placeUnits(){
- const occupied=[],displaced=[];
- // Preserve authored positions that already work before relocating any blocked unit.
- for(const unit of [mainHero,...enemies,...allies]){
-  if(unit.hp<=0)continue;
-  const valid=free(unit,null,false)&&occupied.every(other=>dist(unit,other)>=UNIT_SPACING);
-  (valid?occupied:displaced).push(unit);
- }
- for(const unit of displaced){
-  let closest=null,roomiest=null,closestDistance=Infinity,roomyDistance=Infinity;
-  for(let y=.75;y<=MH-.55;y+=STEP)for(let x=.5;x<=MW-.45;x+=STEP){
-   const point={x,y};
-   if(!free(point,null,false)||occupied.some(other=>dist(point,other)<UNIT_SPACING))continue;
-   const distance=dist(point,unit);
-   if(distance<closestDistance){closest=point;closestDistance=distance;}
-   if(distance<roomyDistance&&occupied.every(other=>dist(point,other)>=1.1)){roomiest=point;roomyDistance=distance;}
-  }
-  const spawn=roomiest||closest;
-  if(!spawn)throw new Error(`Arena ${arena.id} has no open spawn for ${unit.id}`);
-  Object.assign(unit,spawn);
-  occupied.push(unit);
- }
-}
 function makeEnemy(member,index,count){
- const stats=globalThis.RemnantWorld.enemyStats(member,index,count);
+ // Extra guards must not reduce the boss's power through the regular pack-size curve.
+ const baseCount=partyFight&&!member.reinforcement?encounterContext.members.filter(m=>!m.reinforcement).length:count;
+ const stats=globalThis.RemnantWorld.enemyStats(member,index,baseCount);
  if(partyFight){
-  const [hp,bossHP,attack,defense]=groupScale[partyProfiles.length],boss=member.type===globalThis.RemnantWorld.ZONES[encounterContext.zoneId].dungeon.boss;
-  stats.hp=stats.health=Math.round(stats.health*(boss?bossHP:hp));
-  for(const key of ['armor','magicResist'])stats[key]*=defense;
-  stats.resist=stats.magicResist;
-  stats.damageScale=(stats.damageScale??1)*attack;
+  const boss=encounterContext.miniboss?index===0:member.type===globalThis.RemnantWorld.ZONES[encounterContext.zoneId].dungeon.boss;
+  parties.scaleStats(stats,partyProfiles.length,boss);
   stats.x=boss?15:12.2+3.4*(index%2);stats.y=boss?6:[2.4,1.9,5,5.8,7.6,9.6,10][index];
  }
  const unit=C.makeActor(stats,{...stats,team:'enemy'});
@@ -31059,25 +32663,41 @@ function init(){
   syncBattleSpeed();
   rankedTurnDeadline=0;
   $('#next-battle').disabled=false;
-  if(!profile)return;thinkingActorId=null;cancelArenaPan();zoomSurface();arenaCamera.x=0;arenaCamera.y=0;field.dataset.cameraX='0';field.dataset.cameraY='0';epoch++;questKills=new Set();battleTotals.clear();globalThis.RemnantUI.closeModal($('#battle-report'));arena=A.get(encounterContext?.arenaId);MH=arena.id==='orven-court'?16:12;FLOOR_TOP=(H-MH*S*FLOOR_Y)/2;obstacles=arena.obstacles;if(encounterContext||activeView==='battle')buildTerrain();else terrain=null;$('#battle-view').dataset.arena=arena.id;const locked=battleProfile(),stats=P.characterStats(locked),cls=CLASSES[locked.classId];
+  if(!profile)return;thinkingActorId=null;cancelArenaPan();zoomSurface();arenaCamera.x=0;arenaCamera.y=0;field.dataset.cameraX='0';field.dataset.cameraY='0';epoch++;questKills=new Set();battleTotals.clear();globalThis.RemnantUI.closeModal($('#battle-report'));arena=A.get(encounterContext?.arenaId);
+  const dungeonBoss=encounterContext?.tomb&&globalThis.RemnantWorld.ZONES[encounterContext.zoneId]?.dungeon?.boss;
+  const bossFight=encounterContext?.miniboss||dungeonBoss&&encounterContext.members.some(m=>m.type===dungeonBoss);
+  ({k:arenaScale,width:MW,height:MH,obstacles}=A.battleFloor(arena,bossFight));
+  S=W/MW;FLOOR_TOP=(H-MH*S*FLOOR_Y)/2;
+  if(encounterContext||activeView==='battle')buildTerrain();else terrain=null;$('#battle-view').dataset.arena=arena.id;const locked=battleProfile(),stats=P.characterStats(locked),cls=CLASSES[locked.classId];
   hero=C.makeActor(stats,{id:'hero',name:locked.name,classId:locked.classId,gender:locked.gender,role:cls.role,x:4.5,y:7.5,icon:cls.icon,team:'hero',equipmentItems:P.equippedItems(locked)});
   mainHero=hero;
   enemies=encounterContext?.ranked?K.actors(arenaMatch().opponent.profile,'enemy'):encounterContext?encounterContext.members.map((member,index)=>makeEnemy(member,index,encounterContext.members.length)):[{type:'bandit',level:hero.level},{type:'archer',level:hero.level},{type:'shaman',level:hero.level}].map((member,index)=>makeEnemy(member,index,3));
   allies=(encounterContext?.ranked?[]:Q.companions(profile,encounterContext)).map(id=>N.companion(id)).filter(Boolean);const party=CP.normalize(locked);if(party.activeId){const companion=CP.makeActor(locked,party.activeId);if(companion)allies.push(companion);}if(encounterContext?.ranked){const left=arenaMatch().side==='left';mainHero.x=left?3.5:16.5;mainHero.y=6;allies.forEach((a,i)=>Object.assign(a,{x:left?3.5:16.5,y:8+i}));enemies.forEach((a,i)=>Object.assign(a,{x:left?16.5:3.5,y:6+i*2}));}if(partyFight)partyRoster();
+
+  if(bossFight){
+   const circle=arena.id==='orven-court';
+   for(const unit of [mainHero,...allies]){
+    if(partyFight||circle)Object.assign(unit,A.bossSpawn(circle,unit.seat??0,!!unit.companionId));
+    else{unit.x*=arenaScale;unit.y*=arenaScale;}
+   }
+   enemies.forEach((u,i)=>{
+    if(partyFight||circle)Object.assign(u,A.bossSpawn(circle,i,false,true));
+    else{u.x*=arenaScale;u.y*=arenaScale;}
+   });
+  }
+  rockfall=arena.id==='stone-court'?globalThis.RemnantRockfall.create(obstacles,MW,MH):null;
   beacon=null;
   if(arena.id==='orven-court'){
    const captain=enemies.find(a=>a.foeType==='orven');
-   Object.assign(mainHero,{x:5,y:9.4});Object.assign(captain,{x:14.5,y:6.5});
-   allies.forEach((a,i)=>Object.assign(a,{x:5+i,y:7.3}));
-   beacon=globalThis.RemnantOrven.create(captain);
+   beacon=globalThis.RemnantOrven.create(captain,partyFight?partyProfiles.length:1);
   }
-  placeUnits();
+  A.placeUnits([mainHero,...enemies,...allies],MW,MH,STEP,UNIT_SPACING,terrainFree,arena.id,bossFight?2.15:1.1);
   battleHonors=achievements.battleHonors(mainHero,allies,enemies,party.activeId,partyFight?group.room.members:null,encounterContext?.ranked);
-  $('#battle-view .page-title h1').textContent=encounterContext?.name||arena.name||'Giao tranh';$('#battle-view .page-title .eyebrow').textContent=encounterContext?.zoneName||'CHIẾN ĐẤU';$('#field .map-label').textContent=[encounterContext?.zoneName,arena.name,beacon?'Ø 14 m':'20 × 12 m'].filter(Boolean).join(' · ');$('#return-exploration').hidden=!encounterContext;$('#return-exploration').disabled=true;$('#next-battle').textContent=encounterContext?'Tiếp tục thám hiểm →':'Trận tiếp theo →';$('#again').hidden=false;$('#restart').hidden=false;$('#character-menu').hidden=!!encounterContext;if(encounterContext?.ranked){$('#restart').hidden=true;$('#again').hidden=true;$('#return-exploration').hidden=true;$('#next-battle').textContent='Về Đấu trường →';}
+  $('#battle-view .page-title h1').textContent=encounterContext?.name||arena.name||'Giao tranh';$('#battle-view .page-title .eyebrow').textContent=encounterContext?.zoneName||'CHIẾN ĐẤU';$('#field .map-label').textContent=[encounterContext?.zoneName,arena.name,beacon?'Ø '+globalThis.RemnantOrven.radius*2+' m':MW+' × '+MH+' m'].filter(Boolean).join(' · ');$('#return-exploration').hidden=!encounterContext;$('#return-exploration').disabled=true;$('#next-battle').textContent=encounterContext?'Tiếp tục thám hiểm →':'Trận tiếp theo →';$('#again').hidden=false;$('#restart').hidden=false;$('#character-menu').hidden=!!encounterContext;if(encounterContext?.ranked){$('#restart').hidden=true;$('#again').hidden=true;$('#return-exploration').hidden=true;$('#next-battle').textContent='Về Đấu trường →';}
   if(partyFight){$('#again').hidden=$('#restart').hidden=$('#return-exploration').hidden=true;}
   round=1;currentOrder=battleLaunched?R.rollInitiative(units(),fightRand):turnOrder(units());turnIndex=0;cycleRunning=false;turn=currentOrder[0].id;unitHoverId=null;mode=null;selected=null;pending=null;hover=null;nav=null;busy=false;ended=false;started=false;confirmOpen=false;effects=[];$('#damage-numbers').replaceChildren();traps=[];zones=[];logEntries=[];cooldowns=hero.cooldowns;$('#result').hidden=true;$('#result-loot').replaceChildren();$('#result-loot').hidden=true;buildSkills();
   if(battleLaunched){C.beginBattle(units(),currentOrder,combatContext);tickBeacon();}
-  log(`${hero.name} · ${hero.classId} cấp ${hero.level} tiến vào tàn tích.`,true);log(`Lượt của bạn: ${hero.baseMove} m di chuyển, 1 Action và 1 Bonus Action.`);renderUI();if(battleLaunched)runTurnCycle(epoch);
+  log(`${hero.name} · ${hero.classId} cấp ${hero.level} tiến vào tàn tích.`,true);log(`Lượt của bạn: ${hero.baseMove} m di chuyển, 1 Action và 1 Bonus Action.`);if(beacon)log('Hai cầu phao nằm ngoài vùng chiếu. Orven và thủy thủ sẽ đánh cầu có người trên đó. Cầu hết Máu sẽ sập, hạ gục mọi đơn vị đứng trên cầu.');renderUI();if(battleLaunched)runTurnCycle(epoch);
 }
 function skillBy(id){if(!id)return null;if(id==='cynthia-follow')return Y.followSkill(hero,psychicSource);let skill=id==='fighter-combo'?globalThis.RemnantMartial.comboSkill(hero):[...skills,...itemAbilities].find(skill=>skill?.id===id);skill=globalThis.RemnantMartial.skillFor(hero,skill);return skill?.ownerId==='cynthia'?{...skill,sourceMode:psychicSource,forceMode:psychicForce}:skill;}
 function itemRemaining(skill){return Math.max(0,Math.min(profile.consumables[skill.itemId]||0,encounterContext?.ranked?K.consumableRemaining(arenaMatch(),skill):Infinity));}
@@ -31656,7 +33276,7 @@ async function playSkill(source,skill,point,token,bladeCast=null){if(token!==epo
   skill={...skill,castOrigin:{x:origin.x,y:origin.y}};
   swordCast={from:skill.castOrigin,to:{x:point.x,y:point.y}};
  }
- source.fxRear=def.talosId==='shock'?false:def.ravenId&&source.companionId==='samaira'?def.ravenGun:globalThis.RemnantClassMotion?.forUnit(source)?.pack.reverseMoves?.includes(skill.id)?source.fxRear:point.y-source.y<-.02;source.fxFacing=point.x-source.x<-.01?-1:point.x-source.x>.01?1:source.fxFacing||1;source.fxCast={swordCast,style:def.style,action:def.monsterAction,skillId:skill.id,landed:source.classId==='Paladin'&&skill.id==='paladin-leap',start,release:V.duration(def,'cast')/speed,flight:V.duration(def,'travel')/speed,duration:(V.duration(def,'cast')+V.duration(def,'travel')+V.duration(def,'recover'))/speed,point:{x:point.x,y:point.y}};globalThis.RemnantClassMotion?.syncCast(source,skill,source.fxCast,bladeCast?.count);pushFX(def,skill.castOrigin||source,point,'cast');
+ source.fxRear=def.talosId==='shock'?false:def.ravenId&&source.companionId==='samaira'?def.ravenGun:globalThis.RemnantClassMotion?.forUnit(source)?.pack.reverseMoves?.includes(skill.id)?source.fxRear:point.y-source.y<-.02;source.fxFacing=point.x-source.x<-.01?-1:point.x-source.x>.01?1:source.fxFacing||1;source.fxCast={swordCast,annihilation:skill.annihilation,style:def.style,action:def.monsterAction,skillId:skill.id,landed:source.classId==='Paladin'&&skill.id==='paladin-leap',start,release:V.duration(def,'cast')/speed,flight:V.duration(def,'travel')/speed,duration:(V.duration(def,'cast')+V.duration(def,'travel')+V.duration(def,'recover'))/speed,point:{x:point.x,y:point.y}};globalThis.RemnantClassMotion?.syncCast(source,skill,source.fxCast,bladeCast?.count);pushFX(def,skill.castOrigin||source,point,'cast');
  if(liveAudio())sound.phase('cast',source,skill,point,speed);
  await delay(V.duration(def,'cast'));if(token!==epoch)return false;
  if(liveAudio())sound.phase('travel',source,skill,point,speed);
@@ -31668,7 +33288,7 @@ async function playSkill(source,skill,point,token,bladeCast=null){if(token!==epo
  }return token===epoch;}if(skill.projectilePoints){for(const [index,target]of skill.projectilePoints.entries()){if(index)await delay(volleyInterval);if(token!==epoch)return false;pushFX({...def,waveIndex:index},skill.castOrigin||source,target,'travel');}}else pushFX(def,skill.castOrigin||source,point,'travel');if(skill.psychicPincer&&Y.isPincer(source,point,combatContext))pushFX({...def,style:'cleave'},Y.anchor(source),point,'travel');if(bladeCast){await delay(V.duration(def,'travel')/2);if(token!==epoch)return false;bladeCast.strike();if(skill.returningBlade&&liveAudio())sound.phase('return',source,skill,point,speed);await delay(V.duration(def,'travel')/2);if(token!==epoch)return false;bladeCast.strike();}else await delay(V.duration(def,'travel'));return token===epoch;}
 async function playTransit(source,skill,destination,token){
  if(liveAudio())sound.phase('transit',source,skill,destination,speed);
- source.fxFacing=destination.x<source.x?-1:1;source.fxRear=destination.y<source.y;const def=V.describe(skill,source);if(!globalThis.RemnantActors?.reduced())globalThis.RemnantClassMotion?.beginTransit(source,skill,performance.now(),V.duration(def,'travel')/speed);pushFX(def,source,destination,'transit');if((skill.leap||source.classId==='Paladin'&&skill.id==='paladin-leap')&&!globalThis.RemnantActors?.reduced()){const start=performance.now(),from={x:source.x,y:source.y},duration=420/speed;source.fxCast={style:def.style,action:def.monsterAction,skillId:skill.id,start,release:source.classId==='Paladin'?duration*.25:0,flight:source.classId==='Paladin'?duration*.5:duration,duration:duration+100};await new Promise(resolve=>{function jump(now){if(token!==epoch)return resolve();const p=Math.min(1,(now-start)/duration);source.x=from.x+(destination.x-from.x)*p;source.y=from.y+(destination.y-from.y)*p;source.fxLeapHeight=Math.sin(p*Math.PI)*42;if(p<1)actionFrame(jump);else resolve();}actionFrame(jump);});delete source.fxLeapHeight;if(source.classId==='Paladin'&&skill.id==='paladin-leap'){source.x=from.x;source.y=from.y;}}else await delay(V.duration(def,'travel'));if(token!==epoch)return false;if(def.ironId!=='fate'&&def.forestMove!=='stride'&&def.forestMove!=='coil')pushFX({...def,area:false,ground:false},destination,destination);return true;}
+ source.fxFacing=destination.x<source.x?-1:1;source.fxRear=destination.y<source.y;const def=V.describe(skill,source);if(!globalThis.RemnantActors?.reduced())globalThis.RemnantClassMotion?.beginTransit(source,skill,performance.now(),V.duration(def,'travel')/speed);pushFX(def,source,destination,'transit');if((skill.leap||source.classId==='Paladin'&&skill.id==='paladin-leap')&&!globalThis.RemnantActors?.reduced()){const start=performance.now(),from={x:source.x,y:source.y},duration=420/speed;source.fxCast={transit:true,style:def.style,action:def.monsterAction,skillId:skill.id,start,release:source.classId==='Paladin'?duration*.25:0,flight:source.classId==='Paladin'?duration*.5:duration,duration:duration+100};await new Promise(resolve=>{function jump(now){if(token!==epoch)return resolve();const p=Math.min(1,(now-start)/duration);source.x=from.x+(destination.x-from.x)*p;source.y=from.y+(destination.y-from.y)*p;source.fxLeapHeight=def.south==='charge'?0:Math.sin(p*Math.PI)*42;if(p<1)actionFrame(jump);else resolve();}actionFrame(jump);});delete source.fxLeapHeight;if(source.classId==='Paladin'&&skill.id==='paladin-leap'){source.x=from.x;source.y=from.y;}}else await delay(V.duration(def,'travel'));if(token!==epoch)return false;if(!def.south&&def.ironId!=='fate'&&def.forestMove!=='stride'&&def.forestMove!=='coil')pushFX({...def,area:false,ground:false},destination,destination);return true;}
 function skillImpact(source,skill,point,result){
  if(liveAudio()&&(result?.hits||skill.kind==='self'||skill.kind==='area'||skill.kind==='zone')){
   sound.phase('impact',source,skill,point,speed,result);
@@ -31688,7 +33308,7 @@ function skillImpact(source,skill,point,result){
  }
  if(skill.zagBeam)def.range=globalThis.RemnantZagreus.beamRange(source,point,combatContext);
  if(skill.zagField||skill.zagStep)return; // emitted at the actual field / dash location
- if(def.forestMove&&def.self){
+ if((def.forestMove||def.south)&&def.self){
   pushFX(def,source,skill.npcAllyTarget?point:source);
   if(def.forestType==='greatBear'&&skill.npcAllies)for(const ally of units()){
    if(ally!==source&&ally.team===source.team&&ally.hp>0&&skill.allySpecies.includes(ally.foeType))pushFX(def,ally,ally);
@@ -31735,7 +33355,7 @@ function presentResult(outcome){
  panel.hidden=false;
  panel.dataset.outcome=outcome;
  panel.dataset.battle=e?.ranked?'ranked':e?.tomb?'dungeon':e?.miniboss?'mini':'wild';
- const caption=e?.ranked?'Đấu trường':e?.tomb?(e.party?'Phụ bản tổ đội':'Phụ bản đơn')+(boss?' · Boss':' · Chốt '+(e.tombStage+1)):e?.miniboss?'Miniboss':'Thám hiểm';
+ const caption=e?.ranked?'Đấu trường':e?.tomb?(e.party?'Phụ bản tổ đội':'Phụ bản đơn')+(boss?' · Boss':' · Chốt '+(e.tombStage+1)):e?.miniboss?(e.party?'Boss thám hiểm · Tổ đội':'Boss thám hiểm'):'Thám hiểm';
  $('#result-mode').textContent=caption+'  ◆  Vòng '+round;
  $('#result-title').textContent={win:'Chiến thắng',loss:'Thất bại',draw:'Hòa trận'}[outcome];
  $('#result-place').textContent=e?.ranked?'Đối thủ · '+(enemies[0]?.name||'Đấu sĩ'): [e?.zoneName,boss?.name||e?.name||arena.name].filter(Boolean).join(' · ');
@@ -31965,6 +33585,12 @@ function bestEnemyMove(unit,targets,attack,grid=null){
  for(const option of later.sort((a,b)=>a.score-b.score).slice(0,20)){
   const route=routeTo(option.point,map);
   if(!route)continue;
+  const step=limitEnemyRoute(unit,route);
+  if(step)return step;
+ }
+ return null;
+}
+function limitEnemyRoute(unit,route){
   const path=[route.path[0]];
   let length=0;
   for(const point of route.path.slice(1)){
@@ -31977,9 +33603,7 @@ function bestEnemyMove(unit,targets,attack,grid=null){
    }
    path.push(point);length+=step;
   }
-  if(length>.05)return {path,length};
- }
- return null;
+ return length>.05?{path,length}:null;
 }
 async function retreatAfterAction(unit,token){
  if(token!==epoch||unit.hp<=0||unit.move<.05||!N.canReposition(unit))return;
@@ -32014,9 +33638,12 @@ function enemyDashPoint(unit,targets,budget,attack){
  }
  return best;
 }
-function beginActorTurn(actor){C.startTurn(actor,combatContext);}
+function beginActorTurn(actor){
+ C.startTurn(actor,combatContext);
+}
 async function finishActorTurn(actor){const token=epoch;C.endTurn(actor,combatContext);await resolveKnockbacks(actor,token);if(token!==epoch)return;expireSummons(actor);C.syncCompanionPassives(combatContext);traps=traps.filter(t=>t.sourceId!==actor.id||t.expiresOnEndTurn>actor.turnCount);zones=zones.filter(t=>t.sourceId!==actor.id||t.expiresOnEndTurn>actor.turnCount);}
-const opponents=unit=>units().filter(target=>target.team!==unit.team&&target.hp>0&&!M.protectedTarget(unit,target));
+const opponents=unit=>units().filter(target=>target.team!==unit.team&&target.hp>0&&!M.protectedTarget(unit,target)&&
+ (!beacon||unit.team!=='enemy'||globalThis.RemnantOrven.inside(target)));
 async function fearAction(unit,token){renderUI();await delay(300);if(token!==epoch||unit.hp<=0||unit.statuses.goldBind||unit.statuses.stun||unit.statuses.freeze||unit.move<.05)return;const effect=unit.statuses.fear,source=units().find(a=>a.id===effect.sourceId)||effect.origin;if(!source)return;const map=navigate(unit),candidates=[];for(let i=0;i<map.costs.length;i++){const cost=map.costs[i];if(cost<.05||cost>unit.move+.001)continue;const point={x:i%map.nx*STEP,y:Math.floor(i/map.nx)*STEP};if(dist(point,source)>dist(unit,source)+.05)candidates.push({point,score:dist(point,source)-cost*.01});}candidates.sort((a,b)=>b.score-a.score);for(const item of candidates.slice(0,40)){const route=routeTo(item.point,map);if(!route||route.length>unit.move+.001)continue;unit.move=Math.max(0,unit.move-route.length);await animateMove(unit,route.path,token);break;}log(`${unit.name} Hoảng Sợ, chạy ra xa người gây hiệu ứng.`);}
 async function madnessAction(unit,token){
  renderUI();await delay(420);if(token!==epoch||unit.hp<=0||unit.statuses.stun||unit.statuses.freeze||unit.statuses.goldBind)return;
@@ -32133,11 +33760,53 @@ async function rankedAutomaticAction(unit,token){
  if(!acted)log(`${unit.name} ${dist(unit,began)>.2?'tiến bước thận trọng và chờ thời cơ':'giữ vị trí, chờ thời cơ'}.`);
 }
 
+// Seek the closest reachable melee position on the disc. Do not use a ranged
+// spell's reach to plan a basic attack on a mooring.
+function bridgeRoute(unit,bridge){
+ if(unit.move<.05||!N.canReposition(unit))return null;
+ const map=navigate(unit),options=[];
+ for(let i=0;i<map.costs.length;i++){
+  const cost=map.costs[i];
+  if(!Number.isFinite(cost)||cost<.05)continue;
+  const p={x:i%map.nx*STEP,y:Math.floor(i/map.nx)*STEP};
+  if(dist(p,bridge)<=unit.basic.range+.001&&lineOfSight(p,bridge))options.push({p,cost});
+ }
+ for(const {p} of options.sort((a,b)=>a.cost-b.cost)){
+  const route=routeTo(p,map);
+  if(route)return limitEnemyRoute(unit,route);
+ }
+ return null;
+}
+async function attackBridge(unit,bridge,token){
+ const t=beacon,o=globalThis.RemnantOrven;
+ if(!o.canStrike(t,unit,bridge,combatContext)){
+  const route=bridgeRoute(unit,bridge);
+  if(!route)return false;
+  unit.move=Math.max(0,unit.move-route.length);
+  await animateMove(unit,route.path,token);
+  if(token!==epoch||unit.hp<=0||ended)return true;
+  if(!o.canStrike(t,unit,bridge,combatContext))return false;
+ }
+ await playSkill(unit,unit.basic,bridge,token);
+ if(token!==epoch||ended||t!==beacon)return true;
+ const hit=o.bridgeStrike(t,unit,bridge,combatContext);
+ if(!hit)return false;
+ skillImpact(unit,unit.basic,bridge,{hits:Number(hit.hit),results:[hit],damage:hit.hpDamage});
+ if(!bridge.hp){
+  gridTerrain=null;nav=null;
+  bridge.brokeAt=performance.now();bridge.breakDuration=1050/speed;
+  if(liveAudio())sound.phase('impact',unit,{id:'npc-orven-collapse'},bridge,speed);
+ }else if(hit.hit)log(unit.name+' đánh '+bridge.name+' mất '+hit.hpDamage+' Máu.');
+ renderUI();await delay(bridge.hp?360:1050);
+ return true;
+}
 async function automaticAction(unit,token){
  if(unit.rankedAI)return rankedAutomaticAction(unit,token);
  if(unit.foeType==='sandRay'&&!unit.action&&unit.coastLeap){await delay(480);return;}
  renderUI();await delay(420);if(token!==epoch)return;
  if(unit.statuses.stun||unit.statuses.freeze||unit.statuses.goldBind){log(`${unit.name} không thể thao tác.`);return;}
+ const bridge=beacon&&globalThis.RemnantOrven.bridgeTarget(beacon,unit,combatContext);
+ if(bridge&&await attackBridge(unit,bridge,token))return;
  let targets=opponents(unit);
  if(!targets.length)return;
  const plan=()=>N.attackPlan(unit,targets,combatContext,{visible:lineOfSight,landingNear});
@@ -32151,7 +33820,7 @@ async function automaticAction(unit,token){
   targets=opponents(unit);attack=plan();
  }
  if(!targets.length)return;
- const support=N.supportPlan(unit,units(),targets,attack,lineOfSight,range=>enemyDashPoint(unit,targets,range,attack),source=>landingNear(source,source),combatContext);
+ const support=!attack?.skill.annihilation&&N.supportPlan(unit,units(),targets,attack,lineOfSight,range=>enemyDashPoint(unit,targets,range,attack),source=>landingNear(source,source),combatContext);
  if(support){
   const {skill,target,point,summonPoint}=support;
   if(globalThis.RemnantZagreus.castReason(unit,skill,[target],{...combatContext,castPoint:point}))return;
@@ -32174,7 +33843,10 @@ async function automaticAction(unit,token){
    else pushFX({style:'curse',color:'#79c7c1',radius:.8,area:true,ground:true},summonPoint,summonPoint);
   }else C.resolveCast(unit,skill,skill.robinPursuit?[target]:[],{...combatContext,brunoCast:brunoScope,castPoint:point},target);
   globalThis.RemnantBruno.finishCast(brunoScope,combatContext);globalThis.RemnantBruno.sync(combatContext);
-  if(!summonPoint&&(skill.kind==='self'||skill.npcAllyTarget)&&V.describe(skill,unit).forestMove)skillImpact(unit,skill,target||unit);
+  if(!summonPoint&&(skill.kind==='self'||skill.npcAllyTarget)){
+   const visual=V.describe(skill,unit);
+   if(visual.forestMove||visual.south)skillImpact(unit,skill,target||unit);
+  }
   log(`${unit.name} dùng ${skill.name}.`);
   renderUI();await delay(280);
   if(token!==epoch)return;
@@ -32265,6 +33937,10 @@ async function runTurnCycle(token){
   try{
     while(token===epoch&&!ended){
       if(turnIndex>=currentOrder.length){round++;
+       if(rockfall){
+        await tickRockfall(token);
+        if(token!==epoch||ended||finishCheck())return;
+       }
        if(beacon?.hp>0){
         tickBeacon();if(finishCheck())return;
         busy=true;renderUI();await delay(520);if(token!==epoch||ended)return;
@@ -32288,10 +33964,10 @@ async function endTurn(replay=false,timedOut=false){
 }
 function canEquip(){if(group.locked)return false;if(battleTransition)return false;if(profile?.ranked?.current?.status==='active')return false;return hero&&(!battleLaunched||ended)&&!busy;}
 function openTree(){menus.show('skills');}
-// Terrain is fixed for an encounter. Moving blockers and fields are read afresh
+// The bridge collapse invalidates gridTerrain. Moving blockers and fields are read afresh
 // for each synchronous search, never retained across turns or animations.
 function terrainFree(p){
- if(arena.id==='orven-court'&&!globalThis.RemnantOrven.inside(p))return false;
+ if(arena.id==='orven-court'&&!globalThis.RemnantOrven.walkable(beacon,p))return false;
  return p.x>=.45&&p.x<=MW-.45&&p.y>=.6&&p.y<=MH-.55&&!A.blocksPoint(obstacles,p,.35);
 }
 function movementChecks(mover,includeUnits=true){
@@ -32299,6 +33975,7 @@ function movementChecks(mover,includeUnits=true){
  return {fields:M.fields({actors}),blockers:includeUnits?actors.filter(u=>u!==mover&&u.hp>0&&!u.nonBlocking):[]};
 }
 function canOccupy(p,mover,checks){
+ if(beacon&&mover?.team==='enemy'&&!globalThis.RemnantOrven.walkable(beacon,p,mover))return false;
  if(mover&&!M.pointAllowed(mover,p,combatContext,checks.fields))return false;
  for(const other of checks.blockers){
   if(other.beacon&&dist(p,other)<1.06)return false;
@@ -32419,9 +34096,9 @@ function buildTerrain(){
   terrain=document.createElement('canvas');
   terrain.width=W;terrain.height=H;
  }else buildLegacyTerrain();
- terrain.artReady=!!globalThis.RemnantWorldArt?.arena(terrain.getContext('2d'),arena,S);
+ terrain.artReady=!!globalThis.RemnantWorldArt?.arena(terrain.getContext('2d'),arena,ART_SCALE);
  if(arena.id==='ranked-court'){drawRankedCourt(terrain.getContext('2d'));terrain.artReady=true;}
- if(terrain.artReady&&arena.id!=='ranked-court'&&arena.theme!=='cave')terrain.artReady=globalThis.RemnantWorldArt.landscapeArena(terrain.getContext('2d'),arena,S);
+ if(terrain.artReady&&arena.id!=='ranked-court'&&arena.theme!=='cave')terrain.artReady=globalThis.RemnantWorldArt.landscapeArena(terrain.getContext('2d'),arena,ART_SCALE);
  buildArenaBackdrop();
 }
 function buildArenaBackdrop(){
@@ -32489,7 +34166,7 @@ function buildWarTerrain(g){let seed=arena.seed;const random=()=>{seed=(seed*166
 function buildSwampTerrain(g){let seed=arena.seed;const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;},grass=g.createLinearGradient(0,H,W,0);grass.addColorStop(0,'#729d4b');grass.addColorStop(.5,'#426943');grass.addColorStop(1,'#183c33');g.fillStyle=grass;g.fillRect(0,0,W,H);for(let i=0;i<12000;i++){g.fillStyle=['#b8c87e1c','#132e2938','#477b6128'][i%3];g.fillRect(random()*W,random()*H,2+random()*7,1+random()*3);}for(let i=0;i<20;i++){const x=random()*W,y=random()*H;ellipse(g,x,y,18+random()*60,8+random()*20,'#244e4750');g.strokeStyle='#7f9c7244';g.lineWidth=2;g.beginPath();g.moveTo(x-12,y);g.lineTo(x+16,y);g.stroke();}for(let i=0;i<34;i++){const x=random()*W,y=random()*H;ellipse(g,x,y,5+random()*12,3+random()*5,'#9c62ba77');ellipse(g,x+3,y-1,3+random()*5,1+random()*3,'#b98bd044');}for(let i=0;i<110;i++){const x=random()*W,y=random()*H;g.strokeStyle='#bbca8270';g.lineWidth=1.5;g.beginPath();g.moveTo(x,y);g.lineTo(x-3,y-8);g.moveTo(x,y);g.lineTo(x+4,y-6);g.stroke();}const shade=g.createRadialGradient(W/2,H/2,180,W/2,H/2,730);shade.addColorStop(0,'#183c2200');shade.addColorStop(1,'#071d20bb');g.fillStyle=shade;g.fillRect(0,0,W,H);}
 function buildForestTerrain(g){let seed=arena.seed;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;},brook=arena.theme==='brook';g.fillStyle=brook?'#304d43':'#40583b';g.fillRect(0,0,W,H);for(let i=0;i<14000;i++){g.fillStyle=['#94ab5a20','#172f2930','#b6ba6a16','#4c79632a'][i%4];g.fillRect(rnd()*W,rnd()*H,2+rnd()*8,1+rnd()*3);}for(let i=0;i<7;i++){const x=140+rnd()*900,y=100+rnd()*510,light=g.createRadialGradient(x,y,5,x,y,130+rnd()*100);light.addColorStop(0,'#d8d69320');light.addColorStop(1,'#d8d69300');g.fillStyle=light;g.fillRect(0,0,W,H);}g.strokeStyle=brook?'#b5ac7b44':'#b09d6555';g.lineWidth=115;g.beginPath();g.moveTo(0,580);g.bezierCurveTo(370,520,700,430,1200,190);g.stroke();if(brook){g.lineCap='round';g.strokeStyle='#233d3b99';g.lineWidth=98;g.beginPath();g.moveTo(30,50);g.bezierCurveTo(330,80,460,190,510,340);g.bezierCurveTo(560,500,750,590,1210,660);g.stroke();g.strokeStyle='#779a9755';g.lineWidth=68;g.stroke();for(let i=0;i<24;i++){g.strokeStyle='#d6e6d52c';g.lineWidth=1.5;g.beginPath();const x=80+i*45,y=75+590*i/24;g.moveTo(x,y);g.quadraticCurveTo(x+12,y-5,x+26,y-2);g.stroke();}}for(let i=0;i<190;i++){const x=rnd()*W,y=rnd()*H;g.strokeStyle=brook?'#82af8355':'#b9c16d55';g.lineWidth=1.5;g.beginPath();g.moveTo(x,y);g.lineTo(x-3,y-8);g.moveTo(x,y);g.lineTo(x+4,y-6);g.stroke();}for(const [x,y]of [[0,0],[300,0],[800,0],[1200,60],[0,650],[550,720],[1180,710]])for(let i=0;i<8;i++){g.fillStyle=i%2?'#183b2e':'#274c32';g.beginPath();g.ellipse(x+(rnd()-.5)*150,y+(rnd()-.5)*100,35+rnd()*45,24+rnd()*23,0,0,Math.PI*2);g.fill();}const shade=g.createRadialGradient(600,360,210,600,360,730);shade.addColorStop(0,'#102a1d00');shade.addColorStop(1,'#071d17c9');g.fillStyle=shade;g.fillRect(0,0,W,H);}
 
-function drawObstacle(o){if(globalThis.RemnantWorldArt?.obstacle(ctx,o,{S,zoneId:arena.theme,viewer:arena.theme==='frontier'?null:hero}))return;if(o.type==='deadTree'){A.drawDeadTree(ctx,o.x*S,o.y*S,50);return;}const x=o.x*S,y=o.y*S;ctx.save();if(o.type==='tree'){ellipse(ctx,x+10,y+9,o.r*S+10,21,'#081e1680');ctx.fillStyle='#5b5036';ctx.fillRect(x-7,y-45,14,48);ctx.strokeStyle='#88744b';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y-1);ctx.lineTo(x+5,y-40);ctx.stroke();for(let i=0;i<7;i++){const a=i*Math.PI*2/7;ellipse(ctx,x+Math.cos(a)*22,y-57+Math.sin(a)*15,28,21,i%2?'#344f32':'#3f5b36');}ellipse(ctx,x-2,y-72,30,20,'#4d673d');ctx.strokeStyle='#6b7b4555';ctx.lineWidth=2;for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(x-18+i*8,y-74);ctx.lineTo(x-9+i*8,y-82);ctx.stroke();}}else if(o.type==='rock'){ellipse(ctx,x+6,y+5,o.r*S+8,14,'#0b231b66');ctx.fillStyle='#7f8d7a';ctx.beginPath();ctx.moveTo(x-o.r*S,y);ctx.lineTo(x-o.r*S*.6,y-o.r*S);ctx.lineTo(x+o.r*S*.45,y-o.r*S*1.1);ctx.lineTo(x+o.r*S,y-7);ctx.lineTo(x+o.r*S*.5,y+11);ctx.closePath();ctx.fill();ctx.fillStyle='#b0b8a0';ctx.beginPath();ctx.moveTo(x-o.r*S*.6,y-o.r*S);ctx.lineTo(x+o.r*S*.45,y-o.r*S*1.1);ctx.lineTo(x+3,y-6);ctx.closePath();ctx.fill();ellipse(ctx,x-6,y+7,14,5,'#4a7047');}else if(o.type==='log'){const w=o.w*S,h=o.h*S;ellipse(ctx,x+w/2+7,y+h,w/2+10,h*.45,'#0b231b66');ctx.fillStyle='#5d4831';ctx.fillRect(x,y-10,w,h);ctx.fillStyle='#897047';ctx.fillRect(x,y-10,w,9);ellipse(ctx,x+w,y+h/2-10,8,h/2,'#b39962');ctx.strokeStyle='#6a5133';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x+w,y+h/2-10,4,h/2-5,0,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#3a3829';for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(x+8,y+i*7);ctx.lineTo(x+w-7,y+i*6);ctx.stroke();}}else if(o.type==='pillar'){ellipse(ctx,x+8,y+3,37,15,'#122b1c80');ctx.fillStyle='#595e49';ctx.fillRect(x-22,y-64,44,64);ctx.fillStyle='#747a5b';ctx.fillRect(x-26,y-71,52,12);ctx.fillStyle='#919375';ctx.fillRect(x-24,y-73,48,5);ctx.fillStyle='#434f3e';ctx.fillRect(x+11,y-58,10,58);ctx.strokeStyle='#a4a18055';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-12,y-52);ctx.lineTo(x-12,y-10);ctx.moveTo(x+2,y-52);ctx.lineTo(x+2,y-10);ctx.stroke();ctx.fillStyle='#405c36';ctx.fillRect(x-28,y-5,50,8);}else{const w=o.w*S,h=o.h*S;ctx.fillStyle='#102a1d66';ctx.fillRect(x+10,y+8,w+10,h+4);ctx.fillStyle='#626850';ctx.fillRect(x,y-19,w,h+19);ctx.fillStyle='#83866a';ctx.fillRect(x-2,y-23,w+4,12);ctx.fillStyle='#4b5943';ctx.fillRect(x+w-10,y-12,10,h+12);ctx.strokeStyle='#354b36';ctx.lineWidth=3;for(let yy=y+9,j=0;yy<y+h;yy+=25,j++){ctx.beginPath();ctx.moveTo(x,yy);ctx.lineTo(x+w,yy);ctx.moveTo(x+(j%2?.3:.65)*w,yy);ctx.lineTo(x+(j%2?.3:.65)*w,yy+25);ctx.stroke();}ctx.fillStyle='#49643c';for(let i=0;i<6;i++)ellipse(ctx,x+(i*.173%1)*w,y+h-3-(i%3)*7,12,5,'#4c683d');}ctx.restore();}
+function drawObstacle(o,S=ART_SCALE){if(globalThis.RemnantWorldArt?.obstacle(ctx,o,{S,zoneId:arena.theme,viewer:arena.theme==='frontier'?null:hero}))return;if(o.type==='deadTree'){A.drawDeadTree(ctx,o.x*S,o.y*S,50);return;}const x=o.x*S,y=o.y*S;ctx.save();if(o.type==='tree'){ellipse(ctx,x+10,y+9,o.r*S+10,21,'#081e1680');ctx.fillStyle='#5b5036';ctx.fillRect(x-7,y-45,14,48);ctx.strokeStyle='#88744b';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y-1);ctx.lineTo(x+5,y-40);ctx.stroke();for(let i=0;i<7;i++){const a=i*Math.PI*2/7;ellipse(ctx,x+Math.cos(a)*22,y-57+Math.sin(a)*15,28,21,i%2?'#344f32':'#3f5b36');}ellipse(ctx,x-2,y-72,30,20,'#4d673d');ctx.strokeStyle='#6b7b4555';ctx.lineWidth=2;for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(x-18+i*8,y-74);ctx.lineTo(x-9+i*8,y-82);ctx.stroke();}}else if(o.type==='rock'){ellipse(ctx,x+6,y+5,o.r*S+8,14,'#0b231b66');ctx.fillStyle='#7f8d7a';ctx.beginPath();ctx.moveTo(x-o.r*S,y);ctx.lineTo(x-o.r*S*.6,y-o.r*S);ctx.lineTo(x+o.r*S*.45,y-o.r*S*1.1);ctx.lineTo(x+o.r*S,y-7);ctx.lineTo(x+o.r*S*.5,y+11);ctx.closePath();ctx.fill();ctx.fillStyle='#b0b8a0';ctx.beginPath();ctx.moveTo(x-o.r*S*.6,y-o.r*S);ctx.lineTo(x+o.r*S*.45,y-o.r*S*1.1);ctx.lineTo(x+3,y-6);ctx.closePath();ctx.fill();ellipse(ctx,x-6,y+7,14,5,'#4a7047');}else if(o.type==='log'){const w=o.w*S,h=o.h*S;ellipse(ctx,x+w/2+7,y+h,w/2+10,h*.45,'#0b231b66');ctx.fillStyle='#5d4831';ctx.fillRect(x,y-10,w,h);ctx.fillStyle='#897047';ctx.fillRect(x,y-10,w,9);ellipse(ctx,x+w,y+h/2-10,8,h/2,'#b39962');ctx.strokeStyle='#6a5133';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x+w,y+h/2-10,4,h/2-5,0,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#3a3829';for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(x+8,y+i*7);ctx.lineTo(x+w-7,y+i*6);ctx.stroke();}}else if(o.type==='pillar'){ellipse(ctx,x+8,y+3,37,15,'#122b1c80');ctx.fillStyle='#595e49';ctx.fillRect(x-22,y-64,44,64);ctx.fillStyle='#747a5b';ctx.fillRect(x-26,y-71,52,12);ctx.fillStyle='#919375';ctx.fillRect(x-24,y-73,48,5);ctx.fillStyle='#434f3e';ctx.fillRect(x+11,y-58,10,58);ctx.strokeStyle='#a4a18055';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-12,y-52);ctx.lineTo(x-12,y-10);ctx.moveTo(x+2,y-52);ctx.lineTo(x+2,y-10);ctx.stroke();ctx.fillStyle='#405c36';ctx.fillRect(x-28,y-5,50,8);}else{const w=o.w*S,h=o.h*S;ctx.fillStyle='#102a1d66';ctx.fillRect(x+10,y+8,w+10,h+4);ctx.fillStyle='#626850';ctx.fillRect(x,y-19,w,h+19);ctx.fillStyle='#83866a';ctx.fillRect(x-2,y-23,w+4,12);ctx.fillStyle='#4b5943';ctx.fillRect(x+w-10,y-12,10,h+12);ctx.strokeStyle='#354b36';ctx.lineWidth=3;for(let yy=y+9,j=0;yy<y+h;yy+=25,j++){ctx.beginPath();ctx.moveTo(x,yy);ctx.lineTo(x+w,yy);ctx.moveTo(x+(j%2?.3:.65)*w,yy);ctx.lineTo(x+(j%2?.3:.65)*w,yy+25);ctx.stroke();}ctx.fillStyle='#49643c';for(let i=0;i<6;i++)ellipse(ctx,x+(i*.173%1)*w,y+h-3-(i%3)*7,12,5,'#4c683d');}ctx.restore();}
 function drawEffects(now,floor){
  for(const e of effects){
   if(now<e.start)continue;
@@ -32537,7 +34214,7 @@ function drawHoverOutline(art,unit,x,y,height,time){
  ctx.restore();
 }
 function drawUnit(unit,time){
- if(unit.beacon)return globalThis.RemnantOrven.tower(ctx,unit,time,S,unitHoverId===unit.id||selected===unit,units().some(a=>a!==unit&&a.hp>0&&Math.abs(a.x-unit.x)<1.35&&a.y<unit.y&&a.y>unit.y-3.8));
+ if(unit.beacon)return globalThis.RemnantOrven.tower(ctx,unit,time,S,unitHoverId===unit.id||selected===unit,units().some(a=>a!==unit&&a.hp>0&&Math.abs(a.x-unit.x)*S<globalThis.RemnantOrven.lamp.width*.5&&a.y<unit.y&&(unit.y-a.y)*S*FLOOR_Y<globalThis.RemnantOrven.lamp.top));
  if(unit.coastShell)return globalThis.RemnantCoastFX.shell(ctx,unit,time,S);
  if(unit.sandDive&&unit.foeType!=='sandRay')return;
  if(unit.magnetAnchor){globalThis.RemnantZagreus.drawAnchor(ctx,unit,unit.x*S,unit.y*S,time);ctx.fillStyle='#15231e';ctx.fillRect(unit.x*S-25,unit.y*S-56,50,5);globalThis.RemnantUI.drawHealthBar(ctx,unit,unit.x*S-25,unit.y*S-56);return;}const art=globalThis.RemnantActors,x=unit.x*S,y=unit.y*S;if(!globalThis.RemnantCoastFX.has(unit)&&!art?.texture(art.identity(unit).sheet))return drawLegacyUnit(unit,time);const active=unit.id===turn,isHero=unit===hero,height=80*art.heightFor(unit);
@@ -32603,11 +34280,12 @@ function frame(now){
  ctx.drawImage(arenaBackdrop||terrain,arenaBackdrop?-ARENA_SKIRT:0,arenaBackdrop?-ARENA_SKIRT:0);
  if(beacon){
   globalThis.RemnantOrven.surf(ctx,now,S);
+  globalThis.RemnantOrven.bridges(ctx,beacon,now,S);
   if(!ended&&battleLaunched&&!document.hidden&&now>=(beacon.nextSurf??0)){beacon.nextSurf=now+3200;sound.cue("orvenSurf");}
  }
- else art?.arenaMotion(ctx,arena,now,S);
- if(!bakedCave)for(const prop of arena.props)if(prop.ground)art?.frontierProp(ctx,prop,S);
- for(const f of arena.fires)A.drawWarFire(ctx,f.x*S,f.y*S,f.r*S,now);
+ else art?.arenaMotion(ctx,arena,now,ART_SCALE);
+ if(!bakedCave)for(const prop of arena.props)if(prop.ground)art?.frontierProp(ctx,prop,ART_SCALE);
+ for(const f of arena.fires)A.drawWarFire(ctx,f.x*ART_SCALE,f.y*ART_SCALE,f.r*ART_SCALE,now);
  if(hero){
   const actors=units();
   for(const owner of actors){
@@ -32618,8 +34296,9 @@ function frame(now){
    if(owner.hp>0&&smoke?.turns>0)V.rangerMist(ctx,smoke.x*S,smoke.y*S,smoke.radius*S,now);
   }
   if(beacon){
-   ctx.save();ctx.beginPath();ctx.arc(beacon.x*S,beacon.y*S,globalThis.RemnantOrven.radius*S,0,2*Math.PI);ctx.clip();
+   ctx.save();globalThis.RemnantOrven.clip(ctx,beacon,S);
   }
+  if(rockfall&&!ended)globalThis.RemnantSouthFX.drawRockfall(ctx,rockfall,now,S);
   if(beacon&&!ended)globalThis.RemnantOrven.field(ctx,beacon,now,S);
   trackMovingNames(false,actors);drawRange();drawTraps();V.companionFields(ctx,actors,now,S);globalThis.RemnantZagreus.draw(ctx,combatContext,S,now);M.draw(ctx,combatContext,S,now);globalThis.RemnantBruno.draw(ctx,combatContext,S,now);globalThis.RemnantCarlia.draw(ctx,combatContext,S,now);globalThis.RemnantMartial.draw(ctx,combatContext,S,now);
   Y.draw(ctx,actors,now,S,hero,skillBy(mode),pending,combatContext,FLOOR_Y);
@@ -32628,15 +34307,15 @@ function frame(now){
   if(beacon)ctx.restore();
   const drawables=actors.map(unit=>({y:unit.y,unit}));
   if(!bakedCave){
-   for(const prop of arena.props)if(!prop.ground)drawables.push({y:prop.y,prop});
-   for(const obstacle of obstacles)drawables.push({y:obstacle.y+(obstacle.h||0),obstacle});
+   for(const prop of arena.props)if(!prop.ground)drawables.push({y:prop.y*arenaScale,prop});
+   obstacles.forEach((o,i)=>drawables.push({y:o.y+(o.h||0),obstacle:arena.obstacles[i],collision:o}));
   }
   drawables.sort((a,b)=>a.y-b.y||Number(!!a.unit)-Number(!!b.unit));
-  for(const {prop,obstacle,unit} of drawables){
-   if(prop)art?.frontierProp(ctx,prop,S);
+  for(const {prop,obstacle,collision,unit} of drawables){
+   if(prop)art?.frontierProp(ctx,prop,ART_SCALE);
    else if(unit)upright(unit.y*S,()=>{V.behindActor(ctx,unit,now,S);drawUnit(unit,now);});
    else{
-    const alpha=arena.theme==='frontier'?art?.frontierObstacleOpacity(obstacle,actors,S)??1:art?.sceneryOpacity(obstacle,actors)??1;
+    const alpha=arena.theme==='frontier'?art?.frontierObstacleOpacity(collision,actors,S)??1:art?.sceneryOpacity(collision,actors)??1;
     if(alpha===1)drawObstacle(obstacle);
     else{ctx.save();ctx.globalAlpha*=alpha;drawObstacle(obstacle);ctx.restore();}
    }
@@ -32649,7 +34328,8 @@ function frame(now){
    if(a&&ward?.turns>0)martialFields.push({type:'swordWard',owner,x:a.x,y:a.y,radius:ward.radius});
   }
   for(const unit of actors)upright(unit.y*S,()=>V.actor(ctx,unit,now,S,martialFields,effects));
-  art?.atmosphere(ctx,arena.theme,{x:0,y:0,w:20,h:12},now,S);
+  if(beacon&&!ended)globalThis.RemnantOrven.bridgeWarning(ctx,beacon,now,S,FLOOR_Y,actors,mode==='move'&&(pending?.point||hover));
+  art?.atmosphere(ctx,arena.theme,{x:0,y:0,w:MW,h:MH},now,S);
  }
  ctx.restore();
  requestAnimationFrame(frame);

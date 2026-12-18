@@ -21,7 +21,7 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
  window.addEventListener('error',event=>{if(event.error||event.target?.matches?.('script[data-game-build],link[data-game-style]'))fail();},true);
 })();
 </script>
-<link rel="stylesheet" href="assets/style-1.5.263-b90fdb47e7b5.css" data-game-style>
+<link rel="stylesheet" href="assets/style-1.5.263-4e969edfdc8d.css" data-game-style>
 </head>
 <body>
 <div id="game-loader" role="status" aria-live="polite" aria-label="Đang tải Remnant of the Empire">
@@ -48,6 +48,19 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
 <img hidden id="world-texture-courts-2" data-src="assets/courts-2.webp" alt="">
 <img hidden id="world-texture-courts-3" data-src="assets/courts-3.webp" alt="">
 <img hidden id="world-texture-world-tebacia" data-src="assets/world-tebacia.webp" alt="">
+<img hidden id="world-texture-world-mawles" data-src="assets/world-mawles.webp" alt="">
+<img hidden id="world-texture-world-south" data-src="assets/world-south.webp" alt="">
+<img hidden id="world-texture-stone-crags" data-src="assets/stone-crags.webp" alt="">
+<img hidden id="world-texture-stone-court" data-src="assets/stone-court.webp" alt="">
+<img hidden id="world-texture-south-court" data-src="assets/south-court.webp" alt="">
+<img hidden id="actor-texture-south-motion-mother" data-src="assets/actor-south-motion-mother.webp" alt="">
+<img hidden id="actor-texture-south-motion-child" data-src="assets/actor-south-motion-child.webp" alt="">
+<img hidden id="world-texture-skill-stone" data-src="assets/skill-stone.webp" alt="">
+<img hidden id="actor-texture-south" data-src="assets/actor-south.webp" alt="">
+<img hidden id="actor-texture-south-motion-wolf" data-src="assets/actor-south-motion-wolf.webp" alt="">
+<img hidden id="actor-texture-south-motion-boar" data-src="assets/actor-south-motion-boar.webp" alt="">
+<img hidden id="actor-texture-south-motion-eye" data-src="assets/actor-south-motion-eye.webp" alt="">
+<img hidden id="actor-texture-south-motion-guard" data-src="assets/actor-south-motion-guard.webp" alt="">
 <img hidden id="world-texture-world-east-coast" data-src="assets/world-east-coast.webp" alt="">
 <img hidden id="tebacia-life" data-src="assets/tebacia-life.webp" alt="">
 <img hidden id="tebacia-citizens" data-src="assets/tebacia-citizens.webp" alt="">
@@ -161,6 +174,7 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
 <img id="world-texture-produce" data-src="assets/world-produce.webp" alt="" aria-hidden="true" decoding="async" fetchpriority="low" hidden>
 <img data-src="assets/item-meals.webp" alt="" aria-hidden="true" decoding="async" fetchpriority="low" hidden>
 <img data-src="assets/item-harvest.webp" alt="" aria-hidden="true" decoding="async" fetchpriority="low" hidden>
+<img id="world-texture-moon" data-src="assets/material-moon.webp" alt="" aria-hidden="true" hidden>
 <img id="world-texture-resources" data-src="assets/world-resources.webp?v=0.76.1" alt="" aria-hidden="true" hidden>
 
 <img id="actor-texture-hostiles" data-src="assets/actor-hostiles.webp" alt="" aria-hidden="true" hidden>
@@ -590,7 +604,7 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
  <source data-scene="veyrath" src="assets/music/veyrath.mp3">
  <source data-scene="abandoned-factory abandoned-factory-depths abandoned-factory-control" src="assets/music/abandoned-factory.mp3">
  <source data-scene="west-relay" src="assets/music/west-relay.mp3">
- <source data-scene="tebacia" src="assets/music/tebacia.mp3">
+ <source data-scene="tebacia south-outskirts" src="assets/music/tebacia.mp3">
  <source data-scene="east-coast" src="assets/music/east-coast.mp3">
  <source data-scene="combat-1" src="assets/music/combat-1.mp3">
  <source data-scene="combat-2" src="assets/music/combat-2.mp3">
@@ -703,6 +717,11 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
  <audio src="assets/memory-metalWarden-score.mp3" preload="auto" data-bus="music"></audio>
  <audio src="assets/memory-metalWarden-foley.mp3" preload="auto" data-bus="ambient"></audio>
 </template>
+<template id="memory-stoneMother">
+ <img src="assets/memory-stoneMother.webp" alt="">
+ <audio src="assets/memory-stoneMother-score.mp3" preload="auto" data-bus="music"></audio>
+ <audio src="assets/memory-stoneMother-foley.mp3" preload="auto" data-bus="ambient"></audio>
+</template>
 <template id="memory-orven">
  <img src="assets/memory-orven.webp" alt="">
  <audio src="assets/memory-orven-score.mp3" preload="auto" data-bus="music"></audio>
@@ -774,5 +793,5 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
  </div>
  <div class="film-line"><i></i></div>
 </dialog>
-<script defer src="assets/game-1.5.263-9eb6cd02e5e5.js" data-release="f65d0594ca7a4fe6" data-game-build="1.5.263"></script>
+<script defer src="assets/game-1.5.263-de2cadf0f1e8.js" data-release="cd5320704059bb3d" data-game-build="1.5.263"></script>
 </body></html>

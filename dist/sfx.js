@@ -202,6 +202,84 @@ function instrument(ctx,name){
   chime(.12,voices.at(-1)*2,.17,1.22);
  }
  switch(name){
+  // Nam Thành Giao. Short attacks use separate approach and contact sounds.
+  case 'southPaw':
+   air(0,.103,920,223,.42,.05);thump(.014,161,.25);break;
+  case 'southHoof':
+   thump(0,91,.54);thump(.04,123,.39);air(0,.09,1370,340,.47,.03);break;
+  case 'southDrift':
+   hum(0,472,.35,.16,-160);air(0,.3,1230,390,.13,.4);break;
+  case 'southTread':
+   thump(0,62,.64);air(0,.15,1230,139,.5,.13);steel(.045,188,.16);break;
+  case 'southSnarl':
+   houndVoice(0,.32,x=>129+61*Math.sin(x*3),x=>.3+x*.65,.82,.69);cracks(.09,8,.13);break;
+  case 'southJaws':
+   air(0,.13,3300,520,.65,.04);thump(.025,132,.69);cracks(.03,5,.31);break;
+  case 'southArc':
+   for(const at of [0,.067,.13]){air(at,.15,680,4200,.39,.23);note(at+.042,547,.096,.2,1470);}
+   cracks(.062,12,.42);break;
+  case 'southGale':
+   air(0,.56,400,2900,.67,.51);air(.17,.39,1700,195,.6,.07);cracks(.18,9,.28);break;
+  case 'southHowl':
+   houndVoice(0,1.19,x=>240+196*Math.sin(Math.PI*x**.61)+7*Math.sin(34*x),x=>.58+.26*Math.sin(x*3),.21,.74);
+   hum(.16,396,1.15,.19,-89);air(.18,1.24,1800,300,.2,.26);break;
+  case 'southBristle':
+   for(const t of [0,.115]){houndVoice(t,.18,x=>92-31*x+7*Math.sin(x*29),x=>.18+.12*x,1,.72);air(t,.19,740,295,.49,.04,.32);}break;
+  case 'southTusk':
+   thump(0,83,.72);air(.04,.25,3600,720,.63,.13);note(.042,472,.17,.27,325);cracks(.03,7,.49);break;
+  case 'southHooves':
+   for(const [i,t] of [0,.065,.186,.235,.32,.36].entries()){thump(t,121-i*8,.44);air(t,.11,1850,460,.53,.02);}break;
+  case 'fallWarning':
+   for(const t of [0,.28]){thump(t,79,.67);steel(t+.018,331,.26);cracks(t+.02,5,.18);}
+   hum(.02,116,.85,.35,-39);break;
+  case 'fallWhoosh':
+   air(0,.48,1750,232,.83,.75);air(.095,.385,3100,690,.54,.82);
+   hum(.04,302,.44,.31,-212);cracks(.25,9,.13);break;
+  case 'fallImpact':
+   thump(0,61,1.18);thump(.056,44,.86);cracks(0,16,.64);
+   air(0,.98,540,68,.68,.012);air(.02,.34,2200,305,.42,.03);
+   for(let j=0;j<14;j++)thump(.07+j*j*.004,170+noise()*73,.28*(1-j/15));break;
+  case 'fallWard':
+   for(const [i,f] of [329,494,659,988].entries())chime(.033*i,f,.36,.68);break;
+  case 'southRupture':
+   thump(0,58,1.1);thump(.085,43,.68);air(.02,.86,390,106,.51,.015);
+   for(let j=0;j<12;j++)thump(.035+j*j*.003,156+noise()*67,.22*(1-j/14));break;
+  case 'southBark':
+   for(let i=0;i<6;i++){const t=i*.051;note(t,273+i*52,.15,.53,96);air(t,.09,2250,344,.57,.03);}
+   thump(.28,91,.67);break;
+  case 'southIris':
+   hum(0,284,.43,.43,238);hum(.017,429,.39,.28,353);air(0,.36,425,3300,.16,.73);break;
+  case 'southOrb':
+   layer(0,.38,(t,x)=>.42*Math.sin(Math.PI*x)*Math.sin(tau*(638-622*x*.5)*t+2*Math.sin(96*t)));
+   air(0,.44,2600,280,.22,.25);break;
+  case 'southGlass':
+   for(let j=0;j<10;j++)chime(j*j*.003,803+noise()*520,.19,.51);
+   air(0,.3,5100,1570,.28,.03);thump(0,186,.35);break;
+  case 'southShower':
+   for(let j=0;j<8;j++){const t=j*.046;note(t,901-j*67,.31,.24,1900);air(t,.21,4200,1260,.17,.4);}break;
+  case 'southLaser':
+   note(0,1310,.32,.48,183);hum(.015,408,.39,.35,-230);air(0,.39,2800,850,.36,.35);break;
+  case 'southSweep':
+   thump(0,67,.73);hum(.015,324,.6,.44,-227);hum(.03,488,.55,.37,-341);
+   for(let j=0;j<5;j++)note(j*.098,941-j*77,.22,.22,121);
+   air(0,.58,4400,305,.49,.52);break;
+  case 'southPrism':
+   [370,554,740,1109].forEach((f,i)=>{chime(.053*i,f,.35,1.05);hum(.08,f/2,.76,.11);});break;
+  case 'southServo':
+   layer(0,.36,(t,x)=>Math.sin(x*Math.PI)*(.25+.1*Math.sin(t*192))*Math.sin(tau*(80+126*x)*t+1.6*Math.sin(515*t)));
+   air(.03,.32,1400,450,.37,.31);steel(.25,192,.18);break;
+  case 'southPiston':
+   thump(0,66,.93);steel(.012,161,.46);thump(.072,95,.6);cracks(.029,7,.18);break;
+  case 'southCoil':
+   hum(0,99,.43,.49,299);hum(.04,201,.43,.21,595);cracks(.14,14,.38);break;
+  case 'southBolt':
+   for(const t of [0,.11]){cracks(t,14,.6);air(t,.25,4900,365,.48,.02);note(t,157,.18,.52,1295);}break;
+  case 'southThunder':
+   thump(0,53,.94);steel(.012,137,.43);cracks(.02,19,.42);air(.05,1.12,299,94,.82,.05);
+   for(const t of [.11,.2,.34,.52])thump(t,46+27*noise(),.54*(1-t));break;
+  case 'southCore':
+   [98,147,196,294].forEach((f,i)=>{hum(i*.04,f,.95,.36);steel(.065*i,f*2,.17);});
+   note(.23,784,.84,.21);break;
   // Short separate stems let windup, travel, hit and delayed events follow combat speed.
   case 'coastCarapace':
    thump(.008,112,.53);cracks(.015,6,.3);thump(.071,176,.32);
@@ -1570,6 +1648,15 @@ const zagreusFX={
  'zagreus-thunderfield':['bolt',.73,.76],'zagreus-tempest':['zagDischarge',.51,1.08],
  'zagreus-magnet':['fetter',.45,.81]
 };
+// Each phrase is keyed by the actual move, never by an icon's position.
+const southCues={
+ stoneMother:{attack:['Bristle','Gale','Rupture'],slam:['Core','Thunder','Rupture'],rock:['Glass','Gale','Rupture'],core:['Glass','Core','Prism']},
+ stoneChild:{attack:['Bristle','Gale','Piston'],rush:['Bristle','Hooves','Rupture'],slam:['Bristle','Glass','Rupture'],armor:['Glass','Bark','Prism']},
+ stormWolf:{attack:['Snarl','Gale','Jaws'],claw:['Snarl','Arc','Bolt'],pounce:['Arc','Snarl','Jaws','Gale'],howl:['Coil','Howl','Arc']},
+ emberBoar:{attack:['Bristle','Gale','Tusk'],charge:['Bristle','Tusk','Rupture','Hooves'],stomp:['Hooves','Bristle','Rupture'],armor:['Bristle','Bark','Tusk']},
+ riftEye:{attack:['Iris','Orb','Glass'],rain:['Prism','Shower','Glass'],focus:['Iris','Laser','Glass'],sweep:['Prism','Sweep','Thunder'],ward:['Iris','Prism','Glass']},
+ thunderGuard:{attack:['Servo','Gale','Piston'],slam:['Servo','Coil','Thunder'],bolt:['Coil','Bolt','Piston'],core:['Servo','Core','Bolt']}
+};
 const coastPhrases={
  cutlass:[['Haunt',.86,.26],['Cut',.72,.57],['Carapace',.75,.46]],
  anchor:[['Chain',.8,.46],['Surge',.87,.48],['Chain',.72,.6]],
@@ -1683,6 +1770,19 @@ function mixer(ctx){
   });
  }
  function phase(stage,u,skill,dest,speed,result){
+  const south=southCues[u.foeType||u.species];
+  if(south){
+   const index=['cast','travel','impact','transit'].indexOf(stage);
+   if(stage==='impact'&&skill.riftMissing&&!skill.annihilation&&u.riftCharges===2)
+    play('southPrism',u,.37,1.16,.08,'combat');
+   const voice=south[skill.annihilation?'sweep':skill.id.split('-').pop()]?.[index];
+   if(voice&&(stage!=='impact'||result?.hits||skill.kind==='self')){
+    const id='south'+voice,moving=!skill.radius&&skill.kind!=='self'&&(stage==='travel'||stage==='transit');
+    const pitch=(u.foeType==='emberBoar'?.84:1)*Math.min(1.22,Math.sqrt(speed||1));
+    play(id,stage==='impact'?dest:u,[.35,.43,.56,.55][index],pitch,0,'combat',.04,id,moving?dest:null);
+   }
+   return;
+  }
   const coast=root.RemnantCoastFX?.describe(skill,u)?.coast;
   if(coast){
    const index=['cast','travel','impact'].indexOf(stage);
@@ -1877,6 +1977,11 @@ function mixer(ctx){
   if(!u)return;
   const once=(name,volume,pitch=1,gap=.115,group=name)=>play(name,u,volume,pitch,0,'combat',gap/speed,group);
   switch(type){
+   case 'southStep':{
+    const voice={stormWolf:'Paw',emberBoar:'Hoof',riftEye:'Drift',thunderGuard:'Tread',stoneMother:'Tread',stoneChild:'Hoof'}[u.foeType];
+    if(voice)once('south'+voice,.39,d.left?.94:1.05,.105,'step/'+u.id);
+    break;
+   }
    case 'wrathLeap':play('axeArc',d.from,.62,.96,0,'combat',0,'axeLeap',d.to);break;
    case 'sativaRaised':once('herbRebirth',.55,speed===2?1.17:1);break;
    case 'sativaFade':once('herbWilt',.36);break;
@@ -1979,6 +2084,10 @@ function mixer(ctx){
      if(d.amount>0)play(cue.pulse,u,cue.tickGain,1,cue.delay/speed,'combat',.075/speed);
      if(u.hp<=0&&!hound(u))once('softFall',.44,1,.25);
      break;
+    }
+    if(southCues[u.foeType]&&d.amount>0&&!d.effect){
+     const voice={stormWolf:'Snarl',emberBoar:'Bristle',riftEye:'Glass',thunderGuard:'Piston',stoneMother:'Rupture',stoneChild:'Glass'}[u.foeType];
+     once('south'+voice,.26,u.hp>0?1.16:.63,.26,'hurt/'+u.id);
     }
     if(hound(u)&&d.amount>0&&u.hp>0&&!d.effect)once('houndHurt',.34,1,.34,'hurt/'+u.id);
     if(d.effect==='foxFire'||d.effect==='foxSteps'||(irisha(d.source)&&!d.effect)){
@@ -2435,7 +2544,18 @@ const feedback={
  friendPing:['friendPing',.31,'alerts'],partyPing:['partyPing',.31,'alerts'],matchPing:['matchPing',.34,'alerts']
 };
 let clickTimer;
+function rockCue(m,id,contacts,speed){
+ if(id==='fallWarning')m.play(id,null,.56);
+ if(id==='fallWhoosh')m.play(id,null,.69,speed);
+ if(id==='fallImpact'){
+  m.play(id,null,.86);
+  const guard=contacts.find(p=>p.shield),hit=contacts.find(p=>!p.shield);
+  if(guard)m.play('fallWard',guard,.48,1,.04);
+  if(hit)m.play('southPiston',hit,.46,.85,.015);
+ }
+}
 function cue(id,u,speed=1){
+ if(id==='fallWarning'||id==='fallWhoosh'||id==='fallImpact'){audio(m=>rockCue(m,id,u,speed));return;}
  if(id==="orvenSurf"){audio(m=>m.play("bossSurf",null,.37,.85,0,"ambient",2.9));return;}
  if(Object.hasOwn(feedback,id)){
   clearTimeout(clickTimer);
@@ -2454,12 +2574,15 @@ function cue(id,u,speed=1){
 // One gait cycle is 2.2 m. Sample both feet, never replay missed frames.
 function footsteps(zone,previous,current,unit=null,speed=1){
  if(current<=previous||Math.floor(previous*2)===Math.floor(current*2))return;
+ if(southCues[unit?.foeType]){
+  audio(m=>m.event('southStep',{target:unit,left:Math.floor(current*2)%2},speed));return;
+ }
  if(hound(unit)){
   audio(m=>m.event('houndStep',{target:unit,left:Math.floor(current*2)%2},speed));return;
  }
  const surface=/factory|sewer/.test(zone)?'metal':
   /cave|tomb|dungeon|solgaard|tebacia|ranked/.test(zone)?'stone':
-  /irrowa|irrawa|forest|vale|mawles|west-relay/.test(zone)?'grass':'dirt';
+  /irrowa|irrawa|forest|vale|mawles|west-relay|south-outskirts/.test(zone)?'grass':'dirt';
  const left=Math.floor(current*2)%2;
  audio(m=>m.play(surface,unit,left ? .27:.24,left ? .96:1.04,0,unit?'combat':'ambient',.11/speed,'step'));
 }

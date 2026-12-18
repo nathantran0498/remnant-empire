@@ -19,15 +19,54 @@ ART_SHEETS.beastvale={rows:6,width:768,height:1152,aspect:1};
 ART_SHEETS.tomb={rows:6,width:768,height:1152,aspect:1};
 ['westTamer','westHexer','westBreaker'].forEach((type,i)=>ART_GROUPS[type]=['west',i]);
 ['tideCrab','sandRay','reefSiren','ghostSailor'].forEach((type,i)=>ART_GROUPS[type]=['coast',i]);
+['stormWolf','emberBoar','riftEye','thunderGuard'].forEach((type,i)=>ART_GROUPS[type]=['south',i]);
+ART_SHEETS.south={rows:4,width:768,height:768,aspect:1};
+ART_GROUPS.stoneMother=['stone',0];
+ART_GROUPS.stoneChild=['stone',1];
+ART_SHEETS.stone={rows:2,width:1024,height:512,aspect:2};
 ART_GROUPS.orven=['orven',0];
 ART_SHEETS.orven={rows:1,width:768,height:192,aspect:4};
 ART_SHEETS.coast={rows:4,width:768,height:768,aspect:1};
 ART_SHEETS.west={rows:3,width:768,height:576,aspect:1};
 function artFor(atlas,index){const sheet=ART_SHEETS[atlas];return {atlas,index,...sheet,cols:sheet.cols||4,file:sheet.file||`skill-${atlas}.webp`};}
 function kindFor(actor){return actor.rank==='miniboss'?(actor.archetype||'alpha'):actor.species==='wolf'?'wolf':actor.archetype||actor.id;}
+// Both forms share a slot, balance row and cooldown. Keep per-eye state on the combatant.
+const beamId='npc-riftEye-focus';
+function beamForm(skill,ready){
+ return {...skill,annihilation:ready,name:ready?'Tia Hủy Diệt':'Tia Hội Tụ',
+  shape:ready?'cone':'line',angle:ready?Math.PI/6:undefined,
+  art:{atlas:'south',file:'skill-rift-rays.webp',width:1024,height:512,cols:2,rows:1,index:ready?1:0}};
+}
+function beamAvailable(actor,skill){
+ return skill.annihilation?actor.riftCharges===2&&actor.riftDue===actor.turnCount:actor.riftDue==null;
+}
+function resetBeam(actor,skill){
+ actor.riftCharges=0;delete actor.riftDue;
+ actor.cooldowns[beamId]=R.createCooldown(actor.turnCount,skill.cd);
+ if(actor.kit)actor.kit=actor.kit.map(s=>s.id===beamId?beamForm(s,false):s);
+}
+function expireBeam(actor){
+ if(actor.riftDue!=null&&actor.turnCount>=actor.riftDue){
+  const beam=(actor.kit||kit(actor)).find(s=>s.id===beamId);
+  if(beam)resetBeam(actor,beam);
+ }
+}
+function resolveBeam(actor,skill,results){
+ if(skill.annihilation){resetBeam(actor,skill);return;}
+ const hits=new Set(results.filter(r=>r.hit).map(r=>r.target));
+ actor.riftCharges=Math.min(2,(actor.riftCharges||0)+hits.size);
+ if(actor.riftCharges===2){
+  actor.riftDue=actor.turnCount+1;
+  delete actor.cooldowns[beamId];
+  if(actor.kit)actor.kit=actor.kit.map(s=>s.id===beamId?beamForm(s,true):s);
+ }
+}
 function kit(actor){
  const kind=kindFor(actor),[atlas,row]=ART_GROUPS[kind]||ART_GROUPS.guard;
- return reviseKit(actor,buildKit(actor)).map((skill,index)=>({...skill,cost:(skill.cost||0)*5,art:artFor(atlas,row*4+index)}));
+ return reviseKit(actor,buildKit(actor)).map((skill,index)=>{
+  const s={...skill,cost:(skill.cost||0)*5,art:artFor(atlas,row*4+index)};
+  return s.id===beamId?beamForm(s,actor.riftCharges===2):s;
+ });
 }
 function buildKit(actor){
  const lv=actor.level||1,n=lv-1,kind=kindFor(actor),type=actor.damageType||'physical',attr=type==='magic'?'innerPower':'strength',scale=actor.damageScale||1;
@@ -37,6 +76,30 @@ function buildKit(actor){
  const withFist=(skill,portion=.23)=>({...skill,physical:{min:{innerPower:portion*scale},max:{innerPower:(portion+.07)*scale}}});
  const shield=(id,name,flat,ratio,cost,cd)=>({id:`npc-${kind}-${id}`,name,icon:'◇',activation:'active',kind:'self',type:'bonus',range:0,cost,cd,
   shieldFlat:flat,shieldHealth:ratio,shieldTurns:2});
+ if(kind==='stormWolf')return [{...basic,name:'Nanh Sét'},
+  hit('claw','Trảo Phóng Điện','ϟ',1.5,4,2,6,12,{type:'electricShock',turns:1,chance:40,power:.25}),
+  {...hit('pounce','Lôi Ảnh Vồ','♞',3.8,5,4,8,14,{type:'slow',turns:1,chance:35,power:.25}),teleportToTarget:true,leap:true},
+  {...buff('howl','Tru Gọi Giông','☾',{type:'npcFury',name:'Tru Gọi Giông',turns:2,power:.15}),cd:4}];
+ if(kind==='emberBoar')return [{...basic,name:'Nanh Cong'},
+  {...hit('charge','Húc Vỡ Trận','➤',3.6,5,4,8,14,{type:'stun',turns:1,chance:30}),teleportToTarget:true,leap:true},
+  {...hit('stomp','Giậm Đất','✹',0,4,4,5,11,{type:'offBalance',turns:2,chance:40,power:.2}),kind:'area',radius:1.8},
+  {...buff('armor','Giáp Huyết Mộc','◇',{type:'armorWard',name:'Giáp Huyết Mộc',turns:2,power:.2}),cd:4}];
+ if(kind==='riftEye')return [{...basic,name:'Hư Không Đạn'},
+  {...hit('rain','Mưa Tinh Thể','✦',4.5,5,4,6,12,{type:'slow',turns:1,chance:40,power:.25}),kind:'area',radius:1.6},
+  {...hit('focus','Tia Hội Tụ','◈',3.5,4,2,5,10),kind:'area',width:1,riftMissing:.1},
+  shield('ward','Màn Pha Lê',25,.1,4,6)];
+ if(kind==='thunderGuard')return [{...basic,name:'Thiết Thủ'},
+  {...hit('slam','Lôi Chấn','✹',0,4,4,7,14,{type:'stun',turns:1,chance:30}),kind:'area',radius:1.8},
+  {...hit('bolt','Song Lôi','ϟ',3.5,5,4,8,13,{type:'electricShock',turns:1,chance:45,power:.25}),kind:'area',shape:'line',width:1},
+  shield('core','Lõi Lôi Tháp',30,.12,4,6)];
+ if(kind==='stoneMother')return [{...basic,name:'Thạch Quyền'},
+  {...hit('slam','Chấn Địa','✹',0,6,4,14,22,{type:'stun',turns:1,chance:35},1.06),kind:'area',radius:2.2},
+  hit('rock','Ném Cự Thạch','◆',4,5,2,12,18,{type:'offBalance',turns:2,chance:40,power:.2}),
+  shield('core','Tâm Thạch',38,.075,5,6)];
+ if(kind==='stoneChild')return [{...basic,name:'Cú Đấm Đá'},
+  {...hit('rush','Lăn Xả','➤',3.2,4,4,6,10,{type:'offBalance',turns:1,chance:30,power:.2}),teleportToTarget:true,leap:true},
+  {...hit('slam','Đá Nhọn','✹',0,4,4,4,9,{type:'slow',turns:1,chance:35,power:.25}),kind:'area',radius:1.5},
+  {...buff('armor','Da Đá','◇',{type:'armorWard',name:'Da Đá',turns:2,power:.2}),cd:4}];
  if(kind==='orven')return [
   {...basic,name:'Đao Đoạt Hồn'},
   {...hit('anchor','Neo Đắm Tàu','⚓',3.5,4,4,10,16,{type:'pull',chance:45,fixedDistance:1.5,meleeRange:1.5},1.03),kind:'area',shape:'cone',angle:Math.PI/2},
@@ -206,6 +269,11 @@ function mawlesKit(actor){const k=kindFor(actor),K=actor.damageScale||1,magic=k=
  return [hit('attack','Phi Thạch',4,0,0,.85,1),hit('spear','Ném Lao Nhọn',4,2,2,.925,1.075,{status:{type:'armorBreak',turns:2,chance:25,power:.2,requiresHit:true}}),hit('banana','Đặc Sản Hầu Gia',4,4,3,.9,1,{status:{type:'offBalance',turns:2,chance:35,power:.2,requiresHit:true}}),bonus('stride','Thân Pháp Nhanh Nhẹn',4,4,{npcDash:2,buffs:[{type:'npcStats',name:'Thân Pháp',turns:2,statFlat:{speed:.5,critChance:10},statPercent:{evasion:.15}}]})];
 }
 function prepareAttack(source,target,skill,ctx,{preview=false}={}){if(!source.foeType&&!skill.memoryCopy)return skill;let out={...skill};if(out.pierceProc){out={...out,npcPierceBonus:(!preview&&(ctx.random||Math.random)()*100<out.pierceProc.chance?out.pierceProc.power:0)};}
+ if(out.annihilation){
+  const bonus=Math.max(0,target.maxhp-target.hp)*out.riftMissing;
+  const add=part=>({...part,base:(part.base||0)+bonus});
+  out.magic={min:add(out.magic.min),max:add(out.magic.max)};
+ }
  if(out.secondaryMissing){const n=Math.max(out.secondaryMissing.minimum,(target.maxhp-target.hp)*out.secondaryMissing.ratio);out.secondary={type:'magic',min:n,max:n};}
  if(source.buffs?.npcPredator)out.targetHealthDamage=(out.targetHealthDamage||0)+source.buffs.npcPredator.healthRatio*(source.damageScale||1);return out;}
 function onHit(source,target,skill,ctx){
@@ -239,6 +307,12 @@ function utility(source,skill,target,ctx){
  for(const ally of recipients){if(skill.npcHeal)C.heal(ally,Math.max(skill.npcHeal.minimum,(ally.maxhp-ally.hp)*skill.npcHeal.missingRatio),ctx,{source,kind:'npcHeal'});for(const b of skill.buffs||[])C.applyEffect(source,ally,b,ctx);}return true;
 }
 function body(skill,stats){if(!stats.foeType&&!skill.id.startsWith('npc-')&&!skill.memoryCopy)return '';const out=[];if(skill.vengeance)out.push(`Mỗi đồng minh bị hạ tăng ${R.round2(skill.vengeance.strength*100)}% Sức mạnh và ${skill.vengeance.critChance} điểm % Tỉ lệ chí mạng đến hết giao tranh.`);
+ else if(skill.id===beamId){
+  const extra=R.round2(skill.riftMissing*100);
+  out.push(skill.annihilation
+   ?`Quét hình nón 30°, gây thêm Sát thương Phép bằng ${extra}% Máu đã mất của từng mục tiêu. Chỉ dùng được trong lượt kế tiếp. Bỏ lỡ vẫn phải hồi chiêu.`
+   :`Mỗi mục tiêu trúng tia cho 1 tầng (${stats.riftCharges||0}/2). Đủ 2 tầng, hồi ngay và đổi thành Tia Hủy Diệt chỉ trong lượt kế tiếp. Quét hình nón 30°, gây thêm Sát thương Phép bằng ${extra}% Máu đã mất của từng mục tiêu.`);
+ }
  else if(skill.id==='npc-westBreaker-rage')out.push(`Đánh trúng tích 1 tầng trong ${skill.turns} lượt. Đủ 3 tầng, đòn trúng kế tiếp chắc chắn chí mạng.`);
  else if(skill.westDrain)out.push(`Khi trúng có ${skill.westDrain.chance}% hút ${R.round2(skill.westDrain.ratio*100)}% Năng lượng hiện tại.`);
  else if(skill.woundedVamp!=null)out.push(`Nhận thêm tối đa ${skill.woundedVamp}% Hút máu toàn phần theo Máu đã mất.`);
@@ -259,7 +333,9 @@ function companionEquipment(build){
 }
 function companion(id){const build=COMPANIONS[id];if(!build)return null;const P=root.RemnantProgression,C=root.RemnantCombat,items=companionEquipment(build),p={classId:build.classId,level:build.level,ranks:build.ranks,equipment:Object.fromEntries(items.map(item=>[item.slot,item.id])),gearCounts:Object.fromEntries(items.map(item=>[item.id,1]))};
  const actor=C.makeActor(P.characterStats(p),{id,name:build.name,classId:build.classId,role:build.role+' · Đồng minh',level:build.level,team:'hero',equipmentItems:items,archetype:'guard',range:1.5,icon:R.CLASSES[build.classId].icon,x:3.5,y:7.5});actor.kit=[R.basicAttack(build.classId),...build.skills.map(id=>P.abilityFor(p,id))];actor.basic=actor.kit[0];return actor;}
-function usable(actor,skill){return !root.RemnantPsychic?.reason(actor,skill,{})&&!actor.statuses.madness&&!actor.statuses.fear&&!root.RemnantMind?.skillReason(actor,skill)&&!(skill.type==='bonus'&&actor.statuses.mindFatigue)&&skill.activation!=='passive'&&!((skill.id==='attack'||skill.psychicFollow)&&actor.statuses.disarm)&&actor.hp>0&&!incapacitated(actor)&&(!actor.statuses.silence||skill.id==='attack'||skill.psychicFollow||skill.activation==='item')&&(!skill.minHealthRatio||actor.hp/actor.maxhp>skill.minHealthRatio)&&(!skill.hpCost||actor.hp>Math.max(1,Math.floor(actor.maxhp*skill.hpCost)))&&(skill.type==='bonus'?actor.bonus&&!actor.statuses.paralysis&&!actor.statuses.electricShock:actor.action)&&actor.mana>=root.RemnantCombat.skillCost(actor,skill)&&!R.cooldownRemaining(actor.cooldowns?.[skill.id],actor.turnCount);}
+function usable(actor,skill){
+ if(skill.id===beamId&&!beamAvailable(actor,skill))return false;
+ return !root.RemnantPsychic?.reason(actor,skill,{})&&!actor.statuses.madness&&!actor.statuses.fear&&!root.RemnantMind?.skillReason(actor,skill)&&!(skill.type==='bonus'&&actor.statuses.mindFatigue)&&skill.activation!=='passive'&&!((skill.id==='attack'||skill.psychicFollow)&&actor.statuses.disarm)&&actor.hp>0&&!incapacitated(actor)&&(!actor.statuses.silence||skill.id==='attack'||skill.psychicFollow||skill.activation==='item')&&(!skill.minHealthRatio||actor.hp/actor.maxhp>skill.minHealthRatio)&&(!skill.hpCost||actor.hp>Math.max(1,Math.floor(actor.maxhp*skill.hpCost)))&&(skill.type==='bonus'?actor.bonus&&!actor.statuses.paralysis&&!actor.statuses.electricShock:actor.action)&&actor.mana>=root.RemnantCombat.skillCost(actor,skill)&&!R.cooldownRemaining(actor.cooldowns?.[skill.id],actor.turnCount);}
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const incapacitated=unit=>unit.statuses.stun||unit.statuses.freeze||unit.statuses.goldBind;
 const canReposition=unit=>!incapacitated(unit)&&R.effectiveStat(unit,'speed')>0;
@@ -343,6 +419,8 @@ function attackPlan(unit,observers,ctx,{visible=()=>true,landingNear=()=>null,lo
     score+=root.RemnantBruno?.aiValue(unit,victim,skill,ctx)||0;
     if((skill.drain||skill.npcHitHeal)&&unit.hp<unit.maxhp*.72&&!unit.statuses.disease)score+=chance*2.5;
    }
+   if(skill.annihilation)score+=1000;
+   else if(skill.id===beamId)score+=targets.length+(targets.length+(unit.riftCharges||0)>=2?8:2);
    if(landing)score+=gap>(unit.basic?.range??unit.range)+.05?5.5:-3;
    score+=root.RemnantRobin?.attackValue(unit,skill,targets,{...ctx,castPoint:point})||0;score+=root.RemnantCarlia?.attackValue(unit,skill,targets,ctx)||0;score+=root.RemnantTide?.attackValue(unit,skill,targets,ctx)||0;
    if(skill.id!=='attack'){
@@ -454,5 +532,5 @@ function supportPlan(unit,all,enemies,attack,visible,dashFrom,summonNear,ctx={})
  return best;
 }
 function spend(actor,skill,ctx={}){root.RemnantCombat.paySkillCost(actor,skill,ctx);actor[skill.type==='bonus'?'bonus':'action']=false;if(skill.cd)actor.cooldowns[skill.id]=R.createCooldown(actor.turnCount,skill.cd);}
-root.RemnantNPCSkills= {kit,prepareAttack,onHit,afterDeath,stat,multiplier,utility,body,ART_GROUPS,ART_SHEETS,artFor,COMPANIONS,companion,usable,spend,actionSkills,areaAims,energyReservation,repositionCandidates,positionIntent,attackPlan,supportPlan,canReposition};
+root.RemnantNPCSkills= {kit,expireBeam,resolveBeam,beamAvailable,prepareAttack,onHit,afterDeath,stat,multiplier,utility,body,ART_GROUPS,ART_SHEETS,artFor,COMPANIONS,companion,usable,spend,actionSkills,areaAims,energyReservation,repositionCandidates,positionIntent,attackPlan,supportPlan,canReposition};
 })(globalThis);

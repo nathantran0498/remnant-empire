@@ -7,7 +7,7 @@ function create(host,request){
  const groups=[
   ['Tiền và vật phẩm',['relz','chest','companionTokens','reset','rename']],
   ['XP Đồng Hành',Object.keys(root.RemnantEconomy.KNOWLEDGE_SCROLLS)],
-  ...[1,2,3,4,5].map(t=>['Nguyên liệu cấp '+t,Object.keys(root.RemnantWorld.MATERIALS).filter(id=>root.RemnantWorld.MATERIALS[id].tier===t)])
+  ...[1,2,3,4,5].map(t=>['Nguyên liệu cấp '+t,Object.keys(root.RemnantWorld.MATERIALS).filter(id=>root.RemnantWorld.MATERIALS[id].tier===t&&!root.RemnantWorld.MOON.items[id])])
  ];
  const items=new Map();
  for(const [,ids] of groups)for(const id of ids){

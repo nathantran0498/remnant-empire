@@ -21,12 +21,14 @@ globalThis.RemnantTextures=(()=>{
  }
  function world(keys){return keys.map(key=>get('world-texture-'+key));}
  function scene(zone){
-  if(zone.id==='east-coast')return world([zone.backdropKey,...new Set(zone.encounters.flatMap(e=>e.members.map(m=>globalThis.RemnantCoastMotion.pack({foeType:m.type})?.sheet)).filter(Boolean))]);
+  if(zone.id==='south-outskirts')return [...world([zone.backdropKey,'moon']),get('actor-texture-south'),...new Set(zone.encounters.map(e=>globalThis.RemnantSouthFX.sheetFor({foeType:e.members[0].type})).map(s=>get('actor-texture-'+s)))];
+  if(zone.id==='east-coast')return world([zone.backdropKey,'resources',...new Set(zone.encounters.flatMap(e=>e.members.map(m=>globalThis.RemnantCoastMotion.pack({foeType:m.type})?.sheet)).filter(Boolean))]);
+  if(zone.id==='mawles')return world([zone.backdropKey,'resources','props']);
   if(zone.backdropKey)return world([zone.backdropKey]);
-  if(zone.id==='west-relay')return world(['world-west','west-station','west-poses']);
+  if(zone.id==='west-relay')return world(['world-west','resources','west-station','west-poses']);
   if(zone.factory||zone.flow)return world(['factory','factory-surfaces','landscape-floor']);
   if(zone.cave||zone.tomb)return world(['cave','cavewalls','caveprops','props','landscape-floor']);
-  const extras={arragona:['fields','farm','livestock','arragona'],mawles:['mawles','ridge'],frontier:['frontier','garrison'],veyrath:['veyrath','ridge'],'beast-vale':['mawles','ridge','veyrath']};
+  const extras={arragona:['fields','farm','livestock','arragona'],frontier:['frontier','garrison'],veyrath:['veyrath','ridge'],'beast-vale':['mawles','ridge','veyrath']};
   return world(['ground','props','resources','landscape-floor','terrain-structures','landscape-props',...(extras[zone.id]||[])]);
  }
  return {get,world,scene};

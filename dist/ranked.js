@@ -93,9 +93,9 @@ function top50(board=[],number=1){
  }
  return rows.sort((a,b)=>b.rating-a.rating);
 }
-function rivalFromSnapshot(row){
+function rivalFromSnapshot(row,minLevel=MIN_LEVEL){
  const t=row.team;
- if(!t||!Object.hasOwn(R.CLASSES,t.classId)||!Number.isInteger(t.level)||t.level<30||t.level>R.MAX_LEVEL||
+ if(!t||!Object.hasOwn(R.CLASSES,t.classId)||!Number.isInteger(t.level)||t.level<minLevel||t.level>R.MAX_LEVEL||
     !/^[\p{L}\p{N}][\p{L}\p{N}\p{M} _'-]{1,23}$/u.test(t.name))return null;
  const equipment=Object.fromEntries(P.SLOTS.map(s=>[s.id,t.equipment?.[s.id]]).filter(([,v])=>typeof v==='string'&&v.startsWith('gear-')&&v.length<200));
  const c=t.companion,companions={version:2,activeId:null,roster:{}};

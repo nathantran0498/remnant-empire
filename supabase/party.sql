@@ -67,7 +67,7 @@ declare
  x1 real:=(payload->>'x')::real; y1 real:=(payload->>'y')::real; z text:=left(payload->>'zone',48);
  chest_id text:=payload->>'chest'; layout jsonb; chest jsonb; loot_level int;
  f jsonb; ms bigint; target_stage int; device text; side_id int; px real; py real;
- dungeon_key text; required_level int; total int;
+ dungeon_key text; required_level int; total int; hunt jsonb; area jsonb;
  required_build text;
  n int; ver int; cmd jsonb:=payload->'cmd'; controller uuid;
 begin
@@ -91,11 +91,19 @@ begin
  end if;
  dungeon_key:=case when op='create' then coalesce(payload->>'dungeon','lake-tomb') else r.dungeon end;
  if dungeon_key is not null then
-  if length(dungeon_key)>48 or not rote_private.is_dungeon(dungeon_key) then return '{"error":"dungeon"}';end if;
-  if dungeon_key='lake-tomb' then required_level:=30;total:=7;
+  if length(dungeon_key)>48 then return '{"error":"dungeon"}';end if;
+  -- A hunt uses the server's fixed exploration encounter, never a client-supplied roster.
+  if not rote_private.is_dungeon(dungeon_key) then
+   select data into area from rules where key='area:'||dungeon_key;
+   hunt:=area->'hunt';
+   if hunt is null or area->>'boss' is null then return '{"error":"dungeon"}';end if;
+   required_level:=(area->>'min')::int;total:=1;
+  elsif dungeon_key='lake-tomb' then required_level:=30;total:=7;
   else required_level:=split_part(dungeon_key,'-',2)::int;total:=split_part(dungeon_key,'-',3)::int;end if;
  end if;
  ms:=floor(extract(epoch from clock_timestamp())*1000);
+ if hunt is not null and area->>'boss'='orven-65' and op in ('create','join','ready','start')
+    and extract(hour from clock_timestamp() at time zone 'Asia/Ho_Chi_Minh') between 7 and 18 then return '{"error":"closed"}';end if;
  f:=r.flow;
  -- Keep opened doors. A timeout restores only the two side encounters.
  if f is not null and (f->>'deadline')::bigint between 1 and ms then
@@ -108,7 +116,7 @@ begin
  if r.phase='battle' and r.loading_until is not null and
     (r.loading_until<=ms or f ? 'expired') then
   update seats set ready=false where room=rid;
-  update parties set phase='map',loading_until=null where id=rid returning * into r;
+  update parties set phase=case when hunt is null then 'map' else 'lobby' end,loading_until=null where id=rid returning * into r;
  end if;
  -- Serialize timeouts with casts so every client replays exactly one end.
  if r.phase='battle' and r.loading_until is null and r.owner_id is not null and r.deadline<=clock_timestamp() then
@@ -123,6 +131,12 @@ begin
  if op in ('create','join','ready','edit') then
   select save_data->'character' into c from public.rote_saves where user_id=me;
   if coalesce((c->>'level')::int,0) not between required_level and 105 or rote_private.is_dungeon(c#>>'{world,zoneId}') or c#>>'{ranked,current,status}'='active' then return '{"error":"level"}';end if;
+  if hunt is not null and op<>'edit' then
+   if coalesce((payload->>'battle')::boolean,false) then return '{"error":"busy"}';end if;
+   if coalesce((c#>'{world,minibossRespawnAt}'->>dungeon_key)::bigint,0)>ms then return '{"error":"cooldown"}';end if;
+   if op='create' and (z is distinct from dungeon_key or
+     ((x1-(hunt->>'x')::real)^2+(y1-(hunt->>'y')::real)^2<=4) is not true) then return '{"error":"distance"}';end if;
+  end if;
   member_id:=c#>>'{companions,activeId}';member:=c#>'{companions,roster}'->member_id;
  team:=jsonb_build_object('titleId',left(c#>>'{achievements,title}',32),'name',left(c->>'name',24),'gender',c->>'gender','classId',c->>'classId',
  'level',c->'level','ranks',c->'ranks','loadout',c->'loadout','equipment',c->'equipment',
@@ -136,7 +150,7 @@ begin
   delete from invites where expires<now();
   delete from parties where touched<now()-interval '30 minutes';
   if rid is not null then return '{"error":"busy"}';end if;
-  layout:=coalesce(payload->'chests','{}');
+  layout:=case when hunt is null then coalesce(payload->'chests','{}') else '{}' end;
   if jsonb_typeof(layout)<>'object' or octet_length(layout::text)>16384 then return '{"error":"dungeon"}';end if;
   for chest_id,chest in select key,value from jsonb_each(layout) loop
    if chest_id !~ '^[a-zA-Z0-9_-]{1,64}$' or jsonb_typeof(chest)<>'array' or
@@ -160,7 +174,7 @@ begin
   select count(*) into n from seats where room=rid;
   select player into who from players where handle=payload->>'target';
   if op='leave' then
-   if r.stage=total and n>1 then
+   if (r.stage=total or (hunt is not null and r.phase='map')) and n>1 then
     delete from seats where player=me;
     if r.leader=me then
      update parties set leader=(select player from seats where room=rid order by joined limit 1) where id=rid;
@@ -182,8 +196,18 @@ begin
    elsif op='start' and r.leader=me then
     if n<2 or exists(select from seats s left join locations l using(player) where room=rid and
        (not ready or l.seen is null or l.seen<now()-interval '15 seconds' or l.fighting or rote_private.is_dungeon(l.zone))) then return '{"error":"ready"}';end if;
-    update parties set phase='map',party_size=n,
-     dungeon_level=(select round(avg((s.team->>'level')::int))::int from seats s where s.room=rid) where id=rid;
+    if hunt is not null then
+     if z is distinct from dungeon_key or ((x1-(hunt->>'x')::real)^2+(y1-(hunt->>'y')::real)^2<=4) is not true
+      then return '{"error":"distance"}';end if;
+     if exists(select from seats s join public.rote_saves v on v.user_id=s.player where s.room=rid
+      and coalesce((v.save_data#>'{character,world,minibossRespawnAt}'->>dungeon_key)::bigint,0)>ms)
+      then return '{"error":"cooldown"}';end if;
+     update parties set phase='battle',party_size=n,dungeon_level=(hunt->>'level')::int,
+      loading_until=ms+90000,fight=fight+1,commands='[]',owner_id=null,actor=null,deadline=null where id=rid;
+    else
+     update parties set phase='map',party_size=n,
+      dungeon_level=(select round(avg((s.team->>'level')::int))::int from seats s where s.room=rid) where id=rid;
+    end if;
     delete from invites where room=rid;
    else return '{"error":"changed"}';end if;
   elsif r.fight_check is not null then
@@ -231,7 +255,7 @@ begin
    update seats set opened=opened||jsonb_build_object(chest_id,jsonb_build_object(
      'seed',1+floor(random()*2147483646)::int,'level',loot_level))
     where player=me and room=rid and not (opened ? chest_id);
-  elsif op='fight_request' and z=r.dungeon and me=r.leader and r.phase='map' and r.stage<total and r.fight=(payload->>'fight')::int then
+  elsif op='fight_request' and hunt is null and z=r.dungeon and me=r.leader and r.phase='map' and r.stage<total and r.fight=(payload->>'fight')::int then
    target_stage:=(payload->>'stage')::int;
    if f is null then
     if target_stage is distinct from r.stage then return '{"error":"changed"}';end if;
@@ -278,7 +302,7 @@ begin
   select s.player into controller from seats s join locations l using(player) where room=rid and l.seen>now()-interval '12 seconds'
     order by (s.player=r.leader) desc,joined limit 1;
   ver:=jsonb_array_length(r.commands);
-  result:=jsonb_build_object('id',rid,'dungeon',r.dungeon,'total',total,'leader',r.leader=me,'abandoned',not exists(select from locations where player=r.leader and seen>now()-interval '90 seconds'),'control',controller=me,'phase',r.phase,'seed',r.seed,'stage',r.stage,
+  result:=jsonb_build_object('id',rid,'dungeon',r.dungeon,'boss',area->>'boss','total',total,'leader',r.leader=me,'abandoned',not exists(select from locations where player=r.leader and seen>now()-interval '90 seconds'),'control',controller=me,'phase',r.phase,'seed',r.seed,'stage',r.stage,
    'opened',(select opened from seats where room=rid and player=me),
    'balanceRevision',r.balance_revision,'loadingUntil',case when r.phase='battle' then r.loading_until end,'check',r.fight_check,'flow',r.flow,'now',ms,'size',r.party_size,'level',r.dungeon_level,'fight',r.fight,'arena',r.arena,'actor',r.actor,'mine',r.owner_id=me,'turnDeadline',floor(extract(epoch from r.deadline)*1000),'seconds',greatest(0,ceil(extract(epoch from r.deadline-clock_timestamp()))),
    'absent',not exists(select from locations where player=r.owner_id and seen>now()-interval '12 seconds'),

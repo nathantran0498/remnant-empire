@@ -68,6 +68,12 @@ const lore={
  sandRay:'Người đi biển nhận ra nó nhờ hai vệt xanh lướt qua dưới lớp cát nóng.',
  reefSiren:'Tiếng hát dứt rồi mà vỏ ốc vẫn ngân. Người nghe lần thứ hai thường chẳng kịp gọi bạn thuyền.',
  orven:'Orven canh đèn từ 19:00 đến trước 07:00. Phá hải đăng để chặn luồng sáng gây Sát thương Chuẩn bằng 20% Máu tối đa mỗi vòng.',
+ stormWolf:'Trước cơn giông, từng sợi lông trên bờm Lang Lôi dựng đứng. Tiếng tru của nó luôn đến sau cú vồ.',
+ emberBoar:'Lớp nhựa đỏ bám đầy hai chiếc nanh cong là dấu tích của những đêm nó đào bới dưới gốc Huyết Mộc.',
+ riftEye:'Giữa những mảnh tinh thể lơ lửng có một con mắt. Đừng nhìn lại khi nó mở ra.',
+ stoneMother:'Mỗi khi sét đánh xuống Lôi Tháp, nó ôm hai con vào lồng ngực. Người đi đường thường nhầm tiếng tim nó đập với tiếng sấm.',
+ stoneChild:'Hai Thạch Nhân con lần theo tiếng gõ của mẹ dưới lòng đất. Thấy người lạ, chúng cuộn mình lao thẳng tới.',
+ thunderGuard:'Đã nhiều năm không ai ra lệnh đổi ca. Những người lính đá vẫn tuần tra trên đường đến Lôi Tháp.',
  ghostSailor:'Hắn trôi dạt vào bờ cùng xác tàu và đánh cắp từng bước chân của những người sống.',
  westTamer:'Chỉ một cái nghiêng đầu của người thuần thú cũng đủ để con sói bên cạnh đổi hướng.',
  westHexer:'Người gác trạm kể rằng bùa chú của hắn khiến ngọn đèn dầu lụi dần ngay giữa ban ngày.',
@@ -132,6 +138,8 @@ function drops({zone,type},level){
  const scroll=(tier,chance)=>{const id='knowledge-scroll-'+tier;rows.push({id,name:E.KNOWLEDGE_SCROLLS[id].name,quantity:'1',chance,scroll:true});};
  const equipment=(quantity,chance,weights)=>rows.push({name:'Trang bị ngẫu nhiên · Tối đa Lv.'+level,quantity,chance,weights});
  if(type==='tombMummy')return rows;
+ const remnant=E.bossRemnant(zone.id,type,level);
+ if(remnant)material(remnant.id,remnant.min,remnant.max);
  if(!zone.dungeon){
   equipment(mini?span(...E.MINIBOSS_GEAR_COUNT):'1',mini?1:E.NORMAL_GEAR_DROP_CHANCE,mini?E.MINIBOSS_LOOT:E.NORMAL_LOOT);
  }else if(zone.id===W.TOMB_ID){
@@ -187,7 +195,7 @@ function overview(entry,unit){
 const scenes={irrowa:0,taxorr:1,bolspock:2,frontier:4,mawles:1,'mawles-cave':6,'mawles-cave-depths':6,'beast-vale':0,veyrath:4,'west-relay':1,[W.TOMB_ID]:7};
 const tabs=['Tổng quan','Chỉ số','Vật phẩm rơi'];
 const levelText=e=>'Lv.'+span(e.min,e.max);
-const tag=e=>({miniboss:'Miniboss',boss:'Boss'})[W.FOES[e.type].rank]||(e.type==='tombMummy'?'Triệu hồi':'');
+const tag=e=>W.isMapBoss(e.type)?'Boss':(e.type==='tombMummy'?'Triệu hồi':'');
 function create(mini,bridge,current,renderMap){
  const $=s=>mini.querySelector(s),host=$('#bestiary'),dialog=$('.minimap-dialog');
  const map=$('#bk-region'),openButton=$('#bk-open'),mapButton=$('#bk-map');
@@ -230,12 +238,12 @@ function create(mini,bridge,current,renderMap){
   list.innerHTML=entries.map(a=>{
    if(!a)return term?'':'<div class="bk-secret"><span>◇　???</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 10H19V21H5ZM8 10V7A4 4 0 0 1 16 7V10M12 15V17"/></svg></div>';
    const {zone,list}=a,n=list.filter(e=>kills(counts,e.type)).length;
-   const matches=term?list.filter(e=>kills(counts,e.type)&&[W.FOES[e.type].name,zone.name,...drops(e,e.min).map(r=>r.name)].some(s=>fold(s).includes(term))):list;
+   const matches=term?list.filter(e=>kills(counts,e.type)&&[W.mapFoeName(e.type),W.FOES[e.type].name,zone.name,...drops(e,e.min).map(r=>r.name)].some(s=>fold(s).includes(term))):list;
    if(!matches.length)return '';
    const visible=!!term||expanded.has(zone.id);
    const heading=`<button data-region="${zone.id}" aria-expanded="${visible}" ${term?'disabled':''}><span>${n===list.length?'✓':'◇'}　${esc(zone.name)}</span><b>${n} / ${list.length}</b>${visible?'⌄':'›'}</button>`;
    return heading+(visible?matches.map(e=>{
-    const known=kills(counts,e.type),name=known?W.FOES[e.type].name.split(' — ')[0]:'???';
+    const known=kills(counts,e.type),name=known?W.mapFoeName(e.type).split(' — ')[0]:'???';
     const portrait=known?art.html(W.enemyStats({type:e.type,level:e.min})):'?';
     return `<button data-entry="${zone.id}/${list.indexOf(e)}" aria-pressed="${selected===e}"><span class="foe-avatar">${portrait}</span><span>${esc(name)}${known?`<small>${levelText(e)}${tag(e)?' · '+tag(e):''}</small>`:''}</span>›</button>`;
    }).join(''):'');
@@ -266,7 +274,7 @@ function create(mini,bridge,current,renderMap){
   const local=canonical(zone.id)===e.zone.id,scene=scenes[e.zone.id]??(e.zone.dungeon?6:5);
   level=Math.max(e.min,Math.min(e.max,local&&state.tombLevel||p.level||1));
   host.classList.toggle('bk-page',detail);
-  const [name,sub]=known?W.FOES[e.type].name.split(' — '):['???'];
+  const [name,sub]=known?W.mapFoeName(e.type).split(' — '):['???'];
   const adjustable=known&&e.min!==e.max;
   const step=adjustable?'<div class="bk-level"><button aria-label="Giảm cấp xem trước" data-step="-1">−</button><label>Lv.<input type="number" aria-label="Cấp xem trước"></label><button aria-label="Tăng cấp xem trước" data-step="1">+</button></div>':'';
   const header=`<header class="bk-hero" style="--scene-x:${scene%3*50}%;--scene-y:${Math.floor(scene/3)*50}%">

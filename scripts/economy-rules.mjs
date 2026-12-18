@@ -1,14 +1,20 @@
 // Regenerate after changing quests, zones, gear or prices. No connection to Supabase.
 import {readFileSync,writeFileSync} from 'node:fs';
 import {model} from './model.mjs';
-const {P,Q:E,W,J,R}=model(),rules={};
+const {P,Q:E,W,J,R,I}=model(),rules={};
+// Keep unreleased art and material definitions independent of the playable loot pool.
+const moon=W.MOON;
+rules['craft:moon']={
+ ...moon,refining:{quantity:3,costs:E.COMBINE_COSTS},
+ items:Object.fromEntries(Object.entries(moon.items).map(([id,data])=>[id,{...data,rect:I.get('material:'+id).rect}]))
+};
 rules.quests=Object.fromEntries(Object.values(J.DEFINITIONS).map(q=>[q.id,q.rewards.filter(r=>r.type==='relz').reduce((v,r)=>v+r.amount,0)]));
 rules.requirements=Object.fromEntries(Object.values(J.DEFINITIONS).map(q=>[q.id,[q.required,Math.max(q.minLevel||1,J.CHAINS[q.chain]?.minLevel||1)]]));
 rules.questXp=Object.fromEntries(Object.values(J.DEFINITIONS).map(q=>[q.id,q.rewards.filter(r=>r.type==='xp').reduce((v,r)=>v+r.amount,0)]));
 rules.scrolls=Object.fromEntries(Object.values(J.DEFINITIONS).map(q=>[q.id,q.rewards.filter(r=>r.type==='scroll').reduce((v,r)=>v+r.amount,0)]));
 rules.gearAwards=Object.fromEntries(Object.values(J.DEFINITIONS).map(q=>[q.id,q.rewards.filter(r=>['classWeapon','classGear','gear'].includes(r.type)).reduce((v,r)=>v+r.amount,0)]));
 rules.stock=Object.fromEntries(P.standardItems().filter(i=>i.rarity==='Common'&&i.requiredLevel<=75).map(i=>[i.id,i.price]));
-rules.recipes=Object.fromEntries(E.craftRecipes().map(r=>[r.templateId,[r.price,r.inputs]]));
+rules.recipes=Object.fromEntries(E.craftRecipes().map(r=>[r.templateId,[r.price,r.inputs,...(r.fixedCost?[r.fixedCost.amount]:[])]]));
 rules.preparation=Object.fromEntries(E.PREPARATION_RECIPES.map(i=>[i.id,i.ingredients]));
 rules.purchases=Object.fromEntries(Object.values(E.ITEMS).filter(i=>!i.food).map(i=>[i.id,i.price]));
 for(const type of ['material','item'])rules[type+'Awards']=Object.fromEntries(Object.values(J.DEFINITIONS).map(q=>[q.id,q.rewards.filter(r=>r.type===type).reduce((v,r)=>v+r.amount,0)]));
@@ -22,8 +28,11 @@ rules.sellable=Object.fromEntries(Object.keys(W.MATERIALS).filter(k=>E.materialS
 rules.materials=Object.keys(W.MATERIALS).filter(k=>W.MATERIALS[k].tier===4);
 for(const [id,z] of Object.entries(W.ZONES)){
  if(!z.encounters.length)continue;
+ const hunt=W.MINIBOSSES[id];
  rules['area:'+id]={
+  ...(hunt?{hunt:{x:hunt.x,y:hunt.y,level:hunt.members[0].level,count:hunt.members.length,relz:E.reward(hunt.members)}}:{}),
   min:z.minLevel,max:z.maxLevel,groups:[...new Set([...z.encounters,...id==='bolspock'?W.bolspockGroups:[]].map(e=>e.id))],
+  ...(moon.enabled&&!z.dungeon?{bossGroups:z.encounters.filter(e=>e.members.some(m=>E.bossRemnant(id,m.type,m.level))).map(e=>e.id)}:{}),
   bossXp:z.encounters.find(e=>e.miniboss)?.reward,
   boss:z.encounters.find(e=>e.miniboss)?.id,
   stages:z.dungeon?.stages.map((s,i)=>z.dungeon.fixedRewards?s.foes.length:i===z.dungeon.total-1?1:3),

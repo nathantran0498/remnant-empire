@@ -96,7 +96,12 @@ function clipActor(g,p){
   g.closePath();g.clip('evenodd');
  }
 }
-const base={id:ID,name:'Tây Thành Giao',subtitle:'Dịch Trạm Tây Thành',width:96,height:54,minLevel:60,maxLevel:64,levelLabel:'Quái Lv.60 – 64',color:'#739455',spawn:{x:4,y:27},npcs,portals,props:[],obstacles:[],resources:[],floorTest,clipActor};
+// Road verges, standing stones, fossil bed and the edge of the eastern camp.
+const harvest=W.fixedResources(ID,sx,sy,{
+ copper:[[112,455],[943,209],[1016,203],[928,358],[671,866],[804,770],[931,813],[1028,845],[884,565],[1042,659],[1173,478],[1543,490]],
+ sandal:[[457,586],[475,788],[1019,449],[1148,614],[1334,356],[1334,490]]
+});
+const base={id:ID,name:'Tây Thành Giao',subtitle:'Dịch Trạm Tây Thành',width:96,height:54,minLevel:60,maxLevel:64,levelLabel:'Quái Lv.60 – 64',color:'#739455',spawn:{x:4,y:27},npcs,portals,props:[],obstacles:[],resources:harvest.nodes,floorTest,clipActor};
 const sites=[[0,60,47,25.5],[0,61,54,26],[0,60,24,40],[0,61,31,48.5],[0,62,41,51],[0,62,48.5,44.5],[0,61,56,50],
  [1,61,50,21.5],[1,62,55,16],[1,61,54,9.5],[1,62,62,10],[1,63,67,10.5],[1,63,58,6.5],[1,62,62,27],
  [2,63,65,33],[2,64,66,44],[2,63,70,25],[2,64,79,19.5],[2,63,77,24],[2,64,86,27.5]];
@@ -108,7 +113,7 @@ function generate(seed){
  });
  return {...base,encounters};
 }
-W.registerZone(base,{generate,levels:[60,64],resources:{}});
+W.registerZone(base,{generate,levels:[60,64],resources:harvest.counts});
 W.ENCOUNTER_COUNTS[ID]=sites.length;
 W.REGIONS.solgaard.levelLabel='Lv1–64';
 function portrait(unit){
