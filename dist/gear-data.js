@@ -531,7 +531,7 @@ const ART_KEYS=[...new Set([...HARVEST_ART_IDS.filter(id=>!LEGACY_ART_KEYS.inclu
 const ART_ALIASES={};
 const ART_INDEX=new Map(LEGACY_ART_KEYS.map((key,index)=>[key,{key,atlas:String(Math.floor(index/16)+1).padStart(2,'0'),index:index%16}]));
 for(const art of NEW_GEAR_ART)ART_INDEX.set(art.key,art);
-['iron-heal','iron-energy','copper-heal','copper-energy'].forEach((id,index)=>{const key='consumable:'+id;ART_INDEX.set(key,{key,atlas:'09',index});});
+['copper-heal','copper-energy'].forEach((id,index)=>{const key='consumable:'+id;ART_INDEX.set(key,{key,atlas:'09',index:index+2});});
 ['greater-heal','greater-energy'].forEach((id,index)=>{const key='consumable:'+id;ART_INDEX.set(key,{key,atlas:'22',index});});
 [1,2,3,4].forEach((tier,index)=>{const key='consumable:knowledge-scroll-'+tier;ART_INDEX.set(key,{key,atlas:'10',index});});
 ART_INDEX.set('consumable:knowledge-scroll-5',{key:'consumable:knowledge-scroll-5',file:'knowledge-scroll-5.webp',width:256,height:256,rect:[0,0,256,256]});
@@ -578,6 +578,11 @@ function gearArtHTML(item){
 function registerArt(entries){for(const entry of entries)ART_INDEX.set(entry.key,entry);root.RemnantItemArt.keys=Object.freeze([...new Set([...root.RemnantItemArt.keys,...entries.map(e=>e.key)])]);}
 root.RemnantItemArt={registerArt,keys:Object.freeze(ART_KEYS),aliases:Object.freeze(ART_ALIASES),get:artFor,html:itemArtHTML,gear:gearArtHTML,material:id=>itemArtHTML('material:'+id),consumable:id=>itemArtHTML('consumable:'+id),quest:id=>itemArtHTML('quest:'+id),reward:type=>itemArtHTML('reward:'+type)};
 root.RemnantGear={TEMPLATES,TOMB_SET_TEMPLATES};
+// Paired health and energy flasks. Lv1, Lv10 and Lv70 share one sheet.
+registerArt(['heal','energy','iron-heal','iron-energy','crimson-heal','crimson-energy'].map((id,i)=>({
+ key:'consumable:'+id,file:'item-potions.webp',width:640,height:979,
+ rect:[(i%2)*320+1,Math.floor(i/2)*320+1,318,i<4?318:337]
+})));
 // Row-major, four 128px cells per row. Keep legacy atlas positions intact for non-quest items.
 const QUEST_SHEETS=[
  [

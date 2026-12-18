@@ -21,10 +21,29 @@ const R=root.RemnantRules,E=root.RemnantEffects;
 // Preserve deterministic rolls for IDs already in saves.
 const legacyPool=AFFIX_POOL.slice();
 AFFIX_POOL.push(
- {stat:'internalEnergy',kind:'flat',low:[1,5],high:[3,7]},
  {stat:'armorPenetration',kind:'points',precision:1,low:[2.5,7.5],high:[4,10]},
  {stat:'magicPenetration',kind:'points',precision:1,low:[2.5,7.5],high:[4,10]},
  {stat:'energy',kind:'percent',low:[1,5],high:[3,7]});
+// V2 seeds depend on both the order AND the size of the original pool.
+// Decode the retired slot before replacing it. Never offer it for refinement.
+const retiredEnergy={stat:'internalEnergy',kind:'flat',low:[1,5],high:[3,7]};
+const v2Pool=AFFIX_POOL.slice();
+v2Pool.splice(legacyPool.length,0,retiredEnergy);
+const retiredLines=new WeakMap();
+function replaceRetired(affixes,rarity,primary,id){
+ const index=affixes.findIndex(a=>a.stat===retiredEnergy.stat);
+ if(index<0)return affixes;
+ const candidates=AFFIX_POOL.filter(d=>!Object.hasOwn(primary,d.stat)&&!affixes.some((a,i)=>i!==index&&a.stat===d.stat));
+ // A stable roll per instance, independent of enhancement level or device.
+ const random=seeded('replace-energy/'+id);
+ const def=candidates[R.rollInt(0,candidates.length-1,random)];
+ const {min,max,scale}=affixBounds(def,rarity);
+ const result=affixes.slice();
+ result[index]={stat:def.stat,kind:def.kind,value:R.rollInt(min,max,random)/scale};
+ // Copies have distinct IDs but share their original seed.
+ retiredLines.set(result,affixes);
+ return result;
+}
 const CORE_EFFECTS={};
 for(const id of ['freeze','poison','bleed','burn','armorBreak','resistBreak','reflect','silence','disease','energyRestore']){const extra=id==='armorBreak'?{power:.1}:{};const e=E.resolve({type:id,...extra});CORE_EFFECTS[id]={...e,id,status:e.instant?null:id,turns:e.instant?0:1,trigger:id==='reflect'?'receivedHit':'hit',chanceRange:[2,5],description:E.describe(e)};}
 const legacySpecials=Object.keys(CORE_EFFECTS);
@@ -40,7 +59,7 @@ for(const [id,name,trigger,description] of [
 }
   function seeded(seed){let n=2166136261;for(const char of seed)n=Math.imul(n^char.charCodeAt(0),16777619);return ()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;};}
   function rollAffixes(seed,rarity,legacy=false){
-    const random=seeded(seed),pool=(legacy?legacyPool:AFFIX_POOL).map(a=>({...a})),affixes=[];
+    const random=seeded(seed),pool=(legacy?legacyPool:v2Pool).map(a=>({...a})),affixes=[];
     // Basic affixes and the guaranteed Epic+ special have separate budgets.
     const specials=legacy?legacySpecials:Object.keys(CORE_EFFECTS),hasSpecial=rarity.specialLines===1;
     const special=hasSpecial?{effect:specials[Math.floor(random()*specials.length)],chance:R.rollInt(2,5,random)}:null;
@@ -54,6 +73,7 @@ for(const [id,name,trigger,description] of [
     // Fixed seeds keep affixes stable between menus; budgets follow rarity.
     const seed=`${t.classes[0]}-${t.slot}-${r.id}-${index+1}`;
     const item={...rollAffixes(seed,r),id:standardId(t.id,r.id),templateId:t.id,name:t.name,slot:t.slot,rarity:r.id,classes:[...t.classes],requiredLevel:t.requiredLevel,price:Math.floor(t.price*r.multiplier),primary:Object.fromEntries(Object.entries(t.primary).map(([k,v])=>[k,R.round2(Math.max(v*r.multiplier,v+(RATE_KEYS.has(k)?r.minRate:r.minFlat)))]))};
+    item.affixes=replaceRetired(item.affixes,r.id,item.primary,item.id);
     if(r.basicLines){
       const id=`gear-${t.id}-${r.id}`;
       legacyCatalog.set(id,{...item,id,...rollAffixes(seed,r,true)});
@@ -93,7 +113,9 @@ for(const [id,name,trigger,description] of [
     const match=/^(gear-[a-z0-9-]+)~craft2?-([1-9][0-9]{0,8})-([0-9a-f]{8})$/i.exec(id);if(!match)return null;
     const base=catalogItem(match[1]);if(!base||base.rarity==='Common')return null;
     const rarity=RARITIES.find(r=>r.id===base.rarity);
-    return {...base,...rollAffixes(id,rarity,id.includes("~craft-")),id,baseId:base.id,crafted:true,craftSerial:Number(match[2])};
+    const roll=rollAffixes(id,rarity,id.includes("~craft-"));
+    roll.affixes=replaceRetired(roll.affixes,base.rarity,base.primary,id);
+    return {...base,...roll,id,baseId:base.id,crafted:true,craftSerial:Number(match[2])};
   }
   function rollCraftedItem(profile,base,random=Math.random){
     const item=catalogItem(base?.id);
@@ -123,7 +145,10 @@ for(const [id,name,trigger,description] of [
     const match=typeof id==='string'&&/^(gear-[a-z0-9-]+(?:~craft2?-[1-9]\d{0,8}-[0-9a-f]{8})?)~copy-([1-9]\d{0,14})$/i.exec(id);
     if(!match)return null;
     const item=catalogItem(match[1])||craftedItem(match[1]);
-    return item?{...item,baseId:item.baseId||item.id,id}:null;
+    if(!item)return null;
+    const original=retiredLines.get(item.affixes);
+    const affixes=original?replaceRetired(original,item.rarity,item.primary,id):item.affixes;
+    return {...item,affixes,baseId:item.baseId||item.id,id};
   }
   function distinctGearId(p,id){
     // Reserve the unenhanced ID for a future reset and its Relz refund.
@@ -160,13 +185,13 @@ for(const [id,name,trigger,description] of [
     const affixes=[];
     for(const line of lines){
       const match=/^([a-zA-Z]+)([1-9][0-9]{0,2})$/.exec(line);
-      const def=match&&AFFIX_POOL.find(a=>a.stat===match[1]);
+      const def=match&&v2Pool.find(a=>a.stat===match[1]);
       if(!def||affixes.some(a=>a.stat===def.stat))return null;
       const {min,max,scale}=affixBounds(def,base.rarity),ticks=Number(match[2]);
       if(ticks<min||ticks>max)return null;
       affixes.push({stat:def.stat,kind:def.kind,value:ticks/scale});
     }
-    return {...base,id,baseId:base.baseId||base.id,refinementBaseId:source,affixes};
+    return {...base,id,baseId:base.baseId||base.id,refinementBaseId:source,affixes:replaceRetired(affixes,base.rarity,base.primary,id)};
   }
   function withAffixes(item,affixes){
     const source=item.refinementBaseId||item.enhancementBaseId||item.id;

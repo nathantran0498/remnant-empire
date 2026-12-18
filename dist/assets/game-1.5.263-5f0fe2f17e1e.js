@@ -1284,7 +1284,7 @@ const ART_KEYS=[...new Set([...HARVEST_ART_IDS.filter(id=>!LEGACY_ART_KEYS.inclu
 const ART_ALIASES={};
 const ART_INDEX=new Map(LEGACY_ART_KEYS.map((key,index)=>[key,{key,atlas:String(Math.floor(index/16)+1).padStart(2,'0'),index:index%16}]));
 for(const art of NEW_GEAR_ART)ART_INDEX.set(art.key,art);
-['iron-heal','iron-energy','copper-heal','copper-energy'].forEach((id,index)=>{const key='consumable:'+id;ART_INDEX.set(key,{key,atlas:'09',index});});
+['copper-heal','copper-energy'].forEach((id,index)=>{const key='consumable:'+id;ART_INDEX.set(key,{key,atlas:'09',index:index+2});});
 ['greater-heal','greater-energy'].forEach((id,index)=>{const key='consumable:'+id;ART_INDEX.set(key,{key,atlas:'22',index});});
 [1,2,3,4].forEach((tier,index)=>{const key='consumable:knowledge-scroll-'+tier;ART_INDEX.set(key,{key,atlas:'10',index});});
 ART_INDEX.set('consumable:knowledge-scroll-5',{key:'consumable:knowledge-scroll-5',file:'knowledge-scroll-5.webp',width:256,height:256,rect:[0,0,256,256]});
@@ -1331,6 +1331,11 @@ function gearArtHTML(item){
 function registerArt(entries){for(const entry of entries)ART_INDEX.set(entry.key,entry);root.RemnantItemArt.keys=Object.freeze([...new Set([...root.RemnantItemArt.keys,...entries.map(e=>e.key)])]);}
 root.RemnantItemArt={registerArt,keys:Object.freeze(ART_KEYS),aliases:Object.freeze(ART_ALIASES),get:artFor,html:itemArtHTML,gear:gearArtHTML,material:id=>itemArtHTML('material:'+id),consumable:id=>itemArtHTML('consumable:'+id),quest:id=>itemArtHTML('quest:'+id),reward:type=>itemArtHTML('reward:'+type)};
 root.RemnantGear={TEMPLATES,TOMB_SET_TEMPLATES};
+// Paired health and energy flasks. Lv1, Lv10 and Lv70 share one sheet.
+registerArt(['heal','energy','iron-heal','iron-energy','crimson-heal','crimson-energy'].map((id,i)=>({
+ key:'consumable:'+id,file:'item-potions.webp',width:640,height:979,
+ rect:[(i%2)*320+1,Math.floor(i/2)*320+1,318,i<4?318:337]
+})));
 // Row-major, four 128px cells per row. Keep legacy atlas positions intact for non-quest items.
 const QUEST_SHEETS=[
  [
@@ -1383,10 +1388,29 @@ const R=root.RemnantRules,E=root.RemnantEffects;
 // Preserve deterministic rolls for IDs already in saves.
 const legacyPool=AFFIX_POOL.slice();
 AFFIX_POOL.push(
- {stat:'internalEnergy',kind:'flat',low:[1,5],high:[3,7]},
  {stat:'armorPenetration',kind:'points',precision:1,low:[2.5,7.5],high:[4,10]},
  {stat:'magicPenetration',kind:'points',precision:1,low:[2.5,7.5],high:[4,10]},
  {stat:'energy',kind:'percent',low:[1,5],high:[3,7]});
+// V2 seeds depend on both the order AND the size of the original pool.
+// Decode the retired slot before replacing it. Never offer it for refinement.
+const retiredEnergy={stat:'internalEnergy',kind:'flat',low:[1,5],high:[3,7]};
+const v2Pool=AFFIX_POOL.slice();
+v2Pool.splice(legacyPool.length,0,retiredEnergy);
+const retiredLines=new WeakMap();
+function replaceRetired(affixes,rarity,primary,id){
+ const index=affixes.findIndex(a=>a.stat===retiredEnergy.stat);
+ if(index<0)return affixes;
+ const candidates=AFFIX_POOL.filter(d=>!Object.hasOwn(primary,d.stat)&&!affixes.some((a,i)=>i!==index&&a.stat===d.stat));
+ // A stable roll per instance, independent of enhancement level or device.
+ const random=seeded('replace-energy/'+id);
+ const def=candidates[R.rollInt(0,candidates.length-1,random)];
+ const {min,max,scale}=affixBounds(def,rarity);
+ const result=affixes.slice();
+ result[index]={stat:def.stat,kind:def.kind,value:R.rollInt(min,max,random)/scale};
+ // Copies have distinct IDs but share their original seed.
+ retiredLines.set(result,affixes);
+ return result;
+}
 const CORE_EFFECTS={};
 for(const id of ['freeze','poison','bleed','burn','armorBreak','resistBreak','reflect','silence','disease','energyRestore']){const extra=id==='armorBreak'?{power:.1}:{};const e=E.resolve({type:id,...extra});CORE_EFFECTS[id]={...e,id,status:e.instant?null:id,turns:e.instant?0:1,trigger:id==='reflect'?'receivedHit':'hit',chanceRange:[2,5],description:E.describe(e)};}
 const legacySpecials=Object.keys(CORE_EFFECTS);
@@ -1402,7 +1426,7 @@ for(const [id,name,trigger,description] of [
 }
   function seeded(seed){let n=2166136261;for(const char of seed)n=Math.imul(n^char.charCodeAt(0),16777619);return ()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;};}
   function rollAffixes(seed,rarity,legacy=false){
-    const random=seeded(seed),pool=(legacy?legacyPool:AFFIX_POOL).map(a=>({...a})),affixes=[];
+    const random=seeded(seed),pool=(legacy?legacyPool:v2Pool).map(a=>({...a})),affixes=[];
     // Basic affixes and the guaranteed Epic+ special have separate budgets.
     const specials=legacy?legacySpecials:Object.keys(CORE_EFFECTS),hasSpecial=rarity.specialLines===1;
     const special=hasSpecial?{effect:specials[Math.floor(random()*specials.length)],chance:R.rollInt(2,5,random)}:null;
@@ -1416,6 +1440,7 @@ for(const [id,name,trigger,description] of [
     // Fixed seeds keep affixes stable between menus; budgets follow rarity.
     const seed=`${t.classes[0]}-${t.slot}-${r.id}-${index+1}`;
     const item={...rollAffixes(seed,r),id:standardId(t.id,r.id),templateId:t.id,name:t.name,slot:t.slot,rarity:r.id,classes:[...t.classes],requiredLevel:t.requiredLevel,price:Math.floor(t.price*r.multiplier),primary:Object.fromEntries(Object.entries(t.primary).map(([k,v])=>[k,R.round2(Math.max(v*r.multiplier,v+(RATE_KEYS.has(k)?r.minRate:r.minFlat)))]))};
+    item.affixes=replaceRetired(item.affixes,r.id,item.primary,item.id);
     if(r.basicLines){
       const id=`gear-${t.id}-${r.id}`;
       legacyCatalog.set(id,{...item,id,...rollAffixes(seed,r,true)});
@@ -1455,7 +1480,9 @@ for(const [id,name,trigger,description] of [
     const match=/^(gear-[a-z0-9-]+)~craft2?-([1-9][0-9]{0,8})-([0-9a-f]{8})$/i.exec(id);if(!match)return null;
     const base=catalogItem(match[1]);if(!base||base.rarity==='Common')return null;
     const rarity=RARITIES.find(r=>r.id===base.rarity);
-    return {...base,...rollAffixes(id,rarity,id.includes("~craft-")),id,baseId:base.id,crafted:true,craftSerial:Number(match[2])};
+    const roll=rollAffixes(id,rarity,id.includes("~craft-"));
+    roll.affixes=replaceRetired(roll.affixes,base.rarity,base.primary,id);
+    return {...base,...roll,id,baseId:base.id,crafted:true,craftSerial:Number(match[2])};
   }
   function rollCraftedItem(profile,base,random=Math.random){
     const item=catalogItem(base?.id);
@@ -1485,7 +1512,10 @@ for(const [id,name,trigger,description] of [
     const match=typeof id==='string'&&/^(gear-[a-z0-9-]+(?:~craft2?-[1-9]\d{0,8}-[0-9a-f]{8})?)~copy-([1-9]\d{0,14})$/i.exec(id);
     if(!match)return null;
     const item=catalogItem(match[1])||craftedItem(match[1]);
-    return item?{...item,baseId:item.baseId||item.id,id}:null;
+    if(!item)return null;
+    const original=retiredLines.get(item.affixes);
+    const affixes=original?replaceRetired(original,item.rarity,item.primary,id):item.affixes;
+    return {...item,affixes,baseId:item.baseId||item.id,id};
   }
   function distinctGearId(p,id){
     // Reserve the unenhanced ID for a future reset and its Relz refund.
@@ -1522,13 +1552,13 @@ for(const [id,name,trigger,description] of [
     const affixes=[];
     for(const line of lines){
       const match=/^([a-zA-Z]+)([1-9][0-9]{0,2})$/.exec(line);
-      const def=match&&AFFIX_POOL.find(a=>a.stat===match[1]);
+      const def=match&&v2Pool.find(a=>a.stat===match[1]);
       if(!def||affixes.some(a=>a.stat===def.stat))return null;
       const {min,max,scale}=affixBounds(def,base.rarity),ticks=Number(match[2]);
       if(ticks<min||ticks>max)return null;
       affixes.push({stat:def.stat,kind:def.kind,value:ticks/scale});
     }
-    return {...base,id,baseId:base.baseId||base.id,refinementBaseId:source,affixes};
+    return {...base,id,baseId:base.baseId||base.id,refinementBaseId:source,affixes:replaceRetired(affixes,base.rarity,base.primary,id)};
   }
   function withAffixes(item,affixes){
     const source=item.refinementBaseId||item.enhancementBaseId||item.id;
@@ -2146,7 +2176,9 @@ Object.assign(ITEMS,{
  'copper-heal':{id:'copper-heal',name:'Đồng Hoàn Đan',requiredLevel:30,icon:'✚',color:'#c86d68',price:90,sell:45,type:'bonus',healing:{min:27,max:54}},
  'copper-energy':{id:'copper-energy',name:'Đồng Linh Lộ',requiredLevel:30,icon:'✧',color:'#75b2dc',price:90,sell:45,type:'bonus',manaRestore:{min:12,max:24}},
  'greater-heal':{id:'greater-heal',name:'Đại Hoàn Đan',requiredLevel:50,icon:'✚',color:'#c86d68',price:150,sell:75,type:'bonus',healing:{min:40,max:80}},
- 'greater-energy':{id:'greater-energy',name:'Đại Linh Lộ',requiredLevel:50,icon:'✧',color:'#75b2dc',price:150,sell:75,type:'bonus',manaRestore:{min:19,max:38}}
+ 'greater-energy':{id:'greater-energy',name:'Đại Linh Lộ',requiredLevel:50,icon:'✧',color:'#75b2dc',price:150,sell:75,type:'bonus',manaRestore:{min:19,max:38}},
+ 'crimson-heal':{id:'crimson-heal',name:'Hồng Hoàn Đan',requiredLevel:70,icon:'✚',color:'#c86d68',price:220,sell:110,type:'bonus',healing:{min:50,max:75,missingRatio:.06}},
+ 'crimson-energy':{id:'crimson-energy',name:'Hồng Linh Lộ',requiredLevel:70,icon:'✧',color:'#75b2dc',price:220,sell:110,type:'bonus',manaRestore:{min:26,max:39,missingRatio:.06}}
 });
 const COACH_FARE=50,RECALL_ITEM={id:'recall-stone',name:'Đá Hồi Thành',rarity:'Common',price:50,sell:25};
 const FOODS={
@@ -2348,7 +2380,8 @@ const PREPARATION_RECIPES=Object.freeze([
  {id:'rice-grain',kind:'cooking',outputKind:'material',requiredLevel:15,ingredients:{rice:10}},
  {id:'flour',kind:'cooking',outputKind:'material',requiredLevel:15,ingredients:{rice:5,'mineral-salt':2}},
  {id:'dried-fruit',kind:'cooking',outputKind:'material',requiredLevel:40,ingredients:{juniper:3,grapes:3}},
- ...Object.entries({heal:[3,'gem',1],energy:[3,'gem',1],'iron-heal':[5,'gem',3],'iron-energy':[5,'gem',3],'copper-heal':[7,'gem',5],'copper-energy':[7,'gem',5],'greater-heal':[7,'water-spirit',3],'greater-energy':[7,'water-spirit',3]})
+ ...Object.entries({heal:[3,'gem',1],energy:[3,'gem',1],'iron-heal':[5,'gem',3],'iron-energy':[5,'gem',3],'copper-heal':[7,'gem',5],'copper-energy':[7,'gem',5],'greater-heal':[7,'water-spirit',3],'greater-energy':[7,'water-spirit',3],
+  'crimson-heal':[7,'void-crystal',3],'crimson-energy':[7,'void-crystal',3]})
  .map(([id,[herbs,raw,amount]])=>({id,kind:'alchemy',requiredLevel:Math.max(15,ITEMS[id].requiredLevel||1),ingredients:{[id.endsWith('heal')?'healing-herb':'energy-herb']:herbs,[raw]:amount}}))
 ]);
 function preparationUnlocked(p,kind){const s=root.RemnantQuests?.state(p,kind==='cooking'?'cooking-introduction':'alchemy-introduction');return !!s&&['active','ready','completed'].includes(s.status);}
@@ -2607,7 +2640,12 @@ function walletHTML(n,id=''){n=integer(n,0,MAX_RELZ);const digits=String(n).padS
 function itemHTML(id){return ITEMS[id]?consumableDetails(id):'';}
 function detailHeading(name,icon,meta,color='#ffffff',equipped=false){return `<div class="item-detail-heading"><span class="item-avatar large" style="--rarity:${color}">${icon}${equipped?'<i class="equipped-dot" aria-label="Đang trang bị"></i>':''}</span><div><span class="rarity-name" style="--rarity:${color}">${R.escapeHTML(name)}</span><p>${meta}</p></div></div>`;}
 function gearHTML(item,{equipped=false,preview=false}={}){const P=root.RemnantProgression,slot=P.SLOTS.find(s=>s.id===item.slot),rarity=P.RARITIES.find(r=>r.id===item.rarity);return `<div class="item-details">${detailHeading(item.name,I.gear(item),`${item.rarity} · ${slot.name} · Lv.${item.requiredLevel||1}`,rarity.color,equipped)}<div class="item-class-rule">${item.classes.length===6?'Mọi class':item.classes.join(' / ')}</div><div class="item-primary">${Object.keys(item.primary).map(key=>`<div><span>${P.labels[key]}</span><b>+${P.formatGearStat(item,key)}</b></div>`).join('')}</div>${rarity.lines?`<div class="item-affixes"><span class="detail-label">CHỈ SỐ THÊM${preview?(item.setId?' NGẪU NHIÊN':''):` · ${item.affixes.length+Number(!!item.special)} DÒNG`}</span>${preview?`<p>${rarity.basicLines} chỉ số thêm</p>${rarity.specialLines?'<div class="item-special"><p>1 chỉ số đặc biệt thêm</p></div>':''}`:`${item.affixes.map(affix=>`<p>${P.affixText(affix)}</p>`).join('')}${item.special?`<div class="item-special"><b>✦ ${P.CORE_EFFECTS[item.special.effect].name}</b><p>${P.specialText(item.special)}</p></div>`:''}`}</div>`:'<p class="no-affixes">Không có dòng chỉ số thêm.</p>'}${item.setName?tombSetBonusesHTML(item):''}</div>`;}
-function consumableDetails(id){const i=ITEMS[id];if(i.food)return `<div class="item-details">${detailHeading(i.name,avatar(id),`Common · Món ăn · Bonus Action · Lv.${i.requiredLevel}`)}<div class="item-class-rule"><i class="resource-icon bonus-diamond"></i> Bản thân · Không tốn Năng lượng</div><p class="item-description">${FOODS[id].description}</p><p class="item-description">Chỉ nhận hiệu ứng từ 1 món ăn. Dùng món khác thay thế hiệu ứng cũ; dùng lại cùng món làm mới thời hạn. Tiêu hao 1 vật phẩm khi xác nhận sử dụng.</p></div>`;return `<div class="item-details">${detailHeading(i.name,avatar(id),`Common · Vật phẩm tiêu thụ · Bonus Action · Lv.${i.requiredLevel||1}`)}<div class="item-class-rule"><i class="resource-icon bonus-diamond"></i> Bản thân · Không tốn Năng lượng</div><div class="item-primary"><div><span>${i.healing?'Hồi phục':'Khôi phục'}</span><b>${i.healing?`${i.healing.min}–${i.healing.max} Máu`:`${i.manaRestore.min}–${i.manaRestore.max} Năng lượng`}</b></div></div><p class="item-description">Tiêu hao 1 vật phẩm khi xác nhận sử dụng.</p></div>`;}
+function potionEffect(item){
+ const range=item.healing||item.manaRestore,resource=item.healing?'Máu':'Năng lượng';
+ const bonus=range.missingRatio?' + '+range.missingRatio*100+'% '+resource+' đã mất':'';
+ return range.min+'–'+range.max+' '+resource+bonus;
+}
+function consumableDetails(id){const i=ITEMS[id];if(i.food)return `<div class="item-details">${detailHeading(i.name,avatar(id),`Common · Món ăn · Bonus Action · Lv.${i.requiredLevel}`)}<div class="item-class-rule"><i class="resource-icon bonus-diamond"></i> Bản thân · Không tốn Năng lượng</div><p class="item-description">${FOODS[id].description}</p><p class="item-description">Chỉ nhận hiệu ứng từ 1 món ăn. Dùng món khác thay thế hiệu ứng cũ; dùng lại cùng món làm mới thời hạn. Tiêu hao 1 vật phẩm khi xác nhận sử dụng.</p></div>`;return `<div class="item-details">${detailHeading(i.name,avatar(id),`Common · Vật phẩm tiêu thụ · Bonus Action · Lv.${i.requiredLevel||1}`)}<div class="item-class-rule"><i class="resource-icon bonus-diamond"></i> Bản thân · Không tốn Năng lượng</div><div class="item-primary"><div><span>${i.healing?'Hồi phục':'Khôi phục'}</span><b>${potionEffect(i)}</b></div></div><p class="item-description">Tiêu hao 1 vật phẩm khi xác nhận sử dụng.</p></div>`;}
 function materialDetails(id,r){const recipe=COMBINE_RECIPES.find(x=>x.output===id),input=recipe&&root.RemnantWorld.MATERIALS[recipe.input];return `<div class="item-details">${detailHeading(r.name,I.material(id),`${r.rarity||'Common'} · Nguyên liệu${r.tier?' chế tạo · Cấp '+r.tier:''}`,root.RemnantProgression.RARITIES.find(x=>x.id===(r.rarity||'Common')).color)}<div class="item-class-rule">${recipe?`Hợp thành tại lò rèn từ 3 ${R.escapeHTML(input.name)}.`:R.escapeHTML(r.description||'Thu thập khi thám hiểm.')}</div>${r.tier?`<p class="item-description">${r.tier<5?'Dùng 3 nguyên liệu này để hợp thành nguyên liệu cùng loại cấp '+(r.tier+1)+'.':'Đã đạt cấp hợp thành tối đa 5.'}</p>`:''}${materialSellPrice(id)?`<div class="item-primary"><div><span>Giá bán / đơn vị</span><b>${materialSellPrice(id)} Relz</b></div></div>`:''}</div>`;}
 
 const gearSellPrice=item=>Math.floor(item.price/2);
@@ -2849,7 +2887,7 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const $=s=>document.qu
    const previousList=host.querySelector('.preparation-recipes');if(previousList)scrolls[previousList.dataset.preparationList]=previousList.scrollTop;
    const recipes=allRecipes.filter(r=>!hasTabs||(tab==='material')===(r.outputKind==='material')),recipeScroll=scrolls[tab]||0;
    const p=normalize(bridge.profile()),recipe=recipes.find(r=>r.id===selected),W=root.RemnantWorld,item=recipe.outputKind==='material'?W.MATERIALS[selected]:ITEMS[selected],reason=preparationReason(p,selected),icon=r=>r.outputKind==='material'?I.material(r.id):avatar(r.id),name=r=>r.outputKind==='material'?W.MATERIALS[r.id].name:ITEMS[r.id].name;
-   host.innerHTML=`<section class="preparation-menu"><header class="preparation-heading"><div><span class="eyebrow">${esc(npc.name)}</span><h2>${kind==='cooking'?'Nấu ăn':'Chế thuốc'}</h2></div><div class="shop-wallet">${walletHTML(p.relz)}</div></header>${hasTabs?`<div class="craft-folder-tabs preparation-tabs" role="tablist" aria-label="Bếp nấu">${[['material','Nguyên liệu'],['cooking','Nấu ăn']].map(([id,label])=>`<button id="preparation-tab-${id}" role="tab" aria-selected="${tab===id}" aria-controls="preparation-panel" tabindex="${tab===id?0:-1}" data-preparation-tab="${id}">${label}</button>`).join('')}</div>`:''}<div id="preparation-panel" class="preparation-layout" ${hasTabs?`role="tabpanel" aria-labelledby="preparation-tab-${tab}"`:''}><div class="preparation-recipes" data-preparation-list="${tab}" role="group" aria-label="Công thức">${recipes.map(r=>`<button data-preparation-recipe="${r.id}" aria-pressed="${r.id===selected}" class="${r.id===selected?'selected-recipe':''}"><span class="item-avatar">${icon(r)}</span><span><b>${esc(name(r))}</b><small>${r.outputKind==='material'?'Nguyên liệu · ':''}Lv.${r.requiredLevel} · Có ${integer(r.outputKind==='material'?p.world?.materials?.[r.id]:p.consumables[r.id])}</small></span></button>`).join('')}</div><div class="preparation-detail">${recipe.outputKind==='material'?materialDetails(selected,item):consumableDetails(selected)}<h3>Nguyên liệu</h3><div class="preparation-ingredients">${Object.entries(recipe.ingredients).map(([id,amount])=>{const have=integer(p.world?.materials?.[id]);return `<div class="preparation-ingredient ${have>=amount?'ingredient-ready':''}"><span class="item-avatar" tabindex="0" data-tooltip-style="item" data-tooltip-heading="${esc(W.MATERIALS[id].name)}" data-tooltip-html="${esc(materialDetails(id,W.MATERIALS[id]))}">${I.material(id)}</span><span>${esc(W.MATERIALS[id].name)}<b>${format(have)} / ${amount}</b></span></div>`;}).join('')}</div><p class="preparation-notice" role="status">${esc(notice||reason)}</p><button class="primary preparation-submit" data-prepare ${reason?'disabled':''}>${recipe.outputKind==='material'?'Chế biến':kind==='cooking'?'Nấu ăn':'Chế thuốc'}</button></div></div><footer class="world-dialog-actions"><button data-preparation-back>← Quay lại hội thoại</button><button data-preparation-exit>Thoát</button></footer></section>`;
+   host.innerHTML=`<section class="preparation-menu"><header class="preparation-heading"><div><span class="eyebrow">${esc(npc.name)}</span><h2>${kind==='cooking'?'Nấu ăn':'Chế thuốc'}</h2></div><div class="shop-wallet">${walletHTML(p.relz)}</div></header>${hasTabs?`<div class="craft-folder-tabs preparation-tabs" role="tablist" aria-label="Bếp nấu">${[['material','Nguyên liệu'],['cooking','Nấu ăn']].map(([id,label])=>`<button id="preparation-tab-${id}" role="tab" aria-selected="${tab===id}" aria-controls="preparation-panel" tabindex="${tab===id?0:-1}" data-preparation-tab="${id}">${label}</button>`).join('')}</div>`:''}<div id="preparation-panel" class="preparation-layout" ${hasTabs?`role="tabpanel" aria-labelledby="preparation-tab-${tab}"`:''}><div class="preparation-recipes" data-preparation-list="${tab}" role="group" aria-label="Công thức">${recipes.map(r=>`<button data-preparation-recipe="${r.id}" aria-pressed="${r.id===selected}" class="${r.id===selected?'selected-recipe':''}"><span class="item-avatar">${icon(r)}</span><span><b>${esc(name(r))}</b><small>${r.outputKind==='material'?'Nguyên liệu · ':''}Lv.${kind==='alchemy'?(ITEMS[r.id].requiredLevel||1):r.requiredLevel} · Có ${integer(r.outputKind==='material'?p.world?.materials?.[r.id]:p.consumables[r.id])}</small></span></button>`).join('')}</div><div class="preparation-detail">${recipe.outputKind==='material'?materialDetails(selected,item):consumableDetails(selected)}<h3>Nguyên liệu</h3><div class="preparation-ingredients">${Object.entries(recipe.ingredients).map(([id,amount])=>{const have=integer(p.world?.materials?.[id]);return `<div class="preparation-ingredient ${have>=amount?'ingredient-ready':''}"><span class="item-avatar" tabindex="0" data-tooltip-style="item" data-tooltip-heading="${esc(W.MATERIALS[id].name)}" data-tooltip-html="${esc(materialDetails(id,W.MATERIALS[id]))}">${I.material(id)}</span><span>${esc(W.MATERIALS[id].name)}<b>${format(have)} / ${amount}</b></span></div>`;}).join('')}</div><p class="preparation-notice" role="status">${esc(notice||reason)}</p><button class="primary preparation-submit" data-prepare ${reason?'disabled':''}>${recipe.outputKind==='material'?'Chế biến':kind==='cooking'?'Nấu ăn':'Chế thuốc'}</button></div></div><footer class="world-dialog-actions"><button data-preparation-back>← Quay lại hội thoại</button><button data-preparation-exit>Thoát</button></footer></section>`;
    function switchTab(id){selections[tab]=selected;tab=id;selected=selections[tab]||allRecipes.find(r=>(tab==='material')===(r.outputKind==='material')).id;notice='';render(`[data-preparation-tab="${tab}"]`);}
    host.querySelectorAll('[data-preparation-tab]').forEach(b=>{b.onclick=()=>switchTab(b.dataset.preparationTab);b.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();switchTab(e.key==='Home'?'material':e.key==='End'?'cooking':tab==='material'?'cooking':'material');};});
    host.querySelectorAll('[data-preparation-recipe]').forEach(b=>b.onclick=()=>{selected=b.dataset.preparationRecipe;notice='';render(`[data-preparation-recipe="${selected}"]`);});
@@ -3203,7 +3241,7 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const $=s=>document.qu
   render();
  }
  return {inventory,shop,tombExchange,crafting,disassembly,enhancement,preparation};}
-root.RemnantEconomy={registerMoonRecipes,bossRemnant,MAX_COUNT,TOMB_BATTLE,MINIBOSS_GEAR_COUNT,OMNI_TELEPORT_ITEM,testTeleportDestinations,omniTeleportDetails,materialSellPrice,FOODS,COOKING_DROPS,PREPARATION_RECIPES,preparationUnlocked,preparationReason,prepare,tombChestLoot,tombBattleLoot,tombExchangeRequirements,exchangeTombGear,grantLoot,lootHTML,COACH_FARE,RECALL_ITEM,COMPANION_TOKEN,awardStarterToken,companionTokenDetails,recallTarget,recallUseReason,coachTravelReason,recallDetails,KNOWLEDGE_SCROLLS,SCROLL_DROP_RATES,scrollDrops,addScrolls,scrollDetails,ITEMS,MATERIAL_PRICES,COMBINE_COSTS,COMBINE_RECIPES,combineReason,combine,CRAFT_RARITIES,CRAFT_LEVEL_GROUPS,CRAFT_COSTS,craftRecipes,weaponRecipes,TRANSFER_COST,refine,refundFor,enhancementPreview,enhanceReason,enhance,transferReason,transferEnhancement,DISASSEMBLY_TIERS,disassemblyMaterials,disassembleReason,disassemble,craftChances,craftReason,craft,MATERIAL_DROPS,materialDrops,materialDetails,MAX_RELZ,normalize,format,walletHTML,itemHTML,gearHTML,gearSellPrice,NORMAL_GEAR_DROP_CHANCE,NORMAL_LOOT,MINIBOSS_LOOT,equipmentDropPool,equipmentDrops,minibossDrops,minibossLootSummary,buy,buyGear,sell,itemUseReason,assign,ability,consume,reward,inventoryEntries,createUI};
+root.RemnantEconomy={registerMoonRecipes,bossRemnant,MAX_COUNT,TOMB_BATTLE,MINIBOSS_GEAR_COUNT,OMNI_TELEPORT_ITEM,testTeleportDestinations,omniTeleportDetails,materialSellPrice,FOODS,COOKING_DROPS,PREPARATION_RECIPES,preparationUnlocked,preparationReason,prepare,tombChestLoot,tombBattleLoot,tombExchangeRequirements,exchangeTombGear,grantLoot,lootHTML,COACH_FARE,RECALL_ITEM,COMPANION_TOKEN,awardStarterToken,companionTokenDetails,recallTarget,recallUseReason,coachTravelReason,recallDetails,KNOWLEDGE_SCROLLS,SCROLL_DROP_RATES,scrollDrops,addScrolls,scrollDetails,ITEMS,MATERIAL_PRICES,COMBINE_COSTS,COMBINE_RECIPES,combineReason,combine,CRAFT_RARITIES,CRAFT_LEVEL_GROUPS,CRAFT_COSTS,craftRecipes,weaponRecipes,TRANSFER_COST,refine,refundFor,enhancementPreview,enhanceReason,enhance,transferReason,transferEnhancement,DISASSEMBLY_TIERS,disassemblyMaterials,disassembleReason,disassemble,craftChances,craftReason,craft,MATERIAL_DROPS,materialDrops,materialDetails,MAX_RELZ,normalize,format,walletHTML,potionEffect,itemHTML,gearHTML,gearSellPrice,NORMAL_GEAR_DROP_CHANCE,NORMAL_LOOT,MINIBOSS_LOOT,equipmentDropPool,equipmentDrops,minibossDrops,minibossLootSummary,buy,buyGear,sell,itemUseReason,assign,ability,consume,reward,inventoryEntries,createUI};
 })(globalThis);
 
 ;
@@ -3451,8 +3489,17 @@ function cleanse(target,count,ctx,allTypes=false){const allowed=new Set(['poison
  if(removed.some(([type])=>['root','slow','tideUndertow','entangle','stun','freeze','goldBind','fear','chokingSmoke','brunoIntimidate'].includes(type))){target.maxMove=R.effectiveStat(target,'speed');target.move=Math.max(0,target.maxMove-spent);if(!target.statuses.root&&!target.statuses.entangle&&!target.statuses.stun&&!target.statuses.freeze&&!target.statuses.goldBind&&!target.statuses.fear)delete target.controlSpentMove;}
  if(removed.some(([type])=>['stun','freeze','goldBind','fear'].includes(type))&&!target.statuses.stun&&!target.statuses.freeze&&!target.statuses.goldBind&&!target.statuses.fear&&target.controlAction!==undefined){target.action=target.controlAction;delete target.controlAction;}if(removed.some(([type])=>['stun','freeze','goldBind','fear','paralysis','electricShock'].includes(type))&&!target.statuses.stun&&!target.statuses.freeze&&!target.statuses.goldBind&&!target.statuses.fear&&!target.statuses.paralysis&&!target.statuses.electricShock&&target.controlBonus!==undefined){target.bonus=target.controlBonus;delete target.controlBonus;}syncCompanionPassives(ctx);root.RemnantCaster?.syncEnergy(target);
 }
-function utility(source,skill,target,ctx){if(skill.ownerId==='irisha')root.RemnantIrisha.utility(source,skill,target,ctx);if(root.RemnantZagreus?.utility(source,skill,target,ctx)===false)return false;if(root.RemnantSativa?.utility(source,skill,target,ctx)===false)return false;if(root.RemnantSamaira?.utility(source,skill,target,ctx)===false)return false;if(root.RemnantRobin?.utility(source,skill,target,ctx)===false)return false;if(root.RemnantCarlia?.utility(source,skill,target,ctx)===false)return false;if(root.RemnantMind?.skillReason(source,skill))return false;if(root.RemnantTide?.utility(source,skill,target,ctx)===false)return false;if(skill.psychicKit&&root.RemnantPsychic?.reason(source,skill,ctx))return false;if(root.RemnantNPCSkills?.utility(source,skill,target,ctx))return true;if(root.RemnantMind?.utility(source,skill,ctx)===false||root.RemnantCompanions?.utility(source,skill,target,ctx)===false)return false;if(root.RemnantPsychic?.utility(source,skill,ctx)===false)return false;if(skill.tidalStep)applyEffect(source,source,{type:'tidalForce',turns:1,...skill.tidalStep},ctx);if(skill.revive){if(!R.targetAllowed(skill,source,target,Math.hypot(source.x-target.x,source.y-target.y)))return false;if(target.hp<=0){const point=revivePoint(source,target,ctx);if(!point)return false;Object.assign(target,point);target.hp=Math.max(1,Math.floor(target.maxhp*skill.revive+1e-9));emit(ctx,'revive',{source,target,amount:target.hp});return true;}applyEffect(source,target,{type:'lifeFlow',turns:skill.buffTurns,amount:skill.lifeFlow},ctx);return true;}if(skill.cleanse)cleanse(target,skill.cleanse,ctx,skill.cleanseAllTypes);if(skill.missingHeal)heal(target,R.missingHealAmount(skill,source,target),ctx,{source,kind:'heal'});else if(skill.healing){const r=R.healingRange(skill,source,target);heal(target,R.rollInt(r.min,r.max,rand(ctx)),ctx,{source,kind:'heal'});}else if(skill.healHP||skill.healFlat){const r=R.healingRange(skill,source);heal(target,R.rollInt(r.min,r.max,rand(ctx)),ctx,{source,kind:'heal'});}
- if(skill.manaRestore){const {min,max}=skill.manaRestore,scale=Number.isInteger(min)&&Number.isInteger(max)?1:100;restoreEnergy(source,R.rollInt(Math.round(min*scale),Math.round(max*scale),rand(ctx))/scale,ctx);}
+function utility(source,skill,target,ctx){if(skill.ownerId==='irisha')root.RemnantIrisha.utility(source,skill,target,ctx);if(root.RemnantZagreus?.utility(source,skill,target,ctx)===false)return false;if(root.RemnantSativa?.utility(source,skill,target,ctx)===false)return false;if(root.RemnantSamaira?.utility(source,skill,target,ctx)===false)return false;if(root.RemnantRobin?.utility(source,skill,target,ctx)===false)return false;if(root.RemnantCarlia?.utility(source,skill,target,ctx)===false)return false;if(root.RemnantMind?.skillReason(source,skill))return false;if(root.RemnantTide?.utility(source,skill,target,ctx)===false)return false;if(skill.psychicKit&&root.RemnantPsychic?.reason(source,skill,ctx))return false;if(root.RemnantNPCSkills?.utility(source,skill,target,ctx))return true;if(root.RemnantMind?.utility(source,skill,ctx)===false||root.RemnantCompanions?.utility(source,skill,target,ctx)===false)return false;if(root.RemnantPsychic?.utility(source,skill,ctx)===false)return false;if(skill.tidalStep)applyEffect(source,source,{type:'tidalForce',turns:1,...skill.tidalStep},ctx);if(skill.revive){if(!R.targetAllowed(skill,source,target,Math.hypot(source.x-target.x,source.y-target.y)))return false;if(target.hp<=0){const point=revivePoint(source,target,ctx);if(!point)return false;Object.assign(target,point);target.hp=Math.max(1,Math.floor(target.maxhp*skill.revive+1e-9));emit(ctx,'revive',{source,target,amount:target.hp});return true;}applyEffect(source,target,{type:'lifeFlow',turns:skill.buffTurns,amount:skill.lifeFlow},ctx);return true;}if(skill.cleanse)cleanse(target,skill.cleanse,ctx,skill.cleanseAllTypes);if(skill.missingHeal)heal(target,R.missingHealAmount(skill,source,target),ctx,{source,kind:'heal'});else if(skill.healing){
+  const r=R.healingRange(skill,source,target);
+  const bonus=skill.healing.missingRatio?Math.max(0,target.maxhp-target.hp)*skill.healing.missingRatio:0;
+  heal(target,R.rollInt(r.min,r.max,rand(ctx))+bonus,ctx,{source,kind:'heal'});
+ }else if(skill.healHP||skill.healFlat){const r=R.healingRange(skill,source);heal(target,R.rollInt(r.min,r.max,rand(ctx)),ctx,{source,kind:'heal'});}
+ if(skill.manaRestore){
+  const {min,max,missingRatio}=skill.manaRestore,scale=Number.isInteger(min)&&Number.isInteger(max)?1:100;
+  if(missingRatio)root.RemnantCaster?.syncEnergy(source);
+  const bonus=missingRatio?Math.max(0,source.maxMana-source.mana)*missingRatio:0;
+  restoreEnergy(source,R.rollInt(Math.round(min*scale),Math.round(max*scale),rand(ctx))/scale+bonus,ctx);
+ }
  if(skill.regen)applyEffect(source,target,{type:'regen',turns:skill.regen.turns,healing:R.healingRange(skill.regen,source)},ctx);
  if(skill.shieldFlat||skill.shieldHealth||skill.shieldInnerPower||skill.shieldMana)shield(source,target,R.shieldAmount(skill,source),skill.shieldTurns,ctx);
  for(const buff of skill.buffs||[])applyEffect(source,target,buff,ctx);if(skill.foodHealing){const h=skill.foodHealing;heal(target,h.maxRatio?target.maxhp*h.maxRatio:R.rollInt(h.min,h.max,rand(ctx)),ctx,{source,kind:'food'});}if(skill.foodMana){const h=skill.foodMana;restoreEnergy(target,h.missingRatio?Math.max(0,target.maxMana-target.mana)*h.missingRatio:R.rollInt(h.min,h.max,rand(ctx)),ctx);}
@@ -26820,7 +26867,7 @@ function actors(build,team){
  if(companion)Object.assign(companion,{id:'ranked-rival-'+id,team,controllable:false,rankedAI:true,range:companion.basic.range,damageType:companion.basic.damageType});
  return [main,...(companion?[companion]:[])];
 }
-function medicineProfile(level,unit={}){const prefix=level>=50?'greater':level>=30?'copper':level>=10?'iron':null,heal=prefix?prefix+'-heal':'heal',energy=prefix?prefix+'-energy':'energy',precise=['Rogue','Ranger','Robin','Bruno','Samaira'].includes(unit.classId),caster=root.RemnantRules.effectiveStat(unit,'innerPower')>root.RemnantRules.effectiveStat(unit,'strength'),food=precise?(level>=30?'pepper-fish':'grilled-skewers'):caster?(level>=30?'honey-chicken':'cabbage-chicken'):(level>=30?'roasted-meat':'vegetable-stew'),guard=level>=30?'fried-cabbage':'stir-fried-greens',foods=level>=15?[food,guard]:[null,null];return {level,itemLoadout:[heal,energy,...foods],consumables:{[heal]:CONSUMABLE_LIMIT,[energy]:CONSUMABLE_LIMIT,...Object.fromEntries(foods.filter(Boolean).map(id=>[id,CONSUMABLE_LIMIT]))}};}
+function medicineProfile(level,unit={}){const prefix=level>=70?'crimson':level>=50?'greater':level>=30?'copper':level>=10?'iron':null,heal=prefix?prefix+'-heal':'heal',energy=prefix?prefix+'-energy':'energy',precise=['Rogue','Ranger','Robin','Bruno','Samaira'].includes(unit.classId),caster=root.RemnantRules.effectiveStat(unit,'innerPower')>root.RemnantRules.effectiveStat(unit,'strength'),food=precise?(level>=30?'pepper-fish':'grilled-skewers'):caster?(level>=30?'honey-chicken':'cabbage-chicken'):(level>=30?'roasted-meat':'vegetable-stew'),guard=level>=30?'fried-cabbage':'stir-fried-greens',foods=level>=15?[food,guard]:[null,null];return {level,itemLoadout:[heal,energy,...foods],consumables:{[heal]:CONSUMABLE_LIMIT,[energy]:CONSUMABLE_LIMIT,...Object.fromEntries(foods.filter(Boolean).map(id=>[id,CONSUMABLE_LIMIT]))}};}
 // Both teammates share these per-item counters. Legacy saves only tracked category totals.
 function consumableUses(match,rival=false){
  if(!match)return {};const key=rival?'rivalItemUses':'itemUses';
@@ -34654,7 +34701,7 @@ function castContextText(){
  if(skill.psychicPincer&&Y.isPincer(hero,pending.target,combatContext))return [skill.icon,'KẸP KIẾM · Chắc chắn trúng · Bỏ qua 25% Giáp · '+skill.cost+' Năng lượng.'];
  if(damageTypeOf(skill)&&skill.kind!=='trap'){const ranges=targets.map(t=>previewDamage(skill,t));const damageLabel=skill.returningBlade||skill.fleurTwin&&globalThis.RemnantTide.mark(hero,pending.target)?'tổng sát thương trước chí mạng nếu cả hai nhát trúng':'sát thương trước chí mạng';return [skill.icon,`${targets.length} mục tiêu${skill.radius?` · R: ${skill.radius} m`:skill.shape?` · ${skill.shape==='line'?'Đường thẳng':skill.shape==='semicircle'?'Hình bán nguyệt':'Hình nón'}`:''}${ranges.length?` · ${Math.min(...ranges.map(r=>r.min))}–${Math.max(...ranges.map(r=>r.max))} ${damageLabel}`:''} · ${C.skillCost(hero,skill)} năng lượng.`];}
  if(skill.summon)return [skill.icon,`Triệu hồi Quỷ Cẩu tại vị trí đã chọn · Tồn tại ${skill.summon.turns} lượt · ${skill.cost} Năng lượng.`];
- if(skill.activation==='item'){const detail=skill.food?E.FOODS[skill.itemId]?.description:skill.healing?`Hồi ${skill.healing.min}–${skill.healing.max} Máu.`:skill.manaRestore?`Khôi phục ${skill.manaRestore.min}–${skill.manaRestore.max} Năng lượng.`:`Sử dụng ${skill.name}.`;return [skill.icon,`${detail} · Bonus Action.`];}
+ if(skill.activation==='item'){const detail=skill.food?E.FOODS[skill.itemId]?.description:skill.healing||skill.manaRestore?`Hồi phục ${E.potionEffect(skill)}.`:`Sử dụng ${skill.name}.`;return [skill.icon,`${detail} · Bonus Action.`];}
  return [skill.icon,`${skillInfo(skill,hero,pending.target)} · ${C.skillCost(hero,skill)} năng lượng.`];}
  return [skill.icon,skill.kind==='move'?`Chọn điểm trống · Còn ${hero.move.toFixed(1)} m.`:['area','trap','zone','dash'].includes(skill.kind)?`Chọn vị trí hoặc hướng trong ${skill.dash?R.formatDashRange(skill.range):skill.range} m.`:`Chọn mục tiêu trong ${skill.range} m.`];
 }
