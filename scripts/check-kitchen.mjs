@@ -71,3 +71,17 @@ for(const [zoneId,types]of Object.entries(K.gather)){
  }
 }
 console.log('Kitchen: 100 atlas cells, 12 preparations, 56 meals, unlocks, inventory and harvest sites passed.');
+
+for(const seed of [0,1,23,75,111,981]){
+ for(const id of ['abandoned-factory','abandoned-factory-depths','abandoned-factory-control']){
+  assert.equal(W.getZone({zoneId:id,seeds:{[id]:seed}}).resources.length,0,id);
+ }
+ for(const [id,lo,hi]of [['mawles-cave',2,3],['mawles-cave-depths',6,9]]){
+  const {resources}=W.getZone({zoneId:id,seeds:{[id]:seed}});
+  assert.ok(resources.length>=lo&&resources.length<=hi&&resources.every(r=>r.type==='copper'),id);
+ }
+}
+assert.ok(K.gather.mawles.includes('honey')&&K.gather.veyrath.includes('cress'));
+for(const [id,g]of Object.entries(K.gates))if(g.material){
+ assert.ok(g.zones.some(zoneId=>W.getZone({zoneId}).resources.some(r=>r.type===g.material)),id);
+}

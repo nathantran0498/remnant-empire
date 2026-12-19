@@ -24,9 +24,9 @@ for(const classId of Object.keys(R.CLASSES)){
   const common=P.standardItems().find(i=>i.rarity==='Common'&&i.requiredLevel===level&&i.slot===slot
    &&i.classes.includes(classId)&&Object.keys(old.primary).every(k=>k in i.primary));
   assert.ok(common);
-  assert.deepEqual(plain(offer.primary),Object.fromEntries(Object.entries(common.primary).map(([k,v])=>[k,R.round2(v*1.52)])));
+  assert.deepEqual(plain(offer.primary),Object.fromEntries(Object.entries(common.primary).map(([k,v])=>[k,P.RATE_KEYS.has(k)?Math.round(v*1.52*10)/10:Math.round(v*1.52)])));
   for(const [key,value] of Object.entries(offer.primary)){
-   const label=String(value).replace('.',',')+(P.RATE_KEYS.has(key)?'%':'');
+   const label=P.RATE_KEYS.has(key)?value.toFixed(1)+'%':String(value);
    assert.ok(Q.gearHTML(offer,{preview:true}).includes('<b>+'+label+'</b>'));
   }
   assert.deepEqual(plain(Q.tombExchangeRequirements(offer)),[
@@ -53,6 +53,12 @@ for(const classId of Object.keys(R.CLASSES)){
   const result=Q.exchangeTombGear(p,offer.id,()=>.25,second.id);
   assert.equal(result.baseId,offer.id);
   assert.equal(result.affixes.length,4);
+  for(let n=1;n<=12;n++){
+   const upgraded=P.enhancedItem(result.id+'~enh-1-'+n);
+   assert.deepEqual(upgraded.primary,Q.enhancementPreview(result,n).primary);
+   for(const [k,v]of Object.entries(upgraded.primary))assert.ok(Number.isInteger(v*(P.RATE_KEYS.has(k)?10:1)));
+   assert.deepEqual(upgraded.affixes,result.affixes);
+  }
   assert.ok(result.special);
   assert.equal(p.gearCounts[first.id],1);
   assert.ok(!p.gearCounts[second.id]);

@@ -8,7 +8,7 @@ const plans=[
  [[5,150,1,1],[15,250,2,2],[25,500,3,2],[35,850,3,4],[45,1200,4,2],[55,1675,4,4],[65,2250,5,2]]
   .map(([level,relz,tier,amount])=>cost(level,relz,['hide',tier,amount],['gem',tier,amount]))
 ];
-const crown={foxMissingRatio:.0025,foxMinimum:1};
+const crown={foxMissingRatio:.0025,foxMinimum:1,foxBypass:.0025};
 const sets={
  anastasia:[
   ['Dây Chuyền Ma Mị',{innerPower:2.5},{internalEnergy:.4}],
@@ -63,7 +63,7 @@ const sets={
  irisha:[
   ['Hồ Ly Pháp Cầu',{innerPower:2.5,accuracy:2.5}],
   ['Môn Đồ Sekhmet',{armor:1,magicResist:2.5}],
-  ['Vương Miện Nữ Hồ',null,null,crown,r=>`Mỗi lượt, Hoả Hồ gây thêm sát thương bằng ${R.round2(r*crown.foxMissingRatio*100)}% Máu đã mất của mục tiêu. Tăng ${r*crown.foxMinimum} Sát thương Phép tối thiểu.`]
+  ['Vương Miện Nữ Hồ',null,null,crown,r=>`Mỗi lượt, Hoả Hồ gây thêm sát thương bằng ${R.round2(r*crown.foxMissingRatio*100)}% Máu đã mất của mục tiêu. Tăng ${r*crown.foxMinimum} Sát thương Phép tối thiểu và bỏ qua thêm ${R.round2(r*crown.foxBypass*100)}% Kháng Phép của mục tiêu.`]
  ]
 };
 const itemsByOwner=Object.fromEntries(Object.entries(sets).map(([owner,defs],row)=>[

@@ -1084,6 +1084,12 @@ main#battle-view{height:auto;min-height:0;padding-top:12px;padding-bottom:10px}
 .world-dialog-portrait:has(.arragona-portrait){width:88px;height:88px;aspect-ratio:1;flex-shrink:0;overflow:hidden;border-radius:9px;border:1px solid #b49b63;background:#253a2b;box-shadow:0 4px 15px #07171033}
 .world-dialog-portrait>.actor-art{display:block;width:100%;height:100%;object-fit:cover}
 .actor-art.npc-square-portrait{background:none;overflow:hidden}
+.item-art.item-material-art{--gem-tone:#838689;overflow:hidden;background:radial-gradient(ellipse at 50% 54%,var(--gem-tone),#14191e 93%);box-shadow:inset 0 0 0 1px #fff2}
+.item-material-art[data-grade=Uncommon]{--gem-tone:#268456}
+.item-material-art[data-grade=Rare]{--gem-tone:#245eae}
+.item-material-art[data-grade=Epic]{--gem-tone:#8047ab}
+.item-material-art[data-grade=Legendary]{--gem-tone:#b36120}
+.item-material-art>svg{display:block;width:100%;height:100%;overflow:hidden;transform:scale(.92)}
 .item-art.item-cooking-art{background:none;overflow:hidden}.item-cooking-art>svg{display:block;width:100%;height:100%;overflow:hidden}
 .preparation-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:22px}
 .preparation-heading h2{margin:6px 0 0}

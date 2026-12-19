@@ -10,11 +10,11 @@ globalThis.RemnantCompanionStories={
  ]},
  bruno:{name:'Món nợ của cả phố',scenes:[
   ['Lính áp tải','Canh chừng cái rương. Cả khu phố nợ ông chủ đấy.','mist',.52,.57],
-  ['Bruno','Cả phố cơ à? Vậy thì đáng để ta xuống tận nơi.','wind',.52,.43],
-  ['Bruno','Mượn chìa một lát nhé. Trả anh cái đẹp hơn.','wind',.48,.53],
-  ['Bruno','Chà. Toàn giấy nợ… Cả tên mẹ ta cũng ở đây.','fire',.51,.57],
-  ['Bruno','Sáng mai, cả phố sẽ được ngủ nướng.','fire',.46,.55],
-  ['Bruno','Còn ngươi, cầm lấy. Kho vàng ở ngay bên cạnh!','wind',.52,.41]
+  ['Bruno de la Fluente','Cả phố cơ à? Vậy thì đáng để ta xuống tận nơi.','wind',.52,.43],
+  ['Bruno de la Fluente','Mượn chìa một lát nhé. Trả anh cái đẹp hơn.','wind',.48,.53],
+  ['Bruno de la Fluente','Chà. Toàn giấy nợ… Cả tên mẹ ta cũng ở đây.','fire',.51,.57],
+  ['Bruno de la Fluente','Sáng mai, cả phố sẽ được ngủ nướng.','fire',.46,.55],
+  ['Bruno de la Fluente','Còn ngươi, cầm lấy. Kho vàng ở ngay bên cạnh!','wind',.52,.41]
  ]},
  carlia:{name:'Nhịp phách còn thiếu',scenes:[
   ['Chủ quán','Đêm ấy mưa to. Đoàn lính về muộn mất một ngày.','rain',.43,.5],

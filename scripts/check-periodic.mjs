@@ -12,7 +12,7 @@ function fight(pen=0,def=100){
 const expected=(raw,type,mr)=>Math.max(1,Math.floor(raw*(type==='physical'?200/(200+mr):raw/(raw+mr))+1e-9));
 const cases=[
  ['burn','magic',150,.2],['bleed','physical',150,.2],['poison','magic',30,.25],
- ['soulFire','magic',190,.25],['foxFire','magic',60,.2]
+ ['soulFire','magic',190,.25],['foxFire','magic',90,.2]
 ];
 for(const [id,type,raw,bypass] of cases)for(const defense of [0,100])for(const pen of [0,15,90]){
  const {s,t,ctx,hits}=fight(pen,defense);

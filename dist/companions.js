@@ -6,7 +6,7 @@ const CATALOG={
  anastasia:{id:'anastasia',name:'Anastasia Le Fay',role:'THUẬT NỮ TÂM LINH',icon:'◈',color:'#99baff',portrait:'assets/companion-anastasia.webp',base:{strength:1,innerPower:13,armor:7,magicResist:10,health:62,energy:40,internalEnergy:4,accuracy:16,evasion:14,agility:11,speed:6,critChance:5,critDamage:125,damageReduction:0,omniVamp:0},growth:{"strength":0,"innerPower":2,"armor":1.05,"magicResist":1.45,"health":6.5,"energy":3.5,"internalEnergy":0.2,"accuracy":1.1,"evasion":0.9,"agility":0.35}},
  cynthia:{id:'cynthia',name:'Cynthia Aphelion',role:'HẠT SƯ KIÊU NỮ',icon:'♧',color:'#c6adff',portrait:'assets/companion-cynthia.webp',base:{strength:12,innerPower:4,armor:9,magicResist:9,health:70,energy:45,internalEnergy:4,accuracy:16,evasion:8,agility:11,speed:6,critChance:5,critDamage:125,damageReduction:0,omniVamp:0},growth:{"strength":2.4,"innerPower":0.65,"armor":1.7,"magicResist":1.7,"health":7.5,"energy":2.7,"internalEnergy":0.25,"accuracy":1.15,"evasion":0.65,"agility":0.4}},
  fleurdelys:{id:'fleurdelys',name:'Fleurdelys',role:'VŨ PHONG THẦN TỶ',icon:'≈',color:'#8bdde8',portrait:'assets/companion-fleurdelys.webp',base:{strength:4,innerPower:10,armor:9,magicResist:11,health:69,energy:40,internalEnergy:4,accuracy:15,evasion:9,agility:11,speed:6.5,critChance:5,critDamage:125,damageReduction:0,omniVamp:0},growth:{"strength":0.85,"innerPower":1.85,"armor":1.4,"magicResist":1.7,"health":7,"energy":3,"internalEnergy":0.25,"accuracy":1.05,"evasion":0.75,"agility":0.4}},
- bruno:{id:'bruno',name:'Bruno',role:'ĐẠO CHÍCH KIÊU NGẠO',icon:'⚔',color:'#d7b579',portrait:'assets/companion-bruno.webp',base:{strength:14,innerPower:1,armor:7,magicResist:7,health:60,energy:40,internalEnergy:4,accuracy:19,evasion:16,agility:14,speed:6.5,critChance:5,critDamage:125,damageReduction:0,omniVamp:0},growth:{"strength":2.1,"innerPower":0,"armor":1.2,"magicResist":1.2,"health":6.5,"energy":2.8,"internalEnergy":0.25,"accuracy":1.2,"evasion":0.95,"agility":0.5}},
+ bruno:{id:'bruno',name:'Bruno de la Fluente',role:'ĐẠO CHÍCH KIÊU NGẠO',icon:'⚔',color:'#d7b579',portrait:'assets/companion-bruno.webp',base:{strength:14,innerPower:1,armor:7,magicResist:7,health:60,energy:40,internalEnergy:4,accuracy:19,evasion:16,agility:14,speed:6.5,critChance:5,critDamage:125,damageReduction:0,omniVamp:0},growth:{"strength":2.1,"innerPower":0,"armor":1.2,"magicResist":1.2,"health":6.5,"energy":2.8,"internalEnergy":0.25,"accuracy":1.2,"evasion":0.95,"agility":0.5}},
  carlia:{id:'carlia',name:'Carlia Toccata',role:'TIẾNG ĐÀN MỘNG MƠ',icon:'♫',color:'#e5ca7c',portrait:'assets/companion-carlia.webp',base:{strength:1,innerPower:11,armor:6,magicResist:14,health:60,energy:42,internalEnergy:4.5,accuracy:16,evasion:10,speed:6.5,agility:10,critChance:5,critDamage:125,damageReduction:0,omniVamp:0},growth:{"strength":0,"innerPower":1.95,"armor":0.9,"magicResist":2.15,"health":6.5,"energy":3.4,"internalEnergy":0.25,"accuracy":1.1,"evasion":0.6,"agility":0.35}},
  samaira:{"id":"samaira","name":"Samaira Raven","role":"BÔNG HỒNG TỬ THẦN","color":"#7be0e1","portrait":"assets/companion-samairaportrait.png","base":{"strength":14,"innerPower":1,"armor":10,"magicResist":11,"health":66,"energy":35,"internalEnergy":4,"accuracy":20,"evasion":12,"speed":6.5,"agility":11,"critChance":5,"critDamage":125,"damageReduction":0,"omniVamp":0},"growth":{"strength":2.1,"innerPower":0,"armor":1.5,"magicResist":1.55,"health":7,"energy":2.7,"internalEnergy":0.25,"accuracy":1.15,"evasion":0.6,"agility":0.4}},
  sativa:{"id":"sativa","name":"Sativa Somniferum","role":"DƯỢC SƯ KỲ BÍ","icon":"✧","color":"#7cddaf","portrait":"assets/companion-sativaportrait.png","base":{"strength":1,"innerPower":15,"armor":7,"magicResist":13,"health":65,"energy":54,"internalEnergy":4.25,"accuracy":16,"evasion":10,"speed":6,"agility":10,"critChance":5,"critDamage":125,"damageReduction":0,"omniVamp":0,"magicPenetration":0},"growth":{"strength":0,"innerPower":2.4,"armor":1.1,"magicResist":1.9,"health":7,"energy":3.2,"internalEnergy":0.3,"accuracy":1.2,"evasion":0.65,"agility":0.35}},
@@ -128,7 +128,7 @@ const LV30_SKILLS=[
  ['carlia','lifeline','Hòa Tấu Hộ Mệnh',r=>({kind:'buff',range:4,type:'bonus',cost:55,cd:6,buffs:[{type:'lifelineSong',turns:2,flat:8+2*r,ratio:.04}]})],
  ['fleurdelys','tidewind','Phong Triều Luân Chuyển',r=>({kind:'area',range:2.8,shape:'cone',length:2.8,angle:65*Math.PI/180,cost:52,cd:4,element:'wind',...fleurStrike(18+2*r,22+2*r,r+1,1.025+.025*Math.floor(r/3),.7),waterMarkBonus:markRange(6+3*r,10+3*r,.4+.025*r),waterMarkCap:2,markShield:6+4*r,markShieldHealth:.05,markShieldTurns:2})],
  ['robin','bloodseal','Kết Ấn Huyết Ảnh',r=>({kind:'enemy',range:1.5,cost:46,cd:4,...physical(7+r,11+r,.45+.025*r),strikes:2,bloodSeal:{threshold:.25,bonus:.15+.025*r}})],
- ['samaira','hunt-order','Lệnh Săn Hồn',r=>({kind:'enemy',range:4.5,cost:52,cd:4,...physical(10+3*r,15+3*r,1.05),houndOrder:{range:2.5,scale:.45+.025*r}})],
+ ['samaira','hunt-order','Lệnh Săn Hồn',r=>({kind:'enemy',range:4.5,cost:52,cd:4,...physical(10+3*r,15+3*r,1.05),houndOrder:{range:4,scale:.5}})],
  ['sativa','spore-transfer','Vân Nấm Chuyển Độc',r=>({kind:'enemy',range:4.5,cost:52,cd:4,...mindStrike(10+2*r,14+2*r,1.05),sporeTransfer:{radius:1.8,targets:2,chance:50+5*r}})],
  ['wrathnar','vanguard','Thệ Ước Tiên Phong',r=>({kind:'buff',range:3,type:'bonus',cost:46,cd:4,buffs:[{type:'vanguardOath',turns:2,range:3,ratio:.20+.025*r,shield:10+3*r,shieldRatio:.05}]})],
  ['zagreus','storm-ring','Lôi Đài Dẫn Phong',r=>({kind:'area',range:3.5,radius:1.8,cost:45,cd:4,stormRing:{turns:2,base:10+3*r,scale:.75,slow:.25}})]
@@ -184,9 +184,9 @@ const ROBIN_EXTRA_NODES=[
 ].map((n,index)=>({...n,ownerId:'robin',robinExpansion:true,icon:'◈',activation:n.activation||'active',art:{atlas:'robin-extra',index,rows:2},prereqs:[]}));
 const SAMAIRA_EXTRA_NODES=[
  {id:'samaira-guide',name:'Dẫn Hồn Đạn',level:35,get:r=>({kind:'enemy',range:4.5,cost:57,cd:4,...physical(17+3*(r-1),22+3*(r-1),1.05+.025*Math.floor((r-1)/2)),samairaGuide:{accuracy:8+2*(r-1),min:10+2*(r-1),max:14+2*(r-1),scale:.25+.025*(r-1),shieldFlat:8+2*(r-1),health:.04+.005*(r-1)}})},
- {id:'samaira-hunt',name:'Liệp Tức',level:40,activation:'passive',get:r=>({cd:6,passive:{soulHunt:{chance:25+5*(r-1),health:.03+.005*(r-1),fireChance:20+5*(r-1)}}})},
+ {id:'samaira-hunt',name:'Liệp Tức',level:40,activation:'passive',get:r=>({cd:6,passive:{soulHunt:{chance:25+5*(r-1),health:(6+(r-1))/100,fireChance:20+5*(r-1)}}})},
  {id:'samaira-landing',name:'Cường Khuyển Hạ Thân',level:45,get:r=>({kind:'area',range:3+.25*(r-1),radius:2,cost:63,cd:6,...physical(36+3*(r-1),41+3*(r-1),1.05+.025*Math.floor((r-1)/2)),samairaLanding:true,slowChance:30+5*(r-1)})},
- {id:'samaira-cross',name:'Giao Tuyến Kinh Hoàng',level:50,get:r=>({kind:'enemy',range:4.5,cost:69,cd:6,...physical(43+3*(r-1),48+3*(r-1),1.05+.025*Math.floor((r-1)/2)),samairaCross:{penetration:15+2.5*(r-1),chance:25+5*(r-1),scale:.55+.025*(r-1)}})},
+ {id:'samaira-cross',name:'Giao Tuyến Kinh Hoàng',level:50,get:r=>({kind:'enemy',range:4.5,cost:69,cd:6,...physical(43+3*(r-1),48+3*(r-1),1.05+.025*Math.floor((r-1)/2)),samairaCross:{range:4,penetration:15+2.5*(r-1),chance:25+5*(r-1),scale:.5}})},
  {id:'samaira-oath',name:'Thệ Ước Xuất Hồn',level:55,activation:'passive',get:r=>({passive:{soulOath:{crit:8+r-1,agility:5+r-1}}})},
  {id:'samaira-bind',name:'Dương Gian Trói Buộc',level:60,get:r=>({kind:'buff',range:4.5,type:'bonus',cost:76,cd:6,samairaBind:{flat:12+2*(r-1),ratio:.15+.025*(r-1)}})},
  {id:'samaira-final',name:'Liệp Hồn Kết Kích',level:65,get:r=>({kind:'enemy',range:4.5,cost:84,cd:8,...physical(62+3*(r-1),67+3*(r-1),1.05+.025*Math.floor((r-1)/2)),samairaFinal:.2+.025*(r-1)})}
@@ -315,7 +315,7 @@ function basic(id='samaira',rank=1,raw=false){
  if(id==='fleurdelys')skill.waterMarkBonus={innerPower:.35+.025*step};
  if(id==='robin')skill.robinBleed=10+2.5*step;
  if(id==='carlia')skill.energyRefrain={chance:CARLIA_ENERGY_RESTORE.chance+CARLIA_ENERGY_RESTORE.perRank*step,missingRatio:CARLIA_ENERGY_RESTORE.missingRatio};
- if(id==='irisha')skill.foxFire={chance:30+5*step,missingRatio:.05,scale:.1};
+ if(id==='irisha')skill.foxFire={chance:30+5*step,missingRatio:.075,scale:.15};
  if(id==='sativa')skill.mutantPoison=MUTANT_POISON;
  if(id==='zagreus')skill.electricCharge=ELECTRIC_CHARGE;
  return raw?skill:root.RemnantBalance?.applySkill('c/'+id+'/attack',r,skill)||skill;
@@ -460,10 +460,9 @@ function basicPassiveHit(source,target,ctx,castState,random,skill){
 }
 function houndFollowUp(source,skill,target,ctx){
  if(!skill.houndOrder||target.hp<=0||source.hp<=0)return null;
- const dog=battleUnits(ctx).find(u=>u.summonerId===source.id&&u.species==='soulHound'&&u.hp>0&&distance(u,target)<=skill.houndOrder.range+1e-9&&(!ctx.lineClear||ctx.lineClear(u,target)));
- if(!dog)return null;
- const n=R.effectiveStat(source,'strength')*skill.houndOrder.scale;
- const pounce={...physical(n,n,0),id:'samaira-commanded-pounce',name:'Vồ Săn Hồn',kind:'enemy',activation:'active',type:'action'};
+ const dog=root.RemnantSamaira.dogOf(source,ctx);
+ if(!dog?.basic?.physical||distance(dog,target)>skill.houndOrder.range+1e-9||ctx.lineClear?.(dog,target)===false)return null;
+ const pounce={...root.RemnantSamaira.pounceDamage(dog,target,skill.houndOrder.scale),id:'samaira-commanded-pounce',name:'Vồ Săn Hồn',kind:'enemy',activation:'active',type:'action'};
  showSkillEffect(ctx,pounce,dog,target,'travel');
  return C.attack(dog,target,pounce,ctx,{reaction:true});
 }
@@ -551,7 +550,7 @@ function skillBody(skill,stats,target=null){
  if(skill.psychicSever)clauses.push(`Tiêu hao ${ref('psychicSword')} để quét từ Cynthia tới kiếm. Chỉ các kẻ địch nằm dọc đoạn nối chịu đòn.`);
  if(skill.markShield)clauses.push(`Kích hoạt tối đa ${skill.waterMarkCap} ${ref('waterMark')}. Mỗi lần kích hoạt tạo ${R.skillValue('shield',Math.floor(markShieldAmount(stats,skill)+1e-9))} ${ref('shield')} trong ${skill.markShieldTurns} lượt cho đồng đội gần Fleurdelys nhất.`);
  if(skill.bloodSeal)clauses.push(`Nếu nhát đầu trúng và mục tiêu còn dưới ${pct(skill.bloodSeal.threshold)}% Máu khi trúng nhát thứ hai, gây thêm ${pct(skill.bloodSeal.bonus)}% sát thương.`);
- if(skill.houndOrder)clauses.push(`Khi bắn trúng và Quỷ Cẩu cách mục tiêu tối đa ${skill.houndOrder.range} m, nó vồ thêm một nhát, gây <b>${Math.floor(R.effectiveStat(stats,'strength')*skill.houndOrder.scale)} sát thương Vật lý</b>.`);
+ if(skill.houndOrder)clauses.push(`Khi bắn trúng và Quỷ Cẩu cách mục tiêu tối đa ${skill.houndOrder.range} m, nó vồ thêm một nhát, gây <b>${pct(skill.houndOrder.scale)}% sát thương Vật lý cơ bản của Quỷ Cẩu</b> theo bậc Triệu Hồi Quỷ Cẩu.`);
  if(skill.sporeTransfer)clauses.push(`Đánh trúng địch đang chịu ${ref('sativaCurse')} hoặc ${ref('parasite')} của Sativa: ${skill.sporeTransfer.chance}% xác suất gây ${ref('poison')} trong 1 lượt cho từng mục tiêu trong tối đa 2 kẻ địch gần nhất trong 1.8 m.`);
  if(oath)clauses.push(`Bảo hộ đồng đội bằng ${ref('vanguardOath')} trong ${oath.turns} lượt. Khi đồng đội trong 3 m nhận sát thương, chuyển ${pct(oath.ratio)}% sát thương sau phòng thủ sang Wrathnar.<br>Anh nhận ${R.skillValue('shield',Math.floor(oath.shield+oath.shieldRatio*(stats.maxhp||stats.health||0)))} ${ref('shield')} trong 1 lượt. Chỉ kích hoạt một lần.`);
  if(skill.stormRing){

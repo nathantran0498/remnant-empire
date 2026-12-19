@@ -165,7 +165,7 @@ function resolve(spec){
  const e={...base,...(typeof spec==='string'?{}:spec),type:id};
  // Shared damage rules supersede old per-skill and saved damage overrides.
  if(base.bypass){
-  e.bypass=base.bypass;
+  e.bypass=id==='foxFire'&&e.foxBypass?{magic:base.bypass.magic+e.foxBypass}:base.bypass;
   e.damageType=base.damageType;
   // Before innerScale was added, snapshots used a health-only poison.
   if(id==='mutantPoison'&&spec.innerScale==null)e.healthRatio=base.healthRatio;
@@ -181,14 +181,13 @@ function resolve(spec){
  return e;
 }
 const GENERAL={
- foxFire:'Đầu lượt chịu Sát thương Phép theo Máu đã mất, tối thiểu theo Nội lực của Irisha. Bỏ qua '+pct(D.foxFire.bypass.magic)+' Kháng Phép.',
  foxSteps:'Mỗi mét di chuyển có xác suất chịu Sát thương Phép từ Irisha. Không tính dịch chuyển tức thời.',
  foxCharm:'Không thể chọn trực tiếp Irisha để tấn công. Đòn diện rộng vẫn có thể trúng cô.',
  foxBlessing:'Hồi Máu đầu lượt và tăng sát thương lên kẻ địch có Hoả Hồ.',
  foxSpirit:'Tăng 1 Nội năng mỗi lớp, tối đa 3 lớp.',
  foxFocus:'Tăng Chính xác đến hết trận mỗi khi địch mang Hoả Hồ bị hạ.',
  foxAura:'Tăng Hút máu toàn phần khi đứng trong phạm vi 3,5 m quanh Irisha.',
- zagCharge:'Tối đa 6 lớp riêng theo Zagreus. Mỗi lớp có sẵn gây thêm ST Phép theo Máu tối đa của địch khi chính người đặt đánh trúng.',zagRing:'Tăng Sức mạnh. Lần tấn công trực tiếp kế tiếp trúng đặt đủ sáu lớp lên các địch trúng rồi tiêu buff.',zagField:'Vùng đánh hai nhịp. Zagreus đứng trong vùng được thêm ST Phép khi trực tiếp đánh trúng.',zagChain:'Đòn trực tiếp đơn mục tiêu trúng nối điện tối đa hai địch khác, hụt dừng đường điện.',zagStorm:'Bão theo người, mỗi địch kiểm tra một lần mỗi chu kỳ Zagreus.',zagMagnet:'Được di chuyển trong 1.5m quanh mốc, không thể ra khỏi vòng. Phá mốc giải liên kết.',wrathStand:'Tăng Giáp, Kháng phép và hồi Máu nhận vào.',wrathLine:'Miễn kéo, đẩy và đổi vị trí cưỡng bức từ địch, kể cả khi khiên đã vỡ.',wrathDread:'Giảm sát thương của đòn trực tiếp kế tiếp trúng đồng minh khác của Wrathnar rồi tiêu dấu.',wrathMight:'Tăng phòng thủ và Né tránh. Đánh trúng tạo các lớp khiên cho đồng minh gần bên.',sativaSeal:'Địch mang Nguyền Rủa của Sativa đánh mất Máu: tiêu ấn để phản sát thương Phép, kiểm tra tái áp Nguyền Rủa rồi cấp Khiên Ảo.',sativaReanimation:'Đồng minh hồi sinh có lượt riêng và có thể được điều khiển. Tồn tại ba lượt của bản thân, không thể hồi sinh lại.',soulGuide:'Đòn trực tiếp của phe đặt dấu được thêm Chính xác. Trúng tiêu dấu, gây thêm sát thương Vật lý và cấp Khiên Ảo cho người kích.',soulHunt:'Samaira đặt thì Quỷ Cẩu kích; Quỷ Cẩu đặt thì Samaira kích. Trúng tiêu dấu, gây sát thương Phép theo Máu tối đa và kiểm tra Lửa Hồn.',soulOath:'Tăng Tỉ lệ chí mạng và Nhanh nhẹn sau khi Quỷ Cẩu bị hạ hoặc hết thời hạn.',robinEscape:'Tăng Né tránh đến đầu lượt Robin kế tiếp.',robinBreath:'Tăng Sức mạnh sau khi Đoạt Tức gây Giải Giới thành công.',robinShadow:'Sao chép một đòn trực tiếp mỗi lượt từ vị trí bóng vào cùng đích trong tầm.',robinPursuit:'Tăng Xuyên Giáp của đòn Vật lý trực tiếp lên mục tiêu đã chọn đến hết lượt.',tideWave:'Tăng Nội lực và Tỉ lệ chí mạng. Có Khiên Ảo khi nhận buff sẽ nhận hiệu quả gấp đôi trong cả thời hạn.',tideUndertow:'Giảm hồi Máu nhận vào, Khiên Ảo mới, Tốc độ và Né tránh; không ảnh hưởng Khiên đang có.',tideAccord:'Đòn trực tiếp đánh trúng đặt hoặc nổ Thủy Ấn của Fleurdelys, mỗi mục tiêu một lần mỗi chiêu.',swordWard:'Giảm sát thương nhận cho đồng minh đang đứng trong vùng quanh Tâm Kiếm.',spatialThread:'Tơ nối hai nguồn. Địch đầu tiên đi qua chịu đòn Phép và có thể bị Làm Chậm; sau đó tơ hồi lại.',lionPrideRest:'Nội tại đang hồi sau khi Kiếm Sư Kiêu Hãnh kết thúc.',lionPride:'Tăng Tỉ lệ chí mạng và Sát thương chí mạng sau khi kỹ năng đổi vị trí Tâm Kiếm.',lionFist:'Đòn trực tiếp đánh trúng gây thêm sát thương Phép theo Máu tối đa mục tiêu.',goldMane:'Tăng Giáp và Kháng phép. Bị đánh mất Máu khi gần Tâm Kiếm có cơ hội hồi Năng lượng.',
+ zagCharge:'Tối đa 6 lớp riêng theo Zagreus. Mỗi lớp có sẵn gây thêm ST Phép theo Máu tối đa của địch khi chính người đặt đánh trúng.',zagRing:'Tăng Sức mạnh. Lần tấn công trực tiếp kế tiếp trúng đặt đủ sáu lớp lên các địch trúng rồi tiêu buff.',zagField:'Vùng đánh hai nhịp. Zagreus đứng trong vùng được thêm ST Phép khi trực tiếp đánh trúng.',zagChain:'Đòn trực tiếp đơn mục tiêu trúng nối điện tối đa hai địch khác, hụt dừng đường điện.',zagStorm:'Bão theo người, mỗi địch kiểm tra một lần mỗi chu kỳ Zagreus.',zagMagnet:'Được di chuyển trong 1.5m quanh mốc, không thể ra khỏi vòng. Phá mốc giải liên kết.',wrathStand:'Tăng Giáp, Kháng phép và hồi Máu nhận vào.',wrathLine:'Miễn kéo, đẩy và đổi vị trí cưỡng bức từ địch, kể cả khi khiên đã vỡ.',wrathDread:'Giảm sát thương của đòn trực tiếp kế tiếp trúng đồng minh khác của Wrathnar rồi tiêu dấu.',wrathMight:'Tăng phòng thủ và Né tránh. Đánh trúng tạo các lớp khiên cho đồng minh gần bên.',sativaSeal:'Địch mang Nguyền Rủa của Sativa đánh mất Máu: tiêu ấn để phản sát thương Phép, kiểm tra tái áp Nguyền Rủa rồi cấp Khiên Ảo.',sativaReanimation:'Đồng minh hồi sinh có lượt riêng và có thể được điều khiển. Tồn tại ba lượt của bản thân, không thể hồi sinh lại.',soulGuide:'Đòn trực tiếp của phe đặt dấu được thêm Chính xác. Trúng tiêu dấu, gây thêm sát thương Vật lý và cấp Khiên Ảo cho người kích.',soulHunt:'Samaira đặt thì Quỷ Cẩu kích; Quỷ Cẩu đặt thì Samaira kích. Đòn trúng tiêu dấu, gây sát thương Phép theo Máu đã mất trước đòn đánh và có thể gây Lửa Hồn.',soulOath:'Tăng Tỉ lệ chí mạng và Nhanh nhẹn sau khi Quỷ Cẩu bị hạ hoặc hết thời hạn.',robinEscape:'Tăng Né tránh đến đầu lượt Robin kế tiếp.',robinBreath:'Tăng Sức mạnh sau khi Đoạt Tức gây Giải Giới thành công.',robinShadow:'Sao chép một đòn trực tiếp mỗi lượt từ vị trí bóng vào cùng đích trong tầm.',robinPursuit:'Tăng Xuyên Giáp của đòn Vật lý trực tiếp lên mục tiêu đã chọn đến hết lượt.',tideWave:'Tăng Nội lực và Tỉ lệ chí mạng. Có Khiên Ảo khi nhận buff sẽ nhận hiệu quả gấp đôi trong cả thời hạn.',tideUndertow:'Giảm hồi Máu nhận vào, Khiên Ảo mới, Tốc độ và Né tránh; không ảnh hưởng Khiên đang có.',tideAccord:'Đòn trực tiếp đánh trúng đặt hoặc nổ Thủy Ấn của Fleurdelys, mỗi mục tiêu một lần mỗi chiêu.',swordWard:'Giảm sát thương nhận cho đồng minh đang đứng trong vùng quanh Tâm Kiếm.',spatialThread:'Tơ nối hai nguồn. Địch đầu tiên đi qua chịu đòn Phép và có thể bị Làm Chậm; sau đó tơ hồi lại.',lionPrideRest:'Nội tại đang hồi sau khi Kiếm Sư Kiêu Hãnh kết thúc.',lionPride:'Tăng Tỉ lệ chí mạng và Sát thương chí mạng sau khi kỹ năng đổi vị trí Tâm Kiếm.',lionFist:'Đòn trực tiếp đánh trúng gây thêm sát thương Phép theo Máu tối đa mục tiêu.',goldMane:'Tăng Giáp và Kháng phép. Bị đánh mất Máu khi gần Tâm Kiếm có cơ hội hồi Năng lượng.',
  mutantPoison:'Đầu lượt chịu Sát thương Phép theo Máu tối đa và Nội lực của Sativa. Bỏ qua '+pct(D.mutantPoison.bypass.magic)+' Kháng Phép. Thêm tầng làm mới thời hạn.',
  electricCharge:'Tăng sát thương Phép khi đánh trúng theo số lớp và Máu tối đa của địch. Đòn trúng thêm lớp và làm mới thời lượng.',
  lifelineSong:'Hồi Máu khi đồng đội được liên kết sống sót sau một đòn đánh.',vanguardOath:'Wrathnar gánh một phần sát thương nhận vào thay cho đồng đội ở gần.',stormRing:'Vùng sấm sét đánh kẻ địch bị đẩy hoặc kéo qua rìa.',
@@ -223,7 +222,9 @@ Object.assign(GENERAL,{
  nightmareVessel:'Nhận một phần sát thương của Anastasia sau giảm trừ và Khiên Ảo. Phần chuyển không giảm trừ hoặc hấp thụ lần hai.',
  nightmareLink:'Chuyển một phần sát thương sau Khiên Ảo sang Thế Thân còn sống. Không tạo chuỗi chuyển sát thương.'
 });
-function describe(spec){const e=resolve(spec);if(e.mealId)return root.RemnantKitchen.dishes[e.mealId]?.description;if(e.type==='npcStats'){const names={strength:'Sức mạnh',armor:'Giáp',magicResist:'Kháng phép',evasion:'Né tránh',accuracy:'Chính xác',speed:'Tốc độ',critChance:'Tỉ lệ chí mạng',armorPenetration:'Xuyên Giáp',omniVamp:'Hút máu toàn phần'},keys=[...new Set([...Object.keys(e.statFlat||{}),...Object.keys(e.statPercent||{})])];if(keys.length)return 'Tăng '+keys.map(k=>names[k]||k).join(' và ')+' trong thời gian hiệu lực.';}if(e.type==='precision'&&e.accuracy>0)return 'Tăng Chính xác và khả năng chí mạng.';return root.RemnantCarlia?.effectDescription(e.type)||root.RemnantBruno?.effectDescription(e.type)||GENERAL[e.type];}
+function describe(spec){const e=resolve(spec);
+ if(e.type==='foxFire')return 'Đầu lượt chịu Sát thương Phép theo Máu đã mất, tối thiểu theo Nội lực của Irisha. Bỏ qua '+pct(e.bypass.magic)+' Kháng Phép.';
+ if(e.mealId)return root.RemnantKitchen.dishes[e.mealId]?.description;if(e.type==='npcStats'){const names={strength:'Sức mạnh',armor:'Giáp',magicResist:'Kháng phép',evasion:'Né tránh',accuracy:'Chính xác',speed:'Tốc độ',critChance:'Tỉ lệ chí mạng',armorPenetration:'Xuyên Giáp',omniVamp:'Hút máu toàn phần'},keys=[...new Set([...Object.keys(e.statFlat||{}),...Object.keys(e.statPercent||{})])];if(keys.length)return 'Tăng '+keys.map(k=>names[k]||k).join(' và ')+' trong thời gian hiệu lực.';}if(e.type==='precision'&&e.accuracy>0)return 'Tăng Chính xác và khả năng chí mạng.';return root.RemnantCarlia?.effectDescription(e.type)||root.RemnantBruno?.effectDescription(e.type)||GENERAL[e.type];}
 function details(spec){const e=resolve(spec),n=number;if(e.type.startsWith('meal:'))return root.RemnantKitchen.dishes[e.type.slice(5)]?.role;switch(e.type){
  case 'foxFire':{
   const minimum=e.minimumDamage??(e.sourceOffense&&root.RemnantIrisha.markMinimum(e,e.sourceOffense));
@@ -235,7 +236,7 @@ function details(spec){const e=resolve(spec),n=number;if(e.type.startsWith('meal
  case 'foxSpirit':return '+'+e.stacks+' Nội năng';
  case 'foxFocus':return '+'+pct(e.power*e.stacks)+' Chính xác';
  case 'foxAura':return '+'+e.amount+'% Hút máu toàn phần';
- case 'zagCharge':return `${e.stacks}/6 lớp · ${pct((e.healthRatio??.015)*(e.stacks||0))} Máu tối đa ST Phép thêm`;case 'zagRing':return `+${pct(e.power)} Sức mạnh · Đòn trúng kế tiếp đặt đủ 6 lớp`;case 'zagChain':return `${pct(e.scale)} Nội lực ST Phép mỗi chặng · ${e.chance}% đặt lớp`;case 'zagField':return `R1.8m · Đánh hai nhịp · +${pct(e.bonus)} Nội lực ST Phép khi đứng trong vùng`;case 'zagStorm':return `R1.8m theo người · ${e.chance}% Phá Giáp / Giảm Kháng`;case 'zagMagnet':return `R1.5m quanh mốc · ${pct(e.healthRatio)} Máu tối đa ST Phép mỗi đầu lượt`;case 'sativaSeal':return `${pct(e.reflect)} Máu thực mất thành ST Phép · ${n(e.chance)}% tái áp Nguyền Rủa`;case 'sativaReanimation':return `${e.displayCount||e.turns} lượt riêng còn lại`;case 'soulGuide':return `+${n(e.accuracy)} Chính xác · Thêm Vật lý và Khiên Ảo theo Samaira`;case 'soulHunt':return `${e.setterName||'Nguồn đặt'} đặt · ${pct(e.health)} Máu tối đa thành ST Phép · ${n(e.fireChance)}% Lửa Hồn`;case 'soulOath':return `+${n(e.crit)} điểm % Chí mạng · +${n(e.agility)} Nhanh nhẹn`;case 'robinEscape':case 'robinBreath':return `+${n(e.amount)} ${e.type==='robinEscape'?'Né tránh':'Sức mạnh'}`;case 'robinShadow':return `${pct(e.power)} sát thương trực tiếp · Một lần mỗi lượt`;case 'robinPursuit':return `+${n(e.ignore)} điểm % Xuyên Giáp · ${e.targetName||'Mục tiêu được chọn'}`;case 'tideWave':return `+${pct(e.power)} Nội lực · +${n(e.power*100)} điểm % Chí mạng`;case 'tideUndertow':return `−${pct(e.recovery)} hồi Máu và Khiên mới · −${pct(e.slow)} Tốc độ · −${n(e.evasionLoss)} Né tránh`;case 'tideAccord':return 'Đặt hoặc nổ Thủy Ấn · Theo Nội lực Fleurdelys';case 'swordWard':return `R${e.radius||2}m · −${pct(e.power)} sát thương nhận`;case 'spatialThread':return e.cooldown?`Hồi ${e.cooldown} lượt`:`${pct(e.health)} Máu tối đa thành ST Phép · ${n(e.chance)}% Làm Chậm 30%`;case 'lionPrideRest':return `Hồi ${e.cooldown} lượt`;case 'lionPride':return `+${n(e.statFlat?.critChance)} điểm % Tỉ lệ chí mạng · +${n(e.statFlat?.critDamage)} điểm % ST chí mạng`;case 'lionFist':return `${pct(e.power)} Máu tối đa mục tiêu thành ST Phép`;case 'goldMane':return `+${pct(e.power)} Giáp và Kháng phép · ${n(e.chance)}% hồi ${n(e.energy)} Năng lượng`;
+ case 'zagCharge':return `${e.stacks}/6 lớp · ${pct((e.healthRatio??.015)*(e.stacks||0))} Máu tối đa ST Phép thêm`;case 'zagRing':return `+${pct(e.power)} Sức mạnh · Đòn trúng kế tiếp đặt đủ 6 lớp`;case 'zagChain':return `${pct(e.scale)} Nội lực ST Phép mỗi chặng · ${e.chance}% đặt lớp`;case 'zagField':return `R1.8m · Đánh hai nhịp · +${pct(e.bonus)} Nội lực ST Phép khi đứng trong vùng`;case 'zagStorm':return `R1.8m theo người · ${e.chance}% Phá Giáp / Giảm Kháng`;case 'zagMagnet':return `R1.5m quanh mốc · ${pct(e.healthRatio)} Máu tối đa ST Phép mỗi đầu lượt`;case 'sativaSeal':return `${pct(e.reflect)} Máu thực mất thành ST Phép · ${n(e.chance)}% tái áp Nguyền Rủa`;case 'sativaReanimation':return `${e.displayCount||e.turns} lượt riêng còn lại`;case 'soulGuide':return `+${n(e.accuracy)} Chính xác · Thêm Vật lý và Khiên Ảo theo Samaira`;case 'soulHunt':return `${e.setterName||'Nguồn đặt'} đặt · ${pct(e.health)} Máu đã mất thành ST Phép · ${n(e.fireChance)}% Lửa Hồn`;case 'soulOath':return `+${n(e.crit)} điểm % Chí mạng · +${n(e.agility)} Nhanh nhẹn`;case 'robinEscape':case 'robinBreath':return `+${n(e.amount)} ${e.type==='robinEscape'?'Né tránh':'Sức mạnh'}`;case 'robinShadow':return `${pct(e.power)} sát thương trực tiếp · Một lần mỗi lượt`;case 'robinPursuit':return `+${n(e.ignore)} điểm % Xuyên Giáp · ${e.targetName||'Mục tiêu được chọn'}`;case 'tideWave':return `+${pct(e.power)} Nội lực · +${n(e.power*100)} điểm % Chí mạng`;case 'tideUndertow':return `−${pct(e.recovery)} hồi Máu và Khiên mới · −${pct(e.slow)} Tốc độ · −${n(e.evasionLoss)} Né tránh`;case 'tideAccord':return 'Đặt hoặc nổ Thủy Ấn · Theo Nội lực Fleurdelys';case 'swordWard':return `R${e.radius||2}m · −${pct(e.power)} sát thương nhận`;case 'spatialThread':return e.cooldown?`Hồi ${e.cooldown} lượt`:`${pct(e.health)} Máu tối đa thành ST Phép · ${n(e.chance)}% Làm Chậm 30%`;case 'lionPrideRest':return `Hồi ${e.cooldown} lượt`;case 'lionPride':return `+${n(e.statFlat?.critChance)} điểm % Tỉ lệ chí mạng · +${n(e.statFlat?.critDamage)} điểm % ST chí mạng`;case 'lionFist':return `${pct(e.power)} Máu tối đa mục tiêu thành ST Phép`;case 'goldMane':return `+${pct(e.power)} Giáp và Kháng phép · ${n(e.chance)}% hồi ${n(e.energy)} Năng lượng`;
  case 'carliaResonance':return `+${pct(e.power)} Nội lực nguồn thành ST Phép · ${n(e.slowChance)}% Làm Chậm 20%`;
  case 'wrathStand':return `+${pct(e.defense)} Giáp / Kháng phép · +${pct(e.healing)} hồi Máu nhận vào`;
  case 'wrathLine':return 'Miễn di chuyển cưỡng bức do địch gây';
@@ -250,7 +251,7 @@ function details(spec){const e=resolve(spec),n=number;if(e.type.startsWith('meal
  case 'carliaCoda':return `+${pct(e.power)} Giáp / Kháng phép · Cứu một hit chí tử ở 1 Máu`;
  case 'brunoIntimidate':return `−${n(e.accuracy)} Chính xác · −25% Tốc độ`;
  case 'brunoBlur':return `−${n(e.accuracy)} Chính xác · −${pct(e.power)} tầm chọn đòn tấn công · Sàn 1.5m`;
- case 'brunoTaunt':return `Buộc tấn công ${e.sourceName||'Bruno'} · −${pct(e.power)} sát thương · ${e.turns} lượt`;
+ case 'brunoTaunt':return `Buộc tấn công ${e.sourceName||'Bruno de la Fluente'} · −${pct(e.power)} sát thương · ${e.turns} lượt`;
  case 'brunoVictory':return `+${pct(e.power)} Sức mạnh · Đến hết trận`;
  case 'brunoOpening':return `Đồng minh khác bỏ qua thêm ${pct(e.power)} Giáp ở đòn Vật lý đơn thể trúng kế tiếp`;
  case 'brunoShatter':return `−${pct(e.power)} Giáp · −${n(e.evasion)} Né tránh`;
@@ -1091,12 +1092,17 @@ const SIGNATURE_50_TEMPLATES=SIGNATURE_30_TEMPLATES.map(item=>{
 });
 // Match the Common piece by level, class and slot, including the two jewelry variants.
 // Only primary stats scale. The inherited artTemplateId stays on the original Lv30–35 set.
+const RATE_KEYS=new Set(['critChance','critDamage','damageReduction','omniVamp','magicPenetration','armorPenetration']);
+function roundSignatureStat(key,value){
+ const scale=RATE_KEYS.has(key)?10:1;
+ return Math.round(value*scale)/scale;
+}
 const SIGNATURE_70_TEMPLATES=SIGNATURE_50_TEMPLATES.map(item=>{
  const classId=item.classes[0],requiredLevel=item.requiredLevel+20;
  const jewelry=item.slot==='ring'||item.slot==='necklace';
  const common=TEMPLATES.find(t=>t.requiredLevel===requiredLevel&&t.slot===item.slot&&t.classes.includes(classId)
   &&(!jewelry||Object.hasOwn(t.primary,'innerPower')===signatureMagicJewelry(classId,item.slot)));
- const primary=Object.fromEntries(Object.entries(common.primary).map(([key,value])=>[key,Math.round(value*152)/100]));
+ const primary=Object.fromEntries(Object.entries(common.primary).map(([key,value])=>[key,roundSignatureStat(key,value*1.52)]));
  return {...item,id:`tomb-${item.setId}-${item.slot}-70`,setTier:70,exchangeBase:`gear-${item.id}-Mythic`,
   requiredLevel,primary,price:15*(requiredLevel+1)};
 });
@@ -1322,7 +1328,7 @@ function itemArtHTML(key){
  const found=artFor(key);
  if(found?.fit){
   const [x,y,w,h]=found.rect;
-  return `<span class="item-art item-cooking-art" data-item-art="${found.key}" aria-hidden="true"><svg viewBox="0 0 ${w} ${h}"><svg width="${w}" height="${h}" overflow="hidden"><image href="assets/${found.file}" x="${-x}" y="${-y}" width="${found.width}" height="${found.height}"/></svg></svg></span>`;
+  return `<span class="item-art item-material-art" data-grade="${found.backdrop}" data-item-art="${found.key}" aria-hidden="true"><svg viewBox="0 0 ${w} ${h}"><svg width="${w}" height="${h}" overflow="hidden"><image href="assets/${found.file}" x="${-x}" y="${-y}" width="${found.width}" height="${found.height}"/></svg></svg></span>`;
  }
  if(found?.file)return `<span class="item-art item-cooking-art ${found.width/found.rect[2]<2&&found.height/found.rect[3]<2?'item-single-art':''}" data-item-art="${found.key}" aria-hidden="true"><svg viewBox="${found.rect.join(' ')}" preserveAspectRatio="xMidYMid slice"><image href="assets/${found.file}" width="${found.width}" height="${found.height}"/></svg></span>`;if(found?.atlas==='meals'){const x=(found.index%4)*256+1,y=Math.floor(found.index/4)*256+1;return `<span class="item-art item-cooking-art" data-item-art="${found.key}" aria-hidden="true"><svg viewBox="${x} ${y} 254 254" preserveAspectRatio="xMidYMid slice"><image href="assets/item-meals.webp" width="1024" height="1024"/></svg></span>`;}if(found?.atlas==='harvest'){const x=(found.index%4)*256,y=Math.floor(found.index/4)*256;return `<span class="item-art item-cooking-art" data-item-art="${found.key}" aria-hidden="true"><svg viewBox="${x} ${y} 256 256" preserveAspectRatio="xMidYMid slice"><image href="assets/item-harvest.webp" width="1024" height="768"/></svg></span>`;}if(found?.rect)return `<span class="item-art item-premium-art item-atlas-${found.atlas}" data-item-art="${found.key}" aria-hidden="true"><svg viewBox="${found.rect.join(' ')}" preserveAspectRatio="xMidYMid slice"><image href="assets/item-atlas-${found.atlas}.webp" width="${found.width}" height="${found.height}"/></svg></span>`;if(found?.atlas==='cooking'){const x=(found.index%4)*362,y=Math.floor(found.index/4)*362;return `<span class="item-art item-cooking-art" data-item-art="${found.key}" aria-hidden="true"><svg viewBox="${x} ${y} 362 362" preserveAspectRatio="xMidYMid slice"><image href="assets/item-cooking.webp" width="1448" height="1086"/></svg></span>`;}if(found?.kind==='companion-sigil')return singleItemArtHTML(found.key,'companion-sigil.webp');if(found?.kind==='tomb-token')return singleItemArtHTML(found.key,'material-tomb-token.webp');if(found?.kind==='raw-sandal')return singleItemArtHTML(found.key,'material-sandal.webp');const art=found||artFor('ui:bag');return `<span class="item-art item-cooking-art item-atlas-${art.atlas}" data-item-art="${art.key}"${found?'':' data-item-art-fallback'} aria-hidden="true"><svg viewBox="${art.index%4*100+.25} ${Math.floor(art.index/4)*100+.25} 99.5 99.5" preserveAspectRatio="xMidYMid slice"><image href="assets/item-atlas-${art.atlas}.webp" width="400" height="400" preserveAspectRatio="none"/></svg></span>`;}
 function gearArtHTML(item){
@@ -1332,7 +1338,7 @@ function gearArtHTML(item){
 }
 function registerArt(entries){for(const entry of entries)ART_INDEX.set(entry.key,entry);root.RemnantItemArt.keys=Object.freeze([...new Set([...root.RemnantItemArt.keys,...entries.map(e=>e.key)])]);}
 root.RemnantItemArt={registerArt,keys:Object.freeze(ART_KEYS),aliases:Object.freeze(ART_ALIASES),get:artFor,html:itemArtHTML,gear:gearArtHTML,material:id=>itemArtHTML('material:'+id),consumable:id=>itemArtHTML('consumable:'+id),quest:id=>itemArtHTML('quest:'+id),reward:type=>itemArtHTML('reward:'+type)};
-root.RemnantGear={TEMPLATES,TOMB_SET_TEMPLATES};
+root.RemnantGear={TEMPLATES,TOMB_SET_TEMPLATES,RATE_KEYS,roundSignatureStat};
 // Paired health and energy flasks. Lv1, Lv10 and Lv70 share one sheet.
 registerArt(['heal','energy','iron-heal','iron-energy','crimson-heal','crimson-energy'].map((id,i)=>({
  key:'consumable:'+id,file:'item-potions.webp',width:640,height:979,
@@ -1379,24 +1385,25 @@ const R=root.RemnantRules,E=root.RemnantEffects;
     {id:'Mythic',color:'#ff7575',multiplier:1.45,minFlat:3,minRate:0.3,basicLines:4,specialLines:1,lines:5}
   ];
   const SLOTS=[['weapon','Vũ khí','⚔'],['helmet','Mũ','♜'],['armor','Áo giáp','◈'],['gloves','Găng tay','✋'],['boots','Giày','♟'],['ring','Nhẫn','◉'],['necklace','Dây chuyền','◇']].map(([id,name,icon])=>({id,name,icon}));
-  const RATE_KEYS=new Set(['critChance','critDamage','damageReduction','omniVamp','magicPenetration','armorPenetration']);
+  const {RATE_KEYS,roundSignatureStat}=root.RemnantGear;
   const labels=Object.fromEntries([...[...R.STAT_SCHEMA,...R.EXTRA_STATS].map(([key,name])=>[key,name]),['omniVamp','Hút máu toàn phần'],['magicPenetration','Xuyên Kháng phép'],['armorPenetration','Xuyên Giáp']]);
-  const AFFIX_POOL=[...['strength','innerPower','armor','magicResist','accuracy','evasion','health'].map(stat=>({stat,kind:'percent',low:[1,5],high:[3,7]})),
+  const AFFIX_POOL=[...['strength','innerPower','armor','magicResist','accuracy','evasion','health'].map(stat=>({stat,kind:'percent',precision:1,low:[1,5],high:[3,7]})),
     {stat:'critChance',kind:'points',low:[1,5],high:[3,7]},
     {stat:'critDamage',kind:'points',precision:1,low:[2.5,7.5],high:[4,10]},
     {stat:'agility',kind:'flat',low:[1,5],high:[3,7]},
     {stat:'damageReduction',kind:'points',precision:1,low:[.5,2.5],high:[1,3.5]},
     {stat:'omniVamp',kind:'points',precision:1,low:[.5,2.5],high:[1,3.5]}];
 // Preserve deterministic rolls for IDs already in saves.
-const legacyPool=AFFIX_POOL.slice();
+const wholePercent=def=>def.kind==='percent'?{...def,precision:0}:def;
+const legacyPool=AFFIX_POOL.map(wholePercent);
 AFFIX_POOL.push(
  {stat:'armorPenetration',kind:'points',precision:1,low:[2.5,7.5],high:[4,10]},
  {stat:'magicPenetration',kind:'points',precision:1,low:[2.5,7.5],high:[4,10]},
- {stat:'energy',kind:'percent',low:[1,5],high:[3,7]});
+ {stat:'energy',kind:'percent',precision:1,low:[1,5],high:[3,7]});
 // V2 seeds depend on both the order AND the size of the original pool.
 // Decode the retired slot before replacing it. Never offer it for refinement.
 const retiredEnergy={stat:'internalEnergy',kind:'flat',low:[1,5],high:[3,7]};
-const v2Pool=AFFIX_POOL.slice();
+const v2Pool=AFFIX_POOL.map(wholePercent);
 v2Pool.splice(legacyPool.length,0,retiredEnergy);
 const retiredLines=new WeakMap();
 function replaceRetired(affixes,rarity,primary,id){
@@ -1406,7 +1413,7 @@ function replaceRetired(affixes,rarity,primary,id){
  // A stable roll per instance, independent of enhancement level or device.
  const random=seeded('replace-energy/'+id);
  const def=candidates[R.rollInt(0,candidates.length-1,random)];
- const {min,max,scale}=affixBounds(def,rarity);
+ const {min,max,scale}=affixBounds(wholePercent(def),rarity);
  const result=affixes.slice();
  result[index]={stat:def.stat,kind:def.kind,value:R.rollInt(min,max,random)/scale};
  // Copies have distinct IDs but share their original seed.
@@ -1427,8 +1434,8 @@ for(const [id,name,trigger,description] of [
  CORE_EFFECTS[id]={id,name,trigger,instant,status:instant?null:id,turns:instant?0:1,chanceRange:[2,5],description,customText:true};
 }
   function seeded(seed){let n=2166136261;for(const char of seed)n=Math.imul(n^char.charCodeAt(0),16777619);return ()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;};}
-  function rollAffixes(seed,rarity,legacy=false){
-    const random=seeded(seed),pool=(legacy?legacyPool:v2Pool).map(a=>({...a})),affixes=[];
+  function rollAffixes(seed,rarity,legacy=false,current=false){
+    const random=seeded(seed),pool=(current?AFFIX_POOL:legacy?legacyPool:v2Pool).map(a=>({...a})),affixes=[];
     // Basic affixes and the guaranteed Epic+ special have separate budgets.
     const specials=legacy?legacySpecials:Object.keys(CORE_EFFECTS),hasSpecial=rarity.specialLines===1;
     const special=hasSpecial?{effect:specials[Math.floor(random()*specials.length)],chance:R.rollInt(2,5,random)}:null;
@@ -1479,12 +1486,19 @@ for(const [id,name,trigger,description] of [
   }
   function craftedItem(id){
     if(typeof id!=='string')return null;
-    const match=/^(gear-[a-z0-9-]+)~craft2?-([1-9][0-9]{0,8})-([0-9a-f]{8})$/i.exec(id);if(!match)return null;
+    const match=/^(gear-[a-z0-9-]+)~(?:craft[23]?-([1-9][0-9]{0,8})|drop)-([0-9a-f]{8})$/i.exec(id);if(!match)return null;
     const base=catalogItem(match[1]);if(!base||base.rarity==='Common')return null;
     const rarity=RARITIES.find(r=>r.id===base.rarity);
-    const roll=rollAffixes(id,rarity,id.includes("~craft-"));
+    const drop=!match[2];
+    const roll=rollAffixes(id,rarity,id.includes('~craft-'),drop||id.includes('~craft3-'));
     roll.affixes=replaceRetired(roll.affixes,base.rarity,base.primary,id);
-    return {...base,...roll,id,baseId:base.id,crafted:true,craftSerial:Number(match[2])};
+    return {...base,...roll,id,baseId:base.id,crafted:!drop,craftSerial:Number(match[2]||0)};
+  }
+  // Give new drops their own stable roll without changing catalog IDs in existing saves.
+  function dropId(id,random=Math.random){
+    if(!id?.startsWith('gear-')||id.includes('~')||id.endsWith('-Common'))return id;
+    const seed=Math.floor(Math.max(0,Math.min(.999999999,Number(random())||0))*4294967296);
+    return id+'~drop-'+seed.toString(16).padStart(8,'0');
   }
   function rollCraftedItem(profile,base,random=Math.random){
     const item=catalogItem(base?.id);
@@ -1493,7 +1507,7 @@ for(const [id,name,trigger,description] of [
     if(!Number.isSafeInteger(serial)||serial>999999999)return null;
     const value=Number(random());if(!Number.isFinite(value))return null;
     const seed=Math.floor(Math.max(0,Math.min(.999999999,value))*4294967296).toString(16).padStart(8,'0');
-    return craftedItem(`${item.id}~craft2-${serial}-${seed}`);
+    return craftedItem(`${item.id}~craft3-${serial}-${seed}`);
   }
   const ENHANCEMENT_LEVELS=[
     [1,0,0,0,0],[1.03,1,.05,100,25],[1.06,2,.1,95,45],[1.09,3,.15,90,70],
@@ -1501,7 +1515,13 @@ for(const [id,name,trigger,description] of [
     [1.28,12,.6,35,250],[1.32,14,.7,17,375],[1.36,16,.8,10,500],
     [1.40,18,.9,6.5,750],[1.44,20,1,3,1000]
   ].map(([multiplier,minFlat,minRate,chance,cost],level)=>Object.freeze({level,multiplier,minFlat,minRate,chance,cost}));
-  function enhancementPrimary(primary,level){const step=ENHANCEMENT_LEVELS[level]||ENHANCEMENT_LEVELS[0];return Object.fromEntries(Object.entries(primary).map(([key,value])=>[key,R.round2(Math.max(value*step.multiplier,value+(RATE_KEYS.has(key)?step.minRate:step.minFlat)))]));}
+  function enhancementPrimary(primary,level,setTier){
+    const step=ENHANCEMENT_LEVELS[level]||ENHANCEMENT_LEVELS[0];
+    return Object.fromEntries(Object.entries(primary).map(([key,value])=>{
+      const next=R.round2(Math.max(value*step.multiplier,value+(RATE_KEYS.has(key)?step.minRate:step.minFlat)));
+      return [key,setTier===70?roundSignatureStat(key,next):next];
+    }));
+  }
   // Integer ticks avoid float equality and preserve the original rarity ranges.
   function affixBounds(def,rarity){
     const [lo,hi]=['Legendary','Mythic'].includes(rarity)?def.high:def.low,scale=10**(def.precision||0);
@@ -1511,7 +1531,7 @@ for(const [id,name,trigger,description] of [
   // A copy segment identifies one item. The original roll remains the seed,
   // and the refinement/enhancement suffixes still describe that exact piece.
   function copiedItem(id){
-    const match=typeof id==='string'&&/^(gear-[a-z0-9-]+(?:~craft2?-[1-9]\d{0,8}-[0-9a-f]{8})?)~copy-([1-9]\d{0,14})$/i.exec(id);
+    const match=typeof id==='string'&&/^(gear-[a-z0-9-]+(?:~(?:craft[23]?-[1-9]\d{0,8}|drop)-[0-9a-f]{8})?)~copy-([1-9]\d{0,14})$/i.exec(id);
     if(!match)return null;
     const item=catalogItem(match[1])||craftedItem(match[1]);
     if(!item)return null;
@@ -1554,7 +1574,9 @@ for(const [id,name,trigger,description] of [
     const affixes=[];
     for(const line of lines){
       const match=/^([a-zA-Z]+)([1-9][0-9]{0,2})$/.exec(line);
-      const def=match&&v2Pool.find(a=>a.stat===match[1]);
+      // Legacy percentage lines used whole units (1–7), new lines store tenths (10–70).
+      const pool=match&&Number(match[2])>=10?AFFIX_POOL:v2Pool;
+      const def=match&&pool.find(a=>a.stat===match[1]);
       if(!def||affixes.some(a=>a.stat===def.stat))return null;
       const {min,max,scale}=affixBounds(def,base.rarity),ticks=Number(match[2]);
       if(ticks<min||ticks>max)return null;
@@ -1571,7 +1593,7 @@ for(const [id,name,trigger,description] of [
   function enhancedItem(id){
     const match=typeof id==='string'&&/^(gear-[a-z0-9~-]+)~enh-([1-9][0-9]{0,8})-([1-9]|1[0-2])$/i.exec(id);if(!match)return null;
     const base=catalogItem(match[1])||craftedItem(match[1])||copiedItem(match[1])||refinedItem(match[1]);if(!base)return null;
-    const level=Number(match[3]);return {...base,id,baseId:base.baseId||base.id,enhancementBaseId:base.id,enhancementSerial:Number(match[2]),enhancementLevel:level,basePrimary:{...base.primary},name:`${base.name} +${level}`,primary:enhancementPrimary(base.primary,level)};
+    const level=Number(match[3]);return {...base,id,baseId:base.baseId||base.id,enhancementBaseId:base.id,enhancementSerial:Number(match[2]),enhancementLevel:level,basePrimary:{...base.primary},name:`${base.name} +${level}`,primary:enhancementPrimary(base.primary,level,base.setTier)};
   }
   function inventoryFor(classId,profile){return R.CLASSES[classId]?[...standardItems(),...tombSetItems(),...Object.keys(profile?.gearCounts||{}).map(id=>legacyCatalog.get(id)||craftedItem(id)||copiedItem(id)||refinedItem(id)||enhancedItem(id)).filter(Boolean)]:[];}
   function pruneEquipment(value){
@@ -1678,9 +1700,7 @@ function passiveDescription(skill,stats){const parts=[],ref=type=>R.effectNameHT
  return parts.map(x=>'<p>'+x+'</p>').join('');}
 const formatStat=(key,value)=>RATE_KEYS.has(key)?`${Math.max(0,value||0).toFixed(1)}%`:`${Math.max(1,Math.floor(value||0))}${key==='speed'?' m':''}`;
 function formatGearStat(item,key){
- const value=item.primary[key];
- if(item.setTier!==70)return formatStat(key,value);
- return String(value).replace('.',',')+(RATE_KEYS.has(key)?'%':'');
+ return formatStat(key,item.primary[key]);
 }
 const affixText=a=>`+${a.kind==='percent'||RATE_KEYS.has(a.stat)?Number(a.value).toFixed(1):Math.max(1,Math.floor(a.value))}${a.kind==='percent'||RATE_KEYS.has(a.stat)?'%':''} ${labels[a.stat]}`;
 function specialText(s){const e=CORE_EFFECTS[s.effect];if(e.customText)return `${s.chance}% ${e.description}`;
@@ -1688,7 +1708,7 @@ function specialText(s){const e=CORE_EFFECTS[s.effect];if(e.customText)return `$
  return `${s.chance}% ${e.trigger==='receivedHit'?'khi bị đánh trúng':'khi đánh trúng'}: ${e.description}${E.details(e)?' '+E.details(e)+'.':''}${e.turns?` Hiệu lực ${e.turns} lượt.`:''}`;}
 function coreStatus(id,source,options={}){return R.createTimedEffect(source,{...CORE_EFFECTS[id],...options,type:id});}
 function effectDetails(type,effect,unit){const e={...effect,type:effect.type||type};if(type==='shield')e.amount=unit.shield||0;if(type==='iceArmor')e.reflectAmount=e.scale*R.effectiveStat(unit,'innerPower');return E.info(e);}
-root.RemnantProgression={distinctGearId,splitGearStacks,RARITIES,SLOTS,RATE_KEYS,labels,AFFIX_POOL,CORE_EFFECTS,standardId,standardItems,tombSetItems,tombSetBonuses,ENHANCEMENT_LEVELS,enhancementPrimary,enhancedItem,affixBounds,withAffixes,craftedItem,rollCraftedItem,pruneEquipment,inventoryFor,quantity,ownedItems,equipReason,compatible,inventoryInSlot,equippedItems,nodesFor,rankOf,spentPoints,earnedSkillPoints,skillPoints,MAX_SKILL_POINTS,SKILL_RESET_COST,resetSkillReason,resetSkills,CLASS_CHANGE_COST,classChangeCost,changeClassReason,changeClass,skillRankLevel,learnReason,learn,normalizeProgress,sumStats,characterStats,abilityFor,learnedSkills,passiveFlags,passiveDescription,formatStat,formatGearStat,affixText,specialText,coreStatus,effectDetails};
+root.RemnantProgression={dropId,distinctGearId,splitGearStacks,RARITIES,SLOTS,RATE_KEYS,labels,AFFIX_POOL,CORE_EFFECTS,standardId,standardItems,tombSetItems,tombSetBonuses,ENHANCEMENT_LEVELS,enhancementPrimary,enhancedItem,affixBounds,withAffixes,craftedItem,rollCraftedItem,pruneEquipment,inventoryFor,quantity,ownedItems,equipReason,compatible,inventoryInSlot,equippedItems,nodesFor,rankOf,spentPoints,earnedSkillPoints,skillPoints,MAX_SKILL_POINTS,SKILL_RESET_COST,resetSkillReason,resetSkills,CLASS_CHANGE_COST,classChangeCost,changeClassReason,changeClass,skillRankLevel,learnReason,learn,normalizeProgress,sumStats,characterStats,abilityFor,learnedSkills,passiveFlags,passiveDescription,formatStat,formatGearStat,affixText,specialText,coreStatus,effectDetails};
 })(globalThis);
 
 ;
@@ -1734,7 +1754,7 @@ add(2,'soloTraveler',300,'Lữ Khách Độc Hành','Thắng 300 trận có đ�
 series(2,'companions',[1,5,10],['Con Đường Độc Đạo','Có Thêm Đồng Đội','Doanh Trại'],'Mở khóa # Đồng hành','Thủ Lĩnh');
 const companionHonors=[
  ['anastasia',100,'Thuật Nữ Tâm Linh','Cùng Anastasia Le Fay kích hoạt Điên Loạn 100 lần','Khoá Tâm Trí'],
- ['bruno',150,'Đạo Chích Kiêu Ngạo','Để Bruno đánh chí mạng 150 lần','Canh Bạc Kiêu Ngạo'],
+ ['bruno',150,'Đạo Chích Kiêu Ngạo','Để Bruno de la Fluente đánh chí mạng 150 lần','Canh Bạc Kiêu Ngạo'],
  ['carlia',3000,'Tiếng Đàn Mộng Mơ','Cùng Carlia Toccata hồi Máu và tạo Khiên Ảo với tổng giá trị 3.000 điểm','Khúc Nhạc An Lành'],
  ['cynthia',200,'Hạt Sư Kiêu Nữ','Cùng Cynthia Aphelion chọn Tâm Kiếm làm nguồn thi triển kỹ năng 200 lần','Linh Kiếm Hộ Thân'],
  ['fleurdelys',200,'Vũ Phong Thần Tỷ','Cùng Fleurdelys kích hoạt Thuỷ Ấn 200 lần','Thuỷ Phong Giao Hoà'],
@@ -2189,7 +2209,7 @@ const materials={
  "lemon-leaf":{"name":"Lá Chanh","description":"Có thể nhận thêm khi hái chanh ở Veyrath."},
  "rice":{"name":"Lúa","description":"Gặt tại Mawles, Arragona hoặc Bách Thú Cốc."},
  "sugarcane":{"name":"Mía","description":"Chặt tại Mawles, Arragona hoặc Bách Thú Cốc."},
- "honey":{"name":"Mật ong","description":"Tìm tổ ong trong Thủy động Mawles hoặc săn gấu hang."},
+ "honey":{"name":"Mật ong","description":"Tìm tổ ong ở Thung lũng Mawles hoặc săn Hùng Quái trong Thủy Động."},
  "corn":{"name":"Ngô","description":"Bẻ bắp tại Mawles, Arragona hoặc Bách Thú Cốc."},
  "forest-mushroom":{"name":"Nấm Rừng","description":"Hái ở Veyrath hoặc Nam Thành Giao."},
  "juniper":{"name":"Quả Bách Xù","description":"Hái ở Đồng hoang Veyrath."},
@@ -2198,7 +2218,7 @@ const materials={
  "lettuce":{"name":"Xà lách","description":"Hái tại Mawles, Arragona hoặc Bách Thú Cốc."},
  "chili":{"name":"Ớt đỏ","description":"Hái bụi ớt hoặc hạ trộm ở Tiền đồn Biên giới."},
  "lotus":{"name":"Hạt sen","description":"Tìm cụm sen ven hồ Mawles hoặc dọc kênh Arragona."},
- "cress":{"name":"Cải xoong","description":"Hái cạnh đường ống rò nước ở hai tầng đầu Nhà máy bỏ hoang."},
+ "cress":{"name":"Cải xoong","description":"Thu hái ở Đồng Hoang Veyrath, bên ngoài Nhà Máy Bỏ Hoang."},
  "kelp":{"name":"Rong biển","description":"Nhặt ở bãi triều Bờ Biển Phía Đông hoặc hạ Cua Thiết Giáp."},
  "spark":{"name":"Gừng sét","description":"Đào ở Nam Thành Giao hoặc săn lợn rừng tại đó."},
  "egg":{"name":"Trứng điểu","description":"Tìm tổ trứng hoặc săn chim ở Bolspock."},
@@ -2299,11 +2319,11 @@ const gates={
  "soup":{"material":"chili","zones":["frontier"]},
  "sweet":{"material":"lotus","zones":["mawles","arragona"]},
  "mushroom-porridge":{"material":"forest-mushroom","zones":["veyrath"]},
- "pan":{"material":"cress","zones":["abandoned-factory","abandoned-factory-depths"]},
+ "pan":{"material":"cress","zones":["veyrath"]},
  "coast":{"material":"kelp","zones":["east-coast"]},
  "hotpot":{"material":"spark","zones":["south-outskirts"]}
 };
-const gather={irrowa:['healing-herb'],bolspock:['egg','fish','potato'],frontier:['chili','garlic'],mawles:['lotus','fish'],'mawles-cave':['honey'],arragona:['milk','lotus','garlic'],'abandoned-factory':['cress'],'abandoned-factory-depths':['cress'],'west-relay':['healing-herb','energy-herb'],'east-coast':['kelp','shrimp','fish'],'south-outskirts':['spark','forest-mushroom']};
+const gather={irrowa:['healing-herb'],bolspock:['egg','fish','potato'],frontier:['chili','garlic'],mawles:['lotus','fish','honey'],arragona:['milk','lotus','garlic'],veyrath:['cress'],'west-relay':['healing-herb','energy-herb'],'east-coast':['kelp','shrimp','fish'],'south-outskirts':['spark','forest-mushroom']};
 const raw=Object.keys(materials).filter(k=>!prep[k]);
 const artKeys=[...Object.keys(materials).map(k=>'material:'+k),'kitchen:locked',...Object.keys(dishes).map(k=>'consumable:'+k)];
 root.RemnantItemArt.registerArt(artKeys.map((key,i)=>({
@@ -2560,7 +2580,7 @@ function disassemble(p,id,random=Math.random){if(disassembleReason(p,id))return 
 const TRANSFER_COST=1000;
 const ownedGear=(p,id)=>root.RemnantProgression.ownedItems(p).find(i=>i.id===id);
 function nextEnhancementSerial(p){const P=root.RemnantProgression;return Object.keys(p.gearCounts||{}).reduce((max,id)=>Math.max(max,P.enhancedItem(id)?.enhancementSerial||0),integer(p.enhancementSerial,0,999999999))+1;}
-function enhancementPreview(item,level=(item?.enhancementLevel||0)+1){const P=root.RemnantProgression,base=item?.basePrimary||item?.primary;if(!base||!Number.isInteger(level)||level<0||level>12)return null;return {...item,enhancementLevel:level,primary:P.enhancementPrimary(base,level)};}
+function enhancementPreview(item,level=(item?.enhancementLevel||0)+1){const P=root.RemnantProgression,base=item?.basePrimary||item?.primary;if(!base||!Number.isInteger(level)||level<0||level>12)return null;return {...item,enhancementLevel:level,primary:P.enhancementPrimary(base,level,item.setTier)};}
 function enhanceReason(p,id){const item=ownedGear(p,id);if(!item)return 'Chọn trang bị trong túi để cường hóa.';if((item.enhancementLevel||0)>=12)return 'Trang bị đã đạt cường hóa tối đa +12.';const step=root.RemnantProgression.ENHANCEMENT_LEVELS[(item.enhancementLevel||0)+1];if(integer(p.relz,0,MAX_RELZ)<step.cost)return 'Không đủ Relz.';if(!item.enhancementLevel&&nextEnhancementSerial(p)>999999999)return 'Đã đạt giới hạn lưu trang bị cường hóa.';return '';}
 // Re-key exactly one copy. Unchanged copies keep their original affixes and level.
 function replaceGearCopy(p,item,id){
@@ -2777,7 +2797,7 @@ function tombGear(level,grade,count,random){
   const roll=lootRoll(random)*100;
   let cumulative=0;
   const [rarity]=TOMB_RARITIES[grade].find(([,weight])=>(cumulative+=weight)>roll);
-  return {kind:'gear',id:randomEntry(equipmentDropPool(level,rarity),random).id,amount:1};
+  return {kind:'gear',id:root.RemnantProgression.dropId(randomEntry(equipmentDropPool(level,rarity),random).id,random),amount:1};
  });
 }
 function tombScrolls(count,min,max,random){return Array.from({length:count},()=>({kind:'scroll',id:'knowledge-scroll-'+R.rollInt(min,max,random),amount:1}));}
@@ -2873,7 +2893,7 @@ function grantLoot(p,drops,relz=0){
    const inventory=kind==='material'?p.world.materials:kind==='item'?p.consumables:p.gearCounts;
    if(inventory===p.gearCounts){
     for(let n=0;n<amount;n++){
-     const key=root.RemnantProgression.distinctGearId(p,id);
+     const P=root.RemnantProgression,key=P.distinctGearId(p,P.dropId(id));
      inventory[key]=1;gearIds.push(key);
     }
    }else inventory[id]=Math.min(MAX_COUNT,integer(inventory[id])+amount);
@@ -2888,7 +2908,7 @@ function lootHTML(drops){
   grouped.set(key,{...drop,amount:drop.amount+(old?.amount||0)});
  }
  return [...grouped.values()].map(({kind,id,amount})=>{
-  const item=kind==='scroll'?KNOWLEDGE_SCROLLS[id]:kind==='material'?M[id]:kind==='item'?ITEMS[id]:P.standardItems().find(i=>i.id===id);
+  const item=kind==='scroll'?KNOWLEDGE_SCROLLS[id]:kind==='material'?M[id]:kind==='item'?ITEMS[id]:P.craftedItem(id)||P.standardItems().find(i=>i.id===id);
   if(!item)return '';
   const rarity=P.RARITIES.find(r=>r.id===(item.rarity||'Common'));
   const icon=kind==='scroll'||kind==='item'?I.consumable(id):kind==='material'?I.material(id):I.gear(item);
@@ -2896,7 +2916,7 @@ function lootHTML(drops){
   return `<div class="battle-loot-item" data-loot-kind="${!kind||kind==='gear'?'equipment':kind}" data-loot-id="${id}" tabindex="0" data-tooltip-style="item" data-tooltip="${esc(item.name)}" data-tooltip-heading="${esc(item.name)}" data-tooltip-html="${esc(details)}"><span class="item-avatar" style="--rarity:${rarity.color}">${icon}</span><span style="color:${rarity.color}">${esc(item.name)}<small>${kind==='scroll'?item.rarity+' · +'+item.xp+' XP Đồng Hành':kind==='material'?'Nguyên liệu':kind==='item'?'Vật phẩm tiêu thụ':item.rarity+' · Lv.'+item.requiredLevel} · ×${amount}</small></span></div>`;
  }).join('');
 }
-function equipmentDrops(members,random=Math.random){const drops=[];for(const member of members){const foe=root.RemnantWorld.FOES[member.type];if(!foe)continue;const boss=foe.rank==='miniboss';if(!boss&&lootRoll(random)>=NORMAL_GEAR_DROP_CHANCE)continue;const count=boss?R.rollInt(...MINIBOSS_GEAR_COUNT,random):1,level=boss?foe.bossLevel:member.level;for(let i=0;i<count;i++){const roll=lootRoll(random)*100;let threshold=0;const rarity=(boss?MINIBOSS_LOOT:NORMAL_LOOT).find(t=>(threshold+=t.weight)>roll).rarity,pool=equipmentDropPool(level,rarity),item=pool[Math.floor(lootRoll(random)*pool.length)];if(item)drops.push({id:item.id,amount:1});}}return drops;}
+function equipmentDrops(members,random=Math.random){const drops=[];for(const member of members){const foe=root.RemnantWorld.FOES[member.type];if(!foe)continue;const boss=foe.rank==='miniboss';if(!boss&&lootRoll(random)>=NORMAL_GEAR_DROP_CHANCE)continue;const count=boss?R.rollInt(...MINIBOSS_GEAR_COUNT,random):1,level=boss?foe.bossLevel:member.level;for(let i=0;i<count;i++){const roll=lootRoll(random)*100;let threshold=0;const rarity=(boss?MINIBOSS_LOOT:NORMAL_LOOT).find(t=>(threshold+=t.weight)>roll).rarity,pool=equipmentDropPool(level,rarity),item=pool[Math.floor(lootRoll(random)*pool.length)];if(item)drops.push({id:root.RemnantProgression.dropId(item.id,random),amount:1});}}return drops;}
 function minibossDrops(members,random=Math.random){return equipmentDrops(members.filter(m=>root.RemnantWorld.FOES[m.type]?.rank==='miniboss'),random);}
 function minibossLootSummary(members){const f=members.map(m=>root.RemnantWorld.FOES[m.type]).find(f=>f?.rank==='miniboss');if(!f)return '';return `Boss bảo đảm rơi 2–4 trang bị Uncommon–Legendary, lấy bậc cao nhất của từng loại không vượt Lv${f.bossLevel}; có thể thuộc bất kỳ class nào. Quái hộ vệ có tỷ lệ rơi trang bị riêng như quái thường.${f.bossLevel>=root.RemnantWorld.MOON.minLevel?' Boss còn rơi 1–3 Tàn Dư Thần Tinh.':''}`;}
 function buy(p,id){normalize(p);if(id===RECALL_ITEM.id){if(p.relz<RECALL_ITEM.price||p.recallStones>=MAX_COUNT)return false;p.relz-=RECALL_ITEM.price;p.recallStones++;return true;}const i=ITEMS[id];if(!i||i.food||p.relz<i.price||p.consumables[id]>=MAX_COUNT)return false;p.relz-=i.price;p.consumables[id]++;return true;}
@@ -2938,7 +2958,7 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const $=s=>document.qu
    const lines=item&&!reset?item.affixes.map((a,i)=>{
     const {min,max,scale}=P.affixBounds(P.AFFIX_POOL.find(d=>d.stat===a.stat),item.rarity);
     const full=mode==='value'&&Math.round(a.value*scale)===max;
-    const range=mode==='value'?(full?'Đã đạt tối đa':min/scale+' – '+max/scale+(a.kind==='flat'?'':'%')):'';
+    const range=mode==='value'?(full?'Đã đạt tối đa':min/scale+' – '+max/scale+(a.kind==='flat'?'':'%')+(a.kind==='percent'?' · Bước 0,1%':'')):'';
     return `<button data-refine-line="${i}" aria-pressed="${i===state.index}"><b>${esc(P.affixText(a))}</b><small>${range}</small></button>`;
    }).join(''):'';
    const summary=item?`<div class="enhancement-selected"><span class="enhancement-large-art" ${itemTip(item)}>${I.gear(item)}</span><div><span class="eyebrow">${item.rarity} · Lv.${item.requiredLevel}</span><h3>${name(item)}</h3></div></div>`:'';
@@ -4378,7 +4398,7 @@ const plans=[
  [[5,150,1,1],[15,250,2,2],[25,500,3,2],[35,850,3,4],[45,1200,4,2],[55,1675,4,4],[65,2250,5,2]]
   .map(([level,relz,tier,amount])=>cost(level,relz,['hide',tier,amount],['gem',tier,amount]))
 ];
-const crown={foxMissingRatio:.0025,foxMinimum:1};
+const crown={foxMissingRatio:.0025,foxMinimum:1,foxBypass:.0025};
 const sets={
  anastasia:[
   ['Dây Chuyền Ma Mị',{innerPower:2.5},{internalEnergy:.4}],
@@ -4433,7 +4453,7 @@ const sets={
  irisha:[
   ['Hồ Ly Pháp Cầu',{innerPower:2.5,accuracy:2.5}],
   ['Môn Đồ Sekhmet',{armor:1,magicResist:2.5}],
-  ['Vương Miện Nữ Hồ',null,null,crown,r=>`Mỗi lượt, Hoả Hồ gây thêm sát thương bằng ${R.round2(r*crown.foxMissingRatio*100)}% Máu đã mất của mục tiêu. Tăng ${r*crown.foxMinimum} Sát thương Phép tối thiểu.`]
+  ['Vương Miện Nữ Hồ',null,null,crown,r=>`Mỗi lượt, Hoả Hồ gây thêm sát thương bằng ${R.round2(r*crown.foxMissingRatio*100)}% Máu đã mất của mục tiêu. Tăng ${r*crown.foxMinimum} Sát thương Phép tối thiểu và bỏ qua thêm ${R.round2(r*crown.foxBypass*100)}% Kháng Phép của mục tiêu.`]
  ]
 };
 const itemsByOwner=Object.fromEntries(Object.entries(sets).map(([owner,defs],row)=>[
@@ -4625,11 +4645,11 @@ const nodes=[
  ['burst','Hoả Cuồng',15,r=>({kind:'enemy',range:4.5,radius:1.8,cd:4,cost:27,...spell(r,17,.95)})],
  ['blessing','Chúc Phúc Linh Hồ',20,r=>({kind:'buff',type:'bonus',canSelf:true,range:3,cd:6,cost:33,foxBlessing:{turns:2,healingRatio:.04+.005*(r-1),power:.1+.02*(r-1)}})],
  ['spirit','Hồng Hoả Hồ Ly',25,r=>({bonus:{innerPower:r*3},passive:{foxSpirit:{turns:2}}}),true],
- ['souls','Hoả Diệm Điệp Gia',30,r=>({kind:'self',range:0,radius:2.4,cost:45,cd:6,...spell(r,32,1),foxSouls:{chance:25+5*(r-1),procChance:45+5*(r-1),healingRatio:.02+.005*(r-1)}})],
- ['blink','Phi Hồ',35,r=>({kind:'area',type:'bonus',range:2.5,teleport:true,overWalls:true,cd:4,cost:50,foxBlink:{missingRatio:.14+.02*(r-1),turns:2}})],
+ ['souls','Hoả Diệm Điệp Gia',30,r=>({kind:'self',range:0,radius:2.2,cost:45,cd:6,...spell(r,32,1),foxSouls:{chance:25+5*(r-1),procChance:45+5*(r-1),healingRatio:.02+.005*(r-1)}})],
+ ['blink','Phi Hồ',35,r=>({kind:'area',type:'bonus',range:(20+2*(r-1))/10,teleport:true,overWalls:true,cd:4,cost:50,foxBlink:{base:12+3*(r-1),missingRatio:(6+r-1)/100,turns:2}})],
  ['fan','Phong Vĩ Hồ Địch',40,r=>({kind:'area',shape:'cone',range:2.5,length:2.5,angle:70*Math.PI/180,cd:2,cost:55,...spell(r,44,.95),foxFan:{chance:35+5*(r-1),turns:2,power:.25}})],
- ['vortex','Luyện Hoả Quyết',45,r=>({kind:'area',range:4,radius:2.5,cd:6,cost:62,...spell(r,50,1),foxStun:{chance:25+5*(r-1),turns:1},foxPull:{chance:35+5*(r-1)}})],
- ['focus','Tâm Hoả Tinh Khí',50,r=>({passive:{foxFocus:{power:.1+.02*(r-1)}}}),true],
+ ['vortex','Luyện Hoả Quyết',45,r=>({kind:'area',range:4,radius:2.2,cd:6,cost:62,...spell(r,50,1),foxStun:{chance:25+5*(r-1),turns:1},foxPull:{chance:35+5*(r-1)}})],
+ ['focus','Tâm Hoả Tinh Khí',50,r=>({passive:{foxFocus:{power:(5+.5*(r-1))/100}}}),true],
  ['charm','Huyền Diệu Tinh Di',55,r=>({kind:'enemy',range:4.5,cost:72,cd:4,...spell(r,62,1.1),foxCharm:{chance:30+5*(r-1),turns:2}})],
  ['aura','Kỳ Hồ Dị Hoặc',60,r=>({passive:{foxAura:{omniVamp:3+.5*(r-1)}}}),true],
  ['claw','Vĩ Hoả Hồ Trảo',65,r=>({kind:'enemy',range:4.5,cost:84,cd:6,...spell(r,78,1.25),foxShred:{power:.25,chance:40+5*(r-1),turns:2},foxSlow:{power:.3,chance:35+5*(r-1),turns:2},foxDisarm:{chance:25+5*(r-1),turns:1},foxKill:{healingRatio:.08+.01*(r-1)}})]
@@ -4662,7 +4682,7 @@ function castReason(s,k,targets,ctx){
 // skill plus the current caster's gear, never the previous target effect.
 function markFor(source,base){
  const gear=root.RemnantCompanionGear.flags(source);
- return {...base,missingRatio:base.missingRatio+(gear?.foxMissingRatio||0),minimumBonus:gear?.foxMinimum||0};
+ return {...base,missingRatio:base.missingRatio+(gear?.foxMissingRatio||0),minimumBonus:gear?.foxMinimum||0,foxBypass:gear?.foxBypass||0};
 }
 function markMinimum(effect,source){
  return R.effectiveStat(source,'innerPower')*effect.scale+(effect.minimumBonus||0);
@@ -4713,14 +4733,14 @@ function utility(s,k,t,ctx){
   C.restoreEnergy(ally,(ally.maxMana-ally.mana)*k.foxWarmth.missingRatio,ctx);
  }
  if(k.foxBlessing)C.applyEffect(s,t,{type:'foxBlessing',...k.foxBlessing},ctx);
- if(k.foxBlink&&s.hp<s.maxhp)C.shield(s,s,(s.maxhp-s.hp)*k.foxBlink.missingRatio,k.foxBlink.turns,ctx);
+ if(k.foxBlink)C.shield(s,s,k.foxBlink.base+Math.max(0,s.maxhp-s.hp)*k.foxBlink.missingRatio,k.foxBlink.turns,ctx);
 }
 function tick(t,e,ctx){
  const s=owner(e,ctx);
  if(e.type==='foxBlessing')return C.heal(t,t.maxhp*e.healingRatio,ctx,{source:s,foxHeal:s?.hp>0?s:t});
  const magic=e.type==='foxFire'?Math.max((t.maxhp-t.hp)*e.missingRatio,markMinimum(e,s)):R.effectiveStat(s,'innerPower')*e.scale;
  if(magic<=0)return;
- const bypass=e.type==='foxFire'?root.RemnantEffects.DEFINITIONS.foxFire.bypass:undefined;
+ const bypass=e.type==='foxFire'?root.RemnantEffects.resolve(e).bypass:undefined;
  const amount=R.finalDamageRange({min:{magic},max:{magic}},s,t,bypass).min;
  C.damage(t,t.buffs?.['meal:storm-cake']&&e.type==='foxFire'?amount*.9:amount,{source:s,type:'magic',effect:e.type},ctx);
 }
@@ -4759,9 +4779,10 @@ function support(s,t,k,ctx){
 }
 function body(k,stats){
  const ref=type=>R.effectNameHTML({type},stats),pct=v=>R.round2(v*100)+'%',heal=v=>R.skillValue('heal',pct(v)),magic=v=>R.skillValue('magic',Math.max(1,Math.floor(v+1e-9))+' Sát thương Phép');
- const fire=ref('foxFire'),p=k.passive;
+ const mark=markFor(stats,k.foxFire||stats.basic?.foxFire||{missingRatio:0});
+ const fire=R.effectNameHTML({type:'foxFire',...mark},stats),p=k.passive;
  let text='';
- if(k.foxFire){const a=markFor(stats,k.foxFire);text='Đánh thường hoặc kỹ năng gây sát thương trúng địch có '+a.chance+'% đặt '+fire+' trong 2 lượt.<br>Mỗi lượt gây '+R.skillValue('health',pct(a.missingRatio)+' Máu đã mất')+' thành Sát thương Phép, tối thiểu '+magic(markMinimum(a,stats))+'. Bỏ qua '+pct(root.RemnantEffects.DEFINITIONS.foxFire.bypass.magic)+' Kháng Phép.';}
+ if(k.foxFire){const a=mark;text='Đánh thường hoặc kỹ năng gây sát thương trúng địch có '+a.chance+'% đặt '+fire+' trong 2 lượt.<br>Mỗi lượt gây '+R.skillValue('health',pct(a.missingRatio)+' Máu đã mất')+' thành Sát thương Phép, tối thiểu '+pct(a.scale)+' Nội lực'+(a.minimumBonus?' + '+a.minimumBonus:'')+' ('+magic(markMinimum(a,stats))+'). Bỏ qua '+pct(root.RemnantEffects.resolve({type:'foxFire',...a}).bypass.magic)+' Kháng Phép.';}
  if(k.foxBreak)text='Ném cầu lửa theo đường thẳng. Địch đã có '+fire+' chắc chắn bị '+ref('resistBreak')+' '+pct(k.foxBreak.power)+' trong '+k.foxBreak.turns+' lượt.';
  if(k.foxWarmth)text='Bản thân và đồng minh trong vùng hồi '+heal(k.foxWarmth.healingRatio)+' Máu đã mất và '+pct(k.foxWarmth.missingRatio)+' Năng lượng đã mất.';
  if(k.foxSteps)text='Chỉ chọn địch có '+fire+'. '+k.foxSteps.chance+'% gây '+ref('foxSteps')+' '+k.foxSteps.turns+' lượt.<br>Mỗi 1 m di chuyển có '+k.foxSteps.procChance+'% chịu '+magic(k.foxSteps.scale*R.effectiveStat(stats,'innerPower'))+'.';
@@ -4769,10 +4790,10 @@ function body(k,stats){
  if(k.foxBlessing)text=ref('foxBlessing')+' '+k.foxBlessing.turns+' lượt. Mỗi lượt hồi '+heal(k.foxBlessing.healingRatio)+' Máu tối đa. Tăng '+pct(k.foxBlessing.power)+' sát thương lên địch có '+fire+'.';
  if(p?.foxSpirit)text='Tăng '+k.bonus.innerPower+' Nội lực. Đánh trúng địch đã có '+fire+' tăng 1 Nội năng trong '+p.foxSpirit.turns+' lượt, tối đa 3 điểm. Mỗi đòn chỉ tăng một lần.';
  if(k.foxSouls)text=k.foxSouls.chance+'% hút hồn mỗi địch trúng đòn, hồi '+heal(k.foxSouls.healingRatio)+' Máu tối đa của địch.<br>Với địch đã có '+fire+', xác suất tăng lên '+k.foxSouls.procChance+'% và hồi gấp đôi.';
- if(k.foxBlink)text='Dịch chuyển và nhận '+ref('shield')+' bằng '+R.skillValue('shield',pct(k.foxBlink.missingRatio)+' Máu đã mất')+' trong '+k.foxBlink.turns+' lượt. Hạ địch lập tức hồi Phi Hồ.';
+ if(k.foxBlink)text='Lướt tối đa '+k.range+' m và nhận '+ref('shield')+' bằng '+R.skillValue('shield',k.foxBlink.base+' + '+pct(k.foxBlink.missingRatio)+' Máu đã mất')+' trong '+k.foxBlink.turns+' lượt. Hạ địch lập tức hồi Phi Hồ.';
  if(k.foxFan)text=k.foxFan.chance+'% gây '+ref('offBalance')+' trong '+k.foxFan.turns+' lượt, giảm '+pct(k.foxFan.power)+' Né tránh.';
  if(k.foxStun)text=k.foxStun.chance+'% gây '+ref('stun')+' '+k.foxStun.turns+' lượt và '+k.foxPull.chance+'% '+ref('pull')+' địch vào tâm vụ nổ.';
- if(p?.foxFocus)text='Mỗi địch mang '+fire+' bị hạ tăng '+pct(p.foxFocus.power)+' Chính xác đến hết trận.';
+ if(p?.foxFocus)text='Mỗi khi một kẻ địch mang '+fire+' bị hạ, Irisha tăng '+pct(p.foxFocus.power)+' Chính xác. Hiệu ứng cộng dồn đến hết trận.';
  if(k.foxCharm)text=k.foxCharm.chance+'% gây '+ref('foxCharm')+' '+k.foxCharm.turns+' lượt. Địch không thể chọn tấn công trực tiếp Irisha.';
  if(p?.foxAura)text='Đồng minh trong 3,5 m tăng '+R.round2(p.foxAura.omniVamp)+'% Hút máu toàn phần.';
  if(k.foxKill)text=k.foxShred.chance+'% gây '+ref('resistBreak')+' '+pct(k.foxShred.power)+' trong '+k.foxShred.turns+' lượt.<br>Nếu tỉ lệ Máu địch thấp hơn Irisha, '+k.foxSlow.chance+'% gây '+ref('slow')+' '+pct(k.foxSlow.power)+' trong '+k.foxSlow.turns+' lượt và '+k.foxDisarm.chance+'% gây '+ref('disarm')+' '+k.foxDisarm.turns+' lượt.<br>Hạ địch hồi '+heal(k.foxKill.healingRatio)+' Máu tối đa cho Irisha và đồng minh có tỉ lệ Máu thấp nhất trong 3,5 m.';
@@ -4792,7 +4813,7 @@ const CATALOG={
  anastasia:{id:'anastasia',name:'Anastasia Le Fay',role:'THUẬT NỮ TÂM LINH',icon:'◈',color:'#99baff',portrait:'assets/companion-anastasia.webp',base:{strength:1,innerPower:13,armor:7,magicResist:10,health:62,energy:40,internalEnergy:4,accuracy:16,evasion:14,agility:11,speed:6,critChance:5,critDamage:125,damageReduction:0,omniVamp:0},growth:{"strength":0,"innerPower":2,"armor":1.05,"magicResist":1.45,"health":6.5,"energy":3.5,"internalEnergy":0.2,"accuracy":1.1,"evasion":0.9,"agility":0.35}},
  cynthia:{id:'cynthia',name:'Cynthia Aphelion',role:'HẠT SƯ KIÊU NỮ',icon:'♧',color:'#c6adff',portrait:'assets/companion-cynthia.webp',base:{strength:12,innerPower:4,armor:9,magicResist:9,health:70,energy:45,internalEnergy:4,accuracy:16,evasion:8,agility:11,speed:6,critChance:5,critDamage:125,damageReduction:0,omniVamp:0},growth:{"strength":2.4,"innerPower":0.65,"armor":1.7,"magicResist":1.7,"health":7.5,"energy":2.7,"internalEnergy":0.25,"accuracy":1.15,"evasion":0.65,"agility":0.4}},
  fleurdelys:{id:'fleurdelys',name:'Fleurdelys',role:'VŨ PHONG THẦN TỶ',icon:'≈',color:'#8bdde8',portrait:'assets/companion-fleurdelys.webp',base:{strength:4,innerPower:10,armor:9,magicResist:11,health:69,energy:40,internalEnergy:4,accuracy:15,evasion:9,agility:11,speed:6.5,critChance:5,critDamage:125,damageReduction:0,omniVamp:0},growth:{"strength":0.85,"innerPower":1.85,"armor":1.4,"magicResist":1.7,"health":7,"energy":3,"internalEnergy":0.25,"accuracy":1.05,"evasion":0.75,"agility":0.4}},
- bruno:{id:'bruno',name:'Bruno',role:'ĐẠO CHÍCH KIÊU NGẠO',icon:'⚔',color:'#d7b579',portrait:'assets/companion-bruno.webp',base:{strength:14,innerPower:1,armor:7,magicResist:7,health:60,energy:40,internalEnergy:4,accuracy:19,evasion:16,agility:14,speed:6.5,critChance:5,critDamage:125,damageReduction:0,omniVamp:0},growth:{"strength":2.1,"innerPower":0,"armor":1.2,"magicResist":1.2,"health":6.5,"energy":2.8,"internalEnergy":0.25,"accuracy":1.2,"evasion":0.95,"agility":0.5}},
+ bruno:{id:'bruno',name:'Bruno de la Fluente',role:'ĐẠO CHÍCH KIÊU NGẠO',icon:'⚔',color:'#d7b579',portrait:'assets/companion-bruno.webp',base:{strength:14,innerPower:1,armor:7,magicResist:7,health:60,energy:40,internalEnergy:4,accuracy:19,evasion:16,agility:14,speed:6.5,critChance:5,critDamage:125,damageReduction:0,omniVamp:0},growth:{"strength":2.1,"innerPower":0,"armor":1.2,"magicResist":1.2,"health":6.5,"energy":2.8,"internalEnergy":0.25,"accuracy":1.2,"evasion":0.95,"agility":0.5}},
  carlia:{id:'carlia',name:'Carlia Toccata',role:'TIẾNG ĐÀN MỘNG MƠ',icon:'♫',color:'#e5ca7c',portrait:'assets/companion-carlia.webp',base:{strength:1,innerPower:11,armor:6,magicResist:14,health:60,energy:42,internalEnergy:4.5,accuracy:16,evasion:10,speed:6.5,agility:10,critChance:5,critDamage:125,damageReduction:0,omniVamp:0},growth:{"strength":0,"innerPower":1.95,"armor":0.9,"magicResist":2.15,"health":6.5,"energy":3.4,"internalEnergy":0.25,"accuracy":1.1,"evasion":0.6,"agility":0.35}},
  samaira:{"id":"samaira","name":"Samaira Raven","role":"BÔNG HỒNG TỬ THẦN","color":"#7be0e1","portrait":"assets/companion-samairaportrait.png","base":{"strength":14,"innerPower":1,"armor":10,"magicResist":11,"health":66,"energy":35,"internalEnergy":4,"accuracy":20,"evasion":12,"speed":6.5,"agility":11,"critChance":5,"critDamage":125,"damageReduction":0,"omniVamp":0},"growth":{"strength":2.1,"innerPower":0,"armor":1.5,"magicResist":1.55,"health":7,"energy":2.7,"internalEnergy":0.25,"accuracy":1.15,"evasion":0.6,"agility":0.4}},
  sativa:{"id":"sativa","name":"Sativa Somniferum","role":"DƯỢC SƯ KỲ BÍ","icon":"✧","color":"#7cddaf","portrait":"assets/companion-sativaportrait.png","base":{"strength":1,"innerPower":15,"armor":7,"magicResist":13,"health":65,"energy":54,"internalEnergy":4.25,"accuracy":16,"evasion":10,"speed":6,"agility":10,"critChance":5,"critDamage":125,"damageReduction":0,"omniVamp":0,"magicPenetration":0},"growth":{"strength":0,"innerPower":2.4,"armor":1.1,"magicResist":1.9,"health":7,"energy":3.2,"internalEnergy":0.3,"accuracy":1.2,"evasion":0.65,"agility":0.35}},
@@ -4914,7 +4935,7 @@ const LV30_SKILLS=[
  ['carlia','lifeline','Hòa Tấu Hộ Mệnh',r=>({kind:'buff',range:4,type:'bonus',cost:55,cd:6,buffs:[{type:'lifelineSong',turns:2,flat:8+2*r,ratio:.04}]})],
  ['fleurdelys','tidewind','Phong Triều Luân Chuyển',r=>({kind:'area',range:2.8,shape:'cone',length:2.8,angle:65*Math.PI/180,cost:52,cd:4,element:'wind',...fleurStrike(18+2*r,22+2*r,r+1,1.025+.025*Math.floor(r/3),.7),waterMarkBonus:markRange(6+3*r,10+3*r,.4+.025*r),waterMarkCap:2,markShield:6+4*r,markShieldHealth:.05,markShieldTurns:2})],
  ['robin','bloodseal','Kết Ấn Huyết Ảnh',r=>({kind:'enemy',range:1.5,cost:46,cd:4,...physical(7+r,11+r,.45+.025*r),strikes:2,bloodSeal:{threshold:.25,bonus:.15+.025*r}})],
- ['samaira','hunt-order','Lệnh Săn Hồn',r=>({kind:'enemy',range:4.5,cost:52,cd:4,...physical(10+3*r,15+3*r,1.05),houndOrder:{range:2.5,scale:.45+.025*r}})],
+ ['samaira','hunt-order','Lệnh Săn Hồn',r=>({kind:'enemy',range:4.5,cost:52,cd:4,...physical(10+3*r,15+3*r,1.05),houndOrder:{range:4,scale:.5}})],
  ['sativa','spore-transfer','Vân Nấm Chuyển Độc',r=>({kind:'enemy',range:4.5,cost:52,cd:4,...mindStrike(10+2*r,14+2*r,1.05),sporeTransfer:{radius:1.8,targets:2,chance:50+5*r}})],
  ['wrathnar','vanguard','Thệ Ước Tiên Phong',r=>({kind:'buff',range:3,type:'bonus',cost:46,cd:4,buffs:[{type:'vanguardOath',turns:2,range:3,ratio:.20+.025*r,shield:10+3*r,shieldRatio:.05}]})],
  ['zagreus','storm-ring','Lôi Đài Dẫn Phong',r=>({kind:'area',range:3.5,radius:1.8,cost:45,cd:4,stormRing:{turns:2,base:10+3*r,scale:.75,slow:.25}})]
@@ -4970,9 +4991,9 @@ const ROBIN_EXTRA_NODES=[
 ].map((n,index)=>({...n,ownerId:'robin',robinExpansion:true,icon:'◈',activation:n.activation||'active',art:{atlas:'robin-extra',index,rows:2},prereqs:[]}));
 const SAMAIRA_EXTRA_NODES=[
  {id:'samaira-guide',name:'Dẫn Hồn Đạn',level:35,get:r=>({kind:'enemy',range:4.5,cost:57,cd:4,...physical(17+3*(r-1),22+3*(r-1),1.05+.025*Math.floor((r-1)/2)),samairaGuide:{accuracy:8+2*(r-1),min:10+2*(r-1),max:14+2*(r-1),scale:.25+.025*(r-1),shieldFlat:8+2*(r-1),health:.04+.005*(r-1)}})},
- {id:'samaira-hunt',name:'Liệp Tức',level:40,activation:'passive',get:r=>({cd:6,passive:{soulHunt:{chance:25+5*(r-1),health:.03+.005*(r-1),fireChance:20+5*(r-1)}}})},
+ {id:'samaira-hunt',name:'Liệp Tức',level:40,activation:'passive',get:r=>({cd:6,passive:{soulHunt:{chance:25+5*(r-1),health:(6+(r-1))/100,fireChance:20+5*(r-1)}}})},
  {id:'samaira-landing',name:'Cường Khuyển Hạ Thân',level:45,get:r=>({kind:'area',range:3+.25*(r-1),radius:2,cost:63,cd:6,...physical(36+3*(r-1),41+3*(r-1),1.05+.025*Math.floor((r-1)/2)),samairaLanding:true,slowChance:30+5*(r-1)})},
- {id:'samaira-cross',name:'Giao Tuyến Kinh Hoàng',level:50,get:r=>({kind:'enemy',range:4.5,cost:69,cd:6,...physical(43+3*(r-1),48+3*(r-1),1.05+.025*Math.floor((r-1)/2)),samairaCross:{penetration:15+2.5*(r-1),chance:25+5*(r-1),scale:.55+.025*(r-1)}})},
+ {id:'samaira-cross',name:'Giao Tuyến Kinh Hoàng',level:50,get:r=>({kind:'enemy',range:4.5,cost:69,cd:6,...physical(43+3*(r-1),48+3*(r-1),1.05+.025*Math.floor((r-1)/2)),samairaCross:{range:4,penetration:15+2.5*(r-1),chance:25+5*(r-1),scale:.5}})},
  {id:'samaira-oath',name:'Thệ Ước Xuất Hồn',level:55,activation:'passive',get:r=>({passive:{soulOath:{crit:8+r-1,agility:5+r-1}}})},
  {id:'samaira-bind',name:'Dương Gian Trói Buộc',level:60,get:r=>({kind:'buff',range:4.5,type:'bonus',cost:76,cd:6,samairaBind:{flat:12+2*(r-1),ratio:.15+.025*(r-1)}})},
  {id:'samaira-final',name:'Liệp Hồn Kết Kích',level:65,get:r=>({kind:'enemy',range:4.5,cost:84,cd:8,...physical(62+3*(r-1),67+3*(r-1),1.05+.025*Math.floor((r-1)/2)),samairaFinal:.2+.025*(r-1)})}
@@ -5101,7 +5122,7 @@ function basic(id='samaira',rank=1,raw=false){
  if(id==='fleurdelys')skill.waterMarkBonus={innerPower:.35+.025*step};
  if(id==='robin')skill.robinBleed=10+2.5*step;
  if(id==='carlia')skill.energyRefrain={chance:CARLIA_ENERGY_RESTORE.chance+CARLIA_ENERGY_RESTORE.perRank*step,missingRatio:CARLIA_ENERGY_RESTORE.missingRatio};
- if(id==='irisha')skill.foxFire={chance:30+5*step,missingRatio:.05,scale:.1};
+ if(id==='irisha')skill.foxFire={chance:30+5*step,missingRatio:.075,scale:.15};
  if(id==='sativa')skill.mutantPoison=MUTANT_POISON;
  if(id==='zagreus')skill.electricCharge=ELECTRIC_CHARGE;
  return raw?skill:root.RemnantBalance?.applySkill('c/'+id+'/attack',r,skill)||skill;
@@ -5246,10 +5267,9 @@ function basicPassiveHit(source,target,ctx,castState,random,skill){
 }
 function houndFollowUp(source,skill,target,ctx){
  if(!skill.houndOrder||target.hp<=0||source.hp<=0)return null;
- const dog=battleUnits(ctx).find(u=>u.summonerId===source.id&&u.species==='soulHound'&&u.hp>0&&distance(u,target)<=skill.houndOrder.range+1e-9&&(!ctx.lineClear||ctx.lineClear(u,target)));
- if(!dog)return null;
- const n=R.effectiveStat(source,'strength')*skill.houndOrder.scale;
- const pounce={...physical(n,n,0),id:'samaira-commanded-pounce',name:'Vồ Săn Hồn',kind:'enemy',activation:'active',type:'action'};
+ const dog=root.RemnantSamaira.dogOf(source,ctx);
+ if(!dog?.basic?.physical||distance(dog,target)>skill.houndOrder.range+1e-9||ctx.lineClear?.(dog,target)===false)return null;
+ const pounce={...root.RemnantSamaira.pounceDamage(dog,target,skill.houndOrder.scale),id:'samaira-commanded-pounce',name:'Vồ Săn Hồn',kind:'enemy',activation:'active',type:'action'};
  showSkillEffect(ctx,pounce,dog,target,'travel');
  return C.attack(dog,target,pounce,ctx,{reaction:true});
 }
@@ -5337,7 +5357,7 @@ function skillBody(skill,stats,target=null){
  if(skill.psychicSever)clauses.push(`Tiêu hao ${ref('psychicSword')} để quét từ Cynthia tới kiếm. Chỉ các kẻ địch nằm dọc đoạn nối chịu đòn.`);
  if(skill.markShield)clauses.push(`Kích hoạt tối đa ${skill.waterMarkCap} ${ref('waterMark')}. Mỗi lần kích hoạt tạo ${R.skillValue('shield',Math.floor(markShieldAmount(stats,skill)+1e-9))} ${ref('shield')} trong ${skill.markShieldTurns} lượt cho đồng đội gần Fleurdelys nhất.`);
  if(skill.bloodSeal)clauses.push(`Nếu nhát đầu trúng và mục tiêu còn dưới ${pct(skill.bloodSeal.threshold)}% Máu khi trúng nhát thứ hai, gây thêm ${pct(skill.bloodSeal.bonus)}% sát thương.`);
- if(skill.houndOrder)clauses.push(`Khi bắn trúng và Quỷ Cẩu cách mục tiêu tối đa ${skill.houndOrder.range} m, nó vồ thêm một nhát, gây <b>${Math.floor(R.effectiveStat(stats,'strength')*skill.houndOrder.scale)} sát thương Vật lý</b>.`);
+ if(skill.houndOrder)clauses.push(`Khi bắn trúng và Quỷ Cẩu cách mục tiêu tối đa ${skill.houndOrder.range} m, nó vồ thêm một nhát, gây <b>${pct(skill.houndOrder.scale)}% sát thương Vật lý cơ bản của Quỷ Cẩu</b> theo bậc Triệu Hồi Quỷ Cẩu.`);
  if(skill.sporeTransfer)clauses.push(`Đánh trúng địch đang chịu ${ref('sativaCurse')} hoặc ${ref('parasite')} của Sativa: ${skill.sporeTransfer.chance}% xác suất gây ${ref('poison')} trong 1 lượt cho từng mục tiêu trong tối đa 2 kẻ địch gần nhất trong 1.8 m.`);
  if(oath)clauses.push(`Bảo hộ đồng đội bằng ${ref('vanguardOath')} trong ${oath.turns} lượt. Khi đồng đội trong 3 m nhận sát thương, chuyển ${pct(oath.ratio)}% sát thương sau phòng thủ sang Wrathnar.<br>Anh nhận ${R.skillValue('shield',Math.floor(oath.shield+oath.shieldRatio*(stats.maxhp||stats.health||0)))} ${ref('shield')} trong 1 lượt. Chỉ kích hoạt một lần.`);
  if(skill.stormRing){
@@ -5824,7 +5844,7 @@ function onDodge(unit,ctx){
 }
 function stat(unit,key,value){const s=unit.statuses||{},b=unit.buffs||{};if(key==='accuracy'){const loss=Math.max(s.brunoIntimidate?.accuracy||0,s.brunoBlur?.accuracy||0);if(loss)value=Math.max(1,value-loss);}if(key==='speed'&&s.brunoIntimidate)value*=.75;if(key==='armor'&&s.brunoShatter)value*=1-s.brunoShatter.power;if(key==='evasion'&&s.brunoShatter)value=Math.max(0,value-s.brunoShatter.evasion);if(key==='strength'&&b.brunoVictory)value*=1+b.brunoVictory.power;if(key==='armorPenetration')value+=b.brunoPierce?.amount||0;return value;}
 function skillFor(unit,skill){if(!skill||skill.brunoRangeFor===unit?.id||!unit?.statuses?.brunoBlur||!hostile(skill)||!skill.range||skill.kind==='self'&&!skill.shape)return skill;return {...skill,brunoRangeFor:unit.id,range:skill.range<1.5?skill.range:Math.max(1.5,skill.range*(1-unit.statuses.brunoBlur.power))};}
-function singleReason(source,skill,target){const t=source?.statuses?.brunoTaunt;if(!t||!hostile(skill)||R.isArea(skill)||!target)return '';return target.id!==t.sourceId?'Khiêu Khích: chỉ có thể tấn công '+(t.sourceName||'Bruno')+'.':'';}
+function singleReason(source,skill,target){const t=source?.statuses?.brunoTaunt;if(!t||!hostile(skill)||R.isArea(skill)||!target)return '';return target.id!==t.sourceId?'Khiêu Khích: chỉ có thể tấn công '+(t.sourceName||'Bruno de la Fluente')+'.':'';}
 function castReason(source,raw,targets=[],ctx={}){if(!source||!raw)return '';const skill=skillFor(source,raw),taunt=source.statuses?.brunoTaunt;
  if(!hostile(skill))return '';
  if(!R.isArea(skill)){for(const target of targets){const reason=singleReason(source,skill,target);if(reason)return reason;if(taunt&&target&&(distance(source,target)>skill.range+1e-6||ctx.lineClear&&!skill.overWalls&&!ctx.lineClear(source,target)))return 'Khiêu Khích: người đặt dấu ngoài tầm hoặc bị che khuất.';if(source.statuses.brunoBlur&&target&&distance(source,target)>skill.range+1e-6)return 'Nhược Thị: mục tiêu ngoài tầm '+R.round2(skill.range)+' m.';}return '';}
@@ -5859,13 +5879,13 @@ function sync(ctx,{start=null,moved=null,from=null}={}){const units=all(ctx);for
   if((inside||crossed)&&(!was||start===unit))C.applyEffect(owner,unit,{type:'brunoBlur',turns:2,durationClock:'target',expireThisTargetTurn:start===unit,power:cloud.power,accuracy:cloud.accuracy},ctx,{roll:false});
  }}
 function aiValue(source,target,skill){if(skill.brunoSiphon)return Math.min(skill.brunoSiphon,target.mana,source.maxMana-source.mana+(skill.cost||0))*.35;if(skill.aura?.type==='brunoTaunt')return target.statuses.brunoTaunt?.sourceId===source.id?-8:8;if(skill.brunoSmoke)return target.statuses.brunoBlur?-1:4;if(skill.brunoShatter)return 3+Math.min(12,target.shield/Math.max(1,R.effectiveStat(source,'strength')));return 0;}
-function effectDescription(type){return {brunoIntimidate:'Giảm Chính xác và Tốc độ di chuyển. Không cộng giảm Chính xác với Nhược Thị.',brunoBlur:'Giảm tầm chọn đòn tấn công và Chính xác. Rời mây vẫn giữ hiệu ứng; áp lại làm mới thời hạn.',brunoTaunt:'Chỉ được tấn công người đặt dấu; vùng tấn công phải bao gồm người đó. Vẫn được di chuyển và dùng kỹ năng hỗ trợ.',brunoVictory:'Tăng Sức mạnh đến hết trận, không cộng dồn.',brunoOpening:'Đồng minh khác tận dụng ở đòn Vật lý trực tiếp đơn mục tiêu đánh trúng kế tiếp. Hết ở đầu lượt Bruno.',brunoShatter:'Giảm Giáp và Né tránh sau cú chém Phá Thế.',brunoRiposte:'Có xác suất chặn riêng một hit trực tiếp đơn mục tiêu và phản sát thương Vật lý. Không tính là né.',brunoPierce:'Tăng Xuyên Giáp sau khi chặn bằng Đoạt Kích. Chỉ làm mới, không cộng dồn.'}[type];}
+function effectDescription(type){return {brunoIntimidate:'Giảm Chính xác và Tốc độ di chuyển. Không cộng giảm Chính xác với Nhược Thị.',brunoBlur:'Giảm tầm chọn đòn tấn công và Chính xác. Rời mây vẫn giữ hiệu ứng; áp lại làm mới thời hạn.',brunoTaunt:'Chỉ được tấn công người đặt dấu; vùng tấn công phải bao gồm người đó. Vẫn được di chuyển và dùng kỹ năng hỗ trợ.',brunoVictory:'Tăng Sức mạnh đến hết trận, không cộng dồn.',brunoOpening:'Đồng minh khác tận dụng ở đòn Vật lý trực tiếp đơn mục tiêu đánh trúng kế tiếp. Hết ở đầu lượt Bruno de la Fluente.',brunoShatter:'Giảm Giáp và Né tránh sau cú chém Phá Thế.',brunoRiposte:'Có xác suất chặn riêng một hit trực tiếp đơn mục tiêu và phản sát thương Vật lý. Không tính là né.',brunoPierce:'Tăng Xuyên Giáp sau khi chặn bằng Đoạt Kích. Chỉ làm mới, không cộng dồn.'}[type];}
 function body(skill,stats){const out=[],ref=type=>R.effectNameHTML({type},stats),pct=x=>R.round2(x*100);
- if(skill.brunoSiphon)out.push(`Đánh trúng cướp tối đa ${skill.brunoSiphon} Năng lượng hiện tại của mục tiêu để hồi cho Bruno.`);
- if(skill.passive?.brunoPressure){const p=skill.passive.brunoPressure;out.push(`Kẻ địch đánh thường hoặc dùng kỹ năng trong ${p.radius}m quanh Bruno có ${p.chance}% nhận ${ref('brunoIntimidate')} trong 1 lượt: giảm ${p.accuracy} Chính xác và 25% Tốc độ.<br>Mỗi kẻ địch kiểm tra một lần mỗi lượt.`);}
- if(skill.aura?.type==='brunoTaunt'){const t=skill.aura;out.push(`${t.chance}% gây ${ref('brunoTaunt')} trong ${t.turns} lượt, giảm ${pct(t.power)}% sát thương mục tiêu gây ra.<br>Mỗi lượt, đòn trực tiếp đầu tiên của Bruno gây thêm sát thương Vật lý bằng ${pct(t.missingRatio)}% Máu đã mất của mục tiêu, tối đa ${R.skillDamageHTML('physical',.25*R.effectiveStat(stats,'strength'),.25*R.effectiveStat(stats,'strength'))}.<br>Hạ mục tiêu nhận ${ref('brunoVictory')}: tăng ${pct(t.killPower)}% Sức mạnh đến hết trận, không cộng dồn.`);}
+ if(skill.brunoSiphon)out.push(`Đánh trúng cướp tối đa ${skill.brunoSiphon} Năng lượng hiện tại của mục tiêu để hồi cho Bruno de la Fluente.`);
+ if(skill.passive?.brunoPressure){const p=skill.passive.brunoPressure;out.push(`Kẻ địch đánh thường hoặc dùng kỹ năng trong ${p.radius}m quanh Bruno de la Fluente có ${p.chance}% nhận ${ref('brunoIntimidate')} trong 1 lượt: giảm ${p.accuracy} Chính xác và 25% Tốc độ.<br>Mỗi kẻ địch kiểm tra một lần mỗi lượt.`);}
+ if(skill.aura?.type==='brunoTaunt'){const t=skill.aura;out.push(`${t.chance}% gây ${ref('brunoTaunt')} trong ${t.turns} lượt, giảm ${pct(t.power)}% sát thương mục tiêu gây ra.<br>Mỗi lượt, đòn trực tiếp đầu tiên của Bruno de la Fluente gây thêm sát thương Vật lý bằng ${pct(t.missingRatio)}% Máu đã mất của mục tiêu, tối đa ${R.skillDamageHTML('physical',.25*R.effectiveStat(stats,'strength'),.25*R.effectiveStat(stats,'strength'))}.<br>Hạ mục tiêu nhận ${ref('brunoVictory')}: tăng ${pct(t.killPower)}% Sức mạnh đến hết trận, không cộng dồn.`);}
  if(skill.brunoSmoke){const f=skill.brunoSmoke;out.push(`Đánh trúng tạo mây khói R${f.radius}m trong ${f.turns} lượt. Địch trong mây nhận ${ref('brunoBlur')} trong 2 lượt: giảm ${pct(f.power)}% tầm tấn công, tối thiểu 1.5m, và ${f.accuracy} Chính xác.<br>${ref('brunoIntimidate')} và ${ref('brunoBlur')} chỉ áp dụng mức giảm Chính xác cao hơn.`);}
- if(skill.passive?.brunoOpening)out.push(`Chí mạng đơn mục tiêu đặt ${ref('brunoOpening')} đến lượt Bruno kế tiếp, tối đa một lần mỗi lượt.<br>Đòn Vật lý đơn mục tiêu tiếp theo của đồng minh khác bỏ qua thêm ${pct(skill.passive.brunoOpening)}% Giáp và tiêu dấu khi trúng.`);
+ if(skill.passive?.brunoOpening)out.push(`Chí mạng đơn mục tiêu đặt ${ref('brunoOpening')} đến lượt Bruno de la Fluente kế tiếp, tối đa một lần mỗi lượt.<br>Đòn Vật lý đơn mục tiêu tiếp theo của đồng minh khác bỏ qua thêm ${pct(skill.passive.brunoOpening)}% Giáp và tiêu dấu khi trúng.`);
  if(skill.brunoShatter){const s=skill.brunoShatter;out.push(`Đánh trúng có ${s.chance}% phá hết ${ref('shield')} còn lại và gây ${ref('brunoShatter')} trong 1 lượt: giảm ${pct(s.power)}% Giáp và ${s.evasion} Né tránh.`);}
  const p=skill.buffs?.find(b=>b.type==='brunoRiposte');if(p)out.push(`Nhận ${ref('brunoRiposte')} trong ${p.turns} lượt: ${p.chance}% chặn một hit trực tiếp đơn mục tiêu và phản ${R.skillValue('physical',pct(p.reflect)+'% sát thương Vật lý')}.<br>Chặn thành công hồi ${p.energy} Năng lượng và nhận ${ref('brunoPierce')}, tăng ${p.penetration} điểm % Xuyên Giáp trong 2 lượt. Mỗi lần thi triển của địch chỉ thử chặn một hit.`);
  return out.map(t=>'<p>'+t+'</p>').join('');}
@@ -6089,8 +6109,20 @@ const fx=(ctx,source,target,key,phase='impact')=>ctx.emit?.('companionSkillFX',{
 function stat(u,key,value){const e=u.buffs?.soulOath;return value+(key==='critChance'?e?.crit||0:key==='agility'?e?.agility||0:0);}
 function guide(source,target,skill,ctx){const e=target.statuses?.soulGuide,owner=e&&all(ctx).find(a=>a.id===e.sourceId);return direct(skill)&&owner&&owner.team===source.team?{effect:e,owner}:null;}
 function accuracy(source,target,skill,ctx){const e=target.statuses?.soulGuide;return direct(skill)&&e?.sourceTeam===source.team?e.accuracy||0:0;}
-function capture(source,target,skill,ctx){return direct(skill)?{guide:guide(source,target,skill,ctx),hunt:target.statuses?.soulHunt}:null;}
-function prepare(source,target,skill,ctx){if(!skill.samairaCross||skill.samairaCrossPrepared)return skill;const dog=dogOf(source,ctx),ready=!!dog&&d(dog,target)<=2+1e-9;return {...skill,samairaCrossPrepared:true,samairaCrossDogId:ready?dog.id:null,ignoreArmor:(skill.ignoreArmor||0)+(ready?skill.samairaCross.penetration/100:0)};}
+// Snapshot missing HP before applying the triggering strike, as in the damage preview.
+function huntPower(target,mark){return mark?Math.max(0,target.maxhp-target.hp)*mark.health:0;}
+function capture(source,target,skill,ctx){
+ if(!direct(skill))return null;
+ const hunt=target.statuses?.soulHunt;
+ return {guide:guide(source,target,skill,ctx),hunt,huntPower:huntPower(target,hunt)};
+}
+// Both commands scale the hound's own basic range, captured at summon time.
+// Only the damage transfers. The command is not a basic bite and cannot apply its bleed.
+function pounceDamage(dog,target,scale){
+ const bite=R.damageRange(dog.basic,dog,target);
+ return {damageType:'physical',physical:{min:{base:bite.min.physical*scale},max:{base:bite.max.physical*scale}}};
+}
+function prepare(source,target,skill,ctx){if(!skill.samairaCross||skill.samairaCrossPrepared)return skill;const dog=dogOf(source,ctx),ready=!!dog&&d(dog,target)<=skill.samairaCross.range+1e-9;return {...skill,samairaCrossPrepared:true,samairaCrossDogId:ready?dog.id:null,ignoreArmor:(skill.ignoreArmor||0)+(ready?skill.samairaCross.penetration/100:0)};}
 function bitten(source,target){if(!target)return false;const turn=source.houndBites?.[target.id];return Number.isFinite(turn)&&turn>=Math.max(0,source.turnCount-1)&&turn<=source.turnCount;}
 function multiplier(source,skill,target){return skill.samairaFinal&&bitten(source,target)?1+skill.samairaFinal:1;}
 function extraHit(source,target,skill,ctx,state,snapshot,{deal,defenseTarget,parried=false,reaction=false}={}){
@@ -6100,7 +6132,7 @@ function extraHit(source,target,skill,ctx,state,snapshot,{deal,defenseTarget,par
   if(source.hp>0)C.shield(owner,source,e.shieldFlat+owner.maxhp*e.health,2,ctx,{separate:true});fx(ctx,owner,source,'guide');ctx.log?.(`${source.name} kích Dẫn Hồn của ${owner.name}, nhận Khiên Ảo.`);
  }
  const owner=ownerOf(source,ctx);if(!owner||!direct(skill))return out;const kind=source===owner?'samaira':'hound',mark=snapshot.hunt;
- if(mark&&target.statuses.soulHunt===mark&&mark.sourceId===owner.id&&mark.setter!==kind){delete target.statuses.soulHunt;if(target.hp>0){const part={magic:target.maxhp*mark.health},amount=R.finalDamageRange({min:part,max:part},owner,defenseTarget||target).min;out.magic+=deal(amount,{source:owner,type:'magic',effect:'soulHunt'});if(target.hp>0)C.applyEffect(owner,target,{type:'soulFire',turns:2,chance:mark.fireChance},ctx);}fx(ctx,source,target,'hunt');ctx.log?.(`${source.name} kích Liệp Tức của ${owner.name}.`);}
+ if(mark&&target.statuses.soulHunt===mark&&mark.sourceId===owner.id&&mark.setter!==kind){delete target.statuses.soulHunt;if(target.hp>0){const part={magic:snapshot.huntPower},amount=R.finalDamageRange({min:part,max:part},owner,defenseTarget||target).min;out.magic+=deal(amount,{source:owner,type:'magic',effect:'soulHunt'});if(target.hp>0)C.applyEffect(owner,target,{type:'soulFire',turns:2,chance:mark.fireChance},ctx);}fx(ctx,source,target,'hunt');ctx.log?.(`${source.name} kích Liệp Tức của ${owner.name}.`);}
  const passive=owner.passives?.soulHunt;
  if(target.hp>0&&owner.hp>0&&passive&&!R.cooldownRemaining(owner.passiveCooldowns.soulHunt,owner.turnCount)&&rng(ctx)()*100<passive.chance){if(C.applyEffect(owner,target,{type:'soulHunt',turns:2,...passive,setter:kind,setterName:kind==='hound'?'Quỷ Cẩu':'Samaira'},ctx,{roll:false})){ctx.log?.(`${source.name} đặt Liệp Tức; ${kind==='hound'?'Samaira':'Quỷ Cẩu'} có thể kích dấu.`);}}
  if(!reaction&&source.species==='soulHound'&&skill.id==='attack'&&!skill.samairaCommand&&!skill.samairaLanding&&!skill.madnessAttack&&(ctx.activeActorId===source.id||ctx.activeActorId===undefined&&source.turnCount>0&&source.action)){
@@ -6114,29 +6146,34 @@ function reason(source,skill,ctx={}){if(!skill?.samairaLanding&&!skill?.samairaB
 function landing(source,skill,point,ctx){const dog=dogOf(source,ctx);if(!dog||!point)return null;const range=skill.range;if(d(dog,point)>range+1e-9||ctx.terrainFree?.(point,dog)===false||all(ctx).some(a=>a!==dog&&a.hp>0&&d(a,point)<.78)||ctx.lineClear?.(dog,point)===false||ctx.moveAllowed?.(dog,dog,point)===false)return null;return {x:point.x,y:point.y};}
 function castReason(source,skill,targets,ctx={}){if(!skill?.samairaExpansion)return '';const error=reason(source,skill,ctx);if(error)return error;if(skill.samairaLanding)return landing(source,skill,ctx.castPoint,ctx)?'':'Chọn điểm đáp trống trong tầm cẩu, không bị vật cản chắn.';if(skill.samairaBind){const t=targets[0];return targetReason(source,skill,t)||(d(source,t)>4.5+1e-9?'Quỷ Cẩu ngoài tầm 4.5m.':ctx.lineClear?.(source,t)===false?'Quỷ Cẩu bị che khuất.':'');}const t=targets[0];return !t||t.hp<=0||t.team===source.team?'Chọn một kẻ địch.':d(source,t)>skill.range+1e-9?'Mục tiêu ngoài tầm.':ctx.lineClear?.(source,t)===false?'Mục tiêu bị che khuất.':'';}
 function landingStrike(source,skill){const power=R.effectiveStat(source,'strength');return {...skill,samairaLanding:false,samairaExpansion:false,samairaCommand:true,id:'samaira-hound-landing',range:2,physical:{min:{base:skill.physical.min.base+skill.physical.min.strength*power},max:{base:skill.physical.max.base+skill.physical.max.strength*power}},status:{type:'slow',turns:1,power:.3,chance:skill.slowChance,requiresHit:true}};}
-function preview(source,target,skill,ctx,result){const g=guide(source,target,skill,ctx);if(g){const e=g.effect,power=R.effectiveStat(g.owner,'strength'),range={min:{physical:e.min+power*e.scale},max:{physical:e.max+power*e.scale}},bonus=R.finalDamageRange(range,g.owner,target);result={min:result.min+bonus.min,max:result.max+bonus.max};}const owner=ownerOf(source,ctx),mark=target.statuses?.soulHunt;if(owner&&direct(skill)&&mark?.sourceId===owner.id&&mark.setter!==(owner===source?'samaira':'hound')){const part={magic:target.maxhp*mark.health},extra=R.finalDamageRange({min:part,max:part},owner,target).min;result={min:result.min+extra,max:result.max+extra};}return result;}
+function preview(source,target,skill,ctx,result){const g=guide(source,target,skill,ctx);if(g){const e=g.effect,power=R.effectiveStat(g.owner,'strength'),range={min:{physical:e.min+power*e.scale},max:{physical:e.max+power*e.scale}},bonus=R.finalDamageRange(range,g.owner,target);result={min:result.min+bonus.min,max:result.max+bonus.max};}const owner=ownerOf(source,ctx),mark=target.statuses?.soulHunt;if(owner&&direct(skill)&&mark?.sourceId===owner.id&&mark.setter!==(owner===source?'samaira':'hound')){const part={magic:huntPower(target,mark)},extra=R.finalDamageRange({min:part,max:part},owner,target).min;result={min:result.min+extra,max:result.max+extra};}return result;}
 function resolveLanding(source,skill,ctx){const error=castReason(source,skill,[],ctx);if(error)return {results:[],hits:0,damage:0,hpDamage:0,criticals:0,blocked:true,error};const dog=dogOf(source,ctx),from={x:dog.x,y:dog.y},to=landing(source,skill,ctx.castPoint,ctx);Object.assign(dog,to);ctx.emit?.('samairaLeap',{source:dog,target:dog,from,to});
  const strike=landingStrike(source,skill),results=all(ctx).filter(a=>a.hp>0&&a.team!==source.team&&d(a,to)<=2+1e-9&&ctx.lineClear?.(to,a)!==false).map(t=>C.attack(dog,t,strike,ctx,{reaction:true}));fx(ctx,dog,to,'landing');return {results,hits:results.filter(r=>r.hit).length,damage:results.reduce((n,r)=>n+(r.damage||0),0),hpDamage:results.reduce((n,r)=>n+(r.hpDamage||0),0),criticals:results.filter(r=>r.critical).length};}
 function utility(source,skill,target,ctx){if(!skill.samairaBind)return true;const error=castReason(source,skill,[target],ctx);if(error)return false;C.heal(target,skill.samairaBind.flat+(target.maxhp-target.hp)*skill.samairaBind.ratio,ctx,{source,kind:'houndBind'});if(!target.houndExtended){target.summonTurns++;target.houndExtended=true;ctx.log?.('Quỷ Cẩu được gia hạn thêm 1 lượt.');}fx(ctx,source,target,'bind');return true;}
 function approach(source,target,ctx){if(ctx.lineClear?.(source,target)===false)return null;const origin={x:source.x,y:source.y};for(let radius=.85;radius<=1.45;radius+=.15)for(let i=0;i<24;i++){const angle=Math.atan2(source.y-target.y,source.x-target.x)+i*Math.PI/12,p={x:target.x+Math.cos(angle)*radius,y:target.y+Math.sin(angle)*radius};if(ctx.terrainFree?.(p,source)===false||all(ctx).some(a=>a!==source&&a.hp>0&&d(a,p)<.78)||ctx.lineClear?.(origin,p)===false||ctx.moveAllowed?.(source,origin,p)===false)continue;return p;}return null;}
 function afterCast(source,skill,results,ctx){if(skill.samairaGuide)for(const r of results)if(r.hit&&r.target.hp>0)C.applyEffect(source,r.target,{type:'soulGuide',turns:2,...skill.samairaGuide},ctx,{roll:false});
  if(!skill.samairaCross||source.hp<=0)return;const shot=results[0],dog=shot?.samairaCrossDogId&&all(ctx).find(a=>a.id===shot.samairaCrossDogId&&a.summonerId===source.id&&a.species==='soulHound'&&a.hp>0);if(!shot?.hit||!dog)return;const target=shot.target;if(target.hp>0)C.applyEffect(source,target,{type:'soulShock',turns:2,chance:skill.samairaCross.chance},ctx);
- if(target.hp<=0||dog.hp<=0)return;const to=approach(dog,target,ctx);if(!to)return;const from={x:dog.x,y:dog.y};Object.assign(dog,to);ctx.emit?.('samairaLeap',{source:dog,target:dog,from,to});const raw=R.effectiveStat(source,'strength')*skill.samairaCross.scale;fx(ctx,dog,target,'cross','travel');C.attack(dog,target,{id:'samaira-cross-pounce',name:'Vồ Giao Tuyến',activation:'active',type:'reaction',kind:'enemy',range:1.5,damageType:'physical',physical:{min:{base:raw},max:{base:raw}},samairaCommand:true},ctx,{reaction:true});}
+ if(target.hp<=0||dog.hp<=0||!dog.basic?.physical)return;const to=approach(dog,target,ctx);if(!to)return;const from={x:dog.x,y:dog.y};Object.assign(dog,to);ctx.emit?.('samairaLeap',{source:dog,target:dog,from,to});
+ fx(ctx,dog,target,'cross','travel');
+ const pounce={id:'samaira-cross-pounce',name:'Vồ Giao Tuyến',activation:'active',type:'reaction',kind:'enemy',
+  range:1.5,...pounceDamage(dog,target,skill.samairaCross.scale),samairaCommand:true};
+ C.attack(dog,target,pounce,ctx,{reaction:true});
+}
 function departed(dog,ctx,{replaced=false,finished=false,expired=false}={}){if(replaced||finished||ctx.battleEnded||dog.species!=='soulHound'||dog.houndDepartureHandled)return;dog.houndDepartureHandled=true;ctx.emit?.('houndDepart',{target:dog,expired});const owner=ownerOf(dog,ctx),p=owner?.passives?.soulOath;if(owner?.hp>0&&p){C.applyEffect(owner,owner,{type:'soulOath',turns:2,...p},ctx,{roll:false});fx(ctx,dog,owner,'oath');ctx.log?.(`${owner.name} nhận Thệ Ước sau khi Quỷ Cẩu rời trận.`);}}
 function supportPlan(source,enemies,ctx){const skill=(source.kit||[]).find(s=>s.samairaBind&&root.RemnantNPCSkills.usable(source,s)),dog=dogOf(source,ctx);if(!skill||!dog||castReason(source,skill,[dog],ctx))return null;const value=(1-dog.hp/dog.maxhp)*12+(!dog.houndExtended?5:0);return value>1?{skill,target:dog,point:null,value}:null;}
 function attackPlan(source,enemies,ctx,{visible=()=>true}={}){let best=null;for(const skill of source.kit||[])if(skill.samairaLanding&&root.RemnantNPCSkills.usable(source,skill)){const dog=dogOf(source,ctx);if(!dog||reason(source,skill,ctx))continue;for(const t of enemies)for(const radius of [.9,1.3])for(let i=0;i<8;i++){const p={x:t.x+Math.cos(i*Math.PI/4)*radius,y:t.y+Math.sin(i*Math.PI/4)*radius};if(castReason(source,skill,[],{...ctx,castPoint:p}))continue;const targets=enemies.filter(e=>e.hp>0&&d(e,p)<=2&&visible(p,e));const score=targets.reduce((n,e)=>n+(skill.physical.min.base+R.effectiveStat(source,'strength')*skill.physical.min.strength)*R.hitChance(dog,e),0);if(score>(best?.score||0))best={skill,point:p,target:t,targets,score};}}return best;}
 function body(skill,stats,target=null){if(!skill.samairaExpansion)return '';const out=[],ref=t=>R.effectNameHTML({type:t},stats),pct=x=>R.round2(x*100),bold=t=>'<b>'+t+'</b>';
  if(skill.samairaGuide){const p=skill.samairaGuide,ad=R.effectiveStat(stats,'strength');out.push(`Đánh trúng đặt ${ref('soulGuide')} 2 lượt: đòn trực tiếp kế tiếp của phe ta +${p.accuracy} Chính xác; trúng tiêu dấu, thêm ${bold(`${Math.floor(p.min+ad*p.scale)}–${Math.floor(p.max+ad*p.scale)} ST Vật lý`)}.<br>Người kích nhận Khiên Ảo ${Math.floor(p.shieldFlat+(stats.maxhp||stats.health)*p.health)} Máu trong 2 lượt.`);}
- if(skill.passive?.soulHunt){const p=skill.passive.soulHunt;out.push(`Đòn trực tiếp trúng của Samaira hoặc Quỷ Cẩu có ${p.chance}% đặt ${ref('soulHunt')} 2 lượt. Nguồn còn lại đánh trúng tiêu dấu, gây ${bold(pct(p.health)+'% Máu tối đa địch thành ST Phép')} và có ${p.fireChance}% gây ${ref('soulFire')} 2 lượt.<br>Hồi nội tại 6 lượt khi đặt dấu.`);}
+ if(skill.passive?.soulHunt){const p=skill.passive.soulHunt;out.push(`Đòn trực tiếp trúng của Samaira hoặc Quỷ Cẩu có ${p.chance}% đặt ${ref('soulHunt')} 2 lượt. Nguồn còn lại đánh trúng tiêu dấu, gây ${bold(pct(p.health)+'% Máu địch đã mất trước đòn kích dấu thành ST Phép')} và có ${p.fireChance}% gây ${ref('soulFire')} 2 lượt.<br>Hồi nội tại 6 lượt khi đặt dấu.`);}
  if(skill.samairaLanding)out.push(`Quỷ Cẩu trong 4.5m nhảy đến điểm trống, tầm ${skill.range}m từ cẩu. Gây sát thương trong R2m; trúng có ${skill.slowChance}% ${ref('slow')} 30% trong 1 lượt.`);
- if(skill.samairaCross){const p=skill.samairaCross;out.push(`Cẩu trong 2m quanh địch: phát bắn +${p.penetration} điểm % Xuyên Giáp; trúng có ${p.chance}% gây ${ref('soulShock')} 2 lượt.<br>Cẩu lao tới vồ thêm ${R.skillDamageHTML('physical',p.scale*R.effectiveStat(stats,'strength'),p.scale*R.effectiveStat(stats,'strength'))}.`);}
+ if(skill.samairaCross){const p=skill.samairaCross;out.push(`Khi Quỷ Cẩu cách địch tối đa ${p.range} m, phát bắn +${p.penetration} điểm % Xuyên Giáp; trúng có ${p.chance}% gây ${ref('soulShock')} 2 lượt.<br>Quỷ Cẩu lao tới vồ, gây ${bold(pct(p.scale)+'% sát thương Vật lý cơ bản của Quỷ Cẩu')} theo bậc Triệu Hồi Quỷ Cẩu.`);}
  if(skill.passive?.soulOath){const p=skill.passive.soulOath;out.push(`Quỷ Cẩu bị hạ hoặc hết thời hạn: nhận ${ref('soulOath')} 2 lượt, +${p.crit} điểm % Tỉ lệ chí mạng và +${p.agility} Nhanh nhẹn.`);}
  if(skill.samairaBind){const p=skill.samairaBind;out.push(`Hồi ${target?.species==='soulHound'?'cho Quỷ Cẩu':'tối thiểu cho Quỷ Cẩu'} ${R.skillValue('heal',Math.floor(p.flat+(target?.species==='soulHound'?Math.max(0,target.maxhp-target.hp)*p.ratio:0))+' Máu')}, tăng theo ${R.skillValue('heal',R.round2(p.ratio*100)+'% Máu đã mất')}.<br>Gia hạn thêm 1 lượt, mỗi lần triệu hồi được gia hạn một lần.`);}
  if(skill.samairaFinal)out.push(`Quỷ Cẩu đã cắn thường trúng mục tiêu từ đầu lượt trước của Samaira: phát bắn tăng ${R.skillValue('physical',pct(skill.samairaFinal)+'% sát thương')}.`);
  return out.map(t=>'<p>'+t+'</p>').join('');}
 function drawChoice(g,source,skill,pending,hover,S,ctx){if(!skill?.samairaLanding)return false;const dog=dogOf(source,ctx);if(!dog)return true;const p=pending?.point||hover;g.save();g.strokeStyle='#82e5e4';g.setLineDash([6,5]);g.beginPath();g.arc(dog.x*S,dog.y*S,skill.range*S,0,Math.PI*2);g.stroke();if(p){g.setLineDash([]);g.fillStyle='#59cfdf22';g.strokeStyle=pending?.valid===false?'#db7977':'#a7f6ed';g.beginPath();g.arc(p.x*S,p.y*S,2*S,0,Math.PI*2);g.fill();g.stroke();g.beginPath();g.moveTo(dog.x*S,dog.y*S);g.lineTo(p.x*S,p.y*S);g.stroke();g.beginPath();g.ellipse(p.x*S,p.y*S,20,10,0,0,Math.PI*2);g.stroke();}g.restore();return true;}
 function renderFX(g,e,p,S){if(!e.samairaExtra)return;const x=e.b.x*S,y=e.b.y*S-25,k=Math.sin(Math.PI*p);g.save();g.translate(x,y);g.globalAlpha*=k;g.strokeStyle='#8cf8ef';g.fillStyle='#49d6de33';g.lineWidth=2;for(let i=0;i<3;i++){const r=12+p*32+i*7;g.beginPath();g.ellipse(0,10,r,r*.45,0,0,Math.PI*2);g.stroke();}g.beginPath();g.moveTo(-22,4);g.quadraticCurveTo(0,-34,24,-8);g.lineTo(12,12);g.stroke();g.restore();}
-root.RemnantSamaira={leapMs:320,direct,dogOf,ownerOf,stat,accuracy,capture,prepare,bitten,multiplier,extraHit,applied,targetReason,reason,landing,castReason,landingStrike,preview,resolveLanding,utility,afterCast,departed,supportPlan,attackPlan,body,drawChoice,renderFX};
+root.RemnantSamaira={leapMs:320,direct,dogOf,ownerOf,stat,accuracy,capture,pounceDamage,prepare,bitten,multiplier,extraHit,applied,targetReason,reason,landing,castReason,landingStrike,preview,resolveLanding,utility,afterCast,departed,supportPlan,attackPlan,body,drawChoice,renderFX};
 })(globalThis);
 
 ;
@@ -7758,7 +7795,7 @@ const MOON={
   const cuts=[[0,252,501,754,998,1254],[0,250,497,747,1001,1254],[0,252,498,747,997,1254],
    [0,249,498,747,997,1254],[0,248,496,738,983,1254]][row];
   const [y,h]=[[0,247],[250,250],[503,246],[755,227],[985,269]][row];
-  art.push({key:'material:'+id,file:MOON.atlas,width:1254,height:1254,rect:[cuts[col],y,cuts[col+1]-cuts[col],h],fit:true});
+  art.push({key:'material:'+id,file:MOON.atlas,width:1254,height:1254,rect:[cuts[col],y,cuts[col+1]-cuts[col],h],fit:true,backdrop:MOON.items[id].rarity});
  }
  raw.forEach(([family,name,icon,color,description,gatherable],i)=>{
   record(family,{name,icon,color,description,rarity:i===4?'Legendary':'Common',gatherable:!!gatherable},i,0);
@@ -8238,7 +8275,7 @@ ZONES['mawles-cave']={
  props:[[4.5,23],[10.6,9.2],[15.6,8],[17,20.7],[23,13.3],[23,26.9],[29,3.6],[34.7,15.5],
   [38.6,20],[44,15.6],[43.2,25.5],[49.7,7.6],[51.55,17.9]].map(([x,y],i)=>({x,y,type:'caveCrystal',variant:i%5}))
 };
-RESOURCE_COUNTS['mawles-cave']={copper:[2,3],stone:[3,5]};
+RESOURCE_COUNTS['mawles-cave']={copper:[2,3]};
 ZONES['mawles-cave-depths']={
  id:'mawles-cave-depths',name:'Thủy Động Mawles tầng 2',subtitle:'Mạch đồng và những cột tinh thể tím trong các khoang đá',
  cave:true,deepCave:true,width:60,height:34,spawn:{x:6,y:27.1},color:'#7069a1',npcs:[],encounters:[],resources:[],
@@ -8253,7 +8290,7 @@ ZONES['mawles-cave-depths']={
   [25.5,3.9,1.4],[28,15.4,1.5],[32,9.2,1.2],[34,28.1,1.65],[39.7,11.8,1.4],[41.9,22.4,1.45],
   [45.3,31.5,1.25],[47.8,4,1.55],[52.4,17.8,1.35],[56.1,11,1.5],[56.4,31,1.6]].map(([x,y,size],i)=>({x,y,size,type:'caveCrystal',variant:i%2}))
 };
-RESOURCE_COUNTS['mawles-cave-depths']={copper:[6,9],stone:[2,4]};
+RESOURCE_COUNTS['mawles-cave-depths']={copper:[6,9]};
 
 const QUEST_POINTS_BY_ZONE={
  frontier:[...FRONTIER_QUEST_POINTS],
@@ -18353,7 +18390,7 @@ N.kit=a=>{
 const item=(id,amount=1,kind='material')=>({id,amount,kind});
 function gear(level,grades,random){
  const pick=list=>list[Math.floor(random()*list.length)];
- return item(pick(E.equipmentDropPool(level,pick(grades))).id,1,'gear');
+ return item(root.RemnantProgression.dropId(pick(E.equipmentDropPool(level,pick(grades))).id,random),1,'gear');
 }
 const battleRewards={tokens:[1,2],bossTokens:[7,10],tokenChance:.4,gearChance:.65,gear:[1,3],
  grades:['Uncommon','Uncommon','Rare','Rare','Epic','Legendary']};
@@ -28632,7 +28669,7 @@ const labels={foxFire:'Hoả Hồ',foxSteps:'Bỏng Chân',foxWarmth:'Hoả Nguy
 Object.assign(labels,{
  vengeance:'Báo Thù',westDrain:'Hút Năng lượng',woundedVamp:'Hút máu thêm tối đa (%)',regen:'Hồi phục mỗi lượt',healthRatioOverride:'Tỉ lệ Máu thay thế',endurance:'Bền bỉ',shieldBurst:'Khiên phát nổ',combination:'Phối hợp',missingHealPerHit:'Hồi theo Máu đã mất mỗi đòn',penetrationProc:'Kích hoạt xuyên giáp',ignore:'Bỏ qua',statusResistance:'Kháng hiệu ứng',healingBonus:'Hồi máu cộng thêm',statusGroup:'Nhóm hiệu ứng',effects:'Hiệu ứng',areaSupport:'Hỗ trợ vùng',buff:'Có lợi',extendDebuffChance:'Xác suất kéo dài bất lợi (%)',protectiveField:'Vùng bảo vệ',reduction:'Mức giảm',aftershock:'Dư chấn',targetHealth:'Theo Máu mục tiêu',executeThreshold:'Ngưỡng kết liễu',bonusBelow:'Thưởng dưới ngưỡng',shieldPerHit:'Khiên mỗi đòn',debuffDamage:'Sát thương theo bất lợi',celestialStep:'Chí mạng mỗi lớp',poisonVolley:'Loạt độc',mortalWound:'Vết thương',dodgeDagger:'Né đòn',evasionIgnore:'Bỏ qua Né tránh',trapStatus:'Hiệu ứng bẫy',rangerTwin:'Mũi tên thứ hai',trueMin:'Chuẩn tối thiểu',trueMax:'Chuẩn tối đa',bloodSpirit:'Huyết linh',casterField:'Vùng phép',ownedDebuffBonus:'Theo bất lợi tự gây',drainMin:'Hút tối thiểu',minHealthRatio:'Ngưỡng Máu tối thiểu',singleTargetVampMin:'Hút máu đơn tối thiểu',manaGainRatio:'Tỉ lệ hồi Năng lượng',healingRatio:'Tỉ lệ hồi máu',healingMin:'Hồi tối thiểu',reflectRatio:'Tỉ lệ phản',darkShroud:'Áo choàng bóng tối',killHeal:'Hồi khi hạ địch',trueProc:'Kích hoạt sát thương Chuẩn',anyDebuffBonus:'Theo bất lợi bất kỳ',stealBuffChance:'Xác suất cướp hiệu ứng (%)',zoneStatus:'Hiệu ứng vùng',extraCost:'Tiêu hao thêm',eternalMana:'Nội năng cộng thêm',
  mindCharm:'Quyến Rũ',perThreat:'Mỗi lớp Đe Dọa',madnessBonus:'Thưởng Điên Loạn',refundRatio:'Tỉ lệ hoàn trả',mindField:'Giới Hạn Tâm Linh',shieldInner:'Khiên theo Nội lực',madnessEcho:'Dư âm',fatigueChance:'Xác suất kiệt sức (%)',mindInsight:'Tâm linh',mindChaos:'Kịch Bản Hỗn Loạn',extendChance:'Xác suất kéo dài (%)',mindSilence:'Đoạt Ngôn',refund:'Hoàn lại',mindMemory:'Đánh Cắp Ký Ức',psychicThread:'Sợi Tơ Không Gian',psychicCircles:'Song Kiếm Khoá Mệnh',psychicWard:'Linh Kiếm Hộ Thân',psychicPride:'Kiếm Sư Kiêu Hãnh',tidalStep:'Vũ Phong Hồi Bộ',waterMarkStun:'Xác suất Choáng (%)',lifeFlow:'Sinh lực',waterHarmony:'Thủy Phong Giao Hòa',markShield:'Khiên từ ấn',markShieldHealth:'Khiên theo Máu',markShieldTurns:'Lượt khiên từ ấn',fleurIsolation:'Thưởng đơn mục tiêu',fleurReturn:'Hoàn di chuyển (m)',fleurUndertow:'Nghịch Triều Kiếm',recovery:'Hồi phục',slow:'Làm Chậm',evasionLoss:'Giảm Né tránh',fleurConcord:'Cộng hưởng',fleurAccord:'Hiệp Triều',fleurTwin:'Đòn thứ hai',challenge:'Canh Bạc Kiêu Ngạo',hookCombo:'Cú Cướp Ngoạn Mục',brunoSiphon:'Hút Năng lượng',brunoPressure:'Áp chế',killPower:'Thưởng khi hạ địch',brunoSmoke:'Hư Chiêu',brunoOpening:'Đòn mở đầu',brunoShatter:'Phá Thế',
- energyRefrain:'Âm Ba',areaShield:'Khiên vùng',missingHeal:'Hồi theo Máu đã mất',areaHealing:'Hồi máu vùng',supportOutput:'Hỗ trợ',carliaResonance:'Cộng Âm',carliaHarmony:'Hòa âm',carliaDelay:'Lưu Phách',carliaTuning:'Định Âm',received:'Nhận vào',carliaGuidance:'Thanh Âm Dẫn Lối',carliaDuet:'Song Tấu',carliaCoda:'Vãn Khúc Hộ Thân',houndCrit:'Chí mạng cùng Quỷ Cẩu',houndOrder:'Lệnh Săn Hồn',samairaGuide:'Dẫn Hồn Đạn',soulHunt:'Săn hồn',fireChance:'Xác suất thiêu đốt (%)',samairaCross:'Giao Tuyến Kinh Hoàng',soulOath:'Khế ước',samairaBind:'Dương Gian Trói Buộc',samairaFinal:'Đòn cuối',mutantPoison:'Dị Độc',resistLoss:'Giảm kháng',mutantPoisonBonus:'Thưởng độc biến dị',retaliationHealth:'Phản đòn theo Máu',retaliationPower:'Phản đòn theo sức công',darkArts:'Bí Thuật Hắc Ám',sporeTransfer:'Chuyển bào tử',sativaNeedle:'Kim độc',sativaFeed:'Hấp thu',sativaSeal:'Phong ấn',sativaConduit:'Dẫn truyền',sativaRefresh:'Làm mới',own:'Bản thân',other:'Đối tượng khác',sativaFinal:'Đòn cuối',
+ energyRefrain:'Âm Ba',areaShield:'Khiên vùng',missingHeal:'Hồi theo Máu đã mất',areaHealing:'Hồi máu vùng',supportOutput:'Hỗ trợ',carliaResonance:'Cộng Âm',carliaHarmony:'Hòa âm',carliaDelay:'Lưu Phách',carliaTuning:'Định Âm',received:'Nhận vào',carliaGuidance:'Thanh Âm Dẫn Lối',carliaDuet:'Song Tấu',carliaCoda:'Vãn Khúc Hộ Thân',houndCrit:'Chí mạng cùng Quỷ Cẩu',houndOrder:'Lệnh Săn Hồn',samairaGuide:'Dẫn Hồn Đạn',soulHunt:'Liệp Tức',fireChance:'Xác suất gây Lửa Hồn (%)',samairaCross:'Giao Tuyến Kinh Hoàng',soulOath:'Khế ước',samairaBind:'Dương Gian Trói Buộc',samairaFinal:'Đòn cuối',mutantPoison:'Dị Độc',resistLoss:'Giảm kháng',mutantPoisonBonus:'Thưởng độc biến dị',retaliationHealth:'Phản đòn theo Máu',retaliationPower:'Phản đòn theo sức công',darkArts:'Bí Thuật Hắc Ám',sporeTransfer:'Chuyển bào tử',sativaNeedle:'Kim độc',sativaFeed:'Hấp thu',sativaSeal:'Phong ấn',sativaConduit:'Dẫn truyền',sativaRefresh:'Làm mới',own:'Bản thân',other:'Đối tượng khác',sativaFinal:'Đòn cuối',
  electricCharge:'Điện Tích',collision:'Va chạm',stormRing:'Vòng sét',zagField:'Điện trường',zagStep:'Tỉ lệ hồi Máu',zagRing:'Vòng sét',zagStride:'Nhanh nhẹn',zagStorm:'Bão Điện Từ',zagMagnet:'Từ trường',anchorHealth:'Mốc Máu',trueDamageBelow:'Ngưỡng sát thương Chuẩn',woundedRecovery:'Hồi khi bị thương',shieldRatio:'Tỉ lệ khiên',wrathStand:'Trụ vững',wrathDisarm:'Xác suất Giải Giới (%)',wrathDread:'Kinh hãi',fullHitEnergy:'Hồi Năng lượng khi trúng đủ',accuracyLoss:'Giảm Chính xác',guaranteedStatusBelow:'Ngưỡng chắc chắn áp dụng',evasionPercent:'Tỉ lệ Né tránh',firstHitReduction:'Giảm sát thương đầu tiên',deathblade:'Lưỡi Đao Tử Thần',bloodSeal:'Huyết ấn',robinEscape:'Né tránh',robinShadow:'Bóng đen',robinPulse:'Xung lực',robinBreath:'Vận khí',robinPursuit:'Truy kích',robinFinal:'Đòn cuối',pierceProc:'Kích hoạt xuyên giáp',secondaryMissing:'Sát thương kèm theo Máu đã mất',executePower:'Kết liễu',npcHeal:'Hồi máu',npcHitHeal:'Hồi khi đánh trúng',factoryEnergySiphon:'Hút Năng lượng',factoryMissingHealth:'Theo Máu đã mất'
 });
 const describe=path=>path.split('.').map(k=>labels[k]||(/^\d+$/.test(k)?Number(k)+1:k.replace(/([a-z])([A-Z])/g,'$1 $2'))).join(' · ');
@@ -28643,7 +28680,7 @@ const pathLabels={
  'foxWarmth.healingRatio':'Hồi theo Máu đã mất','foxWarmth.missingRatio':'Hồi theo Năng lượng đã mất',
  'foxBlessing.healingRatio':'Hồi mỗi lượt theo Máu tối đa','foxBlessing.power':'Tăng sát thương lên địch có Hoả Hồ',
  'foxSouls.chance':'Hút hồn · Xác suất cơ bản (%)','foxSouls.procChance':'Hút hồn · Xác suất khi có Hoả Hồ (%)',
- 'foxSouls.healingRatio':'Hút hồn · Hồi theo Máu tối đa của địch','foxBlink.missingRatio':'Khiên theo Máu đã mất',
+ 'foxSouls.healingRatio':'Hút hồn · Hồi theo Máu tối đa của địch','foxBlink.base':'Khiên Ảo cơ bản','foxBlink.missingRatio':'Khiên theo Máu đã mất',
  'foxFan.power':'Mất Thăng Bằng · Giảm Né tránh','passive.foxFocus.power':'Tỉ lệ tăng Chính xác mỗi lần',
  'foxKill.healingRatio':'Hạ địch · Hồi theo Máu tối đa',
  'passive.combination.min':'Đánh thêm · Tỉ lệ tối thiểu','passive.combination.max':'Đánh thêm · Tỉ lệ tối đa',
@@ -28655,7 +28692,7 @@ const pathLabels={
  'brunoSmoke.power':'Nhược Thị · Giảm tầm đánh','brunoSmoke.accuracy':'Nhược Thị · Giảm Chính xác','passive.brunoOpening':'Tỉ lệ Giáp bỏ qua',
  'carliaCoda.power':'Miễn Tử · Tăng Giáp và Kháng phép','carliaTuning.penetration':'Xuyên Giáp và Kháng phép (điểm %)','carliaTuning.received':'Tăng hồi Máu và Khiên Ảo nhận vào',
  'summon.evasion':'Quỷ Cẩu · Hệ số Né tránh','summon.defense':'Quỷ Cẩu · Hệ số Giáp, Kháng phép, Chính xác','summon.chance':'Quỷ Cẩu · Chảy Máu (%)',
- 'samairaGuide.scale':'Dẫn Hồn · Hệ số Sức mạnh','samairaGuide.health':'Khiên theo Máu tối đa','samairaCross.scale':'Vồ · Hệ số Sức mạnh','houndOrder.scale':'Vồ · Hệ số Sức mạnh','samairaBind.ratio':'Hồi theo Máu đã mất','samairaFinal':'Tăng sát thương sau khi cắn',
+ 'samairaGuide.scale':'Dẫn Hồn · Hệ số Sức mạnh','samairaGuide.health':'Khiên theo Máu tối đa','samairaCross.scale':'Vồ · Hệ số sát thương cơ bản của Quỷ Cẩu','houndOrder.scale':'Vồ · Hệ số sát thương cơ bản của Quỷ Cẩu','passive.soulHunt.health':'Liệp Tức · Tỉ lệ Máu địch đã mất','samairaBind.ratio':'Hồi theo Máu đã mất','samairaFinal':'Tăng sát thương sau khi cắn',
  'mutantPoison.healthRatio':'Dị Độc · Máu tối đa địch mỗi tầng','mutantPoison.innerScale':'Dị Độc · Nội lực Sativa mỗi tầng','mutantPoison.resistLoss':'Dị Độc · Giảm Kháng Phép mỗi tầng',
  'sativaRaise':'Hồi sinh · Tỉ lệ chỉ số','passive.sativaConduit':'Xác suất lây (%)','sativaFinal':'Tăng sát thương mỗi lớp Dị Độc','sativaNeedle':'Tăng sát thương khi đủ lớp',
  'stormRing.scale':'Phép · Hệ số Nội lực','stormRing.slow':'Làm Chậm · Giảm Tốc độ','electricCharge.healthRatio':'Điện Tích · Máu tối đa địch mỗi lớp',
@@ -33445,11 +33482,11 @@ globalThis.RemnantCompanionStories={
  ]},
  bruno:{name:'Món nợ của cả phố',scenes:[
   ['Lính áp tải','Canh chừng cái rương. Cả khu phố nợ ông chủ đấy.','mist',.52,.57],
-  ['Bruno','Cả phố cơ à? Vậy thì đáng để ta xuống tận nơi.','wind',.52,.43],
-  ['Bruno','Mượn chìa một lát nhé. Trả anh cái đẹp hơn.','wind',.48,.53],
-  ['Bruno','Chà. Toàn giấy nợ… Cả tên mẹ ta cũng ở đây.','fire',.51,.57],
-  ['Bruno','Sáng mai, cả phố sẽ được ngủ nướng.','fire',.46,.55],
-  ['Bruno','Còn ngươi, cầm lấy. Kho vàng ở ngay bên cạnh!','wind',.52,.41]
+  ['Bruno de la Fluente','Cả phố cơ à? Vậy thì đáng để ta xuống tận nơi.','wind',.52,.43],
+  ['Bruno de la Fluente','Mượn chìa một lát nhé. Trả anh cái đẹp hơn.','wind',.48,.53],
+  ['Bruno de la Fluente','Chà. Toàn giấy nợ… Cả tên mẹ ta cũng ở đây.','fire',.51,.57],
+  ['Bruno de la Fluente','Sáng mai, cả phố sẽ được ngủ nướng.','fire',.46,.55],
+  ['Bruno de la Fluente','Còn ngươi, cầm lấy. Kho vàng ở ngay bên cạnh!','wind',.52,.41]
  ]},
  carlia:{name:'Nhịp phách còn thiếu',scenes:[
   ['Chủ quán','Đêm ấy mưa to. Đoàn lính về muộn mất một ngày.','rain',.43,.5],
@@ -34969,7 +35006,7 @@ function castContextText(){
  const targets=pending.targets|| (R.isArea(skill)?affectedChoice(skill,pending):pending.target&&pending.target!==hero?[pending.target]:[]);
  if(skill.rangerTwin){const preview=C.previewVolley(hero,targets,skill);return [skill.icon,`Hai mũi tên cùng đánh một mục tiêu · ${preview.min}–${preview.max} tổng sát thương nếu cả hai trúng · ${C.skillCost(hero,skill)} Năng lượng.`];}if(skill.projectiles||skill.strikes){const preview=C.previewVolley(hero,targets,skill);return [skill.icon,`${targets.length} mục tiêu · ${skill.projectiles||skill.strikes} ${skill.strikes?'nhát chém':'đao'} · ${preview.min}–${preview.max} tổng sát thương nếu cả hai trúng · ${C.skillCost(hero,skill)} Năng lượng. ${skill.strikes?'Hai nhát cùng đánh một mục tiêu.':targets.length===1?'Chọn thêm một địch để chia đao, hoặc bấm lại mục tiêu để dồn hai đao.':'Bấm lại một mục tiêu để xác nhận.'}`];}
  if(skill.foxWarmth)return [skill.icon,targets.length+' mục tiêu trong 2 m · Hồi '+R.round2(skill.foxWarmth.healingRatio*100)+'% Máu đã mất và '+R.round2(skill.foxWarmth.missingRatio*100)+'% Năng lượng đã mất · '+C.skillCost(hero,skill)+' Năng lượng.'];
- if(skill.foxBlink)return [skill.icon,'Dịch chuyển '+pretty(dist(hero,pending.point))+' m · Khiên Ảo theo '+R.round2(100*skill.foxBlink.missingRatio)+'% Máu đã mất · '+C.skillCost(hero,skill)+' Năng lượng.'];
+ if(skill.foxBlink)return [skill.icon,'Lướt '+pretty(dist(hero,pending.point))+' m · Khiên Ảo '+skill.foxBlink.base+' + '+R.round2(100*skill.foxBlink.missingRatio)+'% Máu đã mất · '+C.skillCost(hero,skill)+' Năng lượng.'];
  if(skill.areaHealing){const allies=C.areaHealingTargets(hero,skill,pending.point,combatContext);return [skill.icon,`${targets.length} kẻ địch · Hồi phục ${allies.length} đồng minh${allies.length?' · '+allies.map(a=>`${a.name}: ${(()=>{const n=C.areaHealingAmount(skill,a,hero);return typeof n==='number'?n:n.min+'–'+n.max;})()} Máu`).join(', '):''} · ${C.skillCost(hero,skill)} Năng lượng.`];}
  if(skill.areaShield){const allies=C.areaHealingTargets(hero,skill,pending.point,combatContext);return [skill.icon,`${targets.length} kẻ địch · Khi đánh trúng: tạo Khiên cho ${allies.length} đồng minh trong vùng · ${C.skillCost(hero,skill)} Năng lượng.`];}
  if(skill.psychicWire)return [skill.icon,'Giăng tơ giữa bản thân và Tâm Kiếm · Tồn tại 3 lượt · '+skill.cost+' Năng lượng.'];

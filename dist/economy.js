@@ -89,7 +89,7 @@ function disassemble(p,id,random=Math.random){if(disassembleReason(p,id))return 
 const TRANSFER_COST=1000;
 const ownedGear=(p,id)=>root.RemnantProgression.ownedItems(p).find(i=>i.id===id);
 function nextEnhancementSerial(p){const P=root.RemnantProgression;return Object.keys(p.gearCounts||{}).reduce((max,id)=>Math.max(max,P.enhancedItem(id)?.enhancementSerial||0),integer(p.enhancementSerial,0,999999999))+1;}
-function enhancementPreview(item,level=(item?.enhancementLevel||0)+1){const P=root.RemnantProgression,base=item?.basePrimary||item?.primary;if(!base||!Number.isInteger(level)||level<0||level>12)return null;return {...item,enhancementLevel:level,primary:P.enhancementPrimary(base,level)};}
+function enhancementPreview(item,level=(item?.enhancementLevel||0)+1){const P=root.RemnantProgression,base=item?.basePrimary||item?.primary;if(!base||!Number.isInteger(level)||level<0||level>12)return null;return {...item,enhancementLevel:level,primary:P.enhancementPrimary(base,level,item.setTier)};}
 function enhanceReason(p,id){const item=ownedGear(p,id);if(!item)return 'Chọn trang bị trong túi để cường hóa.';if((item.enhancementLevel||0)>=12)return 'Trang bị đã đạt cường hóa tối đa +12.';const step=root.RemnantProgression.ENHANCEMENT_LEVELS[(item.enhancementLevel||0)+1];if(integer(p.relz,0,MAX_RELZ)<step.cost)return 'Không đủ Relz.';if(!item.enhancementLevel&&nextEnhancementSerial(p)>999999999)return 'Đã đạt giới hạn lưu trang bị cường hóa.';return '';}
 // Re-key exactly one copy. Unchanged copies keep their original affixes and level.
 function replaceGearCopy(p,item,id){
@@ -306,7 +306,7 @@ function tombGear(level,grade,count,random){
   const roll=lootRoll(random)*100;
   let cumulative=0;
   const [rarity]=TOMB_RARITIES[grade].find(([,weight])=>(cumulative+=weight)>roll);
-  return {kind:'gear',id:randomEntry(equipmentDropPool(level,rarity),random).id,amount:1};
+  return {kind:'gear',id:root.RemnantProgression.dropId(randomEntry(equipmentDropPool(level,rarity),random).id,random),amount:1};
  });
 }
 function tombScrolls(count,min,max,random){return Array.from({length:count},()=>({kind:'scroll',id:'knowledge-scroll-'+R.rollInt(min,max,random),amount:1}));}
@@ -402,7 +402,7 @@ function grantLoot(p,drops,relz=0){
    const inventory=kind==='material'?p.world.materials:kind==='item'?p.consumables:p.gearCounts;
    if(inventory===p.gearCounts){
     for(let n=0;n<amount;n++){
-     const key=root.RemnantProgression.distinctGearId(p,id);
+     const P=root.RemnantProgression,key=P.distinctGearId(p,P.dropId(id));
      inventory[key]=1;gearIds.push(key);
     }
    }else inventory[id]=Math.min(MAX_COUNT,integer(inventory[id])+amount);
@@ -417,7 +417,7 @@ function lootHTML(drops){
   grouped.set(key,{...drop,amount:drop.amount+(old?.amount||0)});
  }
  return [...grouped.values()].map(({kind,id,amount})=>{
-  const item=kind==='scroll'?KNOWLEDGE_SCROLLS[id]:kind==='material'?M[id]:kind==='item'?ITEMS[id]:P.standardItems().find(i=>i.id===id);
+  const item=kind==='scroll'?KNOWLEDGE_SCROLLS[id]:kind==='material'?M[id]:kind==='item'?ITEMS[id]:P.craftedItem(id)||P.standardItems().find(i=>i.id===id);
   if(!item)return '';
   const rarity=P.RARITIES.find(r=>r.id===(item.rarity||'Common'));
   const icon=kind==='scroll'||kind==='item'?I.consumable(id):kind==='material'?I.material(id):I.gear(item);
@@ -425,7 +425,7 @@ function lootHTML(drops){
   return `<div class="battle-loot-item" data-loot-kind="${!kind||kind==='gear'?'equipment':kind}" data-loot-id="${id}" tabindex="0" data-tooltip-style="item" data-tooltip="${esc(item.name)}" data-tooltip-heading="${esc(item.name)}" data-tooltip-html="${esc(details)}"><span class="item-avatar" style="--rarity:${rarity.color}">${icon}</span><span style="color:${rarity.color}">${esc(item.name)}<small>${kind==='scroll'?item.rarity+' · +'+item.xp+' XP Đồng Hành':kind==='material'?'Nguyên liệu':kind==='item'?'Vật phẩm tiêu thụ':item.rarity+' · Lv.'+item.requiredLevel} · ×${amount}</small></span></div>`;
  }).join('');
 }
-function equipmentDrops(members,random=Math.random){const drops=[];for(const member of members){const foe=root.RemnantWorld.FOES[member.type];if(!foe)continue;const boss=foe.rank==='miniboss';if(!boss&&lootRoll(random)>=NORMAL_GEAR_DROP_CHANCE)continue;const count=boss?R.rollInt(...MINIBOSS_GEAR_COUNT,random):1,level=boss?foe.bossLevel:member.level;for(let i=0;i<count;i++){const roll=lootRoll(random)*100;let threshold=0;const rarity=(boss?MINIBOSS_LOOT:NORMAL_LOOT).find(t=>(threshold+=t.weight)>roll).rarity,pool=equipmentDropPool(level,rarity),item=pool[Math.floor(lootRoll(random)*pool.length)];if(item)drops.push({id:item.id,amount:1});}}return drops;}
+function equipmentDrops(members,random=Math.random){const drops=[];for(const member of members){const foe=root.RemnantWorld.FOES[member.type];if(!foe)continue;const boss=foe.rank==='miniboss';if(!boss&&lootRoll(random)>=NORMAL_GEAR_DROP_CHANCE)continue;const count=boss?R.rollInt(...MINIBOSS_GEAR_COUNT,random):1,level=boss?foe.bossLevel:member.level;for(let i=0;i<count;i++){const roll=lootRoll(random)*100;let threshold=0;const rarity=(boss?MINIBOSS_LOOT:NORMAL_LOOT).find(t=>(threshold+=t.weight)>roll).rarity,pool=equipmentDropPool(level,rarity),item=pool[Math.floor(lootRoll(random)*pool.length)];if(item)drops.push({id:root.RemnantProgression.dropId(item.id,random),amount:1});}}return drops;}
 function minibossDrops(members,random=Math.random){return equipmentDrops(members.filter(m=>root.RemnantWorld.FOES[m.type]?.rank==='miniboss'),random);}
 function minibossLootSummary(members){const f=members.map(m=>root.RemnantWorld.FOES[m.type]).find(f=>f?.rank==='miniboss');if(!f)return '';return `Boss bảo đảm rơi 2–4 trang bị Uncommon–Legendary, lấy bậc cao nhất của từng loại không vượt Lv${f.bossLevel}; có thể thuộc bất kỳ class nào. Quái hộ vệ có tỷ lệ rơi trang bị riêng như quái thường.${f.bossLevel>=root.RemnantWorld.MOON.minLevel?' Boss còn rơi 1–3 Tàn Dư Thần Tinh.':''}`;}
 function buy(p,id){normalize(p);if(id===RECALL_ITEM.id){if(p.relz<RECALL_ITEM.price||p.recallStones>=MAX_COUNT)return false;p.relz-=RECALL_ITEM.price;p.recallStones++;return true;}const i=ITEMS[id];if(!i||i.food||p.relz<i.price||p.consumables[id]>=MAX_COUNT)return false;p.relz-=i.price;p.consumables[id]++;return true;}
@@ -467,7 +467,7 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const $=s=>document.qu
    const lines=item&&!reset?item.affixes.map((a,i)=>{
     const {min,max,scale}=P.affixBounds(P.AFFIX_POOL.find(d=>d.stat===a.stat),item.rarity);
     const full=mode==='value'&&Math.round(a.value*scale)===max;
-    const range=mode==='value'?(full?'Đã đạt tối đa':min/scale+' – '+max/scale+(a.kind==='flat'?'':'%')):'';
+    const range=mode==='value'?(full?'Đã đạt tối đa':min/scale+' – '+max/scale+(a.kind==='flat'?'':'%')+(a.kind==='percent'?' · Bước 0,1%':'')):'';
     return `<button data-refine-line="${i}" aria-pressed="${i===state.index}"><b>${esc(P.affixText(a))}</b><small>${range}</small></button>`;
    }).join(''):'';
    const summary=item?`<div class="enhancement-selected"><span class="enhancement-large-art" ${itemTip(item)}>${I.gear(item)}</span><div><span class="eyebrow">${item.rarity} · Lv.${item.requiredLevel}</span><h3>${name(item)}</h3></div></div>`:'';

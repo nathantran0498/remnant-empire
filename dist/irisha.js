@@ -14,11 +14,11 @@ const nodes=[
  ['burst','Hoả Cuồng',15,r=>({kind:'enemy',range:4.5,radius:1.8,cd:4,cost:27,...spell(r,17,.95)})],
  ['blessing','Chúc Phúc Linh Hồ',20,r=>({kind:'buff',type:'bonus',canSelf:true,range:3,cd:6,cost:33,foxBlessing:{turns:2,healingRatio:.04+.005*(r-1),power:.1+.02*(r-1)}})],
  ['spirit','Hồng Hoả Hồ Ly',25,r=>({bonus:{innerPower:r*3},passive:{foxSpirit:{turns:2}}}),true],
- ['souls','Hoả Diệm Điệp Gia',30,r=>({kind:'self',range:0,radius:2.4,cost:45,cd:6,...spell(r,32,1),foxSouls:{chance:25+5*(r-1),procChance:45+5*(r-1),healingRatio:.02+.005*(r-1)}})],
- ['blink','Phi Hồ',35,r=>({kind:'area',type:'bonus',range:2.5,teleport:true,overWalls:true,cd:4,cost:50,foxBlink:{missingRatio:.14+.02*(r-1),turns:2}})],
+ ['souls','Hoả Diệm Điệp Gia',30,r=>({kind:'self',range:0,radius:2.2,cost:45,cd:6,...spell(r,32,1),foxSouls:{chance:25+5*(r-1),procChance:45+5*(r-1),healingRatio:.02+.005*(r-1)}})],
+ ['blink','Phi Hồ',35,r=>({kind:'area',type:'bonus',range:(20+2*(r-1))/10,teleport:true,overWalls:true,cd:4,cost:50,foxBlink:{base:12+3*(r-1),missingRatio:(6+r-1)/100,turns:2}})],
  ['fan','Phong Vĩ Hồ Địch',40,r=>({kind:'area',shape:'cone',range:2.5,length:2.5,angle:70*Math.PI/180,cd:2,cost:55,...spell(r,44,.95),foxFan:{chance:35+5*(r-1),turns:2,power:.25}})],
- ['vortex','Luyện Hoả Quyết',45,r=>({kind:'area',range:4,radius:2.5,cd:6,cost:62,...spell(r,50,1),foxStun:{chance:25+5*(r-1),turns:1},foxPull:{chance:35+5*(r-1)}})],
- ['focus','Tâm Hoả Tinh Khí',50,r=>({passive:{foxFocus:{power:.1+.02*(r-1)}}}),true],
+ ['vortex','Luyện Hoả Quyết',45,r=>({kind:'area',range:4,radius:2.2,cd:6,cost:62,...spell(r,50,1),foxStun:{chance:25+5*(r-1),turns:1},foxPull:{chance:35+5*(r-1)}})],
+ ['focus','Tâm Hoả Tinh Khí',50,r=>({passive:{foxFocus:{power:(5+.5*(r-1))/100}}}),true],
  ['charm','Huyền Diệu Tinh Di',55,r=>({kind:'enemy',range:4.5,cost:72,cd:4,...spell(r,62,1.1),foxCharm:{chance:30+5*(r-1),turns:2}})],
  ['aura','Kỳ Hồ Dị Hoặc',60,r=>({passive:{foxAura:{omniVamp:3+.5*(r-1)}}}),true],
  ['claw','Vĩ Hoả Hồ Trảo',65,r=>({kind:'enemy',range:4.5,cost:84,cd:6,...spell(r,78,1.25),foxShred:{power:.25,chance:40+5*(r-1),turns:2},foxSlow:{power:.3,chance:35+5*(r-1),turns:2},foxDisarm:{chance:25+5*(r-1),turns:1},foxKill:{healingRatio:.08+.01*(r-1)}})]
@@ -51,7 +51,7 @@ function castReason(s,k,targets,ctx){
 // skill plus the current caster's gear, never the previous target effect.
 function markFor(source,base){
  const gear=root.RemnantCompanionGear.flags(source);
- return {...base,missingRatio:base.missingRatio+(gear?.foxMissingRatio||0),minimumBonus:gear?.foxMinimum||0};
+ return {...base,missingRatio:base.missingRatio+(gear?.foxMissingRatio||0),minimumBonus:gear?.foxMinimum||0,foxBypass:gear?.foxBypass||0};
 }
 function markMinimum(effect,source){
  return R.effectiveStat(source,'innerPower')*effect.scale+(effect.minimumBonus||0);
@@ -102,14 +102,14 @@ function utility(s,k,t,ctx){
   C.restoreEnergy(ally,(ally.maxMana-ally.mana)*k.foxWarmth.missingRatio,ctx);
  }
  if(k.foxBlessing)C.applyEffect(s,t,{type:'foxBlessing',...k.foxBlessing},ctx);
- if(k.foxBlink&&s.hp<s.maxhp)C.shield(s,s,(s.maxhp-s.hp)*k.foxBlink.missingRatio,k.foxBlink.turns,ctx);
+ if(k.foxBlink)C.shield(s,s,k.foxBlink.base+Math.max(0,s.maxhp-s.hp)*k.foxBlink.missingRatio,k.foxBlink.turns,ctx);
 }
 function tick(t,e,ctx){
  const s=owner(e,ctx);
  if(e.type==='foxBlessing')return C.heal(t,t.maxhp*e.healingRatio,ctx,{source:s,foxHeal:s?.hp>0?s:t});
  const magic=e.type==='foxFire'?Math.max((t.maxhp-t.hp)*e.missingRatio,markMinimum(e,s)):R.effectiveStat(s,'innerPower')*e.scale;
  if(magic<=0)return;
- const bypass=e.type==='foxFire'?root.RemnantEffects.DEFINITIONS.foxFire.bypass:undefined;
+ const bypass=e.type==='foxFire'?root.RemnantEffects.resolve(e).bypass:undefined;
  const amount=R.finalDamageRange({min:{magic},max:{magic}},s,t,bypass).min;
  C.damage(t,t.buffs?.['meal:storm-cake']&&e.type==='foxFire'?amount*.9:amount,{source:s,type:'magic',effect:e.type},ctx);
 }
@@ -148,9 +148,10 @@ function support(s,t,k,ctx){
 }
 function body(k,stats){
  const ref=type=>R.effectNameHTML({type},stats),pct=v=>R.round2(v*100)+'%',heal=v=>R.skillValue('heal',pct(v)),magic=v=>R.skillValue('magic',Math.max(1,Math.floor(v+1e-9))+' Sát thương Phép');
- const fire=ref('foxFire'),p=k.passive;
+ const mark=markFor(stats,k.foxFire||stats.basic?.foxFire||{missingRatio:0});
+ const fire=R.effectNameHTML({type:'foxFire',...mark},stats),p=k.passive;
  let text='';
- if(k.foxFire){const a=markFor(stats,k.foxFire);text='Đánh thường hoặc kỹ năng gây sát thương trúng địch có '+a.chance+'% đặt '+fire+' trong 2 lượt.<br>Mỗi lượt gây '+R.skillValue('health',pct(a.missingRatio)+' Máu đã mất')+' thành Sát thương Phép, tối thiểu '+magic(markMinimum(a,stats))+'. Bỏ qua '+pct(root.RemnantEffects.DEFINITIONS.foxFire.bypass.magic)+' Kháng Phép.';}
+ if(k.foxFire){const a=mark;text='Đánh thường hoặc kỹ năng gây sát thương trúng địch có '+a.chance+'% đặt '+fire+' trong 2 lượt.<br>Mỗi lượt gây '+R.skillValue('health',pct(a.missingRatio)+' Máu đã mất')+' thành Sát thương Phép, tối thiểu '+pct(a.scale)+' Nội lực'+(a.minimumBonus?' + '+a.minimumBonus:'')+' ('+magic(markMinimum(a,stats))+'). Bỏ qua '+pct(root.RemnantEffects.resolve({type:'foxFire',...a}).bypass.magic)+' Kháng Phép.';}
  if(k.foxBreak)text='Ném cầu lửa theo đường thẳng. Địch đã có '+fire+' chắc chắn bị '+ref('resistBreak')+' '+pct(k.foxBreak.power)+' trong '+k.foxBreak.turns+' lượt.';
  if(k.foxWarmth)text='Bản thân và đồng minh trong vùng hồi '+heal(k.foxWarmth.healingRatio)+' Máu đã mất và '+pct(k.foxWarmth.missingRatio)+' Năng lượng đã mất.';
  if(k.foxSteps)text='Chỉ chọn địch có '+fire+'. '+k.foxSteps.chance+'% gây '+ref('foxSteps')+' '+k.foxSteps.turns+' lượt.<br>Mỗi 1 m di chuyển có '+k.foxSteps.procChance+'% chịu '+magic(k.foxSteps.scale*R.effectiveStat(stats,'innerPower'))+'.';
@@ -158,10 +159,10 @@ function body(k,stats){
  if(k.foxBlessing)text=ref('foxBlessing')+' '+k.foxBlessing.turns+' lượt. Mỗi lượt hồi '+heal(k.foxBlessing.healingRatio)+' Máu tối đa. Tăng '+pct(k.foxBlessing.power)+' sát thương lên địch có '+fire+'.';
  if(p?.foxSpirit)text='Tăng '+k.bonus.innerPower+' Nội lực. Đánh trúng địch đã có '+fire+' tăng 1 Nội năng trong '+p.foxSpirit.turns+' lượt, tối đa 3 điểm. Mỗi đòn chỉ tăng một lần.';
  if(k.foxSouls)text=k.foxSouls.chance+'% hút hồn mỗi địch trúng đòn, hồi '+heal(k.foxSouls.healingRatio)+' Máu tối đa của địch.<br>Với địch đã có '+fire+', xác suất tăng lên '+k.foxSouls.procChance+'% và hồi gấp đôi.';
- if(k.foxBlink)text='Dịch chuyển và nhận '+ref('shield')+' bằng '+R.skillValue('shield',pct(k.foxBlink.missingRatio)+' Máu đã mất')+' trong '+k.foxBlink.turns+' lượt. Hạ địch lập tức hồi Phi Hồ.';
+ if(k.foxBlink)text='Lướt tối đa '+k.range+' m và nhận '+ref('shield')+' bằng '+R.skillValue('shield',k.foxBlink.base+' + '+pct(k.foxBlink.missingRatio)+' Máu đã mất')+' trong '+k.foxBlink.turns+' lượt. Hạ địch lập tức hồi Phi Hồ.';
  if(k.foxFan)text=k.foxFan.chance+'% gây '+ref('offBalance')+' trong '+k.foxFan.turns+' lượt, giảm '+pct(k.foxFan.power)+' Né tránh.';
  if(k.foxStun)text=k.foxStun.chance+'% gây '+ref('stun')+' '+k.foxStun.turns+' lượt và '+k.foxPull.chance+'% '+ref('pull')+' địch vào tâm vụ nổ.';
- if(p?.foxFocus)text='Mỗi địch mang '+fire+' bị hạ tăng '+pct(p.foxFocus.power)+' Chính xác đến hết trận.';
+ if(p?.foxFocus)text='Mỗi khi một kẻ địch mang '+fire+' bị hạ, Irisha tăng '+pct(p.foxFocus.power)+' Chính xác. Hiệu ứng cộng dồn đến hết trận.';
  if(k.foxCharm)text=k.foxCharm.chance+'% gây '+ref('foxCharm')+' '+k.foxCharm.turns+' lượt. Địch không thể chọn tấn công trực tiếp Irisha.';
  if(p?.foxAura)text='Đồng minh trong 3,5 m tăng '+R.round2(p.foxAura.omniVamp)+'% Hút máu toàn phần.';
  if(k.foxKill)text=k.foxShred.chance+'% gây '+ref('resistBreak')+' '+pct(k.foxShred.power)+' trong '+k.foxShred.turns+' lượt.<br>Nếu tỉ lệ Máu địch thấp hơn Irisha, '+k.foxSlow.chance+'% gây '+ref('slow')+' '+pct(k.foxSlow.power)+' trong '+k.foxSlow.turns+' lượt và '+k.foxDisarm.chance+'% gây '+ref('disarm')+' '+k.foxDisarm.turns+' lượt.<br>Hạ địch hồi '+heal(k.foxKill.healingRatio)+' Máu tối đa cho Irisha và đồng minh có tỉ lệ Máu thấp nhất trong 3,5 m.';

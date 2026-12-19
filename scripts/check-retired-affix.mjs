@@ -46,3 +46,39 @@ assert.equal(p.equipment.weapon,changed.id);
 assert.ok(!changed.id.includes(retired));
 assert.ok(P.standardItems().some(i=>i.primary.internalEnergy>0));
 console.log('Legacy affixes verified across catalog, crafted, copied, refined and equipped +12 gear.');
+
+const target=['strength','innerPower','armor','magicResist','health','energy','accuracy','evasion'];
+for(const stat of target){
+ const def=P.AFFIX_POOL.find(a=>a.stat===stat);
+ for(const rarity of ['Uncommon','Rare','Epic','Legendary','Mythic']){
+  const hi=['Legendary','Mythic'].includes(rarity);
+  assert.deepEqual(plain(P.affixBounds(def,rarity)),{min:hi?30:10,max:hi?70:50,scale:10});
+ }
+}
+const decimalStats=new Set(),template=P.standardItems().find(i=>i.id===base);
+for(let n=1;n<=128;n++){
+ const rng=()=>n/129;
+ const made=P.rollCraftedItem(p,template,rng),id=P.dropId(base,rng);
+ const drop=P.craftedItem(id);
+ for(const item of [made,drop]){
+  check(item);
+  for(const a of item.affixes)if(target.includes(a.stat)){
+   assert.ok(Number.isInteger(a.value*10)&&a.value>=3&&a.value<=7);
+   if(!Number.isInteger(a.value))decimalStats.add(a.stat);
+  }
+ }
+}
+assert.equal(decimalStats.size,8);
+const bag=P.normalizeProgress({version:10,level:70,classId:'Paladin',relz:2000,inventoryVersion:1,gearCounts:{},equipment:{}});
+const drops=[{kind:'gear',id:P.dropId(base,()=>.125),amount:2}];
+const [key,copy]=Q.grantLoot(bag,drops);
+assert.ok(copy.startsWith(key+'~copy-')&&Q.lootHTML(drops).includes(key));
+const gear=P.ownedItems(bag).find(i=>i.id===key);
+assert.deepEqual(P.ownedItems(bag).find(i=>i.id===copy).affixes,gear.affixes);
+const mixed=P.withAffixes(gear,[{stat:'strength',value:3.1},{stat:'energy',value:3},{stat:'accuracy',value:7}]);
+bag.gearCounts={[mixed.id]:1};
+assert.equal(Q.refine(bag,mixed.id,'value',2,()=>.03),null);
+const result=Q.refine(bag,mixed.id,'value',1,()=>0).item;
+assert.deepEqual(plain(result.affixes.map(a=>a.value)),[3.1,3.1,7]);
+assert.deepEqual(P.ownedItems(P.normalizeProgress(plain(bag)))[0].affixes,result.affixes);
+console.log('Decimal rolls, drops, copying, refinement caps and reload passed.');

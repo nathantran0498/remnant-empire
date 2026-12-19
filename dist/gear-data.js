@@ -336,12 +336,17 @@ const SIGNATURE_50_TEMPLATES=SIGNATURE_30_TEMPLATES.map(item=>{
 });
 // Match the Common piece by level, class and slot, including the two jewelry variants.
 // Only primary stats scale. The inherited artTemplateId stays on the original Lv30–35 set.
+const RATE_KEYS=new Set(['critChance','critDamage','damageReduction','omniVamp','magicPenetration','armorPenetration']);
+function roundSignatureStat(key,value){
+ const scale=RATE_KEYS.has(key)?10:1;
+ return Math.round(value*scale)/scale;
+}
 const SIGNATURE_70_TEMPLATES=SIGNATURE_50_TEMPLATES.map(item=>{
  const classId=item.classes[0],requiredLevel=item.requiredLevel+20;
  const jewelry=item.slot==='ring'||item.slot==='necklace';
  const common=TEMPLATES.find(t=>t.requiredLevel===requiredLevel&&t.slot===item.slot&&t.classes.includes(classId)
   &&(!jewelry||Object.hasOwn(t.primary,'innerPower')===signatureMagicJewelry(classId,item.slot)));
- const primary=Object.fromEntries(Object.entries(common.primary).map(([key,value])=>[key,Math.round(value*152)/100]));
+ const primary=Object.fromEntries(Object.entries(common.primary).map(([key,value])=>[key,roundSignatureStat(key,value*1.52)]));
  return {...item,id:`tomb-${item.setId}-${item.slot}-70`,setTier:70,exchangeBase:`gear-${item.id}-Mythic`,
   requiredLevel,primary,price:15*(requiredLevel+1)};
 });
@@ -567,7 +572,7 @@ function itemArtHTML(key){
  const found=artFor(key);
  if(found?.fit){
   const [x,y,w,h]=found.rect;
-  return `<span class="item-art item-cooking-art" data-item-art="${found.key}" aria-hidden="true"><svg viewBox="0 0 ${w} ${h}"><svg width="${w}" height="${h}" overflow="hidden"><image href="assets/${found.file}" x="${-x}" y="${-y}" width="${found.width}" height="${found.height}"/></svg></svg></span>`;
+  return `<span class="item-art item-material-art" data-grade="${found.backdrop}" data-item-art="${found.key}" aria-hidden="true"><svg viewBox="0 0 ${w} ${h}"><svg width="${w}" height="${h}" overflow="hidden"><image href="assets/${found.file}" x="${-x}" y="${-y}" width="${found.width}" height="${found.height}"/></svg></svg></span>`;
  }
  if(found?.file)return `<span class="item-art item-cooking-art ${found.width/found.rect[2]<2&&found.height/found.rect[3]<2?'item-single-art':''}" data-item-art="${found.key}" aria-hidden="true"><svg viewBox="${found.rect.join(' ')}" preserveAspectRatio="xMidYMid slice"><image href="assets/${found.file}" width="${found.width}" height="${found.height}"/></svg></span>`;if(found?.atlas==='meals'){const x=(found.index%4)*256+1,y=Math.floor(found.index/4)*256+1;return `<span class="item-art item-cooking-art" data-item-art="${found.key}" aria-hidden="true"><svg viewBox="${x} ${y} 254 254" preserveAspectRatio="xMidYMid slice"><image href="assets/item-meals.webp" width="1024" height="1024"/></svg></span>`;}if(found?.atlas==='harvest'){const x=(found.index%4)*256,y=Math.floor(found.index/4)*256;return `<span class="item-art item-cooking-art" data-item-art="${found.key}" aria-hidden="true"><svg viewBox="${x} ${y} 256 256" preserveAspectRatio="xMidYMid slice"><image href="assets/item-harvest.webp" width="1024" height="768"/></svg></span>`;}if(found?.rect)return `<span class="item-art item-premium-art item-atlas-${found.atlas}" data-item-art="${found.key}" aria-hidden="true"><svg viewBox="${found.rect.join(' ')}" preserveAspectRatio="xMidYMid slice"><image href="assets/item-atlas-${found.atlas}.webp" width="${found.width}" height="${found.height}"/></svg></span>`;if(found?.atlas==='cooking'){const x=(found.index%4)*362,y=Math.floor(found.index/4)*362;return `<span class="item-art item-cooking-art" data-item-art="${found.key}" aria-hidden="true"><svg viewBox="${x} ${y} 362 362" preserveAspectRatio="xMidYMid slice"><image href="assets/item-cooking.webp" width="1448" height="1086"/></svg></span>`;}if(found?.kind==='companion-sigil')return singleItemArtHTML(found.key,'companion-sigil.webp');if(found?.kind==='tomb-token')return singleItemArtHTML(found.key,'material-tomb-token.webp');if(found?.kind==='raw-sandal')return singleItemArtHTML(found.key,'material-sandal.webp');const art=found||artFor('ui:bag');return `<span class="item-art item-cooking-art item-atlas-${art.atlas}" data-item-art="${art.key}"${found?'':' data-item-art-fallback'} aria-hidden="true"><svg viewBox="${art.index%4*100+.25} ${Math.floor(art.index/4)*100+.25} 99.5 99.5" preserveAspectRatio="xMidYMid slice"><image href="assets/item-atlas-${art.atlas}.webp" width="400" height="400" preserveAspectRatio="none"/></svg></span>`;}
 function gearArtHTML(item){
@@ -577,7 +582,7 @@ function gearArtHTML(item){
 }
 function registerArt(entries){for(const entry of entries)ART_INDEX.set(entry.key,entry);root.RemnantItemArt.keys=Object.freeze([...new Set([...root.RemnantItemArt.keys,...entries.map(e=>e.key)])]);}
 root.RemnantItemArt={registerArt,keys:Object.freeze(ART_KEYS),aliases:Object.freeze(ART_ALIASES),get:artFor,html:itemArtHTML,gear:gearArtHTML,material:id=>itemArtHTML('material:'+id),consumable:id=>itemArtHTML('consumable:'+id),quest:id=>itemArtHTML('quest:'+id),reward:type=>itemArtHTML('reward:'+type)};
-root.RemnantGear={TEMPLATES,TOMB_SET_TEMPLATES};
+root.RemnantGear={TEMPLATES,TOMB_SET_TEMPLATES,RATE_KEYS,roundSignatureStat};
 // Paired health and energy flasks. Lv1, Lv10 and Lv70 share one sheet.
 registerArt(['heal','energy','iron-heal','iron-energy','crimson-heal','crimson-energy'].map((id,i)=>({
  key:'consumable:'+id,file:'item-potions.webp',width:640,height:979,

@@ -39,7 +39,7 @@ add(2,'soloTraveler',300,'Lữ Khách Độc Hành','Thắng 300 trận có đ�
 series(2,'companions',[1,5,10],['Con Đường Độc Đạo','Có Thêm Đồng Đội','Doanh Trại'],'Mở khóa # Đồng hành','Thủ Lĩnh');
 const companionHonors=[
  ['anastasia',100,'Thuật Nữ Tâm Linh','Cùng Anastasia Le Fay kích hoạt Điên Loạn 100 lần','Khoá Tâm Trí'],
- ['bruno',150,'Đạo Chích Kiêu Ngạo','Để Bruno đánh chí mạng 150 lần','Canh Bạc Kiêu Ngạo'],
+ ['bruno',150,'Đạo Chích Kiêu Ngạo','Để Bruno de la Fluente đánh chí mạng 150 lần','Canh Bạc Kiêu Ngạo'],
  ['carlia',3000,'Tiếng Đàn Mộng Mơ','Cùng Carlia Toccata hồi Máu và tạo Khiên Ảo với tổng giá trị 3.000 điểm','Khúc Nhạc An Lành'],
  ['cynthia',200,'Hạt Sư Kiêu Nữ','Cùng Cynthia Aphelion chọn Tâm Kiếm làm nguồn thi triển kỹ năng 200 lần','Linh Kiếm Hộ Thân'],
  ['fleurdelys',200,'Vũ Phong Thần Tỷ','Cùng Fleurdelys kích hoạt Thuỷ Ấn 200 lần','Thuỷ Phong Giao Hoà'],

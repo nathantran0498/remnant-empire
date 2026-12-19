@@ -10,24 +10,25 @@ const R=root.RemnantRules,E=root.RemnantEffects;
     {id:'Mythic',color:'#ff7575',multiplier:1.45,minFlat:3,minRate:0.3,basicLines:4,specialLines:1,lines:5}
   ];
   const SLOTS=[['weapon','Vũ khí','⚔'],['helmet','Mũ','♜'],['armor','Áo giáp','◈'],['gloves','Găng tay','✋'],['boots','Giày','♟'],['ring','Nhẫn','◉'],['necklace','Dây chuyền','◇']].map(([id,name,icon])=>({id,name,icon}));
-  const RATE_KEYS=new Set(['critChance','critDamage','damageReduction','omniVamp','magicPenetration','armorPenetration']);
+  const {RATE_KEYS,roundSignatureStat}=root.RemnantGear;
   const labels=Object.fromEntries([...[...R.STAT_SCHEMA,...R.EXTRA_STATS].map(([key,name])=>[key,name]),['omniVamp','Hút máu toàn phần'],['magicPenetration','Xuyên Kháng phép'],['armorPenetration','Xuyên Giáp']]);
-  const AFFIX_POOL=[...['strength','innerPower','armor','magicResist','accuracy','evasion','health'].map(stat=>({stat,kind:'percent',low:[1,5],high:[3,7]})),
+  const AFFIX_POOL=[...['strength','innerPower','armor','magicResist','accuracy','evasion','health'].map(stat=>({stat,kind:'percent',precision:1,low:[1,5],high:[3,7]})),
     {stat:'critChance',kind:'points',low:[1,5],high:[3,7]},
     {stat:'critDamage',kind:'points',precision:1,low:[2.5,7.5],high:[4,10]},
     {stat:'agility',kind:'flat',low:[1,5],high:[3,7]},
     {stat:'damageReduction',kind:'points',precision:1,low:[.5,2.5],high:[1,3.5]},
     {stat:'omniVamp',kind:'points',precision:1,low:[.5,2.5],high:[1,3.5]}];
 // Preserve deterministic rolls for IDs already in saves.
-const legacyPool=AFFIX_POOL.slice();
+const wholePercent=def=>def.kind==='percent'?{...def,precision:0}:def;
+const legacyPool=AFFIX_POOL.map(wholePercent);
 AFFIX_POOL.push(
  {stat:'armorPenetration',kind:'points',precision:1,low:[2.5,7.5],high:[4,10]},
  {stat:'magicPenetration',kind:'points',precision:1,low:[2.5,7.5],high:[4,10]},
- {stat:'energy',kind:'percent',low:[1,5],high:[3,7]});
+ {stat:'energy',kind:'percent',precision:1,low:[1,5],high:[3,7]});
 // V2 seeds depend on both the order AND the size of the original pool.
 // Decode the retired slot before replacing it. Never offer it for refinement.
 const retiredEnergy={stat:'internalEnergy',kind:'flat',low:[1,5],high:[3,7]};
-const v2Pool=AFFIX_POOL.slice();
+const v2Pool=AFFIX_POOL.map(wholePercent);
 v2Pool.splice(legacyPool.length,0,retiredEnergy);
 const retiredLines=new WeakMap();
 function replaceRetired(affixes,rarity,primary,id){
@@ -37,7 +38,7 @@ function replaceRetired(affixes,rarity,primary,id){
  // A stable roll per instance, independent of enhancement level or device.
  const random=seeded('replace-energy/'+id);
  const def=candidates[R.rollInt(0,candidates.length-1,random)];
- const {min,max,scale}=affixBounds(def,rarity);
+ const {min,max,scale}=affixBounds(wholePercent(def),rarity);
  const result=affixes.slice();
  result[index]={stat:def.stat,kind:def.kind,value:R.rollInt(min,max,random)/scale};
  // Copies have distinct IDs but share their original seed.
@@ -58,8 +59,8 @@ for(const [id,name,trigger,description] of [
  CORE_EFFECTS[id]={id,name,trigger,instant,status:instant?null:id,turns:instant?0:1,chanceRange:[2,5],description,customText:true};
 }
   function seeded(seed){let n=2166136261;for(const char of seed)n=Math.imul(n^char.charCodeAt(0),16777619);return ()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;};}
-  function rollAffixes(seed,rarity,legacy=false){
-    const random=seeded(seed),pool=(legacy?legacyPool:v2Pool).map(a=>({...a})),affixes=[];
+  function rollAffixes(seed,rarity,legacy=false,current=false){
+    const random=seeded(seed),pool=(current?AFFIX_POOL:legacy?legacyPool:v2Pool).map(a=>({...a})),affixes=[];
     // Basic affixes and the guaranteed Epic+ special have separate budgets.
     const specials=legacy?legacySpecials:Object.keys(CORE_EFFECTS),hasSpecial=rarity.specialLines===1;
     const special=hasSpecial?{effect:specials[Math.floor(random()*specials.length)],chance:R.rollInt(2,5,random)}:null;
@@ -110,12 +111,19 @@ for(const [id,name,trigger,description] of [
   }
   function craftedItem(id){
     if(typeof id!=='string')return null;
-    const match=/^(gear-[a-z0-9-]+)~craft2?-([1-9][0-9]{0,8})-([0-9a-f]{8})$/i.exec(id);if(!match)return null;
+    const match=/^(gear-[a-z0-9-]+)~(?:craft[23]?-([1-9][0-9]{0,8})|drop)-([0-9a-f]{8})$/i.exec(id);if(!match)return null;
     const base=catalogItem(match[1]);if(!base||base.rarity==='Common')return null;
     const rarity=RARITIES.find(r=>r.id===base.rarity);
-    const roll=rollAffixes(id,rarity,id.includes("~craft-"));
+    const drop=!match[2];
+    const roll=rollAffixes(id,rarity,id.includes('~craft-'),drop||id.includes('~craft3-'));
     roll.affixes=replaceRetired(roll.affixes,base.rarity,base.primary,id);
-    return {...base,...roll,id,baseId:base.id,crafted:true,craftSerial:Number(match[2])};
+    return {...base,...roll,id,baseId:base.id,crafted:!drop,craftSerial:Number(match[2]||0)};
+  }
+  // Give new drops their own stable roll without changing catalog IDs in existing saves.
+  function dropId(id,random=Math.random){
+    if(!id?.startsWith('gear-')||id.includes('~')||id.endsWith('-Common'))return id;
+    const seed=Math.floor(Math.max(0,Math.min(.999999999,Number(random())||0))*4294967296);
+    return id+'~drop-'+seed.toString(16).padStart(8,'0');
   }
   function rollCraftedItem(profile,base,random=Math.random){
     const item=catalogItem(base?.id);
@@ -124,7 +132,7 @@ for(const [id,name,trigger,description] of [
     if(!Number.isSafeInteger(serial)||serial>999999999)return null;
     const value=Number(random());if(!Number.isFinite(value))return null;
     const seed=Math.floor(Math.max(0,Math.min(.999999999,value))*4294967296).toString(16).padStart(8,'0');
-    return craftedItem(`${item.id}~craft2-${serial}-${seed}`);
+    return craftedItem(`${item.id}~craft3-${serial}-${seed}`);
   }
   const ENHANCEMENT_LEVELS=[
     [1,0,0,0,0],[1.03,1,.05,100,25],[1.06,2,.1,95,45],[1.09,3,.15,90,70],
@@ -132,7 +140,13 @@ for(const [id,name,trigger,description] of [
     [1.28,12,.6,35,250],[1.32,14,.7,17,375],[1.36,16,.8,10,500],
     [1.40,18,.9,6.5,750],[1.44,20,1,3,1000]
   ].map(([multiplier,minFlat,minRate,chance,cost],level)=>Object.freeze({level,multiplier,minFlat,minRate,chance,cost}));
-  function enhancementPrimary(primary,level){const step=ENHANCEMENT_LEVELS[level]||ENHANCEMENT_LEVELS[0];return Object.fromEntries(Object.entries(primary).map(([key,value])=>[key,R.round2(Math.max(value*step.multiplier,value+(RATE_KEYS.has(key)?step.minRate:step.minFlat)))]));}
+  function enhancementPrimary(primary,level,setTier){
+    const step=ENHANCEMENT_LEVELS[level]||ENHANCEMENT_LEVELS[0];
+    return Object.fromEntries(Object.entries(primary).map(([key,value])=>{
+      const next=R.round2(Math.max(value*step.multiplier,value+(RATE_KEYS.has(key)?step.minRate:step.minFlat)));
+      return [key,setTier===70?roundSignatureStat(key,next):next];
+    }));
+  }
   // Integer ticks avoid float equality and preserve the original rarity ranges.
   function affixBounds(def,rarity){
     const [lo,hi]=['Legendary','Mythic'].includes(rarity)?def.high:def.low,scale=10**(def.precision||0);
@@ -142,7 +156,7 @@ for(const [id,name,trigger,description] of [
   // A copy segment identifies one item. The original roll remains the seed,
   // and the refinement/enhancement suffixes still describe that exact piece.
   function copiedItem(id){
-    const match=typeof id==='string'&&/^(gear-[a-z0-9-]+(?:~craft2?-[1-9]\d{0,8}-[0-9a-f]{8})?)~copy-([1-9]\d{0,14})$/i.exec(id);
+    const match=typeof id==='string'&&/^(gear-[a-z0-9-]+(?:~(?:craft[23]?-[1-9]\d{0,8}|drop)-[0-9a-f]{8})?)~copy-([1-9]\d{0,14})$/i.exec(id);
     if(!match)return null;
     const item=catalogItem(match[1])||craftedItem(match[1]);
     if(!item)return null;
@@ -185,7 +199,9 @@ for(const [id,name,trigger,description] of [
     const affixes=[];
     for(const line of lines){
       const match=/^([a-zA-Z]+)([1-9][0-9]{0,2})$/.exec(line);
-      const def=match&&v2Pool.find(a=>a.stat===match[1]);
+      // Legacy percentage lines used whole units (1–7), new lines store tenths (10–70).
+      const pool=match&&Number(match[2])>=10?AFFIX_POOL:v2Pool;
+      const def=match&&pool.find(a=>a.stat===match[1]);
       if(!def||affixes.some(a=>a.stat===def.stat))return null;
       const {min,max,scale}=affixBounds(def,base.rarity),ticks=Number(match[2]);
       if(ticks<min||ticks>max)return null;
@@ -202,7 +218,7 @@ for(const [id,name,trigger,description] of [
   function enhancedItem(id){
     const match=typeof id==='string'&&/^(gear-[a-z0-9~-]+)~enh-([1-9][0-9]{0,8})-([1-9]|1[0-2])$/i.exec(id);if(!match)return null;
     const base=catalogItem(match[1])||craftedItem(match[1])||copiedItem(match[1])||refinedItem(match[1]);if(!base)return null;
-    const level=Number(match[3]);return {...base,id,baseId:base.baseId||base.id,enhancementBaseId:base.id,enhancementSerial:Number(match[2]),enhancementLevel:level,basePrimary:{...base.primary},name:`${base.name} +${level}`,primary:enhancementPrimary(base.primary,level)};
+    const level=Number(match[3]);return {...base,id,baseId:base.baseId||base.id,enhancementBaseId:base.id,enhancementSerial:Number(match[2]),enhancementLevel:level,basePrimary:{...base.primary},name:`${base.name} +${level}`,primary:enhancementPrimary(base.primary,level,base.setTier)};
   }
   function inventoryFor(classId,profile){return R.CLASSES[classId]?[...standardItems(),...tombSetItems(),...Object.keys(profile?.gearCounts||{}).map(id=>legacyCatalog.get(id)||craftedItem(id)||copiedItem(id)||refinedItem(id)||enhancedItem(id)).filter(Boolean)]:[];}
   function pruneEquipment(value){
@@ -309,9 +325,7 @@ function passiveDescription(skill,stats){const parts=[],ref=type=>R.effectNameHT
  return parts.map(x=>'<p>'+x+'</p>').join('');}
 const formatStat=(key,value)=>RATE_KEYS.has(key)?`${Math.max(0,value||0).toFixed(1)}%`:`${Math.max(1,Math.floor(value||0))}${key==='speed'?' m':''}`;
 function formatGearStat(item,key){
- const value=item.primary[key];
- if(item.setTier!==70)return formatStat(key,value);
- return String(value).replace('.',',')+(RATE_KEYS.has(key)?'%':'');
+ return formatStat(key,item.primary[key]);
 }
 const affixText=a=>`+${a.kind==='percent'||RATE_KEYS.has(a.stat)?Number(a.value).toFixed(1):Math.max(1,Math.floor(a.value))}${a.kind==='percent'||RATE_KEYS.has(a.stat)?'%':''} ${labels[a.stat]}`;
 function specialText(s){const e=CORE_EFFECTS[s.effect];if(e.customText)return `${s.chance}% ${e.description}`;
@@ -319,5 +333,5 @@ function specialText(s){const e=CORE_EFFECTS[s.effect];if(e.customText)return `$
  return `${s.chance}% ${e.trigger==='receivedHit'?'khi bị đánh trúng':'khi đánh trúng'}: ${e.description}${E.details(e)?' '+E.details(e)+'.':''}${e.turns?` Hiệu lực ${e.turns} lượt.`:''}`;}
 function coreStatus(id,source,options={}){return R.createTimedEffect(source,{...CORE_EFFECTS[id],...options,type:id});}
 function effectDetails(type,effect,unit){const e={...effect,type:effect.type||type};if(type==='shield')e.amount=unit.shield||0;if(type==='iceArmor')e.reflectAmount=e.scale*R.effectiveStat(unit,'innerPower');return E.info(e);}
-root.RemnantProgression={distinctGearId,splitGearStacks,RARITIES,SLOTS,RATE_KEYS,labels,AFFIX_POOL,CORE_EFFECTS,standardId,standardItems,tombSetItems,tombSetBonuses,ENHANCEMENT_LEVELS,enhancementPrimary,enhancedItem,affixBounds,withAffixes,craftedItem,rollCraftedItem,pruneEquipment,inventoryFor,quantity,ownedItems,equipReason,compatible,inventoryInSlot,equippedItems,nodesFor,rankOf,spentPoints,earnedSkillPoints,skillPoints,MAX_SKILL_POINTS,SKILL_RESET_COST,resetSkillReason,resetSkills,CLASS_CHANGE_COST,classChangeCost,changeClassReason,changeClass,skillRankLevel,learnReason,learn,normalizeProgress,sumStats,characterStats,abilityFor,learnedSkills,passiveFlags,passiveDescription,formatStat,formatGearStat,affixText,specialText,coreStatus,effectDetails};
+root.RemnantProgression={dropId,distinctGearId,splitGearStacks,RARITIES,SLOTS,RATE_KEYS,labels,AFFIX_POOL,CORE_EFFECTS,standardId,standardItems,tombSetItems,tombSetBonuses,ENHANCEMENT_LEVELS,enhancementPrimary,enhancedItem,affixBounds,withAffixes,craftedItem,rollCraftedItem,pruneEquipment,inventoryFor,quantity,ownedItems,equipReason,compatible,inventoryInSlot,equippedItems,nodesFor,rankOf,spentPoints,earnedSkillPoints,skillPoints,MAX_SKILL_POINTS,SKILL_RESET_COST,resetSkillReason,resetSkills,CLASS_CHANGE_COST,classChangeCost,changeClassReason,changeClass,skillRankLevel,learnReason,learn,normalizeProgress,sumStats,characterStats,abilityFor,learnedSkills,passiveFlags,passiveDescription,formatStat,formatGearStat,affixText,specialText,coreStatus,effectDetails};
 })(globalThis);

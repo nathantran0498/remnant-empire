@@ -29,7 +29,7 @@ N.kit=a=>{
 const item=(id,amount=1,kind='material')=>({id,amount,kind});
 function gear(level,grades,random){
  const pick=list=>list[Math.floor(random()*list.length)];
- return item(pick(E.equipmentDropPool(level,pick(grades))).id,1,'gear');
+ return item(root.RemnantProgression.dropId(pick(E.equipmentDropPool(level,pick(grades))).id,random),1,'gear');
 }
 const battleRewards={tokens:[1,2],bossTokens:[7,10],tokenChance:.4,gearChance:.65,gear:[1,3],
  grades:['Uncommon','Uncommon','Rare','Rare','Epic','Legendary']};

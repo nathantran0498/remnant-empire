@@ -19,7 +19,7 @@ const materials={
  "lemon-leaf":{"name":"Lá Chanh","description":"Có thể nhận thêm khi hái chanh ở Veyrath."},
  "rice":{"name":"Lúa","description":"Gặt tại Mawles, Arragona hoặc Bách Thú Cốc."},
  "sugarcane":{"name":"Mía","description":"Chặt tại Mawles, Arragona hoặc Bách Thú Cốc."},
- "honey":{"name":"Mật ong","description":"Tìm tổ ong trong Thủy động Mawles hoặc săn gấu hang."},
+ "honey":{"name":"Mật ong","description":"Tìm tổ ong ở Thung lũng Mawles hoặc săn Hùng Quái trong Thủy Động."},
  "corn":{"name":"Ngô","description":"Bẻ bắp tại Mawles, Arragona hoặc Bách Thú Cốc."},
  "forest-mushroom":{"name":"Nấm Rừng","description":"Hái ở Veyrath hoặc Nam Thành Giao."},
  "juniper":{"name":"Quả Bách Xù","description":"Hái ở Đồng hoang Veyrath."},
@@ -28,7 +28,7 @@ const materials={
  "lettuce":{"name":"Xà lách","description":"Hái tại Mawles, Arragona hoặc Bách Thú Cốc."},
  "chili":{"name":"Ớt đỏ","description":"Hái bụi ớt hoặc hạ trộm ở Tiền đồn Biên giới."},
  "lotus":{"name":"Hạt sen","description":"Tìm cụm sen ven hồ Mawles hoặc dọc kênh Arragona."},
- "cress":{"name":"Cải xoong","description":"Hái cạnh đường ống rò nước ở hai tầng đầu Nhà máy bỏ hoang."},
+ "cress":{"name":"Cải xoong","description":"Thu hái ở Đồng Hoang Veyrath, bên ngoài Nhà Máy Bỏ Hoang."},
  "kelp":{"name":"Rong biển","description":"Nhặt ở bãi triều Bờ Biển Phía Đông hoặc hạ Cua Thiết Giáp."},
  "spark":{"name":"Gừng sét","description":"Đào ở Nam Thành Giao hoặc săn lợn rừng tại đó."},
  "egg":{"name":"Trứng điểu","description":"Tìm tổ trứng hoặc săn chim ở Bolspock."},
@@ -129,11 +129,11 @@ const gates={
  "soup":{"material":"chili","zones":["frontier"]},
  "sweet":{"material":"lotus","zones":["mawles","arragona"]},
  "mushroom-porridge":{"material":"forest-mushroom","zones":["veyrath"]},
- "pan":{"material":"cress","zones":["abandoned-factory","abandoned-factory-depths"]},
+ "pan":{"material":"cress","zones":["veyrath"]},
  "coast":{"material":"kelp","zones":["east-coast"]},
  "hotpot":{"material":"spark","zones":["south-outskirts"]}
 };
-const gather={irrowa:['healing-herb'],bolspock:['egg','fish','potato'],frontier:['chili','garlic'],mawles:['lotus','fish'],'mawles-cave':['honey'],arragona:['milk','lotus','garlic'],'abandoned-factory':['cress'],'abandoned-factory-depths':['cress'],'west-relay':['healing-herb','energy-herb'],'east-coast':['kelp','shrimp','fish'],'south-outskirts':['spark','forest-mushroom']};
+const gather={irrowa:['healing-herb'],bolspock:['egg','fish','potato'],frontier:['chili','garlic'],mawles:['lotus','fish','honey'],arragona:['milk','lotus','garlic'],veyrath:['cress'],'west-relay':['healing-herb','energy-herb'],'east-coast':['kelp','shrimp','fish'],'south-outskirts':['spark','forest-mushroom']};
 const raw=Object.keys(materials).filter(k=>!prep[k]);
 const artKeys=[...Object.keys(materials).map(k=>'material:'+k),'kitchen:locked',...Object.keys(dishes).map(k=>'consumable:'+k)];
 root.RemnantItemArt.registerArt(artKeys.map((key,i)=>({

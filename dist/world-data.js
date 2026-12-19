@@ -98,7 +98,7 @@ const MOON={
   const cuts=[[0,252,501,754,998,1254],[0,250,497,747,1001,1254],[0,252,498,747,997,1254],
    [0,249,498,747,997,1254],[0,248,496,738,983,1254]][row];
   const [y,h]=[[0,247],[250,250],[503,246],[755,227],[985,269]][row];
-  art.push({key:'material:'+id,file:MOON.atlas,width:1254,height:1254,rect:[cuts[col],y,cuts[col+1]-cuts[col],h],fit:true});
+  art.push({key:'material:'+id,file:MOON.atlas,width:1254,height:1254,rect:[cuts[col],y,cuts[col+1]-cuts[col],h],fit:true,backdrop:MOON.items[id].rarity});
  }
  raw.forEach(([family,name,icon,color,description,gatherable],i)=>{
   record(family,{name,icon,color,description,rarity:i===4?'Legendary':'Common',gatherable:!!gatherable},i,0);
@@ -578,7 +578,7 @@ ZONES['mawles-cave']={
  props:[[4.5,23],[10.6,9.2],[15.6,8],[17,20.7],[23,13.3],[23,26.9],[29,3.6],[34.7,15.5],
   [38.6,20],[44,15.6],[43.2,25.5],[49.7,7.6],[51.55,17.9]].map(([x,y],i)=>({x,y,type:'caveCrystal',variant:i%5}))
 };
-RESOURCE_COUNTS['mawles-cave']={copper:[2,3],stone:[3,5]};
+RESOURCE_COUNTS['mawles-cave']={copper:[2,3]};
 ZONES['mawles-cave-depths']={
  id:'mawles-cave-depths',name:'Thủy Động Mawles tầng 2',subtitle:'Mạch đồng và những cột tinh thể tím trong các khoang đá',
  cave:true,deepCave:true,width:60,height:34,spawn:{x:6,y:27.1},color:'#7069a1',npcs:[],encounters:[],resources:[],
@@ -593,7 +593,7 @@ ZONES['mawles-cave-depths']={
   [25.5,3.9,1.4],[28,15.4,1.5],[32,9.2,1.2],[34,28.1,1.65],[39.7,11.8,1.4],[41.9,22.4,1.45],
   [45.3,31.5,1.25],[47.8,4,1.55],[52.4,17.8,1.35],[56.1,11,1.5],[56.4,31,1.6]].map(([x,y,size],i)=>({x,y,size,type:'caveCrystal',variant:i%2}))
 };
-RESOURCE_COUNTS['mawles-cave-depths']={copper:[6,9],stone:[2,4]};
+RESOURCE_COUNTS['mawles-cave-depths']={copper:[6,9]};
 
 const QUEST_POINTS_BY_ZONE={
  frontier:[...FRONTIER_QUEST_POINTS],
