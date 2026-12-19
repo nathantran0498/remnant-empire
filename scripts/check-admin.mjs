@@ -33,3 +33,11 @@ const {readFileSync}=await import('node:fs');
 const client=readFileSync(new URL('../dist/cloud.js',import.meta.url),'utf8');
 assert.doesNotMatch(client,/rpc\/rote_dev_|rpc\/rote_admin|SUPABASE_SERVICE_ROLE_KEY|sb_secret_/);
 console.log('Developer gateway: two factors, isolated session, action allowlist and ticket checks passed.');
+
+// The Data API rejects unfiltered updates even on a single-row table.
+const security=readFileSync(new URL('../supabase/security.sql',import.meta.url),'utf8');
+const admin=security.match(/create or replace function public\.rote_admin\([\s\S]*?end \$\$;/i)?.[0];
+assert.ok(admin,'Expected the Developer RPC');
+for(const [statement] of admin.matchAll(/\bupdate\s+(?:rote_private\.)?dev_access\s+set\b[^;]+;/gi)){
+ assert.match(statement,/\bwhere\s+singleton\b/i,'Developer updates must target the singleton row');
+}

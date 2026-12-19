@@ -90,25 +90,25 @@ begin
   if addr is null then return '{"error":"disabled"}';end if;
   if action='begin' then
    if a.window_start is null or a.window_start<=stamp-interval '1 minute' then
-    update dev_access set window_start=stamp,failures=0;
+    update dev_access set window_start=stamp,failures=0 where singleton;
    elsif a.failures>=5 then return '{"error":"slow"}';end if;
    pw:=data->>'passphrase';
    if pw is null or octet_length(pw)>72 or extensions.crypt(pw,a.verifier) is distinct from a.verifier then
-    update dev_access set failures=failures+1;
+    update dev_access set failures=failures+1 where singleton;
     perform security_event('password_denied',true);
     return '{"error":"denied"}';
    end if;
    if a.sent_at>stamp-interval '60 seconds' or
       (select count(*) from security_events where event='challenge' and created>stamp-interval '1 hour')>=6 then return '{"error":"slow"}';end if;
    secret:=encode(extensions.gen_random_bytes(32),'hex');
-   update dev_access set sent_at=stamp,attempts=0,challenge_hash=extensions.digest(secret,'sha256'),failures=0;
+   update dev_access set sent_at=stamp,attempts=0,challenge_hash=extensions.digest(secret,'sha256'),failures=0 where singleton;
    perform security_event('challenge');
    return jsonb_build_object('challenge',secret,'email',addr,'rotate',a.rotate_secret);
   end if;
   if a.challenge_hash is null or a.challenge_hash is distinct from extensions.digest(data->>'challenge','sha256')
    or a.sent_at is null or a.sent_at<=stamp-interval '5 minutes' then return '{"error":"expired"}';end if;
   if action='delivery_error' then
-   update dev_access set challenge_hash=null;
+   update dev_access set challenge_hash=null where singleton;
    perform security_event('delivery_error',true);
    return '{"error":"delivery"}';
   elsif action='invalid_code' then
@@ -116,7 +116,7 @@ begin
    return '{"error":"code"}';
   elsif action='attempt' then
    if a.attempts>=5 then return '{"error":"slow"}';end if;
-   update dev_access set attempts=attempts+1;
+   update dev_access set attempts=attempts+1 where singleton;
    if a.rotate_secret then
     pw:=data->>'replacement';
     if pw is null or length(pw)<14 or octet_length(pw)>72 or pw !~ '[[:alpha:]]' or pw !~ '[0-9]'
@@ -130,11 +130,11 @@ begin
    pw:=data->>'replacement';
    if pw is null or length(pw)<14 or octet_length(pw)>72 or pw !~ '[[:alpha:]]' or pw !~ '[0-9]'
      or extensions.crypt(pw,a.verifier)=a.verifier then return '{"error":"password"}';end if;
-   update dev_access set verifier=extensions.crypt(pw,extensions.gen_salt('bf',12)),rotate_secret=false;
+   update dev_access set verifier=extensions.crypt(pw,extensions.gen_salt('bf',12)),rotate_secret=false where singleton;
    perform security_event('password_changed');
   end if;
   secret:=encode(extensions.gen_random_bytes(32),'hex');
-  update dev_access set challenge_hash=null,token_hash=extensions.digest(secret,'sha256'),expires=clock_timestamp()+interval '1 hour';
+  update dev_access set challenge_hash=null,token_hash=extensions.digest(secret,'sha256'),expires=clock_timestamp()+interval '1 hour' where singleton;
   perform security_event('login');
   return jsonb_build_object('ticket',secret);
  end if;
