@@ -56,6 +56,7 @@ function create({cloud,create:play,resume}){
  host.hidden=true;host.id='dev-desk';screen.append(host);
  const $=sel=>host.querySelector(sel);
  let ticket,source,changes={},type='h',region=B.regions.keys().next().value,actor,skill,previewRank=1,level=1,search='',saving=false;
+ let peer,peerSkill,peerLevel,peerRank=1,linked=true;
  function entities(){return [...B.actors.values()].filter(a=>a.key.startsWith(type+'/')&&(type!=='m'||B.regions.get(region).ids.has(a.key)));}
  function nativeValue(key,path){
   const a=B.actors.get(key);
@@ -103,25 +104,28 @@ function create({cloud,create:play,resume}){
  }
  // Build previews from the immutable catalog, server revision and unsaved inputs.
  // Never switch the balance revision of a running test battle for the editor.
- function previewSkill(draft){
-  const rank=previewRank,s=skill,key=s.key+'/'+rank;
-  const required=type==='m'?actor.min:s.level+rank-1;
-  const at=Math.max(level,required);
-  const stats=B.preview(actor,at,draft);
-  const id=actor.key.slice(2);
+ function renderSkill(a,s,rank,at,draft,other){
+  const key=s.key+'/'+rank,prefix=other?'#dev-peer-':'#dev-';
+  const required=type==='m'?a.min:s.level+rank-1;
+  const stats=B.preview(a,at,draft);
+  const id=a.key.slice(2);
   if(type==='h')stats.classId=id;
   if(type==='c')stats.companionId=id;
   Object.assign(stats,{level:at,maxhp:stats.health,hp:stats.health,maxMana:stats.energy,mana:stats.energy});
-  const unit=B.previewSkill(s,rank,stats,{...source.values[key],...changes[key]});
+  const unit=B.previewSkill(s,rank,stats,other?(source.values[key]||{}):{...source.values[key],...changes[key]});
   const meta=R.skillMetadata(unit);
   const info=[meta.method];
   if(type!=='m'&&s.ranks>1)info.push('Bậc '+rank+' cần Lv.'+required);
   if(meta.range&&meta.range!=='S')info.push(rangeText(unit));
   if(unit.activation!=='passive')info.push(fmt(meta.cost)+' Năng lượng',meta.cd?'Hồi '+fmt(meta.cd)+' lượt':'Không hồi chiêu');
   else if(meta.cd)info.push('Hồi nội tại '+fmt(meta.cd)+' lượt');
-  $('#dev-cast').textContent=info.join(' · ');
-  $('#dev-reference').textContent='Lv.'+at+' · '+['strength','innerPower','health'].map(k=>describe(k)+' '+fmt(stats[k])).join(' · ');
-  $('#dev-description').innerHTML=R.skillBodyHTML(unit,stats);
+  $(prefix+'cast').textContent=info.join(' · ');
+  $(prefix+'reference').textContent='Lv.'+at+' · '+['strength','innerPower','health'].map(k=>describe(k)+' '+fmt(stats[k])).join(' · ');
+  $(prefix+'description').innerHTML=R.skillBodyHTML(unit,stats);
+ }
+ function previewSkill(draft){
+  const rank=previewRank;
+  renderSkill(actor,skill,rank,type==='m'?level:Math.max(level,skill.level+rank-1),draft,false);
   for(const b of host.querySelectorAll('[data-rank]'))b.setAttribute('aria-pressed',Number(b.dataset.rank)===rank);
   for(const col of host.querySelectorAll('[data-rank-column]'))col.classList.toggle('dev-selected-rank',Number(col.dataset.rankColumn)===rank);
   const selected=$('thead .dev-selected-rank'),scroll=$('.dev-scroll');
@@ -160,6 +164,7 @@ function create({cloud,create:play,resume}){
    if(v===nativeValue(k,path))delete draft[path];
    else draft[path]=v;
   }
+  if(peer)return comparePreview(draft);
   if(skill)return previewSkill(draft);
   const after=B.preview(actor,level,draft);
   const before=B.preview(actor,level,source.values[k]||{});
@@ -168,17 +173,24 @@ function create({cloud,create:play,resume}){
    const id=td.dataset.stat;td.innerHTML=(before[id]!==after[id]?'<del>'+fmt(before[id])+'</del> ':'')+fmt(after[id]);
   }
  }
- function drawSkills(){
-  const s=skill,ranks=Array.from({length:s.ranks},(_,i)=>i+1);
-  const unit=s.raw(1);
+ function skillBar(a,s,other){
+  return `<div class="dev-skills">${a.skills.map(n=>`<button data-${other?'peer-':''}skill="${n.key}" title="${esc(n.name)}" aria-label="${esc(n.name)}" aria-pressed="${n===s}">${R.skillIconHTML(n.raw(1))}<small>${n.id==='attack'?'Đánh':type==='m'?n.raw(1).activation==='passive'?'NT':'Kỹ năng':'Lv.'+n.level}</small></button>`).join('')}</div>`;
+ }
+ function skillPaths(s,ranks,unit){
   // Legacy fields remain in older server snapshots but have no combat effect.
   const paths=[...new Set(ranks.flatMap(i=>Object.keys(s.defaults[i])))].filter(k=>
    !(k==='buffs.0.power'&&unit.buffs?.[0]?.type==='goldMane')&&
    !(k==='shieldTurns'&&unit.id==='npc-darkSorcerer-ward'));
   const order=k=>k==='cost'?0:k==='cd'?1:2;paths.sort((a,b)=>order(a)-order(b));
+  return paths;
+ }
+ function drawSkills(){
+  const s=skill,ranks=Array.from({length:s.ranks},(_,i)=>i+1);
+  const unit=s.raw(1);
+  const paths=skillPaths(s,ranks,unit);
   const action=unit.activation==='passive'?'Nội tại':R.skillMetadata(unit).resource;
   const ranges=ranks.map(i=>rangeText(s.raw(i)));
-  return `<div class="dev-skills">${actor.skills.map(n=>`<button data-skill="${n.key}" title="${esc(n.name)}" aria-label="${esc(n.name)}" aria-pressed="${n===s}">${R.skillIconHTML(n.raw(1))}<small>${n.id==='attack'?'Đánh':type==='m'?n.raw(1).activation==='passive'?'NT':'Kỹ năng':'Lv.'+n.level}</small></button>`).join('')}</div>
+  return `${skillBar(actor,s,false)}
    <div class="dev-section"><div><h3>${esc(s.name)}</h3><small>${esc(action)} · ${type==='m'?'Gốc Lv.'+actor.min:s.id==='attack'?'Đánh thường':'Mở tại Lv.'+s.level}</small></div><small>Khóa tầm, cơ chế và cấp yêu cầu</small></div>
    <section class="dev-description-card" aria-label="Mô tả kỹ năng">
     <div class="dev-description-heading"><h4>${esc(s.name)}</h4>
@@ -192,14 +204,166 @@ function create({cloud,create:play,resume}){
    ${paths.map(k=>`<tr><th>${esc(fieldLabel(k,unit))}</th>${ranks.map(i=>`<td data-rank-column="${i}">${k in s.defaults[i]?field(s.key+'/'+i,k):'—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
    <p>${type==='m'&&actor.min!==actor.max?'Các ô sửa là giá trị gốc ở Lv.'+actor.min+'. Mô tả tính theo cấp xem thử. ':''}${paths.length?'Hệ số và tỉ lệ dùng số thập phân (0,65 = 65%). Điểm và ô ghi (%) nhập trực tiếp.':'Kỹ năng này chỉ có cơ chế cố định.'}</p>`;
  }
+ // Only the left side contributes inputs to the draft. References always read
+ // the same immutable server revision as the review dialog.
+ function comparable(a){return a&&a!==actor&&a.key.startsWith(type+'/');}
+ function defaultPeer(){return entities().find(comparable)||[...B.actors.values()].find(comparable);}
+ function pickPeer(a){
+  peer=a;
+  peerLevel=Math.min(a.max,Math.max(a.min,level));
+  peerSkill=skill?counterpart(skill):null;
+  peerRank=peerSkill?Math.min(previewRank,peerSkill.ranks):1;
+ }
+ function counterpart(s){
+  return peer.skills.find(n=>n.id===s.id)||
+   peer.skills.find(n=>n.level===s.level&&n.raw(1).activation===s.raw(1).activation)||peer.skills[0];
+ }
+ function peerOptions(){
+  const option=a=>`<option value="${a.key}" ${a===peer?'selected':''}>${esc(a.name)}</option>`;
+  if(type!=='m')return [...B.actors.values()].filter(comparable).map(option).join('');
+  const seen=new Set(),current=B.regions.get(region);
+  return [current,...[...B.regions.values()].filter(r=>r!==current)].map(r=>{
+   const list=[...r.ids].map(k=>B.actors.get(k)).filter(a=>comparable(a)&&!seen.has(a.key));
+   for(const a of list)seen.add(a.key);
+   return list.length?`<optgroup label="${esc(r.name)}">${list.map(option).join('')}</optgroup>`:'';
+  }).join('');
+ }
+ function compareHeader(){
+  const sides=[actor,peer].map((a,i)=>`<div class="dev-match-side">
+   <div class="dev-person"><i>${portrait(a)}</i><div>
+    <small>${i?'Đối chiếu · Máy chủ v'+source.revision:'Đang chỉnh sửa'}</small>
+    ${i?`<select id="dev-peer" aria-label="Chọn ${categories[type]} đối chiếu">${peerOptions()}</select>`:`<h2>${esc(a.name)}</h2>`}
+   </div></div>
+   <label>Cấp xem thử <input type="number" id="${i?'dev-peer-level':'dev-level'}" min="${a.min}" max="${a.max}" value="${i?peerLevel:level}" ${a.min===a.max?'disabled':''}></label>
+  </div>`).join('');
+  return `<div class="dev-match-head">${sides}</div>
+   <div class="dev-match-tools"><label><input type="checkbox" id="dev-link" ${linked?'checked':''}> Đồng bộ cấp</label>
+   <small id="dev-link-note"></small><button id="dev-swap">⇄ Đổi bên</button></div>`;
+ }
+ function compareTable(rows,caption){
+  const heading=a=>esc(a.name)+(skill?'':`<div class="dev-stat-pair"><small>Gốc · Lv.${a.min}</small><small>${a.min===a.max?'':'Mỗi cấp'}</small><small data-at></small></div>`);
+  return `<table class="dev-compare-table"><caption>${caption}</caption>
+   <thead><tr><th>Thông số</th><th>${heading(actor)}</th><th>${heading(peer)}</th><th title="Bên chỉnh sửa trừ bên đối chiếu">Chênh lệch</th></tr></thead>
+   <tbody>${rows}</tbody></table>`;
+ }
+ function delta(td,left,right){
+  const diff=Number.isFinite(left)&&Number.isFinite(right)?Math.round((left-right)*1e6)/1e6:null;
+  td.className=diff>0?'dev-plus':diff<0?'dev-minus':'';
+  td.textContent=diff===null?'—':(diff>0?'+':'')+fmt(diff);
+ }
+ function compareStats(){
+  const keys=new Set([...Object.keys(actor.base),...Object.keys(peer.base)]);
+  const cell=(a,k)=>{
+   if(!(k in a.base))return '<td>—</td>';
+   function part(path,label){
+    const v=a===actor?field(a.key,path):fmt(was(a.key,path));
+    return `<span><small>${label}</small>${v}</span>`;
+   }
+   return `<td><div class="dev-stat-pair">${part('base.'+k,'Gốc · Lv.'+a.min)}
+    ${k in a.growth?part('growth.'+k,'Mỗi cấp'):'<span></span>'}
+    <span><small data-at></small><b data-result></b></span></div></td>`;
+  };
+  const rows=[...keys].map(k=>`<tr data-compare-stat="${k}"><th>${esc(describe(k))}</th>${cell(actor,k)}${cell(peer,k)}<td></td></tr>`).join('');
+  const note=type!=='m'?'Chưa tính trang bị và nội tại.':
+   [actor,peer].some(a=>a.key==='m/towerMirror')?'Bản Ngã dùng hệ số từng class và sao chép kỹ năng của người chơi.':'Quái đơn lẻ. Mức tăng mặc định là mức tăng của cấp đầu.';
+  return compareTable(rows,'Chênh lệch ở cấp xem thử = bên chỉnh sửa − bên đối chiếu. '+note);
+ }
+ function compareSkills(){
+  function panel(a,s,rank,other){
+   if(!s)return '<section class="dev-duel"><p>Bản Ngã sao chép kỹ năng người chơi mang vào trận, không có bộ kỹ năng cố định.</p></section>';
+   const unit=s.raw(rank);
+   const ranks=Array.from({length:s.ranks},(_,i)=>`<button data-${other?'peer-':''}rank="${i+1}" aria-pressed="${i+1===rank}" aria-label="Bậc ${i+1}">${i+1}</button>`).join('');
+   return `<section class="dev-duel" aria-label="${esc(a.name)}">
+    ${skillBar(a,s,other)}
+    <div><h3>${esc(s.name)}</h3><small>${esc(unit.activation==='passive'?'Nội tại':R.skillMetadata(unit).resource)} · ${type==='m'?'Gốc Lv.'+a.min:s.id==='attack'?'Đánh thường':'Mở tại Lv.'+s.level}</small></div>
+    <nav aria-label="Bậc ${esc(s.name)}">${s.ranks>1?ranks:'<small>Một bậc</small>'}</nav>
+    <div class="dev-description-card"><small id="dev-${other?'peer-':''}reference"></small>
+    <div id="dev-${other?'peer-':''}cast"></div><div id="dev-${other?'peer-':''}description"></div></div>
+   </section>`;
+  }
+  // Match semantic fields, not row positions. For example, two status powers
+  // may describe different effects despite sharing the same numeric path.
+  const fields=new Map();
+  for(const [s,rank,side] of [[skill,previewRank,'left'],[peerSkill,peerRank,'right']]){
+   if(!s)continue;
+   const unit=s.raw(rank);
+   for(const path of skillPaths(s,[rank],unit)){
+    const name=fieldLabel(path,unit),key=path+'|'+name;
+    if(!fields.has(key))fields.set(key,{name,path});
+    fields.get(key)[side]=s.key+'/'+rank;
+   }
+  }
+  const rows=[...fields.values()].map(({name,path,left,right})=>
+   `<tr><th>${esc(name)}</th><td>${left?field(left,path):'—'}</td><td>${right?fmt(was(right,path)):'—'}</td>
+    <td ${left&&right?'data-diff="'+path+'"':''}>—</td></tr>`).join('');
+  const note=type==='m'?'Thông số gốc ở cấp đầu của từng quái. Mô tả tính theo cấp xem thử.':'Thông số theo bậc đã chọn ở mỗi bên. Hệ số 0,65 tương ứng 65%.';
+  return `<div class="dev-duels">${panel(actor,skill,previewRank,false)}${panel(peer,peerSkill,peerRank,true)}</div>`+
+   (rows?compareTable(rows,note+' Chênh lệch = trái − phải.'):'<p>Các cơ chế này không có thông số chỉnh sửa.</p>');
+ }
+ function comparePreview(draft){
+  const ref=source.values[peer.key]||{};
+  if(linked)peerLevel=Math.max(peer.min,Math.min(peer.max,level));
+  const input=$('#dev-peer-level');
+  input.disabled=linked||peer.min===peer.max;
+  if(linked)input.value=peerLevel;
+  const minLevel=(a,s,r)=>s&&type!=='m'?s.level+r-1:a.min;
+  const leftMin=minLevel(actor,skill,previewRank),rightMin=minLevel(peer,peerSkill,peerRank);
+  const shared=linked&&level===peerLevel;
+  const requested=shared?Math.max(leftMin,rightMin,level):level;
+  const l=Math.max(leftMin,requested),r=Math.max(rightMin,shared?requested:peerLevel);
+  $('#dev-link-note').textContent=l!==r?'Đang so hai cấp khác nhau · Lv.'+l+' / Lv.'+r:
+   l!==level||r!==peerLevel?'Theo cấp yêu cầu · Lv.'+l:'Cùng Lv.'+l;
+  if(skill){
+   renderSkill(actor,skill,previewRank,l,draft,false);
+   if(peerSkill)renderSkill(peer,peerSkill,peerRank,r,ref,true);
+   for(const td of host.querySelectorAll('[data-diff]')){
+    const path=td.dataset.diff;
+    delta(td,value(skill.key+'/'+previewRank,path),was(peerSkill.key+'/'+peerRank,path));
+   }
+   return;
+  }
+  const left=B.preview(actor,l,draft),right=B.preview(peer,r,ref);
+  const headings=host.querySelectorAll('thead [data-at]');
+  headings[0].textContent='Lv.'+l;headings[1].textContent='Lv.'+r;
+  for(const tr of host.querySelectorAll('[data-compare-stat]')){
+   const k=tr.dataset.compareStat;
+   const lv=k in actor.base?left[k]:null,rv=k in peer.base?right[k]:null;
+   for(const [i,v,at] of [[1,lv,l],[2,rv,r]]){
+    if(v==null)continue;
+    tr.cells[i].querySelector('[data-at]').textContent='Lv.'+at;
+    tr.cells[i].querySelector('[data-result]').textContent=fmt(v);
+   }
+   delta(tr.cells[3],lv,rv);
+  }
+ }
  function body(){
-  $('#dev-main').innerHTML=`<div class="dev-person"><i>${portrait(actor)}</i><h2>${esc(actor.name)}</h2>
-   <nav><button data-mode="stats" aria-pressed="${!skill}">Chỉ số</button>${actor.skills.length?`<button data-mode="skills" aria-pressed="${!!skill}">Kỹ năng</button>`:''}</nav></div>
-   ${skill?drawSkills():drawStats()}
-   <div class="dev-tools"><button data-clear="current">Bỏ sửa mục này</button><button data-clear="default">Về mặc định v${B.packaged.revision}</button></div>`;
+  $('#dev-main').classList.toggle('comparing',!!peer);
+  $('#dev-main').innerHTML=`<div class="dev-person">${peer?'<h2>So sánh · '+categories[type]+'</h2>':`<i>${portrait(actor)}</i><h2>${esc(actor.name)}</h2>`}
+   <nav><button data-mode="stats" aria-pressed="${!skill}">Chỉ số</button>${actor.skills.length?`<button data-mode="skills" aria-pressed="${!!skill}">Kỹ năng</button>`:''}</nav>
+   <button id="dev-compare" aria-pressed="${!!peer}">${peer?'Đóng so sánh':'⇄ So sánh'}</button></div>
+   ${peer?compareHeader()+(skill?compareSkills():compareStats()):skill?drawSkills():drawStats()}
+   <div class="dev-tools"><button data-clear="current">${peer&&skill?'Bỏ sửa bậc này':'Bỏ sửa mục này'}</button><button data-clear="default">Về mặc định v${B.packaged.revision}</button></div>`;
   preview();footer();
  }
- function select(a){actor=a;level=Math.max(a.min,Math.min(level,a.max));skill=null;sidebar();body();}
+ function select(a){
+  const previous=actor;
+  actor=a;level=Math.max(a.min,Math.min(level,a.max));skill=peerSkill=null;previewRank=peerRank=1;
+  if(peer&&!comparable(peer))pickPeer(comparable(previous)?previous:defaultPeer());
+  sidebar();body();
+ }
+ function swap(){
+  const left=actor,right=peer;
+  actor=right;peer=left;
+  [level,peerLevel]=[peerLevel,level];
+  [skill,peerSkill]=[peerSkill,skill];
+  [previewRank,peerRank]=[peerRank,previewRank];
+  if(!skill){peerSkill=null;previewRank=1;}
+  if(type==='m'&&!B.regions.get(region).ids.has(actor.key)){
+   region=[...B.regions].find(([,r])=>r.ids.has(actor.key))[0];
+   $('#dev-region').value=region;
+  }
+  search='';sidebar();body();
+ }
  function security(){
   const labels={mailbox_bound:'Cài đặt email xác thực',challenge:'Yêu cầu OTP',login:'Đăng nhập thành công',logout:'Đăng xuất',password_changed:'Đã đổi mật khẩu',delivery_error:'Gửi OTP thất bại',password_denied:'Sai mật khẩu',code_denied:'Xác thực OTP thất bại',balance:'Cập nhật chỉ số',gift_list:'Xem danh sách Giftcode',gift_toggle:'Đổi trạng thái Giftcode',gift_delete:'Xóa Giftcode',gift_create:'Tạo Giftcode',gift_history:'Xem lịch sử nhận',rate_limit:'Quá nhiều yêu cầu',rejected:'Từ chối thay đổi',large_gain:'Biến động tài sản',fast_battles:'Tần suất giao chiến cao'};
   const button=$('#dev-security'),box=$('#dev-log'),list=box.querySelector('section'),note=box.querySelector('p');
@@ -325,6 +489,7 @@ function create({cloud,create:play,resume}){
  host.addEventListener('input',e=>{
   const el=e.target;
   if(el.id==='dev-filter'){search=el.value;drawList();return;}
+  if(el.id==='dev-peer-level'){if(el.validity.valid&&el.value!==''){peerLevel=el.valueAsNumber;preview();}return;}
   if(el.id==='dev-level'){if(el.validity.valid&&el.value!==''){level=el.valueAsNumber;preview();}return;}
   if(!el.dataset.key)return;
   const {key,path}=el.dataset;
@@ -336,6 +501,13 @@ function create({cloud,create:play,resume}){
  });
  host.addEventListener('change',e=>{
   if(e.target.id==='dev-level'){e.target.value=level;return;}
+  if(e.target.id==='dev-peer-level'){e.target.value=peerLevel;return;}
+  if(e.target.id==='dev-link'){linked=e.target.checked;preview();return;}
+  if(e.target.id==='dev-peer'){
+   const a=B.actors.get(e.target.value),bad=$('[aria-invalid=true]');
+   if(bad||!comparable(a)){e.target.value=peer.key;bad?.focus();return;}
+   pickPeer(a);body();return;
+  }
   if(e.target.id==='dev-region'){
    const bad=$('[aria-invalid=true]');if(bad){e.target.value=region;bad.focus();return;}
    region=e.target.value;search='';select(entities()[0]);}
@@ -367,10 +539,24 @@ function create({cloud,create:play,resume}){
   if(b.id==='dev-save')return publish();
   if(b.id==='dev-resume')return resume();
   if(b.id==='dev-play')return play();
-  if(d.rank){previewRank=Number(d.rank);preview();return;}
+  if(b.id==='dev-compare'){
+   if(peer){peer=null;peerSkill=null;}
+   else pickPeer(defaultPeer());
+   body();return;
+  }
+  if(b.id==='dev-swap')return swap();
+  if(d.peerSkill){peerSkill=B.skills.get(d.peerSkill);peerRank=Math.min(previewRank,peerSkill.ranks);body();return;}
+  if(d.peerRank){peerRank=Number(d.peerRank);body();return;}
+  if(d.rank){previewRank=Number(d.rank);if(peer)body();else preview();return;}
   if(d.type){type=d.type;search='';level=1;select(entities()[0]);}
   if(d.actor)select(B.actors.get(d.actor));
-  if(d.mode||d.skill){previewRank=1;skill=d.skill?B.skills.get(d.skill):d.mode==='skills'?actor.skills[0]:null;body();}
+  if(d.mode||d.skill){
+   if(d.mode&&(d.mode==='skills')===!!skill)return;
+   previewRank=1;skill=d.skill?B.skills.get(d.skill):d.mode==='skills'?actor.skills[0]:null;
+   if(peer&&!peerSkill&&skill){peerSkill=counterpart(skill);peerRank=1;}
+   if(!skill)peerSkill=null;
+   body();
+  }
  });
  return {start(token){ticket=token;source=B.latest;},show,hide(){host.hidden=true;}};
 }

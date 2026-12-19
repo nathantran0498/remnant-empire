@@ -3302,6 +3302,103 @@ html.battle-expanded main#battle-view{
  #dev-desk .dev-description-heading nav{gap:5px}
 }
 
+/* Balance comparison: the editable side is gold, server values are mint. */
+#dev-desk:has(.comparing){max-width:1450px}
+#dev-main.comparing{--dev-mint:#9cdecb;container-type:inline-size}
+#dev-compare{color:var(--dev-gold);border-color:#a48b58}
+.dev-match-head,.dev-duels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dev-match-head{margin-top:16px}
+.dev-match-side{--tone:var(--dev-gold);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid #826e45;border-radius:10px;background:linear-gradient(110deg,#d5a64815,transparent)}
+.dev-match-side+.dev-match-side{--tone:var(--dev-mint);border-color:#497a6b;background:linear-gradient(110deg,#3ec9ba12,transparent)}
+.dev-match-side .dev-person{flex:1 1 195px;min-width:0;flex-wrap:nowrap}
+.dev-match-side .dev-person>div{flex:1;min-width:0}
+#dev-desk .dev-match-side small{color:var(--tone);font-size:11px;font-weight:600}
+#dev-desk .dev-match-side h2{font-size:18px;line-height:1.35;margin-top:4px}
+#dev-desk #dev-peer{display:block;width:100%;font-weight:600;padding:4px;margin-top:3px;text-overflow:ellipsis}
+.dev-match-side label,.dev-match-tools label{display:flex;align-items:center;gap:8px;font-size:12px;color:#d6e1d5}
+#dev-desk .dev-match-side input[type=number]{width:62px;padding:4px}
+.dev-match-side input:disabled{opacity:.78}
+.dev-match-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0}
+.dev-match-tools label{cursor:pointer}
+#dev-desk #dev-link{min-height:18px;width:17px;margin:0;accent-color:var(--dev-gold)}
+#dev-swap{margin-left:auto}
+#dev-desk .dev-compare-table{table-layout:fixed}
+.dev-compare-table caption{text-align:left;font-size:12px;padding:6px 0 14px;color:#bed1c2}
+#dev-desk .dev-compare-table :is(td,th){min-width:0;overflow-wrap:anywhere;white-space:normal;padding:8px}
+#dev-desk .dev-compare-table th:first-child{width:21%;position:static;background:none}
+#dev-desk .dev-compare-table thead th{background:#122a21;padding:10px 8px}
+#dev-desk .dev-compare-table th:nth-child(2),.dev-stat-pair b{color:var(--dev-gold)}
+#dev-desk .dev-compare-table th:nth-child(3),.dev-compare-table td:nth-child(3) b{color:var(--dev-mint)}
+#dev-desk .dev-compare-table thead th:last-child{width:12%}
+.dev-compare-table td:nth-child(2){background:#ecc57206}
+.dev-compare-table td:nth-child(3){background:#6eeed009}
+.dev-compare-table td:last-child{color:#aabcae}
+.dev-compare-table td.dev-plus{color:#9ae2b2;font-weight:700}
+.dev-compare-table td.dev-minus{color:#ffab94;font-weight:700}
+.dev-compare-table tbody tr:hover{background:#ceeeb40a}
+.dev-stat-pair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:6px}
+.dev-stat-pair span{min-width:0}
+#dev-desk .dev-stat-pair small{display:block;font-size:10px;margin-bottom:2px}
+#dev-desk .dev-compare-table thead .dev-stat-pair{margin-top:6px}
+#dev-desk .dev-compare-table thead{position:sticky;top:0;z-index:1}
+@container (min-width:791px){
+ #dev-desk .dev-compare-table td small{display:none}
+ #dev-desk .dev-compare-table td{padding-block:5px}
+}
+#dev-desk .dev-stat-pair input[type=number]{width:100%;padding:4px;min-height:31px;appearance:textfield}
+.dev-stat-pair input::-webkit-inner-spin-button{appearance:none}
+.dev-stat-pair b,.dev-compare-table td:nth-child(3) span{line-height:31px}
+.dev-duels{grid-template-rows:auto auto auto auto;row-gap:10px;margin:14px 0}
+.dev-duel{display:grid;grid-row:span 4;grid-template-rows:subgrid;min-width:0}
+.dev-duel .dev-skills{align-content:start;gap:4px;margin:0}
+#dev-desk .dev-duel .dev-skills button{padding:4px}
+#dev-desk .dev-duel .dev-skills button>:first-child{height:34px;width:34px}
+#dev-desk .dev-duel:last-child button[aria-pressed=true]{background:#235046;border-color:var(--dev-mint);color:var(--dev-mint)}
+#dev-desk .dev-duel h3{color:var(--dev-gold)}
+#dev-desk .dev-duel:last-child h3{color:var(--dev-mint)}
+#dev-desk [data-peer-rank]{min-width:31px;min-height:30px;padding:3px 7px}
+.dev-duel .dev-description-card{margin:0;overflow-wrap:anywhere}
+#dev-peer-cast{margin-top:6px;font-size:12px;color:#b1c8b9}
+#dev-peer-description{margin-top:8px}
+#dev-desk #dev-peer-description,#dev-desk #dev-peer-description p{color:#ebf1e5;font-size:14px;line-height:1.55}
+#dev-desk #dev-peer-description p{margin:4px 0 0}
+@container (max-width:790px){
+ #dev-desk .dev-compare-table thead .dev-stat-pair{display:none}
+ .dev-stat-pair{grid-template-columns:1fr 1fr}
+ .dev-stat-pair span:last-child,.dev-compare-table td:nth-child(3) span:last-child{grid-column:span 2;line-height:1.5}
+ #dev-desk .dev-stat-pair span:last-child small{display:inline;margin-right:6px}
+ .dev-stat-pair b{line-height:1.5}
+ .dev-match-side label{justify-content:space-between;width:100%}
+}
+@container (max-width:600px){
+ .dev-match-head,.dev-duels{column-gap:7px}
+ #dev-desk .comparing>.dev-person h2{font-size:16px;width:100%}
+ .comparing>.dev-person nav{margin:0 auto 0 0}
+ .dev-match-side{padding:7px}
+ .dev-match-side .dev-person{display:grid;gap:6px}
+ .dev-match-side .dev-person i{width:36px;height:36px}
+ #dev-desk .dev-match-side h2{font-size:15px}
+ #dev-desk .dev-match-side small,.dev-match-side label{font-size:10px}
+ #dev-desk #dev-peer{font-size:12px}
+ #dev-desk .dev-match-side input[type=number]{width:50px}
+ .dev-match-tools{gap:6px}
+ #dev-link-note{order:3;width:100%}
+ #dev-desk .dev-duel .dev-skills button{padding:3px}
+ #dev-desk .dev-duel .dev-skills button>:first-child{width:30px;height:30px}
+ #dev-desk .dev-duel .dev-skills small{font-size:9px}
+ .dev-duel .dev-description-card{padding:7px}
+ #dev-desk .dev-duel :is(#dev-description,#dev-peer-description),#dev-desk .dev-duel p{font-size:12px}
+ #dev-desk .dev-compare-table,#dev-desk .dev-compare-table :is(thead,tbody){display:block}
+ #dev-desk .dev-compare-table caption{display:block}
+ #dev-desk .dev-compare-table tr{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--dev-line)}
+ #dev-desk .dev-compare-table thead{position:static}
+ #dev-desk .dev-compare-table tr>th:first-child,#dev-desk .dev-compare-table thead th:last-child{width:auto}
+ #dev-desk .dev-compare-table tr>:is(td,th){width:auto;border:0;padding:6px;font-size:12px}
+ #dev-desk .dev-compare-table tr>:last-child{grid-area:1/2}
+ #dev-desk .dev-compare-table tr>:nth-child(2){grid-area:2/1}
+ #dev-desk .dev-compare-table tr>:nth-child(3){grid-area:2/2}
+}
+
 /* The guide leaves the map, drag targets and combat inputs interactive. */
 #first-journey{position:fixed;inset:0;z-index:20000;pointer-events:none;color:#fff1c6;text-align:left}
 #first-journey [hidden],#first-journey[hidden],#first-journey.collapsed>:not(.fj-show),#first-journey:not(.collapsed) .fj-show{display:none!important}
