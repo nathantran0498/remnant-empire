@@ -315,7 +315,7 @@ function bridgeWarning(g,t,now,S,projection,actors,preview){
  if(!broken&&!danger&&!exposed)return;
  const text=broken?'CẦU '+(broken.sign<0?'TRÁI':'PHẢI')+' ĐÃ SẬP':danger?'CẦU SẮP SẬP  ·  VÀO SÂN TRÒN':'KẺ ĐỊCH CÓ THỂ ĐÁNH SẬP CẦU';
  g.save();g.scale(1,1/projection);g.translate(t.x*S,(t.y-radius+1.4)*S*projection);
- g.font='bold 19px sans-serif';g.textAlign='center';g.textBaseline='middle';
+ g.font='bold 19px "Be Vietnam Pro",sans-serif';g.textAlign='center';g.textBaseline='middle';
  const w=g.measureText(text).width/2+22;
  g.fillStyle='#390e0bf2';g.strokeStyle='#ffb269';g.lineWidth=1.5;
  g.beginPath();g.moveTo(-w-12,0);g.lineTo(-w,-18);g.lineTo(w,-18);g.lineTo(w+12,0);g.lineTo(w,18);g.lineTo(-w,18);g.closePath();g.fill();g.stroke();
@@ -341,7 +341,7 @@ function wedge(g,index,t,flash){
  g.rotate(quarter/2);g.translate(radius-5.35,0);
  g.fillStyle='#461c11';g.strokeStyle='#fff2b9';g.lineWidth=.04;
  g.beginPath();g.moveTo(4.8,0);g.lineTo(4.14,-.39);g.lineTo(4.14,.39);g.closePath();g.fill();g.stroke();
- g.translate(4.36,0);g.rotate(-a-quarter/2);g.fillStyle='#fff6cb';g.font='bold .43px sans-serif';g.textAlign='center';g.fillText('!',0,.15);
+ g.translate(4.36,0);g.rotate(-a-quarter/2);g.fillStyle='#fff6cb';g.font='bold .43px "Be Vietnam Pro",sans-serif';g.textAlign='center';g.fillText('!',0,.15);
  g.restore();
 }
 function field(g,t,now,S){
@@ -391,7 +391,7 @@ function tower(g,t,now,S,selected,behind){
  g.globalAlpha=1;
  g.fillStyle='#0a141b';g.fillRect(-.77,-2,1.54,.15);
  root.RemnantUI.drawHealthBar(g,t,-.74,-1.97,1.48,.09);
- g.font='bold 15px sans-serif';g.scale(1.68/lamp.width,2.21/lamp.height);g.textAlign='center';g.lineWidth=3;g.strokeStyle='#061222';g.fillStyle='#fff3cc';
+ g.font='bold 15px "Be Vietnam Pro",sans-serif';g.scale(1.68/lamp.width,2.21/lamp.height);g.textAlign='center';g.lineWidth=3;g.strokeStyle='#061222';g.fillStyle='#fff3cc';
  const label=Math.ceil(t.hp)+' / '+t.maxhp;
  g.strokeText(label,0,-lamp.top-23);g.fillText(label,0,-lamp.top-23);g.restore();
 }

@@ -344,7 +344,7 @@ function body(g,box,type,e,time){
   }
  }else if(type==='foxFocus'){
   g.translate(w,-.48*h);glow(g,0,0,15,pink);
-  arc(g,8,gold,1.3);g.font='bold 11px sans-serif';g.textAlign='center';
+  arc(g,8,gold,1.3);g.font='bold 11px "Be Vietnam Pro",sans-serif';g.textAlign='center';
   g.fillStyle='#501333';g.fill();g.fillStyle=cream;g.fillText(String(e.stacks||1),0,4);
  }
  g.restore();

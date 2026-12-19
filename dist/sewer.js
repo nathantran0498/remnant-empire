@@ -184,7 +184,7 @@ S.backdrop=()=>{
  prop(g,5,25,33,1.6);
  for(const x of [19,31]){prop(g,6,x,7.5,2.6);glow(g,x,7.5,3,'#61b5ff70');}
  for(const [name,x,y]of [['01   /   NAM',25,39.8],['02   /   TRUNG TÂM',25,26.8],['TÂY',6.5,24.6],['ĐÔNG',43.5,24.6],['03   /   LÕI ÁP SUẤT',25,9.6]]){
-  g.font='bold .51px monospace';g.textAlign='center';g.fillStyle='#ebe5b594';g.fillText(name,x,y);
+  g.font='bold .51px "Be Vietnam Pro",sans-serif';g.textAlign='center';g.fillStyle='#ebe5b594';g.fillText(name,x,y);
  }
  cache=c;return c;
 };

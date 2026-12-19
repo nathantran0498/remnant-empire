@@ -387,7 +387,7 @@ function drawRockfall(g,state,now,S){
     g.fillStyle='#fff3b4';g.fill();
    }
    g.fillStyle='#fff3bb';g.strokeStyle='#591606';g.lineWidth=.085;
-   g.font='bold .94px sans-serif';g.textAlign='center';g.strokeText('!',0,.34);g.fillText('!',0,.34);
+   g.font='bold .94px "Be Vietnam Pro",sans-serif';g.textAlign='center';g.strokeText('!',0,.34);g.fillText('!',0,.34);
    if(t&&!small){
     const y=-6*(1-t*t);
     ring(.3+t*.65,'#0000',0,'#240d07aa');

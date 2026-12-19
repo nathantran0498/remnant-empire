@@ -589,7 +589,7 @@ function dreamMark(g,x,y,stage,now){
  const r=mad?13:10;
  ellipse(g,0,0,r,r,'#120e2b');ring(g,0,0,r,c,2);
  if(mad)ring(g,0,0,r-3,'#ffb18d',1);
- g.font='900 '+(mad?16:14)+'px sans-serif';g.textAlign='center';g.textBaseline='middle';
+ g.font='900 '+(mad?16:14)+'px "Be Vietnam Pro",sans-serif';g.textAlign='center';g.textBaseline='middle';
  g.fillStyle='#ffffff';g.fillText(String(stage),0,.5);
  if(mad)dreamEye(g,0,-19,13+pulse,c);
  else for(let i=0;i<stage;i++)shard(g,(i-(stage-1)/2)*8,12,4,c);
@@ -610,7 +610,7 @@ function drawMindField(g,owner,field,now,S){
   }
   g.restore();
  }
- g.font='bold 11px sans-serif';g.textAlign='center';g.fillStyle='#c8dcff';
+ g.font='bold 11px "Be Vietnam Pro",sans-serif';g.textAlign='center';g.fillStyle='#c8dcff';
  g.fillText('Giới Hạn Tâm Linh · '+field.turns,0,-r-9);g.restore();
 }
 

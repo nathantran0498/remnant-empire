@@ -404,8 +404,8 @@ globalThis.RemnantCloud = function({decode,onLogin,onCreate,onUpdate,onDailySave
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&pending)flush();});
  window.addEventListener('beforeunload',e=>{if(pending){e.preventDefault();e.returnValue='';}});
  $('#new-character').insertAdjacentHTML('beforebegin',`
-  <div id="cloud-guest"><button id="cloud-register" class="primary">Tạo nhân vật bằng email</button>
-  <button id="cloud-login">Đăng nhập</button>
+  <div id="cloud-guest"><button id="cloud-login" class="primary">Đăng nhập</button>
+  <button id="cloud-register">Đăng ký bằng email</button>
   <button id="cloud-forget" hidden>Đăng xuất</button></div>
   <div id="cloud-user" hidden><small id="cloud-email"></small>
   <button id="cloud-state" aria-live="polite"></button><button id="cloud-logout">Đăng xuất</button></div>`);
@@ -462,7 +462,7 @@ globalThis.RemnantCloud = function({decode,onLogin,onCreate,onUpdate,onDailySave
   const button=$('#cloud-login');
   $('#cloud-register').hidden=!!hint;
   $('#cloud-forget').hidden=!hint;
-  button.classList.toggle('primary',!!hint);
+
   button.textContent='Đăng nhập';
   if(!hint)return;
   address.value=hint.email;

@@ -5777,7 +5777,7 @@ function clip(unit,a,b,ctx){if(segmentAllowed(unit,a,b,ctx))return {...b};let lo
 function sync(ctx){root.RemnantZagreus?.sync(ctx);for(const unit of all(ctx)){const link=unit.buffs?.nightmareLink;if(link&&!all(ctx).some(t=>t.hp>0&&t.id===link.targetId&&t.statuses?.nightmareVessel?.sourceId===unit.id))delete unit.buffs.nightmareLink;}const active=fields(ctx);for(const unit of all(ctx)){if(unit.hp<=0){delete unit.buffs.mindField;delete unit.statuses.fieldSlow;continue;}const field=active.find(({owner,field})=>owner.team!==unit.team&&inside(unit,field)&&!unit.buffs.controlImmunity),before=R.effectiveStat(unit,'speed'),spent=unit.maxMove>0?Math.max(0,unit.maxMove-unit.move):(unit.controlSpentMove||0);if(field){const e=unit.statuses.fieldSlow;if(!e||e.sourceId!==field.owner.id)unit.statuses.fieldSlow=R.createTimedEffect(field.owner,{type:'fieldSlow',turns:1,power:.5,permanent:true,displayCount:'∞',durationLabel:'Khi ở trong vùng'});}else delete unit.statuses.fieldSlow;const after=R.effectiveStat(unit,'speed');if(before!==after){unit.maxMove=after;unit.move=Math.max(0,after-spent);}for(const {owner,field:f}of active)if(unit===owner&&!f.shieldGranted&&d(unit,f)<=f.radius+1e-7){f.shieldGranted=true;C.shield(owner,owner,f.shieldAmount,f.shieldTurns,ctx);}}}
 function utility(source,skill,ctx){if(!skill.mindField)return;const point=ctx.castPoint;if(!point||d(source,point)>skill.range+1e-9)return false;const f=skill.mindField;C.applyEffect(source,source,{type:'mindField',turns:f.turns,x:point.x,y:point.y,radius:f.radius,shieldAmount:Math.floor(f.shieldFlat+f.shieldInner*R.effectiveStat(source,'innerPower')),shieldTurns:f.shieldTurns,shieldGranted:false},ctx,{roll:false});sync(ctx);return true;}
 function victims(unit,basic,ctx){return all(ctx).filter(t=>t!==unit&&t.hp>0&&!protectedTarget(unit,t)&&!root.RemnantIrisha?.targetReason(unit,basic,t)&&!root.RemnantBruno?.singleReason(unit,basic,t)&&d(unit,t)<=basic.range+1e-9&&(!ctx.lineClear||ctx.lineClear(unit,t))).sort((a,b)=>d(unit,a)-d(unit,b)||String(a.id).localeCompare(String(b.id)));}
-function draw(g,ctx,S,now){g.save();for(const owner of all(ctx)){const link=owner.buffs?.nightmareLink,target=link&&all(ctx).find(t=>t.id===link.targetId&&t.hp>0);if(!target||owner.hp<=0)continue;const ax=owner.x*S,ay=owner.y*S-34,bx=target.x*S,by=target.y*S-34;g.save();g.strokeStyle='#97adf5';g.lineWidth=1.2;g.globalAlpha=.55;g.beginPath();g.moveTo(ax,ay);g.bezierCurveTo(ax,ay-22,bx,by-22,bx,by);g.stroke();for(let i=0;i<3;i++){const t=root.RemnantVFX?.reduced?.()?i/3:(now/1600+i/3)%1;g.fillStyle='#c5d7ff';g.beginPath();g.arc(ax+(bx-ax)*t,ay+(by-ay)*t-18*Math.sin(t*Math.PI),2,0,Math.PI*2);g.fill();}g.restore();}for(const {owner,field:f}of fields(ctx)){if(root.RemnantVFX?.drawMindField){root.RemnantVFX.drawMindField(g,owner,f,now,S);continue;}const x=f.x*S,y=f.y*S,r=f.radius*S;g.save();g.strokeStyle='#91b7ff';g.fillStyle='#789dff0a';g.lineWidth=2;g.shadowColor='#6292ff';g.shadowBlur=8;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();g.stroke();g.shadowBlur=0;g.strokeStyle='#bdd3ff66';g.setLineDash([4,11]);g.lineDashOffset=-now/90;g.beginPath();g.arc(x,y,r-5,0,Math.PI*2);g.stroke();g.setLineDash([]);for(let i=0;i<20;i++){const a=i*Math.PI/10,h=9+Math.sin(now/450+i)*4;g.beginPath();g.moveTo(x+Math.cos(a)*r,y+Math.sin(a)*r);g.lineTo(x+Math.cos(a)*(r-1),y+Math.sin(a)*(r-1)-h);g.stroke();}g.font='bold 11px sans-serif';g.textAlign='center';g.fillStyle='#c8dcff';g.fillText('Giới Hạn Tâm Linh · '+f.turns,x,y-r-9);g.restore();}g.restore();}
+function draw(g,ctx,S,now){g.save();for(const owner of all(ctx)){const link=owner.buffs?.nightmareLink,target=link&&all(ctx).find(t=>t.id===link.targetId&&t.hp>0);if(!target||owner.hp<=0)continue;const ax=owner.x*S,ay=owner.y*S-34,bx=target.x*S,by=target.y*S-34;g.save();g.strokeStyle='#97adf5';g.lineWidth=1.2;g.globalAlpha=.55;g.beginPath();g.moveTo(ax,ay);g.bezierCurveTo(ax,ay-22,bx,by-22,bx,by);g.stroke();for(let i=0;i<3;i++){const t=root.RemnantVFX?.reduced?.()?i/3:(now/1600+i/3)%1;g.fillStyle='#c5d7ff';g.beginPath();g.arc(ax+(bx-ax)*t,ay+(by-ay)*t-18*Math.sin(t*Math.PI),2,0,Math.PI*2);g.fill();}g.restore();}for(const {owner,field:f}of fields(ctx)){if(root.RemnantVFX?.drawMindField){root.RemnantVFX.drawMindField(g,owner,f,now,S);continue;}const x=f.x*S,y=f.y*S,r=f.radius*S;g.save();g.strokeStyle='#91b7ff';g.fillStyle='#789dff0a';g.lineWidth=2;g.shadowColor='#6292ff';g.shadowBlur=8;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();g.stroke();g.shadowBlur=0;g.strokeStyle='#bdd3ff66';g.setLineDash([4,11]);g.lineDashOffset=-now/90;g.beginPath();g.arc(x,y,r-5,0,Math.PI*2);g.stroke();g.setLineDash([]);for(let i=0;i<20;i++){const a=i*Math.PI/10,h=9+Math.sin(now/450+i)*4;g.beginPath();g.moveTo(x+Math.cos(a)*r,y+Math.sin(a)*r);g.lineTo(x+Math.cos(a)*(r-1),y+Math.sin(a)*(r-1)-h);g.stroke();}g.font='bold 11px "Be Vietnam Pro",sans-serif';g.textAlign='center';g.fillStyle='#c8dcff';g.fillText('Giới Hạn Tâm Linh · '+f.turns,x,y-r-9);g.restore();}g.restore();}
 function body(skill,stats,target){const ref=type=>R.effectNameHTML({type},stats),out=[],n=R.round2;if(skill.mindBasic)out.push(`<b>Nội tại — ${ref('madness')}</b>: Đánh thường hoặc kỹ năng sát thương trúng đặt 1 lớp ${ref('threat')} trong 2 lượt.<br>Đủ 3 lớp sẽ tiêu dấu và gây ${ref('madness')} 1 lượt. Đòn đánh khi Điên Loạn gây 50% sát thương thường.`);if(skill.mindCharm)out.push(`Khi đánh trúng: ${n(skill.mindCharm.chance)}% gây ${ref('charm')} 1 lượt, giảm 15% sát thương gây ra. <br>Mỗi ${ref('threat')} tăng ${skill.mindCharm.perThreat} điểm % xác suất. Mục tiêu đang ${ref('madness')} chịu thêm ${n(skill.mindCharm.madnessBonus*100)}% sát thương.`);if(skill.mindField){const f=skill.mindField;out.push(`Tạo ${ref('mindField')} cố định trong ${f.turns} lượt. <br>Chặn địch vượt biên giới; bên trong nhận ${ref('fieldSlow')} giảm 50% Tốc độ. <br>Anastasia vào vùng lần đầu nhận ${ref('shield')} ${Math.floor(f.shieldFlat+f.shieldInner*R.effectiveStat(stats,'innerPower'))} Máu trong ${f.shieldTurns} lượt. `);}if(skill.passive?.madnessEcho){const e=skill.passive.madnessEcho;out.push(`Kẻ địch mới nhận ${ref('madness')}, hồi ${n(e.ratio*100)}% Máu đã mất, tối thiểu ${e.minimum} Máu. `);}return out.map(p=>`<p>${p}</p>`).join('')+extraBody(skill,stats);}
 const MEMORY_ID='anastasia-memory';
 const copyClone=value=>JSON.parse(JSON.stringify(value));
@@ -7672,23 +7672,209 @@ root.RemnantParty={scales,extraGuards,reinforce,bossEncounter,scaleStats,create,
     return {friends,refresh,show,drawFigure,toggleEquipment,openEquipment(id){const item=P.ownedItems(profile()).find(i=>i.id===id);if(!item)return;records.reset();slot=item.slot;itemId=id;show('character');},get view(){return view;},reset(){records.reset();slot='weapon';itemId=null;closeSkill();show('character');}};
   }
   function createCreatorPreview(){
-    if(!$('#creator-skill-preview'))document.body.insertAdjacentHTML('beforeend',`<div id="creator-skill-preview" class="world-modal-overlay creator-tree-overlay" role="dialog" aria-modal="true" aria-labelledby="creator-tree-title" hidden><section class="world-dialog creator-tree-dialog"><header class="creator-tree-header"><div id="creator-tree-identity"></div><button type="button" class="bubble-close" id="close-creator-tree" aria-label="Đóng xem trước cây kỹ năng">×</button></header><div class="creator-tree-toolbar"><p>Thử tự do bậc 1–5 · Chỉ số mẫu Lv1, chưa trang bị.</p><div><span id="creator-tree-points" aria-live="polite"></span><button type="button" id="reset-creator-tree">Đặt lại điểm mẫu</button></div></div><div class="creator-tree-body"><div class="creator-tree-scroll" tabindex="0" aria-label="Cây kỹ năng xem trước"><div id="creator-tree-canvas"><svg id="creator-tree-connections" aria-hidden="true"></svg><div id="creator-tree-tiers"></div></div></div><aside id="creator-tree-detail" class="creator-tree-detail" aria-label="Thông tin kỹ năng đang xem" tabindex="0"></aside></div><footer class="creator-tree-footer"><span>Điểm mẫu chỉ dùng để xem trước.</span><button type="button" id="done-creator-tree">Trở lại chọn class</button></footer></section></div>`);
-    const modal=$('#creator-skill-preview'),list=$('#creator-tree-tiers'),detail=$('#creator-tree-detail');let sample=null,selected=null,returnFocus=null;
-    const rank=id=>P.rankOf(sample,id);
-    function close(restore=true){if(modal.hidden)return;modal.hidden=true;$('.creator-wrap')?.removeAttribute('inert');root.RemnantUI.hideTooltip();if(restore&&returnFocus?.isConnected)returnFocus.focus();sample=null;selected=null;}
-    function points(){const total=Object.values(sample.ranks).reduce((n,r)=>n+r,0);$('#creator-tree-points').textContent=`Đã thử: ${total} điểm mẫu`;}
-    function drawConnections(){if(modal.hidden||!sample)return;const parent=$('#creator-tree-canvas'),r=parent.getBoundingClientRect(),svg=$('#creator-tree-connections'),paths=[];for(const node of P.nodesFor(sample.classId))for(const [required]of node.prereqs){const a=list.querySelector(`[data-preview-node="${required}"]`)?.getBoundingClientRect(),b=list.querySelector(`[data-preview-node="${node.id}"]`)?.getBoundingClientRect();if(!a||!b)continue;const x=a.left+a.width/2-r.left;paths.push(`<path d="M${x},${a.bottom-r.top}L${x},${b.top-r.top}" class="${rank(required)?'sample-path-learned':''}"/>`);}svg.setAttribute('viewBox',`0 0 ${Math.max(1,parent.clientWidth)} ${Math.max(1,parent.scrollHeight)}`);svg.innerHTML=paths.join('');}
-    function select(id){if(!sample)return;const basic=id==='attack',node=basic?R.basicAttack(sample.classId):P.nodesFor(sample.classId).find(n=>n.id===id);if(!node)return;selected=id;list.querySelectorAll('[data-preview-node]').forEach(card=>{const active=card.dataset.previewNode===id;card.classList.toggle('sample-selected',active);card.querySelector('[data-preview-skill]')?.setAttribute('aria-pressed',String(active));});const current=basic?1:Math.max(1,rank(id)),skill=basic?node:P.abilityFor(sample,id,current),stats=P.characterStats(sample);
-      detail.innerHTML=`<span class="eyebrow">${esc(sample.classId)} · ${basic?'ĐÒN ĐÁNH THƯỜNG':esc(node.branch)}</span><h3>${R.skillIconHTML(skill)} ${esc(node.name)}</h3><div class="skill-detail-meta">${basic?'Sẵn có · Không nâng cấp':`Bậc mẫu ${rank(id)}/5 · Yêu cầu Lv.${P.skillRankLevel(node,current)}`}</div>${R.skillMetaHTML(skill)}<div class="skill-current"><span class="detail-label">${basic?'ĐÒN ĐÁNH THƯỜNG':`XEM BẬC ${current}`}</span>${R.skillBodyHTML(skill,stats)}</div>${!basic&&current<5?`<div class="skill-next"><span class="detail-label">BẬC ${current+1} · Lv.${P.skillRankLevel(node,current+1)}</span>${R.skillBodyHTML(P.abilityFor(sample,id,current+1),stats)}</div>`:''}${!basic?`<div class="skill-prereqs"><span class="detail-label">ĐIỀU KIỆN HỌC TRONG GAME</span>${node.prereqs.length?node.prereqs.map(([required,n])=>`<p>${esc(P.nodesFor(sample.classId).find(s=>s.id===required).name)} bậc ${n}</p>`).join(''):'<p>Không yêu cầu kỹ năng trước.</p>'}</div>`:''}`;detail.scrollTop=0;
+    document.body.insertAdjacentHTML('beforeend',`
+      <div id="creator-skill-preview" class="world-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="creator-tree-title" hidden>
+        <section class="creator-tree-dialog">
+          <header class="creator-tree-header">
+            <div id="creator-tree-identity"></div>
+            <div class="sample-summary">
+              <span id="creator-tree-points" aria-live="polite"></span>
+              <button type="button" id="reset-creator-tree" aria-label="Đặt lại điểm mẫu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6v6h6M4 12a8 8 0 1 1 2 5"/></svg>Đặt lại</button>
+            </div>
+            <button type="button" id="close-creator-tree" aria-label="Đóng xem trước cây kỹ năng">×</button>
+          </header>
+          <div class="creator-tree-body">
+            <div class="sample-map">
+              <div class="sample-key"><span><i></i>Điều kiện học</span><span><b>P</b>Bị động</span><span><i></i>Đã thử</span></div>
+              <div class="creator-tree-scroll" tabindex="0" aria-label="Cây kỹ năng xem trước"><div id="creator-tree-tiers"></div></div>
+            </div>
+            <aside id="creator-tree-detail" aria-label="Thông tin kỹ năng">
+              <div class="sample-heading-row">
+                <div id="sample-heading" aria-live="polite"></div>
+                <button type="button" id="sample-expand" aria-label="Mở rộng chi tiết" aria-expanded="false" aria-controls="sample-description">
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 14l6-6 6 6M4 8l6-6 6 6"/></svg>
+                </button>
+              </div>
+              <div id="sample-controls" role="group" aria-label="Chọn bậc thử">
+                <button type="button" data-change="-1" aria-label="Giảm một bậc">−</button>
+                ${[1,2,3,4,5].map(r=>`<button type="button" data-set-rank="${r}" aria-label="Thử bậc ${r}">${r}</button>`).join('')}
+                <button type="button" data-change="1" aria-label="Tăng một bậc">+</button>
+              </div>
+              <div id="sample-description" tabindex="0"></div>
+            </aside>
+          </div>
+          <footer class="creator-tree-footer">
+            <span>Nhân vật mẫu Lv.1 · Chưa trang bị · Điểm thử không được lưu</span>
+            <button type="button" id="done-creator-tree">Trở lại chọn class</button>
+          </footer>
+        </section>
+      </div>`);
+    const modal=$('#creator-skill-preview'),list=$('#creator-tree-tiers'),controls=$('#sample-controls');
+    const description=$('#sample-description'),scroll=modal.querySelector('.creator-tree-scroll');
+    let sample=null,selected=null,returnFocus=null;
+    const expand=$('#sample-expand');
+    let hoverTimer;
+    function expandDetail(on){
+      expand.setAttribute('aria-expanded',String(on));
+      expand.setAttribute('aria-label',on?'Thu gọn chi tiết':'Mở rộng chi tiết');
+      modal.classList.toggle('sample-expanded',on);
     }
-    function card(node,basic=false){const r=basic?0:rank(node.id);return `<article class="sample-skill-card ${r?'sample-learned':''}" data-preview-node="${node.id}" style="grid-column:${basic||node.column===null?'1 / -1':node.column+1}"><button type="button" class="sample-skill-inspect" data-preview-skill="${node.id}" aria-pressed="false"><span class="sample-skill-icon">${R.skillIconHTML(node)}</span><span><b>${esc(node.name)}</b><small>${basic?'Đòn đánh thường':node.activation==='passive'?'Bị động':node.type==='bonus'?'Bonus Action':'Action'}</small></span></button>${basic?'<span class="sample-basic-label">SẴN CÓ · KHÔNG NÂNG CẤP</span>':`<div class="sample-rank-controls"><button type="button" data-preview-decrease="${node.id}" aria-label="Giảm bậc mẫu ${esc(node.name)}" ${r?'':'disabled'}>−</button><span data-preview-rank="${node.id}" aria-live="polite">${r}/5</span><button type="button" data-preview-increase="${node.id}" aria-label="Tăng bậc mẫu ${esc(node.name)}" ${r>=5?'disabled':''}>+</button></div>`}</article>`;}
-    function render(){const nodes=P.nodesFor(sample.classId);list.innerHTML=`<section class="sample-tier"><h3>GỐC</h3><div class="sample-tier-nodes">${card(R.basicAttack(sample.classId),true)}</div></section>`+[...new Set(nodes.map(n=>n.level))].sort((a,b)=>a-b).map(level=>`<section class="sample-tier"><h3>LV.${level}</h3><div class="sample-tier-nodes">${nodes.filter(n=>n.level===level).map(n=>card(n)).join('')}</div></section>`).join('');points();select(selected||nodes[0].id);requestAnimationFrame(drawConnections);}
-    function adjust(id,delta){const node=P.nodesFor(sample.classId).find(n=>n.id===id);if(!node)return;const next=Math.max(0,Math.min(5,rank(id)+delta));if(next===rank(id))return;if(next)sample.ranks[id]=next;else delete sample.ranks[id];const card=list.querySelector(`[data-preview-node="${id}"]`);card.classList.toggle('sample-learned',next>0);card.querySelector('[data-preview-rank]').textContent=`${next}/5`;card.querySelector('[data-preview-decrease]').disabled=next===0;card.querySelector('[data-preview-increase]').disabled=next===5;points();select(id);requestAnimationFrame(drawConnections);}
-    list.addEventListener('click',event=>{if(!sample)return;const plus=event.target.closest('[data-preview-increase]'),minus=event.target.closest('[data-preview-decrease]'),inspect=event.target.closest('[data-preview-skill]');if(plus)adjust(plus.dataset.previewIncrease,1);else if(minus)adjust(minus.dataset.previewDecrease,-1);else if(inspect)select(inspect.dataset.previewSkill);});
-    list.addEventListener('mouseover',event=>{const button=event.target.closest('[data-preview-skill]');if(button&&!button.contains(event.relatedTarget)&&selected!==button.dataset.previewSkill)select(button.dataset.previewSkill);});list.addEventListener('focusin',event=>{const button=event.target.closest('[data-preview-skill]');if(button&&selected!==button.dataset.previewSkill)select(button.dataset.previewSkill);});
-    $('#close-creator-tree').onclick=()=>close();$('#done-creator-tree').onclick=()=>close();$('#reset-creator-tree').onclick=()=>{if(!sample)return;sample.ranks={};const scroll=modal.querySelector('.creator-tree-scroll'),top=scroll.scrollTop;render();scroll.scrollTop=top;$('#reset-creator-tree').focus();};modal.addEventListener('click',event=>{if(event.target===modal)close();});
-    document.addEventListener('keydown',event=>{if(modal.hidden||event.key!=='Tab')return;const controls=[...modal.querySelectorAll('button:not([disabled]),[tabindex="0"]')].filter(el=>!el.closest('[hidden]')),first=controls[0],last=controls.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}},true);addEventListener('resize',drawConnections);root.RemnantUI.registerPopup('creator-skill-preview',close);
-    return {open({classId,gender},trigger){if(!R.CLASSES[classId])return;sample={classId,gender,level:1,ranks:{},equipment:{},gearCounts:{},loadout:[null,null,null,null],inventoryVersion:1};selected=null;returnFocus=trigger||document.activeElement;root.RemnantUI.announcePopup('creator-skill-preview');$('#creator-tree-identity').innerHTML=`${root.RemnantActors?.portraitHTML({classId,gender})||''}<div><span class="eyebrow">XEM TRƯỚC CLASS</span><h2 id="creator-tree-title">Cây kỹ năng ${esc(classId)}</h2></div>`;modal.hidden=false;$('.creator-wrap')?.setAttribute('inert','');render();modal.querySelector('.creator-tree-scroll').scrollTop=0;$('#close-creator-tree').focus();},close};
+    expand.onclick=()=>expandDetail(!modal.classList.contains('sample-expanded'));
+    const rank=id=>P.rankOf(sample,id);
+    const nodeFor=id=>id==='attack'?R.basicAttack(sample.classId):P.nodesFor(sample.classId).find(n=>n.id===id);
+    const buttonFor=id=>list.querySelector(`[data-preview-skill="${id}"]`);
+
+    function close(restore=true){
+      if(modal.hidden)return;
+      clearTimeout(hoverTimer);
+      expandDetail(false);
+      modal.hidden=true;
+      $('.creator-wrap').removeAttribute('inert');
+      root.RemnantUI.hideTooltip();
+      if(restore&&returnFocus?.isConnected)returnFocus.focus();
+      sample=selected=returnFocus=null;
+    }
+    function card(node){
+      const basic=node.id==='attack',passive=node.activation==='passive';
+      const kind=basic?'Đánh thường':passive?'Bị động':node.type==='bonus'?'Bonus Action':'Action';
+      return `<button type="button" class="sample-node" data-preview-skill="${node.id}" aria-pressed="false">
+        <span class="sample-icon">${R.skillIconHTML(node)}${passive?'<i aria-label="Bị động">P</i>':''}</span>
+        <span class="sample-copy"><strong>${esc(node.name)}</strong>
+          <small>${basic?'Có sẵn':'Lv.'+node.level}<span> · ${kind}</span></small></span>
+        <span class="sample-rank"></span>
+      </button>`;
+    }
+    function drawTree(){
+      // The two prerequisite chains flank skills learned by level alone.
+      const lanes=[[],[R.basicAttack(sample.classId)],[]];
+      for(const node of P.nodesFor(sample.classId))lanes[node.column===null?1:node.column*2].push(node);
+      list.innerHTML=lanes.map(lane=>`<div class="sample-lane">${lane.map(card).join('')}</div>`).join('');
+    }
+    function updateTree(){
+      const total=Object.values(sample.ranks).reduce((sum,value)=>sum+value,0);
+      $('#creator-tree-points').textContent=total+' điểm thử';
+      $('#reset-creator-tree').disabled=!total;
+      for(const node of P.nodesFor(sample.classId)){
+        const el=buttonFor(node.id),value=rank(node.id);
+        el.classList.toggle('sample-learned',value>0);
+        el.querySelector('.sample-rank').textContent=value?value+'/5':'';
+        el.classList.toggle('sample-linked',node.prereqs.length>0);
+        el.classList.toggle('sample-ready',node.prereqs.length>0&&node.prereqs.every(([id,n])=>rank(id)>=n));
+      }
+    }
+    function showSkill(id){
+      if(!sample)return;
+      const node=nodeFor(id);
+      if(!node)return;
+      if(selected)buttonFor(selected).setAttribute('aria-pressed','false');
+      selected=id;
+      buttonFor(id).setAttribute('aria-pressed','true');
+      const basic=id==='attack',value=basic?0:rank(id),current=value||1;
+      const skill=basic?node:P.abilityFor(sample,id,current);
+      const stats=P.characterStats(sample);
+      $('#sample-heading').innerHTML=`
+        <span class="sample-icon">${R.skillIconHTML(skill)}</span>
+        <div><small>${basic?'Đòn đánh thường':esc(node.branch)+' · Lv.'+node.level}</small>
+        <h3>${esc(node.name)}</h3></div>
+        <span class="sample-count">${basic?'Có sẵn':value?'Bậc '+value+'/5':'Chưa thử'}</span>`;
+      controls.hidden=basic;
+      if(!basic){
+        for(const button of controls.querySelectorAll('[data-set-rank]')){
+          const r=Number(button.dataset.setRank);
+          button.setAttribute('aria-pressed',String(r===value));
+          button.classList.toggle('sample-filled',r<=value);
+        }
+        controls.firstElementChild.disabled=!value;
+        controls.lastElementChild.disabled=value===5;
+      }
+      const describe=(s,r,next=false)=>`<section class="sample-effect">
+        <h4>${basic?'Đánh thường':(next?'Bậc tiếp theo · ':value?'':'Xem trước · ')+'Bậc '+r}
+          ${basic?'<span>Không nâng cấp</span>':`<span>Lv.${P.skillRankLevel(node,r)}</span>`}</h4>
+        ${R.skillMetaHTML(s)}${R.skillBodyHTML(s,stats)}</section>`;
+      description.innerHTML=describe(skill,current)+
+        (!basic&&current<5?describe(P.abilityFor(sample,id,current+1),current+1,true):'')+
+        (basic?'':`<section class="sample-requirements"><h4>Điều kiện học</h4>
+          ${node.prereqs.length?node.prereqs.map(([required,n])=>`<button type="button" data-required="${required}">
+            ${esc(nodeFor(required).name)} · Bậc ${n} <span>↗</span></button>`).join(''):'<p>Không cần học kỹ năng trước.</p>'}</section>`);
+      description.scrollTop=0;
+    }
+    function setRank(value){
+      if(!sample||selected==='attack')return;
+      const next=Math.max(0,Math.min(5,value));
+      if(next)sample.ranks[selected]=next;
+      else delete sample.ranks[selected];
+      updateTree();
+      showSkill(selected);
+    }
+    controls.onclick=event=>{
+      const button=event.target.closest('button');
+      if(!button||button.disabled)return;
+      setRank(button.dataset.setRank?Number(button.dataset.setRank):rank(selected)+Number(button.dataset.change));
+      if(button.disabled)controls.querySelector('[aria-pressed=true], [data-set-rank="1"]:not(.sample-filled)')?.focus({preventScroll:true});
+    };
+    function inspect(event){
+      clearTimeout(hoverTimer);
+      const button=event.target.closest('[data-preview-skill]');
+      if(button&&selected!==button.dataset.previewSkill)showSkill(button.dataset.previewSkill);
+    }
+    // Allow time to cross another node on the way to the rank controls.
+    list.addEventListener('pointerover',event=>{
+      const button=event.target.closest('[data-preview-skill]');
+      if(event.pointerType==='mouse'&&button&&!button.contains(event.relatedTarget)){
+        clearTimeout(hoverTimer);
+        hoverTimer=setTimeout(()=>inspect(event),250);
+      }
+    });
+    list.addEventListener('pointerout',event=>{
+      const button=event.target.closest('[data-preview-skill]');
+      if(button&&!button.contains(event.relatedTarget))clearTimeout(hoverTimer);
+    });
+    list.addEventListener('click',inspect);
+    list.addEventListener('focusin',inspect);
+    description.onclick=event=>{
+      const link=event.target.closest('[data-required]');
+      if(!link)return;
+      expandDetail(false);
+      const button=buttonFor(link.dataset.required);
+      showSkill(link.dataset.required);
+      button.focus({preventScroll:true});
+      button.scrollIntoView({block:'nearest'});
+    };
+    $('#reset-creator-tree').onclick=()=>{
+      sample.ranks={};
+      updateTree();
+      showSkill(selected);
+      expandDetail(false);
+      buttonFor(selected).focus({preventScroll:true});
+    };
+    $('#close-creator-tree').onclick=()=>close();
+    $('#done-creator-tree').onclick=()=>close();
+    modal.addEventListener('click',event=>{if(event.target===modal)close();});
+    modal.addEventListener('keydown',event=>{
+      if(event.key!=='Tab')return;
+      const items=[...modal.querySelectorAll('button:not(:disabled),[tabindex="0"]')].filter(el=>el.getClientRects().length);
+      const from=event.shiftKey?items[0]:items.at(-1);
+      if(document.activeElement===from){event.preventDefault();(event.shiftKey?items.at(-1):items[0]).focus();}
+    });
+    root.RemnantUI.registerPopup('creator-skill-preview',close);
+    return {open({classId,gender},trigger){
+      const cls=R.CLASSES[classId];
+      if(!cls)return;
+      sample={classId,gender,level:1,ranks:{},equipment:{},gearCounts:{},loadout:[null,null,null,null],inventoryVersion:1};
+      selected=null;
+      returnFocus=trigger||document.activeElement;
+      root.RemnantUI.announcePopup('creator-skill-preview');
+      const picture=$('#creation-gallery').content.querySelector(`[data-art="${classId.toLowerCase()}-${gender}"]`);
+      $('#creator-tree-identity').innerHTML=`<div><small>Xem trước · ${esc(cls.role)}</small><h2 id="creator-tree-title">Cây kỹ năng <span>${esc(classId)}</span></h2></div>`;
+      if(picture)$('#creator-tree-identity').prepend(picture.cloneNode());
+      modal.hidden=false;
+      $('.creator-wrap').setAttribute('inert','');
+      drawTree();
+      updateTree();
+      showSkill(P.nodesFor(classId)[0].id);
+      scroll.scrollTop=0;
+      $('#close-creator-tree').focus();
+    },close};
   }
   root.RemnantMenus={createMenus,createCreatorPreview};
 })(globalThis);
@@ -10646,7 +10832,7 @@ function drawRockfall(g,state,now,S){
     g.fillStyle='#fff3b4';g.fill();
    }
    g.fillStyle='#fff3bb';g.strokeStyle='#591606';g.lineWidth=.085;
-   g.font='bold .94px sans-serif';g.textAlign='center';g.strokeText('!',0,.34);g.fillText('!',0,.34);
+   g.font='bold .94px "Be Vietnam Pro",sans-serif';g.textAlign='center';g.strokeText('!',0,.34);g.fillText('!',0,.34);
    if(t&&!small){
     const y=-6*(1-t*t);
     ring(.3+t*.65,'#0000',0,'#240d07aa');
@@ -11138,7 +11324,7 @@ function bridgeWarning(g,t,now,S,projection,actors,preview){
  if(!broken&&!danger&&!exposed)return;
  const text=broken?'CẦU '+(broken.sign<0?'TRÁI':'PHẢI')+' ĐÃ SẬP':danger?'CẦU SẮP SẬP  ·  VÀO SÂN TRÒN':'KẺ ĐỊCH CÓ THỂ ĐÁNH SẬP CẦU';
  g.save();g.scale(1,1/projection);g.translate(t.x*S,(t.y-radius+1.4)*S*projection);
- g.font='bold 19px sans-serif';g.textAlign='center';g.textBaseline='middle';
+ g.font='bold 19px "Be Vietnam Pro",sans-serif';g.textAlign='center';g.textBaseline='middle';
  const w=g.measureText(text).width/2+22;
  g.fillStyle='#390e0bf2';g.strokeStyle='#ffb269';g.lineWidth=1.5;
  g.beginPath();g.moveTo(-w-12,0);g.lineTo(-w,-18);g.lineTo(w,-18);g.lineTo(w+12,0);g.lineTo(w,18);g.lineTo(-w,18);g.closePath();g.fill();g.stroke();
@@ -11164,7 +11350,7 @@ function wedge(g,index,t,flash){
  g.rotate(quarter/2);g.translate(radius-5.35,0);
  g.fillStyle='#461c11';g.strokeStyle='#fff2b9';g.lineWidth=.04;
  g.beginPath();g.moveTo(4.8,0);g.lineTo(4.14,-.39);g.lineTo(4.14,.39);g.closePath();g.fill();g.stroke();
- g.translate(4.36,0);g.rotate(-a-quarter/2);g.fillStyle='#fff6cb';g.font='bold .43px sans-serif';g.textAlign='center';g.fillText('!',0,.15);
+ g.translate(4.36,0);g.rotate(-a-quarter/2);g.fillStyle='#fff6cb';g.font='bold .43px "Be Vietnam Pro",sans-serif';g.textAlign='center';g.fillText('!',0,.15);
  g.restore();
 }
 function field(g,t,now,S){
@@ -11214,7 +11400,7 @@ function tower(g,t,now,S,selected,behind){
  g.globalAlpha=1;
  g.fillStyle='#0a141b';g.fillRect(-.77,-2,1.54,.15);
  root.RemnantUI.drawHealthBar(g,t,-.74,-1.97,1.48,.09);
- g.font='bold 15px sans-serif';g.scale(1.68/lamp.width,2.21/lamp.height);g.textAlign='center';g.lineWidth=3;g.strokeStyle='#061222';g.fillStyle='#fff3cc';
+ g.font='bold 15px "Be Vietnam Pro",sans-serif';g.scale(1.68/lamp.width,2.21/lamp.height);g.textAlign='center';g.lineWidth=3;g.strokeStyle='#061222';g.fillStyle='#fff3cc';
  const label=Math.ceil(t.hp)+' / '+t.maxhp;
  g.strokeText(label,0,-lamp.top-23);g.fillText(label,0,-lamp.top-23);g.restore();
 }
@@ -18545,7 +18731,7 @@ S.backdrop=()=>{
  prop(g,5,25,33,1.6);
  for(const x of [19,31]){prop(g,6,x,7.5,2.6);glow(g,x,7.5,3,'#61b5ff70');}
  for(const [name,x,y]of [['01   /   NAM',25,39.8],['02   /   TRUNG TÂM',25,26.8],['TÂY',6.5,24.6],['ĐÔNG',43.5,24.6],['03   /   LÕI ÁP SUẤT',25,9.6]]){
-  g.font='bold .51px monospace';g.textAlign='center';g.fillStyle='#ebe5b594';g.fillText(name,x,y);
+  g.font='bold .51px "Be Vietnam Pro",sans-serif';g.textAlign='center';g.fillStyle='#ebe5b594';g.fillText(name,x,y);
  }
  cache=c;return c;
 };
@@ -18913,7 +19099,7 @@ T.structure=function(g,u,t,time,S){
  const bar=y-S*(gate?2.2:2.64),w=100;
  g.fillStyle='#0a1421';g.fillRect(x-w/2-2,bar-2,w+4,12);
  root.RemnantUI.drawHealthBar(g,u,x-w/2,bar,w,7);
- g.font='bold 14px sans-serif';g.textAlign='center';g.shadowColor='#030914';g.shadowBlur=5;g.fillStyle='#fff4d3';
+ g.font='bold 14px "Be Vietnam Pro",sans-serif';g.textAlign='center';g.shadowColor='#030914';g.shadowBlur=5;g.fillStyle='#fff4d3';
  g.fillText(u.name+' · '+Math.ceil(u.hp),x,bar-7);
  if(t.i===1){
   g.fillStyle='#091525';g.fillRect(x-50,bar+11,100,6);g.fillStyle='#72f5ff';g.fillRect(x-50,bar+11,t.charge,6);
@@ -18948,11 +19134,11 @@ T.field=function(g,t,time,S){
   g.beginPath();g.arc(u.x,u.y,1.2,-Math.PI/2,(t.charge/50-.5)*Math.PI);g.strokeStyle='#b5ffff';g.lineWidth=.14;g.stroke();
  }
  for(const u of t.enemies)if(u.returns){
-  ring(g,u.x,u.y,.87,'#ffd389',.06);g.textAlign='center';g.font='bold .48px sans-serif';g.fillStyle='#ffdf98';
+  ring(g,u.x,u.y,.87,'#ffd389',.06);g.textAlign='center';g.font='bold .48px "Be Vietnam Pro",sans-serif';g.fillStyle='#ffdf98';
   g.fillText('Hồi sinh · '+(u.returns-t.round),u.x,u.y-1.25);
  }
  for(const u of t.held){
-  ring(g,u.x,u.y,.6,'#db97ff',.07);g.font='bold .45px sans-serif';g.fillStyle='#f7cfff';g.textAlign='center';g.fillText('Hồ Lô · '+(u.trappedUntil-t.round),u.x,u.y-.8);
+  ring(g,u.x,u.y,.6,'#db97ff',.07);g.font='bold .45px "Be Vietnam Pro",sans-serif';g.fillStyle='#f7cfff';g.textAlign='center';g.fillText('Hồ Lô · '+(u.trappedUntil-t.round),u.x,u.y-.8);
  }
  g.restore();
 };
@@ -20463,7 +20649,7 @@ function create(bridge){
   const dt=(now-lastNow)/1000;lastNow=now;
   if(path.length||destination||zone?.flow)update(dt);
  });
- function frame(now){if(!visible){running=false;return;}if(root.RemnantMemories?.active){lastNow=now;requestAnimationFrame(frame);return;}const dt=Math.min(.08,Math.max(0,(now-lastNow)/1000));lastNow=now;update(dt);render(now,false);requestAnimationFrame(frame);}
+ function frame(now){if(!visible){running=false;return;}if(storyLocked||root.RemnantMemories?.active){lastNow=now;requestAnimationFrame(frame);return;}const dt=Math.min(.08,Math.max(0,(now-lastNow)/1000));lastNow=now;update(dt);render(now,false);requestAnimationFrame(frame);}
  function miniPoint(e,d){
   const {color,title,action}=pointInfo(e);
   return `<button type="button" class="mini-marker mini-questpoint" style="left:${e.x/d.width*100}%;top:${e.y/d.height*100}%;--pin-color:${color}" data-mini-point="${esc(e.id)}" data-tooltip-heading="${esc(title)}" data-tooltip="${esc(action)}" aria-label="${esc(title+' · '+action)}">${QUEST_PIN}</button>`;
@@ -20584,13 +20770,13 @@ function create(bridge){
   if(zone.id==='mawles'&&backdrop&&!still&&camera.x<36&&camera.y<18)art?.valleyFalls(g,now,weather?.lean);
   if(zone.tower){
    const active=zone.stage>zone.floor;
-   g.save();g.textAlign='center';g.font='bold .38px sans-serif';g.shadowColor='#021220';g.shadowBlur=6;
+   g.save();g.textAlign='center';g.font='bold .38px "Be Vietnam Pro",sans-serif';g.shadowColor='#021220';g.shadowBlur=6;
    if(active){g.fillStyle='#ffe2a1';g.fillText('✦  THỬ THÁCH HOÀN TẤT  ✦',12,8.93);}
    else for(const e of sceneEntities)if(e.members?.[0]?.type==='towerMirror'){
     g.save();g.translate(e.x,e.y);g.scale(1,.55);
     root.RemnantMirrorFX.aura(g,{x:0,y:0,hp:1},now);g.restore();
    }
-   g.font='bold .29px sans-serif';g.fillStyle='#e3faff';g.fillText(active?(state.collected.includes('tower-chest-'+zone.floor)?zone.floor===3?'Qua cổng để về Nam Thành Giao.':'Qua cổng để lên tầng tiếp theo.':'Mở rương riêng của bạn trước khi qua cổng.'):zone.subtitle,12,9.42);
+   g.font='bold .29px "Be Vietnam Pro",sans-serif';g.fillStyle='#e3faff';g.fillText(active?(state.collected.includes('tower-chest-'+zone.floor)?zone.floor===3?'Qua cổng để về Nam Thành Giao.':'Qua cổng để lên tầng tiếp theo.':'Mở rương riêng của bạn trước khi qua cổng.'):zone.subtitle,12,9.42);
    g.restore();
   }
   if(zone.flow)root.RemnantSewer.overlay(g,zone,now);
@@ -21086,7 +21272,7 @@ function body(g,box,type,e,time){
   }
  }else if(type==='foxFocus'){
   g.translate(w,-.48*h);glow(g,0,0,15,pink);
-  arc(g,8,gold,1.3);g.font='bold 11px sans-serif';g.textAlign='center';
+  arc(g,8,gold,1.3);g.font='bold 11px "Be Vietnam Pro",sans-serif';g.textAlign='center';
   g.fillStyle='#501333';g.fill();g.fillStyle=cream;g.fillText(String(e.stacks||1),0,4);
  }
  g.restore();
@@ -21687,7 +21873,7 @@ function dreamMark(g,x,y,stage,now){
  const r=mad?13:10;
  ellipse(g,0,0,r,r,'#120e2b');ring(g,0,0,r,c,2);
  if(mad)ring(g,0,0,r-3,'#ffb18d',1);
- g.font='900 '+(mad?16:14)+'px sans-serif';g.textAlign='center';g.textBaseline='middle';
+ g.font='900 '+(mad?16:14)+'px "Be Vietnam Pro",sans-serif';g.textAlign='center';g.textBaseline='middle';
  g.fillStyle='#ffffff';g.fillText(String(stage),0,.5);
  if(mad)dreamEye(g,0,-19,13+pulse,c);
  else for(let i=0;i<stage;i++)shard(g,(i-(stage-1)/2)*8,12,4,c);
@@ -21708,7 +21894,7 @@ function drawMindField(g,owner,field,now,S){
   }
   g.restore();
  }
- g.font='bold 11px sans-serif';g.textAlign='center';g.fillStyle='#c8dcff';
+ g.font='bold 11px "Be Vietnam Pro",sans-serif';g.textAlign='center';g.fillStyle='#c8dcff';
  g.fillText('Giới Hạn Tâm Linh · '+field.turns,0,-r-9);g.restore();
 }
 
@@ -29447,8 +29633,8 @@ globalThis.RemnantCloud = function({decode,onLogin,onCreate,onUpdate,onDailySave
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&pending)flush();});
  window.addEventListener('beforeunload',e=>{if(pending){e.preventDefault();e.returnValue='';}});
  $('#new-character').insertAdjacentHTML('beforebegin',`
-  <div id="cloud-guest"><button id="cloud-register" class="primary">Tạo nhân vật bằng email</button>
-  <button id="cloud-login">Đăng nhập</button>
+  <div id="cloud-guest"><button id="cloud-login" class="primary">Đăng nhập</button>
+  <button id="cloud-register">Đăng ký bằng email</button>
   <button id="cloud-forget" hidden>Đăng xuất</button></div>
   <div id="cloud-user" hidden><small id="cloud-email"></small>
   <button id="cloud-state" aria-live="polite"></button><button id="cloud-logout">Đăng xuất</button></div>`);
@@ -29505,7 +29691,7 @@ globalThis.RemnantCloud = function({decode,onLogin,onCreate,onUpdate,onDailySave
   const button=$('#cloud-login');
   $('#cloud-register').hidden=!!hint;
   $('#cloud-forget').hidden=!hint;
-  button.classList.toggle('primary',!!hint);
+
   button.textContent='Đăng nhập';
   if(!hint)return;
   address.value=hint.email;
@@ -33901,12 +34087,15 @@ prepareTestServerUI();
 const TEST_SAVE='remnant-test-characters-v1';
 // Use the existing frame clock. Require two slow seconds after warm-up
 // so that a single image decode or a background tab won't disable motion.
-function homeMotionMonitor(screen,home){
+function homeMotionMonitor(screen,home,animate){
  let start=0,frames=0,slow=0,warming=true;
  return now=>{
-  if(screen.hidden||home.hidden||document.hidden||home.classList.contains('home-static')){
+  if(screen.hidden||home.hidden||document.hidden){
    start=0;warming=true;return;
   }
+  const low=home.classList.contains('home-static');
+  animate?.(now,low);
+  if(low)return;
   if(!start||now-start>2000){start=now;frames=slow=0;return;}
   frames++;
   const elapsed=now-start;
@@ -33917,12 +34106,144 @@ function homeMotionMonitor(screen,home){
   start=now;frames=0;
  };
 }
+// Anchor the moving details to the native 1672 × 941 paintings. Only the
+// cloth, hair and spell near the hero need a transparent drawing surface.
+const loginScenes={
+ cedric:{detail:[582,398]},
+ alaric:{y:65,anchor:[182,249],slope:-.63,width:12,colors:['#490712','#91190a','#ff9d39']},
+ ivan:{y:330,anchor:[157,410],slope:.5,width:9,colors:['#8f7660','#d4b693','#fff3c1']},
+ nathan:{detail:[611,536]},
+ merlin:{detail:[517,172]},
+ minh:{y:180,anchor:[222,278],slope:.51,width:2,colors:['#cdac96','#ffe3bf','#fffddf']},
+ vanah:{y:124,anchor:[146,238],slope:.66,width:2,colors:['#32141a','#61331f','#efc295']},
+ arch:{detail:[362,858]},
+ harrington:{detail:[556,226]},
+ von:{detail:[532,418]},
+ fighter:{y:36,anchor:[229,244],slope:-.49,width:13,colors:['#500819','#ab211d','#ff9b42']},
+ paladin:{y:230,anchor:[182,316],slope:.44,width:12,colors:['#101d46','#2f4373','#e7ac58']},
+ rogue:{y:0,anchor:[264,240],slope:-.25,width:13,colors:['#4b071a','#a0172c','#ef6853']},
+ ranger:{y:40,anchor:[176,145],slope:.55,width:2,colors:['#66200d','#a7470e','#ffc060']},
+ warlock:{y:0,anchor:[199,148],slope:.18,width:2,colors:['#120e20','#312039','#ad70d2']},
+ wizard:{y:75,anchor:[190,202],slope:.48,width:2,colors:['#678bb7','#b0cbea','#eefbff']}
+};
+// Locations are in painting pixels. Keep each overlay local to its light source.
+function drawLoginDetail(g,id,t){
+ g.save();
+ g.translate(160,180);
+ g.globalCompositeOperation='lighter';
+ const dot=(x,y,r,color)=>{
+  g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();
+ };
+ if(id==='merlin'){
+  for(let i=0;i<3;i++){
+   const a=t*(.72+i*.15)+i*2.09,x=96*Math.cos(a),y=54*Math.sin(a);
+   g.save();g.rotate(i*Math.PI/3+t*.18);
+   g.strokeStyle='#ffc24d84';g.lineWidth=1.4;g.beginPath();g.ellipse(0,0,96,54,0,a-1.6,a);g.stroke();
+   dot(x,y,6,'#ff9f364d');dot(x,y,2.8,'#fff3c7');g.restore();
+  }
+ }else if(id==='arch'){
+  dot(0,0,9+Math.sin(9*t)*3,'#ff932c80');
+  for(let i=0;i<31;i++){
+   const u=(t/2.1+i*.004)%1;
+   if(u>.65)continue;
+   const dx=Math.sin(i*7)*214,dy=-280-(i*53%210);
+   g.globalAlpha=1-u/.65;g.strokeStyle=i%3?'#ffa14d':'#fff8ac';g.lineWidth=1+i%3;
+   g.beginPath();g.moveTo(dx*u,dy*u+410*u*u);g.lineTo(dx*(u+.023),dy*(u+.023)+410*(u+.023)**2);g.stroke();
+  }
+ }else if(id==='harrington'){
+  for(let i=0;i<20;i++){
+   const u=(t*.49+i/20)%1;
+   g.globalAlpha=.16*Math.sin(u*Math.PI);
+   dot(32*u+u*28*Math.sin(9*u-t*2),-160*u,6+16*u,'#ffebb7');
+   g.globalAlpha=.65;
+   dot(17*Math.sin(i*8),119-33*u,1+u,'#69ffe1');
+  }
+ }else{
+  const pulse=.5+.27*Math.sin(t*6)+.13*Math.cos(t*14);
+  const light=g.createRadialGradient(0,0,0,0,0,82);
+  light.addColorStop(0,'#ffcd70');light.addColorStop(1,'#ff731000');
+  g.globalAlpha=pulse;g.fillStyle=light;g.fillRect(-82,-82,164,164);
+  g.beginPath();g.moveTo(0,9);g.quadraticCurveTo(-9,-4,5*Math.sin(t*4),-20-10*pulse);
+  g.quadraticCurveTo(9,-5,0,9);g.fillStyle='#fff2b0';g.fill();
+  for(let i=0;i<10;i++){
+   const u=(t*.38+i/10)%1;
+   g.globalAlpha=.7*Math.sin(Math.PI*u);dot(18*Math.sin(i*11)+u*22*Math.cos(i+u*4),-130*u,1+i%2,'#ffbf73');
+  }
+ }
+ g.restore();
+}
+function setupLoginScene(home){
+ const ids=Object.keys(loginScenes), id=ids[Math.floor(Math.random()*ids.length)];
+ home.dataset.scene=id;
+ const scene=loginScenes[id];
+ const land=home.querySelector('.home-land');
+ const canvas=document.createElement('canvas');
+ canvas.width=id==='warlock'?576:320;
+ const [left,top]=scene.detail?[scene.detail[0]-160,scene.detail[1]-180]:[0,scene.y];
+ canvas.height=356;
+ canvas.style.cssText=`position:absolute;left:${left/1672*100}%;top:${top/941*100}%;width:${canvas.width/1672*100}%;height:auto`;
+ land.prepend(canvas);
+ const g=canvas.getContext('2d');
+ if(!g)return;
+ const motion=matchMedia('(prefers-reduced-motion:no-preference) and (update:fast)');
+ const draw=scene.detail?t=>drawLoginDetail(g,id,t):createWind(g,scene,id);
+ let last=0;
+ return (now,low)=>{
+  if(!motion.matches||home.classList.contains('home-paused')){
+   if(last){g.clearRect(0,0,canvas.width,canvas.height);last=0;}
+   return;
+  }
+  if(now-last<(low?100:39))return;
+  last=now;g.clearRect(0,0,canvas.width,canvas.height);
+  draw(now/1000);
+ };
+}
+function createWind(g,scene,id){
+ const [x,y]=scene.anchor, [dark,mid,light]=scene.colors;
+ const cloth=scene.width>5;
+ const stops=g.createLinearGradient(0,0,x,0);
+ stops.addColorStop(0,mid);stops.addColorStop(.42,dark);stops.addColorStop(.76,mid);stops.addColorStop(1,dark+'00');
+ // Wind travels from the pinned end to the free end. Keep the root still.
+ function stream(t,n){
+  const phase=t*2.7-n*.51;
+  const base=y-scene.y+n*(cloth?20:6);
+  const width=scene.width*(1-.11*n);
+  const points=[];
+  for(let j=0;j<=24;j++){
+   const u=j/24, dx=u*x;
+   const wave=Math.sin(phase-u*6.7)*27+Math.sin(phase*1.7-u*11)*7;
+   points.push([x-dx,base+dx*(scene.slope+n*.08)+wave*u,Math.sin(u*Math.PI)*width]);
+  }
+  g.beginPath();g.moveTo(x,base);
+  for(const [px,py,w] of points)g.lineTo(px,py-w);
+  for(let j=24;j>=0;j--){const [px,py,w]=points[j];g.lineTo(px,py+w);}
+  g.globalAlpha=cloth ? .72 : .55;g.fillStyle=stops;g.fill();
+  g.globalAlpha=cloth ? .38 : .48;g.beginPath();g.moveTo(x,base);
+  for(const [px,py,w] of points)g.lineTo(px,py-w*.84);
+  g.lineWidth=cloth?1.35:.9;g.strokeStyle=light;g.stroke();g.globalAlpha=1;
+ }
+ function spirit(t){
+  g.globalCompositeOperation='lighter';
+  for(let i=0;i<7;i++){
+   const u=(t*.52+i/7)%1, drift=35*Math.sin(7*u+i*4);
+   g.globalAlpha=.64*Math.sin(Math.PI*u);
+   g.beginPath();g.moveTo(500,231);
+   g.bezierCurveTo(496-drift,205,500+drift*1.6,211-120*u,499+drift,228-u*180);
+   g.strokeStyle='#ac4dff';g.lineWidth=3*(1-u);g.stroke();
+   g.fillStyle='#ffbaff';g.beginPath();g.arc(499+drift,228-u*180,2,0,2*Math.PI);g.fill();
+  }
+  g.globalAlpha=1;g.globalCompositeOperation='source-over';
+ }
+ return t=>{
+  for(let i=cloth?1:4;i>=0;i--)stream(t,i);
+  if(id==='warlock')spirit(t);
+ };
+}
 function prepareHomeUI(){
  const screen=$('#character-screen'),creator=screen.querySelector('.creator-wrap');creator.id='creator-panel';creator.hidden=true;
  const home=document.createElement('div');home.id='game-home';home.className='game-home';home.innerHTML=`
  <div class="home-scene" aria-hidden="true">
   <div class="home-land">
-   <i class="home-cloak"></i>
    <i class="home-sun"></i>
    <svg class="home-flock" viewBox="0 0 96 34" fill="#261f1c">
     <path d="M0 23Q9 17 15 22Q20 15 31 16Q21 18 16 26Q11 21 0 23"/>
@@ -33934,11 +34255,13 @@ function prepareHomeUI(){
   <i class="home-embers"></i><i class="home-embers"></i>
  </div>
  <div class="home-brand"></div>
+ <section class="home-card" aria-labelledby="home-title">
  <h1 id="home-title">Hành trình đang chờ bạn</h1>
  <p class="home-intro">Trở về Solgaard. Viết tiếp câu chuyện của bạn.</p>
  <div class="home-actions"></div>
  <button type="button" id="new-character" hidden>Tạo nhân vật mới</button>
- <small class="home-local-note"></small>`;
+ <small class="home-local-note"></small></section>`;
+ const animate=setupLoginScene(home);
  // Reuse the versioned logo already fetched by the loading screen.
  const logo=$('.boot-logo').cloneNode(true);logo.removeAttribute('class');
  home.querySelector('.home-brand').append(logo);
@@ -33947,7 +34270,7 @@ function prepareHomeUI(){
  pauseHome();
  screen.prepend(home);const resume=$('#continue-character');resume.classList.add('home-play');home.querySelector('.home-actions').append(resume);
  const tools=document.createElement('div');tools.className='nav-save-actions';tools.innerHTML='<button type="button" id="game-home-button">Màn hình chính</button>';$('.nav-bottom').prepend(tools);
- return homeMotionMonitor(screen,home);
+ return homeMotionMonitor(screen,home,animate);
 }
 const checkHomeMotion=prepareHomeUI();
 const sound=globalThis.RemnantSFX;
@@ -33963,6 +34286,7 @@ const cloud=globalThis.RemnantCloud?.({
  onUpdate(){globalThis.RemnantMemories.stop();checkIn?.close();updating=true;epoch++;ended=true;busy=true;battleTransition=false;},
  decode:decodeSave,
  onLogin(choice){
+  if(openingActive)closeOpening();
   achievementBanners.reset(null);exploration.reset();profile=null;playingTest=creatorTest=false;homeChoice=choice;
   $('#test-session-bar').hidden=true;
   $('#character-name').value='';
@@ -34770,36 +35094,165 @@ function statMarkup(stats,cls,compact=false){
   return `<div class="class-stat-grid ${compact?'compact-stats':'full-stats'}">${visible.map(([key,label,help])=>`<div data-tooltip="${help}" data-tooltip-heading="${label}" tabindex="0" data-tooltip-static><small>${label}</small><b>${P.formatStat(key,stats[key])}</b><span>${growth(key)?`+${growth(key)} / cấp`:key==='speed'?'Cố định theo class':key==='critDamage'?'Tổng khi chí mạng':key==='accuracy'||key==='evasion'?'Điểm đối kháng':'Chỉ số cơ bản'}</span></div>`).join('')}</div>`;
 }
 const creatorTreePreview=globalThis.RemnantMenus.createCreatorPreview();
+const creationClasses=Object.keys(CLASSES);
+const creationPanel=$('#creator-panel');
+let pendingPainting=null;
+function pickClass(id){
+ if(id===creationClass)return;
+ creationTestLevel=null;
+ creationClass=id;
+ renderClassCards();
+}
+for(const arrow of creationPanel.querySelectorAll('[data-step]')){
+ arrow.onclick=()=>pickClass(creationClasses[(creationClasses.indexOf(creationClass)+Number(arrow.dataset.step)+creationClasses.length)%creationClasses.length]);
+}
+for(const button of creationPanel.querySelectorAll('[data-gender]')){
+ button.onclick=()=>{creationGender=button.dataset.gender;renderClassCards();};
+}
+const creationTabs=creationPanel.querySelectorAll('.creation-tabs [aria-pressed]');
+for(const tab of creationTabs)tab.onclick=()=>{
+ for(const button of creationTabs){
+  button.setAttribute('aria-pressed',String(button===tab));
+  $('#'+button.getAttribute('aria-controls')).hidden=button!==tab;
+ }
+ if(!$('#creation-skills').hidden)renderClassCards();
+};
+$('#open-creator-tree').onclick=event=>creatorTreePreview.open({classId:creationClass,gender:creationGender},event.currentTarget);
+$('#character-name').addEventListener('input',()=>{$('#character-error').textContent='';});
+function paintCreationScene(){
+ if(creationPanel.hidden)return;
+ const motes=creationPanel.querySelector('.creation-motes');
+ if(!motes.childElementCount){
+  for(let i=0;i<26;i++){
+   const mote=document.createElement('i');
+   mote.style.cssText=`--x:${(i*43+5)%99}%;--y:${(i*61+9)%98}%;--time:${3+i%5}s;--delay:-${i*.39}s`;
+   motes.append(mote);
+  }
+ }
+ const stage=$('#creation-art'),key=creationClass.toLowerCase()+'-'+creationGender;
+ if(stage.dataset.request===key)return;
+ stage.dataset.request=key;
+ const img=new Image();
+ pendingPainting=img;
+ const src=$('#creation-gallery').content.querySelector('[data-art="'+key+'"]').getAttribute('src');
+ img.alt='';
+ const show=()=>{
+  if(pendingPainting!==img)return;
+  pendingPainting=null;
+  // Retain one backdrop while the incoming painting fades in.
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)stage.replaceChildren(img);
+  else{
+   if(stage.childElementCount>1)stage.firstElementChild.remove();
+   stage.append(img);
+   img.onanimationend=()=>img.previousElementSibling?.remove();
+  }
+ };
+ img.onload=show;
+ img.onerror=()=>{
+  if(pendingPainting!==img)return;
+  pendingPainting=null;
+  delete stage.dataset.request;
+  stage.innerHTML=globalThis.RemnantActors.portraitHTML({classId:creationClass,gender:creationGender});
+ };
+ img.src=src;
+ creationPanel.dataset.hero=creationClass;
+}
 function renderClassCards(){
-  if(!$('#gender-choice'))$('.creator-selection .creator-heading').insertAdjacentHTML('beforebegin','<div id="gender-choice" class="creator-gender" role="group" aria-label="Giới tính nhân vật"><span>GIỚI TÍNH</span><button type="button" data-gender="male">Nam</button><button type="button" data-gender="female">Nữ</button></div>');
-  document.querySelectorAll('[data-gender]').forEach(button=>{button.setAttribute('aria-pressed',String(button.dataset.gender===creationGender));button.classList.toggle('selected',button.dataset.gender===creationGender);button.onclick=()=>{creationGender=button.dataset.gender;renderClassCards();};});
-  $('#create-character').textContent=creatorTest?'Vào server thử nghiệm →':'Bắt đầu hành trình →';
-
-  $('.local-save-note').textContent=cloud?.active?'Tiến trình sẽ tự động lưu vào tài khoản email.':creatorTest?`Chọn cấp 1–${R.MAX_LEVEL} · Kho đồ dùng chung · Relz cố định 999,999,999. Thay cấp sẽ hoàn điểm kỹ năng.`:'Nhân vật và tiến trình được lưu trên thiết bị này. Hành trình thường bắt đầu ở cấp 1.';
-  $('#class-grid').innerHTML=Object.entries(CLASSES).map(([id,cls])=>`<button type="button" class="class-card ${creationClass===id?'selected':''}" data-class="${id}" aria-pressed="${creationClass===id}"><span class="class-emblem" style="--class-color:${cls.color}">${(globalThis.RemnantActors?.portraitHTML({classId:id,gender:creationGender})||cls.icon)}</span><strong>${id}</strong><small>${cls.role}</small></button>`).join('');
-  $('#class-grid').querySelectorAll('[data-class]').forEach(button=>button.addEventListener('click',()=>{if(creationClass!==button.dataset.class)creationTestLevel=null;creationClass=button.dataset.class;renderClassCards();}));
-  const cls=CLASSES[creationClass],level=creatorTest?(creationTestLevel??R.clampLevel(testProfiles()[creationClass]?.level)):1,stats=statsFor(creationClass,level);$('#test-creation-level-control').hidden=!creatorTest;if(document.activeElement!==$('#test-creation-level'))$('#test-creation-level').value=level;
-  $('#class-preview').innerHTML=`<div class="creator-portrait-preview">${globalThis.RemnantActors?.portraitHTML({classId:creationClass,gender:creationGender})||cls.icon}</div><div class="eyebrow">${cls.role} · ${creationGender==='female'?'Nữ':'Nam'}</div><div class="creator-class-heading"><h2>${creationClass} <small>Lv.${level}</small></h2><button type="button" id="open-creator-tree" class="creator-tree-open" aria-haspopup="dialog" aria-controls="creator-skill-preview">Xem Cây Kỹ Năng</button></div><p>${cls.summary}</p>${statMarkup(stats,cls,true)}<div class="class-passive"><b>${creatorTest?P.earnedSkillPoints({level})+' điểm kỹ năng theo cấp':'1 điểm kỹ năng khi khởi đầu'}</b><p>${creatorTest?'Chọn học và gắn kỹ năng của class. Bản dựng đã thử sẽ được giữ khi đổi class.':'Chọn học một trong hai kỹ năng cấp 1. Các bị động chỉ có tác dụng sau khi học bằng điểm.'}</p></div><p class="class-weakness">${cls.weakness}</p><div class="branch-chips">${cls.branches.map(branch=>`<span>${branch}</span>`).join('')}</div><div class="starter-skills"><b>Có thể học ở cấp ${level}</b>${skillList(creationClass,level).filter(skill=>skill.level<=level).map(skill=>`<span>${skill.icon} ${skill.name}</span>`).join('')}</div>`;
-  $('#open-creator-tree').onclick=event=>creatorTreePreview.open({classId:creationClass,gender:creationGender},event.currentTarget);
+ const grid=$('#class-grid');
+ if(grid.dataset.portraitGender!==creationGender){
+  grid.dataset.portraitGender=creationGender;
+  grid.innerHTML=creationClasses.map(id=>`<button type="button" data-class="${id}" aria-label="${id}, ${CLASSES[id].role}"><span class="creation-face">${globalThis.RemnantActors.portraitHTML({classId:id,gender:creationGender})}</span><strong>${id}</strong></button>`).join('');
+  for(const button of grid.children)button.onclick=()=>pickClass(button.dataset.class);
+ }
+ for(const button of grid.children)button.setAttribute('aria-pressed',String(button.dataset.class===creationClass));
+ for(const button of creationPanel.querySelectorAll('[data-gender]'))button.setAttribute('aria-pressed',String(button.dataset.gender===creationGender));
+ $('#create-character').textContent=creatorTest?'Vào server thử nghiệm':'Bắt đầu hành trình';
+ $('.local-save-note').textContent=creatorTest?`Cấp 1–${R.MAX_LEVEL} · Kho đồ dùng chung · Relz cố định 999,999,999. Thay cấp sẽ hoàn điểm kỹ năng.`:'Tiến trình sẽ tự động lưu vào tài khoản của bạn.';
+ const cls=CLASSES[creationClass],level=creatorTest?(creationTestLevel??R.clampLevel(testProfiles()[creationClass]?.level)):1;
+ $('#test-creation-level-control').hidden=!creatorTest;
+ if(document.activeElement!==$('#test-creation-level'))$('#test-creation-level').value=level;
+ paintCreationScene();
+ $('#creation-title').textContent=creationClass;
+ $('#creation-role').textContent=cls.role;
+ $('.creation-branches').innerHTML=cls.branches.map(branch=>`<span>${branch}</span>`).join('');
+ $('#creation-summary').innerHTML=`<strong>Lv.${level}</strong> ${cls.summary}. <span>${cls.weakness}</span>`;
+ $('#creation-stats').innerHTML=statMarkup(statsFor(creationClass,level),cls,true);
+ if($('#creation-skills').hidden)return;
+ $('#creation-skills').innerHTML=`<b>${creatorTest?P.earnedSkillPoints({level})+' điểm kỹ năng theo cấp':'1 điểm kỹ năng khi khởi đầu'}</b>
+  <p>${creatorTest?'Chọn học và gắn kỹ năng. Bản dựng thử được giữ khi đổi class.':'Chọn học một trong hai kỹ năng cấp 1. Kỹ năng bị động chỉ có tác dụng sau khi học.'}</p>
+  <div class="starter-skills"><b>Có thể học ở cấp ${level}</b>${skillList(creationClass,level).filter(skill=>skill.level<=level).map(skill=>`<span>${R.skillIconHTML(skill)} ${skill.name}</span>`).join('')}</div>`;
 }
 function showCreator(){if(busy){notify('Hãy chờ hành động hiện tại kết thúc.');return;}if(!cloud?.active&&!testUnlocked)return;
  developer.hide();
  creatorTest=!cloud?.active;
  if(creatorTest&&!playingTest)$('#character-name').value='Nhân vật thử nghiệm';
- $('#character-screen').hidden=false;$('#character-screen').setAttribute('aria-label','Tạo nhân vật');$('#game-home').hidden=true;$('.creator-server-field').hidden=!creatorTest;$('#creator-panel').hidden=false;$('#close-creator').hidden=false;$('#close-creator').textContent=creatorTest?'← Dashboard':'← Màn hình chính';$('#character-error').textContent='';if(profile&&playingTest===creatorTest){creationClass=profile.classId;creationGender=profile.gender;$('#character-name').value=profile.name;}renderClassCards();}
+ $('#character-screen').hidden=false;$('#character-screen').setAttribute('aria-label','Tạo nhân vật');$('#game-home').hidden=true;$('.creator-server-field').hidden=!creatorTest;creationPanel.hidden=false;$('#character-screen').scrollTop=0;$('#close-creator').hidden=false;$('#close-creator').textContent=creatorTest?'← Dashboard':'← Màn hình chính';$('#character-error').textContent='';if(profile&&playingTest===creatorTest){creationClass=profile.classId;creationGender=profile.gender;$('#character-name').value=profile.name;}renderClassCards();}
 
-const OPENING_PAGES=[
- ['Suốt hàng thế kỷ, chiến kỳ của Tebacia tung bay trên những vùng đất chưa từng biết đến thất bại hay khuất phục.','Đoàn quân của đế chế đã chinh phạt biết bao vương quốc. Những bức tường thành sừng sững trường tồn qua bao thế hệ. Thần dân của đế chế từng tin rằng Tebacia sẽ vĩnh viễn trường tồn, cho đến tận cùng của thời gian.'],
- ['Thế rồi… từ bên ngoài thế giới mà nhân loại từng biết đến, một thứ gì đó đã xuất hiện.'],
- ['Không một lời tuyên chiến. Không một vương quốc nào đứng sau chúng. Và cũng chẳng một sinh linh nào có thể lý giải chúng thực sự là gì.'],
- ['Những pháo đài lần lượt thất thủ. Những đạo quân biến mất không dấu vết. Những con đường từng kết nối đế chế, nay chỉ còn dẫn lối cho cái chết.'],
- ['Giờ đây, tất cả những gì còn sót lại… là Solgaard.','Và trước cổng thành ấy, những người lính cuối cùng của Tebacia đang chờ đợi một số phận không thể tránh khỏi.']
-];
-function prepareOpeningUI(){if($('#opening-scene'))return;$('#exploration-field').insertAdjacentHTML('beforeend','<section id="opening-scene" class="opening-scene" role="dialog" aria-modal="true" aria-labelledby="opening-title" hidden><div class="opening-copy"><span class="eyebrow" id="opening-title">REMNANT OF THE EMPIRE · KHỞI NGUYÊN</span><div id="opening-text" aria-live="polite"></div></div><footer class="opening-footer"><span id="opening-progress" aria-label="Tiến trình câu chuyện"></span><button type="button" id="opening-next">Tiếp tục →</button></footer></section>');}
+const openingPages=$('#opening-pages').content.children;
+const openingScene=$('#opening-scene');
 function lockOpeningUI(locked){for(const selector of ['.app-navigation','.topbar','#test-session-bar','#battle-return-bar','.exploration-topline'])$(selector)?.toggleAttribute('inert',locked);document.body.classList.toggle('opening-active',locked);exploration.setStoryLocked(locked);}
-function renderOpening(){const index=profile.opening.index;$('#opening-text').innerHTML=OPENING_PAGES[index].map(text=>`<p>${escapeHTML(text)}</p>`).join('');$('#opening-progress').textContent=`${String(index+1).padStart(2,'0')} / 05`;$('#opening-next').textContent=index===4?'TIẾP TỤC →':'Tiếp tục →';$('#opening-next').focus();}
-function startOpening(){profile.world=globalThis.RemnantWorld.normalize(profile.world);profile.world.zoneId='solgaard';profile.world.positions.solgaard={x:52,y:20.3};profile.opening={completed:false,index:clamp(Math.floor(Number(profile.opening?.index)||0),0,4)};exploration.reset();menus.show('exploration');openingActive=true;lockOpeningUI(true);$('#opening-scene').hidden=false;renderOpening();saveProfile();}
-function advanceOpening(){if(!openingActive)return;if(profile.opening.index<4){profile.opening.index++;renderOpening();saveProfile();return;}profile.opening.completed=true;profile.opening.guide={};openingActive=false;tutorial.start();$('#opening-scene').hidden=true;lockOpeningUI(false);saveProfile();exploration.step(0);$('#exploration-field').focus();}
+function renderOpening(){
+ const index=profile.opening.index, page=openingPages[index].cloneNode(true);
+ const img=new Image(), art=$('#opening-art');
+ img.alt='';
+ // Keep the previous painting visible until the browser can draw its replacement.
+ img.onload=()=>{
+  if(!openingActive||profile.opening.index!==index)return;
+  const layer=document.createElement('div');
+  layer.className='opening-painting';
+  layer.dataset.page=index;
+  layer.append(img);
+  if(art.lastElementChild)art.replaceChildren(art.lastElementChild);
+  art.append(layer);
+  const previous=layer.previousElementSibling;
+  if(previous){
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)previous.remove();
+   else layer.addEventListener('animationend',()=>previous.remove(),{once:true});
+  }
+ };
+ img.onerror=()=>{if(openingActive&&profile.opening.index===index)art.replaceChildren();};
+ const source=page.querySelector('img');
+ img.src=source.getAttribute('src');
+ source.remove();
+ const next=openingPages[index+1];
+ if(next)new Image().src=next.querySelector('img').getAttribute('src');
+ const recruit=page.querySelector('[data-recruit]');
+ if(recruit)recruit.textContent=profile.name;
+ page.querySelector('h2').id='opening-title';
+ $('#opening-text').replaceChildren(page);
+ $('#opening-chapter').textContent='Khởi nguyên  ·  '+['I','II','III','IV','V'][index];
+ const progress=$('#opening-progress');
+ progress.setAttribute('aria-label',`Trang ${index+1} trên ${openingPages.length}`);
+ progress.innerHTML=Array.from(openingPages,(_,i)=>`<i class="${i===index?'current':i<index?'read':''}"></i>`).join('');
+ $('#opening-back').disabled=index===0;
+ $('#opening-next').textContent=next?'Tiếp tục':'Vào Solgaard';
+ $('.opening-reader').scrollTop=0;
+ $('#opening-next').focus({preventScroll:true});
+}
+function closeOpening(){
+ openingActive=false;openingScene.hidden=true;
+ $('#opening-art').replaceChildren();
+ lockOpeningUI(false);
+}
+function startOpening(){
+ profile.world=globalThis.RemnantWorld.normalize(profile.world);
+ profile.world.zoneId='solgaard';
+ profile.world.positions.solgaard={x:52,y:20.3};
+ profile.opening={completed:false,index:clamp(Math.floor(Number(profile.opening?.index)||0),0,openingPages.length-1)};
+ exploration.reset();menus.show('exploration');
+ openingActive=true;lockOpeningUI(true);openingScene.hidden=false;
+ renderOpening();saveProfile();
+}
+function advanceOpening(step=1){
+ if(!openingActive||updating)return;
+ const index=profile.opening.index+step;
+ if(index<0)return;
+ if(index<openingPages.length){
+  profile.opening.index=index;renderOpening();saveProfile();return;
+ }
+ profile.opening.completed=true;profile.opening.guide={};
+ closeOpening();tutorial.start();saveProfile();exploration.step(0);$('#exploration-field').focus();
+}
 function enterGame(nextProfile,{test=false}={}){if(test ? !testUnlocked||cloud?.active : !cloud?.active)return;const next=normalizeProfile(nextProfile,{test});if(!next)return;playingTest=test;creatorTest=test;profile=next;globalThis.RemnantBestiary.initialize(profile);tutorial.start();
  achievementBanners.reset(profile);
  // A solo dungeon resumes at its map on an ordinary login.
@@ -36480,7 +36933,7 @@ function drawRange(){
  ctx.save();ctx.strokeStyle='#9dffda';ctx.lineWidth=3;ctx.setLineDash([7,5]);ctx.beginPath();
  route.path.forEach((p,i)=>i?ctx.lineTo(p.x*S,p.y*S):ctx.moveTo(p.x*S,p.y*S));ctx.stroke();
  ctx.setLineDash([]);ctx.fillStyle='#124b40';ctx.beginPath();ctx.arc(end.x*S,end.y*S,9,0,2*Math.PI);ctx.fill();ctx.stroke();
- ctx.fillStyle='#ecffda';ctx.textAlign='center';ctx.font='bold 17px system-ui';ctx.strokeStyle='#10221e';ctx.lineWidth=5;
+ ctx.fillStyle='#ecffda';ctx.textAlign='center';ctx.font='bold 17px "Be Vietnam Pro",sans-serif';ctx.strokeStyle='#10221e';ctx.lineWidth=5;
  const label=pretty(route.length)+' m';ctx.strokeText(label,end.x*S,end.y*S-17);ctx.fillText(label,end.x*S,end.y*S-17);ctx.restore();
 }
 function drawCastRange(){if(!hero||turn!==hero?.id||busy||!mode)return;const skill=skillBy(mode);if(!skill)return;ctx.save();if(globalThis.RemnantWrathnar.drawChoice(ctx,hero,skill,pending,hover,S,combatContext)||globalThis.RemnantSamaira.drawChoice(ctx,hero,skill,pending,hover,S,combatContext)||globalThis.RemnantRobin.drawChoice(ctx,hero,skill,pending,hover,S,combatContext)||Y.drawChoice(ctx,hero,skill,pending,hover,S,combatContext)){ctx.restore();return;}if(skill.ownerId==='bruno')drawBrunoPreview(skill);if(mode==='move'&&nav){drawMoveOverlay(nav,hero.move);const point=pending?.point||hover;if(point){const route=pending?.route||routeTo(point);if(route){ctx.strokeStyle=route.length<=hero.move+.001?'#c4e7b7':'#e59d7c';ctx.lineWidth=3;ctx.setLineDash([7,6]);ctx.beginPath();route.path.forEach((node,index)=>index?ctx.lineTo(node.x*S,node.y*S):ctx.moveTo(node.x*S,node.y*S));ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(point.x*S,point.y*S,10,0,Math.PI*2);ctx.stroke();}}}else{if(skill.range>0){ctx.strokeStyle='#ffe3a8d9';ctx.lineWidth=2;ctx.setLineDash([10,5]);ctx.beginPath();const origin=Y.sourcePoint(hero,skill);ctx.arc(origin.x*S,origin.y*S,skill.range*S,0,Math.PI*2);ctx.fillStyle='#ffe4a510';ctx.fill();ctx.stroke();ctx.setLineDash([]);}if(skill.shape){const point=pending?.point||hover;if(point){const landing=skill.dash?(pending||dashChoice(skill,point)).point:hero,aim=pending?.aim||{x:point.x-hero.x,y:point.y-hero.y},a=Math.atan2(aim.y,aim.x);if(skill.dash){ctx.strokeStyle='#7fe1e0';ctx.beginPath();ctx.moveTo(hero.x*S,hero.y*S);ctx.lineTo(landing.x*S,landing.y*S);ctx.stroke();}ctx.translate(landing.x*S,landing.y*S);ctx.rotate(a);ctx.fillStyle='#e8a25d29';ctx.strokeStyle='#efc488';ctx.beginPath();if(skill.shape==='line')ctx.rect(0,-skill.width*S/2,(skill.returningBlade?C.bladeRange(hero,skill,point,combatContext):skill.psychicSever?dist(hero,point):skill.range)*S,skill.width*S);else{ctx.moveTo(0,0);ctx.arc(0,0,(skill.length||skill.range)*S,-skill.angle/2,skill.angle/2);ctx.closePath();}ctx.fill();ctx.stroke();}}else if(skill.dash){const aim=pending?.point||hover;if(aim){const choice=dashChoice(skill,aim);ctx.strokeStyle=choice.valid?'#c4e7b7':'#e59d7c';ctx.lineWidth=3;ctx.setLineDash([6,5]);ctx.beginPath();ctx.moveTo(hero.x*S,hero.y*S);ctx.lineTo(choice.point.x*S,choice.point.y*S);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(choice.point.x*S,choice.point.y*S,12,0,Math.PI*2);ctx.stroke();}}else if(skill.radius){const point=previewPoint(skill);if(point){ctx.fillStyle=skill.kind==='trap'?'#e3bf7433':'#e8a25d29';ctx.strokeStyle='#efc488';ctx.lineWidth=2;ctx.beginPath();ctx.arc(point.x*S,point.y*S,skill.radius*S,0,Math.PI*2);ctx.fill();ctx.stroke();}}else if(pending?.target&&pending.target!==hero){ctx.strokeStyle=pending.valid?'#e6c788':'#d58272';ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(hero.x*S,hero.y*S);ctx.lineTo(pending.target.x*S,pending.target.y*S);ctx.stroke();}}ctx.restore();}
@@ -36740,7 +37193,7 @@ $('#popover-target').addEventListener('click',event=>{const button=event.target.
 $('#open-battle-report').addEventListener('click',openBattleReport);
 $('#close-battle-report').addEventListener('click',()=>globalThis.RemnantUI.closeModal($('#battle-report')));
 $('#action-popover').addEventListener('click',event=>event.stopPropagation());$('#confirm').addEventListener('click',execute);$('#cancel').addEventListener('click',resetChoice);$('#end-turn').addEventListener('click',endTurn);$('#restart').addEventListener('click',restartBattle);$('#again').addEventListener('click',restartBattle);$('#next-battle').addEventListener('click',()=>encounterContext?.ranked?returnRanked():encounterContext?returnExploration():init());$('#speed').addEventListener('click',toggleSoloSpeed);$('#guide').addEventListener('click',()=>globalThis.RemnantUI.openModal($('#help'),$('#guide')));$('#close-help').addEventListener('click',()=>globalThis.RemnantUI.closeModal($('#help')));$('#start-help').addEventListener('click',()=>{globalThis.RemnantUI.closeModal($('#help'));});$('#character-menu').addEventListener('click',()=>showHome());$('#close-creator').addEventListener('click',()=>showHome(true));$('#open-tree').addEventListener('click',openTree);
-$('#character-form').addEventListener('submit',event=>{event.preventDefault();const name=normalizeName($('#character-name').value);if(!validName(name)){$('#character-error').textContent='Tên gồm 2–24 ký tự: chữ, số, dấu cách, gạch nối hoặc dấu nháy.';return;}if(creatorTest){const level=Number($('#test-creation-level').value);if(!T.validLevel(level)){$('#character-error').textContent=`Chọn cấp nguyên từ 1 đến ${R.MAX_LEVEL}.`;return;}creationTestLevel=level;if(testUnlocked)enterGame(testProfile(creationClass,name,creationGender),{test:true});return;}const level=1;enterGame({version:10,name,classId:creationClass,gender:creationGender,level,xp:0,ranks:{},inventoryVersion:1,gearCounts:{},loadout:[null,null,null,null],opening:{completed:false,index:0}});});$('#continue-character').addEventListener('click',startHomeSave);
+$('#character-form').addEventListener('submit',event=>{event.preventDefault();const name=normalizeName($('#character-name').value);if(!validName(name)){$('#character-error').textContent='Tên gồm 2–24 ký tự, có thể dùng chữ, số, dấu cách, gạch nối hoặc dấu nháy.';$('#character-name').focus();return;}if(creatorTest){const level=Number($('#test-creation-level').value);if(!T.validLevel(level)){$('#character-error').textContent=`Chọn cấp nguyên từ 1 đến ${R.MAX_LEVEL}.`;return;}creationTestLevel=level;if(testUnlocked)enterGame(testProfile(creationClass,name,creationGender),{test:true});return;}const level=1;enterGame({version:10,name,classId:creationClass,gender:creationGender,level,xp:0,ranks:{},inventoryVersion:1,gearCounts:{},loadout:[null,null,null,null],opening:{completed:false,index:0}});});$('#continue-character').addEventListener('click',startHomeSave);
 $('#new-character').addEventListener('click',showCreator);$('#game-home-button').addEventListener('click',()=>showHome());
 document.addEventListener('keydown',event=>{if(!hero||!$('#character-screen').hidden||$('#help').open||$('#audio-options').open||$('#battle-report').open||$('#journey-menu').open||activeView!=='battle'||['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;if(event.key==='Escape'){resetChoice();return;}if(event.key==='Enter'){if(document.activeElement.tagName==='BUTTON')return;event.preventDefault();if(pending&&!confirmOpen){confirmOpen=true;renderUI();}else execute();return;}if(event.code==='Space'&&document.activeElement.tagName!=='BUTTON'){event.preventDefault();endTurn();return;}if(event.key.toLowerCase()==='m')setMode('move');const skill=[...skills,...itemAbilities].find(item=>item?.key===event.key);if(skill)setMode(skill.id);});
 $('.combat-player-panel')?.addEventListener('scroll',hideEffectBubble,{passive:true});
@@ -36754,9 +37207,25 @@ $('#resume-battle').addEventListener('click',()=>{const next=resumeDestination()
 $('#explore-button')?.remove();$('#return-exploration').addEventListener('click',returnExploration);
 $('#leave-battle').addEventListener('click',leaveBattle);
 globalThis.RemnantGame={get arenaCamera(){return {...arenaCamera,limit:{...ARENA_PAN_LIMIT}};},get arena(){return A.get(arena.id);},navigate:next=>menus.show(next),exploration,launchEncounter,ranked:rankedUI,launchRanked};
-prepareOpeningUI();$('#opening-scene').addEventListener('click',advanceOpening);
-document.addEventListener('click',event=>{if(openingActive&&!$('#opening-scene').contains(event.target)){event.preventDefault();event.stopImmediatePropagation();}},true);
-document.addEventListener('keydown',event=>{if(!openingActive)return;event.preventDefault();event.stopImmediatePropagation();if(event.key==='Enter'||event.code==='Space'||event.key===' ')advanceOpening();else if(event.key==='Tab')$('#opening-next').focus();},true);
+openingScene.addEventListener('click',event=>{
+ if(event.target.closest('#opening-back'))advanceOpening(-1);
+ else if(!event.target.closest('.opening-footer')||event.target.closest('#opening-next'))advanceOpening();
+});
+document.addEventListener('click',event=>{if(openingActive&&!updating&&!openingScene.contains(event.target)){event.preventDefault();event.stopImmediatePropagation();}},true);
+document.addEventListener('keydown',event=>{
+ if(!openingActive||updating)return;
+ event.stopImmediatePropagation();
+ if(event.altKey||event.metaKey||event.ctrlKey)return;
+ if(!['ArrowLeft','ArrowRight','Enter',' ','Tab'].includes(event.key))return;
+ event.preventDefault();
+ if(event.key==='Tab'){
+  const back=$('#opening-back');
+  (!back.disabled&&document.activeElement!==back?back:$('#opening-next')).focus();
+ }else if(!event.repeat){
+  const backward=event.key==='ArrowLeft'||(event.key!=='ArrowRight'&&event.target.id==='opening-back');
+  advanceOpening(backward?-1:1);
+ }
+},true);
 const tutorial=globalThis.RemnantTutorial.create({
  state:()=>({
   profile,activeView,openingActive,battleTransition,partyFight,exploration,encounterContext,
@@ -36766,7 +37235,7 @@ const tutorial=globalThis.RemnantTutorial.create({
  }),
  save:saveProfile
 });
-renderClassCards();showHome();requestAnimationFrame(frame);globalThis.RemnantBoot?.ready();
+showHome();requestAnimationFrame(frame);globalThis.RemnantBoot?.ready();
 }
 function loadRemnantDependency(symbol,file,next){if(globalThis[symbol])return next();const loader=document.createElement('script');loader.src=file+'?v=0.54.1';loader.onload=next;document.head.append(loader);}
 loadRemnantDependency('RemnantCompanionGear','companion-gear.js',()=>loadRemnantDependency('RemnantIrisha','irisha.js',()=>loadRemnantDependency('RemnantCompanions','companions.js',()=>loadRemnantDependency('RemnantPsychic','psychic.js',()=>loadRemnantDependency('RemnantMind','mind.js',()=>loadRemnantDependency('RemnantBruno','bruno.js',()=>loadRemnantDependency('RemnantCarlia','carlia.js',()=>loadRemnantDependency('RemnantTide','tide.js',()=>loadRemnantDependency('RemnantRobin','robin.js',()=>loadRemnantDependency('RemnantMartial','martial.js',()=>loadRemnantDependency('RemnantCaster','caster.js',()=>loadRemnantDependency('RemnantTesting','testing.js',()=>loadRemnantDependency('RemnantWrathnar','wrathnar.js',()=>loadRemnantDependency('RemnantZagreus','zagreus.js',startRemnantGame))))))))))))));

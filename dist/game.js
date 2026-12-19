@@ -23,12 +23,15 @@ prepareTestServerUI();
 const TEST_SAVE='remnant-test-characters-v1';
 // Use the existing frame clock. Require two slow seconds after warm-up
 // so that a single image decode or a background tab won't disable motion.
-function homeMotionMonitor(screen,home){
+function homeMotionMonitor(screen,home,animate){
  let start=0,frames=0,slow=0,warming=true;
  return now=>{
-  if(screen.hidden||home.hidden||document.hidden||home.classList.contains('home-static')){
+  if(screen.hidden||home.hidden||document.hidden){
    start=0;warming=true;return;
   }
+  const low=home.classList.contains('home-static');
+  animate?.(now,low);
+  if(low)return;
   if(!start||now-start>2000){start=now;frames=slow=0;return;}
   frames++;
   const elapsed=now-start;
@@ -39,12 +42,144 @@ function homeMotionMonitor(screen,home){
   start=now;frames=0;
  };
 }
+// Anchor the moving details to the native 1672 × 941 paintings. Only the
+// cloth, hair and spell near the hero need a transparent drawing surface.
+const loginScenes={
+ cedric:{detail:[582,398]},
+ alaric:{y:65,anchor:[182,249],slope:-.63,width:12,colors:['#490712','#91190a','#ff9d39']},
+ ivan:{y:330,anchor:[157,410],slope:.5,width:9,colors:['#8f7660','#d4b693','#fff3c1']},
+ nathan:{detail:[611,536]},
+ merlin:{detail:[517,172]},
+ minh:{y:180,anchor:[222,278],slope:.51,width:2,colors:['#cdac96','#ffe3bf','#fffddf']},
+ vanah:{y:124,anchor:[146,238],slope:.66,width:2,colors:['#32141a','#61331f','#efc295']},
+ arch:{detail:[362,858]},
+ harrington:{detail:[556,226]},
+ von:{detail:[532,418]},
+ fighter:{y:36,anchor:[229,244],slope:-.49,width:13,colors:['#500819','#ab211d','#ff9b42']},
+ paladin:{y:230,anchor:[182,316],slope:.44,width:12,colors:['#101d46','#2f4373','#e7ac58']},
+ rogue:{y:0,anchor:[264,240],slope:-.25,width:13,colors:['#4b071a','#a0172c','#ef6853']},
+ ranger:{y:40,anchor:[176,145],slope:.55,width:2,colors:['#66200d','#a7470e','#ffc060']},
+ warlock:{y:0,anchor:[199,148],slope:.18,width:2,colors:['#120e20','#312039','#ad70d2']},
+ wizard:{y:75,anchor:[190,202],slope:.48,width:2,colors:['#678bb7','#b0cbea','#eefbff']}
+};
+// Locations are in painting pixels. Keep each overlay local to its light source.
+function drawLoginDetail(g,id,t){
+ g.save();
+ g.translate(160,180);
+ g.globalCompositeOperation='lighter';
+ const dot=(x,y,r,color)=>{
+  g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();
+ };
+ if(id==='merlin'){
+  for(let i=0;i<3;i++){
+   const a=t*(.72+i*.15)+i*2.09,x=96*Math.cos(a),y=54*Math.sin(a);
+   g.save();g.rotate(i*Math.PI/3+t*.18);
+   g.strokeStyle='#ffc24d84';g.lineWidth=1.4;g.beginPath();g.ellipse(0,0,96,54,0,a-1.6,a);g.stroke();
+   dot(x,y,6,'#ff9f364d');dot(x,y,2.8,'#fff3c7');g.restore();
+  }
+ }else if(id==='arch'){
+  dot(0,0,9+Math.sin(9*t)*3,'#ff932c80');
+  for(let i=0;i<31;i++){
+   const u=(t/2.1+i*.004)%1;
+   if(u>.65)continue;
+   const dx=Math.sin(i*7)*214,dy=-280-(i*53%210);
+   g.globalAlpha=1-u/.65;g.strokeStyle=i%3?'#ffa14d':'#fff8ac';g.lineWidth=1+i%3;
+   g.beginPath();g.moveTo(dx*u,dy*u+410*u*u);g.lineTo(dx*(u+.023),dy*(u+.023)+410*(u+.023)**2);g.stroke();
+  }
+ }else if(id==='harrington'){
+  for(let i=0;i<20;i++){
+   const u=(t*.49+i/20)%1;
+   g.globalAlpha=.16*Math.sin(u*Math.PI);
+   dot(32*u+u*28*Math.sin(9*u-t*2),-160*u,6+16*u,'#ffebb7');
+   g.globalAlpha=.65;
+   dot(17*Math.sin(i*8),119-33*u,1+u,'#69ffe1');
+  }
+ }else{
+  const pulse=.5+.27*Math.sin(t*6)+.13*Math.cos(t*14);
+  const light=g.createRadialGradient(0,0,0,0,0,82);
+  light.addColorStop(0,'#ffcd70');light.addColorStop(1,'#ff731000');
+  g.globalAlpha=pulse;g.fillStyle=light;g.fillRect(-82,-82,164,164);
+  g.beginPath();g.moveTo(0,9);g.quadraticCurveTo(-9,-4,5*Math.sin(t*4),-20-10*pulse);
+  g.quadraticCurveTo(9,-5,0,9);g.fillStyle='#fff2b0';g.fill();
+  for(let i=0;i<10;i++){
+   const u=(t*.38+i/10)%1;
+   g.globalAlpha=.7*Math.sin(Math.PI*u);dot(18*Math.sin(i*11)+u*22*Math.cos(i+u*4),-130*u,1+i%2,'#ffbf73');
+  }
+ }
+ g.restore();
+}
+function setupLoginScene(home){
+ const ids=Object.keys(loginScenes), id=ids[Math.floor(Math.random()*ids.length)];
+ home.dataset.scene=id;
+ const scene=loginScenes[id];
+ const land=home.querySelector('.home-land');
+ const canvas=document.createElement('canvas');
+ canvas.width=id==='warlock'?576:320;
+ const [left,top]=scene.detail?[scene.detail[0]-160,scene.detail[1]-180]:[0,scene.y];
+ canvas.height=356;
+ canvas.style.cssText=`position:absolute;left:${left/1672*100}%;top:${top/941*100}%;width:${canvas.width/1672*100}%;height:auto`;
+ land.prepend(canvas);
+ const g=canvas.getContext('2d');
+ if(!g)return;
+ const motion=matchMedia('(prefers-reduced-motion:no-preference) and (update:fast)');
+ const draw=scene.detail?t=>drawLoginDetail(g,id,t):createWind(g,scene,id);
+ let last=0;
+ return (now,low)=>{
+  if(!motion.matches||home.classList.contains('home-paused')){
+   if(last){g.clearRect(0,0,canvas.width,canvas.height);last=0;}
+   return;
+  }
+  if(now-last<(low?100:39))return;
+  last=now;g.clearRect(0,0,canvas.width,canvas.height);
+  draw(now/1000);
+ };
+}
+function createWind(g,scene,id){
+ const [x,y]=scene.anchor, [dark,mid,light]=scene.colors;
+ const cloth=scene.width>5;
+ const stops=g.createLinearGradient(0,0,x,0);
+ stops.addColorStop(0,mid);stops.addColorStop(.42,dark);stops.addColorStop(.76,mid);stops.addColorStop(1,dark+'00');
+ // Wind travels from the pinned end to the free end. Keep the root still.
+ function stream(t,n){
+  const phase=t*2.7-n*.51;
+  const base=y-scene.y+n*(cloth?20:6);
+  const width=scene.width*(1-.11*n);
+  const points=[];
+  for(let j=0;j<=24;j++){
+   const u=j/24, dx=u*x;
+   const wave=Math.sin(phase-u*6.7)*27+Math.sin(phase*1.7-u*11)*7;
+   points.push([x-dx,base+dx*(scene.slope+n*.08)+wave*u,Math.sin(u*Math.PI)*width]);
+  }
+  g.beginPath();g.moveTo(x,base);
+  for(const [px,py,w] of points)g.lineTo(px,py-w);
+  for(let j=24;j>=0;j--){const [px,py,w]=points[j];g.lineTo(px,py+w);}
+  g.globalAlpha=cloth ? .72 : .55;g.fillStyle=stops;g.fill();
+  g.globalAlpha=cloth ? .38 : .48;g.beginPath();g.moveTo(x,base);
+  for(const [px,py,w] of points)g.lineTo(px,py-w*.84);
+  g.lineWidth=cloth?1.35:.9;g.strokeStyle=light;g.stroke();g.globalAlpha=1;
+ }
+ function spirit(t){
+  g.globalCompositeOperation='lighter';
+  for(let i=0;i<7;i++){
+   const u=(t*.52+i/7)%1, drift=35*Math.sin(7*u+i*4);
+   g.globalAlpha=.64*Math.sin(Math.PI*u);
+   g.beginPath();g.moveTo(500,231);
+   g.bezierCurveTo(496-drift,205,500+drift*1.6,211-120*u,499+drift,228-u*180);
+   g.strokeStyle='#ac4dff';g.lineWidth=3*(1-u);g.stroke();
+   g.fillStyle='#ffbaff';g.beginPath();g.arc(499+drift,228-u*180,2,0,2*Math.PI);g.fill();
+  }
+  g.globalAlpha=1;g.globalCompositeOperation='source-over';
+ }
+ return t=>{
+  for(let i=cloth?1:4;i>=0;i--)stream(t,i);
+  if(id==='warlock')spirit(t);
+ };
+}
 function prepareHomeUI(){
  const screen=$('#character-screen'),creator=screen.querySelector('.creator-wrap');creator.id='creator-panel';creator.hidden=true;
  const home=document.createElement('div');home.id='game-home';home.className='game-home';home.innerHTML=`
  <div class="home-scene" aria-hidden="true">
   <div class="home-land">
-   <i class="home-cloak"></i>
    <i class="home-sun"></i>
    <svg class="home-flock" viewBox="0 0 96 34" fill="#261f1c">
     <path d="M0 23Q9 17 15 22Q20 15 31 16Q21 18 16 26Q11 21 0 23"/>
@@ -56,11 +191,13 @@ function prepareHomeUI(){
   <i class="home-embers"></i><i class="home-embers"></i>
  </div>
  <div class="home-brand"></div>
+ <section class="home-card" aria-labelledby="home-title">
  <h1 id="home-title">Hành trình đang chờ bạn</h1>
  <p class="home-intro">Trở về Solgaard. Viết tiếp câu chuyện của bạn.</p>
  <div class="home-actions"></div>
  <button type="button" id="new-character" hidden>Tạo nhân vật mới</button>
- <small class="home-local-note"></small>`;
+ <small class="home-local-note"></small></section>`;
+ const animate=setupLoginScene(home);
  // Reuse the versioned logo already fetched by the loading screen.
  const logo=$('.boot-logo').cloneNode(true);logo.removeAttribute('class');
  home.querySelector('.home-brand').append(logo);
@@ -69,7 +206,7 @@ function prepareHomeUI(){
  pauseHome();
  screen.prepend(home);const resume=$('#continue-character');resume.classList.add('home-play');home.querySelector('.home-actions').append(resume);
  const tools=document.createElement('div');tools.className='nav-save-actions';tools.innerHTML='<button type="button" id="game-home-button">Màn hình chính</button>';$('.nav-bottom').prepend(tools);
- return homeMotionMonitor(screen,home);
+ return homeMotionMonitor(screen,home,animate);
 }
 const checkHomeMotion=prepareHomeUI();
 const sound=globalThis.RemnantSFX;
@@ -85,6 +222,7 @@ const cloud=globalThis.RemnantCloud?.({
  onUpdate(){globalThis.RemnantMemories.stop();checkIn?.close();updating=true;epoch++;ended=true;busy=true;battleTransition=false;},
  decode:decodeSave,
  onLogin(choice){
+  if(openingActive)closeOpening();
   achievementBanners.reset(null);exploration.reset();profile=null;playingTest=creatorTest=false;homeChoice=choice;
   $('#test-session-bar').hidden=true;
   $('#character-name').value='';
@@ -892,36 +1030,165 @@ function statMarkup(stats,cls,compact=false){
   return `<div class="class-stat-grid ${compact?'compact-stats':'full-stats'}">${visible.map(([key,label,help])=>`<div data-tooltip="${help}" data-tooltip-heading="${label}" tabindex="0" data-tooltip-static><small>${label}</small><b>${P.formatStat(key,stats[key])}</b><span>${growth(key)?`+${growth(key)} / cấp`:key==='speed'?'Cố định theo class':key==='critDamage'?'Tổng khi chí mạng':key==='accuracy'||key==='evasion'?'Điểm đối kháng':'Chỉ số cơ bản'}</span></div>`).join('')}</div>`;
 }
 const creatorTreePreview=globalThis.RemnantMenus.createCreatorPreview();
+const creationClasses=Object.keys(CLASSES);
+const creationPanel=$('#creator-panel');
+let pendingPainting=null;
+function pickClass(id){
+ if(id===creationClass)return;
+ creationTestLevel=null;
+ creationClass=id;
+ renderClassCards();
+}
+for(const arrow of creationPanel.querySelectorAll('[data-step]')){
+ arrow.onclick=()=>pickClass(creationClasses[(creationClasses.indexOf(creationClass)+Number(arrow.dataset.step)+creationClasses.length)%creationClasses.length]);
+}
+for(const button of creationPanel.querySelectorAll('[data-gender]')){
+ button.onclick=()=>{creationGender=button.dataset.gender;renderClassCards();};
+}
+const creationTabs=creationPanel.querySelectorAll('.creation-tabs [aria-pressed]');
+for(const tab of creationTabs)tab.onclick=()=>{
+ for(const button of creationTabs){
+  button.setAttribute('aria-pressed',String(button===tab));
+  $('#'+button.getAttribute('aria-controls')).hidden=button!==tab;
+ }
+ if(!$('#creation-skills').hidden)renderClassCards();
+};
+$('#open-creator-tree').onclick=event=>creatorTreePreview.open({classId:creationClass,gender:creationGender},event.currentTarget);
+$('#character-name').addEventListener('input',()=>{$('#character-error').textContent='';});
+function paintCreationScene(){
+ if(creationPanel.hidden)return;
+ const motes=creationPanel.querySelector('.creation-motes');
+ if(!motes.childElementCount){
+  for(let i=0;i<26;i++){
+   const mote=document.createElement('i');
+   mote.style.cssText=`--x:${(i*43+5)%99}%;--y:${(i*61+9)%98}%;--time:${3+i%5}s;--delay:-${i*.39}s`;
+   motes.append(mote);
+  }
+ }
+ const stage=$('#creation-art'),key=creationClass.toLowerCase()+'-'+creationGender;
+ if(stage.dataset.request===key)return;
+ stage.dataset.request=key;
+ const img=new Image();
+ pendingPainting=img;
+ const src=$('#creation-gallery').content.querySelector('[data-art="'+key+'"]').getAttribute('src');
+ img.alt='';
+ const show=()=>{
+  if(pendingPainting!==img)return;
+  pendingPainting=null;
+  // Retain one backdrop while the incoming painting fades in.
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)stage.replaceChildren(img);
+  else{
+   if(stage.childElementCount>1)stage.firstElementChild.remove();
+   stage.append(img);
+   img.onanimationend=()=>img.previousElementSibling?.remove();
+  }
+ };
+ img.onload=show;
+ img.onerror=()=>{
+  if(pendingPainting!==img)return;
+  pendingPainting=null;
+  delete stage.dataset.request;
+  stage.innerHTML=globalThis.RemnantActors.portraitHTML({classId:creationClass,gender:creationGender});
+ };
+ img.src=src;
+ creationPanel.dataset.hero=creationClass;
+}
 function renderClassCards(){
-  if(!$('#gender-choice'))$('.creator-selection .creator-heading').insertAdjacentHTML('beforebegin','<div id="gender-choice" class="creator-gender" role="group" aria-label="Giới tính nhân vật"><span>GIỚI TÍNH</span><button type="button" data-gender="male">Nam</button><button type="button" data-gender="female">Nữ</button></div>');
-  document.querySelectorAll('[data-gender]').forEach(button=>{button.setAttribute('aria-pressed',String(button.dataset.gender===creationGender));button.classList.toggle('selected',button.dataset.gender===creationGender);button.onclick=()=>{creationGender=button.dataset.gender;renderClassCards();};});
-  $('#create-character').textContent=creatorTest?'Vào server thử nghiệm →':'Bắt đầu hành trình →';
-
-  $('.local-save-note').textContent=cloud?.active?'Tiến trình sẽ tự động lưu vào tài khoản email.':creatorTest?`Chọn cấp 1–${R.MAX_LEVEL} · Kho đồ dùng chung · Relz cố định 999,999,999. Thay cấp sẽ hoàn điểm kỹ năng.`:'Nhân vật và tiến trình được lưu trên thiết bị này. Hành trình thường bắt đầu ở cấp 1.';
-  $('#class-grid').innerHTML=Object.entries(CLASSES).map(([id,cls])=>`<button type="button" class="class-card ${creationClass===id?'selected':''}" data-class="${id}" aria-pressed="${creationClass===id}"><span class="class-emblem" style="--class-color:${cls.color}">${(globalThis.RemnantActors?.portraitHTML({classId:id,gender:creationGender})||cls.icon)}</span><strong>${id}</strong><small>${cls.role}</small></button>`).join('');
-  $('#class-grid').querySelectorAll('[data-class]').forEach(button=>button.addEventListener('click',()=>{if(creationClass!==button.dataset.class)creationTestLevel=null;creationClass=button.dataset.class;renderClassCards();}));
-  const cls=CLASSES[creationClass],level=creatorTest?(creationTestLevel??R.clampLevel(testProfiles()[creationClass]?.level)):1,stats=statsFor(creationClass,level);$('#test-creation-level-control').hidden=!creatorTest;if(document.activeElement!==$('#test-creation-level'))$('#test-creation-level').value=level;
-  $('#class-preview').innerHTML=`<div class="creator-portrait-preview">${globalThis.RemnantActors?.portraitHTML({classId:creationClass,gender:creationGender})||cls.icon}</div><div class="eyebrow">${cls.role} · ${creationGender==='female'?'Nữ':'Nam'}</div><div class="creator-class-heading"><h2>${creationClass} <small>Lv.${level}</small></h2><button type="button" id="open-creator-tree" class="creator-tree-open" aria-haspopup="dialog" aria-controls="creator-skill-preview">Xem Cây Kỹ Năng</button></div><p>${cls.summary}</p>${statMarkup(stats,cls,true)}<div class="class-passive"><b>${creatorTest?P.earnedSkillPoints({level})+' điểm kỹ năng theo cấp':'1 điểm kỹ năng khi khởi đầu'}</b><p>${creatorTest?'Chọn học và gắn kỹ năng của class. Bản dựng đã thử sẽ được giữ khi đổi class.':'Chọn học một trong hai kỹ năng cấp 1. Các bị động chỉ có tác dụng sau khi học bằng điểm.'}</p></div><p class="class-weakness">${cls.weakness}</p><div class="branch-chips">${cls.branches.map(branch=>`<span>${branch}</span>`).join('')}</div><div class="starter-skills"><b>Có thể học ở cấp ${level}</b>${skillList(creationClass,level).filter(skill=>skill.level<=level).map(skill=>`<span>${skill.icon} ${skill.name}</span>`).join('')}</div>`;
-  $('#open-creator-tree').onclick=event=>creatorTreePreview.open({classId:creationClass,gender:creationGender},event.currentTarget);
+ const grid=$('#class-grid');
+ if(grid.dataset.portraitGender!==creationGender){
+  grid.dataset.portraitGender=creationGender;
+  grid.innerHTML=creationClasses.map(id=>`<button type="button" data-class="${id}" aria-label="${id}, ${CLASSES[id].role}"><span class="creation-face">${globalThis.RemnantActors.portraitHTML({classId:id,gender:creationGender})}</span><strong>${id}</strong></button>`).join('');
+  for(const button of grid.children)button.onclick=()=>pickClass(button.dataset.class);
+ }
+ for(const button of grid.children)button.setAttribute('aria-pressed',String(button.dataset.class===creationClass));
+ for(const button of creationPanel.querySelectorAll('[data-gender]'))button.setAttribute('aria-pressed',String(button.dataset.gender===creationGender));
+ $('#create-character').textContent=creatorTest?'Vào server thử nghiệm':'Bắt đầu hành trình';
+ $('.local-save-note').textContent=creatorTest?`Cấp 1–${R.MAX_LEVEL} · Kho đồ dùng chung · Relz cố định 999,999,999. Thay cấp sẽ hoàn điểm kỹ năng.`:'Tiến trình sẽ tự động lưu vào tài khoản của bạn.';
+ const cls=CLASSES[creationClass],level=creatorTest?(creationTestLevel??R.clampLevel(testProfiles()[creationClass]?.level)):1;
+ $('#test-creation-level-control').hidden=!creatorTest;
+ if(document.activeElement!==$('#test-creation-level'))$('#test-creation-level').value=level;
+ paintCreationScene();
+ $('#creation-title').textContent=creationClass;
+ $('#creation-role').textContent=cls.role;
+ $('.creation-branches').innerHTML=cls.branches.map(branch=>`<span>${branch}</span>`).join('');
+ $('#creation-summary').innerHTML=`<strong>Lv.${level}</strong> ${cls.summary}. <span>${cls.weakness}</span>`;
+ $('#creation-stats').innerHTML=statMarkup(statsFor(creationClass,level),cls,true);
+ if($('#creation-skills').hidden)return;
+ $('#creation-skills').innerHTML=`<b>${creatorTest?P.earnedSkillPoints({level})+' điểm kỹ năng theo cấp':'1 điểm kỹ năng khi khởi đầu'}</b>
+  <p>${creatorTest?'Chọn học và gắn kỹ năng. Bản dựng thử được giữ khi đổi class.':'Chọn học một trong hai kỹ năng cấp 1. Kỹ năng bị động chỉ có tác dụng sau khi học.'}</p>
+  <div class="starter-skills"><b>Có thể học ở cấp ${level}</b>${skillList(creationClass,level).filter(skill=>skill.level<=level).map(skill=>`<span>${R.skillIconHTML(skill)} ${skill.name}</span>`).join('')}</div>`;
 }
 function showCreator(){if(busy){notify('Hãy chờ hành động hiện tại kết thúc.');return;}if(!cloud?.active&&!testUnlocked)return;
  developer.hide();
  creatorTest=!cloud?.active;
  if(creatorTest&&!playingTest)$('#character-name').value='Nhân vật thử nghiệm';
- $('#character-screen').hidden=false;$('#character-screen').setAttribute('aria-label','Tạo nhân vật');$('#game-home').hidden=true;$('.creator-server-field').hidden=!creatorTest;$('#creator-panel').hidden=false;$('#close-creator').hidden=false;$('#close-creator').textContent=creatorTest?'← Dashboard':'← Màn hình chính';$('#character-error').textContent='';if(profile&&playingTest===creatorTest){creationClass=profile.classId;creationGender=profile.gender;$('#character-name').value=profile.name;}renderClassCards();}
+ $('#character-screen').hidden=false;$('#character-screen').setAttribute('aria-label','Tạo nhân vật');$('#game-home').hidden=true;$('.creator-server-field').hidden=!creatorTest;creationPanel.hidden=false;$('#character-screen').scrollTop=0;$('#close-creator').hidden=false;$('#close-creator').textContent=creatorTest?'← Dashboard':'← Màn hình chính';$('#character-error').textContent='';if(profile&&playingTest===creatorTest){creationClass=profile.classId;creationGender=profile.gender;$('#character-name').value=profile.name;}renderClassCards();}
 
-const OPENING_PAGES=[
- ['Suốt hàng thế kỷ, chiến kỳ của Tebacia tung bay trên những vùng đất chưa từng biết đến thất bại hay khuất phục.','Đoàn quân của đế chế đã chinh phạt biết bao vương quốc. Những bức tường thành sừng sững trường tồn qua bao thế hệ. Thần dân của đế chế từng tin rằng Tebacia sẽ vĩnh viễn trường tồn, cho đến tận cùng của thời gian.'],
- ['Thế rồi… từ bên ngoài thế giới mà nhân loại từng biết đến, một thứ gì đó đã xuất hiện.'],
- ['Không một lời tuyên chiến. Không một vương quốc nào đứng sau chúng. Và cũng chẳng một sinh linh nào có thể lý giải chúng thực sự là gì.'],
- ['Những pháo đài lần lượt thất thủ. Những đạo quân biến mất không dấu vết. Những con đường từng kết nối đế chế, nay chỉ còn dẫn lối cho cái chết.'],
- ['Giờ đây, tất cả những gì còn sót lại… là Solgaard.','Và trước cổng thành ấy, những người lính cuối cùng của Tebacia đang chờ đợi một số phận không thể tránh khỏi.']
-];
-function prepareOpeningUI(){if($('#opening-scene'))return;$('#exploration-field').insertAdjacentHTML('beforeend','<section id="opening-scene" class="opening-scene" role="dialog" aria-modal="true" aria-labelledby="opening-title" hidden><div class="opening-copy"><span class="eyebrow" id="opening-title">REMNANT OF THE EMPIRE · KHỞI NGUYÊN</span><div id="opening-text" aria-live="polite"></div></div><footer class="opening-footer"><span id="opening-progress" aria-label="Tiến trình câu chuyện"></span><button type="button" id="opening-next">Tiếp tục →</button></footer></section>');}
+const openingPages=$('#opening-pages').content.children;
+const openingScene=$('#opening-scene');
 function lockOpeningUI(locked){for(const selector of ['.app-navigation','.topbar','#test-session-bar','#battle-return-bar','.exploration-topline'])$(selector)?.toggleAttribute('inert',locked);document.body.classList.toggle('opening-active',locked);exploration.setStoryLocked(locked);}
-function renderOpening(){const index=profile.opening.index;$('#opening-text').innerHTML=OPENING_PAGES[index].map(text=>`<p>${escapeHTML(text)}</p>`).join('');$('#opening-progress').textContent=`${String(index+1).padStart(2,'0')} / 05`;$('#opening-next').textContent=index===4?'TIẾP TỤC →':'Tiếp tục →';$('#opening-next').focus();}
-function startOpening(){profile.world=globalThis.RemnantWorld.normalize(profile.world);profile.world.zoneId='solgaard';profile.world.positions.solgaard={x:52,y:20.3};profile.opening={completed:false,index:clamp(Math.floor(Number(profile.opening?.index)||0),0,4)};exploration.reset();menus.show('exploration');openingActive=true;lockOpeningUI(true);$('#opening-scene').hidden=false;renderOpening();saveProfile();}
-function advanceOpening(){if(!openingActive)return;if(profile.opening.index<4){profile.opening.index++;renderOpening();saveProfile();return;}profile.opening.completed=true;profile.opening.guide={};openingActive=false;tutorial.start();$('#opening-scene').hidden=true;lockOpeningUI(false);saveProfile();exploration.step(0);$('#exploration-field').focus();}
+function renderOpening(){
+ const index=profile.opening.index, page=openingPages[index].cloneNode(true);
+ const img=new Image(), art=$('#opening-art');
+ img.alt='';
+ // Keep the previous painting visible until the browser can draw its replacement.
+ img.onload=()=>{
+  if(!openingActive||profile.opening.index!==index)return;
+  const layer=document.createElement('div');
+  layer.className='opening-painting';
+  layer.dataset.page=index;
+  layer.append(img);
+  if(art.lastElementChild)art.replaceChildren(art.lastElementChild);
+  art.append(layer);
+  const previous=layer.previousElementSibling;
+  if(previous){
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)previous.remove();
+   else layer.addEventListener('animationend',()=>previous.remove(),{once:true});
+  }
+ };
+ img.onerror=()=>{if(openingActive&&profile.opening.index===index)art.replaceChildren();};
+ const source=page.querySelector('img');
+ img.src=source.getAttribute('src');
+ source.remove();
+ const next=openingPages[index+1];
+ if(next)new Image().src=next.querySelector('img').getAttribute('src');
+ const recruit=page.querySelector('[data-recruit]');
+ if(recruit)recruit.textContent=profile.name;
+ page.querySelector('h2').id='opening-title';
+ $('#opening-text').replaceChildren(page);
+ $('#opening-chapter').textContent='Khởi nguyên  ·  '+['I','II','III','IV','V'][index];
+ const progress=$('#opening-progress');
+ progress.setAttribute('aria-label',`Trang ${index+1} trên ${openingPages.length}`);
+ progress.innerHTML=Array.from(openingPages,(_,i)=>`<i class="${i===index?'current':i<index?'read':''}"></i>`).join('');
+ $('#opening-back').disabled=index===0;
+ $('#opening-next').textContent=next?'Tiếp tục':'Vào Solgaard';
+ $('.opening-reader').scrollTop=0;
+ $('#opening-next').focus({preventScroll:true});
+}
+function closeOpening(){
+ openingActive=false;openingScene.hidden=true;
+ $('#opening-art').replaceChildren();
+ lockOpeningUI(false);
+}
+function startOpening(){
+ profile.world=globalThis.RemnantWorld.normalize(profile.world);
+ profile.world.zoneId='solgaard';
+ profile.world.positions.solgaard={x:52,y:20.3};
+ profile.opening={completed:false,index:clamp(Math.floor(Number(profile.opening?.index)||0),0,openingPages.length-1)};
+ exploration.reset();menus.show('exploration');
+ openingActive=true;lockOpeningUI(true);openingScene.hidden=false;
+ renderOpening();saveProfile();
+}
+function advanceOpening(step=1){
+ if(!openingActive||updating)return;
+ const index=profile.opening.index+step;
+ if(index<0)return;
+ if(index<openingPages.length){
+  profile.opening.index=index;renderOpening();saveProfile();return;
+ }
+ profile.opening.completed=true;profile.opening.guide={};
+ closeOpening();tutorial.start();saveProfile();exploration.step(0);$('#exploration-field').focus();
+}
 function enterGame(nextProfile,{test=false}={}){if(test ? !testUnlocked||cloud?.active : !cloud?.active)return;const next=normalizeProfile(nextProfile,{test});if(!next)return;playingTest=test;creatorTest=test;profile=next;globalThis.RemnantBestiary.initialize(profile);tutorial.start();
  achievementBanners.reset(profile);
  // A solo dungeon resumes at its map on an ordinary login.
@@ -2602,7 +2869,7 @@ function drawRange(){
  ctx.save();ctx.strokeStyle='#9dffda';ctx.lineWidth=3;ctx.setLineDash([7,5]);ctx.beginPath();
  route.path.forEach((p,i)=>i?ctx.lineTo(p.x*S,p.y*S):ctx.moveTo(p.x*S,p.y*S));ctx.stroke();
  ctx.setLineDash([]);ctx.fillStyle='#124b40';ctx.beginPath();ctx.arc(end.x*S,end.y*S,9,0,2*Math.PI);ctx.fill();ctx.stroke();
- ctx.fillStyle='#ecffda';ctx.textAlign='center';ctx.font='bold 17px system-ui';ctx.strokeStyle='#10221e';ctx.lineWidth=5;
+ ctx.fillStyle='#ecffda';ctx.textAlign='center';ctx.font='bold 17px "Be Vietnam Pro",sans-serif';ctx.strokeStyle='#10221e';ctx.lineWidth=5;
  const label=pretty(route.length)+' m';ctx.strokeText(label,end.x*S,end.y*S-17);ctx.fillText(label,end.x*S,end.y*S-17);ctx.restore();
 }
 function drawCastRange(){if(!hero||turn!==hero?.id||busy||!mode)return;const skill=skillBy(mode);if(!skill)return;ctx.save();if(globalThis.RemnantWrathnar.drawChoice(ctx,hero,skill,pending,hover,S,combatContext)||globalThis.RemnantSamaira.drawChoice(ctx,hero,skill,pending,hover,S,combatContext)||globalThis.RemnantRobin.drawChoice(ctx,hero,skill,pending,hover,S,combatContext)||Y.drawChoice(ctx,hero,skill,pending,hover,S,combatContext)){ctx.restore();return;}if(skill.ownerId==='bruno')drawBrunoPreview(skill);if(mode==='move'&&nav){drawMoveOverlay(nav,hero.move);const point=pending?.point||hover;if(point){const route=pending?.route||routeTo(point);if(route){ctx.strokeStyle=route.length<=hero.move+.001?'#c4e7b7':'#e59d7c';ctx.lineWidth=3;ctx.setLineDash([7,6]);ctx.beginPath();route.path.forEach((node,index)=>index?ctx.lineTo(node.x*S,node.y*S):ctx.moveTo(node.x*S,node.y*S));ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(point.x*S,point.y*S,10,0,Math.PI*2);ctx.stroke();}}}else{if(skill.range>0){ctx.strokeStyle='#ffe3a8d9';ctx.lineWidth=2;ctx.setLineDash([10,5]);ctx.beginPath();const origin=Y.sourcePoint(hero,skill);ctx.arc(origin.x*S,origin.y*S,skill.range*S,0,Math.PI*2);ctx.fillStyle='#ffe4a510';ctx.fill();ctx.stroke();ctx.setLineDash([]);}if(skill.shape){const point=pending?.point||hover;if(point){const landing=skill.dash?(pending||dashChoice(skill,point)).point:hero,aim=pending?.aim||{x:point.x-hero.x,y:point.y-hero.y},a=Math.atan2(aim.y,aim.x);if(skill.dash){ctx.strokeStyle='#7fe1e0';ctx.beginPath();ctx.moveTo(hero.x*S,hero.y*S);ctx.lineTo(landing.x*S,landing.y*S);ctx.stroke();}ctx.translate(landing.x*S,landing.y*S);ctx.rotate(a);ctx.fillStyle='#e8a25d29';ctx.strokeStyle='#efc488';ctx.beginPath();if(skill.shape==='line')ctx.rect(0,-skill.width*S/2,(skill.returningBlade?C.bladeRange(hero,skill,point,combatContext):skill.psychicSever?dist(hero,point):skill.range)*S,skill.width*S);else{ctx.moveTo(0,0);ctx.arc(0,0,(skill.length||skill.range)*S,-skill.angle/2,skill.angle/2);ctx.closePath();}ctx.fill();ctx.stroke();}}else if(skill.dash){const aim=pending?.point||hover;if(aim){const choice=dashChoice(skill,aim);ctx.strokeStyle=choice.valid?'#c4e7b7':'#e59d7c';ctx.lineWidth=3;ctx.setLineDash([6,5]);ctx.beginPath();ctx.moveTo(hero.x*S,hero.y*S);ctx.lineTo(choice.point.x*S,choice.point.y*S);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(choice.point.x*S,choice.point.y*S,12,0,Math.PI*2);ctx.stroke();}}else if(skill.radius){const point=previewPoint(skill);if(point){ctx.fillStyle=skill.kind==='trap'?'#e3bf7433':'#e8a25d29';ctx.strokeStyle='#efc488';ctx.lineWidth=2;ctx.beginPath();ctx.arc(point.x*S,point.y*S,skill.radius*S,0,Math.PI*2);ctx.fill();ctx.stroke();}}else if(pending?.target&&pending.target!==hero){ctx.strokeStyle=pending.valid?'#e6c788':'#d58272';ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(hero.x*S,hero.y*S);ctx.lineTo(pending.target.x*S,pending.target.y*S);ctx.stroke();}}ctx.restore();}
@@ -2862,7 +3129,7 @@ $('#popover-target').addEventListener('click',event=>{const button=event.target.
 $('#open-battle-report').addEventListener('click',openBattleReport);
 $('#close-battle-report').addEventListener('click',()=>globalThis.RemnantUI.closeModal($('#battle-report')));
 $('#action-popover').addEventListener('click',event=>event.stopPropagation());$('#confirm').addEventListener('click',execute);$('#cancel').addEventListener('click',resetChoice);$('#end-turn').addEventListener('click',endTurn);$('#restart').addEventListener('click',restartBattle);$('#again').addEventListener('click',restartBattle);$('#next-battle').addEventListener('click',()=>encounterContext?.ranked?returnRanked():encounterContext?returnExploration():init());$('#speed').addEventListener('click',toggleSoloSpeed);$('#guide').addEventListener('click',()=>globalThis.RemnantUI.openModal($('#help'),$('#guide')));$('#close-help').addEventListener('click',()=>globalThis.RemnantUI.closeModal($('#help')));$('#start-help').addEventListener('click',()=>{globalThis.RemnantUI.closeModal($('#help'));});$('#character-menu').addEventListener('click',()=>showHome());$('#close-creator').addEventListener('click',()=>showHome(true));$('#open-tree').addEventListener('click',openTree);
-$('#character-form').addEventListener('submit',event=>{event.preventDefault();const name=normalizeName($('#character-name').value);if(!validName(name)){$('#character-error').textContent='Tên gồm 2–24 ký tự: chữ, số, dấu cách, gạch nối hoặc dấu nháy.';return;}if(creatorTest){const level=Number($('#test-creation-level').value);if(!T.validLevel(level)){$('#character-error').textContent=`Chọn cấp nguyên từ 1 đến ${R.MAX_LEVEL}.`;return;}creationTestLevel=level;if(testUnlocked)enterGame(testProfile(creationClass,name,creationGender),{test:true});return;}const level=1;enterGame({version:10,name,classId:creationClass,gender:creationGender,level,xp:0,ranks:{},inventoryVersion:1,gearCounts:{},loadout:[null,null,null,null],opening:{completed:false,index:0}});});$('#continue-character').addEventListener('click',startHomeSave);
+$('#character-form').addEventListener('submit',event=>{event.preventDefault();const name=normalizeName($('#character-name').value);if(!validName(name)){$('#character-error').textContent='Tên gồm 2–24 ký tự, có thể dùng chữ, số, dấu cách, gạch nối hoặc dấu nháy.';$('#character-name').focus();return;}if(creatorTest){const level=Number($('#test-creation-level').value);if(!T.validLevel(level)){$('#character-error').textContent=`Chọn cấp nguyên từ 1 đến ${R.MAX_LEVEL}.`;return;}creationTestLevel=level;if(testUnlocked)enterGame(testProfile(creationClass,name,creationGender),{test:true});return;}const level=1;enterGame({version:10,name,classId:creationClass,gender:creationGender,level,xp:0,ranks:{},inventoryVersion:1,gearCounts:{},loadout:[null,null,null,null],opening:{completed:false,index:0}});});$('#continue-character').addEventListener('click',startHomeSave);
 $('#new-character').addEventListener('click',showCreator);$('#game-home-button').addEventListener('click',()=>showHome());
 document.addEventListener('keydown',event=>{if(!hero||!$('#character-screen').hidden||$('#help').open||$('#audio-options').open||$('#battle-report').open||$('#journey-menu').open||activeView!=='battle'||['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;if(event.key==='Escape'){resetChoice();return;}if(event.key==='Enter'){if(document.activeElement.tagName==='BUTTON')return;event.preventDefault();if(pending&&!confirmOpen){confirmOpen=true;renderUI();}else execute();return;}if(event.code==='Space'&&document.activeElement.tagName!=='BUTTON'){event.preventDefault();endTurn();return;}if(event.key.toLowerCase()==='m')setMode('move');const skill=[...skills,...itemAbilities].find(item=>item?.key===event.key);if(skill)setMode(skill.id);});
 $('.combat-player-panel')?.addEventListener('scroll',hideEffectBubble,{passive:true});
@@ -2876,9 +3143,25 @@ $('#resume-battle').addEventListener('click',()=>{const next=resumeDestination()
 $('#explore-button')?.remove();$('#return-exploration').addEventListener('click',returnExploration);
 $('#leave-battle').addEventListener('click',leaveBattle);
 globalThis.RemnantGame={get arenaCamera(){return {...arenaCamera,limit:{...ARENA_PAN_LIMIT}};},get arena(){return A.get(arena.id);},navigate:next=>menus.show(next),exploration,launchEncounter,ranked:rankedUI,launchRanked};
-prepareOpeningUI();$('#opening-scene').addEventListener('click',advanceOpening);
-document.addEventListener('click',event=>{if(openingActive&&!$('#opening-scene').contains(event.target)){event.preventDefault();event.stopImmediatePropagation();}},true);
-document.addEventListener('keydown',event=>{if(!openingActive)return;event.preventDefault();event.stopImmediatePropagation();if(event.key==='Enter'||event.code==='Space'||event.key===' ')advanceOpening();else if(event.key==='Tab')$('#opening-next').focus();},true);
+openingScene.addEventListener('click',event=>{
+ if(event.target.closest('#opening-back'))advanceOpening(-1);
+ else if(!event.target.closest('.opening-footer')||event.target.closest('#opening-next'))advanceOpening();
+});
+document.addEventListener('click',event=>{if(openingActive&&!updating&&!openingScene.contains(event.target)){event.preventDefault();event.stopImmediatePropagation();}},true);
+document.addEventListener('keydown',event=>{
+ if(!openingActive||updating)return;
+ event.stopImmediatePropagation();
+ if(event.altKey||event.metaKey||event.ctrlKey)return;
+ if(!['ArrowLeft','ArrowRight','Enter',' ','Tab'].includes(event.key))return;
+ event.preventDefault();
+ if(event.key==='Tab'){
+  const back=$('#opening-back');
+  (!back.disabled&&document.activeElement!==back?back:$('#opening-next')).focus();
+ }else if(!event.repeat){
+  const backward=event.key==='ArrowLeft'||(event.key!=='ArrowRight'&&event.target.id==='opening-back');
+  advanceOpening(backward?-1:1);
+ }
+},true);
 const tutorial=globalThis.RemnantTutorial.create({
  state:()=>({
   profile,activeView,openingActive,battleTransition,partyFight,exploration,encounterContext,
@@ -2888,7 +3171,7 @@ const tutorial=globalThis.RemnantTutorial.create({
  }),
  save:saveProfile
 });
-renderClassCards();showHome();requestAnimationFrame(frame);globalThis.RemnantBoot?.ready();
+showHome();requestAnimationFrame(frame);globalThis.RemnantBoot?.ready();
 }
 function loadRemnantDependency(symbol,file,next){if(globalThis[symbol])return next();const loader=document.createElement('script');loader.src=file+'?v=0.54.1';loader.onload=next;document.head.append(loader);}
 loadRemnantDependency('RemnantCompanionGear','companion-gear.js',()=>loadRemnantDependency('RemnantIrisha','irisha.js',()=>loadRemnantDependency('RemnantCompanions','companions.js',()=>loadRemnantDependency('RemnantPsychic','psychic.js',()=>loadRemnantDependency('RemnantMind','mind.js',()=>loadRemnantDependency('RemnantBruno','bruno.js',()=>loadRemnantDependency('RemnantCarlia','carlia.js',()=>loadRemnantDependency('RemnantTide','tide.js',()=>loadRemnantDependency('RemnantRobin','robin.js',()=>loadRemnantDependency('RemnantMartial','martial.js',()=>loadRemnantDependency('RemnantCaster','caster.js',()=>loadRemnantDependency('RemnantTesting','testing.js',()=>loadRemnantDependency('RemnantWrathnar','wrathnar.js',()=>loadRemnantDependency('RemnantZagreus','zagreus.js',startRemnantGame))))))))))))));

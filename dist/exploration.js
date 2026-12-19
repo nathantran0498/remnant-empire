@@ -546,7 +546,7 @@ function create(bridge){
   const dt=(now-lastNow)/1000;lastNow=now;
   if(path.length||destination||zone?.flow)update(dt);
  });
- function frame(now){if(!visible){running=false;return;}if(root.RemnantMemories?.active){lastNow=now;requestAnimationFrame(frame);return;}const dt=Math.min(.08,Math.max(0,(now-lastNow)/1000));lastNow=now;update(dt);render(now,false);requestAnimationFrame(frame);}
+ function frame(now){if(!visible){running=false;return;}if(storyLocked||root.RemnantMemories?.active){lastNow=now;requestAnimationFrame(frame);return;}const dt=Math.min(.08,Math.max(0,(now-lastNow)/1000));lastNow=now;update(dt);render(now,false);requestAnimationFrame(frame);}
  function miniPoint(e,d){
   const {color,title,action}=pointInfo(e);
   return `<button type="button" class="mini-marker mini-questpoint" style="left:${e.x/d.width*100}%;top:${e.y/d.height*100}%;--pin-color:${color}" data-mini-point="${esc(e.id)}" data-tooltip-heading="${esc(title)}" data-tooltip="${esc(action)}" aria-label="${esc(title+' · '+action)}">${QUEST_PIN}</button>`;
@@ -667,13 +667,13 @@ function create(bridge){
   if(zone.id==='mawles'&&backdrop&&!still&&camera.x<36&&camera.y<18)art?.valleyFalls(g,now,weather?.lean);
   if(zone.tower){
    const active=zone.stage>zone.floor;
-   g.save();g.textAlign='center';g.font='bold .38px sans-serif';g.shadowColor='#021220';g.shadowBlur=6;
+   g.save();g.textAlign='center';g.font='bold .38px "Be Vietnam Pro",sans-serif';g.shadowColor='#021220';g.shadowBlur=6;
    if(active){g.fillStyle='#ffe2a1';g.fillText('✦  THỬ THÁCH HOÀN TẤT  ✦',12,8.93);}
    else for(const e of sceneEntities)if(e.members?.[0]?.type==='towerMirror'){
     g.save();g.translate(e.x,e.y);g.scale(1,.55);
     root.RemnantMirrorFX.aura(g,{x:0,y:0,hp:1},now);g.restore();
    }
-   g.font='bold .29px sans-serif';g.fillStyle='#e3faff';g.fillText(active?(state.collected.includes('tower-chest-'+zone.floor)?zone.floor===3?'Qua cổng để về Nam Thành Giao.':'Qua cổng để lên tầng tiếp theo.':'Mở rương riêng của bạn trước khi qua cổng.'):zone.subtitle,12,9.42);
+   g.font='bold .29px "Be Vietnam Pro",sans-serif';g.fillStyle='#e3faff';g.fillText(active?(state.collected.includes('tower-chest-'+zone.floor)?zone.floor===3?'Qua cổng để về Nam Thành Giao.':'Qua cổng để lên tầng tiếp theo.':'Mở rương riêng của bạn trước khi qua cổng.'):zone.subtitle,12,9.42);
    g.restore();
   }
   if(zone.flow)root.RemnantSewer.overlay(g,zone,now);

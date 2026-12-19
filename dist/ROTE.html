@@ -21,7 +21,7 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
  window.addEventListener('error',event=>{if(event.error||event.target?.matches?.('script[data-game-build],link[data-game-style]'))fail();},true);
 })();
 </script>
-<link rel="stylesheet" href="assets/style-1.5.263-7d49b9a1579d.css" data-game-style>
+<link rel="stylesheet" href="assets/style-1.5.263-7242122dde96.css" data-game-style>
 </head>
 <body>
 <div id="game-loader" role="status" aria-live="polite" aria-label="Đang tải Remnant of the Empire">
@@ -596,9 +596,64 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
 </dialog>
 <dialog id="help" class="game-modal" aria-labelledby="help-title" aria-describedby="help-description"><header class="help-header"><button type="button" class="close" id="close-help" aria-label="Đóng hướng dẫn">×</button><span class="eyebrow">CẨM NANG HÀNH TRÌNH</span><h2 id="help-title">Hướng dẫn</h2><p id="help-description">Chọn một mục để xem các thao tác quan trọng.</p></header><div class="help-layout"><nav class="help-tabs" role="tablist" aria-label="Mục hướng dẫn" aria-orientation="vertical"><button type="button" role="tab" id="help-tab-exploration" aria-controls="help-panel-exploration" aria-selected="true" tabindex="0" data-help-topic="exploration"><span aria-hidden="true">01</span><b>Thám hiểm</b></button><button type="button" role="tab" id="help-tab-combat" aria-controls="help-panel-combat" aria-selected="false" tabindex="-1" data-help-topic="combat"><span aria-hidden="true">02</span><b>Chiến đấu</b></button><button type="button" role="tab" id="help-tab-character" aria-controls="help-panel-character" aria-selected="false" tabindex="-1" data-help-topic="character"><span aria-hidden="true">03</span><b>Nhân vật & Kỹ năng</b></button><button type="button" role="tab" id="help-tab-companions" aria-controls="help-panel-companions" aria-selected="false" tabindex="-1" data-help-topic="companions"><span aria-hidden="true">04</span><b>Đồng Hành</b></button><button type="button" role="tab" id="help-tab-inventory" aria-controls="help-panel-inventory" aria-selected="false" tabindex="-1" data-help-topic="inventory"><span aria-hidden="true">05</span><b>Túi đồ & Chế tạo</b></button><button type="button" role="tab" id="help-tab-quests" aria-controls="help-panel-quests" aria-selected="false" tabindex="-1" data-help-topic="quests"><span aria-hidden="true">06</span><b>Nhiệm vụ</b></button></nav><div class="help-content"><section class="help-panel" id="help-panel-exploration" role="tabpanel" aria-labelledby="help-tab-exploration" tabindex="0"><span class="help-section-label">Thám hiểm</span><h3>Khám phá thế giới</h3><p class="help-intro">Di chuyển, gặp gỡ NPC và tìm những cuộc giao tranh.</p><ul><li><b>Di chuyển trên bản đồ</b><p>Bấm chuột trái vào điểm trống để nhân vật đi tới. Giữ chuột trái và kéo để xem bản đồ; rê sát viền màn hình cũng kéo camera.</p></li><li><b>Tương tác với thế giới</b><p>Bấm NPC để tới gần và trò chuyện, bấm tài nguyên để thu thập. Bấm nhóm địch để xem đối thủ rồi chọn Chiến đấu.</p></li><li><b>Tìm đường</b><p>Bấm M để mở hoặc đóng bản đồ nhỏ. Bấm dấu NPC hoặc cổng trên bản đồ nhỏ để đi tới đó. Khu vực mới mở khi đủ cấp.</p></li><li><b>Đi tiếp hành trình</b><p>Bấm cổng để chuyển khu vực. Khi mở trang quản lý, dùng nút Quay lại thám hiểm hoặc Quay lại trận chiến để tiếp tục nơi đang chơi.</p></li></ul><p class="help-note">Tiến trình tự lưu trên trình duyệt và thiết bị đang dùng. Chọn Tiếp tục ở màn hình mở game để chơi lại nhân vật đã lưu.</p></section><section class="help-panel" id="help-panel-combat" role="tabpanel" aria-labelledby="help-tab-combat" tabindex="0" hidden><span class="help-section-label">Chiến đấu</span><h3>Làm chủ lượt của bạn</h3><p class="help-intro">Viền sáng trên thanh chân dung đánh dấu người đang hành động.</p><ul><li><b>Thanh thao tác phía dưới</b><p>Ô 1 để di chuyển, ô 2 để đánh thường, ô 3–6 để dùng kỹ năng. Gắn thuốc từ Túi đồ trước trận để dùng ở ô 7, 8, 9 và 0.</p></li><li><b>Máu, Năng lượng và lượt</b><p>Hết Máu, bạn gục ngã. Đánh thường không tốn Năng lượng. Mỗi lượt có 1 Action (tròn xanh), 1 Bonus Action (thoi cam) và quãng đi riêng. Bạn có thể chia nhỏ quãng đi.</p></li><li><b>Xem mục tiêu</b><p>Chọn một nhân vật hoặc chân dung để xem Máu, hiệu ứng và chỉ số. Khi chọn địch, bảng còn hiển thị tỉ lệ đánh trúng. Nhấn × cạnh tên để trở về thông tin của bạn.</p></li><li><b>Tầm đánh và di chuyển</b><p>Vùng sáng cho biết tầm đánh và phạm vi ảnh hưởng. Nếu chọn mục tiêu hoặc vùng ngoài tầm, hãy xem quãng đường dự kiến. Khi đủ quãng đi và có đường hợp lệ, nhân vật tự tiến vào tầm rồi thi triển.</p></li><li><b>Xác nhận hành động</b><p>Chọn chiêu rồi chọn mục tiêu hoặc vị trí. Nếu chưa thấy ✓, chọn lại cùng mục tiêu hoặc vị trí. Nhấn ✓ để thực hiện, × để hủy. Số trên ô kỹ năng cho biết lượt hồi còn lại.</p></li><li><b>Kết thúc lượt</b><p>Nhấn Kết thúc lượt hoặc phím Space khi đã xong. Đấu trường và phụ bản tổ đội giới hạn 30 giây mỗi lượt người chơi. Tổ đội luôn chơi ở tốc độ ×1.</p></li></ul></section><section class="help-panel" id="help-panel-character" role="tabpanel" aria-labelledby="help-tab-character" tabindex="0" hidden><span class="help-section-label">Nhân vật & Kỹ năng</span><h3>Xây dựng nhân vật</h3><p class="help-intro">Theo dõi chỉ số, thay trang bị và phát triển bộ kỹ năng.</p><ul><li><b>Trang bị phù hợp</b><p>Trong Nhân vật, bấm một ô trang bị để xem các món phù hợp. Chọn món để xem thông tin và thay đổi chỉ số dự kiến, rồi bấm Trang bị.</p></li><li><b>Học và nâng bậc</b><p>Khởi đầu có 1 điểm kỹ năng; mỗi cấp thêm 1 điểm. Bấm dấu + để học hoặc nâng tối đa 5 bậc. Một số kỹ năng yêu cầu cấp nhân vật hoặc kỹ năng tiên quyết.</p></li><li><b>Chuẩn bị bộ kỹ năng</b><p>Cài tối đa 4 kỹ năng chủ động mang vào trận. Di chuyển và Đánh thường luôn có; kỹ năng bị động đã học tự áp dụng.</p></li><li><b>Đổi hướng phát triển</b><p>Các nút tròn cạnh điểm kỹ năng cho phép đổi class hoặc đặt lại điểm. Xem điều kiện và chi phí trong hộp xác nhận trước khi thực hiện.</p></li></ul></section><section class="help-panel" id="help-panel-companions" role="tabpanel" aria-labelledby="help-tab-companions" tabindex="0" hidden><span class="help-section-label">Đồng Hành</span><h3>Cùng nhau chiến đấu</h3><p class="help-intro">Đưa một Đồng Hành vào đội và xây dựng kỹ năng riêng cho họ.</p><ul><li><b>Chọn đội hình</b><p>Mở Đồng Hành, chọn Vào Đội để đưa nhân vật đã mở khóa vào đội. Chỉ có tối đa 1 Đồng Hành; họ xuất hiện trong combat, không đi theo ngoài bản đồ.</p></li><li><b>Học và cài kỹ năng</b><p>Bấm chân dung để xem chỉ số và bộ kỹ năng. Đồng Hành có điểm kỹ năng riêng và được cài tối đa 4 kỹ năng chủ động.</p></li><li><b>Điều khiển trong trận</b><p>Khi tới lượt Đồng Hành, bảng thông tin và kỹ năng bên phải chuyển sang nhân vật đó. Bạn chọn hành động cho họ như với nhân vật chính.</p></li><li><b>Tăng cấp</b><p>Đồng Hành trong đội nhận XP chiến đấu cùng người chơi, không nhận XP nhiệm vụ. Dùng Cuộn Sách Tri Thức bên dưới thanh XP để tăng XP cho Đồng Hành đang xem.</p></li></ul></section><section class="help-panel" id="help-panel-inventory" role="tabpanel" aria-labelledby="help-tab-inventory" tabindex="0" hidden><span class="help-section-label">Túi đồ & Chế tạo</span><h3>Chuẩn bị cho hành trình</h3><p class="help-intro">Quản lý vật phẩm, thuốc và nguyên liệu tại các NPC.</p><ul><li><b>Sắp xếp túi đồ</b><p>Dùng các nhóm vật phẩm để tìm trang bị, vật phẩm tiêu thụ, nguyên liệu hoặc vật phẩm nhiệm vụ. Rê chuột lên hình đại diện để xem thông tin.</p></li><li><b>Chuẩn bị thuốc</b><p>Chọn Mua/Bán tại Harrington ở Solgaard hoặc Tommo ở Arragona. Gắn thủ công vào 4 ô vật phẩm trong Túi đồ để dùng trong trận, theo tài nguyên và cấp yêu cầu của thuốc.</p></li><li><b>Hợp thành và chế tạo</b><p>Gặp Thợ rèn Arch, chọn Chế tạo. Tab Hợp thành nâng cấp nguyên liệu; tab Chế tạo cho chọn công thức và nguyên liệu. Xem trước tỉ lệ, kết quả và giá trên giao diện.</p></li><li><b>Cường hóa trang bị</b><p>Gặp Arch hoặc Mustafa, chọn Cường hóa để tăng trang bị tới +12 bằng Relz. Xem trước chỉ số, tỉ lệ thành công và phí trước khi thực hiện. Thất bại giữ nguyên cấp. Tab Chuyển dịch chuyển cấp sang một món cùng loại ở +0 với phí 1,000 Relz; nguồn từ +7 trở lên giảm 1 cấp khi chuyển, món nguồn trở về +0.</p></li><li><b>Dịch chuyển</b><p>Gặp Xa Phu để chọn điểm hồi thành hoặc trả phí đi tới trạm đã đủ cấp. Đá Hồi Thành chỉ dùng ngoài combat, tiêu hao một viên để trở về điểm đã chọn.</p></li></ul><h3>Nấu ăn và Chế thuốc</h3><p>Từ Lv15, nhận nhiệm vụ hướng dẫn của Đầu bếp Rémy hoặc Orton để mở Nấu ăn; gặp Harrington hoặc Tommo để mở Chế thuốc. Thu thập nguyên liệu khi thám hiểm và đánh quái, rồi chọn công thức tại NPC. Gắn thành phẩm vào bốn ô vật phẩm trong Túi đồ để dùng bằng Bonus Action. Ăn lại cùng món làm mới thời hạn, không cộng dồn.</p></section><section class="help-panel" id="help-panel-quests" role="tabpanel" aria-labelledby="help-tab-quests" tabindex="0" hidden><span class="help-section-label">Nhiệm vụ</span><h3>Theo dấu hành trình</h3><p class="help-intro">Nhận nhiệm vụ từ NPC và theo dõi mục tiêu trên bản đồ.</p><ul><li><b>Nhận nhiệm vụ</b><p>Dấu ! vàng là chính tuyến, ! xanh dương là phụ tuyến. Bấm NPC, chọn nhiệm vụ và Nhận nhiệm vụ. Một số nhiệm vụ yêu cầu hoàn thành tuyến trước hoặc đủ cấp.</p></li><li><b>Theo dõi mục tiêu</b><p>Trong trang Nhiệm vụ, bấm tên để xem yêu cầu và phần thưởng. Bấm nút gắn cờ để hiện mục tiêu trên map; mỗi loại gắn tối đa 1 nhiệm vụ.</p></li><li><b>Hoàn thành và trả thưởng</b><p>Dấu ? xám là đang làm; khi đủ mục tiêu, dấu ? đổi về màu của loại nhiệm vụ. Trở lại đúng NPC và chọn Trả nhiệm vụ để nhận thưởng, mở chặng tiếp theo.</p></li><li><b>Nhiệm vụ tuần hoàn</b><p>Từ Lv10, gặp Tu sĩ Von Schwarzer tại Solgaard để nhận nhiệm vụ hạ 10 quái trong nhóm 10 cấp của nhân vật. Nhóm cấp và phần thưởng được chốt khi nhận; trả nhiệm vụ trước khi nhận lượt mới.</p></li></ul></section></div></div><footer class="help-footer"><span>Remnant of the Empire</span><button type="button" class="primary" id="start-help">Đã hiểu</button></footer></dialog>
 <section class="character-screen" id="character-screen" aria-label="Tạo nhân vật">
-<div class="creator-wrap"><h1 class="creator-brand"><img class="game-logo" src="assets/remnant-logo.png?v=1.5.263" width="1774" height="887" alt="Remnant of the Empire — Đế Chế Hoang Tàn" decoding="async" fetchpriority="high"></h1><div class="eyebrow">KHỞI ĐẦU HÀNH TRÌNH</div><p class="creator-intro">Đặt tên, chọn class và xây dựng cách chiến đấu của riêng bạn.</p>
-<form id="character-form" novalidate><div class="creator-fields"><label>Tên nhân vật<input id="character-name" name="characterName" maxlength="24" placeholder="Nhập tên nhân vật" autocomplete="off" spellcheck="false" autocorrect="off" required></label><div class="creator-server-field" hidden></div></div>
-<div class="creator-grid"><div class="creator-selection"><div id="gender-choice" class="creator-gender" role="group" aria-label="Giới tính nhân vật"><span>GIỚI TÍNH</span><button type="button" data-gender="male" aria-pressed="true">Nam</button><button type="button" data-gender="female" aria-pressed="false">Nữ</button></div><div class="creator-heading">CHỌN CLASS <span>6 lối chơi · 6 cây kỹ năng</span></div><div class="class-grid" id="class-grid"></div><p id="character-error" role="alert"></p><div class="creator-actions"><button type="submit" class="primary" id="create-character">Bắt đầu hành trình →</button><button type="button" id="continue-character" hidden>Tiếp tục nhân vật đã lưu</button><button type="button" id="close-creator" hidden>Trở lại trận</button></div><small class="local-save-note">Nhân vật và tiến trình được lưu trên thiết bị này. Hành trình thường bắt đầu ở cấp 1.</small></div><aside class="class-preview" id="class-preview"></aside></div></form></div></section>
+<div class="creator-wrap">
+  <button type="button" id="close-creator" hidden>← Màn hình chính</button>
+  <div class="creation-scene">
+    <div id="creation-art" aria-hidden="true"></div>
+    <div class="creation-motes" aria-hidden="true"></div>
+    <div class="creation-caption" aria-live="polite" aria-atomic="true">
+      <div id="creation-role"></div>
+      <h2 id="creation-title"></h2>
+      <div class="creation-branches"></div>
+    </div>
+    <button type="button" class="creation-arrow" data-step="-1" aria-label="Lớp nhân vật trước"></button>
+    <button type="button" class="creation-arrow" data-step="1" aria-label="Lớp nhân vật tiếp theo"></button>
+  </div>
+  <form id="character-form" novalidate>
+    <h1 class="creation-heading">Tạo nhân vật</h1>
+    <div class="class-grid" id="class-grid" role="group" aria-label="Lớp nhân vật"></div>
+    <div id="gender-choice" role="group" aria-label="Giới tính nhân vật">
+      <button type="button" data-gender="male" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="15" r="6"/><path d="M13 11l8-8m-7 0h7v7"/></svg>Nam</button>
+      <button type="button" data-gender="female" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="6"/><path d="M12 14.5v8m-4-4h8"/></svg>Nữ</button>
+    </div>
+    <section id="class-preview" aria-label="Thông tin lớp nhân vật">
+      <p id="creation-summary"></p>
+      <div class="creation-tabs">
+        <button type="button" aria-controls="creation-stats" aria-pressed="true">Chỉ số</button>
+        <button type="button" aria-controls="creation-skills" aria-pressed="false">Kỹ năng</button>
+        <button type="button" id="open-creator-tree" aria-haspopup="dialog" aria-controls="creator-skill-preview"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 1l4 4-4 4-4-4ZM12 9v12M2 11l3-3 3 3-3 3ZM16 11l3-3 3 3-3 3ZM5 14v2l7 3 7-3v-2"/></svg>Cây kỹ năng</button>
+      </div>
+      <div id="creation-stats"></div>
+      <div id="creation-skills" hidden></div>
+    </section>
+    <div class="creation-submit">
+      <div class="creation-name">
+        <label for="character-name">Tên nhân vật</label>
+        <div class="creator-server-field" hidden></div>
+      </div>
+      <input id="character-name" name="characterName" maxlength="24" placeholder="Nhập tên từ 2 đến 24 ký tự" autocomplete="off" spellcheck="false" autocorrect="off" required aria-describedby="character-error">
+      <p id="character-error" role="alert"></p>
+      <button type="submit" class="primary" id="create-character">Bắt đầu hành trình</button>
+      <button type="button" id="continue-character" hidden>Tiếp tục nhân vật đã lưu</button>
+      <small class="local-save-note"></small>
+    </div>
+  </form>
+</div>
+<template id="creation-gallery">
+  <img alt="" data-art="fighter-female" src="assets/create-fighter-female.webp">
+  <img alt="" data-art="fighter-male" src="assets/create-fighter-male.webp">
+  <img alt="" data-art="paladin-female" src="assets/create-paladin-female.webp">
+  <img alt="" data-art="paladin-male" src="assets/create-paladin-male.webp">
+  <img alt="" data-art="ranger-female" src="assets/create-ranger-female.webp">
+  <img alt="" data-art="ranger-male" src="assets/create-ranger-male.webp">
+  <img alt="" data-art="rogue-female" src="assets/create-rogue-female.webp">
+  <img alt="" data-art="rogue-male" src="assets/create-rogue-male.webp">
+  <img alt="" data-art="warlock-female" src="assets/create-warlock-female.webp">
+  <img alt="" data-art="warlock-male" src="assets/create-warlock-male.webp">
+  <img alt="" data-art="wizard-female" src="assets/create-wizard-female.webp">
+  <img alt="" data-art="wizard-male" src="assets/create-wizard-male.webp">
+</template>
+</section>
 <div id="class-change-dialog" class="world-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="class-change-title" aria-describedby="class-change-description" hidden><div class="world-dialog class-change-dialog"><span class="eyebrow">PHÁT TRIỂN NHÂN VẬT</span><h2 id="class-change-title">Đổi class</h2><p id="class-change-current"></p><p id="class-change-description">Trang bị đang mặc được tháo về túi. Toàn bộ điểm kỹ năng được hoàn lại và các ô kỹ năng mang theo được xóa. Giữ nguyên cấp, XP, vật phẩm và tiến độ nhiệm vụ.</p><div id="class-change-grid" class="class-change-grid" aria-label="Chọn class mới"></div><div id="class-change-preview" class="class-change-preview" aria-live="polite"></div><p id="class-change-price"></p><div id="class-change-wallet" class="shop-wallet"></div><p id="class-change-error" class="skill-reset-error" role="status" aria-live="polite"></p><div class="world-dialog-actions"><button type="button" id="cancel-class-change">Hủy</button><button type="button" id="confirm-class-change" class="primary" disabled>Xác nhận đổi class</button></div></div></div>
 <div id="skill-reset-confirm" class="world-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="skill-reset-title" aria-describedby="skill-reset-description" hidden><div class="world-dialog"><span class="eyebrow">PHÁT TRIỂN NHÂN VẬT</span><h2 id="skill-reset-title">Đặt lại điểm kỹ năng?</h2><p id="skill-reset-description"></p><p>Toàn bộ kỹ năng đã học sẽ về bậc 0, kỹ năng mang theo được tháo để bạn học và chọn lại.</p><div id="skill-reset-wallet" class="shop-wallet"></div><p id="skill-reset-error" class="skill-reset-error" role="status" aria-live="polite"></p><div class="world-dialog-actions"><button type="button" id="cancel-skill-reset">Hủy</button><button type="button" id="confirm-skill-reset" class="primary">Đặt lại · 5,000 Relz</button></div></div></div>
 <div id="effect-bubble" class="effect-bubble" role="tooltip" hidden></div>
@@ -624,6 +679,52 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
  <source data-scene="combat-3" src="assets/music/combat-3.mp3">
  <source data-scene="dungeon" src="assets/music/dungeon.mp3">
  <source data-scene="arena" src="assets/music/arena.mp3">
+</template>
+<section id="opening-scene" class="opening-scene" role="dialog" aria-modal="true" aria-labelledby="opening-title" hidden>
+ <div id="opening-art" aria-hidden="true"></div>
+ <div class="opening-reader">
+  <div class="opening-copy" aria-live="polite" aria-atomic="true">
+   <span id="opening-chapter"></span>
+   <div id="opening-text"></div>
+  </div>
+  <footer class="opening-footer">
+   <button type="button" id="opening-back"><span aria-hidden="true">‹</span> Trở lại</button>
+   <div id="opening-progress" role="img"></div>
+   <button type="button" id="opening-next"></button>
+  </footer>
+ </div>
+</section>
+<template id="opening-pages">
+ <article>
+  <img src="assets/prologue-01.webp" alt="">
+  <h2>Những ngọn lửa Tebacia</h2>
+  <p>Thuở nhỏ, cứ đến chạng vạng, bạn lại trèo lên mái nhà đếm những ngọn lửa trên đường về kinh thành.</p>
+  <p>“Ở đây vẫn bình yên.” Cha bảo suốt mấy trăm năm, lính gác khắp đế chế vẫn gửi nhau lời nhắn ấy bằng lửa.</p>
+ </article>
+ <article>
+  <img src="assets/prologue-02.webp" alt="">
+  <h2>Đêm trời nứt đôi</h2>
+  <p>Đêm bạn trực gác lần đầu ở Solgaard, một vệt sáng xanh xé toạc bầu trời. Từ bên kia vết nứt, những bóng đen tràn xuống núi.</p>
+  <p>Bạn đếm theo thói quen cũ. Lần này, bạn đếm những ngọn lửa vừa tắt.</p>
+ </article>
+ <article>
+  <img src="assets/prologue-03.webp" alt="">
+  <h2>Chiếc yên trống</h2>
+  <p>Nửa đêm, tiếng vó ngựa dội lên từ con đường phía Tây. Lính gác reo mừng, kéo cổng đón đoàn viện binh.</p>
+  <p>Chỉ một con ngựa lao qua. Trên yên còn vắt mảnh chiến kỳ cháy dở của pháo đài cuối cùng ngoài thành.</p>
+ </article>
+ <article>
+  <img src="assets/prologue-04.webp" alt="">
+  <h2>Ánh đèn trong rừng</h2>
+  <p>Ở bìa rừng Irrawa, đoàn quân y khựng lại. Một con sói chắn ngang lối về. Người lính trên cáng thì thào. “Họ có thấy ta không?”</p>
+  <p>Cô gái đi đầu giơ đèn lên cao. Một lần. Hai lần. Rồi thêm lần nữa.</p>
+ </article>
+ <article>
+  <img src="assets/prologue-05.webp" alt="">
+  <h2>Cổng Tây chưa khép</h2>
+  <p>“Ba lần, thưa tướng quân. Họ vẫn còn sống!” Bạn vừa dứt lời, Cedric đã giơ tay ra hiệu cho lính gác dừng kéo xích.</p>
+  <p>“<span data-recruit></span>, lại đây. Ta cần người biết đường vào rừng. Ta sẽ giữ cổng mở cho đến khi các ngươi trở về.”</p>
+ </article>
 </template>
 <template id="duty-film">
  <img src="assets/duty-city.webp" alt=""><img src="assets/duty-stores.webp" alt=""><img src="assets/duty-forge.webp" alt="">
@@ -826,5 +927,5 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
  </div>
  <div class="film-line"><i></i></div>
 </dialog>
-<script defer src="assets/game-1.5.263-5f6d60ba9349.js" data-release="cd3ef28cd95132d0" data-game-build="1.5.263"></script>
+<script defer src="assets/game-1.5.263-83d9f53f7fcd.js" data-release="7ba36e090a712da1" data-game-build="1.5.263"></script>
 </body></html>

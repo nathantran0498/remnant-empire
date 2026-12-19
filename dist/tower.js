@@ -328,7 +328,7 @@ T.structure=function(g,u,t,time,S){
  const bar=y-S*(gate?2.2:2.64),w=100;
  g.fillStyle='#0a1421';g.fillRect(x-w/2-2,bar-2,w+4,12);
  root.RemnantUI.drawHealthBar(g,u,x-w/2,bar,w,7);
- g.font='bold 14px sans-serif';g.textAlign='center';g.shadowColor='#030914';g.shadowBlur=5;g.fillStyle='#fff4d3';
+ g.font='bold 14px "Be Vietnam Pro",sans-serif';g.textAlign='center';g.shadowColor='#030914';g.shadowBlur=5;g.fillStyle='#fff4d3';
  g.fillText(u.name+' · '+Math.ceil(u.hp),x,bar-7);
  if(t.i===1){
   g.fillStyle='#091525';g.fillRect(x-50,bar+11,100,6);g.fillStyle='#72f5ff';g.fillRect(x-50,bar+11,t.charge,6);
@@ -363,11 +363,11 @@ T.field=function(g,t,time,S){
   g.beginPath();g.arc(u.x,u.y,1.2,-Math.PI/2,(t.charge/50-.5)*Math.PI);g.strokeStyle='#b5ffff';g.lineWidth=.14;g.stroke();
  }
  for(const u of t.enemies)if(u.returns){
-  ring(g,u.x,u.y,.87,'#ffd389',.06);g.textAlign='center';g.font='bold .48px sans-serif';g.fillStyle='#ffdf98';
+  ring(g,u.x,u.y,.87,'#ffd389',.06);g.textAlign='center';g.font='bold .48px "Be Vietnam Pro",sans-serif';g.fillStyle='#ffdf98';
   g.fillText('Hồi sinh · '+(u.returns-t.round),u.x,u.y-1.25);
  }
  for(const u of t.held){
-  ring(g,u.x,u.y,.6,'#db97ff',.07);g.font='bold .45px sans-serif';g.fillStyle='#f7cfff';g.textAlign='center';g.fillText('Hồ Lô · '+(u.trappedUntil-t.round),u.x,u.y-.8);
+  ring(g,u.x,u.y,.6,'#db97ff',.07);g.font='bold .45px "Be Vietnam Pro",sans-serif';g.fillStyle='#f7cfff';g.textAlign='center';g.fillText('Hồ Lô · '+(u.trappedUntil-t.round),u.x,u.y-.8);
  }
  g.restore();
 };

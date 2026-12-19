@@ -456,23 +456,209 @@
     return {friends,refresh,show,drawFigure,toggleEquipment,openEquipment(id){const item=P.ownedItems(profile()).find(i=>i.id===id);if(!item)return;records.reset();slot=item.slot;itemId=id;show('character');},get view(){return view;},reset(){records.reset();slot='weapon';itemId=null;closeSkill();show('character');}};
   }
   function createCreatorPreview(){
-    if(!$('#creator-skill-preview'))document.body.insertAdjacentHTML('beforeend',`<div id="creator-skill-preview" class="world-modal-overlay creator-tree-overlay" role="dialog" aria-modal="true" aria-labelledby="creator-tree-title" hidden><section class="world-dialog creator-tree-dialog"><header class="creator-tree-header"><div id="creator-tree-identity"></div><button type="button" class="bubble-close" id="close-creator-tree" aria-label="Đóng xem trước cây kỹ năng">×</button></header><div class="creator-tree-toolbar"><p>Thử tự do bậc 1–5 · Chỉ số mẫu Lv1, chưa trang bị.</p><div><span id="creator-tree-points" aria-live="polite"></span><button type="button" id="reset-creator-tree">Đặt lại điểm mẫu</button></div></div><div class="creator-tree-body"><div class="creator-tree-scroll" tabindex="0" aria-label="Cây kỹ năng xem trước"><div id="creator-tree-canvas"><svg id="creator-tree-connections" aria-hidden="true"></svg><div id="creator-tree-tiers"></div></div></div><aside id="creator-tree-detail" class="creator-tree-detail" aria-label="Thông tin kỹ năng đang xem" tabindex="0"></aside></div><footer class="creator-tree-footer"><span>Điểm mẫu chỉ dùng để xem trước.</span><button type="button" id="done-creator-tree">Trở lại chọn class</button></footer></section></div>`);
-    const modal=$('#creator-skill-preview'),list=$('#creator-tree-tiers'),detail=$('#creator-tree-detail');let sample=null,selected=null,returnFocus=null;
-    const rank=id=>P.rankOf(sample,id);
-    function close(restore=true){if(modal.hidden)return;modal.hidden=true;$('.creator-wrap')?.removeAttribute('inert');root.RemnantUI.hideTooltip();if(restore&&returnFocus?.isConnected)returnFocus.focus();sample=null;selected=null;}
-    function points(){const total=Object.values(sample.ranks).reduce((n,r)=>n+r,0);$('#creator-tree-points').textContent=`Đã thử: ${total} điểm mẫu`;}
-    function drawConnections(){if(modal.hidden||!sample)return;const parent=$('#creator-tree-canvas'),r=parent.getBoundingClientRect(),svg=$('#creator-tree-connections'),paths=[];for(const node of P.nodesFor(sample.classId))for(const [required]of node.prereqs){const a=list.querySelector(`[data-preview-node="${required}"]`)?.getBoundingClientRect(),b=list.querySelector(`[data-preview-node="${node.id}"]`)?.getBoundingClientRect();if(!a||!b)continue;const x=a.left+a.width/2-r.left;paths.push(`<path d="M${x},${a.bottom-r.top}L${x},${b.top-r.top}" class="${rank(required)?'sample-path-learned':''}"/>`);}svg.setAttribute('viewBox',`0 0 ${Math.max(1,parent.clientWidth)} ${Math.max(1,parent.scrollHeight)}`);svg.innerHTML=paths.join('');}
-    function select(id){if(!sample)return;const basic=id==='attack',node=basic?R.basicAttack(sample.classId):P.nodesFor(sample.classId).find(n=>n.id===id);if(!node)return;selected=id;list.querySelectorAll('[data-preview-node]').forEach(card=>{const active=card.dataset.previewNode===id;card.classList.toggle('sample-selected',active);card.querySelector('[data-preview-skill]')?.setAttribute('aria-pressed',String(active));});const current=basic?1:Math.max(1,rank(id)),skill=basic?node:P.abilityFor(sample,id,current),stats=P.characterStats(sample);
-      detail.innerHTML=`<span class="eyebrow">${esc(sample.classId)} · ${basic?'ĐÒN ĐÁNH THƯỜNG':esc(node.branch)}</span><h3>${R.skillIconHTML(skill)} ${esc(node.name)}</h3><div class="skill-detail-meta">${basic?'Sẵn có · Không nâng cấp':`Bậc mẫu ${rank(id)}/5 · Yêu cầu Lv.${P.skillRankLevel(node,current)}`}</div>${R.skillMetaHTML(skill)}<div class="skill-current"><span class="detail-label">${basic?'ĐÒN ĐÁNH THƯỜNG':`XEM BẬC ${current}`}</span>${R.skillBodyHTML(skill,stats)}</div>${!basic&&current<5?`<div class="skill-next"><span class="detail-label">BẬC ${current+1} · Lv.${P.skillRankLevel(node,current+1)}</span>${R.skillBodyHTML(P.abilityFor(sample,id,current+1),stats)}</div>`:''}${!basic?`<div class="skill-prereqs"><span class="detail-label">ĐIỀU KIỆN HỌC TRONG GAME</span>${node.prereqs.length?node.prereqs.map(([required,n])=>`<p>${esc(P.nodesFor(sample.classId).find(s=>s.id===required).name)} bậc ${n}</p>`).join(''):'<p>Không yêu cầu kỹ năng trước.</p>'}</div>`:''}`;detail.scrollTop=0;
+    document.body.insertAdjacentHTML('beforeend',`
+      <div id="creator-skill-preview" class="world-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="creator-tree-title" hidden>
+        <section class="creator-tree-dialog">
+          <header class="creator-tree-header">
+            <div id="creator-tree-identity"></div>
+            <div class="sample-summary">
+              <span id="creator-tree-points" aria-live="polite"></span>
+              <button type="button" id="reset-creator-tree" aria-label="Đặt lại điểm mẫu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6v6h6M4 12a8 8 0 1 1 2 5"/></svg>Đặt lại</button>
+            </div>
+            <button type="button" id="close-creator-tree" aria-label="Đóng xem trước cây kỹ năng">×</button>
+          </header>
+          <div class="creator-tree-body">
+            <div class="sample-map">
+              <div class="sample-key"><span><i></i>Điều kiện học</span><span><b>P</b>Bị động</span><span><i></i>Đã thử</span></div>
+              <div class="creator-tree-scroll" tabindex="0" aria-label="Cây kỹ năng xem trước"><div id="creator-tree-tiers"></div></div>
+            </div>
+            <aside id="creator-tree-detail" aria-label="Thông tin kỹ năng">
+              <div class="sample-heading-row">
+                <div id="sample-heading" aria-live="polite"></div>
+                <button type="button" id="sample-expand" aria-label="Mở rộng chi tiết" aria-expanded="false" aria-controls="sample-description">
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 14l6-6 6 6M4 8l6-6 6 6"/></svg>
+                </button>
+              </div>
+              <div id="sample-controls" role="group" aria-label="Chọn bậc thử">
+                <button type="button" data-change="-1" aria-label="Giảm một bậc">−</button>
+                ${[1,2,3,4,5].map(r=>`<button type="button" data-set-rank="${r}" aria-label="Thử bậc ${r}">${r}</button>`).join('')}
+                <button type="button" data-change="1" aria-label="Tăng một bậc">+</button>
+              </div>
+              <div id="sample-description" tabindex="0"></div>
+            </aside>
+          </div>
+          <footer class="creator-tree-footer">
+            <span>Nhân vật mẫu Lv.1 · Chưa trang bị · Điểm thử không được lưu</span>
+            <button type="button" id="done-creator-tree">Trở lại chọn class</button>
+          </footer>
+        </section>
+      </div>`);
+    const modal=$('#creator-skill-preview'),list=$('#creator-tree-tiers'),controls=$('#sample-controls');
+    const description=$('#sample-description'),scroll=modal.querySelector('.creator-tree-scroll');
+    let sample=null,selected=null,returnFocus=null;
+    const expand=$('#sample-expand');
+    let hoverTimer;
+    function expandDetail(on){
+      expand.setAttribute('aria-expanded',String(on));
+      expand.setAttribute('aria-label',on?'Thu gọn chi tiết':'Mở rộng chi tiết');
+      modal.classList.toggle('sample-expanded',on);
     }
-    function card(node,basic=false){const r=basic?0:rank(node.id);return `<article class="sample-skill-card ${r?'sample-learned':''}" data-preview-node="${node.id}" style="grid-column:${basic||node.column===null?'1 / -1':node.column+1}"><button type="button" class="sample-skill-inspect" data-preview-skill="${node.id}" aria-pressed="false"><span class="sample-skill-icon">${R.skillIconHTML(node)}</span><span><b>${esc(node.name)}</b><small>${basic?'Đòn đánh thường':node.activation==='passive'?'Bị động':node.type==='bonus'?'Bonus Action':'Action'}</small></span></button>${basic?'<span class="sample-basic-label">SẴN CÓ · KHÔNG NÂNG CẤP</span>':`<div class="sample-rank-controls"><button type="button" data-preview-decrease="${node.id}" aria-label="Giảm bậc mẫu ${esc(node.name)}" ${r?'':'disabled'}>−</button><span data-preview-rank="${node.id}" aria-live="polite">${r}/5</span><button type="button" data-preview-increase="${node.id}" aria-label="Tăng bậc mẫu ${esc(node.name)}" ${r>=5?'disabled':''}>+</button></div>`}</article>`;}
-    function render(){const nodes=P.nodesFor(sample.classId);list.innerHTML=`<section class="sample-tier"><h3>GỐC</h3><div class="sample-tier-nodes">${card(R.basicAttack(sample.classId),true)}</div></section>`+[...new Set(nodes.map(n=>n.level))].sort((a,b)=>a-b).map(level=>`<section class="sample-tier"><h3>LV.${level}</h3><div class="sample-tier-nodes">${nodes.filter(n=>n.level===level).map(n=>card(n)).join('')}</div></section>`).join('');points();select(selected||nodes[0].id);requestAnimationFrame(drawConnections);}
-    function adjust(id,delta){const node=P.nodesFor(sample.classId).find(n=>n.id===id);if(!node)return;const next=Math.max(0,Math.min(5,rank(id)+delta));if(next===rank(id))return;if(next)sample.ranks[id]=next;else delete sample.ranks[id];const card=list.querySelector(`[data-preview-node="${id}"]`);card.classList.toggle('sample-learned',next>0);card.querySelector('[data-preview-rank]').textContent=`${next}/5`;card.querySelector('[data-preview-decrease]').disabled=next===0;card.querySelector('[data-preview-increase]').disabled=next===5;points();select(id);requestAnimationFrame(drawConnections);}
-    list.addEventListener('click',event=>{if(!sample)return;const plus=event.target.closest('[data-preview-increase]'),minus=event.target.closest('[data-preview-decrease]'),inspect=event.target.closest('[data-preview-skill]');if(plus)adjust(plus.dataset.previewIncrease,1);else if(minus)adjust(minus.dataset.previewDecrease,-1);else if(inspect)select(inspect.dataset.previewSkill);});
-    list.addEventListener('mouseover',event=>{const button=event.target.closest('[data-preview-skill]');if(button&&!button.contains(event.relatedTarget)&&selected!==button.dataset.previewSkill)select(button.dataset.previewSkill);});list.addEventListener('focusin',event=>{const button=event.target.closest('[data-preview-skill]');if(button&&selected!==button.dataset.previewSkill)select(button.dataset.previewSkill);});
-    $('#close-creator-tree').onclick=()=>close();$('#done-creator-tree').onclick=()=>close();$('#reset-creator-tree').onclick=()=>{if(!sample)return;sample.ranks={};const scroll=modal.querySelector('.creator-tree-scroll'),top=scroll.scrollTop;render();scroll.scrollTop=top;$('#reset-creator-tree').focus();};modal.addEventListener('click',event=>{if(event.target===modal)close();});
-    document.addEventListener('keydown',event=>{if(modal.hidden||event.key!=='Tab')return;const controls=[...modal.querySelectorAll('button:not([disabled]),[tabindex="0"]')].filter(el=>!el.closest('[hidden]')),first=controls[0],last=controls.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}},true);addEventListener('resize',drawConnections);root.RemnantUI.registerPopup('creator-skill-preview',close);
-    return {open({classId,gender},trigger){if(!R.CLASSES[classId])return;sample={classId,gender,level:1,ranks:{},equipment:{},gearCounts:{},loadout:[null,null,null,null],inventoryVersion:1};selected=null;returnFocus=trigger||document.activeElement;root.RemnantUI.announcePopup('creator-skill-preview');$('#creator-tree-identity').innerHTML=`${root.RemnantActors?.portraitHTML({classId,gender})||''}<div><span class="eyebrow">XEM TRƯỚC CLASS</span><h2 id="creator-tree-title">Cây kỹ năng ${esc(classId)}</h2></div>`;modal.hidden=false;$('.creator-wrap')?.setAttribute('inert','');render();modal.querySelector('.creator-tree-scroll').scrollTop=0;$('#close-creator-tree').focus();},close};
+    expand.onclick=()=>expandDetail(!modal.classList.contains('sample-expanded'));
+    const rank=id=>P.rankOf(sample,id);
+    const nodeFor=id=>id==='attack'?R.basicAttack(sample.classId):P.nodesFor(sample.classId).find(n=>n.id===id);
+    const buttonFor=id=>list.querySelector(`[data-preview-skill="${id}"]`);
+
+    function close(restore=true){
+      if(modal.hidden)return;
+      clearTimeout(hoverTimer);
+      expandDetail(false);
+      modal.hidden=true;
+      $('.creator-wrap').removeAttribute('inert');
+      root.RemnantUI.hideTooltip();
+      if(restore&&returnFocus?.isConnected)returnFocus.focus();
+      sample=selected=returnFocus=null;
+    }
+    function card(node){
+      const basic=node.id==='attack',passive=node.activation==='passive';
+      const kind=basic?'Đánh thường':passive?'Bị động':node.type==='bonus'?'Bonus Action':'Action';
+      return `<button type="button" class="sample-node" data-preview-skill="${node.id}" aria-pressed="false">
+        <span class="sample-icon">${R.skillIconHTML(node)}${passive?'<i aria-label="Bị động">P</i>':''}</span>
+        <span class="sample-copy"><strong>${esc(node.name)}</strong>
+          <small>${basic?'Có sẵn':'Lv.'+node.level}<span> · ${kind}</span></small></span>
+        <span class="sample-rank"></span>
+      </button>`;
+    }
+    function drawTree(){
+      // The two prerequisite chains flank skills learned by level alone.
+      const lanes=[[],[R.basicAttack(sample.classId)],[]];
+      for(const node of P.nodesFor(sample.classId))lanes[node.column===null?1:node.column*2].push(node);
+      list.innerHTML=lanes.map(lane=>`<div class="sample-lane">${lane.map(card).join('')}</div>`).join('');
+    }
+    function updateTree(){
+      const total=Object.values(sample.ranks).reduce((sum,value)=>sum+value,0);
+      $('#creator-tree-points').textContent=total+' điểm thử';
+      $('#reset-creator-tree').disabled=!total;
+      for(const node of P.nodesFor(sample.classId)){
+        const el=buttonFor(node.id),value=rank(node.id);
+        el.classList.toggle('sample-learned',value>0);
+        el.querySelector('.sample-rank').textContent=value?value+'/5':'';
+        el.classList.toggle('sample-linked',node.prereqs.length>0);
+        el.classList.toggle('sample-ready',node.prereqs.length>0&&node.prereqs.every(([id,n])=>rank(id)>=n));
+      }
+    }
+    function showSkill(id){
+      if(!sample)return;
+      const node=nodeFor(id);
+      if(!node)return;
+      if(selected)buttonFor(selected).setAttribute('aria-pressed','false');
+      selected=id;
+      buttonFor(id).setAttribute('aria-pressed','true');
+      const basic=id==='attack',value=basic?0:rank(id),current=value||1;
+      const skill=basic?node:P.abilityFor(sample,id,current);
+      const stats=P.characterStats(sample);
+      $('#sample-heading').innerHTML=`
+        <span class="sample-icon">${R.skillIconHTML(skill)}</span>
+        <div><small>${basic?'Đòn đánh thường':esc(node.branch)+' · Lv.'+node.level}</small>
+        <h3>${esc(node.name)}</h3></div>
+        <span class="sample-count">${basic?'Có sẵn':value?'Bậc '+value+'/5':'Chưa thử'}</span>`;
+      controls.hidden=basic;
+      if(!basic){
+        for(const button of controls.querySelectorAll('[data-set-rank]')){
+          const r=Number(button.dataset.setRank);
+          button.setAttribute('aria-pressed',String(r===value));
+          button.classList.toggle('sample-filled',r<=value);
+        }
+        controls.firstElementChild.disabled=!value;
+        controls.lastElementChild.disabled=value===5;
+      }
+      const describe=(s,r,next=false)=>`<section class="sample-effect">
+        <h4>${basic?'Đánh thường':(next?'Bậc tiếp theo · ':value?'':'Xem trước · ')+'Bậc '+r}
+          ${basic?'<span>Không nâng cấp</span>':`<span>Lv.${P.skillRankLevel(node,r)}</span>`}</h4>
+        ${R.skillMetaHTML(s)}${R.skillBodyHTML(s,stats)}</section>`;
+      description.innerHTML=describe(skill,current)+
+        (!basic&&current<5?describe(P.abilityFor(sample,id,current+1),current+1,true):'')+
+        (basic?'':`<section class="sample-requirements"><h4>Điều kiện học</h4>
+          ${node.prereqs.length?node.prereqs.map(([required,n])=>`<button type="button" data-required="${required}">
+            ${esc(nodeFor(required).name)} · Bậc ${n} <span>↗</span></button>`).join(''):'<p>Không cần học kỹ năng trước.</p>'}</section>`);
+      description.scrollTop=0;
+    }
+    function setRank(value){
+      if(!sample||selected==='attack')return;
+      const next=Math.max(0,Math.min(5,value));
+      if(next)sample.ranks[selected]=next;
+      else delete sample.ranks[selected];
+      updateTree();
+      showSkill(selected);
+    }
+    controls.onclick=event=>{
+      const button=event.target.closest('button');
+      if(!button||button.disabled)return;
+      setRank(button.dataset.setRank?Number(button.dataset.setRank):rank(selected)+Number(button.dataset.change));
+      if(button.disabled)controls.querySelector('[aria-pressed=true], [data-set-rank="1"]:not(.sample-filled)')?.focus({preventScroll:true});
+    };
+    function inspect(event){
+      clearTimeout(hoverTimer);
+      const button=event.target.closest('[data-preview-skill]');
+      if(button&&selected!==button.dataset.previewSkill)showSkill(button.dataset.previewSkill);
+    }
+    // Allow time to cross another node on the way to the rank controls.
+    list.addEventListener('pointerover',event=>{
+      const button=event.target.closest('[data-preview-skill]');
+      if(event.pointerType==='mouse'&&button&&!button.contains(event.relatedTarget)){
+        clearTimeout(hoverTimer);
+        hoverTimer=setTimeout(()=>inspect(event),250);
+      }
+    });
+    list.addEventListener('pointerout',event=>{
+      const button=event.target.closest('[data-preview-skill]');
+      if(button&&!button.contains(event.relatedTarget))clearTimeout(hoverTimer);
+    });
+    list.addEventListener('click',inspect);
+    list.addEventListener('focusin',inspect);
+    description.onclick=event=>{
+      const link=event.target.closest('[data-required]');
+      if(!link)return;
+      expandDetail(false);
+      const button=buttonFor(link.dataset.required);
+      showSkill(link.dataset.required);
+      button.focus({preventScroll:true});
+      button.scrollIntoView({block:'nearest'});
+    };
+    $('#reset-creator-tree').onclick=()=>{
+      sample.ranks={};
+      updateTree();
+      showSkill(selected);
+      expandDetail(false);
+      buttonFor(selected).focus({preventScroll:true});
+    };
+    $('#close-creator-tree').onclick=()=>close();
+    $('#done-creator-tree').onclick=()=>close();
+    modal.addEventListener('click',event=>{if(event.target===modal)close();});
+    modal.addEventListener('keydown',event=>{
+      if(event.key!=='Tab')return;
+      const items=[...modal.querySelectorAll('button:not(:disabled),[tabindex="0"]')].filter(el=>el.getClientRects().length);
+      const from=event.shiftKey?items[0]:items.at(-1);
+      if(document.activeElement===from){event.preventDefault();(event.shiftKey?items.at(-1):items[0]).focus();}
+    });
+    root.RemnantUI.registerPopup('creator-skill-preview',close);
+    return {open({classId,gender},trigger){
+      const cls=R.CLASSES[classId];
+      if(!cls)return;
+      sample={classId,gender,level:1,ranks:{},equipment:{},gearCounts:{},loadout:[null,null,null,null],inventoryVersion:1};
+      selected=null;
+      returnFocus=trigger||document.activeElement;
+      root.RemnantUI.announcePopup('creator-skill-preview');
+      const picture=$('#creation-gallery').content.querySelector(`[data-art="${classId.toLowerCase()}-${gender}"]`);
+      $('#creator-tree-identity').innerHTML=`<div><small>Xem trước · ${esc(cls.role)}</small><h2 id="creator-tree-title">Cây kỹ năng <span>${esc(classId)}</span></h2></div>`;
+      if(picture)$('#creator-tree-identity').prepend(picture.cloneNode());
+      modal.hidden=false;
+      $('.creator-wrap').setAttribute('inert','');
+      drawTree();
+      updateTree();
+      showSkill(P.nodesFor(classId)[0].id);
+      scroll.scrollTop=0;
+      $('#close-creator-tree').focus();
+    },close};
   }
   root.RemnantMenus={createMenus,createCreatorPreview};
 })(globalThis);
