@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {model,plain} from './model.mjs';
 import {runtimeFiles} from './runtime-assets.mjs';
-const {I,Party,V,TowerFX,TowerMotion,MirrorFX,ClassMotion,Art,Tower:t,W,R,N,A,C,K,Q,T,P,CP}=model(),z=W.ZONES[t.id],d=z.dungeon;
+const {Balance,I,Party,V,TowerFX,TowerMotion,MirrorFX,ClassMotion,Art,Tower:t,W,R,N,A,C,K,Q,T,P,CP}=model(),z=W.ZONES[t.id],d=z.dungeon;
 assert.equal(d.minLevel,70);
 assert.equal(d.entryNpc,'volta');
 assert.equal(d.total,4);
@@ -9,6 +9,45 @@ assert.equal(Q.materialSellPrice(t.token),0);
 assert.equal(I.get('material:'+t.token).file,'material-tower-token.webp');
 assert.ok(runtimeFiles().includes('assets/'+I.get('material:'+t.token).file));
 assert.deepEqual(plain(t.names),['Tầng 1','Tầng 2','Tầng 3','Tầng 4']);
+// The Developer roster is the union of all native lineups, independent of the initial roll.
+{
+ const expected=new Set(),towerCells=new Set();
+ assert.ok(runtimeFiles().includes('assets/skill-tower.webp'));
+ for(let seed=0;seed<3;seed++)for(let size=1;size<=5;size++)
+  for(const stage of [2,3])for(const type of t.group(seed,stage,size))expected.add('m/'+type);
+ const ids=Balance.regions.get(t.id).ids;
+ assert.equal(expected.size,8);
+ assert.deepEqual([...ids].sort(),[...expected].sort());
+ assert.equal(new Set([...ids].map(key=>Balance.actors.get(key).name)).size,ids.size);
+ for(const type of t.pool){
+  assert.ok(!ids.has('m/'+type));
+  assert.ok(Balance.actors.has('m/'+type));
+ }
+ for(const key of ids){
+  const a=Balance.actors.get(key);
+  assert.deepEqual([a.min,a.max],[d.minLevel,R.MAX_LEVEL]);
+  const stats=Balance.preview(a,75,{'base.health':a.base.health+100});
+  assert.equal(stats.health,Balance.preview(a,75,{}).health+100);
+  if(key==='m/towerMirror'){
+   assert.equal(a.skills.length,0);
+   assert.ok(!('innerPower' in a.base));
+   continue;
+  }
+  const kit=N.kit(stats);
+  assert.deepEqual(plain(a.skills.map(s=>s.id)),plain(kit.map(s=>s.id)));
+  for(const [i,s] of a.skills.entries()){
+   const preview=Balance.previewSkill(s,1,stats,{});
+   assert.equal(preview.id,s.id);
+   const art=kit[i].art;
+   assert.equal(art.file,'skill-tower.webp');
+   assert.ok(art.index>=0&&art.index<art.cols*art.rows);
+   towerCells.add(art.index);
+   for(const skill of [kit[i],s.raw(1),preview])
+    assert.ok(R.skillIconHTML(skill).includes('data-skill-art="tower-'+art.index+'"'),key+' '+s.id);
+  }
+ }
+ assert.equal(towerCells.size,21);
+}
 // Every front-view cell must have a usable eye socket. A rear pose has no visible eyes.
 for(const classId of Art.CLASS_ROWS)for(const gender of ['male','female']){
  const unit={classId,gender,mirror:true};
@@ -117,30 +156,46 @@ assert(Rogue.evasion>Ranger.evasion&&Rogue.agility>Ranger.agility);
 assert(Ranger.accuracy>Fighter.accuracy);
 assert(Warlock.innerPower>Warlock.strength&&Warlock.strength>1);
 assert(Wizard.innerPower>Warlock.innerPower&&Wizard.armor<Warlock.armor);
-// Compare effective in-battle stats, including world pack, level and party modifiers.
-for(const level of new Set([70,76,R.MAX_LEVEL])){
- const previous=new Map();
- for(let n=1;n<=5;n++){
-  function boss(type,count){
-   const stats=W.enemyStats({type,level},0,count);
-   if(n>1)Party.scaleStats(stats,n,true);
-   const hp=stats.health,power=stats.strength*stats.damageScale;
-   assert.equal(hp,stats.hp);
-   if(n>1){
-    const before=previous.get(type);
-    assert(hp>before.hp&&power>before.power);
-    assert(hp/n<before.hp/(n-1),type+' HP per player must decrease as the party grows');
+// The 56/44 budget is a native default. The Dashboard can tune each twin separately.
+// Exercise party scaling for both snapshots and compare live stats with the editor.
+function checkBossScaling(native){
+ for(const level of new Set([70,76,R.MAX_LEVEL])){
+  const previous=new Map();
+  for(let n=1;n<=5;n++){
+   function boss(type,count){
+    const stats=W.enemyStats({type,level},0,count);
+    if(!native){
+     const preview=Balance.preview(Balance.actors.get('m/'+type),level);
+     assert.equal(stats.strength,preview.strength);
+     assert.equal(W.enemyStats({type,level}).health,preview.health);
+    }
+    if(n>1)Party.scaleStats(stats,n,true);
+    const hp=stats.health,power=stats.strength*stats.damageScale;
+    assert.equal(hp,stats.hp);
+    if(n>1){
+     const before=previous.get(type);
+     assert(hp>before.hp&&power>before.power);
+     assert(hp/n<before.hp/(n-1),type+' HP per player must decrease as the party grows');
+    }
+    previous.set(type,{hp,power});
+    return {hp,power};
    }
-   previous.set(type,{hp,power});
-   return {hp,power};
-  }
-  const gold=boss('goldHorn',2),silver=boss('silverHorn',2),keeper=boss('towerKeeper',3);
-  for(const stat of ['hp','power']){
-   const sum=gold[stat]+silver[stat];
-   assert(Math.abs(gold[stat]/sum-.56)<.005);
-   if(n===1)assert(Math.abs(sum/keeper[stat]-1)<.005);
+   const gold=boss('goldHorn',2),silver=boss('silverHorn',2),keeper=boss('towerKeeper',3);
+   if(native)for(const stat of ['hp','power']){
+    const sum=gold[stat]+silver[stat];
+    assert(Math.abs(gold[stat]/sum-.56)<.005);
+    if(n===1)assert(Math.abs(sum/keeper[stat]-1)<.005);
+   }
   }
  }
+}
+checkBossScaling(false);
+const live=Balance.current;
+try{
+ Balance.pin({revision:0,values:{}});
+ checkBossScaling(true);
+}finally{
+ Balance.pin(live);
 }
 // A newly thrown rope cannot stun on its own hit. Subsequent hits can.
 {

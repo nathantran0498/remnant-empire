@@ -85,7 +85,7 @@ function create({cloud,create:play,resume}){
  }
  function drawList(){
   const list=entities().filter(a=>root.RemnantUI.fold(a.name).includes(root.RemnantUI.fold(search)));
-  $('#dev-roster').innerHTML=list.map(a=>`<button data-actor="${a.key}" aria-pressed="${a===actor}"><i>${portrait(a)}</i><span>${esc(a.name)}<small>${a.skills.length} kỹ năng${type==='m'?' · Lv.'+a.min+(a.max>a.min?'–'+a.max:''):''}</small></span></button>`).join('')||'<p>Không có kết quả.</p>';
+  $('#dev-roster').innerHTML=list.map(a=>`<button data-actor="${a.key}" aria-pressed="${a===actor}"><i>${portrait(a)}</i><span>${esc(a.name)}<small>${a.skills.length?a.skills.length+' kỹ năng':'Sao chép kỹ năng'}${type==='m'?' · Lv.'+a.min+(a.max>a.min?'–'+a.max:''):''}</small></span></button>`).join('')||'<p>Không có kết quả.</p>';
  }
  function sidebar(){
   $('#dev-branch').innerHTML=Object.entries(categories).map(([key,name])=>`<button data-type="${key}" aria-pressed="${key===type}">${name}</button>`).join('');
@@ -94,7 +94,9 @@ function create({cloud,create:play,resume}){
  }
  function drawStats(){
   const a=actor;
-  return `<div class="dev-section"><div><h3>Chỉ số cơ bản</h3><small>${type==='m'?'Quái đơn lẻ · Mặc định hiển thị mức tăng của cấp đầu. Mức tăng tự đặt áp dụng đều mỗi cấp.':'Chưa tính trang bị và nội tại đã học.'}</small></div>
+  const hint=a.key==='m/towerMirror'?'Chỉ số chung trước khi áp dụng hệ số từng class. Sức Mạnh gốc dùng để tính cả Sức Mạnh và Nội Lực. Bản Ngã sao chép kỹ năng người chơi mang vào trận.':
+   type==='m'?'Quái đơn lẻ · Mặc định hiển thị mức tăng của cấp đầu. Mức tăng tự đặt áp dụng đều mỗi cấp.':'Chưa tính trang bị và nội tại đã học.';
+  return `<div class="dev-section"><div><h3>Chỉ số cơ bản</h3><small>${hint}</small></div>
    <label>Xem ở cấp <input type="number" id="dev-level" min="${a.min}" max="${a.max}" value="${level}" ${a.min===a.max?'disabled':''}></label></div>
    <div class="dev-scroll"><table><thead><tr><th>Chỉ số</th><th>Gốc · Lv.${a.min}</th>${a.min===a.max?'':'<th>Mỗi cấp</th>'}<th id="dev-preview"></th></tr></thead>
    <tbody>${Object.keys(a.base).map(k=>`<tr><th>${esc(describe(k))}</th><td>${field(a.key,'base.'+k)}</td>${a.min===a.max?'':'<td>'+field(a.key,'growth.'+k)+'</td>'}<td data-stat="${k}"></td></tr>`).join('')}</tbody></table></div>`;
@@ -192,7 +194,7 @@ function create({cloud,create:play,resume}){
  }
  function body(){
   $('#dev-main').innerHTML=`<div class="dev-person"><i>${portrait(actor)}</i><h2>${esc(actor.name)}</h2>
-   <nav><button data-mode="stats" aria-pressed="${!skill}">Chỉ số</button><button data-mode="skills" aria-pressed="${!!skill}">Kỹ năng</button></nav></div>
+   <nav><button data-mode="stats" aria-pressed="${!skill}">Chỉ số</button>${actor.skills.length?`<button data-mode="skills" aria-pressed="${!!skill}">Kỹ năng</button>`:''}</nav></div>
    ${skill?drawSkills():drawStats()}
    <div class="dev-tools"><button data-clear="current">Bỏ sửa mục này</button><button data-clear="default">Về mặc định v${B.packaged.revision}</button></div>`;
   preview();footer();

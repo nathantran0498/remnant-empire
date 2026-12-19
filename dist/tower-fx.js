@@ -59,25 +59,6 @@ const shades={gold:'#ffb42f',blue:'#42caff',moon:'#9f96ff',plum:'#cc59ff',red:'#
 function tint(k){
  return shades[['hammer','smash','aegis','bulwark','bolt','bow'].includes(k)?'blue':k==='gourd'?'plum':k==='sword'?'red':['crescent','moon','star'].includes(k)?'moon':'gold'];
 }
-const glyph={
- hammer:'M7 5L12 2L22 12L17 17Z M12 11L3 21',smash:'M15 1L4 14H11L9 23L20 9H13Z',
- aegis:'M12 2L21 6Q21 17 12 22Q3 17 3 6Z M12 5V18',command:'M5 22V3Q10 0 14 4L22 3L19 9L21 14Q15 16 12 12L5 12',
- bulwark:'M3 20H21L18 9H6Z M6 9L3 4L9 6L12 2L15 6L21 4L18 9 M11 20V14H13V20',
- blade:'M5 18L14 4L22 2L19 10L7 20 M3 13L11 21 M7 17L2 22',
- sword:'M5 18L16 4L22 2L20 8L7 20 M3 13L11 21 M7 17L2 22 M4 3V9 M1 6H7 M17 14V22 M13 18H21',
- gourd:'M9 2H15L14 5Q20 8 15 12C25 24 -1 24 9 12Q4 8 10 5Z M8 11L19 13',
- ray:'M2 19L22 2L7 21Z M2 14L14 4 M10 22L22 10',
- rope:'M9 4C-6 18 21 24 21 11C21 -1 5 4 6 12C7 20 19 15 16 10Q13 7 12 12L20 22',
- crescent:'M19 3A10 10 0 1 0 21 18Q5 19 19 3Z',
- moon:'M10 3H14V10H21V14H14V21H10V14H3V10H10Z',
- star:'M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z',
- spear:'M3 21L15 9L12 8L22 2L17 12L15 9',pierce:'M2 22L16 8 M10 9L22 2L16 14Z M2 15L8 9',
- bow:'M4 4Q20 4 20 20L4 4 M6 18L20 4',bolt:'M2 22L21 3H14 M21 3V10 M5 13L11 19 M2 16L8 22'
-};
-function icon(k){
- const c=tint(k);
- return `<svg class="skill-art" width="100%" height="100%" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="#101328"/><circle cx="16" cy="16" r="14" fill="${c}" fill-opacity=".16" stroke="${c}" stroke-opacity=".55"/><path transform="translate(4 4)" d="${glyph[k]}" stroke="${c}" fill="${c}" fill-opacity=".22" stroke-width="2.8" stroke-linejoin="round"/><path transform="translate(4 4)" d="${glyph[k]}" stroke="#fff7d3" stroke-width="1" fill="none" stroke-linecap="round"/></svg>`;
-}
 function describe(s,u){
  const k=key(u,s);if(!k)return;
  return {towerMove:k,skillId:s.id,style:'lightning',monsterAction:k,color:tint(k),area:true,ground:true,
@@ -329,5 +310,5 @@ function sound(u,s,stage,result){
  }
  if(name)return ['tower'+name,[.25,.36,.45][i],['hammer','smash','aegis'].includes(k)?.85:k==='sword'?1.13:1];
 }
-root.RemnantTowerFX={key,icon,pose,describe,duration,render,indicator,sound,returnEffect};
+root.RemnantTowerFX={key,pose,describe,duration,render,indicator,sound,returnEffect};
 })(globalThis);

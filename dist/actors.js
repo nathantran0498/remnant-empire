@@ -8,11 +8,20 @@ const towerIndex=u=>towerSprites[u.foeType||u.species||u.id];
 ATLAS.tower={width:1536,height:1024,cols:3,rows:2,rects:[
  [114,3,248,466],[523,45,460,419],[1066,8,437,470],[4,512,492,494],[553,512,416,494],[1053,512,449,494]
 ].map(r=>[...r,...r])};
+const faceSheets={
+ tower:['towerLance','towerBow','towerKeeper','goldHorn','silverHorn','towerMirror','towerRetainer','towerArbalist','towerStone'],
+ south:[...southRows.slice(0,4),'stoneMother','stoneChild']
+};
+function facePortrait(type,sheet){
+ const index=faceSheets[sheet].indexOf(type);
+ if(index<0)return '';
+ const box=[index%3*256+4,Math.floor(index/3)*256+4,248,248].join(' ');
+ return `<svg class="actor-art actor-portrait" data-actor-id="${type}" data-actor-sheet="${sheet}-portraits" viewBox="${box}" aria-hidden="true"><image href="assets/actor-${sheet}-portraits.webp" width="768" height="${sheet==='tower'?768:512}"/></svg>`;
+}
 function towerPortrait(u){
- const i=towerIndex(u);
- if(i==null)return '';
- const box=['167 83 114 114','705 76 125 125','1250 15 139 139','188 545 147 147','704 525 132 132','1050 514 460 460'][i];
- return '<svg class="actor-art actor-portrait" data-actor-sheet="tower" viewBox="'+box+'" aria-hidden="true"><image href="assets/actor-tower.webp" width="1536" height="1024"/></svg>';
+ const type=u.foeType||u.species||u.id;
+ if(type==='towerGate')return '<svg class="actor-art actor-portrait" viewBox="0 0 100 100" aria-hidden="true"><image href="assets/tower-gate.webp" width="100" height="100" preserveAspectRatio="xMidYMid slice"/></svg>';
+ return facePortrait(type,'tower');
 }
 ATLAS.south={width:1122,height:1402,cols:4,rows:5,rects:[
  [[8,25,257,208],[283,46,270,178],[562,20,241,212],[823,33,299,207]],
@@ -24,13 +33,8 @@ ATLAS.south={width:1122,height:1402,cols:4,rows:5,rects:[
 Object.assign(ATLAS,root.RemnantSouthFX.atlases);
 function southPortrait(unit){
  const type=unit.foeType||unit.species||unit.archetype||unit.id;
- if(type==='stoneMother'||type==='stoneChild'){
-  const sheet=root.RemnantSouthFX.sheetFor(unit),box=type==='stoneMother'?'139 0 114 114':'63 18 189 189';
-  return `<svg class="actor-art actor-portrait" data-actor-id="${type}" data-actor-sheet="${sheet}" viewBox="${box}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="assets/actor-${sheet}.webp" width="1254" height="1254"/></svg>`;
- }
- const row=southRows.indexOf(unit.foeType||unit.species||unit.archetype||unit.id);
- if(row<0)return '';
- const box=['141 27 122 122','132 333 143 143','58 569 176 176','85 786 150 150','96 1090 100 100'][row];
+ if(type!=='volta')return facePortrait(type,'south');
+ const row=4,box='96 1090 100 100';
  return `<svg class="actor-art actor-portrait" data-actor-id="${southRows[row]}" data-actor-sheet="south" viewBox="${box}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="assets/actor-south.webp" width="1122" height="1402"/></svg>`;
 }
 ATLAS.frontier={"width":1024,"height":1536,"cols":4,"rows":6,"rects":[[46,7,161,246,0,0,256,256],[304,7,158,246,256,0,256,256],[565,7,145,244,512,0,256,256],[791,15,209,239,768,0,256,256],[43,261,167,251,0,256,256,256],[309,263,153,249,256,256,256,256],[563,262,144,250,512,256,256,256],[802,257,208,255,768,256,256,256],[43,512,172,256,0,512,256,256],[322,512,139,256,256,512,256,256],[568,512,152,256,512,512,256,256],[790,512,226,256,768,512,256,256],[6,768,233,256,0,768,256,256],[263,768,235,256,256,768,256,256],[527,768,241,256,512,768,256,256],[768,768,246,256,768,768,256,256],[7,1024,235,256,0,1024,256,256],[265,1024,235,256,256,1024,256,256],[525,1024,243,256,512,1024,256,256],[768,1024,252,256,768,1024,256,256],[32,1358,183,162,0,1280,256,256],[284,1359,178,162,256,1280,256,256],[547,1357,162,163,512,1280,256,256],[776,1360,230,147,768,1280,256,256]]};
@@ -1579,6 +1583,7 @@ function combatPortrait(unit={}){if(unit.coastShell||unit.beacon)return root.Rem
 }
 function html(unit={},full=false){
  if(unit.mirror&&!full&&CLASS_ROWS.includes(unit.classId))return combatPortrait(unit);
+ if(unit.amber)return root.RemnantBossField.portrait();
  if(towerIndex(unit)!=null)return towerPortrait(unit);
  const south=southPortrait(unit);if(south)return south;
  const coast=root.RemnantCoastFX?.portrait(unit);if(coast)return coast;

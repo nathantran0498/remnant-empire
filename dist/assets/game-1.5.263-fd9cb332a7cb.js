@@ -100,6 +100,10 @@ root.RemnantClock={now,day,sync,onBackground,schedule,get synced(){return Number
 (function(root){
 'use strict';
 const D={
+ bog:{name:'Sa Lầy',polarity:'negative',power:.5,durationClock:'target'},
+ wolfMark:{name:'Lang Tử Ấn',polarity:'negative'},
+ bloodMoon:{name:'Huyết Nguyệt Tận Thế',polarity:'positive'},
+ maternalRage:{name:'Bản Năng Hộ Tử',polarity:'positive'},
  foxFire:{name:'Hoả Hồ',bypass:{magic:.2},polarity:'negative',turns:2,durationClock:'target',tickOn:'targetStart',damageType:'magic'},
  foxSteps:{name:'Bỏng Chân',polarity:'negative',durationClock:'target'},
  foxCharm:{name:'Quyến Rũ',polarity:'negative',durationClock:'target'},
@@ -223,6 +227,10 @@ Object.assign(GENERAL,{
  nightmareLink:'Chuyển một phần sát thương sau Khiên Ảo sang Thế Thân còn sống. Không tạo chuỗi chuyển sát thương.'
 });
 function describe(spec){const e=resolve(spec);
+ if(e.type==='bog')return 'Giảm 50% tốc độ di chuyển. Thời gian được làm mới khi còn đứng trong bùn.';
+ if(e.type==='wolfMark')return 'Bầy sói ưu tiên tấn công. Khi ít nhất 2 sói ở trong 1,5 m, nhận thêm 15% sát thương từ chúng.';
+ if(e.type==='bloodMoon')return 'Tăng '+(e.amount??15)+' điểm Hút Máu Toàn Phần và 5% Chính Xác.';
+ if(e.type==='maternalRage')return 'Mỗi tầng tăng 10% Sức Mạnh và 5% tốc độ di chuyển đến hết trận.';
  if(e.type==='foxFire')return 'Đầu lượt chịu Sát thương Phép theo Máu đã mất, tối thiểu theo Nội lực của Irisha. Bỏ qua '+pct(e.bypass.magic)+' Kháng Phép.';
  if(e.mealId)return root.RemnantKitchen.dishes[e.mealId]?.description;if(e.type==='npcStats'){const names={strength:'Sức mạnh',armor:'Giáp',magicResist:'Kháng phép',evasion:'Né tránh',accuracy:'Chính xác',speed:'Tốc độ',critChance:'Tỉ lệ chí mạng',armorPenetration:'Xuyên Giáp',omniVamp:'Hút máu toàn phần'},keys=[...new Set([...Object.keys(e.statFlat||{}),...Object.keys(e.statPercent||{})])];if(keys.length)return 'Tăng '+keys.map(k=>names[k]||k).join(' và ')+' trong thời gian hiệu lực.';}if(e.type==='precision'&&e.accuracy>0)return 'Tăng Chính xác và khả năng chí mạng.';return root.RemnantCarlia?.effectDescription(e.type)||root.RemnantBruno?.effectDescription(e.type)||GENERAL[e.type];}
 function details(spec){const e=resolve(spec),n=number;if(e.type.startsWith('meal:'))return root.RemnantKitchen.dishes[e.type.slice(5)]?.role;switch(e.type){
@@ -386,7 +394,7 @@ function basicAttack(id,raw=false){const cls=CLASSES[id];const skill={id:'attack
 function statsFor(id,level=1){if(!CLASSES[id])throw Error('Class không hợp lệ');level=clampLevel(level);const c=CLASSES[id],s={};for(const [k,v] of Object.entries(c.base))s[k]=round2(v+(c.growth[k]||0)*(level-1));root.RemnantBalance?.adjustStats('h/'+id,level,s);s.health=Math.floor(s.health);s.energy=Math.floor(s.energy);return aliases({...s,level,range:c.range,classId:id});}
 function effectiveStat(actor,key){let value=actor.baseStats?.[key]??actor[key]??({health:actor.maxhp,magicResist:actor.resist}[key])??0;const b=actor.buffs||{},s=actor.statuses||{};
  if(['armor','magicResist'].includes(key))value*=1+(b.armorWard?.power||0)+(b.endurance?.power||0)*(b.endurance?.stacks||0);
- if(key==='speed'){value=(value+(b.nextMove?.amount||0)+(b.flourish?.amount||0)+(b.stormStride?.amount||0)+(b.trapHaste?.amount||0))*(1-Math.max(s.slow?.power||0,s.fieldSlow?.power||0,s.fear?.power||0,s.chokingSmoke?.slow||0))+(actor.turnMoveBonus||0);if(s.root||s.entangle||s.stun||s.freeze||s.goldBind||s.mindFatigue)value=0;}
+ if(key==='speed'){value=(value+(b.nextMove?.amount||0)+(b.flourish?.amount||0)+(b.stormStride?.amount||0)+(b.trapHaste?.amount||0))*(1-Math.max(s.slow?.power||0,s.bog?.power||0,s.fieldSlow?.power||0,s.fear?.power||0,s.chokingSmoke?.slow||0))+(actor.turnMoveBonus||0);if(s.root||s.entangle||s.stun||s.freeze||s.goldBind||s.mindFatigue)value=0;}
  if(key==='omniVamp')value=(actor.omniVamp??value)+(b.lifeFlow?.amount||0);if(key==='magicResist')value+=(b.waterHarmony?.magicResist||0)*(b.waterHarmony?.stacks||0);if(key==='evasion')value+=(b.waterHarmony?.evasion||0)*(b.waterHarmony?.stacks||0);
  if(key==='internalEnergy')value+=b.foxSpirit?.stacks||0;
  if(key==='accuracy'&&b.foxFocus)value*=1+b.foxFocus.power*b.foxFocus.stacks;
@@ -407,6 +415,14 @@ function effectiveStat(actor,key){let value=actor.baseStats?.[key]??actor[key]??
  if(key==='evasion')value+=(b.shadowTaken?.amount||0)-(s.shadowLost?.amount||0);
  // Food penalties are fixed points after other modifiers, bounded without raising an already-low stat.
  for(const e of Object.values(b))if(e?.food&&e.statFloor?.[key]!==undefined&&(e.statFlat?.[key]||0)<0)value=Math.max(Math.min(value,e.statFloor[key]),value+e.statFlat[key]);
+ if(b.bloodMoon){
+  if(key==='omniVamp')value+=b.bloodMoon.amount;
+  if(key==='accuracy')value*=1.05;
+ }
+ if(b.maternalRage){
+  if(key==='strength')value*=1+.1*b.maternalRage.stacks;
+  if(key==='speed')value*=1+.05*b.maternalRage.stacks;
+ }
  if(key==='health'&&s.soulShock?.healthHold&&!s.soulShock.healthHold.released)value=actor.maxhp;
  if(Math.abs(value-Math.round(value))<1e-9)value=Math.round(value);
  return ['damageReduction','omniVamp','internalEnergy','magicPenetration','armorPenetration','critChance','armor','magicResist','accuracy','evasion','speed'].includes(key)?Math.max(0,Math.min(key==='damageReduction'?95:key==='critChance'?100:Infinity,value)):Math.max(1,value);
@@ -527,6 +543,7 @@ function selfHealthDamageHTML(type,min,max,stats,range=null,mult=1,category=type
  return lo>1e-9||hi>1e-9?damageHTML(type,lo,hi)+' + '+skillValue('health',percent):skillValue('health',percent+' Sát thương '+DAMAGE_TYPES[type].label);
 }
 function skillBodyContent(skill,stats,target=null){
+ if(skill.fieldPassive)return `<p>${escapeHTML(skill.description)}</p>`;
  if(skill.id==='npc-towerKeeper-command'){
   const b=skill.buffs[0];
   return `<p>Tất cả Thủ Tháp Tuỳ Tùng còn sống tăng ${round2(100*b.statPercent.strength)}% Sức mạnh và ${round2(100*b.statPercent.accuracy)}% Chính xác trong ${b.turns} lượt.</p>`;
@@ -577,7 +594,7 @@ function skillBodyContent(skill,stats,target=null){
  if(skill.kind==='trap')out.push(`Bẫy tồn tại ${skill.trapTurns??3} lượt.`);if(skill.kind==='zone')out.push(`Vùng tồn tại ${skill.zoneTurns} lượt; mỗi địch chịu hiệu ứng một lần.`);
  if(skill.teleport||skill.teleportToTarget)out.push('Dịch chuyển tới vị trí hợp lệ, không tiêu hao quãng đường di chuyển.');
  return out.map(x=>`<p>${x}</p>`).join('')+(root.RemnantWrathnar?.body(skill,stats,target)||'')+(root.RemnantSativa?.body(skill,stats,target)||'')+(root.RemnantSamaira?.body(skill,stats,target)||'')+(root.RemnantRobin?.body(skill,stats,target)||'')+(root.RemnantTide?.body(skill,stats,target)||'')+(root.RemnantCarlia?.body(skill,stats,target)||'')+(root.RemnantBruno?.body(skill,stats,target)||'')+(root.RemnantNPCSkills?.body(skill,stats)||'')+(root.RemnantMartial?.body(skill,stats,target)||'')+(root.RemnantPsychic?.body(skill,stats,target)||'')+(root.RemnantMind?.body(skill,stats,target)||'')+(root.RemnantCompanions?.skillBody(skill,stats,target)||'');}
-function skillIconHTML(skill){if(skill.towerIcon)return root.RemnantTowerFX.icon(skill.towerIcon);if(skill.activation==='item'&&root.RemnantItemArt)return root.RemnantItemArt.consumable(skill.itemId);if(skill.id==='move')return '<span class="move-art" data-skill-art="move" aria-hidden="true"><svg viewBox="0 0 256 256" preserveAspectRatio="xMidYMid slice"><image href="assets/skill-move.webp" width="256" height="256"/></svg></span>';if(!skill.art)return `<span class="skill-symbol" aria-hidden="true">${escapeHTML(skill.icon||'✦')}</span>`;
+function skillIconHTML(skill){if(skill.activation==='item'&&root.RemnantItemArt)return root.RemnantItemArt.consumable(skill.itemId);if(skill.id==='move')return '<span class="move-art" data-skill-art="move" aria-hidden="true"><svg viewBox="0 0 256 256" preserveAspectRatio="xMidYMid slice"><image href="assets/skill-move.webp" width="256" height="256"/></svg></span>';if(!skill.art)return `<span class="skill-symbol" aria-hidden="true">${escapeHTML(skill.icon||'✦')}</span>`;
  const art=skill.art;if(art.file&&art.width&&art.height){const cols=art.cols||4,rows=art.rows||3,cellWidth=art.width/cols,cellHeight=art.height/rows,size=Math.min(cellWidth,cellHeight),inset=.5,x=art.index%cols*cellWidth+(cellWidth-size)/2+inset,y=Math.floor(art.index/cols)*cellHeight+(cellHeight-size)/2+inset;return `<svg class="skill-art art-${art.atlas} skill-art-crop" data-skill-art="${art.atlas}-${art.index}" data-skill-source="${escapeHTML(art.file)}" viewBox="${x} ${y} ${size-inset*2} ${size-inset*2}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="assets/${escapeHTML(art.file)}" width="${art.width}" height="${art.height}"/></svg>`;}
  const {atlas,index,rows=3,aspect=1,cols=4}=skill.art,width=cols*aspect,x=(index%cols*aspect+(aspect-1)/2)/(width-1)*100,y=Math.floor(index/cols)*100/(rows-1);return `<svg class="skill-art art-${atlas} skill-art-crop" data-skill-art="${atlas}-${index}" data-skill-source="skill-${atlas==='bruno'?'brunomoonlit':atlas}.webp" aria-hidden="true" style="--skill-x:${x}%;--skill-y:${y}%;${rows!==3||aspect!==1||cols!==4?`--skill-width:${width*100}%;--skill-height:${rows*100}%;`:""}" viewBox="${index%cols*aspect*100+(aspect-1)*50+.25} ${Math.floor(index/cols)*100+.25} 99.5 99.5" preserveAspectRatio="xMidYMid slice"><image href="assets/skill-${atlas==='bruno'?'brunomoonlit':atlas}.webp" width="${width*100}" height="${rows*100}" preserveAspectRatio="none"/></svg>`;}
 function skillInfo(skill,stats,target){return skillBodyHTML(skill,stats,target).replace(/<br\s*\/?\s*>|<\/p>/gi,' ').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/\s+/g,' ').trim();}
@@ -3449,6 +3466,10 @@ function mealAim(source,target,ctx){
  e.aimTurn=source.turnCount;return 10;
 }
 function damage(unit,amount,{source=null,type='physical',critical=false,effect=null,strike=null,redirected=false,exact=false}={},ctx){if(unit.hp<=0||amount<=0)return 0;if(source?.mirror&&!exact)amount*=.75;if(!redirected&&!exact)amount*=(root.RemnantMartial?.protection(source,unit,ctx)??1)*(root.RemnantPsychic?.protection(source,unit,ctx)??1);
+ if(!exact&&!redirected&&ctx?.bossField){
+  const fieldFactor=root.RemnantBossField.multiplier(ctx.bossField,source,unit,type);
+  if(fieldFactor!==1)amount=amount*fieldFactor+1e-9;
+ }
  if(!exact&&!redirected&&type!=='true'&&unit.foeType==='towerKeeper')amount*=root.RemnantTower.protection(unit,ctx);
  if(!exact)amount*=root.RemnantCoast?.protection(unit)??1;
  let shattered=false;
@@ -3479,10 +3500,11 @@ function damage(unit,amount,{source=null,type='physical',critical=false,effect=n
    if(strike&&meal.mealId==='worker'&&type==='magic'){meal.used=true;restoreEnergy(unit,8,ctx);}
   }
  }
+ if(unit.hp===0&&ctx?.bossField)root.RemnantBossField.death(ctx.bossField,unit,ctx);
  if(unit.hp===0&&unit.foeType==='goldHorn'&&ctx?.tower?.enemies.includes(unit))root.RemnantTower.releaseGourd(ctx.tower,ctx,true);
  if(unit.hp===0&&unit.beacon)root.RemnantOrven.extinguish(unit,ctx);
  if(unit.hp===0)root.RemnantCoast?.sync(ctx);
- root.RemnantMartial?.afterDamage(unit,source,actual,absorbed,ctx,effect);if(actual>0&&unit.statuses.soulBind){const bind=unit.statuses.soulBind,owner=actors(ctx).find(a=>a.id===bind.sourceId);if(owner?.hp>0)heal(owner,Math.max(bind.healingMin,owner.maxhp*bind.healingRatio),ctx,{source:unit,healer:owner,kind:'soulBind'});}if(unit.hp===0&&!unit.magnetAnchor&&!unit.coastShell&&!unit.beacon&&!unit.bridge){root.RemnantIrisha?.defeated(unit,source,ctx);root.RemnantSamaira?.departed(unit,ctx);root.RemnantCarlia?.defeated(unit,source,ctx);root.RemnantBruno?.defeated(unit,source,ctx);companionGear()?.defeated(unit,actors(ctx),ctx);root.RemnantNPCSkills?.afterDeath(unit,ctx);}if(unit.hp===0)log(ctx,`${unit.name} đã bị hạ.`);return actual;}
+ root.RemnantMartial?.afterDamage(unit,source,actual,absorbed,ctx,effect);if(actual>0&&unit.statuses.soulBind){const bind=unit.statuses.soulBind,owner=actors(ctx).find(a=>a.id===bind.sourceId);if(owner?.hp>0)heal(owner,Math.max(bind.healingMin,owner.maxhp*bind.healingRatio),ctx,{source:unit,healer:owner,kind:'soulBind'});}if(unit.hp===0&&!unit.magnetAnchor&&!unit.coastShell&&!unit.beacon&&!unit.bridge&&!unit.amber){root.RemnantIrisha?.defeated(unit,source,ctx);root.RemnantSamaira?.departed(unit,ctx);root.RemnantCarlia?.defeated(unit,source,ctx);root.RemnantBruno?.defeated(unit,source,ctx);companionGear()?.defeated(unit,actors(ctx),ctx);root.RemnantNPCSkills?.afterDeath(unit,ctx);}if(unit.hp===0)log(ctx,`${unit.name} đã bị hạ.`);return actual;}
 function shield(source,target,amount,turns,ctx,{separate=false,layerKey=null,fixed=false}={}){
  const n=Math.max(1,Math.floor(amount*(fixed?1:(1+(target.passives.healingBonus||0)+(target.buffs.carliaTuning?.received||0))*(target.statuses.mortalWound ? .6 : 1)*(root.RemnantTide?.recovery(target)??1))+1e-9));
  target.shield+=n;
@@ -3492,7 +3514,7 @@ function shield(source,target,amount,turns,ctx,{separate=false,layerKey=null,fix
  emit(ctx,'shield',{source,target,amount:n});
  return n;
 }
-function applyEffect(source,target,spec,ctx,{roll=true,qualified=false,prepared=false,skipDelay=false,sourceOffense=null}={}){if(target.hp<=0||target.sandDive||target.coastShell||target.beacon)return false;if(spec.type==='mutantPoison'&&source.sativaReanimated){const owner=root.RemnantSativa?.ownerOf(source,ctx);if(owner){const p=owner.basic?.mutantPoison||root.RemnantCompanions.basic('sativa').mutantPoison,old=target.statuses.mutantPoison;source=owner;spec={...spec,...p,chance:spec.chance??p.chance,sativaPoisonLayers:spec.sativaPoisonLayers||spec.stacks||1,stacks:Math.min(4,(old?.sourceId===owner.id?old.stacks||0:0)+(spec.stacks||1))};}}const e=prepared?E.resolve(spec):R.effectPrepared(spec,source);if(!qualified&&root.RemnantMartial?.permitted(target,e)===false)return false;if(target.magnetAnchor&&E.CONTROL_EFFECTS.has(e.type))return false;if(!qualified&&target.buffs.controlImmunity&&E.CONTROL_EFFECTS.has(e.type)){log(ctx,`${target.name} miễn ${e.name}.`);return false;}if(roll&&(e.polarity==='negative'||e.applicationChance!==undefined)){
+function applyEffect(source,target,spec,ctx,{roll=true,qualified=false,prepared=false,skipDelay=false,sourceOffense=null}={}){if(target.hp<=0||target.sandDive||target.coastShell||target.beacon||target.amber)return false;if(spec.type==='mutantPoison'&&source.sativaReanimated){const owner=root.RemnantSativa?.ownerOf(source,ctx);if(owner){const p=owner.basic?.mutantPoison||root.RemnantCompanions.basic('sativa').mutantPoison,old=target.statuses.mutantPoison;source=owner;spec={...spec,...p,chance:spec.chance??p.chance,sativaPoisonLayers:spec.sativaPoisonLayers||spec.stacks||1,stacks:Math.min(4,(old?.sourceId===owner.id?old.stacks||0:0)+(spec.stacks||1))};}}const e=prepared?E.resolve(spec):R.effectPrepared(spec,source);if(!qualified&&root.RemnantMartial?.permitted(target,e)===false)return false;if(target.magnetAnchor&&E.CONTROL_EFFECTS.has(e.type))return false;if(!qualified&&target.buffs.controlImmunity&&E.CONTROL_EFFECTS.has(e.type)){log(ctx,`${target.name} miễn ${e.name}.`);return false;}if(roll&&(e.polarity==='negative'||e.applicationChance!==undefined)){
  if(target.structure)return false;
  const base=e.applicationChance??e.chance??100,resistance=root.RemnantMartial?.resistance(target,e)??1,random=rand(ctx);
  let draw=Infinity;
@@ -3514,7 +3536,7 @@ function applyEffect(source,target,spec,ctx,{roll=true,qualified=false,prepared=
  if(e.type==='soulShock'){const refreshed=previous?.healthHold&&!previous.healthHold.released;log(ctx,`${target.name}: Hoảng Hồn ${refreshed?'được làm mới, vẫn':'tạm'} giữ ${R.round2(effect.healthHold.amount)} Máu; trần Máu còn ${R.round2(target.maxhp)}.`);if(!refreshed)emit(ctx,'healthHold',{source,target,amount:effect.healthHold.amount,released:false});}emit(ctx,'effect',{source,target,effect,
   ...(source.passives?.darkArts?{previousDarkArts:source.buffs?.darkArts?.stacks||0}:{}),
   ...(effect.type==='mutantPoison'?{previousStacks:previous?.turns>0&&previous.sourceId===source.id?previous.stacks||0:0}:effect.type==='zagCharge'||effect.type==='foxSpirit'?{previousStacks:previous?.turns>0?previous.stacks||0:0}:effect.type==='madness'?{newMadness:!previous}: {})});root.RemnantWrathnar?.applied(source,target,effect,ctx);root.RemnantSativa?.applied(source,target,effect,ctx);root.RemnantSamaira?.applied(source,target,effect);root.RemnantMind?.applied(source,target,effect,previous,ctx);root.RemnantRobin?.applied(source,target,effect,ctx);root.RemnantMartial?.successfulEffect(source,target,effect,ctx);
- if(e.statFlat?.speed||['nextMove','flourish','stormStride','trapHaste','chokingSmoke','fear','brunoIntimidate','slow','tideUndertow','root','entangle','stun','freeze','goldBind'].includes(e.type)){target.maxMove=R.effectiveStat(target,'speed');target.move=Math.max(0,target.maxMove-spentMove);}if(['stun','freeze','goldBind','fear'].includes(e.type)){target.action=false;target.bonus=false;}if(['paralysis','electricShock'].includes(e.type))target.bonus=false;
+ if(e.statFlat?.speed||['nextMove','flourish','stormStride','trapHaste','chokingSmoke','fear','brunoIntimidate','slow','bog','tideUndertow','root','entangle','stun','freeze','goldBind'].includes(e.type)){target.maxMove=R.effectiveStat(target,'speed');target.move=Math.max(0,target.maxMove-spentMove);}if(['stun','freeze','goldBind','fear'].includes(e.type)){target.action=false;target.bonus=false;}if(['paralysis','electricShock'].includes(e.type))target.bonus=false;
  return true;
 }
 // The AI and the actual tick use the same raw damage and defense rules.
@@ -3797,7 +3819,10 @@ function previewVolley(source,targets,skill){
  }
  return {min:results.reduce((n,r)=>n+r.min,0),max:results.reduce((n,r)=>n+r.max,0),results};
 }
-function previewAttack(source,target,skill,ctx={}){skill=root.RemnantSativa?.prepare(source,target,skill,ctx)||skill;if(skill.samairaLanding){const dog=root.RemnantSamaira?.dogOf(source,ctx);return dog?previewAttack(dog,target,root.RemnantSamaira.landingStrike(source,skill),ctx):{min:0,max:0};}const tide=root.RemnantTide?.preview(source,target,skill,ctx);if(tide)return tide;const psychic=root.RemnantPsychic?.previewAttack(source,target,skill,ctx);if(psychic)return psychic;const ward=root.RemnantPsychic?.protection(source,target,ctx)??1,previewFinal=(...args)=>{const r=R.finalDamageRange(...args),factor=target.foeType==='towerKeeper'&&!args[0].min.true?ward*root.RemnantTower.protection(target,ctx):ward;return {min:r.min?Math.max(1,Math.floor(r.min*factor)):0,max:r.max?Math.max(1,Math.floor(r.max*factor)):0};};skill=root.RemnantNPCSkills?.prepareAttack(source,target,skill,ctx,{preview:true})||skill;if(skill.shardWaves){const one=previewAttack(source,target,{...skill,shardWaves:0},ctx);return {min:one.min*skill.shardWaves,max:one.max*skill.shardWaves};}if(root.RemnantMind?.protectedTarget(source,target))return {min:0,max:0};skill=root.RemnantSamaira?.prepare(source,target,skill,ctx)||skill;skill=root.RemnantMind?.prepare(source,target,skill)||skill;skill=root.RemnantRobin?.prepare(source,target,skill)||skill;skill=root.RemnantPsychic?.previewSkill(source,target,skill,ctx)||skill;skill=root.RemnantPsychic?.prepareHit(source,target,skill,ctx)||skill;if(skill.returningBlade){const out=previewAttack(source,target,bladePass(skill,'water'),ctx),statuses={...target.statuses};if(statuses.waterMark?.sourceId===source.id)delete statuses.waterMark;else statuses.waterMark={sourceId:source.id};const back=previewAttack({...source,buffs:{...source.buffs,stalk:null}},{...target,statuses},bladePass(skill,'wind'),ctx);return {min:out.min+back.min,max:out.max+back.max};}skill=R.damageSkillForTarget(skill,target);const range=R.projectedDamageRange(skill,source,target),openingIgnore=(root.RemnantBruno?.openingIgnore(source,target,skill)||0)+(root.RemnantRobin?.ignore(source,target,skill)||0),primary=previewFinal(range,source,target,Math.min(1,R.armorIgnore(source,skill)+openingIgnore),1,attackProtection(target)),mult=R.attackMultiplier(source,skill,target);const result={...primary};for(const [type,raw]of Object.entries(R.foodAttackBonus(source,target,skill)))if(raw>0){const part={[type]:raw*mult},n=previewFinal({min:part,max:part},source,target,type==='physical'?openingIgnore:0,1,attackProtection(target)).min;result.min+=n;result.max+=n;}
+function previewAttack(source,target,skill,ctx={}){skill=root.RemnantSativa?.prepare(source,target,skill,ctx)||skill;if(skill.samairaLanding){const dog=root.RemnantSamaira?.dogOf(source,ctx);return dog?previewAttack(dog,target,root.RemnantSamaira.landingStrike(source,skill),ctx):{min:0,max:0};}const tide=root.RemnantTide?.preview(source,target,skill,ctx);if(tide)return tide;const psychic=root.RemnantPsychic?.previewAttack(source,target,skill,ctx);if(psychic)return psychic;const ward=root.RemnantPsychic?.protection(source,target,ctx)??1,previewFinal=(...args)=>{const r=R.finalDamageRange(...args);
+ let factor=target.foeType==='towerKeeper'&&!args[0].min.true?ward*root.RemnantTower.protection(target,ctx):ward;
+ if(ctx.bossField)factor*=root.RemnantBossField.multiplier(ctx.bossField,source,target,args[0].max.magic?'magic':args[0].max.physical?'physical':'true');
+ return {min:r.min?Math.max(1,Math.floor(r.min*factor+1e-9)):0,max:r.max?Math.max(1,Math.floor(r.max*factor+1e-9)):0};};skill=root.RemnantNPCSkills?.prepareAttack(source,target,skill,ctx,{preview:true})||skill;if(skill.shardWaves){const one=previewAttack(source,target,{...skill,shardWaves:0},ctx);return {min:one.min*skill.shardWaves,max:one.max*skill.shardWaves};}if(root.RemnantMind?.protectedTarget(source,target))return {min:0,max:0};skill=root.RemnantSamaira?.prepare(source,target,skill,ctx)||skill;skill=root.RemnantMind?.prepare(source,target,skill)||skill;skill=root.RemnantRobin?.prepare(source,target,skill)||skill;skill=root.RemnantPsychic?.previewSkill(source,target,skill,ctx)||skill;skill=root.RemnantPsychic?.prepareHit(source,target,skill,ctx)||skill;if(skill.returningBlade){const out=previewAttack(source,target,bladePass(skill,'water'),ctx),statuses={...target.statuses};if(statuses.waterMark?.sourceId===source.id)delete statuses.waterMark;else statuses.waterMark={sourceId:source.id};const back=previewAttack({...source,buffs:{...source.buffs,stalk:null}},{...target,statuses},bladePass(skill,'wind'),ctx);return {min:out.min+back.min,max:out.max+back.max};}skill=R.damageSkillForTarget(skill,target);const range=R.projectedDamageRange(skill,source,target),openingIgnore=(root.RemnantBruno?.openingIgnore(source,target,skill)||0)+(root.RemnantRobin?.ignore(source,target,skill)||0),primary=previewFinal(range,source,target,Math.min(1,R.armorIgnore(source,skill)+openingIgnore),1,attackProtection(target)),mult=R.attackMultiplier(source,skill,target);const result={...primary};for(const [type,raw]of Object.entries(R.foodAttackBonus(source,target,skill)))if(raw>0){const part={[type]:raw*mult},n=previewFinal({min:part,max:part},source,target,type==='physical'?openingIgnore:0,1,attackProtection(target)).min;result.min+=n;result.max+=n;}
  if(skill.secondary&&!skill.memoryCopy){const r={min:{[skill.secondary.type]:R.coefficient(skill.secondary.min,source)*mult},max:{[skill.secondary.type]:R.coefficient(skill.secondary.max,source)*mult}},extra=previewFinal(r,source,target,skill.secondary.type==='physical'?openingIgnore:0,1,attackProtection(target));result.min+=extra.min;result.max+=extra.max;}
  const brunoBonus=root.RemnantBruno?.tauntBonus(source,target,skill)||0;if(brunoBonus){const p={physical:brunoBonus*mult},n=previewFinal({min:p,max:p},source,target,Math.min(1,R.armorIgnore(source,skill)+openingIgnore),1,attackProtection(target)).min;result.min+=n;result.max+=n;}
  const single=!R.isArea(skill)&&skill.kind!=='trap';for(const [type,raw] of [['true',!source.passives?.trueOnHitSingle||single?R.effectiveStat(source,'strength')*(source.passives?.trueOnHit||source.passiveFlags?.trueOnHit||0):0],['magic',single?source.buffs?.divineBlessing?.amount||0:0]])if(raw){const p={[type]:raw*mult},amount=previewFinal({min:p,max:p},source,target,0,1,attackProtection(target)).min;result.min+=amount;result.max+=amount;}
@@ -3851,6 +3876,9 @@ ART_SHEETS.tomb={rows:6,width:768,height:1152,aspect:1};
 ['tideCrab','sandRay','reefSiren','ghostSailor'].forEach((type,i)=>ART_GROUPS[type]=['coast',i]);
 ['stormWolf','emberBoar','riftEye','thunderGuard'].forEach((type,i)=>ART_GROUPS[type]=['south',i]);
 ART_SHEETS.south={rows:4,width:768,height:768,aspect:1};
+// Tower kits have 2, 4 or 5 skills. Offsets include each unit's basic attack.
+ART_SHEETS.tower={cols:3,rows:7,width:576,height:1344,aspect:1};
+const TOWER_ART_START={goldHorn:0,silverHorn:4,towerKeeper:8,towerLance:13,towerBow:15,towerRetainer:17,towerArbalist:19};
 ART_GROUPS.stoneMother=['stone',0];
 ART_GROUPS.stoneChild=['stone',1];
 ART_SHEETS.stone={rows:2,width:1024,height:512,aspect:2};
@@ -3892,9 +3920,10 @@ function resolveBeam(actor,skill,results){
  }
 }
 function kit(actor){
- const kind=kindFor(actor),[atlas,row]=ART_GROUPS[kind]||ART_GROUPS.guard;
+ const kind=kindFor(actor),towerStart=TOWER_ART_START[kind];
+ const [atlas,row]=ART_GROUPS[kind]||ART_GROUPS.guard;
  return reviseKit(actor,buildKit(actor)).map((skill,index)=>{
-  const s={...skill,cost:(skill.cost||0)*5,art:artFor(atlas,row*4+index)};
+  const s={...skill,cost:(skill.cost||0)*5,art:towerStart==null?artFor(atlas,row*4+index):artFor('tower',towerStart+index)};
   const towerIcon=root.RemnantTowerFX?.key(actor,s);
   if(towerIcon)s.towerIcon=towerIcon;
   return s.id===beamId?beamForm(s,actor.riftCharges===2):s;
@@ -13531,25 +13560,6 @@ const shades={gold:'#ffb42f',blue:'#42caff',moon:'#9f96ff',plum:'#cc59ff',red:'#
 function tint(k){
  return shades[['hammer','smash','aegis','bulwark','bolt','bow'].includes(k)?'blue':k==='gourd'?'plum':k==='sword'?'red':['crescent','moon','star'].includes(k)?'moon':'gold'];
 }
-const glyph={
- hammer:'M7 5L12 2L22 12L17 17Z M12 11L3 21',smash:'M15 1L4 14H11L9 23L20 9H13Z',
- aegis:'M12 2L21 6Q21 17 12 22Q3 17 3 6Z M12 5V18',command:'M5 22V3Q10 0 14 4L22 3L19 9L21 14Q15 16 12 12L5 12',
- bulwark:'M3 20H21L18 9H6Z M6 9L3 4L9 6L12 2L15 6L21 4L18 9 M11 20V14H13V20',
- blade:'M5 18L14 4L22 2L19 10L7 20 M3 13L11 21 M7 17L2 22',
- sword:'M5 18L16 4L22 2L20 8L7 20 M3 13L11 21 M7 17L2 22 M4 3V9 M1 6H7 M17 14V22 M13 18H21',
- gourd:'M9 2H15L14 5Q20 8 15 12C25 24 -1 24 9 12Q4 8 10 5Z M8 11L19 13',
- ray:'M2 19L22 2L7 21Z M2 14L14 4 M10 22L22 10',
- rope:'M9 4C-6 18 21 24 21 11C21 -1 5 4 6 12C7 20 19 15 16 10Q13 7 12 12L20 22',
- crescent:'M19 3A10 10 0 1 0 21 18Q5 19 19 3Z',
- moon:'M10 3H14V10H21V14H14V21H10V14H3V10H10Z',
- star:'M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z',
- spear:'M3 21L15 9L12 8L22 2L17 12L15 9',pierce:'M2 22L16 8 M10 9L22 2L16 14Z M2 15L8 9',
- bow:'M4 4Q20 4 20 20L4 4 M6 18L20 4',bolt:'M2 22L21 3H14 M21 3V10 M5 13L11 19 M2 16L8 22'
-};
-function icon(k){
- const c=tint(k);
- return `<svg class="skill-art" width="100%" height="100%" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="#101328"/><circle cx="16" cy="16" r="14" fill="${c}" fill-opacity=".16" stroke="${c}" stroke-opacity=".55"/><path transform="translate(4 4)" d="${glyph[k]}" stroke="${c}" fill="${c}" fill-opacity=".22" stroke-width="2.8" stroke-linejoin="round"/><path transform="translate(4 4)" d="${glyph[k]}" stroke="#fff7d3" stroke-width="1" fill="none" stroke-linecap="round"/></svg>`;
-}
 function describe(s,u){
  const k=key(u,s);if(!k)return;
  return {towerMove:k,skillId:s.id,style:'lightning',monsterAction:k,color:tint(k),area:true,ground:true,
@@ -13801,7 +13811,7 @@ function sound(u,s,stage,result){
  }
  if(name)return ['tower'+name,[.25,.36,.45][i],['hammer','smash','aegis'].includes(k)?.85:k==='sword'?1.13:1];
 }
-root.RemnantTowerFX={key,icon,pose,describe,duration,render,indicator,sound,returnEffect};
+root.RemnantTowerFX={key,pose,describe,duration,render,indicator,sound,returnEffect};
 })(globalThis);
 
 ;
@@ -14095,11 +14105,20 @@ const towerIndex=u=>towerSprites[u.foeType||u.species||u.id];
 ATLAS.tower={width:1536,height:1024,cols:3,rows:2,rects:[
  [114,3,248,466],[523,45,460,419],[1066,8,437,470],[4,512,492,494],[553,512,416,494],[1053,512,449,494]
 ].map(r=>[...r,...r])};
+const faceSheets={
+ tower:['towerLance','towerBow','towerKeeper','goldHorn','silverHorn','towerMirror','towerRetainer','towerArbalist','towerStone'],
+ south:[...southRows.slice(0,4),'stoneMother','stoneChild']
+};
+function facePortrait(type,sheet){
+ const index=faceSheets[sheet].indexOf(type);
+ if(index<0)return '';
+ const box=[index%3*256+4,Math.floor(index/3)*256+4,248,248].join(' ');
+ return `<svg class="actor-art actor-portrait" data-actor-id="${type}" data-actor-sheet="${sheet}-portraits" viewBox="${box}" aria-hidden="true"><image href="assets/actor-${sheet}-portraits.webp" width="768" height="${sheet==='tower'?768:512}"/></svg>`;
+}
 function towerPortrait(u){
- const i=towerIndex(u);
- if(i==null)return '';
- const box=['167 83 114 114','705 76 125 125','1250 15 139 139','188 545 147 147','704 525 132 132','1050 514 460 460'][i];
- return '<svg class="actor-art actor-portrait" data-actor-sheet="tower" viewBox="'+box+'" aria-hidden="true"><image href="assets/actor-tower.webp" width="1536" height="1024"/></svg>';
+ const type=u.foeType||u.species||u.id;
+ if(type==='towerGate')return '<svg class="actor-art actor-portrait" viewBox="0 0 100 100" aria-hidden="true"><image href="assets/tower-gate.webp" width="100" height="100" preserveAspectRatio="xMidYMid slice"/></svg>';
+ return facePortrait(type,'tower');
 }
 ATLAS.south={width:1122,height:1402,cols:4,rows:5,rects:[
  [[8,25,257,208],[283,46,270,178],[562,20,241,212],[823,33,299,207]],
@@ -14111,13 +14130,8 @@ ATLAS.south={width:1122,height:1402,cols:4,rows:5,rects:[
 Object.assign(ATLAS,root.RemnantSouthFX.atlases);
 function southPortrait(unit){
  const type=unit.foeType||unit.species||unit.archetype||unit.id;
- if(type==='stoneMother'||type==='stoneChild'){
-  const sheet=root.RemnantSouthFX.sheetFor(unit),box=type==='stoneMother'?'139 0 114 114':'63 18 189 189';
-  return `<svg class="actor-art actor-portrait" data-actor-id="${type}" data-actor-sheet="${sheet}" viewBox="${box}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="assets/actor-${sheet}.webp" width="1254" height="1254"/></svg>`;
- }
- const row=southRows.indexOf(unit.foeType||unit.species||unit.archetype||unit.id);
- if(row<0)return '';
- const box=['141 27 122 122','132 333 143 143','58 569 176 176','85 786 150 150','96 1090 100 100'][row];
+ if(type!=='volta')return facePortrait(type,'south');
+ const row=4,box='96 1090 100 100';
  return `<svg class="actor-art actor-portrait" data-actor-id="${southRows[row]}" data-actor-sheet="south" viewBox="${box}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="assets/actor-south.webp" width="1122" height="1402"/></svg>`;
 }
 ATLAS.frontier={"width":1024,"height":1536,"cols":4,"rows":6,"rects":[[46,7,161,246,0,0,256,256],[304,7,158,246,256,0,256,256],[565,7,145,244,512,0,256,256],[791,15,209,239,768,0,256,256],[43,261,167,251,0,256,256,256],[309,263,153,249,256,256,256,256],[563,262,144,250,512,256,256,256],[802,257,208,255,768,256,256,256],[43,512,172,256,0,512,256,256],[322,512,139,256,256,512,256,256],[568,512,152,256,512,512,256,256],[790,512,226,256,768,512,256,256],[6,768,233,256,0,768,256,256],[263,768,235,256,256,768,256,256],[527,768,241,256,512,768,256,256],[768,768,246,256,768,768,256,256],[7,1024,235,256,0,1024,256,256],[265,1024,235,256,256,1024,256,256],[525,1024,243,256,512,1024,256,256],[768,1024,252,256,768,1024,256,256],[32,1358,183,162,0,1280,256,256],[284,1359,178,162,256,1280,256,256],[547,1357,162,163,512,1280,256,256],[776,1360,230,147,768,1280,256,256]]};
@@ -15666,6 +15680,7 @@ function combatPortrait(unit={}){if(unit.coastShell||unit.beacon)return root.Rem
 }
 function html(unit={},full=false){
  if(unit.mirror&&!full&&CLASS_ROWS.includes(unit.classId))return combatPortrait(unit);
+ if(unit.amber)return root.RemnantBossField.portrait();
  if(towerIndex(unit)!=null)return towerPortrait(unit);
  const south=southPortrait(unit);if(south)return south;
  const coast=root.RemnantCoastFX?.portrait(unit);if(coast)return coast;
@@ -18828,6 +18843,8 @@ function group(seed,index,n){
 }
 const tower=W.registerDungeon({
  slug:'thunder-tower',minLevel:70,entryNpc:'volta',insideNpc:'volta-tower',shop:'isaac',xp:2,relz:1.3,
+ // The first two floors borrow exploration foes. The final floor only rolls one lineup.
+ balanceRoster:rows.map(([id])=>id),
  generateFoes:(seed,i)=>group(seed,i,1).slice(0,i===1?2:7),
  zone:{tower:true,name:'Lôi Đài Tháp',width:24,height:16,backdropKey:'tower',color:'#669bcc',spawn:{x:12,y:11.7},
   npcs:[{...volta,id:'volta-tower',species:'volta',x:8.6,y:10}],
@@ -27683,9 +27700,274 @@ root.RemnantTesting={PROFILES_KEY,INVENTORY_KEY,BACKUP_KEY,BALANCE,profiles,inve
 })(globalThis);
 
 ;
+/* boss-field.js */
+// Exploration-only passives. All coordinates are in combat metres. No drawing code consumes fight RNG.
+(function(root){
+'use strict';
+const C=root.RemnantCombat,N=root.RemnantNPCSkills,R=root.RemnantRules;
+const descriptions={
+ alpha:[0,'Lang Tử Ấn','Mỗi 3 vòng từ vòng 1, đánh dấu một người chơi trong 2 vòng. Bầy sói ưu tiên săn người đó. Khi ít nhất 2 sói (kể cả Vargan) ở cách mục tiêu không quá 1,5 m, sát thương của chúng lên mục tiêu tăng 15%.'],
+ krokk:[1,'Đầm Lầy Nuốt Chửng','Có 4–6 vũng bùn, bán kính 1–1,5 m. Một số vũng đổi chỗ sau mỗi 3 vòng. Người chơi và Đồng Hành chạm bùn giảm 50% tốc độ di chuyển trong 2 lượt. Đứng trong bùn làm mới thời gian.'],
+ racule:[2,'Huyết Nguyệt Tận Thế','Từ vòng 2, đầu mỗi vòng có 30% xác suất xuất hiện Huyết Nguyệt trong 2 vòng. Racule tăng 15 điểm Hút Máu Toàn Phần, dơi tăng 20 điểm. Cả đàn tăng 5% Chính Xác. Chờ 3 vòng sau khi kết thúc.'],
+ greatBear:[3,'Bản Năng Hộ Tử','Mỗi gấu con bị hạ tăng 10% Sức Mạnh và 5% tốc độ di chuyển đến hết trận, tối đa 4 tầng. Khi mất con cuối cùng, gầm gây Mất Thăng Bằng trong 1 lượt cho địch trong 2,5 m.'],
+ greatScorpion:[4,'Mạch Nguồn Hổ Phách','Mỗi tinh thể trong 3 tinh thể còn nguyên giảm 10% sát thương nhận vào. Khi vỡ, tinh thể gây sát thương Phép bằng 10% Máu tối đa của mỗi đơn vị trong 1,5 m, kể cả Đại Hạt Tinh. Mọc lại sau 5 vòng.'],
+ transcendentMachine:[5,'Lõi Chuyển đổi','Đổi lõi mỗi 2 vòng. Vật lý giảm 40% sát thương Vật lý nhận vào và tăng 20% sát thương Phép nhận vào. Ma thuật đảo ngược hai loại. Quá tải tăng 25% sát thương gây ra và nhận vào. Khi kết thúc Quá tải, xung điện trong 3 m có 35% xác suất gây Sốc Điện trong 1 lượt.']
+};
+const phases=['Vật lý','Ma thuật','Quá tải'];
+function passive(type,phase=0){
+ const [index,name,description]=descriptions[type],core=type==='transcendentMachine';
+ return {id:'npc-'+type+'-field',name:core?name+': '+phases[phase]:name,description,fieldPassive:true,
+  activation:'passive',npcPassive:true,type:'passive',kind:'self',range:0,cost:0,cd:0,
+  art:{file:'skill-boss-field.webp',atlas:'boss-field',index:index+phase,cols:3,rows:3,width:576,height:576}};
+}
+const previousKit=N.kit;
+N.kit=actor=>{
+ const kit=previousKit(actor),type=actor.balanceType||actor.dungeonType||actor.foeType||actor.species||actor.archetype;
+ if(Object.hasOwn(descriptions,type))return [...kit,passive(type,actor.corePhase??0)];
+ return kit;
+};
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const heroes=ctx=>ctx.actors().filter(a=>a.team==='hero'&&a.hp>0&&!a.structure&&!a.magnetAnchor&&!a.coastShell);
+const wolves=f=>f.pack.filter(u=>u.hp>0&&(u.foeType==='wolf'||u===f.boss));
+function announce(f,ctx,at,label,radius,color){
+ ctx.log?.(label);
+ ctx.emit?.('bossField',{at,label,radius,color});
+}
+function create(pack,w,h,ctx){
+ const boss=pack[0],type=boss?.balanceType||boss?.dungeonType||boss?.foeType;
+ if(!Object.hasOwn(descriptions,type))return null;
+ const f={type,boss,pack,w,h,round:0,stones:[],mud:[],nextMoon:2};
+ if(type==='greatScorpion'){
+  for(let i=0;i<3;i++){
+   const point=spot(f,ctx,f.stones,1.3);
+   if(!point)continue;
+   const health=Math.ceil(boss.maxhp*.08);
+   f.stones.push(C.makeActor({health,energy:0,speed:0,armor:0,magicResist:0,agility:0,accuracy:0,evasion:0,strength:1,innerPower:1,level:boss.level},
+    {...point,id:'amber-'+i,name:'Tinh Thể Hổ Phách',noSupport:true,structure:true,noTurn:true,amber:true,foeType:'amber',rank:'boss',team:'enemy',kit:[]}));
+  }
+ }
+ advance(f,1,ctx);
+ return f;
+}
+function spot(f,ctx,others,gap){
+ const all=ctx.actors();
+ for(let i=0;i<128;i++){
+  const p={x:1.6+ctx.random()*(f.w-3.2),y:1.6+ctx.random()*(f.h-3.2)};
+  if(ctx.terrainFree(p)&&!others.some(o=>distance(o,p)<2.7)&&!all.some(u=>u.hp>0&&distance(u,p)<gap))return p;
+ }
+}
+function swamp(f,ctx){
+ const count=f.mud.length||4+Math.floor(ctx.random()*3);
+ if(f.mud.length)f.mud.splice(0,Math.ceil(count/2));
+ for(let i=f.mud.length;i<count;i++){
+  const p=spot(f,ctx,f.mud,1.6);
+  if(p)f.mud.push({...p,r:1+.5*ctx.random()});
+ }
+}
+function touch(f,u,ctx,from=u){
+ if(f?.type!=='krokk'||f.boss.hp<=0||u.team!=='hero'||u.hp<=0||u.structure)return;
+ const dx=u.x-from.x,dy=u.y-from.y;
+ const wet=f.mud.some(p=>{
+  const k=Math.max(0,Math.min(1,((p.x-from.x)*dx+(p.y-from.y)*dy)/(dx*dx+dy*dy||1)));
+  return Math.hypot(from.x+k*dx-p.x,from.y+k*dy-p.y)<=p.r;
+ });
+ if(!wet)return;
+ const e=u.statuses.bog;
+ if(e){e.turns=2;e.createdSourceTurn=u.turnCount;return;}
+ C.applyEffect(f.boss,u,{type:'bog',turns:2,durationClock:'target',power:.5},ctx,{roll:false});
+}
+// Round-based effects use the field clock instead of advancing on one particular actor's turn.
+function roundEffect(type,sourceId,turns){
+ return {type,sourceId,turns,permanent:true,displayCount:turns,durationLabel:'Còn '+turns+' vòng'};
+}
+function clear(f){
+ if(f.mark)delete f.mark.statuses.wolfMark;
+ for(const u of f.pack)delete u.buffs.bloodMoon;
+ f.mark=null;f.moonUntil=0;
+}
+function advance(f,round,ctx){
+ if(!f||round<=f.round||f.boss.hp<=0)return;
+ f.round=round;
+ const b=f.boss,first=(round-1)%3===0;
+ if(f.type==='alpha'){
+  clear(f);
+  if(first){
+   const choices=heroes(ctx).filter(a=>a.classId&&!a.companionId&&!a.summonerId);
+   f.prey=choices[Math.floor(ctx.random()*choices.length)];
+  }
+  if(round%3&&f.prey?.hp>0){
+   f.mark=f.prey;
+   f.mark.statuses.wolfMark=roundEffect('wolfMark',b.id,3-round%3);
+   if(first)announce(f,ctx,f.mark,'Lang Tử Ấn · '+f.mark.name,1.5,'#ff5947');
+  }
+ }
+ if(f.type==='krokk'&&first)swamp(f,ctx);
+ if(f.type==='racule'){
+  if(round>=f.nextMoon&&ctx.random()<.30){
+   f.moonUntil=round+2;f.nextMoon=round+5;
+   announce(f,ctx,b,'Huyết Nguyệt Tận Thế',3,'#fb405c');
+  }
+  if(round<f.moonUntil){
+   for(const u of f.pack)if(u===b||u.foeType==='bat')u.buffs.bloodMoon={...roundEffect('bloodMoon',b.id,f.moonUntil-round),amount:u===b?15:20};
+  }else clear(f);
+ }
+ if(f.type==='greatScorpion'){
+  for(const s of f.stones)if(s.hp<=0&&round>=s.regrow){
+   if(ctx.actors().some(a=>a.hp>0&&distance(a,s)<1)){
+    const point=spot(f,ctx,f.stones.filter(a=>a!==s),1.2);
+    if(!point)continue;
+    Object.assign(s,point);
+   }
+   s.hp=s.maxhp;delete s.regrow;
+   announce(f,ctx,s,'Hổ Phách tái sinh',1.5,'#ffd459');
+  }
+ }
+ if(f.type==='transcendentMachine'&&round%2){
+  const phase=Math.floor((round-1)/2)%3;
+  b.corePhase=phase;
+  const skill=passive(f.type,phase);
+  b.kit=b.kit.map(s=>s.fieldPassive?skill:s);
+  const pulse=phase===0&&round>1;
+  announce(f,ctx,b,skill.name,pulse?3:1.4,pulse?'#c480ff':colors[phase]);
+  if(pulse)for(const u of heroes(ctx))if(distance(u,b)<=3)C.applyEffect(b,u,{type:'electricShock',turns:1,chance:35},ctx);
+ }
+}
+function death(f,u,ctx){
+ if(!f)return;
+ const b=f.boss;
+ if(u===b){clear(f);return;}
+ if(b.hp<=0)return;
+ if(f.type==='greatBear'&&u.foeType==='bearCub'&&f.pack.includes(u)&&!u.cubCounted){
+  u.cubCounted=true;
+  const stacks=Math.min(4,(b.buffs.maternalRage?.stacks||0)+1);
+  b.buffs.maternalRage={type:'maternalRage',turns:1,stacks,permanent:true,sourceId:b.id};
+  const roar=!f.pack.some(a=>a.foeType==='bearCub'&&a.hp>0);
+  announce(f,ctx,b,'Bản Năng Hộ Tử ×'+stacks,roar?2.5:1.2,'#ff9944');
+  if(roar)for(const a of heroes(ctx))if(distance(b,a)<=2.5)C.applyEffect(b,a,{type:'offBalance',turns:1},ctx,{roll:false});
+ }
+ if(u.amber&&!u.regrow&&f.stones.includes(u)){
+  u.regrow=f.round+5;
+  announce(f,ctx,u,'Hổ Phách vỡ',1.5,'#ffce62');
+  for(const a of ctx.actors())if(a.hp>0&&!a.structure&&!a.magnetAnchor&&distance(u,a)<=1.5){
+   const n=R.mitigate({magic:a.maxhp*.1},u,a);
+   C.damage(a,n,{source:u,type:'magic',effect:'amberBurst'},ctx);
+  }
+ }
+}
+function multiplier(f,source,target,type){
+ if(!f||f.boss.hp<=0)return 1;
+ const b=f.boss;
+ if(f.type==='alpha'&&f.mark===target){
+  const pack=wolves(f);
+  if(pack.includes(source)&&pack.filter(u=>distance(u,target)<=1.5).length>=2)return 1.15;
+ }
+ if(target===b&&f.type==='greatScorpion')return 1-.1*f.stones.filter(s=>s.hp>0).length;
+ if(b.corePhase===2&&(target===b||source===b))return 1.25;
+ if(b.corePhase!=null&&target===b&&['physical','magic'].includes(type))return type===(b.corePhase?'magic':'physical') ? .6 : 1.2;
+ return 1;
+}
+function priority(f,u,targets){
+ return f?.mark?.hp>0&&targets.includes(f.mark)&&wolves(f).includes(u)?[f.mark]:targets;
+}
+const colors=['#ff5540','#50caff','#cf76ff'];
+// The caller has applied FLOOR_Y once. Ground radii stay in metres, portraits stay upright.
+function portrait(){
+ return '<svg class="actor-art actor-portrait" viewBox="387 387 186 186" aria-hidden="true"><image href="assets/skill-boss-field.webp" width="576" height="576"/></svg>';
+}
+function drawStone(g,s,time,S,F){
+ if(s.hp<=0)return;
+ g.save();g.translate(s.x*S,s.y*S);g.scale(1,1/F);
+ const glow=9+Math.sin(time*.004)*3;
+ g.shadowColor='#ffb12a';g.shadowBlur=glow;
+ for(const [x,h,w] of [[-14,31,10],[15,37,9],[0,63,15]]){
+  const gradient=g.createLinearGradient(x-w,0,x+w,0);
+  gradient.addColorStop(0,'#a95210');gradient.addColorStop(.48,'#ffbd33');gradient.addColorStop(.52,'#fff6bb');gradient.addColorStop(1,'#ff7920');
+  g.fillStyle=gradient;g.strokeStyle='#ffeaa4';g.beginPath();g.moveTo(x,0);
+  g.lineTo(x-w,-h*.42);g.lineTo(x-w*.8,-h*.72);g.lineTo(x,-h);
+  g.lineTo(x+w,-h*.65);g.lineTo(x+w*.7,-h*.3);g.closePath();g.fill();g.stroke();
+ }
+ g.shadowBlur=0;g.fillStyle='#15231e';g.fillRect(-25,-77,50,5);root.RemnantUI.drawHealthBar(g,s,-25,-77);
+ g.restore();
+}
+function draw(g,f,time,S,F){
+ if(!f||f.boss.hp<=0)return;
+ const b=f.boss;
+ g.save();
+ const circle=(u,r,fill,line)=>{
+  g.beginPath();g.arc(u.x*S,u.y*S,r*S,0,Math.PI*2);
+  if(fill){g.fillStyle=fill;g.fill();}
+  if(line){g.strokeStyle=line;g.lineWidth=2;g.stroke();}
+ };
+ if(f.mark?.hp>0){
+  circle(f.mark,1.5,'#c129201c','#fd7352aa');
+  for(const u of wolves(f))if(distance(u,f.mark)<=1.5)circle(u,.44,'#ff371532','#ff8966');
+ }
+ for(const p of f.mud){
+  const x=p.x*S,y=p.y*S,r=p.r*S;
+  const grad=g.createRadialGradient(x,y,0,x,y,r);
+  grad.addColorStop(0,'#26180de6');grad.addColorStop(.66,'#453019ee');grad.addColorStop(1,'#735932b8');
+  circle(p,p.r,grad,'#ba9846bc');
+  for(let j=0;j<6;j++){
+   const a=j*2.4+p.x,v=(time*.00045+j*.37+p.y)%1;
+   g.beginPath();g.arc(x+Math.cos(a)*r*(.24+j*.095),y+Math.sin(a)*r*(.24+j*.095),1+v*9,0,Math.PI*2);
+   g.strokeStyle='rgba(233,197,107,'+(.85*(1-v))+')';g.stroke();
+  }
+ }
+ if(f.moonUntil>f.round){
+  g.fillStyle='#a306223d';g.fillRect(-f.w*S,-f.h*S,3*f.w*S,3*f.h*S);
+  g.save();g.translate(f.w*S*.78,f.h*S*.21);g.scale(1,1/F);
+  const r=S*.87;
+  const moon=g.createRadialGradient(-.35*r,-.4*r,0,0,0,r);
+  moon.addColorStop(0,'#ffac72');moon.addColorStop(.6,'#ef3d32');moon.addColorStop(1,'#991331');
+  g.shadowBlur=25;g.shadowColor='#ff1530';g.fillStyle=moon;g.globalAlpha=.8;
+  g.beginPath();g.arc(0,0,r,0,Math.PI*2);g.fill();
+  g.shadowBlur=0;g.fillStyle='#380b21';
+  for(let j=0;j<4;j++){
+   const x=Math.sin(time*.0008+2*j)*r,y=Math.cos(time*.001+j*3)*r*.62,flap=6*Math.sin(time*.014+j);
+   g.beginPath();g.moveTo(x-12,y+flap);g.quadraticCurveTo(x-4,y-4,x,y);
+   g.quadraticCurveTo(x+5,y-5,x+12,y+flap);g.lineTo(x,y+5);g.fill();
+  }
+  g.restore();
+  for(const u of f.pack)if(u.hp>0)circle(u,.64,'#a500354a','#ff4466');
+ }
+ for(const s of f.stones)if(s.hp>0){
+  circle(s,1.5,'#e9a02e12','#ffdc7c81');
+  g.strokeStyle='#ffda6cad';g.lineWidth=2;g.setLineDash([8,6]);g.lineDashOffset=-time*.018;
+  g.beginPath();g.moveTo(s.x*S,s.y*S);g.lineTo(b.x*S,b.y*S);g.stroke();g.setLineDash([]);
+ }
+ if(b.corePhase!=null){
+  const color=colors[b.corePhase];
+  circle(b,.85,color+'44',color);
+  if(b.corePhase===2)circle(b,3,'#b550f418','#d299ffbb');
+ }
+ if(b.buffs.maternalRage)circle(b,1,'#e141192b','#ff9149');
+ if(f.burst){
+  const {at,radius,color,start}=f.burst,k=Math.min(1,Math.max(0,(time-start)/820));
+  if(k<1){
+   g.globalAlpha=1-k;circle(at,radius*(.4+.6*k),color+'40',color);
+  }
+ }
+ g.restore();
+}
+function badge(g,f,S,F,time){
+ if(!f||f.boss.hp<=0)return;
+ const b=f.boss, u=f.mark||b;
+ if(!u.hp||!(f.mark||b.corePhase!=null||b.buffs.maternalRage||b.buffs.bloodMoon))return;
+ const img=root.RemnantTextures.get('world-texture-skill-boss-field');
+ if(!img?.naturalWidth)return;
+ const index=descriptions[f.type][0]+(b.corePhase??0);
+ g.save();g.translate(u.x*S,u.y*S);g.scale(1,1/F);
+ g.translate(34,-75+Math.sin(time*.003)*2);
+ g.beginPath();g.arc(0,0,14,0,Math.PI*2);g.strokeStyle='#ffdb87';g.lineWidth=2;g.stroke();g.clip();
+ g.drawImage(img,index%3*192,Math.floor(index/3)*192,192,192,-14,-14,28,28);g.restore();
+}
+root.RemnantBossField={create,advance,touch,death,multiplier,priority,draw,drawStone,badge,portrait};
+})(globalThis);
+
+;
 /* balance-defaults.js */
 // Generated by scripts/import-balance.mjs from the public balance RPC.
-globalThis.RemnantBalanceDefaults={revision:280,values:{
+globalThis.RemnantBalanceDefaults={revision:293,values:{
  "c/anastasia":{"base.agility":9,"base.critDamage":115,"base.energy":45,"growth.health":8.42,"growth.innerPower":2.96,"growth.internalEnergy":0.364},
  "c/bruno":{"base.critChance":12.5,"base.critDamage":127.5,"growth.armor":1.28,"growth.energy":3.098,"growth.health":8.195,"growth.magicResist":1.28,"growth.strength":3.048},
  "c/carlia":{"base.critDamage":115,"base.health":67,"growth.health":8.4,"growth.innerPower":2.525,"growth.internalEnergy":0.37,"growth.magicResist":2.12},
@@ -27881,7 +28163,7 @@ globalThis.RemnantBalanceDefaults={revision:280,values:{
  "c/zagreus/zagreus-windblade/5":{"secondary.max.innerPower":1,"secondary.min.innerPower":1},
  "c/zagreus/zagreus-windblade/6":{"secondary.max.innerPower":1,"secondary.min.innerPower":1},
  "c/zagreus/zagreus-windblade/7":{"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "h/Fighter":{"base.accuracy":15,"base.energy":30,"base.evasion":8,"base.internalEnergy":3,"base.magicResist":8,"base.speed":6.5,"base.strength":10,"growth.energy":2.7},
+ "h/Fighter":{"base.accuracy":15,"base.energy":20,"base.evasion":8,"base.internalEnergy":2.25,"base.magicResist":8,"base.speed":6.5,"base.strength":10,"growth.energy":1.25,"growth.internalEnergy":0.2},
  "h/Fighter/attack/1":{"physical.max.strength":1,"physical.min.strength":0.85},
  "h/Fighter/fighter-armybreaker/1":{"cost":46,"penetrationProc.ignore":0.2,"penetrationProc.status.turns":2,"physical.max.base":51,"physical.max.strength":0.95,"physical.min.base":46,"physical.min.strength":0.95},
  "h/Fighter/fighter-armybreaker/2":{"cost":48,"penetrationProc.ignore":0.225,"penetrationProc.status.turns":2,"physical.max.base":56,"physical.max.strength":0.95,"physical.min.base":51,"physical.min.strength":0.95},
@@ -27968,7 +28250,7 @@ globalThis.RemnantBalanceDefaults={revision:280,values:{
  "h/Fighter/fighter-wind/3":{"cd":4,"cost":15,"healing.max.base":18,"healing.min.base":14,"regen.healing.max.base":8,"regen.healing.min.base":6},
  "h/Fighter/fighter-wind/4":{"cd":4,"cost":16,"healing.max.base":20,"healing.min.base":17,"regen.healing.max.base":10,"regen.healing.min.base":8},
  "h/Fighter/fighter-wind/5":{"cd":4,"cost":17,"healing.max.base":23,"healing.min.base":20,"regen.healing.max.base":12,"regen.healing.min.base":10},
- "h/Paladin":{"base.accuracy":12,"base.energy":35,"base.evasion":6,"base.health":84,"base.innerPower":3,"base.strength":8,"growth.accuracy":0.385,"growth.energy":3.2,"growth.evasion":0.27,"growth.innerPower":0.5,"growth.strength":1.45},
+ "h/Paladin":{"base.accuracy":12,"base.energy":24,"base.evasion":6,"base.health":84,"base.innerPower":3,"base.internalEnergy":2.45,"base.strength":8,"growth.accuracy":0.385,"growth.energy":1.375,"growth.evasion":0.27,"growth.innerPower":0.5,"growth.internalEnergy":0.215,"growth.strength":1.45},
  "h/Paladin/attack/1":{"secondary.max.innerPower":1,"secondary.min.innerPower":1},
  "h/Paladin/paladin-bash/1":{"cost":15,"magic.max.base":11,"magic.max.innerPower":1.15,"magic.min.innerPower":1.15,"status.chance":35},
  "h/Paladin/paladin-bash/2":{"cost":16,"magic.max.base":13,"magic.max.innerPower":1.15,"magic.min.innerPower":1.15,"status.chance":37.5},
@@ -28059,7 +28341,7 @@ globalThis.RemnantBalanceDefaults={revision:280,values:{
  "h/Paladin/paladin-verdict/3":{"cost":26,"physical.max.base":23,"physical.min.base":19,"secondary.max.innerPower":1,"secondary.min.innerPower":1,"status.chance":45,"status.turns":2},
  "h/Paladin/paladin-verdict/4":{"cost":27,"physical.max.base":26,"physical.min.base":22,"secondary.max.innerPower":1,"secondary.min.innerPower":1,"status.chance":47.5,"status.turns":2},
  "h/Paladin/paladin-verdict/5":{"cost":28,"physical.max.base":29,"physical.min.base":25,"secondary.max.innerPower":1,"secondary.min.innerPower":1,"status.chance":50,"status.turns":2},
- "h/Ranger":{"base.accuracy":16,"base.armor":7,"base.critChance":15,"base.energy":40,"base.evasion":7,"base.speed":6.5,"growth.armor":0.68,"growth.magicResist":0.845,"growth.strength":1.7},
+ "h/Ranger":{"base.accuracy":16,"base.armor":7,"base.critChance":15,"base.energy":21,"base.evasion":7,"base.internalEnergy":2.2,"base.speed":6.5,"growth.armor":0.68,"growth.energy":1.3,"growth.internalEnergy":0.2,"growth.magicResist":0.845,"growth.strength":1.7},
  "h/Ranger/attack/1":{"physical.max.strength":1.025,"physical.min.strength":0.925},
  "h/Ranger/ranger-focus/1":{"bonus.accuracy":3},
  "h/Ranger/ranger-focus/2":{"bonus.accuracy":6},
@@ -28150,7 +28432,7 @@ globalThis.RemnantBalanceDefaults={revision:280,values:{
  "h/Ranger/ranger-volley/3":{"cd":4,"physical.max.base":29,"physical.min.base":26,"status.chance":40},
  "h/Ranger/ranger-volley/4":{"cd":4,"physical.max.base":32,"physical.min.base":29,"status.chance":42.5},
  "h/Ranger/ranger-volley/5":{"cd":4,"physical.max.base":35,"physical.min.base":32,"status.chance":45},
- "h/Rogue":{"base.accuracy":14,"base.critChance":10,"base.critDamage":130,"base.evasion":14,"base.health":60,"base.internalEnergy":3,"base.magicResist":6,"base.speed":7,"base.strength":11,"growth.accuracy":0.5,"growth.armor":0.75,"growth.health":5,"growth.magicResist":0.69,"growth.strength":1.93},
+ "h/Rogue":{"base.accuracy":14,"base.critChance":10,"base.critDamage":130,"base.energy":18,"base.evasion":14,"base.health":60,"base.internalEnergy":2,"base.magicResist":6,"base.speed":7,"base.strength":11,"growth.accuracy":0.5,"growth.armor":0.75,"growth.energy":1.266,"growth.health":5,"growth.internalEnergy":0.2,"growth.magicResist":0.69,"growth.strength":1.93},
  "h/Rogue/attack/1":{"physical.max.strength":1.05,"physical.min.strength":0.8},
  "h/Rogue/rogue-assassinate/1":{"bonusBelow.threshold":0.4,"cost":23,"physical.max.base":20,"physical.max.strength":0.95,"physical.min.base":16,"physical.min.strength":0.95},
  "h/Rogue/rogue-assassinate/2":{"bonusBelow.threshold":0.375,"cost":24,"physical.max.base":23,"physical.max.strength":0.95,"physical.min.base":19,"physical.min.strength":0.95},
@@ -28236,7 +28518,7 @@ globalThis.RemnantBalanceDefaults={revision:280,values:{
  "h/Rogue/rogue-void-step/3":{"cost":52},
  "h/Rogue/rogue-void-step/4":{"cost":53},
  "h/Rogue/rogue-void-step/5":{"cost":54},
- "h/Warlock":{"base.accuracy":10,"base.agility":9,"base.armor":6,"base.critDamage":110,"base.energy":45,"base.innerPower":9,"base.magicResist":12,"base.speed":6,"base.strength":3,"growth.accuracy":0.42,"growth.armor":0.62,"growth.evasion":0.42,"growth.health":6,"growth.innerPower":1.56,"growth.magicResist":1.1,"growth.strength":0.37},
+ "h/Warlock":{"base.accuracy":10,"base.agility":9,"base.armor":6,"base.critDamage":110,"base.energy":25,"base.innerPower":9,"base.internalEnergy":2.85,"base.magicResist":12,"base.speed":6,"base.strength":3,"growth.accuracy":0.42,"growth.armor":0.62,"growth.energy":1.4,"growth.evasion":0.42,"growth.health":6,"growth.innerPower":1.56,"growth.internalEnergy":0.22,"growth.magicResist":1.1,"growth.strength":0.37},
  "h/Warlock/attack/1":{"magic.max.innerPower":0.95,"magic.min.innerPower":0.85,"secondary.max.strength":1,"secondary.min.strength":1},
  "h/Warlock/warlock-apocalypse/1":{"cost":36,"magic.max.base":32,"magic.max.innerPower":0.925,"magic.min.base":29,"magic.min.innerPower":0.925,"secondary.max.strength":1,"secondary.min.strength":1},
  "h/Warlock/warlock-apocalypse/2":{"cost":37,"drain":0.175,"drainMin":3,"magic.max.base":35,"magic.max.innerPower":0.925,"magic.min.base":32,"magic.min.innerPower":0.925,"secondary.max.strength":1,"secondary.min.strength":1,"status.chance":42.5},
@@ -28323,7 +28605,7 @@ globalThis.RemnantBalanceDefaults={revision:280,values:{
  "h/Warlock/warlock-sunder/3":{"cost":32,"magic.max.base":33,"magic.max.innerPower":0.95,"magic.min.base":30,"magic.min.innerPower":0.95,"secondary.max.strength":1,"secondary.min.strength":1},
  "h/Warlock/warlock-sunder/4":{"cost":33,"magic.max.base":36,"magic.max.innerPower":0.95,"magic.min.base":33,"magic.min.innerPower":0.95,"secondary.max.strength":1,"secondary.min.strength":1},
  "h/Warlock/warlock-sunder/5":{"cost":34,"magic.max.base":39,"magic.min.base":36,"secondary.max.strength":1,"secondary.min.strength":1},
- "h/Wizard":{"base.accuracy":12,"base.agility":10,"base.armor":8,"base.critChance":2.5,"base.critDamage":110,"base.energy":50,"base.evasion":5,"base.health":65,"base.internalEnergy":4.75,"base.magicResist":9,"growth.armor":0.8,"growth.health":5,"growth.magicResist":0.88},
+ "h/Wizard":{"base.accuracy":12,"base.agility":10,"base.armor":8,"base.critChance":2.5,"base.critDamage":110,"base.energy":28,"base.evasion":5,"base.health":65,"base.internalEnergy":2.95,"base.magicResist":9,"growth.armor":0.8,"growth.energy":1.55,"growth.health":5,"growth.internalEnergy":0.2325,"growth.magicResist":0.88},
  "h/Wizard/wizard-blink/1":{"cost":60,"shieldFlat":24,"shieldMana":0.3},
  "h/Wizard/wizard-blink/2":{"cost":62,"shieldFlat":30,"shieldMana":0.325},
  "h/Wizard/wizard-blink/3":{"cost":64,"shieldFlat":36,"shieldMana":0.35},
@@ -28415,9 +28697,11 @@ globalThis.RemnantBalanceDefaults={revision:280,values:{
  "m/ashVulture/npc-ashVulture-dust/1":{"physical.max.strength":1},
  "m/bandit/npc-guard-bash/1":{"physical.max.strength":1.025,"physical.min.strength":1.025},
  "m/bat/npc-bat-shriek/1":{"physical.max.strength":1},
+ "m/bearCub":{"base.armor":82,"base.magicResist":55},
  "m/bearCub/npc-bearCub-slam/1":{"physical.max.strength":1},
  "m/bird/npc-bird-eyes/1":{"physical.max.strength":1},
  "m/blackWolf/npc-blackWolf-bleed/1":{"physical.max.strength":1.025},
+ "m/boreServo":{"base.strength":171},
  "m/boreServo/npc-madMachine-slam/1":{"physical.max.strength":1.03},
  "m/boreServo/npc-madMachine-stun/1":{"physical.max.strength":1.05},
  "m/boreServo/npc-madMachine-uppercut/1":{"physical.max.strength":1.07},
@@ -28434,10 +28718,15 @@ globalThis.RemnantBalanceDefaults={revision:280,values:{
  "m/failedSubject/npc-failedSubject-crush/1":{"physical.max.strength":1.1},
  "m/frontierArcher/npc-frontierArcher-wound/1":{"physical.max.strength":1},
  "m/frontierInfantry/npc-frontierInfantry-sweep/1":{"physical.max.strength":1},
+ "m/frontierThief":{"base.strength":83},
  "m/ghostSailor":{"base.accuracy":101.4,"base.agility":28,"base.armor":247,"base.critChance":10,"base.critDamage":135,"base.evasion":89,"base.magicResist":168,"base.strength":288},
+ "m/goldHorn":{"base.armor":265,"base.health":2422,"base.magicResist":307,"base.strength":174,"growth.health":61},
+ "m/greatBear":{"base.health":1025},
  "m/greatBear/npc-greatBear-roar/1":{"physical.max.strength":1.025},
+ "m/greatScorpion":{"base.armor":102,"base.health":1800,"base.strength":182.55},
  "m/greatScorpion/npc-greatScorpion-repel/1":{"physical.min.strength":1.03},
  "m/greatScorpion/npc-greatScorpion-sweep/1":{"physical.max.strength":0.975},
+ "m/hydraulicMachine":{"base.armor":196,"base.magicResist":140,"base.strength":242},
  "m/hydraulicMachine/npc-hydraulicMachine-pierce/1":{"physical.max.strength":1.08},
  "m/ironBoar/npc-ironBoar-charge/1":{"physical.max.strength":1.075},
  "m/ironBoar/npc-ironBoar-gore/1":{"physical.max.strength":1.06},
@@ -28449,17 +28738,25 @@ globalThis.RemnantBalanceDefaults={revision:280,values:{
  "m/lumberjack/npc-lumberjack-bash/1":{"physical.max.strength":1},
  "m/madMachine/npc-madMachine-stun/1":{"physical.max.strength":1.05},
  "m/madMachine/npc-madMachine-uppercut/1":{"physical.max.strength":1.07},
+ "m/magnetServo":{"base.innerPower":145.95,"base.strength":89,"growth.strength":3.27},
+ "m/magnetServo/attack/1":{"magic.max.innerPower":1.02,"secondary.max.strength":1,"secondary.min.strength":0.95},
+ "m/magnetServo/npc-primordialMachine-magnet/1":{"magic.max.innerPower":1.015,"magic.min.innerPower":0.8,"secondary.max.strength":0.975,"secondary.min.strength":0.88},
+ "m/magnetServo/npc-primordialMachine-silence/1":{"magic.min.innerPower":0.875,"secondary.max.strength":1,"secondary.min.strength":0.95},
+ "m/metalWarden":{"base.accuracy":75,"base.agility":30,"base.armor":150,"base.energy":145,"base.evasion":33,"base.health":2655,"base.innerPower":101,"base.magicResist":145,"base.strength":202,"growth.health":150,"growth.innerPower":4.59,"growth.strength":9.89},
+ "m/metalWarden/npc-transcendentMachine-overclock/1":{"shieldFlat":30,"shieldHealth":0.0565},
+ "m/metalWarden/npc-transcendentMachine-pulse/1":{"physical.max.strength":1},
  "m/mutantCrab/npc-mutantCrab-repel/1":{"magic.max.innerPower":1},
  "m/mutantHound/npc-mutantHound-pierce/1":{"physical.max.strength":1.08},
  "m/mutantHound/npc-mutantHound-pounce/1":{"physical.max.strength":1.08},
  "m/mutantHound/npc-mutantHound-rend/1":{"physical.max.strength":1.1},
  "m/mutantSpider/npc-mutantSpider-venom/1":{"magic.max.innerPower":1.085},
  "m/mutantSpider/npc-mutantSpider-web/1":{"magic.max.innerPower":1,"magic.min.innerPower":0.8},
- "m/orven":{"base.accuracy":121.5,"base.agility":42,"base.armor":266,"base.critChance":12.5,"base.critDamage":145,"base.damageReduction":3,"base.energy":200,"base.evasion":67,"base.health":5255,"base.internalEnergy":20,"base.magicResist":266,"base.speed":5.6,"base.strength":385},
+ "m/orven":{"base.accuracy":121.5,"base.agility":42,"base.armor":266,"base.critChance":12.5,"base.critDamage":145,"base.damageReduction":3,"base.energy":200,"base.evasion":67,"base.health":4950,"base.internalEnergy":20,"base.magicResist":266,"base.speed":5.6,"base.strength":385},
  "m/orven/npc-orven-anchor/1":{"physical.max.base":38,"physical.max.strength":1.09,"physical.min.base":32},
  "m/orven/npc-orven-lantern/1":{"shieldHealth":0.067},
  "m/orven/npc-orven-salvo/1":{"physical.max.strength":1.08,"physical.min.strength":1.05},
  "m/poisonSoldier/npc-poisonSoldier-grip/1":{"physical.max.strength":1},
+ "m/racule":{"base.health":775},
  "m/racule/npc-racule-screech/1":{"physical.max.strength":1,"physical.min.strength":0.925},
  "m/reefSiren":{"base.accuracy":103.36,"base.agility":41,"base.armor":147,"base.critDamage":110,"base.evasion":79,"base.health":1306,"base.innerPower":286.56,"base.magicResist":251},
  "m/reefSiren/attack/1":{"magic.max.innerPower":1.033,"magic.min.innerPower":0.965},
@@ -28469,8 +28766,12 @@ globalThis.RemnantBalanceDefaults={revision:280,values:{
  "m/sandRay/npc-sandRay-sand/1":{"physical.max.strength":1.025},
  "m/sandRay/npc-sandRay-spike/1":{"physical.max.strength":1.056,"physical.min.strength":1.03},
  "m/scrapMachine/npc-scrapMachine-stun/1":{"physical.max.strength":1.045},
+ "m/shortServo":{"base.health":955,"base.innerPower":188,"growth.health":29.32},
  "m/shortServo/npc-arcaneMachine-shock/1":{"magic.max.innerPower":1.065},
+ "m/silverHorn":{"base.armor":242,"base.health":2025,"base.magicResist":196,"base.strength":225,"growth.health":46},
+ "m/stoneMother":{"base.health":5665},
  "m/stormRaptor/npc-stormRaptor-rain/1":{"magic.max.innerPower":0.98},
+ "m/tattankhamun":{"base.armor":92.7,"base.health":1422,"base.innerPower":104.8,"base.magicResist":92.7,"growth.health":122,"growth.innerPower":7.046,"growth.magicResist":1.54},
  "m/tattankhamun/npc-tattankhamun-bind/1":{"magic.max.innerPower":0.98},
  "m/tattankhamun/npc-tattankhamun-wrath/1":{"magic.max.innerPower":1},
  "m/tideCrab":{"base.accuracy":107,"base.armor":244,"base.evasion":45,"base.magicResist":244,"base.strength":256.55},
@@ -28478,14 +28779,21 @@ globalThis.RemnantBalanceDefaults={revision:280,values:{
  "m/tideCrab/npc-tideCrab-crush/1":{"physical.max.strength":1.033,"physical.min.strength":0.975},
  "m/tideCrab/npc-tideCrab-guard/1":{"shieldHealth":0.15},
  "m/tideCrab/npc-tideCrab-undertow/1":{"physical.max.strength":1.033},
+ "m/tombBrawler":{"base.armor":81,"base.health":450,"base.innerPower":94.3,"base.magicResist":76.3,"growth.armor":3.89,"growth.health":44,"growth.innerPower":5.11,"growth.magicResist":3.44},
  "m/tombBrawler/npc-tombBrawler-smash/1":{"magic.max.innerPower":0.98},
+ "m/tombDigger":{"base.health":402,"growth.armor":3.18,"growth.health":29.61,"growth.magicResist":2.76,"growth.strength":3.25},
  "m/tombDigger/npc-tombDigger-shovel/1":{"physical.max.strength":1.02},
+ "m/tombMage":{"base.armor":44.26,"base.health":332,"growth.armor":2.67,"growth.health":29,"growth.magicResist":3.98},
  "m/tombMage/npc-tombMage-sand/1":{"magic.max.innerPower":1.03},
+ "m/tombMummy":{"base.health":145,"base.strength":42,"growth.health":24,"growth.strength":1.88},
  "m/tombMummy/npc-tombMummy-claw/1":{"physical.max.strength":1},
  "m/tombMummy/npc-tombMummy-shove/1":{"physical.max.strength":1},
- "m/transcendentMachine":{"base.accuracy":100,"base.agility":25,"base.armor":235,"base.critDamage":145,"base.evasion":33,"base.health":4425,"base.innerPower":168,"base.magicResist":156,"base.strength":330},
+ "m/tombThief":{"base.health":296,"growth.health":28.66},
+ "m/towerBow":{"base.agility":30,"base.armor":169,"base.critDamage":132.5,"base.health":1505,"base.magicResist":169,"base.speed":5.3,"base.strength":322,"growth.health":52},
+ "m/towerLance":{"base.accuracy":95,"base.critChance":10,"base.evasion":51,"base.health":1625,"base.strength":300,"growth.health":78},
+ "m/transcendentMachine":{"base.accuracy":100,"base.agility":25,"base.armor":235,"base.critDamage":145,"base.evasion":33,"base.health":3920,"base.innerPower":168,"base.magicResist":156,"base.strength":330},
  "m/transcendentMachine/npc-transcendentMachine-pulse/1":{"physical.max.strength":0.95},
- "m/vaulden":{"base.accuracy":81,"base.agility":36,"base.armor":135,"base.critChance":10,"base.critDamage":127.5,"base.damageReduction":3,"base.evasion":41,"base.health":3015,"base.innerPower":242,"base.magicResist":120,"base.speed":6.25},
+ "m/vaulden":{"base.accuracy":101,"base.agility":36,"base.armor":110,"base.critChance":10,"base.critDamage":127.5,"base.damageReduction":3,"base.evasion":41,"base.health":2885,"base.innerPower":215,"base.magicResist":154,"base.speed":6.25},
  "m/vaulden/npc-vaulden-lance/1":{"magic.max.innerPower":1.05},
  "m/venomCobra/npc-venomCobra-cloud/1":{"magic.max.innerPower":1},
  "m/venomScorpion/npc-venomScorpion-pinch/1":{"magic.max.innerPower":1},
@@ -28493,6 +28801,7 @@ globalThis.RemnantBalanceDefaults={revision:280,values:{
  "m/venomSpider/npc-venomSpider-spit/1":{"magic.max.innerPower":1.03},
  "m/venomSpider/npc-venomSpider-web/1":{"magic.max.innerPower":0.975,"magic.min.innerPower":0.8},
  "m/waterEffigy/npc-waterEffigy-jet/1":{"magic.max.innerPower":1.04},
+ "m/waterServo":{"base.health":940,"base.strength":191,"growth.health":27.66},
  "m/waterServo/npc-hydraulicMachine-pierce/1":{"physical.max.strength":1.1},
  "m/westBreaker":{"base.accuracy":90,"base.armor":249,"base.critDamage":140,"base.evasion":33,"base.magicResist":132,"base.speed":5.85},
  "m/westBreaker/attack/1":{"physical.max.strength":1.04,"physical.min.strength":0.9},
@@ -28600,13 +28909,24 @@ for(const [id,z] of Object.entries(W.ZONES)){
   const bounds=levels.get(type)||[Infinity,0];
   levels.set(type,[Math.min(level,bounds[0]),Math.max(bounds[1],z.dungeon?R.MAX_LEVEL:level)]);
  };
+ // A seeded dungeon visit is not an exhaustive list of its native monsters.
+ if(z.dungeon?.balanceRoster){
+  for(const type of z.dungeon.balanceRoster)include(type,z.minLevel);
+  continue;
+ }
  for(const e of z.encounters||[])for(const m of e.members||[])include(m.type,m.level);
  if(z.dungeon?.boss==='tattankhamun')for(const type of ['tombThief','tombMage','tombBrawler','tombDigger','tombMummy'])include(type,z.minLevel);
 }
 for(const [type,[min,max]] of levels){
  const base=nativeStats({type,level:min}),next=nativeStats({type,level:min+1});
  const growth=Object.fromEntries(stats.map(k=>[k,Math.max(0,(next[k]||0)-(base[k]||0))]));
- const entry=addActor('m/'+type,base.name,base,growth,min,max);
+ const variant=['towerLance','towerBow','towerRetainer','towerArbalist'].includes(type);
+ const entry=addActor('m/'+type,variant?base.name+' · '+base.role:base.name,base,growth,min,max);
+ if(type==='towerMirror'){
+  // mirror() derives both offensive attributes from physical power and uses the player's kit.
+  delete entry.base.innerPower;delete entry.growth.innerPower;
+  continue;
+ }
  for(const skill of nativeKit(base))register(entry,skill,1,()=>skill);
 }
 function adjustStats(key,level,out,values=current.values,healthFactor=1){
@@ -28935,7 +29255,7 @@ function create({cloud,create:play,resume}){
  }
  function drawList(){
   const list=entities().filter(a=>root.RemnantUI.fold(a.name).includes(root.RemnantUI.fold(search)));
-  $('#dev-roster').innerHTML=list.map(a=>`<button data-actor="${a.key}" aria-pressed="${a===actor}"><i>${portrait(a)}</i><span>${esc(a.name)}<small>${a.skills.length} kỹ năng${type==='m'?' · Lv.'+a.min+(a.max>a.min?'–'+a.max:''):''}</small></span></button>`).join('')||'<p>Không có kết quả.</p>';
+  $('#dev-roster').innerHTML=list.map(a=>`<button data-actor="${a.key}" aria-pressed="${a===actor}"><i>${portrait(a)}</i><span>${esc(a.name)}<small>${a.skills.length?a.skills.length+' kỹ năng':'Sao chép kỹ năng'}${type==='m'?' · Lv.'+a.min+(a.max>a.min?'–'+a.max:''):''}</small></span></button>`).join('')||'<p>Không có kết quả.</p>';
  }
  function sidebar(){
   $('#dev-branch').innerHTML=Object.entries(categories).map(([key,name])=>`<button data-type="${key}" aria-pressed="${key===type}">${name}</button>`).join('');
@@ -28944,7 +29264,9 @@ function create({cloud,create:play,resume}){
  }
  function drawStats(){
   const a=actor;
-  return `<div class="dev-section"><div><h3>Chỉ số cơ bản</h3><small>${type==='m'?'Quái đơn lẻ · Mặc định hiển thị mức tăng của cấp đầu. Mức tăng tự đặt áp dụng đều mỗi cấp.':'Chưa tính trang bị và nội tại đã học.'}</small></div>
+  const hint=a.key==='m/towerMirror'?'Chỉ số chung trước khi áp dụng hệ số từng class. Sức Mạnh gốc dùng để tính cả Sức Mạnh và Nội Lực. Bản Ngã sao chép kỹ năng người chơi mang vào trận.':
+   type==='m'?'Quái đơn lẻ · Mặc định hiển thị mức tăng của cấp đầu. Mức tăng tự đặt áp dụng đều mỗi cấp.':'Chưa tính trang bị và nội tại đã học.';
+  return `<div class="dev-section"><div><h3>Chỉ số cơ bản</h3><small>${hint}</small></div>
    <label>Xem ở cấp <input type="number" id="dev-level" min="${a.min}" max="${a.max}" value="${level}" ${a.min===a.max?'disabled':''}></label></div>
    <div class="dev-scroll"><table><thead><tr><th>Chỉ số</th><th>Gốc · Lv.${a.min}</th>${a.min===a.max?'':'<th>Mỗi cấp</th>'}<th id="dev-preview"></th></tr></thead>
    <tbody>${Object.keys(a.base).map(k=>`<tr><th>${esc(describe(k))}</th><td>${field(a.key,'base.'+k)}</td>${a.min===a.max?'':'<td>'+field(a.key,'growth.'+k)+'</td>'}<td data-stat="${k}"></td></tr>`).join('')}</tbody></table></div>`;
@@ -29042,7 +29364,7 @@ function create({cloud,create:play,resume}){
  }
  function body(){
   $('#dev-main').innerHTML=`<div class="dev-person"><i>${portrait(actor)}</i><h2>${esc(actor.name)}</h2>
-   <nav><button data-mode="stats" aria-pressed="${!skill}">Chỉ số</button><button data-mode="skills" aria-pressed="${!!skill}">Kỹ năng</button></nav></div>
+   <nav><button data-mode="stats" aria-pressed="${!skill}">Chỉ số</button>${actor.skills.length?`<button data-mode="skills" aria-pressed="${!!skill}">Kỹ năng</button>`:''}</nav></div>
    ${skill?drawSkills():drawStats()}
    <div class="dev-tools"><button data-clear="current">Bỏ sửa mục này</button><button data-clear="default">Về mặc định v${B.packaged.revision}</button></div>`;
   preview();footer();
@@ -34698,7 +35020,7 @@ const menus=globalThis.RemnantMenus.createMenus({cloud,profile:()=>profile,busy:
   viewChanged(next){cancelArenaPan();if(next!=='battle')leaveBattleFullscreen();if(next!=='ranked')rankedUI.close();questUI?.close();globalThis.RemnantUI.closeModal($('#battle-report'));if(['battle','exploration'].includes(next))lastAdventure=next;activeView=next;exploration?.setVisible(next==='exploration');
    if(next==='battle'||(battleLaunched&&!ended&&next!=='exploration'))sound.battleMusic(mainHero,encounterContext?.ranked);
    else sound.mapMusic(exploration?.zone);
-   resetChoice();},enterBattle(){if(!battleLaunched){battleLaunched=true;currentOrder=R.rollInitiative(units(),fightRand);C.beginBattle(units(),currentOrder,combatContext);tickBeacon();turnIndex=0;turn=currentOrder[0].id;captureRanked(false);runTurnCycle(epoch);}else renderUI();},
+   resetChoice();},enterBattle(){if(!battleLaunched){battleLaunched=true;currentOrder=R.rollInitiative(units(),fightRand);startEncounterEffects();turnIndex=0;turn=currentOrder[0].id;captureRanked(false);runTurnCycle(epoch);}else renderUI();},
   changed(kind){if(kind==='title'){saveProfile();return;}if(kind==='skill')sound.cue('learn');saveProfile();if(kind==='class-change'){const cls=CLASSES[profile.classId];Object.assign(mainHero,{classId:profile.classId,role:cls.role,icon:cls.icon,buffs:{},statuses:{},shield:0,turnMoveBonus:0});mainHero.cooldowns={};if(hero===mainHero)cooldowns=mainHero.cooldowns;traps=[];zones=[];selected=null;}refreshHeroStats();buildSkills();resetChoice();}
 });
 const checkIn=globalThis.RemnantCheckIn.create({
@@ -35022,10 +35344,18 @@ function returnExploration(){if(partyFight)return;
  if(group.room?.boss&&group.room.phase==='map'&&ended)return group.act('leave');
  if(encounterContext?.ranked){if(ended)returnRanked();return;}if(!encounterContext||!ended||busy)return;encounterContext=null;battleLaunched=false;epoch++;init();menus.show('exploration');menus.refresh();}
 function refreshHeroStats(){if(!mainHero||!profile)return;const stats=P.characterStats(profile),unit=mainHero,hp=unit.hp,mana=unit.mana,move=unit.move;Object.assign(unit,stats,{baseStats:{...stats},equipmentItems:P.equippedItems(profile),passives:{...stats.passiveFlags},maxhp:stats.health,maxMana:stats.energy,hp:battleLaunched?Math.min(hp,stats.health):stats.health,mana:battleLaunched?Math.min(mana,stats.energy):stats.energy,baseMove:stats.speed,maxMove:stats.speed,move:battleLaunched?Math.min(move,stats.speed):stats.speed});if(!battleLaunched)currentOrder=turnOrder(units());}
-function relocate(unit,point){const from={x:unit.x,y:unit.y};Object.assign(unit,point);globalThis.RemnantIrisha.syncAura(units());globalThis.RemnantRobin.motion(unit,from,point,combatContext);M.sync(combatContext);globalThis.RemnantBruno.sync(combatContext);}
+function relocate(unit,point){const from={x:unit.x,y:unit.y};Object.assign(unit,point);if(bossField)BossField.touch(bossField,unit,combatContext);globalThis.RemnantIrisha.syncAura(units());globalThis.RemnantRobin.motion(unit,from,point,combatContext);M.sync(combatContext);globalThis.RemnantBruno.sync(combatContext);}
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const Tower=globalThis.RemnantTower;
-let unitHoverId=null,beacon=null,rockfall=null,tower=null;
+const BossField=globalThis.RemnantBossField;
+let unitHoverId=null,beacon=null,rockfall=null,tower=null,bossField=null;
+function startEncounterEffects(){
+ if(encounterContext?.miniboss&&!encounterContext.tomb&&!encounterContext.ranked){
+  bossField=BossField.create(enemies,MW,MH,combatContext);
+ }
+ C.beginBattle(units(),currentOrder,combatContext);
+ tickBeacon();
+}
 async function tickRockfall(token){
  const field=rockfall;
  if(round%3===0&&field.zones.length){
@@ -35051,6 +35381,7 @@ function tickBeacon(){
 
 const units=(includeTrapped=false)=>{
  const base=mainHero?[mainHero,...allies,...enemies,...Tower.objects(tower)].filter(a=>includeTrapped||!a.trappedUntil):[];
+ if(bossField?.boss.hp>0)for(const s of bossField.stones)if(s.hp>0)base.push(s);
  if(beacon?.hp>0&&base.some(u=>u.foeType==='orven'&&u.hp>0))base.push(beacon);
  for(const u of base)if(u.echoShell?.hp>0)base.push(u.echoShell);
  return base.some(u=>u.zagAnchors?.length)?[...base,...globalThis.RemnantZagreus.anchors(base)]:base;
@@ -35283,7 +35614,7 @@ function init(){
   rankedTurnDeadline=0;
   $('#next-battle').disabled=false;
   if(!profile)return;thinkingActorId=null;cancelArenaPan();zoomSurface();arenaCamera.x=0;arenaCamera.y=0;field.dataset.cameraX='0';field.dataset.cameraY='0';epoch++;questKills=new Set();battleTotals.clear();globalThis.RemnantUI.closeModal($('#battle-report'));arena=A.get(encounterContext?.arenaId);
-  tower=null;
+  tower=null;bossField=null;
   const dungeonBoss=encounterContext?.tomb&&globalThis.RemnantWorld.ZONES[encounterContext.zoneId]?.dungeon?.boss;
   const bossFight=encounterContext?.miniboss||dungeonBoss&&encounterContext.members.some(m=>m.type===dungeonBoss);
   ({k:arenaScale,width:MW,height:MH,obstacles}=A.battleFloor(arena,bossFight));
@@ -35319,7 +35650,7 @@ function init(){
   $('#battle-view .page-title h1').textContent=encounterContext?.name||arena.name||'Giao tranh';$('#battle-view .page-title .eyebrow').textContent=encounterContext?.tower&&encounterContext.tombStage<3?arena.name:encounterContext?.zoneName||'CHIẾN ĐẤU';$('#field .map-label').textContent=[encounterContext?.zoneName,encounterContext?.tower?'':arena.name,beacon?'Ø '+globalThis.RemnantOrven.radius*2+' m':MW+' × '+MH+' m'].filter(Boolean).join(' · ');$('#return-exploration').hidden=!encounterContext;$('#return-exploration').disabled=true;$('#next-battle').textContent=encounterContext?'Tiếp tục thám hiểm →':'Trận tiếp theo →';$('#again').hidden=false;$('#restart').hidden=false;$('#character-menu').hidden=!!encounterContext;if(encounterContext?.ranked){$('#restart').hidden=true;$('#again').hidden=true;$('#return-exploration').hidden=true;$('#next-battle').textContent='Về Đấu trường →';}
   if(partyFight){$('#again').hidden=$('#restart').hidden=$('#return-exploration').hidden=true;}
   round=1;currentOrder=battleLaunched?R.rollInitiative(units(),fightRand):turnOrder(units());turnIndex=0;cycleRunning=false;turn=currentOrder[0].id;unitHoverId=null;mode=null;selected=null;pending=null;hover=null;nav=null;busy=false;ended=false;started=false;confirmOpen=false;effects=[];$('#damage-numbers').replaceChildren();traps=[];zones=[];logEntries=[];cooldowns=hero.cooldowns;$('#result').hidden=true;$('#result-loot').replaceChildren();$('#result-loot').hidden=true;buildSkills();
-  if(battleLaunched){C.beginBattle(units(),currentOrder,combatContext);tickBeacon();}
+  if(battleLaunched){startEncounterEffects();}
   log(`${hero.name} · ${hero.classId} cấp ${hero.level} tiến vào tàn tích.`,true);log(`Lượt của bạn: ${hero.baseMove} m di chuyển, 1 Action và 1 Bonus Action.`);if(beacon)log('Hai cầu phao nằm ngoài vùng chiếu. Orven và thủy thủ sẽ đánh cầu có người trên đó. Cầu hết Máu sẽ sập, hạ gục mọi đơn vị đứng trên cầu.');renderUI();if(battleLaunched)runTurnCycle(epoch);
 }
 function skillBy(id){if(!id)return null;if(id==='cynthia-follow')return Y.followSkill(hero,psychicSource);let skill=id==='fighter-combo'?globalThis.RemnantMartial.comboSkill(hero):[...skills,...itemAbilities].find(skill=>skill?.id===id);skill=globalThis.RemnantMartial.skillFor(hero,skill);return skill?.ownerId==='cynthia'?{...skill,sourceMode:psychicSource,forceMode:psychicForce}:skill;}
@@ -35713,7 +36044,12 @@ function liveAudio(){return !partyFight||!partyFight.history||partyFight.at>part
 function trackCompanion(type,data){
  if(battleLaunched&&!ended)achievements.companionEvent(battleHonors?.unit,type,data);
 }
-const combatContext={get ranked(){return !!encounterContext?.ranked;},trackCompanion,random:fightRand,get tower(){return tower;},get activeActorId(){return turn;},get battleEnded(){return ended;},addReanimated(unit){if(partyFight)unit.seat=units().find(a=>a.id===turn)?.seat;R.rollInitiative([unit],fightRand);if(unit.team==='hero')allies.push(unit);else enemies.push(unit);},actors:()=>units(),moveAllowed:(unit,from,to)=>M.segmentAllowed(unit,from,to,combatContext),lineClear:(a,b)=>lineOfSight(a,b),terrainFree:(p,unit=hero)=>free(p,unit,false),log:text=>log(text),emit(type,data){
+const combatContext={get ranked(){return !!encounterContext?.ranked;},trackCompanion,random:fightRand,get bossField(){return bossField;},get tower(){return tower;},get activeActorId(){return turn;},get battleEnded(){return ended;},addReanimated(unit){if(partyFight)unit.seat=units().find(a=>a.id===turn)?.seat;R.rollInitiative([unit],fightRand);if(unit.team==='hero')allies.push(unit);else enemies.push(unit);},actors:()=>units(),moveAllowed:(unit,from,to)=>M.segmentAllowed(unit,from,to,combatContext),lineClear:(a,b)=>lineOfSight(a,b),terrainFree:(p,unit=hero)=>free(p,unit,false),log:text=>log(text),emit(type,data){
+ if(type==='bossField'){
+  if(bossField)bossField.burst={...data,start:performance.now()};
+  floating(data.at,data.label,data.color);
+  return;
+ }
  if(type==='towerFreed'||type==='towerRevived'){
   const {source,target}=data;
   const def=globalThis.RemnantTowerFX.returnEffect(target,type==='towerRevived');
@@ -35876,7 +36212,7 @@ async function animateMove(unit,path,token,forced=false,motionSkill=null){
  const gait=unit.fxStride||0;
  unit.fxStride=gait+dist(previous,unit)/2.2;
  if(!forced&&!motionSkill&&liveAudio())sound.footsteps(surface,gait,unit.fxStride,unit,speed);
- unit.walk=unit.fxStride||.001;globalThis.RemnantIrisha.syncAura(units());checkZones(unit,previous);
+ unit.walk=unit.fxStride||.001;globalThis.RemnantIrisha.syncAura(units());checkZones(unit,previous);if(bossField)BossField.touch(bossField,unit,combatContext,previous);
  const blocked=fieldStopped||unit.hp<=0||unit.statuses.goldBind||unit.statuses.stun||unit.statuses.freeze||Y.triggerWires(unit,previous,combatContext)||triggerTraps(unit,previous);
  travelled+=dist(previous,unit);
  if(!forced&&!motionSkill)C.walked(unit,dist(previous,unit),combatContext);
@@ -36041,7 +36377,7 @@ function finishCheck(){
  const decision=tower&&Tower.outcome(tower,alive,combatContext);
  if(decision==='wait')return false;
  const win=decision?decision==='win':alive;
- if(!decision&&win&&living().some(a=>!a.magnetAnchor&&!a.coastShell&&!a.beacon))return false;
+ if(!decision&&win&&living().some(a=>!a.magnetAnchor&&!a.coastShell&&!a.beacon&&!a.amber))return false;
  sound.cue(win?'win':'loss');
  ended=true;queueMicrotask(()=>{applyBalance();cloud?.checkBalance();});globalThis.RemnantZagreus.cleanup(combatContext);globalThis.RemnantSativa.cleanup(combatContext);busy=false;mode=null;pending=null;confirmOpen=false;
  presentResult(win?'win':'loss');$('#next-battle').hidden=!win&&!encounterContext;
@@ -36293,9 +36629,10 @@ function enemyDashPoint(unit,targets,budget,attack){
  return best;
 }
 function beginActorTurn(actor){
+ if(bossField)BossField.touch(bossField,actor,combatContext);
  C.startTurn(actor,combatContext);
 }
-async function finishActorTurn(actor){const token=epoch;C.endTurn(actor,combatContext);await resolveKnockbacks(actor,token);if(token!==epoch)return;expireSummons(actor);C.syncCompanionPassives(combatContext);traps=traps.filter(t=>t.sourceId!==actor.id||t.expiresOnEndTurn>actor.turnCount);zones=zones.filter(t=>t.sourceId!==actor.id||t.expiresOnEndTurn>actor.turnCount);}
+async function finishActorTurn(actor){const token=epoch;C.endTurn(actor,combatContext);if(bossField)BossField.touch(bossField,actor,combatContext);await resolveKnockbacks(actor,token);if(token!==epoch)return;expireSummons(actor);C.syncCompanionPassives(combatContext);traps=traps.filter(t=>t.sourceId!==actor.id||t.expiresOnEndTurn>actor.turnCount);zones=zones.filter(t=>t.sourceId!==actor.id||t.expiresOnEndTurn>actor.turnCount);}
 const opponents=unit=>units().filter(target=>target.team!==unit.team&&target.hp>0&&!M.protectedTarget(unit,target)&&
  (!beacon||unit.team!=='enemy'||globalThis.RemnantOrven.inside(target)));
 async function fearAction(unit,token){renderUI();await delay(300);if(token!==epoch||unit.hp<=0||unit.statuses.goldBind||unit.statuses.stun||unit.statuses.freeze||unit.move<.05)return;const effect=unit.statuses.fear,source=units().find(a=>a.id===effect.sourceId)||effect.origin;if(!source)return;const map=navigate(unit),candidates=[];for(let i=0;i<map.costs.length;i++){const cost=map.costs[i];if(cost<.05||cost>unit.move+.001)continue;const point={x:i%map.nx*STEP,y:Math.floor(i/map.nx)*STEP};if(dist(point,source)>dist(unit,source)+.05)candidates.push({point,score:dist(point,source)-cost*.01});}candidates.sort((a,b)=>b.score-a.score);for(const item of candidates.slice(0,40)){const route=routeTo(item.point,map);if(!route||route.length>unit.move+.001)continue;unit.move=Math.max(0,unit.move-route.length);await animateMove(unit,route.path,token);break;}log(`${unit.name} Hoảng Sợ, chạy ra xa người gây hiệu ứng.`);}
@@ -36474,9 +36811,9 @@ async function automaticAction(unit,token){
  if(bridge&&await attackBridge(unit,bridge,token))return;
  let targets=opponents(unit);
  if(!targets.length)return;
- const plan=()=>N.attackPlan(unit,targets,combatContext,{visible:lineOfSight,landingNear});
+ const plan=()=>N.attackPlan(unit,BossField.priority(bossField,unit,targets),combatContext,{visible:lineOfSight,landingNear});
  let attack=plan();
- const route=bestEnemyMove(unit,targets,attack);
+ const route=bestEnemyMove(unit,BossField.priority(bossField,unit,targets),attack);
  if(route){
   unit.move=Math.max(0,unit.move-route.length);
   await animateMove(unit,route.path,token);
@@ -36602,6 +36939,7 @@ async function runTurnCycle(token){
   try{
     while(token===epoch&&!ended){
       if(turnIndex>=currentOrder.length){round++;
+       if(bossField)BossField.advance(bossField,round,combatContext);
        if(tower){
         Tower.advance(tower,round,combatContext,makeEnemy);
         if(tower.gate?.hp>0){
@@ -36895,6 +37233,7 @@ function drawHoverOutline(art,unit,x,y,height,time){
  ctx.restore();
 }
 function drawUnit(unit,time){
+ if(unit.amber)return BossField.drawStone(ctx,unit,time,S,FLOOR_Y);
  if(unit.structure)return Tower.structure(ctx,unit,tower,time,S);
  if(unit.beacon)return globalThis.RemnantOrven.tower(ctx,unit,time,S,unitHoverId===unit.id||selected===unit,units().some(a=>a!==unit&&a.hp>0&&Math.abs(a.x-unit.x)*S<globalThis.RemnantOrven.lamp.width*.5&&a.y<unit.y&&(unit.y-a.y)*S*FLOOR_Y<globalThis.RemnantOrven.lamp.top));
  if(unit.coastShell)return globalThis.RemnantCoastFX.shell(ctx,unit,time,S);
@@ -36981,6 +37320,7 @@ function frame(now){
    ctx.save();globalThis.RemnantOrven.clip(ctx,beacon,S);
   }
   if(tower&&!ended)Tower.field(ctx,tower,now,S);
+  if(bossField&&!ended)BossField.draw(ctx,bossField,now,S,FLOOR_Y);
   if(rockfall&&!ended)globalThis.RemnantSouthFX.drawRockfall(ctx,rockfall,now,S);
   if(beacon&&!ended)globalThis.RemnantOrven.field(ctx,beacon,now,S);
   trackMovingNames(false,actors);drawRange();drawTraps();V.companionFields(ctx,actors,now,S);globalThis.RemnantZagreus.draw(ctx,combatContext,S,now);M.draw(ctx,combatContext,S,now);globalThis.RemnantBruno.draw(ctx,combatContext,S,now);globalThis.RemnantCarlia.draw(ctx,combatContext,S,now);globalThis.RemnantMartial.draw(ctx,combatContext,S,now);
@@ -37011,6 +37351,7 @@ function frame(now){
    if(a&&ward?.turns>0)martialFields.push({type:'swordWard',owner,x:a.x,y:a.y,radius:ward.radius});
   }
   for(const unit of actors)upright(unit.y*S,()=>V.actor(ctx,unit,now,S,martialFields,effects));
+  if(bossField&&!ended)BossField.badge(ctx,bossField,S,FLOOR_Y,now);
   if(beacon&&!ended)globalThis.RemnantOrven.bridgeWarning(ctx,beacon,now,S,FLOOR_Y,actors,mode==='move'&&(pending?.point||hover));
   art?.atmosphere(ctx,arena.theme,{x:0,y:0,w:MW,h:MH},now,S);
  }
@@ -37019,6 +37360,10 @@ function frame(now){
 }
 function pickUnit(point){if(!point)return null;
  if(tower?.gate?.hp>0&&Math.abs(point.x-21)<1.05&&Math.abs(point.y-12)<1.55)return tower.gate;
+ if(bossField?.boss.hp>0){
+  const stone=bossField.stones.find(s=>s.hp>0&&Math.abs(point.x-s.x)*S<28&&(s.y-point.y)*S*FLOOR_Y>=-7&&(s.y-point.y)*S*FLOOR_Y<=67);
+  if(stone)return stone;
+ }
  if(tower?.stone?.hp>0&&!tower.gate?.hp&&Math.abs(point.x-tower.stone.x)<.95&&point.y>=9.6&&point.y<=12.4)return tower.stone;
  const now=performance.now(),art=globalThis.RemnantActors;return units().filter(unit=>unit.hp>0||skillBy(mode)?.sativaRaise&&unit.hp<=0&&unit.team!==hero.team||skillBy(mode)?.revive&&unit.team===hero.team&&!unit.summonerId).sort((a,b)=>Number(!!b.beacon)-Number(!!a.beacon)||a.y-b.y).reverse().find(unit=>art?.hitTest(unit,point.x*S,(unit.y+(point.y-unit.y)*FLOOR_Y)*S,unit.x*S,unit.y*S,80*art.heightFor(unit),now))||null;}
 function stageMove(point){const route=routeTo(point);stageChoice({kind:'move',point,route,valid:!!route&&route.length<=hero.move+.001,error:!route?'Vị trí bị chặn hoặc không có đường đi.':`Cần ${route.length.toFixed(1)} m; còn ${hero.move.toFixed(1)} m.`});}

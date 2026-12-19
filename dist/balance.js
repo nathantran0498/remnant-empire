@@ -89,13 +89,24 @@ for(const [id,z] of Object.entries(W.ZONES)){
   const bounds=levels.get(type)||[Infinity,0];
   levels.set(type,[Math.min(level,bounds[0]),Math.max(bounds[1],z.dungeon?R.MAX_LEVEL:level)]);
  };
+ // A seeded dungeon visit is not an exhaustive list of its native monsters.
+ if(z.dungeon?.balanceRoster){
+  for(const type of z.dungeon.balanceRoster)include(type,z.minLevel);
+  continue;
+ }
  for(const e of z.encounters||[])for(const m of e.members||[])include(m.type,m.level);
  if(z.dungeon?.boss==='tattankhamun')for(const type of ['tombThief','tombMage','tombBrawler','tombDigger','tombMummy'])include(type,z.minLevel);
 }
 for(const [type,[min,max]] of levels){
  const base=nativeStats({type,level:min}),next=nativeStats({type,level:min+1});
  const growth=Object.fromEntries(stats.map(k=>[k,Math.max(0,(next[k]||0)-(base[k]||0))]));
- const entry=addActor('m/'+type,base.name,base,growth,min,max);
+ const variant=['towerLance','towerBow','towerRetainer','towerArbalist'].includes(type);
+ const entry=addActor('m/'+type,variant?base.name+' · '+base.role:base.name,base,growth,min,max);
+ if(type==='towerMirror'){
+  // mirror() derives both offensive attributes from physical power and uses the player's kit.
+  delete entry.base.innerPower;delete entry.growth.innerPower;
+  continue;
+ }
  for(const skill of nativeKit(base))register(entry,skill,1,()=>skill);
 }
 function adjustStats(key,level,out,values=current.values,healthFactor=1){

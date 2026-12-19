@@ -26,7 +26,7 @@ function basicAttack(id,raw=false){const cls=CLASSES[id];const skill={id:'attack
 function statsFor(id,level=1){if(!CLASSES[id])throw Error('Class không hợp lệ');level=clampLevel(level);const c=CLASSES[id],s={};for(const [k,v] of Object.entries(c.base))s[k]=round2(v+(c.growth[k]||0)*(level-1));root.RemnantBalance?.adjustStats('h/'+id,level,s);s.health=Math.floor(s.health);s.energy=Math.floor(s.energy);return aliases({...s,level,range:c.range,classId:id});}
 function effectiveStat(actor,key){let value=actor.baseStats?.[key]??actor[key]??({health:actor.maxhp,magicResist:actor.resist}[key])??0;const b=actor.buffs||{},s=actor.statuses||{};
  if(['armor','magicResist'].includes(key))value*=1+(b.armorWard?.power||0)+(b.endurance?.power||0)*(b.endurance?.stacks||0);
- if(key==='speed'){value=(value+(b.nextMove?.amount||0)+(b.flourish?.amount||0)+(b.stormStride?.amount||0)+(b.trapHaste?.amount||0))*(1-Math.max(s.slow?.power||0,s.fieldSlow?.power||0,s.fear?.power||0,s.chokingSmoke?.slow||0))+(actor.turnMoveBonus||0);if(s.root||s.entangle||s.stun||s.freeze||s.goldBind||s.mindFatigue)value=0;}
+ if(key==='speed'){value=(value+(b.nextMove?.amount||0)+(b.flourish?.amount||0)+(b.stormStride?.amount||0)+(b.trapHaste?.amount||0))*(1-Math.max(s.slow?.power||0,s.bog?.power||0,s.fieldSlow?.power||0,s.fear?.power||0,s.chokingSmoke?.slow||0))+(actor.turnMoveBonus||0);if(s.root||s.entangle||s.stun||s.freeze||s.goldBind||s.mindFatigue)value=0;}
  if(key==='omniVamp')value=(actor.omniVamp??value)+(b.lifeFlow?.amount||0);if(key==='magicResist')value+=(b.waterHarmony?.magicResist||0)*(b.waterHarmony?.stacks||0);if(key==='evasion')value+=(b.waterHarmony?.evasion||0)*(b.waterHarmony?.stacks||0);
  if(key==='internalEnergy')value+=b.foxSpirit?.stacks||0;
  if(key==='accuracy'&&b.foxFocus)value*=1+b.foxFocus.power*b.foxFocus.stacks;
@@ -47,6 +47,14 @@ function effectiveStat(actor,key){let value=actor.baseStats?.[key]??actor[key]??
  if(key==='evasion')value+=(b.shadowTaken?.amount||0)-(s.shadowLost?.amount||0);
  // Food penalties are fixed points after other modifiers, bounded without raising an already-low stat.
  for(const e of Object.values(b))if(e?.food&&e.statFloor?.[key]!==undefined&&(e.statFlat?.[key]||0)<0)value=Math.max(Math.min(value,e.statFloor[key]),value+e.statFlat[key]);
+ if(b.bloodMoon){
+  if(key==='omniVamp')value+=b.bloodMoon.amount;
+  if(key==='accuracy')value*=1.05;
+ }
+ if(b.maternalRage){
+  if(key==='strength')value*=1+.1*b.maternalRage.stacks;
+  if(key==='speed')value*=1+.05*b.maternalRage.stacks;
+ }
  if(key==='health'&&s.soulShock?.healthHold&&!s.soulShock.healthHold.released)value=actor.maxhp;
  if(Math.abs(value-Math.round(value))<1e-9)value=Math.round(value);
  return ['damageReduction','omniVamp','internalEnergy','magicPenetration','armorPenetration','critChance','armor','magicResist','accuracy','evasion','speed'].includes(key)?Math.max(0,Math.min(key==='damageReduction'?95:key==='critChance'?100:Infinity,value)):Math.max(1,value);
@@ -167,6 +175,7 @@ function selfHealthDamageHTML(type,min,max,stats,range=null,mult=1,category=type
  return lo>1e-9||hi>1e-9?damageHTML(type,lo,hi)+' + '+skillValue('health',percent):skillValue('health',percent+' Sát thương '+DAMAGE_TYPES[type].label);
 }
 function skillBodyContent(skill,stats,target=null){
+ if(skill.fieldPassive)return `<p>${escapeHTML(skill.description)}</p>`;
  if(skill.id==='npc-towerKeeper-command'){
   const b=skill.buffs[0];
   return `<p>Tất cả Thủ Tháp Tuỳ Tùng còn sống tăng ${round2(100*b.statPercent.strength)}% Sức mạnh và ${round2(100*b.statPercent.accuracy)}% Chính xác trong ${b.turns} lượt.</p>`;
@@ -217,7 +226,7 @@ function skillBodyContent(skill,stats,target=null){
  if(skill.kind==='trap')out.push(`Bẫy tồn tại ${skill.trapTurns??3} lượt.`);if(skill.kind==='zone')out.push(`Vùng tồn tại ${skill.zoneTurns} lượt; mỗi địch chịu hiệu ứng một lần.`);
  if(skill.teleport||skill.teleportToTarget)out.push('Dịch chuyển tới vị trí hợp lệ, không tiêu hao quãng đường di chuyển.');
  return out.map(x=>`<p>${x}</p>`).join('')+(root.RemnantWrathnar?.body(skill,stats,target)||'')+(root.RemnantSativa?.body(skill,stats,target)||'')+(root.RemnantSamaira?.body(skill,stats,target)||'')+(root.RemnantRobin?.body(skill,stats,target)||'')+(root.RemnantTide?.body(skill,stats,target)||'')+(root.RemnantCarlia?.body(skill,stats,target)||'')+(root.RemnantBruno?.body(skill,stats,target)||'')+(root.RemnantNPCSkills?.body(skill,stats)||'')+(root.RemnantMartial?.body(skill,stats,target)||'')+(root.RemnantPsychic?.body(skill,stats,target)||'')+(root.RemnantMind?.body(skill,stats,target)||'')+(root.RemnantCompanions?.skillBody(skill,stats,target)||'');}
-function skillIconHTML(skill){if(skill.towerIcon)return root.RemnantTowerFX.icon(skill.towerIcon);if(skill.activation==='item'&&root.RemnantItemArt)return root.RemnantItemArt.consumable(skill.itemId);if(skill.id==='move')return '<span class="move-art" data-skill-art="move" aria-hidden="true"><svg viewBox="0 0 256 256" preserveAspectRatio="xMidYMid slice"><image href="assets/skill-move.webp" width="256" height="256"/></svg></span>';if(!skill.art)return `<span class="skill-symbol" aria-hidden="true">${escapeHTML(skill.icon||'✦')}</span>`;
+function skillIconHTML(skill){if(skill.activation==='item'&&root.RemnantItemArt)return root.RemnantItemArt.consumable(skill.itemId);if(skill.id==='move')return '<span class="move-art" data-skill-art="move" aria-hidden="true"><svg viewBox="0 0 256 256" preserveAspectRatio="xMidYMid slice"><image href="assets/skill-move.webp" width="256" height="256"/></svg></span>';if(!skill.art)return `<span class="skill-symbol" aria-hidden="true">${escapeHTML(skill.icon||'✦')}</span>`;
  const art=skill.art;if(art.file&&art.width&&art.height){const cols=art.cols||4,rows=art.rows||3,cellWidth=art.width/cols,cellHeight=art.height/rows,size=Math.min(cellWidth,cellHeight),inset=.5,x=art.index%cols*cellWidth+(cellWidth-size)/2+inset,y=Math.floor(art.index/cols)*cellHeight+(cellHeight-size)/2+inset;return `<svg class="skill-art art-${art.atlas} skill-art-crop" data-skill-art="${art.atlas}-${art.index}" data-skill-source="${escapeHTML(art.file)}" viewBox="${x} ${y} ${size-inset*2} ${size-inset*2}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="assets/${escapeHTML(art.file)}" width="${art.width}" height="${art.height}"/></svg>`;}
  const {atlas,index,rows=3,aspect=1,cols=4}=skill.art,width=cols*aspect,x=(index%cols*aspect+(aspect-1)/2)/(width-1)*100,y=Math.floor(index/cols)*100/(rows-1);return `<svg class="skill-art art-${atlas} skill-art-crop" data-skill-art="${atlas}-${index}" data-skill-source="skill-${atlas==='bruno'?'brunomoonlit':atlas}.webp" aria-hidden="true" style="--skill-x:${x}%;--skill-y:${y}%;${rows!==3||aspect!==1||cols!==4?`--skill-width:${width*100}%;--skill-height:${rows*100}%;`:""}" viewBox="${index%cols*aspect*100+(aspect-1)*50+.25} ${Math.floor(index/cols)*100+.25} 99.5 99.5" preserveAspectRatio="xMidYMid slice"><image href="assets/skill-${atlas==='bruno'?'brunomoonlit':atlas}.webp" width="${width*100}" height="${rows*100}" preserveAspectRatio="none"/></svg>`;}
 function skillInfo(skill,stats,target){return skillBodyHTML(skill,stats,target).replace(/<br\s*\/?\s*>|<\/p>/gi,' ').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/\s+/g,' ').trim();}

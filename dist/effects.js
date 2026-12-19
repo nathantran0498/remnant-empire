@@ -1,6 +1,10 @@
 (function(root){
 'use strict';
 const D={
+ bog:{name:'Sa Lầy',polarity:'negative',power:.5,durationClock:'target'},
+ wolfMark:{name:'Lang Tử Ấn',polarity:'negative'},
+ bloodMoon:{name:'Huyết Nguyệt Tận Thế',polarity:'positive'},
+ maternalRage:{name:'Bản Năng Hộ Tử',polarity:'positive'},
  foxFire:{name:'Hoả Hồ',bypass:{magic:.2},polarity:'negative',turns:2,durationClock:'target',tickOn:'targetStart',damageType:'magic'},
  foxSteps:{name:'Bỏng Chân',polarity:'negative',durationClock:'target'},
  foxCharm:{name:'Quyến Rũ',polarity:'negative',durationClock:'target'},
@@ -124,6 +128,10 @@ Object.assign(GENERAL,{
  nightmareLink:'Chuyển một phần sát thương sau Khiên Ảo sang Thế Thân còn sống. Không tạo chuỗi chuyển sát thương.'
 });
 function describe(spec){const e=resolve(spec);
+ if(e.type==='bog')return 'Giảm 50% tốc độ di chuyển. Thời gian được làm mới khi còn đứng trong bùn.';
+ if(e.type==='wolfMark')return 'Bầy sói ưu tiên tấn công. Khi ít nhất 2 sói ở trong 1,5 m, nhận thêm 15% sát thương từ chúng.';
+ if(e.type==='bloodMoon')return 'Tăng '+(e.amount??15)+' điểm Hút Máu Toàn Phần và 5% Chính Xác.';
+ if(e.type==='maternalRage')return 'Mỗi tầng tăng 10% Sức Mạnh và 5% tốc độ di chuyển đến hết trận.';
  if(e.type==='foxFire')return 'Đầu lượt chịu Sát thương Phép theo Máu đã mất, tối thiểu theo Nội lực của Irisha. Bỏ qua '+pct(e.bypass.magic)+' Kháng Phép.';
  if(e.mealId)return root.RemnantKitchen.dishes[e.mealId]?.description;if(e.type==='npcStats'){const names={strength:'Sức mạnh',armor:'Giáp',magicResist:'Kháng phép',evasion:'Né tránh',accuracy:'Chính xác',speed:'Tốc độ',critChance:'Tỉ lệ chí mạng',armorPenetration:'Xuyên Giáp',omniVamp:'Hút máu toàn phần'},keys=[...new Set([...Object.keys(e.statFlat||{}),...Object.keys(e.statPercent||{})])];if(keys.length)return 'Tăng '+keys.map(k=>names[k]||k).join(' và ')+' trong thời gian hiệu lực.';}if(e.type==='precision'&&e.accuracy>0)return 'Tăng Chính xác và khả năng chí mạng.';return root.RemnantCarlia?.effectDescription(e.type)||root.RemnantBruno?.effectDescription(e.type)||GENERAL[e.type];}
 function details(spec){const e=resolve(spec),n=number;if(e.type.startsWith('meal:'))return root.RemnantKitchen.dishes[e.type.slice(5)]?.role;switch(e.type){

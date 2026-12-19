@@ -57,6 +57,8 @@ function group(seed,index,n){
 }
 const tower=W.registerDungeon({
  slug:'thunder-tower',minLevel:70,entryNpc:'volta',insideNpc:'volta-tower',shop:'isaac',xp:2,relz:1.3,
+ // The first two floors borrow exploration foes. The final floor only rolls one lineup.
+ balanceRoster:rows.map(([id])=>id),
  generateFoes:(seed,i)=>group(seed,i,1).slice(0,i===1?2:7),
  zone:{tower:true,name:'Lôi Đài Tháp',width:24,height:16,backdropKey:'tower',color:'#669bcc',spawn:{x:12,y:11.7},
   npcs:[{...volta,id:'volta-tower',species:'volta',x:8.6,y:10}],

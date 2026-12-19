@@ -21,6 +21,9 @@ ART_SHEETS.tomb={rows:6,width:768,height:1152,aspect:1};
 ['tideCrab','sandRay','reefSiren','ghostSailor'].forEach((type,i)=>ART_GROUPS[type]=['coast',i]);
 ['stormWolf','emberBoar','riftEye','thunderGuard'].forEach((type,i)=>ART_GROUPS[type]=['south',i]);
 ART_SHEETS.south={rows:4,width:768,height:768,aspect:1};
+// Tower kits have 2, 4 or 5 skills. Offsets include each unit's basic attack.
+ART_SHEETS.tower={cols:3,rows:7,width:576,height:1344,aspect:1};
+const TOWER_ART_START={goldHorn:0,silverHorn:4,towerKeeper:8,towerLance:13,towerBow:15,towerRetainer:17,towerArbalist:19};
 ART_GROUPS.stoneMother=['stone',0];
 ART_GROUPS.stoneChild=['stone',1];
 ART_SHEETS.stone={rows:2,width:1024,height:512,aspect:2};
@@ -62,9 +65,10 @@ function resolveBeam(actor,skill,results){
  }
 }
 function kit(actor){
- const kind=kindFor(actor),[atlas,row]=ART_GROUPS[kind]||ART_GROUPS.guard;
+ const kind=kindFor(actor),towerStart=TOWER_ART_START[kind];
+ const [atlas,row]=ART_GROUPS[kind]||ART_GROUPS.guard;
  return reviseKit(actor,buildKit(actor)).map((skill,index)=>{
-  const s={...skill,cost:(skill.cost||0)*5,art:artFor(atlas,row*4+index)};
+  const s={...skill,cost:(skill.cost||0)*5,art:towerStart==null?artFor(atlas,row*4+index):artFor('tower',towerStart+index)};
   const towerIcon=root.RemnantTowerFX?.key(actor,s);
   if(towerIcon)s.towerIcon=towerIcon;
   return s.id===beamId?beamForm(s,actor.riftCharges===2):s;
