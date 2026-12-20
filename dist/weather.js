@@ -63,6 +63,12 @@ function halo(type){
  const street=type==='street',lamp=street||type==='village',glass=type==='glass';
  const g=surface(192,192),d=street?1.82:lamp?1.075:1.09;
  g.translate(96,68);g.scale(48,48);
+ if(type==='torch'){
+  glow(g,0,1.15,1.95,.73,'#ffb84798','#ff7e232f');
+  glow(g,0,0,1.69,1.4,'#ff912680','#ff6b153d');
+  glow(g,0,0,.48,.65,'#fff6aaad','#ffad2c61');
+  halos.set(type,g.canvas);return g.canvas;
+ }
  if(type==='towerDoor'){
   // The entrance faces southwest. Keep the light on the arched doors and fan it down the steps.
   glow(g,0,0,1.58,1.39,'#ffca60cb','#fa862970');
@@ -121,6 +127,7 @@ function lightSources(scenery){
   const p=item.prop||item.obstacle;
   const add=(x,y,type)=>lights.push({x,y,type,item});
   const windowAt=(u,v,rise,type='window')=>add(p.x+p.w*u,p.y-rise+(p.h+rise)*v,type);
+  if(p.type==='valeTorch')add(p.x,p.y-p.height-.28,'torch');
   if(p.type==='antiqueLamp')add(p.x+.38,p.y-1.82,'street');
   if(p.type==='arragonaLamp')add(p.x,p.y-1.075,'village');
   if(p.type==='chapel'){
@@ -139,10 +146,12 @@ function illuminate(g,s,x,y,w,h,t){
  if(!amount)return;
  for(const a of s.lights){
   if(a.x<x-3.5||a.x>x+w+3.5||a.y<y-4.6||a.y>y+h+2.5)continue;
-  const pulse=a.type==='towerCrystal' ? .58+.07*Math.sin(t*3.6) :
+  if(a.type==='torch'&&!s.torchesLit)continue;
+  const pulse=a.type==='torch' ? .89+.09*Math.sin(t*10+a.x)+.02*Math.cos(t*17+a.y) :
+   a.type==='towerCrystal' ? .58+.07*Math.sin(t*3.6) :
    a.type==='beacon' ? .84+.12*Math.sin(t*.96) : .94+.06*Math.sin(t*3.2+a.x);
   g.globalAlpha=amount*(a.item.opacity??1)*pulse;
-  const size=a.type==='towerDoor'?7:a.type==='towerCrystal'?6:a.type==='towerGlass'?3:4;
+  const size=a.type==='torch'?6:a.type==='towerDoor'?7:a.type==='towerCrystal'?6:a.type==='towerGlass'?3:4;
   g.drawImage(halo(a.type),a.x-size/2,a.y-size*68/192,size,size);
  }
  g.globalAlpha=1;
@@ -264,6 +273,8 @@ function sync(s,ms){
  s.kind=kind;s.weather=options.weather;s.dayNight=options.dayNight;s.hour=hour(ms);
  const previous=s.sun,sun=daylight(s.dayNight?s.hour:12);
  s.minute=minute;s.sun=sun;
+ // Only the fully dark phase, excluding both twilight transitions.
+ s.torchesLit=sun.hour>=19||sun.hour<5;
  s.mistAmount=s.mistBanks&&s.weather ? Math.min(1,sun.night+.35*sun.sunset) : 0;
  if(!previous||previous.night!==sun.night||previous.sunrise!==sun.sunrise)s.dirty=true;
 }

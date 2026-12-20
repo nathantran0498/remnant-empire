@@ -24,7 +24,13 @@ const PREPARATION_RECIPES=Object.freeze([
 ]);
 function preparationUnlocked(p,kind){const s=root.RemnantQuests?.state(p,kind==='cooking'?'cooking-introduction':'alchemy-introduction');return !!s&&['active','ready','completed'].includes(s.status);}
 function preparationReason(p,id,count=1){if(Kitchen.recipe(id))return Kitchen.quote(p,id,count).reason;const recipe=PREPARATION_RECIPES.find(r=>r.id===id);if(!recipe)return 'Công thức không hợp lệ.';if(!preparationUnlocked(p,recipe.kind))return 'Nhận nhiệm vụ hướng dẫn để mở khóa.';if(R.clampLevel(p.level)<recipe.requiredLevel)return `Yêu cầu Lv.${recipe.requiredLevel}.`;if(integer(recipe.outputKind==='material'?p.world?.materials?.[id]:p.consumables?.[id])>=MAX_COUNT)return 'Thành phẩm đã đạt số lượng tối đa.';if(Object.entries(recipe.ingredients).some(([key,amount])=>integer(p.world?.materials?.[key])<amount))return 'Chưa đủ nguyên liệu.';return '';}
-function prepare(p,id,count=1){if(Kitchen.recipe(id))return Kitchen.make(p,id,count);if(preparationReason(p,id))return false;const recipe=PREPARATION_RECIPES.find(r=>r.id===id);normalize(p);for(const [key,amount]of Object.entries(recipe.ingredients))p.world.materials[key]-=amount;if(recipe.outputKind==='material')p.world.materials[id]=integer(p.world.materials[id])+1;else p.consumables[id]++;if(recipe.outputKind!=='material')root.RemnantQuests.recordPreparation(p,recipe.kind);return true;}
+function prepare(p,id,count=1){if(Kitchen.recipe(id))return Kitchen.make(p,id,count);if(preparationReason(p,id))return false;const recipe=PREPARATION_RECIPES.find(r=>r.id===id);normalize(p);for(const [key,amount]of Object.entries(recipe.ingredients))p.world.materials[key]-=amount;if(recipe.outputKind==='material')p.world.materials[id]=integer(p.world.materials[id])+1;else{
+  p.consumables[id]++;
+  root.RemnantQuests.recordPreparation(p,recipe.kind);
+  if(recipe.kind==='alchemy')root.RemnantAchievements.addCount(p,'alchemy');
+ }
+ return true;
+}
 const COMPANION_TOKEN={id:'companion-sigil',name:'Lệnh Bài Hiệu Triệu'};
 function awardStarterToken(p){
  if(p.starterTokenGranted===true)return;
@@ -35,9 +41,24 @@ function companionTokenDetails(){
  return `<div class="item-details">${detailHeading(COMPANION_TOKEN.name,I.consumable(COMPANION_TOKEN.id),'Vật phẩm tiêu thụ · Đồng Hành')}<p class="item-description">Dùng 1 lệnh bài để mở khóa một Đồng Hành tùy chọn. Nhận từ nhiệm vụ Chuẩn bị chiến đấu của Chính tuyến 1.</p></div>`;
 }
 function recallTarget(p){const coaches=root.RemnantWorld.COACHES;return coaches[p.recallCoachId]||coaches['coach-solgaard'];}
-function recallUseReason(p){if(integer(p.recallStones)<1)return 'Đã hết Đá Hồi Thành.';const target=recallTarget(p);return root.RemnantWorld.zoneAccess(p,target.zoneId).reason;}
-function coachTravelReason(p,fromId,toId){const W=root.RemnantWorld,from=W.COACHES[fromId],to=W.COACHES[toId];if(!from||!to)return 'Điểm dịch chuyển không hợp lệ.';if(fromId===toId)return 'Bạn đang ở địa điểm này.';const access=W.zoneAccess(p,to.zoneId);return !access.allowed?access.reason:integer(p.relz,0,MAX_RELZ)<COACH_FARE?'Cần 50 Relz để dịch chuyển.':'';}
-function recallDetails(p){const target=recallTarget(p);return `<div class="item-details">${detailHeading(RECALL_ITEM.name,I.consumable(RECALL_ITEM.id),'Common · Vật phẩm tiêu thụ')}<div class="item-primary"><div><span>Điểm hồi thành</span><b>${R.escapeHTML(target.name)}</b></div></div><p class="item-description">Dịch chuyển tới điểm hồi thành đã chọn. Chỉ dùng ngoài chiến đấu; tiêu hao 1 viên, không tốn thêm Relz.</p></div>`;}
+function coachLock(p,to){
+ const access=root.RemnantWorld.zoneAccess(p,to.zoneId);
+ if(!access.allowed)return access.reason;
+ // Solgaard is the starting city even in saves without a seed for it.
+ if(to.zoneId==='solgaard'||root.RemnantBestiary.visited(p,p.world||{},to.zoneId))return '';
+ return 'Hãy đặt chân tới khu vực này trước khi dịch chuyển.';
+}
+function recallUseReason(p){
+ if(integer(p.recallStones)<1)return 'Đã hết Đá Hồi Thành.';
+ return coachLock(p,recallTarget(p));
+}
+function coachTravelReason(p,fromId,toId){
+ const {COACHES}=root.RemnantWorld,from=COACHES[fromId],to=COACHES[toId];
+ if(!from||!to)return 'Điểm dịch chuyển không hợp lệ.';
+ if(fromId===toId)return 'Bạn đang ở địa điểm này.';
+ return coachLock(p,to)||(integer(p.relz,0,MAX_RELZ)<COACH_FARE?'Cần 50 Relz để dịch chuyển.':'');
+}
+function recallDetails(p){const target=recallTarget(p);return `<div class="item-details">${detailHeading(RECALL_ITEM.name,I.consumable(RECALL_ITEM.id),'Common · Vật phẩm tiêu thụ')}<div class="item-primary"><div><span>Điểm hồi thành</span><b>${coachLock(p,target)?'???':R.escapeHTML(target.name)}</b></div></div><p class="item-description">Dịch chuyển tới điểm hồi thành đã chọn. Chỉ dùng ngoài chiến đấu; tiêu hao 1 viên, không tốn thêm Relz.</p></div>`;}
 const KNOWLEDGE_SCROLLS=Object.freeze(Object.fromEntries([25,75,200,500,2000].map((xp,i)=>{const tier=i+1,id='knowledge-scroll-'+tier;return [id,Object.freeze({id,tier,xp,name:'Cuộn Sách Tri Thức cấp '+tier,rarity:['Common','Uncommon','Rare','Epic','Legendary'][i]})];})));
 const SCROLL_DROP_RATES=Object.freeze({normal:Object.freeze([.15,.06,.02]),miniboss:Object.freeze([.15,.35,.20])});
 function scrollDrops(members,random=Math.random){const counts={};for(const member of members){const foe=root.RemnantWorld.FOES[member.type||member.foeType||member.id];if(!foe||foe.rank==='boss')continue;const rates=SCROLL_DROP_RATES[foe.rank==='miniboss'?'miniboss':'normal'],roll=Number(random());if(!Number.isFinite(roll)||roll<0||roll>=1)continue;let threshold=0;const index=rates.findIndex(chance=>(threshold+=chance)>roll);if(index>=0){const id='knowledge-scroll-'+(index+1);counts[id]=(counts[id]||0)+1;}}return Object.entries(counts).map(([id,amount])=>({kind:'scroll',id,amount}));}
@@ -79,9 +100,9 @@ function equipmentMaterials(item){
   ?inputs.map(input=>({...input,family:HIGH_LEVEL_CRAFT_MATERIALS[input.family]||input.family}))
   :inputs;
 }
-const craftRecipes=()=>root.RemnantProgression.standardItems().filter(i=>i.rarity==='Common'&&CRAFT_COSTS[i.slot]?.levels.includes(i.requiredLevel)).map(i=>({id:i.templateId,name:i.name,templateId:i.templateId,slot:i.slot,level:i.requiredLevel,classes:i.classes,inputs:equipmentMaterials(i),
+const craftRecipes=vendor=>root.RemnantProgression.standardItems().filter(i=>smithStock(i,vendor)&&CRAFT_COSTS[i.slot]?.levels.includes(i.requiredLevel)).map(i=>({id:i.templateId,name:i.name,templateId:i.templateId,slot:i.slot,level:i.requiredLevel,classes:i.classes,inputs:equipmentMaterials(i),
  ...(i.requiredLevel>=root.RemnantWorld.MOON.minLevel?{fixedCost:root.RemnantWorld.MOON.residue}:{}),price:Math.floor(i.price*.75)}));
-const weaponRecipes=()=>craftRecipes().filter(r=>r.slot==='weapon');
+const weaponRecipes=vendor=>craftRecipes(vendor).filter(r=>r.slot==='weapon');
 const DISASSEMBLY_TIERS={Common:1,Uncommon:2,Rare:3,Epic:4,Legendary:5};
 function disassemblyMaterials(item){const tier=DISASSEMBLY_TIERS[item?.rarity];return tier?equipmentMaterials(item).map(input=>`industrial-${input.family}-${tier}`):[];}
 function disassembleReason(p,id){const P=root.RemnantProgression,item=P.ownedItems(p).find(i=>i.id===id);if(!item)return 'Không có trang bị này trong túi.';if(item.rarity==='Mythic')return 'Chưa hỗ trợ phân giải trang bị Mythic.';const reserved=Number(Object.values(p.equipment||{}).includes(id));if(P.quantity(p,id)<=reserved)return 'Tháo trang bị trước khi phân giải.';const materials=disassemblyMaterials(item);if(!materials.length)return 'Chưa có công thức phân giải này.';if(materials.some(id=>integer(p.world?.materials?.[id])>=MAX_COUNT))return 'Nguyên liệu thành phẩm đã đạt số lượng tối đa.';return '';}
@@ -174,8 +195,8 @@ function refine(p,id,mode,index,random=Math.random){
  return {item:key===next.id?next:ownedGear(p,key),before:line,after:next.affixes[index]};
 }
 function craftChances(firstTier,secondTier){if(!Number.isInteger(firstTier)||!Number.isInteger(secondTier)||firstTier<1||firstTier>5||secondTier<1||secondTier>5)return [];const high=Math.max(firstTier,secondTier),low=Math.min(firstTier,secondTier);if(high===1)return [{rarity:'Common',chance:100}];const top=CRAFT_MAX_CHANCE*low/high,total=2**(high-1)-1,out=CRAFT_RARITIES.slice(0,high).map((rarity,i)=>({rarity,chance:i===high-1?top:Math.min(CRAFT_MAX_CHANCE,(100-top)*2**i/total)}));out[0].chance=100-out.slice(1).reduce((sum,r)=>sum+r.chance,0);return out;}
-function craftReason(p,id,firstTier,secondTier){const recipe=craftRecipes().find(r=>r.id===id);if(!recipe)return 'Chưa có công thức chế tạo này.';if(!craftChances(firstTier,secondTier).length)return 'Chọn cấp nguyên liệu từ 1 đến 5.';const tiers=[firstTier,secondTier];if(recipe.inputs.some((input,i)=>integer(p.world?.materials?.[`industrial-${input.family}-${tiers[i]}`])<input.amount))return 'Không đủ nguyên liệu ở các cấp đã chọn.';if(recipe.fixedCost&&integer(p.world?.materials?.[recipe.fixedCost.id])<recipe.fixedCost.amount)return 'Cần '+recipe.fixedCost.amount+' Tàn Dư Thần Tinh.';if(integer(p.relz,0,MAX_RELZ)<recipe.price)return 'Không đủ Relz.';const P=root.RemnantProgression;if(craftChances(firstTier,secondTier).some(r=>P.quantity(p,P.standardId(recipe.templateId,r.rarity))>=MAX_COUNT))return 'Trang bị thành phẩm đã đạt số lượng tối đa.';return '';}
-function craft(p,id,firstTier,secondTier,random=Math.random){if(craftReason(p,id,firstTier,secondTier))return null;const recipe=craftRecipes().find(r=>r.id===id),chances=craftChances(firstTier,secondTier),roll=Number(random());if(!Number.isFinite(roll))return null;const value=Math.max(0,Math.min(.999999999,roll))*100;let threshold=0;const rarity=chances.find(r=>(threshold+=r.chance)>value)?.rarity||chances.at(-1).rarity,item=root.RemnantProgression.standardItems().find(i=>i.templateId===recipe.templateId&&i.rarity===rarity);if(!item)return null;const result=root.RemnantProgression.rollCraftedItem(p,item,random);if(!result)return null;const bag=p.world.materials,tiers=[firstTier,secondTier];recipe.inputs.forEach((input,i)=>{const id=`industrial-${input.family}-${tiers[i]}`;bag[id]=integer(bag[id])-input.amount;});if(recipe.fixedCost)bag[recipe.fixedCost.id]-=recipe.fixedCost.amount;p.relz=integer(p.relz,0,MAX_RELZ)-recipe.price;p.gearCounts||={};const piece=root.RemnantProgression.distinctGearId(p,result.id);p.gearCounts[piece]=1;if(result.crafted)p.craftSerial=result.craftSerial;root.RemnantAchievements.addCount(p,'gear');return piece===result.id?result:ownedGear(p,piece);}
+function craftReason(p,id,firstTier,secondTier,vendor='arch'){const recipe=craftRecipes(vendor).find(r=>r.id===id);if(!recipe)return 'Chưa có công thức chế tạo này.';if(!craftChances(firstTier,secondTier).length)return 'Chọn cấp nguyên liệu từ 1 đến 5.';const tiers=[firstTier,secondTier];if(recipe.inputs.some((input,i)=>integer(p.world?.materials?.[`industrial-${input.family}-${tiers[i]}`])<input.amount))return 'Không đủ nguyên liệu ở các cấp đã chọn.';if(recipe.fixedCost&&integer(p.world?.materials?.[recipe.fixedCost.id])<recipe.fixedCost.amount)return 'Cần '+recipe.fixedCost.amount+' Tàn Dư Thần Tinh.';if(integer(p.relz,0,MAX_RELZ)<recipe.price)return 'Không đủ Relz.';const P=root.RemnantProgression;if(craftChances(firstTier,secondTier).some(r=>P.quantity(p,P.standardId(recipe.templateId,r.rarity))>=MAX_COUNT))return 'Trang bị thành phẩm đã đạt số lượng tối đa.';return '';}
+function craft(p,id,firstTier,secondTier,random=Math.random,vendor='arch'){if(craftReason(p,id,firstTier,secondTier,vendor))return null;const recipe=craftRecipes(vendor).find(r=>r.id===id),chances=craftChances(firstTier,secondTier),roll=Number(random());if(!Number.isFinite(roll))return null;const value=Math.max(0,Math.min(.999999999,roll))*100;let threshold=0;const rarity=chances.find(r=>(threshold+=r.chance)>value)?.rarity||chances.at(-1).rarity,item=root.RemnantProgression.standardItems().find(i=>i.templateId===recipe.templateId&&i.rarity===rarity);if(!item)return null;const result=root.RemnantProgression.rollCraftedItem(p,item,random);if(!result)return null;const bag=p.world.materials,tiers=[firstTier,secondTier];recipe.inputs.forEach((input,i)=>{const id=`industrial-${input.family}-${tiers[i]}`;bag[id]=integer(bag[id])-input.amount;});if(recipe.fixedCost)bag[recipe.fixedCost.id]-=recipe.fixedCost.amount;p.relz=integer(p.relz,0,MAX_RELZ)-recipe.price;p.gearCounts||={};const piece=root.RemnantProgression.distinctGearId(p,result.id);p.gearCounts[piece]=1;if(result.crafted)p.craftSerial=result.craftSerial;root.RemnantAchievements.addCount(p,'gear');return piece===result.id?result:ownedGear(p,piece);}
 const MATERIAL_DROPS={silverlion:{zone:'mawles',id:'hide',min:3,max:5},monkey:{zone:'mawles',id:'hide',min:3,max:5},flowerchomper:{zone:'mawles',id:'gem',min:3,max:5},wolf:{zone:'irrowa',id:'hide'},crocodile:{zone:'taxorr',id:'hide'},bat:{zone:'taxorr',id:'hide'},bird:{zone:'bolspock',id:'hide'},shaman:{zone:'irrowa',id:'gem'},darktree:{zone:'taxorr',id:'gem'},darkSorcerer:{zone:'bolspock',id:'gem'},leopard:{zone:'frontier',id:'hide',min:2,max:4,chance:.75},greatBear:{zone:'frontier',id:'hide',min:2,max:5,chance:.8},bearCub:{zone:'frontier',id:'hide',min:2,max:5,chance:.8}};
 Object.assign(MATERIAL_DROPS,{
  hydraulicMachine:{zone:'abandoned-factory',choices:['copper','water-spirit'],min:1,max:2,chance:.5},
@@ -430,13 +451,15 @@ function minibossDrops(members,random=Math.random){return equipmentDrops(members
 function minibossLootSummary(members){const f=members.map(m=>root.RemnantWorld.FOES[m.type]).find(f=>f?.rank==='miniboss');if(!f)return '';return `Boss bảo đảm rơi 2–4 trang bị Uncommon–Legendary, lấy bậc cao nhất của từng loại không vượt Lv${f.bossLevel}; có thể thuộc bất kỳ class nào. Quái hộ vệ có tỷ lệ rơi trang bị riêng như quái thường.${f.bossLevel>=root.RemnantWorld.MOON.minLevel?' Boss còn rơi 1–3 Tàn Dư Thần Tinh.':''}`;}
 function buy(p,id){normalize(p);if(id===RECALL_ITEM.id){if(p.relz<RECALL_ITEM.price||p.recallStones>=MAX_COUNT)return false;p.relz-=RECALL_ITEM.price;p.recallStones++;return true;}const i=ITEMS[id];if(!i||i.food||p.relz<i.price||p.consumables[id]>=MAX_COUNT)return false;p.relz-=i.price;p.consumables[id]++;return true;}
 const SMITHS={
- arch:{name:'Thợ rèn Arch',zone:'Lò rèn Solgaard',min:1,max:35},
- faustino:{name:'Thợ rèn Faustino',zone:'Vương Thành Tebacia',min:40,max:65},
- mustafa:{name:'Thợ rèn Mustafa',zone:'Làng Arragona',min:40,max:75}
+ arch:{name:'Thợ rèn Arch',zone:'Lò rèn Solgaard',min:5,max:25},
+ faustino:{name:'Thợ rèn Faustino',zone:'Vương Thành Tebacia',min:60,max:105},
+ mustafa:{name:'Thợ rèn Mustafa',zone:'Làng Arragona',min:30,max:55}
 };
 function smithStock(item,vendor){
- const smith=SMITHS[vendor];
- return smith&&item.rarity==='Common'&&item.requiredLevel>=smith.min&&item.requiredLevel<=smith.max;
+ if(item.rarity!=='Common')return false;
+ const inRange=smith=>!!smith&&item.requiredLevel>=smith.min&&item.requiredLevel<=smith.max;
+ // The SQL catalogue covers every vendor. Transactions use the selected smith.
+ return vendor===undefined?Object.values(SMITHS).some(inRange):inRange(SMITHS[vendor]);
 }
 function buyGear(p,id,vendor='arch'){normalize(p);const P=root.RemnantProgression,item=P.standardItems().find(i=>i.id===id&&smithStock(i,vendor));if(!item||p.relz<item.price||P.quantity(p,id)>=MAX_COUNT)return false;p.relz-=item.price;p.gearCounts[P.distinctGearId(p,id)]=1;return true;}
 function sell(p,key){normalize(p);const [kind,id]=key.split(':');let price=0;if(kind==='recall'&&id===RECALL_ITEM.id&&p.recallStones>0){p.recallStones--;price=RECALL_ITEM.sell;}else if(kind==='item'&&ITEMS[id]?.sell>0&&p.consumables[id]>0){p.consumables[id]--;price=ITEMS[id].sell;}else if(kind==='material'&&materialSellPrice(id)&&p.world?.materials?.[id]>0){p.world.materials[id]--;price=materialSellPrice(id);}else if(kind==='gear'){const P=root.RemnantProgression,item=P.ownedItems(p).find(i=>i.id===id),count=P.quantity(p,id),reserved=Number(Object.values(p.equipment||{}).includes(id));if(!item||count<=reserved)return false;if(count===1)delete p.gearCounts[id];else p.gearCounts[id]=count-1;price=gearSellPrice(item);}else return false;p.relz=Math.min(MAX_RELZ,p.relz+price);return true;}
@@ -641,7 +664,7 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const $=s=>document.qu
    <div class="market-list"></div></section>`;
   const stockFilters=smith?[['all','Mọi vị trí'],...P.SLOTS.map(s=>[s.id,s.name])]:null;
   host.innerHTML=`<div class="market"><header class="hub-head"><div><small>${esc(merchant)}</small><h2>${trade?'Mua/Bán':'Mua thuốc'}</h2></div><div class="shop-wallet"></div></header>
-   <div class="market-panes">${trade?pane('sell','Túi đồ',groups):''}${pane('buy',smith?'Trang bị':coach?'Hàng hóa':'Dược phẩm',stockFilters)}</div>
+   <div class="market-panes">${trade?pane('sell','Túi đồ',groups):''}${pane('buy',smith?`Trang bị · Lv${smith.min}–${smith.max}`:coach?'Hàng hóa':'Dược phẩm',stockFilters)}</div>
    <div class="world-dialog-actions"><button id="shop-back">← Quay lại</button><span role="status"></span><button id="shop-exit">Thoát</button></div></div>`;
   const stock=coach?[{key:RECALL_ITEM.id,name:RECALL_ITEM.name,price:RECALL_ITEM.price,icon:I.consumable(RECALL_ITEM.id),html:recallDetails(p)}]:smith?
    P.standardItems().filter(item=>smithStock(item,vendor)).map(i=>({...gearEntry(i,p),key:i.id,price:i.price,html:gearHTML(i)})).sort((a,b)=>P.SLOTS.findIndex(s=>s.id===a.slot)-P.SLOTS.findIndex(s=>s.id===b.slot)||a.requiredLevel-b.requiredLevel||a.name.localeCompare(b.name,'vi')):
@@ -778,8 +801,8 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const $=s=>document.qu
    {label:'Lv40–65',families:Object.values(HIGH_LEVEL_CRAFT_MATERIALS)},
    ...(W.MOON.enabled?[{label:'Lv70–105',families:Object.values(W.MOON.families)}]:[])
   ];
-  const recipes=craftRecipes().sort((a,b)=>a.level-b.level||a.name.localeCompare(b.name,'vi'));
-  const state={tab:'combine',group:smith.min>=40?1:0,slot:'weapon',mine:true,
+  const recipes=craftRecipes(vendor).sort((a,b)=>a.level-b.level||a.name.localeCompare(b.name,'vi'));
+  const state={tab:'combine',group:vendor==='arch'?0:1,slot:'weapon',mine:true,
    tiers:Object.fromEntries(Object.keys(W.MATERIAL_FAMILIES).map(f=>[f,1])),notice:'',result:null};
   const stock=(p,id)=>integer(p.world?.materials?.[id]);
   const rarityColor=id=>P.RARITIES.find(r=>r.id===id).color;
@@ -820,7 +843,7 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const $=s=>document.qu
     </section></div>`;
   }
   function equipmentPanel(p){
-   const list=recipes.filter(r=>r.slot===state.slot&&groups[state.group].families.includes(r.inputs[0].family)&&(!state.mine||r.classes.includes(p.classId)));
+   const list=recipes.filter(r=>r.slot===state.slot&&(!state.mine||r.classes.includes(p.classId)));
    const recipe=list.find(r=>r.id===state.craftId)||list.filter(r=>r.level<=p.level&&r.classes.includes(p.classId)).at(-1)||list[0];
    state.craftId=recipe?.id;
    const catalog=`<section class="forge-catalog"><div class="forge-filter">
@@ -829,7 +852,7 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const $=s=>document.qu
     <div class="forge-list" aria-label="Công thức trang bị">${list.map(r=>`<button data-equipment-recipe="${r.id}" aria-pressed="${r===recipe}">
     <span class="craft-tree-icon">${I.gear(r)}</span><span><b>${esc(r.name)}</b><small>${r.classes.length===6?'Mọi class':r.classes.join(' / ')}</small></span><strong>Lv.${r.level}</strong></button>`).join('')||'Không có công thức phù hợp.'}</div></section>`;
    if(!recipe)return `<div class="forge-layout">${catalog}<section class="forge-detail">Hãy chọn loại khác hoặc bỏ lọc class.</section></div>`;
-   const tiers=recipe.inputs.map(x=>state.tiers[x.family]),reason=craftReason(p,recipe.id,...tiers);
+   const tiers=recipe.inputs.map(x=>state.tiers[x.family]),reason=craftReason(p,recipe.id,...tiers,vendor);
    const items=P.standardItems().filter(i=>i.templateId===recipe.templateId);
    return `<div class="forge-layout gear">${catalog}<section class="forge-detail">
     <h3>${esc(recipe.name)} · Lv.${recipe.level}</h3>
@@ -852,7 +875,7 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const $=s=>document.qu
     </section></div>`;
   }
   function render(focus){const p=normalize(bridge.profile()),scroll=host.querySelector('.forge-list')?.scrollTop;
-   host.innerHTML=`<div class="craft-heading"><div><span class="eyebrow">${esc((smith.name+' · '+smith.zone).toLocaleUpperCase('vi'))}</span><h2>Chế tạo</h2></div><div id="craft-wallet" class="shop-wallet craft-wallet">${walletHTML(p.relz)}</div></div><div class="craft-folder-tabs" role="tablist" aria-label="Chức năng lò rèn">${[['combine','Nguyên liệu'],['equipment','Trang bị']].map(([id,name])=>`<button id="craft-tab-${id}" role="tab" aria-selected="${state.tab===id}" aria-controls="craft-panel" tabindex="${state.tab===id?0:-1}" data-craft-tab="${id}">${name}</button>`).join('')}</div><div class="forge-groups" role="group" aria-label="Nhóm cấp trang bị"><span>Nhóm trang bị</span>${groups.map((g,i)=>`<button data-forge-group="${i}" aria-pressed="${i===state.group}">${g.label}</button>`).join('')}</div><section id="craft-panel" class="craft-folder-panel" role="tabpanel" aria-labelledby="craft-tab-${state.tab}">${state.tab==='combine'?combinePanel(p):equipmentPanel(p)}</section><div class="world-dialog-actions"><button id="craft-back">← Quay lại hội thoại</button><button id="craft-exit">Thoát</button></div>`;
+   host.innerHTML=`<div class="craft-heading"><div><span class="eyebrow">${esc((smith.name+' · '+smith.zone).toLocaleUpperCase('vi'))}</span><h2>Chế tạo</h2></div><div id="craft-wallet" class="shop-wallet craft-wallet">${walletHTML(p.relz)}</div></div><div class="craft-folder-tabs" role="tablist" aria-label="Chức năng lò rèn">${[['combine','Nguyên liệu'],['equipment','Trang bị']].map(([id,name])=>`<button id="craft-tab-${id}" role="tab" aria-selected="${state.tab===id}" aria-controls="craft-panel" tabindex="${state.tab===id?0:-1}" data-craft-tab="${id}">${name}</button>`).join('')}</div>${state.tab==='combine'?`<div class="forge-groups" role="group" aria-label="Nhóm nguyên liệu"><span>Nguyên liệu cho</span>${groups.map((g,i)=>`<button data-forge-group="${i}" aria-pressed="${i===state.group}">${g.label}</button>`).join('')}</div>`:`<div class="forge-groups"><span>Trang bị · Lv${smith.min}–${smith.max}</span></div>`}<section id="craft-panel" class="craft-folder-panel" role="tabpanel" aria-labelledby="craft-tab-${state.tab}">${state.tab==='combine'?combinePanel(p):equipmentPanel(p)}</section><div class="world-dialog-actions"><button id="craft-back">← Quay lại hội thoại</button><button id="craft-exit">Thoát</button></div>`;
    host.querySelectorAll('[data-craft-tab]').forEach(b=>{b.onclick=()=>{state.tab=b.dataset.craftTab;state.notice='';render(`[data-craft-tab="${state.tab}"]`);};b.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();state.tab=e.key==='Home'?'combine':e.key==='End'?'equipment':state.tab==='combine'?'equipment':'combine';state.notice='';render(`[data-craft-tab="${state.tab}"]`);};});
    host.querySelectorAll('[data-combine-recipe]').forEach(b=>b.onclick=()=>{state.combineId=b.dataset.combineRecipe;state.notice='';render(`[data-combine-recipe="${state.combineId}"]`);});
    host.querySelectorAll('[data-forge-group]').forEach(b=>b.onclick=()=>{
@@ -860,7 +883,9 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const $=s=>document.qu
     render('[data-forge-group="'+state.group+'"]');
    });
    host.querySelectorAll('[data-forge-link]').forEach(b=>b.onclick=()=>{
-    state.combineId=b.dataset.forgeLink;state.tab='combine';state.notice='';state.result=null;
+    state.combineId=b.dataset.forgeLink;
+    state.group=groups.findIndex(g=>g.families.includes(W.MATERIALS[state.combineId].family));
+    state.tab='combine';state.notice='';state.result=null;
     render('[data-combine-recipe="'+state.combineId+'"]');
    });
    for(const id of ['forge-slot','forge-mine']){
@@ -873,7 +898,7 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const $=s=>document.qu
    const combineButton=host.querySelector('#combine-materials');if(combineButton)combineButton.onclick=()=>{if(!state.combineId)return;const recipe=COMBINE_RECIPES.find(r=>r.id===state.combineId),success=combine(p,recipe.id);if(success){root.RemnantSFX?.cue('forge');bridge.changed();}state.notice=success?`Đã nhận 1 ${root.RemnantWorld.MATERIALS[recipe.output].name}.`:combineReason(p,recipe.id);render(combineReason(p,recipe.id)?`[data-combine-recipe="${recipe.id}"]`:'#combine-materials');};
    host.querySelectorAll('[data-equipment-recipe]').forEach(b=>b.onclick=()=>{state.craftId=b.dataset.equipmentRecipe;state.notice='';state.result=null;render(`[data-equipment-recipe="${state.craftId}"]`);});
    host.querySelectorAll('[data-craft-tier]').forEach(b=>b.onclick=()=>{state.tiers[b.dataset.craftFamily]=Number(b.dataset.craftTier);state.notice='';state.result=null;render(`[data-craft-family="${b.dataset.craftFamily}"][data-craft-tier="${b.dataset.craftTier}"]`);});
-   const craftButton=host.querySelector('#craft-equipment');if(craftButton)craftButton.onclick=()=>{const recipe=craftRecipes().find(r=>r.id===state.craftId),tiers=recipe.inputs.map(input=>state.tiers[input.family]),item=craft(p,state.craftId,...tiers);if(item){root.RemnantSFX?.cue('forge');bridge.changed();state.result=item;state.notice=`Chế tạo thành công ${item.name} · ${item.rarity}.`;}else state.notice=craftReason(p,state.craftId,...tiers);render(craftReason(p,state.craftId,...tiers)?`[data-equipment-recipe="${state.craftId}"]`:'#craft-equipment');};
+   const craftButton=host.querySelector('#craft-equipment');if(craftButton)craftButton.onclick=()=>{const recipe=recipes.find(r=>r.id===state.craftId);if(!recipe)return;const tiers=recipe.inputs.map(input=>state.tiers[input.family]),item=craft(p,state.craftId,...tiers,Math.random,vendor);if(item){root.RemnantSFX?.cue('forge');bridge.changed();state.result=item;state.notice=`Chế tạo thành công ${item.name} · ${item.rarity}.`;}else state.notice=craftReason(p,state.craftId,...tiers);render(craftReason(p,state.craftId,...tiers)?`[data-equipment-recipe="${state.craftId}"]`:'#craft-equipment');};
    host.querySelector('#craft-back').onclick=onBack;host.querySelector('#craft-exit').onclick=onExit;const list=host.querySelector('.forge-list');
    if(list){
     const selected=list.querySelector('[aria-pressed=true]');
@@ -886,5 +911,5 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const $=s=>document.qu
   render();
  }
  return {inventory,shop,tombExchange,crafting,disassembly,enhancement,preparation};}
-root.RemnantEconomy={registerMoonRecipes,bossRemnant,MAX_COUNT,TOMB_BATTLE,MINIBOSS_GEAR_COUNT,OMNI_TELEPORT_ITEM,testTeleportDestinations,omniTeleportDetails,materialSellPrice,FOODS,COOKING_DROPS,PREPARATION_RECIPES,preparationUnlocked,preparationReason,prepare,tombChestLoot,tombBattleLoot,tombExchangeRequirements,exchangeTombGear,grantLoot,lootHTML,COACH_FARE,RECALL_ITEM,COMPANION_TOKEN,awardStarterToken,companionTokenDetails,recallTarget,recallUseReason,coachTravelReason,recallDetails,KNOWLEDGE_SCROLLS,SCROLL_DROP_RATES,scrollDrops,addScrolls,scrollDetails,ITEMS,MATERIAL_PRICES,COMBINE_COSTS,COMBINE_RECIPES,combineReason,combine,CRAFT_RARITIES,CRAFT_LEVEL_GROUPS,CRAFT_COSTS,craftRecipes,weaponRecipes,TRANSFER_COST,refine,refundFor,enhancementPreview,enhanceReason,enhance,transferReason,transferEnhancement,DISASSEMBLY_TIERS,disassemblyMaterials,disassembleReason,disassemble,craftChances,craftReason,craft,MATERIAL_DROPS,materialDrops,materialDetails,MAX_RELZ,normalize,format,walletHTML,potionEffect,itemHTML,gearHTML,gearSellPrice,NORMAL_GEAR_DROP_CHANCE,NORMAL_LOOT,MINIBOSS_LOOT,equipmentDropPool,equipmentDrops,minibossDrops,minibossLootSummary,buy,buyGear,sell,itemUseReason,assign,ability,consume,reward,inventoryEntries,createUI};
+root.RemnantEconomy={registerMoonRecipes,bossRemnant,MAX_COUNT,TOMB_BATTLE,MINIBOSS_GEAR_COUNT,OMNI_TELEPORT_ITEM,testTeleportDestinations,omniTeleportDetails,materialSellPrice,FOODS,COOKING_DROPS,PREPARATION_RECIPES,preparationUnlocked,preparationReason,prepare,tombChestLoot,tombBattleLoot,tombExchangeRequirements,exchangeTombGear,grantLoot,lootHTML,COACH_FARE,RECALL_ITEM,COMPANION_TOKEN,awardStarterToken,companionTokenDetails,recallTarget,recallUseReason,coachLock,coachTravelReason,recallDetails,KNOWLEDGE_SCROLLS,SCROLL_DROP_RATES,scrollDrops,addScrolls,scrollDetails,ITEMS,MATERIAL_PRICES,COMBINE_COSTS,COMBINE_RECIPES,combineReason,combine,CRAFT_RARITIES,CRAFT_LEVEL_GROUPS,CRAFT_COSTS,craftRecipes,weaponRecipes,TRANSFER_COST,refine,refundFor,enhancementPreview,enhanceReason,enhance,transferReason,transferEnhancement,DISASSEMBLY_TIERS,disassemblyMaterials,disassembleReason,disassemble,craftChances,craftReason,craft,MATERIAL_DROPS,materialDrops,materialDetails,MAX_RELZ,normalize,format,walletHTML,potionEffect,itemHTML,gearHTML,gearSellPrice,NORMAL_GEAR_DROP_CHANCE,NORMAL_LOOT,MINIBOSS_LOOT,equipmentDropPool,equipmentDrops,minibossDrops,minibossLootSummary,smithStock,buy,buyGear,sell,itemUseReason,assign,ability,consume,reward,inventoryEntries,createUI};
 })(globalThis);

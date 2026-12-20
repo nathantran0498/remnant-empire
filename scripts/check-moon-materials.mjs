@@ -51,10 +51,10 @@ for(const r of recipes){
    bag['industrial-'+input.family+'-'+tier]=input.amount;
   }
   const p=player(bag),before=JSON.stringify(p);
-  assert.equal(Q.craft(p,r.id,tier,tier),null);
+  assert.equal(Q.craft(p,r.id,tier,tier,()=>.999,'faustino'),null);
   assert.equal(JSON.stringify(p),before);
   bag[remnant]=10;
-  const result=Q.craft(p,r.id,tier,tier,()=>.999);
+  const result=Q.craft(p,r.id,tier,tier,()=>.999,'faustino');
   assert.equal(result?.rarity,['Common','Uncommon','Rare','Epic','Legendary'][tier-1],r.id);
   assert.ok(Object.values(bag).every(n=>n===0));
  }

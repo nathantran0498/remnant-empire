@@ -13,7 +13,7 @@ rules.requirements=Object.fromEntries(Object.values(J.DEFINITIONS).map(q=>[q.id,
 rules.questXp=Object.fromEntries(Object.values(J.DEFINITIONS).map(q=>[q.id,q.rewards.filter(r=>r.type==='xp').reduce((v,r)=>v+r.amount,0)]));
 rules.scrolls=Object.fromEntries(Object.values(J.DEFINITIONS).map(q=>[q.id,q.rewards.filter(r=>r.type==='scroll').reduce((v,r)=>v+r.amount,0)]));
 rules.gearAwards=Object.fromEntries(Object.values(J.DEFINITIONS).map(q=>[q.id,q.rewards.filter(r=>['classWeapon','classGear','gear'].includes(r.type)).reduce((v,r)=>v+r.amount,0)]));
-rules.stock=Object.fromEntries(P.standardItems().filter(i=>i.rarity==='Common'&&i.requiredLevel<=75).map(i=>[i.id,i.price]));
+rules.stock=Object.fromEntries(P.standardItems().filter(i=>E.smithStock(i)).map(i=>[i.id,i.price]));
 rules.recipes=Object.fromEntries(E.craftRecipes().map(r=>[r.templateId,[r.price,r.inputs,...(r.fixedCost?[r.fixedCost.amount]:[])]]));
 rules.kitchenPrep=Object.fromEntries(E.PREPARATION_RECIPES.filter(i=>i.kind==='cooking'&&i.outputKind==='material').map(i=>[i.id,i.ingredients]));
 rules.preparation=Object.fromEntries(E.PREPARATION_RECIPES.map(i=>[i.id,i.ingredients]));

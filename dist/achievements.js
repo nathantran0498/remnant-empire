@@ -20,7 +20,10 @@ const journeys=[
  ['Quái Thú Chờ Đợi','Bách Thú Cốc','beast-vale'],
  ['Giữa Nơi Đồng Hoang','Đồng hoang Veyrath','veyrath'],
  ['Thám Hiểm Thủy Lực','Nhà Máy Bỏ Hoang','abandoned-factory','abandoned-factory-depths','abandoned-factory-control'],
- ['Tây Tiến','Tây Thành Giao','west-relay']
+ ['Tây Tiến','Tây Thành Giao','west-relay'],
+ ['Cờ Bay Trên Vương Thành','Vương Thành Tebacia','tebacia'],
+ ['Sóng Vỗ Bờ Đông','Bờ Biển Phía Đông','east-coast'],
+ ['Dưới Bóng Lôi Tháp','Nam Thành Giao','south-outskirts']
 ];
 const all=[];
 function add(group,key,goal,name,description,title='',zones=null){
@@ -53,6 +56,9 @@ const companionHonors=[
 for(const [id,goal,name,description,honor] of companionHonors)add(2,id,goal,name,description,honor);
 series(3,'materials',[10,50,200],['Nhập Môn Luyện Kim','Luyện Kim Nâng Cao','Bậc Thầy Luyện Kim'],'Luyện thành công nguyên liệu # lần','Bậc Thầy Luyện Kim');
 series(3,'gear',[5,30,100],['Nhập Môn Chế Tạo','Bếp Lò Bỏng Cháy','Bậc Thầy Chế Tạo'],'Chế tạo trang bị # lần','Bậc Thầy Chế Tạo');
+series(3,'cooking',[5,20,100],['Làm Quen Với Bếp','Bếp Lửa Lữ Hành','Yến Tiệc Hoàng Gia'],'Nấu thành công # món ăn, không tính sơ chế','Vua Đầu Bếp');
+series(3,'alchemy',[5,20,100],['Dược Đồng Tập Sự','Lương Y Hành Cước','Diệu Thủ Hồi Xuân'],'Điều chế thành công # bình thuốc','Thần Y Tebacia');
+series(3,'gathering',[20,100,500],['Góp Nhặt Dọc Đường','Đầy Giỏ Trở Về','Kho Báu Giữa Thiên Nhiên'],'Thu thập gỗ, đá hoặc quặng tại # điểm trên bản đồ','Bậc Thầy Thu Thập');
 series(4,'dungeons',[1,10,25],['Vượt Vũ Môn','Người Khai Quật','Nhà Khảo Cổ'],'Vượt phụ bản # lần','Nhà Khảo Cổ');
 for(const [place,name] of [[50,'Đấu Sĩ Ngoan Cường'],[10,'Vang Danh Tam Giới'],[1,'Hùng Bá Thiên Hạ']])
  add(5,'top'+place,1,name,'Lọt vào Top '+place+' Đấu trường',place===1?'Hùng Bá Thiên Hạ':'');
@@ -189,6 +195,9 @@ const crests={
  companions:['#6ae4af','#d3ffea','M5 2V22 M5 5Q9 1 15 5Q18 7 22 4L20 14Q17 17 12 14Q8 12 5 15Z M11 8 14 10'],
  materials:['#6fe7ff','#c2fbff','M7 3H17 M9 3V10L3 19Q2 22 6 22H18Q22 22 21 19L15 10V3 M6 15Q10 13 13 15T18 15'],
  gear:['#ffad52','#ffe4b5','M10 2H14L15 5 19 4 21 8 19 10V14L21 16 19 20 15 19 14 22H10L9 19 5 20 3 16 5 14V10L3 8 5 4 9 5Z M16 12A4 4 0 1 1 8 12A4 4 0 1 1 16 12Z'],
+ cooking:['#ffae4e','#fff2c4','M5 15C-1 14 1 5 7 6C8 0 16 0 17 6C23 5 25 14 19 15V21H5Z M5 17H19 M9 17V12 M15 17V12'],
+ alchemy:['#47ebca','#d6fff6','M12 2C10 6 4 11 4 15A8 7 0 0 0 20 15C20 11 14 6 12 2Z M12 10V18 M8 14H16'],
+ gathering:['#aceb62','#f5ffc6','M3 12L6 21H18L21 12Z M1 12H23 M12 12C4 12 4 4 4 4Q12 4 12 12Q12 2 21 2Q21 11 12 12 M9 15V18 M15 15V18'],
  dungeons:['#7edccb','#ffe5ab','M4 2H20 M4 22H20 M6 3Q6 9 12 12Q18 9 18 3 M6 21Q6 15 12 12Q18 15 18 21 M8 6H16 M8 19H16'],
  top1:['#c693ff','#f5e3ff','M1 12 6 5 11 12 6 19Z M9 5 22 2 18 8 12 10 M13 13 20 10 16 16 11 17 M11 20 15 19 11 23'],
  champion:['#ffd35b','#fff5c2','M2 6 8 11 12 2 16 11 22 6 19 18H5Z M6 22H18 M12 10 14 13 12 16 10 13Z'],
@@ -211,6 +220,9 @@ function crestMotion(g,key,time){
  const phase=time*Math.PI;
  switch(key){
   case 'irisha':g.translate(0,.8*Math.sin(phase*1.2));break;
+  case 'cooking':g.rotate(.11*Math.sin(phase));break;
+  case 'alchemy':g.translate(0,Math.sin(phase));break;
+  case 'gathering':g.rotate(.095*Math.sin(phase*.8));break;
   case 'gear':g.rotate(phase/4);break;
   case 'minis':g.scale(1,1-.76*Math.pow(Math.max(0,Math.cos(phase*.75-2)),56));break;
   case 'survive':{
@@ -239,6 +251,19 @@ function crestDetail(g,key,time,ink){
    g.globalAlpha=Math.sin(Math.PI*t);g.strokeStyle=i?ink:'#ff668c';g.lineWidth=2.5-1.5*t;
    g.beginPath();g.moveTo(15,21-10*t);
    g.bezierCurveTo(23,23-12*t,28+wave,14-9*t,25+3*t,9-10*t);g.stroke();
+  }
+ }else if(key==='cooking'||key==='alchemy'||key==='gathering'){
+  for(let i=0;i<2;i++){
+   const a=(time*.68+i*.5)%1,x=i?19:5,y=10-11*a;
+   g.globalAlpha=Math.sin(a*Math.PI);
+   if(key==='cooking'){
+    g.strokeStyle=ink;g.lineWidth=1.2;g.beginPath();g.moveTo(x,y);
+    g.bezierCurveTo(x-4,y-2,x+3,y-3,x,y-6);g.stroke();
+   }else if(key==='alchemy'){
+    g.fillRect(x-2,y-.6,4,1.2);g.fillRect(x-.6,y-2,1.2,4);
+   }else{
+    g.beginPath();g.ellipse(x,y,1.3,2.7,a*4,0,Math.PI*2);g.fill();
+   }
   }
  }else if(key==='kills'||key==='materials'){
   for(let i=0;i<3;i++){

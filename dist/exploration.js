@@ -452,7 +452,7 @@ function create(bridge){
   const E=root.RemnantEconomy,p=bridge.profile();
   npcDialogue(body,e,[['shop','','Mua bán'],['travel','','Dịch chuyển'],['bind','','Chọn điểm hồi thành'+(p.recallCoachId===e.id?' ✓':'')]],{
    key:'coach-option',role:e.service||'Xa phu',quote:'Đường dài luôn có chuyến xe chờ người lữ hành. Ngươi muốn đi đâu?',
-   extra:`<div class="coach-heading"><p class="coach-home">Điểm hồi thành: <b>${esc(E.recallTarget(p).name)}</b></p><div class="shop-wallet coach-wallet">${E.walletHTML(p.relz)}</div></div>`
+   extra:`<div class="coach-heading"><p class="coach-home">Điểm hồi thành: <b>${E.coachLock(p,E.recallTarget(p))?'???':esc(E.recallTarget(p).name)}</b></p><div class="shop-wallet coach-wallet">${E.walletHTML(p.relz)}</div></div>`
   });
   body.querySelectorAll('[data-coach-option]').forEach(b=>b.onclick=()=>{
    if(b.dataset.coachOption==='shop'){body.parentElement.classList.add('shop-wide');return bridge.shop(body,()=>coach(body,e),closeModal,e.id);}
@@ -460,7 +460,26 @@ function create(bridge){
    p.recallCoachId=e.id;persist();bridge.notify('Đã chọn '+e.name+' làm điểm hồi thành.');coach(body,e);
   });
  }
- function coachDestinations(body,e){const E=root.RemnantEconomy,p=bridge.profile();body.innerHTML=`<div class="coach-heading"><div><span class="eyebrow">TRẠM XA PHU</span><h2>Dịch chuyển</h2></div><div class="shop-wallet coach-wallet">${E.walletHTML(p.relz)}</div></div><div class="coach-destinations">${Object.values(W.COACHES).map(to=>{const reason=E.coachTravelReason(p,e.id,to.id),z=W.ZONES[to.zoneId];return `<div class="coach-destination-wrap" ${reason?`tabindex="0" data-tooltip-heading="${esc(to.name)}" data-tooltip="${esc(reason)}"`:''}><button data-coach-destination="${to.id}" ${reason?'disabled':''}><span><b>${esc(to.name)}</b><small>${esc(z.name)} · Lv${z.minLevel||1}${to.id===e.id?' · Bạn đang ở đây':''}</small></span><strong>50 Relz</strong></button></div>`;}).join('')}</div><div class="world-dialog-actions"><button data-coach-back>← Quay lại</button><button data-coach-exit>Thoát</button></div>`;body.querySelector('[data-coach-back]').onclick=()=>coach(body,e);body.querySelector('[data-coach-exit]').onclick=closeModal;body.querySelectorAll('[data-coach-destination]').forEach(b=>b.onclick=()=>travelToCoach(b.dataset.coachDestination,e.id));body.querySelector('button:not(:disabled)')?.focus();}
+ function coachDestinations(body,e){
+  const E=root.RemnantEconomy,p=bridge.profile();
+  const destinations=Object.values(W.COACHES).map(to=>{
+   const locked=E.coachLock(p,to),reason=E.coachTravelReason(p,e.id,to.id);
+   const name=locked?'???':esc(to.name),z=W.ZONES[to.zoneId];
+   const detail=locked?esc(locked):esc(z.name)+' · Lv'+(z.minLevel||1)+(to.id===e.id?' · Bạn đang ở đây':'');
+   const tip=reason?`tabindex="0" data-tooltip-heading="${name}" data-tooltip="${esc(reason)}"`:'';
+   return `<div class="coach-destination-wrap" ${tip}>
+    <button ${locked?'':`data-coach-destination="${to.id}"`} ${reason?'disabled':''}>
+     <span><b>${name}</b><small>${detail}</small></span><strong>${E.COACH_FARE} Relz</strong>
+    </button></div>`;
+  });
+  body.innerHTML=`<div class="coach-heading"><div><span class="eyebrow">TRẠM XA PHU</span><h2>Dịch chuyển</h2></div><div class="shop-wallet coach-wallet">${E.walletHTML(p.relz)}</div></div>
+   <div class="coach-destinations">${destinations.join('')}</div>
+   <div class="world-dialog-actions"><button data-coach-back>← Quay lại</button><button data-coach-exit>Thoát</button></div>`;
+  body.querySelector('[data-coach-back]').onclick=()=>coach(body,e);
+  body.querySelector('[data-coach-exit]').onclick=closeModal;
+  body.querySelectorAll('[data-coach-destination]').forEach(b=>b.onclick=()=>travelToCoach(b.dataset.coachDestination,e.id));
+  body.querySelector('button:not(:disabled)')?.focus();
+ }
  // Only the NPC reached on the map supplies quests and services for this dialogue.
  function npcDialogue(body,npc,services,{role,quote,extra='',key,inside=false}={}){
   const profile=bridge.profile(),overhead=npcOverhead(npc);
@@ -520,7 +539,7 @@ function create(bridge){
    state.towerFloor=zone.stage;zone=W.visitZone(state);player={...zone.spawn};
    resetScene();center();persist();render();bridge.notify(zone.subtitle);return;
   }
-  if(e.kind==='mechanism'){triggerDevice(e.id);return;}if(e.kind==='portal'){if(zone.dungeon&&bridge.party?.running)return bridge.party.act('leave');const access=W.zoneAccess(bridge.profile(),e.destination);if(!access.allowed)return bridge.notify(access.reason);if(enterZone(e.destination,{arrivalPortalId:e.arrivalPortalId,arrivalNpcId:e.arrivalNpcId}))bridge.notify('Đã tới '+zone.name+'.');return;}if(e.kind==='resource'){const item=W.collect(state,e.id);if(item){const learned=root.RemnantKitchen.collect(bridge.profile(),zone.id,item.type);root.RemnantSFX?.cue('pickup');persist();bridge.notify(`+${item.amount} ${item.name}${item.extras?.map(extra=>' · +'+extra.amount+' '+extra.name).join('')||''} · ${learned?'Đã ghi thêm một trang vào sổ bếp!':'Đã thêm vào túi đồ.'}`);bridge.inventoryChanged();render();}}else openModal(e);}
+  if(e.kind==='mechanism'){triggerDevice(e.id);return;}if(e.kind==='portal'){if(zone.dungeon&&bridge.party?.running)return bridge.party.act('leave');const access=W.zoneAccess(bridge.profile(),e.destination);if(!access.allowed)return bridge.notify(access.reason);if(enterZone(e.destination,{arrivalPortalId:e.arrivalPortalId,arrivalNpcId:e.arrivalNpcId}))bridge.notify('Đã tới '+zone.name+'.');return;}if(e.kind==='resource'){const item=W.collect(state,e.id,Math.random,bridge.profile());if(item){const learned=root.RemnantKitchen.collect(bridge.profile(),zone.id,item.type);root.RemnantSFX?.cue('pickup');persist();bridge.notify(`+${item.amount} ${item.name}${item.extras?.map(extra=>' · +'+extra.amount+' '+extra.name).join('')||''} · ${learned?'Đã ghi thêm một trang vào sổ bếp!':'Đã thêm vào túi đồ.'}`);bridge.inventoryChanged();render();}}else openModal(e);}
  function go(point){if(bridge.party?.follower)return;if(storyLocked||!ensure()||!visible||!drawer.hidden||!modal.hidden||!mini.hidden)return;if(zone.tomb&&point.y<zone.tombGate)return bridge.notify('Hãy hạ nhóm canh giữ để mở đoạn đường tiếp theo.');const route=W.pathTo(zone,player,point);if(!route)return bridge.notify('Điểm đến bị chặn hoặc không có đường đi.');path=route;destination=null;}
  let dialogueDay;
  function update(dt){
@@ -624,17 +643,7 @@ function create(bridge){
   if(zone.id==='west-relay'&&!backdrop)backdrop=art?.westBackdrop();
   if(zone.flow&&!backdrop)backdrop=root.RemnantSewer.backdrop();
   if(zone.factory&&!backdrop){backdrop=art?.factoryBackdrop(zone);if(backdrop)scenery=scenery.filter(item=>!item.prop||!art.isFactoryGround(item.prop));}
-  if(zone.id==='veyrath'&&!backdrop){backdrop=art?.veyrathBackdrop(zone);if(backdrop)scenery=scenery.filter(item=>!item.prop||!art.isVeyrathGroundCover(item.prop));}
-  if(zone.id==='arragona'&&!backdrop)backdrop=art?.arragonaBackdrop(zone);
-  if(zone.id===W.VALE_ID&&!backdrop){
-   backdrop=art?.valeBackdrop(zone);
-   if(backdrop)scenery=scenery.filter(item=>item.obstacle&&item.obstacle.type!=='mountainWall'&&item.obstacle.type!=='valePool');
-  }
   if(zone.tomb&&!backdrop)backdrop=art?.tombBackdrop(zone);
-  if(zone.cave&&!backdrop){
-   backdrop=art?.caveBackdrop(zone);
-   if(backdrop)scenery=[]; // The cached cave bitmap already includes the rocks, pools and crystals.
-  }
   if(!backdrop&&!zone.flow&&!zone.backdropKey)backdrop=art?.outdoorBackdrop(zone);
   if(backdrop){if(!zone.flow&&!zone.backdropKey)backdrop=art.landscapeBackdrop(zone,backdrop);const {width,height}=W.dimensions(zone),sx=backdrop.width/width,sy=backdrop.height/height;g.drawImage(backdrop,camera.x*sx,camera.y*sy,v.w*sx,v.h*sy,camera.x,camera.y,v.w,v.h);}
   else drawGround(v);
@@ -649,7 +658,7 @@ function create(bridge){
  function drawGround(v){
   if(zone.factory){art?.factoryFloor(g,zone);return;}
   if(zone.tomb){art?.tombGround(g,zone);return;}
-  if(zone.cave){art?.caveGround(g,{x:camera.x,y:camera.y,w:v.w,h:v.h},zone.obstacles.filter(o=>o.type==='cavePool'),1,zone.deepCave);return;}
+  if(zone.cave){g.fillStyle='#141828';g.fillRect(camera.x,camera.y,v.w,v.h);return;}
   const swamp=zone.id==='taxorr',war=['bolspock','frontier'].includes(zone.id),d=W.dimensions(zone);const grass=swamp?g.createLinearGradient(0,0,d.width,d.height):null;if(grass){grass.addColorStop(0,'#78a452');grass.addColorStop(.48,'#476d43');grass.addColorStop(1,'#183d34');}g.fillStyle=grass||(zone.id==='solgaard'?'#53604c':war?'#303a37':'#344f39');g.fillRect(camera.x,camera.y,v.w,v.h);
   if(!root.RemnantWorldArt?.terrain(g,zone.id,{x:camera.x,y:camera.y,w:v.w,h:v.h}))for(let y=Math.floor(camera.y);y<=camera.y+v.h;y++)for(let x=Math.floor(camera.x);x<=camera.x+v.w;x++){const n=(x*173+y*317)%19;g.fillStyle=zone.id==='solgaard'?['#87917818','#263c3020','#b9b08c18'][n%3]:war?['#b1aaa316','#0f1a2033','#654f431c'][n%3]:['#778d4d22','#172f2424','#9fa26a13'][n%3];if(swamp||war){g.beginPath();g.ellipse(x+.35,y+.3,.2+(n%4)*.06,.1,0,0,Math.PI*2);g.fill();}else g.fillRect(x+.05,y+.08,.82,.72);if(swamp&&n===7){g.fillStyle='#9d62be77';g.beginPath();g.moveTo(x+.12,y+.4);g.bezierCurveTo(x+.04,y+.15,x+.45,y+.25,x+.5,y+.38);g.bezierCurveTo(x+.85,y+.32,x+.7,y+.65,x+.4,y+.55);g.bezierCurveTo(x+.18,y+.7,x+.02,y+.52,x+.12,y+.4);g.fill();}if(swamp&&n===11)oval(x+.4,y+.5,.42,.25,'#244c4966');if(n<5){g.strokeStyle='#99a85c40';g.lineWidth=.025;g.beginPath();g.moveTo(x+.2,y+.6);g.lineTo(x+.15,y+.42);g.stroke();}}
   root.RemnantWorldArt?.frontierGround(g,zone);
@@ -678,7 +687,6 @@ function create(bridge){
   }
   if(zone.flow)root.RemnantSewer.overlay(g,zone,now);
   if(zone.factory)art?.factoryMotion(g,zone,now,{x:camera.x,y:camera.y,w:v.w,h:v.h});
-  if(zone.id==='veyrath')art?.veyrathMotion(g,zone,now,{x:camera.x,y:camera.y,w:v.w,h:v.h});
   const actors=sceneEntities.filter(e=>inView(e)&&e.kind!=='portal').map(entity=>({y:entity.y,entity}));
   for(const entity of zone.sentries||[])if(inView(entity))actors.push({y:entity.y,entity});
   if(inView(player))actors.push({y:player.y,player:true});
@@ -704,10 +712,11 @@ function create(bridge){
    const opacity=art?.sceneryOpacity(object,standing)??1;
    item.opacity=opacity;
    if(opacity<1){g.save();g.globalAlpha*=opacity;}
-   if(item.prop){if(zone.id==='arragona')art?.arragonaProp(g,item.prop,1,player,now);else art?.frontierProp(g,item.prop);}else drawObstacle(object,now);
+   if(item.prop){if(zone.id==='arragona')art?.arragonaProp(g,item.prop,1,player,now);else art?.frontierProp(g,item.prop);}else drawObstacle(object,still?0:now);
    if(opacity<1)g.restore();
   }
   while(actorIndex<actors.length)drawActor(actors[actorIndex++]);
+  if(zone.id==='veyrath'&&backdrop)art?.veyrathMotion(g,zone,still?0:now,{x:camera.x,y:camera.y,w:v.w,h:v.h});
   if(zone.id==='solgaard'){g.font='.25px "Be Vietnam Pro",sans-serif';g.fillStyle='#e5d6a6';g.textAlign='center';for(const [name,x,y]of [['CỔNG BẮC',36,4],['CỔNG NAM',36,36.5],['CỔNG TÂY',5,19],['CỔNG ĐÔNG',67,19]])g.fillText(name,x,y);}
   if(!weather?.climate&&!zone.factory&&!zone.tomb&&zone.id!=='arragona')art?.atmosphere(g,zone.id,{x:camera.x,y:camera.y,w:v.w,h:v.h},now);
   if(weather)root.RemnantWeather.paint(g,weather,camera,v,now,still);
@@ -727,7 +736,7 @@ function create(bridge){
  function drawPortal(e,now){const allowed=W.zoneAccess(bridge.profile(),e.destination).allowed,motion=!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches,t=motion?now/1000:0,color=allowed?e.color:'#a5b2ac',texture=$('#portal-texture');g.save();g.translate(e.x,e.y);oval(0,.06,1.3,.64,'#092a2b88');g.shadowColor=color;g.shadowBlur=allowed?12:3;
   const aura=g.createRadialGradient(0,0,.08,0,0,1.65);aura.addColorStop(0,allowed?'#74eadc55':'#91a6a518');aura.addColorStop(1,'#74eadc00');g.save();g.scale(1,.5);g.fillStyle=aura;g.beginPath();g.arc(0,0,1.65,0,Math.PI*2);g.fill();g.rotate(t*.55);g.globalAlpha=allowed?.9:.28;if(!allowed)g.filter='grayscale(1)';if(texture?.complete&&texture.naturalWidth>0)g.drawImage(texture,-1.6,-1.6,3.2,3.2);else{g.strokeStyle=color;g.lineWidth=.075;for(let arm=0;arm<3;arm++){g.beginPath();for(let j=0;j<=40;j++){const a=arm*Math.PI*2/3+j*.11,r=.12+j*.026;j?g.lineTo(Math.cos(a)*r,Math.sin(a)*r):g.moveTo(Math.cos(a)*r,Math.sin(a)*r);}g.stroke();}}g.restore();
   g.strokeStyle=color;g.lineWidth=.035;for(let i=0;i<5;i++){const age=(t*.24+i/5)%1,a=t*(i%2?-.9:1.2)+i*2.4,r=.62+age*.9;g.globalAlpha=(allowed?.5:.2)*(1-age);g.beginPath();g.ellipse(0,-.07-(1-age)*.12,r,r*.42,0,a,a+.75);g.stroke();const x=Math.cos(a+.75)*r,y=Math.sin(a+.75)*r*.42-.1;oval(x,y,.025,.018,color);}g.globalAlpha=allowed?.7:.28;g.lineWidth=.02;g.beginPath();g.ellipse(0,.03,1.22, .59,0,t*.18,t*.18+Math.PI*1.6);g.stroke();g.restore();}
- function drawObstacle(o,now=0){if(root.RemnantWorldArt?.obstacle(g,o,{zoneId:zone.id,viewer:player,landmarks:zone.portals||[],now}))return;if(o.type==='rock'){root.RemnantArenas.drawBoulder(g,o.x,o.y,1,o.r);return;}if(['deadTree','deadTrunk'].includes(o.type)){root.RemnantArenas.drawDeadTree(g,o.x,o.y,1,o.type==='deadTrunk');return;}if(o.r){oval(o.x+.2,o.y+.2,o.r+1,.45,'#10261b70');g.fillStyle='#594b34';g.fillRect(o.x-.12,o.y-1,.24,1.1);oval(o.x,o.y-1.1,o.r+1,o.r+.6,['#294c34','#3e603b','#4c6a42'][o.variant]);oval(o.x-.2,o.y-1.45,o.r+.45,.5,'#6f835241');return;}const {x,y,w,h}=o;g.fillStyle='#152b2360';g.fillRect(x+.25,y+.25,w+.2,h+.2);g.fillStyle=o.type==='ruin'?'#777966':'#8b8b73';g.fillRect(x,y,w,h);if(o.type==='ruin'){g.fillStyle='#505e49';g.fillRect(x+.3,y+.3,w-.6,h-.6);g.fillStyle='#a89978';for(let i=0;i<8;i++)g.fillRect(x+.35+(i*.63)%(w-.7),y+.5+(i*.47)%(h-.8),.24,.16);g.fillStyle='#b0a68a';g.fillRect(x,y-.2,w,.3);g.fillRect(x,y,.3,h*.7);g.strokeStyle='#655b47';g.lineWidth=.03;for(let yy=y+.25;yy<y+h*.7;yy+=.3){g.beginPath();g.moveTo(x,yy);g.lineTo(x+.3,yy);g.stroke();}for(let xx=x+.45;xx<x+w;xx+=.45){g.beginPath();g.moveTo(xx,y-.2);g.lineTo(xx,y+.1);g.stroke();}}else{g.fillStyle='#c0b394';g.fillRect(x,y-.15,w,.22);g.strokeStyle='#585e4a';g.lineWidth=.035;for(let yy=y+.4;yy<y+h;yy+=.4){g.beginPath();g.moveTo(x,yy);g.lineTo(x+w,yy);g.stroke();}if(o.type==='tower'){g.fillStyle='#454f40';g.fillRect(x+.5,y+.5,w-1,h-1);g.fillStyle='#d2bd8e';for(let i=0;i<4;i++)g.fillRect(x+i*.7,y-.3,.4,.45);}}}
+ function drawObstacle(o,now=0){if(root.RemnantWorldArt?.obstacle(g,o,{zoneId:zone.id,viewer:player,landmarks:zone.portals||[],now,torchesLit:weather?.torchesLit}))return;if(o.type==='rock'){root.RemnantArenas.drawBoulder(g,o.x,o.y,1,o.r);return;}if(['deadTree','deadTrunk'].includes(o.type)){root.RemnantArenas.drawDeadTree(g,o.x,o.y,1,o.type==='deadTrunk');return;}if(o.r){oval(o.x+.2,o.y+.2,o.r+1,.45,'#10261b70');g.fillStyle='#594b34';g.fillRect(o.x-.12,o.y-1,.24,1.1);oval(o.x,o.y-1.1,o.r+1,o.r+.6,['#294c34','#3e603b','#4c6a42'][o.variant]);oval(o.x-.2,o.y-1.45,o.r+.45,.5,'#6f835241');return;}const {x,y,w,h}=o;g.fillStyle='#152b2360';g.fillRect(x+.25,y+.25,w+.2,h+.2);g.fillStyle=o.type==='ruin'?'#777966':'#8b8b73';g.fillRect(x,y,w,h);if(o.type==='ruin'){g.fillStyle='#505e49';g.fillRect(x+.3,y+.3,w-.6,h-.6);g.fillStyle='#a89978';for(let i=0;i<8;i++)g.fillRect(x+.35+(i*.63)%(w-.7),y+.5+(i*.47)%(h-.8),.24,.16);g.fillStyle='#b0a68a';g.fillRect(x,y-.2,w,.3);g.fillRect(x,y,.3,h*.7);g.strokeStyle='#655b47';g.lineWidth=.03;for(let yy=y+.25;yy<y+h*.7;yy+=.3){g.beginPath();g.moveTo(x,yy);g.lineTo(x+.3,yy);g.stroke();}for(let xx=x+.45;xx<x+w;xx+=.45){g.beginPath();g.moveTo(xx,y-.2);g.lineTo(xx,y+.1);g.stroke();}}else{g.fillStyle='#c0b394';g.fillRect(x,y-.15,w,.22);g.strokeStyle='#585e4a';g.lineWidth=.035;for(let yy=y+.4;yy<y+h;yy+=.4){g.beginPath();g.moveTo(x,yy);g.lineTo(x+w,yy);g.stroke();}if(o.type==='tower'){g.fillStyle='#454f40';g.fillRect(x+.5,y+.5,w-1,h-1);g.fillStyle='#d2bd8e';for(let i=0;i<4;i++)g.fillRect(x+i*.7,y-.3,.4,.45);}}}
  function drawPerson(p,color,isPlayer=false,now=performance.now()){if(root.RemnantActors){const actor=isPlayer?{...p,classId:bridge.profile().classId,gender:bridge.profile().gender,hp:1,walk:path.length?walking:0,fxStride:walking,fxRear:player.fxRear,fxFacing:player.fxFacing||1}:{...p,kind:'npc',hp:1};if(isPlayer)root.RemnantActors.indicator(g,actor,p.x,p.y,1.65,now,{selected:false});if(root.RemnantActors.draw(g,actor,p.x,p.y,1.65*root.RemnantActors.heightFor(actor),now))return;}oval(p.x,p.y+.12,.38,.17,'#10261a88');if(isPlayer){g.strokeStyle='#e5d28f';g.lineWidth=.055;g.beginPath();g.ellipse(p.x,p.y+.12,.45,.23,0,0,Math.PI*2);g.stroke();}g.fillStyle='#28392c';g.fillRect(p.x-.2,p.y-.25,.15,.35+(isPlayer&&path.length?Math.sin(walking)*.1:0));g.fillRect(p.x+.08,p.y-.25,.15,.35-(isPlayer&&path.length?Math.sin(walking)*.1:0));g.fillStyle=color;g.beginPath();g.moveTo(p.x-.27,p.y-.85);g.lineTo(p.x+.27,p.y-.85);g.lineTo(p.x+.36,p.y-.18);g.lineTo(p.x-.36,p.y-.18);g.fill();oval(p.x,p.y-1,.2,.23,'#d4bc91');g.fillStyle=color;g.fillRect(p.x-.22,p.y-1.2,.44,.12);}
  function encounterActor(encounter,hp){
   const foeType=encounter.members[0].type,foe=W.FOES[foeType];

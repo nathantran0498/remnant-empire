@@ -201,7 +201,10 @@ function make(p,id,count=1){
  const stock=p.world.materials,bag=prep[id]?stock:(p.consumables||={});
  for(const [k,n]of Object.entries(q.cost))stock[k]-=n;
  bag[id]=(bag[id]||0)+count;
- if(dishes[id])root.RemnantQuests.recordPreparation(p,'cooking');
+ if(dishes[id]){
+  root.RemnantQuests.recordPreparation(p,'cooking');
+  root.RemnantAchievements.addCount(p,'cooking',count);
+ }
  return true;
 }
 root.RemnantKitchen={materials,raw,prep,dishes,gates,gather,book,collect,victory,recipe,unlocked,quote,make};

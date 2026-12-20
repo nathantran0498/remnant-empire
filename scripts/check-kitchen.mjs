@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {model} from './model.mjs';
-const {Kitchen:K,Q,C,I,R,W,J,WorldArt}=model();
+const {Kitchen:K,Q,C,I,R,W,J,WorldArt,Achievements:A}=model();
 const player={classId:'Fighter',level:15,world:{materials:{}}};
 Q.normalize(player);
 assert.ok(J.accept(player,'cooking-introduction','remy'));
@@ -84,4 +84,47 @@ for(const seed of [0,1,23,75,111,981]){
 assert.ok(K.gather.mawles.includes('honey')&&K.gather.veyrath.includes('cress'));
 for(const [id,g]of Object.entries(K.gates))if(g.material){
  assert.ok(g.zones.some(zoneId=>W.getZone({zoneId}).resources.some(r=>r.type===g.material)),id);
+}
+
+// Only finished dishes, brewed potions and successfully claimed crafting
+// nodes count. Bonus drops and repeated clicks on the same node do not.
+{
+ const p={classId:'Fighter',level:75,world:{materials:{}}};
+ Q.normalize(p);
+ assert.ok(J.accept(p,'cooking-introduction','remy'));
+ assert.ok(J.accept(p,'alchemy-introduction','harrington'));
+ assert.equal(Q.prepare(p,'heal'),false);
+ assert.equal(Q.prepare(p,'vegetable-stew'),false);
+ const stock=p.world.materials;
+ for(const key of K.raw)stock[key]=9999;
+ stock.gem=500;
+ assert.ok(Q.prepare(p,Object.keys(K.prep)[0],5));
+ assert.equal(p.achievements?.cooking||0,0);
+ assert.equal(p.achievements?.alchemy||0,0);
+ const state=W.normalize({zoneId:'east-coast'}),nodes=W.getZone(state).resources;
+ const ingredient=nodes.find(r=>!['sandal','copper'].includes(r.type));
+ assert.ok(W.collect(state,ingredient.id,()=>0,p));
+ assert.equal(p.achievements?.gathering||0,0);
+ for(const [key,goals,title] of [['cooking',[5,20,100],'Vua Đầu Bếp'],['alchemy',[5,20,100],'Thần Y Tebacia'],['gathering',[20,100,500],'Bậc Thầy Thu Thập']]){
+  const rows=A.all.filter(a=>a.key===key);
+  assert.deepEqual(Array.from(rows,a=>a.goal),goals);
+  const last=rows.at(-1);
+  for(const row of rows){
+   p.achievements={...p.achievements,[key]:row.goal-(key==='cooking'?5:1)};
+   assert.equal(A.equip(p,last.id),false);
+   if(key==='cooking')assert.ok(Q.prepare(p,'vegetable-stew',5));
+   if(key==='alchemy')assert.ok(Q.prepare(p,'heal'));
+   if(key==='gathering'){
+    const node=nodes.find(r=>['copper','sandal'].includes(r.type)&&!state.collected.includes(r.id));
+    const loot=W.collect(state,node.id,()=>0,p);
+    assert.ok(loot.extras.length>0);
+    assert.equal(W.collect(state,node.id,()=>0,p),null);
+   }
+   assert.equal(p.achievements[key],row.goal);
+   assert.equal(A.progress(p,row),row.goal);
+  }
+  assert.ok(A.equip(p,last.id));
+  assert.equal(A.title(A.sync(JSON.parse(JSON.stringify(p))).title),title);
+ }
+ console.log('Nine profession achievements, counts and saved titles passed.');
 }

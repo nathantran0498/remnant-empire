@@ -24,12 +24,14 @@ globalThis.RemnantTextures=(()=>{
  function scene(zone){
   if(zone.id==='south-outskirts')return [...world([zone.backdropKey,'moon']),get('actor-texture-south'),...new Set(zone.encounters.map(e=>globalThis.RemnantSouthFX.sheetFor({foeType:e.members[0].type})).map(s=>get('actor-texture-'+s)))];
   if(zone.id==='east-coast')return world([zone.backdropKey,'resources',...new Set(zone.encounters.flatMap(e=>e.members.map(m=>globalThis.RemnantCoastMotion.pack({foeType:m.type})?.sheet)).filter(Boolean))]);
-  if(zone.id==='mawles')return world([zone.backdropKey,'resources','props']);
+  if(zone.id==='arragona')return world([zone.backdropKey,'arragona','livestock','resources','props']);
+  if(zone.wildSite||zone.id==='mawles')return world([zone.backdropKey,'resources','props']);
+  if(zone.cave&&zone.backdropKey)return world([zone.backdropKey,'resources','props']);
   if(zone.backdropKey)return world([zone.backdropKey]);
   if(zone.id==='west-relay')return world(['world-west','resources','west-station','west-poses']);
   if(zone.factory||zone.flow)return world(['factory','factory-surfaces','landscape-floor']);
   if(zone.cave||zone.tomb)return world(['cave','cavewalls','caveprops','props','landscape-floor']);
-  const extras={arragona:['fields','farm','livestock','arragona'],frontier:['frontier','garrison'],veyrath:['veyrath','ridge'],'beast-vale':['mawles','ridge','veyrath']};
+  const extras={frontier:['frontier','garrison'],veyrath:['veyrath','ridge']};
   return world(['ground','props','resources','landscape-floor','terrain-structures','landscape-props',...(extras[zone.id]||[])]);
  }
  return {get,world,scene};
@@ -1752,7 +1754,10 @@ const journeys=[
  ['Quái Thú Chờ Đợi','Bách Thú Cốc','beast-vale'],
  ['Giữa Nơi Đồng Hoang','Đồng hoang Veyrath','veyrath'],
  ['Thám Hiểm Thủy Lực','Nhà Máy Bỏ Hoang','abandoned-factory','abandoned-factory-depths','abandoned-factory-control'],
- ['Tây Tiến','Tây Thành Giao','west-relay']
+ ['Tây Tiến','Tây Thành Giao','west-relay'],
+ ['Cờ Bay Trên Vương Thành','Vương Thành Tebacia','tebacia'],
+ ['Sóng Vỗ Bờ Đông','Bờ Biển Phía Đông','east-coast'],
+ ['Dưới Bóng Lôi Tháp','Nam Thành Giao','south-outskirts']
 ];
 const all=[];
 function add(group,key,goal,name,description,title='',zones=null){
@@ -1785,6 +1790,9 @@ const companionHonors=[
 for(const [id,goal,name,description,honor] of companionHonors)add(2,id,goal,name,description,honor);
 series(3,'materials',[10,50,200],['Nhập Môn Luyện Kim','Luyện Kim Nâng Cao','Bậc Thầy Luyện Kim'],'Luyện thành công nguyên liệu # lần','Bậc Thầy Luyện Kim');
 series(3,'gear',[5,30,100],['Nhập Môn Chế Tạo','Bếp Lò Bỏng Cháy','Bậc Thầy Chế Tạo'],'Chế tạo trang bị # lần','Bậc Thầy Chế Tạo');
+series(3,'cooking',[5,20,100],['Làm Quen Với Bếp','Bếp Lửa Lữ Hành','Yến Tiệc Hoàng Gia'],'Nấu thành công # món ăn, không tính sơ chế','Vua Đầu Bếp');
+series(3,'alchemy',[5,20,100],['Dược Đồng Tập Sự','Lương Y Hành Cước','Diệu Thủ Hồi Xuân'],'Điều chế thành công # bình thuốc','Thần Y Tebacia');
+series(3,'gathering',[20,100,500],['Góp Nhặt Dọc Đường','Đầy Giỏ Trở Về','Kho Báu Giữa Thiên Nhiên'],'Thu thập gỗ, đá hoặc quặng tại # điểm trên bản đồ','Bậc Thầy Thu Thập');
 series(4,'dungeons',[1,10,25],['Vượt Vũ Môn','Người Khai Quật','Nhà Khảo Cổ'],'Vượt phụ bản # lần','Nhà Khảo Cổ');
 for(const [place,name] of [[50,'Đấu Sĩ Ngoan Cường'],[10,'Vang Danh Tam Giới'],[1,'Hùng Bá Thiên Hạ']])
  add(5,'top'+place,1,name,'Lọt vào Top '+place+' Đấu trường',place===1?'Hùng Bá Thiên Hạ':'');
@@ -1921,6 +1929,9 @@ const crests={
  companions:['#6ae4af','#d3ffea','M5 2V22 M5 5Q9 1 15 5Q18 7 22 4L20 14Q17 17 12 14Q8 12 5 15Z M11 8 14 10'],
  materials:['#6fe7ff','#c2fbff','M7 3H17 M9 3V10L3 19Q2 22 6 22H18Q22 22 21 19L15 10V3 M6 15Q10 13 13 15T18 15'],
  gear:['#ffad52','#ffe4b5','M10 2H14L15 5 19 4 21 8 19 10V14L21 16 19 20 15 19 14 22H10L9 19 5 20 3 16 5 14V10L3 8 5 4 9 5Z M16 12A4 4 0 1 1 8 12A4 4 0 1 1 16 12Z'],
+ cooking:['#ffae4e','#fff2c4','M5 15C-1 14 1 5 7 6C8 0 16 0 17 6C23 5 25 14 19 15V21H5Z M5 17H19 M9 17V12 M15 17V12'],
+ alchemy:['#47ebca','#d6fff6','M12 2C10 6 4 11 4 15A8 7 0 0 0 20 15C20 11 14 6 12 2Z M12 10V18 M8 14H16'],
+ gathering:['#aceb62','#f5ffc6','M3 12L6 21H18L21 12Z M1 12H23 M12 12C4 12 4 4 4 4Q12 4 12 12Q12 2 21 2Q21 11 12 12 M9 15V18 M15 15V18'],
  dungeons:['#7edccb','#ffe5ab','M4 2H20 M4 22H20 M6 3Q6 9 12 12Q18 9 18 3 M6 21Q6 15 12 12Q18 15 18 21 M8 6H16 M8 19H16'],
  top1:['#c693ff','#f5e3ff','M1 12 6 5 11 12 6 19Z M9 5 22 2 18 8 12 10 M13 13 20 10 16 16 11 17 M11 20 15 19 11 23'],
  champion:['#ffd35b','#fff5c2','M2 6 8 11 12 2 16 11 22 6 19 18H5Z M6 22H18 M12 10 14 13 12 16 10 13Z'],
@@ -1943,6 +1954,9 @@ function crestMotion(g,key,time){
  const phase=time*Math.PI;
  switch(key){
   case 'irisha':g.translate(0,.8*Math.sin(phase*1.2));break;
+  case 'cooking':g.rotate(.11*Math.sin(phase));break;
+  case 'alchemy':g.translate(0,Math.sin(phase));break;
+  case 'gathering':g.rotate(.095*Math.sin(phase*.8));break;
   case 'gear':g.rotate(phase/4);break;
   case 'minis':g.scale(1,1-.76*Math.pow(Math.max(0,Math.cos(phase*.75-2)),56));break;
   case 'survive':{
@@ -1971,6 +1985,19 @@ function crestDetail(g,key,time,ink){
    g.globalAlpha=Math.sin(Math.PI*t);g.strokeStyle=i?ink:'#ff668c';g.lineWidth=2.5-1.5*t;
    g.beginPath();g.moveTo(15,21-10*t);
    g.bezierCurveTo(23,23-12*t,28+wave,14-9*t,25+3*t,9-10*t);g.stroke();
+  }
+ }else if(key==='cooking'||key==='alchemy'||key==='gathering'){
+  for(let i=0;i<2;i++){
+   const a=(time*.68+i*.5)%1,x=i?19:5,y=10-11*a;
+   g.globalAlpha=Math.sin(a*Math.PI);
+   if(key==='cooking'){
+    g.strokeStyle=ink;g.lineWidth=1.2;g.beginPath();g.moveTo(x,y);
+    g.bezierCurveTo(x-4,y-2,x+3,y-3,x,y-6);g.stroke();
+   }else if(key==='alchemy'){
+    g.fillRect(x-2,y-.6,4,1.2);g.fillRect(x-.6,y-2,1.2,4);
+   }else{
+    g.beginPath();g.ellipse(x,y,1.3,2.7,a*4,0,Math.PI*2);g.fill();
+   }
   }
  }else if(key==='kills'||key==='materials'){
   for(let i=0;i<3;i++){
@@ -2408,7 +2435,10 @@ function make(p,id,count=1){
  const stock=p.world.materials,bag=prep[id]?stock:(p.consumables||={});
  for(const [k,n]of Object.entries(q.cost))stock[k]-=n;
  bag[id]=(bag[id]||0)+count;
- if(dishes[id])root.RemnantQuests.recordPreparation(p,'cooking');
+ if(dishes[id]){
+  root.RemnantQuests.recordPreparation(p,'cooking');
+  root.RemnantAchievements.addCount(p,'cooking',count);
+ }
  return true;
 }
 root.RemnantKitchen={materials,raw,prep,dishes,gates,gather,book,collect,victory,recipe,unlocked,quote,make};
@@ -2532,7 +2562,13 @@ const PREPARATION_RECIPES=Object.freeze([
 ]);
 function preparationUnlocked(p,kind){const s=root.RemnantQuests?.state(p,kind==='cooking'?'cooking-introduction':'alchemy-introduction');return !!s&&['active','ready','completed'].includes(s.status);}
 function preparationReason(p,id,count=1){if(Kitchen.recipe(id))return Kitchen.quote(p,id,count).reason;const recipe=PREPARATION_RECIPES.find(r=>r.id===id);if(!recipe)return 'Công thức không hợp lệ.';if(!preparationUnlocked(p,recipe.kind))return 'Nhận nhiệm vụ hướng dẫn để mở khóa.';if(R.clampLevel(p.level)<recipe.requiredLevel)return `Yêu cầu Lv.${recipe.requiredLevel}.`;if(integer(recipe.outputKind==='material'?p.world?.materials?.[id]:p.consumables?.[id])>=MAX_COUNT)return 'Thành phẩm đã đạt số lượng tối đa.';if(Object.entries(recipe.ingredients).some(([key,amount])=>integer(p.world?.materials?.[key])<amount))return 'Chưa đủ nguyên liệu.';return '';}
-function prepare(p,id,count=1){if(Kitchen.recipe(id))return Kitchen.make(p,id,count);if(preparationReason(p,id))return false;const recipe=PREPARATION_RECIPES.find(r=>r.id===id);normalize(p);for(const [key,amount]of Object.entries(recipe.ingredients))p.world.materials[key]-=amount;if(recipe.outputKind==='material')p.world.materials[id]=integer(p.world.materials[id])+1;else p.consumables[id]++;if(recipe.outputKind!=='material')root.RemnantQuests.recordPreparation(p,recipe.kind);return true;}
+function prepare(p,id,count=1){if(Kitchen.recipe(id))return Kitchen.make(p,id,count);if(preparationReason(p,id))return false;const recipe=PREPARATION_RECIPES.find(r=>r.id===id);normalize(p);for(const [key,amount]of Object.entries(recipe.ingredients))p.world.materials[key]-=amount;if(recipe.outputKind==='material')p.world.materials[id]=integer(p.world.materials[id])+1;else{
+  p.consumables[id]++;
+  root.RemnantQuests.recordPreparation(p,recipe.kind);
+  if(recipe.kind==='alchemy')root.RemnantAchievements.addCount(p,'alchemy');
+ }
+ return true;
+}
 const COMPANION_TOKEN={id:'companion-sigil',name:'Lệnh Bài Hiệu Triệu'};
 function awardStarterToken(p){
  if(p.starterTokenGranted===true)return;
@@ -2543,9 +2579,24 @@ function companionTokenDetails(){
  return `<div class="item-details">${detailHeading(COMPANION_TOKEN.name,I.consumable(COMPANION_TOKEN.id),'Vật phẩm tiêu thụ · Đồng Hành')}<p class="item-description">Dùng 1 lệnh bài để mở khóa một Đồng Hành tùy chọn. Nhận từ nhiệm vụ Chuẩn bị chiến đấu của Chính tuyến 1.</p></div>`;
 }
 function recallTarget(p){const coaches=root.RemnantWorld.COACHES;return coaches[p.recallCoachId]||coaches['coach-solgaard'];}
-function recallUseReason(p){if(integer(p.recallStones)<1)return 'Đã hết Đá Hồi Thành.';const target=recallTarget(p);return root.RemnantWorld.zoneAccess(p,target.zoneId).reason;}
-function coachTravelReason(p,fromId,toId){const W=root.RemnantWorld,from=W.COACHES[fromId],to=W.COACHES[toId];if(!from||!to)return 'Điểm dịch chuyển không hợp lệ.';if(fromId===toId)return 'Bạn đang ở địa điểm này.';const access=W.zoneAccess(p,to.zoneId);return !access.allowed?access.reason:integer(p.relz,0,MAX_RELZ)<COACH_FARE?'Cần 50 Relz để dịch chuyển.':'';}
-function recallDetails(p){const target=recallTarget(p);return `<div class="item-details">${detailHeading(RECALL_ITEM.name,I.consumable(RECALL_ITEM.id),'Common · Vật phẩm tiêu thụ')}<div class="item-primary"><div><span>Điểm hồi thành</span><b>${R.escapeHTML(target.name)}</b></div></div><p class="item-description">Dịch chuyển tới điểm hồi thành đã chọn. Chỉ dùng ngoài chiến đấu; tiêu hao 1 viên, không tốn thêm Relz.</p></div>`;}
+function coachLock(p,to){
+ const access=root.RemnantWorld.zoneAccess(p,to.zoneId);
+ if(!access.allowed)return access.reason;
+ // Solgaard is the starting city even in saves without a seed for it.
+ if(to.zoneId==='solgaard'||root.RemnantBestiary.visited(p,p.world||{},to.zoneId))return '';
+ return 'Hãy đặt chân tới khu vực này trước khi dịch chuyển.';
+}
+function recallUseReason(p){
+ if(integer(p.recallStones)<1)return 'Đã hết Đá Hồi Thành.';
+ return coachLock(p,recallTarget(p));
+}
+function coachTravelReason(p,fromId,toId){
+ const {COACHES}=root.RemnantWorld,from=COACHES[fromId],to=COACHES[toId];
+ if(!from||!to)return 'Điểm dịch chuyển không hợp lệ.';
+ if(fromId===toId)return 'Bạn đang ở địa điểm này.';
+ return coachLock(p,to)||(integer(p.relz,0,MAX_RELZ)<COACH_FARE?'Cần 50 Relz để dịch chuyển.':'');
+}
+function recallDetails(p){const target=recallTarget(p);return `<div class="item-details">${detailHeading(RECALL_ITEM.name,I.consumable(RECALL_ITEM.id),'Common · Vật phẩm tiêu thụ')}<div class="item-primary"><div><span>Điểm hồi thành</span><b>${coachLock(p,target)?'???':R.escapeHTML(target.name)}</b></div></div><p class="item-description">Dịch chuyển tới điểm hồi thành đã chọn. Chỉ dùng ngoài chiến đấu; tiêu hao 1 viên, không tốn thêm Relz.</p></div>`;}
 const KNOWLEDGE_SCROLLS=Object.freeze(Object.fromEntries([25,75,200,500,2000].map((xp,i)=>{const tier=i+1,id='knowledge-scroll-'+tier;return [id,Object.freeze({id,tier,xp,name:'Cuộn Sách Tri Thức cấp '+tier,rarity:['Common','Uncommon','Rare','Epic','Legendary'][i]})];})));
 const SCROLL_DROP_RATES=Object.freeze({normal:Object.freeze([.15,.06,.02]),miniboss:Object.freeze([.15,.35,.20])});
 function scrollDrops(members,random=Math.random){const counts={};for(const member of members){const foe=root.RemnantWorld.FOES[member.type||member.foeType||member.id];if(!foe||foe.rank==='boss')continue;const rates=SCROLL_DROP_RATES[foe.rank==='miniboss'?'miniboss':'normal'],roll=Number(random());if(!Number.isFinite(roll)||roll<0||roll>=1)continue;let threshold=0;const index=rates.findIndex(chance=>(threshold+=chance)>roll);if(index>=0){const id='knowledge-scroll-'+(index+1);counts[id]=(counts[id]||0)+1;}}return Object.entries(counts).map(([id,amount])=>({kind:'scroll',id,amount}));}
@@ -2587,9 +2638,9 @@ function equipmentMaterials(item){
   ?inputs.map(input=>({...input,family:HIGH_LEVEL_CRAFT_MATERIALS[input.family]||input.family}))
   :inputs;
 }
-const craftRecipes=()=>root.RemnantProgression.standardItems().filter(i=>i.rarity==='Common'&&CRAFT_COSTS[i.slot]?.levels.includes(i.requiredLevel)).map(i=>({id:i.templateId,name:i.name,templateId:i.templateId,slot:i.slot,level:i.requiredLevel,classes:i.classes,inputs:equipmentMaterials(i),
+const craftRecipes=vendor=>root.RemnantProgression.standardItems().filter(i=>smithStock(i,vendor)&&CRAFT_COSTS[i.slot]?.levels.includes(i.requiredLevel)).map(i=>({id:i.templateId,name:i.name,templateId:i.templateId,slot:i.slot,level:i.requiredLevel,classes:i.classes,inputs:equipmentMaterials(i),
  ...(i.requiredLevel>=root.RemnantWorld.MOON.minLevel?{fixedCost:root.RemnantWorld.MOON.residue}:{}),price:Math.floor(i.price*.75)}));
-const weaponRecipes=()=>craftRecipes().filter(r=>r.slot==='weapon');
+const weaponRecipes=vendor=>craftRecipes(vendor).filter(r=>r.slot==='weapon');
 const DISASSEMBLY_TIERS={Common:1,Uncommon:2,Rare:3,Epic:4,Legendary:5};
 function disassemblyMaterials(item){const tier=DISASSEMBLY_TIERS[item?.rarity];return tier?equipmentMaterials(item).map(input=>`industrial-${input.family}-${tier}`):[];}
 function disassembleReason(p,id){const P=root.RemnantProgression,item=P.ownedItems(p).find(i=>i.id===id);if(!item)return 'Không có trang bị này trong túi.';if(item.rarity==='Mythic')return 'Chưa hỗ trợ phân giải trang bị Mythic.';const reserved=Number(Object.values(p.equipment||{}).includes(id));if(P.quantity(p,id)<=reserved)return 'Tháo trang bị trước khi phân giải.';const materials=disassemblyMaterials(item);if(!materials.length)return 'Chưa có công thức phân giải này.';if(materials.some(id=>integer(p.world?.materials?.[id])>=MAX_COUNT))return 'Nguyên liệu thành phẩm đã đạt số lượng tối đa.';return '';}
@@ -2682,8 +2733,8 @@ function refine(p,id,mode,index,random=Math.random){
  return {item:key===next.id?next:ownedGear(p,key),before:line,after:next.affixes[index]};
 }
 function craftChances(firstTier,secondTier){if(!Number.isInteger(firstTier)||!Number.isInteger(secondTier)||firstTier<1||firstTier>5||secondTier<1||secondTier>5)return [];const high=Math.max(firstTier,secondTier),low=Math.min(firstTier,secondTier);if(high===1)return [{rarity:'Common',chance:100}];const top=CRAFT_MAX_CHANCE*low/high,total=2**(high-1)-1,out=CRAFT_RARITIES.slice(0,high).map((rarity,i)=>({rarity,chance:i===high-1?top:Math.min(CRAFT_MAX_CHANCE,(100-top)*2**i/total)}));out[0].chance=100-out.slice(1).reduce((sum,r)=>sum+r.chance,0);return out;}
-function craftReason(p,id,firstTier,secondTier){const recipe=craftRecipes().find(r=>r.id===id);if(!recipe)return 'Chưa có công thức chế tạo này.';if(!craftChances(firstTier,secondTier).length)return 'Chọn cấp nguyên liệu từ 1 đến 5.';const tiers=[firstTier,secondTier];if(recipe.inputs.some((input,i)=>integer(p.world?.materials?.[`industrial-${input.family}-${tiers[i]}`])<input.amount))return 'Không đủ nguyên liệu ở các cấp đã chọn.';if(recipe.fixedCost&&integer(p.world?.materials?.[recipe.fixedCost.id])<recipe.fixedCost.amount)return 'Cần '+recipe.fixedCost.amount+' Tàn Dư Thần Tinh.';if(integer(p.relz,0,MAX_RELZ)<recipe.price)return 'Không đủ Relz.';const P=root.RemnantProgression;if(craftChances(firstTier,secondTier).some(r=>P.quantity(p,P.standardId(recipe.templateId,r.rarity))>=MAX_COUNT))return 'Trang bị thành phẩm đã đạt số lượng tối đa.';return '';}
-function craft(p,id,firstTier,secondTier,random=Math.random){if(craftReason(p,id,firstTier,secondTier))return null;const recipe=craftRecipes().find(r=>r.id===id),chances=craftChances(firstTier,secondTier),roll=Number(random());if(!Number.isFinite(roll))return null;const value=Math.max(0,Math.min(.999999999,roll))*100;let threshold=0;const rarity=chances.find(r=>(threshold+=r.chance)>value)?.rarity||chances.at(-1).rarity,item=root.RemnantProgression.standardItems().find(i=>i.templateId===recipe.templateId&&i.rarity===rarity);if(!item)return null;const result=root.RemnantProgression.rollCraftedItem(p,item,random);if(!result)return null;const bag=p.world.materials,tiers=[firstTier,secondTier];recipe.inputs.forEach((input,i)=>{const id=`industrial-${input.family}-${tiers[i]}`;bag[id]=integer(bag[id])-input.amount;});if(recipe.fixedCost)bag[recipe.fixedCost.id]-=recipe.fixedCost.amount;p.relz=integer(p.relz,0,MAX_RELZ)-recipe.price;p.gearCounts||={};const piece=root.RemnantProgression.distinctGearId(p,result.id);p.gearCounts[piece]=1;if(result.crafted)p.craftSerial=result.craftSerial;root.RemnantAchievements.addCount(p,'gear');return piece===result.id?result:ownedGear(p,piece);}
+function craftReason(p,id,firstTier,secondTier,vendor='arch'){const recipe=craftRecipes(vendor).find(r=>r.id===id);if(!recipe)return 'Chưa có công thức chế tạo này.';if(!craftChances(firstTier,secondTier).length)return 'Chọn cấp nguyên liệu từ 1 đến 5.';const tiers=[firstTier,secondTier];if(recipe.inputs.some((input,i)=>integer(p.world?.materials?.[`industrial-${input.family}-${tiers[i]}`])<input.amount))return 'Không đủ nguyên liệu ở các cấp đã chọn.';if(recipe.fixedCost&&integer(p.world?.materials?.[recipe.fixedCost.id])<recipe.fixedCost.amount)return 'Cần '+recipe.fixedCost.amount+' Tàn Dư Thần Tinh.';if(integer(p.relz,0,MAX_RELZ)<recipe.price)return 'Không đủ Relz.';const P=root.RemnantProgression;if(craftChances(firstTier,secondTier).some(r=>P.quantity(p,P.standardId(recipe.templateId,r.rarity))>=MAX_COUNT))return 'Trang bị thành phẩm đã đạt số lượng tối đa.';return '';}
+function craft(p,id,firstTier,secondTier,random=Math.random,vendor='arch'){if(craftReason(p,id,firstTier,secondTier,vendor))return null;const recipe=craftRecipes(vendor).find(r=>r.id===id),chances=craftChances(firstTier,secondTier),roll=Number(random());if(!Number.isFinite(roll))return null;const value=Math.max(0,Math.min(.999999999,roll))*100;let threshold=0;const rarity=chances.find(r=>(threshold+=r.chance)>value)?.rarity||chances.at(-1).rarity,item=root.RemnantProgression.standardItems().find(i=>i.templateId===recipe.templateId&&i.rarity===rarity);if(!item)return null;const result=root.RemnantProgression.rollCraftedItem(p,item,random);if(!result)return null;const bag=p.world.materials,tiers=[firstTier,secondTier];recipe.inputs.forEach((input,i)=>{const id=`industrial-${input.family}-${tiers[i]}`;bag[id]=integer(bag[id])-input.amount;});if(recipe.fixedCost)bag[recipe.fixedCost.id]-=recipe.fixedCost.amount;p.relz=integer(p.relz,0,MAX_RELZ)-recipe.price;p.gearCounts||={};const piece=root.RemnantProgression.distinctGearId(p,result.id);p.gearCounts[piece]=1;if(result.crafted)p.craftSerial=result.craftSerial;root.RemnantAchievements.addCount(p,'gear');return piece===result.id?result:ownedGear(p,piece);}
 const MATERIAL_DROPS={silverlion:{zone:'mawles',id:'hide',min:3,max:5},monkey:{zone:'mawles',id:'hide',min:3,max:5},flowerchomper:{zone:'mawles',id:'gem',min:3,max:5},wolf:{zone:'irrowa',id:'hide'},crocodile:{zone:'taxorr',id:'hide'},bat:{zone:'taxorr',id:'hide'},bird:{zone:'bolspock',id:'hide'},shaman:{zone:'irrowa',id:'gem'},darktree:{zone:'taxorr',id:'gem'},darkSorcerer:{zone:'bolspock',id:'gem'},leopard:{zone:'frontier',id:'hide',min:2,max:4,chance:.75},greatBear:{zone:'frontier',id:'hide',min:2,max:5,chance:.8},bearCub:{zone:'frontier',id:'hide',min:2,max:5,chance:.8}};
 Object.assign(MATERIAL_DROPS,{
  hydraulicMachine:{zone:'abandoned-factory',choices:['copper','water-spirit'],min:1,max:2,chance:.5},
@@ -2938,13 +2989,15 @@ function minibossDrops(members,random=Math.random){return equipmentDrops(members
 function minibossLootSummary(members){const f=members.map(m=>root.RemnantWorld.FOES[m.type]).find(f=>f?.rank==='miniboss');if(!f)return '';return `Boss bảo đảm rơi 2–4 trang bị Uncommon–Legendary, lấy bậc cao nhất của từng loại không vượt Lv${f.bossLevel}; có thể thuộc bất kỳ class nào. Quái hộ vệ có tỷ lệ rơi trang bị riêng như quái thường.${f.bossLevel>=root.RemnantWorld.MOON.minLevel?' Boss còn rơi 1–3 Tàn Dư Thần Tinh.':''}`;}
 function buy(p,id){normalize(p);if(id===RECALL_ITEM.id){if(p.relz<RECALL_ITEM.price||p.recallStones>=MAX_COUNT)return false;p.relz-=RECALL_ITEM.price;p.recallStones++;return true;}const i=ITEMS[id];if(!i||i.food||p.relz<i.price||p.consumables[id]>=MAX_COUNT)return false;p.relz-=i.price;p.consumables[id]++;return true;}
 const SMITHS={
- arch:{name:'Thợ rèn Arch',zone:'Lò rèn Solgaard',min:1,max:35},
- faustino:{name:'Thợ rèn Faustino',zone:'Vương Thành Tebacia',min:40,max:65},
- mustafa:{name:'Thợ rèn Mustafa',zone:'Làng Arragona',min:40,max:75}
+ arch:{name:'Thợ rèn Arch',zone:'Lò rèn Solgaard',min:5,max:25},
+ faustino:{name:'Thợ rèn Faustino',zone:'Vương Thành Tebacia',min:60,max:105},
+ mustafa:{name:'Thợ rèn Mustafa',zone:'Làng Arragona',min:30,max:55}
 };
 function smithStock(item,vendor){
- const smith=SMITHS[vendor];
- return smith&&item.rarity==='Common'&&item.requiredLevel>=smith.min&&item.requiredLevel<=smith.max;
+ if(item.rarity!=='Common')return false;
+ const inRange=smith=>!!smith&&item.requiredLevel>=smith.min&&item.requiredLevel<=smith.max;
+ // The SQL catalogue covers every vendor. Transactions use the selected smith.
+ return vendor===undefined?Object.values(SMITHS).some(inRange):inRange(SMITHS[vendor]);
 }
 function buyGear(p,id,vendor='arch'){normalize(p);const P=root.RemnantProgression,item=P.standardItems().find(i=>i.id===id&&smithStock(i,vendor));if(!item||p.relz<item.price||P.quantity(p,id)>=MAX_COUNT)return false;p.relz-=item.price;p.gearCounts[P.distinctGearId(p,id)]=1;return true;}
 function sell(p,key){normalize(p);const [kind,id]=key.split(':');let price=0;if(kind==='recall'&&id===RECALL_ITEM.id&&p.recallStones>0){p.recallStones--;price=RECALL_ITEM.sell;}else if(kind==='item'&&ITEMS[id]?.sell>0&&p.consumables[id]>0){p.consumables[id]--;price=ITEMS[id].sell;}else if(kind==='material'&&materialSellPrice(id)&&p.world?.materials?.[id]>0){p.world.materials[id]--;price=materialSellPrice(id);}else if(kind==='gear'){const P=root.RemnantProgression,item=P.ownedItems(p).find(i=>i.id===id),count=P.quantity(p,id),reserved=Number(Object.values(p.equipment||{}).includes(id));if(!item||count<=reserved)return false;if(count===1)delete p.gearCounts[id];else p.gearCounts[id]=count-1;price=gearSellPrice(item);}else return false;p.relz=Math.min(MAX_RELZ,p.relz+price);return true;}
@@ -3149,7 +3202,7 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const $=s=>document.qu
    <div class="market-list"></div></section>`;
   const stockFilters=smith?[['all','Mọi vị trí'],...P.SLOTS.map(s=>[s.id,s.name])]:null;
   host.innerHTML=`<div class="market"><header class="hub-head"><div><small>${esc(merchant)}</small><h2>${trade?'Mua/Bán':'Mua thuốc'}</h2></div><div class="shop-wallet"></div></header>
-   <div class="market-panes">${trade?pane('sell','Túi đồ',groups):''}${pane('buy',smith?'Trang bị':coach?'Hàng hóa':'Dược phẩm',stockFilters)}</div>
+   <div class="market-panes">${trade?pane('sell','Túi đồ',groups):''}${pane('buy',smith?`Trang bị · Lv${smith.min}–${smith.max}`:coach?'Hàng hóa':'Dược phẩm',stockFilters)}</div>
    <div class="world-dialog-actions"><button id="shop-back">← Quay lại</button><span role="status"></span><button id="shop-exit">Thoát</button></div></div>`;
   const stock=coach?[{key:RECALL_ITEM.id,name:RECALL_ITEM.name,price:RECALL_ITEM.price,icon:I.consumable(RECALL_ITEM.id),html:recallDetails(p)}]:smith?
    P.standardItems().filter(item=>smithStock(item,vendor)).map(i=>({...gearEntry(i,p),key:i.id,price:i.price,html:gearHTML(i)})).sort((a,b)=>P.SLOTS.findIndex(s=>s.id===a.slot)-P.SLOTS.findIndex(s=>s.id===b.slot)||a.requiredLevel-b.requiredLevel||a.name.localeCompare(b.name,'vi')):
@@ -3286,8 +3339,8 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const $=s=>document.qu
    {label:'Lv40–65',families:Object.values(HIGH_LEVEL_CRAFT_MATERIALS)},
    ...(W.MOON.enabled?[{label:'Lv70–105',families:Object.values(W.MOON.families)}]:[])
   ];
-  const recipes=craftRecipes().sort((a,b)=>a.level-b.level||a.name.localeCompare(b.name,'vi'));
-  const state={tab:'combine',group:smith.min>=40?1:0,slot:'weapon',mine:true,
+  const recipes=craftRecipes(vendor).sort((a,b)=>a.level-b.level||a.name.localeCompare(b.name,'vi'));
+  const state={tab:'combine',group:vendor==='arch'?0:1,slot:'weapon',mine:true,
    tiers:Object.fromEntries(Object.keys(W.MATERIAL_FAMILIES).map(f=>[f,1])),notice:'',result:null};
   const stock=(p,id)=>integer(p.world?.materials?.[id]);
   const rarityColor=id=>P.RARITIES.find(r=>r.id===id).color;
@@ -3328,7 +3381,7 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const $=s=>document.qu
     </section></div>`;
   }
   function equipmentPanel(p){
-   const list=recipes.filter(r=>r.slot===state.slot&&groups[state.group].families.includes(r.inputs[0].family)&&(!state.mine||r.classes.includes(p.classId)));
+   const list=recipes.filter(r=>r.slot===state.slot&&(!state.mine||r.classes.includes(p.classId)));
    const recipe=list.find(r=>r.id===state.craftId)||list.filter(r=>r.level<=p.level&&r.classes.includes(p.classId)).at(-1)||list[0];
    state.craftId=recipe?.id;
    const catalog=`<section class="forge-catalog"><div class="forge-filter">
@@ -3337,7 +3390,7 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const $=s=>document.qu
     <div class="forge-list" aria-label="Công thức trang bị">${list.map(r=>`<button data-equipment-recipe="${r.id}" aria-pressed="${r===recipe}">
     <span class="craft-tree-icon">${I.gear(r)}</span><span><b>${esc(r.name)}</b><small>${r.classes.length===6?'Mọi class':r.classes.join(' / ')}</small></span><strong>Lv.${r.level}</strong></button>`).join('')||'Không có công thức phù hợp.'}</div></section>`;
    if(!recipe)return `<div class="forge-layout">${catalog}<section class="forge-detail">Hãy chọn loại khác hoặc bỏ lọc class.</section></div>`;
-   const tiers=recipe.inputs.map(x=>state.tiers[x.family]),reason=craftReason(p,recipe.id,...tiers);
+   const tiers=recipe.inputs.map(x=>state.tiers[x.family]),reason=craftReason(p,recipe.id,...tiers,vendor);
    const items=P.standardItems().filter(i=>i.templateId===recipe.templateId);
    return `<div class="forge-layout gear">${catalog}<section class="forge-detail">
     <h3>${esc(recipe.name)} · Lv.${recipe.level}</h3>
@@ -3360,7 +3413,7 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const $=s=>document.qu
     </section></div>`;
   }
   function render(focus){const p=normalize(bridge.profile()),scroll=host.querySelector('.forge-list')?.scrollTop;
-   host.innerHTML=`<div class="craft-heading"><div><span class="eyebrow">${esc((smith.name+' · '+smith.zone).toLocaleUpperCase('vi'))}</span><h2>Chế tạo</h2></div><div id="craft-wallet" class="shop-wallet craft-wallet">${walletHTML(p.relz)}</div></div><div class="craft-folder-tabs" role="tablist" aria-label="Chức năng lò rèn">${[['combine','Nguyên liệu'],['equipment','Trang bị']].map(([id,name])=>`<button id="craft-tab-${id}" role="tab" aria-selected="${state.tab===id}" aria-controls="craft-panel" tabindex="${state.tab===id?0:-1}" data-craft-tab="${id}">${name}</button>`).join('')}</div><div class="forge-groups" role="group" aria-label="Nhóm cấp trang bị"><span>Nhóm trang bị</span>${groups.map((g,i)=>`<button data-forge-group="${i}" aria-pressed="${i===state.group}">${g.label}</button>`).join('')}</div><section id="craft-panel" class="craft-folder-panel" role="tabpanel" aria-labelledby="craft-tab-${state.tab}">${state.tab==='combine'?combinePanel(p):equipmentPanel(p)}</section><div class="world-dialog-actions"><button id="craft-back">← Quay lại hội thoại</button><button id="craft-exit">Thoát</button></div>`;
+   host.innerHTML=`<div class="craft-heading"><div><span class="eyebrow">${esc((smith.name+' · '+smith.zone).toLocaleUpperCase('vi'))}</span><h2>Chế tạo</h2></div><div id="craft-wallet" class="shop-wallet craft-wallet">${walletHTML(p.relz)}</div></div><div class="craft-folder-tabs" role="tablist" aria-label="Chức năng lò rèn">${[['combine','Nguyên liệu'],['equipment','Trang bị']].map(([id,name])=>`<button id="craft-tab-${id}" role="tab" aria-selected="${state.tab===id}" aria-controls="craft-panel" tabindex="${state.tab===id?0:-1}" data-craft-tab="${id}">${name}</button>`).join('')}</div>${state.tab==='combine'?`<div class="forge-groups" role="group" aria-label="Nhóm nguyên liệu"><span>Nguyên liệu cho</span>${groups.map((g,i)=>`<button data-forge-group="${i}" aria-pressed="${i===state.group}">${g.label}</button>`).join('')}</div>`:`<div class="forge-groups"><span>Trang bị · Lv${smith.min}–${smith.max}</span></div>`}<section id="craft-panel" class="craft-folder-panel" role="tabpanel" aria-labelledby="craft-tab-${state.tab}">${state.tab==='combine'?combinePanel(p):equipmentPanel(p)}</section><div class="world-dialog-actions"><button id="craft-back">← Quay lại hội thoại</button><button id="craft-exit">Thoát</button></div>`;
    host.querySelectorAll('[data-craft-tab]').forEach(b=>{b.onclick=()=>{state.tab=b.dataset.craftTab;state.notice='';render(`[data-craft-tab="${state.tab}"]`);};b.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();state.tab=e.key==='Home'?'combine':e.key==='End'?'equipment':state.tab==='combine'?'equipment':'combine';state.notice='';render(`[data-craft-tab="${state.tab}"]`);};});
    host.querySelectorAll('[data-combine-recipe]').forEach(b=>b.onclick=()=>{state.combineId=b.dataset.combineRecipe;state.notice='';render(`[data-combine-recipe="${state.combineId}"]`);});
    host.querySelectorAll('[data-forge-group]').forEach(b=>b.onclick=()=>{
@@ -3368,7 +3421,9 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const $=s=>document.qu
     render('[data-forge-group="'+state.group+'"]');
    });
    host.querySelectorAll('[data-forge-link]').forEach(b=>b.onclick=()=>{
-    state.combineId=b.dataset.forgeLink;state.tab='combine';state.notice='';state.result=null;
+    state.combineId=b.dataset.forgeLink;
+    state.group=groups.findIndex(g=>g.families.includes(W.MATERIALS[state.combineId].family));
+    state.tab='combine';state.notice='';state.result=null;
     render('[data-combine-recipe="'+state.combineId+'"]');
    });
    for(const id of ['forge-slot','forge-mine']){
@@ -3381,7 +3436,7 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const $=s=>document.qu
    const combineButton=host.querySelector('#combine-materials');if(combineButton)combineButton.onclick=()=>{if(!state.combineId)return;const recipe=COMBINE_RECIPES.find(r=>r.id===state.combineId),success=combine(p,recipe.id);if(success){root.RemnantSFX?.cue('forge');bridge.changed();}state.notice=success?`Đã nhận 1 ${root.RemnantWorld.MATERIALS[recipe.output].name}.`:combineReason(p,recipe.id);render(combineReason(p,recipe.id)?`[data-combine-recipe="${recipe.id}"]`:'#combine-materials');};
    host.querySelectorAll('[data-equipment-recipe]').forEach(b=>b.onclick=()=>{state.craftId=b.dataset.equipmentRecipe;state.notice='';state.result=null;render(`[data-equipment-recipe="${state.craftId}"]`);});
    host.querySelectorAll('[data-craft-tier]').forEach(b=>b.onclick=()=>{state.tiers[b.dataset.craftFamily]=Number(b.dataset.craftTier);state.notice='';state.result=null;render(`[data-craft-family="${b.dataset.craftFamily}"][data-craft-tier="${b.dataset.craftTier}"]`);});
-   const craftButton=host.querySelector('#craft-equipment');if(craftButton)craftButton.onclick=()=>{const recipe=craftRecipes().find(r=>r.id===state.craftId),tiers=recipe.inputs.map(input=>state.tiers[input.family]),item=craft(p,state.craftId,...tiers);if(item){root.RemnantSFX?.cue('forge');bridge.changed();state.result=item;state.notice=`Chế tạo thành công ${item.name} · ${item.rarity}.`;}else state.notice=craftReason(p,state.craftId,...tiers);render(craftReason(p,state.craftId,...tiers)?`[data-equipment-recipe="${state.craftId}"]`:'#craft-equipment');};
+   const craftButton=host.querySelector('#craft-equipment');if(craftButton)craftButton.onclick=()=>{const recipe=recipes.find(r=>r.id===state.craftId);if(!recipe)return;const tiers=recipe.inputs.map(input=>state.tiers[input.family]),item=craft(p,state.craftId,...tiers,Math.random,vendor);if(item){root.RemnantSFX?.cue('forge');bridge.changed();state.result=item;state.notice=`Chế tạo thành công ${item.name} · ${item.rarity}.`;}else state.notice=craftReason(p,state.craftId,...tiers);render(craftReason(p,state.craftId,...tiers)?`[data-equipment-recipe="${state.craftId}"]`:'#craft-equipment');};
    host.querySelector('#craft-back').onclick=onBack;host.querySelector('#craft-exit').onclick=onExit;const list=host.querySelector('.forge-list');
    if(list){
     const selected=list.querySelector('[aria-pressed=true]');
@@ -3394,7 +3449,7 @@ function createUI(bridge){let chosenSlot=0,bagGroup='all';const $=s=>document.qu
   render();
  }
  return {inventory,shop,tombExchange,crafting,disassembly,enhancement,preparation};}
-root.RemnantEconomy={registerMoonRecipes,bossRemnant,MAX_COUNT,TOMB_BATTLE,MINIBOSS_GEAR_COUNT,OMNI_TELEPORT_ITEM,testTeleportDestinations,omniTeleportDetails,materialSellPrice,FOODS,COOKING_DROPS,PREPARATION_RECIPES,preparationUnlocked,preparationReason,prepare,tombChestLoot,tombBattleLoot,tombExchangeRequirements,exchangeTombGear,grantLoot,lootHTML,COACH_FARE,RECALL_ITEM,COMPANION_TOKEN,awardStarterToken,companionTokenDetails,recallTarget,recallUseReason,coachTravelReason,recallDetails,KNOWLEDGE_SCROLLS,SCROLL_DROP_RATES,scrollDrops,addScrolls,scrollDetails,ITEMS,MATERIAL_PRICES,COMBINE_COSTS,COMBINE_RECIPES,combineReason,combine,CRAFT_RARITIES,CRAFT_LEVEL_GROUPS,CRAFT_COSTS,craftRecipes,weaponRecipes,TRANSFER_COST,refine,refundFor,enhancementPreview,enhanceReason,enhance,transferReason,transferEnhancement,DISASSEMBLY_TIERS,disassemblyMaterials,disassembleReason,disassemble,craftChances,craftReason,craft,MATERIAL_DROPS,materialDrops,materialDetails,MAX_RELZ,normalize,format,walletHTML,potionEffect,itemHTML,gearHTML,gearSellPrice,NORMAL_GEAR_DROP_CHANCE,NORMAL_LOOT,MINIBOSS_LOOT,equipmentDropPool,equipmentDrops,minibossDrops,minibossLootSummary,buy,buyGear,sell,itemUseReason,assign,ability,consume,reward,inventoryEntries,createUI};
+root.RemnantEconomy={registerMoonRecipes,bossRemnant,MAX_COUNT,TOMB_BATTLE,MINIBOSS_GEAR_COUNT,OMNI_TELEPORT_ITEM,testTeleportDestinations,omniTeleportDetails,materialSellPrice,FOODS,COOKING_DROPS,PREPARATION_RECIPES,preparationUnlocked,preparationReason,prepare,tombChestLoot,tombBattleLoot,tombExchangeRequirements,exchangeTombGear,grantLoot,lootHTML,COACH_FARE,RECALL_ITEM,COMPANION_TOKEN,awardStarterToken,companionTokenDetails,recallTarget,recallUseReason,coachLock,coachTravelReason,recallDetails,KNOWLEDGE_SCROLLS,SCROLL_DROP_RATES,scrollDrops,addScrolls,scrollDetails,ITEMS,MATERIAL_PRICES,COMBINE_COSTS,COMBINE_RECIPES,combineReason,combine,CRAFT_RARITIES,CRAFT_LEVEL_GROUPS,CRAFT_COSTS,craftRecipes,weaponRecipes,TRANSFER_COST,refine,refundFor,enhancementPreview,enhanceReason,enhance,transferReason,transferEnhancement,DISASSEMBLY_TIERS,disassemblyMaterials,disassembleReason,disassemble,craftChances,craftReason,craft,MATERIAL_DROPS,materialDrops,materialDetails,MAX_RELZ,normalize,format,walletHTML,potionEffect,itemHTML,gearHTML,gearSellPrice,NORMAL_GEAR_DROP_CHANCE,NORMAL_LOOT,MINIBOSS_LOOT,equipmentDropPool,equipmentDrops,minibossDrops,minibossLootSummary,smithStock,buy,buyGear,sell,itemUseReason,assign,ability,consume,reward,inventoryEntries,createUI};
 })(globalThis);
 
 ;
@@ -7934,18 +7989,18 @@ const PORTALS={
  mawles:[{id:'portal-mawles-solgaard',x:80,y:41,destination:'solgaard',arrivalPortalId:'portal-solgaard-mawles',name:'Cổng về Thành Solgaard',color:'#f0d49a'},
   {id:'portal-mawles-arragona',x:3.8,y:27.5,destination:'arragona',arrivalPortalId:'portal-arragona-mawles',name:'Lối tới Làng Arragona',color:'#f2d997'},
   {id:'portal-mawles-cave',x:43,y:6.1,destination:'mawles-cave',arrivalPortalId:'portal-cave-mawles',name:'Thủy Động Mawles tầng 1',color:'#90e6df'}],
- arragona:[{id:'portal-arragona-mawles',x:75.6,y:25.5,destination:'mawles',arrivalPortalId:'portal-mawles-arragona',name:'Lối về Thung lũng Mawles',color:'#c8e8a1'},
-  {id:'portal-arragona-vale',x:3.3,y:33,destination:VALE_ID,arrivalPortalId:'portal-vale-arragona',name:'Lối tới Bách Thú Cốc',color:'#9de2a8'}],
- [VALE_ID]:[{id:'portal-vale-arragona',x:77.5,y:38,destination:'arragona',arrivalPortalId:'portal-arragona-vale',name:'Lối về Làng Arragona',color:'#f2d997'}],
- 'mawles-cave':[{id:'portal-cave-mawles',x:3.3,y:26,destination:'mawles',arrivalPortalId:'portal-mawles-cave',name:'Lối về Thung lũng Mawles',color:'#d8e2b4'},
-  {id:'portal-cave-depths',x:44,y:27.3,destination:'mawles-cave-depths',arrivalPortalId:'portal-depths-cave',name:'Lối lên Thủy Động Mawles tầng 2',color:'#c3adf6'}],
- 'mawles-cave-depths':[{id:'portal-depths-cave',x:4.3,y:27.7,destination:'mawles-cave',arrivalPortalId:'portal-cave-depths',name:'Lối về Thủy Động Mawles tầng 1',color:'#90e6df'}],
+ arragona:[{id:'portal-arragona-mawles',x:75.6,y:24.4,destination:'mawles',arrivalPortalId:'portal-mawles-arragona',name:'Lối về Thung lũng Mawles',color:'#c8e8a1'},
+  {id:'portal-arragona-vale',x:3.3,y:35.6,destination:VALE_ID,arrivalPortalId:'portal-vale-arragona',name:'Lối tới Bách Thú Cốc',color:'#9de2a8'}],
+ [VALE_ID]:[{id:'portal-vale-arragona',x:77.5,y:34.6,destination:'arragona',arrivalPortalId:'portal-arragona-vale',name:'Lối về Làng Arragona',color:'#f2d997'}],
+ 'mawles-cave':[{id:'portal-cave-mawles',destination:'mawles',arrivalPortalId:'portal-mawles-cave',name:'Lối về Thung lũng Mawles',color:'#d8e2b4'},
+  {id:'portal-cave-depths',destination:'mawles-cave-depths',arrivalPortalId:'portal-depths-cave',name:'Lối lên Thủy Động Mawles tầng 2',color:'#c3adf6'}],
+ 'mawles-cave-depths':[{id:'portal-depths-cave',destination:'mawles-cave',arrivalPortalId:'portal-cave-depths',name:'Lối về Thủy Động Mawles tầng 1',color:'#90e6df'}],
  frontier:[{id:'portal-frontier-bolspock',x:8,y:45,destination:'bolspock',arrivalPortalId:'portal-bolspock-frontier',name:'Cổng về Hậu tuyến Bolspock',color:'#efb285'}]
 };
 const COACHES={
  'coach-solgaard':{id:'coach-solgaard',name:'Xa Phu Thành Solgaard',zoneId:'solgaard',x:46.3,y:14.4,coach:true,icon:'⌖',color:'#b99c6d'},
  'coach-frontier':{id:'coach-frontier',name:'Xa Phu Biên giới',zoneId:'frontier',x:28.7,y:37.3,coach:true,icon:'⌖',color:'#a68777'},
- 'coach-arragona':{id:'coach-arragona',name:'Xa phu Làng Arragona',zoneId:'arragona',x:68,y:35,coach:true,icon:'⌖',color:'#bb9f72'}
+ 'coach-arragona':{id:'coach-arragona',name:'Xa phu Làng Arragona',zoneId:'arragona',x:63.7,y:28.2,coach:true,icon:'⌖',color:'#bb9f72'}
 };
 function coachArrival(zone,id){const npc=zone.npcs.find(n=>n.id===id);if(!npc)return null;for(const radius of [1.2,1.5,1.8,2.1])for(let i=0;i<16;i++){const angle=Math.PI/2+i*Math.PI/8,p={x:root.RemnantRules.round2(npc.x+Math.cos(angle)*radius),y:root.RemnantRules.round2(npc.y+Math.sin(angle)*radius)};if(walkable(zone,p)&&zone.npcs.every(n=>Math.hypot(n.x-p.x,n.y-p.y)>=.8)&&lineClear(zone,npc,p))return p;}return null;}
 const RESOURCES={wood:{name:'Que gỗ',icon:'╱',color:'#a58655'},sandal:{name:'Thô Mộc',icon:'╱',color:'#c19067'},stone:{name:'Đá',icon:'◆',color:'#c2c8c7'},copper:{name:'Quặng đồng',icon:'◆',color:'#bda68f'}};
@@ -8302,9 +8357,7 @@ const city=[];function wall(x,y,w,h,type='wall'){city.push({x,y,w,h,type});}
 // Four cardinal gates split the enclosing walls; four towers sit on rectangular corners.
 for(const y of [3,37]){wall(3,y,31,.65);wall(38,y,31,.65);}for(const x of [3,69]){wall(x,3,.65,15);wall(x,22,.65,15);}for(const x of [3,67])for(const y of [3,35])wall(x,y,2.7,2.7,'tower');
 for(const x of [10,21,46,58])for(const y of [9,26])wall(x,y,5.5,5,'ruin');for(const [x,y]of [[10,18],[57,18],[25,5],[42,5]])wall(x,y,4.5,3.8,'ruin');
-const forest=[],rnd=seeded(94417),clearings=[{x:8,y:34},...PORTALS.irrowa,...groups,...resources];for(let i=0;i<220;i++){const x=1+rnd()*70,y=1+rnd()*38;if(clearings.some(p=>Math.hypot(p.x-x,p.y-y)<2.4)||Math.abs(y-(37-x*.4))<1.8)continue;forest.push({x,y,r:.45+rnd()*.35,type:'tree',variant:i%3});}
-const swamp=[],swampRnd=seeded(731903),swampClear=[{x:8,y:34},...PORTALS.taxorr,...taxorrGroups,...taxorrResources];for(let i=0;i<200;i++){const x=1+swampRnd()*70,y=1+swampRnd()*38;if(swampClear.some(p=>Math.hypot(p.x-x,p.y-y)<2.1)||Math.abs(y-(37-x*.4))<1.8)continue;swamp.push({x,y,r:.4+swampRnd()*.3,type:i%3===0?'deadTrunk':'deadTree',variant:i%3});}
-const ZONES={solgaard:{id:'solgaard',name:'Thành Solgaard',subtitle:'Thành cổ đổ nát',levelLabel:'Khu an toàn · Không có quái',spawn:{x:36,y:31},npcs,encounters:[],resources:[],obstacles:city,color:'#8e9275'},irrowa:{id:'irrowa',name:'Rừng Irrawa',subtitle:'Dưới những tán cây già',spawn:{x:8,y:34},npcs:[],encounters:groups,resources,obstacles:forest,color:'#64895c'},taxorr:{id:'taxorr',name:'Đầm lầy Taxorr',subtitle:'Rễ chết và dấu tích ô nhiễm',spawn:{x:8,y:34},npcs:[],encounters:taxorrGroups,resources:taxorrResources,obstacles:swamp,color:'#415c47'},bolspock:{id:'bolspock',name:'Hậu tuyến Bolspock',subtitle:'Tro tàn và chiến hỏa',width:65,height:35,spawn:bolspockSpawn,npcs:[ivan],encounters:bolspockGroups,resources:[],obstacles:[ivanRock],fires:[],color:'#484b46'}};
+const ZONES={solgaard:{id:'solgaard',name:'Thành Solgaard',subtitle:'Thành cổ đổ nát',levelLabel:'Khu an toàn · Không có quái',spawn:{x:36,y:31},npcs,encounters:[],resources:[],obstacles:city,color:'#8e9275'},irrowa:{id:'irrowa',name:'Rừng Irrawa',subtitle:'Dưới những tán cây già',spawn:{x:8,y:34},npcs:[],encounters:groups,resources,obstacles:[],color:'#64895c'},taxorr:{id:'taxorr',name:'Đầm lầy Taxorr',subtitle:'Rễ chết và dấu tích ô nhiễm',spawn:{x:8,y:34},npcs:[],encounters:taxorrGroups,resources:taxorrResources,obstacles:[],color:'#415c47'},bolspock:{id:'bolspock',name:'Hậu tuyến Bolspock',subtitle:'Tro tàn và chiến hỏa',width:65,height:35,spawn:bolspockSpawn,npcs:[ivan],encounters:bolspockGroups,resources:[],obstacles:[ivanRock],fires:[],color:'#484b46'}};
 // Keep both travel endpoints and every named NPC at their original coordinates.
 // The NE corner of the stockade is open between the two gate towers.
 const FRONTIER_GATE={x:42.2,y:26};
@@ -8408,8 +8461,197 @@ function paintedTerrain(width,height,pixelsX,pixelsY,trace,silhouettes){
    g.closePath();g.clip('evenodd');
   }
  }
- return {floorTest,clipActor};
+ // Visit every mask cell traversed by a segment. Metre-based sampling alone
+ // can miss a one-pixel corner and disagree with a real animation frame.
+ function floorLine(a,b){
+  if(!floorTest(a)||!floorTest(b))return false;
+  const ax=a.x*sx,ay=a.y*sy,bx=b.x*sx,by=b.y*sy;
+  let x=Math.round(ax),y=Math.round(ay);
+  const endX=Math.round(bx),endY=Math.round(by),dx=Math.sign(bx-ax),dy=Math.sign(by-ay);
+  const w=Math.abs(bx-ax),h=Math.abs(by-ay);
+  let tx=(.5+dx*(x-ax))*h,ty=(.5+dy*(y-ay))*w;
+  while(x!==endX||y!==endY){
+   if(x===endX||y!==endY&&ty<tx){y+=dy;ty+=w;}
+   else{x+=dx;tx+=h;}
+   if(mask[y*pixelsX+x]!==1)return false;
+  }
+  return true;
+ }
+ return {floorTest,floorLine,clipActor};
 }
+
+// Trace each hunting ground in its own map coordinates.
+// Trace feet, not crowns. Each front begins with the depth at which an actor
+// passes in front of it. Anchors for fights and gathering also avoid overhangs.
+function wildTerrain(key,border,solids,fronts,width=WIDTH,height=HEIGHT){
+ const terrain=paintedTerrain(width,height,1672,941,polygon=>{
+  polygon(1,...border);
+  for(const shape of solids)polygon(0,...shape);
+ },fronts);
+ const overhangs=fronts.map(([base,...v])=>{
+  const xs=v.filter((_,i)=>!(i%2)),ys=v.filter((_,i)=>i%2);
+  return {left:Math.min(...xs)-12,right:Math.max(...xs)+12,top:Math.min(...ys)-6,base};
+ });
+ function wildSite(p){
+  const x=p.x*1672/width,y=p.y*941/height;
+  if(key==='taxorr'&&Math.abs(x-822)<85&&Math.abs(y-470)<47)return false;
+  if(overhangs.some(o=>x>o.left&&x<o.right&&y>o.top&&y<o.base))return false;
+  for(const dx of [-.55,.55])for(const dy of [-.55,.55])
+   if(!terrain.floorTest({x:p.x+dx,y:p.y+dy}))return false;
+  return terrain.floorTest(p);
+ }
+ return {width,height,backdropKey:'world-'+key,...terrain,wildSite,
+  ambientMotion:(...args)=>root.RemnantWorldArt?.wildWater(key,width,height,...args)};
+}
+Object.assign(ZONES.irrowa,wildTerrain('irrawa',[
+ // Pool, north forest, pass to Bolspock, Vargan's den, southern tree line.
+ 15,766,113,731,101,664,179,614,161,569,242,525,260,455,221,395,80,405,
+ 66,383,182,356,245,351,303,350,343,312,410,311,458,276,475,236,456,204,
+ 475,174,532,155,610,157,670,123,751,108,787,91,912,98,1004,70,1088,100,
+ 1110,118,975,108,964,157,1010,188,1124,192,1186,169,1207,217,1284,224,
+ 1347,211,1366,198,1446,171,1528,184,1571,183,1617,199,1659,193,1659,244,1610,269,
+ 1582,323,1515,343,1453,397,1438,462,1446,538,1358,566,1312,615,1297,654,
+ 1390,676,1448,684,1514,669,1501,721,1564,756,1522,808,1465,846,1350,862,
+ 1285,846,1226,790,1190,809,1131,771,1062,781,1023,820,874,826,809,858,
+ 747,841,681,865,584,867,533,817,486,845,401,879,332,853,273,820,
+ 213,823,164,847,112,847,54,807,15,803
+],[
+ [176,743,210,718,230,712,275,726,344,724,374,762,324,784,222,788,174,769],
+ [395,622,424,605,469,591,512,592,527,615,451,659,393,664],
+ [259,399,301,377,337,387,347,411,300,426,262,414],
+ [418,446,452,419,495,433,539,441,582,439,617,469,568,497,493,477,426,463],
+ [605,703,694,669,733,683,754,721,812,709,870,707,897,738,819,758,740,777,658,739],
+ [566,649,601,640,624,667,571,679],
+ [707,509,754,481,792,468,824,472,846,496,777,542,725,539],
+ [715,328,781,284,854,257,927,288,973,308,924,361,795,366],
+ [858,537,890,526,905,549,864,561],
+ [979,428,1071,397,1114,406,1099,439,1025,458,985,449],
+ [1129,326,1171,293,1203,301,1205,329,1146,356,1127,349],
+ [1213,386,1251,356,1295,354,1314,382,1230,400],
+ [1392,254,1430,234,1467,240,1477,272,1400,288],
+ [1514,270,1548,242,1560,282,1520,294],
+ [1561,233,1582,217,1605,234,1590,255,1560,249],
+ [905,675,924,661,949,672,937,690,912,690],
+ [1127,622,1200,591,1255,602,1294,594,1322,636,1293,669,1200,657]
+],[
+ [770,180,760,182,743,210,737,207,718,220,716,226,681,251,672,264,680,265,738,282,753,326,735,342,750,327,766,277,774,227,754],
+ [643,400,648,404,622,416,619,422,559,450,546,463,552,462,620,481,609,483,582,497,580,507,601,514,596,526,614,453,641],
+ [414,264,402,283,386,310,378,337,393,340,409,285,416],
+ [474,425,450,443,432,465,422,496,435,524,426,496,404,520,385,530,363,557,315,590,376,616,392,635,424,597,428,569,455,599,469,552,482,499,457],
+ [741,608,711,648,706,685,719,675,677,622,648,642,618,695,587,750,611,740,638,803,655,817,679,747,696,710,708,750,743,740,756,657,726],
+ [666,570,661,588,646,609,645,617,661,592,673],
+ [518,715,519,758,498,758,466,771,460,778,492,788,486,789,444,812,434,826,442,824,494,800,507,769,509,738,527],
+ [342,721,328,758,302,779,299,803,268,843,256,811,232,855,194,912,218,948,202,1016,265,981,288,933,298,913,331,797,352,751,339],
+ [440,981,433,1013,420,1026,427,1056,410,1064,377,1084,371,1094,381,1094,409,1111,402,1097,429,1064,437,1012,448],
+ [344,1133,344,1135,318,1150,315,1153,330,1165,319,1165,302,1174,298,1174,282,1194,276,1201,282,1201,318,1173,327],
+ [388,1223,383,1260,359,1285,358,1305,379,1260,382],
+ [210,1208,204,1226,179,1243,173,1255,156,1292,150,1313,159,1331,192,1314,203,1240,211],
+ [273,1399,271,1414,251,1436,247,1435,216,1452,208,1467,215,1464,257,1454,270],
+ [244,1563,241,1570,226,1585,224,1594,234,1592,244],
+ [283,1525,280,1529,249,1545,244,1547,275],
+ [648,1137,622,1173,591,1194,579,1147,556,1172,499,1215,463,1249,489,1294,465,1304,522,1264,563,1249,607,1283,606,1314,618,1309,643,1252,638,1204,650],
+ [644,1312,629,1389,584,1454,550,1431,521,1389,512,1317,474,1388,414,1445,393,1518,332,1591,325,1671,247,1671,630,1596,611,1537,559,1495,593,1452,644],
+ [885,818,877,884,817,980,770,1034,788,1094,707,1133,729,1187,813,1224,751,1279,850,1210,892,964,923],
+ [916,0,909,32,787,80,837,158,818,251,858,303,913],
+ [910,454,890,506,839,540,797,576,836,602,895,545,927]
+]));
+Object.assign(ZONES.taxorr,wildTerrain('taxorr',[
+ // Old aqueduct, willow roots, Krokk's clearing and the flooded ruins.
+ 13,800,93,735,163,676,205,645,301,639,353,606,384,549,377,504,348,478,
+ 299,456,222,458,171,476,162,432,122,412,191,373,317,334,437,302,492,271,
+ 533,242,596,252,662,275,767,270,804,233,776,182,807,130,877,106,
+ 944,82,1054,139,1135,99,1240,74,1315,14,1432,16,1501,66,1607,120,1655,181,
+ 1650,274,1586,304,1596,343,1535,386,1481,445,1530,494,1518,528,1453,558,
+ 1380,611,1261,663,1224,739,1208,833,1154,893,1011,919,933,886,913,833,
+ 817,832,719,891,599,869,510,831,382,901,328,873,279,823,166,822,142,844,
+ 93,846,14,825
+],[
+ [827,190,887,159,937,136,983,157,1022,227,962,246,854,227],
+ // Banks stop at the plank edges. Leave the diagonal deck open.
+ [649,425,679,386,742,329,811,334,841,372,856,426,790,449,754,476,709,463],
+ [750,467,756,456,772,449,772,472,756,477],
+ [836,426,855,409,862,439,839,449],
+ [778,497,797,484,806,505,794,518],
+ [873,456,898,443,905,473,878,479],
+ [780,508,833,481,899,457,922,504,1009,544,1113,559,1168,610,1233,682,
+  1195,775,1119,821,1039,780,994,722,1009,634,899,612,842,578,788,557],
+ [1258,591,1302,557,1347,533,1428,523,1467,552,1491,634,1381,681,1280,646],
+ [561,799,670,723,753,716,852,745,947,822,989,924,597,929],
+ [813,307,844,278,874,291,920,313,897,337,832,329],
+ [1244,498,1289,478,1327,493,1301,525,1261,532],
+ [174,836,233,815,292,840,265,872,196,869]
+],[
+ [326,820,306,830,274,843,286,848,260,866,291,897,278,881,307,908,295,904,327,844,318],
+ [512,1261,511,1248,481,1273,489,1284,457,1292,489,1313,471,1300,511],
+ [217,839,196,896,150,915,131,934,131,934,107,951,102,959,130,975,126,994,133,985,195,1004,209,1002,225,951,209,901,209],
+ [470,751,468,755,435,765,432,771,463],
+ [441,842,438,844,407,854,406,857,434],
+ [508,784,505,789,473,803,469,805,505,796,514],
+ [475,879,463,883,437,894,436,898,469,888,479],
+ [809,1002,719,987,652,1001,606,1059,557,1111,555,1152,588,1205,600,1251,657,1240,753,1184,722,1131,794,1122,780,1083,778,1055,739,1013,762],
+ [625,1265,594,1304,576,1309,517,1338,506,1346,545,1384,528,1397,531,1406,492,1430,485,1445,536,1466,564,1497,554,1499,592,1440,602,1409,635,1371,607,1329,605],
+ [870,578,843,591,795,632,763,605,745,591,699,642,703,675,689,637,653,667,667,678,622,711,680,763,646,739,698,804,720,858,763,935,778,899,810,951,847,935,883,843,849,758,821,704,844,655,805],
+ [513,1486,451,1531,393,1572,371,1580,314,1517,288,1554,296,1535,254,1593,303,1638,266,1671,256,1671,547,1593,489,1558,463],
+ [902,0,858,68,811,99,836,137,823,165,866,237,832,309,820,312,889,208,917]
+]));
+
+// Bolspock: the medical camp and the chapel steps use the same scale as the
+// native painting. Keep the supply road and the boss clearing open.
+Object.assign(ZONES.bolspock,wildTerrain('bolspock',[
+ 15,713,80,675,142,649,151,608,136,566,160,493,221,457,242,414,291,377,
+ 315,320,292,283,333,250,388,206,489,191,535,188,594,155,635,133,711,108,
+ 844,77,955,112,1020,103,1070,119,1160,137,1225,153,1349,126,1450,134,
+ 1518,148,1599,173,1660,154,1660,233,1600,266,1574,280,1579,330,1542,361,
+ 1503,392,1516,430,1585,430,1614,497,1583,564,1607,658,1646,772,
+ 1564,837,1535,842,1505,859,1456,852,1391,882,1343,840,1263,812,1172,823,
+ 1096,870,1013,897,920,846,851,875,788,879,719,833,642,858,
+ 543,857,461,895,337,891,217,917,122,892,64,898,15,855
+],[
+ // Canvas tent and supplies. Ivan and the two quest crates are on open ground south of it.
+ [141,539,192,511,255,498,331,495,363,521,349,558,285,577,231,591,145,571],
+ [329,300,370,278,454,254,493,248,548,290,619,312,600,357,487,345,406,353,346,325],
+ [581,346,632,300,724,300,767,339,735,372,669,378,629,364],
+ [455,593,516,572,569,597,543,620,480,613],
+ // Stockade, lookout and the broken central wall.
+ [563,140,672,78,842,63,911,85,907,180,835,195,780,169,700,166,621,155],
+ [918,176,946,149,987,153,1008,190,958,206,925,193],
+ [849,503,891,481,927,465,992,446,1068,441,1124,453,1176,495,1161,537,1054,529,945,549,853,525],
+ [1123,512,1186,485,1265,504,1323,547,1253,574,1170,562,1116,539],
+ [1068,232,1110,221,1189,214,1214,244,1152,260,1078,247],
+ [1230,376,1260,344,1302,345,1360,376,1301,414,1242,393],
+ [1311,301,1328,281,1369,298,1357,319,1322,318],
+ [1398,446,1431,429,1469,451,1448,470,1413,462],
+ [1289,710,1338,681,1380,725,1379,763,1321,751],
+ // Two walls flank the walkable stair up to the ruined sanctuary.
+ [1328,758,1396,696,1504,647,1607,634,1661,719,1639,830,1511,866,
+  1500,808,1551,773,1558,739,1504,734,1442,766,1450,821,1385,822,1312,791],
+ [1173,819,1209,786,1247,808,1240,858,1196,855],
+ [939,875,963,843,989,862,985,912,935,905],
+ [764,878,796,852,826,877,809,908,774,911]
+],[
+ // Foreground silhouettes, including the two pennants and the wagon awnings.
+ [569,151,555,153,526,179,521,179,511,221,489,259,472,268,471,271,438,276,449,307,451,334,464,305,463,276,462,276,471,312,500,330,501,346,516,344,536,356,550,325,556,289,551,250,565,180,574],
+ [319,355,315,360,272,383,256,405,258,413,273,441,260,464,236,486,234,501,244,502,291,487,293,478,260,457,273,446,309,397,318],
+ [342,456,320,493,292,510,301,512,277,532,272,538,294,545,216,552,233,582,244,577,257,595,276,558,265,548,282,561,307,584,282,582,310,614,290,604,328,567,349],
+ [355,612,342,630,323,629,295,668,279,712,282,740,294,756,342,697,347,669,365,631,354],
+ [490,884,507,888,489,927,488,932,445,968,426,981,434,973,478,995,474,996,433,1014,428,1024,439,1028,479,994,495,946,507],
+ [509,1021,491,1031,457,1057,447,1070,468,1059,430,1098,470,1081,423,1112,455,1139,413,1131,452,1152,398,1165,386,1171,402,1202,420,1187,425,1212,453,1165,438,1152,490,1103,476,1070,504],
+ [551,1118,534,1124,515,1140,514,1141,492,1176,495,1190,475,1276,501,1298,534,1314,548,1242,559,1167,544],
+ [246,1118,238,1135,215,1157,216,1158,226,1176,218,1165,196,1137,175,1179,199,1179,165,1186,195,1212,171,1189,212,1188,238,1163,242],
+ [392,1236,384,1262,360,1242,317,1269,344,1270,296,1280,329,1305,292,1288,343,1302,362,1343,369,1355,390],
+ [746,1304,729,1340,709,1327,683,1251,700,1292,677,1338,673,1316,631,1347,643,1362,593,1366,638,1393,619,1363,683,1371,736],
+ [743,1364,735,1371,682,1405,641,1426,660,1431,705,1440,605,1459,575,1485,578,1485,624,1522,586,1533,548,1545,505,1561,587,1592,613,1611,672,1642,628,1667,655,1658,740,1570,733,1474,722,1434,750,1424,684,1395,698,1383,746],
+ [806,1370,798,1377,731,1390,728,1395,752,1445,766,1445,800,1407,794],
+ [822,1512,804,1543,782,1572,762,1582,707,1590,762,1631,737,1649,795,1570,824],
+ [850,1190,833,1211,802,1189,758,1158,746,1201,755,1217,777,1218,712,1228,769,1272,737,1236,790,1222,841],
+ [901,946,884,967,771,979,756,979,777,1016,790,1003,802,1024,829,973,809,959,890],
+ [899,762,878,788,851,769,808,787,829,787,778,804,828,850,785,816,842,804,894]
+],65,35));
+
+// Pin live flames to the two wrecks, guard tower and charred forest.
+ZONES.bolspock.fires=[[606,380,.63],[1084,562,.69],[741,69,.46],[1206,133,.5],[1121,927,.72],[1650,375,.52]]
+ .map(([x,y,r])=>({x:x*65/1672,y:y*35/941,r}));
+ZONES.bolspock.lightMotion=(...args)=>root.RemnantWorldArt?.bolspockLights(...args);
 
 // Mawles: the waterline, meadow edges and rock bases follow world-mawles.webp.
 const valleyTerrain=paintedTerrain(85,48,1672,941,polygon=>{
@@ -8472,38 +8714,77 @@ const valleyFences=[
 const valleyObstacles=[...valleyFences,...valleyLamps];
 ZONES.mawles={id:'mawles',name:'Thung lũng Mawles',subtitle:'Nắng vàng, hoa dại và bí mật dưới hồ sen',width:85,height:48,spawn:{x:78,y:41},color:'#86b668',npcs:[{id:'simon',faction:'army',name:'Mật thám Simon',x:77,y:39,icon:'⌕',color:'#9fbc94',actorClass:'Rogue'}],encounters:[],resources:[],obstacles:valleyObstacles,props:[],road:mawlesRoad,backdropKey:'world-mawles',...valleyTerrain};
 
-const caveWall=(x,y,w,h)=>({x,y,w,h,type:'caveWall'});
-const cavePool=(x,y,w,h)=>({x,y,w,h,type:'cavePool',ellipse:true});
-const caveSpire=(x,y,r,variant)=>({x,y,r,variant,size:r*1.8,type:'caveSpire'});
-const CAVE_WALLS=[
- caveWall(0,0,54,1.55),caveWall(0,28.5,54,1.5),caveWall(0,1.55,1.8,26.95),caveWall(52.6,1.55,1.4,26.95),
- caveWall(12.2,1.55,2.75,8),caveWall(12.2,13.8,2.75,6.8),caveWall(24.2,10.3,2.9,18.2),
- caveWall(36.5,1.55,3,7.35),caveWall(36.5,13.3,3,5.7),caveWall(45.3,13.2,2.5,15.3),
- caveWall(1.8,10.7,6.65,1.9),caveWall(15,22.7,5,2.1),caveWall(27.1,11.2,5.55,2.15),
- caveWall(42.9,9.7,4.75,1.7)
-];
+// Trace the limestone and amethyst grottoes in the same pixel space as the
+// paintings. The narrow tips are foreground masks, only the bases stop feet.
+function grotto(id,width,height,spawn,exits,trace,fronts){
+ const point=(x,y)=>({x:x*width/1672,y:y*height/941});
+ exits.forEach(([x,y,landing],i)=>{
+  const portal=PORTALS[id][i];
+  Object.assign(portal,point(x,y));
+  if(landing)portal.landing=point(...landing);
+ });
+ const deepCave=id==='mawles-cave-depths';
+ return {id,width,height,cave:true,deepCave,spawn:point(...spawn),point,
+  npcs:[],encounters:[],resources:[],obstacles:[],props:[],backdropKey:'world-'+id,
+  ...paintedTerrain(width,height,1672,941,trace,fronts),
+  ambientMotion:(...args)=>root.RemnantWorldArt?.grottoMotion(width,height,deepCave,...args)};
+}
 ZONES['mawles-cave']={
- id:'mawles-cave',name:'Thủy Động Mawles tầng 1',subtitle:'Mạch nước lạnh chảy qua những vách đá vôi',
- cave:true,width:54,height:30,spawn:{x:5.4,y:25.8},color:'#478e8f',npcs:[],encounters:[],resources:[],
- obstacles:[...CAVE_WALLS,cavePool(8.6,21.6,2.8,3),cavePool(17.2,2.2,4.7,3),
-  cavePool(29.3,23.8,4.4,3.2),cavePool(42.2,2.55,5.8,3.4),cavePool(48.9,21.9,2.7,4)],
- props:[[4.5,23],[10.6,9.2],[15.6,8],[17,20.7],[23,13.3],[23,26.9],[29,3.6],[34.7,15.5],
-  [38.6,20],[44,15.6],[43.2,25.5],[49.7,7.6],[51.55,17.9]].map(([x,y],i)=>({x,y,type:'caveCrystal',variant:i%5}))
+ name:'Thủy Động Mawles tầng 1',subtitle:'Mạch nước lạnh chảy qua những vách đá vôi',color:'#478e8f',
+ ...grotto('mawles-cave',54,30,[223,733],[[97,779],[1578,347,[1510,402]]],polygon=>{
+  // Opposing banks follow the stream. Only the two planked spans join them.
+  polygon(1,40,774,114,760,205,689,153,620,164,564,120,525,114,468,75,427,136,378,188,310,138,258,210,226,250,149,365,179,631,161,652,210,717,224,715,295,675,393,757,457,721,516,651,559,632,608,701,636,692,711,609,776,672,802,664,837,543,862,454,831,358,845,299,792,227,814,189,802,130,830,64,890,24,856);
+  polygon(1,915,226,1094,148,1278,121,1380,172,1401,211,1463,219,1386,282,1451,324,1433,381,1524,387,1555,334,1574,312,1606,312,1590,370,1574,399,1619,415,1577,492,1484,548,1548,613,1519,688,1453,765,1304,821,1222,784,1093,867,999,843,944,856,928,791,892,762,932,699,922,629,876,589,901,539,925,510,905,426,848,381,892,312);
+  polygon(1,688,250,952,250,952,278,688,278);
+  polygon(1,675,651,949,651,949,694,675,694);
+  // The near and far posts sit outside the playable deck at each end.
+  for(const [x,y] of [[736,242],[898,242],[734,299],[899,299],[718,643],[900,643],[715,712],[903,712]])
+   polygon(0,x-11,y-5,x+11,y-5,x+11,y+6,x-11,y+6);
+  polygon(0,204,459,261,413,317,391,416,370,511,398,546,456,478,523,406,540,289,508);
+  polygon(0,1047,500,1119,433,1234,395,1339,422,1391,503,1336,567,1170,610,1101,577);
+ },[
+  [488,217,456,268,432,274,396,298,403,310,362,320,380,329,330,342,351,342,473,276,489],
+  [540,320,444,353,353,372,348,387,296,393,309,406,258,414,246,430,327,438,301,444,362,460,327,470,372,481,361,498,414,514,391,530,459,456,518,354,506],
+  [540,1057,495,1090,472,1108,429,1130,378,1167,354,1185,322,1197,372,1178,508,1125,539],
+  [610,1114,505,1136,425,1169,383,1195,361,1211,305,1218,325,1229,262,1238,253,1249,312,1260,292,1269,353,1282,355,1304,419,1325,363,1340,417,1365,456,1351,528,1262,570,1160,582],
+  [866,385,856,405,817,418,847,437,812,448,833,461,798,479,853,531,880],
+  [835,1430,811,1466,781,1489,744,1498,769,1533,688,1544,688,1553,748,1588,691,1618,668,1591,804],
+  [248,726,245,726,225,732,220,740,220,746,224,746,245],
+  [248,888,245,888,224,895,220,901,220,908,224,908,245],
+  [305,724,303,724,281,730,276,738,276,744,281,744,303],
+  [305,889,303,889,281,895,276,903,276,909,281,909,303],
+  [649,707,646,707,625,714,620,722,620,729,625,729,646],
+  [649,889,646,889,625,896,620,904,620,911,625,911,646],
+  [718,703,716,703,694,710,688,719,688,726,694,726,716],
+  [718,892,716,892,694,899,688,907,688,914,694,914,716]
+ ])
 };
 RESOURCE_COUNTS['mawles-cave']={copper:[2,3]};
 ZONES['mawles-cave-depths']={
- id:'mawles-cave-depths',name:'Thủy Động Mawles tầng 2',subtitle:'Mạch đồng và những cột tinh thể tím trong các khoang đá',
- cave:true,deepCave:true,width:60,height:34,spawn:{x:6,y:27.1},color:'#7069a1',npcs:[],encounters:[],resources:[],
- obstacles:[caveWall(0,0,60,1.7),caveWall(0,32.4,60,1.6),caveWall(0,1.7,1.8,30.7),caveWall(58.3,1.7,1.7,30.7),
-  caveWall(15.5,1.7,2.5,9.7),caveWall(14.3,23.1,2.3,9.3),caveWall(1.8,17.7,9.2,2.1),
-  caveWall(24.5,12.1,10.5,2.1),caveWall(31,24.2,8.8,2.1),caveWall(41.8,1.7,2.4,8),
-  caveWall(49,18.9,2.5,7.3),caveWall(40.4,29.5,8.1,2.9),
-  cavePool(3.6,4,6.6,4.1),cavePool(24,27.4,4.8,3.6),cavePool(38.5,17,5.1,4.2),cavePool(51.8,4.8,4.4,3.7),
-  caveSpire(12.4,10.3,1.1,1),caveSpire(23,20.1,1.45,1),caveSpire(34.6,19.7,1.3,0),
-  caveSpire(38.2,7,1.2,1),caveSpire(45.9,13.7,1.4,1),caveSpire(47.6,23.3,1.1,0),caveSpire(55.3,24.7,1.25,1)],
- props:[[4.3,10.4,1.3],[6.3,21.3,1.55],[11.8,28.3,1.45],[18.6,5.2,1.55],[20,21.7,1.3],[22.7,10.5,1.5],
-  [25.5,3.9,1.4],[28,15.4,1.5],[32,9.2,1.2],[34,28.1,1.65],[39.7,11.8,1.4],[41.9,22.4,1.45],
-  [45.3,31.5,1.25],[47.8,4,1.55],[52.4,17.8,1.35],[56.1,11,1.5],[56.4,31,1.6]].map(([x,y,size],i)=>({x,y,size,type:'caveCrystal',variant:i%2}))
+ name:'Thủy Động Mawles tầng 2',subtitle:'Mạch đồng và những cột tinh thể tím trong các khoang đá',color:'#7069a1',
+ ...grotto('mawles-cave-depths',60,34,[347,656],[[132,812,[205,846]]],polygon=>{
+  polygon(1,105,593,166,482,115,451,186,373,152,327,286,308,388,253,436,196,429,162,536,148,663,218,763,236,875,212,988,225,1129,204,1197,219,1356,178,1450,220,1501,292,1543,327,1541,370,1624,417,1574,469,1510,522,1420,564,1396,598,1218,644,1154,686,1134,757,1183,805,1319,846,1328,880,1128,832,1009,894,798,847,711,802,610,856,549,885,425,873,327,906,145,879,103,849,89,790,136,782,163,815,209,826,267,796,321,769,245,723,217,703,190,645);
+  polygon(0,217,493,254,444,320,456,370,496,308,526,253,510);
+  polygon(0,410,306,469,274,523,254,598,297,512,330,457,324);
+  polygon(0,427,645,473,605,539,604,603,667,540,705,481,688);
+  polygon(0,583,477,676,415,752,392,908,370,956,410,1068,478,936,553,820,584,702,548);
+  polygon(0,1145,320,1211,275,1289,269,1354,333,1282,358,1193,344);
+  polygon(0,1271,490,1327,451,1381,452,1417,503,1346,523);
+  polygon(0,885,776,954,714,1005,697,1059,749,982,795);
+ },[
+  [523,218,489,251,467,265,396,277,385,298,392,309,454,318,432,332,468,341,450,357,492,299,514,257,507],
+  [330,417,304,465,278,483,239,499,233,505,206,518,191,531,207,532,220,543,226,545,266,585,296,513,319],
+  [705,429,646,466,627,476,582,489,565,521,578,534,597,539,633,589,662,547,695,475,672],
+  [517,592,474,623,434,669,423,679,400,691,428,697,369,735,352,762,358,775,450,716,514,661,499],
+  [584,666,480,707,439,747,426,754,382,765,397,763,344,774,327,788,353,791,326,817,282,843,318,842,400,860,371,865,382,879,350,912,339,924,360,958,373,957,444,981,492,941,527,873,570,812,570,738,541],
+  [518,940,475,949,444,970,429,982,453,1010,447,1026,422,1031,453,1054,471,997,500],
+  [358,1153,325,1188,299,1198,258,1211,280,1229,207,1259,197,1277,225,1281,276,1310,270,1323,291,1345,331,1283,346,1211,337],
+  [523,1275,486,1316,455,1330,453,1342,426,1362,417,1379,427,1378,470,1409,501,1337,515],
+  [795,890,770,930,748,937,702,970,682,972,654,986,640,999,653,1001,692,1019,697,1027,730,1049,744,985,782,932,781],
+  [817,152,799,154,759,162,733,169,726,181,752,179,785,199,804,195,817],
+  [899,367,892,423,884,446,897,527,915,380,922],
+  [871,624,863,690,825,715,819,768,852,719,883]
+ ])
 };
 RESOURCE_COUNTS['mawles-cave-depths']={copper:[6,9]};
 
@@ -8511,22 +8792,22 @@ const QUEST_POINTS_BY_ZONE={
  frontier:[...FRONTIER_QUEST_POINTS],
  mawles:MAWLES_QUEST_POINTS,
  arragona:[
-  {id:'arragona-reed-bank',group:'village-traces',name:'Váng tím ở bờ kênh',x:31,y:15.6,prop:'rock',action:'Kiểm tra váng nước',description:'Váng tím chỉ tụ lại ở những nhánh bèo sát bờ. Đám bèo nằm ngược hướng dòng nước chính.'},
-  {id:'arragona-wilted-bed',group:'village-traces',name:'Luống rau héo ngọn',x:51.5,y:10.5,prop:'flowers',action:'So sánh hai luống rau',description:'Luống rau tưới bằng nước giếng vẫn xanh. Lá những luống dùng nước kênh đã quăn lại và có vệt tím dưới gân.'},
-  {id:'arragona-pen-tracks',group:'village-traces',name:'Dấu chân ngoài chuồng cừu',x:53.4,y:32.9,prop:'rubble',action:'Xem dấu chân',description:'Có hai loại dấu móng. Cả hai đều vòng qua chuồng cừu và hướng về máng nước.'}
+  {id:'arragona-reed-bank',group:'village-traces',name:'Váng tím ở bờ kênh',x:17.8,y:28.7,prop:'rock',action:'Kiểm tra váng nước',description:'Váng tím chỉ tụ lại ở những nhánh bèo sát bờ. Đám bèo nằm ngược hướng dòng nước chính.'},
+  {id:'arragona-wilted-bed',group:'village-traces',name:'Luống rau héo ngọn',x:60,y:17.65,prop:'flowers',action:'So sánh hai luống rau',description:'Luống rau tưới bằng nước giếng vẫn xanh. Lá những luống dùng nước kênh đã quăn lại và có vệt tím dưới gân.'},
+  {id:'arragona-pen-tracks',group:'village-traces',name:'Dấu chân ngoài chuồng cừu',x:46,y:30.3,prop:'rubble',action:'Xem dấu chân',description:'Có hai loại dấu móng. Cả hai đều vòng qua chuồng cừu và hướng về máng nước.'}
  ],
  'mawles-cave':[
-  {id:'arragona-upper-sediment',group:'upper-water',name:'Vệt khoáng dưới mực nước',x:6.8,y:22.3,prop:'crystal',action:'Lấy mẫu khoáng',description:'Những đường màu tím còn ướt ở phần đá vừa lộ ra khi nước rút. Vệt khoáng chạy dọc theo khe đá xuống sâu hơn.'},
-  {id:'arragona-upper-flow',group:'upper-water',name:'Khe nước chảy về phía Tây',x:39.1,y:26.3,prop:'rock',action:'Ghi lại hướng chảy',description:'Vụn đá nhẹ trôi theo một khe thấp nối với lòng núi phía làng. Mẫu nước ở đây đậm màu hơn nước ngoài hồ.'}
+  {id:'arragona-upper-sediment',group:'upper-water',name:'Vệt khoáng dưới mực nước',...ZONES['mawles-cave'].point(638,578),prop:'crystal',action:'Lấy mẫu khoáng',description:'Những đường màu tím còn ướt ở phần đá vừa lộ ra khi nước rút. Vệt khoáng chạy dọc theo khe đá xuống sâu hơn.'},
+  {id:'arragona-upper-flow',group:'upper-water',name:'Khe nước chảy về phía Tây',...ZONES['mawles-cave'].point(955,745),prop:'rock',action:'Ghi lại hướng chảy',description:'Vụn đá nhẹ trôi theo một khe thấp nối với lòng núi phía làng. Mẫu nước ở đây đậm màu hơn nước ngoài hồ.'}
  ],
  'mawles-cave-depths':[
-  {id:'arragona-deep-inlet',group:'deep-flow',name:'Nhánh nước dẫn từ mạch tím',x:22,y:23.8,prop:'crystal',action:'Đánh dấu nhánh nước',description:'Một nhánh nhỏ đi qua mạch tinh thể. Đánh dấu đường này để người làng có thể chuyển hướng nước khỏi kênh.'},
-  {id:'arragona-deep-outlet',group:'deep-flow',name:'Miệng khe phía Bách Thú Cốc',x:44,y:25,prop:'rock',action:'Kiểm tra miệng khe',description:'Mùi bùn và lớp vỏ Ma Giải mắc trong khe cho thấy đây là đường nước thông ra cốc.'}
+  {id:'arragona-deep-inlet',group:'deep-flow',name:'Nhánh nước dẫn từ mạch tím',...ZONES['mawles-cave-depths'].point(372,290),prop:'crystal',action:'Đánh dấu nhánh nước',description:'Một nhánh nhỏ đi qua mạch tinh thể. Đánh dấu đường này để người làng có thể chuyển hướng nước khỏi kênh.'},
+  {id:'arragona-deep-outlet',group:'deep-flow',name:'Miệng khe phía Bách Thú Cốc',...ZONES['mawles-cave-depths'].point(1230,618),prop:'rock',action:'Kiểm tra miệng khe',description:'Mùi bùn và lớp vỏ Ma Giải mắc trong khe cho thấy đây là đường nước thông ra cốc.'}
  ],
  [VALE_ID]:[
-  {id:'kit-torn-lead',group:'kit-collar',name:'Dây dắt mắc bụi gai',x:72,y:35.2,prop:'rubble',action:'Gỡ đoạn dây dắt',description:'Một sợi dây xanh đã đứt. Đốm chạy về làng mà vẫn kéo theo một đầu dây như thế này.'},
-  {id:'kit-collar-buckle',group:'kit-collar',name:'Khóa đồng bên mép nước',x:51.3,y:36.1,prop:'rock',action:'Nhặt khóa đồng',description:'Cái khóa nhỏ có hai vết răng. Kit từng kể rằng Đốm hay cắn vào khóa mỗi khi phải đeo vòng.'},
-  {id:'kit-collar-tag',group:'kit-collar',name:'Thẻ tên dưới gốc cây',x:29.5,y:32.6,prop:'flowers',action:'Nhặt thẻ tên',description:'Thẻ đồng nằm mặt chữ úp xuống đất. Lau sạch bùn để đọc được tên Đốm.'}
+  {id:'kit-torn-lead',group:'kit-collar',name:'Dây dắt mắc bụi gai',x:70.5,y:38.2,prop:'rubble',action:'Gỡ đoạn dây dắt',description:'Một sợi dây xanh đã đứt. Đốm chạy về làng mà vẫn kéo theo một đầu dây như thế này.'},
+  {id:'kit-collar-buckle',group:'kit-collar',name:'Khóa đồng bên mép nước',x:50.8,y:33.7,prop:'rock',action:'Nhặt khóa đồng',description:'Cái khóa nhỏ có hai vết răng. Kit từng kể rằng Đốm hay cắn vào khóa mỗi khi phải đeo vòng.'},
+  {id:'kit-collar-tag',group:'kit-collar',name:'Thẻ tên dưới gốc cây',x:27.3,y:31,prop:'flowers',action:'Nhặt thẻ tên',description:'Thẻ đồng nằm mặt chữ úp xuống đất. Lau sạch bùn để đọc được tên Đốm.'}
  ]
 };
 
@@ -8537,8 +8818,8 @@ const SIDE_QUEST_POINTS=[
  ['frontier','side-oren-dressings','oren-dressing-2','Hộp dụng cụ cấp cứu',15,43,'aidBox','Kiểm tra dụng cụ'],
  ['mawles','side-lukas-tracks','lukas-tracks-1','Vết cào cạnh đường thư',76.5,37.8,'rock','Ghi lại dấu cào'],
  ['mawles','side-lukas-tracks','lukas-tracks-2','Lông bạc mắc trên cỏ',79.4,40,'flowers','Xem dấu lông bạc'],
- ['mawles-cave','side-von-lights','von-lights-1','Vệt sáng trên đá ướt',6.1,24,'crystal','Quan sát ánh phản chiếu'],
- ['mawles-cave','side-von-lights','von-lights-2','Ánh khoáng cạnh lối đi',9.2,26.4,'crystal','Ghi lại vệt khoáng']
+ ['mawles-cave','side-von-lights','von-lights-1','Vệt sáng trên đá ướt',6,16.8,'crystal','Quan sát ánh phản chiếu'],
+ ['mawles-cave','side-von-lights','von-lights-2','Ánh khoáng cạnh lối đi',13.5,24.5,'crystal','Ghi lại vệt khoáng']
 ].map(([zoneId,group,id,name,x,y,prop,action])=>({zoneId,group,id:'side-'+id,name,x,y,prop,action,description:'Quan sát và ghi lại tình trạng tại đây để báo cáo cho người giao nhiệm vụ.'}));
 for(const point of FRONTIER_QUEST_POINTS)if(point.group!=='repairs')point.landmark=true;
 for(const point of SIDE_QUEST_POINTS){
@@ -8643,67 +8924,104 @@ function encounterForLevel(zone,group,level){
 }
 
 const arragonaNPCs=[
- {...ARENA_ENVOY,id:'arena-envoy-arragona',x:50.5,y:17.1},
- {...SIGNATURE_ENVOY,id:'signature-envoy-arragona',x:47.1,y:13.9},
- {id:'yonnes',name:'Trưởng làng Yonnes',x:47.5,y:25.5,icon:'⌖',color:'#beaa77',quote:'Con đường theo bờ kênh dẫn ra ruộng. Cứ theo mùi khói bếp là tìm được đường về làng.'},
+ {...ARENA_ENVOY,id:'arena-envoy-arragona',x:57.5,y:27.7},
+ {...SIGNATURE_ENVOY,id:'signature-envoy-arragona',x:39.5,y:28.4},
+ {id:'yonnes',name:'Trưởng làng Yonnes',x:41.6,y:21.8,icon:'⌖',color:'#beaa77',quote:'Con đường theo bờ kênh dẫn ra ruộng. Cứ theo mùi khói bếp là tìm được đường về làng.'},
  COACHES['coach-arragona'],
- {id:'mustafa',name:'Thợ rèn Mustafa',x:64,y:16.8,icon:'⚒',color:'#be8960',quote:'Sắt từ ruộng lên còn lẫn đất. Qua lửa và búa, nó mới đáng để mang theo.'},
- {id:'orton',name:'Đầu bếp Orton',x:55,y:24.5,icon:'♨',color:'#c9b585',quote:'Bếp còn đỏ lửa thì làng còn ấm. Mang nguyên liệu lại đây, ta sẽ chỉ ngươi vài món cho chuyến đi.'},
- {id:'tommo',name:'Thần y Tommo',x:37,y:20.5,icon:'✚',color:'#abc59b',quote:'Ta vừa phơi xong mẻ thảo dược mới. Ngươi cần thuốc cho chuyến đi chứ?'},
- {id:'petersen',name:'Dân quân Petersen',x:49,y:16.5,icon:'⚑',color:'#7eb39d',quote:'Sân này đủ rộng để luyện tập. Ta có thể hướng dẫn người đồng hành của ngươi.'},
- {id:'hannah',name:'Hannah',x:55,y:12.4,icon:'❧',color:'#b2bf87',quote:'Rau sáng nay ngọt lắm. Tối nay tôi sẽ mang một rổ ra bếp chung.'},
- {id:'kit',name:'Kit',x:59,y:27.5,icon:'✦',color:'#8dbca6',quote:'Cậu thấy chú chó của tớ không? Nó cứ tưởng cái đuôi là thứ để đuổi bắt!'},
- {id:'regan',name:'Chăn cừu Regan',x:56,y:32,icon:'♧',color:'#c6ad83',quote:'Con cừu đen giỏi trốn nhất. Chỉ cần lắc xô cám là nó tự chạy về.'}
+ {id:'mustafa',name:'Thợ rèn Mustafa',x:72,y:12.5,icon:'⚒',color:'#be8960',quote:'Sắt từ ruộng lên còn lẫn đất. Qua lửa và búa, nó mới đáng để mang theo.'},
+ {id:'orton',name:'Đầu bếp Orton',x:54.8,y:23.65,icon:'♨',color:'#c9b585',quote:'Bếp còn đỏ lửa thì làng còn ấm. Mang nguyên liệu lại đây, ta sẽ chỉ ngươi vài món cho chuyến đi.'},
+ {id:'tommo',name:'Thần y Tommo',x:34.1,y:20.65,icon:'✚',color:'#abc59b',quote:'Ta vừa phơi xong mẻ thảo dược mới. Ngươi cần thuốc cho chuyến đi chứ?'},
+ {id:'petersen',name:'Dân quân Petersen',x:61.8,y:21.7,icon:'⚑',color:'#7eb39d',quote:'Sân này đủ rộng để luyện tập. Ta có thể hướng dẫn người đồng hành của ngươi.'},
+ {id:'hannah',name:'Hannah',x:55,y:17.85,icon:'❧',color:'#b2bf87',quote:'Rau sáng nay ngọt lắm. Tối nay tôi sẽ mang một rổ ra bếp chung.'},
+ {id:'kit',name:'Kit',x:59.1,y:27.3,icon:'✦',color:'#8dbca6',quote:'Cậu thấy chú chó của tớ không? Nó cứ tưởng cái đuôi là thứ để đuổi bắt!'},
+ {id:'regan',name:'Chăn cừu Regan',x:48.2,y:30,icon:'♧',color:'#c6ad83',quote:'Con cừu đen giỏi trốn nhất. Chỉ cần lắc xô cám là nó tự chạy về.'}
 ];
-const arragonaCanal=Array.from({length:47},(_,y)=>({x:26+Math.sin(y*.16)*1.65,y}));
-const arragonaBridges=[{x:arragonaCanal[14].x,y:14},{x:arragonaCanal[33].x,y:33}];
-const arragonaFields=[
- {x:3,y:4,w:17,h:7,crop:'wheat',fieldArt:0},{x:5,y:19,w:15,h:9,crop:'wheat',fieldArt:1},
- {x:3,y:35,w:17,h:7,crop:'greens',fieldArt:2},{x:52,y:4,w:9,h:6,crop:'greens',fieldArt:3},
- {x:70,y:5,w:7,h:10,crop:'greens',fieldArt:4}
-];
-const arragonaPens=[{x:38,y:34,w:9,h:8,shear:-.15},{x:52,y:34,w:9,h:8,shear:-.15}];
-const arragonaBuildings=[
- [7,13,6,3.1,0],[12,29,6,3.3,0],[34,7,6,3.3,0],[44,9,6,3.3,0],
- [34,15,6,3.7,2],[60,10,8,4.5,1],[64,27.5,8,4.4,3],[68,38,6,3.6,0]
-].map(([x,y,w,h,artIndex])=>({x,y,w,h,type:'arragonaBuilding',artIndex}));
-const arragonaFences=arragonaPens.flatMap(({x,y,w,h,shear})=>[
- [[x,y],[x+3,y]],[[x+5,y],[x+w,y]],[[x+shear*h,y+h],[x+w+shear*h,y+h]],
- [[x,y],[x+shear*h,y+h]],[[x+w,y],[x+w+shear*h,y+h]]
-].map(([a,b])=>({x:Math.min(a[0],b[0]),y:Math.min(a[1],b[1]),w:Math.max(.18,Math.abs(b[0]-a[0])),h:Math.max(.18,Math.abs(b[1]-a[1])),start:{x:a[0],y:a[1]},end:{x:b[0],y:b[1]},type:'arragonaFence'})));
-const arragonaCenter={x:50.8,y:23.3};
-const arragonaTables=[[-3,-.7],[2.9,-.55],[-1.7,2.1],[2.6,1.8]].map(([x,y])=>({
- x:arragonaCenter.x+x,y:arragonaCenter.y+y,r:.44,type:'arragonaTable'
-}));
-const arragonaProps=[
- ...[
-  [40.0,38.4,'cow',0,1.42,1],[43.2,39.5,'cow',1,1.47,-1],[45.3,37.8,'cow',2,1.39,1],[40.2,41,'cow',3,1.43,-1],
-  [54.2,38.3,'goat',0,.92,1],[57,40.4,'goat',1,.88,-1],[59.3,38.4,'goat',2,.94,1],[54.1,40.8,'goat',3,.90,-1]
- ].map(([x,y,animal,coat,height,facing],i)=>({id:'arragona-'+animal+'-'+coat,x,y,animal,coat,height,facing,phase:i*723,tempo:1+i%3*.08,type:'arragonaLivestock'})),
- {x:42,y:36.4,type:'arragonaFarmProp',artIndex:0,size:4.6},{x:56.5,y:36.3,type:'arragonaFarmProp',artIndex:1,size:3.9},
- {x:11.5,y:38.5,type:'arragonaFarmProp',artIndex:4,height:1.8},
- {x:42,y:34,type:'arragonaFarmProp',artIndex:5,size:1.85},{x:56,y:34,type:'arragonaFarmProp',artIndex:5,size:1.85},
- {x:45.5,y:36.5,type:'arragonaFarmProp',artIndex:6,size:1.25},{x:59.5,y:36.1,type:'arragonaFarmProp',artIndex:6,size:1.05},
- {x:39.3,y:36.5,type:'arragonaFarmProp',artIndex:7,size:.9},{x:53.3,y:36.5,type:'arragonaFarmProp',artIndex:7,size:.7},
- {x:74,y:34.4,type:'arragonaAnimal',artIndex:6,size:2.4},{x:60,y:28,type:'arragonaAnimal',artIndex:7,size:.68},
- ...[[19,13],[31,14],[31,33],[45,21],[56,21],[62,24],[71,24],[74,35]].map(([x,y])=>({x,y,type:'arragonaLamp'}))
-];
-const arragonaRoads=[
- [[3,14],[18,14],[23,14],[30,14],[42,15],[47,20],[51,23.3],[61,23.5],[72,25.5],[79,25.5]],
- [[4,33],[20,33],[30,33],[35,31],[47,29],[51,23.3]],
- [[42,15],[44,12],[47,12]],[[61,23.5],[64,19],[64,15]],[[61,23.5],[59,16],[56,12]],
- [[72,25.5],[74,31],[73,35],[67,35],[65,37],[70,42]],[[47,29],[50,32],[59,32],[67,35]],
- [[10,16],[10,18],[17,19]],[[15,32],[17,30]],[[37,21],[40,21],[47,20]]
-];
-const arragonaOrchard=[[3,11],[19,7],[21,8],[21,12],[16,16],[6,17],[3,24],[21,24],[4,30],[22,39],[6,43],[13,44],[20,44],[31,3],[34,3],[41,3],[46,4],[63,3],[67,5],[75,4],[77,11],[76,17],[78,22],[77,37],[77,42],[65,44],[59,45],[50,44],[37,44],[30,41],[32,24],[35,26],[37,27],[55,29],[62,30],[68,20],[70,20],[71,22]].map(([x,y],i)=>({x,y,r:.5,type:'tree',variant:i%3}));
+// Arragona. Geometry and the moving villagers share the same painting coordinates.
+// The two historic western roads meet between the orchard and the stream.
+const villagePoint=(x,y)=>({x:x*80/1672,y:y*46/941});
+const villageTerrain=paintedTerrain(80,46,1672,941,polygon=>{
+ // Upper road, bank path, farmhouse stoop and lower road.
+ polygon(1,10,298,180,300,269,303,304,293,390,252,402,321,385,374,
+  390,450,400,514,400,558,401,625,395,688,305,735,202,742,106,750,
+  10,740,10,717,182,716,188,679,100,674,60,664,329,665,357,642,359,547,
+  361,488,351,405,343,330,298,321,249,318,10,318);
+ // East bank, commons, village square, path past the paddock gates and east road.
+ polygon(1,553,272,583,214,648,207,882,204,908,206,1149,210,1380,209,1432,231,
+  1625,234,1594,260,1463,262,1439,369,1433,419,1526,463,1662,479,
+  1662,513,1440,526,1395,559,1395,608,1326,616,1233,638,658,645,
+  633,770,609,842,609,896,1658,896,1658,929,532,930,550,854,579,771,
+  601,701,585,656,600,630,660,575,688,563,660,479,614,423,566,367);
+ // Walkable planks exclude the rails. Extend the deck onto both banks.
+ polygon(1,357,299,472,287,577,298,595,329,480,319,361,330);
+ polygon(1,338,681,499,669,622,687,624,720,496,708,338,722);
+ // Pharmacy, produce stall, fenced beds and the banner posts.
+ polygon(0,594,286,656,253,803,271,850,329,837,369,775,394,665,394,604,366);
+ polygon(0,886,303,914,284,1112,289,1132,340,1100,360,900,358);
+ polygon(0,1138,238,1364,228,1384,329,1335,348,1141,332);
+ polygon(0,1401,368,1438,366,1445,394,1401,389);
+ polygon(0,1352,516,1376,516,1376,545,1352,545);
+ polygon(0,1417,533,1440,534,1438,558,1415,559);
+ // Footprint of each village lantern. The renderer sorts the posts by their feet.
+ for(const [x,y] of villageLamps)polygon(0,x-6,y-4,x+6,y-4,x+6,y+5,x-6,y+5);
+ // Central cooking fire and log benches.
+ polygon(0,982,483,1007,464,1056,460,1086,487,1064,507,1008,513);
+ polygon(0,950,453,1004,437,1011,453,962,476);
+ polygon(0,1070,455,1079,436,1130,456,1116,479);
+ polygon(0,938,503,949,482,992,510,977,534);
+ polygon(0,1070,510,1119,486,1132,506,1083,535);
+},[
+ // The foreground rail is lower on screen than the feet of anyone on the deck.
+ [351,402,322,482,309,560,320,562,349,480,340,401,352],
+ [739,401,695,487,686,585,694,584,737,493,728,400,738],
+ [348,406,323,407,212,412,211,414,325,555,325,552,197,558,197,562,344],
+ [735,405,712,411,589,416,589,416,701,579,701,578,589,583,588,586,725],
+ // Hedge, cottage roof, herb shop, market awning, kitchen and signposts.
+ [348,15,342,18,314,29,314,29,325,245,328,246,345],
+ [662,23,639,29,563,65,548,110,476,161,477,161,454,184,454,185,476,272,477,323,577,319,654,59,655],
+ [389,591,351,604,288,588,280,640,199,677,197,710,179,804,209,815,240,848,241,847,253,815,253,810,315,839,321,835,365,763,385,655,385],
+ [354,889,341,892,266,899,233,903,259,964,242,965,217,969,250,1106,251,1110,240,1117,297,1119,342,1085,350,902,351],
+ [336,1143,321,1147,265,1150,231,1202,248,1214,236,1339,236,1374,282,1377,335],
+ [388,1371,219,1375,217,1378,242,1429,248,1440,245,1438,384,1430,385,1431,264,1427,263,1427,329,1406,318,1406,258,1378,245,1376,367,1370,367],
+ [559,640,548,643,407,648,406,652,424,709,414,705,426,682,431,679,502,659,500,658,432,648,429,648,547],
+ [550,1359,535,1360,433,1367,433,1367,450,1429,460,1435,453,1435,550,1427,548,1427,470,1366,456,1367,535],
+ [507,987,491,993,474,1016,460,1024,444,1032,413,1040,423,1060,462,1077,482,1065,503,1017,505],
+ // North roof slopes of the four barns and the fence along the west edge.
+ [787,642,768,660,688,696,649,823,660,848,702,837,764],
+ [786,858,772,890,660,1053,654,1076,703,1069,769],
+ [785,1103,764,1112,691,1148,647,1264,648,1290,700,1292,763],
+ [809,1310,762,1321,666,1381,625,1515,627,1523,613,1537,629,1607,672,1640,781,1575,809],
+ [885,602,878,642,696,650,698,613,879]
+]);
+const villageAnimals=[
+ [689,820,'cow',0,1.93,1],[766,805,'cow',1,1.87,-1],[803,835,'cow',2,1.79,1],[734,836,'cow',3,1.8,-1],
+ [1141,820,'goat',0,.98,1],[1187,799,'goat',1,.96,-1],[1246,829,'goat',2,1.02,1],[1280,810,'goat',3,1,-1]
+].map(([x,y,animal,coat,height,facing],i)=>({id:'arragona-'+animal+'-'+coat,...villagePoint(x,y),animal,coat,height,facing,phase:i*723,tempo:1+i%3*.08,type:'arragonaLivestock'}));
+const villageLamps=[[350,290],[586,369],[358,709],[625,669],[864,352],[1140,389],[1388,430],[1478,515],[955,616],[1293,630],[616,886],[1378,890]];
+const arragonaCenter=villagePoint(1035,486);
 ZONES.arragona={
  id:'arragona',name:'Làng Arragona',subtitle:'Đồng ruộng bên kênh',minLevel:35,levelLabel:'Khu an toàn · Từ Lv35',
- width:80,height:46,spawn:{x:73.8,y:25.5},npcs:arragonaNPCs,encounters:[],resources:[],color:'#a3b768',
- obstacles:[...arragonaBuildings,...arragonaOrchard,...arragonaFences,...arragonaTables,{x:arragonaCenter.x,y:arragonaCenter.y,r:.65,type:'arragonaHearth'},
-  ...arragonaCanal.slice(0,-1).filter(({y})=>arragonaBridges.every(b=>Math.abs(y+.5-b.y)>=1.5)).map(({x,y})=>({x:x-1.7,y,w:3.4,h:1.02,type:'arragonaWater'}))],
- props:arragonaProps,canal:arragonaCanal,bridges:arragonaBridges,fields:arragonaFields,pens:arragonaPens,roads:arragonaRoads,commons:arragonaCenter,
- fires:[{...arragonaCenter,r:.47}]
+ width:80,height:46,spawn:villagePoint(1540,498),npcs:arragonaNPCs,encounters:[],resources:[],color:'#a3b768',
+ ...villageTerrain,backdropKey:'world-village',obstacles:[],
+ // The farmer works inside the fenced plot, separate from the public paths.
+ furrow:{left:2.1,right:9.4,y:20.6},
+ props:[...villageAnimals,...[[964,833,4,2.4],[1412,835,6,2.3],[1500,829,6,2.2],[1253,560,7,.8]].map(([x,y,artIndex,size])=>({...villagePoint(x,y),artIndex,size,type:'arragonaAnimal'})),
+  ...villageLamps.map(([x,y])=>({...villagePoint(x,y),type:'arragonaLamp'}))],
+ lamps:[...villageLamps.map(([x,y])=>[x*80/1672,y*46/941-1.075,'village']),
+  ...[[145,605],[270,602],[753,159],[844,156],[964,110],[1037,160],[1107,158],[1211,167],[1322,159],[1569,174],[723,343],[1035,483]]
+   .map(([x,y])=>[x*80/1672,y*46/941,'window'])],
+ fires:[{...arragonaCenter,r:.44},{...villagePoint(1570,182),r:.39}],
+ ambientMotion:(...args)=>root.RemnantWorldArt?.wildWater('arragona',80,46,...args),
+ // Keep pickups on grass and field margins, away from bridge decks and the cooking area.
+ wildSite(p){
+  const x=p.x*1672/80,y=p.y*941/46;
+  return (x<390&&y>330&&y<643||x>597&&x<1350&&y>551&&y<642||
+    x>700&&x<1370&&y>372&&y<407||x>690&&x<1585&&y>900&&y<916||
+    x>590&&x<634&&y>690&&y<778||x>1340&&x<1430&&y>270&&y<360)
+    &&villageTerrain.floorTest(p)&&!villageLamps.some(([a,b])=>Math.hypot(x-a,y-b)<23);
+ }
 };
+// The original layout still drives random draws for existing visit seeds. Its
+// geometry is local to the roll and never used for rendering or navigation.
 const VALE_SITES=[
  {type:'shadowLeopard',name:'Bãi săn Huyền Báo',sites:[[61,28],[64,36],[51,34],[72,27]]},
  {type:'blackWolf',name:'Bầy Hắc Lang',sites:[[28,34],[21,26],[35,40],[42,30]]},
@@ -8731,8 +9049,81 @@ const valeRuins=[
  {x:28.3,y:21,w:2.4,h:.8,type:'ruin'},{x:32,y:19.5,w:1.8,h:.85,type:'ruin'},
  {x:61,y:21.6,w:2.6,h:1.05,type:'ruin'},{x:61.7,y:24.7,w:2.1,h:.9,type:'ruin'}
 ];
-ZONES[VALE_ID]={id:VALE_ID,name:'Bách Thú Cốc',subtitle:'Rừng xanh dưới chân vách núi',minLevel:35,levelLabel:'Lv35–40',width:82,height:46,
- spawn:{x:76,y:38},npcs:[],encounters:[],resources:[],obstacles:[...valeRidge,...valePools,...valeRuins],ridge:valeRidge,pools:valePools,trails:valeTrails,color:'#537b50'};
+// Beast Vale, 82 × 46 m. Trace the shores and cliff feet in painting pixels.
+// The shrine has one staircase. The two feet of the arch are separate solids.
+const valeTerrain=wildTerrain(VALE_ID,[
+  184,409,214,385,265,374,355,349,409,317,464,297,496,268,531,244,578,220,
+  604,189,671,183,725,200,782,186,823,173,914,185,983,198,1025,160,1122,185,1175,188,
+  1240,147,1298,134,1382,153,1522,157,1609,209,1572,267,1510,316,1527,350,
+  1592,397,1579,430,1540,478,1513,534,1510,584,1554,626,1658,677,
+  1658,710,1550,735,1472,785,1440,843,1384,837,1338,815,1254,865,
+  1159,837,1064,888,995,864,921,884,831,872,751,897,712,928,520,928,
+  412,874,339,861,293,842,238,839,185,802,130,794,197,714,190,675,171,645,
+  183,604,200,572,168,539,99,499,143,462,126,419
+],[
+ // West oak and boulders, south pond, exposed ribs on the wolf trail.
+ [291,601,329,520,397,496,478,496,535,519,552,572,580,608,515,629,427,625,355,642],
+ [774,765,806,738,857,709,930,708,1007,702,1069,719,1126,766,1109,811,1028,830,913,815,814,807],
+ [280,771,329,750,388,746,394,766,345,784,294,781],
+ [388,812,470,765,482,783,412,828],
+ [300,698,308,684,331,684,342,699,321,711],
+ [912,562,935,538,967,536,986,565,946,579],
+ [1321,584,1389,551,1404,566,1380,589,1333,598],
+ // The skull, fangs, ribs and stones below the north-east escarpment.
+ [1252,216,1276,146,1330,110,1490,115,1610,148,1619,258,1530,254,1434,219,1378,232,1301,240],
+ [1354,234,1382,216,1414,232,1401,249,1369,248],
+ // Shrine rim. Leave the paved interior and the full central stair open.
+ [653,293,671,198,715,184,763,162,837,150,922,158,981,187,1026,218,1065,264,
+  1002,338,953,383,917,383,907,335,953,315,989,273,978,232,933,198,861,181,
+  796,190,730,226,716,268,746,309,799,335,786,389,751,385,698,348],
+ // Gate piers, rubble and the east wing of the wall. Clear span x=1180..1240.
+ [1006,507,1045,480,1112,474,1135,456,1179,461,1179,524,1109,535,1063,539],
+ [1241,460,1297,452,1336,433,1410,460,1448,487,1404,513,1337,517,1291,539,1241,526]
+],[
+ // Silhouettes use the bottom of each individual object as its depth.
+ [535,262,449,305,405,339,392,348,365,395,341,413,318,470,319,485,345,521,346,
+  548,376,521,386,561,392,591,423,614,452,590,481,551,474,540,497,513,482,
+  480,497,470,470,451,461,463,512,493,529,387,531,426,503,422,467,404,485,
+  380,491,345,485,310,470,280,480],
+ [622,301,585,326,522,369,504,419,496,481,499,528,517,542,560,564,603,508,612,457,609,393,626,334,611],
+ [773,282,758,308,770,322,751,321,728,330,737,328,759,342,759,348,740,344,727,355,734,356,758,371,760,382,742,383,730,389,747,386,767,349,778,308,777],
+ [819,392,809,418,798,409,785,433,789,451,775,451,762,465,769,474,760,478,784,406,819],
+ [576,925,560,936,539,969,541,973,559,953,571],
+ [591,1320,586,1353,578,1372,568,1376,554,1391,556,1393,569,1364,585],
+ // Reeds above the north shore.
+ [793,803,773,834,752,823,706,851,741,857,688,875,736,916,698,889,748,857,791],
+ [779,986,745,1013,714,1020,684,1027,723,1052,697,1043,733,1066,726,1089,745,1107,741,1076,781,1037,756],
+ // Broken columns at the back of the sanctuary and blocks flanking the stairs.
+ [226,671,222,679,207,679,164,690,157,707,165,708,211,713,222],
+ [189,726,186,735,173,735,126,750,122,762,128,761,170,768,185],
+ [181,919,172,927,163,927,103,942,98,956,105,956,164,965,173],
+ [213,976,204,985,192,986,134,1000,127,1016,133,1016,196,1020,207],
+ [269,1020,255,1025,245,1024,217,1039,210,1054,218,1055,247,1060,261],
+ [385,755,371,756,339,768,330,794,337,789,380],
+ [381,920,376,918,340,938,331,957,341,953,369],
+ // The inner edge follows the curved opening. Never clip its walkable gap.
+ [521,1096,490,1108,413,1122,337,1153,329,1182,312,1203,299,1247,295,
+  1289,290,1303,312,1294,373,1302,407,1298,515,1245,519,1247,398,
+  1239,381,1226,367,1211,362,1199,366,1185,378,1176,392,1173,405,1174,520,1120,512],
+ [522,1027,505,1026,486,1057,484,1059,463,1083,462,1089,468,1126,455,1123,513,1106,522],
+ [500,1294,485,1314,470,1329,467,1329,413,1354,407,1366,419,1365,436,1385,439,1393,458,1419,459,1425,446,1434,450,1425,493,1357,500],
+ // Leaves and branches over the outer trail.
+ [520,74,491,84,368,123,375,144,416,183,423,176,456,127,469,119,489],
+ [751,111,737,143,623,173,647,196,692,206,717,168,729],
+ [650,1525,615,1538,560,1573,546,1566,505,1509,536,1522,482,1566,455,1576,425,1659,410,1657,625,1553,639],
+ [878,760,866,762,846,787,820,817,833,824,857,802,861,799,884],
+ [884,1138,865,1152,832,1185,819,1214,853,1179,857,1178,881]
+],82,46);
+const valeTorches=[[1492,675],[1492,765],[1150,513],[1272,513],[774,378],[936,376]]
+ .map(([x,y])=>({type:'valeTorch',x:x*82/1672,y:y*46/941,r:.17,height:1.44}));
+ZONES[VALE_ID]={id:VALE_ID,name:'Bách Thú Cốc',subtitle:'Rừng xanh dưới chân vách núi',minLevel:35,levelLabel:'Lv35–40',
+ ...valeTerrain,spawn:{x:75,y:35.3},npcs:[],encounters:[],resources:[],obstacles:valeTorches,color:'#537b50',
+ wildSite(p){
+  // Reserve the shrine, stair and the approach to the arch for movement.
+  return ((p.x-42)/9)**2+((p.y-13)/8)**2>1&&!(Math.abs(p.x-59.4)<2.1&&p.y>21&&p.y<28)
+   &&valeTerrain.wildSite(p)&&valeTorches.every(o=>Math.hypot(p.x-o.x,p.y-o.y)>1.45);
+ }
+};
 for(const [id,[minLevel,maxLevel]]of Object.entries(ZONE_LEVELS))Object.assign(ZONES[id],{minLevel,maxLevel,levelLabel:`Quái Lv.${minLevel} – ${maxLevel}`});
 for(const [id,portals]of Object.entries(PORTALS))ZONES[id].portals=portals;
 function zoneAccess(profile,id){const zone=ZONES[id];if(!zone)return {allowed:false,reason:'Địa điểm không tồn tại.'};const required=zone.minLevel||1,allowed=root.RemnantRules.clampLevel(profile?.level)>=required;return {allowed,reason:allowed?'':`Cần đạt cấp ${required}.`};}
@@ -8740,18 +9131,40 @@ const dimensions=zone=>({width:zone.width||WIDTH,height:zone.height||HEIGHT});
 const collisionCache=new WeakMap();
 function nearbyObstacles(zone,p){let cells=collisionCache.get(zone);if(!cells){cells=new Map();for(const o of zone.obstacles){const left=o.r?o.x-o.r-.28:o.x-.28,top=o.r?o.y-o.r-.28:o.y-.28,right=o.r?o.x+o.r+.28:o.x+o.w+.28,bottom=o.r?o.y+o.r+.28:o.y+o.h+.28;for(let y=Math.floor(top/2);y<=Math.floor(bottom/2);y++)for(let x=Math.floor(left/2);x<=Math.floor(right/2);x++){const key=x+','+y;if(!cells.has(key))cells.set(key,[]);cells.get(key).push(o);}}collisionCache.set(zone,cells);}return cells.get(Math.floor(p.x/2)+','+Math.floor(p.y/2))||[];}
 function walkable(zone,p){const {width,height}=dimensions(zone);if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<.5||p.x>width-.5||p.y<.5||p.y>height-.5)return false;if(zone.dungeon?.passable&&!zone.dungeon.passable(zone,p))return false;if(zone.floorTest&&!zone.floorTest(p))return false;if(zone.floorAreas&&!zone.floorAreas.some(a=>p.x>=a.x&&p.x<=a.x+a.w&&p.y>=a.y&&p.y<=a.y+a.h))return false;if(zone.tomb){const {x,halfWidth}=tombCrossSection(p.y);return p.y>=1&&p.y>= (zone.tombGate||0)&&Math.abs(p.x-x)<=halfWidth-.28;}return !nearbyObstacles(zone,p).some(o=>(o.type==='arragonaFence'||o.type==='valleyFence')&&o.end?segmentDistance(p,o.start||o,o.end)<.25:o.ellipse?((p.x-o.x-o.w/2)/(o.w/2+.28))**2+((p.y-o.y-o.h/2)/(o.h/2+.28))**2<1:o.r?Math.hypot(p.x-o.x,p.y-o.y)<o.r+.28:p.x>o.x-.28&&p.x<o.x+o.w+.28&&p.y>o.y-.28&&p.y<o.y+o.h+.28);}
-function lineClear(zone,a,b){const d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.ceil(d/.15);for(let i=1;i<=n;i++)if(!walkable(zone,{x:a.x+(b.x-a.x)*i/n,y:a.y+(b.y-a.y)*i/n}))return false;return true;}
+function lineClear(zone,a,b){if(zone.floorLine&&!zone.floorLine(a,b))return false;const d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.ceil(d/.15);for(let i=1;i<=n;i++)if(!walkable(zone,{x:a.x+(b.x-a.x)*i/n,y:a.y+(b.y-a.y)*i/n}))return false;return true;}
 class Heap{constructor(){this.a=[];}push(v){let i=this.a.length;this.a.push(v);while(i){const p=(i-1)>>1;if(this.a[p][0]<=v[0])break;this.a[i]=this.a[p];i=p;}this.a[i]=v;}pop(){const first=this.a[0],v=this.a.pop();if(this.a.length){let i=0;while(i*2+1<this.a.length){let j=i*2+1;if(j+1<this.a.length&&this.a[j+1][0]<this.a[j][0])j++;if(this.a[j][0]>=v[0])break;this.a[i]=this.a[j];i=j;}this.a[i]=v;}return first;}get length(){return this.a.length;}}
-function pathTo(zone,from,to){if(!walkable(zone,to))return null;if(lineClear(zone,from,to))return [to];const {width,height}=dimensions(zone),nx=Math.round(width/STEP)+1,ny=Math.round(height/STEP)+1,count=nx*ny,start=Math.round(from.y/STEP)*nx+Math.round(from.x/STEP),goal=Math.round(to.y/STEP)*nx+Math.round(to.x/STEP),cost=new Float64Array(count).fill(Infinity),previous=new Int32Array(count).fill(-1),valid=new Int8Array(count).fill(-1),heap=new Heap();const point=i=>({x:i%nx*STEP,y:Math.floor(i/nx)*STEP}),ok=i=>{if(valid[i]===-1)valid[i]=walkable(zone,point(i))?1:0;return valid[i]===1;};cost[start]=0;valid[start]=1;heap.push([0,start]);let found=false;
+function pathTo(zone,from,to){if(!walkable(zone,to))return null;if(lineClear(zone,from,to))return [to];const {width,height}=dimensions(zone),nx=Math.round(width/STEP)+1,ny=Math.round(height/STEP)+1,count=nx*ny,cost=new Float64Array(count).fill(Infinity),previous=new Int32Array(count).fill(-1),valid=new Int8Array(count).fill(-1),heap=new Heap();const point=i=>({x:i%nx*STEP,y:Math.floor(i/nx)*STEP}),ok=i=>{if(valid[i]===-1)valid[i]=walkable(zone,point(i))?1:0;return valid[i]===1;};
+ // A valid arrival or click beside a wall can round onto a blocked grid cell.
+ // Connect each endpoint to a visible node on the same side of the obstacle.
+ function anchorIndex(p){
+  const x=Math.round(p.x/STEP),y=Math.round(p.y/STEP),rounded=y*nx+x;
+  if(!zone.floorLine||ok(rounded)&&lineClear(zone,p,point(rounded)))return rounded;
+  let best=-1,distance=Infinity;
+  for(let j=y-1;j<=y+1;j++)for(let i=x-1;i<=x+1;i++){
+   if(i<0||j<0||i>=nx||j>=ny)continue;
+   const id=j*nx+i,q=point(id),d=(q.x-p.x)**2+(q.y-p.y)**2;
+   if(d<distance&&ok(id)&&lineClear(zone,p,q)){best=id;distance=d;}
+  }
+  return best;
+ }
+ const start=anchorIndex(from),goal=anchorIndex(to);
+ if(start<0||goal<0)return null;
+ cost[start]=0;valid[start]=1;heap.push([0,start]);let found=false;
  while(heap.length){const [,id]=heap.pop();if(id===goal){found=true;break;}const x=id%nx,y=Math.floor(id/nx);for(const [dx,dy]of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const xx=x+dx,yy=y+dy;if(xx<0||xx>=nx||yy<0||yy>=ny)continue;const next=yy*nx+xx;if(!ok(next)||dx&&dy&&(!ok(y*nx+xx)||!ok(yy*nx+x)))continue;const value=cost[id]+STEP*Math.hypot(dx,dy);if(value>=cost[next]||!lineClear(zone,point(id),point(next)))continue;cost[next]=value;previous[next]=id;heap.push([value+Math.hypot(xx-goal%nx,yy-Math.floor(goal/nx))*STEP,next]);}}
- if(!found)return null;const reverse=[];let id=goal;while(id!==start&&id!==-1){reverse.push(point(id));id=previous[id];}reverse.reverse();if(reverse.length&&!lineClear(zone,from,reverse[0]))return null;if(!lineClear(zone,reverse.at(-1)||from,to))return null;reverse.push(to);const result=[];let anchor=from,index=0;while(index<reverse.length){let end=index;while(end+1<reverse.length&&lineClear(zone,anchor,reverse[end+1]))end++;result.push(reverse[end]);anchor=reverse[end];index=end+1;}return result;
+ if(!found)return null;const reverse=[];let id=goal;while(id!==start&&id!==-1){reverse.push(point(id));id=previous[id];}if(zone.floorLine)reverse.push(point(start));reverse.reverse();if(reverse.length&&!lineClear(zone,from,reverse[0]))return null;if(!lineClear(zone,reverse.at(-1)||from,to))return null;reverse.push(to);const result=[];let anchor=from,index=0;while(index<reverse.length){let end=index;while(end+1<reverse.length&&lineClear(zone,anchor,reverse[end+1]))end++;result.push(reverse[end]);anchor=reverse[end];index=end+1;}return result;
 }
-function approach(zone,from,target){if(Math.hypot(from.x-target.x,from.y-target.y)<=1.6)return [];const candidates=[];for(let i=0;i<16;i++){const a=i*Math.PI/8,p={x:target.x+Math.cos(a)*1.2,y:target.y+Math.sin(a)*1.2};if(walkable(zone,p))candidates.push(p);}candidates.sort((a,b)=>Math.hypot(a.x-from.x,a.y-from.y)-Math.hypot(b.x-from.x,b.y-from.y));for(const p of candidates){const path=pathTo(zone,from,p);if(path)return path;}return null;}
-function portalArrival(zone,id){const portal=zone.portals?.find(p=>p.id===id);if(!portal)return {...zone.spawn};const {width,height}=dimensions(zone),angle=Math.atan2(height/2-portal.y,width/2-portal.x);for(const radius of [1.4,1.8,2.2])for(let i=0;i<16;i++){const a=angle+(i%2?-1:1)*Math.ceil(i/2)*Math.PI/8,p={x:portal.x+Math.cos(a)*radius,y:portal.y+Math.sin(a)*radius};if(walkable(zone,p)&&lineClear(zone,portal,p))return p;}return walkable(zone,portal)?{x:portal.x,y:portal.y}:{...zone.spawn};}
+function approach(zone,from,target){
+ // Walk onto the stair itself. Proximity alone can trigger across a side wall.
+ if(target.landing)return pathTo(zone,from,{x:target.x,y:target.y});
+ if(Math.hypot(from.x-target.x,from.y-target.y)<=1.6)return [];const candidates=[];for(let i=0;i<16;i++){const a=i*Math.PI/8,p={x:target.x+Math.cos(a)*1.2,y:target.y+Math.sin(a)*1.2};if(walkable(zone,p))candidates.push(p);}candidates.sort((a,b)=>Math.hypot(a.x-from.x,a.y-from.y)-Math.hypot(b.x-from.x,b.y-from.y));for(const p of candidates){const path=pathTo(zone,from,p);if(path)return path;}return null;}
+function portalArrival(zone,id){const portal=zone.portals?.find(p=>p.id===id);if(!portal)return {...zone.spawn};
+ if(portal.landing&&lineClear(zone,portal,portal.landing))return {...portal.landing};
+ const {width,height}=dimensions(zone),angle=Math.atan2(height/2-portal.y,width/2-portal.x);for(const radius of [1.4,1.8,2.2])for(let i=0;i<16;i++){const a=angle+(i%2?-1:1)*Math.ceil(i/2)*Math.PI/8,p={x:portal.x+Math.cos(a)*radius,y:portal.y+Math.sin(a)*radius};if(walkable(zone,p)&&lineClear(zone,portal,p))return p;}return walkable(zone,portal)?{x:portal.x,y:portal.y}:{...zone.spawn};}
 
-function generateBeastVale(seed){
- const base=ZONES[VALE_ID],random=seeded(seed||507319),roll=(a,b)=>a+Math.floor(random()*(b-a+1));
- const zone={...base,obstacles:[...valeRidge,...valePools,...valeRuins],props:[],encounters:[VALE_MINIBOSS],resources:[]};
+function rollValeVisit(seed){
+ const random=seeded(seed||507319),roll=(a,b)=>a+Math.floor(random()*(b-a+1));
+ const zone={width:82,height:46,spawn:{x:76,y:38},portals:[{x:77.5,y:38}],
+  obstacles:[...valeRidge,...valePools,...valeRuins],encounters:[VALE_MINIBOSS],resources:[]};
  const reserved=[zone.spawn,...zone.portals,VALE_MINIBOSS,...VALE_SITES.flatMap(herd=>herd.sites.map(([x,y])=>({x,y})))];
  const segments=valeTrails.flatMap(trail=>trail.slice(1).map(([x,y],i)=>[{x:trail[i][0],y:trail[i][1]},{x,y}]));
  const trailDistance=p=>Math.min(...segments.map(([a,b])=>segmentDistance(p,a,b)));
@@ -8784,10 +9197,43 @@ function generateBeastVale(seed){
    const {name,icon}=RESOURCES[type];zone.resources.push({id:`vale-${type}-${i}`,type,name,icon,...p});occupied.push(p);
   }
  }
- for(let i=0;i<150;i++){
-  const p={x:2+random()*78,y:7.5+random()*37};
-  if(trailDistance(p)<1.25||!walkable(zone,p)||occupied.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<1.05))continue;
-  zone.props.push({...p,type:i%3?'shrub':'flowerBush',variant:i%5,size:.39+random()*.41});
+ return {encounters:zone.encounters,resources:zone.resources};
+}
+
+// Keep each species in its habitat. Snap a displaced site to clear ground,
+// never into the pond, an overhang or a quest interaction.
+const valeHabitats={
+ shadowLeopard:[[64,30],[62,36],[53,29],[72,25]],
+ blackWolf:[[29,36],[21,33],[35,40],[39,26]],
+ mutantCrab:[[11,20],[11,26],[15,17.9],[23.5,16]],
+ stormRaptor:[[56,12],[71,14],[72,19],[50,20]]
+};
+function generateBeastVale(seed){
+ const zone={...ZONES[VALE_ID],...rollValeVisit(seed)};
+ const used=[zone.spawn,...zone.portals,VALE_MINIBOSS,...QUEST_POINTS_BY_ZONE[VALE_ID]];
+ const random=seeded(seed^0x47bde2);
+ function place(item,origin,gap){
+  const free=p=>walkable(zone,p)&&zone.wildSite(p)&&used.every(q=>Math.hypot(p.x-q.x,p.y-q.y)>=gap);
+  let point=origin;
+  for(let i=1;!free(point);i++){
+   if(i>3600)throw Error('No clear ground for '+item.id);
+   const radius=.55*Math.sqrt(i),angle=i*2.399963;
+   point={x:origin.x+radius*Math.cos(angle),y:origin.y+radius*Math.sin(angle)};
+  }
+  Object.assign(item,point);used.push(item);
+ }
+ for(const group of zone.encounters){
+  if(group.miniboss)continue;
+  const [x,y]=valeHabitats[group.members[0].type][Number(group.id.split('-').at(-1))];
+  place(group,{x:x+random()*1.3-.65,y:y+random()*1.3-.65},3.7);
+ }
+ const seams=[[31,11],[53,10],[65,13],[27,14],[72,16]];
+ let ore=0;
+ for(const resource of zone.resources){
+  if(resource.type==='copper'){
+   const [x,y]=seams[ore++];
+   place(resource,{x:x+random()*2-1,y:y+random()},1.9);
+  }else place(resource,resource,1.9);
  }
  return installFixedMiniboss(zone);
 }
@@ -8805,27 +9251,29 @@ function generateMawles(seed){
  for(const [type,range]of Object.entries(RESOURCE_COUNTS.mawles))for(let i=0,count=n(...range);i<count;i++)zone.resources.push({id:`mawles-${resourceIds[type]||type}-${i}`,type,name:RESOURCES[type].name,icon:RESOURCES[type].icon,...place()});
  return zone;
 }
+// Anchors in painting coordinates. Keep the roll order, IDs, and number of
+// ore candidates stable across visits made before the terrain revision.
 const CAVE_ENCOUNTERS=[
- ['venomCobra',31,7.3,16.7,1],['caveApe',32,6.7,6.1,2],['venomCobra',32,19,8.1,2],
- ['caveBear',33,20.4,16.1,1],['caveApe',33,17.8,26.2,2],['venomCobra',33,31.1,5.9,2],
- ['caveApe',34,33.5,19.9,3],['caveBear',34,42.1,22.1,2],['caveBear',34,50,14.9,1]
+ ['venomCobra',31,240,599,1],['caveApe',32,289,248,2],['venomCobra',32,591,274,2],
+ ['caveBear',33,611,438,1],['caveApe',33,481,693,2],['venomCobra',33,1117,220,2],
+ ['caveApe',34,1000,480,3],['caveBear',34,1197,697,2],['caveBear',34,1452,463,1]
 ];
-const CAVE_RESOURCE_SITES=[[6,20.3],[10.6,4.8],[11,13.7],[16.8,18.1],[22.5,6.5],[22.5,20.5],
- [28,8.6],[34,16],[35.8,25.2],[41.3,18.1],[48.7,7.3],[49.9,19.1]];
+const CAVE_RESOURCE_SITES=[[189,371],[543,201],[367,582],[576,790],[339,730],[1020,265],
+ [1324,231],[1405,682],[1036,793],[1279,636],[1440,577],[1054,633]];
 const DEPTHS_ENCOUNTERS=[
- ['caveBear',33,9,25.7,1],['caveBear',34,9.5,13.6,2],['venomSpider',35,19.9,25.5,2],
- ['venomSpider',35,21,8.6,1],['venomSpider',36,29,18.2,2],['venomSpider',36,30,6.2,2],
- ['venomSpider',37,38,12,2],['venomSpider',37,45,25.7,2],['venomScorpion',37,47,7.3,2],
- ['venomScorpion',38,54.5,13.7,2],['venomScorpion',38,54.1,29.5,3]
+ ['caveBear',33,232,546,1],['caveBear',34,345,359,2],['venomSpider',35,585,743,2],
+ ['venomSpider',35,651,291,1],['venomSpider',36,532,478,2],['venomSpider',36,905,270,2],
+ ['venomSpider',37,1100,403,2],['venomSpider',37,1134,594,2],['venomScorpion',37,1400,275,2],
+ ['venomScorpion',38,1484,414,2],['venomScorpion',38,893,655,3]
 ];
-const DEPTHS_RESOURCE_SITES=[[5.7,22.6],[4.2,12.9],[11.7,6.4],[12.6,22.1],[11.7,30.3],[18.5,14.8],
- [20.2,31],[24.9,7],[26.2,17.4],[28.8,22.1],[31.5,3.8],[35.8,15.9],[37,28.5],[43.8,11.4],
- [45.8,21.1],[50.2,11.3],[54.7,19.4],[56.1,27.3]];
+const DEPTHS_RESOURCE_SITES=[[184,433],[264,351],[466,205],[428,480],[451,732],[607,567],
+ [757,748],[722,592],[825,811],[1084,787],[1048,284],[1225,406],[1250,539],[1346,557],
+ [1374,372],[1514,469],[536,374],[700,354]];
 function generateCave(id,seed){
  const base=ZONES[id],deep=base.deepCave,random=seeded(seed||(deep?33338:31434)),zone={...base,encounters:[],resources:[]};
  const encounters=deep?DEPTHS_ENCOUNTERS:CAVE_ENCOUNTERS,resourceSites=deep?DEPTHS_RESOURCE_SITES:CAVE_RESOURCE_SITES;
  const prefix=deep?'cave-depths':'cave';
- const position=(x,y)=>{const point={x:x+(random()-.5)*.9,y:y+(random()-.5)*.9};return walkable(zone,point)?point:{x,y};};
+ const position=(x,y)=>{const anchor=zone.point(x,y),p={x:anchor.x+(random()-.5)*.9,y:anchor.y+(random()-.5)*.9};return walkable(zone,p)?p:anchor;};
  for(const [i,[type,level,x,y,count]] of encounters.entries()){
   const p=position(x,y),extra=i>0&&count<(type==='caveBear'?2:3)&&random()<.45?1:0;
   const members=Array.from({length:count+extra},()=>member(type,level));
@@ -8852,7 +9300,7 @@ function bolspockMembers(type,level,count,random){
  return members;
 }
 function generateBolspock(seed){
- const random=seeded(seed||940731),base=ZONES.bolspock,zone={...base,spawn:{...bolspockSpawn},npcs:[{...ivan}],encounters:[],resources:[],obstacles:[{...ivanRock}],fires:[]},n=(min,max)=>min+Math.floor(random()*(max-min+1)),occupied=[zone.spawn,ivan,MINIBOSSES.bolspock,...(base.portals||[])];
+ const random=seeded(seed||940731),base=ZONES.bolspock,zone={...base,spawn:{...bolspockSpawn},npcs:[{...ivan}],encounters:[],resources:[],obstacles:[{...ivanRock}]},n=(min,max)=>min+Math.floor(random()*(max-min+1)),occupied=[zone.spawn,ivan,MINIBOSSES.bolspock,...(base.portals||[])];
  const place=()=>{for(let tries=0;tries<500;tries++){const p={x:4+random()*57,y:4+random()*27};if(Math.hypot(p.x-zone.spawn.x,p.y-zone.spawn.y)<8||occupied.some(o=>Math.hypot(p.x-o.x,p.y-o.y)<3))continue;occupied.push(p);return p;}for(let y=4;y<32;y+=3)for(let x=12;x<62;x+=3){const p={x,y};if(occupied.every(o=>Math.hypot(x-o.x,y-o.y)>=3)){occupied.push(p);return p;}}throw Error('Cannot place Bolspock encounter');};
  const roster=[bolspockGroups[0],...bolspockGroups.slice(1,-1).map(g=>({g,order:random()})).sort((a,b)=>a.order-b.order).slice(0,BASE_ENCOUNTER_COUNTS.bolspock-2).map(o=>o.g),bolspockGroups.at(-1)];
  for(const group of roster){
@@ -8860,9 +9308,26 @@ function generateBolspock(seed){
   zone.encounters.push({...encounter([group.id,group.name,0,0,members]),...place()});
  }
  const resourcePairCount=n(...RESOURCE_COUNTS.bolspock.wood);for(const type of ['wood','stone'])for(let i=0,count=resourcePairCount;i<count;i++)zone.resources.push({id:`bolspock-${type}-${i}`,type,name:RESOURCES[type].name,icon:RESOURCES[type].icon,...place()});
- for(let i=0;i<135;i++){const p={x:1+random()*63,y:1+random()*33};if(occupied.some(o=>Math.hypot(p.x-o.x,p.y-o.y)<2.3)||Math.abs(p.y-(31-p.x*.4))<1.5)continue;zone.obstacles.push({...p,r:.35+random()*.3,type:i%4===0?'rock':i%3===0?'deadTrunk':'deadTree',variant:i%3});}
- for(let i=0,count=n(4,7);i<count;i++){const p=place();zone.fires.push({...p,r:.65+random()*.7});}
- return installFixedMiniboss(zone);
+ // Preserve the original rolls (including membership and wood/stone counts)
+ // before finding clear ground for the same entities on the painted map.
+ installFixedMiniboss(zone);
+ const used=[zone.spawn,ivan,MINIBOSSES.bolspock,...zone.portals,...zone.fires,...QUEST_POINTS_BY_ZONE.bolspock];
+ const free=p=>zone.wildSite(p)&&Math.hypot(p.x-zone.spawn.x,p.y-zone.spawn.y)>=8&&
+  used.every(o=>Math.hypot(p.x-o.x,p.y-o.y)>=3);
+ for(const item of [...zone.encounters,...zone.resources]){
+  if(item.miniboss)continue;
+  if(!free(item)){
+   let point;
+   for(let i=0;i<500;i++){
+    const candidate={x:4+random()*57,y:4+random()*27};
+    if(free(candidate)){point=candidate;break;}
+   }
+   if(!point)throw Error('No clear ground for '+item.id);
+   Object.assign(item,point);
+  }
+  used.push(item);
+ }
+ return zone;
 }
 function generateFrontier(seed){
  const random=seeded(seed||817231),base=ZONES.frontier,n=(a,b)=>a+Math.floor(random()*(b-a+1));
@@ -8935,7 +9400,7 @@ function addRoamingEncounters(zone,seed){
    states.push({type,level,key:type+'-'+level,order:random()});
   }
  }
- const reserved=[zone.spawn,...zone.npcs,...zone.portals,...(id==='frontier'?[FRONTIER_GATE,...FRONTIER_QUEST_POINTS,FRONTIER_QUEST_BOSS_POINT]:id==='mawles'?[...MAWLES_QUEST_POINTS,...valleyLamps]:[])];
+ const reserved=[zone.spawn,...zone.npcs,...zone.portals,...(id==='frontier'?[FRONTIER_GATE,...FRONTIER_QUEST_POINTS,FRONTIER_QUEST_BOSS_POINT]:id==='mawles'?[...MAWLES_QUEST_POINTS,...valleyLamps]:id==='bolspock'?QUEST_POINTS_BY_ZONE.bolspock:[])];
  const levelCounts=new Map(),typeCounts=new Map(),usedPairs=new Set(),anchors=[id==='frontier'?FRONTIER_GATE:zone.spawn];
  const features=[...zone.resources,...(zone.fires||[])];
  const count=(map,key)=>map.get(key)||0;
@@ -8950,6 +9415,7 @@ function addRoamingEncounters(zone,seed){
    const p={x:3+random()*(width-6),y:3+random()*(height-6)};
    if(id==='frontier'&&!battlefieldPoint(p))continue;
    if(id==='mawles'&&(p.y<17||!valleySite(p)))continue;
+   if(zone.wildSite&&!zone.wildSite(p))continue;
    if(reserved.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<3.8)||zone.encounters.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<4.2)||features.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<2.2))continue;
    if(!walkable(zone,p))continue;
    const distance=o=>Math.hypot(o.x-p.x,o.y-p.y);
@@ -8982,6 +9448,32 @@ function addRoamingEncounters(zone,seed){
  return zone;
 }
 
+// Relocate after the legacy seed rolls, so existing saves keep their pack IDs,
+// levels and resource quantities. Do not place a pack on the Taxorr footbridge.
+function fitWildSites(zone,seed){
+ const random=seeded(seed^0x7a9ed001),forest=zone.id==='irrowa';
+ const entry=portalArrival(zone,zone.portals[0].id);
+ zone.spawn={x:8,y:forest?34:31.5};
+ const used=[zone.spawn,entry,...zone.portals,MINIBOSSES[zone.id]];
+ const allowed=p=>zone.wildSite(p)
+  &&used.every(q=>Math.hypot(p.x-q.x,p.y-q.y)>(q.miniboss?3.5:2.3));
+ for(const item of [...zone.encounters,...zone.resources]){
+  if(item.miniboss)continue;
+  let point=item;
+  if(item===zone.encounters[0]){
+   // Keep the tutorial target within sight of arrivals from Solgaard.
+   point=forest?{x:15.5,y:34.5}:{x:11.5,y:30};
+  }else if(!allowed(point)){
+   for(let i=0;i<500;i++){
+    point={x:3+random()*66,y:3+random()*34};
+    if(allowed(point))break;
+   }
+  }
+  if(!allowed(point))throw Error('No clearing for '+item.id);
+  item.x=point.x;item.y=point.y;used.push(item);
+ }
+}
+
 const visits=new Map();
 const zoneGenerators={[VALE_ID]:generateBeastVale,bolspock:generateBolspock,frontier:generateFrontier,mawles:generateMawles,
  'mawles-cave':seed=>generateCave('mawles-cave',seed),'mawles-cave-depths':seed=>generateCave('mawles-cave-depths',seed)};
@@ -8990,13 +9482,12 @@ function generateTerrainZone(id,seed){if(!seed||id==='arragona'||ZONES[id]?.fixe
  else{zone.spawn={x:4+random()*5,y:32+random()*4};const occupied=[zone.spawn,MINIBOSSES[id],...(base.portals||[])];const place=(near)=>{for(let attempt=0;attempt<300;attempt++){const point=near?{x:near.x+2+random()*3,y:near.y-1-random()*3}:{x:4+random()*64,y:4+random()*32};if(occupied.every(p=>Math.hypot(p.x-point.x,p.y-point.y)>2.3)){occupied.push(point);return point;}}const point={x:10+random()*50,y:5+random()*29};occupied.push(point);return point;};
  const roster=BASE_FOREST_ROSTERS[id],first=roster[0],last=roster.find(g=>g.id===(id==='taxorr'?'taxorr-heart-10':'chief-5'));const middle=roster.filter(g=>g!==first&&g!==last).map(g=>({g,order:random()})).sort((a,b)=>a.order-b.order).slice(0,BASE_ENCOUNTER_COUNTS[id]-2).map(x=>x.g);zone.encounters=[first,...middle,last].map((group,i)=>({...group,...place(i===0?zone.spawn:null),members:group.members.map(m=>({...m}))}));
  for(const [type,[min,max]]of Object.entries(RESOURCE_COUNTS[id]).filter(([key])=>Object.hasOwn(RESOURCES,key)))for(let i=0,count=type==='copper'&&RESOURCE_COUNTS[id].copperChance&&random()>=RESOURCE_COUNTS[id].copperChance?0:n(min,max);i<count;i++)zone.resources.push({id:(id==='taxorr'?'taxorr-':'')+type+'-'+i,type,name:RESOURCES[type].name,icon:RESOURCES[type].icon,...place(i===0?zone.spawn:null)});
- for(let i=0;i<230;i++){const x=1+random()*70,y=1+random()*38;if(occupied.some(p=>Math.hypot(p.x-x,p.y-y)<2.1)||Math.abs(y-(37-x*.4))<1.5)continue;zone.obstacles.push({x,y,r:.45+random()*.35,type:id==='taxorr'?(i%3===0?'deadTrunk':'deadTree'):'tree',variant:i%3});}
- installFixedMiniboss(zone);addRoamingEncounters(zone,seed); }
+ installFixedMiniboss(zone);fitWildSites(zone,seed);addRoamingEncounters(zone,seed); }
 
  visits.set(key,zone);if(visits.size>20)visits.delete(visits.keys().next().value);return zone;
 }
 const HIGH_LEVEL_PRODUCE=['rice','corn','tomato','lettuce','sugarcane','ginger'];
-const PRODUCE_BY_ZONE={irrowa:['potato','carrot','cabbage'],taxorr:['potato','garlic'],bolspock:['carrot','cabbage','garlic'],mawles:['cabbage','potato',...HIGH_LEVEL_PRODUCE],arragona:[...HIGH_LEVEL_PRODUCE],'beast-vale':['carrot','potato','cabbage',...HIGH_LEVEL_PRODUCE]};
+const PRODUCE_BY_ZONE={irrowa:['potato','carrot','cabbage'],taxorr:['potato','garlic'],bolspock:['carrot','cabbage','garlic'],mawles:['cabbage','potato',...HIGH_LEVEL_PRODUCE],arragona:['lotus','milk',...HIGH_LEVEL_PRODUCE],'beast-vale':['carrot','potato','cabbage',...HIGH_LEVEL_PRODUCE]};
 const produceZones=new WeakMap();
 function produceField(zone){
  const step=zone.id==='east-coast'?.4:1,d=dimensions(zone),nx=Math.ceil(d.width/step)+1,ny=Math.ceil(d.height/step)+1,seen=new Uint8Array(nx*ny),queue=[],points=[];
@@ -9012,8 +9503,13 @@ function produceField(zone){
 const harvestSites={
  'east-coast':{kelp:[[75,30],[76,35],[68,48]],shrimp:[[64,43],[68,37],[61,48]],fish:[[25,39],[54,41],[67,40]]},
  mawles:{lotus:[[11,19],[22,17],[34,12]],fish:[[17,19],[29,15],[34,9]]},
- arragona:{milk:[[53,32],[59,32],[49,36]],lotus:[[28,8],[25,20],[27,35]]},
- bolspock:{fish:[[12,16],[32,22],[44,13]]}
+ arragona:{
+  rice:[[18,18],[18,22],[18,26]],corn:[[36,30],[41,30],[51,30]],tomato:[[56,19],[63,19],[66,17]],
+  lettuce:[[40,19],[44,19],[49,19]],sugarcane:[[29,36],[29,38],[30,34]],
+  ginger:[[55,30],[60,30],[63,30]],milk:[[34,30],[35,44.5],[38,30]],
+  lotus:[[18,20],[18,24],[18,28]],garlic:[[37,19],[47,19],[52,19]]
+ },
+ bolspock:{fish:[[12,13],[10,16],[8,18]]}
 };
 function generateZone(id,seed){
  const terrain=generateTerrainZone(id,seed),extra=root.RemnantKitchen.gather[id];
@@ -9028,7 +9524,7 @@ function generateZone(id,seed){
  }
  for(const type of types)for(let i=0;i<3;i++){
   const site=harvestSites[id]?.[type]?.[i],gap=extra?.includes(type)?2.5:1.8;
-  const free=p=>!occupied.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<(q.miniboss?5.1:gap));
+  const free=p=>(!zone.wildSite||zone.wildSite(p))&&!occupied.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<(q.miniboss?5.1:gap));
   let point;
   if(site){
    let best=Infinity;
@@ -9059,7 +9555,7 @@ function normalize(value={}){const state={version:3,zoneId:ZONES[value.zoneId]?v
  state.flow={won,paid:[...new Set([...won,...(Array.isArray(s.paid)?s.paid.filter(valid):[])])],w:!!s.w,e:!!s.e,first:['w','e'].includes(s.first)?s.first:null,deadline:Number(s.deadline)||0,opens:Number(s.opens)||0,done:!!s.done};
  }
  if(forest.dungeon){const visit=dungeonVisit(forest,state);if(!walkable(visit,state.positions[forest.id]))state.positions[forest.id]={...visit.spawn};}return state;}
-function collect(state,id,random=Math.random){
+function collect(state,id,random=Math.random,profile=null){
  const item=getZone(state).resources.find(r=>r.id===id);if(!item||!RESOURCES[item.type]||state.collected.includes(id))return null;
  const roll=()=>Math.max(0,Math.min(.999999,Number(random())||0)),plant=HARVEST_PLANTS.includes(item.type),amount=1+Math.floor(roll()*(plant?2:3));
  const extras=[];
@@ -9071,10 +9567,11 @@ function collect(state,id,random=Math.random){
  }
  state.collected.push(id);state.materials[item.type]=Math.min(1e9,(state.materials[item.type]||0)+amount);
  for(const bonus of extras)state.materials[bonus.type]=Math.min(1e9,(state.materials[bonus.type]||0)+bonus.amount);
+ if(profile&&(ore||timber))root.RemnantAchievements.addCount(profile,'gathering');
  return {type:item.type,amount,name:item.yieldName||item.name,extras};
 }
 for(const [id,generate] of Object.entries(zoneGenerators))Object.assign(ZONES[id],generate(0));
-for(const id of ['irrowa','taxorr'])installFixedMiniboss(ZONES[id]);
+for(const id of ['irrowa','taxorr'])fitWildSites(installFixedMiniboss(ZONES[id]),0);
 const BASE_FOREST_ROSTERS=Object.fromEntries(['irrowa','taxorr'].map(id=>[id,ZONES[id].encounters.filter(e=>!e.miniboss)]));
 for(const id of Object.keys(ROAMING_TYPES))addRoamingEncounters(ZONES[id],0);
 // Register later regions without changing old seeded visits or saved entity identities.
@@ -9145,27 +9642,109 @@ Object.assign(W.FOES,{
  waterEffigy:foe({name:'Thủy Tượng Rạn Nứt',icon:'◈',role:'Phép tầm xa · Áp lực và Làm Chậm',kind:'waterEffigy',species:'waterEffigy',anchorLevel:43,minLevel:43,maxLevel:45,health:485,strength:158,armor:76,magicResist:93,accuracy:64,evasion:18,agility:23,move:5.2,range:4.5,energy:18,regen:6,type:'magic'}),
  vaulden:{name:'Giám Trạm Vaulden',icon:'♛',role:'Miniboss · Thương áp lực',kind:'vaulden',species:'vaulden',rank:'miniboss',bossLevel:45,health:2450,strength:208,armor:117,magicResist:106,accuracy:68,evasion:25,agility:29,energy:21,regen:6.4,move:6,range:1.5,critChance:12,critDamage:140,type:'magic'}
 });
-const MAR={id:'maren',name:'Người giữ kênh Maren',x:79,y:37.2,icon:'⌖',color:'#c1b681',quote:'Ta nghe tiếng nước sau mỗi cánh cửa đóng kín. Chừng nào kênh còn chảy ngược, ta chưa thể bỏ nơi này.'};
-const BOSS={id:'veyrath-vaulden',name:'Giám Trạm Vaulden',x:70,y:8.5,miniboss:true,members:[{type:'vaulden',level:45},{type:'lostSentinel',level:45},{type:'lostSentinel',level:45}]};BOSS.reward=BOSS.members.reduce((sum,m)=>sum+W.enemyXP(m),0);
+// All silhouettes and navigation coordinates refer to the same background plate.
+const width=88,height=48,pw=1698,ph=926;
+const px=(x,y)=>({x:x*width/pw,y:y*height/ph});
+const MAR={id:'maren',name:'Người giữ kênh Maren',...px(1154,732),icon:'⌖',color:'#c1b681',quote:'Ta nghe tiếng nước sau mỗi cánh cửa đóng kín. Chừng nào kênh còn chảy ngược, ta chưa thể bỏ nơi này.'};
+const BOSS={id:'veyrath-vaulden',name:'Giám Trạm Vaulden',...px(1400,366),miniboss:true,members:[{type:'vaulden',level:45},{type:'lostSentinel',level:45},{type:'lostSentinel',level:45}]};BOSS.reward=BOSS.members.reduce((sum,m)=>sum+W.enemyXP(m),0);
 const points=[
- ['veyrath-wagon','traces','Xe chở lúa bị phá',73,34,'Xem dấu vết trên xe','Vệt móng lợn dừng ở một vệt nước đã khô. Bao lúa bị xé nhưng phần lớn hạt vẫn còn nguyên.'],
- ['veyrath-grain','traces','Luống lúa úa vàng',62,41,'Kiểm tra hạt lúa','Vỏ hạt có những đường tím mảnh. Cây ở phía ngoài rãnh tưới vẫn sống.'],
- ['veyrath-gate','traces','Cửa kênh cũ',53,22,'Kiểm tra cửa kênh','Cặn bám ở mặt dưới cửa cho thấy nước vừa chảy ngược lên trạm.'],
- ['veyrath-valve-north','valves','Van dẫn phía bắc',48,7.2,'Đọc ký hiệu trên van','Dấu niêm phong Tebacia đã bị cạy mở từ bên trong.'],
- ['veyrath-valve-center','valves','Van dẫn trung tâm',42,21.2,'Đọc kim áp lực','Kim áp lực dao động ngay cả khi bánh dẫn nước đứng yên.'],
- ['veyrath-valve-south','valves','Van dẫn phía nam',34,39.5,'Kiểm tra ống hồi lưu','Nhánh hồi lưu kéo theo những sợi sáng tím rất nhỏ.'],
- ['veyrath-cut-north','disconnect','Ngắt nhánh bắc',48,7.2,'Lắp chốt ngắt dòng','Dụng cụ của Mustafa giữ được bánh răng. Nước trong nhánh bắc đã lắng xuống.'],
- ['veyrath-cut-center','disconnect','Ngắt nhánh giữa',42,21.2,'Khóa đường hồi lưu','Tiếng rung dưới lòng kênh dừng hẳn sau khi chốt mới được cài vào.'],
- ['veyrath-cut-south','disconnect','Ngắt nhánh nam',34,39.5,'Đóng van an toàn','Nước sạch bắt đầu trở lại ở phần ruộng phía nam.'],
- ['veyrath-log-one','records','Sổ trực trạm',57.5,14.8,'Thu thập bản ghi','Người canh trạm đã ghi lại một lệnh chuyển dòng không có chữ ký của chỉ huy.'],
- ['veyrath-log-two','records','Bản vẽ tuyến ngầm',62,19,'Sao lại tuyến ống','Một đường dẫn tiếp tục đi về phía bắc, tới công trình không có tên trên bản đồ dân sự.'],
- ['veyrath-seed-one','seeds','Luống hạt ở bờ cao',14,26,'Lấy mẫu hạt sống','Những hạt không chạm nước kênh vẫn có mầm xanh.'],
- ['veyrath-seed-two','seeds','Khoảnh ngô bên cầu',26,37.5,'Lấy mẫu ngô','Lớp đất phía ngoài bờ kênh giữ được màu nâu tự nhiên.'],
- ['veyrath-seed-three','seeds','Gốc mía còn xanh',60,37,'Lấy mẫu mía','Những chồi non này có thể đem về cho Hannah kiểm tra.']
-].map(([id,group,name,x,y,action,description])=>({id,group,name,x,y,action,description,prop:'rubble'}));
+ ['veyrath-wagon','traces','Xe chở lúa bị phá',1255,788,'Xem dấu vết trên xe','Vệt móng lợn dừng ở một vệt nước đã khô. Bao lúa bị xé nhưng phần lớn hạt vẫn còn nguyên.'],
+ ['veyrath-grain','traces','Luống lúa úa vàng',1535,758,'Kiểm tra hạt lúa','Vỏ hạt có những đường tím mảnh. Cây ở phía ngoài rãnh tưới vẫn sống.'],
+ ['veyrath-gate','traces','Cửa kênh cũ',943,480,'Kiểm tra cửa kênh','Cặn bám ở mặt dưới cửa cho thấy nước vừa chảy ngược lên trạm.'],
+ ['veyrath-valve-north','valves','Van dẫn phía bắc',943,201,'Đọc ký hiệu trên van','Dấu niêm phong Tebacia đã bị cạy mở từ bên trong.'],
+ ['veyrath-valve-center','valves','Van dẫn trung tâm',735,409,'Đọc kim áp lực','Kim áp lực dao động ngay cả khi bánh dẫn nước đứng yên.'],
+ ['veyrath-valve-south','valves','Van dẫn phía nam',696,725,'Kiểm tra ống hồi lưu','Nhánh hồi lưu kéo theo những sợi sáng tím rất nhỏ.'],
+ ['veyrath-cut-north','disconnect','Ngắt nhánh bắc',943,201,'Lắp chốt ngắt dòng','Dụng cụ của Mustafa giữ được bánh răng. Nước trong nhánh bắc đã lắng xuống.'],
+ ['veyrath-cut-center','disconnect','Ngắt nhánh giữa',735,409,'Khóa đường hồi lưu','Tiếng rung dưới lòng kênh dừng hẳn sau khi chốt mới được cài vào.'],
+ ['veyrath-cut-south','disconnect','Ngắt nhánh nam',696,725,'Đóng van an toàn','Nước sạch bắt đầu trở lại ở phần ruộng phía nam.'],
+ ['veyrath-log-one','records','Sổ trực trạm',1096,260,'Thu thập bản ghi','Người canh trạm đã ghi lại một lệnh chuyển dòng không có chữ ký của chỉ huy.'],
+ ['veyrath-log-two','records','Bản vẽ tuyến ngầm',1453,268,'Sao lại tuyến ống','Một đường dẫn tiếp tục đi về phía bắc, tới công trình không có tên trên bản đồ dân sự.'],
+ ['veyrath-seed-one','seeds','Luống hạt ở bờ cao',401,454,'Lấy mẫu hạt sống','Những hạt không chạm nước kênh vẫn có mầm xanh.'],
+ ['veyrath-seed-two','seeds','Khoảnh ngô bên cầu',646,397,'Lấy mẫu ngô','Lớp đất phía ngoài bờ kênh giữ được màu nâu tự nhiên.'],
+ ['veyrath-seed-three','seeds','Gốc mía còn xanh',1550,518,'Lấy mẫu mía','Những chồi non này có thể đem về cho Hannah kiểm tra.']
+].map(([id,group,name,x,y,action,description])=>({id,group,name,...px(x,y),action,description,prop:'rubble'}));
 W.QUEST_POINTS_BY_ZONE[ID]=points;W.NPC_QUOTES.maren=MAR.quote;
-const portal={id:'portal-arragona-veyrath',x:3.4,y:14.1,destination:ID,arrivalPortalId:'portal-veyrath-arragona',name:'Lối tới Đồng Hoang Veyrath',color:'#e6ca7c'};
+const portal={id:'portal-arragona-veyrath',x:3.4,y:15.1,destination:ID,arrivalPortalId:'portal-veyrath-arragona',name:'Lối tới Đồng Hoang Veyrath',color:'#e6ca7c'};
 W.PORTALS.arragona.push(portal);W.ZONES.arragona.portals=W.PORTALS.arragona;
+const crossings=[[844,187],[834,442],[798,757]];
+const bridges=crossings.map(([x,y])=>px(x,y));
+const fronts=[
+ // Rolling stock, waterworks and pump house steps
+ [190,320,160,357,148,375,153,370,178,338,190],
+ [254,962,148,1001,128,1005,80,1090,70,1108,30,1167,0,1195,25,1339,32,1400,67,1415,0,1470,0,1476,79,1547,97,1569,122,1578,89,1629,91,1634,184,1487,219,1440,243,1293,245,1255,228,1173,228,1095,233,1011,197],
+ [421,43,369,69,340,119,330,126,292,108,278,168,225,227,275,216,291,232,383,260,391,240,415,68,414],
+ [291,584,273,614,249,662,242,672,228,729,231,753,274,676,280,609,292],
+ [419,1041,389,1062,346,1086,345,1093,315,1140,303,1172,314,1163,341,1200,347,1204,384,1164,414,1120,416],
+ [484,1555,470,1595,439,1614,424,1650,421,1653,467,1614,482],
+ [350,1593,335,1631,300,1685,277,1685,326,1614,347],
+ [613,507,501,548,510,570,494,624,528,656,564,674,591,575,611,525,580],
+ [703,1022,637,1039,570,1054,571,1054,590,1106,578,1116,514,1137,514,1140,536,1217,539,1264,564,1279,595,1312,613,1314,652,1279,649,1277,696,1043,703],
+ // The forked trunk stands behind the barn. Keep the sky between branches open.
+ [604,1298,600,1315,557,1309,540,1258,523,1242,506,1260,517,1307,534,1291,516,1264,492,1294,510,1317,535,1322,489,1302,461,1329,487,1328,528,1349,507,1387,497,1360,510,1376,529,1352,516,1333,541,1326,580,1344,599],
+ [717,1304,627,1393,575,1482,636,1470,663,1476,715,1311,716],
+ [768,1183,758,1224,738,1213,720,1294,691,1312,731,1342,751,1260,764],
+ [886,943,850,971,818,1013,815,1040,801,1068,811,1068,836,1097,843,1084,880,980,881],
+ [838,0,794,65,772,131,776,173,793,150,823,23,841],
+ [774,512,740,530,751,531,693,542,687,555,744,562,720,569,744,547,772],
+ [450,312,434,328,428,335,382,343,390,340,429,353,416,351,441,334,449],
+ [238,610,228,626,228,628,182,635,177,643,217,654,198,650,225,633,237],
+ [579,944,558,962,555,962,510,970,502,980,550,990,531,985,563,968,577],
+ [742,46,671,98,628,115,623,115,688,197,661,203,619,230,608,322,643,339,689,245,677,231,629,210,632,211,673,110,710,188,741,181,770,57,723]
+];
+const terrain=W.paintedTerrain(width,height,pw,ph,polygon=>{
+ polygon(1,0,179,164,165,320,148,451,134,552,123,711,128,782,112,938,119,973,111,1626,195,1698,190,1698,809,1602,790,1531,823,1460,926,0,926);
+ // Pipe banks and sluices. Walkable deck between each pair of railings.
+ polygon(0,776,0,909,0,913,230,917,455,882,795,799,926,629,926,696,853,713,775,753,458,771,298);
+ polygon(1,764,177,921,177,921,197,764,197);
+ polygon(1,734,429,933,429,933,454,734,454);
+ polygon(1,698,745,911,745,911,771,698,771);
+ for(const body of [
+  [313,174,377,158,379,183,334,194,316,189],
+  [961,133,1588,118,1638,191,1483,223,1432,249,1282,252,1255,230,1179,230,1169,249,1061,241,1001,210,958,180],
+  // Western farm, fallow fields, fenced pond, broken walls and quarry.
+  [0,252,149,238,320,221,423,214,467,234,500,288,564,329,625,380,620,410,427,428,309,365,239,359,265,399,228,425,43,418,0,391],
+  [256,442,333,418,353,429,345,456,273,460],
+  [0,451,125,456,202,465,235,564,180,597,0,628],
+  [222,520,297,503,396,543,449,581,502,658,432,687,329,659,240,635,187,604],
+  [40,663,116,645,121,666,201,644,219,623,340,656,343,704,318,712,298,682,216,675,105,702,188,740,183,770,69,741],
+  [0,805,98,800,157,792,185,819,128,842,0,852],
+  [91,901,160,886,170,926,91,926],
+  [504,749,551,738,580,759,545,778,503,773],
+  [504,562,555,542,647,557,692,596,611,630,531,602],
+  [572,274,638,253,729,249,760,275,690,294,586,298],
+  [605,222,653,215,656,240,609,245],
+  // Eastern escarpment and farmyard
+  [1035,396,1087,358,1160,340,1226,362,1183,417,1108,426],
+  [1571,335,1685,302,1698,338,1600,358],
+  [1550,463,1626,445,1655,454,1659,482,1587,489],
+  [941,539,989,543,990,579,933,582],
+  [1015,650,1056,605,1109,586,1282,578,1302,560,1342,557,1355,571,1544,550,1623,616,1670,675,1574,739,1470,745,1451,719,1318,729,1276,699,1178,699,1142,711,1030,703],
+  [999,713,1078,724,1079,745,999,731],
+  [1180,755,1263,715,1314,722,1347,756,1283,774,1185,768],
+  [936,852,1006,835,1058,822,1103,851,1094,887,973,891]
+ ])polygon(0,...body);
+},fronts);
+const overhangs=fronts.map(([base,...v])=>{
+ const xs=v.filter((_,i)=>!(i%2)),ys=v.filter((_,i)=>i%2);
+ return {left:Math.min(...xs)-12,right:Math.max(...xs)+12,top:Math.min(...ys)-4,base};
+});
+function wildSite(p){
+ const x=p.x*pw/width,y=p.y*ph/height;
+ if(x>1270&&x<1410&&y>450&&y<590)return false;
+ if(x<38||x>pw-38||y>ph-22||bridges.some(b=>Math.abs(p.y-b.y)<1.7&&Math.abs(p.x-b.x)<6))return false;
+ if(overhangs.some(o=>x>o.left&&x<o.right&&y>o.top&&y<o.base))return false;
+ for(const dx of [-.6,.6])for(const dy of [-.6,.6])if(!terrain.floorTest({x:p.x+dx,y:p.y+dy}))return false;
+ return terrain.floorTest(p);
+}
+W.VEYRATH_ENTRANCES={factory:px(1216,251),justin:px(1315,270)};
+const lamps=[[186,328],[1085,660],[1228,660],[1151,80],[1255,83],[1148,174]].map(([x,y])=>[x*width/pw,y*height/ph,'window']);
+const base={lamps,id:ID,name:'Đồng Hoang Veyrath',subtitle:'Mùa gặt dưới dòng nước chảy ngược',width,height,minLevel:40,maxLevel:45,levelLabel:'Quái Lv.40 – 45',spawn:px(1570,780),npcs:[MAR],encounters:[],resources:[],obstacles:[],props:[],bridges,color:'#bc8854',backdropKey:'world-veyrath-waste',...terrain,wildSite,portals:[{id:'portal-veyrath-arragona',...px(1651,753),destination:'arragona',arrivalPortalId:portal.id,name:'Lối về Làng Arragona',color:'#e9d694'}]};
+const seedRandom=(seed)=>{let n=(seed||190531)>>>0;return()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296);};
+const close=(a,b,d)=>Math.hypot(a.x-b.x,a.y-b.y)<d;
+
+// Existing seeds determine IDs, group sizes and harvest counts. Replay their
+// original placement rolls without exposing the retired obstacles to gameplay.
+function rollVisit(seed){
 const fixed=(type,x,front,w,depth,size)=>({type,x:x-w/2,y:front-depth,w,h:depth,size:size||w});
 const buildings=[fixed('veyrathWindmill',20,11,2.4,1.6,5.4),fixed('veyrathWindmill',66,31,2.4,1.6,5.4),fixed('veyrathWindmill',14,42,2.4,1.6,5.4),fixed('veyrathFarm',72,43,4.2,2,5.5),fixed('veyrathBarn',65,40,4,2.1,5.6),fixed('veyrathFarm',11,9,3.6,1.7,4.8),fixed('veyrathStation',61,10,6,2.4,7.3),fixed('veyrathSluice',52.7,5.5,2.1,1.1,3),fixed('veyrathSluice',46.7,29.2,2.1,1.1,3),fixed('veyrathAqueduct',26,6,5,1.2,6)];
 // Banks and collision discs follow the same bends. Leave the three bridge decks open.
@@ -9180,22 +9759,18 @@ for(let i=1;i<canal.length;i++){
  }
 }
 // Authored landscape: the old farm tracks, three crossings and northern escarpment.
-const ridge=[{x:-3,w:27,h:7.6},{x:20,w:27,h:7.1},{x:43,w:27,h:7.8},{x:66,w:27,h:7.3}];
 const pools=[{x:4.4,y:24,w:6.5,h:3.8,art:0},{x:76,y:8.7,w:7.2,h:4.2,art:1},{x:46.8,y:15.3,w:4.3,h:2.7,art:2}];
-const railway=[[0,12],[10,13],[21,16],[32,14],[40,10],[45,8],[50,8],[53,8],[56,10.8]];
 const ruins=[{x:32.4,y:11.7,w:4.4,h:1.8,type:'ruin'},{x:36.8,y:18.5,w:3.4,h:1.65,type:'ruin'},{x:28.6,y:17.2,w:3.3,h:1.5,type:'ruin'}];
 const factory=[{x:65.2,y:8.9,r:.58,size:2.6,type:'veyrathBoiler'},{x:67.4,y:10.9,r:.48,size:2,type:'veyrathBoiler'},{x:64.6,y:6.6,r:.38,size:1.6,type:'veyrathChimney'}];
 const landscapeObstacles=[...ruins,...factory,{type:'veyrathRidge',x:0,y:0,w:88,h:4.3},...pools.map(p=>({...p,type:'veyrathPool',ellipse:true}))];
 const roads=[[[85.5,40.3],[79,38.2],[73,37],[65,36.5],[55,37],[43,38.5],[39,39],[36,39],[33,39],[26,37.7],[22,35.8],[17,30],[14,25],[12,22],[15,16],[20,11]],[[36,39],[39,34.5],[41,28],[42,24],[44,22],[46,22],[52,21],[58,20],[61,14],[65,11],[70,8.5]],[[20,11],[28,10],[37,9],[46,8],[48,8],[50,8],[52,8],[56,11],[61,14]]];
-const trails=[[[11,9],[12,12],[11,16]],[[18,33],[13,36],[14,42]],[[59,36.5],[62,39],[66,40]],[[74,37.3],[73,41],[72,43]],[[58,20],[62,19],[67,17]],[[20,11],[24,14],[26,17]]];
-const fields=[{x:4.5,y:14,w:15.8,h:8,art:0},{x:18.5,y:24,w:14,h:8,art:5},{x:3,y:33,w:15,h:7.2,art:0},{x:53.5,y:27,w:12,h:7.1,art:5},{x:58,y:39.6,w:12,h:6,art:0},{x:25,y:12.5,w:7,h:5.5,art:1}];
 const groves=[[5,8,4,3],[30,6.6,6,1.5],[37,17,4,4],[4,29,3,2],[5,44,5,2],[28,44.5,7,2],[30,20,3.5,2.4],[57,25,3,1.5],[83,7.5,3,2],[83,22,4,6],[73,24,5,3],[82,45,5,2],[50,45,5,2]];
-const base={id:ID,name:'Đồng Hoang Veyrath',subtitle:'Mùa gặt dưới dòng nước chảy ngược',width:88,height:48,minLevel:40,maxLevel:45,levelLabel:'Quái Lv.40 – 45',spawn:{x:82,y:40},npcs:[MAR],encounters:[],resources:[],obstacles:[...landscapeObstacles,...water,...buildings],props:[],canal,bridges,roads,trails,fields,ridge,pools,railway,ruins,color:'#8b8954',portals:[{id:'portal-veyrath-arragona',x:85.5,y:40.3,destination:'arragona',arrivalPortalId:portal.id,name:'Lối về Làng Arragona',color:'#e9d694'}]};
-const seedRandom=(seed)=>{let n=(seed||190531)>>>0;return()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296);};
-const close=(a,b,d)=>Math.hypot(a.x-b.x,a.y-b.y)<d;
-function generate(seed){
- const random=seedRandom(seed),zone={...base,npcs:base.npcs.map(n=>({...n})),obstacles:[...landscapeObstacles,...water,...buildings],props:[],resources:[],encounters:[{...BOSS,members:BOSS.members.map(m=>({...m}))}]},reserved=[base.spawn,...base.portals,...base.npcs,BOSS,...points],occupied=[...reserved],roll=(a,b)=>a+Math.floor(random()*(b-a+1));
- const distanceToRoad=p=>Math.min(...roads.flatMap(road=>road.slice(1).map(([bx,by],i)=>{const [ax,ay]=road[i],dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((p.x-ax)*dx+(p.y-ay)*dy)/(dx*dx+dy*dy)));return Math.hypot(p.x-ax-t*dx,p.y-ay-t*dy);}))); 
+
+ const random=seedRandom(seed),zone={width,height,spawn:{x:82,y:40},obstacles:[...landscapeObstacles,...water,...buildings],resources:[],encounters:[{...BOSS,members:BOSS.members.map(m=>({...m}))}]};
+ const reserved=[[82,40],[85.5,40.3],[79,37.2],[70,8.5],[73,34],[62,41],[53,22],[48,7.2],[42,21.2],[34,39.5],[48,7.2],[42,21.2],[34,39.5],[57.5,14.8],[62,19],[14,26],[26,37.5],[60,37]].map(([x,y])=>({x,y}));
+ if(seed)reserved.push({x:57.5,y:10.3},{x:59.3,y:12});
+ const occupied=[...reserved],roll=(a,b)=>a+Math.floor(random()*(b-a+1));
+ const distanceToRoad=p=>Math.min(...roads.flatMap(road=>road.slice(1).map(([bx,by],i)=>{const [ax,ay]=road[i],dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((p.x-ax)*dx+(p.y-ay)*dy)/(dx*dx+dy*dy)));return Math.hypot(p.x-ax-t*dx,p.y-ay-t*dy);})));
  // Clustered copses leave the farm tracks, quest sites and encounter clearings readable.
  for(let i=0;i<205;i++){const grove=groves[i%groves.length],angle=random()*Math.PI*2,r=Math.sqrt(random()),p={x:grove[0]+Math.cos(angle)*grove[2]*r,y:grove[1]+Math.sin(angle)*grove[3]*r};if(distanceToRoad(p)<2.1||reserved.some(o=>close(o,p,3.1))||!W.walkable(zone,p)||zone.obstacles.some(o=>o.r&&close(o,p,1.05)))continue;zone.obstacles.push({...p,r:.38,type:i%6===0?'rock':i%5===0?'tree':'veyrathTree',size:2.2+random()*.9,variant:i%3});}
  W.invalidateCollision(zone);
@@ -9207,9 +9782,23 @@ function generate(seed){
  function place(anchor,spacing){for(let tries=0;tries<1200;tries++){const p=anchor?{x:anchor.x+(random()-.5)*5,y:anchor.y+(random()-.5)*5}:{x:3+random()*82,y:3+random()*42};p.x=Math.round(p.x);p.y=Math.round(p.y);if(!W.walkable(zone,p)||occupied.some(o=>close(o,p,spacing))||!reachable[p.y*nx+p.x])continue;occupied.push(p);return p;}throw Error('Veyrath entity has no clear position');}
  sites.forEach(([type,level,x,y],i)=>{const p=place({x,y},2.4),members=Array.from({length:type==='ashVulture'?roll(1,3):roll(2,3)},()=>({type,level}));zone.encounters.push({id:'veyrath-'+type+'-'+i,name:W.FOES[type].name,...p,members,icon:W.FOES[type].icon,reward:members.reduce((n,m)=>n+W.enemyXP(m),0)});});
  for(const [type,range]of Object.entries({sandal:[10,14],copper:[7,10],stone:[2,4]}))for(let i=0,n=roll(...range);i<n;i++)zone.resources.push({id:'veyrath-'+type+'-'+i,type,...W.RESOURCES[type],...place(null,1.8)});
- // Low ground cover is baked once; larger props keep their depth relative to the actors.
- for(let i=0;i<410;i++){const p={x:1.5+random()*85,y:5+random()*41.5};if(!W.walkable(zone,p)||distanceToRoad(p)<1.65||reserved.some(o=>close(o,p,1.15)))continue;zone.props.push({...p,type:i%9===0?'veyrathHedge':i%4===0?'veyrathGrass':i%3===0?'veyrathHedge':'veyrathScrub',size:i%9===0?.7+random()*.4:.65+random()*.65,variant:i%4});}
- for(const [x,y,size,type]of [[74.3,33.2,3,'veyrathWagon'],[68.3,41.4,1.4,'veyrathSacks'],[75.5,42.8,1.2,'veyrathSacks'],[18.1,12.5,1.3,'veyrathSacks'],[12.8,9.5,1,'veyrathSacks'],[54.8,24.4,2.5,'veyrathWagon'],[58,12.8,1.3,'veyrathSacks'],[66.5,12.3,1.5,'barrels'],[59,13.1,1.4,'wheel'],[64.1,12.4,2.1,'rubble'],[30.4,18.8,2,'rubble']])zone.props.push({x,y,size,type});
+
+ return {encounters:zone.encounters,resources:zone.resources};
+}
+function generate(seed){
+ const zone={...base,...rollVisit(seed),npcs:base.npcs.map(n=>({...n}))};
+ // The factory and sewer modules register their entrances after the first roll.
+ const used=[base.spawn,...base.portals,...base.npcs,...points,...Object.values(W.VEYRATH_ENTRANCES),BOSS];
+ for(const item of [...zone.encounters.slice(1),...zone.resources]){
+  const gap=item.members?3.35:1.85;
+  let point=item;
+  for(let i=1;!wildSite(point)||used.some(q=>close(q,point,q.miniboss?5.5:q.destination||q.id==='justin'?Math.max(gap,3):gap));i++){
+   if(i>3600)throw Error('No clear ground for '+item.id);
+   const radius=.55*Math.sqrt(i),angle=2.399963*i;
+   point={x:item.x+radius*Math.cos(angle),y:item.y+radius*Math.sin(angle)};
+  }
+  Object.assign(item,point);used.push(item);
+ }
  return zone;
 }
 W.registerZone(base,{generate,levels:[40,45],boss:BOSS,resources:{sandal:[10,14],copper:[7,10],stone:[2,4]},produce:['lemon','juniper','grapes','forest-mushroom'],region:'solgaard'});
@@ -9232,7 +9821,7 @@ N.kit=kit;
 function portrait(unit){const type=unit.foeType||unit.species||unit.archetype||unit.id,row=type==='maren'?5:TYPES.indexOf(type);if(row<0)return '';return `<svg class="actor-art actor-portrait ${type==='maren'?'npc-portrait npc-square-portrait':'foe-portrait'}" data-actor-sheet="veyrath-portraits" data-actor-id="${type}" viewBox="1 ${row*192+1} 190 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="assets/icons-veyrath.webp" width="1152" height="1152"/></svg>`;}
 const visual={ironBoar:[['fang','steel'],['fang','blood'],['lunge','steel'],['armor','steel']],ashVulture:[['fang','steel'],['pounce','steel'],['gale','steel'],['evade','shadow']],lostSentinel:[['stab','steel'],['hammer','steel'],['armor','steel'],['cleave','steel']],waterEffigy:[['arcane','ice'],['piercing','ice'],['frost','ice'],['shield','ice']],vaulden:[['stab','ice'],['piercing','ice'],['fireball','ice'],['warcry','gold']]};
 function skillVFX(skill,actor){const type=actor.foeType||actor.species||actor.archetype;if(!visual[type])return null;const index=kit(actor).findIndex(s=>s.id===skill.id),v=visual[type][Math.max(0,index)];return {style:v[0],color:{ice:'#72d9e4',steel:'#d4c9ac',blood:'#d07772',shadow:'#a5a6c5',gold:'#e8cb7c'}[v[1]]};}
-root.RemnantVeyrath={skillVFX,ID,TYPES,MAR,BOSS,points,roads,bridges,fields,portrait,generate};
+root.RemnantVeyrath={skillVFX,ID,TYPES,MAR,BOSS,points,bridges,portrait,generate};
 })(globalThis);
 
 ;
@@ -9248,34 +9837,112 @@ Object.assign(W.FOES,{
  madMachine:foe({name:'Cỗ Máy Điên Loạn',icon:'◆',role:'Cận chiến · Đẩy lùi, dậm đất và Choáng',kind:'madMachine',species:'madMachine',minLevel:45,maxLevel:48,health:650,strength:163,armor:104,magicResist:76,accuracy:61,evasion:14,agility:24,move:5.7,type:'physical',healthWeight:1.12}),
  arcaneMachine:foe({name:'Cỗ Máy Ma Pháp',icon:'ϟ',role:'Phép tầm xa · Sốc Điện, hút Năng lượng, bảo hộ',kind:'arcaneMachine',species:'arcaneMachine',minLevel:44,maxLevel:46,health:490,strength:164,armor:74,magicResist:108,accuracy:63,evasion:19,agility:26,move:5.4,range:4,energy:21,regen:6.2,type:'magic'})
 });
-const entry={id:'portal-veyrath-factory',x:57.5,y:10.3,destination:ID,arrivalPortalId:'portal-factory-veyrath',name:'Nhà Máy Bỏ Hoang · Tầng 1',color:'#92d4df'};
+const entry={id:'portal-veyrath-factory',...W.VEYRATH_ENTRANCES.factory,destination:ID,arrivalPortalId:'portal-factory-veyrath',name:'Nhà Máy Bỏ Hoang · Tầng 1',color:'#92d4df'};
 W.PORTALS.veyrath.push(entry);W.ZONES.veyrath.portals=W.PORTALS.veyrath;
-// Strict overhead artwork. Floor unions match its irregular rooms and connecting passages.
-const area=(x,y,w,h)=>({x:x*54/1672,y:y*30/941,w:w*54/1672,h:h*30/941});
-const box=(type,x,y,w,h)=>({...area(x,y,w,h),type,baked:true});
-const circle=(type,x,y,r)=>({type,x:x*54/1672,y:y*30/941,r:r*54/1672,baked:true});
-const floorAreas=[area(33,29,711,335),area(466,357,84,87),area(744,133,461,65),area(852,80,240,135),area(818,207,264,490),area(923,690,77,98),area(42,437,700,365),area(110,795,634,53),area(133,838,132,84),area(739,779,557,69),area(1200,44,400,151),area(1371,189,74,97),area(1175,278,425,332),area(1150,315,485,240),area(1222,603,74,180),area(1289,727,97,77),area(1380,681,203,194)];
-const walls=[];
-const machines=[
- circle('factoryBoiler',302,91,55),circle('factoryBoiler',407,90,55),circle('factoryBoiler',514,91,55),box('factoryPipes',55,166,353,73),box('factoryPipes',55,264,353,74),box('factoryCrates',612,59,122,91),
- box('factoryConsole',1270,44,178,82),circle('factorySpiral',1560,119,59),box('factoryCabinet',1204,55,54,73),
- box('factoryCrates',73,444,235,106),box('factoryCrates',55,559,237,145),box('factoryCrates',48,707,140,81),box('factoryCrates',630,441,104,99),box('factoryCrates',674,633,68,116),box('factoryGenerator',415,727,182,104),
- box('factoryCrates',820,213,51,468),box('factoryGenerator',924,190,87,177),box('factoryGenerator',929,428,84,171),
- circle('factoryTesla',1262,321,52),circle('factoryTesla',1525,321,52),circle('factoryGenerator',1390,482,96),box('factoryPipes',1226,436,88,109),box('factoryPipes',1484,437,83,129),
- box('factoryLift',1425,731,131,130),box('factoryPipes',1430,686,137,40)
-];
-const rooms=[{name:'PHÒNG BƠM ÁP LỰC',x:21,y:9.8},{name:'ĐIỀU KHIỂN TRUNG TÂM',x:46,y:5.3},{name:'LÕI ĐIỆN CŨ',x:38,y:13.9},{name:'KHO TIẾP NHẬN',x:13,y:20.8},{name:'XƯỞNG DẬP THỦY LỰC',x:33.4,y:12.5},{name:'THANG NÂNG HỎNG',x:45.2,y:22.6}];
-const portals=[{id:'portal-factory-veyrath',x:6.3,y:28.5,destination:'veyrath',arrivalPortalId:entry.id,name:'Lối về Đồng Hoang Veyrath',color:'#d3b77a'},{id:'portal-factory-depths',x:48.1,y:5,destination:'abandoned-factory-depths',arrivalPortalId:'portal-depths-factory',name:'Nhà Máy Bỏ Hoang · Tầng 2',color:'#a0bfd6'}];
-const base={id:ID,name:'Nhà Máy Bỏ Hoang · Tầng 1',subtitle:'Tiếng máy vọng dưới sắt rỉ',width:54,height:30,minLevel:43,maxLevel:48,levelLabel:'Quái Lv.43 – 48',factory:true,color:'#426167',spawn:{x:6.3,y:27.3},npcs:[],encounters:[],resources:[],obstacles:[...walls,...machines],floorAreas,props:[],portals,rooms};
+// All three interiors use the same plate size. Keep apertures in front
+// silhouettes separate from the footprint that stops a character's feet.
+function interior(width,height,plan){
+ const point=(x,y)=>({x:x*width/1672,y:y*height/941});
+ const terrain=W.paintedTerrain(width,height,1672,941,draw=>{
+  draw(1,...plan.border);
+  for(const p of plan.blocks)draw(0,...p);
+  for(const p of plan.openings||[])draw(1,...p);
+ },plan.fronts);
+ const landmarks=Object.fromEntries(Object.entries(plan.clues).map(([id,p])=>[id,point(...p)]));
+ const rooms=plan.rooms.map(([name,x,y])=>({name,...point(x,y)}));
+ const ambient=plan.lights.map(([kind,x,y])=>[kind,...Object.values(point(x,y))]);
+ const anchors=plan.packs.map(p=>point(...p));
+ const shadows=plan.fronts.map(([base,...v])=>{
+  const xs=v.filter((_,i)=>!(i%2)),ys=v.filter((_,i)=>i%2);
+  return {left:Math.min(...xs)-18,right:Math.max(...xs)+18,top:Math.min(...ys)-6,base};
+ });
+ function clearSite(p){
+  const x=p.x*1672/width,y=p.y*941/height;
+  if(shadows.some(o=>x>o.left&&x<o.right&&y>o.top&&y<o.base))return false;
+  if(plan.channel&&x>760&&x<1070)return false;
+  for(const dx of [-.45,0,.45])for(const dy of [-.45,0,.45])
+   if(!terrain.floorTest({x:p.x+dx,y:p.y+dy}))return false;
+  return true;
+ }
+ function placeGroups(zone,groups,seed){
+  const occupied=[zone.spawn,...zone.portals,...Object.values(landmarks),...groups.filter(g=>g.miniboss)];
+  let n=(seed^0x51a30ca3)>>>0,index=0;
+  const random=()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296);
+  for(const group of groups){
+   if(group.miniboss)continue;
+   const anchor=anchors[index++];
+   for(let i=0;;i++){
+    if(i>=500)throw Error('No open floor near '+group.id);
+    const r=i<20?.7:.18*Math.sqrt(i),angle=random()*Math.PI*2;
+    const p={x:anchor.x+r*Math.cos(angle),y:anchor.y+r*Math.sin(angle)};
+    if(!clearSite(p)||occupied.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<(q.miniboss?7:q.members?3:2)))continue;
+    Object.assign(group,p);occupied.push(group);break;
+   }
+  }
+  return {...zone,encounters:groups};
+ }
+ return {point,rooms,ambient,placeGroups,terrain:{...terrain,landmarks,clearSite,ambient,rooms,obstacles:[],props:[]}};
+}
+const hall=interior(54,30,{
+ border:[50,371,607,371,607,198,1013,198,1013,219,1133,219,1133,206,1196,206,1196,222,1283,222,1283,208,1438,208,1469,166,1552,166,1585,213,1620,213,1610,595,1598,835,1412,866,1190,871,1190,889,881,889,865,866,234,866,234,849,167,849,167,940,111,940,111,849,55,849],
+ blocks:[
+  // The pump access steps and the turbine steps are cut back into the plinths below.
+  [72,301,608,301,608,363,72,371],
+  [74,516,117,492,384,490,461,545,494,600,529,651,515,670,271,670,268,696,213,696,211,671,72,655],
+  [644,487,694,460,712,418,782,416,782,500,923,500,923,411,1046,411,1078,480,1078,647,644,647],
+  [1209,429,1290,387,1572,388,1594,571,1350,571,1239,521,1209,477],
+  [1190,728,1309,714,1310,775,1202,775],
+  [1350,728,1606,686,1614,774,1380,780],
+  [49,775,110,775,110,897,49,897],[168,775,231,775,231,889,168,889]
+ ],
+ openings:[[217,320,259,320,259,382,217,382],[441,320,481,320,481,382,441,382],[1357,514,1403,520,1403,581,1357,581]],
+ fronts:[
+  [694,70,582,79,490,112,481,119,435,381,435,389,453,415,452,424,504,444,481,469,554,477,578,488,610,515,654,482,667,274,665,267,689,217,689,216,668,112,665,73,623],
+  // Separate lintel and columns keep the opening in the press visible.
+  [644,649,600,649,479,673,468,686,423,715,408,715,334,740,327,751,302,756,258,786,246,815,246,820,225,882,225,893,273,993,278,1012,297,1014,337,1043,347,1048,413,1063,435,1072,500,1072,636,927,636,929,393,788,393,780,599],
+  [508,786,458,820,452,829,390,872,390,879,452,915,458,915,488,786,488],
+  [570,1210,471,1215,412,1237,396,1239,345,1269,346,1285,314,1305,302,1330,307,1350,328,1397,308,1517,341,1524,289,1552,289,1558,354,1583,384,1586,553,1416,559,1413,510,1353,500,1344,548,1291,544,1244,515],
+  [775,1190,731,1205,721,1205,689,1296,681,1312,708,1302,744,1285,769,1210,768],
+  [780,1359,741,1377,713,1380,697,1474,691,1484,672,1517,672,1524,654,1560,654,1597,699,1600,772,1375,763],
+  [807,54,812,100,765,181,765,225,812,190,812,165,799,108,799,82,812]
+ ],
+ clues:{'factory-entry-ledger':[265,727],'factory-pressure-dial':[497,404],'factory-control-mark':[1071,250],
+  'factory-cut-pump':[497,404],'factory-cut-core':[1381,604],'factory-cut-console':[1071,250],
+  'factory-archive-roster':[382,709],'factory-archive-orders':[842,680],'side-worker-letter':[151,701],'side-worker-transfer':[1245,254]},
+ rooms:[['PHÒNG BƠM ÁP LỰC',405,395],['ĐIỀU KHIỂN TRUNG TÂM',1097,246],['LÕI ĐIỆN CŨ',1385,601],['KHO TIẾP NHẬN',318,719],['XƯỞNG DẬP THỦY LỰC',840,664],['ĐƯỜNG RAY TIẾP VẬN',1190,802]],
+ lights:[['steam',190,110],['steam',508,107],['steam',766,303],['steam',1011,372],['spark',1530,308],['tesla',1391,404],['lamp',266,261],['lamp',436,512],['lamp',746,97],['lamp',1399,97],['lamp',291,519]],
+ packs:[[132,397],[337,401],[635,303],[683,227],[1401,251],[1153,366],[1586,259],[570,524],[456,794],[1138,545],[598,690],[1110,813],[752,799],[1190,627],[1510,617]]
+});
+const portals=[{id:'portal-factory-veyrath',...hall.point(139,884),destination:'veyrath',arrivalPortalId:entry.id,name:'Lối về Đồng Hoang Veyrath',color:'#d3b77a'},{id:'portal-factory-depths',...hall.point(1511,174),destination:'abandoned-factory-depths',arrivalPortalId:'portal-depths-factory',name:'Nhà Máy Bỏ Hoang · Tầng 2',color:'#a0bfd6'}];
+const base={id:ID,name:'Nhà Máy Bỏ Hoang · Tầng 1',subtitle:'Tiếng máy vọng dưới sắt rỉ',width:54,height:30,minLevel:43,maxLevel:48,levelLabel:'Quái Lv.43 – 48',factory:true,backdropKey:'factory-interior',color:'#426167',spawn:hall.point(140,755),npcs:[],encounters:[],resources:[],portals,...hall.terrain};
+const {rooms,ambient}=hall;
 const seeded=seed=>{let n=(seed||43548)>>>0;return()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296);};
-function generate(seed){
- const random=seeded(seed),zone={...base,obstacles:base.obstacles.map(o=>({...o})),props:[],encounters:[],resources:[]},occupied=[zone.spawn,...portals,...(W.QUEST_POINTS_BY_ZONE[ID]||[])],roll=(a,b)=>a+Math.floor(random()*(b-a+1));
+// Original visit rolls also consumed random numbers on blocked cells. Keep
+// that sequence for saved packs, never use the old floor for live movement.
+function rollVisit(seed){
+ const area=(x,y,w,h)=>({x:x*54/1672,y:y*30/941,w:w*54/1672,h:h*30/941});
+ const box=(type,x,y,w,h)=>({...area(x,y,w,h),type,baked:true});
+ const circle=(type,x,y,r)=>({type,x:x*54/1672,y:y*30/941,r:r*54/1672,baked:true});
+ const floorAreas=[area(33,29,711,335),area(466,357,84,87),area(744,133,461,65),area(852,80,240,135),area(818,207,264,490),area(923,690,77,98),area(42,437,700,365),area(110,795,634,53),area(133,838,132,84),area(739,779,557,69),area(1200,44,400,151),area(1371,189,74,97),area(1175,278,425,332),area(1150,315,485,240),area(1222,603,74,180),area(1289,727,97,77),area(1380,681,203,194)];
+ const walls=[];
+ const machines=[
+  circle('factoryBoiler',302,91,55),circle('factoryBoiler',407,90,55),circle('factoryBoiler',514,91,55),box('factoryPipes',55,166,353,73),box('factoryPipes',55,264,353,74),box('factoryCrates',612,59,122,91),
+  box('factoryConsole',1270,44,178,82),circle('factorySpiral',1560,119,59),box('factoryCabinet',1204,55,54,73),
+  box('factoryCrates',73,444,235,106),box('factoryCrates',55,559,237,145),box('factoryCrates',48,707,140,81),box('factoryCrates',630,441,104,99),box('factoryCrates',674,633,68,116),box('factoryGenerator',415,727,182,104),
+  box('factoryCrates',820,213,51,468),box('factoryGenerator',924,190,87,177),box('factoryGenerator',929,428,84,171),
+  circle('factoryTesla',1262,321,52),circle('factoryTesla',1525,321,52),circle('factoryGenerator',1390,482,96),box('factoryPipes',1226,436,88,109),box('factoryPipes',1484,437,83,129),
+  box('factoryLift',1425,731,131,130),box('factoryPipes',1430,686,137,40)
+ ];
+ const legacy={width:54,height:30,spawn:{x:6.3,y:27.3},obstacles:[...walls,...machines],floorAreas};
+ const reserved=[[6.3,28.5],[48.1,5],[12,21],[21,9.8],[46,5.3],[38,13.9],[13,20.8],[33.4,12.5],[14.1,20.4],[34.2,12.1]].map(([x,y])=>({x,y}));
+ const random=seeded(seed),zone={...legacy,props:[],encounters:[],resources:[]},occupied=[zone.spawn,...reserved],roll=(a,b)=>a+Math.floor(random()*(b-a+1));
  function place(anchor,spacing=1.6){for(let i=0;i<600;i++){const p=anchor&&i<200?{x:anchor.x+(random()-.5)*1.6,y:anchor.y+(random()-.5)*.75}:{x:2+random()*50,y:2+random()*26};if(!W.walkable(zone,p)||occupied.some(o=>Math.hypot(p.x-o.x,p.y-o.y)<spacing)||!W.pathTo(zone,zone.spawn,p))continue;occupied.push(p);return p;}throw Error('Factory entity has no clear position');}
  const sites=[['hydraulicMachine',43,21,9.8],['hydraulicMachine',44,14.5,10.4],['hydraulicMachine',45,22.4,6.2],['hydraulicMachine',46,28.8,4.4],['arcaneMachine',44,46.8,5.4],['arcaneMachine',45,38,13.9],['arcaneMachine',46,51,12.7],['madMachine',45,13,20.8],['madMachine',46,10,23.7],['madMachine',47,33.5,12.5],['madMachine',48,30.8,22.9],['madMachine',46,40.6,26],['hydraulicMachine',45,29,26.6],['arcaneMachine',45,44.9,22.7],['madMachine',47,51,18.4]];
  sites.forEach(([type,level,x,y],i)=>{const p=place({x,y},1.8),count=roll(2,3),members=Array.from({length:count},(_,j)=>({type:j===2&&i%3===0?'arcaneMachine':type,level:j===2&&i%3===0?Math.max(44,Math.min(46,level)):level}));zone.encounters.push({id:'factory-pack-'+i,name:W.FOES[type].name,icon:W.FOES[type].icon,...p,members,reward:members.reduce((n,m)=>n+W.enemyXP(m),0)});});
 
- return zone;
+ return zone.encounters;
 }
+function generate(seed){return hall.placeGroups(base,rollVisit(seed),seed);}
 W.registerZone(base,{generate,levels:[43,48],resources:{}});W.ENCOUNTER_COUNTS[ID]=15;W.REGIONS.solgaard.levelLabel='Lv1–48';
 const oldKit=N.kit;
 function kit(actor){const type=actor.foeType||actor.species||actor.archetype,row=TYPES.indexOf(type);if(row<0)return oldKit(actor);const magic=type==='arcaneMachine',attr=magic?'innerPower':'strength',damageType=magic?'magic':'physical',scale=actor.damageScale||1;
@@ -9295,7 +9962,7 @@ root.RemnantMartial.resistance=(target,spec)=>oldResistance(target,spec)*(spec.p
 function portrait(unit){const type=unit.foeType||unit.species||unit.archetype||unit.id,row=TYPES.indexOf(type);return row<0?'':`<svg class="actor-art actor-portrait foe-portrait" data-actor-sheet="factory-portraits" data-actor-id="${type}" viewBox="1 ${row*192+1} 190 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="assets/icons-factory.webp" width="960" height="576"/></svg>`;}
 const colors=['#72d7ed','#eaa16c','#bfa0ff'],visuals=[['piercing','piercing','frost','armor'],['hammer','hammer','quake','hammer'],['lightning','lightning','siphon','shield']];
 function skillVFX(skill,actor){const row=TYPES.indexOf(actor.foeType||actor.species||actor.archetype);if(row<0)return null;const index=kit(actor).findIndex(s=>s.id===skill.id);return {style:visuals[row][Math.max(0,index)],color:colors[row]};}
-root.RemnantFactory={ID,TYPES,entry,rooms,walls,base,generate,kit,portrait,skillVFX};
+root.RemnantFactory={ID,TYPES,entry,rooms,ambient,interior,base,generate,kit,portrait,skillVFX};
 })(globalThis);
 
 ;
@@ -9312,30 +9979,66 @@ Object.assign(W.FOES,{
  primordialMachine:foe({name:'Cỗ Máy Nguyên Sơ',icon:'◈',role:'Tầm trung · Sát thương hỗn hợp và Từ Trường',kind:'primordialMachine',species:'primordialMachine',anchorLevel:52,minLevel:52,maxLevel:54,health:750,strength:191,armor:127,magicResist:125,accuracy:70,evasion:18,agility:25,move:5.2,range:3,energy:24,regen:6.6,type:'physical'}),
  electricPython:foe({name:'Trăn Điện',icon:'ϟ',role:'Phép tầm xa · Phóng điện và Suy Yếu',kind:'electricPython',species:'electricPython',anchorLevel:54,minLevel:54,maxLevel:55,health:675,strength:205,armor:108,magicResist:138,accuracy:73,evasion:25,agility:30,move:5.7,range:4.5,energy:24,regen:7,type:'magic',healthWeight:.96})
 });
-// Match the painted plan-view floor: irregular rooms joined by real open doorways.
-const point=(x,y)=>({x:x*50/1536,y:y*34/1024});
-const area=(x,y,w,h)=>({...point(x,y),w:w*50/1536,h:h*34/1024});
-const box=(type,x,y,w,h)=>({...area(x,y,w,h),type,baked:true});
-const circle=(type,x,y,r)=>({...point(x,y),r:r*50/1536,type,baked:true});
-const floorAreas=[area(32,32,815,287),area(32,319,699,261),area(32,579,365,211),area(390,630,55,70),area(423,598,507,112),area(768,346,314,362),area(965,700,117,285),area(154,780,60,55),area(30,810,239,176),area(506,700,72,55),area(294,741,346,238),area(668,741,273,238),area(925,825,60,80),area(974,306,76,54),area(883,30,620,284),area(1080,500,50,70),area(1116,350,383,633)];
-const obstacles=[
- circle('factoryBoiler',237,178,119),box('factoryGenerator',492,168,185,105),circle('factoryBoiler',744,105,53),circle('factoryGenerator',164,408,70),circle('factoryGenerator',265,386,45),box('factoryGenerator',102,514,166,109),box('factoryConsole',389,449,228,62),
- circle('factorySpiral',122,901,95),box('factoryConsole',331,778,159,87),box('factoryCabinet',580,765,40,147),box('factoryCrates',681,892,134,68),box('factoryCrates',831,862,75,45),box('factoryCrates',712,760,61,42),box('factoryCrates',878,764,40,69),circle('factoryCable',715,849,36),
- circle('factoryBoiler',1225,187,56),box('factoryGenerator',986,65,114,65),box('factoryCabinet',1372,80,58,94),box('factoryConsole',939,215,48,60),box('factoryConsole',1340,275,80,35),box('factoryConsole',1262,419,94,478),box('factoryConsole',1187,482,50,114),box('factoryConsole',1142,672,48,148),box('factoryGenerator',1208,389,58,71),box('factoryCabinet',1393,500,43,103),box('factoryCrates',1416,710,42,108)
-];
-const rooms=[['SẢNH THANG CŨ',234,845],['XƯỞNG PHÂN RÃ',365,554],['PHÒNG ĐIỆN TẮT',536,890],['KHO LINH KIỆN',810,828],['PHÂN XƯỞNG NGẬP',1110,270],['BĂNG CHUYỀN HỎNG',1410,905]].map(([name,x,y])=>({name,...point(x,y)}));
-const portals=[{id:'portal-depths-factory',...point(234,845),destination:'abandoned-factory',arrivalPortalId:'portal-factory-depths',name:'Nhà Máy Bỏ Hoang · Tầng 1',color:'#b6c7c8'}];
-const base={id:ID,name:'Nhà Máy Bỏ Hoang · Tầng 2',subtitle:'Hơi ẩm dưới những mạch điện chết',width:50,height:34,minLevel:49,maxLevel:55,levelLabel:'Quái Lv.49 – 55',factory:true,factoryDepths:true,color:'#293940',spawn:point(233,786),npcs:[],encounters:[],resources:[],obstacles,floorAreas,props:[],portals,rooms};
-const ambient=[['spark',1430,383],['spark',624,942],['spark',1280,821],['steam',240,145],['steam',580,228],['steam',190,570],['red',1474,643],['red',376,751],['lamp',1076,693],['lamp',590,36],['lamp',1317,33],['lamp',40,610],['lamp',150,829]].map(([kind,x,y])=>[kind,...Object.values(point(x,y))]);
-
+const hall=root.RemnantFactory.interior(50,34,{
+ channel:true,
+ border:[54,176,219,169,219,143,435,144,435,156,610,156,610,179,728,179,730,148,1099,148,1178,155,1200,185,1286,185,1321,141,1343,141,1343,167,1476,167,1480,143,1589,143,1589,158,1615,158,1614,293,1560,295,1560,338,1521,359,1521,438,1611,465,1611,535,1570,572,1571,683,1508,763,1508,792,1065,792,1046,772,786,772,786,787,615,782,615,758,361,758,314,778,227,791,188,815,188,907,93,907,93,815,58,787],
+ blocks:[
+  [780,100,1056,100,1056,821,780,821],
+  [46,298,92,260,235,277,321,334,353,383,317,421,235,433,229,457,181,452,83,426,47,410],
+  [49,530,162,530,239,547,290,577,271,609,146,621,85,646,48,622],
+  [471,432,506,377,604,351,716,365,728,425,691,440,718,453,715,484,574,479,527,466,483,461],
+  [1095,411,1101,352,1150,324,1316,309,1405,251,1518,243,1524,301,1431,329,1350,358,1190,383,1171,429,1119,435],
+  [1179,506,1225,477,1449,470,1482,526,1409,541,1398,556,1375,556,1362,545,1185,545],
+  [1096,649,1123,629,1486,631,1499,699,1458,708,1361,691,1229,710,1112,715]
+ ],
+ openings:[[764,151,1068,151,1068,191,764,191],[767,407,1069,407,1069,454,767,454],[767,697,1069,697,1069,744,767,744]],
+ fronts:[
+  [459,50,400,46,298,79,239,102,238,115,202,149,187,184,198,203,238,235,241,258,293,315,329,347,383,306,421,210,444,102,437],
+  [641,54,590,74,513,105,486,154,486,182,521,231,505,213,542,262,538,283,561,260,592,204,618,90,629],
+  [480,477,421,490,352,540,324,571,313,608,337,608,295,620,281,633,322,653,315,653,280,692,270,710,289,723,412,686,427,680,467,577,474,512,452],
+  // The conveyor rises to the right. An actor in front of its upper end
+  // must not clip against the much lower lip at the intake.
+  [432,1098,404,1100,349,1124,343,1131,315,1171,300,1184,298,1184,373,1168,426,1121,428],
+  [383,1184,298,1294,279,1294,253,1316,251,1316,353,1184,373],
+  [358,1316,251,1348,247,1381,220,1397,220,1397,329,1355,346,1316,353],
+  [329,1397,220,1447,219,1451,213,1492,214,1521,232,1516,286,1423,316,1397,329],
+  [554,1182,525,1182,496,1212,493,1214,450,1268,442,1272,430,1396,430,1396,470,1414,455,1461,477,1461,518,1393,546,1191,536],
+  [714,1095,687,1098,634,1123,630,1137,605,1168,602,1181,616,1487,608,1494,690,1291,680,1170,706],
+  [814,52,812,63,775,96,742,126,731,160,733,192,750,217,781,231,820,191,819,180,793,158,779,120,779,101,790,88,818],
+  [799,335,792,344,768,603,762,618,787,718,791,716,804,336,805]
+ ],
+ clues:{'depth-scrap-entry':[263,473],'depth-blackout-panel':[492,715],'depth-flooded-trace':[1246,216],
+  'depth-loop-terminal':[622,507],'depth-upper-door-record':[1437,186],'side-reserve-breaker':[382,711],'side-reserve-conduit':[1094,567]},
+ rooms:[['SẢNH THANG CŨ',142,832],['XƯỞNG PHÂN RÃ',320,435],['PHÒNG ĐIỆN TẮT',485,707],['KHO LINH KIỆN',1394,201],['PHÂN XƯỞNG NGẬP',1237,212],['BĂNG CHUYỀN HỎNG',1325,754]],
+ lights:[['lamp',394,83],['lamp',651,406],['lamp',1409,466],['lamp',1120,72],['lamp',1537,48],['spark',496,846],['spark',1311,647],['steam',273,314],['steam',676,295],['steam',1155,623]],
+ packs:[[173,671],[342,582],[664,678],[1517,747],[1080,498],[492,583],[420,381],[386,203],[658,236],[735,535],[1324,581],[1480,395],[1591,248],[1107,233],[267,226]]
+});
+const portals=[{id:'portal-depths-factory',...hall.point(140,861),destination:'abandoned-factory',arrivalPortalId:'portal-factory-depths',name:'Nhà Máy Bỏ Hoang · Tầng 1',color:'#b6c7c8'}];
+const base={id:ID,name:'Nhà Máy Bỏ Hoang · Tầng 2',subtitle:'Hơi ẩm dưới những mạch điện chết',width:50,height:34,minLevel:49,maxLevel:55,levelLabel:'Quái Lv.49 – 55',factory:true,backdropKey:'factory-depths-interior',factoryDepths:true,color:'#293940',spawn:hall.point(140,713),npcs:[],encounters:[],resources:[],portals,...hall.terrain};
+const {rooms,ambient}=hall;
 const seeded=seed=>{let n=(seed||49552)>>>0;return()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296);};
-function generate(seed){
- const random=seeded(seed),zone={...base,obstacles:base.obstacles.map(o=>({...o})),props:[],encounters:[],resources:[]},occupied=[zone.spawn,...portals,...(W.QUEST_POINTS_BY_ZONE[ID]||[])];
+// Original visit rolls also consumed random numbers on blocked cells. Keep
+// that sequence for saved packs, never use the old floor for live movement.
+function rollVisit(seed){
+ const point=(x,y)=>({x:x*50/1536,y:y*34/1024});
+ const area=(x,y,w,h)=>({...point(x,y),w:w*50/1536,h:h*34/1024});
+ const box=(type,x,y,w,h)=>({...area(x,y,w,h),type,baked:true});
+ const circle=(type,x,y,r)=>({...point(x,y),r:r*50/1536,type,baked:true});
+ const floorAreas=[area(32,32,815,287),area(32,319,699,261),area(32,579,365,211),area(390,630,55,70),area(423,598,507,112),area(768,346,314,362),area(965,700,117,285),area(154,780,60,55),area(30,810,239,176),area(506,700,72,55),area(294,741,346,238),area(668,741,273,238),area(925,825,60,80),area(974,306,76,54),area(883,30,620,284),area(1080,500,50,70),area(1116,350,383,633)];
+ const obstacles=[
+  circle('factoryBoiler',237,178,119),box('factoryGenerator',492,168,185,105),circle('factoryBoiler',744,105,53),circle('factoryGenerator',164,408,70),circle('factoryGenerator',265,386,45),box('factoryGenerator',102,514,166,109),box('factoryConsole',389,449,228,62),
+  circle('factorySpiral',122,901,95),box('factoryConsole',331,778,159,87),box('factoryCabinet',580,765,40,147),box('factoryCrates',681,892,134,68),box('factoryCrates',831,862,75,45),box('factoryCrates',712,760,61,42),box('factoryCrates',878,764,40,69),circle('factoryCable',715,849,36),
+  circle('factoryBoiler',1225,187,56),box('factoryGenerator',986,65,114,65),box('factoryCabinet',1372,80,58,94),box('factoryConsole',939,215,48,60),box('factoryConsole',1340,275,80,35),box('factoryConsole',1262,419,94,478),box('factoryConsole',1187,482,50,114),box('factoryConsole',1142,672,48,148),box('factoryGenerator',1208,389,58,71),box('factoryCabinet',1393,500,43,103),box('factoryCrates',1416,710,42,108)
+ ];
+ const legacy={width:50,height:34,spawn:point(233,786),obstacles,floorAreas};
+ const reserved=[point(234,845),...[[42.5,3],[11.9,18.4],[17.4,29.5],[36.1,9],[27.2,17.8],[42.5,4.5],[17.2,27.8],[32.6,20.7]].map(([x,y])=>({x,y}))];
+ const random=seeded(seed),zone={...legacy,props:[],encounters:[],resources:[]},occupied=[zone.spawn,...reserved];
  function place(anchor){for(let i=0;i<1000;i++){const p=anchor&&i<200?{x:anchor.x+(random()-.5)*2.1,y:anchor.y+(random()-.5)*1.4}:{x:2+random()*46,y:2+random()*30};if(!W.walkable(zone,p)||occupied.some(o=>Math.hypot(p.x-o.x,p.y-o.y)<2)||!W.pathTo(zone,zone.spawn,p))continue;occupied.push(p);return p;}throw Error('Factory depths encounter has no reachable floor');}
  const sites=[['scrapMachine',49,10.8,22.8],['scrapMachine',50,17.4,29.5],['scrapMachine',51,28.5,27.5],['scrapMachine',52,46.2,29.5],['mutantHound',51,30.7,20.1],['mutantHound',52,21,22.1],['mutantHound',53,12,11.1],['mutantHound',51,2.7,21.5],['primordialMachine',52,26.5,8.5],['primordialMachine',53,24.5,16],['primordialMachine',54,35.8,23.5],['primordialMachine',53,43,12.2],['electricPython',54,46.5,8],['electricPython',55,32.4,5.5],['electricPython',55,14.5,2.4]];
  sites.forEach(([type,level,x,y],i)=>{const members=Array.from({length:2+(random()<.4?1:0)},()=>({type,level}));zone.encounters.push({id:'factory-depths-pack-'+i,name:W.FOES[type].name,icon:W.FOES[type].icon,...place({x,y}),members,reward:members.reduce((n,m)=>n+W.enemyXP(m),0)});});
- return zone;
+ return zone.encounters;
 }
+function generate(seed){return hall.placeGroups(base,rollVisit(seed),seed);}
 W.registerZone(base,{generate,levels:[49,55],resources:{}});W.ENCOUNTER_COUNTS[ID]=15;W.REGIONS.solgaard.levelLabel='Lv1–55';
 for(const type of ['scrapMachine','primordialMachine'])root.RemnantEconomy.MATERIAL_DROPS[type]={zone:ID,choices:['copper','water-spirit'],min:1,max:2,chance:.5};
 for(const type of ['mutantHound','electricPython'])root.RemnantEconomy.COOKING_DROPS[type]=[{zone:ID,id:'meat',min:1,max:2}];
@@ -9359,7 +10062,7 @@ function portrait(unit){const type=unit.foeType||unit.species||unit.archetype||u
 const visuals={scrapMachine:['hammer','heavy','hammer','shield'],mutantHound:['fang','rend','claw','fang'],primordialMachine:['arcane','curse','stormVortex','blessing'],electricPython:['lightning','lightning','lightning','armor']};
 function skillVFX(skill,actor){const type=actor.foeType||actor.species||actor.archetype;if(!TYPES.includes(type))return null;const index=kit(actor).findIndex(s=>s.id===skill.id);return {style:visuals[type][Math.max(0,index)],color:{scrapMachine:'#a7c9be',mutantHound:'#a7b9d1',primordialMachine:'#b3a0f2',electricPython:'#89dafa'}[type]};}
 
-root.RemnantFactoryDepths={ID,TYPES,base,rooms,ambient,generate,kit,portrait,skillVFX};
+root.RemnantFactoryDepths={ID,TYPES,base,point:hall.point,rooms,ambient,generate,kit,portrait,skillVFX};
 })(globalThis);
 
 ;
@@ -9376,34 +10079,50 @@ Object.assign(W.FOES,{
  bronzeAutomaton:foe({name:'Đồng Nhân Cơ Khí',icon:'◉',role:'Vật lý tầm xa · Xuyên Giáp và loạt đạn',kind:'bronzeAutomaton',species:'bronzeAutomaton',anchorLevel:57,minLevel:57,maxLevel:59,health:820,strength:234,armor:150,magicResist:130,accuracy:80,evasion:18,agility:26,move:5.2,range:4.5,energy:26,regen:7.2,type:'physical'}),
  transcendentMachine:{name:'Cỗ Máy Siêu Việt',icon:'♛',role:'Miniboss · Lõi điều khiển Vật lý và Phép',kind:'transcendentMachine',species:'transcendentMachine',rank:'miniboss',bossLevel:55,health:3600,strength:285,armor:150,magicResist:138,accuracy:78,evasion:24,agility:26,energy:28,regen:7.4,move:5.2,range:1.5,critChance:10,critDamage:135,type:'physical'}
 });
-const entry={id:'portal-depths-control',x:42.5,y:3,destination:ID,arrivalPortalId:'portal-control-depths',name:'Nhà Máy Bỏ Hoang · Tầng 3',color:'#b5a4d9'};
+const entry={id:'portal-depths-control',...root.RemnantFactoryDepths.point(1537,161),destination:ID,arrivalPortalId:'portal-control-depths',name:'Nhà Máy Bỏ Hoang · Tầng 3',color:'#b5a4d9'};
 W.PORTALS['abandoned-factory-depths'].push(entry);
-const BOSS={id:'factory-transcendent-55',name:'Cỗ Máy Siêu Việt',icon:'♛',x:35,y:9,miniboss:true,members:[{type:'transcendentMachine',level:55},{type:'hydraulicMachine',level:55,fullStrength:true},{type:'hydraulicMachine',level:55,fullStrength:true}]};
+const BOSS={id:'factory-transcendent-55',name:'Cỗ Máy Siêu Việt',icon:'♛',miniboss:true,members:[{type:'transcendentMachine',level:55},{type:'hydraulicMachine',level:55,fullStrength:true},{type:'hydraulicMachine',level:55,fullStrength:true}]};
 BOSS.reward=BOSS.members.reduce((sum,m)=>sum+W.enemyXP(m),0);
-// Every wall and furnishing is baked into the same overhead painting used for collision tracing.
-const point=(x,y)=>({x:x*46/1606,y:y*28/979});
-const area=(x,y,w,h)=>({...point(x,y),w:w*46/1606,h:h*28/979});
-const box=(type,x,y,w,h)=>({...area(x,y,w,h),type,baked:true});
-const circle=(type,x,y,r)=>({...point(x,y),r:r*46/1606,type,baked:true});
-Object.assign(BOSS,point(1170,380),{arenaId:'factory-control-command'});
-const floorAreas=[area(30,28,516,211),area(430,235,86,64),area(30,279,516,401),area(266,670,78,68),area(250,719,463,224),area(30,721,188,222),area(210,752,55,100),area(590,25,125,918),area(710,540,147,136),area(738,532,119,105),area(763,28,793,593),area(748,714,820,230),area(706,752,58,102)];
-const obstacles=[
- box('factoryBoiler',76,26,82,174),box('factoryConsole',193,117,103,47),box('factoryConsole',340,36,148,60),
- box('factoryGenerator',42,323,242,245),box('factoryGenerator',44,586,200,92),box('factoryCrates',217,281,120,52),box('factoryConsole',464,470,81,128),box('factoryConsole',497,311,43,120),circle('factoryCable',480,357,24),circle('factorySpiral',131,829,99),
- box('factoryConsole',756,312,86,112),box('factoryConsole',770,218,94,92),box('factoryConsole',825,145,113,80),box('factoryConsole',900,93,135,72),box('factoryConsole',1030,90,105,55),circle('factoryTesla',1190,80,57),box('factoryConsole',1270,94,120,75),box('factoryConsole',1382,145,108,78),box('factoryConsole',1475,230,79,175),box('factoryConsole',1410,410,105,147),box('factoryCrates',1406,557,112,47),
- box('factoryConsole',765,714,82,41),box('factoryGenerator',898,714,647,44),box('factoryPipes',748,894,797,48),box('factoryPipes',1548,714,20,230),circle('factoryCable',1497,794,30)
-];
-const rooms=[['LAB THÍ NGHIỆM BỎ DỞ',360,180],['XƯỞNG MÁY CÂM LẶNG',400,390],['SẢNH THANG TỐI',420,850],['HÀNH LANG TRUNG TÂM',650,400],['GIAN BẢO TRÌ',970,820],['PHÒNG ĐIỀU KHIỂN CHÍNH',1170,380]].map(([name,x,y])=>({name,...point(x,y)}));
-const base={id:ID,name:'Nhà Máy Bỏ Hoang · Tầng 3',subtitle:'Mệnh lệnh cuối cùng trong bóng tối',width:46,height:28,minLevel:56,maxLevel:59,levelLabel:'Quái Lv.56 – 59',factory:true,factoryDepths:true,factoryControl:true,color:'#1f2632',spawn:point(300,849),npcs:[],encounters:[],resources:[],obstacles,floorAreas,props:[],portals:[{id:'portal-control-depths',...point(272,814),destination:'abandoned-factory-depths',arrivalPortalId:entry.id,name:'Nhà Máy Bỏ Hoang · Tầng 2',color:'#92becd'}],rooms};
-const ambient=[['spark',1084,719],['spark',1448,884],['spark',291,327],['red',1248,690],['red',912,52],['red',1478,54],['red',824,110],['tesla',1190,80],['lamp',567,587],['lamp',826,718],['steam',168,616],['steam',1339,701]].map(([kind,x,y])=>[kind,...Object.values(point(x,y))]);
-
+const hall=root.RemnantFactory.interior(46,28,{
+ border:[98,355,153,324,160,284,205,302,268,300,303,253,320,231,412,237,444,205,585,191,649,201,661,245,1557,249,1574,351,1607,357,1591,564,1592,628,1566,681,1589,784,1560,830,1409,830,1388,856,979,859,956,843,701,843,675,822,405,824,385,801,343,800,325,740,257,724,220,740,220,911,121,911,121,738,73,734,85,657,99,622],
+ blocks:[[246,492,263,448,324,414,436,425,566,419,666,461,665,588,598,590,554,622,389,622,331,586,248,550]],
+ fronts:[
+  [623,245,525,247,453,280,439,308,402,348,393,366,380,377,354,416,347,441,326,459,355,478,343,531,345,545,401,604,403,660,448,665,577,562,592,554,613,390,614,341,580,256,545],
+  [757,63,746,82,689,103,689,119,740,117,758],
+  [866,222,746,232,689,257,690,265,725,311,735,334,761,337,861,286,845,283,771,223,771],
+  [849,398,850,417,834,527,833,542,819,556,836,681,834,694,848]
+ ],
+ clues:{},
+ rooms:[['PHÒNG THÍ NGHIỆM BỎ DỞ',378,275],['XƯỞNG MÁY CÂM LẶNG',201,449],['SẢNH THANG TỐI',173,755],['HÀNH LANG TRUNG TÂM',719,449],['GIAN BẢO TRÌ',521,719],['PHÒNG ĐIỀU KHIỂN CHÍNH',1130,519]],
+ lights:[['spark',781,184],['spark',1377,190],['steam',450,360],['steam',984,197],['red',721,67],['red',1523,65],['red',355,867],['red',753,867],['red',1311,867],['lamp',605,400],['lamp',402,557],['lamp',650,528],['lamp',258,63]],
+ packs:[[302,677],[153,468],[356,300],[581,259],[491,750],[720,488],[204,367],[721,307],[700,704],[947,799],[1331,794],[1526,653]]
+});
+Object.assign(BOSS,hall.point(1130,519),{arenaId:'factory-control-command'});
+const base={id:ID,name:'Nhà Máy Bỏ Hoang · Tầng 3',subtitle:'Mệnh lệnh cuối cùng trong bóng tối',width:46,height:28,minLevel:56,maxLevel:59,levelLabel:'Quái Lv.56 – 59',factory:true,backdropKey:'factory-control-interior',factoryDepths:true,factoryControl:true,color:'#1f2632',spawn:hall.point(172,713),npcs:[],encounters:[],resources:[],...hall.terrain,portals:[{id:'portal-control-depths',...hall.point(172,859),destination:'abandoned-factory-depths',arrivalPortalId:entry.id,name:'Nhà Máy Bỏ Hoang · Tầng 2',color:'#92becd'}]};
+const {rooms,ambient}=hall;
 const seeded=seed=>{let n=(seed||56359)>>>0;return()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296);};
-function generate(seed){
- const random=seeded(seed),zone={...base,obstacles:base.obstacles.map(o=>({...o})),encounters:[{...BOSS,members:BOSS.members.map(m=>({...m}))}],resources:[],props:[]},occupied=[zone.spawn,...zone.portals,BOSS];
+// Original visit rolls also consumed random numbers on blocked cells. Keep
+// that sequence for saved packs, never use the old floor for live movement.
+function rollVisit(seed){
+ const point=(x,y)=>({x:x*46/1606,y:y*28/979});
+ const area=(x,y,w,h)=>({...point(x,y),w:w*46/1606,h:h*28/979});
+ const box=(type,x,y,w,h)=>({...area(x,y,w,h),type,baked:true});
+ const circle=(type,x,y,r)=>({...point(x,y),r:r*46/1606,type,baked:true});
+ const floorAreas=[area(30,28,516,211),area(430,235,86,64),area(30,279,516,401),area(266,670,78,68),area(250,719,463,224),area(30,721,188,222),area(210,752,55,100),area(590,25,125,918),area(710,540,147,136),area(738,532,119,105),area(763,28,793,593),area(748,714,820,230),area(706,752,58,102)];
+ const obstacles=[
+  box('factoryBoiler',76,26,82,174),box('factoryConsole',193,117,103,47),box('factoryConsole',340,36,148,60),
+  box('factoryGenerator',42,323,242,245),box('factoryGenerator',44,586,200,92),box('factoryCrates',217,281,120,52),box('factoryConsole',464,470,81,128),box('factoryConsole',497,311,43,120),circle('factoryCable',480,357,24),circle('factorySpiral',131,829,99),
+  box('factoryConsole',756,312,86,112),box('factoryConsole',770,218,94,92),box('factoryConsole',825,145,113,80),box('factoryConsole',900,93,135,72),box('factoryConsole',1030,90,105,55),circle('factoryTesla',1190,80,57),box('factoryConsole',1270,94,120,75),box('factoryConsole',1382,145,108,78),box('factoryConsole',1475,230,79,175),box('factoryConsole',1410,410,105,147),box('factoryCrates',1406,557,112,47),
+  box('factoryConsole',765,714,82,41),box('factoryGenerator',898,714,647,44),box('factoryPipes',748,894,797,48),box('factoryPipes',1548,714,20,230),circle('factoryCable',1497,794,30)
+ ];
+ const legacy={width:46,height:28,spawn:point(300,849),obstacles,floorAreas};
+ const reserved=[point(272,814),point(1170,380)];
+ const random=seeded(seed),zone={...legacy,encounters:[{...BOSS,members:BOSS.members.map(m=>({...m}))}],resources:[],props:[]},occupied=[zone.spawn,...reserved];
  function place(anchor){for(let i=0;i<800;i++){const p=i<100?{x:anchor.x+(random()-.5)*2,y:anchor.y+(random()-.5)*1.4}:{x:2+random()*42,y:2+random()*24};if(!W.walkable(zone,p)||occupied.some(o=>Math.hypot(p.x-o.x,p.y-o.y)<2.1)||p.x>22.2&&p.y<18.2||!W.pathTo(zone,zone.spawn,p))continue;occupied.push(p);return p;}throw Error('Factory control encounter has no reachable floor');}
  const sites=[['mutantSpider',56,8.5,23],['mutantSpider',57,11,16.5],['mutantSpider',58,10.2,5.3],['mutantSpider',57,18.5,3.3],['failedSubject',56,16.5,24],['failedSubject',57,19,17],['failedSubject',58,11.4,9.9],['failedSubject',58,18.6,10.9],['bronzeAutomaton',57,26.8,23.3],['bronzeAutomaton',58,34.5,23.3],['bronzeAutomaton',59,40.2,23.1],['bronzeAutomaton',58,18.6,6.4]];
- sites.forEach(([type,level,x,y],i)=>{const members=Array.from({length:2+(random()<.4?1:0)},()=>({type,level}));zone.encounters.push({id:'factory-control-pack-'+i,name:W.FOES[type].name,icon:W.FOES[type].icon,...place({x,y}),members,reward:members.reduce((sum,m)=>sum+W.enemyXP(m),0)});});return zone;
+ sites.forEach(([type,level,x,y],i)=>{const members=Array.from({length:2+(random()<.4?1:0)},()=>({type,level}));zone.encounters.push({id:'factory-control-pack-'+i,name:W.FOES[type].name,icon:W.FOES[type].icon,...place({x,y}),members,reward:members.reduce((sum,m)=>sum+W.enemyXP(m),0)});});return zone.encounters;
 }
+function generate(seed){return hall.placeGroups(base,rollVisit(seed),seed);}
 W.registerZone(base,{generate,levels:[56,59],boss:BOSS,resources:{}});W.ENCOUNTER_COUNTS[ID]=13;W.REGIONS.solgaard.levelLabel='Lv1–59';
 Q.MATERIAL_DROPS.mutantSpider={zone:ID,id:'fine-hide',min:1,max:3};Q.COOKING_DROPS.mutantSpider=[{zone:ID,id:'meat',min:1,max:2}];
 Q.MATERIAL_DROPS.bronzeAutomaton={zone:ID,choices:['water-spirit','copper',['water-spirit','copper']],min:1,max:2};
@@ -15839,12 +16558,12 @@ function wetPatch(g,p,S=1,kind='swamp'){
  g.drawImage(c,(x-.2)*S,(y-.2)*S,(w+.4)*S,(h+.4)*S);return true;
 }
 function outdoorWetlands(g,zone,S){
- const swamp=zone.id==='taxorr',war=['frontier','bolspock'].includes(zone.id),forest=zone.id==='irrowa';if(!swamp&&!war&&!forest)return;
- const {width,height}=root.RemnantWorld.dimensions(zone),count=swamp?24:war?13:7;
- for(let i=0;i<count;i++){
-  const x=2+(i*13.733+7.1)%(width-7),y=2+(i*7.331+4.7)%(height-7),w=swamp?1.2+(i%4)*.58:.7+(i%3)*.45,h=w*(.43+(i%3)*.055);
+ if(zone.id!=='frontier')return;
+ const {width,height}=root.RemnantWorld.dimensions(zone);
+ for(let i=0;i<13;i++){
+  const x=2+(i*13.733+7.1)%(width-7),y=2+(i*7.331+4.7)%(height-7),w=.7+(i%3)*.45,h=w*(.43+(i%3)*.055);
   if(!root.RemnantWorld.walkable(zone,{x:x+w/2,y:y+h/2}))continue;
-  wetPatch(g,{x,y,w,h},S,swamp?'swamp':war?'mud':'clear');
+  wetPatch(g,{x,y,w,h},S,'mud');
  }
 }
 function timberBridge(g,bridge,S=1,width=3.8,depth=2.6){
@@ -16112,14 +16831,10 @@ function sceneryOpacity(o,actors){
 }
 
 function outdoorBackdrop(zone){
- if(!['solgaard','irrowa','taxorr','bolspock','frontier'].includes(zone.id)||!ready())return null;
+ if(!['solgaard','frontier'].includes(zone.id)||!ready())return null;
  if(outdoorGrounds.has(zone.obstacles))return outdoorGrounds.get(zone.obstacles);
  const S=26,{width,height}=root.RemnantWorld.dimensions(zone),c=root.document.createElement('canvas');c.width=width*S;c.height=height*S;const g=c.getContext('2d',{alpha:false});if(!g)return null;
  g.fillStyle='#344b3a';g.fillRect(0,0,c.width,c.height);terrain(g,zone.id,{x:0,y:0,w:c.width,h:c.height},S);frontierGround(g,zone,S);
- if(zone.id==='irrowa'){
-  dirtRoad(g,[[0,37],[72,8]],1.8,S,'forest');g.save();g.scale(S,S);const stream=cubicRoad([31,0],[25,13],[44,20],[39,40]);canalSurface(g,stream,.65);g.restore();
- }else if(zone.id==='taxorr'){const road=cubicRoad([0,37],[20,34],[41,15],[72,8]);dirtRoad(g,road,1.8,S,'swamp');for(const i of [4,9,13,18,22]){const [x,y]=road[i];wetPatch(g,{x:x-.6,y:y-.2,w:1.2,h:.48},S,'swamp');}}
- else if(zone.id==='bolspock')dirtRoad(g,cubicRoad([0,height-3],[20,29],[40,17],[width,8]),1.8,S,'war');
  outdoorWetlands(g,zone,S);
  outdoorGrounds.set(zone.obstacles,c);return c;
 }
@@ -16218,16 +16933,67 @@ function caveScenery(g,bounds,pools,items,S){
  for(const o of items.obstacles)obstacle(g,o,{S,zoneId:'cave'});
  for(const p of items.props||[])frontierProp(g,p,S);
 }
-const caveBackgrounds=new WeakMap();
-function caveBackdrop(zone){
- if(!caveReady())return null;
- if(caveBackgrounds.has(zone.obstacles))return caveBackgrounds.get(zone.obstacles);
- const {width,height}=root.RemnantWorld.dimensions(zone),S=28,c=root.document.createElement('canvas');
- c.width=width*S;c.height=height*S;
- const g=c.getContext('2d',{alpha:false});
- if(!g)return null;
- caveScenery(g,{x:0,y:0,w:c.width,h:c.height},zone.obstacles.filter(o=>o.type==='cavePool'),zone,S);
- caveBackgrounds.set(zone.obstacles,c);return c;
+// Motion is painted below the actors in the same coordinates as the banks.
+// Each short channel ends before the next bridge or rock shelf.
+const grottoStreams=[[819,190,812,231,29],[807,305,761,363,23],[761,370,807,423,18],
+ [811,425,852,464,18],[852,464,838,506,19],[822,515,778,553,16],[775,558,808,632,21],
+ [799,720,790,789,21],[790,790,856,845,21],[856,846,842,918,16]];
+const grottoVeins=[[519,211,32],[809,388,82],[856,135,161],[1240,249,53],[986,666,38],[1556,521,42],[378,149,32],[726,499,42]];
+function grottoMotion(w,h,deep,g,camera,v,now,lean){
+ const sx=w/1672,sy=h/941,t=now*.001;
+ const visible=(x,y,r)=> (x+r)*sx>camera.x&&(x-r)*sx<camera.x+v.w&&(y+r)*sy>camera.y&&(y-r)*sy<camera.y+v.h;
+ g.save();g.scale(sx,sy);g.lineCap='round';g.globalCompositeOperation='screen';
+ function rings(x,y,r){
+  if(!visible(x,y,r))return;
+  for(let i=0;i<3;i++){
+   const phase=(t*.68+i/3)%1;
+   g.globalAlpha=.62*Math.sin(phase*Math.PI);g.lineWidth=1.35;
+   g.beginPath();g.ellipse(x,y,r*(.14+phase),r*(.05+.19*phase),0,0,TAU);g.stroke();
+  }
+ }
+ g.strokeStyle='#c3fbff';
+ const fx=deep?226:826,fy=deep?191:162,spread=deep?28:82;
+ if(visible(fx,fy,177)){
+  const n=lean?12:deep?18:36;
+  for(let i=0;i<n;i++){
+   const a=(t*(.92+i%5*.091)+i*.618)%1;
+   const x=fx+((i+.5)/n-.5)*spread-(deep?21*(1-a)**3:0);
+   const y=(deep?77:0)+(fy-(deep?77:0))*a*a;
+   g.globalAlpha=.62*Math.sin(a*Math.PI);g.lineWidth=.8+i%4*.52;
+   g.beginPath();g.moveTo(x,y);g.lineTo(x+(deep?3*(1-a):Math.sin(i)),y+(13+i%10)*a);g.stroke();
+  }
+  rings(fx,fy+5,deep?56:72);
+  g.fillStyle='#deffff';
+  for(let i=0;i<(lean?7:20);i++){
+   const a=(i*.712+t*1.6)%1;
+   g.globalAlpha=.48*(1-a);
+   g.beginPath();g.arc(fx+Math.sin(i*8.5)*(spread*.47+22*a),fy+3-72*a*(1-a),1+i%3,0,TAU);g.fill();
+  }
+ }
+ if(deep){
+  rings(1399,651,33);rings(1292,717,41);rings(212,247,23);
+  for(const [x,y,r] of grottoVeins){
+   if(!visible(x,y,r))continue;
+   const pulse=.5+.5*Math.sin(t*1.73+x);
+   const glow=g.createRadialGradient(x,y,0,x,y,r);
+   glow.addColorStop(0,'#ffa2ff');glow.addColorStop(1,'#8936ff00');
+   g.globalAlpha=.16+.37*pulse;g.fillStyle=glow;g.fillRect(x-r,y-r,r*2,r*2);
+   g.globalAlpha=pulse**7;g.fillStyle='#fffaff';g.beginPath();
+   g.moveTo(x,y-10);g.lineTo(x+1,y-1);g.lineTo(x+6,y);g.lineTo(x+1,y+1);
+   g.lineTo(x,y+10);g.lineTo(x-1,y+1);g.lineTo(x-6,y);g.lineTo(x-1,y-1);g.fill();
+  }
+ }else{
+  g.lineWidth=1.25;
+  for(const [u,b,x,y,r] of grottoStreams){
+   if(!visible(x,y,100))continue;
+   for(let i=0;i<(lean?3:7);i++){
+    const a=(t*47/(y-b)+i*.618)%1,c=u+(x-u)*a+Math.cos(i*15+b)*r,d=b+(y-b)*a;
+    g.globalAlpha=.54*Math.sin(a*Math.PI);
+    g.beginPath();g.moveTo(c-6,d);g.quadraticCurveTo(c,d+3,c+6,d);g.stroke();
+   }
+  }
+ }
+ g.restore();
 }
 function caveWall(g,o,S){
  const {x,y,w,h}=o,horizontal=w>=h,length=horizontal?w:h,width=horizontal?h:w;
@@ -16460,7 +17226,42 @@ function frontierProp(g,o,S=1){
  if(bitmap('frontier',index,g,box.x*S,box.y*S,w,h))return true;
  g.save();g.fillStyle=o.type==='medicalTent'?'#c4b9a1':o.type==='crater'?'#202321':'#75694f';g.strokeStyle='#302d24';g.lineWidth=.04*S;if(o.type==='palisade'){for(let i=0;i<5;i++){const xx=x-w/2+i*w/5;g.beginPath();g.moveTo(xx,y);g.lineTo(xx,y-h*.8);g.lineTo(xx+w/10,y-h);g.lineTo(xx+w/5,y-h*.8);g.lineTo(xx+w/5,y);g.closePath();g.fill();g.stroke();}}else if(o.type==='wheel'){g.beginPath();g.ellipse(x,y,w/2,w/3,0,0,TAU);g.stroke();for(let i=0;i<6;i++){g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(i*TAU/6)*w/2,y+Math.sin(i*TAU/6)*w/3);g.stroke();}}else{g.fillRect(x-w/2,y-h,w,h);g.strokeRect(x-w/2,y-h,w,h);}g.restore();return true;}
 function frontierGround(g,zone,S=1){if(zone.id==='frontier')outpostGround(g,zone,S);}
-function obstacle(g,o,{S=1,zoneId='irrowa',viewer=null,landmarks=[]}={}){
+// Bronze fire basket. Draw it in the scenery depth pass so foreground
+// characters cover both the ironwork and the flame. Weather adds the spill.
+function valeTorch(g,o,S,now,lit){
+ g.save();g.translate(o.x*S,o.y*S);g.scale(S,S);
+ shade(g,0,0,.34,.115,.55);
+ g.fillStyle='#302222';g.fillRect(-.087,-o.height,.174,o.height);
+ g.fillStyle='#86522b';g.fillRect(-.05,-o.height,.067,o.height);
+ for(const y of [-.12,-.32,-.91]){
+  g.fillStyle='#352729';g.fillRect(-.12,y,.24,.1);
+  g.fillStyle='#c08b48';g.fillRect(-.11,y,.22,.036);
+ }
+ g.translate(0,-o.height);
+ g.fillStyle='#382426';g.beginPath();g.moveTo(-.255,0);g.lineTo(.255,0);
+ g.lineTo(.125,.345);g.lineTo(-.125,.345);g.closePath();g.fill();
+ g.fillStyle=lit?'#ff8c26':'#85512c';
+ for(const x of [-.145,0,.145])g.fillRect(x-.021,.067,.042,.156);
+ g.fillStyle='#d2a053';g.fillRect(-.277,-.035,.554,.062);g.fillRect(-.155,.26,.31,.055);
+ if(lit){
+  const t=now*.001+o.x*1.37,wind=Math.sin(t*5.2)*.11;
+  for(let i=0;i<3;i++){
+   const a=t*10+i*2.1,w=.235-i*.054,h=(.83-i*.2)*(1+.13*Math.sin(a)+.06*Math.cos(a*1.7));
+   const tip=wind+.11*Math.sin(a*.7);
+   g.fillStyle=['#ff5810','#ffb91c','#fffcd0'][i];g.beginPath();g.moveTo(0,.04);
+   g.bezierCurveTo(-w*1.7,0,-w*.65,-h*.55,tip,-h);
+   g.bezierCurveTo(tip*.4,-h*.53,w*2,-h*.22,w*.7,-.04);
+   g.quadraticCurveTo(w*.42,.045,0,.04);g.fill();
+  }
+  for(let i=0;i<3;i++){
+   const f=(t*.82+i*.34)%1;
+   g.fillStyle='#ffda6c';g.beginPath();g.arc(.19*Math.sin(i*3+t*4)+wind*f,-.51-f*.79,.035*(1-f),0,TAU);g.fill();
+  }
+ }
+ g.restore();
+}
+function obstacle(g,o,{S=1,zoneId='irrowa',viewer=null,landmarks=[],now=0,torchesLit=false}={}){
+ if(o.type==='valeTorch'){valeTorch(g,o,S,now,torchesLit);return true;}
  if(o.crag!=null){
   shade(g,o.x*S,o.y*S,o.r*S*1.15,o.r*S*.56,.54);
   if(root.RemnantSouthFX.crag(g,o.crag,o.x*S,(o.y+o.r*.32)*S,o.r*S*2.35))return true;
@@ -16721,20 +17522,6 @@ function valeGround(g,{width,height,pools,ridge,trails},S,seed=61493){
  vignette.addColorStop(0,'#25412a00');vignette.addColorStop(1,'#172d2868');g.fillStyle=vignette;g.fillRect(0,0,width,height);
  g.restore();
 }
-const valeBackgrounds=new WeakMap();
-function valeBackdrop(zone){
- if(!image('ground')||!image('ridge')||!image('mawles')||!image('veyrath'))return null;
- if(valeBackgrounds.has(zone.obstacles))return valeBackgrounds.get(zone.obstacles);
- const S=26,c=root.document.createElement('canvas');c.width=zone.width*S;c.height=zone.height*S;
- const g=c.getContext('2d',{alpha:false});if(!g)return null;
- g.fillStyle='#53774b';g.fillRect(0,0,c.width,c.height);
- terrain(g,'mawles',{x:0,y:0,w:c.width,h:c.height},S,.83);
- valeGround(g,zone,S);
- for(const prop of zone.props)meadowProp(g,prop,S);
- valeBackgrounds.set(zone.obstacles,c);
- return c;
-}
-
 // Arragona is static. Share its baked terrain across revisits and minimap renders.
 const LIVESTOCK_CLIP=[950,750,450,1600,500,850],LIVESTOCK_LOOP=LIVESTOCK_CLIP.reduce((a,b)=>a+b,0);
 function livestockPose(p,now=0){
@@ -16745,27 +17532,6 @@ function livestock(g,p,S=1,now=0){
  const im=image('livestock');if(!im)return false;const sheet=ATLAS.livestock,col=(p.animal==='goat'?4:0)+Math.max(0,Math.min(3,p.coat||0)),row=livestockPose(p,now),r=sheet.rects[row*8+col],height=p.height||(p.animal==='goat'?.91:1.43),scale=height*S/sheet.bodyHeights[col];
  const x=p.x*S,y=p.y*S;shade(g,x+.06*S,y+.045*S,(p.animal==='goat'?.35:.59)*S,(p.animal==='goat'?.11:.18)*S,.26);
  g.save();g.translate(x,y);g.scale(p.facing===-1?-1:1,1);g.imageSmoothingEnabled=true;g.drawImage(im,...r,-64*scale,-sheet.baseline*scale,128*scale,128*scale);g.restore();return true;
-}
-function farmProp(g,p,S=1){
- if(p.artIndex===0||p.artIndex===1){
-  const w=p.size,h=w*.47;
-  if(structure(g,{x:p.x-w/2,y:p.y-h,w,h},S,6,.89))return true;
- }
- const r=ATLAS.farm.rects[p.artIndex];if(!r||!image('farm'))return false;const height=p.height||0,width=height?height*r[2]/r[3]:(p.size||1),h=height||width*r[3]/r[2];
- shade(g,(p.x+.12)*S,(p.y+.04)*S,width*S*.43,width*S*.12,.26);return bitmap('farm',p.artIndex,g,(p.x-width/2)*S,(p.y-h)*S,width*S,h*S);
-}
-function farmField(g,field){
- const {x,y,w,h,crop}=field,index=field.fieldArt??(crop==='wheat'?0:2),r=ATLAS.fields.rects[index];
- if(!image('fields')||!r)return;
- // Each plot is one authored landscape with organic margins and its own planting plan.
- // Keep its aspect ratio and plant scale rather than stretching or repeating crop modules.
- const maxHeight=crop==='wheat'?h:Math.min(h,5.4),width=Math.min(w,maxHeight*r[2]/r[3]),height=width*r[3]/r[2],xx=x+(w-width)/2,yy=y+(h-height)/2;
- bitmap('fields',index,g,xx,yy,width,height);
-}
-function paddock(g,p){
- const {x,y,w,h}=p;g.save();g.beginPath();g.moveTo(x+.15,y+.18);g.lineTo(x+w-.15,y+.18);g.lineTo(x+w-.15+(p.shear||0)*h,y+h-.12);g.lineTo(x+.15+(p.shear||0)*h,y+h-.12);g.closePath();g.clip();
- const ground=g.createRadialGradient(x+w*.5,y+h*.4,.5,x+w*.5,y+h*.4,w*.7);ground.addColorStop(0,'#85704d9a');ground.addColorStop(.6,'#8a805243');ground.addColorStop(1,'#59644005');g.fillStyle=ground;g.fillRect(x+Math.min(0,(p.shear||0)*h),y,w+Math.abs((p.shear||0)*h),h);
- for(let i=0;i<210;i++){const yy=y+grain(i,7,293)*h,xx=x+grain(i,3,431)*w+(p.shear||0)*(yy-y),length=.04+grain(i,2,157)*.16;g.strokeStyle=i%3?'#c2ad6b69':'#5f654747';g.lineWidth=.016;g.beginPath();g.moveTo(xx,yy);g.lineTo(xx+length,yy-.02);g.stroke();}g.restore();
 }
 const fenceSprites=new Map();
 function penFence(g,p,S=1){
@@ -16779,114 +17545,27 @@ function penFence(g,p,S=1){
  g.drawImage(c,(start.x+left)*S,(start.y+top)*S,c.width/64*S,c.height/64*S);return true;
 }
 
-const arragonaGroundCache=new WeakMap();
 ATLAS.arragona={width:1280,height:640,rects:[[8,4,296,309],[323,4,306,310],[644,3,312,314],[961,38,314,252],
  [10,327,282,307],[320,349,312,265],[697,357,229,278],[1063,422,131,147]]};
-function arragonaBackdrop(zone){
- if(arragonaGroundCache.has(zone.canal))return arragonaGroundCache.get(zone.canal);
- if(!image('ground')||!image('farm')||!image('fields'))return null;
- const pixelsPerMetre=26,c=root.document.createElement('canvas');
- c.width=zone.width*pixelsPerMetre;c.height=zone.height*pixelsPerMetre;
- const g=c.getContext('2d',{alpha:false});if(!g)return null;
- g.scale(pixelsPerMetre,pixelsPerMetre);
- const bounds={x:0,y:0,w:zone.width,h:zone.height};
- const ground=g.createLinearGradient(0,0,68,46);
- ground.addColorStop(0,'#9aa759');ground.addColorStop(.6,'#829f5d');ground.addColorStop(1,'#7f9257');
- g.fillStyle=ground;g.fillRect(0,0,bounds.w,bounds.h);
- terrain(g,'mawles',bounds,1,.45);
- g.fillStyle='#dbba6f19';g.fillRect(0,0,bounds.w,bounds.h);
- let seed=8303;
- const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
- const trace=points=>{
-  g.beginPath();
-  points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));
- };
- const line=(points,color,width)=>{trace(points);g.strokeStyle=color;g.lineWidth=width;g.stroke();};
- const dot=(x,y,rx,ry,color)=>{
-  g.beginPath();g.ellipse(x,y,rx,ry,0,0,TAU);g.fillStyle=color;g.fill();
- };
- g.lineJoin='round';g.lineCap='round';
- for(const field of zone.fields)farmField(g,field);
- for(const pen of zone.pens)paddock(g,pen);
- for(const road of zone.roads)dirtRoad(g,road,1.91,1,'village');
- const hub=zone.commons;
- dot(hub.x,hub.y,6.25,3.7,'#887e55');
- dot(hub.x,hub.y,6.1,3.55,'#a79672');
- for(let row=-10;row<=10;row++){
-  const y=row*.311,max=6.02*Math.sqrt(1-(y/3.45)**2);
-  for(let x=-max+.17+(row%2)*.13;x<max-.15;x+=.35){
-   const cx=hub.x+x+(random()-.5)*.11,cy=hub.y+y+(random()-.5)*.085,w=.093+random()*.082,h=.087+random()*.055;
-   const color=['#b6a27d','#c1af89','#b3a18b','#ab9874','#c6b38e'][Math.floor(random()*5)];
-   const stone=[[cx-w,cy-h*.47],[cx-w*.57,cy-h],[cx+w*.5,cy-h*.9],[cx+w,cy-h*.14],[cx+w*.67,cy+h*.84],[cx-w*.5,cy+h]];
-   trace(stone);g.closePath();g.fillStyle=color;g.fill();g.strokeStyle='#72695777';g.lineWidth=.037;g.stroke();
-   line(stone.slice(0,3),'#efdbad77',.023);
-  }
- }
- const canal=zone.canal.map(({x,y})=>[x,y]);
- canalSurface(g,canal,3.8);
- for(const bridge of zone.bridges)timberBridge(g,bridge,1,5.8,2.5);
- const flowerClusters=[[19.8,16.1],[21.4,31.4],[33.5,22.6],[46,27.9],[57.6,15],[61,25.9],[72,23.4],[76.8,28.4],[33,43]];
- for(const [cx,cy]of flowerClusters)for(let i=0;i<36;i++){
-  const x=cx+(random()-.5)*3.4,y=cy+(random()-.5)*2.0,height=.08+random()*.15;
-  line([[x,y],[x+.027,y-height]],'#3b693e',.028);
-  dot(x+.027,y-height,.053,.039,['#faf1cd','#edd077','#e9aba7','#d2b3df'][i%4]);
- }
- // Ferns and low blossom banks belong to the bitmap, leaving only tall objects in the draw list.
- for(const [i,[x,y]]of [[62,21],[58.5,28.7],[70,22],[73,27.1],[77,27],[63,31],[72,37],[67,37.7],[46,21],[45.2,27.2],
-  [35,22.6],[37.7,27.3],[32.3,29.8],[20.7,28.9],[21.5,12.1],[21.4,34.8],[28.8,10],[28,41],[23.4,45]].entries()){
-  for(let j=0;j<3;j++)meadowProp(g,{x:x+(j-1)*.5,y:y+(random()-.5)*.69,type:j===1?'flowerBush':'shrub',size:.31+random()*.34,variant:(i+j)%5});
- }
- // Soft grassy edges integrate the artwork with the limits of the playable area.
- const shade=g.createRadialGradient(46,24,18,46,24,52);
- shade.addColorStop(0,'#334b1800');shade.addColorStop(1,'#334b1840');
- g.fillStyle=shade;g.fillRect(0,0,bounds.w,bounds.h);
- arragonaGroundCache.set(zone.canal,c);
- return c;
-}
 function arragonaProp(g,p,S=1,viewer=null,now=0){
  if(p.type==='arragonaLivestock')return livestock(g,p,S,now);
- if(p.type==='arragonaFarmProp')return farmProp(g,p,S);
- if(p.type==='arragonaFence')return penFence(g,p,S);
  const {type}=p,x=p.x*S,y=p.y*S;
- if(type==='arragonaWater')return true;
- if(type==='arragonaBuilding'&&structure(g,p,S,[4,7,5,6][p.artIndex],p.artIndex===3?1.04:1.6))return true;
- if(type==='arragonaBuilding'||type==='arragonaAnimal'){
-  const r=ATLAS.arragona.rects[p.artIndex],building=type==='arragonaBuilding',w=(building?p.w+.55:p.size)*S,h=w*r[3]/r[2];
-  const u=building?x+p.w*S/2:x,v=building?y+p.h*S:y;
-  shade(g,u+.19*S,v-.06*S,w*.64,w*(building?.25:.21),building?.44:.37);
-  const behind=building&&viewer&&viewer.x>=p.x-.15&&viewer.x<=p.x+p.w+.15&&viewer.y<p.y&&viewer.y>v/S-h/S;
-  return bitmap('arragona',p.artIndex,g,u-w/2,v-h,w,h,behind?.48:1);
+ if(type==='arragonaAnimal'){
+  const r=ATLAS.arragona.rects[p.artIndex],w=p.size*S,h=w*r[3]/r[2];
+  shade(g,x,y-.06*S,w*.46,w*.12,.28);
+  return bitmap('arragona',p.artIndex,g,x-w/2,y-h,w,h);
  }
- if(!['arragonaTable','arragonaFence','arragonaHearth','arragonaLamp'].includes(type))return false;
+ if(type!=='arragonaLamp')return false;
  g.save();g.translate(x,y);g.scale(S,S);g.lineCap='round';
  const beam=(ax,ay,bx,by,width,color)=>{
   g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.lineWidth=width;g.strokeStyle=color;g.stroke();
  };
- if(type==='arragonaTable'){
-  shade(g,.12,.08,.92,.45,.46);
-  for(const py of [-.78,.045]){
-   beam(-.52,py,-.52,py+.25,.088,'#57432d');beam(.52,py,.52,py+.25,.088,'#57432d');
-   beam(-.63,py,.63,py,.15,'#84613d');beam(-.63,py-.035,.63,py-.035,.052,'#bf965f');
-  }
-  g.fillStyle='#675038';g.fillRect(-.66,-.67,1.33,.51);
-  for(let i=0;i<4;i++)beam(-.62,-.643+i*.117,.63,-.643+i*.117,.089,['#a67d4b','#b8915c'][i%2]);
-  g.fillStyle='#c0a580';g.fillRect(-.24,-.56,.48,.22);
-  g.fillStyle='#6f6141';g.fillRect(.26,-.59,.13,.14);
- }else if(type==='arragonaHearth'){
-  shade(g,0,0,.8,.56,.4);
-  for(let i=0;i<12;i++){
-   const angle=i*TAU/12;
-   g.fillStyle=i%2?'#9f9882':'#746d60';g.beginPath();
-   g.ellipse(Math.cos(angle)*.59,Math.sin(angle)*.39,.17,.104,angle*.5,0,TAU);g.fill();
-  }
- }else{
   shade(g,.13,.04,.34,.17,.28);
   beam(0,0,0,-1.25,.076,'#453c2b');
   beam(-.018,-.18,-.018,-1.23,.024,'#a1865b');
   g.fillStyle='#55462e';g.fillRect(-.14,-1.19,.28,.24);
   g.fillStyle='#b6ab89';g.fillRect(-.09,-1.15,.18,.15);
   beam(-.17,-1.21,0,-1.35,.05,'#483829');beam(0,-1.35,.17,-1.21,.05,'#483829');
- }
  g.restore();
  return true;
 }
@@ -16926,6 +17605,86 @@ function mawlesArenaGround(g,layout,S=60){g.save();g.scale(S,S);
  if(layout.meadowStyle==='garden'){dirtRoad(g,cubicRoad([0,8.6],[7,7.2],[12,4.5],[20,3]),1,1,'gravel');for(let i=0;i<7;i++)for(const side of [-1,1])meadowProp(g,{x:4.5+i*1.7,y:6.8-i*.33+side*1.2,type:'flowers',size:.7,variant:i%3});}
  const b=layout.waterfallBackdrop;if(b)bitmap('mawles',0,g,b.x,b.y,b.w,b.h);g.restore();}
 function arenaMotion(g,layout,now=0,S=60){const b=layout.waterfallBackdrop;if(!b)return;const scale=b.w/36;g.save();g.translate((b.x-2*scale)*S,(b.y+.6*scale)*S);mawlesMotion(g,{id:'mawles'},now,scale*S);g.restore();}
+// Water glints use source-pixel anchors inside each pool. Never repaint or
+// displace the banks, where the player, the skiff and bridge meet the water.
+const wildPools={
+ 'beast-vale':[[220,247,39,9],[268,226,27,6],[273,281,34,6],[214,306,16,4],[326,246,24,5],[343,295,19,4],
+  [967,777,34,6],[991,751,18,4],[924,791,15,3]],
+ arragona:[[530,31,16,4],[478,148,22,6],[466,221,21,4],[482,375,19,5],[509,451,17,4],[495,529,28,6],[498,615,25,5],[480,768,17,4],[467,858,21,5],[439,914,18,4]],
+ bolspock:[[111,320,25,6],[71,384,18,5],[165,354,16,4]],
+ irrawa:[[291,221,34,9],[329,260,24,6],[261,259,14,4],[114,338,13,3]],
+ taxorr:[[106,109,29,7],[306,224,26,7],[427,166,21,6],[277,519,14,4],[314,594,16,4],
+  [768,390,17,5],[878,527,19,5],[955,582,17,4],[1368,724,28,7],[1561,817,30,9],[1431,849,21,5]]
+};
+function wildWater(key,width,height,g,camera,v,now,lean){
+ const sx=1672/width,sy=941/height,t=now*.001;
+ const l=camera.x*sx-42,r=(camera.x+v.w)*sx+42,top=camera.y*sy-42,b=(camera.y+v.h)*sy+42;
+ const forest=key==='irrawa';
+ if(forest&&(l>370||top>359)||key==='bolspock'&&(l>200||top>405||b<209))return;
+ g.save();g.scale(1/sx,1/sy);g.lineWidth=1.15;g.lineCap='round';
+ g.strokeStyle=forest?'#e2ffff':'#a7eddb';
+ for(const [x,y,w,h] of wildPools[key]){
+  if(x<l||x>r||y<top||y>b)continue;
+  const spray=forest&&x===291;
+  for(let i=0;i<(spray?3:lean?1:2);i++){
+   const phase=(t*(spray?.63:.31)+x*.151+i/(spray?3:2))%1;
+   const k=.15+phase*.85;
+   g.globalAlpha=Math.sin(phase*Math.PI)*(spray?.65:forest?.4:.26);
+   g.beginPath();g.ellipse(x,y+phase*h,w*k,h*k,-.12,i%2?-.8:.3,i%2?1.8:3.3);g.stroke();
+  }
+ }
+ // Two descending ribbons and spray. The lower pond only needs ripples.
+ if(key==='beast-vale'&&l<335&&r>162&&top<278&&b>65){
+  g.strokeStyle='#edffff';
+  for(let i=0;i<(lean?9:22);i++){
+   const right=i%2,u=(t*1.17+i*.38196)%1,a=u*u*.7+.3*u;
+   const x=(right?244:177)+(right?24:32)*(1-Math.exp(-5*a))+(i%11-5)*1.85;
+   const y=70+a*(right?142:159);
+   g.globalAlpha=.46*Math.sin(u*Math.PI);g.beginPath();
+   g.moveTo(x,y);g.quadraticCurveTo(x+2,y+6,x+2+Math.sin(i+u*5),y+9+a*14);g.stroke();
+  }
+  g.fillStyle='#e7ffff';
+  for(let i=0;i<(lean?7:18);i++){
+   const a=(t*1.36+i*.618)%1,x=(i%2?268:214)+Math.cos(i*4)*a*45;
+   const y=(i%2?222:239)-Math.sin(a*Math.PI)*(11+i%5*3)+a*10;
+   g.globalAlpha=.74*(1-a);g.beginPath();g.arc(x,y,1.1+i%3*.4,0,TAU);g.fill();
+  }
+ }
+ if(forest&&l<315&&r>253&&top<221&&b>115){
+  for(let i=0;i<(lean?5:12);i++){
+   const a=(t*1.7+i*.381)%1,x=270+i*2.37+Math.sin(i*2+a*4)*2;
+   const y=133+a*71;
+   g.globalAlpha=.52*Math.sin(a*Math.PI);g.beginPath();g.moveTo(x,y);
+   g.quadraticCurveTo(x-1,y+5,x+2,y+10);g.stroke();
+  }
+ }
+ g.restore();
+}
+
+// Pool of violet light at the chapel threshold, amber light at the burnt carts.
+// Cull per source and composite after the night tint, without another frame loop.
+const bolspockBeacons=[[606,376,42],[1084,559,46],[741,64,30],[1206,130,30],[1121,921,40],[1650,371,31],[1534,724,52]];
+function bolspockLights(g,camera,v,now,night,lean){
+ const sx=1672/65,sy=941/35,t=now*.001;
+ g.save();g.scale(1/sx,1/sy);g.globalCompositeOperation='screen';
+ for(const [x,y,r] of bolspockBeacons){
+  if(x+r<camera.x*sx||x-r>(camera.x+v.w)*sx||y+r<camera.y*sy||y-r>(camera.y+v.h)*sy)continue;
+  const shrine=x===1534,phase=t*(shrine?2.2:6.5)+x;
+  g.globalAlpha=(.23+.36*night)*(.82+.18*Math.sin(phase));
+  const light=g.createRadialGradient(x,y,0,x,y,r);
+  light.addColorStop(0,shrine?'#f871ff':'#ffbc54');
+  light.addColorStop(1,shrine?'#a52dff00':'#ff501100');
+  g.fillStyle=light;g.fillRect(x-r,y-r,r*2,r*2);
+  if(lean)continue;
+  g.fillStyle=shrine?'#ffbcfe':'#ffd076';
+  for(let i=0;i<6;i++){
+   const a=(t*(shrine?.37:.61)+i*.618+x*.04)%1;
+   g.globalAlpha=Math.sin(a*Math.PI)*.92;
+   g.fillRect(x+Math.sin(phase*.29+i*13+a*2)*r*.29+(shrine?0:12*a),y-r*a,1.45,2.1);
+  }
+ }
+ g.restore();
+}
 const mapPreviews=new WeakMap();
 function minimap(zone){if(zone.backdropKey||zone.id==='west-relay'){
  const im=image(zone.backdropKey||'world-west');if(!im)return null;
@@ -16935,29 +17694,26 @@ function minimap(zone){if(zone.backdropKey||zone.id==='west-relay'){
   try{mapPreviews.set(im,preview.toDataURL('image/png'));}catch{return im.src;}
  }
  return mapPreviews.get(im);
-}if(!ready()||zone.id==='frontier'&&(!image('frontier')||!image('garrison')))return null;if(mapPreviews.has(zone))return mapPreviews.get(zone);const d=root.RemnantWorld.dimensions(zone),S=12,c=root.document.createElement('canvas');c.width=Math.round(d.width*S);c.height=Math.round(d.height*S);const g=c.getContext('2d');g.fillStyle='#293d32';g.fillRect(0,0,c.width,c.height);const bounds={x:0,y:0,w:c.width,h:c.height};if(zone.tomb){const background=tombBackdrop(zone);if(!background)return null;g.drawImage(background,0,0,c.width,c.height);}else if(zone.id==='arragona'||zone.id==='beast-vale'){const village=zone.id==='arragona',background=village?arragonaBackdrop(zone):valeBackdrop(zone);if(!background||village&&!image('arragona'))return null;g.drawImage(background,0,0,c.width,c.height);const depth=o=>o.y+(o.h||0);for(const o of [...zone.obstacles,...(village?zone.props:[])].sort((a,b)=>depth(a)-depth(b)))obstacle(g,o,{S,zoneId:zone.id});}else if(zone.cave){if(!caveReady())return null;caveScenery(g,bounds,zone.obstacles.filter(o=>o.type==='cavePool'),zone,S);}else{const background=outdoorBackdrop(zone);if(background)g.drawImage(background,0,0,c.width,c.height);else{if(!terrain(g,zone.id,bounds,S))return null;frontierGround(g,zone,S);}for(const p of zone.props||[])frontierProp(g,p,S);for(const o of [...zone.obstacles].sort((a,b)=>a.y+(a.h||0)-b.y-(b.h||0)))obstacle(g,o,{S,zoneId:zone.id});}let url=null;try{url=c.toDataURL('image/png');}catch{/* Some file:// browsers disallow canvas readback; use the existing vector minimap. */}mapPreviews.set(zone,url);return url;}
-root.RemnantWorldArt={structure,image,westBackdrop:()=>image('world-west'),landscapeBackdrop,landscapeArena,sceneryOpacity,livestockPose,LIVESTOCK_LOOP,wetPatch,timberBridge,dirtRoad,canalSurface,cubicRoad,outdoorBackdrop,valeBackdrop,arragonaBackdrop,arragonaProp,tombGround,tombBackdrop,caveGround,caveBackdrop,caveReady,valleyFalls,arenaMotion,mawlesArenaGround,MAWLES_FLOW_MS,meadowProp,mawlesMotion,ATLAS,GROUND,RESOURCE,RESOURCE_ART,image,ready,minimap,bitmap,terrain,frontierGround,frontierProp,frontierObstacleOpacity,FRONTIER_PROPS,obstacle,resource,arena,fire,atmosphere};
+}if(!ready()||zone.id==='frontier'&&(!image('frontier')||!image('garrison')))return null;if(mapPreviews.has(zone))return mapPreviews.get(zone);const d=root.RemnantWorld.dimensions(zone),S=12,c=root.document.createElement('canvas');c.width=Math.round(d.width*S);c.height=Math.round(d.height*S);const g=c.getContext('2d');g.fillStyle='#293d32';g.fillRect(0,0,c.width,c.height);const bounds={x:0,y:0,w:c.width,h:c.height};if(zone.tomb){const background=tombBackdrop(zone);if(!background)return null;g.drawImage(background,0,0,c.width,c.height);}else if(zone.cave){if(!caveReady())return null;caveScenery(g,bounds,zone.obstacles.filter(o=>o.type==='cavePool'),zone,S);}else{const background=outdoorBackdrop(zone);if(background)g.drawImage(background,0,0,c.width,c.height);else{if(!terrain(g,zone.id,bounds,S))return null;frontierGround(g,zone,S);}for(const p of zone.props||[])frontierProp(g,p,S);for(const o of [...zone.obstacles].sort((a,b)=>a.y+(a.h||0)-b.y-(b.h||0)))obstacle(g,o,{S,zoneId:zone.id});}let url=null;try{url=c.toDataURL('image/png');}catch{/* Some file:// browsers disallow canvas readback; use the existing vector minimap. */}mapPreviews.set(zone,url);return url;}
+root.RemnantWorldArt={wildWater,bolspockLights,structure,image,westBackdrop:()=>image('world-west'),landscapeBackdrop,landscapeArena,sceneryOpacity,livestockPose,LIVESTOCK_LOOP,wetPatch,timberBridge,dirtRoad,canalSurface,cubicRoad,outdoorBackdrop,arragonaProp,tombGround,tombBackdrop,caveGround,grottoMotion,caveReady,valleyFalls,arenaMotion,mawlesArenaGround,MAWLES_FLOW_MS,meadowProp,mawlesMotion,ATLAS,GROUND,RESOURCE,RESOURCE_ART,image,ready,minimap,bitmap,terrain,frontierGround,frontierProp,frontierObstacleOpacity,FRONTIER_PROPS,obstacle,resource,arena,fire,atmosphere};
 })(globalThis);
 
 ;
 /* veyrath-art.js */
 (function(root){
 'use strict';
-const A=root.RemnantWorldArt,W=root.RemnantWorld,TAU=Math.PI*2;
+const A=root.RemnantWorldArt,TAU=Math.PI*2;
 let texture=null;
 const image=()=>{texture||=globalThis.RemnantTextures.get('world-texture-veyrath');return texture?.complete&&texture.naturalWidth?texture:null;};
 const ready=()=>!!(image()&&A.image('ground')&&A.image('props')&&A.image('ridge')&&A.image('fields'));
 const still=()=>!!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const seeded=(seed=183101)=>{let n=seed;return()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296);};
-const trace=(g,points)=>{g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));};
-// Smooth farm lanes without moving the endpoints at bridge crossings.
-function route(points){const out=[];for(let i=0;i<points.length-1;i++){const a=points[Math.max(0,i-1)],b=points[i],c=points[i+1],d=points[Math.min(points.length-1,i+2)];for(let j=0;j<8;j++){const t=j/8,t2=t*t,t3=t2*t;out.push([0,1].map(k=>.5*(2*b[k]+(-a[k]+c[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t2+(-a[k]+3*b[k]-3*c[k]+d[k])*t3)));}}out.push(points.at(-1));return out;}
 function prop(g,index,x,y,width,{alpha=1,center=false,angle=0,squash=1}={}){
  const im=image();if(!im)return false;const r=A.ATLAS.veyrath.rects[index],height=width*r[3]/r[2];g.save();g.globalAlpha*=alpha;g.translate(x,y);g.scale(1,squash);if(angle)g.rotate(angle);g.drawImage(im,...r,-width/2,center?-height/2:-height,width,height);g.restore();return true;
 }
 function pond(g,p,S=1){if(!ready())return false;const im=image(),r=A.ATLAS.veyrath.rects[12+(p.art??Math.abs(Math.round(p.x+p.y))%3)];g.drawImage(im,...r,(p.x-.35)*S,(p.y-.38)*S,(p.w+.7)*S,(p.h+.76)*S);return true;}
 const STYLE={veyrathWindmill:0,veyrathFarm:2,veyrathBarn:3,veyrathAqueduct:4,veyrathSluice:5,veyrathWagon:7,veyrathSacks:8,veyrathTree:9,veyrathScrub:10,veyrathReeds:11,veyrathStation:15};
-const originalObstacle=A.obstacle,originalProp=A.frontierProp,originalArena=A.arena,originalMini=A.minimap;
+const originalObstacle=A.obstacle,originalProp=A.frontierProp,originalArena=A.arena;
 function shade(g,x,y,w,S){const r=w*.7,gradient=g.createRadialGradient(x+w*.1,y,0,x+w*.1,y,r);gradient.addColorStop(0,'#18281e4d');gradient.addColorStop(.6,'#18281e1e');gradient.addColorStop(1,'#18281e00');g.save();g.translate(0,y*.68);g.scale(1,.32);g.fillStyle=gradient;g.fillRect(x-r,y-r,w*1.6,r*2);g.restore();}
 function paintMachinery(g,o,S){
  const x=o.x*S,y=o.y*S,s=(o.size||2)*S;g.save();g.translate(x,y);g.scale(s,s);g.lineJoin='round';
@@ -16997,96 +17753,87 @@ function obstacle(g,o,options={}){
 const isGround=o=>['veyrathScrub','veyrathHedge','veyrathGrass','veyrathReeds'].includes(o.type);
 A.obstacle=obstacle;A.isVeyrathGroundCover=isGround;
 A.frontierProp=(g,o,S=1)=>STYLE[o.type]!==undefined?obstacle(g,o,{S}):['veyrathGrass','veyrathHedge'].includes(o.type)?A.meadowProp(g,{...o,type:o.type==='veyrathHedge'?'shrub':'meadowGrass'},S):originalProp(g,o,S);
-function glow(g,x,y,rx,ry,color){g.save();g.translate(x,y);g.scale(1,ry/rx);const gradient=g.createRadialGradient(0,0,0,0,0,rx);gradient.addColorStop(0,color);gradient.addColorStop(1,color.slice(0,7)+'00');g.fillStyle=gradient;g.fillRect(-rx,-rx,rx*2,rx*2);g.restore();}
-function stones(g,x,y,rx,rand){
- const ry=rx*(.45+rand()*.2),vertices=[[-1,0],[-.6,-1],[.5,-.75],[1,.1],[.5,.75],[-.7,1]];
- g.fillStyle='#2b30282b';g.beginPath();g.ellipse(x+.035,y+.04,rx*1.1,ry,0,0,TAU);g.fill();
- if(rx>.1){g.fillStyle='#494f3b';g.beginPath();vertices.forEach(([a,b],i)=>i?g.lineTo(x+a*rx,y+b*ry+.055):g.moveTo(x+a*rx,y+b*ry+.055));g.closePath();g.fill();}
- g.beginPath();vertices.forEach(([a,b],i)=>i?g.lineTo(x+a*rx,y+b*ry):g.moveTo(x+a*rx,y+b*ry));g.closePath();g.fillStyle=['#7c826c','#979582','#697260','#aaa18a'][Math.floor(rand()*4)];g.fill();
- if(rx>.1){g.save();g.clip();A.bitmap('props',10,g,x-rx*1.3,y-ry*1.7,rx*2.6,ry*3.4,.6);g.restore();}
- g.strokeStyle='#d5ceb33b';g.lineWidth=.014;g.beginPath();g.moveTo(x-rx*.8,y-.01);g.lineTo(x-rx*.5,y-ry*.8);g.lineTo(x+rx*.4,y-ry*.6);g.stroke();
-}
-function fence(g,points,rand){
- const r=route(points);g.save();g.lineCap='round';trace(g,r.map(([x,y])=>[x+.08,y+.08]));g.strokeStyle='#24392d28';g.lineWidth=.17;g.stroke();
- for(let i=1;i<r.length;i++){const [ax,ay]=r[i-1],[bx,by]=r[i];if(i%19<3)continue;for(const h of [.23,.45]){trace(g,[[ax,ay-h],[bx,by-h]]);g.strokeStyle='#6b563e';g.lineWidth=.055;g.stroke();g.strokeStyle='#b59b694f';g.lineWidth=.018;g.stroke();}}
- let length=0;for(let i=1;i<r.length;i++){const [x,y]=r[i];length+=Math.hypot(x-r[i-1][0],y-r[i-1][1]);if(length<1.15)continue;length=0;g.strokeStyle='#57462f';g.lineWidth=.085;g.beginPath();g.moveTo(x+.04,y+.05);g.lineTo(x+(rand()-.5)*.09,y-.59);g.stroke();g.strokeStyle='#c5aa72';g.lineWidth=.022;g.stroke();}g.restore();
-}
-function railway(g,points){
- const r=route(points),rand=seeded(51329);A.dirtRoad(g,r,1.95,1,'gravel');g.save();g.lineCap='round';trace(g,r);g.strokeStyle='#696f6236';g.lineWidth=1.6;g.stroke();
- // Weathered sleepers, iron clips and fractured ballast stay in the same ground plane.
- let spacing=0,serial=0;
- for(let i=1;i<r.length;i++){const [ax,ay]=r[i-1],[bx,by]=r[i],len=Math.hypot(bx-ax,by-ay);if(!len)continue;const dx=(bx-ax)/len,dy=(by-ay)/len;
-  for(let t=spacing;t<len;t+=.52){const x=ax+dx*t,y=ay+dy*t;serial++;g.save();g.translate(x,y);g.transform(-dy,dx,dx,dy,0,0);
-   if(serial%17!==0){g.fillStyle='#2f382c6b';g.fillRect(-.75,-.07,1.5,.19);const wood=g.createLinearGradient(0,-.08,0,.08);wood.addColorStop(0,'#ac9269');wood.addColorStop(.35,'#806549');wood.addColorStop(1,'#4a4431');g.fillStyle=wood;g.beginPath();g.moveTo(-.71,-.075);g.lineTo(.7,-.064);g.lineTo(.74,.065);g.lineTo(-.69,.078);g.closePath();g.fill();
-    g.strokeStyle='#372f255c';g.lineWidth=.013;for(const h of [-.035,.01,.04]){g.beginPath();g.moveTo(-.65,h);g.bezierCurveTo(-.1,h+.018,.15,h-.014,.66,h+.008);g.stroke();}
-    for(const u of [-.43,.43]){g.fillStyle='#454b3b';g.fillRect(u-.11,-.065,.22,.13);for(const yy of [-.047,.047]){g.fillStyle='#222e28';g.beginPath();g.ellipse(u+.075,yy,.022,.015,0,0,TAU);g.fill();g.fillStyle='#bbad87';g.fillRect(u+.069,yy-.006,.012,.009);}}
-   }g.restore();
-   for(let j=0;j<4;j++)stones(g,x+(rand()-.5)*2,y+(rand()-.5)*1.15,.025+rand()*.045,rand);
-   if(serial%13===0)A.meadowProp(g,{x:x+.2,y:y+.1,type:'meadowGrass',size:.5});
-  }spacing=(spacing-len)%.52;if(spacing<0)spacing+=.52;
+// Cache only the moving parts. The wheel turns behind the stone bearing,
+// while the four lattice sails pass in front of the north farm track.
+const rotors=new Map();
+function rotor(mill){
+ if(rotors.has(mill))return rotors.get(mill);
+ const canvas=root.document.createElement('canvas'),size=mill?240:160;
+ canvas.width=canvas.height=size*2;
+ const c=canvas.getContext('2d');c.scale(2,2);c.translate(size/2,size/2);
+ function ring(radius,weight,ink){
+  c.lineWidth=weight;c.strokeStyle=ink;c.beginPath();c.arc(0,0,radius,0,TAU);c.stroke();
  }
- for(const side of [-1,1]){const rail=r.map((p,i)=>{const a=r[Math.max(0,i-1)],b=r[Math.min(r.length-1,i+1)],len=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return [p[0]-(b[1]-a[1])/len*.43*side,p[1]+(b[0]-a[0])/len*.43*side];});
-  for(const section of [rail.slice(0,37),rail.slice(38,61),rail.slice(62)]){if(section.length<2)continue;trace(g,section.map(([x,y])=>[x+.012,y+.032]));g.strokeStyle='#1d2c26a6';g.lineWidth=.115;g.stroke();trace(g,section);g.strokeStyle='#77533b';g.lineWidth=.082;g.stroke();g.strokeStyle='#b3b5a0';g.lineWidth=.032;g.stroke();g.strokeStyle='#e0d2ac82';g.lineWidth=.009;g.stroke();}
- }g.restore();
-}
-function canalBanks(g,zone){
- const rand=seeded(51991);A.dirtRoad(g,zone.canal,3.35,1,'gravel');trace(g,zone.canal);g.strokeStyle='#4d5941a6';g.lineWidth=2.85;g.stroke();A.canalSurface(g,zone.canal,2.3);
- for(let i=1;i<zone.canal.length;i++){const [ax,ay]=zone.canal[i-1],[bx,by]=zone.canal[i],len=Math.hypot(bx-ax,by-ay),dx=(bx-ax)/len,dy=(by-ay)/len;
-  for(let t=.14;t<len;t+=.38){const x=ax+dx*t,y=ay+dy*t;if(y<4.8||zone.bridges.some(b=>Math.abs(y-b.y)<1.35&&Math.abs(x-b.x)<2))continue;for(const side of [-1,1]){const xx=x-dy*side*1.22,yy=y+dx*side*1.22;stones(g,xx,yy,.16+rand()*.08,rand);if(rand()<.15)prop(g,11,xx-dy*side*.45,yy+dx*side*.45,.45+rand()*.35);}}
+ function beam(x,y,w,h){
+  const wood=c.createLinearGradient(x,y,x+w,y);
+  for(const [s,color]of [[0,'#27150d'],[.13,'#e8ad5e'],[.34,'#995123'],[.79,'#673014'],[1,'#25160f']])wood.addColorStop(s,color);
+  c.fillStyle=wood;c.fillRect(x,y,w,h);c.lineWidth=.85;c.strokeStyle='#31190f';c.strokeRect(x,y,w,h);
  }
-}
-const cache=new WeakMap();
-function backdrop(zone){
- if(!ready())return null;if(cache.has(zone.obstacles))return cache.get(zone.obstacles);
- const S=28,c=root.document.createElement('canvas');c.width=zone.width*S;c.height=zone.height*S;const g=c.getContext('2d',{alpha:false});if(!g)return null;
- g.fillStyle='#7b8153';g.fillRect(0,0,c.width,c.height);A.terrain(g,'mawles',{x:0,y:0,w:c.width,h:c.height},S,.9);g.fillStyle='#a98b473b';g.fillRect(0,0,c.width,c.height);g.save();g.scale(S,S);g.lineCap='round';g.lineJoin='round';
- const rand=seeded();
- // Broad, soft terrain variations replace the uniform lawn. All detail is deterministic and baked.
- for(let i=0;i<55;i++){const x=rand()*zone.width,y=5+rand()*43,rx=2+rand()*6,ry=rx*(.45+rand()*.3);glow(g,x,y,rx,ry,['#4b604a64','#c8ae6b58','#a9ac7059','#65734d4d'][i%4]);}
- for(const o of zone.obstacles.filter(o=>o.type==='veyrathTree'||o.type==='tree'))glow(g,o.x,o.y+.2,2.2,1.1,'#4b60443d');
- for(const f of zone.fields){
-  glow(g,f.x+f.w/2,f.y+f.h/2,f.w*.65,f.h*.68,'#a5905852');
-  const r=A.ATLAS.fields.rects[f.art||0],w=Math.min(f.w,f.h*r[2]/r[3]),h=w*r[3]/r[2];g.save();g.globalAlpha=.9;A.bitmap('fields',f.art||0,g,f.x+(f.w-w)/2,f.y+(f.h-h)/2,w,h);g.restore();
-  fence(g,[[f.x-.35,f.y+.4],[f.x-.5,f.y+f.h*.55],[f.x-.1,f.y+f.h+.15],[f.x+f.w*.4,f.y+f.h+.35]],rand);
+ function bolt(x,y){
+  c.fillStyle='#331b10';c.fillRect(x-1.8,y-1.5,3.6,3.6);c.fillStyle='#efbb76';c.fillRect(x-1,y-1,2,2);
  }
- for(const road of zone.roads)A.dirtRoad(g,route(road),1.85,1,'village');
- for(const trail of zone.trails||[])A.dirtRoad(g,route(trail),1.05,1,'forest');
- // Low aprons under structures integrate their roots and foundations with the earth.
- for(const o of zone.obstacles.filter(o=>['veyrathWindmill','veyrathFarm','veyrathBarn','veyrathStation'].includes(o.type))){const x=o.x+o.w/2,y=o.y+o.h;glow(g,x,y+.1,o.size*.7,o.size*.3,'#b0a0758c');for(let i=0;i<30;i++){const a=rand()*TAU,r=Math.sqrt(rand());stones(g,x+Math.cos(a)*o.w*.7*r,y+Math.sin(a)*o.w*.24*r,.06+rand()*.11,rand);}}
- canalBanks(g,zone);
- for(const p of zone.pools||[])pond(g,p);
- // Northern sandstone escarpment uses the existing painted ridge, with a darker, rooted toe.
- for(const [i,r]of (zone.ridge||[]).entries()){glow(g,r.x+r.w/2,4.8,r.w*.6,1.4,'#2d463d69');A.bitmap('ridge',i%3,g,r.x,4.65-r.h,r.w,r.h);}
- for(let i=0;i<155;i++){const x=rand()*88,y=4.4+rand()*1.5;if(Math.abs(x-50)<1.8)continue;stones(g,x,y,.07+rand()*.27,rand);if(i%4===0)prop(g,10,x,y,.5+rand()*.5);}
- for(const bridge of zone.bridges)A.timberBridge(g,bridge,1,4,2.6);
- if(zone.railway)railway(g,zone.railway);
- // Collapsed station foundations and salvage scattered around the industrial spur.
- for(const [x,y,w,h]of [[28,14,7.5,5.5],[35,15,6,5],[57,10.5,10,4.5]]){glow(g,x+w/2,y+h/2,w*.7,h*.7,'#8a8b727a');for(let i=0;i<w*h*4;i++){const xx=x+rand()*w,yy=y+rand()*h;if(rand()<.48)stones(g,xx,yy,.08+rand()*.13,rand);}}
- for(const [x,y]of [[29,18],[34,13],[39,18.8],[56.8,11.8],[69,12.8]]){prop(g,10,x,y,1.1);A.bitmap('props',14,g,x-.5,y-.5,1.1,.6,.7);}
- // Surface pipes link the old boilers and turbine house, with one consistent ground shadow.
- for(const line of [[[63.6,10.3],[65.2,10.2],[65.2,8.9]],[[65.5,9.8],[67.4,9.8],[67.4,10.9]]]){trace(g,line.map(([x,y])=>[x+.06,y+.06]));g.strokeStyle='#1e302948';g.lineWidth=.19;g.stroke();trace(g,line);g.strokeStyle='#5a4633';g.lineWidth=.15;g.stroke();g.strokeStyle='#b2915a';g.lineWidth=.075;g.stroke();g.strokeStyle='#dbc38a59';g.lineWidth=.024;g.stroke();}
- for(const p of zone.props||[])if(isGround(p)){if(['veyrathGrass','veyrathHedge'].includes(p.type))A.meadowProp(g,{...p,type:p.type==='veyrathHedge'?'shrub':'meadowGrass'});else prop(g,STYLE[p.type],p.x,p.y,p.size);}
- // Fine gravel, fallen leaves and broken grass blades bind the larger landscape pieces together.
- for(let i=0;i<5500;i++){const x=rand()*88,y=4.9+rand()*43;if(!W.walkable(zone,{x,y}))continue;g.strokeStyle=i%4?'#c9bc7a4d':'#425c4270';g.lineWidth=.018;g.beginPath();g.moveTo(x,y);g.lineTo(x+(rand()-.5)*.16,y-.04-rand()*.12);g.stroke();if(i%11===0)stones(g,x,y,.025+rand()*.035,rand);}
- const light=g.createLinearGradient(0,0,75,48);light.addColorStop(0,'#e9d7a30d');light.addColorStop(.6,'#bdd4ab00');light.addColorStop(1,'#374f391c');g.fillStyle=light;g.fillRect(0,0,88,48);
- g.restore();cache.set(zone.obstacles,c);return c;
+ const count=mill?4:16;
+ for(let i=0;i<count;i++){
+  c.rotate(TAU/count);
+  if(mill){
+   c.fillStyle='#ffda9688';c.fillRect(-19,33,20,76);
+   beam(-21,29,3,83);beam(-11,30,2,80);
+   for(let j=0;j<10;j++)beam(-21,30+j*8.8,24,2.5);
+   beam(-3,0,6,115);
+   for(const y of [18,32,75,109])bolt(0,y);
+  }else{
+   beam(-2.8,6,5.6,61);beam(-10,61,21,11);
+   bolt(-6,66);bolt(6,66);
+  }
+ }
+ if(!mill){
+  ring(60,11,'#2e180e');ring(60,8,'#824422');ring(64,1.4,'#e59850');ring(56,1.6,'#cc8042');
+  for(let i=0;i<32;i++){c.rotate(TAU/32);bolt(0,60);}
+ }
+ ring(8,12,'#381f12');ring(11,3,'#ce8240');ring(7,3,'#965123');ring(4,2,'#ffcc76');bolt(0,0);
+ rotors.set(mill,canvas);return canvas;
 }
-A.veyrathBackdrop=backdrop;
-function motion(g,zone,now,bounds){if(!ready()||still())return;const phase=now/1000;g.save();g.strokeStyle='#b2e7d036';g.lineWidth=.018;
- for(let i=1;i<zone.canal.length;i++){const [ax,ay]=zone.canal[i-1],[bx,by]=zone.canal[i],len=Math.hypot(bx-ax,by-ay),dx=(bx-ax)/len,dy=(by-ay)/len;for(let t=(phase*.38)%2.1;t<len;t+=2.1){const x=bx-t*dx,y=by-t*dy;if(y<5||bounds&&(x<bounds.x-1||x>bounds.x+bounds.w+1||y<bounds.y-1||y>bounds.y+bounds.h+1))continue;g.beginPath();g.moveTo(x-.15,y);g.quadraticCurveTo(x,y-.025,x+.22,y);g.stroke();}}
- for(const p of zone.pools||[]){const x=p.x+p.w*.5,y=p.y+p.h*.55;if(bounds&&(x<bounds.x-4||x>bounds.x+bounds.w+4||y<bounds.y-3||y>bounds.y+bounds.h+3))continue;const r=(phase*.12+p.x*.1)%1;g.globalAlpha=(1-r)*.24;g.beginPath();g.ellipse(x,y,r*.65+.08,(r*.65+.08)*.35,0,0,TAU);g.stroke();}g.restore();}
+function motion(g,zone,now,bounds){
+ const t=now/1000,sx=zone.width/1698,sy=zone.height/926;
+ const visible=(x,y,r)=>!bounds||((x+r)*sx>bounds.x&&(x-r)*sx<bounds.x+bounds.w&&(y+r)*sy>bounds.y&&(y-r)*sy<bounds.y+bounds.h);
+ g.save();g.scale(sx,sy);
+ for(const mill of [true,false]){
+  const x=mill?178:1362,y=mill?282:166,size=mill?240:160;
+  if(!visible(x,y,size/2))continue;
+  g.save();g.translate(x,y);
+  if(!mill){
+   g.beginPath();g.rect(-80,-80,160,160);g.moveTo(-26,80);g.lineTo(-17,11);g.lineTo(17,11);g.lineTo(26,80);g.closePath();g.clip('evenodd');
+  }
+  g.scale(mill?.94:1,mill?.92:.99);
+  g.rotate(mill?.73+t*.29:-t*.47);
+  const shape=rotor(mill),r=size/2;
+  g.globalAlpha=.38;g.drawImage(shape,4-r,5-r,size,size);
+  g.globalAlpha=1;g.drawImage(shape,-r,-r,size,size);
+  g.restore();
+ }
+ // Upstream glints stop at the underside of each timber deck.
+ if(now&&(!bounds||bounds.x<48&&bounds.x+bounds.w>35)){
+  g.lineWidth=1.15;
+  for(const [x,y,u,v] of [[845,0,845,155],[845,224,840,403],[827,491,807,717],[795,807,767,865],[764,870,720,914]]){
+   for(let i=0;i<9;i++){
+    const a=(i*.111+t*19/(v-y))%1,b=u+(x-u)*a+Math.sin(i*34+y)*11,h=v-(v-y)*a;
+    g.strokeStyle='rgba(189,255,231,'+(.43*Math.sin(a*Math.PI))+')';
+    g.beginPath();g.moveTo(b-6,h);g.quadraticCurveTo(b,h-2,b+5,h);g.stroke();
+   }
+  }
+ }
+ g.restore();
+}
 A.veyrathMotion=motion;
 A.arena=(g,layout,S=60)=>{if(layout.theme!=='veyrath')return originalArena(g,layout,S);if(!A.terrain(g,'mawles',{x:0,y:0,w:20*S,h:12*S},S,.9))return false;g.save();g.fillStyle='#a38a4b35';g.fillRect(0,0,20*S,12*S);A.dirtRoad(g,A.cubicRoad([0,9],[7,7],[11,6],[20,3]),1.5,S,'village');g.restore();return ready();};
-const miniCache=new WeakMap();
-A.minimap=zone=>{if(zone.id!=='veyrath')return originalMini(zone);if(miniCache.has(zone.obstacles))return miniCache.get(zone.obstacles);const b=backdrop(zone);if(!b)return null;const S=10,c=root.document.createElement('canvas');c.width=zone.width*S;c.height=zone.height*S;const g=c.getContext('2d');g.drawImage(b,0,0,c.width,c.height);for(const o of [...zone.obstacles].sort((a,b)=>a.y+(a.h||0)-b.y-(b.h||0)))obstacle(g,o,{S});for(const p of zone.props||[])if(!isGround(p))A.frontierProp(g,p,S);try{const url=c.toDataURL('image/png');miniCache.set(zone.obstacles,url);return url;}catch{return null;}};
-root.RemnantVeyrathArt={ready,pond,prop,backdrop,motion,route,isGround};
+root.RemnantVeyrathArt={ready,pond,prop,motion,isGround};
 })(globalThis);
 
 ;
 /* factory-art.js */
 (function(root){
 'use strict';
-// Strict 90-degree overhead projection: no upright furniture planes or isometric props.
+// Exploration uses painted interiors. Combat still draws its own floor and machinery.
 const A=root.RemnantWorldArt,ID='abandoned-factory',TAU=Math.PI*2;
 const INDEX={factoryWallPanel:0,factoryWall:0,factoryBeam:1,factoryBoiler:2,factoryConsole:3,factorySpiral:4,factoryLift:5,factoryTesla:6,factoryGenerator:7,factoryPipes:8,factoryCabinet:9,factoryLocker:10,factoryCrates:11,factoryPuddle:12,factoryPaper:13,factoryCable:14,factoryLamp:15};
 const image=id=>{const im=globalThis.RemnantTextures.get('world-texture-'+id);return im?.complete&&im.naturalWidth?im:null;};
@@ -17099,8 +17846,8 @@ function floor(g,zone,S=1){const w=zone.width||20,h=zone.height||12;g.save();g.s
  for(const yy of [5.04,7.2])rect(g,0,yy,w,.04,'#bfa55b6b');
  material(g,4,0,0,w,.65,3,.85);material(g,4,0,0,.35,h,2,.75);material(g,4,w-.35,0,.35,h,2,.75);
  const light=g.createRadialGradient(w*.5,h*.5,1,w*.5,h*.5,w*.65);light.addColorStop(0,'#0b182000');light.addColorStop(.7,'#020a1022');light.addColorStop(1,'#02080f88');rect(g,0,0,w,h,light);g.restore();}
-function backdrop(zone={}){return image(zone.factoryControl?'factory-control-interior':zone.factoryDepths?'factory-depths-interior':'factory-interior');}
-const oldObstacle=A.obstacle,oldArena=A.arena,oldMotion=A.arenaMotion,oldMinimap=A.minimap;
+function backdrop(zone={}){return image(zone.backdropKey||'factory-interior');}
+const oldObstacle=A.obstacle,oldArena=A.arena,oldMotion=A.arenaMotion;
 const machinery={factoryBoiler:12,factoryGenerator:12,factoryTesla:13,factoryConsole:14,factoryCabinet:14,factoryCrates:15};
 function obstacle(g,o,options={}){
  if(INDEX[o.type]===undefined)return oldObstacle(g,o,options);
@@ -17112,7 +17859,67 @@ function obstacle(g,o,options={}){
  g.save();g.shadowColor='#01070c44';g.shadowBlur=2;g.shadowOffsetY=1;g.drawImage(im,...r,(o.x+(w-dw)/2)*S,(o.y+(h-dh)/2)*S,dw*S,dh*S);g.restore();return true;
 }
 function glow(g,x,y,r,color,alpha){g.save();g.globalAlpha*=alpha;const grad=g.createRadialGradient(x,y,0,x,y,r);grad.addColorStop(0,color);grad.addColorStop(1,color.slice(0,7)+'00');g.fillStyle=grad;g.fillRect(x-r,y-r,r*2,r*2);g.restore();}
-const anchors=[['steam',9.8,2.8],['steam',16.6,2.8],['spark',48.5,11.1],['tesla',40.8,10.2],['lamp',12.9,.8],['red',47.8,1.2],['lamp',11.5,13.7],['spark',28,19.8],['steam',9.5,9.4],['red',52.7,10.6]];
+// Paint in plate pixels so even narrow streams stay aligned after resizing.
+function interiorMotion(g,zone,t,bounds){
+ const sx=zone.width/1672,sy=zone.height/941;
+ const visible=(x,y,r)=>!bounds||(x+r)*sx>bounds.x&&(x-r)*sx<bounds.x+bounds.w&&(y+r)*sy>bounds.y&&(y-r)*sy<bounds.y+bounds.h;
+ g.save();g.scale(sx,sy);g.globalCompositeOperation='screen';
+ if(zone.factoryControl){
+  if(visible(1120,88,225)){
+   const a=(1+Math.sin(t*2.4))*.5;
+   glow(g,1116,84,180,'#23ecca',.14+.28*a);
+   glow(g,1116,84,65,'#9dfffb',.18+.35*a);
+   g.lineWidth=2;g.strokeStyle='#ffdf9299';g.beginPath();
+   for(let i=0;i<4;i++) {
+    const angle=t*.42+i*TAU/4;
+    g.moveTo(1119+123*Math.cos(angle),83+114*Math.sin(angle));
+    g.ellipse(1119,83,123,114,0,angle,angle+.32);
+   }
+   g.stroke();
+  }
+  if(visible(206,155,100)){
+   for(const x of [159,205,257])for(let j=0;j<7;j++){
+    const a=(t*.23+j/7+x*.13)%1;
+    g.fillStyle='rgba(181,255,174,'+(.64*Math.sin(a*Math.PI))+')';
+    g.beginPath();g.arc(x+Math.cos(j*2+a*9)*10,206-(x-159)*.2-a*64,1+j%3*.65,0,TAU);g.fill();
+   }
+  }
+ }else if(zone.factoryDepths){
+  if(visible(1248,154,104)){
+   g.lineWidth=1.6;g.strokeStyle='#bcfffc96';g.beginPath();
+   for(let i=0;i<12;i++){
+    const a=(t*1.52+i*.371)%1,x=1234+i*2.65,y=111+a*33;
+    g.moveTo(x,y);g.lineTo(x+(i-5)*.55,y+6+5*a);
+   }
+   g.stroke();
+   for(let i=0;i<3;i++){
+    const a=(t*.72+i/3)%1;
+    g.strokeStyle='rgba(171,251,255,'+(.7*(1-a))+')';g.beginPath();
+    g.ellipse(1248,157,17+58*a,4+20*a,.03,0,TAU);g.stroke();
+   }
+  }
+  for(const [start,end] of [[75,134],[217,390],[485,679],[775,902]]){
+   if(!visible(918,(start+end)/2,120))continue;
+   g.lineWidth=1.5;
+   for(let i=0;i<15;i++){
+    const a=(t*45/(end-start)+i*.371)%1,x=920+Math.sin(i*42+start)*54,y=start+a*(end-start);
+    g.strokeStyle='rgba(126,247,221,'+(.6*Math.sin(a*Math.PI))+')';
+    g.beginPath();g.moveTo(x-8,y);g.quadraticCurveTo(x,y+4,x+7,y-1);g.stroke();
+   }
+  }
+ }else{
+  if(visible(1390,400,115))glow(g,1390,404,106,'#50b6ff',.3+.19*Math.sin(t*3.8));
+  for(const x of [380,627,864,1107]){
+   if(!visible(x,151,183))continue;
+   for(let i=0;i<16;i++){
+    const a=(t*.076+i*.363+x*.19)%1;
+    g.fillStyle='rgba(255,225,149,'+(.78*Math.sin(a*Math.PI))+')';
+    g.fillRect(x+Math.sin(i*2.2+t*.32)*54+a*81,68+a*205,1.8,1.8);
+   }
+  }
+ }
+ g.restore();
+}
 const arenaOutlets=new WeakMap();
 function outlets(layout){
  if(!arenaOutlets.has(layout)){
@@ -17121,19 +17928,18 @@ function outlets(layout){
  }
  return arenaOutlets.get(layout);
 }
-function motion(g,zone,now=0,bounds=null,S=1){const t=still()?0:now/1000,points=zone.factoryControl&&zone.factory?root.RemnantFactoryControl.ambient:zone.factoryDepths&&zone.factory?root.RemnantFactoryDepths.ambient:zone.factory?anchors:outlets(zone);g.save();g.scale(S,S);g.lineCap='round';
+function motion(g,zone,now=0,bounds=null,S=1){const t=still()?0:now/1000,points=zone.factory?zone.ambient:outlets(zone);g.save();g.scale(S,S);g.lineCap='round';
  for(let i=0;i<points.length;i++){const [kind,x,y]=points[i];if(bounds&&(x<bounds.x-2||x>bounds.x+bounds.w+2||y<bounds.y-3||y>bounds.y+bounds.h+2))continue;
   if(kind==='steam'){for(let j=0;j<5;j++){const p=(t*.27+j/5+i*.13)%1;g.fillStyle=`rgba(180,204,210,${.065*(1-p)})`;g.beginPath();g.ellipse(x+p*.3+Math.sin(t*.7+j)*.06,y-p*.95,.08+p*.29,.04+p*.14,0,0,TAU);g.fill();}}
   if(kind==='spark'||kind==='tesla'){const pulse=still()?.18:kind==='tesla'?.45+.35*Math.sin(t*3):Math.max(0,Math.sin(t*7+i*11)-.7);if(pulse>0){glow(g,x,y,.5,kind==='tesla'?'#ae83f93b':'#9ed8e837',pulse);g.globalAlpha=.2+pulse*.55;g.strokeStyle=kind==='tesla'?'#c6acff':'#b6eaff';g.lineWidth=.013;for(let k=0;k<3;k++){g.beginPath();g.moveTo(x,y);g.lineTo(x+.07+k*.04,y-.12-k*.04);g.lineTo(x+.18+k*.04,y+.03);g.lineTo(x+.3+k*.04,y-.16);g.stroke();}g.globalAlpha=1;}}
   if(kind==='lamp'||kind==='red'){const pulse=kind==='red'?(still()?.4:.18+.4*(Math.sin(t*2.5+i)>0)):still()?.4:.38+.05*Math.sin(t*7+i);glow(g,x,y,.7,kind==='red'?'#ec492e42':'#f1bf6436',pulse);}
  }
- if(zone.factory){for(let j=0;j<6;j++){g.fillStyle=(still()||Math.sin(t*(1+j*.2)+j)>-.3)?'#9ec5aa77':'#493a32';g.fillRect((zone.factoryControl?30.1:zone.factoryDepths?11.3:42)+j*.32,zone.factoryControl?2.8:zone.factoryDepths?26.8:2.55,.035,.025);}}
+ if(zone.factory&&!still())interiorMotion(g,zone,t,bounds);
  g.restore();}
 A.factoryFloor=(g,z)=>rect(g,0,0,z.width,z.height,'#24343a');A.factoryBackdrop=backdrop;A.factoryMotion=motion;A.isFactoryGround=o=>['factoryPaper','factoryPuddle','factoryCable'].includes(o.type);A.obstacle=obstacle;
 A.arena=(g,layout,S=60)=>{if(layout.theme!=='factory')return oldArena(g,layout,S);if(!image('factory')||!image('factory-surfaces'))return false;floor(g,{width:20,height:12,seed:layout.seed},S);if(layout.factoryDepths){g.save();g.fillStyle=layout.factoryControl?'#0608116b':'#07151e44';g.fillRect(0,0,20*S,12*S);g.restore();}return true;};
 A.arenaMotion=(g,layout,now=0,S=60)=>layout.theme==='factory'?motion(g,layout,now,null,S):oldMotion(g,layout,now,S);
-const minis=new WeakMap();A.minimap=zone=>{if(!zone.factory)return oldMinimap(zone);if(minis.has(zone))return minis.get(zone);const back=backdrop(zone);if(!back||!image('factory'))return null;const c=root.document.createElement('canvas');c.width=zone.width*12;c.height=zone.height*12;const g=c.getContext('2d');g.drawImage(back,0,0,c.width,c.height);for(const o of zone.obstacles)obstacle(g,o,{S:12});minis.set(zone,c);return c;};
-root.RemnantFactoryArt={INDEX,rects:[[4,158,248,94],[293,20,181,232],[516,57,248,195],[772,80,248,172],[7,260,241,248],[260,266,248,242],[516,265,248,243],[772,323,248,185],[4,535,248,229],[260,527,248,237],[516,569,248,195],[772,549,248,215],[4,790,248,230],[261,772,246,248],[516,802,248,218],[772,849,248,171]],floor,backdrop,motion,obstacle,projection:'top-down-90'};
+root.RemnantFactoryArt={INDEX,rects:[[4,158,248,94],[293,20,181,232],[516,57,248,195],[772,80,248,172],[7,260,241,248],[260,266,248,242],[516,265,248,243],[772,323,248,185],[4,535,248,229],[260,527,248,237],[516,569,248,195],[772,549,248,215],[4,790,248,230],[261,772,246,248],[516,802,248,218],[772,849,248,171]],floor,backdrop,motion,obstacle,projection:'three-quarter'};
 })(globalThis);
 
 ;
@@ -18057,26 +18863,24 @@ const SECOND=['depth-orders','depth-checkpoints','depth-scrap','depth-plating','
 Q.CHAINS.factoryInvestigation={ids:FIRST,name:'Bánh Răng Trong Bóng Tối',number:10,minLevel:45};
 Q.CHAINS.factoryDeepSignal={ids:SECOND,name:'Mạch Lệnh Dưới Sắt Rỉ',number:11,minLevel:52};
 const points1=[
- ['factory-entry-ledger','entry-records','Sổ bàn giao công nhân',12,21,'Đọc sổ bàn giao','Các trang cuối nhắc tới một lệnh vận hành khẩn. Không có chữ ký của người tiếp nhận ca.'],
- ['factory-pressure-dial','entry-records','Đồng hồ áp lực chạy ngược',21,9.8,'Đọc kim áp lực','Áp lực vẫn được bơm về tuyến ngầm dù van dẫn ra Veyrath đã khóa.'],
- ['factory-control-mark','entry-records','Bảng điều khiển bị cạy',46,5.3,'Sao lại ký hiệu điều khiển','Một ký hiệu lạ xuất hiện trên cả bảng điều khiển lẫn bản vẽ Maren giao.'],
- ['factory-cut-pump','isolate','Chốt khóa đường bơm',21,9.8,'Lắp chốt khóa bơm','Bơm hồi lưu giảm áp. Nước còn trong đường ống tiếp tục chảy nhưng không còn bị ép về đồng ruộng.'],
- ['factory-cut-core','isolate','Mạch cấp điện cho bơm',38,13.9,'Ngắt mạch bơm phụ','Dụng cụ của Mustafa giữ được mạch cách điện. Ánh sáng trên nhánh cấp cho bơm đã tắt.'],
- ['factory-cut-console','isolate','Khóa điều khiển hồi lưu',46,5.3,'Khóa lệnh hồi lưu','Lệnh hút nước bị vô hiệu ở tầng này. Một tín hiệu vẫn tiếp tục phát xuống tầng dưới.'],
- ['factory-archive-roster','archive','Danh sách thử nghiệm',13,20.8,'Đọc danh sách bị xé','Tên công nhân đã bị thay bằng mã số. Cột nơi chuyển đến chỉ ghi một tầng dưới khu xưởng.'],
- ['factory-archive-orders','archive','Bản lệnh vận hành cuối',33.4,12.5,'Sao lại bản lệnh','Lệnh không dừng khi công nhân sơ tán. Toàn bộ máy được yêu cầu bảo vệ một mạch điều khiển ở sâu hơn.']
+ ['factory-entry-ledger','entry-records','Sổ bàn giao công nhân','Đọc sổ bàn giao','Các trang cuối nhắc tới một lệnh vận hành khẩn. Không có chữ ký của người tiếp nhận ca.'],
+ ['factory-pressure-dial','entry-records','Đồng hồ áp lực chạy ngược','Đọc kim áp lực','Áp lực vẫn được bơm về tuyến ngầm dù van dẫn ra Veyrath đã khóa.'],
+ ['factory-control-mark','entry-records','Bảng điều khiển bị cạy','Sao lại ký hiệu điều khiển','Một ký hiệu lạ xuất hiện trên cả bảng điều khiển lẫn bản vẽ Maren giao.'],
+ ['factory-cut-pump','isolate','Chốt khóa đường bơm','Lắp chốt khóa bơm','Bơm hồi lưu giảm áp. Nước còn trong đường ống tiếp tục chảy nhưng không còn bị ép về đồng ruộng.'],
+ ['factory-cut-core','isolate','Mạch cấp điện cho bơm','Ngắt mạch bơm phụ','Dụng cụ của Mustafa giữ được mạch cách điện. Ánh sáng trên nhánh cấp cho bơm đã tắt.'],
+ ['factory-cut-console','isolate','Khóa điều khiển hồi lưu','Khóa lệnh hồi lưu','Lệnh hút nước bị vô hiệu ở tầng này. Một tín hiệu vẫn tiếp tục phát xuống tầng dưới.'],
+ ['factory-archive-roster','archive','Danh sách thử nghiệm','Đọc danh sách bị xé','Tên công nhân đã bị thay bằng mã số. Cột nơi chuyển đến chỉ ghi một tầng dưới khu xưởng.'],
+ ['factory-archive-orders','archive','Bản lệnh vận hành cuối','Sao lại bản lệnh','Lệnh không dừng khi công nhân sơ tán. Toàn bộ máy được yêu cầu bảo vệ một mạch điều khiển ở sâu hơn.']
 ];
 const points2=[
- ['depth-scrap-entry','depth-survey','Dấu vết máy bị tháo',11.9,18.4,'Kiểm tra vết tháo máy','Linh kiện còn tốt đã bị lấy đi. Những máy phế liệu dùng chính phần khung còn lại để tiếp tục hoạt động.'],
- ['depth-blackout-panel','depth-survey','Bảng điện mất nguồn',17.4,29.5,'Đọc sơ đồ nguồn dự phòng','Nguồn dự phòng không cấp điện cho đèn. Nó chỉ nuôi một đường truyền lệnh ở phía bắc.'],
- ['depth-flooded-trace','depth-survey','Dấu kéo lê trong nước',36.1,9,'Kiểm tra dấu trên sàn','Móng vuốt và dây dẫn cùng để lại vệt trên sàn. Động vật ở đây đã tiếp xúc với nguồn điện trong thời gian dài.'],
- ['depth-loop-terminal','command-traces','Thiết bị phát lệnh lặp',27.2,17.8,'Ghi lại nhịp phát lệnh','Chuỗi lệnh được phát lại theo nhịp cố định. Các máy nguyên sơ chỉ chuyển tiếp, không phải nguồn phát đầu tiên.'],
- ['depth-upper-door-record','command-traces','Bộ ghi bên lối lên tầng trên',42.5,4.5,'Đọc nhật ký khóa tầng trên','Bộ ghi nhắc tới một đơn vị điều khiển siêu việt. Cánh cửa vẫn được giữ riêng với hệ thống của hai tầng dưới.']
+ ['depth-scrap-entry','depth-survey','Dấu vết máy bị tháo','Kiểm tra vết tháo máy','Linh kiện còn tốt đã bị lấy đi. Những máy phế liệu dùng chính phần khung còn lại để tiếp tục hoạt động.'],
+ ['depth-blackout-panel','depth-survey','Bảng điện mất nguồn','Đọc sơ đồ nguồn dự phòng','Nguồn dự phòng không cấp điện cho đèn. Nó chỉ nuôi một đường truyền lệnh ở phía bắc.'],
+ ['depth-flooded-trace','depth-survey','Dấu kéo lê trong nước','Kiểm tra dấu trên sàn','Móng vuốt và dây dẫn cùng để lại vệt trên sàn. Động vật ở đây đã tiếp xúc với nguồn điện trong thời gian dài.'],
+ ['depth-loop-terminal','command-traces','Thiết bị phát lệnh lặp','Ghi lại nhịp phát lệnh','Chuỗi lệnh được phát lại theo nhịp cố định. Các máy nguyên sơ chỉ chuyển tiếp, không phải nguồn phát đầu tiên.'],
+ ['depth-upper-door-record','command-traces','Bộ ghi bên lối lên tầng trên','Đọc nhật ký khóa tầng trên','Bộ ghi nhắc tới một đơn vị điều khiển siêu việt. Cánh cửa vẫn được giữ riêng với hệ thống của hai tầng dưới.']
 ];
-function installPoints(id,rows){W.QUEST_POINTS_BY_ZONE[id]=[...(W.QUEST_POINTS_BY_ZONE[id]||[]),...rows.map(([id,group,name,x,y,action,description])=>({id,group,name,x,y,action,description,landmark:true}))];}
+function installPoints(id,rows){W.QUEST_POINTS_BY_ZONE[id]=[...(W.QUEST_POINTS_BY_ZONE[id]||[]),...rows.map(([key,group,name,action,description])=>({id:key,group,name,...W.ZONES[id].landmarks[key],action,description,landmark:true}))];}
 installPoints(FLOOR1,points1);installPoints(FLOOR2,points2);
-// Reserve the new interaction sites in the original visit as well as every seeded visit.
-Object.assign(W.ZONES[FLOOR1],root.RemnantFactory.generate(0));Object.assign(W.ZONES[FLOOR2],root.RemnantFactoryDepths.generate(0));
 const stages1=[
  {name:'Đường ống không có tên',npcId:'godric',turnInNpcId:'maren',kind:'talk',zoneId:'veyrath',xp:650,relz:450,objective:'Gặp Maren tại Đồng Hoang Veyrath để xác định lối vào nhà máy',intro:'Bản vẽ ngươi mang về có một đường ống đi vào công trình phía bắc Veyrath. Maren từng canh hệ thống nước ấy. Hãy gặp bà ấy trước khi bước vào nhà máy.',readyText:'Ta đã thấy đèn trong đó sáng lại dù công nhân bỏ đi từ lâu. Cửa xưởng vẫn mở, nhưng ta không biết ai còn điều khiển máy.'},
  {name:'Ca trực đã mất',npcId:'maren',kind:'interact',pointGroup:'entry-records',xp:1200,relz:800,objective:'Kiểm tra sổ bàn giao, đồng hồ áp lực và bảng điều khiển tại Nhà Máy tầng 1',intro:'Đọc sổ công nhân, xem đồng hồ bơm và sao lại dấu trên bảng điều khiển. Đừng vội phá máy; ta cần biết chúng đang làm theo lệnh nào.',readyText:'Cùng một ký hiệu trên cả ba nơi. Có kẻ đã đổi lệnh vận hành, rồi giữ nó chạy ngay cả khi mọi người rút đi.'},
@@ -18422,16 +19226,15 @@ side(75,'south-stones','south-bell','Chiếc Chuông Dẫn Đường','volta','a
 const Q=root.RemnantQuests,W=root.RemnantWorld,F1='abandoned-factory',F2='abandoned-factory-depths',F3='abandoned-factory-control';
 const storyPoints={
  [F1]:[
-  {id:'side-worker-letter',group:'side-worker-names',name:'Thư công nhân chưa gửi',x:14.1,y:20.4,action:'Đọc tên trên phong thư',description:'Một lá thư còn kẹp trong sổ kho. Tên người gửi trùng với một mã số trên phiếu điều chuyển.',landmark:true},
-  {id:'side-worker-transfer',group:'side-worker-names',name:'Phiếu điều chuyển bị gạch',x:34.2,y:12.1,action:'Sao lại tên người điều chuyển',description:'Dưới lớp mực gạch vẫn đọc được vài cái tên. Phiếu không ghi nơi họ được chuyển tới.',landmark:true}
+  {id:'side-worker-letter',group:'side-worker-names',name:'Thư công nhân chưa gửi',action:'Đọc tên trên phong thư',description:'Một lá thư còn kẹp trong sổ kho. Tên người gửi trùng với một mã số trên phiếu điều chuyển.',landmark:true},
+  {id:'side-worker-transfer',group:'side-worker-names',name:'Phiếu điều chuyển bị gạch',action:'Sao lại tên người điều chuyển',description:'Dưới lớp mực gạch vẫn đọc được vài cái tên. Phiếu không ghi nơi họ được chuyển tới.',landmark:true}
  ],
  [F2]:[
-  {id:'side-reserve-breaker',group:'side-reserve-power',name:'Cầu dao nguồn đèn bị ngắt',x:17.2,y:27.8,action:'Kiểm tra sơ đồ cầu dao',description:'Nhánh đèn đã bị ngắt khỏi nguồn dự phòng. Một dây dẫn mới nối nguồn đó về đường truyền lệnh.',landmark:true},
-  {id:'side-reserve-conduit',group:'side-reserve-power',name:'Ống dẫn điện bị đổi hướng',x:32.6,y:20.7,action:'Ghi lại hướng dây dẫn',description:'Điện vẫn chạy qua dây dù đèn trong hành lang đã tắt. Dấu cháy cho thấy các Trăn Điện thường cuộn quanh đoạn này.',landmark:true}
+  {id:'side-reserve-breaker',group:'side-reserve-power',name:'Cầu dao nguồn đèn bị ngắt',action:'Kiểm tra sơ đồ cầu dao',description:'Nhánh đèn đã bị ngắt khỏi nguồn dự phòng. Một dây dẫn mới nối nguồn đó về đường truyền lệnh.',landmark:true},
+  {id:'side-reserve-conduit',group:'side-reserve-power',name:'Ống dẫn điện bị đổi hướng',action:'Ghi lại hướng dây dẫn',description:'Điện vẫn chạy qua dây dù đèn trong hành lang đã tắt. Dấu cháy cho thấy các Trăn Điện thường cuộn quanh đoạn này.',landmark:true}
  ]
 };
-for(const [id,points]of Object.entries(storyPoints))W.QUEST_POINTS_BY_ZONE[id]=[...(W.QUEST_POINTS_BY_ZONE[id]||[]),...points];
-Object.assign(W.ZONES[F1],root.RemnantFactory.generate(0));Object.assign(W.ZONES[F2],root.RemnantFactoryDepths.generate(0));
+for(const [id,points]of Object.entries(storyPoints))W.QUEST_POINTS_BY_ZONE[id]=[...(W.QUEST_POINTS_BY_ZONE[id]||[]),...points.map(p=>({...p,...W.ZONES[id].landmarks[p.id]}))];
 const STORIES=[
  {id:'maren-empty-fields',name:'Ruộng vắng tiếng người',npcId:'maren',minLevel:41,stages:[
   {kind:'cull',zoneId:'veyrath',objectives:[{target:'ironBoar',required:4},{target:'ashVulture',required:3}],xp:700,relz:450,
@@ -18563,7 +19366,7 @@ Q.LATE_SIDE_STORIES=STORIES;
 (function(root){
 'use strict';
 const W=root.RemnantWorld,E=root.RemnantEconomy,N=root.RemnantNPCSkills,Q=root.RemnantQuests;
-const npc={id:'justin',name:'Justin',service:'Phụ bản',x:59.3,y:12,icon:'⚙',color:'#d0a160',quote:'Máy bơm vẫn chạy mà kênh lại cạn. Nghe kìa… có thứ gì đang gõ trong đường ống.'};
+const npc={id:'justin',name:'Justin',service:'Phụ bản',...W.VEYRATH_ENTRANCES.justin,icon:'⚙',color:'#d0a160',quote:'Máy bơm vẫn chạy mà kênh lại cạn. Nghe kìa… có thứ gì đang gõ trong đường ống.'};
 W.ZONES.veyrath.npcs.push(npc);
 const boss='metalWarden';
 for(const [id,model,name,role,hp,power,type,range] of [
@@ -19228,6 +20031,12 @@ function halo(type){
  const street=type==='street',lamp=street||type==='village',glass=type==='glass';
  const g=surface(192,192),d=street?1.82:lamp?1.075:1.09;
  g.translate(96,68);g.scale(48,48);
+ if(type==='torch'){
+  glow(g,0,1.15,1.95,.73,'#ffb84798','#ff7e232f');
+  glow(g,0,0,1.69,1.4,'#ff912680','#ff6b153d');
+  glow(g,0,0,.48,.65,'#fff6aaad','#ffad2c61');
+  halos.set(type,g.canvas);return g.canvas;
+ }
  if(type==='towerDoor'){
   // The entrance faces southwest. Keep the light on the arched doors and fan it down the steps.
   glow(g,0,0,1.58,1.39,'#ffca60cb','#fa862970');
@@ -19286,6 +20095,7 @@ function lightSources(scenery){
   const p=item.prop||item.obstacle;
   const add=(x,y,type)=>lights.push({x,y,type,item});
   const windowAt=(u,v,rise,type='window')=>add(p.x+p.w*u,p.y-rise+(p.h+rise)*v,type);
+  if(p.type==='valeTorch')add(p.x,p.y-p.height-.28,'torch');
   if(p.type==='antiqueLamp')add(p.x+.38,p.y-1.82,'street');
   if(p.type==='arragonaLamp')add(p.x,p.y-1.075,'village');
   if(p.type==='chapel'){
@@ -19304,10 +20114,12 @@ function illuminate(g,s,x,y,w,h,t){
  if(!amount)return;
  for(const a of s.lights){
   if(a.x<x-3.5||a.x>x+w+3.5||a.y<y-4.6||a.y>y+h+2.5)continue;
-  const pulse=a.type==='towerCrystal' ? .58+.07*Math.sin(t*3.6) :
+  if(a.type==='torch'&&!s.torchesLit)continue;
+  const pulse=a.type==='torch' ? .89+.09*Math.sin(t*10+a.x)+.02*Math.cos(t*17+a.y) :
+   a.type==='towerCrystal' ? .58+.07*Math.sin(t*3.6) :
    a.type==='beacon' ? .84+.12*Math.sin(t*.96) : .94+.06*Math.sin(t*3.2+a.x);
   g.globalAlpha=amount*(a.item.opacity??1)*pulse;
-  const size=a.type==='towerDoor'?7:a.type==='towerCrystal'?6:a.type==='towerGlass'?3:4;
+  const size=a.type==='torch'?6:a.type==='towerDoor'?7:a.type==='towerCrystal'?6:a.type==='towerGlass'?3:4;
   g.drawImage(halo(a.type),a.x-size/2,a.y-size*68/192,size,size);
  }
  g.globalAlpha=1;
@@ -19429,6 +20241,8 @@ function sync(s,ms){
  s.kind=kind;s.weather=options.weather;s.dayNight=options.dayNight;s.hour=hour(ms);
  const previous=s.sun,sun=daylight(s.dayNight?s.hour:12);
  s.minute=minute;s.sun=sun;
+ // Only the fully dark phase, excluding both twilight transitions.
+ s.torchesLit=sun.hour>=19||sun.hour<5;
  s.mistAmount=s.mistBanks&&s.weather ? Math.min(1,sun.night+.35*sun.sunset) : 0;
  if(!previous||previous.night!==sun.night||previous.sunrise!==sun.sunrise)s.dirty=true;
 }
@@ -19509,17 +20323,16 @@ const routes={
   [COT,14.7,34.3,14.7,34.3,1]
  ],
  arragona:[
-  [FARMER,8.5,23.9,17.3,23.9,.1],
-  [GRANDMA,10.4,16.65,10.4,16.65,0],
-  [WATCH,61.1,25.4,70.3,25.8,.16],
-  [HAWKER,38.7,21.4,44.0,20.6,.19],
-  [PORTER,35,30.6,45.6,28.8,.57],
-  [COURIER,42.4,15.9,47.3,20.8,.84],
-  [PORTER,59.6,16.7,62.1,21.9,.12],
-  [COURIER,52,27.5,57.2,27.3,.7],
-  [HAWKER,66.2,37.4,72.2,36.3,.38],
-  [PORTER,14.8,14.4,21,14.2,.96],
-  [PORTER,14.8,33.4,26.2,33.1,.26]
+  [GRANDMA,12.1,33.1,12.1,33.1,0],
+  [WATCH,56.1,24.8,70.4,24.6,.16],
+  [HAWKER,43.5,18.6,51.7,18.55,.19],
+  [PORTER,32.3,30.3,43.6,27.7,.57],
+  [COURIER,37.6,20.8,44.1,23.7,.84],
+  [PORTER,58,20.2,65.5,17.5,.12],
+  [COURIER,48.5,27.3,56.4,27.3,.7],
+  [HAWKER,57.8,29.9,64.6,29.7,.38],
+  [PORTER,7.9,15.1,16.3,15.1,.96],
+  [PORTER,17.9,34.3,25.8,34.2,.26]
  ],
  'west-relay':[
   [WATCH,5,26.9,11.5,26.8,.18],
@@ -19537,14 +20350,15 @@ const soles=[[126,124,125,124],[254,251,252,251],[380,377,379,378],[508,505,507,
 // A single continuous circuit via both bridges. Distance, not waypoint count,
 // determines speed, so neither child slows down on bends.
 const circuit=[
- [67,23.4],[72.9,23.8],[73.6,26.4],[72.9,27.1],[64,27.0],[61,27],
- [60.5,29.4],[56.8,30.5],[53,30.2],[46,29.4],[35,31.8],[28,33.6],
- [20,33.6],[19.4,28.2],[14,27.7],[8,26.9],[7.2,20.5],[12,18.3],
- [17.9,17.9],[21.4,14.6],[31,14.6],[41.1,14],[42.3,19],[41.8,23.3],
- [44.3,23.4],[46,21.7],[50.5,20],[56.5,19.5],[62,21.9],[67,23.4]
+ [62,24.5],[60,27.1],[53.5,28.7],[39.5,29.4],[33.6,30.5],[29.7,30.9],[29.1,34.1],
+ [24,33.8],[18.5,34.1],[18.4,31.5],[18.3,27.1],[18,23.7],[17.7,20.2],[17.2,15.3],
+ [23,14.95],[27.8,15.3],[28.6,17.8],[30.4,19],[34,21.7],[39,23],
+ [42.8,20],[51.4,19.6],[57.1,20.8],[62,24.5]
 ];
 function villageLife(zone,residents){
  const image=root.RemnantTextures.get('arragona-life');
+ const {left,right,y}=zone.furrow,lengthM=right-left,travel=lengthM/.52;
+ residents.push({resident:true,role:FARMER,startX:left,startY:y,dx:lengthM,dy:0,length:lengthM,travel,half:travel+3.1,phase:.1});
  const legs=[];
  let length=0;
  for(let i=1;i<circuit.length;i++){
@@ -20572,7 +21386,7 @@ function create(bridge){
   const E=root.RemnantEconomy,p=bridge.profile();
   npcDialogue(body,e,[['shop','','Mua bán'],['travel','','Dịch chuyển'],['bind','','Chọn điểm hồi thành'+(p.recallCoachId===e.id?' ✓':'')]],{
    key:'coach-option',role:e.service||'Xa phu',quote:'Đường dài luôn có chuyến xe chờ người lữ hành. Ngươi muốn đi đâu?',
-   extra:`<div class="coach-heading"><p class="coach-home">Điểm hồi thành: <b>${esc(E.recallTarget(p).name)}</b></p><div class="shop-wallet coach-wallet">${E.walletHTML(p.relz)}</div></div>`
+   extra:`<div class="coach-heading"><p class="coach-home">Điểm hồi thành: <b>${E.coachLock(p,E.recallTarget(p))?'???':esc(E.recallTarget(p).name)}</b></p><div class="shop-wallet coach-wallet">${E.walletHTML(p.relz)}</div></div>`
   });
   body.querySelectorAll('[data-coach-option]').forEach(b=>b.onclick=()=>{
    if(b.dataset.coachOption==='shop'){body.parentElement.classList.add('shop-wide');return bridge.shop(body,()=>coach(body,e),closeModal,e.id);}
@@ -20580,7 +21394,26 @@ function create(bridge){
    p.recallCoachId=e.id;persist();bridge.notify('Đã chọn '+e.name+' làm điểm hồi thành.');coach(body,e);
   });
  }
- function coachDestinations(body,e){const E=root.RemnantEconomy,p=bridge.profile();body.innerHTML=`<div class="coach-heading"><div><span class="eyebrow">TRẠM XA PHU</span><h2>Dịch chuyển</h2></div><div class="shop-wallet coach-wallet">${E.walletHTML(p.relz)}</div></div><div class="coach-destinations">${Object.values(W.COACHES).map(to=>{const reason=E.coachTravelReason(p,e.id,to.id),z=W.ZONES[to.zoneId];return `<div class="coach-destination-wrap" ${reason?`tabindex="0" data-tooltip-heading="${esc(to.name)}" data-tooltip="${esc(reason)}"`:''}><button data-coach-destination="${to.id}" ${reason?'disabled':''}><span><b>${esc(to.name)}</b><small>${esc(z.name)} · Lv${z.minLevel||1}${to.id===e.id?' · Bạn đang ở đây':''}</small></span><strong>50 Relz</strong></button></div>`;}).join('')}</div><div class="world-dialog-actions"><button data-coach-back>← Quay lại</button><button data-coach-exit>Thoát</button></div>`;body.querySelector('[data-coach-back]').onclick=()=>coach(body,e);body.querySelector('[data-coach-exit]').onclick=closeModal;body.querySelectorAll('[data-coach-destination]').forEach(b=>b.onclick=()=>travelToCoach(b.dataset.coachDestination,e.id));body.querySelector('button:not(:disabled)')?.focus();}
+ function coachDestinations(body,e){
+  const E=root.RemnantEconomy,p=bridge.profile();
+  const destinations=Object.values(W.COACHES).map(to=>{
+   const locked=E.coachLock(p,to),reason=E.coachTravelReason(p,e.id,to.id);
+   const name=locked?'???':esc(to.name),z=W.ZONES[to.zoneId];
+   const detail=locked?esc(locked):esc(z.name)+' · Lv'+(z.minLevel||1)+(to.id===e.id?' · Bạn đang ở đây':'');
+   const tip=reason?`tabindex="0" data-tooltip-heading="${name}" data-tooltip="${esc(reason)}"`:'';
+   return `<div class="coach-destination-wrap" ${tip}>
+    <button ${locked?'':`data-coach-destination="${to.id}"`} ${reason?'disabled':''}>
+     <span><b>${name}</b><small>${detail}</small></span><strong>${E.COACH_FARE} Relz</strong>
+    </button></div>`;
+  });
+  body.innerHTML=`<div class="coach-heading"><div><span class="eyebrow">TRẠM XA PHU</span><h2>Dịch chuyển</h2></div><div class="shop-wallet coach-wallet">${E.walletHTML(p.relz)}</div></div>
+   <div class="coach-destinations">${destinations.join('')}</div>
+   <div class="world-dialog-actions"><button data-coach-back>← Quay lại</button><button data-coach-exit>Thoát</button></div>`;
+  body.querySelector('[data-coach-back]').onclick=()=>coach(body,e);
+  body.querySelector('[data-coach-exit]').onclick=closeModal;
+  body.querySelectorAll('[data-coach-destination]').forEach(b=>b.onclick=()=>travelToCoach(b.dataset.coachDestination,e.id));
+  body.querySelector('button:not(:disabled)')?.focus();
+ }
  // Only the NPC reached on the map supplies quests and services for this dialogue.
  function npcDialogue(body,npc,services,{role,quote,extra='',key,inside=false}={}){
   const profile=bridge.profile(),overhead=npcOverhead(npc);
@@ -20640,7 +21473,7 @@ function create(bridge){
    state.towerFloor=zone.stage;zone=W.visitZone(state);player={...zone.spawn};
    resetScene();center();persist();render();bridge.notify(zone.subtitle);return;
   }
-  if(e.kind==='mechanism'){triggerDevice(e.id);return;}if(e.kind==='portal'){if(zone.dungeon&&bridge.party?.running)return bridge.party.act('leave');const access=W.zoneAccess(bridge.profile(),e.destination);if(!access.allowed)return bridge.notify(access.reason);if(enterZone(e.destination,{arrivalPortalId:e.arrivalPortalId,arrivalNpcId:e.arrivalNpcId}))bridge.notify('Đã tới '+zone.name+'.');return;}if(e.kind==='resource'){const item=W.collect(state,e.id);if(item){const learned=root.RemnantKitchen.collect(bridge.profile(),zone.id,item.type);root.RemnantSFX?.cue('pickup');persist();bridge.notify(`+${item.amount} ${item.name}${item.extras?.map(extra=>' · +'+extra.amount+' '+extra.name).join('')||''} · ${learned?'Đã ghi thêm một trang vào sổ bếp!':'Đã thêm vào túi đồ.'}`);bridge.inventoryChanged();render();}}else openModal(e);}
+  if(e.kind==='mechanism'){triggerDevice(e.id);return;}if(e.kind==='portal'){if(zone.dungeon&&bridge.party?.running)return bridge.party.act('leave');const access=W.zoneAccess(bridge.profile(),e.destination);if(!access.allowed)return bridge.notify(access.reason);if(enterZone(e.destination,{arrivalPortalId:e.arrivalPortalId,arrivalNpcId:e.arrivalNpcId}))bridge.notify('Đã tới '+zone.name+'.');return;}if(e.kind==='resource'){const item=W.collect(state,e.id,Math.random,bridge.profile());if(item){const learned=root.RemnantKitchen.collect(bridge.profile(),zone.id,item.type);root.RemnantSFX?.cue('pickup');persist();bridge.notify(`+${item.amount} ${item.name}${item.extras?.map(extra=>' · +'+extra.amount+' '+extra.name).join('')||''} · ${learned?'Đã ghi thêm một trang vào sổ bếp!':'Đã thêm vào túi đồ.'}`);bridge.inventoryChanged();render();}}else openModal(e);}
  function go(point){if(bridge.party?.follower)return;if(storyLocked||!ensure()||!visible||!drawer.hidden||!modal.hidden||!mini.hidden)return;if(zone.tomb&&point.y<zone.tombGate)return bridge.notify('Hãy hạ nhóm canh giữ để mở đoạn đường tiếp theo.');const route=W.pathTo(zone,player,point);if(!route)return bridge.notify('Điểm đến bị chặn hoặc không có đường đi.');path=route;destination=null;}
  let dialogueDay;
  function update(dt){
@@ -20744,17 +21577,7 @@ function create(bridge){
   if(zone.id==='west-relay'&&!backdrop)backdrop=art?.westBackdrop();
   if(zone.flow&&!backdrop)backdrop=root.RemnantSewer.backdrop();
   if(zone.factory&&!backdrop){backdrop=art?.factoryBackdrop(zone);if(backdrop)scenery=scenery.filter(item=>!item.prop||!art.isFactoryGround(item.prop));}
-  if(zone.id==='veyrath'&&!backdrop){backdrop=art?.veyrathBackdrop(zone);if(backdrop)scenery=scenery.filter(item=>!item.prop||!art.isVeyrathGroundCover(item.prop));}
-  if(zone.id==='arragona'&&!backdrop)backdrop=art?.arragonaBackdrop(zone);
-  if(zone.id===W.VALE_ID&&!backdrop){
-   backdrop=art?.valeBackdrop(zone);
-   if(backdrop)scenery=scenery.filter(item=>item.obstacle&&item.obstacle.type!=='mountainWall'&&item.obstacle.type!=='valePool');
-  }
   if(zone.tomb&&!backdrop)backdrop=art?.tombBackdrop(zone);
-  if(zone.cave&&!backdrop){
-   backdrop=art?.caveBackdrop(zone);
-   if(backdrop)scenery=[]; // The cached cave bitmap already includes the rocks, pools and crystals.
-  }
   if(!backdrop&&!zone.flow&&!zone.backdropKey)backdrop=art?.outdoorBackdrop(zone);
   if(backdrop){if(!zone.flow&&!zone.backdropKey)backdrop=art.landscapeBackdrop(zone,backdrop);const {width,height}=W.dimensions(zone),sx=backdrop.width/width,sy=backdrop.height/height;g.drawImage(backdrop,camera.x*sx,camera.y*sy,v.w*sx,v.h*sy,camera.x,camera.y,v.w,v.h);}
   else drawGround(v);
@@ -20769,7 +21592,7 @@ function create(bridge){
  function drawGround(v){
   if(zone.factory){art?.factoryFloor(g,zone);return;}
   if(zone.tomb){art?.tombGround(g,zone);return;}
-  if(zone.cave){art?.caveGround(g,{x:camera.x,y:camera.y,w:v.w,h:v.h},zone.obstacles.filter(o=>o.type==='cavePool'),1,zone.deepCave);return;}
+  if(zone.cave){g.fillStyle='#141828';g.fillRect(camera.x,camera.y,v.w,v.h);return;}
   const swamp=zone.id==='taxorr',war=['bolspock','frontier'].includes(zone.id),d=W.dimensions(zone);const grass=swamp?g.createLinearGradient(0,0,d.width,d.height):null;if(grass){grass.addColorStop(0,'#78a452');grass.addColorStop(.48,'#476d43');grass.addColorStop(1,'#183d34');}g.fillStyle=grass||(zone.id==='solgaard'?'#53604c':war?'#303a37':'#344f39');g.fillRect(camera.x,camera.y,v.w,v.h);
   if(!root.RemnantWorldArt?.terrain(g,zone.id,{x:camera.x,y:camera.y,w:v.w,h:v.h}))for(let y=Math.floor(camera.y);y<=camera.y+v.h;y++)for(let x=Math.floor(camera.x);x<=camera.x+v.w;x++){const n=(x*173+y*317)%19;g.fillStyle=zone.id==='solgaard'?['#87917818','#263c3020','#b9b08c18'][n%3]:war?['#b1aaa316','#0f1a2033','#654f431c'][n%3]:['#778d4d22','#172f2424','#9fa26a13'][n%3];if(swamp||war){g.beginPath();g.ellipse(x+.35,y+.3,.2+(n%4)*.06,.1,0,0,Math.PI*2);g.fill();}else g.fillRect(x+.05,y+.08,.82,.72);if(swamp&&n===7){g.fillStyle='#9d62be77';g.beginPath();g.moveTo(x+.12,y+.4);g.bezierCurveTo(x+.04,y+.15,x+.45,y+.25,x+.5,y+.38);g.bezierCurveTo(x+.85,y+.32,x+.7,y+.65,x+.4,y+.55);g.bezierCurveTo(x+.18,y+.7,x+.02,y+.52,x+.12,y+.4);g.fill();}if(swamp&&n===11)oval(x+.4,y+.5,.42,.25,'#244c4966');if(n<5){g.strokeStyle='#99a85c40';g.lineWidth=.025;g.beginPath();g.moveTo(x+.2,y+.6);g.lineTo(x+.15,y+.42);g.stroke();}}
   root.RemnantWorldArt?.frontierGround(g,zone);
@@ -20798,7 +21621,6 @@ function create(bridge){
   }
   if(zone.flow)root.RemnantSewer.overlay(g,zone,now);
   if(zone.factory)art?.factoryMotion(g,zone,now,{x:camera.x,y:camera.y,w:v.w,h:v.h});
-  if(zone.id==='veyrath')art?.veyrathMotion(g,zone,now,{x:camera.x,y:camera.y,w:v.w,h:v.h});
   const actors=sceneEntities.filter(e=>inView(e)&&e.kind!=='portal').map(entity=>({y:entity.y,entity}));
   for(const entity of zone.sentries||[])if(inView(entity))actors.push({y:entity.y,entity});
   if(inView(player))actors.push({y:player.y,player:true});
@@ -20824,10 +21646,11 @@ function create(bridge){
    const opacity=art?.sceneryOpacity(object,standing)??1;
    item.opacity=opacity;
    if(opacity<1){g.save();g.globalAlpha*=opacity;}
-   if(item.prop){if(zone.id==='arragona')art?.arragonaProp(g,item.prop,1,player,now);else art?.frontierProp(g,item.prop);}else drawObstacle(object,now);
+   if(item.prop){if(zone.id==='arragona')art?.arragonaProp(g,item.prop,1,player,now);else art?.frontierProp(g,item.prop);}else drawObstacle(object,still?0:now);
    if(opacity<1)g.restore();
   }
   while(actorIndex<actors.length)drawActor(actors[actorIndex++]);
+  if(zone.id==='veyrath'&&backdrop)art?.veyrathMotion(g,zone,still?0:now,{x:camera.x,y:camera.y,w:v.w,h:v.h});
   if(zone.id==='solgaard'){g.font='.25px "Be Vietnam Pro",sans-serif';g.fillStyle='#e5d6a6';g.textAlign='center';for(const [name,x,y]of [['CỔNG BẮC',36,4],['CỔNG NAM',36,36.5],['CỔNG TÂY',5,19],['CỔNG ĐÔNG',67,19]])g.fillText(name,x,y);}
   if(!weather?.climate&&!zone.factory&&!zone.tomb&&zone.id!=='arragona')art?.atmosphere(g,zone.id,{x:camera.x,y:camera.y,w:v.w,h:v.h},now);
   if(weather)root.RemnantWeather.paint(g,weather,camera,v,now,still);
@@ -20847,7 +21670,7 @@ function create(bridge){
  function drawPortal(e,now){const allowed=W.zoneAccess(bridge.profile(),e.destination).allowed,motion=!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches,t=motion?now/1000:0,color=allowed?e.color:'#a5b2ac',texture=$('#portal-texture');g.save();g.translate(e.x,e.y);oval(0,.06,1.3,.64,'#092a2b88');g.shadowColor=color;g.shadowBlur=allowed?12:3;
   const aura=g.createRadialGradient(0,0,.08,0,0,1.65);aura.addColorStop(0,allowed?'#74eadc55':'#91a6a518');aura.addColorStop(1,'#74eadc00');g.save();g.scale(1,.5);g.fillStyle=aura;g.beginPath();g.arc(0,0,1.65,0,Math.PI*2);g.fill();g.rotate(t*.55);g.globalAlpha=allowed?.9:.28;if(!allowed)g.filter='grayscale(1)';if(texture?.complete&&texture.naturalWidth>0)g.drawImage(texture,-1.6,-1.6,3.2,3.2);else{g.strokeStyle=color;g.lineWidth=.075;for(let arm=0;arm<3;arm++){g.beginPath();for(let j=0;j<=40;j++){const a=arm*Math.PI*2/3+j*.11,r=.12+j*.026;j?g.lineTo(Math.cos(a)*r,Math.sin(a)*r):g.moveTo(Math.cos(a)*r,Math.sin(a)*r);}g.stroke();}}g.restore();
   g.strokeStyle=color;g.lineWidth=.035;for(let i=0;i<5;i++){const age=(t*.24+i/5)%1,a=t*(i%2?-.9:1.2)+i*2.4,r=.62+age*.9;g.globalAlpha=(allowed?.5:.2)*(1-age);g.beginPath();g.ellipse(0,-.07-(1-age)*.12,r,r*.42,0,a,a+.75);g.stroke();const x=Math.cos(a+.75)*r,y=Math.sin(a+.75)*r*.42-.1;oval(x,y,.025,.018,color);}g.globalAlpha=allowed?.7:.28;g.lineWidth=.02;g.beginPath();g.ellipse(0,.03,1.22, .59,0,t*.18,t*.18+Math.PI*1.6);g.stroke();g.restore();}
- function drawObstacle(o,now=0){if(root.RemnantWorldArt?.obstacle(g,o,{zoneId:zone.id,viewer:player,landmarks:zone.portals||[],now}))return;if(o.type==='rock'){root.RemnantArenas.drawBoulder(g,o.x,o.y,1,o.r);return;}if(['deadTree','deadTrunk'].includes(o.type)){root.RemnantArenas.drawDeadTree(g,o.x,o.y,1,o.type==='deadTrunk');return;}if(o.r){oval(o.x+.2,o.y+.2,o.r+1,.45,'#10261b70');g.fillStyle='#594b34';g.fillRect(o.x-.12,o.y-1,.24,1.1);oval(o.x,o.y-1.1,o.r+1,o.r+.6,['#294c34','#3e603b','#4c6a42'][o.variant]);oval(o.x-.2,o.y-1.45,o.r+.45,.5,'#6f835241');return;}const {x,y,w,h}=o;g.fillStyle='#152b2360';g.fillRect(x+.25,y+.25,w+.2,h+.2);g.fillStyle=o.type==='ruin'?'#777966':'#8b8b73';g.fillRect(x,y,w,h);if(o.type==='ruin'){g.fillStyle='#505e49';g.fillRect(x+.3,y+.3,w-.6,h-.6);g.fillStyle='#a89978';for(let i=0;i<8;i++)g.fillRect(x+.35+(i*.63)%(w-.7),y+.5+(i*.47)%(h-.8),.24,.16);g.fillStyle='#b0a68a';g.fillRect(x,y-.2,w,.3);g.fillRect(x,y,.3,h*.7);g.strokeStyle='#655b47';g.lineWidth=.03;for(let yy=y+.25;yy<y+h*.7;yy+=.3){g.beginPath();g.moveTo(x,yy);g.lineTo(x+.3,yy);g.stroke();}for(let xx=x+.45;xx<x+w;xx+=.45){g.beginPath();g.moveTo(xx,y-.2);g.lineTo(xx,y+.1);g.stroke();}}else{g.fillStyle='#c0b394';g.fillRect(x,y-.15,w,.22);g.strokeStyle='#585e4a';g.lineWidth=.035;for(let yy=y+.4;yy<y+h;yy+=.4){g.beginPath();g.moveTo(x,yy);g.lineTo(x+w,yy);g.stroke();}if(o.type==='tower'){g.fillStyle='#454f40';g.fillRect(x+.5,y+.5,w-1,h-1);g.fillStyle='#d2bd8e';for(let i=0;i<4;i++)g.fillRect(x+i*.7,y-.3,.4,.45);}}}
+ function drawObstacle(o,now=0){if(root.RemnantWorldArt?.obstacle(g,o,{zoneId:zone.id,viewer:player,landmarks:zone.portals||[],now,torchesLit:weather?.torchesLit}))return;if(o.type==='rock'){root.RemnantArenas.drawBoulder(g,o.x,o.y,1,o.r);return;}if(['deadTree','deadTrunk'].includes(o.type)){root.RemnantArenas.drawDeadTree(g,o.x,o.y,1,o.type==='deadTrunk');return;}if(o.r){oval(o.x+.2,o.y+.2,o.r+1,.45,'#10261b70');g.fillStyle='#594b34';g.fillRect(o.x-.12,o.y-1,.24,1.1);oval(o.x,o.y-1.1,o.r+1,o.r+.6,['#294c34','#3e603b','#4c6a42'][o.variant]);oval(o.x-.2,o.y-1.45,o.r+.45,.5,'#6f835241');return;}const {x,y,w,h}=o;g.fillStyle='#152b2360';g.fillRect(x+.25,y+.25,w+.2,h+.2);g.fillStyle=o.type==='ruin'?'#777966':'#8b8b73';g.fillRect(x,y,w,h);if(o.type==='ruin'){g.fillStyle='#505e49';g.fillRect(x+.3,y+.3,w-.6,h-.6);g.fillStyle='#a89978';for(let i=0;i<8;i++)g.fillRect(x+.35+(i*.63)%(w-.7),y+.5+(i*.47)%(h-.8),.24,.16);g.fillStyle='#b0a68a';g.fillRect(x,y-.2,w,.3);g.fillRect(x,y,.3,h*.7);g.strokeStyle='#655b47';g.lineWidth=.03;for(let yy=y+.25;yy<y+h*.7;yy+=.3){g.beginPath();g.moveTo(x,yy);g.lineTo(x+.3,yy);g.stroke();}for(let xx=x+.45;xx<x+w;xx+=.45){g.beginPath();g.moveTo(xx,y-.2);g.lineTo(xx,y+.1);g.stroke();}}else{g.fillStyle='#c0b394';g.fillRect(x,y-.15,w,.22);g.strokeStyle='#585e4a';g.lineWidth=.035;for(let yy=y+.4;yy<y+h;yy+=.4){g.beginPath();g.moveTo(x,yy);g.lineTo(x+w,yy);g.stroke();}if(o.type==='tower'){g.fillStyle='#454f40';g.fillRect(x+.5,y+.5,w-1,h-1);g.fillStyle='#d2bd8e';for(let i=0;i<4;i++)g.fillRect(x+i*.7,y-.3,.4,.45);}}}
  function drawPerson(p,color,isPlayer=false,now=performance.now()){if(root.RemnantActors){const actor=isPlayer?{...p,classId:bridge.profile().classId,gender:bridge.profile().gender,hp:1,walk:path.length?walking:0,fxStride:walking,fxRear:player.fxRear,fxFacing:player.fxFacing||1}:{...p,kind:'npc',hp:1};if(isPlayer)root.RemnantActors.indicator(g,actor,p.x,p.y,1.65,now,{selected:false});if(root.RemnantActors.draw(g,actor,p.x,p.y,1.65*root.RemnantActors.heightFor(actor),now))return;}oval(p.x,p.y+.12,.38,.17,'#10261a88');if(isPlayer){g.strokeStyle='#e5d28f';g.lineWidth=.055;g.beginPath();g.ellipse(p.x,p.y+.12,.45,.23,0,0,Math.PI*2);g.stroke();}g.fillStyle='#28392c';g.fillRect(p.x-.2,p.y-.25,.15,.35+(isPlayer&&path.length?Math.sin(walking)*.1:0));g.fillRect(p.x+.08,p.y-.25,.15,.35-(isPlayer&&path.length?Math.sin(walking)*.1:0));g.fillStyle=color;g.beginPath();g.moveTo(p.x-.27,p.y-.85);g.lineTo(p.x+.27,p.y-.85);g.lineTo(p.x+.36,p.y-.18);g.lineTo(p.x-.36,p.y-.18);g.fill();oval(p.x,p.y-1,.2,.23,'#d4bc91');g.fillStyle=color;g.fillRect(p.x-.22,p.y-1.2,.44,.12);}
  function encounterActor(encounter,hp){
   const foeType=encounter.members[0].type,foe=W.FOES[foeType];
@@ -27967,7 +28790,7 @@ root.RemnantBossField={create,advance,touch,death,multiplier,priority,draw,drawS
 ;
 /* balance-defaults.js */
 // Generated by scripts/import-balance.mjs from the public balance RPC.
-globalThis.RemnantBalanceDefaults={revision:307,values:{
+globalThis.RemnantBalanceDefaults={revision:354,values:{
  "c/anastasia":{"base.agility":9,"base.critDamage":115,"base.energy":25,"base.internalEnergy":2,"growth.energy":1.25,"growth.health":8.42,"growth.innerPower":2.96,"growth.internalEnergy":0.24},
  "c/anastasia/anastasia-burden/1":{"cost":30},
  "c/anastasia/anastasia-burden/2":{"cost":31},
@@ -27976,13 +28799,13 @@ globalThis.RemnantBalanceDefaults={revision:307,values:{
  "c/anastasia/anastasia-burden/5":{"cost":34},
  "c/anastasia/anastasia-burden/6":{"cost":35},
  "c/anastasia/anastasia-burden/7":{"cost":36},
- "c/anastasia/anastasia-chaos/1":{"cost":42},
- "c/anastasia/anastasia-chaos/2":{"cost":43},
- "c/anastasia/anastasia-chaos/3":{"cost":44},
- "c/anastasia/anastasia-chaos/4":{"cost":45},
- "c/anastasia/anastasia-chaos/5":{"cost":46},
- "c/anastasia/anastasia-chaos/6":{"cost":47},
- "c/anastasia/anastasia-chaos/7":{"cost":48},
+ "c/anastasia/anastasia-chaos/1":{"cost":26},
+ "c/anastasia/anastasia-chaos/2":{"cost":27},
+ "c/anastasia/anastasia-chaos/3":{"cost":28},
+ "c/anastasia/anastasia-chaos/4":{"cost":29},
+ "c/anastasia/anastasia-chaos/5":{"cost":30},
+ "c/anastasia/anastasia-chaos/6":{"cost":31},
+ "c/anastasia/anastasia-chaos/7":{"cost":32},
  "c/anastasia/anastasia-charm/1":{"cost":15},
  "c/anastasia/anastasia-charm/2":{"cost":16},
  "c/anastasia/anastasia-charm/3":{"cost":17},
@@ -27995,13 +28818,13 @@ globalThis.RemnantBalanceDefaults={revision:307,values:{
  "c/anastasia/anastasia-lock/5":{"cost":14},
  "c/anastasia/anastasia-lock/6":{"cost":15},
  "c/anastasia/anastasia-lock/7":{"cost":16},
- "c/anastasia/anastasia-memory/1":{"cost":57},
- "c/anastasia/anastasia-memory/2":{"cost":58},
- "c/anastasia/anastasia-memory/3":{"cost":59},
- "c/anastasia/anastasia-memory/4":{"cost":60},
- "c/anastasia/anastasia-memory/5":{"cost":61},
- "c/anastasia/anastasia-memory/6":{"cost":62},
- "c/anastasia/anastasia-memory/7":{"cost":63},
+ "c/anastasia/anastasia-memory/1":{"cost":40},
+ "c/anastasia/anastasia-memory/2":{"cost":41},
+ "c/anastasia/anastasia-memory/3":{"cost":42},
+ "c/anastasia/anastasia-memory/4":{"cost":43},
+ "c/anastasia/anastasia-memory/5":{"cost":44},
+ "c/anastasia/anastasia-memory/6":{"cost":45},
+ "c/anastasia/anastasia-memory/7":{"cost":46},
  "c/anastasia/anastasia-nightmare/1":{"cost":30},
  "c/anastasia/anastasia-nightmare/2":{"cost":31},
  "c/anastasia/anastasia-nightmare/3":{"cost":32},
@@ -28016,27 +28839,27 @@ globalThis.RemnantBalanceDefaults={revision:307,values:{
  "c/anastasia/anastasia-prison/5":{"cost":27},
  "c/anastasia/anastasia-prison/6":{"cost":28},
  "c/anastasia/anastasia-prison/7":{"cost":29},
- "c/anastasia/anastasia-push/1":{"cost":26},
- "c/anastasia/anastasia-push/2":{"cost":27},
- "c/anastasia/anastasia-push/3":{"cost":28},
- "c/anastasia/anastasia-push/4":{"cost":29},
- "c/anastasia/anastasia-push/5":{"cost":30},
- "c/anastasia/anastasia-push/6":{"cost":31},
- "c/anastasia/anastasia-push/7":{"cost":32},
- "c/anastasia/anastasia-speech/1":{"cost":48},
- "c/anastasia/anastasia-speech/2":{"cost":49},
- "c/anastasia/anastasia-speech/3":{"cost":50},
- "c/anastasia/anastasia-speech/4":{"cost":51},
- "c/anastasia/anastasia-speech/5":{"cost":52},
- "c/anastasia/anastasia-speech/6":{"cost":53},
- "c/anastasia/anastasia-speech/7":{"cost":54},
- "c/anastasia/anastasia-surrogate/1":{"cost":66},
- "c/anastasia/anastasia-surrogate/2":{"cost":67},
- "c/anastasia/anastasia-surrogate/3":{"cost":68},
- "c/anastasia/anastasia-surrogate/4":{"cost":69},
- "c/anastasia/anastasia-surrogate/5":{"cost":70},
- "c/anastasia/anastasia-surrogate/6":{"cost":71},
- "c/anastasia/anastasia-surrogate/7":{"cost":72},
+ "c/anastasia/anastasia-push/1":{"cost":17},
+ "c/anastasia/anastasia-push/2":{"cost":18},
+ "c/anastasia/anastasia-push/3":{"cost":19},
+ "c/anastasia/anastasia-push/4":{"cost":20},
+ "c/anastasia/anastasia-push/5":{"cost":21},
+ "c/anastasia/anastasia-push/6":{"cost":22},
+ "c/anastasia/anastasia-push/7":{"cost":23},
+ "c/anastasia/anastasia-speech/1":{"cost":31},
+ "c/anastasia/anastasia-speech/2":{"cost":32},
+ "c/anastasia/anastasia-speech/3":{"cost":33},
+ "c/anastasia/anastasia-speech/4":{"cost":34},
+ "c/anastasia/anastasia-speech/5":{"cost":35},
+ "c/anastasia/anastasia-speech/6":{"cost":36},
+ "c/anastasia/anastasia-speech/7":{"cost":37},
+ "c/anastasia/anastasia-surrogate/1":{"cost":59},
+ "c/anastasia/anastasia-surrogate/2":{"cost":60},
+ "c/anastasia/anastasia-surrogate/3":{"cost":61},
+ "c/anastasia/anastasia-surrogate/4":{"cost":62},
+ "c/anastasia/anastasia-surrogate/5":{"cost":63},
+ "c/anastasia/anastasia-surrogate/6":{"cost":64},
+ "c/anastasia/anastasia-surrogate/7":{"cost":65},
  "c/anastasia/anastasia-veil/1":{"cost":25},
  "c/anastasia/anastasia-veil/2":{"cost":26},
  "c/anastasia/anastasia-veil/3":{"cost":27},
@@ -28044,8 +28867,179 @@ globalThis.RemnantBalanceDefaults={revision:307,values:{
  "c/anastasia/anastasia-veil/5":{"cost":29},
  "c/anastasia/anastasia-veil/6":{"cost":30},
  "c/anastasia/anastasia-veil/7":{"cost":31},
- "c/bruno":{"base.critChance":12.5,"base.critDamage":127.5,"base.energy":20,"base.internalEnergy":1.8,"growth.armor":1.28,"growth.energy":1.15,"growth.health":8.195,"growth.internalEnergy":0.185,"growth.magicResist":1.28,"growth.strength":3.048},
- "c/carlia":{"base.critDamage":115,"base.energy":27,"base.health":67,"base.internalEnergy":2,"growth.energy":0.27,"growth.health":8.4,"growth.innerPower":2.525,"growth.internalEnergy":0.24,"growth.magicResist":2.12},
+ "c/bruno":{"base.critChance":12.5,"base.critDamage":127.5,"base.energy":20,"base.internalEnergy":1.9,"growth.armor":1.28,"growth.energy":1.15,"growth.health":8.195,"growth.internalEnergy":0.198,"growth.magicResist":1.28,"growth.strength":3.069},
+ "c/bruno/bruno-challenge/1":{"cost":12},
+ "c/bruno/bruno-challenge/2":{"cost":12},
+ "c/bruno/bruno-challenge/3":{"cost":13},
+ "c/bruno/bruno-challenge/4":{"cost":13},
+ "c/bruno/bruno-challenge/5":{"cost":14},
+ "c/bruno/bruno-challenge/6":{"cost":14},
+ "c/bruno/bruno-disarm/1":{"cost":13},
+ "c/bruno/bruno-disarm/2":{"cost":13},
+ "c/bruno/bruno-disarm/3":{"cost":14},
+ "c/bruno/bruno-disarm/4":{"cost":14},
+ "c/bruno/bruno-disarm/5":{"cost":15},
+ "c/bruno/bruno-disarm/6":{"cost":15},
+ "c/bruno/bruno-disarm/7":{"cost":16},
+ "c/bruno/bruno-escape/1":{"cost":22},
+ "c/bruno/bruno-escape/2":{"cost":22},
+ "c/bruno/bruno-escape/3":{"cost":23},
+ "c/bruno/bruno-escape/4":{"cost":23},
+ "c/bruno/bruno-escape/5":{"cost":24},
+ "c/bruno/bruno-escape/6":{"cost":24},
+ "c/bruno/bruno-escape/7":{"cost":25},
+ "c/bruno/bruno-feint/1":{"cost":37},
+ "c/bruno/bruno-feint/2":{"cost":37},
+ "c/bruno/bruno-feint/3":{"cost":38},
+ "c/bruno/bruno-feint/4":{"cost":38},
+ "c/bruno/bruno-feint/5":{"cost":39},
+ "c/bruno/bruno-feint/6":{"cost":39},
+ "c/bruno/bruno-feint/7":{"cost":40},
+ "c/bruno/bruno-flank/3":{"cost":11},
+ "c/bruno/bruno-flank/4":{"cost":11},
+ "c/bruno/bruno-flank/5":{"cost":12},
+ "c/bruno/bruno-flank/6":{"cost":12},
+ "c/bruno/bruno-flank/7":{"cost":13},
+ "c/bruno/bruno-heist/1":{"cost":17},
+ "c/bruno/bruno-heist/2":{"cost":17},
+ "c/bruno/bruno-heist/3":{"cost":18},
+ "c/bruno/bruno-heist/4":{"cost":18},
+ "c/bruno/bruno-heist/5":{"cost":19},
+ "c/bruno/bruno-heist/6":{"cost":19},
+ "c/bruno/bruno-heist/7":{"cost":20},
+ "c/bruno/bruno-hook/1":{"cost":18,"physical.max.strength":0.975,"physical.min.strength":0.85},
+ "c/bruno/bruno-hook/2":{"cost":19,"physical.max.strength":0.975,"physical.min.strength":0.85},
+ "c/bruno/bruno-hook/3":{"cost":20,"physical.max.strength":0.975,"physical.min.strength":0.85},
+ "c/bruno/bruno-hook/4":{"cost":21,"physical.max.strength":0.975,"physical.min.strength":0.85},
+ "c/bruno/bruno-hook/5":{"cost":22,"physical.max.strength":0.975,"physical.min.strength":0.85},
+ "c/bruno/bruno-hook/6":{"cost":23,"physical.max.strength":0.975,"physical.min.strength":0.85},
+ "c/bruno/bruno-hook/7":{"cost":24,"physical.max.strength":0.975,"physical.min.strength":0.85},
+ "c/bruno/bruno-opening/5":{"passive.brunoOpening":1.18},
+ "c/bruno/bruno-pressure/1":{"passive.brunoPressure.accuracy":6,"passive.brunoPressure.chance":30},
+ "c/bruno/bruno-pressure/2":{"passive.brunoPressure.accuracy":8,"passive.brunoPressure.chance":32.5},
+ "c/bruno/bruno-pressure/4":{"passive.brunoPressure.accuracy":12,"passive.brunoPressure.chance":37.5},
+ "c/bruno/bruno-pressure/5":{"passive.brunoPressure.accuracy":14,"passive.brunoPressure.chance":40},
+ "c/bruno/bruno-pressure/6":{"passive.brunoPressure.accuracy":16,"passive.brunoPressure.chance":42.5},
+ "c/bruno/bruno-pressure/7":{"passive.brunoPressure.accuracy":18,"passive.brunoPressure.chance":45},
+ "c/bruno/bruno-riposte/1":{"buffs.0.penetration":15,"cost":55},
+ "c/bruno/bruno-riposte/2":{"buffs.0.penetration":17.5,"cost":56},
+ "c/bruno/bruno-riposte/3":{"buffs.0.penetration":20,"cost":57},
+ "c/bruno/bruno-riposte/4":{"buffs.0.penetration":22.5,"cost":58},
+ "c/bruno/bruno-riposte/5":{"buffs.0.penetration":25,"cost":59},
+ "c/bruno/bruno-riposte/6":{"buffs.0.penetration":27.5,"cost":60},
+ "c/bruno/bruno-riposte/7":{"buffs.0.penetration":30,"cost":61},
+ "c/bruno/bruno-shatter/1":{"cost":43},
+ "c/bruno/bruno-shatter/2":{"cost":43},
+ "c/bruno/bruno-shatter/3":{"cost":44},
+ "c/bruno/bruno-shatter/4":{"cost":44},
+ "c/bruno/bruno-shatter/5":{"cost":45},
+ "c/bruno/bruno-shatter/6":{"cost":45},
+ "c/bruno/bruno-shatter/7":{"cost":46},
+ "c/bruno/bruno-siphon/1":{"cost":27},
+ "c/bruno/bruno-siphon/2":{"cost":27},
+ "c/bruno/bruno-siphon/3":{"cost":28},
+ "c/bruno/bruno-siphon/4":{"cost":28},
+ "c/bruno/bruno-siphon/5":{"cost":29},
+ "c/bruno/bruno-siphon/6":{"cost":29},
+ "c/bruno/bruno-siphon/7":{"cost":30},
+ "c/bruno/bruno-taunt/1":{"aura.chance":70,"aura.killPower":0.08,"aura.missingRatio":0.08,"cost":39},
+ "c/bruno/bruno-taunt/2":{"aura.chance":75,"aura.killPower":0.085,"aura.missingRatio":0.085,"cost":39},
+ "c/bruno/bruno-taunt/3":{"aura.chance":80,"aura.killPower":0.09,"aura.missingRatio":0.09,"cost":40},
+ "c/bruno/bruno-taunt/4":{"aura.chance":85,"aura.killPower":0.095,"aura.missingRatio":0.095,"cost":40},
+ "c/bruno/bruno-taunt/5":{"aura.chance":90,"aura.missingRatio":0.1,"cost":41},
+ "c/bruno/bruno-taunt/6":{"aura.chance":95,"aura.killPower":0.105,"aura.missingRatio":0.105,"cost":41},
+ "c/bruno/bruno-taunt/7":{"aura.killPower":0.11,"cost":42},
+ "c/carlia":{"base.critDamage":115,"base.energy":27,"base.health":67,"base.internalEnergy":2,"growth.energy":1.27,"growth.health":8.4,"growth.innerPower":2.525,"growth.internalEnergy":0.24,"growth.magicResist":2.12},
+ "c/carlia/carlia-coda/1":{"cost":65},
+ "c/carlia/carlia-coda/2":{"cost":66},
+ "c/carlia/carlia-coda/3":{"cost":67},
+ "c/carlia/carlia-coda/4":{"cost":68},
+ "c/carlia/carlia-coda/5":{"cost":69},
+ "c/carlia/carlia-coda/6":{"cost":70},
+ "c/carlia/carlia-coda/7":{"cost":71},
+ "c/carlia/carlia-concerto/1":{"cost":16},
+ "c/carlia/carlia-concerto/2":{"cost":17},
+ "c/carlia/carlia-concerto/3":{"cost":18},
+ "c/carlia/carlia-concerto/4":{"cost":19},
+ "c/carlia/carlia-concerto/5":{"cost":20},
+ "c/carlia/carlia-concerto/6":{"cost":21},
+ "c/carlia/carlia-concerto/7":{"cost":22},
+ "c/carlia/carlia-courage/1":{"cost":15},
+ "c/carlia/carlia-courage/2":{"buffs.0.power":0.11,"cost":16},
+ "c/carlia/carlia-courage/3":{"buffs.0.power":0.12,"cost":17},
+ "c/carlia/carlia-courage/4":{"buffs.0.power":0.13,"cost":18},
+ "c/carlia/carlia-courage/5":{"buffs.0.power":0.14,"cost":19},
+ "c/carlia/carlia-courage/6":{"buffs.0.power":0.15,"cost":20},
+ "c/carlia/carlia-courage/7":{"buffs.0.power":0.16,"cost":21},
+ "c/carlia/carlia-delay/1":{"carliaDelay.innerPower":0.15,"cost":34},
+ "c/carlia/carlia-delay/2":{"carliaDelay.innerPower":0.175,"cost":35},
+ "c/carlia/carlia-delay/3":{"carliaDelay.innerPower":0.2,"cost":36},
+ "c/carlia/carlia-delay/4":{"carliaDelay.innerPower":0.225,"cost":37},
+ "c/carlia/carlia-delay/5":{"carliaDelay.innerPower":0.25,"cost":38},
+ "c/carlia/carlia-delay/6":{"carliaDelay.innerPower":0.275,"cost":39},
+ "c/carlia/carlia-delay/7":{"carliaDelay.innerPower":0.3,"cost":40},
+ "c/carlia/carlia-dissonance/1":{"cost":9},
+ "c/carlia/carlia-dissonance/2":{"cost":10},
+ "c/carlia/carlia-dissonance/3":{"cost":11},
+ "c/carlia/carlia-dissonance/4":{"cost":12},
+ "c/carlia/carlia-dissonance/5":{"cost":13},
+ "c/carlia/carlia-dissonance/6":{"cost":14},
+ "c/carlia/carlia-dissonance/7":{"cost":15},
+ "c/carlia/carlia-duet/1":{"cost":55},
+ "c/carlia/carlia-duet/2":{"cost":56},
+ "c/carlia/carlia-duet/3":{"cost":57},
+ "c/carlia/carlia-duet/4":{"cost":58},
+ "c/carlia/carlia-duet/5":{"cost":59},
+ "c/carlia/carlia-duet/6":{"cost":60},
+ "c/carlia/carlia-duet/7":{"cost":61},
+ "c/carlia/carlia-echo/1":{"passive.supportOutput":0.04},
+ "c/carlia/carlia-echo/2":{"passive.supportOutput":0.07},
+ "c/carlia/carlia-echo/3":{"passive.supportOutput":0.1},
+ "c/carlia/carlia-echo/4":{"passive.supportOutput":0.13},
+ "c/carlia/carlia-echo/5":{"passive.supportOutput":0.16},
+ "c/carlia/carlia-echo/6":{"passive.supportOutput":0.19},
+ "c/carlia/carlia-echo/7":{"passive.supportOutput":0.22},
+ "c/carlia/carlia-guidance/1":{"cost":47},
+ "c/carlia/carlia-guidance/2":{"cost":48},
+ "c/carlia/carlia-guidance/3":{"cost":49},
+ "c/carlia/carlia-guidance/4":{"cost":50},
+ "c/carlia/carlia-guidance/5":{"cost":51},
+ "c/carlia/carlia-guidance/6":{"cost":52},
+ "c/carlia/carlia-guidance/7":{"cost":53},
+ "c/carlia/carlia-lifeline/1":{"buffs.0.ratio":0.08,"cost":27},
+ "c/carlia/carlia-lifeline/2":{"buffs.0.flat":12,"buffs.0.ratio":0.09,"cost":28},
+ "c/carlia/carlia-lifeline/3":{"buffs.0.flat":16,"buffs.0.ratio":0.1,"cost":29},
+ "c/carlia/carlia-lifeline/4":{"buffs.0.flat":20,"buffs.0.ratio":0.11,"cost":30},
+ "c/carlia/carlia-lifeline/5":{"buffs.0.flat":24,"buffs.0.ratio":0.12,"cost":31},
+ "c/carlia/carlia-lifeline/6":{"buffs.0.flat":28,"buffs.0.ratio":0.13,"cost":32},
+ "c/carlia/carlia-lifeline/7":{"buffs.0.flat":32,"buffs.0.ratio":0.14,"cost":33},
+ "c/carlia/carlia-resonance/1":{"cost":25},
+ "c/carlia/carlia-resonance/2":{"cost":26},
+ "c/carlia/carlia-resonance/3":{"cost":27},
+ "c/carlia/carlia-resonance/4":{"cost":28},
+ "c/carlia/carlia-resonance/5":{"cost":29},
+ "c/carlia/carlia-resonance/6":{"cost":30},
+ "c/carlia/carlia-resonance/7":{"cost":31},
+ "c/carlia/carlia-serenity/1":{"cost":18},
+ "c/carlia/carlia-serenity/2":{"cost":19},
+ "c/carlia/carlia-serenity/4":{"cost":21},
+ "c/carlia/carlia-serenity/5":{"cost":22},
+ "c/carlia/carlia-serenity/6":{"cost":23},
+ "c/carlia/carlia-serenity/7":{"cost":24},
+ "c/carlia/carlia-shelter/1":{"cost":20},
+ "c/carlia/carlia-shelter/2":{"cost":21},
+ "c/carlia/carlia-shelter/3":{"cost":22},
+ "c/carlia/carlia-shelter/4":{"cost":23},
+ "c/carlia/carlia-shelter/5":{"cost":24},
+ "c/carlia/carlia-shelter/6":{"cost":25},
+ "c/carlia/carlia-shelter/7":{"cost":26},
+ "c/carlia/carlia-tuning/1":{"carliaTuning.penetration":5,"cost":35},
+ "c/carlia/carlia-tuning/2":{"carliaTuning.penetration":7.5,"cost":36},
+ "c/carlia/carlia-tuning/3":{"carliaTuning.penetration":10,"cost":37},
+ "c/carlia/carlia-tuning/4":{"carliaTuning.penetration":12.5,"cost":38},
+ "c/carlia/carlia-tuning/5":{"carliaTuning.penetration":15,"cost":39},
+ "c/carlia/carlia-tuning/6":{"carliaTuning.penetration":17.5,"cost":40},
+ "c/carlia/carlia-tuning/7":{"cost":41},
  "c/cynthia":{"base.critDamage":127.5,"base.energy":22,"base.internalEnergy":1.8,"growth.armor":1.798,"growth.energy":1.15,"growth.health":9.51,"growth.internalEnergy":0.2,"growth.magicResist":1.798},
  "c/cynthia/attack/1":{"secondary.max.base":2,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
  "c/cynthia/attack/2":{"secondary.max.base":3,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
@@ -28059,20 +29053,20 @@ globalThis.RemnantBalanceDefaults={revision:307,values:{
  "c/cynthia/cynthia-aegis/5":{"cost":30},
  "c/cynthia/cynthia-aegis/6":{"cost":30},
  "c/cynthia/cynthia-aegis/7":{"cost":31},
- "c/cynthia/cynthia-bloodslash/1":{"cost":37,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/cynthia/cynthia-bloodslash/2":{"cost":37,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/cynthia/cynthia-bloodslash/3":{"cost":38,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/cynthia/cynthia-bloodslash/4":{"cost":38,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/cynthia/cynthia-bloodslash/5":{"cost":39,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/cynthia/cynthia-bloodslash/6":{"cost":39,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/cynthia/cynthia-bloodslash/7":{"cost":40,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/cynthia/cynthia-confluence/1":{"cost":40},
- "c/cynthia/cynthia-confluence/2":{"cost":40},
- "c/cynthia/cynthia-confluence/3":{"cost":41},
- "c/cynthia/cynthia-confluence/4":{"cost":41},
- "c/cynthia/cynthia-confluence/5":{"cost":42},
- "c/cynthia/cynthia-confluence/6":{"cost":42},
- "c/cynthia/cynthia-confluence/7":{"cost":43},
+ "c/cynthia/cynthia-bloodslash/1":{"cost":24,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/cynthia/cynthia-bloodslash/2":{"cost":24,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/cynthia/cynthia-bloodslash/3":{"cost":25,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/cynthia/cynthia-bloodslash/4":{"cost":25,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/cynthia/cynthia-bloodslash/5":{"cost":26,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/cynthia/cynthia-bloodslash/6":{"cost":26,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/cynthia/cynthia-bloodslash/7":{"cost":27,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/cynthia/cynthia-confluence/1":{"cost":34},
+ "c/cynthia/cynthia-confluence/2":{"cost":34},
+ "c/cynthia/cynthia-confluence/3":{"cost":35},
+ "c/cynthia/cynthia-confluence/4":{"cost":35},
+ "c/cynthia/cynthia-confluence/5":{"cost":36},
+ "c/cynthia/cynthia-confluence/6":{"cost":36},
+ "c/cynthia/cynthia-confluence/7":{"cost":37},
  "c/cynthia/cynthia-echo/1":{"cost":9,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
  "c/cynthia/cynthia-echo/2":{"cost":9,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
  "c/cynthia/cynthia-echo/3":{"cost":10,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
@@ -28087,20 +29081,20 @@ globalThis.RemnantBalanceDefaults={revision:307,values:{
  "c/cynthia/cynthia-force/5":{"cost":14,"magic.max.innerPower":1.05,"magic.min.innerPower":1.05},
  "c/cynthia/cynthia-force/6":{"cost":14,"magic.max.innerPower":1.05,"magic.min.innerPower":1.05},
  "c/cynthia/cynthia-force/7":{"magic.max.innerPower":1.075,"magic.min.innerPower":1.075},
- "c/cynthia/cynthia-goldmane/1":{"cost":55},
- "c/cynthia/cynthia-goldmane/2":{"cost":56},
- "c/cynthia/cynthia-goldmane/3":{"cost":57},
- "c/cynthia/cynthia-goldmane/4":{"cost":58},
- "c/cynthia/cynthia-goldmane/5":{"cost":59},
- "c/cynthia/cynthia-goldmane/6":{"cost":60},
- "c/cynthia/cynthia-goldmane/7":{"cost":61},
- "c/cynthia/cynthia-liondance/1":{"cost":47,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/cynthia/cynthia-liondance/2":{"cost":47,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/cynthia/cynthia-liondance/3":{"cost":48,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/cynthia/cynthia-liondance/4":{"cost":48,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/cynthia/cynthia-liondance/5":{"cost":49,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/cynthia/cynthia-liondance/6":{"cost":49,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/cynthia/cynthia-liondance/7":{"cost":50,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/cynthia/cynthia-goldmane/1":{"cost":51},
+ "c/cynthia/cynthia-goldmane/2":{"cost":52},
+ "c/cynthia/cynthia-goldmane/3":{"cost":53},
+ "c/cynthia/cynthia-goldmane/4":{"cost":54},
+ "c/cynthia/cynthia-goldmane/5":{"cost":55},
+ "c/cynthia/cynthia-goldmane/6":{"cost":56},
+ "c/cynthia/cynthia-goldmane/7":{"cost":57},
+ "c/cynthia/cynthia-liondance/1":{"cost":31,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/cynthia/cynthia-liondance/2":{"cost":31,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/cynthia/cynthia-liondance/3":{"cost":32,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/cynthia/cynthia-liondance/4":{"cost":32,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/cynthia/cynthia-liondance/5":{"cost":33,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/cynthia/cynthia-liondance/6":{"cost":33,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/cynthia/cynthia-liondance/7":{"cost":34,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
  "c/cynthia/cynthia-lionfist/1":{"buffs.0.power":0.06,"cost":45},
  "c/cynthia/cynthia-lionfist/2":{"buffs.0.power":0.07,"cost":45},
  "c/cynthia/cynthia-lionfist/3":{"buffs.0.power":0.08,"cost":46},
@@ -28108,13 +29102,13 @@ globalThis.RemnantBalanceDefaults={revision:307,values:{
  "c/cynthia/cynthia-lionfist/5":{"buffs.0.power":0.1,"cost":47},
  "c/cynthia/cynthia-lionfist/6":{"buffs.0.power":0.11,"cost":47},
  "c/cynthia/cynthia-lionfist/7":{"buffs.0.power":0.12,"cost":48},
- "c/cynthia/cynthia-pincer/1":{"cost":26,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/cynthia/cynthia-pincer/2":{"cost":26,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/cynthia/cynthia-pincer/3":{"cost":27,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/cynthia/cynthia-pincer/4":{"cost":27,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/cynthia/cynthia-pincer/5":{"cost":28,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/cynthia/cynthia-pincer/6":{"cost":28,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/cynthia/cynthia-pincer/7":{"cost":29,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/cynthia/cynthia-pincer/1":{"cost":16,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/cynthia/cynthia-pincer/2":{"cost":16,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/cynthia/cynthia-pincer/3":{"cost":17,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/cynthia/cynthia-pincer/4":{"cost":17,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/cynthia/cynthia-pincer/5":{"cost":18,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/cynthia/cynthia-pincer/6":{"cost":18,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/cynthia/cynthia-pincer/7":{"cost":19,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
  "c/cynthia/cynthia-swap/1":{"cost":17},
  "c/cynthia/cynthia-swap/2":{"cost":17},
  "c/cynthia/cynthia-swap/3":{"cost":18},
@@ -28122,13 +29116,13 @@ globalThis.RemnantBalanceDefaults={revision:307,values:{
  "c/cynthia/cynthia-swap/5":{"cost":19},
  "c/cynthia/cynthia-swap/6":{"cost":19},
  "c/cynthia/cynthia-swap/7":{"cost":20},
- "c/cynthia/cynthia-sworddash/1":{"cost":34,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/cynthia/cynthia-sworddash/2":{"cost":34,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/cynthia/cynthia-sworddash/3":{"cost":35,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/cynthia/cynthia-sworddash/4":{"cost":35,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/cynthia/cynthia-sworddash/5":{"cost":36,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/cynthia/cynthia-sworddash/6":{"cost":36,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/cynthia/cynthia-sworddash/7":{"cost":37,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/cynthia/cynthia-sworddash/1":{"cost":21,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/cynthia/cynthia-sworddash/2":{"cost":21,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/cynthia/cynthia-sworddash/3":{"cost":22,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/cynthia/cynthia-sworddash/4":{"cost":22,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/cynthia/cynthia-sworddash/5":{"cost":23,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/cynthia/cynthia-sworddash/6":{"cost":23,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/cynthia/cynthia-sworddash/7":{"cost":24,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
  "c/cynthia/cynthia-thread/1":{"passive.psychicThread.health":0.075},
  "c/cynthia/cynthia-thread/2":{"passive.psychicThread.health":0.08},
  "c/cynthia/cynthia-thread/3":{"passive.psychicThread.health":0.085},
@@ -28149,13 +29143,13 @@ globalThis.RemnantBalanceDefaults={revision:307,values:{
  "c/fleurdelys/fleurdelys-accord/5":{"cost":54},
  "c/fleurdelys/fleurdelys-accord/6":{"cost":55},
  "c/fleurdelys/fleurdelys-accord/7":{"cost":56},
- "c/fleurdelys/fleurdelys-edge/1":{"cost":32,"secondary.max.strength":1,"secondary.min.strength":1},
- "c/fleurdelys/fleurdelys-edge/2":{"cost":33,"secondary.max.strength":1,"secondary.min.strength":1},
- "c/fleurdelys/fleurdelys-edge/3":{"cost":34,"secondary.max.strength":1,"secondary.min.strength":1},
- "c/fleurdelys/fleurdelys-edge/4":{"cost":35,"secondary.max.strength":1,"secondary.min.strength":1},
- "c/fleurdelys/fleurdelys-edge/5":{"cost":36,"secondary.max.strength":1,"secondary.min.strength":1},
- "c/fleurdelys/fleurdelys-edge/6":{"cost":37,"secondary.max.strength":1,"secondary.min.strength":1},
- "c/fleurdelys/fleurdelys-edge/7":{"cost":38,"secondary.max.strength":1,"secondary.min.strength":1},
+ "c/fleurdelys/fleurdelys-edge/1":{"cost":27,"secondary.max.strength":1,"secondary.min.strength":1},
+ "c/fleurdelys/fleurdelys-edge/2":{"cost":28,"secondary.max.strength":1,"secondary.min.strength":1},
+ "c/fleurdelys/fleurdelys-edge/3":{"cost":29,"secondary.max.strength":1,"secondary.min.strength":1},
+ "c/fleurdelys/fleurdelys-edge/4":{"cost":30,"secondary.max.strength":1,"secondary.min.strength":1},
+ "c/fleurdelys/fleurdelys-edge/5":{"cost":31,"secondary.max.strength":1,"secondary.min.strength":1},
+ "c/fleurdelys/fleurdelys-edge/6":{"cost":32,"secondary.max.strength":1,"secondary.min.strength":1},
+ "c/fleurdelys/fleurdelys-edge/7":{"cost":33,"secondary.max.strength":1,"secondary.min.strength":1},
  "c/fleurdelys/fleurdelys-inscribe/1":{"cost":35},
  "c/fleurdelys/fleurdelys-inscribe/2":{"cost":36,"magic.max.base":25,"magic.min.base":21},
  "c/fleurdelys/fleurdelys-inscribe/3":{"cost":37,"magic.max.base":28,"magic.min.base":24},
@@ -28196,100 +29190,499 @@ globalThis.RemnantBalanceDefaults={revision:307,values:{
  "c/fleurdelys/fleurdelys-tide/5":{"cost":13,"secondary.max.strength":1,"secondary.min.strength":1},
  "c/fleurdelys/fleurdelys-tide/6":{"cost":14,"secondary.max.strength":1,"secondary.min.strength":1},
  "c/fleurdelys/fleurdelys-tide/7":{"cost":15,"secondary.max.strength":1,"secondary.min.strength":1},
- "c/fleurdelys/fleurdelys-tidewind/1":{"cost":28,"secondary.max.strength":1,"secondary.min.strength":1},
- "c/fleurdelys/fleurdelys-tidewind/2":{"cost":29,"secondary.max.strength":1,"secondary.min.strength":1},
- "c/fleurdelys/fleurdelys-tidewind/3":{"cost":30,"secondary.max.strength":1,"secondary.min.strength":1},
- "c/fleurdelys/fleurdelys-tidewind/4":{"cost":31,"secondary.max.strength":1,"secondary.min.strength":1},
- "c/fleurdelys/fleurdelys-tidewind/5":{"cost":32,"secondary.max.strength":1,"secondary.min.strength":1},
- "c/fleurdelys/fleurdelys-tidewind/6":{"cost":33,"secondary.max.strength":1,"secondary.min.strength":1},
- "c/fleurdelys/fleurdelys-tidewind/7":{"cost":34,"secondary.max.strength":1,"secondary.min.strength":1},
- "c/fleurdelys/fleurdelys-twin/1":{"cost":54,"secondary.max.strength":1,"secondary.min.strength":1},
- "c/fleurdelys/fleurdelys-twin/2":{"cost":55,"secondary.max.strength":1,"secondary.min.strength":1},
- "c/fleurdelys/fleurdelys-twin/3":{"cost":56,"secondary.max.strength":1,"secondary.min.strength":1},
- "c/fleurdelys/fleurdelys-twin/4":{"cost":57,"secondary.max.strength":1,"secondary.min.strength":1},
- "c/fleurdelys/fleurdelys-twin/5":{"cost":58,"secondary.max.strength":1,"secondary.min.strength":1},
- "c/fleurdelys/fleurdelys-twin/6":{"cost":59,"secondary.max.strength":1,"secondary.min.strength":1},
- "c/fleurdelys/fleurdelys-twin/7":{"cost":60,"secondary.max.strength":1,"secondary.min.strength":1},
- "c/fleurdelys/fleurdelys-undertow/1":{"cost":42,"secondary.max.strength":1,"secondary.min.strength":1},
- "c/fleurdelys/fleurdelys-undertow/2":{"cost":43,"secondary.max.strength":1,"secondary.min.strength":1},
- "c/fleurdelys/fleurdelys-undertow/3":{"cost":44,"secondary.max.strength":1,"secondary.min.strength":1},
- "c/fleurdelys/fleurdelys-undertow/4":{"cost":45,"secondary.max.strength":1,"secondary.min.strength":1},
- "c/fleurdelys/fleurdelys-undertow/5":{"cost":46,"secondary.max.strength":1,"secondary.min.strength":1},
- "c/fleurdelys/fleurdelys-undertow/6":{"cost":47,"secondary.max.strength":1,"secondary.min.strength":1},
- "c/fleurdelys/fleurdelys-undertow/7":{"cost":48,"secondary.max.strength":1,"secondary.min.strength":1},
- "c/fleurdelys/fleurdelys-wind/1":{"cost":16,"secondary.max.strength":1,"secondary.min.strength":1},
- "c/fleurdelys/fleurdelys-wind/2":{"cost":17,"secondary.max.strength":1,"secondary.min.strength":1},
- "c/fleurdelys/fleurdelys-wind/3":{"cost":18,"secondary.max.strength":1,"secondary.min.strength":1},
- "c/fleurdelys/fleurdelys-wind/4":{"cost":19,"secondary.max.strength":1,"secondary.min.strength":1},
- "c/fleurdelys/fleurdelys-wind/5":{"cost":20,"secondary.max.strength":1,"secondary.min.strength":1},
- "c/fleurdelys/fleurdelys-wind/6":{"cost":21,"secondary.max.strength":1,"secondary.min.strength":1},
- "c/fleurdelys/fleurdelys-wind/7":{"cost":22,"secondary.max.strength":1,"secondary.min.strength":1},
+ "c/fleurdelys/fleurdelys-tidewind/1":{"cost":22,"secondary.max.strength":1,"secondary.min.strength":1},
+ "c/fleurdelys/fleurdelys-tidewind/2":{"cost":23,"secondary.max.strength":1,"secondary.min.strength":1},
+ "c/fleurdelys/fleurdelys-tidewind/3":{"cost":24,"secondary.max.strength":1,"secondary.min.strength":1},
+ "c/fleurdelys/fleurdelys-tidewind/4":{"cost":25,"secondary.max.strength":1,"secondary.min.strength":1},
+ "c/fleurdelys/fleurdelys-tidewind/5":{"cost":26,"secondary.max.strength":1,"secondary.min.strength":1},
+ "c/fleurdelys/fleurdelys-tidewind/6":{"cost":27,"secondary.max.strength":1,"secondary.min.strength":1},
+ "c/fleurdelys/fleurdelys-tidewind/7":{"cost":28,"secondary.max.strength":1,"secondary.min.strength":1},
+ "c/fleurdelys/fleurdelys-twin/1":{"cost":40,"secondary.max.strength":1,"secondary.min.strength":1},
+ "c/fleurdelys/fleurdelys-twin/2":{"cost":41,"secondary.max.strength":1,"secondary.min.strength":1},
+ "c/fleurdelys/fleurdelys-twin/3":{"cost":42,"secondary.max.strength":1,"secondary.min.strength":1},
+ "c/fleurdelys/fleurdelys-twin/4":{"cost":43,"secondary.max.strength":1,"secondary.min.strength":1},
+ "c/fleurdelys/fleurdelys-twin/5":{"cost":44,"secondary.max.strength":1,"secondary.min.strength":1},
+ "c/fleurdelys/fleurdelys-twin/6":{"cost":45,"secondary.max.strength":1,"secondary.min.strength":1},
+ "c/fleurdelys/fleurdelys-twin/7":{"cost":46,"secondary.max.strength":1,"secondary.min.strength":1},
+ "c/fleurdelys/fleurdelys-undertow/1":{"cost":33,"secondary.max.strength":1,"secondary.min.strength":1},
+ "c/fleurdelys/fleurdelys-undertow/2":{"cost":34,"secondary.max.strength":1,"secondary.min.strength":1},
+ "c/fleurdelys/fleurdelys-undertow/3":{"cost":35,"secondary.max.strength":1,"secondary.min.strength":1},
+ "c/fleurdelys/fleurdelys-undertow/4":{"cost":36,"secondary.max.strength":1,"secondary.min.strength":1},
+ "c/fleurdelys/fleurdelys-undertow/5":{"cost":37,"secondary.max.strength":1,"secondary.min.strength":1},
+ "c/fleurdelys/fleurdelys-undertow/6":{"cost":38,"secondary.max.strength":1,"secondary.min.strength":1},
+ "c/fleurdelys/fleurdelys-undertow/7":{"cost":39,"secondary.max.strength":1,"secondary.min.strength":1},
+ "c/fleurdelys/fleurdelys-wind/1":{"cost":15,"secondary.max.strength":1,"secondary.min.strength":1},
+ "c/fleurdelys/fleurdelys-wind/2":{"cost":16,"secondary.max.strength":1,"secondary.min.strength":1},
+ "c/fleurdelys/fleurdelys-wind/3":{"cost":17,"secondary.max.strength":1,"secondary.min.strength":1},
+ "c/fleurdelys/fleurdelys-wind/4":{"cost":18,"secondary.max.strength":1,"secondary.min.strength":1},
+ "c/fleurdelys/fleurdelys-wind/5":{"cost":19,"secondary.max.strength":1,"secondary.min.strength":1},
+ "c/fleurdelys/fleurdelys-wind/6":{"cost":20,"secondary.max.strength":1,"secondary.min.strength":1},
+ "c/fleurdelys/fleurdelys-wind/7":{"cost":21,"secondary.max.strength":1,"secondary.min.strength":1},
  "c/irisha":{"base.critDamage":110,"base.energy":21,"base.internalEnergy":2.05,"base.speed":6,"growth.energy":1.2,"growth.health":8.22,"growth.innerPower":2.922,"growth.internalEnergy":0.22},
- "c/robin":{"base.critChance":7.5,"base.critDamage":135,"base.energy":19,"base.internalEnergy":1.9,"growth.armor":1.3625,"growth.energy":1.08,"growth.internalEnergy":0.195,"growth.magicResist":1.3625,"growth.strength":3.082},
+ "c/irisha/irisha-blessing/1":{"cost":28},
+ "c/irisha/irisha-blessing/2":{"cost":29},
+ "c/irisha/irisha-blessing/3":{"cost":30},
+ "c/irisha/irisha-blessing/4":{"cost":31},
+ "c/irisha/irisha-blessing/5":{"cost":32},
+ "c/irisha/irisha-blessing/7":{"cost":34},
+ "c/irisha/irisha-blink/1":{"cost":33},
+ "c/irisha/irisha-blink/2":{"cost":34},
+ "c/irisha/irisha-blink/3":{"cost":35},
+ "c/irisha/irisha-blink/4":{"cost":36},
+ "c/irisha/irisha-blink/5":{"cost":37},
+ "c/irisha/irisha-blink/6":{"cost":38},
+ "c/irisha/irisha-blink/7":{"cost":39},
+ "c/irisha/irisha-burst/1":{"cost":16},
+ "c/irisha/irisha-burst/2":{"cost":17},
+ "c/irisha/irisha-burst/3":{"cost":18},
+ "c/irisha/irisha-burst/4":{"cost":19},
+ "c/irisha/irisha-burst/5":{"cost":20},
+ "c/irisha/irisha-burst/6":{"cost":21},
+ "c/irisha/irisha-burst/7":{"cost":22},
+ "c/irisha/irisha-charm/1":{"cost":37},
+ "c/irisha/irisha-charm/2":{"cost":38},
+ "c/irisha/irisha-charm/3":{"cost":39},
+ "c/irisha/irisha-charm/4":{"cost":40},
+ "c/irisha/irisha-charm/5":{"cost":41},
+ "c/irisha/irisha-charm/6":{"cost":42},
+ "c/irisha/irisha-charm/7":{"cost":43},
+ "c/irisha/irisha-claw/1":{"cost":47},
+ "c/irisha/irisha-claw/2":{"cost":48},
+ "c/irisha/irisha-claw/3":{"cost":49},
+ "c/irisha/irisha-claw/4":{"cost":50},
+ "c/irisha/irisha-claw/5":{"cost":51},
+ "c/irisha/irisha-claw/6":{"cost":52},
+ "c/irisha/irisha-claw/7":{"cost":53},
+ "c/irisha/irisha-fan/1":{"cost":25},
+ "c/irisha/irisha-fan/2":{"cost":26},
+ "c/irisha/irisha-fan/3":{"cost":27},
+ "c/irisha/irisha-fan/4":{"cost":28},
+ "c/irisha/irisha-fan/5":{"cost":29},
+ "c/irisha/irisha-fan/6":{"cost":30},
+ "c/irisha/irisha-fan/7":{"cost":31},
+ "c/irisha/irisha-line/1":{"cost":10,"magic.max.innerPower":1},
+ "c/irisha/irisha-line/3":{"cost":12},
+ "c/irisha/irisha-line/4":{"cost":13},
+ "c/irisha/irisha-line/5":{"cost":14},
+ "c/irisha/irisha-line/6":{"cost":15},
+ "c/irisha/irisha-line/7":{"cost":16},
+ "c/irisha/irisha-souls/1":{"cost":23},
+ "c/irisha/irisha-souls/2":{"cost":24},
+ "c/irisha/irisha-souls/3":{"cost":25},
+ "c/irisha/irisha-souls/4":{"cost":26},
+ "c/irisha/irisha-souls/5":{"cost":27},
+ "c/irisha/irisha-souls/6":{"cost":28},
+ "c/irisha/irisha-souls/7":{"cost":29},
+ "c/irisha/irisha-steps/1":{"cost":17,"magic.max.innerPower":1,"magic.min.innerPower":1},
+ "c/irisha/irisha-steps/2":{"cost":18,"magic.max.innerPower":1,"magic.min.innerPower":1},
+ "c/irisha/irisha-steps/3":{"cost":19,"magic.max.innerPower":1,"magic.min.innerPower":1},
+ "c/irisha/irisha-steps/4":{"cost":20,"magic.max.innerPower":1,"magic.min.innerPower":1},
+ "c/irisha/irisha-steps/5":{"magic.max.innerPower":1,"magic.min.innerPower":1},
+ "c/irisha/irisha-steps/6":{"cost":22,"magic.max.innerPower":1,"magic.min.innerPower":1},
+ "c/irisha/irisha-steps/7":{"cost":23,"magic.max.innerPower":1,"magic.min.innerPower":1},
+ "c/irisha/irisha-vortex/1":{"cost":31},
+ "c/irisha/irisha-vortex/2":{"cost":32},
+ "c/irisha/irisha-vortex/3":{"cost":33},
+ "c/irisha/irisha-vortex/4":{"cost":34},
+ "c/irisha/irisha-vortex/5":{"cost":35},
+ "c/irisha/irisha-vortex/6":{"cost":36},
+ "c/irisha/irisha-vortex/7":{"cost":37},
+ "c/irisha/irisha-warmth/1":{"foxWarmth.healingRatio":0.1},
+ "c/irisha/irisha-warmth/2":{"foxWarmth.healingRatio":0.11,"foxWarmth.missingRatio":0.085},
+ "c/irisha/irisha-warmth/3":{"foxWarmth.healingRatio":0.12,"foxWarmth.missingRatio":0.09},
+ "c/irisha/irisha-warmth/4":{"foxWarmth.healingRatio":0.13,"foxWarmth.missingRatio":0.095},
+ "c/irisha/irisha-warmth/5":{"foxWarmth.healingRatio":0.14,"foxWarmth.missingRatio":0.1},
+ "c/irisha/irisha-warmth/6":{"foxWarmth.healingRatio":0.15,"foxWarmth.missingRatio":0.105},
+ "c/irisha/irisha-warmth/7":{"foxWarmth.healingRatio":0.16,"foxWarmth.missingRatio":0.11},
+ "c/robin":{"base.critChance":7.5,"base.critDamage":135,"base.energy":19,"base.health":61,"base.internalEnergy":1.78,"growth.armor":1.3625,"growth.energy":1.12,"growth.internalEnergy":0.18,"growth.magicResist":1.3625,"growth.strength":3.082},
+ "c/robin/robin-bloodseal/1":{"cd":6,"cost":36,"physical.max.base":13,"physical.max.strength":0.525,"physical.min.base":11},
+ "c/robin/robin-bloodseal/2":{"cd":6,"cost":36,"physical.max.base":15,"physical.max.strength":0.55,"physical.min.base":13},
+ "c/robin/robin-bloodseal/3":{"cd":6,"cost":37,"physical.max.base":17,"physical.max.strength":0.575,"physical.min.base":15},
+ "c/robin/robin-bloodseal/4":{"cd":6,"cost":37,"physical.max.base":19,"physical.max.strength":0.6,"physical.min.base":17},
+ "c/robin/robin-bloodseal/5":{"cd":6,"cost":38,"physical.max.base":21,"physical.max.strength":0.625,"physical.min.base":19},
+ "c/robin/robin-bloodseal/6":{"cd":6,"cost":38,"physical.max.base":23,"physical.max.strength":0.65,"physical.min.base":21},
+ "c/robin/robin-bloodseal/7":{"cd":6,"cost":39,"physical.max.base":25,"physical.max.strength":0.675,"physical.min.base":23},
+ "c/robin/robin-dance/1":{"cost":18},
+ "c/robin/robin-dance/2":{"cost":18},
+ "c/robin/robin-dance/3":{"cost":19},
+ "c/robin/robin-dance/4":{"cost":19},
+ "c/robin/robin-dance/5":{"cost":20},
+ "c/robin/robin-dance/6":{"cost":20},
+ "c/robin/robin-dance/7":{"cost":21},
+ "c/robin/robin-darkblade/1":{"cost":13},
+ "c/robin/robin-darkblade/2":{"cost":13},
+ "c/robin/robin-darkblade/3":{"cost":14},
+ "c/robin/robin-darkblade/4":{"cost":14},
+ "c/robin/robin-darkblade/5":{"cost":15},
+ "c/robin/robin-darkblade/6":{"cost":15},
+ "c/robin/robin-darkblade/7":{"cost":16},
+ "c/robin/robin-dart/1":{"cost":24},
+ "c/robin/robin-dart/2":{"cost":24},
+ "c/robin/robin-dart/3":{"cost":25},
+ "c/robin/robin-dart/4":{"cost":25},
+ "c/robin/robin-dart/5":{"cost":26},
+ "c/robin/robin-dart/6":{"cost":26},
+ "c/robin/robin-dart/7":{"cost":27},
+ "c/robin/robin-final/1":{"cost":39},
+ "c/robin/robin-final/2":{"cost":39},
+ "c/robin/robin-final/3":{"cost":40},
+ "c/robin/robin-final/4":{"cost":40},
+ "c/robin/robin-final/5":{"cost":41},
+ "c/robin/robin-final/6":{"cost":41},
+ "c/robin/robin-final/7":{"cost":42},
+ "c/robin/robin-hide/1":{"cost":20},
+ "c/robin/robin-hide/2":{"cost":20},
+ "c/robin/robin-hide/3":{"cost":21},
+ "c/robin/robin-hide/4":{"cost":21},
+ "c/robin/robin-hide/5":{"cost":22},
+ "c/robin/robin-hide/6":{"cost":22},
+ "c/robin/robin-hide/7":{"cost":23},
+ "c/robin/robin-pulse/1":{"cost":30},
+ "c/robin/robin-pulse/2":{"cost":30},
+ "c/robin/robin-pulse/3":{"cost":31},
+ "c/robin/robin-pulse/4":{"cost":31},
+ "c/robin/robin-pulse/5":{"cost":32},
+ "c/robin/robin-pulse/6":{"cost":32},
+ "c/robin/robin-pulse/7":{"cost":33},
+ "c/robin/robin-pursuit/1":{"cost":50,"robinPursuit":10},
+ "c/robin/robin-pursuit/2":{"cost":50,"robinPursuit":12.5},
+ "c/robin/robin-pursuit/3":{"cost":51,"robinPursuit":15},
+ "c/robin/robin-pursuit/4":{"cost":51,"robinPursuit":17.5},
+ "c/robin/robin-pursuit/5":{"cost":52,"robinPursuit":20},
+ "c/robin/robin-pursuit/6":{"cost":52,"robinPursuit":22.5},
+ "c/robin/robin-pursuit/7":{"cost":53,"robinPursuit":25},
+ "c/robin/robin-shadow/1":{"cost":47},
+ "c/robin/robin-shadow/2":{"cost":47},
+ "c/robin/robin-shadow/3":{"cost":48},
+ "c/robin/robin-shadow/4":{"cost":48},
+ "c/robin/robin-shadow/5":{"cost":49},
+ "c/robin/robin-shadow/6":{"cost":49},
+ "c/robin/robin-shadow/7":{"cost":50},
+ "c/robin/robin-step/1":{"cost":16},
+ "c/robin/robin-step/2":{"cost":16},
+ "c/robin/robin-step/3":{"cost":17},
+ "c/robin/robin-step/4":{"cost":17},
+ "c/robin/robin-step/5":{"cost":18},
+ "c/robin/robin-step/6":{"cost":18},
+ "c/robin/robin-step/7":{"cost":19},
+ "c/robin/robin-twin/3":{"cost":11},
+ "c/robin/robin-twin/4":{"cost":11},
+ "c/robin/robin-twin/5":{"cost":12},
+ "c/robin/robin-twin/6":{"cost":12},
+ "c/robin/robin-twin/7":{"cost":13},
  "c/samaira":{"base.energy":20,"base.internalEnergy":1.92,"growth.agility":0.39,"growth.armor":1.56,"growth.energy":1.087,"growth.health":8.32,"growth.internalEnergy":0.185,"growth.magicResist":1.34,"growth.strength":3.039},
- "c/sativa":{"base.agility":10.35,"base.critDamage":110,"base.energy":27,"base.internalEnergy":2,"growth.accuracy":1.34,"growth.agility":0.422,"growth.energy":1.25,"growth.evasion":0.84,"growth.health":8.2,"growth.innerPower":3.019,"growth.internalEnergy":0.245},
+ "c/samaira/samaira-bind/1":{"cost":40},
+ "c/samaira/samaira-bind/2":{"cost":40},
+ "c/samaira/samaira-bind/3":{"cost":41},
+ "c/samaira/samaira-bind/4":{"cost":41},
+ "c/samaira/samaira-bind/5":{"cost":42},
+ "c/samaira/samaira-bind/6":{"cost":42},
+ "c/samaira/samaira-bind/7":{"cost":43},
+ "c/samaira/samaira-burst/1":{"cost":17},
+ "c/samaira/samaira-burst/2":{"cost":17},
+ "c/samaira/samaira-burst/3":{"cost":18},
+ "c/samaira/samaira-burst/4":{"cost":18},
+ "c/samaira/samaira-burst/5":{"cost":19},
+ "c/samaira/samaira-burst/6":{"cost":19},
+ "c/samaira/samaira-burst/7":{"cost":20},
+ "c/samaira/samaira-cross/1":{"cost":32},
+ "c/samaira/samaira-cross/2":{"cost":32},
+ "c/samaira/samaira-cross/3":{"cost":33},
+ "c/samaira/samaira-cross/4":{"cost":33},
+ "c/samaira/samaira-cross/5":{"cost":34},
+ "c/samaira/samaira-cross/6":{"cost":34},
+ "c/samaira/samaira-cross/7":{"cost":35},
+ "c/samaira/samaira-final/1":{"cost":40},
+ "c/samaira/samaira-final/2":{"cost":40},
+ "c/samaira/samaira-final/3":{"cost":41},
+ "c/samaira/samaira-final/4":{"cost":41},
+ "c/samaira/samaira-final/5":{"cost":42},
+ "c/samaira/samaira-final/6":{"cost":42},
+ "c/samaira/samaira-final/7":{"cost":43},
+ "c/samaira/samaira-guide/1":{"cost":24},
+ "c/samaira/samaira-guide/2":{"cost":24},
+ "c/samaira/samaira-guide/3":{"cost":25},
+ "c/samaira/samaira-guide/4":{"cost":25},
+ "c/samaira/samaira-guide/5":{"cost":26},
+ "c/samaira/samaira-guide/6":{"cost":26},
+ "c/samaira/samaira-guide/7":{"cost":27},
+ "c/samaira/samaira-hunt-order/1":{"cost":21},
+ "c/samaira/samaira-hunt-order/2":{"cost":21},
+ "c/samaira/samaira-hunt-order/3":{"cost":22},
+ "c/samaira/samaira-hunt-order/4":{"cost":22},
+ "c/samaira/samaira-hunt-order/5":{"cost":23},
+ "c/samaira/samaira-hunt-order/6":{"cost":23},
+ "c/samaira/samaira-hunt-order/7":{"cost":24},
+ "c/samaira/samaira-landing/1":{"cost":29},
+ "c/samaira/samaira-landing/2":{"cost":29},
+ "c/samaira/samaira-landing/3":{"cost":30},
+ "c/samaira/samaira-landing/4":{"cost":30},
+ "c/samaira/samaira-landing/5":{"cost":31},
+ "c/samaira/samaira-landing/6":{"cost":31},
+ "c/samaira/samaira-landing/7":{"cost":32},
+ "c/samaira/samaira-rose/3":{"cost":17},
+ "c/samaira/samaira-rose/4":{"cost":17},
+ "c/samaira/samaira-rose/5":{"cost":18},
+ "c/samaira/samaira-rose/6":{"cost":18},
+ "c/samaira/samaira-rose/7":{"cost":19},
+ "c/samaira/samaira-shot/1":{"cost":10},
+ "c/samaira/samaira-shot/2":{"cost":10},
+ "c/samaira/samaira-shot/3":{"cost":11},
+ "c/samaira/samaira-shot/4":{"cost":11},
+ "c/samaira/samaira-shot/7":{"cost":13},
+ "c/samaira/samaira-slash/1":{"cost":14},
+ "c/samaira/samaira-slash/2":{"cost":14},
+ "c/samaira/samaira-slash/3":{"cost":15},
+ "c/samaira/samaira-slash/4":{"cost":15},
+ "c/samaira/samaira-slash/5":{"cost":16},
+ "c/samaira/samaira-slash/6":{"cost":16},
+ "c/samaira/samaira-slash/7":{"cost":17},
+ "c/samaira/samaira-summon/1":{"cost":25},
+ "c/samaira/samaira-summon/2":{"cost":25},
+ "c/samaira/samaira-summon/3":{"cost":26},
+ "c/samaira/samaira-summon/4":{"cost":26},
+ "c/samaira/samaira-summon/5":{"cost":27},
+ "c/samaira/samaira-summon/6":{"cost":27},
+ "c/sativa":{"base.critDamage":110,"base.energy":27,"base.innerPower":14,"base.internalEnergy":2,"growth.accuracy":1.34,"growth.agility":0.422,"growth.armor":1.164,"growth.energy":1.25,"growth.evasion":0.84,"growth.health":8.2,"growth.innerPower":2.942,"growth.internalEnergy":0.245,"growth.magicResist":1.64},
+ "c/sativa/sativa-bind/1":{"cost":19},
+ "c/sativa/sativa-bind/2":{"cost":20},
+ "c/sativa/sativa-bind/3":{"cost":21},
+ "c/sativa/sativa-bind/4":{"cost":22},
+ "c/sativa/sativa-bind/5":{"cost":23},
+ "c/sativa/sativa-bind/6":{"cost":24},
+ "c/sativa/sativa-bind/7":{"cost":25},
+ "c/sativa/sativa-curse/1":{"aura.chance":85,"cost":17},
+ "c/sativa/sativa-curse/2":{"aura.chance":87.5,"cost":18},
+ "c/sativa/sativa-curse/3":{"aura.chance":90},
+ "c/sativa/sativa-curse/4":{"aura.chance":92.5,"cost":20},
+ "c/sativa/sativa-curse/5":{"aura.chance":95,"cost":21},
+ "c/sativa/sativa-curse/6":{"aura.chance":97.5,"cost":22},
+ "c/sativa/sativa-curse/7":{"cost":23},
+ "c/sativa/sativa-final/1":{"cost":47},
+ "c/sativa/sativa-final/2":{"cost":48},
+ "c/sativa/sativa-final/3":{"cost":49},
+ "c/sativa/sativa-final/4":{"cost":50},
+ "c/sativa/sativa-final/5":{"cost":51},
+ "c/sativa/sativa-final/6":{"cost":52},
+ "c/sativa/sativa-final/7":{"cost":53},
+ "c/sativa/sativa-needle/1":{"cost":30},
+ "c/sativa/sativa-needle/2":{"cost":31},
+ "c/sativa/sativa-needle/3":{"cost":32},
+ "c/sativa/sativa-needle/4":{"cost":33},
+ "c/sativa/sativa-needle/5":{"cost":34},
+ "c/sativa/sativa-needle/6":{"cost":35},
+ "c/sativa/sativa-needle/7":{"cost":36},
+ "c/sativa/sativa-parasite/1":{"cost":28},
+ "c/sativa/sativa-parasite/2":{"cost":29},
+ "c/sativa/sativa-parasite/3":{"cost":30},
+ "c/sativa/sativa-parasite/4":{"cost":31},
+ "c/sativa/sativa-parasite/5":{"cost":32},
+ "c/sativa/sativa-parasite/6":{"cost":33},
+ "c/sativa/sativa-parasite/7":{"cost":34},
+ "c/sativa/sativa-poison/1":{"cost":11},
+ "c/sativa/sativa-poison/2":{"cost":12},
+ "c/sativa/sativa-poison/3":{"cost":13},
+ "c/sativa/sativa-poison/5":{"cost":15},
+ "c/sativa/sativa-poison/6":{"cost":16},
+ "c/sativa/sativa-poison/7":{"cost":17},
+ "c/sativa/sativa-raise/1":{"cost":55},
+ "c/sativa/sativa-raise/2":{"cost":56},
+ "c/sativa/sativa-raise/3":{"cost":57},
+ "c/sativa/sativa-raise/4":{"cost":58},
+ "c/sativa/sativa-raise/5":{"cost":59},
+ "c/sativa/sativa-raise/6":{"cost":60},
+ "c/sativa/sativa-raise/7":{"cost":61},
+ "c/sativa/sativa-renew/1":{"cost":41},
+ "c/sativa/sativa-renew/2":{"cost":42},
+ "c/sativa/sativa-renew/3":{"cost":43},
+ "c/sativa/sativa-renew/4":{"cost":44},
+ "c/sativa/sativa-renew/5":{"cost":45},
+ "c/sativa/sativa-renew/6":{"cost":46},
+ "c/sativa/sativa-renew/7":{"cost":47},
+ "c/sativa/sativa-seal/1":{"cost":39},
+ "c/sativa/sativa-seal/2":{"cost":40},
+ "c/sativa/sativa-seal/3":{"cost":41},
+ "c/sativa/sativa-seal/4":{"cost":42},
+ "c/sativa/sativa-seal/5":{"cost":43},
+ "c/sativa/sativa-seal/6":{"cost":44},
+ "c/sativa/sativa-seal/7":{"cost":45},
+ "c/sativa/sativa-spore-transfer/1":{"cost":27},
+ "c/sativa/sativa-spore-transfer/2":{"cost":28},
+ "c/sativa/sativa-spore-transfer/3":{"cost":29},
+ "c/sativa/sativa-spore-transfer/4":{"cost":30},
+ "c/sativa/sativa-spore-transfer/5":{"cost":31},
+ "c/sativa/sativa-spore-transfer/6":{"cost":32},
+ "c/sativa/sativa-spore-transfer/7":{"cost":33},
+ "c/sativa/sativa-vines/1":{"cost":15},
+ "c/sativa/sativa-vines/2":{"cost":16},
+ "c/sativa/sativa-vines/3":{"cost":17},
+ "c/sativa/sativa-vines/4":{"cost":18},
+ "c/sativa/sativa-vines/5":{"cost":19},
+ "c/sativa/sativa-vines/6":{"cost":20},
+ "c/sativa/sativa-vines/7":{"cost":21},
  "c/wrathnar":{"base.energy":18,"base.internalEnergy":1.75,"growth.agility":0.336,"growth.energy":1.095,"growth.health":10.89,"growth.internalEnergy":0.19},
+ "c/wrathnar/wrathnar-blessing/1":{"cost":20},
+ "c/wrathnar/wrathnar-blessing/2":{"cost":20},
+ "c/wrathnar/wrathnar-blessing/3":{"cost":21},
+ "c/wrathnar/wrathnar-blessing/4":{"cost":21},
+ "c/wrathnar/wrathnar-blessing/5":{"cost":22},
+ "c/wrathnar/wrathnar-blessing/6":{"cost":22},
+ "c/wrathnar/wrathnar-blessing/7":{"cost":23},
+ "c/wrathnar/wrathnar-crash/1":{"cost":37},
+ "c/wrathnar/wrathnar-crash/2":{"cost":37},
+ "c/wrathnar/wrathnar-crash/3":{"cost":38},
+ "c/wrathnar/wrathnar-crash/4":{"cost":38},
+ "c/wrathnar/wrathnar-crash/5":{"cost":39},
+ "c/wrathnar/wrathnar-crash/6":{"cost":39},
+ "c/wrathnar/wrathnar-crash/7":{"cost":40},
+ "c/wrathnar/wrathnar-dance/1":{"cost":9},
+ "c/wrathnar/wrathnar-dance/2":{"cost":9},
+ "c/wrathnar/wrathnar-dance/3":{"cost":10},
+ "c/wrathnar/wrathnar-dance/4":{"cost":10},
+ "c/wrathnar/wrathnar-dance/5":{"cost":11},
+ "c/wrathnar/wrathnar-dance/6":{"cost":11},
+ "c/wrathnar/wrathnar-disarm/1":{"cost":31},
+ "c/wrathnar/wrathnar-disarm/2":{"cost":31},
+ "c/wrathnar/wrathnar-disarm/3":{"cost":32},
+ "c/wrathnar/wrathnar-disarm/4":{"cost":32},
+ "c/wrathnar/wrathnar-disarm/5":{"cost":33},
+ "c/wrathnar/wrathnar-disarm/6":{"cost":33},
+ "c/wrathnar/wrathnar-disarm/7":{"cost":34},
+ "c/wrathnar/wrathnar-fate/1":{"cost":18},
+ "c/wrathnar/wrathnar-fate/2":{"cost":18},
+ "c/wrathnar/wrathnar-fate/3":{"cost":19},
+ "c/wrathnar/wrathnar-fate/4":{"cost":19},
+ "c/wrathnar/wrathnar-fate/5":{"cost":20},
+ "c/wrathnar/wrathnar-fate/6":{"cost":20},
+ "c/wrathnar/wrathnar-fate/7":{"cost":21},
+ "c/wrathnar/wrathnar-guard/1":{"cost":15},
+ "c/wrathnar/wrathnar-guard/2":{"cost":15},
+ "c/wrathnar/wrathnar-guard/5":{"cost":17},
+ "c/wrathnar/wrathnar-guard/6":{"cost":17},
+ "c/wrathnar/wrathnar-guard/7":{"cost":18},
+ "c/wrathnar/wrathnar-hamstring/1":{"cost":23,"physical.max.base":31,"physical.min.base":27},
+ "c/wrathnar/wrathnar-hamstring/2":{"cost":23,"physical.max.base":34,"physical.min.base":30},
+ "c/wrathnar/wrathnar-hamstring/3":{"cost":24,"physical.max.base":37,"physical.min.base":33},
+ "c/wrathnar/wrathnar-hamstring/4":{"cost":24,"physical.max.base":40,"physical.min.base":36},
+ "c/wrathnar/wrathnar-hamstring/5":{"cost":25,"physical.max.base":43,"physical.min.base":39},
+ "c/wrathnar/wrathnar-hamstring/6":{"cost":25,"physical.max.base":46,"physical.min.base":42},
+ "c/wrathnar/wrathnar-hamstring/7":{"cost":26,"physical.max.base":49,"physical.min.base":45},
+ "c/wrathnar/wrathnar-line/1":{"cost":34},
+ "c/wrathnar/wrathnar-line/2":{"cost":34},
+ "c/wrathnar/wrathnar-line/3":{"cost":35},
+ "c/wrathnar/wrathnar-line/4":{"cost":35},
+ "c/wrathnar/wrathnar-line/5":{"cost":36},
+ "c/wrathnar/wrathnar-line/6":{"cost":36},
+ "c/wrathnar/wrathnar-line/7":{"cost":37},
+ "c/wrathnar/wrathnar-sovereign/1":{"cost":48},
+ "c/wrathnar/wrathnar-sovereign/2":{"cost":49},
+ "c/wrathnar/wrathnar-sovereign/3":{"cost":50},
+ "c/wrathnar/wrathnar-sovereign/4":{"cost":51},
+ "c/wrathnar/wrathnar-sovereign/5":{"cost":52},
+ "c/wrathnar/wrathnar-sovereign/6":{"cost":53},
+ "c/wrathnar/wrathnar-sovereign/7":{"cost":54},
+ "c/wrathnar/wrathnar-suppress/1":{"cost":14},
+ "c/wrathnar/wrathnar-suppress/2":{"cost":14},
+ "c/wrathnar/wrathnar-suppress/3":{"cost":15},
+ "c/wrathnar/wrathnar-suppress/4":{"cost":15},
+ "c/wrathnar/wrathnar-suppress/5":{"cost":16},
+ "c/wrathnar/wrathnar-suppress/6":{"cost":16},
+ "c/wrathnar/wrathnar-suppress/7":{"cost":17},
+ "c/wrathnar/wrathnar-vanguard/1":{"cost":29},
+ "c/wrathnar/wrathnar-vanguard/2":{"cost":29},
+ "c/wrathnar/wrathnar-vanguard/3":{"cost":30},
+ "c/wrathnar/wrathnar-vanguard/4":{"cost":30},
+ "c/wrathnar/wrathnar-vanguard/5":{"cost":31},
+ "c/wrathnar/wrathnar-vanguard/6":{"cost":31},
+ "c/wrathnar/wrathnar-vanguard/7":{"cost":32},
  "c/zagreus":{"base.critDamage":127.5,"base.energy":20,"base.innerPower":5,"base.internalEnergy":2,"growth.agility":0.475,"growth.armor":2.12,"growth.energy":1.2,"growth.health":10.2,"growth.innerPower":0.79,"growth.internalEnergy":0.206,"growth.magicResist":1.98,"growth.strength":2.096},
  "c/zagreus/attack/1":{"secondary.max.innerPower":1,"secondary.min.base":0,"secondary.min.innerPower":1},
  "c/zagreus/attack/2":{"secondary.max.innerPower":1,"secondary.min.base":1,"secondary.min.innerPower":1},
  "c/zagreus/attack/3":{"secondary.max.innerPower":1,"secondary.min.base":2,"secondary.min.innerPower":1},
  "c/zagreus/attack/4":{"secondary.max.innerPower":1,"secondary.min.base":3,"secondary.min.innerPower":1},
  "c/zagreus/attack/5":{"secondary.max.innerPower":1,"secondary.min.base":4,"secondary.min.innerPower":1},
- "c/zagreus/zagreus-beam/1":{"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/zagreus/zagreus-beam/2":{"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/zagreus/zagreus-beam/3":{"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/zagreus/zagreus-beam/4":{"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/zagreus/zagreus-beam/5":{"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/zagreus/zagreus-beam/6":{"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/zagreus/zagreus-beam/7":{"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/zagreus/zagreus-chain/1":{"buffs.0.scale":0.4},
- "c/zagreus/zagreus-chain/2":{"buffs.0.scale":0.425},
- "c/zagreus/zagreus-chain/3":{"buffs.0.scale":0.45},
- "c/zagreus/zagreus-chain/4":{"buffs.0.scale":0.475},
- "c/zagreus/zagreus-chain/5":{"buffs.0.scale":0.5},
- "c/zagreus/zagreus-chain/6":{"buffs.0.scale":0.525},
- "c/zagreus/zagreus-chain/7":{"buffs.0.scale":0.5},
- "c/zagreus/zagreus-magnet/1":{"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/zagreus/zagreus-magnet/2":{"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/zagreus/zagreus-magnet/3":{"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/zagreus/zagreus-magnet/4":{"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/zagreus/zagreus-magnet/5":{"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/zagreus/zagreus-magnet/6":{"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/zagreus/zagreus-rain/1":{"magic.min.innerPower":1},
- "c/zagreus/zagreus-rain/2":{"magic.min.innerPower":1.025},
- "c/zagreus/zagreus-rain/3":{"magic.min.innerPower":1.05},
- "c/zagreus/zagreus-rain/4":{"magic.min.innerPower":1.075},
- "c/zagreus/zagreus-rain/5":{"magic.min.innerPower":1.1},
- "c/zagreus/zagreus-rain/6":{"magic.min.innerPower":1.125},
- "c/zagreus/zagreus-rain/7":{"magic.min.innerPower":1.15},
- "c/zagreus/zagreus-shock/1":{"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/zagreus/zagreus-shock/2":{"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/zagreus/zagreus-armor/3":{"cost":17},
+ "c/zagreus/zagreus-armor/4":{"cost":17},
+ "c/zagreus/zagreus-armor/5":{"cost":18},
+ "c/zagreus/zagreus-armor/6":{"cost":18},
+ "c/zagreus/zagreus-armor/7":{"cost":19},
+ "c/zagreus/zagreus-beam/1":{"cd":4,"cost":46,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/zagreus/zagreus-beam/2":{"cd":4,"cost":46,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/zagreus/zagreus-beam/3":{"cd":4,"cost":47,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/zagreus/zagreus-beam/4":{"cd":4,"cost":47,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/zagreus/zagreus-beam/5":{"cd":4,"cost":48,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/zagreus/zagreus-beam/6":{"cd":4,"cost":48,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/zagreus/zagreus-beam/7":{"cd":4,"cost":49,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/zagreus/zagreus-chain/1":{"buffs.0.scale":0.4,"cost":36},
+ "c/zagreus/zagreus-chain/2":{"buffs.0.scale":0.425,"cost":36},
+ "c/zagreus/zagreus-chain/3":{"buffs.0.scale":0.45,"cost":37},
+ "c/zagreus/zagreus-chain/4":{"buffs.0.scale":0.475,"cost":37},
+ "c/zagreus/zagreus-chain/5":{"buffs.0.scale":0.5,"cost":38},
+ "c/zagreus/zagreus-chain/6":{"buffs.0.scale":0.525,"cost":38},
+ "c/zagreus/zagreus-chain/7":{"buffs.0.scale":0.5,"cost":39},
+ "c/zagreus/zagreus-magnet/1":{"cd":6,"cost":52,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/zagreus/zagreus-magnet/2":{"cd":6,"cost":52,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/zagreus/zagreus-magnet/3":{"cd":6,"cost":53,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/zagreus/zagreus-magnet/4":{"cd":6,"cost":53,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/zagreus/zagreus-magnet/5":{"cd":6,"cost":54,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/zagreus/zagreus-magnet/6":{"cd":6,"cost":54,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/zagreus/zagreus-magnet/7":{"cd":6,"cost":55},
+ "c/zagreus/zagreus-rain/1":{"cost":22,"magic.min.innerPower":1},
+ "c/zagreus/zagreus-rain/2":{"cost":22,"magic.min.innerPower":1.025},
+ "c/zagreus/zagreus-rain/3":{"cost":23,"magic.min.innerPower":1.05},
+ "c/zagreus/zagreus-rain/4":{"cost":23,"magic.min.innerPower":1.075},
+ "c/zagreus/zagreus-rain/5":{"cost":24,"magic.min.innerPower":1.1},
+ "c/zagreus/zagreus-rain/6":{"cost":24,"magic.min.innerPower":1.125},
+ "c/zagreus/zagreus-rain/7":{"cost":25,"magic.min.innerPower":1.15},
+ "c/zagreus/zagreus-shock/1":{"cost":10,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/zagreus/zagreus-shock/2":{"cost":10,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
  "c/zagreus/zagreus-shock/3":{"secondary.max.innerPower":1,"secondary.min.innerPower":1},
  "c/zagreus/zagreus-shock/4":{"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/zagreus/zagreus-shock/5":{"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/zagreus/zagreus-shock/6":{"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/zagreus/zagreus-shock/7":{"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/zagreus/zagreus-storm/1":{"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/zagreus/zagreus-storm/2":{"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/zagreus/zagreus-storm/3":{"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/zagreus/zagreus-storm/4":{"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/zagreus/zagreus-storm/5":{"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/zagreus/zagreus-storm/6":{"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/zagreus/zagreus-storm/7":{"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/zagreus/zagreus-thunderfield/1":{"magic.max.innerPower":0.65,"zagField.bonus":0.25},
- "c/zagreus/zagreus-thunderfield/2":{"magic.max.innerPower":0.65,"zagField.bonus":0.275},
- "c/zagreus/zagreus-thunderfield/3":{"magic.max.innerPower":0.65,"zagField.bonus":0.3},
- "c/zagreus/zagreus-thunderfield/4":{"magic.max.innerPower":0.65,"zagField.bonus":0.325},
- "c/zagreus/zagreus-thunderfield/5":{"magic.max.innerPower":0.65,"zagField.bonus":0.35},
- "c/zagreus/zagreus-thunderfield/6":{"magic.max.innerPower":0.65,"zagField.bonus":0.375},
- "c/zagreus/zagreus-thunderfield/7":{"magic.max.innerPower":0.65,"zagField.bonus":0.4},
- "c/zagreus/zagreus-windblade/1":{"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/zagreus/zagreus-windblade/2":{"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/zagreus/zagreus-windblade/3":{"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/zagreus/zagreus-windblade/4":{"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/zagreus/zagreus-windblade/5":{"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/zagreus/zagreus-windblade/6":{"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "c/zagreus/zagreus-windblade/7":{"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/zagreus/zagreus-shock/5":{"cost":12,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/zagreus/zagreus-shock/6":{"cost":12,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/zagreus/zagreus-shock/7":{"cost":13,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/zagreus/zagreus-step/1":{"cost":42},
+ "c/zagreus/zagreus-step/2":{"cost":42},
+ "c/zagreus/zagreus-step/3":{"cost":43},
+ "c/zagreus/zagreus-step/4":{"cost":43},
+ "c/zagreus/zagreus-step/5":{"cost":44},
+ "c/zagreus/zagreus-step/6":{"cost":44},
+ "c/zagreus/zagreus-step/7":{"cost":45},
+ "c/zagreus/zagreus-storm-ring/1":{"cost":28},
+ "c/zagreus/zagreus-storm-ring/2":{"cost":28},
+ "c/zagreus/zagreus-storm-ring/3":{"cost":29},
+ "c/zagreus/zagreus-storm-ring/4":{"cost":29},
+ "c/zagreus/zagreus-storm-ring/5":{"cost":30},
+ "c/zagreus/zagreus-storm-ring/6":{"cost":30},
+ "c/zagreus/zagreus-storm-ring/7":{"cost":31},
+ "c/zagreus/zagreus-storm/1":{"cost":16,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/zagreus/zagreus-storm/2":{"cost":16,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/zagreus/zagreus-storm/3":{"cost":17,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/zagreus/zagreus-storm/4":{"cost":17,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/zagreus/zagreus-storm/5":{"cost":18,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/zagreus/zagreus-storm/6":{"cost":18,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/zagreus/zagreus-storm/7":{"cost":19,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/zagreus/zagreus-tempest/1":{"cost":55},
+ "c/zagreus/zagreus-tempest/2":{"cost":55},
+ "c/zagreus/zagreus-tempest/3":{"cost":56},
+ "c/zagreus/zagreus-tempest/4":{"cost":56},
+ "c/zagreus/zagreus-tempest/5":{"cost":57},
+ "c/zagreus/zagreus-tempest/6":{"cost":57},
+ "c/zagreus/zagreus-tempest/7":{"cost":58},
+ "c/zagreus/zagreus-thunderfield/1":{"cost":29,"magic.max.innerPower":0.65,"zagField.bonus":0.25},
+ "c/zagreus/zagreus-thunderfield/2":{"cost":29,"magic.max.innerPower":0.65,"zagField.bonus":0.275},
+ "c/zagreus/zagreus-thunderfield/3":{"cost":30,"magic.max.innerPower":0.65,"zagField.bonus":0.3},
+ "c/zagreus/zagreus-thunderfield/4":{"cost":30,"magic.max.innerPower":0.65,"zagField.bonus":0.325},
+ "c/zagreus/zagreus-thunderfield/5":{"cost":31,"magic.max.innerPower":0.65,"zagField.bonus":0.35},
+ "c/zagreus/zagreus-thunderfield/6":{"cost":31,"magic.max.innerPower":0.65,"zagField.bonus":0.375},
+ "c/zagreus/zagreus-thunderfield/7":{"cost":32,"magic.max.innerPower":0.65,"zagField.bonus":0.4},
+ "c/zagreus/zagreus-windblade/1":{"cost":12,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/zagreus/zagreus-windblade/2":{"cost":12,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/zagreus/zagreus-windblade/3":{"cost":13,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/zagreus/zagreus-windblade/4":{"cost":13,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/zagreus/zagreus-windblade/5":{"cost":14,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/zagreus/zagreus-windblade/6":{"cost":14,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
+ "c/zagreus/zagreus-windblade/7":{"cost":15,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
  "h/Fighter":{"base.accuracy":15,"base.energy":20,"base.evasion":8,"base.internalEnergy":2.25,"base.magicResist":8,"base.speed":6.5,"base.strength":10,"growth.energy":1.25,"growth.internalEnergy":0.2},
  "h/Fighter/attack/1":{"physical.max.strength":1,"physical.min.strength":0.85},
  "h/Fighter/fighter-armybreaker/1":{"cost":46,"penetrationProc.ignore":0.2,"penetrationProc.status.turns":2,"physical.max.base":51,"physical.max.strength":0.95,"physical.min.base":46,"physical.min.strength":0.95},
@@ -28559,7 +29952,7 @@ globalThis.RemnantBalanceDefaults={revision:307,values:{
  "h/Ranger/ranger-volley/3":{"cd":4,"physical.max.base":29,"physical.min.base":26,"status.chance":40},
  "h/Ranger/ranger-volley/4":{"cd":4,"physical.max.base":32,"physical.min.base":29,"status.chance":42.5},
  "h/Ranger/ranger-volley/5":{"cd":4,"physical.max.base":35,"physical.min.base":32,"status.chance":45},
- "h/Rogue":{"base.accuracy":14,"base.critChance":10,"base.critDamage":130,"base.energy":18,"base.evasion":14,"base.health":60,"base.internalEnergy":2,"base.magicResist":6,"base.speed":7,"base.strength":11,"growth.accuracy":0.5,"growth.armor":0.75,"growth.energy":1.266,"growth.health":5,"growth.internalEnergy":0.2,"growth.magicResist":0.69,"growth.strength":1.93},
+ "h/Rogue":{"base.accuracy":14,"base.critChance":10,"base.critDamage":130,"base.energy":18,"base.evasion":14,"base.health":56,"base.internalEnergy":2,"base.magicResist":6,"base.speed":7,"base.strength":11,"growth.accuracy":0.5,"growth.armor":0.75,"growth.energy":1.266,"growth.health":5,"growth.internalEnergy":0.2,"growth.magicResist":0.69,"growth.strength":1.91},
  "h/Rogue/attack/1":{"physical.max.strength":1.05,"physical.min.strength":0.8},
  "h/Rogue/rogue-assassinate/1":{"bonusBelow.threshold":0.4,"cost":23,"physical.max.base":20,"physical.max.strength":0.95,"physical.min.base":16,"physical.min.strength":0.95},
  "h/Rogue/rogue-assassinate/2":{"bonusBelow.threshold":0.375,"cost":24,"physical.max.base":23,"physical.max.strength":0.95,"physical.min.base":19,"physical.min.strength":0.95},
@@ -28847,7 +30240,7 @@ globalThis.RemnantBalanceDefaults={revision:307,values:{
  "m/frontierInfantry/npc-frontierInfantry-sweep/1":{"physical.max.strength":1},
  "m/frontierThief":{"base.strength":83},
  "m/ghostSailor":{"base.accuracy":101.4,"base.agility":28,"base.armor":247,"base.critChance":10,"base.critDamage":135,"base.evasion":89,"base.magicResist":168,"base.strength":288},
- "m/goldHorn":{"base.armor":265,"base.health":2422,"base.magicResist":307,"base.strength":174,"growth.health":61},
+ "m/goldHorn":{"base.armor":126,"base.health":2422,"base.magicResist":255,"base.strength":174,"growth.armor":3.92,"growth.health":61,"growth.magicResist":5.6,"growth.strength":2.52},
  "m/greatBear":{"base.health":1025},
  "m/greatBear/npc-greatBear-roar/1":{"physical.max.strength":1.025},
  "m/greatScorpion":{"base.armor":102,"base.health":1800,"base.strength":182.55},
@@ -28869,7 +30262,7 @@ globalThis.RemnantBalanceDefaults={revision:307,values:{
  "m/magnetServo/attack/1":{"magic.max.innerPower":1.02,"secondary.max.strength":1,"secondary.min.strength":0.95},
  "m/magnetServo/npc-primordialMachine-magnet/1":{"magic.max.innerPower":1.015,"magic.min.innerPower":0.8,"secondary.max.strength":0.975,"secondary.min.strength":0.88},
  "m/magnetServo/npc-primordialMachine-silence/1":{"magic.min.innerPower":0.875,"secondary.max.strength":1,"secondary.min.strength":0.95},
- "m/metalWarden":{"base.accuracy":75,"base.agility":30,"base.armor":150,"base.energy":145,"base.evasion":33,"base.health":2655,"base.innerPower":101,"base.magicResist":145,"base.strength":202,"growth.health":150,"growth.innerPower":4.59,"growth.strength":9.89},
+ "m/metalWarden":{"base.accuracy":75,"base.agility":25,"base.armor":195,"base.energy":145,"base.evasion":24,"base.health":2000,"base.innerPower":68,"base.magicResist":145,"base.strength":188,"growth.accuracy":0.37,"growth.armor":4.7,"growth.evasion":0.4,"growth.health":127,"growth.innerPower":3.24,"growth.magicResist":4.25,"growth.strength":5.49},
  "m/metalWarden/npc-transcendentMachine-overclock/1":{"shieldFlat":30,"shieldHealth":0.0565},
  "m/metalWarden/npc-transcendentMachine-pulse/1":{"physical.max.strength":1},
  "m/mutantCrab/npc-mutantCrab-repel/1":{"magic.max.innerPower":1},
@@ -28895,10 +30288,10 @@ globalThis.RemnantBalanceDefaults={revision:307,values:{
  "m/scrapMachine/npc-scrapMachine-stun/1":{"physical.max.strength":1.045},
  "m/shortServo":{"base.health":955,"base.innerPower":188,"growth.health":29.32},
  "m/shortServo/npc-arcaneMachine-shock/1":{"magic.max.innerPower":1.065},
- "m/silverHorn":{"base.armor":242,"base.health":2025,"base.magicResist":196,"base.strength":225,"growth.health":46},
+ "m/silverHorn":{"base.armor":242,"base.health":2025,"base.magicResist":105,"base.strength":225,"growth.armor":5.49,"growth.health":46,"growth.magicResist":3.07,"growth.strength":2.98},
  "m/stoneMother":{"base.health":5665},
  "m/stormRaptor/npc-stormRaptor-rain/1":{"magic.max.innerPower":0.98},
- "m/tattankhamun":{"base.armor":92.7,"base.health":1422,"base.innerPower":104.8,"base.magicResist":92.7,"growth.health":122,"growth.innerPower":7.046,"growth.magicResist":1.54},
+ "m/tattankhamun":{"base.accuracy":59,"base.armor":88.6,"base.evasion":20,"base.health":1250,"base.innerPower":89.8,"base.magicResist":88.6,"growth.accuracy":0.55,"growth.armor":4.54,"growth.health":95,"growth.innerPower":9.25,"growth.magicResist":4.54},
  "m/tattankhamun/npc-tattankhamun-bind/1":{"magic.max.innerPower":0.98},
  "m/tattankhamun/npc-tattankhamun-wrath/1":{"magic.max.innerPower":1},
  "m/tideCrab":{"base.accuracy":107,"base.armor":244,"base.evasion":45,"base.magicResist":244,"base.strength":256.55},
@@ -28916,8 +30309,12 @@ globalThis.RemnantBalanceDefaults={revision:307,values:{
  "m/tombMummy/npc-tombMummy-claw/1":{"physical.max.strength":1},
  "m/tombMummy/npc-tombMummy-shove/1":{"physical.max.strength":1},
  "m/tombThief":{"base.health":296,"growth.health":28.66},
+ "m/towerArbalist":{"base.accuracy":133,"base.agility":39,"base.armor":98,"base.critChance":10,"base.evasion":29,"base.health":1125,"base.magicResist":98,"base.strength":329,"growth.armor":3.22,"growth.health":39,"growth.magicResist":3.22,"growth.strength":2.88},
  "m/towerBow":{"base.agility":30,"base.armor":169,"base.critDamage":132.5,"base.health":1505,"base.magicResist":169,"base.speed":5.3,"base.strength":322,"growth.health":52},
+ "m/towerKeeper":{"base.accuracy":66,"base.agility":33,"base.armor":265,"base.evasion":52,"base.health":4025,"base.magicResist":132,"base.speed":5.7,"base.strength":356,"growth.accuracy":0.49,"growth.armor":5.25,"growth.evasion":0.45,"growth.health":98,"growth.magicResist":3.8,"growth.strength":8.82},
  "m/towerLance":{"base.accuracy":95,"base.critChance":10,"base.evasion":51,"base.health":1625,"base.strength":300,"growth.health":78},
+ "m/towerMirror":{"base.accuracy":135,"base.agility":40,"base.armor":188,"base.evasion":45,"base.internalEnergy":18,"base.magicResist":188,"base.speed":6,"base.strength":188,"growth.accuracy":2.85,"growth.agility":0.45,"growth.armor":3.05,"growth.evasion":1.1,"growth.health":89,"growth.internalEnergy":0.4,"growth.magicResist":3.05,"growth.strength":4.95},
+ "m/towerRetainer":{"base.armor":132,"base.health":1340,"base.magicResist":76,"base.speed":5.5,"base.strength":314,"growth.armor":3.86,"growth.health":51,"growth.magicResist":2.95,"growth.strength":2.61},
  "m/transcendentMachine":{"base.accuracy":100,"base.agility":25,"base.armor":235,"base.critDamage":145,"base.evasion":33,"base.health":3920,"base.innerPower":168,"base.magicResist":156,"base.strength":330},
  "m/transcendentMachine/npc-transcendentMachine-pulse/1":{"physical.max.strength":0.95},
  "m/vaulden":{"base.accuracy":101,"base.agility":36,"base.armor":110,"base.critChance":10,"base.critDamage":127.5,"base.damageReduction":3,"base.evasion":41,"base.health":2885,"base.innerPower":215,"base.magicResist":154,"base.speed":6.25},

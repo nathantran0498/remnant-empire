@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {model} from './model.mjs';
 import '../dist/town-life.js';
 
-const {W,Art,Q}=model(),city=W.generateZone('tebacia',124),west=W.generateZone('west-relay',654);
+const {W,Art,Q,P}=model(),city=W.generateZone('tebacia',124),west=W.generateZone('west-relay',654);
 assert.deepEqual([city.width,city.height,city.encounters.length],[100,58,0]);
 const gate=west.portals.find(p=>p.destination===city.id),back=city.portals.find(p=>p.destination===west.id);
 assert.deepEqual([gate.x,gate.y],[81.4,16.4]);
@@ -22,12 +22,51 @@ const coach=city.npcs.find(n=>n.id==='coach-tebacia');
 assert.deepEqual([coach.service,coach.name],['Xa Phu','Xa Phu Vương Thành Tebacia']);
 assert.match(city.levelLabel,/Lv65$/);
 for(const level of [64,65]){
- const p={level,relz:50,recallStones:1,recallCoachId:coach.id};
+ const p={level,relz:50,recallStones:1,recallCoachId:coach.id,world:{seeds:{tebacia:12}}};
  const reason=level<65?'Cần đạt cấp 65.':'';
  assert.equal(W.zoneAccess(p,gate.destination).allowed,level>=65);
  assert.equal(Q.coachTravelReason(p,'coach-solgaard',coach.id),reason);
  assert.equal(Q.recallUseReason(p),reason);
  assert.equal(W.zoneAccess(p,west.id).allowed,true);
+}
+for(const to of Object.values(W.COACHES)){
+ const p={level:105,relz:50,world:{zoneId:'solgaard',seeds:{},positions:{[to.zoneId]:{x:1,y:1}}}};
+ if(to.zoneId==='solgaard'){
+  p.world.zoneId='frontier';
+  assert.equal(Q.coachTravelReason(p,'coach-frontier',to.id),'');
+  continue;
+ }
+ const reason=()=>Q.coachTravelReason(p,'coach-solgaard',to.id);
+ assert.match(reason(),/đặt chân/);
+ p.world.seeds[to.zoneId]=74;
+ assert.equal(reason(),'');
+ p.level=W.ZONES[to.zoneId].minLevel-1;
+ assert.match(reason(),/Cần đạt cấp/);
+ p.level++;delete p.world.seeds[to.zoneId];p.achievements={[to.zoneId]:1};
+ assert.equal(reason(),'');
+ p.relz=49;assert.match(reason(),/50 Relz/);
+}
+const catalog=P.standardItems();
+for(const [vendor,min,max] of [['arch',5,25],['mustafa',30,55],['faustino',60,105]]){
+ const expected=catalog.filter(i=>i.rarity==='Common'&&i.requiredLevel>=min&&i.requiredLevel<=max);
+ assert.deepEqual(catalog.filter(i=>Q.smithStock(i,vendor)),expected);
+ assert.deepEqual(Q.craftRecipes(vendor).map(r=>r.id),expected.map(i=>i.templateId));
+ for(const level of [min-5,min,max,max+5,1]){
+  const item=catalog.find(i=>i.requiredLevel===level&&i.rarity==='Common');
+  if(!item)continue;
+  const valid=level>=min&&level<=max;
+  const p=Q.normalize({classId:'Fighter',level:105,relz:100000,world:{materials:{}},gearCounts:{}});
+  assert.equal(Q.buyGear(p,item.id,vendor),valid);
+  assert.equal(p.relz,100000-(valid?item.price:0));
+  const recipe=Q.craftRecipes().find(r=>r.id===item.templateId);
+  if(!recipe)continue;
+  const bag=p.world.materials;
+  for(const {family,amount} of recipe.inputs)bag['industrial-'+family+'-1']=amount;
+  if(recipe.fixedCost)bag[recipe.fixedCost.id]=recipe.fixedCost.amount;
+  const before=JSON.stringify(p);
+  assert.equal(!!Q.craft(p,recipe.id,1,1,()=>.999,vendor),valid);
+  if(!valid)assert.equal(JSON.stringify(p),before);
+ }
 }
 const cityFaces=new Set();
 for(const npc of city.npcs){

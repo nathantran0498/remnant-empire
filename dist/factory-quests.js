@@ -6,26 +6,24 @@ const SECOND=['depth-orders','depth-checkpoints','depth-scrap','depth-plating','
 Q.CHAINS.factoryInvestigation={ids:FIRST,name:'Bánh Răng Trong Bóng Tối',number:10,minLevel:45};
 Q.CHAINS.factoryDeepSignal={ids:SECOND,name:'Mạch Lệnh Dưới Sắt Rỉ',number:11,minLevel:52};
 const points1=[
- ['factory-entry-ledger','entry-records','Sổ bàn giao công nhân',12,21,'Đọc sổ bàn giao','Các trang cuối nhắc tới một lệnh vận hành khẩn. Không có chữ ký của người tiếp nhận ca.'],
- ['factory-pressure-dial','entry-records','Đồng hồ áp lực chạy ngược',21,9.8,'Đọc kim áp lực','Áp lực vẫn được bơm về tuyến ngầm dù van dẫn ra Veyrath đã khóa.'],
- ['factory-control-mark','entry-records','Bảng điều khiển bị cạy',46,5.3,'Sao lại ký hiệu điều khiển','Một ký hiệu lạ xuất hiện trên cả bảng điều khiển lẫn bản vẽ Maren giao.'],
- ['factory-cut-pump','isolate','Chốt khóa đường bơm',21,9.8,'Lắp chốt khóa bơm','Bơm hồi lưu giảm áp. Nước còn trong đường ống tiếp tục chảy nhưng không còn bị ép về đồng ruộng.'],
- ['factory-cut-core','isolate','Mạch cấp điện cho bơm',38,13.9,'Ngắt mạch bơm phụ','Dụng cụ của Mustafa giữ được mạch cách điện. Ánh sáng trên nhánh cấp cho bơm đã tắt.'],
- ['factory-cut-console','isolate','Khóa điều khiển hồi lưu',46,5.3,'Khóa lệnh hồi lưu','Lệnh hút nước bị vô hiệu ở tầng này. Một tín hiệu vẫn tiếp tục phát xuống tầng dưới.'],
- ['factory-archive-roster','archive','Danh sách thử nghiệm',13,20.8,'Đọc danh sách bị xé','Tên công nhân đã bị thay bằng mã số. Cột nơi chuyển đến chỉ ghi một tầng dưới khu xưởng.'],
- ['factory-archive-orders','archive','Bản lệnh vận hành cuối',33.4,12.5,'Sao lại bản lệnh','Lệnh không dừng khi công nhân sơ tán. Toàn bộ máy được yêu cầu bảo vệ một mạch điều khiển ở sâu hơn.']
+ ['factory-entry-ledger','entry-records','Sổ bàn giao công nhân','Đọc sổ bàn giao','Các trang cuối nhắc tới một lệnh vận hành khẩn. Không có chữ ký của người tiếp nhận ca.'],
+ ['factory-pressure-dial','entry-records','Đồng hồ áp lực chạy ngược','Đọc kim áp lực','Áp lực vẫn được bơm về tuyến ngầm dù van dẫn ra Veyrath đã khóa.'],
+ ['factory-control-mark','entry-records','Bảng điều khiển bị cạy','Sao lại ký hiệu điều khiển','Một ký hiệu lạ xuất hiện trên cả bảng điều khiển lẫn bản vẽ Maren giao.'],
+ ['factory-cut-pump','isolate','Chốt khóa đường bơm','Lắp chốt khóa bơm','Bơm hồi lưu giảm áp. Nước còn trong đường ống tiếp tục chảy nhưng không còn bị ép về đồng ruộng.'],
+ ['factory-cut-core','isolate','Mạch cấp điện cho bơm','Ngắt mạch bơm phụ','Dụng cụ của Mustafa giữ được mạch cách điện. Ánh sáng trên nhánh cấp cho bơm đã tắt.'],
+ ['factory-cut-console','isolate','Khóa điều khiển hồi lưu','Khóa lệnh hồi lưu','Lệnh hút nước bị vô hiệu ở tầng này. Một tín hiệu vẫn tiếp tục phát xuống tầng dưới.'],
+ ['factory-archive-roster','archive','Danh sách thử nghiệm','Đọc danh sách bị xé','Tên công nhân đã bị thay bằng mã số. Cột nơi chuyển đến chỉ ghi một tầng dưới khu xưởng.'],
+ ['factory-archive-orders','archive','Bản lệnh vận hành cuối','Sao lại bản lệnh','Lệnh không dừng khi công nhân sơ tán. Toàn bộ máy được yêu cầu bảo vệ một mạch điều khiển ở sâu hơn.']
 ];
 const points2=[
- ['depth-scrap-entry','depth-survey','Dấu vết máy bị tháo',11.9,18.4,'Kiểm tra vết tháo máy','Linh kiện còn tốt đã bị lấy đi. Những máy phế liệu dùng chính phần khung còn lại để tiếp tục hoạt động.'],
- ['depth-blackout-panel','depth-survey','Bảng điện mất nguồn',17.4,29.5,'Đọc sơ đồ nguồn dự phòng','Nguồn dự phòng không cấp điện cho đèn. Nó chỉ nuôi một đường truyền lệnh ở phía bắc.'],
- ['depth-flooded-trace','depth-survey','Dấu kéo lê trong nước',36.1,9,'Kiểm tra dấu trên sàn','Móng vuốt và dây dẫn cùng để lại vệt trên sàn. Động vật ở đây đã tiếp xúc với nguồn điện trong thời gian dài.'],
- ['depth-loop-terminal','command-traces','Thiết bị phát lệnh lặp',27.2,17.8,'Ghi lại nhịp phát lệnh','Chuỗi lệnh được phát lại theo nhịp cố định. Các máy nguyên sơ chỉ chuyển tiếp, không phải nguồn phát đầu tiên.'],
- ['depth-upper-door-record','command-traces','Bộ ghi bên lối lên tầng trên',42.5,4.5,'Đọc nhật ký khóa tầng trên','Bộ ghi nhắc tới một đơn vị điều khiển siêu việt. Cánh cửa vẫn được giữ riêng với hệ thống của hai tầng dưới.']
+ ['depth-scrap-entry','depth-survey','Dấu vết máy bị tháo','Kiểm tra vết tháo máy','Linh kiện còn tốt đã bị lấy đi. Những máy phế liệu dùng chính phần khung còn lại để tiếp tục hoạt động.'],
+ ['depth-blackout-panel','depth-survey','Bảng điện mất nguồn','Đọc sơ đồ nguồn dự phòng','Nguồn dự phòng không cấp điện cho đèn. Nó chỉ nuôi một đường truyền lệnh ở phía bắc.'],
+ ['depth-flooded-trace','depth-survey','Dấu kéo lê trong nước','Kiểm tra dấu trên sàn','Móng vuốt và dây dẫn cùng để lại vệt trên sàn. Động vật ở đây đã tiếp xúc với nguồn điện trong thời gian dài.'],
+ ['depth-loop-terminal','command-traces','Thiết bị phát lệnh lặp','Ghi lại nhịp phát lệnh','Chuỗi lệnh được phát lại theo nhịp cố định. Các máy nguyên sơ chỉ chuyển tiếp, không phải nguồn phát đầu tiên.'],
+ ['depth-upper-door-record','command-traces','Bộ ghi bên lối lên tầng trên','Đọc nhật ký khóa tầng trên','Bộ ghi nhắc tới một đơn vị điều khiển siêu việt. Cánh cửa vẫn được giữ riêng với hệ thống của hai tầng dưới.']
 ];
-function installPoints(id,rows){W.QUEST_POINTS_BY_ZONE[id]=[...(W.QUEST_POINTS_BY_ZONE[id]||[]),...rows.map(([id,group,name,x,y,action,description])=>({id,group,name,x,y,action,description,landmark:true}))];}
+function installPoints(id,rows){W.QUEST_POINTS_BY_ZONE[id]=[...(W.QUEST_POINTS_BY_ZONE[id]||[]),...rows.map(([key,group,name,action,description])=>({id:key,group,name,...W.ZONES[id].landmarks[key],action,description,landmark:true}))];}
 installPoints(FLOOR1,points1);installPoints(FLOOR2,points2);
-// Reserve the new interaction sites in the original visit as well as every seeded visit.
-Object.assign(W.ZONES[FLOOR1],root.RemnantFactory.generate(0));Object.assign(W.ZONES[FLOOR2],root.RemnantFactoryDepths.generate(0));
 const stages1=[
  {name:'Đường ống không có tên',npcId:'godric',turnInNpcId:'maren',kind:'talk',zoneId:'veyrath',xp:650,relz:450,objective:'Gặp Maren tại Đồng Hoang Veyrath để xác định lối vào nhà máy',intro:'Bản vẽ ngươi mang về có một đường ống đi vào công trình phía bắc Veyrath. Maren từng canh hệ thống nước ấy. Hãy gặp bà ấy trước khi bước vào nhà máy.',readyText:'Ta đã thấy đèn trong đó sáng lại dù công nhân bỏ đi từ lâu. Cửa xưởng vẫn mở, nhưng ta không biết ai còn điều khiển máy.'},
  {name:'Ca trực đã mất',npcId:'maren',kind:'interact',pointGroup:'entry-records',xp:1200,relz:800,objective:'Kiểm tra sổ bàn giao, đồng hồ áp lực và bảng điều khiển tại Nhà Máy tầng 1',intro:'Đọc sổ công nhân, xem đồng hồ bơm và sao lại dấu trên bảng điều khiển. Đừng vội phá máy; ta cần biết chúng đang làm theo lệnh nào.',readyText:'Cùng một ký hiệu trên cả ba nơi. Có kẻ đã đổi lệnh vận hành, rồi giữ nó chạy ngay cả khi mọi người rút đi.'},

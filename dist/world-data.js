@@ -22,18 +22,18 @@ const PORTALS={
  mawles:[{id:'portal-mawles-solgaard',x:80,y:41,destination:'solgaard',arrivalPortalId:'portal-solgaard-mawles',name:'Cổng về Thành Solgaard',color:'#f0d49a'},
   {id:'portal-mawles-arragona',x:3.8,y:27.5,destination:'arragona',arrivalPortalId:'portal-arragona-mawles',name:'Lối tới Làng Arragona',color:'#f2d997'},
   {id:'portal-mawles-cave',x:43,y:6.1,destination:'mawles-cave',arrivalPortalId:'portal-cave-mawles',name:'Thủy Động Mawles tầng 1',color:'#90e6df'}],
- arragona:[{id:'portal-arragona-mawles',x:75.6,y:25.5,destination:'mawles',arrivalPortalId:'portal-mawles-arragona',name:'Lối về Thung lũng Mawles',color:'#c8e8a1'},
-  {id:'portal-arragona-vale',x:3.3,y:33,destination:VALE_ID,arrivalPortalId:'portal-vale-arragona',name:'Lối tới Bách Thú Cốc',color:'#9de2a8'}],
- [VALE_ID]:[{id:'portal-vale-arragona',x:77.5,y:38,destination:'arragona',arrivalPortalId:'portal-arragona-vale',name:'Lối về Làng Arragona',color:'#f2d997'}],
- 'mawles-cave':[{id:'portal-cave-mawles',x:3.3,y:26,destination:'mawles',arrivalPortalId:'portal-mawles-cave',name:'Lối về Thung lũng Mawles',color:'#d8e2b4'},
-  {id:'portal-cave-depths',x:44,y:27.3,destination:'mawles-cave-depths',arrivalPortalId:'portal-depths-cave',name:'Lối lên Thủy Động Mawles tầng 2',color:'#c3adf6'}],
- 'mawles-cave-depths':[{id:'portal-depths-cave',x:4.3,y:27.7,destination:'mawles-cave',arrivalPortalId:'portal-cave-depths',name:'Lối về Thủy Động Mawles tầng 1',color:'#90e6df'}],
+ arragona:[{id:'portal-arragona-mawles',x:75.6,y:24.4,destination:'mawles',arrivalPortalId:'portal-mawles-arragona',name:'Lối về Thung lũng Mawles',color:'#c8e8a1'},
+  {id:'portal-arragona-vale',x:3.3,y:35.6,destination:VALE_ID,arrivalPortalId:'portal-vale-arragona',name:'Lối tới Bách Thú Cốc',color:'#9de2a8'}],
+ [VALE_ID]:[{id:'portal-vale-arragona',x:77.5,y:34.6,destination:'arragona',arrivalPortalId:'portal-arragona-vale',name:'Lối về Làng Arragona',color:'#f2d997'}],
+ 'mawles-cave':[{id:'portal-cave-mawles',destination:'mawles',arrivalPortalId:'portal-mawles-cave',name:'Lối về Thung lũng Mawles',color:'#d8e2b4'},
+  {id:'portal-cave-depths',destination:'mawles-cave-depths',arrivalPortalId:'portal-depths-cave',name:'Lối lên Thủy Động Mawles tầng 2',color:'#c3adf6'}],
+ 'mawles-cave-depths':[{id:'portal-depths-cave',destination:'mawles-cave',arrivalPortalId:'portal-cave-depths',name:'Lối về Thủy Động Mawles tầng 1',color:'#90e6df'}],
  frontier:[{id:'portal-frontier-bolspock',x:8,y:45,destination:'bolspock',arrivalPortalId:'portal-bolspock-frontier',name:'Cổng về Hậu tuyến Bolspock',color:'#efb285'}]
 };
 const COACHES={
  'coach-solgaard':{id:'coach-solgaard',name:'Xa Phu Thành Solgaard',zoneId:'solgaard',x:46.3,y:14.4,coach:true,icon:'⌖',color:'#b99c6d'},
  'coach-frontier':{id:'coach-frontier',name:'Xa Phu Biên giới',zoneId:'frontier',x:28.7,y:37.3,coach:true,icon:'⌖',color:'#a68777'},
- 'coach-arragona':{id:'coach-arragona',name:'Xa phu Làng Arragona',zoneId:'arragona',x:68,y:35,coach:true,icon:'⌖',color:'#bb9f72'}
+ 'coach-arragona':{id:'coach-arragona',name:'Xa phu Làng Arragona',zoneId:'arragona',x:63.7,y:28.2,coach:true,icon:'⌖',color:'#bb9f72'}
 };
 function coachArrival(zone,id){const npc=zone.npcs.find(n=>n.id===id);if(!npc)return null;for(const radius of [1.2,1.5,1.8,2.1])for(let i=0;i<16;i++){const angle=Math.PI/2+i*Math.PI/8,p={x:root.RemnantRules.round2(npc.x+Math.cos(angle)*radius),y:root.RemnantRules.round2(npc.y+Math.sin(angle)*radius)};if(walkable(zone,p)&&zone.npcs.every(n=>Math.hypot(n.x-p.x,n.y-p.y)>=.8)&&lineClear(zone,npc,p))return p;}return null;}
 const RESOURCES={wood:{name:'Que gỗ',icon:'╱',color:'#a58655'},sandal:{name:'Thô Mộc',icon:'╱',color:'#c19067'},stone:{name:'Đá',icon:'◆',color:'#c2c8c7'},copper:{name:'Quặng đồng',icon:'◆',color:'#bda68f'}};
@@ -390,9 +390,7 @@ const city=[];function wall(x,y,w,h,type='wall'){city.push({x,y,w,h,type});}
 // Four cardinal gates split the enclosing walls; four towers sit on rectangular corners.
 for(const y of [3,37]){wall(3,y,31,.65);wall(38,y,31,.65);}for(const x of [3,69]){wall(x,3,.65,15);wall(x,22,.65,15);}for(const x of [3,67])for(const y of [3,35])wall(x,y,2.7,2.7,'tower');
 for(const x of [10,21,46,58])for(const y of [9,26])wall(x,y,5.5,5,'ruin');for(const [x,y]of [[10,18],[57,18],[25,5],[42,5]])wall(x,y,4.5,3.8,'ruin');
-const forest=[],rnd=seeded(94417),clearings=[{x:8,y:34},...PORTALS.irrowa,...groups,...resources];for(let i=0;i<220;i++){const x=1+rnd()*70,y=1+rnd()*38;if(clearings.some(p=>Math.hypot(p.x-x,p.y-y)<2.4)||Math.abs(y-(37-x*.4))<1.8)continue;forest.push({x,y,r:.45+rnd()*.35,type:'tree',variant:i%3});}
-const swamp=[],swampRnd=seeded(731903),swampClear=[{x:8,y:34},...PORTALS.taxorr,...taxorrGroups,...taxorrResources];for(let i=0;i<200;i++){const x=1+swampRnd()*70,y=1+swampRnd()*38;if(swampClear.some(p=>Math.hypot(p.x-x,p.y-y)<2.1)||Math.abs(y-(37-x*.4))<1.8)continue;swamp.push({x,y,r:.4+swampRnd()*.3,type:i%3===0?'deadTrunk':'deadTree',variant:i%3});}
-const ZONES={solgaard:{id:'solgaard',name:'Thành Solgaard',subtitle:'Thành cổ đổ nát',levelLabel:'Khu an toàn · Không có quái',spawn:{x:36,y:31},npcs,encounters:[],resources:[],obstacles:city,color:'#8e9275'},irrowa:{id:'irrowa',name:'Rừng Irrawa',subtitle:'Dưới những tán cây già',spawn:{x:8,y:34},npcs:[],encounters:groups,resources,obstacles:forest,color:'#64895c'},taxorr:{id:'taxorr',name:'Đầm lầy Taxorr',subtitle:'Rễ chết và dấu tích ô nhiễm',spawn:{x:8,y:34},npcs:[],encounters:taxorrGroups,resources:taxorrResources,obstacles:swamp,color:'#415c47'},bolspock:{id:'bolspock',name:'Hậu tuyến Bolspock',subtitle:'Tro tàn và chiến hỏa',width:65,height:35,spawn:bolspockSpawn,npcs:[ivan],encounters:bolspockGroups,resources:[],obstacles:[ivanRock],fires:[],color:'#484b46'}};
+const ZONES={solgaard:{id:'solgaard',name:'Thành Solgaard',subtitle:'Thành cổ đổ nát',levelLabel:'Khu an toàn · Không có quái',spawn:{x:36,y:31},npcs,encounters:[],resources:[],obstacles:city,color:'#8e9275'},irrowa:{id:'irrowa',name:'Rừng Irrawa',subtitle:'Dưới những tán cây già',spawn:{x:8,y:34},npcs:[],encounters:groups,resources,obstacles:[],color:'#64895c'},taxorr:{id:'taxorr',name:'Đầm lầy Taxorr',subtitle:'Rễ chết và dấu tích ô nhiễm',spawn:{x:8,y:34},npcs:[],encounters:taxorrGroups,resources:taxorrResources,obstacles:[],color:'#415c47'},bolspock:{id:'bolspock',name:'Hậu tuyến Bolspock',subtitle:'Tro tàn và chiến hỏa',width:65,height:35,spawn:bolspockSpawn,npcs:[ivan],encounters:bolspockGroups,resources:[],obstacles:[ivanRock],fires:[],color:'#484b46'}};
 // Keep both travel endpoints and every named NPC at their original coordinates.
 // The NE corner of the stockade is open between the two gate towers.
 const FRONTIER_GATE={x:42.2,y:26};
@@ -496,8 +494,197 @@ function paintedTerrain(width,height,pixelsX,pixelsY,trace,silhouettes){
    g.closePath();g.clip('evenodd');
   }
  }
- return {floorTest,clipActor};
+ // Visit every mask cell traversed by a segment. Metre-based sampling alone
+ // can miss a one-pixel corner and disagree with a real animation frame.
+ function floorLine(a,b){
+  if(!floorTest(a)||!floorTest(b))return false;
+  const ax=a.x*sx,ay=a.y*sy,bx=b.x*sx,by=b.y*sy;
+  let x=Math.round(ax),y=Math.round(ay);
+  const endX=Math.round(bx),endY=Math.round(by),dx=Math.sign(bx-ax),dy=Math.sign(by-ay);
+  const w=Math.abs(bx-ax),h=Math.abs(by-ay);
+  let tx=(.5+dx*(x-ax))*h,ty=(.5+dy*(y-ay))*w;
+  while(x!==endX||y!==endY){
+   if(x===endX||y!==endY&&ty<tx){y+=dy;ty+=w;}
+   else{x+=dx;tx+=h;}
+   if(mask[y*pixelsX+x]!==1)return false;
+  }
+  return true;
+ }
+ return {floorTest,floorLine,clipActor};
 }
+
+// Trace each hunting ground in its own map coordinates.
+// Trace feet, not crowns. Each front begins with the depth at which an actor
+// passes in front of it. Anchors for fights and gathering also avoid overhangs.
+function wildTerrain(key,border,solids,fronts,width=WIDTH,height=HEIGHT){
+ const terrain=paintedTerrain(width,height,1672,941,polygon=>{
+  polygon(1,...border);
+  for(const shape of solids)polygon(0,...shape);
+ },fronts);
+ const overhangs=fronts.map(([base,...v])=>{
+  const xs=v.filter((_,i)=>!(i%2)),ys=v.filter((_,i)=>i%2);
+  return {left:Math.min(...xs)-12,right:Math.max(...xs)+12,top:Math.min(...ys)-6,base};
+ });
+ function wildSite(p){
+  const x=p.x*1672/width,y=p.y*941/height;
+  if(key==='taxorr'&&Math.abs(x-822)<85&&Math.abs(y-470)<47)return false;
+  if(overhangs.some(o=>x>o.left&&x<o.right&&y>o.top&&y<o.base))return false;
+  for(const dx of [-.55,.55])for(const dy of [-.55,.55])
+   if(!terrain.floorTest({x:p.x+dx,y:p.y+dy}))return false;
+  return terrain.floorTest(p);
+ }
+ return {width,height,backdropKey:'world-'+key,...terrain,wildSite,
+  ambientMotion:(...args)=>root.RemnantWorldArt?.wildWater(key,width,height,...args)};
+}
+Object.assign(ZONES.irrowa,wildTerrain('irrawa',[
+ // Pool, north forest, pass to Bolspock, Vargan's den, southern tree line.
+ 15,766,113,731,101,664,179,614,161,569,242,525,260,455,221,395,80,405,
+ 66,383,182,356,245,351,303,350,343,312,410,311,458,276,475,236,456,204,
+ 475,174,532,155,610,157,670,123,751,108,787,91,912,98,1004,70,1088,100,
+ 1110,118,975,108,964,157,1010,188,1124,192,1186,169,1207,217,1284,224,
+ 1347,211,1366,198,1446,171,1528,184,1571,183,1617,199,1659,193,1659,244,1610,269,
+ 1582,323,1515,343,1453,397,1438,462,1446,538,1358,566,1312,615,1297,654,
+ 1390,676,1448,684,1514,669,1501,721,1564,756,1522,808,1465,846,1350,862,
+ 1285,846,1226,790,1190,809,1131,771,1062,781,1023,820,874,826,809,858,
+ 747,841,681,865,584,867,533,817,486,845,401,879,332,853,273,820,
+ 213,823,164,847,112,847,54,807,15,803
+],[
+ [176,743,210,718,230,712,275,726,344,724,374,762,324,784,222,788,174,769],
+ [395,622,424,605,469,591,512,592,527,615,451,659,393,664],
+ [259,399,301,377,337,387,347,411,300,426,262,414],
+ [418,446,452,419,495,433,539,441,582,439,617,469,568,497,493,477,426,463],
+ [605,703,694,669,733,683,754,721,812,709,870,707,897,738,819,758,740,777,658,739],
+ [566,649,601,640,624,667,571,679],
+ [707,509,754,481,792,468,824,472,846,496,777,542,725,539],
+ [715,328,781,284,854,257,927,288,973,308,924,361,795,366],
+ [858,537,890,526,905,549,864,561],
+ [979,428,1071,397,1114,406,1099,439,1025,458,985,449],
+ [1129,326,1171,293,1203,301,1205,329,1146,356,1127,349],
+ [1213,386,1251,356,1295,354,1314,382,1230,400],
+ [1392,254,1430,234,1467,240,1477,272,1400,288],
+ [1514,270,1548,242,1560,282,1520,294],
+ [1561,233,1582,217,1605,234,1590,255,1560,249],
+ [905,675,924,661,949,672,937,690,912,690],
+ [1127,622,1200,591,1255,602,1294,594,1322,636,1293,669,1200,657]
+],[
+ [770,180,760,182,743,210,737,207,718,220,716,226,681,251,672,264,680,265,738,282,753,326,735,342,750,327,766,277,774,227,754],
+ [643,400,648,404,622,416,619,422,559,450,546,463,552,462,620,481,609,483,582,497,580,507,601,514,596,526,614,453,641],
+ [414,264,402,283,386,310,378,337,393,340,409,285,416],
+ [474,425,450,443,432,465,422,496,435,524,426,496,404,520,385,530,363,557,315,590,376,616,392,635,424,597,428,569,455,599,469,552,482,499,457],
+ [741,608,711,648,706,685,719,675,677,622,648,642,618,695,587,750,611,740,638,803,655,817,679,747,696,710,708,750,743,740,756,657,726],
+ [666,570,661,588,646,609,645,617,661,592,673],
+ [518,715,519,758,498,758,466,771,460,778,492,788,486,789,444,812,434,826,442,824,494,800,507,769,509,738,527],
+ [342,721,328,758,302,779,299,803,268,843,256,811,232,855,194,912,218,948,202,1016,265,981,288,933,298,913,331,797,352,751,339],
+ [440,981,433,1013,420,1026,427,1056,410,1064,377,1084,371,1094,381,1094,409,1111,402,1097,429,1064,437,1012,448],
+ [344,1133,344,1135,318,1150,315,1153,330,1165,319,1165,302,1174,298,1174,282,1194,276,1201,282,1201,318,1173,327],
+ [388,1223,383,1260,359,1285,358,1305,379,1260,382],
+ [210,1208,204,1226,179,1243,173,1255,156,1292,150,1313,159,1331,192,1314,203,1240,211],
+ [273,1399,271,1414,251,1436,247,1435,216,1452,208,1467,215,1464,257,1454,270],
+ [244,1563,241,1570,226,1585,224,1594,234,1592,244],
+ [283,1525,280,1529,249,1545,244,1547,275],
+ [648,1137,622,1173,591,1194,579,1147,556,1172,499,1215,463,1249,489,1294,465,1304,522,1264,563,1249,607,1283,606,1314,618,1309,643,1252,638,1204,650],
+ [644,1312,629,1389,584,1454,550,1431,521,1389,512,1317,474,1388,414,1445,393,1518,332,1591,325,1671,247,1671,630,1596,611,1537,559,1495,593,1452,644],
+ [885,818,877,884,817,980,770,1034,788,1094,707,1133,729,1187,813,1224,751,1279,850,1210,892,964,923],
+ [916,0,909,32,787,80,837,158,818,251,858,303,913],
+ [910,454,890,506,839,540,797,576,836,602,895,545,927]
+]));
+Object.assign(ZONES.taxorr,wildTerrain('taxorr',[
+ // Old aqueduct, willow roots, Krokk's clearing and the flooded ruins.
+ 13,800,93,735,163,676,205,645,301,639,353,606,384,549,377,504,348,478,
+ 299,456,222,458,171,476,162,432,122,412,191,373,317,334,437,302,492,271,
+ 533,242,596,252,662,275,767,270,804,233,776,182,807,130,877,106,
+ 944,82,1054,139,1135,99,1240,74,1315,14,1432,16,1501,66,1607,120,1655,181,
+ 1650,274,1586,304,1596,343,1535,386,1481,445,1530,494,1518,528,1453,558,
+ 1380,611,1261,663,1224,739,1208,833,1154,893,1011,919,933,886,913,833,
+ 817,832,719,891,599,869,510,831,382,901,328,873,279,823,166,822,142,844,
+ 93,846,14,825
+],[
+ [827,190,887,159,937,136,983,157,1022,227,962,246,854,227],
+ // Banks stop at the plank edges. Leave the diagonal deck open.
+ [649,425,679,386,742,329,811,334,841,372,856,426,790,449,754,476,709,463],
+ [750,467,756,456,772,449,772,472,756,477],
+ [836,426,855,409,862,439,839,449],
+ [778,497,797,484,806,505,794,518],
+ [873,456,898,443,905,473,878,479],
+ [780,508,833,481,899,457,922,504,1009,544,1113,559,1168,610,1233,682,
+  1195,775,1119,821,1039,780,994,722,1009,634,899,612,842,578,788,557],
+ [1258,591,1302,557,1347,533,1428,523,1467,552,1491,634,1381,681,1280,646],
+ [561,799,670,723,753,716,852,745,947,822,989,924,597,929],
+ [813,307,844,278,874,291,920,313,897,337,832,329],
+ [1244,498,1289,478,1327,493,1301,525,1261,532],
+ [174,836,233,815,292,840,265,872,196,869]
+],[
+ [326,820,306,830,274,843,286,848,260,866,291,897,278,881,307,908,295,904,327,844,318],
+ [512,1261,511,1248,481,1273,489,1284,457,1292,489,1313,471,1300,511],
+ [217,839,196,896,150,915,131,934,131,934,107,951,102,959,130,975,126,994,133,985,195,1004,209,1002,225,951,209,901,209],
+ [470,751,468,755,435,765,432,771,463],
+ [441,842,438,844,407,854,406,857,434],
+ [508,784,505,789,473,803,469,805,505,796,514],
+ [475,879,463,883,437,894,436,898,469,888,479],
+ [809,1002,719,987,652,1001,606,1059,557,1111,555,1152,588,1205,600,1251,657,1240,753,1184,722,1131,794,1122,780,1083,778,1055,739,1013,762],
+ [625,1265,594,1304,576,1309,517,1338,506,1346,545,1384,528,1397,531,1406,492,1430,485,1445,536,1466,564,1497,554,1499,592,1440,602,1409,635,1371,607,1329,605],
+ [870,578,843,591,795,632,763,605,745,591,699,642,703,675,689,637,653,667,667,678,622,711,680,763,646,739,698,804,720,858,763,935,778,899,810,951,847,935,883,843,849,758,821,704,844,655,805],
+ [513,1486,451,1531,393,1572,371,1580,314,1517,288,1554,296,1535,254,1593,303,1638,266,1671,256,1671,547,1593,489,1558,463],
+ [902,0,858,68,811,99,836,137,823,165,866,237,832,309,820,312,889,208,917]
+]));
+
+// Bolspock: the medical camp and the chapel steps use the same scale as the
+// native painting. Keep the supply road and the boss clearing open.
+Object.assign(ZONES.bolspock,wildTerrain('bolspock',[
+ 15,713,80,675,142,649,151,608,136,566,160,493,221,457,242,414,291,377,
+ 315,320,292,283,333,250,388,206,489,191,535,188,594,155,635,133,711,108,
+ 844,77,955,112,1020,103,1070,119,1160,137,1225,153,1349,126,1450,134,
+ 1518,148,1599,173,1660,154,1660,233,1600,266,1574,280,1579,330,1542,361,
+ 1503,392,1516,430,1585,430,1614,497,1583,564,1607,658,1646,772,
+ 1564,837,1535,842,1505,859,1456,852,1391,882,1343,840,1263,812,1172,823,
+ 1096,870,1013,897,920,846,851,875,788,879,719,833,642,858,
+ 543,857,461,895,337,891,217,917,122,892,64,898,15,855
+],[
+ // Canvas tent and supplies. Ivan and the two quest crates are on open ground south of it.
+ [141,539,192,511,255,498,331,495,363,521,349,558,285,577,231,591,145,571],
+ [329,300,370,278,454,254,493,248,548,290,619,312,600,357,487,345,406,353,346,325],
+ [581,346,632,300,724,300,767,339,735,372,669,378,629,364],
+ [455,593,516,572,569,597,543,620,480,613],
+ // Stockade, lookout and the broken central wall.
+ [563,140,672,78,842,63,911,85,907,180,835,195,780,169,700,166,621,155],
+ [918,176,946,149,987,153,1008,190,958,206,925,193],
+ [849,503,891,481,927,465,992,446,1068,441,1124,453,1176,495,1161,537,1054,529,945,549,853,525],
+ [1123,512,1186,485,1265,504,1323,547,1253,574,1170,562,1116,539],
+ [1068,232,1110,221,1189,214,1214,244,1152,260,1078,247],
+ [1230,376,1260,344,1302,345,1360,376,1301,414,1242,393],
+ [1311,301,1328,281,1369,298,1357,319,1322,318],
+ [1398,446,1431,429,1469,451,1448,470,1413,462],
+ [1289,710,1338,681,1380,725,1379,763,1321,751],
+ // Two walls flank the walkable stair up to the ruined sanctuary.
+ [1328,758,1396,696,1504,647,1607,634,1661,719,1639,830,1511,866,
+  1500,808,1551,773,1558,739,1504,734,1442,766,1450,821,1385,822,1312,791],
+ [1173,819,1209,786,1247,808,1240,858,1196,855],
+ [939,875,963,843,989,862,985,912,935,905],
+ [764,878,796,852,826,877,809,908,774,911]
+],[
+ // Foreground silhouettes, including the two pennants and the wagon awnings.
+ [569,151,555,153,526,179,521,179,511,221,489,259,472,268,471,271,438,276,449,307,451,334,464,305,463,276,462,276,471,312,500,330,501,346,516,344,536,356,550,325,556,289,551,250,565,180,574],
+ [319,355,315,360,272,383,256,405,258,413,273,441,260,464,236,486,234,501,244,502,291,487,293,478,260,457,273,446,309,397,318],
+ [342,456,320,493,292,510,301,512,277,532,272,538,294,545,216,552,233,582,244,577,257,595,276,558,265,548,282,561,307,584,282,582,310,614,290,604,328,567,349],
+ [355,612,342,630,323,629,295,668,279,712,282,740,294,756,342,697,347,669,365,631,354],
+ [490,884,507,888,489,927,488,932,445,968,426,981,434,973,478,995,474,996,433,1014,428,1024,439,1028,479,994,495,946,507],
+ [509,1021,491,1031,457,1057,447,1070,468,1059,430,1098,470,1081,423,1112,455,1139,413,1131,452,1152,398,1165,386,1171,402,1202,420,1187,425,1212,453,1165,438,1152,490,1103,476,1070,504],
+ [551,1118,534,1124,515,1140,514,1141,492,1176,495,1190,475,1276,501,1298,534,1314,548,1242,559,1167,544],
+ [246,1118,238,1135,215,1157,216,1158,226,1176,218,1165,196,1137,175,1179,199,1179,165,1186,195,1212,171,1189,212,1188,238,1163,242],
+ [392,1236,384,1262,360,1242,317,1269,344,1270,296,1280,329,1305,292,1288,343,1302,362,1343,369,1355,390],
+ [746,1304,729,1340,709,1327,683,1251,700,1292,677,1338,673,1316,631,1347,643,1362,593,1366,638,1393,619,1363,683,1371,736],
+ [743,1364,735,1371,682,1405,641,1426,660,1431,705,1440,605,1459,575,1485,578,1485,624,1522,586,1533,548,1545,505,1561,587,1592,613,1611,672,1642,628,1667,655,1658,740,1570,733,1474,722,1434,750,1424,684,1395,698,1383,746],
+ [806,1370,798,1377,731,1390,728,1395,752,1445,766,1445,800,1407,794],
+ [822,1512,804,1543,782,1572,762,1582,707,1590,762,1631,737,1649,795,1570,824],
+ [850,1190,833,1211,802,1189,758,1158,746,1201,755,1217,777,1218,712,1228,769,1272,737,1236,790,1222,841],
+ [901,946,884,967,771,979,756,979,777,1016,790,1003,802,1024,829,973,809,959,890],
+ [899,762,878,788,851,769,808,787,829,787,778,804,828,850,785,816,842,804,894]
+],65,35));
+
+// Pin live flames to the two wrecks, guard tower and charred forest.
+ZONES.bolspock.fires=[[606,380,.63],[1084,562,.69],[741,69,.46],[1206,133,.5],[1121,927,.72],[1650,375,.52]]
+ .map(([x,y,r])=>({x:x*65/1672,y:y*35/941,r}));
+ZONES.bolspock.lightMotion=(...args)=>root.RemnantWorldArt?.bolspockLights(...args);
 
 // Mawles: the waterline, meadow edges and rock bases follow world-mawles.webp.
 const valleyTerrain=paintedTerrain(85,48,1672,941,polygon=>{
@@ -560,38 +747,77 @@ const valleyFences=[
 const valleyObstacles=[...valleyFences,...valleyLamps];
 ZONES.mawles={id:'mawles',name:'Thung lũng Mawles',subtitle:'Nắng vàng, hoa dại và bí mật dưới hồ sen',width:85,height:48,spawn:{x:78,y:41},color:'#86b668',npcs:[{id:'simon',faction:'army',name:'Mật thám Simon',x:77,y:39,icon:'⌕',color:'#9fbc94',actorClass:'Rogue'}],encounters:[],resources:[],obstacles:valleyObstacles,props:[],road:mawlesRoad,backdropKey:'world-mawles',...valleyTerrain};
 
-const caveWall=(x,y,w,h)=>({x,y,w,h,type:'caveWall'});
-const cavePool=(x,y,w,h)=>({x,y,w,h,type:'cavePool',ellipse:true});
-const caveSpire=(x,y,r,variant)=>({x,y,r,variant,size:r*1.8,type:'caveSpire'});
-const CAVE_WALLS=[
- caveWall(0,0,54,1.55),caveWall(0,28.5,54,1.5),caveWall(0,1.55,1.8,26.95),caveWall(52.6,1.55,1.4,26.95),
- caveWall(12.2,1.55,2.75,8),caveWall(12.2,13.8,2.75,6.8),caveWall(24.2,10.3,2.9,18.2),
- caveWall(36.5,1.55,3,7.35),caveWall(36.5,13.3,3,5.7),caveWall(45.3,13.2,2.5,15.3),
- caveWall(1.8,10.7,6.65,1.9),caveWall(15,22.7,5,2.1),caveWall(27.1,11.2,5.55,2.15),
- caveWall(42.9,9.7,4.75,1.7)
-];
+// Trace the limestone and amethyst grottoes in the same pixel space as the
+// paintings. The narrow tips are foreground masks, only the bases stop feet.
+function grotto(id,width,height,spawn,exits,trace,fronts){
+ const point=(x,y)=>({x:x*width/1672,y:y*height/941});
+ exits.forEach(([x,y,landing],i)=>{
+  const portal=PORTALS[id][i];
+  Object.assign(portal,point(x,y));
+  if(landing)portal.landing=point(...landing);
+ });
+ const deepCave=id==='mawles-cave-depths';
+ return {id,width,height,cave:true,deepCave,spawn:point(...spawn),point,
+  npcs:[],encounters:[],resources:[],obstacles:[],props:[],backdropKey:'world-'+id,
+  ...paintedTerrain(width,height,1672,941,trace,fronts),
+  ambientMotion:(...args)=>root.RemnantWorldArt?.grottoMotion(width,height,deepCave,...args)};
+}
 ZONES['mawles-cave']={
- id:'mawles-cave',name:'Thủy Động Mawles tầng 1',subtitle:'Mạch nước lạnh chảy qua những vách đá vôi',
- cave:true,width:54,height:30,spawn:{x:5.4,y:25.8},color:'#478e8f',npcs:[],encounters:[],resources:[],
- obstacles:[...CAVE_WALLS,cavePool(8.6,21.6,2.8,3),cavePool(17.2,2.2,4.7,3),
-  cavePool(29.3,23.8,4.4,3.2),cavePool(42.2,2.55,5.8,3.4),cavePool(48.9,21.9,2.7,4)],
- props:[[4.5,23],[10.6,9.2],[15.6,8],[17,20.7],[23,13.3],[23,26.9],[29,3.6],[34.7,15.5],
-  [38.6,20],[44,15.6],[43.2,25.5],[49.7,7.6],[51.55,17.9]].map(([x,y],i)=>({x,y,type:'caveCrystal',variant:i%5}))
+ name:'Thủy Động Mawles tầng 1',subtitle:'Mạch nước lạnh chảy qua những vách đá vôi',color:'#478e8f',
+ ...grotto('mawles-cave',54,30,[223,733],[[97,779],[1578,347,[1510,402]]],polygon=>{
+  // Opposing banks follow the stream. Only the two planked spans join them.
+  polygon(1,40,774,114,760,205,689,153,620,164,564,120,525,114,468,75,427,136,378,188,310,138,258,210,226,250,149,365,179,631,161,652,210,717,224,715,295,675,393,757,457,721,516,651,559,632,608,701,636,692,711,609,776,672,802,664,837,543,862,454,831,358,845,299,792,227,814,189,802,130,830,64,890,24,856);
+  polygon(1,915,226,1094,148,1278,121,1380,172,1401,211,1463,219,1386,282,1451,324,1433,381,1524,387,1555,334,1574,312,1606,312,1590,370,1574,399,1619,415,1577,492,1484,548,1548,613,1519,688,1453,765,1304,821,1222,784,1093,867,999,843,944,856,928,791,892,762,932,699,922,629,876,589,901,539,925,510,905,426,848,381,892,312);
+  polygon(1,688,250,952,250,952,278,688,278);
+  polygon(1,675,651,949,651,949,694,675,694);
+  // The near and far posts sit outside the playable deck at each end.
+  for(const [x,y] of [[736,242],[898,242],[734,299],[899,299],[718,643],[900,643],[715,712],[903,712]])
+   polygon(0,x-11,y-5,x+11,y-5,x+11,y+6,x-11,y+6);
+  polygon(0,204,459,261,413,317,391,416,370,511,398,546,456,478,523,406,540,289,508);
+  polygon(0,1047,500,1119,433,1234,395,1339,422,1391,503,1336,567,1170,610,1101,577);
+ },[
+  [488,217,456,268,432,274,396,298,403,310,362,320,380,329,330,342,351,342,473,276,489],
+  [540,320,444,353,353,372,348,387,296,393,309,406,258,414,246,430,327,438,301,444,362,460,327,470,372,481,361,498,414,514,391,530,459,456,518,354,506],
+  [540,1057,495,1090,472,1108,429,1130,378,1167,354,1185,322,1197,372,1178,508,1125,539],
+  [610,1114,505,1136,425,1169,383,1195,361,1211,305,1218,325,1229,262,1238,253,1249,312,1260,292,1269,353,1282,355,1304,419,1325,363,1340,417,1365,456,1351,528,1262,570,1160,582],
+  [866,385,856,405,817,418,847,437,812,448,833,461,798,479,853,531,880],
+  [835,1430,811,1466,781,1489,744,1498,769,1533,688,1544,688,1553,748,1588,691,1618,668,1591,804],
+  [248,726,245,726,225,732,220,740,220,746,224,746,245],
+  [248,888,245,888,224,895,220,901,220,908,224,908,245],
+  [305,724,303,724,281,730,276,738,276,744,281,744,303],
+  [305,889,303,889,281,895,276,903,276,909,281,909,303],
+  [649,707,646,707,625,714,620,722,620,729,625,729,646],
+  [649,889,646,889,625,896,620,904,620,911,625,911,646],
+  [718,703,716,703,694,710,688,719,688,726,694,726,716],
+  [718,892,716,892,694,899,688,907,688,914,694,914,716]
+ ])
 };
 RESOURCE_COUNTS['mawles-cave']={copper:[2,3]};
 ZONES['mawles-cave-depths']={
- id:'mawles-cave-depths',name:'Thủy Động Mawles tầng 2',subtitle:'Mạch đồng và những cột tinh thể tím trong các khoang đá',
- cave:true,deepCave:true,width:60,height:34,spawn:{x:6,y:27.1},color:'#7069a1',npcs:[],encounters:[],resources:[],
- obstacles:[caveWall(0,0,60,1.7),caveWall(0,32.4,60,1.6),caveWall(0,1.7,1.8,30.7),caveWall(58.3,1.7,1.7,30.7),
-  caveWall(15.5,1.7,2.5,9.7),caveWall(14.3,23.1,2.3,9.3),caveWall(1.8,17.7,9.2,2.1),
-  caveWall(24.5,12.1,10.5,2.1),caveWall(31,24.2,8.8,2.1),caveWall(41.8,1.7,2.4,8),
-  caveWall(49,18.9,2.5,7.3),caveWall(40.4,29.5,8.1,2.9),
-  cavePool(3.6,4,6.6,4.1),cavePool(24,27.4,4.8,3.6),cavePool(38.5,17,5.1,4.2),cavePool(51.8,4.8,4.4,3.7),
-  caveSpire(12.4,10.3,1.1,1),caveSpire(23,20.1,1.45,1),caveSpire(34.6,19.7,1.3,0),
-  caveSpire(38.2,7,1.2,1),caveSpire(45.9,13.7,1.4,1),caveSpire(47.6,23.3,1.1,0),caveSpire(55.3,24.7,1.25,1)],
- props:[[4.3,10.4,1.3],[6.3,21.3,1.55],[11.8,28.3,1.45],[18.6,5.2,1.55],[20,21.7,1.3],[22.7,10.5,1.5],
-  [25.5,3.9,1.4],[28,15.4,1.5],[32,9.2,1.2],[34,28.1,1.65],[39.7,11.8,1.4],[41.9,22.4,1.45],
-  [45.3,31.5,1.25],[47.8,4,1.55],[52.4,17.8,1.35],[56.1,11,1.5],[56.4,31,1.6]].map(([x,y,size],i)=>({x,y,size,type:'caveCrystal',variant:i%2}))
+ name:'Thủy Động Mawles tầng 2',subtitle:'Mạch đồng và những cột tinh thể tím trong các khoang đá',color:'#7069a1',
+ ...grotto('mawles-cave-depths',60,34,[347,656],[[132,812,[205,846]]],polygon=>{
+  polygon(1,105,593,166,482,115,451,186,373,152,327,286,308,388,253,436,196,429,162,536,148,663,218,763,236,875,212,988,225,1129,204,1197,219,1356,178,1450,220,1501,292,1543,327,1541,370,1624,417,1574,469,1510,522,1420,564,1396,598,1218,644,1154,686,1134,757,1183,805,1319,846,1328,880,1128,832,1009,894,798,847,711,802,610,856,549,885,425,873,327,906,145,879,103,849,89,790,136,782,163,815,209,826,267,796,321,769,245,723,217,703,190,645);
+  polygon(0,217,493,254,444,320,456,370,496,308,526,253,510);
+  polygon(0,410,306,469,274,523,254,598,297,512,330,457,324);
+  polygon(0,427,645,473,605,539,604,603,667,540,705,481,688);
+  polygon(0,583,477,676,415,752,392,908,370,956,410,1068,478,936,553,820,584,702,548);
+  polygon(0,1145,320,1211,275,1289,269,1354,333,1282,358,1193,344);
+  polygon(0,1271,490,1327,451,1381,452,1417,503,1346,523);
+  polygon(0,885,776,954,714,1005,697,1059,749,982,795);
+ },[
+  [523,218,489,251,467,265,396,277,385,298,392,309,454,318,432,332,468,341,450,357,492,299,514,257,507],
+  [330,417,304,465,278,483,239,499,233,505,206,518,191,531,207,532,220,543,226,545,266,585,296,513,319],
+  [705,429,646,466,627,476,582,489,565,521,578,534,597,539,633,589,662,547,695,475,672],
+  [517,592,474,623,434,669,423,679,400,691,428,697,369,735,352,762,358,775,450,716,514,661,499],
+  [584,666,480,707,439,747,426,754,382,765,397,763,344,774,327,788,353,791,326,817,282,843,318,842,400,860,371,865,382,879,350,912,339,924,360,958,373,957,444,981,492,941,527,873,570,812,570,738,541],
+  [518,940,475,949,444,970,429,982,453,1010,447,1026,422,1031,453,1054,471,997,500],
+  [358,1153,325,1188,299,1198,258,1211,280,1229,207,1259,197,1277,225,1281,276,1310,270,1323,291,1345,331,1283,346,1211,337],
+  [523,1275,486,1316,455,1330,453,1342,426,1362,417,1379,427,1378,470,1409,501,1337,515],
+  [795,890,770,930,748,937,702,970,682,972,654,986,640,999,653,1001,692,1019,697,1027,730,1049,744,985,782,932,781],
+  [817,152,799,154,759,162,733,169,726,181,752,179,785,199,804,195,817],
+  [899,367,892,423,884,446,897,527,915,380,922],
+  [871,624,863,690,825,715,819,768,852,719,883]
+ ])
 };
 RESOURCE_COUNTS['mawles-cave-depths']={copper:[6,9]};
 
@@ -599,22 +825,22 @@ const QUEST_POINTS_BY_ZONE={
  frontier:[...FRONTIER_QUEST_POINTS],
  mawles:MAWLES_QUEST_POINTS,
  arragona:[
-  {id:'arragona-reed-bank',group:'village-traces',name:'Váng tím ở bờ kênh',x:31,y:15.6,prop:'rock',action:'Kiểm tra váng nước',description:'Váng tím chỉ tụ lại ở những nhánh bèo sát bờ. Đám bèo nằm ngược hướng dòng nước chính.'},
-  {id:'arragona-wilted-bed',group:'village-traces',name:'Luống rau héo ngọn',x:51.5,y:10.5,prop:'flowers',action:'So sánh hai luống rau',description:'Luống rau tưới bằng nước giếng vẫn xanh. Lá những luống dùng nước kênh đã quăn lại và có vệt tím dưới gân.'},
-  {id:'arragona-pen-tracks',group:'village-traces',name:'Dấu chân ngoài chuồng cừu',x:53.4,y:32.9,prop:'rubble',action:'Xem dấu chân',description:'Có hai loại dấu móng. Cả hai đều vòng qua chuồng cừu và hướng về máng nước.'}
+  {id:'arragona-reed-bank',group:'village-traces',name:'Váng tím ở bờ kênh',x:17.8,y:28.7,prop:'rock',action:'Kiểm tra váng nước',description:'Váng tím chỉ tụ lại ở những nhánh bèo sát bờ. Đám bèo nằm ngược hướng dòng nước chính.'},
+  {id:'arragona-wilted-bed',group:'village-traces',name:'Luống rau héo ngọn',x:60,y:17.65,prop:'flowers',action:'So sánh hai luống rau',description:'Luống rau tưới bằng nước giếng vẫn xanh. Lá những luống dùng nước kênh đã quăn lại và có vệt tím dưới gân.'},
+  {id:'arragona-pen-tracks',group:'village-traces',name:'Dấu chân ngoài chuồng cừu',x:46,y:30.3,prop:'rubble',action:'Xem dấu chân',description:'Có hai loại dấu móng. Cả hai đều vòng qua chuồng cừu và hướng về máng nước.'}
  ],
  'mawles-cave':[
-  {id:'arragona-upper-sediment',group:'upper-water',name:'Vệt khoáng dưới mực nước',x:6.8,y:22.3,prop:'crystal',action:'Lấy mẫu khoáng',description:'Những đường màu tím còn ướt ở phần đá vừa lộ ra khi nước rút. Vệt khoáng chạy dọc theo khe đá xuống sâu hơn.'},
-  {id:'arragona-upper-flow',group:'upper-water',name:'Khe nước chảy về phía Tây',x:39.1,y:26.3,prop:'rock',action:'Ghi lại hướng chảy',description:'Vụn đá nhẹ trôi theo một khe thấp nối với lòng núi phía làng. Mẫu nước ở đây đậm màu hơn nước ngoài hồ.'}
+  {id:'arragona-upper-sediment',group:'upper-water',name:'Vệt khoáng dưới mực nước',...ZONES['mawles-cave'].point(638,578),prop:'crystal',action:'Lấy mẫu khoáng',description:'Những đường màu tím còn ướt ở phần đá vừa lộ ra khi nước rút. Vệt khoáng chạy dọc theo khe đá xuống sâu hơn.'},
+  {id:'arragona-upper-flow',group:'upper-water',name:'Khe nước chảy về phía Tây',...ZONES['mawles-cave'].point(955,745),prop:'rock',action:'Ghi lại hướng chảy',description:'Vụn đá nhẹ trôi theo một khe thấp nối với lòng núi phía làng. Mẫu nước ở đây đậm màu hơn nước ngoài hồ.'}
  ],
  'mawles-cave-depths':[
-  {id:'arragona-deep-inlet',group:'deep-flow',name:'Nhánh nước dẫn từ mạch tím',x:22,y:23.8,prop:'crystal',action:'Đánh dấu nhánh nước',description:'Một nhánh nhỏ đi qua mạch tinh thể. Đánh dấu đường này để người làng có thể chuyển hướng nước khỏi kênh.'},
-  {id:'arragona-deep-outlet',group:'deep-flow',name:'Miệng khe phía Bách Thú Cốc',x:44,y:25,prop:'rock',action:'Kiểm tra miệng khe',description:'Mùi bùn và lớp vỏ Ma Giải mắc trong khe cho thấy đây là đường nước thông ra cốc.'}
+  {id:'arragona-deep-inlet',group:'deep-flow',name:'Nhánh nước dẫn từ mạch tím',...ZONES['mawles-cave-depths'].point(372,290),prop:'crystal',action:'Đánh dấu nhánh nước',description:'Một nhánh nhỏ đi qua mạch tinh thể. Đánh dấu đường này để người làng có thể chuyển hướng nước khỏi kênh.'},
+  {id:'arragona-deep-outlet',group:'deep-flow',name:'Miệng khe phía Bách Thú Cốc',...ZONES['mawles-cave-depths'].point(1230,618),prop:'rock',action:'Kiểm tra miệng khe',description:'Mùi bùn và lớp vỏ Ma Giải mắc trong khe cho thấy đây là đường nước thông ra cốc.'}
  ],
  [VALE_ID]:[
-  {id:'kit-torn-lead',group:'kit-collar',name:'Dây dắt mắc bụi gai',x:72,y:35.2,prop:'rubble',action:'Gỡ đoạn dây dắt',description:'Một sợi dây xanh đã đứt. Đốm chạy về làng mà vẫn kéo theo một đầu dây như thế này.'},
-  {id:'kit-collar-buckle',group:'kit-collar',name:'Khóa đồng bên mép nước',x:51.3,y:36.1,prop:'rock',action:'Nhặt khóa đồng',description:'Cái khóa nhỏ có hai vết răng. Kit từng kể rằng Đốm hay cắn vào khóa mỗi khi phải đeo vòng.'},
-  {id:'kit-collar-tag',group:'kit-collar',name:'Thẻ tên dưới gốc cây',x:29.5,y:32.6,prop:'flowers',action:'Nhặt thẻ tên',description:'Thẻ đồng nằm mặt chữ úp xuống đất. Lau sạch bùn để đọc được tên Đốm.'}
+  {id:'kit-torn-lead',group:'kit-collar',name:'Dây dắt mắc bụi gai',x:70.5,y:38.2,prop:'rubble',action:'Gỡ đoạn dây dắt',description:'Một sợi dây xanh đã đứt. Đốm chạy về làng mà vẫn kéo theo một đầu dây như thế này.'},
+  {id:'kit-collar-buckle',group:'kit-collar',name:'Khóa đồng bên mép nước',x:50.8,y:33.7,prop:'rock',action:'Nhặt khóa đồng',description:'Cái khóa nhỏ có hai vết răng. Kit từng kể rằng Đốm hay cắn vào khóa mỗi khi phải đeo vòng.'},
+  {id:'kit-collar-tag',group:'kit-collar',name:'Thẻ tên dưới gốc cây',x:27.3,y:31,prop:'flowers',action:'Nhặt thẻ tên',description:'Thẻ đồng nằm mặt chữ úp xuống đất. Lau sạch bùn để đọc được tên Đốm.'}
  ]
 };
 
@@ -625,8 +851,8 @@ const SIDE_QUEST_POINTS=[
  ['frontier','side-oren-dressings','oren-dressing-2','Hộp dụng cụ cấp cứu',15,43,'aidBox','Kiểm tra dụng cụ'],
  ['mawles','side-lukas-tracks','lukas-tracks-1','Vết cào cạnh đường thư',76.5,37.8,'rock','Ghi lại dấu cào'],
  ['mawles','side-lukas-tracks','lukas-tracks-2','Lông bạc mắc trên cỏ',79.4,40,'flowers','Xem dấu lông bạc'],
- ['mawles-cave','side-von-lights','von-lights-1','Vệt sáng trên đá ướt',6.1,24,'crystal','Quan sát ánh phản chiếu'],
- ['mawles-cave','side-von-lights','von-lights-2','Ánh khoáng cạnh lối đi',9.2,26.4,'crystal','Ghi lại vệt khoáng']
+ ['mawles-cave','side-von-lights','von-lights-1','Vệt sáng trên đá ướt',6,16.8,'crystal','Quan sát ánh phản chiếu'],
+ ['mawles-cave','side-von-lights','von-lights-2','Ánh khoáng cạnh lối đi',13.5,24.5,'crystal','Ghi lại vệt khoáng']
 ].map(([zoneId,group,id,name,x,y,prop,action])=>({zoneId,group,id:'side-'+id,name,x,y,prop,action,description:'Quan sát và ghi lại tình trạng tại đây để báo cáo cho người giao nhiệm vụ.'}));
 for(const point of FRONTIER_QUEST_POINTS)if(point.group!=='repairs')point.landmark=true;
 for(const point of SIDE_QUEST_POINTS){
@@ -731,67 +957,104 @@ function encounterForLevel(zone,group,level){
 }
 
 const arragonaNPCs=[
- {...ARENA_ENVOY,id:'arena-envoy-arragona',x:50.5,y:17.1},
- {...SIGNATURE_ENVOY,id:'signature-envoy-arragona',x:47.1,y:13.9},
- {id:'yonnes',name:'Trưởng làng Yonnes',x:47.5,y:25.5,icon:'⌖',color:'#beaa77',quote:'Con đường theo bờ kênh dẫn ra ruộng. Cứ theo mùi khói bếp là tìm được đường về làng.'},
+ {...ARENA_ENVOY,id:'arena-envoy-arragona',x:57.5,y:27.7},
+ {...SIGNATURE_ENVOY,id:'signature-envoy-arragona',x:39.5,y:28.4},
+ {id:'yonnes',name:'Trưởng làng Yonnes',x:41.6,y:21.8,icon:'⌖',color:'#beaa77',quote:'Con đường theo bờ kênh dẫn ra ruộng. Cứ theo mùi khói bếp là tìm được đường về làng.'},
  COACHES['coach-arragona'],
- {id:'mustafa',name:'Thợ rèn Mustafa',x:64,y:16.8,icon:'⚒',color:'#be8960',quote:'Sắt từ ruộng lên còn lẫn đất. Qua lửa và búa, nó mới đáng để mang theo.'},
- {id:'orton',name:'Đầu bếp Orton',x:55,y:24.5,icon:'♨',color:'#c9b585',quote:'Bếp còn đỏ lửa thì làng còn ấm. Mang nguyên liệu lại đây, ta sẽ chỉ ngươi vài món cho chuyến đi.'},
- {id:'tommo',name:'Thần y Tommo',x:37,y:20.5,icon:'✚',color:'#abc59b',quote:'Ta vừa phơi xong mẻ thảo dược mới. Ngươi cần thuốc cho chuyến đi chứ?'},
- {id:'petersen',name:'Dân quân Petersen',x:49,y:16.5,icon:'⚑',color:'#7eb39d',quote:'Sân này đủ rộng để luyện tập. Ta có thể hướng dẫn người đồng hành của ngươi.'},
- {id:'hannah',name:'Hannah',x:55,y:12.4,icon:'❧',color:'#b2bf87',quote:'Rau sáng nay ngọt lắm. Tối nay tôi sẽ mang một rổ ra bếp chung.'},
- {id:'kit',name:'Kit',x:59,y:27.5,icon:'✦',color:'#8dbca6',quote:'Cậu thấy chú chó của tớ không? Nó cứ tưởng cái đuôi là thứ để đuổi bắt!'},
- {id:'regan',name:'Chăn cừu Regan',x:56,y:32,icon:'♧',color:'#c6ad83',quote:'Con cừu đen giỏi trốn nhất. Chỉ cần lắc xô cám là nó tự chạy về.'}
+ {id:'mustafa',name:'Thợ rèn Mustafa',x:72,y:12.5,icon:'⚒',color:'#be8960',quote:'Sắt từ ruộng lên còn lẫn đất. Qua lửa và búa, nó mới đáng để mang theo.'},
+ {id:'orton',name:'Đầu bếp Orton',x:54.8,y:23.65,icon:'♨',color:'#c9b585',quote:'Bếp còn đỏ lửa thì làng còn ấm. Mang nguyên liệu lại đây, ta sẽ chỉ ngươi vài món cho chuyến đi.'},
+ {id:'tommo',name:'Thần y Tommo',x:34.1,y:20.65,icon:'✚',color:'#abc59b',quote:'Ta vừa phơi xong mẻ thảo dược mới. Ngươi cần thuốc cho chuyến đi chứ?'},
+ {id:'petersen',name:'Dân quân Petersen',x:61.8,y:21.7,icon:'⚑',color:'#7eb39d',quote:'Sân này đủ rộng để luyện tập. Ta có thể hướng dẫn người đồng hành của ngươi.'},
+ {id:'hannah',name:'Hannah',x:55,y:17.85,icon:'❧',color:'#b2bf87',quote:'Rau sáng nay ngọt lắm. Tối nay tôi sẽ mang một rổ ra bếp chung.'},
+ {id:'kit',name:'Kit',x:59.1,y:27.3,icon:'✦',color:'#8dbca6',quote:'Cậu thấy chú chó của tớ không? Nó cứ tưởng cái đuôi là thứ để đuổi bắt!'},
+ {id:'regan',name:'Chăn cừu Regan',x:48.2,y:30,icon:'♧',color:'#c6ad83',quote:'Con cừu đen giỏi trốn nhất. Chỉ cần lắc xô cám là nó tự chạy về.'}
 ];
-const arragonaCanal=Array.from({length:47},(_,y)=>({x:26+Math.sin(y*.16)*1.65,y}));
-const arragonaBridges=[{x:arragonaCanal[14].x,y:14},{x:arragonaCanal[33].x,y:33}];
-const arragonaFields=[
- {x:3,y:4,w:17,h:7,crop:'wheat',fieldArt:0},{x:5,y:19,w:15,h:9,crop:'wheat',fieldArt:1},
- {x:3,y:35,w:17,h:7,crop:'greens',fieldArt:2},{x:52,y:4,w:9,h:6,crop:'greens',fieldArt:3},
- {x:70,y:5,w:7,h:10,crop:'greens',fieldArt:4}
-];
-const arragonaPens=[{x:38,y:34,w:9,h:8,shear:-.15},{x:52,y:34,w:9,h:8,shear:-.15}];
-const arragonaBuildings=[
- [7,13,6,3.1,0],[12,29,6,3.3,0],[34,7,6,3.3,0],[44,9,6,3.3,0],
- [34,15,6,3.7,2],[60,10,8,4.5,1],[64,27.5,8,4.4,3],[68,38,6,3.6,0]
-].map(([x,y,w,h,artIndex])=>({x,y,w,h,type:'arragonaBuilding',artIndex}));
-const arragonaFences=arragonaPens.flatMap(({x,y,w,h,shear})=>[
- [[x,y],[x+3,y]],[[x+5,y],[x+w,y]],[[x+shear*h,y+h],[x+w+shear*h,y+h]],
- [[x,y],[x+shear*h,y+h]],[[x+w,y],[x+w+shear*h,y+h]]
-].map(([a,b])=>({x:Math.min(a[0],b[0]),y:Math.min(a[1],b[1]),w:Math.max(.18,Math.abs(b[0]-a[0])),h:Math.max(.18,Math.abs(b[1]-a[1])),start:{x:a[0],y:a[1]},end:{x:b[0],y:b[1]},type:'arragonaFence'})));
-const arragonaCenter={x:50.8,y:23.3};
-const arragonaTables=[[-3,-.7],[2.9,-.55],[-1.7,2.1],[2.6,1.8]].map(([x,y])=>({
- x:arragonaCenter.x+x,y:arragonaCenter.y+y,r:.44,type:'arragonaTable'
-}));
-const arragonaProps=[
- ...[
-  [40.0,38.4,'cow',0,1.42,1],[43.2,39.5,'cow',1,1.47,-1],[45.3,37.8,'cow',2,1.39,1],[40.2,41,'cow',3,1.43,-1],
-  [54.2,38.3,'goat',0,.92,1],[57,40.4,'goat',1,.88,-1],[59.3,38.4,'goat',2,.94,1],[54.1,40.8,'goat',3,.90,-1]
- ].map(([x,y,animal,coat,height,facing],i)=>({id:'arragona-'+animal+'-'+coat,x,y,animal,coat,height,facing,phase:i*723,tempo:1+i%3*.08,type:'arragonaLivestock'})),
- {x:42,y:36.4,type:'arragonaFarmProp',artIndex:0,size:4.6},{x:56.5,y:36.3,type:'arragonaFarmProp',artIndex:1,size:3.9},
- {x:11.5,y:38.5,type:'arragonaFarmProp',artIndex:4,height:1.8},
- {x:42,y:34,type:'arragonaFarmProp',artIndex:5,size:1.85},{x:56,y:34,type:'arragonaFarmProp',artIndex:5,size:1.85},
- {x:45.5,y:36.5,type:'arragonaFarmProp',artIndex:6,size:1.25},{x:59.5,y:36.1,type:'arragonaFarmProp',artIndex:6,size:1.05},
- {x:39.3,y:36.5,type:'arragonaFarmProp',artIndex:7,size:.9},{x:53.3,y:36.5,type:'arragonaFarmProp',artIndex:7,size:.7},
- {x:74,y:34.4,type:'arragonaAnimal',artIndex:6,size:2.4},{x:60,y:28,type:'arragonaAnimal',artIndex:7,size:.68},
- ...[[19,13],[31,14],[31,33],[45,21],[56,21],[62,24],[71,24],[74,35]].map(([x,y])=>({x,y,type:'arragonaLamp'}))
-];
-const arragonaRoads=[
- [[3,14],[18,14],[23,14],[30,14],[42,15],[47,20],[51,23.3],[61,23.5],[72,25.5],[79,25.5]],
- [[4,33],[20,33],[30,33],[35,31],[47,29],[51,23.3]],
- [[42,15],[44,12],[47,12]],[[61,23.5],[64,19],[64,15]],[[61,23.5],[59,16],[56,12]],
- [[72,25.5],[74,31],[73,35],[67,35],[65,37],[70,42]],[[47,29],[50,32],[59,32],[67,35]],
- [[10,16],[10,18],[17,19]],[[15,32],[17,30]],[[37,21],[40,21],[47,20]]
-];
-const arragonaOrchard=[[3,11],[19,7],[21,8],[21,12],[16,16],[6,17],[3,24],[21,24],[4,30],[22,39],[6,43],[13,44],[20,44],[31,3],[34,3],[41,3],[46,4],[63,3],[67,5],[75,4],[77,11],[76,17],[78,22],[77,37],[77,42],[65,44],[59,45],[50,44],[37,44],[30,41],[32,24],[35,26],[37,27],[55,29],[62,30],[68,20],[70,20],[71,22]].map(([x,y],i)=>({x,y,r:.5,type:'tree',variant:i%3}));
+// Arragona. Geometry and the moving villagers share the same painting coordinates.
+// The two historic western roads meet between the orchard and the stream.
+const villagePoint=(x,y)=>({x:x*80/1672,y:y*46/941});
+const villageTerrain=paintedTerrain(80,46,1672,941,polygon=>{
+ // Upper road, bank path, farmhouse stoop and lower road.
+ polygon(1,10,298,180,300,269,303,304,293,390,252,402,321,385,374,
+  390,450,400,514,400,558,401,625,395,688,305,735,202,742,106,750,
+  10,740,10,717,182,716,188,679,100,674,60,664,329,665,357,642,359,547,
+  361,488,351,405,343,330,298,321,249,318,10,318);
+ // East bank, commons, village square, path past the paddock gates and east road.
+ polygon(1,553,272,583,214,648,207,882,204,908,206,1149,210,1380,209,1432,231,
+  1625,234,1594,260,1463,262,1439,369,1433,419,1526,463,1662,479,
+  1662,513,1440,526,1395,559,1395,608,1326,616,1233,638,658,645,
+  633,770,609,842,609,896,1658,896,1658,929,532,930,550,854,579,771,
+  601,701,585,656,600,630,660,575,688,563,660,479,614,423,566,367);
+ // Walkable planks exclude the rails. Extend the deck onto both banks.
+ polygon(1,357,299,472,287,577,298,595,329,480,319,361,330);
+ polygon(1,338,681,499,669,622,687,624,720,496,708,338,722);
+ // Pharmacy, produce stall, fenced beds and the banner posts.
+ polygon(0,594,286,656,253,803,271,850,329,837,369,775,394,665,394,604,366);
+ polygon(0,886,303,914,284,1112,289,1132,340,1100,360,900,358);
+ polygon(0,1138,238,1364,228,1384,329,1335,348,1141,332);
+ polygon(0,1401,368,1438,366,1445,394,1401,389);
+ polygon(0,1352,516,1376,516,1376,545,1352,545);
+ polygon(0,1417,533,1440,534,1438,558,1415,559);
+ // Footprint of each village lantern. The renderer sorts the posts by their feet.
+ for(const [x,y] of villageLamps)polygon(0,x-6,y-4,x+6,y-4,x+6,y+5,x-6,y+5);
+ // Central cooking fire and log benches.
+ polygon(0,982,483,1007,464,1056,460,1086,487,1064,507,1008,513);
+ polygon(0,950,453,1004,437,1011,453,962,476);
+ polygon(0,1070,455,1079,436,1130,456,1116,479);
+ polygon(0,938,503,949,482,992,510,977,534);
+ polygon(0,1070,510,1119,486,1132,506,1083,535);
+},[
+ // The foreground rail is lower on screen than the feet of anyone on the deck.
+ [351,402,322,482,309,560,320,562,349,480,340,401,352],
+ [739,401,695,487,686,585,694,584,737,493,728,400,738],
+ [348,406,323,407,212,412,211,414,325,555,325,552,197,558,197,562,344],
+ [735,405,712,411,589,416,589,416,701,579,701,578,589,583,588,586,725],
+ // Hedge, cottage roof, herb shop, market awning, kitchen and signposts.
+ [348,15,342,18,314,29,314,29,325,245,328,246,345],
+ [662,23,639,29,563,65,548,110,476,161,477,161,454,184,454,185,476,272,477,323,577,319,654,59,655],
+ [389,591,351,604,288,588,280,640,199,677,197,710,179,804,209,815,240,848,241,847,253,815,253,810,315,839,321,835,365,763,385,655,385],
+ [354,889,341,892,266,899,233,903,259,964,242,965,217,969,250,1106,251,1110,240,1117,297,1119,342,1085,350,902,351],
+ [336,1143,321,1147,265,1150,231,1202,248,1214,236,1339,236,1374,282,1377,335],
+ [388,1371,219,1375,217,1378,242,1429,248,1440,245,1438,384,1430,385,1431,264,1427,263,1427,329,1406,318,1406,258,1378,245,1376,367,1370,367],
+ [559,640,548,643,407,648,406,652,424,709,414,705,426,682,431,679,502,659,500,658,432,648,429,648,547],
+ [550,1359,535,1360,433,1367,433,1367,450,1429,460,1435,453,1435,550,1427,548,1427,470,1366,456,1367,535],
+ [507,987,491,993,474,1016,460,1024,444,1032,413,1040,423,1060,462,1077,482,1065,503,1017,505],
+ // North roof slopes of the four barns and the fence along the west edge.
+ [787,642,768,660,688,696,649,823,660,848,702,837,764],
+ [786,858,772,890,660,1053,654,1076,703,1069,769],
+ [785,1103,764,1112,691,1148,647,1264,648,1290,700,1292,763],
+ [809,1310,762,1321,666,1381,625,1515,627,1523,613,1537,629,1607,672,1640,781,1575,809],
+ [885,602,878,642,696,650,698,613,879]
+]);
+const villageAnimals=[
+ [689,820,'cow',0,1.93,1],[766,805,'cow',1,1.87,-1],[803,835,'cow',2,1.79,1],[734,836,'cow',3,1.8,-1],
+ [1141,820,'goat',0,.98,1],[1187,799,'goat',1,.96,-1],[1246,829,'goat',2,1.02,1],[1280,810,'goat',3,1,-1]
+].map(([x,y,animal,coat,height,facing],i)=>({id:'arragona-'+animal+'-'+coat,...villagePoint(x,y),animal,coat,height,facing,phase:i*723,tempo:1+i%3*.08,type:'arragonaLivestock'}));
+const villageLamps=[[350,290],[586,369],[358,709],[625,669],[864,352],[1140,389],[1388,430],[1478,515],[955,616],[1293,630],[616,886],[1378,890]];
+const arragonaCenter=villagePoint(1035,486);
 ZONES.arragona={
  id:'arragona',name:'Làng Arragona',subtitle:'Đồng ruộng bên kênh',minLevel:35,levelLabel:'Khu an toàn · Từ Lv35',
- width:80,height:46,spawn:{x:73.8,y:25.5},npcs:arragonaNPCs,encounters:[],resources:[],color:'#a3b768',
- obstacles:[...arragonaBuildings,...arragonaOrchard,...arragonaFences,...arragonaTables,{x:arragonaCenter.x,y:arragonaCenter.y,r:.65,type:'arragonaHearth'},
-  ...arragonaCanal.slice(0,-1).filter(({y})=>arragonaBridges.every(b=>Math.abs(y+.5-b.y)>=1.5)).map(({x,y})=>({x:x-1.7,y,w:3.4,h:1.02,type:'arragonaWater'}))],
- props:arragonaProps,canal:arragonaCanal,bridges:arragonaBridges,fields:arragonaFields,pens:arragonaPens,roads:arragonaRoads,commons:arragonaCenter,
- fires:[{...arragonaCenter,r:.47}]
+ width:80,height:46,spawn:villagePoint(1540,498),npcs:arragonaNPCs,encounters:[],resources:[],color:'#a3b768',
+ ...villageTerrain,backdropKey:'world-village',obstacles:[],
+ // The farmer works inside the fenced plot, separate from the public paths.
+ furrow:{left:2.1,right:9.4,y:20.6},
+ props:[...villageAnimals,...[[964,833,4,2.4],[1412,835,6,2.3],[1500,829,6,2.2],[1253,560,7,.8]].map(([x,y,artIndex,size])=>({...villagePoint(x,y),artIndex,size,type:'arragonaAnimal'})),
+  ...villageLamps.map(([x,y])=>({...villagePoint(x,y),type:'arragonaLamp'}))],
+ lamps:[...villageLamps.map(([x,y])=>[x*80/1672,y*46/941-1.075,'village']),
+  ...[[145,605],[270,602],[753,159],[844,156],[964,110],[1037,160],[1107,158],[1211,167],[1322,159],[1569,174],[723,343],[1035,483]]
+   .map(([x,y])=>[x*80/1672,y*46/941,'window'])],
+ fires:[{...arragonaCenter,r:.44},{...villagePoint(1570,182),r:.39}],
+ ambientMotion:(...args)=>root.RemnantWorldArt?.wildWater('arragona',80,46,...args),
+ // Keep pickups on grass and field margins, away from bridge decks and the cooking area.
+ wildSite(p){
+  const x=p.x*1672/80,y=p.y*941/46;
+  return (x<390&&y>330&&y<643||x>597&&x<1350&&y>551&&y<642||
+    x>700&&x<1370&&y>372&&y<407||x>690&&x<1585&&y>900&&y<916||
+    x>590&&x<634&&y>690&&y<778||x>1340&&x<1430&&y>270&&y<360)
+    &&villageTerrain.floorTest(p)&&!villageLamps.some(([a,b])=>Math.hypot(x-a,y-b)<23);
+ }
 };
+// The original layout still drives random draws for existing visit seeds. Its
+// geometry is local to the roll and never used for rendering or navigation.
 const VALE_SITES=[
  {type:'shadowLeopard',name:'Bãi săn Huyền Báo',sites:[[61,28],[64,36],[51,34],[72,27]]},
  {type:'blackWolf',name:'Bầy Hắc Lang',sites:[[28,34],[21,26],[35,40],[42,30]]},
@@ -819,8 +1082,81 @@ const valeRuins=[
  {x:28.3,y:21,w:2.4,h:.8,type:'ruin'},{x:32,y:19.5,w:1.8,h:.85,type:'ruin'},
  {x:61,y:21.6,w:2.6,h:1.05,type:'ruin'},{x:61.7,y:24.7,w:2.1,h:.9,type:'ruin'}
 ];
-ZONES[VALE_ID]={id:VALE_ID,name:'Bách Thú Cốc',subtitle:'Rừng xanh dưới chân vách núi',minLevel:35,levelLabel:'Lv35–40',width:82,height:46,
- spawn:{x:76,y:38},npcs:[],encounters:[],resources:[],obstacles:[...valeRidge,...valePools,...valeRuins],ridge:valeRidge,pools:valePools,trails:valeTrails,color:'#537b50'};
+// Beast Vale, 82 × 46 m. Trace the shores and cliff feet in painting pixels.
+// The shrine has one staircase. The two feet of the arch are separate solids.
+const valeTerrain=wildTerrain(VALE_ID,[
+  184,409,214,385,265,374,355,349,409,317,464,297,496,268,531,244,578,220,
+  604,189,671,183,725,200,782,186,823,173,914,185,983,198,1025,160,1122,185,1175,188,
+  1240,147,1298,134,1382,153,1522,157,1609,209,1572,267,1510,316,1527,350,
+  1592,397,1579,430,1540,478,1513,534,1510,584,1554,626,1658,677,
+  1658,710,1550,735,1472,785,1440,843,1384,837,1338,815,1254,865,
+  1159,837,1064,888,995,864,921,884,831,872,751,897,712,928,520,928,
+  412,874,339,861,293,842,238,839,185,802,130,794,197,714,190,675,171,645,
+  183,604,200,572,168,539,99,499,143,462,126,419
+],[
+ // West oak and boulders, south pond, exposed ribs on the wolf trail.
+ [291,601,329,520,397,496,478,496,535,519,552,572,580,608,515,629,427,625,355,642],
+ [774,765,806,738,857,709,930,708,1007,702,1069,719,1126,766,1109,811,1028,830,913,815,814,807],
+ [280,771,329,750,388,746,394,766,345,784,294,781],
+ [388,812,470,765,482,783,412,828],
+ [300,698,308,684,331,684,342,699,321,711],
+ [912,562,935,538,967,536,986,565,946,579],
+ [1321,584,1389,551,1404,566,1380,589,1333,598],
+ // The skull, fangs, ribs and stones below the north-east escarpment.
+ [1252,216,1276,146,1330,110,1490,115,1610,148,1619,258,1530,254,1434,219,1378,232,1301,240],
+ [1354,234,1382,216,1414,232,1401,249,1369,248],
+ // Shrine rim. Leave the paved interior and the full central stair open.
+ [653,293,671,198,715,184,763,162,837,150,922,158,981,187,1026,218,1065,264,
+  1002,338,953,383,917,383,907,335,953,315,989,273,978,232,933,198,861,181,
+  796,190,730,226,716,268,746,309,799,335,786,389,751,385,698,348],
+ // Gate piers, rubble and the east wing of the wall. Clear span x=1180..1240.
+ [1006,507,1045,480,1112,474,1135,456,1179,461,1179,524,1109,535,1063,539],
+ [1241,460,1297,452,1336,433,1410,460,1448,487,1404,513,1337,517,1291,539,1241,526]
+],[
+ // Silhouettes use the bottom of each individual object as its depth.
+ [535,262,449,305,405,339,392,348,365,395,341,413,318,470,319,485,345,521,346,
+  548,376,521,386,561,392,591,423,614,452,590,481,551,474,540,497,513,482,
+  480,497,470,470,451,461,463,512,493,529,387,531,426,503,422,467,404,485,
+  380,491,345,485,310,470,280,480],
+ [622,301,585,326,522,369,504,419,496,481,499,528,517,542,560,564,603,508,612,457,609,393,626,334,611],
+ [773,282,758,308,770,322,751,321,728,330,737,328,759,342,759,348,740,344,727,355,734,356,758,371,760,382,742,383,730,389,747,386,767,349,778,308,777],
+ [819,392,809,418,798,409,785,433,789,451,775,451,762,465,769,474,760,478,784,406,819],
+ [576,925,560,936,539,969,541,973,559,953,571],
+ [591,1320,586,1353,578,1372,568,1376,554,1391,556,1393,569,1364,585],
+ // Reeds above the north shore.
+ [793,803,773,834,752,823,706,851,741,857,688,875,736,916,698,889,748,857,791],
+ [779,986,745,1013,714,1020,684,1027,723,1052,697,1043,733,1066,726,1089,745,1107,741,1076,781,1037,756],
+ // Broken columns at the back of the sanctuary and blocks flanking the stairs.
+ [226,671,222,679,207,679,164,690,157,707,165,708,211,713,222],
+ [189,726,186,735,173,735,126,750,122,762,128,761,170,768,185],
+ [181,919,172,927,163,927,103,942,98,956,105,956,164,965,173],
+ [213,976,204,985,192,986,134,1000,127,1016,133,1016,196,1020,207],
+ [269,1020,255,1025,245,1024,217,1039,210,1054,218,1055,247,1060,261],
+ [385,755,371,756,339,768,330,794,337,789,380],
+ [381,920,376,918,340,938,331,957,341,953,369],
+ // The inner edge follows the curved opening. Never clip its walkable gap.
+ [521,1096,490,1108,413,1122,337,1153,329,1182,312,1203,299,1247,295,
+  1289,290,1303,312,1294,373,1302,407,1298,515,1245,519,1247,398,
+  1239,381,1226,367,1211,362,1199,366,1185,378,1176,392,1173,405,1174,520,1120,512],
+ [522,1027,505,1026,486,1057,484,1059,463,1083,462,1089,468,1126,455,1123,513,1106,522],
+ [500,1294,485,1314,470,1329,467,1329,413,1354,407,1366,419,1365,436,1385,439,1393,458,1419,459,1425,446,1434,450,1425,493,1357,500],
+ // Leaves and branches over the outer trail.
+ [520,74,491,84,368,123,375,144,416,183,423,176,456,127,469,119,489],
+ [751,111,737,143,623,173,647,196,692,206,717,168,729],
+ [650,1525,615,1538,560,1573,546,1566,505,1509,536,1522,482,1566,455,1576,425,1659,410,1657,625,1553,639],
+ [878,760,866,762,846,787,820,817,833,824,857,802,861,799,884],
+ [884,1138,865,1152,832,1185,819,1214,853,1179,857,1178,881]
+],82,46);
+const valeTorches=[[1492,675],[1492,765],[1150,513],[1272,513],[774,378],[936,376]]
+ .map(([x,y])=>({type:'valeTorch',x:x*82/1672,y:y*46/941,r:.17,height:1.44}));
+ZONES[VALE_ID]={id:VALE_ID,name:'Bách Thú Cốc',subtitle:'Rừng xanh dưới chân vách núi',minLevel:35,levelLabel:'Lv35–40',
+ ...valeTerrain,spawn:{x:75,y:35.3},npcs:[],encounters:[],resources:[],obstacles:valeTorches,color:'#537b50',
+ wildSite(p){
+  // Reserve the shrine, stair and the approach to the arch for movement.
+  return ((p.x-42)/9)**2+((p.y-13)/8)**2>1&&!(Math.abs(p.x-59.4)<2.1&&p.y>21&&p.y<28)
+   &&valeTerrain.wildSite(p)&&valeTorches.every(o=>Math.hypot(p.x-o.x,p.y-o.y)>1.45);
+ }
+};
 for(const [id,[minLevel,maxLevel]]of Object.entries(ZONE_LEVELS))Object.assign(ZONES[id],{minLevel,maxLevel,levelLabel:`Quái Lv.${minLevel} – ${maxLevel}`});
 for(const [id,portals]of Object.entries(PORTALS))ZONES[id].portals=portals;
 function zoneAccess(profile,id){const zone=ZONES[id];if(!zone)return {allowed:false,reason:'Địa điểm không tồn tại.'};const required=zone.minLevel||1,allowed=root.RemnantRules.clampLevel(profile?.level)>=required;return {allowed,reason:allowed?'':`Cần đạt cấp ${required}.`};}
@@ -828,18 +1164,40 @@ const dimensions=zone=>({width:zone.width||WIDTH,height:zone.height||HEIGHT});
 const collisionCache=new WeakMap();
 function nearbyObstacles(zone,p){let cells=collisionCache.get(zone);if(!cells){cells=new Map();for(const o of zone.obstacles){const left=o.r?o.x-o.r-.28:o.x-.28,top=o.r?o.y-o.r-.28:o.y-.28,right=o.r?o.x+o.r+.28:o.x+o.w+.28,bottom=o.r?o.y+o.r+.28:o.y+o.h+.28;for(let y=Math.floor(top/2);y<=Math.floor(bottom/2);y++)for(let x=Math.floor(left/2);x<=Math.floor(right/2);x++){const key=x+','+y;if(!cells.has(key))cells.set(key,[]);cells.get(key).push(o);}}collisionCache.set(zone,cells);}return cells.get(Math.floor(p.x/2)+','+Math.floor(p.y/2))||[];}
 function walkable(zone,p){const {width,height}=dimensions(zone);if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<.5||p.x>width-.5||p.y<.5||p.y>height-.5)return false;if(zone.dungeon?.passable&&!zone.dungeon.passable(zone,p))return false;if(zone.floorTest&&!zone.floorTest(p))return false;if(zone.floorAreas&&!zone.floorAreas.some(a=>p.x>=a.x&&p.x<=a.x+a.w&&p.y>=a.y&&p.y<=a.y+a.h))return false;if(zone.tomb){const {x,halfWidth}=tombCrossSection(p.y);return p.y>=1&&p.y>= (zone.tombGate||0)&&Math.abs(p.x-x)<=halfWidth-.28;}return !nearbyObstacles(zone,p).some(o=>(o.type==='arragonaFence'||o.type==='valleyFence')&&o.end?segmentDistance(p,o.start||o,o.end)<.25:o.ellipse?((p.x-o.x-o.w/2)/(o.w/2+.28))**2+((p.y-o.y-o.h/2)/(o.h/2+.28))**2<1:o.r?Math.hypot(p.x-o.x,p.y-o.y)<o.r+.28:p.x>o.x-.28&&p.x<o.x+o.w+.28&&p.y>o.y-.28&&p.y<o.y+o.h+.28);}
-function lineClear(zone,a,b){const d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.ceil(d/.15);for(let i=1;i<=n;i++)if(!walkable(zone,{x:a.x+(b.x-a.x)*i/n,y:a.y+(b.y-a.y)*i/n}))return false;return true;}
+function lineClear(zone,a,b){if(zone.floorLine&&!zone.floorLine(a,b))return false;const d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.ceil(d/.15);for(let i=1;i<=n;i++)if(!walkable(zone,{x:a.x+(b.x-a.x)*i/n,y:a.y+(b.y-a.y)*i/n}))return false;return true;}
 class Heap{constructor(){this.a=[];}push(v){let i=this.a.length;this.a.push(v);while(i){const p=(i-1)>>1;if(this.a[p][0]<=v[0])break;this.a[i]=this.a[p];i=p;}this.a[i]=v;}pop(){const first=this.a[0],v=this.a.pop();if(this.a.length){let i=0;while(i*2+1<this.a.length){let j=i*2+1;if(j+1<this.a.length&&this.a[j+1][0]<this.a[j][0])j++;if(this.a[j][0]>=v[0])break;this.a[i]=this.a[j];i=j;}this.a[i]=v;}return first;}get length(){return this.a.length;}}
-function pathTo(zone,from,to){if(!walkable(zone,to))return null;if(lineClear(zone,from,to))return [to];const {width,height}=dimensions(zone),nx=Math.round(width/STEP)+1,ny=Math.round(height/STEP)+1,count=nx*ny,start=Math.round(from.y/STEP)*nx+Math.round(from.x/STEP),goal=Math.round(to.y/STEP)*nx+Math.round(to.x/STEP),cost=new Float64Array(count).fill(Infinity),previous=new Int32Array(count).fill(-1),valid=new Int8Array(count).fill(-1),heap=new Heap();const point=i=>({x:i%nx*STEP,y:Math.floor(i/nx)*STEP}),ok=i=>{if(valid[i]===-1)valid[i]=walkable(zone,point(i))?1:0;return valid[i]===1;};cost[start]=0;valid[start]=1;heap.push([0,start]);let found=false;
+function pathTo(zone,from,to){if(!walkable(zone,to))return null;if(lineClear(zone,from,to))return [to];const {width,height}=dimensions(zone),nx=Math.round(width/STEP)+1,ny=Math.round(height/STEP)+1,count=nx*ny,cost=new Float64Array(count).fill(Infinity),previous=new Int32Array(count).fill(-1),valid=new Int8Array(count).fill(-1),heap=new Heap();const point=i=>({x:i%nx*STEP,y:Math.floor(i/nx)*STEP}),ok=i=>{if(valid[i]===-1)valid[i]=walkable(zone,point(i))?1:0;return valid[i]===1;};
+ // A valid arrival or click beside a wall can round onto a blocked grid cell.
+ // Connect each endpoint to a visible node on the same side of the obstacle.
+ function anchorIndex(p){
+  const x=Math.round(p.x/STEP),y=Math.round(p.y/STEP),rounded=y*nx+x;
+  if(!zone.floorLine||ok(rounded)&&lineClear(zone,p,point(rounded)))return rounded;
+  let best=-1,distance=Infinity;
+  for(let j=y-1;j<=y+1;j++)for(let i=x-1;i<=x+1;i++){
+   if(i<0||j<0||i>=nx||j>=ny)continue;
+   const id=j*nx+i,q=point(id),d=(q.x-p.x)**2+(q.y-p.y)**2;
+   if(d<distance&&ok(id)&&lineClear(zone,p,q)){best=id;distance=d;}
+  }
+  return best;
+ }
+ const start=anchorIndex(from),goal=anchorIndex(to);
+ if(start<0||goal<0)return null;
+ cost[start]=0;valid[start]=1;heap.push([0,start]);let found=false;
  while(heap.length){const [,id]=heap.pop();if(id===goal){found=true;break;}const x=id%nx,y=Math.floor(id/nx);for(const [dx,dy]of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const xx=x+dx,yy=y+dy;if(xx<0||xx>=nx||yy<0||yy>=ny)continue;const next=yy*nx+xx;if(!ok(next)||dx&&dy&&(!ok(y*nx+xx)||!ok(yy*nx+x)))continue;const value=cost[id]+STEP*Math.hypot(dx,dy);if(value>=cost[next]||!lineClear(zone,point(id),point(next)))continue;cost[next]=value;previous[next]=id;heap.push([value+Math.hypot(xx-goal%nx,yy-Math.floor(goal/nx))*STEP,next]);}}
- if(!found)return null;const reverse=[];let id=goal;while(id!==start&&id!==-1){reverse.push(point(id));id=previous[id];}reverse.reverse();if(reverse.length&&!lineClear(zone,from,reverse[0]))return null;if(!lineClear(zone,reverse.at(-1)||from,to))return null;reverse.push(to);const result=[];let anchor=from,index=0;while(index<reverse.length){let end=index;while(end+1<reverse.length&&lineClear(zone,anchor,reverse[end+1]))end++;result.push(reverse[end]);anchor=reverse[end];index=end+1;}return result;
+ if(!found)return null;const reverse=[];let id=goal;while(id!==start&&id!==-1){reverse.push(point(id));id=previous[id];}if(zone.floorLine)reverse.push(point(start));reverse.reverse();if(reverse.length&&!lineClear(zone,from,reverse[0]))return null;if(!lineClear(zone,reverse.at(-1)||from,to))return null;reverse.push(to);const result=[];let anchor=from,index=0;while(index<reverse.length){let end=index;while(end+1<reverse.length&&lineClear(zone,anchor,reverse[end+1]))end++;result.push(reverse[end]);anchor=reverse[end];index=end+1;}return result;
 }
-function approach(zone,from,target){if(Math.hypot(from.x-target.x,from.y-target.y)<=1.6)return [];const candidates=[];for(let i=0;i<16;i++){const a=i*Math.PI/8,p={x:target.x+Math.cos(a)*1.2,y:target.y+Math.sin(a)*1.2};if(walkable(zone,p))candidates.push(p);}candidates.sort((a,b)=>Math.hypot(a.x-from.x,a.y-from.y)-Math.hypot(b.x-from.x,b.y-from.y));for(const p of candidates){const path=pathTo(zone,from,p);if(path)return path;}return null;}
-function portalArrival(zone,id){const portal=zone.portals?.find(p=>p.id===id);if(!portal)return {...zone.spawn};const {width,height}=dimensions(zone),angle=Math.atan2(height/2-portal.y,width/2-portal.x);for(const radius of [1.4,1.8,2.2])for(let i=0;i<16;i++){const a=angle+(i%2?-1:1)*Math.ceil(i/2)*Math.PI/8,p={x:portal.x+Math.cos(a)*radius,y:portal.y+Math.sin(a)*radius};if(walkable(zone,p)&&lineClear(zone,portal,p))return p;}return walkable(zone,portal)?{x:portal.x,y:portal.y}:{...zone.spawn};}
+function approach(zone,from,target){
+ // Walk onto the stair itself. Proximity alone can trigger across a side wall.
+ if(target.landing)return pathTo(zone,from,{x:target.x,y:target.y});
+ if(Math.hypot(from.x-target.x,from.y-target.y)<=1.6)return [];const candidates=[];for(let i=0;i<16;i++){const a=i*Math.PI/8,p={x:target.x+Math.cos(a)*1.2,y:target.y+Math.sin(a)*1.2};if(walkable(zone,p))candidates.push(p);}candidates.sort((a,b)=>Math.hypot(a.x-from.x,a.y-from.y)-Math.hypot(b.x-from.x,b.y-from.y));for(const p of candidates){const path=pathTo(zone,from,p);if(path)return path;}return null;}
+function portalArrival(zone,id){const portal=zone.portals?.find(p=>p.id===id);if(!portal)return {...zone.spawn};
+ if(portal.landing&&lineClear(zone,portal,portal.landing))return {...portal.landing};
+ const {width,height}=dimensions(zone),angle=Math.atan2(height/2-portal.y,width/2-portal.x);for(const radius of [1.4,1.8,2.2])for(let i=0;i<16;i++){const a=angle+(i%2?-1:1)*Math.ceil(i/2)*Math.PI/8,p={x:portal.x+Math.cos(a)*radius,y:portal.y+Math.sin(a)*radius};if(walkable(zone,p)&&lineClear(zone,portal,p))return p;}return walkable(zone,portal)?{x:portal.x,y:portal.y}:{...zone.spawn};}
 
-function generateBeastVale(seed){
- const base=ZONES[VALE_ID],random=seeded(seed||507319),roll=(a,b)=>a+Math.floor(random()*(b-a+1));
- const zone={...base,obstacles:[...valeRidge,...valePools,...valeRuins],props:[],encounters:[VALE_MINIBOSS],resources:[]};
+function rollValeVisit(seed){
+ const random=seeded(seed||507319),roll=(a,b)=>a+Math.floor(random()*(b-a+1));
+ const zone={width:82,height:46,spawn:{x:76,y:38},portals:[{x:77.5,y:38}],
+  obstacles:[...valeRidge,...valePools,...valeRuins],encounters:[VALE_MINIBOSS],resources:[]};
  const reserved=[zone.spawn,...zone.portals,VALE_MINIBOSS,...VALE_SITES.flatMap(herd=>herd.sites.map(([x,y])=>({x,y})))];
  const segments=valeTrails.flatMap(trail=>trail.slice(1).map(([x,y],i)=>[{x:trail[i][0],y:trail[i][1]},{x,y}]));
  const trailDistance=p=>Math.min(...segments.map(([a,b])=>segmentDistance(p,a,b)));
@@ -872,10 +1230,43 @@ function generateBeastVale(seed){
    const {name,icon}=RESOURCES[type];zone.resources.push({id:`vale-${type}-${i}`,type,name,icon,...p});occupied.push(p);
   }
  }
- for(let i=0;i<150;i++){
-  const p={x:2+random()*78,y:7.5+random()*37};
-  if(trailDistance(p)<1.25||!walkable(zone,p)||occupied.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<1.05))continue;
-  zone.props.push({...p,type:i%3?'shrub':'flowerBush',variant:i%5,size:.39+random()*.41});
+ return {encounters:zone.encounters,resources:zone.resources};
+}
+
+// Keep each species in its habitat. Snap a displaced site to clear ground,
+// never into the pond, an overhang or a quest interaction.
+const valeHabitats={
+ shadowLeopard:[[64,30],[62,36],[53,29],[72,25]],
+ blackWolf:[[29,36],[21,33],[35,40],[39,26]],
+ mutantCrab:[[11,20],[11,26],[15,17.9],[23.5,16]],
+ stormRaptor:[[56,12],[71,14],[72,19],[50,20]]
+};
+function generateBeastVale(seed){
+ const zone={...ZONES[VALE_ID],...rollValeVisit(seed)};
+ const used=[zone.spawn,...zone.portals,VALE_MINIBOSS,...QUEST_POINTS_BY_ZONE[VALE_ID]];
+ const random=seeded(seed^0x47bde2);
+ function place(item,origin,gap){
+  const free=p=>walkable(zone,p)&&zone.wildSite(p)&&used.every(q=>Math.hypot(p.x-q.x,p.y-q.y)>=gap);
+  let point=origin;
+  for(let i=1;!free(point);i++){
+   if(i>3600)throw Error('No clear ground for '+item.id);
+   const radius=.55*Math.sqrt(i),angle=i*2.399963;
+   point={x:origin.x+radius*Math.cos(angle),y:origin.y+radius*Math.sin(angle)};
+  }
+  Object.assign(item,point);used.push(item);
+ }
+ for(const group of zone.encounters){
+  if(group.miniboss)continue;
+  const [x,y]=valeHabitats[group.members[0].type][Number(group.id.split('-').at(-1))];
+  place(group,{x:x+random()*1.3-.65,y:y+random()*1.3-.65},3.7);
+ }
+ const seams=[[31,11],[53,10],[65,13],[27,14],[72,16]];
+ let ore=0;
+ for(const resource of zone.resources){
+  if(resource.type==='copper'){
+   const [x,y]=seams[ore++];
+   place(resource,{x:x+random()*2-1,y:y+random()},1.9);
+  }else place(resource,resource,1.9);
  }
  return installFixedMiniboss(zone);
 }
@@ -893,27 +1284,29 @@ function generateMawles(seed){
  for(const [type,range]of Object.entries(RESOURCE_COUNTS.mawles))for(let i=0,count=n(...range);i<count;i++)zone.resources.push({id:`mawles-${resourceIds[type]||type}-${i}`,type,name:RESOURCES[type].name,icon:RESOURCES[type].icon,...place()});
  return zone;
 }
+// Anchors in painting coordinates. Keep the roll order, IDs, and number of
+// ore candidates stable across visits made before the terrain revision.
 const CAVE_ENCOUNTERS=[
- ['venomCobra',31,7.3,16.7,1],['caveApe',32,6.7,6.1,2],['venomCobra',32,19,8.1,2],
- ['caveBear',33,20.4,16.1,1],['caveApe',33,17.8,26.2,2],['venomCobra',33,31.1,5.9,2],
- ['caveApe',34,33.5,19.9,3],['caveBear',34,42.1,22.1,2],['caveBear',34,50,14.9,1]
+ ['venomCobra',31,240,599,1],['caveApe',32,289,248,2],['venomCobra',32,591,274,2],
+ ['caveBear',33,611,438,1],['caveApe',33,481,693,2],['venomCobra',33,1117,220,2],
+ ['caveApe',34,1000,480,3],['caveBear',34,1197,697,2],['caveBear',34,1452,463,1]
 ];
-const CAVE_RESOURCE_SITES=[[6,20.3],[10.6,4.8],[11,13.7],[16.8,18.1],[22.5,6.5],[22.5,20.5],
- [28,8.6],[34,16],[35.8,25.2],[41.3,18.1],[48.7,7.3],[49.9,19.1]];
+const CAVE_RESOURCE_SITES=[[189,371],[543,201],[367,582],[576,790],[339,730],[1020,265],
+ [1324,231],[1405,682],[1036,793],[1279,636],[1440,577],[1054,633]];
 const DEPTHS_ENCOUNTERS=[
- ['caveBear',33,9,25.7,1],['caveBear',34,9.5,13.6,2],['venomSpider',35,19.9,25.5,2],
- ['venomSpider',35,21,8.6,1],['venomSpider',36,29,18.2,2],['venomSpider',36,30,6.2,2],
- ['venomSpider',37,38,12,2],['venomSpider',37,45,25.7,2],['venomScorpion',37,47,7.3,2],
- ['venomScorpion',38,54.5,13.7,2],['venomScorpion',38,54.1,29.5,3]
+ ['caveBear',33,232,546,1],['caveBear',34,345,359,2],['venomSpider',35,585,743,2],
+ ['venomSpider',35,651,291,1],['venomSpider',36,532,478,2],['venomSpider',36,905,270,2],
+ ['venomSpider',37,1100,403,2],['venomSpider',37,1134,594,2],['venomScorpion',37,1400,275,2],
+ ['venomScorpion',38,1484,414,2],['venomScorpion',38,893,655,3]
 ];
-const DEPTHS_RESOURCE_SITES=[[5.7,22.6],[4.2,12.9],[11.7,6.4],[12.6,22.1],[11.7,30.3],[18.5,14.8],
- [20.2,31],[24.9,7],[26.2,17.4],[28.8,22.1],[31.5,3.8],[35.8,15.9],[37,28.5],[43.8,11.4],
- [45.8,21.1],[50.2,11.3],[54.7,19.4],[56.1,27.3]];
+const DEPTHS_RESOURCE_SITES=[[184,433],[264,351],[466,205],[428,480],[451,732],[607,567],
+ [757,748],[722,592],[825,811],[1084,787],[1048,284],[1225,406],[1250,539],[1346,557],
+ [1374,372],[1514,469],[536,374],[700,354]];
 function generateCave(id,seed){
  const base=ZONES[id],deep=base.deepCave,random=seeded(seed||(deep?33338:31434)),zone={...base,encounters:[],resources:[]};
  const encounters=deep?DEPTHS_ENCOUNTERS:CAVE_ENCOUNTERS,resourceSites=deep?DEPTHS_RESOURCE_SITES:CAVE_RESOURCE_SITES;
  const prefix=deep?'cave-depths':'cave';
- const position=(x,y)=>{const point={x:x+(random()-.5)*.9,y:y+(random()-.5)*.9};return walkable(zone,point)?point:{x,y};};
+ const position=(x,y)=>{const anchor=zone.point(x,y),p={x:anchor.x+(random()-.5)*.9,y:anchor.y+(random()-.5)*.9};return walkable(zone,p)?p:anchor;};
  for(const [i,[type,level,x,y,count]] of encounters.entries()){
   const p=position(x,y),extra=i>0&&count<(type==='caveBear'?2:3)&&random()<.45?1:0;
   const members=Array.from({length:count+extra},()=>member(type,level));
@@ -940,7 +1333,7 @@ function bolspockMembers(type,level,count,random){
  return members;
 }
 function generateBolspock(seed){
- const random=seeded(seed||940731),base=ZONES.bolspock,zone={...base,spawn:{...bolspockSpawn},npcs:[{...ivan}],encounters:[],resources:[],obstacles:[{...ivanRock}],fires:[]},n=(min,max)=>min+Math.floor(random()*(max-min+1)),occupied=[zone.spawn,ivan,MINIBOSSES.bolspock,...(base.portals||[])];
+ const random=seeded(seed||940731),base=ZONES.bolspock,zone={...base,spawn:{...bolspockSpawn},npcs:[{...ivan}],encounters:[],resources:[],obstacles:[{...ivanRock}]},n=(min,max)=>min+Math.floor(random()*(max-min+1)),occupied=[zone.spawn,ivan,MINIBOSSES.bolspock,...(base.portals||[])];
  const place=()=>{for(let tries=0;tries<500;tries++){const p={x:4+random()*57,y:4+random()*27};if(Math.hypot(p.x-zone.spawn.x,p.y-zone.spawn.y)<8||occupied.some(o=>Math.hypot(p.x-o.x,p.y-o.y)<3))continue;occupied.push(p);return p;}for(let y=4;y<32;y+=3)for(let x=12;x<62;x+=3){const p={x,y};if(occupied.every(o=>Math.hypot(x-o.x,y-o.y)>=3)){occupied.push(p);return p;}}throw Error('Cannot place Bolspock encounter');};
  const roster=[bolspockGroups[0],...bolspockGroups.slice(1,-1).map(g=>({g,order:random()})).sort((a,b)=>a.order-b.order).slice(0,BASE_ENCOUNTER_COUNTS.bolspock-2).map(o=>o.g),bolspockGroups.at(-1)];
  for(const group of roster){
@@ -948,9 +1341,26 @@ function generateBolspock(seed){
   zone.encounters.push({...encounter([group.id,group.name,0,0,members]),...place()});
  }
  const resourcePairCount=n(...RESOURCE_COUNTS.bolspock.wood);for(const type of ['wood','stone'])for(let i=0,count=resourcePairCount;i<count;i++)zone.resources.push({id:`bolspock-${type}-${i}`,type,name:RESOURCES[type].name,icon:RESOURCES[type].icon,...place()});
- for(let i=0;i<135;i++){const p={x:1+random()*63,y:1+random()*33};if(occupied.some(o=>Math.hypot(p.x-o.x,p.y-o.y)<2.3)||Math.abs(p.y-(31-p.x*.4))<1.5)continue;zone.obstacles.push({...p,r:.35+random()*.3,type:i%4===0?'rock':i%3===0?'deadTrunk':'deadTree',variant:i%3});}
- for(let i=0,count=n(4,7);i<count;i++){const p=place();zone.fires.push({...p,r:.65+random()*.7});}
- return installFixedMiniboss(zone);
+ // Preserve the original rolls (including membership and wood/stone counts)
+ // before finding clear ground for the same entities on the painted map.
+ installFixedMiniboss(zone);
+ const used=[zone.spawn,ivan,MINIBOSSES.bolspock,...zone.portals,...zone.fires,...QUEST_POINTS_BY_ZONE.bolspock];
+ const free=p=>zone.wildSite(p)&&Math.hypot(p.x-zone.spawn.x,p.y-zone.spawn.y)>=8&&
+  used.every(o=>Math.hypot(p.x-o.x,p.y-o.y)>=3);
+ for(const item of [...zone.encounters,...zone.resources]){
+  if(item.miniboss)continue;
+  if(!free(item)){
+   let point;
+   for(let i=0;i<500;i++){
+    const candidate={x:4+random()*57,y:4+random()*27};
+    if(free(candidate)){point=candidate;break;}
+   }
+   if(!point)throw Error('No clear ground for '+item.id);
+   Object.assign(item,point);
+  }
+  used.push(item);
+ }
+ return zone;
 }
 function generateFrontier(seed){
  const random=seeded(seed||817231),base=ZONES.frontier,n=(a,b)=>a+Math.floor(random()*(b-a+1));
@@ -1023,7 +1433,7 @@ function addRoamingEncounters(zone,seed){
    states.push({type,level,key:type+'-'+level,order:random()});
   }
  }
- const reserved=[zone.spawn,...zone.npcs,...zone.portals,...(id==='frontier'?[FRONTIER_GATE,...FRONTIER_QUEST_POINTS,FRONTIER_QUEST_BOSS_POINT]:id==='mawles'?[...MAWLES_QUEST_POINTS,...valleyLamps]:[])];
+ const reserved=[zone.spawn,...zone.npcs,...zone.portals,...(id==='frontier'?[FRONTIER_GATE,...FRONTIER_QUEST_POINTS,FRONTIER_QUEST_BOSS_POINT]:id==='mawles'?[...MAWLES_QUEST_POINTS,...valleyLamps]:id==='bolspock'?QUEST_POINTS_BY_ZONE.bolspock:[])];
  const levelCounts=new Map(),typeCounts=new Map(),usedPairs=new Set(),anchors=[id==='frontier'?FRONTIER_GATE:zone.spawn];
  const features=[...zone.resources,...(zone.fires||[])];
  const count=(map,key)=>map.get(key)||0;
@@ -1038,6 +1448,7 @@ function addRoamingEncounters(zone,seed){
    const p={x:3+random()*(width-6),y:3+random()*(height-6)};
    if(id==='frontier'&&!battlefieldPoint(p))continue;
    if(id==='mawles'&&(p.y<17||!valleySite(p)))continue;
+   if(zone.wildSite&&!zone.wildSite(p))continue;
    if(reserved.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<3.8)||zone.encounters.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<4.2)||features.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<2.2))continue;
    if(!walkable(zone,p))continue;
    const distance=o=>Math.hypot(o.x-p.x,o.y-p.y);
@@ -1070,6 +1481,32 @@ function addRoamingEncounters(zone,seed){
  return zone;
 }
 
+// Relocate after the legacy seed rolls, so existing saves keep their pack IDs,
+// levels and resource quantities. Do not place a pack on the Taxorr footbridge.
+function fitWildSites(zone,seed){
+ const random=seeded(seed^0x7a9ed001),forest=zone.id==='irrowa';
+ const entry=portalArrival(zone,zone.portals[0].id);
+ zone.spawn={x:8,y:forest?34:31.5};
+ const used=[zone.spawn,entry,...zone.portals,MINIBOSSES[zone.id]];
+ const allowed=p=>zone.wildSite(p)
+  &&used.every(q=>Math.hypot(p.x-q.x,p.y-q.y)>(q.miniboss?3.5:2.3));
+ for(const item of [...zone.encounters,...zone.resources]){
+  if(item.miniboss)continue;
+  let point=item;
+  if(item===zone.encounters[0]){
+   // Keep the tutorial target within sight of arrivals from Solgaard.
+   point=forest?{x:15.5,y:34.5}:{x:11.5,y:30};
+  }else if(!allowed(point)){
+   for(let i=0;i<500;i++){
+    point={x:3+random()*66,y:3+random()*34};
+    if(allowed(point))break;
+   }
+  }
+  if(!allowed(point))throw Error('No clearing for '+item.id);
+  item.x=point.x;item.y=point.y;used.push(item);
+ }
+}
+
 const visits=new Map();
 const zoneGenerators={[VALE_ID]:generateBeastVale,bolspock:generateBolspock,frontier:generateFrontier,mawles:generateMawles,
  'mawles-cave':seed=>generateCave('mawles-cave',seed),'mawles-cave-depths':seed=>generateCave('mawles-cave-depths',seed)};
@@ -1078,13 +1515,12 @@ function generateTerrainZone(id,seed){if(!seed||id==='arragona'||ZONES[id]?.fixe
  else{zone.spawn={x:4+random()*5,y:32+random()*4};const occupied=[zone.spawn,MINIBOSSES[id],...(base.portals||[])];const place=(near)=>{for(let attempt=0;attempt<300;attempt++){const point=near?{x:near.x+2+random()*3,y:near.y-1-random()*3}:{x:4+random()*64,y:4+random()*32};if(occupied.every(p=>Math.hypot(p.x-point.x,p.y-point.y)>2.3)){occupied.push(point);return point;}}const point={x:10+random()*50,y:5+random()*29};occupied.push(point);return point;};
  const roster=BASE_FOREST_ROSTERS[id],first=roster[0],last=roster.find(g=>g.id===(id==='taxorr'?'taxorr-heart-10':'chief-5'));const middle=roster.filter(g=>g!==first&&g!==last).map(g=>({g,order:random()})).sort((a,b)=>a.order-b.order).slice(0,BASE_ENCOUNTER_COUNTS[id]-2).map(x=>x.g);zone.encounters=[first,...middle,last].map((group,i)=>({...group,...place(i===0?zone.spawn:null),members:group.members.map(m=>({...m}))}));
  for(const [type,[min,max]]of Object.entries(RESOURCE_COUNTS[id]).filter(([key])=>Object.hasOwn(RESOURCES,key)))for(let i=0,count=type==='copper'&&RESOURCE_COUNTS[id].copperChance&&random()>=RESOURCE_COUNTS[id].copperChance?0:n(min,max);i<count;i++)zone.resources.push({id:(id==='taxorr'?'taxorr-':'')+type+'-'+i,type,name:RESOURCES[type].name,icon:RESOURCES[type].icon,...place(i===0?zone.spawn:null)});
- for(let i=0;i<230;i++){const x=1+random()*70,y=1+random()*38;if(occupied.some(p=>Math.hypot(p.x-x,p.y-y)<2.1)||Math.abs(y-(37-x*.4))<1.5)continue;zone.obstacles.push({x,y,r:.45+random()*.35,type:id==='taxorr'?(i%3===0?'deadTrunk':'deadTree'):'tree',variant:i%3});}
- installFixedMiniboss(zone);addRoamingEncounters(zone,seed); }
+ installFixedMiniboss(zone);fitWildSites(zone,seed);addRoamingEncounters(zone,seed); }
 
  visits.set(key,zone);if(visits.size>20)visits.delete(visits.keys().next().value);return zone;
 }
 const HIGH_LEVEL_PRODUCE=['rice','corn','tomato','lettuce','sugarcane','ginger'];
-const PRODUCE_BY_ZONE={irrowa:['potato','carrot','cabbage'],taxorr:['potato','garlic'],bolspock:['carrot','cabbage','garlic'],mawles:['cabbage','potato',...HIGH_LEVEL_PRODUCE],arragona:[...HIGH_LEVEL_PRODUCE],'beast-vale':['carrot','potato','cabbage',...HIGH_LEVEL_PRODUCE]};
+const PRODUCE_BY_ZONE={irrowa:['potato','carrot','cabbage'],taxorr:['potato','garlic'],bolspock:['carrot','cabbage','garlic'],mawles:['cabbage','potato',...HIGH_LEVEL_PRODUCE],arragona:['lotus','milk',...HIGH_LEVEL_PRODUCE],'beast-vale':['carrot','potato','cabbage',...HIGH_LEVEL_PRODUCE]};
 const produceZones=new WeakMap();
 function produceField(zone){
  const step=zone.id==='east-coast'?.4:1,d=dimensions(zone),nx=Math.ceil(d.width/step)+1,ny=Math.ceil(d.height/step)+1,seen=new Uint8Array(nx*ny),queue=[],points=[];
@@ -1100,8 +1536,13 @@ function produceField(zone){
 const harvestSites={
  'east-coast':{kelp:[[75,30],[76,35],[68,48]],shrimp:[[64,43],[68,37],[61,48]],fish:[[25,39],[54,41],[67,40]]},
  mawles:{lotus:[[11,19],[22,17],[34,12]],fish:[[17,19],[29,15],[34,9]]},
- arragona:{milk:[[53,32],[59,32],[49,36]],lotus:[[28,8],[25,20],[27,35]]},
- bolspock:{fish:[[12,16],[32,22],[44,13]]}
+ arragona:{
+  rice:[[18,18],[18,22],[18,26]],corn:[[36,30],[41,30],[51,30]],tomato:[[56,19],[63,19],[66,17]],
+  lettuce:[[40,19],[44,19],[49,19]],sugarcane:[[29,36],[29,38],[30,34]],
+  ginger:[[55,30],[60,30],[63,30]],milk:[[34,30],[35,44.5],[38,30]],
+  lotus:[[18,20],[18,24],[18,28]],garlic:[[37,19],[47,19],[52,19]]
+ },
+ bolspock:{fish:[[12,13],[10,16],[8,18]]}
 };
 function generateZone(id,seed){
  const terrain=generateTerrainZone(id,seed),extra=root.RemnantKitchen.gather[id];
@@ -1116,7 +1557,7 @@ function generateZone(id,seed){
  }
  for(const type of types)for(let i=0;i<3;i++){
   const site=harvestSites[id]?.[type]?.[i],gap=extra?.includes(type)?2.5:1.8;
-  const free=p=>!occupied.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<(q.miniboss?5.1:gap));
+  const free=p=>(!zone.wildSite||zone.wildSite(p))&&!occupied.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<(q.miniboss?5.1:gap));
   let point;
   if(site){
    let best=Infinity;
@@ -1147,7 +1588,7 @@ function normalize(value={}){const state={version:3,zoneId:ZONES[value.zoneId]?v
  state.flow={won,paid:[...new Set([...won,...(Array.isArray(s.paid)?s.paid.filter(valid):[])])],w:!!s.w,e:!!s.e,first:['w','e'].includes(s.first)?s.first:null,deadline:Number(s.deadline)||0,opens:Number(s.opens)||0,done:!!s.done};
  }
  if(forest.dungeon){const visit=dungeonVisit(forest,state);if(!walkable(visit,state.positions[forest.id]))state.positions[forest.id]={...visit.spawn};}return state;}
-function collect(state,id,random=Math.random){
+function collect(state,id,random=Math.random,profile=null){
  const item=getZone(state).resources.find(r=>r.id===id);if(!item||!RESOURCES[item.type]||state.collected.includes(id))return null;
  const roll=()=>Math.max(0,Math.min(.999999,Number(random())||0)),plant=HARVEST_PLANTS.includes(item.type),amount=1+Math.floor(roll()*(plant?2:3));
  const extras=[];
@@ -1159,10 +1600,11 @@ function collect(state,id,random=Math.random){
  }
  state.collected.push(id);state.materials[item.type]=Math.min(1e9,(state.materials[item.type]||0)+amount);
  for(const bonus of extras)state.materials[bonus.type]=Math.min(1e9,(state.materials[bonus.type]||0)+bonus.amount);
+ if(profile&&(ore||timber))root.RemnantAchievements.addCount(profile,'gathering');
  return {type:item.type,amount,name:item.yieldName||item.name,extras};
 }
 for(const [id,generate] of Object.entries(zoneGenerators))Object.assign(ZONES[id],generate(0));
-for(const id of ['irrowa','taxorr'])installFixedMiniboss(ZONES[id]);
+for(const id of ['irrowa','taxorr'])fitWildSites(installFixedMiniboss(ZONES[id]),0);
 const BASE_FOREST_ROSTERS=Object.fromEntries(['irrowa','taxorr'].map(id=>[id,ZONES[id].encounters.filter(e=>!e.miniboss)]));
 for(const id of Object.keys(ROAMING_TYPES))addRoamingEncounters(ZONES[id],0);
 // Register later regions without changing old seeded visits or saved entity identities.

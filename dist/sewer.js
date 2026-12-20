@@ -1,7 +1,7 @@
 (function(root){
 'use strict';
 const W=root.RemnantWorld,E=root.RemnantEconomy,N=root.RemnantNPCSkills,Q=root.RemnantQuests;
-const npc={id:'justin',name:'Justin',service:'Phụ bản',x:59.3,y:12,icon:'⚙',color:'#d0a160',quote:'Máy bơm vẫn chạy mà kênh lại cạn. Nghe kìa… có thứ gì đang gõ trong đường ống.'};
+const npc={id:'justin',name:'Justin',service:'Phụ bản',...W.VEYRATH_ENTRANCES.justin,icon:'⚙',color:'#d0a160',quote:'Máy bơm vẫn chạy mà kênh lại cạn. Nghe kìa… có thứ gì đang gõ trong đường ống.'};
 W.ZONES.veyrath.npcs.push(npc);
 const boss='metalWarden';
 for(const [id,model,name,role,hp,power,type,range] of [

@@ -3,16 +3,15 @@
 const Q=root.RemnantQuests,W=root.RemnantWorld,F1='abandoned-factory',F2='abandoned-factory-depths',F3='abandoned-factory-control';
 const storyPoints={
  [F1]:[
-  {id:'side-worker-letter',group:'side-worker-names',name:'Thư công nhân chưa gửi',x:14.1,y:20.4,action:'Đọc tên trên phong thư',description:'Một lá thư còn kẹp trong sổ kho. Tên người gửi trùng với một mã số trên phiếu điều chuyển.',landmark:true},
-  {id:'side-worker-transfer',group:'side-worker-names',name:'Phiếu điều chuyển bị gạch',x:34.2,y:12.1,action:'Sao lại tên người điều chuyển',description:'Dưới lớp mực gạch vẫn đọc được vài cái tên. Phiếu không ghi nơi họ được chuyển tới.',landmark:true}
+  {id:'side-worker-letter',group:'side-worker-names',name:'Thư công nhân chưa gửi',action:'Đọc tên trên phong thư',description:'Một lá thư còn kẹp trong sổ kho. Tên người gửi trùng với một mã số trên phiếu điều chuyển.',landmark:true},
+  {id:'side-worker-transfer',group:'side-worker-names',name:'Phiếu điều chuyển bị gạch',action:'Sao lại tên người điều chuyển',description:'Dưới lớp mực gạch vẫn đọc được vài cái tên. Phiếu không ghi nơi họ được chuyển tới.',landmark:true}
  ],
  [F2]:[
-  {id:'side-reserve-breaker',group:'side-reserve-power',name:'Cầu dao nguồn đèn bị ngắt',x:17.2,y:27.8,action:'Kiểm tra sơ đồ cầu dao',description:'Nhánh đèn đã bị ngắt khỏi nguồn dự phòng. Một dây dẫn mới nối nguồn đó về đường truyền lệnh.',landmark:true},
-  {id:'side-reserve-conduit',group:'side-reserve-power',name:'Ống dẫn điện bị đổi hướng',x:32.6,y:20.7,action:'Ghi lại hướng dây dẫn',description:'Điện vẫn chạy qua dây dù đèn trong hành lang đã tắt. Dấu cháy cho thấy các Trăn Điện thường cuộn quanh đoạn này.',landmark:true}
+  {id:'side-reserve-breaker',group:'side-reserve-power',name:'Cầu dao nguồn đèn bị ngắt',action:'Kiểm tra sơ đồ cầu dao',description:'Nhánh đèn đã bị ngắt khỏi nguồn dự phòng. Một dây dẫn mới nối nguồn đó về đường truyền lệnh.',landmark:true},
+  {id:'side-reserve-conduit',group:'side-reserve-power',name:'Ống dẫn điện bị đổi hướng',action:'Ghi lại hướng dây dẫn',description:'Điện vẫn chạy qua dây dù đèn trong hành lang đã tắt. Dấu cháy cho thấy các Trăn Điện thường cuộn quanh đoạn này.',landmark:true}
  ]
 };
-for(const [id,points]of Object.entries(storyPoints))W.QUEST_POINTS_BY_ZONE[id]=[...(W.QUEST_POINTS_BY_ZONE[id]||[]),...points];
-Object.assign(W.ZONES[F1],root.RemnantFactory.generate(0));Object.assign(W.ZONES[F2],root.RemnantFactoryDepths.generate(0));
+for(const [id,points]of Object.entries(storyPoints))W.QUEST_POINTS_BY_ZONE[id]=[...(W.QUEST_POINTS_BY_ZONE[id]||[]),...points.map(p=>({...p,...W.ZONES[id].landmarks[p.id]}))];
 const STORIES=[
  {id:'maren-empty-fields',name:'Ruộng vắng tiếng người',npcId:'maren',minLevel:41,stages:[
   {kind:'cull',zoneId:'veyrath',objectives:[{target:'ironBoar',required:4},{target:'ashVulture',required:3}],xp:700,relz:450,
