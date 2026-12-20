@@ -2,7 +2,9 @@
 (function(root){
 'use strict';
 const C=root.RemnantCombat,N=root.RemnantNPCSkills,R=root.RemnantRules;
+const V=root.RemnantHydraulics;
 const descriptions={
+ vaulden:[0,'Van Thuỷ Lực',V.description],
  alpha:[0,'Lang Tử Ấn','Mỗi 3 vòng từ vòng 1, đánh dấu một người chơi trong 2 vòng. Bầy sói ưu tiên săn người đó. Khi ít nhất 2 sói (kể cả Vargan) ở cách mục tiêu không quá 1,5 m, sát thương của chúng lên mục tiêu tăng 15%.'],
  krokk:[1,'Đầm Lầy Nuốt Chửng','Có 4–6 vũng bùn, bán kính 1–1,5 m. Một số vũng đổi chỗ sau mỗi 3 vòng. Người chơi và Đồng Hành chạm bùn giảm 50% tốc độ di chuyển trong 2 lượt. Đứng trong bùn làm mới thời gian.'],
  racule:[2,'Huyết Nguyệt Tận Thế','Từ vòng 2, đầu mỗi vòng có 30% xác suất xuất hiện Huyết Nguyệt trong 2 vòng. Racule tăng 15 điểm Hút Máu Toàn Phần, dơi tăng 20 điểm. Cả đàn tăng 5% Chính Xác. Chờ 3 vòng sau khi kết thúc.'],
@@ -15,7 +17,7 @@ function passive(type,phase=0){
  const [index,name,description]=descriptions[type],core=type==='transcendentMachine';
  return {id:'npc-'+type+'-field',name:core?name+': '+phases[phase]:name,description,fieldPassive:true,
   activation:'passive',npcPassive:true,type:'passive',kind:'self',range:0,cost:0,cd:0,
-  art:{file:'skill-boss-field.webp',atlas:'boss-field',index:index+phase,cols:3,rows:3,width:576,height:576}};
+  art:type==='vaulden'?V.art:{file:'skill-boss-field.webp',atlas:'boss-field',index:index+phase,cols:3,rows:3,width:576,height:576}};
 }
 const previousKit=N.kit;
 N.kit=actor=>{
@@ -34,6 +36,7 @@ function create(pack,w,h,ctx){
  const boss=pack[0],type=boss?.balanceType||boss?.dungeonType||boss?.foeType;
  if(!Object.hasOwn(descriptions,type))return null;
  const f={type,boss,pack,w,h,round:0,stones:[],mud:[],nextMoon:2};
+ if(type==='vaulden')V.create(f,ctx);
  if(type==='greatScorpion'){
   for(let i=0;i<3;i++){
    const point=spot(f,ctx,f.stones,1.3);
@@ -85,6 +88,7 @@ function clear(f){
 function advance(f,round,ctx){
  if(!f||round<=f.round||f.boss.hp<=0)return;
  f.round=round;
+ if(f.valves)return V.advance(f,ctx);
  const b=f.boss,first=(round-1)%3===0;
  if(f.type==='alpha'){
   clear(f);
@@ -134,6 +138,7 @@ function death(f,u,ctx){
  const b=f.boss;
  if(u===b){clear(f);return;}
  if(b.hp<=0)return;
+ if(f.valves&&u.valve)V.broken(f,u,ctx);
  if(f.type==='greatBear'&&u.foeType==='bearCub'&&f.pack.includes(u)&&!u.cubCounted){
   u.cubCounted=true;
   const stacks=Math.min(4,(b.buffs.maternalRage?.stacks||0)+1);
@@ -196,6 +201,7 @@ function draw(g,f,time,S,F){
   if(fill){g.fillStyle=fill;g.fill();}
   if(line){g.strokeStyle=line;g.lineWidth=2;g.stroke();}
  };
+ if(f.valves)V.floor(g,f,time,S,F);
  if(f.mark?.hp>0){
   circle(f.mark,1.5,'#c129201c','#fd7352aa');
   for(const u of wolves(f))if(distance(u,f.mark)<=1.5)circle(u,.44,'#ff371532','#ff8966');

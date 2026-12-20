@@ -4505,3 +4505,11 @@ main#battle-view:not([hidden]){height:100dvh}
  .ranked-detail-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
  .ranked-equipment{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Vaulden · trạng thái van đang được tăng áp */
+#valve-hud{position:absolute;top:7px;left:50%;transform:translateX(-50%);z-index:5;text-align:center;pointer-events:none;width:max-content;max-width:65%;font-size:12px;color:#a3f4ff;font-weight:600;line-height:1.5}
+#valve-hud span{display:block;border:1px solid #bc9356;border-radius:7px;padding:3px 9px;background:#0e2225ee;box-shadow:0 2px 7px #0006}
+#valve-hud[data-hot=true] span{color:#ffe6b4;border-color:#ff9669;background:#631d11ed}
+#valve-hud button{position:relative;pointer-events:auto;background:linear-gradient(#ffeaad,#eab458);color:#281909;border:2px solid #8a5521;border-radius:7px;padding:8px 14px;margin:5px auto;font-size:13px;font-weight:700}
+#field:has(#valve-hud:not([hidden])) .map-label{display:none}
+@media(max-width:720px){#valve-hud{font-size:10px;max-width:56%}#valve-hud button{font-size:11px;padding:8px}}

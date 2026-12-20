@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {model} from './model.mjs';
-const {W,Party,A,Orven,K,Rockfall}=model();
+const {Hydro,W,Party,A,Orven,K,Rockfall}=model();
 const novice={team:{classId:'Fighter',name:'Arthur',level:5,ranks:{},loadout:[]}};
 assert.equal(K.rivalFromSnapshot(novice),null);
 assert.equal(K.rivalFromSnapshot(novice,1).profile.level,5);
@@ -14,11 +14,13 @@ function checkSpawns(arenaId,n,pack){
    !A.blocksPoint(obstacles,p,.35)&&(!circle||Orven.inside(p));
  const units=Array.from({length:n*2},(_,i)=>A.bossSpawn(circle,i>>1,i%2,false,layout));
  units.push(...pack.members.map((m,i)=>A.bossSpawn(circle,i,false,true,layout)));
- A.placeUnits(units,width,height,.25,.78,open,arenaId,2.15);
- for(const u of units){
+ const reserved=pack.members[0].type==='vaulden'?Hydro.positions(width,height):[];
+ A.placeUnits([...reserved,...units],width,height,.25,.78,open,arenaId,2.15);
+ assert.deepEqual(reserved,reserved.length?Hydro.positions(width,height):[]);
+ for(const u of [...reserved,...units]){
   assert.ok(open(u),arenaId);
   if(layout.sheet)assert.ok(A.clearSpawn(layout,u),arenaId);
-  for(const v of units)if(u!==v)assert.ok(Math.hypot(u.x-v.x,u.y-v.y)>=2,arenaId);
+  for(const v of units)if(u!==v)assert.ok(Math.hypot(u.x-v.x,u.y-v.y)>=(reserved.includes(u)?1.2:2),arenaId);
   if(circle)assert.ok(Math.hypot(u.x-Orven.center.x,u.y-Orven.center.y)>1.1);
  }
  if(arenaId==='stone-court'){

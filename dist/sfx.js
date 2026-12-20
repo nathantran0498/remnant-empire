@@ -229,6 +229,30 @@ function instrument(ctx,name){
    thump(0,83,.72);air(.04,.25,3600,720,.63,.13);note(.042,472,.17,.27,325);cracks(.03,7,.49);break;
   case 'southHooves':
    for(const [i,t] of [0,.065,.186,.235,.32,.36].entries()){thump(t,121-i*8,.44);air(t,.11,1850,460,.53,.02);}break;
+  case 'valve-pump':
+  case 'valve-alarm':
+   thump(0,97,.78);steel(.075,247,.42);
+   air(.09,.74,410,3520,.42,.21);hum(.07,128,.68,.37,105);
+   for(const t of [.36,.51]){thump(t,76,.59);steel(t,362,.3);}
+   if(name==='valve-alarm')for(const t of [.46,.89,1.32]){
+    hum(t,535,.35,.38,145);hum(t,673,.34,.27,164);air(t,.31,1580,2460,.085);
+   }
+   break;
+  case 'valve-vent':
+   for(let i=0;i<6;i++){
+    const t=i*.051+i*i*.003;steel(t,338-i*18,.26);thump(t,143-i*11,.33);
+   }
+   air(.18,1.38,5100,640,.51,.12);air(.27,1.13,2420,195,.42,.04);
+   hum(.21,340,.69,.18,-231);spray(.41,.84,34,.16);break;
+  case 'valve-break':
+   thump(.01,98,.92);steel(.025,179,.82);steel(.18,289,.5);
+   cracks(.025,24,.45);spray(.09,.57,35,.27);
+   for(const t of [.31,.54,.69,.79])steel(t,397,.25*(1-t));break;
+  case 'valve-blast':
+   air(0,.19,140,3060,.6,.62);thump(.11,53,1.24);thump(.16,38,1.13);
+   steel(.12,131,.61);cracks(.115,21,.52);hum(.08,87,1.22,.52,-59);
+   air(.115,1.8,1120,78,.89,.04);air(.18,1.36,4600,690,.41,.13);
+   spray(.17,1.57,108,.32,.73);break;
   case 'fallWarning':
    for(const t of [0,.28]){thump(t,79,.67);steel(t+.018,331,.26);cracks(t+.02,5,.18);}
    hum(.02,116,.85,.35,-39);break;
@@ -2615,6 +2639,10 @@ function cue(id,u,speed=1){
    tone.connect(gain).connect(m.bus.ui);tone.start(t);tone.stop(end);
   });
   return;
+ }
+ if(id?.startsWith?.('valve-')){
+  const pitch=id==='valve-pump'&&u?.pressure>=60?1.14:1;
+  audio(m=>m.play(id,u,id==='valve-blast'?.93:.72,pitch*(speed>1?1.12:1)));return;
  }
  if(id==='fallWarning'||id==='fallWhoosh'||id==='fallImpact'){audio(m=>rockCue(m,id,u,speed));return;}
  if(id==="orvenSurf"){audio(m=>m.play("bossSurf",null,.37,.85,0,"ambient",2.9));return;}

@@ -1567,7 +1567,9 @@ function npcPortrait(unit){
  if(id==='isaac'||id==='isaac-tomb')return render('tomb-portraits.webp',512,256,256,256,1024,512,'tomb-portraits');
  return '';
 }
-function combatPortrait(unit={}){if(unit.coastShell||unit.beacon)return root.RemnantCoastFX.portrait(unit);if(unit.magnetAnchor)return '<svg class="actor-art actor-portrait" viewBox="512 256 256 256" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="assets/skill-zagreus-extra.webp" width="1024" height="512"/></svg>';
+function combatPortrait(unit={}){
+ if(unit.valve)return '<svg class="actor-art actor-portrait" viewBox="0 0 256 256" aria-hidden="true"><image href="assets/arena-valve.webp" width="256" height="256"/></svg>';
+ if(unit.coastShell||unit.beacon)return root.RemnantCoastFX.portrait(unit);if(unit.magnetAnchor)return '<svg class="actor-art actor-portrait" viewBox="512 256 256 256" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="assets/skill-zagreus-extra.webp" width="1024" height="512"/></svg>';
  const companion=unit.companionId;
  if(companion&&root.RemnantCompanions?.CATALOG[companion])return `<span class="actor-art actor-portrait companion-combat-portrait" data-actor-sheet="companion-portraits" data-actor-id="${companion}" aria-hidden="true"><span class="companion-summary-icon">${root.RemnantCompanions.portrait(companion)}</span></span>`;
  const npc=npcPortrait(unit);if(npc)return npc;

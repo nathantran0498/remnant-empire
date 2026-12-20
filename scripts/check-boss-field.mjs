@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import {model,plain} from './model.mjs';
 import {runtimeFiles} from './runtime-assets.mjs';
-const {BossField:F,Balance:B,Art,R,C,N,W,Tower}=model();
+const {Hydro,BossField:F,Balance:B,Art,R,C,N,W,Tower}=model();
 const assets=runtimeFiles();
-for(const file of ['actor-tower-portraits','actor-south-portraits','skill-boss-field'])assert(assets.includes('assets/'+file+'.webp'));
+for(const file of ['actor-tower-portraits','actor-south-portraits','skill-boss-field','skill-valve','arena-valve'])assert(assets.includes('assets/'+file+'.webp'));
 for(const types of [[...B.regions.get(Tower.id).ids].map(s=>s.slice(2)),['stormWolf','emberBoar','riftEye','thunderGuard','stoneMother','stoneChild']]){
  const crops=new Set();
  for(const foeType of types){
@@ -13,7 +13,7 @@ for(const types of [[...B.regions.get(Tower.id).ids].map(s=>s.slice(2)),['stormW
  }
  assert.equal(crops.size,types.length);
 }
-const cases=['alpha','krokk','racule','greatBear','greatScorpion','transcendentMachine'];
+const cases=['alpha','krokk','racule','greatBear','greatScorpion','transcendentMachine','vaulden'];
 assert.deepEqual([...B.actors.values()].filter(a=>a.skills.some(s=>s.raw(1).fieldPassive)).map(a=>a.key.slice(2)).sort(),cases.slice().sort());
 function fight(id,n=1){
  const pack=Object.values(W.MINIBOSSES).find(e=>e.members[0].type===id);
@@ -25,13 +25,13 @@ function fight(id,n=1){
  const buddy=C.makeActor({...hero.baseStats},{id:'buddy',name:'Buddy',team:'hero',companionId:'bruno',x:5,y:6});
  const boss=foes[0];
  const ctx={random:()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296),terrainFree:()=>true,
-  actors:()=>[hero,buddy,...foes,...(ctx.bossField?.stones??[]).filter(s=>s.hp>0)],log:()=>{},emit:()=>{}};
+  actors:()=>[hero,buddy,...foes,...(ctx.bossField?.valves??ctx.bossField?.stones??[]).filter(s=>s.hp>0)],log:()=>{},emit:()=>{}};
  const f=ctx.bossField=F.create(foes,24,16,ctx);
  assert.equal(boss.kit.length,5);
  const s=boss.kit[4];
  assert(s.npcPassive&&s.activation==='passive'&&s.fieldPassive);
  assert(R.skillBodyHTML(s,boss).length>60);
- assert(R.skillIconHTML(s).includes('skill-boss-field.webp'));
+ assert(R.skillIconHTML(s).includes(id==='vaulden'?'skill-valve.webp':'skill-boss-field.webp'));
  C.beginBattle(ctx.actors(),R.turnOrder(ctx.actors()),ctx);
  const advance=i=>F.advance(f,i,ctx);
  const deal=(u,v=100,type='physical',source=hero)=>C.damage(u,v,{type,source},ctx);
@@ -101,4 +101,46 @@ function fight(id,n=1){
  hero.x=boss.x-2;ctx.random=()=>0;advance(7);
  assert.equal(boss.kit[4].art.index,5);assert(hero.statuses.electricShock);
 }
-console.log('Exploration passives: six kits, three core phases, status lifetimes, crystal damage, seeded mud and 14 portraits passed.');
+{
+ const {boss,hero,buddy,foes,ctx,f,advance,deal}=fight('vaulden');
+ assert.equal(f.valves.length,4);
+ assert.match(Art.combatPortrait(f.active),/arena-valve.webp/);
+ for(const v of f.valves){
+  assert.equal(v.hp,Math.ceil(boss.maxhp*.15));
+  assert(!R.turnOrder(ctx.actors()).includes(v));
+ }
+ const v=f.active;
+ for(let i=2;i<=11;i++){
+  advance(i);advance(i);
+  assert.equal(f.active,v);assert.equal(v.pressure,30*Math.floor(i/3));
+ }
+ ctx.random=()=>0;
+ const hp=hero.hp,loss=R.mitigate({physical:hero.maxhp*.25},v,hero);
+ advance(12);
+ assert.equal(hero.hp,hp-Math.round(loss));assert(loss>0&&loss<hero.maxhp*.25);
+ assert(buddy.hp<buddy.maxhp);assert(foes.every(a=>a.hp===a.maxhp));
+ assert.equal(hero.statuses.slow.turns,2);
+ assert.equal(hero.pendingKnockback.distance,2);
+ assert.deepEqual(plain(hero.pendingKnockback.origin),{x:v.x,y:v.y});
+ assert.notEqual(f.active,v);assert.equal(v.pressure,0);
+ const next=f.active;
+ advance(15);advance(18);advance(21);
+ for(const u of [hero,buddy]){
+  Object.assign(u,{bonus:true,action:true,x:next.x+1.51,y:next.y});
+  assert(!Hydro.vent(f,u,next,ctx));
+  u.x=next.x+1.5;
+  assert(Hydro.vent(f,u,next,ctx));assert(!u.bonus&&u.action);
+  assert.equal(next.pressure,u===hero?40:0);
+  assert(!Hydro.vent(f,u,next,ctx));
+ }
+ advance(24);deal(v,10000);assert.equal(f.active,next);
+ deal(next,10000);assert.notEqual(f.active,next);
+ for(const u of f.valves)if(u.hp)deal(u,10000);
+ advance(27);assert(!f.active);assert(f.valves.every(u=>u.destroyed&&!u.pressure));
+}
+{
+ const {boss,f,deal,advance}=fight('vaulden');
+ advance(3);deal(boss,100000);advance(6);
+ assert.equal(f.active.pressure,30);
+}
+console.log('Exploration passives: seven kits, hydraulic valves, three core phases, status lifetimes, crystal damage, seeded mud and 14 portraits passed.');

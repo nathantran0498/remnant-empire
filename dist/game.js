@@ -612,6 +612,7 @@ async function applyPartyCommand(unit,cmd){
  try{
   setControlled(unit);
   if(cmd.type==='end')return await endTurn(true,cmd.timedOut===true);
+  if(cmd.type==='cast'&&cmd.skill==='vent-valve')return operateValve(cmd.target,true);
   if(cmd.type==='auto'){
    const t=opponents(unit).sort((a,b)=>dist(unit,a)-dist(unit,b))[0];
    if(t&&canUse(skillBy('attack'))){
@@ -983,7 +984,31 @@ function refreshHeroStats(){if(!mainHero||!profile)return;const stats=P.characte
 function relocate(unit,point){const from={x:unit.x,y:unit.y};Object.assign(unit,point);if(bossField)BossField.touch(bossField,unit,combatContext);globalThis.RemnantIrisha.syncAura(units());globalThis.RemnantRobin.motion(unit,from,point,combatContext);M.sync(combatContext);globalThis.RemnantBruno.sync(combatContext);}
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const Tower=globalThis.RemnantTower;
-const BossField=globalThis.RemnantBossField;
+const BossField=globalThis.RemnantBossField,Hydro=globalThis.RemnantHydraulics;
+const valveHUD=document.createElement('div');
+valveHUD.id='valve-hud';valveHUD.hidden=true;
+valveHUD.innerHTML='<span role="status"></span><button hidden type="button">Vặn van · Bonus Action</button>';
+field.append(valveHUD);
+const valveButton=valveHUD.querySelector('button');
+valveButton.onclick=()=>operateValve(bossField?.active?.id);
+function operateValve(id,replay=false){
+ const v=bossField?.active;
+ if(!v||v.id!==id||!battleLaunched||busy||ended||turn!==hero?.id||!isControlled(hero)||!partyAllows()||!Hydro.canVent(bossField,hero,v))return;
+ if(partyFight&&!replay)return submitParty({type:'cast',skill:'vent-valve',target:id});
+ if(!Hydro.vent(bossField,hero,v,combatContext))return;
+ started=true;resetChoice();
+}
+function renderValveHUD(){
+ const v=bossField?.active;
+ valveHUD.hidden=!v||bossField.boss.hp<=0||ended;
+ if(valveHUD.hidden)return;
+ const next=3-bossField.round%3,warning=v.pressure>=70;
+ valveHUD.dataset.hot=String(warning);
+ const label=v.name+' · '+v.pressure+'% · '+(warning?'Nổ sau ':'Tăng sau ')+next+' vòng';
+ const text=valveHUD.firstElementChild;
+ if(text.textContent!==label)text.textContent=label;
+ valveButton.hidden=busy||turn!==hero.id||!partyAllows()||!isControlled(hero)||!Hydro.canVent(bossField,hero,v);
+}
 let unitHoverId=null,beacon=null,rockfall=null,tower=null,bossField=null;
 function startEncounterEffects(){
  if(encounterContext?.miniboss&&!encounterContext.tomb&&!encounterContext.ranked){
@@ -1017,7 +1042,7 @@ function tickBeacon(){
 
 const units=(includeTrapped=false)=>{
  const base=mainHero?[mainHero,...allies,...enemies,...Tower.objects(tower)].filter(a=>includeTrapped||!a.trappedUntil):[];
- if(bossField?.boss.hp>0)for(const s of bossField.stones)if(s.hp>0)base.push(s);
+ if(bossField?.boss.hp>0)for(const s of bossField.valves||bossField.stones)if(s.hp>0)base.push(s);
  if(beacon?.hp>0&&base.some(u=>u.foeType==='orven'&&u.hp>0))base.push(beacon);
  for(const u of base)if(u.echoShell?.hp>0)base.push(u.echoShell);
  return base.some(u=>u.zagAnchors?.length)?[...base,...globalThis.RemnantZagreus.anchors(base)]:base;
@@ -1288,7 +1313,8 @@ function init(){
    const captain=enemies.find(a=>a.foeType==='orven');
    beacon=globalThis.RemnantOrven.create(captain,partyFight?partyProfiles.length:1);
   }
-  A.placeUnits([mainHero,...enemies,...allies],MW,MH,STEP,UNIT_SPACING,terrainFree,arena.id,bossFight?2.15:1.1);
+  const reserved=encounterContext?.miniboss&&enemies[0].foeType==='vaulden'?Hydro.positions(MW,MH).map(p=>({...p,hp:1})):[];
+  A.placeUnits([...reserved,mainHero,...enemies,...allies],MW,MH,STEP,UNIT_SPACING,terrainFree,arena.id,bossFight?2.15:1.1);
   battleHonors=achievements.battleHonors(mainHero,allies,enemies,party.activeId,partyFight?group.room.members:null,encounterContext?.ranked);
   const title=encounterContext?.name||arena.name||'Giao tranh';
   $('#battle-view').setAttribute('aria-label',title);
@@ -1475,7 +1501,7 @@ function renderUI(){if(!hero)return;buildSkills();renderTestControls();C.syncCom
   }
   renderHeroVitals();
   renderActionBudget($('.arena-actions'),hero);
-  renderPartyTabs();renderSativaCorpses();renderPsychicControls();renderMartialControls();$('#battle-items').hidden=false;
+  renderValveHUD();renderPartyTabs();renderSativaCorpses();renderPsychicControls();renderMartialControls();$('#battle-items').hidden=false;
   updateCombatPanel($('#skills'),skills.map((skill,index)=>skillCard(skill,index)).join(''));
   updateCombatPanel($('#battle-items'),itemAbilities.map((skill,index)=>skill?skillCard(skill,index,true):`<span class="battle-item-empty" tabindex="0" data-tooltip="Gắn thuốc vào ô ${itemKeys[index]} trong Túi đồ." data-tooltip-heading="Ô vật phẩm ${itemKeys[index]}">+<small>${itemKeys[index]}</small></span>`).join(''));
   document.querySelectorAll('#skills [data-id],#battle-items [data-id]').forEach(button=>button.onclick=()=>setMode(button.dataset.id));$('#end-turn').disabled=!partyAllows()||busy||ended||!battleLaunched||activeView!=='battle'||turn!==hero?.id;const [icon,detail]=context();$('#context-symbol').textContent=icon;$('#context-text').textContent=pending&&!confirmOpen?`${detail} Bấm lại vị trí hoặc mục tiêu để mở ✓ / ✕.`:detail;$('#map-hint').textContent=thinkingActorId===turn?'Đối thủ đang cân nhắc…':busy||turn!==hero?.id?'Nhân vật đang thực hiện lượt…':pending&&!confirmOpen?'Đã chọn · Bấm lại để mở ✓ / ✕':mode?skillBy(mode).name:'Chọn hành động trên thanh dưới';$('#map-hint').hidden=ended;const killed=enemies.filter(unit=>unit.hp<=0).length;$('#kill-count').textContent=`${killed} / ${enemies.length}`;$('#kill-fill').style.width=killed/enemies.length*100+'%';renderTarget();renderHeroEffects();renderUnitButtons();renderHeroCombatStats();renderActionPopover();scheduleArenaFit();
@@ -1576,7 +1602,7 @@ function setupBattleInspector(){
 }
 function renderTarget(){
  const panel=$('#target-panel'),skill=skillBy(mode);
- const chosen=selected&&selected!==hero&&(selected.hp>0||skill?.sativaRaise&&selected.team!==hero.team||skill?.revive&&selected.team===hero.team);
+ const chosen=selected&&selected!==hero&&(!selected.valve||bossField?.boss.hp>0)&&(selected.hp>0||skill?.sativaRaise&&selected.team!==hero.team||skill?.revive&&selected.team===hero.team);
  const unit=chosen?selected:wideBattle.matches?null:hero;
  panel.hidden=!unit;
  if(!unit||panel.dataset.targetId!==unit.id){
@@ -1622,7 +1648,9 @@ function renderTarget(){
  const name=panel.querySelector('h3');
  name.textContent=unit.name;
  name.dataset.combatName=combatNameKind(unit);
- panel.querySelector('.target-top small').textContent=unit.role||unit.classId||'';
+ panel.querySelector('.target-top small').textContent=unit.valve?'Áp suất '+unit.pressure+'% · Vặn van trong 1,5 m':unit.role||unit.classId||'';
+ panel.querySelector('[data-target-mana]').closest('.target-health').hidden=!!unit.valve;
+ panel.querySelector('.target-resource').hidden=!!unit.valve;
  panel.querySelector('[data-target-hp]').textContent=globalThis.RemnantUI.healthText(unit);
  globalThis.RemnantUI.renderHealthMeter(panel.querySelector('.meter.hp'),unit);
  panel.querySelector('[data-target-mana]').textContent=`${energyDisplay(unit.mana)} / ${energyDisplay(unit.maxMana)}`;
@@ -1659,7 +1687,7 @@ function showEffectBubble(button,pin=false,refresh=false){const unit=units().fin
 function refreshEffectBubble(){if(activeView!=='battle'||!$('#character-screen').hidden)return hideEffectBubble();if(!effectAnchor)return;const button=[...$('#battle-view').querySelectorAll('[data-effect]')].find(b=>b.dataset.effectUnit===effectAnchor.unit&&b.dataset.effect===effectAnchor.type&&b.dataset.effectGroup===effectAnchor.group);if(!button)return hideEffectBubble();showEffectBubble(button,effectPinned,true);}
 function scheduleCombatInfo(){if(combatInfoQueued)return;combatInfoQueued=true;const token=epoch;queueMicrotask(()=>{combatInfoQueued=false;if(token!==epoch||!hero)return;renderHeroVitals();renderTarget();renderHeroEffects();renderUnitButtons();renderHeroCombatStats();});}
 
-function renderUnitButtons(){const holder=$('#unit-buttons'),rect=mapBounds(),bounds=field.getBoundingClientRect(),alive=units().filter(unit=>unit.hp>0||skillBy(mode)?.sativaRaise&&unit.hp<=0&&unit.team!==hero.team||skillBy(mode)?.revive&&unit.team===hero.team&&!unit.summonerId);holder.querySelectorAll('[data-unit]').forEach(button=>{if(!alive.some(unit=>unit.id===button.dataset.unit))button.remove();});for(const unit of alive){let button=holder.querySelector(`[data-unit="${unit.id}"]`);if(!button){button=document.createElement('button');button.type='button';button.className='unit-button';button.dataset.unit=unit.id;const name=document.createElement('span');name.className='unit-name';button.append(name);holder.append(button);}const name=button.querySelector('.unit-name');if(unit.beacon)name.style.setProperty('display','none','important');name.dataset.combatName=combatNameKind(unit);name.textContent=`${unit.name}${unit.hp<=0?' · Đã hạ gục':''}${globalThis.RemnantEffects.visibleStates(unit).length?' •':''}`;Object.assign(button.style,{left:`${rect.left-bounds.left+unit.x/MW*rect.width}px`,top:`${rect.top-bounds.top+unit.y/MH*rect.height+10*rect.scale}px`,width:`${Math.max(52,64*rect.scale)}px`,height:`${Math.max(Math.min(68,154*rect.scale),(80*(globalThis.RemnantActors?.heightFor(unit)||1)+44)*rect.scale)}px`,zIndex:String(Math.round(unit.y*10))});button.classList.toggle('is-revivable',unit.hp<=0);button.disabled=mode==='move'||unit===hero&&!canTargetHero();button.classList.toggle('is-self-target',unit===hero&&heroSelfTargeted());button.classList.toggle('is-selected',unit===hero?heroSelfTargeted():(selected===unit||!!pending?.targets?.includes(unit)));button.classList.toggle('is-hero',unit.team===hero.team);button.setAttribute('aria-pressed',String(unit===hero?heroSelfTargeted():(selected===unit||!!pending?.targets?.includes(unit))));button.setAttribute('aria-label',`${unit.name}, ${globalThis.RemnantUI.combatAmount(unit.hp)} trên ${globalThis.RemnantUI.combatAmount(unit.maxhp)} HP`);if(unit===hero){delete button.dataset.tooltip;delete button.dataset.tooltipHeading;continue;}button.dataset.tooltip=`${globalThis.RemnantUI.combatAmount(unit.hp)}/${globalThis.RemnantUI.combatAmount(unit.maxhp)} Máu${statusText(unit)?` · ${statusText(unit)}`:''}`;button.dataset.tooltipHeading=unit.name;}placeUnitNames(rect,bounds);}
+function renderUnitButtons(){const holder=$('#unit-buttons'),rect=mapBounds(),bounds=field.getBoundingClientRect(),alive=units().filter(unit=>unit.hp>0||skillBy(mode)?.sativaRaise&&unit.hp<=0&&unit.team!==hero.team||skillBy(mode)?.revive&&unit.team===hero.team&&!unit.summonerId);holder.querySelectorAll('[data-unit]').forEach(button=>{if(!alive.some(unit=>unit.id===button.dataset.unit))button.remove();});for(const unit of alive){let button=holder.querySelector(`[data-unit="${unit.id}"]`);if(!button){button=document.createElement('button');button.type='button';button.className='unit-button';button.dataset.unit=unit.id;const name=document.createElement('span');name.className='unit-name';button.append(name);holder.append(button);}const name=button.querySelector('.unit-name');if(unit.beacon||unit.valve)name.style.setProperty('display','none','important');name.dataset.combatName=combatNameKind(unit);name.textContent=`${unit.name}${unit.hp<=0?' · Đã hạ gục':''}${globalThis.RemnantEffects.visibleStates(unit).length?' •':''}`;Object.assign(button.style,{left:`${rect.left-bounds.left+unit.x/MW*rect.width}px`,top:`${rect.top-bounds.top+unit.y/MH*rect.height+10*rect.scale}px`,width:`${Math.max(52,64*rect.scale)}px`,height:`${Math.max(Math.min(68,154*rect.scale),(80*(globalThis.RemnantActors?.heightFor(unit)||1)+44)*rect.scale)}px`,zIndex:String(Math.round(unit.y*10))});button.classList.toggle('is-revivable',unit.hp<=0);button.disabled=mode==='move'||unit===hero&&!canTargetHero();button.classList.toggle('is-self-target',unit===hero&&heroSelfTargeted());button.classList.toggle('is-selected',unit===hero?heroSelfTargeted():(selected===unit||!!pending?.targets?.includes(unit)));button.classList.toggle('is-hero',unit.team===hero.team);button.setAttribute('aria-pressed',String(unit===hero?heroSelfTargeted():(selected===unit||!!pending?.targets?.includes(unit))));button.setAttribute('aria-label',`${unit.name}, ${globalThis.RemnantUI.combatAmount(unit.hp)} trên ${globalThis.RemnantUI.combatAmount(unit.maxhp)} HP`);if(unit===hero){delete button.dataset.tooltip;delete button.dataset.tooltipHeading;continue;}button.dataset.tooltip=`${globalThis.RemnantUI.combatAmount(unit.hp)}/${globalThis.RemnantUI.combatAmount(unit.maxhp)} Máu${statusText(unit)?` · ${statusText(unit)}`:''}`;button.dataset.tooltipHeading=unit.name;}placeUnitNames(rect,bounds);}
 function placeUnitNames(rect,bounds,actors=units()){
  const occupied=[],small=mobileCombat.matches;
  for(const unit of actors.filter(u=>u.hp>0).sort((a,b)=>a.y-b.y||a.x-b.x)){
@@ -1764,6 +1792,16 @@ function trackCompanion(type,data){
  if(battleLaunched&&!ended)achievements.companionEvent(battleHonors?.unit,type,data);
 }
 const combatContext={get ranked(){return !!encounterContext?.ranked;},trackCompanion,random:fightRand,get bossField(){return bossField;},get tower(){return tower;},get activeActorId(){return turn;},get battleEnded(){return ended;},addReanimated(unit){if(partyFight)unit.seat=units().find(a=>a.id===turn)?.seat;R.rollInitiative([unit],fightRand);if(unit.team==='hero')allies.push(unit);else enemies.push(unit);},actors:()=>units(),moveAllowed:(unit,from,to)=>M.segmentAllowed(unit,from,to,combatContext),lineClear:(a,b)=>lineOfSight(a,b),terrainFree:(p,unit=hero)=>free(p,unit,false),log:text=>log(text),emit(type,data){
+ if(type==='hydraulic'){
+  const {valve:v,kind,field:f}=data;
+  v.fxKind=kind;v.fxTime=performance.now();v.fxSpeed=speed;
+  if(kind==='pump'||kind==='alarm'||kind==='blast'){
+   const b=f.boss;b.fxFacing=v.x<b.x?-1:1;b.fxRear=v.y<b.y;
+   b.fxCast={skillId:'npc-vaulden-command',start:v.fxTime,release:380/speed,flight:150/speed,duration:860/speed,point:{x:v.x,y:v.y}};
+  }
+  if(liveAudio())sound.cue('valve-'+kind,v,speed);
+  return;
+ }
  if(type==='bossField'){
   if(bossField)bossField.burst={...data,start:performance.now()};
   floating(data.at,data.label,data.color);
@@ -2101,7 +2139,7 @@ function finishCheck(){
  const decision=tower&&Tower.outcome(tower,alive,combatContext);
  if(decision==='wait')return false;
  const win=decision?decision==='win':alive;
- if(!decision&&win&&living().some(a=>!a.magnetAnchor&&!a.coastShell&&!a.beacon&&!a.amber))return false;
+ if(!decision&&win&&living().some(a=>!a.magnetAnchor&&!a.coastShell&&!a.beacon&&!a.amber&&!a.valve))return false;
  sound.cue(win?'win':'loss');
  ended=true;queueMicrotask(()=>{applyBalance();cloud?.checkBalance();});globalThis.RemnantZagreus.cleanup(combatContext);globalThis.RemnantSativa.cleanup(combatContext);busy=false;mode=null;pending=null;confirmOpen=false;
  presentResult(win?'win':'loss');$('#next-battle').hidden=!win&&!encounterContext;
@@ -2674,7 +2712,18 @@ async function runTurnCycle(token){
   try{
     while(token===epoch&&!ended){
       if(turnIndex>=currentOrder.length){round++;
-       if(bossField)BossField.advance(bossField,round,combatContext);
+       if(bossField){
+        const step=BossField.advance(bossField,round,combatContext);
+        if(step){
+         busy=true;renderUI();
+         await delay(step==='blast'?540:850);
+         if(token!==epoch||ended)return;
+         if(step==='blast'){
+          await resolveKnockbacks(bossField.boss,token);
+          if(token!==epoch||ended||finishCheck())return;
+         }
+        }
+       }
        if(tower){
         Tower.advance(tower,round,combatContext,makeEnemy);
         if(tower.gate?.hp>0){
@@ -2985,6 +3034,7 @@ function drawUnit(unit,time,actors){
  if(unit.structure||unit.amber){
   const half=unit.amber?30/S:1.05,height=unit.amber?64/S/FLOOR_Y:2.36/FLOOR_Y;
   const behind=actors.some(a=>a!==unit&&a.hp>0&&!a.structure&&!a.amber&&a.y<unit.y&&a.y>unit.y-height&&Math.abs(a.x-unit.x)<half+.4);
+  if(unit.valve)return Hydro.draw(ctx,unit,bossField,time,S,behind,unitHoverId===unit.id||selected===unit);
   if(unit.amber)return BossField.drawStone(ctx,unit,time,S,FLOOR_Y,behind);
   return Tower.structure(ctx,unit,tower,time,S,behind);
  }
@@ -3145,6 +3195,7 @@ function frame(now){
    if(a&&ward?.turns>0)martialFields.push({type:'swordWard',owner,x:a.x,y:a.y,radius:ward.radius});
   }
   for(const unit of actors)upright(unit.y*S,()=>V.actor(ctx,unit,now,S,martialFields,effects));
+  if(bossField?.valves&&!ended)Hydro.spray(ctx,bossField,now,S,FLOOR_Y);
   if(bossField&&!ended)BossField.badge(ctx,bossField,S,FLOOR_Y,now);
   if(beacon&&!ended)globalThis.RemnantOrven.bridgeWarning(ctx,beacon,now,S,FLOOR_Y,actors,mode==='move'&&(pending?.point||hover));
   art?.atmosphere(ctx,arena.theme,{x:0,y:0,w:MW,h:MH},now,S);
@@ -3155,6 +3206,8 @@ function frame(now){
 function pickUnit(point){if(!point)return null;
  if(tower?.gate?.hp>0&&Math.abs(point.x-21)<1.05&&Math.abs(point.y-12)<1.55)return tower.gate;
  if(bossField?.boss.hp>0){
+  const valve=bossField.valves?.find(v=>v.hp>0&&Math.abs(point.x-v.x)*S<42&&(v.y-point.y)*S*FLOOR_Y>=-8&&(v.y-point.y)*S*FLOOR_Y<=98);
+  if(valve)return valve;
   const stone=bossField.stones.find(s=>s.hp>0&&Math.abs(point.x-s.x)*S<28&&(s.y-point.y)*S*FLOOR_Y>=-7&&(s.y-point.y)*S*FLOOR_Y<=67);
   if(stone)return stone;
  }
