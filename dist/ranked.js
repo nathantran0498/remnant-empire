@@ -427,7 +427,7 @@ function createUI(bridge){
  let host=doc.querySelector('#ranked-view'),searchTimer=null,elapsed=0;
  if(!host){host=doc.createElement('section');host.id='ranked-view';host.className='workspace-view ranked-view';host.hidden=true;doc.querySelector('#battle-view').before(host);}
  const nav=doc.querySelector('.nav-pages');if(!nav.querySelector('[data-view="ranked"]'))nav.insertAdjacentHTML('beforeend','<button data-view="ranked"><span>⚔</span>Đấu trường</button>');
- let preview=false,live=null,refreshing=false,clock=null,generation=0,failed=false,historyOpen=false,ticks=0;
+ let preview=false,live=null,refreshing=false,clock=null,generation=0,failed=false,ticks=0;
  const online=()=>!!bridge.cloud?.active;
  const expired=()=>live&&root.RemnantClock.now()>=live.deadline;
  function badge(n){return n===1?'<span class="season-icon" role="img" aria-label="S1"></span>':'<b class="season-number">S'+n+'</b>';}
@@ -443,22 +443,56 @@ function createUI(bridge){
    <span>Thứ hạng<b>${row.placed?'#'+position:'—'}</b></span><span>Điểm<b>${row.placed?E.format(row.rating):'—'}</b></span>
    <span>Thắng / Trận<b>${row.wins} / ${row.games}</b></span><span>Tỉ lệ thắng<b>${rate}</b></span><span>Thưởng<b>${current?'—':E.format(row.reward)+' Relz'}</b></span></article>`;
  }
- function panel(p,s){
-  const number=live?.number||1,rows=top50(live?.board,number);
-  const own=rows.findIndex(row=>row.self),mine=live?.mine;
+ const icons={
+  duel:'M3 3l4 1 12 13-2 2L4 7ZM13 19l6-6m-1 5 3 3M14 7l3-3 4-1-1 4-3 3M4 13l7 7m-4-5-4 4m7-7-4 4',
+  crown:'m2 6 5 5 5-8 5 8 5-5-3 12H5ZM6 21h12',
+  clock:'M3 12a9 9 0 1 0 9-9 9 9 0 0 0-9 9M12 7v5l4 2',
+  history:'M3 10a9 9 0 1 1 2 8M3 4v6h6m3-3v5l3 2',
+  book:'M2 5q5-3 10 0 5-3 10 0v15q-5-3-10 0-5-3-10 0ZM12 5v15',
+  back:'M20 12H4m7-7-7 7 7 7',refresh:'M4 10a8 8 0 1 1 1 7M4 4v6h6',
+ };
+ const icon=k=>`<svg class="arena-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="${icons[k]}"/></svg>`;
+ const pop=doc.createElement('dialog'),sheet=doc.createElement('section');
+ pop.append(sheet);
+ pop.className='arena-pop';pop.setAttribute('aria-labelledby','arena-pop-title');doc.body.append(pop);
+ const dismiss=()=>root.RemnantUI.closeModal(pop);
+ pop.addEventListener('click',e=>{if(e.target===pop||e.target.closest('[data-dismiss]'))dismiss();});
+ function bubble(button,title,content){
+  sheet.innerHTML=`<header><h2 id="arena-pop-title">${title}</h2><button data-dismiss autofocus aria-label="Đóng">×</button></header><div class="arena-pop-body" tabindex="0">${content}</div>`;
+  root.RemnantUI.openModal(pop,button);
+ }
+ function recent(history){
+  if(!history.length)return '<p>Chưa có trận đấu nào được ghi nhận.</p>';
+  return history.slice(0,20).map(h=>{
+   const result={win:'Chiến thắng',loss:'Thất bại',draw:'Hòa'}[h.outcome]||'—';
+   const points=h.placement?`Phân hạng ${int(h.placementCount)}/3`:`${h.delta>0?'+':''}${esc(String(h.delta))} điểm`;
+   const time=Number.isFinite(h.time)?new Date(h.time).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+   return `<article class="arena-result" data-outcome="${esc(h.outcome)}"><div><b>${result}</b><small>${time}</small></div><div>${esc(h.opponent)}<small>${esc(h.opponentClass)} · ${h.real?'Người chơi':'BOT'}</small></div><div>${points}<small>Cọc ${E.format(h.stake)} · Nhận ${E.format(h.payout)} Relz</small></div></article>`;
+  }).join('');
+ }
+ function rules(){
+  return `<p>Đội hình gồm một nhân vật và tối đa một Đồng Hành. Đối thủ do AI điều khiển. Chỉ kết quả của bạn thay đổi. Bot được phối trang bị ngẫu nhiên theo class và hạng đấu.</p>
+  <p>Mỗi lượt có 30 giây. Hết giờ sẽ tự qua lượt. Trận đấu hòa sau ${ROUND_LIMIT} vòng nếu chưa phân thắng bại.</p>
+  <p>Chỉ trừ cọc khi bạn sẵn sàng. Thắng nhận 2 lần tiền cọc cộng 20% tiền thưởng. Thua hoặc đầu hàng mất cọc. Hòa hoàn cọc.</p>
+  <p>Vật phẩm lấy từ các ô đã cài trong Túi đồ và tiêu hao thật. Mỗi loại dùng tối đa ${CONSUMABLE_LIMIT} lần mỗi trận, tính chung cả Đồng Hành.</p>
+  <div class="arena-ranks">${RANKS.map(r=>`<span>${crest(r)}<b>${r.name}</b><small>${r.index===9?'Một bậc':'III → II → I'}</small></span>`).join('')}</div>`;
+ }
+ function records(){
+  const mine=live?.mine,number=live?.number||1,own=top50(live?.board,number).findIndex(r=>r.self);
+  return (mine?historyRow({...mine,number,position:own>=0?own+1:mine.position},true):'')+
+   (live?.past||[]).map(row=>historyRow(row)).join('')||'<p>Chưa có kết quả mùa giải cho nhân vật này.</p>';
+ }
+ function leaderboard(){
+  const rows=top50(live?.board,live?.number||1),own=rows.findIndex(row=>row.self),mine=live?.mine;
   const position=own>=0?'#'+(own+1):mine?.placed?'#'+mine.position:'—';
-  const records=live?(mine?historyRow({...mine,number,position:own>=0?own+1:mine.position},true):'')+live.past.map(row=>historyRow(row)).join(''):'';
-  const unavailable=online()&&!live&&!preview;
-  return `<header class="season-head">${badge(number)}<div><strong>${unavailable?'Đấu trường Tebacia':'Mùa giải '+number+(number===1?' · Kỷ nguyên khởi đầu':'')}</strong>
-   <small>${live?dates(number)+' · Giờ Việt Nam':online()&&!preview?'Đang chờ dữ liệu máy chủ':'Đấu thử với bot · Không tính hạng máy chủ'}</small></div>
-   <div class="season-clock"><small>${live?'Thời gian còn lại':'Chế độ'}</small><b id="season-clock">${live?remaining(live):online()&&!preview?failed?'Chưa kết nối':'Đang tải…':'Mô phỏng'}</b></div>
-   <button id="season-history" aria-expanded="${historyOpen}">${historyOpen?'Đóng lịch sử':'Lịch sử giải đấu'}</button></header>
-   ${historyOpen?'<div class="season-records">'+(records||'<p>Chưa có kết quả thi đấu cho nhân vật này.</p>')+'</div>':''}
-   <div class="season-grid"><aside class="season-board"><header><b>Top 50</b><small>${live?'Thứ hạng của bạn '+position:online()&&!preview?'Toàn server':'Bảng mô phỏng'}</small></header>
-   <div class="board-line board-label"><span>#</span><span>Nhân vật</span><span>Hạng</span><span>Điểm</span></div>
-   <div class="board-scroll" tabindex="0">${unavailable?'<p>Chưa tải được bảng xếp hạng.</p>':rows.map((row,i)=>{const rank=rankAt(row.rating);return `<div class="board-line ${row.self?'board-self':''}"><b>${i+1}</b><div><b>${esc(row.name)}</b><small>${esc(row.classId)} · Lv${int(row.level)}${row.bot?' · BOT':row.self?' · Bạn':''}</small></div><span>${crest(rank)}${rank.label}</span><b>${E.format(row.rating)}</b></div>`;}).join('')}</div>
-   <footer>${mine?'Thắng '+mine.wins+' / '+mine.games+' trận · '+Math.round(100*mine.wins/Math.max(1,mine.games))+'%':'Hoàn thành 3 trận phân hạng để lên bảng.'}
-   ${online()?'<button id="season-refresh">Làm mới</button>':''}</footer></aside><div class="season-main">`;
+  const board=online()&&!live&&!preview?'<p>Đang chờ bảng xếp hạng máy chủ.</p>':rows.map((row,i)=>{
+   const rank=rankAt(row.rating);
+   return `<div class="board-line${row.self?' board-self':''}"><b>${i+1}</b><div><strong>${esc(row.name)}</strong><small>${esc(row.classId)} · Lv.${int(row.level)}${row.bot?' · BOT':row.self?' · Bạn':''}</small></div><span>${crest(rank)}${rank.label}</span><b>${E.format(row.rating)}</b></div>`;
+  }).join('');
+  return `<aside class="season-board"><header>${icon('crown')}<h2>Top 50</h2><small>${live?'Bạn · '+position:online()&&!preview?'Máy chủ':'Mô phỏng'}</small>${online()?`<button id="season-refresh" aria-label="Làm mới bảng xếp hạng">${icon('refresh')}</button>`:''}</header>
+   <div class="board-line board-label"><b>#</b><div>Nhân vật</div><span>Hạng</span><b>Điểm</b></div>
+   <div class="board-scroll" tabindex="0" aria-label="Bảng xếp hạng">${board}</div>
+   <footer>${mine?`Thắng ${mine.wins}/${mine.games} trận · ${Math.round(100*mine.wins/Math.max(1,mine.games))}%`:'Hoàn tất 3 trận phân hạng để lên bảng.'}</footer></aside>`;
  }
  async function refresh(){
   if(refreshing||!online())return;
@@ -480,9 +514,7 @@ function createUI(bridge){
    if(id===generation){
     refreshing=false;
     const scroll=host.querySelector('.board-scroll')?.scrollTop||0;
-    const inspected=!!host.querySelector('.ranked-rival-details');
     render();host.querySelector('.board-scroll').scrollTop=scroll;
-    if(inspected)host.querySelector('#ranked-inspect')?.click();
    }
   }
  }
@@ -494,37 +526,93 @@ function createUI(bridge){
    host.querySelector('#ranked-match').disabled=true;refresh();
   }else if(++ticks%60===0&&!searchTimer)refresh();
  }
- function details(m){const p=m.opponent.profile,stats=P.characterStats(p);return `<div class="ranked-rival-details"><h3>${esc(p.name)} · ${esc(p.classId)} Lv${p.level}</h3><div class="ranked-detail-stats">${[...R.STAT_SCHEMA,...R.GEAR_STATS].map(([key,label])=>`<span>${label}<b>${P.formatStat(key,stats[key])}</b></span>`).join('')}</div><h3>Trang bị</h3><p class="ranked-gear-summary">${esc(equipmentSummary(p))}</p><div class="ranked-equipment">${P.equippedItems(p).map(i=>`<span tabindex="0" data-tooltip-html="${esc(E.gearHTML(i))}">${root.RemnantItemArt.gear(i)}<span><b style="color:${P.RARITIES.find(r=>r.id===i.rarity).color}">${esc(i.name)}</b><small>Lv.${i.requiredLevel} · ${i.rarity}${i.setId?' · Trấn phái':''}</small></span></span>`).join('')}</div></div>`;}
+ function details(m){const p=m.opponent.profile,stats=P.characterStats(p);return `<div class="ranked-rival-details"><h3>${esc(p.name)} · ${esc(p.classId)} Lv${p.level}</h3><div class="ranked-detail-stats">${[...R.STAT_SCHEMA,...R.GEAR_STATS].map(([key,label])=>`<span>${label}<b>${P.formatStat(key,stats[key])}</b></span>`).join('')}</div><h3>Trang bị</h3><p class="ranked-gear-summary">${esc(equipmentSummary(p))}</p><div class="ranked-equipment">${P.equippedItems(p).map(i=>`<span tabindex="0" data-tooltip="${esc(i.name)}" data-tooltip-heading="${esc(i.name)}" data-tooltip-style="item" data-tooltip-html="${esc(E.gearHTML(i))}">${root.RemnantItemArt.gear(i)}<span><b style="color:${P.RARITIES.find(r=>r.id===i.rarity).color}">${esc(i.name)}</b><small>Lv.${i.requiredLevel} · ${i.rarity}${i.setId?' · Trấn phái':''}</small></span></span>`).join('')}</div></div>`;}
  function team(p,opponent=false,real=false){
-  const cls=R.CLASSES[p.classId],id=CP.normalize(p).activeId,member=id?CP.state(p,id):null;
-  return `<div class="ranked-team"><span class="eyebrow">${opponent?real?'NGƯỜI CHƠI · AI ĐIỀU KHIỂN':'ĐỐI THỦ · BOT':'ĐỘI CỦA BẠN'}</span><div class="ranked-team-identity">${root.RemnantActors.combatPortrait(p)}<div><h3>${esc(p.name)}</h3><p>${esc(p.classId)} · Lv${p.level}</p></div></div><div class="ranked-loadout">${p.loadout.map(id=>{const skill=id?P.abilityFor(p,id):null;return skill?`<span tabindex="0" class="ranked-loadout-icon" data-tooltip-html="${esc(P.passiveDescription?R.skillBodyHTML(skill,P.characterStats(p)):'')}" data-tooltip-heading="${esc(skill.name)}">${R.skillIconHTML(skill)}<small>${esc(skill.name)}</small></span>`:'<span class="ranked-loadout-icon ranked-slot-empty">—</span>';}).join('')}</div><div class="ranked-companion">${id?root.RemnantActors.combatPortrait({companionId:id}):''}<div>${id?`<b>${esc(CP.CATALOG[id].name)}</b><p>Lv${member.level} · Trang bị ${Object.values(member.gearRanks).join(' / ')}</p>`:'Không mang Đồng Hành'}</div></div></div>`;
+  const companions=p&&CP.normalize(p),id=companions?.activeId,member=id&&companions.roster[id];
+  const label=!opponent?'Đội của bạn':!p?'Đối thủ':real?'Người chơi · AI':'Đối thủ · BOT';
+  const title=p?esc(p.name):searchTimer?'Đang tìm…':'Chờ đối thủ';
+  const stats=p&&P.characterStats(p);
+  const slots=p?p.loadout.map(key=>{
+   const skill=key&&P.abilityFor(p,key);
+   return skill?`<span tabindex="0" data-tooltip="${esc(skill.name)}" data-tooltip-html="${esc(R.skillBodyHTML(skill,stats))}" data-tooltip-heading="${esc(skill.name)}" aria-label="${esc(skill.name)}">${R.skillIconHTML(skill)}</span>`:'<span class="empty-skill">·</span>';
+  }).join(''):'';
+  return `<article class="arena-team${opponent?' rival':''}${!p?' awaiting':''}">
+   <div class="arena-portraits">
+    <div class="arena-face">${p?root.RemnantActors.combatPortrait(p):'<b>?</b>'}</div>
+    ${member?`<div class="arena-partner">${CP.portrait(id)}</div>`:''}
+   </div>
+   <div class="arena-banner">${label}</div>
+   <h3>${title}</h3><p>${p?esc(p.classId)+' · Lv.'+p.level:'AI điều khiển'}</p>
+   <div class="arena-mate">${member?`${esc(CP.CATALOG[id].name)} · Lv.${member.level}<small>Trang bị ${Object.values(member.gearRanks).join(' / ')}</small>`:p?'Không mang Đồng Hành':''}</div>
+   <div class="arena-kit">${slots}</div>
+  </article>`;
  }
  function render(){
-  const p=bridge.profile();if(!p)return;const s=normalize(p),placed=s.placements.length===PLACEMENTS,rank=rankAt(s.rating),m=s.current,locked=access(p);
+  const p=bridge.profile();if(!p)return;
+  const s=normalize(p),placed=s.placements.length===PLACEMENTS,rank=rankAt(s.rating),m=s.current,locked=access(p);
   if(online()&&!clock){clock=root.setInterval(tick,1000);refresh();}
   const unavailable=online()&&!preview&&(!live||expired()||failed);
-  host.innerHTML=`<div class="workspace-topline"><span class="eyebrow">TEBACIA / ĐẤU TRƯỜNG</span><div class="shop-wallet">${E.walletHTML(p.relz)}</div></div>${panel(p,s)}<div class="ranked-center"><span class="eyebrow">HẠNG HIỆN TẠI</span>${placed?crest(rank,true):'<div class="rank-unplaced" aria-label="Chưa xếp hạng">?</div>'}<h1>${placed?rank.label:'Phân hạng đầu mùa'}</h1><p>${placed?`${E.format(s.rating)} điểm xếp hạng`:`Hoàn thành ${PLACEMENTS} trận để xác định hạng khởi đầu`}</p><div class="ranked-progress" role="progressbar" aria-label="${placed?'Tiến độ xếp hạng':'Tiến độ phân hạng'}" aria-valuemin="0" aria-valuemax="${placed?100:3}" aria-valuenow="${placed?rank.progress:s.placements.length}"><i style="width:${placed?rank.progress:s.placements.length/3*100}%"></i></div><p class="ranked-progress-caption">${placed?rank.next?`Còn ${rank.next-s.rating} điểm tới ${rankAt(rank.next).label}`:'Thách Đấu · Tiếp tục tích lũy điểm':`${s.placements.length} / 3 trận · ${s.placements.map(x=>({win:'Thắng',loss:'Thua',draw:'Hòa'}[x])).join(' · ')||'Chưa thi đấu'}`}</p></div>
-  <div class="ranked-duel">${team(p)}<span class="ranked-vs">VS</span>${m?team(m.opponent.profile,true,m.opponent.real):'<div class="ranked-team ranked-team-wait"><h3>Chờ đối thủ</h3><p>Đối thủ do AI điều khiển.</p></div>'}</div>
-  <p class="ranked-gear-explanation">${online()&&!preview?'Ghép đội hình người chơi gần hạng hoặc bot. Chỉ kết quả của bạn thay đổi.':'Bot phối trang bị ngẫu nhiên theo class và hạng đấu, với mức cường hóa ngẫu nhiên.'}${m?`<br>${esc(equipmentSummary(m.opponent.profile))}`:''}</p>
-  <div class="ranked-match-status" role="status" aria-live="polite">${locked||(unavailable?failed?'Không thể đồng bộ mùa giải. Bấm Làm mới để thử lại.':'Đang đồng bộ mùa giải…':'')|| (searchTimer?`Đang ghép trận · ${String(Math.floor(elapsed/60)).padStart(2,'0')}:${String(elapsed%60).padStart(2,'0')}`:m?m.status==='active'?'Trận đấu đang diễn ra · Tiền cọc đã được giữ':`Đã ghép với ${esc(m.opponent.profile.name)} · ${esc(m.opponent.rank)}`:'Sẵn sàng ghép trận')}</div>
-  <div class="ranked-stakes"><span>Đặt cọc<b>${E.format(m?.stake??(placed?rank.stake:50))} Relz</b></span><span>Nhận khi thắng<b>${E.format(Math.floor((m?.stake??(placed?rank.stake:50))*2.2))} Relz</b></span><span>Thể thức<b>1 nhân vật + tối đa 1 Đồng Hành</b></span></div>
-  <div class="ranked-actions"><button id="ranked-back" ${m?.status==='active'?'disabled':''}>← Quay lại thám hiểm</button>${m&&m.status==='matched'?'<button id="ranked-cancel">Hủy ghép trận</button><button id="ranked-inspect">Xem đối thủ</button>':''}${searchTimer?'<button id="ranked-cancel">Hủy tìm trận</button>':''}<button class="primary" id="ranked-match" ${locked||searchTimer||unavailable?'disabled':''}>${searchTimer?'Đang tìm đối thủ…':m?m.status==='active'?'Tiếp tục giao đấu':'Sẵn sàng · Đặt cọc':'Ghép trận'}</button></div><p class="ranked-note">Chỉ trừ cọc khi sẵn sàng. Thắng nhận 2 lần cọc + 20% tiền thưởng. Thua hoặc đầu hàng mất cọc. Hòa hoàn cọc. Dùng các ô vật phẩm đang cài trong Túi đồ, tiêu hao số lượng thực. Mỗi tên vật phẩm dùng tối đa 3 lần/trận, chung cho nhân vật và Đồng Hành. Giới hạn 25 vòng.</p>
-  <details class="ranked-rank-list"><summary>Các hạng đấu</summary><div>${RANKS.map(r=>`<span>${crest(r)}<b>${r.name}</b><small>${r.index===9?'Một bậc':'III → II → I'}</small></span>`).join('')}</div></details>
-  <details class="ranked-history"><summary>Lịch sử giao đấu (${s.history.length})</summary>${s.history.length?s.history.map(h=>`<div><b>${{win:'Chiến thắng',loss:'Thất bại',draw:'Hòa'}[h.outcome]}</b><span>${esc(h.opponent)} · ${esc(h.opponentClass)}</span><span>${h.placement?'Phân hạng '+h.placementCount+'/3':`${h.delta>0?'+':''}${h.delta} điểm`} · ${E.format(h.payout)} Relz</span></div>`).join(''):'<p>Chưa có trận đấu.</p>'}</details></div></div>`;
+  const number=live?.number||1,stake=m?.stake??(placed?rank.stake:50);
+  const status=locked||(unavailable?failed?'Chưa đồng bộ mùa giải. Hãy làm mới bảng xếp hạng.':'Đang đồng bộ mùa giải…':'')||
+   (searchTimer?`Đang tìm đối thủ · 00:0${elapsed}`:m?m.status==='active'?'Đang giao đấu · Đã giữ tiền cọc':`Đã ghép trận · ${esc(m.opponent.rank)}`:online()&&!preview?'Ghép với đội hình gần hạng hoặc bot · AI điều khiển':'Đấu thử với bot · Không tính hạng máy chủ');
+  const progress=placed?rank.progress:s.placements.length/PLACEMENTS*100;
+  const caption=placed?rank.next?`Còn ${rank.next-s.rating} điểm tới ${rankAt(rank.next).label}`:'Đã đạt bậc Thách Đấu':s.placements.map(x=>({win:'Thắng',loss:'Thua',draw:'Hòa'}[x])).join(' · ')||'Hoàn tất 3 trận để xếp hạng';
+  host.innerHTML=`<header class="arena-top">
+   <button id="ranked-back" aria-label="Quay lại thám hiểm" ${m?.status==='active'?'disabled':''}>${icon('back')}</button>
+   <div><h1>Đấu Trường Tebacia</h1><small>Mùa ${number}${number===1?' · Kỷ nguyên khởi đầu':''}${live?'<span class="arena-dates">'+dates(number)+'</span>':''}</small></div>
+   <div class="shop-wallet" data-amount="${E.format(p.relz)}">${E.walletHTML(p.relz)}</div>
+  </header>
+  <div class="season-grid">
+   <section class="arena-stage">
+    <div class="arena-meta">
+     ${placed?crest(rank,true):badge(number)}
+     <div class="arena-rating"><strong>${placed?rank.label:'Phân hạng'} <em>${placed?E.format(s.rating)+' điểm':s.placements.length+' / '+PLACEMENTS}</em></strong>
+      <div class="ranked-progress" role="progressbar" aria-label="Tiến độ hạng đấu" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(progress)}"><i style="width:${progress}%"></i></div><small>${caption}</small></div>
+     <div class="season-clock"><small>${icon('clock')}${live?'Mùa giải còn lại':'Chế độ'}</small><b id="season-clock">${live?remaining(live):online()&&!preview?failed?'Mất kết nối':'Đang tải…':'Mô phỏng'}</b></div>
+    </div>
+    <div class="arena-versus ${searchTimer?'is-searching':''}">
+     ${team(p)}<div class="arena-vs">${icon('duel')}<strong>VS</strong></div>${team(m?.opponent.profile,true,m?.opponent.real)}
+    </div>
+    <div class="arena-orders">
+     <div role="status" aria-live="polite">${status}</div>
+     <div class="arena-stakes"><span>Đặt cọc<b>${E.format(stake)} Relz</b></span>
+      <button id="ranked-match" ${locked||searchTimer||unavailable?'disabled':''}>${icon('duel')}${searchTimer?'Đang tìm…':m?m.status==='active'?'Tiếp tục':'Sẵn sàng · Đặt cọc':'Ghép trận'}</button>
+      <span>Thưởng thắng<b>${E.format(stake*2+Math.floor(stake*.2))} Relz</b></span>
+     </div>
+     ${m?.status==='matched'||searchTimer?`<div class="arena-choice"><button id="ranked-cancel">${searchTimer?'Hủy tìm':'Hủy ghép trận'}</button>${m?'<button id="ranked-inspect" aria-haspopup="dialog">Xem đối thủ</button>':''}</div>`:''}
+    </div>
+    <footer class="arena-links"><button id="arena-recent" aria-haspopup="dialog">${icon('history')}20 trận gần nhất</button><button id="season-history" aria-haspopup="dialog">${icon('crown')}Lịch sử mùa</button><button id="arena-rules" aria-haspopup="dialog">${icon('book')}Thể lệ & hạng đấu</button></footer>
+   </section>
+   ${leaderboard()}
+  </div>`;
   host.querySelector('#season-refresh')?.addEventListener('click',refresh);
-  host.querySelector('#season-history').onclick=()=>{historyOpen=!historyOpen;render();};
+  host.querySelector('#arena-recent').onclick=e=>bubble(e.currentTarget,'20 trận gần nhất',recent(s.history));
+  host.querySelector('#season-history').onclick=e=>bubble(e.currentTarget,'Lịch sử mùa giải',records());
+  host.querySelector('#arena-rules').onclick=e=>bubble(e.currentTarget,'Thể lệ & hạng đấu',rules());
+  host.querySelector('#ranked-inspect')?.addEventListener('click',e=>bubble(e.currentTarget,'Thông tin đối thủ',details(m)));
   host.querySelector('#ranked-back').onclick=()=>bridge.back?.();
   host.querySelector('#ranked-match').onclick=()=>{
    if(access(p)||unavailable||expired())return;
    if(m?.status==='active')return bridge.resume();
    if(m){const reason=readyReason(p)||bridge.blocked();if(reason)return bridge.notify(reason);if(ready(p)){bridge.save();bridge.start();}return;}
    if(bridge.blocked())return bridge.notify(bridge.blocked());
-   elapsed=0;searchTimer=root.setInterval(()=>{elapsed++;if(elapsed>=3){root.clearInterval(searchTimer);searchTimer=null;if(!expired()&&!failed){if(match(p,Math.random,live?.rivals))root.RemnantSFX?.cue('matchPing');bridge.save();}}render();},1000);render();
+   elapsed=0;searchTimer=root.setInterval(()=>{
+    elapsed++;
+    if(elapsed<3){
+     host.querySelector('.arena-orders [role=status]').textContent='Đang tìm đối thủ · 00:0'+elapsed;
+     return;
+    }
+    root.clearInterval(searchTimer);searchTimer=null;
+    if(!expired()&&!failed){
+     if(match(p,Math.random,live?.rivals))root.RemnantSFX?.cue('matchPing');
+     bridge.save();
+    }
+    render();
+   },1000);render();
   };
   host.querySelector('#ranked-cancel')?.addEventListener('click',()=>{if(searchTimer)root.clearInterval(searchTimer);searchTimer=null;cancel(p);bridge.save();render();});
-  host.querySelector('#ranked-inspect')?.addEventListener('click',()=>{let box=host.querySelector('.ranked-rival-details');if(box)box.remove();else host.querySelector('.ranked-duel').insertAdjacentHTML('afterend',details(m));});
  }
- function close(){generation++;refreshing=failed=historyOpen=preview=false;live=null;if(clock)root.clearInterval(clock);clock=null;if(searchTimer)root.clearInterval(searchTimer);searchTimer=null;}
+ function close(){dismiss();generation++;refreshing=failed=preview=false;live=null;if(clock)root.clearInterval(clock);clock=null;if(searchTimer)root.clearInterval(searchTimer);searchTimer=null;}
  return {render,close};
 }
 root.RemnantRanked={calendar,remaining,syncSeason,top50,rivalFromSnapshot,USER_NAMES,MIN_LEVEL,SEASON,PLACEMENTS,ROUND_LIMIT,RANKS,normalize,access,rankAt,currentRank,crest,seedRating,match,readyReason,ready,cancel,settle,actors,classActor,equipOpponent,equipmentFocus,aiProfile,thinkTime,tacticalPoints,createTactics,CONSUMABLE_LIMIT,medicineProfile,consumableUses,consumableRemaining,spendConsumable,consumeFromBag,consumablePlan,supportPlan,createUI};
