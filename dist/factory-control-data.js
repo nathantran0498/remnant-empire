@@ -28,7 +28,7 @@ const hall=root.RemnantFactory.interior(46,28,{
  lights:[['spark',781,184],['spark',1377,190],['steam',450,360],['steam',984,197],['red',721,67],['red',1523,65],['red',355,867],['red',753,867],['red',1311,867],['lamp',605,400],['lamp',402,557],['lamp',650,528],['lamp',258,63]],
  packs:[[302,677],[153,468],[356,300],[581,259],[491,750],[720,488],[204,367],[721,307],[700,704],[947,799],[1331,794],[1526,653]]
 });
-Object.assign(BOSS,hall.point(1130,519),{arenaId:'factory-control-command'});
+Object.assign(BOSS,hall.point(1130,519),{arenaId:'mill-command'});
 const base={id:ID,name:'Nhà Máy Bỏ Hoang · Tầng 3',subtitle:'Mệnh lệnh cuối cùng trong bóng tối',width:46,height:28,minLevel:56,maxLevel:59,levelLabel:'Quái Lv.56 – 59',factory:true,backdropKey:'factory-control-interior',factoryDepths:true,factoryControl:true,color:'#1f2632',spawn:hall.point(172,713),npcs:[],encounters:[],resources:[],...hall.terrain,portals:[{id:'portal-control-depths',...hall.point(172,859),destination:'abandoned-factory-depths',arrivalPortalId:entry.id,name:'Nhà Máy Bỏ Hoang · Tầng 2',color:'#92becd'}]};
 const {rooms,ambient}=hall;
 const seeded=seed=>{let n=(seed||56359)>>>0;return()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296);};

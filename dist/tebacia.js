@@ -220,25 +220,26 @@ function excludeProps(mask){
   }
  }
 }
-function clipActor(g,p){
+function clipActor(g,p,paintBehind){
  const x=p.x*10.5,y=p.y*10.5;
  // East and west have open roads. Only north and south have arches.
  if(p.figure!==7&&x>491&&x<560&&(y<83||y>477&&y<556)){
   const top=y<83?57:520;
-  g.beginPath();g.rect(0,0,100,58);
-  g.rect(494/10.5,(top-30)/10.5,64/10.5,61/10.5);
-  g.moveTo(513/10.5,(top+31)/10.5);
-  g.lineTo(513/10.5,(top+11)/10.5);
-  g.quadraticCurveTo(526/10.5,(top-9)/10.5,539/10.5,(top+11)/10.5);
-  g.lineTo(539/10.5,(top+31)/10.5);
-  g.clip('evenodd');
+  W.clipForeground(g,100,58,()=>{
+   g.rect(494/10.5,(top-30)/10.5,64/10.5,61/10.5);
+   g.moveTo(513/10.5,(top+31)/10.5);
+   g.lineTo(513/10.5,(top+11)/10.5);
+   g.quadraticCurveTo(526/10.5,(top-9)/10.5,539/10.5,(top+11)/10.5);
+   g.lineTo(539/10.5,(top+31)/10.5);
+  },paintBehind);
  }
  for(const f of silhouettes){
   if(y>=f.base||y<f.top-4||x<f.left-10||x>f.right+10)continue;
-  g.beginPath();g.rect(0,0,100,58);
-  g.moveTo(f.points[0]/10.5,f.points[1]/10.5);
-  for(let i=2;i<f.points.length;i+=2)g.lineTo(f.points[i]/10.5,f.points[i+1]/10.5);
-  g.closePath();g.clip('evenodd');
+  W.clipForeground(g,100,58,()=>{
+   g.moveTo(f.points[0]/10.5,f.points[1]/10.5);
+   for(let i=2;i<f.points.length;i+=2)g.lineTo(f.points[i]/10.5,f.points[i+1]/10.5);
+   g.closePath();
+  },paintBehind);
  }
 }
 const lamps=[[14,24.7],[14,32.4],[86.6,24.7],[86.6,32.4],[48,6.6],[52.3,6.6],[48.3,51],[52,51],

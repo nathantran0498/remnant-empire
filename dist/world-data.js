@@ -464,6 +464,18 @@ const FRONTIER_QUEST_POINTS=[
 const frontierGroups=[['thieves-18','Dao găm nơi biên giới','frontierThief',19],['thieves-20','Toán đạo tặc phục kích','frontierThief',20],['thieves-22','Bóng tối sau chiến lũy','frontierThief',22],['infantry-20','Đội bộ binh lạc lối','frontierInfantry',20],['infantry-22','Lưỡi kiếm nơi tiền đồn','frontierInfantry',22],['infantry-24','Bộ binh giữa tro tàn','frontierInfantry',24],['archers-19','Mũi tên nơi biên ải','frontierArcher',19],['archers-21','Xạ binh trên đường tiếp tế','frontierArcher',21],['leopards-22','Bầy báo săn hoang','leopard',22],['leopards-25','Nan vuốt miền biên giới','leopard',25]];
 ZONES.frontier={id:'frontier',name:'Tiền đồn Biên giới',subtitle:'Qua chiến lũy là chiến trường hoang tàn',width:95,height:48,spawn:{x:10,y:45},npcs:[{...COACHES['coach-frontier']},...FRONTIER_NPCS],encounters:[],resources:[],obstacles:[...frontierCamp,...frontierWall],props:frontierProps,fires:[],gate:FRONTIER_GATE,road:frontierRoad,color:'#6f6653'};
 
+// A baked foreground cannot be redrawn independently. Composite just the
+// covered pixels of the actor, then exclude this mask from subsequent passes.
+// Existing clips remain active, so overlapping roofs never double the alpha.
+function clipForeground(g,width,height,outline,paintBehind){
+ if(paintBehind){
+  g.save();g.beginPath();outline();g.clip('evenodd');
+  g.globalAlpha*=.68;
+  paintBehind();
+  g.restore();
+ }
+ g.beginPath();g.rect(0,0,width,height);outline();g.clip('evenodd');
+}
 // Trace the walkable surface in source pixels once per painting. Foreground
 // silhouettes clip only actors whose feet are north of the landmark's base.
 function paintedTerrain(width,height,pixelsX,pixelsY,trace,silhouettes){
@@ -485,13 +497,15 @@ function paintedTerrain(width,height,pixelsX,pixelsY,trace,silhouettes){
   return mask[Math.round(p.y*sy)*pixelsX+Math.round(p.x*sx)]===1;
  }
  const fronts=silhouettes.map(([base,...v])=>({base,v,top:Math.min(...v.filter((_,i)=>i%2)),left:Math.min(...v.filter((_,i)=>!(i%2))),right:Math.max(...v.filter((_,i)=>!(i%2)))}));
- function clipActor(g,p){
+ function clipActor(g,p,paintBehind){
   const x=p.x*sx,y=p.y*sy;
   for(const {base,v,top,left,right} of fronts){
    if(x<left-32||x>right+32||y>=base||y<top)continue;
-   g.beginPath();g.rect(0,0,width,height);g.moveTo(v[0]/sx,v[1]/sy);
-   for(let i=2;i<v.length;i+=2)g.lineTo(v[i]/sx,v[i+1]/sy);
-   g.closePath();g.clip('evenodd');
+   clipForeground(g,width,height,()=>{
+    g.moveTo(v[0]/sx,v[1]/sy);
+    for(let i=2;i<v.length;i+=2)g.lineTo(v[i]/sx,v[i+1]/sy);
+    g.closePath();
+   },paintBehind);
   }
  }
  // Visit every mask cell traversed by a segment. Metre-based sampling alone
@@ -1657,5 +1671,5 @@ for(const retired of [true,false]){
  chestLoot:(...args)=>root.RemnantEconomy.tombChestLoot(...args)
 });
 }
-root.RemnantWorld={BOSS_SCALE:1.375,paintedTerrain,mapFoeName,isMapBoss,encounterLabel,MOON,TOMB_FOES,ROAMING_TYPES,bolspockGroups,chestReward,fixedResources,registerDungeon,dungeonStage,dungeonForNPC:id=>dungeons.get(id),invalidateCollision:zone=>collisionCache.delete(zone),registerZone,VALE_ID,VALE_MINIBOSS,TOMB_ID,TOMB_BOSS,TOMB_TOKEN,NIGHTMOON_TOKEN,ISAAC,tombCrossSection,tombStage,encounterForLevel,visitZone,MINIBOSS_RESPAWN_MS,minibossRemaining,encounterAvailable,defeatMiniboss,WIDTH,HEIGHT,STEP,MAWLES_QUEST_POINTS,QUEST_POINTS_BY_ZONE,MAWLES_CAVE,ZONE_LEVELS,ENCOUNTER_COUNTS,RESOURCE_COUNTS,NPC_QUOTES,FRONTIER_NPCS,FRONTIER_QUEST_POINTS,FRONTIER_QUEST_BOSS_POINT,FRONTIER_GATE,frontierBoundary,REGIONS,HARVEST_PLANTS,PRODUCE_BY_ZONE,COOKING_MATERIALS,COACHES,coachArrival,PORTALS,portalArrival,RESOURCES,MATERIALS,MATERIAL_FAMILIES,FOES,ZONES,MINIBOSS,TAXORR_MINIBOSS,MINIBOSSES,BOLSPOCK_MINIBOSS,FRONTIER_MINIBOSS,dimensions,zoneAccess,enemyStats,enemyXP,walkable,lineClear,pathTo,approach,normalize,collect,getZone,generateZone,regenerate};
+root.RemnantWorld={BOSS_SCALE:1.375,clipForeground,paintedTerrain,mapFoeName,isMapBoss,encounterLabel,MOON,TOMB_FOES,ROAMING_TYPES,bolspockGroups,chestReward,fixedResources,registerDungeon,dungeonStage,dungeonForNPC:id=>dungeons.get(id),invalidateCollision:zone=>collisionCache.delete(zone),registerZone,VALE_ID,VALE_MINIBOSS,TOMB_ID,TOMB_BOSS,TOMB_TOKEN,NIGHTMOON_TOKEN,ISAAC,tombCrossSection,tombStage,encounterForLevel,visitZone,MINIBOSS_RESPAWN_MS,minibossRemaining,encounterAvailable,defeatMiniboss,WIDTH,HEIGHT,STEP,MAWLES_QUEST_POINTS,QUEST_POINTS_BY_ZONE,MAWLES_CAVE,ZONE_LEVELS,ENCOUNTER_COUNTS,RESOURCE_COUNTS,NPC_QUOTES,FRONTIER_NPCS,FRONTIER_QUEST_POINTS,FRONTIER_QUEST_BOSS_POINT,FRONTIER_GATE,frontierBoundary,REGIONS,HARVEST_PLANTS,PRODUCE_BY_ZONE,COOKING_MATERIALS,COACHES,coachArrival,PORTALS,portalArrival,RESOURCES,MATERIALS,MATERIAL_FAMILIES,FOES,ZONES,MINIBOSS,TAXORR_MINIBOSS,MINIBOSSES,BOLSPOCK_MINIBOSS,FRONTIER_MINIBOSS,dimensions,zoneAccess,enemyStats,enemyXP,walkable,lineClear,pathTo,approach,normalize,collect,getZone,generateZone,regenerate};
 })(globalThis);

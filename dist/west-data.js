@@ -86,14 +86,15 @@ const fronts=[
  [[1356,510],[1393,465],[1434,471],[1464,496],[1421,512]],
  [[1435,459],[1435,443],[1447,440],[1455,445],[1460,437],[1475,440],[1475,455]]
 ].map(points=>({points,left:Math.min(...points.map(p=>p[0])),right:Math.max(...points.map(p=>p[0])),top:Math.min(...points.map(p=>p[1])),base:Math.max(...points.map(p=>p[1]))}));
-function clipActor(g,p){
+function clipActor(g,p,paintBehind){
  const x=p.x*sx,y=p.y*sy;
  for(const f of fronts){
   if(y>=f.base||y<f.top-15||x<f.left-36||x>f.right+36)continue;
-  g.beginPath();g.rect(0,0,96,54);
-  g.moveTo(f.points[0][0]/sx,f.points[0][1]/sy);
-  for(const [a,b] of f.points)g.lineTo(a/sx,b/sy);
-  g.closePath();g.clip('evenodd');
+  W.clipForeground(g,96,54,()=>{
+   g.moveTo(f.points[0][0]/sx,f.points[0][1]/sy);
+   for(const [a,b] of f.points)g.lineTo(a/sx,b/sy);
+   g.closePath();
+  },paintBehind);
  }
 }
 // Road verges, standing stones, fossil bed and the edge of the eastern camp.

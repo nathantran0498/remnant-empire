@@ -360,7 +360,22 @@ let battleTransition=false;
 let battleLaunched=false,lastAdventure=null,activeView='character',effectPinned=false,effectAnchor=null,combatInfoQueued=false,arenaResizeQueued=false,encounterContext=null,exploration=null,commerce=null,questUI=null,questKills=new Set();
 // A room carries only equipped builds and ordered inputs. Rebuild actions locally
 // using the same targeting checks as solo combat. Cosmetic RNG stays independent.
-let rankedTurnDeadline=0;
+const TURN_MS=30000;
+let localTurnDeadline=0,automaticTurn=false;
+function startTurnTimer(automatic){
+ automaticTurn=automatic;
+ localTurnDeadline=automatic||!partyFight?globalThis.RemnantClock.now()+TURN_MS:0;
+ tickTurnTimer();
+}
+function clearTurnTimer(){
+ automaticTurn=false;localTurnDeadline=0;
+ $('#turn-timer').hidden=true;
+}
+// Party AI is a deterministic replay. Only the server may expire a party
+// command. Never branch its simulation on a particular client's wall clock.
+function aiExpired(){
+ return automaticTurn&&!partyFight&&globalThis.RemnantClock.now()>=localTurnDeadline;
+}
 let battleHonors=null;
 let partyFight=null,applying=false,partyProfiles=[],partySeed=0;
 const partyRand=()=>((partySeed=(Math.imul(1664525,partySeed)+1013904223)>>>0)/4294967296);
@@ -552,10 +567,11 @@ function updateGroup(r,commands){
 function partyKey(unit){return unit.seat+':'+round+':'+unit.id;}
 function turnDeadline(){
  if(!battleLaunched||ended||!hero)return 0;
- if(!partyFight)return arenaMatch()?rankedTurnDeadline:0;
- if(turn!==hero.id)return 0;
+ if(automaticTurn||!partyFight)return localTurnDeadline;
+ const owner=currentOrder[turnIndex];
+ if(!owner||turn!==owner.id)return 0;
  const r=group.room;
- if(!r||r.fight!==partyFight.id||r.actor!==partyKey(hero)||r.ver!==partyFight.at)return 0;
+ if(!r||r.fight!==partyFight.id||r.actor!==partyKey(owner)||r.ver!==partyFight.at)return 0;
  return r.turnDeadline|| (r.seconds>0?r.now+r.seconds*1000:0);
 }
 function tickTurnTimer(){
@@ -563,12 +579,15 @@ function tickTurnTimer(){
  if(!until){if(!timer.hidden)timer.hidden=true;return;}
  const left=Math.max(0,Math.ceil((until-globalThis.RemnantClock.now())/1000));
  timer.hidden=false;
- if(timer.textContent!==left+'s'){
-  if(left>0&&left<=5&&(!partyFight||group.mine))sound.cue('tick');
-  timer.textContent=left+'s';
+ const label=(automaticTurn?'AI · ':'')+left+'s';
+ if(timer.textContent!==label){
+  timer.classList.toggle('ai-turn',automaticTurn);
+  timer.setAttribute('aria-label',automaticTurn?'Thời gian hành động còn lại của AI':'Thời gian hành động còn lại');
+  if(!automaticTurn&&left>0&&left<=5&&(!partyFight||group.mine))sound.cue('tick');
+  timer.textContent=label;
   timer.classList.toggle('urgent',left<=5);
  }
- if(!left&&!partyFight&&!busy&&!cycleRunning&&!battleTransition){
+ if(!left&&!automaticTurn&&!partyFight&&!busy&&!cycleRunning&&!battleTransition){
   // Inspecting a companion changes the selection, never the owner of this turn.
   const owner=currentOrder[turnIndex];
   if(owner?.id!==turn||!isControlled(owner))return;
@@ -580,7 +599,7 @@ setInterval(tickTurnTimer,200);
 globalThis.RemnantClock.onBackground(tickTurnTimer);
 document.addEventListener('visibilitychange',tickTurnTimer);
 function partyAllows(){
- if(!partyFight)return !arenaMatch()||!rankedTurnDeadline||rankedTurnDeadline>globalThis.RemnantClock.now();
+ if(!partyFight)return !localTurnDeadline||localTurnDeadline>globalThis.RemnantClock.now();
  return applying||!!(group.mine&&turnDeadline()>globalThis.RemnantClock.now()&&group.room.seconds>0&&currentOrder[turnIndex]===hero&&group.room.members[hero.seat]?.self&&group.room.actor===partyKey(hero)&&partyFight.at===group.room.ver);
 }
 function submitParty(cmd){
@@ -733,7 +752,7 @@ function battleProfile(){if(partyFight)return partyProfiles[hero?.seat??0];retur
 function captureRanked(turnStarted=true){
  const m=arenaMatch();if(!m||ended)return;
  const clean=unit=>{const out={...unit};for(const key of ['fxCast','fxClassCue','walk','hit','fxLeapHeight','fxMoveStart','fxMoveStop','fxMoveStopGait','fxRobinRush','fxForcedMove','fxHoundArrival','fxHoundExit','samairaMotion','wrathMotion','zagMotion','zagCasting'])delete out[key];return out;};
- m.snapshot=JSON.parse(JSON.stringify({mainHero:clean(mainHero),allies:allies.map(clean),enemies:enemies.map(clean),order:currentOrder.map(a=>a.id),turnIndex,round,turn,turnStarted,turnDeadline:turnStarted?rankedTurnDeadline:null,traps,zones:zones.map(z=>({...z,visited:[...z.visited]})),totals:[...battleTotals],summonSerial,itemUses:{...K.consumableUses(m)},rivalItemUses:{...K.consumableUses(m,true)},medicineUses:m.medicineUses||0,rivalMedicineUses:m.rivalMedicineUses||0,foodUses:m.foodUses||0,rivalFoodUses:m.rivalFoodUses||0}));
+ m.snapshot=JSON.parse(JSON.stringify({mainHero:clean(mainHero),allies:allies.map(clean),enemies:enemies.map(clean),order:currentOrder.map(a=>a.id),turnIndex,round,turn,turnStarted,turnDeadline:turnStarted?localTurnDeadline:null,traps,zones:zones.map(z=>({...z,visited:[...z.visited]})),totals:[...battleTotals],summonSerial,itemUses:{...K.consumableUses(m)},rivalItemUses:{...K.consumableUses(m,true)},medicineUses:m.medicineUses||0,rivalMedicineUses:m.rivalMedicineUses||0,foodUses:m.foodUses||0,rivalFoodUses:m.rivalFoodUses||0}));
  saveProfile();
 }
 function resumeRanked(){if(!arenaMatch()){launchRanked();return;}menus.show('battle');}
@@ -752,7 +771,7 @@ function launchRanked(){
   summonSerial=snap.summonSerial||0;battleTotals.clear();for(const [id,data]of snap.totals||[])battleTotals.set(id,data);
   if(!m.itemUses&&snap.itemUses)m.itemUses={...snap.itemUses};if(!m.rivalItemUses&&snap.rivalItemUses)m.rivalItemUses={...snap.rivalItemUses};m.medicineUses=snap.medicineUses||0;m.rivalMedicineUses=snap.rivalMedicineUses||0;m.foodUses=snap.foodUses||0;m.rivalFoodUses=snap.rivalFoodUses||0;
   battleLaunched=true;const actor=currentOrder[turnIndex];setControlled(actor&&isControlled(actor)?actor:mainHero);
-  if(snap.turnStarted)rankedTurnDeadline=snap.turnDeadline||globalThis.RemnantClock.now()+30000;
+  if(snap.turnStarted)localTurnDeadline=snap.turnDeadline||globalThis.RemnantClock.now()+TURN_MS;
   showBattleLoading(()=>{menus.show('battle');if(!snap.turnStarted)runTurnCycle(epoch);});
  }else showBattleLoading(()=>menus.show('battle'));
 }
@@ -789,7 +808,7 @@ async function preparePartyBattle(overlay,token,scene){
  const loading=partyFight.loading;
  const valid=()=>token===epoch&&partyFight?.loading===loading&&battleTransition;
  const images=new Set(overlay.querySelectorAll('img'));
- const keys=arena.theme==='tower'?['tower','tower-gate']:arena.id==='orven-court'?['orven-court','orven-sea','orven-lamp','orven-wreck']:arena.id==='stone-court'?['stone-court','stone-crags']:[];
+ const keys=arena.textures|| (arena.theme==='tower'?['tower','tower-gate']:arena.id==='orven-court'?['orven-court','orven-sea','orven-lamp','orven-wreck']:arena.id==='stone-court'?['stone-court','stone-crags']:[]);
  for(const img of globalThis.RemnantTextures.world(keys))if(img)images.add(img);
  for(const u of units()){
   const sheet=globalThis.RemnantSouthFX.sheetFor(u)||globalThis.RemnantActors.identity(u).sheet;
@@ -1228,7 +1247,7 @@ function makeEnemy(member,index,count){
 }
 function init(){
   syncBattleSpeed();
-  rankedTurnDeadline=0;
+  clearTurnTimer();
   $('#next-battle').disabled=false;
   if(!profile)return;thinkingActorId=null;cancelArenaPan();zoomSurface();arenaCamera.x=0;arenaCamera.y=0;field.dataset.cameraX='0';field.dataset.cameraY='0';epoch++;questKills=new Set();battleTotals.clear();globalThis.RemnantUI.closeModal($('#battle-report'));arena=A.get(encounterContext?.arenaId);
   tower=null;bossField=null;
@@ -1242,14 +1261,21 @@ function init(){
   enemies=encounterContext?.ranked?K.actors(arenaMatch().opponent.profile,'enemy'):encounterContext?encounterContext.members.map((member,index)=>makeEnemy(member,index,encounterContext.members.length)):[{type:'bandit',level:hero.level},{type:'archer',level:hero.level},{type:'shaman',level:hero.level}].map((member,index)=>makeEnemy(member,index,3));
   allies=(encounterContext?.ranked?[]:Q.companions(profile,encounterContext)).map(id=>N.companion(id)).filter(Boolean);const party=CP.normalize(locked);if(party.activeId){const companion=CP.makeActor(locked,party.activeId);if(companion)allies.push(companion);}if(encounterContext?.ranked){const left=arenaMatch().side==='left';mainHero.x=left?3.5:16.5;mainHero.y=6;allies.forEach((a,i)=>Object.assign(a,{x:left?3.5:16.5,y:8+i}));enemies.forEach((a,i)=>Object.assign(a,{x:left?16.5:3.5,y:6+i*2}));}if(partyFight)partyRoster();
 
-  if(bossFight){
+  if(arena.sheet&&!partyFight){
+   // Keep the tutorial approach and authored starting ranges, centred on the larger field.
+   const k=bossFight?globalThis.RemnantWorld.BOSS_SCALE:1;
+   for(const unit of units()){
+    unit.x=MW/2+(unit.x-10)*k;
+    unit.y=MH/2+(unit.y-6)*k;
+   }
+  }else if(bossFight){
    const circle=arena.id==='orven-court';
    for(const unit of [mainHero,...allies]){
-    if(partyFight||circle)Object.assign(unit,A.bossSpawn(circle,unit.seat??0,!!unit.companionId));
+    if(partyFight||circle)Object.assign(unit,A.bossSpawn(circle,unit.seat??0,!!unit.companionId,false,arena));
     else{unit.x*=arenaScale;unit.y*=arenaScale;}
    }
    enemies.forEach((u,i)=>{
-    if(partyFight||circle)Object.assign(u,A.bossSpawn(circle,i,false,true));
+    if(partyFight||circle)Object.assign(u,A.bossSpawn(circle,i,false,true,arena));
     else{u.x*=arenaScale;u.y*=arenaScale;}
    });
   }
@@ -2294,7 +2320,7 @@ function limitEnemyRoute(unit,route){
  return length>.05?{path,length}:null;
 }
 async function retreatAfterAction(unit,token){
- if(token!==epoch||unit.hp<=0||unit.move<.05||!N.canReposition(unit))return;
+ if(token!==epoch||aiExpired()||unit.hp<=0||unit.move<.05||!N.canReposition(unit))return;
  const targets=opponents(unit),intent=N.positionIntent(unit,units(),targets);if(!intent.retreat||!targets.length)return;
  const danger=point=>targets.reduce((sum,t)=>{if(t.hp<=0||t.statuses.stun||t.statuses.freeze||t.statuses.goldBind)return sum;const threat=(t.basic?.range||t.range||1.5)+(t.move||0)*.25;return sum+Math.max(0,threat-dist(point,t))*(t.action?1.3:1);},0);
  const near=point=>Math.min(...targets.map(t=>dist(point,t))),current=danger(unit),map=navigate(unit),options=[];
@@ -2333,13 +2359,13 @@ function beginActorTurn(actor){
 async function finishActorTurn(actor){const token=epoch;C.endTurn(actor,combatContext);if(bossField)BossField.touch(bossField,actor,combatContext);await resolveKnockbacks(actor,token);if(token!==epoch)return;expireSummons(actor);C.syncCompanionPassives(combatContext);traps=traps.filter(t=>t.sourceId!==actor.id||t.expiresOnEndTurn>actor.turnCount);zones=zones.filter(t=>t.sourceId!==actor.id||t.expiresOnEndTurn>actor.turnCount);}
 const opponents=unit=>units().filter(target=>target.team!==unit.team&&target.hp>0&&!M.protectedTarget(unit,target)&&
  (!beacon||unit.team!=='enemy'||globalThis.RemnantOrven.inside(target)));
-async function fearAction(unit,token){renderUI();await delay(300);if(token!==epoch||unit.hp<=0||unit.statuses.goldBind||unit.statuses.stun||unit.statuses.freeze||unit.move<.05)return;const effect=unit.statuses.fear,source=units().find(a=>a.id===effect.sourceId)||effect.origin;if(!source)return;const map=navigate(unit),candidates=[];for(let i=0;i<map.costs.length;i++){const cost=map.costs[i];if(cost<.05||cost>unit.move+.001)continue;const point={x:i%map.nx*STEP,y:Math.floor(i/map.nx)*STEP};if(dist(point,source)>dist(unit,source)+.05)candidates.push({point,score:dist(point,source)-cost*.01});}candidates.sort((a,b)=>b.score-a.score);for(const item of candidates.slice(0,40)){const route=routeTo(item.point,map);if(!route||route.length>unit.move+.001)continue;unit.move=Math.max(0,unit.move-route.length);await animateMove(unit,route.path,token);break;}log(`${unit.name} Hoảng Sợ, chạy ra xa người gây hiệu ứng.`);}
+async function fearAction(unit,token){renderUI();await delay(300);if(token!==epoch||aiExpired()||unit.hp<=0||unit.statuses.goldBind||unit.statuses.stun||unit.statuses.freeze||unit.move<.05)return;const effect=unit.statuses.fear,source=units().find(a=>a.id===effect.sourceId)||effect.origin;if(!source)return;const map=navigate(unit),candidates=[];for(let i=0;i<map.costs.length;i++){const cost=map.costs[i];if(cost<.05||cost>unit.move+.001)continue;const point={x:i%map.nx*STEP,y:Math.floor(i/map.nx)*STEP};if(dist(point,source)>dist(unit,source)+.05)candidates.push({point,score:dist(point,source)-cost*.01});}candidates.sort((a,b)=>b.score-a.score);for(const item of candidates.slice(0,40)){const route=routeTo(item.point,map);if(!route||route.length>unit.move+.001)continue;unit.move=Math.max(0,unit.move-route.length);await animateMove(unit,route.path,token);break;}log(`${unit.name} Hoảng Sợ, chạy ra xa người gây hiệu ứng.`);}
 async function madnessAction(unit,token){
- renderUI();await delay(420);if(token!==epoch||unit.hp<=0||unit.statuses.stun||unit.statuses.freeze||unit.statuses.goldBind)return;
+ renderUI();await delay(420);if(token!==epoch||aiExpired()||unit.hp<=0||unit.statuses.stun||unit.statuses.freeze||unit.statuses.goldBind)return;
  const basic=globalThis.RemnantMartial.skillFor(unit,{...(unit.basic||unit.kit.find(s=>s.id==='attack')),madnessAttack:true});
  if(!basic.range)return;
  // Finite random steps, checked for a target after every segment. No extra Action is granted.
- for(let steps=0;steps<18&&token===epoch&&unit.hp>0;steps++){
+ for(let steps=0;steps<18&&!aiExpired()&&token===epoch&&unit.hp>0;steps++){
   const target=unit.action&&!unit.statuses.disarm?M.victims(unit,basic,combatContext)[0]:null;
   if(target){unit.action=false;await playSkill(unit,basic,target,token);if(token!==epoch)return;const result=C.resolveCast(unit,basic,[target],combatContext);skillImpact(unit,basic,target,result);await resolveKnockbacks(unit,token);log(`${unit.name} Điên Loạn, đánh thường ${target.name}.`);return;}
   if(unit.move<.05||unit.statuses.root||unit.statuses.entangle||R.effectiveStat(unit,'speed')===0)break;
@@ -2361,10 +2387,14 @@ function bestRankedMove(unit,targets,attack,tactics,{afterAction=false}={}){
   const route=routeTo(p,map);if(!route||route.length>unit.move+.001)return;
   options.push({point:p,route,rough:tactics.rate(p,null,route.length).score});
  };
+ let approach=null;
  for(const p of K.tacticalPoints(unit,targets,units()))add(p);
  for(const p of N.repositionCandidates(unit,targets))add(p);
  if(!afterAction){
   const advance=bestEnemyMove(unit,targets,attack,map);
+  // A melee fighter still needs to close the gap if every short step is
+  // scored below waiting in place and neither sword can hit from here.
+  if(unit.companionId==='cynthia'&&!attack&&unit.action)approach=advance;
   if(advance){add(advance.path.at(-1));let length=0;for(let i=1;i<advance.path.length;i++){const from=advance.path[i-1],to=advance.path[i],segment=dist(from,to);for(const limit of [.75,1.5,2.5])if(limit>length&&limit<=length+segment){const t=(limit-length)/segment;add({x:from.x+(to.x-from.x)*t,y:from.y+(to.y-from.y)*t});}length+=segment;}}
  }
  let best=null,bestScore=current+.25;
@@ -2375,21 +2405,23 @@ function bestRankedMove(unit,targets,attack,tactics,{afterAction=false}={}){
   const value=tactics.rate(option.point,candidate,option.route.length).score;
   if(value>bestScore){best=option.route;bestScore=value;}
  }
- return best;
+ return best||approach;
 }
 async function rankedAutomaticAction(unit,token){
  if(unit.hp<=0||unit.statuses.stun||unit.statuses.freeze||unit.statuses.goldBind)return;
  thinkingActorId=unit.id;renderUI();
  // Thinking is a real pause at normal speed, shortened by the existing animation-speed option.
- try{await delay(unit.mirror?420:K.thinkTime(arenaMatch()));}finally{if(token===epoch&&thinkingActorId===unit.id)thinkingActorId=null;}
- if(token!==epoch||unit.hp<=0||ended)return;renderUI();
+ try{await delay(unit.mirror?420:unit.companionId==='cynthia'?600:K.thinkTime(arenaMatch()));}finally{if(token===epoch&&thinkingActorId===unit.id)thinkingActorId=null;}
+ if(token!==epoch||aiExpired()||unit.hp<=0||ended)return;renderUI();
  let targets=opponents(unit);if(!targets.length)return;
  let tactics=rankedTactics(unit,targets);
  const plan=()=>N.attackPlan(unit,targets,combatContext,{visible:lineOfSight,landingNear,scorePlan:tactics.adjustAttack});
  const began={x:unit.x,y:unit.y,action:unit.action,bonus:unit.bonus};
  let attack=plan(),route=bestRankedMove(unit,targets,attack,tactics);
+ if(aiExpired())return;
  if(route){unit.move=Math.max(0,unit.move-route.length);await animateMove(unit,route.path,token);if(token!==epoch)return;targets=opponents(unit);}
  const m=arenaMatch();
+ if(aiExpired())return;
  attack=plan();let provision=unit.mirror?null:K.consumablePlan(unit,targets,m);
  if(provision?.food){const support=K.supportPlan(unit,units(),targets,combatContext,{free:(point,source)=>free(point,source),visible:lineOfSight,dashPoint:range=>enemyDashPoint(unit,targets,range,attack),attack,outlook:tactics.forecast(unit)});if(support&&support.value>=4)provision=null;}
  if(provision&&K.spendConsumable(m,provision,true)){
@@ -2397,7 +2429,7 @@ async function rankedAutomaticAction(unit,token){
   C.resolveCast(unit,provision,[],combatContext,unit);pushFX(V.describe(provision,unit),unit,unit);log(`${unit.name} dùng ${provision.name}.`);renderUI();
  }
  for(let cast=0;cast<3;cast++){
-  if(token!==epoch||unit.hp<=0||finishCheck())return;
+  if(token!==epoch||aiExpired()||unit.hp<=0||finishCheck())return;
   targets=opponents(unit);if(!targets.length)return;
   tactics=rankedTactics(unit,targets);
   const combo=globalThis.RemnantMartial.comboSkill(unit),oldKit=unit.kit;
@@ -2408,8 +2440,12 @@ async function rankedAutomaticAction(unit,token){
    return tactics.rate(p,null).score>=tactics.rate(unit,null).score-.5?p:null;
   },attack,outlook:tactics.forecast(unit)});
   const useSupport=support&&(support.skill.type==='bonus'||!attack||support.value>attack.score),choice=useSupport?support:attack;
-  if(!choice)break;
+  if(!choice||aiExpired())break;
   let {skill,point,target,landing}=choice;
+  if(skill.psychicKit){
+   if(!Number.isFinite(point?.x)||!Number.isFinite(point?.y)||
+      Y.castReason(unit,skill,choice.targets||[],{...combatContext,castPoint:point}))break;
+  }
   if(skill.dash&&skill.damageType){
    const delta=dist(unit,point),length=Math.min(delta,skill.range),goal={x:unit.x+(point.x-unit.x)*length/Math.max(.001,delta),y:unit.y+(point.y-unit.y)*length/Math.max(.001,delta)};
    for(let d=length;d>.1;d-=.1){const p={x:unit.x+(goal.x-unit.x)*d/Math.max(.001,length),y:unit.y+(goal.y-unit.y)*d/Math.max(.001,length)};if(free(p,unit)&&lineFree(unit,p,unit)&&M.segmentAllowed(unit,unit,p,combatContext)){landing=p;break;}}
@@ -2430,7 +2466,7 @@ async function rankedAutomaticAction(unit,token){
    else{zones.push({...point,radius:skill.radius,skill:M.detachedSkill(skill),sourceId:unit.id,visited:new Set(),expiresOnEndTurn:unit.turnCount+skill.zoneTurns});units().forEach(a=>checkZones(a));}
    skillImpact(unit,skill,point);M.afterCast(unit,skill,[],combatContext);
   }else{
-   const victims=useSupport?(skill.robinPursuit?[target]:[]):skill.returningBlade?C.bladeTargets(unit,skill,point,targets,combatContext):R.isArea(skill)?R.affected(skill,unit,point,targets):choice.targets||[target];
+   const victims=useSupport?(skill.robinPursuit?[target]:[]):skill.psychicKit?choice.targets:skill.returningBlade?C.bladeTargets(unit,skill,point,targets,combatContext):R.isArea(skill)?R.affected(skill,unit,point,targets):choice.targets||[target];
    const castCtx={...combatContext,brunoCast:brunoScope,castPoint:point};
    const sequence=skill.returningBlade?C.returningBladeCast(unit,skill,victims,castCtx):globalThis.RemnantCaster.sequenceCast(unit,skill,victims,castCtx);
    await playSkill(unit,skill.ownerId==='robin'&&(skill.strikes||skill.projectiles)?{...skill,projectilePoints:C.volleyTargets(skill,victims)}:skill,point,token,sequence);if(token!==epoch)return;
@@ -2438,9 +2474,9 @@ async function rankedAutomaticAction(unit,token){
    skillImpact(unit,skill,point,result);await resolveKnockbacks(unit,token);if(token!==epoch)return;
   }
   globalThis.RemnantBruno.finishCast(brunoScope,combatContext);globalThis.RemnantBruno.sync(combatContext);
-  unit.lastTacticalSkill=skill.id;log(`${unit.name} dùng ${skill.name}.`);renderUI();await delay(220);if(unit.statuses.madness||unit.statuses.fear){await (unit.statuses.fear?fearAction(unit,token):madnessAction(unit,token));return;}
+  unit.lastTacticalSkill=skill.id;log(`${unit.name} dùng ${skill.name}.`);renderUI();await delay(220);if(aiExpired())return;if(unit.statuses.madness||unit.statuses.fear){await (unit.statuses.fear?fearAction(unit,token):madnessAction(unit,token));return;}
  }
- if(token!==epoch||unit.hp<=0||finishCheck())return;
+ if(token!==epoch||aiExpired()||unit.hp<=0||finishCheck())return;
  targets=opponents(unit);tactics=rankedTactics(unit,targets);
  const retreat=!unit.action?bestRankedMove(unit,targets,plan(),tactics,{afterAction:true}):null;
  if(retreat){unit.move=Math.max(0,unit.move-retreat.length);await animateMove(unit,retreat.path,token);if(token!==epoch)return;log(`${unit.name} điều chỉnh vị trí.`);}
@@ -2492,7 +2528,7 @@ async function attackBridge(unit,bridge,token){
 async function automaticAction(unit,token){
  if(unit.rankedAI)return rankedAutomaticAction(unit,token);
  if(unit.foeType==='sandRay'&&!unit.action&&unit.coastLeap){await delay(480);return;}
- renderUI();await delay(420);if(token!==epoch)return;
+ renderUI();await delay(420);if(token!==epoch||aiExpired())return;
  if(unit.statuses.stun||unit.statuses.freeze||unit.statuses.goldBind){log(`${unit.name} không thể thao tác.`);return;}
  if(unit.towerTwin){
   const special=Tower.planSpecial(tower,unit,opponents(unit),combatContext);
@@ -2502,7 +2538,7 @@ async function automaticAction(unit,token){
    if(!await playSkill(unit,skill,target,token))return;
    const result=Tower.special(tower,unit,target,skill,combatContext);
    skillImpact(unit,skill,target,result);
-   renderUI();await delay(320);if(token!==epoch||finishCheck()||unit.hp<=0||unit.statuses.stun||unit.statuses.freeze||unit.statuses.goldBind)return;
+   renderUI();await delay(320);if(token!==epoch||aiExpired()||finishCheck()||unit.hp<=0||unit.statuses.stun||unit.statuses.freeze||unit.statuses.goldBind)return;
   }
  }
  const bridge=beacon&&globalThis.RemnantOrven.bridgeTarget(beacon,unit,combatContext);
@@ -2512,10 +2548,11 @@ async function automaticAction(unit,token){
  const plan=()=>N.attackPlan(unit,BossField.priority(bossField,unit,targets),combatContext,{visible:lineOfSight,landingNear});
  let attack=plan();
  const route=bestEnemyMove(unit,BossField.priority(bossField,unit,targets),attack);
+ if(aiExpired())return;
  if(route){
   unit.move=Math.max(0,unit.move-route.length);
   await animateMove(unit,route.path,token);
-  if(token!==epoch||unit.hp<=0)return;
+  if(token!==epoch||aiExpired()||unit.hp<=0)return;
   log(`${unit.name} di chuyển.`);
   targets=opponents(unit);attack=plan();
  }
@@ -2528,7 +2565,7 @@ async function automaticAction(unit,token){
   if(globalThis.RemnantWrathnar.castReason(unit,skill,[target],{...combatContext,castPoint:point}))return;
   if(globalThis.RemnantSamaira.castReason(unit,skill,skill.samairaBind?[target]:[],{...combatContext,castPoint:point}))return;
   const brunoScope=globalThis.RemnantBruno.beginCast(unit,skill,combatContext);N.spend(unit,skill,combatContext);
-  if(point&&!skill.robinShadow&&!skill.zagStep){
+  if(point&&!skill.psychicKit&&!skill.robinShadow&&!skill.zagStep){
    await playTransit(unit,{...skill,teleport:true},point,token);
    if(token!==epoch)return;
    relocate(unit,point);renderUnitButtons();
@@ -2549,7 +2586,7 @@ async function automaticAction(unit,token){
   }
   log(`${unit.name} dùng ${skill.name}.`);
   renderUI();await delay(280);
-  if(token!==epoch)return;
+  if(token!==epoch||aiExpired())return;
   if(unit.statuses.madness||unit.statuses.fear){await (unit.statuses.fear?fearAction(unit,token):madnessAction(unit,token));return;}targets=opponents(unit);attack=plan();
  }
  if(!attack||unit.hp<=0){if(unit.foeType==='tideCrab')globalThis.RemnantCoast.release(unit,combatContext);return;}
@@ -2633,7 +2670,7 @@ function queueSummon(unit){
 function spawnCompanionSummon(source,definition,point){for(const old of units().filter(a=>a.summonerId===source.id))old.hp=0;C.syncCompanionPassives(combatContext);const dog=CP.summon(source,definition,point);dog.id+='-'+(++summonSerial);dog.team=source.team;if(partyFight)dog.seat=source.seat;if(source.team==='enemy'){dog.rankedAI=!!encounterContext?.ranked;dog.kit=[dog.basic];enemies.push(dog);}else allies.push(dog);C.syncCompanionPassives(combatContext);queueSummon(dog);trackCompanion('houndArrival',{source,target:dog});dog.fxHoundArrival={start:performance.now(),duration:1350/(speed===2?1.23:1)};if(liveAudio())sound.event('houndArrival',{source,target:dog},speed);pushFX({style:'curse',color:'#bc86ee',radius:.8,area:true,ground:true},point,point);return dog;}
 function expireSummons(actor){for(const dog of units().filter(a=>a.summonerId&&a.species==='soulHound'&&a.hp>0)){const owner=units().find(a=>a.id===dog.summonerId);if(actor===owner&&actor.hp>0&&actor.turnCount>dog.createdSourceTurn||actor===dog&&(!owner||owner.hp<=0)){dog.summonTurns--;if(dog.summonTurns<=0){dog.hp=0;globalThis.RemnantSamaira.departed(dog,combatContext,{expired:true});log('Quỷ Cẩu trở về dạng chó bông.');}}}}
 async function runTurnCycle(token){
-  if(cycleRunning)return;cycleRunning=true;rankedTurnDeadline=0;
+  if(cycleRunning)return;cycleRunning=true;clearTurnTimer();
   try{
     while(token===epoch&&!ended){
       if(turnIndex>=currentOrder.length){round++;
@@ -2658,8 +2695,14 @@ async function runTurnCycle(token){
        currentOrder=turnOrder(units(true));turnIndex=0;}
       const actor=currentOrder[turnIndex];if(actor.trappedUntil){turnIndex++;continue;}if(actor.hp<=0){R.beginSourceTurn(actor,units());await finishActorTurn(actor);turnIndex++;continue;}turn=actor.id;busy=true;beginActorTurn(actor);renderUI();
       if(finishCheck())return;
-      if(isControlled(actor)&&actor.hp>0&&!actor.statuses.madness&&!actor.statuses.fear&&!actor.statuses.goldBind){setControlled(actor);busy=false;if(!partyFight)sound.cue('turn');if(arenaMatch())rankedTurnDeadline=globalThis.RemnantClock.now()+30000;renderUI();captureRanked();if(hero.turnCount>1)log(`Lượt của bạn. Nội năng hồi ${pretty(hero.lastEnergyRegen||0)} năng lượng.`,true);return;}
-      if(actor.hp>0)await (actor.statuses.fear?fearAction(actor,token):actor.statuses.madness?madnessAction(actor,token):automaticAction(actor,token));
+      if(isControlled(actor)&&actor.hp>0&&!actor.statuses.madness&&!actor.statuses.fear&&!actor.statuses.goldBind){setControlled(actor);busy=false;if(!partyFight)sound.cue('turn');startTurnTimer(false);renderUI();captureRanked();if(hero.turnCount>1)log(`Lượt của bạn. Nội năng hồi ${pretty(hero.lastEnergyRegen||0)} năng lượng.`,true);return;}
+      if(actor.hp>0){
+       startTurnTimer(true);
+       try{
+        await (actor.statuses.fear?fearAction(actor,token):actor.statuses.madness?madnessAction(actor,token):automaticAction(actor,token));
+        if(token===epoch&&aiExpired())log(actor.name+' hết thời gian hành động.');
+       }finally{if(token===epoch)clearTurnTimer();}
+      }
       if(token!==epoch)return;renderUI();if(finishCheck())return;
       await finishActorTurn(actor);turnIndex++;if(actor.hp>0)await delay(160);
     }
@@ -2669,7 +2712,7 @@ async function endTurn(replay=false,timedOut=false){
   if(partyFight&&replay!==true)return submitParty({type:'end'});
   if(!hero||busy||cycleRunning||ended||turn!==hero.id)return;
   if(!timedOut&&(activeView!=='battle'||!$('#character-screen').hidden))return;
-  rankedTurnDeadline=0;
+  clearTurnTimer();
   const token=epoch;busy=true;resetChoice();started=true;hero.action=false;hero.bonus=false;log(timedOut?`${hero.name} hết thời gian hành động.`:`${hero.name} kết thúc lượt.`);await finishActorTurn(hero);turnIndex++;await runTurnCycle(token);
 }
 function canEquip(){if(group.locked)return false;if(battleTransition)return false;if(profile?.ranked?.current?.status==='active')return false;return hero&&(!battleLaunched||ended)&&!busy;}
@@ -2794,6 +2837,15 @@ document.addEventListener('load',event=>{
 },true);
 const ARENA_SKIRT=144;
 function buildTerrain(){
+ if(arena.sheet){
+  globalThis.RemnantTextures.world(arena.textures);
+  const m=ARENA_SKIRT;
+  terrain=arenaBackdrop=document.createElement('canvas');
+  terrain.width=W+2*m;terrain.height=Math.ceil(MH*S)+2*m;
+  terrainDirty=false;
+  terrain.artReady=globalThis.RemnantWorldArt.fieldGround(terrain.getContext('2d'),arena,m,W,MH*S);
+  return;
+ }
  if(arena.theme==='tower'){
   const im=globalThis.RemnantWorldArt.image('tower');
   terrain=document.createElement('canvas');terrain.width=W;terrain.height=MH*S;
@@ -2882,7 +2934,7 @@ function buildWarTerrain(g){let seed=arena.seed;const random=()=>{seed=(seed*166
 function buildSwampTerrain(g){let seed=arena.seed;const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;},grass=g.createLinearGradient(0,H,W,0);grass.addColorStop(0,'#729d4b');grass.addColorStop(.5,'#426943');grass.addColorStop(1,'#183c33');g.fillStyle=grass;g.fillRect(0,0,W,H);for(let i=0;i<12000;i++){g.fillStyle=['#b8c87e1c','#132e2938','#477b6128'][i%3];g.fillRect(random()*W,random()*H,2+random()*7,1+random()*3);}for(let i=0;i<20;i++){const x=random()*W,y=random()*H;ellipse(g,x,y,18+random()*60,8+random()*20,'#244e4750');g.strokeStyle='#7f9c7244';g.lineWidth=2;g.beginPath();g.moveTo(x-12,y);g.lineTo(x+16,y);g.stroke();}for(let i=0;i<34;i++){const x=random()*W,y=random()*H;ellipse(g,x,y,5+random()*12,3+random()*5,'#9c62ba77');ellipse(g,x+3,y-1,3+random()*5,1+random()*3,'#b98bd044');}for(let i=0;i<110;i++){const x=random()*W,y=random()*H;g.strokeStyle='#bbca8270';g.lineWidth=1.5;g.beginPath();g.moveTo(x,y);g.lineTo(x-3,y-8);g.moveTo(x,y);g.lineTo(x+4,y-6);g.stroke();}const shade=g.createRadialGradient(W/2,H/2,180,W/2,H/2,730);shade.addColorStop(0,'#183c2200');shade.addColorStop(1,'#071d20bb');g.fillStyle=shade;g.fillRect(0,0,W,H);}
 function buildForestTerrain(g){let seed=arena.seed;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;},brook=arena.theme==='brook';g.fillStyle=brook?'#304d43':'#40583b';g.fillRect(0,0,W,H);for(let i=0;i<14000;i++){g.fillStyle=['#94ab5a20','#172f2930','#b6ba6a16','#4c79632a'][i%4];g.fillRect(rnd()*W,rnd()*H,2+rnd()*8,1+rnd()*3);}for(let i=0;i<7;i++){const x=140+rnd()*900,y=100+rnd()*510,light=g.createRadialGradient(x,y,5,x,y,130+rnd()*100);light.addColorStop(0,'#d8d69320');light.addColorStop(1,'#d8d69300');g.fillStyle=light;g.fillRect(0,0,W,H);}g.strokeStyle=brook?'#b5ac7b44':'#b09d6555';g.lineWidth=115;g.beginPath();g.moveTo(0,580);g.bezierCurveTo(370,520,700,430,1200,190);g.stroke();if(brook){g.lineCap='round';g.strokeStyle='#233d3b99';g.lineWidth=98;g.beginPath();g.moveTo(30,50);g.bezierCurveTo(330,80,460,190,510,340);g.bezierCurveTo(560,500,750,590,1210,660);g.stroke();g.strokeStyle='#779a9755';g.lineWidth=68;g.stroke();for(let i=0;i<24;i++){g.strokeStyle='#d6e6d52c';g.lineWidth=1.5;g.beginPath();const x=80+i*45,y=75+590*i/24;g.moveTo(x,y);g.quadraticCurveTo(x+12,y-5,x+26,y-2);g.stroke();}}for(let i=0;i<190;i++){const x=rnd()*W,y=rnd()*H;g.strokeStyle=brook?'#82af8355':'#b9c16d55';g.lineWidth=1.5;g.beginPath();g.moveTo(x,y);g.lineTo(x-3,y-8);g.moveTo(x,y);g.lineTo(x+4,y-6);g.stroke();}for(const [x,y]of [[0,0],[300,0],[800,0],[1200,60],[0,650],[550,720],[1180,710]])for(let i=0;i<8;i++){g.fillStyle=i%2?'#183b2e':'#274c32';g.beginPath();g.ellipse(x+(rnd()-.5)*150,y+(rnd()-.5)*100,35+rnd()*45,24+rnd()*23,0,0,Math.PI*2);g.fill();}const shade=g.createRadialGradient(600,360,210,600,360,730);shade.addColorStop(0,'#102a1d00');shade.addColorStop(1,'#071d17c9');g.fillStyle=shade;g.fillRect(0,0,W,H);}
 
-function drawObstacle(o,S=ART_SCALE){if(globalThis.RemnantWorldArt?.obstacle(ctx,o,{S,zoneId:arena.theme,viewer:arena.theme==='frontier'?null:hero}))return;if(o.type==='deadTree'){A.drawDeadTree(ctx,o.x*S,o.y*S,50);return;}const x=o.x*S,y=o.y*S;ctx.save();if(o.type==='tree'){ellipse(ctx,x+10,y+9,o.r*S+10,21,'#081e1680');ctx.fillStyle='#5b5036';ctx.fillRect(x-7,y-45,14,48);ctx.strokeStyle='#88744b';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y-1);ctx.lineTo(x+5,y-40);ctx.stroke();for(let i=0;i<7;i++){const a=i*Math.PI*2/7;ellipse(ctx,x+Math.cos(a)*22,y-57+Math.sin(a)*15,28,21,i%2?'#344f32':'#3f5b36');}ellipse(ctx,x-2,y-72,30,20,'#4d673d');ctx.strokeStyle='#6b7b4555';ctx.lineWidth=2;for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(x-18+i*8,y-74);ctx.lineTo(x-9+i*8,y-82);ctx.stroke();}}else if(o.type==='rock'){ellipse(ctx,x+6,y+5,o.r*S+8,14,'#0b231b66');ctx.fillStyle='#7f8d7a';ctx.beginPath();ctx.moveTo(x-o.r*S,y);ctx.lineTo(x-o.r*S*.6,y-o.r*S);ctx.lineTo(x+o.r*S*.45,y-o.r*S*1.1);ctx.lineTo(x+o.r*S,y-7);ctx.lineTo(x+o.r*S*.5,y+11);ctx.closePath();ctx.fill();ctx.fillStyle='#b0b8a0';ctx.beginPath();ctx.moveTo(x-o.r*S*.6,y-o.r*S);ctx.lineTo(x+o.r*S*.45,y-o.r*S*1.1);ctx.lineTo(x+3,y-6);ctx.closePath();ctx.fill();ellipse(ctx,x-6,y+7,14,5,'#4a7047');}else if(o.type==='log'){const w=o.w*S,h=o.h*S;ellipse(ctx,x+w/2+7,y+h,w/2+10,h*.45,'#0b231b66');ctx.fillStyle='#5d4831';ctx.fillRect(x,y-10,w,h);ctx.fillStyle='#897047';ctx.fillRect(x,y-10,w,9);ellipse(ctx,x+w,y+h/2-10,8,h/2,'#b39962');ctx.strokeStyle='#6a5133';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x+w,y+h/2-10,4,h/2-5,0,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#3a3829';for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(x+8,y+i*7);ctx.lineTo(x+w-7,y+i*6);ctx.stroke();}}else if(o.type==='pillar'){ellipse(ctx,x+8,y+3,37,15,'#122b1c80');ctx.fillStyle='#595e49';ctx.fillRect(x-22,y-64,44,64);ctx.fillStyle='#747a5b';ctx.fillRect(x-26,y-71,52,12);ctx.fillStyle='#919375';ctx.fillRect(x-24,y-73,48,5);ctx.fillStyle='#434f3e';ctx.fillRect(x+11,y-58,10,58);ctx.strokeStyle='#a4a18055';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-12,y-52);ctx.lineTo(x-12,y-10);ctx.moveTo(x+2,y-52);ctx.lineTo(x+2,y-10);ctx.stroke();ctx.fillStyle='#405c36';ctx.fillRect(x-28,y-5,50,8);}else{const w=o.w*S,h=o.h*S;ctx.fillStyle='#102a1d66';ctx.fillRect(x+10,y+8,w+10,h+4);ctx.fillStyle='#626850';ctx.fillRect(x,y-19,w,h+19);ctx.fillStyle='#83866a';ctx.fillRect(x-2,y-23,w+4,12);ctx.fillStyle='#4b5943';ctx.fillRect(x+w-10,y-12,10,h+12);ctx.strokeStyle='#354b36';ctx.lineWidth=3;for(let yy=y+9,j=0;yy<y+h;yy+=25,j++){ctx.beginPath();ctx.moveTo(x,yy);ctx.lineTo(x+w,yy);ctx.moveTo(x+(j%2?.3:.65)*w,yy);ctx.lineTo(x+(j%2?.3:.65)*w,yy+25);ctx.stroke();}ctx.fillStyle='#49643c';for(let i=0;i<6;i++)ellipse(ctx,x+(i*.173%1)*w,y+h-3-(i%3)*7,12,5,'#4c683d');}ctx.restore();}
+function drawObstacle(o,S=ART_SCALE,now=0){if(globalThis.RemnantWorldArt?.obstacle(ctx,o,{S,zoneId:arena.theme,now,viewer:null}))return;if(o.type==='deadTree'){A.drawDeadTree(ctx,o.x*S,o.y*S,50);return;}const x=o.x*S,y=o.y*S;ctx.save();if(o.type==='tree'){ellipse(ctx,x+10,y+9,o.r*S+10,21,'#081e1680');ctx.fillStyle='#5b5036';ctx.fillRect(x-7,y-45,14,48);ctx.strokeStyle='#88744b';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y-1);ctx.lineTo(x+5,y-40);ctx.stroke();for(let i=0;i<7;i++){const a=i*Math.PI*2/7;ellipse(ctx,x+Math.cos(a)*22,y-57+Math.sin(a)*15,28,21,i%2?'#344f32':'#3f5b36');}ellipse(ctx,x-2,y-72,30,20,'#4d673d');ctx.strokeStyle='#6b7b4555';ctx.lineWidth=2;for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(x-18+i*8,y-74);ctx.lineTo(x-9+i*8,y-82);ctx.stroke();}}else if(o.type==='rock'){ellipse(ctx,x+6,y+5,o.r*S+8,14,'#0b231b66');ctx.fillStyle='#7f8d7a';ctx.beginPath();ctx.moveTo(x-o.r*S,y);ctx.lineTo(x-o.r*S*.6,y-o.r*S);ctx.lineTo(x+o.r*S*.45,y-o.r*S*1.1);ctx.lineTo(x+o.r*S,y-7);ctx.lineTo(x+o.r*S*.5,y+11);ctx.closePath();ctx.fill();ctx.fillStyle='#b0b8a0';ctx.beginPath();ctx.moveTo(x-o.r*S*.6,y-o.r*S);ctx.lineTo(x+o.r*S*.45,y-o.r*S*1.1);ctx.lineTo(x+3,y-6);ctx.closePath();ctx.fill();ellipse(ctx,x-6,y+7,14,5,'#4a7047');}else if(o.type==='log'){const w=o.w*S,h=o.h*S;ellipse(ctx,x+w/2+7,y+h,w/2+10,h*.45,'#0b231b66');ctx.fillStyle='#5d4831';ctx.fillRect(x,y-10,w,h);ctx.fillStyle='#897047';ctx.fillRect(x,y-10,w,9);ellipse(ctx,x+w,y+h/2-10,8,h/2,'#b39962');ctx.strokeStyle='#6a5133';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x+w,y+h/2-10,4,h/2-5,0,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#3a3829';for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(x+8,y+i*7);ctx.lineTo(x+w-7,y+i*6);ctx.stroke();}}else if(o.type==='pillar'){ellipse(ctx,x+8,y+3,37,15,'#122b1c80');ctx.fillStyle='#595e49';ctx.fillRect(x-22,y-64,44,64);ctx.fillStyle='#747a5b';ctx.fillRect(x-26,y-71,52,12);ctx.fillStyle='#919375';ctx.fillRect(x-24,y-73,48,5);ctx.fillStyle='#434f3e';ctx.fillRect(x+11,y-58,10,58);ctx.strokeStyle='#a4a18055';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-12,y-52);ctx.lineTo(x-12,y-10);ctx.moveTo(x+2,y-52);ctx.lineTo(x+2,y-10);ctx.stroke();ctx.fillStyle='#405c36';ctx.fillRect(x-28,y-5,50,8);}else{const w=o.w*S,h=o.h*S;ctx.fillStyle='#102a1d66';ctx.fillRect(x+10,y+8,w+10,h+4);ctx.fillStyle='#626850';ctx.fillRect(x,y-19,w,h+19);ctx.fillStyle='#83866a';ctx.fillRect(x-2,y-23,w+4,12);ctx.fillStyle='#4b5943';ctx.fillRect(x+w-10,y-12,10,h+12);ctx.strokeStyle='#354b36';ctx.lineWidth=3;for(let yy=y+9,j=0;yy<y+h;yy+=25,j++){ctx.beginPath();ctx.moveTo(x,yy);ctx.lineTo(x+w,yy);ctx.moveTo(x+(j%2?.3:.65)*w,yy);ctx.lineTo(x+(j%2?.3:.65)*w,yy+25);ctx.stroke();}ctx.fillStyle='#49643c';for(let i=0;i<6;i++)ellipse(ctx,x+(i*.173%1)*w,y+h-3-(i%3)*7,12,5,'#4c683d');}ctx.restore();}
 function drawEffects(now,floor){
  for(const e of effects){
   if(now<e.start)continue;
@@ -2929,9 +2981,14 @@ function drawHoverOutline(art,unit,x,y,height,time){
  }
  ctx.restore();
 }
-function drawUnit(unit,time){
- if(unit.amber)return BossField.drawStone(ctx,unit,time,S,FLOOR_Y);
- if(unit.structure)return Tower.structure(ctx,unit,tower,time,S);
+function drawUnit(unit,time,actors){
+ if(unit.structure||unit.amber){
+  const half=unit.amber?30/S:1.05,height=unit.amber?64/S/FLOOR_Y:2.36/FLOOR_Y;
+  const behind=actors.some(a=>a!==unit&&a.hp>0&&!a.structure&&!a.amber&&a.y<unit.y&&a.y>unit.y-height&&Math.abs(a.x-unit.x)<half+.4);
+  if(unit.amber)return BossField.drawStone(ctx,unit,time,S,FLOOR_Y,behind);
+  return Tower.structure(ctx,unit,tower,time,S,behind);
+ }
+
  if(unit.beacon)return globalThis.RemnantOrven.tower(ctx,unit,time,S,unitHoverId===unit.id||selected===unit,units().some(a=>a!==unit&&a.hp>0&&Math.abs(a.x-unit.x)*S<globalThis.RemnantOrven.lamp.width*.5&&a.y<unit.y&&(unit.y-a.y)*S*FLOOR_Y<globalThis.RemnantOrven.lamp.top));
  if(unit.coastShell)return globalThis.RemnantCoastFX.shell(ctx,unit,time,S);
  if(unit.sandDive&&unit.foeType!=='sandRay')return;
@@ -3027,7 +3084,8 @@ function frame(now){
  }
  const art=globalThis.RemnantWorldArt;
  if(!terrain||terrainDirty&&!terrain.artReady)buildTerrain();
- const bakedCave=arena.theme==='cave'&&terrain.artReady;
+ const bakedCave=!arena.sheet&&arena.theme==='cave'&&terrain.artReady;
+ const artScale=arena.sheet?S:ART_SCALE;
  ctx.fillStyle='#030605';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.save();
  ctx.translate((canvas.width-W)/2+arenaCamera.x,(canvas.height-H)/2+arenaCamera.y+FLOOR_TOP);ctx.scale(1,FLOOR_Y);
  if(beacon)globalThis.RemnantOrven.ocean(ctx,now,S);
@@ -3037,9 +3095,9 @@ function frame(now){
   globalThis.RemnantOrven.bridges(ctx,beacon,now,S);
   if(!ended&&battleLaunched&&!document.hidden&&now>=(beacon.nextSurf??0)){beacon.nextSurf=now+3200;sound.cue("orvenSurf");}
  }
- else art?.arenaMotion(ctx,arena,now,ART_SCALE);
+ else art?.arenaMotion(ctx,arena,now,artScale);
  if(!bakedCave)for(const prop of arena.props)if(prop.ground)art?.frontierProp(ctx,prop,ART_SCALE);
- for(const f of arena.fires)A.drawWarFire(ctx,f.x*ART_SCALE,f.y*ART_SCALE,f.r*ART_SCALE,now);
+ for(const f of arena.fires)A.drawWarFire(ctx,f.x*artScale,f.y*artScale,f.r*artScale,now);
  if(hero){
   const actors=units();
   for(const owner of actors){
@@ -3064,16 +3122,19 @@ function frame(now){
   const drawables=actors.map(unit=>({y:unit.y,unit}));
   if(!bakedCave){
    for(const prop of arena.props)if(!prop.ground)drawables.push({y:prop.y*arenaScale,prop});
-   obstacles.forEach((o,i)=>drawables.push({y:o.y+(o.h||0),obstacle:arena.obstacles[i],collision:o}));
+   obstacles.forEach((o,i)=>{
+    if(!o.baked)drawables.push({y:A.depth(o),obstacle:arena.obstacles[i],collision:o});
+   });
   }
   drawables.sort((a,b)=>a.y-b.y||Number(!!a.unit)-Number(!!b.unit));
   for(const {prop,obstacle,collision,unit} of drawables){
    if(prop)art?.frontierProp(ctx,prop,ART_SCALE);
-   else if(unit)upright(unit.y*S,()=>{V.behindActor(ctx,unit,now,S);drawUnit(unit,now);});
+   else if(unit)upright(unit.y*S,()=>{V.behindActor(ctx,unit,now,S);drawUnit(unit,now,actors);});
    else{
-    const alpha=arena.theme==='frontier'?art?.frontierObstacleOpacity(collision,actors,S)??1:art?.sceneryOpacity(collision,actors)??1;
-    if(alpha===1)drawObstacle(obstacle);
-    else{ctx.save();ctx.globalAlpha*=alpha;drawObstacle(obstacle);ctx.restore();}
+    const alpha=arena.theme==='frontier'&&!arena.sheet?art?.frontierObstacleOpacity(collision,actors,S)??1:art?.sceneryOpacity(collision,actors)??1;
+    if(alpha<1){ctx.save();ctx.globalAlpha*=alpha;}
+    drawObstacle(obstacle,artScale,now);
+    if(alpha<1)ctx.restore();
    }
   }
   globalThis.RemnantRobin.draw(ctx,combatContext,S,now,upright);

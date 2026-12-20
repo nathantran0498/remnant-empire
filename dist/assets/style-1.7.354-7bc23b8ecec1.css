@@ -2293,6 +2293,7 @@ body.opening-active{overflow:hidden}
 #cloud-login .home-play-copy{display:grid;gap:4px;text-align:left}
 #cloud-login .home-play-copy span{font-size:13px}
 #turn-timer:not([hidden]){display:grid;place-items:center;flex:0 0 42px;height:30px;border:1px solid #ac915b;border-radius:8px;background:#18221e;color:#ffe19a;font:bold 15px/1 var(--popup-font);font-variant-numeric:tabular-nums}
+#turn-timer.ai-turn:not([hidden]){flex-basis:68px;white-space:nowrap;font-size:13px}
 #turn-timer.urgent{color:#ffb8aa;background:#49241f;border-color:#ee866c}
 
 /* Character sheet: keep comparison and equipment details in the same flow. */

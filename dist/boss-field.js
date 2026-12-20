@@ -171,9 +171,10 @@ const colors=['#ff5540','#50caff','#cf76ff'];
 function portrait(){
  return '<svg class="actor-art actor-portrait" viewBox="387 387 186 186" aria-hidden="true"><image href="assets/skill-boss-field.webp" width="576" height="576"/></svg>';
 }
-function drawStone(g,s,time,S,F){
+function drawStone(g,s,time,S,F,behind=false){
  if(s.hp<=0)return;
  g.save();g.translate(s.x*S,s.y*S);g.scale(1,1/F);
+ g.save();if(behind)g.globalAlpha*=.32;
  const glow=9+Math.sin(time*.004)*3;
  g.shadowColor='#ffb12a';g.shadowBlur=glow;
  for(const [x,h,w] of [[-14,31,10],[15,37,9],[0,63,15]]){
@@ -183,7 +184,7 @@ function drawStone(g,s,time,S,F){
   g.lineTo(x-w,-h*.42);g.lineTo(x-w*.8,-h*.72);g.lineTo(x,-h);
   g.lineTo(x+w,-h*.65);g.lineTo(x+w*.7,-h*.3);g.closePath();g.fill();g.stroke();
  }
- g.shadowBlur=0;g.fillStyle='#15231e';g.fillRect(-25,-77,50,5);root.RemnantUI.drawHealthBar(g,s,-25,-77);
+ g.restore();g.fillStyle='#15231e';g.fillRect(-25,-77,50,5);root.RemnantUI.drawHealthBar(g,s,-25,-77);
  g.restore();
 }
 function draw(g,f,time,S,F){

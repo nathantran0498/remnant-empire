@@ -316,17 +316,17 @@ const T=root.RemnantTower;
 function ring(g,x,y,r,color,width){
  g.beginPath();g.arc(x,y,r,0,2*Math.PI);g.strokeStyle=color;g.lineWidth=width;g.stroke();
 }
-function crystal(g,u,S,time,locked){
+function crystal(g,u,S,time,locked,behind=false){
  const img=root.RemnantTextures.get('actor-texture-tower');
  if(!img?.naturalWidth)return;
- g.save();g.globalAlpha=locked?.55:1;
+ g.save();g.globalAlpha*=behind?.32:locked?.55:1;
  g.shadowColor='#2ceaff';g.shadowBlur=10+4*Math.sin(time*.004);
  g.drawImage(img,1050,512,460,497,(u.x-1.05)*S,(u.y-2.36)*S,2.1*S,2.4*S);g.restore();
 }
-T.structure=function(g,u,t,time,S){
+T.structure=function(g,u,t,time,S,behind=false){
  const gate=u===t.gate,x=u.x*S,y=u.y*S;
  g.save();
- if(!gate)crystal(g,u,S,time,false);
+ if(!gate)crystal(g,u,S,time,false,behind);
  const bar=y-S*(gate?2.2:2.64),w=100;
  g.fillStyle='#0a1421';g.fillRect(x-w/2-2,bar-2,w+4,12);
  root.RemnantUI.drawHealthBar(g,u,x-w/2,bar,w,7);

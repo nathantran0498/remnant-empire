@@ -7,15 +7,17 @@ assert.equal(K.rivalFromSnapshot(novice,1).profile.level,5);
 let layouts=0;
 function checkSpawns(arenaId,n,pack){
  const circle=arenaId==='orven-court';
- const {width,height,obstacles}=A.battleFloor(A.get(arenaId),true);
- assert.equal(width,circle?48.75:27.5);assert.equal(height,circle?33:16.5);
+ const layout=A.get(arenaId),{width,height,obstacles}=A.battleFloor(layout,true);
+ if(layout.sheet)assert.ok(width>=26&&width<=30&&height>=18&&height<=20);
+ else{assert.equal(width,circle?48.75:27.5);assert.equal(height,circle?33:16.5);}
  const open=p=>p.x>=.45&&p.x<=width-.45&&p.y>=.6&&p.y<=height-.55&&
    !A.blocksPoint(obstacles,p,.35)&&(!circle||Orven.inside(p));
- const units=Array.from({length:n*2},(_,i)=>A.bossSpawn(circle,i>>1,i%2));
- units.push(...pack.members.map((m,i)=>A.bossSpawn(circle,i,false,true)));
+ const units=Array.from({length:n*2},(_,i)=>A.bossSpawn(circle,i>>1,i%2,false,layout));
+ units.push(...pack.members.map((m,i)=>A.bossSpawn(circle,i,false,true,layout)));
  A.placeUnits(units,width,height,.25,.78,open,arenaId,2.15);
  for(const u of units){
   assert.ok(open(u),arenaId);
+  if(layout.sheet)assert.ok(A.clearSpawn(layout,u),arenaId);
   for(const v of units)if(u!==v)assert.ok(Math.hypot(u.x-v.x,u.y-v.y)>=2,arenaId);
   if(circle)assert.ok(Math.hypot(u.x-Orven.center.x,u.y-Orven.center.y)>1.1);
  }

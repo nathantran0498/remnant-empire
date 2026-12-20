@@ -170,14 +170,16 @@ front(518,1089,514,1089,501,1102,496,1114,502,1114,516,1102,519);
 for(const [x,y] of [[1225,699],[1258,693],[1290,691],[1322,687],[1349,685],[1372,680],[1405,678],[1453,677]]){
  front(y+10,x-3,y+10,x-3,y-8,x+3,y-9,x+3,y+10);
 }
-function clipActor(g,p){
+function clipActor(g,p,paintBehind){
  const x=p.x*sx,y=p.y*sy;
  for(const f of shapes){
   if(x<f.left-23||x>f.right+23||y<f.top-6||y>=(typeof f.base==='function'?f.base(x):f.base))continue;
   const v=f.points;
-  g.beginPath();g.rect(0,0,width,height);g.moveTo(v[0],v[1]);
-  for(let i=2;i<v.length;i+=2)g.lineTo(v[i],v[i+1]);
-  g.closePath();g.clip('evenodd');
+  W.clipForeground(g,width,height,()=>{
+   g.moveTo(v[0],v[1]);
+   for(let i=2;i<v.length;i+=2)g.lineTo(v[i],v[i+1]);
+   g.closePath();
+  },paintBehind);
  }
 }
 // Pairs of points on the wet sand and out in the shallows. Independent

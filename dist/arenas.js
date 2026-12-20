@@ -3,96 +3,128 @@
 const DEFAULT='ruins';
 const LAYOUTS={
  ruins:{id:'ruins',name:'Đường mòn tàn tích',theme:'ruins',seed:7143,obstacles:[{x:8.1,y:3.4,w:1.05,h:2.65,type:'wall'},{x:10.8,y:8,w:2.1,h:.9,type:'wall'},{x:4,y:3.2,r:.65,type:'tree'},{x:16.9,y:9.2,r:.78,type:'tree'},{x:12.8,y:2.3,r:.55,type:'pillar'}]},
- 'forest-clearing':{id:'forest-clearing',name:'Trảng rừng Irrawa',theme:'clearing',seed:28471,obstacles:[{x:7.4,y:3,r:.6,type:'tree'},{x:11.6,y:9.8,r:.7,type:'tree'},{x:17.3,y:5.9,r:.75,type:'tree'},{x:2.6,y:2.3,r:.65,type:'tree'},{x:10.4,y:2.3,r:.55,type:'rock'},{x:6.7,y:9.6,r:.5,type:'rock'},{x:12,y:6.7,w:2.1,h:.55,type:'log'}]},
- 'forest-brook':{id:'forest-brook',name:'Bờ suối Irrawa',theme:'brook',seed:58139,obstacles:[{x:7.1,y:2.7,r:.65,type:'tree'},{x:12,y:10,r:.7,type:'tree'},{x:18.3,y:7.5,r:.7,type:'tree'},{x:2.1,y:10.2,r:.65,type:'tree'},{x:9.1,y:9.5,r:.55,type:'rock'},{x:11.4,y:2.2,r:.6,type:'rock'},{x:5.2,y:4.3,w:1.8,h:.5,type:'log'}]}
 };
-LAYOUTS['taxorr-mire']={id:'taxorr-mire',name:'Bãi lầy Taxorr',theme:'swamp',seed:61047,obstacles:[{x:7.4,y:3,r:.6,type:'deadTree'},{x:11.6,y:9.8,r:.7,type:'deadTree'},{x:17.3,y:5.9,r:.75,type:'deadTree'},{x:2.6,y:2.3,r:.65,type:'deadTree'},{x:10.4,y:2.3,r:.55,type:'rock'},{x:6.7,y:9.6,r:.5,type:'rock'},{x:12,y:6.7,w:2.1,h:.55,type:'log'}]};
-LAYOUTS['taxorr-roots']={id:'taxorr-roots',name:'Rễ chết Taxorr',theme:'swamp',seed:71039,obstacles:[{x:7.1,y:2.7,r:.65,type:'deadTree'},{x:12,y:10,r:.7,type:'deadTree'},{x:18.3,y:7.5,r:.7,type:'deadTree'},{x:2.1,y:10.2,r:.65,type:'deadTree'},{x:9.1,y:9.5,r:.55,type:'rock'},{x:11.4,y:2.2,r:.6,type:'rock'},{x:5.2,y:4.3,w:1.8,h:.5,type:'log'}]};
-LAYOUTS['bolspock-barricade']={id:'bolspock-barricade',name:'Chiến lũy Bolspock',theme:'war',seed:86121,obstacles:[{x:7.4,y:3,r:.6,type:'deadTree'},{x:11.6,y:9.8,r:.7,type:'rock'},{x:17.3,y:5.9,r:.75,type:'deadTree'},{x:2.6,y:2.3,r:.65,type:'rock'},{x:10.4,y:2.3,w:2.2,h:.45,type:'wall'},{x:6.7,y:9.6,r:.5,type:'deadTree'},{x:12,y:6.7,w:2.1,h:.55,type:'log'}],fires:[{x:3,y:10.4,r:.6},{x:10.9,y:2.5,r:.6},{x:18,y:2.2,r:.8},{x:17.7,y:10.3,r:.65}]};
-LAYOUTS['bolspock-embers']={id:'bolspock-embers',name:'Doanh trại rực lửa',theme:'war',seed:96717,obstacles:[{x:7.1,y:2.7,r:.65,type:'deadTree'},{x:12,y:10,r:.7,type:'deadTree'},{x:18.3,y:7.5,r:.7,type:'rock'},{x:2.1,y:10.2,r:.65,type:'rock'},{x:9.1,y:9.5,w:1.5,h:.4,type:'wall'},{x:11.4,y:2.2,r:.6,type:'rock'},{x:5.2,y:4.3,w:1.8,h:.5,type:'log'}],fires:[{x:5.8,y:4.3,r:.65},{x:15.5,y:10.5,r:.8},{x:18,y:3,r:.65},{x:2.2,y:1.4,r:.7}]};
-// Frontier atlas sprites stand on the front edge of their ground footprint.
-const frontierSolid=(type,x,front,w,h)=>({type,x:x-w/2,y:front-h,w,h});
-const crater=(x,y,size)=>({type:'crater',x,y,size,ground:true});
-LAYOUTS['frontier-convoy']={
- id:'frontier-convoy',name:'Đoàn xe tiếp tế vỡ nát',theme:'frontier',seed:18725,
- obstacles:[
-  frontierSolid('wagon',8,3.5,2.7,1.08),frontierSolid('barrels',12.2,8.8,1.4,.68),
-  frontierSolid('wheel',6,9.7,1.1,.45),frontierSolid('grain',14,2.3,1.6,.67),
-  frontierSolid('rubble',17,10,1.8,.82),{x:17.5,y:4,r:.6,type:'deadTree'},{x:3,y:2.5,r:.55,type:'rock'}
- ],
- props:[crater(10,6,2.2)],fires:[{x:2,y:10,r:.6},{x:16,y:2,r:.65},{x:18,y:9,r:.5}]
+// Exploration courts use world metres throughout. Each atlas has two paintings.
+// Solid sprites are separate from the ground, with their own footprint and depth.
+const rock=(x,y,r=.94)=>({type:'rock',x,y,r});
+const oak=(x,y,variant=0,height=4.6)=>({type:'tree',x,y,r:.72,variant,height});
+const snag=(x,y)=>({type:'deadTree',x,y,r:.76});
+const shard=(x,y,r,variant)=>({type:'caveSpire',x,y,r,variant,size:r*1.82});
+const box=(type,cx,front,w,h)=>({type,x:cx-w/2,y:front-h,w,h});
+const trunk=(x,y,w=3)=>box('log',x,y,w,.86);
+const stakes=(x,y,w=3.4)=>box('palisade',x,y,w,.92);
+const cart=(x,y)=>box('wagon',x,y,3.25,1.38);
+const casks=(x,y)=>box('barrels',x,y,1.86,1.05);
+const broken=(x,y,w)=>box('ruin',x,y,w,1.25);
+const machine=(name,x,y,w=3,h=1.7)=>box('factory'+name,x,y,w,h);
+// Coordinates within each 1254 x 627 plate. The outer strip is non-playable
+// scenery. Short bank rectangles trace the parts that protrude into play.
+const banks={
+ irrawa:[[[0,205,174],[0,123,216],[1100,1254,167]],[[0,150,138],[288,930,106],[1090,1254,147]]],
+ taxorr:[[[0,164,180],[212,587,114],[1117,1254,163]],[[0,126,232],[0,176,160],[1090,1254,235],[1040,1254,174]]],
+ bolspock:[[[0,188,141],[0,330,103],[1144,1254,111]],[[0,158,119],[984,1254,141]]],
+ frontier:[[[0,235,140],[0,130,176],[235,430,106],[1012,1254,116],[1122,1254,170]],[[0,222,109],[0,116,160],[1064,1254,162]]],
+ mawles:[[[0,152,140],[1130,1254,130]],[[0,1254,96],[0,113,146]]],
+ cave:[[[0,123,138],[580,848,101],[1080,1254,131]],[[0,150,131],[1108,1254,130]]],
+ vale:[[[0,215,152],[1021,1254,155]],[[0,1254,116],[0,153,155],[1110,1254,156]]],
+ veyrath:[[[0,291,112],[0,119,180]],[[0,252,149],[252,420,119],[1143,1254,104]]],
+ mill:[[[0,1254,116],[0,112,164],[1150,1254,164]],[[0,1254,96],[0,117,149],[1135,1254,163]]]
 };
-LAYOUTS['frontier-craters']={
- id:'frontier-craters',name:'Vành đai hố pháo',theme:'frontier',seed:25187,
- obstacles:[
-  frontierSolid('wagon',12.5,9.6,2.5,1.02),frontierSolid('barrels',17.5,7,1.4,.68),
-  frontierSolid('rubble',3,3,1.8,.82),frontierSolid('grain',14,11,1.8,.72),
-  frontierSolid('wheel',6,8,1.1,.45),{x:7,y:2.8,r:.6,type:'deadTree'},{x:4,y:10,r:.55,type:'rock'}
- ],
- props:[crater(9,6,2.5),crater(15,3,2)],fires:[{x:2,y:1.8,r:.5},{x:10,y:10.8,r:.65},{x:18,y:2,r:.6}]
-};
-LAYOUTS['frontier-breach']={
- id:'frontier-breach',name:'Chiến lũy gãy',theme:'frontier',seed:36417,
- road:[{x:0,y:9.5},{x:5,y:8},{x:10.5,y:6.5},{x:15.5,y:5.5},{x:20,y:4.8}],
- obstacles:[
-  frontierSolid('palisade',6.8,5.2,2.4,.62),frontierSolid('palisade',10.1,3.9,2.5,.66),
-  frontierSolid('rubble',9.1,8.9,1.7,.76),frontierSolid('barrels',17.1,9.8,1.4,.68),
-  {x:18.2,y:5.9,r:.55,type:'deadTree'},{x:2.6,y:3.3,r:.53,type:'rock'}
- ],
- props:[crater(5.9,11,2.2),crater(13.4,7.3,1.8),crater(17.4,3.1,2.25)],
- fires:[{x:6.9,y:4.7,r:.52},{x:12.7,y:1.8,r:.61},{x:18.7,y:9.9,r:.59}]
-};
-LAYOUTS['frontier-watchpost']={
- id:'frontier-watchpost',name:'Trạm gác tro tàn',theme:'frontier',seed:40889,
- road:[{x:0,y:6.4},{x:5,y:6.1},{x:9.4,y:6.6},{x:13.7,y:8.4},{x:20,y:9.7}],
- obstacles:[
-  frontierSolid('guardhouse',8.4,4.8,2.8,1.12),frontierSolid('wagon',10.7,10.4,2.5,1.06),
-  frontierSolid('wheel',8.2,11,1.1,.45),frontierSolid('grain',16.75,3.1,1.5,.63),
-  frontierSolid('barrels',17.65,7.6,1.35,.67),{x:3,y:10,r:.53,type:'rock'}
- ],
- props:[crater(6.25,8.8,1.85),crater(13.3,3.1,2.25),crater(16.3,11,1.6)],
- fires:[{x:6.9,y:3.2,r:.55},{x:10.6,y:9.9,r:.72},{x:18.4,y:3.4,r:.63}]
-};
-const MAWLES_IDS=['mawles-meadow','mawles-lotus','mawles-silverfall','mawles-wildgarden','mawles-sunstone'];
-LAYOUTS['mawles-meadow']={id:'mawles-meadow',name:'Đồng hoa Mawles',theme:'mawles',seed:26321,obstacles:[{x:6.5,y:2.8,r:.55,type:'tree'},{x:10.4,y:10.4,r:.6,type:'tree'},{x:16.8,y:3,r:.55,type:'rock'},{x:4.5,y:10,r:.45,type:'rock'}],props:[{x:2,y:3,type:'antiqueLamp',size:1.8},{x:9,y:10.5,type:'flowers',size:1.2},{x:16,y:1.8,type:'flowers',size:1.3}]};
-LAYOUTS['mawles-lotus']={id:'mawles-lotus',name:'Bờ hồ sen Mawles',theme:'mawles',seed:29612,obstacles:[{x:6,y:2.6,r:.55,type:'tree'},{x:11,y:9.8,r:.5,type:'rock'},{x:17.2,y:8.6,r:.6,type:'tree'}],props:[{x:2,y:2,type:'lotus',size:1.5},{x:15,y:2,type:'antiqueLamp',size:1.7},{x:5,y:9.5,type:'flowers',size:1}]};
-LAYOUTS['mawles-silverfall']={id:'mawles-silverfall',name:'Chân thác Ngân Lưu',theme:'mawles',meadowStyle:'waterfall',waterfallBackdrop:{x:.25,y:-.35,w:8.8,h:3.79},seed:31621,obstacles:[{x:.5,y:.45,w:7.7,h:2.4,type:'lotusLake'},{x:8.8,y:2.6,r:.5,type:'rock'},{x:12.6,y:9.8,r:.65,type:'rock'},{x:18.2,y:10.5,r:.5,type:'tree',height:2.7}],props:[{x:8.5,y:3.4,type:'flowerBush',size:1.1,variant:0},{x:2,y:10,type:'antiqueLamp',size:1.8},{x:9,y:10.7,type:'flowerBush',size:1.2,variant:2},{x:16.8,y:2,type:'shrub',size:1.2},{x:18.2,y:3.5,type:'flowers',size:1.3,variant:1},{x:1.2,y:9,type:'flowers',size:1.2,variant:0}]};
-LAYOUTS['mawles-wildgarden']={id:'mawles-wildgarden',name:'Vườn Hoa Lãng Quên',theme:'mawles',meadowStyle:'garden',seed:33781,obstacles:[{x:2,y:2.7,r:.5,type:'tree',height:3.3},{x:5.3,y:2.8,w:2.1,h:.18,type:'twigFence'},{x:12,y:9.7,w:2.8,h:.18,type:'twigFence'},{x:7.8,y:8.7,w:1.8,h:.55,type:'log'},{x:17.8,y:10.2,r:.5,type:'rock'}],props:[{x:4.7,y:3.3,type:'antiqueLamp',size:1.8},{x:15.5,y:10.7,type:'antiqueLamp',size:1.8},{x:5.4,y:3.5,type:'flowerBush',size:1.2,variant:1},{x:7.4,y:3.6,type:'flowerBush',size:1,variant:2},{x:12.1,y:10.7,type:'flowerBush',size:1.1,variant:0},{x:14,y:10.7,type:'flowerBush',size:1.2,variant:1},{x:18.2,y:2.2,type:'flowerBush',size:1.4,variant:2},{x:1.2,y:10.5,type:'shrub',size:1.2}]};
-LAYOUTS['mawles-sunstone']={id:'mawles-sunstone',name:'Bãi Đá Hoa Nắng',theme:'mawles',meadowStyle:'stone',seed:35117,obstacles:[{x:8,y:3.4,r:.7,type:'rock',variant:1},{x:12.5,y:8.7,r:.7,type:'rock'},{x:17.8,y:2.3,r:.45,type:'rock',variant:1},{x:5.5,y:9,w:1.8,h:.55,type:'log'},{x:1.7,y:2.5,r:.5,type:'tree',height:3},{x:18.4,y:10.6,r:.45,type:'tree',height:2.8}],props:[{x:7.1,y:3.8,type:'flowerBush',size:1,variant:0},{x:13.5,y:9.2,type:'flowerBush',size:1.2,variant:1},{x:18.5,y:3.1,type:'flowerBush',size:.95,variant:0},{x:5,y:10,type:'shrub',size:1.2},{x:4,y:2,type:'flowers',size:1.4,variant:0},{x:17,y:10.8,type:'flowers',size:1.2,variant:1}]};
-const CAVE_IDS=['cave-grotto','cave-veins'];
-LAYOUTS['cave-grotto']={
- id:'cave-grotto',name:'Lòng hang Lam Thạch',theme:'cave',seed:31431,
- obstacles:[{type:'caveWall',x:7.4,y:1,w:2.5,h:2},{type:'caveWall',x:10.2,y:8.8,w:4.7,h:1.7},
-  {type:'caveWall',x:16.2,y:2.5,w:2.1,h:1.3},{type:'rock',x:4.9,y:9.8,r:.6}],
- props:[{type:'caveCrystal',x:8.15,y:3.25,variant:1},{type:'caveCrystal',x:14.2,y:10.9,variant:3},
-  {type:'caveCrystal',x:18.7,y:3.8,variant:2}],
- cavePools:[{x:2,y:1.15,w:3.8,h:1.6},{x:13.9,y:10.75,w:5,h:1}]
-};
-LAYOUTS['cave-veins']={
- id:'cave-veins',name:'Mạch Nước Ánh Ngọc',theme:'cave',seed:34317,
- obstacles:[{type:'caveWall',x:3.1,y:1.1,w:3.25,h:1.5},{type:'caveWall',x:9.4,y:4.3,w:1.5,h:1.15},
-  {type:'caveWall',x:15.6,y:9.1,w:3.1,h:1.4},{type:'rock',x:7.5,y:8.7,r:.6}],
- props:[{type:'caveCrystal',x:5.2,y:2.9,variant:2},{type:'caveCrystal',x:16.5,y:10.9,variant:3},
-  {type:'caveCrystal',x:12.8,y:1.7,variant:0}],
- cavePools:[{x:9,y:.8,w:5,h:1.2},{x:2.3,y:9.8,w:3.6,h:1.5}]
-};
-const DEEP_CAVE_IDS=['cave-amethyst','cave-copper-vault'];
-LAYOUTS['cave-amethyst']={id:'cave-amethyst',name:'Khoang Tử Tinh',theme:'cave',deepCave:true,seed:36147,
- obstacles:[{type:'caveSpire',x:8.1,y:4.5,r:1,size:2,variant:1},
-  {type:'caveSpire',x:13.2,y:9.5,r:1.1,size:2.3,variant:1},{type:'caveSpire',x:17.6,y:6.1,r:.85,size:1.7,variant:0},
-  {type:'caveWall',x:1.8,y:1.1,w:5.3,h:1.5},{type:'caveWall',x:13.5,y:1.3,w:3.1,h:1.15}],
- props:[{type:'caveCrystal',x:3.2,y:3.2,size:1.55,variant:0},{type:'caveCrystal',x:10.2,y:10.7,size:1.5,variant:1},
-  {type:'caveCrystal',x:19,y:3.3,size:1.35,variant:1}],
- cavePools:[{x:1,y:9.5,w:3.8,h:1.85},{x:16.6,y:9.2,w:3,h:2.1}]
-};
-LAYOUTS['cave-copper-vault']={id:'cave-copper-vault',name:'Hành Lang Mạch Đồng',theme:'cave',deepCave:true,seed:38273,
- obstacles:[{type:'caveSpire',x:6.7,y:9.1,r:1,size:2,variant:0},
-  {type:'caveSpire',x:12.9,y:4,r:1.15,size:2.3,variant:1},{type:'caveSpire',x:17.4,y:8.6,r:.9,size:1.8,variant:1},
-  {type:'caveWall',x:6.5,y:1.1,w:4.4,h:1.3},{type:'caveWall',x:9.7,y:9.6,w:4.7,h:1.1}],
- props:[{type:'caveCrystal',x:3,y:4,size:1.45,variant:1},{type:'caveCrystal',x:9.3,y:3.5,size:1.25,variant:0},
-  {type:'caveCrystal',x:15.6,y:10.8,size:1.55,variant:0}],
- cavePools:[{x:.9,y:1.2,w:4.1,h:1.6},{x:15.8,y:1,w:3.65,h:1.5}]
-};
+const FIELD_IDS={};
+function court(zone,id,name,theme,atlas,panel,width,height,obstacles,extras={}){
+ const sheet='field-'+atlas;
+ const frame={left:80,top:78,right:1174,bottom:572};
+ const {left,top,right,bottom}=frame;
+ for(const [x0,x1,y] of banks[atlas][panel]){
+  const start=Math.max(left,x0),end=Math.min(right,x1);
+  obstacles.push({type:'bank',baked:true,x:(start-left)*width/(right-left),y:0,
+   w:(end-start)*width/(right-left),h:(y-top)*height/(bottom-top)});
+ }
+ const textures=[sheet,'landscape-props','terrain-structures','props'];
+ if(obstacles.some(o=>['wagon','barrels','grain','rubble','wheel'].includes(o.type)))textures.push('frontier');
+ if(theme==='cave')textures.push('caveprops');
+ if(theme==='veyrath')textures.push('veyrath','ground','ridge','fields');
+ if(theme==='factory')textures.push('factory');
+ LAYOUTS[id]={id,name,theme,sheet,panel,frame,width,height,obstacles,textures,...extras};
+ (FIELD_IDS[zone]??=[]).push(id);
+}
+// A clear first approach to the wolves, then either flanking cover or a ford.
+court('irrowa','forest-clearing','Trảng Nắng','clearing','irrawa',0,26,18,[
+ oak(5,5.6,1),rock(11,4.5,1.15),oak(18,5.2),trunk(15,14.1,3.6),rock(21.5,11.5),rock(7,14.3,.8)
+]);
+court('irrowa','forest-brook','Lối Ven Suối','brook','irrawa',1,28,19,[
+ rock(7,5.3),trunk(12.7,5.9,4),rock(17.8,9.8,1.28),oak(10,15.1),rock(23,14.6),oak(22,5,1),rock(4,12)
+]);
+court('taxorr','taxorr-mire','Bến Đá Ngập','swamp','taxorr',0,28,19,[
+ snag(8,6.3),broken(14,9.9,3.4),rock(18,4.6),rock(10.6,13.6),trunk(20,14.1),snag(24,7.6)
+]);
+court('taxorr','taxorr-roots','Rễ Cây Chết','swamp','taxorr',1,26,18,[
+ trunk(8.3,8),snag(13.8,4.6),snag(12.2,13.1),rock(18.4,10.3,1.2),trunk(21.4,5.4),rock(5.1,14.5)
+]);
+court('bolspock','bolspock-barricade','Lũy Quân Y','war','bolspock',0,28,19,[
+ stakes(10.2,6.1,4.3),stakes(18,13.9,4.3),cart(20.1,5.4),casks(8,14),box('grain',15,9.8,2.1,1.1),snag(24,10.4)
+]);
+court('bolspock','bolspock-embers','Trại Tàn Tro','war','bolspock',1,30,20,[
+ cart(12,10.5),casks(16,10.4),snag(21,6),box('rubble',22,15.5,3,1.24),rock(6,5),trunk(8.6,15.7),casks(15,4.4)
+],{fires:[{x:22,y:15,r:.62},{x:8.3,y:15.35,r:.38}]});
+court('frontier','frontier-convoy','Đường Tiếp Tế','frontier','frontier',0,30,20,[
+ cart(10,6.6),cart(20.7,14.7),casks(13,7),box('grain',17.7,14.4,2.35,1.1),snag(24,5.7),rock(7,14),rock(16.4,4.5)
+]);
+court('frontier','frontier-breach','Cửa Lũy Vỡ','frontier','frontier',1,28,19,[
+ stakes(12.6,5.4,4),stakes(15.4,14.5,4),box('rubble',14,10.1,3.4,1.48),casks(7.7,8.6),snag(20.2,7.3),rock(23.8,13.6)
+],{fires:[{x:13.1,y:9.6,r:.45}]});
+court('mawles','mawles-meadow','Lối Hoa Xuân','mawles','mawles',0,26,18,[
+ oak(6.5,5.8,3),rock(13,5.1,1.3),rock(10.1,12.3,1.05),oak(17.5,14,3),rock(20.2,7.4),rock(5,14.9,.77)
+]);
+court('mawles','mawles-lotus','Ghềnh Sen Ngân Lưu','mawles','mawles',1,30,20,[
+ rock(10,8.2,1.3),rock(13.1,10.1,.94),rock(16.1,12.1,1.15),oak(21,6.3,3),trunk(22,15.7,3.6),oak(6,15,1),rock(16.6,4.6,.8)
+]);
+court('mawles-cave','cave-grotto','Hang Lam Thạch','cave','cave',0,26,18,[
+ shard(9,5.3,1.18,0),shard(17,13,1.3,0),rock(16,6.1),rock(7.7,11),shard(21.5,8.2,.86,0),rock(11.4,14.6)
+]);
+court('mawles-cave','cave-veins','Mạch Thạch Anh','cave','cave',1,28,19,[
+ shard(14,9.5,1.58,1),rock(11.6,9.3,.86),shard(6.1,5.9,1.1,1),rock(21,5),shard(21.5,14.7,1.16,1),rock(7,14.8,.85)
+]);
+court('mawles-cave-depths','cave-copper-vault','Hành Lang Mạch Đồng','cave','cave',0,30,20,[
+ rock(8,5),rock(12.3,5.8,1.1),shard(16,6.8,1.15,0),shard(13.5,14,1.25,0),rock(17.1,15.3,1.25),rock(21.5,15),rock(23.2,8.4,1.12)
+]);
+court('mawles-cave-depths','cave-amethyst','Khoang Tử Tinh','cave','cave',1,28,19,[
+ shard(9.5,9.5,1.36,1),shard(18.5,9.5,1.36,1),shard(14,4.7,1.14,1),shard(14,14.5,1.14,1),rock(6.6,14.6),rock(21.4,4.5)
+]);
+court('beast-vale','vale-fern-court','Sân Dương Xỉ','beast-vale','vale',0,28,19,[
+ oak(10.6,6),trunk(14.6,10.5,4.3),rock(19.5,13.3,1.25),oak(22.7,6,1),rock(8.4,14,.92),rock(5,7.3)
+]);
+court('beast-vale','vale-stone-pen','Đàn Tế Muôn Thú','beast-vale','vale',1,30,20,[
+ broken(11,6,3.6),broken(19,15.4,3.6),broken(19,6,2.5),broken(11,15.4,2.5),rock(6,10),rock(24,10),oak(15,17.1,1,3.9)
+]);
+court('veyrath','veyrath-fields','Bãi Tuốt Lúa','veyrath','veyrath',0,28,19,[
+ box('veyrathWagon',10.5,9.7,3,1.38),box('veyrathSacks',17,5,2.6,1.15),box('veyrathSacks',17,14.7,2,1.05),
+ snag(8,14.7),rock(21.4,8.6,1.07),rock(6.2,5.1)
+]);
+court('veyrath','veyrath-canal','Đường Ray Dẫn Nước','veyrath','veyrath',1,30,20,[
+ box('veyrathSluice',12.5,6.8,2.75,1.1),box('veyrathWagon',18,13.4,3,1.5),casks(22.5,6.3),trunk(9,14.2),rock(6,7.8),rock(24,15.6,1.1)
+]);
+court('abandoned-factory','mill-pumps','Trạm Bơm Hơi Nước','factory','mill',0,28,19,[
+ machine('Boiler',9.8,6.7),machine('Boiler',18.2,6.7),machine('Crates',14,13.3,4.1),casks(7.8,14),machine('Cabinet',21.4,14.8,2.3)
+]);
+court('abandoned-factory','mill-core','Sảnh Lõi Điện','factory','mill',1,26,18,[
+ machine('Tesla',13,10.3,2.65,2.15),machine('Crates',8.1,6,2.6),machine('Crates',18,14.5,2.6),machine('Cabinet',20,5.4),casks(6,13.7)
+]);
+court('abandoned-factory-depths','mill-wreckage','Xưởng Phân Rã','factory','mill',0,30,20,[
+ machine('Crates',11,6.3,4.3),machine('Boiler',11,11),machine('Crates',19,15.6,4.3),machine('Generator',19,10.9),casks(7.3,16),casks(22.5,5)
+]);
+court('abandoned-factory-depths','mill-blackout','Buồng Ngắt Mạch','factory','mill',1,28,19,[
+ machine('Cabinet',14,6.8,4.6),machine('Cabinet',14,14,4.6),machine('Tesla',7.8,10.2,2.15),machine('Tesla',20.2,10.2,2.15),casks(21.7,15.5),casks(6.3,4.5)
+]);
+court('abandoned-factory-control','mill-service','Gian Bảo Trì','factory','mill',0,28,19,[
+ machine('Crates',10.4,6.2),machine('Generator',14,10.6,4),machine('Crates',17.6,14.9),machine('Console',7.1,14.7),machine('Console',21,6.6)
+]);
+court('abandoned-factory-control','mill-command','Trung Tâm Điều Khiển','factory','mill',1,30,20,[
+ machine('Console',15,6,5.3),machine('Console',15,15.6,5.3),machine('Tesla',9.8,8.7,2.2),machine('Tesla',20.2,12.6,2.2),casks(22.6,5.4),casks(7.4,15.8)
+]);
+const {irrowa:FOREST_IDS,taxorr:SWAMP_IDS,bolspock:WAR_IDS,frontier:FRONTIER_IDS,mawles:MAWLES_IDS,
+ 'mawles-cave':CAVE_IDS,'beast-vale':VALE_IDS,veyrath:VEYRATH_IDS}=FIELD_IDS;
+
 const TOMB_HALL='tomb-hall',TOMB_SANCTUM='tomb-sanctum';
 LAYOUTS[TOMB_HALL]={id:TOMB_HALL,name:'Hành lang Hộ Mộ',theme:'tomb',seed:30523,
  obstacles:[{type:'pillar',x:6.9,y:4.7,r:.55},{type:'pillar',x:6.9,y:9.5,r:.55},
@@ -101,32 +133,13 @@ LAYOUTS[TOMB_SANCTUM]={id:TOMB_SANCTUM,name:'Điện Tattankhamun',theme:'tomb',
  obstacles:[{type:'pillar',x:4.3,y:2.4,r:.56},{type:'pillar',x:8.2,y:2.3,r:.56},
   {type:'pillar',x:16.8,y:2.4,r:.56},{type:'pillar',x:16.7,y:9.8,r:.56},
   {type:'wall',x:11.7,y:10,w:2.8,h:.55}]};
-LAYOUTS['vale-fern-court']={
- id:'vale-fern-court',name:'Sân Dương Xỉ',theme:'beast-vale',seed:53071,
- trails:[[[0,8],[6,6],[11,5.8],[15,5.9],[20,4.9]],[[5.7,12],[8,9.2],[11,5.8],[14,0]]],
- obstacles:[{x:7.6,y:3,r:.65,type:'tree'},{x:11.2,y:9.4,r:.62,type:'rock'},{x:17.3,y:2.3,r:.64,type:'tree'},{x:4.7,y:10.45,r:.44,type:'rock'}]
-};
-LAYOUTS['vale-stone-pen']={
- id:'vale-stone-pen',name:'Khoảnh Đá Canh Thú',theme:'beast-vale',seed:54843,
- trails:[[[0,6],[4,6.4],[9.8,6.9],[14.2,6.1],[20,7.35]],[[6.4,1],[7,5.8],[9.8,6.9],[12.1,11.9]]],
- obstacles:[{x:8,y:2.6,w:3,h:.7,type:'ruin'},{x:8.9,y:9.1,w:2.15,h:.65,type:'ruin'},{x:14,y:2.6,r:.56,type:'rock'},{x:16.7,y:10.1,r:.63,type:'tree'}]
-};
-const VEYRATH_IDS=['veyrath-fields','veyrath-canal'];
-LAYOUTS['veyrath-fields']={id:'veyrath-fields',name:'Đường Gặt Veyrath',theme:'veyrath',seed:64013,obstacles:[{x:7,y:2.2,w:1.5,h:.7,type:'veyrathWagon',size:2.6},{x:12.6,y:9.5,w:1.1,h:.6,type:'veyrathSacks',size:1.5},{x:17.6,y:2.4,r:.5,type:'veyrathTree',size:2.8},{x:3,y:9.8,r:.45,type:'veyrathTree',size:2.6},{x:10.5,y:2.1,r:.4,type:'rock'}]};
-LAYOUTS['veyrath-canal']={id:'veyrath-canal',name:'Sân Trạm Dẫn Nước',theme:'veyrath',seed:67241,obstacles:[{x:6.7,y:2.5,w:2.1,h:.6,type:'veyrathAqueduct',size:2.8},{x:13.2,y:9.4,w:1.4,h:.7,type:'veyrathSluice',size:2.3},{x:16.7,y:2.5,r:.4,type:'rock'},{x:3.2,y:9.8,w:1,h:.5,type:'veyrathSacks',size:1.4}]};
-const FACTORY_IDS=['factory-pumps','factory-core'];
+// Legacy industrial rooms belong to the sewer dungeon.
 LAYOUTS['factory-pumps']={id:'factory-pumps',name:'Gian Bơm Áp Lực',theme:'factory',seed:43101,obstacles:[{x:6.3,y:2.3,w:2.4,h:1,type:'factoryBoiler',size:3},{x:12.8,y:9.5,w:2.2,h:.9,type:'factoryBoiler',size:2.8},{x:17,y:3,w:1.4,h:.7,type:'factoryCabinet',size:2},{x:3,y:9.7,w:1.5,h:.6,type:'factoryCrates',size:2}],props:[]};
 LAYOUTS['factory-core']={id:'factory-core',name:'Sảnh Lõi Điện',theme:'factory',seed:46201,obstacles:[{x:8.5,y:2.1,w:1.6,h:1,type:'factoryTesla',size:2.7},{x:12.5,y:9.8,w:2.6,h:1,type:'factoryGenerator',size:3.3},{x:16.5,y:2.4,w:2,h:.7,type:'factoryConsole',size:2.7},{x:3,y:9.2,w:1.4,h:.7,type:'factoryCrates',size:2}],props:[]};
-const FACTORY_CONTROL_IDS=['factory-control-command','factory-control-service'];
 LAYOUTS['factory-control-command']={id:'factory-control-command',name:'Phòng Điều Khiển Chính',theme:'factory',factoryDepths:true,factoryControl:true,seed:55917,obstacles:[{x:6,y:1.7,w:3.3,h:1.1,type:'factoryConsole'},{x:11.2,y:1.7,w:3.3,h:1.1,type:'factoryConsole'},{x:17.2,y:2.8,w:1,h:2.1,type:'factoryCabinet'},{x:6,y:9.8,w:2.2,h:1,type:'factoryCrates'}],props:[]};
-LAYOUTS['factory-control-service']={id:'factory-control-service',name:'Gian Bảo Trì Tối',theme:'factory',factoryDepths:true,factoryControl:true,seed:57631,obstacles:[{x:7,y:2,w:2.5,h:1.3,type:'factoryGenerator'},{x:12.2,y:9.3,w:2.4,h:1.5,type:'factoryPipes'},{x:16.8,y:2.5,w:1.7,h:1.3,type:'factoryConsole'},{x:3,y:9.2,w:2,h:1.4,type:'factoryCrates'}],props:[]};
-const FACTORY_DEPTHS_IDS=['factory-depths-wreckage','factory-depths-blackout'];
 LAYOUTS['factory-depths-wreckage']={id:'factory-depths-wreckage',name:'Xưởng Phân Rã',theme:'factory',factoryDepths:true,seed:49511,obstacles:[{x:6.2,y:2,w:2.2,h:1.3,type:'factoryPipes'},{x:13,y:9.2,w:2.4,h:1.6,type:'factoryCabinet'},{x:16.5,y:2.3,w:2,h:1.3,type:'factoryGenerator'},{x:3,y:9.3,w:1.8,h:1.3,type:'factoryCrates'}],props:[]};
 LAYOUTS['factory-depths-blackout']={id:'factory-depths-blackout',name:'Phòng Điện Tắt',theme:'factory',factoryDepths:true,seed:52631,obstacles:[{x:8.2,y:2,w:2.1,h:1.4,type:'factoryCabinet'},{x:12.5,y:9.3,w:2.5,h:1.5,type:'factoryGenerator'},{x:17,y:2.4,w:1.6,h:1.2,type:'factoryPipes'},{x:3,y:9.2,w:2,h:1.4,type:'factoryCrates'}],props:[]};
-const VALE_IDS=['vale-fern-court','vale-stone-pen'];
 LAYOUTS['ranked-court']={id:'ranked-court',name:'Đấu trường Tebacia',theme:'ruins',seed:48177,obstacles:[{x:10,y:2.2,r:.52,type:'pillar'},{x:10,y:9.8,r:.52,type:'pillar'}]};
-const FRONTIER_IDS=Object.keys(LAYOUTS).filter(id=>LAYOUTS[id].theme==='frontier');
-const FOREST_IDS=Object.keys(LAYOUTS).filter(id=>id!=='ranked-court'&&!['swamp','war','frontier','mawles','cave','tomb','beast-vale','veyrath','factory'].includes(LAYOUTS[id].theme)),SWAMP_IDS=Object.keys(LAYOUTS).filter(id=>LAYOUTS[id].theme==='swamp'),WAR_IDS=Object.keys(LAYOUTS).filter(id=>LAYOUTS[id].theme==='war');
 LAYOUTS['orven-court']={id:'orven-court',name:'Đài Hải Đăng',theme:'east-coast',seed:6565,obstacles:[],props:[],fires:[]};
 LAYOUTS['south-court']={id:'south-court',name:'Bãi cỏ Lôi Tháp',theme:'south-outskirts',seed:7076,obstacles:[],props:[],fires:[]};
 LAYOUTS['stone-court']={...LAYOUTS['south-court'],id:'stone-court',name:'Mạch đá hổ phách',obstacles:[
@@ -137,8 +150,10 @@ LAYOUTS['stone-court']={...LAYOUTS['south-court'],id:'stone-court',name:'Mạch 
 LAYOUTS['coast-strand']={id:'coast-strand',name:'Bãi triều',theme:'east-coast',seed:6569,obstacles:[{x:6,y:3,r:.61,type:'rock'},{x:12,y:9,r:.65,type:'rock'}],props:[],fires:[]};
 LAYOUTS['west-road']={id:'west-road',name:'Đường xe lương',theme:'west-relay',seed:6064,obstacles:[{x:6,y:3,r:.65,type:'rock'},{x:13,y:8.5,w:2,h:.65,type:'log'}],props:[],fires:[]};
 function get(id){const layout=LAYOUTS[id]||LAYOUTS[DEFAULT];return {...layout,...(layout.road?{road:layout.road.map(p=>({...p}))}:{}),obstacles:layout.obstacles.map(o=>({...o})),fires:(layout.fires||[]).map(f=>({...f})),props:(layout.props||[]).map(p=>({...p}))};}
-// Artwork stays in its original 20 × 12 frame. Only collision and actor positions use the larger floor.
+// Exploration layouts are already at battle scale. Dungeons and special
+// encounters keep their authored projection and boss scaling.
 function battleFloor(layout,boss){
+ if(layout.sheet)return {k:1,width:layout.width,height:layout.height,obstacles:layout.obstacles};
  if(layout.theme==="tower")return {k:1,width:32,height:24,obstacles:[]};
  const circle=layout.id==='orven-court',k=circle?root.RemnantOrven.scale:boss?root.RemnantWorld.BOSS_SCALE:1;
  const obstacles=k===1?layout.obstacles:layout.obstacles.map(o=>{
@@ -148,7 +163,20 @@ function battleFloor(layout,boss){
  });
  return {k,width:circle?root.RemnantOrven.center.x*2:20*k,height:(circle?16:12)*k,obstacles};
 }
-function placeUnits(list,width,height,step,spacing,open,arenaId,desired=1.1){
+function depth(o){return o.y+(o.h||0);}
+// Leave room for the sprite and health bar on the first frame. Movement still
+// tests only the footprint, so players can walk behind branches and machinery.
+function clearSpawn(layout,p){
+ return !layout.obstacles.some(o=>{
+  if(o.baked)return false;
+  const radius=o.r||o.w/2,reach=o.height||o.size||(o.type==='deadTree'?3.5:o.h?o.h+1.25:radius*1.45);
+  const dy=depth(o)-p.y;
+  return dy>=-.85&&dy<=reach+.35&&Math.abs(p.x-o.x-(o.w||0)/2)<Math.max(radius,reach*.46)+.72;
+ });
+}
+function placeUnits(list,width,height,step,spacing,terrainFree,arenaId,desired=1.1){
+ const layout=LAYOUTS[arenaId];
+ const open=layout?.sheet?p=>terrainFree(p)&&clearSpawn(layout,p):terrainFree;
  const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
  const occupied=[],displaced=[];
  // Preserve authored positions that already work before relocating any blocked unit.
@@ -172,7 +200,12 @@ function placeUnits(list,width,height,step,spacing,open,arenaId,desired=1.1){
   occupied.push(unit);
  }
 }
-function bossSpawn(circle,seat,companion=false,enemy=false){
+function bossSpawn(circle,seat,companion=false,enemy=false,layout){
+ if(layout?.sheet){
+  const {width:w,height:h}=layout;
+  if(enemy)return {x:w-[3,5.6,5.6,3,3][seat],y:h/2+[0,-3,3,-6,6][seat]};
+  return {x:companion?2.3:5.1,y:h/2+[0,-3,3,-6,6][seat]};
+ }
  const k=circle?root.RemnantOrven.scale:root.RemnantWorld.BOSS_SCALE;
  if(circle){
   const offset=[0,-1,1,-2,2][seat];
@@ -187,7 +220,14 @@ function blocksPoint(obstacles,p,padding=0){
   p.x>o.x-padding&&p.x<o.x+o.w+padding&&p.y>o.y-padding&&p.y<o.y+o.h+padding);
 }
 function choose(random=Math.random){const n=Number(random());return FOREST_IDS[Math.floor(Math.max(0,Math.min(.999999,Number.isFinite(n)?n:0))*FOREST_IDS.length)];}
-function chooseForZone(zoneId,random=Math.random){if(zoneId==='south-outskirts')return 'south-court';if(zoneId==='east-coast')return 'coast-strand';if(zoneId==='west-relay')return 'west-road';if(zoneId==='abandoned-factory-control')return FACTORY_CONTROL_IDS[root.RemnantRules.rollInt(0,FACTORY_CONTROL_IDS.length-1,random)];if(zoneId==='abandoned-factory-depths')return FACTORY_DEPTHS_IDS[root.RemnantRules.rollInt(0,FACTORY_DEPTHS_IDS.length-1,random)];if(zoneId==='abandoned-factory')return FACTORY_IDS[root.RemnantRules.rollInt(0,FACTORY_IDS.length-1,random)];if(zoneId==='veyrath')return VEYRATH_IDS[root.RemnantRules.rollInt(0,VEYRATH_IDS.length-1,random)];if(zoneId==='lake-tomb'||zoneId==='dungeon-30-4-lake-tomb')return TOMB_HALL;if(zoneId==='beast-vale')return VALE_IDS[root.RemnantRules.rollInt(0,VALE_IDS.length-1,random)];if(zoneId==='mawles-cave-depths')return DEEP_CAVE_IDS[root.RemnantRules.rollInt(0,DEEP_CAVE_IDS.length-1,random)];if(zoneId==='mawles-cave')return CAVE_IDS[root.RemnantRules.rollInt(0,CAVE_IDS.length-1,random)];if(zoneId==='mawles')return MAWLES_IDS[root.RemnantRules.rollInt(0,MAWLES_IDS.length-1,random)];if(zoneId==='frontier')return FRONTIER_IDS[root.RemnantRules.rollInt(0,FRONTIER_IDS.length-1,random)];if(zoneId==='bolspock')return WAR_IDS[root.RemnantRules.rollInt(0,WAR_IDS.length-1,random)];if(zoneId!=='taxorr')return zoneId==='irrowa'?choose(random):DEFAULT;return SWAMP_IDS[root.RemnantRules.rollInt(0,SWAMP_IDS.length-1,random)];}
+function chooseForZone(zoneId,random=Math.random){
+ if(zoneId==='south-outskirts')return 'south-court';
+ if(zoneId==='east-coast')return 'coast-strand';
+ if(zoneId==='west-relay')return 'west-road';
+ if(zoneId==='lake-tomb'||zoneId==='dungeon-30-4-lake-tomb')return TOMB_HALL;
+ const ids=FIELD_IDS[zoneId];
+ return ids?ids[root.RemnantRules.rollInt(0,ids.length-1,random)]:DEFAULT;
+}
 function oval(g,x,y,rx,ry,color){g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill();}
 // Shared creature art in map metres and arena pixels, without UI or hit geometry.
 function drawCreature(g,species,x,y,size=1,time=0,boss=false){
@@ -204,5 +244,5 @@ function drawDeadTree(g,x,y,size=1,fallen=false){g.save();g.translate(x,y);g.sca
 function drawBoulder(g,x,y,size=1,r=.6){g.save();g.translate(x,y);g.scale(size,size);oval(g,.12,.13,r+.25,r*.38,'#10171870');g.fillStyle='#686e69';g.beginPath();g.moveTo(-r,.12);g.lineTo(-r*.7,-r*.7);g.lineTo(r*.35,-r*1.1);g.lineTo(r,-r*.35);g.lineTo(r*.85,.2);g.closePath();g.fill();g.fillStyle='#93978a';g.beginPath();g.moveTo(-r*.7,-r*.7);g.lineTo(r*.35,-r*1.1);g.lineTo(r*.15,-r*.15);g.closePath();g.fill();g.restore();}
 function drawWoundedIvan(g,x,y,size=1){g.save();g.translate(x,y);g.scale(size,size);oval(g,-.02,.15,.55,.19,'#10191799');g.strokeStyle='#343e35';g.lineWidth=.16;g.lineCap='round';g.beginPath();g.moveTo(.06,-.1);g.lineTo(-.33,-.04);g.lineTo(-.52,.16);g.moveTo(.1,-.09);g.lineTo(-.03,.13);g.lineTo(.18,.22);g.stroke();g.fillStyle='#7a8672';g.beginPath();g.moveTo(-.16,-.17);g.lineTo(-.02,-.78);g.lineTo(.32,-.78);g.lineTo(.29,-.14);g.closePath();g.fill();g.fillStyle='#8c4842';g.fillRect(-.02,-.42,.2,.17);g.strokeStyle='#c6ac89';g.lineWidth=.11;g.beginPath();g.moveTo(.28,-.64);g.lineTo(.31,-.39);g.lineTo(.02,-.37);g.moveTo(-.06,-.62);g.lineTo(-.33,-.28);g.lineTo(-.35,.04);g.stroke();oval(g,.01,-.37,.09,.065,'#d0b793');oval(g,.19,-.98,.18,.21,'#c7b18c');g.fillStyle='#929b80';g.fillRect(-.01,-1.18,.41,.12);g.fillStyle='#d6bc7a';g.fillRect(.15,-1.16,.06,.07);g.restore();}
 function drawWarFire(g,x,y,size=1,time=0){if(root.RemnantWorldArt?.fire(g,x,y,size,time))return;g.save();g.translate(x,y);g.scale(size,size);oval(g,0,.06,1.1,.52,'#161817b0');oval(g,0,-.02,.83,.34,'#803f244c');for(let i=0;i<3;i++){const xx=(i-1)*.32,w=.25+.04*Math.sin(time/180+i),h=.9+.2*Math.sin(time/130+i*2);g.fillStyle=i===1?'#ffb047':'#ed6c2c';g.beginPath();g.moveTo(xx-w,.03);g.quadraticCurveTo(xx-w*.6,-h*.5,xx+.1*Math.sin(time/180+i),-h);g.quadraticCurveTo(xx+w*.7,-h*.5,xx+w,.03);g.closePath();g.fill();g.fillStyle='#ffe1a0';g.beginPath();g.moveTo(xx-w*.5,.02);g.quadraticCurveTo(xx,-h*.8,xx+w*.45,.02);g.fill();}for(let i=0;i<3;i++){const t=((time/2500+i*.3)%1),xx=Math.sin(i+time/1200)*.15;oval(g,xx,-1-t*1.4,.3+t*.2,.22+t*.1,`rgba(31,30,35,${.3*(1-t)})`);}g.restore();}
-root.RemnantArenas={placeUnits,battleFloor,bossSpawn,VEYRATH_IDS,VALE_IDS,TOMB_SANCTUM,MAWLES_IDS,CAVE_IDS,DEFAULT,LAYOUTS,FOREST_IDS,SWAMP_IDS,WAR_IDS,FRONTIER_IDS,get,blocksPoint,choose,chooseForZone,drawCreature,drawDeadTree,drawBoulder,drawWoundedIvan,drawWarFire};
+root.RemnantArenas={FIELD_IDS,depth,clearSpawn,placeUnits,battleFloor,bossSpawn,VEYRATH_IDS,VALE_IDS,TOMB_SANCTUM,MAWLES_IDS,CAVE_IDS,DEFAULT,LAYOUTS,FOREST_IDS,SWAMP_IDS,WAR_IDS,FRONTIER_IDS,get,blocksPoint,choose,chooseForZone,drawCreature,drawDeadTree,drawBoulder,drawWoundedIvan,drawWarFire};
 })(globalThis);

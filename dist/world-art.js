@@ -234,6 +234,30 @@ function courtEdge(g,layout){
  }
 }
 // Keep the painted floor, cutting away the distant horizon and non-playable scenery.
+// Project the painted apron beyond the movement bounds. Only compositing and
+// edge shading run here, once per loaded court. Solids are sorted with actors.
+function fieldGround(g,layout,m,w,h){
+ const atlas=image(layout.sheet),{left,top,right,bottom}=layout.frame;
+ const W=g.canvas.width,H=g.canvas.height;
+ g.fillStyle='#07140f';g.fillRect(0,0,W,H);
+ if(!atlas)return false;
+ const sw=atlas.naturalWidth,sh=atlas.naturalHeight/2;
+ const sx=w/(right-left),sy=h/(bottom-top);
+ const x=m-left*sx,y=m-top*sy,dw=1254*sx,dh=627*sy;
+ g.imageSmoothingQuality='high';
+ g.drawImage(atlas,0,layout.panel*sh+2,sw,sh-4,x,y,dw,dh);
+ const shade=g.createRadialGradient(W*.5,H*.5,0,W*.5,H*.5,w*.62);
+ shade.addColorStop(0,'#07131217');shade.addColorStop(.68,'#06171122');shade.addColorStop(1,'#050e104d');
+ g.fillStyle=shade;g.fillRect(0,0,W,H);
+ // Match the fade to the physical extent of each painted margin, even during panning.
+ for(const [px,py,dx,dy] of [[m,0,-left*sx,0],[m+w,0,(1254-right)*sx,0],[0,m,0,-top*sy],[0,m+h,0,(627-bottom)*sy]]){
+  const grad=g.createLinearGradient(px-dx*.45,py-dy*.45,px+dx,py+dy);
+  grad.addColorStop(0,'#03060500');grad.addColorStop(.32,'#03060536');
+  grad.addColorStop(.7,'#03060594');grad.addColorStop(1,'#030605');
+  g.fillStyle=grad;g.fillRect(0,0,W,H);
+ }
+ return true;
+}
 function landscapeArena(g,layout,S){
  if(layout.id==='orven-court')return root.RemnantOrven.floor(g,S);
  if(layout.theme==='east-coast'||layout.theme==='south-outskirts'){
@@ -1254,5 +1278,5 @@ function minimap(zone){if(zone.backdropKey||zone.id==='west-relay'){
  }
  return mapPreviews.get(im);
 }if(!ready()||zone.id==='frontier'&&(!image('frontier')||!image('garrison')))return null;if(mapPreviews.has(zone))return mapPreviews.get(zone);const d=root.RemnantWorld.dimensions(zone),S=12,c=root.document.createElement('canvas');c.width=Math.round(d.width*S);c.height=Math.round(d.height*S);const g=c.getContext('2d');g.fillStyle='#293d32';g.fillRect(0,0,c.width,c.height);const bounds={x:0,y:0,w:c.width,h:c.height};if(zone.tomb){const background=tombBackdrop(zone);if(!background)return null;g.drawImage(background,0,0,c.width,c.height);}else if(zone.cave){if(!caveReady())return null;caveScenery(g,bounds,zone.obstacles.filter(o=>o.type==='cavePool'),zone,S);}else{const background=outdoorBackdrop(zone);if(background)g.drawImage(background,0,0,c.width,c.height);else{if(!terrain(g,zone.id,bounds,S))return null;frontierGround(g,zone,S);}for(const p of zone.props||[])frontierProp(g,p,S);for(const o of [...zone.obstacles].sort((a,b)=>a.y+(a.h||0)-b.y-(b.h||0)))obstacle(g,o,{S,zoneId:zone.id});}let url=null;try{url=c.toDataURL('image/png');}catch{/* Some file:// browsers disallow canvas readback; use the existing vector minimap. */}mapPreviews.set(zone,url);return url;}
-root.RemnantWorldArt={wildWater,bolspockLights,structure,image,westBackdrop:()=>image('world-west'),landscapeBackdrop,landscapeArena,sceneryOpacity,livestockPose,LIVESTOCK_LOOP,wetPatch,timberBridge,dirtRoad,canalSurface,cubicRoad,outdoorBackdrop,arragonaProp,tombGround,tombBackdrop,caveGround,grottoMotion,caveReady,valleyFalls,arenaMotion,mawlesArenaGround,MAWLES_FLOW_MS,meadowProp,mawlesMotion,ATLAS,GROUND,RESOURCE,RESOURCE_ART,image,ready,minimap,bitmap,terrain,frontierGround,frontierProp,frontierObstacleOpacity,FRONTIER_PROPS,obstacle,resource,arena,fire,atmosphere};
+root.RemnantWorldArt={fieldGround,wildWater,bolspockLights,structure,image,westBackdrop:()=>image('world-west'),landscapeBackdrop,landscapeArena,sceneryOpacity,livestockPose,LIVESTOCK_LOOP,wetPatch,timberBridge,dirtRoad,canalSurface,cubicRoad,outdoorBackdrop,arragonaProp,tombGround,tombBackdrop,caveGround,grottoMotion,caveReady,valleyFalls,arenaMotion,mawlesArenaGround,MAWLES_FLOW_MS,meadowProp,mawlesMotion,ATLAS,GROUND,RESOURCE,RESOURCE_ART,image,ready,minimap,bitmap,terrain,frontierGround,frontierProp,frontierObstacleOpacity,FRONTIER_PROPS,obstacle,resource,arena,fire,atmosphere};
 })(globalThis);
