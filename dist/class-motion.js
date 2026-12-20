@@ -147,7 +147,7 @@ function strideImage(source,model,n,view){
   function cut(image,points){
    g.beginPath();
    for(let j=0;j<points.length;j+=2)g.lineTo(points[j],points[j+1]);
-   g.closePath();g.clip();g.drawImage(image,0,0);
+   g.closePath();g.clip();g.drawImage(image,-160*(rig.cell??0),0);
   }
   function limb(image,points,[a,b,c,d],x,y,u,v){
    const scale=Math.hypot(u-x,v-y)/Math.hypot(c-a,d-b);
@@ -179,7 +179,7 @@ function articulatedPose(def,u,now,name,cast,still,offset){
   reach:.6*s,twist:0,nod:-.86*s,trail:r.cloth*2.1*Math.sin(phase-.8)};
  let a=0,b=0,mix=0,fall=null,strideStrip=null;
  function keys(t,width){
-  const track=times[name],seq=clips[name==='down'?'hit':name].frames;
+  const track=r.times?.[name]??times[name],seq=clips[name==='down'?'hit':name].frames;
   let i=0;
   while(i<track.length-2&&t>track[i+1])i++;
   a=seq[i];b=seq[i+1]??0;
@@ -213,7 +213,7 @@ function articulatedPose(def,u,now,name,cast,still,offset){
   const age=now-cast.start,release=cast.release??cast.duration*.3,flight=cast.flight??cast.duration*.45;
   const t=age<release?age/release:age<release+flight?1+(age-release)/flight:2+clamp((age-release-flight)/Math.max(1,cast.duration-release-flight));
   pack.castPose({p,r,cast,name,age,t,keys,u});
- }else if(name==='idle'&&!still){b=1;mix=.5-.5*Math.cos(phase);}
+ }else if(name==='idle'&&!still&&!pack.steadyIdle){b=1;mix=.5-.5*Math.cos(phase);}
  if(!still)pack.adjustPose?.(p,name,phase,r);
  const sheet=i=>model.views[view].clips[bankNames[Math.floor(i/6)]].sheet;
  const blend=a!==b&&mix>0?{sheet:sheet(b),frame:b%6,mix}:{mix:0};

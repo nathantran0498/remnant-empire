@@ -1,6 +1,6 @@
 # Remnant of the Empire — Đế Chế Hoang Tàn
 
-Game RPG chiến thuật theo lượt · **version 1.5.263 build 16/12/2026**
+Game RPG chiến thuật theo lượt · **version 1.7.354 build 20/12/2026**
 
 ## Chơi trên web
 

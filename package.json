@@ -1,7 +1,7 @@
 {
   "name": "remnant-of-the-empire",
-  "version": "1.5.263",
-  "buildDate": "16/12/2026",
+  "version": "1.7.354",
+  "buildDate": "20/12/2026",
   "private": true,
   "type": "module",
   "scripts": {

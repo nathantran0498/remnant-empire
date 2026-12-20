@@ -19,7 +19,7 @@ function checkFX(skill,unit){
  const tag=(unit.companionId||unit.classId)+' / '+skill.id;
  const fx=V.describe(skill,unit);
  assert(fx.style&&fx.color,tag+' missing style or colour');
- for(const k of ['range','radius','width','angle','shape']){
+ for(const k of ['range','length','radius','width','angle','shape']){
   if(skill[k]!=null)assert.equal(fx[k],skill[k],tag+' '+k);
  }
  if(skill.radius||skill.shape)assert(fx.area&&fx.ground,tag+' needs a projected area');
@@ -76,6 +76,46 @@ for(const [classId,cls] of Object.entries(R.CLASSES)){
  };
  check(R.basicAttack(classId));
  for(const node of cls.skills)if(node.activation==='active')for(let r=1;r<=5;r++)check({...node,...node.at(r)});
+}
+// Exercise the real Warlock pose sampler, including the last step before wrap.
+for(const gender of ['male','female'])for(const fxRear of [false,true]){
+ const actor={classId:'Warlock',gender,fxRear,hp:100,statuses:{}};
+ const {model,pack,view}=ClassMotion.forUnit(actor);
+ const moving={...actor,walk:1};
+ const stride=new Set();
+ const tag='Warlock '+gender+' '+view;
+ for(let i=0;i<24;i++){
+  const pose=ClassMotion.sample({...moving,fxStride:(i+.01)/24/model.pace},1100);
+  assert.equal(pose.name,'walk');
+  assert.ok(ClassMotion.joints(pose.body).every(Number.isFinite));
+  stride.add(pose.frame*4+pose.strideStrip);
+ }
+ assert.equal(stride.size,24,tag);
+ const at=(p,now=1000)=>ClassMotion.sample({...actor,...p},now);
+ assert.equal(at({walk:1,fxMoveStart:1000}).blend.mix,1);
+ assert.equal(at({fxMoveStop:1000},1140).name,'idle');
+ assert.equal(at({walk:1,fxForcedMove:true}).name,'idle');
+ assert.equal(at({statuses:{freeze:1}}).body,null);
+ assert.equal(at({statuses:{stun:1}}).name,'stun');
+ assert.equal(at({hit:990}).name,'hit');
+ assert.equal(at({hp:0,hit:500}).name,'down');
+ assert.ok(at({hp:0,hit:500}).fall.angle<0);
+ assert.equal(ClassMotion.sample(moving,1100,{still:true}).body,null);
+ assert.equal(at({}).blend.mix,0);
+ assert.notEqual(at({}).body.rise,at({},1300).body.rise);
+ for(const [id,clip] of Object.entries(pack.skills)){
+  const sampleCast=(speed,t)=>at({fxCast:{skillId:id,start:1000,release:240/speed,flight:420/speed,duration:820/speed}},1000+t/speed);
+  for(const t of [0,120,240,450,660,819]){
+   const slow=sampleCast(1,t),fast=sampleCast(2,t);
+   assert.equal(slow.name,clip,tag+' '+id);
+   assert.equal(slow.frame,fast.frame);
+   assert.equal(slow.blend.mix,fast.blend.mix);
+   assert.ok(ClassMotion.joints(slow.body).every(Number.isFinite));
+   poses++;
+  }
+ }
+ const strike=at({fxCast:{skillId:'warlock-soulreaper',start:760,release:240,flight:420,duration:820}});
+ assert.equal(strike.blend.mix===1?strike.blend.frame:strike.frame,gender==='male'?4:3);
 }
 function sample(unit,patch,time){
  const f=Art.layout({...unit,...patch},0,0,80,time);

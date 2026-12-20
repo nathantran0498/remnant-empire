@@ -5810,7 +5810,7 @@ function drawChoice(g,unit,skill,pending,hover,S,ctx){if(!skill?.psychicKit)retu
   g.strokeStyle=color+'ed';g.fillStyle=color+'24';
   circle(origin,radius);
  }
-}else if(skill.psychicWard)circle(a,2);else if(skill.psychicConfluence||skill.psychicDash){const c=skill.psychicDash&&p?dashPlan(unit,skill,p,ctx):null,from=skill.psychicDash?a:unit,to=c?.point||a;if(from&&to){g.save();g.translate(from.x*S,from.y*S);g.rotate(Math.atan2(to.y-from.y,to.x-from.x));g.beginPath();g.rect(0,-S/2,distance(from,to)*S,S);g.fill();g.stroke();g.restore();if(c)circle(to,.2);}if(skill.psychicDash)circle(a,skill.range);}else{if(skill.range)circle(origin,skill.range);if(skill.shape==='cone'&&origin&&p){g.save();g.translate(origin.x*S,origin.y*S);g.rotate(Math.atan2(p.y-origin.y,p.x-origin.x));g.beginPath();g.moveTo(0,0);g.arc(0,0,skill.range*S,-skill.angle/2,skill.angle/2);g.closePath();g.fill();g.stroke();g.restore();}}g.restore();return true;}
+}else if(skill.psychicWard)circle(a,skill.psychicWard.radius);else if(skill.psychicConfluence||skill.psychicDash){const c=skill.psychicDash&&p?dashPlan(unit,skill,p,ctx):null,from=skill.psychicDash?a:unit,to=c?.point||a;if(from&&to){g.save();g.translate(from.x*S,from.y*S);g.rotate(Math.atan2(to.y-from.y,to.x-from.x));g.beginPath();g.rect(0,-S/2,distance(from,to)*S,S);g.fill();g.stroke();g.restore();if(c)circle(to,.2);}if(skill.psychicDash)circle(a,skill.range);}else{if(skill.range)circle(origin,skill.range);if(skill.shape==='cone'&&origin&&p){g.save();g.translate(origin.x*S,origin.y*S);g.rotate(Math.atan2(p.y-origin.y,p.x-origin.x));g.beginPath();g.moveTo(0,0);g.arc(0,0,(skill.length||skill.range)*S,-skill.angle/2,skill.angle/2);g.closePath();g.fill();g.stroke();g.restore();}}g.restore();return true;}
 function draw(g,units,now,S,controlled,skill,pending,ctx,floorY=1){
  const V=root.RemnantVFX;
  for(const u of units){
@@ -6710,6 +6710,13 @@ root.RemnantCaster={D,syncEnergy,twins,healed,fields,touch,blocksSight,sequenceC
     if(!activeAnchor||hidden(activeAnchor))return hideTooltip();
     const rect=activeAnchor.getBoundingClientRect(),width=Math.min(activeAnchor.dataset.tooltipStyle==='item'?330:340,innerWidth-24);tooltip.style.width=width+'px';
     const height=Math.min(tooltip.offsetHeight||180,innerHeight-24),below=rect.bottom+10+height<=innerHeight-12;
+    // Keep the portrait and both sets of combat resources clear on wide layouts.
+    if(activeAnchor.dataset.tooltipStyle==='combat'&&rect.left>=width+24){
+      tooltip.dataset.placement='left';
+      tooltip.style.left=(rect.left-width-12)+'px';
+      tooltip.style.top=Math.max(12,Math.min(rect.top,innerHeight-height-12))+'px';
+      return;
+    }
     // Keep the navigation row reachable while inspecting a skill or a drop.
     const book=activeAnchor.closest('#bestiary');
     if(book){
@@ -6814,6 +6821,7 @@ root.RemnantCaster={D,syncEnergy,twins,healed,fields,touch,blocksSight,sequenceC
     const anchors={'effect-bubble':'[data-effect]'};
     for(const [id,selector] of Object.entries(anchors))if(!$('#'+id).hidden&&!$('#'+id).contains(event.target)&&!event.target.closest(selector))surfaces.get(id)?.();
     const anchor=tooltipAnchor(event.target);
+    if(anchor?.dataset.tooltipStyle==='combat'){showTooltip(anchor,lastPointer!=='mouse');return;}
     if(anchor&&!anchor.matches('button:not(:disabled)')&&(lastPointer==='touch'||anchor.matches('[data-tooltip-static],.skill-slot'))){showTooltip(anchor,true);return;}
     hideTooltip();
   });
@@ -7314,12 +7322,14 @@ root.RemnantParty={scales,extraGuards,reinforce,bossEncounter,scaleStats,create,
       friends:'M8 12A4 4 0 1 0 8 4A4 4 0 1 0 8 12ZM2 20V18Q3 14 8 14Q13 14 14 18V20ZM15 5A3.5 3.5 0 1 1 15 12M16 14Q22 14 22 20H17',
       ranked:'M3 2L7 3L19 16L16 19L3 6ZM13 19L19 13M18 18L22 22M20 22L22 20M14 8L18 3L22 2L21 6L17 11M10 16L7 19L4 16L8 12M4 13L11 20M6 18L2 22M2 20L4 22'
     };
+    const keys={character:'I',inventory:'B',skills:'K',companions:'C',quests:'J',friends:'F',ranked:'Q'};
     const labels={character:'Nhân vật',companions:'Đồng Hành',skills:'Kỹ năng',inventory:'Túi đồ',quests:'Nhiệm vụ',friends:'Bạn Bè',ranked:'Đấu trường'};
     $('.nav-pages [data-view="quests"]').insertAdjacentHTML('afterend','<button type="button" data-view="friends"><b id="friend-ribbon" hidden></b></button>');
     document.querySelectorAll('.nav-pages [data-view]').forEach(button=>{
       const id=button.dataset.view,badge=button.querySelector('b');
       button.setAttribute('aria-label',labels[id]);
-      button.innerHTML=`<span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[id]}"/></svg></span><span class="nav-label">${labels[id]}</span><i aria-hidden="true"></i>`;
+      button.setAttribute('aria-keyshortcuts',keys[id]);
+      button.innerHTML=`<span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[id]}"/></svg></span><span class="nav-label">${labels[id]}</span>`;
       if(badge)button.append(badge);
     });
   }
@@ -7394,7 +7404,16 @@ root.RemnantParty={scales,extraGuards,reinforce,bossEncounter,scaleStats,create,
     const profile=()=>bridge.profile();
     const itemName=item=>`<span class="rarity-name" style="--rarity:${rarityOf(item).color}">${esc(item.name)}</span>`;
     function identity(){const p=profile(),cls=R.CLASSES[p.classId];return `<div class="workspace-identity"><span class="identity-seal" style="--class-color:${cls.color}">${(root.RemnantActors?.html(p)||R.CLASSES[p.classId].icon)}</span><div><span class="eyebrow">HỒ SƠ NHÂN VẬT</span><h1>${esc(p.name)}<span class="friend-tag">${esc(friends.tag())}</span></h1><p>${p.classId} <span>·</span> Cấp ${p.level} <span>·</span> ${cls.role}</p></div><div class="profile-progress"><b>${p.level===R.MAX_LEVEL?'Cấp tối đa':`${p.xp} / ${R.xpRequired(p.level)} XP`}</b><span class="xp-track"><i style="width:${p.level===R.MAX_LEVEL?100:p.xp/R.xpRequired(p.level)*100}%"></i></span><small>${P.skillPoints(p)} điểm kỹ năng chưa dùng</small></div></div>`;}
-    function refresh(){if(!profile())return;const p=profile();const rankedNav=$('.nav-pages [data-view="ranked"]');if(rankedNav){rankedNav.disabled=p.level<root.RemnantRanked.MIN_LEVEL;rankedNav.setAttribute('aria-label',rankedNav.disabled?'Đấu trường · Mở từ Lv30':'Đấu trường');}$('#nav-avatar').innerHTML=(root.RemnantActors?.html(p)||R.CLASSES[p.classId].icon);$('#nav-name').textContent=p.name+friends.tag();$('#nav-class').textContent=`${p.classId} · Lv.${p.level}`;$('#nav-points').textContent=P.skillPoints(p);$('#nav-points').hidden=!P.skillPoints(p);const companionPoints=root.RemnantCompanions.unspentPoints(p),companionBadge=$('#nav-companion-points');companionBadge.textContent=companionPoints;companionBadge.hidden=!companionPoints;companionBadge.setAttribute('aria-label',`${companionPoints} điểm kỹ năng Đồng Hành chưa dùng`);$('.nav-pages [data-view="companions"]').setAttribute('aria-label',companionPoints?`Đồng Hành, ${companionPoints} điểm kỹ năng chưa dùng`:'Đồng Hành');if(view==='character')renderCharacter();if(view==='skills')renderSkills();if(view==='inventory')bridge.inventoryOpened?.();if(view==='quests')bridge.questsOpened?.();if(view==='companions')bridge.companionsOpened?.();if(view==='ranked')bridge.rankedOpened?.();}
+    function refresh(){
+      if(!profile())return;
+      const p=profile(),xp=$('.nav-xp'),cap=R.xpRequired(p.level);
+      const maxed=p.level>=R.MAX_LEVEL;
+      const pct=maxed?100:Math.min(100,100*p.xp/cap);
+      xp.setAttribute('aria-valuenow',Math.floor(pct));
+      xp.title=maxed?'Cấp tối đa':p.xp+' / '+cap+' XP';
+      xp.setAttribute('aria-valuetext',xp.title);
+      xp.firstElementChild.style.width=pct+'%';
+      const rankedNav=$('.nav-pages [data-view="ranked"]');if(rankedNav){rankedNav.disabled=p.level<root.RemnantRanked.MIN_LEVEL;rankedNav.setAttribute('aria-label',rankedNav.disabled?'Đấu trường · Mở từ Lv30':'Đấu trường');}$('#nav-avatar').innerHTML=(root.RemnantActors?.html(p)||R.CLASSES[p.classId].icon);$('#nav-name').textContent=p.name+friends.tag();$('#nav-class').textContent=`${p.classId} · Lv.${p.level}`;$('#nav-points').textContent=P.skillPoints(p);$('#nav-points').hidden=!P.skillPoints(p);const companionPoints=root.RemnantCompanions.unspentPoints(p),companionBadge=$('#nav-companion-points');companionBadge.textContent=companionPoints;companionBadge.hidden=!companionPoints;companionBadge.setAttribute('aria-label',`${companionPoints} điểm kỹ năng Đồng Hành chưa dùng`);$('.nav-pages [data-view="companions"]').setAttribute('aria-label',companionPoints?`Đồng Hành, ${companionPoints} điểm kỹ năng chưa dùng`:'Đồng Hành');if(view==='character')renderCharacter();if(view==='skills')renderSkills();if(view==='inventory')bridge.inventoryOpened?.();if(view==='quests')bridge.questsOpened?.();if(view==='companions')bridge.companionsOpened?.();if(view==='ranked')bridge.rankedOpened?.();}
     function show(next){
       if(!profile())return;
       if(bridge.canNavigate&&!bridge.canNavigate(next))return;
@@ -7650,6 +7669,17 @@ root.RemnantParty={scales,extraGuards,reinforce,bossEncounter,scaleStats,create,
       $('#skill-update').textContent='Đã học hoặc nâng cấp kỹ năng. Còn '+P.skillPoints(profile())+' điểm.';
     }
     document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>show(button.dataset.view)));
+    document.addEventListener('keydown',event=>{
+      if(event.defaultPrevented||event.repeat||event.isComposing||event.ctrlKey||event.altKey||event.metaKey||event.shiftKey)return;
+      if(!profile()||view==='battle'||!$('#character-screen').hidden||event.target.isContentEditable||
+         event.target.closest?.('input,textarea,select,[role="textbox"],[role="combobox"]'))return;
+      const key=event.key?.toUpperCase();
+      if(!/^[A-Z]$/.test(key))return;
+      const button=$(`.nav-pages [aria-keyshortcuts="${key}"]`);
+      if(!button||button.disabled||button.hidden||$('dialog[open]:not(#journey-menu),[aria-modal="true"]:not([hidden]):not(dialog)'))return;
+      event.preventDefault();
+      button.click();
+    });
     const list=$('#equipment-list');
     function inspect(button){
       if(carrying?.ghost)return;
@@ -12943,7 +12973,7 @@ function strideImage(source,model,n,view){
   function cut(image,points){
    g.beginPath();
    for(let j=0;j<points.length;j+=2)g.lineTo(points[j],points[j+1]);
-   g.closePath();g.clip();g.drawImage(image,0,0);
+   g.closePath();g.clip();g.drawImage(image,-160*(rig.cell??0),0);
   }
   function limb(image,points,[a,b,c,d],x,y,u,v){
    const scale=Math.hypot(u-x,v-y)/Math.hypot(c-a,d-b);
@@ -12975,7 +13005,7 @@ function articulatedPose(def,u,now,name,cast,still,offset){
   reach:.6*s,twist:0,nod:-.86*s,trail:r.cloth*2.1*Math.sin(phase-.8)};
  let a=0,b=0,mix=0,fall=null,strideStrip=null;
  function keys(t,width){
-  const track=times[name],seq=clips[name==='down'?'hit':name].frames;
+  const track=r.times?.[name]??times[name],seq=clips[name==='down'?'hit':name].frames;
   let i=0;
   while(i<track.length-2&&t>track[i+1])i++;
   a=seq[i];b=seq[i+1]??0;
@@ -13009,7 +13039,7 @@ function articulatedPose(def,u,now,name,cast,still,offset){
   const age=now-cast.start,release=cast.release??cast.duration*.3,flight=cast.flight??cast.duration*.45;
   const t=age<release?age/release:age<release+flight?1+(age-release)/flight:2+clamp((age-release-flight)/Math.max(1,cast.duration-release-flight));
   pack.castPose({p,r,cast,name,age,t,keys,u});
- }else if(name==='idle'&&!still){b=1;mix=.5-.5*Math.cos(phase);}
+ }else if(name==='idle'&&!still&&!pack.steadyIdle){b=1;mix=.5-.5*Math.cos(phase);}
  if(!still)pack.adjustPose?.(p,name,phase,r);
  const sheet=i=>model.views[view].clips[bankNames[Math.floor(i/6)]].sheet;
  const blend=a!==b&&mix>0?{sheet:sheet(b),frame:b%6,mix}:{mix:0};
@@ -13574,6 +13604,90 @@ function drawOverlay(g,unit,height,now,m){if(m.still||unit.hp<=0||!casting.has(m
  g.save();g.globalAlpha*=pulse*.55;g.strokeStyle='#c7a9f2';g.lineWidth=Math.max(.65,height*.012);g.shadowColor='#ac83e4';g.shadowBlur=height*.055;g.beginPath();g.moveTo(bx,by);g.bezierCurveTo(bx+height*.08,by-height*.12,tx-height*.08,ty-height*.08,tx,ty);g.stroke();g.fillStyle='#eadbff';for(let i=0;i<3;i++){const t=(p*2+i/3)%1,x=bx+(tx-bx)*t,y=by+(ty-by)*t-height*.08*Math.sin(t*Math.PI);g.beginPath();g.arc(x,y,Math.max(.5,height*.008),0,Math.PI*2);g.fill();}g.restore();
 }
 const pack={classId:'Warlock',drawOverlay,genders:{male:root.RemnantWarlockMaleMotion,female:root.RemnantWarlockFemaleMotion},bankNames,clips,skills,defaultClip:'bolt',received:{heal:'convert',shield:'ward'},styles:{darkbolt:'bolt',arcane:'bolt',curse:'curse',chain:'curse',drain:'drain',harvest:'harvest',scythe:'reap',bloodshield:'ward',shield:'ward',armor:'ward',convert:'convert',heal:'convert',energy:'convert',blessing:'convert',eclipse:'ritual',bloodmoon:'ritual'},effects:{darkShroud:'ward',healingAmp:'convert',soulFurnace:'convert',armorWard:'ward'},hitMs:280};
+// The second female walking cell exposes the boot and the inside of the hem.
+// Keep these cuts beside the choreography, independent of the atlas packer.
+pack.genders.male.rhythm={
+ breath:2820,cloth:1.13,force:1.07,fall:780,stride:24,lift:16,
+ front:{hip:91,boot:'walk',
+  torso:[0,0,160,0,160,128,115,128,107,130,98,134,83,130,76,129,66,132,60,126,0,124],
+  thigh:[86,86,100,88,114,117,101,128,91,110],upper:[94,91,106,122],
+  shin:[101,119,113,119,113,134,124,142,124,149,102,149,103,132],lower:[107,122,116,148]},
+ rear:{hip:83,boot:'walk',
+  torso:[0,0,160,0,160,116,111,117,101,124,82,122,72,127,63,124,52,118,0,120],
+  thigh:[75,87,91,90,77,120,63,126,61,115],upper:[82,91,69,121],
+  shin:[61,115,75,119,64,138,69,143,68,149,46,148,51,132],lower:[67,119,55,146]}
+};
+pack.genders.female.rhythm={
+ breath:2580,cloth:1.34,force:.96,fall:735,stride:23,lift:16,
+ front:{hip:88,boot:'walk',cell:1,
+  torso:[0,0,160,0,160,122,109,122,104,126,96,119,88,117,82,120,75,125,62,122,53,126,0,124],
+  thigh:[78,90,94,91,100,119,84,124,77,111],upper:[86,94,92,120],
+  shin:[81,114,94,115,96,136,102,142,100,149,85,149,86,135],lower:[88,118,92,146]},
+ rear:{hip:86,boot:'walk',cell:1,
+  torso:[0,0,160,0,160,110,104,116,94,112,84,114,75,120,69,132,51,126,0,120],
+  thigh:[81,88,97,93,92,119,77,125,69,111],upper:[88,92,85,119],
+  shin:[79,114,94,115,87,135,93,144,91,149,74,148,74,139],lower:[86,117,80,146]}
+};
+const bolt=[0,.33,.63,.84,1,2.43,3];
+pack.times={
+ bolt,riposte:bolt,curse:[0,.34,.67,.86,1,2.58,3],
+ drain:[0,.48,1,1.61,2.07,2.73,3],ward:[0,.36,.79,1,2.11,2.76,3],
+ harvest:[0,.47,1,1.81,2.35,2.82,3],ritual:[0,.35,.73,1,1.98,2.74,3],
+ reap:[0,.39,.74,1,1.89,2.62,3],convert:[0,.42,.85,1.35,2,2.76,3],
+ hit:[0,.1,.24,.46,.72,.94,1],down:[0,.13,.32,.5,.73,1]
+};
+// The male reaping gesture finishes one cell later, with the arm extended.
+pack.genders.male.rhythm.times={reap:[0,.3,.57,.83,1,2.47,3]};
+// The idle cells change which hand holds the page. Breathe on a single
+// silhouette so the lettering and face stay sharp throughout the cycle.
+pack.steadyIdle=true;
+pack.samplePose=root.RemnantClassMotion.articulatedPose;
+pack.strideImage=root.RemnantClassMotion.strideImage;
+pack.adjustPose=(p,name,phase,r)=>{
+ if(name==='idle'){
+  p.rise-=.88*Math.sin(phase);p.reach+=1.1*Math.sin(phase-.52);
+  p.hip+=.85*Math.sin(phase-.7);p.nod+=1.5*Math.sin(phase-1.1);
+  p.raise+=.86*Math.sin(phase-.36);p.twist+=1.15*Math.cos(phase);
+  p.trail+=r.cloth*1.25*Math.sin(phase-1.4);
+ }else if(name==='walk'){
+  // Steady the book while the shoulders counter-rotate and the coat swings.
+  p.reach*=.46;p.twist*=.49;p.raise*=.58;p.trail*=1.32;
+ }else if(name==='hit'){p.twist-=2*p.hip;p.trail*=1.28;}
+ else if(name==='stun'){p.raise-=2;p.bend*=1.22;p.nod*=1.43;}
+};
+const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+pack.castPose=({p,r,cast,name,t,keys})=>{
+ // t=1 is the actual spell release, t=2 the end of its travel.
+ const pulse=(a,b,c)=>ease((t-a)/(b-a))*(1-ease((t-b)/(c-b)));
+ const load=pulse(0,.67,1.06),open=pulse(.58,1.04,2.9),echo=pulse(1.05,1.9,3);
+ const force=r.force*({attack:.78,'warlock-apocalypse':1.23,'warlock-soulreaper':1.18,
+  'warlock-nightdemon':1.15,'warlock-bloodeclipse':1.2}[cast.skillId]||1);
+ keys(t,name==='reap'||name==='harvest'?.54:.8);
+ p.trail-=r.cloth*(2.5*load+4*open-2*echo);
+ if(name==='bolt'||name==='riposte'||name==='curse'){
+  const push=force*pulse(.68,1,2.48);
+  p.bend+=6*push-3*load;p.hip+=3*push-2*load;p.reach+=7*push-2*load;
+  p.raise+=3*load+(name==='curse'?5:1)*push;p.rise+=2*load-push;
+  p.twist+=5*push;p.nod-=2*push;
+ }else if(name==='drain'||name==='harvest'){
+  const draw=force*pulse(1,2.03,2.98),out=name==='harvest'?-1:1;
+  p.reach+=out*(7*open-5*draw);p.twist+=out*(6*open-4*draw);
+  p.hip+=2*open-3*draw;p.bend+=out*4*open-4*draw;
+  p.raise+=5*open+2*draw;p.nod-=3*draw;p.rise+=3*load-3*draw;
+ }else if(name==='reap'){
+  const sweep=force*pulse(.64,1.15,2.58);
+  p.bend+=5*sweep-3*load;p.twist+=9*sweep-6*load;
+  p.hip+=4*sweep-3*load;p.reach+=4*sweep;p.raise+=4*load-3*echo;
+  p.rise+=3*load-2*sweep+2*echo;p.trail-=4*r.cloth*sweep;
+ }else{
+  const ritual=name==='ritual',ward=name==='ward';
+  const lift=force*pulse(.31,ritual?1:1.29,2.96);
+  p.raise+=(ritual?8:5)*lift;p.bend+=4*load-3*lift;
+  p.nod+=3*load-(ritual?5:2)*lift;p.rise+=3*load-(ritual?6:3)*lift;
+  p.reach+=(ward?6:ritual?2:-4)*lift;p.twist+=5*lift-2*load;
+  p.trail-=r.cloth*3*echo;
+ }
+};
 root.RemnantWarlockMotion=pack;root.RemnantClassMotion.register('Warlock',pack);
 })(globalThis);
 
@@ -22368,7 +22482,7 @@ function describe(skill,actor={}){
  const songId=skill.id?.startsWith('carlia-')?skill.id.slice(7):skill.id==='attack'&&skill.ownerId==='carlia'?'attack':null;
  const banditId=skill.id?.startsWith('bruno-')?skill.id.slice(6):skill.id==='attack'&&skill.ownerId==='bruno'?'attack':null;
  const dreamId=skill.id?.startsWith('anastasia-')?skill.id.slice(10):skill.mindBasic?'attack':null;
- let def=root.RemnantFactoryControl?.skillVFX(skill,actor)||root.RemnantFactoryDepths?.skillVFX(skill,actor)||root.RemnantFactory?.skillVFX(skill,actor)||root.RemnantVeyrath?.skillVFX(skill,actor)||CATALOG[skill.id]||(skill.id==='attack'?VALE_BASIC[actor.foeType||actor.archetype]:null);if(skill.ownerId==='anastasia')def={style:skill.mindField?'shield':skill.mindCharm?'curse':skill.id==='anastasia-lock'?'chain':skill.id==='anastasia-veil'?'mirage':skill.id==='anastasia-push'?'gale':skill.activation==='passive'?'passive':'darkbolt',color:'#8ebaff'};if(skill.ownerId==='cynthia')def={style:skill.psychicForce?'gale':skill.psychicThreadHit?'chain':skill.psychicSwap?'mirage':skill.psychicWard?'shield':skill.psychicConfluence?'beam':skill.psychicDash?'stab':skill.activation==='passive'?'armor':skill.psychicCircles?'cleave':'cleave',color:skill.id==='cynthia-goldmane'||skill.id==='cynthia-lionfist'||skill.id==='cynthia-pride'?'#f5d184':'#c5a5ff'};if(skill.ownerId==='fleurdelys')def={style:skill.fleurTwin?'waterReflux':skill.fleurDetonate?'tideBurst':skill.fleurAccord?'enchant':skill.fleurIsolation?'waterReflux':skill.returningBlade?'waterReflux':skill.tidalStep?'tidalDash':skill.revive?'heal':skill.element==='wind'?'gale':skill.activation==='passive'?'passive':'cleave',color:skill.element==='wind'?'#b7f2e2':'#6dcff3'};if(skill.ownerId==='bruno')def={style:skill.grapple?'chain':skill.challenge?'precision':skill.flank?'cleave':skill.hookCombo?'assassinate':skill.activation==='passive'?'passive':'stab',color:'#dfbf86'};if(skill.ownerId==='carlia')def={style:skill.id==='carlia-dissonance'?'sonicBurst':skill.id==='carlia-concerto'?'concerto':skill.id==='attack'?'musicBolt':'melody',color:skill.id==='carlia-serenity'?'#92e6b5':'#ebcd7c'};if(skill.ownerId==='wrathnar')def={style:{attack:'heavy','wrathnar-dance':'cleave','wrathnar-guard':'armor','wrathnar-blessing':'blessing','wrathnar-suppress':'chain','wrathnar-fate':'hammer','wrathnar-mastery':'passive'}[skill.id]||'heavy',color:'#e8c17a'};if(skill.ownerId==='robin')def={style:{attack:'cleave','robin-twin':'dagger','robin-step':'mirage','robin-darkblade':'assassinate','robin-hide':'evade','robin-dance':'daggerstorm','robin-deathblade':'passive','robin-dart':'dagger','robin-escape':'evade','robin-shadow':'mirage','robin-pulse':'assassinate','robin-breath':'chain','robin-pursuit':'mirage','robin-final':'assassinate'}[skill.id]||'dagger',color:'#f46783'};if(skill.ownerId==='zagreus')def={style:{attack:'cleave','zagreus-shock':'lightning','zagreus-armor':'armor','zagreus-windblade':'cleave','zagreus-rain':'healingRain','zagreus-storm':'stormVortex','zagreus-bloodline':'passive'}[skill.id]||'lightning',color:'#b598f3'};if(skill.ownerId==='sativa')def={style:{'attack':'darkbolt','sativa-poison':'firebolt','sativa-curse':'curse','sativa-vines':'chain','sativa-bind':'chain','sativa-parasite':'poison','sativa-dark':'passive'}[skill.id]||'arcane',color:'#69d9aa'};if(skill.ownerId==='samaira')def={style:{'samaira-shot':'piercing','samaira-rose':'precision','samaira-summon':'curse','samaira-slash':'cleave','samaira-burst':'fireball','samaira-agile':'passive'}[skill.id]||'arcane',color:'#77ebf1'};if(skill.dualAttack)def={style:actor.fxRanged?'arrow':'cleave',color:'#77ebf1'};if(actor.species==='soulHound')def={style:'claw',color:COLORS.shadow};if(!def&&skill.activation==='item')def=skill.food?{style:'blessing',color:COLORS.nature}:{style:skill.healing?'heal':'energy',color:skill.healing?COLORS.heal:COLORS.energy};if(!def&&skill.id==='attack'){const role=actor.classId||actor.species||actor.archetype||actor.id;const v={flowerchomper:['fang','nature'],silverlion:['claw','steel'],monkey:['stone','steel'],venomCobra:['darkbolt','poison'],venomSpider:['darkbolt','poison'],venomScorpion:['claw','nature'],tombDigger:['heavy','steel'],tombMage:['arcane','energy'],tombBrawler:['hammer','shadow'],tombThief:['stab','steel'],tattankhamun:['heavy','gold'],tombMummy:['claw','steel'],caveApe:['heavy','steel'],caveBear:['claw','steel'],Fighter:['heavy','steel'],Paladin:['hammer','gold'],Rogue:['stab','steel'],Ranger:['arrow','nature'],Wizard:['arcane','ice'],Warlock:['darkbolt','shadow'],frontierThief:['stab','steel'],frontierInfantry:['heavy','steel'],frontierArcher:['arrow','steel'],leopard:['fang','blood'],bear:['claw','steel'],greatBear:['claw','steel'],bearCub:['claw','steel'],wolf:['fang','blood'],bat:['fang','blood'],bird:['claw','steel'],infected:['heavy','poison'],darkSorcerer:['darkbolt','shadow'],crocodile:['fang','poison'],lumberjack:['heavy','steel'],darktree:['darkbolt','nature'],guard:['heavy','steel'],archer:['arrow','nature'],mage:['arcane','shadow']}[role]||['heavy','steel'];def={style:v[0],color:COLORS[v[1]]};}def=COMPANION_FINAL[skill.id]||def||{style:skill.kind==='self'?'blessing':'arcane',color:COLORS.shadow};const casterFamily=Object.keys(CASTER_EXTRA).find(id=>skill.id?.startsWith(id.toLowerCase()+'-')||skill.id==='attack'&&actor.classId===id);const family=Object.keys(MARTIAL_EXTRA).find(id=>skill.id?.startsWith(id.toLowerCase()+'-')||skill.id==='attack'&&actor.classId===id);const monsterAction=root.RemnantActors?.actionFor(actor,skill,def);return {...def,...forestVisual(skill,actor),...(ironId?{ironId}:{}),...(somnusId?{somnusId}:{}),...(talosId?{talosId}:{}),...(ravenId?{ravenId,ravenGun,ravenLength:skill.length||1.8}:{}),...(robinId?{robinId}:{}),...(tideId?{tideId}:{}),...(lionId?{lionId,fromSword:!!(skill.psychicForce||skill.psychicDash||skill.psychicWard||skill.sourceMode==='anchor'),pull:skill.forceMode==='pull'}:{}),...(songId?{songId}:{}),...(banditId?{banditId,anchorGround:!!skill.anchorGround}:{}),...(dreamId?{dreamId}:{}),...(skill.zagExpansion?{zagExtra:skill.id.slice(8),style:skill.zagStep?'mirage':skill.id==='zagreus-magnet'?'chain':'lightning',color:'#b49af6'}:{}),...(skill.wrathExpansion?{wrathExtra:skill.id.slice(9),style:skill.id==='wrathnar-crash'?'quake':skill.id==='wrathnar-hamstring'?'cleave':skill.id==='wrathnar-disarm'?'hammer':'shield',color:'#f2cf82'}:{}),...(skill.sativaExpansion?{sativaExtra:skill.id.slice(7),style:skill.sativaSeal?'shield':skill.sativaRaise?'curse':skill.sativaRefresh?'poison':'darkbolt',cue:skill.sativaRefresh?'spores':def.cue,color:'#86e7a8'}:{}),...(skill.samairaExpansion?{samairaExtra:skill.id.slice(8),style:skill.samairaBind?'heal':skill.samairaLanding?'quake':'bullet',color:'#7ee9e4'}:{}),...(skill.ownerId==='robin'&&['dart','escape','shadow','pulse','breath','pursuit','final','copy'].some(key=>skill.id==='robin-'+key)?{robinExtra:skill.id.slice(6)}:{}),...(skill.ownerId==='carlia'&&['resonance','harmony','delay','tuning','guidance','duet','coda'].some(key=>skill.id==='carlia-'+key)?{carliaExtra:skill.id.slice(7),style:skill.id==='carlia-tuning'?'sonicBurst':def.style}:{}),...(skill.ownerId==='bruno'&&['siphon','pressure','taunt','feint','opening','shatter','riposte'].some(key=>skill.id==='bruno-'+key)?{brunoExtra:skill.id.slice(6),style:skill.id==='bruno-feint'?'smoke':skill.id==='bruno-riposte'?'counter':def.style}:{}),...(skill.ownerId==='anastasia'&&['burden','insight','chaos','speech','dread','memory','surrogate'].some(key=>skill.id==='anastasia-'+key)?{anastasiaExtra:skill.id.slice(10)}:{}),...(monsterAction?{monsterAction}:{}),...(casterFamily?{casterFamily,skillId:skill.id,variant:(GROUPS[casterFamily].findIndex(x=>x[0]===skill.id)+1)||0}:{}),...(family?{martialFamily:family,skillId:skill.id,variant:(GROUPS[family].findIndex(x=>x[0]===skill.id)+1)||0}:{}),passive:skill.activation==='passive',leap:!!skill.leap,radius:skill.psychicWard?.radius||skill.radius||0,range:skill.range||0,width:skill.width||1,angle:skill.angle||Math.PI/3,shape:skill.shape||null,area:!!(skill.psychicWard||skill.radius||skill.shape),self:skill.kind==='self'||skill.kind==='buff'||skill.activation==='item',ground:!!(skill.radius||skill.shape||['trap','zone'].includes(skill.kind))};}
+ let def=root.RemnantFactoryControl?.skillVFX(skill,actor)||root.RemnantFactoryDepths?.skillVFX(skill,actor)||root.RemnantFactory?.skillVFX(skill,actor)||root.RemnantVeyrath?.skillVFX(skill,actor)||CATALOG[skill.id]||(skill.id==='attack'?VALE_BASIC[actor.foeType||actor.archetype]:null);if(skill.ownerId==='anastasia')def={style:skill.mindField?'shield':skill.mindCharm?'curse':skill.id==='anastasia-lock'?'chain':skill.id==='anastasia-veil'?'mirage':skill.id==='anastasia-push'?'gale':skill.activation==='passive'?'passive':'darkbolt',color:'#8ebaff'};if(skill.ownerId==='cynthia')def={style:skill.psychicForce?'gale':skill.psychicThreadHit?'chain':skill.psychicSwap?'mirage':skill.psychicWard?'shield':skill.psychicConfluence?'beam':skill.psychicDash?'stab':skill.activation==='passive'?'armor':skill.psychicCircles?'cleave':'cleave',color:skill.id==='cynthia-goldmane'||skill.id==='cynthia-lionfist'||skill.id==='cynthia-pride'?'#f5d184':'#c5a5ff'};if(skill.ownerId==='fleurdelys')def={style:skill.fleurTwin?'waterReflux':skill.fleurDetonate?'tideBurst':skill.fleurAccord?'enchant':skill.fleurIsolation?'waterReflux':skill.returningBlade?'waterReflux':skill.tidalStep?'tidalDash':skill.revive?'heal':skill.element==='wind'?'gale':skill.activation==='passive'?'passive':'cleave',color:skill.element==='wind'?'#b7f2e2':'#6dcff3'};if(skill.ownerId==='bruno')def={style:skill.grapple?'chain':skill.challenge?'precision':skill.flank?'cleave':skill.hookCombo?'assassinate':skill.activation==='passive'?'passive':'stab',color:'#dfbf86'};if(skill.ownerId==='carlia')def={style:skill.id==='carlia-dissonance'?'sonicBurst':skill.id==='carlia-concerto'?'concerto':skill.id==='attack'?'musicBolt':'melody',color:skill.id==='carlia-serenity'?'#92e6b5':'#ebcd7c'};if(skill.ownerId==='wrathnar')def={style:{attack:'heavy','wrathnar-dance':'cleave','wrathnar-guard':'armor','wrathnar-blessing':'blessing','wrathnar-suppress':'chain','wrathnar-fate':'hammer','wrathnar-mastery':'passive'}[skill.id]||'heavy',color:'#e8c17a'};if(skill.ownerId==='robin')def={style:{attack:'cleave','robin-twin':'dagger','robin-step':'mirage','robin-darkblade':'assassinate','robin-hide':'evade','robin-dance':'daggerstorm','robin-deathblade':'passive','robin-dart':'dagger','robin-escape':'evade','robin-shadow':'mirage','robin-pulse':'assassinate','robin-breath':'chain','robin-pursuit':'mirage','robin-final':'assassinate'}[skill.id]||'dagger',color:'#f46783'};if(skill.ownerId==='zagreus')def={style:{attack:'cleave','zagreus-shock':'lightning','zagreus-armor':'armor','zagreus-windblade':'cleave','zagreus-rain':'healingRain','zagreus-storm':'stormVortex','zagreus-bloodline':'passive'}[skill.id]||'lightning',color:'#b598f3'};if(skill.ownerId==='sativa')def={style:{'attack':'darkbolt','sativa-poison':'firebolt','sativa-curse':'curse','sativa-vines':'chain','sativa-bind':'chain','sativa-parasite':'poison','sativa-dark':'passive'}[skill.id]||'arcane',color:'#69d9aa'};if(skill.ownerId==='samaira')def={style:{'samaira-shot':'piercing','samaira-rose':'precision','samaira-summon':'curse','samaira-slash':'cleave','samaira-burst':'fireball','samaira-agile':'passive'}[skill.id]||'arcane',color:'#77ebf1'};if(skill.dualAttack)def={style:actor.fxRanged?'arrow':'cleave',color:'#77ebf1'};if(actor.species==='soulHound')def={style:'claw',color:COLORS.shadow};if(!def&&skill.activation==='item')def=skill.food?{style:'blessing',color:COLORS.nature}:{style:skill.healing?'heal':'energy',color:skill.healing?COLORS.heal:COLORS.energy};if(!def&&skill.id==='attack'){const role=actor.classId||actor.species||actor.archetype||actor.id;const v={flowerchomper:['fang','nature'],silverlion:['claw','steel'],monkey:['stone','steel'],venomCobra:['darkbolt','poison'],venomSpider:['darkbolt','poison'],venomScorpion:['claw','nature'],tombDigger:['heavy','steel'],tombMage:['arcane','energy'],tombBrawler:['hammer','shadow'],tombThief:['stab','steel'],tattankhamun:['heavy','gold'],tombMummy:['claw','steel'],caveApe:['heavy','steel'],caveBear:['claw','steel'],Fighter:['heavy','steel'],Paladin:['hammer','gold'],Rogue:['stab','steel'],Ranger:['arrow','nature'],Wizard:['arcane','ice'],Warlock:['darkbolt','shadow'],frontierThief:['stab','steel'],frontierInfantry:['heavy','steel'],frontierArcher:['arrow','steel'],leopard:['fang','blood'],bear:['claw','steel'],greatBear:['claw','steel'],bearCub:['claw','steel'],wolf:['fang','blood'],bat:['fang','blood'],bird:['claw','steel'],infected:['heavy','poison'],darkSorcerer:['darkbolt','shadow'],crocodile:['fang','poison'],lumberjack:['heavy','steel'],darktree:['darkbolt','nature'],guard:['heavy','steel'],archer:['arrow','nature'],mage:['arcane','shadow']}[role]||['heavy','steel'];def={style:v[0],color:COLORS[v[1]]};}def=COMPANION_FINAL[skill.id]||def||{style:skill.kind==='self'?'blessing':'arcane',color:COLORS.shadow};const casterFamily=Object.keys(CASTER_EXTRA).find(id=>skill.id?.startsWith(id.toLowerCase()+'-')||skill.id==='attack'&&actor.classId===id);const family=Object.keys(MARTIAL_EXTRA).find(id=>skill.id?.startsWith(id.toLowerCase()+'-')||skill.id==='attack'&&actor.classId===id);const monsterAction=root.RemnantActors?.actionFor(actor,skill,def);return {...def,...forestVisual(skill,actor),...(ironId?{ironId}:{}),...(somnusId?{somnusId}:{}),...(talosId?{talosId}:{}),...(ravenId?{ravenId,ravenGun,ravenLength:skill.length||1.8}:{}),...(robinId?{robinId}:{}),...(tideId?{tideId}:{}),...(lionId?{lionId,fromSword:!!(skill.psychicForce||skill.psychicDash||skill.psychicWard||skill.sourceMode==='anchor'),pull:skill.forceMode==='pull'}:{}),...(songId?{songId}:{}),...(banditId?{banditId,anchorGround:!!skill.anchorGround}:{}),...(dreamId?{dreamId}:{}),...(skill.zagExpansion?{zagExtra:skill.id.slice(8),style:skill.zagStep?'mirage':skill.id==='zagreus-magnet'?'chain':'lightning',color:'#b49af6'}:{}),...(skill.wrathExpansion?{wrathExtra:skill.id.slice(9),style:skill.id==='wrathnar-crash'?'quake':skill.id==='wrathnar-hamstring'?'cleave':skill.id==='wrathnar-disarm'?'hammer':'shield',color:'#f2cf82'}:{}),...(skill.sativaExpansion?{sativaExtra:skill.id.slice(7),style:skill.sativaSeal?'shield':skill.sativaRaise?'curse':skill.sativaRefresh?'poison':'darkbolt',cue:skill.sativaRefresh?'spores':def.cue,color:'#86e7a8'}:{}),...(skill.samairaExpansion?{samairaExtra:skill.id.slice(8),style:skill.samairaBind?'heal':skill.samairaLanding?'quake':'bullet',color:'#7ee9e4'}:{}),...(skill.ownerId==='robin'&&['dart','escape','shadow','pulse','breath','pursuit','final','copy'].some(key=>skill.id==='robin-'+key)?{robinExtra:skill.id.slice(6)}:{}),...(skill.ownerId==='carlia'&&['resonance','harmony','delay','tuning','guidance','duet','coda'].some(key=>skill.id==='carlia-'+key)?{carliaExtra:skill.id.slice(7),style:skill.id==='carlia-tuning'?'sonicBurst':def.style}:{}),...(skill.ownerId==='bruno'&&['siphon','pressure','taunt','feint','opening','shatter','riposte'].some(key=>skill.id==='bruno-'+key)?{brunoExtra:skill.id.slice(6),style:skill.id==='bruno-feint'?'smoke':skill.id==='bruno-riposte'?'counter':def.style}:{}),...(skill.ownerId==='anastasia'&&['burden','insight','chaos','speech','dread','memory','surrogate'].some(key=>skill.id==='anastasia-'+key)?{anastasiaExtra:skill.id.slice(10)}:{}),...(monsterAction?{monsterAction}:{}),...(casterFamily?{casterFamily,skillId:skill.id,variant:(GROUPS[casterFamily].findIndex(x=>x[0]===skill.id)+1)||0}:{}),...(family?{martialFamily:family,skillId:skill.id,variant:(GROUPS[family].findIndex(x=>x[0]===skill.id)+1)||0}:{}),passive:skill.activation==='passive',leap:!!skill.leap,radius:skill.psychicWard?.radius||skill.radius||0,range:skill.range||0,length:skill.length,width:skill.width||1,angle:skill.angle||Math.PI/3,shape:skill.shape||null,area:!!(skill.psychicWard||skill.radius||skill.shape),self:skill.kind==='self'||skill.kind==='buff'||skill.activation==='item',ground:!!(skill.radius||skill.shape||['trap','zone'].includes(skill.kind))};}
 function duration(def,phase){
  if(def.towerMove)return reduced()?104:root.RemnantTowerFX.duration(def,phase);
  if(def.south)return reduced()?104:root.RemnantSouthFX.duration(def,phase);
@@ -22418,7 +22532,7 @@ function shieldGlyph(g,x,y,r,color){g.strokeStyle=color;g.lineWidth=3;g.beginPat
 function tideBurst(g,e,p,S){const x=e.b.x*S,y=e.b.y*S-20,r=(.3+.65*p)*S;g.save();g.globalAlpha*=Math.max(0,1-p);ellipse(g,x,y,r,r*.48,e.color,2);ring(g,x,y-r*.2,r*.55,e.color,2);for(let i=0;i<10;i++){const a=i*TAU/10+p*.8,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r*.58-p*S*.25;line(g,x+Math.cos(a)*r*.35,y+Math.sin(a)*r*.2,px,py,e.color,1.5);ellipse(g,px,py,2.5,5,'#d7faff');}g.restore();}
 function glyph(g,style,x,y,r,color,p=0){g.save();if(['shield','bloodshield','armor','iceArmor'].includes(style)){shieldGlyph(g,x,y,r,color);if(style==='iceArmor')for(let i=0;i<6;i++)shard(g,x+Math.cos(i*TAU/6)*r,y+Math.sin(i*TAU/6)*r,7,color,i);if(style==='bloodshield')line(g,x-r*.3,y+r*.2,x+r*.35,y-r*.65,color,2);}else if(['heal','energy','convert','disease'].includes(style)){line(g,x-r*.5,y,x+r*.5,y,color,4);line(g,x,y-r*.5,x,y+r*.5,color,4);if(style==='disease')line(g,x-r*.7,y+r*.7,x+r*.7,y-r*.7,color,3);if(style==='convert')ring(g,x,y,r,color,2);}else if(['precision','blind'].includes(style)){g.strokeStyle=color;g.lineWidth=2;g.beginPath();g.moveTo(x-r,y);g.quadraticCurveTo(x,y-r*.9,x+r,y);g.quadraticCurveTo(x,y+r*.9,x-r,y);g.stroke();ring(g,x,y,r*.25,color,2);if(style==='blind')line(g,x-r,y+r*.7,x+r,y-r*.7,color,3);}else if(style==='silence'){ring(g,x,y,r,color);line(g,x-r*.7,y+r*.7,x+r*.7,y-r*.7,color,3);}else if(style==='counter'||style==='enchant'||style==='blessing'){line(g,x-r*.6,y+r*.6,x+r*.6,y-r*.6,color,3);line(g,x+r*.6,y+r*.6,x-r*.6,y-r*.6,color,3);star(g,x,y,r*.6,color);}else if(style==='step'||style==='slow'){for(let i=0;i<2;i++)ellipse(g,x+(i?1:-1)*r*.45,y+(i?-1:1)*r*.3,r*.25,r*.6,color);if(style==='slow')line(g,x-r,y+r,x+r,y+r,color,2);}else if(style==='broken'){line(g,x-r*.5,y-r,x-r*.1,y-r*.1,color,3);line(g,x-r*.1,y-r*.1,x-r*.5,y+r,color,3);line(g,x+r*.5,y-r,x+r*.1,y+r*.1,color,3);line(g,x+r*.1,y+r*.1,x+r*.5,y+r,color,3);}else if(style==='root'){for(let i=0;i<3;i++){g.strokeStyle=color;g.lineWidth=2;g.beginPath();g.moveTo(x-r+i*r,y+r*.6);g.bezierCurveTo(x-r+i*r-6,y-r,x-r+i*r+8,y-r*.8,x-r+i*r,y-r);g.stroke();}}else if(style==='freeze'){for(let i=0;i<6;i++){const a=i*TAU/6;line(g,x,y,x+Math.cos(a)*r,y+Math.sin(a)*r,color,2);}}else if(style==='stun'){for(let i=0;i<3;i++)star(g,x+Math.cos(p*TAU+i*TAU/3)*r,y+Math.sin(p*TAU+i*TAU/3)*r*.4,4,color);}else if(style==='bleed'||style==='burn'){shard(g,x,y,r,color,style==='bleed'?Math.PI:0);if(style==='burn')shard(g,x+5,y+3,r*.5,COLORS.gold,-.2);}else if(style==='poison'||style==='curse'){ring(g,x,y,r*.65,color,3);ellipse(g,x-r*.25,y-2,2,3,'#163025');ellipse(g,x+r*.25,y-2,2,3,'#163025');line(g,x-r*.3,y+r*.65,x+r*.3,y+r*.65,color,3);}else if(style==='mirage'||style==='evade'){for(let i=-1;i<=1;i++){g.globalAlpha=i===0?.8:.3;ellipse(g,x+i*10,y-r*.4,r*.3,r*.36,color);g.fillStyle=color;g.fillRect(x+i*10-r*.32,y,r*.64,r);}}else sigil(g,x,y,r,color,p);g.restore();}
 function field(g,e,x,y,p,S){const r=(e.radius||1)*S,a=Math.atan2(e.b.y-e.a.y,e.b.x-e.a.x);g.save();g.globalAlpha*=Math.sin(Math.PI*clamp(p));g.strokeStyle=e.color;g.fillStyle=e.color+'20';g.lineWidth=2;
- if(e.shape){g.translate(e.a.x*S,e.a.y*S);g.rotate(a);const length=e.range*S;if(e.shape==='line'){g.fillRect(0,-e.width*S/2,length,e.width*S);g.strokeRect(0,-e.width*S/2,length,e.width*S);for(let i=0;i<8;i++){const xx=(i+p)*length/8;if(e.style==='volley')arrow(g,xx,Math.sin(i)*e.width*S*.3,0,e.color);else shard(g,xx,Math.sin(i*8)*e.width*S*.35,8+12*Math.sin(p*Math.PI),e.color,-.3);}}else{g.beginPath();g.moveTo(0,0);g.arc(0,0,length,-e.angle/2,e.angle/2);g.closePath();g.fill();g.stroke();for(let i=0;i<7;i++){const aa=-e.angle/2+e.angle*i/6;line(g,Math.cos(aa)*length*p*.35,Math.sin(aa)*length*p*.35,Math.cos(aa)*length*p,Math.sin(aa)*length*p,e.color,2);}}}
+ if(e.shape){g.translate(e.a.x*S,e.a.y*S);g.rotate(a);const length=(e.length||e.range)*S;if(e.shape==='line'){g.fillRect(0,-e.width*S/2,length,e.width*S);g.strokeRect(0,-e.width*S/2,length,e.width*S);for(let i=0;i<8;i++){const xx=(i+p)*length/8;if(e.style==='volley')arrow(g,xx,Math.sin(i)*e.width*S*.3,0,e.color);else shard(g,xx,Math.sin(i*8)*e.width*S*.35,8+12*Math.sin(p*Math.PI),e.color,-.3);}}else{g.beginPath();g.moveTo(0,0);g.arc(0,0,length,-e.angle/2,e.angle/2);g.closePath();g.fill();g.stroke();for(let i=0;i<7;i++){const aa=-e.angle/2+e.angle*i/6;line(g,Math.cos(aa)*length*p*.35,Math.sin(aa)*length*p*.35,Math.cos(aa)*length*p,Math.sin(aa)*length*p,e.color,2);}}}
  else{ring(g,x,y,r*(.35+.65*p),e.color,3);ring(g,x,y,r,e.color,1);if(['frost','meteor','fireball','radiance','bloodmoon','eclipse','arcane'].includes(e.style)){g.beginPath();g.arc(x,y,r,0,TAU);g.fill();}for(let i=0;i<16;i++){const aa=i*TAU/16+.2*p,rr=['rain','tempest'].includes(e.style)?r*Math.sqrt((i+.5)/16)*(.7+.3*p):r*(.2+.7*p),xx=x+Math.cos(aa)*rr,yy=y+Math.sin(aa)*rr;if(['rain','tempest','daggerstorm'].includes(e.style))arrow(g,xx,e.style==='daggerstorm'?yy:yy-(1-p)*60,e.style==='daggerstorm'?aa:Math.PI*.65,e.color,e.style==='daggerstorm');else if(['cleave','harvest'].includes(e.style)){g.strokeStyle=e.color;g.lineWidth=4;g.beginPath();g.arc(x,y,rr,aa,aa+.27);g.stroke();}else if(e.style==='frost')shard(g,xx,yy,7+8*p,e.color,aa);else if(e.style==='bloodmoon'||e.style==='eclipse'){if(i<8)line(g,xx,yy-45*(1-p),xx,yy,e.color,3);}else if(e.style==='poison'){ellipse(g,xx,yy,4+6*p,3+4*p,e.color);}else star(g,xx,yy,3+3*p,e.color);}
  if(e.style==='radiance'||e.style==='bloodmoon'||e.style==='eclipse'){const yy=y-r*.38;ring(g,x,yy,r*.25,e.color,4);if(e.style==='bloodmoon'){g.fillStyle=e.color;g.beginPath();g.arc(x,yy,r*.24,0,TAU);g.fill();ellipse(g,x+r*.1,yy-r*.07,r*.22,r*.23,'#302235');}}}g.restore();}
 function stormField(g,e,p,S){const dx=e.b.x-e.a.x,dy=e.b.y-e.a.y,angle=Math.atan2(dy,dx),length=e.range*S,t=clamp(p),x=e.a.x*S+Math.cos(angle)*length*t,y=e.a.y*S+Math.sin(angle)*length*t,r=e.width*S*.48;g.save();g.globalAlpha*=Math.sin(Math.PI*t);g.shadowColor=e.color;g.shadowBlur=12;for(let i=0;i<9;i++){const z=i/8,rx=r*(1-.65*z),yy=y-z*70;g.strokeStyle=i%2?e.color:'#e7dcff';g.lineWidth=i%2?2:1;g.beginPath();g.ellipse(x+Math.sin(t*20+i)*3,yy,rx,rx*.32,t*4+z,0,TAU);g.stroke();}for(let i=0;i<11;i++){const a=i*2.399+t*14,rr=r*(.4+.6*(i%3)/2);shard(g,x+Math.cos(a)*rr,y-15-(i%5)*10,3,e.color,a);}g.restore();}
@@ -25368,7 +25482,7 @@ function martialTrails(g,e,p,S,floor=false){
    return;
   }
   if(cone){
-   const R=e.range*S,H=e.angle/2;
+   const R=(e.length||e.range)*S,H=e.angle/2;
    g.save();g.translate(x,y);g.rotate(a);
    g.beginPath();g.moveTo(0,0);g.arc(0,0,R,-H,H);g.closePath();g.fillStyle=c+'32';g.fill();
    for(let j=-2;j<=2;j++){
@@ -25506,7 +25620,7 @@ function martialTrails(g,e,p,S,floor=false){
    g.restore();return;
   }
   if(id==='tidewind'){
-   const R=e.range*S,b=e.angle/2;
+   const R=(e.length||e.range)*S,b=e.angle/2;
    g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.moveTo(0,0);g.arc(0,0,R,-b,b);g.closePath();g.clip();
    light(g,R*.6,0,R,wind);
    for(let j=0;j<4;j++){
@@ -25646,7 +25760,7 @@ function martialTrails(g,e,p,S,floor=false){
    g.restore();return;
   }
   if(id==='liondance'){
-   const R=e.range*S,half=e.angle/2;
+   const R=(e.length||e.range)*S,half=e.angle/2;
    g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.moveTo(0,0);
    g.arc(0,0,R,-half,half);g.closePath();g.clip();
    light(g,R*.55,0,R,c);
@@ -26007,7 +26121,7 @@ function martialTrails(g,e,p,S,floor=false){
    dreamEye(g,ox,h,12*p,c);return;
   }
   if(id==='push'){
-   const L=e.range*S,half=e.angle/2;
+   const L=(e.length||e.range)*S,half=e.angle/2;
    g.save();g.translate(x,y);g.rotate(a);
    g.beginPath();g.moveTo(0,0);g.arc(0,0,L,-half,half);g.closePath();
    g.fillStyle='#6550bc36';g.fill();g.strokeStyle=c;g.lineWidth=1.6;g.stroke();g.clip();
@@ -26667,7 +26781,7 @@ function martialTrails(g,e,p,S,floor=false){
   if(id==='storm'||id==='blade-fan'){
    const fan=id==='blade-fan',n=fan?7:12,span=fan?e.angle:TAU;
    const base=fan?a-span/2:(travel?t:1+p*.24)*1.7;
-   const reach=r*(travel?t:1);
+   const reach=(fan?e.range*S:r)*(travel?t:1);
    if(fan){
     for(const b of [base,base+span])line(g,x,y,x+reach*Math.cos(b),y+reach*Math.sin(b),c+'aa',1.5);
     arc(x,y,reach,base,base+span,2,c);
@@ -35242,12 +35356,12 @@ function create({state,save}){
   if(s.busy)return null;
   const i=data.lesson||0;
   const nextLesson=()=>record({lesson:i+1});
-  if(i===0)return tip('Thứ tự lượt','Viền sáng đánh dấu lượt hiện tại. Chọn chân dung đối thủ để xem chỉ số.','#turns .current','Tiếp theo',nextLesson);
+  if(i===0)return tip('Thứ tự lượt','Viền sáng đánh dấu lượt hiện tại. Chọn đối thủ rồi rê chuột hoặc chạm vào ảnh của họ trong khung thông tin để xem chỉ số.','#turns .current','Tiếp theo',nextLesson);
   if(i<3){
    // Compact layouts share the inspector between the player and the selected unit.
    const desktop=visible($('#hero-hp'));
    if(!desktop&&visible($('#target-panel .target-close')))
-    return tip('Xem lại nhân vật','Nhấn × cạnh tên mục tiêu để trở lại bảng chỉ số của bạn.','#target-panel .target-close');
+    return tip('Xem lại nhân vật','Nhấn × cạnh tên mục tiêu để xem lại Máu và Năng lượng của bạn.','#target-panel .target-close');
    if(i===1)return tip('Máu và Năng lượng','Hết Máu, bạn gục ngã. Thiếu Năng lượng, hãy đánh thường ở ô 2.',
     desktop?'.arena-status .arena-resource-line':'#target-panel.viewing-self .target-health','Tiếp theo',nextLesson);
    return tip('Action và Bonus Action','Mỗi lượt có 1 Action (tròn xanh) để đánh và 1 Bonus Action (thoi cam) để dùng thuốc hoặc chiêu phụ.',
@@ -36549,18 +36663,21 @@ function partyAward(e){
  return {drops,coins};
 }
 let soloSpeed=1;
+function battleSpeedLocked(){
+ return !!(group.room||partyFight||encounterContext?.party||encounterContext?.tomb||encounterContext?.tower);
+}
 function syncBattleSpeed(){
- const locked=!!group.room,button=$('#speed');
+ const locked=battleSpeedLocked(),button=$('#speed');
  speed=locked?1:soloSpeed;
  if(button.disabled===locked&&button.dataset.speed===String(speed))return;
- button.disabled=locked;
+ button.disabled=button.hidden=locked;
  button.dataset.speed=String(speed);
- button.title=locked?'Tổ đội luôn chiến đấu ở tốc độ ×1.':'Đổi tốc độ chiến đấu';
- button.setAttribute('aria-label',button.title+' ×'+speed);
- button.querySelector('span').textContent=`Tốc độ ×${speed}`;
+ button.textContent='×'+speed;
+ button.title='Đổi tốc độ chiến đấu sang ×'+(speed===1?2:1);
+ button.setAttribute('aria-label','Tốc độ ×'+speed+'. '+button.title);
 }
 function toggleSoloSpeed(){
- if(group.room)return;
+ if(battleSpeedLocked())return;
  soloSpeed=soloSpeed===1?2:1;
  syncBattleSpeed();
 }
@@ -37014,7 +37131,7 @@ function finishRanked(outcome){globalThis.RemnantZagreus.cleanup(combatContext);
  epoch++;ended=true;queueMicrotask(()=>{applyBalance();cloud?.checkBalance();});globalThis.RemnantZagreus.cleanup(combatContext);globalThis.RemnantSativa.cleanup(combatContext);busy=false;cycleRunning=false;mode=null;pending=null;confirmOpen=false;
  presentResult(outcome);
  $('#result-text').textContent=(result.placement?`Phân hạng ${result.placementCount}/3${result.placementCount===3?' · '+K.rankAt(result.rating).label:''}`:`${result.delta>0?'+':''}${result.delta} điểm · ${K.rankAt(result.rating).label}`)+` · Nhận ${E.format(result.payout)} Relz${result.payout?' (gồm tiền hoàn cọc)':''}.`;
- $('#next-battle').hidden=false;$('#next-battle').textContent='Về Đấu trường →';$('#again').hidden=true;$('#restart').hidden=true;$('#return-exploration').disabled=false;renderBattleLoot([]);saveProfile();if(cloud?.active)cloud.flush();menus.refresh();renderUI();
+ $('#next-battle').hidden=false;$('#next-battle').textContent='Về Đấu trường →';$('#again').hidden=true;$('#restart').hidden=true;renderBattleLoot([]);saveProfile();if(cloud?.active)cloud.flush();menus.refresh();renderUI();
 }
 function returnRanked(){epoch++;busy=false;cycleRunning=false;encounterContext=null;battleLaunched=false;lastAdventure='exploration';init();menus.show('ranked');}
 function leaveRankedLobby(){const reason=travelBlockReason();if(reason){notify(reason);return false;}rankedUI.close();if(encounterContext?.ranked){encounterContext=null;battleLaunched=false;epoch++;init();}menus.show('exploration');menus.refresh();return true;}
@@ -37357,8 +37474,16 @@ function init(){
   }
   A.placeUnits([mainHero,...enemies,...allies],MW,MH,STEP,UNIT_SPACING,terrainFree,arena.id,bossFight?2.15:1.1);
   battleHonors=achievements.battleHonors(mainHero,allies,enemies,party.activeId,partyFight?group.room.members:null,encounterContext?.ranked);
-  $('#battle-view .page-title h1').textContent=encounterContext?.name||arena.name||'Giao tranh';$('#battle-view .page-title .eyebrow').textContent=encounterContext?.tower&&encounterContext.tombStage<3?arena.name:encounterContext?.zoneName||'CHIẾN ĐẤU';$('#field .map-label').textContent=[encounterContext?.zoneName,encounterContext?.tower?'':arena.name,beacon?'Ø '+globalThis.RemnantOrven.radius*2+' m':MW+' × '+MH+' m'].filter(Boolean).join(' · ');$('#return-exploration').hidden=!encounterContext;$('#return-exploration').disabled=true;$('#next-battle').textContent=encounterContext?'Tiếp tục thám hiểm →':'Trận tiếp theo →';$('#again').hidden=false;$('#restart').hidden=false;$('#character-menu').hidden=!!encounterContext;if(encounterContext?.ranked){$('#restart').hidden=true;$('#again').hidden=true;$('#return-exploration').hidden=true;$('#next-battle').textContent='Về Đấu trường →';}
-  if(partyFight){$('#again').hidden=$('#restart').hidden=$('#return-exploration').hidden=true;}
+  const title=encounterContext?.name||arena.name||'Giao tranh';
+  $('#battle-view').setAttribute('aria-label',title);
+  $('#battle-countdown').hidden=true;
+  $('#field .map-label').textContent=[encounterContext?.zoneName,encounterContext?.tower?'':arena.name,beacon?'Ø '+globalThis.RemnantOrven.radius*2+' m':MW+' × '+MH+' m'].filter(Boolean).join(' · ');
+  $('#next-battle').textContent=encounterContext?.ranked?'Về Đấu trường →':encounterContext?'Tiếp tục thám hiểm →':'Trận tiếp theo →';
+  $('#again').hidden=$('#restart').hidden=!!(partyFight||encounterContext?.party||encounterContext?.ranked);
+  const leave=$('#leave-battle');
+  leave.title=encounterContext?.party?'Mở tổ đội để rời chiến đấu':encounterContext?.ranked?'Rời chiến đấu và nhận thua':'Rời chiến đấu';
+  leave.setAttribute('aria-label',leave.title);
+  if(partyFight)$('#next-battle').hidden=true;
   round=1;currentOrder=battleLaunched?R.rollInitiative(units(),fightRand):turnOrder(units());turnIndex=0;cycleRunning=false;turn=currentOrder[0].id;unitHoverId=null;mode=null;selected=null;pending=null;hover=null;nav=null;busy=false;ended=false;started=false;confirmOpen=false;effects=[];$('#damage-numbers').replaceChildren();traps=[];zones=[];logEntries=[];cooldowns=hero.cooldowns;$('#result').hidden=true;$('#result-loot').replaceChildren();$('#result-loot').hidden=true;buildSkills();
   if(battleLaunched){startEncounterEffects();}
   log(`${hero.name} · ${hero.classId} cấp ${hero.level} tiến vào tàn tích.`,true);log(`Lượt của bạn: ${hero.baseMove} m di chuyển, 1 Action và 1 Bonus Action.`);if(beacon)log('Hai cầu phao nằm ngoài vùng chiếu. Orven và thủy thủ sẽ đánh cầu có người trên đó. Cầu hết Máu sẽ sập, hạ gục mọi đơn vị đứng trên cầu.');renderUI();if(battleLaunched)runTurnCycle(epoch);
@@ -37478,7 +37603,7 @@ function selectUnit(unit){
   if(skill&&['enemy','corpse','area','trap','zone','dash'].includes(skill.kind))stageChoice(skill.kind==='enemy'||skill.kind==='corpse'?targetPending(skill,unit):areaChoice(skill,unit,unit),true);
   else{confirmOpen=false;renderUI();}
 }
-function arenaViewport(){const rect=canvas.getBoundingClientRect(),scale=Math.min(rect.width/W,rect.height/H);return {left:rect.left+(rect.width-W*scale)/2,top:rect.top+(rect.height-H*scale)/2,width:W*scale,height:H*scale,scale};}
+function arenaViewport(){const rect=canvas.getBoundingClientRect(),scale=Math.min(rect.width/canvas.width,rect.height/canvas.height);return {left:rect.left+(rect.width-W*scale)/2,top:rect.top+(rect.height-H*scale)/2,width:W*scale,height:H*scale,scale};}
 function mapBounds(){const rect=arenaViewport();return {...rect,left:rect.left+arenaCamera.x*rect.scale,height:rect.scale*MH*S*FLOOR_Y,top:rect.top+(arenaCamera.y+FLOOR_TOP)*rect.scale};}
 function mapPoint(event,allowSprite=false){const view=arenaViewport();if(!allowSprite&&(event.clientX<view.left||event.clientX>view.left+view.width||event.clientY<view.top||event.clientY>view.top+view.height))return null;const rect=mapBounds(),point={x:(event.clientX-rect.left)/rect.width*MW,y:(event.clientY-rect.top)/rect.height*MH};return allowSprite||point.x>=0&&point.x<=MW&&point.y>=0&&point.y<=MH?point:null;}
 function affectedChoice(skill,choice){
@@ -37495,7 +37620,7 @@ function context(){
 function castContextText(){
  if(ended)return ['✧','Giao tranh kết thúc. Mở thống kê để xem đóng góp của từng đơn vị.'];
  if(busy||turn!==hero?.id)return ['◷',`${units().find(u=>u.id===turn)?.name||'Địch'} ${thinkingActorId===turn?'đang cân nhắc…':'đang hành động.'}`];
- if(!mode)return ['✧','Chọn thao tác ở thanh dưới. Chọn nhân vật hoặc chân dung trên thanh lượt để xem chỉ số.'];
+ if(!mode)return ['✧','Rê chuột hoặc chạm vào ảnh đại diện trong khung thông tin để xem chỉ số.'];
  const skill=skillBy(mode);if(pending){if(!pending.valid)return ['!',pending.error];if(skill.id==='move')return ['↗',`Đi ${pending.route.length.toFixed(1)} m · Còn ${(hero.move-pending.route.length).toFixed(1)} m.`];
  const targets=pending.targets|| (R.isArea(skill)?affectedChoice(skill,pending):pending.target&&pending.target!==hero?[pending.target]:[]);
  if(skill.rangerTwin){const preview=C.previewVolley(hero,targets,skill);return [skill.icon,`Hai mũi tên cùng đánh một mục tiêu · ${preview.min}–${preview.max} tổng sát thương nếu cả hai trúng · ${C.skillCost(hero,skill)} Năng lượng.`];}if(skill.projectiles||skill.strikes){const preview=C.previewVolley(hero,targets,skill);return [skill.icon,`${targets.length} mục tiêu · ${skill.projectiles||skill.strikes} ${skill.strikes?'nhát chém':'đao'} · ${preview.min}–${preview.max} tổng sát thương nếu cả hai trúng · ${C.skillCost(hero,skill)} Năng lượng. ${skill.strikes?'Hai nhát cùng đánh một mục tiêu.':targets.length===1?'Chọn thêm một địch để chia đao, hoặc bấm lại mục tiêu để dồn hai đao.':'Bấm lại một mục tiêu để xác nhận.'}`];}
@@ -37523,7 +37648,7 @@ function updateCombatPanel(host,html){
  combatMarkup.set(host,html);
 }
 function renderHeroVitals(){$('#hero-hp').textContent=globalThis.RemnantUI.healthText(hero);globalThis.RemnantUI.renderHealthMeter($('#hero-hp-fill').parentElement,hero);$('#hero-mp').textContent=`${energyDisplay(hero.mana)} / ${energyDisplay(hero.maxMana)}`;$('#hero-mp-fill').style.width=clamp(hero.mana/hero.maxMana*100,0,100)+'%';$('#mana-meter').setAttribute('aria-valuenow',String(energyDisplay(hero.mana)));$('#mana-meter').setAttribute('aria-valuemax',String(energyDisplay(hero.maxMana)));}
-function renderUI(){if(!hero)return;buildSkills();renderTestControls();C.syncCompanionPassives(combatContext);const resume=resumeDestination();$('#battle-return-bar').hidden=!resume||activeView===resume;$('#battle-return-status').textContent=resume==='exploration'?`Thám hiểm ${exploration.zone.name} · Vị trí hiện tại được giữ`:ended?'Trận chiến đã kết thúc · Có thể quay lại xem kết quả':'Trận chiến đang diễn ra · Tiến trình vẫn được giữ';$('#resume-battle').textContent=resume==='exploration'?'← Quay lại thám hiểm':'← Quay lại trận chiến';globalThis.RemnantUI.hideTooltip($('.arena-portrait'));$('#round').textContent=String(round).padStart(2,'0');$('#phase').textContent=ended?'Kết thúc':thinkingActorId===turn?'Đang cân nhắc…':busy||turn!==hero?.id?'Đang hành động…':partyFight&&!group.room?.members[hero.seat]?.self?'Lượt đồng đội':'Lượt của bạn';$('#hero-name').textContent=hero.name;$('#hero-name').dataset.combatName=combatNameKind(hero);$('#hero-class-label').textContent=`${hero.classId||hero.role||'Đồng minh'} · Lv.${hero.level}`;$('#hero-level-badge').textContent=hero.level;updateCombatPanel($('#portrait-icon'),combatPortraitHTML(hero));$('#hero-xp').textContent=hero.sativaReanimated?`Hồi sinh · Còn ${hero.sativaReanimated.remaining} lượt riêng`:hero.companionId?`${hero.level} · ${CP.state(profile,hero.companionId).xp} XP`:profile.level>=R.MAX_LEVEL?`Cấp ${R.MAX_LEVEL} · Đã đạt giới hạn`:`Lv.${profile.level} · ${profile.xp} / ${xpRequired(profile.level)} XP`;
+function renderUI(){if(!hero)return;buildSkills();renderTestControls();C.syncCompanionPassives(combatContext);const resume=resumeDestination();$('#battle-return-bar').hidden=!resume||activeView===resume;$('#battle-return-status').textContent=resume==='exploration'?`Thám hiểm ${exploration.zone.name} · Vị trí hiện tại được giữ`:ended?'Trận chiến đã kết thúc · Có thể quay lại xem kết quả':'Trận chiến đang diễn ra · Tiến trình vẫn được giữ';$('#resume-battle').textContent=resume==='exploration'?'← Quay lại thám hiểm':'← Quay lại trận chiến';globalThis.RemnantUI.hideTooltip($('#battle-view [data-tooltip-style="combat"][aria-describedby~="game-tooltip"]'));$('#round').textContent=String(round).padStart(2,'0');$('#phase').textContent=ended?'Kết thúc':thinkingActorId===turn?'Đang cân nhắc…':busy||turn!==hero?.id?'Đang hành động…':partyFight&&!group.room?.members[hero.seat]?.self?'Lượt đồng đội':'Lượt của bạn';$('#hero-name').textContent=hero.name;$('#hero-name').dataset.combatName=combatNameKind(hero);$('#hero-class-label').textContent=`${hero.classId||hero.role||'Đồng minh'}`;$('#hero-level-badge').textContent=hero.level;updateCombatPanel($('#portrait-icon'),combatPortraitHTML(hero));$('#hero-xp').textContent=hero.sativaReanimated?`Hồi sinh · Còn ${hero.sativaReanimated.remaining} lượt riêng`:hero.companionId?`${hero.level} · ${CP.state(profile,hero.companionId).xp} XP`:profile.level>=R.MAX_LEVEL?`Cấp ${R.MAX_LEVEL} · Đã đạt giới hạn`:`Lv.${profile.level} · ${profile.xp} / ${xpRequired(profile.level)} XP`;
   $('#turns').style.setProperty('--count',currentOrder.length);
   updateCombatPanel($('#turns'),currentOrder.map(unit=>`<button type="button" class="turn-token ${unit.id===turn?'current':''} ${unit.hp<=0?'dead':''}" data-team="${unit.team}" aria-label="Chọn ${escapeHTML(unit.name)}" aria-pressed="${selected===unit||unit===hero&&heroSelfTargeted()}" aria-disabled="${mode==='move'}" data-initiative-unit="${unit.id}" data-initiative-roll="${unit.initiative?.roll??''}" data-initiative-total="${unit.initiative?.total??''}" aria-description="${escapeHTML(unit.name)} · ${partyFight&&unit.companionId?escapeHTML(group.room?.members[unit.seat]?.handle||'')+' · ':''}${unit.role} · ${unit.initiative?`D20 ${unit.initiative.roll} + Nhanh nhẹn ${unit.initiative.agility} = ${unit.initiative.total}`:`Nhanh nhẹn ${Math.floor(unit.agility)} · Roll khi bắt đầu trận`}" tabindex="0"><span class="token-icon">${combatPortraitHTML(unit)}</span></button>`).join(''));
   const strip=$('#turns'),token=strip.querySelector('.current');
@@ -37532,7 +37657,8 @@ function renderUI(){if(!hero)return;buildSkills();renderTestControls();C.syncCom
     const frame=strip.getBoundingClientRect(),box=token.getBoundingClientRect();
     if(box.left<frame.left||box.right>frame.right)strip.scrollLeft+=box.left-frame.left-(frame.width-box.width)/2;
   }
-  renderHeroVitals();updateCombatPanel($('#action-state'),`${resourceIcon('action',hero.action)} Action ${hero.action?'1/1':'0/1'}`);updateCombatPanel($('#bonus-state'),`${resourceIcon('bonus',hero.bonus)} Bonus ${hero.bonus?'1/1':'0/1'}`);updateCombatPanel($('#move-state'),`<b>↗</b> ${hero.move.toFixed(1)} / ${pretty(hero.maxMove)} m`);$('#action-state').className=hero.action?'':'spent';$('#bonus-state').className=hero.bonus?'':'spent';
+  renderHeroVitals();
+  renderActionBudget($('.arena-actions'),hero);
   renderPartyTabs();renderSativaCorpses();renderPsychicControls();renderMartialControls();$('#battle-items').hidden=false;
   updateCombatPanel($('#skills'),skills.map((skill,index)=>skillCard(skill,index)).join(''));
   updateCombatPanel($('#battle-items'),itemAbilities.map((skill,index)=>skill?skillCard(skill,index,true):`<span class="battle-item-empty" tabindex="0" data-tooltip="Gắn thuốc vào ô ${itemKeys[index]} trong Túi đồ." data-tooltip-heading="Ô vật phẩm ${itemKeys[index]}">+<small>${itemKeys[index]}</small></span>`).join(''));
@@ -37569,9 +37695,35 @@ function skillDescriptionTarget(skill,unit){
 function skillTooltip(skill,unit){skill=globalThis.RemnantMartial.skillFor(unit,skill);return skill.activation==='item'?encounterContext?.ranked?E.itemHTML(skill.itemId).replace('Tiêu hao 1 vật phẩm khi xác nhận sử dụng.',`Tiêu hao 1 vật phẩm trong Túi đồ. Cả đội còn ${itemRemaining(skill)} lần dùng ${skill.name} trong trận; tối đa ${K.CONSUMABLE_LIMIT} lần cho mỗi tên vật phẩm.`):E.itemHTML(skill.itemId):skill.id==='move'?R.formatSkillDescription(`<p>Di chuyển tối đa ${pretty(hero.maxMove)} m trong lượt; không tiêu hao Action.</p>`,unit):R.skillMetaHTML({...skill,cost:C.skillCost(unit,skill)})+R.skillBodyHTML(skill,unit,skillDescriptionTarget(skill,unit));}
 function skillCard(skill,index,item=false){if(!skill)return `<span class="skill-slot" tabindex="0" data-tooltip="Học và gắn kỹ năng ở menu Kỹ năng." data-tooltip-heading="Ô kỹ năng"><button class="skill empty-skill" disabled><span class="key">${index+1}</span><span class="skill-icon">+</span></button></span>`;const cd=cooldownRemaining(cooldowns[skill.id],hero.turnCount),lock=M.skillReason(hero,skill),available=canUse(skill),tip=`data-tooltip="${escapeHTML(skill.name)}" data-tooltip-heading="${escapeHTML(skill.name)}" data-tooltip-html="${escapeHTML(skillTooltip(skill,hero))}" data-tooltip-note="${escapeHTML(available?'':reason(skill))}"`;return `<span class="skill-slot ${item?'item-slot':''}" tabindex="0" ${tip}><button class="skill ${mode===skill.id?'selected':''}" data-id="${skill.id}" data-cooldown="${cd}" aria-label="${escapeHTML(skill.name)}" ${available?'':'disabled'} ${tip}><span class="key">${skill.key}</span><span class="skill-resource">${resourceIcon(skill.type,true,false)}</span><span class="skill-icon">${R.skillIconHTML(skill)}</span>${lock?'<span class="skill-lock-badge">Khóa</span>':''}${cd?`<span class="cooldown-badge">${cd}</span>`:''}${item?`<span class="item-count">${itemRemaining(skill)}</span>`:''}</button></span>`;}
 function syncHTML(node,html){if(node.innerHTML!==html)node.innerHTML=html;}
-function combatStatsHTML(unit,{includeSpeed=true}={}){return (unit.companionId?CP.statSchema(unit.companionId):[...STAT_SCHEMA,...R.GEAR_STATS]).filter(([key])=>includeSpeed||key!=='speed').map(([key,label])=>{const value=R.effectiveStat(unit,key),formatted=P.RATE_KEYS.has(key)||key==='energy'||key==='internalEnergy'?P.formatStat(key,value):`${Math.max(0,Math.floor(value))}${key==='speed'?' m':''}`;return `<div class="target-stat-row" data-combat-stat="${key}"><span>${label}</span><b>${formatted}</b></div>`;}).join('');}
+function combatStatsHTML(unit){return (unit.companionId?CP.statSchema(unit.companionId):[...STAT_SCHEMA,...R.GEAR_STATS]).map(([key,label])=>{const value=R.effectiveStat(unit,key),formatted=P.RATE_KEYS.has(key)||key==='energy'||key==='internalEnergy'?P.formatStat(key,value):`${Math.max(0,Math.floor(value))}${key==='speed'?' m':''}`;return `<div class="target-stat-row" data-combat-stat="${key}"><span>${label}</span><b>${formatted}</b></div>`;}).join('');}
 function combatPortraitHTML(unit){return globalThis.RemnantActors?.combatPortrait(unit)||globalThis.RemnantActors?.html(unit)||unit.icon;}
-function renderHeroCombatStats(){const portrait=$('.arena-portrait');portrait.dataset.tooltipHeading=`${hero.name} · ${hero.classId} · Lv.${hero.level}`;portrait.dataset.tooltipHtml=combatStatsHTML(hero,{includeSpeed:false});globalThis.RemnantUI.refreshTooltip(portrait);}
+const budgetMarkup=`<span data-budget="action"></span><span data-budget="bonus"></span>
+ <span data-budget="move"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 11 20 4l-7 16-2-7Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><b></b></span>`;
+$('.arena-actions').innerHTML=budgetMarkup;
+for(const slot of $('.arena-actions').children)slot.id=slot.dataset.budget+'-state';
+function renderActionBudget(row,unit){
+ for(const key of ['action','bonus']){
+  const slot=row.querySelector('[data-budget="'+key+'"]'),ready=!!unit[key];
+  slot.classList.toggle('spent',!ready);
+  updateCombatPanel(slot,resourceIcon(key,ready,false)+(key==='action'?'Action':'Bonus')+' <b>'+(ready?'1':'0')+'/1</b>');
+ }
+ const move=row.querySelector('[data-budget="move"]');
+ move.hidden=!Number.isFinite(unit.move);
+ if(!move.hidden){
+  move.classList.toggle('spent',unit.move<=0);
+  move.setAttribute('aria-label','Di chuyển còn '+unit.move.toFixed(1)+' mét');
+  move.querySelector('b').textContent=unit.move.toFixed(1)+' m';
+ }
+}
+function portraitStats(portrait,unit){
+ portrait.dataset.tooltipHeading=Number.isFinite(unit.level)?`${unit.name} · Lv.${unit.level}`:unit.name;
+ portrait.setAttribute('aria-label','Xem chỉ số '+portrait.dataset.tooltipHeading);
+ portrait.dataset.tooltipHtml=combatStatsHTML(unit);
+ globalThis.RemnantUI.refreshTooltip(portrait);
+}
+function renderHeroCombatStats(){
+ if(wideBattle.matches)portraitStats($('.arena-portrait'),hero);
+}
 function targetHitInfo(unit){
  const chosen=skillBy(mode);if(chosen?.sativaRaise)return {skill:chosen,percent:100};if(chosen?.robinPursuit)return {skill:chosen,percent:100};const skill=chosen&&(R.damageTypeOf(chosen)||chosen.casterField||chosen.aura||chosen.zoneStatus||chosen.mindField)?chosen:skillBy('attack'),effect=skill.aura||skill.zoneStatus;
  let chance=hitChance(skill.samairaLanding?globalThis.RemnantSamaira.dogOf(hero,combatContext)||hero:hero,unit,skill.accuracyBonus||0,skill);
@@ -37581,16 +37733,21 @@ function targetHitInfo(unit){
 }
 // Keep one set of live controls and event handlers. Only move the information
 // outside the field on touch layouts, leaving the two confirmation buttons there.
+const wideBattle=matchMedia('(min-width:951px) and (min-height:541px), (min-width:1201px)');
 function setupBattleInspector(){
  const panel=$('#target-panel'),popover=$('#action-popover');
  const dock=document.createElement('aside'),info=document.createElement('div');
  dock.id='battle-inspector';dock.setAttribute('aria-label','Thông tin chiến đấu');
  info.id='battle-aim';
- dock.append(info);
+ const empty=document.createElement('div');
+ empty.className='target-empty';
+ empty.innerHTML=`<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="25"/><circle cx="40" cy="40" r="30" stroke-dasharray="2 5"/><path d="M40 1v19m0 40v19M1 40h19m40 0h19M40 22l5 13 13 5-13 5-5 13-5-13-13-5 13-5Z"/><circle cx="40" cy="40" r="3"/></svg>
+  <strong>Chọn mục tiêu</strong><span>Chọn nhân vật trên bản đồ hoặc chân dung trên thanh lượt.</span>`;
+ dock.append(info,empty);
  const commands=$('.command-bottom'),side=$('.combat-player-panel');
  side.append(dock);dock.append(panel);
  for(const node of [...popover.children])if(!node.classList.contains('popover-buttons'))info.append(node);
- const wide=matchMedia('(min-width:951px) and (min-height:541px), (min-width:1201px)');
+ const wide=wideBattle;
  function sync(){
   const keys=$('#battle-view .bottom-note');
   if(wide.matches){$('.combat-column').append(commands);side.append(keys);}
@@ -37601,24 +37758,60 @@ function setupBattleInspector(){
  sync();
  wide.addEventListener('change',sync);
 }
-function renderTarget(){const panel=$('#target-panel'),unit=selected!==hero&&(selected?.hp>0||skillBy(mode)?.sativaRaise&&selected?.hp<=0&&selected?.team!==hero.team||skillBy(mode)?.revive&&selected?.team===hero?.team)?selected:hero;panel.hidden=!unit;if(!unit){if(panel.childNodes.length)panel.replaceChildren();delete panel.dataset.targetId;return;}
- if(panel.dataset.targetId!==unit.id){panel.dataset.targetId=unit.id;panel.classList.toggle('viewing-self',unit===hero);panel.parentElement.scrollTop=0;panel.innerHTML=`<div class="target-top"><span class="target-icon" tabindex="0" data-tooltip="Chỉ số hiện tại"></span><div><h3></h3><small></small></div><button class="target-close" aria-label="Bỏ chọn mục tiêu">×</button></div><div class="target-health"><div><span>Máu</span><span data-target-hp></span></div><div class="meter hp"><i></i></div></div><div class="target-health"><div><span>Năng lượng</span><span data-target-mana></span></div><div class="meter mana"><i></i></div></div><div class="target-resource"></div><div class="target-hit-chance"><div><span>Tỉ lệ đánh trúng</span><b data-target-hit-chance></b></div><small data-target-hit-skill></small></div><div class="target-effect-groups"></div><div class="target-kit"></div>`;panel.querySelector('.target-close').onclick=()=>{selected=null;if(pending)resetChoice();else renderUI();};
-   panel.querySelector('.target-close').hidden=unit===hero;
-   panel.insertAdjacentHTML('beforeend','<details class="combat-numbers"><summary>Chỉ số chi tiết</summary><div></div></details>');
-   const icon=panel.querySelector('.target-icon');
-   icon.removeAttribute('data-tooltip');
-   icon.setAttribute('role','button');icon.setAttribute('aria-label','Xem chỉ số');
-   icon.onclick=()=>panel.querySelector('summary').click();
-   icon.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();icon.click();}};
-   if(unit===hero&&!mobileCombat.matches)panel.querySelector('details').open=true;
+function renderTarget(){
+ const panel=$('#target-panel'),skill=skillBy(mode);
+ const chosen=selected&&selected!==hero&&(selected.hp>0||skill?.sativaRaise&&selected.team!==hero.team||skill?.revive&&selected.team===hero.team);
+ const unit=chosen?selected:wideBattle.matches?null:hero;
+ panel.hidden=!unit;
+ if(!unit||panel.dataset.targetId!==unit.id){
+  if(panel.querySelector('[aria-describedby~="game-tooltip"]'))globalThis.RemnantUI.hideTooltip();
+  if(panel.childNodes.length)panel.replaceChildren();
+  delete panel.dataset.targetId;
  }
- const hit=panel.querySelector('.target-hit-chance');hit.hidden=unit.team===hero.team;if(!hit.hidden){const info=targetHitInfo(unit);hit.querySelector('[data-target-hit-chance]').textContent=info.percent+'%';hit.querySelector('[data-target-hit-skill]').textContent=info.skill.name;}
- const icon=panel.querySelector('.target-icon');icon.innerHTML=combatPortraitHTML(unit);
-  const stats=panel.querySelector('.combat-numbers');
-  stats.ontoggle=()=>{if(stats.open)syncHTML(stats.querySelector('div'),combatStatsHTML(unit));};
-  if(stats.open)syncHTML(stats.querySelector('div'),combatStatsHTML(unit));
- const name=panel.querySelector('h3');name.textContent=unit.name;name.dataset.combatName=combatNameKind(unit);panel.querySelector('.target-top small').textContent=`${unit.role} · Lv.${unit.level}`;panel.querySelector('[data-target-hp]').textContent=globalThis.RemnantUI.healthText(unit);globalThis.RemnantUI.renderHealthMeter(panel.querySelector('.meter.hp'),unit);panel.querySelector('[data-target-mana]').textContent=`${energyDisplay(unit.mana)} / ${energyDisplay(unit.maxMana)}`;panel.querySelector('.meter.mana i').style.width=unit.mana/unit.maxMana*100+'%';const resources=resourceIcon('action',unit.action)+resourceIcon('bonus',unit.bonus);
- syncHTML(panel.querySelector('.target-resource'),resources+(Number.isFinite(unit.move)?'<span>↗ '+unit.move.toFixed(1)+' m</span>':''));
+ if(!unit)return;
+ const self=unit===hero;
+ if(panel.dataset.targetId!==unit.id||panel.classList.contains('viewing-self')!==self){
+  panel.dataset.targetId=unit.id;
+  panel.classList.toggle('viewing-self',self);
+  panel.dataset.team=unit.team;
+  panel.parentElement.scrollTop=0;
+  panel.innerHTML=`<div class="target-top">
+   <span class="target-icon" role="button" tabindex="0" aria-label="Xem chỉ số" data-tooltip="Chỉ số hiện tại" data-tooltip-style="combat"><span class="target-face"></span><span class="combat-level"></span></span>
+   <div><h3></h3><small></small></div>
+   <button class="target-close" aria-label="Bỏ chọn mục tiêu">×</button>
+  </div>
+  <div class="target-health"><div><span>Máu</span><span data-target-hp></span></div><div class="meter hp"><i></i></div></div>
+  <div class="target-health"><div><span>Năng lượng</span><span data-target-mana></span></div><div class="meter mana"><i></i></div></div>
+  <div class="target-resource"></div>
+  <div class="target-effect-groups"></div>
+  <div class="target-hit-chance"><div><span>Tỉ lệ đánh trúng</span><b data-target-hit-chance></b></div><small data-target-hit-skill></small></div>
+  <div class="target-kit"></div>`;
+  panel.querySelector('.target-resource').innerHTML=budgetMarkup;
+  panel.querySelector('.target-close').onclick=()=>{selected=null;if(pending)resetChoice();else renderUI();};
+ }
+ panel.querySelector('.target-close').hidden=!chosen;
+ const hit=panel.querySelector('.target-hit-chance');
+ hit.hidden=unit.team===hero.team;
+ if(!hit.hidden){
+  const info=targetHitInfo(unit);
+  hit.querySelector('[data-target-hit-chance]').textContent=info.percent+'%';
+  hit.querySelector('[data-target-hit-skill]').textContent=info.skill.name;
+ }
+ const icon=panel.querySelector('.target-icon');
+ updateCombatPanel(icon.querySelector('.target-face'),combatPortraitHTML(unit));
+ const level=icon.querySelector('.combat-level');
+ level.hidden=!Number.isFinite(unit.level);
+ level.textContent=unit.level??'';
+ portraitStats(icon,unit);
+ const name=panel.querySelector('h3');
+ name.textContent=unit.name;
+ name.dataset.combatName=combatNameKind(unit);
+ panel.querySelector('.target-top small').textContent=unit.role||unit.classId||'';
+ panel.querySelector('[data-target-hp]').textContent=globalThis.RemnantUI.healthText(unit);
+ globalThis.RemnantUI.renderHealthMeter(panel.querySelector('.meter.hp'),unit);
+ panel.querySelector('[data-target-mana]').textContent=`${energyDisplay(unit.mana)} / ${energyDisplay(unit.maxMana)}`;
+ panel.querySelector('.meter.mana i').style.width=(unit.maxMana>0?clamp(unit.mana/unit.maxMana*100,0,100):0)+'%';
+ renderActionBudget(panel.querySelector('.target-resource'),unit);
  renderEffectGroups(panel.querySelector('.target-effect-groups'),unit,['positive','negative']);
  const kit=panel.querySelector('.target-kit'),ranked=!!encounterContext?.ranked;
  const list=unit.activeSkills&&unit.basic?[unit.basic,...unit.activeSkills]:unit.kit||[];
@@ -38042,6 +38235,11 @@ function teamTotals(members){
 }
 function presentResult(outcome){
  const e=encounterContext,boss=encounterBoss(),panel=$('#result');
+ if(e&&!partyFight){
+  const leave=$('#leave-battle');
+  leave.title=e.ranked?'Về Đấu trường':'Trở lại bản đồ';
+  leave.setAttribute('aria-label',leave.title);
+ }
  panel.hidden=false;
  panel.dataset.outcome=outcome;
  panel.dataset.battle=e?.ranked?'ranked':e?.tomb?'dungeon':e?.miniboss?'mini':'wild';
@@ -38130,7 +38328,7 @@ function finishCheck(){
  }else $('#result-text').textContent='Thử đổi vị trí, kỹ năng trang bị hoặc tận dụng bình máu.';
  if(!win&&(tomb||questKills.size||honorChanged))saveProfile();
  if(tomb&&cloud?.active)cloud.flush();
- if(encounterContext){$('#return-exploration').disabled=false;$('#again').hidden=win;$('#restart').hidden=win;}
+ if(encounterContext){$('#again').hidden=win;$('#restart').hidden=win;}
  if(!win&&tower?.i===1){
   $('#again').hidden=$('#restart').hidden=true;
   $('#result-text').textContent='Thủ vệ thất bại. Hãy gặp Volta ở Nam Thành Giao để vào lại tháp.';
@@ -38685,7 +38883,6 @@ async function endTurn(replay=false,timedOut=false){
   const token=epoch;busy=true;resetChoice();started=true;hero.action=false;hero.bonus=false;log(timedOut?`${hero.name} hết thời gian hành động.`:`${hero.name} kết thúc lượt.`);await finishActorTurn(hero);turnIndex++;await runTurnCycle(token);
 }
 function canEquip(){if(group.locked)return false;if(battleTransition)return false;if(profile?.ranked?.current?.status==='active')return false;return hero&&(!battleLaunched||ended)&&!busy;}
-function openTree(){menus.show('skills');}
 // The bridge collapse invalidates gridTerrain. Moving blockers and fields are read afresh
 // for each synchronous search, never retained across turns or animations.
 function terrainFree(p){
@@ -38963,7 +39160,39 @@ function drawUnit(unit,time){
 function drawLegacyUnit(unit,time){if(unit.hp<=0){ctx.save();ctx.globalAlpha=.35;ellipse(ctx,unit.x*S,unit.y*S,21,10,'#201f18');ctx.restore();return;}const x=unit.x*S,y=unit.y*S,isHero=unit===hero,active=unit.id===turn,role=unit.classId||unit.archetype||unit.id;if(['bat','crocodile','darktree','bird','infected','darkSorcerer'].includes(unit.species)){const pose=V.pose(unit,time,S);ctx.save();ctx.translate(pose.x,pose.y);if(active||selected===unit||pending?.targets?.includes(unit)||unitHoverId===unit.id){ctx.strokeStyle='#e0c58b';ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(x,y+3,30,15,0,0,Math.PI*2);ctx.stroke();}A.drawCreature(ctx,unit.species,x,y,unit.rank==='miniboss'?(unit.foeType==='racule'?52:44):['infected','darkSorcerer'].includes(unit.species)?42:34,time,unit.rank==='miniboss');const barY=y-(unit.species==='crocodile'?48:68);ctx.fillStyle='#142a20';ctx.fillRect(x-25,barY,50,5);globalThis.RemnantUI.drawHealthBar(ctx,unit,x-25,barY);ctx.restore();return;}if(unit.species==='wolf'){const pose=V.pose(unit,time,S);ctx.save();ctx.translate(pose.x,pose.y);ellipse(ctx,x,y+4,28,11,'#10201680');if(isHero?heroSelfTargeted():active||selected===unit||pending?.targets?.includes(unit)||unitHoverId===unit.id){ctx.strokeStyle='#e0c58b';ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(x,y+3,30,15,0,0,Math.PI*2);ctx.stroke();}ctx.fillStyle='#969b8a';ctx.beginPath();ctx.ellipse(x,y-18,25,12,-.1,0,Math.PI*2);ctx.fill();ctx.fillRect(x-19,y-16,6,19);ctx.fillRect(x+11,y-16,6,19);ctx.beginPath();ctx.moveTo(x+14,y-23);ctx.lineTo(x+27,y-42);ctx.lineTo(x+35,y-21);ctx.fill();ctx.fillStyle='#273c30';ctx.fillRect(x-25,y-60,50,5);globalThis.RemnantUI.drawHealthBar(ctx,unit,x-25,y-60);ctx.restore();return;}ctx.save();ellipse(ctx,x+3,y+5,25,12,'#0a2019a0');if(isHero?heroSelfTargeted():active||selected===unit||pending?.targets?.includes(unit)||unitHoverId===unit.id){ctx.strokeStyle='#e0c58b';ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(x,y+3,29,14,0,0,Math.PI*2);ctx.stroke();}const choice=skillBy(mode),point=choice?previewPoint(choice):null;if(choice&&R.isArea(choice)&&point&&R.affected(choice,hero,choice.kind==='self'?hero:point,[unit]).length&&(!isHero||choice.areaHealing||choice.areaShield)){ctx.strokeStyle='#ffb382';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+3,33,17,0,0,Math.PI*2);ctx.stroke();}const pose=V.pose(unit,time,S);ctx.translate(x+pose.x,y+pose.y+(unit.walk?Math.sin(unit.walk)*2:Math.sin(time/650+unit.x)));if(performance.now()-(unit.hit||0)<180)ctx.filter='brightness(1.7)';const color=unit.classId?(CLASSES[unit.classId]?.color||CP.CATALOG[unit.companionId]?.color||'#ad9ecc'):role==='mage'?'#8f739b':role==='archer'?'#84845b':'#a18059';ctx.fillStyle='#273c2b';ctx.fillRect(-10,-8,8,11);ctx.fillRect(4,-8,8,11);ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(-12,-35);ctx.lineTo(12,-35);ctx.lineTo(18,-5);ctx.lineTo(-18,-5);ctx.closePath();ctx.fill();ctx.fillStyle='#c9ba8b';ctx.fillRect(-12,-14,24,4);ellipse(ctx,0,-44,10,12,'#363f34');ellipse(ctx,1,-43,7,8,'#c6ac85');if(['Wizard','Warlock','mage'].includes(role)){ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(-13,-43);ctx.lineTo(0,-65);ctx.lineTo(13,-43);ctx.closePath();ctx.fill();ctx.strokeStyle='#bda372';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(20,-4);ctx.lineTo(20,-52);ctx.stroke();ctx.shadowColor=role==='Warlock'?'#cc93c9':'#9ecbd8';ctx.shadowBlur=13;ellipse(ctx,20,-54,5,6,role==='Warlock'?'#d19acb':'#b4ddea');ctx.shadowBlur=0;}else if(['Ranger','archer'].includes(role)){ctx.fillStyle='#63794d';ctx.beginPath();ctx.moveTo(-11,-43);ctx.lineTo(-4,-57);ctx.lineTo(10,-51);ctx.lineTo(13,-42);ctx.closePath();ctx.fill();ctx.strokeStyle='#ddc18b';ctx.lineWidth=3;ctx.beginPath();ctx.arc(16,-26,17,-1.3,1.3);ctx.stroke();ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(20,-42);ctx.lineTo(20,-10);ctx.stroke();}else{ctx.fillStyle=role==='Rogue'?'#77748a':'#a3a38d';ctx.fillRect(-10,-53,20,11);ctx.strokeStyle='#d4d8bd';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(15,-18);ctx.lineTo(27,-45);ctx.stroke();if(role==='Rogue'){ctx.beginPath();ctx.moveTo(-15,-18);ctx.lineTo(-24,-39);ctx.stroke();}else if(role==='Paladin'||role==='guard'){ctx.fillStyle=role==='Paladin'?'#cfc695':'#9c8a66';ctx.beginPath();ctx.moveTo(-24,-33);ctx.lineTo(-8,-31);ctx.lineTo(-10,-11);ctx.lineTo(-18,-6);ctx.lineTo(-26,-16);ctx.closePath();ctx.fill();}}ctx.filter='none';ctx.fillStyle='#142a20';ctx.fillRect(-25,-68,50,5);globalThis.RemnantUI.drawHealthBar(ctx,unit,-25,-68);ctx.restore();}
 function drawTraps(){for(const object of [...traps,...zones])V.ground(ctx,object,performance.now(),S);}
 
-function previewPoint(skill){if(skill.kind==='self')return hero;if(pending)return pending.point;if(skill.kind==='enemy'&&skill.radius)return hover?living().find(unit=>dist(unit,hover)<.65)||null:null;return hover;}
+function previewPoint(skill){
+ if(skill.kind==='self')return hero;
+ if(pending)return pending.point;
+ // The portrait and sprite pickers already identify the unit. Anchor at its feet.
+ if(skill.kind==='enemy')return living().find(unit=>unit.id===unitHoverId);
+ return hover;
+}
+function previewLineRange(skill,point){
+ if(skill.psychicSever)return dist(hero,point);
+ if(!skill.zagBeam&&!skill.returningBlade)return skill.range;
+ // Reuse the movement fields for all samples along this ray, as in lineFree.
+ const checks=movementChecks(hero,false);
+ const ray={terrainFree:p=>terrainFree(p)&&canOccupy(p,hero,checks)};
+ return skill.zagBeam?globalThis.RemnantZagreus.beamRange(hero,point,ray):C.bladeRange(hero,skill,point,ray);
+}
+function drawShapePreview(skill,point){
+ const dash=skill.dash&&(pending||dashChoice(skill,point));
+ const origin=dash?dash.point:hero;
+ const aim=dash?.aim||{x:point.x-origin.x,y:point.y-origin.y};
+ if(Math.hypot(aim.x,aim.y)<1e-6)return;
+ if(dash){
+  ctx.strokeStyle='#7fe1e0';ctx.beginPath();ctx.moveTo(hero.x*S,hero.y*S);
+  ctx.lineTo(origin.x*S,origin.y*S);ctx.stroke();
+ }
+ // Rotate in world space. The outer floor transform projects the entire path once.
+ ctx.translate(origin.x*S,origin.y*S);ctx.rotate(Math.atan2(aim.y,aim.x));
+ ctx.fillStyle='#e8a25d29';ctx.strokeStyle='#efc488';ctx.beginPath();
+ if(skill.shape==='line')ctx.rect(0,-skill.width*S/2,previewLineRange(skill,point)*S,skill.width*S);
+ else{
+  ctx.moveTo(0,0);ctx.arc(0,0,(skill.length||skill.range)*S,-skill.angle/2,skill.angle/2);ctx.closePath();
+ }
+ ctx.fill();ctx.stroke();
+}
 function drawBrunoPreview(skill){
  if(skill.brunoSmoke){
   const target=pending?.target||units().find(u=>u.id===unitHoverId);
@@ -38985,7 +39214,10 @@ function drawRange(){
  ctx.fillStyle='#ecffda';ctx.textAlign='center';ctx.font='bold 17px "Be Vietnam Pro",sans-serif';ctx.strokeStyle='#10221e';ctx.lineWidth=5;
  const label=pretty(route.length)+' m';ctx.strokeText(label,end.x*S,end.y*S-17);ctx.fillText(label,end.x*S,end.y*S-17);ctx.restore();
 }
-function drawCastRange(){if(!hero||turn!==hero?.id||busy||!mode)return;const skill=skillBy(mode);if(!skill)return;ctx.save();if(globalThis.RemnantWrathnar.drawChoice(ctx,hero,skill,pending,hover,S,combatContext)||globalThis.RemnantSamaira.drawChoice(ctx,hero,skill,pending,hover,S,combatContext)||globalThis.RemnantRobin.drawChoice(ctx,hero,skill,pending,hover,S,combatContext)||Y.drawChoice(ctx,hero,skill,pending,hover,S,combatContext)){ctx.restore();return;}if(skill.ownerId==='bruno')drawBrunoPreview(skill);if(mode==='move'&&nav){drawMoveOverlay(nav,hero.move);const point=pending?.point||hover;if(point){const route=pending?.route||routeTo(point);if(route){ctx.strokeStyle=route.length<=hero.move+.001?'#c4e7b7':'#e59d7c';ctx.lineWidth=3;ctx.setLineDash([7,6]);ctx.beginPath();route.path.forEach((node,index)=>index?ctx.lineTo(node.x*S,node.y*S):ctx.moveTo(node.x*S,node.y*S));ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(point.x*S,point.y*S,10,0,Math.PI*2);ctx.stroke();}}}else{if(skill.range>0){ctx.strokeStyle='#ffe3a8d9';ctx.lineWidth=2;ctx.setLineDash([10,5]);ctx.beginPath();const origin=Y.sourcePoint(hero,skill);ctx.arc(origin.x*S,origin.y*S,skill.range*S,0,Math.PI*2);ctx.fillStyle='#ffe4a510';ctx.fill();ctx.stroke();ctx.setLineDash([]);}if(skill.shape){const point=pending?.point||hover;if(point){const landing=skill.dash?(pending||dashChoice(skill,point)).point:hero,aim=pending?.aim||{x:point.x-hero.x,y:point.y-hero.y},a=Math.atan2(aim.y,aim.x);if(skill.dash){ctx.strokeStyle='#7fe1e0';ctx.beginPath();ctx.moveTo(hero.x*S,hero.y*S);ctx.lineTo(landing.x*S,landing.y*S);ctx.stroke();}ctx.translate(landing.x*S,landing.y*S);ctx.rotate(a);ctx.fillStyle='#e8a25d29';ctx.strokeStyle='#efc488';ctx.beginPath();if(skill.shape==='line')ctx.rect(0,-skill.width*S/2,(skill.returningBlade?C.bladeRange(hero,skill,point,combatContext):skill.psychicSever?dist(hero,point):skill.range)*S,skill.width*S);else{ctx.moveTo(0,0);ctx.arc(0,0,(skill.length||skill.range)*S,-skill.angle/2,skill.angle/2);ctx.closePath();}ctx.fill();ctx.stroke();}}else if(skill.dash){const aim=pending?.point||hover;if(aim){const choice=dashChoice(skill,aim);ctx.strokeStyle=choice.valid?'#c4e7b7':'#e59d7c';ctx.lineWidth=3;ctx.setLineDash([6,5]);ctx.beginPath();ctx.moveTo(hero.x*S,hero.y*S);ctx.lineTo(choice.point.x*S,choice.point.y*S);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(choice.point.x*S,choice.point.y*S,12,0,Math.PI*2);ctx.stroke();}}else if(skill.radius){const point=previewPoint(skill);if(point){ctx.fillStyle=skill.kind==='trap'?'#e3bf7433':'#e8a25d29';ctx.strokeStyle='#efc488';ctx.lineWidth=2;ctx.beginPath();ctx.arc(point.x*S,point.y*S,skill.radius*S,0,Math.PI*2);ctx.fill();ctx.stroke();}}else if(pending?.target&&pending.target!==hero){ctx.strokeStyle=pending.valid?'#e6c788':'#d58272';ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(hero.x*S,hero.y*S);ctx.lineTo(pending.target.x*S,pending.target.y*S);ctx.stroke();}}ctx.restore();}
+function drawCastRange(){if(!hero||turn!==hero?.id||busy||!mode)return;const skill=skillBy(mode);if(!skill)return;ctx.save();if(globalThis.RemnantWrathnar.drawChoice(ctx,hero,skill,pending,hover,S,combatContext)||globalThis.RemnantSamaira.drawChoice(ctx,hero,skill,pending,hover,S,combatContext)||globalThis.RemnantRobin.drawChoice(ctx,hero,skill,pending,hover,S,combatContext)||Y.drawChoice(ctx,hero,skill,pending,hover,S,combatContext)){ctx.restore();return;}if(skill.ownerId==='bruno')drawBrunoPreview(skill);if(mode==='move'&&nav){drawMoveOverlay(nav,hero.move);const point=pending?.point||hover;if(point){const route=pending?.route||routeTo(point);if(route){ctx.strokeStyle=route.length<=hero.move+.001?'#c4e7b7':'#e59d7c';ctx.lineWidth=3;ctx.setLineDash([7,6]);ctx.beginPath();route.path.forEach((node,index)=>index?ctx.lineTo(node.x*S,node.y*S):ctx.moveTo(node.x*S,node.y*S));ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(point.x*S,point.y*S,10,0,Math.PI*2);ctx.stroke();}}}else{if(skill.range>0){ctx.strokeStyle='#ffe3a8d9';ctx.lineWidth=2;ctx.setLineDash([10,5]);ctx.beginPath();const origin=Y.sourcePoint(hero,skill);ctx.arc(origin.x*S,origin.y*S,skill.range*S,0,Math.PI*2);ctx.fillStyle='#ffe4a510';ctx.fill();ctx.stroke();ctx.setLineDash([]);}if(skill.shape){
+ const point=pending?.point||hover;
+ if(point)drawShapePreview(skill,point);
+}else if(skill.dash){const aim=pending?.point||hover;if(aim){const choice=dashChoice(skill,aim);ctx.strokeStyle=choice.valid?'#c4e7b7':'#e59d7c';ctx.lineWidth=3;ctx.setLineDash([6,5]);ctx.beginPath();ctx.moveTo(hero.x*S,hero.y*S);ctx.lineTo(choice.point.x*S,choice.point.y*S);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(choice.point.x*S,choice.point.y*S,12,0,Math.PI*2);ctx.stroke();}}else if(skill.radius){const point=previewPoint(skill);if(point){ctx.fillStyle=skill.kind==='trap'?'#e3bf7433':'#e8a25d29';ctx.strokeStyle='#efc488';ctx.lineWidth=2;ctx.beginPath();ctx.arc(point.x*S,point.y*S,skill.radius*S,0,Math.PI*2);ctx.fill();ctx.stroke();}}else if(pending?.target&&pending.target!==hero){ctx.strokeStyle=pending.valid?'#e6c788':'#d58272';ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(hero.x*S,hero.y*S);ctx.lineTo(pending.target.x*S,pending.target.y*S);ctx.stroke();}}ctx.restore();}
 let nextClockUpdate=0;
 function frame(now){
  checkHomeMotion(now);
@@ -38998,8 +39230,9 @@ function frame(now){
   if(s?.deadline||s?.expired){
    const left=Math.max(0,Math.ceil((s.deadline-globalThis.RemnantClock.now()-(clockOffset||0))/1000));
    const label=left?'Bảng '+(s.first==='w'?'Đông':'Tây')+' · '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):'Đã hết giờ đồng bộ';
-   const el=$('#battle-view .page-title .eyebrow'),text=encounterContext.zoneName+' · '+label;
-   if(el.textContent!==text)el.textContent=text;
+   const el=$('#battle-countdown');
+   if(el.textContent!==label)el.textContent=label;
+   el.hidden=false;
   }
  }
  const art=globalThis.RemnantWorldArt;
@@ -39247,20 +39480,20 @@ document.addEventListener('keydown',event=>{if(event.key==='Escape')hideEffectBu
 $('#popover-target').addEventListener('click',event=>{const button=event.target.closest('[data-remove-pick]');if(!button||!pending?.targets)return;event.stopPropagation();const targets=pending.targets.filter(t=>t.id!==button.dataset.removePick);if(!targets.length){resetChoice();return;}const target=targets[targets.length-1];pending=approachChoice(skillBy(pending.kind),{...targetPending(skillBy(pending.kind),target),targets});selected=target;confirmOpen=true;renderUI();});
 $('#open-battle-report').addEventListener('click',openBattleReport);
 $('#close-battle-report').addEventListener('click',()=>globalThis.RemnantUI.closeModal($('#battle-report')));
-$('#action-popover').addEventListener('click',event=>event.stopPropagation());$('#confirm').addEventListener('click',execute);$('#cancel').addEventListener('click',resetChoice);$('#end-turn').addEventListener('click',endTurn);$('#restart').addEventListener('click',restartBattle);$('#again').addEventListener('click',restartBattle);$('#next-battle').addEventListener('click',()=>encounterContext?.ranked?returnRanked():encounterContext?returnExploration():init());$('#speed').addEventListener('click',toggleSoloSpeed);$('#guide').addEventListener('click',()=>globalThis.RemnantUI.openModal($('#help'),$('#guide')));$('#close-help').addEventListener('click',()=>globalThis.RemnantUI.closeModal($('#help')));$('#start-help').addEventListener('click',()=>{globalThis.RemnantUI.closeModal($('#help'));});$('#character-menu').addEventListener('click',()=>showHome());$('#close-creator').addEventListener('click',()=>showHome(true));$('#open-tree').addEventListener('click',openTree);
+$('#action-popover').addEventListener('click',event=>event.stopPropagation());$('#confirm').addEventListener('click',execute);$('#cancel').addEventListener('click',resetChoice);$('#end-turn').addEventListener('click',endTurn);$('#restart').addEventListener('click',restartBattle);$('#again').addEventListener('click',restartBattle);$('#next-battle').addEventListener('click',()=>encounterContext?.ranked?returnRanked():encounterContext?returnExploration():init());$('#speed').addEventListener('click',toggleSoloSpeed);$('#guide').addEventListener('click',()=>globalThis.RemnantUI.openModal($('#help'),$('#guide')));$('#close-help').addEventListener('click',()=>globalThis.RemnantUI.closeModal($('#help')));$('#start-help').addEventListener('click',()=>{globalThis.RemnantUI.closeModal($('#help'));});$('#close-creator').addEventListener('click',()=>showHome(true));
 $('#character-form').addEventListener('submit',event=>{event.preventDefault();const name=normalizeName($('#character-name').value);if(!validName(name)){$('#character-error').textContent='Tên gồm 2–24 ký tự, có thể dùng chữ, số, dấu cách, gạch nối hoặc dấu nháy.';$('#character-name').focus();return;}if(creatorTest){const level=Number($('#test-creation-level').value);if(!T.validLevel(level)){$('#character-error').textContent=`Chọn cấp nguyên từ 1 đến ${R.MAX_LEVEL}.`;return;}creationTestLevel=level;if(testUnlocked)enterGame(testProfile(creationClass,name,creationGender),{test:true});return;}const level=1;enterGame({version:10,name,classId:creationClass,gender:creationGender,level,xp:0,ranks:{},inventoryVersion:1,gearCounts:{},loadout:[null,null,null,null],opening:{completed:false,index:0}});});$('#continue-character').addEventListener('click',startHomeSave);
 $('#new-character').addEventListener('click',showCreator);$('#game-home-button').addEventListener('click',()=>showHome());
 document.addEventListener('keydown',event=>{if(!hero||!$('#character-screen').hidden||$('#help').open||$('#audio-options').open||$('#battle-report').open||$('#journey-menu').open||activeView!=='battle'||['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;if(event.key==='Escape'){resetChoice();return;}if(event.key==='Enter'){if(document.activeElement.tagName==='BUTTON')return;event.preventDefault();if(pending&&!confirmOpen){confirmOpen=true;renderUI();}else execute();return;}if(event.code==='Space'&&document.activeElement.tagName!=='BUTTON'){event.preventDefault();endTurn();return;}if(event.key.toLowerCase()==='m')setMode('move');const skill=[...skills,...itemAbilities].find(item=>item?.key===event.key);if(skill)setMode(skill.id);});
 $('.combat-player-panel')?.addEventListener('scroll',hideEffectBubble,{passive:true});
 addEventListener('resize',scheduleArenaFit);globalThis.visualViewport?.addEventListener('resize',scheduleArenaFit);
-if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(scheduleArenaFit);for(const selector of ['#field','.topbar','#battle-view .page-title','#battle-view .initiative','#battle-view .context-bar','#battle-view .bottom-note'])observer.observe($(selector));}
+if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(scheduleArenaFit);for(const selector of ['#field','.topbar','#battle-view .initiative','#battle-view .context-bar','#battle-view .bottom-note'])observer.observe($(selector));}
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{if(hero){renderUnitButtons();if(confirmOpen)renderActionPopover();}}).observe(field);
 globalThis.RemnantUI.registerPopup('effect-bubble',hideEffectBubble);globalThis.RemnantUI.registerPopup('action-popover',resetChoice);
 $('#test-level-form').addEventListener('submit',applyTestLevel);$('#test-creation-level').addEventListener('input',()=>{const level=Number($('#test-creation-level').value);if(T.validLevel(level)){creationTestLevel=level;renderClassCards();}});$('#test-switch-class').addEventListener('click',()=>{creationTestLevel=null;showCreator();});$('#test-return-normal').addEventListener('click',returnToNormal);
 
 $('#resume-battle').addEventListener('click',()=>{const next=resumeDestination();if(next)menus.show(next);});
-$('#explore-button')?.remove();$('#return-exploration').addEventListener('click',returnExploration);
-$('#leave-battle').addEventListener('click',leaveBattle);
+$('#explore-button')?.remove();
+$('#leave-battle').addEventListener('click',()=>ended&&encounterContext&&!partyFight?returnExploration():leaveBattle());
 globalThis.RemnantGame={get arenaCamera(){return {...arenaCamera,limit:{...ARENA_PAN_LIMIT}};},get arena(){return A.get(arena.id);},navigate:next=>menus.show(next),exploration,launchEncounter,ranked:rankedUI,launchRanked};
 openingScene.addEventListener('click',event=>{
  if(event.target.closest('#opening-back'))advanceOpening(-1);

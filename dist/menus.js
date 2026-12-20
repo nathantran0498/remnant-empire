@@ -14,12 +14,14 @@
       friends:'M8 12A4 4 0 1 0 8 4A4 4 0 1 0 8 12ZM2 20V18Q3 14 8 14Q13 14 14 18V20ZM15 5A3.5 3.5 0 1 1 15 12M16 14Q22 14 22 20H17',
       ranked:'M3 2L7 3L19 16L16 19L3 6ZM13 19L19 13M18 18L22 22M20 22L22 20M14 8L18 3L22 2L21 6L17 11M10 16L7 19L4 16L8 12M4 13L11 20M6 18L2 22M2 20L4 22'
     };
+    const keys={character:'I',inventory:'B',skills:'K',companions:'C',quests:'J',friends:'F',ranked:'Q'};
     const labels={character:'Nhân vật',companions:'Đồng Hành',skills:'Kỹ năng',inventory:'Túi đồ',quests:'Nhiệm vụ',friends:'Bạn Bè',ranked:'Đấu trường'};
     $('.nav-pages [data-view="quests"]').insertAdjacentHTML('afterend','<button type="button" data-view="friends"><b id="friend-ribbon" hidden></b></button>');
     document.querySelectorAll('.nav-pages [data-view]').forEach(button=>{
       const id=button.dataset.view,badge=button.querySelector('b');
       button.setAttribute('aria-label',labels[id]);
-      button.innerHTML=`<span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[id]}"/></svg></span><span class="nav-label">${labels[id]}</span><i aria-hidden="true"></i>`;
+      button.setAttribute('aria-keyshortcuts',keys[id]);
+      button.innerHTML=`<span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[id]}"/></svg></span><span class="nav-label">${labels[id]}</span>`;
       if(badge)button.append(badge);
     });
   }
@@ -94,7 +96,16 @@
     const profile=()=>bridge.profile();
     const itemName=item=>`<span class="rarity-name" style="--rarity:${rarityOf(item).color}">${esc(item.name)}</span>`;
     function identity(){const p=profile(),cls=R.CLASSES[p.classId];return `<div class="workspace-identity"><span class="identity-seal" style="--class-color:${cls.color}">${(root.RemnantActors?.html(p)||R.CLASSES[p.classId].icon)}</span><div><span class="eyebrow">HỒ SƠ NHÂN VẬT</span><h1>${esc(p.name)}<span class="friend-tag">${esc(friends.tag())}</span></h1><p>${p.classId} <span>·</span> Cấp ${p.level} <span>·</span> ${cls.role}</p></div><div class="profile-progress"><b>${p.level===R.MAX_LEVEL?'Cấp tối đa':`${p.xp} / ${R.xpRequired(p.level)} XP`}</b><span class="xp-track"><i style="width:${p.level===R.MAX_LEVEL?100:p.xp/R.xpRequired(p.level)*100}%"></i></span><small>${P.skillPoints(p)} điểm kỹ năng chưa dùng</small></div></div>`;}
-    function refresh(){if(!profile())return;const p=profile();const rankedNav=$('.nav-pages [data-view="ranked"]');if(rankedNav){rankedNav.disabled=p.level<root.RemnantRanked.MIN_LEVEL;rankedNav.setAttribute('aria-label',rankedNav.disabled?'Đấu trường · Mở từ Lv30':'Đấu trường');}$('#nav-avatar').innerHTML=(root.RemnantActors?.html(p)||R.CLASSES[p.classId].icon);$('#nav-name').textContent=p.name+friends.tag();$('#nav-class').textContent=`${p.classId} · Lv.${p.level}`;$('#nav-points').textContent=P.skillPoints(p);$('#nav-points').hidden=!P.skillPoints(p);const companionPoints=root.RemnantCompanions.unspentPoints(p),companionBadge=$('#nav-companion-points');companionBadge.textContent=companionPoints;companionBadge.hidden=!companionPoints;companionBadge.setAttribute('aria-label',`${companionPoints} điểm kỹ năng Đồng Hành chưa dùng`);$('.nav-pages [data-view="companions"]').setAttribute('aria-label',companionPoints?`Đồng Hành, ${companionPoints} điểm kỹ năng chưa dùng`:'Đồng Hành');if(view==='character')renderCharacter();if(view==='skills')renderSkills();if(view==='inventory')bridge.inventoryOpened?.();if(view==='quests')bridge.questsOpened?.();if(view==='companions')bridge.companionsOpened?.();if(view==='ranked')bridge.rankedOpened?.();}
+    function refresh(){
+      if(!profile())return;
+      const p=profile(),xp=$('.nav-xp'),cap=R.xpRequired(p.level);
+      const maxed=p.level>=R.MAX_LEVEL;
+      const pct=maxed?100:Math.min(100,100*p.xp/cap);
+      xp.setAttribute('aria-valuenow',Math.floor(pct));
+      xp.title=maxed?'Cấp tối đa':p.xp+' / '+cap+' XP';
+      xp.setAttribute('aria-valuetext',xp.title);
+      xp.firstElementChild.style.width=pct+'%';
+      const rankedNav=$('.nav-pages [data-view="ranked"]');if(rankedNav){rankedNav.disabled=p.level<root.RemnantRanked.MIN_LEVEL;rankedNav.setAttribute('aria-label',rankedNav.disabled?'Đấu trường · Mở từ Lv30':'Đấu trường');}$('#nav-avatar').innerHTML=(root.RemnantActors?.html(p)||R.CLASSES[p.classId].icon);$('#nav-name').textContent=p.name+friends.tag();$('#nav-class').textContent=`${p.classId} · Lv.${p.level}`;$('#nav-points').textContent=P.skillPoints(p);$('#nav-points').hidden=!P.skillPoints(p);const companionPoints=root.RemnantCompanions.unspentPoints(p),companionBadge=$('#nav-companion-points');companionBadge.textContent=companionPoints;companionBadge.hidden=!companionPoints;companionBadge.setAttribute('aria-label',`${companionPoints} điểm kỹ năng Đồng Hành chưa dùng`);$('.nav-pages [data-view="companions"]').setAttribute('aria-label',companionPoints?`Đồng Hành, ${companionPoints} điểm kỹ năng chưa dùng`:'Đồng Hành');if(view==='character')renderCharacter();if(view==='skills')renderSkills();if(view==='inventory')bridge.inventoryOpened?.();if(view==='quests')bridge.questsOpened?.();if(view==='companions')bridge.companionsOpened?.();if(view==='ranked')bridge.rankedOpened?.();}
     function show(next){
       if(!profile())return;
       if(bridge.canNavigate&&!bridge.canNavigate(next))return;
@@ -350,6 +361,17 @@
       $('#skill-update').textContent='Đã học hoặc nâng cấp kỹ năng. Còn '+P.skillPoints(profile())+' điểm.';
     }
     document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>show(button.dataset.view)));
+    document.addEventListener('keydown',event=>{
+      if(event.defaultPrevented||event.repeat||event.isComposing||event.ctrlKey||event.altKey||event.metaKey||event.shiftKey)return;
+      if(!profile()||view==='battle'||!$('#character-screen').hidden||event.target.isContentEditable||
+         event.target.closest?.('input,textarea,select,[role="textbox"],[role="combobox"]'))return;
+      const key=event.key?.toUpperCase();
+      if(!/^[A-Z]$/.test(key))return;
+      const button=$(`.nav-pages [aria-keyshortcuts="${key}"]`);
+      if(!button||button.disabled||button.hidden||$('dialog[open]:not(#journey-menu),[aria-modal="true"]:not([hidden]):not(dialog)'))return;
+      event.preventDefault();
+      button.click();
+    });
     const list=$('#equipment-list');
     function inspect(button){
       if(carrying?.ghost)return;

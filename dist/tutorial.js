@@ -220,12 +220,12 @@ function create({state,save}){
   if(s.busy)return null;
   const i=data.lesson||0;
   const nextLesson=()=>record({lesson:i+1});
-  if(i===0)return tip('Thứ tự lượt','Viền sáng đánh dấu lượt hiện tại. Chọn chân dung đối thủ để xem chỉ số.','#turns .current','Tiếp theo',nextLesson);
+  if(i===0)return tip('Thứ tự lượt','Viền sáng đánh dấu lượt hiện tại. Chọn đối thủ rồi rê chuột hoặc chạm vào ảnh của họ trong khung thông tin để xem chỉ số.','#turns .current','Tiếp theo',nextLesson);
   if(i<3){
    // Compact layouts share the inspector between the player and the selected unit.
    const desktop=visible($('#hero-hp'));
    if(!desktop&&visible($('#target-panel .target-close')))
-    return tip('Xem lại nhân vật','Nhấn × cạnh tên mục tiêu để trở lại bảng chỉ số của bạn.','#target-panel .target-close');
+    return tip('Xem lại nhân vật','Nhấn × cạnh tên mục tiêu để xem lại Máu và Năng lượng của bạn.','#target-panel .target-close');
    if(i===1)return tip('Máu và Năng lượng','Hết Máu, bạn gục ngã. Thiếu Năng lượng, hãy đánh thường ở ô 2.',
     desktop?'.arena-status .arena-resource-line':'#target-panel.viewing-self .target-health','Tiếp theo',nextLesson);
    return tip('Action và Bonus Action','Mỗi lượt có 1 Action (tròn xanh) để đánh và 1 Bonus Action (thoi cam) để dùng thuốc hoặc chiêu phụ.',

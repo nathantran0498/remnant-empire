@@ -21,12 +21,12 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
  window.addEventListener('error',event=>{if(event.error||event.target?.matches?.('script[data-game-build],link[data-game-style]'))fail();},true);
 })();
 </script>
-<link rel="stylesheet" href="assets/style-1.5.263-bbef5a57855d.css" data-game-style>
+<link rel="stylesheet" href="assets/style-1.7.354-d92cf9c48354.css" data-game-style>
 </head>
 <body>
 <div id="game-loader" role="status" aria-live="polite" aria-label="Đang tải Remnant of the Empire">
  <div class="boot-card">
-  <img class="boot-logo" src="assets/remnant-logo.png?v=1.5.263" width="1774" height="887" alt="Remnant of the Empire — Đế Chế Hoang Tàn" fetchpriority="high">
+  <img class="boot-logo" src="assets/remnant-logo.png?v=1.7.354" width="1774" height="887" alt="Remnant of the Empire — Đế Chế Hoang Tàn" fetchpriority="high">
   <div class="boot-running"><div class="boot-track" aria-hidden="true"></div><p class="boot-status">Đang chuẩn bị hành trình…</p></div>
   <div class="boot-failure"><p class="boot-status">Chưa thể tải game. Vui lòng thử tải lại trang.</p><button class="boot-retry" type="button" onclick="location.reload()">Tải lại</button></div>
   <noscript><style>#game-loader .boot-running{display:none}</style><p class="boot-status">Vui lòng bật JavaScript để vào game.</p></noscript>
@@ -535,13 +535,35 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
 
 <img id="portal-texture" src="assets/portal-vortex.webp" width="1254" height="1254" alt="" aria-hidden="true" hidden>
 <aside class="app-navigation" aria-label="Điều hướng chính">
-<div class="nav-wordmark"><img class="game-logo" src="assets/remnant-logo.png?v=1.5.263" width="1774" height="887" alt="Remnant of the Empire — Đế Chế Hoang Tàn" decoding="async"></div>
-<div class="nav-player"><span id="nav-avatar">♜</span><strong id="nav-name">Người lữ hành</strong><small id="nav-class">Chọn nhân vật để bắt đầu</small></div>
-<div class="nav-section-label">HÀNH TRÌNH CỦA BẠN</div>
+<div class="nav-wordmark"><img class="game-logo" src="assets/remnant-logo.png?v=1.7.354" width="1774" height="887" alt="Remnant of the Empire — Đế Chế Hoang Tàn" decoding="async"></div>
+<div class="nav-player">
+<svg class="nav-hills" viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true">
+ <defs>
+  <linearGradient id="nav-sky" x2="0" y2="1"><stop stop-color="#8f956e" stop-opacity="0"/><stop offset=".64" stop-color="#ac9a66"/><stop offset="1" stop-color="#163129" stop-opacity="0"/></linearGradient>
+  <linearGradient id="nav-mist" x2="0" y2="1"><stop stop-color="#122b24" stop-opacity="0"/><stop offset="1" stop-color="#122b24"/></linearGradient>
+  <path id="nav-fir" d="M0 0l-4 12 2-1-5 10 4-1-6 12 7-2v6h4v-6l7 2-6-12 4 1-5-10 2 1z"/>
+ </defs>
+ <path fill="url(#nav-sky)" d="M0 0h200v95H0z"/>
+ <path fill="#536554" d="M0 54l20-10 5 4 25-21 8 11 10 4 38 23 39-18 20-21 7 10 8-4 20 30v28H0z"/>
+ <path fill="#d3bb82" d="M31 44l19-17-3 9-4-1-3 5-3-1zm117 0 17-18-4 12-3-2-1 4zm24-8 8-4 7 10-6-4-2 2z"/>
+ <path fill="#2d4d42" d="M0 25l26 23 11 1 18 11 8-4 46 22 32-16 10 1 25-15 7 1 17-14v59H0z"/>
+ <path d="M0 12l42 48 44 19 20 2 53-11 41-30v50H0Z" fill="#1b392e"/>
+ <g fill="#102a24">
+  <use href="#nav-fir" transform="translate(4 5) scale(1.9)"/><use href="#nav-fir" x="14" y="36"/><use href="#nav-fir" transform="translate(25 35) scale(1.35)"/>
+  <use href="#nav-fir" x="38" y="51"/><use href="#nav-fir" x="51" y="60"/><use href="#nav-fir" x="148" y="60"/>
+  <use href="#nav-fir" x="166" y="44"/><use href="#nav-fir" transform="translate(181 25) scale(1.55)"/><use href="#nav-fir" transform="translate(197 10) scale(2.15)"/>
+  <path d="M0 55l30 17 69 13 68-17 33-10v33H0Z"/>
+ </g>
+ <path fill="url(#nav-mist)" d="M0 62h200v38H0z"/>
+ <path fill="#ffda98" d="M61 12l1 4 3 1-3 1-1 4-1-4-3-1 3-1zm85 5 1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/>
+</svg>
+<span id="nav-avatar">♜</span><strong id="nav-name">Người lữ hành</strong><small id="nav-class">Chọn nhân vật để bắt đầu</small>
+<div class="nav-xp" role="progressbar" aria-label="Kinh nghiệm"><div></div></div></div>
+<div class="nav-section-label">HÀNH TRÌNH</div>
 <nav class="nav-pages"><button data-view="character" class="nav-current"><span>♟</span>Nhân vật</button><button data-view="skills"><span>✦</span>Kỹ năng <b id="nav-points" hidden></b></button><button data-view="inventory"><span>▣</span>Túi đồ</button><button data-view="quests"><span>!</span>Nhiệm vụ</button></nav>
-<div class="nav-bottom"><span class="nav-version" data-version-label>version 1.5.263 build 16/12/2026</span></div>
+<div class="nav-bottom"><span class="nav-version" data-version-label>version 1.7.354 build 20/12/2026</span></div>
 </aside>
-<header class="topbar"><div class="brand"><img class="game-logo" src="assets/remnant-logo.png?v=1.5.263" width="1774" height="887" alt="Remnant of the Empire — Đế Chế Hoang Tàn" decoding="async"></div><nav><span class="nav-active" id="active-location">Nhân vật</span><button id="guide">Hướng dẫn <span>?</span></button></nav><div class="build"><i></i><span data-version-label>version 1.5.263 build 16/12/2026</span></div></header>
+<header class="topbar"><div class="brand"><img class="game-logo" src="assets/remnant-logo.png?v=1.7.354" width="1774" height="887" alt="Remnant of the Empire — Đế Chế Hoang Tàn" decoding="async"></div><nav><span class="nav-active" id="active-location">Nhân vật</span><button id="guide">Hướng dẫn <span>?</span></button></nav><div class="build"><i></i><span data-version-label>version 1.7.354 build 20/12/2026</span></div></header>
 <div id="battle-return-bar" class="battle-return-bar" hidden><span id="battle-return-status">Trận chiến đang diễn ra</span><button id="resume-battle">← Quay lại trận chiến</button></div>
 <section id="character-view" class="workspace-view" aria-label="Nhân vật" hidden>
 <div id="character-heading"></div>
@@ -589,14 +611,18 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
 <section id="quests-view" class="workspace-view" hidden></section>
 <div id="quest-dialog" class="world-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="quest-dialog-title" hidden><div class="world-dialog"><button class="bubble-close" id="close-quest-dialog" aria-label="Đóng nhiệm vụ">×</button><div id="quest-dialog-content"></div></div></div>
 <main id="battle-view" hidden>
-<section class="page-title"><div><div class="eyebrow">CHIẾN ĐẤU</div><h1>Giao tranh</h1></div><div class="head-tools"><button class="quiet" id="leave-battle">Rời chiến đấu</button><button class="quiet" id="return-exploration" hidden>← Trở lại bản đồ</button><button class="quiet" id="character-menu">Đổi nhân vật</button><button class="quiet" id="open-tree">Kỹ năng</button><button class="quiet" id="speed">◷ <span>Tốc độ ×1</span></button><button class="quiet" id="restart">↻ Chơi lại</button></div></section>
 <div class="game-layout"><section class="combat-column">
-<div class="initiative"><div class="round-label"><small>VÒNG</small><strong id="round">01</strong></div><div class="turns" id="turns"></div><span id="turn-timer" role="timer" aria-label="Thời gian còn lại" hidden></span><span class="turn-caption" id="phase">Lượt của bạn</span></div>
-<div class="battlefield" id="field"><section class="target panel arena-target" id="target-panel" hidden></section><canvas id="battle" width="1200" height="720" aria-label="Bản đồ chiến đấu 20 × 12 mét"></canvas><div id="unit-buttons"></div><div id="damage-numbers" aria-live="polite" aria-label="Sát thương trên chiến trường"></div><div class="map-label"><span class="live-dot"></span> 20 × 12 m</div><div class="map-scale"><span></span>2 m</div><div class="compass">N<span>↑</span></div><div class="map-hint" id="map-hint">Chọn Di chuyển hoặc kỹ năng trên thanh dưới để bắt đầu.</div><div class="action-popover" id="action-popover" role="group" aria-label="Xác nhận hành động tại mục tiêu" hidden><div class="popover-heading"><strong id="popover-title"></strong><span id="popover-resource"></span></div><div id="popover-target"></div><div id="popover-detail" aria-live="polite"></div><div class="popover-buttons"><button id="confirm" aria-label="Xác nhận hành động" hidden><span aria-hidden="true">✓</span> Xác nhận</button><button id="cancel" aria-label="Hủy hành động" hidden><span aria-hidden="true">✕</span> Hủy</button></div></div><div class="result-overlay" id="result" hidden><div class="battle-crest" aria-hidden="true"></div><div id="result-mode"></div><h2 id="result-title"></h2><div id="result-place"></div><div id="result-summary" aria-label="Thống kê phe của bạn"></div><p id="result-text"></p><div class="result-buttons"><button id="open-battle-report" type="button" aria-haspopup="dialog" aria-controls="battle-report">Thống kê trận đấu</button><button id="next-battle">Trận tiếp theo →</button><button id="again">Chơi lại giao tranh ↻</button></div></div></div>
+<div class="initiative"><div class="round-label"><small>VÒNG</small><strong id="round">01</strong></div><div class="turns" id="turns"></div><span id="turn-timer" role="timer" aria-label="Thời gian còn lại" hidden></span><span class="turn-caption" id="phase">Lượt của bạn</span>
+<div class="battle-tools" role="group" aria-label="Điều khiển trận đấu">
+<button type="button" id="speed" aria-label="Đổi tốc độ chiến đấu">×1</button>
+<button type="button" id="restart" aria-label="Chơi lại" title="Chơi lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.5 10a8.6 8.6 0 1 1 1.4 7"/></svg></button>
+<button type="button" id="leave-battle" aria-label="Rời chiến đấu" title="Rời chiến đấu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6M9 12h12m-5-5 5 5-5 5"/></svg></button>
+</div></div>
+<div class="battlefield" id="field"><section class="target panel arena-target" id="target-panel" hidden></section><canvas id="battle" width="1200" height="720" aria-label="Bản đồ chiến đấu 20 × 12 mét"></canvas><div id="unit-buttons"></div><div id="damage-numbers" aria-live="polite" aria-label="Sát thương trên chiến trường"></div><span id="battle-countdown" role="timer" hidden></span><div class="map-label"><span class="live-dot"></span> 20 × 12 m</div><div class="map-scale"><span></span>2 m</div><div class="compass">N<span>↑</span></div><div class="map-hint" id="map-hint">Chọn Di chuyển hoặc kỹ năng trên thanh dưới để bắt đầu.</div><div class="action-popover" id="action-popover" role="group" aria-label="Xác nhận hành động tại mục tiêu" hidden><div class="popover-heading"><strong id="popover-title"></strong><span id="popover-resource"></span></div><div id="popover-target"></div><div id="popover-detail" aria-live="polite"></div><div class="popover-buttons"><button id="confirm" aria-label="Xác nhận hành động" hidden><span aria-hidden="true">✓</span> Xác nhận</button><button id="cancel" aria-label="Hủy hành động" hidden><span aria-hidden="true">✕</span> Hủy</button></div></div><div class="result-overlay" id="result" hidden><div class="battle-crest" aria-hidden="true"></div><div id="result-mode"></div><h2 id="result-title"></h2><div id="result-place"></div><div id="result-summary" aria-label="Thống kê phe của bạn"></div><p id="result-text"></p><div class="result-buttons"><button id="open-battle-report" type="button" aria-haspopup="dialog" aria-controls="battle-report">Thống kê trận đấu</button><button id="next-battle">Trận tiếp theo →</button><button id="again">Chơi lại giao tranh ↻</button></div></div></div>
 <div class="context-bar"><div><span class="context-symbol" id="context-symbol">✧</span><span id="context-text">Khảo sát chiến trường. Chọn hành động của bạn.</span></div></div>
 
 <div class="bottom-note"><span><i class="cyan-dot"></i> Bạn <i class="red-dot"></i> Địch <i class="gold-dot"></i> Vật cản</span><span><kbd>1–6</kbd> Kỹ năng <kbd>7–0</kbd> Vật phẩm <kbd>M</kbd> Di chuyển <kbd>Esc</kbd> Hủy</span></div>
-</section><section class="command-panel combat-player-panel" aria-label="Điều khiển chiến đấu"><div class="arena-status"><div class="arena-identity-row"><div class="arena-portrait" tabindex="0" role="button" aria-label="Xem chỉ số thực tế trong trận" data-tooltip="Chỉ số thực tế trong trận" data-tooltip-heading="Chỉ số trong trận" data-tooltip-static><span id="portrait-icon">♜</span><span id="hero-level-badge">1</span></div><strong id="hero-name">Nhân vật</strong><span id="hero-class-label"></span></div><div class="arena-resource-line"><span class="arena-resource-label">Máu</span><div class="meter hp"><i id="hero-hp-fill"></i></div><b id="hero-hp"></b></div><div class="arena-resource-line"><span class="arena-resource-label mana-color" data-tooltip="Năng lượng hiện tại và tối đa để sử dụng kỹ năng." data-tooltip-heading="Năng lượng" tabindex="0" data-tooltip-static>Năng lượng</span><div id="mana-meter" class="meter mana" role="progressbar" aria-label="Năng lượng" aria-valuemin="0"><i id="hero-mp-fill"></i></div><b id="hero-mp"></b></div><div class="arena-actions"><span id="action-state"></span><span id="bonus-state"></span><span id="move-state"></span></div></div><div class="command-bottom"><div class="skills" id="skills" aria-label="Sáu thao tác chiến đấu"></div><div id="battle-items" class="battle-items"></div><button class="end-turn" id="end-turn"><span>Kết thúc lượt</span><small>SPACE <b>→</b></small></button></div><section class="hero-effects" aria-label="Hiệu ứng đang áp dụng"><h3>HIỆU ỨNG</h3><aside id="hero-buffs" class="hero-effect-rail hero-buff-rail" aria-label="Hiệu ứng có lợi của bạn" hidden></aside><aside id="hero-debuffs" class="hero-effect-rail hero-debuff-rail" aria-label="Hiệu ứng bất lợi của bạn" hidden></aside><p id="hero-effects-empty">Chưa có hiệu ứng.</p></section></section></div><div class="sr-only" aria-hidden="true"><span id="kill-count"></span><i id="kill-fill"></i><span id="hero-xp"></span></div><div id="log" class="sr-only" role="log" aria-live="polite"></div>
+</section><section class="command-panel combat-player-panel" aria-label="Điều khiển chiến đấu"><div class="arena-status"><div class="arena-identity-row"><div class="arena-portrait" tabindex="0" role="button" aria-label="Xem chỉ số thực tế trong trận" data-tooltip="Chỉ số thực tế trong trận" data-tooltip-heading="Chỉ số trong trận" data-tooltip-style="combat"><span id="portrait-icon">♜</span><span id="hero-level-badge" class="combat-level">1</span></div><div><strong id="hero-name">Nhân vật</strong><span id="hero-class-label"></span></div></div><div class="arena-resource-line"><span class="arena-resource-label">Máu</span><div class="meter hp"><i id="hero-hp-fill"></i></div><b id="hero-hp"></b></div><div class="arena-resource-line"><span class="arena-resource-label mana-color" data-tooltip="Năng lượng hiện tại và tối đa để sử dụng kỹ năng." data-tooltip-heading="Năng lượng" tabindex="0" data-tooltip-static>Năng lượng</span><div id="mana-meter" class="meter mana" role="progressbar" aria-label="Năng lượng" aria-valuemin="0"><i id="hero-mp-fill"></i></div><b id="hero-mp"></b></div><div class="arena-actions"></div></div><div class="command-bottom"><div class="skills" id="skills" aria-label="Sáu thao tác chiến đấu"></div><div id="battle-items" class="battle-items"></div><button class="end-turn" id="end-turn"><span>Kết thúc lượt</span><small>SPACE <b>→</b></small></button></div><section class="hero-effects" aria-label="Hiệu ứng đang áp dụng"><h3>HIỆU ỨNG</h3><aside id="hero-buffs" class="hero-effect-rail hero-buff-rail" aria-label="Hiệu ứng có lợi của bạn" hidden></aside><aside id="hero-debuffs" class="hero-effect-rail hero-debuff-rail" aria-label="Hiệu ứng bất lợi của bạn" hidden></aside><p id="hero-effects-empty">Chưa có hiệu ứng.</p></section></section></div><div class="sr-only" aria-hidden="true"><span id="kill-count"></span><i id="kill-fill"></i><span id="hero-xp"></span></div><div id="log" class="sr-only" role="log" aria-live="polite"></div>
 </main><div class="toast" id="toast" role="status"></div>
 <dialog id="battle-report" class="world-dialog" aria-labelledby="battle-report-title" aria-describedby="battle-report-description">
   <h2 id="battle-report-title">Thống kê trận đấu</h2>
@@ -684,8 +710,9 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
  <source data-scene="veyrath" src="assets/music/veyrath.mp3">
  <source data-scene="abandoned-factory abandoned-factory-depths abandoned-factory-control" src="assets/music/abandoned-factory.mp3">
  <source data-scene="west-relay" src="assets/music/west-relay.mp3">
- <source data-scene="tebacia south-outskirts" src="assets/music/tebacia.mp3">
+ <source data-scene="tebacia" src="assets/music/tebacia.mp3">
  <source data-scene="east-coast" src="assets/music/east-coast.mp3">
+ <source data-scene="south-outskirts" src="assets/music/south-outskirts.mp3">
  <source data-scene="combat-1" src="assets/music/combat-1.mp3">
  <source data-scene="combat-2" src="assets/music/combat-2.mp3">
  <source data-scene="combat-3" src="assets/music/combat-3.mp3">
@@ -939,5 +966,5 @@ html{background:#0b1513;color-scheme:only dark}html.game-loading body{overflow:h
  </div>
  <div class="film-line"><i></i></div>
 </dialog>
-<script defer src="assets/game-1.5.263-694e8d3c5ae3.js" data-release="5c8235643799055a" data-game-build="1.5.263"></script>
+<script defer src="assets/game-1.7.354-6b2c26c1d583.js" data-release="54cc89bd2e899585" data-game-build="1.7.354"></script>
 </body></html>

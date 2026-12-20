@@ -56,6 +56,13 @@
     if(!activeAnchor||hidden(activeAnchor))return hideTooltip();
     const rect=activeAnchor.getBoundingClientRect(),width=Math.min(activeAnchor.dataset.tooltipStyle==='item'?330:340,innerWidth-24);tooltip.style.width=width+'px';
     const height=Math.min(tooltip.offsetHeight||180,innerHeight-24),below=rect.bottom+10+height<=innerHeight-12;
+    // Keep the portrait and both sets of combat resources clear on wide layouts.
+    if(activeAnchor.dataset.tooltipStyle==='combat'&&rect.left>=width+24){
+      tooltip.dataset.placement='left';
+      tooltip.style.left=(rect.left-width-12)+'px';
+      tooltip.style.top=Math.max(12,Math.min(rect.top,innerHeight-height-12))+'px';
+      return;
+    }
     // Keep the navigation row reachable while inspecting a skill or a drop.
     const book=activeAnchor.closest('#bestiary');
     if(book){
@@ -160,6 +167,7 @@
     const anchors={'effect-bubble':'[data-effect]'};
     for(const [id,selector] of Object.entries(anchors))if(!$('#'+id).hidden&&!$('#'+id).contains(event.target)&&!event.target.closest(selector))surfaces.get(id)?.();
     const anchor=tooltipAnchor(event.target);
+    if(anchor?.dataset.tooltipStyle==='combat'){showTooltip(anchor,lastPointer!=='mouse');return;}
     if(anchor&&!anchor.matches('button:not(:disabled)')&&(lastPointer==='touch'||anchor.matches('[data-tooltip-static],.skill-slot'))){showTooltip(anchor,true);return;}
     hideTooltip();
   });
