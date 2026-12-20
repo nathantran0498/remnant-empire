@@ -4160,7 +4160,7 @@ function martialTrails(g,e,p,S,floor=false){
  if(wizard){spellcraft();g.restore();return true;}
  function grimoire(){
   const crimson='#ff3857',dark='#160d2c',gold='#ffe4a4',u=x+(X-x)*p,v=y+(Y-y)*p-40;
-  const home=e.self||id==='harvest'||id==='apocalypse'||id==='reversal';
+  const home=e.self||id==='harvest'||id==='apocalypse';
   const cx=home?x:X,cy=home?y:Y;
   function moon(h,k,R){
    light(g,h,k,R*2.8,c);
@@ -4193,6 +4193,47 @@ function martialTrails(g,e,p,S,floor=false){
     A=m;B=n;
    }
    light(g,A,B,23,tint);star(g,A,B,5,white);
+  }
+  if(id==='reversal'){
+   // A pair of opposing currents converge on the selected enemy alone.
+   const violet='#b755ff',sx=x+(X<x?-1:1)*14,sy=y-58;
+   if(floor){
+    if(impact)seal(X,Y,13+6*shine,1,6,-p*2);
+    return;
+   }
+   if(cast){
+    for(const sign of [-1,1]){
+     const b=p*4+sign*Math.PI/2,d=23-18*t;
+     const h=sx+d*Math.cos(b),k=sy+d*Math.sin(b),tint=sign>0?violet:crimson;
+     arc(sx,sy,d,b-1.7,b,3,tint);light(g,h,k,12,tint);star(g,h,k,3,white);
+    }
+    flare(sx,sy,12*p);return;
+   }
+   if(travel){
+    const bend=Math.min(32,Math.hypot(X-sx,Y-40-sy)*.25);
+    stream(sx,sy,X,Y-40,p,bend,crimson);
+    stream(sx,sy,X,Y-40,p,-bend,violet);
+    return;
+   }
+   // The inverted shade rises as its crimson reflection spirals down.
+   const h=Y-40-15*t,spin=5*p;
+   for(const sign of [-1,1]){
+    const tint=sign<0?violet:crimson;
+    let lastX=X,lastY=h;
+    for(let i=1;i<=20;i++){
+     const q=i/20,d=Math.sin(q*Math.PI)*29*(.6+.4*shine);
+     const nx=X+sign*d*Math.sin(spin+q*5),ny=h+sign*q*(19+29*t);
+     const w=1+5*Math.sin(q*Math.PI);
+     line(g,lastX,lastY,nx,ny,tint+'50',w*2);
+     line(g,lastX,lastY,nx,ny,tint,w);
+     if(i%4===0)shard(g,nx,ny,3,tint,spin+q*5);
+     lastX=nx;lastY=ny;
+    }
+    light(g,X,h+sign*24,27,tint,.6);
+   }
+   g.save();g.translate(X,h-10-28*t);g.scale(1,-1);
+   wraith(0,0,9+11*shine);g.restore();
+   flare(X,h,13+24*shine);return;
   }
   if(floor){
    if(e.self||cast)seal(x,y,23+9*shine,1,7);
@@ -4227,7 +4268,7 @@ function martialTrails(g,e,p,S,floor=false){
    if(e.pulse){seal(X,Y,9+22*t,1,5);sparks(X,Y,26,9);return;}
    if(travel&&!home){stream(x,y,X,Y,p,-34,c);return;}
    const size=r*(travel?.32+.68*t:1);
-   grimoireCircle(g,cx,cy,size,c,p*(id==='reversal'?-1:1),id==='harvest'?7:id==='apocalypse'?9:8);
+   grimoireCircle(g,cx,cy,size,c,p,id==='harvest'?7:id==='apocalypse'?9:8);
    if(id==='demonward'){flare(X,Y,40*shine);return;}
    if(id==='eclipse'||id==='apocalypse'){
     const blood=id==='apocalypse';
@@ -4238,11 +4279,9 @@ function martialTrails(g,e,p,S,floor=false){
     }
     if(blood)wraith(cx,cy,size*.24);
    }else{
-    const reverse=id==='reversal',n=reverse?2:7;
-    for(let i=0;i<n;i++){
-     const b=i*TAU/n+(reverse?-p*5:p*3);
-     if(reverse)blade(cx,cy,size*.66,b,b+2.65,21);
-     else stream(cx+size*Math.cos(b),cy+size*Math.sin(b),cx,cy,p,28,i%2?c:crimson);
+    for(let i=0;i<7;i++){
+     const b=i*TAU/7+p*3;
+     stream(cx+size*Math.cos(b),cy+size*Math.sin(b),cx,cy,p,28,i%2?c:crimson);
     }
     flare(cx,cy,24*shine,p);
    }

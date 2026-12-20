@@ -1018,6 +1018,7 @@ with dictionary(id,name,bounds) as (values
 ('m/vaulden/npc-vaulden-lance','33,468,86:0.95,89:1.1,485:0.18,486:0.23'),
 ('m/vaulden/npc-vaulden-burst','33,468,86:0.85,89:1,49,50,55'),
 ('m/vaulden/npc-vaulden-command','33,468,46,244,205'),
+('m/vaulden/npc-vaulden-field',''),
 ('m/lostSentinel','1,2,3,4,5,6,7,8,9,10,11,12,13,14,16,17,18,19,20,21,22,23,24,25,26,27,28,29'),
 ('m/lostSentinel/attack','31:0.9,32:1.05'),
 ('m/lostSentinel/npc-lostSentinel-shove','33,468,31:1,32:1.12,50'),

@@ -72,7 +72,16 @@ for(const [classId,cls] of Object.entries(R.CLASSES)){
  }
  const check=k=>{
   assert(pack.clips[pack.skills[k.id]],classId+' missing clip for '+k.id);
-  checkFX(k,unit);
+  const fx=checkFX(k,unit);
+  if(k.id==='warlock-reversal'){
+   assert.equal(k.kind,'enemy');
+   assert.equal(k.range,4);
+   assert(!fx.area&&!fx.self&&!fx.ground&&!fx.radius);
+   assert(R.skillIconHTML(k).includes('skill-warlock-reversal.webp'));
+   assert(html.includes('assets/'+k.art.file));
+   const hit=V.entry(fx,{x:5,y:5},{x:5,y:9},'impact',0);
+   assert.equal(hit.b.y,9);
+  }
  };
  check(R.basicAttack(classId));
  for(const node of cls.skills)if(node.activation==='active')for(let r=1;r<=5;r++)check({...node,...node.at(r)});
