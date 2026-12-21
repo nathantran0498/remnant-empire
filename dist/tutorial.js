@@ -3,7 +3,7 @@
 const $=s=>document.querySelector(s),P=root.RemnantProgression;
 const visible=e=>e&&e.getClientRects().length>0;
 const chapters=['Nhận nhiệm vụ','Kỹ năng','Đường vào rừng','Giao chiến','Báo cáo','Dược phẩm'];
-const recruitChapters=['Nhận thưởng','Mở khóa','Vào đội','Học kỹ năng','Chuẩn bị','Trang bị Đồng Hành','Vũ khí'];
+const recruitChapters=['Nhận thưởng','Mở khóa','Dùng cuộn XP','Vào đội','Học kỹ năng','Chuẩn bị','Trang bị Đồng Hành','Vũ khí'];
 const hint=(step,title,text,anchor,button,action)=>({step,title,text,anchor,button,action});
 const entity=id=>'[data-world-entity="'+id+'"]';
 let target,trail;
@@ -64,18 +64,18 @@ function create({state,save}){
   return hint(step,title,text,visible($(link))?link:'#journey-toggle');
  }
  // The quest awards a specific item instance. Never substitute a same-name copy.
- function recruit(weapon){
+ function recruit(weapon,scrollsLeft){
   const opening=state().profile.opening??={completed:true};
-  opening.recruit={weapon};
+  opening.recruit={weapon,scrollsLeft};
   start();
  }
  function recruitment(s,data){
   const p=s.profile,CP=root.RemnantCompanions,party=p.companions;
   if(s.activeView==='battle'||(s.encounterContext&&!s.ended))return null;
-  const reward='Bạn vừa nhận 1 Lệnh Bài Hiệu Triệu và vũ khí Uncommon Lv5.';
+  const reward='Bạn vừa nhận 1 Lệnh Bài Hiệu Triệu, 3 Cuộn XP Lv.1 và vũ khí Uncommon Lv5.';
   if(s.activeView==='exploration'){
    const close=visible($('#close-quest-dialog'))?'#close-quest-dialog':visible($('#close-world-modal'))?'#close-world-modal':null;
-   if(close)return data.owner||data.equipment?closePanel(data.equipment?7:3,close==='#close-quest-dialog'):hint(1,'Quà từ Arch',reward+' Đóng cửa sổ để chọn Đồng Hành.',close);
+   if(close)return data.owner||data.equipment?closePanel(data.equipment?recruitChapters.length:3,close==='#close-quest-dialog'):hint(1,'Quà từ Arch',reward+' Đóng cửa sổ để chọn Đồng Hành.',close);
   }
   if(data.equipment)return weaponGuide(p,data,s.activeView);
   const member=party?.roster[data.owner],id=data.owner;
@@ -98,39 +98,49 @@ function create({state,save}){
   const name=CP.CATALOG[id].name;
   if(detail&&detail!==id)return hint(3,'Tìm '+name,'Trở lại danh sách để tiếp tục với người vừa mở khóa.','[data-companion-back]');
   if(!detail&&!$('[data-companion="'+id+'"]'))return rosterFilter(3);
-  if(party.activeId!==id)return hint(3,'Mời '+name+' vào đội','Nhấn + Vào đội để cùng tham chiến. Bạn có thể đổi Đồng Hành trước khi vào trận.','[data-party="'+id+'"]');
-  if(!detail)return hint(4,'Chuẩn bị cho '+name,'Mở hồ sơ của Đồng Hành trong đội để học kỹ năng.','[data-companion="'+id+'"]');
+  // Older lessons awarded no scrolls. Only count successful uses on this recruit.
+  if(data.scrollsLeft>0){
+   if(!detail)return hint(3,'Tăng cấp cho '+name,'Mở hồ sơ của '+name+' để dùng 3 Cuộn XP Lv.1 vừa nhận từ Arch.','[data-companion="'+id+'"]');
+   const scrollId='knowledge-scroll-1',button='[data-companion-scroll="'+scrollId+'"]';
+   if(!visible($(button)))return hint(3,'Tăng cấp cho '+name,'Mở thẻ Hồ sơ để tìm cuộn XP dưới thanh kinh nghiệm.','[data-companion-tab="profile"]');
+   const reason=CP.scrollUseReason(p,id,scrollId);
+   if(reason)return hint(3,'Cuộn XP Lv.1',reason+' Bạn có thể tiếp tục hướng dẫn.',button,'Tiếp tục',()=>record({scrollsLeft:0}));
+   const xp=root.RemnantEconomy.KNOWLEDGE_SCROLLS[scrollId].xp;
+   return hint(3,'Cuộn XP Lv.1 · '+(3-data.scrollsLeft)+'/3','Nhấn vào cuộn đang sáng để tăng XP cho '+name+'. Mỗi cuộn cho '+xp+' XP. Còn '+data.scrollsLeft+' cuộn.',button);
+  }
+  if(party.activeId!==id)return hint(4,'Mời '+name+' vào đội','Nhấn + Vào đội để cùng tham chiến. Bạn có thể đổi Đồng Hành trước khi vào trận.','[data-party="'+id+'"]');
+  if(!detail)return hint(5,'Chuẩn bị cho '+name,'Mở hồ sơ của Đồng Hành trong đội để học kỹ năng.','[data-companion="'+id+'"]');
   const first=CP.nodesFor(id).find(n=>n.activation==='active'&&n.level===1);
   const node=member.ranks[first.id]?first:CP.nodesFor(id).find(n=>n.activation==='active'&&member.ranks[n.id])||first;
   const learned=member.ranks[node.id]>0;
   if(!member.loadout.includes(node.id)&&(learned||CP.points(member))){
-   const step=learned?5:4;
+   const step=learned?6:5;
    if(!visible($('#companion-workbench')))return hint(step,'Kỹ năng Đồng Hành','Mở thẻ Kỹ năng để xem cây chiêu và bốn ô chuẩn bị.','[data-companion-tab="skills"]');
    const source='[data-companion-skill="'+node.id+'"]',learn='[data-companion-learn="'+node.id+'"]';
    if(!$(source))return hint(step,'Tìm '+node.name,'Xóa từ khóa và chọn bộ lọc Tất cả.',$('[data-companion-search]').value?'[data-companion-search]':'[data-tree-filter]');
    if(!learned){
-    if(!$(learn))return hint(4,'Chọn '+node.name,'Chạm kỹ năng chủ động Lv1 để xem mô tả và học chiêu.',source);
-    return hint(4,'Học '+node.name,'Dùng 1 điểm để học bậc 1. Khi Đồng Hành lên cấp, bạn có thể nâng tiếp nếu đủ điểm.',learn);
+    if(!$(learn))return hint(5,'Chọn '+node.name,'Chạm kỹ năng chủ động Lv1 để xem mô tả và học chiêu.',source);
+    return hint(5,'Học '+node.name,'Dùng 1 điểm để học bậc 1. Khi Đồng Hành lên cấp, bạn có thể nâng tiếp nếu đủ điểm.',learn);
    }
    const index=Math.max(0,member.loadout.findIndex(v=>!v));
-   return {...hint(5,'Kéo '+node.name+' vào ô '+(index+3),'Giữ biểu tượng trong cây kỹ năng rồi kéo vào ô sáng phía trên. Bạn có thể chuẩn bị tối đa 4 chiêu.',source),drop:'[data-companion-slot="'+index+'"]',drag:true};
+   return {...hint(6,'Kéo '+node.name+' vào ô '+(index+3),'Giữ biểu tượng trong cây kỹ năng rồi kéo vào ô sáng phía trên. Bạn có thể chuẩn bị tối đa 4 chiêu.',source),drop:'[data-companion-slot="'+index+'"]',drag:true};
   }
-  if(!visible($('.companion-gear-panel')))return hint(6,'Trang bị Đồng Hành','Mở thẻ Chỉ số để xem ba món trang bị riêng.','[data-companion-tab="stats"]');
-  return hint(6,'Ba món trang bị riêng','Chạm từng món để xem chỉ số. Dùng Relz và nguyên liệu để nâng cấp khi Đồng Hành đủ cấp.','.companion-gear-panel','Xem vũ khí của bạn',toWeapon);
+  if(!visible($('.companion-gear-panel')))return hint(7,'Trang bị Đồng Hành','Mở thẻ Chỉ số để xem ba món trang bị riêng.','[data-companion-tab="stats"]');
+  return hint(7,'Ba món trang bị riêng','Chạm từng món để xem chỉ số. Dùng Relz và nguyên liệu để nâng cấp khi Đồng Hành đủ cấp.','.companion-gear-panel','Xem vũ khí của bạn',toWeapon);
  }
  function rosterFilter(step){
   return hint(step,'Tìm Đồng Hành','Xóa từ khóa và chọn Tất cả để xem đầy đủ danh sách.',$('[data-roster-search]')?.value?'[data-roster-search]':'[data-roster-tab="all"]');
  }
  function weaponGuide(p,data,view){
   const slot='[data-equipment-slot="weapon"]';
-  if(view!=='character')return openView(7,'character','Vũ khí của bạn','Mở mục Nhân Vật để trang bị vũ khí Uncommon Lv5 mà Arch vừa trao.');
-  if(visible($('#record-panel')))return hint(7,'Mở hồ sơ','Chọn Hồ sơ để xem các ô trang bị.','[data-record="0"]');
-  if(p.equipment.weapon===data.weapon)return hint(7,'Đã trang bị vũ khí','Dấu chấm xanh đánh dấu món đang mặc. Chỉ số nhân vật đã được cập nhật.',slot,'Hoàn tất',finish);
+  if(view!=='character')return openView(recruitChapters.length,'character','Vũ khí của bạn','Mở mục Nhân Vật để trang bị vũ khí Uncommon Lv5 mà Arch vừa trao.');
+  if(visible($('#record-panel')))return hint(recruitChapters.length,'Mở hồ sơ','Chọn Hồ sơ để xem các ô trang bị.','[data-record="0"]');
+  if(p.equipment.weapon===data.weapon)return hint(recruitChapters.length,'Đã trang bị vũ khí','Dấu chấm xanh đánh dấu món đang mặc. Chỉ số nhân vật đã được cập nhật.',slot,'Hoàn tất',finish);
   const key=CSS.escape(data.weapon),item=$('#equipment-list [data-item="'+key+'"]');
   const equip=$('#equipment-bubble [data-toggle-equipment="'+key+'"]');
-  if(!$(slot+'.slot-selected')||(!data.slotSeen&&!equip))return hint(7,'Chọn ô Vũ khí','Chạm ô Vũ khí cạnh nhân vật để xem các món phù hợp trong túi.',slot);
-  if(!item?.hasAttribute('data-can-drag'))return hint(7,'Chưa thể trang bị','Bạn có thể đổi vũ khí ở ô này khi có món phù hợp với cấp và class.',slot,'Hoàn tất',finish);
-  return {...hint(7,'Kéo vũ khí vào ô sáng','Giữ biểu tượng vũ khí Uncommon Lv5 vừa nhận, kéo đến ô Vũ khí cạnh nhân vật rồi thả tay.',item.querySelector('.item-avatar')),drop:slot,drag:true};
+  if(!$(slot+'.slot-selected')||(!data.slotSeen&&!equip))return hint(recruitChapters.length,'Chọn ô Vũ khí','Chạm ô Vũ khí cạnh nhân vật để xem các món phù hợp trong túi.',slot);
+  if(!item?.hasAttribute('data-can-drag'))return hint(recruitChapters.length,'Chưa thể trang bị','Bạn có thể đổi vũ khí ở ô này khi có món phù hợp với cấp và class.',slot,'Hoàn tất',finish);
+  return {...hint(recruitChapters.length,'Kéo vũ khí vào ô sáng','Giữ biểu tượng vũ khí Uncommon Lv5 vừa nhận, kéo đến ô Vũ khí cạnh nhân vật rồi thả tay.',item.querySelector('.item-avatar')),drop:slot,drag:true};
  }
  function journey(s,data){
   const p=s.profile,x=s.exploration,q=p.quests.entries,west=q['duty-west'],hunt=q['duty-hunt'],report=q['duty-report'];
@@ -365,7 +375,7 @@ function create({state,save}){
    if(changed&&node===focus&&!point&&!a.matches('[data-world-entity],[data-unit],.turn-token')){
     if(combatView&&a.closest('#battle-inspector'))$('#battle-inspector').scrollTop=0;
     // A quest footer stays in view. Scrolling to it would skip the NPC's opening lines.
-    if(h.drag&&h.step===7&&W<=720){
+    if(h.drag&&h.step===recruitChapters.length&&W<=720){
      const list=$('#equipment-list');
      list.scrollTop+=a.getBoundingClientRect().top-list.getBoundingClientRect().top-14;
      const goal=$(h.drop);
@@ -402,7 +412,7 @@ function create({state,save}){
    if(left<pad){left=r.left;top=r.bottom+26+b<H?r.bottom+26:r.top-b-26;}
    else top=r.top+(r.height-b)/2;
   }
-  if(recruiting&&h.step===7&&r&&W>1080&&s.activeView==='character'){
+  if(recruiting&&h.step===recruitChapters.length&&r&&W>1080&&s.activeView==='character'){
    left=$('.sheet-panel').getBoundingClientRect().left;top=r.top-b/2;
   }
   if(visible($('#shop-exit'))&&r&&W>=760){
@@ -413,7 +423,7 @@ function create({state,save}){
    if(r&&r.top<top+b+18&&r.bottom>top-18)top=r.top>H/2?pad:H-b-pad;
   }
   for(const a of [r,d])if(a&&a.right>=left&&a.left<=left+w&&a.top<top+b+12&&a.bottom>top-12)top=a.top>b+30?a.top-b-25:a.bottom+25;
-  if(recruiting&&h.step===7&&h.drag&&W<=720&&d&&r&&r.top-d.bottom>b+32)top=r.top-b-30;
+  if(recruiting&&h.step===recruitChapters.length&&h.drag&&W<=720&&d&&r&&r.top-d.bottom>b+32)top=r.top-b-30;
   card.style.left=clamp(left,W-w)+'px';card.style.top=clamp(top,H-b)+'px';
  }
  return {start,recruit};

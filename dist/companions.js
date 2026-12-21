@@ -355,7 +355,7 @@ function unlock(p,id){
  const member=state(p,id),tokens=integer(p.companionTokens);
  if(member.unlocked||!tokens)return false;
  member.unlocked=true;
- if(p.opening?.recruit)p.opening.recruit.owner=id;
+ if(p.opening?.recruit&&!p.opening.recruit.owner)p.opening.recruit.owner=id;
  p.companionTokens=tokens-1;
  return true;
 }
@@ -400,7 +400,14 @@ function train(p,id,xp){
 function makeActor(p,id='samaira'){const s=state(p,id);if(!s?.unlocked)return null;const d=CATALOG[id],a=C.makeActor(stats(p,id),{id:'companion-'+id,companionId:id,controllable:true,name:d.name,classId:id[0].toUpperCase()+id.slice(1),role:d.role,icon:d.icon||'⚓',team:'hero',x:3.2,y:7.5});if(id==='cynthia')a.psychicKitVersion=1;a.basic=basic(id,s.basicRank);a.activeSkills=s.loadout.map(key=>ability(p,key));a.kit=[a.basic,...a.activeSkills.filter(Boolean)];return a;}
 function summon(source,definition,point){const stat=key=>R.effectiveStat(source,key),a=C.makeActor({strength:stat('strength'),innerPower:stat('innerPower'),health:Math.max(1,Math.floor(source.maxhp*definition.health+1e-9)),armor:stat('armor')*definition.defense,magicResist:stat('magicResist')*definition.defense,accuracy:stat('accuracy')*definition.defense,evasion:stat('evasion')*definition.evasion,speed:6,agility:stat('agility'),energy:1,internalEnergy:0,critChance:stat('critChance'),critDamage:stat('critDamage'),damageReduction:0,omniVamp:0,level:source.level},{id:'summon-'+source.id,name:'Quỷ Cẩu',role:'Triệu hồi · Samaira',species:'soulHound',archetype:'guard',range:1.5,team:'hero',summonerId:source.id,summonTurns:definition.turns,createdSourceTurn:source.turnCount,x:point.x,y:point.y});a.basic={id:'attack',name:'Vuốt Quỷ Cẩu',activation:'active',type:'action',kind:'enemy',range:1.5,cost:0,cd:0,art:art(7),...physical(0,0,1),physical:{min:{base:stat('strength')*definition.min},max:{base:stat('strength')*definition.max}},status:{type:'bleed',turns:2,chance:definition.chance,requiresHit:true}};a.kit=[a.basic];return a;}
 function scrollUseReason(p,companionId,scrollId){const item=root.RemnantEconomy.KNOWLEDGE_SCROLLS[scrollId];if(!item)return 'Cuộn sách không hợp lệ.';if(!Object.hasOwn(CATALOG,companionId))return 'Đồng hành không hợp lệ.';const s=state(p,companionId);if(!s.unlocked)return 'Đồng hành chưa mở khóa.';if(s.level>=R.MAX_LEVEL)return 'Đồng hành đã đạt cấp tối đa.';if(!xpRoom(p,s))return 'Đồng Hành đã chạm giới hạn XP của nhân vật chính.';if(integer(p.knowledgeScrolls?.[scrollId])<1)return 'Đã hết cuộn sách.';return '';}
-function useScroll(p,companionId,scrollId){if(scrollUseReason(p,companionId,scrollId))return null;const item=root.RemnantEconomy.KNOWLEDGE_SCROLLS[scrollId];p.knowledgeScrolls[scrollId]--;return grantXP(p,companionId,item.xp);}
+function useScroll(p,companionId,scrollId){
+ if(scrollUseReason(p,companionId,scrollId))return null;
+ const item=root.RemnantEconomy.KNOWLEDGE_SCROLLS[scrollId];
+ p.knowledgeScrolls[scrollId]--;
+ const result=grantXP(p,companionId,item.xp),lesson=p.opening?.recruit;
+ if(result.xp>0&&item.tier===1&&lesson?.owner===companionId&&lesson.scrollsLeft>0)lesson.scrollsLeft--;
+ return result;
+}
 function portrait(id='samaira'){const d=CATALOG[id];return `<span class="companion-portrait-art companion-portrait-${d.id}" role="img" aria-label="${d.name}"></span>`;}
 const battleUnits=ctx=>typeof ctx.actors==='function'?ctx.actors():ctx.actors||[];
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);

@@ -176,4 +176,26 @@ for(const companionId of Object.keys(CP.CATALOG)){
   }
  }
 }
+// The blade and its name are a single depth-sorted drawable, including during movement.
+for(const S of [32,40,60]){
+ const sword={x:10,y:8,available:true},labels=[];
+ const g=new Proxy({createLinearGradient:()=>({addColorStop(){}}),
+  fillText:(text,x,y)=>labels.push({text,x,y})},{get:(obj,key)=>obj[key]??(()=>{})});
+ function label(now){
+  V.drawPsychicAnchor(g,sword,now,S,.8);
+  assert.equal(labels.length,1);
+  const result=labels.pop();
+  assert.equal(result.x,sword.x*S);
+  assert(result.y<sword.y*S*.8-66*1.18*S/60);
+  return result;
+ }
+ const first=label(0);
+ assert.equal(first.text,'Tâm Kiếm');
+ sword.selected=true;
+ assert.deepEqual(label(750),{...first,text:'◆ Tâm Kiếm'});
+ sword.available=false;
+ assert.deepEqual(label(1500),{...first,text:'Ngoài tầm'});
+ sword.x+=.5;sword.y++;
+ assert(Math.abs(label(2000).y-first.y-S*.8)<1e-6);
+}
 console.log(Object.keys(R.CLASSES).length,'classes,',Object.keys(CP.CATALOG).length,'companions,',sheets.size,'textures,',effects,'VFX configurations,',poses,'pose samples');

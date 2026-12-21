@@ -9,13 +9,49 @@ function sourcePoint(unit,skill){return skill&&(skill.psychicForce||skill.psychi
 function clear(a,b,ctx){return !ctx.lineClear||ctx.lineClear(a,b)!==false;}
 function landing(unit,p,ctx){return !!p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&ctx.terrainFree?.(p,unit)!==false&&!all(ctx).some(u=>u!==unit&&u.hp>0&&!u.nonBlocking&&distance(u,p)<.78-1e-9);}
 function nearby(unit,ctx){for(const r of [.85,1.1,1.4])for(let i=0;i<16;i++){const t=i*Math.PI/8,p={x:unit.x+r*Math.cos(t),y:unit.y+r*Math.sin(t)};if(landing(unit,p,ctx)&&clear(unit,p,ctx))return p;}return null;}
-function beginBattle(units,ctx){for(const unit of units)if(owner(unit)){delete unit.passives.psychicGuard;delete unit.buffs.psychicWire;const p=nearby(unit,ctx);if(p){C.applyEffect(unit,unit,{type:'psychicSword',turns:1,permanent:true,displayCount:'∞',...p},ctx,{roll:false});unit.psychicPrideActive=false;}}}
+function beginBattle(units,ctx){for(const unit of units)if(owner(unit)){delete unit.swordMoveTurn;delete unit.passives.psychicGuard;delete unit.buffs.psychicWire;const p=nearby(unit,ctx);if(p){C.applyEffect(unit,unit,{type:'psychicSword',turns:1,permanent:true,displayCount:'∞',...p},ctx,{roll:false});unit.psychicPrideActive=false;}}}
 function create(unit,ctx,origin=null){if(!owner(unit)||unit.hp<=0||anchor(unit))return false;const p=origin&&landing(unit,origin,ctx)?point(origin):nearby(unit,ctx);return !!p&&C.applyEffect(unit,unit,{type:'psychicSword',turns:1,permanent:true,displayCount:'∞',...p},ctx,{roll:false});}
 // Ranked checkpoints contain actors as well as the profile. Upgrade only old
 // Cynthia actors, retaining battle identity, health, action state and positions.
 function restoreActor(unit,profile,ctx){if(unit?.companionId!=='cynthia'||unit.psychicKitVersion===1&&unit.passives?.psychicBloodlion!==true)return false;const fresh=root.RemnantCompanions.makeActor(profile,'cynthia');if(!fresh)return false;const spent=Math.max(0,unit.maxMove-unit.move);for(const key of Object.keys(fresh.baseStats))unit[key]=fresh[key];for(const key of ['baseStats','passives','basic','activeSkills','kit','maxhp','maxMana','baseMove'])unit[key]=fresh[key];unit.hp=Math.min(unit.hp,unit.maxhp);unit.mana=Math.min(unit.mana,unit.maxMana);unit.cooldowns=Object.fromEntries(Object.entries(unit.cooldowns||{}).filter(([id])=>fresh.kit.some(s=>s.id===id)));delete unit.passiveCooldowns.psychicGuardTurn;delete unit.buffs.psychicWire;delete unit.psychicHits;delete unit.psychicPrideActive;const a=unit.buffs.psychicSword;if(a&&Number.isFinite(a.x)&&Number.isFinite(a.y)&&landing(unit,a,ctx)){unit.buffs.psychicSword=R.createTimedEffect(unit,{type:'psychicSword',turns:1,permanent:true,displayCount:'∞',...point(a)});}else{delete unit.buffs.psychicSword;create(unit,ctx);}unit.maxMove=R.effectiveStat(unit,'speed');unit.move=Math.max(0,unit.maxMove-spent);unit.psychicKitVersion=1;sync(ctx);return true;}
 function consume(){return false;}
 function moved(unit,to,ctx){const a=anchor(unit);if(!a||distance(a,to)<1e-7)return false;const from=point(a);Object.assign(a,point(to));emit(ctx,'psychicSwordMove',{source:unit,target:unit,from,to:point(a)});const p=unit.passives.psychicPride;if(p&&!live(unit.buffs.lionPride)&&R.cooldownRemaining(unit.passiveCooldowns.psychicPride,unit.turnCount)===0){C.applyEffect(unit,unit,{type:'lionPride',turns:2,statFlat:{critChance:p.critChance,critDamage:p.critDamage}},ctx,{roll:false});unit.psychicPrideActive=true;}return true;}
+// A manual command belongs to Cynthia's own turn, not to the sword buff.
+const commandRange=4;
+function commandReason(unit){
+ if(!owner(unit)||unit.companionId!=='cynthia'||!anchor(unit))return 'Cần có Tâm Kiếm.';
+ if(unit.swordMoveTurn===unit.turnCount)return 'Tâm Kiếm đã di chuyển trong lượt này.';
+ if(['stun','freeze','goldBind','fear','madness'].some(k=>unit.statuses[k]))return 'Cynthia đang bị khống chế.';
+ return '';
+}
+function commandChoice(unit,p,ctx){
+ let error=commandReason(unit);
+ if(!error){
+  if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y)||distance(unit,p)>commandRange+1e-9)
+   error='Chọn vị trí trong bán kính 4 m quanh Cynthia.';
+  else if(distance(anchor(unit),p)<.05)error='Tâm Kiếm đang ở vị trí này.';
+  else if(distance(unit,p)<.78||!landing(unit,p,ctx))error='Chọn điểm trống cho Tâm Kiếm.';
+  else if(!clear(unit,p,ctx))error='Vị trí bị vật cản che khuất.';
+ }
+ return {kind:'move',swordMove:true,point:p&&point(p),valid:!error,error};
+}
+function command(unit,p,ctx){
+ if(!commandChoice(unit,p,ctx).valid||!moved(unit,p,ctx))return false;
+ unit.swordMoveTurn=unit.turnCount;
+ return true;
+}
+function drawCommand(g,unit,p,S,ctx){
+ const a=anchor(unit);
+ if(!a)return;
+ g.save();g.lineWidth=2;g.strokeStyle='#e2c5ff';g.fillStyle='#c597ff20';
+ g.beginPath();g.arc(unit.x*S,unit.y*S,commandRange*S,0,Math.PI*2);g.fill();g.stroke();
+ if(p){
+  g.strokeStyle=commandChoice(unit,p,ctx).valid?'#e5d5ff':'#ff8463';
+  g.setLineDash([6,4]);g.beginPath();g.moveTo(a.x*S,a.y*S);g.lineTo(p.x*S,p.y*S);g.stroke();
+  g.setLineDash([]);g.beginPath();g.arc(p.x*S,p.y*S,10,0,Math.PI*2);g.stroke();
+ }
+ g.restore();
+}
 function recall(unit,ctx){if(!owner(unit))return;const p=nearby(unit,ctx);if(p)moved(unit,p,ctx);else ctx.log?.('Không có điểm trống để gọi Tâm Kiếm về.');}
 const immobilized=u=>['root','entangle','freeze','stun','goldBind','fear','mindFatigue'].some(k=>u.statuses[k])||R.effectiveStat(u,'speed')<=0;
 function swapReason(unit,ctx){const a=usableAnchor(unit);if(!a)return 'Cần Tâm Kiếm trong 4 m.';if(immobilized(unit))return 'Không thể hoán vị khi bị ngăn di chuyển.';if(distance(unit,a)<.05)return 'Hai vị trí phải khác nhau.';if(!landing(unit,a,ctx)||!landing(unit,unit,ctx))return 'Điểm hoán vị bị chiếm hoặc có vật cản.';if(!clear(unit,a,ctx)||ctx.moveAllowed?.(unit,unit,a)===false)return 'Đường hoán vị bị chặn.';return '';}
@@ -124,15 +160,15 @@ function supportPlan(unit,units,foes,attack,ctx){
 function body(skill,stats){if(!skill.psychicKit)return '';const ref=t=>R.effectNameHTML({type:t},stats),pct=n=>R.round2(n*100),out=[];if(skill.buffs?.some(b=>b.type==='goldMane')){const b=skill.buffs.find(b=>b.type==='goldMane');out.push(`Tâm Kiếm trong 2m: bị đánh mất Máu có ${b.chance}% hồi ${b.energy} Năng lượng, tối đa một lần thành công mỗi lượt.`);}
  if(skill.psychicFollow)out.push(`Đánh thường từ ${skill.sourceMode==='anchor'?ref('psychicSword'):'Cynthia'} với ${pct(skill.psychicScale)}% sát thương Sư Hồng Kiếm.`);else if(skill.psychicBasic)out.push(`Nội tại — ${ref('psychicSword')}: bắt đầu trận có một kiếm, tồn tại suốt trận.<br>Điều khiển kiếm trong 4m. Kỹ năng chọn nguồn từ Cynthia gọi kiếm về; từ kiếm giữ nguyên vị trí.`);else if(skill.psychicOrigin)out.push(`Chọn nguồn Cynthia hoặc ${ref('psychicSword')}. Đánh từ Cynthia gọi kiếm về sau đòn.`);if(skill.psychicForce)out.push(`Từ ${ref('psychicSword')}, đánh trúng kéo địch về cách kiếm 1.5m hoặc đẩy ra xa 1.5m.`);if(skill.psychicSwap)out.push(`Đổi vị trí với ${ref('psychicSword')} trong 4m.`);if(skill.passive?.psychicThread){const p=skill.passive.psychicThread;out.push(`Tơ nối Cynthia và ${ref('psychicSword')} trong 4m.<br>Địch đầu tiên di chuyển qua chịu sát thương Phép bằng ${pct(p.health)}% Máu tối đa; ${p.chance}% gây ${ref('slow')} 30% trong 1 lượt. Tơ hồi sau 4 lượt.`);}if(skill.psychicCircles){const p=skill.psychicCircles;out.push(`Xoay kiếm quanh bản thân. ${ref('psychicSword')} trong 2m xoay thêm một vòng, gây ${pct(p.power)}% sát thương.<br>Trúng cả hai vòng: ${ref('armorBreak')} ${pct(p.armor)}% trong 2 lượt và hồi ${pct(p.heal)}% Máu đã mất một lần.`);}if(skill.psychicWard)out.push(`Tạo vùng R2m theo ${ref('psychicSword')} trong ${skill.psychicWard.turns} lượt. Đồng minh bên trong giảm ${pct(skill.psychicWard.power)}% sát thương nhận.`);if(skill.passive?.psychicBloodlion)out.push(`Sau khi Cynthia hoặc ${ref('psychicSword')} gây sát thương trực tiếp, dùng Bonus Action trong lượt để đánh thường từ nguồn còn lại với ${pct(skill.passive.psychicBloodlion)}% sát thương Sư Hồng Kiếm. Hồi 2 lượt.<br>Hai nguồn cùng đánh trúng một địch trong lượt: đòn thứ hai tăng 10/20/30% sát thương khi địch mất ít nhất 25/50/75% Máu. Mỗi địch một lần mỗi lượt.`);if(skill.psychicDash)out.push(`Cho ${ref('psychicSword')} lướt tối đa ${R.round2(skill.range)}m, chém địch dọc đường.`);if(skill.psychicConfluence)out.push(`Tấn công dải rộng 1m giữa Cynthia và ${ref('psychicSword')}. Mỗi địch trúng thêm tăng 10% sát thương cho cả dải.`);if(skill.psychicDisarm)out.push(`Đánh trúng: ${skill.psychicDisarm}% gây ${ref('disarm')} 1 lượt. Tăng thêm 15 điểm % nếu mục tiêu cách cả hai nguồn tối đa 2m.`);if(skill.passive?.psychicPride){const p=skill.passive.psychicPride;out.push(`Kỹ năng đổi vị trí ${ref('psychicSword')} nhận ${ref('lionPride')} trong 2 lượt: +${p.critChance} điểm % Tỉ lệ chí mạng và +${p.critDamage} điểm % Sát thương chí mạng.<br>Nội tại hồi 4 lượt sau khi buff hết.`);}return out.map(t=>'<p>'+t+'</p>').join('');}
 function guardMultiplier(){return 1;}function guard(){return 1;}function isPincer(){return false;}function wireReason(){return 'Sợi Tơ Không Gian là nội tại.';}function severReason(unit,ctx){return reason(unit,{psychicKit:1,psychicConfluence:true},ctx);}
-function drawChoice(g,unit,skill,pending,hover,S,ctx){if(!skill?.psychicKit)return false;const a=anchor(unit),origin=sourcePoint(unit,skill),p=pending?.point||hover;g.save();g.strokeStyle='#c8b2ff99';g.fillStyle='#c2a0f522';g.lineWidth=1.5;const circle=(o,r)=>{if(!o)return;g.beginPath();g.arc(o.x*S,o.y*S,r*S,0,Math.PI*2);g.fill();g.stroke();};if(skill.psychicForce&&pending?.target&&origin){const to=pending.target,plan=skill.forceMode==='pull'?C.pullPath(origin,to,1.5,ctx):C.knockbackPath(origin,to,1.5,ctx);g.beginPath();g.moveTo(to.x*S,to.y*S);g.lineTo(plan.point.x*S,plan.point.y*S);g.stroke();circle(plan.point,.2);}if(skill.psychicSwap){circle(unit,.35);circle(a,.35);}if(skill.psychicCircles){
+function drawChoice(g,unit,skill,pending,hover,S,ctx){if(skill?.swordMove){drawCommand(g,unit,pending?.point||hover,S,ctx);return true;}if(!skill?.psychicKit)return false;const a=anchor(unit),origin=sourcePoint(unit,skill),p=pending?.point||hover;g.save();g.strokeStyle='#c8b2ff99';g.fillStyle='#c2a0f522';g.lineWidth=1.5;const circle=(o,r)=>{if(!o)return;g.beginPath();g.arc(o.x*S,o.y*S,r*S,0,Math.PI*2);g.fill();g.stroke();};if(skill.psychicForce&&pending?.target&&origin){const to=pending.target,plan=skill.forceMode==='pull'?C.pullPath(origin,to,1.5,ctx):C.knockbackPath(origin,to,1.5,ctx);g.beginPath();g.moveTo(to.x*S,to.y*S);g.lineTo(plan.point.x*S,plan.point.y*S);g.stroke();circle(plan.point,.2);}if(skill.psychicSwap){circle(unit,.35);circle(a,.35);}if(skill.psychicCircles){
  for(const {kind,origin,radius} of pincerCircles(unit,skill)){
   const color=kind==='self'?'#ffcc71':'#af95ff';
   g.strokeStyle=color+'ed';g.fillStyle=color+'24';
   circle(origin,radius);
  }
 }else if(skill.psychicWard)circle(a,skill.psychicWard.radius);else if(skill.psychicConfluence||skill.psychicDash){const c=skill.psychicDash&&p?dashPlan(unit,skill,p,ctx):null,from=skill.psychicDash?a:unit,to=c?.point||a;if(from&&to){g.save();g.translate(from.x*S,from.y*S);g.rotate(Math.atan2(to.y-from.y,to.x-from.x));g.beginPath();g.rect(0,-S/2,distance(from,to)*S,S);g.fill();g.stroke();g.restore();if(c)circle(to,.2);}if(skill.psychicDash)circle(a,skill.range);}else{if(skill.range)circle(origin,skill.range);if(skill.shape==='cone'&&origin&&p){g.save();g.translate(origin.x*S,origin.y*S);g.rotate(Math.atan2(p.y-origin.y,p.x-origin.x));g.beginPath();g.moveTo(0,0);g.arc(0,0,(skill.length||skill.range)*S,-skill.angle/2,skill.angle/2);g.closePath();g.fill();g.stroke();g.restore();}}g.restore();return true;}
-function draw(g,units,now,S,controlled,skill,pending,ctx,floorY=1){
- const V=root.RemnantVFX;
+function draw(g,units,now,S,controlled,skill,pending,ctx){
+ const V=root.RemnantVFX,swords=[];
  for(const u of units){
   const a=anchor(u);if(!a)continue;
   const motion=u.psychicMotion,t=motion&&!V.reduced()?Math.min(1,Math.max(0,(now-motion.start)/motion.duration)):1;
@@ -151,9 +187,11 @@ function draw(g,units,now,S,controlled,skill,pending,ctx,floorY=1){
    g.restore();
   }
   const w=wire(u,ctx);if(w)V.drawPsychicWire(g,{...w,b:point(shown)},now,S);
-  const selected=u===controlled&&skill?.psychicKit&&sourcePoint(u,skill)===a;
-  V.drawPsychicAnchor(g,u,shown,now,S,selected,!!usableAnchor(u),floorY);
+  const selected=u===controlled&&(skill?.swordMove||skill?.psychicKit&&sourcePoint(u,skill)===a);
+  // Sort the blade with actors at its interpolated feet. Wards and wires stay on the floor.
+  swords.push({x:shown.x,y:shown.y,selected,available:!!usableAnchor(u)});
  }
+ return swords;
 }
-root.RemnantPsychic={followSkill,followModes,anchor,usableAnchor,sourcePoint,beginBattle,create,restoreActor,consume,moved,recall,reason,choice,dashPlan,targets,castReason,previewSkill,release,prepareHit,hitPlans,onHit,extraHit,afterCast,utility,expire,sync,beginTurn,protection,received,segmentHit,wire,triggerWires,previewAttack,previewExtra,attackPlan,supportPlan,body,draw,drawChoice,guardMultiplier,guard,isPincer,wireReason,swapReason,severReason,basicDescription:()=>''};
+root.RemnantPsychic={commandReason,commandChoice,command,commandRange,followSkill,followModes,anchor,usableAnchor,sourcePoint,beginBattle,create,restoreActor,consume,moved,recall,reason,choice,dashPlan,targets,castReason,previewSkill,release,prepareHit,hitPlans,onHit,extraHit,afterCast,utility,expire,sync,beginTurn,protection,received,segmentHit,wire,triggerWires,previewAttack,previewExtra,attackPlan,supportPlan,body,draw,drawChoice,guardMultiplier,guard,isPincer,wireReason,swapReason,severReason,basicDescription:()=>''};
 })(globalThis);

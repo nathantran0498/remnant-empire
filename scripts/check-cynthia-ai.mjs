@@ -49,3 +49,26 @@ for(const name of ['lionfist','goldmane','swap','aegis']){
  assert.equal(N.attackPlan(u,[t],ctx),null);
 }
 console.log('Cynthia AI: four support endpoints, sword reach, line of sight, scoring and follow-up passed.');
+
+// A sword command has its own budget. Targeting, recalls, swaps and source
+// changes must never grant a second command or spend Cynthia's walk.
+{
+ const {u,t,ctx}=setup([],1.25,3.8);
+ const a=Y.anchor(u),budget=()=>[u.x,u.y,u.action,u.bonus,u.move,u.mana];
+ const before=budget();
+ const far={x:u.x+4,y:u.y};
+ for(const p of [u,t,a,{x:far.x+.001,y:u.y},{x:NaN,y:6},null])assert(!Y.command(u,p,ctx));
+ assert(!Y.command(u,far,{...ctx,terrainFree:()=>false}));
+ assert(!Y.command(u,far,{...ctx,lineClear:()=>false}));
+ assert(Y.commandChoice(u,far,ctx).valid);
+ assert(Y.command(u,far,ctx));
+ assert.deepEqual(budget(),before);
+ assert.equal(a.x,far.x);
+ assert.equal(Y.sourcePoint(u,{psychicOrigin:true,sourceMode:'anchor'}),a);
+ Y.recall(u,ctx);assert(!Y.command(u,far,ctx));
+ C.endTurn(u,ctx);C.startTurn(u,ctx);
+ u.move=0;u.action=u.bonus=false;
+ assert(Y.command(u,far,ctx));
+ assert(!Y.command(u,{x:12,y:6},ctx));
+ assert.equal(u.move,0);assert(!u.action&&!u.bonus);
+}

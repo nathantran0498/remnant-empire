@@ -198,7 +198,7 @@ const GENERAL={
  electricCharge:'Tăng sát thương Phép khi đánh trúng theo số lớp và Máu tối đa của địch. Đòn trúng thêm lớp và làm mới thời lượng.',
  lifelineSong:'Hồi Máu khi đồng đội được liên kết sống sót sau một đòn đánh.',vanguardOath:'Wrathnar gánh một phần sát thương nhận vào thay cho đồng đội ở gần.',stormRing:'Vùng sấm sét đánh kẻ địch bị đẩy hoặc kéo qua rìa.',
  threat:'Tích lũy dấu ấn tâm linh của người gây hiệu ứng. Đủ lớp sẽ tiêu hao toàn bộ và gây Điên Loạn; thêm lớp làm mới thời lượng chung.',madness:'Di chuyển mất kiểm soát và tự đánh thường đơn vị gần nhất trong tầm, bất kể phe. Chỉ dùng Action đang có, không dùng kỹ năng hoặc vật phẩm; vẫn chịu khống chế khác.',mindLock:'Giảm Kháng phép và Chính xác.',charm:'Không thể tấn công người gây hiệu ứng và giảm sát thương gây ra. Không đổi phe; vẫn bị tác động bởi Điên Loạn.',mindVeil:'Tăng Né tránh. Lần né thành công đầu tiên trong mỗi lần thi triển hồi Năng lượng; lớp tăng Né tránh vẫn tiếp tục tồn tại.',mindField:'Vùng tâm linh cố định ngăn kẻ địch đi qua biên giới bằng di chuyển, đẩy/kéo hoặc dịch chuyển. Đồng minh và đòn đánh đi qua bình thường. Kẻ địch bên trong bị làm chậm; người tạo vùng nhận Khiên Ảo ở lần đầu vào vùng.',fieldSlow:'Giảm tốc độ khi đứng trong vùng tâm linh của đối thủ; mất ngay khi vùng kết thúc hoặc rời vùng.',
- psychicSword:'Kiếm ảo tồn tại suốt trận, giữ nguyên khi Cynthia đi bộ. Có thể điều khiển trong 4m để thi triển và phối hợp tấn công.',psychicWire:'Đường tơ cố định kích hoạt lên đối thủ đầu tiên di chuyển hoặc bị đẩy/kéo cắt qua; biến mất sau một lần kích hoạt.',psychicPincer:'Đối thủ bị Cynthia và Tâm Kiếm kẹp từ hai phía, cho phép kỹ năng phù hợp nhận lợi thế tấn công.',
+ psychicSword:'Kiếm ảo tồn tại suốt trận, giữ nguyên khi Cynthia đi bộ. Chọn Tâm Kiếm rồi Di chuyển để đặt kiếm ở điểm trống trong 4 m quanh Cynthia. Mỗi lượt được điều khiển kiếm di chuyển một lần, không tốn Action, Bonus Action hay quãng đường đi bộ.',psychicWire:'Đường tơ cố định kích hoạt lên đối thủ đầu tiên di chuyển hoặc bị đẩy/kéo cắt qua; biến mất sau một lần kích hoạt.',psychicPincer:'Đối thủ bị Cynthia và Tâm Kiếm kẹp từ hai phía, cho phép kỹ năng phù hợp nhận lợi thế tấn công.',
  soundColor:'Tích lớp khi gây sát thương. Đủ ba lớp, đòn đánh trúng kế tiếp tăng sát thương và hồi Năng lượng đã mất.',hiddenBlades:'Tăng Sát thương chí mạng trong lượt tiếp theo sau khi né thành công.',
  deathblade:'Tăng sát thương của đòn đánh hoặc kỹ năng tấn công đầu tiên. Tiêu hao khi tung đòn, kể cả bị né; kỹ năng nhiều nhát hoặc nhiều mục tiêu hưởng trong cả lần thi triển.',houndBond:'Tăng Tỉ lệ chí mạng khi Quỷ Cẩu do bản thân triệu hồi còn cùng tham chiến.',darkArts:'Mỗi kẻ địch còn sống mang ít nhất một hiệu ứng bất lợi do bản thân gây ra cho một lớp tăng Nội lực. Mất lớp khi không còn bất lợi của bản thân trên kẻ địch đó.',woundedRecovery:'Tăng lượng hồi Máu nhận vào từ mọi nguồn theo các mốc Máu đã mất. Không tăng Khiên Ảo.',
  waterMark:'Đòn phù hợp của người đặt dấu hoặc đồng minh mang Hiệp Triều có thể kích nổ dấu. Đánh trượt giữ nguyên dấu.',waterHarmony:'Tăng Né tránh và Kháng phép theo số lớp. Nhận thêm lớp làm mới thời lượng chung.',lifeFlow:'Tăng Hút máu toàn phần. Hiệu ứng cùng tên không cộng dồn; thi triển lại làm mới thời lượng.',tidalForce:'Tăng Nội lực và Tỉ lệ chí mạng. Kích hoạt Thủy Ấn của bản thân khi hiệu ứng còn tồn tại sẽ kéo dài thời lượng. Hiệu ứng cùng tên không cộng dồn chỉ số; thi triển lại làm mới thời lượng.',
@@ -5246,7 +5246,7 @@ function unlock(p,id){
  const member=state(p,id),tokens=integer(p.companionTokens);
  if(member.unlocked||!tokens)return false;
  member.unlocked=true;
- if(p.opening?.recruit)p.opening.recruit.owner=id;
+ if(p.opening?.recruit&&!p.opening.recruit.owner)p.opening.recruit.owner=id;
  p.companionTokens=tokens-1;
  return true;
 }
@@ -5291,7 +5291,14 @@ function train(p,id,xp){
 function makeActor(p,id='samaira'){const s=state(p,id);if(!s?.unlocked)return null;const d=CATALOG[id],a=C.makeActor(stats(p,id),{id:'companion-'+id,companionId:id,controllable:true,name:d.name,classId:id[0].toUpperCase()+id.slice(1),role:d.role,icon:d.icon||'⚓',team:'hero',x:3.2,y:7.5});if(id==='cynthia')a.psychicKitVersion=1;a.basic=basic(id,s.basicRank);a.activeSkills=s.loadout.map(key=>ability(p,key));a.kit=[a.basic,...a.activeSkills.filter(Boolean)];return a;}
 function summon(source,definition,point){const stat=key=>R.effectiveStat(source,key),a=C.makeActor({strength:stat('strength'),innerPower:stat('innerPower'),health:Math.max(1,Math.floor(source.maxhp*definition.health+1e-9)),armor:stat('armor')*definition.defense,magicResist:stat('magicResist')*definition.defense,accuracy:stat('accuracy')*definition.defense,evasion:stat('evasion')*definition.evasion,speed:6,agility:stat('agility'),energy:1,internalEnergy:0,critChance:stat('critChance'),critDamage:stat('critDamage'),damageReduction:0,omniVamp:0,level:source.level},{id:'summon-'+source.id,name:'Quỷ Cẩu',role:'Triệu hồi · Samaira',species:'soulHound',archetype:'guard',range:1.5,team:'hero',summonerId:source.id,summonTurns:definition.turns,createdSourceTurn:source.turnCount,x:point.x,y:point.y});a.basic={id:'attack',name:'Vuốt Quỷ Cẩu',activation:'active',type:'action',kind:'enemy',range:1.5,cost:0,cd:0,art:art(7),...physical(0,0,1),physical:{min:{base:stat('strength')*definition.min},max:{base:stat('strength')*definition.max}},status:{type:'bleed',turns:2,chance:definition.chance,requiresHit:true}};a.kit=[a.basic];return a;}
 function scrollUseReason(p,companionId,scrollId){const item=root.RemnantEconomy.KNOWLEDGE_SCROLLS[scrollId];if(!item)return 'Cuộn sách không hợp lệ.';if(!Object.hasOwn(CATALOG,companionId))return 'Đồng hành không hợp lệ.';const s=state(p,companionId);if(!s.unlocked)return 'Đồng hành chưa mở khóa.';if(s.level>=R.MAX_LEVEL)return 'Đồng hành đã đạt cấp tối đa.';if(!xpRoom(p,s))return 'Đồng Hành đã chạm giới hạn XP của nhân vật chính.';if(integer(p.knowledgeScrolls?.[scrollId])<1)return 'Đã hết cuộn sách.';return '';}
-function useScroll(p,companionId,scrollId){if(scrollUseReason(p,companionId,scrollId))return null;const item=root.RemnantEconomy.KNOWLEDGE_SCROLLS[scrollId];p.knowledgeScrolls[scrollId]--;return grantXP(p,companionId,item.xp);}
+function useScroll(p,companionId,scrollId){
+ if(scrollUseReason(p,companionId,scrollId))return null;
+ const item=root.RemnantEconomy.KNOWLEDGE_SCROLLS[scrollId];
+ p.knowledgeScrolls[scrollId]--;
+ const result=grantXP(p,companionId,item.xp),lesson=p.opening?.recruit;
+ if(result.xp>0&&item.tier===1&&lesson?.owner===companionId&&lesson.scrollsLeft>0)lesson.scrollsLeft--;
+ return result;
+}
 function portrait(id='samaira'){const d=CATALOG[id];return `<span class="companion-portrait-art companion-portrait-${d.id}" role="img" aria-label="${d.name}"></span>`;}
 const battleUnits=ctx=>typeof ctx.actors==='function'?ctx.actors():ctx.actors||[];
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -5704,13 +5711,49 @@ function sourcePoint(unit,skill){return skill&&(skill.psychicForce||skill.psychi
 function clear(a,b,ctx){return !ctx.lineClear||ctx.lineClear(a,b)!==false;}
 function landing(unit,p,ctx){return !!p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&ctx.terrainFree?.(p,unit)!==false&&!all(ctx).some(u=>u!==unit&&u.hp>0&&!u.nonBlocking&&distance(u,p)<.78-1e-9);}
 function nearby(unit,ctx){for(const r of [.85,1.1,1.4])for(let i=0;i<16;i++){const t=i*Math.PI/8,p={x:unit.x+r*Math.cos(t),y:unit.y+r*Math.sin(t)};if(landing(unit,p,ctx)&&clear(unit,p,ctx))return p;}return null;}
-function beginBattle(units,ctx){for(const unit of units)if(owner(unit)){delete unit.passives.psychicGuard;delete unit.buffs.psychicWire;const p=nearby(unit,ctx);if(p){C.applyEffect(unit,unit,{type:'psychicSword',turns:1,permanent:true,displayCount:'∞',...p},ctx,{roll:false});unit.psychicPrideActive=false;}}}
+function beginBattle(units,ctx){for(const unit of units)if(owner(unit)){delete unit.swordMoveTurn;delete unit.passives.psychicGuard;delete unit.buffs.psychicWire;const p=nearby(unit,ctx);if(p){C.applyEffect(unit,unit,{type:'psychicSword',turns:1,permanent:true,displayCount:'∞',...p},ctx,{roll:false});unit.psychicPrideActive=false;}}}
 function create(unit,ctx,origin=null){if(!owner(unit)||unit.hp<=0||anchor(unit))return false;const p=origin&&landing(unit,origin,ctx)?point(origin):nearby(unit,ctx);return !!p&&C.applyEffect(unit,unit,{type:'psychicSword',turns:1,permanent:true,displayCount:'∞',...p},ctx,{roll:false});}
 // Ranked checkpoints contain actors as well as the profile. Upgrade only old
 // Cynthia actors, retaining battle identity, health, action state and positions.
 function restoreActor(unit,profile,ctx){if(unit?.companionId!=='cynthia'||unit.psychicKitVersion===1&&unit.passives?.psychicBloodlion!==true)return false;const fresh=root.RemnantCompanions.makeActor(profile,'cynthia');if(!fresh)return false;const spent=Math.max(0,unit.maxMove-unit.move);for(const key of Object.keys(fresh.baseStats))unit[key]=fresh[key];for(const key of ['baseStats','passives','basic','activeSkills','kit','maxhp','maxMana','baseMove'])unit[key]=fresh[key];unit.hp=Math.min(unit.hp,unit.maxhp);unit.mana=Math.min(unit.mana,unit.maxMana);unit.cooldowns=Object.fromEntries(Object.entries(unit.cooldowns||{}).filter(([id])=>fresh.kit.some(s=>s.id===id)));delete unit.passiveCooldowns.psychicGuardTurn;delete unit.buffs.psychicWire;delete unit.psychicHits;delete unit.psychicPrideActive;const a=unit.buffs.psychicSword;if(a&&Number.isFinite(a.x)&&Number.isFinite(a.y)&&landing(unit,a,ctx)){unit.buffs.psychicSword=R.createTimedEffect(unit,{type:'psychicSword',turns:1,permanent:true,displayCount:'∞',...point(a)});}else{delete unit.buffs.psychicSword;create(unit,ctx);}unit.maxMove=R.effectiveStat(unit,'speed');unit.move=Math.max(0,unit.maxMove-spent);unit.psychicKitVersion=1;sync(ctx);return true;}
 function consume(){return false;}
 function moved(unit,to,ctx){const a=anchor(unit);if(!a||distance(a,to)<1e-7)return false;const from=point(a);Object.assign(a,point(to));emit(ctx,'psychicSwordMove',{source:unit,target:unit,from,to:point(a)});const p=unit.passives.psychicPride;if(p&&!live(unit.buffs.lionPride)&&R.cooldownRemaining(unit.passiveCooldowns.psychicPride,unit.turnCount)===0){C.applyEffect(unit,unit,{type:'lionPride',turns:2,statFlat:{critChance:p.critChance,critDamage:p.critDamage}},ctx,{roll:false});unit.psychicPrideActive=true;}return true;}
+// A manual command belongs to Cynthia's own turn, not to the sword buff.
+const commandRange=4;
+function commandReason(unit){
+ if(!owner(unit)||unit.companionId!=='cynthia'||!anchor(unit))return 'Cần có Tâm Kiếm.';
+ if(unit.swordMoveTurn===unit.turnCount)return 'Tâm Kiếm đã di chuyển trong lượt này.';
+ if(['stun','freeze','goldBind','fear','madness'].some(k=>unit.statuses[k]))return 'Cynthia đang bị khống chế.';
+ return '';
+}
+function commandChoice(unit,p,ctx){
+ let error=commandReason(unit);
+ if(!error){
+  if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y)||distance(unit,p)>commandRange+1e-9)
+   error='Chọn vị trí trong bán kính 4 m quanh Cynthia.';
+  else if(distance(anchor(unit),p)<.05)error='Tâm Kiếm đang ở vị trí này.';
+  else if(distance(unit,p)<.78||!landing(unit,p,ctx))error='Chọn điểm trống cho Tâm Kiếm.';
+  else if(!clear(unit,p,ctx))error='Vị trí bị vật cản che khuất.';
+ }
+ return {kind:'move',swordMove:true,point:p&&point(p),valid:!error,error};
+}
+function command(unit,p,ctx){
+ if(!commandChoice(unit,p,ctx).valid||!moved(unit,p,ctx))return false;
+ unit.swordMoveTurn=unit.turnCount;
+ return true;
+}
+function drawCommand(g,unit,p,S,ctx){
+ const a=anchor(unit);
+ if(!a)return;
+ g.save();g.lineWidth=2;g.strokeStyle='#e2c5ff';g.fillStyle='#c597ff20';
+ g.beginPath();g.arc(unit.x*S,unit.y*S,commandRange*S,0,Math.PI*2);g.fill();g.stroke();
+ if(p){
+  g.strokeStyle=commandChoice(unit,p,ctx).valid?'#e5d5ff':'#ff8463';
+  g.setLineDash([6,4]);g.beginPath();g.moveTo(a.x*S,a.y*S);g.lineTo(p.x*S,p.y*S);g.stroke();
+  g.setLineDash([]);g.beginPath();g.arc(p.x*S,p.y*S,10,0,Math.PI*2);g.stroke();
+ }
+ g.restore();
+}
 function recall(unit,ctx){if(!owner(unit))return;const p=nearby(unit,ctx);if(p)moved(unit,p,ctx);else ctx.log?.('Không có điểm trống để gọi Tâm Kiếm về.');}
 const immobilized=u=>['root','entangle','freeze','stun','goldBind','fear','mindFatigue'].some(k=>u.statuses[k])||R.effectiveStat(u,'speed')<=0;
 function swapReason(unit,ctx){const a=usableAnchor(unit);if(!a)return 'Cần Tâm Kiếm trong 4 m.';if(immobilized(unit))return 'Không thể hoán vị khi bị ngăn di chuyển.';if(distance(unit,a)<.05)return 'Hai vị trí phải khác nhau.';if(!landing(unit,a,ctx)||!landing(unit,unit,ctx))return 'Điểm hoán vị bị chiếm hoặc có vật cản.';if(!clear(unit,a,ctx)||ctx.moveAllowed?.(unit,unit,a)===false)return 'Đường hoán vị bị chặn.';return '';}
@@ -5819,15 +5862,15 @@ function supportPlan(unit,units,foes,attack,ctx){
 function body(skill,stats){if(!skill.psychicKit)return '';const ref=t=>R.effectNameHTML({type:t},stats),pct=n=>R.round2(n*100),out=[];if(skill.buffs?.some(b=>b.type==='goldMane')){const b=skill.buffs.find(b=>b.type==='goldMane');out.push(`Tâm Kiếm trong 2m: bị đánh mất Máu có ${b.chance}% hồi ${b.energy} Năng lượng, tối đa một lần thành công mỗi lượt.`);}
  if(skill.psychicFollow)out.push(`Đánh thường từ ${skill.sourceMode==='anchor'?ref('psychicSword'):'Cynthia'} với ${pct(skill.psychicScale)}% sát thương Sư Hồng Kiếm.`);else if(skill.psychicBasic)out.push(`Nội tại — ${ref('psychicSword')}: bắt đầu trận có một kiếm, tồn tại suốt trận.<br>Điều khiển kiếm trong 4m. Kỹ năng chọn nguồn từ Cynthia gọi kiếm về; từ kiếm giữ nguyên vị trí.`);else if(skill.psychicOrigin)out.push(`Chọn nguồn Cynthia hoặc ${ref('psychicSword')}. Đánh từ Cynthia gọi kiếm về sau đòn.`);if(skill.psychicForce)out.push(`Từ ${ref('psychicSword')}, đánh trúng kéo địch về cách kiếm 1.5m hoặc đẩy ra xa 1.5m.`);if(skill.psychicSwap)out.push(`Đổi vị trí với ${ref('psychicSword')} trong 4m.`);if(skill.passive?.psychicThread){const p=skill.passive.psychicThread;out.push(`Tơ nối Cynthia và ${ref('psychicSword')} trong 4m.<br>Địch đầu tiên di chuyển qua chịu sát thương Phép bằng ${pct(p.health)}% Máu tối đa; ${p.chance}% gây ${ref('slow')} 30% trong 1 lượt. Tơ hồi sau 4 lượt.`);}if(skill.psychicCircles){const p=skill.psychicCircles;out.push(`Xoay kiếm quanh bản thân. ${ref('psychicSword')} trong 2m xoay thêm một vòng, gây ${pct(p.power)}% sát thương.<br>Trúng cả hai vòng: ${ref('armorBreak')} ${pct(p.armor)}% trong 2 lượt và hồi ${pct(p.heal)}% Máu đã mất một lần.`);}if(skill.psychicWard)out.push(`Tạo vùng R2m theo ${ref('psychicSword')} trong ${skill.psychicWard.turns} lượt. Đồng minh bên trong giảm ${pct(skill.psychicWard.power)}% sát thương nhận.`);if(skill.passive?.psychicBloodlion)out.push(`Sau khi Cynthia hoặc ${ref('psychicSword')} gây sát thương trực tiếp, dùng Bonus Action trong lượt để đánh thường từ nguồn còn lại với ${pct(skill.passive.psychicBloodlion)}% sát thương Sư Hồng Kiếm. Hồi 2 lượt.<br>Hai nguồn cùng đánh trúng một địch trong lượt: đòn thứ hai tăng 10/20/30% sát thương khi địch mất ít nhất 25/50/75% Máu. Mỗi địch một lần mỗi lượt.`);if(skill.psychicDash)out.push(`Cho ${ref('psychicSword')} lướt tối đa ${R.round2(skill.range)}m, chém địch dọc đường.`);if(skill.psychicConfluence)out.push(`Tấn công dải rộng 1m giữa Cynthia và ${ref('psychicSword')}. Mỗi địch trúng thêm tăng 10% sát thương cho cả dải.`);if(skill.psychicDisarm)out.push(`Đánh trúng: ${skill.psychicDisarm}% gây ${ref('disarm')} 1 lượt. Tăng thêm 15 điểm % nếu mục tiêu cách cả hai nguồn tối đa 2m.`);if(skill.passive?.psychicPride){const p=skill.passive.psychicPride;out.push(`Kỹ năng đổi vị trí ${ref('psychicSword')} nhận ${ref('lionPride')} trong 2 lượt: +${p.critChance} điểm % Tỉ lệ chí mạng và +${p.critDamage} điểm % Sát thương chí mạng.<br>Nội tại hồi 4 lượt sau khi buff hết.`);}return out.map(t=>'<p>'+t+'</p>').join('');}
 function guardMultiplier(){return 1;}function guard(){return 1;}function isPincer(){return false;}function wireReason(){return 'Sợi Tơ Không Gian là nội tại.';}function severReason(unit,ctx){return reason(unit,{psychicKit:1,psychicConfluence:true},ctx);}
-function drawChoice(g,unit,skill,pending,hover,S,ctx){if(!skill?.psychicKit)return false;const a=anchor(unit),origin=sourcePoint(unit,skill),p=pending?.point||hover;g.save();g.strokeStyle='#c8b2ff99';g.fillStyle='#c2a0f522';g.lineWidth=1.5;const circle=(o,r)=>{if(!o)return;g.beginPath();g.arc(o.x*S,o.y*S,r*S,0,Math.PI*2);g.fill();g.stroke();};if(skill.psychicForce&&pending?.target&&origin){const to=pending.target,plan=skill.forceMode==='pull'?C.pullPath(origin,to,1.5,ctx):C.knockbackPath(origin,to,1.5,ctx);g.beginPath();g.moveTo(to.x*S,to.y*S);g.lineTo(plan.point.x*S,plan.point.y*S);g.stroke();circle(plan.point,.2);}if(skill.psychicSwap){circle(unit,.35);circle(a,.35);}if(skill.psychicCircles){
+function drawChoice(g,unit,skill,pending,hover,S,ctx){if(skill?.swordMove){drawCommand(g,unit,pending?.point||hover,S,ctx);return true;}if(!skill?.psychicKit)return false;const a=anchor(unit),origin=sourcePoint(unit,skill),p=pending?.point||hover;g.save();g.strokeStyle='#c8b2ff99';g.fillStyle='#c2a0f522';g.lineWidth=1.5;const circle=(o,r)=>{if(!o)return;g.beginPath();g.arc(o.x*S,o.y*S,r*S,0,Math.PI*2);g.fill();g.stroke();};if(skill.psychicForce&&pending?.target&&origin){const to=pending.target,plan=skill.forceMode==='pull'?C.pullPath(origin,to,1.5,ctx):C.knockbackPath(origin,to,1.5,ctx);g.beginPath();g.moveTo(to.x*S,to.y*S);g.lineTo(plan.point.x*S,plan.point.y*S);g.stroke();circle(plan.point,.2);}if(skill.psychicSwap){circle(unit,.35);circle(a,.35);}if(skill.psychicCircles){
  for(const {kind,origin,radius} of pincerCircles(unit,skill)){
   const color=kind==='self'?'#ffcc71':'#af95ff';
   g.strokeStyle=color+'ed';g.fillStyle=color+'24';
   circle(origin,radius);
  }
 }else if(skill.psychicWard)circle(a,skill.psychicWard.radius);else if(skill.psychicConfluence||skill.psychicDash){const c=skill.psychicDash&&p?dashPlan(unit,skill,p,ctx):null,from=skill.psychicDash?a:unit,to=c?.point||a;if(from&&to){g.save();g.translate(from.x*S,from.y*S);g.rotate(Math.atan2(to.y-from.y,to.x-from.x));g.beginPath();g.rect(0,-S/2,distance(from,to)*S,S);g.fill();g.stroke();g.restore();if(c)circle(to,.2);}if(skill.psychicDash)circle(a,skill.range);}else{if(skill.range)circle(origin,skill.range);if(skill.shape==='cone'&&origin&&p){g.save();g.translate(origin.x*S,origin.y*S);g.rotate(Math.atan2(p.y-origin.y,p.x-origin.x));g.beginPath();g.moveTo(0,0);g.arc(0,0,(skill.length||skill.range)*S,-skill.angle/2,skill.angle/2);g.closePath();g.fill();g.stroke();g.restore();}}g.restore();return true;}
-function draw(g,units,now,S,controlled,skill,pending,ctx,floorY=1){
- const V=root.RemnantVFX;
+function draw(g,units,now,S,controlled,skill,pending,ctx){
+ const V=root.RemnantVFX,swords=[];
  for(const u of units){
   const a=anchor(u);if(!a)continue;
   const motion=u.psychicMotion,t=motion&&!V.reduced()?Math.min(1,Math.max(0,(now-motion.start)/motion.duration)):1;
@@ -5846,11 +5889,13 @@ function draw(g,units,now,S,controlled,skill,pending,ctx,floorY=1){
    g.restore();
   }
   const w=wire(u,ctx);if(w)V.drawPsychicWire(g,{...w,b:point(shown)},now,S);
-  const selected=u===controlled&&skill?.psychicKit&&sourcePoint(u,skill)===a;
-  V.drawPsychicAnchor(g,u,shown,now,S,selected,!!usableAnchor(u),floorY);
+  const selected=u===controlled&&(skill?.swordMove||skill?.psychicKit&&sourcePoint(u,skill)===a);
+  // Sort the blade with actors at its interpolated feet. Wards and wires stay on the floor.
+  swords.push({x:shown.x,y:shown.y,selected,available:!!usableAnchor(u)});
  }
+ return swords;
 }
-root.RemnantPsychic={followSkill,followModes,anchor,usableAnchor,sourcePoint,beginBattle,create,restoreActor,consume,moved,recall,reason,choice,dashPlan,targets,castReason,previewSkill,release,prepareHit,hitPlans,onHit,extraHit,afterCast,utility,expire,sync,beginTurn,protection,received,segmentHit,wire,triggerWires,previewAttack,previewExtra,attackPlan,supportPlan,body,draw,drawChoice,guardMultiplier,guard,isPincer,wireReason,swapReason,severReason,basicDescription:()=>''};
+root.RemnantPsychic={commandReason,commandChoice,command,commandRange,followSkill,followModes,anchor,usableAnchor,sourcePoint,beginBattle,create,restoreActor,consume,moved,recall,reason,choice,dashPlan,targets,castReason,previewSkill,release,prepareHit,hitPlans,onHit,extraHit,afterCast,utility,expire,sync,beginTurn,protection,received,segmentHit,wire,triggerWires,previewAttack,previewExtra,attackPlan,supportPlan,body,draw,drawChoice,guardMultiplier,guard,isPincer,wireReason,swapReason,severReason,basicDescription:()=>''};
 })(globalThis);
 
 ;
@@ -8137,8 +8182,8 @@ const FOES={
  shaman:{name:'Pháp sư hoang dã',icon:'☽',role:'Pháp thuật',kind:'mage',health:30,growth:6.8,strength:13,powerGrowth:2.4,range:4,move:4.5,armor:4,armorGrowth:.65,magicResist:11,resistGrowth:1.25,accuracy:22,evasion:6,agility:10,energy:8,regen:2.1,type:'magic'},
  alpha:{name:'Vargan — Nanh Vương Irrowa',mapName:'Nanh Vương Vargan',icon:'♞',role:'Miniboss · Thú săn đầu đàn',kind:'alpha',species:'wolf',rank:'miniboss',bossLevel:5,health:300,strength:42,armor:32,magicResist:20,critChance:12.5,critDamage:130,omniVamp:0,range:1.5,move:6.5,accuracy:25,evasion:13,agility:15,energy:8,regen:1.75,type:'physical'},
  bat:{minLevel:6,maxLevel:9,name:'Dơi quỷ dị',icon:'◭',role:'Thú bay · Hút máu',kind:'bat',species:'bat',health:25,growth:5.8,strength:9,powerGrowth:1.9,range:1.5,move:7,armor:4,armorGrowth:.7,magicResist:8,resistGrowth:1,accuracy:23,evasion:18,agility:16,energy:7,regen:2,type:'physical'},
- crocodile:{minLevel:6,maxLevel:8,critChance:6.5,name:'Cá sấu nhiễm bệnh',icon:'◆',role:'Cận chiến · Độc bệnh',kind:'crocodile',species:'crocodile',health:44,growth:8.8,strength:13,powerGrowth:2.5,range:1.5,move:5,armor:13,armorGrowth:1.3,magicResist:7,resistGrowth:.9,accuracy:19,evasion:6,agility:7,energy:8,regen:1.9,type:'physical'},
- lumberjack:{minLevel:8,maxLevel:10,name:'Lâm tặc',icon:'⚒',role:'Cận chiến · Rìu chiến',kind:'lumberjack',health:40,growth:8,strength:12,powerGrowth:2.35,range:1.5,move:5.5,armor:10,armorGrowth:1.15,magicResist:7,resistGrowth:.9,accuracy:22,evasion:8,agility:10,energy:7,regen:1.8,type:'physical'},
+ crocodile:{minLevel:7,maxLevel:9,critChance:6.5,name:'Cá sấu nhiễm bệnh',icon:'◆',role:'Cận chiến · Độc bệnh',kind:'crocodile',species:'crocodile',health:44,growth:8.8,strength:13,powerGrowth:2.5,range:1.5,move:5,armor:13,armorGrowth:1.3,magicResist:7,resistGrowth:.9,accuracy:19,evasion:6,agility:7,energy:8,regen:1.9,type:'physical'},
+ lumberjack:{minLevel:6,maxLevel:8,name:'Lâm tặc',icon:'⚒',role:'Cận chiến · Rìu chiến',kind:'lumberjack',health:40,growth:8,strength:12,powerGrowth:2.35,range:1.5,move:5.5,armor:10,armorGrowth:1.15,magicResist:7,resistGrowth:.9,accuracy:22,evasion:8,agility:10,energy:7,regen:1.8,type:'physical'},
  darktree:{minLevel:9,maxLevel:11,name:'Cây hắc ám',icon:'♠',role:'Phép thuật · Trói buộc',kind:'darktree',species:'darktree',health:46,growth:9,strength:14,powerGrowth:2.5,range:4,move:3.5,armor:9,armorGrowth:1.05,magicResist:14,resistGrowth:1.4,accuracy:22,evasion:4,agility:5,energy:10,regen:2.4,type:'magic'},
  krokk:{name:'Cá Sấu Chúa Krokk',icon:'◆',role:'Miniboss · Chúa tể đầm lầy',kind:'krokk',species:'crocodile',rank:'miniboss',bossLevel:10,health:525,strength:67,armor:60,magicResist:32,critChance:8,critDamage:145,omniVamp:0,range:1.5,move:6,accuracy:21,evasion:16,agility:10,energy:9,regen:2.5,type:'physical'},
  bird:{name:'Chim biến dị',icon:'➶',role:'Thú bay · Đột kích',kind:'bird',species:'bird',health:27,growth:6.5,strength:11,powerGrowth:2.2,range:1.5,move:7,armor:6,armorGrowth:.85,magicResist:9,resistGrowth:1,accuracy:24,evasion:17,agility:15,energy:7,regen:2.1,type:'physical'},
@@ -8372,15 +8417,15 @@ npcs.push({...COACHES['coach-solgaard']});
 const groups=[['wolves-1','Dấu chân dưới tán cây',15,34,[member('wolf',1)]],['scouts-1','Toán cướp ven đường',28,31,[member('bandit',1),member('archer',1)]],['wolves-2','Bầy sói đói',20,23,[member('wolf',2),member('wolf',2)]],['ambush-2','Phục kích bên suối',39,32,[member('bandit',2),member('archer',2)]],['wolves-3','Tiếng tru trong sương',10,12,[member('wolf',3),member('wolf',3),member('wolf',3)]],['camp-3','Trại cướp bị bỏ quên',34,18,[member('bandit',3),member('shaman',3)]],['hunters-4','Những kẻ săn đêm',48,25,[member('bandit',4),member('archer',4),member('wolf',4)]],['ritual-4','Nghi lễ dưới tán rừng',47,10,[member('shaman',4),member('wolf',4)]],['chief-5','Thủ lĩnh Irrowa',62,9,[member('bandit',5),member('archer',5),member('shaman',5)]],['wolves-5','Bầy sói đầu đàn',61,32,[member('wolf',5),member('wolf',5),member('wolf',5)]]].map(encounter);
 const taxorrGroups=[
  ['taxorr-bats-6','Tiếng cánh trên bãi lầy',14,33,[member('bat',6)]],
- ['taxorr-crocs-6','Hàm răng dưới cỏ',25,31,[member('crocodile',6),member('bat',6)]],
- ['taxorr-loggers-7','Rìu giữa rừng chết',18,22,[member('lumberjack',8),member('lumberjack',8)]],
+ ['taxorr-crocs-6','Hàm răng dưới cỏ',25,31,[member('crocodile',7),member('bat',6)]],
+ ['taxorr-loggers-7','Rìu giữa rừng chết',18,22,[member('lumberjack',6),member('lumberjack',6)]],
  ['taxorr-roots-7','Rễ đen thức giấc',39,30,[member('darktree',9),member('bat',7)]],
  ['taxorr-wings-8','Bầy dơi khát máu',12,12,[member('bat',8),member('bat',8),member('bat',8)]],
  ['taxorr-fang-8','Đầm nước nhiễm bệnh',34,17,[member('crocodile',8),member('crocodile',8)]],
- ['taxorr-axes-9','Lâm tặc Taxorr',47,24,[member('lumberjack',9),member('darktree',9),member('bat',9)]],
+ ['taxorr-axes-9','Lâm tặc Taxorr',47,24,[member('lumberjack',7),member('darktree',9),member('bat',9)]],
  ['taxorr-grove-9','Lùm cây hắc ám',49,11,[member('darktree',9),member('crocodile',8)]],
- ['taxorr-heart-10','Trái tim đầm lầy',62,9,[member('darktree',11),member('lumberjack',10),member('darktree',10)]],
- ['taxorr-crocs-10','Bầy cá sấu bệnh',61,32,[member('crocodile',7)]]
+ ['taxorr-heart-10','Trái tim đầm lầy',62,9,[member('darktree',11),member('lumberjack',8),member('darktree',10)]],
+ ['taxorr-crocs-10','Bầy cá sấu bệnh',61,32,[member('crocodile',9)]]
 ].map(encounter);
 const bolspockGroups=[
  ['bolspock-birds-11','Tiếng cánh trên hậu tuyến',18,28,[member('bird',12)]],
@@ -9487,7 +9532,9 @@ function addRoamingEncounters(zone,seed){
   throw Error('Cannot place roaming encounter in '+id);
  }
  // Cover gaps first, then add unused species/level combinations and balance repeated groups.
- const priority=e=>4*Number(!count(levelCounts,e.level))+2*Number(!count(typeCounts,e.type))+Number(!usedPairs.has(e.key));
+ // A shuffled Taxorr visit can omit a supply quest pack. Restore its entry level first.
+ const supplyGap=e=>id==='taxorr'&&['lumberjack','crocodile'].includes(e.type)&&e.level===types[e.type]&&!usedPairs.has(e.key);
+ const priority=e=>8*Number(supplyGap(e))+4*Number(!count(levelCounts,e.level))+2*Number(!count(typeCounts,e.type))+Number(!usedPairs.has(e.key));
  const additional=ENCOUNTER_COUNTS[id]-zone.encounters.length;
  for(let i=0;i<additional;i++){
   states.sort((a,b)=>priority(b)-priority(a)||count(typeCounts,a.type)-count(typeCounts,b.type)||count(levelCounts,a.level)-count(levelCounts,b.level)||a.order-b.order);
@@ -18387,7 +18434,7 @@ const chapters=[
  {title:'Mở đường cho quân y',npcId:'anderson',npcName:'Anderson',kind:'cull',zoneId:'irrowa',required:1,objectives:[{target:'wolf',required:1}],intro:'Một con sói đang chặn đường đoàn quân y. Hãy vào rừng Irrawa, hạ 1 Sói Hoang rồi về báo cho ta.',readyText:'Con đường đã an toàn hơn. Nhờ ngươi, các quân y có thể đưa người bị thương về Solgaard. Hãy mang tình hình này báo lại cho tướng quân.',rewards:[{type:'xp',amount:300},{type:'relz',amount:100},{type:'item',id:'heal',amount:3}]},
  {title:'Báo cáo về Cedric',npcId:'anderson',npcName:'Anderson',turnInNpcId:'cedric',turnInNpcName:'Tướng Quân Cedric',kind:'talk',required:1,objective:'Báo cáo tình hình cổng Tây cho Tướng Quân Cedric',intro:'Hãy báo lại với Tướng Quân Cedric: quân do thám chưa thấy động tĩnh bất thường, và mối đe dọa đối với quân y trên đường rừng đã được xử lý.',readyText:'Ngươi đã làm tốt nhiệm vụ. Nhưng quân do thám vừa báo một vấn đề cấp bách khác: mật báo của họ đã bị mất trong rừng.',rewards:[{type:'xp',amount:25},{type:'relz',amount:10}]},
  {title:'Thu hồi mật báo',npcId:'cedric',npcName:'Tướng Quân Cedric',turnInNpcId:'anderson',turnInNpcName:'Anderson',kind:'drop',zoneId:'irrowa',required:3,eligible:['bandit','archer','shaman'],objective:'Thu thập 3 Mảnh Mật Báo tại rừng Irrawa',intro:'Quân do thám đã đánh mất mật báo trong Irrawa. Có thể nó đã rơi vào tay Cướp rừng, Cung thủ lưu vong hoặc Pháp sư hoang dã. Hãy thu hồi 3 Mảnh Mật Báo từ chúng và đưa cho Anderson.',readyText:'Ba mảnh đã đầy đủ. Ta sẽ chuyển mật báo cho tướng quân ngay. Hãy trở lại gặp Cedric để nhận chỉ thị tiếp theo.',rewards:[{type:'xp',amount:300},{type:'relz',amount:100},{type:'item',id:'heal',amount:3}]},
- {title:'Chuẩn bị chiến đấu',npcId:'cedric',npcName:'Tướng Quân Cedric',turnInNpcId:'arch',turnInNpcName:'Thợ rèn Arch',kind:'talk',required:1,objective:'Gặp Thợ rèn Arch để chuẩn bị vũ khí',intro:'Ta đã đọc mật báo. Từ lúc này, hãy cảnh giác cao độ và sẵn sàng cho bất cứ bất trắc nào. Đến gặp Thợ rèn Arch, ông ấy sẽ chuẩn bị một vũ khí phù hợp cho ngươi.',readyText:'Cedric đã dặn ta chuẩn bị cho ngươi. Cầm lấy vũ khí này và giữ nó thật tốt. Ngươi đã hoàn thành tuyến nhiệm vụ Nghĩa vụ người lính.',rewards:[{type:'xp',amount:100},{type:'relz',amount:50},{type:'classWeapon',level:5,rarity:'Uncommon',amount:1},{type:'companionToken',amount:1}]}
+ {title:'Chuẩn bị chiến đấu',npcId:'cedric',npcName:'Tướng Quân Cedric',turnInNpcId:'arch',turnInNpcName:'Thợ rèn Arch',kind:'talk',required:1,objective:'Gặp Thợ rèn Arch để chuẩn bị vũ khí',intro:'Ta đã đọc mật báo. Từ lúc này, hãy cảnh giác cao độ và sẵn sàng cho bất cứ bất trắc nào. Đến gặp Thợ rèn Arch, ông ấy sẽ chuẩn bị một vũ khí phù hợp cho ngươi.',readyText:'Cedric đã dặn ta chuẩn bị cho ngươi. Cầm lấy vũ khí này, một Lệnh Bài Hiệu Triệu và 3 Cuộn XP Lv.1 để huấn luyện Đồng Hành đầu tiên. Ngươi đã hoàn thành tuyến nhiệm vụ Nghĩa vụ người lính.',rewards:[{type:'xp',amount:100},{type:'relz',amount:50},{type:'classWeapon',level:5,rarity:'Uncommon',amount:1},{type:'companionToken',amount:1},{type:'scroll',id:'knowledge-scroll-1',amount:3}]}
 ];
 chapters.forEach((d,i)=>DEFINITIONS[CHAIN[i]]={...d,id:CHAIN[i],name:d.title,chain:'soldierDuty',chainName:'Nghĩa vụ người lính',stage:i+1,type:'main',repeatable:false,previous:CHAIN[i-1]||null});
 DEFINITIONS['duty-intel'].dropChance=QUEST_ITEM_DROP_CHANCE;
@@ -22847,8 +22894,9 @@ function statusBurst(g,e,p,S){
  for(let i=0;i<5;i++){const a=i*2.4,xx=x+Math.cos(a)*26*p,yy=y-10-Math.sin(p*Math.PI)*(12+i*3);if(water)motif(g,'drop',c,xx,yy,6,10,1-p,a*.08);else shard(g,xx,yy,2.5,c,a);}
  g.restore();
 }
-function drawPsychicAnchor(g,unit,anchor,now,S,selected=false,available=true,floorY=1){
- const t=reduced()?0:now/1000,scale=S/60,lit=available&&selected;
+function drawPsychicAnchor(g,anchor,now,S,floorY){
+ const {available,selected}=anchor;
+ const t=reduced()?0:now/1000,scale=1.18*S/60,lit=available&&selected;
  const tint=!available?'#f49776':lit?'#ffde84':'#b398ff',core=lit?'#fff4bf':'#c3faff';
  g.save();g.translate(anchor.x*S,anchor.y*S);
  // Cancel the arena projection before drawing the upright sword and actor-style footprint.
@@ -22898,8 +22946,15 @@ function drawPsychicAnchor(g,unit,anchor,now,S,selected=false,available=true,flo
  }
  shard(g,0,-39,8,'#39275c');shard(g,0,-39,6.5,lit?'#ffbf56':'#83acff');
  light(g,0,-40,9,core);shard(g,0,-40,4,'#ffffff');
- g.font='bold 12px "Be Vietnam Pro",sans-serif';g.textAlign='center';g.fillStyle=tint;
- g.shadowColor='#11082d';g.shadowBlur=4;g.fillText(!available?'Ngoài tầm':lit?'◆ Tâm Kiếm':'Tâm Kiếm',0,-67);g.restore();
+ g.restore();
+ // Paint the name at the same depth as the blade, independent of its idle bob.
+ const text=!available?'Ngoài tầm':lit?'◆ Tâm Kiếm':'Tâm Kiếm';
+ const size=Math.max(14,Math.round(12*scale)),x=anchor.x*S,y=anchor.y*S*floorY-70*scale-size*.75;
+ g.save();g.scale(1,1/floorY);g.font='bold '+size+'px "Be Vietnam Pro",sans-serif';
+ g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=3;g.strokeStyle='#180c32';
+ g.fillStyle=!available?'#ffab90':lit?'#ffde84':'#d7c5ff';
+ g.strokeText(text,x,y);g.fillText(text,x,y);
+ g.restore();
 }
 function drawPsychicWire(g,wire,now,S){
  const phase=reduced()?0:now/1600,ax=wire.a.x*S,ay=wire.a.y*S,bx=wire.b.x*S,by=wire.b.y*S;
@@ -29366,8 +29421,8 @@ root.RemnantBossField={create,advance,touch,death,multiplier,priority,draw,drawS
 ;
 /* balance-defaults.js */
 // Generated by scripts/import-balance.mjs from the public balance RPC.
-globalThis.RemnantBalanceDefaults={revision:354,values:{
- "c/anastasia":{"base.agility":9,"base.critDamage":115,"base.energy":25,"base.internalEnergy":2,"growth.energy":1.25,"growth.health":8.42,"growth.innerPower":2.96,"growth.internalEnergy":0.24},
+globalThis.RemnantBalanceDefaults={revision:396,values:{
+ "c/anastasia":{"base.agility":9,"base.armor":8,"base.critDamage":115,"base.energy":25,"base.health":70,"base.internalEnergy":2,"base.magicResist":11,"growth.armor":2.02,"growth.energy":1.25,"growth.health":9.8,"growth.innerPower":2.96,"growth.internalEnergy":0.24,"growth.magicResist":2.36},
  "c/anastasia/anastasia-burden/1":{"cost":30},
  "c/anastasia/anastasia-burden/2":{"cost":31},
  "c/anastasia/anastasia-burden/3":{"cost":32},
@@ -29443,7 +29498,7 @@ globalThis.RemnantBalanceDefaults={revision:354,values:{
  "c/anastasia/anastasia-veil/5":{"cost":29},
  "c/anastasia/anastasia-veil/6":{"cost":30},
  "c/anastasia/anastasia-veil/7":{"cost":31},
- "c/bruno":{"base.critChance":12.5,"base.critDamage":127.5,"base.energy":20,"base.internalEnergy":1.9,"growth.armor":1.28,"growth.energy":1.15,"growth.health":8.195,"growth.internalEnergy":0.198,"growth.magicResist":1.28,"growth.strength":3.069},
+ "c/bruno":{"base.armor":9,"base.critChance":12.5,"base.critDamage":127.5,"base.energy":20,"base.health":76,"base.internalEnergy":1.9,"base.magicResist":9,"growth.agility":0.64,"growth.armor":1.98,"growth.energy":1.15,"growth.health":9.56,"growth.internalEnergy":0.198,"growth.magicResist":1.98,"growth.strength":3.069},
  "c/bruno/bruno-challenge/1":{"cost":12},
  "c/bruno/bruno-challenge/2":{"cost":12},
  "c/bruno/bruno-challenge/3":{"cost":13},
@@ -29525,7 +29580,7 @@ globalThis.RemnantBalanceDefaults={revision:354,values:{
  "c/bruno/bruno-taunt/5":{"aura.chance":90,"aura.missingRatio":0.1,"cost":41},
  "c/bruno/bruno-taunt/6":{"aura.chance":95,"aura.killPower":0.105,"aura.missingRatio":0.105,"cost":41},
  "c/bruno/bruno-taunt/7":{"aura.killPower":0.11,"cost":42},
- "c/carlia":{"base.critDamage":115,"base.energy":27,"base.health":67,"base.internalEnergy":2,"growth.energy":1.27,"growth.health":8.4,"growth.innerPower":2.525,"growth.internalEnergy":0.24,"growth.magicResist":2.12},
+ "c/carlia":{"base.armor":9,"base.critDamage":115,"base.energy":27,"base.health":78,"base.internalEnergy":2,"growth.armor":2.085,"growth.energy":1.27,"growth.health":10.33,"growth.innerPower":2.525,"growth.internalEnergy":0.24,"growth.magicResist":2.98},
  "c/carlia/carlia-coda/1":{"cost":65},
  "c/carlia/carlia-coda/2":{"cost":66},
  "c/carlia/carlia-coda/3":{"cost":67},
@@ -29616,7 +29671,7 @@ globalThis.RemnantBalanceDefaults={revision:354,values:{
  "c/carlia/carlia-tuning/5":{"carliaTuning.penetration":15,"cost":39},
  "c/carlia/carlia-tuning/6":{"carliaTuning.penetration":17.5,"cost":40},
  "c/carlia/carlia-tuning/7":{"cost":41},
- "c/cynthia":{"base.critDamage":127.5,"base.energy":22,"base.internalEnergy":1.8,"growth.armor":1.798,"growth.energy":1.15,"growth.health":9.51,"growth.internalEnergy":0.2,"growth.magicResist":1.798},
+ "c/cynthia":{"base.armor":12,"base.critDamage":127.5,"base.energy":22,"base.health":87,"base.internalEnergy":1.8,"base.magicResist":12,"growth.armor":2.758,"growth.energy":1.15,"growth.health":11.54,"growth.internalEnergy":0.2,"growth.magicResist":2.758},
  "c/cynthia/attack/1":{"secondary.max.base":2,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
  "c/cynthia/attack/2":{"secondary.max.base":3,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
  "c/cynthia/attack/3":{"secondary.max.base":4,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
@@ -29706,7 +29761,7 @@ globalThis.RemnantBalanceDefaults={revision:354,values:{
  "c/cynthia/cynthia-thread/5":{"passive.psychicThread.health":0.095},
  "c/cynthia/cynthia-thread/6":{"passive.psychicThread.health":0.1},
  "c/cynthia/cynthia-thread/7":{"passive.psychicThread.health":0.105},
- "c/fleurdelys":{"base.critDamage":120,"base.energy":22,"base.internalEnergy":2,"growth.accuracy":1.29,"growth.armor":1.57,"growth.energy":1.2,"growth.innerPower":2.076,"growth.internalEnergy":0.21,"growth.magicResist":1.66,"growth.strength":1.005},
+ "c/fleurdelys":{"base.armor":10,"base.critDamage":120,"base.energy":22,"base.health":86,"base.internalEnergy":2,"base.magicResist":13,"growth.accuracy":1.29,"growth.armor":2.486,"growth.energy":1.2,"growth.health":10.35,"growth.innerPower":2.076,"growth.internalEnergy":0.21,"growth.magicResist":2.75,"growth.strength":1.005},
  "c/fleurdelys/attack/1":{"secondary.max.base":1,"secondary.max.strength":1,"secondary.min.strength":1},
  "c/fleurdelys/attack/2":{"secondary.max.base":2,"secondary.max.strength":1,"secondary.min.strength":1},
  "c/fleurdelys/attack/3":{"secondary.max.base":3,"secondary.max.strength":1,"secondary.min.strength":1},
@@ -29794,7 +29849,7 @@ globalThis.RemnantBalanceDefaults={revision:354,values:{
  "c/fleurdelys/fleurdelys-wind/5":{"cost":19,"secondary.max.strength":1,"secondary.min.strength":1},
  "c/fleurdelys/fleurdelys-wind/6":{"cost":20,"secondary.max.strength":1,"secondary.min.strength":1},
  "c/fleurdelys/fleurdelys-wind/7":{"cost":21,"secondary.max.strength":1,"secondary.min.strength":1},
- "c/irisha":{"base.critDamage":110,"base.energy":21,"base.internalEnergy":2.05,"base.speed":6,"growth.energy":1.2,"growth.health":8.22,"growth.innerPower":2.922,"growth.internalEnergy":0.22},
+ "c/irisha":{"base.energy":21,"base.health":71,"base.internalEnergy":2.05,"base.speed":6,"growth.agility":0.475,"growth.armor":1.98,"growth.energy":1.2,"growth.health":9.86,"growth.innerPower":2.922,"growth.internalEnergy":0.237,"growth.magicResist":2.564},
  "c/irisha/irisha-blessing/1":{"cost":28},
  "c/irisha/irisha-blessing/2":{"cost":29},
  "c/irisha/irisha-blessing/3":{"cost":30},
@@ -29870,7 +29925,7 @@ globalThis.RemnantBalanceDefaults={revision:354,values:{
  "c/irisha/irisha-warmth/5":{"foxWarmth.healingRatio":0.14,"foxWarmth.missingRatio":0.1},
  "c/irisha/irisha-warmth/6":{"foxWarmth.healingRatio":0.15,"foxWarmth.missingRatio":0.105},
  "c/irisha/irisha-warmth/7":{"foxWarmth.healingRatio":0.16,"foxWarmth.missingRatio":0.11},
- "c/robin":{"base.critChance":7.5,"base.critDamage":135,"base.energy":19,"base.health":61,"base.internalEnergy":1.78,"growth.armor":1.3625,"growth.energy":1.12,"growth.internalEnergy":0.18,"growth.magicResist":1.3625,"growth.strength":3.082},
+ "c/robin":{"base.critChance":7.5,"base.critDamage":135,"base.energy":19,"base.health":79,"base.internalEnergy":1.78,"growth.armor":2.05,"growth.energy":1.12,"growth.health":9.45,"growth.internalEnergy":0.18,"growth.magicResist":2.05,"growth.strength":3.082},
  "c/robin/robin-bloodseal/1":{"cd":6,"cost":36,"physical.max.base":13,"physical.max.strength":0.525,"physical.min.base":11},
  "c/robin/robin-bloodseal/2":{"cd":6,"cost":36,"physical.max.base":15,"physical.max.strength":0.55,"physical.min.base":13},
  "c/robin/robin-bloodseal/3":{"cd":6,"cost":37,"physical.max.base":17,"physical.max.strength":0.575,"physical.min.base":15},
@@ -29946,7 +30001,7 @@ globalThis.RemnantBalanceDefaults={revision:354,values:{
  "c/robin/robin-twin/5":{"cost":12},
  "c/robin/robin-twin/6":{"cost":12},
  "c/robin/robin-twin/7":{"cost":13},
- "c/samaira":{"base.energy":20,"base.internalEnergy":1.92,"growth.agility":0.39,"growth.armor":1.56,"growth.energy":1.087,"growth.health":8.32,"growth.internalEnergy":0.185,"growth.magicResist":1.34,"growth.strength":3.039},
+ "c/samaira":{"base.accuracy":21,"base.armor":11,"base.energy":20,"base.health":86,"base.internalEnergy":1.92,"base.magicResist":12,"growth.accuracy":1.677,"growth.agility":0.39,"growth.armor":1.957,"growth.energy":1.087,"growth.health":9.75,"growth.internalEnergy":0.185,"growth.magicResist":2.062,"growth.strength":3.039},
  "c/samaira/samaira-bind/1":{"cost":40},
  "c/samaira/samaira-bind/2":{"cost":40},
  "c/samaira/samaira-bind/3":{"cost":41},
@@ -30019,7 +30074,7 @@ globalThis.RemnantBalanceDefaults={revision:354,values:{
  "c/samaira/samaira-summon/4":{"cost":26},
  "c/samaira/samaira-summon/5":{"cost":27},
  "c/samaira/samaira-summon/6":{"cost":27},
- "c/sativa":{"base.critDamage":110,"base.energy":27,"base.innerPower":14,"base.internalEnergy":2,"growth.accuracy":1.34,"growth.agility":0.422,"growth.armor":1.164,"growth.energy":1.25,"growth.evasion":0.84,"growth.health":8.2,"growth.innerPower":2.942,"growth.internalEnergy":0.245,"growth.magicResist":1.64},
+ "c/sativa":{"base.armor":8,"base.critDamage":110,"base.energy":27,"base.health":70,"base.innerPower":14,"base.internalEnergy":2,"growth.accuracy":1.34,"growth.agility":0.422,"growth.armor":2.016,"growth.energy":1.25,"growth.evasion":0.84,"growth.health":9.775,"growth.innerPower":2.942,"growth.internalEnergy":0.245,"growth.magicResist":2.64},
  "c/sativa/sativa-bind/1":{"cost":19},
  "c/sativa/sativa-bind/2":{"cost":20},
  "c/sativa/sativa-bind/3":{"cost":21},
@@ -30096,7 +30151,7 @@ globalThis.RemnantBalanceDefaults={revision:354,values:{
  "c/sativa/sativa-vines/5":{"cost":19},
  "c/sativa/sativa-vines/6":{"cost":20},
  "c/sativa/sativa-vines/7":{"cost":21},
- "c/wrathnar":{"base.energy":18,"base.internalEnergy":1.75,"growth.agility":0.336,"growth.energy":1.095,"growth.health":10.89,"growth.internalEnergy":0.19},
+ "c/wrathnar":{"base.armor":17,"base.energy":18,"base.health":105,"base.internalEnergy":1.75,"base.magicResist":11,"growth.agility":0.336,"growth.armor":3.19,"growth.energy":1.095,"growth.health":12.24,"growth.internalEnergy":0.19,"growth.magicResist":2.35},
  "c/wrathnar/wrathnar-blessing/1":{"cost":20},
  "c/wrathnar/wrathnar-blessing/2":{"cost":20},
  "c/wrathnar/wrathnar-blessing/3":{"cost":21},
@@ -30171,7 +30226,7 @@ globalThis.RemnantBalanceDefaults={revision:354,values:{
  "c/wrathnar/wrathnar-vanguard/5":{"cost":31},
  "c/wrathnar/wrathnar-vanguard/6":{"cost":31},
  "c/wrathnar/wrathnar-vanguard/7":{"cost":32},
- "c/zagreus":{"base.critDamage":127.5,"base.energy":20,"base.innerPower":5,"base.internalEnergy":2,"growth.agility":0.475,"growth.armor":2.12,"growth.energy":1.2,"growth.health":10.2,"growth.innerPower":0.79,"growth.internalEnergy":0.206,"growth.magicResist":1.98,"growth.strength":2.096},
+ "c/zagreus":{"base.critDamage":127.5,"base.energy":20,"base.health":90,"base.innerPower":5,"base.internalEnergy":2,"base.magicResist":10,"growth.agility":0.475,"growth.armor":2.96,"growth.energy":1.2,"growth.health":11.56,"growth.innerPower":0.79,"growth.internalEnergy":0.206,"growth.magicResist":2.24,"growth.strength":2.096},
  "c/zagreus/attack/1":{"secondary.max.innerPower":1,"secondary.min.base":0,"secondary.min.innerPower":1},
  "c/zagreus/attack/2":{"secondary.max.innerPower":1,"secondary.min.base":1,"secondary.min.innerPower":1},
  "c/zagreus/attack/3":{"secondary.max.innerPower":1,"secondary.min.base":2,"secondary.min.innerPower":1},
@@ -30259,7 +30314,7 @@ globalThis.RemnantBalanceDefaults={revision:354,values:{
  "c/zagreus/zagreus-windblade/5":{"cost":14,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
  "c/zagreus/zagreus-windblade/6":{"cost":14,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
  "c/zagreus/zagreus-windblade/7":{"cost":15,"secondary.max.innerPower":1,"secondary.min.innerPower":1},
- "h/Fighter":{"base.accuracy":15,"base.energy":20,"base.evasion":8,"base.internalEnergy":2.25,"base.magicResist":8,"base.speed":6.5,"base.strength":10,"growth.energy":1.25,"growth.internalEnergy":0.2},
+ "h/Fighter":{"base.accuracy":15,"base.energy":20,"base.evasion":8,"base.health":88,"base.internalEnergy":2.25,"base.magicResist":8,"base.speed":6.5,"base.strength":10,"growth.energy":1.25,"growth.health":9.15,"growth.internalEnergy":0.2},
  "h/Fighter/attack/1":{"physical.max.strength":1,"physical.min.strength":0.85},
  "h/Fighter/fighter-armybreaker/1":{"cost":46,"penetrationProc.ignore":0.2,"penetrationProc.status.turns":2,"physical.max.base":51,"physical.max.strength":0.95,"physical.min.base":46,"physical.min.strength":0.95},
  "h/Fighter/fighter-armybreaker/2":{"cost":48,"penetrationProc.ignore":0.225,"penetrationProc.status.turns":2,"physical.max.base":56,"physical.max.strength":0.95,"physical.min.base":51,"physical.min.strength":0.95},
@@ -30346,7 +30401,7 @@ globalThis.RemnantBalanceDefaults={revision:354,values:{
  "h/Fighter/fighter-wind/3":{"cd":4,"cost":15,"healing.max.base":18,"healing.min.base":14,"regen.healing.max.base":8,"regen.healing.min.base":6},
  "h/Fighter/fighter-wind/4":{"cd":4,"cost":16,"healing.max.base":20,"healing.min.base":17,"regen.healing.max.base":10,"regen.healing.min.base":8},
  "h/Fighter/fighter-wind/5":{"cd":4,"cost":17,"healing.max.base":23,"healing.min.base":20,"regen.healing.max.base":12,"regen.healing.min.base":10},
- "h/Paladin":{"base.accuracy":12,"base.energy":24,"base.evasion":6,"base.health":84,"base.innerPower":3,"base.internalEnergy":2.45,"base.strength":8,"growth.accuracy":0.385,"growth.energy":1.375,"growth.evasion":0.27,"growth.innerPower":0.5,"growth.internalEnergy":0.215,"growth.strength":1.45},
+ "h/Paladin":{"base.accuracy":12,"base.energy":24,"base.evasion":6,"base.health":92,"base.innerPower":3,"base.internalEnergy":2.45,"base.strength":8,"growth.accuracy":0.385,"growth.energy":1.375,"growth.evasion":0.27,"growth.health":9.6,"growth.innerPower":0.5,"growth.internalEnergy":0.215,"growth.strength":1.45},
  "h/Paladin/attack/1":{"secondary.max.innerPower":1,"secondary.min.innerPower":1},
  "h/Paladin/paladin-bash/1":{"cost":15,"magic.max.base":11,"magic.max.innerPower":1.15,"magic.min.innerPower":1.15,"status.chance":35},
  "h/Paladin/paladin-bash/2":{"cost":16,"magic.max.base":13,"magic.max.innerPower":1.15,"magic.min.innerPower":1.15,"status.chance":37.5},
@@ -30437,7 +30492,7 @@ globalThis.RemnantBalanceDefaults={revision:354,values:{
  "h/Paladin/paladin-verdict/3":{"cost":26,"physical.max.base":23,"physical.min.base":19,"secondary.max.innerPower":1,"secondary.min.innerPower":1,"status.chance":45,"status.turns":2},
  "h/Paladin/paladin-verdict/4":{"cost":27,"physical.max.base":26,"physical.min.base":22,"secondary.max.innerPower":1,"secondary.min.innerPower":1,"status.chance":47.5,"status.turns":2},
  "h/Paladin/paladin-verdict/5":{"cost":28,"physical.max.base":29,"physical.min.base":25,"secondary.max.innerPower":1,"secondary.min.innerPower":1,"status.chance":50,"status.turns":2},
- "h/Ranger":{"base.accuracy":16,"base.armor":7,"base.critChance":15,"base.energy":21,"base.evasion":7,"base.internalEnergy":2.2,"base.speed":6.5,"growth.armor":0.68,"growth.energy":1.3,"growth.internalEnergy":0.2,"growth.magicResist":0.845,"growth.strength":1.7},
+ "h/Ranger":{"base.accuracy":16,"base.armor":7,"base.critChance":15,"base.energy":21,"base.evasion":7,"base.health":75,"base.internalEnergy":2.2,"base.speed":6.5,"growth.armor":0.68,"growth.energy":1.3,"growth.health":7.72,"growth.internalEnergy":0.2,"growth.magicResist":0.845,"growth.strength":1.7},
  "h/Ranger/attack/1":{"physical.max.strength":1.025,"physical.min.strength":0.925},
  "h/Ranger/ranger-focus/1":{"bonus.accuracy":3},
  "h/Ranger/ranger-focus/2":{"bonus.accuracy":6},
@@ -30528,7 +30583,7 @@ globalThis.RemnantBalanceDefaults={revision:354,values:{
  "h/Ranger/ranger-volley/3":{"cd":4,"physical.max.base":29,"physical.min.base":26,"status.chance":40},
  "h/Ranger/ranger-volley/4":{"cd":4,"physical.max.base":32,"physical.min.base":29,"status.chance":42.5},
  "h/Ranger/ranger-volley/5":{"cd":4,"physical.max.base":35,"physical.min.base":32,"status.chance":45},
- "h/Rogue":{"base.accuracy":14,"base.critChance":10,"base.critDamage":130,"base.energy":18,"base.evasion":14,"base.health":56,"base.internalEnergy":2,"base.magicResist":6,"base.speed":7,"base.strength":11,"growth.accuracy":0.5,"growth.armor":0.75,"growth.energy":1.266,"growth.health":5,"growth.internalEnergy":0.2,"growth.magicResist":0.69,"growth.strength":1.91},
+ "h/Rogue":{"base.accuracy":14,"base.critChance":10,"base.critDamage":130,"base.energy":18,"base.evasion":14,"base.health":70,"base.internalEnergy":2,"base.magicResist":6,"base.speed":7,"base.strength":11,"growth.accuracy":0.5,"growth.armor":0.75,"growth.energy":1.266,"growth.health":7.45,"growth.internalEnergy":0.2,"growth.magicResist":0.69,"growth.strength":1.91},
  "h/Rogue/attack/1":{"physical.max.strength":1.05,"physical.min.strength":0.8},
  "h/Rogue/rogue-assassinate/1":{"bonusBelow.threshold":0.4,"cost":23,"physical.max.base":20,"physical.max.strength":0.95,"physical.min.base":16,"physical.min.strength":0.95},
  "h/Rogue/rogue-assassinate/2":{"bonusBelow.threshold":0.375,"cost":24,"physical.max.base":23,"physical.max.strength":0.95,"physical.min.base":19,"physical.min.strength":0.95},
@@ -30614,7 +30669,7 @@ globalThis.RemnantBalanceDefaults={revision:354,values:{
  "h/Rogue/rogue-void-step/3":{"cost":52},
  "h/Rogue/rogue-void-step/4":{"cost":53},
  "h/Rogue/rogue-void-step/5":{"cost":54},
- "h/Warlock":{"base.accuracy":10,"base.agility":9,"base.armor":6,"base.critDamage":110,"base.energy":25,"base.innerPower":9,"base.internalEnergy":2.85,"base.magicResist":12,"base.speed":6,"base.strength":3,"growth.accuracy":0.42,"growth.armor":0.62,"growth.energy":1.4,"growth.evasion":0.42,"growth.health":6,"growth.innerPower":1.56,"growth.internalEnergy":0.22,"growth.magicResist":1.1,"growth.strength":0.37},
+ "h/Warlock":{"base.accuracy":10,"base.agility":9,"base.armor":6,"base.critDamage":110,"base.energy":25,"base.health":84,"base.innerPower":9,"base.internalEnergy":2.85,"base.magicResist":12,"base.speed":6,"base.strength":3,"growth.accuracy":0.42,"growth.armor":0.62,"growth.energy":1.4,"growth.evasion":0.42,"growth.health":8.33,"growth.innerPower":1.56,"growth.internalEnergy":0.22,"growth.magicResist":1.1,"growth.strength":0.37},
  "h/Warlock/attack/1":{"magic.max.innerPower":0.95,"magic.min.innerPower":0.85,"secondary.max.strength":1,"secondary.min.strength":1},
  "h/Warlock/warlock-apocalypse/1":{"cost":36,"magic.max.base":32,"magic.max.innerPower":0.925,"magic.min.base":29,"magic.min.innerPower":0.925,"secondary.max.strength":1,"secondary.min.strength":1},
  "h/Warlock/warlock-apocalypse/2":{"cost":37,"drain":0.175,"drainMin":3,"magic.max.base":35,"magic.max.innerPower":0.925,"magic.min.base":32,"magic.min.innerPower":0.925,"secondary.max.strength":1,"secondary.min.strength":1,"status.chance":42.5},
@@ -30701,7 +30756,7 @@ globalThis.RemnantBalanceDefaults={revision:354,values:{
  "h/Warlock/warlock-sunder/3":{"cost":32,"magic.max.base":33,"magic.max.innerPower":0.95,"magic.min.base":30,"magic.min.innerPower":0.95,"secondary.max.strength":1,"secondary.min.strength":1},
  "h/Warlock/warlock-sunder/4":{"cost":33,"magic.max.base":36,"magic.max.innerPower":0.95,"magic.min.base":33,"magic.min.innerPower":0.95,"secondary.max.strength":1,"secondary.min.strength":1},
  "h/Warlock/warlock-sunder/5":{"cost":34,"magic.max.base":39,"magic.min.base":36,"secondary.max.strength":1,"secondary.min.strength":1},
- "h/Wizard":{"base.accuracy":12,"base.agility":10,"base.armor":8,"base.critChance":2.5,"base.critDamage":110,"base.energy":28,"base.evasion":5,"base.health":65,"base.internalEnergy":2.95,"base.magicResist":9,"growth.armor":0.8,"growth.energy":1.55,"growth.health":5,"growth.internalEnergy":0.2325,"growth.magicResist":0.88},
+ "h/Wizard":{"base.accuracy":12,"base.agility":10,"base.armor":8,"base.critChance":2.5,"base.critDamage":110,"base.energy":28,"base.evasion":5,"base.health":79,"base.internalEnergy":2.95,"base.magicResist":9,"growth.armor":0.8,"growth.energy":1.55,"growth.health":8.075,"growth.internalEnergy":0.2325,"growth.magicResist":0.88},
  "h/Wizard/wizard-blink/1":{"cost":60,"shieldFlat":24,"shieldMana":0.3},
  "h/Wizard/wizard-blink/2":{"cost":62,"shieldFlat":30,"shieldMana":0.325},
  "h/Wizard/wizard-blink/3":{"cost":64,"shieldFlat":36,"shieldMana":0.35},
@@ -30816,10 +30871,10 @@ globalThis.RemnantBalanceDefaults={revision:354,values:{
  "m/frontierInfantry/npc-frontierInfantry-sweep/1":{"physical.max.strength":1},
  "m/frontierThief":{"base.strength":83},
  "m/ghostSailor":{"base.accuracy":101.4,"base.agility":28,"base.armor":247,"base.critChance":10,"base.critDamage":135,"base.evasion":89,"base.magicResist":168,"base.strength":288},
- "m/goldHorn":{"base.armor":126,"base.health":2422,"base.magicResist":255,"base.strength":174,"growth.armor":3.92,"growth.health":61,"growth.magicResist":5.6,"growth.strength":2.52},
+ "m/goldHorn":{"base.armor":126,"base.health":2400,"base.magicResist":255,"base.strength":174,"growth.armor":3.92,"growth.health":61,"growth.magicResist":5.6,"growth.strength":2.52},
  "m/greatBear":{"base.health":1025},
  "m/greatBear/npc-greatBear-roar/1":{"physical.max.strength":1.025},
- "m/greatScorpion":{"base.armor":102,"base.health":1800,"base.strength":182.55},
+ "m/greatScorpion":{"base.accuracy":67.5,"base.armor":125,"base.health":1800,"base.magicResist":102,"base.strength":175},
  "m/greatScorpion/npc-greatScorpion-repel/1":{"physical.min.strength":1.03},
  "m/greatScorpion/npc-greatScorpion-sweep/1":{"physical.max.strength":0.975},
  "m/hydraulicMachine":{"base.armor":196,"base.magicResist":140,"base.strength":242},
@@ -30838,7 +30893,7 @@ globalThis.RemnantBalanceDefaults={revision:354,values:{
  "m/magnetServo/attack/1":{"magic.max.innerPower":1.02,"secondary.max.strength":1,"secondary.min.strength":0.95},
  "m/magnetServo/npc-primordialMachine-magnet/1":{"magic.max.innerPower":1.015,"magic.min.innerPower":0.8,"secondary.max.strength":0.975,"secondary.min.strength":0.88},
  "m/magnetServo/npc-primordialMachine-silence/1":{"magic.min.innerPower":0.875,"secondary.max.strength":1,"secondary.min.strength":0.95},
- "m/metalWarden":{"base.accuracy":75,"base.agility":25,"base.armor":195,"base.energy":145,"base.evasion":24,"base.health":2000,"base.innerPower":68,"base.magicResist":145,"base.strength":188,"growth.accuracy":0.37,"growth.armor":4.7,"growth.evasion":0.4,"growth.health":127,"growth.innerPower":3.24,"growth.magicResist":4.25,"growth.strength":5.49},
+ "m/metalWarden":{"base.accuracy":75,"base.agility":25,"base.armor":195,"base.energy":145,"base.evasion":24,"base.health":2000,"base.innerPower":68,"base.magicResist":145,"base.strength":188,"growth.accuracy":0.515,"growth.armor":4.7,"growth.evasion":0.4,"growth.health":124.5,"growth.innerPower":3.24,"growth.magicResist":4.25,"growth.strength":5.49},
  "m/metalWarden/npc-transcendentMachine-overclock/1":{"shieldFlat":30,"shieldHealth":0.0565},
  "m/metalWarden/npc-transcendentMachine-pulse/1":{"physical.max.strength":1},
  "m/mutantCrab/npc-mutantCrab-repel/1":{"magic.max.innerPower":1},
@@ -30847,7 +30902,7 @@ globalThis.RemnantBalanceDefaults={revision:354,values:{
  "m/mutantHound/npc-mutantHound-rend/1":{"physical.max.strength":1.1},
  "m/mutantSpider/npc-mutantSpider-venom/1":{"magic.max.innerPower":1.085},
  "m/mutantSpider/npc-mutantSpider-web/1":{"magic.max.innerPower":1,"magic.min.innerPower":0.8},
- "m/orven":{"base.accuracy":121.5,"base.agility":42,"base.armor":266,"base.critChance":12.5,"base.critDamage":145,"base.damageReduction":3,"base.energy":200,"base.evasion":67,"base.health":4950,"base.internalEnergy":20,"base.magicResist":266,"base.speed":5.6,"base.strength":385},
+ "m/orven":{"base.accuracy":90,"base.agility":46,"base.armor":227,"base.critChance":15,"base.critDamage":140,"base.damageReduction":3,"base.energy":200,"base.evasion":24,"base.health":4775,"base.internalEnergy":20,"base.magicResist":227,"base.speed":5.6,"base.strength":385},
  "m/orven/npc-orven-anchor/1":{"physical.max.base":38,"physical.max.strength":1.09,"physical.min.base":32},
  "m/orven/npc-orven-lantern/1":{"shieldHealth":0.067},
  "m/orven/npc-orven-salvo/1":{"physical.max.strength":1.08,"physical.min.strength":1.05},
@@ -30865,9 +30920,10 @@ globalThis.RemnantBalanceDefaults={revision:354,values:{
  "m/shortServo":{"base.health":955,"base.innerPower":188,"growth.health":29.32},
  "m/shortServo/npc-arcaneMachine-shock/1":{"magic.max.innerPower":1.065},
  "m/silverHorn":{"base.armor":242,"base.health":2025,"base.magicResist":105,"base.strength":225,"growth.armor":5.49,"growth.health":46,"growth.magicResist":3.07,"growth.strength":2.98},
- "m/stoneMother":{"base.health":5665},
+ "m/stoneMother":{"base.accuracy":76,"base.agility":37.5,"base.armor":218,"base.critChance":7.5,"base.critDamage":130,"base.damageReduction":6.5,"base.energy":200,"base.evasion":44,"base.health":5965,"base.internalEnergy":29,"base.magicResist":326,"base.speed":5.25,"base.strength":457},
  "m/stormRaptor/npc-stormRaptor-rain/1":{"magic.max.innerPower":0.98},
- "m/tattankhamun":{"base.accuracy":59,"base.armor":88.6,"base.evasion":20,"base.health":1250,"base.innerPower":89.8,"base.magicResist":88.6,"growth.accuracy":0.55,"growth.armor":4.54,"growth.health":95,"growth.innerPower":9.25,"growth.magicResist":4.54},
+ "m/tattankhamun":{"base.accuracy":59,"base.armor":88.6,"base.evasion":20,"base.health":1375,"base.innerPower":28,"base.magicResist":88.6,"base.strength":96,"growth.accuracy":0.55,"growth.armor":4.23,"growth.health":102,"growth.innerPower":3.3,"growth.magicResist":4.23,"growth.strength":4.66},
+ "m/tattankhamun/attack/1":{"magic.max.innerPower":1,"magic.min.innerPower":0.88,"physical.max.innerPower":1.015,"physical.min.innerPower":0.85},
  "m/tattankhamun/npc-tattankhamun-bind/1":{"magic.max.innerPower":0.98},
  "m/tattankhamun/npc-tattankhamun-wrath/1":{"magic.max.innerPower":1},
  "m/tideCrab":{"base.accuracy":107,"base.armor":244,"base.evasion":45,"base.magicResist":244,"base.strength":256.55},
@@ -30885,15 +30941,15 @@ globalThis.RemnantBalanceDefaults={revision:354,values:{
  "m/tombMummy/npc-tombMummy-claw/1":{"physical.max.strength":1},
  "m/tombMummy/npc-tombMummy-shove/1":{"physical.max.strength":1},
  "m/tombThief":{"base.health":296,"growth.health":28.66},
- "m/towerArbalist":{"base.accuracy":133,"base.agility":39,"base.armor":98,"base.critChance":10,"base.evasion":29,"base.health":1125,"base.magicResist":98,"base.strength":329,"growth.armor":3.22,"growth.health":39,"growth.magicResist":3.22,"growth.strength":2.88},
- "m/towerBow":{"base.agility":30,"base.armor":169,"base.critDamage":132.5,"base.health":1505,"base.magicResist":169,"base.speed":5.3,"base.strength":322,"growth.health":52},
- "m/towerKeeper":{"base.accuracy":66,"base.agility":33,"base.armor":265,"base.evasion":52,"base.health":4025,"base.magicResist":132,"base.speed":5.7,"base.strength":356,"growth.accuracy":0.49,"growth.armor":5.25,"growth.evasion":0.45,"growth.health":98,"growth.magicResist":3.8,"growth.strength":8.82},
- "m/towerLance":{"base.accuracy":95,"base.critChance":10,"base.evasion":51,"base.health":1625,"base.strength":300,"growth.health":78},
+ "m/towerArbalist":{"base.accuracy":92,"base.agility":30,"base.armor":176,"base.critChance":10,"base.critDamage":140,"base.evasion":33,"base.health":1505,"base.magicResist":176,"base.speed":5.3,"base.strength":334,"growth.accuracy":2.04,"growth.armor":3.66,"growth.evasion":0.81,"growth.health":55,"growth.magicResist":3.66,"growth.strength":6.28},
+ "m/towerBow":{"base.accuracy":92,"base.agility":30,"base.armor":176,"base.critChance":10,"base.critDamage":140,"base.evasion":33,"base.health":1505,"base.magicResist":176,"base.speed":5.3,"base.strength":334,"growth.accuracy":2.04,"growth.armor":3.66,"growth.evasion":0.81,"growth.health":55,"growth.magicResist":3.66,"growth.strength":6.28},
+ "m/towerKeeper":{"base.accuracy":89,"base.agility":46,"base.armor":287,"base.critChance":10,"base.critDamage":135,"base.evasion":29,"base.health":4450,"base.internalEnergy":24,"base.magicResist":209,"base.speed":5.5,"base.strength":389,"growth.accuracy":0.49,"growth.armor":5.25,"growth.evasion":0.45,"growth.health":98,"growth.magicResist":3.8,"growth.strength":7.92},
+ "m/towerLance":{"base.accuracy":85,"base.armor":206,"base.critChance":15,"base.critDamage":132.5,"base.evasion":32,"base.health":1625,"base.magicResist":149,"base.strength":310,"growth.armor":5.24,"growth.health":78,"growth.magicResist":3.8,"growth.strength":5.58},
  "m/towerMirror":{"base.accuracy":135,"base.agility":40,"base.armor":188,"base.evasion":45,"base.internalEnergy":18,"base.magicResist":188,"base.speed":6,"base.strength":188,"growth.accuracy":2.85,"growth.agility":0.45,"growth.armor":3.05,"growth.evasion":1.1,"growth.health":89,"growth.internalEnergy":0.4,"growth.magicResist":3.05,"growth.strength":4.95},
- "m/towerRetainer":{"base.armor":132,"base.health":1340,"base.magicResist":76,"base.speed":5.5,"base.strength":314,"growth.armor":3.86,"growth.health":51,"growth.magicResist":2.95,"growth.strength":2.61},
- "m/transcendentMachine":{"base.accuracy":100,"base.agility":25,"base.armor":235,"base.critDamage":145,"base.evasion":33,"base.health":3920,"base.innerPower":168,"base.magicResist":156,"base.strength":330},
+ "m/towerRetainer":{"base.accuracy":85,"base.armor":206,"base.critChance":15,"base.critDamage":132.5,"base.evasion":32,"base.health":1625,"base.magicResist":149,"base.strength":310,"growth.armor":5.24,"growth.health":78,"growth.magicResist":3.8,"growth.strength":5.58},
+ "m/transcendentMachine":{"base.accuracy":67,"base.agility":25,"base.armor":235,"base.critDamage":145,"base.evasion":30,"base.health":4025,"base.innerPower":95,"base.magicResist":134,"base.strength":244},
  "m/transcendentMachine/npc-transcendentMachine-pulse/1":{"physical.max.strength":0.95},
- "m/vaulden":{"base.accuracy":101,"base.agility":36,"base.armor":110,"base.critChance":10,"base.critDamage":127.5,"base.damageReduction":3,"base.evasion":41,"base.health":2885,"base.innerPower":215,"base.magicResist":154,"base.speed":6.25},
+ "m/vaulden":{"base.accuracy":80,"base.agility":30,"base.armor":161,"base.critChance":2.5,"base.critDamage":127.5,"base.damageReduction":3,"base.evasion":37,"base.health":2885,"base.innerPower":240,"base.magicResist":170,"base.speed":6.25},
  "m/vaulden/npc-vaulden-lance/1":{"magic.max.innerPower":1.05},
  "m/venomCobra/npc-venomCobra-cloud/1":{"magic.max.innerPower":1},
  "m/venomScorpion/npc-venomScorpion-pinch/1":{"magic.max.innerPower":1},
@@ -35629,7 +35685,7 @@ root.RemnantSFX={filmAudio,install,mapMusic,prepareMapMusic,prepareBattleMusic,b
 const $=s=>document.querySelector(s),P=root.RemnantProgression;
 const visible=e=>e&&e.getClientRects().length>0;
 const chapters=['Nhận nhiệm vụ','Kỹ năng','Đường vào rừng','Giao chiến','Báo cáo','Dược phẩm'];
-const recruitChapters=['Nhận thưởng','Mở khóa','Vào đội','Học kỹ năng','Chuẩn bị','Trang bị Đồng Hành','Vũ khí'];
+const recruitChapters=['Nhận thưởng','Mở khóa','Dùng cuộn XP','Vào đội','Học kỹ năng','Chuẩn bị','Trang bị Đồng Hành','Vũ khí'];
 const hint=(step,title,text,anchor,button,action)=>({step,title,text,anchor,button,action});
 const entity=id=>'[data-world-entity="'+id+'"]';
 let target,trail;
@@ -35690,18 +35746,18 @@ function create({state,save}){
   return hint(step,title,text,visible($(link))?link:'#journey-toggle');
  }
  // The quest awards a specific item instance. Never substitute a same-name copy.
- function recruit(weapon){
+ function recruit(weapon,scrollsLeft){
   const opening=state().profile.opening??={completed:true};
-  opening.recruit={weapon};
+  opening.recruit={weapon,scrollsLeft};
   start();
  }
  function recruitment(s,data){
   const p=s.profile,CP=root.RemnantCompanions,party=p.companions;
   if(s.activeView==='battle'||(s.encounterContext&&!s.ended))return null;
-  const reward='Bạn vừa nhận 1 Lệnh Bài Hiệu Triệu và vũ khí Uncommon Lv5.';
+  const reward='Bạn vừa nhận 1 Lệnh Bài Hiệu Triệu, 3 Cuộn XP Lv.1 và vũ khí Uncommon Lv5.';
   if(s.activeView==='exploration'){
    const close=visible($('#close-quest-dialog'))?'#close-quest-dialog':visible($('#close-world-modal'))?'#close-world-modal':null;
-   if(close)return data.owner||data.equipment?closePanel(data.equipment?7:3,close==='#close-quest-dialog'):hint(1,'Quà từ Arch',reward+' Đóng cửa sổ để chọn Đồng Hành.',close);
+   if(close)return data.owner||data.equipment?closePanel(data.equipment?recruitChapters.length:3,close==='#close-quest-dialog'):hint(1,'Quà từ Arch',reward+' Đóng cửa sổ để chọn Đồng Hành.',close);
   }
   if(data.equipment)return weaponGuide(p,data,s.activeView);
   const member=party?.roster[data.owner],id=data.owner;
@@ -35724,39 +35780,49 @@ function create({state,save}){
   const name=CP.CATALOG[id].name;
   if(detail&&detail!==id)return hint(3,'Tìm '+name,'Trở lại danh sách để tiếp tục với người vừa mở khóa.','[data-companion-back]');
   if(!detail&&!$('[data-companion="'+id+'"]'))return rosterFilter(3);
-  if(party.activeId!==id)return hint(3,'Mời '+name+' vào đội','Nhấn + Vào đội để cùng tham chiến. Bạn có thể đổi Đồng Hành trước khi vào trận.','[data-party="'+id+'"]');
-  if(!detail)return hint(4,'Chuẩn bị cho '+name,'Mở hồ sơ của Đồng Hành trong đội để học kỹ năng.','[data-companion="'+id+'"]');
+  // Older lessons awarded no scrolls. Only count successful uses on this recruit.
+  if(data.scrollsLeft>0){
+   if(!detail)return hint(3,'Tăng cấp cho '+name,'Mở hồ sơ của '+name+' để dùng 3 Cuộn XP Lv.1 vừa nhận từ Arch.','[data-companion="'+id+'"]');
+   const scrollId='knowledge-scroll-1',button='[data-companion-scroll="'+scrollId+'"]';
+   if(!visible($(button)))return hint(3,'Tăng cấp cho '+name,'Mở thẻ Hồ sơ để tìm cuộn XP dưới thanh kinh nghiệm.','[data-companion-tab="profile"]');
+   const reason=CP.scrollUseReason(p,id,scrollId);
+   if(reason)return hint(3,'Cuộn XP Lv.1',reason+' Bạn có thể tiếp tục hướng dẫn.',button,'Tiếp tục',()=>record({scrollsLeft:0}));
+   const xp=root.RemnantEconomy.KNOWLEDGE_SCROLLS[scrollId].xp;
+   return hint(3,'Cuộn XP Lv.1 · '+(3-data.scrollsLeft)+'/3','Nhấn vào cuộn đang sáng để tăng XP cho '+name+'. Mỗi cuộn cho '+xp+' XP. Còn '+data.scrollsLeft+' cuộn.',button);
+  }
+  if(party.activeId!==id)return hint(4,'Mời '+name+' vào đội','Nhấn + Vào đội để cùng tham chiến. Bạn có thể đổi Đồng Hành trước khi vào trận.','[data-party="'+id+'"]');
+  if(!detail)return hint(5,'Chuẩn bị cho '+name,'Mở hồ sơ của Đồng Hành trong đội để học kỹ năng.','[data-companion="'+id+'"]');
   const first=CP.nodesFor(id).find(n=>n.activation==='active'&&n.level===1);
   const node=member.ranks[first.id]?first:CP.nodesFor(id).find(n=>n.activation==='active'&&member.ranks[n.id])||first;
   const learned=member.ranks[node.id]>0;
   if(!member.loadout.includes(node.id)&&(learned||CP.points(member))){
-   const step=learned?5:4;
+   const step=learned?6:5;
    if(!visible($('#companion-workbench')))return hint(step,'Kỹ năng Đồng Hành','Mở thẻ Kỹ năng để xem cây chiêu và bốn ô chuẩn bị.','[data-companion-tab="skills"]');
    const source='[data-companion-skill="'+node.id+'"]',learn='[data-companion-learn="'+node.id+'"]';
    if(!$(source))return hint(step,'Tìm '+node.name,'Xóa từ khóa và chọn bộ lọc Tất cả.',$('[data-companion-search]').value?'[data-companion-search]':'[data-tree-filter]');
    if(!learned){
-    if(!$(learn))return hint(4,'Chọn '+node.name,'Chạm kỹ năng chủ động Lv1 để xem mô tả và học chiêu.',source);
-    return hint(4,'Học '+node.name,'Dùng 1 điểm để học bậc 1. Khi Đồng Hành lên cấp, bạn có thể nâng tiếp nếu đủ điểm.',learn);
+    if(!$(learn))return hint(5,'Chọn '+node.name,'Chạm kỹ năng chủ động Lv1 để xem mô tả và học chiêu.',source);
+    return hint(5,'Học '+node.name,'Dùng 1 điểm để học bậc 1. Khi Đồng Hành lên cấp, bạn có thể nâng tiếp nếu đủ điểm.',learn);
    }
    const index=Math.max(0,member.loadout.findIndex(v=>!v));
-   return {...hint(5,'Kéo '+node.name+' vào ô '+(index+3),'Giữ biểu tượng trong cây kỹ năng rồi kéo vào ô sáng phía trên. Bạn có thể chuẩn bị tối đa 4 chiêu.',source),drop:'[data-companion-slot="'+index+'"]',drag:true};
+   return {...hint(6,'Kéo '+node.name+' vào ô '+(index+3),'Giữ biểu tượng trong cây kỹ năng rồi kéo vào ô sáng phía trên. Bạn có thể chuẩn bị tối đa 4 chiêu.',source),drop:'[data-companion-slot="'+index+'"]',drag:true};
   }
-  if(!visible($('.companion-gear-panel')))return hint(6,'Trang bị Đồng Hành','Mở thẻ Chỉ số để xem ba món trang bị riêng.','[data-companion-tab="stats"]');
-  return hint(6,'Ba món trang bị riêng','Chạm từng món để xem chỉ số. Dùng Relz và nguyên liệu để nâng cấp khi Đồng Hành đủ cấp.','.companion-gear-panel','Xem vũ khí của bạn',toWeapon);
+  if(!visible($('.companion-gear-panel')))return hint(7,'Trang bị Đồng Hành','Mở thẻ Chỉ số để xem ba món trang bị riêng.','[data-companion-tab="stats"]');
+  return hint(7,'Ba món trang bị riêng','Chạm từng món để xem chỉ số. Dùng Relz và nguyên liệu để nâng cấp khi Đồng Hành đủ cấp.','.companion-gear-panel','Xem vũ khí của bạn',toWeapon);
  }
  function rosterFilter(step){
   return hint(step,'Tìm Đồng Hành','Xóa từ khóa và chọn Tất cả để xem đầy đủ danh sách.',$('[data-roster-search]')?.value?'[data-roster-search]':'[data-roster-tab="all"]');
  }
  function weaponGuide(p,data,view){
   const slot='[data-equipment-slot="weapon"]';
-  if(view!=='character')return openView(7,'character','Vũ khí của bạn','Mở mục Nhân Vật để trang bị vũ khí Uncommon Lv5 mà Arch vừa trao.');
-  if(visible($('#record-panel')))return hint(7,'Mở hồ sơ','Chọn Hồ sơ để xem các ô trang bị.','[data-record="0"]');
-  if(p.equipment.weapon===data.weapon)return hint(7,'Đã trang bị vũ khí','Dấu chấm xanh đánh dấu món đang mặc. Chỉ số nhân vật đã được cập nhật.',slot,'Hoàn tất',finish);
+  if(view!=='character')return openView(recruitChapters.length,'character','Vũ khí của bạn','Mở mục Nhân Vật để trang bị vũ khí Uncommon Lv5 mà Arch vừa trao.');
+  if(visible($('#record-panel')))return hint(recruitChapters.length,'Mở hồ sơ','Chọn Hồ sơ để xem các ô trang bị.','[data-record="0"]');
+  if(p.equipment.weapon===data.weapon)return hint(recruitChapters.length,'Đã trang bị vũ khí','Dấu chấm xanh đánh dấu món đang mặc. Chỉ số nhân vật đã được cập nhật.',slot,'Hoàn tất',finish);
   const key=CSS.escape(data.weapon),item=$('#equipment-list [data-item="'+key+'"]');
   const equip=$('#equipment-bubble [data-toggle-equipment="'+key+'"]');
-  if(!$(slot+'.slot-selected')||(!data.slotSeen&&!equip))return hint(7,'Chọn ô Vũ khí','Chạm ô Vũ khí cạnh nhân vật để xem các món phù hợp trong túi.',slot);
-  if(!item?.hasAttribute('data-can-drag'))return hint(7,'Chưa thể trang bị','Bạn có thể đổi vũ khí ở ô này khi có món phù hợp với cấp và class.',slot,'Hoàn tất',finish);
-  return {...hint(7,'Kéo vũ khí vào ô sáng','Giữ biểu tượng vũ khí Uncommon Lv5 vừa nhận, kéo đến ô Vũ khí cạnh nhân vật rồi thả tay.',item.querySelector('.item-avatar')),drop:slot,drag:true};
+  if(!$(slot+'.slot-selected')||(!data.slotSeen&&!equip))return hint(recruitChapters.length,'Chọn ô Vũ khí','Chạm ô Vũ khí cạnh nhân vật để xem các món phù hợp trong túi.',slot);
+  if(!item?.hasAttribute('data-can-drag'))return hint(recruitChapters.length,'Chưa thể trang bị','Bạn có thể đổi vũ khí ở ô này khi có món phù hợp với cấp và class.',slot,'Hoàn tất',finish);
+  return {...hint(recruitChapters.length,'Kéo vũ khí vào ô sáng','Giữ biểu tượng vũ khí Uncommon Lv5 vừa nhận, kéo đến ô Vũ khí cạnh nhân vật rồi thả tay.',item.querySelector('.item-avatar')),drop:slot,drag:true};
  }
  function journey(s,data){
   const p=s.profile,x=s.exploration,q=p.quests.entries,west=q['duty-west'],hunt=q['duty-hunt'],report=q['duty-report'];
@@ -35991,7 +36057,7 @@ function create({state,save}){
    if(changed&&node===focus&&!point&&!a.matches('[data-world-entity],[data-unit],.turn-token')){
     if(combatView&&a.closest('#battle-inspector'))$('#battle-inspector').scrollTop=0;
     // A quest footer stays in view. Scrolling to it would skip the NPC's opening lines.
-    if(h.drag&&h.step===7&&W<=720){
+    if(h.drag&&h.step===recruitChapters.length&&W<=720){
      const list=$('#equipment-list');
      list.scrollTop+=a.getBoundingClientRect().top-list.getBoundingClientRect().top-14;
      const goal=$(h.drop);
@@ -36028,7 +36094,7 @@ function create({state,save}){
    if(left<pad){left=r.left;top=r.bottom+26+b<H?r.bottom+26:r.top-b-26;}
    else top=r.top+(r.height-b)/2;
   }
-  if(recruiting&&h.step===7&&r&&W>1080&&s.activeView==='character'){
+  if(recruiting&&h.step===recruitChapters.length&&r&&W>1080&&s.activeView==='character'){
    left=$('.sheet-panel').getBoundingClientRect().left;top=r.top-b/2;
   }
   if(visible($('#shop-exit'))&&r&&W>=760){
@@ -36039,7 +36105,7 @@ function create({state,save}){
    if(r&&r.top<top+b+18&&r.bottom>top-18)top=r.top>H/2?pad:H-b-pad;
   }
   for(const a of [r,d])if(a&&a.right>=left&&a.left<=left+w&&a.top<top+b+12&&a.bottom>top-12)top=a.top>b+30?a.top-b-25:a.bottom+25;
-  if(recruiting&&h.step===7&&h.drag&&W<=720&&d&&r&&r.top-d.bottom>b+32)top=r.top-b-30;
+  if(recruiting&&h.step===recruitChapters.length&&h.drag&&W<=720&&d&&r&&r.top-d.bottom>b+32)top=r.top-b-30;
   card.style.left=clamp(left,W-w)+'px';card.style.top=clamp(top,H-b)+'px';
  }
  return {start,recruit};
@@ -37335,7 +37401,8 @@ async function applyPartyCommand(unit,cmd){
   mode=skill.id;
   const p=cmd.point;
   if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y)||Math.abs(p.x)>40||Math.abs(p.y)>40)return;
-  if(mode==='move'){const route=routeTo(p,navigate(hero));if(!route||route.length>hero.move+.001)return;pending={kind:mode,point:p,route,valid:true};}
+  if(skill.swordMove)pending=Y.commandChoice(hero,p,combatContext);
+  else if(mode==='move'){const route=routeTo(p,navigate(hero));if(!route||route.length>hero.move+.001)return;pending={kind:mode,point:p,route,valid:true};}
   else if(skill.kind==='self')pending=selfChoice(skill);
   else if(['enemy','corpse','buff'].includes(skill.kind)){
    if(!target)return;
@@ -37442,7 +37509,7 @@ questUI=Q.createUI({profile:()=>profile,notify,
    const [id]=E.grantLoot(profile,[{kind:'gear',id:reward.id,amount:reward.amount}]);
    if(questId==='duty-arm')weaponId=id;
   }}
-  if(weaponId&&rewards.some(r=>r.type==='companionToken'))tutorial.recruit(weaponId);
+  if(weaponId&&rewards.some(r=>r.type==='companionToken'))tutorial.recruit(weaponId,rewards.find(r=>r.type==='scroll'&&r.id==='knowledge-scroll-1')?.amount||0);
   gainXP(rewards.filter(r=>r.type==='xp').reduce((n,r)=>n+r.amount,0));refreshHeroStats();buildSkills();menus.refresh();}});
 exploration=globalThis.RemnantExplorer.create({party:group,clockServer:cloud,profile:()=>profile,travelReason:travelBlockReason,stats:()=>P.characterStats(profile),save:saveProfile,notify,inventory:()=>menus.show('inventory'),quest:(id,options)=>questUI.open(id,options),shop:(host,back,exit,vendor)=>commerce.shop(host,back,exit,vendor),tombExchange:(host,back,exit)=>commerce.tombExchange(host,back,exit),crafting:(host,back,exit,vendor)=>commerce.crafting(host,back,exit,vendor),enhancement:commerce.enhancement,preparation:(host,kind,back,exit,npc)=>commerce.preparation(host,kind,back,exit,npc),training:(host,back,trainer)=>companionUI.training(host,back,trainer),disassembly:(host,back,exit,vendor)=>commerce.disassembly(host,back,exit,vendor),inventoryChanged(){if(activeView==='inventory'){exploration.bag();commerce.inventory();}},ranked:()=>menus.show('ranked'),fight:launchEncounter});
 function travelBlockReason(){if(group.room)return 'Hãy rời tổ đội trước khi dịch chuyển.';return battleTransition?'Đang chuẩn bị giao tranh.':!profile?'Chưa có nhân vật.':openingActive?'Hãy hoàn thành phần mở đầu.':busy||battleLaunched&&!ended?'Chỉ dùng ngoài chiến đấu.':'';}
@@ -38030,11 +38097,14 @@ function init(){
   if(battleLaunched){startEncounterEffects();}
   log(`${hero.name} · ${hero.classId} cấp ${hero.level} tiến vào tàn tích.`,true);log(`Lượt của bạn: ${hero.baseMove} m di chuyển, 1 Action và 1 Bonus Action.`);if(beacon)log('Hai cầu phao nằm ngoài vùng chiếu. Orven và thủy thủ sẽ đánh cầu có người trên đó. Cầu hết Máu sẽ sập, hạ gục mọi đơn vị đứng trên cầu.');renderUI();if(battleLaunched)runTurnCycle(epoch);
 }
-function skillBy(id){if(!id)return null;if(id==='cynthia-follow')return Y.followSkill(hero,psychicSource);let skill=id==='fighter-combo'?globalThis.RemnantMartial.comboSkill(hero):[...skills,...itemAbilities].find(skill=>skill?.id===id);skill=globalThis.RemnantMartial.skillFor(hero,skill);return skill?.ownerId==='cynthia'?{...skill,sourceMode:psychicSource,forceMode:psychicForce}:skill;}
+function skillBy(id){if(!id)return null;if(id==='cynthia-follow')return Y.followSkill(hero,psychicSource);let skill=id==='fighter-combo'?globalThis.RemnantMartial.comboSkill(hero):[...skills,...itemAbilities].find(skill=>skill?.id===id);skill=globalThis.RemnantMartial.skillFor(hero,skill);
+ if(id==='move'&&hero.companionId==='cynthia'&&psychicSource==='anchor')
+ return {...skill,name:'Di chuyển Tâm Kiếm',range:Y.commandRange,sourceMode:'anchor',swordMove:true};
+ return skill?.ownerId==='cynthia'?{...skill,sourceMode:psychicSource,forceMode:psychicForce}:skill;}
 function itemRemaining(skill){return Math.max(0,Math.min(profile.consumables[skill.itemId]||0,encounterContext?.ranked?K.consumableRemaining(arenaMatch(),skill):Infinity));}
 function itemReason(skill){if(partyFight&&applying)return '';return E.itemUseReason(profile,skill.itemId,hero.level)||(encounterContext?.ranked&&K.consumableRemaining(arenaMatch(),skill)<=0?`Đã dùng hết ${K.CONSUMABLE_LIMIT} ${skill.name} trong trận Đấu trường này.`:'');}
-function canUse(skill){if(!partyAllows())return false;if(globalThis.RemnantSamaira.reason(hero,skill,combatContext))return false;if(globalThis.RemnantRobin.reason(hero,skill,combatContext))return false;if(globalThis.RemnantTide.reason(hero,skill,combatContext))return false;if(M.skillReason(hero,skill)||skill?.type==='bonus'&&hero?.statuses.mindFatigue)return false;if(hero?.statuses.madness||hero?.statuses.fear)return false;if(!hero||hero.hp<=0||!skill||busy||ended||!battleLaunched||activeView!=='battle'||turn!==hero?.id||!$('#character-screen').hidden)return false;if((skill.id==='attack'||skill.comboAttack)&&hero.statuses.disarm)return false;if(hero.statuses.silence&&skill.activation!=='item'&&!['attack','move','fighter-combo','cynthia-follow'].includes(skill.id))return false;if(Y.reason(hero,skill,combatContext))return false;if(skill.comboAttack&&!skill.psychicFollow&&!hero.comboReady)return false;if(skill.id==='move')return hero.move>.04;if(skill.type==='action'&&!hero.action||skill.type==='bonus'&&!hero.bonus)return false;if(hero.mana<C.skillCost(hero,skill)||cooldownRemaining(cooldowns[skill.id],hero.turnCount)>0)return false;if(skill.hpCost&&hero.hp<=Math.max(1,Math.floor(hero.maxhp*skill.hpCost)))return false;if(skill.minHealthRatio&&hero.hp<hero.maxhp*skill.minHealthRatio)return false;if((skill.dash||skill.foxBlink)&&(hero.statuses.root||R.effectiveStat(hero,'speed')===0))return false;if(skill.activation==='item'&&(itemReason(skill)||skill.healing&&(hero.hp===hero.maxhp||hero.statuses.disease)||skill.manaRestore&&hero.mana===hero.maxMana))return false;return true;}
-function reason(skill){if(globalThis.RemnantSamaira.reason(hero,skill,combatContext))return globalThis.RemnantSamaira.reason(hero,skill,combatContext);if(globalThis.RemnantRobin.reason(hero,skill,combatContext))return globalThis.RemnantRobin.reason(hero,skill,combatContext);if(globalThis.RemnantTide.reason(hero,skill,combatContext))return globalThis.RemnantTide.reason(hero,skill,combatContext);if(M.skillReason(hero,skill))return M.skillReason(hero,skill);if(skill?.type==='bonus'&&hero?.statuses.mindFatigue)return 'Đang Mệt: không thể sử dụng Bonus Action trong lượt này.';if((skill.id==='attack'||skill.comboAttack)&&hero?.statuses.disarm)return 'Đang Giải Giới: không thể đánh thường.';if(hero?.statuses.fear)return 'Đang Hoảng Sợ: nhân vật tự chạy ra xa nguồn gây hiệu ứng.';if(hero?.statuses.stun||hero?.statuses.freeze||hero?.statuses.goldBind)return 'Đang '+(hero.statuses.freeze?'Đóng Băng':hero.statuses.goldBind?'Định Thân':'Choáng')+': không thể thao tác trong lượt này.';if(skill.type==='bonus'&&(hero?.statuses.paralysis||hero?.statuses.electricShock))return `Đang ${hero.statuses.electricShock?'Sốc Điện':'Tê Liệt'}: không thể sử dụng Bonus Action.`;if(hero?.statuses.silence&&skill.activation!=='item'&&!['attack','move','fighter-combo','cynthia-follow'].includes(skill.id))return 'Đang Câm Lặng: chỉ được đánh thường, di chuyển hoặc dùng vật phẩm.';if(!hero||busy||turn!==hero?.id)return 'Hãy chờ tới lượt của bạn.';if(Y.reason(hero,skill,combatContext))return Y.reason(hero,skill,combatContext);if(skill.id==='move')return 'Đã dùng hết quãng đường di chuyển.';const cd=cooldownRemaining(cooldowns[skill.id],hero.turnCount);if(cd>0)return `Kỹ năng hồi sau ${cd} lượt.`;if(skill.comboAttack&&!skill.psychicFollow&&!hero.comboReady)return 'Cần gây sát thương bằng Action trong lượt này.';if(skill.type==='action'&&!hero.action)return 'Bạn đã dùng Action trong lượt này.';if(skill.type==='bonus'&&!hero.bonus)return 'Bạn đã dùng Bonus Action trong lượt này.';if(hero.mana<C.skillCost(hero,skill))return `Thiếu ${pretty(C.skillCost(hero,skill)-hero.mana)} năng lượng.`;if(skill.hpCost&&hero.hp<=Math.max(1,Math.floor(hero.maxhp*skill.hpCost)))return 'Không đủ HP để chuyển hóa an toàn.';if(skill.minHealthRatio&&hero.hp<hero.maxhp*skill.minHealthRatio)return `Cần còn ít nhất ${skill.minHealthRatio*100}% Máu để sử dụng.`;if((skill.dash||skill.foxBlink)&&(hero.statuses.root||R.effectiveStat(hero,'speed')===0))return 'Không thể lướt khi đang bị ngăn di chuyển.';if(skill.activation==='item')return itemReason(skill)||(skill.healing?hero.statuses.disease?'Bệnh Tật ngăn hồi máu.':'Máu đang đầy.':'Năng lượng đang đầy.');return 'Không thể sử dụng lúc này.';}
+function canUse(skill){if(!partyAllows())return false;if(globalThis.RemnantSamaira.reason(hero,skill,combatContext))return false;if(globalThis.RemnantRobin.reason(hero,skill,combatContext))return false;if(globalThis.RemnantTide.reason(hero,skill,combatContext))return false;if(M.skillReason(hero,skill)||skill?.type==='bonus'&&hero?.statuses.mindFatigue)return false;if(hero?.statuses.madness||hero?.statuses.fear)return false;if(!hero||hero.hp<=0||!skill||busy||ended||!battleLaunched||activeView!=='battle'||turn!==hero?.id||!$('#character-screen').hidden)return false;if((skill.id==='attack'||skill.comboAttack)&&hero.statuses.disarm)return false;if(hero.statuses.silence&&skill.activation!=='item'&&!['attack','move','fighter-combo','cynthia-follow'].includes(skill.id))return false;if(Y.reason(hero,skill,combatContext))return false;if(skill.comboAttack&&!skill.psychicFollow&&!hero.comboReady)return false;if(skill.swordMove)return !Y.commandReason(hero);if(skill.id==='move')return hero.move>.04;if(skill.type==='action'&&!hero.action||skill.type==='bonus'&&!hero.bonus)return false;if(hero.mana<C.skillCost(hero,skill)||cooldownRemaining(cooldowns[skill.id],hero.turnCount)>0)return false;if(skill.hpCost&&hero.hp<=Math.max(1,Math.floor(hero.maxhp*skill.hpCost)))return false;if(skill.minHealthRatio&&hero.hp<hero.maxhp*skill.minHealthRatio)return false;if((skill.dash||skill.foxBlink)&&(hero.statuses.root||R.effectiveStat(hero,'speed')===0))return false;if(skill.activation==='item'&&(itemReason(skill)||skill.healing&&(hero.hp===hero.maxhp||hero.statuses.disease)||skill.manaRestore&&hero.mana===hero.maxMana))return false;return true;}
+function reason(skill){if(globalThis.RemnantSamaira.reason(hero,skill,combatContext))return globalThis.RemnantSamaira.reason(hero,skill,combatContext);if(globalThis.RemnantRobin.reason(hero,skill,combatContext))return globalThis.RemnantRobin.reason(hero,skill,combatContext);if(globalThis.RemnantTide.reason(hero,skill,combatContext))return globalThis.RemnantTide.reason(hero,skill,combatContext);if(M.skillReason(hero,skill))return M.skillReason(hero,skill);if(skill?.type==='bonus'&&hero?.statuses.mindFatigue)return 'Đang Mệt: không thể sử dụng Bonus Action trong lượt này.';if((skill.id==='attack'||skill.comboAttack)&&hero?.statuses.disarm)return 'Đang Giải Giới: không thể đánh thường.';if(hero?.statuses.fear)return 'Đang Hoảng Sợ: nhân vật tự chạy ra xa nguồn gây hiệu ứng.';if(hero?.statuses.stun||hero?.statuses.freeze||hero?.statuses.goldBind)return 'Đang '+(hero.statuses.freeze?'Đóng Băng':hero.statuses.goldBind?'Định Thân':'Choáng')+': không thể thao tác trong lượt này.';if(skill.type==='bonus'&&(hero?.statuses.paralysis||hero?.statuses.electricShock))return `Đang ${hero.statuses.electricShock?'Sốc Điện':'Tê Liệt'}: không thể sử dụng Bonus Action.`;if(hero?.statuses.silence&&skill.activation!=='item'&&!['attack','move','fighter-combo','cynthia-follow'].includes(skill.id))return 'Đang Câm Lặng: chỉ được đánh thường, di chuyển hoặc dùng vật phẩm.';if(!hero||busy||turn!==hero?.id)return 'Hãy chờ tới lượt của bạn.';if(Y.reason(hero,skill,combatContext))return Y.reason(hero,skill,combatContext);if(skill.swordMove)return Y.commandReason(hero);if(skill.id==='move')return 'Đã dùng hết quãng đường di chuyển.';const cd=cooldownRemaining(cooldowns[skill.id],hero.turnCount);if(cd>0)return `Kỹ năng hồi sau ${cd} lượt.`;if(skill.comboAttack&&!skill.psychicFollow&&!hero.comboReady)return 'Cần gây sát thương bằng Action trong lượt này.';if(skill.type==='action'&&!hero.action)return 'Bạn đã dùng Action trong lượt này.';if(skill.type==='bonus'&&!hero.bonus)return 'Bạn đã dùng Bonus Action trong lượt này.';if(hero.mana<C.skillCost(hero,skill))return `Thiếu ${pretty(C.skillCost(hero,skill)-hero.mana)} năng lượng.`;if(skill.hpCost&&hero.hp<=Math.max(1,Math.floor(hero.maxhp*skill.hpCost)))return 'Không đủ HP để chuyển hóa an toàn.';if(skill.minHealthRatio&&hero.hp<hero.maxhp*skill.minHealthRatio)return `Cần còn ít nhất ${skill.minHealthRatio*100}% Máu để sử dụng.`;if((skill.dash||skill.foxBlink)&&(hero.statuses.root||R.effectiveStat(hero,'speed')===0))return 'Không thể lướt khi đang bị ngăn di chuyển.';if(skill.activation==='item')return itemReason(skill)||(skill.healing?hero.statuses.disease?'Bệnh Tật ngăn hồi máu.':'Máu đang đầy.':'Năng lượng đang đầy.');return 'Không thể sử dụng lúc này.';}
 function stageChoice(choice,fromUnit=false){const tolerance=10/Math.max(1,S*mapBounds().scale);const same=pending&&pending.kind===choice.kind&&((pending.target&&choice.target&&pending.target.id===choice.target.id)||Math.hypot(pending.point.x-choice.point.x,(pending.point.y-choice.point.y)*FLOOR_Y)<=tolerance);if(same)confirmOpen=true;else{pending=approachChoice(skillBy(mode),choice);confirmOpen=mobileCombat.matches&&(fromUnit||!!choice.target);}renderUI();}
 // Projections are synchronous. Keep actor identity for targeting, fields and summons.
 function fromCastPoint(point,read){
@@ -38129,7 +38199,7 @@ function dashChoice(skill,point){const distance=dist(hero,point),limit=Math.min(
 function areaChoice(skill,point,target){const choice=areaChoiceInner(skill,point,target),error=globalThis.RemnantBruno.castReason(hero,skill,choice.target?[choice.target]:[],{...combatContext,castPoint:choice.point});return error?{...choice,valid:false,error}:choice;}
 function areaChoiceInner(skill,point,target){
  if(skill.foxBlink&&dist(hero,point)<.001)return {kind:skill.id,point,valid:false,error:'Chọn điểm dịch chuyển khác vị trí hiện tại.'};if(skill.zagStep||skill.zagField||skill.zagBeam){const error=globalThis.RemnantZagreus.castReason(hero,skill,[],{...combatContext,castPoint:point});return {kind:skill.id,point:{x:point.x,y:point.y},valid:!error,error};}if(skill.wrathLeap){const error=globalThis.RemnantWrathnar.castReason(hero,skill,[],{...combatContext,castPoint:point});return {kind:skill.id,point:{x:point.x,y:point.y},valid:!error,error};}if(skill.samairaLanding){const error=globalThis.RemnantSamaira.castReason(hero,skill,[],{...combatContext,castPoint:point});const dog=globalThis.RemnantSamaira.dogOf(hero,combatContext);return {kind:skill.id,point:{x:point.x,y:point.y},origin:dog&&{x:dog.x,y:dog.y},valid:!error,error};}if(skill.robinShadow){const error=globalThis.RemnantRobin.castReason(hero,skill,[],{...combatContext,castPoint:point});return {kind:skill.id,point:{x:point.x,y:point.y},valid:!error,error};}if(skill.psychicKit)return Y.choice(hero,skill,point,combatContext);if(skill.grapple){const plan=C.grapplePlan(hero,point,{actors:units(),terrainFree:p=>free(p,hero,false),free:p=>free(p,hero)});if(!plan.target&&(hero.statuses.root||R.effectiveStat(hero,'speed')===0)){plan.valid=false;plan.error='Không thể lướt khi đang bị ngăn di chuyển.';}return {kind:skill.id,point:{...point},...plan,aim:{...point}};}if(skill.dash)return dashChoice(skill,point);let error='';if(skill.shape&&dist(hero,point)<.01)error='Chọn một hướng khác vị trí nhân vật.';else if(dist(hero,point)>skill.range)error=`Tâm vùng ngoài tầm ${skill.range} m.`;else if(skill.teleport&&!M.segmentAllowed(hero,hero,point,combatContext))error='Không thể vượt Giới Hạn Tâm Linh.';else if((skill.teleport||skill.summon)&&!free(point,hero))error='Cần một vị trí dịch chuyển trống.';else if(skill.kind==='trap'&&!free(point,hero))error='Hãy đặt bẫy trên đất trống.';else if(skill.kind==='trap'&&traps.some(trap=>dist(trap,point)<1))error='Vị trí quá gần một bẫy khác.';else if(!skill.overWalls&&!lineOfSight(hero,point))error='Không có đường nhìn tới tâm vùng.';return {kind:skill.id,point:{x:point.x,y:point.y},target,valid:!error,error};}
-function setMode(id){if(mode!==id){psychicSource='self';psychicForce='push';}const skill=skillBy(id);if(!skill||!canUse(skill)){if(skill)notify(reason(skill));return;}if(mode===id&&pending){confirmOpen=true;renderUI();return;}mode=id;unitHoverId=null;if(id==='move')selected=null;pending=null;confirmOpen=false;nav=id==='move'?navigate(hero):null;if(skill.kind==='buff'&&!skill.canSelf){selected=null;}else if(skill.kind==='self'||skill.kind==='buff'){selected=null;pending=selfChoice(skill);confirmOpen=true;}else if(!skill.maxTargets&&selected&&selected.id!=='hero'&&selected.hp>0&&skill.kind!=='move'){pending=['area','trap','zone','dash'].includes(skill.kind)?areaChoice(skill,selected,selected):targetPending(skill,selected);pending=approachChoice(skill,pending);if(mobileCombat.matches)confirmOpen=true;}renderUI();}
+function setMode(id){if(mode!==id){psychicForce='push';if(hero.companionId!=='cynthia')psychicSource='self';}const skill=skillBy(id);if(!skill||!canUse(skill)){if(skill)notify(reason(skill));return;}if(mode===id&&pending){confirmOpen=true;renderUI();return;}mode=id;unitHoverId=null;if(id==='move')selected=null;pending=null;confirmOpen=false;nav=id==='move'&&!skill.swordMove?navigate(hero):null;if(skill.kind==='buff'&&!skill.canSelf){selected=null;}else if(skill.kind==='self'||skill.kind==='buff'){selected=null;pending=selfChoice(skill);confirmOpen=true;}else if(!skill.maxTargets&&selected&&selected.id!=='hero'&&selected.hp>0&&skill.kind!=='move'){pending=['area','trap','zone','dash'].includes(skill.kind)?areaChoice(skill,selected,selected):targetPending(skill,selected);pending=approachChoice(skill,pending);if(mobileCombat.matches)confirmOpen=true;}renderUI();}
 function resetChoice(){unitHoverId=null;mode=null;pending=null;confirmOpen=false;hover=null;nav=null;renderUI();}
 function canTargetHero(){const skill=skillBy(mode);return !!skill&&!busy&&!ended&&turn===hero?.id&&(skill.kind==='self'||skill.kind==='buff'&&skill.canSelf);}
 function heroSelfTargeted(){return canTargetHero()&&pending?.target===hero;}
@@ -38162,8 +38232,9 @@ function context(){
 function castContextText(){
  if(ended)return ['✧','Giao tranh kết thúc. Mở thống kê để xem đóng góp của từng đơn vị.'];
  if(busy||turn!==hero?.id)return ['◷',`${units().find(u=>u.id===turn)?.name||'Địch'} ${thinkingActorId===turn?'đang cân nhắc…':'đang hành động.'}`];
+ if(!mode&&hero.companionId==='cynthia'&&psychicSource==='anchor')return ['◆',Y.commandReason(hero)||'Chọn Di chuyển để đặt Tâm Kiếm trong 4 m quanh Cynthia.'];
  if(!mode)return ['✧','Rê chuột hoặc chạm vào ảnh đại diện trong khung thông tin để xem chỉ số.'];
- const skill=skillBy(mode);if(pending){if(!pending.valid)return ['!',pending.error];if(skill.id==='move')return ['↗',`Đi ${pending.route.length.toFixed(1)} m · Còn ${(hero.move-pending.route.length).toFixed(1)} m.`];
+ const skill=skillBy(mode);if(pending){if(!pending.valid)return ['!',pending.error];if(skill.swordMove)return ['◆',`Tâm Kiếm · Cách Cynthia ${pretty(dist(hero,pending.point))} m · 1 lần mỗi lượt.`];if(skill.id==='move')return ['↗',`Đi ${pending.route.length.toFixed(1)} m · Còn ${(hero.move-pending.route.length).toFixed(1)} m.`];
  const targets=pending.targets|| (R.isArea(skill)?affectedChoice(skill,pending):pending.target&&pending.target!==hero?[pending.target]:[]);
  if(skill.rangerTwin){const preview=C.previewVolley(hero,targets,skill);return [skill.icon,`Hai mũi tên cùng đánh một mục tiêu · ${preview.min}–${preview.max} tổng sát thương nếu cả hai trúng · ${C.skillCost(hero,skill)} Năng lượng.`];}if(skill.projectiles||skill.strikes){const preview=C.previewVolley(hero,targets,skill);return [skill.icon,`${targets.length} mục tiêu · ${skill.projectiles||skill.strikes} ${skill.strikes?'nhát chém':'đao'} · ${preview.min}–${preview.max} tổng sát thương nếu cả hai trúng · ${C.skillCost(hero,skill)} Năng lượng. ${skill.strikes?'Hai nhát cùng đánh một mục tiêu.':targets.length===1?'Chọn thêm một địch để chia đao, hoặc bấm lại mục tiêu để dồn hai đao.':'Bấm lại một mục tiêu để xác nhận.'}`];}
  if(skill.foxWarmth)return [skill.icon,targets.length+' mục tiêu trong 2 m · Hồi '+R.round2(skill.foxWarmth.healingRatio*100)+'% Máu đã mất và '+R.round2(skill.foxWarmth.missingRatio*100)+'% Năng lượng đã mất · '+C.skillCost(hero,skill)+' Năng lượng.'];
@@ -38177,6 +38248,7 @@ function castContextText(){
  if(skill.summon)return [skill.icon,`Triệu hồi Quỷ Cẩu tại vị trí đã chọn · Tồn tại ${skill.summon.turns} lượt · ${skill.cost} Năng lượng.`];
  if(skill.activation==='item'){const detail=skill.food?E.FOODS[skill.itemId]?.description:skill.healing||skill.manaRestore?`Hồi phục ${E.potionEffect(skill)}.`:`Sử dụng ${skill.name}.`;return [skill.icon,`${detail} · Bonus Action.`];}
  return [skill.icon,`${skillInfo(skill,hero,pending.target)} · ${C.skillCost(hero,skill)} năng lượng.`];}
+ if(skill.swordMove)return ['◆','Chọn điểm trống trong 4 m quanh Cynthia · 1 lần mỗi lượt.'];
  return [skill.icon,skill.kind==='move'?`Chọn điểm trống · Còn ${hero.move.toFixed(1)} m.`:['area','trap','zone','dash'].includes(skill.kind)?`Chọn vị trí hoặc hướng trong ${skill.dash?R.formatDashRange(skill.range):skill.range} m.`:`Chọn mục tiêu trong ${skill.range} m.`];
 }
 function skillDescription(skill){if(skill.id==='move')return `${pretty(hero.maxMove)} m / lượt`;if(skill.activation==='item')return `Còn ${itemRemaining(skill)}`;return `${C.skillCost(hero,skill)} NL · ${skill.kind==='buff'?`S/${skill.range} m`:skill.kind==='self'?'S':`${skill.range} m`}`;}
@@ -38202,7 +38274,7 @@ function renderUI(){if(!hero)return;buildSkills();renderTestControls();C.syncCom
   renderHeroVitals();
   renderActionBudget($('.arena-actions'),hero);
   renderValveHUD();renderPartyTabs();renderSativaCorpses();renderPsychicControls();renderMartialControls();$('#battle-items').hidden=false;
-  updateCombatPanel($('#skills'),skills.map((skill,index)=>skillCard(skill,index)).join(''));
+  updateCombatPanel($('#skills'),skills.map((skill,index)=>skillCard(skill?.id==='move'?skillBy('move'):skill,index)).join(''));
   updateCombatPanel($('#battle-items'),itemAbilities.map((skill,index)=>skill?skillCard(skill,index,true):`<span class="battle-item-empty" tabindex="0" data-tooltip="Gắn thuốc vào ô ${itemKeys[index]} trong Túi đồ." data-tooltip-heading="Ô vật phẩm ${itemKeys[index]}">+<small>${itemKeys[index]}</small></span>`).join(''));
   document.querySelectorAll('#skills [data-id],#battle-items [data-id]').forEach(button=>button.onclick=()=>setMode(button.dataset.id));$('#end-turn').disabled=!partyAllows()||busy||ended||!battleLaunched||activeView!=='battle'||turn!==hero?.id;const [icon,detail]=context();$('#context-symbol').textContent=icon;$('#context-text').textContent=pending&&!confirmOpen?`${detail} Bấm lại vị trí hoặc mục tiêu để mở ✓ / ✕.`:detail;$('#map-hint').textContent=thinkingActorId===turn?'Đối thủ đang cân nhắc…':busy||turn!==hero?.id?'Nhân vật đang thực hiện lượt…':pending&&!confirmOpen?'Đã chọn · Bấm lại để mở ✓ / ✕':mode?skillBy(mode).name:'Chọn hành động trên thanh dưới';$('#map-hint').hidden=ended;const killed=enemies.filter(unit=>unit.hp<=0).length;$('#kill-count').textContent=`${killed} / ${enemies.length}`;$('#kill-fill').style.width=killed/enemies.length*100+'%';renderTarget();renderHeroEffects();renderUnitButtons();renderHeroCombatStats();renderActionPopover();scheduleArenaFit();
 }
@@ -38234,8 +38306,8 @@ function skillDescriptionTarget(skill,unit){
  const recovery=!!(skill.missingHeal||skill.healing||skill.healHP||skill.healFlat||skill.samairaBind);
  return recovery?(target.team===unit.team?target:null):R.damageTypeOf(skill)&&target.team!==unit.team?target:null;
 }
-function skillTooltip(skill,unit){skill=globalThis.RemnantMartial.skillFor(unit,skill);return skill.activation==='item'?encounterContext?.ranked?E.itemHTML(skill.itemId).replace('Tiêu hao 1 vật phẩm khi xác nhận sử dụng.',`Tiêu hao 1 vật phẩm trong Túi đồ. Cả đội còn ${itemRemaining(skill)} lần dùng ${skill.name} trong trận; tối đa ${K.CONSUMABLE_LIMIT} lần cho mỗi tên vật phẩm.`):E.itemHTML(skill.itemId):skill.id==='move'?R.formatSkillDescription(`<p>Di chuyển tối đa ${pretty(hero.maxMove)} m trong lượt; không tiêu hao Action.</p>`,unit):R.skillMetaHTML({...skill,cost:C.skillCost(unit,skill)})+R.skillBodyHTML(skill,unit,skillDescriptionTarget(skill,unit));}
-function skillCard(skill,index,item=false){if(!skill)return `<span class="skill-slot" tabindex="0" data-tooltip="Học và gắn kỹ năng ở menu Kỹ năng." data-tooltip-heading="Ô kỹ năng"><button class="skill empty-skill" disabled><span class="key">${index+1}</span><span class="skill-icon">+</span></button></span>`;const cd=cooldownRemaining(cooldowns[skill.id],hero.turnCount),lock=M.skillReason(hero,skill),available=canUse(skill),tip=`data-tooltip="${escapeHTML(skill.name)}" data-tooltip-heading="${escapeHTML(skill.name)}" data-tooltip-html="${escapeHTML(skillTooltip(skill,hero))}" data-tooltip-note="${escapeHTML(available?'':reason(skill))}"`;return `<span class="skill-slot ${item?'item-slot':''}" tabindex="0" ${tip}><button class="skill ${mode===skill.id?'selected':''}" data-id="${skill.id}" data-cooldown="${cd}" aria-label="${escapeHTML(skill.name)}" ${available?'':'disabled'} ${tip}><span class="key">${skill.key}</span><span class="skill-resource">${resourceIcon(skill.type,true,false)}</span><span class="skill-icon">${R.skillIconHTML(skill)}</span>${lock?'<span class="skill-lock-badge">Khóa</span>':''}${cd?`<span class="cooldown-badge">${cd}</span>`:''}${item?`<span class="item-count">${itemRemaining(skill)}</span>`:''}</button></span>`;}
+function skillTooltip(skill,unit){if(skill.swordMove)return '<p>Đặt Tâm Kiếm trong 4 m quanh Cynthia, một lần mỗi lượt. Không tốn Action, Bonus Action hay quãng đường đi bộ.</p>';skill=globalThis.RemnantMartial.skillFor(unit,skill);return skill.activation==='item'?encounterContext?.ranked?E.itemHTML(skill.itemId).replace('Tiêu hao 1 vật phẩm khi xác nhận sử dụng.',`Tiêu hao 1 vật phẩm trong Túi đồ. Cả đội còn ${itemRemaining(skill)} lần dùng ${skill.name} trong trận; tối đa ${K.CONSUMABLE_LIMIT} lần cho mỗi tên vật phẩm.`):E.itemHTML(skill.itemId):skill.id==='move'?R.formatSkillDescription(`<p>Di chuyển tối đa ${pretty(hero.maxMove)} m trong lượt; không tiêu hao Action.</p>`,unit):R.skillMetaHTML({...skill,cost:C.skillCost(unit,skill)})+R.skillBodyHTML(skill,unit,skillDescriptionTarget(skill,unit));}
+function skillCard(skill,index,item=false){if(!skill)return `<span class="skill-slot" tabindex="0" data-tooltip="Học và gắn kỹ năng ở menu Kỹ năng." data-tooltip-heading="Ô kỹ năng"><button class="skill empty-skill" disabled><span class="key">${index+1}</span><span class="skill-icon">+</span></button></span>`;const cd=cooldownRemaining(cooldowns[skill.id],hero.turnCount),lock=M.skillReason(hero,skill),available=canUse(skill),tip=`data-tooltip="${escapeHTML(skill.name)}" data-tooltip-heading="${escapeHTML(skill.name)}" data-tooltip-html="${escapeHTML(skillTooltip(skill,hero))}" data-tooltip-note="${escapeHTML(available?'':reason(skill))}"`;return `<span class="skill-slot ${item?'item-slot':''}" tabindex="0" ${tip}><button class="skill ${mode===skill.id?'selected':''}" data-id="${skill.id}" data-cooldown="${cd}" aria-label="${escapeHTML(skill.name)}" ${available?'':'disabled'} ${tip}><span class="key">${skill.key}</span>${skill.swordMove?`<span class="sword-budget">${hero.swordMoveTurn===hero.turnCount?0:1}/1</span>`:`<span class="skill-resource">${resourceIcon(skill.type,true,false)}</span>`}<span class="skill-icon">${R.skillIconHTML(skill)}</span>${lock?'<span class="skill-lock-badge">Khóa</span>':''}${cd?`<span class="cooldown-badge">${cd}</span>`:''}${item?`<span class="item-count">${itemRemaining(skill)}</span>`:''}</button></span>`;}
 function syncHTML(node,html){if(node.innerHTML!==html)node.innerHTML=html;}
 function combatStatsHTML(unit){return (unit.companionId?CP.statSchema(unit.companionId):[...STAT_SCHEMA,...R.GEAR_STATS]).map(([key,label])=>{const value=R.effectiveStat(unit,key),formatted=P.RATE_KEYS.has(key)||key==='energy'||key==='internalEnergy'?P.formatStat(key,value):`${Math.max(0,Math.floor(value))}${key==='speed'?' m':''}`;return `<div class="target-stat-row" data-combat-stat="${key}"><span>${label}</span><b>${formatted}</b></div>`;}).join('');}
 function combatPortraitHTML(unit){return globalThis.RemnantActors?.combatPortrait(unit)||globalThis.RemnantActors?.html(unit)||unit.icon;}
@@ -38896,6 +38968,15 @@ async function execute(replay=false){
   const p=pending.aim||pending.point||pending.target||hero;
   return submitParty({type:'cast',skill:mode,source:skillBy(mode)?.sourceMode||psychicSource,force:psychicForce,target:pending.target?.id,targets:pending.targets?.map(a=>a.id),point:{x:p.x,y:p.y}});
  }
+ if(mode==='move'&&skillBy(mode)?.swordMove){
+  if(!pending.swordMove||!canUse(skillBy(mode)))return resetChoice();
+  if(!Y.command(hero,pending.point,combatContext)){notify('Vị trí của Tâm Kiếm không còn hợp lệ.');return resetChoice();}
+  const token=epoch;
+  busy=true;started=true;log('Cynthia di chuyển Tâm Kiếm.');resetChoice();
+  await delay(260);
+  if(token===epoch)return completeAction(token);
+  return;
+ }
  if(pending.approach){
   const actor=hero,token=epoch,skill=skillBy(mode);
   if(!skill||!canUse(skill))return resetChoice();
@@ -39386,7 +39467,42 @@ function renderMartialControls(){
  updateCombatPanel(host,`<button type="button" id="fighter-combo-button" data-id="${skill.id}" data-cooldown="${cd}" data-tooltip-heading="Liên Kích" data-tooltip-html="${escapeHTML(skillTooltip(skill,hero))}" ${canUse(skill)?'':'disabled'}><span>${R.skillIconHTML(skill)}</span><i class="resource-icon bonus-diamond"></i>Liên Kích<small>${caption}</small></button>`);
  host.querySelector('button').onclick=()=>setMode(skill.id);
 }
-function renderPsychicControls(){let host=$('#psychic-controls');if(!host){host=document.createElement('section');host.id='psychic-controls';host.className='psychic-controls';host.setAttribute('aria-label','Nguồn thi triển tâm lực');$('#battle-items').before(host);}const skill=skillBy(mode);host.hidden=!(skill?.psychicOrigin||skill?.psychicForce)||skill.psychicFollow&&Y.followModes(hero).length<2;if(host.hidden){host.replaceChildren();return;}host.innerHTML=skill.psychicForce?`<small>TỪ TÂM KIẾM</small><div><button data-psychic-force="push" aria-pressed="${psychicForce==='push'}">Đẩy 1.5m</button><button data-psychic-force="pull" aria-pressed="${psychicForce==='pull'}">Kéo về mốc 1.5m</button></div>`:`<small>NGUỒN THI TRIỂN</small><div><button data-psychic-source="self" aria-pressed="${psychicSource==='self'}">Cynthia</button><button data-psychic-source="anchor" aria-pressed="${psychicSource==='anchor'}" ${Y.usableAnchor(hero)?'':'disabled'}>Tâm Kiếm</button></div>`;host.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.psychicSource)psychicSource=b.dataset.psychicSource;if(b.dataset.psychicForce)psychicForce=b.dataset.psychicForce;if(pending){const next=skillBy(mode);pending=approachChoice(next,Y.choice(hero,next,pending.aim||pending.target||pending.point,combatContext));}renderUI();});}
+function renderPsychicControls(){
+ let host=$('#psychic-controls');
+ if(!host){
+  host=document.createElement('section');host.id='psychic-controls';host.className='psychic-controls';
+  $('#battle-items').before(host);
+ }
+ const skill=skillBy(mode),moving=mode==='move',force=skill?.psychicForce;
+ const choose=hero.companionId==='cynthia'&&(!mode||moving||skill?.psychicOrigin&&(!skill.psychicFollow||Y.followModes(hero).length>1));
+ host.hidden=ended||turn!==hero.id||!partyAllows()||!(choose||force);
+ host.inert=busy;
+ if(host.hidden){host.replaceChildren();return;}
+ host.classList.toggle('sword-sources',!force);
+ host.setAttribute('aria-label',force?'Hướng tác động':moving?'Đối tượng di chuyển':'Nguồn thi triển');
+ const option=(id,label,art,disabled)=>`<button type="button" data-psychic-source="${id}" aria-pressed="${psychicSource===id}" ${disabled?'disabled':''}><span class="source-art" aria-hidden="true">${art}</span><span>${label}</span></button>`;
+ const face='<span class="companion-portrait-art companion-portrait-cynthia"></span>';
+ const sword=R.skillIconHTML({art:{atlas:'cynthia-rework',index:2,rows:4}});
+ const blocked=moving?!!Y.commandReason(hero):mode?!Y.usableAnchor(hero):!Y.anchor(hero);
+ host.innerHTML=force?`<small>TỪ TÂM KIẾM</small><div><button data-psychic-force="push" aria-pressed="${psychicForce==='push'}">Đẩy 1.5m</button><button data-psychic-force="pull" aria-pressed="${psychicForce==='pull'}">Kéo về mốc 1.5m</button></div>`:
+  '<div>'+option('self','Cynthia',face,moving&&hero.move<=.04)+option('anchor','Tâm Kiếm',sword,blocked)+'</div>';
+ host.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  if(b.dataset.psychicSource){
+   if(psychicSource===b.dataset.psychicSource)return;
+   psychicSource=b.dataset.psychicSource;
+   if(moving){
+    pending=null;confirmOpen=false;hover=null;
+    nav=psychicSource==='self'?navigate(hero):null;
+   }
+  }
+  if(b.dataset.psychicForce)psychicForce=b.dataset.psychicForce;
+  if(pending){
+   const next=skillBy(mode);
+   pending=approachChoice(next,Y.choice(hero,next,pending.aim||pending.target||pending.point,combatContext));
+  }
+  renderUI();
+ });
+}
 function renderPartyTabs(){
  let host=$('#combat-party-tabs');if(!host){$('.command-panel').insertAdjacentHTML('afterbegin','<div id="combat-party-tabs" class="combat-party-tabs" aria-label="Nhân vật điều khiển"></div>');host=$('#combat-party-tabs');}
  const revive=skillBy(mode)?.revive,party=units().filter(u=>isControlled(u)&&(!partyFight||revive||group.room.members[u.seat]?.self));host.hidden=party.length<2;
@@ -39865,11 +39981,12 @@ function frame(now){
   if(rockfall&&!ended)globalThis.RemnantSouthFX.drawRockfall(ctx,rockfall,now,S);
   if(beacon&&!ended)globalThis.RemnantOrven.field(ctx,beacon,now,S);
   trackMovingNames(false,actors);drawRange();drawTraps();V.companionFields(ctx,actors,now,S);globalThis.RemnantZagreus.draw(ctx,combatContext,S,now);M.draw(ctx,combatContext,S,now);globalThis.RemnantBruno.draw(ctx,combatContext,S,now);globalThis.RemnantCarlia.draw(ctx,combatContext,S,now);globalThis.RemnantMartial.draw(ctx,combatContext,S,now);
-  Y.draw(ctx,actors,now,S,hero,skillBy(mode),pending,combatContext,FLOOR_Y);
+  const swords=Y.draw(ctx,actors,now,S,hero,skillBy(mode),pending,combatContext);
   effects=effects.filter(e=>now-e.start<e.duration);
   drawEffects(now,true);
   if(beacon)ctx.restore();
   const drawables=actors.map(unit=>({y:unit.y,unit}));
+  for(const sword of swords)drawables.push({y:sword.y,sword});
   if(!bakedCave){
    for(const prop of arena.props)if(!prop.ground)drawables.push({y:prop.y*arenaScale,prop});
    obstacles.forEach((o,i)=>{
@@ -39877,7 +39994,8 @@ function frame(now){
    });
   }
   drawables.sort((a,b)=>a.y-b.y||Number(!!a.unit)-Number(!!b.unit));
-  for(const {prop,obstacle,collision,unit} of drawables){
+  for(const {prop,obstacle,collision,unit,sword} of drawables){
+   if(sword){V.drawPsychicAnchor(ctx,sword,now,S,FLOOR_Y);continue;}
    if(prop)art?.frontierProp(ctx,prop,ART_SCALE);
    else if(unit)upright(unit.y*S,()=>{V.behindActor(ctx,unit,now,S);drawUnit(unit,now,actors);});
    else{
@@ -39913,7 +40031,7 @@ function pickUnit(point){if(!point)return null;
  }
  if(tower?.stone?.hp>0&&!tower.gate?.hp&&Math.abs(point.x-tower.stone.x)<.95&&point.y>=9.6&&point.y<=12.4)return tower.stone;
  const now=performance.now(),art=globalThis.RemnantActors;return units().filter(unit=>unit.hp>0||skillBy(mode)?.sativaRaise&&unit.hp<=0&&unit.team!==hero.team||skillBy(mode)?.revive&&unit.team===hero.team&&!unit.summonerId).sort((a,b)=>Number(!!b.beacon)-Number(!!a.beacon)||a.y-b.y).reverse().find(unit=>art?.hitTest(unit,point.x*S,(unit.y+(point.y-unit.y)*FLOOR_Y)*S,unit.x*S,unit.y*S,80*art.heightFor(unit),now))||null;}
-function stageMove(point){const route=routeTo(point);stageChoice({kind:'move',point,route,valid:!!route&&route.length<=hero.move+.001,error:!route?'Vị trí bị chặn hoặc không có đường đi.':`Cần ${route.length.toFixed(1)} m; còn ${hero.move.toFixed(1)} m.`});}
+function stageMove(point){if(skillBy('move')?.swordMove)return stageChoice(Y.commandChoice(hero,point,combatContext));const route=routeTo(point);stageChoice({kind:'move',point,route,valid:!!route&&route.length<=hero.move+.001,error:!route?'Vị trí bị chặn hoặc không có đường đi.':`Cần ${route.length.toFixed(1)} m; còn ${hero.move.toFixed(1)} m.`});}
 field.addEventListener('pointerdown',event=>{
  if(event.button!==0||event.isPrimary===false||arenaPointer||activeView!=='battle'||!battleLaunched||event.target!==canvas&&event.target!==field)return;
  arenaSuppressClickUntil=0;

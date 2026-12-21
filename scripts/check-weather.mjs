@@ -102,6 +102,13 @@ for(const id of ['irrowa','taxorr']){
  for(const seed of [0,82,1002]){
   const z=world.generateZone(id,seed);
   assert.equal(z.encounters.length,world.ENCOUNTER_COUNTS[id]);
+  if(id==='taxorr'){
+   for(const [type,min,max] of [['lumberjack',6,8],['crocodile',7,9]]){
+    const members=z.encounters.flatMap(e=>e.members).filter(m=>m.type===type);
+    assert(members.every(m=>m.level>=min&&m.level<=max));
+    assert(z.encounters.some(e=>e.members[0].type===type&&e.members[0].level===min));
+   }
+  }
   const entry=world.portalArrival(z,z.portals[0].id);
   assert.ok(world.lineClear(z,entry,z.encounters[0]),id+' first encounter');
   for(const p of [...z.portals,...z.resources,...z.encounters]){

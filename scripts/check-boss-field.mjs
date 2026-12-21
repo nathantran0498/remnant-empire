@@ -117,7 +117,8 @@ function fight(id,n=1){
  ctx.random=()=>0;
  const hp=hero.hp,loss=R.mitigate({physical:hero.maxhp*.25},v,hero);
  advance(12);
- assert.equal(hero.hp,hp-Math.round(loss));assert(loss>0&&loss<hero.maxhp*.25);
+ // Combat.damage floors the mitigated hit before subtracting HP.
+ assert.equal(hero.hp,hp-Math.max(1,Math.floor(loss)));assert(loss>0&&loss<hero.maxhp*.25);
  assert(buddy.hp<buddy.maxhp);assert(foes.every(a=>a.hp===a.maxhp));
  assert.equal(hero.statuses.slow.turns,2);
  assert.equal(hero.pendingKnockback.distance,2);

@@ -500,8 +500,9 @@ function statusBurst(g,e,p,S){
  for(let i=0;i<5;i++){const a=i*2.4,xx=x+Math.cos(a)*26*p,yy=y-10-Math.sin(p*Math.PI)*(12+i*3);if(water)motif(g,'drop',c,xx,yy,6,10,1-p,a*.08);else shard(g,xx,yy,2.5,c,a);}
  g.restore();
 }
-function drawPsychicAnchor(g,unit,anchor,now,S,selected=false,available=true,floorY=1){
- const t=reduced()?0:now/1000,scale=S/60,lit=available&&selected;
+function drawPsychicAnchor(g,anchor,now,S,floorY){
+ const {available,selected}=anchor;
+ const t=reduced()?0:now/1000,scale=1.18*S/60,lit=available&&selected;
  const tint=!available?'#f49776':lit?'#ffde84':'#b398ff',core=lit?'#fff4bf':'#c3faff';
  g.save();g.translate(anchor.x*S,anchor.y*S);
  // Cancel the arena projection before drawing the upright sword and actor-style footprint.
@@ -551,8 +552,15 @@ function drawPsychicAnchor(g,unit,anchor,now,S,selected=false,available=true,flo
  }
  shard(g,0,-39,8,'#39275c');shard(g,0,-39,6.5,lit?'#ffbf56':'#83acff');
  light(g,0,-40,9,core);shard(g,0,-40,4,'#ffffff');
- g.font='bold 12px "Be Vietnam Pro",sans-serif';g.textAlign='center';g.fillStyle=tint;
- g.shadowColor='#11082d';g.shadowBlur=4;g.fillText(!available?'Ngoài tầm':lit?'◆ Tâm Kiếm':'Tâm Kiếm',0,-67);g.restore();
+ g.restore();
+ // Paint the name at the same depth as the blade, independent of its idle bob.
+ const text=!available?'Ngoài tầm':lit?'◆ Tâm Kiếm':'Tâm Kiếm';
+ const size=Math.max(14,Math.round(12*scale)),x=anchor.x*S,y=anchor.y*S*floorY-70*scale-size*.75;
+ g.save();g.scale(1,1/floorY);g.font='bold '+size+'px "Be Vietnam Pro",sans-serif';
+ g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=3;g.strokeStyle='#180c32';
+ g.fillStyle=!available?'#ffab90':lit?'#ffde84':'#d7c5ff';
+ g.strokeText(text,x,y);g.fillText(text,x,y);
+ g.restore();
 }
 function drawPsychicWire(g,wire,now,S){
  const phase=reduced()?0:now/1600,ax=wire.a.x*S,ay=wire.a.y*S,bx=wire.b.x*S,by=wire.b.y*S;

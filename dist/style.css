@@ -4513,3 +4513,36 @@ main#battle-view:not([hidden]){height:100dvh}
 #valve-hud button{position:relative;pointer-events:auto;background:linear-gradient(#ffeaad,#eab458);color:#281909;border:2px solid #8a5521;border-radius:7px;padding:8px 14px;margin:5px auto;font-size:13px;font-weight:700}
 #field:has(#valve-hud:not([hidden])) .map-label{display:none}
 @media(max-width:720px){#valve-hud{font-size:10px;max-width:56%}#valve-hud button{font-size:11px;padding:8px}}
+
+/* Cynthia's two casting and movement origins. */
+#battle-view #psychic-controls.sword-sources{
+ --source-size:clamp(44px,var(--cell,54px),60px);
+ margin:0;padding:0;border:0;background:none;justify-content:center;
+}
+#battle-view #psychic-controls.sword-sources>div{display:grid;grid-template-columns:repeat(2,var(--source-size));gap:5px}
+#battle-view #psychic-controls.sword-sources button{
+ width:var(--source-size);height:var(--source-size);isolation:isolate;position:relative;
+ padding:0;overflow:hidden;background:#191427;border:1px solid #8a8097;border-radius:7px;
+ display:flex;align-items:flex-end;justify-content:center;color:#e4dced;
+ font-size:clamp(8px,calc(var(--source-size) * .17),10px);font-weight:700;
+ line-height:1.5;white-space:nowrap;text-shadow:0 1px 2px #000;
+}
+#psychic-controls .source-art{position:absolute;inset:0;z-index:-1}
+#psychic-controls .source-art>*{display:block;width:100%;height:100%;border:0;border-radius:0}
+#psychic-controls .companion-portrait-cynthia{background-size:310% auto;background-position:71% 5%}
+#psychic-controls .source-art::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 47%,#120e1baa 74%,#090715fa)}
+#battle-view #psychic-controls.sword-sources button[aria-pressed=true]{
+ color:#ffeaaf;border-color:#ffdb84;box-shadow:inset 0 0 0 1px #ffdb84,0 0 8px #fac46d69;
+}
+#psychic-controls.sword-sources [aria-pressed=true]::after{
+ content:'✓';position:absolute;right:0;top:0;background:#ffdb84;color:#251909;text-shadow:none;
+ font-size:12px;line-height:15px;width:15px;border-bottom-left-radius:6px;
+}
+#psychic-controls.sword-sources button[aria-pressed=false]:not(:hover) .source-art{filter:saturate(.65) brightness(.83)}
+@media(orientation:landscape) and (max-width:950px),(orientation:landscape) and (max-height:540px) and (max-width:1200px){
+ #battle-view #psychic-controls.sword-sources{--source-size:clamp(35px,5.6vw,44px)}
+}
+#battle-view #skills .sword-budget{
+ position:absolute;top:2px;right:2px;z-index:2;background:#1d1131ed;color:#f2dfff;
+ padding:2px 4px;border-radius:4px;font-size:11px;line-height:1.15;font-weight:700;
+}
